@@ -1,6 +1,6 @@
 {
   "schema_version": "ticker-v1",
-  "generated_at": "2026-11-28T10:18:08.666303+00:00",
+  "generated_at": "2026-11-28T18:53:59.773720+00:00",
   "model": {
     "name": "commodity_diplomacy_rss_v1",
     "description": "RSS multi-region ticker: regional priority (MENA/IN/TR/JP/CN/TW/RU + commodity specialists) over Western majors; politics admitted with diplomacy+trade bridge, elections, governance polls, cabinet reshuffles; horse-race national polls rejected; importance = country-tier × info-grade; main display language Korean.",
@@ -73,20 +73,20 @@
     "cabinet_reshuffle": true
   },
   "stats": {
-    "sources_ok": 33,
-    "sources_failed": 5,
-    "raw_items": 762,
-    "scored_items": 74,
+    "sources_ok": 34,
+    "sources_failed": 4,
+    "raw_items": 822,
+    "scored_items": 80,
     "selected_items": 24,
     "region_histogram": {
-      "commodity_specialist": 9,
+      "commodity_specialist": 6,
       "russia": 3,
+      "mena": 4,
+      "japan": 2,
       "turkey": 2,
       "india": 2,
-      "japan": 2,
       "china": 2,
       "west": 1,
-      "mena": 1,
       "taiwan": 2
     },
     "min_importance": 0.35
@@ -96,7 +96,7 @@
       "source_id": "aljazeera_en",
       "ok": true,
       "count": 25,
-      "elapsed_ms": 136,
+      "elapsed_ms": 241,
       "error": null,
       "mode": "live"
     },
@@ -104,7 +104,7 @@
       "source_id": "iran_intl",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 540,
+      "elapsed_ms": 512,
       "error": null,
       "mode": "live"
     },
@@ -112,7 +112,7 @@
       "source_id": "arab_news",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 86,
+      "elapsed_ms": 42,
       "error": "HTTPError: HTTP Error 403: Forbidden",
       "mode": "live"
     },
@@ -120,15 +120,15 @@
       "source_id": "tehran_times",
       "ok": true,
       "count": 30,
-      "elapsed_ms": 1433,
+      "elapsed_ms": 1147,
       "error": null,
       "mode": "live"
     },
     {
       "source_id": "middle_east_eye",
       "ok": true,
-      "count": 0,
-      "elapsed_ms": 204,
+      "count": 20,
+      "elapsed_ms": 89,
       "error": null,
       "mode": "live"
     },
@@ -136,7 +136,7 @@
       "source_id": "aa_world",
       "ok": true,
       "count": 30,
-      "elapsed_ms": 2891,
+      "elapsed_ms": 2333,
       "error": null,
       "mode": "live"
     },
@@ -144,7 +144,7 @@
       "source_id": "daily_sabah",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 853,
+      "elapsed_ms": 625,
       "error": null,
       "mode": "live"
     },
@@ -152,7 +152,7 @@
       "source_id": "hurriyet_daily",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 688,
+      "elapsed_ms": 380,
       "error": null,
       "mode": "live"
     },
@@ -160,23 +160,23 @@
       "source_id": "the_hindu",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 87,
+      "elapsed_ms": 72,
       "error": null,
       "mode": "live"
     },
     {
       "source_id": "indian_express_world",
-      "ok": false,
-      "count": 0,
-      "elapsed_ms": 109,
-      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "ok": true,
+      "count": 40,
+      "elapsed_ms": 83,
+      "error": null,
       "mode": "live"
     },
     {
       "source_id": "et_commodities",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 460,
+      "elapsed_ms": 462,
       "error": null,
       "mode": "live"
     },
@@ -184,7 +184,7 @@
       "source_id": "business_standard_markets",
       "ok": true,
       "count": 35,
-      "elapsed_ms": 142,
+      "elapsed_ms": 241,
       "error": null,
       "mode": "live"
     },
@@ -192,7 +192,7 @@
       "source_id": "ndtv_world",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 272,
+      "elapsed_ms": 156,
       "error": null,
       "mode": "live"
     },
@@ -200,7 +200,7 @@
       "source_id": "xinhua_world",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 787,
+      "elapsed_ms": 1064,
       "error": null,
       "mode": "live"
     },
@@ -208,7 +208,7 @@
       "source_id": "china_daily_world",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 421,
+      "elapsed_ms": 263,
       "error": "HTTPError: HTTP Error 404: Not Found",
       "mode": "live"
     },
@@ -216,7 +216,7 @@
       "source_id": "cgtn_world",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 619,
+      "elapsed_ms": 755,
       "error": null,
       "mode": "live"
     },
@@ -224,7 +224,7 @@
       "source_id": "scmp",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 589,
+      "elapsed_ms": 403,
       "error": null,
       "mode": "live"
     },
@@ -232,7 +232,7 @@
       "source_id": "nhk_business",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 524,
+      "elapsed_ms": 272,
       "error": null,
       "mode": "live"
     },
@@ -240,7 +240,7 @@
       "source_id": "nhk_top",
       "ok": true,
       "count": 7,
-      "elapsed_ms": 70,
+      "elapsed_ms": 59,
       "error": null,
       "mode": "live"
     },
@@ -248,7 +248,7 @@
       "source_id": "japan_times",
       "ok": true,
       "count": 30,
-      "elapsed_ms": 511,
+      "elapsed_ms": 211,
       "error": null,
       "mode": "live"
     },
@@ -256,7 +256,7 @@
       "source_id": "nikkei_asia",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 122,
+      "elapsed_ms": 50,
       "error": null,
       "mode": "live"
     },
@@ -264,7 +264,7 @@
       "source_id": "cna",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 141,
+      "elapsed_ms": 344,
       "error": null,
       "mode": "live"
     },
@@ -272,7 +272,7 @@
       "source_id": "taipei_times",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 779,
+      "elapsed_ms": 916,
       "error": null,
       "mode": "live"
     },
@@ -280,7 +280,7 @@
       "source_id": "ltn",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 318,
+      "elapsed_ms": 207,
       "error": null,
       "mode": "live"
     },
@@ -288,7 +288,7 @@
       "source_id": "udn",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 261,
+      "elapsed_ms": 323,
       "error": null,
       "mode": "live"
     },
@@ -296,7 +296,7 @@
       "source_id": "tass_en",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 1188,
+      "elapsed_ms": 845,
       "error": null,
       "mode": "live"
     },
@@ -304,7 +304,7 @@
       "source_id": "tass_ru",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 1033,
+      "elapsed_ms": 1099,
       "error": null,
       "mode": "live"
     },
@@ -312,7 +312,7 @@
       "source_id": "interfax_ru",
       "ok": true,
       "count": 25,
-      "elapsed_ms": 1759,
+      "elapsed_ms": 847,
       "error": null,
       "mode": "live"
     },
@@ -320,7 +320,7 @@
       "source_id": "rt_ru",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 3523,
+      "elapsed_ms": 2513,
       "error": null,
       "mode": "live"
     },
@@ -328,7 +328,7 @@
       "source_id": "ship_and_bunker",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 407,
+      "elapsed_ms": 166,
       "error": "HTTPError: HTTP Error 404: Not Found",
       "mode": "live"
     },
@@ -336,7 +336,7 @@
       "source_id": "oilprice",
       "ok": true,
       "count": 15,
-      "elapsed_ms": 622,
+      "elapsed_ms": 345,
       "error": null,
       "mode": "live"
     },
@@ -344,7 +344,7 @@
       "source_id": "mining_com",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 234,
+      "elapsed_ms": 88,
       "error": "HTTPError: HTTP Error 403: Forbidden",
       "mode": "live"
     },
@@ -352,7 +352,7 @@
       "source_id": "world_grain",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 420,
+      "elapsed_ms": 224,
       "error": null,
       "mode": "live"
     },
@@ -360,7 +360,7 @@
       "source_id": "hellenic_shipping",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 125,
+      "elapsed_ms": 109,
       "error": null,
       "mode": "live"
     },
@@ -368,7 +368,7 @@
       "source_id": "seatrade",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 1002,
+      "elapsed_ms": 499,
       "error": null,
       "mode": "live"
     },
@@ -376,7 +376,7 @@
       "source_id": "bbc_business",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 86,
+      "elapsed_ms": 194,
       "error": null,
       "mode": "live"
     },
@@ -384,7 +384,7 @@
       "source_id": "bloomberg_markets",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 455,
+      "elapsed_ms": 354,
       "error": null,
       "mode": "live"
     },
@@ -392,7 +392,7 @@
       "source_id": "ft_commodities",
       "ok": true,
       "count": 25,
-      "elapsed_ms": 385,
+      "elapsed_ms": 259,
       "error": null,
       "mode": "live"
     }
@@ -424,9 +424,9 @@
         "diplomacy": 1.0,
         "election": 0.0,
         "region_weight": 1.35,
-        "freshness": 0.711,
-        "importance": 3.843,
-        "final": 4.448
+        "freshness": 0.56,
+        "importance": 3.026,
+        "final": 3.503
       },
       "rank_reasons": [
         "region:commodity_specialist*1.35",
@@ -440,92 +440,6 @@
       "translation_status": "ok",
       "country_tier": "A",
       "info_grade": "1",
-      "country_hint": "USA"
-    },
-    {
-      "id": "cde35be4db812a28",
-      "published_at": "2026-11-27T11:30:00+00:00",
-      "source": {
-        "id": "oilprice",
-        "name": "OilPrice.com",
-        "region": "commodity_specialist",
-        "slant": null
-      },
-      "url": "https://oilprice.com/Latest-Energy-News/World-News/Iraq-Boosts-Oil-Exports-to-36-Million-Barrels-per-Day.html",
-      "category": "commodity_diplomacy",
-      "commodities": [
-        "oil",
-        "shipping"
-      ],
-      "title": {
-        "original": "Iraq Boosts Oil Exports to 3.6 Million Barrels per Day",
-        "original_lang": "en",
-        "ko": "이라크, 석유 수출량을 일일 360만 배럴로 확대"
-      },
-      "summary": "Iraq has raised its oil exports to 3.6 million barrels per day (bpd), its oil minister said as OPEC’s second-largest producer seeks a much higher production capacity and quota baselines from the cartel. Iraq’s oil exports increased to 3.6 million bpd, Oil Minister Basim Mohammed ",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 2.0,
-        "election": 0.0,
-        "region_weight": 1.35,
-        "freshness": 0.531,
-        "importance": 1.902,
-        "final": 2.202
-      },
-      "rank_reasons": [
-        "region:commodity_specialist*1.35",
-        "category:commodity_diplomacy",
-        "tier:A*1.00/g2",
-        "commodity:oil:1",
-        "commodity:shipping:1",
-        "diplomacy:2",
-        "bridge:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "2",
-      "country_hint": "USA"
-    },
-    {
-      "id": "96ecf62981a4b511",
-      "published_at": "2026-11-27T17:30:00+00:00",
-      "source": {
-        "id": "oilprice",
-        "name": "OilPrice.com",
-        "region": "commodity_specialist",
-        "slant": null
-      },
-      "url": "https://oilprice.com/Latest-Energy-News/World-News/OPEC-Faces-Growing-Pressure-As-Iraq-Pushes-for-Higher-Quota.html",
-      "category": "commodity_diplomacy",
-      "commodities": [
-        "oil"
-      ],
-      "title": {
-        "original": "OPEC+ Faces Growing Pressure As Iraq Pushes for Higher Quota",
-        "original_lang": "en",
-        "ko": "이라크가 더 높은 할당량을 요구함에 따라 OPEC+에 가해지는 압력이 커지고 있음"
-      },
-      "summary": "Iraq is negotiating with OPEC for permission to produce more oil, Oil Minister Basim Mohammed Khudair said Friday, arguing that the country needs a higher production ceiling to develop its energy infrastructure. The request comes ahead of Sunday's OPEC+ meetings on production pol",
-      "scores": {
-        "commodity": 1.0,
-        "diplomacy": 2.0,
-        "election": 0.0,
-        "region_weight": 1.35,
-        "freshness": 0.627,
-        "importance": 1.666,
-        "final": 1.929
-      },
-      "rank_reasons": [
-        "region:commodity_specialist*1.35",
-        "category:commodity_diplomacy",
-        "tier:A*1.00/g2",
-        "commodity:oil:1",
-        "diplomacy:2",
-        "bridge:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "2",
       "country_hint": "USA"
     },
     {
@@ -570,43 +484,253 @@
       "country_hint": "USA"
     },
     {
-      "id": "98770c1edc706085",
-      "published_at": "2026-11-28T09:22:53+00:00",
+      "id": "732271133d1ba1fd",
+      "published_at": "2026-11-28T18:26:45+00:00",
       "source": {
         "id": "tass_ru",
         "name": "ТАСС",
         "region": "russia",
         "slant": null
       },
-      "url": "https://tass.ru/mezhdunarodnaya-panorama/28364763",
-      "category": "election",
-      "commodities": [],
+      "url": "https://tass.ru/mezhdunarodnaya-panorama/28365403",
+      "category": "commodity",
+      "commodities": [
+        "gas"
+      ],
       "title": {
-        "original": "Крупнейшая партия Кипра проводит президентские праймериз",
+        "original": "Welt объяснила, чем затруднены переговоры Берлина и Киева по БПЛА",
         "original_lang": "ru",
-        "ko": "키프로스의 최대 정당이 대통령 후보 경선을 실시합니다."
+        "ko": "벨트(Welt)지가 베를린과 키예프 간의 무인 항공기 협상이 어려운 이유를 설명했습니다."
       },
-      "summary": "На право получения официальной номинации претендуют два кандидата: бывший лидер \"Демократического сбора\" Авероф Неофиту и парламентарий ДИСИ от Никосии Йоргос Памборидис",
+      "summary": "Проблема в таможенных пошлинах и налогообложении со стороны Украины, сообщает газета",
       "scores": {
-        "commodity": 0,
-        "diplomacy": 0.0,
-        "election": 1.0,
+        "commodity": 1.0,
+        "diplomacy": 2.0,
+        "election": 0.0,
         "region_weight": 1.25,
-        "freshness": 0.975,
-        "importance": 1.075,
-        "final": 1.196
+        "freshness": 0.988,
+        "importance": 1.399,
+        "final": 1.556
       },
       "rank_reasons": [
         "region:russia*1.25",
-        "category:election",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:gas:1",
+        "diplomacy:2"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "RUS"
+    },
+    {
+      "id": "96ecf62981a4b511",
+      "published_at": "2026-11-27T17:30:00+00:00",
+      "source": {
+        "id": "oilprice",
+        "name": "OilPrice.com",
+        "region": "commodity_specialist",
+        "slant": null
+      },
+      "url": "https://oilprice.com/Latest-Energy-News/World-News/OPEC-Faces-Growing-Pressure-As-Iraq-Pushes-for-Higher-Quota.html",
+      "category": "commodity_diplomacy",
+      "commodities": [
+        "oil"
+      ],
+      "title": {
+        "original": "OPEC+ Faces Growing Pressure As Iraq Pushes for Higher Quota",
+        "original_lang": "en",
+        "ko": "이라크가 더 높은 할당량을 요구함에 따라 OPEC+에 가해지는 압력이 커지고 있음"
+      },
+      "summary": "Iraq is negotiating with OPEC for permission to produce more oil, Oil Minister Basim Mohammed Khudair said Friday, arguing that the country needs a higher production ceiling to develop its energy infrastructure. The request comes ahead of Sunday's OPEC+ meetings on production pol",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 2.0,
+        "election": 0.0,
+        "region_weight": 1.35,
+        "freshness": 0.494,
+        "importance": 1.312,
+        "final": 1.519
+      },
+      "rank_reasons": [
+        "region:commodity_specialist*1.35",
+        "category:commodity_diplomacy",
+        "tier:A*1.00/g2",
+        "commodity:oil:1",
+        "diplomacy:2",
+        "bridge:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "2",
+      "country_hint": "USA"
+    },
+    {
+      "id": "7c35bcfdadc9811e",
+      "published_at": "2026-11-28T12:56:53+00:00",
+      "source": {
+        "id": "aljazeera_en",
+        "name": "Al Jazeera",
+        "region": "mena",
+        "slant": null
+      },
+      "url": "https://www.aljazeera.com/news/2026/11/28/norse-atlantic-ends-flights-how-iran-war-continues-to-batter-aviation?traffic_source=rss",
+      "category": "commodity",
+      "commodities": [
+        "shipping"
+      ],
+      "title": {
+        "original": "Norse Atlantic ends flights: How Iran war continues to batter aviation",
+        "original_lang": "en",
+        "ko": "노르웨이 대서양 항공, 운항 중단: 이란 전쟁이 항공업계에 계속 타격을 주는 방식"
+      },
+      "summary": "The Norwegian budget carrier is the latest airline to fold under fuel costs driven by the Strait of Hormuz crisis.",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 1.0,
+        "election": 0.0,
+        "region_weight": 1.4,
+        "freshness": 0.848,
+        "importance": 1.251,
+        "final": 1.477
+      },
+      "rank_reasons": [
+        "region:mena*1.40",
+        "category:commodity",
+        "tier:B*0.72/g1",
+        "commodity:shipping:1",
+        "diplomacy:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "B",
+      "info_grade": "1",
+      "country_hint": "SAU"
+    },
+    {
+      "id": "787f0237e5e073a3",
+      "published_at": "2026-11-28T17:35:23+00:00",
+      "source": {
+        "id": "tass_ru",
+        "name": "ТАСС",
+        "region": "russia",
+        "slant": null
+      },
+      "url": "https://tass.ru/mezhdunarodnaya-panorama/28365359",
+      "category": "commodity",
+      "commodities": [
+        "gas",
+        "rice"
+      ],
+      "title": {
+        "original": "ХАМАС раскритиковал комитет технократов за неспособность приступить к управлению Газой",
+        "original_lang": "ru",
+        "ko": "하마스가 가자 지구 통치를 시작하지 못한 기술관료 위원회를 비판했습니다."
+      },
+      "summary": "Комитет, который должен будет заняться управлением сектором, был сформирован 14 января",
+      "scores": {
+        "commodity": 2.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.25,
+        "freshness": 0.965,
+        "importance": 1.065,
+        "final": 1.185
+      },
+      "rank_reasons": [
+        "region:russia*1.25",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:gas:1",
+        "commodity:rice:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "RUS"
+    },
+    {
+      "id": "e735bd03e3f62001",
+      "published_at": "2026-08-07T12:57:08+00:00",
+      "source": {
+        "id": "nhk_business",
+        "name": "NHK (Business)",
+        "region": "japan",
+        "slant": null
+      },
+      "url": "http://www3.nhk.or.jp/news/html/20260807/k10015199621000.html",
+      "category": "cabinet_reshuffle",
+      "commodities": [],
+      "title": {
+        "original": "食料品の消費税減税 ねらいは カギを握る片山財務相に聞く",
+        "original_lang": "ja",
+        "ko": "식료품 소비세 감면 목표를 쥐고 있는 가타야마 재무상에게 묻다"
+      },
+      "summary": "暮らしに関わる食料品の消費税減税。カギを握る片山財務大臣が閣議決定後、NHKのインタビューに応じました。財源は確保できるのか。足元の財務省内に反対論はないのか。ニュースウオッチ9の広内キャスターが直撃しました。",
+      "scores": {
+        "commodity": 0,
+        "diplomacy": 0.0,
+        "election": 1.2,
+        "region_weight": 1.25,
+        "freshness": 0.35,
+        "importance": 0.978,
+        "final": 1.088
+      },
+      "rank_reasons": [
+        "region:japan*1.25",
+        "category:cabinet_reshuffle",
         "tier:A*1.00/g1",
-        "election:presidential:1"
+        "election:cabinet_reshuffle:1.2",
+        "cabinet_reshuffle"
       ],
       "translation_status": "ok",
       "country_tier": "A",
       "info_grade": "1",
-      "country_hint": "RUS",
-      "election_type": "presidential"
+      "country_hint": "JPN",
+      "election_type": "cabinet_reshuffle"
+    },
+    {
+      "id": "be42aaaec0e7472e",
+      "published_at": "2026-11-28T07:58:45+00:00",
+      "source": {
+        "id": "middle_east_eye",
+        "name": "Middle East Eye",
+        "region": "mena",
+        "slant": null
+      },
+      "url": "https://www.middleeasteye.net/live-blog/live-blog-update/morning-update-683",
+      "category": "commodity",
+      "commodities": [
+        "oil",
+        "shipping"
+      ],
+      "title": {
+        "original": "Morning update",
+        "original_lang": "en",
+        "ko": "오전 업데이트"
+      },
+      "summary": "Morning update Good Morning Middle East Eye readers, If you are just joining us, here are key developments from across the region and beyond: *Two oil tankers have exploded and caught fire after striking mines near Oman's Khasab port and in the eastern part of the Strait of Hormu",
+      "scores": {
+        "commodity": 2.0,
+        "diplomacy": 1.0,
+        "election": 0.0,
+        "region_weight": 1.4,
+        "freshness": 0.739,
+        "importance": 0.817,
+        "final": 0.964
+      },
+      "rank_reasons": [
+        "region:mena*1.40",
+        "category:commodity",
+        "tier:B*0.72/g3",
+        "commodity:oil:1",
+        "commodity:shipping:1",
+        "diplomacy:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "B",
+      "info_grade": "3",
+      "country_hint": "SAU"
     },
     {
       "id": "8dc43628d0144439",
@@ -633,9 +757,9 @@
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.3,
-        "freshness": 0.528,
-        "importance": 1.052,
-        "final": 1.194
+        "freshness": 0.416,
+        "importance": 0.829,
+        "final": 0.941
       },
       "rank_reasons": [
         "region:turkey*1.30",
@@ -667,7 +791,7 @@
       "title": {
         "original": "The Oil Glut Everyone Expected Is Looking Increasingly Elusive",
         "original_lang": "en",
-        "ko": "모두가 예상했던 석유 과잉 공급이 점점 더 불확실해지고 있습니다."
+        "ko": "모두가 예상했던 석유 과잉 공급이 점점 실현되기 어려워 보입니다."
       },
       "summary": "Brent rebounded to $96 as Houthi attacks and tightening physical supplies raise the prospect of $100 oil despite oversupply forecasts. Friday, November 27, 2026 Oil prices are set to post a slight weekly gain, ending a three-week cold streak, with ICE Brent moving up to $96 per b",
       "scores": {
@@ -675,9 +799,9 @@
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.35,
-        "freshness": 0.62,
-        "importance": 1.026,
-        "final": 1.188
+        "freshness": 0.488,
+        "importance": 0.808,
+        "final": 0.936
       },
       "rank_reasons": [
         "region:commodity_specialist*1.35",
@@ -717,9 +841,9 @@
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.25,
-        "freshness": 0.946,
-        "importance": 1.044,
-        "final": 1.162
+        "freshness": 0.745,
+        "importance": 0.823,
+        "final": 0.915
       },
       "rank_reasons": [
         "region:russia*1.25",
@@ -750,7 +874,7 @@
       "title": {
         "original": "Indian markets rebound in November after months of underperformance: HSBC",
         "original_lang": "en",
-        "ko": "수개월간의 부진한 성과 이후 11월에 반등한 인도 시장: HSBC"
+        "ko": "수개월간의 부진한 성과를 뒤로 하고 11월에 반등한 인도 시장: HSBC"
       },
       "summary": "Indian financial markets have staged a broad-based recovery in November, reversing months of underperformance against emerging-market peers as falling crude oil prices, a correction in global artificial intelligence-related investments and renewed foreign fund inflows improved in",
       "scores": {
@@ -758,9 +882,9 @@
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.3,
-        "freshness": 0.923,
-        "importance": 1.019,
-        "final": 1.157
+        "freshness": 0.727,
+        "importance": 0.803,
+        "final": 0.911
       },
       "rank_reasons": [
         "region:india*1.30",
@@ -774,87 +898,126 @@
       "country_hint": "IND"
     },
     {
-      "id": "e735bd03e3f62001",
-      "published_at": "2026-08-07T12:57:08+00:00",
+      "id": "2626f25c49027bf5",
+      "published_at": "2026-11-26T09:01:54+00:00",
       "source": {
-        "id": "nhk_business",
-        "name": "NHK (Business)",
-        "region": "japan",
-        "slant": null
-      },
-      "url": "http://www3.nhk.or.jp/news/html/20260807/k10015199621000.html",
-      "category": "cabinet_reshuffle",
-      "commodities": [],
-      "title": {
-        "original": "食料品の消費税減税 ねらいは カギを握る片山財務相に聞く",
-        "original_lang": "ja",
-        "ko": "식료품 소비세 감세 목표는 열쇠를 쥔 가타야마 재무상에게 듣는다"
-      },
-      "summary": "暮らしに関わる食料品の消費税減税。カギを握る片山財務大臣が閣議決定後、NHKのインタビューに応じました。財源は確保できるのか。足元の財務省内に反対論はないのか。ニュースウオッチ9の広内キャスターが直撃しました。",
-      "scores": {
-        "commodity": 0,
-        "diplomacy": 0.0,
-        "election": 1.2,
-        "region_weight": 1.25,
-        "freshness": 0.35,
-        "importance": 0.978,
-        "final": 1.088
-      },
-      "rank_reasons": [
-        "region:japan*1.25",
-        "category:cabinet_reshuffle",
-        "tier:A*1.00/g1",
-        "election:cabinet_reshuffle:1.2",
-        "cabinet_reshuffle"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "1",
-      "country_hint": "JPN",
-      "election_type": "cabinet_reshuffle"
-    },
-    {
-      "id": "79b324de7aec1aed",
-      "published_at": "2026-11-27T10:20:00+00:00",
-      "source": {
-        "id": "oilprice",
-        "name": "OilPrice.com",
+        "id": "seatrade",
+        "name": "Seatrade Maritime",
         "region": "commodity_specialist",
         "slant": null
       },
-      "url": "https://oilprice.com/Latest-Energy-News/World-News/China-Has-More-Than-Enough-Energy-to-Weather-the-Winter.html",
+      "url": "https://www.seatrade-maritime.com/security/hormuz-risks-draw-former-venezuelan-oil-tankers-to-gulf",
       "category": "commodity",
       "commodities": [
-        "coal",
-        "gas"
+        "oil",
+        "shipping"
       ],
       "title": {
-        "original": "China Has More Than Enough Energy to Weather the Winter",
+        "original": "Hormuz risks draw former Venezuelan oil tankers to Gulf",
         "original_lang": "en",
-        "ko": "중국, 겨울을 나기에 충분한 이상의 에너지를 보유"
+        "ko": "호르무즈 해협의 위험으로 인해 베네수엘라의 구형 유조선이 걸프 지역으로 유입"
       },
-      "summary": "China has enough thermal coal, natural gas, and enough reliable power backup to meet peaks in winter demand, Chinese state-owned news agency Xinhua reports. The State Grid Corporation of China anticipates a peak load of 1.24 billion kilowatts (kW) this winter, up by 72 million kW",
+      "summary": "Lucrative freight rates and deep discounts on Iraqi crude are attracting tankers previously associated with the Venezuelan oil trade.",
       "scores": {
-        "commodity": 3.0,
+        "commodity": 4.0,
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.35,
-        "freshness": 0.514,
-        "importance": 0.938,
-        "final": 1.085
+        "freshness": 0.35,
+        "importance": 0.773,
+        "final": 0.895
       },
       "rank_reasons": [
         "region:commodity_specialist*1.35",
         "category:commodity",
         "tier:A*1.00/g3",
-        "commodity:gas:1",
-        "commodity:coal:2",
-        "bridge:1"
+        "commodity:oil:2",
+        "commodity:shipping:2"
       ],
       "translation_status": "ok",
       "country_tier": "A",
       "info_grade": "3",
-      "country_hint": "CHN"
+      "country_hint": "USA"
+    },
+    {
+      "id": "e1bda33a8161d190",
+      "published_at": "2026-11-28T18:29:03+00:00",
+      "source": {
+        "id": "the_hindu",
+        "name": "The Hindu",
+        "region": "india",
+        "slant": null
+      },
+      "url": "https://www.thehindu.com/news/national/new-bills-will-expand-presidential-electoral-college-dilute-value-of-mp-mla-votes/article71754699.ece",
+      "category": "election",
+      "commodities": [],
+      "title": {
+        "original": "New Bills will expand Presidential electoral college, dilute value of MP-MLA votes",
+        "original_lang": "en",
+        "ko": "새로운 법안은 대통령 선거인단을 확대하고 국회의원-주 의회 의원 투표의 가치를 약화시킬 것입니다."
+      },
+      "summary": "The Constitution (132nd Amendment) Bill, 2026, and the Delimitation (Second) Bill, 2026, will significantly enlarge the electoral college that elects the President while preserving States’ relative weight; but with no corresponding expansion of the Rajya Sabha, its influence in t",
+      "scores": {
+        "commodity": 0,
+        "diplomacy": 0.0,
+        "election": 1.0,
+        "region_weight": 1.3,
+        "freshness": 0.989,
+        "importance": 0.763,
+        "final": 0.866
+      },
+      "rank_reasons": [
+        "region:india*1.30",
+        "category:election",
+        "tier:A*1.00/g2",
+        "election:general:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "2",
+      "country_hint": "IND",
+      "election_type": "general"
+    },
+    {
+      "id": "3f544f41458b1cee",
+      "published_at": "2026-11-28T12:13:00+00:00",
+      "source": {
+        "id": "daily_sabah",
+        "name": "Daily Sabah",
+        "region": "turkey",
+        "slant": null
+      },
+      "url": "https://www.dailysabah.com/world/mid-east/yemen-airstrikes-wound-15-as-power-plant-burns-cargo-ship-hijacked",
+      "category": "commodity",
+      "commodities": [
+        "shipping"
+      ],
+      "title": {
+        "original": "Yemen airstrikes wound 15 as power plant burns, cargo ship hijacked",
+        "original_lang": "en",
+        "ko": "예멘 공습으로 15명 부상, 발전소 화재 발생, 화물선 납치"
+      },
+      "summary": "Airstrikes in Yemen's Houthi-controlled capital, Sanaa, wounded at least 15 people early Saturday, while separate strikes set a power plant ablaze in the Red Sea port city of Mokha...",
+      "scores": {
+        "commodity": 2.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.3,
+        "freshness": 0.831,
+        "importance": 0.761,
+        "final": 0.864
+      },
+      "rank_reasons": [
+        "region:turkey*1.30",
+        "category:commodity",
+        "tier:B*0.72/g3",
+        "commodity:shipping:2",
+        "bridge:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "B",
+      "info_grade": "3",
+      "country_hint": "TUR"
     },
     {
       "id": "c6a21d853d0479ab",
@@ -882,9 +1045,9 @@
         "diplomacy": 1.0,
         "election": 0.0,
         "region_weight": 1.35,
-        "freshness": 0.61,
-        "importance": 0.937,
-        "final": 1.085
+        "freshness": 0.48,
+        "importance": 0.738,
+        "final": 0.854
       },
       "rank_reasons": [
         "region:commodity_specialist*1.35",
@@ -898,128 +1061,6 @@
       "country_tier": "A",
       "info_grade": "3",
       "country_hint": "USA"
-    },
-    {
-      "id": "307bcac66ebc30c1",
-      "published_at": "2026-11-27T13:30:00+00:00",
-      "source": {
-        "id": "oilprice",
-        "name": "OilPrice.com",
-        "region": "commodity_specialist",
-        "slant": null
-      },
-      "url": "https://oilprice.com/Latest-Energy-News/World-News/South-Sudan-Readies-Licensing-Round-to-Boost-Oil-Production.html",
-      "category": "commodity",
-      "commodities": [
-        "oil"
-      ],
-      "title": {
-        "original": "South Sudan Readies Licensing Round to Boost Oil Production",
-        "original_lang": "en",
-        "ko": "남수단, 석유 생산량 증대를 위한 입찰 라운드 준비"
-      },
-      "summary": "South Sudan plans to launch a licensing round for five blocks as it looks to boost its oil production in the coming years, caretaker Petroleum Minister Awow Daniel Chuang said at an industry event in the country. The upcoming licensing round is part of South Sudan’s push to comme",
-      "scores": {
-        "commodity": 3.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.35,
-        "freshness": 0.561,
-        "importance": 0.929,
-        "final": 1.076
-      },
-      "rank_reasons": [
-        "region:commodity_specialist*1.35",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:oil:3"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "USA"
-    },
-    {
-      "id": "f6ce378a9cb7d979",
-      "published_at": "2026-11-28T09:10:09+00:00",
-      "source": {
-        "id": "rt_ru",
-        "name": "RT Russian",
-        "region": "russia",
-        "slant": null
-      },
-      "url": "https://russiatoday.ru/world/news/1715252-liviya-kompensacii-kiev?utm_source=rss&utm_medium=rss&utm_campaign=RSS",
-      "category": "commodity",
-      "commodities": [
-        "gas"
-      ],
-      "title": {
-        "original": "МИД: Ливия потребует от Киева компенсации ущерба за удар по порту Бенгази",
-        "original_lang": "ru",
-        "ko": "리비아 외무부: 리비아는 벵가지 항구 공격에 대한 피해 보상을 키이우에 요구할 것이다"
-      },
-      "summary": "Власти Ливии намерены потребовать от Киева компенсации за удар по порту Бенгази. Об этом заявил министр иностранных дел заседающего на востоке страны правительства Абд аль-Хади аль-Хувейдж. Читать далее",
-      "scores": {
-        "commodity": 1.0,
-        "diplomacy": 1.0,
-        "election": 0.0,
-        "region_weight": 1.25,
-        "freshness": 0.969,
-        "importance": 0.954,
-        "final": 1.061
-      },
-      "rank_reasons": [
-        "region:russia*1.25",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:gas:1",
-        "diplomacy:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "RUS"
-    },
-    {
-      "id": "d80af6da9ae7cf4d",
-      "published_at": "2026-11-27T05:52:14+00:00",
-      "source": {
-        "id": "business_standard_markets",
-        "name": "Business Standard Markets",
-        "region": "india",
-        "slant": null
-      },
-      "url": "https://www.business-standard.com/markets/commodities/oil-on-track-to-snap-3-week-losing-streak-over-west-asia-supply-fears-126112700293_1.html",
-      "category": "commodity",
-      "commodities": [
-        "oil"
-      ],
-      "title": {
-        "original": "Oil on track to snap 3-week losing streak over West Asia supply fears",
-        "original_lang": "en",
-        "ko": "서아시아 공급 우려로 3주 연속 하락세를 끊을 전망인 유가"
-      },
-      "summary": "Brent crude futures rose 4 cents to $96.61 a barrel by 0450 ‌GMT, after gaining nearly $2 on Thursday to settle at their highest since November 6",
-      "scores": {
-        "commodity": 3.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.3,
-        "freshness": 0.454,
-        "importance": 0.905,
-        "final": 1.027
-      },
-      "rank_reasons": [
-        "region:india*1.30",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:oil:3",
-        "bridge:2"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "IND"
     },
     {
       "id": "d4b0e952df5b6029",
@@ -1036,17 +1077,17 @@
       "title": {
         "original": "Sarawak state election: retreat by Anwar and rivals brings ruling GPS closer to victory",
         "original_lang": "en",
-        "ko": "사라왁 주 선거: 안와르와 경쟁자들의 철수로 여당 GPS의 승리 가능성 높아져"
+        "ko": "사라왁 주 선거: 안와르와 경쟁자들의 철수로 여당 GPS의 승리에 한 걸음 더 다가서다"
       },
-      "summary": "The move by Malaysia’s Prime Minister Anwar Ibrahim and his political rivals to sit out next month’s election in Sarawak has led to the state’s ruling coalition, Gabungan Parti Sarawak (GPS), coming in striking distance of victory on Saturday even before a single ballot is cast. ",
+      "summary": "The move by Malaysia’s Prime Minister Anwar Ibrahim and his political rivals to sit out next month’s election in Sarawak has led to the state’s ruling coalition, Gabungan Parti Sarawak (GPS), coming within striking distance of victory on Saturday even before a single ballot is ca",
       "scores": {
         "commodity": 0,
         "diplomacy": 0.0,
         "election": 2.0,
         "region_weight": 1.25,
-        "freshness": 0.872,
-        "importance": 0.923,
-        "final": 1.027
+        "freshness": 0.687,
+        "importance": 0.727,
+        "final": 0.808
       },
       "rank_reasons": [
         "region:china*1.25",
@@ -1059,6 +1100,47 @@
       "info_grade": "3",
       "country_hint": "CHN",
       "election_type": "local"
+    },
+    {
+      "id": "8323be32a2b530ce",
+      "published_at": "2026-11-28T16:38:19+00:00",
+      "source": {
+        "id": "middle_east_eye",
+        "name": "Middle East Eye",
+        "region": "mena",
+        "slant": null
+      },
+      "url": "https://www.middleeasteye.net/live-blog/live-blog-update/iran-says-it-shot-down-reconnaissance-drone-over-strait-hormuz",
+      "category": "commodity",
+      "commodities": [
+        "shipping"
+      ],
+      "title": {
+        "original": "Iran says it shot down reconnaissance drone over Strait of Hormuz",
+        "original_lang": "en",
+        "ko": "이란, 호르무즈 해협 상공에서 정찰 드론을 격추했다고 발표"
+      },
+      "summary": "Iran says it shot down reconnaissance drone over Strait of Hormuz Iran’s army says it has shot down an enemy reconnaissance drone over the Strait of Hormuz, Tasnim news agency reported. The drone was detected over the Gulf before it was destroyed by its air defence systems, added",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 1.0,
+        "election": 0.0,
+        "region_weight": 1.4,
+        "freshness": 0.939,
+        "importance": 0.666,
+        "final": 0.785
+      },
+      "rank_reasons": [
+        "region:mena*1.40",
+        "category:commodity",
+        "tier:B*0.72/g3",
+        "commodity:shipping:1",
+        "diplomacy:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "B",
+      "info_grade": "3",
+      "country_hint": "SAU"
     },
     {
       "id": "35e974ab9a9bfacd",
@@ -1085,9 +1167,9 @@
         "diplomacy": 1.0,
         "election": 0.0,
         "region_weight": 1.25,
-        "freshness": 0.888,
-        "importance": 0.873,
-        "final": 0.972
+        "freshness": 0.699,
+        "importance": 0.688,
+        "final": 0.765
       },
       "rank_reasons": [
         "region:china*1.25",
@@ -1100,6 +1182,46 @@
       "country_tier": "A",
       "info_grade": "3",
       "country_hint": "CHN"
+    },
+    {
+      "id": "e4b7f1182951b298",
+      "published_at": "2026-11-28T09:31:34+00:00",
+      "source": {
+        "id": "middle_east_eye",
+        "name": "Middle East Eye",
+        "region": "mena",
+        "slant": null
+      },
+      "url": "https://www.middleeasteye.net/news/south-africa-accused-hypocrisy-over-israeli-offshore-oil-project",
+      "category": "commodity",
+      "commodities": [
+        "oil"
+      ],
+      "title": {
+        "original": "South Africa accused of hypocrisy over Israeli offshore oil project",
+        "original_lang": "en",
+        "ko": "이스라엘의 해상 석유 프로젝트에 대한 위선 혐의로 남아프리카공화국 비난받아"
+      },
+      "summary": "South Africa accused of hypocrisy over Israeli offshore oil project Submitted by Azad Essa on Wed, 11/25/2026 - 20:09 South African activists say the government's approval of an Israeli company's offshore oil deal contradicts its climate commitments and legal action against Israe",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.4,
+        "freshness": 0.771,
+        "importance": 0.638,
+        "final": 0.753
+      },
+      "rank_reasons": [
+        "region:mena*1.40",
+        "category:commodity",
+        "tier:B*0.72/g1",
+        "commodity:oil:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "B",
+      "info_grade": "1",
+      "country_hint": "SAU"
     },
     {
       "id": "4d2ff41885a42cb9",
@@ -1116,7 +1238,7 @@
       "title": {
         "original": "Taiwan goes to polls in tight local elections as China watches",
         "original_lang": "en",
-        "ko": "중국의 주시 속에 대만이 치열한 지방 선거에 돌입하다"
+        "ko": "중국의 주시 속에서 대만이 치열한 지방 선거에 돌입하다"
       },
       "summary": "For the opposition Kuomintang, which advocates friendlier ties with China, the results could reorder the field for the 2028 presidential election.",
       "scores": {
@@ -1124,9 +1246,9 @@
         "diplomacy": 0.0,
         "election": 1.0,
         "region_weight": 1.25,
-        "freshness": 0.775,
-        "importance": 0.855,
-        "final": 0.951
+        "freshness": 0.611,
+        "importance": 0.673,
+        "final": 0.749
       },
       "rank_reasons": [
         "region:japan*1.25",
@@ -1139,47 +1261,6 @@
       "info_grade": "1",
       "country_hint": "CHN",
       "election_type": "presidential"
-    },
-    {
-      "id": "4961b563f398a274",
-      "published_at": "2026-11-27T12:30:00+00:00",
-      "source": {
-        "id": "oilprice",
-        "name": "OilPrice.com",
-        "region": "commodity_specialist",
-        "slant": null
-      },
-      "url": "https://oilprice.com/Energy/Energy-General/The-Next-Hormuz.html",
-      "category": "commodity",
-      "commodities": [
-        "shipping"
-      ],
-      "title": {
-        "original": "The Next Hormuz?",
-        "original_lang": "en",
-        "ko": "다음 호르무즈?"
-      },
-      "summary": "The approach to the Bab el-Mandeb, the chokepoint at the southern end of the Red Sea, is fast becoming the next Hormuz or Yemen, with Turkey and the UAE building rival military positions along Somalia's coast. In the past week, Somalia ordered the UAE's ambassador out; satellite ",
-      "scores": {
-        "commodity": 3.0,
-        "diplomacy": 1.0,
-        "election": 0.0,
-        "region_weight": 1.35,
-        "freshness": 0.546,
-        "importance": 0.821,
-        "final": 0.95
-      },
-      "rank_reasons": [
-        "region:commodity_specialist*1.35",
-        "category:commodity",
-        "tier:B*0.72/g3",
-        "commodity:shipping:3",
-        "diplomacy:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "B",
-      "info_grade": "3",
-      "country_hint": "TUR"
     },
     {
       "id": "f4957e42b00d272c",
@@ -1198,7 +1279,7 @@
       "title": {
         "original": "RBI Steps Up Gold Loan Scrutiny as Bullion Rout Signals Strain",
         "original_lang": "en",
-        "ko": "RBI, 금값 폭락이 위기를 예고함에 따라 금 담보 대출 심사 강화"
+        "ko": "RBI, 금값 폭락이 위기를 예고함에 따라 금 담보 대출에 대한 조사 강화"
       },
       "summary": "India’s banking regulator is stepping up scrutiny of the nation’s $247 billion gold-loan sector as a sharp drop in bullion prices erodes the collateral that lenders demand from borrowers, according to people familiar with the matter.",
       "scores": {
@@ -1206,9 +1287,9 @@
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 0.55,
-        "freshness": 0.904,
-        "importance": 0.998,
-        "final": 0.796
+        "freshness": 0.712,
+        "importance": 0.786,
+        "final": 0.627
       },
       "rank_reasons": [
         "region:west*0.55",
@@ -1222,111 +1303,31 @@
       "country_hint": "IND"
     },
     {
-      "id": "67a888e94ef0499b",
-      "published_at": "2026-11-28T09:35:15+00:00",
-      "source": {
-        "id": "aljazeera_en",
-        "name": "Al Jazeera",
-        "region": "mena",
-        "slant": null
-      },
-      "url": "https://www.aljazeera.com/news/2026/11/28/yemen-governmen-forces-hit-houthi-positions-as-un-warns-of-hunger-crisis?traffic_source=rss",
-      "category": "commodity",
-      "commodities": [
-        "shipping"
-      ],
-      "title": {
-        "original": "Yemen government forces hit Houthi positions as UN warns of hunger crisis",
-        "original_lang": "en",
-        "ko": "예멘 정부군, 후티 반군 진지 공격... 유엔, 기아 위기 경고"
-      },
-      "summary": "About 1.8 million people face emergency levels of hunger in government-held areas, according to the UN.",
-      "scores": {
-        "commodity": 1.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.4,
-        "freshness": 0.981,
-        "importance": 0.39,
-        "final": 0.46
-      },
-      "rank_reasons": [
-        "region:mena*1.40",
-        "category:commodity",
-        "tier:B*0.72/g3",
-        "commodity:shipping:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "B",
-      "info_grade": "3",
-      "country_hint": "SAU"
-    },
-    {
-      "id": "1ca122ec1c172b8a",
-      "published_at": "2026-11-28T09:39:40+00:00",
-      "source": {
-        "id": "aa_world",
-        "name": "Anadolu Agency",
-        "region": "turkey",
-        "slant": null
-      },
-      "url": "https://www.aa.com.tr/en/middle-east/saudi-led-coalition-says-it-destroyed-houthi-ballistic-missile-targeting-southern-region/4141283",
-      "category": "commodity",
-      "commodities": [
-        "shipping"
-      ],
-      "title": {
-        "original": "Saudi-led coalition says it destroyed Houthi ballistic missile targeting southern region",
-        "original_lang": "en",
-        "ko": "사우디아라비아 주도 연합군, 남부 지역을 겨냥한 후티 반군의 탄도미사일을 파괴했다고 밝혀"
-      },
-      "summary": "'Air defenses intercepted, destroyed ballistic missile launched by terrorist Houthi militia toward southern region,' says coalition spokesman",
-      "scores": {
-        "commodity": 1.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.3,
-        "freshness": 0.983,
-        "importance": 0.391,
-        "final": 0.443
-      },
-      "rank_reasons": [
-        "region:turkey*1.30",
-        "category:commodity",
-        "tier:B*0.72/g3",
-        "commodity:shipping:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "B",
-      "info_grade": "3",
-      "country_hint": "TUR"
-    },
-    {
-      "id": "8d40b553cee19f22",
-      "published_at": "2026-11-28T09:58:00+00:00",
+      "id": "d46390a3ebd04b3b",
+      "published_at": "2026-11-28T16:15:00+00:00",
       "source": {
         "id": "ltn",
         "name": "Liberty Times",
         "region": "taiwan",
         "slant": "pan_green"
       },
-      "url": "https://news.ltn.com.tw/news/politics/breakingnews/5656385",
+      "url": "https://news.ltn.com.tw/news/politics/breakingnews/5657007",
       "category": "election",
       "commodities": [],
       "title": {
-        "original": "花蓮縣長選舉開票 三腳督拉鋸中！（不斷更新）",
+        "original": "金門涉賄收押中2議員候選人 高票當選",
         "original_lang": "zh-TW",
-        "ko": "화롄현 현장 선거 개표 중, 3자 대결이 치열하게 전개되고 있습니다! (지속 업데이트)"
+        "ko": "금문 뇌물 수수 혐의로 구속된 2명의 의원 후보자가 높은 득표율로 당선됨"
       },
-      "summary": "2026年九合一地方選舉正在如火如荼開票中，花蓮縣長選情陷入三腳督激戰，由國民黨候選人游淑貞對決無黨籍候選人張峻、魏嘉賢，本報特別為讀者整理開票情形。 三立電視 3號-游...…",
+      "summary": "金門2026年地方選舉結果出爐，19席議員中，因涉賄被收押的縣議員候選人董家瑋、莊勝騏均高票當選。 根據金門地檢署資料，檢方日前指揮法務部調查局福建省調查處、金門縣警察局...…",
       "scores": {
         "commodity": 0,
         "diplomacy": 0.0,
         "election": 1.0,
         "region_weight": 1.25,
-        "freshness": 0.991,
-        "importance": 0.378,
-        "final": 0.42
+        "freshness": 0.929,
+        "importance": 0.354,
+        "final": 0.394
       },
       "rank_reasons": [
         "region:taiwan*1.25",
@@ -1341,31 +1342,31 @@
       "election_type": "local"
     },
     {
-      "id": "66dd3dd3d80f5e79",
-      "published_at": "2026-11-28T04:33:45+00:00",
+      "id": "5cc6b3f08bebb0df",
+      "published_at": "2026-11-28T16:03:53+00:00",
       "source": {
         "id": "cna",
         "name": "CNA (Taiwan center wire)",
         "region": "taiwan",
         "slant": "center"
       },
-      "url": "https://www.cna.com.tw/news/aipl/202611280058.aspx",
+      "url": "https://www.cna.com.tw/news/aipl/202611290003.aspx",
       "category": "election",
       "commodities": [],
       "title": {
-        "original": "澎湖地方選舉 6位縣長候選人完成投票",
+        "original": "國民黨守住雙北失台中 盧秀燕、鄭麗文聲望受考驗",
         "original_lang": "zh-TW",
-        "ko": "펑후 지방 선거에서 6명의 현장 후보자가 투표를 완료했습니다."
+        "ko": "국민당, 타이베이와 신베이를 지키고 타이중을 잃다. 루수옌과 정리원, 지지율 시험대에 오르다."
       },
-      "summary": "（中央社澎湖縣28日）地方公職人員選舉今天投票，澎湖縣6位縣長候選人都在上午完成投票，各投開票所秩序良好，由於天氣良好，預估投票率會提高。",
+      "summary": "（中央社記者劉冠廷台北28日電）九合一地方選舉結果出爐，國民黨雖守住雙北，但卻失去台中市。藍營輔選人士分析，台中市長盧秀燕本命區失守、聲望重創，將為日後能否順利代表國民黨角逐2028總統大位埋下隱憂；國民黨主席鄭麗文則因重點輔選地區皆以敗選收場，聲望也受到不小影響。",
       "scores": {
         "commodity": 0,
         "diplomacy": 0.0,
         "election": 1.0,
         "region_weight": 1.25,
-        "freshness": 0.853,
-        "importance": 0.325,
-        "final": 0.362
+        "freshness": 0.925,
+        "importance": 0.352,
+        "final": 0.392
       },
       "rank_reasons": [
         "region:taiwan*1.25",
