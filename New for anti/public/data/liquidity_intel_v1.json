@@ -1,6 +1,6 @@
 {
   "schema_version": "liquidity-intel-v1",
-  "generated_at": "2026-11-29T20:28:22.280778+00:00",
+  "generated_at": "2026-11-30T08:12:20.332054+00:00",
   "model": {
     "name": "macro_liquidity_official_v1",
     "description": "QRA / Fed official liquidity + priority-reporter ARTICLES mined for liquidity indicators (FIMA, TGA, RRP, FX intervention…) — not reporter news fluff.",
@@ -18,12 +18,11 @@
   },
   "liquidity": {
     "bias": "tightening",
-    "score": 1.85,
-    "headline_ko": "유동성: 재무부 순발행·현금 잔고 신호가 타이트 쪽으로 기울음 · 지정기자 분석 테마 반영",
+    "score": 1.6,
+    "headline_ko": "유동성: 재무부 순발행·현금 잔고 신호가 타이트 쪽으로 기울음",
     "drivers": [
       "qra_net_borrowing_up",
-      "tga_cash_high",
-      "reporter_tightening_theme"
+      "tga_cash_high"
     ],
     "qra": {
       "title": "Treasury Announces Marketable Borrowing Estimates | U.S. Department of the Treasury",
@@ -142,16 +141,8 @@
       {
         "author": "양영빈",
         "articles_scanned": 8,
-        "articles_with_hits": 2,
+        "articles_with_hits": 1,
         "top_indicators": [
-          {
-            "id": "qra",
-            "score": 4.8,
-            "label_ko": "QRA·순발행",
-            "evidence": [
-              "2차 QRA가 국채 시장에 대해 말해 주는 것은? [이코노미21 양영빈] 11월 4일(현지 시간)에 발표된 2차 QRA"
-            ]
-          },
           {
             "id": "fomc_liquidity",
             "score": 0.85,
@@ -162,17 +153,13 @@
           }
         ],
         "themes_ko": [
-          "QRA·순발행 (점수 4.8)",
           "FOMC·금리 유동성 (점수 0.85)"
         ],
         "hint_weights": {
-          "tightening": 4.8,
           "policy": 0.85
         },
-        "reporter_signals": [
-          "reporter_tightening_theme"
-        ],
-        "headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: QRA·순발행 · 외 1개 테마",
+        "reporter_signals": [],
+        "headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: FOMC·금리 유동성",
         "per_article": [
           {
             "title": "[연준와처] 전쟁 후과를 보여준 10월 CPI…시장예상 웃돌아",
@@ -190,38 +177,16 @@
                 ]
               }
             ]
-          },
-          {
-            "title": "2차 QRA가 국채 시장에 대해 말해 주는 것은?",
-            "url": "http://www.economy21.co.kr/news/articleView.html?idxno=1017371",
-            "published": "2026-11-05 19:24",
-            "author": "양영빈",
-            "indicators": [
-              {
-                "id": "qra",
-                "label_ko": "QRA·순발행",
-                "mentions": 4,
-                "hint": "tightening",
-                "evidence": [
-                  "2차 QRA가 국채 시장에 대해 말해 주는 것은? [이코노미21 양영빈] 11월 4일(현지 시간)에 발표된 2차 QRA",
-                  "것은? [이코노미21 양영빈] 11월 4일(현지 시간)에 발표된 2차 QRA는 장단기 국채의 발행 구성과 향후 계획을 보다 자세히 말해준다. 다음은 장단기 국채에 대한 향후 전망이다.",
-                  "장기국채를 이전에 비해 더 많이 발행할 계획이 없음을 의미한다. 8월 QRA에서는 적어도 향후 몇 분기(for at least the next several quarters) 동안은"
-                ]
-              }
-            ]
           }
         ],
         "finance_panel_fields": {
-          "reporter_liquidity_primary": "qra",
-          "reporter_liquidity_primary_ko": "QRA·순발행",
+          "reporter_liquidity_primary": "fomc_liquidity",
+          "reporter_liquidity_primary_ko": "FOMC·금리 유동성",
           "reporter_liquidity_themes": [
-            "QRA·순발행 (점수 4.8)",
             "FOMC·금리 유동성 (점수 0.85)"
           ],
-          "reporter_liquidity_signals": [
-            "reporter_tightening_theme"
-          ],
-          "reporter_liquidity_headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: QRA·순발행 · 외 1개 테마"
+          "reporter_liquidity_signals": [],
+          "reporter_liquidity_headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: FOMC·금리 유동성"
         }
       }
     ],
@@ -230,23 +195,20 @@
       "qra_end_cash_bn": 950.0,
       "qra_vs_prior_bn": 68.0,
       "liquidity_bias": "tightening",
-      "liquidity_headline_ko": "유동성: 재무부 순발행·현금 잔고 신호가 타이트 쪽으로 기울음 · 지정기자 분석 테마 반영",
+      "liquidity_headline_ko": "유동성: 재무부 순발행·현금 잔고 신호가 타이트 쪽으로 기울음",
       "beige_tone": null,
-      "reporter_liquidity_primary": "qra",
-      "reporter_liquidity_primary_ko": "QRA·순발행",
+      "reporter_liquidity_primary": "fomc_liquidity",
+      "reporter_liquidity_primary_ko": "FOMC·금리 유동성",
       "reporter_liquidity_themes": [
-        "QRA·순발행 (점수 4.8)",
         "FOMC·금리 유동성 (점수 0.85)"
       ],
-      "reporter_liquidity_signals": [
-        "reporter_tightening_theme"
-      ],
-      "reporter_liquidity_headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: QRA·순발행 · 외 1개 테마"
+      "reporter_liquidity_signals": [],
+      "reporter_liquidity_headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: FOMC·금리 유동성"
     }
   },
   "ticker_items": [
     {
-      "id": "qra-646443481304",
+      "id": "qra-473011853669",
       "published_at": null,
       "source": {
         "id": "us_treasury",
@@ -279,7 +241,7 @@
       "event_type": "qra"
     },
     {
-      "id": "fed-496814082763",
+      "id": "fed-627998202972",
       "published_at": "Wed, 28 Oct 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -310,7 +272,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-711498164100",
+      "id": "fed-626252381051",
       "published_at": "Wed, 16 Sep 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -341,7 +303,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-283199305751",
+      "id": "fed-933398526019",
       "published_at": "Wed, 16 Sep 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -372,7 +334,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-885690207972",
+      "id": "fed-53416993655",
       "published_at": "Wed, 29 Jul 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -403,7 +365,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-211927382057",
+      "id": "fed-256350491830",
       "published_at": "Wed, 17 Jun 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -434,7 +396,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-18614521162",
+      "id": "fed-320039976414",
       "published_at": "Tue, 24 Nov 2026 19:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -465,7 +427,7 @@
       "event_type": "press"
     },
     {
-      "id": "fed-842428533286",
+      "id": "fed-661448970454",
       "published_at": "Tue, 13 Oct 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -496,7 +458,7 @@
       "event_type": "press"
     },
     {
-      "id": "fed-751399898929",
+      "id": "fed-25534431598",
       "published_at": "Thu, 8 Oct 2026 20:30:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -527,7 +489,7 @@
       "event_type": "press"
     },
     {
-      "id": "fed-486022217916",
+      "id": "fed-936666756733",
       "published_at": "Tue, 25 Aug 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -558,7 +520,7 @@
       "event_type": "press"
     },
     {
-      "id": "fed-446601385293",
+      "id": "fed-529227384205",
       "published_at": "Tue, 14 Jul 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -589,7 +551,7 @@
       "event_type": "press"
     },
     {
-      "id": "liq-ind-174022448109",
+      "id": "liq-ind-333718341056",
       "published_at": null,
       "source": {
         "id": "reporter_liquidity",
@@ -601,11 +563,11 @@
       "category": "liquidity_indicator",
       "commodities": [],
       "title": {
-        "original": "QRA·순발행 · FOMC·금리 유동성",
+        "original": "FOMC·금리 유동성",
         "original_lang": "ko",
-        "ko": "[유동성지표·양영빈] QRA·순발행 · FOMC·금리 유동성"
+        "ko": "[유동성지표·양영빈] FOMC·금리 유동성"
       },
-      "summary": "[유동성 분석·양영빈] 최근 기사 핵심 지표: QRA·순발행 · 외 1개 테마",
+      "summary": "[유동성 분석·양영빈] 최근 기사 핵심 지표: FOMC·금리 유동성",
       "scores": {
         "commodity": 0,
         "diplomacy": 0,
@@ -614,20 +576,11 @@
         "final": 7.5
       },
       "rank_reasons": [
-        "indicator:qra",
-        "reporter_tightening_theme"
+        "indicator:fomc_liquidity"
       ],
       "translation_status": "ok",
       "event_type": "liquidity_indicator",
       "indicators": [
-        {
-          "id": "qra",
-          "score": 4.8,
-          "label_ko": "QRA·순발행",
-          "evidence": [
-            "2차 QRA가 국채 시장에 대해 말해 주는 것은? [이코노미21 양영빈] 11월 4일(현지 시간)에 발표된 2차 QRA"
-          ]
-        },
         {
           "id": "fomc_liquidity",
           "score": 0.85,
@@ -675,7 +628,7 @@
     "ticker_items": 12,
     "qra_parsed": true,
     "reporter_analyses": 1,
-    "reporter_indicator_hits": 2,
+    "reporter_indicator_hits": 1,
     "sources_ok": 5,
     "sources_failed": 0
   }
