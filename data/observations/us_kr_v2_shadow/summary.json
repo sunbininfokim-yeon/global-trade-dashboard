@@ -1,7 +1,7 @@
 {
   "schema_version": "us-kr-v2-shadow-v1-score",
   "model_id": "31a37c38b2fe6243cfd225e364decb8947c522caeba0563441b4c1ac4fb75500",
-  "generated_at": "2026-11-25T19:45:22+00:00",
+  "generated_at": "2026-11-30T23:07:17+00:00",
   "note": "Research shadow. Decide on v2 only after >=60 paired targets per head.",
   "summary": {
     "KOSPI:opening_up": {
@@ -25,8 +25,8 @@
       "paired_v2_hit": null
     },
     "005930:opening_up": {
-      "n": 1,
-      "v2_brier": 0.0,
+      "n": 2,
+      "v2_brier": 0.0004,
       "v2_hit": 1.0,
       "n_paired": 0,
       "paired_v2_brier": null,
@@ -35,8 +35,8 @@
       "paired_v2_hit": null
     },
     "005930:closing_up": {
-      "n": 1,
-      "v2_brier": 0.0012,
+      "n": 2,
+      "v2_brier": 0.0177,
       "v2_hit": 1.0,
       "n_paired": 0,
       "paired_v2_brier": null,
@@ -45,8 +45,8 @@
       "paired_v2_hit": null
     },
     "000660:opening_up": {
-      "n": 1,
-      "v2_brier": 0.0,
+      "n": 2,
+      "v2_brier": 0.0004,
       "v2_hit": 1.0,
       "n_paired": 0,
       "paired_v2_brier": null,
@@ -55,8 +55,8 @@
       "paired_v2_hit": null
     },
     "000660:closing_up": {
-      "n": 1,
-      "v2_brier": 0.0003,
+      "n": 2,
+      "v2_brier": 0.0191,
       "v2_hit": 1.0,
       "n_paired": 0,
       "paired_v2_brier": null,
@@ -112,6 +112,38 @@
       "head": "closing_up",
       "y": 0,
       "v2": 0.0167,
+      "v1": null
+    },
+    {
+      "target": "2026-11-30",
+      "ticker": "005930",
+      "head": "opening_up",
+      "y": 1,
+      "v2": 0.9715,
+      "v1": null
+    },
+    {
+      "target": "2026-11-30",
+      "ticker": "005930",
+      "head": "closing_up",
+      "y": 1,
+      "v2": 0.8151,
+      "v1": null
+    },
+    {
+      "target": "2026-11-30",
+      "ticker": "000660",
+      "head": "opening_up",
+      "y": 1,
+      "v2": 0.9725,
+      "v1": null
+    },
+    {
+      "target": "2026-11-30",
+      "ticker": "000660",
+      "head": "closing_up",
+      "y": 1,
+      "v2": 0.8054,
       "v1": null
     }
   ]

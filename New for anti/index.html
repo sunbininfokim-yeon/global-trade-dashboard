@@ -80,7 +80,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
     <!-- Custom Styles -->
-    <link rel="stylesheet" href="style.css?v=cta-3-ust2-er1">
+    <link rel="stylesheet" href="style.css?v=cta-3-ust2-er1-news2-pecr3-cpiw1">
     <link rel="stylesheet" href="export-controls.css?v=4">
     <link rel="stylesheet" href="shipping-carbon.css?v=1">
     <link rel="stylesheet" href="shipping-fueleu.css?v=2">
@@ -151,22 +151,39 @@
                             </div>
                         </div>
 
-                        <div class="dd-col">
+                        <!-- 14개 품목까지 늘어 금속·광물보다도 길어졌다 (2026-11-26).
+                             같은 4열 배치 트릭(제목 하나를 공유하는 두 개의 얇은
+                             하위 열)으로 쪼갠다. 곡물·유지작물 쪽에 비료(요소·칼륨)를
+                             같은 열에 묶은 건 화학적으로 연관됐다는 뜻이 아니라
+                             금속·광물 둘째 열(배터리·전략광물 + 철강 원료)과 같은
+                             자리 채우기 묶음 -- 소프트상품(설탕·커피·면화·오렌지·
+                             팜유·고무) 쪽과 개수를 맞춘 것뿐이다. -->
+                        <div class="dd-col-group">
                             <span class="dd-head">농산물</span>
-                            <a href="#" data-target="wheat">밀</a>
-                            <a href="#" data-target="corn">옥수수</a>
-                            <a href="#" data-target="soybeans">대두</a>
-                            <a href="#" data-target="sugar">설탕</a>
-                            <a href="#" data-target="palm_oil">팜유</a>
-                            <a href="#" data-target="rubber">천연고무</a>
-                            <a href="#" data-target="coffee">커피</a>
-                            <a href="#" data-target="rice">쌀</a>
-                            <a href="#" data-target="cotton">면화</a>
-                            <a href="#" data-target="canola">유채(카놀라)</a>
-                            <a href="#" data-target="orange">오렌지</a>
-                            <a href="#" data-target="orange_juice">오렌지주스</a>
-                            <a href="#" data-target="urea">비료: 요소</a>
-                            <a href="#" data-target="potash">비료: 칼륨</a>
+                            <div class="dd-col-group-body">
+                                <div class="dd-col">
+                                    <span class="dd-sub">곡물·유지작물</span>
+                                    <a href="#" data-target="wheat">밀</a>
+                                    <a href="#" data-target="corn">옥수수</a>
+                                    <a href="#" data-target="soybeans">대두</a>
+                                    <a href="#" data-target="rice">쌀</a>
+                                    <a href="#" data-target="canola">유채(카놀라)</a>
+
+                                    <span class="dd-sub">비료</span>
+                                    <a href="#" data-target="urea">비료: 요소</a>
+                                    <a href="#" data-target="potash">비료: 칼륨</a>
+                                </div>
+                                <div class="dd-col">
+                                    <span class="dd-sub">소프트상품</span>
+                                    <a href="#" data-target="sugar">설탕</a>
+                                    <a href="#" data-target="coffee">커피</a>
+                                    <a href="#" data-target="cotton">면화</a>
+                                    <a href="#" data-target="orange">오렌지</a>
+                                    <a href="#" data-target="orange_juice">오렌지주스</a>
+                                    <a href="#" data-target="palm_oil">팜유</a>
+                                    <a href="#" data-target="rubber">천연고무</a>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="dd-col dd-col-monitor">
@@ -487,11 +504,11 @@
          valuation view dies. index.html is served no-store (see serveAsset in
          _worker.js), so these query strings are what actually pins the group
          to one build. -->
-    <script src="macro.js?v=41"></script>
+    <script src="macro.js?v=45"></script>
     <script src="market-microstructure.js?v=cta-3"></script>
     <script src="portfolio.js?v=3"></script>
     <script src="calculator.js?v=7"></script>
-    <script src="calculator-pecr.js?v=8"></script>
+    <script src="calculator-pecr.js?v=10"></script>
     <script src="policy-evidence.js?v=3"></script>
     <script src="policy.js?v=34"></script>
     <!-- My Page: reads window.Auth (favorites, account fields) and
@@ -499,15 +516,15 @@
     <script src="mypage.js?v=10"></script>
     <script src="tutorial.js?v=8"></script>
     <script src="export-controls.js?v=12"></script>
-    <script src="app.js?v=163"></script>
+    <script src="app.js?v=164"></script>
     <script src="gas-storage.js?v=3"></script>
     <script src="coal-prices.js?v=5"></script>
     <script src="biomass-pks.js?v=3"></script>
-    <script src="grain-balance.js?v=9"></script>
+    <script src="grain-balance.js?v=11"></script>
     <script src="oil-balance.js?v=4"></script>
     <script src="fertilizer.js?v=4"></script>
     <script src="trade.js?v=agg-608-ob1"></script>
     <script src="trade-monthly.js?v=12"></script>
-    <script type="module" src="js/elections/index.js?v=41"></script>
+    <script type="module" src="js/elections/index.js?v=42"></script>
 </body>
 </html>

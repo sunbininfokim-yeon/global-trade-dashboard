@@ -1,0 +1,43 @@
+{
+  "schema_version": "us-cpi-food-watch-v1",
+  "country": "USA",
+  "status": "observed_no_alert",
+  "alerts": [],
+  "external_prices": [
+    {
+      "id": "usda_shell_eggs",
+      "label_ko": "USDA 전국 흰색 대란 도매가",
+      "source": "USDA AMS 2843",
+      "source_url": "https://mymarketnews.ams.usda.gov/viewReport/2843",
+      "latest_pdf_url": "https://www.ams.usda.gov/mnreports/ams_2843.pdf",
+      "unit": "cents_per_dozen",
+      "series": "National FOB, caged, graded loose, white, large, 5-day weighted",
+      "target": {
+        "item_id": "eggs",
+        "bls_item_code": "SEFH",
+        "label_ko": "계란 CPI",
+        "headline_only": true,
+        "reference_period": "2026-10",
+        "mom_pct": 0.583,
+        "yoy_pct": null,
+        "approx_weight_pct": 0.116,
+        "source_url": "https://www.bls.gov/news.release/cpi.t02.htm"
+      },
+      "observation": {
+        "reference_date": "2026-11-30",
+        "prior_reference_date": "2026-11-27",
+        "cents_per_dozen": 147.61,
+        "prior_cents_per_dozen": 149.97,
+        "change_cents": -2.36,
+        "change_pct": -1.5736
+      }
+    }
+  ],
+  "policy": {
+    "minimum_rise_pct": 3.0,
+    "minimum_rise_cents": 3.0,
+    "threshold_type": "editorial_materiality_not_statistically_calibrated",
+    "maximum_report_age_days": 6,
+    "forecast_active": false
+  }
+}
