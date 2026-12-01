@@ -151,6 +151,6 @@
 
 // The calculator shares the coal entry point, but its availability does not
 // depend on a successful reference-price or Comtrade request.
-import('./coal-procurement.mjs?v=1').catch((error) => {
+import('./coal-procurement.mjs?v=2').catch((error) => {
     console.warn('[coal procurement] calculator unavailable', error);
 });

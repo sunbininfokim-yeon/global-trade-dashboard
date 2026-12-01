@@ -6,17 +6,54 @@ const HBA_GRADES = [
 ];
 const ORIGINS = [
     '인도네시아', '호주', '남아프리카공화국', '콜롬비아', '미국', '캐나다', '모잠비크',
+    '말레이시아', '베트남', '대한민국',
 ];
+const FUELS = {
+    coal: { label: '유연탄 (기준 연료)', check: '성적서의 NAR, 수분, 회분, 황분과 공장 구매 규격을 확인하세요.' },
+    pks: { label: '팜핵 껍질 (PKS)', check: '수분·이물질·저장 조건과 원산지·통관 서류를 확인하세요.' },
+    pellet: { label: '목재펠릿', check: '합법벌채 입증과 규격·품질검사 요건, 수분·회분을 확인하세요.' },
+    petcoke: { label: '연료용 석유코크스', check: '화석연료입니다. 황분·금속 성분·분쇄성과 공장 배출 조건을 확인하세요.' },
+    srf: { label: '고형연료 (SRF·RDF)', check: '실물에 따른 폐기물·고형연료제품 분류와 수입 절차, 염소·중금속·투입 조건을 확인하세요.' },
+    biosrf: { label: '바이오 고형연료 (Bio-SRF)', check: '실물에 따른 폐기물·고형연료제품 분류와 수입 절차, 수분·회분·염소를 확인하세요.' },
+    tire: { label: '소성로 연료용 폐타이어', check: '연료용 폐타이어는 수입금지 품목에 해당합니다. 국내 조달을 비교할 수 있습니다.', domesticOnly: true },
+    recycledOil: { label: '재생연료유', check: '제품·폐기물 분류, 품질·저장 및 공장 허가 조건을 확인하세요.' },
+    other: { label: '기타 연료', check: '공급자 성적서, 소성로 투입 조건과 통관 서류를 확인하세요.' },
+};
 const isCost = (value) => Number.isFinite(value) && value >= 0;
 const sameCost = (a, b) => Math.abs(a - b) <= Number.EPSILON * 8 * Math.max(1, Math.abs(a), Math.abs(b));
 
 function quoteProblem(quote, basis) {
-    if (!quote.eligible) return '구매 조건 미충족';
+    if (!quote.kiln && !quote.eligible) return '구매 조건 미충족';
+    if (quote.kiln && !quote.domestic && FUELS[quote.fuel]?.domesticOnly) return '수입 불가 · 국내 조달로 비교';
     if (!quote.origin.trim() || !quote.grade.trim()) return '원산지와 등급을 입력하세요.';
     if (quote.basis !== basis) return `열량 기준 불일치 (${quote.basis} 견적)`;
     if (!Number.isFinite(quote.kcal) || quote.kcal <= 0) return '실제 열량은 0보다 커야 합니다.';
     if (!isCost(quote.extra)) return '기타 비용은 0 이상이어야 합니다.';
+    if (quote.kiln && (!Number.isFinite(quote.usablePct) || quote.usablePct <= 0 || quote.usablePct > 100)) {
+        return '유효열 반영률을 0% 초과 100% 이하로 입력하세요.';
+    }
     return '';
+}
+
+function procurementHold(quote) {
+    if (!quote.kiln) return '';
+    if (!quote.eligible) return '공장 수용 및 구매 규격 확인 필요';
+    if (!quote.domestic && !quote.importVerified) return '통관·수입 요건 확인 필요';
+    return '';
+}
+
+function usableEnergy(quote) {
+    const heat = quote.kcal * KCAL_KG_TO_GJ_T;
+    return quote.kiln ? heat * (quote.usablePct / 100) : heat;
+}
+
+export function annualFuel(row, annualHeat, coalUnitCost) {
+    if (row.problem || !isCost(annualHeat) || annualHeat === 0) return null;
+    const tonnes = annualHeat / row.energy;
+    const spend = annualHeat * row.unitCost;
+    if (!Number.isFinite(tonnes) || !Number.isFinite(spend)) return null;
+    const savings = (coalUnitCost - row.unitCost) * annualHeat;
+    return { tonnes, spend, savings: Number.isFinite(savings) ? savings : null };
 }
 
 export function evaluateQuote(quote, basis) {
@@ -28,31 +65,32 @@ export function evaluateQuote(quote, basis) {
     if (landed === null) {
         return { problem: 'FOB와 해상운임을 각각 계산 가능한 범위에서 0 이상으로 입력하세요.' };
     }
-    const energy = quote.kcal * KCAL_KG_TO_GJ_T;
+    const energy = usableEnergy(quote);
     const unitCost = landed / energy;
     if (!energy || !Number.isFinite(unitCost)) return { landed, problem: '계산 가능한 범위의 값을 입력하세요.' };
-    return { energy, landed, unitCost };
+    return { energy, landed, unitCost, hold: procurementHold(quote) };
 }
 
 export function rankQuotes(quotes, basis) {
     const results = quotes.map((quote) => ({ quote, ...evaluateQuote(quote, basis) }));
-    const ranked = results.filter((row) => !row.problem).sort((a, b) => a.unitCost - b.unitCost);
+    const ranked = results.filter((row) => !row.problem && !row.hold).sort((a, b) => a.unitCost - b.unitCost);
     ranked.forEach((row, index) => {
         const previous = ranked[index - 1];
         const tied = previous && sameCost(row.unitCost, ranked[previous.rank - 1].unitCost);
         row.rank = tied ? previous.rank : index + 1;
     });
-    return [...ranked, ...results.filter((row) => row.problem)];
+    return [...ranked, ...results.filter((row) => row.problem || row.hold)];
 }
 
 export function reverseQuote(quote, basis, target, variable) {
     const problem = quoteProblem(quote, basis);
     if (problem) return { problem };
+    if (quote.kiln && quote.domestic) return { problem: '국내 견적은 공장 도착원가 비교에 사용됩니다.' };
     if (!isCost(target)) return { problem: '유효한 목표 단가를 선택하세요.' };
     const fixed = variable === 'fob' ? quote.freight : quote.fob;
     const fixedName = variable === 'fob' ? '해상운임' : 'FOB';
     if (!isCost(fixed)) return { problem: `고정 비용인 ${fixedName}을(를) 0 이상으로 입력하세요.` };
-    const energy = quote.kcal * KCAL_KG_TO_GJ_T;
+    const energy = usableEnergy(quote);
     const budget = target * energy;
     const fixedTotal = fixed + quote.extra;
     if (!energy || !Number.isFinite(budget) || !Number.isFinite(fixedTotal)) {
@@ -85,24 +123,46 @@ const numberInput = (name, min = 0) => `<input data-field="${name}" type="number
 
 const calculatorHtml = `
     <details>
-        <summary>발전용 석탄 조달 경제성</summary>
+        <summary>석탄·대체연료 조달 경제성</summary>
         <div class="cp-body">
-            <p class="cp-note">같은 도착항과 인도 시점의 견적을 비교하세요. 단위는 미 달러와 미터톤입니다. 보험·하역·내륙운송 등 반영할 항목을 기타 비용에 합산하세요.</p>
-            <label class="cp-field">비교 열량 기준
+            <label class="cp-field">비교 용도
+                <select data-field="scenario">
+                    <option value="coal">발전용 석탄</option>
+                    <option value="kiln">시멘트 소성로 · 한일 사례</option>
+                </select>
+            </label>
+            <p class="cp-note">같은 인도 시점과 최종 인도 장소 기준으로 견적을 비교하세요. 단위는 USD와 미터톤입니다.</p>
+            <label class="cp-field" data-coal-only>비교 열량 기준
                 <select data-field="basis">${BASIS.map((basis) => option(basis)).join('')}</select>
             </label>
-            <p class="cp-note">GAR은 인수 기준 총발열량, NAR은 인수 기준 순발열량입니다. 비교 기준과 같은 실제 열량을 입력하세요. 황분·회분 등 계약 조건은 견적별로 확인하세요.</p>
+            <p class="cp-note" data-coal-only>GAR은 수령 기준 총발열량, NAR은 수령 기준 순발열량입니다. 비교 기준과 같은 실제 열량을 입력하세요.</p>
+            <div class="cp-kiln" data-kiln-only hidden>
+                <p class="cp-note">공장의 NAR 성적서와 시험 결과를 사용하세요. 유효열 반영률은 주어진 NAR 열량 중 공정에서 활용되는 비율이며, 입력값을 모든 계산에 반영합니다.</p>
+                <label class="cp-field">비교할 연간 유효열 (GJ/년, 선택)${numberInput('annualHeat')}</label>
+                <details>
+                    <summary>한일 사례와 수입 확인 자료</summary>
+                    <ul>
+                        <li>한일인터내셔널 공개 사업 범위는 자원 무역과 운송·하역입니다. <a href="https://www.hanilinternational.com/" target="_blank" rel="noopener noreferrer">회사 소개</a></li>
+                        <li>한일시멘트는 폐합성수지·폐합성고무·폐타이어·재생연료유의 사용을 공개했습니다. <a href="https://www.hanilcement.com/static/download/Hanil_2025_Sustainability_Report.pdf#page=124" target="_blank" rel="noopener noreferrer">한일 2025 지속가능경영보고서</a></li>
+                        <li>PKS·목재펠릿·석유코크스는 견적 검토 후보입니다. 실제 구매·사용과 화물별 수입 적격은 별도 확인이 필요합니다.</li>
+                        <li>수입 확인 자료 · <a href="https://trade.forest.go.kr/tmbrImport/intrd/policy?nowMenu=M000000021" target="_blank" rel="noopener noreferrer">목재펠릿</a> · <a href="https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&amp;lsJoLnkSeq=1032299845" target="_blank" rel="noopener noreferrer">고형연료제품 수입신고</a> · <a href="https://www.law.go.kr/conAdmrulByLsPop.do?lsiSeq=281213" target="_blank" rel="noopener noreferrer">폐기물 수입금지 고시</a></li>
+                    </ul>
+                </details>
+            </div>
             <details class="cp-hba">
                 <summary>인도네시아 HBA 기준 등급</summary>
                 <ul>${HBA_GRADES.map(([grade, kcal]) => `<li>${grade} · ${kcal.toLocaleString('ko-KR')} kcal/kg GAR</li>`).join('')}</ul>
                 <p class="cp-note">인도네시아 에너지광물자원부(ESDM) 공시의 기준 열량입니다. 실제 계약 열량과 FOB 견적은 공급자가 제시한 값을 별도로 입력하세요.</p>
             </details>
             <datalist id="cp-origins">${ORIGINS.map((origin) => option(origin)).join('')}</datalist>
-            <div class="cp-quotes"></div>
+            <div class="cp-quotes" data-quote-list="coal" data-coal-only></div>
+            <div class="cp-quotes" data-quote-list="kiln" data-kiln-only hidden></div>
             <button type="button" data-action="add">+ 견적 추가</button>
             <section aria-labelledby="cp-ranking-title">
                 <h3 id="cp-ranking-title">도착원가 비교</h3>
-                <p class="cp-note">도착원가 = FOB + 운임 + 기타 비용. 에너지 단가 = 도착원가(USD/t) ÷ 열량(GJ/t).</p>
+                <p class="cp-note" data-coal-only>도착원가 = FOB + 운임 + 기타 비용. 에너지 단가 = 도착원가(USD/t) ÷ 열량(GJ/t).</p>
+                <p class="cp-note" data-kiln-only hidden>공장 도착원가를 유효열(GJ/t)로 나눕니다. 별도 비용에 견적에서 빠진 내륙운송·검사·전처리비 등을 합산하세요. 연간 비교는 입력한 유효열을 각 견적이 공급한다고 가정한 값입니다.</p>
+                <p class="cp-note" data-coal-reference hidden></p>
                 <div class="cp-ranking"></div>
             </section>
             <section aria-labelledby="cp-reverse-title">
@@ -112,6 +172,7 @@ const calculatorHtml = `
                         <select data-field="targetMode">
                             <option value="manual">직접 입력</option>
                             <option value="best">최저가 견적과 일치</option>
+                            <option value="coal" data-kiln-only hidden>기준 유연탄과 일치</option>
                             <option value="quote">선택한 견적과 일치</option>
                         </select>
                     </label>
@@ -131,6 +192,12 @@ const quoteHtml = (id) => `
     <fieldset class="cp-quote" data-quote="${id}">
         <legend>견적 ${id}</legend>
         <div class="cp-fields">
+            <label class="cp-field" data-kiln-only hidden>연료 품목
+                <select data-field="fuel">${Object.entries(FUELS).map(([id, fuel]) => option(id, fuel.label)).join('')}</select>
+            </label>
+            <label class="cp-field" data-kiln-only hidden>조달 방식
+                <select data-field="route">${option('import', '수입 FOB 견적')}${option('domestic', '국내 공장 인도 견적')}</select>
+            </label>
             <label class="cp-field">원산지<input data-field="origin" list="cp-origins" autocomplete="off"></label>
             <label class="cp-field" data-hba-preset hidden>인도네시아 등급
                 <select data-field="preset">
@@ -140,13 +207,18 @@ const quoteHtml = (id) => `
             </label>
             <label class="cp-field">등급 / 규격<input data-field="grade" autocomplete="off"></label>
             <label class="cp-field">실제 열량 (kcal/kg)${numberInput('kcal')}</label>
-            <label class="cp-field">견적 열량 기준<select data-field="basis">${BASIS.map((item) => option(item)).join('')}</select></label>
-            <label class="cp-field">FOB (USD/t)${numberInput('fob')}</label>
-            <label class="cp-field">해상운임 (USD/t)${numberInput('freight')}</label>
-            <label class="cp-field">기타 비용 (USD/t)<input data-field="extra" type="number" step="any" min="0" inputmode="decimal" placeholder="0"></label>
+            <label class="cp-field" data-coal-only>견적 열량 기준<select data-field="basis">${BASIS.map((item) => option(item)).join('')}</select></label>
+            <label class="cp-field" data-kiln-only hidden>유효열 반영률 (%)${numberInput('usablePct')}</label>
+            <label class="cp-field" data-fob>FOB (USD/t)${numberInput('fob')}</label>
+            <label class="cp-field" data-delivered hidden>공장 인도가 (USD/t)${numberInput('delivered')}</label>
+            <label class="cp-field" data-freight>해상운임 (USD/t)${numberInput('freight')}</label>
+            <label class="cp-field"><span data-extra-label>기타 비용 (USD/t)</span><input data-field="extra" type="number" step="any" min="0" inputmode="decimal" placeholder="0"></label>
         </div>
+        <p class="cp-note" data-kiln-only data-fuel-check hidden></p>
         <div class="cp-quote-actions">
-            <label><input type="checkbox" data-field="eligible" checked> 구매 조건 충족</label>
+            <label data-coal-only><input type="checkbox" data-field="eligible" checked> 구매 조건 충족</label>
+            <label data-kiln-only hidden><input type="checkbox" data-field="plantVerified"> 공장 수용·규격 확인</label>
+            <label data-kiln-only data-import-check hidden><input type="checkbox" data-field="importVerified"> 통관·수입 요건 확인</label>
             <button type="button" data-action="remove" aria-label="견적 ${id} 삭제">삭제</button>
         </div>
     </fieldset>`;
@@ -155,31 +227,50 @@ function readNumber(input, blank = NaN) {
     return input.value === '' && !input.validity.badInput ? blank : input.valueAsNumber;
 }
 
-function readQuote(fieldset) {
+function readQuote(fieldset, kiln) {
     const field = (name) => fieldset.querySelector(`[data-field="${name}"]`);
     const origin = field('origin').value.trim();
     const grade = field('grade').value.trim();
-    const indonesia = ['인도네시아', 'indonesia'].includes(origin.toLowerCase());
+    const domestic = kiln && field('route').value === 'domestic';
+    const fuel = kiln ? field('fuel').value : 'coal';
+    const indonesia = fuel === 'coal' && ['인도네시아', 'indonesia'].includes(origin.toLowerCase());
     fieldset.querySelector('[data-hba-preset]').hidden = !indonesia;
     field('preset').value = indonesia && HBA_GRADES.some(([name]) => name === grade) ? grade : '';
+    fieldset.querySelector('[data-fob]').hidden = domestic;
+    fieldset.querySelector('[data-delivered]').hidden = !domestic;
+    fieldset.querySelector('[data-freight]').hidden = domestic;
+    fieldset.querySelector('[data-import-check]').hidden = !kiln || domestic || FUELS[fuel].domesticOnly;
+    fieldset.querySelector('[data-extra-label]').textContent = kiln ? '별도 비용 (USD/t)' : '기타 비용 (USD/t)';
+    fieldset.querySelector('[data-fuel-check]').textContent = kiln ? FUELS[fuel].check : '';
     return {
-        id: fieldset.dataset.quote, origin, grade,
-        kcal: readNumber(field('kcal')), basis: field('basis').value,
-        fob: readNumber(field('fob')), freight: readNumber(field('freight')), extra: readNumber(field('extra'), 0),
-        eligible: field('eligible').checked,
+        id: fieldset.dataset.quote, origin, grade, kiln, domestic, fuel,
+        kcal: readNumber(field('kcal')), basis: kiln ? 'NAR' : field('basis').value,
+        fob: readNumber(field(domestic ? 'delivered' : 'fob')), freight: domestic ? 0 : readNumber(field('freight')),
+        extra: readNumber(field('extra'), 0), usablePct: readNumber(field('usablePct')),
+        eligible: field(kiln ? 'plantVerified' : 'eligible').checked,
+        importVerified: field('importVerified').checked,
     };
 }
 
-function quoteLabel({ origin, grade, id }) {
-    return [`견적 ${id}`, origin, grade].filter(Boolean).join(' · ');
+function quoteLabel({ origin, grade, id, kiln, fuel }) {
+    return [`견적 ${id}`, kiln ? FUELS[fuel].label : '', origin, grade].filter(Boolean).join(' · ');
 }
 
 function updateResults(host) {
     const body = host.querySelector('.cp-body');
-    const field = (name) => body.querySelector(`:scope > label [data-field="${name}"], section [data-field="${name}"]`);
-    const basis = field('basis').value;
-    const quotes = [...body.querySelectorAll('[data-quote]')].map(readQuote);
+    const field = (name) => body.querySelector(`[data-field="${name}"]`);
+    const kiln = field('scenario').value === 'kiln';
+    const basis = kiln ? 'NAR' : body.querySelector('.cp-body > label [data-field="basis"]').value;
+    body.querySelectorAll('[data-coal-only]').forEach((element) => { element.hidden = kiln; });
+    body.querySelectorAll('[data-kiln-only]').forEach((element) => { element.hidden = !kiln; });
+    const quotes = [...body.querySelectorAll(`[data-quote-list="${kiln ? 'kiln' : 'coal'}"] [data-quote]`)]
+        .map((fieldset) => readQuote(fieldset, kiln));
     const results = rankQuotes(quotes, basis);
+    const annualHeat = kiln ? readNumber(field('annualHeat')) : NaN;
+    const referenceCoal = kiln ? results.find((row) => row.rank && row.quote.fuel === 'coal') : null;
+    const coalNote = body.querySelector('[data-coal-reference]');
+    coalNote.hidden = !referenceCoal || !isCost(annualHeat) || annualHeat === 0;
+    coalNote.textContent = referenceCoal ? `연간 비용 비교 기준 · ${quoteLabel(referenceCoal.quote)}` : '';
     const mode = field('targetMode').value;
     const variable = field('variable').value;
     const reference = field('reference');
@@ -190,7 +281,7 @@ function updateResults(host) {
         .map(({ quote }) => option(quote.id, quoteLabel(quote))).join('');
     if (results.some((row) => row.rank && row.quote.id === previous)) reference.value = previous;
     const matching = mode === 'best' ? results.find((row) => row.rank === 1)
-        : results.find((row) => row.rank && row.quote.id === reference.value);
+        : mode === 'coal' ? referenceCoal : results.find((row) => row.rank && row.quote.id === reference.value);
     const target = mode === 'manual' ? readNumber(field('target')) : matching?.unitCost;
     const list = (rows) => `<ul class="cp-results-list">${rows.join('')}</ul>`;
     const rowHtml = (label, message, best = false) => `<li${best ? ' class="cp-best"' : ''}>
@@ -198,20 +289,26 @@ function updateResults(host) {
 
     body.querySelector('.cp-ranking').innerHTML = results.length ? list(results.map((row) => {
         const landedText = Number.isFinite(row.landed) ? `${fmt(row.landed)} USD/t` : '';
+        const annual = annualFuel(row, annualHeat, referenceCoal?.unitCost);
+        const scenarioText = annual
+            ? ` · ${fmt(annual.tonnes)} t/년 · ${fmt(annual.spend)} USD/년` : '';
+        const deltaText = annual?.savings != null && row.rank && row !== referenceCoal
+            ? ` · 기준 유연탄 대비 ${fmt(Math.abs(annual.savings))} USD/년 ${annual.savings < 0 ? '증가' : '절감'}` : '';
         const description = row.problem
             ? [landedText, row.problem].filter(Boolean).join(' · ')
-            : `${fmt(row.unitCost, 4)} USD/GJ ${basis} · ${landedText} · ${fmt(row.energy, 3)} GJ/t`;
-        const rank = row.rank === 1 ? '최저 · ' : row.rank ? `${row.rank}위 · ` : '비교 제외 · ';
+            : `${fmt(row.unitCost, 4)} USD/GJ ${kiln ? '유효열' : basis} · ${landedText} · ${fmt(row.energy, 3)} GJ/t${scenarioText}${deltaText}`;
+        const rank = row.rank === 1 ? '최저 · ' : row.rank ? `${row.rank}위 · ` : row.hold ? `${row.hold} · 가정 원가 · ` : '비교 제외 · ';
         return rowHtml(quoteLabel(row.quote), rank + esc(description), row.rank === 1);
     })) : '<p class="cp-note">견적을 추가하면 비교 결과가 표시됩니다.</p>';
 
     let inverse = '<p class="cp-note">목표 단가를 0 이상으로 입력하세요.</p>';
     if (mode === 'quote') inverse = '<p class="cp-note">같은 열량 기준의 완성된 견적을 선택하세요.</p>';
     if (mode === 'best') inverse = '<p class="cp-note">같은 열량 기준의 완성된 견적이 한 건 이상 필요합니다.</p>';
+    if (mode === 'coal') inverse = '<p class="cp-note">공장 및 통관 확인이 끝난 유연탄 견적을 입력하세요.</p>';
     if (isCost(target)) {
         const label = variable === 'fob' ? '최대 FOB' : '최대 해상운임';
         const candidates = quotes.filter((quote) => mode === 'manual' || quote.id !== matching?.quote.id);
-        inverse = `<p class="cp-note">목표 ${fmt(target, 4)} USD/GJ ${basis}${mode === 'manual' ? '' : ` · ${esc(quoteLabel(matching.quote))}`}</p>`;
+        inverse = `<p class="cp-note">목표 ${fmt(target, 4)} USD/GJ ${kiln ? '유효열' : basis}${mode === 'manual' ? '' : ` · ${esc(quoteLabel(matching.quote))}`}</p>`;
         inverse += candidates.length ? list(candidates.map((quote) => {
             const result = reverseQuote(quote, basis, target, variable);
             if (result.problem) return rowHtml(quoteLabel(quote), esc(result.problem));
@@ -219,7 +316,9 @@ function updateResults(host) {
                 const gap = result.shortfall < .01 ? '0.01 미만' : fmt(result.shortfall);
                 return rowHtml(quoteLabel(quote), `달성 불가 · 고정 비용만으로 목표를 ${gap} USD/t 초과`);
             }
-            return rowHtml(quoteLabel(quote), `${label} ${fmt(result.ceiling)} USD/t${result.aboveCeiling ? ' · 입력 금액이 상한 초과' : ''}`);
+            const hold = procurementHold(quote);
+            const flag = hold ? ` · 검토용 상한 · ${esc(hold)}` : '';
+            return rowHtml(quoteLabel(quote), `${label} ${fmt(result.ceiling)} USD/t${result.aboveCeiling ? ' · 입력 금액이 상한 초과' : ''}${flag}`);
         })) : '<p class="cp-note">역산할 견적을 추가하세요.</p>';
     }
     body.querySelector('.cp-inverse').innerHTML = inverse;
@@ -231,6 +330,10 @@ const styles = `
     [data-coal-procurement] .cp-body { display: grid; gap: 8px; padding: 0 10px 10px; font-size: 12px; }
     [data-coal-procurement] .cp-note { color: #cbd5e1; font-size: 11px; line-height: 1.45; margin: 0; }
     [data-coal-procurement] .cp-hba > summary { cursor: pointer; color: #bae6fd; }
+    [data-coal-procurement] .cp-kiln { display: grid; gap: 6px; }
+    [data-coal-procurement] .cp-kiln summary { cursor: pointer; color: #bae6fd; }
+    [data-coal-procurement] .cp-kiln ul { padding-left: 16px; margin: 4px 0; line-height: 1.5; }
+    [data-coal-procurement] .cp-kiln a { color: #bae6fd; }
     [data-coal-procurement] .cp-hba ul { padding-left: 18px; margin: 4px 0; }
     [data-coal-procurement] .cp-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(105px, 100%), 1fr)); gap: 6px; }
     [data-coal-procurement] .cp-field { display: grid; gap: 3px; font-size: 11px; min-width: 0; }
@@ -254,10 +357,13 @@ function mount(host) {
     const css = document.createElement('style');
     css.textContent = styles;
     document.head.append(css);
-    const quotes = host.querySelector('.cp-quotes');
-    const basisField = host.querySelector('.cp-body > label select');
+    const scenario = host.querySelector('[data-field="scenario"]');
+    const activeQuotes = () => host.querySelector(`[data-quote-list="${scenario.value}"]`);
+    const visited = new Set(['coal']);
+    const basisField = host.querySelector('.cp-body > label [data-field="basis"]');
     let nextId = 1;
     function addQuote() {
+        const quotes = activeQuotes();
         quotes.insertAdjacentHTML('beforeend', quoteHtml(nextId++));
         const row = quotes.lastElementChild;
         row.querySelector('[data-field="basis"]').value = basisField.value;
@@ -267,6 +373,21 @@ function mount(host) {
     addQuote();
     host.addEventListener('input', (event) => {
         if (!event.target.matches('input, select')) return;
+        if (event.target === scenario) {
+            host.querySelector('[data-field="targetMode"]').value = 'manual';
+            host.querySelector('[data-field="target"]').value = '';
+            host.querySelector('[data-field="variable"]').value = 'fob';
+            if (!visited.has(scenario.value)) {
+                visited.add(scenario.value);
+                addQuote();
+                addQuote();
+            }
+        }
+        if (['fuel', 'route', 'origin', 'grade', 'preset', 'kcal'].includes(event.target.dataset.field)) {
+            const row = event.target.closest('[data-quote]');
+            row.querySelector('[data-field="plantVerified"]').checked = false;
+            row.querySelector('[data-field="importVerified"]').checked = false;
+        }
         if (event.target.dataset.field === 'preset') {
             event.target.closest('[data-quote]').querySelector('[data-field="grade"]').value = event.target.value;
         }

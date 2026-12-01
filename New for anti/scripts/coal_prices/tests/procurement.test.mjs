@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { evaluateQuote, rankQuotes, reverseQuote } from '../../../coal-procurement.mjs';
+import { annualFuel, evaluateQuote, rankQuotes, reverseQuote } from '../../../coal-procurement.mjs';
 
 const australia = {
     origin: '호주', grade: '견적 A', basis: 'NAR', kcal: 5500, fob: 90,
@@ -50,4 +50,45 @@ test('reverse freight includes the other costs and distinguishes zero from infea
     assert.ok(reverseQuote(candidate, 'NAR', 3, 'freight').shortfall > 0);
     assert.ok(reverseQuote({ ...candidate, fob: NaN }, 'NAR', 4, 'freight').problem);
     assert.ok(reverseQuote(candidate, 'GAR', 4, 'freight').problem);
+});
+
+const kilnCoal = {
+    ...australia, kiln: true, domestic: false, fuel: 'coal', usablePct: 100, importVerified: true,
+};
+const pks = {
+    ...indonesia, kiln: true, domestic: false, fuel: 'pks', usablePct: 80, importVerified: false, fob: 31,
+};
+
+test('kiln heat adjustment is applied to ranking, annual tonnage and inverse FOB', () => {
+    const base = evaluateQuote(kilnCoal, 'NAR');
+    const confirmed = { ...pks, importVerified: true };
+    const result = evaluateQuote(confirmed, 'NAR');
+    assert.equal(result.energy, 4200 * 0.004184 * 0.8);
+    assert.equal(result.landed, 43);
+    const annual = annualFuel(result, 10000, base.unitCost);
+    assert.equal(annual.tonnes, 10000 / result.energy);
+    assert.equal(annual.spend, 10000 * result.unitCost);
+    assert.ok(annual.savings > 0);
+    const { ceiling } = reverseQuote({ ...confirmed, fob: NaN }, 'NAR', base.unitCost, 'fob');
+    assert.equal(ceiling, 52.14);
+    assert.ok(evaluateQuote({ ...confirmed, fob: ceiling + 0.01 }, 'NAR').unitCost > base.unitCost);
+    assert.ok(evaluateQuote({ ...confirmed, usablePct: 101 }, 'NAR').problem);
+});
+
+test('a cheaper unverified cargo remains a scenario and cannot set the procurement benchmark', () => {
+    const result = rankQuotes([pks, kilnCoal, { ...pks, eligible: false }], 'NAR');
+    assert.equal(result[0].quote.fuel, 'coal');
+    assert.ok(result[1].unitCost < result[0].unitCost);
+    assert.equal(result[1].rank, undefined);
+    assert.match(result[1].hold, /통관/);
+    assert.match(result[2].hold, /공장/);
+});
+
+test('kiln-use waste tyres are excluded from imports and domestic delivery can be ranked', () => {
+    const tire = { ...kilnCoal, fuel: 'tire' };
+    assert.match(evaluateQuote(tire, 'NAR').problem, /수입 불가/);
+    assert.match(reverseQuote(tire, 'NAR', 4, 'fob').problem, /수입 불가/);
+    const domestic = { ...tire, domestic: true, importVerified: false, freight: 0 };
+    assert.equal(rankQuotes([domestic], 'NAR')[0].rank, 1);
+    assert.match(reverseQuote(domestic, 'NAR', 4, 'fob').problem, /국내 견적/);
 });
