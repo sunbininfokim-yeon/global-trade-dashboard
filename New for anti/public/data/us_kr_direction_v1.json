@@ -1,16 +1,16 @@
 {
   "schema_version": "us-kr-direction-display-v1",
-  "status": "unavailable",
-  "target_date": "2026-11-30",
-  "generated_at": "2026-11-29T23:23:26.690611+00:00",
-  "KR_source_date": "2026-11-27",
-  "US_source_date": "2026-11-27",
-  "forecast_cutoff_KST": "2026-11-30T08:30:00+09:00",
-  "model_id": "115ddb42c8c8449b63c57c35fe7642d22f9af3f2fe84def467bebd30ed976d07",
-  "trained_through": "2026-10-22",
+  "status": "retrospective_replay",
+  "target_date": "2026-12-02",
+  "generated_at": "2026-12-01T23:40:53.556068+00:00",
+  "KR_source_date": "2026-12-01",
+  "US_source_date": "2026-12-01",
+  "forecast_cutoff_KST": "2026-12-02T08:30:00+09:00",
+  "model_id": "60cab8d3153ef34c097830c93726f8a0de8125b2faf34922e9fc50e00e137706",
+  "trained_through": "2026-11-06",
   "research_only": true,
   "probability_contract": {
-    "basis": "conditional on nonflat opening and closing directions, matching the frozen training cohort",
+    "basis": "US price and VIX factor only; retrospectively replayed after cutoff",
     "opening_up": {
       "positive": "next open > previous KR close",
       "negative": "next open < previous KR close"
@@ -30,345 +30,38 @@
     "flat_probability": "not estimated; do not interpret binary complements as a three-class forecast",
     "reference_only": "recent base rate only; probabilities are not a model direction signal"
   },
-  "cards": [],
+  "cards": [
+    {
+      "ticker": "KOSPI",
+      "label_ko": "KOSPI · 미국 주가와 VIX",
+      "scores": {
+        "opening_up": {
+          "probability": 0.8540617981859466,
+          "up_probability": 0.8540617981859466,
+          "down_probability": 0.14593820181405337,
+          "score_0_100": 85.40617981859467,
+          "information_state": "model_score_with_calibration",
+          "direction": "UP"
+        },
+        "closing_up": {
+          "probability": 0.7156156376438452,
+          "up_probability": 0.7156156376438452,
+          "down_probability": 0.28438436235615483,
+          "score_0_100": 71.56156376438452,
+          "information_state": "model_score_with_calibration",
+          "direction": "UP"
+        }
+      }
+    }
+  ],
   "refresh": {
-    "status": "unavailable",
-    "checked_at": "2026-11-29T23:23:26.690611+00:00",
+    "status": "retrospective_replay",
+    "checked_at": "2026-12-01T23:40:53.556068+00:00",
     "reasons": [
-      "missing or invalid required source data"
+      "After 08:30 KST. US price and VIX only."
     ]
   },
-  "last_available": {
-    "target_date": "2026-11-30",
-    "generated_at": "2026-11-29T00:52:45.956198+00:00",
-    "status": "unavailable"
-  },
   "factors": {
-    "options": {
-      "label_ko": "KOSPI200 외국인 옵션 수급",
-      "model_id": "07a113d500eccc250f8e4a027c83ad3fe8ec7c37cd0679b50474acd09100e34b",
-      "inputs": [
-        "call_rank60",
-        "put_rank60",
-        "call_mean5",
-        "put_mean5"
-      ],
-      "status": "unavailable",
-      "as_of": null,
-      "expected_source_date": "2026-11-27",
-      "generated_at": "2026-11-29T23:23:26.898518+00:00",
-      "cards": [
-        {
-          "ticker": "KOSPI",
-          "status": "unavailable",
-          "reason": "missing exact-session inputs",
-          "scores": {
-            "opening_up": {
-              "probability": null,
-              "up_probability": null,
-              "down_probability": null,
-              "score_0_100": null,
-              "information_state": "unavailable",
-              "direction": null
-            },
-            "closing_up": {
-              "probability": null,
-              "up_probability": null,
-              "down_probability": null,
-              "score_0_100": null,
-              "information_state": "unavailable",
-              "direction": null
-            }
-          }
-        },
-        {
-          "ticker": "005930",
-          "status": "unavailable",
-          "reason": "missing exact-session inputs",
-          "scores": {
-            "opening_up": {
-              "probability": null,
-              "up_probability": null,
-              "down_probability": null,
-              "score_0_100": null,
-              "information_state": "unavailable",
-              "direction": null
-            },
-            "closing_up": {
-              "probability": null,
-              "up_probability": null,
-              "down_probability": null,
-              "score_0_100": null,
-              "information_state": "unavailable",
-              "direction": null
-            }
-          }
-        },
-        {
-          "ticker": "000660",
-          "status": "unavailable",
-          "reason": "missing exact-session inputs",
-          "scores": {
-            "opening_up": {
-              "probability": null,
-              "up_probability": null,
-              "down_probability": null,
-              "score_0_100": null,
-              "information_state": "unavailable",
-              "direction": null
-            },
-            "closing_up": {
-              "probability": null,
-              "up_probability": null,
-              "down_probability": null,
-              "score_0_100": null,
-              "information_state": "unavailable",
-              "direction": null
-            }
-          }
-        }
-      ],
-      "validation": {
-        "period": {
-          "start": "2021-01-04",
-          "end": "2026-11-06"
-        },
-        "n": 8265,
-        "hit": 0.5306715063520872,
-        "balanced_hit": 0.5140870648744664,
-        "base_rate": 0.5390199637023594,
-        "brier": 0.25003482660638354,
-        "brier_base": 0.2500012430442551,
-        "by_ticker": {
-          "KOSPI": {
-            "opening_up": {
-              "period": {
-                "start": "2021-01-04",
-                "end": "2026-11-06"
-              },
-              "n": 1430,
-              "hit": 0.5804195804195804,
-              "balanced_hit": 0.4972102173772818,
-              "base_rate": 0.586013986013986,
-              "brier": 0.24450928655925921,
-              "brier_base": 0.2442171862592399
-            },
-            "closing_up": {
-              "period": {
-                "start": "2021-01-04",
-                "end": "2026-11-06"
-              },
-              "n": 1432,
-              "hit": 0.5174581005586593,
-              "balanced_hit": 0.5066037569173568,
-              "base_rate": 0.539804469273743,
-              "brier": 0.2505856583254255,
-              "brier_base": 0.2504511862674968
-            }
-          },
-          "005930": {
-            "opening_up": {
-              "period": {
-                "start": "2021-01-05",
-                "end": "2026-11-06"
-              },
-              "n": 1327,
-              "hit": 0.5312735493594575,
-              "balanced_hit": 0.49568115193864193,
-              "base_rate": 0.5599095704596835,
-              "brier": 0.25211668597670533,
-              "brier_base": 0.2524062595469666
-            },
-            "closing_up": {
-              "period": {
-                "start": "2021-01-04",
-                "end": "2026-11-06"
-              },
-              "n": 1374,
-              "hit": 0.5269286754002911,
-              "balanced_hit": 0.5269286754002911,
-              "base_rate": 0.5,
-              "brier": 0.25198706595046094,
-              "brier_base": 0.2521470145409145
-            }
-          },
-          "000660": {
-            "opening_up": {
-              "period": {
-                "start": "2021-01-04",
-                "end": "2026-11-06"
-              },
-              "n": 1325,
-              "hit": 0.5086792452830189,
-              "balanced_hit": 0.49054251460809994,
-              "base_rate": 0.5350943396226415,
-              "brier": 0.25171295725155224,
-              "brier_base": 0.251565049392421
-            },
-            "closing_up": {
-              "period": {
-                "start": "2021-01-04",
-                "end": "2026-11-06"
-              },
-              "n": 1377,
-              "hit": 0.5170660856935366,
-              "balanced_hit": 0.5138456180344478,
-              "base_rate": 0.5119825708061002,
-              "brier": 0.24963119835488903,
-              "brier_base": 0.249576473371097
-            }
-          }
-        },
-        "method": "quarterly expanding fit; preceding six months calibration; next three months test; nonflat",
-        "skill": "none",
-        "paired_daily_brier": {
-          "brier_delta": 3.0516376774265945e-05,
-          "block95": [
-            -0.0002755145661995569,
-            0.00033642468384806806
-          ],
-          "two_sided_centered_block_p": 0.8375812093953023,
-          "holm_adjusted_p": 0.8375812093953023
-        }
-      }
-    },
-    "foreign_stock_flow": {
-      "label_ko": "개별 주식 외국인 현물 수급",
-      "model_id": "4f88fc9601bd108a8967f8179e47450aa67b1b1b233b7b4a7793e55c36e9d979",
-      "inputs": [
-        "foreign_net_share1",
-        "foreign_net_share_mean5"
-      ],
-      "status": "unavailable",
-      "as_of": null,
-      "expected_source_date": "2026-11-27",
-      "generated_at": "2026-11-29T23:23:26.898518+00:00",
-      "cards": [
-        {
-          "ticker": "005930",
-          "status": "unavailable",
-          "reason": "missing exact-session KRX 12009",
-          "scores": {
-            "opening_up": {
-              "probability": null,
-              "up_probability": null,
-              "down_probability": null,
-              "score_0_100": null,
-              "information_state": "unavailable",
-              "direction": null
-            },
-            "closing_up": {
-              "probability": null,
-              "up_probability": null,
-              "down_probability": null,
-              "score_0_100": null,
-              "information_state": "unavailable",
-              "direction": null
-            }
-          }
-        },
-        {
-          "ticker": "000660",
-          "status": "unavailable",
-          "reason": "missing exact-session KRX 12009",
-          "scores": {
-            "opening_up": {
-              "probability": null,
-              "up_probability": null,
-              "down_probability": null,
-              "score_0_100": null,
-              "information_state": "unavailable",
-              "direction": null
-            },
-            "closing_up": {
-              "probability": null,
-              "up_probability": null,
-              "down_probability": null,
-              "score_0_100": null,
-              "information_state": "unavailable",
-              "direction": null
-            }
-          }
-        }
-      ],
-      "validation": {
-        "period": {
-          "start": "2021-01-04",
-          "end": "2026-10-23"
-        },
-        "n": 5241,
-        "hit": 0.5268078610952108,
-        "balanced_hit": 0.5170720429180662,
-        "base_rate": 0.5285250906315588,
-        "brier": 0.25103241308259616,
-        "brier_base": 0.2513195647870791,
-        "by_ticker": {
-          "005930": {
-            "opening_up": {
-              "period": {
-                "start": "2021-01-05",
-                "end": "2026-10-23"
-              },
-              "n": 1286,
-              "hit": 0.5466562986003111,
-              "balanced_hit": 0.5090663124754033,
-              "base_rate": 0.5645412130637636,
-              "brier": 0.25124912153929857,
-              "brier_base": 0.2522596582490469
-            },
-            "closing_up": {
-              "period": {
-                "start": "2021-01-04",
-                "end": "2026-10-23"
-              },
-              "n": 1334,
-              "hit": 0.5217391304347826,
-              "balanced_hit": 0.521847808250894,
-              "base_rate": 0.5029985007496252,
-              "brier": 0.2521206482931804,
-              "brier_base": 0.2520971848458952
-            }
-          },
-          "000660": {
-            "opening_up": {
-              "period": {
-                "start": "2021-01-04",
-                "end": "2026-10-23"
-              },
-              "n": 1285,
-              "hit": 0.5190661478599222,
-              "balanced_hit": 0.49872122762148335,
-              "base_rate": 0.5369649805447471,
-              "brier": 0.25157632306796296,
-              "brier_base": 0.2517364311190939
-            },
-            "closing_up": {
-              "period": {
-                "start": "2021-01-04",
-                "end": "2026-10-23"
-              },
-              "n": 1336,
-              "hit": 0.5202095808383234,
-              "balanced_hit": 0.5169574371242985,
-              "base_rate": 0.5112275449101796,
-              "brier": 0.2492140619018813,
-              "brier_base": 0.2492372454852902
-            }
-          }
-        },
-        "method": "quarterly expanding fit; preceding six months calibration; next three months test; nonflat",
-        "skill": "none",
-        "paired_daily_brier": {
-          "brier_delta": -0.000300993118118308,
-          "block95": [
-            -0.000672621507621098,
-            5.10249142282096e-05
-          ],
-          "two_sided_centered_block_p": 0.10494752623688156,
-          "holm_adjusted_p": 0.2098950524737631
-        }
-      }
-    },
     "us_price": {
       "label_ko": "미국 주가와 VIX 포함 전망",
       "model_id": "60cab8d3153ef34c097830c93726f8a0de8125b2faf34922e9fc50e00e137706",
@@ -383,9 +76,9 @@
         "AMD_return1"
       ],
       "status": "available",
-      "as_of": "2026-11-27",
-      "expected_source_date": "2026-11-27",
-      "generated_at": "2026-11-28T00:44:25.363241+00:00",
+      "as_of": "2026-12-01",
+      "expected_source_date": "2026-12-01",
+      "generated_at": "2026-12-01T23:40:53.556068+00:00",
       "cards": [
         {
           "ticker": "KOSPI",
@@ -393,18 +86,18 @@
           "reason": null,
           "scores": {
             "opening_up": {
-              "probability": 0.9194635514547999,
-              "up_probability": 0.9194635514547999,
-              "down_probability": 0.08053644854520015,
-              "score_0_100": 91.94635514547998,
+              "probability": 0.8540617981859466,
+              "up_probability": 0.8540617981859466,
+              "down_probability": 0.14593820181405337,
+              "score_0_100": 85.40617981859467,
               "information_state": "model_score_with_calibration",
               "direction": "UP"
             },
             "closing_up": {
-              "probability": 0.7662686467512766,
-              "up_probability": 0.7662686467512766,
-              "down_probability": 0.2337313532487234,
-              "score_0_100": 76.62686467512766,
+              "probability": 0.7156156376438452,
+              "up_probability": 0.7156156376438452,
+              "down_probability": 0.28438436235615483,
+              "score_0_100": 71.56156376438452,
               "information_state": "model_score_with_calibration",
               "direction": "UP"
             }
@@ -416,18 +109,18 @@
           "reason": null,
           "scores": {
             "opening_up": {
-              "probability": 0.8600316792584509,
-              "up_probability": 0.8600316792584509,
-              "down_probability": 0.13996832074154908,
-              "score_0_100": 86.00316792584509,
+              "probability": 0.7909066147211662,
+              "up_probability": 0.7909066147211662,
+              "down_probability": 0.2090933852788338,
+              "score_0_100": 79.09066147211662,
               "information_state": "model_score_with_calibration",
               "direction": "UP"
             },
             "closing_up": {
-              "probability": 0.7112445718339262,
-              "up_probability": 0.7112445718339262,
-              "down_probability": 0.2887554281660738,
-              "score_0_100": 71.12445718339262,
+              "probability": 0.6613700692351285,
+              "up_probability": 0.6613700692351285,
+              "down_probability": 0.33862993076487147,
+              "score_0_100": 66.13700692351286,
               "information_state": "model_score_with_calibration",
               "direction": "UP"
             }
@@ -439,18 +132,18 @@
           "reason": null,
           "scores": {
             "opening_up": {
-              "probability": 0.8492883520662248,
-              "up_probability": 0.8492883520662248,
-              "down_probability": 0.15071164793377523,
-              "score_0_100": 84.92883520662248,
+              "probability": 0.8113064282446816,
+              "up_probability": 0.8113064282446816,
+              "down_probability": 0.18869357175531842,
+              "score_0_100": 81.13064282446815,
               "information_state": "model_score_with_calibration",
               "direction": "UP"
             },
             "closing_up": {
-              "probability": 0.7292863197472756,
-              "up_probability": 0.7292863197472756,
-              "down_probability": 0.27071368025272435,
-              "score_0_100": 72.92863197472757,
+              "probability": 0.6916907458046143,
+              "up_probability": 0.6916907458046143,
+              "down_probability": 0.3083092541953857,
+              "score_0_100": 69.16907458046143,
               "information_state": "model_score_with_calibration",
               "direction": "UP"
             }
