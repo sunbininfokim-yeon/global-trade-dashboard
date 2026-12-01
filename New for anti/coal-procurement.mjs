@@ -125,18 +125,26 @@ const calculatorHtml = `
     <details>
         <summary>석탄·대체연료 조달 경제성</summary>
         <div class="cp-body">
-            <label class="cp-field">비교 용도
-                <select data-field="scenario">
-                    <option value="coal">발전용 석탄</option>
-                    <option value="kiln">시멘트 소성로 · 한일 사례</option>
-                </select>
-            </label>
+            <fieldset class="cp-scope">
+                <legend>비교 범위</legend>
+                <div class="cp-toggle">
+                    <label>
+                        <input type="radio" name="coal-procurement-scenario" value="coal" checked>
+                        <span>연료탄만</span>
+                    </label>
+                    <label>
+                        <input type="radio" name="coal-procurement-scenario" value="kiln">
+                        <span>대체연료 포함</span>
+                    </label>
+                </div>
+            </fieldset>
             <p class="cp-note">같은 인도 시점과 최종 인도 장소 기준으로 견적을 비교하세요. 단위는 USD와 미터톤입니다.</p>
             <label class="cp-field" data-coal-only>비교 열량 기준
                 <select data-field="basis">${BASIS.map((basis) => option(basis)).join('')}</select>
             </label>
             <p class="cp-note" data-coal-only>GAR은 수령 기준 총발열량, NAR은 수령 기준 순발열량입니다. 비교 기준과 같은 실제 열량을 입력하세요.</p>
             <div class="cp-kiln" data-kiln-only hidden>
+                <p class="cp-note"><strong>시멘트 소성로 · 한일 사례</strong> · 유연탄과 대체연료를 같은 유효열 기준으로 비교합니다.</p>
                 <p class="cp-note">공장의 NAR 성적서와 시험 결과를 사용하세요. 유효열 반영률은 주어진 NAR 열량 중 공정에서 활용되는 비율이며, 입력값을 모든 계산에 반영합니다.</p>
                 <label class="cp-field">비교할 연간 유효열 (GJ/년, 선택)${numberInput('annualHeat')}</label>
                 <details>
@@ -256,10 +264,13 @@ function quoteLabel({ origin, grade, id, kiln, fuel }) {
     return [`견적 ${id}`, kiln ? FUELS[fuel].label : '', origin, grade].filter(Boolean).join(' · ');
 }
 
+const scenarioName = 'coal-procurement-scenario';
+const currentScenario = (host) => host.querySelector(`input[name="${scenarioName}"]:checked`).value;
+
 function updateResults(host) {
     const body = host.querySelector('.cp-body');
     const field = (name) => body.querySelector(`[data-field="${name}"]`);
-    const kiln = field('scenario').value === 'kiln';
+    const kiln = currentScenario(host) === 'kiln';
     const basis = kiln ? 'NAR' : body.querySelector('.cp-body > label [data-field="basis"]').value;
     body.querySelectorAll('[data-coal-only]').forEach((element) => { element.hidden = kiln; });
     body.querySelectorAll('[data-kiln-only]').forEach((element) => { element.hidden = !kiln; });
@@ -328,6 +339,14 @@ const styles = `
     [data-coal-procurement] { color: #e2e8f0; margin: 0 0 14px; border: 1px solid #334155; border-radius: 8px; background: #111827; overflow-wrap: anywhere; }
     [data-coal-procurement] > details > summary { color: #bae6fd; font-size: 13px; font-weight: 700; padding: 10px; cursor: pointer; }
     [data-coal-procurement] .cp-body { display: grid; gap: 8px; padding: 0 10px 10px; font-size: 12px; }
+    [data-coal-procurement] .cp-scope { border: 0; margin: 0; min-width: 0; padding: 0; }
+    [data-coal-procurement] .cp-scope legend { font-weight: 600; margin-bottom: 4px; padding: 0; }
+    [data-coal-procurement] .cp-toggle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; padding: 3px; border-radius: 6px; background: #0f172a; border: 1px solid #475569; }
+    [data-coal-procurement] .cp-toggle label { position: relative; min-width: 0; }
+    [data-coal-procurement] .cp-toggle input[type="radio"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    [data-coal-procurement] .cp-toggle span { display: grid; place-items: center; min-height: 34px; padding: 4px; text-align: center; border: 1px solid transparent; border-radius: 4px; color: #cbd5e1; cursor: pointer; }
+    [data-coal-procurement] .cp-toggle input:checked + span { background: #164e63; color: #e0f2fe; border-color: #22d3ee; font-weight: 700; }
+    [data-coal-procurement] .cp-toggle input:focus-visible + span { outline: 2px solid #7dd3fc; outline-offset: 2px; }
     [data-coal-procurement] .cp-note { color: #cbd5e1; font-size: 11px; line-height: 1.45; margin: 0; }
     [data-coal-procurement] .cp-hba > summary { cursor: pointer; color: #bae6fd; }
     [data-coal-procurement] .cp-kiln { display: grid; gap: 6px; }
@@ -338,7 +357,7 @@ const styles = `
     [data-coal-procurement] .cp-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(105px, 100%), 1fr)); gap: 6px; }
     [data-coal-procurement] .cp-field { display: grid; gap: 3px; font-size: 11px; min-width: 0; }
     [data-coal-procurement] [hidden] { display: none; }
-    [data-coal-procurement] input:not([type="checkbox"]), [data-coal-procurement] select,
+    [data-coal-procurement] input:not([type="checkbox"], [type="radio"]), [data-coal-procurement] select,
     [data-coal-procurement] button { color-scheme: dark; min-height: 30px; min-width: 0; border: 1px solid #64748b; border-radius: 4px; background: #0f172a; color: #f1f5f9; padding: 4px 6px; font: inherit; }
     [data-coal-procurement] button { cursor: pointer; }
     [data-coal-procurement] button:focus-visible, [data-coal-procurement] input:focus-visible,
@@ -357,8 +376,7 @@ function mount(host) {
     const css = document.createElement('style');
     css.textContent = styles;
     document.head.append(css);
-    const scenario = host.querySelector('[data-field="scenario"]');
-    const activeQuotes = () => host.querySelector(`[data-quote-list="${scenario.value}"]`);
+    const activeQuotes = () => host.querySelector(`[data-quote-list="${currentScenario(host)}"]`);
     const visited = new Set(['coal']);
     const basisField = host.querySelector('.cp-body > label [data-field="basis"]');
     let nextId = 1;
@@ -373,12 +391,13 @@ function mount(host) {
     addQuote();
     host.addEventListener('input', (event) => {
         if (!event.target.matches('input, select')) return;
-        if (event.target === scenario) {
+        if (event.target.name === scenarioName) {
+            const scenario = currentScenario(host);
             host.querySelector('[data-field="targetMode"]').value = 'manual';
             host.querySelector('[data-field="target"]').value = '';
             host.querySelector('[data-field="variable"]').value = 'fob';
-            if (!visited.has(scenario.value)) {
-                visited.add(scenario.value);
+            if (!visited.has(scenario)) {
+                visited.add(scenario);
                 addQuote();
                 addQuote();
             }
