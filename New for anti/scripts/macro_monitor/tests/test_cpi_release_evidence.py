@@ -59,6 +59,16 @@ class ReleaseEvidenceTests(unittest.TestCase):
         self.assertEqual(evidence["direction_check"], "opposite_direction")
         self.assertNotIn("pre_release_alert_id", evidence)
 
+    def test_archive_can_be_read_after_briefing_moves_to_next_month(self):
+        watch = {"briefing": {"target_reference_period": "2026-11"}, "pre_release_archive": {
+            REF: {"eia_gasoline": {"first_alert": {"as_of_eastern": "2026-11-07",
+                "release_date": RELEASE.isoformat(), "external_price": gas(), "alert_id": "original"}}}}}
+        evidence = compare([series("gasoline", -2)], watch)["rows"][0]["external_evidence"]
+        self.assertEqual(evidence["pre_release_alert_id"], "original")
+        self.assertEqual(evidence["captured_on_eastern"], "2026-11-07")
+        self.assertEqual(compare([series("gasoline", 0)], watch)["rows"], [])
+        self.assertEqual(watch["pre_release_archive"][REF]["eia_gasoline"]["first_alert"]["alert_id"], "original")
+
     def test_ignores_later_month_and_labels_egg_quote_as_point_observation(self):
         out = compare([series("gasoline", -5)], eia=lambda _: gas(observed="2026-11-02"))
         self.assertEqual(out["rows"][0]["external_evidence"]["status"], "no_verified_external_evidence")

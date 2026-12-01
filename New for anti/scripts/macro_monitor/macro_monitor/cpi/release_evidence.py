@@ -39,19 +39,32 @@ def unusual_items(history, month):
 
 
 def archived_rows(watch, month, release_date):
+    if not release_date:
+        return {}
+    verified = release_date.isoformat()
+    captures = {}
+
+    def record(row, day, scheduled, alert_id=None):
+        if (not day or not (day < verified) or scheduled != verified
+                or (row.get("observation", {}).get("observed_on") or day) > day):
+            return
+        if eia_comparison(row, month):
+            captures[row["id"]] = (row, day, alert_id)
+
     brief = watch.get("briefing") or {}
-    day = brief.get("as_of_eastern")
-    if not (release_date and day and brief.get("target_reference_period") == month
-            and date.fromisoformat(day) < release_date):
-        return {}, {}
     # A calendar day before the embargo suffices; same-day times are unknown.
-    if brief.get("release_date") != release_date.isoformat():
-        return {}, {}
-    rows = {r["id"]: r for r in watch.get("external_prices", [])
-            if (r.get("observation", {}).get("observed_on") or day) <= day}
-    alerts = {a["source_id"]: a["id"] for a in brief.get("alerts", [])
-              if a.get("target_reference_period") == month}
-    return rows, alerts
+    if brief.get("target_reference_period") == month:
+        alerts = {a["source_id"]: a["id"] for a in brief.get("alerts", [])
+                  if a.get("target_reference_period") == month}
+        for row in watch.get("external_prices", []):
+            record(row, brief.get("as_of_eastern"), brief.get("release_date"), alerts.get(row["id"]))
+    for source, bucket in watch.get("pre_release_archive", {}).get(month, {}).items():
+        for kind in ("latest", "first_alert"):
+            c = bucket.get(kind, {})
+            row = c.get("external_price", {})
+            if row.get("id") == source:
+                record(row, c.get("as_of_eastern"), c.get("release_date"), c.get("alert_id"))
+    return captures
 
 
 def eia_comparison(row, month):
@@ -72,14 +85,15 @@ def sign(value):
     return "up" if value > 0 else "down" if value < 0 else "flat"
 
 
-def attach(item, *, month, rates, food, eia, prior, links, capture_day, release_date, previous):
+def attach(item, *, month, rates, food, eia, prior, release_date, previous):
     key = item["item_id"]
     source, headline_only = SOURCES[key]
     detail = {"source_id": source, "status": "no_verified_external_evidence", "direction_check": None}
     if source in ("eia_gasoline", "eia_jet"):
-        candidate = eia_comparison(prior.get(source, {}), month)
-        if candidate:
-            detail.update(status="captured_before_release", **candidate, pre_release_alert_id=links.get(source),
+        if source in prior:
+            row, capture_day, alert_id = prior[source]
+            candidate = eia_comparison(row, month)
+            detail.update(status="captured_before_release", **candidate, pre_release_alert_id=alert_id,
                           captured_on_eastern=capture_day)
         elif previous.get("status") == "captured_before_release" and previous.get("source_id") == source:
             candidate = previous
@@ -117,7 +131,7 @@ def attach(item, *, month, rates, food, eia, prior, links, capture_day, release_
 
 
 def build(history, month, *, release_date, watch, food, eia, rates, previous=None):
-    prior, links = archived_rows(watch, month, release_date)
+    prior = archived_rows(watch, month, release_date)
     iso_day = release_date.isoformat() if release_date else None
     previous = previous or {}
     saved = {}
@@ -130,7 +144,6 @@ def build(history, month, *, release_date, watch, food, eia, rates, previous=Non
             "cpi_basis": "BLS_CPI_U_SA_MoM_latest_vintage", "forecast_active": False,
             "interpretation": "direction_comparison_not_causal_attribution",
             "rows": [attach(item, month=month, rates=rates, food=food, eia=eia, prior=prior,
-                            links=links, capture_day=(watch.get("briefing") or {}).get("as_of_eastern"),
                             release_date=release_date, previous=saved.get(item["item_id"], {}))
                      for item in items if item["item_id"] in SOURCES],
             "unmapped_spike_ids": [r["item_id"] for r in items if r["item_id"] not in SOURCES]}
