@@ -14,6 +14,7 @@ if str(ROOT) not in sys.path:
 
 from election_watch.betting import fetch_us_election_markets  # noqa: E402
 from election_watch.federal_matchups import attach_matchups  # noqa: E402
+from election_watch.extract_usa_congress_120_elect import board_view as elect_120_board_view  # noqa: E402
 from election_watch.extract_usa_committees import (  # noqa: E402
     public_usa_committees,
     usa_committees_missing,
@@ -261,6 +262,7 @@ def build_board(
     usa_house_120 = load_extracted("usa_house_leadership_120th.json") or {}
     usa_committees = load_extracted("usa_committees.json") or {}
     usa_officers = load_extracted("usa_congress_officers.json") or {}
+    usa_elect_120 = load_extracted("usa_congress_120_elect.json") or {}
     usa_gov = load_extracted("usa_governors.json") or {}
     usa_state_legs = load_extracted("usa_state_legislatures.json") or {}
     usa_state_officials = load_extracted("usa_state_officials.json") or {}
@@ -467,6 +469,8 @@ def build_board(
                         for key in ("schema", "as_of", "policy_ko", "house", "senate", "counts")
                     } if usa_officers else None,
                     "missing_fields": usa_committees_missing(usa_committees),
+                    # 120th members-elect: kept apart from the sitting roster above.
+                    "elect_120": elect_120_board_view(usa_elect_120),
                 },
             }
         if iso3 == "JPN":

@@ -448,6 +448,31 @@ def build(seed: Dict[str, Any], congress: Dict[str, Any], today: date, certifica
     return doc
 
 
+BOARD_SEAT_FIELDS = (
+    "seat_id", "chamber", "state", "district", "senate_class", "special", "winner_name", "party",
+    "incumbent_bioguide", "prior_party", "flipped", "incumbent_defeated", "redistricted",
+    "call_status", "call_status_label_ko", "called_by", "called_at", "call_source_url",
+    "certified_at", "certification_source_url", "runoff_candidates", "leader",
+    "expected_resolution_date", "stale", "note_ko",
+)
+
+
+def board_view(doc: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Slice published under countries[USA].ui_ready.congress.elect_120."""
+    if not doc:
+        return None
+    return {
+        "schema": doc.get("schema"),
+        "as_of": doc.get("as_of"),
+        "policy_ko": doc.get("policy_ko"),
+        "archival_note_ko": doc.get("archival_note_ko"),
+        "summary": doc.get("summary"),
+        "seats": [{k: s.get(k) for k in BOARD_SEAT_FIELDS} for s in doc.get("seats") or []],
+        "delegates": doc.get("delegates"),
+        "validation_ok": (doc.get("validation") or {}).get("ok"),
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", default=str(SEED_PATH))

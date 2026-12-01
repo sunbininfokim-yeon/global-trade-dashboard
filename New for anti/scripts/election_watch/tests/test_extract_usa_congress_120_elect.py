@@ -171,6 +171,18 @@ class Build120ElectTests(unittest.TestCase):
         self.assertEqual(json.dumps(r, sort_keys=True), before)
 
 
+class BoardViewTests(unittest.TestCase):
+    def test_board_view_drops_candidate_detail_and_keeps_labels(self):
+        doc = {"schema": ex.SCHEMA, "as_of": "2026-12-02", "summary": {}, "delegates": [],
+               "validation": {"ok": True}, "seats": [{"seat_id": "house:AK:1", "call_status": "ap_call",
+                                                     "call_status_label_ko": "AP 판정", "top_candidates": [{"name": "x"}]}]}
+        view = ex.board_view(doc)
+        self.assertNotIn("top_candidates", view["seats"][0])
+        self.assertEqual(view["seats"][0]["call_status_label_ko"], "AP 판정")
+        self.assertTrue(view["validation_ok"])
+        self.assertIsNone(ex.board_view({}))
+
+
 class ImporterTests(unittest.TestCase):
     def race(self, **kw):
         base = {"stateCode": "LA", "districtNumber": 5, "raceType": "Nonpartisan Election", "called": 1,
