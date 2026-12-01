@@ -1,5 +1,7 @@
 # 한일 기업·품목 연결
 
+최신 후속: [2026-12-02 거래 방향·공식 공고 보강](2026-12-02-codex-hanil-routing.md). 인도 최종결과 본문과 미국 후속 공고 확인 상태, 거래 방향 UI, 159개 검증은 후속 문서가 정본이다.
+
 - 작업: T51 후속, 사용자 요청 한일시멘트·한일인터내셔널 / SAP·가소제·석탄 등
 - checkout: `/Users/yeoninair/Documents/hanil-products-20261201`
 - branch: `codex/hanil-products-20261201`

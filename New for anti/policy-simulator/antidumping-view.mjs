@@ -1,4 +1,4 @@
-import {HANIL_PRODUCTS,hanilEvidenceMarkup} from './hanil-evidence.mjs';
+import {HANIL_PRODUCTS,hanilEvidenceMarkup,newHanilTradeContext,updateHanilTradeContext,hanilDestination} from './hanil-evidence.mjs';
 import {INDUSTRIAL_PRODUCTS,industrialEvidenceMarkup} from './refractory-solvents-evidence.mjs';
 import {REMEDY_DISCOVERY} from './remedy-discovery-snapshot.mjs';
 import {REMEDY_MONITOR_CATALOG,scheduleReviews} from './remedy-monitor-catalog.mjs';
@@ -26,6 +26,7 @@ const initial = () => {
 let draft = initial(), result = null, dirty = true, methodResult = null;
 let industryId = 'transformer', profileId = '', evidenceOrigin = 'KOR';
 const originName = () => ({KOR:'한국',VNM:'베트남',CHN:'중국',JPN:'일본',MEX:'멕시코'})[evidenceOrigin];
+let hanilTrade=newHanilTradeContext();
 let companySearch = '', allCompaniesOpen = false, overview = true, calculatorOpen = false;
 const selectedIndustry = () => COMPANY_INDUSTRIES.find(x => x.id === industryId);
 const hanilDiscoveryProduct = () => !selectedIndustry().case_id && HANIL_PRODUCTS.some(p=>(p.industry_id || p.id)===selectedIndustry().id);
@@ -142,9 +143,10 @@ function industryPicker() {
 function monitorNotices() {
   if(hasADCase()){const c=REMEDY_DISCOVERY.cases?.[draft.case_id];return noticeReviewMarkup(c?.last_success_at?REMEDY_DISCOVERY:AD_DISCOVERY,draft.case_id);}
   const product=selectedIndustry().product;
+  if(hanilDiscoveryProduct() && hanilTrade.route!=='unspecified' && hanilDestination(hanilTrade)!=='USA')return hanilEvidenceMarkup(product,hanilTrade);
   const cases=REMEDY_MONITOR_CATALOG.cases.filter(c=>c.country===evidenceOrigin&&c.product===product);
   const schedules=scheduleReviews(new Date().toISOString().slice(0,10)).filter(c=>c.country===evidenceOrigin&&c.product===product);
-  return hanilEvidenceMarkup(product)+industrialEvidenceMarkup(product,evidenceOrigin)+industryMonitorMarkup(product,evidenceOrigin)+cases.map(c=>noticeReviewMarkup(REMEDY_DISCOVERY,c.case_id)).join('')+schedules.map(s=>`<p class="ts-help">공식 일정 선별 확인 ${s.checked_on} · ${s.case_id} · POR ${s.por_start} ~ ${s.por_end} · 최종결과 예정 ${s.announced_for} · ${s.status==='due_requires_official_result_or_extension'?'예정일 도래 · 결과/연장 확인 필요':'예정 · 완료 미확인'} · <a href="${s.url}" target="_blank" rel="noopener noreferrer">Commerce 일정 원문</a><br>${s.note}</p>`).join('');
+  return hanilEvidenceMarkup(product,hanilTrade)+industrialEvidenceMarkup(product,evidenceOrigin)+industryMonitorMarkup(product,evidenceOrigin)+cases.map(c=>noticeReviewMarkup(REMEDY_DISCOVERY,c.case_id)).join('')+schedules.map(s=>`<p class="ts-help">공식 일정 선별 확인 ${s.checked_on} · ${s.case_id} · POR ${s.por_start} ~ ${s.por_end} · 최종결과 예정 ${s.announced_for} · ${s.status==='due_requires_official_result_or_extension'?'예정일 도래 · 결과/연장 확인 필요':'예정 · 완료 미확인'} · <a href="${s.url}" target="_blank" rel="noopener noreferrer">Commerce 일정 원문</a><br>${s.note}</p>`).join('');
 }
 function coverageGap() {
   const industry = selectedIndustry(), p = overview || (evidenceOrigin !== 'KOR' && !industrialProduct()) ? null : COMPANY_PROFILES[profileId];
@@ -229,7 +231,8 @@ export function mountAntidumping(root, { openCompany } = {}) {
     if (changedCase) { companySearch = ''; allCompaniesOpen = false; processRecordId = ''; methodSegment = c.segments.at(-1).document_id; seedMethod(); root.querySelector('[data-ad-method]').innerHTML = methodEditor(); }
     unconfirm(); syncExample(); dirty = true; paint();
   };
-  const chooseIndustry = industry => {
+  const chooseIndustry = (industry,{keepTrade=false}={}) => {
+    if(!keepTrade)hanilTrade=newHanilTradeContext();
     resetRemedyPanel();
     companySearch = ''; allCompaniesOpen = false;
     overview = true; calculatorOpen = false; processRecordId = '';
@@ -239,7 +242,10 @@ export function mountAntidumping(root, { openCompany } = {}) {
   root.addEventListener('toggle', event => { if (root.contains(event.target) && event.target.hasAttribute('data-ad-all')) allCompaniesOpen = event.target.open; if (event.target.hasAttribute('data-ad-calculator')) calculatorOpen = event.target.open; }, { capture: true, signal });
   root.addEventListener('input', event => {
     const el = event.target;
-    if (el.hasAttribute('data-ad-origin-country')) { if (!['KOR','VNM','CHN','JPN','MEX'].includes(el.value)) return; evidenceOrigin = el.value; result = null; unconfirm(); chooseIndustry(selectedIndustry()); return; }
+    if(el.hasAttribute('data-hanil-route') || el.hasAttribute('data-hanil-market')){
+      hanilTrade=updateHanilTradeContext(hanilTrade,el.hasAttribute('data-hanil-route')?'route':'market',el.value);result=null;dirty=true;unconfirm();paint();return;
+    }
+    if (el.hasAttribute('data-ad-origin-country')) { if (!['KOR','VNM','CHN','JPN','MEX'].includes(el.value)) return; evidenceOrigin = el.value; result = null; unconfirm(); chooseIndustry(selectedIndustry(),{keepTrade:true}); return; }
     if (el.hasAttribute('data-ad-search')) {
       companySearch = el.value; allCompaniesOpen = true;
       root.querySelector('[data-ad-featured]').hidden = Boolean(companySearch.trim());
@@ -278,7 +284,7 @@ export function mountAntidumping(root, { openCompany } = {}) {
   }, { signal });
   root.addEventListener('click', event => {
     const el = event.target.closest('button'); if (!el || !root.contains(el)) return;
-    if(el.hasAttribute('data-ad-related-origin')){if(!['KOR','CHN','MEX','JPN'].includes(el.dataset.adRelatedOrigin))return;evidenceOrigin=el.dataset.adRelatedOrigin;result=null;unconfirm();chooseIndustry(selectedIndustry());return;}
+    if(el.hasAttribute('data-ad-related-origin')){if(!['KOR','CHN','MEX','JPN'].includes(el.dataset.adRelatedOrigin))return;evidenceOrigin=el.dataset.adRelatedOrigin;result=null;unconfirm();chooseIndustry(selectedIndustry(),{keepTrade:true});return;}
     if (el.hasAttribute('data-ad-overview')) { overview = true; calculatorOpen = false; processRecordId = ''; paint(); return; }
     if (el.hasAttribute('data-ad-case')) {
       if (evidenceOrigin !== 'KOR') return;
@@ -307,7 +313,7 @@ export function mountAntidumping(root, { openCompany } = {}) {
       overview = false;
       profileId = el.dataset.adProfile; paint(); root.querySelector(`[data-ad-profile="${profileId}"]`).focus({ preventScroll: true });
     }
-    else if (el.hasAttribute('data-ad-open-company') && !hasADCase() && (evidenceOrigin === 'KOR' || industrialProduct())) openCompany?.(profileId, selectedIndustry().product);
+    else if (el.hasAttribute('data-ad-open-company') && !hasADCase() && (evidenceOrigin === 'KOR' || industrialProduct())) openCompany?.(profileId, selectedIndustry().product,...(hanilDiscoveryProduct()?[structuredClone(hanilTrade)]:[]));
     else if (el.hasAttribute('data-ad-reset')) { evidenceOrigin = 'KOR'; overview = true; calculatorOpen = true; companySearch = ''; allCompaniesOpen = false; draft = initial(); industryId = 'transformer'; profileId = ''; example = createADExample(draft); editedFields = new Set(); processRecordId = ''; result = null; dirty = true; methodSegment = '2026-16663'; seedMethod(); root.innerHTML = antidumpingMarkup(); }
     else if (el.hasAttribute('data-ad-example')) { draft.entry_date = catalog.checked_on; example = createADExample(draft); Object.assign(draft, example.values); editedFields = new Set(); unconfirm(); dirty = true; paint(); }
     else if (el.hasAttribute('data-ad-days')) { draft.holding_days = el.dataset.adDays; editedFields.add('holding_days'); root.querySelector('[data-ad-key="holding_days"]').value = draft.holding_days; clear(); }

@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {HANIL_PRODUCTS,HANIL_COMPANIES,HANIL_SOURCES,hanilEvidenceMarkup} from '../../New for anti/policy-simulator/hanil-evidence.mjs';
+import {HANIL_PRODUCTS,HANIL_COMPANIES,HANIL_SOURCES,hanilEvidenceMarkup,newHanilTradeContext,updateHanilTradeContext,hanilDestination,assertHanilUSCalculation} from '../../New for anti/policy-simulator/hanil-evidence.mjs';
 import {COMPANY_PROFILES,COMPANY_INDUSTRIES,companyADLink,companyCalibration} from '../../New for anti/policy-simulator/company-profiles.mjs';
 import {PRODUCTS,policyOptions,initialDraft,elasticityCalibration} from '../../New for anti/policy-simulator/policy-catalog.mjs';
+import {simulateCompany} from '../../New for anti/policy-simulator/company-model.mjs';
 import {AD_CATALOG} from '../../New for anti/policy-simulator/antidumping-catalog.mjs';
 import {mountAntidumping} from '../../New for anti/policy-simulator/antidumping-view.mjs';
-import {selectCompanyProfile,companyMarkup} from '../../New for anti/policy-simulator/company-view.mjs';
+import {selectCompanyProfile,companyMarkup,mountCompany} from '../../New for anti/policy-simulator/company-view.mjs';
 
 test('Hanil manufacturer and trader remain distinct from product origins and curated SAP duties',()=>{
   const before=JSON.stringify(AD_CATALOG);
@@ -60,13 +61,13 @@ test('DOTP review opportunity and Indian safeguard listing are scoped reference 
   assert.equal(review.market,'USA');assert.equal(review.origin,'KOR');
   assert.equal(review.case_id,'A-580-889');assert.equal(review.por_start,'2025-08-01');assert.equal(review.por_end,'2026-07-31');
   assert.equal(review.source.published,'2026-08-04');
-  const safeguard=references.find(r=>r.stage==='final_findings_listed');
+  const safeguard=references.find(r=>r.stage==='final_recommendation_verified');
   assert.equal(safeguard.market,'IND');assert.equal(safeguard.origin,'KOR');
   assert.match(safeguard.kind,/AD 아님/);
   for(const r of references){assert.equal(r.rate_pct,undefined);assert.equal(r.company_id,undefined);}
   const html=hanilEvidenceMarkup('plasticizers');
   assert.match(html,/대상 원산지 한국/);assert.match(html,/신청 기한 경과만으로 재심 개시·완료/);
-  assert.match(html,/최종결과 본문의 권고 내용·재무부 부과 고시·현행 적용은 미확인/);
+  assert.match(html,/실제 부과 고시·발효일·거래 적용은 아직 미확인/);
   assert.match(html,/대상 거래기간 2025-08-01 ~ 2026-07-31/);
   assert.match(hanilEvidenceMarkup('coal'),/대상 원산지 러시아/);
 });
@@ -82,7 +83,7 @@ test('AD industry → Hanil trader → company inputs works across origins witho
       send('input','data-ad-origin-country',origin);
       send('click','data-ad-profile',null,{adProfile:p.profile});
       send('click','data-ad-open-company',null);
-      assert.deepEqual(opened,[p.profile,p.id]);
+      assert.deepEqual(opened,[p.profile,p.id,newHanilTradeContext()]);
       assert.match(nodes.get('[data-ad-notice-review]').innerHTML,/data-hanil-evidence/);
       assert.ok(!nodes.get('[data-ad-editor]').innerHTML.includes('data-ad-form'));
       assert.ok(!nodes.get('[data-ad-process]').innerHTML.includes('data-ad-stage'));
@@ -96,4 +97,63 @@ test('AD industry → Hanil trader → company inputs works across origins witho
     }
   }
   clean();
+});
+
+test('trade direction filters by actual import market without turning missing material into an exemption',()=>{
+  const initial=newHanilTradeContext(),kr=updateHanilTradeContext(initial,'route','korea_import');
+  const us=updateHanilTradeContext(initial,'route','us_export');
+  const third=updateHanilTradeContext(initial,'route','third_country');
+  const india=updateHanilTradeContext(third,'market','IND');
+  assert.deepEqual(initial,{route:'unspecified',market:''});assert.equal(hanilDestination(kr),'KOR');assert.equal(hanilDestination(us),'USA');
+  assert.equal(hanilDestination(third),null);assert.equal(hanilDestination(india),'IND');
+  assert.throws(()=>updateHanilTradeContext(initial,'market','IND'));
+  assert.throws(()=>updateHanilTradeContext(initial,'route','unknown'));
+  assert.throws(()=>updateHanilTradeContext(third,'market','unknown'));
+  assert.equal(updateHanilTradeContext(india,'route','us_export').market,'');
+  const kh=hanilEvidenceMarkup('plasticizers',kr),uh=hanilEvidenceMarkup('plasticizers',us),ih=hanilEvidenceMarkup('plasticizers',india);
+  assert.match(kh,/규제 자료 미수록 · 규제 없음이나 0%를 뜻하지 않습니다/);
+  assert.ok(!kh.includes('govinfo.gov'));assert.ok(!kh.includes('dgtr.gov.in'));
+  assert.match(uh,/2025-01750/);assert.match(uh,/AD 명령 철회 아님/);assert.ok(!uh.includes('dgtr.gov.in'));
+  assert.match(ih,/dgtr.gov.in/);assert.ok(!ih.includes('govinfo.gov'));
+  assert.match(ih,/추가 관세율 100%·75%를 뜻하지 않습니다/);
+  assert.ok(!hanilEvidenceMarkup('plasticizers',third).includes('data-hanil-related-reference'));
+  assert.throws(()=>assertHanilUSCalculation('hanil-international','sap',kr),/미국 수입/);
+  assert.doesNotThrow(()=>assertHanilUSCalculation('hanil-international','sap',us));
+  assert.doesNotThrow(()=>assertHanilUSCalculation('ad-lg-chem','sap',initial));
+  assert.throws(()=>assertHanilUSCalculation('ad-lg-chem','sap',kr));
+});
+
+test('company model cannot calculate a non-US transaction disguised as a US tariff scenario',()=>{
+  const input={company:'한일 거래',product:'plasticizers',origin:'KOR',policy_confirmed:true,period:'사용자 가정',price:100,quantity:100,cost:70,fixed_cost:0,cost_change_pct:0,tariff_before:5,tariff_after:10,absorption_pct:50,price_elasticity:2,locked_share_pct:0,competitor_change_pct:0,market_change_pct:0,capacity:'',competitor_price:'',response_mode:'manual'};
+  for(const context of [{route:'korea_import',market:''},{route:'third_country',market:'IND'},{route:'third_country',market:''}]){
+    assert.throws(()=>simulateCompany({...input,calibration:{trade_evidence_context:context}}),/미국 수입 거래/);
+  }
+  const context={route:'third_country',market:'USA'};
+  const r=simulateCompany({...input,calibration:{trade_evidence_context:context}});
+  assert.deepEqual(r.inputs.calibration.trade_evidence_context,context);
+  assert.ok(Number.isFinite(r.profit_after));
+});
+
+test('mounted trade selectors preserve direction across origin changes, reset on product change and discard old company output',()=>{
+  const harness=()=>{const nodes=new Map(),handlers={};const root={contains:()=>true,querySelector(s){if(!nodes.has(s))nodes.set(s,{innerHTML:'',focus(){},classList:{add(){}}});return nodes.get(s);},querySelectorAll:()=>[],addEventListener(t,f){(handlers[t]??=[]).push(f);}};return {nodes,root,send(type,attr,value,dataset={}){const el={value,dataset,hasAttribute:k=>k===attr,closest(){return this;}};handlers[type].forEach(f=>f({target:el}));}};};
+  const ad=harness();let opened;const disposeAD=mountAntidumping(ad.root,{openCompany:(...args)=>opened=args});
+  ad.send('click','data-ad-industry',null,{adIndustry:'plasticizers'});
+  ad.send('input','data-hanil-route','third_country');ad.send('input','data-hanil-market','IND');
+  ad.send('input','data-ad-origin-country','CHN');
+  assert.match(ad.nodes.get('[data-ad-notice-review]').innerHTML,/value="IND" selected/);
+  assert.ok(!ad.nodes.get('[data-ad-notice-review]').innerHTML.includes('govinfo.gov'));
+  ad.send('click','data-ad-profile',null,{adProfile:'hanil-international'});ad.send('click','data-ad-open-company',null);
+  assert.deepEqual(opened,['hanil-international','plasticizers',{route:'third_country',market:'IND'}]);
+  selectCompanyProfile(...opened);
+  const c=harness(),disposeCompany=mountCompany(c.root,{getCountryResult:()=>null});
+  assert.match(companyMarkup(),/value="IND" selected/);
+  c.nodes.set('[data-company-results]',{innerHTML:'obsolete calculated output'});
+  c.send('input','data-hanil-route','korea_import');
+  assert.ok(!c.nodes.get('[data-company-results]').innerHTML.includes('obsolete calculated output'));
+  assert.match(c.nodes.get('[data-company-editor]').innerHTML,/규제 자료 미수록/);
+  c.send('input','unused','CHN',{companyKey:'origin'});
+  assert.match(c.nodes.get('[data-company-editor]').innerHTML,/value="korea_import" selected/);
+  c.send('input','unused','coal',{companyKey:'product'});
+  assert.match(c.nodes.get('[data-company-editor]').innerHTML,/value="unspecified" selected/);
+  disposeCompany();disposeAD();
 });
