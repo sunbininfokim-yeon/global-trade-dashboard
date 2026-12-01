@@ -25,7 +25,15 @@
             [data-coal-prices] details.stock-item > summary .nm::after { content: ' ▾'; color: #7dd3fc; font-size: 10px; }
             [data-coal-prices] details.stock-item:not([open]) > summary .nm::after { content: ' ▸'; }
             [data-coal-prices] .up { color: #86efac; }
-            [data-coal-prices] .down { color: #fca5a5; }`;
+            [data-coal-prices] .down { color: #fca5a5; }
+            [data-coal-inventory] { overflow-wrap: anywhere; container-type: inline-size; }
+            [data-coal-inventory] .stock-row { display: inline-grid; width: calc(100% - 16px); gap: 4px; grid-template-columns: minmax(0, 1fr) auto; }
+            [data-coal-inventory] .stock-row .nm { white-space: normal; }
+            [data-coal-inventory] .stock-note { color: #a8b7ca; }
+            @container (max-width: 180px) {
+                [data-coal-inventory] .stock-row { grid-template-columns: minmax(0, 1fr); }
+                [data-coal-inventory] .spark2-wrap { display: none; }
+            }`;
         document.head.appendChild(css);
     }
     const days = (iso) => (Date.now() - new Date(`${iso}T00:00:00Z`).getTime()) / dayMs;
@@ -101,6 +109,97 @@
         </details>`;
     }
 
+    function getCoalData() {
+        pending ||= fetch('/public/data/coal_prices_v1.json', { cache: 'no-cache' }).then((response) => {
+            if (!response.ok) throw Error('unavailable');
+            return response.json();
+        }).catch((error) => { pending = null; throw error; });
+        return pending;
+    }
+
+    function stockDayLabel(series, point) {
+        if (point.date_kind === 'publication') return `${point.period} 발표 · 관측일 미공개`;
+        return series.frequency === 'monthly' ? `${point.period.slice(0, 7)} 월말` : point.period;
+    }
+
+    function inventoryRow(series) {
+        const points = series.observations || [];
+        const last = points.at(-1);
+        const header = `${esc(series.name)} · ${esc(series.scope)}`;
+        if (!last) return `<p class="stock-note">${header} · 재고 자료를 확보하지 못했습니다.</p>`;
+        const unit = ' 만 톤';
+        const stock = (value) => fmt(value / 1e4, 1);
+        const follows = series.frequency === 'daily'
+            ? (a, b) => Date.parse(b.label) - Date.parse(a.label) === dayMs
+            : nextMonth;
+        const ordered = series.frequency === 'announcement' ? [] : trailingRun(
+            points.map((point) => ({label: point.period, value: point.tonnes})), follows,
+        );
+        const previous = ordered.at(-2);
+        const change = previous && previous.value > 0 ? (last.tonnes / previous.value - 1) * 100 : null;
+        const deltaLabel = series.frequency === 'daily' ? '전일' : '전월';
+        const stale = days(last.period) > series.stale_days;
+        const status = series.status === 'error' ? ' · 수집 실패 · 마지막 확인값'
+            : stale ? ' · 최신 공표 확인 필요' : '';
+        const availability = last.coverage_days != null ? ` · 발표 기준 사용 가능 ${fmt(last.coverage_days, 0)}일`
+            : last.norm_pct != null ? ` · CEA 적정 재고 기준의 ${fmt(last.norm_pct, 0)}%` : '';
+        const link = last.source_url || series.source_url;
+        const chart = typeof sparkChartHtml === 'function' && ordered.length > 1
+            ? sparkChartHtml({points: ordered, unit, formatValue: stock, ariaLabel: `${series.name} 석탄 재고 추이`}) : '';
+        return `<details class="stock-item" open>
+            <summary style="cursor:pointer;padding:6px 0">
+                <span class="stock-row">
+                    <span class="nm">${esc(series.name)}</span><span class="vl">${last.approximate ? '약 ' : ''}${stock(last.tonnes)}<em>${unit}</em></span>
+                </span>
+                <span class="stock-note" style="display:block">${esc(series.scope)} · ${esc(stockDayLabel(series, last))}${availability}${status}</span>
+            </summary>
+            <p class="stock-note">${change == null ? '' : `${deltaLabel} 대비 ${change > 0 ? '+' : ''}${fmt(change, 1)}% · `}
+                ${series.note ? `${esc(series.note)} · ` : ''}<a href="${esc(link)}" style="color:#7dd3fc" target="_blank" rel="noopener noreferrer">${esc(series.source)}</a>
+            </p>${chart}
+        </details>`;
+    }
+
+    function initInventory() {
+        const news = document.getElementById('news-content');
+        const title = document.getElementById('current-view-title');
+        if (!news || !title) return;
+        const slot = document.createElement('div');
+        slot.dataset.coalInventory = '1';
+        slot.className = 'stock-card';
+        slot.hidden = true;
+        news.before(slot);
+        let selectedKey;
+        async function sync() {
+            const thermal = typeof currentCommodity !== 'undefined' && currentCommodity === 'thermal_coal';
+            const country = thermal && typeof tradeFocusCountry !== 'undefined' ? tradeFocusCountry : null;
+            const key = thermal ? (country ? countryCode(country) : '') : null;
+            if (key === selectedKey) return;
+            selectedKey = key;
+            slot.hidden = !thermal;
+            if (!thermal) return;
+            slot.textContent = '석탄 재고를 불러오는 중…';
+            try {
+                const data = await getCoalData();
+                if (key !== selectedKey) return;
+                const series = (data.inventory?.series || []).filter((row) => !key || row.country === key);
+                slot.innerHTML = `<p class="section-title">발전소 석탄 재고</p>
+                    <div class="stock-note">기준일과 조사 범위는 국가마다 다릅니다. 항만·광산 재고는 포함하지 않습니다.</div>
+                    ${series.map(inventoryRow).join('') || '<p class="stock-note">이 화면에 연결된 공개 재고 자료가 없습니다.</p>'}`;
+                if (typeof wireSparkCharts === 'function') wireSparkCharts(slot);
+            } catch (_) {
+                if (key === selectedKey) slot.textContent = '석탄 재고를 불러오지 못했습니다.';
+            }
+        }
+        // Retain the card while the trade map replaces its own news content.
+        const observer = new MutationObserver(sync);
+        observer.observe(news, {childList: true});
+        observer.observe(title, {childList: true});
+        sync();
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initInventory, {once: true});
+    else initInventory();
+
     async function render(countryName = null) {
         const token = ++generation;
         if (typeof currentCommodity === 'undefined' || currentCommodity !== 'thermal_coal') return;
@@ -120,11 +219,7 @@
         const anchor = countryName ? null : host.querySelector('#futures-slot');
         if (anchor) anchor.after(slot); else host.appendChild(slot);
         try {
-            pending ||= fetch('/public/data/coal_prices_v1.json', { cache: 'no-cache' }).then((r) => {
-                if (!r.ok) throw Error('unavailable');
-                return r.json();
-            }).catch((e) => { pending = null; throw e; });
-            const data = await pending;
+            const data = await getCoalData();
             if (token !== generation || !slot.isConnected || currentCommodity !== 'thermal_coal' || (tradeFocusCountry || null) !== countryName) return;
             if (data.schema_version !== 'coal_prices_v1') throw Error('schema');
             const stale = data.stale_after_days || {};
