@@ -5,6 +5,7 @@ import re
 import sys
 from datetime import date, datetime, timedelta
 from html import unescape
+from math import ceil
 from pathlib import Path
 from statistics import mean
 from tempfile import NamedTemporaryFile
@@ -19,6 +20,14 @@ ENERGY = {
     "eia_gasoline": ("EMM_EPM0_PTE_NUS_DPG", "Weekly U.S. All Grades All Formulations Retail Gasoline Prices"),
     "eia_jet": ("EER_EPJK_PF4_RGC_DPG", "Weekly U.S. Gulf Coast Kerosene-Type Jet Fuel Spot Price FOB"),
 }
+TARGETS = {
+    "eia_gasoline": ("gasoline", "휘발유 CPI"),
+    "eia_jet": ("airline_fares", "항공료 CPI"),
+    "auto_insurance_rate_actions": ("motor_vehicle_insurance", "자동차보험 CPI"),
+    "electricity_rate_actions": ("electricity", "전기료 CPI"),
+    "utility_gas_rate_actions": ("utility_gas", "도시가스 CPI"),
+}
+PUBLISH_ZORI = False
 
 
 def get(url):
@@ -80,26 +89,48 @@ def weekly_points(html, key):
 
 
 def energy_obs(points, ref, today):
-    group = lambda month: sorted((d, v) for d, v in points.items()
-                                 if d.isoformat()[:7] == month and d <= today)
-    rows, prev = group(ref), group(shift(ref, -1))
+    months = {}
+    first = shift(ref, -37)
+    for d, value in sorted(points.items()):
+        if d <= today and first <= (m := d.isoformat()[:7]) <= ref:
+            slot = (d.day - 1) // 7
+            month = months.setdefault(m, {})
+            if slot in month:
+                raise ValueError("multiple EIA quotes in one calendar week")
+            month[slot] = (d, value)
+    rows, prev = months.get(ref, {}), months.get(shift(ref, -1), {})
     if not rows:
         return {"status": "awaiting_target_month", "reference_period": ref}
-    last, value = rows[-1]
+    last, value = rows[max(rows)]
     # Compare calendar week-of-month slots, never silently compress missing weeks.
-    slot = lambda d: (d.day - 1) // 7
-    a, b = ({slot(d): v for d, v in seq} for seq in (rows, prev))
-    slots = sorted(a.keys() & b.keys())
-    pct = (mean(a[i] for i in slots) / mean(b[i] for i in slots) - 1) * 100 if slots else None
+    slots = sorted(rows.keys() & prev.keys())
+
+    def change(a, b):
+        return (mean(a[i][1] for i in slots) / mean(b[i][1] for i in slots) - 1) * 100
+
+    pct = change(rows, prev) if slots else None
     prior = points.get(last - timedelta(days=7))
     limit = min(today, date.fromisoformat(shift(ref, 1) + "-01") - timedelta(days=1))
+    # Compare the same within-month coverage for all historical pairs. A hole
+    # can still be useful in a standard briefing, but not for promoting an alert.
+    history = []
+    eligible = len(slots) >= 3 and slots == list(range(len(slots))) and (limit - rows[slots[-1]][0]).days <= 10
+    if eligible:
+        for i in range(-36, 0):
+            a, b = (months.get(shift(ref, j), {}) for j in (i, i - 1))
+            if all(w in a and w in b for w in slots):
+                history.append(abs(change(a, b)))
+    threshold = sorted(history)[ceil(.9 * len(history)) - 1] if len(history) >= 24 else None
+    direction = None
+    if threshold is not None and abs(pct) > threshold:
+        direction = "up" if pct > 0 else "down"
     return {"status": "stale" if (limit-last).days > 10 else "observed", "reference_period": ref,
             "observed_on": last.isoformat(), "usd_per_gallon": value, "unit": "USD/gallon, NSA",
             "week_over_week_pct": round((value/prior-1)*100, 3) if prior else None,
-            "matched_weeks": len(slots), "prior_month_matched_weeks_pct": round(pct, 3) if slots else None}
-
-
-PUBLISH_ZORI = False
+            "matched_weeks": len(slots), "prior_month_matched_weeks_pct": round(pct, 3) if slots else None,
+            "market_screen": {"baseline_months": len(history), "direction": direction,
+                              "matched_through": rows[slots[-1]][0].isoformat() if slots else None,
+                              "absolute_p90_pct": round(threshold, 3) if threshold is not None else None}}
 
 
 def rate_events(events, key, ref, today):
@@ -119,6 +150,36 @@ def rate_events(events, key, ref, today):
             "scope": "local_orders_not_national_price_index", "events": matched}
 
 
+def promotion(rows, ref, until):
+    """Add alert metadata and order the same rail rows; do not duplicate cards."""
+    alerts, ordinary = [], []
+    for row in rows:
+        obs = row["observation"]
+        if obs["status"] != "observed":
+            continue
+        key = row["id"]
+        direction = obs.get("market_screen", {}).get("direction")
+        if direction:
+            kind = "unusual_market_move"
+            label = "시장 가격 급등 관찰" if direction == "up" else "시장 가격 급락 관찰"
+        elif key.endswith("_rate_actions") and obs.get("events"):
+            kind, label = "local_rate_effective", "지역 요율 시행"
+        else:
+            ordinary.append(key)
+            continue
+        target, cpi_label = TARGETS[key]
+        row["role_ko"] = f"{label} · {ref} {cpi_label} 확인"
+        source_urls = sorted({e["source_url"] for e in obs.get("events", [])}) or [row["source_url"]]
+        if kind == "local_rate_effective" and len(source_urls) == 1:
+            row["source_url"] = source_urls[0]
+        alerts.append({"id": f"pre_cpi:{key}:{ref}", "source_id": key, "kind": kind,
+                       "target_item_id": target, "target_reference_period": ref,
+                       "hide_on_or_after_eastern": until, "label_ko": row["role_ko"],
+                       "direction": direction, "source_urls": source_urls,
+                       "interpretation": "external_observation_not_cpi_forecast"})
+    return alerts, [a["source_id"] for a in alerts] + ordinary
+
+
 def refresh(today, force=False, fetch=get):
     try:
         calendar = releases(fetch(CALENDAR))
@@ -134,22 +195,31 @@ def refresh(today, force=False, fetch=get):
     if not mode:
         return None
     macro = read_json(PUBLIC / "macro_monitor_v1.json")
-    levels = parse_zori(fetch(ZORI_DATA).splitlines())
-    levels = {m: v for m, v in levels.items() if m <= min(ref, today.isoformat()[:7])}
-    if not levels:
-        raise ValueError("no dated national ZORI data")
+    levels = {}
+    if PUBLISH_ZORI:
+        try:
+            levels = {m: v for m, v in parse_zori(fetch(ZORI_DATA).splitlines()).items()
+                      if m <= min(ref, today.isoformat()[:7])}
+        except (OSError, ValueError):
+            print("ZORI unavailable; omitting its observation", file=sys.stderr)
     report = build(macro, read_json(CONFIG / "cpi_structure.map.json"),
                    read_json(PUBLIC / "us_cpi_api_history_v1.json"), levels, include_research=False)
     if ref <= report["reference_period"]:
         raise ValueError("target CPI already published; check calendar")
     events = read_json(CONFIG / "cpi_reviewed_rate_orders.json")["orders"]
+    failed = set()
     for row in report["external_prices"]:
         key = row["id"]
         if key in ENERGY:
-            row["observation"] = energy_obs(weekly_points(fetch(row["source_url"]), key), ref, today)
+            try:
+                row["observation"] = energy_obs(weekly_points(fetch(row["source_url"]), key), ref, today)
+            except (OSError, ValueError):
+                failed.add(key)
+                row["observation"] = {"status": "source_unavailable", "reference_period": ref}
+                print(f"{key} unavailable; omitting its observation", file=sys.stderr)
         if key.endswith("_rate_actions"):
             row["observation"] = rate_events(events, key, ref, today)
-        if key == "zori" and row["observation"]["reference_period"] < shift(ref, -2):
+        if key == "zori" and levels and row["observation"]["reference_period"] < shift(ref, -2):
             row["observation"]["status"] = "stale"
     # Zillow's redistribution terms are not confirmed (#1149 README): the published file keeps the source link
     # and drops the values. Set PUBLISH_ZORI = True once the terms allow it.
@@ -159,12 +229,14 @@ def refresh(today, force=False, fetch=get):
                 row["observation"] = {"status": "source_link_only", "withheld": "redistribution_terms_unconfirmed"}
         if isinstance(report.get("zori_research"), dict):
             report["zori_research"]["diagnostic"] = None
+    if failed == ENERGY.keys() and not any(r["observation"]["status"] == "observed" for r in report["external_prices"]):
+        raise ValueError("no external observations after both EIA sources failed")
+    until = min(day, today + timedelta(days=8)).isoformat()
+    alerts, news_ids = promotion(report["external_prices"], ref, until)
     report["briefing"] = {"mode": mode, "as_of_eastern": today.isoformat(), "release_date": day.isoformat(),
                           "target_reference_period": ref, "calendar_source": CALENDAR,
                           "calendar_status": calendar_status,
-                          "hide_on_or_after_eastern": min(day, today + timedelta(days=8)).isoformat(),
-                          "news_ids": [r["id"] for r in report["external_prices"]
-                                       if r["observation"]["status"] == "observed"]}
+                          "hide_on_or_after_eastern": until, "news_ids": news_ids, "alerts": alerts}
     return report
 
 

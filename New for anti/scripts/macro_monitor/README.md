@@ -110,7 +110,9 @@ python3 -B refresh_us_cpi_watch.py --out ../../public/data/us_cpi_watch_v1.json
 - 기간은 BLS 일정의 **Reference Month**에서 읽는다. 공식 페이지가 차단되면 출처 확인일로부터 21일간만 `config/cpi_release_fallback.json`을 사용한다. 만료 시 일정을 추측하지 않고 실패한다. 실패 알림을 연결하고 공식 일정 재확인 후 갱신할 것.
 - 본문 TOP/BOTTOM 선택 시 `internal_pathways`만 사용한다. `monitor_status`별로 측정·비교·가설을 구분하며 미지지 중고차→수리비 알림은 만들지 않는다. `reference_period`는 **이미 발표한 CPI**의 기준월이다.
 - 우측 `mmNewsRail`은 미국 CPI에서만 `briefing.news_ids` 순서로 `external_prices`를 조회한다. 해당 CPI 품목·출처 기준월/관측일·발표예정일을 함께 표시한다. `briefing.target_reference_period`는 **앞으로 발표할 CPI**다. 그 CPI가 게시됐거나 동부 날짜가 `hide_on_or_after_eastern`에 도달하면 숨긴다. 과거 선택월에 최신 뉴스를 붙이지 않는다. 근원 CPI에서는 휘발유·유틸리티 자체 항목을 제외한다. 기존 계란 알림은 별도 계약.
-- EIA는 동일 월 주차끼리 비교한 원자료(비계절조정 $/갤런), 전주비는 정확히 7일 전 값이 있을 때만 표시. 기준월 이후 데이터는 제외한다. 월말 또는 오늘 기준 10일 넘게 뒤진 값은 뉴스에서 제외한다. Zillow 관측월/추세는 별도 표시(재배포 조건 확인 전 외부 공개 보류). Manheim은 링크 전용이다.
+- 외부 급변·지역 요율 시행은 `briefing.alerts`에 따로 표시하며, 기존 카드의 `role_ko`와 `briefing.news_ids` 순서에도 반영하므로 기존 UI에서 같은 카드를 한 번만 렌더링한다. 평소 움직임은 일반 시세로 남긴다. 기존 USDA 계란 알림은 기준과 주기를 변경하지 않는다.
+- EIA는 당월과 전월의 같은 월중 주차(1~7일, 8~14일 등) 평균을 비교한다. 전주비는 정확히 7일 전 값이 있을 때만 표시한다. 급변 기준은 동일한 주차 묶음으로 계산한 **직전 36개월 변화율 절댓값의 90백분위수**다. 현재·전월에서 첫 주부터 최소 3주가 연속으로 겹치고 비교 가능한 과거 달이 최소 24개여야 한다. 기준을 엄격히 넘은 상승·하락만 알림으로 올린다. 월말 또는 오늘 기준 10일 넘게 뒤지거나 기준월 이후인 시세는 알림에서 제외한다. 이 평가는 원자료(비계절조정)의 편집 기준이지 CPI 전망이나 통계 검정이 아니다.
+- EIA 한 시계열 실패 시 다른 시계열은 게시하고, 둘 다 실패하고 게시 가능한 관측이 없으면 이전 파일을 보존한다. Zillow는 재배포 조건 확인 전 링크만 보관하고 수치 수집을 건너뛴다. 따라서 Zillow 접속 실패는 EIA 갱신을 막지 않는다. Manheim은 링크 전용이다.
 - 요율은 전국 자동 수집기가 아니다. `config/cpi_reviewed_rate_orders.json`의 `orders`에 담당자가 검토한 주별 공식 문서만 등록한다. 필드: source_id(해당 *_rate_actions), jurisdiction, provider, applies_to(신규/갱신 또는 가정용 청구대상), approved_on, effective_on, source_url(정부 HTTPS 원문). 적용일이 지난 대상월 건만 지역 사례로 표시한다. 빈 목록은 ‘검토된 사건 없음’이지 ‘전국 요금 동결’이 아니다.
 
 ### USDA 계란 도매가 감시 자동화 인수

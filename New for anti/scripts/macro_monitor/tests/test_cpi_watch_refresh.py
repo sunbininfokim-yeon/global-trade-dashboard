@@ -1,9 +1,14 @@
 import unittest
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from refresh_us_cpi_watch import ENERGY, energy_obs, plan, rate_events, releases, save, weekly_points
+from unittest.mock import patch
+
+from refresh_us_cpi_watch import (
+    CALENDAR, ENERGY, ZORI_DATA, energy_obs, plan, promotion, rate_events, refresh, releases, save, shift,
+    weekly_points,
+)
 
 
 class WatchRefreshTests(unittest.TestCase):
@@ -52,3 +57,72 @@ class WatchRefreshTests(unittest.TestCase):
         get = lambda d: rate_events([event], event["source_id"], "2026-11", date(2026, 11, d))
         self.assertEqual(get(1)["status"], "no_verified_event")
         self.assertEqual(get(16)["events"], [event])
+
+    def test_price_alert_needs_matching_coverage_and_prior_history(self):
+        ref = "2026-11"
+        days = {i: date.fromisoformat(shift(ref, i) + "-02") for i in range(-37, 2)}
+        quotes = {}
+        for i, day in days.items():
+            for w in range(3):
+                quotes[day + timedelta(weeks=w)] = 2 if i == 0 else 99 if i > 0 else 4
+            if i < 0:
+                quotes[day + timedelta(weeks=3)] = 99  # not comparable to the target's first three weeks
+        obs = energy_obs(quotes, ref, date(2026, 11, 20))
+        self.assertEqual(obs["prior_month_matched_weeks_pct"], -50)
+        self.assertEqual(obs["market_screen"], {"baseline_months": 36, "direction": "down",
+                                                "matched_through": "2026-11-16", "absolute_p90_pct": 0})
+        self.assertEqual(obs["status"], "observed")
+        stale = energy_obs(quotes, ref, date(2026, 12, 7))
+        self.assertEqual(stale["status"], "stale")
+        self.assertEqual(stale["observed_on"], "2026-11-16")
+        self.assertIsNone(stale["market_screen"]["direction"])
+        # Missing week 2 vetoes promotion.
+        del quotes[date(2026, 11, 9)]
+        self.assertIsNone(energy_obs(quotes, ref, date(2026, 11, 20))["market_screen"]["direction"])
+        thin = {d: v for d, v in quotes.items() if d >= date(2026, 1, 1)}
+        thin[date(2026, 11, 9)] = 2
+        self.assertIsNone(energy_obs(thin, ref, date(2026, 11, 20))["market_screen"]["direction"])
+        for w in range(3):
+            quotes[days[0] + timedelta(weeks=w)] = 4
+        self.assertIsNone(energy_obs(quotes, ref, date(2026, 11, 20))["market_screen"]["direction"])
+
+    def test_promotes_real_alerts_ahead_of_ordinary_and_not_stale(self):
+        rows = [
+            {"id": "zori", "observation": {"status": "source_link_only"}},
+            {"id": "eia_jet", "observation": {"status": "observed"}, "source_url": "https://www.eia.gov/"},
+            {"id": "eia_gasoline", "observation": {"status": "observed", "market_screen": {"direction": "up"}},
+             "source_url": "https://www.eia.gov/"},
+            {"id": "electricity_rate_actions", "observation": {"status": "observed",
+                "events": [{"source_url": "https://example.gov/order"}]}},
+            {"id": "utility_gas_rate_actions", "observation": {"status": "no_verified_event"}},
+        ]
+        ref = "2026-11"
+        alerts, ids = promotion(rows, ref, "2026-12-10")
+        self.assertEqual(ids, ["eia_gasoline", "electricity_rate_actions", "eia_jet"])
+        self.assertEqual([a["target_item_id"] for a in alerts], ["gasoline", "electricity"])
+        self.assertEqual(alerts[0]["direction"], "up")
+        self.assertEqual(alerts[1]["source_urls"], ["https://example.gov/order"])
+        self.assertEqual(rows[3]["source_url"], "https://example.gov/order")
+        rows[2]["observation"]["status"] = "stale"
+        self.assertNotIn("eia_gasoline", promotion(rows, ref, "2026-12-10")[1])
+
+    def test_hidden_zillow_and_one_eia_failure_do_not_block_other_source(self):
+        def fake_fetch(url):
+            if url == CALENDAR:
+                return ("Schedule of Releases for the Consumer Price Index"
+                        "<tr><th>November 2026</th><td>Dec. 10, 2026</td></tr>")
+            self.assertNotEqual(url, ZORI_DATA)
+            if url == "jet":
+                raise OSError("upstream failure")
+            sid, title = ENERGY["eia_gasoline"]
+            return (f"{sid}w.xls {title} (Dollars per Gallon)"
+                    "<tr><td class='B6'>2026-Nov</td><td class='B5'>11/30</td><td class='B3'>4.290</td></tr>")
+        report = {"reference_period": "2026-10", "external_prices": [
+            {"id": "zori"}, {"id": "eia_gasoline", "source_url": "gas"}, {"id": "eia_jet", "source_url": "jet"},
+        ]}
+        with patch("refresh_us_cpi_watch.build", return_value=report), \
+             patch("refresh_us_cpi_watch.read_json", return_value={"orders": []}):
+            result = refresh(date(2026, 12, 7), fetch=fake_fetch)
+        self.assertEqual(result["briefing"]["news_ids"], ["eia_gasoline"])
+        self.assertEqual(result["briefing"]["alerts"], [])
+        self.assertEqual(result["external_prices"][2]["observation"]["status"], "source_unavailable")
