@@ -107,7 +107,8 @@ python3 -B refresh_us_cpi_watch.py --out ../../public/data/us_cpi_watch_v1.json
 ```
 
 - Actions: 매일 UTC 21:17 (`17 21 * * *`) 위 명령 실행. 실제 수집은 미국 동부 금요일과 공식 발표 D-3~D-1에만 한다(기타 날짜는 캘린더만 확인). 수동 실행은 `--force`. CPI 기존 Python 의존성을 설치하고 성공한 경우에만 변경된 파일 하나를 게시한다. 동시 실행은 직렬화한다. 실패·예약일 아님은 기존 파일을 보존한다.
-- 기간은 BLS 일정의 **Reference Month**에서 읽는다. 공식 페이지가 차단되면 출처 확인일로부터 21일간만 `config/cpi_release_fallback.json`을 사용한다. 만료 시 일정을 추측하지 않고 실패한다. 실패 알림을 연결하고 공식 일정 재확인 후 갱신할 것.
+- 기간은 BLS 일정의 **Reference Month**에서 읽는다. HTML이 실패하면 BLS iCalendar에서 기준월·시각이 명시된 CPI 일정만 읽는다. 두 경로가 모두 실패하면 Actions 경고를 남기고 출처 확인일로부터 21일간만 `config/cpi_release_fallback_reviewed.json`을 사용한다. 만료 시 일정을 추측하지 않고 실패한다. 현 배포 실행 환경에서 iCalendar 원문 접근은 별도 확인이 필요하다.
+- 공개 가능한 관측만 기존 출력 파일의 `pre_release_archive`에 기준월·소스별로 남긴다. 최근 최대 4개 관측월의 첫 알림과 마지막 유효 관측을 보존하며, 원시 응답이나 새 저장장치는 필요 없다. 11월 휘발유는 2026-12-01 실제 수집본의 최소 필드만 초기 자료로 보존했다. 발표 당일 수집은 정확한 게시 시각을 알 수 없어 사전 기록으로 인정하지 않는다.
 - 본문 TOP/BOTTOM 선택 시 `internal_pathways`만 사용한다. `monitor_status`별로 측정·비교·가설을 구분하며 미지지 중고차→수리비 알림은 만들지 않는다. `reference_period`는 **이미 발표한 CPI**의 기준월이다.
 - 우측 `mmNewsRail`은 미국 CPI에서만 `briefing.news_ids` 순서로 `external_prices`를 조회한다. 해당 CPI 품목·출처 기준월/관측일·발표예정일을 함께 표시한다. `briefing.target_reference_period`는 **앞으로 발표할 CPI**다. 그 CPI가 게시됐거나 동부 날짜가 `hide_on_or_after_eastern`에 도달하면 숨긴다. 과거 선택월에 최신 뉴스를 붙이지 않는다. 근원 CPI에서는 휘발유·유틸리티 자체 항목을 제외한다. 기존 계란 알림은 별도 계약.
 - 외부 급변·지역 요율 시행은 `briefing.alerts`에 따로 표시하며, 기존 카드의 `role_ko`와 `briefing.news_ids` 순서에도 반영하므로 기존 UI에서 같은 카드를 한 번만 렌더링한다. 평소 움직임은 일반 시세로 남긴다. 기존 USDA 계란 알림은 기준과 주기를 변경하지 않는다.

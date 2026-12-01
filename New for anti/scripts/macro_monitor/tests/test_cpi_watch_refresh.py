@@ -5,13 +5,66 @@ from tempfile import TemporaryDirectory
 
 from unittest.mock import patch
 
+from macro_monitor.cpi.pre_release_archive import carry_forward
 from refresh_us_cpi_watch import (
-    CALENDAR, ENERGY, ZORI_DATA, energy_obs, plan, promotion, rate_events, refresh, releases, save, shift,
+    CALENDAR, CALENDAR_ICS, ENERGY, ZORI_DATA, energy_obs, ical_releases, next_release, plan, promotion,
+    rate_events, refresh, releases, save, shift,
     weekly_points,
 )
 
 
 class WatchRefreshTests(unittest.TestCase):
+    def test_ics_fallback_explicit_month_and_eastern_time(self):
+        raw = ("BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\n"
+               "SUMMARY:Consumer Price Index for Novem\r\n ber 2026\r\n"
+               "DTSTART:20261210T133000Z\r\nEND:VEVENT\r\n"
+               "BEGIN:VEVENT\r\nSUMMARY:Consumer Price Index\r\nDTSTART:20270113T133000Z\r\n"
+               "END:VEVENT\r\nEND:VCALENDAR")
+        self.assertEqual(ical_releases(raw), {"2026-11": "2026-12-10"})
+
+        def fetch(url):
+            if url == CALENDAR:
+                raise OSError("blocked")
+            return raw
+
+        self.assertEqual(next_release(date(2026, 12, 7), False, fetch),
+                         ("pre_release", "2026-11", date(2026, 12, 10), "live_ical", CALENDAR_ICS))
+
+    def test_november_capture_survives_rotation(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "watch.json"
+            report = {"schema_version": "us-cpi-watch-v1",
+                      "briefing": {"as_of_eastern": "2026-12-11", "target_reference_period": "2026-12",
+                                   "release_date": "2027-01-13"}, "external_prices": []}
+            save(report, path)
+            from refresh_us_cpi_watch import read_json
+            old = read_json(path)
+            nov = old["pre_release_archive"]["2026-11"]["eia_gasoline"]["first_alert"]
+            self.assertEqual(nov["alert_id"], "pre_cpi:eia_gasoline:2026-11")
+            self.assertEqual(nov["external_price"]["observation"]["prior_month_matched_weeks_pct"], -9.227)
+            save(report, path)
+            self.assertEqual(read_json(path), old)
+
+    def test_archive_keeps_first_alert_and_last_quote_not_post_release(self):
+        def shot(day, pct, alert=None):
+            alerts = [{"source_id": "eia_gasoline", "target_reference_period": "2026-11",
+                       "id": alert}] if alert else []
+            return {"briefing": {"target_reference_period": "2026-11", "as_of_eastern": day,
+                                 "release_date": "2026-12-10", "alerts": alerts},
+                    "external_prices": [{"id": "eia_gasoline", "source_url": "https://www.eia.gov/",
+                                          "observation": {"status": "observed", "reference_period": "2026-11",
+                                                          "observed_on": "2026-11-23", "matched_weeks": 4,
+                                                          "prior_month_matched_weeks_pct": pct}}]}
+
+        first = shot("2026-12-01", -9, "gas-alert")
+        later = shot("2026-12-08", -6)
+        archive = carry_forward(later, {}, first)
+        final = carry_forward(shot("2026-12-10", 45), {"pre_release_archive": archive}, {})
+        self.assertEqual(final, archive)
+        row = final["2026-11"]["eia_gasoline"]
+        self.assertEqual(row["first_alert"]["alert_id"], "gas-alert")
+        self.assertEqual(row["latest"]["external_price"]["observation"]["prior_month_matched_weeks_pct"], -6)
+
     def test_eia_series_identity_and_missing_quote(self):
         series, name = ENERGY["eia_gasoline"]
         html = (f"{series}w.xls {name} (Dollars per Gallon)"

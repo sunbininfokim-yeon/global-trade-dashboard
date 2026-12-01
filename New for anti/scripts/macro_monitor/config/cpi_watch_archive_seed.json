@@ -1,0 +1,22 @@
+{
+  "briefing": {
+    "target_reference_period": "2026-11",
+    "as_of_eastern": "2026-12-01",
+    "release_date": "2026-12-10",
+    "alerts": [
+      {"id": "pre_cpi:eia_gasoline:2026-11", "source_id": "eia_gasoline", "target_reference_period": "2026-11"}
+    ]
+  },
+  "external_prices": [
+    {
+      "id": "eia_gasoline",
+      "source_url": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=EMM_EPM0_PTE_NUS_DPG&f=W",
+      "observation": {
+        "status": "observed", "reference_period": "2026-11", "observed_on": "2026-11-23",
+        "usd_per_gallon": 3.785, "unit": "USD/gallon, NSA", "week_over_week_pct": -4.056,
+        "matched_weeks": 4, "prior_month_matched_weeks_pct": -9.227,
+        "market_screen": {"baseline_months": 36, "direction": "down", "matched_through": "2026-11-23", "absolute_p90_pct": 8.806}
+      }
+    }
+  ]
+}

@@ -14,8 +14,11 @@ from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 from build_us_cpi_watch import CONFIG, PUBLIC, ZORI_DATA, build, parse_zori, read_json, shift
+from macro_monitor.cpi.pre_release_archive import carry_forward
 
 CALENDAR = "https://www.bls.gov/schedule/news_release/cpi.htm"
+CALENDAR_ICS = "https://www.bls.gov/schedule/news_release/bls.ics"
+EASTERN = ZoneInfo("America/New_York")
 ENERGY = {
     "eia_gasoline": ("EMM_EPM0_PTE_NUS_DPG", "Weekly U.S. All Grades All Formulations Retail Gasoline Prices"),
     "eia_jet": ("EER_EPJK_PF4_RGC_DPG", "Weekly U.S. Gulf Coast Kerosene-Type Jet Fuel Spot Price FOB"),
@@ -64,6 +67,49 @@ def plan(days, today, force=False):
     delta = (day - today).days
     mode = "pre_release" if delta <= 3 else "weekly" if today.weekday() == 4 or force else None
     return mode, ref, day
+
+
+def ical_releases(raw):
+    # RFC 5545 folded lines. Only accept events that explicitly name the CPI
+    # reference month. Never infer it from the scheduled release date.
+    lines = re.sub(r"\r?\n[ \t]", "", raw.replace("\r\n", "\n"))
+    out = {}
+    for body in re.findall(r"(?ms)^BEGIN:VEVENT\s*$\n(.*?)^END:VEVENT\s*$", lines):
+        summary = re.search(r"(?im)^SUMMARY(?:;[^:\n]+)?:Consumer Price Index(?: for)? ([A-Za-z]+ \d{4})\s*$", body)
+        if not summary or re.search(r"(?im)^STATUS:CANCELLED\s*$", body):
+            continue
+        start = re.search(r"(?im)^DTSTART(?P<params>;[^:\n]+)?:(?P<stamp>\d{8}T\d{6}Z?)\s*$", body)
+        if not start:
+            continue
+        ref = datetime.strptime(summary[1], "%B %Y").strftime("%Y-%m")
+        stamp = start["stamp"]
+        if stamp.endswith("Z"):
+            local = datetime.strptime(stamp, "%Y%m%dT%H%M%SZ").replace(tzinfo=ZoneInfo("UTC")).astimezone(EASTERN)
+        elif (start["params"] or "").strip(";").upper() in {"TZID=AMERICA/NEW_YORK", "TZID=US/EASTERN"}:
+            local = datetime.strptime(stamp, "%Y%m%dT%H%M%S")
+        else:
+            continue
+        day = local.date().isoformat()
+        if day[:7] <= ref or (ref in out and out[ref] != day):
+            raise ValueError("ambiguous BLS iCalendar release")
+        out[ref] = day
+    if not out:
+        raise ValueError("no explicitly dated CPI release in BLS iCalendar")
+    return out
+
+
+def next_release(today, force, fetch):
+    for url, parse, status in ((CALENDAR, releases, "live"), (CALENDAR_ICS, ical_releases, "live_ical")):
+        try:
+            return (*plan(parse(fetch(url)), today, force), status, url)
+        except (ValueError, OSError):
+            continue
+    saved = read_json(CONFIG / "cpi_release_fallback_reviewed.json")
+    age = (today - date.fromisoformat(saved["checked_on"])).days
+    if not 0 <= age <= 21:
+        raise ValueError("BLS calendar/ICS unavailable and verified fallback expired")
+    print(f"::warning::BLS calendar and iCalendar unavailable; fallback verified {age} days ago", file=sys.stderr)
+    return (*plan(saved["releases"], today, force), "verified_fallback:" + saved["checked_on"], saved["source_url"])
 
 
 def weekly_points(html, key):
@@ -181,17 +227,7 @@ def promotion(rows, ref, until):
 
 
 def refresh(today, force=False, fetch=get):
-    try:
-        calendar = releases(fetch(CALENDAR))
-        mode, ref, day = plan(calendar, today, force)
-        calendar_status = "live"
-    except (ValueError, OSError):
-        saved = read_json(CONFIG / "cpi_release_fallback.json")
-        age = (today - date.fromisoformat(saved["checked_on"])).days
-        if not 0 <= age <= 21:
-            raise ValueError("BLS unavailable and verified fallback expired; refresh fallback")
-        mode, ref, day = plan(saved["releases"], today, force)
-        calendar_status = "verified_fallback:" + saved["checked_on"]
+    mode, ref, day, calendar_status, calendar_source = next_release(today, force, fetch)
     if not mode:
         return None
     macro = read_json(PUBLIC / "macro_monitor_v1.json")
@@ -234,20 +270,23 @@ def refresh(today, force=False, fetch=get):
     until = min(day, today + timedelta(days=8)).isoformat()
     alerts, news_ids = promotion(report["external_prices"], ref, until)
     report["briefing"] = {"mode": mode, "as_of_eastern": today.isoformat(), "release_date": day.isoformat(),
-                          "target_reference_period": ref, "calendar_source": CALENDAR,
+                          "target_reference_period": ref, "calendar_source": calendar_source,
                           "calendar_status": calendar_status,
                           "hide_on_or_after_eastern": until, "news_ids": news_ids, "alerts": alerts}
     return report
 
 
 def save(report, out):
+    old = {}
     if out.exists():
         old = read_json(out)
         if (old.get("schema_version") != report["schema_version"] or
                 old["briefing"]["as_of_eastern"] > report["briefing"]["as_of_eastern"]):
             raise ValueError("refusing incompatible or older write")
-        if old == report:
-            return
+    seed = read_json(CONFIG / "cpi_watch_archive_seed.json")
+    report = {**report, "pre_release_archive": carry_forward(report, old, seed)}
+    if old == report:
+        return
     with NamedTemporaryFile("w", dir=out.parent, encoding="utf-8", delete=False) as tmp:
         path = Path(tmp.name)
         try:
