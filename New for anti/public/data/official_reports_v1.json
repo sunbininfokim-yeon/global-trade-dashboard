@@ -1,6 +1,6 @@
 {
   "schema_version": "official-reports-v1",
-  "generated_at": "2026-12-01T02:21:15.759462+00:00",
+  "generated_at": "2026-12-01T22:44:22.981170+00:00",
   "model": {
     "name": "official_reports_learnable_v1",
     "description": "Official sources only (US/JP/CN/EU/UK public RSS·HTML). Domains: economy/finance/diplomacy/security/agriculture. Series catalog + label_history for collaborative learning. No Dropbox.",
@@ -17,10 +17,10 @@
   "stats": {
     "sources_ok": 9,
     "sources_failed": 1,
-    "raw_items": 142,
-    "scored": 142,
+    "raw_items": 155,
+    "scored": 155,
     "selected": 40,
-    "indicators": 15
+    "indicators": 14
   },
   "feed_status": [
     {
@@ -47,7 +47,7 @@
     {
       "source_id": "us_eia",
       "ok": true,
-      "count": 30,
+      "count": 13,
       "error": null,
       "mode": "live"
     },
@@ -75,7 +75,7 @@
     {
       "source_id": "uk_boe_news",
       "ok": true,
-      "count": 0,
+      "count": 30,
       "error": null,
       "mode": "live"
     },
@@ -191,20 +191,6 @@
       "significance": 2.842
     },
     {
-      "series_id": "EU_ECB_POLICY",
-      "label_ko": "ECB 정책",
-      "country": "EUR",
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "title": "Philip R. Lane: The practice and science of monetary policy communication: the ECB experience",
-      "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261117~7f5d3b1a0e.en.pdf",
-      "published_at": "2026-11-17T18:30:00+00:00",
-      "site_slot": "finance.policy",
-      "significance": 2.64
-    },
-    {
       "series_id": "US_EIA_ENERGY",
       "label_ko": "EIA 에너지",
       "country": "USA",
@@ -290,18 +276,19 @@
       "significance": 2.306
     },
     {
-      "series_id": "JP_BOJ_POLICY",
-      "label_ko": "일본은행 정책·공표",
-      "country": "JPN",
+      "series_id": "US_TREASURY_SANCTIONS",
+      "label_ko": "재무부 제재",
+      "country": "USA",
       "domains": [
         "economy",
-        "finance"
+        "diplomacy",
+        "security"
       ],
-      "title": "Monetary Base and the Bank of Japan's Transactions (Oct.)",
-      "url": "http://www.boj.or.jp/en/statistics/boj/other/mbt/mbt2610.pdf",
-      "published_at": "2026-11-08T23:50:00+00:00",
-      "site_slot": "finance.policy",
-      "significance": 2.306
+      "title": "Congressional Bills H.R. 1550, H.R. 4930, and H.R. 8552 Signed into Law",
+      "url": "https://www.whitehouse.gov/briefings-statements/2026/11/congressional-bills-h-r-1550-h-r-4930-and-h-r-8552-signed-into-law/",
+      "published_at": "2026-11-23T23:39:52+00:00",
+      "site_slot": "ticker",
+      "significance": 2.18
     }
   ],
   "ticker_items": [
@@ -479,6 +466,41 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": "finance.policy"
+    },
+    {
+      "id": "45e683981d7c402d",
+      "published_at": "2026-12-01T05:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/intl_finance/cooperate/coop261201a.pdf",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "diplomacy",
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Renewal of Bilateral Swap Arrangement between Japan and Korea",
+        "original_lang": "en",
+        "ko": "[JPN·외교] Renewal of Bilateral Swap Arrangement between Japan and Korea"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.862,
+        "final": 2.862
+      },
+      "rank_reasons": [
+        "domains:economy,finance,diplomacy"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
     },
     {
       "id": "a1c8d6b06aff99cb",
@@ -687,39 +709,74 @@
       "site_slot": null
     },
     {
-      "id": "8e2b25ad5b11facd",
-      "published_at": "2026-11-17T18:30:00+00:00",
+      "id": "8fa41b5e42079fbe",
+      "published_at": "2026-11-19T07:30:00+00:00",
       "source": {
-        "id": "eu_ecb_press",
-        "name": "ECB",
-        "region": "eur",
+        "id": "uk_boe_news",
+        "name": "Bank of England",
+        "region": "gbr",
         "slant": null
       },
-      "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261117~7f5d3b1a0e.en.pdf",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/november/market-participants-group-meeting-18-november-2026",
       "category": "official_report",
       "commodities": [],
       "domains": [
         "finance",
         "economy"
       ],
-      "series_id": "EU_ECB_POLICY",
+      "series_id": null,
       "title": {
-        "original": "Philip R. Lane: The practice and science of monetary policy communication: the ECB experience",
+        "original": "Minutes of the Market Participants Group meeting – 18 November 2026",
         "original_lang": "en",
-        "ko": "[EUR·금융] Philip R. Lane: The practice and science of monetary policy communication: the ECB experience"
+        "ko": "[GBR·금융] Minutes of the Market Participants Group meeting – 18 November 2026"
       },
-      "summary": "",
+      "summary": "The Market Participants Group (MPG) is a senior-level forum for financial market participants to share their views on relevant themes and narratives in financial markets with members of the Bank of England’s Monetary Policy Committee.",
       "scores": {
-        "significance": 2.64,
-        "final": 2.64
+        "significance": 2.599,
+        "final": 2.599
       },
       "rank_reasons": [
         "domains:economy,finance",
-        "series:EU_ECB_POLICY"
+        "boost:1"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
-      "site_slot": "finance.policy"
+      "site_slot": null
+    },
+    {
+      "id": "763cefc763620ecf",
+      "published_at": "2026-11-05T12:00:00+00:00",
+      "source": {
+        "id": "uk_boe_news",
+        "name": "Bank of England",
+        "region": "gbr",
+        "slant": null
+      },
+      "url": "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/november-2026",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Bank rate increased to 4% - November 2026 Monetary Policy Summary and Minutes",
+        "original_lang": "en",
+        "ko": "[GBR·금융] Bank rate increased to 4% - November 2026 Monetary Policy Summary and Minutes"
+      },
+      "summary": "The Bank of England’s Monetary Policy Committee is responsible for making decisions about Bank Rate.",
+      "scores": {
+        "significance": 2.599,
+        "final": 2.599
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
     },
     {
       "id": "8f4f5c8e05e05859",
@@ -933,35 +990,35 @@
       "site_slot": null
     },
     {
-      "id": "ef21c70756b85689",
-      "published_at": "2026-11-19T13:53:04+00:00",
+      "id": "abf798de1c806f41",
+      "published_at": "2026-11-19T08:00:00+00:00",
       "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
+        "id": "uk_boe_news",
+        "name": "Bank of England",
+        "region": "gbr",
         "slant": null
       },
-      "url": "https://www.whitehouse.gov/briefings-statements/2026/11/u-s-russia-china-heads-of-state-declaration-toward-peace/",
+      "url": "https://www.bankofengland.co.uk/news/2026/november/cyber-resilience-guidance-consultation-and-ai-and-quantum-effective-practices",
       "category": "official_report",
       "commodities": [],
       "domains": [
-        "diplomacy",
+        "security",
         "economy",
-        "security"
+        "finance"
       ],
       "series_id": null,
       "title": {
-        "original": "U.S.-Russia-China Heads of State Declaration toward Peace",
+        "original": "Cyber resilience guidance consultation and AI and quantum effective practices",
         "original_lang": "en",
-        "ko": "[USA·외교] U.S.-Russia-China Heads of State Declaration toward Peace"
+        "ko": "[GBR·안보] Cyber resilience guidance consultation and AI and quantum effective practices"
       },
-      "summary": "Donald J. Trump, President of the United States of America, Vladimir Putin, President of the Russian Federation, and Xi Jinping, State Chairman of the People’s Republic of China, met in Shenzhen on November 19, 2026. The U.S. and Russian heads of state expressed appreciation to C",
+      "summary": "UK’s financial regulators are proposing a new guidance to help financial services firms prepare for and recover from cyber incidents as threats grow.",
       "scores": {
         "significance": 2.438,
         "final": 2.438
       },
       "rank_reasons": [
-        "domains:economy,diplomacy,security"
+        "domains:economy,finance,security"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
@@ -1022,40 +1079,6 @@
         "original": "Speech by Board Member TAMURA in Yamanashi (Economic Activity, Prices, and Monetary Policy in Japan)",
         "original_lang": "en",
         "ko": "[JPN·금융] Speech by Board Member TAMURA in Yamanashi (Economic Activity, Prices, and Monetary Policy in Japan)"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.376,
-        "final": 2.376
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "18dc90071eb347f0",
-      "published_at": "2026-11-16T04:00:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/about/press/koen_2026/ko261116a.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Speech by Board Member TAKATA at a Meeting Held by the Tokushima Association of Corporate Executives (Economic Activity, Prices, and Monetary Policy in Japan: Japan's Money and Capital Market Transformation -- Will a Paradigm Shift Occur?)",
-        "original_lang": "en",
-        "ko": "[JPN·금융] Speech by Board Member TAKATA at a Meeting Held by the Tokushima Association of Corporate Executives (Economic Activity, Prices, and Monetary Policy in Japan: Japan's Money and Capital Market Transformation -- Will a Paradigm Shift Occur?)"
       },
       "summary": "",
       "scores": {
@@ -1455,41 +1478,6 @@
       "site_slot": null
     },
     {
-      "id": "21527694fe3d6a0d",
-      "published_at": "2026-10-07T18:00:00+00:00",
-      "source": {
-        "id": "us_fed_all",
-        "name": "Federal Reserve",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261007a.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
-        "original_lang": "en",
-        "ko": "[USA·경제] Minutes of the Federal Open Market Committee, September 15-16, 2026"
-      },
-      "summary": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
-      "scores": {
-        "significance": 2.322,
-        "final": 2.322
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "boost:1"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "cca767699af93aac",
       "published_at": "2026-11-25T08:00:00+00:00",
       "source": {
@@ -1665,39 +1653,40 @@
       "site_slot": "finance.policy"
     },
     {
-      "id": "aa3476eb0cb950e8",
-      "published_at": "2026-11-08T23:50:00+00:00",
+      "id": "44770a026fd63b5c",
+      "published_at": "2026-11-23T23:39:52+00:00",
       "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
         "slant": null
       },
-      "url": "http://www.boj.or.jp/en/statistics/boj/other/mbt/mbt2610.pdf",
+      "url": "https://www.whitehouse.gov/briefings-statements/2026/11/congressional-bills-h-r-1550-h-r-4930-and-h-r-8552-signed-into-law/",
       "category": "official_report",
       "commodities": [],
       "domains": [
         "economy",
-        "finance"
+        "diplomacy",
+        "security"
       ],
-      "series_id": "JP_BOJ_POLICY",
+      "series_id": "US_TREASURY_SANCTIONS",
       "title": {
-        "original": "Monetary Base and the Bank of Japan's Transactions (Oct.)",
+        "original": "Congressional Bills H.R. 1550, H.R. 4930, and H.R. 8552 Signed into Law",
         "original_lang": "en",
-        "ko": "[JPN·경제] Monetary Base and the Bank of Japan's Transactions (Oct.)"
+        "ko": "[USA·경제] Congressional Bills H.R. 1550, H.R. 4930, and H.R. 8552 Signed into Law"
       },
-      "summary": "",
+      "summary": "On Monday, November 23, 2026, the President signed into law: H.R. 1550, the “Strengthening America’s Turning Point Act,” which redesignates the Saratoga National Historical Park as the Saratoga National Battlefield Park; H.R. 4930, which expands U.S. Customs and Border Protection",
       "scores": {
-        "significance": 2.306,
-        "final": 2.306
+        "significance": 2.18,
+        "final": 2.18
       },
       "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
+        "domains:economy,diplomacy,security",
+        "series:US_TREASURY_SANCTIONS"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
-      "site_slot": "finance.policy"
+      "site_slot": "ticker"
     }
   ],
   "pending_review": [
@@ -1724,91 +1713,146 @@
       "suggest": "label promote|keep|drop + series_id later"
     },
     {
-      "title": "Minutes of the Board's discount rate meetings on July 20 and July 29, 2026",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260825a.htm",
-      "country": "USA",
-      "domains": [
-        "finance"
-      ],
-      "significance": 1.904,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Minutes of the Federal Open Market Committee, July 28–29, 2026",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260819a.htm",
-      "country": "USA",
-      "domains": [
-        "finance"
-      ],
-      "significance": 1.904,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Minutes of the Board's discount rate meetings on June 8 and June 17, 2026",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260714a.htm",
-      "country": "USA",
-      "domains": [
-        "finance"
-      ],
-      "significance": 1.904,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Minutes of the Federal Open Market Committee, June 16-17, 2026",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260708a.htm",
-      "country": "USA",
-      "domains": [
-        "finance"
-      ],
-      "significance": 1.904,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Nominations Sent to the Senate",
-      "url": "https://www.whitehouse.gov/presidential-actions/2026/11/nominations-sent-to-the-senate-f999/",
-      "country": "USA",
+      "title": "Regulators implement growth-friendly securitisation reforms",
+      "url": "https://www.bankofengland.co.uk/news/2026/november/regulators-implement-growth-friendly-securitisation-reforms",
+      "country": "GBR",
       "domains": [
         "economy",
-        "diplomacy",
-        "security"
+        "finance"
       ],
-      "significance": 1.817,
+      "significance": 2.024,
       "suggest": "label promote|keep|drop + series_id later"
     },
     {
-      "title": "First Lady Melania Trump Unveils “America in Bloom,” a White House Christmas of American Independence",
-      "url": "https://www.whitehouse.gov/briefings-statements/2026/11/first-lady-melania-trump-unveils-america-in-bloom-a-white-house-christmas-of-american-independence/",
-      "country": "USA",
+      "title": "Regulators explore credit union reforms to support growth, innovation and better outcomes for members",
+      "url": "https://www.bankofengland.co.uk/news/2026/november/regulators-explore-credit-union-reforms-to-support-growth-innovation-and-better-outcomes-for-members",
+      "country": "GBR",
       "domains": [
         "economy",
-        "diplomacy",
-        "security"
+        "finance"
       ],
-      "significance": 1.817,
+      "significance": 2.024,
       "suggest": "label promote|keep|drop + series_id later"
     },
     {
-      "title": "President Trump Unleashes Whole-of-Government Effort to Protect America’s Critical Infrastructure",
-      "url": "https://www.whitehouse.gov/releases/2026/11/president-trump-unleashes-whole-of-government-effort-to-protect-americas-critical-infrastructure/",
-      "country": "USA",
+      "title": "Remit for the Monetary Policy Committee - October 2026",
+      "url": "https://www.bankofengland.co.uk/letter/2026/mpc-remit-2026",
+      "country": "GBR",
       "domains": [
-        "economy",
-        "diplomacy",
-        "security"
+        "finance",
+        "economy"
       ],
-      "significance": 1.817,
+      "significance": 2.024,
       "suggest": "label promote|keep|drop + series_id later"
     },
     {
-      "title": "Trump Administration Leads Whole-of-Government Effort to Safely Neutralize Obama-Era Explosives Threat in Iowa",
-      "url": "https://www.whitehouse.gov/releases/2026/11/trump-administrations-whole-of-government-effort-safely-neutralizes-obama-era-explosives-threat-in-iowa/",
-      "country": "USA",
+      "title": "Regulators unveil plans to simplify Senior Manager and Certification Regime",
+      "url": "https://www.bankofengland.co.uk/news/2026/october/regulators-unveil-plans-to-simplify-senior-manager-and-certification-regime",
+      "country": "GBR",
       "domains": [
         "economy",
-        "diplomacy",
-        "security"
+        "finance"
       ],
-      "significance": 1.817,
+      "significance": 2.024,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "David Roberts CV and questionnaire for the Treasury Select Committee",
+      "url": "https://www.bankofengland.co.uk/news/2026/october/david-roberts-tsc-reappointment",
+      "country": "GBR",
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "significance": 2.024,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the Meeting of the Court of Directors held on 17 September 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/september/court-minutes-17-september-2026",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the Securities Lending Committee meeting – September 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/september/securities-lending-committee-meeting-september-2026",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Banknote imagery advisory group minutes – 15 July 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/july/banknote-advisory-minutes-15-july",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the SONIA Stakeholder Advisory Group - 25 September 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/september/sonia-stakeholder-advisory-group-25-september-2026",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the Money Market Committee meeting – September 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/september/money-markets-committee-minutes-september-2026",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Bank of England announces the four animals that will feature on our next series of banknotes",
+      "url": "https://www.bankofengland.co.uk/news/2026/october/boe-announces-the-four-animals-that-will-feature-on-next-series-of-banknotes",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the London FXJSC Legal Sub Committee Meeting – 16 June 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/june/fxjsc-legal-sub-committee-meeting-16-june-26",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the London FXJSC Operations Sub-Committee Meeting – 16 June 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/june/fxjsc-operations-sub-committee-meeting-16-june-2026",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
       "suggest": "label promote|keep|drop + series_id later"
     }
   ],
@@ -1989,6 +2033,41 @@
       "site_slot": "finance.policy"
     },
     {
+      "id": "45e683981d7c402d",
+      "published_at": "2026-12-01T05:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/intl_finance/cooperate/coop261201a.pdf",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "diplomacy",
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Renewal of Bilateral Swap Arrangement between Japan and Korea",
+        "original_lang": "en",
+        "ko": "[JPN·외교] Renewal of Bilateral Swap Arrangement between Japan and Korea"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.862,
+        "final": 2.862
+      },
+      "rank_reasons": [
+        "domains:economy,finance,diplomacy"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
       "id": "a1c8d6b06aff99cb",
       "published_at": "2026-11-20T19:41:38+00:00",
       "source": {
@@ -2195,39 +2274,74 @@
       "site_slot": null
     },
     {
-      "id": "8e2b25ad5b11facd",
-      "published_at": "2026-11-17T18:30:00+00:00",
+      "id": "8fa41b5e42079fbe",
+      "published_at": "2026-11-19T07:30:00+00:00",
       "source": {
-        "id": "eu_ecb_press",
-        "name": "ECB",
-        "region": "eur",
+        "id": "uk_boe_news",
+        "name": "Bank of England",
+        "region": "gbr",
         "slant": null
       },
-      "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261117~7f5d3b1a0e.en.pdf",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/november/market-participants-group-meeting-18-november-2026",
       "category": "official_report",
       "commodities": [],
       "domains": [
         "finance",
         "economy"
       ],
-      "series_id": "EU_ECB_POLICY",
+      "series_id": null,
       "title": {
-        "original": "Philip R. Lane: The practice and science of monetary policy communication: the ECB experience",
+        "original": "Minutes of the Market Participants Group meeting – 18 November 2026",
         "original_lang": "en",
-        "ko": "[EUR·금융] Philip R. Lane: The practice and science of monetary policy communication: the ECB experience"
+        "ko": "[GBR·금융] Minutes of the Market Participants Group meeting – 18 November 2026"
       },
-      "summary": "",
+      "summary": "The Market Participants Group (MPG) is a senior-level forum for financial market participants to share their views on relevant themes and narratives in financial markets with members of the Bank of England’s Monetary Policy Committee.",
       "scores": {
-        "significance": 2.64,
-        "final": 2.64
+        "significance": 2.599,
+        "final": 2.599
       },
       "rank_reasons": [
         "domains:economy,finance",
-        "series:EU_ECB_POLICY"
+        "boost:1"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
-      "site_slot": "finance.policy"
+      "site_slot": null
+    },
+    {
+      "id": "763cefc763620ecf",
+      "published_at": "2026-11-05T12:00:00+00:00",
+      "source": {
+        "id": "uk_boe_news",
+        "name": "Bank of England",
+        "region": "gbr",
+        "slant": null
+      },
+      "url": "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/november-2026",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Bank rate increased to 4% - November 2026 Monetary Policy Summary and Minutes",
+        "original_lang": "en",
+        "ko": "[GBR·금융] Bank rate increased to 4% - November 2026 Monetary Policy Summary and Minutes"
+      },
+      "summary": "The Bank of England’s Monetary Policy Committee is responsible for making decisions about Bank Rate.",
+      "scores": {
+        "significance": 2.599,
+        "final": 2.599
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
     },
     {
       "id": "8f4f5c8e05e05859",
@@ -2441,35 +2555,35 @@
       "site_slot": null
     },
     {
-      "id": "ef21c70756b85689",
-      "published_at": "2026-11-19T13:53:04+00:00",
+      "id": "abf798de1c806f41",
+      "published_at": "2026-11-19T08:00:00+00:00",
       "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
+        "id": "uk_boe_news",
+        "name": "Bank of England",
+        "region": "gbr",
         "slant": null
       },
-      "url": "https://www.whitehouse.gov/briefings-statements/2026/11/u-s-russia-china-heads-of-state-declaration-toward-peace/",
+      "url": "https://www.bankofengland.co.uk/news/2026/november/cyber-resilience-guidance-consultation-and-ai-and-quantum-effective-practices",
       "category": "official_report",
       "commodities": [],
       "domains": [
-        "diplomacy",
+        "security",
         "economy",
-        "security"
+        "finance"
       ],
       "series_id": null,
       "title": {
-        "original": "U.S.-Russia-China Heads of State Declaration toward Peace",
+        "original": "Cyber resilience guidance consultation and AI and quantum effective practices",
         "original_lang": "en",
-        "ko": "[USA·외교] U.S.-Russia-China Heads of State Declaration toward Peace"
+        "ko": "[GBR·안보] Cyber resilience guidance consultation and AI and quantum effective practices"
       },
-      "summary": "Donald J. Trump, President of the United States of America, Vladimir Putin, President of the Russian Federation, and Xi Jinping, State Chairman of the People’s Republic of China, met in Shenzhen on November 19, 2026. The U.S. and Russian heads of state expressed appreciation to C",
+      "summary": "UK’s financial regulators are proposing a new guidance to help financial services firms prepare for and recover from cyber incidents as threats grow.",
       "scores": {
         "significance": 2.438,
         "final": 2.438
       },
       "rank_reasons": [
-        "domains:economy,diplomacy,security"
+        "domains:economy,finance,security"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
@@ -2530,40 +2644,6 @@
         "original": "Speech by Board Member TAMURA in Yamanashi (Economic Activity, Prices, and Monetary Policy in Japan)",
         "original_lang": "en",
         "ko": "[JPN·금융] Speech by Board Member TAMURA in Yamanashi (Economic Activity, Prices, and Monetary Policy in Japan)"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.376,
-        "final": 2.376
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "18dc90071eb347f0",
-      "published_at": "2026-11-16T04:00:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/about/press/koen_2026/ko261116a.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Speech by Board Member TAKATA at a Meeting Held by the Tokushima Association of Corporate Executives (Economic Activity, Prices, and Monetary Policy in Japan: Japan's Money and Capital Market Transformation -- Will a Paradigm Shift Occur?)",
-        "original_lang": "en",
-        "ko": "[JPN·금융] Speech by Board Member TAKATA at a Meeting Held by the Tokushima Association of Corporate Executives (Economic Activity, Prices, and Monetary Policy in Japan: Japan's Money and Capital Market Transformation -- Will a Paradigm Shift Occur?)"
       },
       "summary": "",
       "scores": {
@@ -2963,41 +3043,6 @@
       "site_slot": null
     },
     {
-      "id": "21527694fe3d6a0d",
-      "published_at": "2026-10-07T18:00:00+00:00",
-      "source": {
-        "id": "us_fed_all",
-        "name": "Federal Reserve",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261007a.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
-        "original_lang": "en",
-        "ko": "[USA·경제] Minutes of the Federal Open Market Committee, September 15-16, 2026"
-      },
-      "summary": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
-      "scores": {
-        "significance": 2.322,
-        "final": 2.322
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "boost:1"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "cca767699af93aac",
       "published_at": "2026-11-25T08:00:00+00:00",
       "source": {
@@ -3173,39 +3218,40 @@
       "site_slot": "finance.policy"
     },
     {
-      "id": "aa3476eb0cb950e8",
-      "published_at": "2026-11-08T23:50:00+00:00",
+      "id": "44770a026fd63b5c",
+      "published_at": "2026-11-23T23:39:52+00:00",
       "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
         "slant": null
       },
-      "url": "http://www.boj.or.jp/en/statistics/boj/other/mbt/mbt2610.pdf",
+      "url": "https://www.whitehouse.gov/briefings-statements/2026/11/congressional-bills-h-r-1550-h-r-4930-and-h-r-8552-signed-into-law/",
       "category": "official_report",
       "commodities": [],
       "domains": [
         "economy",
-        "finance"
+        "diplomacy",
+        "security"
       ],
-      "series_id": "JP_BOJ_POLICY",
+      "series_id": "US_TREASURY_SANCTIONS",
       "title": {
-        "original": "Monetary Base and the Bank of Japan's Transactions (Oct.)",
+        "original": "Congressional Bills H.R. 1550, H.R. 4930, and H.R. 8552 Signed into Law",
         "original_lang": "en",
-        "ko": "[JPN·경제] Monetary Base and the Bank of Japan's Transactions (Oct.)"
+        "ko": "[USA·경제] Congressional Bills H.R. 1550, H.R. 4930, and H.R. 8552 Signed into Law"
       },
-      "summary": "",
+      "summary": "On Monday, November 23, 2026, the President signed into law: H.R. 1550, the “Strengthening America’s Turning Point Act,” which redesignates the Saratoga National Historical Park as the Saratoga National Battlefield Park; H.R. 4930, which expands U.S. Customs and Border Protection",
       "scores": {
-        "significance": 2.306,
-        "final": 2.306
+        "significance": 2.18,
+        "final": 2.18
       },
       "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
+        "domains:economy,diplomacy,security",
+        "series:US_TREASURY_SANCTIONS"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
-      "site_slot": "finance.policy"
+      "site_slot": "ticker"
     }
   ]
 }
