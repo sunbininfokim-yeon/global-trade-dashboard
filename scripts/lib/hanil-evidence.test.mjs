@@ -31,17 +31,44 @@ test('Hanil manufacturer and trader remain distinct from product origins and cur
   assert.equal(JSON.stringify(AD_CATALOG),before);
 });
 
-test('plasticizer mirror, historical DOTP scope, Russian-origin coal ban and EU CBAM retain their separate evidence status',()=>{
+test('verified quarterly filing replaces the mirror while product identities and current duties remain unresolved',()=>{
   assert.equal(HANIL_SOURCES.quarterlyMirror.status,'secondary_only');
   assert.equal(HANIL_SOURCES.annual.status,'primary_text_checked');
+  assert.equal(HANIL_SOURCES.quarterly.status,'primary_text_checked');
+  assert.equal(HANIL_SOURCES.quarterly.http_status,200);
+  assert.match(HANIL_SOURCES.quarterly.sha256,/^[a-f0-9]{64}$/);
+  for(const id of ['sap','plasticizers','coal']){
+    const product=HANIL_PRODUCTS.find(p=>p.id===id);
+    assert.equal(product.source,HANIL_SOURCES.quarterly);
+    assert.equal(companyCalibration(product.profile,id).selected_product_source.status,'primary_text_checked');
+  }
   const plastics=hanilEvidenceMarkup('plasticizers');
-  assert.match(plastics,/공시 전재 확인 · 원문 확인 예정/);
+  assert.match(plastics,/무역 취급 · 공식 자료 확인/);
+  assert.ok(!plastics.includes('financialfilings.com'));
+  assert.ok(!plastics.includes('공식 원문 대조는 확인 예정'));
   assert.match(plastics,/DOTP·DINP·DEHP·DEHCH/);assert.match(plastics,/세부 물질은 미확인/);
   assert.match(plastics,/A-580-889/);assert.match(plastics,/현행 세율 확인 예정/);
   assert.match(hanilEvidenceMarkup('coal'),/러시아산 석탄 등의 미국 수입 금지/);
   assert.match(hanilEvidenceMarkup('cement'),/EU/);assert.match(hanilEvidenceMarkup('cement'),/AD 아님/);
   assert.equal(hanilEvidenceMarkup('switchgear'),'');
   assert.ok(HANIL_PRODUCTS.every(p=>!('rate_pct' in p)&&!('margin_pct' in p)&&!('market_share' in p)));
+});
+
+test('DOTP review opportunity and Indian safeguard listing are scoped reference records, never Hanil AD stages or rates',()=>{
+  const references=HANIL_PRODUCTS.find(p=>p.id==='plasticizers').references;
+  const review=references.find(r=>r.stage==='review_opportunity');
+  assert.equal(review.market,'USA');assert.equal(review.origin,'KOR');
+  assert.equal(review.case_id,'A-580-889');assert.equal(review.por_start,'2025-08-01');assert.equal(review.por_end,'2026-07-31');
+  assert.equal(review.source.published,'2026-08-04');
+  const safeguard=references.find(r=>r.stage==='final_findings_listed');
+  assert.equal(safeguard.market,'IND');assert.equal(safeguard.origin,'KOR');
+  assert.match(safeguard.kind,/AD 아님/);
+  for(const r of references){assert.equal(r.rate_pct,undefined);assert.equal(r.company_id,undefined);}
+  const html=hanilEvidenceMarkup('plasticizers');
+  assert.match(html,/대상 원산지 한국/);assert.match(html,/신청 기한 경과만으로 재심 개시·완료/);
+  assert.match(html,/최종결과 본문의 권고 내용·재무부 부과 고시·현행 적용은 미확인/);
+  assert.match(html,/대상 거래기간 2025-08-01 ~ 2026-07-31/);
+  assert.match(hanilEvidenceMarkup('coal'),/대상 원산지 러시아/);
 });
 
 test('AD industry → Hanil trader → company inputs works across origins without an unrelated SAP calculator',()=>{
@@ -63,7 +90,10 @@ test('AD industry → Hanil trader → company inputs works across origins witho
     selectCompanyProfile(p.profile,p.id);
     const html=companyMarkup();assert.match(html,/data-hanil-evidence/);
     assert.match(html,/제품 원산지 선택/);assert.match(html,/실제 미국향 거래·원가/);
-    if(p.id==='plasticizers')assert.match(html,/공시 전재 · 공식 원문 확인 예정/);
+    if(p.id==='plasticizers'){
+      assert.match(html,/dart.fss.or.kr\/report\/viewer.do/);
+      assert.ok(!html.includes('가소제 취급은 공시 전재의 공식 원문 확인 예정'));
+    }
   }
   clean();
 });
