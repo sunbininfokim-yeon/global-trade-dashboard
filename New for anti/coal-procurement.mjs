@@ -1,13 +1,26 @@
 // Thermochemical kcal/kg to GJ per metric tonne as received.
 const KCAL_KG_TO_GJ_T = 0.004184;
-const BASIS = ['GAR', 'NAR'];
+const BASIS = ['NAR', 'GAR'];
 const HBA_GRADES = [
     ['HBA', 6322], ['HBA I', 5300], ['HBA II', 4100], ['HBA III', 3400],
 ];
-const ORIGINS = [
-    '인도네시아', '호주', '남아프리카공화국', '콜롬비아', '미국', '캐나다', '모잠비크',
-    '말레이시아', '베트남', '대한민국',
+// Reference voyages to Gwangyang (KRKAN). Distances in nautical miles from
+// searoute-py 1.4.3 port coordinates and maritime graph, excluding the
+// Northwest Passage, rounded to the nearest 10 nautical miles.
+const ROUTES = [
+    { origin: '인도네시아', aliases: ['indonesia'], port: '발릭파판', nm: 2570 },
+    { origin: '호주', aliases: ['australia'], port: '뉴캐슬', nm: 4550 },
+    { origin: '남아프리카공화국', aliases: ['남아공', 'south africa'], port: '리처즈베이', nm: 7320 },
+    { origin: '콜롬비아', aliases: ['colombia'], port: '푸에르토 볼리바르', nm: 9120 },
+    { origin: '미국', aliases: ['usa', 'united states', 'us'], port: '햄프턴로즈', nm: 10100 },
+    { origin: '캐나다', aliases: ['canada'], port: '밴쿠버', nm: 4800 },
+    { origin: '모잠비크', aliases: ['mozambique'], port: '나칼라', nm: 6800 },
+    { origin: '말레이시아', aliases: ['malaysia'], port: '포트클랑', nm: 2720 },
+    { origin: '베트남', aliases: ['vietnam', 'viet nam'], port: '까이멥', nm: 1920 },
 ];
+const ORIGINS = [...ROUTES.map(({ origin }) => origin), '대한민국'];
+const DEFAULT_SPEED = 12;
+const DEFAULT_PORT_DAYS = 3;
 const FUELS = {
     coal: { label: '유연탄 (기준 연료)', check: '성적서의 NAR, 수분, 회분, 황분과 공장 구매 규격을 확인하세요.' },
     pks: { label: '팜핵 껍질 (PKS)', check: '수분·이물질·저장 조건과 원산지·통관 서류를 확인하세요.' },
@@ -22,15 +35,15 @@ const FUELS = {
 const isCost = (value) => Number.isFinite(value) && value >= 0;
 const sameCost = (a, b) => Math.abs(a - b) <= Number.EPSILON * 8 * Math.max(1, Math.abs(a), Math.abs(b));
 
-function quoteProblem(quote, basis) {
+function quoteProblem(quote, basis, adjusted) {
     if (!quote.kiln && !quote.eligible) return '구매 조건 미충족';
     if (quote.kiln && !quote.domestic && FUELS[quote.fuel]?.domesticOnly) return '수입 불가 · 국내 조달로 비교';
     if (!quote.origin.trim() || !quote.grade.trim()) return '원산지와 등급을 입력하세요.';
     if (quote.basis !== basis) return `열량 기준 불일치 (${quote.basis} 견적)`;
     if (!Number.isFinite(quote.kcal) || quote.kcal <= 0) return '실제 열량은 0보다 커야 합니다.';
     if (!isCost(quote.extra)) return '기타 비용은 0 이상이어야 합니다.';
-    if (quote.kiln && (!Number.isFinite(quote.usablePct) || quote.usablePct <= 0 || quote.usablePct > 100)) {
-        return '유효열 반영률을 0% 초과 100% 이하로 입력하세요.';
+    if (adjusted && !validHeatFactor(quote.usablePct)) {
+        return '공정 열반영률을 0% 초과 100% 이하로 입력하세요.';
     }
     return '';
 }
@@ -42,37 +55,68 @@ function procurementHold(quote) {
     return '';
 }
 
-function usableEnergy(quote) {
+const validHeatFactor = (value) => Number.isFinite(value) && value > 0 && value <= 100;
+
+function costEnergy(quote, adjusted) {
     const heat = quote.kcal * KCAL_KG_TO_GJ_T;
-    return quote.kiln ? heat * (quote.usablePct / 100) : heat;
+    return adjusted ? heat * (quote.usablePct / 100) : heat;
 }
 
-export function annualFuel(row, annualHeat, coalUnitCost) {
-    if (row.problem || !isCost(annualHeat) || annualHeat === 0) return null;
-    const tonnes = annualHeat / row.energy;
-    const spend = annualHeat * row.unitCost;
-    if (!Number.isFinite(tonnes) || !Number.isFinite(spend)) return null;
-    const savings = (coalUnitCost - row.unitCost) * annualHeat;
-    return { tonnes, spend, savings: Number.isFinite(savings) ? savings : null };
+export function shipmentTotals(row, tonnes) {
+    if (!Number.isFinite(tonnes) || tonnes <= 0 || !isCost(row.landed)) return null;
+    const spend = tonnes * row.landed;
+    const energy = tonnes * row.energy;
+    if (!Number.isFinite(spend)) return null;
+    return { spend, energy: Number.isFinite(energy) ? energy : null };
 }
 
-export function evaluateQuote(quote, basis) {
+export function deliveryEstimate(quote, { speed = DEFAULT_SPEED, portDays = DEFAULT_PORT_DAYS } = {}) {
+    if (quote.leadDays != null) {
+        return isCost(quote.leadDays) ? { days: quote.leadDays, kind: 'quote' } : { invalid: true };
+    }
+    if (quote.domestic) return null;
+    const name = quote.origin.trim().toLowerCase();
+    const defaultRoute = ROUTES.find((route) => route.origin === name || route.aliases.includes(name));
+    const manualDistance = quote.distanceNm != null;
+    const distance = manualDistance ? quote.distanceNm : defaultRoute?.nm;
+    if (distance == null) return null;
+    if (!Number.isFinite(distance) || distance <= 0 || !Number.isFinite(speed) || speed <= 0 || !isCost(portDays)) {
+        return { invalid: true };
+    }
+    const days = distance / (24 * speed) + portDays;
+    if (!Number.isFinite(days)) return { invalid: true };
+    return { days, distance, kind: manualDistance ? 'distance' : 'default', port: defaultRoute?.port };
+}
+
+function volumeCheck(quote, tonnes) {
+    if (!Number.isFinite(tonnes) || tonnes <= 0) return '';
+    if (quote.domestic) return '국내 견적 · 수입 순위 제외';
+    if (quote.availableTonnes == null) return '';
+    if (!isCost(quote.availableTonnes)) return '공급 가능 물량 확인 필요';
+    return quote.availableTonnes < tonnes ? '공급 가능 물량 부족' : '';
+}
+
+export function evaluateQuote(quote, basis, { adjusted = false } = {}) {
     const costEntered = [quote.fob, quote.freight, quote.extra].every(isCost);
     const sum = quote.fob + quote.freight + quote.extra;
     const landed = costEntered && Number.isFinite(sum) ? sum : null;
-    const problem = quoteProblem(quote, basis);
+    const problem = quoteProblem(quote, basis, adjusted);
     if (problem) return { landed, problem };
     if (landed === null) {
         return { problem: 'FOB와 해상운임을 각각 계산 가능한 범위에서 0 이상으로 입력하세요.' };
     }
-    const energy = usableEnergy(quote);
+    const energy = costEnergy(quote, adjusted);
     const unitCost = landed / energy;
     if (!energy || !Number.isFinite(unitCost)) return { landed, problem: '계산 가능한 범위의 값을 입력하세요.' };
-    return { energy, landed, unitCost, hold: procurementHold(quote) };
+    const adjustedCost = quote.kiln && validHeatFactor(quote.usablePct) ? landed / costEnergy(quote, true) : null;
+    return { energy, landed, unitCost, adjustedCost, hold: procurementHold(quote) };
 }
 
-export function rankQuotes(quotes, basis) {
-    const results = quotes.map((quote) => ({ quote, ...evaluateQuote(quote, basis) }));
+export function rankQuotes(quotes, basis, { tonnes, adjusted = false } = {}) {
+    const results = quotes.map((quote) => {
+        const evaluated = evaluateQuote(quote, basis, { adjusted });
+        return { quote, ...evaluated, hold: evaluated.hold || volumeCheck(quote, tonnes) };
+    });
     const ranked = results.filter((row) => !row.problem && !row.hold).sort((a, b) => a.unitCost - b.unitCost);
     ranked.forEach((row, index) => {
         const previous = ranked[index - 1];
@@ -82,15 +126,15 @@ export function rankQuotes(quotes, basis) {
     return [...ranked, ...results.filter((row) => row.problem || row.hold)];
 }
 
-export function reverseQuote(quote, basis, target, variable) {
-    const problem = quoteProblem(quote, basis);
+export function reverseQuote(quote, basis, target, variable, { adjusted = false } = {}) {
+    const problem = quoteProblem(quote, basis, adjusted);
     if (problem) return { problem };
     if (quote.kiln && quote.domestic) return { problem: '국내 견적은 공장 도착원가 비교에 사용됩니다.' };
     if (!isCost(target)) return { problem: '유효한 목표 단가를 선택하세요.' };
     const fixed = variable === 'fob' ? quote.freight : quote.fob;
     const fixedName = variable === 'fob' ? '해상운임' : 'FOB';
     if (!isCost(fixed)) return { problem: `고정 비용인 ${fixedName}을(를) 0 이상으로 입력하세요.` };
-    const energy = usableEnergy(quote);
+    const energy = costEnergy(quote, adjusted);
     const budget = target * energy;
     const fixedTotal = fixed + quote.extra;
     if (!energy || !Number.isFinite(budget) || !Number.isFinite(fixedTotal)) {
@@ -114,7 +158,7 @@ export function reverseQuote(quote, basis, target, variable) {
 const esc = (value) => String(value).replace(/[&<>"']/g, (char) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char]);
-const formatters = new Map([2, 3, 4].map((digits) => [digits, new Intl.NumberFormat('ko-KR', {
+const formatters = new Map([0, 1, 2, 3, 4].map((digits) => [digits, new Intl.NumberFormat('ko-KR', {
     minimumFractionDigits: digits, maximumFractionDigits: digits,
 })]));
 const fmt = (value, digits = 2) => formatters.get(digits).format(value);
@@ -138,22 +182,30 @@ const calculatorHtml = `
                     </label>
                 </div>
             </fieldset>
-            <p class="cp-note">같은 인도 시점과 최종 인도 장소 기준으로 견적을 비교하세요. 단위는 USD와 미터톤입니다.</p>
+            <p class="cp-note">같은 인도 시점과 최종 인도 장소 기준으로 견적을 비교하세요.</p>
+            <label class="cp-field">필요 수입량 (미터톤)${numberInput('tonnes')}</label>
+            <details class="cp-logistics">
+                <summary>배송기간 기본값</summary>
+                <div class="cp-fields">
+                    <label class="cp-field">항해 속도 (노트)${numberInput('speed')}</label>
+                    <label class="cp-field">항만 작업·대기 합계 (일)${numberInput('portDays')}</label>
+                </div>
+                <p class="cp-note">대표 선적항 → 한국 광양항의 해상거리로 추정합니다. 견적별로 실제 항로 거리나 배송일수를 입력할 수 있습니다. 생산·내륙 운송 등 추가 기간은 견적 배송일수에 포함하세요. <a href="https://github.com/genthalili/searoute-py" target="_blank" rel="noopener noreferrer">해상 항로망</a></p>
+            </details>
             <label class="cp-field" data-coal-only>비교 열량 기준
                 <select data-field="basis">${BASIS.map((basis) => option(basis)).join('')}</select>
             </label>
             <p class="cp-note" data-coal-only>GAR은 수령 기준 총발열량, NAR은 수령 기준 순발열량입니다. 비교 기준과 같은 실제 열량을 입력하세요.</p>
             <div class="cp-kiln" data-kiln-only hidden>
-                <p class="cp-note"><strong>시멘트 소성로 · 한일 사례</strong> · 유연탄과 대체연료를 같은 유효열 기준으로 비교합니다.</p>
-                <p class="cp-note">공장의 NAR 성적서와 시험 결과를 사용하세요. 유효열 반영률은 주어진 NAR 열량 중 공정에서 활용되는 비율이며, 입력값을 모든 계산에 반영합니다.</p>
-                <label class="cp-field">비교할 연간 유효열 (GJ/년, 선택)${numberInput('annualHeat')}</label>
+                <p class="cp-note"><strong>시멘트 소성로</strong> · 수령 기준 순발열량(NAR)으로 유연탄과 대체연료를 비교합니다.</p>
                 <details>
-                    <summary>한일 사례와 수입 확인 자료</summary>
+                    <summary>공정 보정 및 수입 확인 자료</summary>
+                    <p class="cp-note">공장 시험값이 있다면 견적에 공정 열반영률을 입력해 보정 단가를 확인할 수 있습니다.</p>
+                    <label><input type="checkbox" data-field="adjusted"> 공정 보정 단가로 순위·역산 계산</label>
                     <ul>
-                        <li>한일인터내셔널 공개 사업 범위는 자원 무역과 운송·하역입니다. <a href="https://www.hanilinternational.com/" target="_blank" rel="noopener noreferrer">회사 소개</a></li>
-                        <li>한일시멘트는 폐합성수지·폐합성고무·폐타이어·재생연료유의 사용을 공개했습니다. <a href="https://www.hanilcement.com/static/download/Hanil_2025_Sustainability_Report.pdf#page=124" target="_blank" rel="noopener noreferrer">한일 2025 지속가능경영보고서</a></li>
-                        <li>PKS·목재펠릿·석유코크스는 견적 검토 후보입니다. 실제 구매·사용과 화물별 수입 적격은 별도 확인이 필요합니다.</li>
-                        <li>수입 확인 자료 · <a href="https://trade.forest.go.kr/tmbrImport/intrd/policy?nowMenu=M000000021" target="_blank" rel="noopener noreferrer">목재펠릿</a> · <a href="https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&amp;lsJoLnkSeq=1032299845" target="_blank" rel="noopener noreferrer">고형연료제품 수입신고</a> · <a href="https://www.law.go.kr/conAdmrulByLsPop.do?lsiSeq=281213" target="_blank" rel="noopener noreferrer">폐기물 수입금지 고시</a></li>
+                        <li><a href="https://trade.forest.go.kr/tmbrImport/intrd/policy?nowMenu=M000000021" target="_blank" rel="noopener noreferrer">목재펠릿 수입 요건</a></li>
+                        <li><a href="https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&amp;lsJoLnkSeq=1032299845" target="_blank" rel="noopener noreferrer">고형연료제품 수입신고</a></li>
+                        <li><a href="https://www.law.go.kr/conAdmrulByLsPop.do?lsiSeq=281213" target="_blank" rel="noopener noreferrer">폐기물 수입금지 고시</a></li>
                     </ul>
                 </details>
             </div>
@@ -167,10 +219,9 @@ const calculatorHtml = `
             <div class="cp-quotes" data-quote-list="kiln" data-kiln-only hidden></div>
             <button type="button" data-action="add">+ 견적 추가</button>
             <section aria-labelledby="cp-ranking-title">
-                <h3 id="cp-ranking-title">도착원가 비교</h3>
-                <p class="cp-note" data-coal-only>도착원가 = FOB + 운임 + 기타 비용. 에너지 단가 = 도착원가(USD/t) ÷ 열량(GJ/t).</p>
-                <p class="cp-note" data-kiln-only hidden>공장 도착원가를 유효열(GJ/t)로 나눕니다. 별도 비용에 견적에서 빠진 내륙운송·검사·전처리비 등을 합산하세요. 연간 비교는 입력한 유효열을 각 견적이 공급한다고 가정한 값입니다.</p>
-                <p class="cp-note" data-coal-reference hidden></p>
+                <h3 id="cp-ranking-title">조달 추천 순위</h3>
+                <p class="cp-note" data-ranking-basis></p>
+                <p class="cp-note" data-kiln-only hidden>별도 비용에 견적에서 빠진 내륙운송·검사·전처리비 등을 합산하세요.</p>
                 <div class="cp-ranking"></div>
             </section>
             <section aria-labelledby="cp-reverse-title">
@@ -216,12 +267,21 @@ const quoteHtml = (id) => `
             <label class="cp-field">등급 / 규격<input data-field="grade" autocomplete="off"></label>
             <label class="cp-field">실제 열량 (kcal/kg)${numberInput('kcal')}</label>
             <label class="cp-field" data-coal-only>견적 열량 기준<select data-field="basis">${BASIS.map((item) => option(item)).join('')}</select></label>
-            <label class="cp-field" data-kiln-only hidden>유효열 반영률 (%)${numberInput('usablePct')}</label>
+            <label class="cp-field" data-kiln-only hidden>공정 열반영률 (%, 선택)${numberInput('usablePct')}</label>
             <label class="cp-field" data-fob>FOB (USD/t)${numberInput('fob')}</label>
             <label class="cp-field" data-delivered hidden>공장 인도가 (USD/t)${numberInput('delivered')}</label>
             <label class="cp-field" data-freight>해상운임 (USD/t)${numberInput('freight')}</label>
             <label class="cp-field"><span data-extra-label>기타 비용 (USD/t)</span><input data-field="extra" type="number" step="any" min="0" inputmode="decimal" placeholder="0"></label>
         </div>
+        <details class="cp-logistics">
+            <summary>배송·공급 조건</summary>
+            <div class="cp-fields">
+                <label class="cp-field" data-import-field>해상거리 직접 입력 (해리)${numberInput('distanceNm')}</label>
+                <label class="cp-field">견적 배송기간 직접 입력 (일)${numberInput('leadDays')}</label>
+                <label class="cp-field" data-import-field>공급 가능 물량 (톤)${numberInput('availableTonnes')}</label>
+            </div>
+            <p class="cp-note" data-delivery-preview></p>
+        </details>
         <p class="cp-note" data-kiln-only data-fuel-check hidden></p>
         <div class="cp-quote-actions">
             <label data-coal-only><input type="checkbox" data-field="eligible" checked> 구매 조건 충족</label>
@@ -247,6 +307,7 @@ function readQuote(fieldset, kiln) {
     fieldset.querySelector('[data-fob]').hidden = domestic;
     fieldset.querySelector('[data-delivered]').hidden = !domestic;
     fieldset.querySelector('[data-freight]').hidden = domestic;
+    fieldset.querySelectorAll('[data-import-field]').forEach((input) => { input.hidden = domestic; });
     fieldset.querySelector('[data-import-check]').hidden = !kiln || domestic || FUELS[fuel].domesticOnly;
     fieldset.querySelector('[data-extra-label]').textContent = kiln ? '별도 비용 (USD/t)' : '기타 비용 (USD/t)';
     fieldset.querySelector('[data-fuel-check]').textContent = kiln ? FUELS[fuel].check : '';
@@ -257,11 +318,31 @@ function readQuote(fieldset, kiln) {
         extra: readNumber(field('extra'), 0), usablePct: readNumber(field('usablePct')),
         eligible: field(kiln ? 'plantVerified' : 'eligible').checked,
         importVerified: field('importVerified').checked,
+        leadDays: readNumber(field('leadDays'), null), distanceNm: readNumber(field('distanceNm'), null),
+        availableTonnes: readNumber(field('availableTonnes'), null),
     };
 }
 
 function quoteLabel({ origin, grade, id, kiln, fuel }) {
     return [`견적 ${id}`, kiln ? FUELS[fuel].label : '', origin, grade].filter(Boolean).join(' · ');
+}
+
+function deliveryLabel(quote, assumptions) {
+    const result = deliveryEstimate(quote, assumptions);
+    if (!result) return '배송기간 미입력';
+    if (result.invalid) return '배송 입력값 확인 필요';
+    if (result.kind === 'quote') return `배송 ${fmt(result.days, 1)}일 · 직접 입력`;
+    const via = result.kind === 'default' ? `${result.port} → 광양항` : '입력 해상거리';
+    const roundedDays = Math.round(result.days);
+    return `배송 약 ${roundedDays < 1 ? '1일 미만' : `${fmt(roundedDays, 0)}일`} · ${via} ${fmt(result.distance, 0)}해리`;
+}
+
+function costTerms(quote) {
+    const parts = quote.domestic
+        ? [`공장 인도가 $${fmt(quote.fob)}/t`]
+        : [`FOB $${fmt(quote.fob)}/t`, `운임 $${fmt(quote.freight)}/t`];
+    if (quote.extra) parts.push(`기타 $${fmt(quote.extra)}/t`);
+    return parts.join(' · ');
 }
 
 const scenarioName = 'coal-procurement-scenario';
@@ -274,14 +355,25 @@ function updateResults(host) {
     const basis = kiln ? 'NAR' : body.querySelector('.cp-body > label [data-field="basis"]').value;
     body.querySelectorAll('[data-coal-only]').forEach((element) => { element.hidden = kiln; });
     body.querySelectorAll('[data-kiln-only]').forEach((element) => { element.hidden = !kiln; });
+    const tonnes = readNumber(field('tonnes'));
+    const assumptions = {
+        speed: readNumber(field('speed'), DEFAULT_SPEED),
+        portDays: readNumber(field('portDays'), DEFAULT_PORT_DAYS),
+    };
+    const adjusted = kiln && field('adjusted').checked;
+    const metric = adjusted ? '공정 보정' : basis === 'NAR' ? '순발열량' : '총발열량';
     const quotes = [...body.querySelectorAll(`[data-quote-list="${kiln ? 'kiln' : 'coal'}"] [data-quote]`)]
-        .map((fieldset) => readQuote(fieldset, kiln));
-    const results = rankQuotes(quotes, basis);
-    const annualHeat = kiln ? readNumber(field('annualHeat')) : NaN;
+        .map((fieldset) => {
+            const quote = readQuote(fieldset, kiln);
+            quote.delivery = deliveryLabel(quote, assumptions);
+            fieldset.querySelector('[data-delivery-preview]').textContent = quote.delivery;
+            return quote;
+        });
+    const results = rankQuotes(quotes, basis, { tonnes, adjusted });
     const referenceCoal = kiln ? results.find((row) => row.rank && row.quote.fuel === 'coal') : null;
-    const coalNote = body.querySelector('[data-coal-reference]');
-    coalNote.hidden = !referenceCoal || !isCost(annualHeat) || annualHeat === 0;
-    coalNote.textContent = referenceCoal ? `연간 비용 비교 기준 · ${quoteLabel(referenceCoal.quote)}` : '';
+    body.querySelector('[data-ranking-basis]').textContent = tonnes > 0
+        ? `필요량 ${fmt(tonnes, 2)}톤 기준 · ${metric} 1 GJ당 도착원가가 낮은 순서`
+        : `${metric} 1 GJ당 도착원가가 낮은 순서 · 필요 수입량을 입력하면 총 도착비를 표시합니다.`;
     const mode = field('targetMode').value;
     const variable = field('variable').value;
     const reference = field('reference');
@@ -299,17 +391,24 @@ function updateResults(host) {
         <strong>${esc(label)}</strong><span>${message}</span></li>`;
 
     body.querySelector('.cp-ranking').innerHTML = results.length ? list(results.map((row) => {
-        const landedText = Number.isFinite(row.landed) ? `${fmt(row.landed)} USD/t` : '';
-        const annual = annualFuel(row, annualHeat, referenceCoal?.unitCost);
-        const scenarioText = annual
-            ? ` · ${fmt(annual.tonnes)} t/년 · ${fmt(annual.spend)} USD/년` : '';
-        const deltaText = annual?.savings != null && row.rank && row !== referenceCoal
-            ? ` · 기준 유연탄 대비 ${fmt(Math.abs(annual.savings))} USD/년 ${annual.savings < 0 ? '증가' : '절감'}` : '';
-        const description = row.problem
-            ? [landedText, row.problem].filter(Boolean).join(' · ')
-            : `${fmt(row.unitCost, 4)} USD/GJ ${kiln ? '유효열' : basis} · ${landedText} · ${fmt(row.energy, 3)} GJ/t${scenarioText}${deltaText}`;
-        const rank = row.rank === 1 ? '최저 · ' : row.rank ? `${row.rank}위 · ` : row.hold ? `${row.hold} · 가정 원가 · ` : '비교 제외 · ';
-        return rowHtml(quoteLabel(row.quote), rank + esc(description), row.rank === 1);
+        const { quote } = row;
+        const landed = Number.isFinite(row.landed) ? `도착 $${fmt(row.landed)}/t` : '';
+        const total = shipmentTotals(row, tonnes);
+        const prefix = row.rank === 1 ? '1위 · 최저 · ' : row.rank ? `${row.rank}위 · ` : '';
+        const first = row.problem
+            ? [row.problem, landed].filter(Boolean).join(' · ')
+            : [row.hold, `$${fmt(row.unitCost, 4)}/GJ`, landed].filter(Boolean).join(' · ');
+        const lines = [first];
+        if (landed) lines.push(costTerms(quote));
+        if (total && !row.problem) {
+            const heat = total.energy == null ? '' : ` · 총 열량 ${fmt(total.energy, 0)} GJ`;
+            lines.push(`총 도착비 $${fmt(total.spend)}${heat}`);
+            if (!quote.domestic && quote.availableTonnes == null) lines.push('공급 가능 물량 미확인');
+            if (!quote.domestic && isCost(quote.availableTonnes)) lines.push(`공급 가능 ${fmt(quote.availableTonnes, 2)}톤`);
+        }
+        if (!adjusted && Number.isFinite(row.adjustedCost)) lines.push(`공정 보정 $${fmt(row.adjustedCost, 4)}/GJ`);
+        if (quote.origin || quote.leadDays != null) lines.push(quote.delivery);
+        return rowHtml(prefix + quoteLabel(quote), lines.map(esc).join('<br>'), row.rank === 1);
     })) : '<p class="cp-note">견적을 추가하면 비교 결과가 표시됩니다.</p>';
 
     let inverse = '<p class="cp-note">목표 단가를 0 이상으로 입력하세요.</p>';
@@ -319,15 +418,15 @@ function updateResults(host) {
     if (isCost(target)) {
         const label = variable === 'fob' ? '최대 FOB' : '최대 해상운임';
         const candidates = quotes.filter((quote) => mode === 'manual' || quote.id !== matching?.quote.id);
-        inverse = `<p class="cp-note">목표 ${fmt(target, 4)} USD/GJ ${kiln ? '유효열' : basis}${mode === 'manual' ? '' : ` · ${esc(quoteLabel(matching.quote))}`}</p>`;
+        inverse = `<p class="cp-note">목표 ${fmt(target, 4)} USD/GJ ${metric}${mode === 'manual' ? '' : ` · ${esc(quoteLabel(matching.quote))}`}</p>`;
         inverse += candidates.length ? list(candidates.map((quote) => {
-            const result = reverseQuote(quote, basis, target, variable);
+            const result = reverseQuote(quote, basis, target, variable, { adjusted });
             if (result.problem) return rowHtml(quoteLabel(quote), esc(result.problem));
             if (result.shortfall) {
                 const gap = result.shortfall < .01 ? '0.01 미만' : fmt(result.shortfall);
                 return rowHtml(quoteLabel(quote), `달성 불가 · 고정 비용만으로 목표를 ${gap} USD/t 초과`);
             }
-            const hold = procurementHold(quote);
+            const hold = procurementHold(quote) || volumeCheck(quote, tonnes);
             const flag = hold ? ` · 검토용 상한 · ${esc(hold)}` : '';
             return rowHtml(quoteLabel(quote), `${label} ${fmt(result.ceiling)} USD/t${result.aboveCeiling ? ' · 입력 금액이 상한 초과' : ''}${flag}`);
         })) : '<p class="cp-note">역산할 견적을 추가하세요.</p>';
@@ -352,7 +451,9 @@ const styles = `
     [data-coal-procurement] .cp-kiln { display: grid; gap: 6px; }
     [data-coal-procurement] .cp-kiln summary { cursor: pointer; color: #bae6fd; }
     [data-coal-procurement] .cp-kiln ul { padding-left: 16px; margin: 4px 0; line-height: 1.5; }
-    [data-coal-procurement] .cp-kiln a { color: #bae6fd; }
+    [data-coal-procurement] .cp-kiln a, [data-coal-procurement] .cp-logistics a { color: #bae6fd; }
+    [data-coal-procurement] .cp-logistics summary { cursor: pointer; color: #bae6fd; padding: 4px 0; }
+    [data-coal-procurement] .cp-logistics .cp-fields { margin-bottom: 4px; }
     [data-coal-procurement] .cp-hba ul { padding-left: 18px; margin: 4px 0; }
     [data-coal-procurement] .cp-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(105px, 100%), 1fr)); gap: 6px; }
     [data-coal-procurement] .cp-field { display: grid; gap: 3px; font-size: 11px; min-width: 0; }
@@ -373,6 +474,8 @@ const styles = `
 
 function mount(host) {
     host.innerHTML = calculatorHtml;
+    host.querySelector('[data-field="speed"]').value = DEFAULT_SPEED;
+    host.querySelector('[data-field="portDays"]').value = DEFAULT_PORT_DAYS;
     const css = document.createElement('style');
     css.textContent = styles;
     document.head.append(css);

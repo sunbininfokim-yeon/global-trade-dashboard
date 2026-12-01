@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { annualFuel, evaluateQuote, rankQuotes, reverseQuote } from '../../../coal-procurement.mjs';
+import { deliveryEstimate, evaluateQuote, rankQuotes, reverseQuote, shipmentTotals } from '../../../coal-procurement.mjs';
 
 const australia = {
     origin: '호주', grade: '견적 A', basis: 'NAR', kcal: 5500, fob: 90,
@@ -59,20 +59,48 @@ const pks = {
     ...indonesia, kiln: true, domestic: false, fuel: 'pks', usablePct: 80, importVerified: false, fob: 31,
 };
 
-test('kiln heat adjustment is applied to ranking, annual tonnage and inverse FOB', () => {
+test('kiln defaults to NAR, with optional process adjustment for rank and inverse FOB', () => {
     const base = evaluateQuote(kilnCoal, 'NAR');
     const confirmed = { ...pks, importVerified: true };
-    const result = evaluateQuote(confirmed, 'NAR');
+    const standard = evaluateQuote(confirmed, 'NAR');
+    const adjusted = { adjusted: true };
+    const result = evaluateQuote(confirmed, 'NAR', adjusted);
+    assert.equal(standard.energy, 4200 * 0.004184);
+    assert.equal(standard.adjustedCost, result.unitCost);
     assert.equal(result.energy, 4200 * 0.004184 * 0.8);
-    assert.equal(result.landed, 43);
-    const annual = annualFuel(result, 10000, base.unitCost);
-    assert.equal(annual.tonnes, 10000 / result.energy);
-    assert.equal(annual.spend, 10000 * result.unitCost);
-    assert.ok(annual.savings > 0);
-    const { ceiling } = reverseQuote({ ...confirmed, fob: NaN }, 'NAR', base.unitCost, 'fob');
+    const { ceiling } = reverseQuote({ ...confirmed, fob: NaN }, 'NAR', base.unitCost, 'fob', adjusted);
     assert.equal(ceiling, 52.14);
-    assert.ok(evaluateQuote({ ...confirmed, fob: ceiling + 0.01 }, 'NAR').unitCost > base.unitCost);
-    assert.ok(evaluateQuote({ ...confirmed, usablePct: 101 }, 'NAR').problem);
+    assert.equal(reverseQuote(confirmed, 'NAR', base.unitCost, 'fob').ceiling, 68.18);
+    assert.ok(evaluateQuote({ ...confirmed, fob: ceiling + 0.01 }, 'NAR', adjusted).unitCost > base.unitCost);
+    assert.ok(evaluateQuote({ ...confirmed, usablePct: 101 }, 'NAR', adjusted).problem);
+    assert.equal(evaluateQuote({ ...confirmed, usablePct: NaN }, 'NAR').problem, undefined);
+});
+
+test('shipment quantity calculates total landed spend and excludes quotes known to be short', () => {
+    const short = { ...indonesia, fob: 35, availableTonnes: 15000 };
+    const adequate = { ...australia, availableTonnes: 25000 };
+    const tonnes = 20000;
+    const [winner, held] = rankQuotes([short, adequate], 'NAR', { tonnes });
+    assert.equal(winner.rank, 1);
+    assert.equal(held.rank, undefined);
+    assert.match(held.hold, /공급 가능 물량 부족/);
+    assert.equal(shipmentTotals(winner, tonnes).spend, 2_100_000);
+    assert.equal(shipmentTotals(winner, tonnes).energy, 5500 * 0.004184 * tonnes);
+    assert.equal(shipmentTotals(winner, 0), null);
+    const local = { ...kilnCoal, domestic: true, freight: 0 };
+    assert.match(rankQuotes([local], 'NAR', { tonnes })[0].hold, /수입 순위 제외/);
+});
+
+test('delivery uses the reference sea route, then custom distance, then direct quoted days', () => {
+    const initial = deliveryEstimate({ origin: 'Australia' });
+    assert.equal(initial.kind, 'default');
+    assert.equal(initial.distance, 4550);
+    assert.equal(Math.round(initial.days), 19);
+    assert.equal(deliveryEstimate({ origin: '신규 산지', distanceNm: 2400 }, { speed: 10, portDays: 2 }).days, 12);
+    assert.deepEqual(deliveryEstimate({ origin: '호주', distanceNm: 3000, leadDays: 9 }), { days: 9, kind: 'quote' });
+    assert.equal(deliveryEstimate({ origin: '신규 산지' }), null);
+    assert.equal(deliveryEstimate({ origin: '호주', domestic: true }), null);
+    assert.deepEqual(deliveryEstimate({ origin: '호주', distanceNm: -1 }), { invalid: true });
 });
 
 test('a cheaper unverified cargo remains a scenario and cannot set the procurement benchmark', () => {
