@@ -1,5 +1,8 @@
+import subprocess
+import sys
 import unittest
 from datetime import date
+from pathlib import Path
 
 from macro_monitor.cpi.monthly import shift
 from macro_monitor.cpi.release_evidence import build, unusual_items
@@ -28,6 +31,12 @@ def compare(series_, watch=None, eia=lambda _: {}, food=None, previous=None):
 
 
 class ReleaseEvidenceTests(unittest.TestCase):
+    def test_monthly_job_can_import_without_optional_research_dependencies(self):
+        cli = Path(__file__).resolve().parents[1] / "build_us_cpi_release_evidence.py"
+        completed = subprocess.run([sys.executable, "-S", "-B", str(cli), "--help"],
+                                   capture_output=True, text=True, check=False)
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+
     def test_detects_both_directions_without_mover_rank_or_bridging_gap(self):
         s = [series("gasoline", -2), series("eggs", 2), series("airline_fares", 10, "2026-09")]
         self.assertEqual([r["direction"] for r in unusual_items({"series": s}, REF)], ["down", "up"])

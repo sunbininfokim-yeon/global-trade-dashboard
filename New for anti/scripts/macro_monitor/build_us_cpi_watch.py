@@ -12,9 +12,13 @@ import sys
 from pathlib import Path
 from urllib.request import urlopen
 
-from build_us_cpi_forward_validation import CONFIG, PUBLIC, read_json
-from macro_monitor.cpi.forward_validation import monthly_changes, scan_lags, shift
+from build_us_cpi_internal_watch import read_json
 from macro_monitor.cpi.internal_watch import assess
+from macro_monitor.cpi.monthly import monthly_changes, shift
+
+ROOT = Path(__file__).resolve().parent
+CONFIG = ROOT / "config"
+PUBLIC = ROOT.parents[1] / "public" / "data"
 
 ZORI_DATA = (
     "https://files.zillowstatic.com/research/public_csvs/zori/Metro_zori_uc_sfrcondomfr_sm_sa_month.csv"
@@ -92,6 +96,9 @@ def zori_observation(levels: dict[str, float]) -> dict:
 
 
 def zori_diagnostic(history: dict, levels: dict[str, float], *, through: str) -> dict | None:
+    # Research-only dependency: the release and scheduled price feeds do not fit a model.
+    from macro_monitor.cpi.forward_validation import scan_lags
+
     target = next(row for row in history["series"] if row["series_id"] == "CUSR0000SEHA")
     target_mom = monthly_changes((row["date"], row["index"]) for row in target["observations"]
                                  if row["data_status"] == "observed")

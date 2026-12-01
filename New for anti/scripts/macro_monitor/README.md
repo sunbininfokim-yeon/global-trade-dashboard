@@ -116,7 +116,7 @@ python3 -B refresh_us_cpi_watch.py --out ../../public/data/us_cpi_watch_v1.json
 ### 2단계 · CPI 발표 후 외부 근거 대조
 
 `python3 -B build_us_cpi_release_evidence.py --out ../../public/data/us_cpi_release_evidence_v1.json`
-을 **BLS 이력 갱신 성공 직후** 미국 내부 감시 명령과 같은 위치에서 실행한다. 별도 키는 없다.
+을 **BLS 이력 갱신 성공 직후** 미국 내부 감시 명령과 같은 위치에서 실행한다. 별도 키나 Python 패키지 설치는 없다.
 기존 workflow의 조건부 stage에 이 출력 파일 하나를 추가한다. 이 PR에서 운영 workflow와 UI는 변경하지 않는다.
 자료가 아직 교체되지 않았다면 현재 외부 감시 파일을 사용한다. 교체됐다면 배포 담당자가 보관한 발표 전 파일을
 `--watch`로 줄 수 있다. 같은 발표월 출력에 박힌 발표 전 자료는 이후 외부 감시가 다음 달로 넘어가도 보존된다.
