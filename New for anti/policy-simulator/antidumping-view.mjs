@@ -1,3 +1,4 @@
+import {HANIL_PRODUCTS,hanilEvidenceMarkup} from './hanil-evidence.mjs';
 import {INDUSTRIAL_PRODUCTS,industrialEvidenceMarkup} from './refractory-solvents-evidence.mjs';
 import {REMEDY_DISCOVERY} from './remedy-discovery-snapshot.mjs';
 import {REMEDY_MONITOR_CATALOG,scheduleReviews} from './remedy-monitor-catalog.mjs';
@@ -27,7 +28,8 @@ let industryId = 'transformer', profileId = '', evidenceOrigin = 'KOR';
 const originName = () => ({KOR:'한국',VNM:'베트남',CHN:'중국',JPN:'일본',MEX:'멕시코'})[evidenceOrigin];
 let companySearch = '', allCompaniesOpen = false, overview = true, calculatorOpen = false;
 const selectedIndustry = () => COMPANY_INDUSTRIES.find(x => x.id === industryId);
-const industrialProduct = () => INDUSTRIAL_PRODUCTS.some(p=>p.id===selectedIndustry().product);
+const hanilDiscoveryProduct = () => !selectedIndustry().case_id && HANIL_PRODUCTS.some(p=>(p.industry_id || p.id)===selectedIndustry().id);
+const industrialProduct = () => INDUSTRIAL_PRODUCTS.some(p=>p.id===selectedIndustry().product) || hanilDiscoveryProduct();
 const hasADCase = () => evidenceOrigin === 'KOR' && Boolean(selectedIndustry().case_id);
 let example = createADExample(draft), editedFields = new Set(), processRecordId = '';
 let methodSegment = '2026-16663', methodRows = [], equalWeights = false;
@@ -120,7 +122,7 @@ function processSelection() {
   if (!hasADCase()) return `<div class="ts-ad-selection" aria-label="산업과 기업 선택">${industryPicker()}${overviewButton()}
     <fieldset><legend>2. 기업 선택 · 선택사항 <span>${industry.profiles.length}개 기업</span></legend><div class="ts-ad-companies">${industry.profiles.map(id => `<button type="button" data-ad-profile="${id}" aria-label="${esc(COMPANY_PROFILES[id].name)}" aria-pressed="${!overview && profileId === id}"><b>${esc(COMPANY_PROFILES[id].name)}</b><small>${esc(verificationLabel(industry.product))}</small></button>`).join('')}</div></fieldset>
     <p class="ts-ad-selection-context" role="status">선택: ${esc(industry.label)} → <b>${overview ? '품목 전체' : esc(COMPANY_PROFILES[profileId].name)}</b> · ${originName()}산 · 기업별 예치율 미확정</p>
-    <p class="ts-help">공식 기업 제품군과 선별 공고의 확인 결과를 연결했습니다. 기업 본사 소재지나 제품 취급이 생산 원산지·기업별 세율을 확정하지 않습니다. 아래 공식 자료 확인 결과에서 조사 범위와 남은 확인사항을 볼 수 있습니다. 기업별 AD 예치율 미확정은 0%를 뜻하지 않습니다.${industry.source ? ` <a href="${esc(industry.source)}" target="_blank" rel="noopener noreferrer">기업 제품 원문</a>` : ''}</p></div>`;
+    <p class="ts-help">공식 기업 제품군과 선별 공고의 확인 결과를 연결했습니다. 기업 본사 소재지나 제품 취급이 생산 원산지·기업별 세율을 확정하지 않습니다. 아래 공식 자료 확인 결과에서 조사 범위와 남은 확인사항을 볼 수 있습니다. 기업별 AD 예치율 미확정은 0%를 뜻하지 않습니다.${industry.source ? ` <a href="${esc(industry.source)}" target="_blank" rel="noopener noreferrer">${esc(industry.source_label || '기업 제품 원문')}</a>` : ''}</p></div>`;
   const company = c.companies.find(x => x.id === draft.company_id);
   return `<div class="ts-ad-selection" aria-label="산업과 기업 선택">
     ${industryPicker()}${overviewButton()}
@@ -142,14 +144,14 @@ function monitorNotices() {
   const product=selectedIndustry().product;
   const cases=REMEDY_MONITOR_CATALOG.cases.filter(c=>c.country===evidenceOrigin&&c.product===product);
   const schedules=scheduleReviews(new Date().toISOString().slice(0,10)).filter(c=>c.country===evidenceOrigin&&c.product===product);
-  return industrialEvidenceMarkup(product,evidenceOrigin)+industryMonitorMarkup(product,evidenceOrigin)+cases.map(c=>noticeReviewMarkup(REMEDY_DISCOVERY,c.case_id)).join('')+schedules.map(s=>`<p class="ts-help">공식 일정 선별 확인 ${s.checked_on} · ${s.case_id} · POR ${s.por_start} ~ ${s.por_end} · 최종결과 예정 ${s.announced_for} · ${s.status==='due_requires_official_result_or_extension'?'예정일 도래 · 결과/연장 확인 필요':'예정 · 완료 미확인'} · <a href="${s.url}" target="_blank" rel="noopener noreferrer">Commerce 일정 원문</a><br>${s.note}</p>`).join('');
+  return hanilEvidenceMarkup(product)+industrialEvidenceMarkup(product,evidenceOrigin)+industryMonitorMarkup(product,evidenceOrigin)+cases.map(c=>noticeReviewMarkup(REMEDY_DISCOVERY,c.case_id)).join('')+schedules.map(s=>`<p class="ts-help">공식 일정 선별 확인 ${s.checked_on} · ${s.case_id} · POR ${s.por_start} ~ ${s.por_end} · 최종결과 예정 ${s.announced_for} · ${s.status==='due_requires_official_result_or_extension'?'예정일 도래 · 결과/연장 확인 필요':'예정 · 완료 미확인'} · <a href="${s.url}" target="_blank" rel="noopener noreferrer">Commerce 일정 원문</a><br>${s.note}</p>`).join('');
 }
 function coverageGap() {
   const industry = selectedIndustry(), p = overview || (evidenceOrigin !== 'KOR' && !industrialProduct()) ? null : COMPANY_PROFILES[profileId];
   const productSource = p ? companyCalibration(profileId, industry.product).selected_product_source?.url : null;
   const verification = productVerification(industry.product, evidenceOrigin);
   const gap = ['historical_order_revoked','ad_order_confirmed','final_notice_source_conflict'].includes(verification?.ad.status) ? verification.ad.label : verification?.ad.status === 'ad_cvd_order_confirmed' ? 'AD·CVD 명령 유지 공고 연결 · 기업별 현행 예치율 확인 및 계산 연결은 보류 중입니다.' : verification?.ad.status === 'cvd_confirmed_ad_terminated' ? '과거 AD 조사 종료 · CVD 명령 및 공식 재심 발표 예정 확인. 최신 기업별 예치율은 미확인입니다.' : verification?.ad.status === 'official_case_confirmed_deposit_unresolved' ? '공식 사건과 과거 최종 마진을 확인했습니다. 예치율 적용 조건은 추가 검토 중입니다.' : verification?.ad.status === 'related_scope_review_required' ? '관련 조사 공고 확인 · 실제 제품 범위와 기업별 예치율은 추가 확인이 필요합니다.' : verification?.ad.status === 'bounded_search_no_confirmed_case' ? '품목별 공식 조사 근거 연결 · 선택 원산지 대응 사건·기업별 예치율 미확인. 아래에서 다른 제품·원산지 사건의 구분 근거를 볼 수 있습니다.' : '이 기업·품목의 반덤핑 공고와 예치율은 아직 연결하지 않았습니다.';
-  return `<div class="ts-ad-gap" data-ad-gap><h3>${p ? `${esc(p.name)} · ` : ''}${esc(industry.label)}</h3><p class="ts-unverified">${esc(gap)}</p>${verification ? verificationMarkup(industry.product, evidenceOrigin) : coverageStatusMarkup(industry.product, evidenceOrigin)}<p>계산에 필요한 사건번호, 대상 제품·원산지, 정확한 생산자·수출자 법인, 적용일과 세율의 공식 근거를 추가 확인해야 합니다. 다른 제품의 세율이나 계열사 세율을 대신 사용하지 않습니다.</p>${industry.id === 'switchgear' ? '<p class="ts-help">LS일렉트릭·효성중공업의 변압기 공고는 차단기·배전기기에 자동 적용되지 않습니다.</p>' : ''}${industry.family === 'auto' ? '<p class="ts-help">자동차 232 관세는 반덤핑과 별도입니다. 기업·품목 손익 분석에서 제품 원산지와 확인한 관세를 선택할 수 있습니다. 한국 기업의 미국 생산품에 한국산 수입관세를 적용하지 않습니다.</p>' : ''}${productSource ? `<p class="ts-help"><a href="${esc(productSource)}" target="_blank" rel="noopener noreferrer">선택 기업·품목의 공식 원문 ↗</a></p>` : ''}${p ? '<button type="button" class="ts-text-button" data-ad-open-company>기업·품목 손익 분석 →</button>' : '<p class="ts-help">기업별 확인은 위 기업 선택에서 이어집니다.</p>'}<p class="ts-help">기업 계산에는 실제 원산지·거래·원가와 확인한 관세 입력이 필요합니다.${industry.id === 'cable' ? ' 케이블은 사양 확인 전 대표 HTS를 지정하지 않고 직접 정의 품목으로 시작합니다.' : ''}</p></div>`;
+  return `<div class="ts-ad-gap" data-ad-gap><h3>${p ? `${esc(p.name)} · ` : ''}${esc(industry.label)}</h3><p class="ts-unverified">${esc(gap)}</p>${verification ? verificationMarkup(industry.product, evidenceOrigin) : coverageStatusMarkup(industry.product, evidenceOrigin)}<p>계산에 필요한 사건번호, 대상 제품·원산지, 정확한 생산자·수출자 법인, 적용일과 세율의 공식 근거를 추가 확인해야 합니다. 다른 제품의 세율이나 계열사 세율을 대신 사용하지 않습니다.</p>${industry.id === 'switchgear' ? '<p class="ts-help">LS일렉트릭·효성중공업의 변압기 공고는 차단기·배전기기에 자동 적용되지 않습니다.</p>' : ''}${industry.family === 'auto' ? '<p class="ts-help">자동차 232 관세는 반덤핑과 별도입니다. 기업·품목 손익 분석에서 제품 원산지와 확인한 관세를 선택할 수 있습니다. 한국 기업의 미국 생산품에 한국산 수입관세를 적용하지 않습니다.</p>' : ''}${productSource ? `<p class="ts-help"><a href="${esc(productSource)}" target="_blank" rel="noopener noreferrer">${esc(industry.source_label || '선택 기업·품목의 공식 원문')} ↗</a></p>` : ''}${p ? '<button type="button" class="ts-text-button" data-ad-open-company>기업·품목 손익 분석 →</button>' : '<p class="ts-help">기업별 확인은 위 기업 선택에서 이어집니다.</p>'}<p class="ts-help">기업 계산에는 실제 원산지·거래·원가와 확인한 관세 입력이 필요합니다.${industry.id === 'cable' ? ' 케이블은 사양 확인 전 대표 HTS를 지정하지 않고 직접 정의 품목으로 시작합니다.' : ''}</p></div>`;
 }
 function processMarkup() {
   if (!hasADCase()) return `<section class="ts-ad-process" aria-label="반덤핑 조사 재심 소송 단계"><div class="ts-section-label"><h2>산업·기업 선택</h2><span>기업 제품군 연결 · AD 적용 여부 별도 확인</span></div>${processSelection()}<p class="ts-basis">확인한 공식 공고·관세 근거는 아래에 표시합니다. AD 예치율이나 기업별 적용이 미확정이어도 공고를 볼 수 있으며, 다른 제도의 공고로 AD 단계 불을 켜지 않습니다.</p></section>`;
