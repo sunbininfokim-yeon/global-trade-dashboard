@@ -1,7 +1,7 @@
 {
   "iso3": "JPN",
   "year": 2026,
-  "as_of": "2026-10-30",
+  "as_of": "2026-12-01",
   "null_policy": {
     "없음": "해당 일정/선거 없음",
     "불명": "발표·확정 전 또는 출처에 날짜 없음"
@@ -88,6 +88,46 @@
       ],
       "retrieved": "2026-10-01",
       "note": "令和8年9月13日執行 開票速報 最終 9月16日訂正"
+    },
+    {
+      "id": "ehime_gov_2026_count",
+      "org": "愛媛県選挙管理委員会",
+      "url": "https://www.pref.ehime.jp/uploaded/attachment/194556.pdf",
+      "covers": [
+        "ehime_governor_2026-11-15"
+      ],
+      "retrieved": "2026-12-01",
+      "note": "令和8年11月15日執行 開票速報【確定：1時00分現在】"
+    },
+    {
+      "id": "ehime_gov_2026_turnout",
+      "org": "愛媛県選挙管理委員会",
+      "url": "https://www.pref.ehime.jp/uploaded/attachment/194552.pdf",
+      "covers": [
+        "ehime_governor_2026-11-15_turnout"
+      ],
+      "retrieved": "2026-12-01",
+      "note": "様式第4号 有権者数及び投票率等に関する調【確定】"
+    },
+    {
+      "id": "ehime_gov_2026_winner",
+      "org": "愛媛県報",
+      "url": "https://www.pref.ehime.jp/uploaded/attachment/194617.pdf",
+      "covers": [
+        "ehime_governor_2026-11-15_winner"
+      ],
+      "retrieved": "2026-12-01",
+      "note": "県報 第764号外1 選管告示第89号 当選人 中村時広"
+    },
+    {
+      "id": "ehime_gov_2026_candidates",
+      "org": "愛媛県報",
+      "url": "https://www.pref.ehime.jp/uploaded/attachment/193433.pdf",
+      "covers": [
+        "ehime_governor_2026-11-15_candidates"
+      ],
+      "retrieved": "2026-12-01",
+      "note": "県報 第758号外2 選挙長告示第4号 候補者の届出"
     }
   ],
   "notes": [
@@ -534,16 +574,27 @@
       "id": "jpn-2026-gov-ehime",
       "type": "local",
       "label_ko": "에히메현 지사",
-      "date": "2026-11-29",
-      "status": "scheduled",
+      "date": "2026-11-15",
+      "status": "completed",
       "level": "prefecture_governor",
-      "notes": "go2senkyo cross-check; prefer MIC/pref SOS when available",
+      "notes": "임기만료. 고시 2026-10-29, 투개표 2026-11-15. 달력의 2026-11-29는 go2senkyo 교차값이라 현보·개표표의 11-15로 고친다. 현보 선관위 고시 제89호(2026-11-17) 당선인 中村 時広. 개표속보 확정 県計와 투표율 조서의 투표자는 둘 다 457,724.",
       "sources": [
-        "go2senkyo_2026"
+        "ehime_gov_2026_count",
+        "ehime_gov_2026_turnout",
+        "ehime_gov_2026_winner",
+        "ehime_gov_2026_candidates",
+        "https://www.pref.ehime.jp/page/161701.html"
       ],
       "system_id": "jpn-prefecture-governor",
       "chamber": "없음",
-      "contested_ko": "도도부현 지사 1인"
+      "contested_ko": "도도부현 지사 1인",
+      "result": "나카무라 토키히로 382,623. 유효 451,417.",
+      "winner": {
+        "name_ja": "中村時広",
+        "name_ko": "나카무라 토키히로",
+        "party": "無所属"
+      },
+      "result_summary": "2026-11-15 투개표. 현 선관위 개표속보 확정(1시00분, 개표율 100.00%): 유효 451,417. 中村 時広(무소속, 현직) 382,623, 宮沢 ひろゆき(무소속) 43,706, 和田 つかさ(무소속) 25,088. 합 451,417이 유효표다. 무효 6,304. 투표총수 457,721. 不受理 0. 持ち帰りその他 3. 투표자 457,724. 투표율 조서 확정: 유권자 1,073,713, 투표자 457,724, 기권 615,989, 투표율 42.63%. 현보 제764호외1 선관위 고시 제89호(2026-11-17) 당선인은 中村 時広. 후보는 현보 제758호외2 선거장 고시 제4호(2026-10-29) 접수 순. 당파는 세 사람 모두 無所属."
     },
     {
       "id": "jpn-2026-gov-saga",

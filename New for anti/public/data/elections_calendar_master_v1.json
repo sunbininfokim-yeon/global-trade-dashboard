@@ -1,7 +1,7 @@
 {
   "schema": "elections_calendar_master_v1",
-  "as_of": "2026-11-01",
-  "generated_at": "2026-11-02T01:20:57.822107+00:00",
+  "as_of": "2026-12-01",
+  "generated_at": "2026-12-01T09:06:01.406183+00:00",
   "sources": [
     "config/calendars/*_2026.json (board tracked countries)",
     "https://en.wikipedia.org/wiki/2026_national_electoral_calendar",
@@ -19,7 +19,9 @@
     "board_countries": [
       "ARE",
       "ARG",
+      "ARM",
       "AUS",
+      "AZE",
       "BIH",
       "BRA",
       "CAN",
@@ -30,25 +32,36 @@
       "CPV",
       "DEU",
       "DZA",
+      "EGY",
+      "ESP",
       "FRA",
       "GBR",
+      "GEO",
+      "GRC",
       "HTI",
       "HUN",
       "IDN",
       "IND",
       "IRN",
+      "IRQ",
       "ISR",
       "ITA",
       "JPN",
       "KOR",
+      "KWT",
+      "LBN",
+      "LBY",
+      "MAR",
       "MEX",
       "MYS",
       "NGA",
       "NZL",
+      "PAN",
       "PHL",
       "POL",
       "PRT",
       "PSE",
+      "QAT",
       "RUS",
       "SAU",
       "THA",
@@ -56,6 +69,7 @@
       "TWN",
       "USA",
       "VNM",
+      "YEM",
       "ZAF"
     ],
     "world_by_month_rows": 152,
@@ -3967,19 +3981,54 @@
       "iso3": "NZL"
     },
     {
+      "id": "jpn-2026-gov-ehime",
+      "type": "local",
+      "label_ko": "에히메현 지사",
+      "date": "2026-11-15",
+      "status": "completed",
+      "level": "prefecture_governor",
+      "notes": "임기만료. 고시 2026-10-29, 투개표 2026-11-15. 달력의 2026-11-29는 go2senkyo 교차값이라 현보·개표표의 11-15로 고친다. 현보 선관위 고시 제89호(2026-11-17) 당선인 中村 時広. 개표속보 확정 県計와 투표율 조서의 투표자는 둘 다 457,724.",
+      "sources": [
+        "ehime_gov_2026_count",
+        "ehime_gov_2026_turnout",
+        "ehime_gov_2026_winner",
+        "ehime_gov_2026_candidates",
+        "https://www.pref.ehime.jp/page/161701.html"
+      ],
+      "system_id": "jpn-prefecture-governor",
+      "chamber": "없음",
+      "contested_ko": "도도부현 지사 1인",
+      "result": "나카무라 토키히로 382,623. 유효 451,417.",
+      "winner": {
+        "name_ja": "中村時広",
+        "name_ko": "나카무라 토키히로",
+        "party": "無所属"
+      },
+      "result_summary": "2026-11-15 투개표. 현 선관위 개표속보 확정(1시00분, 개표율 100.00%): 유효 451,417. 中村 時広(무소속, 현직) 382,623, 宮沢 ひろゆき(무소속) 43,706, 和田 つかさ(무소속) 25,088. 합 451,417이 유효표다. 무효 6,304. 투표총수 457,721. 不受理 0. 持ち帰りその他 3. 투표자 457,724. 투표율 조서 확정: 유권자 1,073,713, 투표자 457,724, 기권 615,989, 투표율 42.63%. 현보 제764호외1 선관위 고시 제89호(2026-11-17) 당선인은 中村 時広. 후보는 현보 제758호외2 선거장 고시 제4호(2026-10-29) 접수 순. 당파는 세 사람 모두 無所属.",
+      "iso3": "JPN"
+    },
+    {
       "id": "cpv-2026-president",
       "type": "presidential",
       "label_ko": "카보베르데 대선",
       "date": "2026-11-15",
-      "status": "scheduled",
+      "status": "completed",
       "system_id": "cpv-president",
       "contested_ko": "대통령 1인",
-      "notes": "투표 2026-11-15 08:00–18:00. 유효표 과반이 없으면 결선 2026-11-29. CNE 선거일정은 관보 II Série 145(2026-08-03).",
+      "notes": "투표 2026-11-15. 관보 I Série 123 1º Suplemento(2026-11-20) Edital n.º 02/EleiçãoPresidencial/2026 전국 지도와 CNE 선포(2026-11-21). 1차 유효표 과반이라 결선 2026-11-29는 실시되지 않음. 관보·선포문의 투표자 132,883과 유효 129,181·백 2,802·무효 901의 합 132,884는 1표가 달라 맞추지 않는다.",
       "sources": [
+        "https://boe.incv.cv/Bulletins/DownloadAct?id=114872",
+        "https://cne.cv/sala_de_imprensa_/cne-proclama-jose-maria-neves-presidente-da-republica-eleito-com-6396-dos-votos/",
         "https://presidencia.cv/eleicoes-presidenciais-marcadas-para-15-de-novembro/",
         "https://presidenciais2026.cne.cv/",
         "https://boe.incv.cv/Bulletins/View/112703"
       ],
+      "winner": {
+        "name_pt": "José Maria Pereira Neves",
+        "name_ko": "조제 마리아 네베스"
+      },
+      "result": "네베스 82,621(63.96%) 당선. 1차 과반.",
+      "result_summary": "CNE 관보 지도 Edital n.º 02/EleiçãoPresidencial/2026(2026-11-20)와 CNE 선포(2026-11-21). 등록 419,532. 투표 132,883. 기권 286,649. CNE가 적은 참여 31.67% · 기권 68.33%. 유효 129,181. 백표 2,802. 무효 901. 조제 마리아 페레이라 네베스 82,621(63.96%) 당선. 조아나 고메스 로자 아마도 40,568(31.40%). 질송 조앙 두스 산투스 알베스 1,805(1.40%). 안테로 루시오 로페스 프란세스 타바레스 1,639(1.27%). 카지미루 제주스 로페스 드 피나 1,454(1.13%). 로이지투 타바레스 드 소자 1,094(0.85%). 여섯 후보 합은 유효표와 같다. 백표를 뺀 유효표 과반이라 결선은 없다. 투표자 132,883과 유효·백·무효 합 132,884는 1표가 달라 맞추지 않는다. 관보 지도에 정당란은 없다.",
       "previous": {
         "date": "2021-10-17",
         "turnout_pct": 47.99,
@@ -4063,22 +4112,6 @@
         "https://president.ps/Main/NewsPage/493201"
       ],
       "iso3": "PSE"
-    },
-    {
-      "id": "jpn-2026-gov-ehime",
-      "type": "local",
-      "label_ko": "에히메현 지사",
-      "date": "2026-11-29",
-      "status": "scheduled",
-      "level": "prefecture_governor",
-      "notes": "go2senkyo cross-check; prefer MIC/pref SOS when available",
-      "sources": [
-        "go2senkyo_2026"
-      ],
-      "system_id": "jpn-prefecture-governor",
-      "chamber": "없음",
-      "contested_ko": "도도부현 지사 1인",
-      "iso3": "JPN"
     },
     {
       "id": "hti-2026-general-r1",
@@ -9473,19 +9506,55 @@
         "label_en": "Parliament"
       },
       {
+        "id": "jpn-2026-gov-ehime",
+        "type": "local",
+        "label_ko": "에히메현 지사",
+        "date": "2026-11-15",
+        "status": "completed",
+        "level": "prefecture_governor",
+        "notes": "임기만료. 고시 2026-10-29, 투개표 2026-11-15. 달력의 2026-11-29는 go2senkyo 교차값이라 현보·개표표의 11-15로 고친다. 현보 선관위 고시 제89호(2026-11-17) 당선인 中村 時広. 개표속보 확정 県計와 투표율 조서의 투표자는 둘 다 457,724.",
+        "sources": [
+          "ehime_gov_2026_count",
+          "ehime_gov_2026_turnout",
+          "ehime_gov_2026_winner",
+          "ehime_gov_2026_candidates",
+          "https://www.pref.ehime.jp/page/161701.html"
+        ],
+        "system_id": "jpn-prefecture-governor",
+        "chamber": "없음",
+        "contested_ko": "도도부현 지사 1인",
+        "result": "나카무라 토키히로 382,623. 유효 451,417.",
+        "winner": {
+          "name_ja": "中村時広",
+          "name_ko": "나카무라 토키히로",
+          "party": "無所属"
+        },
+        "result_summary": "2026-11-15 투개표. 현 선관위 개표속보 확정(1시00분, 개표율 100.00%): 유효 451,417. 中村 時広(무소속, 현직) 382,623, 宮沢 ひろゆき(무소속) 43,706, 和田 つかさ(무소속) 25,088. 합 451,417이 유효표다. 무효 6,304. 투표총수 457,721. 不受理 0. 持ち帰りその他 3. 투표자 457,724. 투표율 조서 확정: 유권자 1,073,713, 투표자 457,724, 기권 615,989, 투표율 42.63%. 현보 제764호외1 선관위 고시 제89호(2026-11-17) 당선인은 中村 時広. 후보는 현보 제758호외2 선거장 고시 제4호(2026-10-29) 접수 순. 당파는 세 사람 모두 無所属.",
+        "iso3": "JPN",
+        "label_en": "Local"
+      },
+      {
         "id": "cpv-2026-president",
         "type": "presidential",
         "label_ko": "카보베르데 대선",
         "date": "2026-11-15",
-        "status": "scheduled",
+        "status": "completed",
         "system_id": "cpv-president",
         "contested_ko": "대통령 1인",
-        "notes": "투표 2026-11-15 08:00–18:00. 유효표 과반이 없으면 결선 2026-11-29. CNE 선거일정은 관보 II Série 145(2026-08-03).",
+        "notes": "투표 2026-11-15. 관보 I Série 123 1º Suplemento(2026-11-20) Edital n.º 02/EleiçãoPresidencial/2026 전국 지도와 CNE 선포(2026-11-21). 1차 유효표 과반이라 결선 2026-11-29는 실시되지 않음. 관보·선포문의 투표자 132,883과 유효 129,181·백 2,802·무효 901의 합 132,884는 1표가 달라 맞추지 않는다.",
         "sources": [
+          "https://boe.incv.cv/Bulletins/DownloadAct?id=114872",
+          "https://cne.cv/sala_de_imprensa_/cne-proclama-jose-maria-neves-presidente-da-republica-eleito-com-6396-dos-votos/",
           "https://presidencia.cv/eleicoes-presidenciais-marcadas-para-15-de-novembro/",
           "https://presidenciais2026.cne.cv/",
           "https://boe.incv.cv/Bulletins/View/112703"
         ],
+        "winner": {
+          "name_pt": "José Maria Pereira Neves",
+          "name_ko": "조제 마리아 네베스"
+        },
+        "result": "네베스 82,621(63.96%) 당선. 1차 과반.",
+        "result_summary": "CNE 관보 지도 Edital n.º 02/EleiçãoPresidencial/2026(2026-11-20)와 CNE 선포(2026-11-21). 등록 419,532. 투표 132,883. 기권 286,649. CNE가 적은 참여 31.67% · 기권 68.33%. 유효 129,181. 백표 2,802. 무효 901. 조제 마리아 페레이라 네베스 82,621(63.96%) 당선. 조아나 고메스 로자 아마도 40,568(31.40%). 질송 조앙 두스 산투스 알베스 1,805(1.40%). 안테로 루시오 로페스 프란세스 타바레스 1,639(1.27%). 카지미루 제주스 로페스 드 피나 1,454(1.13%). 로이지투 타바레스 드 소자 1,094(0.85%). 여섯 후보 합은 유효표와 같다. 백표를 뺀 유효표 과반이라 결선은 없다. 투표자 132,883과 유효·백·무효 합 132,884는 1표가 달라 맞추지 않는다. 관보 지도에 정당란은 없다.",
         "previous": {
           "date": "2021-10-17",
           "turnout_pct": 47.99,
@@ -9571,23 +9640,6 @@
         ],
         "iso3": "PSE",
         "label_en": "Parliament"
-      },
-      {
-        "id": "jpn-2026-gov-ehime",
-        "type": "local",
-        "label_ko": "에히메현 지사",
-        "date": "2026-11-29",
-        "status": "scheduled",
-        "level": "prefecture_governor",
-        "notes": "go2senkyo cross-check; prefer MIC/pref SOS when available",
-        "sources": [
-          "go2senkyo_2026"
-        ],
-        "system_id": "jpn-prefecture-governor",
-        "chamber": "없음",
-        "contested_ko": "도도부현 지사 1인",
-        "iso3": "JPN",
-        "label_en": "Local"
       }
     ],
     "2026-12": [

@@ -583,6 +583,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     default_out = Path(__file__).resolve().parents[2] / "public" / "data" / "coal_prices_v1.json"
     ap.add_argument("--out", default=str(default_out))
+    ap.add_argument("--inventory-only", action="store_true", help="refresh inventory while retaining existing prices")
     ap.add_argument("--require-all", action="store_true", help="exit 1 if either source failed")
     args = ap.parse_args()
     out_path = Path(args.out)
@@ -592,7 +593,19 @@ def main() -> int:
             previous = json.loads(out_path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             previous = None
-    doc = collect(previous)
+    from inventory import collect_inventory
+    if args.inventory_only and not previous:
+        ap.error("--inventory-only requires an existing price snapshot")
+    now = datetime.now(timezone.utc)
+    doc = dict(previous) if args.inventory_only else collect(previous, now=now)
+    doc["inventory"] = collect_inventory(
+        (previous or {}).get("inventory"), now.date(),
+        lambda url: get_bytes(url, timeout=15), read_xlsx_sheet, SourceError,
+    )
+    for series in doc["inventory"]["series"]:
+        stock = series["observations"][-1] if series["observations"] else {}
+        print(f"inventory {series['country']}: {series['status']} {stock.get('period', '')} "
+              f"{stock.get('tonnes', '')} {series.get('error', '')}")
     # Nothing but the run time changed: leave the file (and the repo) alone.
     if previous and {k: v for k, v in previous.items() if k != "generated_at"} == {k: v for k, v in doc.items() if k != "generated_at"}:
         doc = previous

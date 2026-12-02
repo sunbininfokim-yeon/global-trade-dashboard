@@ -8,7 +8,7 @@ import {lookupRemedy,simulateRemedy} from '../../New for anti/policy-simulator/t
 import {mountAntidumping} from '../../New for anti/policy-simulator/antidumping-view.mjs';
 
 test('manufacturers join only verified products while trader and product origins remain independent',()=>{
- assert.equal(SOLVENT_MANUFACTURERS.length,4);assert.equal(Object.keys(COMPANY_PROFILES).length,46);
+ assert.equal(SOLVENT_MANUFACTURERS.length,4);assert.equal(Object.keys(COMPANY_PROFILES).length,48);
  assert.deepEqual(solventManufacturers('acetone').map(m=>m.id),['kumho-pnb']);
  assert.deepEqual(solventManufacturers('dimethylformamide').map(m=>m.official_name),['聊城鲁西甲胺化工有限公司']);
  assert.equal(solventManufacturers('dimethyl-carbonate')[0].role,'manufacturer_group');

@@ -309,7 +309,7 @@ export function mount(root) {
   let cleanup;
   const attach = () => {
     const body = root.querySelector('[data-simulator-view]');
-    cleanup = activeTab === 'country' ? mountCountry(body) : activeTab === 'antidumping' ? mountAntidumping(body, { openCompany: (profileId, product) => { selectCompanyProfile(profileId, product); switchTab('company'); } }) : mountCompany(body, { getCountryResult: () => dirty ? null : result, openAntidumping: selection => { selectAntidumping(selection); switchTab('antidumping'); } });
+    cleanup = activeTab === 'country' ? mountCountry(body) : activeTab === 'antidumping' ? mountAntidumping(body, { openCompany: (profileId, product, tradeContext) => { selectCompanyProfile(profileId, product, tradeContext); switchTab('company'); } }) : mountCompany(body, { getCountryResult: () => dirty ? null : result, openAntidumping: selection => { selectAntidumping(selection); switchTab('antidumping'); } });
   };
   const switchTab = tab => {
     cleanup?.(); activeTab = tab;
