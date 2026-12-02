@@ -3,11 +3,7 @@ from math import ceil
 from statistics import mean
 
 from .monthly import monthly_changes, shift
-
-NEW, USED, PARTS, REPAIR, INS = AUTO = (
-    "new_vehicles", "used_cars_and_trucks", "motor_vehicle_parts",
-    "motor_vehicle_maintenance", "motor_vehicle_insurance",
-)
+from .vehicle_scenarios import AUTO, INS, NEW, PARTS, REPAIR, USED, scan
 
 
 def features(series, month):
@@ -15,8 +11,10 @@ def features(series, month):
     prior = [series[m] for i in range(-36, 0) if (m := shift(month, i)) in series]
     threshold = sorted(prior)[ceil(.9 * len(prior))-1] if len(prior) >= 24 else None
     trio = [series.get(shift(month, i)) for i in (-2, -1, 0)]
+    before = [series.get(shift(month, i)) for i in (-3, -2, -1)]
     return {"mom_pct": now, "prior_months": len(prior), "prior_p90_pct": threshold,
             "positive_spike": (now > max(0, threshold)) if None not in (now, threshold) else None,
+            "prior_3m_mom_pct": mean(before) if None not in before else None,
             "avg_3m_mom_pct": mean(trio) if None not in trio else None}
 
 
@@ -79,6 +77,16 @@ def replay(auto, month):
             "counts": "outcome_months / eligible_months", "horizon_months": 3, "results": out}
 
 
+def vehicle_timeline(auto, through):
+    if not all(auto.get(k) for k in AUTO):
+        return
+    month = max(min(auto[k]) for k in AUTO)
+    while month <= through:
+        f = {k: features(auto[k], month) for k in AUTO}
+        yield month, f, vehicle(f)
+        month = shift(month, 1)
+
+
 def assess(history, mapping, month):
     items = {}
     auto = {}
@@ -107,4 +115,5 @@ def assess(history, mapping, month):
             "policy": "positive MoM strictly above own prior 36-calendar-month P90; min 24 valid; editorial",
             "forecast_active": False, "items": items, "internal_paths": paths,
             "vehicle_replay": replay(auto, month),
+            "vehicle_scenarios": scan(vehicle_timeline(auto, month), month),
             "vehicle_watch": {"state": stage, "label_ko": label, "check_next": follow, "note_ko": note}}

@@ -1,6 +1,6 @@
 {
   "schema_version": "liquidity-intel-v1",
-  "generated_at": "2026-11-26T21:28:00.785041+00:00",
+  "generated_at": "2026-12-02T02:16:38.224392+00:00",
   "model": {
     "name": "macro_liquidity_official_v1",
     "description": "QRA / Fed official liquidity + priority-reporter ARTICLES mined for liquidity indicators (FIMA, TGA, RRP, FX intervention…) — not reporter news fluff.",
@@ -18,13 +18,11 @@
   },
   "liquidity": {
     "bias": "tightening",
-    "score": 2.0,
-    "headline_ko": "유동성: 재무부 순발행·현금 잔고 신호가 타이트 쪽으로 기울음 · 지정기자 분석 테마 반영",
+    "score": 1.6,
+    "headline_ko": "유동성: 재무부 순발행·현금 잔고 신호가 타이트 쪽으로 기울음",
     "drivers": [
       "qra_net_borrowing_up",
-      "tga_cash_high",
-      "reporter_tightening_theme",
-      "reporter_tga_focus"
+      "tga_cash_high"
     ],
     "qra": {
       "title": "Treasury Announces Marketable Borrowing Estimates | U.S. Department of the Treasury",
@@ -143,127 +141,53 @@
       {
         "author": "양영빈",
         "articles_scanned": 8,
-        "articles_with_hits": 3,
+        "articles_with_hits": 1,
         "top_indicators": [
           {
-            "id": "qra",
-            "score": 7.2,
-            "label_ko": "QRA·순발행",
+            "id": "reserves",
+            "score": 2.3,
+            "label_ko": "은행 지준·초과지준",
             "evidence": [
-              "2차 QRA가 국채 시장에 대해 말해 주는 것은? [이코노미21 양영빈] 11월 4일(현지 시간)에 발표된 2차 QRA",
-              "중됐던 미 재무부의 2026년 4분기 및 2027년 1분기 국채발행계획(QRA, Quarterly Refunding Announcement) 1차 성명서와 재원조달표(Sources an"
-            ]
-          },
-          {
-            "id": "tga",
-            "score": 1.3,
-            "label_ko": "TGA 재무부 일반계정",
-            "evidence": [
-              "년 1분기 무려 8000억달러에 달하는 초대형 차입 계획과 1조달러라는 재무부 일반계정(T"
-            ]
-          },
-          {
-            "id": "fomc_liquidity",
-            "score": 0.85,
-            "label_ko": "FOMC·금리 유동성",
-            "evidence": [
-              "0월 CPI…시장예상 웃돌아 [이코노미21 양양빈] 지난 10월 28일 FOMC에서 기준 금리를 동결하기로 결정한 이후 처음 나온 10월 CPI 인플레이션 지표는 시장의 예상을 웃도는 수"
+              "지급준비금에 지급하는 금리인 IORB(Intereston Rate On Reserve Balances) 부근에서 얌전히 움직이던 초단기 국채담보부 금리, 즉 SOFR(Secured Overnight Finan"
             ]
           }
         ],
         "themes_ko": [
-          "QRA·순발행 (점수 7.2)",
-          "TGA 재무부 일반계정 (점수 1.3)",
-          "FOMC·금리 유동성 (점수 0.85)"
+          "은행 지준·초과지준 (점수 2.3)"
         ],
         "hint_weights": {
-          "tightening": 7.2,
-          "tga": 1.3,
-          "policy": 0.85
+          "reserves": 2.3
         },
-        "reporter_signals": [
-          "reporter_tightening_theme",
-          "reporter_tga_focus"
-        ],
-        "headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: QRA·순발행 · 외 2개 테마",
+        "reporter_signals": [],
+        "headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: 은행 지준·초과지준",
         "per_article": [
           {
-            "title": "[연준와처] 전쟁 후과를 보여준 10월 CPI…시장예상 웃돌아",
-            "url": "http://www.economy21.co.kr/news/articleView.html?idxno=1017395",
-            "published": "2026-11-11 15:50",
+            "title": "불안한 SOFR 금리 상승…유럽계 은행은 돈을 덜 빌리는데 왜 금리는 오를까?",
+            "url": "http://www.economy21.co.kr/news/articleView.html?idxno=1017468",
+            "published": "2026-12-01 16:25",
             "author": "양영빈",
             "indicators": [
               {
-                "id": "fomc_liquidity",
-                "label_ko": "FOMC·금리 유동성",
-                "mentions": 1,
-                "hint": "policy",
-                "evidence": [
-                  "0월 CPI…시장예상 웃돌아 [이코노미21 양양빈] 지난 10월 28일 FOMC에서 기준 금리를 동결하기로 결정한 이후 처음 나온 10월 CPI 인플레이션 지표는 시장의 예상을 웃도는 수"
-                ]
-              }
-            ]
-          },
-          {
-            "title": "2차 QRA가 국채 시장에 대해 말해 주는 것은?",
-            "url": "http://www.economy21.co.kr/news/articleView.html?idxno=1017371",
-            "published": "2026-11-05 19:24",
-            "author": "양영빈",
-            "indicators": [
-              {
-                "id": "qra",
-                "label_ko": "QRA·순발행",
-                "mentions": 4,
-                "hint": "tightening",
-                "evidence": [
-                  "2차 QRA가 국채 시장에 대해 말해 주는 것은? [이코노미21 양영빈] 11월 4일(현지 시간)에 발표된 2차 QRA",
-                  "것은? [이코노미21 양영빈] 11월 4일(현지 시간)에 발표된 2차 QRA는 장단기 국채의 발행 구성과 향후 계획을 보다 자세히 말해준다. 다음은 장단기 국채에 대한 향후 전망이다.",
-                  "장기국채를 이전에 비해 더 많이 발행할 계획이 없음을 의미한다. 8월 QRA에서는 적어도 향후 몇 분기(for at least the next several quarters) 동안은"
-                ]
-              }
-            ]
-          },
-          {
-            "title": "내년 1분기 8천억달러 차입 쓰나미와 41.1조달러 부채한도라는 시한폭탄",
-            "url": "http://www.economy21.co.kr/news/articleView.html?idxno=1017353",
-            "published": "2026-11-03 14:44",
-            "author": "양영빈",
-            "indicators": [
-              {
-                "id": "qra",
-                "label_ko": "QRA·순발행",
+                "id": "reserves",
+                "label_ko": "은행 지준·초과지준",
                 "mentions": 2,
-                "hint": "tightening",
+                "hint": "reserves",
                 "evidence": [
-                  "중됐던 미 재무부의 2026년 4분기 및 2027년 1분기 국채발행계획(QRA, Quarterly Refunding Announcement) 1차 성명서와 재원조달표(Sources an",
-                  "년 4분기 및 2027년 1분기 국채발행계획(QRA, Quarterly Refunding Announcement) 1차 성명서와 재원조달표(Sources and Uses Table), 그리고 재무"
-                ]
-              },
-              {
-                "id": "tga",
-                "label_ko": "TGA 재무부 일반계정",
-                "mentions": 1,
-                "hint": "tga",
-                "evidence": [
-                  "년 1분기 무려 8000억달러에 달하는 초대형 차입 계획과 1조달러라는 재무부 일반계정(T"
+                  "지급준비금에 지급하는 금리인 IORB(Intereston Rate On Reserve Balances) 부근에서 얌전히 움직이던 초단기 국채담보부 금리, 즉 SOFR(Secured Overnight Finan",
+                  "에서는 기묘한 쇼가 벌어진다. 평소 연준의 지급준비금에 지급하는 금리인 IORB(Intereston Rate On Reserve Balances) 부근에서 얌전히 움직이던 초단기 국채담보"
                 ]
               }
             ]
           }
         ],
         "finance_panel_fields": {
-          "reporter_liquidity_primary": "qra",
-          "reporter_liquidity_primary_ko": "QRA·순발행",
+          "reporter_liquidity_primary": "reserves",
+          "reporter_liquidity_primary_ko": "은행 지준·초과지준",
           "reporter_liquidity_themes": [
-            "QRA·순발행 (점수 7.2)",
-            "TGA 재무부 일반계정 (점수 1.3)",
-            "FOMC·금리 유동성 (점수 0.85)"
+            "은행 지준·초과지준 (점수 2.3)"
           ],
-          "reporter_liquidity_signals": [
-            "reporter_tightening_theme",
-            "reporter_tga_focus"
-          ],
-          "reporter_liquidity_headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: QRA·순발행 · 외 2개 테마"
+          "reporter_liquidity_signals": [],
+          "reporter_liquidity_headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: 은행 지준·초과지준"
         }
       }
     ],
@@ -272,25 +196,20 @@
       "qra_end_cash_bn": 950.0,
       "qra_vs_prior_bn": 68.0,
       "liquidity_bias": "tightening",
-      "liquidity_headline_ko": "유동성: 재무부 순발행·현금 잔고 신호가 타이트 쪽으로 기울음 · 지정기자 분석 테마 반영",
+      "liquidity_headline_ko": "유동성: 재무부 순발행·현금 잔고 신호가 타이트 쪽으로 기울음",
       "beige_tone": null,
-      "reporter_liquidity_primary": "qra",
-      "reporter_liquidity_primary_ko": "QRA·순발행",
+      "reporter_liquidity_primary": "reserves",
+      "reporter_liquidity_primary_ko": "은행 지준·초과지준",
       "reporter_liquidity_themes": [
-        "QRA·순발행 (점수 7.2)",
-        "TGA 재무부 일반계정 (점수 1.3)",
-        "FOMC·금리 유동성 (점수 0.85)"
+        "은행 지준·초과지준 (점수 2.3)"
       ],
-      "reporter_liquidity_signals": [
-        "reporter_tightening_theme",
-        "reporter_tga_focus"
-      ],
-      "reporter_liquidity_headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: QRA·순발행 · 외 2개 테마"
+      "reporter_liquidity_signals": [],
+      "reporter_liquidity_headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: 은행 지준·초과지준"
     }
   },
   "ticker_items": [
     {
-      "id": "qra-636052234141",
+      "id": "qra-231353858641",
       "published_at": null,
       "source": {
         "id": "us_treasury",
@@ -323,7 +242,7 @@
       "event_type": "qra"
     },
     {
-      "id": "fed-289493657776",
+      "id": "fed-716991361675",
       "published_at": "Wed, 28 Oct 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -354,7 +273,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-956278703049",
+      "id": "fed-290815855118",
       "published_at": "Wed, 16 Sep 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -385,7 +304,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-446608981497",
+      "id": "fed-403961318349",
       "published_at": "Wed, 16 Sep 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -416,7 +335,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-33000003058",
+      "id": "fed-491831159896",
       "published_at": "Wed, 29 Jul 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -447,7 +366,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-208185415204",
+      "id": "fed-128145905699",
       "published_at": "Wed, 17 Jun 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -478,7 +397,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-541837143855",
+      "id": "fed-422157996842",
       "published_at": "Tue, 24 Nov 2026 19:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -509,7 +428,7 @@
       "event_type": "press"
     },
     {
-      "id": "fed-436433088018",
+      "id": "fed-517530000512",
       "published_at": "Tue, 13 Oct 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -540,7 +459,7 @@
       "event_type": "press"
     },
     {
-      "id": "fed-169288308345",
+      "id": "fed-770687418961",
       "published_at": "Thu, 8 Oct 2026 20:30:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -571,7 +490,7 @@
       "event_type": "press"
     },
     {
-      "id": "fed-740877282702",
+      "id": "fed-306643136172",
       "published_at": "Tue, 25 Aug 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -602,7 +521,7 @@
       "event_type": "press"
     },
     {
-      "id": "fed-785391023702",
+      "id": "fed-579900199454",
       "published_at": "Tue, 14 Jul 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -633,7 +552,7 @@
       "event_type": "press"
     },
     {
-      "id": "liq-ind-896235696825",
+      "id": "liq-ind-407062324791",
       "published_at": null,
       "source": {
         "id": "reporter_liquidity",
@@ -641,15 +560,15 @@
         "region": "korea",
         "slant": null
       },
-      "url": "http://www.economy21.co.kr/news/articleView.html?idxno=1017395",
+      "url": "http://www.economy21.co.kr/news/articleView.html?idxno=1017468",
       "category": "liquidity_indicator",
       "commodities": [],
       "title": {
-        "original": "QRA·순발행 · TGA 재무부 일반계정 · FOMC·금리 유동성",
+        "original": "은행 지준·초과지준",
         "original_lang": "ko",
-        "ko": "[유동성지표·양영빈] QRA·순발행 · TGA 재무부 일반계정 · FOMC·금리 유동성"
+        "ko": "[유동성지표·양영빈] 은행 지준·초과지준"
       },
-      "summary": "[유동성 분석·양영빈] 최근 기사 핵심 지표: QRA·순발행 · 외 2개 테마",
+      "summary": "[유동성 분석·양영빈] 최근 기사 핵심 지표: 은행 지준·초과지준",
       "scores": {
         "commodity": 0,
         "diplomacy": 0,
@@ -658,36 +577,17 @@
         "final": 7.5
       },
       "rank_reasons": [
-        "indicator:qra",
-        "reporter_tightening_theme",
-        "reporter_tga_focus"
+        "indicator:reserves"
       ],
       "translation_status": "ok",
       "event_type": "liquidity_indicator",
       "indicators": [
         {
-          "id": "qra",
-          "score": 7.2,
-          "label_ko": "QRA·순발행",
+          "id": "reserves",
+          "score": 2.3,
+          "label_ko": "은행 지준·초과지준",
           "evidence": [
-            "2차 QRA가 국채 시장에 대해 말해 주는 것은? [이코노미21 양영빈] 11월 4일(현지 시간)에 발표된 2차 QRA",
-            "중됐던 미 재무부의 2026년 4분기 및 2027년 1분기 국채발행계획(QRA, Quarterly Refunding Announcement) 1차 성명서와 재원조달표(Sources an"
-          ]
-        },
-        {
-          "id": "tga",
-          "score": 1.3,
-          "label_ko": "TGA 재무부 일반계정",
-          "evidence": [
-            "년 1분기 무려 8000억달러에 달하는 초대형 차입 계획과 1조달러라는 재무부 일반계정(T"
-          ]
-        },
-        {
-          "id": "fomc_liquidity",
-          "score": 0.85,
-          "label_ko": "FOMC·금리 유동성",
-          "evidence": [
-            "0월 CPI…시장예상 웃돌아 [이코노미21 양양빈] 지난 10월 28일 FOMC에서 기준 금리를 동결하기로 결정한 이후 처음 나온 10월 CPI 인플레이션 지표는 시장의 예상을 웃도는 수"
+            "지급준비금에 지급하는 금리인 IORB(Intereston Rate On Reserve Balances) 부근에서 얌전히 움직이던 초단기 국채담보부 금리, 즉 SOFR(Secured Overnight Finan"
           ]
         }
       ]
@@ -729,7 +629,7 @@
     "ticker_items": 12,
     "qra_parsed": true,
     "reporter_analyses": 1,
-    "reporter_indicator_hits": 3,
+    "reporter_indicator_hits": 1,
     "sources_ok": 5,
     "sources_failed": 0
   }
