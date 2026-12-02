@@ -165,8 +165,63 @@ const fmt = (value, digits = 2) => formatters.get(digits).format(value);
 const option = (value, text = value) => `<option value="${esc(value)}">${esc(text)}</option>`;
 const numberInput = (name, min = 0) => `<input data-field="${name}" type="number" step="any" min="${min}" inputmode="decimal">`;
 
+const SEARCH_PRODUCTS = {
+    '270112': { label: '유연탄 (용도 혼합)', heat: 'searchCoalNar' },
+    '440131': { label: '목재펠릿', heat: 'searchPelletNar' },
+};
+
+export function searchAlternatives(rows, conditions) {
+    const { tonnes, maxDays, extra, metric, includePellets, heat, assumptions, override } = conditions;
+    if (!Number.isFinite(tonnes) || tonnes <= 0 || !isCost(extra)
+        || (maxDays != null && !isCost(maxDays))) return [];
+    return rows.flatMap((row) => {
+        const product = SEARCH_PRODUCTS[row.hs];
+        if (!product || (row.hs === '440131' && !includePellets)
+            || !Number.isFinite(row.cif_usd) || row.cif_usd <= 0 || !Number.isFinite(row.net_kg) || row.net_kg / 1000 < tonnes) return [];
+        const route = { origin: row.origin, ...(row.origin === override?.origin ? override : {}) };
+        const delivery = deliveryEstimate(route, assumptions);
+        if (!delivery || delivery.invalid || (maxDays != null && delivery.days > maxDays)) return [];
+        const cif = row.cif_usd / (row.net_kg / 1000);
+        const landed = cif + extra;
+        const kcal = heat[row.hs];
+        const energyCost = Number.isFinite(kcal) && kcal > 0 ? landed / (kcal * KCAL_KG_TO_GJ_T) : null;
+        const score = metric === 'energy' ? energyCost : metric === 'fastest' ? delivery.days : landed;
+        const total = landed * tonnes;
+        if (!Number.isFinite(score) || !Number.isFinite(total)) return [];
+        return [{ ...row, product: product.label, cif, landed, total, energyCost, route, delivery, score }];
+    }).sort((a, b) => a.score - b.score || a.landed - b.landed || a.delivery.days - b.delivery.days
+        || a.origin.localeCompare(b.origin, 'ko')).slice(0, 3);
+}
+
+const searchHtml = `
+    <div class="cp-fields">
+        <label class="cp-field">최대 배송기간 (일, 선택)${numberInput('searchMaxDays')}</label>
+        <label class="cp-field">도착 후 추가비 (USD/t, 선택)${numberInput('searchExtra')}</label>
+        <label class="cp-field">비교기준
+            <select data-field="searchMetric">
+                <option value="landed">톤당 도착원가 최저</option>
+                <option value="energy">순발열량당 원가 최저</option>
+                <option value="fastest">배송기간 최단</option>
+            </select>
+        </label>
+    </div>
+    <div class="cp-fields" data-search-heat hidden>
+        <label class="cp-field">유연탄 가정 NAR (kcal/kg)${numberInput('searchCoalNar')}</label>
+        <label class="cp-field" data-kiln-only hidden>목재펠릿 가정 NAR (kcal/kg)${numberInput('searchPelletNar')}</label>
+    </div>
+    <details class="cp-logistics">
+        <summary>특정 산지 배송조건 직접 입력</summary>
+        <div class="cp-fields">
+            <label class="cp-field">산지<select data-field="searchOrigin">${option('', '선택 안 함')}${ROUTES.map(({origin}) => option(origin)).join('')}</select></label>
+            <label class="cp-field">해상거리 (해리)${numberInput('searchDistance')}</label>
+            <label class="cp-field">배송기간 (일)${numberInput('searchLeadDays')}</label>
+        </div>
+    </details>
+    <button type="button" class="cp-search-button" data-action="search">검색</button>
+    <div class="cp-search-results" role="status" aria-live="polite" aria-atomic="true"></div>`;
+
 const calculatorHtml = `
-    <details>
+    <details open>
         <summary>석탄·대체연료 조달 경제성</summary>
         <div class="cp-body">
             <fieldset class="cp-scope">
@@ -192,6 +247,10 @@ const calculatorHtml = `
                 </div>
                 <p class="cp-note">대표 선적항 → 한국 광양항의 해상거리로 추정합니다. 견적별로 실제 항로 거리나 배송일수를 입력할 수 있습니다. 생산·내륙 운송 등 추가 기간은 견적 배송일수에 포함하세요. <a href="https://github.com/genthalili/searoute-py" target="_blank" rel="noopener noreferrer">해상 항로망</a></p>
             </details>
+            <section class="cp-search" aria-label="조달 대안 검색">${searchHtml}</section>
+            <details class="cp-manual">
+            <summary>공급사 견적 직접 비교·역산</summary>
+            <div class="cp-manual-body">
             <label class="cp-field" data-coal-only>비교 열량 기준
                 <select data-field="basis">${BASIS.map((basis) => option(basis)).join('')}</select>
             </label>
@@ -244,6 +303,8 @@ const calculatorHtml = `
                 <p class="cp-note">구할 항목은 비워둘 수 있습니다. 고정 비용을 빼고 남은 금액을 센트 단위로 내림합니다.</p>
                 <div class="cp-inverse"></div>
             </section>
+            </div>
+            </details>
         </div>
     </details>`;
 
@@ -352,7 +413,7 @@ function updateResults(host) {
     const body = host.querySelector('.cp-body');
     const field = (name) => body.querySelector(`[data-field="${name}"]`);
     const kiln = currentScenario(host) === 'kiln';
-    const basis = kiln ? 'NAR' : body.querySelector('.cp-body > label [data-field="basis"]').value;
+    const basis = kiln ? 'NAR' : body.querySelector('.cp-manual-body > label [data-field="basis"]').value;
     body.querySelectorAll('[data-coal-only]').forEach((element) => { element.hidden = kiln; });
     body.querySelectorAll('[data-kiln-only]').forEach((element) => { element.hidden = !kiln; });
     const tonnes = readNumber(field('tonnes'));
@@ -434,6 +495,87 @@ function updateResults(host) {
     body.querySelector('.cp-inverse').innerHTML = inverse;
 }
 
+let referenceData;
+function loadReference() {
+    referenceData ??= fetch('/public/data/coal_procurement_reference_v1.json', { cache: 'no-cache' })
+        .then((response) => {
+            if (!response.ok) throw new Error('reference unavailable');
+            return response.json();
+        })
+        .then((data) => {
+            if (data.schema !== 'coal_procurement_reference_v1' || !Array.isArray(data.rows)) {
+                throw new Error('reference schema');
+            }
+            return data;
+        })
+        .catch((error) => { referenceData = undefined; throw error; });
+    return referenceData;
+}
+
+function installSearch(host) {
+    const field = (name) => host.querySelector(`[data-field="${name}"]`);
+    const results = host.querySelector('.cp-search-results');
+    const button = host.querySelector('[data-action="search"]');
+    const common = new Set(['tonnes', 'speed', 'portDays']);
+    let generation = 0;
+    host.addEventListener('input', ({ target }) => {
+        if (!target.closest('.cp-search') && !common.has(target.dataset.field) && target.name !== scenarioName) return;
+        generation++;
+        results.replaceChildren();
+        host.querySelector('[data-search-heat]').hidden = field('searchMetric').value !== 'energy';
+    });
+    button.addEventListener('click', async () => {
+        const token = ++generation;
+        const includePellets = currentScenario(host) === 'kiln';
+        const get = (name, blank) => readNumber(field(name), blank);
+        const tonnes = get('tonnes');
+        const extra = get('searchExtra', 0);
+        const maxDays = get('searchMaxDays', null);
+        const metric = field('searchMetric').value;
+        const heat = { '270112': get('searchCoalNar'), '440131': get('searchPelletNar') };
+        const assumptions = { speed: get('speed', DEFAULT_SPEED), portDays: get('portDays', DEFAULT_PORT_DAYS) };
+        const override = { origin: field('searchOrigin').value, leadDays: get('searchLeadDays', null), distanceNm: get('searchDistance', null) };
+        if (!Number.isFinite(tonnes) || tonnes <= 0) {
+            results.textContent = '필요 수입량을 0보다 크게 입력하세요.';
+            field('tonnes').focus();
+            return;
+        }
+        if (!isCost(extra) || (maxDays != null && !isCost(maxDays)) || !isCost(assumptions.portDays)
+            || !Number.isFinite(assumptions.speed) || assumptions.speed <= 0) {
+            results.textContent = '배송기간, 항해 속도와 비용 입력값을 확인하세요.';
+            return;
+        }
+        if ((override.leadDays != null || override.distanceNm != null)
+            && (!override.origin || deliveryEstimate(override, assumptions)?.invalid)) {
+            results.textContent = '직접 입력한 배송조건의 산지, 거리와 일수를 확인하세요.';
+            return;
+        }
+        if (metric === 'energy' && (!(heat['270112'] > 0) || (includePellets && !(heat['440131'] > 0)))) {
+            results.textContent = '검색 대상 연료의 순발열량 가정을 입력하세요.';
+            return;
+        }
+        results.textContent = '수입 신고 자료에서 후보를 찾는 중…';
+        try {
+            const data = await loadReference();
+            if (token !== generation) return;
+            const rows = searchAlternatives(data.rows, { tonnes, maxDays, extra, metric, includePellets, heat, assumptions, override });
+            const year = esc(data.period);
+            results.innerHTML = `
+                <p class="cp-note">${year}년 한국 수입 신고 CIF 평균으로 비교합니다. 이미 포함된 해상운임·보험료는 다시 더하지 않습니다.</p>
+                ${rows.length ? `<ol class="cp-results-list">${rows.map((row, index) => `
+                    <li class="cp-search-candidate${index === 0 ? ' cp-search-best' : ''}">
+                        <strong>${index === 0 ? '대안 1 · 조건 내 최적' : `대안 ${index + 1}`} · ${esc(row.origin)} · ${esc(row.product)}</strong>
+                        <span>CIF $${fmt(row.cif)}/t · 예상 도착원가 $${fmt(row.landed)}/t
+                            ${row.energyCost == null ? '' : ` · 가정 NAR $${fmt(row.energyCost, 4)}/GJ`}</span>
+                        <span>${fmt(tonnes, 0)}톤 예상 총비용 $${fmt(row.total)} · ${esc(deliveryLabel(row.route, assumptions))}</span>
+                    </li>`).join('')}</ol>` : '<p class="cp-note">입력한 수입량과 배송기간을 충족하는 공개자료 기반 후보가 없습니다.</p>'}
+                <p class="cp-note">유연탄 HS 270112는 용도가 혼합된 신고 단가입니다. 목재펠릿은 HS 440131입니다. 연간 수입 실적은 공급 확약이 아니며, 실제 발열량·운임·통관은 공급사에 확인하세요. <a href="https://comtradeplus.un.org/en/trade-statistics?period=2025&amp;reporter=410&amp;flow=M&amp;cmd=270112%2C440131" target="_blank" rel="noopener noreferrer">UN Comtrade</a></p>`;
+        } catch (_) {
+            if (token === generation) results.textContent = '수입 신고 자료를 불러오지 못했습니다. 검색을 다시 눌러 주세요.';
+        }
+    });
+}
+
 const styles = `
     [data-coal-procurement] { color: #e2e8f0; margin: 0 0 14px; border: 1px solid #334155; border-radius: 8px; background: #111827; overflow-wrap: anywhere; }
     [data-coal-procurement] > details > summary { color: #bae6fd; font-size: 13px; font-weight: 700; padding: 10px; cursor: pointer; }
@@ -470,6 +612,13 @@ const styles = `
     [data-coal-procurement] .cp-results-list { list-style: none; padding: 0; margin: 4px 0 0; }
     [data-coal-procurement] .cp-results-list li { display: grid; gap: 3px; padding: 4px 0; border-top: 1px solid #334155; }
     [data-coal-procurement] .cp-best { color: #86efac; }
+    [data-coal-procurement] .cp-search, [data-coal-procurement] .cp-search-results,
+    [data-coal-procurement] .cp-manual-body { display: grid; gap: 8px; }
+    [data-coal-procurement] .cp-search-button { background: #0e7490; min-height: 37px; font-weight: 700; }
+    [data-coal-procurement] .cp-results-list .cp-search-candidate { border: 1px solid #475569; margin: 0 0 6px; border-radius: 6px; padding: 7px; }
+    [data-coal-procurement] .cp-results-list .cp-search-best { border-color: #4ade80; background: #123429; color: #bbf7d0; }
+    [data-coal-procurement] .cp-manual > summary { cursor: pointer; color: #bae6fd; padding: 6px 0; }
+    [data-coal-procurement] .cp-search-results a { color: #bae6fd; }
 `;
 
 function mount(host) {
@@ -481,7 +630,7 @@ function mount(host) {
     document.head.append(css);
     const activeQuotes = () => host.querySelector(`[data-quote-list="${currentScenario(host)}"]`);
     const visited = new Set(['coal']);
-    const basisField = host.querySelector('.cp-body > label [data-field="basis"]');
+    const basisField = host.querySelector('.cp-manual-body > label [data-field="basis"]');
     let nextId = 1;
     function addQuote() {
         const quotes = activeQuotes();
@@ -530,6 +679,7 @@ function mount(host) {
         updateResults(host);
     });
     updateResults(host);
+    installSearch(host);
 }
 
 function init() {
