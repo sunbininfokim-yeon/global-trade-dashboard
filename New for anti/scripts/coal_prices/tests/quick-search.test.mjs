@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildAlternatives, searchAlternatives } from '../../../coal-quick-search.mjs';
+import { buildAlternatives, searchAlternatives, kcalOnBasis, GAR_NAR_GAP_KCAL } from '../../../coal-quick-search.mjs';
 
 const data = {
     hba: { periods: [
@@ -46,12 +46,35 @@ test('arrive mode drops alternatives that cannot make the deadline', () => {
     assert.ok(ranked.every((r) => r.latestDepart >= '2026-12-02'));
 });
 
-test('per-GJ comparison never mixes GAR and NAR', () => {
-    const gar = searchAlternatives(buildAlternatives(data), { ...base, compare: 'gj_gar' });
-    assert.ok(gar.ranked.every((r) => r.basis === 'GAR'));
-    assert.ok(gar.excluded.some((r) => r.basis === 'NAR'));
-    const nar = searchAlternatives(buildAlternatives(data), { ...base, compare: 'gj_nar' });
-    assert.ok(nar.ranked.every((r) => r.basis === 'NAR'));
+test('per-GJ ranks every alternative on one basis using the approximate conversion', () => {
+    const alts = buildAlternatives(data);
+    for (const compare of ['gj_nar', 'gj_gar']) {
+        const { ranked, excluded } = searchAlternatives(alts, { ...base, compare });
+        assert.equal(ranked.length, 4);
+        assert.equal(excluded.length, 0);
+        const target = compare === 'gj_gar' ? 'GAR' : 'NAR';
+        for (const row of ranked) {
+            assert.equal(row.compareBasis, target);
+            assert.equal(row.converted, row.basis !== target);
+        }
+        const values = ranked.map((r) => r.perGj);
+        assert.deepEqual(values, [...values].sort((a, b) => a - b));
+    }
+    const zaf = searchAlternatives(alts, { ...base, compare: 'gj_gar' }).ranked.find((r) => r.voyage === 'south_africa');
+    assert.equal(zaf.compareKcal, 6000 + GAR_NAR_GAP_KCAL);
+});
+
+test('same-country grades are all ranked, and price nature is labelled', () => {
+    const { ranked } = searchAlternatives(buildAlternatives(data), { ...base, compare: 'gj_nar' });
+    assert.equal(ranked.filter((r) => r.voyage === 'indonesia').length, 2);
+    assert.ok(ranked.filter((r) => r.voyage === 'indonesia').every((r) => r.natureLabel === '정부 기준가'));
+    assert.ok(ranked.filter((r) => r.voyage !== 'indonesia').every((r) => r.natureLabel === '시장 월평균'));
+});
+
+test('kcalOnBasis converts both ways and leaves the same basis alone', () => {
+    assert.deepEqual(kcalOnBasis(6322, 'GAR', 'NAR'), { kcal: 6022, converted: true });
+    assert.deepEqual(kcalOnBasis(6000, 'NAR', 'GAR'), { kcal: 6300, converted: true });
+    assert.deepEqual(kcalOnBasis(6000, 'NAR', 'NAR'), { kcal: 6000, converted: false });
 });
 
 test('freight is rate x distance / 1000 and changes the order', () => {

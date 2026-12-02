@@ -23,13 +23,31 @@ const VOYAGES = {
 // Heat specification of each World Bank Pink Sheet series, from the Pink Sheet
 // commodity definitions.
 const WORLD_BANK_SPEC = {
-    coal_australian: { voyage: 'australia', name: '호주 뉴캐슬 (세계은행 월평균)', kcal: 6300, basis: 'GAR' },
-    coal_south_african: { voyage: 'south_africa', name: '남아공 리처즈베이 (세계은행 월평균)', kcal: 6000, basis: 'NAR' },
+    coal_australian: { voyage: 'australia', name: '호주 뉴캐슬', kcal: 6300, basis: 'GAR' },
+    coal_south_african: { voyage: 'south_africa', name: '남아공 리처즈베이', kcal: 6000, basis: 'NAR' },
+};
+
+// GAR (gross as received) and NAR (net as received) differ by the latent heat
+// of the coal's moisture and hydrogen. The trade rule of thumb is about 300
+// kcal/kg (HBA's 6,322 GAR mirrors Newcastle 6,000 NAR); wetter low-rank coal
+// can differ by more, so every converted value is labelled 근사 환산.
+export const GAR_NAR_GAP_KCAL = 300;
+
+export function kcalOnBasis(kcal, from, to) {
+    if (from === to) return { kcal, converted: false };
+    return { kcal: from === 'GAR' ? kcal - GAR_NAR_GAP_KCAL : kcal + GAR_NAR_GAP_KCAL, converted: true };
+}
+
+// Price nature, shown on every card: a government reference price and a
+// market average are not the same kind of number.
+const PRICE_NATURE = {
+    government_reference: { label: '정부 기준가', note: '인도네시아 정부가 로열티 산정용으로 정한 가격. 실거래가가 아니며 시장가보다 낮을 수 있음' },
+    market_average: { label: '시장 월평균', note: '세계은행 Pink Sheet 월평균 실제 시장가격' },
 };
 
 export const COMPARE = {
-    gj_gar: '열량당 단가 (GAR 기준, USD/GJ)',
     gj_nar: '열량당 단가 (NAR 기준, USD/GJ)',
+    gj_gar: '열량당 단가 (GAR 기준, USD/GJ)',
     landed: '톤당 비용 (FOB + 운임)',
     fastest: '가장 빠른 도착',
 };
@@ -49,8 +67,8 @@ export function buildAlternatives(data) {
     for (const [name, { grade, asOf, url }] of latestHba) {
         if (!isNum(grade.usd_per_t) || !isNum(grade.gar)) continue;
         alternatives.push({
-            id: `hba:${name}`, voyage: 'indonesia', name: `인도네시아 ${name} (정부 기준가)`,
-            fob: grade.usd_per_t, kcal: grade.gar, basis: 'GAR', asOf, priceKind: 'HBA 정부 기준가 (FOB)', url,
+            id: `hba:${name}`, voyage: 'indonesia', name: `인도네시아 ${name}`,
+            fob: grade.usd_per_t, kcal: grade.gar, basis: 'GAR', asOf, priceKind: 'HBA (FOB)', nature: 'government_reference', url,
         });
     }
     for (const series of data?.worldbank?.series || []) {
@@ -59,7 +77,7 @@ export function buildAlternatives(data) {
         if (!spec || !last || !isNum(last[1])) continue;
         alternatives.push({
             id: `wb:${series.id}`, voyage: spec.voyage, name: spec.name,
-            fob: last[1], kcal: spec.kcal, basis: spec.basis, asOf: last[0], priceKind: '세계은행 월평균 (FOB)',
+            fob: last[1], kcal: spec.kcal, basis: spec.basis, asOf: last[0], priceKind: '세계은행 (FOB)', nature: 'market_average',
             url: data.worldbank.source_url,
         });
     }
@@ -104,11 +122,16 @@ export function searchAlternatives(alternatives, input) {
         const days = voyage.nm / (24 * speed) + portDays;
         const freight = freightRate == null ? 0 : freightRate * voyage.nm / 1000;
         const perTonne = alt.fob + freight;
-        const gj = alt.kcal * KCAL_KG_TO_GJ_T;
+        // Per-GJ always on one basis: the chosen one for gj_*, NAR otherwise.
+        const target = compare === 'gj_gar' ? 'GAR' : 'NAR';
+        const heat = kcalOnBasis(alt.kcal, alt.basis, target);
+        const gj = heat.kcal * KCAL_KG_TO_GJ_T;
         const row = {
             ...alt, origin: voyage.origin, port: voyage.port, nm: voyage.nm, days,
             freight: freightRate == null ? null : freight, perTonne, total: perTonne * tonnes,
             perGj: perTonne / gj, energyGj: gj * tonnes,
+            compareBasis: target, compareKcal: heat.kcal, converted: heat.converted,
+            natureLabel: PRICE_NATURE[alt.nature]?.label || '', natureNote: PRICE_NATURE[alt.nature]?.note || '',
         };
         if (mode === 'depart') {
             row.eta = isoDay(depart + Math.ceil(days) * DAY_MS);
@@ -118,8 +141,6 @@ export function searchAlternatives(alternatives, input) {
             row.eta = isoDay(deadline);
             if (latest < today) row.excluded = `도착 기한까지 도달 불가 (최소 ${Math.ceil(days)}일 필요)`;
         }
-        if (!row.excluded && compare === 'gj_gar' && alt.basis !== 'GAR') row.excluded = `열량 기준이 ${alt.basis}라 GAR 비교에서 제외`;
-        if (!row.excluded && compare === 'gj_nar' && alt.basis !== 'NAR') row.excluded = `열량 기준이 ${alt.basis}라 NAR 비교에서 제외`;
         return row;
     });
 
@@ -188,12 +209,12 @@ function resultHtml(result, compare, mode) {
             ? `도착 예정 ${dayLabel(row.eta)}`
             : `늦어도 ${dayLabel(row.latestDepart)} 출항`;
         return `<li class="cqs-alt${isBest ? ' is-best' : ''}">
-            <div class="cqs-alt-head"><b>대안 ${row.rank}</b>${isBest ? '<span class="cqs-badge">최적</span>' : ''}</div>
+            <div class="cqs-alt-head"><b>대안 ${row.rank}</b><span>${natureTag(row)}${isBest ? ' <span class="cqs-badge">최적</span>' : ''}</span></div>
             <div class="cqs-alt-name">${esc(row.name)}</div>
             <div class="cqs-alt-grid">
                 <span>톤당</span><strong>${money(row.perTonne)}${freightIncluded ? '' : ' <small>(FOB)</small>'}</strong>
                 <span>총액</span><strong>${money(row.total)}</strong>
-                <span>열량당</span><strong>$${fmt(row.perGj, 2)}/GJ <small>${esc(row.basis)} ${fmt(row.kcal)}kcal</small></strong>
+                <span>열량당</span><strong>$${fmt(row.perGj, 2)}/GJ <small>${heatLabel(row)}</small></strong>
                 <span>배송</span><strong>${fmt(row.days, 1)}일 · ${when}</strong>
             </div>
             <div class="cqs-alt-note">${esc(row.port)}→광양 ${fmt(row.nm)}해리${row.freight == null ? '' : ` · 운임 ${money(row.freight)}/톤`} · ${esc(row.priceKind)} ${esc(row.asOf)}</div>
@@ -202,10 +223,34 @@ function resultHtml(result, compare, mode) {
     return `
         <p class="cqs-summary">비교조건 <b>${esc(COMPARE[compare])}</b> 기준 최적: <b class="cqs-green">${esc(best.name)}</b></p>
         <ol class="cqs-alts">${cards}</ol>
+        ${rankingTable(ranked, compare)}
+        ${ranked.some((row) => row.converted) ? `<p class="cqs-note">열량 기준이 다른 대안은 ${GAR_NAR_GAP_KCAL}kcal/kg 차이로 <b>근사 환산</b>했습니다(GAR − ${GAR_NAR_GAP_KCAL} ≈ NAR). 수분이 많은 저열량탄은 실제 차이가 더 클 수 있어, 계약 전 성적서의 NAR로 확인하세요.</p>` : ''}
+        ${ranked.some((row) => row.nature === 'government_reference') ? '<p class="cqs-note"><b>정부 기준가</b>(인도네시아 HBA)는 로열티 산정용 가격이라 실거래가보다 낮을 수 있습니다. <b>시장 월평균</b>(세계은행)과 같은 성격의 숫자가 아니므로 순위 차이를 그대로 실제 가격 차이로 보지 마세요.</p>' : ''}
         ${compare === 'landed' ? '<p class="cqs-note">톤당 비교는 열량 차이를 반영하지 않아 저열량탄이 앞서기 쉽습니다. 연료 가치는 열량당 단가로 비교하세요.</p>' : ''}
-        ${ranked.length > 3 ? `<p class="cqs-note">그 밖에 조건을 만족하는 대안 ${ranked.length - 3}개는 순위 밖입니다.</p>` : ''}
         ${excludedHtml(excluded)}
         <p class="cqs-note">가격은 공개 기준가(FOB)이며 실제 견적이 아닙니다. ${freightIncluded ? '운임은 입력한 1,000해리당 단가 × 항로 거리로 단순 가정했습니다.' : '운임이 빠져 있어 먼 산지가 실제보다 유리하게 보일 수 있습니다.'} 석탄 선물 가격은 무료 출처가 없어 포함하지 않았습니다. 배송일 = 항로 거리 ÷ (24 × 선속) + 항만 작업·대기일.</p>`;
+}
+
+function natureTag(row) {
+    if (!row.natureLabel) return '';
+    const cls = row.nature === 'government_reference' ? 'is-gov' : 'is-market';
+    return `<span class="cqs-nature ${cls}" title="${esc(row.natureNote)}">${esc(row.natureLabel)}</span>`;
+}
+
+function heatLabel(row) {
+    const own = `${esc(row.basis)} ${fmt(row.kcal)}kcal`;
+    return row.converted ? `${own} → ${esc(row.compareBasis)} 약 ${fmt(row.compareKcal)} (근사 환산)` : own;
+}
+
+// Every alternative that met the conditions, same-country grades included.
+function rankingTable(ranked, compare) {
+    if (ranked.length <= 1) return '';
+    const value = (row) => (compare === 'landed' ? `${money(row.perTonne)}/톤`
+        : compare === 'fastest' ? `${fmt(row.days, 1)}일` : `$${fmt(row.perGj, 2)}/GJ`);
+    return `<details class="cqs-ranking" open><summary>전체 순위 ${ranked.length}개 (같은 나라 등급 포함)</summary>
+        <table><tbody>${ranked.map((row) => `<tr class="${row.rank === 1 ? 'is-best' : ''}">
+            <td>${row.rank}</td><td>${esc(row.name)} ${natureTag(row)}${row.converted ? ' <small>근사 환산</small>' : ''}</td><td>${value(row)}</td>
+        </tr>`).join('')}</tbody></table></details>`;
 }
 
 function excludedHtml(excluded) {
@@ -237,6 +282,15 @@ const styles = `
     [data-coal-quick-search] .cqs-summary { margin: 10px 0 0; font-size: 13px; color: #cbd5e1; }
     [data-coal-quick-search] .cqs-error { color: #fca5a5; font-size: 13px; margin-top: 8px; }
     [data-coal-quick-search] .cqs-excluded { margin-top: 8px; font-size: 12px; color: #94a3b8; }
+    [data-coal-quick-search] .cqs-nature { font-size: 10px; padding: 1px 6px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+    [data-coal-quick-search] .cqs-nature.is-gov { color: #fbbf24; border-color: rgba(251, 191, 36, 0.5); }
+    [data-coal-quick-search] .cqs-nature.is-market { color: #7dd3fc; border-color: rgba(125, 211, 252, 0.5); }
+    [data-coal-quick-search] .cqs-ranking { margin-top: 10px; font-size: 12px; color: #cbd5e1; }
+    [data-coal-quick-search] .cqs-ranking table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+    [data-coal-quick-search] .cqs-ranking td { padding: 4px; border-top: 1px solid #1e293b; vertical-align: top; }
+    [data-coal-quick-search] .cqs-ranking td:first-child { width: 1.5em; color: #64748b; }
+    [data-coal-quick-search] .cqs-ranking td:last-child { text-align: right; white-space: nowrap; }
+    [data-coal-quick-search] .cqs-ranking tr.is-best td { color: #86efac; font-weight: 600; }
 `;
 
 const DATA_URL = '/public/data/coal_prices_v1.json';
