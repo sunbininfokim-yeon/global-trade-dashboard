@@ -1,8 +1,8 @@
 {
   "schema_version": "us-kr-direction-display-v1",
-  "status": "unavailable",
+  "status": "research_preopen_forecast",
   "target_date": "2026-12-03",
-  "generated_at": "2026-12-02T21:33:45.392537+00:00",
+  "generated_at": "2026-12-02T21:35:33.699080+00:00",
   "KR_source_date": "2026-12-02",
   "US_source_date": "2026-12-02",
   "forecast_cutoff_KST": "2026-12-03T08:30:00+09:00",
@@ -30,18 +30,114 @@
     "flat_probability": "not estimated; do not interpret binary complements as a three-class forecast",
     "reference_only": "recent base rate only; probabilities are not a model direction signal"
   },
-  "cards": [],
+  "cards": [
+    {
+      "ticker": "005930",
+      "label_ko": "삼성전자",
+      "scores": {
+        "opening_up": {
+          "probability": 0.40293199091728304,
+          "score_0_100": 40.293199091728304,
+          "direction": "DOWN",
+          "information_state": "model_score_with_calibration",
+          "up_probability": 0.40293199091728304,
+          "down_probability": 0.597068009082717
+        },
+        "closing_up": {
+          "probability": 0.4085452437098957,
+          "score_0_100": 40.85452437098957,
+          "direction": "DOWN",
+          "information_state": "model_score_with_calibration",
+          "up_probability": 0.4085452437098957,
+          "down_probability": 0.5914547562901042
+        },
+        "direction_persists": {
+          "probability": 0.7575757558441847,
+          "score_0_100": 75.75757558441848,
+          "direction": "REFERENCE_ONLY",
+          "information_state": "recent_base_rate_only"
+        },
+        "opening_extends": {
+          "probability": 0.49494951009868016,
+          "score_0_100": 49.49495100986802,
+          "direction": "REFERENCE_ONLY",
+          "information_state": "recent_base_rate_only"
+        }
+      }
+    },
+    {
+      "ticker": "000660",
+      "label_ko": "SK하이닉스",
+      "scores": {
+        "opening_up": {
+          "probability": 0.45086253568114276,
+          "score_0_100": 45.08625356811427,
+          "direction": "DOWN",
+          "information_state": "model_score_with_calibration",
+          "up_probability": 0.45086253568114276,
+          "down_probability": 0.5491374643188572
+        },
+        "closing_up": {
+          "probability": 0.5355624705010684,
+          "score_0_100": 53.55624705010684,
+          "direction": "UP",
+          "information_state": "model_score_with_calibration",
+          "up_probability": 0.5355624705010684,
+          "down_probability": 0.4644375294989316
+        },
+        "direction_persists": {
+          "probability": 0.676767676965397,
+          "score_0_100": 67.6767676965397,
+          "direction": "REFERENCE_ONLY",
+          "information_state": "recent_base_rate_only"
+        },
+        "opening_extends": {
+          "probability": 0.4848484818619135,
+          "score_0_100": 48.48484818619135,
+          "direction": "REFERENCE_ONLY",
+          "information_state": "recent_base_rate_only"
+        }
+      }
+    },
+    {
+      "ticker": "KOSPI",
+      "label_ko": "KOSPI",
+      "scores": {
+        "opening_up": {
+          "probability": 0.490233363083414,
+          "score_0_100": 49.0233363083414,
+          "direction": "DOWN",
+          "information_state": "model_score_with_calibration",
+          "up_probability": 0.490233363083414,
+          "down_probability": 0.5097666369165861
+        },
+        "closing_up": {
+          "probability": 0.5250479389596737,
+          "score_0_100": 52.504793895967374,
+          "direction": "UP",
+          "information_state": "model_score_with_calibration",
+          "up_probability": 0.5250479389596737,
+          "down_probability": 0.4749520610403263
+        },
+        "direction_persists": {
+          "probability": 0.7227723562163977,
+          "score_0_100": 72.27723562163976,
+          "direction": "REFERENCE_ONLY",
+          "information_state": "recent_base_rate_only"
+        },
+        "opening_extends": {
+          "probability": 0.5448776915469487,
+          "score_0_100": 54.48776915469487,
+          "direction": "EXTEND",
+          "information_state": "model_score_with_calibration"
+        }
+      }
+    }
+  ],
   "refresh": {
-    "status": "unavailable",
-    "checked_at": "2026-12-02T21:33:45.392537+00:00",
-    "reasons": [
-      "missing or invalid required source data"
-    ]
-  },
-  "last_available": {
-    "target_date": "2026-12-02",
-    "generated_at": "2026-12-01T23:40:53.556068+00:00",
-    "status": "retrospective_replay"
+    "status": "research_preopen_forecast",
+    "checked_at": "2026-12-02T21:35:33.699080+00:00",
+    "reasons": []
   },
   "factors": {
     "options": {
@@ -53,77 +149,77 @@
         "call_mean5",
         "put_mean5"
       ],
-      "status": "unavailable",
-      "as_of": null,
+      "status": "available",
+      "as_of": "2026-12-02",
       "expected_source_date": "2026-12-02",
-      "generated_at": "2026-12-02T21:33:45.743988+00:00",
+      "generated_at": "2026-12-02T21:35:34.198685+00:00",
       "cards": [
         {
           "ticker": "KOSPI",
-          "status": "unavailable",
-          "reason": "missing exact-session inputs",
+          "status": "available",
+          "reason": null,
           "scores": {
             "opening_up": {
-              "probability": null,
-              "up_probability": null,
-              "down_probability": null,
-              "score_0_100": null,
-              "information_state": "unavailable",
-              "direction": null
+              "probability": 0.5121951219525275,
+              "up_probability": 0.5121951219525275,
+              "down_probability": 0.4878048780474725,
+              "score_0_100": 51.21951219525275,
+              "information_state": "recent_base_rate_only",
+              "direction": "REFERENCE_ONLY"
             },
             "closing_up": {
-              "probability": null,
-              "up_probability": null,
-              "down_probability": null,
-              "score_0_100": null,
-              "information_state": "unavailable",
-              "direction": null
+              "probability": 0.5365853656019107,
+              "up_probability": 0.5365853656019107,
+              "down_probability": 0.4634146343980893,
+              "score_0_100": 53.658536560191074,
+              "information_state": "recent_base_rate_only",
+              "direction": "REFERENCE_ONLY"
             }
           }
         },
         {
           "ticker": "005930",
-          "status": "unavailable",
-          "reason": "missing exact-session inputs",
+          "status": "available",
+          "reason": null,
           "scores": {
             "opening_up": {
-              "probability": null,
-              "up_probability": null,
-              "down_probability": null,
-              "score_0_100": null,
-              "information_state": "unavailable",
-              "direction": null
+              "probability": 0.4714095922945035,
+              "up_probability": 0.4714095922945035,
+              "down_probability": 0.5285904077054965,
+              "score_0_100": 47.14095922945035,
+              "information_state": "model_score_with_calibration",
+              "direction": "DOWN"
             },
             "closing_up": {
-              "probability": null,
-              "up_probability": null,
-              "down_probability": null,
-              "score_0_100": null,
-              "information_state": "unavailable",
-              "direction": null
+              "probability": 0.4923751537951395,
+              "up_probability": 0.4923751537951395,
+              "down_probability": 0.5076248462048605,
+              "score_0_100": 49.23751537951395,
+              "information_state": "model_score_with_calibration",
+              "direction": "DOWN"
             }
           }
         },
         {
           "ticker": "000660",
-          "status": "unavailable",
-          "reason": "missing exact-session inputs",
+          "status": "available",
+          "reason": null,
           "scores": {
             "opening_up": {
-              "probability": null,
-              "up_probability": null,
-              "down_probability": null,
-              "score_0_100": null,
-              "information_state": "unavailable",
-              "direction": null
+              "probability": 0.5081967213166815,
+              "up_probability": 0.5081967213166815,
+              "down_probability": 0.4918032786833185,
+              "score_0_100": 50.81967213166815,
+              "information_state": "recent_base_rate_only",
+              "direction": "REFERENCE_ONLY"
             },
             "closing_up": {
-              "probability": null,
-              "up_probability": null,
-              "down_probability": null,
-              "score_0_100": null,
-              "information_state": "unavailable",
-              "direction": null
+              "probability": 0.5561671609831963,
+              "up_probability": 0.5561671609831963,
+              "down_probability": 0.4438328390168037,
+              "score_0_100": 55.61671609831963,
+              "information_state": "model_score_with_calibration",
+              "direction": "UP"
             }
           }
         }
@@ -242,7 +338,7 @@
       "status": "unavailable",
       "as_of": null,
       "expected_source_date": "2026-12-02",
-      "generated_at": "2026-12-02T21:33:45.743988+00:00",
+      "generated_at": "2026-12-02T21:35:34.198685+00:00",
       "cards": [
         {
           "ticker": "005930",
