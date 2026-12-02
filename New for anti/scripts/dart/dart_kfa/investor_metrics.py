@@ -53,6 +53,8 @@ ENGINE_KEYS = ("revenue", "op", "pretax_income", "parent_income", "total_income"
 # a fallback for cash-flow and provision lines whose ids vary by filer.
 EXTRA = {
     "eps": ("IS", ["ifrs-full_BasicEarningsLossPerShare"], []),
+    "sga": ("IS", ["dart_TotalSellingGeneralAdministrativeExpenses", "ifrs-full_SellingGeneralAndAdministrativeExpense"],
+            ["판매비와관리비", "판매비와 관리비", "판매비 및 관리비", "판매비및관리비"]),
     "gross_profit": ("IS", ["ifrs-full_GrossProfit"], []),
     "income_tax": ("IS", ["ifrs-full_IncomeTaxExpenseContinuingOperations", "ifrs-full_IncomeTaxExpense"], []),
     "retained_earnings": ("BS", ["ifrs-full_RetainedEarnings"], []),
@@ -731,8 +733,9 @@ def industry_metrics(series: dict, fy: int, kit: str | None) -> dict | None:
 
     trading_house    매출총이익률, 영업이익률, 지분법이익 ÷ 세전이익, 매출채권·재고 일수
     mining_smelting  감가·감모상각 ÷ 매출, 설비투자 ÷ 감가상각(재투자율), EBITDA 마진, 손상차손
+    food_beverage    매출총이익률, 판관비율, 영업이익률, EBITDA 마진, 재고일수, 설비투자/매출, 리스부채/EBITDA
     """
-    if kit not in ("trading_house", "mining_smelting"):
+    if kit not in ("trading_house", "mining_smelting", "food_beverage"):
         return None
     v = series["values"]
     years = [y for y in series["years"] if y <= fy][-5:]
@@ -740,7 +743,22 @@ def industry_metrics(series: dict, fy: int, kit: str | None) -> dict | None:
     for y in years:
         rev, op = _get(v, y, "revenue"), _get(v, y, "op")
         row = {}
-        if kit == "trading_house":
+        if kit == "food_beverage":
+            gp = _gross_profit(v, y)
+            sga = _get(v, y, "sga")
+            cogs = _get(v, y, "cogs")
+            if cogs is None and rev is not None and gp is not None:
+                cogs = rev - gp
+            da, capex = _da(v, y), _capex(v, y)
+            row["gross_margin"] = _div(gp, rev)
+            row["sga_ratio"] = _div(abs(sga) if sga is not None else None, rev)
+            row["op_margin"] = _div(op, rev)
+            row["ebitda_margin"] = _div(op + da, rev) if op is not None and da is not None else None
+            row["dio"] = _days(_get(v, y, "inventory"), _get(v, y - 1, "inventory"), cogs)
+            row["capex_to_sales"] = _div(abs(capex) if capex is not None else None, rev)
+            row["lease_to_ebitda"] = _div(_sum(_get(v, y, "lease_current"), _get(v, y, "lease_noncurrent")),
+                                          op + da if op is not None and da is not None and op + da > 0 else None)
+        elif kit == "trading_house":
             gp = _gross_profit(v, y)
             pre, em = _get(v, y, "pretax_income"), _get(v, y, "equity_method_income")
             row["gross_margin"] = _div(gp, rev)
@@ -764,6 +782,9 @@ def industry_metrics(series: dict, fy: int, kit: str | None) -> dict | None:
     if not hist:
         return None
     labels = {
+        "food_beverage": {"gross_margin": "매출총이익률", "sga_ratio": "판관비율 (판매비와관리비 ÷ 매출)", "op_margin": "영업이익률",
+                          "ebitda_margin": "EBITDA 마진", "dio": "재고 회전일수", "capex_to_sales": "설비투자 ÷ 매출",
+                          "lease_to_ebitda": "리스부채 ÷ EBITDA (매장 임차 부담)"},
         "trading_house": {"gross_margin": "매출총이익률", "op_margin": "영업이익률", "equity_method_share": "지분법이익 ÷ 세전이익",
                           "dso": "매출채권 회전일수", "dio": "재고 회전일수"},
         "mining_smelting": {"da_to_sales": "감가·감모상각 ÷ 매출", "capex_to_da": "설비투자 ÷ 감가상각 (재투자율)",
