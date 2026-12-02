@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-11-27T05:43:30+00:00",
+ "generated_at": "2026-12-02T15:16:12+00:00",
  "source_ko": "2026년 11월 USDA WASDE (PSD) · 국제곡물이사회(IGC) 시황 요약 · 날씨 리스크는 작황 모니터 생육 단계 판정",
  "crops": {
   "wheat": {
@@ -157,34 +157,20 @@
     {
      "kind": "weather",
      "country_ko": "호주",
-     "region_ko": "서호주 겨울작물",
-     "crop_ko": "밀(보리·카놀라 동일 작기)",
-     "season": "2026",
-     "stages_ko": [
-      "등숙"
-     ],
-     "reason": [
-      "가뭄 길어짐 · 최장 무강우 23일 (평년 16일)"
-     ],
-     "reference_only": false,
-     "text_ko": "호주 서호주 겨울작물: 등숙 불리"
-    },
-    {
-     "kind": "weather",
-     "country_ko": "호주",
      "region_ko": "빅토리아 겨울작물",
      "crop_ko": "밀(보리·카놀라 동일 작기)",
      "season": "2026/27",
      "stages_ko": [
       "파종",
-      "출수·개화"
+      "출수·개화",
+      "수확"
      ],
      "reason": [
       "과습·파종 지연 위험 · 강수량 141mm (평년 89mm)",
       "가뭄 길어짐 · 최장 무강우 19일 (평년 13일)"
      ],
      "reference_only": false,
-     "text_ko": "호주 빅토리아 겨울작물: 파종·출수·개화 불리"
+     "text_ko": "호주 빅토리아 겨울작물: 파종·출수·개화·수확 불리"
     },
     {
      "kind": "weather",
@@ -205,8 +191,8 @@
     }
    ],
    "weather_tally": {
-    "unfavorable": 3,
-    "neutral": 14,
+    "unfavorable": 2,
+    "neutral": 15,
     "favorable": 0
    },
    "price_check": {
@@ -705,8 +691,8 @@
         "key": "wa_wheat",
         "region_ko": "서호주 겨울작물",
         "season": "2026",
-        "verdict": "unfavorable",
-        "verdict_ko": "불리",
+        "verdict": "neutral",
+        "verdict_ko": "중립",
         "reference_only": false,
         "harvested": false
        },
@@ -757,7 +743,7 @@
       "regions": []
      }
     ],
-    "exposed_pct": 22.7,
+    "exposed_pct": 11.3,
     "covered_pct": 97.1,
     "source_ko": "UN Comtrade 수출국 신고(한국행 수출) 2025.09~2026.08 (HS 1001, 순중량, 한국 월간 신고가 아직 없음) · 변화는 2025년 한국 연간 수입 대비 · 주요 수출국 12곳만 집계"
    },
@@ -1513,8 +1499,8 @@
         "key": "russia_corn_south",
         "region_ko": "남부 옥수수 (크라스노다르)",
         "season": "2026",
-        "verdict": "neutral",
-        "verdict_ko": "중립",
+        "verdict": "favorable",
+        "verdict_ko": "유리",
         "reference_only": false,
         "harvested": true
        },
@@ -1676,10 +1662,28 @@
      "share_pct": 1.8
     }
    ],
-   "risks": [],
+   "risks": [
+    {
+     "kind": "weather",
+     "country_ko": "아르헨티나",
+     "region_ko": "팜파스 (대두)",
+     "crop_ko": "대두(1기작)",
+     "season": "2026/27",
+     "stages_ko": [
+      "파종",
+      "출아·영양생장"
+     ],
+     "reason": [
+      "파종기 건조 · 강수량 86mm (평년 168mm)",
+      "생육기 수분 부족 · 강수량 61mm (평년 134mm)"
+     ],
+     "reference_only": false,
+     "text_ko": "아르헨티나 팜파스 (대두): 파종·출아·영양생장 불리"
+    }
+   ],
    "weather_tally": {
-    "unfavorable": 0,
-    "neutral": 8,
+    "unfavorable": 1,
+    "neutral": 7,
     "favorable": 0
    },
    "price_check": {
@@ -3220,8 +3224,8 @@
    ],
    "weather_tally": {
     "unfavorable": 1,
-    "neutral": 2,
-    "favorable": 2
+    "neutral": 1,
+    "favorable": 3
    },
    "price_check": {
     "price": "IMF PCOFFOTMUSDM (FRED), marketing-year average from month 10",
@@ -3577,8 +3581,8 @@
    "risks": [],
    "weather_tally": {
     "unfavorable": 0,
-    "neutral": 3,
-    "favorable": 1
+    "neutral": 4,
+    "favorable": 0
    },
    "price_check": {
     "price": "IMF PRICENPQUSDM (FRED), marketing-year average from month 1",
