@@ -298,7 +298,8 @@ def regulatory_from_reports(reports, *, kind: str, subtype: str | None = None):
 def regulatory_kind(entity_class: str | None, name: str | None):
     """Which table to look for, from the engine's entity class and the name."""
     name = name or ""
-    if entity_class == "insurance" or re.search(r"생명|화재|손해보험|해상|보험", name):
+    # '생명' alone is not an insurer: 코오롱·HLB·제이더블유생명과학 are drug makers.
+    if entity_class == "insurance" or re.search(r"보험|생명(?!과학|공학|바이오|자원)|화재해상|해상화재", name):
         return "kics", None
     if entity_class == "bank" or re.search(r"은행|금융지주", name):
         return "basel", None

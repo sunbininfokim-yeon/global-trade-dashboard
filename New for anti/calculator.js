@@ -43,9 +43,10 @@ const krxLoadFilers = async () => {
     KRX_FILERS = [
         ...Object.entries((doc && doc.index) || {})
             .map(([code, row]) => ({
-                id: `krx:${code}`, name_ko: (row || [])[1] || code,
+                // row = [corp_code, DART name, current market name when it differs]
+                id: `krx:${code}`, name_ko: (row || [])[2] || (row || [])[1] || code,
                 yahoo: code, asset_class: 'equity',
-                aliases: KRX_NAME_ALIASES[code] || [],
+                aliases: [...((row || [])[2] ? [row[1]] : []), ...(KRX_NAME_ALIASES[code] || [])],
             })),
         ...Object.entries((unlisted && unlisted.index) || {})
             .map(([corp, row]) => ({
