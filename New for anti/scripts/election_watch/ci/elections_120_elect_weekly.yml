@@ -1,0 +1,60 @@
+# COPY this file to the repo root as:
+#   .github/workflows/elections_120_elect_weekly.yml
+# Cursor/codex branches cannot land that path (ownership_guard). Claude owns
+# .github/workflows/**. See HANDOFF_CLAUDE_ELECTIONS_120_ELECT.md.
+#
+# Remove this workflow after 2027-01-03: the 120th Congress convenes, the sitting
+# roster is rebuilt from congress.gov and usa_congress_120_elect.json is archival.
+name: Weekly USA 120th Congress members-elect check
+
+on:
+  schedule:
+    # Mondays 01:00 UTC (10:00 KST).
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+
+jobs:
+  check-usa-120-elect:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Extractor tests
+        working-directory: New for anti/scripts/election_watch
+        run: python -m unittest tests.test_extract_usa_congress_120_elect -v
+
+      - name: Re-validate, re-check certification URLs, rebuild board
+        working-directory: New for anti/scripts/election_watch
+        run: bash ci/run_usa_120_elect_weekly.sh
+
+      - name: Report stale seats and overdue certifications
+        working-directory: New for anti/scripts/election_watch
+        run: |
+          python - <<'EOF'
+          import json
+          d = json.load(open("config/extracted/usa_congress_120_elect.json"))
+          s = d["summary"]
+          print("feed_collected_at:", s["feed_collected_at"], "feed_stale:", s["feed_stale"])
+          print("stale_seats:", s["stale_seats"])
+          print("certification_overdue:", [r["state"] for r in s["certification_overdue"]])
+          for w in d["validation"]["warnings"]:
+              print("::warning::" + w)
+          EOF
+
+      - name: Commit extracted file and public board
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            "New for anti/scripts/election_watch/config/extracted/usa_congress_120_elect.json" \
+            "New for anti/public/data/elections_board_v1.json"
+          git commit -m "chore: weekly USA 120th members-elect re-validation" || exit 0
+          git push
