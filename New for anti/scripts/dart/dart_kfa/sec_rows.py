@@ -300,7 +300,7 @@ SIC_KITS = [
     ((3711, 3716), "automotive"), ((2911, 2911), "refining_energy"), ((1311, 1389), "refining_energy"),
     ((4911, 4991), "utilities"), ((4812, 4899), "telecom"), ((4512, 4522), "airlines"),
     ((3720, 3729), "aerospace_defense"), ((3760, 3769), "aerospace_defense"), ((3812, 3812), "aerospace_defense"),
-    ((2800, 2899), "chemicals"), ((3310, 3399), "steel_metals"), ((2000, 2111), "food_beverage"),
+    ((2800, 2899), "chemicals"), ((3310, 3399), "steel_metals"), ((2000, 2111), "food_beverage"), ((5810, 5813), "food_beverage"),
     ((5961, 5961), "retail_mixed"), ((5200, 5999), "retail_wholesale"), ((5000, 5199), "retail_wholesale"),
     ((1500, 1799), "construction"), ((4400, 4499), "shipping"), ((3500, 3569), "machinery"), ((3580, 3599), "machinery"),
     ((3600, 3659), "electrical_battery"), ((3690, 3699), "electrical_battery"), ((7810, 7841), "media_entertainment"),

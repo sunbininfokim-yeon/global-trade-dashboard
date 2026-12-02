@@ -126,6 +126,12 @@ const pecrCard = (snap, key) => {
     const alt = PECR_FALLBACK[key] && cards[PECR_FALLBACK[key]];
     if (strict && strict.value !== null && strict.value !== undefined) return { ...strict, key, basis: 'strict' };
     if (alt && alt.value !== null && alt.value !== undefined) return { ...alt, key, basis: 'reported' };
+    // 엔진 계산 (dart_kfa/card_fill.py): the standard approximation, with its parts
+    const fill = snap?.card_fill?.[key];
+    if (fill && Number.isFinite(fill.value)) {
+        return { ...(strict || {}), key, basis: 'computed', value: fill.value, reason: null, definition: fill.definition,
+            strict_reason: strict?.reason, parts: (fill.parts || []).map((x) => ({ input: 'fill', label: x.label, value: x.value, days: x.days })) };
+    }
     return strict ? { ...strict, key, basis: 'strict' } : null;
 };
 
@@ -134,7 +140,9 @@ const pecrCardHtml = (snap, key) => {
     const [label, fmt, plain] = PECR_META[key] || [key, 'x', ''];
     if (!card) return '';
     const badge = card.basis === 'reported'
-        ? '<span class="pecr-badge" title="주석 검토값이 없어 공시 재무제표 계정으로 계산했습니다">공시계정 기준</span>' : '';
+        ? '<span class="pecr-badge" title="주석 검토값이 없어 공시 재무제표 계정으로 계산했습니다">공시계정 기준</span>'
+        : card.basis === 'computed'
+            ? `<span class="pecr-badge pecr-badge-calc" title="${finEsc(card.definition || '')}">엔진 계산</span>` : '';
     const date = key === 'market_cap' && card.market_date ? ` · ${finEsc(card.market_date)} 기준` : '';
     return `
         <div class="fin-card pecr-card co-clickable${card.value === null || card.value === undefined ? ' pecr-empty' : ''}" data-pecr-detail="${finEsc(key)}" title="클릭: 계산 근거와 분기별 변화">
@@ -527,15 +535,15 @@ const pecrLoadPeers = async (snap) => {
 };
 
 // --- 업종 핵심 지표 (investor_metrics.industry; 종합상사 / 광업·제련) ---------
-const KIT_TITLE = { trading_house: '종합상사', mining_smelting: '광업·비철 제련', conglomerate: '복합기업' };
-const KIT_FMT = { dso: 'days', dio: 'days', impairment: 'money' };
+const KIT_TITLE = { trading_house: '종합상사', mining_smelting: '광업·비철 제련', conglomerate: '복합기업', food_beverage: '음식료·외식 (F&B)' };
+const KIT_FMT = { dso: 'days', dio: 'days', impairment: 'money', lease_to_ebitda: 'x' };
 const kitIndustryHtml = (snap) => {
     const ind = snap.investor_metrics?.industry;
     if (!ind || !ind.history) return '';
     const years = Object.keys(ind.history).sort().slice(-5);
     const keys = Object.keys(ind.labels).filter((k) => years.some((y) => Number.isFinite(ind.history[y][k])));
     const f = (k, v) => (!Number.isFinite(v) ? '—' : KIT_FMT[k] === 'days' ? `${Math.round(v)}일`
-        : KIT_FMT[k] === 'money' ? pecrNum(v) : `${(v * 100).toFixed(1)}%`);
+        : KIT_FMT[k] === 'money' ? pecrNum(v) : KIT_FMT[k] === 'x' ? `${v.toFixed(2)}배` : `${(v * 100).toFixed(1)}%`);
     let extra = '';
     if (ind.kit === 'trading_house') {
         const seg = (snap.segments?.breakdowns || []).find((b) => b.kind === 'segment' && b.has_operating_income);
@@ -560,6 +568,7 @@ const kitIndustryHtml = (snap) => {
     const plain = {
         trading_house: '박마진 사업이라 매출보다 매출총이익률·이익 구성을, 무역금융 때문에 운전자본 일수를 봅니다. 지분법이익 비중이 크면 자원 투자 실적이 이익을 좌우합니다.',
         mining_smelting: '재투자율(설비투자 ÷ 감가상각)이 100%를 밑돌면 광산·설비가 닳는 속도보다 덜 투자하는 중입니다. EBITDA 마진은 원자재 가격에 따라 크게 출렁이니 여러 해를 함께 보세요.',
+        food_beverage: '곡물·당·유지 가격이 오르면 판가 인상까지 시차가 있어 매출총이익률이 먼저 꺾입니다. 판관비율(광고·판촉·물류)이 이익률을 가르고, 외식·프랜차이즈는 매장 임차(리스부채)가 사실상의 차입입니다. 분기 실적은 아래 "분기 실적 — 계절성"에서 같은 분기끼리 비교하세요.',
     }[ind.kit];
     return `<section class="pecr-section"><h3>업종 핵심 지표 — ${finEsc(KIT_TITLE[ind.kit] || ind.kit)}</h3>
         <div class="co-table-wrap"><table class="co-table pecr-table">
@@ -772,9 +781,58 @@ const invPct = (m, d = 1) => (m && Number.isFinite(m.value) ? `${(m.value * 100)
 const invX = (v, d = 2) => (Number.isFinite(v) ? `${v.toFixed(d)}` : '—');
 const invZone = { safe: ['pecr-sig-off', '안전'], grey: ['', '회색'], distress: ['pecr-sig-on', '부실 위험'] };
 
+// --- 자회사별 실적 (snapshot.subsidiaries; dart_kfa/subsidiaries.py) ----------
+const subsidiariesHtml = (snap) => {
+    const sub = snap.subsidiaries;
+    const g = snap.group;
+    if (!sub && !g) return '';
+    const rows = (sub?.rows || []).filter((r) => Number.isFinite(r.revenue) || Number.isFinite(r.net_income));
+    const shown = rows.slice(0, 25);
+    const pct = (v, sign) => (Number.isFinite(v) ? `${sign && v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%` : '—');
+    const fy = String(sub?.period_end || '').slice(0, 4);
+    const groupLine = g ? `<p class="fin-note"><b>기업집단: ${finEsc(g.name)}</b> — 계열회사 ${finEsc(String((g.listed || 0) + (g.unlisted || 0)))}개
+        (상장 ${finEsc(String(g.listed ?? '—'))} · 비상장 ${finEsc(String(g.unlisted ?? '—'))}). 회사가 사업보고서 "계열회사 등에 관한 사항"에 스스로 밝힌 집단명입니다.
+        ${(g.members || []).length ? `<br>${(g.members || []).slice(0, 30).map((m) => `${finEsc(m.name)}${m.listed ? ' <span class="pecr-badge">상장</span>' : ''}`).join(' · ')}${g.members.length > 30 ? ` 외 ${g.members.length - 30}개` : ''}` : ''}</p>` : '';
+    if (!shown.length) {
+        return `<section class="pecr-section"><h3>계열회사</h3>${groupLine}
+            <p class="fin-note">연결주석에 종속기업 요약재무정보 표가 없거나(순수지주가 자회사를 지분법으로만 반영 등) 형식을 읽지 못했습니다.</p></section>`;
+    }
+    return `<section class="pecr-section"><h3>자회사별 실적 — 종속기업 요약재무정보 (FY${finEsc(fy)})</h3>
+        ${groupLine}
+        <div class="co-table-wrap"><table class="co-table pecr-table">
+            <thead><tr><th>자회사</th><th>업종</th><th>지분율</th><th>매출</th><th>전년비</th><th>순이익</th><th>순이익률</th><th>자산</th><th>자본</th></tr></thead>
+            <tbody>${shown.map((r) => `<tr><td>${finEsc(r.name)}</td><td class="fin-note">${finEsc(r.business || '')}</td>
+                <td class="pecr-num">${Number.isFinite(r.ownership) ? `${(r.ownership * 100).toFixed(1)}%` : '—'}</td>
+                <td class="pecr-num">${pecrNum(r.revenue)}</td><td class="pecr-num">${Math.abs(r.revenue_yoy) > 9.99 ? '<span class="fin-note">전년 미미</span>' : pct(r.revenue_yoy, true)}</td>
+                <td class="pecr-num">${pecrNum(r.net_income)}</td><td class="pecr-num">${pct(r.net_margin)}</td>
+                <td class="pecr-num">${pecrNum(r.assets)}</td><td class="pecr-num">${pecrNum(r.equity)}</td></tr>`).join('')}</tbody>
+        </table></div>
+        <p class="fin-note">${finEsc(sub.basis || '')} ${rows.length > shown.length ? `매출 상위 ${shown.length}개만 표시(전체 ${rows.length}개). ` : ''}
+            지분율은 공시된 소유지분율(직접 보유회사 기준). 출처: FY${finEsc(fy)} 사업보고서 연결재무제표 주석(접수 ${finEsc(sub.receipt || '—')}).</p>
+    </section>`;
+};
+
+// --- 분기 실적 — 계절성 (snapshot.quarterly.grid; dart_kfa/quarterly.py quarter_grid) ---
+const seasonHtml = (snap) => {
+    const g = snap.quarterly?.grid;
+    if (!g || typeof finSeasonBars !== 'function') return '';
+    const toPts = (k) => Object.entries(g.quarters[k] || {}).flatMap(([y, qs]) => qs.map((v, i) => ({ period: `${y}Q${i + 1}`, value: v })))
+        .filter((p) => Number.isFinite(p.value));
+    const blocks = ['revenue', 'op'].map((k) => {
+        const pts = toPts(k);
+        if (pts.length < 4) return '';
+        return `<p class="pecr-q-title">${finEsc(g.labels[k])} — 분기별, 연도 비교</p>${finSeasonBars(pts, (v) => pecrNum(v))}`;
+    }).join('');
+    if (!blocks) return '';
+    return `<section class="pecr-section"><h3>분기 실적 — 계절성 (최근 5년)</h3>${blocks}
+        <p class="fin-note">${finEsc(g.basis || '')}</p></section>`;
+};
+
 const invGrowthHtml = (inv, live) => {
     const g = inv.growth || {};
-    const years = (inv.years || []).slice(-5);
+    // the last five fiscal years as a contiguous run: a missing year shows as —, not skipped
+    const lastY = Math.max(...(inv.years || []).map(Number).filter(Number.isFinite));
+    const years = Number.isFinite(lastY) ? [4, 3, 2, 1, 0].map((d) => lastY - d).filter((y) => y >= Math.min(...(inv.years || []).map(Number))) : [];
     const keys = ['revenue', 'op', 'parent_income', 'eps'].filter((k) => g[k] && !(inv.financial && (k === 'revenue' || k === 'op')));
     const cell = (k, y) => { const v = g[k].history?.[y]; return k === 'eps' ? pecrPx(v) : pecrNum(v); };
     const eps = g.eps?.cagr_3y?.value;
@@ -917,7 +975,7 @@ const invMetricsView = (snap) => {
     const inv = snap.investor_metrics;
     if (!inv) return '<p class="fin-note">이 스냅샷에는 투자지표가 아직 없습니다. 다음 엔진 재생성 때 채워집니다.</p>';
     const live = pecrLive(snap);
-    return conglomerateHtml(snap) + (snap.pe_cr?.industry === 'financial' ? pecrRegulatory(snap) : '') + financialKpisHtml(snap) + kitIndustryHtml(snap) + segmentsHtml(snap) + backlogHtml(snap) + invGrowthHtml(inv, live) + invReturnsHtml(inv) + invQualityHtml(inv) + noteItemsHtml(snap) + invScoresHtml(inv, live) + invShareholderHtml(inv, live)
+    return conglomerateHtml(snap) + (snap.pe_cr?.industry === 'financial' ? pecrRegulatory(snap) : '') + financialKpisHtml(snap) + kitIndustryHtml(snap) + segmentsHtml(snap) + subsidiariesHtml(snap) + backlogHtml(snap) + invGrowthHtml(inv, live) + seasonHtml(snap) + (snap.pe_cr?.industry === 'financial' ? '' : liquidityHtml(snap)) + invReturnsHtml(inv) + invQualityHtml(inv) + noteItemsHtml(snap) + invScoresHtml(inv, live) + invShareholderHtml(inv, live)
         + `<p class="fin-note">재무제표: OpenDART 사업보고서 FY${(inv.years || [])[0] || ''}~FY${inv.fiscal_year} ${snap.fs_div === 'OFS' ? '별도' : '연결'}.
             배당: 사업보고서 배당에 관한 사항. 자기주식: 자기주식 취득 및 처분 현황. 시세가 필요한 값(PEG, 시가 Z, 수익률)은 일별 시가총액으로 계산합니다.</p>`;
 };
@@ -959,6 +1017,33 @@ const invFccrHtml = (snap) => {
 
 // --- 1년 내 만기 차입금 · 만기 구간 · PF 보증 (snapshot.liquidity) ------------
 const LADDER_ORDER = ['borrowings', 'bonds', 'lease', 'contingent', 'financial_liabilities'];
+// 종류 × 만기: 재무상태표 유동(1년 내)/비유동(1년 초과) per debt type, plus the
+// XBRL contractual buckets for that type when the 유동성위험 note has them.
+const debtMatrixHtml = (L) => {
+    const cols = [L.matrix, L.matrix_latest].filter(Boolean);
+    if (!cols.length) return '';
+    const m = L.matrix || L.matrix_latest;
+    const classes = [...new Set(cols.flatMap((c) => c.rows.map((r) => r.class)))];
+    const row = (c, k) => c.rows.find((r) => r.class === k);
+    const pct = (v) => (Number.isFinite(v) ? `${(v * 100).toFixed(0)}%` : '—');
+    const buckets = (L.matrix?.rows || []).filter((r) => r.buckets?.length);
+    const bucketNames = [...new Set(buckets.flatMap((r) => r.buckets.map((b) => b.bucket)))];
+    return `<p class="pecr-q-title">종류별 · 만기별 이자부 부채</p>
+        <div class="co-table-wrap"><table class="co-table pecr-table">
+            <thead><tr><th>종류</th>${cols.map((c) => `<th>1년 내<br><span class="fin-note">${finEsc(c.period_end || '')}</span></th><th>1년 초과</th><th>1년 내 비중</th>`).join('')}</tr></thead>
+            <tbody>${classes.map((k) => `<tr><td>${finEsc((row(m, k) || row(cols[cols.length - 1], k)).label)}</td>${cols.map((c) => {
+                const r = row(c, k);
+                return r ? `<td class="pecr-num"><b>${pecrNum(r.within_1y)}</b></td><td class="pecr-num">${pecrNum(r.beyond_1y)}</td><td class="pecr-num">${pct(r.within_share)}</td>`
+                    : '<td>—</td><td>—</td><td>—</td>';
+            }).join('')}</tr>`).join('')}
+            <tr class="pecr-median"><td>합계</td>${cols.map((c) => `<td class="pecr-num"><b>${pecrNum(c.within_1y)}</b></td><td class="pecr-num">${pecrNum(c.beyond_1y)}</td><td class="pecr-num">${pct(c.within_share)}</td>`).join('')}</tr>
+            </tbody></table></div>
+        ${buckets.length ? `<div class="co-table-wrap"><table class="co-table pecr-table">
+            <thead><tr><th>종류 (계약 만기, ${finEsc(m.period_end || '')})</th>${bucketNames.map((b) => `<th>${finEsc(b)}</th>`).join('')}</tr></thead>
+            <tbody>${buckets.map((r) => `<tr><td>${finEsc(r.label)}</td>${bucketNames.map((b) => `<td class="pecr-num">${pecrNum(r.buckets.find((x) => x.bucket === b)?.value)}</td>`).join('')}</tr>`).join('')}</tbody>
+            </table></div>` : ''}
+        <p class="fin-note">${finEsc(m.basis || '')}${buckets.length ? ' 세부 구간은 이자를 포함한 할인 전 금액이라 장부금액보다 큽니다.' : ' 이 회사는 주석에 종류별 세부 만기 구간을 태그하지 않아 1년 내/초과만 표시합니다.'}</p>`;
+};
 const liquidityHtml = (snap) => {
     const L = snap.liquidity;
     if (!L || !(L.fy || L.latest)) return '';
@@ -968,7 +1053,9 @@ const liquidityHtml = (snap) => {
     const val = (c, k) => c.parts.find((x) => x.key === k)?.value;
     const ratio = (v, d = 2) => (Number.isFinite(v) ? `${v.toFixed(d)}배` : '—');
     const lad = L.ladders || {};
-    const ladders = LADDER_ORDER.filter((k) => lad[k]).map((k) => {
+    // classes already shown with buckets in the 종류×만기 table are not repeated here
+    const inMatrix = new Set((L.matrix?.rows || []).filter((r) => r.buckets?.length).map((r) => r.class));
+    const ladders = LADDER_ORDER.filter((k) => lad[k] && !inMatrix.has(k)).map((k) => {
         const x = lad[k];
         return `<tr><td>${finEsc(x.label)}${x.partial ? ' <span class="pecr-badge">일부(자회사 표)</span>' : ''}</td>
             <td>${x.buckets.map((b) => `${finEsc(b.bucket)} <b>${pecrNum(b.value)}</b>`).join(' · ')}</td></tr>`;
@@ -984,6 +1071,7 @@ const liquidityHtml = (snap) => {
             ${Number.isFinite(L.fy?.to_ebitda) ? `<tr><td>만기 차입 ÷ EBITDA</td><td class="pecr-num">${ratio(L.fy.to_ebitda, 1)}</td>${L.latest ? '<td></td>' : ''}</tr>` : ''}
         </tbody></table></div>
         <p class="fin-note">유동부채 전체가 아니라 이자가 붙는 차입만 셉니다(매입채무·미지급금·선수금 같은 영업부채 제외). 현금 배수가 1 미만이면 1년 안에 차환하거나 영업현금으로 갚아야 합니다.</p>
+        ${debtMatrixHtml(L)}
         ${ladders ? `<div class="co-table-wrap"><table class="co-table pecr-table"><thead><tr><th>만기 구간 (${finEsc(L.ladders.period_end || '')})</th><th>금액</th></tr></thead>
             <tbody>${ladders}</tbody></table></div><p class="fin-note">${finEsc(L.ladders.basis || '')}</p>` : ''}
         ${pf ? `<p class="fin-note"><b>PF·보증 우발채무</b>: 1년 내 ${pecrNum(pf.within_1y)} — 재무상태표 차입금에는 없지만 시행사가 못 갚으면 떠안는 금액입니다.</p>` : ''}
@@ -1120,9 +1208,10 @@ const pecrDetailHtml = (snap, key) => {
     const card = pecrCard(snap, key) || snap.pe_cr?.cards?.[key];
     if (!card) return '';
     const [label, fmt, plain] = PECR_META[key] || [key, 'x', ''];
-    return `<div class="pecr-detail"><p class="pecr-q-title">${finEsc(label)} = ${pecrFmt(fmt, card.value)}${card.basis === 'reported' ? ' <span class="pecr-badge">공시계정 기준</span>' : ''}</p>
+    return `<div class="pecr-detail"><p class="pecr-q-title">${finEsc(label)} = ${pecrFmt(fmt, card.value)}${card.basis === 'reported' ? ' <span class="pecr-badge">공시계정 기준</span>' : card.basis === 'computed' ? ' <span class="pecr-badge pecr-badge-calc">엔진 계산</span>' : ''}</p>
         <p class="fin-note">${finEsc(plain)}${card.definition ? ` <span class="pecr-reason">(엔진 정의: ${finEsc(card.definition)})</span>` : ''}
-            ${card.reason ? ` · 값이 없는 이유: ${finEsc(pecrReason(card.reason))}` : ''}</p>
+            ${card.reason ? ` · 값이 없는 이유: ${finEsc(pecrReason(card.reason))}` : ''}
+            ${card.basis === 'computed' ? ` · 엄격 정의 값이 없는 이유: ${finEsc(pecrReason(card.strict_reason))}. 그래서 위 근사식으로 계산했습니다.` : ''}</p>
         ${pecrPartsHtml(snap, card)}
         ${pecrQuarterHtml(snap, Q_FOR_CARD[key])}</div>`;
 };
