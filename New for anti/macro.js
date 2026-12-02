@@ -3843,6 +3843,76 @@ const mmCbDiffsHtml = (cb) => (cb.statement_diffs || []).map((d) => `
         <p class="mm-quality-muted">${finEsc(d.kind === 'bank_view' ? '전망보고서 요약끼리 비교합니다.' : ((cb.iso3 === 'GBR' || cb.iso3 === 'EMU') ? '직전 회의의 같은 문서와 비교합니다.' : '직전 같은 형식의 문서와 비교합니다(회의마다 성명서 구성이 달라 형식이 같은 회의끼리만 비교).'))} 원문: <a class="mm-quality-link" href="${finEsc(d.current_source_url)}" target="_blank" rel="noopener noreferrer">최근 ↗</a> · <a class="mm-quality-link" href="${finEsc(d.previous_source_url)}" target="_blank" rel="noopener noreferrer">직전 ↗</a></p>
     </div>`).join('');
 
+// ECB 인선 (EMU only): the board, who replaces whom, the candidates, and the
+// finance ministers / central bank governors / audit chiefs of the big euro
+// economies with the government that appointed them. Hand-curated
+// (public/data/ecb_personnel_v1.json) -- appointments are news, not a feed.
+let MM_ECB_PEOPLE_PROMISE = null;
+const mmEcbPeopleFetch = () => {
+    if (!MM_ECB_PEOPLE_PROMISE) {
+        MM_ECB_PEOPLE_PROMISE = fetch('/public/data/ecb_personnel_v1.json', { cache: 'no-cache' })
+            .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    }
+    return MM_ECB_PEOPLE_PROMISE;
+};
+const MM_ECB_FLAG = { DE: '🇩🇪', FR: '🇫🇷', IT: '🇮🇹', ES: '🇪🇸', NL: '🇳🇱', BE: '🇧🇪', AT: '🇦🇹', IE: '🇮🇪', PT: '🇵🇹', GR: '🇬🇷', HR: '🇭🇷', FI: '🇫🇮' };
+const MM_ECB_NAT_KO = { DE: '독일', FR: '프랑스', IT: '이탈리아', ES: '스페인', NL: '네덜란드', BE: '벨기에', AT: '오스트리아', IE: '아일랜드', PT: '포르투갈', GR: '그리스', HR: '크로아티아', FI: '핀란드' };
+const mmEcbNat = (iso) => `${MM_ECB_FLAG[iso] || ''} ${finEsc(MM_ECB_NAT_KO[iso] || iso || '')}`;
+const mmEcbYm = (d) => (d ? finEsc(String(d).slice(0, 7).replace('-', '.')) : '—');
+const mmEcbPerson = (p) => `<strong>${finEsc(p.name_ko || p.name)}</strong><span class="mm-ecb-en">${finEsc(p.name || '')}</span>`;
+
+const mmEcbPeoplePanel = (doc) => {
+    if (!doc || !doc.board) return '';
+    const board = doc.board.map((b) => [
+        finEsc(b.post_ko),
+        `${mmEcbPerson(b)}`,
+        mmEcbNat(b.nat),
+        `${mmEcbYm(b.term_start)} ~ ${mmEcbYm(b.term_end)}${b.term_note_ko ? `<br><span class="mm-ecb-muted">${finEsc(b.term_note_ko)}</span>` : ''}`,
+        b.successor ? `→ ${mmEcbPerson(b.successor)} ${mmEcbNat(b.successor.nat)}<br><span class="mm-ecb-tag">${finEsc(b.successor.status_ko || '')}</span>` : '<span class="mm-ecb-muted">—</span>',
+    ]);
+    const cand = (rows) => rows.map((c) => [
+        `<span class="mm-ecb-tag mm-ecb-${finEsc(c.status)}">${finEsc(c.status_ko)}</span>`,
+        mmEcbPerson(c), mmEcbNat(c.nat), finEsc(c.role_ko || ''), `<span class="mm-ecb-muted">${finEsc(c.note_ko || '')}</span>`,
+    ]);
+    const table = (head, rows) => `<div class="fin-table-wrap"><table class="fin-table mm-ecb-table">
+        <thead><tr>${head.map((h) => `<th>${finEsc(h)}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    const countries = (doc.countries || []).map((c) => `
+        <div class="mm-ecb-country">
+            <h5>${MM_ECB_FLAG[c.iso] || ''} ${finEsc(c.country_ko)} <span class="mm-ecb-muted">· ${finEsc(c.gov_ko || '')}</span></h5>
+            ${table(['구분', '직책', '이름', '정당', '취임', '임기 끝', '임명 정권'], (c.posts || []).map((p) => [
+                `<span class="mm-ecb-tag">${finEsc(p.role || '')}</span>`,
+                finEsc(p.post_ko),
+                `${mmEcbPerson(p)}${p.verified === false ? ' <span class="mm-ecb-tag mm-ecb-check">확인 필요</span>' : ''}${p.note_ko ? `<br><span class="mm-ecb-muted">${finEsc(p.note_ko)}</span>` : ''}`,
+                finEsc(p.party || '—'), mmEcbYm(p.since), p.term_end && /^\d/.test(p.term_end) ? mmEcbYm(p.term_end) : finEsc(p.term_end || '—'), finEsc(p.appointed_ko || '—'),
+            ]))}
+        </div>`).join('');
+    return `
+    <section class="mm-quality mm-ecb" aria-label="ECB 인선">
+        <details class="mm-ecb-fold">
+            <summary>
+                <span class="mm-quality-kicker">ECB 인선 · ${finEsc(doc.as_of || '')} 기준</span>
+                <strong>${finEsc(doc.headline_ko || 'ECB 인선')}</strong>
+                <span class="mm-ecb-more">펼치기</span>
+            </summary>
+            <h4>집행이사회 · 현재와 후임</h4>
+            ${table(['직책', '현직', '국적', '임기', '후임'], board)}
+            <p class="fin-note">${finEsc(doc.deal_ko || '')}</p>
+            <h4>총재 후보</h4>
+            ${table(['상태', '이름', '국적', '경력', '비고'], cand((doc.candidates || {}).president || []))}
+            <h4>집행이사 후보</h4>
+            ${table(['상태', '이름', '국적', '경력', '비고'], cand((doc.candidates || {}).board || []))}
+            <h4>일정</h4>
+            <ul class="mm-ecb-timeline">${(doc.timeline || []).map((t) => `<li><b>${finEsc(t.date)}</b> ${finEsc(t.text_ko)}</li>`).join('')}</ul>
+            ${(doc.deciders || []).length ? `<p class="fin-note">${doc.deciders.map((d) => `${finEsc(d.post_ko)}: ${finEsc(d.name_ko)} ${mmEcbNat(d.nat)} (${finEsc(d.note_ko || '')})`).join(' · ')}</p>` : ''}
+            <h4>주요국 재정·통화 핵심 직책</h4>
+            <p class="fin-note">재무·예산 장관, 중앙은행 총재, 국채관리청장, 독립 재정감시기구장. 감사원장은 실제 권한이 큰 프랑스·이탈리아·포르투갈만 넣었습니다.</p>
+            ${countries}
+            <p class="fin-note">${finEsc(doc.note_ko || '')} 출처: ${(doc.sources || []).map((x) => `<a class="mm-quality-link" href="${finEsc(x.url)}" target="_blank" rel="noopener noreferrer">${finEsc(x.label)}</a>`).join(' · ')}</p>
+        </details>
+    </section>`;
+};
+
 const mmCbPolicyPanel = (cb) => {
     if (!cb || !cb.decision) return '';
     const d = cb.decision;
@@ -4118,6 +4188,7 @@ const mmOverlay = () => {
         </div>` : ''}
 
         ${c.iso3 === 'USA' ? mmUsPolicyQuality(MM_COUNTRY.quality, MM_COUNTRY.statementDiff) : ''}
+        ${c.iso3 === 'EMU' ? mmEcbPeoplePanel(MM_COUNTRY.ecbPeople) : ''}
         ${MM_CB_ISO.includes(c.iso3) ? mmCbPolicyPanel(MM_COUNTRY.cbPolicy) : ''}
 
         <div class="mm-tabs" role="tablist">
@@ -4258,16 +4329,18 @@ const mmOpenCountry = async (iso3) => {
         // slow or missing document snapshot should never delay the ordinary
         // indicator overlay every other country also needs.
         const isCb = MM_CB_ISO.includes(iso3);
-        const [countryPayload, quality, statementDiff, cbDoc] = await Promise.all([
+        const [countryPayload, quality, statementDiff, cbDoc, ecbPeople] = await Promise.all([
             mmFetch(iso3),
             iso3 === 'USA' ? mmQualityFetch().catch(() => null) : Promise.resolve(null),
             iso3 === 'USA' ? mmStatementDiffFetch().catch(() => null) : Promise.resolve(null),
             isCb ? mmCbPolicyFetch().catch(() => null) : Promise.resolve(null),
+            iso3 === 'EMU' ? mmEcbPeopleFetch() : Promise.resolve(null),
         ]);
         MM_COUNTRY = countryPayload;
         if (quality) MM_COUNTRY.quality = quality;
         if (statementDiff) MM_COUNTRY.statementDiff = statementDiff;
         if (cbDoc && cbDoc[iso3]) MM_COUNTRY.cbPolicy = cbDoc[iso3];
+        if (ecbPeople) MM_COUNTRY.ecbPeople = ecbPeople;
         MM_TAB = mmVisibleCats(MM_COUNTRY.country)[0] || 'liquidity';
         MM_CHART = null;
     } catch (err) {
