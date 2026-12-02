@@ -1,0 +1,18 @@
+name: tmp INDEC probe
+# deploy-chain: not-served (probe, commits nothing)
+on:
+  push:
+    branches: [claude/kr-corn-recent]
+    paths: [".github/workflows/tmp_indec_probe.yml"]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for y in 2025 2026; do
+            u="https://comex.indec.gob.ar/files/zips/exports_${y}_M.zip"
+            echo "== $u"; curl -sSL -m 120 -o e$y.zip -w "%{http_code} %{size_download}\n" "$u" || true
+            unzip -l e$y.zip 2>/dev/null | head -5
+            f=$(unzip -Z1 e$y.zip 2>/dev/null | head -1); [ -n "$f" ] && unzip -p e$y.zip "$f" | head -3 && unzip -p e$y.zip "$f" | grep -c "" 
+            [ -n "$f" ] && unzip -p e$y.zip "$f" | iconv -f latin1 -t utf8 | grep -E "^.{0,20}(;|,)\"?1005" | head -3
+          done
