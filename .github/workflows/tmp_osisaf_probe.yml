@@ -1,0 +1,16 @@
+name: tmp OSI SAF probe
+# deploy-chain: not-served (probe, commits nothing)
+on:
+  push:
+    branches: [claude/polaris]
+    paths: [".github/workflows/tmp_osisaf_probe.yml"]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          B=https://thredds.met.no/thredds/catalog/osisaf/met.no/ice/type
+          for p in "" "/2010/09" "/2025/09" "/2026/11"; do
+            echo "== $B$p/catalog.html"; curl -s -m 60 "$B$p/catalog.html" | grep -o "<tt>[^<]*</tt>" | head -8
+          done
+          curl -s -m 60 "https://thredds.met.no/thredds/catalog/osisaf/met.no/ice/catalog.html" | grep -o "<tt>[^<]*</tt>" | head -30
