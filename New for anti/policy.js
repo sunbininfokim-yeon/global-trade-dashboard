@@ -119,6 +119,12 @@
 
   const loadOverview = () => (overviewPromise ||= api('/overview'));
 
+  // Public-source USTR snapshot; list and detail links work without policy DB.
+  let investigationsPromise = null;
+  const loadInvestigations = () => (investigationsPromise ||= import('/policy-investigations/view.mjs?v=1')
+    .then(async module => { await module.prepare(); return module; })
+    .catch(err => { investigationsPromise = null; throw err; }));
+
   // The calculator has no DB/API dependency and loads only on entry.
   let simulatorPromise = null;
   const loadSimulator = () => (simulatorPromise ||= import('/policy-simulator/view.mjs?v=2')
@@ -1058,6 +1064,7 @@
     const hasKind = (kind) => agencies.some((a) => a.agency_type === kind);
 
     return shell(`
+      ${card('통상조사 · USTR', tileGrid([{view:'investigations',label:'USTR 통상조사 현황',full:'조사 쟁점 · 국가별 현황 · 단계 · 다음 공식 일정'}]))}
       ${hasKind('eop') ? card('대통령실', agencyTiles(overview, 'eop')) : ''}
       ${hasKind('department') ? card('부처 (내청)', agencyTiles(overview, 'department')) : ''}
       ${hasKind('independent') ? card('독립기관 (외청)', agencyTiles(overview, 'independent')) : ''}
@@ -1212,6 +1219,7 @@
   const PARENT = {
     congress: null,
     executive: null,
+    investigations: 'executive',
     simulator: null,
     budget: null,
     lobbying: null,
@@ -1233,6 +1241,7 @@
     switch (view) {
       case 'congress': return '의회';
       case 'executive': return '행정부';
+      case 'investigations': return id ? (extra?.investigations?.titleFor(id) || '조사 상세') : '통상조사 · USTR';
       case 'simulator': return '관세 시뮬레이터';
       case 'budget': return '예산';
       case 'lobbying': return '로비·사안';
@@ -1267,6 +1276,7 @@
   // object so each view function stays a pure render step over its own data,
   // the same shape the mock-fixture version had.
   async function fetchViewData(view, id) {
+    if (view === 'investigations') return { investigations: await loadInvestigations() };
     if (view === 'simulator') return { simulator: await loadSimulator() };
     if (view === 'budget') return { budget: await loadBudget() };
     if (view === 'lobbying') return { lobbying: await loadLobbying() };
@@ -1307,6 +1317,9 @@
     lobbying: (_id, _overview, data) => shell(data.lobbying
       ? data.lobbying.markup() : empty('로비·사안 화면을 불러오지 못했습니다.')),
     executive: viewExecutive,
+    investigations: (id, _overview, data) => shell(data.investigations
+      ? `<div data-ustr-investigations>${data.investigations.markup(id)}</div>`
+      : empty('통상조사 화면을 불러오지 못했습니다.')),
     simulator: (_id, _overview, data) => shell(data.simulator
       ? `<div data-tariff-simulator>${data.simulator.markup()}</div>`
       : empty('시뮬레이터를 불러오지 못했습니다. 다시 선택해 주세요.')),
@@ -1336,6 +1349,7 @@
     viewCleanup = null;
     const { view, id } = current();
     host.innerHTML = (VIEWS[view] || viewCongress)(id, overview, viewData);
+    if (view === 'investigations' && viewData.investigations) viewCleanup = viewData.investigations.mount(host.querySelector('[data-ustr-investigations]'), {id, navigate: go});
     if (view === 'simulator' && viewData.simulator) viewCleanup = viewData.simulator.mount(host.querySelector('[data-tariff-simulator]'));
     if (view === 'budget' && viewData.budget) viewCleanup = viewData.budget.mount(host.querySelector('[data-us-budget]'));
     if (view === 'lobbying' && viewData.lobbying) viewCleanup = viewData.lobbying.mount(host.querySelector('[data-lobbying]'), { id, navigate: go });
@@ -1451,6 +1465,7 @@
   // whether the path starts with /policy/us and whether the next segment is
   // "executive"; everything past that is ours to shape.
   function pathForLeaf(view, id) {
+    if (view === 'investigations') return `${POLICY_BASE_PATH}/executive/investigations${id ? '/'+encodeURIComponent(id) : ''}`;
     if (view === 'congress') return POLICY_BASE_PATH;
     if (view === 'simulator') return `${POLICY_BASE_PATH}/simulator`;
     if (view === 'budget') return `${POLICY_BASE_PATH}/budget`;
@@ -1478,6 +1493,10 @@
     if (trimmed !== 'policy/us' && !trimmed.startsWith('policy/us/')) return null;
     const rest = trimmed === 'policy/us' ? '' : trimmed.slice('policy/us/'.length);
     if (!rest || rest === 'congress') return null; // default congress leaf, nothing to restore
+    if (rest === 'executive/investigations' || rest === 'executive/investigations/') return {view:'investigations',id:undefined};
+    if (rest.startsWith('executive/investigations/')) {
+      try { return {view:'investigations',id:decodeURIComponent(rest.slice('executive/investigations/'.length))}; } catch { return null; }
+    }
     if (rest === 'executive') return { view: 'executive', id: undefined };
     if (rest === 'simulator' || rest === 'simulator/') return { view: 'simulator', id: undefined };
     if (rest === 'budget' || rest === 'budget/') return { view: 'budget', id: undefined };
@@ -1643,7 +1662,7 @@
       // Favorites ride along rather than gating the screen: signed out it is a
       // no-op, and a failure only leaves the stars unset.
       // The simulator and 예산 need no policy API; skip the overview round trip.
-      if (!['simulator', 'budget', 'lobbying'].includes(parseLeafFromPath(window.location.pathname)?.view)) {
+      if (!['simulator', 'budget', 'lobbying', 'investigations'].includes(parseLeafFromPath(window.location.pathname)?.view)) {
         [overview] = await Promise.all([loadOverview(), loadFavorites()]);
       }
     } catch (err) {
@@ -1663,7 +1682,7 @@
     // browser back/forward button landing back on this same path).
     state.trail = [];
     const leaf = parseLeafFromPath(window.location.pathname);
-    const restored = leaf && VIEWS[leaf.view] && (['executive', 'simulator', 'budget', 'lobbying'].includes(leaf.view) ? true : leaf.id);
+    const restored = leaf && VIEWS[leaf.view] && (['executive', 'simulator', 'budget', 'lobbying', 'investigations'].includes(leaf.view) ? true : leaf.id);
     await go(restored ? leaf.view : (TARGET_VIEWS[target] || 'congress'), restored ? leaf.id : undefined, { replace: true });
   }
 
