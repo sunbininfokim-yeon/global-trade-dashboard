@@ -1,19 +1,19 @@
 {
   "schema_version": "us-kr-forward-evaluation-v1",
   "status": "forward_records_scored",
-  "generated_at": "2026-11-30T23:07:04.437159+00:00",
+  "generated_at": "2026-12-02T07:33:42.561866+00:00",
   "start": "2026-11-06",
-  "end": "2026-12-01",
+  "end": "2026-12-02",
   "model_id": "115ddb42c8c8449b63c57c35fe7642d22f9af3f2fe84def467bebd30ed976d07",
   "comparison_id": "69b110020c932a1e21d82e0824415598a20917115c34994e9dff3589e07815ea",
-  "price_input_sha256": "7fb56df65ea96afa83a4096645cfa87e5a2f497611f0139654f2778d66f2b148",
+  "price_input_sha256": "d268f81c778d59d856a7fb28d074f6a3b55e913f8718a122f70bbf128a47ae9d",
   "issuance": {
-    "expected_sessions_past_cutoff": 17,
+    "expected_sessions_past_cutoff": 19,
     "issued_sessions": 3,
-    "issuance_rate": 0.17647058823529413,
-    "matured_sessions": 17,
+    "issuance_rate": 0.15789473684210525,
+    "matured_sessions": 19,
     "unissued_reasons": {
-      "no_recorded_attempt": 8,
+      "no_recorded_attempt": 10,
       "no_valid_first_forecast": 6
     }
   },
@@ -6283,7 +6283,7 @@
     "model_id": "60cab8d3153ef34c097830c93726f8a0de8125b2faf34922e9fc50e00e137706",
     "basis": "immutable pre-open generation receipts; independent public availability not verified",
     "record_counts": {
-      "not_recorded": 12,
+      "not_recorded": 14,
       "available": 5
     },
     "all": {
@@ -6705,7 +6705,7 @@
   },
   "publication_verified": {
     "verified_sessions": 2,
-    "verified_publication_rate": 0.11764705882352941,
+    "verified_publication_rate": 0.10526315789473684,
     "generated_without_verified_publication": 1,
     "all": {
       "005930": {
@@ -13333,6 +13333,24 @@
         "missing or invalid required source data"
       ],
       "reason": "no_valid_first_forecast"
+    },
+    {
+      "target_date": "2026-12-01",
+      "matured": true,
+      "issued": false,
+      "attempt_count": 0,
+      "tickers": {},
+      "US_price_first": "not_recorded",
+      "reason": "no_recorded_attempt"
+    },
+    {
+      "target_date": "2026-12-02",
+      "matured": true,
+      "issued": false,
+      "attempt_count": 0,
+      "tickers": {},
+      "US_price_first": "not_recorded",
+      "reason": "no_recorded_attempt"
     }
   ],
   "limitations": [
@@ -13348,7 +13366,7 @@
     "No auto selection, retraining, threshold tuning, trading costs or PnL"
   ],
   "outcome_collection": {
-    "snapshot": "data/observations/us_kr_direction/46533449505-1/outcome_prices.json",
+    "snapshot": "data/observations/us_kr_direction/46833535123-1/outcome_prices.json",
     "errors": []
   }
 }
