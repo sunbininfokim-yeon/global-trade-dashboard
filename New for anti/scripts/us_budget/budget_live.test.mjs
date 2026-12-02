@@ -11,6 +11,9 @@ import { completedAgencyActuals,actualMetric,sortActuals } from '../../policy-bu
 const dir = process.env.US_BUDGET_STAGED_DIR || fileURLToPath(new URL('../../public/data/us_budget/', import.meta.url));
 const bundle = JSON.parse(readFileSync(resolve(dir, 'budget_live_v1.json')));
 const status = JSON.parse(readFileSync(resolve(dir, 'collection_status_v1.json')));
+// A published failure receipt must not block the next collection; the preserved bundle still has to pass.
+const okStatus = {...status, state: 'ok', last_checked_at: status.last_success_at};
+delete okStatus.error_code; delete okStatus.message;
 const frozen = JSON.parse(readFileSync(new URL('../../public/data/us_budget/annual_v1.json', import.meta.url)));
 // Synthetic completed-year contract, independent of future live MTS rollovers.
 const historicalAnnual={schema_version:2,budget:{years:{2026:{status:'actual',outlays:95}}}};
@@ -24,7 +27,9 @@ const context=JSON.parse(readFileSync(new URL('../../public/data/us_budget/fundi
 
 test('regenerated annual and monthly bundle passes the production data contract', () => {
   assert.equal(usableBundle(bundle), bundle);
-  assert.equal(status.state, 'ok');
+  if (process.env.US_BUDGET_STAGED_DIR) assert.equal(status.state, 'ok');
+  else assert.ok(['ok', 'failed'].includes(status.state));
+  if (status.state === 'failed') assert.ok(Date.parse(status.last_success_at) <= Date.parse(status.last_checked_at));
   assert.equal(status.dataset_id, bundle.dataset_id);
   assert.equal(bundle.annual.sources.length, 6);
   for (const source of bundle.annual.sources) {
@@ -66,14 +71,14 @@ test('invalid totals, missing years, forecast-as-actual or broken hierarchy are 
 });
 
 test('failure, stale collection, stale accounting period and mismatched deploy are visible', () => {
-  const now = new Date(status.last_checked_at);
-  assert.equal(collectionState(bundle, status, now).state, 'ok');
-  assert.equal(collectionState(bundle, {...status, state:'failed'}, now).state, 'failed');
+  const now = new Date(okStatus.last_checked_at);
+  assert.equal(collectionState(bundle, okStatus, now).state, 'ok');
+  assert.equal(collectionState(bundle, {...okStatus, state:'failed'}, now).state, 'failed');
   assert.equal(collectionState(null, null, now).state, 'unverified');
-  assert.equal(collectionState(bundle, {...status, dataset_id:'other'}, now).state, 'unverified');
-  assert.equal(collectionState(bundle, status, new Date(now.getTime() + 97 * 3600e3)).state, 'stale_check');
+  assert.equal(collectionState(bundle, {...okStatus, dataset_id:'other'}, now).state, 'unverified');
+  assert.equal(collectionState(bundle, okStatus, new Date(now.getTime() + 97 * 3600e3)).state, 'stale_check');
   const later = new Date(Date.parse(bundle.live.mts_record_date) + 70 * 86400e3);
-  assert.equal(collectionState(bundle, {...status, last_checked_at:later.toISOString()}, later).state, 'stale_period');
+  assert.equal(collectionState(bundle, {...okStatus, last_checked_at:later.toISOString()}, later).state, 'stale_period');
 });
 
 test('monthly guard rejects future months, wrong FYTD year or invalid month labels', () => {
@@ -179,8 +184,8 @@ test('current funding context reproduces the reviewed source profile', () => {
 });
 
 test('context does not assert current funding beyond its review window or CR deadline', () => {
-  assert.equal(contextState(context,new Date('2026-11-05T12:00:00Z')),'reviewed');
-  for(const day of ['2026-10-30T12:00:00Z','2026-11-13T12:00:00Z','2026-12-12T12:00:00Z']) {
+  assert.equal(contextState(context,new Date('2026-12-02T12:00:00Z')),'reviewed');
+  for(const day of ['2026-12-01T12:00:00Z','2026-12-10T12:00:00Z','2026-12-12T12:00:00Z']) {
     assert.equal(contextState(context,new Date(day)),'needs_review');
     const html=renderContext(context,new Date(day));
     assert.match(html,/현황 재확인 필요/);
@@ -191,8 +196,8 @@ test('context does not assert current funding beyond its review window or CR dea
   const extended=structuredClone(context);extended.review_valid_until='2027-01-01';
   assert.equal(contextState(extended,new Date('2026-12-12T12:00:00Z')),'needs_review');
   assert.match(renderContext(extended,new Date('2026-12-12T12:00:00Z')),/현재 효력·후속 법률은 재확인이 필요/);
-  assert.equal(contextState(context,new Date('2026-11-13T04:59:59Z')),'reviewed');
-  assert.equal(contextState(context,new Date('2026-11-13T05:00:00Z')),'needs_review');
+  assert.equal(contextState(context,new Date('2026-12-10T04:59:59Z')),'reviewed');
+  assert.equal(contextState(context,new Date('2026-12-10T05:00:00Z')),'needs_review');
 });
 
 test('resolved CR conditions and dated negotiation positions have separate labels', () => {
