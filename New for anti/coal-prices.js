@@ -248,4 +248,9 @@
 // depend on a successful reference-price or Comtrade request.
 import('./coal-procurement.mjs?v=4').catch((error) => {
     console.warn('[coal procurement] calculator unavailable', error);
+}).finally(() => {
+    // Quick search sits above the detailed calculator, so load it second.
+    import('./coal-quick-search.mjs?v=1').catch((error) => {
+        console.warn('[coal quick search] unavailable', error);
+    });
 });
