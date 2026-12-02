@@ -1,5 +1,6 @@
 // Reviewed public-source snapshot. A deadline never changes an official stage.
 export const CHECKED_ON='2026-12-02';
+export const INDEX_CHECKED_ON='2026-12-03';
 export const INDEX_URL='https://ustr.gov/issue-areas/enforcement/section-301-investigations';
 const base='https://ustr.gov/trade-topics/enforcement/section-301-investigations/';
 const doc=(label,url,date)=>({label,url,date});
@@ -66,8 +67,65 @@ export const INVESTIGATIONS=[
   summary:'중국의 해운·물류·조선 산업 지배 전략과 관련된 법·정책·관행을 조사한 사건입니다.',finding:'행위 판정 이후 조치와 변경·유예 공고가 이어졌습니다.',action:'공고는 2026-11-09부터 2027-01-09 오후 11:59 미국 동부시간까지 추가 유예를 규정합니다. 만료 이후 상태는 후속 공고로 확인해야 합니다.',dockets:[],
   investigation:[step('조사 개시','confirmed',ships,'2024-04-17'),step('행위 판정','confirmed',ships,'2025-01-16')],measures:[step('조치 결정','confirmed',ships,'2025-04-17'),step('추가 유예','suspended',shipsSuspend,'2026-11-09'),step('유예 이후 상태','unknown',null)],events:[event('2024-04-17','조사 개시',ships),event('2025-01-16','행위 판정·보고서',ships),event('2026-11-10','추가 유예 공고 · 적용일 11월 9일',shipsSuspend)],deadlines:[{date:'2027-01-10',label:'유예 종료 경계 · 1월 9일 23:59 미국 동부시간까지 · 재개·연장은 별도 확인',source:shipsSuspend}],documents:[doc('공식 사건 목록',ships,'2026-11-06'),doc('추가 유예 공고',shipsSuspend,'2026-11-10')],limits:['유예는 조사 판정의 취소나 영구 폐지가 아닙니다.']},
 ];
+// History is a coverage bucket, never a declaration that an action has ended.
+// Null dates for petitions are deliberate: presence in the index is not initiation.
+const historical=({id,title,economies,sectors,initiated,updated,url,status,summary,finding,action,investigation:steps,measures,events,documents,aliases=[],dockets=[]})=>({
+ id,title,economies,sectors,initiated,updated,url,status,summary,finding,action,
+ group:'history',checkedOn:INDEX_CHECKED_ON,aliases,dockets,investigation:steps,measures,events,documents,deadlines:[],
+ limits:['과거 개시 사건은 종결 사건과 같은 뜻이 아닙니다. 수록 이력 이후 최신 변경과 현재 적용 여부는 별도 확인 대상입니다.']
+});
+const currency=topic('section-301-vietnam-currency'),timber=topic('section-301-vietnam-timber');
+const currencyNotice='https://ustr.gov/sites/default/files/files/Press/Releases/Vietnam_Currency_301_Notice_FRN.pdf';
+const timberAgreement='https://ustr.gov/about-us/policy-offices/press-office/press-releases/2021/october/ustr-announces-agreement-between-united-states-and-vietnam-resolve-timber-section-301-investigation';
+const dst=topic('section-301-digital-services-taxes');
+const aircraft='https://ustr.gov/issue-areas/enforcement/section-301-investigations/section-301-large-civil-aircraft';
+const technology='https://ustr.gov/issue-areas/enforcement/section-301-investigations/section-301-china';
+const beef='https://ustr.gov/issue-areas/enforcement/section-301-investigations/section-301-eu-beef';
+const techInvestigation=technology+'/investigation';
+const techInitiation='https://ustr.gov/sites/default/files/enforcement/301Investigations/FRN%20China301.pdf';
+INVESTIGATIONS.push(
+ historical({id:'vietnam-currency',title:'베트남 통화 가치평가',economies:'베트남',sectors:['환율','외환','통화'],initiated:'2020-10-02',updated:'2021-07-28',url:currency,status:'과거 합의·감시 공고 확인',aliases:['Vietnam Currency'],dockets:['USTR-2020-0037'],
+  summary:'베트남의 통화 가치평가와 외환시장 개입에 관한 조사 이력입니다.',finding:'2021년 1월 행위 판정과 7월 합의에 따른 조치 결정·감시 공고를 확인했습니다.',action:'2021년 공고 당시 추가 조치는 적절하지 않다고 결정하고 이행 감시를 규정했습니다. 현재 상태로 자동 연장해 해석하지 않습니다.',
+  investigation:[step('조사 개시','confirmed',currency,'2020-10-02'),step('행위 판정','confirmed',currencyNotice,'2021-01-15')],measures:[step('조치 불요·이행 감시 공고','confirmed',currencyNotice,'2021-07-28'),step('현재 후속 상태','unknown',null)],events:[event('2020-10-02','조사 개시',currency),event('2021-07-28','합의에 따른 조치 결정·감시 공고',currencyNotice)],documents:[doc('조사·보고서 이력',currency,'2021-07-28'),doc('조치 결정·지속 감시 공고',currencyNotice,'2021-07-28')]}),
+ historical({id:'vietnam-timber',title:'베트남 불법 목재 수입·사용',economies:'베트남',sectors:['목재','임업','환경','공급망'],initiated:'2020-10-02',updated:'2021-10-01',url:timber,status:'과거 합의·이행 감시 확인',aliases:['Vietnam Timber'],
+  summary:'불법 벌채·거래 목재의 베트남 수입·사용에 관한 조사와 합의 이력입니다.',finding:'2021년 10월 합의가 조사 사안에 만족스러운 해결책을 제공한다는 USTR 발표를 확인했습니다.',action:'당시 무역조치 불요와 합의 이행 감시를 발표했습니다. 이후 변경은 별도 확인 대상입니다.',
+  investigation:[step('조사 개시','confirmed',timber,'2020-10-02'),step('해결 합의 발표','confirmed',timberAgreement,'2021-10-01')],measures:[step('당시 조치 불요·감시','confirmed',timberAgreement,'2021-10-01'),step('현재 후속 상태','unknown',null)],events:[event('2020-10-02','조사 개시',timber),event('2021-10-01','목재 합의 발표',timberAgreement)],documents:[doc('개시·공청회·합의 원문',timber,'2021-10-01'),doc('합의·이행 감시 발표',timberAgreement,'2021-10-01')]}),
+ historical({id:'digital-services-taxes',title:'디지털서비스세 · 11개 관할',economies:'프랑스·오스트리아·인도·이탈리아·스페인·영국·튀르키예·브라질·체코·EU·인도네시아',sectors:['디지털','서비스','조세'],initiated:'2019-07-10',updated:'2021-11-26',url:dst,status:'과거 국가별 종료·감시 이력',aliases:['Digital Services Taxes','DST','Turkey'],
+  summary:'2019년 프랑스 및 2020년 다른 관할의 디지털서비스세 조사·조치 이력입니다.',finding:'공식 페이지에 관할별 판정·조치와 일부 조사 종료, 2021년 11월 조치 종료·추가 감시 공고가 수록돼 있습니다.',action:'국가별 조사 종료와 조치 종료를 구분합니다. 이 기록만으로 현재 모든 관할의 규제가 종료됐다고 판단하지 않습니다.',
+  investigation:[step('목록상 최초 개시','confirmed',INDEX_URL,'2019-07-10'),step('다른 관할 조사 개시','confirmed',dst,'2020-06-05'),step('일부 조사 종료 기록','confirmed',dst,'2021-03-31')],measures:[step('국가별 조치 공고','confirmed',dst,'2021-06-07'),step('조치 종료·감시 이력','confirmed',dst,'2021-11-26'),step('현재 국가별 상태','unknown',null)],events:[event('2019-07-10','목록상 최초 개시 · 프랑스 개시 공고는 7월 16일',INDEX_URL),event('2020-06-05','다른 관할 조사 개시 공고',dst),event('2021-11-26','인도 조치 종료·추가 감시 공고',dst)],documents:[doc('관할별 개시·판정·종료·감시 공고 목록',dst,'2021-11-26')]}),
+ historical({id:'eu-large-civil-aircraft',title:'EU 대형 민간항공기 보조금',economies:'EU·영국',sectors:['항공기','보조금','WTO'],initiated:'2019-04-12',updated:'2021-07-09',url:aircraft,status:'과거 조치·유예 이력',aliases:['Large Civil Aircraft','Airbus','에어버스'],
+  summary:'대형 민간항공기 보조금 분쟁의 WTO 권리 집행 관련 301조 사건입니다.',finding:'개시·공청회·판정 및 조치 변경, 2021년 유예 공고 이력을 확인했습니다.',action:'2021년 유예 공고가 존재한다는 이력입니다. 현재까지 유예가 유지되는지는 별도 후속 공고 확인이 필요합니다.',
+  investigation:[step('조사 개시 공고','confirmed',aircraft,'2019-04-12'),step('판정·조치 공고','confirmed',aircraft,'2019-10-09')],measures:[step('유예 공고 이력','confirmed',aircraft,'2021-07-09'),step('현재 유예·조치 상태','unknown',null)],events:[event('2019-04-12','조사 개시 공고',aircraft),event('2021-07-09','조치 유예 공고',aircraft)],documents:[doc('개시·조치·변경·유예 공고 목록',aircraft,'2021-07-09')]}),
+ historical({id:'china-technology-transfer',title:'중국 기술이전·지식재산·혁신',economies:'중국',sectors:['기술이전','지식재산권','혁신','관세'],initiated:'2017-08-18',updated:'2018-11-20',url:technology,status:'과거 개시 · 관세·제외 절차 연결',aliases:['China Technology Transfer','Intellectual Property','Innovation'],dockets:['USTR-2017-0016'],
+  summary:'중국 기술이전·지식재산권·혁신 정책 관련 조사와 후속 관세·제외 절차를 찾는 사건입니다.',finding:'개시 공고 본문은 2017-08-18 개시를 명시하며 목록의 8월 24일은 공고 발행일입니다. 2018년 보고서·추가 보고서와 후속 관세·제외절차 목록을 확인했습니다.',action:'과거 개시로 분류해도 현재 관세가 폐지됐다는 뜻이 아닙니다. 최신 HTS·관세·제외 기간은 연결된 후속 자료에서 별도 확인해야 합니다.',
+  investigation:[step('조사 개시','confirmed',techInitiation,'2017-08-18'),step('보고서 게시','confirmed',techInvestigation,'2018-03-22')],measures:[step('판정·조치안 공고 이력','confirmed',techInvestigation,'2018-04-06'),step('현재 개별 품목 적용','unknown',null)],events:[event('2017-08-18','조사 개시 · 공고 발행 8월 24일',techInitiation),event('2018-03-22','조사 보고서 게시',techInvestigation),event('2018-11-20','추가 보고서 게시',techInvestigation)],documents:[doc('조사 개시 공고',techInitiation,'2017-08-24'),doc('보고서·추가 보고서 목록',techInvestigation,'2018-11-20'),doc('후속 관세조치·제외절차 목록','https://ustr.gov/issue-areas/enforcement/section-301-investigations/tariff-actions',null)]}),
+ historical({id:'eu-beef',title:'EU 쇠고기 분쟁',economies:'EU',sectors:['쇠고기','축산','농업','WTO'],initiated:'1999-03-25',updated:'2019-12-13',url:beef,status:'과거 조치 재개하지 않기로 결정',aliases:['EU Beef'],
+  summary:'EU 쇠고기 분쟁과 관련된 조치 재개 검토 이력입니다.',finding:'공식 목록의 1999년 개시 및 2016~2017년 재개 검토, 2019년 재개하지 않는다는 결정 공고를 확인했습니다.',action:'2019년 당시의 불재개 결정 이력입니다. 모든 쇠고기 관세·검역 규제의 면제를 의미하지 않습니다.',
+  investigation:[step('공식 목록상 개시','confirmed',INDEX_URL,'1999-03-25'),step('조치 재개 의견수렴','confirmed',beef,'2016-12-28')],measures:[step('불재개 결정 공고','confirmed',beef,'2019-12-13'),step('현재 별도 규제','unknown',null)],events:[event('1999-03-25','공식 목록상 개시',INDEX_URL),event('2019-12-13','조치 재개하지 않는다는 결정',beef)],documents:[doc('재개 검토·불재개 결정 공고 목록',beef,'2019-12-13')]})
+);
+for (const [id,title,economies,slug,withdrawn,aliases] of [
+ ['korea-coupang-petition','한국 쿠팡 관련 청원','한국','section-301-koreas-acts-policies-and-practices-concerning-coupang-petition',false,['Korea','Coupang']],
+ ['mexico-seasonal-produce-petition','멕시코 계절성·부패성 농산물 청원','멕시코','section-301-seasonal-and-perishable-agricultural-products-petition',false,['Mexico','Seasonal','Perishable Agricultural Products']],
+ ['china-fentanyl-petition','중국 불법 펜타닐 청원','중국','section-301-china-illicit-fentanyl-petition',true,['China Illicit Fentanyl']]
+]) {
+ const url=topic(slug);
+ INVESTIGATIONS.push({id,title,economies,sectors:id.startsWith('korea')?['전자상거래','디지털']:id.startsWith('mexico')?['농업','신선식품']:['펜타닐','화학'],aliases,
+  group:'petitions',status:withdrawn?'공식 목록상 철회':'청원 자료 · 조사 개시 미확인',checkedOn:INDEX_CHECKED_ON,initiated:null,updated:null,url,dockets:[],deadlines:[],
+  summary:`${economies} 관련 301조 청원 자료입니다. 청원과 USTR의 조사 개시는 서로 다릅니다.`,
+  finding:withdrawn?'공식 사건 목록은 이 항목을 철회로 표시하며 개별 페이지는 청원·첨부자료를 제공합니다.':'공식 페이지는 청원·첨부자료를 제공합니다. 이 자료의 존재만으로 조사 개시를 확정하지 않습니다.',
+  action:'청원인의 주장은 USTR의 행위 판정이 아닙니다. 확정 관세나 현재 진행 중 조사로 합산하지 않습니다.',
+  investigation:[step(withdrawn?'목록상 철회 표기':'청원 자료 수록','confirmed',withdrawn?INDEX_URL:url),step('조사 개시','unknown',null)],measures:[step('판정·조치','unknown',null)],events:[],documents:[doc('공식 청원·첨부자료',url,null),...(withdrawn?[doc('철회 표기 · 공식 사건 목록',INDEX_URL,null)]:[])],
+  limits:['개시일·제출일·철회일을 확인하지 못해 비워 둡니다. 확인일을 사건 발생일로 사용하지 않습니다.']});
+}
 export function listInvestigations(filter='tracking'){
-  return INVESTIGATIONS.filter(c=>filter==='all'||(filter==='measures'?c.group!=='tracking':c.group==='tracking')).sort((a,b)=>b.updated.localeCompare(a.updated)||a.id.localeCompare(b.id));
+  return INVESTIGATIONS.filter(c=>filter==='all'||(filter==='measures'?['action','suspended'].includes(c.group):c.group===filter)).sort((a,b)=>(b.updated||'').localeCompare(a.updated||'')||a.id.localeCompare(b.id));
+}
+const normalize=value=>String(value??'').normalize('NFKC').toLocaleLowerCase();
+export function matchesQuery(c,query=''){
+ const terms=normalize(query).split(/[\s,，]+/).filter(Boolean);
+ const fields=[c.id,c.title,c.economies,c.summary,c.status,c.finding,c.action,...c.sectors,...c.dockets,...(c.aliases||[]),...(c.countries||[]).map(x=>x.name)];
+ const text=normalize(fields.join(' '));
+ return terms.every(term=>text.includes(term));
 }
 export function investigation(id){return INVESTIGATIONS.find(c=>c.id===id)||null;}
 export function upcoming(c,asOf=CHECKED_ON){return c.deadlines.filter(d=>d.date>=asOf).sort((a,b)=>a.date.localeCompare(b.date));}

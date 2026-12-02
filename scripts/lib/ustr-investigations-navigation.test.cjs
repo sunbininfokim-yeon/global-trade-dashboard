@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const source=fs.readFileSync(require.resolve('../../New for anti/policy.js'),'utf8');
-function harness(pathname='/policy/us/executive/investigations',fail=false){
+function harness(pathname='/policy/us/ustr',fail=false){
  const calls=[],listeners=new Map();let mounts=0,cleanups=0,navigate;
  const fake={markup:id=>id?`CASE ${id}`:'USTR CASE BOXES',titleFor:()=> '선택 조사',mount:(_root,options)=>{mounts++;navigate=options.navigate;return ()=>cleanups++;}};
  const surface={dataset:{},classList:{add(){},remove(){}},innerHTML:'',querySelector:()=>({}),addEventListener:(t,f)=>listeners.set(t,f),removeEventListener:t=>listeners.delete(t)};
@@ -14,18 +14,20 @@ function harness(pathname='/policy/us/executive/investigations',fail=false){
 test('direct investigation list and detail load independently from policy DB, with stable nested URLs',async()=>{
  const h=harness();await h.window.USPolicy.render('us-executive',h.surface);
  assert.equal(h.calls.length,0);assert.match(h.surface.innerHTML,/USTR CASE BOXES/);assert.equal(h.mounts,1);
- assert.equal(h.window.testNav.pathForLeaf('investigations'),'/policy/us/executive/investigations');
+ assert.match(h.surface.innerHTML,/class="policy-mode-btn active" data-view="investigations"/);
+ assert.match(h.surface.innerHTML,/class="policy-mode-btn" data-view="executive"/);
+ assert.equal(h.window.testNav.pathForLeaf('investigations'),'/policy/us/ustr');
  await h.navigate('investigations','structural-excess-capacity');
  assert.match(h.surface.innerHTML,/CASE structural-excess-capacity/);assert.match(h.surface.innerHTML,/행정부/);
- assert.equal(h.window.location.pathname,'/policy/us/executive/investigations/structural-excess-capacity');assert.equal(h.calls.length,0);assert.equal(h.cleanups,1);
+ assert.equal(h.window.location.pathname,'/policy/us/ustr/structural-excess-capacity');assert.equal(h.calls.length,0);assert.equal(h.cleanups,1);
  h.window.USPolicy.unmount(h.surface);assert.equal(h.cleanups,2);assert.equal(h.listeners.size,0);
 });
 test('reload restores a detail route and malformed URL encoding is rejected',async()=>{
- const h=harness('/policy/us/executive/investigations/china-maritime');await h.window.USPolicy.render('us-executive',h.surface);
+ const h=harness('/policy/us/ustr/china-maritime');await h.window.USPolicy.render('us-executive',h.surface);
  assert.match(h.surface.innerHTML,/CASE china-maritime/);assert.equal(h.calls.length,0);
- assert.equal(h.window.testNav.parseLeafFromPath('/policy/us/executive/investigations/%E0%A4'),null);
+ assert.equal(h.window.testNav.parseLeafFromPath('/policy/us/ustr/%E0%A4'),null);
 });
-test('executive hub links to the box list; leaving static module loads DB lazily',async()=>{
+test('USTR is an independent top-level tab; leaving it loads the executive DB lazily',async()=>{
  const h=harness();await h.window.USPolicy.render('us-executive',h.surface);await h.window.testNav.go('executive');
  assert.deepEqual(h.calls,['/api/us/overview']);assert.match(h.surface.innerHTML,/data-view="investigations"/);
  await h.window.testNav.go('investigations');assert.match(h.surface.innerHTML,/USTR CASE BOXES/);assert.equal(h.calls.length,1);
@@ -33,4 +35,12 @@ test('executive hub links to the box list; leaving static module loads DB lazily
 test('overview outage cannot block a later direct navigation to USTR',async()=>{
  const h=harness('/policy/us/executive',true);await h.window.USPolicy.render('us-executive',h.surface);
  await h.window.testNav.go('investigations');assert.match(h.surface.innerHTML,/USTR CASE BOXES/);assert.equal(h.calls.length,1);
+});
+
+test('old nested links remain aliases and canonicalize into the independent USTR route',async()=>{
+ const h=harness('/policy/us/executive/investigations/china-maritime');
+ await h.window.USPolicy.render('us-executive',h.surface);
+ assert.equal(h.window.location.pathname,'/policy/us/ustr/china-maritime');assert.equal(h.calls.length,0);
+ const list=harness('/policy/us/executive/investigations');await list.window.USPolicy.render('us-executive',list.surface);
+ assert.equal(list.window.location.pathname,'/policy/us/ustr');
 });

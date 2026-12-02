@@ -1,13 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {INVESTIGATIONS,investigation,listInvestigations,upcoming,CHECKED_ON} from '../../New for anti/policy-investigations/catalog.mjs';
+import {INVESTIGATIONS,investigation,listInvestigations,upcoming,CHECKED_ON,INDEX_CHECKED_ON,matchesQuery} from '../../New for anti/policy-investigations/catalog.mjs';
 import {listMarkup,detailMarkup,markup,mount} from '../../New for anti/policy-investigations/view.mjs';
 const allowed=url=>{const u=new URL(url);return u.protocol==='https:'&&['ustr.gov','www.ustr.gov','www.govinfo.gov'].includes(u.hostname);};
 test('reviewed cases have distinct identities, bounded coverage and primary-source stage evidence',()=>{
-  assert.equal(INVESTIGATIONS.length,9);assert.equal(new Set(INVESTIGATIONS.map(c=>c.id)).size,9);
+  assert.equal(INVESTIGATIONS.length,18);assert.equal(new Set(INVESTIGATIONS.map(c=>c.id)).size,18);
   for(const c of INVESTIGATIONS){
-    assert.match(c.id,/^[a-z0-9-]+$/);assert.ok(c.summary&&c.finding&&c.action);assert.ok(['tracking','action','suspended'].includes(c.group));
-    assert.ok(c.initiated<=c.updated && c.updated<=CHECKED_ON);
+    assert.match(c.id,/^[a-z0-9-]+$/);assert.ok(c.summary&&c.finding&&c.action);assert.ok(['tracking','action','suspended','history','petitions'].includes(c.group));
+    if(c.initiated)assert.ok(c.initiated<=c.updated);
+    if(c.updated)assert.ok(c.updated<=(c.checkedOn||CHECKED_ON));
+    assert.ok((c.checkedOn||CHECKED_ON)<=INDEX_CHECKED_ON);
     for(const d of c.documents)assert.ok(allowed(d.url));
     for(const s of [...c.investigation,...c.measures]){
       assert.ok(['confirmed','scheduled','unknown','partial','suspended'].includes(s.state));
@@ -18,7 +20,7 @@ test('reviewed cases have distinct identities, bounded coverage and primary-sour
   }
 });
 test('investigation follow-up is separated from action and suspension; proposal does not fill missing stages',()=>{
-  assert.equal(listInvestigations().length,5);assert.equal(listInvestigations('measures').length,4);assert.equal(listInvestigations('all').length,9);
+  assert.equal(listInvestigations().length,5);assert.equal(listInvestigations('measures').length,4);assert.equal(listInvestigations('all').length,18);
   const excess=investigation('structural-excess-capacity');assert.equal(excess.countries.length,16);
   assert.equal(excess.countries.filter(c=>c.state==='판정·조치안 발표').length,14);
   assert.deepEqual(excess.countries.filter(c=>c.state==='판정 미확인').map(c=>c.name),['노르웨이','멕시코']);
@@ -39,8 +41,9 @@ test('cards search across issues and industries, paginate and escape untrusted q
   assert.equal((listMarkup().match(/data-ui-case=/g)||[]).length,5);
   assert.equal((listMarkup({filter:'all',query:'반도체'}).match(/data-ui-case=/g)||[]).length,2);
   const first=listMarkup({filter:'all'}),second=listMarkup({filter:'all',page:2});
-  assert.equal((first.match(/data-ui-case=/g)||[]).length,6);assert.equal((second.match(/data-ui-case=/g)||[]).length,3);
-  const ids=h=>[...h.matchAll(/data-ui-case="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set([...ids(first),...ids(second)]).size,9);
+  assert.equal((first.match(/data-ui-case=/g)||[]).length,6);assert.equal((second.match(/data-ui-case=/g)||[]).length,6);
+  const third=listMarkup({filter:'all',page:3});
+  const ids=h=>[...h.matchAll(/data-ui-case="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set([...ids(first),...ids(second),...ids(third)]).size,18);
   const bad=listMarkup({query:'"><script>alert(1)</script>'});assert.ok(!bad.includes('<script>'));assert.match(bad,/검색 조건에 맞는 수록 사건 없음/);
   assert.match(detailMarkup('missing'),/수록되지 않은 사건/);
   assert.match(first,/자동 갱신은 아직 연결되지 않았습니다/);
@@ -54,4 +57,27 @@ test('mounted case navigation and return preserve filters/search and dispose eve
   dispose();assert.deepEqual(Object.keys(callbacks),[]);
   assert.match(markup(),/value="반도체"/);assert.equal((markup().match(/data-ui-case=/g)||[]).length,2);
   const disposeBack=mount(root,{id:'china-semiconductors',navigate:(...a)=>navigations.push(a)});click({back:true});assert.deepEqual(navigations.at(-1),['investigations']);disposeBack();
+});
+
+test('history and petitions extend index coverage without implying live investigations or dates',()=>{
+  assert.equal(listInvestigations('history').length,6);assert.equal(listInvestigations('petitions').length,3);
+  assert.equal(listInvestigations('measures').length,4);
+  for(const c of listInvestigations('petitions')){
+    assert.equal(c.initiated,null);assert.equal(c.updated,null);assert.equal(c.events.length,0);
+    assert.ok(c.investigation.some(s=>s.label==='조사 개시'&&s.state==='unknown'));
+    assert.match(detailMarkup(c.id),/조사 개시일 미확인/);assert.ok(!detailMarkup(c.id).includes('>null<'));
+  }
+  assert.match(investigation('china-fentanyl-petition').status,/철회/);
+  const tech=investigation('china-technology-transfer');assert.equal(tech.initiated,'2017-08-18');assert.equal(tech.documents[0].date,'2017-08-24');
+  assert.match(detailMarkup('china-technology-transfer'),/폐지됐다는 뜻이 아닙니다/);
+  assert.match(listMarkup({filter:'history'}),/과거 개시는 종결과 같은 뜻이 아닙니다/);
+});
+test('text search requires every comma/space term and includes named economies, aliases and dockets',()=>{
+  const excess=investigation('structural-excess-capacity');
+  assert.ok(matchesQuery(excess,'싱가포르, 제조업'));assert.ok(matchesQuery(excess,'ＵＳＴＲ－２０２６－０７３４'));
+  assert.ok(!matchesQuery(excess,'싱가포르, 쇠고기'));assert.ok(matchesQuery(excess,''));
+  assert.ok(matchesQuery(investigation('digital-services-taxes'),'dst, 인도'));assert.ok(matchesQuery(investigation('korea-coupang-petition'),'Coupang'));
+  assert.match(listMarkup({query:'쿠팡'}),/검색 조건에 맞는 수록 사건 없음/);
+  assert.match(listMarkup({filter:'all',query:'쿠팡'}),/data-ui-case="korea-coupang-petition"/);
+  assert.match(listMarkup(),/임베딩·원문 전체 검색은 아닙니다/);
 });

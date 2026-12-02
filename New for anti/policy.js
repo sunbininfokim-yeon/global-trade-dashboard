@@ -452,7 +452,7 @@
   const modeTabs = () => `
     <div class="policy-modes" style="flex-wrap:wrap">
       <span class="policy-country">미국</span>
-      ${[['congress', '의회'], ['executive', '행정부'], ['lobbying', '로비·사안'], ['simulator', '관세 시뮬레이터'], ['budget', '예산']].map(([id, label]) => `
+      ${[['congress', '의회'], ['executive', '행정부'], ['investigations', 'USTR'], ['lobbying', '로비·사안'], ['simulator', '관세 시뮬레이터'], ['budget', '예산']].map(([id, label]) => `
         <button type="button" class="policy-mode-btn${trailHas(id) ? ' active' : ''}" data-view="${id}" aria-pressed="${trailHas(id)}">${label}</button>
       `).join('')}
       ${searchBox()}
@@ -1064,7 +1064,6 @@
     const hasKind = (kind) => agencies.some((a) => a.agency_type === kind);
 
     return shell(`
-      ${card('통상조사 · USTR', tileGrid([{view:'investigations',label:'USTR 통상조사 현황',full:'조사 쟁점 · 국가별 현황 · 단계 · 다음 공식 일정'}]))}
       ${hasKind('eop') ? card('대통령실', agencyTiles(overview, 'eop')) : ''}
       ${hasKind('department') ? card('부처 (내청)', agencyTiles(overview, 'department')) : ''}
       ${hasKind('independent') ? card('독립기관 (외청)', agencyTiles(overview, 'independent')) : ''}
@@ -1219,7 +1218,7 @@
   const PARENT = {
     congress: null,
     executive: null,
-    investigations: 'executive',
+    investigations: null,
     simulator: null,
     budget: null,
     lobbying: null,
@@ -1465,7 +1464,7 @@
   // whether the path starts with /policy/us and whether the next segment is
   // "executive"; everything past that is ours to shape.
   function pathForLeaf(view, id) {
-    if (view === 'investigations') return `${POLICY_BASE_PATH}/executive/investigations${id ? '/'+encodeURIComponent(id) : ''}`;
+    if (view === 'investigations') return `${POLICY_BASE_PATH}/ustr${id ? '/'+encodeURIComponent(id) : ''}`;
     if (view === 'congress') return POLICY_BASE_PATH;
     if (view === 'simulator') return `${POLICY_BASE_PATH}/simulator`;
     if (view === 'budget') return `${POLICY_BASE_PATH}/budget`;
@@ -1493,9 +1492,12 @@
     if (trimmed !== 'policy/us' && !trimmed.startsWith('policy/us/')) return null;
     const rest = trimmed === 'policy/us' ? '' : trimmed.slice('policy/us/'.length);
     if (!rest || rest === 'congress') return null; // default congress leaf, nothing to restore
-    if (rest === 'executive/investigations' || rest === 'executive/investigations/') return {view:'investigations',id:undefined};
-    if (rest.startsWith('executive/investigations/')) {
-      try { return {view:'investigations',id:decodeURIComponent(rest.slice('executive/investigations/'.length))}; } catch { return null; }
+    // Keep existing review links as aliases; navigation canonicalizes to /ustr.
+    for (const prefix of ['ustr', 'executive/investigations']) {
+      if (rest === prefix || rest === prefix+'/') return {view:'investigations',id:undefined};
+      if (rest.startsWith(prefix+'/')) {
+        try { return {view:'investigations',id:decodeURIComponent(rest.slice(prefix.length+1))}; } catch { return null; }
+      }
     }
     if (rest === 'executive') return { view: 'executive', id: undefined };
     if (rest === 'simulator' || rest === 'simulator/') return { view: 'simulator', id: undefined };
