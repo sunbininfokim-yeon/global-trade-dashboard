@@ -1,6 +1,6 @@
 {
   "schema_version": "official-reports-v1",
-  "generated_at": "2026-11-26T13:57:49.156145+00:00",
+  "generated_at": "2026-12-01T22:44:22.981170+00:00",
   "model": {
     "name": "official_reports_learnable_v1",
     "description": "Official sources only (US/JP/CN/EU/UK public RSS·HTML). Domains: economy/finance/diplomacy/security/agriculture. Series catalog + label_history for collaborative learning. No Dropbox.",
@@ -15,12 +15,12 @@
     }
   },
   "stats": {
-    "sources_ok": 10,
-    "sources_failed": 0,
-    "raw_items": 178,
-    "scored": 178,
+    "sources_ok": 9,
+    "sources_failed": 1,
+    "raw_items": 155,
+    "scored": 155,
     "selected": 40,
-    "indicators": 13
+    "indicators": 14
   },
   "feed_status": [
     {
@@ -47,7 +47,7 @@
     {
       "source_id": "us_eia",
       "ok": true,
-      "count": 30,
+      "count": 13,
       "error": null,
       "mode": "live"
     },
@@ -88,9 +88,9 @@
     },
     {
       "source_id": "us_usda_fas_newsroom",
-      "ok": true,
-      "count": 6,
-      "error": null,
+      "ok": false,
+      "count": 0,
+      "error": "HTTPError: HTTP Error 403: Forbidden",
       "mode": "live"
     }
   ],
@@ -191,47 +191,19 @@
       "significance": 2.842
     },
     {
-      "series_id": "EU_ECB_POLICY",
-      "label_ko": "ECB 정책",
-      "country": "EUR",
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "title": "Philip R. Lane: The practice and science of monetary policy communication: the ECB experience",
-      "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261117~7f5d3b1a0e.en.pdf",
-      "published_at": "2026-11-17T18:30:00+00:00",
-      "site_slot": "finance.policy",
-      "significance": 2.64
-    },
-    {
-      "series_id": "EU_ECB_POLICY",
-      "label_ko": "ECB 정책",
-      "country": "EUR",
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "title": "Philip R. Lane: The science and practice of monetary policy communication: the ECB experience",
-      "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261110_1~9725b7aa07.en.html",
-      "published_at": "2026-11-10T16:45:00+00:00",
-      "site_slot": "finance.policy",
-      "significance": 2.64
-    },
-    {
       "series_id": "US_EIA_ENERGY",
       "label_ko": "EIA 에너지",
       "country": "USA",
       "domains": [
-        "economy",
         "security",
+        "economy",
         "agriculture"
       ],
-      "title": "EIA forecasts Alaskan crude oil production to grow 13% in 2027",
-      "url": "https://www.eia.gov/todayinenergy/detail.php?id=68444",
-      "published_at": "2026-11-12T14:00:00+00:00",
+      "title": "California is a large and changing fuel market",
+      "url": "https://www.eia.gov/todayinenergy/detail.php?id=68544",
+      "published_at": "2026-11-30T14:00:00+00:00",
       "site_slot": "ticker",
-      "significance": 2.402
+      "significance": 2.449
     },
     {
       "series_id": "JP_BOJ_POLICY",
@@ -274,44 +246,52 @@
       "published_at": "2026-11-12T08:00:00+00:00",
       "site_slot": "finance.policy",
       "significance": 2.306
+    },
+    {
+      "series_id": "JP_BOJ_POLICY",
+      "label_ko": "일본은행 정책·공표",
+      "country": "JPN",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "title": "Bank of Japan Accounts (November 10)",
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261110.htm",
+      "published_at": "2026-11-12T01:00:00+00:00",
+      "site_slot": "finance.policy",
+      "significance": 2.306
+    },
+    {
+      "series_id": "JP_BOJ_POLICY",
+      "label_ko": "일본은행 정책·공표",
+      "country": "JPN",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "title": "Market Operations by the Bank of Japan (Oct.)",
+      "url": "http://www.boj.or.jp/en/statistics/boj/fm/ope/m_release/2026/ope2610.xlsx",
+      "published_at": "2026-11-08T23:50:00+00:00",
+      "site_slot": "finance.policy",
+      "significance": 2.306
+    },
+    {
+      "series_id": "US_TREASURY_SANCTIONS",
+      "label_ko": "재무부 제재",
+      "country": "USA",
+      "domains": [
+        "economy",
+        "diplomacy",
+        "security"
+      ],
+      "title": "Congressional Bills H.R. 1550, H.R. 4930, and H.R. 8552 Signed into Law",
+      "url": "https://www.whitehouse.gov/briefings-statements/2026/11/congressional-bills-h-r-1550-h-r-4930-and-h-r-8552-signed-into-law/",
+      "published_at": "2026-11-23T23:39:52+00:00",
+      "site_slot": "ticker",
+      "significance": 2.18
     }
   ],
   "ticker_items": [
-    {
-      "id": "41f0faa4e92a1f49",
-      "published_at": "2026-11-18T15:51:02+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/fact-sheets/2026/11/fact-sheet-president-donald-j-trump-secures-historic-economic-deals-for-american-workers-and-strengthens-americas-leadership-in-asia/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Fact Sheet: President Donald J. Trump Secures Historic Economic Deals for American Workers and Strengthens America’s Leadership in Asia",
-        "original_lang": "en",
-        "ko": "[USA·외교] Fact Sheet: President Donald J. Trump Secures Historic Economic Deals for American Workers and Strengthens America’s Leadership in Asia"
-      },
-      "summary": "SUPPORTING AMERICAN JOBS AND STRENGTHENING U.S. DIPLOMATIC LEADERSHIP IN THE INDO-PACIFIC: Today, President Donald J. Trump concluded a two-day visit to the Philippines for a State Visit and the Association of Southeast Asian Nations (ASEAN) Summit, where he announced over $17 bi",
-      "scores": {
-        "significance": 4.508,
-        "final": 4.508
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
     {
       "id": "e26f4bb4c3f411e3",
       "published_at": "2026-11-25T05:00:00+00:00",
@@ -486,6 +466,41 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": "finance.policy"
+    },
+    {
+      "id": "45e683981d7c402d",
+      "published_at": "2026-12-01T05:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/intl_finance/cooperate/coop261201a.pdf",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "diplomacy",
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Renewal of Bilateral Swap Arrangement between Japan and Korea",
+        "original_lang": "en",
+        "ko": "[JPN·외교] Renewal of Bilateral Swap Arrangement between Japan and Korea"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.862,
+        "final": 2.862
+      },
+      "rank_reasons": [
+        "domains:economy,finance,diplomacy"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
     },
     {
       "id": "a1c8d6b06aff99cb",
@@ -694,76 +709,6 @@
       "site_slot": null
     },
     {
-      "id": "8e2b25ad5b11facd",
-      "published_at": "2026-11-17T18:30:00+00:00",
-      "source": {
-        "id": "eu_ecb_press",
-        "name": "ECB",
-        "region": "eur",
-        "slant": null
-      },
-      "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261117~7f5d3b1a0e.en.pdf",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": "EU_ECB_POLICY",
-      "title": {
-        "original": "Philip R. Lane: The practice and science of monetary policy communication: the ECB experience",
-        "original_lang": "en",
-        "ko": "[EUR·금융] Philip R. Lane: The practice and science of monetary policy communication: the ECB experience"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.64,
-        "final": 2.64
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:EU_ECB_POLICY"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
-      "id": "4fe1c1d659136215",
-      "published_at": "2026-11-10T16:45:00+00:00",
-      "source": {
-        "id": "eu_ecb_press",
-        "name": "ECB",
-        "region": "eur",
-        "slant": null
-      },
-      "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261110_1~9725b7aa07.en.html",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": "EU_ECB_POLICY",
-      "title": {
-        "original": "Philip R. Lane: The science and practice of monetary policy communication: the ECB experience",
-        "original_lang": "en",
-        "ko": "[EUR·금융] Philip R. Lane: The science and practice of monetary policy communication: the ECB experience"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.64,
-        "final": 2.64
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:EU_ECB_POLICY"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
       "id": "8fa41b5e42079fbe",
       "published_at": "2026-11-19T07:30:00+00:00",
       "source": {
@@ -828,6 +773,147 @@
       "rank_reasons": [
         "domains:economy,finance",
         "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "8f4f5c8e05e05859",
+      "published_at": "2026-11-30T14:00:00+00:00",
+      "source": {
+        "id": "us_eia",
+        "name": "EIA",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.eia.gov/todayinenergy/detail.php?id=68544",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "agriculture"
+      ],
+      "series_id": "US_EIA_ENERGY",
+      "title": {
+        "original": "California is a large and changing fuel market",
+        "original_lang": "en",
+        "ko": "[USA·안보] California is a large and changing fuel market"
+      },
+      "summary": "California is the anchor of the transportation fuels market for the West Coast of the United States—also known as Petroleum Administration for Defense District 5 (PADD 5). Our recently released study on West Coast Transportation Fuel Markets examines the market transformations on",
+      "scores": {
+        "significance": 2.449,
+        "final": 2.449
+      },
+      "rank_reasons": [
+        "domains:economy,security,agriculture",
+        "series:US_EIA_ENERGY"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "ticker"
+    },
+    {
+      "id": "f33183ad1fa155a6",
+      "published_at": "2026-11-30T20:27:43+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/presidential-actions/2026/11/nominations-sent-to-the-senate-e060/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Nominations Sent to the Senate",
+        "original_lang": "en",
+        "ko": "[USA·안보] Nominations Sent to the Senate"
+      },
+      "summary": "NOMINATIONS SENT TO THE SENATE: Melanie Bevan, of Florida, to be United States Marshal for the Middle District of Florida for the term of four years. Eric Coln, of Louisiana, to be United States Marshal for the Eastern District of Louisiana for the term of four years. Kirsten Dav",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "9c9c39282d4d26d3",
+      "published_at": "2026-11-30T18:33:40+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/releases/2026/11/packed-airports-and-record-holiday-sales-cap-a-week-of-blockbuster-economic-data/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "diplomacy",
+        "security"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Packed Airports and Record Holiday Sales Cap a Week of Blockbuster Economic Data",
+        "original_lang": "en",
+        "ko": "[USA·경제] Packed Airports and Record Holiday Sales Cap a Week of Blockbuster Economic Data"
+      },
+      "summary": "Americans packed the airports and checkout lines this Thanksgiving — the strongest signal yet that the economy is roaring under President Donald J. Trump. The busiest skies in 16 years and record holiday spending cap a run of blockbuster economic news, from the fastest growth in ",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "c7b6c36ef217448c",
+      "published_at": "2026-11-30T17:34:19+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/briefings-statements/2026/11/first-lady-melania-trump-welcomes-children-adopted-from-foster-care-and-military-children-to-the-white-house/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "First Lady Melania Trump Welcomes Children Adopted from Foster Care and Military Children to the White House",
+        "original_lang": "en",
+        "ko": "[USA·안보] First Lady Melania Trump Welcomes Children Adopted from Foster Care and Military Children to the White House"
+      },
+      "summary": "First Lady Melania Trump welcomed children adopted from foster care and military children to the White House today. “Fostering the Future provides America’s foster children a pathway from education to financial independence. This semester, my nationwide network of 26 universities",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
@@ -904,111 +990,6 @@
       "site_slot": null
     },
     {
-      "id": "ef21c70756b85689",
-      "published_at": "2026-11-19T13:53:04+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/briefings-statements/2026/11/u-s-russia-china-heads-of-state-declaration-toward-peace/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "U.S.-Russia-China Heads of State Declaration toward Peace",
-        "original_lang": "en",
-        "ko": "[USA·외교] U.S.-Russia-China Heads of State Declaration toward Peace"
-      },
-      "summary": "Donald J. Trump, President of the United States of America, Vladimir Putin, President of the Russian Federation, and Xi Jinping, State Chairman of the People’s Republic of China, met in Shenzhen on November 19, 2026. The U.S. and Russian heads of state expressed appreciation to C",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "44d2971b7ccf288c",
-      "published_at": "2026-11-18T15:43:23+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/11/no-indication-of-a-cyberattack-dni-clayton-and-secretary-rubio-on-recent-tech-outages/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "security",
-        "economy",
-        "diplomacy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "“No Indication of a Cyberattack”: DNI Clayton and Secretary Rubio on Recent Tech Outages",
-        "original_lang": "en",
-        "ko": "[USA·안보] “No Indication of a Cyberattack”: DNI Clayton and Secretary Rubio on Recent Tech Outages"
-      },
-      "summary": "The Trump Administration sees no indication of a coordinated cyberattack, state-sponsored activity, or malign actor behind the recent tech outages. Director of National Intelligence Jay Clayton and National Security Adviser Marco Rubio made clear that these are separate incidents",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "20980bd0ea285e6a",
-      "published_at": "2026-11-17T15:20:56+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/briefings-statements/2026/11/quad-leaders-summit-joint-press-release/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Quad Leaders’ Summit Joint Press Release",
-        "original_lang": "en",
-        "ko": "[USA·외교] Quad Leaders’ Summit Joint Press Release"
-      },
-      "summary": "On November 17, 2026 — President Donald J. Trump of the United States, Prime Minister Anthony Albanese of Australia, Prime Minister Narendra Modi of India, and Prime Minister Takaichi Sanae of Japan — met for a Quad Leaders’ Summit in Manila. This year marks nearly a decade since",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "abf798de1c806f41",
       "published_at": "2026-11-19T08:00:00+00:00",
       "source": {
@@ -1044,41 +1025,38 @@
       "site_slot": null
     },
     {
-      "id": "6dc114853b042bda",
-      "published_at": "2026-11-12T14:00:00+00:00",
+      "id": "c0a4cfae3009bb84",
+      "published_at": "2026-11-30T01:05:00+00:00",
       "source": {
-        "id": "us_eia",
-        "name": "EIA",
-        "region": "usa",
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
         "slant": null
       },
-      "url": "https://www.eia.gov/todayinenergy/detail.php?id=68444",
+      "url": "http://www.boj.or.jp/en/about/press/koen_2026/ko261130a.htm",
       "category": "official_report",
       "commodities": [],
       "domains": [
-        "economy",
-        "security",
-        "agriculture"
+        "finance",
+        "economy"
       ],
-      "series_id": "US_EIA_ENERGY",
+      "series_id": null,
       "title": {
-        "original": "EIA forecasts Alaskan crude oil production to grow 13% in 2027",
+        "original": "Speech by Governor UEDA in Nagoya (Japan's Economy and Monetary Policy)",
         "original_lang": "en",
-        "ko": "[USA·경제] EIA forecasts Alaskan crude oil production to grow 13% in 2027"
+        "ko": "[JPN·금융] Speech by Governor UEDA in Nagoya (Japan's Economy and Monetary Policy)"
       },
-      "summary": "After decades of decline, crude oil production in Alaska is growing, driven by two projects on Alaska's North Slope. In our latest Short-Term Energy Outlook, we expect a 23,000 barrels per day (b/d) (6%) increase in 2026, followed by a 60,000 b/d (13%) rise in 2027. At a forecast",
+      "summary": "",
       "scores": {
-        "significance": 2.402,
-        "final": 2.402
+        "significance": 2.376,
+        "final": 2.376
       },
       "rank_reasons": [
-        "domains:economy,security,agriculture",
-        "series:US_EIA_ENERGY",
-        "boost:1"
+        "domains:economy,finance"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
-      "site_slot": "ticker"
+      "site_slot": null
     },
     {
       "id": "8d5a8aafecbf6a5e",
@@ -1101,40 +1079,6 @@
         "original": "Speech by Board Member TAMURA in Yamanashi (Economic Activity, Prices, and Monetary Policy in Japan)",
         "original_lang": "en",
         "ko": "[JPN·금융] Speech by Board Member TAMURA in Yamanashi (Economic Activity, Prices, and Monetary Policy in Japan)"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.376,
-        "final": 2.376
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "18dc90071eb347f0",
-      "published_at": "2026-11-16T04:00:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/about/press/koen_2026/ko261116a.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Speech by Board Member TAKATA at a Meeting Held by the Tokushima Association of Corporate Executives (Economic Activity, Prices, and Monetary Policy in Japan: Japan's Money and Capital Market Transformation -- Will a Paradigm Shift Occur?)",
-        "original_lang": "en",
-        "ko": "[JPN·금융] Speech by Board Member TAKATA at a Meeting Held by the Tokushima Association of Corporate Executives (Economic Activity, Prices, and Monetary Policy in Japan: Japan's Money and Capital Market Transformation -- Will a Paradigm Shift Occur?)"
       },
       "summary": "",
       "scores": {
@@ -1534,41 +1478,6 @@
       "site_slot": null
     },
     {
-      "id": "21527694fe3d6a0d",
-      "published_at": "2026-10-07T18:00:00+00:00",
-      "source": {
-        "id": "us_fed_all",
-        "name": "Federal Reserve",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261007a.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
-        "original_lang": "en",
-        "ko": "[USA·경제] Minutes of the Federal Open Market Committee, September 15-16, 2026"
-      },
-      "summary": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
-      "scores": {
-        "significance": 2.322,
-        "final": 2.322
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "boost:1"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "cca767699af93aac",
       "published_at": "2026-11-25T08:00:00+00:00",
       "source": {
@@ -1672,20 +1581,115 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": "finance.policy"
+    },
+    {
+      "id": "b8f8b23a57b91026",
+      "published_at": "2026-11-12T01:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261110.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Bank of Japan Accounts (November 10)",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Bank of Japan Accounts (November 10)"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.306,
+        "final": 2.306
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
+    {
+      "id": "9609de4af31a1b69",
+      "published_at": "2026-11-08T23:50:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/statistics/boj/fm/ope/m_release/2026/ope2610.xlsx",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Market Operations by the Bank of Japan (Oct.)",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Market Operations by the Bank of Japan (Oct.)"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.306,
+        "final": 2.306
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
+    {
+      "id": "44770a026fd63b5c",
+      "published_at": "2026-11-23T23:39:52+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/briefings-statements/2026/11/congressional-bills-h-r-1550-h-r-4930-and-h-r-8552-signed-into-law/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "diplomacy",
+        "security"
+      ],
+      "series_id": "US_TREASURY_SANCTIONS",
+      "title": {
+        "original": "Congressional Bills H.R. 1550, H.R. 4930, and H.R. 8552 Signed into Law",
+        "original_lang": "en",
+        "ko": "[USA·경제] Congressional Bills H.R. 1550, H.R. 4930, and H.R. 8552 Signed into Law"
+      },
+      "summary": "On Monday, November 23, 2026, the President signed into law: H.R. 1550, the “Strengthening America’s Turning Point Act,” which redesignates the Saratoga National Historical Park as the Saratoga National Battlefield Park; H.R. 4930, which expands U.S. Customs and Border Protection",
+      "scores": {
+        "significance": 2.18,
+        "final": 2.18
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security",
+        "series:US_TREASURY_SANCTIONS"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "ticker"
     }
   ],
   "pending_review": [
-    {
-      "title": "USDA Announces $14 Million Funding Opportunity for Food for Peace International Food Relief Partnership",
-      "url": "https://www.fas.usda.gov/newsroom/usda-announces-14-million-funding-opportunity-food-peace-international-relief-partnership",
-      "country": "USA",
-      "domains": [
-        "economy",
-        "agriculture"
-      ],
-      "significance": 2.236,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
     {
       "title": "Philip R. Lane: Climate change and monetary policy",
       "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261123~b5816801a0.en.pdf",
@@ -1784,44 +1788,75 @@
       ],
       "significance": 1.978,
       "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Banknote imagery advisory group minutes – 15 July 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/july/banknote-advisory-minutes-15-july",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the SONIA Stakeholder Advisory Group - 25 September 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/september/sonia-stakeholder-advisory-group-25-september-2026",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the Money Market Committee meeting – September 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/september/money-markets-committee-minutes-september-2026",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Bank of England announces the four animals that will feature on our next series of banknotes",
+      "url": "https://www.bankofengland.co.uk/news/2026/october/boe-announces-the-four-animals-that-will-feature-on-next-series-of-banknotes",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the London FXJSC Legal Sub Committee Meeting – 16 June 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/june/fxjsc-legal-sub-committee-meeting-16-june-26",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the London FXJSC Operations Sub-Committee Meeting – 16 June 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/june/fxjsc-operations-sub-committee-meeting-16-june-2026",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
     }
   ],
   "items": [
-    {
-      "id": "41f0faa4e92a1f49",
-      "published_at": "2026-11-18T15:51:02+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/fact-sheets/2026/11/fact-sheet-president-donald-j-trump-secures-historic-economic-deals-for-american-workers-and-strengthens-americas-leadership-in-asia/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Fact Sheet: President Donald J. Trump Secures Historic Economic Deals for American Workers and Strengthens America’s Leadership in Asia",
-        "original_lang": "en",
-        "ko": "[USA·외교] Fact Sheet: President Donald J. Trump Secures Historic Economic Deals for American Workers and Strengthens America’s Leadership in Asia"
-      },
-      "summary": "SUPPORTING AMERICAN JOBS AND STRENGTHENING U.S. DIPLOMATIC LEADERSHIP IN THE INDO-PACIFIC: Today, President Donald J. Trump concluded a two-day visit to the Philippines for a State Visit and the Association of Southeast Asian Nations (ASEAN) Summit, where he announced over $17 bi",
-      "scores": {
-        "significance": 4.508,
-        "final": 4.508
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
     {
       "id": "e26f4bb4c3f411e3",
       "published_at": "2026-11-25T05:00:00+00:00",
@@ -1996,6 +2031,41 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": "finance.policy"
+    },
+    {
+      "id": "45e683981d7c402d",
+      "published_at": "2026-12-01T05:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/intl_finance/cooperate/coop261201a.pdf",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "diplomacy",
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Renewal of Bilateral Swap Arrangement between Japan and Korea",
+        "original_lang": "en",
+        "ko": "[JPN·외교] Renewal of Bilateral Swap Arrangement between Japan and Korea"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.862,
+        "final": 2.862
+      },
+      "rank_reasons": [
+        "domains:economy,finance,diplomacy"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
     },
     {
       "id": "a1c8d6b06aff99cb",
@@ -2204,76 +2274,6 @@
       "site_slot": null
     },
     {
-      "id": "8e2b25ad5b11facd",
-      "published_at": "2026-11-17T18:30:00+00:00",
-      "source": {
-        "id": "eu_ecb_press",
-        "name": "ECB",
-        "region": "eur",
-        "slant": null
-      },
-      "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261117~7f5d3b1a0e.en.pdf",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": "EU_ECB_POLICY",
-      "title": {
-        "original": "Philip R. Lane: The practice and science of monetary policy communication: the ECB experience",
-        "original_lang": "en",
-        "ko": "[EUR·금융] Philip R. Lane: The practice and science of monetary policy communication: the ECB experience"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.64,
-        "final": 2.64
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:EU_ECB_POLICY"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
-      "id": "4fe1c1d659136215",
-      "published_at": "2026-11-10T16:45:00+00:00",
-      "source": {
-        "id": "eu_ecb_press",
-        "name": "ECB",
-        "region": "eur",
-        "slant": null
-      },
-      "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261110_1~9725b7aa07.en.html",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": "EU_ECB_POLICY",
-      "title": {
-        "original": "Philip R. Lane: The science and practice of monetary policy communication: the ECB experience",
-        "original_lang": "en",
-        "ko": "[EUR·금융] Philip R. Lane: The science and practice of monetary policy communication: the ECB experience"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.64,
-        "final": 2.64
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:EU_ECB_POLICY"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
       "id": "8fa41b5e42079fbe",
       "published_at": "2026-11-19T07:30:00+00:00",
       "source": {
@@ -2338,6 +2338,147 @@
       "rank_reasons": [
         "domains:economy,finance",
         "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "8f4f5c8e05e05859",
+      "published_at": "2026-11-30T14:00:00+00:00",
+      "source": {
+        "id": "us_eia",
+        "name": "EIA",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.eia.gov/todayinenergy/detail.php?id=68544",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "agriculture"
+      ],
+      "series_id": "US_EIA_ENERGY",
+      "title": {
+        "original": "California is a large and changing fuel market",
+        "original_lang": "en",
+        "ko": "[USA·안보] California is a large and changing fuel market"
+      },
+      "summary": "California is the anchor of the transportation fuels market for the West Coast of the United States—also known as Petroleum Administration for Defense District 5 (PADD 5). Our recently released study on West Coast Transportation Fuel Markets examines the market transformations on",
+      "scores": {
+        "significance": 2.449,
+        "final": 2.449
+      },
+      "rank_reasons": [
+        "domains:economy,security,agriculture",
+        "series:US_EIA_ENERGY"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "ticker"
+    },
+    {
+      "id": "f33183ad1fa155a6",
+      "published_at": "2026-11-30T20:27:43+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/presidential-actions/2026/11/nominations-sent-to-the-senate-e060/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Nominations Sent to the Senate",
+        "original_lang": "en",
+        "ko": "[USA·안보] Nominations Sent to the Senate"
+      },
+      "summary": "NOMINATIONS SENT TO THE SENATE: Melanie Bevan, of Florida, to be United States Marshal for the Middle District of Florida for the term of four years. Eric Coln, of Louisiana, to be United States Marshal for the Eastern District of Louisiana for the term of four years. Kirsten Dav",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "9c9c39282d4d26d3",
+      "published_at": "2026-11-30T18:33:40+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/releases/2026/11/packed-airports-and-record-holiday-sales-cap-a-week-of-blockbuster-economic-data/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "diplomacy",
+        "security"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Packed Airports and Record Holiday Sales Cap a Week of Blockbuster Economic Data",
+        "original_lang": "en",
+        "ko": "[USA·경제] Packed Airports and Record Holiday Sales Cap a Week of Blockbuster Economic Data"
+      },
+      "summary": "Americans packed the airports and checkout lines this Thanksgiving — the strongest signal yet that the economy is roaring under President Donald J. Trump. The busiest skies in 16 years and record holiday spending cap a run of blockbuster economic news, from the fastest growth in ",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "c7b6c36ef217448c",
+      "published_at": "2026-11-30T17:34:19+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/briefings-statements/2026/11/first-lady-melania-trump-welcomes-children-adopted-from-foster-care-and-military-children-to-the-white-house/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "First Lady Melania Trump Welcomes Children Adopted from Foster Care and Military Children to the White House",
+        "original_lang": "en",
+        "ko": "[USA·안보] First Lady Melania Trump Welcomes Children Adopted from Foster Care and Military Children to the White House"
+      },
+      "summary": "First Lady Melania Trump welcomed children adopted from foster care and military children to the White House today. “Fostering the Future provides America’s foster children a pathway from education to financial independence. This semester, my nationwide network of 26 universities",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
@@ -2414,111 +2555,6 @@
       "site_slot": null
     },
     {
-      "id": "ef21c70756b85689",
-      "published_at": "2026-11-19T13:53:04+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/briefings-statements/2026/11/u-s-russia-china-heads-of-state-declaration-toward-peace/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "U.S.-Russia-China Heads of State Declaration toward Peace",
-        "original_lang": "en",
-        "ko": "[USA·외교] U.S.-Russia-China Heads of State Declaration toward Peace"
-      },
-      "summary": "Donald J. Trump, President of the United States of America, Vladimir Putin, President of the Russian Federation, and Xi Jinping, State Chairman of the People’s Republic of China, met in Shenzhen on November 19, 2026. The U.S. and Russian heads of state expressed appreciation to C",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "44d2971b7ccf288c",
-      "published_at": "2026-11-18T15:43:23+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/11/no-indication-of-a-cyberattack-dni-clayton-and-secretary-rubio-on-recent-tech-outages/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "security",
-        "economy",
-        "diplomacy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "“No Indication of a Cyberattack”: DNI Clayton and Secretary Rubio on Recent Tech Outages",
-        "original_lang": "en",
-        "ko": "[USA·안보] “No Indication of a Cyberattack”: DNI Clayton and Secretary Rubio on Recent Tech Outages"
-      },
-      "summary": "The Trump Administration sees no indication of a coordinated cyberattack, state-sponsored activity, or malign actor behind the recent tech outages. Director of National Intelligence Jay Clayton and National Security Adviser Marco Rubio made clear that these are separate incidents",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "20980bd0ea285e6a",
-      "published_at": "2026-11-17T15:20:56+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/briefings-statements/2026/11/quad-leaders-summit-joint-press-release/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Quad Leaders’ Summit Joint Press Release",
-        "original_lang": "en",
-        "ko": "[USA·외교] Quad Leaders’ Summit Joint Press Release"
-      },
-      "summary": "On November 17, 2026 — President Donald J. Trump of the United States, Prime Minister Anthony Albanese of Australia, Prime Minister Narendra Modi of India, and Prime Minister Takaichi Sanae of Japan — met for a Quad Leaders’ Summit in Manila. This year marks nearly a decade since",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "abf798de1c806f41",
       "published_at": "2026-11-19T08:00:00+00:00",
       "source": {
@@ -2554,41 +2590,38 @@
       "site_slot": null
     },
     {
-      "id": "6dc114853b042bda",
-      "published_at": "2026-11-12T14:00:00+00:00",
+      "id": "c0a4cfae3009bb84",
+      "published_at": "2026-11-30T01:05:00+00:00",
       "source": {
-        "id": "us_eia",
-        "name": "EIA",
-        "region": "usa",
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
         "slant": null
       },
-      "url": "https://www.eia.gov/todayinenergy/detail.php?id=68444",
+      "url": "http://www.boj.or.jp/en/about/press/koen_2026/ko261130a.htm",
       "category": "official_report",
       "commodities": [],
       "domains": [
-        "economy",
-        "security",
-        "agriculture"
+        "finance",
+        "economy"
       ],
-      "series_id": "US_EIA_ENERGY",
+      "series_id": null,
       "title": {
-        "original": "EIA forecasts Alaskan crude oil production to grow 13% in 2027",
+        "original": "Speech by Governor UEDA in Nagoya (Japan's Economy and Monetary Policy)",
         "original_lang": "en",
-        "ko": "[USA·경제] EIA forecasts Alaskan crude oil production to grow 13% in 2027"
+        "ko": "[JPN·금융] Speech by Governor UEDA in Nagoya (Japan's Economy and Monetary Policy)"
       },
-      "summary": "After decades of decline, crude oil production in Alaska is growing, driven by two projects on Alaska's North Slope. In our latest Short-Term Energy Outlook, we expect a 23,000 barrels per day (b/d) (6%) increase in 2026, followed by a 60,000 b/d (13%) rise in 2027. At a forecast",
+      "summary": "",
       "scores": {
-        "significance": 2.402,
-        "final": 2.402
+        "significance": 2.376,
+        "final": 2.376
       },
       "rank_reasons": [
-        "domains:economy,security,agriculture",
-        "series:US_EIA_ENERGY",
-        "boost:1"
+        "domains:economy,finance"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
-      "site_slot": "ticker"
+      "site_slot": null
     },
     {
       "id": "8d5a8aafecbf6a5e",
@@ -2611,40 +2644,6 @@
         "original": "Speech by Board Member TAMURA in Yamanashi (Economic Activity, Prices, and Monetary Policy in Japan)",
         "original_lang": "en",
         "ko": "[JPN·금융] Speech by Board Member TAMURA in Yamanashi (Economic Activity, Prices, and Monetary Policy in Japan)"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.376,
-        "final": 2.376
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "18dc90071eb347f0",
-      "published_at": "2026-11-16T04:00:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/about/press/koen_2026/ko261116a.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Speech by Board Member TAKATA at a Meeting Held by the Tokushima Association of Corporate Executives (Economic Activity, Prices, and Monetary Policy in Japan: Japan's Money and Capital Market Transformation -- Will a Paradigm Shift Occur?)",
-        "original_lang": "en",
-        "ko": "[JPN·금융] Speech by Board Member TAKATA at a Meeting Held by the Tokushima Association of Corporate Executives (Economic Activity, Prices, and Monetary Policy in Japan: Japan's Money and Capital Market Transformation -- Will a Paradigm Shift Occur?)"
       },
       "summary": "",
       "scores": {
@@ -3044,41 +3043,6 @@
       "site_slot": null
     },
     {
-      "id": "21527694fe3d6a0d",
-      "published_at": "2026-10-07T18:00:00+00:00",
-      "source": {
-        "id": "us_fed_all",
-        "name": "Federal Reserve",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261007a.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
-        "original_lang": "en",
-        "ko": "[USA·경제] Minutes of the Federal Open Market Committee, September 15-16, 2026"
-      },
-      "summary": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
-      "scores": {
-        "significance": 2.322,
-        "final": 2.322
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "boost:1"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "cca767699af93aac",
       "published_at": "2026-11-25T08:00:00+00:00",
       "source": {
@@ -3182,6 +3146,112 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": "finance.policy"
+    },
+    {
+      "id": "b8f8b23a57b91026",
+      "published_at": "2026-11-12T01:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261110.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Bank of Japan Accounts (November 10)",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Bank of Japan Accounts (November 10)"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.306,
+        "final": 2.306
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
+    {
+      "id": "9609de4af31a1b69",
+      "published_at": "2026-11-08T23:50:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/statistics/boj/fm/ope/m_release/2026/ope2610.xlsx",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Market Operations by the Bank of Japan (Oct.)",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Market Operations by the Bank of Japan (Oct.)"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.306,
+        "final": 2.306
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
+    {
+      "id": "44770a026fd63b5c",
+      "published_at": "2026-11-23T23:39:52+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/briefings-statements/2026/11/congressional-bills-h-r-1550-h-r-4930-and-h-r-8552-signed-into-law/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "diplomacy",
+        "security"
+      ],
+      "series_id": "US_TREASURY_SANCTIONS",
+      "title": {
+        "original": "Congressional Bills H.R. 1550, H.R. 4930, and H.R. 8552 Signed into Law",
+        "original_lang": "en",
+        "ko": "[USA·경제] Congressional Bills H.R. 1550, H.R. 4930, and H.R. 8552 Signed into Law"
+      },
+      "summary": "On Monday, November 23, 2026, the President signed into law: H.R. 1550, the “Strengthening America’s Turning Point Act,” which redesignates the Saratoga National Historical Park as the Saratoga National Battlefield Park; H.R. 4930, which expands U.S. Customs and Border Protection",
+      "scores": {
+        "significance": 2.18,
+        "final": 2.18
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security",
+        "series:US_TREASURY_SANCTIONS"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "ticker"
     }
   ]
 }
