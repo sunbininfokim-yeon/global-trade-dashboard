@@ -539,11 +539,12 @@ def release_of(df):
 
 
 # Commodities USDA does not revise every month: FAS publishes coffee in June
-# and December and citrus in January and July, so between those reports PSD
-# carries the same numbers and a month-on-month change reads as zero.
+# and December, and citrus only in January since 2025 (PSD has January and
+# July citrus updates through 2024, then January only), so between those
+# reports PSD carries the same numbers and a month-on-month change reads as zero.
 SEMIANNUAL_KO = {"coffee": "USDA 커피 전망은 6월·12월 반기 보고서에서만 바뀝니다",
-                 "orange": "USDA 오렌지 전망은 1월·7월 반기 보고서에서만 바뀝니다",
-                 "orange_juice": "USDA 오렌지주스 전망은 1월·7월 반기 보고서에서만 바뀝니다"}
+                 "orange": "USDA 오렌지 전망은 2025년부터 해마다 1월 보고서에서만 바뀝니다 (7월 보고서 중단)",
+                 "orange_juice": "USDA 오렌지주스 전망은 2025년부터 해마다 1월 보고서에서만 바뀝니다 (7월 보고서 중단)"}
 
 
 def crop_release(g, release):
