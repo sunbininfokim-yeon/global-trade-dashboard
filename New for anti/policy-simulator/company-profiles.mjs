@@ -1,5 +1,6 @@
 import {INDUSTRIAL_PRODUCTS,CHOSUN_SHAPED,FOOSUNG_PRODUCTS} from './refractory-solvents-evidence.mjs';
 import {SOLVENT_MANUFACTURERS,solventManufacturers} from './solvent-manufacturers.mjs';
+import {HANIL_COMPANIES,HANIL_PRODUCTS,HANIL_INDUSTRIES} from './hanil-evidence.mjs';
 import { AD_CATALOG } from './antidumping-catalog.mjs';
 // Public financial context only. Never use consolidated sales as US product sales.
 export const COMPANY_DATA_CHECKED_ON = '2026-10-11';
@@ -49,12 +50,20 @@ Object.assign(COMPANY_PROFILES,Object.fromEntries(SOLVENT_MANUFACTURERS.map(m=>[
  product_origin:null,product_price:null,product_quantity:null,product_variable_cost:null,product_fixed_cost:null,
 }])));
 
+Object.assign(COMPANY_PROFILES,Object.fromEntries(HANIL_COMPANIES.map(c=>[c.id,{
+  id:c.id,name:c.name,official_name:c.official_name,headquarters_country:'KOR',business_role:c.role,
+  product:HANIL_PRODUCTS.find(p=>p.profile===c.id).id,
+  products:HANIL_PRODUCTS.filter(p=>p.profile===c.id).map(p=>p.label).join(' · '),
+  source:{...c.source},note:c.note,financial:null,ad:null,missing:[...missing],
+  product_origin:null,product_price:null,product_quantity:null,product_variable_cost:null,product_fixed_cost:null,
+}])));
+
 export function companyCalibration(id, product = COMPANY_PROFILES[id]?.product) {
   const p = COMPANY_PROFILES[id];
   const industry = COMPANY_INDUSTRIES.find(i => i.product === product && i.profiles.includes(id));
   const productSource = industry?.sources?.[id] || industry?.source;
   return { company_data_basis: 'user_product_inputs', firm_elasticity_basis: 'user_assumption', ...(p ? { public_company_context: structuredClone(p) } : {}),
-    ...(productSource ? { selected_product_source: { product, url: productSource, checked_on: industry.source_checks?.[id] || industry.checked_on || p.source?.checked_on || '2026-10-12' } } : {}) };
+    ...(productSource ? { selected_product_source: { product, url: productSource, status: industry.source_status || 'primary_text_checked', label: industry.source_label || '기업 제품 원문', checked_on: industry.source_checks?.[id] || industry.checked_on || p.source?.checked_on || '2026-10-12' } } : {}) };
 }
 
 // Discovery groups are not AD scope determinations. Only case_id groups have
@@ -64,6 +73,7 @@ export const INDUSTRY_FAMILIES = [
   { id: 'steel', label: '철강·강관' }, { id: 'tires', label: '타이어' },
   { id: 'materials', label: '첨단 산업소재' }, { id: 'chemicals', label: '화학 소재' },
   { id: 'auto', label: '자동차·부품' }, {id:'refractories',label:'내화재·세라믹'},
+  {id:'building-materials',label:'시멘트·건자재'},{id:'energy',label:'에너지·자원'},
 ];
 export const COMPANY_INDUSTRIES = [
   ...INDUSTRIAL_PRODUCTS.map(p=>{const makers=solventManufacturers(p.id);return {
@@ -94,6 +104,7 @@ export const COMPANY_INDUSTRIES = [
   { id: 'auto-steering', family: 'auto', label: '조향 시스템', product: 'auto-steering', description: '조향장치·전자조향 · 부품별 분류', case_id: null, profiles: ['hyundai-mobis', 'hl-mando'], sources: { 'hyundai-mobis': 'https://www.mobis.com/en/aboutus/aboutus.do', 'hl-mando': 'https://www.hlmando.com/en/hl-mando/global-network.do' } },
   { id: 'auto-suspension', family: 'auto', label: '현가 시스템', product: 'auto-suspension', description: '서스펜션 · 개별 제품·원산지 확인', case_id: null, profiles: ['hl-mando'], source: 'https://www.hlmando.com/en/hl-mando/global-network.do' },
   { id: 'auto-electric-drive', family: 'auto', label: '전동화 구동·전력변환', product: 'auto-electric-drive', description: '구동 모터·인버터 · 완성차와 별도 분류', case_id: null, profiles: ['hyundai-mobis'], source: 'https://www.mobis.com/en/aboutus/aboutus.do' },
+  ...HANIL_INDUSTRIES,
 ];
 
 // Every named entity in the curated notices remains selectable, irrespective of

@@ -1,9 +1,9 @@
 {
   "schema": "china_leader_appointments_v1",
-  "as_of": "2026-11-17",
-  "scope_ko": "20기 정치국 22명, 31개 성급 당위 서기, 31개 성급 정부 수반, 중앙 관리 기업 접점, 5중전회 중앙위원 보충 10명",
+  "as_of": "2026-12-02",
+  "scope_ko": "20기 정치국은 이름 있는 현원 21명, 상하이 서기 자리 1석은 조사로 사실상 공석. 31개 성급 당위 서기, 31개 성급 정부 수반, 중앙 관리 기업 접점, 5중전회 중앙위원 보충 10명.",
   "source_policy_ko": "신화사·중국정부망·인민망·성 공식 사이트만 사용. 위키백과·바이두백과 미사용. 확인 못 한 값은 null.",
-  "verification_ko": "2026-11-02 성 서기 결정 기사 31개, 정부 수반 대리·당선 기사 51개, 정치국 신화 약력 22개를 직접 열어 인물명 일치를 확인. 2026-11-17 신화사·중국정부망·장시일보에서 푸젠·장시 대리성장과 11월 중앙 승인 몇 건을 추가. 성 서기 교체와 공업정보화부·자연자원부 부장 후임은 없음.",
+  "verification_ko": "2026-11-02 성 서기 결정 기사 31개, 정부 수반 대리·당선 기사 51개, 정치국 신화 약력 22개를 직접 열어 인물명 일치를 확인. 2026-11-17 신화사·중국정부망·장시일보에서 푸젠·장시 대리성장과 11월 중앙 승인 몇 건을 추가. 성 서기 교체와 공업정보화부·자연자원부 부장 후임은 없음. 2026-12-02 천지닝 조사 기사와 11월 22일–12월 1일 성 당대회 1차 전원회의 기사 9건을 열어 인물명을 확인.",
   "fields_ko": {
     "search_only": "페이지를 직접 열지 못하고 검색 본문으로만 확인한 출처",
     "event.date": "결정·선거 기사 날짜. 발표가 없으면 null이고 note_ko에 사정을 적음"
@@ -234,7 +234,14 @@
         "url": "http://www.news.cn/2022-10/28/c_1129084681.htm",
         "search_only": false
       },
-      "bio_url": "http://www.news.cn/politics/leaders/2023-01/13/c_1129280483.htm"
+      "bio_url": "http://www.news.cn/politics/leaders/2023-01/13/c_1129280483.htm",
+      "seat_status": "de_facto_vacant",
+      "vacated": {
+        "date": "2026-11-24",
+        "url": "https://www.news.cn/20261124/c9efb02bd8be4a4cbbbee2102cfbc657/c.html",
+        "search_only": false,
+        "note_ko": "조사 착수. 2026-12-02까지 복귀·후임·면직 문장 없음."
+      }
     },
     {
       "name_zh": "陈敏尔",
@@ -439,8 +446,13 @@
         "search_only": false
       },
       "predecessor_zh": "倪岳峰",
-      "plenum_election": null,
-      "plenum_note_ko": "11차 성 당대회 11월 예정",
+      "plenum_election": {
+        "date": "2026-11-29",
+        "note_ko": "재선출",
+        "url": "https://www.news.cn/20261129/c72d9104cfb4456ebe8ff91512abd0ce/c.html",
+        "search_only": false
+      },
+      "plenum_note_ko": "11기 1차 전원회의 재선출. 자오천신은 부서기로 선출, 성장은 대리.",
       "leader_page": {
         "url": "https://heb.hebccw.cn/sldhdbdj/lw/index.shtml",
         "label_ko": "창청망 활동집(약력 없음)"
@@ -482,12 +494,18 @@
         "search_only": false
       },
       "predecessor_zh": "孙绍骋",
-      "plenum_election": null,
+      "plenum_election": {
+        "date": "2026-11-30",
+        "note_ko": "재선출",
+        "url": "https://www.news.cn/politics/20261130/7d105248150448898e55394973b3da61/c.html",
+        "search_only": false
+      },
       "leader_page": {
         "url": "http://nmg.news.cn/ldhd/index.html",
         "label_ko": "신화 네이멍구 지도자 활동"
       },
-      "changed_in_2026": false
+      "changed_in_2026": false,
+      "plenum_note_ko": "12기 1차 전원회의 재선출"
     },
     {
       "region_ko": "랴오닝",
@@ -550,9 +568,9 @@
     },
     {
       "region_ko": "상하이",
-      "name_zh": "陈吉宁",
-      "name_ko": "천지닝",
-      "politburo_member": true,
+      "name_zh": null,
+      "name_ko": "공석",
+      "politburo_member": null,
       "central_decision": {
         "date": "2022-10-28",
         "url": "http://www.news.cn/2022-10/28/c_1129084681.htm",
@@ -564,7 +582,17 @@
         "url": "http://sh.news.cn/leaders/sj/index.htm",
         "label_ko": "신화 상하이 서기 약력"
       },
-      "changed_in_2026": false
+      "changed_in_2026": true,
+      "status": "de_facto_vacant",
+      "under_investigation": {
+        "name_zh": "陈吉宁",
+        "name_ko": "천지닝",
+        "since": "2026-11-24",
+        "url": "https://www.news.cn/20261124/c9efb02bd8be4a4cbbbee2102cfbc657/c.html",
+        "returned": false,
+        "checked": "2026-12-02",
+        "note_ko": "신화사는 직함과 함께 조사만 알렸다. 복귀·후임·면직 문장은 없다."
+      }
     },
     {
       "region_ko": "장쑤",
@@ -578,8 +606,13 @@
       },
       "predecessor_zh": null,
       "predecessor_note_ko": "기사에 전임 이름 없음",
-      "plenum_election": null,
-      "plenum_note_ko": "15차 당대회 준비 중",
+      "plenum_election": {
+        "date": "2026-11-27",
+        "note_ko": "재선출",
+        "url": "https://www.news.cn/20261127/d384dc82590e4fb2ab0f2f804ce6fb79/c.html",
+        "search_only": false
+      },
+      "plenum_note_ko": "15기 1차 전원회의 재선출",
       "leader_page": {
         "url": "https://www.zgjssw.gov.cn/baodaoji/xcx/",
         "label_ko": "장쑤성위 신문망 서기 보도집"
@@ -637,8 +670,13 @@
         "search_only": false
       },
       "predecessor_zh": "周祖翼",
-      "plenum_election": null,
-      "plenum_note_ko": "서기 유지. 2026-11-04 성장 사직, 궈닝닝 대리성장.",
+      "plenum_election": {
+        "date": "2026-11-29",
+        "note_ko": "재선출",
+        "url": "https://www.news.cn/politics/20261129/c601ba9094ea4385aed1f984b2431eef/c.html",
+        "search_only": false
+      },
+      "plenum_note_ko": "12기 1차 전원회의 재선출. 궈닝닝은 부서기로도 선출. 성장은 대리.",
       "leader_page": {
         "url": "https://www.fujian.gov.cn/szf/szfld/zldsz/",
         "label_ko": "푸젠성 정부 지도자"
@@ -656,8 +694,13 @@
         "search_only": false
       },
       "predecessor_zh": "易炼红",
-      "plenum_election": null,
-      "plenum_note_ko": "16차 당대회 11월 예정",
+      "plenum_election": {
+        "date": "2026-11-22",
+        "note_ko": "재선출",
+        "url": "https://www.news.cn/politics/20261122/1021dafe11c94cc3b9344e3c76359c94/c.html",
+        "search_only": false
+      },
+      "plenum_note_ko": "16기 1차 전원회의 재선출. 천융치는 부서기로 선출, 성장은 대리.",
       "leader_page": {
         "url": "http://www.jx.xinhuanet.com/leader/leaderInfo/swsj/index.html",
         "label_ko": "신화 장시 서기 약력"
@@ -733,8 +776,13 @@
         "search_only": false
       },
       "predecessor_zh": "沈晓明",
-      "plenum_election": null,
-      "plenum_note_ko": "13차 당대회 11월 예정",
+      "plenum_election": {
+        "date": "2026-11-29",
+        "note_ko": "재선출",
+        "url": "https://www.news.cn/20261129/235e74e7ee834a9dbd0b2c359003483c/c.html",
+        "search_only": false
+      },
+      "plenum_note_ko": "13기 1차 전원회의 재선출. 셰웨이장은 부서기로 선출, 성장은 대리.",
       "leader_page": {
         "url": null,
         "label_ko": "현행 서기 페이지 없음(신화 후난 낡음)"
@@ -770,8 +818,13 @@
         "search_only": false
       },
       "predecessor_zh": "刘宁",
-      "plenum_election": null,
-      "plenum_note_ko": "13차 당대회 11월 예정",
+      "plenum_election": {
+        "date": "2026-11-30",
+        "note_ko": "재선출",
+        "url": "https://www.news.cn/politics/20261130/c5e86c07320948efbae67cd87354a3c4/c.html",
+        "search_only": false
+      },
+      "plenum_note_ko": "13기 1차 전원회의 재선출",
       "leader_page": {
         "url": "http://www.gx.xinhuanet.com/gxzw/ld/",
         "label_ko": "신화 광시 지도자 약력"
@@ -865,8 +918,13 @@
         "search_only": false
       },
       "predecessor_zh": "王宁",
-      "plenum_election": null,
-      "plenum_note_ko": "12차 당대회 4분기 예정",
+      "plenum_election": {
+        "date": "2026-11-29",
+        "note_ko": "재선출",
+        "url": "https://www.news.cn/20261129/4cf92adeed3a413c9969937f92622fbe/c.html",
+        "search_only": false
+      },
+      "plenum_note_ko": "12기 1차 전원회의 재선출. 류치판은 부서기로 선출, 성장은 대리.",
       "leader_page": {
         "url": "http://www.yn.news.cn/leader/index.html",
         "label_ko": "신화 윈난 지도자 약력"
@@ -884,12 +942,18 @@
         "search_only": false
       },
       "predecessor_zh": "王君正",
-      "plenum_election": null,
+      "plenum_election": {
+        "date": "2026-12-01",
+        "note_ko": "재선출",
+        "url": "https://www.news.cn/politics/20261201/25597f3b4bee438d9dbe55da19f2d9ee/c.html",
+        "search_only": false
+      },
       "leader_page": {
         "url": "https://www.xzdw.gov.cn/ldjs/",
         "label_ko": "시짱 당위 지도자 소개"
       },
-      "changed_in_2026": true
+      "changed_in_2026": true,
+      "plenum_note_ko": "11기 1차 전원회의 재선출"
     },
     {
       "region_ko": "산시(陕西)",
@@ -1269,8 +1333,15 @@
         "url": null,
         "label_ko": "현행 페이지 없음(신화 장시 성장 칸 낡음)"
       },
-      "note_ko": "2026-10-24에는 성정부 당조 서기만이었음. 11-11 대리성장 결정.",
-      "related_url": "https://www.news.cn/politics/20261024/7def657c458341d3a5f67fd2261cbce8/c.html"
+      "note_ko": "2026-10-24에는 성정부 당조 서기만이었음. 11-11 대리성장 결정. 전임 叶建春는 2026-08-27 조사에 들어갔고 복귀 발표는 없다.",
+      "related_url": "https://www.news.cn/politics/20261024/7def657c458341d3a5f67fd2261cbce8/c.html",
+      "predecessor_investigation": {
+        "name_zh": "叶建春",
+        "date": "2026-08-27",
+        "url": "https://www.news.cn/20260827/83bc478deb30420fbb2b470d9d9c890a/c.html",
+        "returned": false,
+        "note_ko": "성장직은 2026-11-11 陈永奇 대리. 자리는 공석이 아니다."
+      }
     },
     {
       "region_ko": "산둥",
@@ -1951,6 +2022,16 @@
       "kind": "state_council_university_president",
       "name_zh": "柏连阳",
       "url": "https://www.gov.cn/yaowen/liebiao/202611/content_7085956.htm"
+    }
+  ],
+  "vacancy_rule_ko": "조사에 들어간 사람은 복귀 발표가 없는 동안 그 자리를 사실상 공석으로 둔다. 후임이 공식 발표되면 그 이름으로 바꾼다.",
+  "updates_2026_12": [
+    {
+      "date": "2026-11-24",
+      "name_zh": "陈吉宁",
+      "seat_ko": "정치국 위원·상하이 서기",
+      "status": "de_facto_vacant",
+      "url": "https://www.news.cn/20261124/c9efb02bd8be4a4cbbbee2102cfbc657/c.html"
     }
   ]
 }

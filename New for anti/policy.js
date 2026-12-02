@@ -121,7 +121,7 @@
 
   // The calculator has no DB/API dependency and loads only on entry.
   let simulatorPromise = null;
-  const loadSimulator = () => (simulatorPromise ||= import('/policy-simulator/view.mjs?v=1')
+  const loadSimulator = () => (simulatorPromise ||= import('/policy-simulator/view.mjs?v=2')
     .then(async (module) => { await module.prepare(); return module; })
     .catch((err) => { simulatorPromise = null; throw err; }));
 
