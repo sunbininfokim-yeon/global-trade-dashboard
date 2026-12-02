@@ -1,6 +1,7 @@
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { deliveryEstimate, evaluateQuote, rankQuotes, reverseQuote, shipmentTotals } from '../../../coal-procurement.mjs';
+import { deliveryEstimate, evaluateQuote, rankQuotes, reverseQuote, searchAlternatives, shipmentTotals } from '../../../coal-procurement.mjs';
 
 const australia = {
     origin: '호주', grade: '견적 A', basis: 'NAR', kcal: 5500, fob: 90,
@@ -119,4 +120,34 @@ test('kiln-use waste tyres are excluded from imports and domestic delivery can b
     const domestic = { ...tire, domestic: true, importVerified: false, freight: 0 };
     assert.equal(rankQuotes([domestic], 'NAR')[0].rank, 1);
     assert.match(reverseQuote(domestic, 'NAR', 4, 'fob').problem, /국내 견적/);
+});
+
+
+const reference = JSON.parse(readFileSync(new URL('../../../public/data/coal_procurement_reference_v1.json', import.meta.url)));
+const conditions = {
+    tonnes: 20000, maxDays: null, extra: 4, metric: 'landed',
+    includePellets: false, heat: {}, assumptions: {},
+};
+
+test('public candidates use CIF once, rank the top three and filter by tonnage and delivery', () => {
+    const top = searchAlternatives(reference.rows, conditions);
+    assert.equal(top.length, 3);
+    assert.equal(top[0].origin, '인도네시아');
+    assert.equal(top[0].landed, top[0].cif + 4);
+    assert.equal(top[0].total, top[0].landed * conditions.tonnes);
+    assert.ok(top.every((row) => row.hs === '270112'));
+    assert.equal(searchAlternatives(reference.rows, { ...conditions, tonnes: 0 }).length, 0);
+    assert.equal(searchAlternatives(reference.rows, { ...conditions, tonnes: 1e11 }).length, 0);
+    assert.equal(searchAlternatives(reference.rows, { ...conditions, maxDays: 1 }).length, 0);
+    const override = { origin: '호주', leadDays: 1 };
+    const faster = searchAlternatives(reference.rows, { ...conditions, metric: 'fastest', maxDays: 2, override });
+    assert.deepEqual(faster.map((row) => row.origin), ['호주']);
+});
+
+test('search includes pellet alternatives only in the expanded mode and uses supplied NAR', () => {
+    const filters = { ...conditions, metric: 'energy', includePellets: true };
+    assert.equal(searchAlternatives(reference.rows, filters).length, 0);
+    const top = searchAlternatives(reference.rows, { ...filters, heat: { '270112': 2500, '440131': 4500 } });
+    assert.equal(top[0].hs, '440131');
+    assert.ok(top[0].energyCost > 0);
 });
