@@ -40,9 +40,11 @@
     // Which country's screen shows which row. The world view shows them all.
     const COUNTRY_ROWS = { Indonesia: ['hba'], Australia: ['coal_australian'], 'South Africa': ['coal_south_african'] };
     const WB_LABEL = {
-        coal_australian: '호주산 석탄 · 세계은행 월평균',
-        coal_south_african: '남아공산 석탄 · 세계은행 월평균',
+        coal_australian: '뉴캐슬 연료탄 (호주산) · 세계은행 월평균',
+        coal_south_african: '리처즈베이 연료탄 (남아공산) · 세계은행 월평균',
     };
+    // The Pink Sheet series are the two export benchmarks, f.o.b. at these ports.
+    const WB_PORT = { coal_australian: '호주 뉴캐슬항', coal_south_african: '남아공 리처즈베이항' };
 
     // A line drawn across a hole in the history would invent the values in between,
     // so a chart only covers the unbroken stretch that ends at the latest reading.
@@ -104,7 +106,7 @@
         const history = trailingRun(pts.slice(-60).map(([label, v]) => ({ label, value: v })), nextMonth);
         return `<details class="stock-item" open><summary style="cursor:pointer;padding:6px 0"><span class="stock-row" style="display:inline-grid;width:calc(100% - 14px);grid-template-columns:minmax(0,1fr) auto"><span class="nm">${esc(WB_LABEL[series.id] || series.label_ko)}</span><span class="vl">$${fmt(value)}<em>/톤</em></span></span>
             <span class="stock-note" style="display:block">${esc(monthLabel(period))} 평균${pct == null ? '' : ` · 전월 대비 <span class="${up ? 'up' : 'down'}">${up ? '+' : ''}${fmt(pct, 1)}%</span>`}${staleNote(stale || status === 'error')}</span></summary>
-            <div class="stock-note">원자료 ‘${esc(series.source_name)}’${series.definition ? ` — ${esc(series.definition)}` : ''}</div>
+            <div class="stock-note">${WB_PORT[series.id] ? `${esc(WB_PORT[series.id])} 수출 기준(본선인도) · ` : ''}원자료 ‘${esc(series.source_name)}’${series.definition ? ` — ${esc(series.definition)}` : ''}</div>
             ${chartFor(history, ' $/톤', `${series.label_ko} 월평균 최근 ${history.length}개월`)}
         </details>`;
     }
