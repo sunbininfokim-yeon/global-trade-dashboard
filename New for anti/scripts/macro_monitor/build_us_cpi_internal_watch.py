@@ -36,10 +36,10 @@ def make_report(history, mapping, month=None):
             **assess(history, mapping, month)}
 
 
-def publish(report, out):
+def publish(report, out, *, schema=SCHEMA):
     if out.exists():
         old = read_json(out)
-        if old.get("schema_version") != SCHEMA:
+        if old.get("schema_version") != schema:
             raise ValueError("refusing to replace another JSON contract")
         if old["reference_period"] > report["reference_period"]:
             raise ValueError("refusing to replace a newer CPI reference month")

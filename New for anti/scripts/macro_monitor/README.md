@@ -116,6 +116,29 @@ python3 -B refresh_us_cpi_watch.py --out ../../public/data/us_cpi_watch_v1.json
 - EIA 한 시계열 실패 시 다른 시계열은 게시하고, 둘 다 실패하고 게시 가능한 관측이 없으면 이전 파일을 보존한다. Zillow는 재배포 조건 확인 전 링크만 보관하고 수치 수집을 건너뛴다. 따라서 Zillow 접속 실패는 EIA 갱신을 막지 않는다. Manheim은 링크 전용이다.
 - 요율은 전국 자동 수집기가 아니다. `config/cpi_reviewed_rate_orders.json`의 `orders`에 담당자가 검토한 주별 공식 문서만 등록한다. 필드: source_id(해당 *_rate_actions), jurisdiction, provider, applies_to(신규/갱신 또는 가정용 청구대상), approved_on, effective_on, source_url(정부 HTTPS 원문). 적용일이 지난 대상월 건만 지역 사례로 표시한다. 빈 목록은 ‘검토된 사건 없음’이지 ‘전국 요금 동결’이 아니다.
 
+### 2단계 · CPI 발표 후 외부 근거 대조
+
+`python3 -B build_us_cpi_release_evidence.py --out ../../public/data/us_cpi_release_evidence_v1.json`
+을 **BLS 이력 갱신 성공 직후** 미국 내부 감시 명령과 같은 위치에서 실행한다. 별도 키나 Python 패키지 설치는 없다.
+기존 workflow의 조건부 stage에 이 출력 파일 하나를 추가한다. 이 PR에서 운영 workflow와 UI는 변경하지 않는다.
+현재 외부 감시 파일의 `pre_release_archive`에서 기준월·소스별 첫 알림을 먼저 사용한다(#1171).
+아카이브가 없으면 같은 기준월의 현재 브리핑 또는 `--watch`로 지정한 보관 파일을 검증한다.
+같은 발표월 출력에 저장된 사전 자료는 이후 외부 감시가 다음 달로 넘어가도 보존된다.
+CPI가 급변 기준을 넘지 않으면 대조 행은 만들지 않되, 원래 사전 경보의 아카이브는 그대로 남긴다.
+
+- 순위 없이 BLS 계절조정 지수의 연속월 MoM을 계산해, 품목 자체 직전 36개월(최소 유효 24개월) 양·음방향 P90/P10을
+  넘은 품목만 대상으로 한다. 자동차 연료/대중교통 등 집계품목을 휘발유/항공료로 대체하지 않는다.
+- `rows[].external_evidence`: 같은 기준월, 같은 BLS 발표 정보, 발표일 **이전** 수집이 확인된 EIA 스냅샷은
+  `captured_before_release`. 원래 1단계 경보가 있었다면 `pre_release_alert_id`를 보존해 같은 뉴스처럼 중복 노출하지 않는다.
+  발표 전에 저장한 자료가 없으면 같은 관측월의 EIA 개정 이력은 `retrospective_latest_vintage`(발표 후 대조)로만 표시한다.
+  방향 일치·불일치는 비계절조정 외부 가격과 계절조정 CPI 사이의 방향 대조이지 설명력·인과·전망이 아니다.
+- USDA는 같은 달의 도매가 한 건(월간 소매 방향 대조는 하지 않음), 요율은 그 달에 시행된 공식 지역 명령만 표시한다.
+  Manheim은 링크 전용, Zillow는 수치 공개 보류, 검증된 자료가 없으면 `no_verified_external_evidence` 또는
+  `source_unavailable`. 연결 소스 없는 CPI 품목은 `unmapped_spike_ids`로 보존한다.
+- Claude UI 연결: 미국 CPI 우측의 기존 발표 전 카드와 별도 **이번 CPI 움직임과 대조** 섹션으로 렌더링한다.
+  선택 CPI 기준월과 이 파일의 `reference_period`가 동일해야 하며, 근원 카드에서는 `headline_only` 행을 제외한다.
+  기존 발표 전 카드는 공개 CPI 기준월이 올라오면 그대로 만료된다.
+
 ### USDA 계란 도매가 감시 자동화 인수
 
 `build_us_cpi_food_watch.py`는 USDA AMS 2843 공개 최신 PDF에서 전국 FOB 흰색 대란(일반 사육·등급 규격·5일 가중평균)의
