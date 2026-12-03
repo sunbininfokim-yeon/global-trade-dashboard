@@ -106,7 +106,9 @@ def leg_boxes(xc, yc):
 def one_day(d, boxes):
     vals, n = {}, 0
     for key, (r0, r1, c0, c1, cells) in boxes.items():
-        text = fetch(f"{DODS}{path_for(d)}.ascii?ice_type[0][{r0}:{r1}][{c0}:{c1}]")
+        # Tomcat rejects raw brackets in a query (400), so encode them.
+        q = f"ice_type[0][{r0}:{r1}][{c0}:{c1}]".replace("[", "%5B").replace("]", "%5D")
+        text = fetch(f"{DODS}{path_for(d)}.ascii?{q}")
         if text is None:
             return d, None, 0
         a = parse_grid(text, "ice_type")
