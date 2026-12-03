@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Official releases and press articles beside the US macro cards (see macro_monitor/card_news.py).
+"""Official releases and press articles beside the US and Taiwan macro cards (see macro_monitor/card_news.py).
 
     python3 wire_card_news.py
 
@@ -23,30 +23,38 @@ from macro_monitor import card_news as cn  # noqa: E402
 PACK = ROOT.parent.parent / "public" / "data" / "macro_monitor_v1.json"
 
 
+COUNTRIES = (("USA", cn.CARDS, None), ("TWN", cn.TW_CARDS, cn.TW_MARK))
+
+
 def main() -> int:
     pack = json.loads(PACK.read_text(encoding="utf-8"))
-    usa = next(c for c in pack["countries"] if c["iso3"] == "USA")
-    present = {i["id"] for i in usa.get("indicators") or []}
-    feeds, errors = cn.fetch_feeds()
+    feeds, errors = cn.fetch_feeds(("fed", "bea", "cbc", "cier"))
     treasury = cn.treasury_items()
     google = cn.google_reader()
-    official, press = {}, {}
-    for card in cn.CARDS:
-        if card not in present:
+    changed: list[str] = []
+    for iso, cards, mark in COUNTRIES:
+        country = next((c for c in pack["countries"] if c["iso3"] == iso), None)
+        if not country:
             continue
-        srcs = cn.CARDS[card][0]
-        if all(s.split(":")[0] in ("bls", "treasury", "link") or s.split(":")[0] in feeds for s in srcs):
-            official[card] = cn.official_for(card, feeds, treasury)
-        try:
-            press[card] = cn.press_for(card, google, date.today())
-        except Exception as exc:  # noqa: BLE001
-            errors.append(f"press {card}: {exc}")
-    changed = cn.apply(usa, official, press)
+        present = {i["id"] for i in country.get("indicators") or []}
+        official, press = {}, {}
+        for card in cards:
+            if card not in present:
+                continue
+            srcs = cards[card][0]
+            if all(s.split(":")[0] in ("bls", "treasury", "link") or s.split(":")[0] in feeds for s in srcs):
+                official[card] = cn.official_for(card, feeds, treasury, cards)
+            try:
+                press[card] = cn.press_for(card, google, date.today(), cards, mark)
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"press {iso} {card}: {exc}")
+        changed += [f"{iso}.{x}" for x in cn.apply(country, official, press)]
+        print(f"{iso} card news: {len(official)} official, {len(press)} press lists")
+        for card in official:
+            print(f"  {card:20s} official {len(official[card]):2d}  press {len(press.get(card, [])):2d}")
     if changed:
         PACK.write_text(json.dumps(pack, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-    print(f"card news: {len(official)} official, {len(press)} press lists; changed {len(changed)}")
-    for card in official:
-        print(f"  {card:20s} official {len(official[card]):2d}  press {len(press.get(card, [])):2d}")
+    print(f"card news: changed {len(changed)}")
     for e in errors:
         print(f"  FAILED {e}", file=sys.stderr)
     return 1 if errors else 0
