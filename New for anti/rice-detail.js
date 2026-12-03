@@ -96,7 +96,7 @@
         const folds = q.tiers.map((t) => {
             const p = t.items.map((i) => i.usd_t);
             const range = p.length > 1 ? `${usd(Math.min(...p))}~${usd(Math.max(...p))}` : usd(p[0]);
-            return `<details class="gb-fold"><summary><span>${esc(t.label_ko)} <span class="stock-note">${t.items.length}종 · ${range}</span></span><span class="chev">›</span></summary>
+            return `<details class="gb-fold" style="margin-top:2px;"><summary><span style="font-size:12px;color:#cbd5e1;">${esc(t.label_ko)} <span class="stock-note">${t.items.length}종 · ${range}</span></span><span class="chev">›</span></summary>
                 ${t.items.map((i) => line(i)).join('')}${t.note_ko ? `<div class="stock-note" style="margin-top:2px;">${esc(t.note_ko)}</div>` : ''}</details>`;
         }).join('');
         return `<p class="trade-rank-group-head">품질별 쌀 가격 (${esc(month(q.month))}, USD/t)</p>
