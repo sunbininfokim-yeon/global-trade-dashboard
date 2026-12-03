@@ -67,10 +67,17 @@ def parse_1d(text, name):
 
 
 def parse_grid(text, name):
-    """Rows of an ASCII OPeNDAP 3-D slice: lines like 'ice_type.ice_type[0][12], 2, 2, 3'."""
-    rows = []
+    """Rows of an ASCII OPeNDAP 3-D grid slice. After the header line
+    '<name>.<name>[1][ny][nx]' come rows like '[0][12], 2, 2, 3'; the map
+    arrays (time, yc, xc) follow after a blank line."""
+    rows, inside = [], False
     for line in text.splitlines():
-        if re.match(rf"^({name}\.)?{name}\[\d+\]\[\d+\],", line):
+        if re.match(rf"^{name}\.{name}\[", line):
+            inside = True
+            continue
+        if inside:
+            if not line.startswith("["):
+                break
             rows.append([float(v) for v in line.split(",")[1:]])
     return np.array(rows)
 
