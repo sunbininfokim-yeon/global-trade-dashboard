@@ -200,7 +200,7 @@
 
     async function renderFaoRice(host, token) {
         try {
-            faoRicePromise ||= import('/rice-monitor/view.mjs?v=1')
+            faoRicePromise ||= import('/rice-monitor/view.mjs?v=2')
                 .then(async module => { await module.prepare(); return module; })
                 .catch(error => { faoRicePromise = null; throw error; });
             const module = await faoRicePromise;

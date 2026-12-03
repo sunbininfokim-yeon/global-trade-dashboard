@@ -8,7 +8,8 @@ function harness(pathname='/policy/us/ustr',fail=false){
  const fake={markup:id=>id?`CASE ${id}`:'USTR CASE BOXES',titleFor:()=> '선택 조사',mount:(_root,options)=>{mounts++;navigate=options.navigate;return ()=>cleanups++;}};
  const surface={dataset:{},classList:{add(){},remove(){}},innerHTML:'',querySelector:()=>({}),addEventListener:(t,f)=>listeners.set(t,f),removeEventListener:t=>listeners.delete(t)};
  const window={location:{pathname},history:{pushState(_s,_t,url){window.location.pathname=url;},replaceState(_s,_t,url){window.location.pathname=url;}}};
- vm.runInNewContext(source.replace('  window.USPolicy = {',`investigationsPromise=Promise.resolve(fake);riceTradePromise=Promise.resolve({policyMarkup:()=> 'RICE TRADE PANEL'});window.testNav={go,pathForLeaf,parseLeafFromPath};window.USPolicy = {`),{window,fake,URLSearchParams,clearTimeout,console:{error(){}},fetch:async url=>{calls.push(url);return {ok:!fail,status:fail?503:200,json:async()=>fail?{error:'DB unavailable'}:{congress_overview:{committees:[]},executive_overview:{agencies:[]},policy_areas:[],cfr_titles:[]}};}});
+ const agriculture={markup:()=> 'AGRICULTURE POLICY PANEL',mount:()=>()=>cleanups++};
+ vm.runInNewContext(source.replace('  window.USPolicy = {',`investigationsPromise=Promise.resolve(fake);agriculturePromise=Promise.resolve(agriculture);window.testNav={go,pathForLeaf,parseLeafFromPath};window.USPolicy = {`),{window,fake,agriculture,URLSearchParams,clearTimeout,console:{error(){}},fetch:async url=>{calls.push(url);return {ok:!fail,status:fail?503:200,json:async()=>fail?{error:'DB unavailable'}:{congress_overview:{committees:[]},executive_overview:{agencies:[]},policy_areas:[],cfr_titles:[]}};}});
  return {window,surface,calls,listeners,get mounts(){return mounts;},get cleanups(){return cleanups;},get navigate(){return navigate;}};
 }
 test('direct investigation list and detail load independently from policy DB, with stable nested URLs',async()=>{
@@ -45,16 +46,16 @@ test('old nested links remain aliases and canonicalize into the independent USTR
  assert.equal(list.window.location.pathname,'/policy/us/ustr');
 });
 
-test('rice trade opens directly and sits immediately after USTR without policy API access', async () => {
+test('agriculture sits after USTR, loads independently, and preserves old rice links', async () => {
  const h = harness('/policy/us/rice-trade/', true);
  await h.window.USPolicy.render('us-policy-hub', h.surface);
- assert.match(h.surface.innerHTML, /data-view="investigations"[^>]*>USTR<\/button>\s*<button[^>]*data-view="rice-trade" aria-pressed="true"/);
- assert.match(h.surface.innerHTML, /RICE TRADE PANEL/);
- assert.equal(h.window.location.pathname, '/policy/us/rice-trade');
+ assert.match(h.surface.innerHTML, /data-view="investigations"[^>]*>USTR<\/button>\s*<button[^>]*data-view="agriculture" aria-pressed="true">농산물 정책/);
+ assert.match(h.surface.innerHTML, /AGRICULTURE POLICY PANEL/);
+ assert.equal(h.window.location.pathname, '/policy/us/agriculture');
  await h.window.testNav.go('investigations');
  assert.match(h.surface.innerHTML, /USTR CASE BOXES/);
- await h.navigate('rice-trade');
- assert.match(h.surface.innerHTML, /RICE TRADE PANEL/);
- assert.equal(h.cleanups, 1);
+ await h.navigate('agriculture');
+ assert.match(h.surface.innerHTML, /AGRICULTURE POLICY PANEL/);
+ assert.equal(h.cleanups, 2);
  assert.deepEqual(h.calls, []);
 });

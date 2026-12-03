@@ -98,12 +98,13 @@ USTR 15개 검증은 공식 출처·상태 근거, 판정/조치 분리, 날짜 
 
 preview는 `scripts/trade_policy/preview_ustr_investigations.py --port 8790`으로 실행한다. 정책 모듈 실제 파일을 사용하되 기관·법안 overview와 USDA 수급 API는 빈 fixture다. Supabase나 운영 데이터 검증, 전체 앱 배포 스모크를 대신하지 않는다.
 
-## FAO 쌀과 미국 쌀 통상
+## FAO 쌀과 미국 농산물 정책
 
 - `/rice`의 기존 USDA 수급 카드 아래에 FAO 쌀 가격지수와 세계 생산·이용·기말재고·교역 전망을 표시한다. FAO는 지표 관측월과 발표일을 구분하고 수급은 정미 환산 백만 톤을 사용한다. `grain-balance.js`가 쌀 화면에서만 카드 모듈을 불러온다.
-- `/policy/us/rice-trade`는 미국 정책의 USTR 다음 탭이다. USDA ERS에 실린 미국 수입 실적, 수출 계약·선적 집계, 실제 선적 사례, 유통연도 수출입 전망을 구분한다. 미국 내 생산자 지원과 일본 시장 접근 조치에 공표일과 공식 발표를 연결했다.
-- 수치는 `New for anti/rice-monitor/data.mjs`의 2026-12-03 확인 스냅샷이다. FAO와 USDA의 갱신 및 미국 정책 변경은 현재 수동으로 반영한다.
-- 두 URL은 로컬 preview에서 확인할 수 있다. 쌀 → 밀 전환 후 FAO 카드 제거, 쌀 복귀 시 재표시, 카드에서 미국 쌀 통상 이동, USTR과 쌀 통상 탭 전환을 앱 내 브라우저로 확인했다. 기존 정책 회귀검사를 포함한 Node 테스트 34개를 통과했다.
+- `/policy/us/agriculture`는 정책 → 미국의 USTR 다음 탭이다. 생산자 지원, 미국 수입 규정, 미국산 수출·시장 접근에 해당하는 공식 발표 9건을 수록하고 분야 필터를 제공한다. 기존 `/policy/us/rice-trade` 주소는 새 탭으로 연결된다.
+- USDA ERS·FAS의 AES-138 표 1·3·5에서 미국 회계연도 2026 실적과 2027 전망을 가져온다. 금액은 10억 달러 단위로 표시한다. USTR 브라질 사건은 설탕 카드에서 상세 화면으로 연결한다.
+- FAO 쌀은 `New for anti/rice-monitor/data.mjs`, 미국 농산물 정책과 교역 자료는 `New for anti/agriculture-policy/data.mjs`에서 관리한다. 2026-12-03 확인 자료를 수동 반영했다.
+- 로컬 브라우저에서 USTR → 농산물 정책, 분야 필터, 브라질 사건 상세 이동, 원자재 쌀과 농산물 정책 사이의 왕복을 확인했다. 기존 정책 회귀검사를 포함한 Node 테스트 39개를 통과했다.
 
 ## 후속
 
