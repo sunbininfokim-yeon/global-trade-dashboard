@@ -161,6 +161,22 @@
     return '—';
   };
 
+  // Each top-level view's own click-into (a chokepoint card, a ship-type
+  // filter) rides along in the query string so a shared link, reload, or
+  // back button lands on the exact thing that was open, not just the view
+  // ("해운 ... 라우터 업데이트", 2026-12-03, mirroring the same treatment
+  // market-microstructure.js just got). The top-level router
+  // (app.js's pathForTarget/targetFromPath) already owns the path itself
+  // (/shipping_fleet etc.); this only ever touches the query string on that
+  // same path, and no-ops if a target change already moved us off it.
+  const shipSyncUrl = (target, params, { replace = false } = {}) => {
+    if (window.location.pathname !== `/${target}`) return;
+    const qs = params.toString();
+    const want = `/${target}${qs ? `?${qs}` : ''}`;
+    if (want === window.location.pathname + window.location.search) return;
+    window.history[replace ? 'replaceState' : 'pushState']({ target }, '', want);
+  };
+
   // ------------------------------------------------------------- components
 
   const badge = (label, tier = 'neutral', title = '') =>
@@ -779,10 +795,10 @@
     // the chart and the panel below always describe the same thing.
     const detail = root.querySelector('#shipping-fleet-detail');
     const cards = [...root.querySelectorAll('[data-shipping-kpi]')];
-    let selected = null;
+    const fleetQp = new URLSearchParams(window.location.search);
+    let selected = rows.some(row => row.ship_type === fleetQp.get('type')) ? fleetQp.get('type') : null;
 
-    const select = shipType => {
-      selected = selected === shipType ? null : shipType;
+    const applySelection = () => {
       cards.forEach(card => card.classList.toggle('is-active', card.dataset.shippingKpi === selected));
       detail.innerHTML = selected ? fleetSegmentDetail(data, selected) : '';
 
@@ -796,8 +812,16 @@
       root.querySelectorAll('tr[data-ship-type]').forEach(tr => {
         tr.style.background = selected && tr.dataset.shipType === selected ? 'rgba(56,189,248,0.10)' : '';
       });
+    };
+
+    const select = shipType => {
+      selected = selected === shipType ? null : shipType;
+      applySelection();
+      shipSyncUrl('shipping_fleet', selected ? new URLSearchParams({ type: selected }) : new URLSearchParams());
       if (selected) detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     };
+
+    if (selected) applySelection();
 
     cards.forEach(card => {
       const run = () => select(card.dataset.shippingKpi);
@@ -816,7 +840,8 @@
     const tabs = contractTabs.length ? contractTabs : ['all', 'container', 'dry_bulk', 'tanker'];
     const tabLabels = { all: '전체', container: '컨테이너선', dry_bulk: '벌크선', tanker: '유조선' };
     const chokepointNames = new Map(data.ui.chokepoints.map(point => [point.id, point.name_ko]));
-    let activeType = 'all';
+    const routesQp = new URLSearchParams(window.location.search);
+    let activeType = tabs.includes(routesQp.get('type')) ? routesQp.get('type') : 'all';
     let routeChart = null;
 
     const draw = () => {
@@ -900,6 +925,7 @@
       root.querySelectorAll('[data-route-ship-type]').forEach(button => {
         button.addEventListener('click', () => {
           activeType = button.dataset.routeShipType;
+          shipSyncUrl('shipping_routes', activeType === 'all' ? new URLSearchParams() : new URLSearchParams({ type: activeType }));
           draw();
         });
       });
@@ -1790,6 +1816,7 @@
     // time; the simulator/grid and research appendix load on demand.
     const detail = root.querySelector('#shipping-chokepoint-detail');
     const cardEls = [...root.querySelectorAll('[data-chokepoint]')];
+    const chokeQp = new URLSearchParams(window.location.search);
     let openId = null;
 
     const clearDetailCharts = () => {
@@ -1799,7 +1826,10 @@
       officialCharts = officialCharts.filter(chart => !owned.has(chart));
     };
 
-    const openDetail = async id => {
+    // initialTab only applies when restoring from a URL on cold load -- a
+    // manual card click always falls through to each point's own default tab,
+    // same as before this param existed.
+    const openDetail = async (id, initialTab) => {
       openId = openId === id ? null : id;
       cardEls.forEach(card => {
         const on = card.dataset.chokepoint === openId;
@@ -1807,13 +1837,18 @@
         card.setAttribute('aria-expanded', String(on));
       });
       clearDetailCharts();
-      if (!openId) { detail.innerHTML = ''; return; }
+      if (!openId) {
+        detail.innerHTML = '';
+        shipSyncUrl('shipping_chokepoints', new URLSearchParams());
+        return;
+      }
 
       const point = points.find(p => p.id === openId);
       const risk = point.risk_context || {};
       const hasOfficial = publishedOfficialRows(point.officialCargo).some(row => finite(row.value));
       const tabs = [['official', '공식 물량'], ['ais', 'AIS 통항'], ['conditions', '통항 여건'], ['simulator', '시뮬레이션']];
-      let activeTab = hasOfficial ? 'official' : 'ais';
+      let activeTab = (initialTab && tabs.some(([key]) => key === initialTab)) ? initialTab : (hasOfficial ? 'official' : 'ais');
+      shipSyncUrl('shipping_chokepoints', new URLSearchParams({ point: openId, tab: activeTab }));
 
       detail.innerHTML = `
         ${renderCommodityOverview(point)}
@@ -1835,6 +1870,7 @@
       const showTab = async key => {
         if (openId !== point.id) return;
         activeTab = key;
+        shipSyncUrl('shipping_chokepoints', new URLSearchParams({ point: openId, tab: key }));
         detail.querySelectorAll('[data-choke-detail-tab]').forEach(button => button.setAttribute('aria-selected', String(button.dataset.chokeDetailTab === key)));
         tabs.forEach(([paneKey]) => { detail.querySelector(`#shipping-detail-pane-${paneKey}`).hidden = paneKey !== key; });
         if (mounted.has(key)) {
@@ -1892,6 +1928,9 @@
         if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); run(); }
       });
     });
+
+    const restorePoint = chokeQp.get('point');
+    if (restorePoint && points.some(p => p.id === restorePoint)) openDetail(restorePoint, chokeQp.get('tab'));
 
     bindPopovers(root);
     bindTabs(root);
