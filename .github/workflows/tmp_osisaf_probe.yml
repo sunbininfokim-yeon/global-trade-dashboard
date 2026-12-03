@@ -8,8 +8,24 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q netCDF4 numpy
       - run: |
-          B=https://thredds.met.no/thredds/catalog/osisaf/met.no/ice
-          for p in "" "/type" "/type/2025" "/type/2025/09" "/type/2010/09"; do
-            echo "== $B$p/catalog.xml"; curl -s -m 60 -w "\nHTTP %{http_code}\n" "$B$p/catalog.xml" | grep -oE 'name="[^"]+"|urlPath="[^"]+"|HTTP [0-9]+' | head -12
+          B=https://thredds.met.no/thredds/catalog/osisaf/met.no/ice/type
+          for p in 2005/09 2010/09 2020/09 2025/09 2026/11; do
+            echo "== $p"; curl -s -m 60 "$B/$p/catalog.xml" | grep -oE 'urlPath="[^"]+"' | head -3
           done
+          u=$(curl -s -m 60 "$B/2020/09/catalog.xml" | grep -oE 'urlPath="[^"]+nh[^"]+"' | head -1 | cut -d'"' -f2)
+          echo "file $u"; curl -s -m 120 -o t.nc "https://thredds.met.no/thredds/fileServer/$u"; ls -l t.nc
+          python - <<'PY'
+          import netCDF4, numpy as np
+          d=netCDF4.Dataset('t.nc')
+          print(d.variables.keys())
+          for k,v in d.variables.items(): print(k, v.dimensions, v.shape, getattr(v,'flag_values',''), getattr(v,'flag_meanings',''), getattr(v,'long_name',''))
+          print(getattr(d,'title',''), getattr(d,'grid_mapping','')); 
+          for k in d.ncattrs(): 
+              if 'proj' in k.lower() or 'grid' in k.lower() or 'area' in k.lower(): print(k, d.getncattr(k))
+          for k in ('Polar_Stereographic_Grid','crs','projection'):
+              if k in d.variables: print({a:d.variables[k].getncattr(a) for a in d.variables[k].ncattrs()})
+          PY
