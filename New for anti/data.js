@@ -6,6 +6,11 @@
             name_ko: "대두(콩)",
             aliases: ["soybeans", "soybean", "soja", "대두", "콩", "soy", "1201", "120190", "대두 (soybeans)"]
         },
+        "soybean_meal": {
+            id: "soybean_meal",
+            name_ko: "대두박",
+            aliases: ["soybean meal", "soymeal", "soya meal", "farelo de soja", "harina de soja", "대두박", "2304"]
+        },
         "rice": {
             id: "rice",
             name_ko: "쌀",
@@ -552,6 +557,12 @@
         soybeans: {
             hsCode: "1201",
             colorScheme: { source: [34, 197, 94], target: [74, 222, 128] }
+        },
+        // Soybean meal: oilcake left after crushing (HS 2304), the feed
+        // protein. Argentina crushes for export; Korea buys it for feed.
+        soybean_meal: {
+            hsCode: "2304",
+            colorScheme: { source: [34, 197, 94], target: [190, 242, 100] }
         },
         sugar: {
             hsCode: "1701",
@@ -1301,6 +1312,14 @@
             topExporter: "브라질",
             arcs: [],  // Lazy loaded from UN Comtrade API (HS 1201)
             news: defaultNews("Soybeans")
+        },
+        soybean_meal: {
+            title: "농산물: 대두박 (Soybean Meal)",
+            desc: "대두를 짜고 남은 사료용 단백질 원료, 대두박(HS 2304) 수출입 무역 흐름",
+            totalVolume: "…",
+            topExporter: "아르헨티나",
+            arcs: [],  // Lazy loaded from UN Comtrade API (HS 2304)
+            news: defaultNews("Soybean meal")
         },
         rice: {
             title: "농산물: 쌀 (Rice)",

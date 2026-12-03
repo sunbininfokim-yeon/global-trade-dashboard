@@ -985,6 +985,7 @@ const COMTRADE_TTL = {
     "4001": 1209600, // Natural rubber: 14 days
     "0901": 1209600, // Coffee: 14 days
     "1006": 1209600, // Rice: 14 days
+    "2304": 1209600, // Soybean meal: 14 days
     "5201": 1209600, // Raw cotton: 14 days
     "1205": 1209600, // Rapeseed/canola: 14 days
     "080510": 1209600, // Fresh oranges: 14 days
@@ -3545,6 +3546,7 @@ const FUTURES = {
     wheat:     { symbol: "ZW=F",  unit: "부셸",      exchange: "CBOT" },
     corn:      { symbol: "ZC=F",  unit: "부셸",      exchange: "CBOT" },
     soybeans:  { symbol: "ZS=F",  unit: "부셸",      exchange: "CBOT" },
+    soybean_meal: { symbol: "ZM=F", unit: "숏톤(907kg)", exchange: "CBOT" },
     sugar:     { symbol: "SB=F",  unit: "파운드",    exchange: "ICE" },
     coffee:    { symbol: "KC=F",  unit: "파운드",    exchange: "ICE" },
     cotton:    { symbol: "CT=F",  unit: "파운드",    exchange: "ICE" },
