@@ -190,8 +190,17 @@ def probe():
     print("grid", len(xc), len(yc), xc[:2], yc[:2])
     boxes = leg_boxes(xc, yc)
     print({k: (b[:4], len(b[4])) for k, b in boxes.items()})
-    for d in (date(2020, 9, 15), date(2013, 9, 15), date(2025, 7, 10)):
-        print(d, one_day(d, boxes))
+    # How usable is the type product through the season? Mid-month samples.
+    import itertools
+    days = [date(y, m, 15) for y, m in itertools.product(range(2005, 2026), (6, 7, 8, 9, 10, 11))]
+    with cf.ThreadPoolExecutor(8) as ex:
+        res = list(ex.map(lambda d: _safe(d, boxes), days))
+    for d, v, n in res:
+        if v is None:
+            print(d, "none"); continue
+        my = {k[:-3]: v[k] for k in v if k.endswith("_my") and v[k] > 0}
+        amb = sum(v[k] for k in v if k.endswith("_amb")) / 6
+        print(d, f"amb {amb:5.1f}", "my", my)
 
 
 def main():
