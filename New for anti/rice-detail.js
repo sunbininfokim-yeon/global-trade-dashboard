@@ -1,6 +1,7 @@
 /* Rice by kind on the rice trade view, under the world balance card.
  *
  * scripts/rice/build.py -> public/data/rice_v1.json (monthly, Actions):
+ *   quality FAO FPMA export quotes for every rice FAO tracks, by quality tier
  *   prices  World Bank Pink Sheet grades (Thai 5% / 25% / A.1 broken, Viet 5%)
  *   spreads broken discount, Thai vs Viet 5%
  *   forms   world exports by HS 6-digit form (paddy / brown / milled / broken)
@@ -55,6 +56,13 @@
             <div class="stock-note" style="display:flex;justify-content:space-between;"><span>${esc(month(months[0]))}</span><span>${usd(lo)} ~ ${usd(hi)}</span><span>${esc(month(months[months.length - 1]))}</span></div>`;
     }
 
+    // The Pink Sheet chart runs a month ahead of FAO; folded under the table.
+    function pricesFold(doc) {
+        const inner = pricesHtml(doc);
+        if (!inner || !doc.quality?.tiers?.length) return inner;
+        return `<details class="gb-fold"><summary><span class="trade-rank-group-head" style="margin:0;">주요 4등급 추이·가격차 (세계은행, 최신 월)</span><span class="chev">›</span></summary>${inner}</details>`;
+    }
+
     function pricesHtml(doc) {
         const p = doc.prices || {};
         const keys = Object.keys(p);
@@ -71,6 +79,31 @@
             ${chart(p)}
             ${sp}
             <div class="stock-note" style="margin-top:4px;">${esc(doc.price_source_ko || '')}</div>`;
+    }
+
+    // Price by quality: a short list of benchmark rices on top (q.headline),
+    // then one folded block per tier (향미, 자포니카, 상품, 중품, 찐쌀, 찹쌀,
+    // 싸라기), dearest first, each line with its gap to Thai 5%.
+    function qualityHtml(q) {
+        if (!q?.tiers?.length) return '';
+        const gap = (v) => (v == null || v === 0 ? '' : ` <span class="stock-note">태국5% ${v > 0 ? '+' : '−'}$${Math.abs(v).toLocaleString('en-US')}</span>`);
+        const chg = (i) => (i.mom_pct == null && i.yoy_pct == null ? ''
+            : ` <span class="stock-note">${i.mom_pct != null ? `전월 ${pct(i.mom_pct)}` : ''}${i.mom_pct != null && i.yoy_pct != null ? ' · ' : ''}${i.yoy_pct != null ? `전년 ${pct(i.yoy_pct)}` : ''}</span>`);
+        const line = (i, tag) => `<div class="gb-line" title="${esc(i.source_name)}"><span>${esc(i.label_ko)}${tag ? ` <span class="stock-note">${esc(tag)}</span>` : ''}${i.month !== q.month ? ` <span class="stock-note">${esc(month(i.month))}</span>` : ''}</span>
+                <span><b>${usd(i.usd_t)}</b>${gap(i.vs_thai5_usd)}${chg(i)}</span></div>`;
+        const all = q.tiers.flatMap((t) => t.items.map((i) => ({ ...i, tier_ko: t.short_ko || t.label_ko })));
+        const top = (q.headline || []).map((l) => all.find((i) => i.label_ko === l)).filter(Boolean);
+        const folds = q.tiers.map((t) => {
+            const p = t.items.map((i) => i.usd_t);
+            const range = p.length > 1 ? `${usd(Math.min(...p))}~${usd(Math.max(...p))}` : usd(p[0]);
+            return `<details class="gb-fold" style="margin-top:2px;"><summary><span style="font-size:12px;color:#cbd5e1;">${esc(t.label_ko)} <span class="stock-note">${t.items.length}종 · ${range}</span></span><span class="chev">›</span></summary>
+                ${t.items.map((i) => line(i)).join('')}${t.note_ko ? `<div class="stock-note" style="margin-top:2px;">${esc(t.note_ko)}</div>` : ''}</details>`;
+        }).join('');
+        return `<p class="trade-rank-group-head">품질별 쌀 가격 (${esc(month(q.month))}, USD/t)</p>
+            ${top.map((i) => line(i, i.tier_ko)).join('')}
+            <div class="stock-note" style="margin:8px 0 0;">등급별 전체 보기</div>
+            ${folds}
+            <div class="stock-note" style="margin-top:6px;">${esc(q.source_ko)}${q.note_ko ? `. ${esc(q.note_ko)}` : ''}</div>`;
     }
 
     function formsHtml(f) {
@@ -105,7 +138,7 @@
         if (typeof currentCommodity === 'undefined' || currentCommodity !== 'rice') return;
         const doc = await load();
         if (token !== generation || currentCommodity !== 'rice' || !doc) return;
-        const html = pricesHtml(doc) + formsHtml(doc.forms) + koreaHtml(doc.korea);
+        const html = qualityHtml(doc.quality) + pricesFold(doc) + formsHtml(doc.forms) + koreaHtml(doc.korea);
         if (!html) return;
         const card = host?.querySelector('.trade-focus-card');
         if (!card) return;

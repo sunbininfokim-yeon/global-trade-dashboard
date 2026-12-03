@@ -35,8 +35,12 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install pandas numpy openpyxl
+      # pdftotext for the USDA AMS weekly rice summary (California japonica).
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
       - name: Build rice by kind
         run: python3 "New for anti/scripts/rice/build.py"
+        env:
+          KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
 
       - name: Commit to the pull request branch
         if: github.event_name == 'pull_request'
