@@ -5065,6 +5065,7 @@ const renderCountryPanel = async (cfg, points = null) => {
             ${climateNavBackHtml(cfg.label)}
             ${renderCountrySstCard(climateCountry)}
             ${renderEnsoAnalogCard(climateCountry)}
+            ${window.YieldAnalysis?.card(fc) || ''}
             ${gainHtml}
             ${unitBridgeHtml}
             <div class="climate-card">
