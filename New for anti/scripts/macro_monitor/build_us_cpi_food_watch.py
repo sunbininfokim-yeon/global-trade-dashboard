@@ -170,7 +170,8 @@ def main() -> int:
                 raise ValueError("refusing to replace a newer USDA egg observation")
             report = build_watch(quote, latest_egg_cpi(contrib), as_of=today)
         except (ImportError, OSError, ValueError, KeyError) as exc:
-            if not weekly or not any(r["status"] == "observed" for r in weekly["rows"]):
+            if not weekly or not (any(r["status"] == "observed" for r in weekly["rows"])
+                                  or weekly["retail_produce"]["status"] == "observed"):
                 raise
             print(f"USDA eggs unavailable; published weekly sources independently ({type(exc).__name__})", file=sys.stderr)
             report = {"schema_version": "us-cpi-food-watch-v1", "country": "USA",

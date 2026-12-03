@@ -159,6 +159,13 @@ Claude UI 인수: 계란 전용 `alerts`에는 합치지 않는다(현재 렌더
 `label_ko`, 원 단위, 관측주·발표일, `target`의 직전 CPI 기준월을 따로 쓴다.
 체더는 치즈의 일부, 통닭은 닭고기 바스켓의 일부다. 출처 움직임을 가정식 전체나 다음 CPI 전망으로 확대하지 않는다.
 
+같은 수집기는 USDA AMS 3324의 미국 본토 광고 특가를
+`weekly_food_watch.retail_produce.rows`에 별도로 기록한다. 그래니 스미스 사과·바나나·적포도·러셋 감자·황색
+양파만 같은 품종과 포장 단위로 주간 비교한다. 실제 결제가·도매가와 구분한다. 양쪽 값이 있는 행만 변화율을
+기록하며 양주 광고가 각 3,000건 이상이고 변화폭이 10% 이상일 때만 편집 기준에 따른 관찰 카드를 만든다.
+CPI 공시 기준월로 `alert.target_reference_period`를 검사하고 만료일도 확인한다. 포도는 기타 신선 과일,
+양파는 기타 신선 채소의 부분 사례다. 별도 키·스케줄·산출물 없이 기존 식품 수집기로 갱신한다.
+
 ```bash
 # New for anti/scripts/macro_monitor 에서, pypdf 6.14.2를 사용
 python -B -m unittest discover -s tests -p 'test_cpi_food_watch.py'

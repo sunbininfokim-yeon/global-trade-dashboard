@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 from build_us_cpi_food_watch import build_watch, latest_egg_cpi, parse_usda, read_usda
 from usda_weekly_food import build_weekly, parse
+from usda_weekly_produce import parse_produce, produce_rows
 
 
 TABLE = """Daily National Shell Egg Index Report (5-day rolling average)
@@ -116,6 +117,42 @@ class CpiFoodWatchTests(unittest.TestCase):
             contrib["latest_month"] = "2026-11"
             self.assertTrue(all(not r.get("alert") for r in build_weekly(
                 contrib, date(2026, 12, 3), load=lambda _: b"")["rows"]))
+
+    def test_produce_compares_exact_product_and_does_not_read_last_year_as_last_week(self):
+        cover = "Weekly Grocery Store Specialty Crops Feature Activity"
+        header = " " * 65 + "THIS WEEK" + " " * 15 + "LAST WEEK" + " " * 15 + "LAST YEAR"
+
+        def line(identity, current, previous, last_year):
+            return f"{identity:<65}{current:24}{previous:24}{last_year}"
+
+        body = "\n".join([
+            "NATIONAL CONVENTIONAL SUMMARY", header,
+            line("Onions, Dry YELLOW 3 lb bag", "5,032 2.81", "3,171 2.32", "2,859 2.06"),
+            line("Onions, Dry YELLOW 5 lb bag", "8,000 3.00", "5,000 2.00", "3,500 2.06"),
+            line("Grapes Red Seedless per lb", "5,000 2.40", "", "4,000 1.20"),
+            line("Bananas per lb", "956 0.50", "819 0.57", "770 0.54"),
+        ])
+        regional = "\n".join(["REGIONAL CONVENTIONAL DETAILS", header,
+                               line("Onions, Dry YELLOW 3 lb bag", "6,001 3.50", "5,001 3.10", "")])
+        observations = parse_produce([cover, body, regional])
+        self.assertEqual(observations["yellow_onions"], ((5032, 2.81), (3171, 2.32)))
+        self.assertEqual(observations["red_seedless_grapes"], ((5000, 2.40), None))
+        self.assertNotIn("yellow_onions", parse_produce([cover, body, body, regional]))
+        self.assertEqual(parse_produce([cover, body, regional]), observations)
+        with self.assertRaises(ValueError):
+            parse_produce([cover, body])
+
+        today, ref = date(2026, 12, 3), date(2026, 11, 27)
+        previous = lambda code, label: {"reference_period": "2026-10"}
+        rows = {r["id"]: r for r in produce_rows(today, ref, observations, previous)}
+        self.assertEqual(rows["yellow_onions"]["alert"]["direction"], "up")
+        self.assertEqual(rows["yellow_onions"]["observation"]["change_pct"], 21.1207)
+        self.assertIsNone(rows["bananas"]["alert"])  # Large move, too few ads.
+        self.assertEqual(rows["red_seedless_grapes"]["status"], "no_comparable_ads")
+        released = lambda code, label: {"reference_period": "2026-11"}
+        self.assertTrue(all(not r["alert"] for r in produce_rows(today, ref, observations, released)))
+        with self.assertRaises(ValueError):
+            produce_rows(date(2026, 12, 8), ref, observations, previous)
 
 if __name__ == "__main__":
     unittest.main()

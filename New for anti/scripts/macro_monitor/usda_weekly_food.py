@@ -5,6 +5,9 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 from urllib.request import Request, urlopen
 
+from usda_weekly_produce import (MIN_ADS, MIN_MOVE_PCT, SECTION_ENDS, SOURCE as PRODUCE_SOURCE,
+                                 URL as PRODUCE_URL, parse_produce, produce_rows)
+
 PDF_ROOT = "https://www.ams.usda.gov/mnreports/"
 REPORTS = {
     "beef": ("lswwcbs", "2465", "SEFC", "쇠고기·송아지고기", "USD_per_100_lb", "전국 종합 박스 쇠고기"),
@@ -126,6 +129,31 @@ def cpi_context(contrib, code, label):
             "basis": "dashboard_estimate_not_official_table_6"}
 
 
+def build_produce(contrib, today, load):
+    from pypdf import PdfReader
+    from pypdf.errors import PyPdfError
+
+    pdf = load(PRODUCE_URL)
+    if not pdf.startswith(b"%PDF-") or len(pdf) > MAX_BYTES:
+        raise ValueError("invalid USDA produce PDF")
+    try:
+        pdf_pages = PdfReader(io.BytesIO(pdf)).pages
+        if not 4 <= len(pdf_pages) <= 64:
+            raise ValueError("unexpected USDA produce PDF page count")
+        pages = []
+        for pdf_page in pdf_pages:
+            content = pdf_page.extract_text(extraction_mode="layout")
+            pages.append(content)
+            if any(line.strip() in SECTION_ENDS for line in content.splitlines()):
+                break
+    except PyPdfError as exc:
+        raise ValueError("unable to read USDA produce PDF") from exc
+    rows = produce_rows(today, posted(pages[0]), parse_produce(pages),
+                        lambda code, label: cpi_context(contrib, code, label))
+    return {"status": "observed" if any(r["status"] == "observed" for r in rows)
+            else "no_comparable_ads", "rows": rows}
+
+
 def build_weekly(contrib, today, load=download):
     def collect(entry):
         key, (slug, source, code, label, unit, scope) = entry
@@ -149,10 +177,19 @@ def build_weekly(contrib, today, load=download):
             "interpretation": "wholesale_watch_not_cpi_forecast",
         } if eligible else None)}
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        produce_task = pool.submit(build_produce, contrib, today, load)
         rows = list(pool.map(collect, REPORTS.items()))
+        try:
+            produce = produce_task.result()
+        except (ValueError, OSError, ImportError) as exc:
+            produce = {"status": "unavailable", "diagnostic": type(exc).__name__, "rows": []}
 
     def rank(row):
         t = row["target"]
         return (-abs(t["estimated_contribution_pp"] or 0), -(t["estimated_weight_pct"] or 0), row["id"])
-    return {"schema": "us-cpi-weekly-food-v1", "threshold_pct": THRESHOLD, "rows": sorted(rows, key=rank)}
+    return {"schema": "us-cpi-weekly-food-v1", "threshold_pct": THRESHOLD, "rows": sorted(rows, key=rank),
+            "retail_produce": {**produce, "source_url": PRODUCE_SOURCE, "rows": sorted(produce["rows"], key=rank),
+                               "minimum_ads_each_week": MIN_ADS, "threshold_pct": MIN_MOVE_PCT,
+                               "price_basis": "USDA national conventional advertised promotion; excludes AK/HI",
+                               "forecast_active": False}}
