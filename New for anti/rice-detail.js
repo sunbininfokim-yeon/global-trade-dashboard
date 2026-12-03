@@ -124,8 +124,14 @@
         if (!k?.partners?.length) return '';
         const partners = k.partners.map((p) => `<div class="gb-line"><span>${esc(p.name_ko)}</span><span>${p.share_pct}% <span class="stock-note">${ton(p.t)}</span></span></div>`).join('');
         const forms = k.forms.map((x) => `<div class="gb-line"><span>${esc(x.label_ko)}</span><span>${ton(x.t)} <span class="stock-note">${x.share_pct}% · ${x.partners.slice(0, 3).map((p) => `${esc(p.name_ko)} ${p.share_pct}%`).join(', ')}</span></span></div>`).join('');
-        return `<details class="gb-fold"><summary><span class="trade-rank-group-head" style="margin:0;">한국 쌀 수입 (${k.year}년 ${ton(k.total_t)})</span><span class="chev">›</span></summary>
-            ${partners}
+        const q = k.trq;
+        const trq = q ? `<p class="trade-rank-group-head" style="margin-top:8px;">의무수입 물량 (TRQ, 연 ${ton(q.total_t)}, 관세 ${q.in_pct}% · 밖은 ${q.out_pct}%)</p>
+            ${q.countries.map((c) => `<div class="gb-line"><span>${esc(c.name_ko)} <span class="stock-note">${c.share_pct}%</span></span><span>${ton(c.quota_t)} <span class="stock-note">${k.year}년 실제 ${ton(c.import_t)}${c.fill_pct != null ? ` (${c.fill_pct}%)` : ''}</span></span></div>`).join('')}
+            <div class="gb-line"><span>나라 무관 (글로벌)</span><span>${ton(q.global_t)}</span></div>
+            <div class="stock-note" style="margin-top:4px;">${esc(q.note_ko)}</div>
+            <p class="trade-rank-group-head" style="margin-top:8px;">${k.year}년 수입 공급국</p>` : '';
+        return `<details class="gb-fold"><summary><span class="trade-rank-group-head" style="margin:0;">한국 쌀 수입 (${k.year}년 ${ton(k.total_t)}${q ? ` · 의무수입 ${ton(q.total_t)}의 ${q.fill_pct}%` : ''})</span><span class="chev">›</span></summary>
+            ${trq}${partners}
             <p class="trade-rank-group-head" style="margin-top:8px;">형태별</p>
             ${forms}
             <div class="stock-note" style="margin-top:4px;">${esc(k.source_ko)}. 한국 쌀 수입은 대부분 저율관세할당(TRQ) 물량입니다.</div></details>`;
