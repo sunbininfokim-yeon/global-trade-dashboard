@@ -81,17 +81,29 @@
             <div class="stock-note" style="margin-top:4px;">${esc(doc.price_source_ko || '')}</div>`;
     }
 
-    // Price by quality: one block per tier (향미, 상품, 중품, 찐쌀, 찹쌀, 싸라기),
-    // dearest first, each line with its gap to Thai 5% -- the benchmark.
+    // Price by quality: a short list of benchmark rices on top (q.headline),
+    // then one folded block per tier (향미, 자포니카, 상품, 중품, 찐쌀, 찹쌀,
+    // 싸라기), dearest first, each line with its gap to Thai 5%.
     function qualityHtml(q) {
         if (!q?.tiers?.length) return '';
         const gap = (v) => (v == null || v === 0 ? '' : ` <span class="stock-note">태국5% ${v > 0 ? '+' : '−'}$${Math.abs(v).toLocaleString('en-US')}</span>`);
-        const body = q.tiers.map((t) => `<p class="trade-rank-group-head" style="margin-top:8px;">${esc(t.label_ko)}</p>`
-            + t.items.map((i) => `<div class="gb-line" title="${esc(i.source_name)}"><span>${esc(i.label_ko)}${i.month !== q.month ? ` <span class="stock-note">${esc(month(i.month))}</span>` : ''}</span>
-                <span><b>${usd(i.usd_t)}</b>${gap(i.vs_thai5_usd)} <span class="stock-note">전월 ${pct(i.mom_pct)} · 전년 ${pct(i.yoy_pct)}</span></span></div>`).join('')).join('');
-        return `<p class="trade-rank-group-head">품질별 쌀 수출 가격 (${esc(month(q.month))}, USD/t)</p>
-            ${body}
-            <div class="stock-note" style="margin-top:4px;">${esc(q.source_ko)}. ${esc(q.note_ko || '')}</div>`;
+        const chg = (i) => (i.mom_pct == null && i.yoy_pct == null ? ''
+            : ` <span class="stock-note">${i.mom_pct != null ? `전월 ${pct(i.mom_pct)}` : ''}${i.mom_pct != null && i.yoy_pct != null ? ' · ' : ''}${i.yoy_pct != null ? `전년 ${pct(i.yoy_pct)}` : ''}</span>`);
+        const line = (i, tag) => `<div class="gb-line" title="${esc(i.source_name)}"><span>${esc(i.label_ko)}${tag ? ` <span class="stock-note">${esc(tag)}</span>` : ''}${i.month !== q.month ? ` <span class="stock-note">${esc(month(i.month))}</span>` : ''}</span>
+                <span><b>${usd(i.usd_t)}</b>${gap(i.vs_thai5_usd)}${chg(i)}</span></div>`;
+        const all = q.tiers.flatMap((t) => t.items.map((i) => ({ ...i, tier_ko: t.short_ko || t.label_ko })));
+        const top = (q.headline || []).map((l) => all.find((i) => i.label_ko === l)).filter(Boolean);
+        const folds = q.tiers.map((t) => {
+            const p = t.items.map((i) => i.usd_t);
+            const range = p.length > 1 ? `${usd(Math.min(...p))}~${usd(Math.max(...p))}` : usd(p[0]);
+            return `<details class="gb-fold"><summary><span>${esc(t.label_ko)} <span class="stock-note">${t.items.length}종 · ${range}</span></span><span class="chev">›</span></summary>
+                ${t.items.map((i) => line(i)).join('')}${t.note_ko ? `<div class="stock-note" style="margin-top:2px;">${esc(t.note_ko)}</div>` : ''}</details>`;
+        }).join('');
+        return `<p class="trade-rank-group-head">품질별 쌀 가격 (${esc(month(q.month))}, USD/t)</p>
+            ${top.map((i) => line(i, i.tier_ko)).join('')}
+            <div class="stock-note" style="margin:8px 0 0;">등급별 전체 보기</div>
+            ${folds}
+            <div class="stock-note" style="margin-top:6px;">${esc(q.source_ko)}${q.note_ko ? `. ${esc(q.note_ko)}` : ''}</div>`;
     }
 
     function formsHtml(f) {
