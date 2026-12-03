@@ -183,6 +183,11 @@ SERIES_KO = [
     ("fragrant 100%", "thailand", "fragrant", "태국 홈말리 향미"),
     ("basmati", "pakistan", "fragrant", "파키스탄 바스마티 (슈퍼커넬)"),
     ("basmati", "india", "fragrant", "인도 바스마티"),
+    # "25% broken" first: it contains "5% broken".
+    ("25% broken", "thailand", "medium", "태국 백미 25%"),
+    ("25% broken", "viet", "medium", "베트남 백미 25%"),
+    ("25% broken", "india", "medium", "인도 백미 25%"),
+    ("25% broken", "pakistan", "medium", "파키스탄 백미 25%"),
     ("100% b", "thailand", "premium", "태국 백미 100% B"),
     ("5% broken", "thailand", "premium", "태국 백미 5%"),
     ("5% broken", "viet", "premium", "베트남 백미 5%"),
@@ -190,10 +195,6 @@ SERIES_KO = [
     ("5% broken", "pakistan", "premium", "파키스탄 백미 5%"),
     ("5% broken", "uruguay", "premium", "우루과이 장립 5%"),
     ("no. 2, 4% long grain", "united states", "premium", "미국 장립 No.2 4%"),
-    ("25% broken", "thailand", "medium", "태국 백미 25%"),
-    ("25% broken", "viet", "medium", "베트남 백미 25%"),
-    ("25% broken", "india", "medium", "인도 백미 25%"),
-    ("25% broken", "pakistan", "medium", "파키스탄 백미 25%"),
     ("parboiled", "thailand", "parboiled", "태국 찐쌀 100%"),
     ("parboiled", "india", "parboiled", "인도 찐쌀"),
     ("glutinous", "thailand", "glutinous", "태국 찹쌀 10%"),
@@ -239,6 +240,11 @@ def quality_block(df, ref_label="태국 백미 5%"):
     """Latest price per series, grouped by tier, with the premium over Thai 5%."""
     if df is None or df.empty:
         return None
+    # Re-derive the tier and label from FAO's own names, so a mapping fix
+    # applies to the cached table too.
+    df = df.copy()
+    meta = df.apply(lambda r: _series_meta(str(r["name"]), str(r["market"])), axis=1)
+    df["tier"], df["label_ko"] = [m[0] for m in meta], [m[1] for m in meta]
     out, last_all = [], df.month.max()
     ref = None
     r = df[df.label_ko == ref_label].set_index("month").usd_t
