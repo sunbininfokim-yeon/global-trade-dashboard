@@ -12,7 +12,10 @@ def test_parse_and_region_yield(tmp_path):
     for year, code, area, prod in [(2025, "35", 100.0, 520.0), (2025, "36", 300.0, 1500.0),
                                    (2025, "24", 10.0, 50.0), (2026, "35", 100.0, 500.0)]:
         rows += [{"C1": code, "C1_NM": "x", "PRD_DE": str(year), "ITM_NM": "논벼:면적", "DT": str(area)},
-                 {"C1": code, "C1_NM": "x", "PRD_DE": str(year), "ITM_NM": "논벼:생산량", "DT": f"{prod:,.0f}"}]
+                 {"C1": code, "C1_NM": "x", "PRD_DE": str(year), "ITM_NM": "논벼:생산량", "DT": f"{prod:,.0f}"},
+                 # upland rice sits beside paddy in the same table and must not overwrite it
+                 {"C1": code, "C1_NM": "x", "PRD_DE": str(year), "ITM_NM": "밭벼:면적", "DT": "1"},
+                 {"C1": code, "C1_NM": "x", "PRD_DE": str(year), "ITM_NM": "밭벼:생산량", "DT": "2"}]
     df = kosis_rice.parse(rows)
     p = tmp_path / "k.csv"
     df.to_csv(p, index=False)

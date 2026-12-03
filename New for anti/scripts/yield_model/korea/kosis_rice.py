@@ -54,10 +54,29 @@ def _item(name):
     return None
 
 
+def _crop(name):
+    """'논벼:면적' -> '논벼'; names without a prefix -> ''."""
+    n = str(name).replace(" ", "")
+    return n.split(":")[0] if ":" in n else ""
+
+
+# The table carries 미곡 (all rice), 논벼 (paddy) and 밭벼 (upland, a few
+# hundred hectares) side by side; paddy rice is the crop the weather model
+# is about.
+CROP_PREFERENCE = ("논벼", "미곡", "")
+
+
 def parse(rows):
     """KOSIS rows -> long table year, code, area_ha, production_t, yield_kg_10a."""
+    crops = {_crop(r.get("ITM_NM")) for r in rows}
+    want = next((c for c in CROP_PREFERENCE if c in crops), None)
+    if want is None:
+        want = sorted(crops)[0]
+    log(f"items {sorted({str(r.get('ITM_NM')) for r in rows})}; using {want or '(no prefix)'}")
     recs = {}
     for r in rows:
+        if _crop(r.get("ITM_NM")) != want:
+            continue
         item = _item(r.get("ITM_NM"))
         code = str(r.get("C1") or "")
         try:
