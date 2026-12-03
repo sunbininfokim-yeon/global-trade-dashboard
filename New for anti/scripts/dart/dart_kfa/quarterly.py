@@ -117,3 +117,72 @@ def parse_fchart(xml: str) -> dict:
     """Naver fchart monthly XML -> {'YYYYMM': close}."""
     import re
     return {m.group(1)[:6]: float(m.group(2)) for m in re.finditer(r'data="(\d{8})\|[^|]*\|[^|]*\|[^|]*\|([\d.]+)\|', xml)}
+
+
+# --------------------------------------------------------------------------- 분기 실적 격자 (계절성)
+
+GRID_KEYS = ("revenue", "op", "total_income")
+
+
+def _q(rows, field):
+    return _vals(rows, GRID_KEYS, field) if rows else {}
+
+
+def quarter_grid(reports: dict, *, years: int = 5) -> dict | None:
+    """reports: {year: {'FY'|'Q1'|'H1'|'Q3': fnlttSinglAcntAll rows}} -> 3-month
+    revenue / 영업이익 / 순이익 per quarter, laid out year x quarter.
+
+        Q1 = 1분기보고서 당기(3개월)   Q2 = 반기보고서 당기 3개월
+        Q3 = 3분기보고서 당기 3개월    Q4 = 사업보고서 연간 − 3분기 누적
+
+    A quarterly report also carries the same quarter of the previous year
+    (전기 3개월), which fills a year whose own report was not fetched. A missing
+    filing leaves the cell empty -- nothing is interpolated."""
+    grid = {}
+
+    def put(y, q, key, v, src):
+        if v is None:
+            return
+        cell = grid.setdefault(y, {}).setdefault(q, {})
+        if key not in cell:
+            cell[key] = v
+            cell.setdefault("_src", src)
+
+    for y in sorted(reports, reverse=True):          # newest filing first: restated figures win
+        rep = reports[y] or {}
+        for bucket, q in (("Q1", "Q1"), ("H1", "Q2"), ("Q3", "Q3")):
+            rows = rep.get(bucket)
+            if not rows:
+                continue
+            for k, v in _q(rows, "thstrm_amount").items():
+                put(y, q, k, v, bucket)
+            prior = _q(rows, "frmtrm_q_amount") or (_q(rows, "frmtrm_amount") if bucket == "Q1" else {})
+            for k, v in prior.items():
+                put(y - 1, q, k, v, f"{bucket} 전기")
+        fy = rep.get("FY")
+        q3 = rep.get("Q3")
+        if fy:
+            annual = _q(fy, "thstrm_amount")
+            ytd = _q(q3, "thstrm_add_amount") if q3 else {}
+            for k, v in annual.items():
+                grid.setdefault(y, {}).setdefault("FY", {}).setdefault(k, v)
+                if k in ytd:
+                    put(y, "Q4", k, v - ytd[k], "FY − Q3 누적")
+                else:
+                    qs = [grid.get(y, {}).get(q, {}).get(k) for q in ("Q1", "Q2", "Q3")]
+                    if all(x is not None for x in qs):
+                        put(y, "Q4", k, v - sum(qs), "FY − (Q1+Q2+Q3)")
+    if not grid:
+        return None
+    last = max(grid)
+    span = list(range(last - years + 1, last + 1))
+    out = {}
+    for k in GRID_KEYS:
+        out[k] = {str(y): [((grid.get(y) or {}).get(q) or {}).get(k) for q in ("Q1", "Q2", "Q3", "Q4")] for y in span}
+    annual = {k: {str(y): ((grid.get(y) or {}).get("FY") or {}).get(k) for y in span} for k in GRID_KEYS}
+    if not any(v is not None for k in GRID_KEYS for row in out[k].values() for v in row):
+        return None
+    return {"years": [str(y) for y in span], "quarters": out, "annual": annual,
+            "labels": {"revenue": "매출", "op": "영업이익", "total_income": "당기순이익"},
+            "basis": "3개월 실적: 1분기·반기·3분기보고서의 당기 3개월, 4분기는 사업보고서 연간 − 3분기 누적. "
+                     "빈 칸은 해당 분기 공시가 없거나 수집하지 못한 것(보간하지 않음)."}

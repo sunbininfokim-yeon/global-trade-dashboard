@@ -89,6 +89,15 @@ class BudgetExhausted(RuntimeError):
     """OpenDART daily quota (20,000 calls per key) or this run's --max-calls."""
 
 
+class DartMaintenance(BudgetExhausted):
+    """OpenDART status 800 (시스템 점검): every later call would come back empty
+    and overwrite good snapshots with degraded ones, so the run stops."""
+
+
+def _maintenance(data: bytes) -> bool:
+    return b'<status>800</status>' in data[:400] or b'"status":"800"' in data[:400].replace(b' ', b'')
+
+
 class Dart:
     def __init__(self, key: str, cache: Path, max_calls: int | None = None):
         import threading
@@ -121,6 +130,8 @@ class Dart:
                 time.sleep(3 * (attempt + 1))
                 continue
             time.sleep(PAUSE)
+            if _maintenance(data):
+                raise DartMaintenance(f'OpenDART 800 maintenance on {path}')
             ok = data[:2] == b'PK'           # a zip; errors come back as a small XML/JSON body
             hit.write_bytes(data if ok else b'')
             return data if ok else None
@@ -142,6 +153,8 @@ class Dart:
                 print(f'  retry {path}: {str(exc).replace(self.key, "<key>")}', file=sys.stderr)
                 time.sleep(2 * (attempt + 1))
                 continue
+            if data.get('status') == '800':
+                raise DartMaintenance(f'OpenDART 800 maintenance on {path}')
             if data.get('status') == '020':
                 if attempt >= 1:
                     raise BudgetExhausted('OpenDART 020: daily request limit')
@@ -475,7 +488,9 @@ def periodic_reports(dart: Dart, corp: str, year: int) -> list[dict]:
     return sorted(best.values(), key=lambda r: r['period_end'], reverse=True)
 
 
-def report_body(dart: Dart, receipt: str) -> str | None:
+def report_body(dart: Dart, receipt: str, *, attachments: bool = False) -> str | None:
+    """The filing's main document; with attachments=True also the attached
+    documents (감사보고서·연결감사보고서), where some filers put the notes."""
     blob = dart.get_bytes('document.xml', rcept_no=receipt)
     if not blob:
         return None
@@ -485,7 +500,31 @@ def report_body(dart: Dart, receipt: str) -> str | None:
         name = f'{receipt}.xml'
         if name not in z.namelist():
             return None
-        return z.read(name).decode('utf-8', errors='ignore')
+        doc = z.read(name).decode('utf-8', errors='ignore')
+        if attachments:
+            for other in sorted(n for n in z.namelist() if n != name and n.endswith('.xml')):
+                doc += '\n' + z.read(other).decode('utf-8', errors='ignore')
+        return doc
+
+
+def subsidiaries_packet(dart: Dart, year: int, fy_rows: list, result: dict) -> tuple[dict | None, str]:
+    """자회사별 실적 (dart_kfa/subsidiaries.py) from the FY 사업보고서 notes."""
+    from dart_kfa.investor_metrics import _num, _pick  # noqa: E402
+    from dart_kfa.subsidiaries import group_from_report, subsidiaries  # noqa: E402
+    receipt = fy_rows[0].get('rcept_no') if fy_rows else None
+    if not receipt:
+        return None, 'no_fy_receipt'
+    doc = report_body(dart, receipt, attachments=True)
+    if not doc:
+        return None, 'no_report_body'
+    row, _ = _pick(fy_rows, 'IS', ['ifrs-full_Revenue'], ['매출액', '영업수익', '수익(매출액)'])
+    out = subsidiaries(doc, period_end=f'{year}-12-31', receipt=receipt,
+                       consolidated_revenue=_num(row.get('thstrm_amount')) if row else None)
+    group = group_from_report(doc)
+    if group:
+        group['receipt'] = receipt
+    return {'subsidiaries': out, 'group': group}, (f"{len(out['rows'])}_subsidiaries" if out else 'table_not_found') + (
+        f",group={group['name']}" if group else '')
 
 
 def regulatory_series(dart: Dart, corp: str, year: int, company: dict, fs: str):
@@ -517,7 +556,7 @@ def liquidity_packet(dart: Dart, year: int, fs: str, fy_rows: list, filings: dic
                      bases: dict) -> tuple[dict | None, str]:
     """1년 내 만기 차입금(유형별), 만기 구간표, 넓힌 CCC·순차입금, PF 보증 만기
     (dart_kfa/liquidity.py). The newest quarter's balance sheet is shown next to the year end."""
-    from dart_kfa.liquidity import ccc_wide, flag_partial, maturity_ladders, net_debt_wide, refinancing, total_debt  # noqa: E402
+    from dart_kfa.liquidity import ccc_wide, debt_matrix, flag_partial, maturity_ladders, net_debt_wide, refinancing, total_debt  # noqa: E402
     from dart_kfa.xbrl_notes import instance_from_zip, parse_instance  # noqa: E402
     if result.get('industry') == 'financial':
         return None, 'not_applicable:financial'
@@ -532,6 +571,7 @@ def liquidity_packet(dart: Dart, year: int, fs: str, fy_rows: list, filings: dic
         latest = refinancing(rows, None) if rows else None
         if latest:
             out['latest'] = {**latest, 'period_end': f'{year + 1}-{label}', 'report': bucket}
+            out['latest_rows'] = rows
             break
     receipt = fy_rows[0].get('rcept_no') if fy_rows else None
     blob = dart.get_bytes('fnlttXbrl.xml', rcept_no=receipt, reprt_code=REPRT['FY']) if receipt else None
@@ -541,7 +581,15 @@ def liquidity_packet(dart: Dart, year: int, fs: str, fy_rows: list, filings: dic
         gross, parts = total_debt(fy_rows)
         lease = sum(p['value'] for p in parts if p['key'].startswith('lease')) or None
         out['ladders'] = flag_partial(ladders, borrowings_bs=(gross - (lease or 0)) if gross else None, lease_bs=lease) or None
-    found = [k for k in ('fy', 'latest', 'net_debt_wide', 'ccc_wide', 'ladders') if out.get(k)]
+    out['matrix'] = debt_matrix(fy_rows, out.get('ladders'))
+    if out['matrix']:
+        out['matrix']['period_end'] = f'{year}-12-31'
+    if out.get('latest_rows'):
+        m = debt_matrix(out.pop('latest_rows'))
+        if m:
+            out['matrix_latest'] = {**m, 'period_end': out['latest']['period_end']}
+    out.pop('latest_rows', None)
+    found = [k for k in ('fy', 'latest', 'net_debt_wide', 'ccc_wide', 'ladders', 'matrix') if out.get(k)]
     return (out if found else None), ','.join(found) or 'none'
 
 
@@ -793,6 +841,8 @@ def build_one(dart: Dart, corp: str, stock: str | None, today: dt.date) -> dict:
         try:
             return note_bundle(instance_from_zip(blob), entity_id=corp, fs_div=fs,
                                fiscal_year_end=f'{fy}-12-31', receipt=receipt)
+        except BudgetExhausted:
+            raise
         except Exception as exc:
             print(f'  xbrl {corp} FY{fy}: {type(exc).__name__}: {exc}', file=sys.stderr)
             return None
@@ -814,6 +864,8 @@ def build_one(dart: Dart, corp: str, stock: str | None, today: dt.date) -> dict:
     bases = valuation_bases(dart, corp, year, fs, fy_rows, result.get('cards') or {})
     try:
         liquidity, liquidity_note = liquidity_packet(dart, year, fs, fy_rows, filings, result, bases)
+    except BudgetExhausted:
+        raise
     except Exception as exc:  # noqa: BLE001
         liquidity, liquidity_note = None, f'error:{type(exc).__name__}: {exc}'[:200]
     # Live EV's net debt: the name-matched figure when it finds more debt lines than
@@ -823,31 +875,58 @@ def build_one(dart: Dart, corp: str, stock: str | None, today: dt.date) -> dict:
     eng_gross = ((result.get('cards') or {}).get('gross_debt_reported') or {}).get('value')
     if wide and fyb.get('net_debt_card') != 'net_debt' and (eng_gross is None or wide['gross'] > eng_gross * 1.001):
         fyb['net_debt'], fyb['net_debt_card'] = wide['value'], 'net_debt_name_matched'
+    fill = None
+    if result.get('industry') != 'financial':
+        from dart_kfa.card_fill import card_fill  # noqa: E402
+        try:
+            mc = ((result.get('cards') or {}).get('market_cap') or {}).get('value')
+            fill = card_fill(result.get('cards') or {}, fy_rows, liquidity=liquidity, market_cap=mc,
+                             ebitda=(bases.get('fy') or {}).get('ebitda')) or None
+        except Exception as exc:  # noqa: BLE001
+            print(f'  card_fill {corp}: {type(exc).__name__}: {exc}', file=sys.stderr)
     try:
         quarterly, quarterly_note = quarterly_packet(dart, corp, year, fs, filings, stock, today)
+    except BudgetExhausted:
+        raise
     except Exception as exc:  # noqa: BLE001
         quarterly, quarterly_note = None, f'error:{type(exc).__name__}: {exc}'[:200]
     try:
         notes, notes_note = notes_packet(dart, year, fs, fy_rows)
+    except BudgetExhausted:
+        raise
     except Exception as exc:  # noqa: BLE001
         notes, notes_note = None, f'error:{type(exc).__name__}: {exc}'[:200]
     try:
         segments, segments_note = segments_packet(dart, year, fs, fy_rows, prior)
+    except BudgetExhausted:
+        raise
     except Exception as exc:  # noqa: BLE001
         segments, segments_note = None, f'error:{type(exc).__name__}: {exc}'[:200]
     try:
         fin_kpis, fin_note = financial_packet(dart, corp, year, company, fy_rows)
+    except BudgetExhausted:
+        raise
     except Exception as exc:  # noqa: BLE001
         fin_kpis, fin_note = None, f'error:{type(exc).__name__}: {exc}'[:200]
     try:
         backlog, backlog_note = backlog_packet(dart, corp, year, bases)
+    except BudgetExhausted:
+        raise
     except Exception as exc:  # noqa: BLE001
         backlog, backlog_note = None, f'error:{type(exc).__name__}: {exc}'[:200]
     try:
         investor, investor_note = investor_packet(dart, corp, year, fs, fy_rows, prior, result, bases,
                                                    [current_xbrl, *prior_packs.values()])
+    except BudgetExhausted:
+        raise
     except Exception as exc:  # noqa: BLE001 -- the PE/CR snapshot still publishes
         investor, investor_note = None, f'error:{type(exc).__name__}: {exc}'[:200]
+    try:
+        subs, subs_note = subsidiaries_packet(dart, year, fy_rows, result)
+    except BudgetExhausted:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        subs, subs_note = None, f'error:{type(exc).__name__}: {exc}'[:200]
     receipts = {b: (r['response']['list'][0].get('rcept_no') if r['response']['list'] else None) for b, r in filings.items()}
     return {
         'schema': 'kfa_pecr_snapshot/1',
@@ -875,6 +954,10 @@ def build_one(dart: Dart, corp: str, stock: str | None, today: dt.date) -> dict:
         'quarterly_input': quarterly_note,
         'note_items_input': notes_note,
         'segments_input': segments_note,
+        'card_fill': fill,
+        'subsidiaries': (subs or {}).get('subsidiaries'),
+        'group': (subs or {}).get('group'),
+        'subsidiaries_input': subs_note,
         'order_backlog': backlog,
         'order_backlog_input': backlog_note,
         'financial_kpis': fin_kpis,
@@ -885,7 +968,7 @@ def build_one(dart: Dart, corp: str, stock: str | None, today: dt.date) -> dict:
 
 
 # Bump when the snapshot's content changes, so every company is rebuilt once.
-BUILDER_VERSION = '2026-11-27.1'
+BUILDER_VERSION = '2026-12-03.1'
 NAVER_RANK = 'https://m.stock.naver.com/api/stocks/marketValue/{market}?page={page}&pageSize=100'
 EXTRA_TARGETS = ROOT / 'New for anti' / 'scripts' / 'dart' / 'config' / 'kfa_pecr_extra_targets.json'
 
@@ -995,7 +1078,44 @@ def quarterly_packet(dart: Dart, corp: str, year: int, fs: str, filings: dict, s
             print(f'  monthly prices {stock}: {exc}', file=sys.stderr)
     res = series(points, closes=closes, shares=shares, pref_closes=pref_closes, pref_shares=pref_shares)
     res['shares'] = {'common': shares, 'preferred': pref_shares}
+    # 5-year quarter grid: FY-3 .. FY+1 reports (each quarterly report also
+    # carries the prior year's same quarter, which covers FY-4).
+    from dart_kfa.quarterly import quarter_grid  # noqa: E402
+    reports = {year: {'FY': rows(filings['FY']), **quarters}, year + 1: dict(nxt)}
+    for y in (year - 1, year - 2, year - 3):
+        reports[y] = {b: rows(report(dart, corp, y, b, fs)) for b in ('FY', 'Q1', 'H1', 'Q3')}
+    res['grid'] = quarter_grid(reports)
     return (res if res['points'] else None), f"{len(res['points'])}_quarters"
+
+
+def write_groups(today: dt.date) -> None:
+    """kfa_pecr/groups.json: 기업집단 -> 계열회사, from the group each listed
+    snapshot's 사업보고서 states. Search matches the group name, so 'SPC' finds
+    SPC그룹's 삼립 (and lists 파리크라상·비알코리아 as unlisted affiliates)
+    without any hand-made alias."""
+    groups = {}
+    for f in sorted(OUT_DIR.glob('*_v1.json')):
+        if f.name == 'index_v1.json':
+            continue
+        try:
+            snap = json.loads(f.read_text())
+        except Exception:  # noqa: BLE001
+            continue
+        g = snap.get('group')
+        if not g or not g.get('name'):
+            continue
+        slot = groups.setdefault(g['name'], {'name': g['name'], 'filers': [], 'members': [], 'listed': None,
+                                             'unlisted': None, 'as_of_receipt': None})
+        slot['filers'].append({'corp_code': snap.get('corp_code'), 'stock_code': snap.get('stock_code'),
+                               'entity': snap.get('entity')})
+        # the newest filing's member list wins
+        if (g.get('receipt') or '') > (slot['as_of_receipt'] or ''):
+            slot.update(members=[{k: v for k, v in m.items() if k != 'jurir_no'} for m in g.get('members') or []],
+                        listed=g.get('listed'), unlisted=g.get('unlisted'), as_of_receipt=g.get('receipt'))
+    path = OUT_DIR / 'groups.json'
+    path.write_text(json.dumps({'schema': 'kfa_groups/1', 'generated_at': today.isoformat(), 'count': len(groups),
+                                'source': '각 상장사 사업보고서 IX. 계열회사 등에 관한 사항 (기업집단의 명칭, 상세표-2 계열회사 현황)',
+                                'groups': dict(sorted(groups.items()))}, ensure_ascii=False, separators=(',', ':')) + '\n')
 
 
 def main() -> int:
@@ -1084,6 +1204,7 @@ def main() -> int:
     idx_path.write_text(json.dumps({'schema': 'kfa_pecr_index/1', 'generated_at': today.isoformat(),
                                     'count': len(prev), 'index': dict(sorted(prev.items()))},
                                    ensure_ascii=False, indent=1) + '\n')
+    write_groups(today)
     print(f'{len(index)} written, {skipped} fresh, {len(failed)} failed, {dart.calls} OpenDART calls', file=sys.stderr)
     # A batch over hundreds of filers always has a few odd ones; fail the run only
     # when nothing could be built.
