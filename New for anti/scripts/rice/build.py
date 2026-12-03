@@ -14,10 +14,16 @@ view's second card from three free sources:
            report of exports to the world by HS 6-digit form --
            100610 paddy, 100620 husked (brown), 100630 milled, 100640 broken.
   korea    UN Comtrade: Korea's imports by the same forms and by supplier.
+  quality  FAO GIEWS FPMA international export quotations (monthly, USD/t):
+           every rice series FAO tracks -- Thai Hom Mali, Pakistani basmati,
+           parboiled, glutinous, A.1 broken, 100% B, 5%/25% white from
+           Thailand, Viet Nam, India, Pakistan, the US and Uruguay -- grouped
+           by quality tier.
 
 Writes
   scripts/rice/cache.json         Comtrade answers (committed; preview is rate-limited)
   scripts/rice/prices.csv         monthly USD/t (committed)
+  scripts/rice/fpma.csv           FAO FPMA monthly USD/t (committed)
   public/data/rice_v1.json
 """
 
@@ -39,6 +45,8 @@ DATA = os.path.normpath(os.path.join(HERE, "..", "..", "public", "data"))
 OUT = os.path.join(DATA, "rice_v1.json")
 CACHE = os.path.join(HERE, "cache.json")
 PRICES = os.path.join(HERE, "prices.csv")
+FPMA_CSV = os.path.join(HERE, "fpma.csv")
+FPMA = "https://fpma.fao.org/giews/v4/price_module/api/v1/"
 
 PAGE = "https://www.worldbank.org/en/research/commodity-markets"
 FALLBACK = ("https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-"
@@ -162,6 +170,102 @@ def spreads(df):
                             "usd_t": round(float(gap.iloc[-1]), 1),
                             "avg_5y_usd_t": round(float(gap.iloc[-61:-1].mean()), 1)}
     return out
+
+
+# ---------------------------------------------------------------- quality (FAO FPMA)
+# (tier key, tier label, order) and, per FAO series, (tier, Korean label).
+# Matched on FAO's commodity name and market; a series FAO adds later is
+# kept under "기타" rather than dropped.
+TIERS = [("fragrant", "향미 (고급)"), ("premium", "일반 백미 상품 (싸라기 5% 이하)"),
+         ("medium", "일반 백미 중품 (싸라기 25%)"), ("parboiled", "찐쌀 (파보일드)"),
+         ("glutinous", "찹쌀"), ("broken", "싸라기 (쇄미)"), ("other", "기타")]
+SERIES_KO = [
+    ("fragrant 100%", "thailand", "fragrant", "태국 홈말리 향미"),
+    ("basmati", "pakistan", "fragrant", "파키스탄 바스마티 (슈퍼커넬)"),
+    ("basmati", "india", "fragrant", "인도 바스마티"),
+    ("100% b", "thailand", "premium", "태국 백미 100% B"),
+    ("5% broken", "thailand", "premium", "태국 백미 5%"),
+    ("5% broken", "viet", "premium", "베트남 백미 5%"),
+    ("5% broken", "india", "premium", "인도 백미 5%"),
+    ("5% broken", "pakistan", "premium", "파키스탄 백미 5%"),
+    ("5% broken", "uruguay", "premium", "우루과이 장립 5%"),
+    ("no. 2, 4% long grain", "united states", "premium", "미국 장립 No.2 4%"),
+    ("25% broken", "thailand", "medium", "태국 백미 25%"),
+    ("25% broken", "viet", "medium", "베트남 백미 25%"),
+    ("25% broken", "india", "medium", "인도 백미 25%"),
+    ("25% broken", "pakistan", "medium", "파키스탄 백미 25%"),
+    ("parboiled", "thailand", "parboiled", "태국 찐쌀 100%"),
+    ("parboiled", "india", "parboiled", "인도 찐쌀"),
+    ("glutinous", "thailand", "glutinous", "태국 찹쌀 10%"),
+    ("a1 super", "thailand", "broken", "태국 A.1 슈퍼 싸라기"),
+]
+
+
+def _series_meta(name, market):
+    n, m = name.lower(), market.lower()
+    for word, place, tier, ko in SERIES_KO:
+        if word in n and place in m:
+            return tier, ko
+    return "other", f"{market} {name}"
+
+
+def fetch_fpma():
+    """Long table month, key, tier, label_ko, usd_t for every FAO rice series."""
+    body = json.loads(_get(FPMA + "FpmaSerieInternational/", 90))
+    rows = []
+    for s in body.get("results") or []:
+        name = s.get("commodity_name") or ""
+        if not name.lower().startswith("rice"):
+            continue
+        tier, ko = _series_meta(name, s.get("market_name") or "")
+        try:
+            pts = json.loads(_get(FPMA + f"FpmaSeriePrice/{s['uuid']}/", 90)).get("datapoints") or []
+        except (urllib.error.URLError, TimeoutError, ValueError) as exc:
+            log(f"fpma {name} / {s.get('market_name')}: {exc}")
+            continue
+        for p in pts:
+            if p.get("periodicity") != "monthly" or p.get("price_value_dollar") is None:
+                continue
+            rows.append({"month": str(p["date"])[:7], "key": s["uuid"], "tier": tier, "label_ko": ko,
+                         "name": name, "market": s.get("market_name"),
+                         "usd_t": round(float(p["price_value_dollar"]), 1)})
+        time.sleep(1)
+    df = pd.DataFrame(rows).drop_duplicates(["key", "month"]).sort_values(["key", "month"])
+    log(f"fpma: {df.key.nunique()} rice series, last {df.month.max()}")
+    return df
+
+
+def quality_block(df, ref_label="태국 백미 5%"):
+    """Latest price per series, grouped by tier, with the premium over Thai 5%."""
+    if df is None or df.empty:
+        return None
+    out, last_all = [], df.month.max()
+    ref = None
+    r = df[df.label_ko == ref_label].set_index("month").usd_t
+    if len(r):
+        ref = float(r.iloc[-1])
+    for tier, tier_ko in TIERS:
+        items = []
+        for key, g in df[df.tier == tier].groupby("key"):
+            s = g.set_index("month").usd_t.sort_index()
+            if s.empty or s.index[-1] < f"{int(last_all[:4]) - 1}{last_all[4:]}":
+                continue           # stopped more than a year ago
+            last = float(s.iloc[-1])
+
+            def chg(back):
+                return round((last / float(s.iloc[-1 - back]) - 1) * 100, 1) if len(s) > back else None
+
+            five = s.iloc[-61:-1]
+            items.append({"label_ko": g.label_ko.iloc[0], "source_name": f"{g.market.iloc[0]} · {g.name.iloc[0]}",
+                          "month": s.index[-1], "usd_t": round(last), "mom_pct": chg(1), "yoy_pct": chg(12),
+                          "vs_5y_pct": round((last / float(five.mean()) - 1) * 100, 1) if len(five) >= 24 else None,
+                          "vs_thai5_usd": round(last - ref) if ref else None,
+                          "series": [{"month": m, "usd_t": round(float(v))} for m, v in s.iloc[-24:].items()]})
+        if items:
+            out.append({"tier": tier, "label_ko": tier_ko, "items": sorted(items, key=lambda x: -x["usd_t"])})
+    return {"month": last_all, "tiers": out,
+            "source_ko": "FAO GIEWS 식량가격 모니터 (FPMA) 국제 수출가, 월평균 USD/t 본선인도",
+            "note_ko": "자포니카(단립·중립)는 FAO 국제 시세가 없어 빠졌습니다."}
 
 
 # ---------------------------------------------------------------- Comtrade
@@ -297,6 +401,12 @@ def main(argv):
         except Exception as exc:  # noqa: BLE001
             log(f"Pink Sheet unavailable ({exc}); using {PRICES}")
             df = pd.read_csv(PRICES) if os.path.exists(PRICES) else pd.DataFrame()
+        try:
+            fpma = fetch_fpma()
+            if not fpma.empty:
+                fpma.to_csv(FPMA_CSV, index=False)
+        except Exception as exc:  # noqa: BLE001
+            log(f"FAO FPMA unavailable ({exc}); using {FPMA_CSV}")
         cache["forms"] = fetch_forms(cache)
         cache["korea"] = fetch_korea(cache)
         cache["fetched"] = date.today().isoformat()
@@ -304,12 +414,14 @@ def main(argv):
             json.dump(cache, f, indent=1, ensure_ascii=False, sort_keys=True)
             f.write("\n")
     prices = {k: s for k in GRADES if (s := price_summary(df, k)) if not df.empty}
+    fq = pd.read_csv(FPMA_CSV) if os.path.exists(FPMA_CSV) else None
     payload = {
         "schema_version": 1,
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "prices": prices,
         "spreads": spreads(df) if not df.empty else {},
         "price_source_ko": "세계은행 Pink Sheet 월간 (USD/t, 방콕·베트남 본선인도)",
+        "quality": quality_block(fq),
         "forms": forms_block(cache.get("forms")),
         "korea": korea_block(cache.get("korea")),
     }
