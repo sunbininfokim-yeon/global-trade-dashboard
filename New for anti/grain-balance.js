@@ -9,7 +9,7 @@
  * weather risks taken from the crop monitor's stage calls.
  */
 (() => {
-    const VIEWS = ['wheat', 'corn', 'soybeans', 'sugar', 'palm_oil', 'coffee', 'rice', 'cotton', 'canola', 'orange', 'orange_juice'];
+    const VIEWS = ['wheat', 'corn', 'soybeans', 'sugar', 'palm_oil', 'coffee', 'rice', 'cotton', 'canola', 'orange', 'orange_juice', 'soybean_meal'];
     const MAX_WEATHER = 6;
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     // PSD thousands -> millions, in the crop's unit (coffee: 60-kg bags).

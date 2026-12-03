@@ -17,7 +17,7 @@ import urllib.request
 from datetime import date
 
 URL = "https://api-comexstat.mdic.gov.br/general?language=en"
-HEADINGS = {"1001": "wheat", "1005": "corn", "1201": "soybeans"}
+HEADINGS = {"1001": "wheat", "1005": "corn", "1201": "soybeans", "2304": "soybean_meal"}
 BRAZIL = "76"
 
 

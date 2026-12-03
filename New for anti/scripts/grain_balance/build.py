@@ -74,6 +74,7 @@ PRICE_IDS = {"wheat": ("PWHEAMTUSDM", 6), "corn": ("PMAIZMTUSDM", 9), "soybeans"
              "sugar": ("PSUGAISAUSDM", 10), "palm_oil": ("PPOILUSDM", 10),
              "coffee": ("PCOFFOTMUSDM", 10), "rice": ("PRICENPQUSDM", 1),
              "cotton": ("PCOTTINDUSDM", 8),
+             "soybean_meal": ("PSMEAUSDM", 10),
              # No free world rapeseed (seed) price; rapeseed oil tracks it
              # and the card says so.
              "canola": ("PROILUSDM", 7)}
@@ -86,6 +87,7 @@ CROPS = {
     "wheat": ("Wheat", "밀", {"winter_wheat", "spring_wheat", "wheat"}),
     "corn": ("Corn", "옥수수", {"corn", "corn_safrinha"}),
     "soybeans": ("Oilseed, Soybean", "대두", {"soy", "soybeans"}),
+    "soybean_meal": ("Meal, Soybean", "대두박", set()),
     "sugar": ("Sugar, Centrifugal", "설탕", {"sugarcane"}),
     "palm_oil": ("Oil, Palm", "팜유", set()),
     "coffee": ("Coffee, Green", "커피", {"coffee"}),
