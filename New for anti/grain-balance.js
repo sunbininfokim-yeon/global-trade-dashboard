@@ -17,6 +17,7 @@
     const mt = (kt) => `${(kt / 1000).toLocaleString('ko-KR', { maximumFractionDigits: 1, minimumFractionDigits: 1 })}${unit}`;
     const pct = (v) => (v == null ? '' : `<span style="color:${v >= 0 ? '#86efac' : '#fdba74'}">${v >= 0 ? '+' : ''}${v.toFixed(1)}%</span>`);
     let pending;
+    let faoRicePromise;
     let generation = 0;
 
     if (!document.querySelector('style[data-grain-style]')) {
@@ -197,15 +198,37 @@
             <div class="stock-note" style="margin-top:6px;">출처: <a href="${esc(c.url)}" target="_blank" rel="noopener" style="color:#7dd3fc;">${esc(c.release)}</a></div>`;
     }
 
+    async function renderFaoRice(host, token) {
+        try {
+            faoRicePromise ||= import('/rice-monitor/view.mjs?v=1')
+                .then(async module => { await module.prepare(); return module; })
+                .catch(error => { faoRicePromise = null; throw error; });
+            const module = await faoRicePromise;
+            if (token !== generation || currentCommodity !== 'rice') return;
+            const card = host?.querySelector('.trade-focus-card');
+            if (!card) return;
+            const slot = document.createElement('div');
+            slot.dataset.faoRice = '1';
+            slot.className = 'stock-card';
+            slot.innerHTML = module.faoMarkup();
+            const anchor = card.querySelector('[data-grain]') || card.querySelector('#futures-slot');
+            if (anchor) anchor.after(slot); else card.prepend(slot);
+        } catch (error) {
+            console.warn('Failed to load the FAO rice panel:', error);
+        }
+    }
+
     async function render() {
         const token = ++generation;
         const host = document.getElementById('news-content');
         host?.querySelector('[data-grain]')?.remove();
+        host?.querySelector('[data-fao-rice]')?.remove();
         if (typeof currentCommodity === 'undefined' || !VIEWS.includes(currentCommodity)) {
             resetStats();
             return;
         }
         const crop = currentCommodity;
+        if (crop === 'rice') void renderFaoRice(host, token);
         const doc = await load();
         if (token !== generation || currentCommodity !== crop) return;
         const c = doc?.crops?.[crop];

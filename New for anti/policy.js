@@ -125,6 +125,11 @@
     .then(async module => { await module.prepare(); return module; })
     .catch(err => { investigationsPromise = null; throw err; }));
 
+  let riceTradePromise = null;
+  const loadRiceTrade = () => (riceTradePromise ||= import('/rice-monitor/view.mjs?v=1')
+    .then(async module => { await module.prepare(); return module; })
+    .catch(err => { riceTradePromise = null; throw err; }));
+
   // The calculator has no DB/API dependency and loads only on entry.
   let simulatorPromise = null;
   const loadSimulator = () => (simulatorPromise ||= import('/policy-simulator/view.mjs?v=2')
@@ -452,7 +457,7 @@
   const modeTabs = () => `
     <div class="policy-modes" style="flex-wrap:wrap">
       <span class="policy-country">미국</span>
-      ${[['congress', '의회'], ['executive', '행정부'], ['investigations', 'USTR'], ['lobbying', '로비·사안'], ['simulator', '관세 시뮬레이터'], ['budget', '예산']].map(([id, label]) => `
+      ${[['congress', '의회'], ['executive', '행정부'], ['investigations', 'USTR'], ['rice-trade', '쌀 통상'], ['lobbying', '로비·사안'], ['simulator', '관세 시뮬레이터'], ['budget', '예산']].map(([id, label]) => `
         <button type="button" class="policy-mode-btn${trailHas(id) ? ' active' : ''}" data-view="${id}" aria-pressed="${trailHas(id)}">${label}</button>
       `).join('')}
       ${searchBox()}
@@ -1219,6 +1224,7 @@
     congress: null,
     executive: null,
     investigations: null,
+    'rice-trade': null,
     simulator: null,
     budget: null,
     lobbying: null,
@@ -1241,6 +1247,7 @@
       case 'congress': return '의회';
       case 'executive': return '행정부';
       case 'investigations': return id ? (extra?.investigations?.titleFor(id) || '조사 상세') : '통상조사 · USTR';
+      case 'rice-trade': return '쌀 통상';
       case 'simulator': return '관세 시뮬레이터';
       case 'budget': return '예산';
       case 'lobbying': return '로비·사안';
@@ -1276,6 +1283,7 @@
   // the same shape the mock-fixture version had.
   async function fetchViewData(view, id) {
     if (view === 'investigations') return { investigations: await loadInvestigations() };
+    if (view === 'rice-trade') return { riceTrade: await loadRiceTrade() };
     if (view === 'simulator') return { simulator: await loadSimulator() };
     if (view === 'budget') return { budget: await loadBudget() };
     if (view === 'lobbying') return { lobbying: await loadLobbying() };
@@ -1319,6 +1327,8 @@
     investigations: (id, _overview, data) => shell(data.investigations
       ? `<div data-ustr-investigations>${data.investigations.markup(id)}</div>`
       : empty('통상조사 화면을 불러오지 못했습니다.')),
+    'rice-trade': (_id, _overview, data) => shell(data.riceTrade
+      ? data.riceTrade.policyMarkup() : empty('쌀 통상 화면을 불러오지 못했습니다.')),
     simulator: (_id, _overview, data) => shell(data.simulator
       ? `<div data-tariff-simulator>${data.simulator.markup()}</div>`
       : empty('시뮬레이터를 불러오지 못했습니다. 다시 선택해 주세요.')),
@@ -1465,6 +1475,7 @@
   // "executive"; everything past that is ours to shape.
   function pathForLeaf(view, id) {
     if (view === 'investigations') return `${POLICY_BASE_PATH}/ustr${id ? '/'+encodeURIComponent(id) : ''}`;
+    if (view === 'rice-trade') return `${POLICY_BASE_PATH}/rice-trade`;
     if (view === 'congress') return POLICY_BASE_PATH;
     if (view === 'simulator') return `${POLICY_BASE_PATH}/simulator`;
     if (view === 'budget') return `${POLICY_BASE_PATH}/budget`;
@@ -1500,6 +1511,7 @@
       }
     }
     if (rest === 'executive') return { view: 'executive', id: undefined };
+    if (/^rice-trade\/?$/.test(rest)) return { view: 'rice-trade', id: undefined };
     if (rest === 'simulator' || rest === 'simulator/') return { view: 'simulator', id: undefined };
     if (rest === 'budget' || rest === 'budget/') return { view: 'budget', id: undefined };
     if (rest === 'lobbying' || rest === 'lobbying/') return { view: 'lobbying', id: undefined };
@@ -1664,7 +1676,7 @@
       // Favorites ride along rather than gating the screen: signed out it is a
       // no-op, and a failure only leaves the stars unset.
       // The simulator and 예산 need no policy API; skip the overview round trip.
-      if (!['simulator', 'budget', 'lobbying', 'investigations'].includes(parseLeafFromPath(window.location.pathname)?.view)) {
+      if (!['simulator', 'budget', 'lobbying', 'investigations', 'rice-trade'].includes(parseLeafFromPath(window.location.pathname)?.view)) {
         [overview] = await Promise.all([loadOverview(), loadFavorites()]);
       }
     } catch (err) {
@@ -1684,7 +1696,7 @@
     // browser back/forward button landing back on this same path).
     state.trail = [];
     const leaf = parseLeafFromPath(window.location.pathname);
-    const restored = leaf && VIEWS[leaf.view] && (['executive', 'simulator', 'budget', 'lobbying', 'investigations'].includes(leaf.view) ? true : leaf.id);
+    const restored = leaf && VIEWS[leaf.view] && (['executive', 'simulator', 'budget', 'lobbying', 'investigations', 'rice-trade'].includes(leaf.view) ? true : leaf.id);
     await go(restored ? leaf.view : (TARGET_VIEWS[target] || 'congress'), restored ? leaf.id : undefined, { replace: true });
   }
 
