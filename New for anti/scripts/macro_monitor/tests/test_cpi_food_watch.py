@@ -1,7 +1,9 @@
 import unittest
 from datetime import date
+from unittest.mock import patch
 
 from build_us_cpi_food_watch import build_watch, latest_egg_cpi, parse_usda, read_usda
+from usda_weekly_food import build_weekly, parse
 
 
 TABLE = """Daily National Shell Egg Index Report (5-day rolling average)
@@ -69,6 +71,51 @@ class CpiFoodWatchTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             read_usda(b"<html>timeout</html>")
 
+    def test_weekly_scope_and_units(self):
+        beef = ("National Weekly Cattle And Beef Summary\nNov 30, 2026\nFor Week Ending: 11/27/2026\n"
+                "This Week Prior Week Last Year\nLM_XB463 NATIONAL COMPREHENSIVE BOXED BEEF\n"
+                "CUTOUT VALUES 357.36 359.58 370.27\nPrimal Rib 663.65 666.30 642.73")
+        pork = ("November 30, 2026\nLM_PK680\nU.S. dollars per 100 pounds\n"
+                "Barrow/Gilt Only\nCarcass Loin Butt\n11/27/2026 68.72 68.65\nChange: -2.11 -1.15\nTotal Load Count")
+        chicken = ("Weekly National Chicken Report\nNovember 27, 2026\nReport For: 11/23/2026 to 11/27/2026\n"
+                   "Chicken, Whole - Cents Per Lb\nDomestic - Fresh - Conventional - Delivered\n"
+                   "National Composite Whole 75.00 - 145.00 118.86 0.50 6,656 118.36 6,505\nBird:\n"
+                   "WOG Trading by Size:\nNational Composite WOGS: 71.00 - 110.00")
+        dairy = "December 2, 2026\nNational Dairy Products Sales Report for Weeks Ending: 10/31/2026 - 11/28/2026"
+        table = ("40-Pound Block Cheddar Cheese Prices and Sales\nUnited States 14-Nov 21-Nov 28-Nov\n"
+                 "(dollars per pound)\nWeighted Price 1.7137 *1.6956 1.6489\nDry Whey Prices and Sales")
+        self.assertEqual(parse("beef", beef)["prior_price"], 359.58)
+        self.assertEqual(parse("pork", pork)["prior_price"], 70.83)
+        self.assertEqual(parse("chicken", chicken)["price"], 118.86)
+        self.assertEqual(parse("cheese", dairy, table)["prior_reference_date"], "2026-11-21")
+        with self.assertRaises(ValueError):
+            parse("cheese", dairy, table.replace("28-Nov", "29-Nov"))
+        with self.assertRaises(ValueError):
+            parse("pork", pork.replace("100 pounds", "pound"))
+
+    def test_weekly_cards_rank_by_cpi_impact_and_do_not_alert_for_old_quotes(self):
+        contrib = {"latest_month": "2026-10", "nodes": [{"code": "SEFC"}, {"code": "SEFD"}],
+                   "baskets": {"headline": {"2026-10": {"mom": {"rows": {"0": [.9, .006, .624],
+                                                                         "1": [.1, 0, .335]}}}}}}
+
+        def fake_read(key, _):
+            if key == "chicken":
+                raise ValueError("wrong upstream scope")
+            return {"reference_date": "2026-11-28", "published_on": "2026-12-02",
+                    "change_pct": -.6 if key == "beef" else -2.9}
+
+        with patch("usda_weekly_food.read_report", side_effect=fake_read):
+            rows = {r["id"]: r for r in build_weekly(contrib, date(2026, 12, 3), load=lambda _: b"")["rows"]}
+            self.assertEqual(next(iter(rows)), "beef")
+            self.assertIsNone(rows["beef"]["alert"])
+            self.assertEqual(rows["pork"]["alert"]["direction"], "down")
+            self.assertEqual(rows["pork"]["alert"]["target_reference_period"], "2026-11")
+            self.assertEqual(rows["chicken"]["status"], "unavailable")
+            old = build_weekly(contrib, date(2026, 12, 12), load=lambda _: b"")["rows"]
+            self.assertTrue(all(r["status"] == "unavailable" for r in old))
+            contrib["latest_month"] = "2026-11"
+            self.assertTrue(all(not r.get("alert") for r in build_weekly(
+                contrib, date(2026, 12, 3), load=lambda _: b"")["rows"]))
 
 if __name__ == "__main__":
     unittest.main()
