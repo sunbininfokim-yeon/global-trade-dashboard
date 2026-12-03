@@ -46,6 +46,11 @@ jobs:
           git add "New for anti/scripts/rice" \
                   "New for anti/public/data/rice_v1.json"
           git commit -m "chore: rice by kind on the PR branch" || exit 0
+          # Other PR workflows (grain balance) may push to the branch too.
+          for i in 1 2 3; do
+            git push origin "HEAD:$GITHUB_HEAD_REF" && exit 0
+            git pull --rebase origin "$GITHUB_HEAD_REF"
+          done
           git push origin "HEAD:$GITHUB_HEAD_REF"
 
       # A separate step with a bare `git push`, so tools/ops/check_deploy_chain.py
