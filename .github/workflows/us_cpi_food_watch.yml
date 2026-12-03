@@ -7,6 +7,7 @@ name: Refresh USDA egg watch
 on:
   schedule:
     - cron: '15 19 * * 1-5'
+    - cron: '45 23 * * 1-5'   # backup: GitHub sometimes skips the first slot (11/30); an unchanged report commits nothing
   workflow_dispatch:
 
 concurrency:
