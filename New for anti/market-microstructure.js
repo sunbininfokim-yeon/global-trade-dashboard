@@ -3557,6 +3557,25 @@ const renderMicrostructure = async (host) => {
     const seg = (window.location.pathname.split('/')[2] || '').trim();
     if (seg && MS_TABS.some((t) => t.id === seg)) MS_TAB = seg;
 
+    // Each tab's own drill-down (which ticker/stock/product/coin you clicked
+    // into) restores the same way -- a shared link or the back button should
+    // land on the exact thing that was open, not just the tab it lives on
+    // ("시장미시구조에서 ... 클릭해서 들어가는 것도 url 다 붙혀줘", 2026-12-03).
+    // Unknown values fall through harmlessly: every reader below already
+    // does `tickers[MS_TICKER] || {}` / `.find(...) || fallback[0]`, so a
+    // stale or malformed param degrades to that tab's default instead of
+    // throwing. Modal-level state (가격대별 상세 표 등) is deliberately left
+    // out -- msModalFor has 15+ dynamic key shapes, several depending on
+    // data that is not loaded yet at this point, and getting every one of
+    // them right on a cold load is a separate, larger piece of work.
+    const qp = new URLSearchParams(window.location.search);
+    if (qp.has('ticker')) MS_TICKER = qp.get('ticker') || null;
+    if (qp.has('univ')) MS_UNIVERSE = qp.get('univ');
+    if (qp.has('stock')) MS_STOCK = qp.get('stock') || null;
+    if (qp.has('group')) MS_OVERSEAS_GROUP = qp.get('group');
+    if (qp.has('product')) MS_OVERSEAS_PRODUCT = qp.get('product') || null;
+    if (qp.has('coin')) MS_CR_COIN = qp.get('coin');
+
     if (!MS_DATA) {
         const keys = Object.keys(MS_FILES);
         const got = await Promise.all(keys.map((k) => msGet(MS_FILES[k])));
@@ -3578,11 +3597,29 @@ const renderMicrostructure = async (host) => {
         return;
     }
 
+    // Only each tab's own drill-down goes in the query string -- the window/
+    // period pickers (MS_PERIOD, MS_CR_WIN, MS_FLOW_WIN, ...) and the
+    // 예탁·신용/보유율 toggles stay session-only. Those are chart display
+    // settings, not a different thing to look at; what counts as "들어가는
+    // 것" here is which instrument this tab is showing.
     const syncUrl = (push) => {
         if (!window.location.pathname.startsWith('/fin_derivatives')) return;
-        const want = `/fin_derivatives/${MS_TAB}`;
-        if (window.location.pathname === want) return;
-        window.history[push ? 'pushState' : 'replaceState']({ target: 'fin_derivatives' }, '', want + window.location.search);
+        const params = new URLSearchParams();
+        if (MS_TAB === 'levels') {
+            if (MS_UNIVERSE !== 'marcap') params.set('univ', MS_UNIVERSE);
+            if (MS_TICKER) params.set('ticker', MS_TICKER);
+        } else if (MS_TAB === 'tangle' && MS_STOCK) {
+            params.set('stock', MS_STOCK);
+        } else if (MS_TAB === 'overseas') {
+            if (MS_OVERSEAS_GROUP !== 'hynix') params.set('group', MS_OVERSEAS_GROUP);
+            if (MS_OVERSEAS_PRODUCT) params.set('product', MS_OVERSEAS_PRODUCT);
+        } else if (MS_TAB === 'crypto' && MS_CR_COIN !== 'BTC') {
+            params.set('coin', MS_CR_COIN);
+        }
+        const qs = params.toString();
+        const want = `/fin_derivatives/${MS_TAB}${qs ? `?${qs}` : ''}`;
+        if (window.location.pathname + window.location.search === want) return;
+        window.history[push ? 'pushState' : 'replaceState']({ target: 'fin_derivatives' }, '', want);
     };
     syncUrl(false);
 
@@ -3620,21 +3657,22 @@ const renderMicrostructure = async (host) => {
         const on = (sel, fn) => host.querySelectorAll(sel).forEach((b) => b.addEventListener('click', (e) => fn(b, e)));
         on('[data-ms-tab]', (b) => { MS_TAB = b.dataset.msTab; MS_MODAL = null; syncUrl(true); paint(); });
         on('[data-ms-cr-win]', (b) => { MS_CR_WIN = b.dataset.msCrWin; paint(); });
-        on('[data-ms-cr-coin]', (b) => { MS_CR_COIN = b.dataset.msCrCoin; paint(); });
+        on('[data-ms-cr-coin]', (b) => { MS_CR_COIN = b.dataset.msCrCoin; syncUrl(true); paint(); });
         host.querySelector('[data-ms-overseas-group]')?.addEventListener('change', (e) => {
-            MS_OVERSEAS_GROUP = e.target.value; MS_OVERSEAS_PRODUCT = null; paint();
+            MS_OVERSEAS_GROUP = e.target.value; MS_OVERSEAS_PRODUCT = null; syncUrl(true); paint();
         });
         host.querySelector('[data-ms-overseas-product]')?.addEventListener('change', (e) => {
-            MS_OVERSEAS_PRODUCT = e.target.value; paint();
+            MS_OVERSEAS_PRODUCT = e.target.value; syncUrl(true); paint();
         });
         on('[data-ms-stock]', (b) => {
             MS_STOCK = b.dataset.msStock;
             // The row's own button doubles as ticker-select + drilldown open,
             // so the modal has to look up the ticker that was just picked.
             if (b.dataset.msModal) { MS_MODAL_KEY = b.dataset.msModal; MS_MODAL = msModalFor(MS_MODAL_KEY, D); }
+            syncUrl(true);
             paint();
         });
-        on('[data-ms-univ]', (b) => { MS_UNIVERSE = b.dataset.msUniv; paint(); });
+        on('[data-ms-univ]', (b) => { MS_UNIVERSE = b.dataset.msUniv; syncUrl(true); paint(); });
         // The price-level modal is computed from MS_PERIOD, so it has to be
         // rebuilt when the window changes rather than left showing stale bands.
         on('[data-ms-period]', (b) => {
@@ -3643,7 +3681,7 @@ const renderMicrostructure = async (host) => {
             paint();
         });
         on('[data-ms-nps-view]', (b) => { MS_NPS_VIEW = b.dataset.msNpsView || 'path'; paint(); });
-        on('[data-ms-ticker]', (b) => { MS_TICKER = b.dataset.msTicker || null; MS_TAB = 'levels'; paint(); });
+        on('[data-ms-ticker]', (b) => { MS_TICKER = b.dataset.msTicker || null; MS_TAB = 'levels'; syncUrl(true); paint(); });
         on('[data-ms-credit]', () => { MS_CREDIT_ON = !MS_CREDIT_ON; paint(); });
         on('[data-ms-hold]', () => { MS_HOLD_ON = !MS_HOLD_ON; paint(); });
         // The three balance cards jump to the same-date overlay rather than
@@ -3653,6 +3691,7 @@ const renderMicrostructure = async (host) => {
         on('[data-ms-credit-open]', () => {
             MS_TAB = 'levels';
             MS_CREDIT_ON = true;
+            syncUrl(true);
             paint();
             host.querySelector('.ms-plc')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
