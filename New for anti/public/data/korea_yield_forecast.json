@@ -1,0 +1,2755 @@
+{
+  "generated_at": "2026-12-03T03:46:37.912395+00:00",
+  "season": 2027,
+  "country": "South Korea",
+  "source_note": "Yields: Statistics Korea (KOSIS DT_1ET0221, milled rice 92.9%), production over area across each region's provinces. Weather: NASA POWER daily, area-weighted across each region's growing points, ET0 by FAO-56 Penman-Monteith. ENSO: NOAA CPC ONI.",
+  "methodology_note": "Same method as the India and Brazil models: yield is a log technology trend plus a weather deviation; only the deviation is modelled, with ridge regression on features fixed before training. Skill is measured by forward chaining with the trend refit inside every fold, scored over the most recent folds.",
+  "regions": {
+    "honam_rice": {
+      "label": "호남 (전북·전남)",
+      "crop": "rice",
+      "season": 2027,
+      "unit": "kg/ha",
+      "point": 5095.7,
+      "range_68": [
+        4829.4,
+        5362.1
+      ],
+      "range_95": [
+        4429.9,
+        5761.6
+      ],
+      "trend": 5095.7,
+      "weather_effect_pct": 0.0,
+      "model_weather_effect_pct": 0.0,
+      "point_basis": "trend",
+      "features_filled": [
+        "rs_aug_sep",
+        "cool_days_jul_aug",
+        "wind_max_aug_sep",
+        "rain_days_aug_sep",
+        "tmean_aug",
+        "oni_season"
+      ],
+      "last_actual": {
+        "year": 2026,
+        "yield": 5054.070777174164
+      },
+      "enso": {
+        "state": "unknown",
+        "oni_growing_season": null
+      },
+      "skill": {
+        "method": "forward chaining, trend refit inside each fold, scored on the most recent folds",
+        "skill_vs_trend_only": -0.062,
+        "weather_skill": -0.062,
+        "weather_driven": false,
+        "non_weather_features": [],
+        "beats_trend": false,
+        "low_confidence": true,
+        "label_through": 2026,
+        "stale_label": false,
+        "sigma_kg_ha": 266.3
+      },
+      "provenance": {
+        "guide": "No guide file: RDA crop-weather findings for Korean paddy rice (cool injury at booting, ripening sunshine, typhoons at heading); features fixed before training.",
+        "caveat": "Nearly 40% of Korea's rice; the south-west coast takes most typhoons.",
+        "non_weather_drivers": "Korean rice yields rose with Tongil-type and then japonica breeding into the 1990s and have been flat since; the government's push for quality over quantity (fewer high-yield varieties, less nitrogen) holds them there. The trend is taken out before reading weather.",
+        "weather_through": "2026-11-28",
+        "critical_window_observed": 0.0,
+        "season_complete": false
+      }
+    },
+    "chungcheong_rice": {
+      "label": "충청 (충남·충북)",
+      "crop": "rice",
+      "season": 2027,
+      "unit": "kg/ha",
+      "point": 5579.5,
+      "range_68": [
+        5341.6,
+        5817.4
+      ],
+      "range_95": [
+        4984.8,
+        6174.2
+      ],
+      "trend": 5579.5,
+      "weather_effect_pct": 0.0,
+      "model_weather_effect_pct": 0.0,
+      "point_basis": "trend",
+      "features_filled": [
+        "rs_aug_sep",
+        "cool_days_jul_aug",
+        "wind_max_aug_sep",
+        "rain_days_aug_sep",
+        "tmean_aug",
+        "oni_season"
+      ],
+      "last_actual": {
+        "year": 2026,
+        "yield": 5449.022978260518
+      },
+      "enso": {
+        "state": "unknown",
+        "oni_growing_season": null
+      },
+      "skill": {
+        "method": "forward chaining, trend refit inside each fold, scored on the most recent folds",
+        "skill_vs_trend_only": 0.239,
+        "weather_skill": 0.239,
+        "weather_driven": true,
+        "non_weather_features": [],
+        "beats_trend": false,
+        "low_confidence": true,
+        "label_through": 2026,
+        "stale_label": false,
+        "sigma_kg_ha": 237.9
+      },
+      "provenance": {
+        "guide": "No guide file: RDA crop-weather findings for Korean paddy rice (cool injury at booting, ripening sunshine, typhoons at heading); features fixed before training.",
+        "caveat": "",
+        "non_weather_drivers": "Korean rice yields rose with Tongil-type and then japonica breeding into the 1990s and have been flat since; the government's push for quality over quantity (fewer high-yield varieties, less nitrogen) holds them there. The trend is taken out before reading weather.",
+        "weather_through": "2026-11-28",
+        "critical_window_observed": 0.0,
+        "season_complete": false
+      }
+    },
+    "gyeonggi_rice": {
+      "label": "경기·강원",
+      "crop": "rice",
+      "season": 2027,
+      "unit": "kg/ha",
+      "point": 5176.8,
+      "range_68": [
+        4941.1,
+        5412.4
+      ],
+      "range_95": [
+        4587.6,
+        5765.9
+      ],
+      "trend": 5176.8,
+      "weather_effect_pct": 0.0,
+      "model_weather_effect_pct": 0.0,
+      "point_basis": "model",
+      "features_filled": [
+        "rs_aug_sep",
+        "cool_days_jul_aug",
+        "wind_max_aug_sep",
+        "rain_days_aug_sep",
+        "tmean_aug",
+        "oni_season"
+      ],
+      "last_actual": {
+        "year": 2026,
+        "yield": 5124.460821808966
+      },
+      "enso": {
+        "state": "unknown",
+        "oni_growing_season": null
+      },
+      "skill": {
+        "method": "forward chaining, trend refit inside each fold, scored on the most recent folds",
+        "skill_vs_trend_only": 0.185,
+        "weather_skill": 0.185,
+        "weather_driven": true,
+        "non_weather_features": [],
+        "beats_trend": true,
+        "low_confidence": true,
+        "label_through": 2026,
+        "stale_label": false,
+        "sigma_kg_ha": 235.7
+      },
+      "provenance": {
+        "guide": "No guide file: RDA crop-weather findings for Korean paddy rice (cool injury at booting, ripening sunshine, typhoons at heading); features fixed before training.",
+        "caveat": "Cheorwon and the inland north get the earliest cool spells.",
+        "non_weather_drivers": "Korean rice yields rose with Tongil-type and then japonica breeding into the 1990s and have been flat since; the government's push for quality over quantity (fewer high-yield varieties, less nitrogen) holds them there. The trend is taken out before reading weather.",
+        "weather_through": "2026-11-28",
+        "critical_window_observed": 0.0,
+        "season_complete": false
+      }
+    },
+    "yeongnam_rice": {
+      "label": "영남 (경북·경남)",
+      "crop": "rice",
+      "season": 2027,
+      "unit": "kg/ha",
+      "point": 5348.8,
+      "range_68": [
+        5087.3,
+        5610.3
+      ],
+      "range_95": [
+        4695.0,
+        6002.6
+      ],
+      "trend": 5348.8,
+      "weather_effect_pct": 0.0,
+      "model_weather_effect_pct": 0.37,
+      "point_basis": "trend",
+      "features_filled": [
+        "rs_aug_sep",
+        "cool_days_jul_aug",
+        "wind_max_aug_sep",
+        "rain_days_aug_sep",
+        "tmean_aug",
+        "oni_season"
+      ],
+      "last_actual": {
+        "year": 2026,
+        "yield": 5300.617508223854
+      },
+      "enso": {
+        "state": "unknown",
+        "oni_growing_season": null
+      },
+      "skill": {
+        "method": "forward chaining, trend refit inside each fold, scored on the most recent folds",
+        "skill_vs_trend_only": -0.096,
+        "weather_skill": -0.096,
+        "weather_driven": false,
+        "non_weather_features": [],
+        "beats_trend": false,
+        "low_confidence": true,
+        "label_through": 2026,
+        "stale_label": false,
+        "sigma_kg_ha": 261.5
+      },
+      "provenance": {
+        "guide": "No guide file: RDA crop-weather findings for Korean paddy rice (cool injury at booting, ripening sunshine, typhoons at heading); features fixed before training.",
+        "caveat": "",
+        "non_weather_drivers": "Korean rice yields rose with Tongil-type and then japonica breeding into the 1990s and have been flat since; the government's push for quality over quantity (fewer high-yield varieties, less nitrogen) holds them there. The trend is taken out before reading weather.",
+        "weather_through": "2026-11-28",
+        "critical_window_observed": 0.0,
+        "season_complete": false
+      }
+    }
+  },
+  "skipped": {},
+  "analysis": {
+    "unit": "kg/10a",
+    "national": {
+      "seasons": [
+        {
+          "year": 1981,
+          "yield_kg_10a": 415.7,
+          "trend_kg_10a": 434.1,
+          "gap_pct": -4.2,
+          "production_kt": 5039.6
+        },
+        {
+          "year": 1982,
+          "yield_kg_10a": 438.0,
+          "trend_kg_10a": 437.0,
+          "gap_pct": 0.2,
+          "production_kt": 5151.0
+        },
+        {
+          "year": 1983,
+          "yield_kg_10a": 441.7,
+          "trend_kg_10a": 439.9,
+          "gap_pct": 0.4,
+          "production_kt": 5387.7
+        },
+        {
+          "year": 1984,
+          "yield_kg_10a": 463.1,
+          "trend_kg_10a": 442.8,
+          "gap_pct": 4.6,
+          "production_kt": 5671.2
+        },
+        {
+          "year": 1985,
+          "yield_kg_10a": 455.7,
+          "trend_kg_10a": 445.6,
+          "gap_pct": 2.3,
+          "production_kt": 5618.5
+        },
+        {
+          "year": 1986,
+          "yield_kg_10a": 454.4,
+          "trend_kg_10a": 448.4,
+          "gap_pct": 1.4,
+          "production_kt": 5601.4
+        },
+        {
+          "year": 1987,
+          "yield_kg_10a": 435.8,
+          "trend_kg_10a": 451.1,
+          "gap_pct": -3.4,
+          "production_kt": 5486.7
+        },
+        {
+          "year": 1988,
+          "yield_kg_10a": 481.0,
+          "trend_kg_10a": 453.8,
+          "gap_pct": 6.0,
+          "production_kt": 6047.5
+        },
+        {
+          "year": 1989,
+          "yield_kg_10a": 469.8,
+          "trend_kg_10a": 456.5,
+          "gap_pct": 2.9,
+          "production_kt": 5892.5
+        },
+        {
+          "year": 1990,
+          "yield_kg_10a": 451.0,
+          "trend_kg_10a": 459.1,
+          "gap_pct": -1.8,
+          "production_kt": 5600.3
+        },
+        {
+          "year": 1991,
+          "yield_kg_10a": 445.9,
+          "trend_kg_10a": 461.7,
+          "gap_pct": -3.4,
+          "production_kt": 5380.3
+        },
+        {
+          "year": 1992,
+          "yield_kg_10a": 461.1,
+          "trend_kg_10a": 464.3,
+          "gap_pct": -0.7,
+          "production_kt": 5328.2
+        },
+        {
+          "year": 1993,
+          "yield_kg_10a": 418.3,
+          "trend_kg_10a": 466.8,
+          "gap_pct": -10.4,
+          "production_kt": 4747.7
+        },
+        {
+          "year": 1994,
+          "yield_kg_10a": 459.1,
+          "trend_kg_10a": 469.3,
+          "gap_pct": -2.2,
+          "production_kt": 5058.0
+        },
+        {
+          "year": 1995,
+          "yield_kg_10a": 444.8,
+          "trend_kg_10a": 471.7,
+          "gap_pct": -5.7,
+          "production_kt": 4693.9
+        },
+        {
+          "year": 1996,
+          "yield_kg_10a": 507.3,
+          "trend_kg_10a": 474.1,
+          "gap_pct": 7.0,
+          "production_kt": 5322.0
+        },
+        {
+          "year": 1997,
+          "yield_kg_10a": 518.0,
+          "trend_kg_10a": 476.5,
+          "gap_pct": 8.7,
+          "production_kt": 5447.6
+        },
+        {
+          "year": 1998,
+          "yield_kg_10a": 481.7,
+          "trend_kg_10a": 478.8,
+          "gap_pct": 0.6,
+          "production_kt": 5088.8
+        },
+        {
+          "year": 1999,
+          "yield_kg_10a": 494.8,
+          "trend_kg_10a": 481.1,
+          "gap_pct": 2.9,
+          "production_kt": 5238.2
+        },
+        {
+          "year": 2000,
+          "yield_kg_10a": 496.5,
+          "trend_kg_10a": 483.3,
+          "gap_pct": 2.7,
+          "production_kt": 5238.7
+        },
+        {
+          "year": 2001,
+          "yield_kg_10a": 516.3,
+          "trend_kg_10a": 485.5,
+          "gap_pct": 6.3,
+          "production_kt": 5450.4
+        },
+        {
+          "year": 2002,
+          "yield_kg_10a": 470.9,
+          "trend_kg_10a": 487.6,
+          "gap_pct": -3.4,
+          "production_kt": 4890.8
+        },
+        {
+          "year": 2003,
+          "yield_kg_10a": 440.9,
+          "trend_kg_10a": 489.7,
+          "gap_pct": -10.0,
+          "production_kt": 4415.5
+        },
+        {
+          "year": 2004,
+          "yield_kg_10a": 504.3,
+          "trend_kg_10a": 491.8,
+          "gap_pct": 2.5,
+          "production_kt": 4960.2
+        },
+        {
+          "year": 2005,
+          "yield_kg_10a": 489.8,
+          "trend_kg_10a": 493.8,
+          "gap_pct": -0.8,
+          "production_kt": 4735.2
+        },
+        {
+          "year": 2006,
+          "yield_kg_10a": 492.8,
+          "trend_kg_10a": 495.7,
+          "gap_pct": -0.6,
+          "production_kt": 4658.5
+        },
+        {
+          "year": 2007,
+          "yield_kg_10a": 465.8,
+          "trend_kg_10a": 497.6,
+          "gap_pct": -6.4,
+          "production_kt": 4388.5
+        },
+        {
+          "year": 2008,
+          "yield_kg_10a": 519.9,
+          "trend_kg_10a": 499.5,
+          "gap_pct": 4.1,
+          "production_kt": 4825.1
+        },
+        {
+          "year": 2009,
+          "yield_kg_10a": 533.6,
+          "trend_kg_10a": 501.3,
+          "gap_pct": 6.5,
+          "production_kt": 4898.7
+        },
+        {
+          "year": 2010,
+          "yield_kg_10a": 483.0,
+          "trend_kg_10a": 503.1,
+          "gap_pct": -4.0,
+          "production_kt": 4281.7
+        },
+        {
+          "year": 2011,
+          "yield_kg_10a": 495.6,
+          "trend_kg_10a": 504.8,
+          "gap_pct": -1.8,
+          "production_kt": 4216.6
+        },
+        {
+          "year": 2012,
+          "yield_kg_10a": 472.6,
+          "trend_kg_10a": 506.4,
+          "gap_pct": -6.7,
+          "production_kt": 4002.2
+        },
+        {
+          "year": 2013,
+          "yield_kg_10a": 508.5,
+          "trend_kg_10a": 508.0,
+          "gap_pct": 0.1,
+          "production_kt": 4227.4
+        },
+        {
+          "year": 2014,
+          "yield_kg_10a": 520.4,
+          "trend_kg_10a": 509.6,
+          "gap_pct": 2.1,
+          "production_kt": 4237.5
+        },
+        {
+          "year": 2015,
+          "yield_kg_10a": 541.8,
+          "trend_kg_10a": 511.0,
+          "gap_pct": 6.0,
+          "production_kt": 4323.1
+        },
+        {
+          "year": 2016,
+          "yield_kg_10a": 539.2,
+          "trend_kg_10a": 512.5,
+          "gap_pct": 5.2,
+          "production_kt": 4194.6
+        },
+        {
+          "year": 2017,
+          "yield_kg_10a": 526.5,
+          "trend_kg_10a": 513.9,
+          "gap_pct": 2.5,
+          "production_kt": 3971.6
+        },
+        {
+          "year": 2018,
+          "yield_kg_10a": 524.5,
+          "trend_kg_10a": 515.2,
+          "gap_pct": 1.8,
+          "production_kt": 3867.4
+        },
+        {
+          "year": 2019,
+          "yield_kg_10a": 513.2,
+          "trend_kg_10a": 516.5,
+          "gap_pct": -0.6,
+          "production_kt": 3743.9
+        },
+        {
+          "year": 2020,
+          "yield_kg_10a": 482.8,
+          "trend_kg_10a": 517.7,
+          "gap_pct": -6.7,
+          "production_kt": 3506.0
+        },
+        {
+          "year": 2021,
+          "yield_kg_10a": 530.0,
+          "trend_kg_10a": 518.9,
+          "gap_pct": 2.2,
+          "production_kt": 3880.3
+        },
+        {
+          "year": 2022,
+          "yield_kg_10a": 517.8,
+          "trend_kg_10a": 520.0,
+          "gap_pct": -0.4,
+          "production_kt": 3762.6
+        },
+        {
+          "year": 2023,
+          "yield_kg_10a": 523.0,
+          "trend_kg_10a": 521.0,
+          "gap_pct": 0.4,
+          "production_kt": 3701.9
+        },
+        {
+          "year": 2024,
+          "yield_kg_10a": 513.8,
+          "trend_kg_10a": 522.0,
+          "gap_pct": -1.6,
+          "production_kt": 3584.5
+        },
+        {
+          "year": 2025,
+          "yield_kg_10a": 522.5,
+          "trend_kg_10a": 523.0,
+          "gap_pct": -0.1,
+          "production_kt": 3539.2
+        },
+        {
+          "year": 2026,
+          "yield_kg_10a": 523.6,
+          "trend_kg_10a": 523.8,
+          "gap_pct": -0.0,
+          "production_kt": 3508.0
+        }
+      ],
+      "source_ko": "통계청 미곡생산량 (백미 92.9%, KOSIS DT_1ET0221)"
+    },
+    "regions": {
+      "honam_rice": {
+        "label_ko": "호남 (전북·전남)",
+        "seasons": [
+          {
+            "year": 1984,
+            "yield_kg_10a": 484.7,
+            "trend_kg_10a": 477.7,
+            "gap_pct": 1.5,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1985,
+            "yield_kg_10a": 483.4,
+            "trend_kg_10a": 478.4,
+            "gap_pct": 1.0,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1986,
+            "yield_kg_10a": 470.6,
+            "trend_kg_10a": 479.1,
+            "gap_pct": -1.8,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1987,
+            "yield_kg_10a": 450.4,
+            "trend_kg_10a": 479.8,
+            "gap_pct": -6.1,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1988,
+            "yield_kg_10a": 521.8,
+            "trend_kg_10a": 480.6,
+            "gap_pct": 8.6,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1989,
+            "yield_kg_10a": 482.3,
+            "trend_kg_10a": 481.3,
+            "gap_pct": 0.2,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1990,
+            "yield_kg_10a": 485.0,
+            "trend_kg_10a": 482.0,
+            "gap_pct": 0.6,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1991,
+            "yield_kg_10a": 468.7,
+            "trend_kg_10a": 482.7,
+            "gap_pct": -2.9,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1992,
+            "yield_kg_10a": 478.6,
+            "trend_kg_10a": 483.5,
+            "gap_pct": -1.0,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1993,
+            "yield_kg_10a": 456.1,
+            "trend_kg_10a": 484.2,
+            "gap_pct": -5.8,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1994,
+            "yield_kg_10a": 475.4,
+            "trend_kg_10a": 484.9,
+            "gap_pct": -2.0,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1995,
+            "yield_kg_10a": 465.8,
+            "trend_kg_10a": 485.7,
+            "gap_pct": -4.1,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1996,
+            "yield_kg_10a": 522.3,
+            "trend_kg_10a": 486.4,
+            "gap_pct": 7.4,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1997,
+            "yield_kg_10a": 536.7,
+            "trend_kg_10a": 487.1,
+            "gap_pct": 10.2,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1998,
+            "yield_kg_10a": 499.5,
+            "trend_kg_10a": 487.8,
+            "gap_pct": 2.4,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1999,
+            "yield_kg_10a": 495.7,
+            "trend_kg_10a": 488.6,
+            "gap_pct": 1.5,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2000,
+            "yield_kg_10a": 503.3,
+            "trend_kg_10a": 489.3,
+            "gap_pct": 2.9,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2001,
+            "yield_kg_10a": 519.8,
+            "trend_kg_10a": 490.0,
+            "gap_pct": 6.1,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2002,
+            "yield_kg_10a": 460.3,
+            "trend_kg_10a": 490.8,
+            "gap_pct": -6.2,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2003,
+            "yield_kg_10a": 445.8,
+            "trend_kg_10a": 491.5,
+            "gap_pct": -9.3,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2004,
+            "yield_kg_10a": 506.0,
+            "trend_kg_10a": 492.3,
+            "gap_pct": 2.8,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2005,
+            "yield_kg_10a": 482.9,
+            "trend_kg_10a": 493.0,
+            "gap_pct": -2.0,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2006,
+            "yield_kg_10a": 489.8,
+            "trend_kg_10a": 493.7,
+            "gap_pct": -0.8,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2007,
+            "yield_kg_10a": 451.8,
+            "trend_kg_10a": 494.5,
+            "gap_pct": -8.6,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2008,
+            "yield_kg_10a": 507.4,
+            "trend_kg_10a": 495.2,
+            "gap_pct": 2.5,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2009,
+            "yield_kg_10a": 527.3,
+            "trend_kg_10a": 496.0,
+            "gap_pct": 6.3,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2010,
+            "yield_kg_10a": 485.5,
+            "trend_kg_10a": 496.7,
+            "gap_pct": -2.3,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2011,
+            "yield_kg_10a": 496.4,
+            "trend_kg_10a": 497.5,
+            "gap_pct": -0.2,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2012,
+            "yield_kg_10a": 437.7,
+            "trend_kg_10a": 498.2,
+            "gap_pct": -12.1,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2013,
+            "yield_kg_10a": 505.9,
+            "trend_kg_10a": 499.0,
+            "gap_pct": 1.4,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2014,
+            "yield_kg_10a": 507.2,
+            "trend_kg_10a": 499.7,
+            "gap_pct": 1.5,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2015,
+            "yield_kg_10a": 537.2,
+            "trend_kg_10a": 500.5,
+            "gap_pct": 7.3,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2016,
+            "yield_kg_10a": 533.8,
+            "trend_kg_10a": 501.2,
+            "gap_pct": 6.5,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2017,
+            "yield_kg_10a": 529.8,
+            "trend_kg_10a": 502.0,
+            "gap_pct": 5.5,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2018,
+            "yield_kg_10a": 516.4,
+            "trend_kg_10a": 502.7,
+            "gap_pct": 2.7,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2019,
+            "yield_kg_10a": 499.4,
+            "trend_kg_10a": 503.5,
+            "gap_pct": -0.8,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2020,
+            "yield_kg_10a": 465.6,
+            "trend_kg_10a": 504.2,
+            "gap_pct": -7.7,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2021,
+            "yield_kg_10a": 512.7,
+            "trend_kg_10a": 505.0,
+            "gap_pct": 1.5,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2022,
+            "yield_kg_10a": 508.3,
+            "trend_kg_10a": 505.8,
+            "gap_pct": 0.5,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2023,
+            "yield_kg_10a": 512.7,
+            "trend_kg_10a": 506.5,
+            "gap_pct": 1.2,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2024,
+            "yield_kg_10a": 497.4,
+            "trend_kg_10a": 507.3,
+            "gap_pct": -1.9,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2025,
+            "yield_kg_10a": 505.1,
+            "trend_kg_10a": 508.0,
+            "gap_pct": -0.6,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2026,
+            "yield_kg_10a": 505.4,
+            "trend_kg_10a": 508.8,
+            "gap_pct": -0.7,
+            "weather_effect_pct": null
+          }
+        ],
+        "drivers": [
+          {
+            "feature": "rs_aug_sep",
+            "label_ko": "8~9월 일사량 (등숙기)",
+            "corr": 0.55,
+            "pct_per_sd": 2.7,
+            "n": 43
+          },
+          {
+            "feature": "rain_days_aug_sep",
+            "label_ko": "8~9월 비 온 날 (5mm 이상)",
+            "corr": -0.54,
+            "pct_per_sd": -2.6,
+            "n": 43
+          },
+          {
+            "feature": "wind_max_aug_sep",
+            "label_ko": "8~9월 최대 풍속 (태풍)",
+            "corr": -0.45,
+            "pct_per_sd": -2.2,
+            "n": 43
+          },
+          {
+            "feature": "rain_3day_max_aug_sep",
+            "label_ko": "8~9월 최대 3일 강수",
+            "corr": -0.35,
+            "pct_per_sd": -1.7,
+            "n": 43
+          },
+          {
+            "feature": "cool_days_jul_aug",
+            "label_ko": "7~8월 저온일 (일평균 20℃ 미만)",
+            "corr": 0.12,
+            "pct_per_sd": 0.6,
+            "n": 43
+          },
+          {
+            "feature": "tmean_jun",
+            "label_ko": "6월 평균기온 (모내기 뒤)",
+            "corr": 0.09,
+            "pct_per_sd": 0.4,
+            "n": 43
+          },
+          {
+            "feature": "heat_days_33_aug",
+            "label_ko": "8월 폭염일 (33℃ 이상)",
+            "corr": 0.09,
+            "pct_per_sd": 0.4,
+            "n": 43
+          },
+          {
+            "feature": "tmin_sep",
+            "label_ko": "9월 최저기온 (등숙기 밤)",
+            "corr": -0.05,
+            "pct_per_sd": -0.2,
+            "n": 43
+          },
+          {
+            "feature": "tmean_aug",
+            "label_ko": "8월 평균기온 (출수기)",
+            "corr": 0.03,
+            "pct_per_sd": 0.2,
+            "n": 43
+          },
+          {
+            "feature": "oni_season",
+            "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+            "corr": -0.02,
+            "pct_per_sd": -0.1,
+            "n": 43
+          }
+        ],
+        "worst": [
+          {
+            "year": 2012,
+            "gap_pct": -12.1,
+            "standouts": [
+              {
+                "feature": "wind_max_aug_sep",
+                "label_ko": "8~9월 최대 풍속 (태풍)",
+                "value": 13.4,
+                "unit": "m/s",
+                "normal": 7.2,
+                "z": 3.2,
+                "push_pct": -7.1
+              },
+              {
+                "feature": "rain_days_aug_sep",
+                "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                "value": 22.0,
+                "unit": "일",
+                "normal": 16.0,
+                "z": 1.3,
+                "push_pct": -3.4
+              }
+            ]
+          },
+          {
+            "year": 2003,
+            "gap_pct": -9.3,
+            "standouts": [
+              {
+                "feature": "rain_days_aug_sep",
+                "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                "value": 22.8,
+                "unit": "일",
+                "normal": 16.0,
+                "z": 1.5,
+                "push_pct": -3.8
+              },
+              {
+                "feature": "rs_aug_sep",
+                "label_ko": "8~9월 일사량 (등숙기)",
+                "value": 14.5,
+                "unit": "MJ/m²",
+                "normal": 16.2,
+                "z": -1.3,
+                "push_pct": -3.6
+              }
+            ]
+          },
+          {
+            "year": 2007,
+            "gap_pct": -8.6,
+            "standouts": [
+              {
+                "feature": "rain_days_aug_sep",
+                "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                "value": 25.0,
+                "unit": "일",
+                "normal": 16.0,
+                "z": 1.9,
+                "push_pct": -5.0
+              },
+              {
+                "feature": "rs_aug_sep",
+                "label_ko": "8~9월 일사량 (등숙기)",
+                "value": 13.9,
+                "unit": "MJ/m²",
+                "normal": 16.2,
+                "z": -1.8,
+                "push_pct": -4.8
+              }
+            ]
+          },
+          {
+            "year": 2020,
+            "gap_pct": -7.7,
+            "standouts": [
+              {
+                "feature": "rain_3day_max_aug_sep",
+                "label_ko": "8~9월 최대 3일 강수",
+                "value": 197.0,
+                "unit": "mm",
+                "normal": 118.9,
+                "z": 1.6,
+                "push_pct": -2.6
+              },
+              {
+                "feature": "rain_days_aug_sep",
+                "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                "value": 20.0,
+                "unit": "일",
+                "normal": 16.0,
+                "z": 0.9,
+                "push_pct": -2.2
+              }
+            ]
+          },
+          {
+            "year": 2002,
+            "gap_pct": -6.2,
+            "standouts": [
+              {
+                "feature": "rs_aug_sep",
+                "label_ko": "8~9월 일사량 (등숙기)",
+                "value": 14.3,
+                "unit": "MJ/m²",
+                "normal": 16.2,
+                "z": -1.5,
+                "push_pct": -4.1
+              },
+              {
+                "feature": "wind_max_aug_sep",
+                "label_ko": "8~9월 최대 풍속 (태풍)",
+                "value": 10.7,
+                "unit": "m/s",
+                "normal": 7.2,
+                "z": 1.8,
+                "push_pct": -4.0
+              }
+            ]
+          }
+        ],
+        "latest": {
+          "year": 2026,
+          "yield_kg_10a": 505.4,
+          "trend_kg_10a": 508.8,
+          "gap_pct": -0.7,
+          "weather_effect_pct": 0.5,
+          "standouts": [
+            {
+              "feature": "rs_aug_sep",
+              "label_ko": "8~9월 일사량 (등숙기)",
+              "value": 17.6,
+              "unit": "MJ/m²",
+              "normal": 16.2,
+              "z": 1.1,
+              "push_pct": 2.9
+            },
+            {
+              "feature": "wind_max_aug_sep",
+              "label_ko": "8~9월 최대 풍속 (태풍)",
+              "value": 5.5,
+              "unit": "m/s",
+              "normal": 7.2,
+              "z": -0.9,
+              "push_pct": 2.0
+            },
+            {
+              "feature": "rain_days_aug_sep",
+              "label_ko": "8~9월 비 온 날 (5mm 이상)",
+              "value": 14.5,
+              "unit": "일",
+              "normal": 16.0,
+              "z": -0.3,
+              "push_pct": 0.9
+            }
+          ]
+        },
+        "model": {
+          "beats_trend": false,
+          "skill_vs_trend": -0.06150501642341788,
+          "features": [
+            "rs_aug_sep",
+            "cool_days_jul_aug",
+            "wind_max_aug_sep",
+            "rain_days_aug_sep",
+            "tmean_aug",
+            "oni_season"
+          ]
+        }
+      },
+      "chungcheong_rice": {
+        "label_ko": "충청 (충남·충북)",
+        "seasons": [
+          {
+            "year": 1984,
+            "yield_kg_10a": 489.1,
+            "trend_kg_10a": 471.1,
+            "gap_pct": 3.8,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1985,
+            "yield_kg_10a": 487.6,
+            "trend_kg_10a": 473.0,
+            "gap_pct": 3.1,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1986,
+            "yield_kg_10a": 479.7,
+            "trend_kg_10a": 474.8,
+            "gap_pct": 1.0,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1987,
+            "yield_kg_10a": 458.8,
+            "trend_kg_10a": 476.7,
+            "gap_pct": -3.8,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1988,
+            "yield_kg_10a": 507.0,
+            "trend_kg_10a": 478.6,
+            "gap_pct": 5.9,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1989,
+            "yield_kg_10a": 487.3,
+            "trend_kg_10a": 480.5,
+            "gap_pct": 1.4,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1990,
+            "yield_kg_10a": 461.4,
+            "trend_kg_10a": 482.4,
+            "gap_pct": -4.3,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1991,
+            "yield_kg_10a": 460.8,
+            "trend_kg_10a": 484.3,
+            "gap_pct": -4.8,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1992,
+            "yield_kg_10a": 469.0,
+            "trend_kg_10a": 486.2,
+            "gap_pct": -3.5,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1993,
+            "yield_kg_10a": 449.0,
+            "trend_kg_10a": 488.1,
+            "gap_pct": -8.0,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1994,
+            "yield_kg_10a": 464.1,
+            "trend_kg_10a": 490.0,
+            "gap_pct": -5.3,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1995,
+            "yield_kg_10a": 434.7,
+            "trend_kg_10a": 492.0,
+            "gap_pct": -11.6,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1996,
+            "yield_kg_10a": 516.3,
+            "trend_kg_10a": 493.9,
+            "gap_pct": 4.5,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1997,
+            "yield_kg_10a": 535.7,
+            "trend_kg_10a": 495.8,
+            "gap_pct": 8.0,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1998,
+            "yield_kg_10a": 499.8,
+            "trend_kg_10a": 497.8,
+            "gap_pct": 0.4,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1999,
+            "yield_kg_10a": 529.8,
+            "trend_kg_10a": 499.8,
+            "gap_pct": 6.0,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2000,
+            "yield_kg_10a": 530.9,
+            "trend_kg_10a": 501.7,
+            "gap_pct": 5.8,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2001,
+            "yield_kg_10a": 540.7,
+            "trend_kg_10a": 503.7,
+            "gap_pct": 7.3,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2002,
+            "yield_kg_10a": 502.8,
+            "trend_kg_10a": 505.7,
+            "gap_pct": -0.6,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2003,
+            "yield_kg_10a": 467.3,
+            "trend_kg_10a": 507.7,
+            "gap_pct": -8.0,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2004,
+            "yield_kg_10a": 526.2,
+            "trend_kg_10a": 509.7,
+            "gap_pct": 3.2,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2005,
+            "yield_kg_10a": 512.0,
+            "trend_kg_10a": 511.7,
+            "gap_pct": 0.1,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2006,
+            "yield_kg_10a": 519.2,
+            "trend_kg_10a": 513.7,
+            "gap_pct": 1.1,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2007,
+            "yield_kg_10a": 491.4,
+            "trend_kg_10a": 515.7,
+            "gap_pct": -4.7,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2008,
+            "yield_kg_10a": 542.9,
+            "trend_kg_10a": 517.8,
+            "gap_pct": 4.9,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2009,
+            "yield_kg_10a": 558.1,
+            "trend_kg_10a": 519.8,
+            "gap_pct": 7.4,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2010,
+            "yield_kg_10a": 498.9,
+            "trend_kg_10a": 521.9,
+            "gap_pct": -4.4,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2011,
+            "yield_kg_10a": 518.7,
+            "trend_kg_10a": 523.9,
+            "gap_pct": -1.0,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2012,
+            "yield_kg_10a": 507.3,
+            "trend_kg_10a": 526.0,
+            "gap_pct": -3.5,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2013,
+            "yield_kg_10a": 536.0,
+            "trend_kg_10a": 528.1,
+            "gap_pct": 1.5,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2014,
+            "yield_kg_10a": 554.9,
+            "trend_kg_10a": 530.1,
+            "gap_pct": 4.7,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2015,
+            "yield_kg_10a": 560.1,
+            "trend_kg_10a": 532.2,
+            "gap_pct": 5.2,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2016,
+            "yield_kg_10a": 559.1,
+            "trend_kg_10a": 534.3,
+            "gap_pct": 4.6,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2017,
+            "yield_kg_10a": 532.4,
+            "trend_kg_10a": 536.4,
+            "gap_pct": -0.7,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2018,
+            "yield_kg_10a": 543.0,
+            "trend_kg_10a": 538.5,
+            "gap_pct": 0.8,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2019,
+            "yield_kg_10a": 533.6,
+            "trend_kg_10a": 540.7,
+            "gap_pct": -1.3,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2020,
+            "yield_kg_10a": 510.7,
+            "trend_kg_10a": 542.8,
+            "gap_pct": -5.9,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2021,
+            "yield_kg_10a": 561.1,
+            "trend_kg_10a": 544.9,
+            "gap_pct": 3.0,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2022,
+            "yield_kg_10a": 536.1,
+            "trend_kg_10a": 547.1,
+            "gap_pct": -2.0,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2023,
+            "yield_kg_10a": 547.0,
+            "trend_kg_10a": 549.2,
+            "gap_pct": -0.4,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2024,
+            "yield_kg_10a": 538.0,
+            "trend_kg_10a": 551.4,
+            "gap_pct": -2.4,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2025,
+            "yield_kg_10a": 548.6,
+            "trend_kg_10a": 553.6,
+            "gap_pct": -0.9,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2026,
+            "yield_kg_10a": 544.9,
+            "trend_kg_10a": 555.8,
+            "gap_pct": -2.0,
+            "weather_effect_pct": null
+          }
+        ],
+        "drivers": [
+          {
+            "feature": "rain_days_aug_sep",
+            "label_ko": "8~9월 비 온 날 (5mm 이상)",
+            "corr": -0.4,
+            "pct_per_sd": -1.9,
+            "n": 43
+          },
+          {
+            "feature": "rs_aug_sep",
+            "label_ko": "8~9월 일사량 (등숙기)",
+            "corr": 0.38,
+            "pct_per_sd": 1.8,
+            "n": 43
+          },
+          {
+            "feature": "rain_3day_max_aug_sep",
+            "label_ko": "8~9월 최대 3일 강수",
+            "corr": -0.17,
+            "pct_per_sd": -0.8,
+            "n": 43
+          },
+          {
+            "feature": "tmean_jun",
+            "label_ko": "6월 평균기온 (모내기 뒤)",
+            "corr": 0.16,
+            "pct_per_sd": 0.7,
+            "n": 43
+          },
+          {
+            "feature": "cool_days_jul_aug",
+            "label_ko": "7~8월 저온일 (일평균 20℃ 미만)",
+            "corr": -0.14,
+            "pct_per_sd": -0.7,
+            "n": 43
+          },
+          {
+            "feature": "wind_max_aug_sep",
+            "label_ko": "8~9월 최대 풍속 (태풍)",
+            "corr": -0.11,
+            "pct_per_sd": -0.5,
+            "n": 43
+          },
+          {
+            "feature": "oni_season",
+            "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+            "corr": -0.11,
+            "pct_per_sd": -0.5,
+            "n": 43
+          },
+          {
+            "feature": "tmean_aug",
+            "label_ko": "8월 평균기온 (출수기)",
+            "corr": -0.06,
+            "pct_per_sd": -0.3,
+            "n": 43
+          },
+          {
+            "feature": "tmin_sep",
+            "label_ko": "9월 최저기온 (등숙기 밤)",
+            "corr": -0.01,
+            "pct_per_sd": -0.0,
+            "n": 43
+          },
+          {
+            "feature": "heat_days_33_aug",
+            "label_ko": "8월 폭염일 (33℃ 이상)",
+            "corr": 0.0,
+            "pct_per_sd": 0.0,
+            "n": 43
+          }
+        ],
+        "worst": [
+          {
+            "year": 1995,
+            "gap_pct": -11.6,
+            "standouts": [
+              {
+                "feature": "rain_3day_max_aug_sep",
+                "label_ko": "8~9월 최대 3일 강수",
+                "value": 221.5,
+                "unit": "mm",
+                "normal": 117.5,
+                "z": 1.9,
+                "push_pct": -1.5
+              },
+              {
+                "feature": "tmean_jun",
+                "label_ko": "6월 평균기온 (모내기 뒤)",
+                "value": 20.0,
+                "unit": "℃",
+                "normal": 20.8,
+                "z": -1.0,
+                "push_pct": -0.7
+              }
+            ]
+          },
+          {
+            "year": 1993,
+            "gap_pct": -8.0,
+            "standouts": [
+              {
+                "feature": "tmean_jun",
+                "label_ko": "6월 평균기온 (모내기 뒤)",
+                "value": 19.7,
+                "unit": "℃",
+                "normal": 20.8,
+                "z": -1.5,
+                "push_pct": -1.0
+              },
+              {
+                "feature": "rain_3day_max_aug_sep",
+                "label_ko": "8~9월 최대 3일 강수",
+                "value": 81.0,
+                "unit": "mm",
+                "normal": 117.5,
+                "z": -0.7,
+                "push_pct": 0.5
+              }
+            ]
+          },
+          {
+            "year": 2003,
+            "gap_pct": -8.0,
+            "standouts": [
+              {
+                "feature": "rs_aug_sep",
+                "label_ko": "8~9월 일사량 (등숙기)",
+                "value": 13.0,
+                "unit": "MJ/m²",
+                "normal": 15.8,
+                "z": -2.1,
+                "push_pct": -3.8
+              },
+              {
+                "feature": "rain_days_aug_sep",
+                "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                "value": 22.0,
+                "unit": "일",
+                "normal": 15.9,
+                "z": 1.0,
+                "push_pct": -1.9
+              }
+            ]
+          },
+          {
+            "year": 2020,
+            "gap_pct": -5.9,
+            "standouts": [
+              {
+                "feature": "rain_days_aug_sep",
+                "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                "value": 25.0,
+                "unit": "일",
+                "normal": 15.9,
+                "z": 1.5,
+                "push_pct": -2.9
+              },
+              {
+                "feature": "rs_aug_sep",
+                "label_ko": "8~9월 일사량 (등숙기)",
+                "value": 14.5,
+                "unit": "MJ/m²",
+                "normal": 15.8,
+                "z": -1.0,
+                "push_pct": -1.8
+              }
+            ]
+          },
+          {
+            "year": 1994,
+            "gap_pct": -5.3,
+            "standouts": [
+              {
+                "feature": "rs_aug_sep",
+                "label_ko": "8~9월 일사량 (등숙기)",
+                "value": 17.9,
+                "unit": "MJ/m²",
+                "normal": 15.8,
+                "z": 1.6,
+                "push_pct": 2.9
+              },
+              {
+                "feature": "rain_days_aug_sep",
+                "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                "value": 13.0,
+                "unit": "일",
+                "normal": 15.9,
+                "z": -0.5,
+                "push_pct": 0.9
+              }
+            ]
+          }
+        ],
+        "latest": {
+          "year": 2026,
+          "yield_kg_10a": 544.9,
+          "trend_kg_10a": 555.8,
+          "gap_pct": -2.0,
+          "weather_effect_pct": -1.8,
+          "standouts": [
+            {
+              "feature": "rain_days_aug_sep",
+              "label_ko": "8~9월 비 온 날 (5mm 이상)",
+              "value": 11.2,
+              "unit": "일",
+              "normal": 15.9,
+              "z": -0.8,
+              "push_pct": 1.5
+            },
+            {
+              "feature": "tmean_jun",
+              "label_ko": "6월 평균기온 (모내기 뒤)",
+              "value": 21.6,
+              "unit": "℃",
+              "normal": 20.8,
+              "z": 1.2,
+              "push_pct": 0.8
+            },
+            {
+              "feature": "rs_aug_sep",
+              "label_ko": "8~9월 일사량 (등숙기)",
+              "value": 16.2,
+              "unit": "MJ/m²",
+              "normal": 15.8,
+              "z": 0.3,
+              "push_pct": 0.6
+            }
+          ]
+        },
+        "model": {
+          "beats_trend": false,
+          "skill_vs_trend": 0.23881253959166082,
+          "features": [
+            "rs_aug_sep",
+            "cool_days_jul_aug",
+            "wind_max_aug_sep",
+            "rain_days_aug_sep",
+            "tmean_aug",
+            "oni_season"
+          ]
+        }
+      },
+      "gyeonggi_rice": {
+        "label_ko": "경기·강원",
+        "seasons": [
+          {
+            "year": 1984,
+            "yield_kg_10a": 434.0,
+            "trend_kg_10a": 429.2,
+            "gap_pct": 1.1,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1985,
+            "yield_kg_10a": 420.0,
+            "trend_kg_10a": 431.1,
+            "gap_pct": -2.6,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1986,
+            "yield_kg_10a": 436.2,
+            "trend_kg_10a": 433.0,
+            "gap_pct": 0.7,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1987,
+            "yield_kg_10a": 413.1,
+            "trend_kg_10a": 434.8,
+            "gap_pct": -5.0,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1988,
+            "yield_kg_10a": 438.7,
+            "trend_kg_10a": 436.7,
+            "gap_pct": 0.4,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1989,
+            "yield_kg_10a": 469.3,
+            "trend_kg_10a": 438.7,
+            "gap_pct": 7.0,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1990,
+            "yield_kg_10a": 393.9,
+            "trend_kg_10a": 440.6,
+            "gap_pct": -10.6,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1991,
+            "yield_kg_10a": 426.4,
+            "trend_kg_10a": 442.5,
+            "gap_pct": -3.6,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1992,
+            "yield_kg_10a": 454.5,
+            "trend_kg_10a": 444.4,
+            "gap_pct": 2.3,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1993,
+            "yield_kg_10a": 415.8,
+            "trend_kg_10a": 446.4,
+            "gap_pct": -6.9,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1994,
+            "yield_kg_10a": 443.8,
+            "trend_kg_10a": 448.3,
+            "gap_pct": -1.0,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1995,
+            "yield_kg_10a": 414.3,
+            "trend_kg_10a": 450.3,
+            "gap_pct": -8.0,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1996,
+            "yield_kg_10a": 487.1,
+            "trend_kg_10a": 452.2,
+            "gap_pct": 7.7,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1997,
+            "yield_kg_10a": 490.7,
+            "trend_kg_10a": 454.2,
+            "gap_pct": 8.0,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1998,
+            "yield_kg_10a": 473.7,
+            "trend_kg_10a": 456.2,
+            "gap_pct": 3.8,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1999,
+            "yield_kg_10a": 492.7,
+            "trend_kg_10a": 458.2,
+            "gap_pct": 7.5,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2000,
+            "yield_kg_10a": 477.4,
+            "trend_kg_10a": 460.2,
+            "gap_pct": 3.7,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2001,
+            "yield_kg_10a": 492.1,
+            "trend_kg_10a": 462.2,
+            "gap_pct": 6.5,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2002,
+            "yield_kg_10a": 473.4,
+            "trend_kg_10a": 464.2,
+            "gap_pct": 2.0,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2003,
+            "yield_kg_10a": 447.3,
+            "trend_kg_10a": 466.3,
+            "gap_pct": -4.1,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2004,
+            "yield_kg_10a": 485.9,
+            "trend_kg_10a": 468.3,
+            "gap_pct": 3.8,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2005,
+            "yield_kg_10a": 482.3,
+            "trend_kg_10a": 470.3,
+            "gap_pct": 2.6,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2006,
+            "yield_kg_10a": 472.0,
+            "trend_kg_10a": 472.4,
+            "gap_pct": -0.1,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2007,
+            "yield_kg_10a": 459.1,
+            "trend_kg_10a": 474.5,
+            "gap_pct": -3.2,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2008,
+            "yield_kg_10a": 503.9,
+            "trend_kg_10a": 476.5,
+            "gap_pct": 5.8,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2009,
+            "yield_kg_10a": 506.7,
+            "trend_kg_10a": 478.6,
+            "gap_pct": 5.9,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2010,
+            "yield_kg_10a": 439.5,
+            "trend_kg_10a": 480.7,
+            "gap_pct": -8.6,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2011,
+            "yield_kg_10a": 448.3,
+            "trend_kg_10a": 482.8,
+            "gap_pct": -7.2,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2012,
+            "yield_kg_10a": 467.3,
+            "trend_kg_10a": 484.9,
+            "gap_pct": -3.6,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2013,
+            "yield_kg_10a": 461.4,
+            "trend_kg_10a": 487.0,
+            "gap_pct": -5.3,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2014,
+            "yield_kg_10a": 505.4,
+            "trend_kg_10a": 489.2,
+            "gap_pct": 3.3,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2015,
+            "yield_kg_10a": 518.0,
+            "trend_kg_10a": 491.3,
+            "gap_pct": 5.4,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2016,
+            "yield_kg_10a": 519.3,
+            "trend_kg_10a": 493.4,
+            "gap_pct": 5.2,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2017,
+            "yield_kg_10a": 488.4,
+            "trend_kg_10a": 495.6,
+            "gap_pct": -1.4,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2018,
+            "yield_kg_10a": 508.6,
+            "trend_kg_10a": 497.8,
+            "gap_pct": 2.2,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2019,
+            "yield_kg_10a": 497.7,
+            "trend_kg_10a": 499.9,
+            "gap_pct": -0.5,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2020,
+            "yield_kg_10a": 461.4,
+            "trend_kg_10a": 502.1,
+            "gap_pct": -8.1,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2021,
+            "yield_kg_10a": 518.1,
+            "trend_kg_10a": 504.3,
+            "gap_pct": 2.7,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2022,
+            "yield_kg_10a": 498.7,
+            "trend_kg_10a": 506.5,
+            "gap_pct": -1.5,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2023,
+            "yield_kg_10a": 508.0,
+            "trend_kg_10a": 508.7,
+            "gap_pct": -0.1,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2024,
+            "yield_kg_10a": 506.0,
+            "trend_kg_10a": 510.9,
+            "gap_pct": -1.0,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2025,
+            "yield_kg_10a": 515.0,
+            "trend_kg_10a": 513.2,
+            "gap_pct": 0.4,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2026,
+            "yield_kg_10a": 512.4,
+            "trend_kg_10a": 515.4,
+            "gap_pct": -0.6,
+            "weather_effect_pct": null
+          }
+        ],
+        "drivers": [
+          {
+            "feature": "rain_days_aug_sep",
+            "label_ko": "8~9월 비 온 날 (5mm 이상)",
+            "corr": -0.45,
+            "pct_per_sd": -2.2,
+            "n": 43
+          },
+          {
+            "feature": "rs_aug_sep",
+            "label_ko": "8~9월 일사량 (등숙기)",
+            "corr": 0.41,
+            "pct_per_sd": 2.0,
+            "n": 43
+          },
+          {
+            "feature": "tmean_aug",
+            "label_ko": "8월 평균기온 (출수기)",
+            "corr": -0.15,
+            "pct_per_sd": -0.8,
+            "n": 43
+          },
+          {
+            "feature": "wind_max_aug_sep",
+            "label_ko": "8~9월 최대 풍속 (태풍)",
+            "corr": -0.14,
+            "pct_per_sd": -0.7,
+            "n": 43
+          },
+          {
+            "feature": "rain_3day_max_aug_sep",
+            "label_ko": "8~9월 최대 3일 강수",
+            "corr": -0.12,
+            "pct_per_sd": -0.6,
+            "n": 43
+          },
+          {
+            "feature": "heat_days_33_aug",
+            "label_ko": "8월 폭염일 (33℃ 이상)",
+            "corr": 0.09,
+            "pct_per_sd": 0.4,
+            "n": 43
+          },
+          {
+            "feature": "oni_season",
+            "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+            "corr": 0.05,
+            "pct_per_sd": 0.3,
+            "n": 43
+          },
+          {
+            "feature": "cool_days_jul_aug",
+            "label_ko": "7~8월 저온일 (일평균 20℃ 미만)",
+            "corr": -0.03,
+            "pct_per_sd": -0.1,
+            "n": 43
+          },
+          {
+            "feature": "tmin_sep",
+            "label_ko": "9월 최저기온 (등숙기 밤)",
+            "corr": 0.02,
+            "pct_per_sd": 0.1,
+            "n": 43
+          },
+          {
+            "feature": "tmean_jun",
+            "label_ko": "6월 평균기온 (모내기 뒤)",
+            "corr": -0.0,
+            "pct_per_sd": -0.0,
+            "n": 43
+          }
+        ],
+        "worst": [
+          {
+            "year": 1990,
+            "gap_pct": -10.6,
+            "standouts": [
+              {
+                "feature": "rs_aug_sep",
+                "label_ko": "8~9월 일사량 (등숙기)",
+                "value": 16.2,
+                "unit": "MJ/m²",
+                "normal": 15.4,
+                "z": 0.6,
+                "push_pct": 1.1
+              },
+              {
+                "feature": "tmean_aug",
+                "label_ko": "8월 평균기온 (출수기)",
+                "value": 24.9,
+                "unit": "℃",
+                "normal": 24.3,
+                "z": 0.5,
+                "push_pct": -0.4
+              }
+            ]
+          },
+          {
+            "year": 2010,
+            "gap_pct": -8.6,
+            "standouts": [
+              {
+                "feature": "rain_days_aug_sep",
+                "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                "value": 32.2,
+                "unit": "일",
+                "normal": 16.7,
+                "z": 2.8,
+                "push_pct": -6.2
+              },
+              {
+                "feature": "rs_aug_sep",
+                "label_ko": "8~9월 일사량 (등숙기)",
+                "value": 13.4,
+                "unit": "MJ/m²",
+                "normal": 15.4,
+                "z": -1.5,
+                "push_pct": -3.1
+              }
+            ]
+          },
+          {
+            "year": 2020,
+            "gap_pct": -8.1,
+            "standouts": [
+              {
+                "feature": "rain_days_aug_sep",
+                "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                "value": 25.8,
+                "unit": "일",
+                "normal": 16.7,
+                "z": 1.6,
+                "push_pct": -3.6
+              },
+              {
+                "feature": "rs_aug_sep",
+                "label_ko": "8~9월 일사량 (등숙기)",
+                "value": 13.1,
+                "unit": "MJ/m²",
+                "normal": 15.4,
+                "z": -1.8,
+                "push_pct": -3.5
+              }
+            ]
+          },
+          {
+            "year": 1995,
+            "gap_pct": -8.0,
+            "standouts": [
+              {
+                "feature": "rain_days_aug_sep",
+                "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                "value": 18.8,
+                "unit": "일",
+                "normal": 16.7,
+                "z": 0.4,
+                "push_pct": -0.8
+              },
+              {
+                "feature": "rs_aug_sep",
+                "label_ko": "8~9월 일사량 (등숙기)",
+                "value": 15.1,
+                "unit": "MJ/m²",
+                "normal": 15.4,
+                "z": -0.2,
+                "push_pct": -0.4
+              }
+            ]
+          },
+          {
+            "year": 2011,
+            "gap_pct": -7.2,
+            "standouts": [
+              {
+                "feature": "rs_aug_sep",
+                "label_ko": "8~9월 일사량 (등숙기)",
+                "value": 14.3,
+                "unit": "MJ/m²",
+                "normal": 15.4,
+                "z": -0.8,
+                "push_pct": -1.7
+              },
+              {
+                "feature": "tmean_aug",
+                "label_ko": "8월 평균기온 (출수기)",
+                "value": 24.0,
+                "unit": "℃",
+                "normal": 24.3,
+                "z": -0.3,
+                "push_pct": 0.3
+              }
+            ]
+          }
+        ],
+        "latest": {
+          "year": 2026,
+          "yield_kg_10a": 512.4,
+          "trend_kg_10a": 515.4,
+          "gap_pct": -0.6,
+          "weather_effect_pct": 0.7,
+          "standouts": [
+            {
+              "feature": "rain_days_aug_sep",
+              "label_ko": "8~9월 비 온 날 (5mm 이상)",
+              "value": 10.5,
+              "unit": "일",
+              "normal": 16.7,
+              "z": -1.1,
+              "push_pct": 2.5
+            },
+            {
+              "feature": "tmean_aug",
+              "label_ko": "8월 평균기온 (출수기)",
+              "value": 25.6,
+              "unit": "℃",
+              "normal": 24.3,
+              "z": 1.2,
+              "push_pct": -0.9
+            },
+            {
+              "feature": "rs_aug_sep",
+              "label_ko": "8~9월 일사량 (등숙기)",
+              "value": 15.8,
+              "unit": "MJ/m²",
+              "normal": 15.4,
+              "z": 0.3,
+              "push_pct": 0.5
+            }
+          ]
+        },
+        "model": {
+          "beats_trend": true,
+          "skill_vs_trend": 0.18536052276353587,
+          "features": [
+            "rs_aug_sep",
+            "cool_days_jul_aug",
+            "wind_max_aug_sep",
+            "rain_days_aug_sep",
+            "tmean_aug",
+            "oni_season"
+          ]
+        }
+      },
+      "yeongnam_rice": {
+        "label_ko": "영남 (경북·경남)",
+        "seasons": [
+          {
+            "year": 1984,
+            "yield_kg_10a": 439.9,
+            "trend_kg_10a": 476.3,
+            "gap_pct": -7.6,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1985,
+            "yield_kg_10a": 425.5,
+            "trend_kg_10a": 477.6,
+            "gap_pct": -10.9,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1986,
+            "yield_kg_10a": 429.6,
+            "trend_kg_10a": 478.9,
+            "gap_pct": -10.3,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1987,
+            "yield_kg_10a": 419.2,
+            "trend_kg_10a": 480.2,
+            "gap_pct": -12.7,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1988,
+            "yield_kg_10a": 446.4,
+            "trend_kg_10a": 481.4,
+            "gap_pct": -7.3,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1989,
+            "yield_kg_10a": 443.3,
+            "trend_kg_10a": 482.7,
+            "gap_pct": -8.2,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1990,
+            "yield_kg_10a": 444.6,
+            "trend_kg_10a": 484.1,
+            "gap_pct": -8.2,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1991,
+            "yield_kg_10a": 421.4,
+            "trend_kg_10a": 485.4,
+            "gap_pct": -13.2,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1992,
+            "yield_kg_10a": 438.0,
+            "trend_kg_10a": 486.7,
+            "gap_pct": -10.0,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1993,
+            "yield_kg_10a": 348.2,
+            "trend_kg_10a": 488.0,
+            "gap_pct": -28.6,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1994,
+            "yield_kg_10a": 445.2,
+            "trend_kg_10a": 489.3,
+            "gap_pct": -9.0,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1995,
+            "yield_kg_10a": 448.0,
+            "trend_kg_10a": 490.6,
+            "gap_pct": -8.7,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1996,
+            "yield_kg_10a": 493.4,
+            "trend_kg_10a": 492.0,
+            "gap_pct": 0.3,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1997,
+            "yield_kg_10a": 495.7,
+            "trend_kg_10a": 493.3,
+            "gap_pct": 0.5,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1998,
+            "yield_kg_10a": 446.2,
+            "trend_kg_10a": 494.6,
+            "gap_pct": -9.8,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 1999,
+            "yield_kg_10a": 463.8,
+            "trend_kg_10a": 496.0,
+            "gap_pct": -6.5,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2000,
+            "yield_kg_10a": 469.7,
+            "trend_kg_10a": 497.3,
+            "gap_pct": -5.5,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2001,
+            "yield_kg_10a": 506.5,
+            "trend_kg_10a": 498.6,
+            "gap_pct": 1.6,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2002,
+            "yield_kg_10a": 455.3,
+            "trend_kg_10a": 500.0,
+            "gap_pct": -8.9,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2003,
+            "yield_kg_10a": 405.0,
+            "trend_kg_10a": 501.3,
+            "gap_pct": -19.2,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2004,
+            "yield_kg_10a": 494.7,
+            "trend_kg_10a": 502.7,
+            "gap_pct": -1.6,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2005,
+            "yield_kg_10a": 484.0,
+            "trend_kg_10a": 504.0,
+            "gap_pct": -4.0,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2006,
+            "yield_kg_10a": 486.7,
+            "trend_kg_10a": 505.4,
+            "gap_pct": -3.7,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2007,
+            "yield_kg_10a": 466.9,
+            "trend_kg_10a": 506.8,
+            "gap_pct": -7.9,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2008,
+            "yield_kg_10a": 527.5,
+            "trend_kg_10a": 508.1,
+            "gap_pct": 3.8,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2009,
+            "yield_kg_10a": 538.3,
+            "trend_kg_10a": 509.5,
+            "gap_pct": 5.7,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2010,
+            "yield_kg_10a": 494.0,
+            "trend_kg_10a": 510.9,
+            "gap_pct": -3.3,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2011,
+            "yield_kg_10a": 504.5,
+            "trend_kg_10a": 512.3,
+            "gap_pct": -1.5,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2012,
+            "yield_kg_10a": 495.1,
+            "trend_kg_10a": 513.7,
+            "gap_pct": -3.6,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2013,
+            "yield_kg_10a": 517.3,
+            "trend_kg_10a": 515.0,
+            "gap_pct": 0.4,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2014,
+            "yield_kg_10a": 516.8,
+            "trend_kg_10a": 516.4,
+            "gap_pct": 0.1,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2015,
+            "yield_kg_10a": 546.4,
+            "trend_kg_10a": 517.8,
+            "gap_pct": 5.5,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2016,
+            "yield_kg_10a": 541.8,
+            "trend_kg_10a": 519.2,
+            "gap_pct": 4.3,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2017,
+            "yield_kg_10a": 541.0,
+            "trend_kg_10a": 520.6,
+            "gap_pct": 3.9,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2018,
+            "yield_kg_10a": 529.6,
+            "trend_kg_10a": 522.0,
+            "gap_pct": 1.4,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2019,
+            "yield_kg_10a": 524.9,
+            "trend_kg_10a": 523.5,
+            "gap_pct": 0.3,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2020,
+            "yield_kg_10a": 496.8,
+            "trend_kg_10a": 524.9,
+            "gap_pct": -5.3,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2021,
+            "yield_kg_10a": 534.6,
+            "trend_kg_10a": 526.3,
+            "gap_pct": 1.6,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2022,
+            "yield_kg_10a": 527.4,
+            "trend_kg_10a": 527.7,
+            "gap_pct": -0.1,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2023,
+            "yield_kg_10a": 525.0,
+            "trend_kg_10a": 529.1,
+            "gap_pct": -0.8,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2024,
+            "yield_kg_10a": 520.2,
+            "trend_kg_10a": 530.6,
+            "gap_pct": -2.0,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2025,
+            "yield_kg_10a": 528.1,
+            "trend_kg_10a": 532.0,
+            "gap_pct": -0.7,
+            "weather_effect_pct": null
+          },
+          {
+            "year": 2026,
+            "yield_kg_10a": 530.1,
+            "trend_kg_10a": 533.4,
+            "gap_pct": -0.6,
+            "weather_effect_pct": null
+          }
+        ],
+        "drivers": [
+          {
+            "feature": "cool_days_jul_aug",
+            "label_ko": "7~8월 저온일 (일평균 20℃ 미만)",
+            "corr": -0.47,
+            "pct_per_sd": -3.2,
+            "n": 43
+          },
+          {
+            "feature": "tmean_jun",
+            "label_ko": "6월 평균기온 (모내기 뒤)",
+            "corr": 0.46,
+            "pct_per_sd": 3.1,
+            "n": 43
+          },
+          {
+            "feature": "tmean_aug",
+            "label_ko": "8월 평균기온 (출수기)",
+            "corr": 0.37,
+            "pct_per_sd": 2.5,
+            "n": 43
+          },
+          {
+            "feature": "rain_days_aug_sep",
+            "label_ko": "8~9월 비 온 날 (5mm 이상)",
+            "corr": -0.33,
+            "pct_per_sd": -2.2,
+            "n": 43
+          },
+          {
+            "feature": "heat_days_33_aug",
+            "label_ko": "8월 폭염일 (33℃ 이상)",
+            "corr": 0.33,
+            "pct_per_sd": 2.2,
+            "n": 43
+          },
+          {
+            "feature": "rs_aug_sep",
+            "label_ko": "8~9월 일사량 (등숙기)",
+            "corr": 0.31,
+            "pct_per_sd": 2.1,
+            "n": 43
+          },
+          {
+            "feature": "wind_max_aug_sep",
+            "label_ko": "8~9월 최대 풍속 (태풍)",
+            "corr": -0.28,
+            "pct_per_sd": -1.9,
+            "n": 43
+          },
+          {
+            "feature": "rain_3day_max_aug_sep",
+            "label_ko": "8~9월 최대 3일 강수",
+            "corr": -0.24,
+            "pct_per_sd": -1.7,
+            "n": 43
+          },
+          {
+            "feature": "tmin_sep",
+            "label_ko": "9월 최저기온 (등숙기 밤)",
+            "corr": 0.18,
+            "pct_per_sd": 1.3,
+            "n": 43
+          },
+          {
+            "feature": "oni_season",
+            "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+            "corr": 0.03,
+            "pct_per_sd": 0.2,
+            "n": 43
+          }
+        ],
+        "worst": [
+          {
+            "year": 1993,
+            "gap_pct": -28.6,
+            "standouts": [
+              {
+                "feature": "cool_days_jul_aug",
+                "label_ko": "7~8월 저온일 (일평균 20℃ 미만)",
+                "value": 14.5,
+                "unit": "일",
+                "normal": 2.1,
+                "z": 4.2,
+                "push_pct": -13.3
+              },
+              {
+                "feature": "tmean_aug",
+                "label_ko": "8월 평균기온 (출수기)",
+                "value": 22.0,
+                "unit": "℃",
+                "normal": 25.1,
+                "z": -2.3,
+                "push_pct": -5.8
+              }
+            ]
+          },
+          {
+            "year": 2003,
+            "gap_pct": -19.2,
+            "standouts": [
+              {
+                "feature": "cool_days_jul_aug",
+                "label_ko": "7~8월 저온일 (일평균 20℃ 미만)",
+                "value": 8.8,
+                "unit": "일",
+                "normal": 2.1,
+                "z": 2.2,
+                "push_pct": -7.1
+              },
+              {
+                "feature": "tmean_jun",
+                "label_ko": "6월 평균기온 (모내기 뒤)",
+                "value": 20.2,
+                "unit": "℃",
+                "normal": 21.1,
+                "z": -1.0,
+                "push_pct": -3.1
+              }
+            ]
+          },
+          {
+            "year": 1991,
+            "gap_pct": -13.2,
+            "standouts": [
+              {
+                "feature": "tmean_aug",
+                "label_ko": "8월 평균기온 (출수기)",
+                "value": 22.6,
+                "unit": "℃",
+                "normal": 25.1,
+                "z": -1.9,
+                "push_pct": -4.7
+              },
+              {
+                "feature": "wind_max_aug_sep",
+                "label_ko": "8~9월 최대 풍속 (태풍)",
+                "value": 8.5,
+                "unit": "m/s",
+                "normal": 6.1,
+                "z": 1.6,
+                "push_pct": -3.0
+              }
+            ]
+          },
+          {
+            "year": 1987,
+            "gap_pct": -12.7,
+            "standouts": [
+              {
+                "feature": "tmean_jun",
+                "label_ko": "6월 평균기온 (모내기 뒤)",
+                "value": 20.3,
+                "unit": "℃",
+                "normal": 21.1,
+                "z": -0.9,
+                "push_pct": -2.6
+              },
+              {
+                "feature": "cool_days_jul_aug",
+                "label_ko": "7~8월 저온일 (일평균 20℃ 미만)",
+                "value": 0.0,
+                "unit": "일",
+                "normal": 2.1,
+                "z": -0.7,
+                "push_pct": 2.3
+              }
+            ]
+          },
+          {
+            "year": 1985,
+            "gap_pct": -10.9,
+            "standouts": [
+              {
+                "feature": "tmean_jun",
+                "label_ko": "6월 평균기온 (모내기 뒤)",
+                "value": 19.7,
+                "unit": "℃",
+                "normal": 21.1,
+                "z": -1.6,
+                "push_pct": -4.9
+              },
+              {
+                "feature": "cool_days_jul_aug",
+                "label_ko": "7~8월 저온일 (일평균 20℃ 미만)",
+                "value": 0.8,
+                "unit": "일",
+                "normal": 2.1,
+                "z": -0.5,
+                "push_pct": 1.5
+              }
+            ]
+          }
+        ],
+        "latest": {
+          "year": 2026,
+          "yield_kg_10a": 530.1,
+          "trend_kg_10a": 533.4,
+          "gap_pct": -0.6,
+          "weather_effect_pct": 1.4,
+          "standouts": [
+            {
+              "feature": "heat_days_33_aug",
+              "label_ko": "8월 폭염일 (33℃ 이상)",
+              "value": 7.8,
+              "unit": "일",
+              "normal": 1.7,
+              "z": 2.2,
+              "push_pct": 4.9
+            },
+            {
+              "feature": "tmean_aug",
+              "label_ko": "8월 평균기온 (출수기)",
+              "value": 27.4,
+              "unit": "℃",
+              "normal": 25.1,
+              "z": 1.7,
+              "push_pct": 4.3
+            },
+            {
+              "feature": "tmean_jun",
+              "label_ko": "6월 평균기온 (모내기 뒤)",
+              "value": 21.8,
+              "unit": "℃",
+              "normal": 21.1,
+              "z": 0.9,
+              "push_pct": 2.8
+            }
+          ]
+        },
+        "model": {
+          "beats_trend": false,
+          "skill_vs_trend": -0.09550314004876492,
+          "features": [
+            "rs_aug_sep",
+            "cool_days_jul_aug",
+            "wind_max_aug_sep",
+            "rain_days_aug_sep",
+            "tmean_aug",
+            "oni_season"
+          ]
+        }
+      }
+    },
+    "method_ko": "추세(연도별 로그 단수 곡선) 대비 몇 % 높았나/낮았나를 날씨 지표와 맞춰 본 것. 상관과 '1표준편차당 단수 %'는 1981년 이후 전 시즌, 날씨 효과는 학습된 리지 모델의 날씨 항."
+  }
+}
