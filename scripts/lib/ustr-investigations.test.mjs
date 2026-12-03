@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {INVESTIGATIONS,investigation,listInvestigations,upcoming,CHECKED_ON,INDEX_CHECKED_ON,matchesQuery} from '../../New for anti/policy-investigations/catalog.mjs';
+import {INVESTIGATIONS,investigation,listInvestigations,relatedInvestigations,upcoming,CHECKED_ON,INDEX_CHECKED_ON,matchesQuery} from '../../New for anti/policy-investigations/catalog.mjs';
 import {listMarkup,detailMarkup,markup,mount} from '../../New for anti/policy-investigations/view.mjs';
 const allowed=url=>{const u=new URL(url);return u.protocol==='https:'&&['ustr.gov','www.ustr.gov','www.govinfo.gov'].includes(u.hostname);};
 test('reviewed cases have distinct identities, bounded coverage and primary-source stage evidence',()=>{
@@ -105,4 +105,23 @@ test('Brazil notice publication and comment opening do not imply a final modific
   assert.ok(brazil.documents.some(doc => doc.url.endsWith('/2026-24231.htm')));
   assert.equal(brazil.measures.at(-1).state, 'unknown');
   assert.deepEqual(upcoming(brazil).map(deadline => deadline.date), ['2026-12-07', '2026-12-30', '2027-01-14']);
+});
+
+test('case comparisons are reciprocal and distinguish official links from shared policy issues', () => {
+  for (const current of INVESTIGATIONS) {
+    const related = relatedInvestigations(current.id);
+    assert.equal(new Set(related.map(item => item.case.id)).size, related.length);
+    for (const item of related) {
+      assert.notEqual(item.case.id, current.id);
+      assert.ok(item.reason && allowed(item.source));
+      const reciprocal = relatedInvestigations(item.case.id).find(other => other.case.id === current.id);
+      assert.equal(reciprocal?.source, item.source);
+      assert.equal(reciprocal?.kind, item.kind);
+    }
+  }
+  const china = detailMarkup('china-technology-transfer');
+  assert.match(china, /공식 문서에 명시된 연결/);
+  assert.match(china, /data-ui-case="china-phase-one"/);
+  assert.match(china, /쟁점 비교/);
+  assert.doesNotMatch(detailMarkup('korea-coupang-petition'), /ustr-related-title/);
 });

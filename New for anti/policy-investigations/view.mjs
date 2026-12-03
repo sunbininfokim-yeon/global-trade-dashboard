@@ -1,4 +1,4 @@
-import {CHECKED_ON,INDEX_CHECKED_ON,INDEX_URL,INVESTIGATIONS,INITIATION_PERIODS,listInvestigations,investigation,upcoming,matchesQuery,matchesPeriod} from './catalog.mjs';
+import {CHECKED_ON,INDEX_CHECKED_ON,INDEX_URL,INVESTIGATIONS,INITIATION_PERIODS,listInvestigations,investigation,relatedInvestigations,upcoming,matchesQuery,matchesPeriod} from './catalog.mjs?v=3';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link=(url,label)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`;
 const labels={confirmed:'확인',scheduled:'예정',unknown:'근거 미확인',partial:'일부 확인',suspended:'유예'};
@@ -7,7 +7,7 @@ let stylePromise;
 const listState={filter:'tracking',period:'all',query:'',page:1};
 export function prepare(){
   return stylePromise ||= new Promise((resolve,reject)=>{
-    const el=document.createElement('link');el.rel='stylesheet';el.href=new URL('./style.css?v=2',import.meta.url).href;
+    const el=document.createElement('link');el.rel='stylesheet';el.href=new URL('./style.css?v=3',import.meta.url).href;
     el.onload=resolve;el.onerror=()=>{el.remove();stylePromise=null;reject(new Error('통상조사 스타일을 불러오지 못했습니다.'));};document.head.appendChild(el);
   });
 }
@@ -41,8 +41,23 @@ export function detailMarkup(id){
     <section class="ui-section"><h3>다음 공식 일정</h3>${dates.length?`<ul class="ui-dates">${dates.map(d=>`<li><time>${d.date}</time><div>${esc(d.label)}<br>${link(d.source,'공식 일정 근거')}</div></li>`).join('')}</ul>`:'<p class="ui-muted">추가로 확인한 미래 공식 일정 없음 · 미공표·미수록과 구분 필요</p>'}<p class="ui-muted">예정일 경과는 절차 완료 근거가 아닙니다. 공고의 미국 현지 날짜를 표시하며 발행일·발효일을 구분합니다.</p></section>
     ${c.countries?`<section class="ui-section"><h3>대상 경제체별 판정 현황</h3><p class="ui-muted">2026-11-25 USTR 발표 기준</p><div class="ui-country-grid">${c.countries.map(x=>`<div><b>${esc(x.name)}</b><span>${esc(x.state)}</span>${x.report?`<div class="ui-country-sources">${link(x.report,`${x.name} 판정 보고서`)}${link(x.proposal,`${x.name} 조치안`)}</div>`:''}</div>`).join('')}</div></section>`:''}
     <section class="ui-section"><h3>확인 이력</h3><ol class="ui-timeline">${c.events.map(e=>`<li><time>${e.date}</time><span>${esc(e.label)} · ${link(e.source,'원문')}</span></li>`).join('') || '<li>확인된 사건 날짜 없음 · 자료 확인일을 개시일로 대체하지 않음</li>'}</ol></section>
+    ${relatedMarkup(id)}
     <section class="ui-section"><h3>공식 자료·도켓</h3><ul>${c.documents.map(d=>`<li>${link(d.url,d.label)} <small>${esc(d.date||'문서 날짜 미확인')}</small></li>`).join('')}</ul><p>${c.dockets.length?c.dockets.map(d=>`<code>${esc(d)}</code>`).join(' '):'개별 도켓 번호는 연결한 공식 원문에서 확인'}</p></section>
     <details class="ui-section"><summary>범위·해석 참고</summary><ul>${c.limits.map(s=>`<li>${esc(s)}</li>`).join('')}</ul><p>제안·조치·시행을 구분한 자료입니다. 기업별 적용·HTS 범위·예외·최신 변경 확인을 거쳐야 하며 이 화면은 관세 계산값을 변경하지 않습니다.</p></details><footer class="ui-note">공식 자료 확인 ${c.checkedOn||CHECKED_ON} · 최근 수록 근거 ${esc(c.updated||'문서 날짜 미확인')} · ${link(c.url,'USTR 사건 페이지')}</footer></article>`;
+}
+function relatedMarkup(id) {
+  const related = relatedInvestigations(id);
+  if (!related.length) return '';
+  return `<section class="ui-section" aria-labelledby="ustr-related-title">
+    <h3 id="ustr-related-title">유사 사건</h3>
+    <p class="ui-muted">공식 문서의 연결 또는 공통 쟁점을 기준으로 선정했습니다. 각 사건의 조사 범위와 조치는 상세 화면에서 확인할 수 있습니다.</p>
+    <ul class="ui-related-grid">${related.map(({ case: other, kind, reason, source }) => `<li class="ui-related-item">
+      <small>${kind === 'documented' ? '공식 문서에 명시된 연결' : '쟁점 비교'} · ${esc(other.economies)}</small>
+      <button type="button" data-ui-case="${esc(other.id)}">${esc(other.title)} →</button>
+      <p>${esc(reason)}</p>
+      ${link(source, '비교 근거')}
+    </li>`).join('')}</ul>
+  </section>`;
 }
 export function markup(id){return id?detailMarkup(id):listMarkup(listState);}
 export function mount(root,{id,navigate}={}){

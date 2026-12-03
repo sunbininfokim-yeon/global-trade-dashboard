@@ -263,4 +263,61 @@ export function matchesQuery(c,query=''){
  return terms.every(term=>text.includes(term));
 }
 export function investigation(id){return INVESTIGATIONS.find(c=>c.id===id)||null;}
+
+// These pairs are reviewed comparisons. A documented link is reserved for cases
+// where an official source names the connection between the proceedings.
+const caseComparisons = [
+  {
+    cases: ['china-technology-transfer', 'china-phase-one'],
+    kind: 'documented',
+    reason: '2025년 이행 조사 개시 발표는 1단계 합의가 2017년 기술이전·지식재산 조사 쟁점 일부를 다뤘다고 명시합니다. 하나는 중국의 관행, 다른 하나는 합의 약속의 이행 여부를 조사합니다.',
+    source: 'https://ustr.gov/about/policy-offices/press-office/press-releases/2025/october/ustr-initiates-section-301-investigation-chinas-implementation-phase-one-agreement',
+  },
+  {
+    cases: ['structural-excess-capacity', 'china-technology-transfer'],
+    kind: 'comparison',
+    reason: '중국의 강제 기술이전·지식재산 침해 쟁점이 겹칩니다. 과잉생산 사건은 이 쟁점을 생산능력 확대에 영향을 주는 여러 관행 중 하나로 다룹니다.',
+    source: release,
+  },
+  {
+    cases: ['structural-excess-capacity', 'china-semiconductors'],
+    kind: 'comparison',
+    reason: '과잉생산 조사에서 중국 반도체가 관련 산업으로 언급됩니다. 별도 반도체 조사는 중국의 반도체 산업 지배 전략에 초점을 둡니다.',
+    source: release,
+  },
+  {
+    cases: ['structural-excess-capacity', 'china-maritime'],
+    kind: 'comparison',
+    reason: '중국 조선이 과잉생산 조사에 포함됩니다. 별도 조선 사건은 해운·물류까지 함께 다루며 조치 내용과 일정도 따로 확인해야 합니다.',
+    source: release,
+  },
+  {
+    cases: ['brazil-trade-practices', 'digital-services-taxes'],
+    kind: 'comparison',
+    reason: '디지털 시장 관련 301조 사례입니다. 브라질 통상 관행 사건에는 전자결제·시장 접근이 포함됩니다. 별도 디지털서비스세 사건은 조세 제도를 대상으로 합니다.',
+    source: 'https://ustr.gov/about/policy-offices/press-office/press-releases/2026/july/ustr-section-301-action-brazils-unreasonable-acts-policies-and-practices',
+  },
+  {
+    cases: ['brazil-trade-practices', 'vietnam-timber'],
+    kind: 'comparison',
+    reason: '산림 관련 관행을 다룬 301조 사례입니다. 브라질 사건의 불법 산림훼손과 베트남의 불법 목재 수입·사용은 서로 다른 조사 대상입니다.',
+    source: timberAgreement,
+  },
+  {
+    cases: ['china-technology-transfer', 'vietnam-ip'],
+    kind: 'comparison',
+    reason: '지식재산권 보호가 공통 쟁점입니다. 중국 사건은 기술이전 관행도 다루고, 베트남 사건은 지식재산권 보호·집행에 초점을 둡니다.',
+    source: vietnam,
+  },
+];
+
+export function relatedInvestigations(id) {
+  return caseComparisons.filter(({ cases }) => cases.includes(id)).map(({ cases, kind, reason, source }) => ({
+    case: investigation(cases.find(other => other !== id)),
+    kind,
+    reason,
+    source,
+  }));
+}
+
 export function upcoming(c,asOf=CHECKED_ON){return c.deadlines.filter(d=>d.date>=asOf).sort((a,b)=>a.date.localeCompare(b.date));}
