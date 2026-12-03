@@ -24,6 +24,12 @@ test('investigation follow-up is separated from action and suspension; proposal 
   const excess=investigation('structural-excess-capacity');assert.equal(excess.countries.length,16);
   assert.equal(excess.countries.filter(c=>c.state==='판정·조치안 발표').length,14);
   assert.deepEqual(excess.countries.filter(c=>c.state==='판정 미확인').map(c=>c.name),['노르웨이','멕시코']);
+  const countrySources = excess.countries.flatMap(country => [country.report, country.proposal].filter(Boolean));
+  assert.equal(new Set(countrySources).size, 28);
+  assert.ok(countrySources.every(allowed));
+  assert.ok(excess.countries.filter(country => country.state === '판정 미확인').every(({ report, proposal }) => !report && !proposal));
+  assert.match(detailMarkup(excess.id), /한국 판정 보고서/);
+  assert.match(detailMarkup(excess.id), /일본 조치안/);
   assert.equal(excess.investigation.at(-1).state,'partial');
   assert.ok(excess.measures.filter(s=>['최종 조치','발효'].includes(s.label)).every(s=>s.state==='unknown'));
   assert.match(detailMarkup(excess.id),/2027-01-05/);assert.match(detailMarkup(excess.id),/USTR-2026-0741/);
@@ -80,4 +86,23 @@ test('text search requires every comma/space term and includes named economies, 
   assert.match(listMarkup({query:'쿠팡'}),/검색 조건에 맞는 수록 사건 없음/);
   assert.match(listMarkup({filter:'all',query:'쿠팡'}),/data-ui-case="korea-coupang-petition"/);
   assert.match(listMarkup(),/임베딩·원문 전체 검색은 아닙니다/);
+});
+
+test('administration filters use investigation initiation and search can match a later published modification', () => {
+  const list = listMarkup({ filter: 'history', period: 'trump-1', query: '중국, 2024-21217' });
+  assert.match(list, /data-ui-case="china-technology-transfer"/);
+  assert.match(list, /value="trump-1" selected/);
+  assert.doesNotMatch(listMarkup({ filter: 'all', period: 'biden', query: '2024-21217' }), /data-ui-case=/);
+  assert.doesNotMatch(listMarkup({ filter: 'history', period: 'since-2017' }), /data-ui-case="eu-beef"/);
+  assert.match(listMarkup({ filter: 'history' }), /data-ui-case="eu-beef"/);
+  assert.doesNotMatch(listMarkup({ filter: 'petitions', period: 'trump-2' }), /data-ui-case=/);
+});
+
+test('Brazil notice publication and comment opening do not imply a final modification', () => {
+  const brazil = investigation('brazil-trade-practices');
+  assert.equal(brazil.updated, '2026-11-30');
+  assert.ok(brazil.events.some(event => event.date === '2026-11-27'));
+  assert.ok(brazil.documents.some(doc => doc.url.endsWith('/2026-24231.htm')));
+  assert.equal(brazil.measures.at(-1).state, 'unknown');
+  assert.deepEqual(upcoming(brazil).map(deadline => deadline.date), ['2026-12-07', '2026-12-30', '2027-01-14']);
 });
