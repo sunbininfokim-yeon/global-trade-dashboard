@@ -197,7 +197,7 @@ TIERS = [("fragrant", "향미 (고급)", "향미"), ("japonica", "자포니카 (
 TIER_NOTE = {"japonica": ("미국만 수출가(본선인도)이고, 한국은 산지 정곡 값, 일본은 현미 상대거래가(도매)라 "
                           "수출가와 바로 견줄 수는 없습니다. 원·엔은 그달 평균 환율로 바꿨습니다.")}
 # Shown on top; the rest sit in each tier's fold.
-HEADLINE = ["태국 백미 5%", "베트남 백미 5%", "인도 백미 5%", "태국 홈말리 향미",
+HEADLINE = ["태국 백미 5%", "베트남 백미 5%", "인도 백미 25%", "태국 홈말리 향미",
             "미국 캘리포니아 중립", "한국 산지 쌀 (정곡)"]
 SERIES_KO = [
     ("medium grain", "california", "japonica", "미국 캘리포니아 중립"),
