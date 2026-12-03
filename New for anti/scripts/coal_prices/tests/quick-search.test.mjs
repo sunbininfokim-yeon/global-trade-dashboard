@@ -4,10 +4,12 @@ import { buildAlternatives, searchAlternatives, kcalOnBasis, GAR_NAR_GAP_KCAL } 
 
 const data = {
     hba: { periods: [
-        { end: '2026-10-14', url: 'u1', grades: [
+        { start: '2026-11-15', end: '2026-11-30', url: 'u1', grades: [
             { name: 'HBA', gar: 6322, usd_per_t: 122.52 }, { name: 'HBA II', gar: 4100, usd_per_t: 60 },
         ] },
-        { end: '2026-10-31', url: 'u2', grades: [{ name: 'HBA II', gar: 4100, usd_per_t: 66.1 }] },
+        { start: '2026-12-01', end: '2026-12-14', url: 'u2', grades: [
+            { name: 'HBA', gar: 6322, usd_per_t: 122.52 }, { name: 'HBA II', gar: 4100, usd_per_t: 66.1 },
+        ] },
     ] },
     worldbank: { source_url: 'wb', series: [
         { id: 'coal_australian', points: [['2026-09', 147.1], ['2026-10', 152.3]] },
@@ -21,7 +23,7 @@ test('builds one alternative per series with the newest HBA price', () => {
     assert.equal(alts.length, 4);
     const hba2 = alts.find((a) => a.id === 'hba:HBA II');
     assert.equal(hba2.fob, 66.1);
-    assert.equal(hba2.asOf, '2026-10-31');
+    assert.equal(hba2.asOf, '2026-12-14');
 });
 
 test('landed ranking without freight is FOB order and totals use tonnes', () => {
@@ -94,4 +96,22 @@ test('bad inputs return an error instead of a ranking', () => {
     assert.ok(searchAlternatives([], { ...base, speed: 0 }).error);
     assert.ok(searchAlternatives([], { ...base, mode: 'arrive', arriveBy: '' }).error);
     assert.ok(searchAlternatives([], { ...base, freightPer1000nm: -1 }).error);
+});
+
+
+test('expired HBA never ranks, and a future HBA does not displace the currently effective price', () => {
+    const now = { ...base, today: '2026-11-29' };
+    const active = searchAlternatives(buildAlternatives(data, now.today), now);
+    assert.equal(active.ranked.find((r) => r.id === 'hba:HBA II').fob, 60);
+    const expired = searchAlternatives(buildAlternatives(data), { ...base, today: '2026-12-15' });
+    assert.equal(expired.ranked.some((r) => r.voyage === 'indonesia'), false);
+    assert.equal(expired.excluded.filter((r) => /만료일/.test(r.excluded)).length, 2);
+});
+
+test('stale monthly data and sources that failed to refresh cannot produce a recommendation', () => {
+    const got = searchAlternatives(buildAlternatives(data), { ...base, today: '2027-02-01' });
+    assert.equal(got.ranked.length, 0);
+    assert.equal(got.excluded.filter((r) => /최신 월평균/.test(r.excluded)).length, 2);
+    const outage = searchAlternatives(buildAlternatives({ ...data, worldbank: { ...data.worldbank, status: 'error' } }), base);
+    assert.equal(outage.excluded.filter((r) => /갱신 실패/.test(r.excluded)).length, 2);
 });
