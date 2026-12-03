@@ -6557,6 +6557,7 @@ const setView = (target) => {
         // Wheat/corn/soy: world production in the boxes instead (grain-balance.js).
         window.GrainBalance?.render();
         window.FertilizerPrices?.render();
+        window.RiceDetail?.render();
         updateCommodityFavStar(target, data.title);
 
         // Ranking first (it explains the map), news below it.
