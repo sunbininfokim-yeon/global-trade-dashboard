@@ -262,9 +262,9 @@ def korea_block(k):
     forms = []
     for hs, label in FORMS.items():
         r = rows.get(hs)
-        if not r:
+        t = sum((r or {}).values())
+        if not t:
             continue
-        t = sum(r.values())
         ps = sorted(r.items(), key=lambda x: -x[1])
         forms.append({"hs": hs, "label_ko": label, "t": t, "share_pct": round(t / total * 100, 1),
                       "partners": [{"code": int(p), "name_ko": PARTNER_KO.get(int(p), p),
