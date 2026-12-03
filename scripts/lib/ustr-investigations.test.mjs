@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {INVESTIGATIONS,investigation,listInvestigations,relatedInvestigations,upcoming,CHECKED_ON,INDEX_CHECKED_ON,matchesQuery} from '../../New for anti/policy-investigations/catalog.mjs';
+import {INVESTIGATIONS,investigation,listInvestigations,relatedInvestigations,upcoming,CHECKED_ON,INDEX_CHECKED_ON,matchesQuery,easternCalendarDay} from '../../New for anti/policy-investigations/catalog.mjs';
 import {listMarkup,detailMarkup,markup,mount} from '../../New for anti/policy-investigations/view.mjs';
-const allowed=url=>{const u=new URL(url);return u.protocol==='https:'&&['ustr.gov','www.ustr.gov','www.govinfo.gov'].includes(u.hostname);};
+const allowed=url=>{const u=new URL(url);return u.protocol==='https:'&&['ustr.gov','www.ustr.gov','www.govinfo.gov','www.federalregister.gov','public-inspection.federalregister.gov'].includes(u.hostname);};
 test('reviewed cases have distinct identities, bounded coverage and primary-source stage evidence',()=>{
   assert.equal(INVESTIGATIONS.length,18);assert.equal(new Set(INVESTIGATIONS.map(c=>c.id)).size,18);
   for(const c of INVESTIGATIONS){
@@ -37,7 +37,7 @@ test('investigation follow-up is separated from action and suspension; proposal 
 test('elapsed dates never mark a future hearing held or lift a suspension',()=>{
   const before=JSON.stringify(INVESTIGATIONS),c=investigation('china-maritime');
   assert.equal(upcoming(c,'2027-01-11').length,0);assert.equal(c.group,'suspended');
-  assert.equal(investigation('structural-excess-capacity').measures[1].state,'scheduled');
+  assert.equal(investigation('structural-excess-capacity').measures.find(s=>s.label==='한국 조치안 공청회').state,'scheduled');
   assert.equal(JSON.stringify(INVESTIGATIONS),before);
   assert.match(detailMarkup(c.id),/재개·연장은 별도 확인/);
   const labor=investigation('forced-labor-import-ban');
@@ -103,8 +103,49 @@ test('Brazil notice publication and comment opening do not imply a final modific
   assert.equal(brazil.updated, '2026-11-30');
   assert.ok(brazil.events.some(event => event.date === '2026-11-27'));
   assert.ok(brazil.documents.some(doc => doc.url.endsWith('/2026-24231.htm')));
+  assert.ok(brazil.documents.some(doc => doc.url.endsWith('/2026-14542.htm')));
+  assert.equal(brazil.measures.find(step=>step.label==='기존 조치 적용일').date,'2026-07-22');
   assert.equal(brazil.measures.at(-1).state, 'unknown');
-  assert.deepEqual(upcoming(brazil).map(deadline => deadline.date), ['2026-12-07', '2026-12-30', '2027-01-14']);
+  assert.deepEqual(upcoming(brazil, '2026-12-03').map(deadline => deadline.date), ['2026-12-07', '2026-12-30', '2027-01-14']);
+});
+
+test('public inspection identifies 14 proposals without implying publication or tariffs in force', () => {
+  const latest = investigation('structural-excess-capacity');
+  const filings = latest.countries.map(country => country.filing).filter(Boolean);
+  assert.equal(new Set(filings.map(({number}) => number)).size, 14);
+  const korea = latest.countries.find(({name}) => name === '한국');
+  assert.equal(korea.filing.number, '2026-24555');
+  assert.ok(filings.every(({number,url}) => allowed(url) && new URL(url).pathname === `/${number}.pdf`));
+  assert.ok(latest.countries.filter(({state})=>state==='판정 미확인').every(({filing})=>!filing));
+  const result = listMarkup({ query:'2026-24558', asOf:'2026-12-03' });
+  assert.match(result, /제조업 구조적 과잉생산/);
+  const detail = detailMarkup(latest.id);
+  assert.match(detail, /사전 공개 2026-24555/);
+  assert.match(detail, /12월 3일 발행 예정/);
+  assert.match(detail, /최대 15%.*최대 25%/);
+  assert.equal(latest.measures.at(-1).state,'unknown');
+});
+
+test('digital services outcomes distinguish seven terminated actions from four terminated investigations', () => {
+  const digital = investigation('digital-services-taxes');
+  assert.equal(digital.countries.length, 11);
+  assert.equal(digital.countries.filter(({state})=>state==='미국 301조 조치 종료').length, 7);
+  assert.equal(digital.countries.filter(({state})=>state==='미국 301조 조사 종료').length, 4);
+  assert.ok(digital.countries.every(({source})=>allowed(source)));
+  assert.equal(digital.countries.find(({name})=>name==='인도').date,'2021-11-28');
+  assert.equal(digital.documents.find(({url})=>url.endsWith('2021-26198.htm')).date,'2021-12-02');
+  assert.match(detailMarkup(digital.id), /튀르키예 종료 공고/);
+});
+
+test('New York date rollover moves a deadline to prior schedules without implying it occurred', () => {
+  assert.equal(easternCalendarDay(new Date('2027-01-10T04:59:00Z')), '2027-01-09');
+  assert.equal(easternCalendarDay(new Date('2027-01-10T05:00:00Z')), '2027-01-10');
+  const id = 'china-technology-transfer';
+  assert.match(listMarkup({filter:'history',query:'2026-22925',asOf:'2027-01-09'}), /오늘 일정 2027-01-09/);
+  assert.doesNotMatch(listMarkup({filter:'history',query:'2026-22925',asOf:'2027-01-10'}), /오늘 일정 2027-01-09/);
+  assert.match(detailMarkup(id,{asOf:'2027-01-10'}), /지난 공고 일정 · 후속 확인 필요 \(1\)/);
+  assert.equal(investigation(id).measures.at(-1).state,'unknown');
+  assert.equal(investigation('china-maritime').group,'suspended');
 });
 
 test('case comparisons are reciprocal and distinguish official links from shared policy issues', () => {
