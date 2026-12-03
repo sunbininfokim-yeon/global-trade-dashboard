@@ -9,8 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          B=https://thredds.met.no/thredds/catalog/osisaf/met.no/ice/type
-          for p in "" "/2010/09" "/2025/09" "/2026/11"; do
-            echo "== $B$p/catalog.html"; curl -s -m 60 "$B$p/catalog.html" | grep -o "<tt>[^<]*</tt>" | head -8
+          B=https://thredds.met.no/thredds/catalog/osisaf/met.no/ice
+          for p in "" "/type" "/type/2025" "/type/2025/09" "/type/2010/09"; do
+            echo "== $B$p/catalog.xml"; curl -s -m 60 -w "\nHTTP %{http_code}\n" "$B$p/catalog.xml" | grep -oE 'name="[^"]+"|urlPath="[^"]+"|HTTP [0-9]+' | head -12
           done
-          curl -s -m 60 "https://thredds.met.no/thredds/catalog/osisaf/met.no/ice/catalog.html" | grep -o "<tt>[^<]*</tt>" | head -30
