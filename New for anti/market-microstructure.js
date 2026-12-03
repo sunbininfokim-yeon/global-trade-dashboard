@@ -1867,6 +1867,122 @@ const msKrUsHistorySection = (D) => {
     </section>`;
 };
 
+// --- 미국 → 대만 · 다음 대만 장 방향 (us_to_tw_preopen.py v1) ------------------------
+// Shown at the top of the macro monitor's Taiwan panel (macro.js, iso3 TWN;
+// user decision 2026-12-03), not in this file's tabs. It lives here because it
+// draws with the ms* direction helpers; macro.js reaches it only through
+// window.TwDirection. Own engine and files (tw_direction_v1.json /
+// tw_direction_history_v1.json), nothing shared with the Korean cards. A replay
+// is labelled 과거 재생 · 사전 예측 아님, and a past target is shown with its
+// actual move, never as today's forecast.
+const msTwSection = (D) => {
+    const T = D.tw && D.tw.schema_version === 'tw-direction-display-v1' ? D.tw : null;
+    const H = D.twh && D.twh.schema_version === 'tw-direction-history-v1' ? D.twh : null;
+    if (!T && !H) return '';
+    const L = (T && T.latest) || null;
+    const nx = (T && T.next) || null;
+    const names = (T && T.names_ko) || (H && H.names_ko) || {};
+    const live = L && L.status === 'research_preopen_forecast';
+    const twToday = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+    const past = L && L.target_date < twToday;
+    const badge = !L ? ['자료 없음', 'is-muted'] : live && !past ? ['연구용 · 10:00 KST 개장 전 확정', 'is-research']
+        : live ? ['지난 예측 · 결과 확인', 'is-muted'] : ['과거 재생 · 사전 예측 아님', 'is-muted'];
+    const pctS = (v) => (Number.isFinite(v) ? `${v >= 0 ? '+' : ''}${(v * 100).toFixed(2)}%` : '대기');
+    const mark = (p, a) => (!Number.isFinite(p) || !Number.isFinite(a) || a === 0 ? ''
+        : (p >= 0.5) === (a > 0) ? ' <span class="fin-up">✓</span>' : ' <span class="fin-down">✗</span>');
+    const oos = (H && H.oos) || {};
+    const card = (c) => {
+        const v = oos[c.key] || {};
+        const o = v.opening || {}, cl = v.closing || {};
+        return `
+            <div class="ms-dir-card">
+                <div class="ms-dir-head"><span class="ms-dir-title">${finEsc(c.name_ko)} · ${finEsc(c.ticker)}</span></div>
+                ${msDirSplitRow('시가 · 전 거래일 종가 대비', { probability: c.opening_up }, !live)}
+                ${msDirSplitRow('종가 · 전 거래일 종가 대비', { probability: c.closing_up }, !live)}
+                ${Number.isFinite(c.actual_close_return) ? `<p class="ms-dir-note"><b>실제 시가 ${finEsc(pctS(c.actual_open_return))}${mark(c.opening_up, c.actual_open_return)} · 종가 ${finEsc(pctS(c.actual_close_return))}${mark(c.closing_up, c.actual_close_return)}</b></p>` : ''}
+                ${o.n ? `<p class="ms-dir-note">순차 검증 ${o.start.slice(0, 4)}~ · 시가 적중 ${Math.round(o.hit * 100)}% (늘 상승 ${Math.round(o.hit_always_up * 100)}%) · 종가 ${Math.round(cl.hit * 100)}% (늘 상승 ${Math.round(cl.hit_always_up * 100)}%)</p>` : ''}
+            </div>`;
+    };
+    const cards = (L && L.cards) || [];
+    const mains = cards.filter((c) => c.main);
+    const others = cards.filter((c) => !c.main);
+    const inp = (L && L.inputs && L.inputs.twii) || null;
+    const head = L ? `${msDayLabel(L.target_date)} 대만장 · 미국 ${msDayLabel(L.us_source_date)} 마감 · 대만 ${msDayLabel(L.tw_source_date)} 종가 기준` : '';
+    const rows = (H && H.rows) || [];
+    const fs = (H && H.forward_score) || {};
+    const fsRow = (k) => ['live', 'replay'].map((kind) => {
+        const x = ((fs[kind] || {})[k]) || {};
+        const o = x.opening || {}, c = x.closing || {};
+        return o.n || c.n ? `${o.n ? `${Math.round((o.hit / o.n) * 100)}% <small>${o.hit}/${o.n}</small>` : '—'} · ${c.n ? `${Math.round((c.hit / c.n) * 100)}% <small>${c.hit}/${c.n}</small>` : '—'}` : '—';
+    });
+    const order = ['twii', 'tsmc', 'mediatek', 'honhai'];
+    const recent = rows.filter((r) => r.p).slice(-15).reverse();
+    const pr = (r, k, h) => ((r.p || {})[k] || {})[h];
+    const ac = (r, k, h) => (((r.actual || {})[k]) || {})[h];
+    const oosRow = (k) => {
+        const o = (oos[k] || {}).opening, c = (oos[k] || {}).closing;
+        if (!o || !c) return null;
+        return [`${finEsc(names[k] || k)}`, `${o.start.slice(0, 4)}~${o.end.slice(2, 4)} · ${msNum(o.n)}일`,
+            `${Math.round(o.hit * 100)}% <small>(늘 상승 ${Math.round(o.hit_always_up * 100)}%)</small>`,
+            `${o.brier.model.toFixed(3)} <small>(기준 ${o.brier.base_rate.toFixed(3)})</small>`,
+            `${Math.round(c.hit * 100)}% <small>(늘 상승 ${Math.round(c.hit_always_up * 100)}%)</small>`,
+            `${c.brier.model.toFixed(3)} <small>(기준 ${c.brier.base_rate.toFixed(3)})</small>`];
+    };
+    const cal = ((oos.twii || {}).opening || {}).calibration || [];
+    return `
+    <h2 class="ms-predict-h">미국 → 대만 · 다음 대만 장 방향</h2>
+    <div class="ms-flow">${msFlowRow('🇺🇸 미국 장 마감', '06:00 KST', '🇹🇼 다음 대만 장', '시가·종가 방향 · 10:00 KST 개장 전 확정')}</div>
+    <section class="fin-block fin-block-wide">
+        <div class="ms-dir-section-head"><h2>가권지수·TSMC 다음 거래일 방향</h2><span class="ms-dir-badge ${badge[1]}">${badge[0]}</span></div>
+        <p class="fin-lead">미국 전일 장(필라델피아 반도체·S&amp;P 500·엔비디아·TSMC ADR)과 TSMC ADR 프리미엄, 그리고 대만 전일 등락으로 다음 대만 장 시가·종가가 전 거래일 종가보다 오를지 봅니다. 한국판(시장 미시구조 탭)과는 다른 모델이고 서로 더하지 않습니다. 매매 신호가 아닙니다.</p>
+        ${nx ? `<p class="fin-note ms-warn"><b>다음 전망 · ${finEsc(msDayLabel(nx.target_date))} 대만장</b> — ${finEsc(nx.note_ko || '')}</p>` : ''}
+        ${L ? `<p class="fin-note">${finEsc(head)}</p>` : ''}
+        <div class="ms-dir-grid">${mains.map(card).join('') || '<div class="ms-dir-empty">—</div>'}</div>
+        ${inp ? `<p class="fin-note">입력 · 미국 반도체 ${finEsc(pctS(inp.sox))} · S&amp;P 500 ${finEsc(pctS(inp.spx))} · 엔비디아 ${finEsc(pctS(inp.nvda))} · TSMC ADR ${finEsc(pctS(inp.tsm))} · ADR 프리미엄 ${Number.isFinite(L.adr_premium) ? finEsc(pctS(L.adr_premium)) : '—'} (20일 평균 대비 ${finEsc(pctS(inp.adr_premium_dev))}) · 가권 전일 ${finEsc(pctS(inp.own_prev))}</p>` : ''}
+        ${others.length ? `
+        <details class="ms-details"><summary>참고 · 미디어텍·훙하이 (같은 입력, 종가 설명력은 약함)</summary>
+        ${msTable(['종목', '시가 상승 확률', '종가 상승 확률', '실제 시가', '실제 종가'], others.map((c) => [
+            `${finEsc(c.name_ko)} · ${finEsc(c.ticker)}`, msPct0(c.opening_up), msPct0(c.closing_up),
+            `<span class="${msSignCls(c.actual_open_return)}">${finEsc(pctS(c.actual_open_return))}</span>`,
+            `<span class="${msSignCls(c.actual_close_return)}">${finEsc(pctS(c.actual_close_return))}</span>`]))}
+        </details>` : ''}
+    </section>
+    ${H ? `
+    <section class="fin-block fin-block-wide">
+        <div class="ms-dir-section-head"><h2>예측 vs 실제 · 미국 → 대만</h2><span class="ms-dir-badge is-muted">누적 ${rows.length}일 (실시간 ${rows.filter((r) => r.kind === 'live').length} · 재생 ${rows.filter((r) => r.kind !== 'live').length})</span></div>
+        <p class="fin-lead">평일 07:05 KST에 동결 모델로 그날 대만 장을 예측하고, 대만 장이 끝나면(14:30 KST) 실제값으로 채점합니다. 50% 기준으로 방향이 같으면 적중, 보합은 뺍니다. 실시간과 재생은 따로 셉니다.</p>
+        <h3 class="fin-sub">모델 동결(${finEsc(H.trained_through || '')}) 뒤 적중률 · 시가 · 종가</h3>
+        ${msTable(['종목', '실시간', '재생 (사전 예측 아님)'], order.map((k) => [finEsc(names[k] || k), ...fsRow(k)]))}
+        ${recent.length ? `
+        <h3 class="fin-sub">최근 ${recent.length}일 · 가권지수 / TSMC</h3>
+        ${msTable(['대만 날짜', '구분', '가권 시가', '가권 종가', 'TSMC 시가', 'TSMC 종가'], recent.map((r) => [
+            finEsc(msDayLabel(r.date)), r.kind === 'live' ? '실시간' : '재생',
+            ...[['twii', 'opening', 'open'], ['twii', 'closing', 'close'], ['tsmc', 'opening', 'open'], ['tsmc', 'closing', 'close']].map(([k, h, a]) =>
+                `${msPct0(pr(r, k, h))} → ${(r.actual || {}).status === 'no_session' ? '휴장' : `<span class="${msSignCls(ac(r, k, a))}">${finEsc(pctS(ac(r, k, a)))}</span>`}${mark(pr(r, k, h), ac(r, k, a))}`)]))}
+        <p class="fin-note">칸마다 상승 확률 → 실제 등락(전 거래일 종가 대비)입니다.</p>` : ''}
+        <h3 class="fin-sub">과거 순차 검증 (매 분기 그 이전 자료로만 학습)</h3>
+        ${msTable(['종목', '기간', '시가 적중', '시가 Brier', '종가 적중', '종가 Brier'], order.map(oosRow).filter(Boolean))}
+        ${cal.length ? `<details class="ms-details"><summary>가권 시가 · 확률 구간별 실제 상승 비율 (보정)</summary>
+        ${msTable(['예측 구간', '일수', '평균 예측', '실제 상승'], cal.map((b) => [`${Math.round(b.bin[0] * 100)}~${Math.round(b.bin[1] * 100)}%`, msNum(b.n), msPct0(b.mean_p), msPct0(b.observed_up)]))}
+        <p class="fin-note">이 동결 모델은 30~70% 구간에서 실제 상승 비율이 평균 예측보다 6~7%p 낮았습니다. 확률을 그대로 믿기보다 방향과 강약으로 읽으세요.</p></details>` : ''}
+        <p class="fin-note">${(H.notes_ko || []).map(finEsc).join(' ')} 늘 상승 = 매일 '오른다'고만 했을 때의 적중률, Brier 기준 = 학습 기간 상승 비율을 확률로 쓴 경우(낮을수록 좋음). 휴장일은 ${finEsc((T && T.holiday_source) || 'TWSE 공식 휴장표')} 기준이며, 태풍 같은 임시 휴장은 다음 날 휴장으로 처리합니다. 모델 ${finEsc(String(H.model_id || '').slice(0, 7))}.</p>
+    </section>` : ''}`;
+};
+
+// Fetched only when the Taiwan panel opens; one request per page load.
+let MS_TW_PROMISE = null;
+window.TwDirection = {
+    load: () => {
+        if (!MS_TW_PROMISE) {
+            MS_TW_PROMISE = Promise.all([msGet('tw_direction_v1.json'), msGet('tw_direction_history_v1.json')])
+                .then(([tw, twh]) => ({ tw, twh }))
+                .catch(() => { MS_TW_PROMISE = null; return null; });
+        }
+        return MS_TW_PROMISE;
+    },
+    html: (D) => msTwSection(D || {}),
+};
+
 // --- ③ US → KR 관찰 ----------------------------------------------------------
 const msUsKr = (D) => {
     const t = D.transmission || {};

@@ -1,0 +1,115 @@
+{
+ "schema_version": "tw-direction-display-v1",
+ "generated_at": "2026-12-03T04:09:07+00:00",
+ "model_id": "2c087bb987faa4bebd85ec5881f2c8acac5924d10eaa9141cf486660fb9153fd",
+ "trained_through": "2026-09-30",
+ "engine": "us_to_tw_preopen.py v1",
+ "research_only": true,
+ "probability_basis": "대만 전 거래일 종가 대비 다음 거래일 시가(opening)·종가(closing)가 오를 확률. 보합은 학습에서 뺐고, 두 확률을 곱해 경로로 읽지 않습니다.",
+ "holiday_source": "TWSE 공식 휴장표 (스냅샷 + 오늘 재확인)",
+ "names_ko": {
+  "twii": "대만 가권지수",
+  "tsmc": "TSMC",
+  "mediatek": "미디어텍",
+  "honhai": "훙하이(폭스콘)"
+ },
+ "tickers": {
+  "twii": "^TWII",
+  "tsmc": "2330.TW",
+  "mediatek": "2454.TW",
+  "honhai": "2317.TW"
+ },
+ "main": [
+  "twii",
+  "tsmc"
+ ],
+ "latest": {
+  "status": "retrospective_replay",
+  "target_date": "2026-12-03",
+  "tw_source_date": "2026-12-02",
+  "us_source_date": "2026-12-02",
+  "as_of": "2026-12-03T00:00:00+00:00",
+  "inputs": null,
+  "adr_premium": null,
+  "cards": [
+   {
+    "key": "twii",
+    "ticker": "^TWII",
+    "name_ko": "대만 가권지수",
+    "main": true,
+    "opening_up": 0.218056,
+    "closing_up": 0.374427,
+    "actual_open_return": null,
+    "actual_close_return": null,
+    "oos_hit": {
+     "opening": 0.769,
+     "closing": 0.6736
+    },
+    "oos_skill_vs_base": {
+     "opening": 0.3707,
+     "closing": 0.1567
+    }
+   },
+   {
+    "key": "tsmc",
+    "ticker": "2330.TW",
+    "name_ko": "TSMC",
+    "main": true,
+    "opening_up": 0.080194,
+    "closing_up": 0.132972,
+    "actual_open_return": null,
+    "actual_close_return": null,
+    "oos_hit": {
+     "opening": 0.7735,
+     "closing": 0.7066
+    },
+    "oos_skill_vs_base": {
+     "opening": 0.3787,
+     "closing": 0.2269
+    }
+   },
+   {
+    "key": "mediatek",
+    "ticker": "2454.TW",
+    "name_ko": "미디어텍",
+    "main": false,
+    "opening_up": 0.394404,
+    "closing_up": 0.408908,
+    "actual_open_return": null,
+    "actual_close_return": null,
+    "oos_hit": {
+     "opening": 0.7092,
+     "closing": 0.6226
+    },
+    "oos_skill_vs_base": {
+     "opening": 0.193,
+     "closing": 0.0722
+    }
+   },
+   {
+    "key": "honhai",
+    "ticker": "2317.TW",
+    "name_ko": "훙하이(폭스콘)",
+    "main": false,
+    "opening_up": 0.356458,
+    "closing_up": 0.401321,
+    "actual_open_return": null,
+    "actual_close_return": null,
+    "oos_hit": {
+     "opening": 0.7329,
+     "closing": 0.6158
+    },
+    "oos_skill_vs_base": {
+     "opening": 0.2369,
+     "closing": 0.0708
+    }
+   }
+  ]
+ },
+ "next": {
+  "target_date": "2026-12-04",
+  "status": "pending",
+  "us_source_date": "2026-12-03",
+  "note_ko": "미국 2026-12-03 장 마감(06:00 KST 전후) 뒤 07:05 KST에 자동으로 나옵니다."
+ }
+}
