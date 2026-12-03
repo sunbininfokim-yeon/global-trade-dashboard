@@ -4178,6 +4178,9 @@ const mmOverlay = () => {
             <button class="mm-close" data-mm-close="1" aria-label="닫기">✕</button>
         </div>
 
+        ${c.iso3 === 'TWN' && MM_COUNTRY.twDirection && window.TwDirection
+            ? `<div class="mm-tw-dir">${window.TwDirection.html(MM_COUNTRY.twDirection)}</div>` : ''}
+
         ${headlines.length ? `
         <div class="mm-headlines">
             ${headlines.map((h) => `
@@ -4332,18 +4335,23 @@ const mmOpenCountry = async (iso3) => {
         // slow or missing document snapshot should never delay the ordinary
         // indicator overlay every other country also needs.
         const isCb = MM_CB_ISO.includes(iso3);
-        const [countryPayload, quality, statementDiff, cbDoc, ecbPeople] = await Promise.all([
+        // 미국 → 대만 다음 거래일 방향 (market-microstructure.js TwDirection):
+        // Taiwan only, fetched alongside the pack, and a failure just hides it.
+        const twDir = iso3 === 'TWN' && window.TwDirection ? window.TwDirection.load().catch(() => null) : Promise.resolve(null);
+        const [countryPayload, quality, statementDiff, cbDoc, ecbPeople, twDirection] = await Promise.all([
             mmFetch(iso3),
             iso3 === 'USA' ? mmQualityFetch().catch(() => null) : Promise.resolve(null),
             iso3 === 'USA' ? mmStatementDiffFetch().catch(() => null) : Promise.resolve(null),
             isCb ? mmCbPolicyFetch().catch(() => null) : Promise.resolve(null),
             iso3 === 'EMU' ? mmEcbPeopleFetch() : Promise.resolve(null),
+            twDir,
         ]);
         MM_COUNTRY = countryPayload;
         if (quality) MM_COUNTRY.quality = quality;
         if (statementDiff) MM_COUNTRY.statementDiff = statementDiff;
         if (cbDoc && cbDoc[iso3]) MM_COUNTRY.cbPolicy = cbDoc[iso3];
         if (ecbPeople) MM_COUNTRY.ecbPeople = ecbPeople;
+        if (twDirection) MM_COUNTRY.twDirection = twDirection;
         MM_TAB = mmVisibleCats(MM_COUNTRY.country)[0] || 'liquidity';
         MM_CHART = null;
     } catch (err) {
