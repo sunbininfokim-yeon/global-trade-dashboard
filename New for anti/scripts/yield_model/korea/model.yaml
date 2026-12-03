@@ -1,0 +1,48 @@
+# 한국 — 국가 모델 매니페스트
+# 규격: ../MODEL_MANIFEST.md · 이 파일만 고치면 UI 코드 수정 없이 반영된다.
+
+country: korea
+iso: KOR
+label_ko: 한국
+label_en: South Korea
+panel_mode: forecast
+model_status: training
+status_note_ko: "라벨은 통계청 시도별 쌀 단수(1981~2026). 11월 통계 발표 뒤에는 다음 해 추세값을 보여 준다."
+data_file: korea_yield_forecast.json
+
+view:
+  longitude: 127.6
+  latitude: 36.3
+  zoom: 6.0
+
+regions:
+  - key: honam_rice
+    label_ko: "호남 (전북·전남) 벼"
+    ui_name: honam_rice
+    coordinates: [126.8, 35.4]
+    crops_region_keys: [honam_rice]
+  - key: chungcheong_rice
+    label_ko: "충청 (충남·충북) 벼"
+    ui_name: chungcheong_rice
+    coordinates: [126.9, 36.6]
+    crops_region_keys: [chungcheong_rice]
+  - key: gyeonggi_rice
+    label_ko: "경기·강원 벼"
+    ui_name: gyeonggi_rice
+    coordinates: [127.2, 37.5]
+    crops_region_keys: [gyeonggi_rice]
+  - key: yeongnam_rice
+    label_ko: "영남 (경북·경남) 벼"
+    ui_name: yeongnam_rice
+    coordinates: [128.4, 35.9]
+    crops_region_keys: [yeongnam_rice]
+
+sources:
+  labels:
+    name: 통계청 KOSIS 미곡생산량 (DT_1ET0221, 시도별)
+    url: https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1ET0221
+    updated: "2026-12-03"
+  climate:
+    name: NASA POWER (daily)
+    url: https://power.larc.nasa.gov/
+    updated: "2026-12-03"
