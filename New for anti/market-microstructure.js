@@ -47,9 +47,6 @@ const MS_FILES = {
     directionHistory: 'us_kr_direction_history.json',
     // BTC/ETH, 김치 프리미엄, stablecoins, perp OI/funding, Upbit turnover (scripts/crypto).
     crypto: 'crypto_board_v1.json',
-    // 미국 → 대만 다음 거래일 방향 (publish_tw_preopen.py, 평일 07:05 KST) + 예측 vs 실제.
-    tw: 'tw_direction_v1.json',
-    twh: 'tw_direction_history_v1.json',
 };
 
 // --- 다음 거래일 방향 (참고) — #868 개장전 실행기 ----------------------------
@@ -1871,10 +1868,13 @@ const msKrUsHistorySection = (D) => {
 };
 
 // --- 미국 → 대만 · 다음 대만 장 방향 (us_to_tw_preopen.py v1) ------------------------
-// Own engine and files (tw_direction_v1.json / tw_direction_history_v1.json);
-// nothing here is shared with the Korean cards above. A replay is labelled
-// 과거 재생 · 사전 예측 아님, and a past target is shown with its actual move,
-// never as today's forecast.
+// Shown at the top of the macro monitor's Taiwan panel (macro.js, iso3 TWN;
+// user decision 2026-12-03), not in this file's tabs. It lives here because it
+// draws with the ms* direction helpers; macro.js reaches it only through
+// window.TwDirection. Own engine and files (tw_direction_v1.json /
+// tw_direction_history_v1.json), nothing shared with the Korean cards. A replay
+// is labelled 과거 재생 · 사전 예측 아님, and a past target is shown with its
+// actual move, never as today's forecast.
 const msTwSection = (D) => {
     const T = D.tw && D.tw.schema_version === 'tw-direction-display-v1' ? D.tw : null;
     const H = D.twh && D.twh.schema_version === 'tw-direction-history-v1' ? D.twh : null;
@@ -1934,7 +1934,7 @@ const msTwSection = (D) => {
     <div class="ms-flow">${msFlowRow('🇺🇸 미국 장 마감', '06:00 KST', '🇹🇼 다음 대만 장', '시가·종가 방향 · 10:00 KST 개장 전 확정')}</div>
     <section class="fin-block fin-block-wide">
         <div class="ms-dir-section-head"><h2>가권지수·TSMC 다음 거래일 방향</h2><span class="ms-dir-badge ${badge[1]}">${badge[0]}</span></div>
-        <p class="fin-lead">미국 전일 장(필라델피아 반도체·S&amp;P 500·엔비디아·TSMC ADR)과 TSMC ADR 프리미엄, 그리고 대만 전일 등락으로 다음 대만 장 시가·종가가 전 거래일 종가보다 오를지 봅니다. 한국 카드와는 다른 모델이고 서로 더하지 않습니다. 매매 신호가 아닙니다.</p>
+        <p class="fin-lead">미국 전일 장(필라델피아 반도체·S&amp;P 500·엔비디아·TSMC ADR)과 TSMC ADR 프리미엄, 그리고 대만 전일 등락으로 다음 대만 장 시가·종가가 전 거래일 종가보다 오를지 봅니다. 한국판(시장 미시구조 탭)과는 다른 모델이고 서로 더하지 않습니다. 매매 신호가 아닙니다.</p>
         ${nx ? `<p class="fin-note ms-warn"><b>다음 전망 · ${finEsc(msDayLabel(nx.target_date))} 대만장</b> — ${finEsc(nx.note_ko || '')}</p>` : ''}
         ${L ? `<p class="fin-note">${finEsc(head)}</p>` : ''}
         <div class="ms-dir-grid">${mains.map(card).join('') || '<div class="ms-dir-empty">—</div>'}</div>
@@ -1967,6 +1967,20 @@ const msTwSection = (D) => {
         <p class="fin-note">이 동결 모델은 30~70% 구간에서 실제 상승 비율이 평균 예측보다 6~7%p 낮았습니다. 확률을 그대로 믿기보다 방향과 강약으로 읽으세요.</p></details>` : ''}
         <p class="fin-note">${(H.notes_ko || []).map(finEsc).join(' ')} 늘 상승 = 매일 '오른다'고만 했을 때의 적중률, Brier 기준 = 학습 기간 상승 비율을 확률로 쓴 경우(낮을수록 좋음). 휴장일은 ${finEsc((T && T.holiday_source) || 'TWSE 공식 휴장표')} 기준이며, 태풍 같은 임시 휴장은 다음 날 휴장으로 처리합니다. 모델 ${finEsc(String(H.model_id || '').slice(0, 7))}.</p>
     </section>` : ''}`;
+};
+
+// Fetched only when the Taiwan panel opens; one request per page load.
+let MS_TW_PROMISE = null;
+window.TwDirection = {
+    load: () => {
+        if (!MS_TW_PROMISE) {
+            MS_TW_PROMISE = Promise.all([msGet('tw_direction_v1.json'), msGet('tw_direction_history_v1.json')])
+                .then(([tw, twh]) => ({ tw, twh }))
+                .catch(() => { MS_TW_PROMISE = null; return null; });
+        }
+        return MS_TW_PROMISE;
+    },
+    html: (D) => msTwSection(D || {}),
 };
 
 // --- ③ US → KR 관찰 ----------------------------------------------------------
@@ -2006,7 +2020,6 @@ const msUsKr = (D) => {
     ${msKrUsSection(D)}
     ${msDirectionHistorySection(D)}
     ${msKrUsHistorySection(D)}
-    ${msTwSection(D)}
     ${observed ? `
     <h2 class="ms-predict-h">참고 · 현재 관찰되는 연결 (시험 자료)</h2>
     <section class="fin-block fin-block-wide">

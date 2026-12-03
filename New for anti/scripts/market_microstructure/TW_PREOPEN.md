@@ -13,7 +13,7 @@
 | `config/twse_holidays.json` | TWSE 공식 휴장표 스냅샷 2025-2027 (매 실행 공식 API로 재확인) |
 | `tests/test_tw_preopen.py` | 시점·누출·휴장·첫 기록 보존 계약 테스트 |
 | `.github/workflows/tw_direction_preopen.yml` | 실행 워크플로 (예약 작업이 07:05 KST에 dispatch) |
-| `New for anti/public/data/tw_direction_v1.json` | 화면 카드 |
+| `New for anti/public/data/tw_direction_v1.json` | 화면 카드 (금융 › 매크로 모니터 › 대만 패널 맨 위; 그리는 코드는 `market-microstructure.js`의 `window.TwDirection`, `macro.js`가 TWN일 때만 지연 로드) |
 | `New for anti/public/data/tw_direction_history_v1.json` | 예측 vs 실제 누적 |
 | `data/forecasts/tw_direction/<T>/<model16>/first.json` | 대상일별 첫 실시간 기록 (한 번만 쓰고 덮어쓰지 않음) |
 
