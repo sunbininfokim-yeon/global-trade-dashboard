@@ -1,14 +1,14 @@
 {
   "schema_version": "macro-monitor-v1",
   "engine_version": "0.31.0",
-  "generated_at": "2026-12-02T15:46:21Z",
+  "generated_at": "2026-12-03T20:17:46Z",
   "source": {
     "kind": "hybrid_live",
     "quality": "partial_live",
     "live_ok": 75,
     "live_fail": 3,
     "note": "실데이터 오버레이 75건: Yahoo + Worker FRED latest + BOK + Wikipedia 신용등급 + QRA 엔진. ISM PMI·CDS 스킵. FedWatch는 CME 사이트 스크래핑 금지(ToS/IP 차단) — FF 선물 정산가 기반 자체 스코어링 예정. KOSIS 미사용. BOJ는 Time-Series Search CSV 매핑 예정.",
-    "fetched_at": "2026-12-02T15:46:21Z",
+    "fetched_at": "2026-12-03T20:17:46Z",
     "backends": [
       "yahoo_chart",
       "fred_worker_latest",
@@ -1939,21 +1939,21 @@
           "id": "bond_10y",
           "category": "rates",
           "label_ko": "10년물 국채",
-          "display": "4.93%",
+          "display": "5.06%",
           "data_status": "live"
         },
         {
           "id": "dxy",
           "category": "fx",
           "label_ko": "달러지수(DXY)",
-          "display": "104.8",
+          "display": "105.1",
           "data_status": "live"
         },
         {
           "id": "spx",
           "category": "equity",
           "label_ko": "S&P 500",
-          "display": "7,393",
+          "display": "7,399",
           "data_status": "live"
         },
         {
@@ -1977,7 +1977,7 @@
             "id": "net_liquidity",
             "label_ko": "순유동성",
             "display": "5.8T",
-            "value": 5.829436,
+            "value": 5.829066,
             "unit": "tn_usd",
             "change_1m_pct": 1.0,
             "change_1y_pct": 1.66,
@@ -2040,13 +2040,13 @@
             "id": "on_rrp",
             "label_ko": "역레포(ON RRP)",
             "display": "0.45B",
-            "value": 0.57,
+            "value": 0.94,
             "unit": "bn_usd",
             "change_1m_pct": -79.08,
             "change_1y_pct": 48.79,
-            "asof": "2026-12-01",
+            "asof": "2026-12-03",
             "note_ko": "잔고 감소 → 시중 유동성 증가 해석",
-            "observed_at": "2026-12-01",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "fred_worker:RRPONTTLD",
             "data_status": "live_latest",
@@ -2549,9 +2549,9 @@
             "unit": "%",
             "change_1m_pct": -0.67,
             "change_1y_pct": 1.15,
-            "asof": "2026-12-01",
+            "asof": "2026-12-02",
             "note_ko": null,
-            "observed_at": "2026-12-01",
+            "observed_at": "2026-12-02",
             "retrieved_at": null,
             "source": "fred_worker:EFFR",
             "data_status": "live_latest",
@@ -2576,14 +2576,14 @@
           {
             "id": "sofr",
             "label_ko": "SOFR",
-            "display": "4.02%",
-            "value": 4.02,
+            "display": "3.99%",
+            "value": 3.99,
             "unit": "%",
             "change_1m_pct": -1.7,
             "change_1y_pct": 1.97,
-            "asof": "2026-12-01",
+            "asof": "2026-12-02",
             "note_ko": null,
-            "observed_at": "2026-12-01",
+            "observed_at": "2026-12-02",
             "retrieved_at": null,
             "source": "fred_worker:SOFR",
             "data_status": "live_latest",
@@ -2597,10 +2597,10 @@
             "unit": "%",
             "change_1m_pct": 0.42,
             "change_1y_pct": -0.21,
-            "asof": "2026-11-30",
+            "asof": "2026-12-01",
             "note_ko": "시장 수익률 (TB3MS/DGS3MO) — SOMA 보유와 별개",
             "chart_type": "line",
-            "observed_at": "2026-11-30",
+            "observed_at": "2026-12-01",
             "retrieved_at": null,
             "source": "fred_worker:DGS3MO",
             "data_status": "live_latest"
@@ -2608,15 +2608,15 @@
           {
             "id": "bond_2y",
             "label_ko": "2년물 국채",
-            "display": "4.74%",
-            "value": 4.74,
+            "display": "4.84%",
+            "value": 4.84,
             "unit": "%",
             "change_1m_pct": 1.39,
             "change_1y_pct": -0.08,
-            "asof": "2026-11-30",
+            "asof": "2026-12-01",
             "note_ko": null,
             "chart_type": "line",
-            "observed_at": "2026-11-30",
+            "observed_at": "2026-12-01",
             "retrieved_at": null,
             "source": "fred_worker:DGS2",
             "data_status": "live_latest"
@@ -2624,15 +2624,15 @@
           {
             "id": "bond_10y",
             "label_ko": "10년물 국채",
-            "display": "4.93%",
-            "value": 4.93,
+            "display": "5.06%",
+            "value": 5.06,
             "unit": "%",
             "change_1m_pct": 0.81,
             "change_1y_pct": 5.39,
-            "asof": "2026-11-30",
+            "asof": "2026-12-01",
             "note_ko": null,
             "chart_type": "line",
-            "observed_at": "2026-11-30",
+            "observed_at": "2026-12-01",
             "retrieved_at": null,
             "source": "fred_worker:DGS10",
             "data_status": "live"
@@ -2640,14 +2640,14 @@
           {
             "id": "tips_10y",
             "label_ko": "10년 실질금리",
-            "display": "2.78%",
-            "value": 2.78,
+            "display": "2.88%",
+            "value": 2.88,
             "unit": "%",
             "change_1m_pct": -1.02,
             "change_1y_pct": -6.26,
-            "asof": "2026-11-30",
+            "asof": "2026-12-01",
             "note_ko": "10Y TIPS — 밸류에이션 핵심 변수",
-            "observed_at": "2026-11-30",
+            "observed_at": "2026-12-01",
             "retrieved_at": null,
             "source": "fred_worker:DFII10",
             "data_status": "live_latest",
@@ -2657,13 +2657,13 @@
             "id": "spread_10y3m",
             "label_ko": "10Y−3M 스프레드",
             "display": "+1bp",
-            "value": 0.61,
+            "value": 0.74,
             "unit": "bp",
             "change_1m_pct": 0.18,
             "change_1y_pct": -23.34,
-            "asof": "2026-11-30",
+            "asof": "2026-12-02",
             "note_ko": null,
-            "observed_at": "2026-11-30",
+            "observed_at": "2026-12-02",
             "retrieved_at": null,
             "source": "fred_worker:T10Y3M",
             "data_status": "live_latest",
@@ -2672,14 +2672,14 @@
           {
             "id": "spread_10y2y",
             "label_ko": "10Y−2Y 스프레드",
-            "display": "+19bp",
-            "value": 19.0,
+            "display": "+22bp",
+            "value": 22.0,
             "unit": "bp",
             "change_1m_pct": -3.02,
             "change_1y_pct": 68.24,
-            "asof": "2026-11-30",
+            "asof": "2026-12-01",
             "note_ko": null,
-            "observed_at": "2026-11-30",
+            "observed_at": "2026-12-01",
             "retrieved_at": null,
             "source": "derived:live",
             "data_status": "live_latest",
@@ -2711,15 +2711,15 @@
           {
             "id": "hy_oas",
             "label_ko": "High Yield OAS",
-            "display": "+4bp",
-            "value": 3.51,
+            "display": "+3bp",
+            "value": 3.48,
             "unit": "bp",
             "change_1m_pct": -4.39,
             "change_1y_pct": 13.71,
-            "asof": "2026-12-01",
+            "asof": "2026-12-02",
             "note_ko": "투기등급(High Yield) 회사채 옵션조정 스프레드",
             "chart_type": "line",
-            "observed_at": "2026-12-01",
+            "observed_at": "2026-12-02",
             "retrieved_at": null,
             "source": "fred_worker:BAMLH0A0HYM2",
             "data_status": "live_latest"
@@ -2799,14 +2799,14 @@
           {
             "id": "dxy",
             "label_ko": "달러지수(DXY)",
-            "display": "104.8",
-            "value": 104.758003,
+            "display": "105.1",
+            "value": 105.068001,
             "unit": "index",
             "change_1m_pct": 1.09,
             "change_1y_pct": -7.94,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": null,
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:DX-Y.NYB",
             "data_status": "live",
@@ -2815,14 +2815,14 @@
           {
             "id": "eurusd",
             "label_ko": "EUR/USD",
-            "display": "1.086",
-            "value": 1.085658,
+            "display": "1.082",
+            "value": 1.081666,
             "unit": "FX",
             "change_1m_pct": 0.3,
             "change_1y_pct": -2.29,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "DXY 비중 ~57.6% · 달러 강약의 핵심",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:EURUSD=X",
             "data_status": "live",
@@ -2831,14 +2831,14 @@
           {
             "id": "usdjpy",
             "label_ko": "USD/JPY",
-            "display": "160.9",
-            "value": 160.860001,
+            "display": "160.8",
+            "value": 160.794006,
             "unit": "FX",
             "change_1m_pct": -0.35,
             "change_1y_pct": 8.17,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": null,
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:USDJPY=X",
             "data_status": "live",
@@ -2849,15 +2849,15 @@
           {
             "id": "spx",
             "label_ko": "S&P 500",
-            "display": "7,393",
-            "value": 7393.100098,
+            "display": "7,399",
+            "value": 7398.740234,
             "unit": "index",
             "change_1m_pct": 5.04,
             "change_1y_pct": 10.73,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": null,
             "chart_type": "line",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:^GSPC",
             "data_status": "live"
@@ -2865,15 +2865,15 @@
           {
             "id": "ndx",
             "label_ko": "NASDAQ 100",
-            "display": "27,279",
-            "value": 27279.144531,
+            "display": "27,606",
+            "value": 27605.632812,
             "unit": "index",
             "change_1m_pct": -7.35,
             "change_1y_pct": 4.42,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": null,
             "chart_type": "line",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:^NDX",
             "data_status": "live"
@@ -2881,15 +2881,15 @@
           {
             "id": "rut",
             "label_ko": "Russell 2000",
-            "display": "2,772",
-            "value": 2772.374512,
+            "display": "2,774",
+            "value": 2773.752686,
             "unit": "index",
             "change_1m_pct": 6.17,
             "change_1y_pct": 9.26,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "금리·유동성 민감도 높음",
             "chart_type": "line",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:^RUT",
             "data_status": "live"
@@ -2897,15 +2897,15 @@
           {
             "id": "vix",
             "label_ko": "VIX",
-            "display": "19.5",
-            "value": 19.530001,
+            "display": "19.0",
+            "value": 18.950001,
             "unit": "index",
             "change_1m_pct": -15.64,
             "change_1y_pct": -38.68,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": null,
             "chart_type": "line",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:^VIX",
             "data_status": "live"
@@ -3039,15 +3039,15 @@
           {
             "id": "initial_claims",
             "label_ko": "주간 신규실업수당",
-            "display": "189K",
-            "value": 189.0,
+            "display": "181K",
+            "value": 181.0,
             "unit": "k",
             "change_1m_pct": -0.4,
             "change_1y_pct": 2.11,
-            "asof": "2026-11-21",
+            "asof": "2026-11-28",
             "note_ko": "주간 해고 속도. ~200–250k 부근이 흔히 “안정”으로 읽히는 구간(추세는 변함).",
             "analog_ko": "미국 전용. 타국 실업률보다 고빈도 선행에 가깝다.",
-            "observed_at": "2026-11-21",
+            "observed_at": "2026-11-28",
             "retrieved_at": null,
             "source": "fred_worker:ICSA",
             "data_status": "live_latest",
@@ -3379,15 +3379,15 @@
           {
             "id": "bei_10y",
             "label_ko": "10년 BEI",
-            "display": "2.15%",
-            "value": 2.15,
+            "display": "2.16%",
+            "value": 2.16,
             "unit": "%",
             "change_1m_pct": -1.14,
             "change_1y_pct": -11.66,
-            "asof": "2026-11-30",
+            "asof": "2026-12-02",
             "note_ko": null,
             "chart_type": "line",
-            "observed_at": "2026-11-30",
+            "observed_at": "2026-12-02",
             "retrieved_at": null,
             "source": "fred_worker:T10YIE",
             "data_status": "live_latest"
@@ -9273,11 +9273,11 @@
           "label_ko": "역레포(ON RRP)",
           "unit": "bn_usd",
           "format": "bn0",
-          "value": 0.57,
+          "value": 0.94,
           "display": "+1B",
           "change_1m_pct": -79.08,
           "change_1y_pct": 48.79,
-          "asof": "2026-12-01",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -9402,7 +9402,7 @@
                 158.250967,
                 166.740794,
                 169.654905,
-                0.57
+                0.94
               ],
               "real_points_from_end": 1
             },
@@ -9649,7 +9649,7 @@
                 158.250967,
                 166.740794,
                 169.654905,
-                0.57
+                0.94
               ],
               "real_points_from_end": 1
             }
@@ -9659,7 +9659,7 @@
           "note_ko": "잔고 감소 → 시중 유동성 증가 해석",
           "fred_hint": "RRPONTTLD",
           "data_status": "live_latest",
-          "observed_at": "2026-12-01",
+          "observed_at": "2026-12-03",
           "retrieved_at": null,
           "display_chip": "0.45B",
           "news_official": [
@@ -14017,7 +14017,7 @@
           "display": "3.89%",
           "change_1m_pct": -0.67,
           "change_1y_pct": 1.15,
-          "asof": "2026-12-01",
+          "asof": "2026-12-02",
           "history": {
             "5y": {
               "dates": [
@@ -14398,7 +14398,7 @@
           "quality": "live_latest",
           "fred_hint": "EFFR",
           "data_status": "live_latest",
-          "observed_at": "2026-12-01",
+          "observed_at": "2026-12-02",
           "retrieved_at": null,
           "news_official": [
             {
@@ -16473,7 +16473,7 @@
           "display": "4.32%",
           "change_1m_pct": 0.42,
           "change_1y_pct": -0.21,
-          "asof": "2026-11-30",
+          "asof": "2026-12-01",
           "history": {
             "5y": {
               "dates": [
@@ -16857,7 +16857,7 @@
           "refresh_tier": "market_daily",
           "chart_type": "line",
           "data_status": "live_latest",
-          "observed_at": "2026-11-30",
+          "observed_at": "2026-12-01",
           "retrieved_at": null,
           "news_official": [
             {
@@ -16933,11 +16933,11 @@
           "label_ko": "2년물 국채",
           "unit": "%",
           "format": "pct2",
-          "value": 4.74,
-          "display": "4.74%",
+          "value": 4.84,
+          "display": "4.84%",
           "change_1m_pct": 1.39,
           "change_1y_pct": -0.08,
-          "asof": "2026-11-30",
+          "asof": "2026-12-01",
           "history": {
             "5y": {
               "dates": [
@@ -17062,7 +17062,7 @@
                 3.917715,
                 4.023551,
                 4.043626,
-                4.74
+                4.84
               ],
               "real_points_from_end": 1
             },
@@ -17309,7 +17309,7 @@
                 3.917715,
                 4.023551,
                 4.043626,
-                4.74
+                4.84
               ],
               "real_points_from_end": 1
             }
@@ -17320,7 +17320,7 @@
           "refresh_tier": "market_daily",
           "chart_type": "line",
           "data_status": "live_latest",
-          "observed_at": "2026-11-30",
+          "observed_at": "2026-12-01",
           "retrieved_at": null,
           "news_official": [
             {
@@ -17396,11 +17396,11 @@
           "label_ko": "10년물 국채",
           "unit": "%",
           "format": "pct2",
-          "value": 4.93,
-          "display": "4.93%",
+          "value": 5.06,
+          "display": "5.06%",
           "change_1m_pct": 0.81,
           "change_1y_pct": 5.39,
-          "asof": "2026-11-30",
+          "asof": "2026-12-01",
           "history": {
             "5y": {
               "dates": [
@@ -17463,7 +17463,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-01"
               ],
               "values": [
                 1.782,
@@ -17525,7 +17525,7 @@
                 5.293,
                 4.929,
                 4.923,
-                4.93
+                5.06
               ],
               "real_points_from_end": 1
             },
@@ -17650,7 +17650,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-01"
               ],
               "values": [
                 2.451,
@@ -17772,7 +17772,7 @@
                 5.293,
                 4.929,
                 4.923,
-                4.93
+                5.06
               ],
               "real_points_from_end": 1
             }
@@ -17783,7 +17783,7 @@
           "refresh_tier": "market_daily",
           "chart_type": "line",
           "data_status": "live",
-          "observed_at": "2026-11-30",
+          "observed_at": "2026-12-01",
           "retrieved_at": null,
           "panels": [
             {
@@ -18071,11 +18071,11 @@
           "label_ko": "10년 실질금리",
           "unit": "%",
           "format": "pct2",
-          "value": 2.78,
-          "display": "2.78%",
+          "value": 2.88,
+          "display": "2.88%",
           "change_1m_pct": -1.02,
           "change_1y_pct": -6.26,
-          "asof": "2026-11-30",
+          "asof": "2026-12-01",
           "history": {
             "5y": {
               "dates": [
@@ -18200,7 +18200,7 @@
                 2.11703,
                 2.08815,
                 2.071034,
-                2.78
+                2.88
               ],
               "real_points_from_end": 1
             },
@@ -18447,7 +18447,7 @@
                 2.11703,
                 2.08815,
                 2.071034,
-                2.78
+                2.88
               ],
               "real_points_from_end": 1
             }
@@ -18456,7 +18456,7 @@
           "quality": "live_latest",
           "note_ko": "10Y TIPS — 밸류에이션 핵심 변수",
           "data_status": "live_latest",
-          "observed_at": "2026-11-30",
+          "observed_at": "2026-12-01",
           "retrieved_at": null,
           "news_official": [
             {
@@ -18511,11 +18511,11 @@
           "label_ko": "10Y−3M 스프레드",
           "unit": "bp",
           "format": "bp0",
-          "value": 0.61,
+          "value": 0.74,
           "display": "+1bp",
           "change_1m_pct": 0.18,
           "change_1y_pct": -23.34,
-          "asof": "2026-11-30",
+          "asof": "2026-12-02",
           "history": {
             "5y": {
               "dates": [
@@ -18640,7 +18640,7 @@
                 -50.012241,
                 -51.466167,
                 -44.919126,
-                0.61
+                0.74
               ],
               "real_points_from_end": 1
             },
@@ -18887,7 +18887,7 @@
                 -50.012241,
                 -51.466167,
                 -44.919126,
-                0.61
+                0.74
               ],
               "real_points_from_end": 1
             }
@@ -18895,7 +18895,7 @@
           "source": "fred_worker:T10Y3M",
           "quality": "live_latest",
           "data_status": "live_latest",
-          "observed_at": "2026-11-30",
+          "observed_at": "2026-12-02",
           "retrieved_at": null,
           "news_official": [
             {
@@ -18914,11 +18914,11 @@
           "label_ko": "High Yield OAS",
           "unit": "bp",
           "format": "bp0",
-          "value": 3.51,
-          "display": "+4bp",
+          "value": 3.48,
+          "display": "+3bp",
           "change_1m_pct": -4.39,
           "change_1y_pct": 13.71,
-          "asof": "2026-12-01",
+          "asof": "2026-12-02",
           "history": {
             "5y": {
               "dates": [
@@ -19043,7 +19043,7 @@
                 299.314012,
                 314.089936,
                 324.227344,
-                3.51
+                3.48
               ],
               "real_points_from_end": 1
             },
@@ -19290,7 +19290,7 @@
                 299.314012,
                 314.089936,
                 324.227344,
-                3.51
+                3.48
               ],
               "real_points_from_end": 1
             }
@@ -19302,7 +19302,7 @@
           "refresh_tier": "market_daily",
           "chart_type": "line",
           "data_status": "live_latest",
-          "observed_at": "2026-12-01",
+          "observed_at": "2026-12-02",
           "retrieved_at": null,
           "news_official": [
             {
@@ -19336,11 +19336,11 @@
           "label_ko": "SOFR",
           "unit": "%",
           "format": "pct2",
-          "value": 4.02,
-          "display": "4.02%",
+          "value": 3.99,
+          "display": "3.99%",
           "change_1m_pct": -1.7,
           "change_1y_pct": 1.97,
-          "asof": "2026-12-01",
+          "asof": "2026-12-02",
           "history": {
             "5y": {
               "dates": [
@@ -19465,7 +19465,7 @@
                 4.304158,
                 4.305168,
                 4.384494,
-                4.02
+                3.99
               ],
               "real_points_from_end": 1
             },
@@ -19712,7 +19712,7 @@
                 4.304158,
                 4.305168,
                 4.384494,
-                4.02
+                3.99
               ],
               "real_points_from_end": 1
             }
@@ -19720,7 +19720,7 @@
           "source": "fred_worker:SOFR",
           "quality": "live_latest",
           "data_status": "live_latest",
-          "observed_at": "2026-12-01",
+          "observed_at": "2026-12-02",
           "retrieved_at": null,
           "news_official": [
             {
@@ -19805,11 +19805,11 @@
           "label_ko": "달러지수(DXY)",
           "unit": "index",
           "format": "number1",
-          "value": 104.758003,
-          "display": "104.8",
+          "value": 105.068001,
+          "display": "105.1",
           "change_1m_pct": 1.09,
           "change_1y_pct": -7.94,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -19872,7 +19872,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 96.540001,
@@ -19934,7 +19934,7 @@
                 101.449997,
                 101.879997,
                 104.389999,
-                104.758003
+                105.068001
               ]
             },
             "10y": {
@@ -20058,7 +20058,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 99.510002,
@@ -20180,14 +20180,14 @@
                 101.449997,
                 101.879997,
                 104.389999,
-                104.758003
+                105.068001
               ]
             }
           },
           "source": "yahoo:DX-Y.NYB",
           "quality": "live",
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null,
           "news_official": [],
           "news_press": [
@@ -20255,11 +20255,11 @@
           "label_ko": "EUR/USD",
           "unit": "FX",
           "format": "fx",
-          "value": 1.085658,
-          "display": "1.086",
+          "value": 1.081666,
+          "display": "1.082",
           "change_1m_pct": 0.3,
           "change_1y_pct": -2.29,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -20322,7 +20322,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 1.115237,
@@ -20384,7 +20384,7 @@
                 1.120699,
                 1.120699,
                 1.093326,
-                1.085658
+                1.081666
               ]
             },
             "10y": {
@@ -20508,7 +20508,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 1.070859,
@@ -20630,7 +20630,7 @@
                 1.120699,
                 1.120699,
                 1.093326,
-                1.085658
+                1.081666
               ]
             }
           },
@@ -20638,7 +20638,7 @@
           "quality": "live",
           "note_ko": "DXY 비중 ~57.6% · 달러 강약의 핵심",
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null,
           "news_official": [],
           "news_press": [
@@ -20706,11 +20706,11 @@
           "label_ko": "USD/JPY",
           "unit": "FX",
           "format": "fx",
-          "value": 160.860001,
-          "display": "160.9",
+          "value": 160.794006,
+          "display": "160.8",
           "change_1m_pct": -0.35,
           "change_1y_pct": 8.17,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -20773,7 +20773,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 115.262001,
@@ -20835,7 +20835,7 @@
                 157.574997,
                 157.574997,
                 159.561005,
-                160.860001
+                160.794006
               ]
             },
             "10y": {
@@ -20959,7 +20959,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 113.650002,
@@ -21081,14 +21081,14 @@
                 157.574997,
                 157.574997,
                 159.561005,
-                160.860001
+                160.794006
               ]
             }
           },
           "source": "yahoo:USDJPY=X",
           "quality": "live",
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null,
           "news_official": [],
           "news_press": [
@@ -21156,11 +21156,11 @@
           "label_ko": "S&P 500",
           "unit": "index",
           "format": "number0",
-          "value": 7393.100098,
-          "display": "7,393",
+          "value": 7398.740234,
+          "display": "7,399",
           "change_1m_pct": 5.04,
           "change_1y_pct": 10.73,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -21223,7 +21223,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 4515.549805,
@@ -21285,7 +21285,7 @@
                 7651.540039,
                 7580.069824,
                 7344.72998,
-                7393.100098
+                7398.740234
               ],
               "ma5": [
                 4515.549805,
@@ -21347,7 +21347,7 @@
                 7581.364063,
                 7581.366016,
                 7550.440039,
-                7531.116016
+                7532.244043
               ]
             },
             "10y": {
@@ -21471,7 +21471,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 2278.870117,
@@ -21593,7 +21593,7 @@
                 7651.540039,
                 7580.069824,
                 7344.72998,
-                7393.100098
+                7398.740234
               ],
               "ma5": [
                 2278.870117,
@@ -21715,7 +21715,7 @@
                 7581.364063,
                 7581.366016,
                 7550.440039,
-                7531.116016
+                7532.244043
               ]
             }
           },
@@ -21729,7 +21729,7 @@
             ]
           },
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null,
           "news_official": [],
           "news_press": [
@@ -21797,11 +21797,11 @@
           "label_ko": "NASDAQ 100",
           "unit": "index",
           "format": "number0",
-          "value": 27279.144531,
-          "display": "27,279",
+          "value": 27605.632812,
+          "display": "27,606",
           "change_1m_pct": -7.35,
           "change_1y_pct": 4.42,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -21864,7 +21864,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 14930.049805,
@@ -21926,7 +21926,7 @@
                 30408.5,
                 28384.849609,
                 27065.429688,
-                27279.144531
+                27605.632812
               ],
               "ma5": [
                 14930.049805,
@@ -21988,7 +21988,7 @@
                 29749.839844,
                 29360.173828,
                 28717.989844,
-                28518.978906
+                28584.276562
               ]
             },
             "10y": {
@@ -22112,7 +22112,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 5116.77002,
@@ -22234,7 +22234,7 @@
                 30408.5,
                 28384.849609,
                 27065.429688,
-                27279.144531
+                27605.632812
               ],
               "ma5": [
                 5116.77002,
@@ -22356,7 +22356,7 @@
                 29749.839844,
                 29360.173828,
                 28717.989844,
-                28518.978906
+                28584.276562
               ]
             }
           },
@@ -22370,7 +22370,7 @@
             ]
           },
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null,
           "news_official": [],
           "news_press": [
@@ -22438,11 +22438,11 @@
           "label_ko": "Russell 2000",
           "unit": "index",
           "format": "number0",
-          "value": 2772.374512,
-          "display": "2,772",
+          "value": 2773.752686,
+          "display": "2,774",
           "change_1m_pct": 6.17,
           "change_1y_pct": 9.26,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -22505,7 +22505,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 2028.449951,
@@ -22567,7 +22567,7 @@
                 2796.860107,
                 2811.840088,
                 2751.26001,
-                2772.374512
+                2773.752686
               ],
               "ma5": [
                 2028.449951,
@@ -22629,7 +22629,7 @@
                 2925.67207,
                 2904.17207,
                 2849.550049,
-                2817.756934
+                2818.032568
               ]
             },
             "10y": {
@@ -22753,7 +22753,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 1361.819946,
@@ -22875,7 +22875,7 @@
                 2796.860107,
                 2811.840088,
                 2751.26001,
-                2772.374512
+                2773.752686
               ],
               "ma5": [
                 1361.819946,
@@ -22997,7 +22997,7 @@
                 2925.67207,
                 2904.17207,
                 2849.550049,
-                2817.756934
+                2818.032568
               ]
             }
           },
@@ -23012,7 +23012,7 @@
             ]
           },
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null,
           "news_official": [],
           "news_press": [
@@ -23073,11 +23073,11 @@
           "label_ko": "VIX",
           "unit": "index",
           "format": "number1",
-          "value": 19.530001,
-          "display": "19.5",
+          "value": 18.950001,
+          "display": "19.0",
           "change_1m_pct": -15.64,
           "change_1y_pct": -38.68,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -23140,7 +23140,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 24.83,
@@ -23202,7 +23202,7 @@
                 16.34,
                 19.42,
                 21.959999,
-                19.530001
+                18.950001
               ],
               "ma5": [
                 24.83,
@@ -23264,7 +23264,7 @@
                 15.804,
                 16.624,
                 17.726,
-                18.434
+                18.318
               ]
             },
             "10y": {
@@ -23388,7 +23388,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 11.99,
@@ -23510,7 +23510,7 @@
                 16.34,
                 19.42,
                 21.959999,
-                19.530001
+                18.950001
               ],
               "ma5": [
                 11.99,
@@ -23632,7 +23632,7 @@
                 15.804,
                 16.624,
                 17.726,
-                18.434
+                18.318
               ]
             }
           },
@@ -23641,7 +23641,7 @@
           "refresh_tier": "market_intraday",
           "chart_type": "line",
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null,
           "news_official": [],
           "news_press": [
@@ -26270,11 +26270,11 @@
           "label_ko": "주간 신규실업수당",
           "unit": "k",
           "format": "k0",
-          "value": 189.0,
-          "display": "189K",
+          "value": 181.0,
+          "display": "181K",
           "change_1m_pct": -0.4,
           "change_1y_pct": 2.11,
-          "asof": "2026-11-21",
+          "asof": "2026-11-28",
           "history": {
             "5y": {
               "dates": [
@@ -26399,7 +26399,7 @@
                 230.273784,
                 226.150011,
                 228.918621,
-                189.0
+                181.0
               ],
               "real_points_from_end": 1
             },
@@ -26646,7 +26646,7 @@
                 230.273784,
                 226.150011,
                 228.918621,
-                189.0
+                181.0
               ],
               "real_points_from_end": 1
             }
@@ -26656,7 +26656,7 @@
           "note_ko": "주간 해고 속도. ~200–250k 부근이 흔히 “안정”으로 읽히는 구간(추세는 변함).",
           "analog_ko": "미국 전용. 타국 실업률보다 고빈도 선행에 가깝다.",
           "data_status": "live_latest",
-          "observed_at": "2026-11-21",
+          "observed_at": "2026-11-28",
           "retrieved_at": null,
           "news_official": [
             {
@@ -31968,11 +31968,11 @@
           "label_ko": "10년 BEI",
           "unit": "%",
           "format": "pct2",
-          "value": 2.15,
-          "display": "2.15%",
+          "value": 2.16,
+          "display": "2.16%",
           "change_1m_pct": -1.14,
           "change_1y_pct": -11.66,
-          "asof": "2026-11-30",
+          "asof": "2026-12-02",
           "history": {
             "5y": {
               "dates": [
@@ -32097,7 +32097,7 @@
                 2.409851,
                 2.377952,
                 2.306246,
-                2.15
+                2.16
               ],
               "real_points_from_end": 1
             },
@@ -32344,7 +32344,7 @@
                 2.409851,
                 2.377952,
                 2.306246,
-                2.15
+                2.16
               ],
               "real_points_from_end": 1
             }
@@ -32362,7 +32362,7 @@
           ],
           "news": null,
           "data_status": "live_latest",
-          "observed_at": "2026-11-30",
+          "observed_at": "2026-12-02",
           "retrieved_at": null,
           "news_official": [
             {
@@ -34297,7 +34297,7 @@
           "label_ko": "순유동성",
           "unit": "tn_usd",
           "format": "tn1",
-          "value": 5.829436,
+          "value": 5.829066,
           "display": "5.8T",
           "change_1m_pct": 1.0,
           "change_1y_pct": 1.66,
@@ -34426,7 +34426,7 @@
                 5.714825,
                 5.620697,
                 5.633681,
-                5.829436
+                5.829066
               ],
               "real_points_from_end": 1
             },
@@ -34673,7 +34673,7 @@
                 5.714825,
                 5.620697,
                 5.633681,
-                5.829436
+                5.829066
               ],
               "real_points_from_end": 1
             }
@@ -34740,11 +34740,11 @@
           "label_ko": "10Y−2Y 스프레드",
           "unit": "bp",
           "format": "bp0",
-          "value": 19.0,
-          "display": "+19bp",
+          "value": 22.0,
+          "display": "+22bp",
           "change_1m_pct": -3.02,
           "change_1y_pct": 68.24,
-          "asof": "2026-11-30",
+          "asof": "2026-12-01",
           "history": {
             "5y": {
               "dates": [
@@ -34869,7 +34869,7 @@
                 90.8159,
                 72.4037,
                 61.8665,
-                19.0
+                22.0
               ],
               "real_points_from_end": 1
             },
@@ -35116,7 +35116,7 @@
                 90.8159,
                 72.4037,
                 61.8665,
-                19.0
+                22.0
               ],
               "real_points_from_end": 1
             }
@@ -35125,7 +35125,7 @@
           "quality": "live_latest",
           "derived": "(bond_10y - bond_2y) * 100",
           "data_status": "live_latest",
-          "observed_at": "2026-11-30",
+          "observed_at": "2026-12-01",
           "retrieved_at": null,
           "news_official": [
             {
@@ -71391,14 +71391,14 @@
           "id": "usdkrw",
           "category": "fx",
           "label_ko": "USD/KRW",
-          "display": "1,326.2",
+          "display": "1,321.3",
           "data_status": "live"
         },
         {
           "id": "kospi",
           "category": "equity",
           "label_ko": "KOSPI",
-          "display": "5,285",
+          "display": "5,518",
           "data_status": "live"
         },
         {
@@ -71829,14 +71829,14 @@
           {
             "id": "usdkrw",
             "label_ko": "USD/KRW",
-            "display": "1,326.2",
-            "value": 1326.2,
+            "display": "1,321.3",
+            "value": 1321.3,
             "unit": "FX",
             "change_1m_pct": 2.29,
             "change_1y_pct": -9.08,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "1400원 등 임계점 · 개입·자본이탈",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "bok:ecos_keystat",
             "data_status": "live",
@@ -71912,15 +71912,15 @@
           {
             "id": "kospi",
             "label_ko": "KOSPI",
-            "display": "5,285",
-            "value": 5284.58,
+            "display": "5,518",
+            "value": 5518.27,
             "unit": "index",
             "change_1m_pct": 1.33,
             "change_1y_pct": -2.03,
-            "asof": "2026-12-01",
+            "asof": "2026-12-03",
             "note_ko": null,
             "chart_type": "line",
-            "observed_at": "2026-12-01",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "bok:ecos_keystat",
             "data_status": "live"
@@ -71928,14 +71928,14 @@
           {
             "id": "kosdaq",
             "label_ko": "KOSDAQ",
-            "display": "732",
-            "value": 731.72,
+            "display": "756",
+            "value": 756.13,
             "unit": "index",
             "change_1m_pct": -0.72,
             "change_1y_pct": -13.48,
-            "asof": "2026-12-01",
+            "asof": "2026-12-03",
             "note_ko": null,
-            "observed_at": "2026-12-01",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "bok:ecos_keystat",
             "data_status": "live_latest",
@@ -85825,11 +85825,11 @@
           "label_ko": "USD/KRW",
           "unit": "FX",
           "format": "fx",
-          "value": 1326.2,
-          "display": "1,326.2",
+          "value": 1321.3,
+          "display": "1,321.3",
           "change_1m_pct": 2.29,
           "change_1y_pct": -9.08,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -85892,7 +85892,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 1207.709961,
@@ -85954,7 +85954,7 @@
                 1324.52002,
                 1324.52002,
                 1331.469971,
-                1326.2
+                1321.3
               ],
               "real_points_from_end": 1
             },
@@ -86079,7 +86079,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 1169.209961,
@@ -86201,7 +86201,7 @@
                 1324.52002,
                 1324.52002,
                 1331.469971,
-                1326.2
+                1321.3
               ],
               "real_points_from_end": 1
             }
@@ -86210,7 +86210,7 @@
           "quality": "live_latest",
           "note_ko": "1400원 등 임계점 · 개입·자본이탈",
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -86673,11 +86673,11 @@
           "label_ko": "KOSPI",
           "unit": "index",
           "format": "number0",
-          "value": 5284.58,
-          "display": "5,285",
+          "value": 5518.27,
+          "display": "5,518",
           "change_1m_pct": 1.33,
           "change_1y_pct": -2.03,
-          "asof": "2026-12-01",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -86740,7 +86740,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-01"
+                "2026-12-03"
               ],
               "values": [
                 2699.179932,
@@ -86801,8 +86801,8 @@
                 6838.040039,
                 5730.740234,
                 5221.169922,
-                5284.580078,
-                5284.58
+                5348.859863,
+                5518.27
               ],
               "ma5": [
                 2699.179932,
@@ -86863,8 +86863,8 @@
                 7441.228223,
                 6892.146191,
                 6241.084082,
-                5978.910059,
-                5684.678027
+                5991.766016,
+                5731.416016
               ],
               "real_points_from_end": 1
             },
@@ -86989,7 +86989,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-01"
+                "2026-12-03"
               ],
               "values": [
                 2091.639893,
@@ -87110,8 +87110,8 @@
                 6838.040039,
                 5730.740234,
                 5221.169922,
-                5284.580078,
-                5284.58
+                5348.859863,
+                5518.27
               ],
               "ma5": [
                 2091.639893,
@@ -87232,8 +87232,8 @@
                 7441.228223,
                 6892.146191,
                 6241.084082,
-                5978.910059,
-                5684.678027
+                5991.766016,
+                5731.416016
               ],
               "real_points_from_end": 1
             }
@@ -87248,7 +87248,7 @@
             ]
           },
           "data_status": "live",
-          "observed_at": "2026-12-01",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -87257,11 +87257,11 @@
           "label_ko": "KOSDAQ",
           "unit": "index",
           "format": "number0",
-          "value": 731.72,
-          "display": "732",
+          "value": 756.13,
+          "display": "756",
           "change_1m_pct": -0.72,
           "change_1y_pct": -13.48,
-          "asof": "2026-12-01",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -87386,7 +87386,7 @@
                 872.278169,
                 840.970694,
                 785.674247,
-                731.72
+                756.13
               ],
               "ma5": [
                 817.71661,
@@ -87695,7 +87695,7 @@
                 872.278169,
                 840.970694,
                 785.674247,
-                731.72
+                756.13
               ],
               "ma5": [
                 null,
@@ -87830,7 +87830,7 @@
             ]
           },
           "data_status": "live_latest",
-          "observed_at": "2026-12-01",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -99698,14 +99698,14 @@
           "id": "usdjpy",
           "category": "fx",
           "label_ko": "USD/JPY",
-          "display": "160.9",
+          "display": "160.8",
           "data_status": "live"
         },
         {
           "id": "nikkei",
           "category": "equity",
           "label_ko": "Nikkei 225",
-          "display": "60,633",
+          "display": "61,610",
           "data_status": "live"
         },
         {
@@ -100032,14 +100032,14 @@
           {
             "id": "usdjpy",
             "label_ko": "USD/JPY",
-            "display": "160.9",
-            "value": 160.860001,
+            "display": "160.8",
+            "value": 160.794006,
             "unit": "FX",
             "change_1m_pct": -0.23,
             "change_1y_pct": 7.06,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": null,
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:USDJPY=X",
             "data_status": "live",
@@ -100130,15 +100130,15 @@
           {
             "id": "nikkei",
             "label_ko": "Nikkei 225",
-            "display": "60,633",
-            "value": 60632.730469,
+            "display": "61,610",
+            "value": 61609.898438,
             "unit": "index",
             "change_1m_pct": 1.44,
             "change_1y_pct": -0.7,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": null,
             "chart_type": "line",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:^N225",
             "data_status": "live"
@@ -101607,11 +101607,11 @@
           "label_ko": "USD/JPY",
           "unit": "FX",
           "format": "fx",
-          "value": 160.860001,
-          "display": "160.9",
+          "value": 160.794006,
+          "display": "160.8",
           "change_1m_pct": -0.23,
           "change_1y_pct": 7.06,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -101674,7 +101674,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 115.262001,
@@ -101736,7 +101736,7 @@
                 157.574997,
                 157.574997,
                 159.561005,
-                160.860001
+                160.794006
               ]
             },
             "10y": {
@@ -101860,7 +101860,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 113.650002,
@@ -101982,14 +101982,14 @@
                 157.574997,
                 157.574997,
                 159.561005,
-                160.860001
+                160.794006
               ]
             }
           },
           "source": "yahoo:USDJPY=X",
           "quality": "live",
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -113417,11 +113417,11 @@
           "label_ko": "Nikkei 225",
           "unit": "index",
           "format": "number0",
-          "value": 60632.730469,
-          "display": "60,633",
+          "value": 61609.898438,
+          "display": "61,610",
           "change_1m_pct": 1.44,
           "change_1y_pct": -0.7,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -113484,7 +113484,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 26526.820312,
@@ -113545,8 +113545,8 @@
                 66753.71875,
                 63290.109375,
                 60070.75,
-                60355.851562,
-                60632.730469
+                60632.730469,
+                61609.898438
               ],
               "ma5": [
                 26526.820312,
@@ -113607,8 +113607,8 @@
                 66763.897656,
                 66156.019531,
                 64157.705469,
-                63356.471875,
-                62220.632031
+                63411.847656,
+                62471.441406
               ]
             },
             "10y": {
@@ -113732,7 +113732,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 19118.990234,
@@ -113853,8 +113853,8 @@
                 66753.71875,
                 63290.109375,
                 60070.75,
-                60355.851562,
-                60632.730469
+                60632.730469,
+                61609.898438
               ],
               "ma5": [
                 19118.990234,
@@ -113975,8 +113975,8 @@
                 66763.897656,
                 66156.019531,
                 64157.705469,
-                63356.471875,
-                62220.632031
+                63411.847656,
+                62471.441406
               ]
             }
           },
@@ -113990,7 +113990,7 @@
             ]
           },
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -124511,14 +124511,14 @@
           "id": "usdcny",
           "category": "fx",
           "label_ko": "USD/CNY 역내",
-          "display": "6.649",
+          "display": "6.660",
           "data_status": "live"
         },
         {
           "id": "sse_composite",
           "category": "equity",
           "label_ko": "상해종합 (A주)",
-          "display": "3,668",
+          "display": "3,664",
           "data_status": "live"
         },
         {
@@ -124944,14 +124944,14 @@
           {
             "id": "usdcny",
             "label_ko": "USD/CNY 역내",
-            "display": "6.649",
-            "value": 6.6495,
+            "display": "6.660",
+            "value": 6.6595,
             "unit": "FX",
             "change_1m_pct": -0.11,
             "change_1y_pct": -2.14,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "본토 · 일일 상하한",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:CNY=X",
             "data_status": "live",
@@ -125057,15 +125057,15 @@
           {
             "id": "sse_composite",
             "label_ko": "상해종합 (A주)",
-            "display": "3,668",
-            "value": 3667.755127,
+            "display": "3,664",
+            "value": 3664.021484,
             "unit": "index",
             "change_1m_pct": 3.48,
             "change_1y_pct": -3.69,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "역내 A주 종합. CNY·국내 투자자 중심. B주(달러/HKD)와 다름.",
             "analog_ko": "한국 코스피 종합과 비슷한 “역내 전체” 슬롯. 미국 SPX보다 잡음 큼.",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:000001.SS",
             "data_status": "live",
@@ -125090,15 +125090,15 @@
           {
             "id": "hscei",
             "label_ko": "HSCEI (H주)",
-            "display": "7,606",
-            "value": 7605.910156,
+            "display": "7,532",
+            "value": 7532.379883,
             "unit": "index",
             "change_1m_pct": -7.21,
             "change_1y_pct": -7.87,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "홍콩 상장 중국기업(H주). HKD·해외 규제. A주와 가격괴리(AH premium) 흔함.",
             "analog_ko": "ADR/해외상장 중국주. A주(CSI300)와 같은 회사여도 다른 시장.",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:^HSCE",
             "data_status": "live",
@@ -130629,11 +130629,11 @@
           "label_ko": "USD/CNY 역내",
           "unit": "FX",
           "format": "fx",
-          "value": 6.6495,
-          "display": "6.649",
+          "value": 6.6595,
+          "display": "6.660",
           "change_1m_pct": -0.11,
           "change_1y_pct": -2.14,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -130696,7 +130696,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 6.351,
@@ -130758,7 +130758,7 @@
                 6.661,
                 6.661,
                 6.664,
-                6.6495
+                6.6595
               ]
             },
             "10y": {
@@ -130882,7 +130882,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 6.8807,
@@ -131004,7 +131004,7 @@
                 6.661,
                 6.661,
                 6.664,
-                6.6495
+                6.6595
               ]
             }
           },
@@ -131012,7 +131012,7 @@
           "quality": "live",
           "note_ko": "본토 · 일일 상하한",
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -131870,11 +131870,11 @@
           "label_ko": "상해종합 (A주)",
           "unit": "index",
           "format": "number0",
-          "value": 3667.755127,
-          "display": "3,668",
+          "value": 3664.021484,
+          "display": "3,664",
           "change_1m_pct": 3.48,
           "change_1y_pct": -3.69,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -131937,7 +131937,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 3462.310059,
@@ -131998,8 +131998,8 @@
                 3842.195068,
                 3599.01709,
                 3674.491943,
-                3653.221924,
-                3667.755127
+                3667.754883,
+                3664.021484
               ],
               "ma5": [
                 3462.310059,
@@ -132060,8 +132060,8 @@
                 3964.744238,
                 3870.833838,
                 3786.852832,
-                3751.044824,
-                3687.33623
+                3753.951416,
+                3689.496094
               ]
             },
             "10y": {
@@ -132185,7 +132185,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 3241.73291,
@@ -132306,8 +132306,8 @@
                 3842.195068,
                 3599.01709,
                 3674.491943,
-                3653.221924,
-                3667.755127
+                3667.754883,
+                3664.021484
               ],
               "ma5": [
                 3241.73291,
@@ -132428,8 +132428,8 @@
                 3964.744238,
                 3870.833838,
                 3786.852832,
-                3751.044824,
-                3687.33623
+                3753.951416,
+                3689.496094
               ]
             }
           },
@@ -132443,7 +132443,7 @@
             ]
           },
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -132856,11 +132856,11 @@
           "label_ko": "HSCEI (H주)",
           "unit": "index",
           "format": "number0",
-          "value": 7605.910156,
-          "display": "7,606",
+          "value": 7532.379883,
+          "display": "7,532",
           "change_1m_pct": -7.21,
           "change_1y_pct": -7.87,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -132923,7 +132923,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 8023.930176,
@@ -132984,8 +132984,8 @@
                 8220.080078,
                 7862.220215,
                 7708.720215,
-                7676.589844,
-                7605.910156
+                7605.910156,
+                7532.379883
               ],
               "ma5": [
                 8023.930176,
@@ -133046,8 +133046,8 @@
                 8265.906055,
                 8153.186035,
                 8183.270117,
-                7996.158008,
-                7814.704102
+                7982.02207,
+                7785.862109
               ]
             },
             "10y": {
@@ -133171,7 +133171,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 10297.959961,
@@ -133292,8 +133292,8 @@
                 8220.080078,
                 7862.220215,
                 7708.720215,
-                7676.589844,
-                7605.910156
+                7605.910156,
+                7532.379883
               ],
               "ma5": [
                 10297.959961,
@@ -133414,8 +133414,8 @@
                 8265.906055,
                 8153.186035,
                 8183.270117,
-                7996.158008,
-                7814.704102
+                7982.02207,
+                7785.862109
               ]
             }
           },
@@ -133429,7 +133429,7 @@
             ]
           },
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -143912,14 +143912,14 @@
           "id": "eurusd",
           "category": "fx",
           "label_ko": "EUR/USD",
-          "display": "1.086",
+          "display": "1.082",
           "data_status": "live"
         },
         {
           "id": "dax40",
           "category": "equity",
           "label_ko": "DAX 40",
-          "display": "25,772",
+          "display": "25,813",
           "data_status": "live"
         },
         {
@@ -144220,14 +144220,14 @@
           {
             "id": "eurusd",
             "label_ko": "EUR/USD",
-            "display": "1.086",
-            "value": 1.085658,
+            "display": "1.082",
+            "value": 1.081666,
             "unit": "FX",
             "change_1m_pct": 0.44,
             "change_1y_pct": -1.91,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "DXY 비중 ~57.6% · 달러 강약의 핵심",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:EURUSD=X",
             "data_status": "live",
@@ -144284,14 +144284,14 @@
           {
             "id": "eurgbp",
             "label_ko": "EUR/GBP",
-            "display": "0.833",
-            "value": 0.83315,
+            "display": "0.834",
+            "value": 0.83375,
             "unit": "FX",
             "change_1m_pct": -1.42,
             "change_1y_pct": 3.7,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": null,
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:EURGBP=X",
             "data_status": "live",
@@ -144300,14 +144300,14 @@
           {
             "id": "eurjpy",
             "label_ko": "EUR/JPY",
-            "display": "174.6",
-            "value": 174.587006,
+            "display": "173.9",
+            "value": 173.889999,
             "unit": "FX",
             "change_1m_pct": -1.48,
             "change_1y_pct": -2.09,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": null,
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:EURJPY=X",
             "data_status": "live",
@@ -144318,14 +144318,14 @@
           {
             "id": "euro_stoxx50",
             "label_ko": "Euro Stoxx 50",
-            "display": "6,204",
-            "value": 6204.120117,
+            "display": "6,221",
+            "value": 6221.009766,
             "unit": "index",
             "change_1m_pct": 4.17,
             "change_1y_pct": 10.31,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "유로존 대형주 50 대표지수.",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:^STOXX50E",
             "data_status": "live",
@@ -144351,14 +144351,14 @@
           {
             "id": "dax40",
             "label_ko": "DAX 40",
-            "display": "25,772",
-            "value": 25772.130859,
+            "display": "25,813",
+            "value": 25812.679688,
             "unit": "index",
             "change_1m_pct": -1.19,
             "change_1y_pct": -19.65,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": null,
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:^GDAXI",
             "data_status": "live",
@@ -144367,14 +144367,14 @@
           {
             "id": "cac40",
             "label_ko": "CAC 40",
-            "display": "8,362",
-            "value": 8361.69043,
+            "display": "8,366",
+            "value": 8365.589844,
             "unit": "index",
             "change_1m_pct": 5.66,
             "change_1y_pct": 17.47,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "명품·중국 내수 상관",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:^FCHI",
             "data_status": "live",
@@ -144556,11 +144556,11 @@
           "label_ko": "EUR/USD",
           "unit": "FX",
           "format": "fx",
-          "value": 1.085658,
-          "display": "1.086",
+          "value": 1.081666,
+          "display": "1.082",
           "change_1m_pct": 0.44,
           "change_1y_pct": -1.91,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -144623,7 +144623,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 1.115237,
@@ -144685,7 +144685,7 @@
                 1.120699,
                 1.120699,
                 1.093326,
-                1.085658
+                1.081666
               ]
             },
             "10y": {
@@ -144809,7 +144809,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 1.070859,
@@ -144931,7 +144931,7 @@
                 1.120699,
                 1.120699,
                 1.093326,
-                1.085658
+                1.081666
               ]
             }
           },
@@ -144939,7 +144939,7 @@
           "quality": "live",
           "note_ko": "DXY 비중 ~57.6% · 달러 강약의 핵심",
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -145120,11 +145120,11 @@
           "label_ko": "EUR/JPY",
           "unit": "FX",
           "format": "fx",
-          "value": 174.587006,
-          "display": "174.6",
+          "value": 173.889999,
+          "display": "173.9",
           "change_1m_pct": -1.48,
           "change_1y_pct": -2.09,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -145187,7 +145187,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 128.537003,
@@ -145249,7 +145249,7 @@
                 176.610001,
                 176.610001,
                 174.451996,
-                174.587006
+                173.889999
               ]
             },
             "10y": {
@@ -145373,7 +145373,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 121.718002,
@@ -145495,14 +145495,14 @@
                 176.610001,
                 176.610001,
                 174.451996,
-                174.587006
+                173.889999
               ]
             }
           },
           "source": "yahoo:EURJPY=X",
           "quality": "live",
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -146083,11 +146083,11 @@
           "label_ko": "EUR/GBP",
           "unit": "FX",
           "format": "fx",
-          "value": 0.83315,
-          "display": "0.833",
+          "value": 0.83375,
+          "display": "0.834",
           "change_1m_pct": -1.42,
           "change_1y_pct": 3.7,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -146150,7 +146150,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 0.83201,
@@ -146212,7 +146212,7 @@
                 0.8368,
                 0.8368,
                 0.83479,
-                0.83315
+                0.83375
               ]
             },
             "10y": {
@@ -146336,7 +146336,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 0.85665,
@@ -146458,14 +146458,14 @@
                 0.8368,
                 0.8368,
                 0.83479,
-                0.83315
+                0.83375
               ]
             }
           },
           "source": "yahoo:EURGBP=X",
           "quality": "live",
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -155898,11 +155898,11 @@
           "label_ko": "Euro Stoxx 50",
           "unit": "index",
           "format": "number0",
-          "value": 6204.120117,
-          "display": "6,204",
+          "value": 6221.009766,
+          "display": "6,221",
           "change_1m_pct": 4.17,
           "change_1y_pct": 10.31,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -155965,7 +155965,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 3924.22998,
@@ -156026,8 +156026,8 @@
                 6269.02002,
                 6131.310059,
                 6092.089844,
-                6137.359863,
-                6204.120117
+                6210.589844,
+                6221.009766
               ],
               "ma5": [
                 3924.22998,
@@ -156088,8 +156088,8 @@
                 6285.163965,
                 6301.317969,
                 6254.117969,
-                6209.987988,
-                6166.779981
+                6224.633985,
+                6184.803907
               ]
             },
             "10y": {
@@ -156213,7 +156213,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 3319.610107,
@@ -156334,8 +156334,8 @@
                 6269.02002,
                 6131.310059,
                 6092.089844,
-                6137.359863,
-                6204.120117
+                6210.589844,
+                6221.009766
               ],
               "ma5": [
                 3319.610107,
@@ -156456,8 +156456,8 @@
                 6285.163965,
                 6301.317969,
                 6254.117969,
-                6209.987988,
-                6166.779981
+                6224.633985,
+                6184.803907
               ]
             }
           },
@@ -156470,7 +156470,7 @@
             ]
           },
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -156479,11 +156479,11 @@
           "label_ko": "DAX 40",
           "unit": "index",
           "format": "number0",
-          "value": 25772.130859,
-          "display": "25,772",
+          "value": 25812.679688,
+          "display": "25,813",
           "change_1m_pct": -1.19,
           "change_1y_pct": -19.65,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -156546,7 +156546,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 14461.019531,
@@ -156607,8 +156607,8 @@
                 25199.189453,
                 25818.210938,
                 25373.679688,
-                25558.800781,
-                25772.130859
+                25801.240234,
+                25812.679688
               ],
               "ma5": [
                 14461.019531,
@@ -156669,8 +156669,8 @@
                 25437.409766,
                 25580.112109,
                 25655.685938,
-                25641.598047,
-                25544.402344
+                25690.085938,
+                25601.0
               ]
             },
             "10y": {
@@ -156794,7 +156794,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 11834.410156,
@@ -156915,8 +156915,8 @@
                 25199.189453,
                 25818.210938,
                 25373.679688,
-                25558.800781,
-                25772.130859
+                25801.240234,
+                25812.679688
               ],
               "ma5": [
                 11834.410156,
@@ -157037,8 +157037,8 @@
                 25437.409766,
                 25580.112109,
                 25655.685938,
-                25641.598047,
-                25544.402344
+                25690.085938,
+                25601.0
               ]
             }
           },
@@ -157050,7 +157050,7 @@
             ]
           },
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -157059,11 +157059,11 @@
           "label_ko": "CAC 40",
           "unit": "index",
           "format": "number0",
-          "value": 8361.69043,
-          "display": "8,362",
+          "value": 8365.589844,
+          "display": "8,366",
           "change_1m_pct": 5.66,
           "change_1y_pct": 17.47,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -157126,7 +157126,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 6658.830078,
@@ -157187,8 +157187,8 @@
                 7964.509766,
                 7969.419922,
                 8150.109863,
-                8217.69043,
-                8361.69043
+                8359.089844,
+                8365.589844
               ],
               "ma5": [
                 6658.830078,
@@ -157249,8 +157249,8 @@
                 8279.195898,
                 8236.411914,
                 8185.63584,
-                8127.245996,
-                8132.684082
+                8155.525879,
+                8161.743848
               ]
             },
             "10y": {
@@ -157374,7 +157374,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 4858.580078,
@@ -157495,8 +157495,8 @@
                 7964.509766,
                 7969.419922,
                 8150.109863,
-                8217.69043,
-                8361.69043
+                8359.089844,
+                8365.589844
               ],
               "ma5": [
                 4858.580078,
@@ -157617,8 +157617,8 @@
                 8279.195898,
                 8236.411914,
                 8185.63584,
-                8127.245996,
-                8132.684082
+                8155.525879,
+                8161.743848
               ]
             }
           },
@@ -157631,7 +157631,7 @@
             ]
           },
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -164947,14 +164947,14 @@
           "id": "usdzar",
           "category": "fx",
           "label_ko": "USD/ZAR",
-          "display": "17.39",
+          "display": "17.38",
           "data_status": "live"
         },
         {
           "id": "jse_top40",
           "category": "equity",
           "label_ko": "JSE Top 40",
-          "display": "102,020",
+          "display": "101,850",
           "data_status": "live"
         },
         {
@@ -165158,14 +165158,14 @@
           {
             "id": "usdzar",
             "label_ko": "USD/ZAR",
-            "display": "17.39",
-            "value": 17.39188,
+            "display": "17.38",
+            "value": 17.3792,
             "unit": "FX",
             "change_1m_pct": 3.39,
             "change_1y_pct": 3.73,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "Risk-on/off 민감 · 약세→수입물가→금리압력",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:ZAR=X",
             "data_status": "live",
@@ -165257,14 +165257,14 @@
           {
             "id": "jse_top40",
             "label_ko": "JSE Top 40",
-            "display": "102,020",
-            "value": 102020.296875,
+            "display": "101,850",
+            "value": 101850.0,
             "unit": "index",
             "change_1m_pct": -1.32,
             "change_1y_pct": -0.39,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "광산·금융·다국적",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:^J200.JO",
             "data_status": "live",
@@ -169369,11 +169369,11 @@
           "label_ko": "USD/ZAR",
           "unit": "FX",
           "format": "fx",
-          "value": 17.39188,
-          "display": "17.39",
+          "value": 17.3792,
+          "display": "17.38",
           "change_1m_pct": 3.39,
           "change_1y_pct": 3.73,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -169436,7 +169436,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 15.58227,
@@ -169498,7 +169498,7 @@
                 16.692499,
                 16.692499,
                 17.347521,
-                17.39188
+                17.3792
               ]
             },
             "10y": {
@@ -169622,7 +169622,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 13.50808,
@@ -169744,7 +169744,7 @@
                 16.692499,
                 16.692499,
                 17.347521,
-                17.39188
+                17.3792
               ]
             }
           },
@@ -169752,7 +169752,7 @@
           "quality": "live",
           "note_ko": "Risk-on/off 민감 · 약세→수입물가→금리압력",
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -171354,11 +171354,11 @@
           "label_ko": "JSE Top 40",
           "unit": "index",
           "format": "number0",
-          "value": 102020.296875,
-          "display": "102,020",
+          "value": 101850.0,
+          "display": "101,850",
           "change_1m_pct": -1.32,
           "change_1y_pct": -0.39,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -171421,7 +171421,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 69624.289062,
@@ -171482,8 +171482,8 @@
                 100790.101562,
                 99412.296875,
                 100932.601562,
-                101319.101562,
-                102020.296875
+                102020.296875,
+                101850.0
               ],
               "ma5": [
                 69624.289062,
@@ -171544,8 +171544,8 @@
                 104313.440625,
                 102831.340625,
                 102630.640625,
-                102242.920312,
-                100894.879687
+                102383.159375,
+                101001.059375
               ]
             },
             "10y": {
@@ -171669,7 +171669,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 44131.371094,
@@ -171790,8 +171790,8 @@
                 100790.101562,
                 99412.296875,
                 100932.601562,
-                101319.101562,
-                102020.296875
+                102020.296875,
+                101850.0
               ],
               "ma5": [
                 44131.371094,
@@ -171912,8 +171912,8 @@
                 104313.440625,
                 102831.340625,
                 102630.640625,
-                102242.920312,
-                100894.879687
+                102383.159375,
+                101001.059375
               ]
             }
           },
@@ -171926,7 +171926,7 @@
             ]
           },
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -176536,14 +176536,14 @@
           "id": "usdsgd",
           "category": "fx",
           "label_ko": "USD/SGD",
-          "display": "1.294",
+          "display": "1.295",
           "data_status": "live"
         },
         {
           "id": "sti",
           "category": "equity",
           "label_ko": "STI",
-          "display": "4,973",
+          "display": "5,015",
           "data_status": "live"
         },
         {
@@ -176717,14 +176717,14 @@
           {
             "id": "usdsgd",
             "label_ko": "USD/SGD",
-            "display": "1.294",
-            "value": 1.29414,
+            "display": "1.295",
+            "value": 1.29454,
             "unit": "FX",
             "change_1m_pct": 0.8,
             "change_1y_pct": 3.51,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": null,
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:SGD=X",
             "data_status": "live",
@@ -176850,14 +176850,14 @@
           {
             "id": "sti",
             "label_ko": "STI",
-            "display": "4,973",
-            "value": 4972.75,
+            "display": "5,015",
+            "value": 5014.839844,
             "unit": "index",
             "change_1m_pct": -1.27,
             "change_1y_pct": 5.88,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "금융주(DBS/OCBC/UOB) 비중↑ · 글로벌 금리 민감",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:^STI",
             "data_status": "live",
@@ -180140,11 +180140,11 @@
           "label_ko": "USD/SGD",
           "unit": "FX",
           "format": "fx",
-          "value": 1.29414,
-          "display": "1.294",
+          "value": 1.29454,
+          "display": "1.295",
           "change_1m_pct": 0.8,
           "change_1y_pct": 3.51,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -180207,7 +180207,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 1.35589,
@@ -180269,7 +180269,7 @@
                 1.2782,
                 1.2782,
                 1.29043,
-                1.29414
+                1.29454
               ]
             },
             "10y": {
@@ -180393,7 +180393,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 1.42021,
@@ -180515,14 +180515,14 @@
                 1.2782,
                 1.2782,
                 1.29043,
-                1.29414
+                1.29454
               ]
             }
           },
           "source": "yahoo:SGD=X",
           "quality": "live",
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -182511,11 +182511,11 @@
           "label_ko": "STI",
           "unit": "index",
           "format": "number0",
-          "value": 4972.75,
-          "display": "4,973",
+          "value": 5014.839844,
+          "display": "5,015",
           "change_1m_pct": -1.27,
           "change_1y_pct": 5.88,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -182578,7 +182578,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 3242.23999,
@@ -182639,8 +182639,8 @@
                 5675.879883,
                 5376.740234,
                 4988.560059,
-                4998.689941,
-                4972.75
+                4972.75,
+                5014.839844
               ],
               "ma5": [
                 3242.23999,
@@ -182701,8 +182701,8 @@
                 5453.649902,
                 5521.425976,
                 5485.008008,
-                5359.045996,
-                5202.524023
+                5353.858008,
+                5205.754004
               ]
             },
             "10y": {
@@ -182826,7 +182826,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 3096.610107,
@@ -182947,8 +182947,8 @@
                 5675.879883,
                 5376.740234,
                 4988.560059,
-                4998.689941,
-                4972.75
+                4972.75,
+                5014.839844
               ],
               "ma5": [
                 3096.610107,
@@ -183069,8 +183069,8 @@
                 5453.649902,
                 5521.425976,
                 5485.008008,
-                5359.045996,
-                5202.524023
+                5353.858008,
+                5205.754004
               ]
             }
           },
@@ -183083,7 +183083,7 @@
             ]
           },
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -187735,14 +187735,14 @@
           "id": "usdhkd",
           "category": "fx",
           "label_ko": "USD/HKD",
-          "display": "7.8364",
+          "display": "7.8332",
           "data_status": "live"
         },
         {
           "id": "hsi",
           "category": "equity",
           "label_ko": "항셍지수",
-          "display": "22,663",
+          "display": "22,537",
           "data_status": "live"
         },
         {
@@ -187962,14 +187962,14 @@
           {
             "id": "usdhkd",
             "label_ko": "USD/HKD",
-            "display": "7.8364",
-            "value": 7.8364,
+            "display": "7.8332",
+            "value": 7.8332,
             "unit": "FX",
             "change_1m_pct": 0.07,
             "change_1y_pct": -0.08,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "밴드 7.75–7.85 · 7.85=HKMA 자동개입",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:HKD=X",
             "data_status": "live",
@@ -188012,15 +188012,15 @@
           {
             "id": "hscei",
             "label_ko": "HSCEI (H주)",
-            "display": "7,606",
-            "value": 7605.910156,
+            "display": "7,532",
+            "value": 7532.379883,
             "unit": "index",
             "change_1m_pct": 5.07,
             "change_1y_pct": 8.85,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "홍콩 상장 중국기업(H주). HKD·해외 규제. A주와 가격괴리(AH premium) 흔함.",
             "analog_ko": "ADR/해외상장 중국주. A주(CSI300)와 같은 회사여도 다른 시장.",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:^HSCE",
             "data_status": "live",
@@ -188029,14 +188029,14 @@
           {
             "id": "hsi",
             "label_ko": "항셍지수",
-            "display": "22,663",
-            "value": 22663.349609,
+            "display": "22,537",
+            "value": 22536.619141,
             "unit": "index",
             "change_1m_pct": -0.36,
             "change_1y_pct": -17.3,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "시총 ~80%+ 본토기업 · 로컬 내수 대변 불가",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:^HSI",
             "data_status": "live",
@@ -189269,11 +189269,11 @@
           "label_ko": "HSCEI (H주)",
           "unit": "index",
           "format": "number0",
-          "value": 7605.910156,
-          "display": "7,606",
+          "value": 7532.379883,
+          "display": "7,532",
           "change_1m_pct": 5.07,
           "change_1y_pct": 8.85,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -189336,7 +189336,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 8023.930176,
@@ -189397,8 +189397,8 @@
                 8220.080078,
                 7862.220215,
                 7708.720215,
-                7676.589844,
-                7605.910156
+                7605.910156,
+                7532.379883
               ],
               "ma5": [
                 8023.930176,
@@ -189459,8 +189459,8 @@
                 8265.906055,
                 8153.186035,
                 8183.270117,
-                7996.158008,
-                7814.704102
+                7982.02207,
+                7785.862109
               ]
             },
             "10y": {
@@ -189584,7 +189584,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 10297.959961,
@@ -189705,8 +189705,8 @@
                 8220.080078,
                 7862.220215,
                 7708.720215,
-                7676.589844,
-                7605.910156
+                7605.910156,
+                7532.379883
               ],
               "ma5": [
                 10297.959961,
@@ -189827,8 +189827,8 @@
                 8265.906055,
                 8153.186035,
                 8183.270117,
-                7996.158008,
-                7814.704102
+                7982.02207,
+                7785.862109
               ]
             }
           },
@@ -189842,7 +189842,7 @@
             ]
           },
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -191491,11 +191491,11 @@
           "label_ko": "USD/HKD",
           "unit": "FX",
           "format": "fx4",
-          "value": 7.8364,
-          "display": "7.8364",
+          "value": 7.8332,
+          "display": "7.8332",
           "change_1m_pct": 0.07,
           "change_1y_pct": -0.08,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -191558,7 +191558,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 7.79355,
@@ -191620,7 +191620,7 @@
                 7.8462,
                 7.8462,
                 7.82744,
-                7.8364
+                7.8332
               ]
             },
             "10y": {
@@ -191744,7 +191744,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 7.7581,
@@ -191866,7 +191866,7 @@
                 7.8462,
                 7.8462,
                 7.82744,
-                7.8364
+                7.8332
               ]
             }
           },
@@ -191874,7 +191874,7 @@
           "quality": "live",
           "note_ko": "밴드 7.75–7.85 · 7.85=HKMA 자동개입",
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -191883,11 +191883,11 @@
           "label_ko": "항셍지수",
           "unit": "index",
           "format": "number0",
-          "value": 22663.349609,
-          "display": "22,663",
+          "value": 22536.619141,
+          "display": "22,537",
           "change_1m_pct": -0.36,
           "change_1y_pct": -17.3,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -191950,7 +191950,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 22713.019531,
@@ -192011,8 +192011,8 @@
                 24613.269531,
                 23294.419922,
                 22902.429688,
-                22800.890625,
-                22663.349609
+                22663.349609,
+                22536.619141
               ],
               "ma5": [
                 22713.019531,
@@ -192073,8 +192073,8 @@
                 24825.619922,
                 24448.025781,
                 24452.307813,
-                23835.6,
-                23254.871875
+                23808.091797,
+                23202.017578
               ]
             },
             "10y": {
@@ -192198,7 +192198,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 23740.730469,
@@ -192319,8 +192319,8 @@
                 24613.269531,
                 23294.419922,
                 22902.429688,
-                22800.890625,
-                22663.349609
+                22663.349609,
+                22536.619141
               ],
               "ma5": [
                 23740.730469,
@@ -192441,8 +192441,8 @@
                 24825.619922,
                 24448.025781,
                 24452.307813,
-                23835.6,
-                23254.871875
+                23808.091797,
+                23202.017578
               ]
             }
           },
@@ -192455,7 +192455,7 @@
             ]
           },
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -211537,14 +211537,14 @@
           "id": "gbpusd",
           "category": "fx",
           "label_ko": "GBP/USD",
-          "display": "1.303",
+          "display": "1.297",
           "data_status": "live"
         },
         {
           "id": "ftse100",
           "category": "equity",
           "label_ko": "FTSE 100",
-          "display": "10,931",
+          "display": "10,927",
           "data_status": "live"
         },
         {
@@ -211847,14 +211847,14 @@
           {
             "id": "gbpusd",
             "label_ko": "GBP/USD",
-            "display": "1.303",
-            "value": 1.302898,
+            "display": "1.297",
+            "value": 1.297034,
             "unit": "FX",
             "change_1m_pct": -0.7,
             "change_1y_pct": -0.41,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": null,
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:GBPUSD=X",
             "data_status": "live",
@@ -211895,14 +211895,14 @@
           {
             "id": "eurgbp",
             "label_ko": "EUR/GBP",
-            "display": "0.833",
-            "value": 0.83315,
+            "display": "0.834",
+            "value": 0.83375,
             "unit": "FX",
             "change_1m_pct": -0.53,
             "change_1y_pct": -0.28,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": null,
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:EURGBP=X",
             "data_status": "live",
@@ -211929,14 +211929,14 @@
           {
             "id": "ftse100",
             "label_ko": "FTSE 100",
-            "display": "10,931",
-            "value": 10930.780273,
+            "display": "10,927",
+            "value": 10926.519531,
             "unit": "index",
             "change_1m_pct": 1.42,
             "change_1y_pct": -2.34,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "다국적 매출 ~75% · 내수 대리변수 금지",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:^FTSE",
             "data_status": "live",
@@ -211945,14 +211945,14 @@
           {
             "id": "ftse250",
             "label_ko": "FTSE 250",
-            "display": "24,253",
-            "value": 24252.949219,
+            "display": "24,384",
+            "value": 24383.769531,
             "unit": "index",
             "change_1m_pct": 1.45,
             "change_1y_pct": -11.23,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "내수 민감 중소형",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:^FTMC",
             "data_status": "live",
@@ -222899,11 +222899,11 @@
           "label_ko": "GBP/USD",
           "unit": "FX",
           "format": "fx",
-          "value": 1.302898,
-          "display": "1.303",
+          "value": 1.297034,
+          "display": "1.297",
           "change_1m_pct": -0.7,
           "change_1y_pct": -0.41,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -222966,7 +222966,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 1.340339,
@@ -223028,7 +223028,7 @@
                 1.33985,
                 1.33985,
                 1.30965,
-                1.302898
+                1.297034
               ]
             },
             "10y": {
@@ -223152,7 +223152,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 1.25,
@@ -223274,14 +223274,14 @@
                 1.33985,
                 1.33985,
                 1.30965,
-                1.302898
+                1.297034
               ]
             }
           },
           "source": "yahoo:GBPUSD=X",
           "quality": "live",
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -223290,11 +223290,11 @@
           "label_ko": "EUR/GBP",
           "unit": "FX",
           "format": "fx",
-          "value": 0.83315,
-          "display": "0.833",
+          "value": 0.83375,
+          "display": "0.834",
           "change_1m_pct": -0.53,
           "change_1y_pct": -0.28,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -223357,7 +223357,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 0.83201,
@@ -223419,7 +223419,7 @@
                 0.8368,
                 0.8368,
                 0.83479,
-                0.83315
+                0.83375
               ]
             },
             "10y": {
@@ -223543,7 +223543,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 0.85665,
@@ -223665,14 +223665,14 @@
                 0.8368,
                 0.8368,
                 0.83479,
-                0.83315
+                0.83375
               ]
             }
           },
           "source": "yahoo:EURGBP=X",
           "quality": "live",
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -224080,11 +224080,11 @@
           "label_ko": "FTSE 100",
           "unit": "index",
           "format": "number0",
-          "value": 10930.780273,
-          "display": "10,931",
+          "value": 10926.519531,
+          "display": "10,927",
           "change_1m_pct": 1.42,
           "change_1y_pct": -2.34,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -224147,7 +224147,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 7464.399902,
@@ -224209,7 +224209,7 @@
                 10729.799805,
                 10729.799805,
                 10695.200195,
-                10930.780273
+                10926.519531
               ],
               "ma5": [
                 7464.399902,
@@ -224271,7 +224271,7 @@
                 10705.059766,
                 10751.599805,
                 10717.019922,
-                10738.316016
+                10737.463867
               ]
             },
             "10y": {
@@ -224395,7 +224395,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 7099.200195,
@@ -224517,7 +224517,7 @@
                 10729.799805,
                 10729.799805,
                 10695.200195,
-                10930.780273
+                10926.519531
               ],
               "ma5": [
                 7099.200195,
@@ -224639,7 +224639,7 @@
                 10705.059766,
                 10751.599805,
                 10717.019922,
-                10738.316016
+                10737.463867
               ]
             }
           },
@@ -224652,7 +224652,7 @@
             ]
           },
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -224661,11 +224661,11 @@
           "label_ko": "FTSE 250",
           "unit": "index",
           "format": "number0",
-          "value": 24252.949219,
-          "display": "24,253",
+          "value": 24383.769531,
+          "display": "24,384",
           "change_1m_pct": 1.45,
           "change_1y_pct": -11.23,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -224728,7 +224728,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 21926.599609,
@@ -224790,7 +224790,7 @@
                 24453.400391,
                 24453.400391,
                 24124.300781,
-                24252.949219
+                24383.769531
               ],
               "ma5": [
                 21926.599609,
@@ -224852,7 +224852,7 @@
                 24184.140234,
                 24472.120313,
                 24501.980469,
-                24364.810156
+                24390.974219
               ]
             },
             "10y": {
@@ -224976,7 +224976,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 18147.800781,
@@ -225098,7 +225098,7 @@
                 24453.400391,
                 24453.400391,
                 24124.300781,
-                24252.949219
+                24383.769531
               ],
               "ma5": [
                 18147.800781,
@@ -225220,7 +225220,7 @@
                 24184.140234,
                 24472.120313,
                 24501.980469,
-                24364.810156
+                24390.974219
               ]
             }
           },
@@ -225233,7 +225233,7 @@
             ]
           },
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -231505,14 +231505,14 @@
           "id": "usdcad",
           "category": "fx",
           "label_ko": "USD/CAD",
-          "display": "1.423",
+          "display": "1.427",
           "data_status": "live"
         },
         {
           "id": "tsx",
           "category": "equity",
           "label_ko": "S&P/TSX",
-          "display": "35,340",
+          "display": "35,458",
           "data_status": "live"
         },
         {
@@ -231713,14 +231713,14 @@
           {
             "id": "usdcad",
             "label_ko": "USD/CAD",
-            "display": "1.423",
-            "value": 1.42252,
+            "display": "1.427",
+            "value": 1.42698,
             "unit": "FX",
             "change_1m_pct": -2.73,
             "change_1y_pct": -9.98,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "상품통화 · 약세=수출유리·수입물가",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:CAD=X",
             "data_status": "live",
@@ -231812,14 +231812,14 @@
           {
             "id": "tsx",
             "label_ko": "S&P/TSX",
-            "display": "35,340",
-            "value": 35339.738281,
+            "display": "35,458",
+            "value": 35457.800781,
             "unit": "index",
             "change_1m_pct": -0.19,
             "change_1y_pct": -16.71,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "에너지·금융 시총 절반+",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:^GSPTSE",
             "data_status": "live",
@@ -238040,11 +238040,11 @@
           "label_ko": "USD/CAD",
           "unit": "FX",
           "format": "fx",
-          "value": 1.42252,
-          "display": "1.423",
+          "value": 1.42698,
+          "display": "1.427",
           "change_1m_pct": -2.73,
           "change_1y_pct": -9.98,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -238107,7 +238107,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 1.27591,
@@ -238169,7 +238169,7 @@
                 1.3973,
                 1.3973,
                 1.42525,
-                1.42252
+                1.42698
               ]
             },
             "10y": {
@@ -238293,7 +238293,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 1.31023,
@@ -238415,7 +238415,7 @@
                 1.3973,
                 1.3973,
                 1.42525,
-                1.42252
+                1.42698
               ]
             }
           },
@@ -238423,7 +238423,7 @@
           "quality": "live",
           "note_ko": "상품통화 · 약세=수출유리·수입물가",
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -239617,11 +239617,11 @@
           "label_ko": "S&P/TSX",
           "unit": "index",
           "format": "number0",
-          "value": 35339.738281,
-          "display": "35,340",
+          "value": 35457.800781,
+          "display": "35,458",
           "change_1m_pct": -0.19,
           "change_1y_pct": -16.71,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -239684,7 +239684,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 21098.300781,
@@ -239746,7 +239746,7 @@
                 35235.898438,
                 35620.0,
                 34950.800781,
-                35339.738281
+                35457.800781
               ],
               "ma5": [
                 21098.300781,
@@ -239808,7 +239808,7 @@
                 35271.720312,
                 35441.9,
                 35460.660156,
-                35483.3875
+                35507.0
               ]
             },
             "10y": {
@@ -239932,7 +239932,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 15386.0,
@@ -240054,7 +240054,7 @@
                 35235.898438,
                 35620.0,
                 34950.800781,
-                35339.738281
+                35457.800781
               ],
               "ma5": [
                 15386.0,
@@ -240176,7 +240176,7 @@
                 35271.720312,
                 35441.9,
                 35460.660156,
-                35483.3875
+                35507.0
               ]
             }
           },
@@ -240189,7 +240189,7 @@
             ]
           },
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -246230,14 +246230,14 @@
           "id": "audusd",
           "category": "fx",
           "label_ko": "AUD/USD",
-          "display": "0.664",
+          "display": "0.663",
           "data_status": "live"
         },
         {
           "id": "asx200",
           "category": "equity",
           "label_ko": "S&P/ASX 200",
-          "display": "9,066",
+          "display": "9,122",
           "data_status": "live"
         },
         {
@@ -246443,14 +246443,14 @@
           {
             "id": "audusd",
             "label_ko": "AUD/USD",
-            "display": "0.664",
-            "value": 0.663834,
+            "display": "0.663",
+            "value": 0.662734,
             "unit": "FX",
             "change_1m_pct": -0.3,
             "change_1y_pct": -4.98,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "상품통화 · 위험선호·중국·원자재 프록시",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:AUDUSD=X",
             "data_status": "live",
@@ -246509,14 +246509,14 @@
           {
             "id": "asx200",
             "label_ko": "S&P/ASX 200",
-            "display": "9,066",
-            "value": 9066.099609,
+            "display": "9,122",
+            "value": 9121.599609,
             "unit": "index",
             "change_1m_pct": 1.89,
             "change_1y_pct": -1.69,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "금융+소재(광산) 시총 50%+",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:^AXJO",
             "data_status": "live",
@@ -246525,14 +246525,14 @@
           {
             "id": "asx_vix",
             "label_ko": "ASX 200 VIX",
-            "display": "10.7",
-            "value": 10.735,
+            "display": "10.6",
+            "value": 10.61,
             "unit": "index",
             "change_1m_pct": -3.07,
             "change_1y_pct": 68.75,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": null,
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:^AXVI",
             "data_status": "live",
@@ -251982,11 +251982,11 @@
           "label_ko": "AUD/USD",
           "unit": "FX",
           "format": "fx",
-          "value": 0.663834,
-          "display": "0.664",
+          "value": 0.662734,
+          "display": "0.663",
           "change_1m_pct": -0.3,
           "change_1y_pct": -4.98,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -252049,7 +252049,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 0.6998,
@@ -252111,7 +252111,7 @@
                 0.7031,
                 0.7031,
                 0.66477,
-                0.663834
+                0.662734
               ]
             },
             "10y": {
@@ -252235,7 +252235,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 0.756544,
@@ -252357,7 +252357,7 @@
                 0.7031,
                 0.7031,
                 0.66477,
-                0.663834
+                0.662734
               ]
             }
           },
@@ -252365,7 +252365,7 @@
           "quality": "live",
           "note_ko": "상품통화 · 위험선호·중국·원자재 프록시",
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -253571,11 +253571,11 @@
           "label_ko": "S&P/ASX 200",
           "unit": "index",
           "format": "number0",
-          "value": 9066.099609,
-          "display": "9,066",
+          "value": 9121.599609,
+          "display": "9,122",
           "change_1m_pct": 1.89,
           "change_1y_pct": -1.69,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -253638,7 +253638,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 7049.100098,
@@ -253699,8 +253699,8 @@
                 8789.299805,
                 8908.099609,
                 8929.0,
-                8998.200195,
-                9066.099609
+                9066.099609,
+                9121.599609
               ],
               "ma5": [
                 7049.100098,
@@ -253761,8 +253761,8 @@
                 8870.5,
                 8905.779883,
                 8935.839844,
-                8940.119922,
-                8938.139844
+                8953.699805,
+                8962.819726
               ]
             },
             "10y": {
@@ -253886,7 +253886,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 5712.200195,
@@ -254007,8 +254007,8 @@
                 8789.299805,
                 8908.099609,
                 8929.0,
-                8998.200195,
-                9066.099609
+                9066.099609,
+                9121.599609
               ],
               "ma5": [
                 5712.200195,
@@ -254129,8 +254129,8 @@
                 8870.5,
                 8905.779883,
                 8935.839844,
-                8940.119922,
-                8938.139844
+                8953.699805,
+                8962.819726
               ]
             }
           },
@@ -254143,7 +254143,7 @@
             ]
           },
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -254152,11 +254152,11 @@
           "label_ko": "ASX 200 VIX",
           "unit": "index",
           "format": "number1",
-          "value": 10.735,
-          "display": "10.7",
+          "value": 10.61,
+          "display": "10.6",
           "change_1m_pct": -3.07,
           "change_1y_pct": 68.75,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -254219,7 +254219,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 18.190001,
@@ -254280,8 +254280,8 @@
                 10.31,
                 10.83,
                 11.67,
-                11.12,
-                10.735
+                10.74,
+                10.61
               ],
               "ma5": [
                 18.190001,
@@ -254342,8 +254342,8 @@
                 11.208,
                 10.988,
                 10.992,
-                10.934,
-                10.933
+                10.858,
+                10.832
               ]
             },
             "10y": {
@@ -254467,7 +254467,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 12.4,
@@ -254588,8 +254588,8 @@
                 10.31,
                 10.83,
                 11.67,
-                11.12,
-                10.735
+                10.74,
+                10.61
               ],
               "ma5": [
                 12.4,
@@ -254710,15 +254710,15 @@
                 11.208,
                 10.988,
                 10.992,
-                10.934,
-                10.933
+                10.858,
+                10.832
               ]
             }
           },
           "source": "yahoo:^AXVI",
           "quality": "live",
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -259264,14 +259264,14 @@
           "id": "usdchf",
           "category": "fx",
           "label_ko": "USD/CHF",
-          "display": "0.849",
+          "display": "0.852",
           "data_status": "live"
         },
         {
           "id": "smi",
           "category": "equity",
           "label_ko": "SMI",
-          "display": "15,154",
+          "display": "15,129",
           "data_status": "live"
         },
         {
@@ -259472,14 +259472,14 @@
           {
             "id": "usdchf",
             "label_ko": "USD/CHF",
-            "display": "0.849",
-            "value": 0.84875,
+            "display": "0.852",
+            "value": 0.85218,
             "unit": "FX",
             "change_1m_pct": -0.79,
             "change_1y_pct": -6.03,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "글로벌 안전자산 선호도",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:CHF=X",
             "data_status": "live",
@@ -259552,14 +259552,14 @@
           {
             "id": "eurchf",
             "label_ko": "EUR/CHF",
-            "display": "0.921",
-            "value": 0.92114,
+            "display": "0.922",
+            "value": 0.92156,
             "unit": "FX",
             "change_1m_pct": -0.63,
             "change_1y_pct": -4.84,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "최대 교역권 · 하락=프랑강세·수출타격·디플레",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:EURCHF=X",
             "data_status": "live",
@@ -259570,14 +259570,14 @@
           {
             "id": "smi",
             "label_ko": "SMI",
-            "display": "15,154",
-            "value": 15154.080078,
+            "display": "15,129",
+            "value": 15129.049805,
             "unit": "index",
             "change_1m_pct": -0.21,
             "change_1y_pct": -1.29,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "제약·필수소비 방어주 편중",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:^SSMI",
             "data_status": "live",
@@ -265472,11 +265472,11 @@
           "label_ko": "EUR/CHF",
           "unit": "FX",
           "format": "fx",
-          "value": 0.92114,
-          "display": "0.921",
+          "value": 0.92156,
+          "display": "0.922",
           "change_1m_pct": -0.63,
           "change_1y_pct": -4.84,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -265539,7 +265539,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 1.03837,
@@ -265601,7 +265601,7 @@
                 0.9268,
                 0.9268,
                 0.9146,
-                0.92114
+                0.92156
               ]
             },
             "10y": {
@@ -265725,7 +265725,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 1.06478,
@@ -265847,7 +265847,7 @@
                 0.9268,
                 0.9268,
                 0.9146,
-                0.92114
+                0.92156
               ]
             }
           },
@@ -265855,7 +265855,7 @@
           "quality": "live",
           "note_ko": "최대 교역권 · 하락=프랑강세·수출타격·디플레",
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -265864,11 +265864,11 @@
           "label_ko": "USD/CHF",
           "unit": "FX",
           "format": "fx",
-          "value": 0.84875,
-          "display": "0.849",
+          "value": 0.85218,
+          "display": "0.852",
           "change_1m_pct": -0.79,
           "change_1y_pct": -6.03,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -265931,7 +265931,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 0.93113,
@@ -265993,7 +265993,7 @@
                 0.8237,
                 0.8237,
                 0.83657,
-                0.84875
+                0.85218
               ]
             },
             "10y": {
@@ -266117,7 +266117,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 0.99436,
@@ -266239,7 +266239,7 @@
                 0.8237,
                 0.8237,
                 0.83657,
-                0.84875
+                0.85218
               ]
             }
           },
@@ -266247,7 +266247,7 @@
           "quality": "live",
           "note_ko": "글로벌 안전자산 선호도",
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -266655,11 +266655,11 @@
           "label_ko": "SMI",
           "unit": "index",
           "format": "number0",
-          "value": 15154.080078,
-          "display": "15,154",
+          "value": 15129.049805,
+          "display": "15,129",
           "change_1m_pct": -0.21,
           "change_1y_pct": -1.29,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -266722,7 +266722,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 11986.780273,
@@ -266783,8 +266783,8 @@
                 13830.339844,
                 14810.660156,
                 14862.269531,
-                14976.169922,
-                15154.080078
+                15157.219727,
+                15129.049805
               ],
               "ma5": [
                 11986.780273,
@@ -266845,8 +266845,8 @@
                 14039.897852,
                 14293.497852,
                 14427.167773,
-                14553.173828,
-                14726.703906
+                14589.383789,
+                14757.907813
               ]
             },
             "10y": {
@@ -266970,7 +266970,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 8545.80957,
@@ -267091,8 +267091,8 @@
                 13830.339844,
                 14810.660156,
                 14862.269531,
-                14976.169922,
-                15154.080078
+                15157.219727,
+                15129.049805
               ],
               "ma5": [
                 8545.80957,
@@ -267213,8 +267213,8 @@
                 14039.897852,
                 14293.497852,
                 14427.167773,
-                14553.173828,
-                14726.703906
+                14589.383789,
+                14757.907813
               ]
             }
           },
@@ -267227,7 +267227,7 @@
             ]
           },
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -272346,14 +272346,14 @@
           "id": "usdbrl",
           "category": "fx",
           "label_ko": "USD/BRL",
-          "display": "5.587",
+          "display": "5.672",
           "data_status": "live"
         },
         {
           "id": "ibovespa",
           "category": "equity",
           "label_ko": "Ibovespa",
-          "display": "173,996",
+          "display": "170,671",
           "data_status": "live"
         },
         {
@@ -272539,14 +272539,14 @@
           {
             "id": "usdbrl",
             "label_ko": "USD/BRL",
-            "display": "5.587",
-            "value": 5.5871,
+            "display": "5.672",
+            "value": 5.6723,
             "unit": "FX",
             "change_1m_pct": 0.9,
             "change_1y_pct": 2.1,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "Risk-off·원자재 하락 시 급등",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:BRL=X",
             "data_status": "live",
@@ -272621,14 +272621,14 @@
           {
             "id": "ibovespa",
             "label_ko": "Ibovespa",
-            "display": "173,996",
-            "value": 173995.625,
+            "display": "170,671",
+            "value": 170670.953125,
             "unit": "index",
             "change_1m_pct": -7.7,
             "change_1y_pct": 15.02,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "Petrobras·Vale·대형은행 비중 절대적",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:^BVSP",
             "data_status": "live",
@@ -277336,11 +277336,11 @@
           "label_ko": "USD/BRL",
           "unit": "FX",
           "format": "fx",
-          "value": 5.5871,
-          "display": "5.587",
+          "value": 5.6723,
+          "display": "5.672",
           "change_1m_pct": 0.9,
           "change_1y_pct": 2.1,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -277403,7 +277403,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 5.3626,
@@ -277465,7 +277465,7 @@
                 5.4372,
                 5.4372,
                 5.5576,
-                5.5871
+                5.6723
               ]
             },
             "10y": {
@@ -277589,7 +277589,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 3.1255,
@@ -277711,7 +277711,7 @@
                 5.4372,
                 5.4372,
                 5.5576,
-                5.5871
+                5.6723
               ]
             }
           },
@@ -277719,7 +277719,7 @@
           "quality": "live",
           "note_ko": "Risk-off·원자재 하락 시 급등",
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -278526,11 +278526,11 @@
           "label_ko": "Ibovespa",
           "unit": "index",
           "format": "number0",
-          "value": 173995.625,
-          "display": "173,996",
+          "value": 170670.953125,
+          "display": "170,671",
           "change_1m_pct": -7.7,
           "change_1y_pct": 15.02,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -278593,7 +278593,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 112388.0,
@@ -278655,7 +278655,7 @@
                 186340.0,
                 167922.0,
                 178348.0,
-                173995.625
+                170670.953125
               ],
               "ma5": [
                 112388.0,
@@ -278717,7 +278717,7 @@
                 177514.0,
                 176340.8,
                 177605.6,
-                176804.925
+                176139.990625
               ]
             },
             "10y": {
@@ -278841,7 +278841,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 64671.0,
@@ -278963,7 +278963,7 @@
                 186340.0,
                 167922.0,
                 178348.0,
-                173995.625
+                170670.953125
               ],
               "ma5": [
                 64671.0,
@@ -279085,7 +279085,7 @@
                 177514.0,
                 176340.8,
                 177605.6,
-                176804.925
+                176139.990625
               ]
             }
           },
@@ -279098,7 +279098,7 @@
             ]
           },
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -285124,7 +285124,7 @@
           "id": "usdvnd",
           "category": "fx",
           "label_ko": "USD/VND",
-          "display": "25,985",
+          "display": "26,289",
           "data_status": "live"
         },
         {
@@ -285341,14 +285341,14 @@
           {
             "id": "usdvnd",
             "label_ko": "USD/VND",
-            "display": "25,985",
-            "value": 25985.0,
+            "display": "26,289",
+            "value": 26289.0,
             "unit": "FX",
             "change_1m_pct": 0.09,
             "change_1y_pct": 2.98,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "관리변동 · 중심환율 ±5% 밴드",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:VND=X",
             "data_status": "live",
@@ -288562,11 +288562,11 @@
           "label_ko": "USD/VND",
           "unit": "FX",
           "format": "number0",
-          "value": 25985.0,
-          "display": "25,985",
+          "value": 26289.0,
+          "display": "26,289",
           "change_1m_pct": 0.09,
           "change_1y_pct": 2.98,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -288629,7 +288629,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 22645.0,
@@ -288691,7 +288691,7 @@
                 25799.0,
                 25799.0,
                 25825.0,
-                25985.0
+                26289.0
               ]
             },
             "10y": {
@@ -288815,7 +288815,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 22132.0,
@@ -288937,7 +288937,7 @@
                 25799.0,
                 25799.0,
                 25825.0,
-                25985.0
+                26289.0
               ]
             }
           },
@@ -288945,7 +288945,7 @@
           "quality": "live",
           "note_ko": "관리변동 · 중심환율 ±5% 밴드",
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -295937,7 +295937,7 @@
           "id": "usdkzt",
           "category": "fx",
           "label_ko": "USD/KZT",
-          "display": "456",
+          "display": "458",
           "data_status": "live"
         },
         {
@@ -296104,14 +296104,14 @@
           {
             "id": "usdkzt",
             "label_ko": "USD/KZT",
-            "display": "456",
-            "value": 455.959991,
+            "display": "458",
+            "value": 458.079987,
             "unit": "FX",
             "change_1m_pct": 1.36,
             "change_1y_pct": 4.84,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "유가↓ 시 NBK 개입 빈번",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:KZT=X",
             "data_status": "live",
@@ -300093,11 +300093,11 @@
           "label_ko": "USD/KZT",
           "unit": "FX",
           "format": "number0",
-          "value": 455.959991,
-          "display": "456",
+          "value": 458.079987,
+          "display": "458",
           "change_1m_pct": 1.36,
           "change_1y_pct": 4.84,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -300160,7 +300160,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 431.8349,
@@ -300222,7 +300222,7 @@
                 438.005829,
                 438.005829,
                 443.932312,
-                455.959991
+                458.079987
               ]
             },
             "10y": {
@@ -300346,7 +300346,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 322.059998,
@@ -300468,7 +300468,7 @@
                 438.005829,
                 438.005829,
                 443.932312,
-                455.959991
+                458.079987
               ]
             }
           },
@@ -300476,7 +300476,7 @@
           "quality": "live",
           "note_ko": "유가↓ 시 NBK 개입 빈번",
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -305609,14 +305609,14 @@
           "id": "usdtwd",
           "category": "fx",
           "label_ko": "USD/TWD",
-          "display": "32.96",
+          "display": "32.92",
           "data_status": "live"
         },
         {
           "id": "taiex",
           "category": "equity",
           "label_ko": "가권(TAIEX)",
-          "display": "41,252",
+          "display": "42,043",
           "data_status": "live"
         },
         {
@@ -305756,14 +305756,14 @@
           {
             "id": "usdtwd",
             "label_ko": "USD/TWD",
-            "display": "32.96",
-            "value": 32.959,
+            "display": "32.92",
+            "value": 32.923,
             "unit": "FX",
             "change_1m_pct": 0.83,
             "change_1y_pct": -1.77,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "IT·외국인·생보 환헤지 물량",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:TWD=X",
             "data_status": "live",
@@ -305906,14 +305906,14 @@
           {
             "id": "taiex",
             "label_ko": "가권(TAIEX)",
-            "display": "41,252",
-            "value": 41252.011719,
+            "display": "42,043",
+            "value": 42043.089844,
             "unit": "index",
             "change_1m_pct": -4.92,
             "change_1y_pct": 2.52,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "TSMC 시총 30%+ · SOX 연동",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:^TWII",
             "data_status": "live",
@@ -310108,11 +310108,11 @@
           "label_ko": "USD/TWD",
           "unit": "FX",
           "format": "fx",
-          "value": 32.959,
-          "display": "32.96",
+          "value": 32.923,
+          "display": "32.92",
           "change_1m_pct": 0.83,
           "change_1y_pct": -1.77,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -310175,7 +310175,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 27.827,
@@ -310237,7 +310237,7 @@
                 32.6064,
                 32.6064,
                 32.987099,
-                32.959
+                32.923
               ]
             },
             "10y": {
@@ -310361,7 +310361,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 31.377001,
@@ -310483,7 +310483,7 @@
                 32.6064,
                 32.6064,
                 32.987099,
-                32.959
+                32.923
               ]
             }
           },
@@ -310491,7 +310491,7 @@
           "quality": "live",
           "note_ko": "IT·외국인·생보 환헤지 물량",
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null,
           "news_official": [
             {
@@ -312627,11 +312627,11 @@
           "label_ko": "가권(TAIEX)",
           "unit": "index",
           "format": "number0",
-          "value": 41252.011719,
-          "display": "41,252",
+          "value": 42043.089844,
+          "display": "42,043",
           "change_1m_pct": -4.92,
           "change_1y_pct": 2.52,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -312694,7 +312694,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 17652.179688,
@@ -312755,8 +312755,8 @@
                 47940.128906,
                 45211.828125,
                 41119.550781,
-                41540.039062,
-                41252.011719
+                41252.011719,
+                42043.089844
               ],
               "ma5": [
                 17652.179688,
@@ -312817,8 +312817,8 @@
                 45609.439844,
                 45705.217187,
                 44703.945312,
-                44388.003125,
-                43412.711719
+                44330.397656,
+                43513.321875
               ]
             },
             "10y": {
@@ -312942,7 +312942,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 9750.469727,
@@ -313063,8 +313063,8 @@
                 47940.128906,
                 45211.828125,
                 41119.550781,
-                41540.039062,
-                41252.011719
+                41252.011719,
+                42043.089844
               ],
               "ma5": [
                 9750.469727,
@@ -313185,8 +313185,8 @@
                 45609.439844,
                 45705.217187,
                 44703.945312,
-                44388.003125,
-                43412.711719
+                44330.397656,
+                43513.321875
               ]
             }
           },
@@ -313199,7 +313199,7 @@
             ]
           },
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null,
           "panels": [
             {
@@ -316651,14 +316651,14 @@
           "id": "usdinr",
           "category": "fx",
           "label_ko": "USD/INR",
-          "display": "92.97",
+          "display": "92.87",
           "data_status": "live"
         },
         {
           "id": "sensex",
           "category": "equity",
           "label_ko": "BSE Sensex",
-          "display": "83,631",
+          "display": "83,367",
           "data_status": "live"
         },
         {
@@ -316829,14 +316829,14 @@
           {
             "id": "usdinr",
             "label_ko": "USD/INR",
-            "display": "92.97",
-            "value": 92.970001,
+            "display": "92.87",
+            "value": 92.874001,
             "unit": "FX",
             "change_1m_pct": -0.27,
             "change_1y_pct": 1.05,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "RBI 개입으로 변동성 인위 억제 경향",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:INR=X",
             "data_status": "live",
@@ -316944,14 +316944,14 @@
           {
             "id": "nifty50",
             "label_ko": "Nifty 50",
-            "display": "25,670",
-            "value": 25670.0,
+            "display": "25,648",
+            "value": 25648.5,
             "unit": "index",
             "change_1m_pct": -0.46,
             "change_1y_pct": 30.98,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": null,
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:^NSEI",
             "data_status": "live",
@@ -316960,14 +316960,14 @@
           {
             "id": "sensex",
             "label_ko": "BSE Sensex",
-            "display": "83,631",
-            "value": 83630.6875,
+            "display": "83,367",
+            "value": 83367.367188,
             "unit": "index",
             "change_1m_pct": 2.17,
             "change_1y_pct": -7.6,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": null,
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:^BSESN",
             "data_status": "live",
@@ -321415,11 +321415,11 @@
           "label_ko": "USD/INR",
           "unit": "FX",
           "format": "fx",
-          "value": 92.970001,
-          "display": "92.97",
+          "value": 92.874001,
+          "display": "92.87",
           "change_1m_pct": -0.27,
           "change_1y_pct": 1.05,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -321482,7 +321482,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 75.039001,
@@ -321544,7 +321544,7 @@
                 94.703499,
                 94.703499,
                 92.987999,
-                92.970001
+                92.874001
               ]
             },
             "10y": {
@@ -321668,7 +321668,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 67.820999,
@@ -321790,7 +321790,7 @@
                 94.703499,
                 94.703499,
                 92.987999,
-                92.970001
+                92.874001
               ]
             }
           },
@@ -321798,7 +321798,7 @@
           "quality": "live",
           "note_ko": "RBI 개입으로 변동성 인위 억제 경향",
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -322200,11 +322200,11 @@
           "label_ko": "Nifty 50",
           "unit": "index",
           "format": "number0",
-          "value": 25670.0,
-          "display": "25,670",
+          "value": 25648.5,
+          "display": "25,648",
           "change_1m_pct": -0.46,
           "change_1y_pct": 30.98,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -322267,7 +322267,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 16793.900391,
@@ -322328,8 +322328,8 @@
                 22620.449219,
                 23053.099609,
                 26150.550781,
-                25893.25,
-                25670.0
+                25670.0,
+                25648.5
               ],
               "ma5": [
                 16793.900391,
@@ -322390,8 +322390,8 @@
                 23699.589844,
                 23600.659766,
                 24057.619922,
-                24359.55,
-                24677.469922
+                24314.9,
+                24628.519922
               ]
             },
             "10y": {
@@ -322515,7 +322515,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 8879.599609,
@@ -322636,8 +322636,8 @@
                 22620.449219,
                 23053.099609,
                 26150.550781,
-                25893.25,
-                25670.0
+                25670.0,
+                25648.5
               ],
               "ma5": [
                 8879.599609,
@@ -322758,8 +322758,8 @@
                 23699.589844,
                 23600.659766,
                 24057.619922,
-                24359.55,
-                24677.469922
+                24314.9,
+                24628.519922
               ]
             }
           },
@@ -322771,7 +322771,7 @@
             ]
           },
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -322780,11 +322780,11 @@
           "label_ko": "BSE Sensex",
           "unit": "index",
           "format": "number0",
-          "value": 83630.6875,
-          "display": "83,631",
+          "value": 83367.367188,
+          "display": "83,367",
           "change_1m_pct": 2.17,
           "change_1y_pct": -7.6,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -322847,7 +322847,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 56247.28125,
@@ -322908,8 +322908,8 @@
                 72480.289062,
                 74459.53125,
                 85021.023438,
-                84483.078125,
-                83630.6875
+                83630.6875,
+                83367.367188
               ],
               "ma5": [
                 56247.28125,
@@ -322970,8 +322970,8 @@
                 75757.323438,
                 75694.08125,
                 77402.551563,
-                78680.239063,
-                80014.921875
+                78509.760938,
+                79791.779688
               ]
             },
             "10y": {
@@ -323095,7 +323095,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 28743.320312,
@@ -323216,8 +323216,8 @@
                 72480.289062,
                 74459.53125,
                 85021.023438,
-                84483.078125,
-                83630.6875
+                83630.6875,
+                83367.367188
               ],
               "ma5": [
                 28743.320312,
@@ -323338,8 +323338,8 @@
                 75757.323438,
                 75694.08125,
                 77402.551563,
-                78680.239063,
-                80014.921875
+                78509.760938,
+                79791.779688
               ]
             }
           },
@@ -323351,7 +323351,7 @@
             ]
           },
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -329096,14 +329096,14 @@
           "id": "usdils",
           "category": "fx",
           "label_ko": "USD/ILS",
-          "display": "3.26723",
+          "display": "3.2566",
           "data_status": "live"
         },
         {
           "id": "ta125",
           "category": "equity",
           "label_ko": "TA-125",
-          "display": "3,989",
+          "display": "4,121",
           "data_status": "live"
         },
         {
@@ -329327,15 +329327,15 @@
           {
             "id": "usdils",
             "label_ko": "USD/ILS",
-            "display": "3.26723",
-            "value": 3.26723,
+            "display": "3.2566",
+            "value": 3.2566,
             "unit": "ils",
             "change_1m_pct": -1.35,
             "change_1y_pct": 1.89,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "셰켈. 지정학·위험프리미엄에 민감. BOI 개입 이력.",
             "analog_ko": "USD/KRW 슬롯. 전쟁·CDS와 같이 읽는다.",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:ILS=X",
             "data_status": "live",
@@ -329394,15 +329394,15 @@
           {
             "id": "ta125",
             "label_ko": "TA-125",
-            "display": "3,989",
-            "value": 3989.149902,
+            "display": "4,121",
+            "value": 4120.75,
             "unit": "index",
             "change_1m_pct": 0.0,
             "change_1y_pct": 0.0,
-            "asof": "2026-12-02",
+            "asof": "2026-12-03",
             "note_ko": "텔아비브 125. 하이테크·방산 비중.",
             "analog_ko": "KOSPI / S&P500 자리의 이스라엘 대표지수.",
-            "observed_at": "2026-12-02",
+            "observed_at": "2026-12-03",
             "retrieved_at": null,
             "source": "yahoo:^TA125.TA",
             "data_status": "live",
@@ -335605,11 +335605,11 @@
           "label_ko": "USD/ILS",
           "unit": "ils",
           "format": "fx3",
-          "value": 3.26723,
-          "display": "3.26723",
+          "value": 3.2566,
+          "display": "3.2566",
           "change_1m_pct": -1.35,
           "change_1y_pct": 1.89,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -335672,7 +335672,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 3.20154,
@@ -335734,7 +335734,7 @@
                 3.10839,
                 3.10839,
                 3.32624,
-                3.26723
+                3.2566
               ]
             },
             "10y": {
@@ -335858,7 +335858,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 3.76771,
@@ -335980,7 +335980,7 @@
                 3.10839,
                 3.10839,
                 3.32624,
-                3.26723
+                3.2566
               ]
             }
           },
@@ -335989,7 +335989,7 @@
           "note_ko": "셰켈. 지정학·위험프리미엄에 민감. BOI 개입 이력.",
           "analog_ko": "USD/KRW 슬롯. 전쟁·CDS와 같이 읽는다.",
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -335998,11 +335998,11 @@
           "label_ko": "TA-125",
           "unit": "index",
           "format": "number0",
-          "value": 3989.149902,
-          "display": "3,989",
+          "value": 4120.75,
+          "display": "4,121",
           "change_1m_pct": 0.0,
           "change_1y_pct": 0.0,
-          "asof": "2026-12-02",
+          "asof": "2026-12-03",
           "history": {
             "5y": {
               "dates": [
@@ -336065,7 +336065,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 2054.919922,
@@ -336126,8 +336126,8 @@
                 4075.620117,
                 3936.27002,
                 3908.419922,
-                4010.52002,
-                3989.149902
+                3989.149902,
+                4120.75
               ],
               "ma5": [
                 2054.919922,
@@ -336188,8 +336188,8 @@
                 4129.058057,
                 4030.220069,
                 4009.734033,
-                3997.486035,
-                3983.995996
+                3993.212012,
+                4006.041992
               ]
             },
             "10y": {
@@ -336313,7 +336313,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 1265.609985,
@@ -336434,8 +336434,8 @@
                 4075.620117,
                 3936.27002,
                 3908.419922,
-                4010.52002,
-                3989.149902
+                3989.149902,
+                4120.75
               ],
               "ma5": [
                 1265.609985,
@@ -336556,8 +336556,8 @@
                 4129.058057,
                 4030.220069,
                 4009.734033,
-                3997.486035,
-                3983.995996
+                3993.212012,
+                4006.041992
               ]
             }
           },
@@ -336571,7 +336571,7 @@
             ]
           },
           "data_status": "live",
-          "observed_at": "2026-12-02",
+          "observed_at": "2026-12-03",
           "retrieved_at": null
         },
         {
@@ -340411,14 +340411,14 @@
           "id": "usdidr",
           "category": "fx",
           "label_ko": "USD/IDR",
-          "display": "18,300",
+          "display": "18,431",
           "data_status": "live"
         },
         {
           "id": "jci",
           "category": "equity",
           "label_ko": "JCI(자카르타 종합)",
-          "display": "5,435",
+          "display": "5,413",
           "data_status": "live"
         },
         {
@@ -340520,12 +340520,12 @@
             "id": "usdidr",
             "label_ko": "USD/IDR",
             "unit": null,
-            "display": "18,300",
-            "value": 18300.0,
-            "asof": "2026-12-02",
+            "display": "18,431",
+            "value": 18431.0,
+            "asof": "2026-12-03",
             "data_status": "live",
             "source": "yahoo:IDR=X",
-            "observed_at": "2026-12-02"
+            "observed_at": "2026-12-03"
           },
           {
             "id": "fx_reserves",
@@ -340563,12 +340563,12 @@
             "id": "jci",
             "label_ko": "JCI(자카르타 종합)",
             "unit": null,
-            "display": "5,435",
-            "value": 5434.582031,
-            "asof": "2026-12-02",
+            "display": "5,413",
+            "value": 5413.13623,
+            "asof": "2026-12-03",
             "data_status": "live",
             "source": "yahoo:^JKSE",
-            "observed_at": "2026-12-02"
+            "observed_at": "2026-12-03"
           }
         ],
         "growth": [
@@ -340716,7 +340716,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 14381.599609,
@@ -340778,7 +340778,7 @@
                 18107.5,
                 18107.5,
                 18349.900391,
-                18300.0
+                18431.0
               ]
             },
             "10y": {
@@ -340902,7 +340902,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 13338.0,
@@ -341024,7 +341024,7 @@
                 18107.5,
                 18107.5,
                 18349.900391,
-                18300.0
+                18431.0
               ]
             }
           },
@@ -341032,13 +341032,13 @@
           "quality": "live",
           "chart_type": "line",
           "note_ko": "환율(루피아/달러)입니다. Yahoo 시세, 월말 값.",
-          "value": 18300.0,
-          "display": "18,300",
+          "value": 18431.0,
+          "display": "18,431",
           "refresh_tier": "market_daily",
           "news_query": "rupiah dollar Bank Indonesia",
           "source": "yahoo:IDR=X",
-          "asof": "2026-12-02",
-          "observed_at": "2026-12-02"
+          "asof": "2026-12-03",
+          "observed_at": "2026-12-03"
         },
         {
           "id": "jci",
@@ -341108,7 +341108,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 6888.170898,
@@ -341169,8 +341169,8 @@
                 6071.138184,
                 5057.049805,
                 5394.296875,
-                5476.179199,
-                5434.582031
+                5434.582031,
+                5413.13623
               ],
               "ma5": [
                 6888.170898,
@@ -341231,8 +341231,8 @@
                 6120.663379,
                 5906.597168,
                 5856.817774,
-                5704.828418,
-                5486.649219
+                5696.508984,
+                5474.040625
               ]
             },
             "10y": {
@@ -341356,7 +341356,7 @@
                 "2026-09-30",
                 "2026-10-31",
                 "2026-11-30",
-                "2026-12-02"
+                "2026-12-03"
               ],
               "values": [
                 5386.691895,
@@ -341477,8 +341477,8 @@
                 6071.138184,
                 5057.049805,
                 5394.296875,
-                5476.179199,
-                5434.582031
+                5434.582031,
+                5413.13623
               ],
               "ma5": [
                 5386.691895,
@@ -341599,8 +341599,8 @@
                 6120.663379,
                 5906.597168,
                 5856.817774,
-                5704.828418,
-                5486.649219
+                5696.508984,
+                5474.040625
               ]
             }
           },
@@ -341608,13 +341608,13 @@
           "quality": "live",
           "chart_type": "line",
           "note_ko": "자카르타 종합지수(IDX Composite) 월말 종가입니다. Yahoo 시세.",
-          "value": 5434.582031,
-          "display": "5,435",
+          "value": 5413.13623,
+          "display": "5,413",
           "refresh_tier": "market_daily",
           "news_query": "Jakarta Composite Index IDX stocks",
           "source": "yahoo:^JKSE",
-          "asof": "2026-12-02",
-          "observed_at": "2026-12-02"
+          "asof": "2026-12-03",
+          "observed_at": "2026-12-03"
         },
         {
           "id": "gdp",
@@ -345231,22 +345231,22 @@
       "CHN:hscei",
       "KAZ:usdkzt",
       "VNM:usdvnd",
-      "USA:bei_10y:latest",
-      "USA:bond_2y:latest",
-      "USA:unemployment:latest",
-      "USA:sahm:latest",
       "USA:fed_mbs:latest",
-      "USA:hy_oas:latest",
-      "USA:bond_3m:latest",
-      "USA:effr:latest",
-      "USA:tga:latest",
-      "USA:spread_10y3m:latest",
-      "USA:bond_10y:latest",
-      "USA:initial_claims:latest",
-      "USA:fed_total_assets:latest",
-      "USA:tips_10y:latest",
       "USA:on_rrp:latest",
+      "USA:tips_10y:latest",
+      "USA:sahm:latest",
+      "USA:initial_claims:latest",
+      "USA:bond_10y:latest",
       "USA:sofr:latest",
+      "USA:bei_10y:latest",
+      "USA:hy_oas:latest",
+      "USA:fed_total_assets:latest",
+      "USA:bond_3m:latest",
+      "USA:unemployment:latest",
+      "USA:tga:latest",
+      "USA:effr:latest",
+      "USA:bond_2y:latest",
+      "USA:spread_10y3m:latest",
       "USA:net_liquidity:latest",
       "USA:spread_10y2y",
       "KOR:bok_base_rate",
