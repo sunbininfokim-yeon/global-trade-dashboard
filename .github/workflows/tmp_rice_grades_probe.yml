@@ -1,0 +1,15 @@
+name: tmp rice grades probe
+# deploy-chain: not-served
+on:
+  push:
+    branches: [claude/rice-grades]
+    paths: ['tmp_probe/**', '.github/workflows/tmp_rice_grades_probe.yml']
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python3 tmp_probe/rice_grades_probe.py
