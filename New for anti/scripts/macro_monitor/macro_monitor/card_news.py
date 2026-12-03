@@ -9,6 +9,10 @@ official  the agency that publishes the number, newest first:
 press     Google News RSS search (English and Korean) with a per-card query, kept only when the headline names
           the card's subject (REQUIRE), within the last 45 days.
 
+Taiwan (TW_CARDS): the central bank's press-release RSS (cbc.gov.tw, filtered per card by a title pattern),
+CIER's PMI release feed, and the exchange's report page as a link; press from the same Google News search with
+the headline required to name Taiwan.
+
 Written onto each card as `news_official` and `news_press` (lists of {title, url, source, published_at});
 macro.js mmNewsRail shows the official list with a toggle to the press list.
 """
@@ -28,6 +32,9 @@ from urllib.parse import quote
 
 FED = "https://www.federalreserve.gov/feeds/press_monetary.xml"
 BEA = "https://apps.bea.gov/rss/rss.xml"
+CBC_TW = "https://www.cbc.gov.tw/tw/rss-302-1.xml"
+CIER_PMI = "https://www.cier.edu.tw/eco_cat/pmi-ch/feed/"
+FEEDS = {"fed": FED, "bea": BEA, "cbc": CBC_TW, "cier": CIER_PMI}
 TREASURY_STORE = Path(__file__).resolve().parents[1] / "config" / "ust_toolkit_feed_v1.json"
 GNEWS = "https://news.google.com/rss/search?q={q}&{loc}"
 LOC = {"en": "hl=en-US&gl=US&ceid=US:en", "ko": "hl=ko&gl=KR&ceid=KR:ko"}
@@ -61,6 +68,9 @@ LINKS = {
     "fred_hy": ("ICE BofA 하이일드 OAS (FRED) — 최신", "https://fred.stlouisfed.org/series/BAMLH0A0HYM2"),
     "fred_sahm": ("Sahm 규칙 실시간 지표 (FRED) — 최신", "https://fred.stlouisfed.org/series/SAHMREALTIME"),
     "fred_bei": ("10년 기대인플레이션 BEI (FRED) — 최신", "https://fred.stlouisfed.org/series/T10YIE"),
+    "twse_bfi": ("대만증권거래소 3대 법인 매매 금액 — 최신", "https://www.twse.com.tw/zh/trading/foreign/bfi82u.html"),
+    "twse_index": ("대만증권거래소 시장 거래 정보(가권) — 최신", "https://www.twse.com.tw/zh/trading/historical/fmtqik.html"),
+    "cbc_stats": ("대만 중앙은행 통계 데이터베이스", "https://cpx.cbc.gov.tw/"),
 }
 
 BLS_LINKS = {
@@ -145,6 +155,24 @@ CARDS: dict[str, tuple[tuple[str, ...], str, str, str]] = {
     "industrial_capex": (("link:census_c30", "bea:^GDP"), "data center construction spending capex", "데이터센터 건설 투자", r"data center|construction|capex|factory|데이터센터|설비투자|건설"),
 }
 
+# Taiwan. "cbc:<pattern>" keeps central-bank releases whose title matches; every press headline must name Taiwan.
+TW_CARDS: dict[str, tuple[tuple[str, ...], str, str, str]] = {
+    "usdtwd": (("cbc:匯率|外匯|新臺幣|新台幣",), "Taiwan dollar exchange rate central bank", "대만달러 환율", r"dollar|currency|TWD|forex|환율|대만달러"),
+    "fx_reserves": (("cbc:外匯存底|外匯",), "Taiwan foreign exchange reserves", "대만 외환보유액", r"reserve|외환보유"),
+    "cbc_discount": (("cbc:理監事|貨幣政策|利率|重貼現",), "Taiwan central bank interest rate decision", "대만 중앙은행 기준금리", r"rate|central bank|금리|중앙은행|중앙銀"),
+    "m2_yoy": (("cbc:貨幣|M2|準備|存款", "link:cbc_stats"), "Taiwan money supply central bank liquidity", "대만 통화량 유동성", r"money|liquidity|M2|통화|유동성|central bank"),
+    "m2_vs_2019": (("cbc:貨幣|M2|準備|存款", "link:cbc_stats"), "Taiwan money supply central bank liquidity", "대만 통화량 유동성", r"money|liquidity|M2|통화|유동성|central bank"),
+    "bond_10y": (("cbc:公債|利率", "link:cbc_stats"), "Taiwan government bond yield", "대만 국채 금리", r"bond|yield|국채|금리"),
+    "cpi_yoy": (("cbc:物價|通膨", "link:cbc_stats"), "Taiwan inflation consumer prices", "대만 소비자물가", r"inflation|consumer price|CPI|물가"),
+    "current_account": (("cbc:國際收支|經常帳", "link:cbc_stats"), "Taiwan current account surplus", "대만 경상수지", r"current account|surplus|경상수지|흑자"),
+    "export_tw": (("cbc:國際收支|經常帳", "link:cbc_stats"), "Taiwan exports AI servers chips", "대만 수출", r"export|shipment|수출"),
+    "taiex": (("link:twse_index",), "Taiwan stocks TAIEX", "대만 증시 가권지수", r"stock|share|TAIEX|index|증시|지수|주가"),
+    "fii_flow_tw": (("link:twse_bfi",), "foreign investors Taiwan stocks net selling buying", "외국인 대만 증시 순매도 순매수", r"foreign|investor|outflow|inflow|외국인|순매"),
+    "pmi_mfg_tw": (("cier",), "Taiwan manufacturing PMI", "대만 제조업 PMI", r"PMI|manufactur|factory|제조업"),
+}
+TW_MARK = re.compile(r"Taiwan|TAIEX|TWSE|TSMC|대만|타이완|臺灣|台灣", re.I)
+SOURCE_KO = {"fed": "연준", "bea": "BEA", "cbc": "대만 중앙은행", "cier": "중화경제연구원"}
+
 # Subjects every country has: the headline must also say it is about the US.
 GENERIC = {"cpi_yoy", "core_cpi_yoy", "gdp", "gdpnow", "pce_yoy", "core_pce_yoy", "nfp", "unemployment",
            "m2_vs_2019", "m2_yoy", "bond_3m", "bond_2y", "bond_10y", "spread_10y3m", "spread_10y2y", "sovereign_debt",
@@ -191,11 +219,17 @@ def parse_rss(xml: str, source: str) -> list[dict[str, Any]]:
     return out
 
 
-def official_for(card: str, feeds: dict[str, list[dict[str, Any]]], treasury: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def official_for(card: str, feeds: dict[str, list[dict[str, Any]]], treasury: list[dict[str, Any]],
+                 cards: dict | None = None) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
-    for src in CARDS[card][0]:
+    for src in (cards or CARDS)[card][0]:
         kind, _, arg = src.partition(":")
-        if kind == "fed":
+        if kind == "cbc":
+            rx = re.compile(arg)
+            out += [{**x, "source": SOURCE_KO["cbc"]} for x in feeds.get("cbc", []) if rx.search(x["title"])]
+        elif kind == "cier":
+            out += [{**x, "source": SOURCE_KO["cier"]} for x in feeds.get("cier", [])]
+        elif kind == "fed":
             out += [{**x, "source": "연준"} for x in feeds.get("fed", [])]
         elif kind == "bea":
             rx = re.compile(arg)
@@ -219,8 +253,10 @@ def _norm(t: str) -> str:
     return re.sub(r"[\W_]+", "", t).lower()[:40]
 
 
-def press_for(card: str, google: Callable[[str, str], list[dict[str, Any]]], today: date) -> list[dict[str, Any]]:
-    _, en, ko, need = CARDS[card]
+def press_for(card: str, google: Callable[[str, str], list[dict[str, Any]]], today: date,
+              cards: dict | None = None, mark: re.Pattern | None = None) -> list[dict[str, Any]]:
+    """mark: a pattern every headline must match (Taiwan's cards); otherwise US_MARK for the GENERIC cards."""
+    _, en, ko, need = (cards or CARDS)[card]
     rx = re.compile(need, re.I)
     cutoff = (today - timedelta(days=PRESS_DAYS)).isoformat()
     seen, picked = set(), []
@@ -229,7 +265,8 @@ def press_for(card: str, google: Callable[[str, str], list[dict[str, Any]]], tod
         for x in sorted(google(lang, q), key=lambda x: x.get("published_at") or "", reverse=True):
             k = _norm(x["title"])
             if (k in seen or kept >= KEEP_PRESS // 2 + 1 or not rx.search(x["title"]) or EXCLUDE.search(x["title"])
-                    or (card in GENERIC and not US_MARK.search(x["title"])) or (x.get("published_at") or "") < cutoff):
+                    or (mark is None and card in GENERIC and not US_MARK.search(x["title"]))
+                    or (mark is not None and not mark.search(x["title"])) or (x.get("published_at") or "") < cutoff):
                 continue
             seen.add(k)
             picked.append({k2: v for k2, v in x.items() if k2 != "name"} | {"lang": lang})
@@ -237,9 +274,9 @@ def press_for(card: str, google: Callable[[str, str], list[dict[str, Any]]], tod
     return sorted(picked, key=lambda x: x.get("published_at") or "", reverse=True)[:KEEP_PRESS]
 
 
-def fetch_feeds() -> tuple[dict[str, list[dict[str, Any]]], list[str]]:
+def fetch_feeds(keys: tuple[str, ...] = ("fed", "bea")) -> tuple[dict[str, list[dict[str, Any]]], list[str]]:
     feeds, errors = {}, []
-    for key, url in (("fed", FED), ("bea", BEA)):
+    for key, url in ((k, FEEDS[k]) for k in keys):
         try:
             feeds[key] = parse_rss(_curl(url), key)
         except Exception as exc:  # noqa: BLE001
@@ -258,9 +295,9 @@ def google_reader(pause: float = 1.0) -> Callable[[str, str], list[dict[str, Any
     return read
 
 
-def apply(usa: dict, official: dict[str, list], press: dict[str, list]) -> list[str]:
+def apply(country: dict, official: dict[str, list], press: dict[str, list]) -> list[str]:
     changed = []
-    for ind in usa.get("indicators") or []:
+    for ind in country.get("indicators") or []:
         cid = ind.get("id")
         for key, src in (("news_official", official), ("news_press", press)):
             if cid in src and ind.get(key) != src[cid]:

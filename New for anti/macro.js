@@ -770,17 +770,20 @@ const mmPanelView = (p) => {
 
     const all = [...series.map((s, j) => ({ ...s, color: MM_PANEL_COLORS[j % MM_PANEL_COLORS.length] })), ...(line ? [{ ...line, color: '#e2e8f0' }] : [])];
     const lastIdx = (s) => { for (let i = s.values.length - 1; i >= 0; i -= 1) if (Number.isFinite(s.values[i])) return i; return -1; };
+    // p.legend_index: the legend reads that slot, not the last, and shows no change -- for an x axis that is
+    // not time (price bands), where "the last slot vs the one before" means nothing.
+    const fixedIdx = Number.isInteger(p.legend_index) && p.legend_index >= 0 && p.legend_index < n ? p.legend_index : null;
     const legend = all.map((s) => {
-        const i = lastIdx(s);
+        const i = fixedIdx ?? lastIdx(s);
         let k = i - 1;                                           // the previous observation, not the previous slot
         while (k >= 0 && !Number.isFinite(s.values[k])) k -= 1;
-        const prev = k >= 0 ? s.values[k] : null;
+        const prev = fixedIdx === null && k >= 0 ? s.values[k] : null;
         const chg = Number.isFinite(prev) && i >= 0 ? s.values[i] - prev : null;
         return `<span class="mm-panel-key"><i style="background:${s.color}"></i>${finEsc(s.label)} <b>${i >= 0 ? mmPanelNum(s.values[i], p.unit) : '—'}</b>${Number.isFinite(chg) ? `<em>${chg >= 0 ? '+' : ''}${chg.toFixed(2)}</em>` : ''}</span>`;
     }).join('');
 
     return `
-    <p class="mm-view-title">${finEsc(dates[n - 1] || '')} 기준 · ${finEsc(p.compare_ko || '직전 분기')} 대비</p>
+    <p class="mm-view-title">${p.view_title_ko ? finEsc(p.view_title_ko) : `${finEsc(dates[n - 1] || '')} 기준 · ${finEsc(p.compare_ko || '직전 분기')} 대비`}</p>
     <div class="mm-panel-legend">${legend}</div>
     <svg class="mm-chart" viewBox="0 0 ${MM_W} ${MM_H}" preserveAspectRatio="none" role="img" aria-label="${finEsc(p.label || '')}">
         ${ticks.map((t) => `<line x1="${MM_L}" y1="${sy(t).toFixed(1)}" x2="${MM_W - MM_R}" y2="${sy(t).toFixed(1)}" class="mm-grid"/>
@@ -3180,7 +3183,7 @@ const mmNewsRail = (ind) => {
             <div class="mm-news-list mm-news-off">${official.length ? mmNewsItems(official) : '<p class="mm-news-empty">이 지표의 공식 발표 피드가 없습니다.</p>'}</div>
             <div class="mm-news-list mm-news-press">${press.length ? mmNewsItems(press) : '<p class="mm-news-empty">최근 45일 관련 기사가 없습니다.</p>'}</div>
         </div>
-        <p class="mm-news-foot">공식 발표 = 연준·BEA·재무부 원문(BLS는 최신 보도자료 링크) · 언론 기사 = Google 뉴스(무료) · 투자 권유 아님</p>
+        <p class="mm-news-foot">공식 발표 = 지표를 내는 기관의 원문(피드가 없는 곳은 최신 발표 링크) · 언론 기사 = Google 뉴스(무료) · 투자 권유 아님</p>
     </aside>`;
     }
     return `
