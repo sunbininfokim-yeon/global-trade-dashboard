@@ -13,6 +13,13 @@ Cards (TWN):
 The exchange asks for slow clients (it blocks bursts), so requests are spaced PAUSE seconds. Days already
 read are kept in config/tw_investor_flows_v1.json and never fetched again; a daily run reads one or two.
 Listed (TWSE) market only -- TPEx (OTC) flows are not included.
+
+Per day, for the market-microstructure price-level chart (public/data/tw_price_levels_v1.json), also:
+    MI_MARGN  信用交易統計     margin loan balance (融資金額, NT$) and short balance (融券, lots)
+    MI_QFIIS  外資持股統計     foreign shares held, stock by stock      } foreign holding ratio of listed common
+    MI_INDEX  每日收盤行情     closing price, stock by stock            } stocks, weighted by market value
+The exchange's own sector table (MI_QFIIS_cat) counts shares, not value, which would let thousands of small
+names outweigh TSMC; the ratio here is sum(foreign shares x close) / sum(issued shares x close).
 """
 
 from __future__ import annotations
@@ -28,7 +35,11 @@ BASE = "https://www.twse.com.tw/rwd/zh"
 DAY = BASE + "/fund/BFI82U?type=day&dayDate={d}&response=json"
 MONTH = BASE + "/fund/BFI82U?type=month&monthDate={m}01&response=json"
 CLOSES = BASE + "/afterTrading/FMTQIK?date={m}01&response=json"
+MARGIN = BASE + "/marginTrading/MI_MARGN?date={d}&selectType=MS&response=json"
+QFIIS = BASE + "/fund/MI_QFIIS?date={d}&selectType=ALLBUT0999&response=json"
+PRICES = BASE + "/afterTrading/MI_INDEX?date={d}&type=ALLBUT0999&response=json"
 PAGE = "https://www.twse.com.tw/zh/trading/foreign/bfi82u.html"
+PUBLIC = Path(__file__).resolve().parents[3] / "public" / "data" / "tw_price_levels_v1.json"
 STORE = Path(__file__).resolve().parents[1] / "config" / "tw_investor_flows_v1.json"
 PAUSE = 3.0
 EOK = 1e8                                   # NT$ -> 억 대만달러
@@ -209,3 +220,117 @@ def level_panel(store: dict[str, Any], step: float = 1000.0, days: int = 250) ->
                        f"(억 대만달러, 가로축 = 구간 하단). 지금 가권 {last['close']:,.0f}은 {lab(cur)} 구간. "
                        f"가장 큰 칸은 {lab(top[2])} 구간 {top[1]} {bands[top[2]][top[0]]:+,.0f}억"
                        f"({bands[top[2]]['n']}일). 상장시장(TWSE)만, 장외(TPEx) 제외. 대만증권거래소 BFI82U·FMTQIK."}
+
+
+# ---------------------------------------------------------------- per-day extras (price-level chart overlays)
+
+def _tables(doc: dict[str, Any]) -> list[dict[str, Any]]:
+    return doc.get("tables") or [doc]
+
+
+def parse_margin(doc: dict[str, Any]) -> dict[str, float] | None:
+    if doc.get("stat") != "OK":
+        return None
+    rows = {r[0]: r for t in _tables(doc) for r in (t.get("data") or []) if r}
+    loan, short = rows.get("融資金額(仟元)"), rows.get("融券(交易單位)")
+    if not loan:
+        raise ValueError("MI_MARGN: no 融資金額 row")
+    return {"margin_loan_eok": round(_num(loan[-1]) * 1000 / EOK, 1),
+            "short_lots": _num(short[-1]) if short else None}
+
+
+def _common(code: str) -> bool:
+    return len(code) == 4 and code.isdigit() and not code.startswith("0")       # 00xx = ETFs
+
+
+def foreign_hold_pct(qfiis: dict[str, Any], prices: dict[str, Any]) -> float | None:
+    """Market-value weighted foreign holding ratio of listed common stocks, %."""
+    if qfiis.get("stat") != "OK" or prices.get("stat") != "OK":
+        return None
+    close: dict[str, float] = {}
+    for t in _tables(prices):
+        f = t.get("fields") or []
+        if "收盤價" not in f or "證券代號" not in f:
+            continue
+        ic, ip = f.index("證券代號"), f.index("收盤價")
+        for r in t.get("data") or []:
+            try:
+                close[str(r[ic]).strip()] = _num(r[ip])
+            except (ValueError, IndexError):
+                continue                                   # '--': no trade that day
+    num = den = 0.0
+    for t in _tables(qfiis):
+        f = t.get("fields") or []
+        if "發行股數" not in f:
+            continue
+        ic, iss, held = f.index("證券代號"), f.index("發行股數"), f.index("全體外資及陸資持有股數")
+        for r in t.get("data") or []:
+            code = str(r[ic]).strip()
+            px = close.get(code)
+            if not px or not _common(code):
+                continue
+            num += _num(r[held]) * px
+            den += _num(r[iss]) * px
+    return round(num / den * 100, 3) if den else None
+
+
+def update_extras(store: dict[str, Any], *, fetch: Fetch = fetch_json, max_requests: int = 60) -> int:
+    """Margin and foreign holding for stored days that lack them, newest first. Returns requests made."""
+    n = 0
+    for d in sorted(store["days"], reverse=True):
+        row = store["days"][d]
+        ymd = d.replace("-", "")
+        try:
+            if "margin_loan_eok" not in row:
+                if n >= max_requests:
+                    break
+                n += 1
+                row.update(parse_margin(fetch(MARGIN.format(d=ymd))) or {"margin_loan_eok": None})
+            if "foreign_hold_pct" not in row:
+                if n + 2 > max_requests:
+                    break
+                n += 2
+                row["foreign_hold_pct"] = foreign_hold_pct(fetch(QFIIS.format(d=ymd)), fetch(PRICES.format(d=ymd)))
+        except (OSError, ValueError) as exc:
+            print(f"  TWSE extras {d}: {exc}")
+            break
+    return n
+
+
+def quarterly_expiries(dates: list[str]) -> list[str]:
+    """TAIFEX index futures/options settle on the third Wednesday of the month (the trading day before it when
+    that is a holiday); the March/June/September/December ones are the quarterly expiries."""
+    out = []
+    for ym in sorted({d[:7] for d in dates if int(d[5:7]) in (3, 6, 9, 12)}):
+        first = date(int(ym[:4]), int(ym[5:7]), 1)
+        wed = first + timedelta(days=(2 - first.weekday()) % 7 + 14)
+        cand = [d for d in dates if d[:7] == ym and d <= wed.isoformat()]
+        if cand and dates[-1] >= wed.isoformat():
+            out.append(cand[-1])
+    return out
+
+
+def publish(store: dict[str, Any], days: int = 250) -> dict[str, Any] | None:
+    rows = [(d, v) for d, v in sorted(store["days"].items()) if v.get("close")][-days:]
+    if len(rows) < 20:
+        return None
+    first, last = rows[0][0], rows[-1][0]
+    doc = {
+        "schema": "tw-index-investor-levels-v1", "quality": "observed", "market": "TWSE",
+        "label_ko": "대만 가권", "unit": "억 대만달러 (시장 전체 순매수)", "step": 1000.0,
+        "investors": [{"key": k, "ko": ko} for k, ko in WHO],
+        "method_ko": "실측 가권 종가(TWSE FMTQIK) 레벨(1,000pt)에 실측 3대 법인 순매수(TWSE BFI82U, 억 대만달러)를 귀속.",
+        "scope_ko": "대만증권거래소 상장시장(TWSE) 3대 법인 순매수. 장외(TPEx) 제외. 개인 순매수는 거래소가 따로 내지 않아 없습니다 "
+                    "(3대 법인 합계의 반대편에 개인·기타가 있습니다).",
+        "foreign_hold_note_ko": "외국인 보유율 = 상장 보통주(ETF 제외) 전체의 외국인 보유 주식 x 종가 / 발행 주식 x 종가 (TWSE MI_QFIIS · MI_INDEX).",
+        "credit_note_ko": "융자(신용매수) 잔액은 억 대만달러, 융권(신용매도) 잔액은 거래 단위(1,000주) 수. TWSE MI_MARGN, 시장 전체.",
+        "source": ["https://www.twse.com.tw/zh/trading/foreign/bfi82u.html", "https://www.twse.com.tw/zh/trading/historical/fmtqik.html",
+                   "https://www.twse.com.tw/zh/trading/margin/mi-margn.html", "https://www.twse.com.tw/zh/trading/foreign/mi-qfiis.html"],
+        "n_days": len(rows), "date_start": first, "date_end": last, "flow_date_end": last,
+        "quarterly_expiries": quarterly_expiries([d for d, _ in rows]),
+        "days": [{"date": d, "close": v["close"], **{k: v.get(k) for k, _ in WHO},
+                  "foreign_hold_pct": v.get("foreign_hold_pct")} for d, v in rows],
+        "credit": [{"date": d, "margin_loan_eok": v.get("margin_loan_eok"), "short_lots": v.get("short_lots")}
+                   for d, v in rows if v.get("margin_loan_eok") is not None],
+    }
+    return doc

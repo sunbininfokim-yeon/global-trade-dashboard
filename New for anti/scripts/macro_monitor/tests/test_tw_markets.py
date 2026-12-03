@@ -70,3 +70,26 @@ def test_taiwan_news_filters():
                 {"title": "Dollar slides on outflows", "url": "b", "source": "x", "published_at": "2026-12-01"}]
     press = cn.press_for("usdtwd", google, date(2026, 12, 3), cn.TW_CARDS, cn.TW_MARK)
     assert [x["url"] for x in press] == ["a"]
+
+
+def test_margin_and_foreign_hold():
+    m = tf.parse_margin({"stat": "OK", "tables": [{"data": [
+        ["融資(交易單位)", "1", "2", "3", "4", "8,626,386"], ["融券(交易單位)", "1", "2", "3", "4", "202,320"],
+        ["融資金額(仟元)", "1", "2", "3", "4", "434,179,602"]]}]})
+    assert m == {"margin_loan_eok": 4341.8, "short_lots": 202320.0}
+    q = {"stat": "OK", "tables": [{"fields": ["證券代號", "證券名稱", "國際證券編碼", "發行股數", "x", "全體外資及陸資持有股數"],
+                                   "data": [["2330", "TSMC", "", "100", "", "70"], ["1101", "A", "", "1,000", "", "100"],
+                                            ["0050", "ETF", "", "1,000", "", "0"]]}]}
+    px = {"stat": "OK", "tables": [{"fields": ["證券代號", "收盤價"], "data": [["2330", "1,000"], ["1101", "10"], ["0050", "100"]]}]}
+    # value weighted: (70*1000 + 100*10) / (100*1000 + 1000*10) = 71000 / 110000; the ETF is left out
+    assert tf.foreign_hold_pct(q, px) == round(71000 / 110000 * 100, 3)
+
+
+def test_quarterly_expiry_third_wednesday_and_publish():
+    assert tf.quarterly_expiries(["2026-03-17", "2026-03-18", "2026-03-19", "2026-04-01"]) == ["2026-03-18"]
+    days = {f"2026-03-{i:02d}": {"foreign": 1.0, "trust": 2.0, "dealer": 3.0, "close": 30000.0 + i,
+                                 "margin_loan_eok": 4000.0, "short_lots": 10.0, "foreign_hold_pct": 47.0} for i in range(1, 26)}
+    doc = tf.publish({"months": {}, "days": days})
+    assert doc["n_days"] == 25 and doc["quarterly_expiries"] == ["2026-03-18"]
+    assert doc["days"][0] == {"date": "2026-03-01", "close": 30001.0, "foreign": 1.0, "trust": 2.0, "dealer": 3.0, "foreign_hold_pct": 47.0}
+    assert doc["credit"][0]["margin_loan_eok"] == 4000.0

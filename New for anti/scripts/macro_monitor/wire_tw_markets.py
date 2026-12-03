@@ -4,6 +4,9 @@
     python3 wire_tw_markets.py            # daily: reads the few new days
     python3 wire_tw_markets.py --backfill # first run: months since 2016, days for a year (~25 minutes, spaced)
 
+Also writes public/data/tw_price_levels_v1.json: the market-microstructure page's '대만 가권' price-level chart
+(a year of daily 3-institution flows, margin balances and the market-value weighted foreign holding ratio).
+
 Cards (TWN): fii_flow_tw (monthly foreign net buying, '주체별' panel), pmi_mfg_tw (CIER PMI, '구성 지수' and
 '산업별' panels), and a '가격대별 수급' panel on taiex (whose value stays the live Yahoo quote).
 See macro_monitor/tw_market_flow.py and tw_pmi.py. Keyless. A source that fails leaves its cards as they were;
@@ -51,9 +54,16 @@ def main() -> int:
     try:
         store = tf.load()
         n = tf.update(store, date.today(), max_requests=900 if backfill else 60)
+        n["extras"] = tf.update_extras(store, max_requests=900 if backfill else 15)
         tf.save(store)
+        doc = tf.publish(store)
+        if doc:
+            text = json.dumps(doc, ensure_ascii=False, indent=1, allow_nan=False) + "\n"
+            if not tf.PUBLIC.exists() or tf.PUBLIC.read_text(encoding="utf-8") != text:
+                tf.PUBLIC.write_text(text, encoding="utf-8")
+                changed.append("tw_price_levels_v1.json")
         print(f"TWSE flows: +{n['months']} months, +{n['days']} days ({n['requests']} requests); "
-              f"{len(store['months'])} months, {len(store['days'])} days stored")
+              f"{len(store['months'])} months, {len(store['days'])} days stored; extras {n['extras']} requests")
         patches["fii_flow_tw"] = ups.build_patch(FII, tf.foreign_points(store, date.today()), retrieved_at=now)
         patches["fii_flow_tw"]["note_ko"] += tf.month_to_date(store, date.today()) or ""
         if put_panel(by["fii_flow_tw"], tf.flows_panel(store)):
