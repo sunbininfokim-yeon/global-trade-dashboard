@@ -3778,6 +3778,8 @@ const normalizeCrop = (entry, group, label, parent = {}, regionKey = null, cropK
         // Trend shift by Niño3.4 at sowing, already folded into `point`
         // (brazil/enso_analog.py DIRECT_ON); null where off.
         ensoDirect: entry.enso?.direct || null,
+        // Monsoon-failure read-out (india/drought_alert.py); does not move `point`.
+        droughtAlert: entry.drought_alert || null,
         // MODIS NDVI correction already folded into `point` (argentina/,
         // brazil/, thailand/ ndvi_blend.py); null where off or not yet seen.
         ndvi: entry.ndvi || null,
@@ -5556,6 +5558,23 @@ const renderEnsoOutlook = (o) => {
 
 // Where the weather model lost to the trend, the point can still move by
 // how past seasons with a similar Niño3.4 at sowing came in.
+// Big-drought line for rainfed kharif rice: a threshold, not a slope.
+const renderDroughtAlert = (a) => {
+    if (!a) return '';
+    const fmt = (v) => `${v >= 0 ? '+' : ''}${Number(v).toFixed(0)}%`;
+    const failed = (a.past_dry || []).filter((p) => p.rain_pct <= a.alert_pct)
+        .map((p) => `${p.year}(강수 ${fmt(p.rain_pct)}, 단수 ${fmt(p.yield_gap_pct)})`).join(' · ');
+    const head = a.status === 'pending'
+        ? `7~8월 강수 가뭄 판정은 8월 말 이후`
+        : a.status === 'alert'
+            ? `<span style="color:#f87171;font-weight:600;">큰 가뭄 경보</span>: 7~8월 강수 평년 대비 ${fmt(a.rain_pct)}`
+            : a.status === 'watch'
+                ? `<span style="color:#fbbf24;font-weight:600;">가뭄 주의</span>: 7~8월 강수 평년 대비 ${fmt(a.rain_pct)}`
+                : `가뭄 경보 없음: 7~8월 강수 평년 대비 ${fmt(a.rain_pct)}`;
+    return `<div class="climate-sub">${head}
+        <br><span style="color:#94a3b8;">강수가 평년보다 ${Math.abs(a.alert_pct)}% 넘게 모자란 해(${failed || '—'})는 단수가 추세보다 평균 ${a.failed_mean_gap_pct != null ? fmt(a.failed_mean_gap_pct) : '—'}, 나머지 해는 ${fmt(a.other_mean_gap_pct)}. 예상치에는 반영하지 않습니다.</span></div>`;
+};
+
 const renderEnsoDirect = (d) => {
     const pct = num(d?.shift_pct);
     if (pct === null) return '';
@@ -5634,6 +5653,7 @@ const renderClimateRegionOnRight = async (cfg, regionCfg, fc = null, points = nu
                     ${c.pct != null ? `<div class="climate-sub">기상 효과(추세 대비) ${c.pct >= 0 ? '+' : ''}${c.pct.toFixed(1)}%</div>` : ''}
                     ${renderNdviCorrection(c.ndvi)}
                     ${renderEnsoDirect(c.ensoDirect)}
+                    ${renderDroughtAlert(c.droughtAlert)}
                     ${renderEnsoOutlook(c.ensoOutlook)}
                     ${c.reason ? `<div class="climate-sub">${c.reason}</div>` : ''}`}
                 ${c.weatherConditions
