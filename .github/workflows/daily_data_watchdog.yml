@@ -1,0 +1,34 @@
+name: Daily data watchdog (re-run + issue)
+# Re-runs a daily pipeline whose output stopped changing (GitHub drops or
+# delays scheduled runs; a source can break) and keeps one open issue,
+# labelled data-freshness, listing what is stale. Closes it when all is
+# fresh. See tools/ops/data_freshness.py. data_freshness_watchdog.yml (an
+# older, separate check) only fails the run; this one acts.
+on:
+  schedule:
+    - cron: '47 1,7,13 * * *'  # 10:47, 16:47, 22:47 KST
+  workflow_dispatch:
+concurrency:
+  group: daily-data-watchdog
+  cancel-in-progress: false
+permissions:
+  contents: read
+  actions: write
+  issues: write
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/ops
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Contract tests
+        run: python tools/ops/tests/test_data_freshness.py
+      - name: Check, re-run, report
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python tools/ops/data_freshness.py >> "$GITHUB_STEP_SUMMARY"

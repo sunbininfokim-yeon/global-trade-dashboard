@@ -1,6 +1,10 @@
 const euSources = {
   sandStandard: ['EU 관보 · 콘크리트용 골재 EN 12620', 'https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ%3AC%3A2017%3A435%3AFULL#page=67'],
   silicaDust: ['EU 작업장 결정질 실리카 분진', 'https://eur-lex.europa.eu/eli/dir/2017/2398/oj/eng'],
+  cbamAluminium: ['CBAM 부속서 I·II · 알루미늄', 'https://eur-lex.europa.eu/eli/reg/2023/956/2025-10-20/eng'],
+  maritimeEts: ['EU 집행위 · 해운 EU ETS 적용범위', 'https://climate.ec.europa.eu/areas-action/transport-decarbonisation/reducing-emissions-shipping-sector/faq-maritime-transport-eu-emissions-trading-system-ets_en'],
+  maritimeMrv: ['EU 관보 · 해운 MRV 개정', 'https://eur-lex.europa.eu/eli/reg/2023/957/oj/eng'],
+  fuelEu: ['EU 관보 · FuelEU Maritime', 'https://eur-lex.europa.eu/eli/reg/2023/1805/oj/eng'],
   cn: ['EU 2026년 품목분류표', 'https://eur-lex.europa.eu/eli/reg_impl/2025/1926/oj/eng'],
   mortarCn: ['EU 품목분류 해설 · 모르타르', 'https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A52019XC0329%2802%29'],
   cbam: ['CBAM 부속서 I · 대상 품목', 'https://eur-lex.europa.eu/eli/reg/2023/956/2025-10-20/eng/pdf#page=45'],
@@ -64,6 +68,27 @@ const sandReview = {
   silicaWork: true,
   checklist: ['채취 원산지, 입도·광물 조성, 세척·가공 이력과 전체 CN 코드', '건설 골재 용도와 해당 시 성능선언, 분진 노출 자료 및 안전보건자료'],
   sources: ['cn', 'cbam', 'reach', 'sandStandard', 'cpr', 'silicaDust'],
+};
+
+const metalReview = {
+  reach: '금속 형태와 순도·합금 조성에 따라 수입 물질의 REACH 등록 범위와 CLP 분류를 확인합니다. 제품 성형 상태와 실제 EU 사용 용도를 확인합니다.',
+  checklist: ['제련소·제조사, 비특혜 원산지, 전체 CN 코드, 순중량과 성분 성적서', '공급망 등록 범위와 SDS 해당 여부, 신고일의 관세·제재·무역구제 조치'],
+  sources: ['cn', 'cbam', 'reach', 'taric'],
+};
+
+const aluminiumReview = {
+  ...metalReview,
+  mass: true,
+  cbam: 'CBAM 부속서 I 대상입니다. 알루미늄은 부속서 II에 따라 직접 내재배출을 산정하며, 해당 공정에는 CO₂와 과불화탄소(PFC)가 포함됩니다.',
+  checklist: [...metalReview.checklist, '생산 경로와 공장별 직접 내재배출량, 제품 톤당 무상할당 조정값, 수입 분기'],
+  sources: [...metalReview.sources, 'cbamAluminium', 'cbamEmissions', 'cbamAmendment'],
+};
+
+const shippingReview = {
+  shipping: true,
+  codeType: '운송 서비스 ·',
+  checklist: ['선박 종류·총톤수·기항지, 선박별 모니터링 계획, 적용 배출량과 검증자료', '연료 인도서류·인증 자료, 검증된 연간 FuelEU 준수잔액과 선사 계약상 비용 부담 주체'],
+  sources: ['maritimeEts', 'maritimeMrv', 'fuelEu'],
 };
 
 const euProducts = {
@@ -150,6 +175,22 @@ const euProducts = {
     items: [
       { ...sandReview, name: '천연 규사·석영사', code: '2505 10 00' },
       { ...sandReview, name: '기타 천연 모래', code: '2505 90 00' },
+    ],
+  },
+  shipping: {
+    context: '일반적인 상업 화물선의 2026년 항해를 검토합니다. 특수 항로 예외와 노르웨이·아이슬란드 기항은 규제별 원문을 확인하세요.',
+    items: [
+      { ...shippingReview, name: '건화물 벌크선 운항', code: '벌크선' },
+      { ...shippingReview, name: '일반화물선 운항', code: '일반화물선', generalCargo: true },
+    ],
+  },
+  metals: {
+    context: '비철금속은 가공 형태에 따라 품목코드가 달라집니다. 합금·순도와 원산지를 확인하세요.',
+    items: [
+      { ...aluminiumReview, name: '괴·잉곳 등 미가공 알루미늄', code: '7601', codeType: 'CN 호' },
+      { ...aluminiumReview, name: '알루미늄 봉·프로파일', code: '7604', codeType: 'CN 호' },
+      { ...metalReview, name: '정제 구리 음극과 그 절단품', code: '7403 11 00', cbam: '이 코드의 정제 구리 음극은 부속서 I 대상에 포함되지 않습니다. 이 조항에 따른 CBAM 인증서 부담은 없습니다.' },
+      { ...metalReview, name: '미가공 아연', code: '7901', codeType: 'CN 호', cbam: '이 코드의 미가공 아연은 부속서 I 대상에 포함되지 않습니다. 이 조항에 따른 CBAM 인증서 부담은 없습니다.' },
     ],
   },
 };
