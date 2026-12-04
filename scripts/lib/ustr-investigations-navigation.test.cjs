@@ -8,7 +8,7 @@ function harness(pathname='/policy/us/ustr',fail=false){
  const fake={markup:id=>id?`CASE ${id}`:'USTR CASE BOXES',titleFor:()=> '선택 조사',mount:(_root,options)=>{mounts++;navigate=options.navigate;return ()=>cleanups++;}};
  const surface={dataset:{},classList:{add(){},remove(){}},innerHTML:'',querySelector:()=>({}),addEventListener:(t,f)=>listeners.set(t,f),removeEventListener:t=>listeners.delete(t)};
  const window={location:{pathname},history:{pushState(_s,_t,url){window.location.pathname=url;},replaceState(_s,_t,url){window.location.pathname=url;}}};
- const agriculture={markup:()=> 'AGRICULTURE POLICY PANEL',mount:()=>()=>cleanups++};
+ const agriculture={markup:id=> id==='states' ? 'STATE AGRICULTURE POLICY PANEL' : 'AGRICULTURE POLICY PANEL',mount:()=>()=>cleanups++};
  vm.runInNewContext(source.replace('  window.USPolicy = {',`investigationsPromise=Promise.resolve(fake);agriculturePromise=Promise.resolve(agriculture);window.testNav={go,pathForLeaf,parseLeafFromPath};window.USPolicy = {`),{window,fake,agriculture,URLSearchParams,clearTimeout,console:{error(){}},fetch:async url=>{calls.push(url);return {ok:!fail,status:fail?503:200,json:async()=>fail?{error:'DB unavailable'}:{congress_overview:{committees:[]},executive_overview:{agencies:[]},policy_areas:[],cfr_titles:[]}};}});
  return {window,surface,calls,listeners,get mounts(){return mounts;},get cleanups(){return cleanups;},get navigate(){return navigate;}};
 }
@@ -57,5 +57,19 @@ test('agriculture sits after USTR, loads independently, and preserves old rice l
  await h.navigate('agriculture');
  assert.match(h.surface.innerHTML, /AGRICULTURE POLICY PANEL/);
  assert.equal(h.cleanups, 2);
+ assert.deepEqual(h.calls, []);
+});
+
+test('state agriculture links restore the state view and keep the top-level agriculture tab active', async () => {
+ const h = harness('/policy/us/agriculture/states', true);
+ await h.window.USPolicy.render('us-policy-hub', h.surface);
+ assert.match(h.surface.innerHTML, /data-view="agriculture" aria-pressed="true"/);
+ assert.match(h.surface.innerHTML, /STATE AGRICULTURE POLICY PANEL/);
+ assert.equal(h.window.testNav.parseLeafFromPath('/policy/us/agriculture/missing'), null);
+ await h.window.testNav.go('agriculture');
+ assert.doesNotMatch(h.surface.innerHTML, /STATE AGRICULTURE POLICY PANEL/);
+ assert.equal(h.window.location.pathname, '/policy/us/agriculture');
+ await h.window.testNav.go('agriculture', 'states');
+ assert.equal(h.window.location.pathname, '/policy/us/agriculture/states');
  assert.deepEqual(h.calls, []);
 });

@@ -126,7 +126,7 @@
     .catch(err => { investigationsPromise = null; throw err; }));
 
   let agriculturePromise = null;
-  const loadAgriculture = () => (agriculturePromise ||= import('/agriculture-policy/view.mjs?v=1')
+  const loadAgriculture = () => (agriculturePromise ||= import('/agriculture-policy/view.mjs?v=2')
     .then(async module => { await module.prepare(); return module; })
     .catch(err => { agriculturePromise = null; throw err; }));
 
@@ -1327,8 +1327,8 @@
     investigations: (id, _overview, data) => shell(data.investigations
       ? `<div data-ustr-investigations>${data.investigations.markup(id)}</div>`
       : empty('통상조사 화면을 불러오지 못했습니다.')),
-    agriculture: (_id, _overview, data) => shell(data.agriculture
-      ? `<div data-agriculture-policy>${data.agriculture.markup()}</div>` : empty('농산물 정책 화면을 불러오지 못했습니다.')),
+    agriculture: (id, _overview, data) => shell(data.agriculture
+      ? `<div data-agriculture-policy>${data.agriculture.markup(id)}</div>` : empty('농산물 정책 화면을 불러오지 못했습니다.')),
     simulator: (_id, _overview, data) => shell(data.simulator
       ? `<div data-tariff-simulator>${data.simulator.markup()}</div>`
       : empty('시뮬레이터를 불러오지 못했습니다. 다시 선택해 주세요.')),
@@ -1359,7 +1359,7 @@
     const { view, id } = current();
     host.innerHTML = (VIEWS[view] || viewCongress)(id, overview, viewData);
     if (view === 'investigations' && viewData.investigations) viewCleanup = viewData.investigations.mount(host.querySelector('[data-ustr-investigations]'), {id, navigate: go});
-    if (view === 'agriculture' && viewData.agriculture) viewCleanup = viewData.agriculture.mount(host.querySelector('[data-agriculture-policy]'));
+    if (view === 'agriculture' && viewData.agriculture) viewCleanup = viewData.agriculture.mount(host.querySelector('[data-agriculture-policy]'), id);
     if (view === 'simulator' && viewData.simulator) viewCleanup = viewData.simulator.mount(host.querySelector('[data-tariff-simulator]'));
     if (view === 'budget' && viewData.budget) viewCleanup = viewData.budget.mount(host.querySelector('[data-us-budget]'));
     if (view === 'lobbying' && viewData.lobbying) viewCleanup = viewData.lobbying.mount(host.querySelector('[data-lobbying]'), { id, navigate: go });
@@ -1476,7 +1476,7 @@
   // "executive"; everything past that is ours to shape.
   function pathForLeaf(view, id) {
     if (view === 'investigations') return `${POLICY_BASE_PATH}/ustr${id ? '/'+encodeURIComponent(id) : ''}`;
-    if (view === 'agriculture') return `${POLICY_BASE_PATH}/agriculture`;
+    if (view === 'agriculture') return `${POLICY_BASE_PATH}/agriculture${id === 'states' ? '/states' : ''}`;
     if (view === 'congress') return POLICY_BASE_PATH;
     if (view === 'simulator') return `${POLICY_BASE_PATH}/simulator`;
     if (view === 'budget') return `${POLICY_BASE_PATH}/budget`;
@@ -1513,6 +1513,8 @@
     }
     if (rest === 'executive') return { view: 'executive', id: undefined };
     if (rest === 'agriculture' || rest === 'rice-trade') return { view: 'agriculture', id: undefined };
+    if (rest === 'agriculture/states') return { view: 'agriculture', id: 'states' };
+    if (rest.startsWith('agriculture/')) return null;
     if (rest === 'simulator' || rest === 'simulator/') return { view: 'simulator', id: undefined };
     if (rest === 'budget' || rest === 'budget/') return { view: 'budget', id: undefined };
     if (rest === 'lobbying' || rest === 'lobbying/') return { view: 'lobbying', id: undefined };

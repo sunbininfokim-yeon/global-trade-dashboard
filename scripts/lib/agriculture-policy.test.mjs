@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { agriculturePolicies, checkedOn, policyCategories, tradeOutlook } from '../../New for anti/agriculture-policy/data.mjs';
+import { stateNames, statePolicies, stateTrade } from '../../New for anti/agriculture-policy/states.mjs';
 import { markup, mount } from '../../New for anti/agriculture-policy/view.mjs';
 
 test('policy cards include primary evidence, category and a reviewed stage', () => {
@@ -48,4 +49,40 @@ test('policy filter changes only the category list and disposes when leaving the
   select.value = 'exports';
   select.dispatchEvent(new Event('change'));
   assert.equal(list.innerHTML, previous);
+});
+
+test('state regulations distinguish the jurisdiction, federal evidence and relevant dates', () => {
+  assert.deepEqual(statePolicies.map(({state}) => state), ['CA', 'CA', 'TX']);
+  assert.ok(statePolicies.every(item => stateNames[item.state] && item.applies && item.status && item.next && item.sources.length));
+  const federal = markup();
+  const states = markup('states');
+  assert.match(federal, /aria-pressed="true">연방/);
+  assert.match(states, /aria-pressed="true">주별/);
+  assert.match(states, /H\.R\. 7567 하원 통과본/);
+  assert.match(states, /datetime="2027-02-01"/);
+  assert.match(states, /텍사스 밖 통관항/);
+  assert.match(states, /USDA 멕시코산 생우 검역/);
+  assert.doesNotMatch(states, /2027 전망/);
+});
+
+test('state filter updates the regulations and both trade series with distinct reporting bases', () => {
+  const select = new EventTarget();
+  const content = { innerHTML: '' };
+  const root = { querySelector: key => key === '[data-ag-state-select]' ? select : content };
+  const cleanup = mount(root, 'states');
+  select.value = 'TX';
+  select.dispatchEvent(new Event('change'));
+  assert.match(content.innerHTML, /멕시코산 생우의 텍사스 반입/);
+  assert.doesNotMatch(content.innerHTML, /Proposition 12|캘리포니아/);
+  assert.match(content.innerHTML, /생산지 기준 수출 추정치[\s\S]*6,828\.9[\s\S]*2025년 1~12월/);
+  assert.match(content.innerHTML, /수출 출발주·수입 목적주 기준 교역 사례[\s\S]*수출 · 한국[\s\S]*139\.7[\s\S]*2026 미국 회계연도 3분기/);
+  assert.equal(stateTrade.shipments.rows.find(({state,direction}) => state==='TX' && direction==='수입').dollars, 175917022);
+  select.value = 'CA';
+  select.dispatchEvent(new Event('change'));
+  assert.match(content.innerHTML, /Proposition 12/);
+  assert.doesNotMatch(content.innerHTML, /텍사스/);
+  cleanup();
+  select.value = 'all';
+  select.dispatchEvent(new Event('change'));
+  assert.doesNotMatch(content.innerHTML, /텍사스/);
 });

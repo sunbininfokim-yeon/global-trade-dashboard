@@ -1,9 +1,11 @@
 import { agriculturePolicies, checkedOn, policyCategories, tradeOutlook } from './data.mjs?v=1';
+import { stateCheckedOn, stateNames, statePolicies, stateTrade } from './states.mjs?v=1';
 
 const escapeHtml = value => String(value).replace(/[&<>"']/g, ch =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 const externalLink = (url, label) =>
   `<a href="${escapeHtml(url)}" rel="noopener noreferrer" target="_blank">${escapeHtml(label)} ↗</a>`;
+const sourceLinks = sources => sources.map(({ url, label }) => externalLink(url, label)).join('');
 const number = (value, decimals) => value.toLocaleString('ko-KR', {
   minimumFractionDigits: decimals, maximumFractionDigits: decimals,
 });
@@ -13,7 +15,7 @@ export function prepare() {
   return stylePromise ||= new Promise((resolve, reject) => {
     const sheet = document.createElement('link');
     sheet.rel = 'stylesheet';
-    sheet.href = new URL('./style.css?v=1', import.meta.url).href;
+    sheet.href = new URL('./style.css?v=2', import.meta.url).href;
     sheet.onload = resolve;
     sheet.onerror = () => {
       stylePromise = null;
@@ -32,7 +34,7 @@ function policyItems(category) {
       <p class="ag-policy-status">${escapeHtml(item.status)}</p>
       <p class="ag-policy-meta">${escapeHtml(item.scope)}</p>
       <p>${escapeHtml(item.summary)}</p>
-      <p class="ag-policy-links">${item.sources.map(({url,label}) => externalLink(url,label)).join('')}${item.casePath ? `<a href="${escapeHtml(item.casePath)}">USTR 사건 상세 →</a>` : ''}</p>
+      <p class="ag-policy-links">${sourceLinks(item.sources)}${item.casePath ? `<a href="${escapeHtml(item.casePath)}">USTR 사건 상세 →</a>` : ''}</p>
     </li>`).join('');
 }
 
@@ -44,11 +46,9 @@ function tradeTable(label, rows) {
   </table>`;
 }
 
-export function markup() {
+function federalMarkup() {
   const trade = tradeOutlook;
-  return `<article class="ag-policy">
-    <header class="ag-policy-header"><h2>미국 농산물 정책</h2><p class="ag-policy-meta">공식 자료 확인 ${checkedOn} · 선별 수록</p></header>
-    <section class="policy-block" aria-labelledby="ag-policy-changes">
+  return `<section class="policy-block" aria-labelledby="ag-policy-changes">
       <h3 class="policy-block-title" id="ag-policy-changes">농산물 정책 변경</h3>
       <label class="ag-policy-filter">정책 분야 <select data-ag-policy-category aria-controls="ag-policy-events">
         <option value="all">전체</option>${Object.entries(policyCategories).map(([id,label]) => `<option value="${id}">${escapeHtml(label)}</option>`).join('')}
@@ -61,14 +61,76 @@ export function markup() {
       <div class="ag-policy-grid">${tradeTable('수출', trade.exports)}${tradeTable('수입', trade.imports)}</div>
       <p class="ag-policy-meta">품목은 일부 수록했습니다. 2027 전망은 USDA가 11월 10일 당시의 정책을 기준으로 작성했습니다.</p>
       <p class="ag-policy-links">${externalLink(trade.source, 'USDA 농산물 교역 전망')}${externalLink(trade.report, '수출입 원자료 PDF')}<a href="/rice">원자재 쌀 · FAO 가격과 수급 →</a></p>
-    </section>
+    </section>`;
+}
+
+function stateContent(state) {
+  const forState = row => state === 'all' || row.state === state;
+  const { production, shipments } = stateTrade;
+  const cards = statePolicies.filter(forState).map(item => `<li class="ag-policy-card">
+    <p class="ag-policy-meta">${escapeHtml(stateNames[item.state])}</p>
+    <h4>${escapeHtml(item.title)}</h4>
+    <dl class="ag-policy-fields">
+      <div><dt>영향 품목</dt><dd>${escapeHtml(item.product)}</dd></div>
+      <div><dt>적용 조건</dt><dd>${escapeHtml(item.applies)}</dd></div>
+      <div><dt>시행·소송</dt><dd>${escapeHtml(item.status)}</dd></div>
+      <div><dt>${item.nextDate ? '공고 일정' : '후속 확인'}</dt><dd>${item.nextDate ? `<time datetime="${escapeHtml(item.nextDate)}">${escapeHtml(item.next)}</time>` : escapeHtml(item.next)}</dd></div>
+    </dl>
+    <p class="ag-policy-links">${sourceLinks(item.sources)}</p>
+    ${item.federal ? `<details class="ag-policy-federal"><summary>연방 조치와의 관계</summary><p>${escapeHtml(item.federal.text)}</p><p class="ag-policy-links">${sourceLinks(item.federal.sources)}</p></details>` : ''}
+  </li>`).join('');
+
+  return `<ul class="ag-policy-grid">${cards}</ul>
+    <section class="policy-block" aria-labelledby="ag-state-trade">
+      <h3 class="policy-block-title" id="ag-state-trade">주별 농산물 교역</h3>
+      <div class="ag-policy-grid">
+        <div class="ag-policy-trade-group"><table class="ag-policy-trade-table" aria-describedby="ag-state-production-basis">
+          <caption>생산지 기준 수출 추정치</caption>
+          <thead><tr><th scope="col">주·품목</th><th scope="col">백만 달러</th></tr></thead>
+          <tbody>${production.rows.filter(forState).map(row => `<tr><th scope="row">${escapeHtml(stateNames[row.state])} · ${escapeHtml(row.product)}</th><td>${number(row.millions, 1)}</td></tr>`).join('')}</tbody>
+        </table><p class="ag-policy-meta" id="ag-state-production-basis">${escapeHtml(production.period)} · USDA 농가 판매수입 기반 연간 추정치</p>
+        <p class="ag-policy-links">${externalLink(production.source, '생산지 기준 CSV')}</p></div>
+        <div class="ag-policy-trade-group"><table class="ag-policy-trade-table" aria-describedby="ag-state-shipment-basis">
+          <caption>수출 출발주·수입 목적주 기준 교역 사례</caption>
+          <thead><tr><th scope="col">주·품목</th><th scope="col">교역 방향·국가</th><th scope="col">백만 달러</th></tr></thead>
+          <tbody>${shipments.rows.filter(forState).map(row => `<tr><th scope="row">${escapeHtml(stateNames[row.state])} · ${escapeHtml(row.product)}</th><td>${escapeHtml(row.direction)} · ${escapeHtml(row.partner)}</td><td>${number(row.dollars / 1e6, 1)}</td></tr>`).join('')}</tbody>
+        </table><p class="ag-policy-meta" id="ag-state-shipment-basis">${escapeHtml(shipments.period)} · Census 기반 USDA 통계 · 품목·교역국 선별</p>
+        <p class="ag-policy-links">${externalLink(shipments.exports, '수출 CSV')}${externalLink(shipments.imports, '수입 CSV')}</p></div>
+      </div>
+      <p class="ag-policy-links">${externalLink(stateTrade.documentation, 'USDA 집계 기준')}</p>
+    </section>`;
+}
+
+function statesMarkup() {
+  return `<section class="policy-block" aria-labelledby="ag-state-policies">
+    <h3 class="policy-block-title" id="ag-state-policies">주별 규정과 시행 현황</h3>
+    <label class="ag-policy-filter">주 선택 <select data-ag-state-select aria-controls="ag-state-content">
+      <option value="all">전체</option>${Object.entries(stateNames).map(([code, name]) => `<option value="${code}">${escapeHtml(name)}</option>`).join('')}
+    </select></label>
+    <div id="ag-state-content" data-ag-state-content>${stateContent('all')}</div>
+  </section>`;
+}
+
+export function markup(section) {
+  const isStates = section === 'states';
+  return `<article class="ag-policy">
+    <header class="ag-policy-header"><h2>미국 농산물 정책</h2><p class="ag-policy-meta">공식 자료 확인 ${isStates ? stateCheckedOn : checkedOn} · 선별 수록</p></header>
+    <nav class="ag-policy-sections" aria-label="농산물 정책 적용 범위">
+      <button type="button" data-view="agriculture" aria-pressed="${!isStates}">연방</button>
+      <button type="button" data-view="agriculture" data-id="states" aria-pressed="${isStates}">주별</button>
+    </nav>
+    ${isStates ? statesMarkup() : federalMarkup()}
   </article>`;
 }
 
-export function mount(root) {
+export function mount(root, section) {
   const controller = new AbortController();
-  root.querySelector('[data-ag-policy-category]').addEventListener('change', event => {
-    root.querySelector('[data-ag-policy-events]').innerHTML = policyItems(event.target.value);
+  const isStates = section === 'states';
+  const selector = root.querySelector(isStates ? '[data-ag-state-select]' : '[data-ag-policy-category]');
+  const content = root.querySelector(isStates ? '[data-ag-state-content]' : '[data-ag-policy-events]');
+  const render = isStates ? stateContent : policyItems;
+  selector.addEventListener('change', event => {
+    content.innerHTML = render(event.target.value);
   }, { signal: controller.signal });
   return () => controller.abort();
 }
