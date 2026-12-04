@@ -1,0 +1,437 @@
+{
+  "key": "bihar_rice",
+  "label": "Bihar-Jharkhand kharif rice",
+  "crop": "rice",
+  "selector": [
+    [
+      2,
+      null
+    ],
+    [
+      15,
+      null
+    ]
+  ],
+  "doc": "No guide file: same rainfed kharif rice spec as east_rice (onset, monsoon rain, flowering dry spells), fixed before training; Subash & Gangwar 2014 for monsoon rain as the driver.",
+  "caveat": "Labels are all-season rice; kharif is nearly all of it in both states. Bihar's yield nearly doubled in 2011 after the 2009-10 droughts, so the trend is steep and recent seasons weigh heavily.",
+  "non_weather_drivers": "Bihar's 2011 jump (seed replacement, SRI and the state agriculture road map) and the spread of tubewell irrigation move the trend; flood years on the Kosi and Gandak cut area as much as yield.",
+  "trained_years": [
+    2000,
+    2024
+  ],
+  "n_seasons": 25,
+  "n_forward_folds": 7,
+  "regime_start": 2000,
+  "trend": {
+    "log_poly_coef": [
+      0.032739188098175366,
+      -58.3735303428618
+    ],
+    "degree": 1,
+    "form": "deg1",
+    "window": null,
+    "space": "log(kg/ha)"
+  },
+  "features": [
+    "onset_doy",
+    "onset_delay",
+    "precip_jun_sep",
+    "precip_jul_aug",
+    "flowering_stress_sep",
+    "longest_dry_aug_sep",
+    "harvest_waterlog",
+    "heat_days_35",
+    "oni_season",
+    "dmi_season",
+    "spi_monsoon"
+  ],
+  "feature_set": "all",
+  "trend_form": "deg1",
+  "scaler": {
+    "mean": [
+      168.42892000000003,
+      4.261800000000001,
+      971.1601311999999,
+      583.6645420000001,
+      2.845434496786544,
+      5.043640000000002,
+      0.24654679999999993,
+      0.6964800000000001,
+      0.013733333333333321,
+      0.05443999999999999,
+      0.17131252945202316
+    ],
+    "scale": [
+      5.5101157949357145,
+      3.4848295797642685,
+      167.68174566170256,
+      102.19774567119418,
+      4.2362201324144975,
+      2.1063524658518107,
+      1.2078277154320312,
+      1.3949108393012075,
+      0.6331138707478564,
+      0.32231092348848495,
+      1.0282826894210428
+    ]
+  },
+  "ridge": {
+    "alpha": 142.51026703029993,
+    "coef": [
+      -0.00743010609872285,
+      -0.009768209563589193,
+      0.007983961842407234,
+      -0.0017204238630873696,
+      -0.006288793063365537,
+      -0.00893732270665974,
+      0.0033061834341711937,
+      0.0012437999245695332,
+      -0.002550999181360693,
+      0.003315144321562522,
+      0.008328851664488365
+    ],
+    "intercept": 1.8220759086191447e-14
+  },
+  "beats_trend": false,
+  "raw_beats_trend": true,
+  "thin_evidence": [
+    "7 forward folds < 8",
+    "11 features > 25 seasons / 5"
+  ],
+  "recent_skill_vs_trend": 0.10956478839142747,
+  "skill_vs_best_trend": 0.10956478839142747,
+  "best_trend_baseline_rmse": 295.32186305155153,
+  "skill_basis": "nested",
+  "nested": {
+    "n": 4,
+    "years": [
+      2021,
+      2024
+    ],
+    "picks": {
+      "all_deg1": 3,
+      "all_recent20": 1
+    }
+  },
+  "skill_in_sample": {
+    "full_skill": 0.14145979242395956,
+    "recent_skill": 0.14145979242395956
+  },
+  "weather_skill": 0.10956478839142747,
+  "non_weather_features": [],
+  "trend_plus_lags_rmse": null,
+  "recent_trend_bias_kg_ha": 115.05825346834597,
+  "recent_folds": 8,
+  "uncertainty": {
+    "sigma_kg_ha": 323.65998861755577,
+    "basis": "trend-only baseline RMSE over the last 8 folds (model showed no skill)"
+  },
+  "validation": {
+    "all_deg1_loo": {
+      "rmse": 366.67319236826586,
+      "mae": 310.2868742899502,
+      "detrended_r2": 0.002595692535930061,
+      "skill_vs_trend": 0.005790590105282156,
+      "baseline_rmse": 368.80881303174834,
+      "recent_rmse": 217.51661295006085,
+      "recent_baseline_rmse": 278.7524753374126,
+      "recent_trend_bias": 14.104119570783467,
+      "n": 25,
+      "years": [
+        2000,
+        2024
+      ],
+      "degree": 1,
+      "window": null,
+      "trend_form": "deg1"
+    },
+    "all_deg1_forward": {
+      "rmse": 253.54569360602204,
+      "mae": 209.77443034027124,
+      "detrended_r2": 0.13100334719531237,
+      "skill_vs_trend": 0.14145979242395956,
+      "baseline_rmse": 295.32186305155153,
+      "recent_rmse": 253.54569360602204,
+      "recent_baseline_rmse": 295.32186305155153,
+      "recent_trend_bias": 115.05825346834597,
+      "n": 7,
+      "years": [
+        2018,
+        2024
+      ],
+      "degree": 1,
+      "window": null,
+      "trend_form": "deg1"
+    },
+    "all_deg2_loo": {
+      "rmse": 393.1455410713778,
+      "mae": 328.8618023859792,
+      "detrended_r2": 0.016664446997684657,
+      "skill_vs_trend": 0.01154938473010847,
+      "baseline_rmse": 397.73918392881103,
+      "recent_rmse": 276.88705404869165,
+      "recent_baseline_rmse": 334.240432761766,
+      "recent_trend_bias": 55.46048843693947,
+      "n": 25,
+      "years": [
+        2000,
+        2024
+      ],
+      "degree": 2,
+      "window": null,
+      "trend_form": "deg2"
+    },
+    "all_deg2_forward": {
+      "rmse": 590.3075304531195,
+      "mae": 561.4389619254438,
+      "detrended_r2": -3.026435517299211,
+      "skill_vs_trend": 0.028114084864922062,
+      "baseline_rmse": 607.3835635030017,
+      "recent_rmse": 590.3075304531195,
+      "recent_baseline_rmse": 607.3835635030017,
+      "recent_trend_bias": 531.385928996306,
+      "n": 7,
+      "years": [
+        2018,
+        2024
+      ],
+      "degree": 2,
+      "window": null,
+      "trend_form": "deg2"
+    },
+    "all_recent20_loo": {
+      "rmse": 384.54366820518504,
+      "mae": 318.68173088472076,
+      "detrended_r2": 0.04366133818343465,
+      "skill_vs_trend": 0.030764082404317494,
+      "baseline_rmse": 396.7492962488393,
+      "recent_rmse": 291.38320094314923,
+      "recent_baseline_rmse": 348.35687475750734,
+      "recent_trend_bias": 105.84118895046325,
+      "n": 25,
+      "years": [
+        2000,
+        2024
+      ],
+      "degree": 1,
+      "window": 20,
+      "trend_form": "recent20"
+    },
+    "all_recent20_forward": {
+      "rmse": 379.0711979276558,
+      "mae": 292.6270726776016,
+      "detrended_r2": -0.18114580402532354,
+      "skill_vs_trend": 0.0793086437424364,
+      "baseline_rmse": 411.72451044670237,
+      "recent_rmse": 379.0711979276558,
+      "recent_baseline_rmse": 411.72451044670237,
+      "recent_trend_bias": 218.7688352056582,
+      "n": 7,
+      "years": [
+        2018,
+        2024
+      ],
+      "degree": 1,
+      "window": 20,
+      "trend_form": "recent20"
+    },
+    "all_recent10_loo": {
+      "rmse": 331.1845250858725,
+      "mae": 254.11745140802003,
+      "detrended_r2": 0.20207823743065112,
+      "skill_vs_trend": 0.13081790843911556,
+      "baseline_rmse": 381.03008368606464,
+      "recent_rmse": 137.82862653728674,
+      "recent_baseline_rmse": 264.80430926782947,
+      "recent_trend_bias": -19.661209931751017,
+      "n": 25,
+      "years": [
+        2000,
+        2024
+      ],
+      "degree": 1,
+      "window": 10,
+      "trend_form": "recent10"
+    },
+    "all_recent10_forward": {
+      "rmse": 480.2202382856849,
+      "mae": 380.49721030838083,
+      "detrended_r2": -0.8032388805022359,
+      "skill_vs_trend": -0.2396264088108202,
+      "baseline_rmse": 387.39110015118393,
+      "recent_rmse": 480.2202382856849,
+      "recent_baseline_rmse": 387.39110015118393,
+      "recent_trend_bias": 148.9446032483741,
+      "n": 7,
+      "years": [
+        2018,
+        2024
+      ],
+      "degree": 1,
+      "window": 10,
+      "trend_form": "recent10"
+    },
+    "core_deg1_loo": {
+      "rmse": 365.11777527272886,
+      "mae": 308.6857891985834,
+      "detrended_r2": 0.011039665475547134,
+      "skill_vs_trend": 0.010007997717510486,
+      "baseline_rmse": 368.80881303174834,
+      "recent_rmse": 220.5167184283855,
+      "recent_baseline_rmse": 278.7524753374126,
+      "recent_trend_bias": 14.104119570783467,
+      "n": 25,
+      "years": [
+        2000,
+        2024
+      ],
+      "degree": 1,
+      "window": null,
+      "trend_form": "deg1"
+    },
+    "core_deg1_forward": {
+      "rmse": 263.5290020888702,
+      "mae": 220.8368908219124,
+      "detrended_r2": 0.06122295557572055,
+      "skill_vs_trend": 0.107654951902872,
+      "baseline_rmse": 295.32186305155153,
+      "recent_rmse": 263.5290020888702,
+      "recent_baseline_rmse": 295.32186305155153,
+      "recent_trend_bias": 115.05825346834597,
+      "n": 7,
+      "years": [
+        2018,
+        2024
+      ],
+      "degree": 1,
+      "window": null,
+      "trend_form": "deg1"
+    },
+    "core_deg2_loo": {
+      "rmse": 392.6747636027044,
+      "mae": 327.4163733773712,
+      "detrended_r2": 0.019018054005405127,
+      "skill_vs_trend": 0.012733018346548164,
+      "baseline_rmse": 397.73918392881103,
+      "recent_rmse": 276.9334475445447,
+      "recent_baseline_rmse": 334.240432761766,
+      "recent_trend_bias": 55.46048843693947,
+      "n": 25,
+      "years": [
+        2000,
+        2024
+      ],
+      "degree": 2,
+      "window": null,
+      "trend_form": "deg2"
+    },
+    "core_deg2_forward": {
+      "rmse": 590.0569432333353,
+      "mae": 558.3265829154343,
+      "detrended_r2": -3.0230177762951724,
+      "skill_vs_trend": 0.028526653190510176,
+      "baseline_rmse": 607.3835635030017,
+      "recent_rmse": 590.0569432333353,
+      "recent_baseline_rmse": 607.3835635030017,
+      "recent_trend_bias": 531.385928996306,
+      "n": 7,
+      "years": [
+        2018,
+        2024
+      ],
+      "degree": 2,
+      "window": null,
+      "trend_form": "deg2"
+    },
+    "core_recent20_loo": {
+      "rmse": 382.0742035952375,
+      "mae": 319.32849753400876,
+      "detrended_r2": 0.05590474076402574,
+      "skill_vs_trend": 0.03698832686623754,
+      "baseline_rmse": 396.7492962488393,
+      "recent_rmse": 308.07888432177333,
+      "recent_baseline_rmse": 348.35687475750734,
+      "recent_trend_bias": 105.84118895046325,
+      "n": 25,
+      "years": [
+        2000,
+        2024
+      ],
+      "degree": 1,
+      "window": 20,
+      "trend_form": "recent20"
+    },
+    "core_recent20_forward": {
+      "rmse": 394.34989160080886,
+      "mae": 305.1380032990447,
+      "detrended_r2": -0.2782782152701593,
+      "skill_vs_trend": 0.04219962233252239,
+      "baseline_rmse": 411.72451044670237,
+      "recent_rmse": 394.34989160080886,
+      "recent_baseline_rmse": 411.72451044670237,
+      "recent_trend_bias": 218.7688352056582,
+      "n": 7,
+      "years": [
+        2018,
+        2024
+      ],
+      "degree": 1,
+      "window": 20,
+      "trend_form": "recent20"
+    },
+    "core_recent10_loo": {
+      "rmse": 346.34188010591464,
+      "mae": 253.2489141100029,
+      "detrended_r2": 0.12736975971067466,
+      "skill_vs_trend": 0.09103796541359199,
+      "baseline_rmse": 381.03008368606464,
+      "recent_rmse": 126.8780086294149,
+      "recent_baseline_rmse": 264.80430926782947,
+      "recent_trend_bias": -19.661209931751017,
+      "n": 25,
+      "years": [
+        2000,
+        2024
+      ],
+      "degree": 1,
+      "window": 10,
+      "trend_form": "recent10"
+    },
+    "core_recent10_forward": {
+      "rmse": 305.75127061469937,
+      "mae": 266.1052098345059,
+      "detrended_r2": 0.2690142916692848,
+      "skill_vs_trend": 0.2107426564642907,
+      "baseline_rmse": 387.39110015118393,
+      "recent_rmse": 305.75127061469937,
+      "recent_baseline_rmse": 387.39110015118393,
+      "recent_trend_bias": 148.9446032483741,
+      "n": 7,
+      "years": [
+        2018,
+        2024
+      ],
+      "degree": 1,
+      "window": 10,
+      "trend_form": "recent10"
+    }
+  },
+  "forward": {
+    "rmse": 253.54569360602204,
+    "mae": 209.77443034027124,
+    "detrended_r2": 0.13100334719531237,
+    "skill_vs_trend": 0.14145979242395956,
+    "baseline_rmse": 295.32186305155153,
+    "recent_rmse": 253.54569360602204,
+    "recent_baseline_rmse": 295.32186305155153,
+    "recent_trend_bias": 115.05825346834597,
+    "n": 7,
+    "years": [
+      2018,
+      2024
+    ],
+    "degree": 1,
+    "window": null,
+    "trend_form": "deg1"
+  }
+}
