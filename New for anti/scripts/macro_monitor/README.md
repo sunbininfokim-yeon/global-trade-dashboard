@@ -124,18 +124,20 @@ EIA 가정용 난방유(`eia_heating_oil`)와 프로판(`eia_residential_propane
 헤드라인 CPI 화면에서만 `briefing.news_ids`에 `briefing.headline_only_news_ids`를 이어 렌더링한다.
 기존 공용 배열에는 두 행을 넣지 않으므로, UI 변경 전에는 근원 CPI에 노출되지 않는다.
 
-### 월간 CPI 감시 바구니 · 가정식 / 외식 / 주요 서비스
+### 월간 CPI 감시 바구니 · 식품 / 서비스 / 비식품 상품 / 에너지
 
 기존 `us_public_series_refresh`에서 BLS 이력과 함께
 `public/data/us_cpi_internal_watch_v1.json`의 `monthly_focus`를 갱신한다.
 새 일정, 신규 API 키, 별도 게시 파일이 필요 없다. 상위·하위 3위와 독립적인 관측 영역이다.
 
-- `groups[]`는 `grocery`, `restaurants`, `services`, `nonfood_goods`. 비식품 상품에는 의류·가구/침구·처방약이 있다.
+- `groups[]`는 `grocery`, `restaurants`, `services`, `nonfood_goods`, `energy`. 비식품 상품에는 신차·중고차·의류·가구/침구·처방약이 있다.
   쇠고기·돼지고기·닭고기·계란·치즈의 월간 값은 BLS 소매 지수로, USDA 주간 도매 변동과 별도다.
   `rows[].parent_item_id`는 계층
   표시용이고 일부 하위 항목만 있으므로 합산하지 않는다. `headline_only`는 근원 CPI에서 숨긴다.
 - 월간 관측에는 빵·시리얼·생선 및 해산물·우유·커피와 의사 진료·병원 서비스·병원 외래를 포함한다.
   병원 외래는 병원 서비스의 하위 항목이다. BLS 발표 실측이며 도매 원가나 CMS 수가가 아니다.
+- 월간 `energy` 그룹은 헤드라인 CPI에만 표시한다. 휘발유·전기·도시가스·난방유 등의 행은 BLS 소매
+  물가지수로, 발표 전 EIA 시세와 별개다. 건강보험 CPI도 개인 보험료 변동률과 동일하지 않다.
 - 전월비는 BLS 공식 발표표처럼 계절조정(SA)을 기본으로 한다.
   외식·빵·쌀·가구 및 침구·처방약 등 비계절조정(NSA) 행의 `positive_sa_spike`는 항상 null이다.
   전년비는 별도의 정확히 일치하는 NSA BLS 계열에서 계산한다. 비교월이 미공표면 null이다.

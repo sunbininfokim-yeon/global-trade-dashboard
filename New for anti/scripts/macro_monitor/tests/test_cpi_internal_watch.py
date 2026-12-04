@@ -39,24 +39,29 @@ class InternalWatchTests(unittest.TestCase):
     def test_all_focus_rows_have_configured_matching_bls_bases(self):
         config = read_json(Path(__file__).resolve().parents[1] / "config" / "cpi_api_series.json")
         by_id = {row["id"]: row for row in config["series"]}
+        self.assertEqual(len(by_id), len(config["series"]))
+        self.assertEqual(len(by_id), len({row["series_id"] for row in by_id.values()}))
         seen = set()
         for group, entries in GROUPS.items():
+            parents_in_group = set()
             for item_id, parent in entries:
                 self.assertNotIn(item_id, seen)
                 if parent:
-                    self.assertIn(parent, seen)
+                    self.assertIn(parent, parents_in_group)
                 row = by_id[item_id]
                 if group == "restaurants" or item_id in {
                     "bread", "breakfast_cereal", "milk", "fish_seafood", "physicians_services",
                     "hospital_services", "outpatient_hospital_services",
                     "rice", "cheese", "furniture_bedding", "prescription_drugs", "dental_services",
                     "wireless_telephone", "personal_care_services",
+                    "health_insurance", "internet_services",
                 }:
                     self.assertTrue(row["series_id"].startswith("CUUR"))
                 else:
                     self.assertTrue(row["series_id"].startswith("CUSR"))
                     self.assertEqual(row["unadjusted_series_id"], "CUUR" + row["series_id"][4:])
                 seen.add(item_id)
+                parents_in_group.add(item_id)
 
     def test_staples_and_medical_services_keep_their_parent_and_bls_item_codes(self):
         config = read_json(Path(__file__).resolve().parents[1] / "config" / "cpi_api_series.json")
@@ -105,6 +110,18 @@ class InternalWatchTests(unittest.TestCase):
         self.assertEqual([r["item_id"] for r in groups["nonfood_goods"]["rows"]], ["apparel"])
         self.assertEqual(groups["services"]["rows"], [])
         self.assertFalse(data["forecast_active"])
+
+    def test_energy_is_headline_only_and_propane_is_in_correct_basket(self):
+        config = read_json(Path(__file__).resolve().parents[1] / "config" / "cpi_api_series.json")
+        history = {"series": [{**spec, "observations": []} for spec in config["series"]]}
+        report = build_monthly_focus(history, "2026-10", {})
+        energy = next(g for g in report["groups"] if g["id"] == "energy")
+        self.assertEqual(energy["basket"], "headline_only")
+        self.assertEqual(len(energy["rows"]), energy["expected_rows"])
+        rows = {row["item_id"]: row for row in energy["rows"]}
+        self.assertEqual(rows["propane_kerosene_firewood"]["mom_series_id"], "CUSR0000SEHE02")
+        self.assertEqual(rows["propane_kerosene_firewood"]["parent_item_id"], "fuel_oil_other_fuels")
+        self.assertEqual(rows["electricity"]["parent_item_id"], "energy_services")
 
     def test_publish_deterministic_and_preserves_newer_month(self):
         with TemporaryDirectory() as tmp:
