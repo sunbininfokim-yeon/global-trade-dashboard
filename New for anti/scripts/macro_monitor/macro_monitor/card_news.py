@@ -55,17 +55,22 @@ ONS = "https://www.ons.gov.uk/releasecalendar?rss"                              
 HMT = "https://www.gov.uk/government/organisations/hm-treasury.atom"
 BOJ = "https://www.boj.or.jp/en/rss/whatsnew.xml"                                # English, about a month of posts
 MOF_JP = "https://www.mof.go.jp/english/news.rss"
-NBS = "https://www.stats.gov.cn/sj/zxfb/rss.xml"                                 # 数据发布, ~500 posts                  # 산업통상부 보도/해명 (POST)
+NBS = "https://www.stats.gov.cn/sj/zxfb/rss.xml"
+RBI_PRESS = "https://www.rbi.org.in/pressreleases_rss.xml"                         # 10 latest
+RBI_NOTIF = "https://www.rbi.org.in/notifications_rss.xml"                                 # 数据发布, ~500 posts                  # 산업통상부 보도/해명 (POST)
 FEEDS = {"fed": FED, "fed_speech": FED_SPEECH, "fed_testimony": FED_TESTIMONY, "bea": BEA, "cbc": CBC_TW, "cier": CIER_PMI,
          "bok_mpc": BOK_MPC, "bok": BOK_STATS, "bok_outlook": BOK_OUTLOOK, "bok_speech": BOK_SPEECH, "bok_etc": BOK_ETC, "mods": MODS, "moef": MOEF, "motir": MOTIR,
          "boe_news": BOE + "news", "boe_pub": BOE + "publications", "boe_speech": BOE + "speeches",
-         "boe_stats": BOE + "statistics", "ons": ONS, "hmt": HMT, "boj": BOJ, "mof_jp": MOF_JP, "nbs": NBS}
+         "boe_stats": BOE + "statistics", "ons": ONS, "hmt": HMT, "boj": BOJ, "mof_jp": MOF_JP, "nbs": NBS, "rbi_press": RBI_PRESS, "rbi_notif": RBI_NOTIF}
 POST_FEEDS = {"motir"}
 # Feed posts that are official but crowd out what the card is about: the Board's discount-rate minutes take two of
 # the six slots on every Fed card and pushed the September dot plot off the rate card.
 NOISE = {"fed": re.compile(r"discount rate meetings", re.I),
          # Japan's MoF posts every bill auction and the daily JGB rate table: dozens a week, none of them news.
-         "mof_jp": re.compile(r"Treasury Discount Bills|Special Participants|^Interest Rate \(")}
+         "mof_jp": re.compile(r"Treasury Discount Bills|Special Participants|^Interest Rate \("),
+         # RBI posts a redemption-price notice for every Sovereign Gold Bond tranche: gold, but not gold loans.
+         "rbi_press": re.compile(r"Sovereign Gold Bond", re.I),
+         "rbi_notif": re.compile(r"Sovereign Gold Bond", re.I)}
 # Speeches and testimony about policy, not supervision or community banking. Topic, not speaker: no names.
 _FED_TALK = "fed_speech:[Mm]onetary [Pp]olicy|[Oo]utlook|[Ii]nflation|[Ee]conomy|[Ll]abor [Mm]arket"
 _FED_HILL = "fed_testimony:[Mm]onetary [Pp]olicy"
@@ -122,6 +127,8 @@ LINKS = {
     "safe": ("중국 외환관리국 외환보유액", "https://www.safe.gov.cn/safe/whcb/index.html"),
     "cfets": ("중국 외환거래센터(CFETS) 기준환율·LPR", "https://www.chinamoney.com.cn/chinese/bklpr/"),
     "hkex_connect": ("HKEX 후강퉁·선강퉁 통계", "https://www.hkex.com.hk/Mutual-Market/Stock-Connect/Statistics/Historical-Daily"),
+    "rbi_gold_rule": ("RBI 금·은 담보대출 지침(2025) — LTV 상한", "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12859"),
+    "rbi_sectoral": ("RBI 업종별 은행신용 (금 장신구 담보대출 포함) — 최신", "https://www.rbi.org.in/Scripts/Data_Sectoral_Deployment.aspx"),
     "ust_fx": ("미 재무부 환율보고서", "https://home.treasury.gov/policy-issues/international/exchange-rate-policies"),
 }
 
@@ -459,11 +466,21 @@ CN_CARDS: dict[str, tuple[tuple[str, ...], str, str, str]] = {
 }
 CN_MARK = re.compile(r"China|Chinese|\bPBOC\b|People's Bank|yuan|renminbi|\bRMB\b|Beijing|Shanghai|Shenzhen|Hang Seng|Hong Kong|\bCSI\b|Caixin|중국|中|위안|인민은행|상하이|선전|홍콩|항셍|차이신", re.I)
 
+# India: only the gold cards for now (wire_ind_gold.py). RBI's feeds hold ten posts; history is kept.
+_RBI_GOLD = ("rbi_press:[Gg]old|Sectoral Deployment", "rbi_notif:[Gg]old", "link:rbi_gold_rule", "link:rbi_sectoral")
+_GOLD_NEED = r"gold|금"
+IN_CARDS: dict[str, tuple[tuple[str, ...], str, str, str]] = {
+    "gold_inr": (_RBI_GOLD, "India gold price demand", "인도 금값 금 수요", _GOLD_NEED),
+    "gold_drawdown": (_RBI_GOLD, "India gold price fall gold loans", "인도 금값 하락", _GOLD_NEED),
+    "gold_loan_ltv": (_RBI_GOLD, "India gold loan LTV RBI", "인도 금담보대출", _GOLD_NEED),
+}
+IN_MARK = re.compile(r"India|Indian|\bRBI\b|rupee|Muthoot|Manappuram|인도|루피", re.I)
+
 
 SOURCE_KO = {"fed": "연준", "fed_speech": "연준 연설", "fed_testimony": "연준 의회 증언", "bea": "BEA", "cbc": "대만 중앙은행", "cier": "중화경제연구원",
              "bok_mpc": "한국은행", "bok": "한국은행", "bok_outlook": "한국은행 경제전망", "bok_speech": "한국은행 연설", "bok_etc": "한국은행", "mods": "국가데이터처", "moef": "재정경제부", "motir": "산업통상부",
              "boe_news": "영란은행", "boe_pub": "영란은행", "boe_speech": "영란은행 연설", "boe_stats": "영란은행 통계",
-             "ons": "영국 통계청", "hmt": "영국 재무부", "boj": "일본은행", "mof_jp": "일본 재무성", "nbs": "중국 국가통계국"}
+             "ons": "영국 통계청", "hmt": "영국 재무부", "boj": "일본은행", "mof_jp": "일본 재무성", "nbs": "중국 국가통계국", "rbi_press": "인도 중앙은행(RBI)", "rbi_notif": "인도 중앙은행(RBI)"}
 
 # Subjects every country has: the headline must also say it is about the US.
 GENERIC = {"cpi_yoy", "core_cpi_yoy", "gdp", "gdpnow", "pce_yoy", "core_pce_yoy", "nfp", "unemployment",
