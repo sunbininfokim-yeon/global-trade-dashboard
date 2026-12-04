@@ -378,6 +378,62 @@ EAST_RICE = RegionCrop(
 )
 
 
-ALL = [PUNJAB_WHEAT, MP_SOYBEAN, COTTON, EAST_RICE]
+# ---------------------------------------------------------------------------
+# 비하르·자르칸드 -- 카리프 쌀: the most drought-exposed rice of the Gangetic plain.
+#
+# Added 2026-12-04 from the rice methodology review
+# (/mnt/project-files/crop-monitor/rice/). Over 1990-2019 these two states had
+# the largest year-to-year swings of any big rice state (detrended SD 24% and
+# 29%, against 3-4% for irrigated Punjab and West Bengal), and their bad years
+# are monsoon failures: 2009, 2010 and 2015 in Jharkhand, 2004 and 2009-10 in
+# Bihar. Subash and Gangwar (2014, Int. J. Climatol.) put 48% of all-India kharif
+# rice variance on monsoon rain, July rain above all.
+#
+# Same build and the same core as east_rice, fixed before training -- the point
+# of the new region is to test that pre-registered spec on states it was not
+# tuned on. Labels from 2000: Jharkhand was carved out of Bihar that year and
+# ICRISAT's Jharkhand rows before it are fragments (negative area in 1998).
+#
+# Points: the eight largest rice districts of the two states by 2000-2017 area
+# (icrisat.rank_districts), weighted by that area; 28% of the region's area.
+# ---------------------------------------------------------------------------
+
+BIHAR_RICE_POINTS = [
+    {"name": "Motihari",   "lat": 26.65, "lon": 84.92, "elevation": 62,  "weight": 0.150},
+    {"name": "Sasaram",    "lat": 24.95, "lon": 84.03, "elevation": 108, "weight": 0.147},
+    {"name": "Madhubani",  "lat": 26.35, "lon": 86.07, "elevation": 56,  "weight": 0.144},
+    {"name": "Bettiah",    "lat": 26.80, "lon": 84.50, "elevation": 70,  "weight": 0.122},
+    {"name": "Aurangabad", "lat": 24.75, "lon": 84.37, "elevation": 108, "weight": 0.122},
+    {"name": "Ranchi",     "lat": 23.34, "lon": 85.31, "elevation": 651, "weight": 0.113},
+    {"name": "Chaibasa",   "lat": 22.55, "lon": 85.80, "elevation": 229, "weight": 0.106},
+    {"name": "Gumla",      "lat": 23.04, "lon": 84.54, "elevation": 650, "weight": 0.096},
+]
+
+BIHAR_RICE = RegionCrop(
+    key="bihar_rice",
+    label="Bihar-Jharkhand kharif rice",
+    crop="rice",
+    selector=[(2, None), (15, None)],       # Bihar, Jharkhand
+    points=BIHAR_RICE_POINTS,
+    build=_east_rice,
+    doc="No guide file: same rainfed kharif rice spec as east_rice (onset, "
+        "monsoon rain, flowering dry spells), fixed before training; "
+        "Subash & Gangwar 2014 for monsoon rain as the driver.",
+    critical_window=[(6, 0), (7, 0), (8, 0), (9, 0), (10, 0)],
+    panel={"spi_monsoon": "precip_jun_sep"},
+    core=["precip_jun_sep", "flowering_stress_sep", "onset_delay",
+          "oni_season", "dmi_season"],
+    regime_start=2000,
+    caveat="Labels are all-season rice; kharif is nearly all of it in both "
+           "states. Bihar's yield nearly doubled in 2011 after the 2009-10 "
+           "droughts, so the trend is steep and recent seasons weigh heavily.",
+    non_weather_drivers=(
+        "Bihar's 2011 jump (seed replacement, SRI and the state agriculture "
+        "road map) and the spread of tubewell irrigation move the trend; "
+        "flood years on the Kosi and Gandak cut area as much as yield."),
+)
+
+
+ALL = [PUNJAB_WHEAT, MP_SOYBEAN, COTTON, EAST_RICE, BIHAR_RICE]
 
 BY_KEY = {r.key: r for r in ALL}

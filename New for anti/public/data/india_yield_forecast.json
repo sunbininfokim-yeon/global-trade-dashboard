@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-28T00:09:46.886442+00:00",
+  "generated_at": "2026-12-04T04:12:22.642661+00:00",
   "season": 2027,
   "country": "India",
   "source_note": "Yields: ICRISAT District Level Database, district level, aggregated to region by actual production / actual area. Weather: NASA POWER daily, area-weighted across each region's growing points, ET0 by FAO-56 Penman-Monteith. ENSO: NOAA CPC ONI. IOD: NOAA PSL HadISST Dipole Mode Index.",
@@ -58,7 +58,7 @@
         "guide": "Regions/인도/북서부_펀자브/밀/밀_상세분석_및_수식.md",
         "caveat": "The guide's Hybrid LASSO-Random Forest is replaced by the same ridge-on-log-yield used across this repo. With ~40 seasons, LASSO variable selection over daily weather would select on noise; the weekly-resolution heat tensor it is meant to search is collapsed to the guide's own named windows instead. MODIS LST and NDVI from §3 are omitted -- MODIS starts in 2000 and would halve the record.",
         "non_weather_drivers": "Punjab and Haryana wheat yields are shaped by the procurement system as much as by weather: assured MSP purchase, subsidised power for tubewells and canal rotation schedules set both the input intensity and the sowing window, and none of it is visible in a weather feed. Groundwater depletion is a slow constraint moving underneath the whole series, and it enters the technology trend rather than any seasonal feature.",
-        "weather_through": "2026-11-22",
+        "weather_through": "2026-11-29",
         "critical_window_observed": 0.0,
         "season_complete": false
       }
@@ -79,7 +79,7 @@
       ],
       "trend": 851.6,
       "weather_effect_pct": 0.0,
-      "model_weather_effect_pct": -23.9,
+      "model_weather_effect_pct": -24.05,
       "point_basis": "trend",
       "features_filled": [
         "dmi_season"
@@ -90,7 +90,7 @@
       },
       "enso": {
         "state": "strong El Nino",
-        "oni_growing_season": 2.14,
+        "oni_growing_season": 2.1566666666666667,
         "direct": null
       },
       "iod": {
@@ -113,7 +113,7 @@
         "guide": "Regions/인도/중부_마디아프라데시/대두/대두_상세분석_및_수식.md",
         "caveat": "The guide asks for an ENSO-coupled LSTM. With roughly forty labelled seasons a recurrent network cannot be trained -- it would memorise the record -- so the temporal narrative the LSTM was meant to learn is encoded explicitly instead, as the three features the guide itself names (onset delay, flowering dry-spell stress, harvest waterlogging), fed to a regularised linear model. That is a weaker claim than the guide's and is the largest departure in this set.",
         "non_weather_drivers": "Madhya Pradesh soybean area has moved with the relative price of soybean against maize and pulses, and a shift in the area mix changes the average yield without any weather having changed. Seed replacement rate and yellow mosaic virus pressure are also real drivers that no climate feature reaches.",
-        "weather_through": "2026-11-22",
+        "weather_through": "2026-11-29",
         "critical_window_observed": 1.0,
         "season_complete": true
       }
@@ -134,7 +134,7 @@
       ],
       "trend": 483.5,
       "weather_effect_pct": 0.0,
-      "model_weather_effect_pct": -18.54,
+      "model_weather_effect_pct": -18.53,
       "point_basis": "trend",
       "features_filled": [],
       "last_actual": {
@@ -166,7 +166,7 @@
         "guide": "Regions/인도/서부_마하라슈트라/면화/면화_상세분석_및_수식.md",
         "caveat": "The guide requires XGBoost/LightGBM and bans linear regression because cotton's yield-rainfall response is an inverted U. The shape is preserved in the features -- a signed moisture deficit and a pest counter that fires only inside a temperature-humidity box give the model both arms of the curve -- but the estimator is the same ridge used elsewhere, because a gradient-boosted ensemble on ~20 post-Bt seasons would fit noise. The guide's irrigation-percentage categorical is not implemented: it would need a district irrigation series joined per year.",
         "non_weather_drivers": "Cotton is the crop in this set least explainable by weather. The post-2002 Bt transition, seed pricing and availability, the spread of pink bollworm resistance from about 2015, and the minimum support price relative to soybean and pigeonpea all move planted area and input intensity from year to year. ICRISAT also reports cotton in lint terms, so a change in ginning ratio moves the series without any change in the field.",
-        "weather_through": "2026-11-22",
+        "weather_through": "2026-11-29",
         "critical_window_observed": 1.0,
         "season_complete": true
       }
@@ -187,7 +187,7 @@
       ],
       "trend": 2393.9,
       "weather_effect_pct": -13.91,
-      "model_weather_effect_pct": 46.93,
+      "model_weather_effect_pct": 47.0,
       "point_basis": "enso_analog",
       "features_filled": [
         "dmi_season"
@@ -198,7 +198,7 @@
       },
       "enso": {
         "state": "strong El Nino",
-        "oni_growing_season": 2.14,
+        "oni_growing_season": 2.1566666666666667,
         "direct": {
           "shift_pct": -13.91,
           "window": [
@@ -255,7 +255,62 @@
         "guide": "No guide file: rainfed kharif rice agronomy (IMD onset, flowering dry spells, cyclone lodging); features fixed before training.",
         "caveat": "Labels are all-season rice (ICRISAT and DES do not split kharif from rabi for every district); rabi rice is a small share in both states, so the label is read as the kharif crop.",
         "non_weather_drivers": "Procurement prices and the free-grain scheme have pushed area and input use up since the 2010s; irrigation is spreading in Chhattisgarh. Both move the trend, which the model takes out before reading weather.",
-        "weather_through": "2026-11-22",
+        "weather_through": "2026-11-29",
+        "critical_window_observed": 1.0,
+        "season_complete": true
+      }
+    },
+    "bihar_rice": {
+      "label": "Bihar-Jharkhand kharif rice",
+      "crop": "rice",
+      "season": 2026,
+      "unit": "kg/ha",
+      "point": 2852.8,
+      "range_68": [
+        2529.2,
+        3176.5
+      ],
+      "range_95": [
+        2043.7,
+        3662.0
+      ],
+      "trend": 2852.8,
+      "weather_effect_pct": 0.0,
+      "model_weather_effect_pct": 0.29,
+      "point_basis": "trend",
+      "features_filled": [
+        "dmi_season"
+      ],
+      "last_actual": {
+        "year": 2024,
+        "yield": 2352.786182692602
+      },
+      "enso": {
+        "state": "strong El Nino",
+        "oni_growing_season": 2.1566666666666667,
+        "direct": null
+      },
+      "iod": {
+        "state": "unknown",
+        "dmi_growing_season": null
+      },
+      "skill": {
+        "method": "forward chaining, trend refit inside each fold, scored on the most recent folds",
+        "skill_vs_trend_only": 0.11,
+        "weather_skill": 0.11,
+        "weather_driven": true,
+        "non_weather_features": [],
+        "beats_trend": false,
+        "low_confidence": true,
+        "label_through": 2024,
+        "stale_label": false,
+        "sigma_kg_ha": 323.7
+      },
+      "provenance": {
+        "guide": "No guide file: same rainfed kharif rice spec as east_rice (onset, monsoon rain, flowering dry spells), fixed before training; Subash & Gangwar 2014 for monsoon rain as the driver.",
+        "caveat": "Labels are all-season rice; kharif is nearly all of it in both states. Bihar's yield nearly doubled in 2011 after the 2009-10 droughts, so the trend is steep and recent seasons weigh heavily.",
+        "non_weather_drivers": "Bihar's 2011 jump (seed replacement, SRI and the state agriculture road map) and the spread of tubewell irrigation move the trend; flood years on the Kosi and Gandak cut area as much as yield.",
+        "weather_through": "2026-11-29",
         "critical_window_observed": 1.0,
         "season_complete": true
       }

@@ -56,7 +56,14 @@ jobs:
               later = idp.region_yield(cfg.crop, cfg.selector)
               if later is None or later.empty:
                   continue
-              t = pd.read_csv(f"india/training/{cfg.key}.csv").dropna(subset=["yield_kg_ha"])
+              path = f"india/training/{cfg.key}.csv"
+              try:
+                  t = pd.read_csv(path).dropna(subset=["yield_kg_ha"])
+              except FileNotFoundError:
+                  # A region added since the last rebuild has no table yet.
+                  print(f"{cfg.key}: no training table yet", file=sys.stderr)
+                  new = True
+                  continue
               if int(later.year.max()) > int(t.year.max()):
                   print(f"{cfg.key}: IDP has {int(later.year.max())}, training ends {int(t.year.max())}", file=sys.stderr)
                   new = True
