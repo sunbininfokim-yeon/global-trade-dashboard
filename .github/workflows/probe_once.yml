@@ -1,4 +1,4 @@
-# TEMPORARY (removed before merge): real-source check of kospi_listing (3).
+# TEMPORARY (removed before merge): real-source check of kospi_listing (4).
 name: Probe sources (temporary)
 on:
   push:
@@ -20,6 +20,8 @@ jobs:
           python - <<'PY'
           from market_microstructure.kospi_listing import kospi_listing
           from market_microstructure.investor_price_levels import _kospi_common_listing, default_kospi_universe
+          from market_microstructure.kospi_listing import naver_kospi_listing
+          n = naver_kospi_listing(min_rows=0); print('naver', len(n), 'total_cap_jo', round(n['Marcap'].sum()/1e12)); print(n.head(12)[['Code','Name','Marcap']].to_string())
           a = kospi_listing(min_rows=100); print('min100', a.attrs.get('source'), len(a))
           f = kospi_listing(full=True); print('full', f.attrs.get('source'), len(f), 'total_cap_jo', round(f['Marcap'].sum()/1e12))
           c = _kospi_common_listing(minimum_n=100); print('common', c.attrs.get('source'), len(c))
