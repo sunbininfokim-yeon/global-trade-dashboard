@@ -6156,35 +6156,48 @@ const electionHost = () => ({
     // election module keeps its place in the path the same way every other
     // view's /macro_monitor, /shipping_fleet, ... does -- the module never
     // touches history itself, it goes through here.
+    // view/district (USA state finance drill-down only) used to live in the
+    // query string -- "? 는 지워야 하고 ... 이름도 너무 이상하게 하지말고"
+    // (2026-12-04) moved them into the path instead: the one view value this
+    // ever takes is the literal word 'finance', so it reads as plainly as
+    // the rest of the path, and district (a congressional district id) sits
+    // right after it. Still unambiguous with the country/state/screen read
+    // above -- 'finance' is never a state code (isUsStateCode) or a real
+    // screen key.
     readRoute() {
         const path = window.location.pathname.replace(/^\/politics\/?/, '').replace(/\/+$/, '');
-        const segments = path ? path.split('/') : [];
+        const segments = (path ? path.split('/') : []).map((s) => { try { return decodeURIComponent(s); } catch { return s; } });
         const route = {};
         if (segments[0]) route.country = segments[0].toUpperCase();
         if (segments[1]) {
-            if (isUsStateCode(segments[1])) route.state = segments[1].toUpperCase();
-            else route.screen = segments[1];
+            if (isUsStateCode(segments[1])) {
+                route.state = segments[1].toUpperCase();
+                if (segments[2] === 'finance') {
+                    route.view = 'finance';
+                    if (segments[3]) route.district = segments[3];
+                }
+            } else {
+                route.screen = segments[1];
+            }
         }
-        const params = new URLSearchParams(window.location.search);
-        const view = params.get('view');
-        const district = params.get('district');
-        if (view) route.view = view;
-        if (district) route.district = district;
         return route;
     },
     writeRoute(route, { replace = false } = {}) {
         const segments = ['politics'];
         if (route?.country) {
             segments.push(route.country);
-            if (route.state) segments.push(route.state);
-            else if (route.screen) segments.push(route.screen);
+            if (route.state) {
+                segments.push(route.state);
+                if (route.view === 'finance') {
+                    segments.push('finance');
+                    if (route.district) segments.push(String(route.district));
+                }
+            } else if (route.screen) {
+                segments.push(route.screen);
+            }
         }
-        const params = new URLSearchParams();
-        if (route?.view) params.set('view', String(route.view));
-        if (route?.district) params.set('district', String(route.district));
-        const qs = params.toString();
-        const url = `/${segments.join('/')}${qs ? `?${qs}` : ''}`;
-        if (url === window.location.pathname + window.location.search) return;
+        const url = `/${segments.map(encodeURIComponent).join('/')}`;
+        if (url === window.location.pathname) return;
         window.history[replace ? 'replaceState' : 'pushState']({ target: 'politics' }, '', url);
     },
     roots: { timeline: electionTimelinePanelEl, country: electionCountryPanelEl, modal: electionModalHostEl },
