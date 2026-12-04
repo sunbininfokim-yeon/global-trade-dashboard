@@ -24,6 +24,11 @@
   let pendingCase;
   let selectedRule = '';
 
+  const shipRoute = document.querySelector('#ship-route');
+  const shipGt = document.querySelector('#ship-gt');
+  const shipEmissions = document.querySelector('#ship-emissions');
+  const allowancePrice = document.querySelector('#allowance-price');
+  const etsResult = document.querySelector('#ets-result');
   const customsEstimate = document.querySelector('#customs-estimate');
   const customsValue = document.querySelector('#customs-value');
   const customsRate = document.querySelector('#customs-rate');
@@ -31,7 +36,7 @@
   const rulePicker = document.querySelector('#regulation-options');
   const relatedProducts = document.querySelector('#related-products');
   const ruleProducts = {
-    cbam: [['cement', '2523 29 00'], ['minerals', '2505 10 00']],
+    cbam: [['cement', '2523 29 00'], ['metals', '7601'], ['metals', '7604'], ['minerals', '2505 10 00']],
     reach: [['cement', '2523 29 00'], ['chemicals', '3812 20'], ['chemicals', 'ex 3906 90 90 · TARIC 3906909017']],
     clp: [['chemicals', '3812 20'], ['minerals', '2505 10 00']],
     cpr: [['concrete', '3824 50 10'], ['minerals', '2505 90 00'], ['chemicals', '3824 40 00']],
@@ -39,11 +44,16 @@
     sap: [['chemicals', 'ex 3906 90 90 · TARIC 3906909017']],
     ppwr: [['cement', '2523 29 00'], ['chemicals', 'ex 3906 90 90 · TARIC 3906909017']],
     pellets: [['chemicals', 'ex 3906 90 90 · TARIC 3906909017']],
-    customs: [['minerals', '2505 10 00']],
+    customs: [['metals', '7403 11 00'], ['metals', '7901'], ['minerals', '2505 10 00']],
     silica: [['minerals', '2505 10 00'], ['minerals', '2505 90 00']],
   };
+  const shippingProducts = [['shipping', '벌크선'], ['shipping', '일반화물선']];
 
   const tradeCases = {
+    shipping: {
+      group: 'shipping', code: '벌크선', voyageExample: true,
+      note: '가정: 10,000 GT 벌크선, 비EU–EU 항해 배출량 200 tCO₂e, 배출권 매입가 €80입니다.',
+    },
     coal: {
       group: 'fuel', code: '2701 12', route: 'import',
       note: '먼저 채굴 원산지와 선적·경유 항만을 확인합니다. 이어서 제재와 REACH 등록 면제 근거를 확인합니다.',
@@ -185,6 +195,39 @@
     return { product, kiln, review: kiln ? kilnReview : product };
   }
 
+  function grossTonnage() {
+    return shipGt.value && shipGt.validity.valid ? shipGt.valueAsNumber : null;
+  }
+
+  function showEtsEstimate() {
+    etsResult.textContent = '';
+    if (activeGroup !== 'shipping') return;
+    const status = shipScope(shipRoute.value, grossTonnage(), 5000);
+    if (status === 'none') {
+      etsResult.textContent = '이 선박·항로에는 해운 EU ETS 배출권 납부가 해당하지 않습니다.';
+      return;
+    }
+    if (status === 'check') {
+      etsResult.textContent = '유효한 총톤수(GT)를 입력하세요.';
+      return;
+    }
+    if (!shipEmissions.validity.valid || !allowancePrice.validity.valid) {
+      etsResult.textContent = '0 이상의 유효한 배출량과 가격을 입력하세요.';
+      return;
+    }
+    if (!shipEmissions.value) return;
+    const count = shipEmissions.valueAsNumber * maritimeRouteShares[shipRoute.value];
+    const cost = count * allowancePrice.valueAsNumber;
+    if (allowancePrice.value && !Number.isFinite(cost)) {
+      etsResult.textContent = '입력한 값의 곱이 계산 범위를 초과합니다.';
+      return;
+    }
+    const basis = '배출권 ' + quantityFormat.format(count) + ' EUA 상당';
+    etsResult.textContent = allowancePrice.value
+      ? basis + ' · 매입비 추정 ' + euroFormat.format(cost)
+      : basis + ' · 매입가를 입력하면 비용을 계산합니다.';
+  }
+
   function showCustomsEstimate() {
     customsResult.textContent = '';
     if (!customsValue.validity.valid || !customsRate.validity.valid) {
@@ -207,13 +250,15 @@
     estimate.hidden = !showCbam;
     document.querySelector('#chromium-check').hidden = !review.chromium || !(showAll || selectedRule === 'reach');
     document.querySelector('#sap-duty').hidden = !review.sapDuty || !(showAll || selectedRule === 'sap');
-    customsEstimate.hidden = selectedRule !== 'customs';
+    document.querySelector('#ets-estimate').hidden = !review.shipping || !(showAll || selectedRule === 'ets');
+    customsEstimate.hidden = review.shipping || selectedRule !== 'customs';
   }
 
   function renderRegulations() {
     const { product, kiln, review } = activeProduct();
     const annualMass = mass.value && mass.validity.valid ? mass.valueAsNumber : null;
-    const rules = productRegulations(product, review, { annualMass, kiln, origin: coalOrigin.value, packaging: packaging.value });
+    const rules = review.shipping ? shippingRegulations(product, shipRoute.value, grossTonnage())
+      : productRegulations(product, review, { annualMass, kiln, origin: coalOrigin.value, packaging: packaging.value });
     const visible = selectedRule ? rules.filter((rule) => rule.key === selectedRule) : rules;
     showRelevantCalculators(review);
     if (!visible.length) {
@@ -266,7 +311,10 @@
     document.querySelector('#product-code').textContent = (product.codeType || 'CN') + ' ' + product.code;
     document.querySelector('#product-name').textContent = product.name;
     document.querySelector('#coal-origin-field').hidden = kiln || !product.coal;
+    document.querySelector('#packaging-field').hidden = review.shipping === true;
+    document.querySelector('#shipping-fields').hidden = !review.shipping;
     renderRegulations();
+    showEtsEstimate();
     customsValue.value = '';
     customsRate.value = '';
     showCustomsEstimate();
@@ -331,6 +379,14 @@
       chromium.value = selectedCase.chromium;
       chromium.dispatchEvent(new Event('input'));
     }
+    if (selectedCase?.voyageExample) {
+      shipRoute.value = 'extra';
+      shipGt.value = '10000';
+      shipEmissions.value = '200';
+      allowancePrice.value = '80';
+      renderRegulations();
+      showEtsEstimate();
+    }
     if (selectedCase?.sapPrice) {
       sapPrice.value = selectedCase.sapPrice;
       sapProducer.value = '';
@@ -350,7 +406,7 @@
     for (const button of rulePicker.querySelectorAll('button[data-rule]')) {
       button.setAttribute('aria-pressed', button.dataset.rule === rule);
     }
-    const entries = ruleProducts[rule] || [];
+    const entries = maritimeRules.has(rule) ? shippingProducts : ruleProducts[rule] || [];
     relatedProducts.hidden = entries.length === 0;
     relatedProducts.replaceChildren(...entries.map(([group, code]) => {
       const product = euProducts[group].items.find((item) => item.code === code);
@@ -367,7 +423,9 @@
     if (!button) return;
     const rule = button.dataset.rule;
     setRule(rule);
-    if (rule === 'silica' && activeGroup !== 'minerals') {
+    if (maritimeRules.has(rule) && activeGroup !== 'shipping') {
+      location.hash = '#shipping';
+    } else if (rule === 'silica' && activeGroup !== 'minerals') {
       location.hash = '#minerals';
     } else {
       renderRegulations();
@@ -393,6 +451,16 @@
     caseNote.hidden = true;
     renderProduct();
   });
+  shipGt.addEventListener('input', () => {
+    renderRegulations();
+    showEtsEstimate();
+  });
+  shipRoute.addEventListener('change', () => {
+    renderRegulations();
+    showEtsEstimate();
+  });
+  shipEmissions.addEventListener('input', showEtsEstimate);
+  allowancePrice.addEventListener('input', showEtsEstimate);
   document.querySelector('.region-nav a[href="#eu"]').addEventListener('click', () => {
     setRule('');
     if (location.hash === '#eu') renderGroup();

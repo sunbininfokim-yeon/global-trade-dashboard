@@ -138,6 +138,7 @@ def _main() -> int:
             high_vol_pool=args.pool,
             krx_root=args.krx_month_paste,
             previous_index_levels=previous_index_levels,
+            previous_universe=previous_report,
         )
     except KospiUniverseError as exc:
         message = f"{exc}; existing investor-price snapshot kept unchanged"

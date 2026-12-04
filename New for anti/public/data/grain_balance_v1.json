@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-03T02:52:20+00:00",
+ "generated_at": "2026-12-04T09:33:13+00:00",
  "source_ko": "2026년 11월 USDA WASDE (PSD) · 국제곡물이사회(IGC) 시황 요약 · 날씨 리스크는 작황 모니터 생육 단계 판정",
  "crops": {
   "wheat": {
@@ -651,14 +651,14 @@
     },
     "basis": "mirror",
     "label_ko": "최근 12개월(2025.09~2026.08)",
-    "total_kt": 3356,
+    "total_kt": 3531,
     "partners": [
      {
       "code": 842,
       "country_ko": "미국",
       "tonnes": 1897569,
-      "share_pct": 56.5,
-      "change_pp": -0.5,
+      "share_pct": 53.7,
+      "change_pp": -3.3,
       "regions": [
        {
         "key": "great_plains",
@@ -684,8 +684,8 @@
       "code": 36,
       "country_ko": "호주",
       "tonnes": 1140736,
-      "share_pct": 34.0,
-      "change_pp": -1.2,
+      "share_pct": 32.3,
+      "change_pp": -2.9,
       "regions": [
        {
         "key": "wa_wheat",
@@ -717,11 +717,19 @@
       ]
      },
      {
+      "code": 642,
+      "country_ko": "루마니아",
+      "tonnes": 271341,
+      "share_pct": 7.7,
+      "change_pp": 5.5,
+      "regions": []
+     },
+     {
       "code": 124,
       "country_ko": "캐나다",
       "tonnes": 221416,
-      "share_pct": 6.6,
-      "change_pp": 1.0,
+      "share_pct": 6.3,
+      "change_pp": 0.7,
       "regions": [
        {
         "key": "sad_sk_wheat_palliser",
@@ -733,18 +741,10 @@
         "harvested": false
        }
       ]
-     },
-     {
-      "code": 642,
-      "country_ko": "루마니아",
-      "tonnes": 96503,
-      "share_pct": 2.9,
-      "change_pp": 0.7,
-      "regions": []
      }
     ],
-    "exposed_pct": 11.3,
-    "covered_pct": 97.1,
+    "exposed_pct": 10.8,
+    "covered_pct": 92.3,
     "source_ko": "UN Comtrade 수출국 신고(한국행 수출) 2025.09~2026.08 (HS 1001, 순중량, 한국 월간 신고가 아직 없음) · 변화는 2025년 한국 연간 수입 대비 · 주요 수출국 12곳만 집계"
    },
    "igc": {
@@ -2585,21 +2585,115 @@
      ]
     }
    },
+   "meal_link": {
+    "season_my": 2026,
+    "min_r": 0.5,
+    "risk_pct": -5.0,
+    "exporters": [
+     {
+      "country": "Argentina",
+      "country_ko": "아르헨티나",
+      "share_pct": 33.3,
+      "meal_exports_kt": 30000,
+      "history": {
+       "n": 15,
+       "years": [
+        2011,
+        2025
+       ],
+       "r": 0.78,
+       "slope": 0.33
+      },
+      "linked": true,
+      "usda_change_pct": 1.5,
+      "monitor": {
+       "pct": 13.1,
+       "season": 2027,
+       "regions": [
+        "팜파스"
+       ]
+      },
+      "basis": "monitor",
+      "implied_meal_exports_pct": 4.3
+     },
+     {
+      "country": "Brazil",
+      "country_ko": "브라질",
+      "share_pct": 30.3,
+      "meal_exports_kt": 27300,
+      "history": {
+       "n": 15,
+       "years": [
+        2011,
+        2025
+       ],
+       "r": -0.54,
+       "slope": -0.45
+      },
+      "linked": false,
+      "usda_change_pct": 3.0,
+      "monitor": {
+       "pct": -1.3,
+       "season": 2027,
+       "regions": [
+        "마투그로수",
+        "파라나·남부"
+       ]
+      },
+      "basis": "monitor",
+      "implied_meal_exports_pct": null
+     },
+     {
+      "country": "United States",
+      "country_ko": "미국",
+      "share_pct": 22.9,
+      "meal_exports_kt": 20593,
+      "history": {
+       "n": 15,
+       "years": [
+        2011,
+        2025
+       ],
+       "r": -0.07,
+       "slope": -0.06
+      },
+      "linked": false,
+      "usda_change_pct": 7.3,
+      "monitor": null,
+      "basis": "usda",
+      "implied_meal_exports_pct": null
+     }
+    ],
+    "world_implied_pct": 1.4,
+    "price_check": {
+     "n": 30,
+     "r": -0.13,
+     "short_years": [
+      1996,
+      2008,
+      2011,
+      2017,
+      2022
+     ],
+     "short_mean_pct": 3.2,
+     "other_mean_pct": 0.6
+    }
+   },
    "korea_sources": {
     "year": 2025,
     "period": {
-     "from": "202510",
-     "to": "202609"
+     "from": "202511",
+     "to": "202610"
     },
     "basis": "mirror",
-    "label_ko": "최근 12개월(2025.10~2026.09)",
-    "total_kt": 1428,
+    "label_ko": "최근 12개월(2025.11~2026.10)",
+    "total_kt": 1296,
     "partners": [
      {
       "code": 76,
       "country_ko": "브라질",
-      "tonnes": 1426125,
-      "share_pct": 99.9,
+      "tonnes": 1293870,
+      "share_pct": 99.8,
       "change_pp": 1.3,
       "regions": [
        {
@@ -2633,8 +2727,8 @@
      }
     ],
     "exposed_pct": 0.0,
-    "covered_pct": 99.9,
-    "source_ko": "UN Comtrade 수출국 신고(한국행 수출) 2025.10~2026.09 (HS 2304, 순중량, 한국 월간 신고가 아직 없음) · 변화는 2025년 한국 연간 수입 대비 · 주요 수출국 12곳만 집계"
+    "covered_pct": 99.8,
+    "source_ko": "UN Comtrade 수출국 신고(한국행 수출) 2025.11~2026.10 (HS 2304, 순중량, 한국 월간 신고가 아직 없음) · 변화는 2025년 한국 연간 수입 대비 · 주요 수출국 12곳만 집계"
    }
   },
   "sugar": {

@@ -6,7 +6,7 @@ const SOURCES = {
   bill: { table: 'bills', key: 'bill_id', select: 'bill_id,title,summary,congress_number,bill_type,bill_number,congress_url,latest_action_date,source_updated_at,policy_area_id' },
   public_law: { table: 'public_laws', key: 'public_law_id', select: 'public_law_id,law_title,enacted_date,govinfo_url,official_text_url,source_package_id,source_updated_at,bill_id' },
   executive_order: { table: 'executive_orders', key: 'eo_number', select: 'eo_number,title,summary,signed_date,publication_date,federal_register_url,executive_order_url,document_number,source_updated_at' },
-  regulation: { table: 'regulations', key: 'regulation_id', select: 'regulation_id,title,abstract,publication_date,federal_register_url,document_number,source_updated_at' },
+  regulation: { table: 'regulations', key: 'regulation_id', select: 'regulation_id,title,abstract,publication_date,federal_register_url,document_number,source_updated_at,raw_source' },
 };
 function publicTextUrl(url) {
   url = officialUrl(url); if (!url) return null;
@@ -72,6 +72,9 @@ function sourceLoader(options = {}) {
       date: row.latest_action_date || row.enacted_date || row.publication_date || row.signed_date,
       sourceUrl: row.congress_url || row.govinfo_url || row.federal_register_url, sourceVersion: row.source_updated_at,
       subjects: [], bodyStatus: 'unavailable' };
+    if (type === 'regulation' && Array.isArray(row.raw_source?.cited_proclamation_numbers)) {
+      base.proclamations = row.raw_source.cited_proclamation_numbers;
+    }
     let textUrl;
     if (type === 'bill') {
       const subjects = await get('bill_subjects', { select: 'legislative_subjects(name)', bill_id: `eq.${id}` });
@@ -126,6 +129,20 @@ function sourceLoader(options = {}) {
   async function document(type, id) {
     const base = await load(type, id);
     const references = citations(base.body).filter(r => !(r.target_type === type && r.target_id === String(id)));
+    const numbers = [...new Set((base.proclamations || []).filter(n => typeof n === 'string' && /^\d{4,6}$/.test(n)))].slice(0, 8);
+    if (numbers.length) {
+      // 원문에 명시된 포고문 번호만 저장된 관보 문서번호로 연결한다.
+      const targets = await get('regulations', {
+        select: 'regulation_id,proclamation_number:raw_source->>proclamation_number', document_type: 'eq.PROCLAMATION',
+        'raw_source->>proclamation_number': `in.(${numbers.join(',')})`,
+      });
+      for (const target of targets) if (target.regulation_id !== String(id)) {
+        references.push({
+          target_type: 'regulation', target_id: target.regulation_id,
+          citation: `Proclamation ${target.proclamation_number}`,
+        });
+      }
+    }
     const contexts = [];
     for (const ref of [...references].sort((a,b)=>(a.target_type==='executive_order'?-1:0)-(b.target_type==='executive_order'?-1:0)).slice(0, 8)) {
       try {

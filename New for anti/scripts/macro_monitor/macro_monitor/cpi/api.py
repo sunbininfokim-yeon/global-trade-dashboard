@@ -138,6 +138,14 @@ def _observations(series: Mapping[str, Any]) -> list[dict[str, Any]]:
     return ordered
 
 
+def configured_series_ids(config: Mapping[str, Any]) -> list[str]:
+    """Fetch each primary and optional comparable NSA series once."""
+    return list(dict.fromkeys(
+        row[key] for row in config["series"]
+        for key in ("series_id", "unadjusted_series_id") if key in row
+    ))
+
+
 def build_cpi_api_history(
     config: Mapping[str, Any],
     response: Mapping[str, Any],
@@ -150,11 +158,14 @@ def build_cpi_api_history(
     for spec in config["series"]:
         raw = response[spec["series_id"]]
         catalog = raw.get("catalog") or {}
-        items.append({
+        item = {
             **spec,
             "official_series_title": catalog.get("series_title"),
             "observations": _observations(raw),
-        })
+        }
+        if paired_id := spec.get("unadjusted_series_id"):
+            item["unadjusted_observations"] = _observations(response[paired_id])
+        items.append(item)
     latest_dates = [item["observations"][-1]["date"] for item in items if item["observations"]]
     return {
         "schema_version": "us-cpi-api-history-v1",

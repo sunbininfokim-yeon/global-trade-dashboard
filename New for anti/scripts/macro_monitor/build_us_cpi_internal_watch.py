@@ -7,6 +7,7 @@ from tempfile import NamedTemporaryFile
 
 from macro_monitor.cpi.internal_watch import assess
 from macro_monitor.cpi.monthly import shift
+from macro_monitor.cpi.monthly_focus import build_monthly_focus
 
 ROOT = Path(__file__).resolve().parent
 HISTORY = ROOT.parents[1] / "public" / "data" / "us_cpi_api_history_v1.json"
@@ -31,9 +32,11 @@ def make_report(history, mapping, month=None):
     if not available or (month is not None and month not in available):
         raise ValueError("no observed headline CPI for requested month")
     month = month or max(available)
+    report = assess(history, mapping, month)
     return {"schema_version": SCHEMA, "source": "BLS",
             "source_url": "https://www.bls.gov/cpi/",
-            **assess(history, mapping, month)}
+            **report,
+            "monthly_focus": build_monthly_focus(history, month, report["items"])}
 
 
 def publish(report, out, *, schema=SCHEMA):
