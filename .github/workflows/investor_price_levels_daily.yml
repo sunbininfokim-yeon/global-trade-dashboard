@@ -19,6 +19,7 @@ name: Investor price levels daily
 on:
   schedule:
     - cron: '0 10 * * 1-5'   # 19:00 KST, Mon-Fri
+    - cron: '0 13 * * 1-5'   # 22:00 KST backup; the snapshot is rebuilt, not appended
   workflow_dispatch:
 
 concurrency:
