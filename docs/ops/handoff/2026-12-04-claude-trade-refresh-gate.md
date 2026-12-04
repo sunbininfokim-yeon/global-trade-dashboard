@@ -70,5 +70,19 @@ build 경로에는 같은 호출이 없었다.
 - [ ] `commodity_trade_watchdog`의 `last_full_collection_failed_or_missing`은 다음 전체 갱신이 성공해야 풀린다.
 - [x] `_validate_monthly_contract()`가 supplemental도 검사하고, KTONS뿐 아니라 kg 환산 가능한 모든 단위의 정규화를 확인한다.
       주석이 빠지면 이제 게이트가 아니라 `build_monthly.py`가 곧바로 실패한다 (주석 호출을 빼면 빌드가 실패하는 것 확인).
-- [ ] 실데이터 검증: 소스 호스트 6개를 허용한 개인 환경 `global-trade-dashboard`를 만들었다 (이 세션은 이동 불가).
+- [x] 실데이터 검증(아래 결과 절 참고). 참고: 소스 호스트 6개를 허용한 개인 환경 `global-trade-dashboard`를 만들었다 (이 세션은 이동 불가).
       그 환경의 하위 세션에서 실제 소스로 build_monthly → validate_release 를 돌린다. 결과는 PR #1229 코멘트/이 파일 갱신으로 남긴다.
+
+## 실데이터 검증 결과 (2026-12-04, PR #1229 병합 후)
+
+사용자 확정으로 #1229를 병합(`50779b09`)하고 `workflow_dispatch`(full, batch 0) run `47355060658` 실행 → **성공**.
+
+- 전 단계 exit=0, `release_gate: exit=0` (10/16 이후 첫 전체 갱신 통과)
+- 게이트 출력: `monthly_bad_mass_normalization: 0`, JODI scope point 5,664개 검사, 쌍방 683 parts / 6,948 partner rows / 14개국,
+  priority coverage 27개국 중 월별 17, 사우디 월보 최신 2026-09
+- `check_freshness` 경고(수집 공백)는 기존과 같은 비차단 경고
+- #1206이 열려 있어 새 데이터 PR은 만들지 않고 후보를 아티팩트 `commodity-trade-candidate-47355060658`(30일 보관)로 남김
+
+남은 것:
+- [ ] #1206 처리(사용자 결정). 닫거나 병합하면 다음 실행이 새 데이터로 `Monthly commodity trade update` PR을 연다.
+- [ ] watchdog `last_full_collection_failed_or_missing`은 새 status가 main에 들어가야 풀린다 (데이터 PR 병합 시).
