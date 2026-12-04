@@ -21,6 +21,7 @@ import numpy as np
 import pandas as pd
 
 from . import climate as C
+from . import drought_alert as A
 from . import enso_direct as D
 from . import icrisat
 from .collect import (
@@ -211,6 +212,9 @@ def predict_one(cfg, year, oni, dmi):
         "model_weather_effect_pct": model_effect_pct,
         "point_basis": basis,
         "enso_direct": {k: v for k, v in direct.items() if k != "log"} if direct else None,
+        # Monsoon-failure read-out (drought_alert.py); never moves `point`.
+        "drought_alert": A.alert(cfg.key, year, feats.get(A.RULES.get(cfg.key, ("",))[0]),
+                                 history, coverage),
         "point": point_kg,
         "range_68": [point_kg - sigma, point_kg + sigma],
         "range_95": [point_kg - 2.5 * sigma, point_kg + 2.5 * sigma],

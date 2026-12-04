@@ -176,8 +176,10 @@ def train_one(cfg):
     season_imperfect = any(
         "faostat" in s or "national" in s or "scaled" in s
         for s in label_sources)
-    # Off-season rice + national FAOSTAT rice is always season-imperfect
-    if cfg.key == "chao_phraya_rice_off":
+    # Off-season rice is season-imperfect unless labelled from the OAE
+    # dry-season (นาปรัง) provincial series.
+    if cfg.key == "chao_phraya_rice_off" and not any(
+            "dry_season" in s for s in label_sources):
         season_imperfect = True
 
     if not beats_trend:

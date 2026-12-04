@@ -425,7 +425,7 @@ class Readers:
     def _esri(self, col):
         if ("esri_rows",) not in self._cache:
             top = self._get("https://www.esri.cao.go.jp/jp/sna/sokuhou/sokuhou_top.html").decode("utf-8", "replace")
-            menu = re.search(r'href="(/jp/sna/data/data_list/sokuhou/files/\d{4}/qe\d+_\d+/gdemenuja\.html)"', top)
+            menu = re.search(r'href="(/jp/sna/data/data_list/sokuhou/files/\d{4}/qe\d+(?:_\d+)?/gdemenuja\.html)"', top)
             if not menu:
                 raise ValueError("ESRI: latest QE menu not found")
             base = "https://www.esri.cao.go.jp" + menu.group(1).rsplit("/", 1)[0] + "/"

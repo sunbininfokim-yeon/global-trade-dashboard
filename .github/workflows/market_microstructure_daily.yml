@@ -210,7 +210,13 @@ jobs:
       # listing with no usable market caps in that window and failed closed.
       # The same listing call after the close returned all 939 caps.
 
+      # KOFIA (freesis.kofia.or.kr) timed out from the runner every day from
+      # 2026-11-27 and, as a hard step, skipped the commit for every other
+      # snapshot. A failure now keeps the previous deposit file and is
+      # reported at the end instead.
       - name: Deposit · credit overlay
+        id: deposit_credit
+        continue-on-error: true
         run: python publish_deposit_credit.py
 
       - name: Alert levels
@@ -283,6 +289,7 @@ jobs:
           KRX_FLOW: ${{ steps.krx_flow.outcome }}
           COVERED_CALL: ${{ steps.covered_call.outcome }}
           KRX_CTA: ${{ steps.krx_cta.outcome }}
+          DEPOSIT_CREDIT: ${{ steps.deposit_credit.outcome }}
           ALERT_LEVELS: ${{ steps.alert_levels.outcome }}
         run: |
           failed=()
@@ -292,6 +299,7 @@ jobs:
           [ "$KRX_FLOW" = "failure" ]        && failed+=("KRX derivatives microstructure history")
           [ "$COVERED_CALL" = "failure" ]    && failed+=("Covered-call supply")
           [ "$KRX_CTA" = "failure" ]         && failed+=("KRX CTA trend")
+          [ "$DEPOSIT_CREDIT" = "failure" ]  && failed+=("Deposit · credit overlay (KOFIA)")
           [ "$ALERT_LEVELS" = "failure" ]    && failed+=("Alert levels")
           if [ "${#failed[@]}" -eq 0 ]; then
             echo "No continue-on-error step failed."
