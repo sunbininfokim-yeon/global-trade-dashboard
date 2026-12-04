@@ -1,0 +1,415 @@
+{
+  "schema_version": "us-kr-preopen-direction-research-v1",
+  "model_id": "115ddb42c8c8449b63c57c35fe7642d22f9af3f2fe84def467bebd30ed976d07",
+  "trained_through": "2026-10-22",
+  "generated_at": "2026-12-02T21:35:33.699080+00:00",
+  "target_date": "2026-12-03",
+  "KR_source_date": "2026-12-02",
+  "forecast_cutoff_KST": "2026-12-03T08:30:00+09:00",
+  "target_open_UTC": "2026-12-03T00:00:00+00:00",
+  "required_US_session": "2026-12-02",
+  "required_US_close_UTC": "2026-12-02T21:00:00+00:00",
+  "status": "research_preopen_forecast",
+  "input_hashes": {
+    "board": "fe2366a5a7a5c9fd1469c53f6dba7dd0442e46d7c5f9501df387596a4822b4be",
+    "prices": "eac49b5d477656adda554eb09eff10f2c8122736fe8270d81dbbf66aa5527972",
+    "us": "251d122a61f7aaac5eae76290c95392080d62c94ccc565a790cd1312beaec136"
+  },
+  "results": {
+    "005930": {
+      "scores": {
+        "opening_up": {
+          "probability": 0.40293199091728304,
+          "score_0_100": 40.293199091728304,
+          "raw_probability": 0.19345249967852338,
+          "direction": "DOWN",
+          "information_state": "model_score_with_calibration",
+          "calibration_slope": 0.461979749099409
+        },
+        "closing_up": {
+          "probability": 0.4085452437098957,
+          "score_0_100": 40.85452437098957,
+          "raw_probability": 0.22514777527613813,
+          "direction": "DOWN",
+          "information_state": "model_score_with_calibration",
+          "calibration_slope": 0.5459288652001052
+        },
+        "direction_persists": {
+          "probability": 0.7575757558441847,
+          "score_0_100": 75.75757558441848,
+          "raw_probability": 0.8334212929048859,
+          "direction": "REFERENCE_ONLY",
+          "information_state": "recent_base_rate_only",
+          "calibration_slope": 0.0
+        },
+        "opening_extends": {
+          "probability": 0.49494951009868016,
+          "score_0_100": 49.49495100986802,
+          "raw_probability": 0.4240573107944556,
+          "direction": "REFERENCE_ONLY",
+          "information_state": "recent_base_rate_only",
+          "calibration_slope": 0.0
+        }
+      },
+      "feature_values": {
+        "momentum5": 0.15038945476333132,
+        "volatility20": 0.04756574985109244,
+        "today_return": -0.014373716632443578,
+        "today_gap": 0.012833675564681624,
+        "today_intraday": -0.026862645717182,
+        "momentum20": -0.13318284424379234,
+        "call_rank60": 0.44999999999999996,
+        "put_rank60": 0.44999999999999996,
+        "call_mean5": 0.03001596934105908,
+        "put_mean5": 0.05060393544723717,
+        "QQQ_return1": -0.005596931307506603,
+        "SPY_return1": -0.00025709010830732293,
+        "VIX_return1": -0.045690605278166374,
+        "log_VIX": 2.9112630712673986,
+        "SMH_return1": -0.025067949677126333,
+        "MU_return1": -0.016498547038274913,
+        "NVDA_return1": -0.03159505333563839,
+        "AMD_return1": -0.012831598124639965
+      },
+      "alignment": {
+        "US_session": "2026-12-02",
+        "US_close_UTC": "2026-12-02T21:00:00+00:00",
+        "forecast_cutoff_KST": "2026-12-03T08:30:00+09:00"
+      }
+    },
+    "000660": {
+      "scores": {
+        "opening_up": {
+          "probability": 0.45086253568114276,
+          "score_0_100": 45.08625356811427,
+          "raw_probability": 0.31993620675098755,
+          "direction": "DOWN",
+          "information_state": "model_score_with_calibration",
+          "calibration_slope": 0.44868980981832235
+        },
+        "closing_up": {
+          "probability": 0.5355624705010684,
+          "score_0_100": 53.55624705010684,
+          "raw_probability": 0.5121402033357221,
+          "direction": "UP",
+          "information_state": "model_score_with_calibration",
+          "calibration_slope": 0.4285386963737586
+        },
+        "direction_persists": {
+          "probability": 0.676767676965397,
+          "score_0_100": 67.6767676965397,
+          "raw_probability": 0.8070113171549225,
+          "direction": "REFERENCE_ONLY",
+          "information_state": "recent_base_rate_only",
+          "calibration_slope": 0.0
+        },
+        "opening_extends": {
+          "probability": 0.4848484818619135,
+          "score_0_100": 48.48484818619135,
+          "raw_probability": 0.6883910135947826,
+          "direction": "REFERENCE_ONLY",
+          "information_state": "recent_base_rate_only",
+          "calibration_slope": 0.0
+        }
+      },
+      "feature_values": {
+        "momentum5": 0.24753451676528604,
+        "volatility20": 0.06330952955064481,
+        "today_return": -0.016329704510108844,
+        "today_gap": 0.013996889580093264,
+        "today_intraday": -0.029907975460122693,
+        "momentum20": -0.10915492957746475,
+        "call_rank60": 0.44999999999999996,
+        "put_rank60": 0.44999999999999996,
+        "call_mean5": 0.03001596934105908,
+        "put_mean5": 0.05060393544723717,
+        "QQQ_return1": -0.005596931307506603,
+        "SPY_return1": -0.00025709010830732293,
+        "VIX_return1": -0.045690605278166374,
+        "log_VIX": 2.9112630712673986,
+        "SMH_return1": -0.025067949677126333,
+        "MU_return1": -0.016498547038274913,
+        "NVDA_return1": -0.03159505333563839,
+        "AMD_return1": -0.012831598124639965
+      },
+      "alignment": {
+        "US_session": "2026-12-02",
+        "US_close_UTC": "2026-12-02T21:00:00+00:00",
+        "forecast_cutoff_KST": "2026-12-03T08:30:00+09:00"
+      }
+    },
+    "KOSPI": {
+      "scores": {
+        "opening_up": {
+          "probability": 0.490233363083414,
+          "score_0_100": 49.0233363083414,
+          "raw_probability": 0.47228760409703463,
+          "direction": "DOWN",
+          "information_state": "model_score_with_calibration",
+          "calibration_slope": 0.33310676237943526
+        },
+        "closing_up": {
+          "probability": 0.5250479389596737,
+          "score_0_100": 52.504793895967374,
+          "raw_probability": 0.5611406661598445,
+          "direction": "UP",
+          "information_state": "model_score_with_calibration",
+          "calibration_slope": 0.6142705508519046
+        },
+        "direction_persists": {
+          "probability": 0.7227723562163977,
+          "score_0_100": 72.27723562163976,
+          "raw_probability": 0.8468756776330586,
+          "direction": "REFERENCE_ONLY",
+          "information_state": "recent_base_rate_only",
+          "calibration_slope": 0.0
+        },
+        "opening_extends": {
+          "probability": 0.5448776915469487,
+          "score_0_100": 54.48776915469487,
+          "raw_probability": 0.4498091263554624,
+          "direction": "EXTEND",
+          "information_state": "model_score_with_calibration",
+          "calibration_slope": 0.07600097126322379
+        }
+      },
+      "feature_values": {
+        "momentum5": 0.13865856592109416,
+        "volatility20": 0.0382833933788257,
+        "today_return": 0.01216369134349371,
+        "today_gap": 0.018656165674471703,
+        "today_intraday": -0.006373567990607842,
+        "momentum20": -0.05892888560470122,
+        "call_rank60": 0.44999999999999996,
+        "put_rank60": 0.44999999999999996,
+        "call_mean5": 0.03001596934105908,
+        "put_mean5": 0.05060393544723717,
+        "QQQ_return1": -0.005596931307506603,
+        "SPY_return1": -0.00025709010830732293,
+        "VIX_return1": -0.045690605278166374,
+        "log_VIX": 2.9112630712673986,
+        "SMH_return1": -0.025067949677126333,
+        "MU_return1": -0.016498547038274913,
+        "NVDA_return1": -0.03159505333563839,
+        "AMD_return1": -0.012831598124639965
+      },
+      "alignment": {
+        "US_session": "2026-12-02",
+        "US_close_UTC": "2026-12-02T21:00:00+00:00",
+        "forecast_cutoff_KST": "2026-12-03T08:30:00+09:00"
+      }
+    }
+  },
+  "reasons": [],
+  "validation": "retrospective research only; nonflat training cohort; prospective validation pending",
+  "timing_evidence": "local generation time; provider first publication time unverified",
+  "eligible_for_prospective_evaluation": true,
+  "comparisons": {
+    "status": "research_preopen_forecast",
+    "comparison_id": "69b110020c932a1e21d82e0824415598a20917115c34994e9dff3589e07815ea",
+    "created_at": "2026-11-05T05:22:58.649911+00:00",
+    "trained_through": "2026-10-22",
+    "results": {
+      "005930": {
+        "opening_up": {
+          "domestic_price_options": {
+            "probability": 0.5454545454523273,
+            "direction": "REFERENCE_ONLY",
+            "information_state": "recent_base_rate_only"
+          },
+          "price_us": {
+            "probability": 0.45775415900812116,
+            "direction": "DOWN",
+            "information_state": "model_score_with_calibration"
+          },
+          "frozen_recent": {
+            "probability": 0.5454545454545454,
+            "information_state": "frozen_calibration_frequency"
+          }
+        },
+        "closing_up": {
+          "domestic_price_options": {
+            "probability": 0.47844562500104665,
+            "direction": "DOWN",
+            "information_state": "model_score_with_calibration"
+          },
+          "price_us": {
+            "probability": 0.45821303678388176,
+            "direction": "DOWN",
+            "information_state": "model_score_with_calibration"
+          },
+          "frozen_recent": {
+            "probability": 0.5656565656565656,
+            "information_state": "frozen_calibration_frequency"
+          }
+        },
+        "direction_persists": {
+          "domestic_price_options": {
+            "probability": 0.757575763782824,
+            "direction": "REFERENCE_ONLY",
+            "information_state": "recent_base_rate_only"
+          },
+          "price_us": {
+            "probability": 0.7556054873485856,
+            "direction": "MAINTAIN",
+            "information_state": "model_score_with_calibration"
+          },
+          "frozen_recent": {
+            "probability": 0.7575757575757576,
+            "information_state": "frozen_calibration_frequency"
+          }
+        },
+        "opening_extends": {
+          "domestic_price_options": {
+            "probability": 0.5005406191086804,
+            "direction": "EXTEND",
+            "information_state": "model_score_with_calibration"
+          },
+          "price_us": {
+            "probability": 0.5279860950263257,
+            "direction": "EXTEND",
+            "information_state": "model_score_with_calibration"
+          },
+          "frozen_recent": {
+            "probability": 0.494949494949495,
+            "information_state": "frozen_calibration_frequency"
+          }
+        }
+      },
+      "000660": {
+        "opening_up": {
+          "domestic_price_options": {
+            "probability": 0.5757575757921894,
+            "direction": "REFERENCE_ONLY",
+            "information_state": "recent_base_rate_only"
+          },
+          "price_us": {
+            "probability": 0.46092276403813537,
+            "direction": "DOWN",
+            "information_state": "model_score_with_calibration"
+          },
+          "frozen_recent": {
+            "probability": 0.5757575757575758,
+            "information_state": "frozen_calibration_frequency"
+          }
+        },
+        "closing_up": {
+          "domestic_price_options": {
+            "probability": 0.5757576151543933,
+            "direction": "REFERENCE_ONLY",
+            "information_state": "recent_base_rate_only"
+          },
+          "price_us": {
+            "probability": 0.539671450505732,
+            "direction": "UP",
+            "information_state": "model_score_with_calibration"
+          },
+          "frozen_recent": {
+            "probability": 0.5757575757575758,
+            "information_state": "frozen_calibration_frequency"
+          }
+        },
+        "direction_persists": {
+          "domestic_price_options": {
+            "probability": 0.6767676767758891,
+            "direction": "REFERENCE_ONLY",
+            "information_state": "recent_base_rate_only"
+          },
+          "price_us": {
+            "probability": 0.6767676760697733,
+            "direction": "REFERENCE_ONLY",
+            "information_state": "recent_base_rate_only"
+          },
+          "frozen_recent": {
+            "probability": 0.6767676767676768,
+            "information_state": "frozen_calibration_frequency"
+          }
+        },
+        "opening_extends": {
+          "domestic_price_options": {
+            "probability": 0.48484841406534884,
+            "direction": "REFERENCE_ONLY",
+            "information_state": "recent_base_rate_only"
+          },
+          "price_us": {
+            "probability": 0.4848484850001884,
+            "direction": "REFERENCE_ONLY",
+            "information_state": "recent_base_rate_only"
+          },
+          "frozen_recent": {
+            "probability": 0.48484848484848486,
+            "information_state": "frozen_calibration_frequency"
+          }
+        }
+      },
+      "KOSPI": {
+        "opening_up": {
+          "domestic_price_options": {
+            "probability": 0.5813825872626945,
+            "direction": "UP",
+            "information_state": "model_score_with_calibration"
+          },
+          "price_us": {
+            "probability": 0.509946277669193,
+            "direction": "UP",
+            "information_state": "model_score_with_calibration"
+          },
+          "frozen_recent": {
+            "probability": 0.5841584158415841,
+            "information_state": "frozen_calibration_frequency"
+          }
+        },
+        "closing_up": {
+          "domestic_price_options": {
+            "probability": 0.5879190426954,
+            "direction": "UP",
+            "information_state": "model_score_with_calibration"
+          },
+          "price_us": {
+            "probability": 0.5349277830343115,
+            "direction": "UP",
+            "information_state": "model_score_with_calibration"
+          },
+          "frozen_recent": {
+            "probability": 0.5841584158415841,
+            "information_state": "frozen_calibration_frequency"
+          }
+        },
+        "direction_persists": {
+          "domestic_price_options": {
+            "probability": 0.7255693325232535,
+            "direction": "MAINTAIN",
+            "information_state": "model_score_with_calibration"
+          },
+          "price_us": {
+            "probability": 0.7227722792375154,
+            "direction": "REFERENCE_ONLY",
+            "information_state": "recent_base_rate_only"
+          },
+          "frozen_recent": {
+            "probability": 0.7227722772277227,
+            "information_state": "frozen_calibration_frequency"
+          }
+        },
+        "opening_extends": {
+          "domestic_price_options": {
+            "probability": 0.5445544453844239,
+            "direction": "REFERENCE_ONLY",
+            "information_state": "recent_base_rate_only"
+          },
+          "price_us": {
+            "probability": 0.5446364276148965,
+            "direction": "EXTEND",
+            "information_state": "model_score_with_calibration"
+          },
+          "frozen_recent": {
+            "probability": 0.5445544554455446,
+            "information_state": "frozen_calibration_frequency"
+          }
+        }
+      }
+    }
+  },
+  "record_role": "first_preopen_forecast",
+  "eligible_for_primary_evaluation": true
+}

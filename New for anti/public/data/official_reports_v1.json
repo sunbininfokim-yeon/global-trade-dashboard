@@ -1,6 +1,6 @@
 {
   "schema_version": "official-reports-v1",
-  "generated_at": "2026-12-01T22:44:22.981170+00:00",
+  "generated_at": "2026-12-04T13:54:16.369837+00:00",
   "model": {
     "name": "official_reports_learnable_v1",
     "description": "Official sources only (US/JP/CN/EU/UK public RSS·HTML). Domains: economy/finance/diplomacy/security/agriculture. Series catalog + label_history for collaborative learning. No Dropbox.",
@@ -17,10 +17,10 @@
   "stats": {
     "sources_ok": 9,
     "sources_failed": 1,
-    "raw_items": 155,
-    "scored": 155,
+    "raw_items": 157,
+    "scored": 157,
     "selected": 40,
-    "indicators": 14
+    "indicators": 15
   },
   "feed_status": [
     {
@@ -47,7 +47,7 @@
     {
       "source_id": "us_eia",
       "ok": true,
-      "count": 13,
+      "count": 15,
       "error": null,
       "mode": "live"
     },
@@ -109,20 +109,6 @@
       "published_at": "2026-10-28T18:00:00+00:00",
       "site_slot": "finance.policy",
       "significance": 3.445
-    },
-    {
-      "series_id": "JP_BOJ_POLICY",
-      "label_ko": "일본은행 정책·공표",
-      "country": "JPN",
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "title": "Summary of Opinions at the Monetary Policy Meeting on October 29 and 30, 2026",
-      "url": "http://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261030.pdf",
-      "published_at": "2026-11-09T23:50:00+00:00",
-      "site_slot": "finance.policy",
-      "significance": 3.326
     },
     {
       "series_id": "JP_BOJ_POLICY",
@@ -214,6 +200,48 @@
         "finance"
       ],
       "title": "Japanese Government Bonds Held by the Bank of Japan",
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261130.xlsx",
+      "published_at": "2026-12-02T08:00:00+00:00",
+      "site_slot": "finance.policy",
+      "significance": 2.306
+    },
+    {
+      "series_id": "JP_BOJ_POLICY",
+      "label_ko": "일본은행 정책·공표",
+      "country": "JPN",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "title": "Collateral Accepted by the Bank of Japan (End of Nov.)",
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/col/col2611.xlsx",
+      "published_at": "2026-12-02T08:00:00+00:00",
+      "site_slot": "finance.policy",
+      "significance": 2.306
+    },
+    {
+      "series_id": "JP_BOJ_POLICY",
+      "label_ko": "일본은행 정책·공표",
+      "country": "JPN",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "title": "Bank of Japan Accounts (November 30)",
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261130.htm",
+      "published_at": "2026-12-02T01:00:00+00:00",
+      "site_slot": "finance.policy",
+      "significance": 2.306
+    },
+    {
+      "series_id": "JP_BOJ_POLICY",
+      "label_ko": "일본은행 정책·공표",
+      "country": "JPN",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "title": "Japanese Government Bonds Held by the Bank of Japan",
       "url": "http://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261120.xlsx",
       "published_at": "2026-11-25T08:00:00+00:00",
       "site_slot": "finance.policy",
@@ -258,20 +286,6 @@
       "title": "Bank of Japan Accounts (November 10)",
       "url": "http://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261110.htm",
       "published_at": "2026-11-12T01:00:00+00:00",
-      "site_slot": "finance.policy",
-      "significance": 2.306
-    },
-    {
-      "series_id": "JP_BOJ_POLICY",
-      "label_ko": "일본은행 정책·공표",
-      "country": "JPN",
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "title": "Market Operations by the Bank of Japan (Oct.)",
-      "url": "http://www.boj.or.jp/en/statistics/boj/fm/ope/m_release/2026/ope2610.xlsx",
-      "published_at": "2026-11-08T23:50:00+00:00",
       "site_slot": "finance.policy",
       "significance": 2.306
     },
@@ -327,41 +341,6 @@
       "site_slot": null
     },
     {
-      "id": "008de2174721551c",
-      "published_at": "2026-11-20T16:53:12+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/11/president-trump-taps-pentagon-cyber-chief-kirsten-davies-as-national-cyber-director/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "security",
-        "economy",
-        "diplomacy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "President Trump Taps Pentagon Cyber Chief Kirsten Davies as National Cyber Director",
-        "original_lang": "en",
-        "ko": "[USA·안보] President Trump Taps Pentagon Cyber Chief Kirsten Davies as National Cyber Director"
-      },
-      "summary": "Yesterday, President Donald J. Trump named Kirsten A. Davies to lead the White House Office of the National Cyber Director. A battle-tested cyber leader and the Pentagon’s Chief Information Officer, Davies will drive an America First cyber strategy that treats cybersecurity as na",
-      "scores": {
-        "significance": 3.473,
-        "final": 3.473
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "60a89a769bc8f471",
       "published_at": "2026-10-28T18:00:00+00:00",
       "source": {
@@ -391,41 +370,6 @@
       "rank_reasons": [
         "domains:economy,finance",
         "series:US_FED_FOMC"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
-      "id": "1f4d25e69022c815",
-      "published_at": "2026-11-09T23:50:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261030.pdf",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": "JP_BOJ_POLICY",
-      "title": {
-        "original": "Summary of Opinions at the Monetary Policy Meeting on October 29 and 30, 2026",
-        "original_lang": "en",
-        "ko": "[JPN·금융] Summary of Opinions at the Monetary Policy Meeting on October 29 and 30, 2026"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 3.326,
-        "final": 3.326
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
@@ -494,42 +438,6 @@
       "scores": {
         "significance": 2.862,
         "final": 2.862
-      },
-      "rank_reasons": [
-        "domains:economy,finance,diplomacy"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "a1c8d6b06aff99cb",
-      "published_at": "2026-11-20T19:41:38+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/briefings-statements/2026/11/h-r-10167-common-cents-act/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy",
-        "diplomacy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "H.R. 10167 – Common Cents Act",
-        "original_lang": "en",
-        "ko": "[USA·금융] H.R. 10167 – Common Cents Act"
-      },
-      "summary": "On Friday, November 20, 2026, the President signed into law: H.R. 10167, the “Common Cents Act,” which directs the Department of the Treasury to stop production of the penny except for collector needs; provides rounding guidance for cash transactions; allows the nickel to be comp",
-      "scores": {
-        "significance": 2.852,
-        "final": 2.852
       },
       "rank_reasons": [
         "domains:economy,finance,diplomacy"
@@ -955,41 +863,6 @@
       "site_slot": null
     },
     {
-      "id": "09f1ee7ec0a8d19a",
-      "published_at": "2026-11-20T15:39:53+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/11/president-trump-brings-home-billions-in-economic-growth-and-strengthens-americas-security/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "diplomacy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "President Trump Brings Home Billions in Economic Growth and Strengthens America’s Security",
-        "original_lang": "en",
-        "ko": "[USA·경제] President Trump Brings Home Billions in Economic Growth and Strengthens America’s Security"
-      },
-      "summary": "President Donald J. Trump has concluded his four-day visit to the Philippines and China where he advanced his America First agenda, secured billions in deals that support American workers, ensured a free and open Indo-Pacific that benefits everyday Americans, and bolstered region",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "abf798de1c806f41",
       "published_at": "2026-11-19T08:00:00+00:00",
       "source": {
@@ -1025,26 +898,26 @@
       "site_slot": null
     },
     {
-      "id": "c0a4cfae3009bb84",
-      "published_at": "2026-11-30T01:05:00+00:00",
+      "id": "52514322ad1e359b",
+      "published_at": "2026-12-04T07:00:00+00:00",
       "source": {
         "id": "jp_boj_whatsnew",
         "name": "Bank of Japan",
         "region": "jpn",
         "slant": null
       },
-      "url": "http://www.boj.or.jp/en/about/press/koen_2026/ko261130a.htm",
+      "url": "http://www.boj.or.jp/en/research/wps_rev/wps_2026/wp26e15.htm",
       "category": "official_report",
       "commodities": [],
       "domains": [
-        "finance",
-        "economy"
+        "economy",
+        "finance"
       ],
       "series_id": null,
       "title": {
-        "original": "Speech by Governor UEDA in Nagoya (Japan's Economy and Monetary Policy)",
+        "original": "(Research Paper) Households' Inflation Expectations Formation: the Role of Perceived Inflation and Inflation Experience",
         "original_lang": "en",
-        "ko": "[JPN·금융] Speech by Governor UEDA in Nagoya (Japan's Economy and Monetary Policy)"
+        "ko": "[JPN·경제] (Research Paper) Households' Inflation Expectations Formation: the Role of Perceived Inflation and Inflation Experience"
       },
       "summary": "",
       "scores": {
@@ -1478,6 +1351,111 @@
       "site_slot": null
     },
     {
+      "id": "c7506e3dbf88908f",
+      "published_at": "2026-12-02T08:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261130.xlsx",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Japanese Government Bonds Held by the Bank of Japan",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Japanese Government Bonds Held by the Bank of Japan"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.306,
+        "final": 2.306
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
+    {
+      "id": "01ae48488bceb3f2",
+      "published_at": "2026-12-02T08:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/col/col2611.xlsx",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Collateral Accepted by the Bank of Japan (End of Nov.)",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Collateral Accepted by the Bank of Japan (End of Nov.)"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.306,
+        "final": 2.306
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
+    {
+      "id": "b025d005a76ed2b4",
+      "published_at": "2026-12-02T01:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261130.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Bank of Japan Accounts (November 30)",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Bank of Japan Accounts (November 30)"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.306,
+        "final": 2.306
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
+    {
       "id": "cca767699af93aac",
       "published_at": "2026-11-25T08:00:00+00:00",
       "source": {
@@ -1618,41 +1596,6 @@
       "site_slot": "finance.policy"
     },
     {
-      "id": "9609de4af31a1b69",
-      "published_at": "2026-11-08T23:50:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/statistics/boj/fm/ope/m_release/2026/ope2610.xlsx",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": "JP_BOJ_POLICY",
-      "title": {
-        "original": "Market Operations by the Bank of Japan (Oct.)",
-        "original_lang": "en",
-        "ko": "[JPN·경제] Market Operations by the Bank of Japan (Oct.)"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.306,
-        "final": 2.306
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
       "id": "44770a026fd63b5c",
       "published_at": "2026-11-23T23:39:52+00:00",
       "source": {
@@ -1687,53 +1630,77 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": "ticker"
+    },
+    {
+      "id": "036226b34e54f159",
+      "published_at": "2026-11-25T10:00:00+00:00",
+      "source": {
+        "id": "uk_boe_news",
+        "name": "Bank of England",
+        "region": "gbr",
+        "slant": null
+      },
+      "url": "https://www.bankofengland.co.uk/news/2026/november/regulators-implement-growth-friendly-securitisation-reforms",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Regulators implement growth-friendly securitisation reforms",
+        "original_lang": "en",
+        "ko": "[GBR·경제] Regulators implement growth-friendly securitisation reforms"
+      },
+      "summary": "The Prudential Regulation Authority and Financial Conduct Authority have today published revised rules designed to support securitisation’s contribution to economic growth.",
+      "scores": {
+        "significance": 2.024,
+        "final": 2.024
+      },
+      "rank_reasons": [
+        "domains:economy,finance"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "cd5ec716909abc1b",
+      "published_at": "2026-11-03T10:00:00+00:00",
+      "source": {
+        "id": "uk_boe_news",
+        "name": "Bank of England",
+        "region": "gbr",
+        "slant": null
+      },
+      "url": "https://www.bankofengland.co.uk/news/2026/november/regulators-explore-credit-union-reforms-to-support-growth-innovation-and-better-outcomes-for-members",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Regulators explore credit union reforms to support growth, innovation and better outcomes for members",
+        "original_lang": "en",
+        "ko": "[GBR·경제] Regulators explore credit union reforms to support growth, innovation and better outcomes for members"
+      },
+      "summary": "Credit unions could benefit from several ideas put forward today by the Prudential Regulation Authority and Financial Conduct Authority aimed at helping the sector grow, innovate and meet the changing needs of their members.",
+      "scores": {
+        "significance": 2.024,
+        "final": 2.024
+      },
+      "rank_reasons": [
+        "domains:economy,finance"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
     }
   ],
   "pending_review": [
-    {
-      "title": "Philip R. Lane: Climate change and monetary policy",
-      "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261123~b5816801a0.en.pdf",
-      "country": "EUR",
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "significance": 2.112,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Risks from AI valuations, fiscal imbalances and geoeconomic tensions weigh on financial stability outlook",
-      "url": "https://www.ecb.europa.eu//press/pr/date/2026/html/ecb.pr261118~83c5c60158.en.html",
-      "country": "EUR",
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "significance": 2.064,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Regulators implement growth-friendly securitisation reforms",
-      "url": "https://www.bankofengland.co.uk/news/2026/november/regulators-implement-growth-friendly-securitisation-reforms",
-      "country": "GBR",
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "significance": 2.024,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Regulators explore credit union reforms to support growth, innovation and better outcomes for members",
-      "url": "https://www.bankofengland.co.uk/news/2026/november/regulators-explore-credit-union-reforms-to-support-growth-innovation-and-better-outcomes-for-members",
-      "country": "GBR",
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "significance": 2.024,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
     {
       "title": "Remit for the Monetary Policy Committee - October 2026",
       "url": "https://www.bankofengland.co.uk/letter/2026/mpc-remit-2026",
@@ -1854,6 +1821,47 @@
       ],
       "significance": 1.978,
       "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the London FXJSC Main Committee Meeting – 24 June 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/june/fxjsc-main-committee-meeting-24-june-2026",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261007a.htm",
+      "country": "USA",
+      "domains": [
+        "finance"
+      ],
+      "significance": 1.904,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the Board's discount rate meetings on July 20 and July 29, 2026",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260825a.htm",
+      "country": "USA",
+      "domains": [
+        "finance"
+      ],
+      "significance": 1.904,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the Federal Open Market Committee, July 28–29, 2026",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260819a.htm",
+      "country": "USA",
+      "domains": [
+        "finance"
+      ],
+      "significance": 1.904,
+      "suggest": "label promote|keep|drop + series_id later"
     }
   ],
   "items": [
@@ -1892,41 +1900,6 @@
       "site_slot": null
     },
     {
-      "id": "008de2174721551c",
-      "published_at": "2026-11-20T16:53:12+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/11/president-trump-taps-pentagon-cyber-chief-kirsten-davies-as-national-cyber-director/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "security",
-        "economy",
-        "diplomacy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "President Trump Taps Pentagon Cyber Chief Kirsten Davies as National Cyber Director",
-        "original_lang": "en",
-        "ko": "[USA·안보] President Trump Taps Pentagon Cyber Chief Kirsten Davies as National Cyber Director"
-      },
-      "summary": "Yesterday, President Donald J. Trump named Kirsten A. Davies to lead the White House Office of the National Cyber Director. A battle-tested cyber leader and the Pentagon’s Chief Information Officer, Davies will drive an America First cyber strategy that treats cybersecurity as na",
-      "scores": {
-        "significance": 3.473,
-        "final": 3.473
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "60a89a769bc8f471",
       "published_at": "2026-10-28T18:00:00+00:00",
       "source": {
@@ -1956,41 +1929,6 @@
       "rank_reasons": [
         "domains:economy,finance",
         "series:US_FED_FOMC"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
-      "id": "1f4d25e69022c815",
-      "published_at": "2026-11-09T23:50:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261030.pdf",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": "JP_BOJ_POLICY",
-      "title": {
-        "original": "Summary of Opinions at the Monetary Policy Meeting on October 29 and 30, 2026",
-        "original_lang": "en",
-        "ko": "[JPN·금융] Summary of Opinions at the Monetary Policy Meeting on October 29 and 30, 2026"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 3.326,
-        "final": 3.326
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
@@ -2059,42 +1997,6 @@
       "scores": {
         "significance": 2.862,
         "final": 2.862
-      },
-      "rank_reasons": [
-        "domains:economy,finance,diplomacy"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "a1c8d6b06aff99cb",
-      "published_at": "2026-11-20T19:41:38+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/briefings-statements/2026/11/h-r-10167-common-cents-act/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy",
-        "diplomacy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "H.R. 10167 – Common Cents Act",
-        "original_lang": "en",
-        "ko": "[USA·금융] H.R. 10167 – Common Cents Act"
-      },
-      "summary": "On Friday, November 20, 2026, the President signed into law: H.R. 10167, the “Common Cents Act,” which directs the Department of the Treasury to stop production of the penny except for collector needs; provides rounding guidance for cash transactions; allows the nickel to be comp",
-      "scores": {
-        "significance": 2.852,
-        "final": 2.852
       },
       "rank_reasons": [
         "domains:economy,finance,diplomacy"
@@ -2520,41 +2422,6 @@
       "site_slot": null
     },
     {
-      "id": "09f1ee7ec0a8d19a",
-      "published_at": "2026-11-20T15:39:53+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/11/president-trump-brings-home-billions-in-economic-growth-and-strengthens-americas-security/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "diplomacy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "President Trump Brings Home Billions in Economic Growth and Strengthens America’s Security",
-        "original_lang": "en",
-        "ko": "[USA·경제] President Trump Brings Home Billions in Economic Growth and Strengthens America’s Security"
-      },
-      "summary": "President Donald J. Trump has concluded his four-day visit to the Philippines and China where he advanced his America First agenda, secured billions in deals that support American workers, ensured a free and open Indo-Pacific that benefits everyday Americans, and bolstered region",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "abf798de1c806f41",
       "published_at": "2026-11-19T08:00:00+00:00",
       "source": {
@@ -2590,26 +2457,26 @@
       "site_slot": null
     },
     {
-      "id": "c0a4cfae3009bb84",
-      "published_at": "2026-11-30T01:05:00+00:00",
+      "id": "52514322ad1e359b",
+      "published_at": "2026-12-04T07:00:00+00:00",
       "source": {
         "id": "jp_boj_whatsnew",
         "name": "Bank of Japan",
         "region": "jpn",
         "slant": null
       },
-      "url": "http://www.boj.or.jp/en/about/press/koen_2026/ko261130a.htm",
+      "url": "http://www.boj.or.jp/en/research/wps_rev/wps_2026/wp26e15.htm",
       "category": "official_report",
       "commodities": [],
       "domains": [
-        "finance",
-        "economy"
+        "economy",
+        "finance"
       ],
       "series_id": null,
       "title": {
-        "original": "Speech by Governor UEDA in Nagoya (Japan's Economy and Monetary Policy)",
+        "original": "(Research Paper) Households' Inflation Expectations Formation: the Role of Perceived Inflation and Inflation Experience",
         "original_lang": "en",
-        "ko": "[JPN·금융] Speech by Governor UEDA in Nagoya (Japan's Economy and Monetary Policy)"
+        "ko": "[JPN·경제] (Research Paper) Households' Inflation Expectations Formation: the Role of Perceived Inflation and Inflation Experience"
       },
       "summary": "",
       "scores": {
@@ -3043,6 +2910,111 @@
       "site_slot": null
     },
     {
+      "id": "c7506e3dbf88908f",
+      "published_at": "2026-12-02T08:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261130.xlsx",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Japanese Government Bonds Held by the Bank of Japan",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Japanese Government Bonds Held by the Bank of Japan"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.306,
+        "final": 2.306
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
+    {
+      "id": "01ae48488bceb3f2",
+      "published_at": "2026-12-02T08:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/col/col2611.xlsx",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Collateral Accepted by the Bank of Japan (End of Nov.)",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Collateral Accepted by the Bank of Japan (End of Nov.)"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.306,
+        "final": 2.306
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
+    {
+      "id": "b025d005a76ed2b4",
+      "published_at": "2026-12-02T01:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261130.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Bank of Japan Accounts (November 30)",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Bank of Japan Accounts (November 30)"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.306,
+        "final": 2.306
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
+    {
       "id": "cca767699af93aac",
       "published_at": "2026-11-25T08:00:00+00:00",
       "source": {
@@ -3183,41 +3155,6 @@
       "site_slot": "finance.policy"
     },
     {
-      "id": "9609de4af31a1b69",
-      "published_at": "2026-11-08T23:50:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/statistics/boj/fm/ope/m_release/2026/ope2610.xlsx",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": "JP_BOJ_POLICY",
-      "title": {
-        "original": "Market Operations by the Bank of Japan (Oct.)",
-        "original_lang": "en",
-        "ko": "[JPN·경제] Market Operations by the Bank of Japan (Oct.)"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.306,
-        "final": 2.306
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
       "id": "44770a026fd63b5c",
       "published_at": "2026-11-23T23:39:52+00:00",
       "source": {
@@ -3252,6 +3189,74 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": "ticker"
+    },
+    {
+      "id": "036226b34e54f159",
+      "published_at": "2026-11-25T10:00:00+00:00",
+      "source": {
+        "id": "uk_boe_news",
+        "name": "Bank of England",
+        "region": "gbr",
+        "slant": null
+      },
+      "url": "https://www.bankofengland.co.uk/news/2026/november/regulators-implement-growth-friendly-securitisation-reforms",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Regulators implement growth-friendly securitisation reforms",
+        "original_lang": "en",
+        "ko": "[GBR·경제] Regulators implement growth-friendly securitisation reforms"
+      },
+      "summary": "The Prudential Regulation Authority and Financial Conduct Authority have today published revised rules designed to support securitisation’s contribution to economic growth.",
+      "scores": {
+        "significance": 2.024,
+        "final": 2.024
+      },
+      "rank_reasons": [
+        "domains:economy,finance"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "cd5ec716909abc1b",
+      "published_at": "2026-11-03T10:00:00+00:00",
+      "source": {
+        "id": "uk_boe_news",
+        "name": "Bank of England",
+        "region": "gbr",
+        "slant": null
+      },
+      "url": "https://www.bankofengland.co.uk/news/2026/november/regulators-explore-credit-union-reforms-to-support-growth-innovation-and-better-outcomes-for-members",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Regulators explore credit union reforms to support growth, innovation and better outcomes for members",
+        "original_lang": "en",
+        "ko": "[GBR·경제] Regulators explore credit union reforms to support growth, innovation and better outcomes for members"
+      },
+      "summary": "Credit unions could benefit from several ideas put forward today by the Prudential Regulation Authority and Financial Conduct Authority aimed at helping the sector grow, innovate and meet the changing needs of their members.",
+      "scores": {
+        "significance": 2.024,
+        "final": 2.024
+      },
+      "rank_reasons": [
+        "domains:economy,finance"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
     }
   ]
 }

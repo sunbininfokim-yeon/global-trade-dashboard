@@ -735,7 +735,7 @@ create table if not exists public.regulations (
   regulation_id text primary key,
   document_number text not null unique,
   document_type text not null
-    check (document_type in ('RULE', 'PRORULE', 'NOTICE', 'OTHER')),
+    check (document_type in ('RULE', 'PRORULE', 'NOTICE', 'OTHER', 'PROCLAMATION')),
   title text not null,
   abstract text,
   action_text text,

@@ -21,8 +21,9 @@ def make(history, watch, food, *, today, month=None, fetch=get, previous=None):
             schedule = releases(fetch(CALENDAR))
         except (OSError, ValueError):
             print("BLS release schedule unavailable; using verified dates only", file=sys.stderr)
-    saved = read_json(CONFIG / "cpi_release_fallback.json")
-    candidate = schedule.get(ref) or saved["releases"].get(ref)
+    saved = {**read_json(CONFIG / "cpi_release_fallback.json")["releases"],
+             **read_json(CONFIG / "cpi_release_fallback_reviewed.json")["releases"]}   # the reviewed file is the one kept current
+    candidate = schedule.get(ref) or saved.get(ref)
     if candidate:
         release = date.fromisoformat(candidate)
         if release > today:

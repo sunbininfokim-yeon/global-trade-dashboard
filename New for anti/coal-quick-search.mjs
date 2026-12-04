@@ -55,20 +55,22 @@ export const COMPARE = {
 const isNum = (value) => typeof value === 'number' && Number.isFinite(value);
 
 /** Every alternative the saved price file supports, newest price per series. */
-export function buildAlternatives(data) {
+export function buildAlternatives(data, pricingToday) {
     const alternatives = [];
     const latestHba = new Map();
     for (const period of data?.hba?.periods || []) {
+        if (pricingToday && period.start > pricingToday) continue;
         for (const grade of period.grades || []) {
             const seen = latestHba.get(grade.name);
-            if (!seen || period.end > seen.asOf) latestHba.set(grade.name, { grade, asOf: period.end, url: period.url });
+            if (!seen || period.end > seen.asOf) latestHba.set(grade.name, { grade, asOf: period.end, validFrom: period.start, url: period.url });
         }
     }
-    for (const [name, { grade, asOf, url }] of latestHba) {
+    for (const [name, { grade, asOf, validFrom, url }] of latestHba) {
         if (!isNum(grade.usd_per_t) || !isNum(grade.gar)) continue;
         alternatives.push({
             id: `hba:${name}`, voyage: 'indonesia', name: `인도네시아 ${name}`,
-            fob: grade.usd_per_t, kcal: grade.gar, basis: 'GAR', asOf, priceKind: 'HBA (FOB)', nature: 'government_reference', url,
+            fob: grade.usd_per_t, kcal: grade.gar, basis: 'GAR', asOf, validFrom, priceKind: 'HBA 기준가 (FOB)',
+            nature: 'government_reference', sourceStatus: data.hba.status, url,
         });
     }
     for (const series of data?.worldbank?.series || []) {
@@ -77,7 +79,8 @@ export function buildAlternatives(data) {
         if (!spec || !last || !isNum(last[1])) continue;
         alternatives.push({
             id: `wb:${series.id}`, voyage: spec.voyage, name: spec.name,
-            fob: last[1], kcal: spec.kcal, basis: spec.basis, asOf: last[0], priceKind: '세계은행 (FOB)', nature: 'market_average',
+            fob: last[1], kcal: spec.kcal, basis: spec.basis, asOf: last[0], priceKind: '세계은행 월평균 (FOB)',
+            nature: 'market_average', sourceStatus: data.worldbank.status, staleDays: data.stale_after_days?.worldbank ?? 80,
             url: data.worldbank.source_url,
         });
     }
@@ -85,10 +88,33 @@ export function buildAlternatives(data) {
 }
 
 const toDate = (iso) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
     const time = Date.parse(`${iso}T00:00:00Z`);
-    return Number.isNaN(time) ? null : time;
+    return Number.isNaN(time) || isoDay(time) !== iso ? null : time;
 };
 const isoDay = (time) => new Date(time).toISOString().slice(0, 10);
+
+function priceExclusion(row, today, pricingToday = today) {
+    if (row.sourceStatus === 'error') return '가격 출처 갱신 실패 · 마지막 확인값';
+    if (row.nature === 'government_reference') {
+        const current = toDate(pricingToday);
+        const start = toDate(row.validFrom);
+        const end = toDate(row.asOf);
+        if (current == null || start == null || end == null) return 'HBA 적용기간 미확인';
+        if (current < start || current > end) return `HBA 적용기간 외 (만료일 ${row.asOf})`;
+    }
+    if (row.nature === 'market_average') {
+        const current = toDate(today);
+        const first = toDate(`${row.asOf}-01`);
+        if (current == null || first == null) return '월평균 기준월 미확인';
+        const month = new Date(first);
+        const monthEnd = Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 0);
+        if (first > current || (current - monthEnd) / DAY_MS > row.staleDays) {
+            return `최신 월평균 미확인 (마지막 ${row.asOf})`;
+        }
+    }
+    return '';
+}
 
 /**
  * input: { tonnes, mode: 'depart'|'arrive', departDate, arriveBy, today,
@@ -118,6 +144,8 @@ export function searchAlternatives(alternatives, input) {
     }
 
     const rows = alternatives.map((alt) => {
+        const excluded = priceExclusion(alt, input.today, input.pricingToday);
+        if (excluded) return { ...alt, excluded };
         const voyage = VOYAGES[alt.voyage];
         const days = voyage.nm / (24 * speed) + portDays;
         const freight = freightRate == null ? 0 : freightRate * voyage.nm / 1000;
@@ -163,7 +191,8 @@ const money = (value) => (isNum(value) ? `$${fmt(value, value >= 1e6 ? 0 : 2)}` 
 const dayLabel = (iso) => (iso ? iso.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$1. $2. $3.') : '—');
 
 const formHtml = (today) => `
-    <p class="section-title">연료탄 빠른 검색 · 필요량을 넣으면 최적 대안</p>
+    <p class="section-title">연료탄 빠른 검색 · 공개 기준가격 비교</p>
+    <p class="cqs-note">인도네시아 에너지부 반월 고시와 세계은행 월평균을 자동 갱신합니다. <a href="https://www.ice.com/products/1137/globalCOAL-Newcastle-Coal-Futures/data" target="_blank" rel="noopener noreferrer">ICE 뉴캐슬 지연 선물 시세</a>는 거래소에서 확인할 수 있습니다.</p>
     <form class="cqs-form" novalidate>
         <label class="cqs-field">필요 수입량 (톤)
             <input name="tonnes" type="number" min="0" step="any" inputmode="decimal" value="50000" required>
@@ -217,7 +246,8 @@ function resultHtml(result, compare, mode) {
                 <span>열량당</span><strong>$${fmt(row.perGj, 2)}/GJ <small>${heatLabel(row)}</small></strong>
                 <span>배송</span><strong>${fmt(row.days, 1)}일 · ${when}</strong>
             </div>
-            <div class="cqs-alt-note">${esc(row.port)}→광양 ${fmt(row.nm)}해리${row.freight == null ? '' : ` · 운임 ${money(row.freight)}/톤`} · ${esc(row.priceKind)} ${esc(row.asOf)}</div>
+            <div class="cqs-alt-note">${esc(row.port)}→광양 ${fmt(row.nm)}해리${row.freight == null ? '' : ` · 운임 ${money(row.freight)}/톤`} · ${esc(row.priceKind)} ${esc(row.asOf)}
+                ${/^https:\/\//i.test(row.url || '') ? ` · <a href="${esc(row.url)}" target="_blank" rel="noopener noreferrer">원문</a>` : ''}</div>
         </li>`;
     }).join('');
     return `
@@ -228,7 +258,7 @@ function resultHtml(result, compare, mode) {
         ${ranked.some((row) => row.nature === 'government_reference') ? '<p class="cqs-note"><b>정부 기준가</b>(인도네시아 HBA)는 로열티 산정용 가격이라 실거래가보다 낮을 수 있습니다. <b>시장 월평균</b>(세계은행)과 같은 성격의 숫자가 아니므로 순위 차이를 그대로 실제 가격 차이로 보지 마세요.</p>' : ''}
         ${compare === 'landed' ? '<p class="cqs-note">톤당 비교는 열량 차이를 반영하지 않아 저열량탄이 앞서기 쉽습니다. 연료 가치는 열량당 단가로 비교하세요.</p>' : ''}
         ${excludedHtml(excluded)}
-        <p class="cqs-note">가격은 공개 기준가(FOB)이며 실제 견적이 아닙니다. ${freightIncluded ? '운임은 입력한 1,000해리당 단가 × 항로 거리로 단순 가정했습니다.' : '운임이 빠져 있어 먼 산지가 실제보다 유리하게 보일 수 있습니다.'} 석탄 선물 가격은 무료 출처가 없어 포함하지 않았습니다. 배송일 = 항로 거리 ÷ (24 × 선속) + 항만 작업·대기일.</p>`;
+         <p class="cqs-note">가격은 공개 기준가(FOB)이며 실제 견적이 아닙니다. ${freightIncluded ? '운임은 입력한 1,000해리당 단가 × 항로 거리로 단순 가정했습니다.' : '운임이 빠져 있어 먼 산지가 실제보다 유리하게 보일 수 있습니다.'} 현물 호가와 선물 가격은 순위에 반영하지 않습니다. 배송일 = 항로 거리 ÷ (24 × 선속) + 항만 작업·대기일.</p>`;
 }
 
 function natureTag(row) {
@@ -321,20 +351,25 @@ function mount(host) {
         const mode = event.target.value;
         host.querySelectorAll('[data-mode-field]').forEach((el) => { el.hidden = el.dataset.modeField !== mode; });
     });
-    let alternatives = null;
+    let searchNumber = 0;
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
+        const currentSearch = ++searchNumber;
+        const now = Date.now();
+        const input = readForm(form, isoDay(now + 9 * 3600 * 1000));
+        input.pricingToday = isoDay(now + 7 * 3600 * 1000);
         out.innerHTML = '<p class="cqs-note">검색 중…</p>';
         try {
-            if (!alternatives) {
-                const res = await fetch(DATA_URL, { cache: 'no-cache' });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                alternatives = buildAlternatives(await res.json());
+            const res = await fetch(DATA_URL, { cache: 'no-cache' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const alternatives = buildAlternatives(await res.json(), input.pricingToday);
+            if (currentSearch === searchNumber) {
+                out.innerHTML = resultHtml(searchAlternatives(alternatives, input), input.compare, input.mode);
             }
-            const input = readForm(form, today);
-            out.innerHTML = resultHtml(searchAlternatives(alternatives, input), input.compare, input.mode);
         } catch (error) {
-            out.innerHTML = '<p class="cqs-error">석탄 기준가격을 불러오지 못했습니다.</p>';
+            if (currentSearch === searchNumber) {
+                out.innerHTML = '<p class="cqs-error">석탄 기준가격을 불러오지 못했습니다.</p>';
+            }
             console.warn('[coal quick search]', error);
         }
     });

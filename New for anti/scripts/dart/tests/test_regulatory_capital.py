@@ -123,6 +123,9 @@ class Others(unittest.TestCase):
         self.assertEqual(regulatory_kind(None, "키움증권"), ("ncr", None))
         self.assertEqual(regulatory_kind(None, "현대카드"), ("credit_finance", "card"))
         self.assertEqual(regulatory_kind("npl_asset_management", "연합자산관리"), (None, None))
+        for drug_maker in ("코오롱생명과학(주)", "에이치엘비생명과학(주)", "제이더블유생명과학(주)"):
+            self.assertEqual(regulatory_kind(None, drug_maker), (None, None))
+        self.assertEqual(regulatory_kind(None, "교보생명"), ("kics", None))
 
 
 if __name__ == "__main__":

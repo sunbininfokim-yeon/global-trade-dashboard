@@ -4100,7 +4100,11 @@ body.mypage-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 16
 .pecr-section h3 { font-size: 13.5px; font-weight: 620; color: #e2e8f0; margin: 0 0 10px; }
 .pecr-badge { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; font-size: 10px;
     letter-spacing: 0; color: #fcd34d; background: rgba(252, 211, 77, .12); border: 1px solid rgba(252, 211, 77, .35); vertical-align: 1px; }
+.pecr-badge-calc { color: #93c5fd; background: rgba(147, 197, 253, .12); border-color: rgba(147, 197, 253, .35); }
 .pecr-empty .fin-card-value { color: #64748b; }
+.fin-bars rect.fin-bar-missing { fill: none; stroke: #64748b; stroke-dasharray: 3 2; stroke-width: 1; }
+.fin-year-dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.fin-season-table td small { font-size: 10.5px; }
 .pecr-reason { color: #64748b; }
 .pecr-signals { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .pecr-signals li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; padding: 8px 12px; border-radius: 9px;
@@ -5108,8 +5112,8 @@ body.macro-night .mm-hint { background: rgba(6, 11, 22, .88); }
 .ms-plc-cr-credit { stroke: #fbbf24; }
 /* Foreign holding overlay: a solid line in the 외국인 bar colour, so it never
    reads as one of the dashed credit lines. */
-.ms-plc-cr-fhold { stroke: #f472b6; stroke-dasharray: none; stroke-width: 2.2; }
-.ms-plc-sw-cr.ms-plc-cr-fhold { border-color: #f472b6; border-top-style: solid; }
+.ms-plc-cr-fhold { stroke: #f472b6; stroke-opacity: .9; stroke-dasharray: 6 3; stroke-width: 2; }
+.ms-plc-sw-cr.ms-plc-cr-fhold { border-color: rgba(244,114,182,.9); border-top-style: dashed; }
 .ms-plc-cr-lab.ms-plc-cr-fhold { fill: #f472b6; }
 .ms-plc-cr-uncollected { stroke: #f87171; }
 .ms-plc-cr-forced { stroke: #c084fc; }
@@ -7713,3 +7717,33 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 @media (max-width: 900px) { .fin-cards.ms-cards-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ms-pc-pair small { font-size: 11px; font-weight: 500; color: #94a3b8; margin-right: 2px; }
 .ms-pc-pair small + * , .ms-pc-pair small:not(:first-child) { margin-left: 8px; }
+
+/* macro monitor › EMU › ECB 인선 (mmEcbPeoplePanel) */
+.mm-ecb-fold > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.mm-ecb-fold > summary::-webkit-details-marker { display: none; }
+.mm-ecb-fold > summary strong { font-size: 15px; color: #f1f5f9; }
+.mm-ecb-more { margin-left: auto; font-size: 12px; color: #38bdf8; }
+.mm-ecb-fold[open] .mm-ecb-more::before { content: '접기 '; }
+.mm-ecb-fold[open] .mm-ecb-more { font-size: 0; }
+.mm-ecb-fold[open] .mm-ecb-more::before { font-size: 12px; }
+.mm-ecb h4 { margin: 16px 0 6px; font-size: 13px; color: #cbd5e1; }
+.mm-ecb h5 { margin: 12px 0 4px; font-size: 13px; color: #e2e8f0; }
+.mm-ecb-table td { vertical-align: top; font-size: 12.5px; }
+.mm-ecb-en { display: block; font-size: 11px; color: #64748b; }
+.mm-ecb-muted { color: #94a3b8; font-size: 11.5px; }
+.mm-ecb-tag { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 11px; background: rgba(148,163,184,.15); color: #cbd5e1; }
+.mm-ecb-frontrunner { background: rgba(56,189,248,.18); color: #7dd3fc; }
+.mm-ecb-lost { background: rgba(148,163,184,.12); color: #94a3b8; }
+.mm-ecb-check { background: rgba(250,204,21,.15); color: #facc15; }
+.mm-ecb-timeline { margin: 0; padding-left: 18px; font-size: 12.5px; color: #cbd5e1; }
+.mm-ecb-timeline b { color: #f1f5f9; margin-right: 6px; }
+.mm-ecb-table th, .mm-ecb-table td { text-align: left !important; }
+.mm-ecb-table { width: 100%; }
+.mm-ecb-table td { white-space: normal !important; }
+.mm-ecb-table td:nth-child(3) { min-width: 180px; }
+.mm-ecb-tag { white-space: nowrap; }
+
+/* 매크로 모니터 › 대만 패널 맨 위: 미국 → 대만 다음 거래일 방향 (TwDirection). */
+.mm-tw-dir { margin: 0 0 17px; }
+.mm-tw-dir > .ms-predict-h:first-child { margin-top: 0; }
+.mm-tw-dir .fin-block { margin: 0 0 12px; background: rgba(2, 6, 23, .26); }

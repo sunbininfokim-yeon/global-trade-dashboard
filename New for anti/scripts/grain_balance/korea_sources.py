@@ -22,7 +22,7 @@ from datetime import date
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, "korea_imports.json")
 URL = "https://comtradeapi.un.org/public/v1/preview/C/A/HS"
-HS = {"wheat": "1001", "corn": "1005", "soybeans": "1201"}
+HS = {"wheat": "1001", "corn": "1005", "soybeans": "1201", "soybean_meal": "2304"}
 LOOKBACK_MONTHS = 15     # months asked for (Korea reports within ~2 months)
 REFETCH_MONTHS = 4       # the newest months are pulled again for revisions
 PAUSE_S = 6              # between preview calls (public rate limit)
@@ -72,6 +72,8 @@ REGIONS = {
         643: [("russia_soy_amur", "soy"), ("russia_soy_cbe", "soy")],
     },
 }
+# Meal is crushed from the supplier's own soybeans, so its fields are the soy fields.
+REGIONS["soybean_meal"] = REGIONS["soybeans"]
 
 
 def log(msg):

@@ -246,3 +246,50 @@ def flag_partial(ladders: dict, *, borrowings_bs: float | None, lease_bs: float 
             lad["coverage"] = total / bs
             lad["partial"] = total < 0.5 * bs
     return ladders
+
+
+# --------------------------------------------------------------------------- type x maturity matrix
+
+MATRIX = [  # (class, label, within-1y keys, beyond-1y key, ladder class)
+    ("borrowings", "차입금", ("borrowings_short", "current_portion", "combined"), "borrowings_long", "borrowings"),
+    ("bonds", "사채·CP", ("bonds_current", "cp"), "bonds_noncurrent", "bonds"),
+    ("lease", "리스부채", ("lease_current",), "lease_noncurrent", "lease"),
+]
+
+
+def debt_matrix(rows: list, ladders: dict | None = None, field: str = "thstrm_amount") -> dict | None:
+    """Interest-bearing debt by type (rows) and maturity (columns).
+
+    Every filer's balance sheet splits each type into 유동 (due within a year)
+    and 비유동 (later), so the two-column matrix always exists. Where the XBRL
+    유동성위험 note tags contractual buckets for that class -- and covers at
+    least half the balance -- its buckets are attached as the finer split
+    (undiscounted, interest included: labelled)."""
+    st = short_term_debt(rows, field) or {"parts": []}
+    within_parts = {p["key"]: p for p in st["parts"]}
+    _, all_parts = total_debt(rows, field)
+    beyond_parts = {p["key"]: p for p in all_parts if p["key"] in ("borrowings_long", "bonds_noncurrent", "lease_noncurrent")}
+    out = []
+    for cls, label, wkeys, bkey, lcls in MATRIX:
+        w = [within_parts[k] for k in wkeys if k in within_parts]
+        b = beyond_parts.get(bkey)
+        within = sum(p["value"] for p in w) if w else None
+        beyond = b["value"] if b else None
+        if within is None and beyond is None:
+            continue
+        total = (within or 0) + (beyond or 0)
+        row = {"class": cls, "label": label, "within_1y": within, "beyond_1y": beyond, "total": total,
+               "within_share": within / total if within is not None and total else None,
+               "accounts": [p["account"] or p["label"] for p in w] + ([b["account"] or "비유동"] if b else [])}
+        lad = (ladders or {}).get(lcls)
+        if lad and not lad.get("partial"):
+            row["buckets"] = lad["buckets"]
+        out.append(row)
+    if not out:
+        return None
+    tw = sum(r["within_1y"] or 0 for r in out)
+    tt = sum(r["total"] for r in out)
+    return {"rows": out, "within_1y": tw, "beyond_1y": tt - tw, "total": tt,
+            "within_share": tw / tt if tt else None,
+            "basis": "재무상태표 유동(1년 내)·비유동(1년 초과) 이자부 부채를 종류별로. "
+                     "세부 만기 구간은 XBRL 유동성위험 주석(할인 전 계약 현금흐름, 이자 포함)이 있을 때만."}

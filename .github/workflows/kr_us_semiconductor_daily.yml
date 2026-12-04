@@ -7,6 +7,10 @@ name: KR to US semiconductor daily
 on:
   schedule:
     - cron: '10 7 * * 1-5'  # 16:10 KST: KRX closed (15:30), NYSE not yet open.
+    # Backups: GitHub drops scheduled runs under load (12/03 never fired).
+    # A later run in the window keeps the first live issue unchanged.
+    - cron: '40 8 * * 1-5'   # 17:40 KST
+    - cron: '40 11 * * 1-5'  # 20:40 KST, still before the 22:30/23:30 KST US open
   workflow_dispatch:
 concurrency:
   group: kr-us-semiconductor

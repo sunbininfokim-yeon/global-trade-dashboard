@@ -1,6 +1,6 @@
 {
   "schema_version": "liquidity-intel-v1",
-  "generated_at": "2026-12-02T02:16:38.224392+00:00",
+  "generated_at": "2026-12-04T07:52:32.381742+00:00",
   "model": {
     "name": "macro_liquidity_official_v1",
     "description": "QRA / Fed official liquidity + priority-reporter ARTICLES mined for liquidity indicators (FIMA, TGA, RRP, FX intervention…) — not reporter news fluff.",
@@ -18,11 +18,12 @@
   },
   "liquidity": {
     "bias": "tightening",
-    "score": 1.6,
-    "headline_ko": "유동성: 재무부 순발행·현금 잔고 신호가 타이트 쪽으로 기울음",
+    "score": 1.75,
+    "headline_ko": "유동성: 재무부 순발행·현금 잔고 신호가 타이트 쪽으로 기울음 · 지정기자 분석 테마 반영",
     "drivers": [
       "qra_net_borrowing_up",
-      "tga_cash_high"
+      "tga_cash_high",
+      "reporter_tga_focus"
     ],
     "qra": {
       "title": "Treasury Announces Marketable Borrowing Estimates | U.S. Department of the Treasury",
@@ -141,8 +142,16 @@
       {
         "author": "양영빈",
         "articles_scanned": 8,
-        "articles_with_hits": 1,
+        "articles_with_hits": 2,
         "top_indicators": [
+          {
+            "id": "tga",
+            "score": 5.2,
+            "label_ko": "TGA 재무부 일반계정",
+            "evidence": [
+              "미 재무부 일반계정(TGA)은 정말 시장을 움직이는가? [이코노미21 양영빈] 최근 글로벌 금융시장에서는 미국 재무부가 연준에 예치한"
+            ]
+          },
           {
             "id": "reserves",
             "score": 2.3,
@@ -153,14 +162,37 @@
           }
         ],
         "themes_ko": [
+          "TGA 재무부 일반계정 (점수 5.2)",
           "은행 지준·초과지준 (점수 2.3)"
         ],
         "hint_weights": {
+          "tga": 5.2,
           "reserves": 2.3
         },
-        "reporter_signals": [],
-        "headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: 은행 지준·초과지준",
+        "reporter_signals": [
+          "reporter_tga_focus"
+        ],
+        "headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: TGA 재무부 일반계정 · 외 1개 테마",
         "per_article": [
+          {
+            "title": "미 재무부 일반계정(TGA)은 정말 시장을 움직이는가?",
+            "url": "http://www.economy21.co.kr/news/articleView.html?idxno=1017483",
+            "published": "2026-12-03 17:06",
+            "author": "양영빈",
+            "indicators": [
+              {
+                "id": "tga",
+                "label_ko": "TGA 재무부 일반계정",
+                "mentions": 4,
+                "hint": "tga",
+                "evidence": [
+                  "미 재무부 일반계정(TGA)은 정말 시장을 움직이는가? [이코노미21 양영빈] 최근 글로벌 금융시장에서는 미국 재무부가 연준에 예치한",
+                  "] 최근 글로벌 금융시장에서는 미국 재무부가 연준에 예치한 현금 잔고인 TGA(Treasury General Account)의 일별 증감이 주식, 금, 비트코인 등 위험자산의 향방을 결",
+                  "글로벌 금융시장에서는 미국 재무부가 연준에 예치한 현금 잔고인 TGA(Treasury General Account)의 일별 증감이 주식, 금, 비트코인 등 위험자산의 향방을 결정짓는 핵심 변수처럼 다뤄지고 있다. 이른바"
+                ]
+              }
+            ]
+          },
           {
             "title": "불안한 SOFR 금리 상승…유럽계 은행은 돈을 덜 빌리는데 왜 금리는 오를까?",
             "url": "http://www.economy21.co.kr/news/articleView.html?idxno=1017468",
@@ -181,13 +213,16 @@
           }
         ],
         "finance_panel_fields": {
-          "reporter_liquidity_primary": "reserves",
-          "reporter_liquidity_primary_ko": "은행 지준·초과지준",
+          "reporter_liquidity_primary": "tga",
+          "reporter_liquidity_primary_ko": "TGA 재무부 일반계정",
           "reporter_liquidity_themes": [
+            "TGA 재무부 일반계정 (점수 5.2)",
             "은행 지준·초과지준 (점수 2.3)"
           ],
-          "reporter_liquidity_signals": [],
-          "reporter_liquidity_headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: 은행 지준·초과지준"
+          "reporter_liquidity_signals": [
+            "reporter_tga_focus"
+          ],
+          "reporter_liquidity_headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: TGA 재무부 일반계정 · 외 1개 테마"
         }
       }
     ],
@@ -196,20 +231,23 @@
       "qra_end_cash_bn": 950.0,
       "qra_vs_prior_bn": 68.0,
       "liquidity_bias": "tightening",
-      "liquidity_headline_ko": "유동성: 재무부 순발행·현금 잔고 신호가 타이트 쪽으로 기울음",
+      "liquidity_headline_ko": "유동성: 재무부 순발행·현금 잔고 신호가 타이트 쪽으로 기울음 · 지정기자 분석 테마 반영",
       "beige_tone": null,
-      "reporter_liquidity_primary": "reserves",
-      "reporter_liquidity_primary_ko": "은행 지준·초과지준",
+      "reporter_liquidity_primary": "tga",
+      "reporter_liquidity_primary_ko": "TGA 재무부 일반계정",
       "reporter_liquidity_themes": [
+        "TGA 재무부 일반계정 (점수 5.2)",
         "은행 지준·초과지준 (점수 2.3)"
       ],
-      "reporter_liquidity_signals": [],
-      "reporter_liquidity_headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: 은행 지준·초과지준"
+      "reporter_liquidity_signals": [
+        "reporter_tga_focus"
+      ],
+      "reporter_liquidity_headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: TGA 재무부 일반계정 · 외 1개 테마"
     }
   },
   "ticker_items": [
     {
-      "id": "qra-231353858641",
+      "id": "qra-611621768689",
       "published_at": null,
       "source": {
         "id": "us_treasury",
@@ -242,7 +280,7 @@
       "event_type": "qra"
     },
     {
-      "id": "fed-716991361675",
+      "id": "fed-170253778370",
       "published_at": "Wed, 28 Oct 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -273,7 +311,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-290815855118",
+      "id": "fed-523571173356",
       "published_at": "Wed, 16 Sep 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -304,7 +342,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-403961318349",
+      "id": "fed-517632524090",
       "published_at": "Wed, 16 Sep 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -335,7 +373,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-491831159896",
+      "id": "fed-363894597944",
       "published_at": "Wed, 29 Jul 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -366,7 +404,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-128145905699",
+      "id": "fed-278170626309",
       "published_at": "Wed, 17 Jun 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -397,7 +435,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-422157996842",
+      "id": "fed-809857430708",
       "published_at": "Tue, 24 Nov 2026 19:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -428,7 +466,7 @@
       "event_type": "press"
     },
     {
-      "id": "fed-517530000512",
+      "id": "fed-32268702146",
       "published_at": "Tue, 13 Oct 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -459,7 +497,7 @@
       "event_type": "press"
     },
     {
-      "id": "fed-770687418961",
+      "id": "fed-10772973654",
       "published_at": "Thu, 8 Oct 2026 20:30:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -490,7 +528,7 @@
       "event_type": "press"
     },
     {
-      "id": "fed-306643136172",
+      "id": "fed-437268850127",
       "published_at": "Tue, 25 Aug 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -521,7 +559,7 @@
       "event_type": "press"
     },
     {
-      "id": "fed-579900199454",
+      "id": "fed-216303703314",
       "published_at": "Tue, 14 Jul 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -552,7 +590,7 @@
       "event_type": "press"
     },
     {
-      "id": "liq-ind-407062324791",
+      "id": "liq-ind-450854798146",
       "published_at": null,
       "source": {
         "id": "reporter_liquidity",
@@ -560,15 +598,15 @@
         "region": "korea",
         "slant": null
       },
-      "url": "http://www.economy21.co.kr/news/articleView.html?idxno=1017468",
+      "url": "http://www.economy21.co.kr/news/articleView.html?idxno=1017483",
       "category": "liquidity_indicator",
       "commodities": [],
       "title": {
-        "original": "은행 지준·초과지준",
+        "original": "TGA 재무부 일반계정 · 은행 지준·초과지준",
         "original_lang": "ko",
-        "ko": "[유동성지표·양영빈] 은행 지준·초과지준"
+        "ko": "[유동성지표·양영빈] TGA 재무부 일반계정 · 은행 지준·초과지준"
       },
-      "summary": "[유동성 분석·양영빈] 최근 기사 핵심 지표: 은행 지준·초과지준",
+      "summary": "[유동성 분석·양영빈] 최근 기사 핵심 지표: TGA 재무부 일반계정 · 외 1개 테마",
       "scores": {
         "commodity": 0,
         "diplomacy": 0,
@@ -577,11 +615,20 @@
         "final": 7.5
       },
       "rank_reasons": [
-        "indicator:reserves"
+        "indicator:tga",
+        "reporter_tga_focus"
       ],
       "translation_status": "ok",
       "event_type": "liquidity_indicator",
       "indicators": [
+        {
+          "id": "tga",
+          "score": 5.2,
+          "label_ko": "TGA 재무부 일반계정",
+          "evidence": [
+            "미 재무부 일반계정(TGA)은 정말 시장을 움직이는가? [이코노미21 양영빈] 최근 글로벌 금융시장에서는 미국 재무부가 연준에 예치한"
+          ]
+        },
         {
           "id": "reserves",
           "score": 2.3,
@@ -629,7 +676,7 @@
     "ticker_items": 12,
     "qra_parsed": true,
     "reporter_analyses": 1,
-    "reporter_indicator_hits": 1,
+    "reporter_indicator_hits": 2,
     "sources_ok": 5,
     "sources_failed": 0
   }

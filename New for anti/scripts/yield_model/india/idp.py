@@ -50,7 +50,7 @@ SOURCES = {
 }
 
 STATES = {"Punjab", "Haryana", "Madhya Pradesh", "Maharashtra", "Gujarat",
-          "Chhattisgarh", "Odisha", "Orissa"}
+          "Chhattisgarh", "Odisha", "Orissa", "Bihar", "Jharkhand"}
 # Source crop name (lower-cased, prefix match) -> model crop key
 CROPS = {"wheat": "wheat", "soyabean": "soybean", "soybean": "soybean",
          "cotton": "cotton", "rice": "rice"}
@@ -98,7 +98,7 @@ def tidy(df, source):
 # ICRISAT state codes used by regions.py selectors.
 STATE_CODES = {9: "Punjab", 4: "Haryana", 6: "Madhya Pradesh",
                7: "Maharashtra", 3: "Gujarat", 14: "Chhattisgarh",
-               8: ("Odisha", "Orissa")}
+               8: ("Odisha", "Orissa"), 2: "Bihar", 15: "Jharkhand"}
 # Rice joins after the overlap check in the PR run (same test as wheat/soy).
 SPLICE_CROPS = {"wheat", "soybean", "rice"}
 

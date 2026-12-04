@@ -115,3 +115,43 @@ function productRegulations(product, review, { annualMass, kiln, origin, packagi
     },
   ];
 }
+
+const maritimeRules = new Set(['ets', 'mrv', 'fueleu']);
+const maritimeRouteShares = { extra: 0.5, intra: 1, port: 1, outside: 0 };
+
+function shipScope(route, grossTonnage, minimum, exclusive = false) {
+  if (route === 'outside') return 'none';
+  if (grossTonnage === null) return 'check';
+  return (exclusive ? grossTonnage > minimum : grossTonnage >= minimum) ? 'applies' : 'none';
+}
+
+function shippingRegulations(product, route, grossTonnage) {
+  const etsStatus = shipScope(route, grossTonnage, 5000);
+  const mrvMinimum = product.generalCargo ? 400 : 5000;
+  const fuelStatus = shipScope(route, grossTonnage, 5000, true);
+  const noCall = '선택한 항로는 EU 및 해당 규제 적용 항만의 기항이 없습니다.';
+
+  return [
+    {
+      key: 'ets', title: '해운 EU ETS · 배출권', status: etsStatus,
+      text: route === 'outside' ? noCall : '상업 화물선은 5,000 GT 이상이 기준입니다. 표준 항로에서 적용 배출 비율은 ' +
+        (maritimeRouteShares[route] * 100) + '%입니다. 2026년 배출에는 CO₂·CH₄·N₂O가 포함되며, 적용분의 100%를 2027년에 이행합니다.',
+      source: euSources.maritimeEts[1],
+    },
+    {
+      key: 'mrv', title: '해운 MRV · 모니터링·보고·검증', status: shipScope(route, grossTonnage, mrvMinimum),
+      text: route === 'outside' ? noCall : '선택 선종은 ' + mrvMinimum.toLocaleString('ko-KR') + ' GT 이상부터 대상입니다. 검증된 배출 보고와 항차별 모니터링이 필요합니다. 해운 ETS 배출권 계산과 적용 범위가 다를 수 있습니다.',
+      source: euSources.maritimeMrv[1],
+    },
+    {
+      key: 'fueleu', title: 'FuelEU Maritime · 연료 온실가스 집약도', status: fuelStatus,
+      text: route === 'outside' ? noCall : '5,000 GT 초과 상업 화물선이 기준입니다. 2025~2029년의 연간 한도는 기준 대비 2% 감축입니다. 납부액은 검증된 연간 준수잔액과 이월·공동준수 등 조정 결과에 따라 달라집니다.',
+      source: euSources.fuelEu[1],
+    },
+    {
+      key: 'cbam', title: 'CBAM · 탄소국경조정', status: 'none',
+      text: '해운 서비스 자체는 CBAM 대상 상품이 아닙니다. 적재 상품의 CBAM은 해당 상품의 CN 코드에서 확인합니다.',
+      source: euSources.cbam[1],
+    },
+  ];
+}

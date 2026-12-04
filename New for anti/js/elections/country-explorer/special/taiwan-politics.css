@@ -1,0 +1,31 @@
+.twn-politics > section + section {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #334155;
+}
+.twn-politics h4 { color: #f1f5f9; margin: 0 0 8px; font-size: 15px; }
+.twn-politics-scroll { max-width: 100%; overflow-x: auto; }
+.twn-politics table { min-width: 470px; }
+.twn-politics td small { display: block; margin-top: 3px; }
+.twn-politics select {
+    padding: 4px 5px;
+    color: #e2e8f0;
+    background: #172337;
+    border: 1px solid #64748b;
+    border-radius: 4px;
+    font: inherit;
+}
+.twn-politics select:disabled { opacity: 0.5; }
+.twn-politics-recount {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    color: #e2e8f0;
+    font-size: 12px;
+}
+.twn-politics :is(input, select, .twn-politics-scroll):focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: -2px;
+}
+.twn-politics [data-twn-scenario-result] { margin: 10px 0 14px; }
