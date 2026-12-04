@@ -13,7 +13,7 @@ from urllib.request import urlopen
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
-from build_us_cpi_watch import CONFIG, PUBLIC, ZORI_DATA, build, parse_zori, read_json, shift
+from build_us_cpi_watch import CONFIG, PUBLIC, SEASONAL_ENERGY, ZORI_DATA, build, parse_zori, read_json, shift
 from macro_monitor.cpi.pre_release_archive import carry_forward
 
 CALENDAR = "https://www.bls.gov/schedule/news_release/cpi.htm"
@@ -21,11 +21,11 @@ CALENDAR_ICS = "https://www.bls.gov/schedule/news_release/bls.ics"
 EASTERN = ZoneInfo("America/New_York")
 ENERGY = {
     "eia_heating_oil": ("W_EPD2F_PRS_NUS_DPG", "Weekly No. 2 Heating Oil Residential Price"),
+    "eia_residential_propane": ("W_EPLLPA_PRS_NUS_DPG", "Weekly U.S. Propane Residential Price"),
     "eia_gasoline": ("EMM_EPM0_PTE_NUS_DPG", "Weekly U.S. All Grades All Formulations Retail Gasoline Prices"),
     "eia_jet": ("EER_EPJK_PF4_RGC_DPG", "Weekly U.S. Gulf Coast Kerosene-Type Jet Fuel Spot Price FOB"),
 }
 TARGETS = {
-    "eia_heating_oil": ("fuel_oil", "난방유 CPI"),
     "eia_gasoline": ("gasoline", "휘발유 CPI"),
     "eia_jet": ("airline_fares", "항공료 CPI"),
     "auto_insurance_rate_actions": ("motor_vehicle_insurance", "자동차보험 CPI"),
@@ -136,7 +136,7 @@ def weekly_points(html, key):
     return points
 
 
-def energy_obs(points, ref, today):
+def energy_obs(points, ref, today, *, screen=True):
     months = {}
     first = shift(ref, -37)
     for d, value in sorted(points.items()):
@@ -162,7 +162,8 @@ def energy_obs(points, ref, today):
     # Compare the same within-month coverage for all historical pairs. A hole
     # can still be useful in a standard briefing, but not for promoting an alert.
     history = []
-    eligible = len(slots) >= 3 and slots == list(range(len(slots))) and (limit - rows[slots[-1]][0]).days <= 10
+    eligible = (screen and len(slots) >= 3 and slots == list(range(len(slots)))
+                and (limit - rows[slots[-1]][0]).days <= 10)
     if eligible:
         for i in range(-36, 0):
             a, b = (months.get(shift(ref, j), {}) for j in (i, i - 1))
@@ -185,10 +186,10 @@ def heating_season(month):
     return month <= 3 or month >= 10
 
 
-def heating_oil_obs(points, ref, today):
+def seasonal_energy_obs(points, ref, today):
     if not heating_season(int(ref[5:])):
         return {"status": "outside_weekly_season", "reference_period": ref}
-    obs = energy_obs({d: v for d, v in points.items() if heating_season(d.month)}, ref, today)
+    obs = energy_obs({d: v for d, v in points.items() if heating_season(d.month)}, ref, today, screen=False)
     # Seasonal sample: no calibrated alert or forecast. October must not use
     # September's single quote as a comparable prior reporting month.
     obs.pop("market_screen", None)
@@ -221,6 +222,9 @@ def promotion(rows, ref, until):
         if obs["status"] != "observed":
             continue
         key = row["id"]
+        if key in SEASONAL_ENERGY:
+            # Legacy rail renders shared news_ids even in core CPI.
+            continue
         direction = obs.get("market_screen", {}).get("direction")
         if direction:
             kind = "unusual_market_move"
@@ -264,12 +268,12 @@ def refresh(today, force=False, fetch=get):
     for row in report["external_prices"]:
         key = row["id"]
         if key in ENERGY:
-            if key == "eia_heating_oil" and not heating_season(int(ref[5:])):
-                row["observation"] = heating_oil_obs({}, ref, today)
+            if key in SEASONAL_ENERGY and not heating_season(int(ref[5:])):
+                row["observation"] = seasonal_energy_obs({}, ref, today)
                 continue
             attempted.add(key)
             try:
-                observe = heating_oil_obs if key == "eia_heating_oil" else energy_obs
+                observe = seasonal_energy_obs if key in SEASONAL_ENERGY else energy_obs
                 row["observation"] = observe(weekly_points(fetch(row["source_url"]), key), ref, today)
             except (OSError, ValueError):
                 failed.add(key)
@@ -291,10 +295,13 @@ def refresh(today, force=False, fetch=get):
         raise ValueError("no external observations after active EIA sources failed")
     until = min(day, today + timedelta(days=8)).isoformat()
     alerts, news_ids = promotion(report["external_prices"], ref, until)
+    headline_only_news_ids = [r["id"] for r in report["external_prices"]
+                              if r["id"] in SEASONAL_ENERGY and r["observation"]["status"] == "observed"]
     report["briefing"] = {"mode": mode, "as_of_eastern": today.isoformat(), "release_date": day.isoformat(),
                           "target_reference_period": ref, "calendar_source": calendar_source,
                           "calendar_status": calendar_status,
-                          "hide_on_or_after_eastern": until, "news_ids": news_ids, "alerts": alerts}
+                          "hide_on_or_after_eastern": until, "news_ids": news_ids,
+                          "headline_only_news_ids": headline_only_news_ids, "alerts": alerts}
     return report
 
 

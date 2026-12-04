@@ -38,6 +38,9 @@ EXTERNAL = [
     ("eia_heating_oil", ["fuel_oil"], "EIA 가정용 난방유",
      "난방철 같은 달 참고", "가정용 2호 난방유 가격과 연료유 CPI를 비교. 비수기에는 주간 비교를 하지 않음",
      "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=W_EPD2F_PRS_NUS_DPG&f=W"),
+    ("eia_residential_propane", ["propane_kerosene_firewood"], "EIA 가정용 프로판",
+     "난방철 같은 달 참고", "프로판 가격만 관측하며 CPI의 프로판·등유·장작 바구니 전체 가격은 아님",
+     "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=W_EPLLPA_PRS_NUS_DPG&f=W"),
     ("manheim", ["used_cars_and_trucks"], "Manheim 중고차 도매가",
      "시장 참고", "월말 공표판뿐 아니라 월초 CPI 평가 시점 이전의 도매 움직임을 확인",
      "https://press.manheim.com/industry-resources"),
@@ -54,6 +57,7 @@ EXTERNAL = [
      "시차 후보", "가정식 CPI 반등에 앞서 가공·운송 가격도 올랐는지 확인",
      "https://fred.stlouisfed.org/series/PCU311311"),
 ]
+SEASONAL_ENERGY = frozenset({"eia_heating_oil", "eia_residential_propane"})
 
 INTERNAL_MONITOR = {
     "rent_oer_measurement_link": ("measurement_only", "임차료와 OER의 둔화 여부를 비교. 다음 달 고정 전이로 해석하지 않음."),
@@ -120,6 +124,7 @@ def build(macro: dict, mapping: dict, history: dict, levels: dict[str, float], *
     ref = movers["reference_period"]
     external = [{"id": key, "item_ids": ids, "label_ko": label, "role_ko": role,
                  "watch_ko": watch, "source_url": url,
+                 **({"headline_only": True} if key in SEASONAL_ENERGY else {}),
                  "observation": zori_observation(levels) if key == "zori" else {"status": "source_link_only"}}
                 for key, ids, label, role, watch, url in EXTERNAL]
     return {

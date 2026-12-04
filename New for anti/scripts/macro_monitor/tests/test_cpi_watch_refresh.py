@@ -9,7 +9,7 @@ from macro_monitor.cpi.pre_release_archive import carry_forward
 from refresh_us_cpi_watch import (
     CALENDAR, CALENDAR_ICS, ENERGY, ZORI_DATA, energy_obs, ical_releases, next_release, plan, promotion,
     rate_events, refresh, releases, save, shift,
-    weekly_points, heating_oil_obs,
+    weekly_points, seasonal_energy_obs,
 )
 
 
@@ -17,11 +17,39 @@ class WatchRefreshTests(unittest.TestCase):
     def test_heating_oil_excludes_offseason_even_at_october_boundary(self):
         prices = {date(2026, 9, 28): 6, date(2026, 10, 5): 4, date(2026, 10, 12): 5}
         today = date(2026, 10, 12)
-        self.assertEqual(heating_oil_obs(prices, "2026-09", today)["status"], "outside_weekly_season")
-        obs = heating_oil_obs(prices, "2026-10", today)
+        self.assertEqual(seasonal_energy_obs(prices, "2026-09", today)["status"], "outside_weekly_season")
+        obs = seasonal_energy_obs(prices, "2026-10", today)
         self.assertIsNone(obs["prior_month_matched_weeks_pct"])
         self.assertEqual(obs["week_over_week_pct"], 25)
         self.assertNotIn("market_screen", obs)
+
+    def test_propane_is_only_in_headline_and_skips_fetch_in_offseason(self):
+        key = "eia_residential_propane"
+        series, title = ENERGY[key]
+        source = "propane-price"
+        for ref, today, expected in (("2026-11", date(2026, 12, 4), "observed"),
+                                     ("2026-09", date(2026, 10, 9), "outside_weekly_season")):
+            with self.subTest(ref=ref):
+                calls = []
+                row = {"id": key, "source_url": source, "headline_only": True}
+                report = {"reference_period": shift(ref, -1), "external_prices": [row]}
+
+                def fetch(url):
+                    calls.append(url)
+                    return (f"{series}w.xls {title} (Dollars per Gallon)"
+                            "<tr><td class='B6'>2026-Nov</td><td class='B5'>11/30</td><td class='B3'>2.804</td></tr>")
+
+                with patch("refresh_us_cpi_watch.build", return_value=report), \
+                     patch("refresh_us_cpi_watch.read_json", return_value={"orders": []}), \
+                     patch("refresh_us_cpi_watch.next_release", return_value=(
+                         "weekly", ref, today + timedelta(days=6), "test", CALENDAR)):
+                    result = refresh(today, fetch=fetch)
+                self.assertEqual(row["observation"]["status"], expected)
+                brief = result["briefing"]
+                self.assertEqual(brief["alerts"], [])
+                self.assertEqual(brief["news_ids"], [])
+                self.assertEqual(brief["headline_only_news_ids"], [key] if expected == "observed" else [])
+                self.assertEqual(calls, [source] if expected == "observed" else [])
 
     def test_ics_fallback_explicit_month_and_eastern_time(self):
         raw = ("BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\n"
