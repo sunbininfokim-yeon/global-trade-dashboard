@@ -14,6 +14,7 @@ REPORTS = {
     "pork": ("ams_2680", "2680", "SEFD", "돼지고기", "USD_per_100_lb", "전국 종합 돼지고기 지육 환산가"),
     "chicken": ("ams_3646", "3646", "SEFF01", "닭고기", "cents_per_lb", "전국 신선 통닭 도매 평균"),
     "cheese": ("dywdairyproductssales", "2993", "SEFJ02", "치즈 및 관련 제품", "USD_per_lb", "미국 40lb 블록 체더"),
+    "butter": ("dywdairyproductssales", "2993", "SS10011", "버터", "USD_per_lb", "미국 Grade AA 벌크 가염버터"),
 }
 THRESHOLD = 2.0  # Editorial wholesale move, not a calibrated CPI threshold.
 DATE = r"\d{1,2}/\d{1,2}/\d{4}"
@@ -77,16 +78,17 @@ def parse(key, page1, page2=""):
         if not (low <= now <= high and abs(now - prior - delta) < .011
                 and all(int(row[i].replace(",", "")) > 0 for i in (5, 7))):
             raise ValueError("inconsistent whole-chicken quote")
-    elif key == "cheese":
+    elif key in ("cheese", "butter"):
         end = day(match(rf"National Dairy Products Sales Report for Weeks Ending:\s*{DATE}\s*-\s*({DATE})", page1)[1])
-        block = section(page2, "40-Pound Block Cheddar Cheese Prices and Sales", "Dry Whey Prices and Sales")
+        block = (section(page2, "40-Pound Block Cheddar Cheese Prices and Sales", "Dry Whey Prices and Sales")
+                 if key == "cheese" else section(page1, "Butter Prices and Sales", "(pounds)"))
         match(r"\(dollars per pound\)", block)
         dates = match(r"United States[ \t]+((?:\d{1,2}-[A-Za-z]{3}[ \t]*){2,5})", block)[1].split()
         prices = match(r"Weighted Price[ \t]+((?:\*?\d+\.\d{4}[ \t]*){2,5})", block)[1].split()
         prior_day = end - timedelta(days=7)
         tail = [f"{d.day}-{d:%b}" for d in (prior_day, end)]
         if len(prices) != len(dates) or [x.lstrip("0") for x in dates[-2:]] != tail:
-            raise ValueError("cheddar week columns do not match report dates")
+            raise ValueError("dairy week columns do not match report dates")
         prior, now = (float(x.lstrip("*")) for x in prices[-2:])
     else:
         raise ValueError("unsupported USDA food report")
@@ -161,8 +163,12 @@ def build_weekly(contrib, today, load=download):
         row = {"id": key, "unit": unit, "label_ko": scope, "latest_pdf_url": url,
                "source_url": f"https://mymarketnews.ams.usda.gov/viewReport/{source}",
                "target": cpi_context(contrib, code, label)}
+        if key == "butter":
+            # Some BLS contribution trees publish the parent only. Never assign
+            # its weight or contribution to butter itself.
+            row["parent_context"] = cpi_context(contrib, "SEFS01", "버터·마가린")
         try:
-            obs = read_report(key, load(url))
+            obs = read_report(key, downloads[url].result())
             end, pub = (date.fromisoformat(obs[k]) for k in ("reference_date", "published_on"))
             if not pub <= today or not 0 <= (today - end).days <= 10:
                 raise ValueError("future or stale report")
@@ -179,6 +185,9 @@ def build_weekly(contrib, today, load=download):
 
     with ThreadPoolExecutor(max_workers=5) as pool:
         produce_task = pool.submit(build_produce, contrib, today, load)
+        # Cheese and butter must use the same publication vintage.
+        urls = dict.fromkeys(f"{PDF_ROOT}{r[0]}.pdf" for r in REPORTS.values())
+        downloads = {url: pool.submit(load, url) for url in urls}
         rows = list(pool.map(collect, REPORTS.items()))
         try:
             produce = produce_task.result()

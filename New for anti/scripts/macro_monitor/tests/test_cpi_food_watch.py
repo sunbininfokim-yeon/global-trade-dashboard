@@ -73,6 +73,13 @@ class CpiFoodWatchTests(unittest.TestCase):
             read_usda(b"<html>timeout</html>")
 
     def test_weekly_scope_and_units(self):
+        dairy_butter = ("December 2, 2026\nNational Dairy Products Sales Report for Weeks Ending: 10/31/2026 - 11/28/2026\n"
+                        "Butter Prices and Sales\nUnited States 14-Nov 21-Nov 28-Nov\n(dollars per pound)\n"
+                        "Weighted Price *1.3277 *1.3297 1.3229\n(pounds)\nSales 100 200 300")
+        b = parse("butter", dairy_butter)
+        self.assertEqual((b["prior_price"], b["price"]), (1.3297, 1.3229))
+        with self.assertRaises(ValueError):
+            parse("butter", dairy_butter.replace("Butter Prices and Sales", "Dry Whey Prices and Sales"))
         beef = ("National Weekly Cattle And Beef Summary\nNov 30, 2026\nFor Week Ending: 11/27/2026\n"
                 "This Week Prior Week Last Year\nLM_XB463 NATIONAL COMPREHENSIVE BOXED BEEF\n"
                 "CUTOUT VALUES 357.36 359.58 370.27\nPrimal Rib 663.65 666.30 642.73")
@@ -112,6 +119,9 @@ class CpiFoodWatchTests(unittest.TestCase):
             self.assertEqual(rows["pork"]["alert"]["direction"], "down")
             self.assertEqual(rows["pork"]["alert"]["target_reference_period"], "2026-11")
             self.assertEqual(rows["chicken"]["status"], "unavailable")
+            self.assertEqual(rows["butter"]["target"]["bls_item_code"], "SS10011")
+            self.assertIsNone(rows["butter"]["target"]["estimated_weight_pct"])
+            self.assertEqual(rows["butter"]["parent_context"]["bls_item_code"], "SEFS01")
             old = build_weekly(contrib, date(2026, 12, 12), load=lambda _: b"")["rows"]
             self.assertTrue(all(r["status"] == "unavailable" for r in old))
             contrib["latest_month"] = "2026-11"
@@ -131,6 +141,8 @@ class CpiFoodWatchTests(unittest.TestCase):
             line("Onions, Dry YELLOW 5 lb bag", "8,000 3.00", "5,000 2.00", "3,500 2.06"),
             line("Grapes Red Seedless per lb", "5,000 2.40", "", "4,000 1.20"),
             line("Bananas per lb", "956 0.50", "819 0.57", "770 0.54"),
+            line("Oranges Navel 4 lb bag", "5,984 3.37", "6,941 4.28", "3,007 3.63"),
+            line("Oranges Valencia 4 lb bag", "255 4.99", "", "29 5.00"),
         ])
         regional = "\n".join(["REGIONAL CONVENTIONAL DETAILS", header,
                                line("Onions, Dry YELLOW 3 lb bag", "6,001 3.50", "5,001 3.10", "")])
@@ -146,6 +158,8 @@ class CpiFoodWatchTests(unittest.TestCase):
         previous = lambda code, label: {"reference_period": "2026-10"}
         rows = {r["id"]: r for r in produce_rows(today, ref, observations, previous)}
         self.assertEqual(rows["yellow_onions"]["alert"]["direction"], "up")
+        self.assertEqual(rows["navel_oranges"]["alert"]["direction"], "down")
+        self.assertEqual(rows["navel_oranges"]["observation"]["ads"], 5984)
         self.assertEqual(rows["yellow_onions"]["observation"]["change_pct"], 21.1207)
         self.assertIsNone(rows["bananas"]["alert"])  # Large move, too few ads.
         self.assertEqual(rows["red_seedless_grapes"]["status"], "no_comparable_ads")

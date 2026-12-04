@@ -11,6 +11,10 @@ MIN_ADS = 3000
 MIN_MOVE_PCT = 10
 MAX_AGE_DAYS = 9
 PRODUCTS = {
+    "navel_oranges": ("Oranges Navel 4 lb bag", "네이블 오렌지 (4lb 봉지)", "SEFK03", "감귤류", "USD_per_4lb_bag"),
+    "grape_tomatoes": ("Tomatoes GRAPE TYPE 10 oz package", "그레이프 토마토 (10oz 팩)", "SEFL03", "토마토", "USD_per_10oz_package"),
+    "romaine_hearts": ("Lettuce Romaine (Hearts) 3 count", "로메인 하트 (3개입)", "SEFL02", "상추", "USD_per_3_count"),
+    "baby_carrots": ("Carrots BABY PEELED 1 lb bag", "껍질 벗긴 베이비 당근 (1lb 봉지)", "SEFL04", "기타 신선 채소", "USD_per_1lb_bag"),
     "granny_smith_apples": ("Apples Granny Smith per lb", "그래니 스미스 사과 (1lb)", "SEFK01", "사과", "USD_per_lb"),
     "bananas": ("Bananas per lb", "바나나 (1lb)", "SEFK02", "바나나", "USD_per_lb"),
     "red_seedless_grapes": ("Grapes Red Seedless per lb", "적색 씨 없는 포도 (1lb)", "SEFK04", "기타 신선 과일", "USD_per_lb"),
