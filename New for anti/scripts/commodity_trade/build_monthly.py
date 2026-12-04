@@ -378,6 +378,21 @@ def align_sector_to_board(sector: str, payload: dict[str, Any], board: dict) -> 
     return payload
 
 
+def annotate_supplemental(sectors: dict[str, Any], reference_month: str) -> None:
+    """Off-board series need the same kg/quality metadata as board series.
+
+    align_sector_to_board() moves off-board products (JODI sub-products,
+    nickel forms, manganese, soybean oil …) into supplemental_commodities,
+    which annotate_monthly_payload() does not walk. validate_release.py checks
+    every point, so unannotated KTONS/kg points failed the release gate
+    (bad_mass) on every full refresh. Same call as repair_source_scopes.py.
+    """
+    for sector in sectors.values():
+        supplemental = sector.get("supplemental_commodities") or {}
+        if supplemental:
+            annotate_monthly_payload({"supplemental": {"commodities": supplemental}}, reference_month)
+
+
 def _load_json(path: Path) -> dict[str, Any]:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -633,6 +648,7 @@ def main() -> int:
     from refresh_preservation import preserve_monthly
     retained = preserve_monthly(previous.get('sectors', {}), sector_payload) if not args.replace_output else []
     quality_contract = annotate_monthly_payload(sector_payload, args.calendar_month)
+    annotate_supplemental(sector_payload, args.calendar_month)
 
     # demo hs_match self-check in meta
     demos = [
