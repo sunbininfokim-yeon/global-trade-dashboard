@@ -9,6 +9,7 @@ const {
 const { classifyFederalAgency, federalRegisterParentId } = require('./lib/federal-agency-classifier');
 const { reconcilePublicLawAuthorityLinks } = require('./lib/public-law-links');
 const { saveOfficialEoTextRelations } = require('./lib/eo-official-relations');
+const { documentType, NOTICE_TERMS, sourceRow } = require('./lib/federal-register-coverage');
 
 const API_BASE = 'https://www.federalregister.gov/api/v1';
 const EO_BACKFILL = process.env.EO_BACKFILL === 'true';
@@ -130,16 +131,20 @@ async function loadState() {
 const MAX_DISCOVERY_PAGES = Number(process.env.MAX_DISCOVERY_PAGES || 5);
 
 async function loadCandidates(windowFrom) {
-  const types = ['PRESDOCU', 'RULE', 'PRORULE'];
+  const searches = [
+    ...['PRESDOCU', 'RULE', 'PRORULE'].map(type => ({ type })),
+    ...NOTICE_TERMS.map(term => ({ type: 'NOTICE', term })),
+  ];
   const all = [];
-  for (const type of types) {
+  for (const { type, term } of searches) {
     for (let page = 1; page <= MAX_DISCOVERY_PAGES; page += 1) {
       const body = await get('/documents.json', {
         'conditions[type][]': type, 'conditions[publication_date][gte]': windowFrom,
+        ...(term ? { 'conditions[term]': term } : {}),
         per_page: 1_000, page, order: 'newest',
       });
       const pageItems = asArray(body?.results);
-      all.push(...pageItems);
+      all.push(...pageItems.map(item => ({ ...item, type: item.type || type, discoveryTerm: term })));
       if (pageItems.length < 1_000 || page >= Number(body?.total_pages || 1)) break;
     }
   }
@@ -273,7 +278,7 @@ async function saveExecutiveOrder(item, document) {
 }
 
 async function saveRegulation(item, document) {
-  const type = String(document.type || item.type || 'OTHER').toUpperCase();
+  const type = documentType(item, document);
   if (!['RULE', 'PRORULE'].includes(type)) return null;
   const regulationId = String(document.document_number || item.document_number); const agencyIds = await saveAgencies(asArray(document.agencies));
   const row = {
@@ -298,6 +303,25 @@ async function saveRegulation(item, document) {
   const eoLinks = await saveOfficialEoLinks(document, regulationId, agencyIds);
   await queue('regulation_id', regulationId, `${row.title}\n${row.abstract || ''}`, { agency: agencyIds[0] || null, cfr_title: String(cfrReferences(document)[0]?.title_number || '') });
   return { regulationId, row, eoLinks, embed: !previous || !previous.embedding || previous.title !== row.title || previous.abstract !== row.abstract };
+}
+
+async function saveSupplementalDocument(item, document) {
+  const type = documentType(item, document);
+  if (!['PROCLAMATION', 'NOTICE'].includes(type)) return false;
+  const row = sourceRow(item, document);
+  if (!row) return false;
+  // 공식 문서번호가 같은 과거 복구 행의 원문과 검증 정보를 보존한다.
+  await supabaseInsertIgnore('regulations', row, 'document_number');
+  if (asArray(document.agencies).length) {
+    const [stored] = await supabaseGet('regulations', {
+      select: 'regulation_id', document_number: `eq.${row.document_number}`, limit: '1',
+    });
+    const agencyIds = await saveAgencies(asArray(document.agencies));
+    for (const agencyId of agencyIds) {
+      await supabaseInsertIgnore('regulation_agencies', { regulation_id: stored.regulation_id, agency_id: agencyId }, 'regulation_id,agency_id');
+    }
+  }
+  return true;
 }
 
 async function saveOfficialEoLinks(document, regulationId, agencyIds) {
@@ -470,7 +494,7 @@ async function run() {
   const runId = await startSyncRun(RESOURCE, EO_BACKFILL
     ? { mode: 'eo_backfill', from_date: EO_BACKFILL_FROM_DATE, to_date: EO_BACKFILL_TO_DATE, page: discovery.cursor.page, max_documents: MAX_DOCUMENTS }
     : { window_from: windowFrom, max_documents: MAX_DOCUMENTS });
-  let read = 0; let written = 0;
+  let read = 0; let written = 0; let supplemental = 0;
   try {
     const candidates = discovery.candidates;
     const priorProcessed = EO_BACKFILL
@@ -485,7 +509,11 @@ async function run() {
     const bundles = await mapWithConcurrency(batch, CONCURRENCY, documentBundle); const eos = []; const regulations = [];
     for (const { item, document } of bundles) {
       const eo = await saveExecutiveOrder(item, document); const regulation = await saveRegulation(item, document);
-      if (eo) eos.push(eo); if (regulation) regulations.push(regulation); written += Number(Boolean(eo || regulation));
+      const additional = !EO_BACKFILL && !eo && !regulation && await saveSupplementalDocument(item, document);
+      if (eo) eos.push(eo);
+      if (regulation) regulations.push(regulation);
+      supplemental += Number(additional);
+      written += Number(Boolean(eo || regulation || additional));
       completed.add(item.document_number);
       await checkpointSyncState(RESOURCE, EO_BACKFILL
         ? { ...discovery.cursor, processed_document_numbers: [...completed] }
@@ -518,7 +546,8 @@ async function run() {
       mode: EO_BACKFILL ? 'eo_backfill' : 'incremental', window_from: windowFrom,
       eo_backfill_page: EO_BACKFILL ? discovery.cursor.page : null,
       eo_backfill_total_pages: EO_BACKFILL ? discovery.cursor.total_pages : null,
-      embedded, remaining, classified_agencies: Number(classifiedAgencies) || 0, public_law_authority_links: authorityLinks,
+      embedded, remaining, supplemental_documents: supplemental,
+      classified_agencies: Number(classifiedAgencies) || 0, public_law_authority_links: authorityLinks,
     } });
     console.log(EO_BACKFILL
       ? `EO backfill complete: ${written} records on page ${discovery.cursor.page}/${discovery.cursor.total_pages}; ${backfillComplete ? 'history complete' : 'resume by running the same command again'}.`
