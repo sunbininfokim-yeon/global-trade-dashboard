@@ -1,0 +1,20 @@
+# TEMPORARY (removed before merge): print the shape of two Naver sources.
+name: Probe sources (temporary)
+on:
+  push:
+    branches: [claude/trusting-franklin-i9fizt]
+    paths: [.github/workflows/probe_once.yml]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA='Mozilla/5.0'
+          echo "== marketValue API"
+          curl -s -m 30 -A "$UA" 'https://m.stock.naver.com/api/stocks/marketValue/KOSPI?page=1&pageSize=3' | head -c 2500; echo
+          echo "== sise_market_sum"
+          curl -s -m 30 -A "$UA" 'https://finance.naver.com/sise/sise_market_sum.naver?sosok=0&page=1' | iconv -f euc-kr -t utf-8 | grep -n 'type_2\|<th\|class="number"\|code=' | head -40
+          echo "== sise_deposit"
+          curl -s -m 30 -A "$UA" 'https://finance.naver.com/sise/sise_deposit.naver' | iconv -f euc-kr -t utf-8 | sed -n '/<table/,/<\/table>/p' | head -120
+          echo "== kofia"
+          curl -s -m 20 -o /dev/null -w "%{http_code}\n" https://freesis.kofia.or.kr/stat/FreeSIS.do || echo "kofia unreachable"
