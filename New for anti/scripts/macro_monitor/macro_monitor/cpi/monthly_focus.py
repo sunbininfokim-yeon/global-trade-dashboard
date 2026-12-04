@@ -2,6 +2,7 @@
 
 from math import isfinite
 
+from .focus_sources import SOURCE_FEEDS, external_links
 from .monthly import shift
 
 
@@ -25,10 +26,15 @@ GROUPS = {
         ("fruits_vegetables", "food_at_home"),
         ("fresh_fruits_vegetables", "fruits_vegetables"),
         ("fresh_fruits", "fresh_fruits_vegetables"),
+        ("apples", "fresh_fruits"),
+        ("bananas", "fresh_fruits"),
         ("citrus_fruits", "fresh_fruits"),
+        ("other_fresh_fruits", "fresh_fruits"),
         ("fresh_vegetables", "fresh_fruits_vegetables"),
         ("potatoes", "fresh_vegetables"),
+        ("lettuce", "fresh_vegetables"),
         ("tomatoes", "fresh_vegetables"),
+        ("other_fresh_vegetables", "fresh_vegetables"),
         ("nonalcoholic_beverages", "food_at_home"),
         ("coffee", "nonalcoholic_beverages"),
         ("carbonated_drinks", "nonalcoholic_beverages"),
@@ -121,6 +127,7 @@ def build_monthly_focus(history, month, internal_items):
             nsa = levels if is_nsa else _levels(row.get("unadjusted_observations", []), {month, year_ago})
             rows.append({
                 "item_id": item_id,
+                "bls_item_code": series_id[8:],
                 "parent_item_id": parent,
                 "label_ko": row.get("label_ko"),
                 "label_en": row.get("label_en"),
@@ -132,7 +139,9 @@ def build_monthly_focus(history, month, internal_items):
                 "yoy_adjustment": "NSA",
                 "yoy_series_id": yoy_id,
                 "positive_sa_spike": internal_items.get(item_id, {}).get("positive_spike") if is_sa else None,
+                "external_links": external_links(item_id),
             })
         groups.append({"id": group_id, "basket": "headline_and_core" if group_id in {"services", "nonfood_goods"}
                        else "headline_only", "expected_rows": len(entries), "rows": rows})
-    return {"reference_period": month, "source": "BLS CPI-U", "forecast_active": False, "groups": groups}
+    return {"reference_period": month, "source": "BLS CPI-U", "forecast_active": False,
+            "source_feeds": SOURCE_FEEDS, "groups": groups}

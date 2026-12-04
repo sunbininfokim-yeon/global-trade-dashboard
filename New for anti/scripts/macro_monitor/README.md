@@ -145,6 +145,22 @@ EIA 가정용 난방유(`eia_heating_oil`)와 프로판(`eia_residential_propane
   표시한다. 행별 `mom_adjustment`가 NSA이면 배지를 붙이고, 가중치·기여도는 기존 분해 데이터와 분리한다.
   이 바구니는 예측·인과·기여도 데이터가 아니다.
 
+#### CPI 항목에서 조사한 외부 자료 열기
+
+선택한 항목의 `item_id` 또는 공식 `bls_item_code`로 월간 행을 찾아
+`monthly_focus.groups[].rows[].external_links[]`를 소비한다. 각 링크의 `feed`로
+`monthly_focus.source_feeds`를 찾아 `/public/data/` 아래 `file`을 읽고, `rows_path`를 따라
+배열을 연 뒤 `row_id`와 정확히 같은 `id`를 찾는다. 새 수집 및 별도 배포 파일은 필요 없다.
+UI에서 BLS 기준월과 외부 관측일·단위·소스 링크를 별도로 보여준다. 월간 파일은 외부 값을 복제하지
+않으므로 USDA·EIA의 독립적인 갱신을 유지한다. 원본 관측 없음·만료·공시 조건은 기존 식품/브리핑에
+정의된 규칙을 적용한다. `source_link_only`는 숫자 없이 링크만 표시한다.
+
+- 사과·바나나·상추 등은 BLS 해당 행으로 바로 연결한다. 한 규격의 광고 특가나 벌크 도매는
+  전체 소매 CPI와 동일 가격이 아니다. 예: 촉발 신호 없이 버터 → 버터·마가린, 적포도 → 기타 신선 과일.
+- 제트유 → 항공료는 원가 자료이며, 프로판 → 프로판·등유·장작은 바스켓의 일부다.
+- `reference_only`는 `source_url`과 `note_ko`만 표시한다. 신차 KBB와 병원 외래 CMS는 자동
+  수집값이나 경보가 아니다. 어떤 외부 링크도 인과 또는 다음 달 예측을 의미하지 않는다.
+
 ### 2단계 · CPI 발표 후 외부 근거 대조
 
 `python3 -B build_us_cpi_release_evidence.py --out ../../public/data/us_cpi_release_evidence_v1.json`

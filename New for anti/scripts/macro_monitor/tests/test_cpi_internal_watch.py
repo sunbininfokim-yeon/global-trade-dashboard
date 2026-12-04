@@ -3,9 +3,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from build_us_cpi_internal_watch import SCHEMA, make_report, publish, read_json
+from build_us_cpi_watch import EXTERNAL
 from macro_monitor.cpi.monthly_focus import GROUPS, build_monthly_focus
 from macro_monitor.cpi.monthly import shift
 from macro_monitor.cpi.internal_watch import AUTO, INS, NEW, REPAIR, assess, features, vehicle
+from usda_weekly_food import REPORTS
+from usda_weekly_produce import PRODUCTS
 
 
 class InternalWatchTests(unittest.TestCase):
@@ -55,6 +58,7 @@ class InternalWatchTests(unittest.TestCase):
                     "rice", "cheese", "furniture_bedding", "prescription_drugs", "dental_services",
                     "wireless_telephone", "personal_care_services",
                     "health_insurance", "internet_services",
+                    "bananas",
                 }:
                     self.assertTrue(row["series_id"].startswith("CUUR"))
                 else:
@@ -122,6 +126,31 @@ class InternalWatchTests(unittest.TestCase):
         self.assertEqual(rows["propane_kerosene_firewood"]["mom_series_id"], "CUSR0000SEHE02")
         self.assertEqual(rows["propane_kerosene_firewood"]["parent_item_id"], "fuel_oil_other_fuels")
         self.assertEqual(rows["electricity"]["parent_item_id"], "energy_services")
+
+    def test_source_links_cover_produce_and_wholesale_without_copying_values(self):
+        config = read_json(Path(__file__).resolve().parents[1] / "config" / "cpi_api_series.json")
+        history = {"series": [{**spec, "observations": []} for spec in config["series"]]}
+        focus = build_monthly_focus(history, "2026-10", {})
+        rows = {row["item_id"]: row for g in focus["groups"] for row in g["rows"]}
+        pairs = {(link["feed"], link["row_id"]): (row_id, link)
+                 for row_id, row in rows.items() for link in row["external_links"] if "feed" in link}
+        for row_id, spec in PRODUCTS.items():
+            focus_id, link = pairs["usda_promo", row_id]
+            self.assertEqual(rows[focus_id]["bls_item_code"], spec[2])
+            self.assertEqual(link["relationship"], "promotion_sample_in_basket")
+            self.assertNotIn("observation", link)
+        for row_id, spec in REPORTS.items():
+            focus_id, link = pairs["usda_wholesale", row_id]
+            self.assertEqual(rows[focus_id]["bls_item_code"],
+                             spec[2] if row_id != "butter" else "SEFS01")
+            self.assertEqual(link["relationship"], "upstream_wholesale")
+        self.assertEqual(pairs["usda_egg", "usda_shell_eggs"][0], "eggs")
+        for key, endpoint_ids, *_ in EXTERNAL:
+            target_id, _ = pairs["cpi_watch", key]
+            self.assertIn(target_id, endpoint_ids)
+        self.assertEqual(pairs["cpi_watch", "eia_jet"][1]["relationship"], "input_cost")
+        self.assertEqual(rows["new_vehicles"]["external_links"][0]["relationship"], "reference_only")
+        self.assertNotIn("feed", rows["new_vehicles"]["external_links"][0])
 
     def test_publish_deterministic_and_preserves_newer_month(self):
         with TemporaryDirectory() as tmp:
