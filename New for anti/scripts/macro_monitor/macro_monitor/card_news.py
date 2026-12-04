@@ -44,19 +44,32 @@ CBC_TW = "https://www.cbc.gov.tw/tw/rss-302-1.xml"
 CIER_PMI = "https://www.cier.edu.tw/eco_cat/pmi-ch/feed/"
 BOK_MPC = "https://www.bok.or.kr/portal/bbs/P0000559/news.rss?menuNo=200690"     # 통화정책방향, 의사록, 금융안정
 BOK_STATS = "https://www.bok.or.kr/portal/bbs/B0000501/news.rss?menuNo=201263"   # 경제통계 보도자료
+BOK_OUTLOOK = "https://www.bok.or.kr/portal/bbs/P0002359/news.rss?menuNo=200066"  # 경제전망보고서 (2월·5월·8월·11월)
+BOK_SPEECH = "https://www.bok.or.kr/portal/bbs/P0002575/news.rss?menuNo=200041"   # 주요연설문
+BOK_ETC = "https://www.bok.or.kr/portal/bbs/B0000502/news.rss?menuNo=201265"      # 보도자료(기타): 외환보유액, 물가상황점검회의
 MODS = "https://mods.go.kr/board.es?mid=a10301010000&bid=a103010100&act=rss"     # 국가데이터처 보도자료
 MOEF = "https://mofe.go.kr/com/detailRssTagService.do?bbsId=MOSFBBS_000000000028"  # 재정경제부 보도·참고자료
-MOTIR = "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/rss"                  # 산업통상부 보도/해명 (POST)
+MOTIR = "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/rss"
+BOE = "https://www.bankofengland.co.uk/rss/"                                     # + news | publications | speeches | statistics
+ONS = "https://www.ons.gov.uk/releasecalendar?rss"                               # ~10 latest releases
+HMT = "https://www.gov.uk/government/organisations/hm-treasury.atom"
+BOJ = "https://www.boj.or.jp/en/rss/whatsnew.xml"                                # English, about a month of posts
+MOF_JP = "https://www.mof.go.jp/english/news.rss"
+NBS = "https://www.stats.gov.cn/sj/zxfb/rss.xml"                                 # 数据发布, ~500 posts                  # 산업통상부 보도/해명 (POST)
 FEEDS = {"fed": FED, "fed_speech": FED_SPEECH, "fed_testimony": FED_TESTIMONY, "bea": BEA, "cbc": CBC_TW, "cier": CIER_PMI,
-         "bok_mpc": BOK_MPC, "bok": BOK_STATS, "mods": MODS, "moef": MOEF, "motir": MOTIR}
+         "bok_mpc": BOK_MPC, "bok": BOK_STATS, "bok_outlook": BOK_OUTLOOK, "bok_speech": BOK_SPEECH, "bok_etc": BOK_ETC, "mods": MODS, "moef": MOEF, "motir": MOTIR,
+         "boe_news": BOE + "news", "boe_pub": BOE + "publications", "boe_speech": BOE + "speeches",
+         "boe_stats": BOE + "statistics", "ons": ONS, "hmt": HMT, "boj": BOJ, "mof_jp": MOF_JP, "nbs": NBS}
 POST_FEEDS = {"motir"}
 # Feed posts that are official but crowd out what the card is about: the Board's discount-rate minutes take two of
 # the six slots on every Fed card and pushed the September dot plot off the rate card.
-NOISE = {"fed": re.compile(r"discount rate meetings", re.I)}
+NOISE = {"fed": re.compile(r"discount rate meetings", re.I),
+         # Japan's MoF posts every bill auction and the daily JGB rate table: dozens a week, none of them news.
+         "mof_jp": re.compile(r"Treasury Discount Bills|Special Participants|^Interest Rate \(")}
 # Speeches and testimony about policy, not supervision or community banking. Topic, not speaker: no names.
 _FED_TALK = "fed_speech:[Mm]onetary [Pp]olicy|[Oo]utlook|[Ii]nflation|[Ee]conomy|[Ll]abor [Mm]arket"
 _FED_HILL = "fed_testimony:[Mm]onetary [Pp]olicy"
-SOURCE_CAP = {"연준 연설": 2, "연준 의회 증언": 1}
+SOURCE_CAP = {"한국은행 연설": 1, "연준 연설": 2, "연준 의회 증언": 1, "영란은행 연설": 2}
 TREASURY_STORE = Path(__file__).resolve().parents[1] / "config" / "ust_toolkit_feed_v1.json"
 GNEWS = "https://news.google.com/rss/search?q={q}&{loc}"
 LOC = {"en": "hl=en-US&gl=US&ceid=US:en", "ko": "hl=ko&gl=KR&ceid=KR:ko"}
@@ -98,6 +111,17 @@ LINKS = {
     "krx": ("한국거래소 정보데이터시스템", "https://data.krx.co.kr/"),
     "kr_debt": ("e-나라지표 국가채무 — 최신", "https://www.index.go.kr/unity/potal/main/EachDtlPageDetail.do?idx_cd=1106"),
     "motir_press": ("산업통상부 보도자료(월초 수출입동향)", "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c"),
+    "dmo": ("영국 국채관리청(DMO) 발행·시세", "https://www.dmo.gov.uk/"),
+    "ons_cal": ("영국 통계청 발표 일정", "https://www.ons.gov.uk/releasecalendar"),
+    "estat": ("일본 e-Stat 정부통계", "https://www.e-stat.go.jp/en"),
+    "jp_cpi": ("일본 총무성 통계국 CPI", "https://www.stat.go.jp/english/data/cpi/index.html"),
+    "jp_gdp": ("일본 내각부 GDP 속보", "https://www.esri.cao.go.jp/en/sna/sokuhou/sokuhou_top.html"),
+    "pboc_news": ("중국 인민은행 발표", "http://www.pbc.gov.cn/goutongjiaoliu/113456/113469/index.html"),
+    "pboc_lpr": ("중국 인민은행 LPR 공고", "http://www.pbc.gov.cn/zhengcehuobisi/125207/125213/125440/index.html"),
+    "pboc_stats": ("중국 인민은행 통계", "http://www.pbc.gov.cn/diaochatongjisi/116219/index.html"),
+    "safe": ("중국 외환관리국 외환보유액", "https://www.safe.gov.cn/safe/whcb/index.html"),
+    "cfets": ("중국 외환거래센터(CFETS) 기준환율·LPR", "https://www.chinamoney.com.cn/chinese/bklpr/"),
+    "hkex_connect": ("HKEX 후강퉁·선강퉁 통계", "https://www.hkex.com.hk/Mutual-Market/Stock-Connect/Statistics/Historical-Daily"),
     "ust_fx": ("미 재무부 환율보고서", "https://home.treasury.gov/policy-issues/international/exchange-rate-policies"),
 }
 
@@ -204,8 +228,8 @@ _FISIS = ("link:fisis",)
 _RATE = r"bond|yield|국고채|국채|금리"
 _DELINQ = r"delinquen|연체"
 KR_CARDS: dict[str, tuple[tuple[str, ...], str, str, str]] = {
-    "bok_base_rate": (("bok_mpc:통화정책|금융통화위원회",), "Bank of Korea interest rate decision", "한국은행 기준금리 금통위", r"rate|Bank of Korea|BOK|기준금리|금통위"),
-    "us_kr_rate_gap": (("bok_mpc:통화정책|금융통화위원회", "fed:FOMC|Federal Open Market"), "Korea US interest rate gap", "한미 금리차", r"rate|gap|금리차|금리"),
+    "bok_base_rate": (("bok_mpc:통화정책|금융통화위원회", "bok_outlook:", "bok_speech:통화|물가|경제|금리|정책|기념사|취임사"), "Bank of Korea interest rate decision", "한국은행 기준금리 금통위", r"rate|Bank of Korea|BOK|기준금리|금통위"),
+    "us_kr_rate_gap": (("bok_mpc:통화정책|금융통화위원회",), "Korea US interest rate gap", "한미 금리차", r"rate|gap|금리차|금리"),
     "bok_total_assets": (("bok_mpc:통화정책|금융안정|통화신용", "link:ecos"), "Bank of Korea liquidity supply", "한국은행 유동성 공급", r"liquidity|repo|유동성|RP|한은|한국은행"),
     "m2_yoy": (("bok:통화 및 유동성",), "South Korea money supply", "광의통화 M2 통화량", r"M2|money|통화|유동성"),
     "m2_vs_2019": (("bok:통화 및 유동성",), "South Korea money supply", "광의통화 M2 통화량", r"M2|money|통화|유동성"),
@@ -215,18 +239,18 @@ KR_CARDS: dict[str, tuple[tuple[str, ...], str, str, str]] = {
     "ktb_3y": (("bok_mpc:통화정책", "link:ecos"), "South Korea government bond yield", "국고채 3년 금리", _RATE),
     "corp_spread_aa": (("bok:가중평균금리", "link:ecos"), "Korea corporate bond spreads", "회사채 스프레드", r"corporate bond|credit|spread|회사채|크레딧|스프레드"),
     "cp_spread": (("bok:가중평균금리", "link:ecos"), "Korea commercial paper short-term funding", "CP 금리 단기자금시장", r"CP|commercial paper|단기자금|기업어음"),
-    "gdp": (("bok:국내총생산|국민소득",), "South Korea GDP growth", "한국 경제성장률 GDP", r"GDP|growth|성장"),
-    "gdp_yoy": (("bok:국내총생산|국민소득",), "South Korea GDP growth", "한국 경제성장률 GDP", r"GDP|growth|성장"),
-    "gdp_qoq": (("bok:국내총생산|국민소득",), "South Korea GDP growth", "한국 경제성장률 GDP", r"GDP|growth|성장"),
-    "cpi_yoy": (("mods:소비자물가", "moef:물가"), "South Korea inflation consumer prices", "소비자물가 상승률", r"inflation|consumer price|CPI|물가"),
-    "core_cpi_yoy": (("mods:소비자물가", "moef:물가"), "South Korea core inflation", "근원물가 소비자물가", r"inflation|consumer price|CPI|물가"),
+    "gdp": (("bok:국내총생산|국민소득", "bok_outlook:"), "South Korea GDP growth", "한국 경제성장률 GDP", r"GDP|growth|성장"),
+    "gdp_yoy": (("bok:국내총생산|국민소득", "bok_outlook:"), "South Korea GDP growth", "한국 경제성장률 GDP", r"GDP|growth|성장"),
+    "gdp_qoq": (("bok:국내총생산|국민소득", "bok_outlook:"), "South Korea GDP growth", "한국 경제성장률 GDP", r"GDP|growth|성장"),
+    "cpi_yoy": (("mods:소비자물가", "moef:물가", "bok_etc:물가", "bok_outlook:"), "South Korea inflation consumer prices", "소비자물가 상승률", r"inflation|consumer price|CPI|물가"),
+    "core_cpi_yoy": (("mods:소비자물가", "moef:물가", "bok_etc:물가", "bok_outlook:"), "South Korea core inflation", "근원물가 소비자물가", r"inflation|consumer price|CPI|물가"),
     "ip_yoy": (("mods:산업활동",), "South Korea industrial output", "산업활동동향 생산", r"industrial|output|production|산업활동|생산"),
     "ccsi": (("bok:소비자동향",), "South Korea consumer sentiment", "소비자심리지수", r"consumer|sentiment|소비자심리|CCSI|심리"),
     "bsi": (("bok:기업경기",), "South Korea business sentiment", "기업경기실사지수 BSI", r"business|sentiment|BSI|기업경기|기업심리|경기"),
     "export_krw": (("motir:수출입|수출 동향|수출동향|ICT|무역수지", "link:motir_press"), "South Korea exports", "한국 수출입동향", r"export|trade|수출"),
     "semi_export_krw": (("motir:반도체|ICT|수출입", "link:motir_press"), "South Korea chip exports semiconductors", "반도체 수출", r"chip|semiconductor|반도체"),
     "current_account": (("bok:국제수지",), "South Korea current account surplus", "경상수지", r"current account|surplus|경상수지"),
-    "fx_reserves": (("moef:외환보유|외환시장|외환|환율", "link:ecos"), "South Korea foreign exchange reserves", "외환보유액", r"reserve|외환보유"),
+    "fx_reserves": (("bok_etc:외환보유액", "moef:외환보유|외환시장|외환|환율", "link:ecos"), "South Korea foreign exchange reserves", "외환보유액", r"reserve|외환보유"),
     "fx_intervention": (("moef:외환|외국환|환율",), "Korean won intervention", "외환당국 환율 시장안정", r"intervention|won|개입|외환당국|환율"),
     "usdkrw": (("moef:외환|외국환|환율",), "Korean won dollar exchange rate", "원달러 환율", r"won|KRW|환율|원화"),
     "us_fx_watch": (("link:ust_fx",), "Treasury currency report monitoring list Korea", "미 재무부 환율 관찰대상국", r"monitoring list|currency|관찰대상|환율보고서"),
@@ -264,9 +288,182 @@ def kr_keep(card: str, lang: str, title: str) -> bool:
         return bool(KR_MARK_EN.search(title))
     return card in KR_FOREIGN_OK or bool(KR_MARK_KO.search(title)) or not FOREIGN_KO.search(title)
 
+# ---- UK, Japan, China. Same shape as the others; every press headline must name the country (like Taiwan's).
+_R = r"yield|bond|gilt|JGB|rate|금리|국채|国债|利率"
+_FX = r"currency|exchange rate|환율|외환"
+_SOV = (r"debt|deficit|fiscal|borrow|budget|rating|interest|부채|국가채무|재정|적자|신용등급|이자")
+_BOE_MPC = "boe_news:Monetary Policy Summary|[Bb]ank [Rr]ate|Monetary Policy Committee|MPC"
+_BOE_MPR = "boe_pub:Monetary Policy Report"
+_BOE_TALK = "boe_speech:[Ii]nflation|[Mm]onetary|[Ee]conom|[Ii]nterest rate|[Oo]utlook"  # topic, not speaker
+_BOE_BS = "boe_pub:Weekly Report"
+_BOE_APF = "boe_news:Asset Purchase Facility|APF|[Gg]ilt|[Qq]uantitative|[Rr]epo|[Ll]iquidity"
+_ONS_CPI = "ons:^Consumer price inflation"
+_ONS_GDP = "ons:^GDP"
+_ONS_LAB = "ons:^Labour market overview|^Average weekly earnings|^Vacancies and jobs|^Employment in the UK"
+_HMT_FISC = "hmt:[Bb]udget|[Ff]iscal|[Dd]ebt|[Bb]orrowing|[Ss]pending|[Gg]ilt|[Rr]emit"
+_GB_EN = "UK"
+GB_CARDS: dict[str, tuple[tuple[str, ...], str, str, str]] = {
+    "bank_rate": ((_BOE_MPC, _BOE_MPR, _BOE_TALK), "Bank of England interest rate decision", "영란은행 기준금리", r"rate|Bank of England|BoE|금리|영란은행"),
+    "sonia": ((_BOE_MPC, _BOE_TALK), "Bank of England interest rate SONIA", "영란은행 금리", r"rate|SONIA|Bank of England|BoE|금리|영란은행"),
+    "bond_2y": ((_BOE_MPC, "link:dmo"), "UK gilt yields", "영국 국채 금리", _R),
+    "bond_10y": ((_BOE_MPC, _HMT_FISC, "link:dmo"), "UK 10-year gilt yield", "영국 국채 10년 금리", _R),
+    "bond_30y": ((_HMT_FISC, "link:dmo"), "UK 30-year gilt yield", "영국 국채 30년 금리", _R),
+    "spread_10y2y": ((_BOE_MPC, "link:dmo"), "UK gilt yield curve", "영국 국채 금리 장단기", _R),
+    "gilt_bund_10y": ((_BOE_MPC, "link:dmo"), "UK gilt Bund spread", "영국 독일 국채 금리차", r"gilt|bund|spread|yield|국채|금리차"),
+    "boe_gilt_ops": ((_BOE_APF, _BOE_BS), "Bank of England gilt sales quantitative tightening", "영란은행 국채 매각 양적긴축", r"gilt|QT|quantitative|sale|국채|양적긴축"),
+    "boe_total_assets": ((_BOE_BS, _BOE_APF), "Bank of England balance sheet", "영란은행 대차대조표", r"balance sheet|QT|quantitative|gilt|대차대조표|양적긴축"),
+    "apf_balance": ((_BOE_APF, _BOE_BS), "Bank of England Asset Purchase Facility", "영란은행 자산매입기구 APF", r"APF|asset purchase|QT|gilt|양적긴축|국채"),
+    "boe_emergency_facility": ((_BOE_APF, _BOE_BS), "Bank of England repo liquidity facility", "영란은행 유동성 지원", r"repo|liquidity|facility|유동성|레포"),
+    "m4_vs_2019": (("boe_stats:Money and Credit",), "UK money supply lending Bank of England", "영국 통화량 대출", r"money|M4|lending|credit|mortgage|통화|대출"),
+    "m4_yoy": (("boe_stats:Money and Credit",), "UK money supply lending Bank of England", "영국 통화량 대출", r"money|M4|lending|credit|mortgage|통화|대출"),
+    "gdp_yoy": ((_ONS_GDP, "link:ons_cal",), "UK GDP growth ONS", "영국 GDP 성장률", r"GDP|growth|economy|recession|성장|경제|침체"),
+    "gdp_qoq": ((_ONS_GDP, "link:ons_cal",), "UK GDP growth ONS", "영국 GDP 성장률", r"GDP|growth|economy|recession|성장|경제|침체"),
+    "gdp": ((_ONS_GDP, "link:ons_cal",), "UK economy GDP", "영국 경제 GDP", r"GDP|growth|economy|성장|경제"),
+    "ism_mfg": (("ons:^Index of [Pp]roduction|[Mm]anufactur", "link:ons_cal"), "UK manufacturing PMI", "영국 제조업 PMI", r"PMI|manufactur|factory|industr|제조업"),
+    "ism_services": (("ons:^Index of [Ss]ervices", "link:ons_cal"), "UK services PMI", "영국 서비스업 PMI", r"PMI|services|서비스"),
+    "unemployment": ((_ONS_LAB, "link:ons_cal",), "UK unemployment rate ONS", "영국 실업률", r"unemploy|jobless|labour|employment|실업|고용"),
+    "inactivity_rate": ((_ONS_LAB, "link:ons_cal",), "UK economic inactivity labour market", "영국 경제활동 고용", r"inactiv|labour|employment|workers|고용|경제활동"),
+    "awe_incl_bonus": ((_ONS_LAB, "link:ons_cal",), "UK wage growth ONS", "영국 임금 상승률", r"wage|pay|earnings|임금"),
+    "awe_ex_bonus": ((_ONS_LAB, "link:ons_cal",), "UK wage growth ONS", "영국 임금 상승률", r"wage|pay|earnings|임금"),
+    "cpi_yoy": ((_ONS_CPI, "link:ons_cal", _BOE_MPC), "UK inflation CPI ONS", "영국 소비자물가", r"inflation|CPI|price|물가"),
+    "core_cpi_yoy": ((_ONS_CPI, "link:ons_cal",), "UK core inflation", "영국 근원 물가", r"inflation|CPI|price|물가"),
+    "services_cpi": ((_ONS_CPI, "link:ons_cal", _BOE_MPC), "UK services inflation", "영국 서비스 물가", r"inflation|services|CPI|price|물가"),
+    "rpi_yoy": ((_ONS_CPI, "link:ons_cal",), "UK RPI retail price inflation", "영국 소매물가 RPI", r"RPI|inflation|price|물가"),
+    "current_account": (("ons:^Balance of payments|^UK trade", "link:ons_cal"), "UK current account deficit trade", "영국 경상수지 무역", r"current account|trade|deficit|경상수지|무역"),
+    "gbpusd": (("boe_stats:International Reserves",), "British pound dollar sterling", "영국 파운드 환율", r"pound|sterling|GBP|파운드"),
+    "eurgbp": (("boe_stats:International Reserves",), "sterling euro pound", "파운드 유로 환율", r"pound|sterling|GBP|euro|파운드"),
+    "gbp_reer": (("boe_stats:International Reserves",), "sterling trade-weighted pound", "영국 파운드 가치", r"pound|sterling|GBP|파운드"),
+    "ftse100": ((), "FTSE 100 London stocks", "영국 FTSE 증시", r"FTSE|stocks|shares|market|증시|주가"),
+    "ftse250": ((), "FTSE 250 UK midcap stocks", "영국 FTSE 증시", r"FTSE|stocks|shares|market|증시|주가"),
+    "us_fx_watch": (("link:ust_fx",), "Treasury currency report United Kingdom", "미 재무부 환율보고서 영국", r"currency|monitoring|환율|관찰"),
+    "sovereign_cds_5y": ((), "UK credit default swaps gilts risk", "영국 국채 위험 CDS", r"CDS|credit default|risk|위험"),
+    "sovereign_ratings": ((_HMT_FISC,), "UK sovereign credit rating", "영국 국가신용등급", r"rating|moody|fitch|s&p|신용등급"),
+    "sovereign_debt": ((_HMT_FISC, "ons:^Public sector finances"), "UK public sector borrowing debt", "영국 재정 국가부채", _SOV),
+    "sovereign_interest": ((_HMT_FISC, "ons:^Public sector finances"), "UK debt interest costs gilts", "영국 국채 이자 비용", _SOV),
+    "electricity_generation": ((), "UK electricity demand power grid", "영국 전력 수요", r"electric|power|grid|energy|전력|발전"),
+}
+GB_MARK = re.compile(r"\bUK\b|U\.K\.|Britain|British|England|\bBoE\b|sterling|\bpound\b|\bgilts?\b|FTSE|London|Reeves|영국|英", re.I)
+
+_BOJ_MP = "boj:Statement on Monetary Policy|Monetary Policy Meeting|Summary of Opinions|Outlook for Economic Activity|Minutes|[Ss]peech|[Pp]olicy [Rr]ate|[Mm]onetary [Pp]olicy"
+_BOJ_JGB = "boj:Japanese Government Bonds|Outright Purchases|JGB|Bond Market Survey|Market Operations"
+_BOJ_BS = "boj:Bank of Japan Accounts|Monetary Base|Current Account Balances"
+_BOJ_ETF = "boj:ETF|Exchange-Traded Funds|J-REIT"
+_MOF_JGB = "mof_jp:JGB|Treasury Discount|Government Debt|Interest Rate"
+_MOF_FX = "mof_jp:Foreign Exchange|Intervention|Reserve|Finance Ministerial"
+_JP_CPI = "boj:Core CPI|Price Index"
+JP_CARDS: dict[str, tuple[tuple[str, ...], str, str, str]] = {
+    "call_rate": ((_BOJ_MP,), "Bank of Japan interest rate decision", "일본은행 기준금리", r"rate|BOJ|Bank of Japan|금리|일은|일본은행"),
+    "bond_2y": ((_BOJ_MP, _MOF_JGB), "Japan government bond yields", "일본 국채 금리", _R),
+    "bond_10y": ((_BOJ_MP, _MOF_JGB, _BOJ_JGB), "Japan 10-year JGB yield", "일본 10년 국채 금리", _R),
+    "bond_30y": ((_MOF_JGB, _BOJ_JGB), "Japan super-long JGB 30-year yield", "일본 30년 국채 금리", _R),
+    "spread_10y2y": ((_BOJ_MP, _MOF_JGB), "Japan JGB yield curve", "일본 국채 장단기 금리", _R),
+    "spread_30y10y": ((_MOF_JGB, _BOJ_JGB), "Japan super-long JGB yields", "일본 초장기 국채 금리", _R),
+    "boj_jgb_purchase_target": ((_BOJ_JGB, _BOJ_MP), "Bank of Japan JGB purchases taper", "일본은행 국채 매입 축소", r"JGB|bond|purchase|taper|국채|매입"),
+    "boj_jgb_purchase_actual": ((_BOJ_JGB,), "Bank of Japan JGB purchases", "일본은행 국채 매입", r"JGB|bond|purchase|taper|국채|매입"),
+    "boj_jgb_ops": ((_BOJ_JGB,), "Bank of Japan bond market operations", "일본은행 국채 매입", r"JGB|bond|purchase|operation|국채|매입"),
+    "boj_jgb_share": ((_BOJ_JGB,), "Bank of Japan JGB holdings", "일본은행 국채 보유", r"JGB|bond|holding|국채|보유"),
+    "boj_total_assets": ((_BOJ_BS, _BOJ_MP), "Bank of Japan balance sheet", "일본은행 대차대조표", r"balance sheet|asset|JGB|대차대조표|자산"),
+    "boj_assets_gdp": ((_BOJ_BS,), "Bank of Japan balance sheet", "일본은행 대차대조표", r"balance sheet|asset|JGB|대차대조표|자산"),
+    "boj_assets_yoy": ((_BOJ_BS,), "Bank of Japan balance sheet", "일본은행 대차대조표", r"balance sheet|asset|JGB|대차대조표|자산"),
+    "boj_etf": ((_BOJ_ETF, _BOJ_MP), "Bank of Japan ETF holdings sale", "일본은행 ETF 매각", r"ETF|equit|stock|주식"),
+    "boj_etf_share": ((_BOJ_ETF,), "Bank of Japan ETF holdings sale", "일본은행 ETF 매각", r"ETF|equit|stock|주식"),
+    "boj_etf_holdings": ((_BOJ_ETF,), "Bank of Japan ETF holdings sale", "일본은행 ETF 매각", r"ETF|equit|stock|주식"),
+    "boj_jreit": ((_BOJ_ETF,), "Bank of Japan J-REIT holdings", "일본은행 리츠", r"REIT|리츠"),
+    "m2_vs_2019": ((_BOJ_BS, "boj:Money Stock"), "Japan money supply", "일본 통화량", r"money|M2|liquidity|통화|유동성"),
+    "usdjpy": ((_MOF_FX,), "yen dollar exchange rate", "엔달러 환율", r"yen|JPY|currency|엔|환율"),
+    "yen_imm_net": ((_MOF_FX,), "yen speculators positions CFTC", "엔화 투기 포지션", r"yen|JPY|position|엔"),
+    "fx_reserves": ((_MOF_FX,), "Japan foreign exchange reserves", "일본 외환보유액", r"reserve|외환보유"),
+    "fx_intervention": ((_MOF_FX,), "Japan yen intervention Ministry of Finance", "일본 외환 개입 엔화", r"interven|yen|개입|엔"),
+    "foreign_equity_flow": (("mof_jp:International Transactions in Securities",), "foreign investors Japanese stocks flows", "외국인 일본 주식 매매", r"foreign|investor|flow|외국인|매수|매도"),
+    "us_fx_watch": (("link:ust_fx",), "Treasury currency report Japan", "미 재무부 환율보고서 일본", r"currency|monitoring|환율|관찰"),
+    "nikkei": ((), "Nikkei 225 Tokyo stocks", "닛케이 일본 증시", r"Nikkei|stocks|shares|증시|주가|닛케이"),
+    "topix": ((), "TOPIX Tokyo stocks", "토픽스 일본 증시", r"TOPIX|stocks|shares|증시|주가|토픽스"),
+    "nikkei_vi": ((), "Nikkei volatility Japan stocks", "닛케이 변동성", r"volatil|Nikkei|변동성|닛케이"),
+    "gdp_yoy": (("link:jp_gdp",), "Japan GDP growth", "일본 GDP 성장률", r"GDP|growth|economy|성장|경제"),
+    "gdp_qoq": (("link:jp_gdp",), "Japan GDP growth", "일본 GDP 성장률", r"GDP|growth|economy|성장|경제"),
+    "gdp": (("link:jp_gdp",), "Japan economy GDP", "일본 경제 GDP", r"GDP|growth|economy|성장|경제"),
+    "gdp_gap": (("boj:Output Gap|Outlook for Economic Activity", "link:jp_gdp"), "Japan output gap", "일본 GDP 갭", r"output gap|GDP|gap|갭|성장"),
+    "capex_gdp_ratio": (("mof_jp:Financial Statements Statistics|Corporations",), "Japan capital spending corporate", "일본 설비투자", r"capex|capital spending|investment|설비투자|투자"),
+    "net_funding_demand": (("mof_jp:Financial Statements Statistics|Corporations", "boj:Flow of Funds"), "Japan corporate funding borrowing", "일본 기업 자금", r"funding|borrow|loan|자금|대출"),
+    "ism_mfg": (("boj:Tankan",), "Japan manufacturing PMI Tankan", "일본 제조업 PMI 단칸", r"PMI|Tankan|manufactur|factory|제조업|단칸"),
+    "pmi_services_jp": (("boj:Tankan|Services Producer Price",), "Japan services PMI", "일본 서비스업 PMI", r"PMI|services|서비스"),
+    "shunto_wage": (("boj:[Ww]age",), "Japan shunto wage talks Rengo", "일본 춘투 임금", r"shunto|wage|pay|Rengo|춘투|임금|렌고"),
+    "real_wage_yoy": ((), "Japan real wages", "일본 실질임금", r"wage|pay|임금"),
+    "job_applicant_ratio": ((), "Japan jobs to applicants ratio", "일본 유효구인배율 고용", r"job|labor|employment|unemploy|구인|고용|실업"),
+    "core_cpi_jp": ((_JP_CPI, "link:jp_cpi", _BOJ_MP), "Japan core inflation CPI", "일본 근원 소비자물가", r"inflation|CPI|price|물가"),
+    "core_core_cpi": ((_JP_CPI, "link:jp_cpi"), "Japan core-core inflation", "일본 근원 물가", r"inflation|CPI|price|물가"),
+    "tokyo_cpi": (("link:jp_cpi",), "Tokyo CPI inflation", "도쿄 소비자물가", r"Tokyo|inflation|CPI|price|도쿄|물가"),
+    "cgpi": (("boj:Corporate Goods Price|Producer Price",), "Japan wholesale producer prices", "일본 기업물가", r"wholesale|producer|price|CGPI|PPI|물가"),
+    "current_account": (("mof_jp:Balance of Payments|Current Account",), "Japan current account surplus", "일본 경상수지", r"current account|surplus|trade|경상수지|무역"),
+    "sovereign_cds_5y": ((), "Japan credit default swaps", "일본 국채 위험 CDS", r"CDS|credit default|risk|위험"),
+    "sovereign_ratings": ((_MOF_JGB,), "Japan sovereign credit rating", "일본 국가신용등급", r"rating|moody|fitch|s&p|신용등급"),
+    "sovereign_debt": ((_MOF_JGB, "mof_jp:Budget|Fiscal|Debt"), "Japan government debt fiscal", "일본 국가부채 재정", _SOV),
+    "sovereign_interest": ((_MOF_JGB,), "Japan debt servicing costs interest", "일본 국채 이자 비용", _SOV),
+    "electricity_generation": ((), "Japan electricity demand power", "일본 전력 수요", r"electric|power|grid|nuclear|전력|발전|원전"),
+    "npl_ratio": ((), "Japan banks bad loans", "일본 은행 부실채권", r"NPL|bad loan|non-performing|부실"),
+    "npl_amount": ((), "Japan banks bad loans", "일본 은행 부실채권", r"NPL|bad loan|non-performing|부실"),
+}
+JP_MARK = re.compile(r"Japan|Japanese|\bBOJ\b|\byen\b|Nikkei|TOPIX|\bJGBs?\b|Tokyo|Takaichi|Ueda|일본|日|일은|엔화|엔저|엔고|닛케이|도쿄|우에다|다카이치", re.I)
+
+_NBS = lambda rx: f"nbs:{rx}"
+_PBOC = ("link:pboc_news",)
+CN_CARDS: dict[str, tuple[tuple[str, ...], str, str, str]] = {
+    "lpr_1y": (("link:pboc_lpr", "link:cfets"), "China loan prime rate LPR", "중국 대출우대금리 LPR", r"LPR|loan prime|rate|금리"),
+    "lpr_5y": (("link:pboc_lpr", "link:cfets"), "China loan prime rate LPR", "중국 대출우대금리 LPR", r"LPR|loan prime|rate|금리"),
+    "rrr": (_PBOC, "China reserve requirement ratio cut PBOC", "중국 지급준비율 인하", r"RRR|reserve requirement|지준|지급준비"),
+    "omo_net": (_PBOC, "PBOC liquidity injection reverse repo", "인민은행 유동성 공급 역레포", r"liquidity|repo|inject|MLF|유동성|역레포"),
+    "pboc_total_assets": (("link:pboc_stats",), "PBOC balance sheet", "중국 인민은행 대차대조표", r"balance sheet|asset|PBOC|대차대조표|인민은행"),
+    "m2_vs_2019": (("link:pboc_stats",), "China M2 money supply", "중국 통화량 M2", r"M2|money|liquidity|통화|유동성"),
+    "m2_yoy": (("link:pboc_stats",), "China M2 money supply", "중국 통화량 M2", r"M2|money|liquidity|통화|유동성"),
+    "m1_yoy": (("link:pboc_stats",), "China M1 money supply", "중국 M1 통화량", r"M1|money|통화"),
+    "m1_m2_spread": (("link:pboc_stats",), "China M1 M2 gap", "중국 M1 M2", r"M1|M2|money|통화"),
+    "tsf_yoy": (("link:pboc_stats",), "China total social financing new loans", "중국 사회융자총량 신규대출", r"financing|TSF|loan|credit|융자|대출"),
+    "bond_10y": (_PBOC, "China 10-year government bond yield", "중국 국채 10년 금리", _R),
+    "us_chn_10y_spread": (_PBOC, "China US yield gap", "미중 금리차", r"yield|spread|gap|금리차|금리"),
+    "lgfv_spread": ((), "China LGFV local government financing debt", "중국 지방정부 융자기구 LGFV", r"LGFV|local government|debt|지방정부|부채"),
+    "cn_hy_prop_spread": ((_NBS("房地产"),), "China property developers bonds default", "중국 부동산 개발사 채권", r"property|developer|bond|default|부동산|디폴트"),
+    "usdcny": (("link:cfets", "link:safe"), "Chinese yuan dollar exchange rate", "위안달러 환율", r"yuan|renminbi|RMB|CNY|위안"),
+    "usdcnh": (("link:cfets",), "offshore yuan", "역외 위안화", r"yuan|CNH|offshore|위안"),
+    "pboc_fixing": (("link:cfets",), "PBOC yuan fixing midpoint", "위안화 기준환율 고시", r"fixing|midpoint|yuan|기준환율|위안"),
+    "cfets_rmb": (("link:cfets",), "yuan basket CFETS", "위안화 통화바스켓", r"CFETS|basket|yuan|위안"),
+    "fx_reserves": (("link:safe",), "China foreign exchange reserves", "중국 외환보유액", r"reserve|외환보유"),
+    "sse_composite": ((), "Shanghai Composite China stocks", "상하이종합지수 중국 증시", r"Shanghai|stocks|shares|증시|주가|상하이"),
+    "csi300": ((), "CSI 300 China stocks", "CSI300 중국 증시", r"CSI|stocks|shares|증시|주가"),
+    "hscei": ((), "Hang Seng China Enterprises Index", "항셍 H지수", r"Hang Seng|HSCEI|stocks|H지수|항셍|홍콩"),
+    "northbound_flow": (("link:hkex_connect",), "northbound Stock Connect foreign flows China", "북향자금 중국 증시 외국인", r"northbound|Connect|foreign|flow|북향|외국인"),
+    "southbound_flow": (("link:hkex_connect",), "southbound Stock Connect Hong Kong mainland investors", "남향자금 홍콩 증시", r"southbound|Connect|mainland|flow|남향|본토"),
+    "gdp_yoy": ((_NBS("国内生产总值|经济运行"),), "China GDP growth", "중국 GDP 성장률", r"GDP|growth|economy|성장|경제"),
+    "li_keqiang": ((_NBS("工业|能源|经济运行"),), "China industrial output power rail freight", "중국 산업생산 전력", r"industrial|output|power|freight|산업|생산|전력"),
+    "nbs_pmi": ((_NBS("采购经理指数"),), "China official PMI NBS", "중국 제조업 PMI", r"PMI|manufactur|factory|제조업"),
+    "caixin_pmi": ((_NBS("采购经理指数"),), "Caixin China PMI", "차이신 PMI", r"PMI|Caixin|manufactur|차이신|제조업"),
+    "cpi_yoy": ((_NBS("居民消费价格"),), "China consumer prices CPI deflation", "중국 소비자물가", r"CPI|inflation|deflation|price|물가|디플레"),
+    "ppi_yoy": ((_NBS("工业生产者"),), "China producer prices PPI", "중국 생산자물가", r"PPI|producer|price|deflation|물가|디플레"),
+    "new_home_price": ((_NBS("商品住宅销售价格"),), "China new home prices", "중국 신규 주택가격", r"home|house|property|housing|주택|집값|부동산"),
+    "property_fai": ((_NBS("房地产|固定资产投资"),), "China property investment", "중국 부동산 투자", r"property|real estate|investment|부동산|투자"),
+    "youth_unemployment": ((_NBS("就业|失业|国民经济运行"),), "China youth unemployment", "중국 청년 실업률", r"unemploy|jobless|youth|실업|청년"),
+    "current_account": (("link:safe",), "China current account surplus", "중국 경상수지", r"current account|surplus|trade|경상수지|무역"),
+    "cn_trade_balance": ((), "China exports trade surplus customs", "중국 수출 무역수지", r"export|import|trade|surplus|수출|무역"),
+    "us_fx_watch": (("link:ust_fx",), "Treasury currency report China", "미 재무부 환율보고서 중국", r"currency|monitoring|manipulat|환율|관찰|조작"),
+    "sovereign_cds_5y": ((), "China credit default swaps", "중국 CDS", r"CDS|credit default|risk|위험"),
+    "sovereign_ratings": ((), "China sovereign credit rating", "중국 국가신용등급", r"rating|moody|fitch|s&p|신용등급"),
+    "sovereign_debt": ((), "China government debt special bonds", "중국 정부 부채 특별국채", _SOV + r"|special bond|특별국채"),
+    "sovereign_interest": ((), "China government bond issuance", "중국 국채 발행", _SOV + r"|bond|국채"),
+    "electricity_generation": ((_NBS("能源生产"),), "China power generation electricity", "중국 발전량 전력", r"electric|power|generation|전력|발전"),
+    "npl_ratio": ((), "China banks bad loans", "중국 은행 부실채권", r"NPL|bad loan|non-performing|부실"),
+    "npl_amount": ((), "China banks bad loans", "중국 은행 부실채권", r"NPL|bad loan|non-performing|부실"),
+    "npl_coverage": ((), "China banks provisions bad loans", "중국 은행 대손충당금", r"NPL|provision|bad loan|충당금|부실"),
+    "npl_net_to_capital": ((), "China banks bad loans capital", "중국 은행 부실채권 자본", r"NPL|bad loan|capital|부실|자본"),
+    "bank_roa": ((), "China banks profitability net interest margin", "중국 은행 수익성", r"profit|margin|NIM|bank|수익|이익|순이자"),
+    "bank_roe": ((), "China banks profitability", "중국 은행 수익성", r"profit|margin|NIM|bank|수익|이익"),
+    "bank_interest_share": ((), "China banks net interest margin", "중국 은행 순이자마진", r"margin|NIM|interest|순이자|마진"),
+}
+CN_MARK = re.compile(r"China|Chinese|\bPBOC\b|People's Bank|yuan|renminbi|\bRMB\b|Beijing|Shanghai|Shenzhen|Hang Seng|Hong Kong|\bCSI\b|Caixin|중국|中|위안|인민은행|상하이|선전|홍콩|항셍|차이신", re.I)
+
 
 SOURCE_KO = {"fed": "연준", "fed_speech": "연준 연설", "fed_testimony": "연준 의회 증언", "bea": "BEA", "cbc": "대만 중앙은행", "cier": "중화경제연구원",
-             "bok_mpc": "한국은행", "bok": "한국은행", "mods": "국가데이터처", "moef": "재정경제부", "motir": "산업통상부"}
+             "bok_mpc": "한국은행", "bok": "한국은행", "bok_outlook": "한국은행 경제전망", "bok_speech": "한국은행 연설", "bok_etc": "한국은행", "mods": "국가데이터처", "moef": "재정경제부", "motir": "산업통상부",
+             "boe_news": "영란은행", "boe_pub": "영란은행", "boe_speech": "영란은행 연설", "boe_stats": "영란은행 통계",
+             "ons": "영국 통계청", "hmt": "영국 재무부", "boj": "일본은행", "mof_jp": "일본 재무성", "nbs": "중국 국가통계국"}
 
 # Subjects every country has: the headline must also say it is about the US.
 GENERIC = {"cpi_yoy", "core_cpi_yoy", "gdp", "gdpnow", "pce_yoy", "core_pce_yoy", "nfp", "unemployment",
@@ -305,6 +502,12 @@ def _date(pub: str) -> str | None:
 def parse_rss(xml: str, source: str) -> list[dict[str, Any]]:
     """Items of an RSS 2.0 feed; `name` is the item's name attribute where a feed uses one (BEA)."""
     out = []
+    for body in re.findall(r"<entry>(.*?)</entry>", xml, re.S):     # Atom (gov.uk)
+        link = re.search(r'<link[^>]*href="([^"]+)"', body)
+        title = _field(body, "title")
+        if title and link:
+            out.append({"title": title, "url": link.group(1), "source": source,
+                        "published_at": _date(_field(body, "updated")), "name": None})
     for attrs, body in re.findall(r"<item([^>]*)>(.*?)</item>", xml, re.S):
         title, link = _field(body, "title"), _field(body, "link")
         if not title or not link:
@@ -353,11 +556,25 @@ def official_for(card: str, feeds: dict[str, list[dict[str, Any]]], treasury: li
     return [{k: v for k, v in x.items() if k != "name"} for x in static + dated][:KEEP_OFFICIAL]
 
 
-def with_previous(new: list[dict[str, Any]], old: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
+def admits(card: str, item: dict[str, Any], cards: dict | None = None) -> bool:
+    """Would this card take the item today? Its source must still be one the card reads, through the same title
+    filter and noise rule -- so a kept item leaves the card as soon as its source or filter does."""
+    for src in (cards or CARDS)[card][0]:
+        kind, _, arg = src.partition(":")
+        if kind in SOURCE_KO and SOURCE_KO[kind] == item.get("source"):
+            noise = NOISE.get(kind)
+            if (not arg or re.search(arg, item.get("title", ""))) and not (noise and noise.search(item.get("title", ""))):
+                return True
+    return False
+
+
+def with_previous(new: list[dict[str, Any]], old: list[dict[str, Any]] | None,
+                  keep: Callable[[dict[str, Any]], bool] | None = None) -> list[dict[str, Any]]:
     """Keep a card's earlier dated items: the Korean ministries' feeds hold only ~10 posts, so a monthly release
-    (수출입동향, 산업활동동향) would leave the feed -- and the card -- within days. Newest first, capped as usual."""
+    (수출입동향, 산업활동동향) would leave the feed -- and the card -- within days. Newest first, capped as usual.
+    keep: which earlier items the card still admits (see admits)."""
     static = [x for x in new if not x.get("published_at")]
-    dated = {x["url"]: x for x in (old or []) if x.get("published_at")}
+    dated = {x["url"]: x for x in (old or []) if x.get("published_at") and (keep is None or keep(x))}
     dated.update({x["url"]: x for x in new if x.get("published_at")})
     keep = sorted(dated.values(), key=lambda x: x["published_at"], reverse=True)[:max(KEEP_OFFICIAL - len(static), 0)]
     return static + keep
