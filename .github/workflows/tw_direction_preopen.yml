@@ -1,0 +1,70 @@
+name: TW direction preopen
+# 미국 → 대만 다음 거래일 방향 (us_to_tw_preopen.py v1, frozen 2026-09-30).
+# One publisher run does everything: the live forecast for the next TWSE
+# session (once the US session before it has closed and while its 09:00 TST /
+# 10:00 KST open is still ahead), replays for sessions it missed (labelled, never
+# scored as live), and settlement of closed sessions. The first live record per
+# target is write-once under data/forecasts/tw_direction/.
+#
+# On-time trigger: the local scheduled task `tw-preopen-daily-0705` dispatches
+# this workflow at 07:05 KST on weekdays. GitHub's own schedule lands 3-4.7 h
+# late on this repo (see us_kr_direction_preopen.yml), so the crons below are
+# fired early as a fallback; a run that lands before the US close only marks
+# the target pending. The 16:00 KST slot settles the day's actual move.
+# Never trains: a model change needs a new artifact path in a reviewed PR.
+on:
+  schedule:
+    - cron: '20 19 * * 0-4'  # 04:20 KST fallback (lands ~07:30-09:00 KST)
+    - cron: '50 19 * * 0-4'  # 04:50 KST fallback
+    - cron: '0 7 * * 1-5'    # 16:00 KST: settle after the 14:30 KST close
+  workflow_dispatch:
+concurrency:
+  group: tw-direction-preopen
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      MM: New for anti/scripts/market_microstructure
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: New for anti/scripts/market_microstructure/requirements-us-kr-preopen.txt
+      - name: Install frozen runtime
+        run: pip install -r "$MM/requirements-us-kr-preopen.txt"
+      - name: Engine and publisher contract tests
+        run: python -m unittest discover -s "$MM/tests" -p test_tw_preopen.py
+      - name: Forecast, replay and settle
+        id: publish
+        working-directory: New for anti/scripts/market_microstructure
+        run: |
+          set +e
+          python publish_tw_preopen.py
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          [ "$code" = 0 ] || [ "$code" = 2 ]
+      - name: Commit
+        if: github.ref == 'refs/heads/main' && steps.publish.outcome == 'success'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "New for anti/public/data/tw_direction_v1.json" "New for anti/public/data/tw_direction_history_v1.json" data/forecasts/tw_direction
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'chore: US to TW preopen direction forecast and history'
+          bash tools/ops/git_push_retry.sh
+      - name: Report incomplete inputs
+        if: always()
+        env:
+          CODE: ${{ steps.publish.outputs.code }}
+        run: |
+          case "$CODE" in
+            0) echo '### TW preopen published' >> "$GITHUB_STEP_SUMMARY" ;;
+            2) echo '::error::Live forecast inputs incomplete; the target stays unavailable until the next run.'; exit 1 ;;
+            *) echo '::error::TW preopen publisher failed.'; exit 1 ;;
+          esac

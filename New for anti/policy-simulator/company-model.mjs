@@ -1,4 +1,5 @@
 import { simulate as simulateCountry } from './country-model.mjs';
+import {hanilDestination} from './hanil-evidence.mjs';
 
 export const COMPANY_MODEL_VERSION = 'company-stress-1';
 export const COMPANY_SOURCES = [
@@ -12,6 +13,7 @@ function number(value, label, low, high) {
 }
 const optional = (v, label, low, high) => v === '' || v == null ? null : number(v, label, low, high);
 export function validateCompany(input) {
+  if(input?.calibration?.trade_evidence_context && hanilDestination(input.calibration.trade_evidence_context)!=='USA')throw new Error('기업 손익 모형은 미국 수입 거래만 지원합니다. 선택 수입국의 규제 자료와 미국 계산을 구분하세요.');
   if (!input?.policy_confirmed) throw new Error('제품·원산지와 양쪽 관세 적용 조건을 확인해 주세요.');
   if (!/^[A-Z]{3}$/.test(input.origin) || input.origin === 'ROW') throw new Error('제품의 실제 원산지를 선택하세요.');
   const manual = input.response_mode !== 'country';

@@ -41,9 +41,12 @@ CBR_SOAP = "https://www.cbr.ru/DailyInfoWebServ/DailyInfo.asmx"
 CBR_INFL = "https://www.cbr.ru/hd_base/infl/?UniDbQuery.Posted=True&UniDbQuery.From={d1}&UniDbQuery.To={d2}"
 CBR_M2 = "https://www.cbr.ru/vfs/statistics/credit_statistics/monetary_agg.xlsx"
 CBR_ZCYC = "https://www.cbr.ru/hd_base/zcyc_params/zcyc/?DateTo={d}"
-MOEX_CANDLES = ("https://iss.moex.com/iss/engines/stock/markets/index/securities/{sec}/candles.json"
+# Plain HTTP on purpose (user decision 2026-12-03): iss.moex.com now serves a certificate chained to the Russian
+# state "Russian Trusted Root CA", which public trust stores do not carry. Adding that root would trust it for every
+# host; these are public index closes, so HTTP is the narrower risk.
+MOEX_CANDLES = ("http://iss.moex.com/iss/engines/stock/markets/index/securities/{sec}/candles.json"
                 "?from={d1}&interval=31&iss.meta=off&candles.columns=begin,end,close")
-MOEX_DAILY = ("https://iss.moex.com/iss/history/engines/stock/markets/index/securities/{sec}.json"
+MOEX_DAILY = ("http://iss.moex.com/iss/history/engines/stock/markets/index/securities/{sec}.json"
               "?from={d1}&iss.meta=off&history.columns=TRADEDATE,CLOSE")
 CACHE = Path(__file__).resolve().parent.parent / "config" / "ru_cbr_series_v1.json"
 HISTORY_FROM = date(2016, 1, 1)

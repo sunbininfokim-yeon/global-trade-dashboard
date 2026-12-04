@@ -1,6 +1,6 @@
 {
  "schema_version": "coal_prices_v1",
- "generated_at": "2026-11-15T07:55:23+00:00",
+ "generated_at": "2026-12-04T02:03:04+00:00",
  "stale_after_days": {
   "hba": 24,
   "worldbank": 80
@@ -1107,6 +1107,10 @@
    "https://jdih.esdm.go.id/dokumen/download?id=2026kmesdm436k.pdf": {
     "reason": "period_unreadable",
     "parser": 2
+   },
+   "https://jdih.esdm.go.id/dokumen/download?id=2026kmesdm459k.pdf": {
+    "reason": "period_unreadable",
+    "parser": 2
    }
   }
  },
@@ -1116,7 +1120,7 @@
   "license": "CC BY 4.0",
   "source_url": "https://www.worldbank.org/en/research/commodity-markets",
   "file_url": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx",
-  "latest_period": "2026-10",
+  "latest_period": "2026-11",
   "series": [
    {
     "id": "coal_australian",
@@ -1124,10 +1128,6 @@
     "label_ko": "호주산 석탄",
     "unit": "$/mt",
     "points": [
-     [
-      "2016-11",
-      103.4
-     ],
      [
       "2016-12",
       88.2
@@ -1603,6 +1603,10 @@
      [
       "2026-10",
       152.3
+     ],
+     [
+      "2026-11",
+      146.4
      ]
     ]
    },
@@ -1612,10 +1616,6 @@
     "label_ko": "남아공산 석탄",
     "unit": "$/mt",
     "points": [
-     [
-      "2016-11",
-      89.2
-     ],
      [
       "2016-12",
       80.2
@@ -2091,8 +2091,421 @@
      [
       "2026-10",
       100.0
+     ],
+     [
+      "2026-11",
+      100.8
      ]
     ]
+   }
+  ]
+ },
+ "inventory": {
+  "series": [
+   {
+    "country": "USA",
+    "name": "미국",
+    "scope": "전국 전력 부문 석탄",
+    "source": "미국 EIA · 전력월보 표 3.1",
+    "source_url": "https://www.eia.gov/electricity/monthly/xls/table_3_01.xlsx",
+    "frequency": "monthly",
+    "stale_days": 100,
+    "note": "미국 단톤을 미터톤으로 환산",
+    "observations": [
+     {
+      "period": "2024-01-31",
+      "tonnes": 112358459
+     },
+     {
+      "period": "2024-02-29",
+      "tonnes": 117181053
+     },
+     {
+      "period": "2024-03-31",
+      "tonnes": 122957098
+     },
+     {
+      "period": "2024-04-30",
+      "tonnes": 125952622
+     },
+     {
+      "period": "2024-05-31",
+      "tonnes": 126908795
+     },
+     {
+      "period": "2024-06-30",
+      "tonnes": 122677685
+     },
+     {
+      "period": "2024-07-31",
+      "tonnes": 115555378
+     },
+     {
+      "period": "2024-08-31",
+      "tonnes": 110455185
+     },
+     {
+      "period": "2024-09-30",
+      "tonnes": 111180026
+     },
+     {
+      "period": "2024-10-31",
+      "tonnes": 115890129
+     },
+     {
+      "period": "2024-11-30",
+      "tonnes": 118923755
+     },
+     {
+      "period": "2024-12-31",
+      "tonnes": 115961797
+     },
+     {
+      "period": "2025-01-31",
+      "tonnes": 102784938
+     },
+     {
+      "period": "2025-02-28",
+      "tonnes": 96919989
+     },
+     {
+      "period": "2025-03-31",
+      "tonnes": 101354308
+     },
+     {
+      "period": "2025-04-30",
+      "tonnes": 105244316
+     },
+     {
+      "period": "2025-05-31",
+      "tonnes": 108568241
+     },
+     {
+      "period": "2025-06-30",
+      "tonnes": 106361060
+     },
+     {
+      "period": "2025-07-31",
+      "tonnes": 98780625
+     },
+     {
+      "period": "2025-08-31",
+      "tonnes": 95057539
+     },
+     {
+      "period": "2025-09-30",
+      "tonnes": 95766957
+     },
+     {
+      "period": "2025-10-31",
+      "tonnes": 99181600
+     },
+     {
+      "period": "2025-11-30",
+      "tonnes": 101755284
+     },
+     {
+      "period": "2025-12-31",
+      "tonnes": 99548103
+     },
+     {
+      "period": "2026-01-31",
+      "tonnes": 95883077
+     },
+     {
+      "period": "2026-02-28",
+      "tonnes": 94817135
+     },
+     {
+      "period": "2026-03-31",
+      "tonnes": 100475246
+     },
+     {
+      "period": "2026-04-30",
+      "tonnes": 105447525
+     },
+     {
+      "period": "2026-05-31",
+      "tonnes": 108580034
+     },
+     {
+      "period": "2026-06-30",
+      "tonnes": 107381643
+     },
+     {
+      "period": "2026-07-31",
+      "tonnes": 98362413
+     },
+     {
+      "period": "2026-08-31",
+      "tonnes": 92581831
+     },
+     {
+      "period": "2026-09-30",
+      "tonnes": 88098524
+     }
+    ],
+    "status": "ok"
+   },
+   {
+    "country": "IND",
+    "name": "인도",
+    "scope": "CEA 모니터링 석탄화력발전소 합계",
+    "source": "인도 CEA · 일일 석탄 재고 보고서",
+    "source_url": "https://npp.gov.in/publishedReports",
+    "frequency": "daily",
+    "stale_days": 5,
+    "observations": [
+     {
+      "period": "2026-11-26",
+      "tonnes": 24600200,
+      "norm_pct": 38,
+      "source_url": "https://npp.gov.in/public-reports/cea/daily/fuel/26-11-2026/dailyCoal1-2026-11-26.pdf"
+     },
+     {
+      "period": "2026-11-27",
+      "tonnes": 24768600,
+      "norm_pct": 38,
+      "source_url": "https://npp.gov.in/public-reports/cea/daily/fuel/27-11-2026/dailyCoal1-2026-11-27.pdf"
+     },
+     {
+      "period": "2026-11-29",
+      "tonnes": 25361300,
+      "norm_pct": 39,
+      "source_url": "https://npp.gov.in/public-reports/cea/daily/fuel/29-11-2026/dailyCoal1-2026-11-29.pdf"
+     },
+     {
+      "period": "2026-11-30",
+      "tonnes": 25746500,
+      "norm_pct": 40,
+      "source_url": "https://npp.gov.in/public-reports/cea/daily/fuel/30-11-2026/dailyCoal1-2026-11-30.pdf"
+     },
+     {
+      "period": "2026-12-01",
+      "tonnes": 26039300,
+      "norm_pct": 38,
+      "source_url": "https://npp.gov.in/public-reports/cea/daily/fuel/01-12-2026/dailyCoal1-2026-12-01.pdf"
+     },
+     {
+      "period": "2026-12-02",
+      "tonnes": 26147800,
+      "norm_pct": 38,
+      "source_url": "https://npp.gov.in/public-reports/cea/daily/fuel/02-12-2026/dailyCoal1-2026-12-02.pdf"
+     }
+    ],
+    "status": "ok"
+   },
+   {
+    "country": "CHN",
+    "name": "중국",
+    "scope": "전국 통합급전 대상 발전소",
+    "source": "중국 국가에너지국 · 공개 발표",
+    "source_url": "https://www.nea.gov.cn/",
+    "frequency": "announcement",
+    "stale_days": 60,
+    "observations": [
+     {
+      "period": "2026-10-25",
+      "tonnes": 210000000,
+      "coverage_days": 35,
+      "approximate": true,
+      "source_url": "https://www.nea.gov.cn/20261102/d8cfa4e095234d54b2858da7d8e29fe6/c.html"
+     },
+     {
+      "period": "2026-11-27",
+      "date_kind": "publication",
+      "tonnes": 216000000,
+      "coverage_days": 32,
+      "approximate": true,
+      "source_url": "https://www.nea.gov.cn/20261127/3c27f36fbdc9446d9d37aa73e160e6e6/c.html"
+     }
+    ],
+    "status": "reference"
+   },
+   {
+    "country": "KOR",
+    "name": "한국",
+    "scope": "신보령발전소 유연탄 · 개별 시설",
+    "source": "한국중부발전 · 공공데이터포털",
+    "source_url": "https://www.data.go.kr/data/15132890/fileData.do",
+    "frequency": "monthly",
+    "stale_days": 425,
+    "note": "월말 관측 · 파일 연간 공개",
+    "observations": [
+     {
+      "period": "2023-01-31",
+      "tonnes": 348724
+     },
+     {
+      "period": "2023-02-28",
+      "tonnes": 195049
+     },
+     {
+      "period": "2023-03-31",
+      "tonnes": 325559
+     },
+     {
+      "period": "2023-04-30",
+      "tonnes": 354304
+     },
+     {
+      "period": "2023-05-31",
+      "tonnes": 347185
+     },
+     {
+      "period": "2023-06-30",
+      "tonnes": 403987
+     },
+     {
+      "period": "2023-07-31",
+      "tonnes": 362016
+     },
+     {
+      "period": "2023-08-31",
+      "tonnes": 439110
+     },
+     {
+      "period": "2023-09-30",
+      "tonnes": 352351
+     },
+     {
+      "period": "2023-10-31",
+      "tonnes": 380238
+     },
+     {
+      "period": "2023-11-30",
+      "tonnes": 341683
+     },
+     {
+      "period": "2023-12-31",
+      "tonnes": 385320
+     },
+     {
+      "period": "2024-01-31",
+      "tonnes": 259158
+     },
+     {
+      "period": "2024-02-29",
+      "tonnes": 304341
+     },
+     {
+      "period": "2024-03-31",
+      "tonnes": 297737
+     },
+     {
+      "period": "2024-04-30",
+      "tonnes": 339949
+     },
+     {
+      "period": "2024-05-31",
+      "tonnes": 393538
+     },
+     {
+      "period": "2024-06-30",
+      "tonnes": 371354
+     },
+     {
+      "period": "2024-07-31",
+      "tonnes": 286290
+     },
+     {
+      "period": "2024-08-31",
+      "tonnes": 348233
+     },
+     {
+      "period": "2024-09-30",
+      "tonnes": 453073
+     },
+     {
+      "period": "2024-10-31",
+      "tonnes": 393290
+     },
+     {
+      "period": "2024-11-30",
+      "tonnes": 392723
+     },
+     {
+      "period": "2024-12-31",
+      "tonnes": 401515
+     },
+     {
+      "period": "2025-01-31",
+      "tonnes": 334699
+     },
+     {
+      "period": "2025-02-28",
+      "tonnes": 437314
+     },
+     {
+      "period": "2025-03-31",
+      "tonnes": 409762
+     },
+     {
+      "period": "2025-04-30",
+      "tonnes": 407889
+     },
+     {
+      "period": "2025-05-31",
+      "tonnes": 324389
+     },
+     {
+      "period": "2025-06-30",
+      "tonnes": 314269
+     },
+     {
+      "period": "2025-07-31",
+      "tonnes": 339235
+     },
+     {
+      "period": "2025-08-31",
+      "tonnes": 275538
+     },
+     {
+      "period": "2025-09-30",
+      "tonnes": 324313
+     },
+     {
+      "period": "2025-10-31",
+      "tonnes": 392936
+     },
+     {
+      "period": "2025-11-30",
+      "tonnes": 330113
+     },
+     {
+      "period": "2025-12-31",
+      "tonnes": 370248
+     },
+     {
+      "period": "2026-01-31",
+      "tonnes": 337489
+     },
+     {
+      "period": "2026-02-28",
+      "tonnes": 453094
+     },
+     {
+      "period": "2026-03-31",
+      "tonnes": 536033
+     },
+     {
+      "period": "2026-04-30",
+      "tonnes": 555678
+     },
+     {
+      "period": "2026-05-31",
+      "tonnes": 547111
+     },
+     {
+      "period": "2026-06-30",
+      "tonnes": 560962
+     },
+     {
+      "period": "2026-07-31",
+      "tonnes": 551204
+     }
+    ],
+    "status": "ok"
    }
   ]
  }

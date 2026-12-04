@@ -32,20 +32,26 @@ const krxLoadFilers = async () => {
     // The filer index is a large, rarely-changing build artefact, so this one
     // keeps the browser's default cache instead of the no-store the snapshot
     // views use.
-    const [doc, unlisted] = await Promise.all([
+    const [doc, unlisted, groups] = await Promise.all([
         loadFirstJson(finDataPaths('dart_corp_codes_v1.json'), { cache: 'default' }),
         // Unlisted companies that still file a 사업보고서 (bond issuers such
         // as 연합자산관리, large private companies, delisted ones). No stock
         // code, so they route by OpenDART corp_code instead; a missing file
         // just means listed-only search, never a broken page.
         loadFirstJson(finDataPaths('dart_unlisted_filers_v1.json'), { cache: 'default' }).catch(() => null),
+        // 기업집단 index (kfa_pecr/groups.json): the group name each listed
+        // company states in its own 사업보고서 ("SPC그룹", "한일홀딩스"). Searching
+        // the group finds its listed members -- 'SPC' reaches 삼립 because 삼립
+        // says it belongs to SPC그룹, not because of a hand-made alias.
+        loadFirstJson(finDataPaths('kfa_pecr/groups.json'), { cache: 'default' }).catch(() => null),
     ]);
     KRX_FILERS = [
         ...Object.entries((doc && doc.index) || {})
             .map(([code, row]) => ({
-                id: `krx:${code}`, name_ko: (row || [])[1] || code,
+                // row = [corp_code, DART name, current market name when it differs]
+                id: `krx:${code}`, name_ko: (row || [])[2] || (row || [])[1] || code,
                 yahoo: code, asset_class: 'equity',
-                aliases: KRX_NAME_ALIASES[code] || [],
+                aliases: [...((row || [])[2] ? [row[1]] : []), ...(KRX_NAME_ALIASES[code] || [])],
             })),
         ...Object.entries((unlisted && unlisted.index) || {})
             .map(([corp, row]) => ({
@@ -54,6 +60,21 @@ const krxLoadFilers = async () => {
                 aliases: [],
             })),
     ];
+    const byName = new Map(KRX_FILERS.map((it) => [it.name_ko.replace(/\s|㈜|\(주\)/g, ''), it]));
+    const byCode = new Map(KRX_FILERS.map((it) => [it.yahoo, it]));
+    Object.values((groups && groups.groups) || {}).forEach((g) => {
+        const names = [g.name, g.name.replace(/\s*그룹$/, '')].filter((n, i, a) => n && a.indexOf(n) === i);
+        const members = new Set();
+        (g.filers || []).forEach((f) => { const it = byCode.get(f.stock_code); if (it) members.add(it); });
+        (g.members || []).filter((m) => m.listed).forEach((m) => {
+            const it = byName.get(String(m.name).replace(/\s|㈜|\(주\)/g, ''));
+            if (it) members.add(it);
+        });
+        members.forEach((it) => {
+            it.aliases = [...(it.aliases || []), ...names];
+            it.group = g.name;
+        });
+    });
     return KRX_FILERS;
 };
 
@@ -201,7 +222,7 @@ const renderCompanyCalc = async (host) => {
         shown = local;
         sugEl.innerHTML = local.map((h, i) =>
             `<button class="pf-sug-item" data-i="${i}"><span>${finEsc(h.name_ko)}</span>
-             <span class="pf-sug-meta">${finEsc(h.unlisted ? '비상장' : (h.yahoo || ''))}</span></button>`).join('') || '<p class="pf-sug-note">찾는 중…</p>';
+             <span class="pf-sug-meta">${finEsc(h.unlisted ? '비상장' : (h.yahoo || ''))}${h.group ? ` · ${finEsc(h.group)} 계열` : ''}</span></button>`).join('') || '<p class="pf-sug-note">찾는 중…</p>';
         sugEl.classList.remove('hidden');
 
         const my = ++seq;
@@ -216,7 +237,7 @@ const renderCompanyCalc = async (host) => {
             shown = [...local, ...remote];
             sugEl.innerHTML = shown.map((h, i) =>
                 `<button class="pf-sug-item" data-i="${i}"><span>${finEsc(h.name_ko)}</span>
-                 <span class="pf-sug-meta">${finEsc(h.unlisted ? '비상장' : (h.yahoo || ''))}${h._exchange ? ' · ' + finEsc(h._exchange) : ''}</span></button>`
+                 <span class="pf-sug-meta">${finEsc(h.unlisted ? '비상장' : (h.yahoo || ''))}${h.group ? ` · ${finEsc(h.group)} 계열` : ''}${h._exchange ? ' · ' + finEsc(h._exchange) : ''}</span></button>`
             ).join('') || '<p class="pf-sug-note">결과가 없습니다. 티커를 직접 넣어 보세요.</p>';
         }, 250);
     });
@@ -276,6 +297,7 @@ const loadCompany = async (out, inst) => {
     let engineView = null;
     const usKey = `us_${sym.replace(/[.\s]/g, '-')}`;
     const engine = { pecr: await pecrLoad(usKey).catch(() => null), pecrPeers: null };
+    if (!engine.pecr) pecrRequest({ ticker: sym });
     CO_DCF.growth = null;      // 새 기업이면 그 기업의 이력에서 다시 잡는다
     CO_STRUCT_OPEN = null;
     CO_OPEN_CARD = null;
@@ -549,7 +571,7 @@ const finPeriodBars = (pts, fmt) => {
     if (!pts.length) return '';
     finTipEnsure();
     const W = 640, H = 120, PAD_T = 12;
-    const vals = pts.map((p) => p.value);
+    const vals = pts.map((p) => p.value).filter(Number.isFinite);
     const hi = Math.max(...vals, 0);
     const lo = Math.min(...vals, 0);
     const span = (hi - lo) || Math.abs(hi) || 1;
@@ -573,6 +595,11 @@ const finPeriodBars = (pts, fmt) => {
 
     const bars = pts.map((p, i) => {
         const cx = slot * (i + 0.5);
+        if (!Number.isFinite(p.value)) {
+            // a year inside the range with no filing: an empty dashed slot, not a skipped column
+            return `<rect class="fin-bar fin-bar-missing" data-tip-period="${finEsc(p.label)}" data-tip-value="공시 없음"
+                x="${(cx - bw / 2).toFixed(1)}" y="${(zeroY - 14).toFixed(1)}" width="${bw.toFixed(1)}" height="14"></rect>`;
+        }
         const top = p.value >= 0 ? y(p.value) : zeroY;
         const h = Math.max(1, Math.abs(y(p.value) - zeroY));
         const valLabelY = p.value >= 0 ? top - 4 : top + h + 11;
@@ -603,22 +630,96 @@ const finPeriodBars = (pts, fmt) => {
 // `annual`/`quarterly` are the two raw series; either may be empty, and the
 // mode toggle only appears when both exist -- offering a 분기별 button that
 // opens an empty chart would read as a broken control.
+// The last five fiscal years as a contiguous run: a year with no filing in
+// between stays as an empty slot ("공시 없음") instead of silently closing up.
+const finLastYears = (a, n = 5) => {
+    const years = a.map((p) => Number(String(p.period).slice(0, 4))).filter(Number.isFinite);
+    if (!years.length) return a;
+    const last = Math.max(...years);
+    const by = new Map(a.map((p) => [Number(String(p.period).slice(0, 4)), p]));
+    const out = [];
+    for (let y = last - n + 1; y <= last; y += 1) {
+        if (y < Math.min(...years)) continue;
+        out.push(by.get(y) || { period: String(y), value: null, label: String(y) });
+    }
+    return out;
+};
+
+// Seasonality: quarters grouped Q1..Q4, one bar per year inside each group,
+// coloured by year (older = paler). Comparing Q3 with last year's Q3 is what
+// a seasonal business needs; a 20-bar timeline hides it.
+const FIN_YEAR_COLORS = ['#cbd5e1', '#93c5fd', '#60a5fa', '#2563eb', '#f59e0b'];
+const finSeasonBars = (q, fmt, n = 5) => {
+    const cells = {};
+    q.forEach((p) => {
+        const m = String(p.period).match(/^(\d{4})Q([1-4])$/);
+        if (m) (cells[m[1]] = cells[m[1]] || {})[m[2]] = p.value;
+    });
+    const ys = Object.keys(cells).sort();
+    if (!ys.length) return '';
+    const lastY = Number(ys[ys.length - 1]);
+    const years = [];
+    for (let y = Math.max(Number(ys[0]), lastY - n + 1); y <= lastY; y += 1) years.push(String(y));
+    const colors = FIN_YEAR_COLORS.slice(-years.length);
+    finTipEnsure();
+    const vals = years.flatMap((y) => [1, 2, 3, 4].map((k) => cells[y]?.[k])).filter(Number.isFinite);
+    const hi = Math.max(...vals, 0), lo = Math.min(...vals, 0);
+    const W = 640, H = 150, T = 12, B = 4;
+    const span = (hi - lo) || Math.abs(hi) || 1;
+    const yy = (v) => T + (1 - (v - lo) / span) * (H - T - B);
+    const zero = yy(0);
+    const group = W / 4, inner = group * 0.82, bw = inner / years.length;
+    const bars = [1, 2, 3, 4].map((k) => years.map((y, j) => {
+        const v = cells[y]?.[k];
+        const x = (k - 1) * group + (group - inner) / 2 + j * bw;
+        const tip = `data-tip-period="${y}년 ${k}분기" data-tip-value="${finEsc(Number.isFinite(v) ? fmt(v) : '공시 없음')}"`;
+        if (!Number.isFinite(v)) {
+            return `<rect class="fin-bar fin-bar-missing" ${tip} x="${(x + 1).toFixed(1)}" y="${(zero - 10).toFixed(1)}" width="${Math.max(1, bw - 2).toFixed(1)}" height="10"></rect>`;
+        }
+        const top = v >= 0 ? yy(v) : zero;
+        return `<rect class="fin-bar" ${tip} style="fill:${colors[j]}" x="${(x + 1).toFixed(1)}" y="${top.toFixed(1)}"
+            width="${Math.max(1, bw - 2).toFixed(1)}" height="${Math.max(1, Math.abs(yy(v) - zero)).toFixed(1)}"></rect>`;
+    }).join('')).join('');
+    const yoy = (y, k) => {
+        const v = cells[y]?.[k], p = cells[String(Number(y) - 1)]?.[k];
+        return Number.isFinite(v) && Number.isFinite(p) && p > 0 ? `${v >= p ? '+' : ''}${((v / p - 1) * 100).toFixed(1)}%` : '';
+    };
+    const table = `<div class="co-table-wrap"><table class="co-table fin-season-table">
+        <thead><tr><th>연도</th>${[1, 2, 3, 4].map((k) => `<th>${k}분기</th>`).join('')}<th>연간 합</th></tr></thead><tbody>
+        ${years.slice().reverse().map((y) => {
+            const qs = [1, 2, 3, 4].map((k) => cells[y]?.[k]);
+            const sum = qs.every(Number.isFinite) ? qs.reduce((a, b) => a + b, 0) : null;
+            return `<tr><td><i class="fin-year-dot" style="background:${colors[years.indexOf(y)]}"></i>${y}</td>
+                ${qs.map((v, i) => `<td class="pecr-num">${Number.isFinite(v) ? finEsc(fmt(v)) : '<span class="fin-note">공시 없음</span>'}
+                    ${yoy(y, i + 1) ? `<br><small class="fin-note">전년 동기 ${yoy(y, i + 1)}</small>` : ''}</td>`).join('')}
+                <td class="pecr-num">${Number.isFinite(sum) ? finEsc(fmt(sum)) : '—'}</td></tr>`;
+        }).join('')}</tbody></table></div>`;
+    return `<div class="fin-bars-wrap">
+        <svg class="fin-bars" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="분기별 연도 비교">
+            <line class="fin-bars-zero" x1="0" x2="${W}" y1="${zero.toFixed(1)}" y2="${zero.toFixed(1)}"/>${bars}
+        </svg>
+        <div class="fin-bars-labels">${[1, 2, 3, 4].map((k) => `<span class="fin-bars-lbl" style="width:25%">${k}분기</span>`).join('')}</div>
+        <div class="pecr-legend">${years.map((y, j) => `<span><i style="background:${colors[j]}"></i>${y}</span>`).join('')}</div>
+    </div>${table}`;
+};
+
 const finSeriesBlock = (annual, quarterly, fmt) => {
-    const a = finNormPeriods(annual, 'annual');
+    const a = finLastYears(finNormPeriods(annual, 'annual'));
     const q = finNormPeriods(quarterly, 'quarterly');
     const both = a.length >= 2 && q.length >= 2;
     const mode = (FIN_SERIES_MODE === 'quarterly' && q.length >= 2) ? 'quarterly' : 'annual';
-    const pts = mode === 'quarterly' ? q : a;
-    if (pts.length < 2) return '';
+    if (mode === 'annual' && a.filter((p) => Number.isFinite(p.value)).length < 2) return '';
+    const missing = a.filter((p) => !Number.isFinite(p.value)).map((p) => p.label);
 
     return `
         ${both ? `<div class="fin-series-modes" role="group" aria-label="표시 주기">
             <button type="button" class="mm-view-btn ${mode === 'annual' ? 'on' : ''}" data-fin-mode="annual">연도별</button>
-            <button type="button" class="mm-view-btn ${mode === 'quarterly' ? 'on' : ''}" data-fin-mode="quarterly">분기별</button>
+            <button type="button" class="mm-view-btn ${mode === 'quarterly' ? 'on' : ''}" data-fin-mode="quarterly">분기별 (계절성)</button>
         </div>` : ''}
-        ${finPeriodBars(pts, fmt)}
-        <p class="fin-series-note">${finEsc(pts[0].label)} ~ ${finEsc(pts[pts.length - 1].label)} ·
-            ${pts.length}개 구간${mode === 'quarterly' ? ' · 분기 값 (누적 아님)' : ''}</p>`;
+        ${mode === 'quarterly' ? finSeasonBars(q, fmt) : finPeriodBars(a, fmt)}
+        <p class="fin-series-note">${mode === 'quarterly'
+            ? '같은 분기끼리 연도별 색으로 비교 · 3개월 값 (누적 아님) · 표의 %는 전년 같은 분기 대비'
+            : `${finEsc(a[0].label)} ~ ${finEsc(a[a.length - 1].label)} · 최근 ${a.length}개 사업연도${missing.length ? ` · ${finEsc(missing.join(', '))} 공시 없음` : ''}`}</p>`;
 };
 
 let KFA_VIEW = 'basic';
@@ -772,6 +873,7 @@ const loadKfaCompany = async (out, inst, code, corpCode = null) => {
     // its snapshot has something to show there (funding maturities).
     const corp = data.meta?.corp_code || corpCode;
     data.pecr = await pecrLoad(corp).catch(() => null);
+    if (!data.pecr && corp) pecrRequest({ corp });     // no snapshot yet: queue an engine build
     const financial = !!data.entity_policy?.is_financial_entity || data.pecr?.pe_cr?.industry === 'financial';
     const basic = (data.view_presets?.views || {}).basic || { cards: [], models: [] };
     const views = { basic };

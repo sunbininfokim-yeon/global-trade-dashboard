@@ -1,6 +1,6 @@
 {
   "schema_version": "official-reports-v1",
-  "generated_at": "2026-12-01T02:21:15.759462+00:00",
+  "generated_at": "2026-12-04T01:09:40.357627+00:00",
   "model": {
     "name": "official_reports_learnable_v1",
     "description": "Official sources only (US/JP/CN/EU/UK public RSS·HTML). Domains: economy/finance/diplomacy/security/agriculture. Series catalog + label_history for collaborative learning. No Dropbox.",
@@ -17,8 +17,8 @@
   "stats": {
     "sources_ok": 9,
     "sources_failed": 1,
-    "raw_items": 142,
-    "scored": 142,
+    "raw_items": 157,
+    "scored": 157,
     "selected": 40,
     "indicators": 15
   },
@@ -47,7 +47,7 @@
     {
       "source_id": "us_eia",
       "ok": true,
-      "count": 30,
+      "count": 15,
       "error": null,
       "mode": "live"
     },
@@ -75,7 +75,7 @@
     {
       "source_id": "uk_boe_news",
       "ok": true,
-      "count": 0,
+      "count": 30,
       "error": null,
       "mode": "live"
     },
@@ -109,20 +109,6 @@
       "published_at": "2026-10-28T18:00:00+00:00",
       "site_slot": "finance.policy",
       "significance": 3.445
-    },
-    {
-      "series_id": "JP_BOJ_POLICY",
-      "label_ko": "일본은행 정책·공표",
-      "country": "JPN",
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "title": "Summary of Opinions at the Monetary Policy Meeting on October 29 and 30, 2026",
-      "url": "http://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261030.pdf",
-      "published_at": "2026-11-09T23:50:00+00:00",
-      "site_slot": "finance.policy",
-      "significance": 3.326
     },
     {
       "series_id": "JP_BOJ_POLICY",
@@ -191,20 +177,6 @@
       "significance": 2.842
     },
     {
-      "series_id": "EU_ECB_POLICY",
-      "label_ko": "ECB 정책",
-      "country": "EUR",
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "title": "Philip R. Lane: The practice and science of monetary policy communication: the ECB experience",
-      "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261117~7f5d3b1a0e.en.pdf",
-      "published_at": "2026-11-17T18:30:00+00:00",
-      "site_slot": "finance.policy",
-      "significance": 2.64
-    },
-    {
       "series_id": "US_EIA_ENERGY",
       "label_ko": "EIA 에너지",
       "country": "USA",
@@ -218,6 +190,48 @@
       "published_at": "2026-11-30T14:00:00+00:00",
       "site_slot": "ticker",
       "significance": 2.449
+    },
+    {
+      "series_id": "JP_BOJ_POLICY",
+      "label_ko": "일본은행 정책·공표",
+      "country": "JPN",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "title": "Japanese Government Bonds Held by the Bank of Japan",
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261130.xlsx",
+      "published_at": "2026-12-02T08:00:00+00:00",
+      "site_slot": "finance.policy",
+      "significance": 2.306
+    },
+    {
+      "series_id": "JP_BOJ_POLICY",
+      "label_ko": "일본은행 정책·공표",
+      "country": "JPN",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "title": "Collateral Accepted by the Bank of Japan (End of Nov.)",
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/col/col2611.xlsx",
+      "published_at": "2026-12-02T08:00:00+00:00",
+      "site_slot": "finance.policy",
+      "significance": 2.306
+    },
+    {
+      "series_id": "JP_BOJ_POLICY",
+      "label_ko": "일본은행 정책·공표",
+      "country": "JPN",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "title": "Bank of Japan Accounts (November 30)",
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261130.htm",
+      "published_at": "2026-12-02T01:00:00+00:00",
+      "site_slot": "finance.policy",
+      "significance": 2.306
     },
     {
       "series_id": "JP_BOJ_POLICY",
@@ -276,32 +290,19 @@
       "significance": 2.306
     },
     {
-      "series_id": "JP_BOJ_POLICY",
-      "label_ko": "일본은행 정책·공표",
-      "country": "JPN",
+      "series_id": "US_TREASURY_SANCTIONS",
+      "label_ko": "재무부 제재",
+      "country": "USA",
       "domains": [
         "economy",
-        "finance"
+        "diplomacy",
+        "security"
       ],
-      "title": "Market Operations by the Bank of Japan (Oct.)",
-      "url": "http://www.boj.or.jp/en/statistics/boj/fm/ope/m_release/2026/ope2610.xlsx",
-      "published_at": "2026-11-08T23:50:00+00:00",
-      "site_slot": "finance.policy",
-      "significance": 2.306
-    },
-    {
-      "series_id": "JP_BOJ_POLICY",
-      "label_ko": "일본은행 정책·공표",
-      "country": "JPN",
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "title": "Monetary Base and the Bank of Japan's Transactions (Oct.)",
-      "url": "http://www.boj.or.jp/en/statistics/boj/other/mbt/mbt2610.pdf",
-      "published_at": "2026-11-08T23:50:00+00:00",
-      "site_slot": "finance.policy",
-      "significance": 2.306
+      "title": "Congressional Bills H.R. 1550, H.R. 4930, and H.R. 8552 Signed into Law",
+      "url": "https://www.whitehouse.gov/briefings-statements/2026/11/congressional-bills-h-r-1550-h-r-4930-and-h-r-8552-signed-into-law/",
+      "published_at": "2026-11-23T23:39:52+00:00",
+      "site_slot": "ticker",
+      "significance": 2.18
     }
   ],
   "ticker_items": [
@@ -340,41 +341,6 @@
       "site_slot": null
     },
     {
-      "id": "008de2174721551c",
-      "published_at": "2026-11-20T16:53:12+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/11/president-trump-taps-pentagon-cyber-chief-kirsten-davies-as-national-cyber-director/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "security",
-        "economy",
-        "diplomacy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "President Trump Taps Pentagon Cyber Chief Kirsten Davies as National Cyber Director",
-        "original_lang": "en",
-        "ko": "[USA·안보] President Trump Taps Pentagon Cyber Chief Kirsten Davies as National Cyber Director"
-      },
-      "summary": "Yesterday, President Donald J. Trump named Kirsten A. Davies to lead the White House Office of the National Cyber Director. A battle-tested cyber leader and the Pentagon’s Chief Information Officer, Davies will drive an America First cyber strategy that treats cybersecurity as na",
-      "scores": {
-        "significance": 3.473,
-        "final": 3.473
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "60a89a769bc8f471",
       "published_at": "2026-10-28T18:00:00+00:00",
       "source": {
@@ -404,41 +370,6 @@
       "rank_reasons": [
         "domains:economy,finance",
         "series:US_FED_FOMC"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
-      "id": "1f4d25e69022c815",
-      "published_at": "2026-11-09T23:50:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261030.pdf",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": "JP_BOJ_POLICY",
-      "title": {
-        "original": "Summary of Opinions at the Monetary Policy Meeting on October 29 and 30, 2026",
-        "original_lang": "en",
-        "ko": "[JPN·금융] Summary of Opinions at the Monetary Policy Meeting on October 29 and 30, 2026"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 3.326,
-        "final": 3.326
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
@@ -481,33 +412,32 @@
       "site_slot": "finance.policy"
     },
     {
-      "id": "a1c8d6b06aff99cb",
-      "published_at": "2026-11-20T19:41:38+00:00",
+      "id": "45e683981d7c402d",
+      "published_at": "2026-12-01T05:00:00+00:00",
       "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
         "slant": null
       },
-      "url": "https://www.whitehouse.gov/briefings-statements/2026/11/h-r-10167-common-cents-act/",
+      "url": "http://www.boj.or.jp/en/intl_finance/cooperate/coop261201a.pdf",
       "category": "official_report",
       "commodities": [],
       "domains": [
-        "finance",
-        "economy",
         "diplomacy",
-        "security"
+        "economy",
+        "finance"
       ],
       "series_id": null,
       "title": {
-        "original": "H.R. 10167 – Common Cents Act",
+        "original": "Renewal of Bilateral Swap Arrangement between Japan and Korea",
         "original_lang": "en",
-        "ko": "[USA·금융] H.R. 10167 – Common Cents Act"
+        "ko": "[JPN·외교] Renewal of Bilateral Swap Arrangement between Japan and Korea"
       },
-      "summary": "On Friday, November 20, 2026, the President signed into law: H.R. 10167, the “Common Cents Act,” which directs the Department of the Treasury to stop production of the penny except for collector needs; provides rounding guidance for cash transactions; allows the nickel to be comp",
+      "summary": "",
       "scores": {
-        "significance": 2.852,
-        "final": 2.852
+        "significance": 2.862,
+        "final": 2.862
       },
       "rank_reasons": [
         "domains:economy,finance,diplomacy"
@@ -687,39 +617,74 @@
       "site_slot": null
     },
     {
-      "id": "8e2b25ad5b11facd",
-      "published_at": "2026-11-17T18:30:00+00:00",
+      "id": "8fa41b5e42079fbe",
+      "published_at": "2026-11-19T07:30:00+00:00",
       "source": {
-        "id": "eu_ecb_press",
-        "name": "ECB",
-        "region": "eur",
+        "id": "uk_boe_news",
+        "name": "Bank of England",
+        "region": "gbr",
         "slant": null
       },
-      "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261117~7f5d3b1a0e.en.pdf",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/november/market-participants-group-meeting-18-november-2026",
       "category": "official_report",
       "commodities": [],
       "domains": [
         "finance",
         "economy"
       ],
-      "series_id": "EU_ECB_POLICY",
+      "series_id": null,
       "title": {
-        "original": "Philip R. Lane: The practice and science of monetary policy communication: the ECB experience",
+        "original": "Minutes of the Market Participants Group meeting – 18 November 2026",
         "original_lang": "en",
-        "ko": "[EUR·금융] Philip R. Lane: The practice and science of monetary policy communication: the ECB experience"
+        "ko": "[GBR·금융] Minutes of the Market Participants Group meeting – 18 November 2026"
       },
-      "summary": "",
+      "summary": "The Market Participants Group (MPG) is a senior-level forum for financial market participants to share their views on relevant themes and narratives in financial markets with members of the Bank of England’s Monetary Policy Committee.",
       "scores": {
-        "significance": 2.64,
-        "final": 2.64
+        "significance": 2.599,
+        "final": 2.599
       },
       "rank_reasons": [
         "domains:economy,finance",
-        "series:EU_ECB_POLICY"
+        "boost:1"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
-      "site_slot": "finance.policy"
+      "site_slot": null
+    },
+    {
+      "id": "763cefc763620ecf",
+      "published_at": "2026-11-05T12:00:00+00:00",
+      "source": {
+        "id": "uk_boe_news",
+        "name": "Bank of England",
+        "region": "gbr",
+        "slant": null
+      },
+      "url": "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/november-2026",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Bank rate increased to 4% - November 2026 Monetary Policy Summary and Minutes",
+        "original_lang": "en",
+        "ko": "[GBR·금융] Bank rate increased to 4% - November 2026 Monetary Policy Summary and Minutes"
+      },
+      "summary": "The Bank of England’s Monetary Policy Committee is responsible for making decisions about Bank Rate.",
+      "scores": {
+        "significance": 2.599,
+        "final": 2.599
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
     },
     {
       "id": "8f4f5c8e05e05859",
@@ -898,104 +863,35 @@
       "site_slot": null
     },
     {
-      "id": "09f1ee7ec0a8d19a",
-      "published_at": "2026-11-20T15:39:53+00:00",
+      "id": "abf798de1c806f41",
+      "published_at": "2026-11-19T08:00:00+00:00",
       "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
+        "id": "uk_boe_news",
+        "name": "Bank of England",
+        "region": "gbr",
         "slant": null
       },
-      "url": "https://www.whitehouse.gov/releases/2026/11/president-trump-brings-home-billions-in-economic-growth-and-strengthens-americas-security/",
+      "url": "https://www.bankofengland.co.uk/news/2026/november/cyber-resilience-guidance-consultation-and-ai-and-quantum-effective-practices",
       "category": "official_report",
       "commodities": [],
       "domains": [
+        "security",
         "economy",
-        "diplomacy",
-        "security"
+        "finance"
       ],
       "series_id": null,
       "title": {
-        "original": "President Trump Brings Home Billions in Economic Growth and Strengthens America’s Security",
+        "original": "Cyber resilience guidance consultation and AI and quantum effective practices",
         "original_lang": "en",
-        "ko": "[USA·경제] President Trump Brings Home Billions in Economic Growth and Strengthens America’s Security"
+        "ko": "[GBR·안보] Cyber resilience guidance consultation and AI and quantum effective practices"
       },
-      "summary": "President Donald J. Trump has concluded his four-day visit to the Philippines and China where he advanced his America First agenda, secured billions in deals that support American workers, ensured a free and open Indo-Pacific that benefits everyday Americans, and bolstered region",
+      "summary": "UK’s financial regulators are proposing a new guidance to help financial services firms prepare for and recover from cyber incidents as threats grow.",
       "scores": {
         "significance": 2.438,
         "final": 2.438
       },
       "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "ef21c70756b85689",
-      "published_at": "2026-11-19T13:53:04+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/briefings-statements/2026/11/u-s-russia-china-heads-of-state-declaration-toward-peace/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "U.S.-Russia-China Heads of State Declaration toward Peace",
-        "original_lang": "en",
-        "ko": "[USA·외교] U.S.-Russia-China Heads of State Declaration toward Peace"
-      },
-      "summary": "Donald J. Trump, President of the United States of America, Vladimir Putin, President of the Russian Federation, and Xi Jinping, State Chairman of the People’s Republic of China, met in Shenzhen on November 19, 2026. The U.S. and Russian heads of state expressed appreciation to C",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "c0a4cfae3009bb84",
-      "published_at": "2026-11-30T01:05:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/about/press/koen_2026/ko261130a.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Speech by Governor UEDA in Nagoya (Japan's Economy and Monetary Policy)",
-        "original_lang": "en",
-        "ko": "[JPN·금융] Speech by Governor UEDA in Nagoya (Japan's Economy and Monetary Policy)"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.376,
-        "final": 2.376
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
+        "domains:economy,finance,security"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
@@ -1022,40 +918,6 @@
         "original": "Speech by Board Member TAMURA in Yamanashi (Economic Activity, Prices, and Monetary Policy in Japan)",
         "original_lang": "en",
         "ko": "[JPN·금융] Speech by Board Member TAMURA in Yamanashi (Economic Activity, Prices, and Monetary Policy in Japan)"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.376,
-        "final": 2.376
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "18dc90071eb347f0",
-      "published_at": "2026-11-16T04:00:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/about/press/koen_2026/ko261116a.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Speech by Board Member TAKATA at a Meeting Held by the Tokushima Association of Corporate Executives (Economic Activity, Prices, and Monetary Policy in Japan: Japan's Money and Capital Market Transformation -- Will a Paradigm Shift Occur?)",
-        "original_lang": "en",
-        "ko": "[JPN·금융] Speech by Board Member TAKATA at a Meeting Held by the Tokushima Association of Corporate Executives (Economic Activity, Prices, and Monetary Policy in Japan: Japan's Money and Capital Market Transformation -- Will a Paradigm Shift Occur?)"
       },
       "summary": "",
       "scores": {
@@ -1455,39 +1317,109 @@
       "site_slot": null
     },
     {
-      "id": "21527694fe3d6a0d",
-      "published_at": "2026-10-07T18:00:00+00:00",
+      "id": "c7506e3dbf88908f",
+      "published_at": "2026-12-02T08:00:00+00:00",
       "source": {
-        "id": "us_fed_all",
-        "name": "Federal Reserve",
-        "region": "usa",
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
         "slant": null
       },
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261007a.htm",
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261130.xlsx",
       "category": "official_report",
       "commodities": [],
       "domains": [
         "economy",
         "finance"
       ],
-      "series_id": null,
+      "series_id": "JP_BOJ_POLICY",
       "title": {
-        "original": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
+        "original": "Japanese Government Bonds Held by the Bank of Japan",
         "original_lang": "en",
-        "ko": "[USA·경제] Minutes of the Federal Open Market Committee, September 15-16, 2026"
+        "ko": "[JPN·경제] Japanese Government Bonds Held by the Bank of Japan"
       },
-      "summary": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
+      "summary": "",
       "scores": {
-        "significance": 2.322,
-        "final": 2.322
+        "significance": 2.306,
+        "final": 2.306
       },
       "rank_reasons": [
         "domains:economy,finance",
-        "boost:1"
+        "series:JP_BOJ_POLICY"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
-      "site_slot": null
+      "site_slot": "finance.policy"
+    },
+    {
+      "id": "01ae48488bceb3f2",
+      "published_at": "2026-12-02T08:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/col/col2611.xlsx",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Collateral Accepted by the Bank of Japan (End of Nov.)",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Collateral Accepted by the Bank of Japan (End of Nov.)"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.306,
+        "final": 2.306
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
+    {
+      "id": "b025d005a76ed2b4",
+      "published_at": "2026-12-02T01:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261130.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Bank of Japan Accounts (November 30)",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Bank of Japan Accounts (November 30)"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.306,
+        "final": 2.306
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
     },
     {
       "id": "cca767699af93aac",
@@ -1630,97 +1562,274 @@
       "site_slot": "finance.policy"
     },
     {
-      "id": "9609de4af31a1b69",
-      "published_at": "2026-11-08T23:50:00+00:00",
+      "id": "44770a026fd63b5c",
+      "published_at": "2026-11-23T23:39:52+00:00",
       "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
         "slant": null
       },
-      "url": "http://www.boj.or.jp/en/statistics/boj/fm/ope/m_release/2026/ope2610.xlsx",
+      "url": "https://www.whitehouse.gov/briefings-statements/2026/11/congressional-bills-h-r-1550-h-r-4930-and-h-r-8552-signed-into-law/",
       "category": "official_report",
       "commodities": [],
       "domains": [
         "economy",
-        "finance"
+        "diplomacy",
+        "security"
       ],
-      "series_id": "JP_BOJ_POLICY",
+      "series_id": "US_TREASURY_SANCTIONS",
       "title": {
-        "original": "Market Operations by the Bank of Japan (Oct.)",
+        "original": "Congressional Bills H.R. 1550, H.R. 4930, and H.R. 8552 Signed into Law",
         "original_lang": "en",
-        "ko": "[JPN·경제] Market Operations by the Bank of Japan (Oct.)"
+        "ko": "[USA·경제] Congressional Bills H.R. 1550, H.R. 4930, and H.R. 8552 Signed into Law"
       },
-      "summary": "",
+      "summary": "On Monday, November 23, 2026, the President signed into law: H.R. 1550, the “Strengthening America’s Turning Point Act,” which redesignates the Saratoga National Historical Park as the Saratoga National Battlefield Park; H.R. 4930, which expands U.S. Customs and Border Protection",
       "scores": {
-        "significance": 2.306,
-        "final": 2.306
+        "significance": 2.18,
+        "final": 2.18
       },
       "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
+        "domains:economy,diplomacy,security",
+        "series:US_TREASURY_SANCTIONS"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
-      "site_slot": "finance.policy"
+      "site_slot": "ticker"
     },
     {
-      "id": "aa3476eb0cb950e8",
-      "published_at": "2026-11-08T23:50:00+00:00",
+      "id": "036226b34e54f159",
+      "published_at": "2026-11-25T10:00:00+00:00",
       "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
+        "id": "uk_boe_news",
+        "name": "Bank of England",
+        "region": "gbr",
         "slant": null
       },
-      "url": "http://www.boj.or.jp/en/statistics/boj/other/mbt/mbt2610.pdf",
+      "url": "https://www.bankofengland.co.uk/news/2026/november/regulators-implement-growth-friendly-securitisation-reforms",
       "category": "official_report",
       "commodities": [],
       "domains": [
         "economy",
         "finance"
       ],
-      "series_id": "JP_BOJ_POLICY",
+      "series_id": null,
       "title": {
-        "original": "Monetary Base and the Bank of Japan's Transactions (Oct.)",
+        "original": "Regulators implement growth-friendly securitisation reforms",
         "original_lang": "en",
-        "ko": "[JPN·경제] Monetary Base and the Bank of Japan's Transactions (Oct.)"
+        "ko": "[GBR·경제] Regulators implement growth-friendly securitisation reforms"
       },
-      "summary": "",
+      "summary": "The Prudential Regulation Authority and Financial Conduct Authority have today published revised rules designed to support securitisation’s contribution to economic growth.",
       "scores": {
-        "significance": 2.306,
-        "final": 2.306
+        "significance": 2.024,
+        "final": 2.024
       },
       "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
+        "domains:economy,finance"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
-      "site_slot": "finance.policy"
-    }
-  ],
-  "pending_review": [
+      "site_slot": null
+    },
     {
-      "title": "Philip R. Lane: Climate change and monetary policy",
-      "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261123~b5816801a0.en.pdf",
-      "country": "EUR",
+      "id": "cd5ec716909abc1b",
+      "published_at": "2026-11-03T10:00:00+00:00",
+      "source": {
+        "id": "uk_boe_news",
+        "name": "Bank of England",
+        "region": "gbr",
+        "slant": null
+      },
+      "url": "https://www.bankofengland.co.uk/news/2026/november/regulators-explore-credit-union-reforms-to-support-growth-innovation-and-better-outcomes-for-members",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Regulators explore credit union reforms to support growth, innovation and better outcomes for members",
+        "original_lang": "en",
+        "ko": "[GBR·경제] Regulators explore credit union reforms to support growth, innovation and better outcomes for members"
+      },
+      "summary": "Credit unions could benefit from several ideas put forward today by the Prudential Regulation Authority and Financial Conduct Authority aimed at helping the sector grow, innovate and meet the changing needs of their members.",
+      "scores": {
+        "significance": 2.024,
+        "final": 2.024
+      },
+      "rank_reasons": [
+        "domains:economy,finance"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "715677b83bfcf820",
+      "published_at": "2026-10-28T14:16:49+00:00",
+      "source": {
+        "id": "uk_boe_news",
+        "name": "Bank of England",
+        "region": "gbr",
+        "slant": null
+      },
+      "url": "https://www.bankofengland.co.uk/letter/2026/mpc-remit-2026",
+      "category": "official_report",
+      "commodities": [],
       "domains": [
         "finance",
         "economy"
       ],
-      "significance": 2.112,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
+      "series_id": null,
+      "title": {
+        "original": "Remit for the Monetary Policy Committee - October 2026",
+        "original_lang": "en",
+        "ko": "[GBR·금융] Remit for the Monetary Policy Committee - October 2026"
+      },
+      "summary": "Letter from the Chancellor to the Governor",
+      "scores": {
+        "significance": 2.024,
+        "final": 2.024
+      },
+      "rank_reasons": [
+        "domains:economy,finance"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    }
+  ],
+  "pending_review": [
     {
-      "title": "Risks from AI valuations, fiscal imbalances and geoeconomic tensions weigh on financial stability outlook",
-      "url": "https://www.ecb.europa.eu//press/pr/date/2026/html/ecb.pr261118~83c5c60158.en.html",
-      "country": "EUR",
+      "title": "Regulators unveil plans to simplify Senior Manager and Certification Regime",
+      "url": "https://www.bankofengland.co.uk/news/2026/october/regulators-unveil-plans-to-simplify-senior-manager-and-certification-regime",
+      "country": "GBR",
       "domains": [
         "economy",
         "finance"
       ],
-      "significance": 2.064,
+      "significance": 2.024,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "David Roberts CV and questionnaire for the Treasury Select Committee",
+      "url": "https://www.bankofengland.co.uk/news/2026/october/david-roberts-tsc-reappointment",
+      "country": "GBR",
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "significance": 2.024,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the Meeting of the Court of Directors held on 17 September 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/september/court-minutes-17-september-2026",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the Securities Lending Committee meeting – September 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/september/securities-lending-committee-meeting-september-2026",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Banknote imagery advisory group minutes – 15 July 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/july/banknote-advisory-minutes-15-july",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the SONIA Stakeholder Advisory Group - 25 September 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/september/sonia-stakeholder-advisory-group-25-september-2026",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the Money Market Committee meeting – September 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/september/money-markets-committee-minutes-september-2026",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Bank of England announces the four animals that will feature on our next series of banknotes",
+      "url": "https://www.bankofengland.co.uk/news/2026/october/boe-announces-the-four-animals-that-will-feature-on-next-series-of-banknotes",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the London FXJSC Legal Sub Committee Meeting – 16 June 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/june/fxjsc-legal-sub-committee-meeting-16-june-26",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the London FXJSC Operations Sub-Committee Meeting – 16 June 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/june/fxjsc-operations-sub-committee-meeting-16-june-2026",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the London FXJSC Main Committee Meeting – 24 June 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/june/fxjsc-main-committee-meeting-24-june-2026",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261007a.htm",
+      "country": "USA",
+      "domains": [
+        "finance"
+      ],
+      "significance": 1.904,
       "suggest": "label promote|keep|drop + series_id later"
     },
     {
@@ -1751,64 +1860,6 @@
         "finance"
       ],
       "significance": 1.904,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Minutes of the Federal Open Market Committee, June 16-17, 2026",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260708a.htm",
-      "country": "USA",
-      "domains": [
-        "finance"
-      ],
-      "significance": 1.904,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Nominations Sent to the Senate",
-      "url": "https://www.whitehouse.gov/presidential-actions/2026/11/nominations-sent-to-the-senate-f999/",
-      "country": "USA",
-      "domains": [
-        "economy",
-        "diplomacy",
-        "security"
-      ],
-      "significance": 1.817,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "First Lady Melania Trump Unveils “America in Bloom,” a White House Christmas of American Independence",
-      "url": "https://www.whitehouse.gov/briefings-statements/2026/11/first-lady-melania-trump-unveils-america-in-bloom-a-white-house-christmas-of-american-independence/",
-      "country": "USA",
-      "domains": [
-        "economy",
-        "diplomacy",
-        "security"
-      ],
-      "significance": 1.817,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "President Trump Unleashes Whole-of-Government Effort to Protect America’s Critical Infrastructure",
-      "url": "https://www.whitehouse.gov/releases/2026/11/president-trump-unleashes-whole-of-government-effort-to-protect-americas-critical-infrastructure/",
-      "country": "USA",
-      "domains": [
-        "economy",
-        "diplomacy",
-        "security"
-      ],
-      "significance": 1.817,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Trump Administration Leads Whole-of-Government Effort to Safely Neutralize Obama-Era Explosives Threat in Iowa",
-      "url": "https://www.whitehouse.gov/releases/2026/11/trump-administrations-whole-of-government-effort-safely-neutralizes-obama-era-explosives-threat-in-iowa/",
-      "country": "USA",
-      "domains": [
-        "economy",
-        "diplomacy",
-        "security"
-      ],
-      "significance": 1.817,
       "suggest": "label promote|keep|drop + series_id later"
     }
   ],
@@ -1848,41 +1899,6 @@
       "site_slot": null
     },
     {
-      "id": "008de2174721551c",
-      "published_at": "2026-11-20T16:53:12+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/11/president-trump-taps-pentagon-cyber-chief-kirsten-davies-as-national-cyber-director/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "security",
-        "economy",
-        "diplomacy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "President Trump Taps Pentagon Cyber Chief Kirsten Davies as National Cyber Director",
-        "original_lang": "en",
-        "ko": "[USA·안보] President Trump Taps Pentagon Cyber Chief Kirsten Davies as National Cyber Director"
-      },
-      "summary": "Yesterday, President Donald J. Trump named Kirsten A. Davies to lead the White House Office of the National Cyber Director. A battle-tested cyber leader and the Pentagon’s Chief Information Officer, Davies will drive an America First cyber strategy that treats cybersecurity as na",
-      "scores": {
-        "significance": 3.473,
-        "final": 3.473
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "60a89a769bc8f471",
       "published_at": "2026-10-28T18:00:00+00:00",
       "source": {
@@ -1912,41 +1928,6 @@
       "rank_reasons": [
         "domains:economy,finance",
         "series:US_FED_FOMC"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
-      "id": "1f4d25e69022c815",
-      "published_at": "2026-11-09T23:50:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261030.pdf",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": "JP_BOJ_POLICY",
-      "title": {
-        "original": "Summary of Opinions at the Monetary Policy Meeting on October 29 and 30, 2026",
-        "original_lang": "en",
-        "ko": "[JPN·금융] Summary of Opinions at the Monetary Policy Meeting on October 29 and 30, 2026"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 3.326,
-        "final": 3.326
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
@@ -1989,33 +1970,32 @@
       "site_slot": "finance.policy"
     },
     {
-      "id": "a1c8d6b06aff99cb",
-      "published_at": "2026-11-20T19:41:38+00:00",
+      "id": "45e683981d7c402d",
+      "published_at": "2026-12-01T05:00:00+00:00",
       "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
         "slant": null
       },
-      "url": "https://www.whitehouse.gov/briefings-statements/2026/11/h-r-10167-common-cents-act/",
+      "url": "http://www.boj.or.jp/en/intl_finance/cooperate/coop261201a.pdf",
       "category": "official_report",
       "commodities": [],
       "domains": [
-        "finance",
-        "economy",
         "diplomacy",
-        "security"
+        "economy",
+        "finance"
       ],
       "series_id": null,
       "title": {
-        "original": "H.R. 10167 – Common Cents Act",
+        "original": "Renewal of Bilateral Swap Arrangement between Japan and Korea",
         "original_lang": "en",
-        "ko": "[USA·금융] H.R. 10167 – Common Cents Act"
+        "ko": "[JPN·외교] Renewal of Bilateral Swap Arrangement between Japan and Korea"
       },
-      "summary": "On Friday, November 20, 2026, the President signed into law: H.R. 10167, the “Common Cents Act,” which directs the Department of the Treasury to stop production of the penny except for collector needs; provides rounding guidance for cash transactions; allows the nickel to be comp",
+      "summary": "",
       "scores": {
-        "significance": 2.852,
-        "final": 2.852
+        "significance": 2.862,
+        "final": 2.862
       },
       "rank_reasons": [
         "domains:economy,finance,diplomacy"
@@ -2195,39 +2175,74 @@
       "site_slot": null
     },
     {
-      "id": "8e2b25ad5b11facd",
-      "published_at": "2026-11-17T18:30:00+00:00",
+      "id": "8fa41b5e42079fbe",
+      "published_at": "2026-11-19T07:30:00+00:00",
       "source": {
-        "id": "eu_ecb_press",
-        "name": "ECB",
-        "region": "eur",
+        "id": "uk_boe_news",
+        "name": "Bank of England",
+        "region": "gbr",
         "slant": null
       },
-      "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261117~7f5d3b1a0e.en.pdf",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/november/market-participants-group-meeting-18-november-2026",
       "category": "official_report",
       "commodities": [],
       "domains": [
         "finance",
         "economy"
       ],
-      "series_id": "EU_ECB_POLICY",
+      "series_id": null,
       "title": {
-        "original": "Philip R. Lane: The practice and science of monetary policy communication: the ECB experience",
+        "original": "Minutes of the Market Participants Group meeting – 18 November 2026",
         "original_lang": "en",
-        "ko": "[EUR·금융] Philip R. Lane: The practice and science of monetary policy communication: the ECB experience"
+        "ko": "[GBR·금융] Minutes of the Market Participants Group meeting – 18 November 2026"
       },
-      "summary": "",
+      "summary": "The Market Participants Group (MPG) is a senior-level forum for financial market participants to share their views on relevant themes and narratives in financial markets with members of the Bank of England’s Monetary Policy Committee.",
       "scores": {
-        "significance": 2.64,
-        "final": 2.64
+        "significance": 2.599,
+        "final": 2.599
       },
       "rank_reasons": [
         "domains:economy,finance",
-        "series:EU_ECB_POLICY"
+        "boost:1"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
-      "site_slot": "finance.policy"
+      "site_slot": null
+    },
+    {
+      "id": "763cefc763620ecf",
+      "published_at": "2026-11-05T12:00:00+00:00",
+      "source": {
+        "id": "uk_boe_news",
+        "name": "Bank of England",
+        "region": "gbr",
+        "slant": null
+      },
+      "url": "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/november-2026",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Bank rate increased to 4% - November 2026 Monetary Policy Summary and Minutes",
+        "original_lang": "en",
+        "ko": "[GBR·금융] Bank rate increased to 4% - November 2026 Monetary Policy Summary and Minutes"
+      },
+      "summary": "The Bank of England’s Monetary Policy Committee is responsible for making decisions about Bank Rate.",
+      "scores": {
+        "significance": 2.599,
+        "final": 2.599
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
     },
     {
       "id": "8f4f5c8e05e05859",
@@ -2406,104 +2421,35 @@
       "site_slot": null
     },
     {
-      "id": "09f1ee7ec0a8d19a",
-      "published_at": "2026-11-20T15:39:53+00:00",
+      "id": "abf798de1c806f41",
+      "published_at": "2026-11-19T08:00:00+00:00",
       "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
+        "id": "uk_boe_news",
+        "name": "Bank of England",
+        "region": "gbr",
         "slant": null
       },
-      "url": "https://www.whitehouse.gov/releases/2026/11/president-trump-brings-home-billions-in-economic-growth-and-strengthens-americas-security/",
+      "url": "https://www.bankofengland.co.uk/news/2026/november/cyber-resilience-guidance-consultation-and-ai-and-quantum-effective-practices",
       "category": "official_report",
       "commodities": [],
       "domains": [
+        "security",
         "economy",
-        "diplomacy",
-        "security"
+        "finance"
       ],
       "series_id": null,
       "title": {
-        "original": "President Trump Brings Home Billions in Economic Growth and Strengthens America’s Security",
+        "original": "Cyber resilience guidance consultation and AI and quantum effective practices",
         "original_lang": "en",
-        "ko": "[USA·경제] President Trump Brings Home Billions in Economic Growth and Strengthens America’s Security"
+        "ko": "[GBR·안보] Cyber resilience guidance consultation and AI and quantum effective practices"
       },
-      "summary": "President Donald J. Trump has concluded his four-day visit to the Philippines and China where he advanced his America First agenda, secured billions in deals that support American workers, ensured a free and open Indo-Pacific that benefits everyday Americans, and bolstered region",
+      "summary": "UK’s financial regulators are proposing a new guidance to help financial services firms prepare for and recover from cyber incidents as threats grow.",
       "scores": {
         "significance": 2.438,
         "final": 2.438
       },
       "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "ef21c70756b85689",
-      "published_at": "2026-11-19T13:53:04+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/briefings-statements/2026/11/u-s-russia-china-heads-of-state-declaration-toward-peace/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "U.S.-Russia-China Heads of State Declaration toward Peace",
-        "original_lang": "en",
-        "ko": "[USA·외교] U.S.-Russia-China Heads of State Declaration toward Peace"
-      },
-      "summary": "Donald J. Trump, President of the United States of America, Vladimir Putin, President of the Russian Federation, and Xi Jinping, State Chairman of the People’s Republic of China, met in Shenzhen on November 19, 2026. The U.S. and Russian heads of state expressed appreciation to C",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "c0a4cfae3009bb84",
-      "published_at": "2026-11-30T01:05:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/about/press/koen_2026/ko261130a.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Speech by Governor UEDA in Nagoya (Japan's Economy and Monetary Policy)",
-        "original_lang": "en",
-        "ko": "[JPN·금융] Speech by Governor UEDA in Nagoya (Japan's Economy and Monetary Policy)"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.376,
-        "final": 2.376
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
+        "domains:economy,finance,security"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
@@ -2530,40 +2476,6 @@
         "original": "Speech by Board Member TAMURA in Yamanashi (Economic Activity, Prices, and Monetary Policy in Japan)",
         "original_lang": "en",
         "ko": "[JPN·금융] Speech by Board Member TAMURA in Yamanashi (Economic Activity, Prices, and Monetary Policy in Japan)"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.376,
-        "final": 2.376
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "18dc90071eb347f0",
-      "published_at": "2026-11-16T04:00:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/about/press/koen_2026/ko261116a.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Speech by Board Member TAKATA at a Meeting Held by the Tokushima Association of Corporate Executives (Economic Activity, Prices, and Monetary Policy in Japan: Japan's Money and Capital Market Transformation -- Will a Paradigm Shift Occur?)",
-        "original_lang": "en",
-        "ko": "[JPN·금융] Speech by Board Member TAKATA at a Meeting Held by the Tokushima Association of Corporate Executives (Economic Activity, Prices, and Monetary Policy in Japan: Japan's Money and Capital Market Transformation -- Will a Paradigm Shift Occur?)"
       },
       "summary": "",
       "scores": {
@@ -2963,39 +2875,109 @@
       "site_slot": null
     },
     {
-      "id": "21527694fe3d6a0d",
-      "published_at": "2026-10-07T18:00:00+00:00",
+      "id": "c7506e3dbf88908f",
+      "published_at": "2026-12-02T08:00:00+00:00",
       "source": {
-        "id": "us_fed_all",
-        "name": "Federal Reserve",
-        "region": "usa",
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
         "slant": null
       },
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261007a.htm",
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261130.xlsx",
       "category": "official_report",
       "commodities": [],
       "domains": [
         "economy",
         "finance"
       ],
-      "series_id": null,
+      "series_id": "JP_BOJ_POLICY",
       "title": {
-        "original": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
+        "original": "Japanese Government Bonds Held by the Bank of Japan",
         "original_lang": "en",
-        "ko": "[USA·경제] Minutes of the Federal Open Market Committee, September 15-16, 2026"
+        "ko": "[JPN·경제] Japanese Government Bonds Held by the Bank of Japan"
       },
-      "summary": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
+      "summary": "",
       "scores": {
-        "significance": 2.322,
-        "final": 2.322
+        "significance": 2.306,
+        "final": 2.306
       },
       "rank_reasons": [
         "domains:economy,finance",
-        "boost:1"
+        "series:JP_BOJ_POLICY"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
-      "site_slot": null
+      "site_slot": "finance.policy"
+    },
+    {
+      "id": "01ae48488bceb3f2",
+      "published_at": "2026-12-02T08:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/col/col2611.xlsx",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Collateral Accepted by the Bank of Japan (End of Nov.)",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Collateral Accepted by the Bank of Japan (End of Nov.)"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.306,
+        "final": 2.306
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
+    {
+      "id": "b025d005a76ed2b4",
+      "published_at": "2026-12-02T01:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261130.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Bank of Japan Accounts (November 30)",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Bank of Japan Accounts (November 30)"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.306,
+        "final": 2.306
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
     },
     {
       "id": "cca767699af93aac",
@@ -3138,74 +3120,142 @@
       "site_slot": "finance.policy"
     },
     {
-      "id": "9609de4af31a1b69",
-      "published_at": "2026-11-08T23:50:00+00:00",
+      "id": "44770a026fd63b5c",
+      "published_at": "2026-11-23T23:39:52+00:00",
       "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
         "slant": null
       },
-      "url": "http://www.boj.or.jp/en/statistics/boj/fm/ope/m_release/2026/ope2610.xlsx",
+      "url": "https://www.whitehouse.gov/briefings-statements/2026/11/congressional-bills-h-r-1550-h-r-4930-and-h-r-8552-signed-into-law/",
       "category": "official_report",
       "commodities": [],
       "domains": [
         "economy",
-        "finance"
+        "diplomacy",
+        "security"
       ],
-      "series_id": "JP_BOJ_POLICY",
+      "series_id": "US_TREASURY_SANCTIONS",
       "title": {
-        "original": "Market Operations by the Bank of Japan (Oct.)",
+        "original": "Congressional Bills H.R. 1550, H.R. 4930, and H.R. 8552 Signed into Law",
         "original_lang": "en",
-        "ko": "[JPN·경제] Market Operations by the Bank of Japan (Oct.)"
+        "ko": "[USA·경제] Congressional Bills H.R. 1550, H.R. 4930, and H.R. 8552 Signed into Law"
       },
-      "summary": "",
+      "summary": "On Monday, November 23, 2026, the President signed into law: H.R. 1550, the “Strengthening America’s Turning Point Act,” which redesignates the Saratoga National Historical Park as the Saratoga National Battlefield Park; H.R. 4930, which expands U.S. Customs and Border Protection",
       "scores": {
-        "significance": 2.306,
-        "final": 2.306
+        "significance": 2.18,
+        "final": 2.18
       },
       "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
+        "domains:economy,diplomacy,security",
+        "series:US_TREASURY_SANCTIONS"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
-      "site_slot": "finance.policy"
+      "site_slot": "ticker"
     },
     {
-      "id": "aa3476eb0cb950e8",
-      "published_at": "2026-11-08T23:50:00+00:00",
+      "id": "036226b34e54f159",
+      "published_at": "2026-11-25T10:00:00+00:00",
       "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
+        "id": "uk_boe_news",
+        "name": "Bank of England",
+        "region": "gbr",
         "slant": null
       },
-      "url": "http://www.boj.or.jp/en/statistics/boj/other/mbt/mbt2610.pdf",
+      "url": "https://www.bankofengland.co.uk/news/2026/november/regulators-implement-growth-friendly-securitisation-reforms",
       "category": "official_report",
       "commodities": [],
       "domains": [
         "economy",
         "finance"
       ],
-      "series_id": "JP_BOJ_POLICY",
+      "series_id": null,
       "title": {
-        "original": "Monetary Base and the Bank of Japan's Transactions (Oct.)",
+        "original": "Regulators implement growth-friendly securitisation reforms",
         "original_lang": "en",
-        "ko": "[JPN·경제] Monetary Base and the Bank of Japan's Transactions (Oct.)"
+        "ko": "[GBR·경제] Regulators implement growth-friendly securitisation reforms"
       },
-      "summary": "",
+      "summary": "The Prudential Regulation Authority and Financial Conduct Authority have today published revised rules designed to support securitisation’s contribution to economic growth.",
       "scores": {
-        "significance": 2.306,
-        "final": 2.306
+        "significance": 2.024,
+        "final": 2.024
       },
       "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
+        "domains:economy,finance"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
-      "site_slot": "finance.policy"
+      "site_slot": null
+    },
+    {
+      "id": "cd5ec716909abc1b",
+      "published_at": "2026-11-03T10:00:00+00:00",
+      "source": {
+        "id": "uk_boe_news",
+        "name": "Bank of England",
+        "region": "gbr",
+        "slant": null
+      },
+      "url": "https://www.bankofengland.co.uk/news/2026/november/regulators-explore-credit-union-reforms-to-support-growth-innovation-and-better-outcomes-for-members",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Regulators explore credit union reforms to support growth, innovation and better outcomes for members",
+        "original_lang": "en",
+        "ko": "[GBR·경제] Regulators explore credit union reforms to support growth, innovation and better outcomes for members"
+      },
+      "summary": "Credit unions could benefit from several ideas put forward today by the Prudential Regulation Authority and Financial Conduct Authority aimed at helping the sector grow, innovate and meet the changing needs of their members.",
+      "scores": {
+        "significance": 2.024,
+        "final": 2.024
+      },
+      "rank_reasons": [
+        "domains:economy,finance"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "715677b83bfcf820",
+      "published_at": "2026-10-28T14:16:49+00:00",
+      "source": {
+        "id": "uk_boe_news",
+        "name": "Bank of England",
+        "region": "gbr",
+        "slant": null
+      },
+      "url": "https://www.bankofengland.co.uk/letter/2026/mpc-remit-2026",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Remit for the Monetary Policy Committee - October 2026",
+        "original_lang": "en",
+        "ko": "[GBR·금융] Remit for the Monetary Policy Committee - October 2026"
+      },
+      "summary": "Letter from the Chancellor to the Governor",
+      "scores": {
+        "significance": 2.024,
+        "final": 2.024
+      },
+      "rank_reasons": [
+        "domains:economy,finance"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
     }
   ]
 }

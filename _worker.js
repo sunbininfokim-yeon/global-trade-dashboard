@@ -88,6 +88,12 @@ export default {
             return await handleDartFinancials(request, env);
         }
 
+        // Company calculator: ask for a PE/CR engine snapshot of a company that
+        // has none yet (unlisted filers, small caps outside the daily universe).
+        if (url.pathname === '/api/kfa-request') {
+            return await handleKfaRequest(request, env, url);
+        }
+
         // Multi-country official reports (US/JP/CN/EU…)
         if (url.pathname.startsWith('/api/official-reports')) {
             return await handleOfficialReports(request, env);
@@ -148,8 +154,64 @@ export default {
             return;
         }
         ctx.waitUntil(warmComtradeCache(env));
+        // The hourly tick also checks the 한국은행 금통위 calendar (see bokPolicyTick).
+        ctx.waitUntil(bokPolicyTick(env, event.scheduledTime));
     }
 };
+
+
+// === 한국은행 금통위 결정문·의사록 트리거 ======================================
+//
+// cb_policy_refresh.yml 은 GitHub cron 으로 15:10 KST 예약이지만 실제로는 다음 날
+// 02시 전후에 돌아(2026-11), 회의 당일 결정문이 반나절 넘게 늦게 올라갔다.
+// 그래서 매시 정각 cron 이 KST 시각을 보고 직접 workflow_dispatch 한다.
+//   - 회의일 11:00 KST (결정 발표 약 1시간 뒤), 13:00 KST 재시도.
+//   - 의사록 예상일(최근 지연일 기준, 보통 회의 19일 뒤 화요일 16:00 공개)부터
+//     7일 동안 매일 19:00 KST. 공개돼 releases 가 released 로 바뀌면 멈춘다.
+// 일정은 public/data/cb_policy_v1.json 의 KOR.schedule.meeting_dates / releases.
+// 이미 반영된 내용이면 workflow 가 커밋하지 않으므로 재시도는 무해하다.
+const CB_POLICY_WORKFLOW_URL =
+    'https://api.github.com/repos/sunbininfokim-yeon/global-trade-dashboard/actions/workflows/cb_policy_refresh.yml/dispatches';
+
+async function bokPolicyTick(env, scheduledTime) {
+    const kst = new Date((scheduledTime || Date.now()) + 9 * 3600 * 1000);
+    const hour = kst.getUTCHours();
+    if (![11, 13, 19].includes(hour)) return;
+    const today = kst.toISOString().slice(0, 10);
+
+    let kor = null;
+    try {
+        const res = await env.ASSETS.fetch(new Request('https://assets.local/public/data/cb_policy_v1.json'));
+        if (res.ok) kor = (await res.json()).KOR || null;
+    } catch (_) { /* no file: nothing to schedule from */ }
+    if (!kor) return;
+
+    const meetingDay = ((kor.schedule || {}).meeting_dates || []).includes(today);
+    const minutesDue = (kor.releases || []).some((r) => {
+        if (r.kind !== 'minutes' || r.status !== 'expected' || !r.date) return false;
+        const days = (Date.parse(today) - Date.parse(r.date)) / 86400000;
+        return days >= 0 && days <= 7;
+    });
+    const why = (hour === 11 || hour === 13) && meetingDay ? `meeting day ${today} ${hour}:00 KST`
+        : hour === 19 && minutesDue ? `minutes due ${today} 19:00 KST` : null;
+    if (!why) return;
+
+    if (!env.GH_DISPATCH_TOKEN) {
+        console.log(`bok dispatch skipped (${why}): GH_DISPATCH_TOKEN is not set`);
+        return;
+    }
+    const res = await fetch(CB_POLICY_WORKFLOW_URL, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${env.GH_DISPATCH_TOKEN}`,
+            'Accept': 'application/vnd.github+json',
+            'X-GitHub-Api-Version': '2022-11-28',
+            'User-Agent': 'global-trade-dashboard-worker',
+        },
+        body: JSON.stringify({ ref: 'main' }),
+    });
+    console.log(`bok dispatch (${why}): HTTP ${res.status}${res.ok ? '' : ' ' + (await res.text()).slice(0, 200)}`);
+}
 
 
 // === 개장전 방향 예측 트리거 =================================================
@@ -767,6 +829,41 @@ async function handleCommodityReports(request, env) {
     });
 }
 
+// --- 엔진 스냅샷 요청 큐 ------------------------------------------------------
+// The calculator calls /api/kfa-request?corp=<8-digit DART code> (or
+// ?ticker=<US ticker>) when a company has no engine snapshot. Requests sit in
+// KV for a week; .github/workflows/kfa_requested_snapshots.yml reads
+// ?list=1 every 30 minutes, builds them, and the deploy publishes the files.
+// Only well-formed codes are stored, the queue is capped, and nothing about
+// the requester is kept.
+const KFA_REQ_KEY = 'kfa:requests:v1';
+const KFA_REQ_TTL_MS = 7 * 24 * 3600 * 1000;
+const KFA_REQ_MAX = 300;
+
+async function handleKfaRequest(request, env, url) {
+    if (!env.API_CACHE) return jsonWithCache({ ok: false, reason: 'no_kv' }, 0);
+    const now = Date.now();
+    const raw = await env.API_CACHE.get(KFA_REQ_KEY, 'json').catch(() => null);
+    const list = (Array.isArray(raw) ? raw : []).filter((r) => now - (r.at || 0) < KFA_REQ_TTL_MS);
+    if (url.searchParams.get('list') === '1') {
+        return jsonWithCache({ count: list.length, requests: list }, 60);
+    }
+    const corp = (url.searchParams.get('corp') || '').trim();
+    const ticker = (url.searchParams.get('ticker') || '').trim().toUpperCase();
+    let entry = null;
+    if (/^\d{8}$/.test(corp)) entry = { corp, market: 'KR' };
+    else if (/^[A-Z][A-Z0-9.\-]{0,9}$/.test(ticker)) entry = { ticker, market: 'US' };
+    if (!entry) return jsonWithCache({ ok: false, reason: 'invalid_code' }, 0);
+    const key = entry.corp || entry.ticker;
+    const existing = list.find((r) => (r.corp || r.ticker) === key);
+    if (!existing) {
+        list.push({ ...entry, at: now });
+        while (list.length > KFA_REQ_MAX) list.shift();
+        await env.API_CACHE.put(KFA_REQ_KEY, JSON.stringify(list), { expirationTtl: 8 * 24 * 3600 });
+    }
+    return jsonWithCache({ ok: true, queued: key, since: (existing || { at: now }).at, position: list.length }, 0);
+}
+
 /** JSON response with the same edge cache window the other snapshot routes use. */
 function jsonWithCache(body, maxAge = 180) {
     return new Response(JSON.stringify(body), {
@@ -888,6 +985,7 @@ const COMTRADE_TTL = {
     "4001": 1209600, // Natural rubber: 14 days
     "0901": 1209600, // Coffee: 14 days
     "1006": 1209600, // Rice: 14 days
+    "2304": 1209600, // Soybean meal: 14 days
     "5201": 1209600, // Raw cotton: 14 days
     "1205": 1209600, // Rapeseed/canola: 14 days
     "080510": 1209600, // Fresh oranges: 14 days
@@ -3448,6 +3546,7 @@ const FUTURES = {
     wheat:     { symbol: "ZW=F",  unit: "부셸",      exchange: "CBOT" },
     corn:      { symbol: "ZC=F",  unit: "부셸",      exchange: "CBOT" },
     soybeans:  { symbol: "ZS=F",  unit: "부셸",      exchange: "CBOT" },
+    soybean_meal: { symbol: "ZM=F", unit: "숏톤(907kg)", exchange: "CBOT" },
     sugar:     { symbol: "SB=F",  unit: "파운드",    exchange: "ICE" },
     coffee:    { symbol: "KC=F",  unit: "파운드",    exchange: "ICE" },
     cotton:    { symbol: "CT=F",  unit: "파운드",    exchange: "ICE" },

@@ -74,6 +74,7 @@ PRICE_IDS = {"wheat": ("PWHEAMTUSDM", 6), "corn": ("PMAIZMTUSDM", 9), "soybeans"
              "sugar": ("PSUGAISAUSDM", 10), "palm_oil": ("PPOILUSDM", 10),
              "coffee": ("PCOFFOTMUSDM", 10), "rice": ("PRICENPQUSDM", 1),
              "cotton": ("PCOTTINDUSDM", 8),
+             "soybean_meal": ("PSMEAUSDM", 10),
              # No free world rapeseed (seed) price; rapeseed oil tracks it
              # and the card says so.
              "canola": ("PROILUSDM", 7)}
@@ -86,6 +87,7 @@ CROPS = {
     "wheat": ("Wheat", "밀", {"winter_wheat", "spring_wheat", "wheat"}),
     "corn": ("Corn", "옥수수", {"corn", "corn_safrinha"}),
     "soybeans": ("Oilseed, Soybean", "대두", {"soy", "soybeans"}),
+    "soybean_meal": ("Meal, Soybean", "대두박", set()),
     "sugar": ("Sugar, Centrifugal", "설탕", {"sugarcane"}),
     "palm_oil": ("Oil, Palm", "팜유", set()),
     "coffee": ("Coffee, Green", "커피", {"coffee"}),
@@ -539,11 +541,12 @@ def release_of(df):
 
 
 # Commodities USDA does not revise every month: FAS publishes coffee in June
-# and December and citrus in January and July, so between those reports PSD
-# carries the same numbers and a month-on-month change reads as zero.
+# and December, and citrus only in January since 2025 (PSD has January and
+# July citrus updates through 2024, then January only), so between those
+# reports PSD carries the same numbers and a month-on-month change reads as zero.
 SEMIANNUAL_KO = {"coffee": "USDA 커피 전망은 6월·12월 반기 보고서에서만 바뀝니다",
-                 "orange": "USDA 오렌지 전망은 1월·7월 반기 보고서에서만 바뀝니다",
-                 "orange_juice": "USDA 오렌지주스 전망은 1월·7월 반기 보고서에서만 바뀝니다"}
+                 "orange": "USDA 오렌지 전망은 2025년부터 해마다 1월 보고서에서만 바뀝니다 (7월 보고서 중단)",
+                 "orange_juice": "USDA 오렌지주스 전망은 2025년부터 해마다 1월 보고서에서만 바뀝니다 (7월 보고서 중단)"}
 
 
 def crop_release(g, release):
