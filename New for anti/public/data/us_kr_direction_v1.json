@@ -1,11 +1,11 @@
 {
   "schema_version": "us-kr-direction-display-v1",
-  "status": "research_preopen_forecast",
-  "target_date": "2026-12-03",
-  "generated_at": "2026-12-02T21:35:33.699080+00:00",
-  "KR_source_date": "2026-12-02",
-  "US_source_date": "2026-12-02",
-  "forecast_cutoff_KST": "2026-12-03T08:30:00+09:00",
+  "status": "retrospective_replay",
+  "target_date": "2026-12-04",
+  "generated_at": "2026-12-04T04:19:58.559097+00:00",
+  "KR_source_date": "2026-12-03",
+  "US_source_date": "2026-12-03",
+  "forecast_cutoff_KST": "2026-12-04T08:30:00+09:00",
   "model_id": "115ddb42c8c8449b63c57c35fe7642d22f9af3f2fe84def467bebd30ed976d07",
   "trained_through": "2026-10-22",
   "research_only": true,
@@ -36,20 +36,20 @@
       "label_ko": "삼성전자",
       "scores": {
         "opening_up": {
-          "probability": 0.40293199091728304,
-          "score_0_100": 40.293199091728304,
-          "direction": "DOWN",
+          "probability": 0.600717067713303,
+          "score_0_100": 60.071706771330305,
+          "direction": "UP",
           "information_state": "model_score_with_calibration",
-          "up_probability": 0.40293199091728304,
-          "down_probability": 0.597068009082717
+          "up_probability": 0.600717067713303,
+          "down_probability": 0.399282932286697
         },
         "closing_up": {
-          "probability": 0.4085452437098957,
-          "score_0_100": 40.85452437098957,
-          "direction": "DOWN",
+          "probability": 0.5527958177362324,
+          "score_0_100": 55.27958177362324,
+          "direction": "UP",
           "information_state": "model_score_with_calibration",
-          "up_probability": 0.4085452437098957,
-          "down_probability": 0.5914547562901042
+          "up_probability": 0.5527958177362324,
+          "down_probability": 0.44720418226376757
         },
         "direction_persists": {
           "probability": 0.7575757558441847,
@@ -70,20 +70,20 @@
       "label_ko": "SK하이닉스",
       "scores": {
         "opening_up": {
-          "probability": 0.45086253568114276,
-          "score_0_100": 45.08625356811427,
-          "direction": "DOWN",
-          "information_state": "model_score_with_calibration",
-          "up_probability": 0.45086253568114276,
-          "down_probability": 0.5491374643188572
-        },
-        "closing_up": {
-          "probability": 0.5355624705010684,
-          "score_0_100": 53.55624705010684,
+          "probability": 0.7419862605055757,
+          "score_0_100": 74.19862605055756,
           "direction": "UP",
           "information_state": "model_score_with_calibration",
-          "up_probability": 0.5355624705010684,
-          "down_probability": 0.4644375294989316
+          "up_probability": 0.7419862605055757,
+          "down_probability": 0.2580137394944243
+        },
+        "closing_up": {
+          "probability": 0.6437721511139911,
+          "score_0_100": 64.37721511139911,
+          "direction": "UP",
+          "information_state": "model_score_with_calibration",
+          "up_probability": 0.6437721511139911,
+          "down_probability": 0.3562278488860089
         },
         "direction_persists": {
           "probability": 0.676767676965397,
@@ -104,20 +104,20 @@
       "label_ko": "KOSPI",
       "scores": {
         "opening_up": {
-          "probability": 0.490233363083414,
-          "score_0_100": 49.0233363083414,
+          "probability": 0.4652152219827108,
+          "score_0_100": 46.52152219827108,
           "direction": "DOWN",
           "information_state": "model_score_with_calibration",
-          "up_probability": 0.490233363083414,
-          "down_probability": 0.5097666369165861
+          "up_probability": 0.4652152219827108,
+          "down_probability": 0.5347847780172892
         },
         "closing_up": {
-          "probability": 0.5250479389596737,
-          "score_0_100": 52.504793895967374,
+          "probability": 0.6084569048244772,
+          "score_0_100": 60.84569048244772,
           "direction": "UP",
           "information_state": "model_score_with_calibration",
-          "up_probability": 0.5250479389596737,
-          "down_probability": 0.4749520610403263
+          "up_probability": 0.6084569048244772,
+          "down_probability": 0.39154309517552277
         },
         "direction_persists": {
           "probability": 0.7227723562163977,
@@ -126,8 +126,8 @@
           "information_state": "recent_base_rate_only"
         },
         "opening_extends": {
-          "probability": 0.5448776915469487,
-          "score_0_100": 54.48776915469487,
+          "probability": 0.5297829130705989,
+          "score_0_100": 52.97829130705989,
           "direction": "EXTEND",
           "information_state": "model_score_with_calibration"
         }
@@ -135,9 +135,11 @@
     }
   ],
   "refresh": {
-    "status": "research_preopen_forecast",
-    "checked_at": "2026-12-02T21:35:33.699080+00:00",
-    "reasons": []
+    "status": "retrospective_replay",
+    "checked_at": "2026-12-04T04:19:58.559097+00:00",
+    "reasons": [
+      "12/03 15007은 12/03 밤에 들어왔지만 Mac이 잠자기 상태여서 08:30 전 로컬 실행이 이뤄지지 않아 통합 전망이 비었음. 같은 동결 엔진을 나중에 재생한 값이며 사전 예측이 아님."
+    ]
   },
   "factors": {
     "options": {
@@ -150,9 +152,9 @@
         "put_mean5"
       ],
       "status": "available",
-      "as_of": "2026-12-02",
-      "expected_source_date": "2026-12-02",
-      "generated_at": "2026-12-02T21:35:34.198685+00:00",
+      "as_of": "2026-12-03",
+      "expected_source_date": "2026-12-03",
+      "generated_at": "2026-12-04T04:19:58.991951+00:00",
       "cards": [
         {
           "ticker": "KOSPI",
@@ -183,18 +185,18 @@
           "reason": null,
           "scores": {
             "opening_up": {
-              "probability": 0.4714095922945035,
-              "up_probability": 0.4714095922945035,
-              "down_probability": 0.5285904077054965,
-              "score_0_100": 47.14095922945035,
+              "probability": 0.47352484448638343,
+              "up_probability": 0.47352484448638343,
+              "down_probability": 0.5264751555136166,
+              "score_0_100": 47.35248444863834,
               "information_state": "model_score_with_calibration",
               "direction": "DOWN"
             },
             "closing_up": {
-              "probability": 0.4923751537951395,
-              "up_probability": 0.4923751537951395,
-              "down_probability": 0.5076248462048605,
-              "score_0_100": 49.23751537951395,
+              "probability": 0.48823364558610727,
+              "up_probability": 0.48823364558610727,
+              "down_probability": 0.5117663544138927,
+              "score_0_100": 48.82336455861073,
               "information_state": "model_score_with_calibration",
               "direction": "DOWN"
             }
@@ -214,10 +216,10 @@
               "direction": "REFERENCE_ONLY"
             },
             "closing_up": {
-              "probability": 0.5561671609831963,
-              "up_probability": 0.5561671609831963,
-              "down_probability": 0.4438328390168037,
-              "score_0_100": 55.61671609831963,
+              "probability": 0.5568657589304584,
+              "up_probability": 0.5568657589304584,
+              "down_probability": 0.4431342410695416,
+              "score_0_100": 55.68657589304584,
               "information_state": "model_score_with_calibration",
               "direction": "UP"
             }
@@ -337,8 +339,8 @@
       ],
       "status": "unavailable",
       "as_of": null,
-      "expected_source_date": "2026-12-02",
-      "generated_at": "2026-12-02T21:35:34.198685+00:00",
+      "expected_source_date": "2026-12-03",
+      "generated_at": "2026-12-04T04:19:58.991951+00:00",
       "cards": [
         {
           "ticker": "005930",
@@ -479,9 +481,9 @@
         "AMD_return1"
       ],
       "status": "available",
-      "as_of": "2026-12-02",
-      "expected_source_date": "2026-12-02",
-      "generated_at": "2026-12-02T21:33:45.743988+00:00",
+      "as_of": "2026-12-03",
+      "expected_source_date": "2026-12-03",
+      "generated_at": "2026-12-04T04:19:58.991951+00:00",
       "cards": [
         {
           "ticker": "KOSPI",
@@ -489,18 +491,18 @@
           "reason": null,
           "scores": {
             "opening_up": {
-              "probability": 0.48359516877146036,
-              "up_probability": 0.48359516877146036,
-              "down_probability": 0.5164048312285396,
-              "score_0_100": 48.359516877146035,
+              "probability": 0.6962859550949784,
+              "up_probability": 0.6962859550949784,
+              "down_probability": 0.30371404490502163,
+              "score_0_100": 69.62859550949784,
               "information_state": "model_score_with_calibration",
-              "direction": "DOWN"
+              "direction": "UP"
             },
             "closing_up": {
-              "probability": 0.5159671767305339,
-              "up_probability": 0.5159671767305339,
-              "down_probability": 0.48403282326946606,
-              "score_0_100": 51.59671767305339,
+              "probability": 0.6498746173441174,
+              "up_probability": 0.6498746173441174,
+              "down_probability": 0.35012538265588256,
+              "score_0_100": 64.98746173441174,
               "information_state": "model_score_with_calibration",
               "direction": "UP"
             }
@@ -512,18 +514,18 @@
           "reason": null,
           "scores": {
             "opening_up": {
-              "probability": 0.39956487804160407,
-              "up_probability": 0.39956487804160407,
-              "down_probability": 0.6004351219583959,
-              "score_0_100": 39.9564878041604,
+              "probability": 0.6846678334193578,
+              "up_probability": 0.6846678334193578,
+              "down_probability": 0.3153321665806422,
+              "score_0_100": 68.46678334193578,
               "information_state": "model_score_with_calibration",
-              "direction": "DOWN"
+              "direction": "UP"
             },
             "closing_up": {
-              "probability": 0.501019667243741,
-              "up_probability": 0.501019667243741,
-              "down_probability": 0.49898033275625897,
-              "score_0_100": 50.1019667243741,
+              "probability": 0.624152575631814,
+              "up_probability": 0.624152575631814,
+              "down_probability": 0.37584742436818597,
+              "score_0_100": 62.415257563181406,
               "information_state": "model_score_with_calibration",
               "direction": "UP"
             }
@@ -535,18 +537,18 @@
           "reason": null,
           "scores": {
             "opening_up": {
-              "probability": 0.40476568852853834,
-              "up_probability": 0.40476568852853834,
-              "down_probability": 0.5952343114714617,
-              "score_0_100": 40.47656885285383,
+              "probability": 0.7292732273447375,
+              "up_probability": 0.7292732273447375,
+              "down_probability": 0.27072677265526246,
+              "score_0_100": 72.92732273447375,
               "information_state": "model_score_with_calibration",
-              "direction": "DOWN"
+              "direction": "UP"
             },
             "closing_up": {
-              "probability": 0.5148707389392941,
-              "up_probability": 0.5148707389392941,
-              "down_probability": 0.48512926106070586,
-              "score_0_100": 51.48707389392941,
+              "probability": 0.6839988118761163,
+              "up_probability": 0.6839988118761163,
+              "down_probability": 0.31600118812388367,
+              "score_0_100": 68.39988118761163,
               "information_state": "model_score_with_calibration",
               "direction": "UP"
             }
@@ -657,5 +659,10 @@
         }
       }
     }
+  },
+  "last_available": {
+    "target_date": "2026-12-03",
+    "generated_at": "2026-12-02T21:35:33.699080+00:00",
+    "status": "research_preopen_forecast"
   }
 }
