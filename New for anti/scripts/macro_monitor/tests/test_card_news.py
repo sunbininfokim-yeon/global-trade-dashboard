@@ -51,3 +51,24 @@ class CardNews(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_korea_feeds_filters_and_keep():
+    from datetime import date as _d
+    from macro_monitor import card_news as cn
+    assert cn._date("202612021119") == "2026-12-02" and cn._date("2026-12-04 00:00") == "2026-12-04"
+    feeds = {"mods": [{"title": "2026년 11월 소비자물가동향", "url": "m1", "published_at": "2026-12-02"},
+                      {"title": "2026년 10월 온라인쇼핑동향", "url": "m2", "published_at": "2026-12-01"}],
+             "moef": [{"title": "'26.11월 소비자물가 동향", "url": "e1", "published_at": "2026-12-02"}]}
+    off = cn.official_for("cpi_yoy", feeds, [], cn.KR_CARDS)
+    assert [x["url"] for x in off] == ["m1", "e1"] and off[0]["source"] == "국가데이터처"
+    old = [{"title": "10월 수출입동향", "url": "t0", "source": "산업통상부", "published_at": "2026-11-01"}]
+    assert [x["url"] for x in cn.with_previous([], old)] == ["t0"]
+
+    def google(lang, q):
+        return [{"title": "미국 소비자물가 3% 상승", "url": "a", "source": "x", "published_at": "2026-12-02"},
+                {"title": "11월 소비자물가 2.4% 상승", "url": "b", "source": "x", "published_at": "2026-12-02"},
+                {"title": "Korea inflation eases", "url": "c", "source": "x", "published_at": "2026-12-02"},
+                {"title": "US inflation eases", "url": "d", "source": "x", "published_at": "2026-12-02"}]
+    got = {x["url"] for x in cn.press_for("cpi_yoy", google, _d(2026, 12, 4), cn.KR_CARDS, cn.kr_keep)}
+    assert got == {"b", "c"}

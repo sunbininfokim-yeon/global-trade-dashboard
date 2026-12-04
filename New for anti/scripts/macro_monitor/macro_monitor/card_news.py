@@ -13,6 +13,12 @@ Taiwan (TW_CARDS): the central bank's press-release RSS (cbc.gov.tw, filtered pe
 CIER's PMI release feed, and the exchange's report page as a link; press from the same Google News search with
 the headline required to name Taiwan.
 
+Korea (KR_CARDS): the Bank of Korea's monetary-policy and statistics-release RSS (bok.or.kr), Statistics Korea's
+press RSS (국가데이터처, mods.go.kr), the finance ministry's press RSS (mofe.go.kr) and the trade ministry's press
+RSS (motir.go.kr, which answers POST only -- the method its own RSS button uses), each filtered per card by a
+title pattern; FSS statistics (FISIS), ECOS and KRX as links. The FSC feed answers 503 to scripts and is left out.
+English press must name Korea; Korean press about another country (미국 CPI, 중국 수출...) is dropped.
+
 Written onto each card as `news_official` and `news_press` (lists of {title, url, source, published_at});
 macro.js mmNewsRail shows the official list with a toggle to the press list.
 """
@@ -34,7 +40,14 @@ FED = "https://www.federalreserve.gov/feeds/press_monetary.xml"
 BEA = "https://apps.bea.gov/rss/rss.xml"
 CBC_TW = "https://www.cbc.gov.tw/tw/rss-302-1.xml"
 CIER_PMI = "https://www.cier.edu.tw/eco_cat/pmi-ch/feed/"
-FEEDS = {"fed": FED, "bea": BEA, "cbc": CBC_TW, "cier": CIER_PMI}
+BOK_MPC = "https://www.bok.or.kr/portal/bbs/P0000559/news.rss?menuNo=200690"     # 통화정책방향, 의사록, 금융안정
+BOK_STATS = "https://www.bok.or.kr/portal/bbs/B0000501/news.rss?menuNo=201263"   # 경제통계 보도자료
+MODS = "https://mods.go.kr/board.es?mid=a10301010000&bid=a103010100&act=rss"     # 국가데이터처 보도자료
+MOEF = "https://mofe.go.kr/com/detailRssTagService.do?bbsId=MOSFBBS_000000000028"  # 재정경제부 보도·참고자료
+MOTIR = "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/rss"                  # 산업통상부 보도/해명 (POST)
+FEEDS = {"fed": FED, "bea": BEA, "cbc": CBC_TW, "cier": CIER_PMI,
+         "bok_mpc": BOK_MPC, "bok": BOK_STATS, "mods": MODS, "moef": MOEF, "motir": MOTIR}
+POST_FEEDS = {"motir"}
 TREASURY_STORE = Path(__file__).resolve().parents[1] / "config" / "ust_toolkit_feed_v1.json"
 GNEWS = "https://news.google.com/rss/search?q={q}&{loc}"
 LOC = {"en": "hl=en-US&gl=US&ceid=US:en", "ko": "hl=ko&gl=KR&ceid=KR:ko"}
@@ -71,6 +84,12 @@ LINKS = {
     "twse_bfi": ("대만증권거래소 3대 법인 매매 금액 — 최신", "https://www.twse.com.tw/zh/trading/foreign/bfi82u.html"),
     "twse_index": ("대만증권거래소 시장 거래 정보(가권) — 최신", "https://www.twse.com.tw/zh/trading/historical/fmtqik.html"),
     "cbc_stats": ("대만 중앙은행 통계 데이터베이스", "https://cpx.cbc.gov.tw/"),
+    "ecos": ("한국은행 경제통계시스템(ECOS)", "https://ecos.bok.or.kr/"),
+    "fisis": ("금융감독원 금융통계정보시스템(FISIS)", "https://fisis.fss.or.kr/"),
+    "krx": ("한국거래소 정보데이터시스템", "https://data.krx.co.kr/"),
+    "kr_debt": ("e-나라지표 국가채무 — 최신", "https://www.index.go.kr/unity/potal/main/EachDtlPageDetail.do?idx_cd=1106"),
+    "motir_press": ("산업통상부 보도자료(월초 수출입동향)", "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c"),
+    "ust_fx": ("미 재무부 환율보고서", "https://home.treasury.gov/policy-issues/international/exchange-rate-policies"),
 }
 
 BLS_LINKS = {
@@ -171,7 +190,74 @@ TW_CARDS: dict[str, tuple[tuple[str, ...], str, str, str]] = {
     "pmi_mfg_tw": (("cier",), "Taiwan manufacturing PMI", "대만 제조업 PMI", r"PMI|manufactur|factory|제조업"),
 }
 TW_MARK = re.compile(r"Taiwan|TAIEX|TWSE|TSMC|대만|타이완|臺灣|台灣", re.I)
-SOURCE_KO = {"fed": "연준", "bea": "BEA", "cbc": "대만 중앙은행", "cier": "중화경제연구원"}
+# Korea. "<feed>:<pattern>" keeps that feed's items whose title matches; a feed with no pattern keeps every item.
+_FISIS = ("link:fisis",)
+_RATE = r"bond|yield|국고채|국채|금리"
+_DELINQ = r"delinquen|연체"
+KR_CARDS: dict[str, tuple[tuple[str, ...], str, str, str]] = {
+    "bok_base_rate": (("bok_mpc:통화정책|금융통화위원회",), "Bank of Korea interest rate decision", "한국은행 기준금리 금통위", r"rate|Bank of Korea|BOK|기준금리|금통위"),
+    "us_kr_rate_gap": (("bok_mpc:통화정책|금융통화위원회",), "Korea US interest rate gap", "한미 금리차", r"rate|gap|금리차|금리"),
+    "bok_total_assets": (("bok_mpc:통화정책|금융안정|통화신용", "link:ecos"), "Bank of Korea liquidity supply", "한국은행 유동성 공급", r"liquidity|repo|유동성|RP|한은|한국은행"),
+    "m2_yoy": (("bok:통화 및 유동성",), "South Korea money supply", "광의통화 M2 통화량", r"M2|money|통화|유동성"),
+    "m2_vs_2019": (("bok:통화 및 유동성",), "South Korea money supply", "광의통화 M2 통화량", r"M2|money|통화|유동성"),
+    "household_credit": (("bok:가계신용|가계부채",), "South Korea household debt", "가계부채 가계대출", r"household|debt|loan|가계"),
+    "household_credit_yoy": (("bok:가계신용|가계부채",), "South Korea household debt", "가계부채 가계대출", r"household|debt|loan|가계"),
+    "bond_10y": (("bok_mpc:통화정책", "link:ecos"), "South Korea government bond yield", "국고채 10년 금리", _RATE),
+    "ktb_3y": (("bok_mpc:통화정책", "link:ecos"), "South Korea government bond yield", "국고채 3년 금리", _RATE),
+    "corp_spread_aa": (("bok:가중평균금리", "link:ecos"), "Korea corporate bond spreads", "회사채 스프레드", r"corporate bond|credit|spread|회사채|크레딧|스프레드"),
+    "cp_spread": (("bok:가중평균금리", "link:ecos"), "Korea commercial paper short-term funding", "CP 금리 단기자금시장", r"CP|commercial paper|단기자금|기업어음"),
+    "gdp": (("bok:국내총생산|국민소득",), "South Korea GDP growth", "한국 경제성장률 GDP", r"GDP|growth|성장"),
+    "gdp_yoy": (("bok:국내총생산|국민소득",), "South Korea GDP growth", "한국 경제성장률 GDP", r"GDP|growth|성장"),
+    "gdp_qoq": (("bok:국내총생산|국민소득",), "South Korea GDP growth", "한국 경제성장률 GDP", r"GDP|growth|성장"),
+    "cpi_yoy": (("mods:소비자물가", "moef:물가"), "South Korea inflation consumer prices", "소비자물가 상승률", r"inflation|consumer price|CPI|물가"),
+    "core_cpi_yoy": (("mods:소비자물가", "moef:물가"), "South Korea core inflation", "근원물가 소비자물가", r"inflation|consumer price|CPI|물가"),
+    "ip_yoy": (("mods:산업활동",), "South Korea industrial output", "산업활동동향 생산", r"industrial|output|production|산업활동|생산"),
+    "ccsi": (("bok:소비자동향",), "South Korea consumer sentiment", "소비자심리지수", r"consumer|sentiment|소비자심리|CCSI|심리"),
+    "bsi": (("bok:기업경기",), "South Korea business sentiment", "기업경기실사지수 BSI", r"business|sentiment|BSI|기업경기|기업심리|경기"),
+    "export_krw": (("motir:수출입|수출 동향|수출동향|ICT|무역수지", "link:motir_press"), "South Korea exports", "한국 수출입동향", r"export|trade|수출"),
+    "semi_export_krw": (("motir:반도체|ICT|수출입", "link:motir_press"), "South Korea chip exports semiconductors", "반도체 수출", r"chip|semiconductor|반도체"),
+    "current_account": (("bok:국제수지",), "South Korea current account surplus", "경상수지", r"current account|surplus|경상수지"),
+    "fx_reserves": (("moef:외환보유|외환시장|외환|환율", "link:ecos"), "South Korea foreign exchange reserves", "외환보유액", r"reserve|외환보유"),
+    "fx_intervention": (("moef:외환|외국환|환율",), "Korean won intervention", "외환당국 환율 시장안정", r"intervention|won|개입|외환당국|환율"),
+    "usdkrw": (("moef:외환|외국환|환율",), "Korean won dollar exchange rate", "원달러 환율", r"won|KRW|환율|원화"),
+    "us_fx_watch": (("link:ust_fx",), "Treasury currency report monitoring list Korea", "미 재무부 환율 관찰대상국", r"monitoring list|currency|관찰대상|환율보고서"),
+    "sovereign_cds_5y": ((), "South Korea CDS premium", "한국 CDS 프리미엄", r"CDS|credit default|부도"),
+    "sovereign_ratings": (("moef:신용등급",), "South Korea sovereign credit rating", "한국 국가신용등급", r"rating|신용등급"),
+    "sovereign_debt": (("moef:국가채무|재정|예산", "link:kr_debt"), "South Korea national debt fiscal", "국가채무 재정적자", r"debt|fiscal|deficit|국가채무|나랏빚|재정|적자"),
+    "sovereign_interest": (("moef:국고채|국채",), "South Korea government bond issuance", "국고채 발행 이자", r"interest|bond|이자|국채|국고채"),
+    "kospi": (("link:krx",), "KOSPI Seoul stocks", "코스피 지수", r"KOSPI|stock|shares|코스피|증시"),
+    "kosdaq": (("link:krx",), "KOSDAQ", "코스닥 지수", r"KOSDAQ|코스닥"),
+    "foreign_equity_kr": (("link:krx",), "foreign investors Korean stocks", "외국인 순매수 코스피", r"foreign|외국인"),
+    "vkospi": (("link:krx",), "VKOSPI volatility Korea", "VKOSPI 변동성", r"VKOSPI|volatil|변동성|공포"),
+    "electricity_generation": ((), "South Korea electricity demand power", "전력 수요 발전량", r"electric|power|전력|발전"),
+    "pf_loan_balance": (_FISIS, "Korea real estate project financing PF", "부동산 PF 대출", r"PF|project financ|부동산"),
+    "pf_delinquency": (_FISIS, "Korea real estate project financing PF loans", "부동산 PF 연체율", r"PF|project financ|부동산"),
+    "npl_ratio": (_FISIS, "Korea banks bad loans", "은행 부실채권비율", r"NPL|bad loan|non-performing|부실채권|고정이하"),
+    "npl_amount": (_FISIS, "Korea banks bad loans", "은행 부실채권", r"NPL|bad loan|non-performing|부실채권|고정이하"),
+    "loss_absorption": (_FISIS, "Korea banks loan loss reserves", "은행 대손충당금", r"provision|reserve|loss|충당금|부실"),
+    "delinq_all": (_FISIS, "Korea bank loan delinquency", "은행 대출 연체율", _DELINQ),
+    "early_delinq": (_FISIS, "Korea bank loan delinquency", "은행 신규연체율", _DELINQ),
+    "delinq_monthly": (_FISIS, "Korea bank loan delinquency", "은행 대출 연체율", _DELINQ),
+    "sb_delinq": (_FISIS, "Korea savings banks delinquency", "저축은행 연체율", r"savings bank|저축은행"),
+    "card_delinq": (_FISIS, "Korea credit card delinquency", "카드사 연체율", r"card|카드"),
+    "capital_delinq": (_FISIS, "Korea capital companies delinquency", "캐피탈 연체율", r"capital|캐피탈|여전사"),
+    "kr_corporate_credit_risk": (("link:fisis",), "Korea corporate restructuring credit risk", "기업 신용위험평가 구조조정", r"credit risk|restructur|신용위험|구조조정|부실징후"),
+}
+KR_MARK_EN = re.compile(r"Korea|Seoul|KOSPI|KOSDAQ|\bBOK\b|\bwon\b", re.I)
+KR_MARK_KO = re.compile(r"한국|국내|韓|한은|우리나라|코스피|코스닥|원화|원/달러|원·달러|원달러|정부|금통위|기재부|재경부|금감원|금융위")
+FOREIGN_KO = re.compile(r"미국|美|중국|中|일본|日|유로|대만|독일|영국|프랑스|인도|베트남|필리핀|태국|인니|인도네시아|호주|캐나다|러시아|브라질|멕시코|튀르키예|연준|\bFed\b|\bU\.?S\.?\b|America|China|Japan|Euro", re.I)
+KR_FOREIGN_OK = {"us_kr_rate_gap", "us_fx_watch"}
+
+
+def kr_keep(card: str, lang: str, title: str) -> bool:
+    """English headlines must name Korea; Korean ones must not be about another country unless they also name Korea."""
+    if lang == "en":
+        return bool(KR_MARK_EN.search(title))
+    return card in KR_FOREIGN_OK or bool(KR_MARK_KO.search(title)) or not FOREIGN_KO.search(title)
+
+
+SOURCE_KO = {"fed": "연준", "bea": "BEA", "cbc": "대만 중앙은행", "cier": "중화경제연구원",
+             "bok_mpc": "한국은행", "bok": "한국은행", "mods": "국가데이터처", "moef": "재정경제부", "motir": "산업통상부"}
 
 # Subjects every country has: the headline must also say it is about the US.
 GENERIC = {"cpi_yoy", "core_cpi_yoy", "gdp", "gdpnow", "pce_yoy", "core_pce_yoy", "nfp", "unemployment",
@@ -184,8 +270,9 @@ US_MARK = re.compile(r"\bU\.?S\.?\b|\bUS\b|America|\bFed\b|Federal Reserve|\bBLS
 EXCLUDE = re.compile(r"bitcoin|crypto|\bcoin\b|token|비트코인|코인|horoscope|lottery", re.I)
 
 
-def _curl(url: str, timeout: int = 30) -> str:
-    proc = subprocess.run(["curl", "-sS", "-L", "-m", str(timeout), "-A", "Mozilla/5.0", url], capture_output=True, check=False)
+def _curl(url: str, timeout: int = 30, post: bool = False) -> str:
+    proc = subprocess.run(["curl", "-sS", "-L", "-m", str(timeout), "-A", "Mozilla/5.0", *(["-X", "POST"] if post else []), url],
+                          capture_output=True, check=False)
     if proc.returncode != 0 or not proc.stdout:
         raise RuntimeError(f"{url}: curl rc={proc.returncode}")
     return proc.stdout.decode("utf-8", "replace")
@@ -197,10 +284,13 @@ def _field(item: str, tag: str) -> str:
 
 
 def _date(pub: str) -> str | None:
+    """RFC 822 dates, and the plain forms Korean feeds use: '2026-12-04 00:00', '2026-12-04', '202612021119'."""
     try:
         return parsedate_to_datetime(pub).date().isoformat()
     except (TypeError, ValueError):
-        return None
+        pass
+    m = re.match(r"\s*(\d{4})-?(\d{2})-?(\d{2})", pub or "")
+    return f"{m.group(1)}-{m.group(2)}-{m.group(3)}" if m else None
 
 
 def parse_rss(xml: str, source: str) -> list[dict[str, Any]]:
@@ -224,13 +314,9 @@ def official_for(card: str, feeds: dict[str, list[dict[str, Any]]], treasury: li
     out: list[dict[str, Any]] = []
     for src in (cards or CARDS)[card][0]:
         kind, _, arg = src.partition(":")
-        if kind == "cbc":
-            rx = re.compile(arg)
-            out += [{**x, "source": SOURCE_KO["cbc"]} for x in feeds.get("cbc", []) if rx.search(x["title"])]
-        elif kind == "cier":
-            out += [{**x, "source": SOURCE_KO["cier"]} for x in feeds.get("cier", [])]
-        elif kind == "fed":
-            out += [{**x, "source": "연준"} for x in feeds.get("fed", [])]
+        if kind in SOURCE_KO and kind != "bea":       # a feed, filtered by title when the source names a pattern
+            rx = re.compile(arg) if arg else None
+            out += [{**x, "source": SOURCE_KO[kind]} for x in feeds.get(kind, []) if not rx or rx.search(x["title"])]
         elif kind == "bea":
             rx = re.compile(arg)
             out += [{**x, "source": "BEA"} for x in feeds.get("bea", []) if x.get("name") and rx.search(x["name"])]
@@ -249,13 +335,26 @@ def official_for(card: str, feeds: dict[str, list[dict[str, Any]]], treasury: li
     return [{k: v for k, v in x.items() if k != "name"} for x in static + dated][:KEEP_OFFICIAL]
 
 
+def with_previous(new: list[dict[str, Any]], old: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
+    """Keep a card's earlier dated items: the Korean ministries' feeds hold only ~10 posts, so a monthly release
+    (수출입동향, 산업활동동향) would leave the feed -- and the card -- within days. Newest first, capped as usual."""
+    static = [x for x in new if not x.get("published_at")]
+    dated = {x["url"]: x for x in (old or []) if x.get("published_at")}
+    dated.update({x["url"]: x for x in new if x.get("published_at")})
+    keep = sorted(dated.values(), key=lambda x: x["published_at"], reverse=True)[:max(KEEP_OFFICIAL - len(static), 0)]
+    return static + keep
+
+
 def _norm(t: str) -> str:
     return re.sub(r"[\W_]+", "", t).lower()[:40]
 
 
 def press_for(card: str, google: Callable[[str, str], list[dict[str, Any]]], today: date,
-              cards: dict | None = None, mark: re.Pattern | None = None) -> list[dict[str, Any]]:
-    """mark: a pattern every headline must match (Taiwan's cards); otherwise US_MARK for the GENERIC cards."""
+              cards: dict | None = None, mark: re.Pattern | Callable[[str, str, str], bool] | None = None
+              ) -> list[dict[str, Any]]:
+    """mark: a pattern every headline must match (Taiwan's cards), or a test (card, lang, title) -> keep (Korea's);
+    with none, US_MARK for the GENERIC cards."""
+    test = mark if callable(mark) and not isinstance(mark, re.Pattern) else None
     _, en, ko, need = (cards or CARDS)[card]
     rx = re.compile(need, re.I)
     cutoff = (today - timedelta(days=PRESS_DAYS)).isoformat()
@@ -266,7 +365,8 @@ def press_for(card: str, google: Callable[[str, str], list[dict[str, Any]]], tod
             k = _norm(x["title"])
             if (k in seen or kept >= KEEP_PRESS // 2 + 1 or not rx.search(x["title"]) or EXCLUDE.search(x["title"])
                     or (mark is None and card in GENERIC and not US_MARK.search(x["title"]))
-                    or (mark is not None and not mark.search(x["title"])) or (x.get("published_at") or "") < cutoff):
+                    or (test is not None and not test(card, lang, x["title"]))
+                    or (isinstance(mark, re.Pattern) and not mark.search(x["title"])) or (x.get("published_at") or "") < cutoff):
                 continue
             seen.add(k)
             picked.append({k2: v for k2, v in x.items() if k2 != "name"} | {"lang": lang})
@@ -278,7 +378,7 @@ def fetch_feeds(keys: tuple[str, ...] = ("fed", "bea")) -> tuple[dict[str, list[
     feeds, errors = {}, []
     for key, url in ((k, FEEDS[k]) for k in keys):
         try:
-            feeds[key] = parse_rss(_curl(url), key)
+            feeds[key] = parse_rss(_curl(url, post=key in POST_FEEDS), key)
         except Exception as exc:  # noqa: BLE001
             errors.append(f"{key}: {exc}")
     return feeds, errors
