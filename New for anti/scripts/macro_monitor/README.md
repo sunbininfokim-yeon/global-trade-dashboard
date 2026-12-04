@@ -122,12 +122,14 @@ python3 -B refresh_us_cpi_watch.py --out ../../public/data/us_cpi_watch_v1.json
 `public/data/us_cpi_internal_watch_v1.json`의 `monthly_focus`를 갱신한다.
 새 일정, 신규 API 키, 별도 게시 파일이 필요 없다. 상위·하위 3위와 독립적인 관측 영역이다.
 
-- `groups[]`는 `grocery`, `restaurants`, `services`. `rows[].parent_item_id`는 계층
+- `groups[]`는 `grocery`, `restaurants`, `services`, `nonfood_goods`. 비식품 상품에는 의류·가구/침구·처방약이 있다.
+  쇠고기·돼지고기·닭고기·계란·치즈의 월간 값은 BLS 소매 지수로, USDA 주간 도매 변동과 별도다.
+  `rows[].parent_item_id`는 계층
   표시용이고 일부 하위 항목만 있으므로 합산하지 않는다. `headline_only`는 근원 CPI에서 숨긴다.
 - 월간 관측에는 빵·시리얼·생선 및 해산물·우유·커피와 의사 진료·병원 서비스·병원 외래를 포함한다.
   병원 외래는 병원 서비스의 하위 항목이다. BLS 발표 실측이며 도매 원가나 CMS 수가가 아니다.
-- 전월비는 BLS 계절조정(SA)을 기본으로 한다. 외식, 빵·시리얼·생선 및 해산물·우유, 의사 진료·병원·병원 외래는
-  비계절조정(NSA) 전월비로 표시하고 `positive_sa_spike`는 항상 null이다.
+- 전월비는 BLS 공식 발표표처럼 계절조정(SA)을 기본으로 한다.
+  외식·빵·쌀·가구 및 침구·처방약 등 비계절조정(NSA) 행의 `positive_sa_spike`는 항상 null이다.
   전년비는 별도의 정확히 일치하는 NSA BLS 계열에서 계산한다. 비교월이 미공표면 null이다.
 - Claude UI 연결: CPI 카드의 기준월이 `monthly_focus.reference_period`와 같은 경우만
   표시한다. 행별 `mom_adjustment`가 NSA이면 배지를 붙이고, 가중치·기여도는 기존 분해 데이터와 분리한다.
