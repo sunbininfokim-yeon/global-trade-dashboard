@@ -1,4 +1,4 @@
-# TEMPORARY (removed before merge): print the shape of two Naver sources.
+# TEMPORARY (removed before merge): print the shape of two Naver sources (2).
 name: Probe sources (temporary)
 on:
   push:
@@ -10,11 +10,21 @@ jobs:
     steps:
       - run: |
           UA='Mozilla/5.0'
-          echo "== marketValue API"
-          curl -s -m 30 -A "$UA" 'https://m.stock.naver.com/api/stocks/marketValue/KOSPI?page=1&pageSize=3' | head -c 2500; echo
-          echo "== sise_market_sum"
-          curl -s -m 30 -A "$UA" 'https://finance.naver.com/sise/sise_market_sum.naver?sosok=0&page=1' | iconv -f euc-kr -t utf-8 | grep -n 'type_2\|<th\|class="number"\|code=' | head -40
+          echo "== marketValue p1 size100"
+          curl -s -m 30 -A "$UA" 'https://m.stock.naver.com/api/stocks/marketValue/KOSPI?page=1&pageSize=100' | python3 -c "
+          import json,sys,collections
+          d=json.load(sys.stdin); s=d['stocks']
+          print('keys',[k for k in d if k!='stocks'], {k:d[k] for k in d if k!='stocks'})
+          print('n',len(s), collections.Counter(x.get('stockEndType') for x in s))
+          for x in s[:3]+s[-3:]: print(x['itemCode'],x['stockName'],x.get('stockEndType'),x['marketValueRaw'])
+          print([ (x['itemCode'],x['stockName']) for x in s if x.get('stockEndType')!='stock'][:10])"
           echo "== sise_deposit"
-          curl -s -m 30 -A "$UA" 'https://finance.naver.com/sise/sise_deposit.naver' | iconv -f euc-kr -t utf-8 | sed -n '/<table/,/<\/table>/p' | head -120
-          echo "== kofia"
-          curl -s -m 20 -o /dev/null -w "%{http_code}\n" https://freesis.kofia.or.kr/stat/FreeSIS.do || echo "kofia unreachable"
+          curl -s -m 30 -A "$UA" -o dep.html 'https://finance.naver.com/sise/sise_deposit.naver'; ls -la dep.html; file dep.html
+          python3 - <<'PY'
+          raw=open('dep.html','rb').read()
+          for enc in ('euc-kr','cp949','utf-8'):
+              try: t=raw.decode(enc); print('enc',enc); break
+              except Exception: pass
+          import re
+          i=t.find('<table'); print(t[i:i+3500])
+          PY
