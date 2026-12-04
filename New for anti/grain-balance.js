@@ -168,6 +168,40 @@
             <div class="stock-note" style="margin-top:4px;">${esc(k.source_ko)} · 한 나라 안의 산지는 같은 비중으로 봅니다 · 과거 기록과 맞지 않은 판정(참고)은 비중에서 뺍니다</div>`;
     }
 
+    // Soybean meal: whether the big exporters' soybean crops move their meal
+    // exports (checked on 15 seasons of USDA history), and what this
+    // season's crop calls imply.
+    function mealLinkHtml(m) {
+        if (!m?.exporters?.length) return '';
+        const sgn = (v) => `${v >= 0 ? '+' : ''}${v}%`;
+        const rows = m.exporters.map((e) => {
+            const h = e.history;
+            const crop = [
+                e.monitor ? `작황 모니터 ${esc(e.monitor.regions.join('·'))} 단수 평년 대비 ${sgn(e.monitor.pct)} (${e.monitor.season}년 수확)` : '',
+                e.usda_change_pct != null ? `USDA 대두 생산 전년 대비 ${sgn(e.usda_change_pct)}` : '',
+            ].filter(Boolean).join(' · ');
+            const right = e.implied_meal_exports_pct != null
+                ? `대두박 수출 ${pct(e.implied_meal_exports_pct)}`
+                : '<span class="stock-note">작황 영향 약함</span>';
+            const why = h
+                ? (e.linked
+                    ? `${h.years[0]}~${h.years[1]} 대두 생산이 1% 변하면 대두박 수출 ${h.slope}% (상관 ${h.r})`
+                    : `${h.years[0]}~${h.years[1]} 대두 생산과 대두박 수출 상관 ${h.r} · 콩을 그대로 수출하는 비중이 커서 작황이 대두박 수출로 이어지지 않음`)
+                : '';
+            return `<div class="gb-line"><span>${esc(e.country_ko)} <span class="stock-note">세계 대두박 수출의 ${e.share_pct}%</span></span><span>${right}</span></div>
+                ${crop ? `<div class="stock-note">${crop}</div>` : ''}
+                ${why ? `<div class="stock-note" style="color:#94a3b8;">${why}</div>` : ''}`;
+        }).join('');
+        const pc = m.price_check;
+        const price = pc && pc.short_mean_pct != null
+            ? `가격: 아르헨 대두 흉작 ${pc.short_years.length}개 해의 다음 12개월 대두박 국제가격(IMF) 평균 ${sgn(pc.short_mean_pct)}, 다른 해 ${sgn(pc.other_mean_pct)} · 상관이 ${pc.r}로 약해 가격 전망에는 쓰지 않습니다.`
+            : '';
+        return `<details class="gb-fold" open><summary><span class="trade-rank-group-head" style="margin:0;">대두 작황 → 대두박 공급 (주요 수출국)</span><span class="chev">▸</span></summary>
+            ${rows}
+            <div class="gb-line"><span>세계 대두박 수출 영향 (연결된 나라만)</span><span>${pct(m.world_implied_pct)}</span></div>
+            <div class="stock-note" style="margin-top:4px;">작황 모니터 예측이 있으면 그 값을, 없으면 USDA 값을 씁니다 · 단수만 예측하고 면적은 반영하지 않습니다. ${price}</div></details>`;
+    }
+
     function cardHtml(c) {
         const cur = c.current;
         const weather = c.risks.filter((r) => r.kind === 'weather');
@@ -187,6 +221,7 @@
                 <div class="stock-note">생육 중인 산지 날씨 판정: 불리 ${t.unfavorable ?? 0} · 보통 ${t.neutral ?? 0} · 유리 ${t.favorable ?? 0}</div>
             </details>` : '<div class="stock-note" style="margin-top:10px;">주요 리스크: 눈에 띄는 것 없음</div>'}
             ${revisionHtml(c.revision, cur, c.release)}
+            ${mealLinkHtml(c.meal_link)}
             ${priceCheckHtml(c.price_check)}
             ${igcHtml(c.igc)}
             ${koreaSourcesHtml(c.korea_sources)}
