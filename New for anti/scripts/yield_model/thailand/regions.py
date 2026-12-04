@@ -186,9 +186,9 @@ RICE_WET = RegionCrop(
     core=["onset_delay", "sm_mid", "dry_spell_mid", "oni_season",
           "flood_days_harvest", "precip_wet"],
     caveat=(
-        "FAOSTAT national rice mixes wet+dry seasons and basins outside "
-        "Chao Phraya. Onset/flood features follow Prabnakorn/Limsakul ENSO "
-        "rainfall literature, not OAE wet-only provincial yields."),
+        "Labels: OAE wet-season (ข้าวนาปี) yield, area-weighted over the 7 "
+        "central-plain provinces under the weather points (oae_labels.py). "
+        "Mostly irrigated, so weather moves yield little; still trend-only."),
     non_weather_drivers=(
         "Variety turnover, fertiliser, and irrigation expansion outside the "
         "strict rainfed Isan share."),
@@ -272,9 +272,10 @@ RICE_OFF = RegionCrop(
           "upstream_wet_precip"],
     caveat=(
         "CRITICAL: dam_recharge_proxy ≠ RID Nov-1 Bhumibol+Sirikit storage. "
-        "Policy planting bans act on AREA more than yield; FAOSTAT national "
-        "rice mixes seasons. Do not claim irrigation-allocation skill until "
-        "Thaiwater/RID series is wired."),
+        "Labels: OAE dry-season (ข้าวนาปรัง) yield over Ayutthaya/Suphan Buri/"
+        "Nakhon Sawan/Chainat. Policy planting bans act on AREA more than "
+        "yield. Do not claim irrigation-allocation skill until Thaiwater/RID "
+        "series is wired."),
     non_weather_drivers=(
         "RID/ONWR dry-season planting permits, municipal/industrial water "
         "priority, and farm-gate rice price."),
