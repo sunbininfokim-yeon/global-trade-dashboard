@@ -85,3 +85,24 @@ def test_fed_noise_and_speech_cap():
     urls = [x["url"] for x in got]
     assert "d" not in urls and "s" in urls
     assert sum(x["source"] == "연준 연설" for x in got) == 2
+
+
+def test_gb_jp_cn_cover_and_filter():
+    atom = ('<feed><entry><updated>2026-12-03T11:02:03Z</updated><link rel="alternate" href="https://gov.uk/x"/>'
+            '<title>Autumn Budget 2026</title></entry></feed>')
+    assert cn.parse_rss(atom, "hmt") == [{"title": "Autumn Budget 2026", "url": "https://gov.uk/x", "source": "hmt",
+                                          "published_at": "2026-12-03", "name": None}]
+    feeds = {"mof_jp": [{"title": "Treasury Discount Bills to Be Auctioned on December 11, 2026", "url": "a", "published_at": "2026-12-04"},
+                        {"title": "Auction Result of 10-Year JGBs on December 3, 2026", "url": "b", "published_at": "2026-12-03"}],
+             "boj": [], "nbs": [{"title": "2026年10月份居民消费价格同比上涨0.7%", "url": "c", "published_at": "2026-11-09"}]}
+    assert [x["url"] for x in cn.official_for("bond_30y", feeds, [], cn.JP_CARDS)] == ["b"]
+    assert [x["url"] for x in cn.official_for("cpi_yoy", feeds, [], cn.CN_CARDS)] == ["c"]
+    assert cn.GB_MARK.search("Gilt yields jump after Budget") and not cn.GB_MARK.search("US yields jump")
+    assert cn.JP_MARK.search("엔화 약세") and cn.CN_MARK.search("위안화 강세") and not cn.CN_MARK.search("Taiwan dollar")
+
+
+def test_kept_items_follow_current_sources():
+    fomc = {"title": "Federal Reserve issues FOMC statement", "url": "f", "source": "연준", "published_at": "2026-10-28"}
+    bok = {"title": "통화정책방향(2026.10.22)", "url": "b", "source": "한국은행", "published_at": "2026-10-22"}
+    got = cn.with_previous([], [fomc, bok], lambda x: cn.admits("us_kr_rate_gap", x, cn.KR_CARDS))
+    assert [x["url"] for x in got] == ["b"]

@@ -31,6 +31,12 @@ WIKI_NAMES: dict[str, list[str]] = {
     "KAZ": ["Kazakhstan"],
     "RUS": ["Russia"],
     "IDN": ["Indonesia"],
+    "DEU": ["Germany"],
+    "FRA": ["France"],
+    "ITA": ["Italy"],
+    "ESP": ["Spain"],
+    "SWE": ["Sweden"],
+    "POL": ["Poland"],
     # Eurozone pack: Germany as core AAA anchor (not a true EZ sovereign)
     "EMU": ["Germany"],
 }
