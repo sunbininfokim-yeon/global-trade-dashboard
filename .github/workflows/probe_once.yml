@@ -1,4 +1,4 @@
-# TEMPORARY (removed before merge): print the shape of two Naver sources (2).
+# TEMPORARY (removed before merge): real-source check of kospi_listing (3).
 name: Probe sources (temporary)
 on:
   push:
@@ -7,24 +7,23 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: New for anti/scripts/market_microstructure
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q -r requirements-ci.txt
       - run: |
-          UA='Mozilla/5.0'
-          echo "== marketValue p1 size100"
-          curl -s -m 30 -A "$UA" 'https://m.stock.naver.com/api/stocks/marketValue/KOSPI?page=1&pageSize=100' | python3 -c "
-          import json,sys,collections
-          d=json.load(sys.stdin); s=d['stocks']
-          print('keys',[k for k in d if k!='stocks'], {k:d[k] for k in d if k!='stocks'})
-          print('n',len(s), collections.Counter(x.get('stockEndType') for x in s))
-          for x in s[:3]+s[-3:]: print(x['itemCode'],x['stockName'],x.get('stockEndType'),x['marketValueRaw'])
-          print([ (x['itemCode'],x['stockName']) for x in s if x.get('stockEndType')!='stock'][:10])"
-          echo "== sise_deposit"
-          curl -s -m 30 -A "$UA" -o dep.html 'https://finance.naver.com/sise/sise_deposit.naver'; ls -la dep.html; file dep.html
-          python3 - <<'PY'
-          raw=open('dep.html','rb').read()
-          for enc in ('euc-kr','cp949','utf-8'):
-              try: t=raw.decode(enc); print('enc',enc); break
-              except Exception: pass
-          import re
-          i=t.find('<table'); print(t[i:i+3500])
+          python - <<'PY'
+          from market_microstructure.kospi_listing import kospi_listing
+          from market_microstructure.investor_price_levels import _kospi_common_listing, default_kospi_universe
+          a = kospi_listing(min_rows=100); print('min100', a.attrs.get('source'), len(a))
+          f = kospi_listing(full=True); print('full', f.attrs.get('source'), len(f), 'total_cap_jo', round(f['Marcap'].sum()/1e12))
+          c = _kospi_common_listing(minimum_n=100); print('common', c.attrs.get('source'), len(c))
+          print(default_kospi_universe(top_n=10, listing=c))
+          from market_microstructure.conc_history import _listing_kospi
+          print('conc rows', len(_listing_kospi()))
           PY
