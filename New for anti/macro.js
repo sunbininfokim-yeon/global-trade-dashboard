@@ -2586,11 +2586,6 @@ const mmBuybackSecsView = (ind) => {
 const mmBuybackRail = (ind) => {
     const b = ind.buybacks || {};
     const q = b.quarter, cal = b.calendar;
-    const link = (it, meta) => `
-        <a class="mm-news-item" href="${finEsc(it.url)}" target="_blank" rel="noopener noreferrer">
-            <span class="mm-news-title">${finEsc(it.title)}</span>
-            ${meta ? `<span class="mm-news-meta">${meta}</span>` : ''}
-        </a>`;
     const quarter = q && (q.items || []).some((i) => Number.isFinite(i.ceiling_bn)) ? `
         <p class="mm-news-head">이번 분기 한도 사용 <span class="mm-bb-sub">${finEsc(q.start)} ~ ${finEsc(q.end)}</span></p>
         ${q.items.filter((i) => Number.isFinite(i.ceiling_bn)).map((i) => `
@@ -2605,16 +2600,14 @@ const mmBuybackRail = (ind) => {
             <tr><td>${finEsc(o.date.slice(5))}</td><td>${finEsc(`${o.security_type_ko === '물가연동' ? '물가연동 ' : ''}${o.bucket_ko}`)}</td>
                 <td>$${mmFmt(o.max_bn, o.max_bn < 1 ? 2 : 1)}B</td></tr>`).join('')}</tbody></table>
         ${cal.pdf ? `<p class="mm-news-foot"><a href="${finEsc(cal.pdf)}" target="_blank" rel="noopener noreferrer">전체 일정(PDF)</a> · ${cal.upcoming.length}회 남음</p>` : ''}` : '';
-    const official = (b.official || []).length ? `
-        <p class="mm-news-head">재무부 공식 발표</p>
-        ${b.official.map((o) => link(o, o.date ? finEsc(o.date) : '재무부')).join('')}` : '';
-    const news = (b.news || []).length ? `
-        <p class="mm-news-head">관련 뉴스</p>
-        ${b.news.map((n) => link(n, `${finEsc(n.source || '')}${n.published_at ? ` · ${finEsc(n.published_at)}` : ''}`)).join('')}` : '';
-    if (!quarter && !upcoming && !official && !news) return mmNewsRail(ind);
+    const official = (b.official || []).map((o) => ({ ...o, source: '재무부', published_at: o.date }));
+    const press = b.news || [];
+    const news = official.length || press.length ? `
+        <p class="mm-news-head">관련 뉴스</p>${mmNewsToggle(official, press, '재무부 발표가 없습니다.', '관련 기사가 없습니다.')}` : '';
+    if (!quarter && !upcoming && !news) return mmNewsRail(ind);
     return `
     <aside class="mm-news mm-bb-rail">
-        ${quarter}${upcoming}${official}${news}
+        ${quarter}${upcoming}${news}
         <p class="mm-news-foot">뉴스는 Google 뉴스 검색(제목·매체·날짜만) · 투자 권유 아님</p>
     </aside>`;
 };
@@ -3166,24 +3159,30 @@ const mmDurationBlock = (r) => {
 
 // Official releases first (wire_card_news.py: Fed, BEA, Treasury, BLS links), press articles behind a
 // toggle (free Google News RSS). The toggle is two radio buttons and CSS -- no handler, survives re-render.
+// One toggle for every RSS rail: 기관 (the issuing institution's own releases) vs 뉴스 (press). Two radio
+// buttons and CSS -- no handler, survives re-render. Institutions open first when they have anything.
+const mmNewsToggle = (official, press, emptyOff = '이 지표의 기관 발표 피드가 없습니다.', emptyPress = '최근 45일 관련 기사가 없습니다.') => {
+    const n = ++MM_NEWS_SEQ;
+    const first = official.length ? 'off' : 'press';
+    return `
+        <div class="mm-news-tabs">
+            <input type="radio" class="mm-nt-off" id="mm-nt-off-${n}" name="mm-nt-${n}" ${first === 'off' ? 'checked' : ''}>
+            <label for="mm-nt-off-${n}">기관 발표 ${official.length}</label>
+            <input type="radio" class="mm-nt-press" id="mm-nt-press-${n}" name="mm-nt-${n}" ${first === 'press' ? 'checked' : ''}>
+            <label for="mm-nt-press-${n}">뉴스 ${press.length}</label>
+            <div class="mm-news-list mm-news-off">${official.length ? mmNewsItems(official) : `<p class="mm-news-empty">${emptyOff}</p>`}</div>
+            <div class="mm-news-list mm-news-press">${press.length ? mmNewsItems(press) : `<p class="mm-news-empty">${emptyPress}</p>`}</div>
+        </div>`;
+};
+
 const mmNewsRail = (ind) => {
     const official = Array.isArray(ind.news_official) ? ind.news_official : [];
     const press = [...(Array.isArray(ind.news_press) ? ind.news_press : []), ...(Array.isArray(ind.news) ? ind.news : [])];
     if (official.length || press.length) {
-        const n = ++MM_NEWS_SEQ;
-        const first = official.length ? 'off' : 'press';
         return `
     <aside class="mm-news">${mmDurationBlock(ind.duration_rail)}${mmCpiWatchRail(ind)}
-        <p class="mm-news-head">관련 뉴스</p>
-        <div class="mm-news-tabs">
-            <input type="radio" class="mm-nt-off" id="mm-nt-off-${n}" name="mm-nt-${n}" ${first === 'off' ? 'checked' : ''}>
-            <label for="mm-nt-off-${n}">공식 발표 ${official.length}</label>
-            <input type="radio" class="mm-nt-press" id="mm-nt-press-${n}" name="mm-nt-${n}" ${first === 'press' ? 'checked' : ''}>
-            <label for="mm-nt-press-${n}">언론 기사 ${press.length}</label>
-            <div class="mm-news-list mm-news-off">${official.length ? mmNewsItems(official) : '<p class="mm-news-empty">이 지표의 공식 발표 피드가 없습니다.</p>'}</div>
-            <div class="mm-news-list mm-news-press">${press.length ? mmNewsItems(press) : '<p class="mm-news-empty">최근 45일 관련 기사가 없습니다.</p>'}</div>
-        </div>
-        <p class="mm-news-foot">공식 발표 = 지표를 내는 기관의 원문(피드가 없는 곳은 최신 발표 링크) · 언론 기사 = Google 뉴스(무료) · 투자 권유 아님</p>
+        <p class="mm-news-head">관련 뉴스</p>${mmNewsToggle(official, press)}
+        <p class="mm-news-foot">기관 발표 = 지표를 내는 기관의 원문(피드가 없는 곳은 최신 발표 링크) · 언론 기사 = Google 뉴스(무료) · 투자 권유 아님</p>
     </aside>`;
     }
     return `

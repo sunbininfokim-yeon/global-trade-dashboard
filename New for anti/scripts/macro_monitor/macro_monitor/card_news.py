@@ -37,6 +37,8 @@ from typing import Any, Callable
 from urllib.parse import quote
 
 FED = "https://www.federalreserve.gov/feeds/press_monetary.xml"
+FED_SPEECH = "https://www.federalreserve.gov/feeds/speeches.xml"
+FED_TESTIMONY = "https://www.federalreserve.gov/feeds/testimony.xml"
 BEA = "https://apps.bea.gov/rss/rss.xml"
 CBC_TW = "https://www.cbc.gov.tw/tw/rss-302-1.xml"
 CIER_PMI = "https://www.cier.edu.tw/eco_cat/pmi-ch/feed/"
@@ -45,9 +47,16 @@ BOK_STATS = "https://www.bok.or.kr/portal/bbs/B0000501/news.rss?menuNo=201263"  
 MODS = "https://mods.go.kr/board.es?mid=a10301010000&bid=a103010100&act=rss"     # 국가데이터처 보도자료
 MOEF = "https://mofe.go.kr/com/detailRssTagService.do?bbsId=MOSFBBS_000000000028"  # 재정경제부 보도·참고자료
 MOTIR = "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/rss"                  # 산업통상부 보도/해명 (POST)
-FEEDS = {"fed": FED, "bea": BEA, "cbc": CBC_TW, "cier": CIER_PMI,
+FEEDS = {"fed": FED, "fed_speech": FED_SPEECH, "fed_testimony": FED_TESTIMONY, "bea": BEA, "cbc": CBC_TW, "cier": CIER_PMI,
          "bok_mpc": BOK_MPC, "bok": BOK_STATS, "mods": MODS, "moef": MOEF, "motir": MOTIR}
 POST_FEEDS = {"motir"}
+# Feed posts that are official but crowd out what the card is about: the Board's discount-rate minutes take two of
+# the six slots on every Fed card and pushed the September dot plot off the rate card.
+NOISE = {"fed": re.compile(r"discount rate meetings", re.I)}
+# Speeches and testimony about policy, not supervision or community banking. Topic, not speaker: no names.
+_FED_TALK = "fed_speech:[Mm]onetary [Pp]olicy|[Oo]utlook|[Ii]nflation|[Ee]conomy|[Ll]abor [Mm]arket"
+_FED_HILL = "fed_testimony:[Mm]onetary [Pp]olicy"
+SOURCE_CAP = {"연준 연설": 2, "연준 의회 증언": 1}
 TREASURY_STORE = Path(__file__).resolve().parents[1] / "config" / "ust_toolkit_feed_v1.json"
 GNEWS = "https://news.google.com/rss/search?q={q}&{loc}"
 LOC = {"en": "hl=en-US&gl=US&ceid=US:en", "ko": "hl=ko&gl=KR&ceid=KR:ko"}
@@ -100,9 +109,9 @@ BLS_LINKS = {
 # card -> (official sources, English query, Korean query, headline must match)
 # official source: "fed" | "bea:<release-name regex>" | "treasury:<kind,...>" | "bls:<key>"
 CARDS: dict[str, tuple[tuple[str, ...], str, str, str]] = {
-    "effr": (("fed",), "Federal Reserve interest rate decision FOMC", "연준 기준금리 FOMC", r"fed|fomc|rate|연준|금리"),
-    "fedwatch": (("fed",), "Fed rate cut hike odds FOMC", "연준 금리 인상 인하 전망", r"fed|fomc|rate|연준|금리"),
-    "real_policy_rate": (("fed",), "Federal Reserve real interest rate policy", "연준 실질금리", r"fed|rate|연준|금리"),
+    "effr": (("fed", _FED_HILL, _FED_TALK), "Federal Reserve interest rate decision FOMC", "연준 기준금리 FOMC", r"fed|fomc|rate|연준|금리"),
+    "fedwatch": (("fed", _FED_HILL, _FED_TALK), "Fed rate cut hike odds FOMC", "연준 금리 인상 인하 전망", r"fed|fomc|rate|연준|금리"),
+    "real_policy_rate": (("fed", _FED_HILL, _FED_TALK), "Federal Reserve real interest rate policy", "연준 실질금리", r"fed|rate|연준|금리"),
     "fed_total_assets": (("fed",), "Federal Reserve balance sheet quantitative tightening", "연준 대차대조표 양적긴축", r"balance sheet|qt|quantitative|대차대조표|양적긴축|QT"),
     "fed_ust_holdings": (("fed",), "Federal Reserve Treasury holdings SOMA", "연준 국채 보유 SOMA", r"treasur|soma|balance sheet|국채|대차대조표"),
     "fed_ust_ops": (("fed",), "Federal Reserve Treasury purchases runoff", "연준 국채 매입 축소", r"treasur|purchase|runoff|qt|국채|매입"),
@@ -196,7 +205,7 @@ _RATE = r"bond|yield|국고채|국채|금리"
 _DELINQ = r"delinquen|연체"
 KR_CARDS: dict[str, tuple[tuple[str, ...], str, str, str]] = {
     "bok_base_rate": (("bok_mpc:통화정책|금융통화위원회",), "Bank of Korea interest rate decision", "한국은행 기준금리 금통위", r"rate|Bank of Korea|BOK|기준금리|금통위"),
-    "us_kr_rate_gap": (("bok_mpc:통화정책|금융통화위원회",), "Korea US interest rate gap", "한미 금리차", r"rate|gap|금리차|금리"),
+    "us_kr_rate_gap": (("bok_mpc:통화정책|금융통화위원회", "fed:FOMC|Federal Open Market"), "Korea US interest rate gap", "한미 금리차", r"rate|gap|금리차|금리"),
     "bok_total_assets": (("bok_mpc:통화정책|금융안정|통화신용", "link:ecos"), "Bank of Korea liquidity supply", "한국은행 유동성 공급", r"liquidity|repo|유동성|RP|한은|한국은행"),
     "m2_yoy": (("bok:통화 및 유동성",), "South Korea money supply", "광의통화 M2 통화량", r"M2|money|통화|유동성"),
     "m2_vs_2019": (("bok:통화 및 유동성",), "South Korea money supply", "광의통화 M2 통화량", r"M2|money|통화|유동성"),
@@ -256,7 +265,7 @@ def kr_keep(card: str, lang: str, title: str) -> bool:
     return card in KR_FOREIGN_OK or bool(KR_MARK_KO.search(title)) or not FOREIGN_KO.search(title)
 
 
-SOURCE_KO = {"fed": "연준", "bea": "BEA", "cbc": "대만 중앙은행", "cier": "중화경제연구원",
+SOURCE_KO = {"fed": "연준", "fed_speech": "연준 연설", "fed_testimony": "연준 의회 증언", "bea": "BEA", "cbc": "대만 중앙은행", "cier": "중화경제연구원",
              "bok_mpc": "한국은행", "bok": "한국은행", "mods": "국가데이터처", "moef": "재정경제부", "motir": "산업통상부"}
 
 # Subjects every country has: the headline must also say it is about the US.
@@ -316,7 +325,9 @@ def official_for(card: str, feeds: dict[str, list[dict[str, Any]]], treasury: li
         kind, _, arg = src.partition(":")
         if kind in SOURCE_KO and kind != "bea":       # a feed, filtered by title when the source names a pattern
             rx = re.compile(arg) if arg else None
-            out += [{**x, "source": SOURCE_KO[kind]} for x in feeds.get(kind, []) if not rx or rx.search(x["title"])]
+            noise = NOISE.get(kind)
+            out += [{**x, "source": SOURCE_KO[kind]} for x in feeds.get(kind, [])
+                    if (not rx or rx.search(x["title"])) and not (noise and noise.search(x["title"]))]
         elif kind == "bea":
             rx = re.compile(arg)
             out += [{**x, "source": "BEA"} for x in feeds.get("bea", []) if x.get("name") and rx.search(x["name"])]
@@ -331,6 +342,13 @@ def official_for(card: str, feeds: dict[str, list[dict[str, Any]]], treasury: li
             title, url = LINKS[arg]
             out.append({"title": title, "url": url, "source": "공식", "published_at": None, "static": True})
     dated = sorted([x for x in out if x.get("published_at")], key=lambda x: x["published_at"], reverse=True)
+    seen: dict[str, int] = {}
+    capped = []
+    for x in dated:                                   # talk stays beside the decisions, never instead of them
+        seen[x["source"]] = seen.get(x["source"], 0) + 1
+        if seen[x["source"]] <= SOURCE_CAP.get(x["source"], KEEP_OFFICIAL):
+            capped.append(x)
+    dated = capped
     static = [x for x in out if not x.get("published_at")]
     return [{k: v for k, v in x.items() if k != "name"} for x in static + dated][:KEEP_OFFICIAL]
 

@@ -72,3 +72,16 @@ def test_korea_feeds_filters_and_keep():
                 {"title": "US inflation eases", "url": "d", "source": "x", "published_at": "2026-12-02"}]
     got = {x["url"] for x in cn.press_for("cpi_yoy", google, _d(2026, 12, 4), cn.KR_CARDS, cn.kr_keep)}
     assert got == {"b", "c"}
+
+
+def test_fed_noise_and_speech_cap():
+    feeds = {
+        "fed": [{"title": "Minutes of the Board's discount rate meetings on October 19", "url": "d", "published_at": "2026-11-24"},
+                {"title": "Federal Reserve issues FOMC statement", "url": "s", "published_at": "2026-10-28"}],
+        "fed_speech": [{"title": f"Gov{i}, Monetary Policy Outlook", "url": f"sp{i}", "published_at": f"2026-11-2{i}"} for i in range(5)],
+        "fed_testimony": [],
+    }
+    got = cn.official_for("effr", feeds, [])
+    urls = [x["url"] for x in got]
+    assert "d" not in urls and "s" in urls
+    assert sum(x["source"] == "연준 연설" for x in got) == 2
