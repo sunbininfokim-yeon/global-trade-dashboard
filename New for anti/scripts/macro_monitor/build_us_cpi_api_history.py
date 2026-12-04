@@ -14,11 +14,15 @@ ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from macro_monitor.cpi.api import build_cpi_api_history, fetch_series  # noqa: E402
+from macro_monitor.cpi.api import build_cpi_api_history, configured_series_ids, fetch_series  # noqa: E402
 
 
 DEFAULT_CONFIG = ROOT / "config" / "cpi_api_series.json"
 DEFAULT_OUT = ROOT.parent.parent / "public" / "data" / "us_cpi_api_history_v1.json"
+
+
+def _format_pct(value):
+    return "n/a" if value is None else f"{value:+.2f}%"
 
 
 def main() -> int:
@@ -32,7 +36,7 @@ def main() -> int:
     config = json.loads(args.config.read_text(encoding="utf-8"))
     key = os.environ.get("BLS_API_KEY", "")
     raw = fetch_series(
-        [row["series_id"] for row in config["series"]],
+        configured_series_ids(config),
         registration_key=key,
         start_year=args.start_year,
         end_year=args.end_year,
@@ -46,7 +50,7 @@ def main() -> int:
         by_id = {row["id"]: row for row in doc["series"]}
         for item_id in ("all_items", "core", "shelter", "motor_vehicle_insurance"):
             point = by_id[item_id]["observations"][-1]
-            print(f"  {item_id}: {point['date']} MoM {point['mom_pct']:+.2f}% YoY {point['yoy_pct']:+.2f}%")
+            print(f"  {item_id}: {point['date']} MoM {_format_pct(point['mom_pct'])} YoY {_format_pct(point['yoy_pct'])}")
     return 0
 
 

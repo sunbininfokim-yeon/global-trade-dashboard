@@ -116,6 +116,23 @@ python3 -B refresh_us_cpi_watch.py --out ../../public/data/us_cpi_watch_v1.json
 - EIA 한 시계열 실패 시 다른 시계열은 게시하고, 둘 다 실패하고 게시 가능한 관측이 없으면 이전 파일을 보존한다. Zillow는 재배포 조건 확인 전 링크만 보관하고 수치 수집을 건너뛴다. 따라서 Zillow 접속 실패는 EIA 갱신을 막지 않는다. Manheim은 링크 전용이다.
 - 요율은 전국 자동 수집기가 아니다. `config/cpi_reviewed_rate_orders.json`의 `orders`에 담당자가 검토한 주별 공식 문서만 등록한다. 필드: source_id(해당 *_rate_actions), jurisdiction, provider, applies_to(신규/갱신 또는 가정용 청구대상), approved_on, effective_on, source_url(정부 HTTPS 원문). 적용일이 지난 대상월 건만 지역 사례로 표시한다. 빈 목록은 ‘검토된 사건 없음’이지 ‘전국 요금 동결’이 아니다.
 
+### 월간 CPI 감시 바구니 · 가정식 / 외식 / 주요 서비스
+
+기존 `us_public_series_refresh`에서 BLS 이력과 함께
+`public/data/us_cpi_internal_watch_v1.json`의 `monthly_focus`를 갱신한다.
+새 일정, 신규 API 키, 별도 게시 파일이 필요 없다. 상위·하위 3위와 독립적인 관측 영역이다.
+
+- `groups[]`는 `grocery`, `restaurants`, `services`. `rows[].parent_item_id`는 계층
+  표시용이고 일부 하위 항목만 있으므로 합산하지 않는다. `headline_only`는 근원 CPI에서 숨긴다.
+- 월간 관측에는 빵·시리얼·생선 및 해산물·우유·커피와 의사 진료·병원 서비스·병원 외래를 포함한다.
+  병원 외래는 병원 서비스의 하위 항목이다. BLS 발표 실측이며 도매 원가나 CMS 수가가 아니다.
+- 전월비는 BLS 계절조정(SA)을 기본으로 한다. 외식, 빵·시리얼·생선 및 해산물·우유, 의사 진료·병원·병원 외래는
+  비계절조정(NSA) 전월비로 표시하고 `positive_sa_spike`는 항상 null이다.
+  전년비는 별도의 정확히 일치하는 NSA BLS 계열에서 계산한다. 비교월이 미공표면 null이다.
+- Claude UI 연결: CPI 카드의 기준월이 `monthly_focus.reference_period`와 같은 경우만
+  표시한다. 행별 `mom_adjustment`가 NSA이면 배지를 붙이고, 가중치·기여도는 기존 분해 데이터와 분리한다.
+  이 바구니는 예측·인과·기여도 데이터가 아니다.
+
 ### 2단계 · CPI 발표 후 외부 근거 대조
 
 `python3 -B build_us_cpi_release_evidence.py --out ../../public/data/us_cpi_release_evidence_v1.json`
