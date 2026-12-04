@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Watch the dashboard's daily data and re-run what stopped.
 
-Run by .github/workflows/data_freshness_watchdog.yml a few times a day.
+Run by .github/workflows/daily_data_watchdog.yml a few times a day.
 
 For every daily pipeline it checks when its output files last changed on
 main (KST weekdays). If one is older than its limit:
