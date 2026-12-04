@@ -124,11 +124,13 @@ python3 -B refresh_us_cpi_watch.py --out ../../public/data/us_cpi_watch_v1.json
 
 - `groups[]`는 `grocery`, `restaurants`, `services`. `rows[].parent_item_id`는 계층
   표시용이고 일부 하위 항목만 있으므로 합산하지 않는다. `headline_only`는 근원 CPI에서 숨긴다.
-- 전월비는 BLS 계절조정(SA)을 기본으로 한다. 외식 전체와 풀서비스·제한서비스는
+- 월간 관측에는 빵·시리얼·생선 및 해산물·우유·커피와 의사 진료·병원 서비스·병원 외래를 포함한다.
+  병원 외래는 병원 서비스의 하위 항목이다. BLS 발표 실측이며 도매 원가나 CMS 수가가 아니다.
+- 전월비는 BLS 계절조정(SA)을 기본으로 한다. 외식, 빵·시리얼·생선 및 해산물·우유, 의사 진료·병원·병원 외래는
   비계절조정(NSA) 전월비로 표시하고 `positive_sa_spike`는 항상 null이다.
   전년비는 별도의 정확히 일치하는 NSA BLS 계열에서 계산한다. 비교월이 미공표면 null이다.
 - Claude UI 연결: CPI 카드의 기준월이 `monthly_focus.reference_period`와 같은 경우만
-  표시한다. 외식에 NSA 배지를 붙이고, 가중치·기여도는 기존 분해 데이터와 분리한다.
+  표시한다. 행별 `mom_adjustment`가 NSA이면 배지를 붙이고, 가중치·기여도는 기존 분해 데이터와 분리한다.
   이 바구니는 예측·인과·기여도 데이터가 아니다.
 
 ### 2단계 · CPI 발표 후 외부 근거 대조

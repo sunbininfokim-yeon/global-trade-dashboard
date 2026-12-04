@@ -46,12 +46,33 @@ class InternalWatchTests(unittest.TestCase):
                 if parent:
                     self.assertIn(parent, seen)
                 row = by_id[item_id]
-                if group == "restaurants":
+                if group == "restaurants" or item_id in {
+                    "bread", "breakfast_cereal", "milk", "fish_seafood", "physicians_services",
+                    "hospital_services", "outpatient_hospital_services",
+                }:
                     self.assertTrue(row["series_id"].startswith("CUUR"))
                 else:
                     self.assertTrue(row["series_id"].startswith("CUSR"))
                     self.assertEqual(row["unadjusted_series_id"], "CUUR" + row["series_id"][4:])
                 seen.add(item_id)
+
+    def test_staples_and_medical_services_keep_their_parent_and_bls_item_codes(self):
+        config = read_json(Path(__file__).resolve().parents[1] / "config" / "cpi_api_series.json")
+        actual = {r["id"]: r["series_id"] for r in config["series"]}
+        expected = {
+            "grocery": {"bread": ("cereals_bakery", "CUUR0000SEFB01"),
+                        "breakfast_cereal": ("cereals_bakery", "CUUR0000SEFA02"),
+                        "fish_seafood": ("meat_poultry_fish_eggs", "CUUR0000SEFG"),
+                        "milk": ("dairy", "CUUR0000SEFJ01"),
+                        "coffee": ("nonalcoholic_beverages", "CUSR0000SEFP01")},
+            "services": {"physicians_services": ("medical_care_services", "CUUR0000SEMC01"),
+                         "hospital_services": ("medical_care_services", "CUUR0000SEMD01"),
+                         "outpatient_hospital_services": ("hospital_services", "CUUR0000SS5703")},
+        }
+        for group, specs in expected.items():
+            parents = dict(GROUPS[group])
+            for item, pair in specs.items():
+                self.assertEqual((parents[item], actual[item]), pair)
 
     def test_artifact_uses_latest_observed_headline_and_requires_official_history(self):
         series = {"id": "all_items", "series_id": "CUSR0000SA0", "observations": [
