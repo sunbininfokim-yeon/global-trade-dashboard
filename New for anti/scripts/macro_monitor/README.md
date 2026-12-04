@@ -116,6 +116,11 @@ python3 -B refresh_us_cpi_watch.py --out ../../public/data/us_cpi_watch_v1.json
 - EIA 한 시계열 실패 시 다른 시계열은 게시하고, 둘 다 실패하고 게시 가능한 관측이 없으면 이전 파일을 보존한다. Zillow는 재배포 조건 확인 전 링크만 보관하고 수치 수집을 건너뛴다. 따라서 Zillow 접속 실패는 EIA 갱신을 막지 않는다. Manheim은 링크 전용이다.
 - 요율은 전국 자동 수집기가 아니다. `config/cpi_reviewed_rate_orders.json`의 `orders`에 담당자가 검토한 주별 공식 문서만 등록한다. 필드: source_id(해당 *_rate_actions), jurisdiction, provider, applies_to(신규/갱신 또는 가정용 청구대상), approved_on, effective_on, source_url(정부 HTTPS 원문). 적용일이 지난 대상월 건만 지역 사례로 표시한다. 빈 목록은 ‘검토된 사건 없음’이지 ‘전국 요금 동결’이 아니다.
 
+가정용 난방유(`eia_heating_oil`)는 EIA 전국 주택용 2호 난방유 가격을 난방철(10~3월)에만
+수집해 `fuel_oil`에 연결한다. 단위는 계절조정하지 않은 달러/갤런이다. 전주 값은 정확히 7일
+전과, 전월은 겹치는 주차만 비교한다. 10월에는 9월의 월 1회 가격을 사용하지 않는다.
+난방유는 관측 전용으로 급등락 경보나 CPI 전망값을 만들지 않는다.
+
 ### 월간 CPI 감시 바구니 · 가정식 / 외식 / 주요 서비스
 
 기존 `us_public_series_refresh`에서 BLS 이력과 함께
