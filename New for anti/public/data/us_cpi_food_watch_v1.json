@@ -39,5 +39,514 @@
     "threshold_type": "editorial_materiality_not_statistically_calibrated",
     "maximum_report_age_days": 6,
     "forecast_active": false
+  },
+  "weekly_food_watch": {
+    "schema": "us-cpi-weekly-food-v1",
+    "threshold_pct": 2.0,
+    "rows": [
+      {
+        "id": "beef",
+        "unit": "USD_per_100_lb",
+        "label_ko": "전국 종합 박스 쇠고기",
+        "latest_pdf_url": "https://www.ams.usda.gov/mnreports/lswwcbs.pdf",
+        "source_url": "https://mymarketnews.ams.usda.gov/viewReport/2465",
+        "target": {
+          "reference_period": "2026-10",
+          "bls_item_code": "SEFC",
+          "label_ko": "쇠고기·송아지고기",
+          "headline_only": true,
+          "mom_pct": 0.916,
+          "estimated_contribution_pp": 0.0072,
+          "estimated_weight_pct": 0.625,
+          "basis": "dashboard_estimate_not_official_table_6"
+        },
+        "status": "observed",
+        "observation": {
+          "reference_date": "2026-11-27",
+          "published_on": "2026-11-30",
+          "prior_reference_date": null,
+          "price": 357.36,
+          "prior_price": 359.58,
+          "change_pct": -0.6174,
+          "comparison": "prior_reporting_week_not_retail_cpi"
+        },
+        "alert": null
+      },
+      {
+        "id": "cheese",
+        "unit": "USD_per_lb",
+        "label_ko": "미국 40lb 블록 체더",
+        "latest_pdf_url": "https://www.ams.usda.gov/mnreports/dywdairyproductssales.pdf",
+        "source_url": "https://mymarketnews.ams.usda.gov/viewReport/2993",
+        "target": {
+          "reference_period": "2026-10",
+          "bls_item_code": "SEFJ02",
+          "label_ko": "치즈 및 관련 제품",
+          "headline_only": true,
+          "mom_pct": 1.318,
+          "estimated_contribution_pp": 0.0033,
+          "estimated_weight_pct": 0.248,
+          "basis": "dashboard_estimate_not_official_table_6"
+        },
+        "status": "observed",
+        "observation": {
+          "reference_date": "2026-11-28",
+          "published_on": "2026-12-02",
+          "prior_reference_date": "2026-11-21",
+          "price": 1.6489,
+          "prior_price": 1.6956,
+          "change_pct": -2.7542,
+          "comparison": "prior_reporting_week_not_retail_cpi"
+        },
+        "alert": {
+          "id": "usda_weekly:cheese:2026-11-28",
+          "target_reference_period": "2026-11",
+          "direction": "down",
+          "expires_on_us_eastern": "2026-12-08",
+          "interpretation": "wholesale_watch_not_cpi_forecast"
+        }
+      },
+      {
+        "id": "chicken",
+        "unit": "cents_per_lb",
+        "label_ko": "전국 신선 통닭 도매 평균",
+        "latest_pdf_url": "https://www.ams.usda.gov/mnreports/ams_3646.pdf",
+        "source_url": "https://mymarketnews.ams.usda.gov/viewReport/3646",
+        "target": {
+          "reference_period": "2026-10",
+          "bls_item_code": "SEFF01",
+          "label_ko": "닭고기",
+          "headline_only": true,
+          "mom_pct": 0.509,
+          "estimated_contribution_pp": 0.0014,
+          "estimated_weight_pct": 0.279,
+          "basis": "dashboard_estimate_not_official_table_6"
+        },
+        "status": "observed",
+        "observation": {
+          "reference_date": "2026-11-27",
+          "published_on": "2026-11-27",
+          "prior_reference_date": null,
+          "price": 118.86,
+          "prior_price": 118.36,
+          "change_pct": 0.4224,
+          "comparison": "prior_reporting_week_not_retail_cpi"
+        },
+        "alert": null
+      },
+      {
+        "id": "pork",
+        "unit": "USD_per_100_lb",
+        "label_ko": "전국 종합 돼지고기 지육 환산가",
+        "latest_pdf_url": "https://www.ams.usda.gov/mnreports/ams_2680.pdf",
+        "source_url": "https://mymarketnews.ams.usda.gov/viewReport/2680",
+        "target": {
+          "reference_period": "2026-10",
+          "bls_item_code": "SEFD",
+          "label_ko": "돼지고기",
+          "headline_only": true,
+          "mom_pct": 0.107,
+          "estimated_contribution_pp": -0.0003,
+          "estimated_weight_pct": 0.335,
+          "basis": "dashboard_estimate_not_official_table_6"
+        },
+        "status": "observed",
+        "observation": {
+          "reference_date": "2026-11-27",
+          "published_on": "2026-11-30",
+          "prior_reference_date": null,
+          "price": 68.72,
+          "prior_price": 70.83,
+          "change_pct": -2.979,
+          "comparison": "prior_reporting_week_not_retail_cpi"
+        },
+        "alert": {
+          "id": "usda_weekly:pork:2026-11-27",
+          "target_reference_period": "2026-11",
+          "direction": "down",
+          "expires_on_us_eastern": "2026-12-07",
+          "interpretation": "wholesale_watch_not_cpi_forecast"
+        }
+      },
+      {
+        "id": "butter",
+        "unit": "USD_per_lb",
+        "label_ko": "미국 Grade AA 벌크 가염버터",
+        "latest_pdf_url": "https://www.ams.usda.gov/mnreports/dywdairyproductssales.pdf",
+        "source_url": "https://mymarketnews.ams.usda.gov/viewReport/2993",
+        "target": {
+          "reference_period": "2026-10",
+          "bls_item_code": "SS10011",
+          "label_ko": "버터",
+          "headline_only": true,
+          "mom_pct": null,
+          "estimated_contribution_pp": null,
+          "estimated_weight_pct": null,
+          "basis": "dashboard_estimate_not_official_table_6"
+        },
+        "parent_context": {
+          "reference_period": "2026-10",
+          "bls_item_code": "SEFS01",
+          "label_ko": "버터·마가린",
+          "headline_only": true,
+          "mom_pct": 1.994,
+          "estimated_contribution_pp": 0.0012,
+          "estimated_weight_pct": 0.061,
+          "basis": "dashboard_estimate_not_official_table_6"
+        },
+        "status": "observed",
+        "observation": {
+          "reference_date": "2026-11-28",
+          "published_on": "2026-12-02",
+          "prior_reference_date": "2026-11-21",
+          "price": 1.3229,
+          "prior_price": 1.3297,
+          "change_pct": -0.5114,
+          "comparison": "prior_reporting_week_not_retail_cpi"
+        },
+        "alert": null
+      }
+    ],
+    "retail_produce": {
+      "status": "observed",
+      "rows": [
+        {
+          "id": "baby_carrots",
+          "label_ko": "껍질 벗긴 베이비 당근 (1lb 봉지)",
+          "product_spec": "Carrots BABY PEELED 1 lb bag",
+          "unit": "USD_per_1lb_bag",
+          "target": {
+            "reference_period": "2026-10",
+            "bls_item_code": "SEFL04",
+            "label_ko": "기타 신선 채소",
+            "headline_only": true,
+            "mom_pct": 2.027,
+            "estimated_contribution_pp": 0.0061,
+            "estimated_weight_pct": 0.301,
+            "basis": "dashboard_estimate_not_official_table_6"
+          },
+          "source_url": "https://mymarketnews.ams.usda.gov/viewReport/3324",
+          "latest_pdf_url": "https://www.ams.usda.gov/mnreports/fvwretail.pdf",
+          "status": "observed",
+          "observation": {
+            "report_date": "2026-11-27",
+            "price": 1.33,
+            "prior_price": 1.06,
+            "ads": 2268,
+            "prior_ads": 4782,
+            "change_pct": 25.4717,
+            "comparison": "prior_advertised_week"
+          },
+          "alert": null
+        },
+        {
+          "id": "broccoli_crowns",
+          "label_ko": "브로콜리 크라운 (1lb)",
+          "product_spec": "Broccoli CROWN CUT per lb",
+          "unit": "USD_per_lb",
+          "target": {
+            "reference_period": "2026-10",
+            "bls_item_code": "SEFL04",
+            "label_ko": "기타 신선 채소",
+            "headline_only": true,
+            "mom_pct": 2.027,
+            "estimated_contribution_pp": 0.0061,
+            "estimated_weight_pct": 0.301,
+            "basis": "dashboard_estimate_not_official_table_6"
+          },
+          "source_url": "https://mymarketnews.ams.usda.gov/viewReport/3324",
+          "latest_pdf_url": "https://www.ams.usda.gov/mnreports/fvwretail.pdf",
+          "status": "observed",
+          "observation": {
+            "report_date": "2026-11-27",
+            "price": 2.12,
+            "prior_price": 2.35,
+            "ads": 1996,
+            "prior_ads": 2012,
+            "change_pct": -9.7872,
+            "comparison": "prior_advertised_week"
+          },
+          "alert": null
+        },
+        {
+          "id": "yellow_onions",
+          "label_ko": "황색 양파 (3lb 봉지)",
+          "product_spec": "Onions, Dry YELLOW 3 lb bag",
+          "unit": "USD_per_3lb_bag",
+          "target": {
+            "reference_period": "2026-10",
+            "bls_item_code": "SEFL04",
+            "label_ko": "기타 신선 채소",
+            "headline_only": true,
+            "mom_pct": 2.027,
+            "estimated_contribution_pp": 0.0061,
+            "estimated_weight_pct": 0.301,
+            "basis": "dashboard_estimate_not_official_table_6"
+          },
+          "source_url": "https://mymarketnews.ams.usda.gov/viewReport/3324",
+          "latest_pdf_url": "https://www.ams.usda.gov/mnreports/fvwretail.pdf",
+          "status": "observed",
+          "observation": {
+            "report_date": "2026-11-27",
+            "price": 2.81,
+            "prior_price": 2.32,
+            "ads": 5032,
+            "prior_ads": 3171,
+            "change_pct": 21.1207,
+            "comparison": "prior_advertised_week"
+          },
+          "alert": {
+            "id": "usda_3324:yellow_onions:2026-11-27",
+            "direction": "up",
+            "target_reference_period": "2026-11",
+            "expires_on_us_eastern": "2026-12-06",
+            "interpretation": "retail_promotion_watch_not_cpi_forecast"
+          }
+        },
+        {
+          "id": "hass_avocados",
+          "label_ko": "하스 아보카도 (1개)",
+          "product_spec": "Avocados Hass each",
+          "unit": "USD_per_each",
+          "target": {
+            "reference_period": "2026-10",
+            "bls_item_code": "SEFK04",
+            "label_ko": "기타 신선 과일",
+            "headline_only": true,
+            "mom_pct": -1.351,
+            "estimated_contribution_pp": -0.0043,
+            "estimated_weight_pct": 0.317,
+            "basis": "dashboard_estimate_not_official_table_6"
+          },
+          "source_url": "https://mymarketnews.ams.usda.gov/viewReport/3324",
+          "latest_pdf_url": "https://www.ams.usda.gov/mnreports/fvwretail.pdf",
+          "status": "observed",
+          "observation": {
+            "report_date": "2026-11-27",
+            "price": 1.09,
+            "prior_price": 1.31,
+            "ads": 1695,
+            "prior_ads": 2430,
+            "change_pct": -16.7939,
+            "comparison": "prior_advertised_week"
+          },
+          "alert": null
+        },
+        {
+          "id": "red_seedless_grapes",
+          "label_ko": "적색 씨 없는 포도 (1lb)",
+          "product_spec": "Grapes Red Seedless per lb",
+          "unit": "USD_per_lb",
+          "target": {
+            "reference_period": "2026-10",
+            "bls_item_code": "SEFK04",
+            "label_ko": "기타 신선 과일",
+            "headline_only": true,
+            "mom_pct": -1.351,
+            "estimated_contribution_pp": -0.0043,
+            "estimated_weight_pct": 0.317,
+            "basis": "dashboard_estimate_not_official_table_6"
+          },
+          "source_url": "https://mymarketnews.ams.usda.gov/viewReport/3324",
+          "latest_pdf_url": "https://www.ams.usda.gov/mnreports/fvwretail.pdf",
+          "status": "observed",
+          "observation": {
+            "report_date": "2026-11-27",
+            "price": 2.62,
+            "prior_price": 2.7,
+            "ads": 5274,
+            "prior_ads": 7706,
+            "change_pct": -2.963,
+            "comparison": "prior_advertised_week"
+          },
+          "alert": null
+        },
+        {
+          "id": "romaine_hearts",
+          "label_ko": "로메인 하트 (3개입)",
+          "product_spec": "Lettuce Romaine (Hearts) 3 count",
+          "unit": "USD_per_3_count",
+          "target": {
+            "reference_period": "2026-10",
+            "bls_item_code": "SEFL02",
+            "label_ko": "상추",
+            "headline_only": true,
+            "mom_pct": 7.949,
+            "estimated_contribution_pp": 0.0032,
+            "estimated_weight_pct": 0.041,
+            "basis": "dashboard_estimate_not_official_table_6"
+          },
+          "source_url": "https://mymarketnews.ams.usda.gov/viewReport/3324",
+          "latest_pdf_url": "https://www.ams.usda.gov/mnreports/fvwretail.pdf",
+          "status": "observed",
+          "observation": {
+            "report_date": "2026-11-27",
+            "price": 3.31,
+            "prior_price": 3.0,
+            "ads": 136,
+            "prior_ads": 74,
+            "change_pct": 10.3333,
+            "comparison": "prior_advertised_week"
+          },
+          "alert": null
+        },
+        {
+          "id": "granny_smith_apples",
+          "label_ko": "그래니 스미스 사과 (1lb)",
+          "product_spec": "Apples Granny Smith per lb",
+          "unit": "USD_per_lb",
+          "target": {
+            "reference_period": "2026-10",
+            "bls_item_code": "SEFK01",
+            "label_ko": "사과",
+            "headline_only": true,
+            "mom_pct": -1.555,
+            "estimated_contribution_pp": -0.0012,
+            "estimated_weight_pct": 0.078,
+            "basis": "dashboard_estimate_not_official_table_6"
+          },
+          "source_url": "https://mymarketnews.ams.usda.gov/viewReport/3324",
+          "latest_pdf_url": "https://www.ams.usda.gov/mnreports/fvwretail.pdf",
+          "status": "observed",
+          "observation": {
+            "report_date": "2026-11-27",
+            "price": 1.67,
+            "prior_price": 1.65,
+            "ads": 2077,
+            "prior_ads": 6108,
+            "change_pct": 1.2121,
+            "comparison": "prior_advertised_week"
+          },
+          "alert": null
+        },
+        {
+          "id": "grape_tomatoes",
+          "label_ko": "그레이프 토마토 (10oz 팩)",
+          "product_spec": "Tomatoes GRAPE TYPE 10 oz package",
+          "unit": "USD_per_10oz_package",
+          "target": {
+            "reference_period": "2026-10",
+            "bls_item_code": "SEFL03",
+            "label_ko": "토마토",
+            "headline_only": true,
+            "mom_pct": 1.653,
+            "estimated_contribution_pp": 0.0011,
+            "estimated_weight_pct": 0.065,
+            "basis": "dashboard_estimate_not_official_table_6"
+          },
+          "source_url": "https://mymarketnews.ams.usda.gov/viewReport/3324",
+          "latest_pdf_url": "https://www.ams.usda.gov/mnreports/fvwretail.pdf",
+          "status": "observed",
+          "observation": {
+            "report_date": "2026-11-27",
+            "price": 2.17,
+            "prior_price": 2.29,
+            "ads": 2558,
+            "prior_ads": 22,
+            "change_pct": -5.2402,
+            "comparison": "prior_advertised_week"
+          },
+          "alert": null
+        },
+        {
+          "id": "russet_potatoes",
+          "label_ko": "러셋 감자 (5lb 봉지)",
+          "product_spec": "Potatoes RUSSET 5 lb bag",
+          "unit": "USD_per_5lb_bag",
+          "target": {
+            "reference_period": "2026-10",
+            "bls_item_code": "SEFL01",
+            "label_ko": "감자",
+            "headline_only": true,
+            "mom_pct": 0.905,
+            "estimated_contribution_pp": 0.0006,
+            "estimated_weight_pct": 0.07,
+            "basis": "dashboard_estimate_not_official_table_6"
+          },
+          "source_url": "https://mymarketnews.ams.usda.gov/viewReport/3324",
+          "latest_pdf_url": "https://www.ams.usda.gov/mnreports/fvwretail.pdf",
+          "status": "observed",
+          "observation": {
+            "report_date": "2026-11-27",
+            "price": 2.93,
+            "prior_price": 2.78,
+            "ads": 4047,
+            "prior_ads": 5520,
+            "change_pct": 5.3957,
+            "comparison": "prior_advertised_week"
+          },
+          "alert": null
+        },
+        {
+          "id": "navel_oranges",
+          "label_ko": "네이블 오렌지 (4lb 봉지)",
+          "product_spec": "Oranges Navel 4 lb bag",
+          "unit": "USD_per_4lb_bag",
+          "target": {
+            "reference_period": "2026-10",
+            "bls_item_code": "SEFK03",
+            "label_ko": "감귤류",
+            "headline_only": true,
+            "mom_pct": -0.386,
+            "estimated_contribution_pp": -0.0003,
+            "estimated_weight_pct": 0.08,
+            "basis": "dashboard_estimate_not_official_table_6"
+          },
+          "source_url": "https://mymarketnews.ams.usda.gov/viewReport/3324",
+          "latest_pdf_url": "https://www.ams.usda.gov/mnreports/fvwretail.pdf",
+          "status": "observed",
+          "observation": {
+            "report_date": "2026-11-27",
+            "price": 3.37,
+            "prior_price": 4.28,
+            "ads": 5984,
+            "prior_ads": 6941,
+            "change_pct": -21.2617,
+            "comparison": "prior_advertised_week"
+          },
+          "alert": {
+            "id": "usda_3324:navel_oranges:2026-11-27",
+            "direction": "down",
+            "target_reference_period": "2026-11",
+            "expires_on_us_eastern": "2026-12-06",
+            "interpretation": "retail_promotion_watch_not_cpi_forecast"
+          }
+        },
+        {
+          "id": "bananas",
+          "label_ko": "바나나 (1lb)",
+          "product_spec": "Bananas per lb",
+          "unit": "USD_per_lb",
+          "target": {
+            "reference_period": "2026-10",
+            "bls_item_code": "SEFK02",
+            "label_ko": "바나나",
+            "headline_only": true,
+            "mom_pct": -0.242,
+            "estimated_contribution_pp": -0.0001,
+            "estimated_weight_pct": 0.058,
+            "basis": "dashboard_estimate_not_official_table_6"
+          },
+          "source_url": "https://mymarketnews.ams.usda.gov/viewReport/3324",
+          "latest_pdf_url": "https://www.ams.usda.gov/mnreports/fvwretail.pdf",
+          "status": "observed",
+          "observation": {
+            "report_date": "2026-11-27",
+            "price": 0.5,
+            "prior_price": 0.57,
+            "ads": 956,
+            "prior_ads": 819,
+            "change_pct": -12.2807,
+            "comparison": "prior_advertised_week"
+          },
+          "alert": null
+        }
+      ],
+      "source_url": "https://mymarketnews.ams.usda.gov/viewReport/3324",
+      "minimum_ads_each_week": 3000,
+      "threshold_pct": 10,
+      "price_basis": "USDA national conventional advertised promotion; excludes AK/HI",
+      "forecast_active": false
+    }
   }
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Official releases and press articles beside the US and Taiwan macro cards (see macro_monitor/card_news.py).
+"""Official releases and press articles beside the US, Taiwan and Korea macro cards (see macro_monitor/card_news.py).
 
     python3 wire_card_news.py
 
@@ -23,12 +23,12 @@ from macro_monitor import card_news as cn  # noqa: E402
 PACK = ROOT.parent.parent / "public" / "data" / "macro_monitor_v1.json"
 
 
-COUNTRIES = (("USA", cn.CARDS, None), ("TWN", cn.TW_CARDS, cn.TW_MARK))
+COUNTRIES = (("USA", cn.CARDS, None), ("TWN", cn.TW_CARDS, cn.TW_MARK), ("KOR", cn.KR_CARDS, cn.kr_keep))
 
 
 def main() -> int:
     pack = json.loads(PACK.read_text(encoding="utf-8"))
-    feeds, errors = cn.fetch_feeds(("fed", "bea", "cbc", "cier"))
+    feeds, errors = cn.fetch_feeds(tuple(cn.FEEDS))
     treasury = cn.treasury_items()
     google = cn.google_reader()
     changed: list[str] = []
@@ -44,6 +44,9 @@ def main() -> int:
             srcs = cards[card][0]
             if all(s.split(":")[0] in ("bls", "treasury", "link") or s.split(":")[0] in feeds for s in srcs):
                 official[card] = cn.official_for(card, feeds, treasury, cards)
+                if iso == "KOR":
+                    prev = next((i.get("news_official") for i in country["indicators"] if i["id"] == card), None)
+                    official[card] = cn.with_previous(official[card], prev)
             try:
                 press[card] = cn.press_for(card, google, date.today(), cards, mark)
             except Exception as exc:  # noqa: BLE001

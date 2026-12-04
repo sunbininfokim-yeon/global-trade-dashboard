@@ -15,6 +15,8 @@ from tempfile import NamedTemporaryFile
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
+from usda_weekly_food import build_weekly
+
 ROOT = Path(__file__).resolve().parent
 CONTRIB = ROOT.parent.parent / "public" / "data" / "us_cpi_contrib_v1.json"
 USDA_URL = "https://www.ams.usda.gov/mnreports/ams_2843.pdf"
@@ -61,15 +63,18 @@ def parse_usda(text: str) -> dict:
 
 def read_usda(pdf: bytes) -> dict:
     from pypdf import PdfReader
+    from pypdf.errors import PyPdfError
 
     if not pdf.startswith(b"%PDF-") or len(pdf) > MAX_PDF_BYTES:
         raise ValueError("unexpected USDA response")
-    reader = PdfReader(io.BytesIO(pdf))
-    if not 1 <= len(reader.pages) <= 5:
-        raise ValueError("unexpected USDA report page count")
-    # The quote is in a positional table. Layout extraction preserves column
-    # order, and parse_usda also checks unit, price range and reported change.
-    return parse_usda("\n".join(page.extract_text(extraction_mode="layout") for page in reader.pages[:2]))
+    try:
+        reader = PdfReader(io.BytesIO(pdf))
+        if not 1 <= len(reader.pages) <= 5:
+            raise ValueError("unexpected USDA report page count")
+        # Layout extraction preserves column order for the quote checks.
+        return parse_usda("\n".join(page.extract_text(extraction_mode="layout") for page in reader.pages[:2]))
+    except PyPdfError as exc:
+        raise ValueError("unable to read USDA egg PDF") from exc
 
 
 def latest_egg_cpi(contrib: dict) -> dict:
@@ -131,29 +136,56 @@ def main() -> int:
     parser.add_argument("--usda-pdf", type=Path, help="optional saved USDA report for replay")
     parser.add_argument("--cpi-contrib", type=Path, default=CONTRIB)
     parser.add_argument("--as-of", type=date.fromisoformat, help="replay day in US/Eastern")
+    parser.add_argument("--weekly-report-dir", type=Path,
+                        help="replay saved upstream PDFs using the filenames on the official endpoints")
+    parser.add_argument("--egg-only", action="store_true", help="skip the additional weekly USDA reports")
     parser.add_argument("--out", type=Path, help="write compact JSON atomically; default stdout")
     args = parser.parse_args()
     try:
-        if args.usda_pdf:
-            pdf = args.usda_pdf.read_bytes()
-        else:
-            request = Request(USDA_URL, headers={"Accept": "application/pdf"})
-            with urlopen(request, timeout=30) as response:
-                pdf = response.read(MAX_PDF_BYTES + 1)
-        target = latest_egg_cpi(json.loads(args.cpi_contrib.read_text(encoding="utf-8")))
-        quote = read_usda(pdf)
-        report = build_watch(quote, target, as_of=args.as_of or datetime.now(ZoneInfo("America/New_York")).date())
+        today = args.as_of or datetime.now(ZoneInfo("America/New_York")).date()
+        contrib = json.loads(args.cpi_contrib.read_text(encoding="utf-8"))
+        previous_payload = args.out.read_text(encoding="utf-8") if args.out and args.out.exists() else None
+        previous = json.loads(previous_payload) if previous_payload else {}
+        if previous and previous.get("schema_version") != "us-cpi-food-watch-v1":
+            raise ValueError("refusing to replace a different output contract")
+        if (args.as_of or args.usda_pdf or args.weekly_report_dir) and args.out and previous:
+            raise ValueError("replay must write to a fresh file or stdout")
+        weekly = None
+        if not args.egg_only and (args.weekly_report_dir or (not args.usda_pdf and not args.as_of)):
+            if args.weekly_report_dir:
+                weekly = build_weekly(contrib, today, load=lambda url: (
+                    args.weekly_report_dir / url.rsplit("/", 1)[-1]).read_bytes())
+            else:
+                weekly = build_weekly(contrib, today)
+        try:
+            if args.usda_pdf:
+                pdf = args.usda_pdf.read_bytes()
+            else:
+                request = Request(USDA_URL, headers={"Accept": "application/pdf"})
+                with urlopen(request, timeout=30) as response:
+                    pdf = response.read(MAX_PDF_BYTES + 1)
+            quote = read_usda(pdf)
+            old_egg = next((r for r in previous.get("external_prices", []) if r["id"] == "usda_shell_eggs"), {})
+            if old_egg.get("observation", {}).get("reference_date", "") > quote["reference_date"]:
+                raise ValueError("refusing to replace a newer USDA egg observation")
+            report = build_watch(quote, latest_egg_cpi(contrib), as_of=today)
+        except (ImportError, OSError, ValueError, KeyError) as exc:
+            if not weekly or not (any(r["status"] == "observed" for r in weekly["rows"])
+                                  or weekly["retail_produce"]["status"] == "observed"):
+                raise
+            print(f"USDA eggs unavailable; published weekly sources independently ({type(exc).__name__})", file=sys.stderr)
+            report = {"schema_version": "us-cpi-food-watch-v1", "country": "USA",
+                      "status": "egg_source_unavailable", "alerts": [], "external_prices": [
+                          {**row, "status": "last_known_only"} for row in previous.get("external_prices", [])
+                          if row.get("id") == "usda_shell_eggs"]}
+        if weekly is not None:
+            report["weekly_food_watch"] = weekly
+        elif "weekly_food_watch" in previous:
+            report["weekly_food_watch"] = previous["weekly_food_watch"]
         payload = json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
         if args.out:
-            if args.out.exists():
-                previous_payload = args.out.read_text(encoding="utf-8")
-                previous = json.loads(previous_payload)
-                if previous.get("schema_version") != report["schema_version"]:
-                    raise ValueError("refusing to replace a different output contract")
-                if previous["external_prices"][0]["observation"]["reference_date"] > quote["reference_date"]:
-                    raise ValueError("refusing to replace a newer USDA observation")
-                if previous_payload == payload:
-                    return 0
+            if previous_payload == payload:
+                return 0
             with NamedTemporaryFile(mode="w", encoding="utf-8", dir=args.out.parent,
                                     prefix=f".{args.out.name}.", delete=False) as handle:
                 temp = Path(handle.name)

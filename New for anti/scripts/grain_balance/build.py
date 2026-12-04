@@ -42,6 +42,7 @@ from datetime import datetime, timezone
 import pandas as pd
 
 import korea_sources
+import meal_link
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.normpath(os.path.join(HERE, "..", "..", "public", "data"))
@@ -699,6 +700,16 @@ def main(argv):
         log(f"{key}: {c['prev']['season']} {c['prev']['production_kt']:,} -> "
             f"{c['current']['season']} {c['current']['production_kt']:,} kt, "
             f"{len(c['risks'])} risks")
+    if "soybean_meal" in crops:
+        c = crops["soybean_meal"]
+        cur = int(c["current"]["season"].split("/")[0])
+        link, extra = meal_link.block(df, cur, prices)
+        if link:
+            c["meal_link"] = link
+            c["risks"] = extra + c["risks"]
+            log("soybean_meal link: " + ", ".join(
+                f"{e['country_ko']} r={e['history']['r'] if e['history'] else None} "
+                f"implied {e['implied_meal_exports_pct']}" for e in link["exporters"]))
     add_revisions(crops, release)
     add_korea_sources(crops, offline=argv[:1] == ["apply"])
     igc = igc_summary()

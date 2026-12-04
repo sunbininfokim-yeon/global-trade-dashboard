@@ -37,6 +37,9 @@
         <button type="button" data-rule="pellets" aria-pressed="false">펠릿 유실</button>
         <button type="button" data-rule="customs" aria-pressed="false">EU 통관</button>
         <button type="button" data-rule="silica" aria-pressed="false">실리카 분진</button>
+        <button type="button" data-rule="ets" aria-pressed="false">해운 EU ETS</button>
+        <button type="button" data-rule="mrv" aria-pressed="false">해운 MRV</button>
+        <button type="button" data-rule="fueleu" aria-pressed="false">FuelEU Maritime</button>
       </div>
       <div id="related-products" role="group" aria-label="관련 상품·서비스" hidden></div>
     </section>
@@ -55,6 +58,7 @@
           <option value="concrete">레미콘 완제품 거래 · Cr(VI) 시험값 확인</option>
           <option value="pce">콘크리트용 고성능 감수제 거래</option>
           <option value="sap">한국산 SAP 수출 · 상업송장에 따른 관세 비교</option>
+          <option value="shipping">벌크선 EU 기항 · 해운 EU ETS 비용</option>
         </select>
       </div>
     </section>
@@ -65,6 +69,8 @@
       <a href="#concrete">레미콘·모르타르</a>
       <a href="#chemicals">가소제·SAP</a>
       <a href="#minerals">모래·골재</a>
+      <a href="#shipping">해운</a>
+      <a href="#metals">비철금속</a>
     </nav>
     <section class="workspace" aria-label="품목별 규제 검토">
       <div class="picker">
@@ -95,7 +101,17 @@
             <option value="bulk">벌크 · 판매·운송 포장 없음</option>
           </select>
         </div>
-
+        <div id="shipping-fields" class="transaction-field" hidden>
+          <label for="ship-route">항로</label>
+          <select id="ship-route">
+            <option value="extra">EU–비EU 항만</option>
+            <option value="intra">EU–EU 항만</option>
+            <option value="port">EU 항만 내 활동</option>
+            <option value="outside">EU 및 해당 규제 적용 항만에 기항 없음</option>
+          </select>
+          <label for="ship-gt">선박 총톤수 (GT)</label>
+          <input id="ship-gt" type="number" min="1" step="1" inputmode="numeric" placeholder="예: 10000">
+        </div>
       </div>
       <div id="results">
         <article aria-labelledby="product-name">
@@ -177,6 +193,19 @@
             <input id="sap-price" type="number" min="0" step="any" inputmode="decimal" placeholder="예: 100000" aria-describedby="sap-help">
             <p id="sap-help">한국산이며 규정 제1조의 제품 범위에 드는 물량만 입력합니다. 조회일의 TARIC에서 적용 세율을 확인하세요.</p>
             <output id="sap-result" for="sap-producer sap-price" aria-live="polite"></output>
+          </section>
+          <section class="measure" id="ets-estimate" hidden>
+            <h3>해운 EU ETS 배출권 비용 · 2026년</h3>
+            <p id="ets-help">먼저 항로와 선박 GT를 확인합니다. 2026년에는 적용 범위 내 배출량의 100%를 이행합니다. 항해와 EU 항만 내 배출량은 각각 입력해 계산하세요.</p>
+            <div class="form-row">
+              <label for="ship-emissions">선택 항해·활동 배출량 (tCO₂e)
+                <input id="ship-emissions" type="number" min="0" step="any" inputmode="decimal" aria-describedby="ets-help">
+              </label>
+              <label for="allowance-price">배출권 매입 가정가 (EUR/EUA)
+                <input id="allowance-price" type="number" min="0" step="any" inputmode="decimal">
+              </label>
+            </div>
+            <output id="ets-result" for="ship-route ship-gt ship-emissions allowance-price" aria-live="polite"></output>
           </section>
           <section class="measure" id="customs-estimate" hidden>
             <h3>일반 수입관세 예시 · 종가세</h3>

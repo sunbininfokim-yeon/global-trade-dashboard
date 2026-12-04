@@ -64,6 +64,13 @@ class TestPublisher(unittest.TestCase):
         self.assertEqual(row["p"], live["p"])  # the issued forecast is kept as issued
         self.assertIn("mu", row["actual"])
 
+    def test_backup_run_keeps_the_first_live_issue(self):
+        hist, _ = self.run_at("2026-11-27T07:10:00Z")
+        first = hist["rows"][-1]
+        hist2, _ = self.run_at("2026-11-27T11:40:00Z", hist)
+        again = hist2["rows"][-1]
+        self.assertEqual((again["kind"], again["as_of"]), ("live", first["as_of"]))
+
     def test_outside_window_issues_nothing(self):
         hist, _ = self.run_at("2026-11-27T05:00:00Z")  # 14:00 KST, KRX still open
         self.assertNotIn("2026-11-27", [r["date"] for r in hist["rows"]])
