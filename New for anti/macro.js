@@ -770,17 +770,20 @@ const mmPanelView = (p) => {
 
     const all = [...series.map((s, j) => ({ ...s, color: MM_PANEL_COLORS[j % MM_PANEL_COLORS.length] })), ...(line ? [{ ...line, color: '#e2e8f0' }] : [])];
     const lastIdx = (s) => { for (let i = s.values.length - 1; i >= 0; i -= 1) if (Number.isFinite(s.values[i])) return i; return -1; };
+    // p.legend_index: the legend reads that slot, not the last, and shows no change -- for an x axis that is
+    // not time (price bands), where "the last slot vs the one before" means nothing.
+    const fixedIdx = Number.isInteger(p.legend_index) && p.legend_index >= 0 && p.legend_index < n ? p.legend_index : null;
     const legend = all.map((s) => {
-        const i = lastIdx(s);
+        const i = fixedIdx ?? lastIdx(s);
         let k = i - 1;                                           // the previous observation, not the previous slot
         while (k >= 0 && !Number.isFinite(s.values[k])) k -= 1;
-        const prev = k >= 0 ? s.values[k] : null;
+        const prev = fixedIdx === null && k >= 0 ? s.values[k] : null;
         const chg = Number.isFinite(prev) && i >= 0 ? s.values[i] - prev : null;
         return `<span class="mm-panel-key"><i style="background:${s.color}"></i>${finEsc(s.label)} <b>${i >= 0 ? mmPanelNum(s.values[i], p.unit) : '—'}</b>${Number.isFinite(chg) ? `<em>${chg >= 0 ? '+' : ''}${chg.toFixed(2)}</em>` : ''}</span>`;
     }).join('');
 
     return `
-    <p class="mm-view-title">${finEsc(dates[n - 1] || '')} 기준 · ${finEsc(p.compare_ko || '직전 분기')} 대비</p>
+    <p class="mm-view-title">${p.view_title_ko ? finEsc(p.view_title_ko) : `${finEsc(dates[n - 1] || '')} 기준 · ${finEsc(p.compare_ko || '직전 분기')} 대비`}</p>
     <div class="mm-panel-legend">${legend}</div>
     <svg class="mm-chart" viewBox="0 0 ${MM_W} ${MM_H}" preserveAspectRatio="none" role="img" aria-label="${finEsc(p.label || '')}">
         ${ticks.map((t) => `<line x1="${MM_L}" y1="${sy(t).toFixed(1)}" x2="${MM_W - MM_R}" y2="${sy(t).toFixed(1)}" class="mm-grid"/>
@@ -2583,11 +2586,6 @@ const mmBuybackSecsView = (ind) => {
 const mmBuybackRail = (ind) => {
     const b = ind.buybacks || {};
     const q = b.quarter, cal = b.calendar;
-    const link = (it, meta) => `
-        <a class="mm-news-item" href="${finEsc(it.url)}" target="_blank" rel="noopener noreferrer">
-            <span class="mm-news-title">${finEsc(it.title)}</span>
-            ${meta ? `<span class="mm-news-meta">${meta}</span>` : ''}
-        </a>`;
     const quarter = q && (q.items || []).some((i) => Number.isFinite(i.ceiling_bn)) ? `
         <p class="mm-news-head">이번 분기 한도 사용 <span class="mm-bb-sub">${finEsc(q.start)} ~ ${finEsc(q.end)}</span></p>
         ${q.items.filter((i) => Number.isFinite(i.ceiling_bn)).map((i) => `
@@ -2602,16 +2600,14 @@ const mmBuybackRail = (ind) => {
             <tr><td>${finEsc(o.date.slice(5))}</td><td>${finEsc(`${o.security_type_ko === '물가연동' ? '물가연동 ' : ''}${o.bucket_ko}`)}</td>
                 <td>$${mmFmt(o.max_bn, o.max_bn < 1 ? 2 : 1)}B</td></tr>`).join('')}</tbody></table>
         ${cal.pdf ? `<p class="mm-news-foot"><a href="${finEsc(cal.pdf)}" target="_blank" rel="noopener noreferrer">전체 일정(PDF)</a> · ${cal.upcoming.length}회 남음</p>` : ''}` : '';
-    const official = (b.official || []).length ? `
-        <p class="mm-news-head">재무부 공식 발표</p>
-        ${b.official.map((o) => link(o, o.date ? finEsc(o.date) : '재무부')).join('')}` : '';
-    const news = (b.news || []).length ? `
-        <p class="mm-news-head">관련 뉴스</p>
-        ${b.news.map((n) => link(n, `${finEsc(n.source || '')}${n.published_at ? ` · ${finEsc(n.published_at)}` : ''}`)).join('')}` : '';
-    if (!quarter && !upcoming && !official && !news) return mmNewsRail(ind);
+    const official = (b.official || []).map((o) => ({ ...o, source: '재무부', published_at: o.date }));
+    const press = b.news || [];
+    const news = official.length || press.length ? `
+        <p class="mm-news-head">관련 뉴스</p>${mmNewsToggle(official, press, '재무부 발표가 없습니다.', '관련 기사가 없습니다.')}` : '';
+    if (!quarter && !upcoming && !news) return mmNewsRail(ind);
     return `
     <aside class="mm-news mm-bb-rail">
-        ${quarter}${upcoming}${official}${news}
+        ${quarter}${upcoming}${news}
         <p class="mm-news-foot">뉴스는 Google 뉴스 검색(제목·매체·날짜만) · 투자 권유 아님</p>
     </aside>`;
 };
@@ -3163,24 +3159,30 @@ const mmDurationBlock = (r) => {
 
 // Official releases first (wire_card_news.py: Fed, BEA, Treasury, BLS links), press articles behind a
 // toggle (free Google News RSS). The toggle is two radio buttons and CSS -- no handler, survives re-render.
+// One toggle for every RSS rail: 기관 (the issuing institution's own releases) vs 뉴스 (press). Two radio
+// buttons and CSS -- no handler, survives re-render. Institutions open first when they have anything.
+const mmNewsToggle = (official, press, emptyOff = '이 지표의 기관 발표 피드가 없습니다.', emptyPress = '최근 45일 관련 기사가 없습니다.') => {
+    const n = ++MM_NEWS_SEQ;
+    const first = official.length ? 'off' : 'press';
+    return `
+        <div class="mm-news-tabs">
+            <input type="radio" class="mm-nt-off" id="mm-nt-off-${n}" name="mm-nt-${n}" ${first === 'off' ? 'checked' : ''}>
+            <label for="mm-nt-off-${n}">기관 발표 ${official.length}</label>
+            <input type="radio" class="mm-nt-press" id="mm-nt-press-${n}" name="mm-nt-${n}" ${first === 'press' ? 'checked' : ''}>
+            <label for="mm-nt-press-${n}">뉴스 ${press.length}</label>
+            <div class="mm-news-list mm-news-off">${official.length ? mmNewsItems(official) : `<p class="mm-news-empty">${emptyOff}</p>`}</div>
+            <div class="mm-news-list mm-news-press">${press.length ? mmNewsItems(press) : `<p class="mm-news-empty">${emptyPress}</p>`}</div>
+        </div>`;
+};
+
 const mmNewsRail = (ind) => {
     const official = Array.isArray(ind.news_official) ? ind.news_official : [];
     const press = [...(Array.isArray(ind.news_press) ? ind.news_press : []), ...(Array.isArray(ind.news) ? ind.news : [])];
     if (official.length || press.length) {
-        const n = ++MM_NEWS_SEQ;
-        const first = official.length ? 'off' : 'press';
         return `
     <aside class="mm-news">${mmDurationBlock(ind.duration_rail)}${mmCpiWatchRail(ind)}
-        <p class="mm-news-head">관련 뉴스</p>
-        <div class="mm-news-tabs">
-            <input type="radio" class="mm-nt-off" id="mm-nt-off-${n}" name="mm-nt-${n}" ${first === 'off' ? 'checked' : ''}>
-            <label for="mm-nt-off-${n}">공식 발표 ${official.length}</label>
-            <input type="radio" class="mm-nt-press" id="mm-nt-press-${n}" name="mm-nt-${n}" ${first === 'press' ? 'checked' : ''}>
-            <label for="mm-nt-press-${n}">언론 기사 ${press.length}</label>
-            <div class="mm-news-list mm-news-off">${official.length ? mmNewsItems(official) : '<p class="mm-news-empty">이 지표의 공식 발표 피드가 없습니다.</p>'}</div>
-            <div class="mm-news-list mm-news-press">${press.length ? mmNewsItems(press) : '<p class="mm-news-empty">최근 45일 관련 기사가 없습니다.</p>'}</div>
-        </div>
-        <p class="mm-news-foot">공식 발표 = 연준·BEA·재무부 원문(BLS는 최신 보도자료 링크) · 언론 기사 = Google 뉴스(무료) · 투자 권유 아님</p>
+        <p class="mm-news-head">관련 뉴스</p>${mmNewsToggle(official, press)}
+        <p class="mm-news-foot">기관 발표 = 지표를 내는 기관의 원문(피드가 없는 곳은 최신 발표 링크) · 언론 기사 = Google 뉴스(무료) · 투자 권유 아님</p>
     </aside>`;
     }
     return `
@@ -4175,6 +4177,9 @@ const mmOverlay = () => {
             <button class="mm-close" data-mm-close="1" aria-label="닫기">✕</button>
         </div>
 
+        ${c.iso3 === 'TWN' && MM_COUNTRY.twDirection && window.TwDirection
+            ? `<div class="mm-tw-dir">${window.TwDirection.html(MM_COUNTRY.twDirection)}</div>` : ''}
+
         ${headlines.length ? `
         <div class="mm-headlines">
             ${headlines.map((h) => `
@@ -4329,18 +4334,23 @@ const mmOpenCountry = async (iso3) => {
         // slow or missing document snapshot should never delay the ordinary
         // indicator overlay every other country also needs.
         const isCb = MM_CB_ISO.includes(iso3);
-        const [countryPayload, quality, statementDiff, cbDoc, ecbPeople] = await Promise.all([
+        // 미국 → 대만 다음 거래일 방향 (market-microstructure.js TwDirection):
+        // Taiwan only, fetched alongside the pack, and a failure just hides it.
+        const twDir = iso3 === 'TWN' && window.TwDirection ? window.TwDirection.load().catch(() => null) : Promise.resolve(null);
+        const [countryPayload, quality, statementDiff, cbDoc, ecbPeople, twDirection] = await Promise.all([
             mmFetch(iso3),
             iso3 === 'USA' ? mmQualityFetch().catch(() => null) : Promise.resolve(null),
             iso3 === 'USA' ? mmStatementDiffFetch().catch(() => null) : Promise.resolve(null),
             isCb ? mmCbPolicyFetch().catch(() => null) : Promise.resolve(null),
             iso3 === 'EMU' ? mmEcbPeopleFetch() : Promise.resolve(null),
+            twDir,
         ]);
         MM_COUNTRY = countryPayload;
         if (quality) MM_COUNTRY.quality = quality;
         if (statementDiff) MM_COUNTRY.statementDiff = statementDiff;
         if (cbDoc && cbDoc[iso3]) MM_COUNTRY.cbPolicy = cbDoc[iso3];
         if (ecbPeople) MM_COUNTRY.ecbPeople = ecbPeople;
+        if (twDirection) MM_COUNTRY.twDirection = twDirection;
         MM_TAB = mmVisibleCats(MM_COUNTRY.country)[0] || 'liquidity';
         MM_CHART = null;
     } catch (err) {

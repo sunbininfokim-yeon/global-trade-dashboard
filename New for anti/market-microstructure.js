@@ -30,6 +30,8 @@ const MS_FILES = {
     levels: 'investor_price_levels_v1.json',
     // 외국인 보유율(시총 상위 100 합산) + 국민연금 국내주식 비중·여력 (build_investor_price_levels.py).
     holders: 'kospi_holders_v1.json',
+    // 대만 가권 가격대별 3대 법인 순매수 + 신용 잔액 + 외국인 보유율 (macro_monitor/wire_tw_markets.py).
+    tw: 'tw_price_levels_v1.json',
     micro: 'market_microstructure_v1.json',
     overseas: 'overseas_letf_board_v1.json',
     // The micro snapshot carries a thin, older copy of deposit_credit: no
@@ -366,7 +368,21 @@ const MS_TABS = [
 let MS_DATA = null;
 let MS_TAB = 'levels';
 let MS_UNIVERSE = 'marcap';
-let MS_TICKER = null;         // 가격대별 탭에서 선택한 종목 (null = 코스피 지수)
+let MS_TICKER = null;         // 가격대별 탭에서 선택한 종목 (null = 코스피 지수, 'TWII' = 대만 가권)
+const MS_TW = 'TWII';
+// Taiwan publishes 3-institution flows only (no retail line): the three bar slots carry dealers, foreigners
+// and investment trusts instead of 개인/외국인/기관.
+const MS_TW_NAMES = { retail: '자영상', foreign: '외국인', inst: '투신' };
+const MS_TW_SERIES = [
+    { key: 'retail', ko: '자영상', cls: 'retail' },
+    { key: 'foreign', ko: '외국인', cls: 'foreign' },
+    { key: 'inst', ko: '투신', cls: 'inst' },
+];
+const MS_TW_CREDIT = [
+    { key: 'margin_loan_eok', ko: '융자 잔액', cls: 'credit' },
+    { key: 'short_lots', ko: '융권 잔액', cls: 'uncollected', raw: true,
+        lab: (v) => `${Math.round(v).toLocaleString('ko-KR')}단위` },
+];
 let MS_STOCK = null;          // 수급 꼬임 탭에서 선택한 종목
 let MS_MODAL = null;          // { title, html }
 let MS_MODAL_KEY = null;      // 열려 있는 모달의 키 (기간 전환 시 재렌더용)
@@ -841,7 +857,10 @@ const msQuadWitching = (dates) => {
 
 const msPriceLevelChart = (pts, rows, opts = {}) => {
     if (pts.length < 2 || !rows.length) return '';
-    const qw = msQuadWitching(pts.map((d) => d.date));
+    // opts.qwDates: another market's expiry calendar (Taiwan: TAIFEX third Wednesday), else KOSPI 200's.
+    const qw = opts.qwDates ? new Set(opts.qwDates) : msQuadWitching(pts.map((d) => d.date));
+    const qwLabel = opts.qwLabel || '네 마녀의 날';
+    const NM = opts.names || { retail: '개인', foreign: '외국인', inst: '기관' };
     // Wide: the bars fan out horizontally from a centre axis, so width is what
     // separates 개인/외국인/기관 at a glance -- a narrow box collapses them.
     const W = 1180, H = 440, L = 70, R = 110, T = 30, B = 34;
@@ -876,7 +895,7 @@ const msPriceLevelChart = (pts, rows, opts = {}) => {
     // comparable between lines -- which the legend and the note say outright,
     // and the hover still carries the real 조원 figures.
     const creditByDate = new Map((opts.credit || []).map((r) => [r.date, r]));
-    const CREDIT_SERIES = [
+    const CREDIT_SERIES = opts.creditSeries || [
         { key: 'investor_deposit_eok', ko: '투자자 예탁금', cls: 'deposit' },
         { key: 'credit_loan_eok', ko: '신용융자', cls: 'credit' },
         { key: 'uncollected_eok', ko: '미수금', cls: 'uncollected' },
@@ -904,8 +923,11 @@ const msPriceLevelChart = (pts, rows, opts = {}) => {
     // The ownership overlay: the observed foreign holding ratio. Institutions'
     // daily holdings are not published anywhere free, so they are not drawn.
     const OVER = [
+        // s.raw: a series that is not an amount (Taiwan's short balance, in lots) -- read as is, own label.
         ...(opts.credit ? CREDIT_SERIES.map((s) => ({ ...s, group: '신용공여',
-            get: (d) => creditJo(d, s.key), lab: joLabel, chg: pctChgText })) : []),
+            get: s.raw ? (d) => { const v = (creditByDate.get(d.date) || {})[s.key]; return Number.isFinite(v) && v > 0 ? v : null; }
+                : (d) => creditJo(d, s.key),
+            lab: s.lab || joLabel, chg: pctChgText })) : []),
         ...(opts.hold ? [
             { key: 'foreign_hold', ko: '외국인 보유율', cls: 'fhold', group: '외국인 보유',
                 get: (d) => (Number.isFinite(d._fh) ? d._fh : null),
@@ -960,12 +982,12 @@ const msPriceLevelChart = (pts, rows, opts = {}) => {
             }).join('');
             return cells ? `<div class="ms-plc-tip-h">${finEsc(g)}</div><div class="ms-plc-tip-row">${cells}</div>` : '';
         }).join('') : '';
-        return `<div class="ms-plc-tip-date">${finEsc(d.date)}${qw.has(d.date) ? ' · <b class="ms-cta-hot">네 마녀의 날</b>' : ''}</div>
+        return `<div class="ms-plc-tip-date">${finEsc(d.date)}${qw.has(d.date) ? ` · <b class="ms-cta-hot">${finEsc(qwLabel)}</b>` : ''}</div>
             <div class="ms-plc-tip-price">주가 ${msNum(d.close)}</div>
             <div class="ms-plc-tip-row">
-                ${flowRow('개인', r, pct(r))}
-                ${flowRow('외국인', f, pct(f))}
-                ${flowRow('기관', ins, pct(ins))}
+                ${flowRow(NM.retail, r, pct(r))}
+                ${flowRow(NM.foreign, f, pct(f))}
+                ${flowRow(NM.inst, ins, pct(ins))}
             </div>
             ${overGroups}`;
     });
@@ -1028,8 +1050,8 @@ const msPriceLevelChart = (pts, rows, opts = {}) => {
             })() : ''}
             ${pts.map((d, i) => `<rect x="${(sx(i) - (W - L - R) / pts.length / 2).toFixed(1)}" y="${T}"
                 width="${((W - L - R) / pts.length).toFixed(1)}" height="${(H - T - B).toFixed(1)}" class="ms-plc-hit" data-ms-tip-idx="${i}"><title>${
-                finEsc(d.date)} · ${finEsc(opts.lineName || '종가')} ${msNum(d.close)} · 개인 ${fmt(d._retail)} · 외국인 ${
-                fmt(d._foreign)} · 기관 ${fmt(d._inst)}${hasCredit ? OVER.map((s) => {
+                finEsc(d.date)} · ${finEsc(opts.lineName || '종가')} ${msNum(d.close)} · ${NM.retail} ${fmt(d._retail)} · ${NM.foreign} ${
+                fmt(d._foreign)} · ${NM.inst} ${fmt(d._inst)}${hasCredit ? OVER.map((s) => {
                     const v = s.get(d);
                     return v === null ? '' : ` · ${s.ko} ${s.lab(v)}`;
                 }).join('') : ''}</title></rect>`).join('')}
@@ -1037,7 +1059,7 @@ const msPriceLevelChart = (pts, rows, opts = {}) => {
             <text x="${W - R + 8}" y="${(H - B).toFixed(1)}" class="mm-tick">${finEsc(opts.xLabel || '순매수')}</text>
         </svg>
         <p class="mm-legend-note">
-            ${qw.size ? '<i class="ms-plc-sw-qw"></i>네 마녀의 날 (분기 동시만기)' : ''}
+            ${qw.size ? `<i class="ms-plc-sw-qw"></i>${finEsc(opts.qwLegend || '네 마녀의 날 (분기 동시만기)')}` : ''}
             <i class="ms-plc-sw-line"></i>${finEsc(opts.lineName || '코스피 종가')}
             ${show.map((s) => `<i class="ms-plc-sw ms-plc-${s.cls}"></i>${finEsc(s.ko)}`).join('')}
         </p>
@@ -1305,13 +1327,17 @@ const msLevelsCompute = (D) => {
     const lv = D.levels || {};
     const kl = lv.kospi_index_levels || {};
     const tickers = lv.tickers || {};
+    const isTw = MS_TICKER === MS_TW;
     const isIndex = !MS_TICKER;
-    const src = isIndex ? kl : (tickers[MS_TICKER] || {});
+    const src = isTw ? (D.tw || {}) : isIndex ? kl : (tickers[MS_TICKER] || {});
 
     // Everything is normalised to 억원 so the index (already 억) and a single
     // ticker (raw 원) can be read on one axis without a unit toggle.
     const fhIndex = new Map((((D.holders || {}).foreign_ownership || {}).history || []).map((h) => [h.date, h.foreign_pct]));
-    const allDays = (src.days || []).filter((d) => Number.isFinite(d.close)).map((d) => ({
+    const allDays = (src.days || []).filter((d) => Number.isFinite(d.close)).map((d) => (isTw ? {
+        date: d.date, close: d.close, _fh: d.foreign_hold_pct,
+        _retail: d.dealer, _foreign: d.foreign, _inst: d.trust,
+    } : {
         date: d.date, close: d.close,
         _fh: isIndex ? fhIndex.get(d.date) : d.foreign_hold_pct,
         _retail: isIndex ? d.retail_net_eok : (d.retail_net_krw || 0) / 1e8,
@@ -1322,7 +1348,7 @@ const msLevelsCompute = (D) => {
     const pts = allDays.slice(-Math.max(nWindow, 2));
     // Index bins follow the published psychological step; a single name has no
     // such convention, so its range is split into a comparable number of rows.
-    const step = isIndex ? (kl.step || 250)
+    const step = isTw ? (src.step || 1000) : isIndex ? (kl.step || 250)
         : Math.max((Math.max(...pts.map((d) => d.close)) - Math.min(...pts.map((d) => d.close))) / 12, 1);
     const bins = msBinDays(pts, step);
 
@@ -1330,15 +1356,11 @@ const msLevelsCompute = (D) => {
         foreign_hold: b.foreign_hold,
         label: `${msNum(b.price_lo)} ~ ${msNum(b.price_hi)}`,
         sub: `${b.n_days}일`,
-        series: [
-            { key: 'retail', name: '개인', value: b.retail },
-            { key: 'foreign', name: '외국인', value: b.foreign },
-            { key: 'inst', name: '기관', value: b.inst },
-        ],
-        valueText: `개인 ${msEok(b.retail)} · 외인 ${msEok(b.foreign)}`,
+        series: (isTw ? MS_TW_SERIES : MS_PLC_SERIES).map((s) => ({ key: s.key, name: s.ko, value: b[s.key] })),
+        valueText: isTw ? `외인 ${msEok(b.foreign)} · 투신 ${msEok(b.inst)}` : `개인 ${msEok(b.retail)} · 외인 ${msEok(b.foreign)}`,
     }));
 
-    return { isIndex, src, tickers, allDays, pts, bins, rows };
+    return { isIndex, isTw, src, tickers, allDays, pts, bins, rows };
 };
 
 // Ticker buttons follow the selected universe, in the engine's own order
@@ -1574,7 +1596,7 @@ const msLevelsTab = (D) => {
     const lv = D.levels || {};
     const dc = msCredit(D);
     const kl = lv.kospi_index_levels || {};
-    const { isIndex, src, tickers, allDays, pts, bins, rows } = msLevelsCompute(D);
+    const { isIndex, isTw, src, tickers, allDays, pts, bins, rows } = msLevelsCompute(D);
 
     const table = MS_UNIVERSE === 'high_vol' ? (lv.close_day_table_high_vol || []) : (lv.close_day_table_marcap || []);
     const L = kl.latest || {};
@@ -1590,6 +1612,7 @@ const msLevelsTab = (D) => {
         </p>
         <div class="co-struct-toggle">
             <button class="mm-view-btn ${isIndex ? 'on' : ''}" data-ms-ticker="">코스피 지수</button>
+            ${D.tw ? `<button class="mm-view-btn ${isTw ? 'on' : ''}" data-ms-ticker="${MS_TW}">대만 가권</button>` : ''}
             ${msUniverseTickers(lv, tickers).map((tk) => `<button class="mm-view-btn ${MS_TICKER === tk ? 'on' : ''}"
                 data-ms-ticker="${finEsc(tk)}">${finEsc(tickers[tk].label_ko || tk)}</button>`).join('')}
         </div>
@@ -1601,17 +1624,27 @@ const msLevelsTab = (D) => {
                 `<button class="mm-view-btn ${MS_PERIOD === k ? 'on' : ''}" data-ms-period="${k}">${finEsc(ko)}</button>`).join('')}
             <span class="ms-period-spacer"></span>
             <button class="mm-view-btn ${MS_HOLD_ON ? 'on' : ''}" data-ms-hold="1">외국인 보유율 ${MS_HOLD_ON ? '▲' : '▼'}</button>
-            <button class="mm-view-btn ${MS_CREDIT_ON ? 'on' : ''}" data-ms-credit="1">예탁금 · 신용공여 ${MS_CREDIT_ON ? '▲' : '▼'}</button>
+            <button class="mm-view-btn ${MS_CREDIT_ON ? 'on' : ''}" data-ms-credit="1">${isTw ? '신용 잔액' : '예탁금 · 신용공여'} ${MS_CREDIT_ON ? '▲' : '▼'}</button>
         </div>
-        ${MS_HOLD_ON ? `<p class="fin-note ms-credit-hint">
+        ${isTw ? `<p class="fin-note ms-credit-hint">막대 = 자영상 · 외국인 · 투신(3대 법인) 순매수, 억 대만달러. ${finEsc(src.scope_ko || '')}
+            ${MS_HOLD_ON ? `<br>${finEsc(src.foreign_hold_note_ko || '')} 주가와 단위가 달라 자체 범위로 그렸으니 기울기만 보세요.` : ''}
+            ${MS_CREDIT_ON ? `<br>${finEsc(src.credit_note_ko || '')} 둘은 각자의 범위로 그렸습니다 — 기울기만 보세요. 투자자 예탁금·반대매매는 대만 거래소가 내지 않아 없습니다.` : ''}</p>` : ''}
+        ${!isTw && MS_HOLD_ON ? `<p class="fin-note ms-credit-hint">
             <strong>외국인 보유율</strong>(실측${isIndex ? ', 코스피 시총 상위 100종목 합산' : ''})을 같은 날짜축에 겹쳤습니다.
             주가와 단위가 달라 <strong>자체 범위로</strong> 그렸으니 기울기만 보세요. 실제 값은 범례와 마우스 올린 값에 있습니다.</p>` : ''}
-        ${MS_CREDIT_ON ? `<p class="fin-note ms-credit-hint">
+        ${!isTw && MS_CREDIT_ON ? `<p class="fin-note ms-credit-hint">
             아래 그래프에 예탁금 · 신용융자 · 미수금 · 반대매매가 <strong>같은 날짜축</strong>으로 겹쳐집니다.
             셋은 규모가 100배 넘게 차이나서 <strong>각자의 범위로</strong> 그렸습니다 —
             선끼리 높이를 비교하지 마시고 <em>기울기</em>만 보세요. 실제 금액은 아래 범례와 마우스 올린 값에 있습니다.
             시장 전체 집계이며 종목별이 아닙니다.</p>` : ''}
-        ${msPriceLevelChart(pts, bins, {
+        ${msPriceLevelChart(pts, bins, isTw ? {
+            label: '대만 가권 가격대별 3대 법인 순매수 분포',
+            lineName: '가권 종가', yLabel: '(pt)', xLabel: '순매수(억 대만달러)',
+            series: MS_TW_SERIES, names: MS_TW_NAMES,
+            credit: MS_CREDIT_ON ? (src.credit || []) : null, creditSeries: MS_TW_CREDIT,
+            hold: MS_HOLD_ON,
+            qwDates: src.quarterly_expiries || [], qwLabel: '분기 만기', qwLegend: '분기 선물·옵션 만기 (TAIFEX, 셋째 수요일)',
+        } : {
             label: `${isIndex ? '코스피' : (tickers[MS_TICKER] || {}).label_ko || MS_TICKER} 가격대별 투자자 순매수 분포`,
             lineName: isIndex ? '코스피 종가' : '종가',
             yLabel: isIndex ? '(pt)' : '(원)',
@@ -1632,34 +1665,35 @@ const msLevelsTab = (D) => {
                         Number.isFinite(c.px_pct) ? `${c.px_pct >= 0 ? '+' : ''}${c.px_pct.toFixed(1)}%` : '—',
                         `<span class="${c.foreign >= 0 ? 'fin-up' : 'fin-down'}">${msEok(c.foreign)}</span>`,
                     ]))}
-                <p class="fin-note">겹치지 않는 5거래일 구간 중 보유율 변화가 큰 순서입니다. 보유율은 외국인이 사고판 것뿐 아니라
-                    ${isIndex ? '종목 간 상대 주가 변화로도 움직이므로' : '유상증자·자사주 소각 같은 주식 수 변화로도 움직이므로'},
+                <p class="fin-note">겹치지 않는 5거래일 구간 중 보유율 변화가 큰 순서입니다${isTw ? ' (외국인 순매수 단위 억 대만달러)' : ''}. 보유율은 외국인이 사고판 것뿐 아니라
+                    ${isIndex || isTw ? '종목 간 상대 주가 변화로도 움직이므로' : '유상증자·자사주 소각 같은 주식 수 변화로도 움직이므로'},
                     같은 구간의 외국인 순매수 방향과 함께 보세요. 둘이 같은 방향이면 실제 매매로 비중을 조정한 구간입니다.</p>`;
         })()}
-        ${msQuadWitchVol(D, src, pts, isIndex)}
+        ${isTw ? '' : msQuadWitchVol(D, src, pts, isIndex)}
         ${pts.length ? `<p class="fin-note">표시 구간 ${finEsc(pts[0].date)} ~ ${finEsc(pts[pts.length - 1].date)} · ${pts.length}거래일.
             막대는 이 구간의 일별 순매수를 종가 레벨에 귀속해 다시 합산한 값입니다.</p>` : ''}
         ${rows.length
             ? `<button class="mm-view-btn" data-ms-modal="price_level_detail">가격대별 상세 표 (${rows.length}개 구간) →</button>`
             : `<p class="fin-note">${msMissing('구간별 수급 없음')}</p>`}
         <p class="fin-note">
-            ${finEsc(src.method_ko || '')} 단위 억원 · quality ${finEsc(src.quality || '—')} ·
+            ${finEsc(src.method_ko || '')} 단위 ${isTw ? '억 대만달러' : '억원'} · quality ${finEsc(src.quality || '—')} ·
             원본 ${src.n_days || 0}일 (${finEsc(src.date_start || '')} ~ ${finEsc(src.date_end || '')}) ·
             출처 ${finEsc([].concat(src.source || '—').join(' · '))}
         </p>
         ${isIndex && src.scope_ko ? `<p class="fin-note ms-warn">${finEsc(src.scope_ko)}</p>` : ''}
         ${isIndex ? msStaleNote('코스피 시장 투자자별 수급', src.flow_date_end || src.date_end) : ''}
+        ${isTw ? msStaleNote('대만 3대 법인 수급', src.flow_date_end || src.date_end) : ''}
         ${isIndex && src.quality !== 'observed' ? `<p class="fin-note">${msMissing('코스피 시장 수급이 비어 있습니다')} — 위 종목 버튼은 종목별 수급으로 따로 그려집니다.</p>` : ''}
         ${(() => {
             const f = pts.filter((d) => Number.isFinite(d._fh));
             if (f.length < 2) return '';
             const a = f[0]._fh, b = f[f.length - 1]._fh;
-            return `<p class="fin-note">외국인 보유율 ${isIndex ? '(시총 상위 100 합산)' : ''} ${b.toFixed(2)}%
+            return `<p class="fin-note">외국인 보유율 ${isIndex ? '(시총 상위 100 합산)' : isTw ? '(상장 보통주 시가총액 가중)' : ''} ${b.toFixed(2)}%
                 — 표시 구간 처음 ${a.toFixed(2)}% 대비 <span class="${b - a >= 0 ? 'fin-up' : 'fin-down'}">${b - a >= 0 ? '+' : ''}${(b - a).toFixed(2)}%p</span>.
                 가격대별 평균 보유율은 상세 표에 있습니다.</p>`;
         })()}
         ${(() => {
-            if (isIndex) return '';
+            if (isIndex || isTw) return '';
             const nb = (((D.holders || {}).nps_stocks || {}).by_ticker || {})[MS_TICKER];
             if (!nb) return '';
             const L = nb.latest || {};
@@ -1670,7 +1704,7 @@ const msLevelsTab = (D) => {
                     공시와 공시 사이의 매매는 공개되지 않습니다.</p>`;
         })()}
     </section>
-    ${msHoldersSection(D)}
+    ${isTw ? "" : msHoldersSection(D)}
 
     <section class="fin-block fin-block-wide">
         <h2>종가일 수급</h2>
@@ -1865,6 +1899,122 @@ const msKrUsHistorySection = (D) => {
         }).reverse())}</details>` : ''}` : ''}
         <p class="fin-note">${(H.notes_ko || []).map(finEsc).join(' ')} Brier는 낮을수록 좋고, 기준은 한국 종목 없이 미국 전일 가격·코스피만 쓴 모델입니다. 모델 ${finEsc(String(H.model_id || '').slice(0, 7))} · ${finEsc(H.trained_through || '')}까지 학습.</p>
     </section>`;
+};
+
+// --- 미국 → 대만 · 다음 대만 장 방향 (us_to_tw_preopen.py v1) ------------------------
+// Shown at the top of the macro monitor's Taiwan panel (macro.js, iso3 TWN;
+// user decision 2026-12-03), not in this file's tabs. It lives here because it
+// draws with the ms* direction helpers; macro.js reaches it only through
+// window.TwDirection. Own engine and files (tw_direction_v1.json /
+// tw_direction_history_v1.json), nothing shared with the Korean cards. A replay
+// is labelled 과거 재생 · 사전 예측 아님, and a past target is shown with its
+// actual move, never as today's forecast.
+const msTwSection = (D) => {
+    const T = D.tw && D.tw.schema_version === 'tw-direction-display-v1' ? D.tw : null;
+    const H = D.twh && D.twh.schema_version === 'tw-direction-history-v1' ? D.twh : null;
+    if (!T && !H) return '';
+    const L = (T && T.latest) || null;
+    const nx = (T && T.next) || null;
+    const names = (T && T.names_ko) || (H && H.names_ko) || {};
+    const live = L && L.status === 'research_preopen_forecast';
+    const twToday = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+    const past = L && L.target_date < twToday;
+    const badge = !L ? ['자료 없음', 'is-muted'] : live && !past ? ['연구용 · 10:00 KST 개장 전 확정', 'is-research']
+        : live ? ['지난 예측 · 결과 확인', 'is-muted'] : ['과거 재생 · 사전 예측 아님', 'is-muted'];
+    const pctS = (v) => (Number.isFinite(v) ? `${v >= 0 ? '+' : ''}${(v * 100).toFixed(2)}%` : '대기');
+    const mark = (p, a) => (!Number.isFinite(p) || !Number.isFinite(a) || a === 0 ? ''
+        : (p >= 0.5) === (a > 0) ? ' <span class="fin-up">✓</span>' : ' <span class="fin-down">✗</span>');
+    const oos = (H && H.oos) || {};
+    const card = (c) => {
+        const v = oos[c.key] || {};
+        const o = v.opening || {}, cl = v.closing || {};
+        return `
+            <div class="ms-dir-card">
+                <div class="ms-dir-head"><span class="ms-dir-title">${finEsc(c.name_ko)} · ${finEsc(c.ticker)}</span></div>
+                ${msDirSplitRow('시가 · 전 거래일 종가 대비', { probability: c.opening_up }, !live)}
+                ${msDirSplitRow('종가 · 전 거래일 종가 대비', { probability: c.closing_up }, !live)}
+                ${Number.isFinite(c.actual_close_return) ? `<p class="ms-dir-note"><b>실제 시가 ${finEsc(pctS(c.actual_open_return))}${mark(c.opening_up, c.actual_open_return)} · 종가 ${finEsc(pctS(c.actual_close_return))}${mark(c.closing_up, c.actual_close_return)}</b></p>` : ''}
+                ${o.n ? `<p class="ms-dir-note">순차 검증 ${o.start.slice(0, 4)}~ · 시가 적중 ${Math.round(o.hit * 100)}% (늘 상승 ${Math.round(o.hit_always_up * 100)}%) · 종가 ${Math.round(cl.hit * 100)}% (늘 상승 ${Math.round(cl.hit_always_up * 100)}%)</p>` : ''}
+            </div>`;
+    };
+    const cards = (L && L.cards) || [];
+    const mains = cards.filter((c) => c.main);
+    const others = cards.filter((c) => !c.main);
+    const inp = (L && L.inputs && L.inputs.twii) || null;
+    const head = L ? `${msDayLabel(L.target_date)} 대만장 · 미국 ${msDayLabel(L.us_source_date)} 마감 · 대만 ${msDayLabel(L.tw_source_date)} 종가 기준` : '';
+    const rows = (H && H.rows) || [];
+    const fs = (H && H.forward_score) || {};
+    const fsRow = (k) => ['live', 'replay'].map((kind) => {
+        const x = ((fs[kind] || {})[k]) || {};
+        const o = x.opening || {}, c = x.closing || {};
+        return o.n || c.n ? `${o.n ? `${Math.round((o.hit / o.n) * 100)}% <small>${o.hit}/${o.n}</small>` : '—'} · ${c.n ? `${Math.round((c.hit / c.n) * 100)}% <small>${c.hit}/${c.n}</small>` : '—'}` : '—';
+    });
+    const order = ['twii', 'tsmc', 'mediatek', 'honhai'];
+    const recent = rows.filter((r) => r.p).slice(-15).reverse();
+    const pr = (r, k, h) => ((r.p || {})[k] || {})[h];
+    const ac = (r, k, h) => (((r.actual || {})[k]) || {})[h];
+    const oosRow = (k) => {
+        const o = (oos[k] || {}).opening, c = (oos[k] || {}).closing;
+        if (!o || !c) return null;
+        return [`${finEsc(names[k] || k)}`, `${o.start.slice(0, 4)}~${o.end.slice(2, 4)} · ${msNum(o.n)}일`,
+            `${Math.round(o.hit * 100)}% <small>(늘 상승 ${Math.round(o.hit_always_up * 100)}%)</small>`,
+            `${o.brier.model.toFixed(3)} <small>(기준 ${o.brier.base_rate.toFixed(3)})</small>`,
+            `${Math.round(c.hit * 100)}% <small>(늘 상승 ${Math.round(c.hit_always_up * 100)}%)</small>`,
+            `${c.brier.model.toFixed(3)} <small>(기준 ${c.brier.base_rate.toFixed(3)})</small>`];
+    };
+    const cal = ((oos.twii || {}).opening || {}).calibration || [];
+    return `
+    <h2 class="ms-predict-h">미국 → 대만 · 다음 대만 장 방향</h2>
+    <div class="ms-flow">${msFlowRow('🇺🇸 미국 장 마감', '06:00 KST', '🇹🇼 다음 대만 장', '시가·종가 방향 · 10:00 KST 개장 전 확정')}</div>
+    <section class="fin-block fin-block-wide">
+        <div class="ms-dir-section-head"><h2>가권지수·TSMC 다음 거래일 방향</h2><span class="ms-dir-badge ${badge[1]}">${badge[0]}</span></div>
+        <p class="fin-lead">미국 전일 장(필라델피아 반도체·S&amp;P 500·엔비디아·TSMC ADR)과 TSMC ADR 프리미엄, 그리고 대만 전일 등락으로 다음 대만 장 시가·종가가 전 거래일 종가보다 오를지 봅니다. 한국판(시장 미시구조 탭)과는 다른 모델이고 서로 더하지 않습니다. 매매 신호가 아닙니다.</p>
+        ${nx ? `<p class="fin-note ms-warn"><b>다음 전망 · ${finEsc(msDayLabel(nx.target_date))} 대만장</b> — ${finEsc(nx.note_ko || '')}</p>` : ''}
+        ${L ? `<p class="fin-note">${finEsc(head)}</p>` : ''}
+        <div class="ms-dir-grid">${mains.map(card).join('') || '<div class="ms-dir-empty">—</div>'}</div>
+        ${inp ? `<p class="fin-note">입력 · 미국 반도체 ${finEsc(pctS(inp.sox))} · S&amp;P 500 ${finEsc(pctS(inp.spx))} · 엔비디아 ${finEsc(pctS(inp.nvda))} · TSMC ADR ${finEsc(pctS(inp.tsm))} · ADR 프리미엄 ${Number.isFinite(L.adr_premium) ? finEsc(pctS(L.adr_premium)) : '—'} (20일 평균 대비 ${finEsc(pctS(inp.adr_premium_dev))}) · 가권 전일 ${finEsc(pctS(inp.own_prev))}</p>` : ''}
+        ${others.length ? `
+        <details class="ms-details"><summary>참고 · 미디어텍·훙하이 (같은 입력, 종가 설명력은 약함)</summary>
+        ${msTable(['종목', '시가 상승 확률', '종가 상승 확률', '실제 시가', '실제 종가'], others.map((c) => [
+            `${finEsc(c.name_ko)} · ${finEsc(c.ticker)}`, msPct0(c.opening_up), msPct0(c.closing_up),
+            `<span class="${msSignCls(c.actual_open_return)}">${finEsc(pctS(c.actual_open_return))}</span>`,
+            `<span class="${msSignCls(c.actual_close_return)}">${finEsc(pctS(c.actual_close_return))}</span>`]))}
+        </details>` : ''}
+    </section>
+    ${H ? `
+    <section class="fin-block fin-block-wide">
+        <div class="ms-dir-section-head"><h2>예측 vs 실제 · 미국 → 대만</h2><span class="ms-dir-badge is-muted">누적 ${rows.length}일 (실시간 ${rows.filter((r) => r.kind === 'live').length} · 재생 ${rows.filter((r) => r.kind !== 'live').length})</span></div>
+        <p class="fin-lead">평일 07:05 KST에 동결 모델로 그날 대만 장을 예측하고, 대만 장이 끝나면(14:30 KST) 실제값으로 채점합니다. 50% 기준으로 방향이 같으면 적중, 보합은 뺍니다. 실시간과 재생은 따로 셉니다.</p>
+        <h3 class="fin-sub">모델 동결(${finEsc(H.trained_through || '')}) 뒤 적중률 · 시가 · 종가</h3>
+        ${msTable(['종목', '실시간', '재생 (사전 예측 아님)'], order.map((k) => [finEsc(names[k] || k), ...fsRow(k)]))}
+        ${recent.length ? `
+        <h3 class="fin-sub">최근 ${recent.length}일 · 가권지수 / TSMC</h3>
+        ${msTable(['대만 날짜', '구분', '가권 시가', '가권 종가', 'TSMC 시가', 'TSMC 종가'], recent.map((r) => [
+            finEsc(msDayLabel(r.date)), r.kind === 'live' ? '실시간' : '재생',
+            ...[['twii', 'opening', 'open'], ['twii', 'closing', 'close'], ['tsmc', 'opening', 'open'], ['tsmc', 'closing', 'close']].map(([k, h, a]) =>
+                `${msPct0(pr(r, k, h))} → ${(r.actual || {}).status === 'no_session' ? '휴장' : `<span class="${msSignCls(ac(r, k, a))}">${finEsc(pctS(ac(r, k, a)))}</span>`}${mark(pr(r, k, h), ac(r, k, a))}`)]))}
+        <p class="fin-note">칸마다 상승 확률 → 실제 등락(전 거래일 종가 대비)입니다.</p>` : ''}
+        <h3 class="fin-sub">과거 순차 검증 (매 분기 그 이전 자료로만 학습)</h3>
+        ${msTable(['종목', '기간', '시가 적중', '시가 Brier', '종가 적중', '종가 Brier'], order.map(oosRow).filter(Boolean))}
+        ${cal.length ? `<details class="ms-details"><summary>가권 시가 · 확률 구간별 실제 상승 비율 (보정)</summary>
+        ${msTable(['예측 구간', '일수', '평균 예측', '실제 상승'], cal.map((b) => [`${Math.round(b.bin[0] * 100)}~${Math.round(b.bin[1] * 100)}%`, msNum(b.n), msPct0(b.mean_p), msPct0(b.observed_up)]))}
+        <p class="fin-note">이 동결 모델은 30~70% 구간에서 실제 상승 비율이 평균 예측보다 6~7%p 낮았습니다. 확률을 그대로 믿기보다 방향과 강약으로 읽으세요.</p></details>` : ''}
+        <p class="fin-note">${(H.notes_ko || []).map(finEsc).join(' ')} 늘 상승 = 매일 '오른다'고만 했을 때의 적중률, Brier 기준 = 학습 기간 상승 비율을 확률로 쓴 경우(낮을수록 좋음). 휴장일은 ${finEsc((T && T.holiday_source) || 'TWSE 공식 휴장표')} 기준이며, 태풍 같은 임시 휴장은 다음 날 휴장으로 처리합니다. 모델 ${finEsc(String(H.model_id || '').slice(0, 7))}.</p>
+    </section>` : ''}`;
+};
+
+// Fetched only when the Taiwan panel opens; one request per page load.
+let MS_TW_PROMISE = null;
+window.TwDirection = {
+    load: () => {
+        if (!MS_TW_PROMISE) {
+            MS_TW_PROMISE = Promise.all([msGet('tw_direction_v1.json'), msGet('tw_direction_history_v1.json')])
+                .then(([tw, twh]) => ({ tw, twh }))
+                .catch(() => { MS_TW_PROMISE = null; return null; });
+        }
+        return MS_TW_PROMISE;
+    },
+    html: (D) => msTwSection(D || {}),
 };
 
 // --- ③ US → KR 관찰 ----------------------------------------------------------
@@ -3296,14 +3446,15 @@ const msModalFor = (key, D) => {
     // reading exact per-band figures, so it adds the numeric columns the bars
     // cannot carry rather than repeating the bars alone.
     if (key === 'price_level_detail') {
-        const { isIndex, src, pts, rows } = msLevelsCompute(D);
-        const who = isIndex ? '코스피 지수' : ((D.levels || {}).tickers || {})[MS_TICKER]?.label_ko || MS_TICKER;
+        const { isIndex, isTw, src, pts, rows } = msLevelsCompute(D);
+        const who = isTw ? '대만 가권' : isIndex ? '코스피 지수' : ((D.levels || {}).tickers || {})[MS_TICKER]?.label_ko || MS_TICKER;
+        const NM = isTw ? MS_TW_NAMES : { retail: '개인', foreign: '외국인', inst: '기관' };
         if (!rows.length) return { title: `${who} 가격대별 상세`, html: `<p class="fin-note">${msMissing('구간별 수급 없음')}</p>`, key };
         return { title: `${who} 가격대별 상세 · ${pts.length}거래일`,
             html: msDivergingBars(rows, {
-                legend: [{ key: 'retail', name: '개인' }, { key: 'foreign', name: '외국인' }, { key: 'inst', name: '기관' }],
+                legend: ['retail', 'foreign', 'inst'].map((k) => ({ key: k, name: NM[k] })),
             })
-            + msTable(['가격대', '거래일', '개인', '외국인', '기관', '합계', '외국인 보유율(평균)'],
+            + msTable(['가격대', '거래일', NM.retail, NM.foreign, NM.inst, '합계', '외국인 보유율(평균)'],
                 rows.map((r) => {
                     const [rt, fg, it] = r.series.map((s) => s.value);
                     const sum = rt + fg + it;
@@ -3311,7 +3462,7 @@ const msModalFor = (key, D) => {
                     return [finEsc(r.label), finEsc(r.sub), cell(rt), cell(fg), cell(it), cell(sum),
                         Number.isFinite(r.foreign_hold) ? `${r.foreign_hold.toFixed(2)}%` : '—'];
                 }))
-            + `<p class="fin-note">표시 구간 ${finEsc(pts[0]?.date || '')} ~ ${finEsc(pts[pts.length - 1]?.date || '')} · 단위 억원.
+            + `<p class="fin-note">표시 구간 ${finEsc(pts[0]?.date || '')} ~ ${finEsc(pts[pts.length - 1]?.date || '')} · 단위 ${isTw ? '억 대만달러' : '억원'}.
                일별 순매수를 종가 레벨에 귀속해 합산한 값이며, 체결 단위 매집도가 아닙니다.
                quality ${finEsc(src.quality || '—')} · 출처 ${finEsc(src.source || '—')}.</p>`, key };
     }
@@ -3320,19 +3471,20 @@ const msModalFor = (key, D) => {
     // chart can only show the band's total, which hides a band where one
     // group bought early and sold late back to roughly zero.
     if (key.startsWith('band:')) {
-        const { isIndex, tickers, pts, bins, rows } = msLevelsCompute(D);
+        const { isIndex, isTw, tickers, pts, bins, rows } = msLevelsCompute(D);
         const bi = Number(key.slice(5));
         const band = bins[bi], row = rows[bi];
         if (!band || !row) return null;
-        const who = isIndex ? '코스피 지수' : (tickers[MS_TICKER] || {}).label_ko || MS_TICKER;
+        const who = isTw ? '대만 가권' : isIndex ? '코스피 지수' : (tickers[MS_TICKER] || {}).label_ko || MS_TICKER;
+        const NM = isTw ? MS_TW_NAMES : { retail: '개인', foreign: '외국인', inst: '기관' };
         const inBand = pts.filter((d) => d.close >= band.price_lo && d.close < band.price_hi);
         const cell = (v) => `<span class="${v >= 0 ? 'fin-up' : 'fin-down'}">${msEok(v)}</span>`;
         return { title: `${who} · ${msNum(band.price_lo)} ~ ${msNum(band.price_hi)} 구간`,
-            html: msDivergingBars([row], { legend: [{ key: 'retail', name: '개인' }, { key: 'foreign', name: '외국인' }, { key: 'inst', name: '기관' }] })
+            html: msDivergingBars([row], { legend: ['retail', 'foreign', 'inst'].map((k) => ({ key: k, name: NM[k] })) })
                 + `<h3 class="fin-sub">이 구간에 있었던 ${inBand.length}거래일</h3>`
-                + msTable(['날짜', '종가', '개인', '외국인', '기관'],
+                + msTable(['날짜', '종가', NM.retail, NM.foreign, NM.inst],
                     inBand.map((d) => [finEsc(d.date), msNum(d.close), cell(d._retail), cell(d._foreign), cell(d._inst)]))
-                + `<p class="fin-note">단위 억원 · 위 막대는 이 구간 전체 합계, 아래 표는 그 합계를 만든 하루하루입니다.
+                + `<p class="fin-note">단위 ${isTw ? '억 대만달러' : '억원'} · 위 막대는 이 구간 전체 합계, 아래 표는 그 합계를 만든 하루하루입니다.
                    합계가 0에 가까워도 안에서 크게 사고 판 날이 있을 수 있습니다.</p>`, key };
     }
     // "종가일 수급" names one day; a single day's net-buying has no price
@@ -3557,6 +3709,25 @@ const renderMicrostructure = async (host) => {
     const seg = (window.location.pathname.split('/')[2] || '').trim();
     if (seg && MS_TABS.some((t) => t.id === seg)) MS_TAB = seg;
 
+    // Each tab's own drill-down (which ticker/stock/product/coin you clicked
+    // into) restores the same way -- a shared link or the back button should
+    // land on the exact thing that was open, not just the tab it lives on
+    // ("시장미시구조에서 ... 클릭해서 들어가는 것도 url 다 붙혀줘", 2026-12-03).
+    // Unknown values fall through harmlessly: every reader below already
+    // does `tickers[MS_TICKER] || {}` / `.find(...) || fallback[0]`, so a
+    // stale or malformed param degrades to that tab's default instead of
+    // throwing. Modal-level state (가격대별 상세 표 등) is deliberately left
+    // out -- msModalFor has 15+ dynamic key shapes, several depending on
+    // data that is not loaded yet at this point, and getting every one of
+    // them right on a cold load is a separate, larger piece of work.
+    const qp = new URLSearchParams(window.location.search);
+    if (qp.has('ticker')) MS_TICKER = qp.get('ticker') || null;
+    if (qp.has('univ')) MS_UNIVERSE = qp.get('univ');
+    if (qp.has('stock')) MS_STOCK = qp.get('stock') || null;
+    if (qp.has('group')) MS_OVERSEAS_GROUP = qp.get('group');
+    if (qp.has('product')) MS_OVERSEAS_PRODUCT = qp.get('product') || null;
+    if (qp.has('coin')) MS_CR_COIN = qp.get('coin');
+
     if (!MS_DATA) {
         const keys = Object.keys(MS_FILES);
         const got = await Promise.all(keys.map((k) => msGet(MS_FILES[k])));
@@ -3578,11 +3749,29 @@ const renderMicrostructure = async (host) => {
         return;
     }
 
+    // Only each tab's own drill-down goes in the query string -- the window/
+    // period pickers (MS_PERIOD, MS_CR_WIN, MS_FLOW_WIN, ...) and the
+    // 예탁·신용/보유율 toggles stay session-only. Those are chart display
+    // settings, not a different thing to look at; what counts as "들어가는
+    // 것" here is which instrument this tab is showing.
     const syncUrl = (push) => {
         if (!window.location.pathname.startsWith('/fin_derivatives')) return;
-        const want = `/fin_derivatives/${MS_TAB}`;
-        if (window.location.pathname === want) return;
-        window.history[push ? 'pushState' : 'replaceState']({ target: 'fin_derivatives' }, '', want + window.location.search);
+        const params = new URLSearchParams();
+        if (MS_TAB === 'levels') {
+            if (MS_UNIVERSE !== 'marcap') params.set('univ', MS_UNIVERSE);
+            if (MS_TICKER) params.set('ticker', MS_TICKER);
+        } else if (MS_TAB === 'tangle' && MS_STOCK) {
+            params.set('stock', MS_STOCK);
+        } else if (MS_TAB === 'overseas') {
+            if (MS_OVERSEAS_GROUP !== 'hynix') params.set('group', MS_OVERSEAS_GROUP);
+            if (MS_OVERSEAS_PRODUCT) params.set('product', MS_OVERSEAS_PRODUCT);
+        } else if (MS_TAB === 'crypto' && MS_CR_COIN !== 'BTC') {
+            params.set('coin', MS_CR_COIN);
+        }
+        const qs = params.toString();
+        const want = `/fin_derivatives/${MS_TAB}${qs ? `?${qs}` : ''}`;
+        if (window.location.pathname + window.location.search === want) return;
+        window.history[push ? 'pushState' : 'replaceState']({ target: 'fin_derivatives' }, '', want);
     };
     syncUrl(false);
 
@@ -3620,21 +3809,22 @@ const renderMicrostructure = async (host) => {
         const on = (sel, fn) => host.querySelectorAll(sel).forEach((b) => b.addEventListener('click', (e) => fn(b, e)));
         on('[data-ms-tab]', (b) => { MS_TAB = b.dataset.msTab; MS_MODAL = null; syncUrl(true); paint(); });
         on('[data-ms-cr-win]', (b) => { MS_CR_WIN = b.dataset.msCrWin; paint(); });
-        on('[data-ms-cr-coin]', (b) => { MS_CR_COIN = b.dataset.msCrCoin; paint(); });
+        on('[data-ms-cr-coin]', (b) => { MS_CR_COIN = b.dataset.msCrCoin; syncUrl(true); paint(); });
         host.querySelector('[data-ms-overseas-group]')?.addEventListener('change', (e) => {
-            MS_OVERSEAS_GROUP = e.target.value; MS_OVERSEAS_PRODUCT = null; paint();
+            MS_OVERSEAS_GROUP = e.target.value; MS_OVERSEAS_PRODUCT = null; syncUrl(true); paint();
         });
         host.querySelector('[data-ms-overseas-product]')?.addEventListener('change', (e) => {
-            MS_OVERSEAS_PRODUCT = e.target.value; paint();
+            MS_OVERSEAS_PRODUCT = e.target.value; syncUrl(true); paint();
         });
         on('[data-ms-stock]', (b) => {
             MS_STOCK = b.dataset.msStock;
             // The row's own button doubles as ticker-select + drilldown open,
             // so the modal has to look up the ticker that was just picked.
             if (b.dataset.msModal) { MS_MODAL_KEY = b.dataset.msModal; MS_MODAL = msModalFor(MS_MODAL_KEY, D); }
+            syncUrl(true);
             paint();
         });
-        on('[data-ms-univ]', (b) => { MS_UNIVERSE = b.dataset.msUniv; paint(); });
+        on('[data-ms-univ]', (b) => { MS_UNIVERSE = b.dataset.msUniv; syncUrl(true); paint(); });
         // The price-level modal is computed from MS_PERIOD, so it has to be
         // rebuilt when the window changes rather than left showing stale bands.
         on('[data-ms-period]', (b) => {
@@ -3643,7 +3833,7 @@ const renderMicrostructure = async (host) => {
             paint();
         });
         on('[data-ms-nps-view]', (b) => { MS_NPS_VIEW = b.dataset.msNpsView || 'path'; paint(); });
-        on('[data-ms-ticker]', (b) => { MS_TICKER = b.dataset.msTicker || null; MS_TAB = 'levels'; paint(); });
+        on('[data-ms-ticker]', (b) => { MS_TICKER = b.dataset.msTicker || null; MS_TAB = 'levels'; syncUrl(true); paint(); });
         on('[data-ms-credit]', () => { MS_CREDIT_ON = !MS_CREDIT_ON; paint(); });
         on('[data-ms-hold]', () => { MS_HOLD_ON = !MS_HOLD_ON; paint(); });
         // The three balance cards jump to the same-date overlay rather than
@@ -3653,6 +3843,7 @@ const renderMicrostructure = async (host) => {
         on('[data-ms-credit-open]', () => {
             MS_TAB = 'levels';
             MS_CREDIT_ON = true;
+            syncUrl(true);
             paint();
             host.querySelector('.ms-plc')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });

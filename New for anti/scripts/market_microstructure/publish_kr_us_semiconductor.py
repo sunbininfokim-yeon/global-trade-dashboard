@@ -154,9 +154,11 @@ def run(directory: Path, model: dict, now: pd.Timestamp, prev: dict | None, with
     live = None
     if today_kst in kr_sessions and today_kst in ny.sessions \
             and kr.session_close(today_kst) <= now < ny.session_open(today_kst):
-        res = eng.infer(model, directory, today_kst, now, False)
         key = today_kst.strftime("%Y-%m-%d")
-        rows[key] = {"date": key, "kind": "live", "as_of": res["as_of"], "p": probs(res)}
+        # The first live issue of the day stands; a backup run only re-reads it.
+        if not (key in rows and rows[key]["kind"] == "live"):
+            res = eng.infer(model, directory, today_kst, now, False)
+            rows[key] = {"date": key, "kind": "live", "as_of": res["as_of"], "p": probs(res)}
         live = rows[key]
 
     # Settle every row whose US session has closed.

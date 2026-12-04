@@ -22,7 +22,7 @@ stitched from a pair -- a long-history file and a current file -- with the
 current file winning wherever the two overlap:
 
   North America   08-29-2025 ...            2013-01 .. 2025-08   (fallback)
-                  11-20-2026 ...            2024-01 .. 2026-11   (preferred)
+                  11-25-2026 ...            2024-01 .. 2026-11   (preferred)
   Worldwide       July-2025 ...             2013-01 .. 2025-07   (fallback)
                   October-2026 ...          2024-01 .. 2026-10   (preferred)
 
@@ -146,7 +146,7 @@ DEFAULT_OUT = ROOT.parent.parent / "public" / "data" / "rig_count_v1.json"
 # column than the 2025 one (an added `Rig Status`), which is why this is a
 # per-file constant rather than a shared schema.
 NAM_FALLBACK = ("08-29-2025 North America Rig Count Report.xlsx", "NAM Monthly", 11, 11)
-NAM_PREFERRED = ("11-20-2026 North_America Rig_Count Report.xlsx", "NAM Monthly", 11, 11)
+NAM_PREFERRED = ("11-25-2026 North_America Rig_Count Report.xlsx", "NAM Monthly", 11, 11)
 WW_FALLBACK = ("July-2025  WorldWide Rig Count Report.xlsx", "WW Monthly", 12, 7)
 WW_PREFERRED = ("October-2026  WorldWide Rig Count Report.xlsx", "WW Monthly", 12, 8)
 
