@@ -33,7 +33,7 @@ from sources import (  # noqa: E402
     jodi_oil,
     usa_ers_agri,
 )
-from world_link import world_rollup_policy, merge_reporters, link_country_world  # noqa: E402
+from world_link import world_rollup_policy, merge_reporters, link_country_world, to_kg  # noqa: E402
 
 PUBLIC = ROOT.parents[1] / "public" / "data"
 CACHE = Path("/tmp/commodity_trade_cache")
@@ -420,7 +420,10 @@ def _validate_monthly_contract(payload: dict[str, Any], board: dict) -> None:
         if expected and actual != expected:
             problems.append(f"{sector}: board/output commodity mismatch")
     for sector, block in sectors.items():
-        for cid, commodity in (block.get("commodities") or {}).items():
+        # Supplemental (off-board) series are published too; validate_release.py
+        # checks them, so the build must not emit what the gate will reject.
+        groups = {**(block.get("supplemental_commodities") or {}), **(block.get("commodities") or {})}
+        for cid, commodity in groups.items():
             for iso3, country in (commodity.get("countries") or {}).items():
                 if len(iso3) != 3 or not iso3.isalpha() or not iso3.isupper():
                     problems.append(f"{sector}/{cid}: invalid iso3 key {iso3!r}")
@@ -429,16 +432,16 @@ def _validate_monthly_contract(payload: dict[str, Any], board: dict) -> None:
                     month = point.get("month")
                     if point.get("unit") == "CONVBBL":
                         problems.append(f"{sector}/{cid}/{iso3}: CONVBBL is not trade volume")
-                    if point.get("unit") == "KTONS":
+                    expected_kg = to_kg(point.get("value"), point.get("unit"))
+                    if expected_kg is not None:
                         normalized = point.get("normalized") or {}
                         try:
-                            expected_kg = float(point["value"]) * 1_000_000
-                            valid = normalized.get("unit") == "kg" and math.isfinite(expected_kg) and math.isclose(
+                            valid = normalized.get("unit") == "kg" and math.isclose(
                                 float(normalized.get("value")), expected_kg, rel_tol=1e-12)
-                        except (TypeError, ValueError, KeyError):
+                        except (TypeError, ValueError):
                             valid = False
                         if not valid:
-                            problems.append(f"{sector}/{cid}/{iso3}: invalid KTONS normalization")
+                            problems.append(f"{sector}/{cid}/{iso3}: invalid {point.get('unit')} kg normalization")
                     if not isinstance(month, str) or len(month) != 7 or month[4] != "-":
                         problems.append(f"{sector}/{cid}/{iso3}: invalid month {month!r}")
                     elif not point.get("unit"):

@@ -68,4 +68,7 @@ build 경로에는 같은 호출이 없었다.
 - [ ] 통과하면 새 `Monthly commodity trade update` PR이 열린다. 단 #1206이 열려 있으면 새 PR 대신 아티팩트만 남긴다
       (워크플로 규칙) — #1206 처리는 사용자 결정.
 - [ ] `commodity_trade_watchdog`의 `last_full_collection_failed_or_missing`은 다음 전체 갱신이 성공해야 풀린다.
-- [ ] (선택) `_validate_monthly_contract()`도 supplemental을 검사하게 하면 이런 누락을 게이트가 아니라 빌드 단계에서 잡는다.
+- [x] `_validate_monthly_contract()`가 supplemental도 검사하고, KTONS뿐 아니라 kg 환산 가능한 모든 단위의 정규화를 확인한다.
+      주석이 빠지면 이제 게이트가 아니라 `build_monthly.py`가 곧바로 실패한다 (주석 호출을 빼면 빌드가 실패하는 것 확인).
+- [ ] 실데이터 검증: 소스 호스트 6개를 허용한 개인 환경 `global-trade-dashboard`를 만들었다 (이 세션은 이동 불가).
+      그 환경의 하위 세션에서 실제 소스로 build_monthly → validate_release 를 돌린다. 결과는 PR #1229 코멘트/이 파일 갱신으로 남긴다.
