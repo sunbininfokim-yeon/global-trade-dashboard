@@ -11,11 +11,17 @@ GROUPS = {
         ("food_at_home", None),
         ("cereals_bakery", "food_at_home"),
         ("bread", "cereals_bakery"),
+        ("rice", "cereals_bakery"),
         ("breakfast_cereal", "cereals_bakery"),
         ("meat_poultry_fish_eggs", "food_at_home"),
         ("fish_seafood", "meat_poultry_fish_eggs"),
+        ("beef", "meat_poultry_fish_eggs"),
+        ("pork", "meat_poultry_fish_eggs"),
+        ("chicken", "meat_poultry_fish_eggs"),
+        ("eggs", "meat_poultry_fish_eggs"),
         ("dairy", "food_at_home"),
         ("milk", "dairy"),
+        ("cheese", "dairy"),
         ("fruits_vegetables", "food_at_home"),
         ("fresh_fruits_vegetables", "fruits_vegetables"),
         ("fresh_fruits", "fresh_fruits_vegetables"),
@@ -23,6 +29,7 @@ GROUPS = {
         ("nonalcoholic_beverages", "food_at_home"),
         ("coffee", "nonalcoholic_beverages"),
         ("other_food_at_home", "food_at_home"),
+        ("sugar_sweets", "other_food_at_home"),
     ),
     "restaurants": (
         ("food_away_from_home", None),
@@ -36,12 +43,21 @@ GROUPS = {
         ("lodging_away", "shelter"),
         ("medical_care_services", None),
         ("physicians_services", "medical_care_services"),
+        ("dental_services", "medical_care_services"),
         ("hospital_services", "medical_care_services"),
         ("outpatient_hospital_services", "hospital_services"),
         ("transportation_services", None),
         ("motor_vehicle_maintenance", "transportation_services"),
         ("motor_vehicle_insurance", "transportation_services"),
         ("airline_fares", "transportation_services"),
+        ("wireless_telephone", None),
+        ("personal_care_services", None),
+        ("water_sewer_trash", None),
+    ),
+    "nonfood_goods": (
+        ("apparel", None),
+        ("furniture_bedding", None),
+        ("prescription_drugs", None),
     ),
 }
 
@@ -93,6 +109,6 @@ def build_monthly_focus(history, month, internal_items):
                 "yoy_series_id": yoy_id,
                 "positive_sa_spike": internal_items.get(item_id, {}).get("positive_spike") if is_sa else None,
             })
-        groups.append({"id": group_id, "basket": "headline_and_core" if group_id == "services"
+        groups.append({"id": group_id, "basket": "headline_and_core" if group_id in {"services", "nonfood_goods"}
                        else "headline_only", "expected_rows": len(entries), "rows": rows})
     return {"reference_period": month, "source": "BLS CPI-U", "forecast_active": False, "groups": groups}

@@ -49,6 +49,8 @@ class InternalWatchTests(unittest.TestCase):
                 if group == "restaurants" or item_id in {
                     "bread", "breakfast_cereal", "milk", "fish_seafood", "physicians_services",
                     "hospital_services", "outpatient_hospital_services",
+                    "rice", "cheese", "furniture_bedding", "prescription_drugs", "dental_services",
+                    "wireless_telephone", "personal_care_services",
                 }:
                     self.assertTrue(row["series_id"].startswith("CUUR"))
                 else:
@@ -93,6 +95,16 @@ class InternalWatchTests(unittest.TestCase):
         history["source"]["data_status"] = "fixture_synth"
         with self.assertRaises(ValueError):
             make_report(history, mapping)
+
+    def test_nonfood_goods_appear_under_headline_and_core_not_services(self):
+        history = {"series": [{"id": "apparel", "series_id": "CUSR0000SAA",
+                              "unadjusted_series_id": "CUUR0000SAA", "observations": []}]}
+        data = build_monthly_focus(history, "2026-10", {})
+        groups = {g["id"]: g for g in data["groups"]}
+        self.assertEqual(groups["nonfood_goods"]["basket"], "headline_and_core")
+        self.assertEqual([r["item_id"] for r in groups["nonfood_goods"]["rows"]], ["apparel"])
+        self.assertEqual(groups["services"]["rows"], [])
+        self.assertFalse(data["forecast_active"])
 
     def test_publish_deterministic_and_preserves_newer_month(self):
         with TemporaryDirectory() as tmp:
