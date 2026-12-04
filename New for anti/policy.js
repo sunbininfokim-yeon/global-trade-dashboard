@@ -126,7 +126,7 @@
     .catch(err => { investigationsPromise = null; throw err; }));
 
   let agriculturePromise = null;
-  const loadAgriculture = () => (agriculturePromise ||= import('/agriculture-policy/view.mjs?v=2')
+  const loadAgriculture = () => (agriculturePromise ||= import('/agriculture-policy/view.mjs?v=3')
     .then(async module => { await module.prepare(); return module; })
     .catch(err => { agriculturePromise = null; throw err; }));
 

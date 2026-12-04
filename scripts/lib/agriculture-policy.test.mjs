@@ -5,7 +5,7 @@ import { stateNames, statePolicies, stateTrade } from '../../New for anti/agricu
 import { markup, mount } from '../../New for anti/agriculture-policy/view.mjs';
 
 test('policy cards include primary evidence, category and a reviewed stage', () => {
-  assert.equal(new Set(agriculturePolicies.map(record => record.id)).size, 9);
+  assert.equal(new Set(agriculturePolicies.map(record => record.id)).size, 12);
   for (const record of agriculturePolicies) {
     assert.ok(record.status && record.scope && policyCategories[record.category]);
     assert.match(record.date, /^\d{4}-\d{2}-\d{2}$/);
@@ -14,7 +14,7 @@ test('policy cards include primary evidence, category and a reviewed stage', () 
     for (const { url } of record.sources) {
       const link = new URL(url);
       assert.equal(link.protocol, 'https:');
-      assert.ok(['www.fsa.usda.gov','www.govinfo.gov','ustr.gov','www.ustr.gov','www.whitehouse.gov'].includes(link.hostname));
+      assert.ok(['www.fsa.usda.gov','www.govinfo.gov','ustr.gov','www.ustr.gov','www.whitehouse.gov','www.epa.gov'].includes(link.hostname));
     }
   }
   const sugar = agriculturePolicies.find(record => record.id === 'sugar-modification');
@@ -35,7 +35,8 @@ test('trade reports separate fiscal actuals from forecasts and include both dire
 test('policy filter changes only the category list and disposes when leaving the view', () => {
   const select = new EventTarget();
   const list = { innerHTML: '' };
-  const root = { querySelector: key => key === '[data-ag-policy-category]' ? select : list };
+  const cropSelect = new EventTarget();
+  const root = { querySelector: key => ({ '[data-ag-policy-category]': select, '[data-ag-crop]': cropSelect })[key] ?? list };
   const cleanup = mount(root);
   select.value = 'imports';
   select.dispatchEvent(new Event('change'));
@@ -52,7 +53,7 @@ test('policy filter changes only the category list and disposes when leaving the
 });
 
 test('state regulations distinguish the jurisdiction, federal evidence and relevant dates', () => {
-  assert.deepEqual(statePolicies.map(({state}) => state), ['CA', 'CA', 'TX']);
+  assert.deepEqual(new Set(statePolicies.map(({state}) => state)), new Set(Object.keys(stateNames)));
   assert.ok(statePolicies.every(item => stateNames[item.state] && item.applies && item.status && item.next && item.sources.length));
   const federal = markup();
   const states = markup('states');
@@ -68,7 +69,8 @@ test('state regulations distinguish the jurisdiction, federal evidence and relev
 test('state filter updates the regulations and both trade series with distinct reporting bases', () => {
   const select = new EventTarget();
   const content = { innerHTML: '' };
-  const root = { querySelector: key => key === '[data-ag-state-select]' ? select : content };
+  const cropSelect = new EventTarget();
+  const root = { querySelector: key => ({ '[data-ag-state-select]': select, '[data-ag-crop]': cropSelect })[key] ?? content };
   const cleanup = mount(root, 'states');
   select.value = 'TX';
   select.dispatchEvent(new Event('change'));
@@ -85,4 +87,39 @@ test('state filter updates the regulations and both trade series with distinct r
   select.value = 'all';
   select.dispatchEvent(new Event('change'));
   assert.doesNotMatch(content.innerHTML, /텍사스/);
+});
+
+test('the crop selection filters policy and trade rows without relabeling an aggregate as crop data', () => {
+  const crop = new EventTarget();
+  const category = new EventTarget();
+  const states = new EventTarget();
+  category.value = 'all';
+  states.value = 'AR';
+  const cards = { innerHTML: '' };
+  const trade = { innerHTML: '' };
+  const stateContent = { innerHTML: '' };
+  const root = { querySelector: key => ({
+    '[data-ag-crop]': crop, '[data-ag-policy-category]': category, '[data-ag-policy-events]': cards,
+    '[data-ag-policy-trade]': trade, '[data-ag-state-select]': states, '[data-ag-state-content]': stateContent,
+  })[key] };
+  const federalCleanup = mount(root);
+  const selectCrop = value => { crop.value = value; crop.dispatchEvent(new Event('change')); };
+  selectCrop('rice');
+  assert.match(cards.innerHTML, /ARC·PLC[\s\S]*2026년 12월 11일/);
+  assert.match(trade.innerHTML, /<th scope="row">쌀<\/th>/);
+  assert.doesNotMatch(trade.innerHTML, /곡물·사료|농산물 전체/);
+  assert.match(trade.innerHTML, /선택 품목의 별도 수치 미수록/);
+  assert.doesNotMatch(cards.innerHTML, /재생연료|쇠고기|방글라데시/);
+  federalCleanup();
+  assert.match(markup('states'), /value="rice" selected/);
+  const statesCleanup = mount(root, 'states');
+  states.dispatchEvent(new Event('change'));
+  assert.match(stateContent.innerHTML, /아칸소 벼 종자 인증[\s\S]*806\.2[\s\S]*콜롬비아/);
+  states.value = 'IA';
+  states.dispatchEvent(new Event('change'));
+  assert.match(stateContent.innerHTML, /선택한 조건에 해당하는 수록 정책 없음/);
+  selectCrop('corn');
+  assert.match(stateContent.innerHTML, /피복작물[\s\S]*3,074\.5[\s\S]*멕시코/);
+  selectCrop('all');
+  statesCleanup();
 });
