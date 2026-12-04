@@ -141,6 +141,10 @@ class CpiFoodWatchTests(unittest.TestCase):
             line("Onions, Dry YELLOW 5 lb bag", "8,000 3.00", "5,000 2.00", "3,500 2.06"),
             line("Grapes Red Seedless per lb", "5,000 2.40", "", "4,000 1.20"),
             line("Bananas per lb", "956 0.50", "819 0.57", "770 0.54"),
+            line("Avocados Hass each", "1,695 1.09", "2,430 1.31", "3,426 1.01"),
+            line("Avocados Hass-Marked Medium each", "2,561 1.00", "1,447 1.38", "472 1.27"),
+            line("Broccoli CROWN CUT per lb", "1,996 2.12", "2,012 2.35", "1,575 2.30"),
+            line("Broccoli per bunch", "403 1.99", "509 3.38", "1,347 2.97"),
             line("Oranges Navel 4 lb bag", "5,984 3.37", "6,941 4.28", "3,007 3.63"),
             line("Oranges Valencia 4 lb bag", "255 4.99", "", "29 5.00"),
         ])
@@ -162,6 +166,9 @@ class CpiFoodWatchTests(unittest.TestCase):
         self.assertEqual(rows["navel_oranges"]["observation"]["ads"], 5984)
         self.assertEqual(rows["yellow_onions"]["observation"]["change_pct"], 21.1207)
         self.assertIsNone(rows["bananas"]["alert"])  # Large move, too few ads.
+        self.assertEqual(observations["hass_avocados"], ((1695, 1.09), (2430, 1.31)))
+        self.assertEqual(observations["broccoli_crowns"], ((1996, 2.12), (2012, 2.35)))
+        self.assertIsNone(rows["hass_avocados"]["alert"])
         self.assertEqual(rows["red_seedless_grapes"]["status"], "no_comparable_ads")
         released = lambda code, label: {"reference_period": "2026-11"}
         self.assertTrue(all(not r["alert"] for r in produce_rows(today, ref, observations, released)))

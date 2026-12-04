@@ -11,6 +11,8 @@ MIN_ADS = 3000
 MIN_MOVE_PCT = 10
 MAX_AGE_DAYS = 9
 PRODUCTS = {
+    "hass_avocados": ("Avocados Hass each", "하스 아보카도 (1개)", "SEFK04", "기타 신선 과일", "USD_per_each"),
+    "broccoli_crowns": ("Broccoli CROWN CUT per lb", "브로콜리 크라운 (1lb)", "SEFL04", "기타 신선 채소", "USD_per_lb"),
     "navel_oranges": ("Oranges Navel 4 lb bag", "네이블 오렌지 (4lb 봉지)", "SEFK03", "감귤류", "USD_per_4lb_bag"),
     "grape_tomatoes": ("Tomatoes GRAPE TYPE 10 oz package", "그레이프 토마토 (10oz 팩)", "SEFL03", "토마토", "USD_per_10oz_package"),
     "romaine_hearts": ("Lettuce Romaine (Hearts) 3 count", "로메인 하트 (3개입)", "SEFL02", "상추", "USD_per_3_count"),
