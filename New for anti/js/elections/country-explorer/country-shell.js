@@ -1,7 +1,7 @@
 import { countryEvents, readableSpectrum, screenStatus } from '../data/selectors.js';
 import { escapeHtml, formatDate, personLinkHtml, stateLabel } from '../ui.js';
 import { usaSections } from './special/usa.js?v=2';
-import { mountUsaElectionResults, usaElectionResults } from './special/usa-election-results.js';
+import { mountUsaElectionResults, usaElectionResults } from './special/usa-election-results.js?v=2';
 import { usaLegislature } from './special/usa-legislature.js?v=5';
 import { usaExecutive } from './special/usa-executive.js';
 import { usaExecutivePanels } from './special/usa-governors.js';
@@ -218,7 +218,7 @@ const specialContent = (country, section) => {
     if (section === 'subnational_map' && isDivided(country)) return controlMapSummaryHtml(country);
     if (section === 'race_progress') {
         return country.iso3 === 'USA'
-            ? usaElectionResults(country.us_election_results_dashboard, country.us_governor_dashboard)
+            ? usaElectionResults(country.us_election_results_dashboard, country.us_governor_dashboard, country.us_race_calls)
             : raceProgressContent(country);
     }
     if (section === 'elections') return electionsContent(country);
@@ -324,7 +324,7 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
         });
         if (usaResults) {
             mountUsaElectionResults(host?.roots?.modal?.querySelector('[data-usa-election-results]'),
-                country.us_election_results_dashboard, country.us_governor_dashboard);
+                country.us_election_results_dashboard, country.us_governor_dashboard, country.us_race_calls);
         }
         if (country.iso3 === 'ISR' && key === 'election_analysis') {
             mountIsraelAnalysis(host?.roots?.modal?.querySelector('[data-israel-analysis]'), country.israel_analysis);
