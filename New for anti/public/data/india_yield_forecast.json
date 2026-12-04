@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T04:12:22.642661+00:00",
+  "generated_at": "2026-12-04T04:18:17.466917+00:00",
   "season": 2027,
   "country": "India",
   "source_note": "Yields: ICRISAT District Level Database, district level, aggregated to region by actual production / actual area. Weather: NASA POWER daily, area-weighted across each region's growing points, ET0 by FAO-56 Penman-Monteith. ENSO: NOAA CPC ONI. IOD: NOAA PSL HadISST Dipole Mode Index.",
@@ -42,6 +42,7 @@
         "state": "unknown",
         "dmi_growing_season": null
       },
+      "drought_alert": null,
       "skill": {
         "method": "forward chaining, trend refit inside each fold, scored on the most recent folds",
         "skill_vs_trend_only": -0.056,
@@ -97,6 +98,7 @@
         "state": "unknown",
         "dmi_growing_season": null
       },
+      "drought_alert": null,
       "skill": {
         "method": "forward chaining, trend refit inside each fold, scored on the most recent folds",
         "skill_vs_trend_only": -3.448,
@@ -150,6 +152,7 @@
         "state": "unknown",
         "dmi_growing_season": null
       },
+      "drought_alert": null,
       "skill": {
         "method": "forward chaining, trend refit inside each fold, scored on the most recent folds",
         "skill_vs_trend_only": 0.472,
@@ -239,6 +242,50 @@
         "state": "unknown",
         "dmi_growing_season": null
       },
+      "drought_alert": {
+        "feature": "precip_jul_aug",
+        "window": "2026-07~2026-08",
+        "normal_mm": 664.2,
+        "watch_pct": -15.0,
+        "alert_pct": -25.0,
+        "past_dry": [
+          {
+            "year": 2000,
+            "rain_pct": -35.1,
+            "yield_gap_pct": -37.7
+          },
+          {
+            "year": 1998,
+            "rain_pct": -34.9,
+            "yield_gap_pct": -15.7
+          },
+          {
+            "year": 2002,
+            "rain_pct": -32.2,
+            "yield_gap_pct": -55.6
+          },
+          {
+            "year": 2008,
+            "rain_pct": -17.9,
+            "yield_gap_pct": -3.3
+          },
+          {
+            "year": 2004,
+            "rain_pct": -15.6,
+            "yield_gap_pct": 1.5
+          }
+        ],
+        "failed_mean_gap_pct": -36.4,
+        "failed_years": [
+          1998,
+          2000,
+          2002
+        ],
+        "other_mean_gap_pct": 3.7,
+        "rain_mm": 896.4,
+        "rain_pct": 35.0,
+        "status": "none"
+      },
       "skill": {
         "method": "forward chaining, trend refit inside each fold, scored on the most recent folds",
         "skill_vs_trend_only": -0.267,
@@ -294,6 +341,7 @@
         "state": "unknown",
         "dmi_growing_season": null
       },
+      "drought_alert": null,
       "skill": {
         "method": "forward chaining, trend refit inside each fold, scored on the most recent folds",
         "skill_vs_trend_only": 0.11,
