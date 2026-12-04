@@ -20,10 +20,12 @@ CALENDAR = "https://www.bls.gov/schedule/news_release/cpi.htm"
 CALENDAR_ICS = "https://www.bls.gov/schedule/news_release/bls.ics"
 EASTERN = ZoneInfo("America/New_York")
 ENERGY = {
+    "eia_heating_oil": ("W_EPD2F_PRS_NUS_DPG", "Weekly No. 2 Heating Oil Residential Price"),
     "eia_gasoline": ("EMM_EPM0_PTE_NUS_DPG", "Weekly U.S. All Grades All Formulations Retail Gasoline Prices"),
     "eia_jet": ("EER_EPJK_PF4_RGC_DPG", "Weekly U.S. Gulf Coast Kerosene-Type Jet Fuel Spot Price FOB"),
 }
 TARGETS = {
+    "eia_heating_oil": ("fuel_oil", "난방유 CPI"),
     "eia_gasoline": ("gasoline", "휘발유 CPI"),
     "eia_jet": ("airline_fares", "항공료 CPI"),
     "auto_insurance_rate_actions": ("motor_vehicle_insurance", "자동차보험 CPI"),
@@ -179,6 +181,21 @@ def energy_obs(points, ref, today):
                               "absolute_p90_pct": round(threshold, 3) if threshold is not None else None}}
 
 
+def heating_season(month):
+    return month <= 3 or month >= 10
+
+
+def heating_oil_obs(points, ref, today):
+    if not heating_season(int(ref[5:])):
+        return {"status": "outside_weekly_season", "reference_period": ref}
+    obs = energy_obs({d: v for d, v in points.items() if heating_season(d.month)}, ref, today)
+    # Seasonal sample: no calibrated alert or forecast. October must not use
+    # September's single quote as a comparable prior reporting month.
+    obs.pop("market_screen", None)
+    obs["interpretation"] = "observation_only_not_cpi_forecast"
+    return obs
+
+
 def rate_events(events, key, ref, today):
     matched = []
     for event in events:
@@ -243,12 +260,17 @@ def refresh(today, force=False, fetch=get):
     if ref <= report["reference_period"]:
         raise ValueError("target CPI already published; check calendar")
     events = read_json(CONFIG / "cpi_reviewed_rate_orders.json")["orders"]
-    failed = set()
+    failed, attempted = set(), set()
     for row in report["external_prices"]:
         key = row["id"]
         if key in ENERGY:
+            if key == "eia_heating_oil" and not heating_season(int(ref[5:])):
+                row["observation"] = heating_oil_obs({}, ref, today)
+                continue
+            attempted.add(key)
             try:
-                row["observation"] = energy_obs(weekly_points(fetch(row["source_url"]), key), ref, today)
+                observe = heating_oil_obs if key == "eia_heating_oil" else energy_obs
+                row["observation"] = observe(weekly_points(fetch(row["source_url"]), key), ref, today)
             except (OSError, ValueError):
                 failed.add(key)
                 row["observation"] = {"status": "source_unavailable", "reference_period": ref}
@@ -265,8 +287,8 @@ def refresh(today, force=False, fetch=get):
                 row["observation"] = {"status": "source_link_only", "withheld": "redistribution_terms_unconfirmed"}
         if isinstance(report.get("zori_research"), dict):
             report["zori_research"]["diagnostic"] = None
-    if failed == ENERGY.keys() and not any(r["observation"]["status"] == "observed" for r in report["external_prices"]):
-        raise ValueError("no external observations after both EIA sources failed")
+    if failed and failed == attempted and not any(r["observation"]["status"] == "observed" for r in report["external_prices"]):
+        raise ValueError("no external observations after active EIA sources failed")
     until = min(day, today + timedelta(days=8)).isoformat()
     alerts, news_ids = promotion(report["external_prices"], ref, until)
     report["briefing"] = {"mode": mode, "as_of_eastern": today.isoformat(), "release_date": day.isoformat(),
