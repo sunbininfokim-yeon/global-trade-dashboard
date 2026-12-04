@@ -7,6 +7,8 @@ price zone — the usual public approximation for “어느 가격대에서 누�
 
 from __future__ import annotations
 
+import json
+
 from datetime import datetime, timezone
 from typing import Any
 
@@ -973,6 +975,32 @@ def close_day_table(tickers: dict[str, Any]) -> list[dict[str, Any]]:
     return rows
 
 
+def _carried_universe(prev: dict[str, Any] | None, mode: str, reason: str):
+    """Last published membership, unchanged, when today's listing is down."""
+    if not isinstance(prev, dict) or prev.get("universe_mode") != mode:
+        return None
+    meta = prev.get("universe_meta") or {}
+    marcap = [(t["ticker"], t["label_ko"]) for t in (meta.get("marcap_top") or {}).get("tickers") or []]
+    high_vol = [tuple(p[:2]) for p in (meta.get("high_vol_in_marcap_top") or {}).get("pairs") or []]
+    if mode in ("marcap", "both") and not marcap:
+        return None
+    if mode in ("high_vol", "both") and not high_vol:
+        return None
+    seen: dict[str, str] = {}
+    for c, n in marcap + high_vol:
+        seen.setdefault(c, n)
+    since = (meta.get("carried_forward") or {}).get("since") or prev.get("as_of")
+    new_meta = json.loads(json.dumps(meta))
+    new_meta["carried_forward"] = {
+        "since": since, "reason": reason,
+        "note_ko": f"코스피 종목 목록(시총)을 받지 못해 {since} 기준 종목 구성을 그대로 씁니다. 종목별 수급·가격은 오늘 새로 받은 값입니다.",
+    }
+    for key in ("marcap_top", "high_vol_in_marcap_top"):
+        if key in new_meta:
+            new_meta[key]["quality"] = "carried_forward"
+    return list(seen.items()), {c for c, _ in marcap}, {c for c, _ in high_vol}, new_meta, prev.get("universe")
+
+
 def build_investor_price_levels_report(
     tickers: list[tuple[str, str]] | None = None,
     *,
@@ -983,19 +1011,37 @@ def build_investor_price_levels_report(
     high_vol_pool: int = 100,
     krx_root: Any = None,
     previous_index_levels: dict[str, Any] | None = None,
+    previous_universe: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """universe_mode: both | high_vol | marcap | custom(tickers). Real data only."""
+    """universe_mode: both | high_vol | marcap | custom(tickers). Real data only.
+
+    previous_universe: the last published report. Used only when the KOSPI
+    listing is unavailable: its observed marcap / high-vol membership is
+    reused as is (labelled carried_forward with its date), so the per-name
+    flows -- which come from a different source -- keep updating. Without it
+    a listing outage still raises.
+    """
     universe_meta: dict[str, Any] = {}
     marcap_set: set[str] = set()
     high_vol_set: set[str] = set()
 
+    carried = listing = None
     if tickers is None:
         # Both rankings must use the same observed listing. A source outage must
-        # propagate to the CLI before a reduced universe can replace the snapshot.
-        listing = _kospi_common_listing(
-            minimum_n=max(kospi_top_n or 10, high_vol_pool)
-            if universe_mode in ("high_vol", "both") else kospi_top_n or 10
-        )
+        # propagate to the CLI before a reduced universe can replace the
+        # snapshot -- unless the last published membership can be carried.
+        try:
+            listing = _kospi_common_listing(
+                minimum_n=max(kospi_top_n or 10, high_vol_pool)
+                if universe_mode in ("high_vol", "both") else kospi_top_n or 10
+            )
+        except KospiUniverseError as exc:
+            carried = _carried_universe(previous_universe, universe_mode, str(exc))
+            if carried is None:
+                raise
+    if carried is not None:
+        tickers, marcap_set, high_vol_set, universe_meta, uni_name = carried
+    elif tickers is None:
         if universe_mode in ("marcap", "both"):
             marcap_pairs = default_kospi_universe(top_n=kospi_top_n or 10, listing=listing)
             marcap_set = {c for c, _ in marcap_pairs}
