@@ -60,3 +60,15 @@ test('a changed call hides the outdated race comparison and preserves the new sh
     assert.doesNotMatch(markup, /당선자 기준 조사 격차|캠프 총수입/);
     assert.doesNotMatch(panel, /순증감/);
 });
+
+test('an unchanged Republican call accepts REP from the source and GOP from the analysis', () => {
+    const race = find('KY', '02');
+    assert.equal(race.winner.party, 'GOP');
+    const calls = { calls: [{ race_id: race.race_id, status: 'called', winner: race.winner.name, party: 'REP' }] };
+    const panel = midtermStateHtml(analysis, 'KY', calls);
+    const markup = panel.slice(panel.indexOf(`data-midterm-race="${race.race_id}"`)).split('</details>', 1)[0];
+    assert.match(markup, /득표차/);
+    assert.match(markup, /캠프 총수입/);
+    assert.doesNotMatch(markup, /재집계 필요/);
+    assert.match(panel, /순증감/);
+});

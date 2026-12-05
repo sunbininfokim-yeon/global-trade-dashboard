@@ -1,4 +1,5 @@
 import { escapeHtml, personLinkHtml } from '../../ui.js';
+import { normalizeParty } from '../../data/usa-election-context.js?v=2';
 
 const PARTIES = { DEM: 'DEM', GOP: 'GOP', IND: '무소속', NPP: '정당 선호 없음', LIB: 'LIB', GRN: 'GRN' };
 const OFFICES = { governor: '주지사', senate: '연방상원', house: '연방하원' };
@@ -98,7 +99,7 @@ function raceTitle(race) {
 
 function sameCall(race, current) {
     return current && current.status === race.status && (current.winner ?? null) === (race.winner?.name ?? null)
-        && (current.party ?? null) === (race.winner?.party ?? null);
+        && normalizeParty(current.party ?? null) === normalizeParty(race.winner?.party ?? null);
 }
 
 function raceHtml(race, sources) {
