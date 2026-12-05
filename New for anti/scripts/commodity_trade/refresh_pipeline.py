@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 import subprocess
@@ -14,6 +15,18 @@ from resume_queue import queue_health
 
 ROOT = Path(__file__).resolve().parent
 PUBLIC = ROOT.parents[1] / 'public/data'
+_SECRET_PAIR = re.compile(r'(?i)\b(api_key|service_key|token|secret|subscription_key|authorization)=[^\s&]+')
+_QUERY = re.compile(r'\?[^\s]+')
+
+
+def stderr_tail(raw, lines=6):
+    """Last stderr lines of a failed stage, credentials and query strings masked.
+
+    For the Actions log only -- never stored in the public status JSON.
+    """
+    text = raw.decode('utf-8', 'replace') if isinstance(raw, bytes) else (raw or '')
+    tail = [line for line in text.splitlines() if line.strip()][-lines:]
+    return [_QUERY.sub('?***', _SECRET_PAIR.sub(lambda m: m.group(1) + '=***', line)) for line in tail]
 
 
 def run_stage(name, argv, status, timeout=1800):
@@ -24,7 +37,7 @@ def run_stage(name, argv, status, timeout=1800):
                                 capture_output=True, timeout=timeout)
         code = result.returncode
     except subprocess.TimeoutExpired:
-        code = 124
+        result, code = None, 124
     stage = dict(stage=name, started_at=started, exit_code=code,
         status='completed' if code == 0 else 'failed', completed_at=datetime.now(timezone.utc).isoformat())
     if code == 0 and (name.startswith('preview_') or name.startswith('national_')):
@@ -58,6 +71,9 @@ def run_stage(name, argv, status, timeout=1800):
             stage['status'] = 'failed'
     status['stages'].append(stage)
     print(f'{name}: exit={code}', flush=True)
+    if code not in (0, 124) and result is not None:
+        for line in stderr_tail(result.stderr):
+            print(f'{name} stderr: {line}', flush=True)
     return code == 0
 
 

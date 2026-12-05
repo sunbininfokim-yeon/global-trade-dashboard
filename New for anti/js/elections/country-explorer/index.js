@@ -1,16 +1,16 @@
-import { renderCountryShell } from './country-shell.js?v=15';
+import { renderCountryShell } from './country-shell.js?v=16';
 import { loadIsraelElectionAnalysis } from '../data/israel-service.js';
 import { renderWorldElectionMap } from './world-map.js';
 import { renderCountryMap } from './country-map.js?v=11';
-import { renderUsaStateDashboard } from './usa-state-dashboard.js?v=16';
-import { renderUsaDistrictMap } from './usa-district-map.js?v=7';
+import { renderUsaStateDashboard } from './usa-state-dashboard.js?v=17';
+import { renderUsaDistrictMap } from './usa-district-map.js?v=8';
 import { createModal } from '../modal.js';
 import { loadUsCommittees, loadEopChart, loadUsCongressDashboard, loadUsGovernorDashboard, loadUsElectionResultsDashboard } from '../data/us-congress-service.js?v=4';
 import { loadStateFinance, loadStateFinanceIndex, loadFinanceDisplayContract, loadUsaElectionFinance, prefetchStateFinance } from '../data/finance-service.js?v=4';
-import { MAPPING_FAILED } from './special/usa-state-superpac.js?v=11';
-import { loadLivePolls } from '../data/poll-service.js?v=5';
+import { MAPPING_FAILED } from './special/usa-state-superpac.js?v=12';
+import { loadLivePolls, loadUsRaceCalls } from '../data/poll-service.js?v=6';
 import { loadUsaElectionRatings } from '../data/rating-service.js';
-import { nationalMonitoringStates, renderUsaElectionNational } from './special/usa-election-national.js?v=14';
+import { nationalMonitoringStates, renderUsaElectionNational } from './special/usa-election-national.js?v=15';
 import { loadCongressionalDistricts, prefetchCongressionalDistricts } from '../data/geo-service.js?v=2';
 import { applyEopChart } from './special/usa-executive.js';
 import { applyCnPartyChart } from './special/chn-org.js';
@@ -18,6 +18,7 @@ import { loadCnPartyChart, loadCnLeaders } from '../data/chn-service.js';
 import { focusCnRegion } from './special/chn-leaders.js';
 import { loadPersonnel } from '../data/personnel-service.js';
 import { loadElectionRecords } from '../data/election-records-service.js';
+import { loadTaiwanPolitics } from '../data/taiwan-politics.js';
 
 export const createCountryExplorer = ({ host, bundle, onCountryOpen, onBack, onRoute }) => {
     const modal = createModal(host.roots.modal);
@@ -40,7 +41,7 @@ export const createCountryExplorer = ({ host, bundle, onCountryOpen, onBack, onR
     const watchDisplay = (polls, seq, redraw) => {
         stopDisplayRefresh();
         const signature = (value) => [value.board?.fetched_at, value.health?.status,
-            new Date().toISOString().slice(0, 10)].join('|');
+            value.board?.mediaCalls?.updated_at, value.board?.officialResults?.generated_at, new Date().toISOString().slice(0, 10)].join('|');
         const before = signature(polls);
         const tick = async () => {
             if (seq !== navSeq) return;
@@ -79,6 +80,8 @@ export const createCountryExplorer = ({ host, bundle, onCountryOpen, onBack, onR
             usaElectionMode = iso3 === 'USA' && electionMode;
             const seq = ++navSeq;
             const isStale = () => seq !== navSeq;
+            const taiwanPolitics = iso3 === 'TWN' && !country.taiwan_politics
+                ? loadTaiwanPolitics(bundle.contests) : null;
             // The map only needs admin1 geometry, so it starts now, in parallel
             // with the panel's data below -- it used to wait for the committee /
             // EOP fetches first, which left the world map up (and a state click
@@ -120,16 +123,20 @@ export const createCountryExplorer = ({ host, bundle, onCountryOpen, onBack, onR
             // The 의회 screen's 상임위 chips need the policy overview's
             // committee list before the panel is built; only the USA screen
             // reads it, so it is fetched once, lazily, here.
-            if (iso3 === 'USA' && country.us_congress_dashboard === undefined) {
-                const [committees, eop, dashboard, governors, results] = await Promise.all([
-                    loadUsCommittees(), loadEopChart(), loadUsCongressDashboard(), loadUsGovernorDashboard(),
-                    loadUsElectionResultsDashboard(),
-                ]);
-                country.us_committees = committees;
-                country.us_congress_dashboard = dashboard;
-                country.us_governor_dashboard = governors;
-                country.us_election_results_dashboard = results;
-                applyEopChart(eop);
+            if (iso3 === 'USA') {
+                const calls = loadUsRaceCalls();
+                if (country.us_congress_dashboard === undefined) {
+                    const [committees, eop, dashboard, governors, results] = await Promise.all([
+                        loadUsCommittees(), loadEopChart(), loadUsCongressDashboard(), loadUsGovernorDashboard(),
+                        loadUsElectionResultsDashboard(),
+                    ]);
+                    country.us_committees = committees;
+                    country.us_congress_dashboard = dashboard;
+                    country.us_governor_dashboard = governors;
+                    country.us_election_results_dashboard = results;
+                    applyEopChart(eop);
+                }
+                country.us_race_calls = await calls;
             }
             // 중국 당 주요 직위 골격도 같은 방식이다 -- 화면이 그려지기 전에 한 번만
             // 읽고, 못 읽으면 모듈 내장 골격으로 그린다.
@@ -166,6 +173,7 @@ export const createCountryExplorer = ({ host, bundle, onCountryOpen, onBack, onR
             // landed on the previous screen's stale layers/handler until
             // something else forced a redraw ("두번째로 다른 주 클릭할 때 바로
             // 안 되고 더블 클릭하거나 지도 크기가 바뀐 뒤에야 됨", 2026-10-02).
+            if (taiwanPolitics) country.taiwan_politics = await taiwanPolitics;
             await mapReady;
             if (isStale()) return;
             onRoute?.({ country: iso3 });

@@ -1939,7 +1939,6 @@ const msTwSection = (D) => {
     };
     const cards = (L && L.cards) || [];
     const mains = cards.filter((c) => c.main);
-    const others = cards.filter((c) => !c.main);
     const inp = (L && L.inputs && L.inputs.twii) || null;
     const head = L ? `${msDayLabel(L.target_date)} 대만장 · 미국 ${msDayLabel(L.us_source_date)} 마감 · 대만 ${msDayLabel(L.tw_source_date)} 종가 기준` : '';
     const rows = (H && H.rows) || [];
@@ -1949,7 +1948,18 @@ const msTwSection = (D) => {
         const o = x.opening || {}, c = x.closing || {};
         return o.n || c.n ? `${o.n ? `${Math.round((o.hit / o.n) * 100)}% <small>${o.hit}/${o.n}</small>` : '—'} · ${c.n ? `${Math.round((c.hit / c.n) * 100)}% <small>${c.hit}/${c.n}</small>` : '—'}` : '—';
     });
-    const order = ['twii', 'tsmc', 'mediatek', 'honhai'];
+    // Only the two published targets; the other engine outputs stay in the JSON.
+    const order = ['twii', 'tsmc'];
+    const settled = rows.filter((r) => r.p && r.actual && !r.actual.status);
+    const span = settled.length ? [settled[0].date, settled[settled.length - 1].date] : [];
+    const liveN = settled.filter((r) => r.kind === 'live').length;
+    const replayN = settled.length - liveN;
+    const both = (k, h) => ['live', 'replay'].reduce((a, kind) => {
+        const x = (((fs[kind] || {})[k]) || {})[h] || {};
+        return { n: a.n + (x.n || 0), hit: a.hit + (x.hit || 0) };
+    }, { n: 0, hit: 0 });
+    const cumCell = (x) => (x.n ? `<b>${Math.round((x.hit / x.n) * 100)}%</b> <small>${x.hit}/${x.n}</small>` : '—');
+    const cum = settled.length ? order.map((k) => [finEsc(names[k] || k), cumCell(both(k, 'opening')), cumCell(both(k, 'closing'))]) : [];
     const recent = rows.filter((r) => r.p).slice(-15).reverse();
     const pr = (r, k, h) => ((r.p || {})[k] || {})[h];
     const ac = (r, k, h) => (((r.actual || {})[k]) || {})[h];
@@ -1973,13 +1983,10 @@ const msTwSection = (D) => {
         ${L ? `<p class="fin-note">${finEsc(head)}</p>` : ''}
         <div class="ms-dir-grid">${mains.map(card).join('') || '<div class="ms-dir-empty">—</div>'}</div>
         ${inp ? `<p class="fin-note">입력 · 미국 반도체 ${finEsc(pctS(inp.sox))} · S&amp;P 500 ${finEsc(pctS(inp.spx))} · 엔비디아 ${finEsc(pctS(inp.nvda))} · TSMC ADR ${finEsc(pctS(inp.tsm))} · ADR 프리미엄 ${Number.isFinite(L.adr_premium) ? finEsc(pctS(L.adr_premium)) : '—'} (20일 평균 대비 ${finEsc(pctS(inp.adr_premium_dev))}) · 가권 전일 ${finEsc(pctS(inp.own_prev))}</p>` : ''}
-        ${others.length ? `
-        <details class="ms-details"><summary>참고 · 미디어텍·훙하이 (같은 입력, 종가 설명력은 약함)</summary>
-        ${msTable(['종목', '시가 상승 확률', '종가 상승 확률', '실제 시가', '실제 종가'], others.map((c) => [
-            `${finEsc(c.name_ko)} · ${finEsc(c.ticker)}`, msPct0(c.opening_up), msPct0(c.closing_up),
-            `<span class="${msSignCls(c.actual_open_return)}">${finEsc(pctS(c.actual_open_return))}</span>`,
-            `<span class="${msSignCls(c.actual_close_return)}">${finEsc(pctS(c.actual_close_return))}</span>`]))}
-        </details>` : ''}
+        ${cum.length ? `
+        <h3 class="fin-sub">누적 기록 · 모델 동결(${finEsc((H && H.trained_through) || '')}) 뒤 ${finEsc(msDayLabel(span[0]))}~${finEsc(msDayLabel(span[1]))}</h3>
+        ${msTable(['종목', '시가 방향 적중', '종가 방향 적중'], cum)}
+        <p class="fin-note">실시간 ${liveN}일 + 재생 ${replayN}일을 합친 값입니다(재생은 사전 예측 아님). 50% 기준, 보합 제외. 날짜별 기록은 아래 예측 vs 실제에 있습니다.</p>` : ''}
     </section>
     ${H ? `
     <section class="fin-block fin-block-wide">
@@ -3709,25 +3716,6 @@ const renderMicrostructure = async (host) => {
     const seg = (window.location.pathname.split('/')[2] || '').trim();
     if (seg && MS_TABS.some((t) => t.id === seg)) MS_TAB = seg;
 
-    // Each tab's own drill-down (which ticker/stock/product/coin you clicked
-    // into) restores the same way -- a shared link or the back button should
-    // land on the exact thing that was open, not just the tab it lives on
-    // ("시장미시구조에서 ... 클릭해서 들어가는 것도 url 다 붙혀줘", 2026-12-03).
-    // Unknown values fall through harmlessly: every reader below already
-    // does `tickers[MS_TICKER] || {}` / `.find(...) || fallback[0]`, so a
-    // stale or malformed param degrades to that tab's default instead of
-    // throwing. Modal-level state (가격대별 상세 표 등) is deliberately left
-    // out -- msModalFor has 15+ dynamic key shapes, several depending on
-    // data that is not loaded yet at this point, and getting every one of
-    // them right on a cold load is a separate, larger piece of work.
-    const qp = new URLSearchParams(window.location.search);
-    if (qp.has('ticker')) MS_TICKER = qp.get('ticker') || null;
-    if (qp.has('univ')) MS_UNIVERSE = qp.get('univ');
-    if (qp.has('stock')) MS_STOCK = qp.get('stock') || null;
-    if (qp.has('group')) MS_OVERSEAS_GROUP = qp.get('group');
-    if (qp.has('product')) MS_OVERSEAS_PRODUCT = qp.get('product') || null;
-    if (qp.has('coin')) MS_CR_COIN = qp.get('coin');
-
     if (!MS_DATA) {
         const keys = Object.keys(MS_FILES);
         const got = await Promise.all(keys.map((k) => msGet(MS_FILES[k])));
@@ -3749,28 +3737,67 @@ const renderMicrostructure = async (host) => {
         return;
     }
 
-    // Only each tab's own drill-down goes in the query string -- the window/
+    // Each tab's own drill-down (which ticker/stock/product/coin you clicked
+    // into) restores from the URL path the same way the tab segment above
+    // does -- a shared link or the back button should land on the exact
+    // thing that was open, not just the tab it lives on. A ticker/stock code
+    // is opaque, so the path carries its actual label instead and this looks
+    // the code back up ("가격대별 체결의 url에 왜 ?가 들어감, 최대한 이름
+    // 반영하면서 들어가야지", 2026-12-04) -- which needs D loaded, so this
+    // runs after the fetch above rather than before it like the tab segment
+    // does. An unmatched or malformed segment just leaves that tab's state
+    // at its default; every reader downstream already tolerates MS_TICKER/
+    // MS_STOCK being null. Modal-level state (가격대별 상세 표 등) is
+    // deliberately left out -- msModalFor has 15+ dynamic key shapes,
+    // several depending on data not loaded yet here, and getting every one
+    // right on a cold load is a separate, larger piece of work.
+    const levelsTickers = (D.levels || {}).tickers || {};
+    const tickerCodeByName = new Map(Object.entries(levelsTickers).map(([code, t]) => [t.label_ko || code, code]));
+    const tangleStocks = Array.isArray((D.micro || {}).stocks) ? D.micro.stocks : [];
+    const stockCodeByName = new Map(tangleStocks.map((s) => [s.name || s.ticker, s.ticker]));
+    const restSegs = window.location.pathname.split('/').slice(3).filter(Boolean)
+        .map((s) => { try { return decodeURIComponent(s); } catch { return s; } });
+    if (MS_TAB === 'levels') {
+        let i = 0;
+        if (restSegs[i] === 'high_vol') { MS_UNIVERSE = 'high_vol'; i += 1; }
+        // 대만 가권(MS_TW) has no entry in the KR tickers map -- it's its own
+        // already-readable symbol, same idea as crypto's BTC/ETH below.
+        if (restSegs[i] === MS_TW) MS_TICKER = MS_TW;
+        else if (restSegs[i] && tickerCodeByName.has(restSegs[i])) MS_TICKER = tickerCodeByName.get(restSegs[i]);
+    } else if (MS_TAB === 'tangle') {
+        if (restSegs[0] && stockCodeByName.has(restSegs[0])) MS_STOCK = stockCodeByName.get(restSegs[0]);
+    } else if (MS_TAB === 'overseas') {
+        if (restSegs[0]) MS_OVERSEAS_GROUP = restSegs[0];
+        if (restSegs[1]) MS_OVERSEAS_PRODUCT = restSegs[1];
+    } else if (MS_TAB === 'crypto') {
+        if (restSegs[0] === 'BTC' || restSegs[0] === 'ETH') MS_CR_COIN = restSegs[0];
+    }
+
+    // Each tab writes only its own drill-down, as path segments carrying the
+    // actual name/id rather than a raw code or a query string -- the window/
     // period pickers (MS_PERIOD, MS_CR_WIN, MS_FLOW_WIN, ...) and the
     // 예탁·신용/보유율 toggles stay session-only. Those are chart display
     // settings, not a different thing to look at; what counts as "들어가는
-    // 것" here is which instrument this tab is showing.
+    // 것" here is which instrument this tab is showing. The group segment is
+    // written even when it's the default 'hynix' as soon as a product is
+    // picked, so the two segments' positions ([group, product]) never need
+    // a value check to tell apart on the way back in.
     const syncUrl = (push) => {
         if (!window.location.pathname.startsWith('/fin_derivatives')) return;
-        const params = new URLSearchParams();
+        const segs = [];
         if (MS_TAB === 'levels') {
-            if (MS_UNIVERSE !== 'marcap') params.set('univ', MS_UNIVERSE);
-            if (MS_TICKER) params.set('ticker', MS_TICKER);
+            if (MS_UNIVERSE === 'high_vol') segs.push('high_vol');
+            if (MS_TICKER) segs.push(levelsTickers[MS_TICKER]?.label_ko || MS_TICKER);
         } else if (MS_TAB === 'tangle' && MS_STOCK) {
-            params.set('stock', MS_STOCK);
+            segs.push(tangleStocks.find((x) => x.ticker === MS_STOCK)?.name || MS_STOCK);
         } else if (MS_TAB === 'overseas') {
-            if (MS_OVERSEAS_GROUP !== 'hynix') params.set('group', MS_OVERSEAS_GROUP);
-            if (MS_OVERSEAS_PRODUCT) params.set('product', MS_OVERSEAS_PRODUCT);
+            if (MS_OVERSEAS_GROUP !== 'hynix' || MS_OVERSEAS_PRODUCT) segs.push(MS_OVERSEAS_GROUP);
+            if (MS_OVERSEAS_PRODUCT) segs.push(MS_OVERSEAS_PRODUCT);
         } else if (MS_TAB === 'crypto' && MS_CR_COIN !== 'BTC') {
-            params.set('coin', MS_CR_COIN);
+            segs.push(MS_CR_COIN);
         }
-        const qs = params.toString();
-        const want = `/fin_derivatives/${MS_TAB}${qs ? `?${qs}` : ''}`;
-        if (window.location.pathname + window.location.search === want) return;
+        const want = `/fin_derivatives/${MS_TAB}${segs.length ? `/${segs.map(encodeURIComponent).join('/')}` : ''}`;
+        if (window.location.pathname === want) return;
         window.history[push ? 'pushState' : 'replaceState']({ target: 'fin_derivatives' }, '', want);
     };
     syncUrl(false);

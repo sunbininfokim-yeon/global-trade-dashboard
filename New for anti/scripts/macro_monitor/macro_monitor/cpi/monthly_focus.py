@@ -1,0 +1,98 @@
+"""Observed BLS CPI basket details; independent of movers and external watches."""
+
+from math import isfinite
+
+from .monthly import shift
+
+
+# These are selected rows in the BLS hierarchy, not additive breakdowns.
+GROUPS = {
+    "grocery": (
+        ("food_at_home", None),
+        ("cereals_bakery", "food_at_home"),
+        ("bread", "cereals_bakery"),
+        ("breakfast_cereal", "cereals_bakery"),
+        ("meat_poultry_fish_eggs", "food_at_home"),
+        ("fish_seafood", "meat_poultry_fish_eggs"),
+        ("dairy", "food_at_home"),
+        ("milk", "dairy"),
+        ("fruits_vegetables", "food_at_home"),
+        ("fresh_fruits_vegetables", "fruits_vegetables"),
+        ("fresh_fruits", "fresh_fruits_vegetables"),
+        ("fresh_vegetables", "fresh_fruits_vegetables"),
+        ("nonalcoholic_beverages", "food_at_home"),
+        ("coffee", "nonalcoholic_beverages"),
+        ("other_food_at_home", "food_at_home"),
+    ),
+    "restaurants": (
+        ("food_away_from_home", None),
+        ("full_service_meals", "food_away_from_home"),
+        ("limited_service_meals", "food_away_from_home"),
+    ),
+    "services": (
+        ("shelter", None),
+        ("rent_primary", "shelter"),
+        ("owners_equivalent_rent", "shelter"),
+        ("lodging_away", "shelter"),
+        ("medical_care_services", None),
+        ("physicians_services", "medical_care_services"),
+        ("hospital_services", "medical_care_services"),
+        ("outpatient_hospital_services", "hospital_services"),
+        ("transportation_services", None),
+        ("motor_vehicle_maintenance", "transportation_services"),
+        ("motor_vehicle_insurance", "transportation_services"),
+        ("airline_fares", "transportation_services"),
+    ),
+}
+
+
+def _levels(observations, periods):
+    return {
+        o["date"]: o["index"] for o in observations if o["date"] in periods
+        and o["data_status"] == "observed" and o["index"] is not None
+        and isfinite(o["index"]) and o["index"] > 0
+    }
+
+
+def _change(levels, month, base):
+    if month in levels and base in levels:
+        return round((levels[month] / levels[base] - 1) * 100, 4)
+    return None
+
+
+def build_monthly_focus(history, month, internal_items):
+    by_id = {row["id"]: row for row in history["series"]}
+    prev, year_ago = shift(month, -1), shift(month, -12)
+    groups = []
+    for group_id, entries in GROUPS.items():
+        rows = []
+        for item_id, parent in entries:
+            if (row := by_id.get(item_id)) is None:
+                continue
+            series_id = row["series_id"]
+            is_sa = series_id.startswith("CUSR")
+            is_nsa = series_id.startswith("CUUR")
+            if not (is_sa or is_nsa):
+                raise ValueError(f"unexpected BLS CPI series {series_id}")
+            levels = _levels(row["observations"], {month, prev, year_ago})
+            yoy_id = series_id if is_nsa else row.get("unadjusted_series_id")
+            if is_sa and yoy_id and yoy_id != "CUUR" + series_id[4:]:
+                raise ValueError(f"mismatched NSA companion for {series_id}")
+            nsa = levels if is_nsa else _levels(row.get("unadjusted_observations", []), {month, year_ago})
+            rows.append({
+                "item_id": item_id,
+                "parent_item_id": parent,
+                "label_ko": row.get("label_ko"),
+                "label_en": row.get("label_en"),
+                "data_status": "observed" if month in levels else "not_available",
+                "mom_pct": _change(levels, month, prev),
+                "mom_adjustment": "SA" if is_sa else "NSA",
+                "mom_series_id": series_id,
+                "yoy_pct": _change(nsa, month, year_ago) if yoy_id else None,
+                "yoy_adjustment": "NSA",
+                "yoy_series_id": yoy_id,
+                "positive_sa_spike": internal_items.get(item_id, {}).get("positive_spike") if is_sa else None,
+            })
+        groups.append({"id": group_id, "basket": "headline_and_core" if group_id == "services"
+                       else "headline_only", "expected_rows": len(entries), "rows": rows})
+    return {"reference_period": month, "source": "BLS CPI-U", "forecast_active": False, "groups": groups}

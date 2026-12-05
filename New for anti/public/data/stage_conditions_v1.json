@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-01T09:03:12.471761+00:00",
- "weather_through": "2026-11-28",
+ "generated_at": "2026-12-05T02:00:24.659807+00:00",
+ "weather_through": "2026-12-01",
  "method_ko": "단계별 기상(NASA POWER, 산지 대표 지점)을 직전 30개 시즌의 같은 구간과 비교해 유리·불리·중립으로 판정한다. 진행 중인 단계는 같은 일수끼리 비교한다. 예측치에는 반영하지 않는다.",
  "rules_ko": {
   "sow": "강수·토양수분 부족이면 불리, 강수 +1.5σ 이상이면 과습으로 불리, 넉넉하면 유리",
@@ -67,19 +67,19 @@
       "name_ko": "출아·분얼",
       "start": "2026-09-20",
       "end": "2026-11-30",
-      "state": "in_progress",
+      "state": "done",
       "status": "neutral",
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 178.72,
-        "normal": 113.76,
-        "z": 1.12
+        "value": 180.86,
+        "normal": 115.78,
+        "z": 1.1
        },
        "dry_spell": {
         "value": 11.0,
-        "normal": 22.43,
-        "z": -1.17
+        "normal": 22.7,
+        "z": -1.21
        },
        "heat_days": {
         "value": 3.0,
@@ -89,7 +89,7 @@
        "soil": {
         "value": 0.43,
         "normal": 0.52,
-        "z": -2.53,
+        "z": -2.64,
         "reference_only": true
        },
        "winterkill_days": {
@@ -98,7 +98,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.97,
+      "observed_share": 1.0,
       "status_ko": "중립"
      },
      {
@@ -106,9 +106,12 @@
       "name_ko": "월동(휴면)",
       "start": "2026-12-01",
       "end": "2027-02-28",
-      "state": "upcoming",
-      "status": "upcoming",
-      "status_ko": "예정"
+      "state": "in_progress",
+      "status": "neutral",
+      "reason_ko": "기상 자료 부족",
+      "metrics": {},
+      "observed_share": 0.01,
+      "status_ko": "중립"
      },
      {
       "kind": "veg",
@@ -153,7 +156,7 @@
      "score": 1.0,
      "reason_ko": "유리: 파종",
      "history_check": null,
-     "judged_stages": 2,
+     "judged_stages": 3,
      "total_stages": 7
     },
     "history": {
@@ -656,7 +659,7 @@
       "market_year": "2026/27",
       "yield_t_ha": 11.27,
       "residual_pct": -0.9,
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-05",
       "hit": null
      }
     }
@@ -664,250 +667,72 @@
    {
     "crop": "soybeans",
     "label_ko": "대두",
-    "season": "2026",
-    "harvest_year": 2026,
+    "season": "2027",
+    "harvest_year": 2027,
     "heat_threshold_c": 35.0,
     "stages": [
      {
       "kind": "sow",
       "name_ko": "파종",
-      "start": "2026-05-01",
-      "end": "2026-06-15",
-      "state": "done",
-      "status": "neutral",
-      "reason_ko": "평년 수준",
-      "metrics": {
-       "precip": {
-        "value": 156.78,
-        "normal": 168.63,
-        "z": -0.18
-       },
-       "dry_spell": {
-        "value": 15.0,
-        "normal": 7.73,
-        "z": 1.97
-       },
-       "heat_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       },
-       "soil": {
-        "value": 0.63,
-        "normal": 0.69,
-        "z": -0.77
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "중립"
+      "start": "2027-05-01",
+      "end": "2027-06-15",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
      },
      {
       "kind": "veg",
       "name_ko": "출아·영양생장",
-      "start": "2026-05-15",
-      "end": "2026-07-01",
-      "state": "done",
-      "status": "neutral",
-      "reason_ko": "평년 수준",
-      "metrics": {
-       "precip": {
-        "value": 250.11,
-        "normal": 185.9,
-        "z": 1.04
-       },
-       "dry_spell": {
-        "value": 15.0,
-        "normal": 6.87,
-        "z": 2.92
-       },
-       "heat_days": {
-        "value": 0.0,
-        "normal": 0.4,
-        "z": -0.36
-       },
-       "soil": {
-        "value": 0.63,
-        "normal": 0.67,
-        "z": -0.43
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "중립"
+      "start": "2027-05-15",
+      "end": "2027-07-01",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
      },
      {
       "kind": "repro",
       "name_ko": "개화·꼬투리 형성",
-      "start": "2026-06-25",
-      "end": "2026-08-10",
-      "state": "done",
-      "status": "neutral",
-      "reason_ko": "평년 수준",
-      "metrics": {
-       "precip": {
-        "value": 141.38,
-        "normal": 150.12,
-        "z": -0.15
-       },
-       "dry_spell": {
-        "value": 9.0,
-        "normal": 8.23,
-        "z": 0.25
-       },
-       "heat_days": {
-        "value": 2.0,
-        "normal": 3.63,
-        "z": -0.25
-       },
-       "soil": {
-        "value": 0.59,
-        "normal": 0.6,
-        "z": -0.08,
-        "reference_only": true
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "중립"
+      "start": "2027-06-25",
+      "end": "2027-08-10",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
      },
      {
       "kind": "fill",
       "name_ko": "종실 비대",
-      "start": "2026-08-01",
-      "end": "2026-09-10",
-      "state": "done",
-      "status": "neutral",
-      "reason_ko": "평년 수준",
-      "metrics": {
-       "precip": {
-        "value": 187.05,
-        "normal": 126.81,
-        "z": 0.97
-       },
-       "dry_spell": {
-        "value": 10.0,
-        "normal": 9.97,
-        "z": 0.01
-       },
-       "heat_days": {
-        "value": 4.0,
-        "normal": 2.5,
-        "z": 0.45
-       },
-       "soil": {
-        "value": 0.6,
-        "normal": 0.56,
-        "z": 0.57,
-        "reference_only": true
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "중립"
+      "start": "2027-08-01",
+      "end": "2027-09-10",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
      },
      {
       "kind": "mature",
       "name_ko": "낙엽·성숙",
-      "start": "2026-09-01",
-      "end": "2026-10-05",
-      "state": "done",
-      "status": "unfavorable",
-      "reason_ko": "수확기 비 많음(품질·지연) · 강수량 260mm (평년 89mm)",
-      "metrics": {
-       "precip": {
-        "value": 260.16,
-        "normal": 89.03,
-        "z": 3.27
-       },
-       "dry_spell": {
-        "value": 7.0,
-        "normal": 10.87,
-        "z": -0.92
-       },
-       "heat_days": {
-        "value": 4.0,
-        "normal": 0.33,
-        "z": 4.57
-       },
-       "soil": {
-        "value": 0.64,
-        "normal": 0.56,
-        "z": 1.2,
-        "reference_only": true
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "불리"
+      "start": "2027-09-01",
+      "end": "2027-10-05",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
      },
      {
       "kind": "harvest",
       "name_ko": "수확",
-      "start": "2026-09-20",
-      "end": "2026-10-31",
-      "state": "done",
-      "status": "unfavorable",
-      "reason_ko": "수확기 비 많음(품질·지연) · 강수량 152mm (평년 98mm)",
-      "metrics": {
-       "precip": {
-        "value": 151.51,
-        "normal": 97.55,
-        "z": 1.2
-       },
-       "dry_spell": {
-        "value": 13.0,
-        "normal": 12.03,
-        "z": 0.19
-       },
-       "heat_days": {
-        "value": 0.0,
-        "normal": 0.03,
-        "z": -0.18
-       },
-       "soil": {
-        "value": 0.71,
-        "normal": 0.57,
-        "z": 1.96,
-        "reference_only": true
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "불리"
+      "start": "2027-09-20",
+      "end": "2027-10-31",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
      }
     ],
     "overall": {
      "verdict": "neutral",
      "verdict_ko": "중립",
      "score": 0.0,
-     "reason_ko": "판정 단계 모두 평년 수준 · 낙엽·성숙 불리, 수확 불리(품질·수확 진도, 판정 제외)",
+     "reason_ko": "아직 시작한 단계가 없다",
      "history_check": null,
-     "judged_stages": 6,
+     "judged_stages": 0,
      "total_stages": 6
     },
     "history": {
@@ -967,21 +792,7 @@
      },
      "score_residual_corr": 0.18
     },
-    "history_ko": "2000~2025년 추세 대비 수확량: 불리 8번 평균 -3.5%, 중립 9번 평균 +0.6%, 유리 9번 평균 +2.2% · 불리 판정이 실제 감수와 맞았다",
-    "live_pending": {
-     "verdict_ko": "중립",
-     "frozen_on": "2026-11-19",
-     "provisional": {
-      "country": "United States",
-      "country_ko": "미국",
-      "commodity": "Oilseed, Soybean",
-      "market_year": "2026/27",
-      "yield_t_ha": 3.58,
-      "residual_pct": 3.4,
-      "as_of": "2026-12-01",
-      "hit": null
-     }
-    }
+    "history_ko": "2000~2025년 추세 대비 수확량: 불리 8번 평균 -3.5%, 중립 9번 평균 +0.6%, 유리 9번 평균 +2.2% · 불리 판정이 실제 감수와 맞았다"
    }
   ],
   "cotton_belt": [
@@ -1192,17 +1003,17 @@
       "end": "2026-12-15",
       "state": "in_progress",
       "status": "unfavorable",
-      "reason_ko": "수확기 비 많음(품질·지연) · 강수량 193mm (평년 97mm)",
+      "reason_ko": "수확기 비 많음(품질·지연) · 강수량 193mm (평년 99mm)",
       "metrics": {
        "precip": {
         "value": 193.46,
-        "normal": 97.43,
-        "z": 1.44
+        "normal": 99.02,
+        "z": 1.43
        },
        "dry_spell": {
-        "value": 14.0,
-        "normal": 26.8,
-        "z": -1.1
+        "value": 17.0,
+        "normal": 27.5,
+        "z": -0.91
        },
        "heat_days": {
         "value": 0.0,
@@ -1221,7 +1032,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.82,
+      "observed_share": 0.85,
       "status_ko": "불리"
      }
     ],
@@ -1307,14 +1118,14 @@
       "name_ko": "파종",
       "start": "2026-09-15",
       "end": "2026-11-30",
-      "state": "in_progress",
+      "state": "done",
       "status": "neutral",
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 305.27,
-        "normal": 364.52,
-        "z": -0.64
+        "value": 313.36,
+        "normal": 377.8,
+        "z": -0.65
        },
        "dry_spell": {
         "value": 7.0,
@@ -1323,13 +1134,13 @@
        },
        "heat_days": {
         "value": 55.0,
-        "normal": 29.4,
-        "z": 1.83
+        "normal": 29.63,
+        "z": 1.76
        },
        "soil": {
         "value": 0.59,
         "normal": 0.66,
-        "z": -3.84,
+        "z": -3.92,
         "reference_only": true
        },
        "winterkill_days": {
@@ -1338,7 +1149,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.97,
+      "observed_share": 1.0,
       "status_ko": "중립"
      },
      {
@@ -1348,12 +1159,12 @@
       "end": "2026-12-10",
       "state": "in_progress",
       "status": "unfavorable",
-      "reason_ko": "고온 · 고온일 45일 (평년 21일)",
+      "reason_ko": "고온 · 고온일 46일 (평년 22일)",
       "metrics": {
        "precip": {
-        "value": 292.29,
-        "normal": 342.18,
-        "z": -0.55
+        "value": 300.43,
+        "normal": 365.26,
+        "z": -0.64
        },
        "dry_spell": {
         "value": 4.0,
@@ -1361,14 +1172,14 @@
         "z": -0.87
        },
        "heat_days": {
-        "value": 45.0,
-        "normal": 21.2,
-        "z": 1.77
+        "value": 46.0,
+        "normal": 21.53,
+        "z": 1.73
        },
        "soil": {
         "value": 0.58,
         "normal": 0.66,
-        "z": -3.9,
+        "z": -4.0,
         "reference_only": true
        },
        "winterkill_days": {
@@ -1377,7 +1188,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.84,
+      "observed_share": 0.88,
       "status_ko": "불리"
      },
      {
@@ -1390,24 +1201,24 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 105.02,
-        "normal": 93.7,
-        "z": 0.27
+        "value": 113.16,
+        "normal": 116.78,
+        "z": -0.07
        },
        "dry_spell": {
-        "value": 0.0,
-        "normal": 2.13,
-        "z": -1.18
+        "value": 1.0,
+        "normal": 2.3,
+        "z": -0.71
        },
        "heat_days": {
-        "value": 3.0,
-        "normal": 1.17,
-        "z": 0.63
+        "value": 4.0,
+        "normal": 1.5,
+        "z": 0.68
        },
        "soil": {
         "value": 0.54,
         "normal": 0.7,
-        "z": -4.51,
+        "z": -4.48,
         "reference_only": true
        },
        "winterkill_days": {
@@ -1416,7 +1227,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.25,
+      "observed_share": 0.3,
       "status_ko": "중립"
      },
      {
@@ -1654,27 +1465,27 @@
       "end": "2026-12-10",
       "state": "in_progress",
       "status": "unfavorable",
-      "reason_ko": "과습·파종 지연 위험 · 강수량 856mm (평년 449mm)",
+      "reason_ko": "과습·파종 지연 위험 · 강수량 867mm (평년 459mm)",
       "metrics": {
        "precip": {
-        "value": 855.91,
-        "normal": 449.31,
-        "z": 2.45
+        "value": 867.23,
+        "normal": 458.85,
+        "z": 2.47
        },
        "dry_spell": {
         "value": 5.0,
-        "normal": 7.8,
-        "z": -1.17
+        "normal": 7.97,
+        "z": -1.26
        },
        "heat_days": {
         "value": 0.0,
-        "normal": 0.27,
-        "z": -0.27
+        "normal": 0.33,
+        "z": -0.32
        },
        "soil": {
         "value": 0.83,
         "normal": 0.79,
-        "z": 0.61,
+        "z": 0.66,
         "reference_only": true
        },
        "winterkill_days": {
@@ -1683,7 +1494,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.85,
+      "observed_share": 0.89,
       "status_ko": "불리"
      },
      {
@@ -1696,24 +1507,24 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 741.57,
-        "normal": 385.38,
-        "z": 2.29
+        "value": 752.89,
+        "normal": 394.92,
+        "z": 2.31
        },
        "dry_spell": {
         "value": 5.0,
-        "normal": 7.33,
-        "z": -1.11
+        "normal": 7.53,
+        "z": -1.26
        },
        "heat_days": {
         "value": 0.0,
-        "normal": 0.27,
-        "z": -0.27
+        "normal": 0.33,
+        "z": -0.32
        },
        "soil": {
         "value": 0.84,
         "normal": 0.79,
-        "z": 0.73,
+        "z": 0.78,
         "reference_only": true
        },
        "winterkill_days": {
@@ -1722,7 +1533,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.64,
+      "observed_share": 0.67,
       "status_ko": "중립"
      },
      {
@@ -1730,9 +1541,12 @@
       "name_ko": "개화·꼬투리 형성",
       "start": "2026-12-01",
       "end": "2027-01-31",
-      "state": "upcoming",
-      "status": "upcoming",
-      "status_ko": "예정"
+      "state": "in_progress",
+      "status": "neutral",
+      "reason_ko": "기상 자료 부족",
+      "metrics": {},
+      "observed_share": 0.02,
+      "status_ko": "중립"
      },
      {
       "kind": "fill",
@@ -1759,7 +1573,7 @@
      "score": -1.0,
      "reason_ko": "불리: 파종",
      "history_check": null,
-     "judged_stages": 2,
+     "judged_stages": 3,
      "total_stages": 5
     },
     "history": {
@@ -1882,24 +1696,24 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 957.09,
-        "normal": 525.59,
-        "z": 2.35
+        "value": 968.41,
+        "normal": 535.13,
+        "z": 2.36
        },
        "dry_spell": {
         "value": 5.0,
-        "normal": 8.5,
-        "z": -1.37
+        "normal": 8.63,
+        "z": -1.45
        },
        "heat_days": {
         "value": 0.0,
-        "normal": 0.27,
-        "z": -0.27
+        "normal": 0.33,
+        "z": -0.32
        },
        "soil": {
         "value": 0.82,
         "normal": 0.79,
-        "z": 0.45,
+        "z": 0.5,
         "reference_only": true
        },
        "winterkill_days": {
@@ -1908,7 +1722,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.92,
+      "observed_share": 0.96,
       "status_ko": "중립"
      },
      {
@@ -1918,9 +1732,36 @@
       "end": "2027-01-15",
       "state": "in_progress",
       "status": "neutral",
-      "reason_ko": "기상 자료 부족",
-      "metrics": {},
-      "observed_share": 0.08,
+      "reason_ko": "평년 수준",
+      "metrics": {
+       "precip": {
+        "value": 33.64,
+        "normal": 30.89,
+        "z": 0.12
+       },
+       "dry_spell": {
+        "value": 2.0,
+        "normal": 3.03,
+        "z": -0.63
+       },
+       "heat_days": {
+        "value": 0.0,
+        "normal": 0.13,
+        "z": -0.26
+       },
+       "soil": {
+        "value": 0.89,
+        "normal": 0.77,
+        "z": 1.75,
+        "reference_only": true
+       },
+       "winterkill_days": {
+        "value": 0.0,
+        "normal": 0.0,
+        "z": 0.0
+       }
+      },
+      "observed_share": 0.13,
       "status_ko": "중립"
      },
      {
@@ -2182,29 +2023,29 @@
       "name_ko": "수확",
       "start": "2026-09-15",
       "end": "2026-11-30",
-      "state": "in_progress",
+      "state": "done",
       "status": "unfavorable",
-      "reason_ko": "수확기 비 많음(품질·지연) · 강수량 900mm (평년 473mm)",
+      "reason_ko": "수확기 비 많음(품질·지연) · 강수량 904mm (평년 480mm)",
       "metrics": {
        "precip": {
-        "value": 899.79,
-        "normal": 473.06,
-        "z": 2.54
+        "value": 904.49,
+        "normal": 479.96,
+        "z": 2.53
        },
        "dry_spell": {
         "value": 5.0,
-        "normal": 8.07,
-        "z": -1.19
+        "normal": 8.2,
+        "z": -1.26
        },
        "heat_days": {
         "value": 0.0,
-        "normal": 2.03,
-        "z": -0.43
+        "normal": 2.17,
+        "z": -0.44
        },
        "soil": {
         "value": 0.83,
         "normal": 0.79,
-        "z": 0.55,
+        "z": 0.59,
         "reference_only": true
        },
        "winterkill_days": {
@@ -2213,7 +2054,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.97,
+      "observed_share": 1.0,
       "status_ko": "불리"
      }
     ],
@@ -2289,7 +2130,21 @@
      },
      "score_residual_corr": 0.02
     },
-    "history_ko": "1994~2025년 추세 대비 수확량: 불리 13번 평균 +3.7%, 중립 14번 평균 -1.8%, 유리 5번 평균 +0.9% · 불리 판정이 실제 수확량과 잘 맞지 않았다(참고만) · 유리 판정은 증수로 이어지지 않았다"
+    "history_ko": "1994~2025년 추세 대비 수확량: 불리 13번 평균 +3.7%, 중립 14번 평균 -1.8%, 유리 5번 평균 +0.9% · 불리 판정이 실제 수확량과 잘 맞지 않았다(참고만) · 유리 판정은 증수로 이어지지 않았다",
+    "live_pending": {
+     "verdict_ko": "중립",
+     "frozen_on": "2026-12-05",
+     "provisional": {
+      "country": "Brazil",
+      "country_ko": "브라질",
+      "commodity": "Wheat",
+      "market_year": "2026/27",
+      "yield_t_ha": 2.97,
+      "residual_pct": 3.4,
+      "as_of": "2026-12-05",
+      "hit": null
+     }
+    }
    }
   ],
   "matopiba_soja": [
@@ -2310,9 +2165,9 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 153.05,
-        "normal": 189.61,
-        "z": -0.5
+        "value": 153.79,
+        "normal": 204.49,
+        "z": -0.64
        },
        "dry_spell": {
         "value": 9.0,
@@ -2320,14 +2175,14 @@
         "z": -0.11
        },
        "heat_days": {
-        "value": 25.0,
-        "normal": 12.17,
-        "z": 1.31
+        "value": 28.0,
+        "normal": 12.57,
+        "z": 1.51
        },
        "soil": {
         "value": 0.34,
         "normal": 0.43,
-        "z": -3.0,
+        "z": -3.19,
         "reference_only": true
        },
        "winterkill_days": {
@@ -2336,7 +2191,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.67,
+      "observed_share": 0.72,
       "status_ko": "중립"
      },
      {
@@ -2346,27 +2201,27 @@
       "end": "2027-01-10",
       "state": "in_progress",
       "status": "unfavorable",
-      "reason_ko": "고온 · 고온일 19일 (평년 8일)",
+      "reason_ko": "고온 · 고온일 22일 (평년 8일)",
       "metrics": {
        "precip": {
-        "value": 117.78,
-        "normal": 161.38,
-        "z": -0.61
+        "value": 118.52,
+        "normal": 176.25,
+        "z": -0.74
        },
        "dry_spell": {
         "value": 9.0,
-        "normal": 7.4,
-        "z": 0.36
+        "normal": 7.53,
+        "z": 0.33
        },
        "heat_days": {
-        "value": 19.0,
-        "normal": 7.5,
-        "z": 1.51
+        "value": 22.0,
+        "normal": 7.9,
+        "z": 1.75
        },
        "soil": {
         "value": 0.32,
-        "normal": 0.43,
-        "z": -3.3,
+        "normal": 0.44,
+        "z": -3.44,
         "reference_only": true
        },
        "winterkill_days": {
@@ -2375,7 +2230,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.45,
+      "observed_share": 0.49,
       "status_ko": "불리"
      },
      {
@@ -2491,9 +2346,12 @@
       "name_ko": "파종",
       "start": "2026-12-01",
       "end": "2027-01-31",
-      "state": "upcoming",
-      "status": "upcoming",
-      "status_ko": "예정"
+      "state": "in_progress",
+      "status": "neutral",
+      "reason_ko": "기상 자료 부족",
+      "metrics": {},
+      "observed_share": 0.02,
+      "status_ko": "중립"
      },
      {
       "kind": "veg",
@@ -2545,9 +2403,9 @@
      "verdict": "neutral",
      "verdict_ko": "중립",
      "score": 0.0,
-     "reason_ko": "아직 시작한 단계가 없다",
+     "reason_ko": "판정 단계 모두 평년 수준",
      "history_check": null,
-     "judged_stages": 0,
+     "judged_stages": 1,
      "total_stages": 6
     },
     "history": {
@@ -2619,114 +2477,38 @@
    {
     "crop": "sugarcane",
     "label_ko": "사탕수수",
-    "season": "2025/26",
-    "harvest_year": 2026,
+    "season": "2026/27",
+    "harvest_year": 2027,
     "heat_threshold_c": 38.0,
     "stages": [
      {
       "kind": "veg",
       "name_ko": "우기 생장",
-      "start": "2025-11-01",
-      "end": "2026-03-31",
-      "state": "done",
-      "status": "unfavorable",
-      "reason_ko": "생육기 수분 부족 · 토양수분 0.72 (평년 0.80)",
-      "metrics": {
-       "precip": {
-        "value": 777.06,
-        "normal": 912.5,
-        "z": -0.68
-       },
-       "dry_spell": {
-        "value": 7.0,
-        "normal": 6.97,
-        "z": 0.01
-       },
-       "heat_days": {
-        "value": 0.0,
-        "normal": 0.53,
-        "z": -0.29
-       },
-       "soil": {
-        "value": 0.72,
-        "normal": 0.8,
-        "z": -1.26
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "불리"
-     },
-     {
-      "kind": "mature",
-      "name_ko": "당 축적(성숙)",
-      "start": "2026-04-01",
-      "end": "2026-06-30",
-      "state": "done",
-      "status": "neutral",
-      "reason_ko": "평년 수준",
-      "metrics": {
-       "precip": {
-        "value": 94.63,
-        "normal": 133.48,
-        "z": -0.53
-       },
-       "dry_spell": {
-        "value": 21.0,
-        "normal": 25.37,
-        "z": -0.53
-       },
-       "heat_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       },
-       "soil": {
-        "value": 0.63,
-        "normal": 0.7,
-        "z": -1.32
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "중립"
-     },
-     {
-      "kind": "harvest",
-      "name_ko": "수확·압착",
-      "start": "2026-04-01",
-      "end": "2026-11-30",
+      "start": "2026-11-01",
+      "end": "2027-03-31",
       "state": "in_progress",
       "status": "neutral",
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 514.68,
-        "normal": 482.68,
-        "z": 0.26
+        "value": 120.06,
+        "normal": 165.11,
+        "z": -0.77
        },
        "dry_spell": {
-        "value": 21.0,
-        "normal": 41.6,
-        "z": -1.69
+        "value": 2.0,
+        "normal": 4.9,
+        "z": -1.33
        },
        "heat_days": {
         "value": 0.0,
-        "normal": 3.93,
-        "z": -0.8
+        "normal": 0.33,
+        "z": -0.22
        },
        "soil": {
-        "value": 0.63,
-        "normal": 0.66,
-        "z": -1.35,
+        "value": 0.55,
+        "normal": 0.7,
+        "z": -3.32,
         "reference_only": true
        },
        "winterkill_days": {
@@ -2735,17 +2517,35 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.99,
+      "observed_share": 0.21,
       "status_ko": "중립"
+     },
+     {
+      "kind": "mature",
+      "name_ko": "당 축적(성숙)",
+      "start": "2027-04-01",
+      "end": "2027-06-30",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
+     },
+     {
+      "kind": "harvest",
+      "name_ko": "수확·압착",
+      "start": "2027-04-01",
+      "end": "2027-11-30",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
      }
     ],
     "overall": {
      "verdict": "neutral",
      "verdict_ko": "중립",
-     "score": -1.0,
-     "reason_ko": "불리: 우기 생장",
+     "score": 0.0,
+     "reason_ko": "판정 단계 모두 평년 수준",
      "history_check": null,
-     "judged_stages": 3,
+     "judged_stages": 1,
      "total_stages": 3
     },
     "history": {
@@ -2854,9 +2654,9 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 198.2,
-        "normal": 214.27,
-        "z": -0.22
+        "value": 229.03,
+        "normal": 232.32,
+        "z": -0.04
        },
        "dry_spell": {
         "value": 3.0,
@@ -2865,13 +2665,13 @@
        },
        "heat_days": {
         "value": 9.0,
-        "normal": 7.1,
-        "z": 0.34
+        "normal": 7.43,
+        "z": 0.27
        },
        "soil": {
         "value": 0.61,
         "normal": 0.69,
-        "z": -1.89,
+        "z": -1.98,
         "reference_only": true
        },
        "winterkill_days": {
@@ -2880,7 +2680,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.48,
+      "observed_share": 0.52,
       "status_ko": "중립"
      },
      {
@@ -3086,9 +2886,9 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 488.7,
-        "normal": 424.86,
-        "z": 0.53
+        "value": 519.53,
+        "normal": 442.9,
+        "z": 0.61
        },
        "dry_spell": {
         "value": 20.0,
@@ -3103,7 +2903,7 @@
        "soil": {
         "value": 0.62,
         "normal": 0.65,
-        "z": -1.2,
+        "z": -1.27,
         "reference_only": true
        },
        "winterkill_days": {
@@ -3112,7 +2912,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.77,
+      "observed_share": 0.78,
       "status_ko": "중립"
      }
     ],
@@ -3198,27 +2998,27 @@
       "end": "2026-12-15",
       "state": "in_progress",
       "status": "unfavorable",
-      "reason_ko": "파종기 건조 · 강수량 86mm (평년 168mm)",
+      "reason_ko": "파종기 건조 · 강수량 101mm (평년 182mm)",
       "metrics": {
        "precip": {
-        "value": 86.15,
-        "normal": 168.49,
-        "z": -1.29
+        "value": 100.8,
+        "normal": 181.9,
+        "z": -1.18
        },
        "dry_spell": {
         "value": 7.0,
-        "normal": 8.47,
-        "z": -0.59
+        "normal": 8.57,
+        "z": -0.65
        },
        "heat_days": {
-        "value": 0.0,
-        "normal": 1.63,
-        "z": -0.61
+        "value": 2.0,
+        "normal": 1.77,
+        "z": 0.08
        },
        "soil": {
-        "value": 0.51,
+        "value": 0.5,
         "normal": 0.57,
-        "z": -1.24,
+        "z": -1.31,
         "reference_only": true
        },
        "winterkill_days": {
@@ -3227,7 +3027,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.73,
+      "observed_share": 0.77,
       "status_ko": "불리"
      },
      {
@@ -3237,27 +3037,27 @@
       "end": "2027-01-10",
       "state": "in_progress",
       "status": "unfavorable",
-      "reason_ko": "생육기 수분 부족 · 강수량 61mm (평년 134mm)",
+      "reason_ko": "생육기 수분 부족 · 강수량 75mm (평년 147mm)",
       "metrics": {
        "precip": {
-        "value": 60.52,
-        "normal": 133.83,
-        "z": -1.37
+        "value": 75.17,
+        "normal": 147.24,
+        "z": -1.23
        },
        "dry_spell": {
-        "value": 6.0,
-        "normal": 8.3,
-        "z": -1.02
+        "value": 7.0,
+        "normal": 8.4,
+        "z": -0.63
        },
        "heat_days": {
-        "value": 0.0,
-        "normal": 1.57,
-        "z": -0.59
+        "value": 2.0,
+        "normal": 1.7,
+        "z": 0.11
        },
        "soil": {
         "value": 0.49,
         "normal": 0.57,
-        "z": -1.48,
+        "z": -1.55,
         "reference_only": true
        },
        "winterkill_days": {
@@ -3266,7 +3066,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.45,
+      "observed_share": 0.49,
       "status_ko": "불리"
      },
      {
@@ -3389,24 +3189,24 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 67.34,
-        "normal": 45.09,
-        "z": 0.92
+        "value": 75.25,
+        "normal": 58.16,
+        "z": 0.71
        },
        "dry_spell": {
-        "value": 3.0,
-        "normal": 4.7,
-        "z": -1.0
+        "value": 5.0,
+        "normal": 4.87,
+        "z": 0.07
        },
        "heat_days": {
-        "value": 2.0,
-        "normal": 7.43,
-        "z": -2.08
+        "value": 5.0,
+        "normal": 8.83,
+        "z": -1.2
        },
        "soil": {
         "value": 0.44,
         "normal": 0.45,
-        "z": -0.26,
+        "z": -0.32,
         "reference_only": true
        },
        "winterkill_days": {
@@ -3415,7 +3215,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.23,
+      "observed_share": 0.27,
       "status_ko": "중립"
      },
      {
@@ -3425,9 +3225,36 @@
       "end": "2027-02-05",
       "state": "in_progress",
       "status": "neutral",
-      "reason_ko": "기상 자료 부족",
-      "metrics": {},
-      "observed_share": 0.05,
+      "reason_ko": "평년 수준",
+      "metrics": {
+       "precip": {
+        "value": 17.28,
+        "normal": 25.84,
+        "z": -0.52
+       },
+       "dry_spell": {
+        "value": 5.0,
+        "normal": 2.93,
+        "z": 1.55
+       },
+       "heat_days": {
+        "value": 3.0,
+        "normal": 3.93,
+        "z": -0.52
+       },
+       "soil": {
+        "value": 0.45,
+        "normal": 0.45,
+        "z": -0.23,
+        "reference_only": true
+       },
+       "winterkill_days": {
+        "value": 0.0,
+        "normal": 0.0,
+        "z": 0.0
+       }
+      },
+      "observed_share": 0.1,
       "status_ko": "중립"
      },
      {
@@ -3550,9 +3377,9 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 198.56,
-        "normal": 220.46,
-        "z": -0.28
+        "value": 208.53,
+        "normal": 231.3,
+        "z": -0.29
        },
        "dry_spell": {
         "value": 7.0,
@@ -3560,14 +3387,14 @@
         "z": -1.12
        },
        "heat_days": {
-        "value": 3.0,
-        "normal": 4.77,
-        "z": -0.54
+        "value": 5.0,
+        "normal": 5.13,
+        "z": -0.04
        },
        "soil": {
         "value": 0.46,
         "normal": 0.49,
-        "z": -0.7,
+        "z": -0.82,
         "reference_only": true
        },
        "winterkill_days": {
@@ -3576,7 +3403,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.69,
+      "observed_share": 0.72,
       "status_ko": "중립"
      },
      {
@@ -3589,9 +3416,9 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 168.24,
-        "normal": 196.71,
-        "z": -0.35
+        "value": 178.21,
+        "normal": 207.56,
+        "z": -0.36
        },
        "dry_spell": {
         "value": 5.0,
@@ -3599,14 +3426,14 @@
         "z": -1.26
        },
        "heat_days": {
-        "value": 3.0,
-        "normal": 4.67,
-        "z": -0.52
+        "value": 5.0,
+        "normal": 5.03,
+        "z": -0.01
        },
        "soil": {
-        "value": 0.46,
+        "value": 0.45,
         "normal": 0.49,
-        "z": -0.88,
+        "z": -1.02,
         "reference_only": true
        },
        "winterkill_days": {
@@ -3615,7 +3442,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.58,
+      "observed_share": 0.61,
       "status_ko": "중립"
      },
      {
@@ -3849,24 +3676,24 @@
       "name_ko": "등숙",
       "start": "2026-10-10",
       "end": "2026-11-30",
-      "state": "in_progress",
-      "status": "neutral",
-      "reason_ko": "평년 수준",
+      "state": "done",
+      "status": "unfavorable",
+      "reason_ko": "고온 스트레스 · 고온일 5일 (평년 2일)",
       "metrics": {
        "precip": {
-        "value": 102.93,
-        "normal": 140.51,
-        "z": -0.62
+        "value": 105.62,
+        "normal": 145.03,
+        "z": -0.63
        },
        "dry_spell": {
         "value": 5.0,
-        "normal": 10.0,
-        "z": -1.23
+        "normal": 10.17,
+        "z": -1.22
        },
        "heat_days": {
-        "value": 3.0,
-        "normal": 1.37,
-        "z": 0.81
+        "value": 5.0,
+        "normal": 1.63,
+        "z": 1.61
        },
        "soil": {
         "value": 0.6,
@@ -3880,8 +3707,8 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.96,
-      "status_ko": "중립"
+      "observed_share": 1.0,
+      "status_ko": "불리"
      },
      {
       "kind": "harvest",
@@ -3893,24 +3720,24 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 15.33,
-        "normal": 35.48,
-        "z": -0.9
+        "value": 26.39,
+        "normal": 44.2,
+        "z": -0.67
        },
        "dry_spell": {
         "value": 5.0,
-        "normal": 7.0,
-        "z": -0.66
+        "normal": 7.33,
+        "z": -0.69
        },
        "heat_days": {
-        "value": 2.0,
-        "normal": 0.83,
-        "z": 0.84
+        "value": 4.0,
+        "normal": 1.23,
+        "z": 1.59
        },
        "soil": {
         "value": 0.6,
-        "normal": 0.51,
-        "z": 1.53,
+        "normal": 0.5,
+        "z": 1.56,
         "reference_only": true
        },
        "winterkill_days": {
@@ -3919,15 +3746,15 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.23,
+      "observed_share": 0.27,
       "status_ko": "중립"
      }
     ],
     "overall": {
      "verdict": "neutral",
      "verdict_ko": "중립",
-     "score": 1.0,
-     "reason_ko": "유리: 파종",
+     "score": -1.0,
+     "reason_ko": "불리: 등숙 · 유리: 파종",
      "history_check": null,
      "judged_stages": 5,
      "total_stages": 5
@@ -4015,9 +3842,9 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 185.43,
-        "normal": 219.39,
-        "z": -0.46
+        "value": 196.07,
+        "normal": 235.92,
+        "z": -0.54
        },
        "dry_spell": {
         "value": 10.0,
@@ -4025,14 +3852,14 @@
         "z": 0.13
        },
        "heat_days": {
-        "value": 4.0,
-        "normal": 10.1,
-        "z": -1.08
+        "value": 7.0,
+        "normal": 10.87,
+        "z": -0.67
        },
        "soil": {
         "value": 0.44,
         "normal": 0.48,
-        "z": -1.25,
+        "z": -1.46,
         "reference_only": true
        },
        "winterkill_days": {
@@ -4041,7 +3868,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.78,
+      "observed_share": 0.82,
       "status_ko": "중립"
      },
      {
@@ -4054,24 +3881,24 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 129.84,
-        "normal": 169.87,
-        "z": -0.6
+        "value": 140.48,
+        "normal": 186.39,
+        "z": -0.67
        },
        "dry_spell": {
         "value": 10.0,
-        "normal": 7.97,
+        "normal": 8.03,
         "z": 0.81
        },
        "heat_days": {
-        "value": 4.0,
-        "normal": 7.1,
-        "z": -0.78
+        "value": 7.0,
+        "normal": 7.87,
+        "z": -0.2
        },
        "soil": {
-        "value": 0.41,
-        "normal": 0.49,
-        "z": -2.22,
+        "value": 0.4,
+        "normal": 0.5,
+        "z": -2.39,
         "reference_only": true
        },
        "winterkill_days": {
@@ -4080,7 +3907,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.48,
+      "observed_share": 0.52,
       "status_ko": "중립"
      },
      {
@@ -4203,24 +4030,24 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 144.84,
-        "normal": 134.84,
-        "z": 0.15
+        "value": 153.86,
+        "normal": 148.72,
+        "z": 0.08
        },
        "dry_spell": {
         "value": 8.0,
-        "normal": 11.83,
-        "z": -0.88
+        "normal": 11.9,
+        "z": -0.91
        },
        "heat_days": {
         "value": 2.0,
-        "normal": 8.93,
-        "z": -1.73
+        "normal": 9.6,
+        "z": -1.78
        },
        "soil": {
         "value": 0.5,
         "normal": 0.53,
-        "z": -1.99,
+        "z": -2.27,
         "reference_only": true
        },
        "winterkill_days": {
@@ -4229,7 +4056,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.27,
+      "observed_share": 0.29,
       "status_ko": "중립"
      },
      {
@@ -4316,19 +4143,19 @@
       "name_ko": "출아·분얼",
       "start": "2026-10-01",
       "end": "2026-11-30",
-      "state": "in_progress",
+      "state": "done",
       "status": "neutral",
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 111.16,
-        "normal": 93.39,
-        "z": 0.38
+        "value": 112.35,
+        "normal": 97.92,
+        "z": 0.3
        },
        "dry_spell": {
         "value": 12.0,
-        "normal": 16.23,
-        "z": -0.72
+        "normal": 16.43,
+        "z": -0.77
        },
        "heat_days": {
         "value": 0.0,
@@ -4336,18 +4163,18 @@
         "z": -0.23
        },
        "soil": {
-        "value": 0.46,
+        "value": 0.47,
         "normal": 0.43,
-        "z": 1.01,
+        "z": 1.05,
         "reference_only": true
        },
        "winterkill_days": {
         "value": 0.0,
-        "normal": 0.07,
+        "normal": 0.1,
         "z": -0.18
        }
       },
-      "observed_share": 0.97,
+      "observed_share": 1.0,
       "status_ko": "중립"
      },
      {
@@ -4355,9 +4182,12 @@
       "name_ko": "월동(휴면)",
       "start": "2026-12-01",
       "end": "2027-02-28",
-      "state": "upcoming",
-      "status": "upcoming",
-      "status_ko": "예정"
+      "state": "in_progress",
+      "status": "neutral",
+      "reason_ko": "기상 자료 부족",
+      "metrics": {},
+      "observed_share": 0.01,
+      "status_ko": "중립"
      },
      {
       "kind": "veg",
@@ -4402,7 +4232,7 @@
      "score": 0.0,
      "reason_ko": "판정 단계 모두 평년 수준",
      "history_check": null,
-     "judged_stages": 2,
+     "judged_stages": 3,
      "total_stages": 7
     },
     "history": {
@@ -4552,14 +4382,14 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 48.47,
-        "normal": 24.51,
-        "z": 1.36
+        "value": 48.77,
+        "normal": 29.04,
+        "z": 1.06
        },
        "dry_spell": {
-        "value": 3.0,
-        "normal": 6.63,
-        "z": -1.01
+        "value": 5.0,
+        "normal": 7.4,
+        "z": -0.67
        },
        "heat_days": {
         "value": 0.0,
@@ -4569,16 +4399,16 @@
        "soil": {
         "value": 0.54,
         "normal": 0.52,
-        "z": 0.33,
+        "z": 0.32,
         "reference_only": true
        },
        "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.43,
-        "z": -0.26
+        "value": 1.0,
+        "normal": 0.73,
+        "z": 0.12
        }
       },
-      "observed_share": 0.11,
+      "observed_share": 0.13,
       "status_ko": "중립"
      },
      {
@@ -4774,14 +4604,14 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 30.65,
-        "normal": 23.75,
-        "z": 0.39
+        "value": 30.76,
+        "normal": 27.86,
+        "z": 0.15
        },
        "dry_spell": {
-        "value": 2.0,
-        "normal": 9.37,
-        "z": -1.5
+        "value": 5.0,
+        "normal": 10.0,
+        "z": -0.95
        },
        "heat_days": {
         "value": 0.0,
@@ -4791,16 +4621,16 @@
        "soil": {
         "value": 0.44,
         "normal": 0.41,
-        "z": 0.96,
+        "z": 0.94,
         "reference_only": true
        },
        "winterkill_days": {
         "value": 0.0,
-        "normal": 0.53,
-        "z": -0.34
+        "normal": 0.97,
+        "z": -0.45
        }
       },
-      "observed_share": 0.14,
+      "observed_share": 0.16,
       "status_ko": "중립"
      },
      {
@@ -4952,19 +4782,19 @@
       "name_ko": "출아·분얼",
       "start": "2026-09-05",
       "end": "2026-11-30",
-      "state": "in_progress",
+      "state": "done",
       "status": "neutral",
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 107.71,
-        "normal": 114.23,
-        "z": -0.16
+        "value": 107.9,
+        "normal": 117.32,
+        "z": -0.24
        },
        "dry_spell": {
         "value": 20.0,
-        "normal": 19.93,
-        "z": 0.01
+        "normal": 20.0,
+        "z": 0.0
        },
        "heat_days": {
         "value": 1.0,
@@ -4972,18 +4802,18 @@
         "z": 1.26
        },
        "soil": {
-        "value": 0.4,
+        "value": 0.41,
         "normal": 0.43,
-        "z": -0.73,
+        "z": -0.75,
         "reference_only": true
        },
        "winterkill_days": {
         "value": 0.0,
-        "normal": 0.17,
-        "z": -0.26
+        "normal": 0.27,
+        "z": -0.31
        }
       },
-      "observed_share": 0.98,
+      "observed_share": 1.0,
       "status_ko": "중립"
      },
      {
@@ -4991,9 +4821,12 @@
       "name_ko": "월동(휴면)",
       "start": "2026-12-01",
       "end": "2027-03-15",
-      "state": "upcoming",
-      "status": "upcoming",
-      "status_ko": "예정"
+      "state": "in_progress",
+      "status": "neutral",
+      "reason_ko": "기상 자료 부족",
+      "metrics": {},
+      "observed_share": 0.01,
+      "status_ko": "중립"
      },
      {
       "kind": "veg",
@@ -5038,7 +4871,7 @@
      "score": 0.0,
      "reason_ko": "판정 단계 모두 평년 수준",
      "history_check": null,
-     "judged_stages": 2,
+     "judged_stages": 3,
      "total_stages": 7
     },
     "history": {
@@ -5210,211 +5043,63 @@
    {
     "crop": "sunflower",
     "label_ko": "해바라기",
-    "season": "2026",
-    "harvest_year": 2026,
+    "season": "2027",
+    "harvest_year": 2027,
     "heat_threshold_c": 35.0,
     "stages": [
      {
       "kind": "sow",
       "name_ko": "파종",
-      "start": "2026-04-25",
-      "end": "2026-05-31",
-      "state": "done",
-      "status": "neutral",
-      "reason_ko": "평년 수준",
-      "metrics": {
-       "precip": {
-        "value": 42.3,
-        "normal": 56.21,
-        "z": -0.83
-       },
-       "dry_spell": {
-        "value": 13.0,
-        "normal": 11.0,
-        "z": 0.47
-       },
-       "heat_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       },
-       "soil": {
-        "value": 0.62,
-        "normal": 0.62,
-        "z": 0.01
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "중립"
+      "start": "2027-04-25",
+      "end": "2027-05-31",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
      },
      {
       "kind": "veg",
       "name_ko": "출아·영양생장",
-      "start": "2026-05-05",
-      "end": "2026-07-05",
-      "state": "done",
-      "status": "neutral",
-      "reason_ko": "평년 수준",
-      "metrics": {
-       "precip": {
-        "value": 89.76,
-        "normal": 115.13,
-        "z": -0.82
-       },
-       "dry_spell": {
-        "value": 6.0,
-        "normal": 11.27,
-        "z": -1.35
-       },
-       "heat_days": {
-        "value": 0.0,
-        "normal": 0.37,
-        "z": -0.45
-       },
-       "soil": {
-        "value": 0.55,
-        "normal": 0.55,
-        "z": -0.11
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "중립"
+      "start": "2027-05-05",
+      "end": "2027-07-05",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
      },
      {
       "kind": "repro",
       "name_ko": "개화",
-      "start": "2026-07-05",
-      "end": "2026-08-05",
-      "state": "done",
-      "status": "favorable",
-      "reason_ko": "수분 넉넉·고온 없음 · 강수량 98mm (평년 58mm)",
-      "metrics": {
-       "precip": {
-        "value": 97.72,
-        "normal": 57.72,
-        "z": 1.2
-       },
-       "dry_spell": {
-        "value": 6.0,
-        "normal": 9.13,
-        "z": -0.71
-       },
-       "heat_days": {
-        "value": 0.0,
-        "normal": 3.2,
-        "z": -0.73
-       },
-       "soil": {
-        "value": 0.46,
-        "normal": 0.45,
-        "z": 0.08,
-        "reference_only": true
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "유리"
+      "start": "2027-07-05",
+      "end": "2027-08-05",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
      },
      {
       "kind": "fill",
       "name_ko": "종실 충실",
-      "start": "2026-07-25",
-      "end": "2026-09-05",
-      "state": "done",
-      "status": "neutral",
-      "reason_ko": "평년 수준",
-      "metrics": {
-       "precip": {
-        "value": 51.75,
-        "normal": 54.91,
-        "z": -0.11
-       },
-       "dry_spell": {
-        "value": 13.0,
-        "normal": 13.2,
-        "z": -0.03
-       },
-       "heat_days": {
-        "value": 2.0,
-        "normal": 3.27,
-        "z": -0.25
-       },
-       "soil": {
-        "value": 0.44,
-        "normal": 0.42,
-        "z": 0.46,
-        "reference_only": true
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "중립"
+      "start": "2027-07-25",
+      "end": "2027-09-05",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
      },
      {
       "kind": "harvest",
       "name_ko": "수확",
-      "start": "2026-09-01",
-      "end": "2026-10-31",
-      "state": "done",
-      "status": "neutral",
-      "reason_ko": "평년 수준",
-      "metrics": {
-       "precip": {
-        "value": 57.27,
-        "normal": 95.46,
-        "z": -0.82
-       },
-       "dry_spell": {
-        "value": 17.0,
-        "normal": 16.33,
-        "z": 0.1
-       },
-       "heat_days": {
-        "value": 0.0,
-        "normal": 0.03,
-        "z": -0.18
-       },
-       "soil": {
-        "value": 0.42,
-        "normal": 0.43,
-        "z": -0.38,
-        "reference_only": true
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "중립"
+      "start": "2027-09-01",
+      "end": "2027-10-31",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
      }
     ],
     "overall": {
-     "verdict": "favorable",
-     "verdict_ko": "유리",
-     "score": 2.0,
-     "reason_ko": "유리: 개화 · 과거에 같은 판정이 실제 수확량과 맞지 않아 참고만",
-     "history_check": "unmatched",
-     "judged_stages": 5,
+     "verdict": "neutral",
+     "verdict_ko": "중립",
+     "score": 0.0,
+     "reason_ko": "아직 시작한 단계가 없다",
+     "history_check": null,
+     "judged_stages": 0,
      "total_stages": 5
     },
     "history": {
@@ -5465,232 +5150,70 @@
      },
      "score_residual_corr": 0.32
     },
-    "history_ko": "2008~2024년 추세 대비 수확량: 불리 6번 평균 -10.6%, 중립 8번 평균 +1.4%, 유리 3번 평균 -2.2% · 불리 판정이 실제 감수와 맞았다",
-    "live_pending": {
-     "verdict_ko": "유리",
-     "frozen_on": "2026-11-19",
-     "provisional": {
-      "country": "Russia",
-      "country_ko": "러시아",
-      "commodity": "Oilseed, Sunflowerseed",
-      "market_year": "2026/27",
-      "yield_t_ha": 1.73,
-      "residual_pct": -5.5,
-      "as_of": "2026-12-01",
-      "hit": false
-     }
-    }
+    "history_ko": "2008~2024년 추세 대비 수확량: 불리 6번 평균 -10.6%, 중립 8번 평균 +1.4%, 유리 3번 평균 -2.2% · 불리 판정이 실제 감수와 맞았다"
    }
   ],
   "volga_sunflower": [
    {
     "crop": "sunflower",
     "label_ko": "해바라기",
-    "season": "2026",
-    "harvest_year": 2026,
+    "season": "2027",
+    "harvest_year": 2027,
     "heat_threshold_c": 35.0,
     "stages": [
      {
       "kind": "sow",
       "name_ko": "파종",
-      "start": "2026-05-01",
-      "end": "2026-05-31",
-      "state": "done",
-      "status": "neutral",
-      "reason_ko": "평년 수준",
-      "metrics": {
-       "precip": {
-        "value": 33.58,
-        "normal": 29.04,
-        "z": 0.28
-       },
-       "dry_spell": {
-        "value": 15.0,
-        "normal": 13.17,
-        "z": 0.36
-       },
-       "heat_days": {
-        "value": 0.0,
-        "normal": 0.5,
-        "z": -0.45
-       },
-       "soil": {
-        "value": 0.56,
-        "normal": 0.54,
-        "z": 0.6
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "중립"
+      "start": "2027-05-01",
+      "end": "2027-05-31",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
      },
      {
       "kind": "veg",
       "name_ko": "출아·영양생장",
-      "start": "2026-05-10",
-      "end": "2026-07-05",
-      "state": "done",
-      "status": "neutral",
-      "reason_ko": "평년 수준",
-      "metrics": {
-       "precip": {
-        "value": 68.65,
-        "normal": 53.34,
-        "z": 0.66
-       },
-       "dry_spell": {
-        "value": 15.0,
-        "normal": 17.33,
-        "z": -0.41
-       },
-       "heat_days": {
-        "value": 1.0,
-        "normal": 5.77,
-        "z": -0.94
-       },
-       "soil": {
-        "value": 0.51,
-        "normal": 0.5,
-        "z": 0.75
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "중립"
+      "start": "2027-05-10",
+      "end": "2027-07-05",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
      },
      {
       "kind": "repro",
       "name_ko": "개화",
-      "start": "2026-07-05",
-      "end": "2026-08-05",
-      "state": "done",
-      "status": "neutral",
-      "reason_ko": "평년 수준",
-      "metrics": {
-       "precip": {
-        "value": 9.0,
-        "normal": 29.44,
-        "z": -0.71
-       },
-       "dry_spell": {
-        "value": 16.0,
-        "normal": 13.97,
-        "z": 0.41
-       },
-       "heat_days": {
-        "value": 11.0,
-        "normal": 10.67,
-        "z": 0.05
-       },
-       "soil": {
-        "value": 0.45,
-        "normal": 0.46,
-        "z": -0.1,
-        "reference_only": true
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "중립"
+      "start": "2027-07-05",
+      "end": "2027-08-05",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
      },
      {
       "kind": "fill",
       "name_ko": "종실 충실",
-      "start": "2026-07-25",
-      "end": "2026-09-05",
-      "state": "done",
-      "status": "neutral",
-      "reason_ko": "평년 수준",
-      "metrics": {
-       "precip": {
-        "value": 5.87,
-        "normal": 21.5,
-        "z": -1.11
-       },
-       "dry_spell": {
-        "value": 22.0,
-        "normal": 20.17,
-        "z": 0.21
-       },
-       "heat_days": {
-        "value": 12.0,
-        "normal": 10.97,
-        "z": 0.17
-       },
-       "soil": {
-        "value": 0.44,
-        "normal": 0.45,
-        "z": -0.6,
-        "reference_only": true
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "중립"
+      "start": "2027-07-25",
+      "end": "2027-09-05",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
      },
      {
       "kind": "harvest",
       "name_ko": "수확",
-      "start": "2026-09-01",
-      "end": "2026-10-31",
-      "state": "done",
-      "status": "neutral",
-      "reason_ko": "평년 수준",
-      "metrics": {
-       "precip": {
-        "value": 53.41,
-        "normal": 61.26,
-        "z": -0.29
-       },
-       "dry_spell": {
-        "value": 51.0,
-        "normal": 19.6,
-        "z": 3.99
-       },
-       "heat_days": {
-        "value": 0.0,
-        "normal": 0.43,
-        "z": -0.53
-       },
-       "soil": {
-        "value": 0.47,
-        "normal": 0.46,
-        "z": 0.29,
-        "reference_only": true
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "중립"
+      "start": "2027-09-01",
+      "end": "2027-10-31",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
      }
     ],
     "overall": {
      "verdict": "neutral",
      "verdict_ko": "중립",
      "score": 0.0,
-     "reason_ko": "판정 단계 모두 평년 수준",
+     "reason_ko": "아직 시작한 단계가 없다",
      "history_check": null,
-     "judged_stages": 5,
+     "judged_stages": 0,
      "total_stages": 5
     },
     "history": {
@@ -5734,232 +5257,70 @@
      },
      "score_residual_corr": 0.42
     },
-    "history_ko": "2008~2024년 추세 대비 수확량: 불리 7번 평균 -9.3%, 중립 10번 평균 +3.1% · 불리 판정이 실제 감수와 맞았다",
-    "live_pending": {
-     "verdict_ko": "중립",
-     "frozen_on": "2026-11-19",
-     "provisional": {
-      "country": "Russia",
-      "country_ko": "러시아",
-      "commodity": "Oilseed, Sunflowerseed",
-      "market_year": "2026/27",
-      "yield_t_ha": 1.73,
-      "residual_pct": -5.5,
-      "as_of": "2026-12-01",
-      "hit": null
-     }
-    }
+    "history_ko": "2008~2024년 추세 대비 수확량: 불리 7번 평균 -9.3%, 중립 10번 평균 +3.1% · 불리 판정이 실제 감수와 맞았다"
    }
   ],
   "russia_sunflower": [
    {
     "crop": "sunflower",
     "label_ko": "해바라기",
-    "season": "2026",
-    "harvest_year": 2026,
+    "season": "2027",
+    "harvest_year": 2027,
     "heat_threshold_c": 35.0,
     "stages": [
      {
       "kind": "sow",
       "name_ko": "파종",
-      "start": "2026-04-15",
-      "end": "2026-05-31",
-      "state": "done",
-      "status": "neutral",
-      "reason_ko": "평년 수준",
-      "metrics": {
-       "precip": {
-        "value": 72.01,
-        "normal": 59.86,
-        "z": 0.4
-       },
-       "dry_spell": {
-        "value": 8.0,
-        "normal": 12.77,
-        "z": -0.86
-       },
-       "heat_days": {
-        "value": 0.0,
-        "normal": 0.27,
-        "z": -0.23
-       },
-       "soil": {
-        "value": 0.69,
-        "normal": 0.7,
-        "z": -0.14
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "중립"
+      "start": "2027-04-15",
+      "end": "2027-05-31",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
      },
      {
       "kind": "veg",
       "name_ko": "출아·영양생장",
-      "start": "2026-04-25",
-      "end": "2026-07-05",
-      "state": "done",
-      "status": "neutral",
-      "reason_ko": "평년 수준",
-      "metrics": {
-       "precip": {
-        "value": 107.48,
-        "normal": 95.64,
-        "z": 0.3
-       },
-       "dry_spell": {
-        "value": 8.0,
-        "normal": 17.7,
-        "z": -1.23
-       },
-       "heat_days": {
-        "value": 1.0,
-        "normal": 4.67,
-        "z": -0.87
-       },
-       "soil": {
-        "value": 0.66,
-        "normal": 0.65,
-        "z": 0.21
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "중립"
+      "start": "2027-04-25",
+      "end": "2027-07-05",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
      },
      {
       "kind": "repro",
       "name_ko": "개화",
-      "start": "2026-06-25",
-      "end": "2026-08-05",
-      "state": "done",
-      "status": "neutral",
-      "reason_ko": "평년 수준",
-      "metrics": {
-       "precip": {
-        "value": 18.71,
-        "normal": 46.45,
-        "z": -1.14
-       },
-       "dry_spell": {
-        "value": 12.0,
-        "normal": 14.53,
-        "z": -0.33
-       },
-       "heat_days": {
-        "value": 11.0,
-        "normal": 12.8,
-        "z": -0.26
-       },
-       "soil": {
-        "value": 0.59,
-        "normal": 0.59,
-        "z": -0.28,
-        "reference_only": true
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "중립"
+      "start": "2027-06-25",
+      "end": "2027-08-05",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
      },
      {
       "kind": "fill",
       "name_ko": "종실 충실",
-      "start": "2026-07-15",
-      "end": "2026-09-05",
-      "state": "done",
-      "status": "neutral",
-      "reason_ko": "평년 수준",
-      "metrics": {
-       "precip": {
-        "value": 20.7,
-        "normal": 49.16,
-        "z": -0.89
-       },
-       "dry_spell": {
-        "value": 22.0,
-        "normal": 18.33,
-        "z": 0.48
-       },
-       "heat_days": {
-        "value": 15.0,
-        "normal": 14.7,
-        "z": 0.04
-       },
-       "soil": {
-        "value": 0.58,
-        "normal": 0.58,
-        "z": -0.64,
-        "reference_only": true
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "중립"
+      "start": "2027-07-15",
+      "end": "2027-09-05",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
      },
      {
       "kind": "harvest",
       "name_ko": "수확",
-      "start": "2026-08-20",
-      "end": "2026-10-31",
-      "state": "done",
-      "status": "favorable",
-      "reason_ko": "건조한 수확기 · 강수량 21mm (평년 74mm)",
-      "metrics": {
-       "precip": {
-        "value": 20.54,
-        "normal": 74.41,
-        "z": -1.52
-       },
-       "dry_spell": {
-        "value": 35.0,
-        "normal": 21.13,
-        "z": 1.39
-       },
-       "heat_days": {
-        "value": 3.0,
-        "normal": 2.2,
-        "z": 0.32
-       },
-       "soil": {
-        "value": 0.58,
-        "normal": 0.6,
-        "z": -1.39,
-        "reference_only": true
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "유리"
+      "start": "2027-08-20",
+      "end": "2027-10-31",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
      }
     ],
     "overall": {
      "verdict": "neutral",
      "verdict_ko": "중립",
      "score": 0.0,
-     "reason_ko": "판정 단계 모두 평년 수준 · 수확 유리(품질·수확 진도, 판정 제외)",
+     "reason_ko": "아직 시작한 단계가 없다",
      "history_check": null,
-     "judged_stages": 5,
+     "judged_stages": 0,
      "total_stages": 5
     },
     "history": {
@@ -6010,21 +5371,7 @@
      },
      "score_residual_corr": 0.25
     },
-    "history_ko": "2008~2024년 추세 대비 수확량: 불리 13번 평균 -5.0%, 중립 3번 평균 +6.0%, 유리 1번 평균 +7.6% · 불리 판정이 실제 감수와 맞았다",
-    "live_pending": {
-     "verdict_ko": "중립",
-     "frozen_on": "2026-11-19",
-     "provisional": {
-      "country": "Russia",
-      "country_ko": "러시아",
-      "commodity": "Oilseed, Sunflowerseed",
-      "market_year": "2026/27",
-      "yield_t_ha": 1.73,
-      "residual_pct": -5.5,
-      "as_of": "2026-12-01",
-      "hit": null
-     }
-    }
+    "history_ko": "2008~2024년 추세 대비 수확량: 불리 13번 평균 -5.0%, 중립 3번 평균 +6.0%, 유리 1번 평균 +7.6% · 불리 판정이 실제 감수와 맞았다"
    }
   ],
   "punjab_wheat": [
@@ -6046,13 +5393,13 @@
       "metrics": {
        "precip": {
         "value": 0.79,
-        "normal": 4.5,
-        "z": -0.54
+        "normal": 5.05,
+        "z": -0.6
        },
        "dry_spell": {
-        "value": 35.0,
-        "normal": 26.77,
-        "z": 1.12
+        "value": 38.0,
+        "normal": 28.33,
+        "z": 1.16
        },
        "heat_days": {
         "value": 15.0,
@@ -6062,7 +5409,7 @@
        "soil": {
         "value": 0.35,
         "normal": 0.39,
-        "z": -0.91,
+        "z": -0.93,
         "reference_only": true
        },
        "winterkill_days": {
@@ -6071,7 +5418,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.74,
+      "observed_share": 0.81,
       "status_ko": "중립"
      },
      {
@@ -6085,13 +5432,13 @@
       "metrics": {
        "precip": {
         "value": 0.02,
-        "normal": 3.94,
-        "z": -0.59
+        "normal": 4.49,
+        "z": -0.65
        },
        "dry_spell": {
-        "value": 24.0,
-        "normal": 19.73,
-        "z": 0.84
+        "value": 27.0,
+        "normal": 21.9,
+        "z": 0.91
        },
        "heat_days": {
         "value": 7.0,
@@ -6101,7 +5448,7 @@
        "soil": {
         "value": 0.33,
         "normal": 0.38,
-        "z": -1.2,
+        "z": -1.21,
         "reference_only": true
        },
        "winterkill_days": {
@@ -6110,7 +5457,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.27,
+      "observed_share": 0.31,
       "status_ko": "불리"
      },
      {
@@ -6492,7 +5839,7 @@
       "market_year": "2026/27",
       "yield_t_ha": 0.89,
       "residual_pct": -4.5,
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-05",
       "hit": null
      }
     }
@@ -6627,19 +5974,19 @@
       "name_ko": "다래 성숙·터짐",
       "start": "2026-10-01",
       "end": "2026-11-30",
-      "state": "in_progress",
+      "state": "done",
       "status": "favorable",
-      "reason_ko": "건조한 수확기 · 강수량 8mm (평년 73mm)",
+      "reason_ko": "건조한 수확기 · 강수량 8mm (평년 74mm)",
       "metrics": {
        "precip": {
         "value": 7.54,
-        "normal": 72.71,
+        "normal": 74.2,
         "z": -1.37
        },
        "dry_spell": {
-        "value": 39.0,
-        "normal": 31.63,
-        "z": 0.68
+        "value": 41.0,
+        "normal": 32.63,
+        "z": 0.74
        },
        "heat_days": {
         "value": 0.0,
@@ -6648,8 +5995,8 @@
        },
        "soil": {
         "value": 0.62,
-        "normal": 0.73,
-        "z": -1.41,
+        "normal": 0.72,
+        "z": -1.42,
         "reference_only": true
        },
        "winterkill_days": {
@@ -6658,7 +6005,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.97,
+      "observed_share": 1.0,
       "status_ko": "유리"
      },
      {
@@ -6672,13 +6019,13 @@
       "metrics": {
        "precip": {
         "value": 7.54,
-        "normal": 37.07,
-        "z": -0.78
+        "normal": 38.89,
+        "z": -0.77
        },
        "dry_spell": {
-        "value": 39.0,
-        "normal": 30.2,
-        "z": 0.82
+        "value": 42.0,
+        "normal": 31.8,
+        "z": 0.88
        },
        "heat_days": {
         "value": 0.0,
@@ -6686,9 +6033,9 @@
         "z": -0.18
        },
        "soil": {
-        "value": 0.62,
+        "value": 0.61,
         "normal": 0.7,
-        "z": -1.21,
+        "z": -1.22,
         "reference_only": true
        },
        "winterkill_days": {
@@ -6697,7 +6044,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.36,
+      "observed_share": 0.39,
       "status_ko": "중립"
      }
     ],
@@ -6939,24 +6286,24 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 16.24,
-        "normal": 29.86,
-        "z": -0.71
+        "value": 16.31,
+        "normal": 30.4,
+        "z": -0.72
        },
        "dry_spell": {
         "value": 18.0,
-        "normal": 19.53,
-        "z": -0.23
+        "normal": 20.23,
+        "z": -0.31
        },
        "heat_days": {
-        "value": 3.0,
-        "normal": 11.1,
-        "z": -1.53
+        "value": 6.0,
+        "normal": 12.27,
+        "z": -1.16
        },
        "soil": {
-        "value": 0.35,
+        "value": 0.34,
         "normal": 0.46,
-        "z": -5.7,
+        "z": -6.14,
         "reference_only": true
        },
        "winterkill_days": {
@@ -6965,7 +6312,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.58,
+      "observed_share": 0.62,
       "status_ko": "중립"
      }
     ],
@@ -7214,24 +6561,24 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 15.64,
-        "normal": 27.63,
-        "z": -0.57
+        "value": 16.07,
+        "normal": 29.52,
+        "z": -0.62
        },
        "dry_spell": {
         "value": 17.0,
-        "normal": 17.9,
-        "z": -0.11
+        "normal": 18.93,
+        "z": -0.21
        },
        "heat_days": {
         "value": 2.0,
-        "normal": 5.57,
-        "z": -0.94
+        "normal": 6.23,
+        "z": -1.05
        },
        "soil": {
         "value": 0.32,
         "normal": 0.42,
-        "z": -2.93,
+        "z": -3.05,
         "reference_only": true
        },
        "winterkill_days": {
@@ -7240,7 +6587,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.51,
+      "observed_share": 0.56,
       "status_ko": "중립"
      }
     ],
@@ -7486,27 +6833,27 @@
       "end": "2027-01-15",
       "state": "in_progress",
       "status": "unfavorable",
-      "reason_ko": "수확기 비 많음(품질·지연) · 강수량 92mm (평년 42mm)",
+      "reason_ko": "수확기 비 많음(품질·지연) · 강수량 93mm (평년 46mm)",
       "metrics": {
        "precip": {
-        "value": 92.36,
-        "normal": 42.46,
-        "z": 2.09
+        "value": 92.58,
+        "normal": 46.25,
+        "z": 1.8
        },
        "dry_spell": {
         "value": 8.0,
-        "normal": 11.73,
-        "z": -0.9
+        "normal": 12.1,
+        "z": -0.92
        },
        "heat_days": {
         "value": 2.0,
-        "normal": 3.83,
-        "z": -0.53
+        "normal": 4.5,
+        "z": -0.7
        },
        "soil": {
-        "value": 0.51,
+        "value": 0.52,
         "normal": 0.59,
-        "z": -1.58,
+        "z": -1.46,
         "reference_only": true
        },
        "winterkill_days": {
@@ -7515,7 +6862,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.37,
+      "observed_share": 0.41,
       "status_ko": "불리"
      }
     ],
@@ -8403,19 +7750,19 @@
       "name_ko": "수확",
       "start": "2026-10-01",
       "end": "2026-11-30",
-      "state": "in_progress",
+      "state": "done",
       "status": "neutral",
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 72.15,
-        "normal": 98.77,
-        "z": -0.69
+        "value": 91.29,
+        "normal": 103.51,
+        "z": -0.29
        },
        "dry_spell": {
         "value": 18.0,
-        "normal": 8.9,
-        "z": 2.77
+        "normal": 8.93,
+        "z": 2.74
        },
        "heat_days": {
         "value": 0.0,
@@ -8423,9 +7770,9 @@
         "z": 0.0
        },
        "soil": {
-        "value": 0.38,
+        "value": 0.37,
         "normal": 0.56,
-        "z": -3.14,
+        "z": -3.19,
         "reference_only": true
        },
        "winterkill_days": {
@@ -8434,7 +7781,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.97,
+      "observed_share": 1.0,
       "status_ko": "중립"
      }
     ],
@@ -8510,7 +7857,21 @@
      },
      "score_residual_corr": 0.0
     },
-    "history_ko": "1994~2025년 추세 대비 수확량: 불리 18번 평균 -0.0%, 중립 8번 평균 +1.8%, 유리 6번 평균 -1.1% · 불리 판정이 실제 수확량과 잘 맞지 않았다(참고만) · 유리 판정은 증수로 이어지지 않았다"
+    "history_ko": "1994~2025년 추세 대비 수확량: 불리 18번 평균 -0.0%, 중립 8번 평균 +1.8%, 유리 6번 평균 -1.1% · 불리 판정이 실제 수확량과 잘 맞지 않았다(참고만) · 유리 판정은 증수로 이어지지 않았다",
+    "live_pending": {
+     "verdict_ko": "불리",
+     "frozen_on": "2026-12-05",
+     "provisional": {
+      "country": "Canada",
+      "country_ko": "캐나다",
+      "commodity": "Corn",
+      "market_year": "2026/27",
+      "yield_t_ha": 10.7,
+      "residual_pct": 3.3,
+      "as_of": "2026-12-05",
+      "hit": false
+     }
+    }
    }
   ],
   "sad_sk_wheat_palliser": [
@@ -8808,19 +8169,19 @@
       "name_ko": "수확",
       "start": "2026-10-01",
       "end": "2026-11-30",
-      "state": "in_progress",
+      "state": "done",
       "status": "neutral",
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 72.15,
-        "normal": 98.77,
-        "z": -0.69
+        "value": 91.29,
+        "normal": 103.51,
+        "z": -0.29
        },
        "dry_spell": {
         "value": 18.0,
-        "normal": 8.9,
-        "z": 2.77
+        "normal": 8.93,
+        "z": 2.74
        },
        "heat_days": {
         "value": 0.0,
@@ -8828,9 +8189,9 @@
         "z": 0.0
        },
        "soil": {
-        "value": 0.38,
+        "value": 0.37,
         "normal": 0.56,
-        "z": -3.14,
+        "z": -3.19,
         "reference_only": true
        },
        "winterkill_days": {
@@ -8839,7 +8200,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.97,
+      "observed_share": 1.0,
       "status_ko": "중립"
      }
     ],
@@ -8915,7 +8276,21 @@
      },
      "score_residual_corr": -0.15
     },
-    "history_ko": "1994~2025년 추세 대비 수확량: 불리 18번 평균 +2.1%, 중립 8번 평균 -2.0%, 유리 6번 평균 -2.1% · 불리 판정이 실제 수확량과 잘 맞지 않았다(참고만) · 유리 판정은 증수로 이어지지 않았다"
+    "history_ko": "1994~2025년 추세 대비 수확량: 불리 18번 평균 +2.1%, 중립 8번 평균 -2.0%, 유리 6번 평균 -2.1% · 불리 판정이 실제 수확량과 잘 맞지 않았다(참고만) · 유리 판정은 증수로 이어지지 않았다",
+    "live_pending": {
+     "verdict_ko": "불리",
+     "frozen_on": "2026-12-05",
+     "provisional": {
+      "country": "Canada",
+      "country_ko": "캐나다",
+      "commodity": "Corn",
+      "market_year": "2026/27",
+      "yield_t_ha": 10.7,
+      "residual_pct": 3.3,
+      "as_of": "2026-12-05",
+      "hit": false
+     }
+    }
    }
   ],
   "sad_mb_soy_redriver": [
@@ -9158,24 +8533,24 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 16.24,
-        "normal": 29.86,
-        "z": -0.71
+        "value": 16.31,
+        "normal": 30.4,
+        "z": -0.72
        },
        "dry_spell": {
         "value": 18.0,
-        "normal": 19.53,
-        "z": -0.23
+        "normal": 20.23,
+        "z": -0.31
        },
        "heat_days": {
-        "value": 3.0,
-        "normal": 11.1,
-        "z": -1.53
+        "value": 6.0,
+        "normal": 12.27,
+        "z": -1.16
        },
        "soil": {
-        "value": 0.35,
+        "value": 0.34,
         "normal": 0.46,
-        "z": -5.7,
+        "z": -6.14,
         "reference_only": true
        },
        "winterkill_days": {
@@ -9184,7 +8559,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.58,
+      "observed_share": 0.62,
       "status_ko": "중립"
      }
     ],
@@ -9433,24 +8808,24 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 16.24,
-        "normal": 29.86,
-        "z": -0.71
+        "value": 16.31,
+        "normal": 30.4,
+        "z": -0.72
        },
        "dry_spell": {
         "value": 18.0,
-        "normal": 19.53,
-        "z": -0.23
+        "normal": 20.23,
+        "z": -0.31
        },
        "heat_days": {
-        "value": 3.0,
-        "normal": 11.1,
-        "z": -1.53
+        "value": 6.0,
+        "normal": 12.27,
+        "z": -1.16
        },
        "soil": {
-        "value": 0.35,
+        "value": 0.34,
         "normal": 0.46,
-        "z": -5.7,
+        "z": -6.14,
         "reference_only": true
        },
        "winterkill_days": {
@@ -9459,7 +8834,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.58,
+      "observed_share": 0.62,
       "status_ko": "중립"
      }
     ],
@@ -9708,24 +9083,24 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 15.64,
-        "normal": 27.63,
-        "z": -0.57
+        "value": 16.07,
+        "normal": 29.52,
+        "z": -0.62
        },
        "dry_spell": {
         "value": 17.0,
-        "normal": 17.9,
-        "z": -0.11
+        "normal": 18.93,
+        "z": -0.21
        },
        "heat_days": {
         "value": 2.0,
-        "normal": 5.57,
-        "z": -0.94
+        "normal": 6.23,
+        "z": -1.05
        },
        "soil": {
         "value": 0.32,
         "normal": 0.42,
-        "z": -2.93,
+        "z": -3.05,
         "reference_only": true
        },
        "winterkill_days": {
@@ -9734,7 +9109,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.51,
+      "observed_share": 0.56,
       "status_ko": "중립"
      }
     ],
@@ -9983,24 +9358,24 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 15.64,
-        "normal": 27.63,
-        "z": -0.57
+        "value": 16.07,
+        "normal": 29.52,
+        "z": -0.62
        },
        "dry_spell": {
         "value": 17.0,
-        "normal": 17.9,
-        "z": -0.11
+        "normal": 18.93,
+        "z": -0.21
        },
        "heat_days": {
         "value": 2.0,
-        "normal": 5.57,
-        "z": -0.94
+        "normal": 6.23,
+        "z": -1.05
        },
        "soil": {
         "value": 0.32,
         "normal": 0.42,
-        "z": -2.93,
+        "z": -3.05,
         "reference_only": true
        },
        "winterkill_days": {
@@ -10009,7 +9384,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.51,
+      "observed_share": 0.56,
       "status_ko": "중립"
      }
     ],
@@ -10255,27 +9630,27 @@
       "end": "2027-01-15",
       "state": "in_progress",
       "status": "unfavorable",
-      "reason_ko": "수확기 비 많음(품질·지연) · 강수량 92mm (평년 42mm)",
+      "reason_ko": "수확기 비 많음(품질·지연) · 강수량 93mm (평년 46mm)",
       "metrics": {
        "precip": {
-        "value": 92.36,
-        "normal": 42.46,
-        "z": 2.09
+        "value": 92.58,
+        "normal": 46.25,
+        "z": 1.8
        },
        "dry_spell": {
         "value": 8.0,
-        "normal": 11.73,
-        "z": -0.9
+        "normal": 12.1,
+        "z": -0.92
        },
        "heat_days": {
         "value": 2.0,
-        "normal": 3.83,
-        "z": -0.53
+        "normal": 4.5,
+        "z": -0.7
        },
        "soil": {
-        "value": 0.51,
+        "value": 0.52,
         "normal": 0.59,
-        "z": -1.58,
+        "z": -1.46,
         "reference_only": true
        },
        "winterkill_days": {
@@ -10284,7 +9659,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.37,
+      "observed_share": 0.41,
       "status_ko": "불리"
      }
     ],
@@ -10530,27 +9905,27 @@
       "end": "2027-01-15",
       "state": "in_progress",
       "status": "unfavorable",
-      "reason_ko": "수확기 비 많음(품질·지연) · 강수량 92mm (평년 42mm)",
+      "reason_ko": "수확기 비 많음(품질·지연) · 강수량 93mm (평년 46mm)",
       "metrics": {
        "precip": {
-        "value": 92.36,
-        "normal": 42.46,
-        "z": 2.09
+        "value": 92.58,
+        "normal": 46.25,
+        "z": 1.8
        },
        "dry_spell": {
         "value": 8.0,
-        "normal": 11.73,
-        "z": -0.9
+        "normal": 12.1,
+        "z": -0.92
        },
        "heat_days": {
         "value": 2.0,
-        "normal": 3.83,
-        "z": -0.53
+        "normal": 4.5,
+        "z": -0.7
        },
        "soil": {
-        "value": 0.51,
+        "value": 0.52,
         "normal": 0.59,
-        "z": -1.58,
+        "z": -1.46,
         "reference_only": true
        },
        "winterkill_days": {
@@ -10559,7 +9934,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.37,
+      "observed_share": 0.41,
       "status_ko": "불리"
      }
     ],
@@ -10806,27 +10181,27 @@
       "end": "2026-12-31",
       "state": "in_progress",
       "status": "unfavorable",
-      "reason_ko": "수확기 비 많음(품질·지연) · 강수량 119mm (평년 40mm)",
+      "reason_ko": "수확기 비 많음(품질·지연) · 강수량 125mm (평년 40mm)",
       "metrics": {
        "precip": {
-        "value": 119.04,
-        "normal": 39.55,
-        "z": 2.59
+        "value": 125.03,
+        "normal": 40.34,
+        "z": 2.68
        },
        "dry_spell": {
         "value": 8.0,
-        "normal": 13.83,
-        "z": -1.0
+        "normal": 15.23,
+        "z": -1.14
        },
        "heat_days": {
         "value": 0.0,
-        "normal": 0.37,
-        "z": -0.2
+        "normal": 0.43,
+        "z": -0.23
        },
        "soil": {
-        "value": 0.82,
-        "normal": 0.69,
-        "z": 1.66,
+        "value": 0.81,
+        "normal": 0.68,
+        "z": 1.69,
         "reference_only": true
        },
        "winterkill_days": {
@@ -10835,7 +10210,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.46,
+      "observed_share": 0.51,
       "status_ko": "불리"
      }
     ],
@@ -10872,8 +10247,8 @@
         2021,
         2022
        ],
-       "mean_residual_pct": -0.4,
-       "below_trend_share": 0.38
+       "mean_residual_pct": -1.9,
+       "below_trend_share": 0.62
       },
       "neutral": {
        "n": 8,
@@ -10887,8 +10262,8 @@
         2023,
         2024
        ],
-       "mean_residual_pct": -0.0,
-       "below_trend_share": 0.38
+       "mean_residual_pct": 0.2,
+       "below_trend_share": 0.5
       },
       "unfavorable": {
        "n": 10,
@@ -10904,13 +10279,13 @@
         2015,
         2019
        ],
-       "mean_residual_pct": -0.7,
-       "below_trend_share": 0.7
+       "mean_residual_pct": 0.3,
+       "below_trend_share": 0.5
       }
      },
-     "score_residual_corr": 0.01
+     "score_residual_corr": -0.21
     },
-    "history_ko": "1994~2024년 추세 대비 수확량: 불리 10번 평균 -0.7%, 중립 8번 평균 -0.0%, 유리 13번 평균 -0.4% · 불리 해가 조금 낮았지만 차이가 작다(참고만)"
+    "history_ko": "1994~2024년 추세 대비 수확량: 불리 10번 평균 +0.3%, 중립 8번 평균 +0.2%, 유리 13번 평균 -1.9% · 불리 판정이 실제 수확량과 잘 맞지 않았다(참고만) · 유리 판정은 증수로 이어지지 않았다"
    }
   ],
   "chao_phraya_rice_off": [
@@ -10926,9 +10301,12 @@
       "name_ko": "파종·이앙",
       "start": "2026-12-01",
       "end": "2027-02-15",
-      "state": "upcoming",
-      "status": "upcoming",
-      "status_ko": "예정"
+      "state": "in_progress",
+      "status": "neutral",
+      "reason_ko": "기상 자료 부족",
+      "metrics": {},
+      "observed_share": 0.01,
+      "status_ko": "중립"
      },
      {
       "kind": "veg",
@@ -10971,15 +10349,15 @@
      "verdict": "neutral",
      "verdict_ko": "중립",
      "score": 0.0,
-     "reason_ko": "아직 시작한 단계가 없다",
+     "reason_ko": "판정 단계 모두 평년 수준",
      "history_check": null,
-     "judged_stages": 0,
+     "judged_stages": 1,
      "total_stages": 5
     },
     "history": {
      "years": [
-      1995,
-      2024
+      1996,
+      2025
      ],
      "n": 30,
      "classes": {
@@ -10997,13 +10375,12 @@
         2021,
         2022
        ],
-       "mean_residual_pct": 0.8,
+       "mean_residual_pct": 1.2,
        "below_trend_share": 0.3
       },
       "neutral": {
        "n": 13,
        "years": [
-        1995,
         1996,
         1999,
         2000,
@@ -11015,10 +10392,11 @@
         2010,
         2012,
         2013,
-        2023
+        2023,
+        2025
        ],
-       "mean_residual_pct": -0.5,
-       "below_trend_share": 0.46
+       "mean_residual_pct": -2.1,
+       "below_trend_share": 0.62
       },
       "unfavorable": {
        "n": 7,
@@ -11031,13 +10409,13 @@
         2020,
         2024
        ],
-       "mean_residual_pct": -2.3,
-       "below_trend_share": 0.86
+       "mean_residual_pct": -1.6,
+       "below_trend_share": 0.43
       }
      },
-     "score_residual_corr": 0.37
+     "score_residual_corr": 0.25
     },
-    "history_ko": "1995~2024년 추세 대비 수확량: 불리 7번 평균 -2.3%, 중립 13번 평균 -0.5%, 유리 10번 평균 +0.8% · 불리 해가 조금 낮았지만 차이가 작다(참고만)"
+    "history_ko": "1996~2025년 추세 대비 수확량: 불리 7번 평균 -1.6%, 중립 13번 평균 -2.1%, 유리 10번 평균 +1.2% · 불리 판정이 실제 수확량과 잘 맞지 않았다(참고만)"
    }
   ],
   "central_ne_sugarcane": [
@@ -11132,17 +10510,17 @@
       "end": "2026-12-15",
       "state": "in_progress",
       "status": "unfavorable",
-      "reason_ko": "수확기 비 많음(품질·지연) · 강수량 85mm (평년 26mm)",
+      "reason_ko": "수확기 비 많음(품질·지연) · 강수량 89mm (평년 27mm)",
       "metrics": {
        "precip": {
-        "value": 85.24,
-        "normal": 26.0,
-        "z": 2.39
+        "value": 89.48,
+        "normal": 26.69,
+        "z": 2.43
        },
        "dry_spell": {
-        "value": 9.0,
-        "normal": 15.7,
-        "z": -1.05
+        "value": 11.0,
+        "normal": 17.4,
+        "z": -0.9
        },
        "heat_days": {
         "value": 0.0,
@@ -11151,8 +10529,8 @@
        },
        "soil": {
         "value": 0.78,
-        "normal": 0.72,
-        "z": 0.91,
+        "normal": 0.71,
+        "z": 0.92,
         "reference_only": true
        },
        "winterkill_days": {
@@ -11161,7 +10539,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.62,
+      "observed_share": 0.69,
       "status_ko": "불리"
      },
      {
@@ -11169,9 +10547,12 @@
       "name_ko": "수확·압착",
       "start": "2026-12-01",
       "end": "2027-04-30",
-      "state": "upcoming",
-      "status": "upcoming",
-      "status_ko": "예정"
+      "state": "in_progress",
+      "status": "neutral",
+      "reason_ko": "기상 자료 부족",
+      "metrics": {},
+      "observed_share": 0.01,
+      "status_ko": "중립"
      }
     ],
     "overall": {
@@ -11180,7 +10561,7 @@
      "score": 0.0,
      "reason_ko": "판정 단계 모두 평년 수준 · 당 축적 불리(품질·수확 진도, 판정 제외)",
      "history_check": null,
-     "judged_stages": 3,
+     "judged_stages": 4,
      "total_stages": 4
     },
     "history": {
@@ -11341,14 +10722,14 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 610.41,
-        "normal": 640.18,
-        "z": -0.23
+        "value": 614.32,
+        "normal": 640.67,
+        "z": -0.2
        },
        "dry_spell": {
-        "value": 10.0,
-        "normal": 24.13,
-        "z": -1.23
+        "value": 12.0,
+        "normal": 25.93,
+        "z": -1.2
        },
        "heat_days": {
         "value": 0.0,
@@ -11358,7 +10739,7 @@
        "soil": {
         "value": 0.73,
         "normal": 0.79,
-        "z": -0.96,
+        "z": -0.9,
         "reference_only": true
        },
        "winterkill_days": {
@@ -11367,7 +10748,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.78,
+      "observed_share": 0.8,
       "status_ko": "중립"
      },
      {
@@ -11375,9 +10756,12 @@
       "name_ko": "수확",
       "start": "2026-12-01",
       "end": "2027-04-30",
-      "state": "upcoming",
-      "status": "upcoming",
-      "status_ko": "예정"
+      "state": "in_progress",
+      "status": "neutral",
+      "reason_ko": "기상 자료 부족",
+      "metrics": {},
+      "observed_share": 0.01,
+      "status_ko": "중립"
      }
     ],
     "overall": {
@@ -11386,7 +10770,7 @@
      "score": 0.0,
      "reason_ko": "판정 단계 모두 평년 수준",
      "history_check": null,
-     "judged_stages": 3,
+     "judged_stages": 4,
      "total_stages": 4
     },
     "history": null,
@@ -11408,17 +10792,17 @@
       "end": "2027-01-10",
       "state": "in_progress",
       "status": "unfavorable",
-      "reason_ko": "과습·파종 지연 위험 · 강수량 141mm (평년 51mm)",
+      "reason_ko": "과습·파종 지연 위험 · 강수량 181mm (평년 60mm)",
       "metrics": {
        "precip": {
-        "value": 141.39,
-        "normal": 51.13,
-        "z": 3.31
+        "value": 181.16,
+        "normal": 59.94,
+        "z": 3.46
        },
        "dry_spell": {
         "value": 1.0,
-        "normal": 3.63,
-        "z": -1.03
+        "normal": 4.37,
+        "z": -1.15
        },
        "heat_days": {
         "value": 0.0,
@@ -11426,9 +10810,9 @@
         "z": 0.0
        },
        "soil": {
-        "value": 0.84,
+        "value": 0.85,
         "normal": 0.88,
-        "z": -0.41,
+        "z": -0.25,
         "reference_only": true
        },
        "winterkill_days": {
@@ -11437,7 +10821,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.25,
+      "observed_share": 0.3,
       "status_ko": "불리"
      },
      {
@@ -11445,9 +10829,12 @@
       "name_ko": "분얼·생장",
       "start": "2026-12-01",
       "end": "2027-02-10",
-      "state": "upcoming",
-      "status": "upcoming",
-      "status_ko": "예정"
+      "state": "in_progress",
+      "status": "neutral",
+      "reason_ko": "기상 자료 부족",
+      "metrics": {},
+      "observed_share": 0.01,
+      "status_ko": "중립"
      },
      {
       "kind": "repro",
@@ -11483,7 +10870,7 @@
      "score": -1.0,
      "reason_ko": "불리: 파종",
      "history_check": null,
-     "judged_stages": 1,
+     "judged_stages": 2,
      "total_stages": 5
     },
     "history": {
@@ -11681,14 +11068,14 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 184.11,
-        "normal": 220.31,
+        "value": 194.12,
+        "normal": 233.61,
         "z": -0.25
        },
        "dry_spell": {
         "value": 6.0,
-        "normal": 7.03,
-        "z": -0.24
+        "normal": 7.6,
+        "z": -0.37
        },
        "heat_days": {
         "value": 0.0,
@@ -11698,7 +11085,7 @@
        "soil": {
         "value": 0.79,
         "normal": 0.66,
-        "z": 0.72,
+        "z": 0.74,
         "reference_only": true
        },
        "winterkill_days": {
@@ -11707,7 +11094,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.48,
+      "observed_share": 0.52,
       "status_ko": "중립"
      }
     ],
@@ -11803,9 +11190,9 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 215.71,
-        "normal": 186.48,
-        "z": 0.26
+        "value": 256.94,
+        "normal": 218.93,
+        "z": 0.32
        },
        "dry_spell": {
         "value": 11.0,
@@ -11814,13 +11201,13 @@
        },
        "heat_days": {
         "value": 30.0,
-        "normal": 16.77,
-        "z": 0.96
+        "normal": 17.0,
+        "z": 0.92
        },
        "soil": {
-        "value": 0.38,
-        "normal": 0.45,
-        "z": -0.71,
+        "value": 0.39,
+        "normal": 0.46,
+        "z": -0.68,
         "reference_only": true
        },
        "winterkill_days": {
@@ -11829,7 +11216,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.48,
+      "observed_share": 0.52,
       "status_ko": "중립"
      },
      {
@@ -11842,8 +11229,8 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 188.62,
-        "normal": 142.96,
+        "value": 229.85,
+        "normal": 175.41,
         "z": 0.53
        },
        "dry_spell": {
@@ -11853,13 +11240,13 @@
        },
        "heat_days": {
         "value": 15.0,
-        "normal": 7.23,
-        "z": 0.94
+        "normal": 7.47,
+        "z": 0.86
        },
        "soil": {
-        "value": 0.39,
+        "value": 0.41,
         "normal": 0.48,
-        "z": -0.74,
+        "z": -0.69,
         "reference_only": true
        },
        "winterkill_days": {
@@ -11868,7 +11255,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.26,
+      "observed_share": 0.29,
       "status_ko": "중립"
      },
      {
@@ -12029,9 +11416,9 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 334.57,
-        "normal": 365.71,
-        "z": -0.2
+        "value": 435.94,
+        "normal": 390.05,
+        "z": 0.3
        },
        "dry_spell": {
         "value": 15.0,
@@ -12040,13 +11427,13 @@
        },
        "heat_days": {
         "value": 1.0,
-        "normal": 1.37,
+        "normal": 1.4,
         "z": -0.14
        },
        "soil": {
-        "value": 0.5,
-        "normal": 0.63,
-        "z": -0.99,
+        "value": 0.51,
+        "normal": 0.64,
+        "z": -0.96,
         "reference_only": true
        },
        "winterkill_days": {
@@ -12055,7 +11442,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.32,
+      "observed_share": 0.34,
       "status_ko": "중립"
      },
      {
@@ -12233,27 +11620,27 @@
       "end": "2027-03-31",
       "state": "in_progress",
       "status": "favorable",
-      "reason_ko": "건조한 수확기 · 강수량 194mm (평년 323mm)",
+      "reason_ko": "건조한 수확기 · 강수량 201mm (평년 328mm)",
       "metrics": {
        "precip": {
-        "value": 194.06,
-        "normal": 322.98,
-        "z": -1.12
+        "value": 200.89,
+        "normal": 327.68,
+        "z": -1.09
        },
        "dry_spell": {
         "value": 3.0,
-        "normal": 4.7,
-        "z": -0.5
+        "normal": 5.7,
+        "z": -0.72
        },
        "heat_days": {
         "value": 0.0,
-        "normal": 1.1,
-        "z": -0.44
+        "normal": 1.37,
+        "z": -0.49
        },
        "soil": {
         "value": 0.72,
         "normal": 0.74,
-        "z": -0.14,
+        "z": -0.17,
         "reference_only": true
        },
        "winterkill_days": {
@@ -12262,7 +11649,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.32,
+      "observed_share": 0.34,
       "status_ko": "유리"
      }
     ],
@@ -12371,27 +11758,27 @@
       "end": "2027-03-31",
       "state": "in_progress",
       "status": "favorable",
-      "reason_ko": "건조한 수확기 · 강수량 124mm (평년 266mm)",
+      "reason_ko": "건조한 수확기 · 강수량 128mm (평년 272mm)",
       "metrics": {
        "precip": {
-        "value": 123.58,
-        "normal": 266.0,
-        "z": -1.8
+        "value": 128.04,
+        "normal": 272.0,
+        "z": -1.82
        },
        "dry_spell": {
         "value": 17.0,
-        "normal": 4.8,
-        "z": 2.8
+        "normal": 5.6,
+        "z": 2.53
        },
        "heat_days": {
         "value": 20.0,
-        "normal": 2.5,
-        "z": 2.19
+        "normal": 2.77,
+        "z": 2.1
        },
        "soil": {
         "value": 0.54,
         "normal": 0.65,
-        "z": -1.25,
+        "z": -1.23,
         "reference_only": true
        },
        "winterkill_days": {
@@ -12400,7 +11787,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.32,
+      "observed_share": 0.34,
       "status_ko": "유리"
      }
     ],
@@ -12551,14 +11938,14 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 120.83,
-        "normal": 150.2,
-        "z": -0.26
+        "value": 125.13,
+        "normal": 152.65,
+        "z": -0.24
        },
        "dry_spell": {
         "value": 9.0,
-        "normal": 11.37,
-        "z": -0.42
+        "normal": 12.13,
+        "z": -0.54
        },
        "heat_days": {
         "value": 0.0,
@@ -12566,9 +11953,9 @@
         "z": 0.0
        },
        "soil": {
-        "value": 0.7,
+        "value": 0.69,
         "normal": 0.85,
-        "z": -1.78,
+        "z": -1.81,
         "reference_only": true
        },
        "winterkill_days": {
@@ -12577,7 +11964,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.41,
+      "observed_share": 0.44,
       "status_ko": "중립"
      }
     ],
@@ -12781,24 +12168,24 @@
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
-        "value": 313.09,
-        "normal": 296.45,
-        "z": 0.14
+        "value": 315.43,
+        "normal": 305.58,
+        "z": 0.08
        },
        "dry_spell": {
         "value": 3.0,
-        "normal": 4.4,
-        "z": -0.65
+        "normal": 4.87,
+        "z": -0.73
        },
        "heat_days": {
         "value": 0.0,
-        "normal": 0.4,
-        "z": -0.37
+        "normal": 0.63,
+        "z": -0.41
        },
        "soil": {
         "value": 0.52,
         "normal": 0.55,
-        "z": -0.37,
+        "z": -0.41,
         "reference_only": true
        },
        "winterkill_days": {
@@ -12807,7 +12194,7 @@
         "z": 0.0
        }
       },
-      "observed_share": 0.48,
+      "observed_share": 0.5,
       "status_ko": "중립"
      }
     ],
@@ -12937,19 +12324,19 @@
       "name_ko": "출아·분얼",
       "start": "2026-09-25",
       "end": "2026-11-30",
-      "state": "in_progress",
+      "state": "done",
       "status": "neutral",
       "reason_ko": "평년 수준",
       "metrics": {
        "precip": {
         "value": 140.41,
-        "normal": 87.32,
-        "z": 1.43
+        "normal": 90.62,
+        "z": 1.34
        },
        "dry_spell": {
         "value": 18.0,
-        "normal": 17.0,
-        "z": 0.16
+        "normal": 17.27,
+        "z": 0.11
        },
        "heat_days": {
         "value": 0.0,
@@ -12959,7 +12346,7 @@
        "soil": {
         "value": 0.46,
         "normal": 0.42,
-        "z": 1.71,
+        "z": 1.73,
         "reference_only": true
        },
        "winterkill_days": {
@@ -12968,7 +12355,7 @@
         "z": -0.3
        }
       },
-      "observed_share": 0.97,
+      "observed_share": 1.0,
       "status_ko": "중립"
      },
      {
@@ -12976,9 +12363,12 @@
       "name_ko": "월동(휴면)",
       "start": "2026-12-01",
       "end": "2027-02-28",
-      "state": "upcoming",
-      "status": "upcoming",
-      "status_ko": "예정"
+      "state": "in_progress",
+      "status": "neutral",
+      "reason_ko": "기상 자료 부족",
+      "metrics": {},
+      "observed_share": 0.01,
+      "status_ko": "중립"
      },
      {
       "kind": "veg",
@@ -13023,7 +12413,7 @@
      "score": -1.0,
      "reason_ko": "불리: 파종",
      "history_check": null,
-     "judged_stages": 2,
+     "judged_stages": 3,
      "total_stages": 7
     },
     "history": {
@@ -13292,19 +12682,19 @@
       "name_ko": "수확",
       "start": "2026-09-20",
       "end": "2026-11-30",
-      "state": "in_progress",
+      "state": "done",
       "status": "unfavorable",
-      "reason_ko": "수확기 비 많음(품질·지연) · 강수량 205mm (평년 114mm)",
+      "reason_ko": "수확기 비 많음(품질·지연) · 강수량 205mm (평년 118mm)",
       "metrics": {
        "precip": {
-        "value": 205.05,
-        "normal": 113.96,
-        "z": 2.51
+        "value": 205.07,
+        "normal": 117.97,
+        "z": 2.36
        },
        "dry_spell": {
         "value": 14.0,
-        "normal": 15.73,
-        "z": -0.24
+        "normal": 15.8,
+        "z": -0.25
        },
        "heat_days": {
         "value": 0.0,
@@ -13319,11 +12709,11 @@
        },
        "winterkill_days": {
         "value": 0.0,
-        "normal": 0.23,
-        "z": -0.24
+        "normal": 0.37,
+        "z": -0.27
        }
       },
-      "observed_share": 0.97,
+      "observed_share": 1.0,
       "status_ko": "불리"
      }
     ],
@@ -13393,7 +12783,23 @@
      },
      "score_residual_corr": 0.38
     },
-    "history_ko": "2000~2025년 추세 대비 수확량: 불리 15번 평균 -4.3%, 중립 6번 평균 +4.0%, 유리 5번 평균 +8.6% · 불리 판정이 실제 감수와 맞았다"
+    "history_ko": "2000~2025년 추세 대비 수확량: 불리 15번 평균 -4.3%, 중립 6번 평균 +4.0%, 유리 5번 평균 +8.6% · 불리 판정이 실제 감수와 맞았다",
+    "live_record": [
+     {
+      "region": "ukraine_corn",
+      "crop": "corn",
+      "label_ko": "옥수수",
+      "season": "2026",
+      "harvest_year": 2026,
+      "verdict": "neutral",
+      "verdict_ko": "중립",
+      "score": 0.0,
+      "history_check": null,
+      "frozen_on": "2026-12-05",
+      "residual_pct": -1.0,
+      "hit": null
+     }
+    ]
    }
   ],
   "ukraine_sunflower": [
@@ -14020,228 +13426,82 @@
    {
     "crop": "corn",
     "label_ko": "옥수수",
-    "season": "2026",
-    "harvest_year": 2026,
+    "season": "2027",
+    "harvest_year": 2027,
     "heat_threshold_c": 35.0,
     "stages": [
      {
       "kind": "sow",
       "name_ko": "파종",
-      "start": "2026-04-15",
-      "end": "2026-05-20",
-      "state": "done",
-      "status": "unfavorable",
-      "reason_ko": "과습·파종 지연 위험 · 강수량 130mm (평년 62mm)",
-      "metrics": {
-       "precip": {
-        "value": 130.22,
-        "normal": 62.44,
-        "z": 2.48
-       },
-       "dry_spell": {
-        "value": 5.0,
-        "normal": 11.3,
-        "z": -1.2
-       },
-       "heat_days": {
-        "value": 0.0,
-        "normal": 0.03,
-        "z": -0.18
-       },
-       "soil": {
-        "value": 0.54,
-        "normal": 0.51,
-        "z": 0.54
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "불리"
+      "start": "2027-04-15",
+      "end": "2027-05-20",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
      },
      {
       "kind": "veg",
       "name_ko": "출아·영양생장",
-      "start": "2026-05-10",
-      "end": "2026-06-30",
-      "state": "done",
-      "status": "favorable",
-      "reason_ko": "수분 넉넉 · 토양수분 0.54 (평년 0.46)",
-      "metrics": {
-       "precip": {
-        "value": 226.97,
-        "normal": 112.78,
-        "z": 2.63
-       },
-       "dry_spell": {
-        "value": 8.0,
-        "normal": 11.5,
-        "z": -0.64
-       },
-       "heat_days": {
-        "value": 0.0,
-        "normal": 1.13,
-        "z": -0.56
-       },
-       "soil": {
-        "value": 0.54,
-        "normal": 0.46,
-        "z": 1.69
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "유리"
+      "start": "2027-05-10",
+      "end": "2027-06-30",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
      },
      {
       "kind": "repro",
       "name_ko": "출사·수분",
-      "start": "2026-07-01",
-      "end": "2026-07-31",
-      "state": "done",
-      "status": "favorable",
-      "reason_ko": "수분 넉넉·고온 없음 · 토양수분 0.44 (평년 0.41)",
-      "metrics": {
-       "precip": {
-        "value": 45.27,
-        "normal": 49.81,
-        "z": -0.15
-       },
-       "dry_spell": {
-        "value": 6.0,
-        "normal": 10.5,
-        "z": -0.95
-       },
-       "heat_days": {
-        "value": 0.0,
-        "normal": 7.63,
-        "z": -1.3
-       },
-       "soil": {
-        "value": 0.44,
-        "normal": 0.41,
-        "z": 1.03
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "유리"
+      "start": "2027-07-01",
+      "end": "2027-07-31",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
      },
      {
       "kind": "fill",
       "name_ko": "등숙",
-      "start": "2026-07-25",
-      "end": "2026-08-31",
-      "state": "done",
-      "status": "neutral",
-      "reason_ko": "평년 수준",
-      "metrics": {
-       "precip": {
-        "value": 33.26,
-        "normal": 49.22,
-        "z": -0.41
-       },
-       "dry_spell": {
-        "value": 13.0,
-        "normal": 15.2,
-        "z": -0.28
-       },
-       "heat_days": {
-        "value": 6.0,
-        "normal": 11.2,
-        "z": -0.71
-       },
-       "soil": {
-        "value": 0.4,
-        "normal": 0.39,
-        "z": 0.29,
-        "reference_only": true
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "중립"
+      "start": "2027-07-25",
+      "end": "2027-08-31",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
      },
      {
       "kind": "harvest",
       "name_ko": "수확",
-      "start": "2026-09-01",
-      "end": "2026-10-31",
-      "state": "done",
-      "status": "neutral",
-      "reason_ko": "평년 수준",
-      "metrics": {
-       "precip": {
-        "value": 93.63,
-        "normal": 98.92,
-        "z": -0.12
-       },
-       "dry_spell": {
-        "value": 11.0,
-        "normal": 14.63,
-        "z": -0.75
-       },
-       "heat_days": {
-        "value": 0.0,
-        "normal": 0.93,
-        "z": -0.6
-       },
-       "soil": {
-        "value": 0.41,
-        "normal": 0.4,
-        "z": 0.19,
-        "reference_only": true
-       },
-       "winterkill_days": {
-        "value": 0.0,
-        "normal": 0.0,
-        "z": 0.0
-       }
-      },
-      "observed_share": 1.0,
-      "status_ko": "중립"
+      "start": "2027-09-01",
+      "end": "2027-10-31",
+      "state": "upcoming",
+      "status": "upcoming",
+      "status_ko": "예정"
      }
     ],
     "overall": {
-     "verdict": "favorable",
-     "verdict_ko": "유리",
-     "score": 2.0,
-     "reason_ko": "불리: 파종 · 유리: 출아·영양생장, 출사·수분",
-     "history_check": "matched",
-     "judged_stages": 5,
+     "verdict": "neutral",
+     "verdict_ko": "중립",
+     "score": 0.0,
+     "reason_ko": "아직 시작한 단계가 없다",
+     "history_check": null,
+     "judged_stages": 0,
      "total_stages": 5
     },
     "history": {
      "years": [
       2000,
-      2025
+      2026
      ],
-     "n": 26,
+     "n": 27,
      "classes": {
       "favorable": {
-       "n": 3,
+       "n": 4,
        "years": [
         2004,
         2016,
-        2021
+        2021,
+        2026
        ],
-       "mean_residual_pct": 17.1,
-       "below_trend_share": 0.33
+       "mean_residual_pct": 15.1,
+       "below_trend_share": 0.25
       },
       "neutral": {
        "n": 7,
@@ -14283,7 +13543,7 @@
      },
      "score_residual_corr": 0.32
     },
-    "history_ko": "2000~2025년 추세 대비 수확량: 불리 16번 평균 +1.2%, 중립 7번 평균 +3.7%, 유리 3번 평균 +17.1% · 불리 판정이 실제 감수와 맞았다",
+    "history_ko": "2000~2026년 추세 대비 수확량: 불리 16번 평균 +1.2%, 중립 7번 평균 +3.7%, 유리 4번 평균 +15.1% · 불리 판정이 실제 감수와 맞았다",
     "live_record": [
      {
       "crop": "corn",
@@ -14873,9 +14133,9 @@
  "skipped": {},
  "live_record": {
   "started": "2026-11-19",
-  "frozen": 10,
-  "scored": 4,
-  "pending": 6,
+  "frozen": 14,
+  "scored": 5,
+  "pending": 9,
   "unfavorable": {
    "n": 0,
    "hits": 0,
@@ -14889,15 +14149,29 @@
    "firm_hits": 0
   },
   "neutral": {
-   "n": 3,
-   "mean_residual_pct": 6.2
+   "n": 4,
+   "mean_residual_pct": 4.4
   },
   "provisional": {
-   "n": 1,
+   "n": 3,
    "hits": 0,
    "basis_ko": "USDA 국가 단수 추정(월간 수정) 대비, 공식 수확량 전 잠정"
   },
   "recent": [
+   {
+    "region": "ukraine_corn",
+    "crop": "corn",
+    "label_ko": "옥수수",
+    "season": "2026",
+    "harvest_year": 2026,
+    "verdict": "neutral",
+    "verdict_ko": "중립",
+    "score": 0.0,
+    "history_check": null,
+    "frozen_on": "2026-12-05",
+    "residual_pct": -1.0,
+    "hit": null
+   },
    {
     "crop": "soy",
     "frozen_on": "2026-11-19",

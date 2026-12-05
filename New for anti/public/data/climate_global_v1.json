@@ -1,21 +1,17 @@
 {
   "schema_version": "climate-global-v1",
-  "generated_at": "2026-11-28T00:40:15.437104+00:00",
+  "generated_at": "2026-12-05T00:07:40.911490+00:00",
   "note": "ENSO·IOD·PDO 는 NOAA 원본에서 실시간 갱신됩니다 (build_climate_global.py). 도시 기온·대륙 편차 등 나머지 항목은 아직 seed 이며 갱신 예정입니다.",
   "enso": {
     "index": "Niño 3.4 ONI",
     "source": "NOAA CPC (live)",
     "source_url": "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt",
-    "season": "ASO",
-    "latest_c": 2.46,
+    "season": "SON",
+    "latest_c": 2.73,
     "state_ko": "엘니뇨 · 매우 강",
     "state_en": "El Niño very strong",
     "prob_continue_pct": null,
     "series": [
-      {
-        "label": "25-SON",
-        "oni": -0.57
-      },
       {
         "label": "25-OND",
         "oni": -0.61
@@ -58,14 +54,18 @@
       },
       {
         "label": "26-ASO",
-        "oni": 2.46
+        "oni": 2.51
+      },
+      {
+        "label": "26-SON",
+        "oni": 2.73
       }
     ],
     "history": {
       "since": 1950,
-      "seasons": 921,
-      "rank_ko": "1950년 이후 921개 계절 중 3번째로 높음",
-      "rank": 3,
+      "seasons": 922,
+      "rank_ko": "1950년 관측 이래 가장 높음",
+      "rank": 1,
       "top_peaks": [
         {
           "label": "2015–16",
@@ -341,15 +341,11 @@
     "index": "Pacific Decadal Oscillation (ERSST v5)",
     "source": "NOAA NCEI ERSST v5",
     "source_url": "https://www.ncei.noaa.gov/pub/data/cmb/ersst/v5/index/ersst.v5.pdo.dat",
-    "latest": -2.2,
-    "as_of": "2026-10",
+    "latest": -1.55,
+    "as_of": "2026-11",
     "state_ko": "음 (차가운 국면)",
     "note_ko": "음의 PDO는 미 남부 대평원 가뭄·겨울밀 작황 부진, 라니냐 영향 강화와 자주 겹칩니다. 수십 년 단위로 국면이 바뀝니다.",
     "series": [
-      {
-        "label": "25-11",
-        "pdo": -1.51
-      },
       {
         "label": "25-12",
         "pdo": -0.96
@@ -392,13 +388,17 @@
       },
       {
         "label": "26-10",
-        "pdo": -2.2
+        "pdo": -2.23
+      },
+      {
+        "label": "26-11",
+        "pdo": -1.55
       }
     ],
     "history": {
       "since": 1900,
-      "rank": 84,
-      "rank_ko": "1900년 이후 1522개월 중 84번째로 낮음",
+      "rank": 247,
+      "rank_ko": "1900년 이후 1523개월 중 247번째로 낮음",
       "peak_word_ko": "최저",
       "top_peaks": [
         {

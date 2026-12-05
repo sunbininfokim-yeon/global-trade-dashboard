@@ -3,7 +3,8 @@ from __future__ import annotations
 import json
 import unittest
 
-from macro_monitor.cpi.api import fetch_series
+from build_us_cpi_api_history import _format_pct
+from macro_monitor.cpi.api import build_cpi_api_history, configured_series_ids, fetch_series
 
 
 class _Response:
@@ -21,6 +22,20 @@ class _Response:
 
 
 class TestCpiApi(unittest.TestCase):
+    def test_companion_series_is_fetched_once_and_normalized_separately(self):
+        config = {"source": {}, "series": [
+            {"id": "pair", "series_id": "CUSR0000SAF11", "unadjusted_series_id": "CUUR0000SAF11"},
+            {"id": "nsa", "series_id": "CUUR0000SAF11"},
+        ]}
+        ids = configured_series_ids(config)
+        self.assertEqual(ids, ["CUSR0000SAF11", "CUUR0000SAF11"])
+        response = {sid: {"data": [{"year": "2026", "period": "M10", "value": str(100 + idx)}]}
+                    for idx, sid in enumerate(ids)}
+        focus = build_cpi_api_history(config, response)["series"][0]
+        self.assertEqual(focus["observations"][0]["index"], 100)
+        self.assertEqual(focus["unadjusted_observations"][0]["index"], 101)
+        self.assertEqual(_format_pct(None), "n/a")
+
     def test_unregistered_fetch_splits_to_ten_year_windows(self):
         requests = []
 

@@ -32,7 +32,7 @@ import sys
 import time
 import xml.etree.ElementTree as ET
 import zipfile
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from html import unescape
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
@@ -545,6 +545,121 @@ def fetch_hba(previous: Optional[Dict[str, Any]] = None, get: Callable[[str], by
     return out
 
 
+ESDM_RELEASES = "https://www.esdm.go.id/id/media-center/arsip-berita?Filter%5Bcategory%5D=batubara"
+_RELEASE_PATH = "/id/media-center/arsip-berita/"
+_RELEASE_DATE = re.compile(
+    r"(?:berlaku\s+(?:pada|sepanjang)|periode)\s+(\d{1,2})\s*[-–]\s*(\d{1,2})\s+([a-z]+)\s+(\d{4})", re.I,
+)
+_RELEASE_BULLET = re.compile(
+    r"\bHBA(?:\s+(III|II|I))?\s*\(([\d.]+)\s+kcal/kg\s+GAR\)\s*:\s*USD\s*([\d.,]+)\s+per\s+ton", re.I,
+)
+_RELEASE_PROSE = re.compile(
+    r"\bHBA\s+(III|II|I)\s+dengan\s+kalori\s+([\d.]+)\s+kcal/kg\s+GAR\s+(?:ditetapkan|mencapai)\s+USD\s*([\d.,]+)\s+per\s+ton", re.I,
+)
+_RELEASE_MAIN = re.compile(
+    r"menetapkan\s+Harga\s+Batu\s*bara\s+Acuan\s*\(HBA\)\s+periode\s+(?:pertama|kedua)\s+[a-z]+\s+\d{4}\s+sebesar\s+USD\s*([\d.,]+)\s+per\s+ton", re.I,
+)
+
+
+def esdm_release_links(html: str) -> List[str]:
+    links = []
+    for href, title in _ANCHOR_RE.findall(html):
+        url = urljoin(ESDM_RELEASES, unescape(href))
+        if not re.fullmatch(r"https://(?:www\.)?esdm\.go\.id" + _RELEASE_PATH + r"[a-z0-9-]+", url):
+            continue
+        text = unescape(re.sub(r"<[^>]+>", " ", title))
+        if re.search(r"\bHBA\b|harga\s+batu\s*bara\s+acuan", text, re.I) and url not in links:
+            links.append(url)
+    return links
+
+
+def parse_esdm_release(html: str, url: str) -> Dict[str, Any]:
+    # Restrict to article paragraphs. Meta descriptions, sidebars and headlines
+    # may quote additional periods or last month's prices.
+    paragraphs = re.findall(r"<p\b[^>]*>(.*?)</p>", html, re.I | re.S)
+    text = re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", " ".join(paragraphs))))
+    windows = {(int(m[1]), int(m[2]), _MONTHS_ID[m[3].lower()], int(m[4]))
+               for m in _RELEASE_DATE.finditer(text) if m[3].lower() in _MONTHS_ID}
+    if len(windows) != 1:
+        raise SourceError("release_period_unreadable")
+    first, last, month, year = next(iter(windows))
+    if not ((first == 1 and last == 14) or (first == 15 and last == _last_day(year, month))):
+        raise SourceError("release_period_invalid")
+    grades = {}
+    for name, gar, price in [*_RELEASE_BULLET.findall(text), *_RELEASE_PROSE.findall(text)]:
+        key = "HBA" + (f" {name.upper()}" if name else "")
+        value = (int(id_number(gar, False)), id_number(price, True))
+        if key in grades and grades[key] != value:
+            raise SourceError("release_grade_ambiguous")
+        grades[key] = value
+    if "HBA" not in grades:
+        matches = set(_RELEASE_MAIN.findall(text))
+        if len(matches) == 1:
+            grades["HBA"] = (_HBA_GARS["HBA"], id_number(next(iter(matches)), True))
+    if set(grades) != set(_HBA_ORDER) or any(grades[n][0] != _HBA_GARS[n] for n in _HBA_ORDER):
+        raise SourceError("release_grades_missing")
+    prices = [grades[n][1] for n in _HBA_ORDER]
+    if not (all(5 < p < 600 for p in prices) and prices == sorted(prices, reverse=True)):
+        raise SourceError("release_grades_inconsistent")
+    return {
+        "start": date(year, month, first).isoformat(), "end": date(year, month, last).isoformat(),
+        "url": url, "source_kind": "official_release",
+        "grades": [{"name": n, "gar": grades[n][0], "usd_per_t": grades[n][1]} for n in _HBA_ORDER],
+    }
+
+
+def fetch_hba_with_releases(previous, today, get, pause):
+    try:
+        original = fetch_hba(previous, get=get, pause=pause)
+        error = None
+    except SourceError as exc:
+        original = dict(previous or {})
+        error = exc
+
+    # A well-formed, current decree or previously verified release is enough.
+    day = today.isoformat()
+    periods = original.get("periods", [])
+    current = next((p for p in periods if p["start"] <= day <= p["end"] and len(p["grades"]) == 4), None)
+    if current and (error is None or current.get("source_kind") == "official_release"):
+        original.update(status="ok")
+        original.pop("error", None)
+        original.pop("error_at", None)
+        return original
+
+    known = {p["url"] for p in periods}
+    releases = []
+    # Coal archive page 2 can contain earlier releases if the ministry has
+    # published several unrelated announcements since the last HBA release.
+    for n in (1, 2):
+        archive = f"{ESDM_RELEASES}&page={n}"
+        try:
+            links = esdm_release_links(get(archive).decode("utf-8", "replace"))
+        except SourceError:
+            continue
+        for url in [url for url in links if url not in known][:4]:
+            known.add(url)
+            try:
+                releases.append(parse_esdm_release(get(url).decode("utf-8", "replace"), url))
+            except SourceError as exc:
+                note(f"ESDM release skipped ({exc}): {url}")
+        if any(p["start"] <= day <= p["end"] for p in releases):
+            break
+
+    # Prefer the legal text over its own ministry summary, and both over press.
+    complete = {p["start"] for p in periods if p.get("source_kind") != "press" and len(p["grades"]) == 4}
+    new = [p for p in releases if p["start"] not in complete]
+    if not new:
+        if error is not None:
+            raise error
+        return original
+    merged = with_changes(merge_periods(periods, new))
+    original.update(status="ok", source="인도네시아 에너지광물자원부(ESDM) 장관결정문·공식 보도",
+                    source_url=JDIH_LIST, periods=merged, latest_end=merged[-1]["end"])
+    original.pop("error", None)
+    original.pop("error_at", None)
+    return original
+
+
 # ---- assemble ------------------------------------------------------------------------------------------
 
 def collect(previous: Optional[Dict[str, Any]] = None, now: Optional[datetime] = None,
@@ -553,7 +668,7 @@ def collect(previous: Optional[Dict[str, Any]] = None, now: Optional[datetime] =
     previous = previous or {}
     out: Dict[str, Any] = {"schema_version": SCHEMA, "generated_at": now.replace(microsecond=0).isoformat(),
                            "stale_after_days": {"hba": HBA_STALE_DAYS, "worldbank": WB_STALE_DAYS}}
-    for key, fn in (("hba", lambda: fetch_hba(previous.get("hba"), get=get, pause=pause)),
+    for key, fn in (("hba", lambda: fetch_hba_with_releases(previous.get("hba"), (now + timedelta(hours=7)).date(), get, pause)),
                     ("worldbank", lambda: fetch_worldbank(get))):
         try:
             out[key] = fn()

@@ -9,11 +9,20 @@ from macro_monitor.cpi.pre_release_archive import carry_forward
 from refresh_us_cpi_watch import (
     CALENDAR, CALENDAR_ICS, ENERGY, ZORI_DATA, energy_obs, ical_releases, next_release, plan, promotion,
     rate_events, refresh, releases, save, shift,
-    weekly_points,
+    weekly_points, heating_oil_obs,
 )
 
 
 class WatchRefreshTests(unittest.TestCase):
+    def test_heating_oil_excludes_offseason_even_at_october_boundary(self):
+        prices = {date(2026, 9, 28): 6, date(2026, 10, 5): 4, date(2026, 10, 12): 5}
+        today = date(2026, 10, 12)
+        self.assertEqual(heating_oil_obs(prices, "2026-09", today)["status"], "outside_weekly_season")
+        obs = heating_oil_obs(prices, "2026-10", today)
+        self.assertIsNone(obs["prior_month_matched_weeks_pct"])
+        self.assertEqual(obs["week_over_week_pct"], 25)
+        self.assertNotIn("market_screen", obs)
+
     def test_ics_fallback_explicit_month_and_eastern_time(self):
         raw = ("BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\n"
                "SUMMARY:Consumer Price Index for Novem\r\n ber 2026\r\n"

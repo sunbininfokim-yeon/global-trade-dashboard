@@ -119,6 +119,17 @@
 
   const loadOverview = () => (overviewPromise ||= api('/overview'));
 
+  // Public-source USTR snapshot; list and detail links work without policy DB.
+  let investigationsPromise = null;
+  const loadInvestigations = () => (investigationsPromise ||= import('/policy-investigations/view.mjs?v=4')
+    .then(async module => { await module.prepare(); return module; })
+    .catch(err => { investigationsPromise = null; throw err; }));
+
+  let agriculturePromise = null;
+  const loadAgriculture = () => (agriculturePromise ||= import('/agriculture-policy/view.mjs?v=3')
+    .then(async module => { await module.prepare(); return module; })
+    .catch(err => { agriculturePromise = null; throw err; }));
+
   // The calculator has no DB/API dependency and loads only on entry.
   let simulatorPromise = null;
   const loadSimulator = () => (simulatorPromise ||= import('/policy-simulator/view.mjs?v=2')
@@ -446,7 +457,7 @@
   const modeTabs = () => `
     <div class="policy-modes" style="flex-wrap:wrap">
       <span class="policy-country">미국</span>
-      ${[['congress', '의회'], ['executive', '행정부'], ['lobbying', '로비·사안'], ['simulator', '관세 시뮬레이터'], ['budget', '예산']].map(([id, label]) => `
+      ${[['congress', '의회'], ['executive', '행정부'], ['investigations', 'USTR'], ['agriculture', '농산물 정책'], ['lobbying', '로비·사안'], ['simulator', '관세 시뮬레이터'], ['budget', '예산']].map(([id, label]) => `
         <button type="button" class="policy-mode-btn${trailHas(id) ? ' active' : ''}" data-view="${id}" aria-pressed="${trailHas(id)}">${label}</button>
       `).join('')}
       ${searchBox()}
@@ -1212,6 +1223,8 @@
   const PARENT = {
     congress: null,
     executive: null,
+    investigations: null,
+    agriculture: null,
     simulator: null,
     budget: null,
     lobbying: null,
@@ -1233,6 +1246,8 @@
     switch (view) {
       case 'congress': return '의회';
       case 'executive': return '행정부';
+      case 'investigations': return id ? (extra?.investigations?.titleFor(id) || '조사 상세') : '통상조사 · USTR';
+      case 'agriculture': return '농산물 정책';
       case 'simulator': return '관세 시뮬레이터';
       case 'budget': return '예산';
       case 'lobbying': return '로비·사안';
@@ -1267,6 +1282,8 @@
   // object so each view function stays a pure render step over its own data,
   // the same shape the mock-fixture version had.
   async function fetchViewData(view, id) {
+    if (view === 'investigations') return { investigations: await loadInvestigations() };
+    if (view === 'agriculture') return { agriculture: await loadAgriculture() };
     if (view === 'simulator') return { simulator: await loadSimulator() };
     if (view === 'budget') return { budget: await loadBudget() };
     if (view === 'lobbying') return { lobbying: await loadLobbying() };
@@ -1307,6 +1324,11 @@
     lobbying: (_id, _overview, data) => shell(data.lobbying
       ? data.lobbying.markup() : empty('로비·사안 화면을 불러오지 못했습니다.')),
     executive: viewExecutive,
+    investigations: (id, _overview, data) => shell(data.investigations
+      ? `<div data-ustr-investigations>${data.investigations.markup(id)}</div>`
+      : empty('통상조사 화면을 불러오지 못했습니다.')),
+    agriculture: (id, _overview, data) => shell(data.agriculture
+      ? `<div data-agriculture-policy>${data.agriculture.markup(id)}</div>` : empty('농산물 정책 화면을 불러오지 못했습니다.')),
     simulator: (_id, _overview, data) => shell(data.simulator
       ? `<div data-tariff-simulator>${data.simulator.markup()}</div>`
       : empty('시뮬레이터를 불러오지 못했습니다. 다시 선택해 주세요.')),
@@ -1336,6 +1358,8 @@
     viewCleanup = null;
     const { view, id } = current();
     host.innerHTML = (VIEWS[view] || viewCongress)(id, overview, viewData);
+    if (view === 'investigations' && viewData.investigations) viewCleanup = viewData.investigations.mount(host.querySelector('[data-ustr-investigations]'), {id, navigate: go});
+    if (view === 'agriculture' && viewData.agriculture) viewCleanup = viewData.agriculture.mount(host.querySelector('[data-agriculture-policy]'), id);
     if (view === 'simulator' && viewData.simulator) viewCleanup = viewData.simulator.mount(host.querySelector('[data-tariff-simulator]'));
     if (view === 'budget' && viewData.budget) viewCleanup = viewData.budget.mount(host.querySelector('[data-us-budget]'));
     if (view === 'lobbying' && viewData.lobbying) viewCleanup = viewData.lobbying.mount(host.querySelector('[data-lobbying]'), { id, navigate: go });
@@ -1451,6 +1475,8 @@
   // whether the path starts with /policy/us and whether the next segment is
   // "executive"; everything past that is ours to shape.
   function pathForLeaf(view, id) {
+    if (view === 'investigations') return `${POLICY_BASE_PATH}/ustr${id ? '/'+encodeURIComponent(id) : ''}`;
+    if (view === 'agriculture') return `${POLICY_BASE_PATH}/agriculture${id === 'states' ? '/states' : ''}`;
     if (view === 'congress') return POLICY_BASE_PATH;
     if (view === 'simulator') return `${POLICY_BASE_PATH}/simulator`;
     if (view === 'budget') return `${POLICY_BASE_PATH}/budget`;
@@ -1478,7 +1504,17 @@
     if (trimmed !== 'policy/us' && !trimmed.startsWith('policy/us/')) return null;
     const rest = trimmed === 'policy/us' ? '' : trimmed.slice('policy/us/'.length);
     if (!rest || rest === 'congress') return null; // default congress leaf, nothing to restore
+    // Keep existing review links as aliases; navigation canonicalizes to /ustr.
+    for (const prefix of ['ustr', 'executive/investigations']) {
+      if (rest === prefix || rest === prefix+'/') return {view:'investigations',id:undefined};
+      if (rest.startsWith(prefix+'/')) {
+        try { return {view:'investigations',id:decodeURIComponent(rest.slice(prefix.length+1))}; } catch { return null; }
+      }
+    }
     if (rest === 'executive') return { view: 'executive', id: undefined };
+    if (rest === 'agriculture' || rest === 'rice-trade') return { view: 'agriculture', id: undefined };
+    if (rest === 'agriculture/states') return { view: 'agriculture', id: 'states' };
+    if (rest.startsWith('agriculture/')) return null;
     if (rest === 'simulator' || rest === 'simulator/') return { view: 'simulator', id: undefined };
     if (rest === 'budget' || rest === 'budget/') return { view: 'budget', id: undefined };
     if (rest === 'lobbying' || rest === 'lobbying/') return { view: 'lobbying', id: undefined };
@@ -1643,7 +1679,7 @@
       // Favorites ride along rather than gating the screen: signed out it is a
       // no-op, and a failure only leaves the stars unset.
       // The simulator and 예산 need no policy API; skip the overview round trip.
-      if (!['simulator', 'budget', 'lobbying'].includes(parseLeafFromPath(window.location.pathname)?.view)) {
+      if (!['simulator', 'budget', 'lobbying', 'investigations', 'agriculture'].includes(parseLeafFromPath(window.location.pathname)?.view)) {
         [overview] = await Promise.all([loadOverview(), loadFavorites()]);
       }
     } catch (err) {
@@ -1663,7 +1699,7 @@
     // browser back/forward button landing back on this same path).
     state.trail = [];
     const leaf = parseLeafFromPath(window.location.pathname);
-    const restored = leaf && VIEWS[leaf.view] && (['executive', 'simulator', 'budget', 'lobbying'].includes(leaf.view) ? true : leaf.id);
+    const restored = leaf && VIEWS[leaf.view] && (['executive', 'simulator', 'budget', 'lobbying', 'investigations', 'agriculture'].includes(leaf.view) ? true : leaf.id);
     await go(restored ? leaf.view : (TARGET_VIEWS[target] || 'congress'), restored ? leaf.id : undefined, { replace: true });
   }
 

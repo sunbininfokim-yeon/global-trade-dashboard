@@ -91,6 +91,12 @@ EXPORTERS = {
 }
 PARTNER_KO = {**EXPORTERS, 410: "한국", 0: "세계"}
 KOREA = 410
+# Korea's rice TRQ (저율관세할당, 의무수입): since tariffication in 2015 rice
+# outside the quota pays 513%; 408,700 t (brown-rice basis) a year comes in at
+# 5%. From 2020 (WTO verification settled Nov 2019) 382,121 t of it is split
+# by country, the rest (26,579 t) is open to anyone.
+TRQ_TOTAL_T, TRQ_IN_PCT, TRQ_OUT_PCT = 408_700, 5, 513
+TRQ_COUNTRY = {156: 157_195, 842: 132_304, 704: 55_112, 764: 28_494, 36: 9_016}
 MIN_SHARE = 1.0
 
 
@@ -542,8 +548,19 @@ def korea_block(k):
     partners = [{"code": int(p), "name_ko": PARTNER_KO.get(int(p), p), "t": v,
                  "share_pct": round(v / total * 100, 1)}
                 for p, v in sorted(by_partner.items(), key=lambda x: -x[1]) if v / total * 100 >= MIN_SHARE]
+    trq = [{"code": c, "name_ko": PARTNER_KO.get(c, c), "quota_t": q,
+            "share_pct": round(q / TRQ_TOTAL_T * 100, 1), "import_t": by_partner.get(str(c), by_partner.get(c, 0)),
+            } for c, q in TRQ_COUNTRY.items()]
+    for r in trq:
+        r["fill_pct"] = round(r["import_t"] / r["quota_t"] * 100) if r["quota_t"] else None
     return {"year": k["year"], "total_t": total, "forms": forms, "partners": partners[:8],
-            "source_ko": f"UN Comtrade 한국 수입 {k['year']}년 (HS 1006, 순중량)"}
+            "source_ko": f"UN Comtrade 한국 수입 {k['year']}년 (HS 1006, 순중량)",
+            "trq": {"total_t": TRQ_TOTAL_T, "in_pct": TRQ_IN_PCT, "out_pct": TRQ_OUT_PCT,
+                    "global_t": TRQ_TOTAL_T - sum(TRQ_COUNTRY.values()), "countries": trq,
+                    "fill_pct": round(total / TRQ_TOTAL_T * 100),
+                    "note_ko": ("WTO 쌀 관세화(2015) 뒤 매년 40만 8,700t을 5% 관세로 들여와야 하고, 2020년부터 "
+                                "5개국에 나라별 물량이 정해져 있습니다(나머지 2만 6,579t은 어느 나라든). 물량은 현미 기준이고 "
+                                "수입 실적은 통관 연도 순중량이라 채운 비율은 어림값입니다. 쿼터 밖은 관세 513%.")}}
 
 
 # ---------------------------------------------------------------- main

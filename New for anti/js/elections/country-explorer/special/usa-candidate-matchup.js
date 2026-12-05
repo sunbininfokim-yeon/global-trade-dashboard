@@ -1,3 +1,5 @@
+import { publishedRaceOutcome } from '../../data/election-overview.js?v=7';
+import { callLine, recountLine } from './usa-race-result.js';
 import { escapeHtml } from '../../ui.js';
 import { normalizeParty, raceClosedByDate } from '../../data/usa-election-context.js?v=2';
 import { latestPollHtml, pollEvidenceHtml } from './usa-election-evidence.js?v=6';
@@ -48,7 +50,7 @@ const safeLink = (url, label) => {
 };
 const amountBoxes = ({support, oppose}) => `<div class="elections-candidate-money"><div><span>지지 지출</span><strong>${escapeHtml(money(support))}</strong></div><div><span>반대 지출</span><strong>${escapeHtml(money(oppose))}</strong></div></div>`;
 
-export const candidateMatchupHtml = (pollRace, financeRace, contract, board, health, days = 7, { showPolls = true, now = Date.now(), matchup = null, openPrimary = false, incumbents = [] } = {}) => {
+export const candidateMatchupHtml = (pollRace, financeRace, contract, board, health, days = 7, { showPolls = true, now = Date.now(), matchup = null, openPrimary = false, incumbents = [], raceId = null } = {}) => {
     const fallback = pollRace?.schedule_status === 'reported_general_matchup' ? pollRace.required_candidates || [] : [];
     const nominees = matchup?.candidates || fallback.map((name) => ({name, ...pollRace.candidates?.[name]}));
     const names = nominees.map((c) => c.name);
@@ -58,7 +60,9 @@ export const candidateMatchupHtml = (pollRace, financeRace, contract, board, hea
     const absent = matchup?.absent_parties || [];
     const missingParty = (party) => `<article class="elections-matchup-candidate ${party === 'DEM' ? 'is-dem' : 'is-gop'}"><header><span>${ballotPartyLabel(party)}</span><strong>${absent.includes(party) ? '본선 후보 없음' : '명부 확인 필요'}</strong></header><small>${absent.includes(party) ? '검토한 본선 명부 기준' : '후보가 아직 결정되지 않았다는 뜻은 아닙니다.'}</small></article>`;
     const closed = raceClosedByDate(pollRace || {election_date:'2026-11-03'},now) || ['certified_result','awaiting_certified_result'].includes(pollRace?.phase);
-    const result = pollRace?.result?.status === 'certified' ? `<p>공식 확정 승자: ${escapeHtml(pollRace.result.winner)} ${safeLink(pollRace.result.source_url,'공식 결과')}</p>` : '';
+    const outcome = publishedRaceOutcome(board, raceId || financeRace?.race_id || pollRace?.race_id || matchup?.race_id);
+    const result = outcome ? callLine(outcome) : pollRace?.result?.status === 'certified'
+        ? `<span>주정부 인증 · ${escapeHtml(pollRace.result.winner)} ${safeLink(pollRace.result.source_url,'공식 결과')}</span>` : '';
     const groupHtml = (party) => {
             const group = nominees.filter((c) => (normalizeParty(c.party) || null) === party);
             if (!group.length) return missingParty(party);
@@ -76,6 +80,7 @@ export const candidateMatchupHtml = (pollRace, financeRace, contract, board, hea
     const otherCount = nominees.filter((c) => !priority.has(normalizeParty(c.party))).length;
     return `<div class="elections-candidate-matchup">
         <p class="elections-matchup-title"><strong>${closed ? '선거 결과' : '이번 선거 구도'}</strong>${result || (openPrimary ? '<span>11월 3일 공개 경선 · 필요 시 12월 결선</span>' : !names.length ? '<span>본선 명부 연결 대기</span>' : '')}</p>
+        ${recountLine(outcome)}
         ${names.length ? `<p class="elections-matchup-versus">${(mainNames.length ? mainNames : names).map(escapeHtml).join(' <span>vs</span> ')}</p>` : ''}
         ${showPolls && pollRace && pollMatchesMatchup(pollRace,matchup) ? latestPollHtml(pollRace,board,health,now) : ''}
         <div class="elections-matchup-candidates">${ordered.filter((p) => priority.has(p)).map(groupHtml).join('')}

@@ -3778,6 +3778,8 @@ const normalizeCrop = (entry, group, label, parent = {}, regionKey = null, cropK
         // Trend shift by Niño3.4 at sowing, already folded into `point`
         // (brazil/enso_analog.py DIRECT_ON); null where off.
         ensoDirect: entry.enso?.direct || null,
+        // Monsoon-failure read-out (india/drought_alert.py); does not move `point`.
+        droughtAlert: entry.drought_alert || null,
         // MODIS NDVI correction already folded into `point` (argentina/,
         // brazil/, thailand/ ndvi_blend.py); null where off or not yet seen.
         ndvi: entry.ndvi || null,
@@ -5234,6 +5236,41 @@ const loadStageConditions = () => {
     return stageConditionsPromise;
 };
 
+// Live record of published forecasts (forecast_ledger/ledger.py): each
+// season's last pre-harvest number against USDA's national yield (잠정) or
+// the model's own label (확정). Optional: cards render unchanged without it.
+const FORECAST_LEDGER_URL = '/public/data/forecast_ledger_v1.json';
+let forecastLedgerPromise = null;
+const loadForecastLedger = () => {
+    if (!forecastLedgerPromise) {
+        forecastLedgerPromise = fetch(FORECAST_LEDGER_URL)
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null);
+    }
+    return forecastLedgerPromise;
+};
+const LEDGER_CROP = { soja: 'soy', soybean: 'soy', soybeans: 'soy', maiz: 'corn', milho: 'corn',
+    grain_maize: 'corn', maize: 'corn', trigo: 'wheat', algodon: 'cotton', algodao: 'cotton' };
+const forecastLedgerFor = (data, region, crop) => {
+    const all = (data?.models || []).filter((m) => m.region === region);
+    if (all.length <= 1) return all[0] || null;
+    const want = LEDGER_CROP[crop] || crop;
+    return all.find((m) => m.crop === want) || null;
+};
+const renderForecastLedger = (m) => {
+    if (!m || !m.scored?.length) return '';
+    const rows = m.scored.slice(-2).map((r) => {
+        const b = r.final || r.provisional;
+        const src = r.final ? '확정' : `USDA ${r.provisional.market_year} 잠정`;
+        const sgn = (v) => `${v >= 0 ? '+' : ''}${v}%`;
+        const mark = b.closer ? '<span style="color:#86efac;">추세보다 나음</span>' : '<span style="color:#fdba74;">추세만 못함</span>';
+        return `${r.season} 예측 ${sgn(r.signal_pct)} → 실제 ${sgn(b.actual_pct)} (${src}) ${r.uses_model ? mark : '<span style="color:#94a3b8;">추세 표시 중</span>'}`;
+    });
+    const tally = m.live_scored ? ` · 모델값을 쓴 ${m.live_scored}시즌 중 ${m.live_closer}시즌 추세보다 나음` : '';
+    const warn = m.flag ? '<div class="climate-sub" style="color:#fdba74;">실시간 성적이 추세보다 못해 재학습·끄기 검토 대상입니다.</div>' : '';
+    return `<div class="climate-sub" style="margin-top:4px;">실시간 채점(추세 대비): ${rows.join(' · ')}${tally}</div>${warn}`;
+};
+
 // The calendar entry and its condition entry share region key, crop and
 // label; a forecast crop card only knows region key and crop identity.
 const stageConditionFor = (data, key, crop, labelKo = null) => {
@@ -5556,6 +5593,23 @@ const renderEnsoOutlook = (o) => {
 
 // Where the weather model lost to the trend, the point can still move by
 // how past seasons with a similar Niño3.4 at sowing came in.
+// Big-drought line for rainfed kharif rice: a threshold, not a slope.
+const renderDroughtAlert = (a) => {
+    if (!a) return '';
+    const fmt = (v) => `${v >= 0 ? '+' : ''}${Number(v).toFixed(0)}%`;
+    const failed = (a.past_dry || []).filter((p) => p.rain_pct <= a.alert_pct)
+        .map((p) => `${p.year}(강수 ${fmt(p.rain_pct)}, 단수 ${fmt(p.yield_gap_pct)})`).join(' · ');
+    const head = a.status === 'pending'
+        ? `7~8월 강수 가뭄 판정은 8월 말 이후`
+        : a.status === 'alert'
+            ? `<span style="color:#f87171;font-weight:600;">큰 가뭄 경보</span>: 7~8월 강수 평년 대비 ${fmt(a.rain_pct)}`
+            : a.status === 'watch'
+                ? `<span style="color:#fbbf24;font-weight:600;">가뭄 주의</span>: 7~8월 강수 평년 대비 ${fmt(a.rain_pct)}`
+                : `가뭄 경보 없음: 7~8월 강수 평년 대비 ${fmt(a.rain_pct)}`;
+    return `<div class="climate-sub">${head}
+        <br><span style="color:#94a3b8;">강수가 평년보다 ${Math.abs(a.alert_pct)}% 넘게 모자란 해(${failed || '—'})는 단수가 추세보다 평균 ${a.failed_mean_gap_pct != null ? fmt(a.failed_mean_gap_pct) : '—'}, 나머지 해는 ${fmt(a.other_mean_gap_pct)}. 예상치에는 반영하지 않습니다.</span></div>`;
+};
+
 const renderEnsoDirect = (d) => {
     const pct = num(d?.shift_pct);
     if (pct === null) return '';
@@ -5598,6 +5652,7 @@ const renderClimateRegionOnRight = async (cfg, regionCfg, fc = null, points = nu
     const crops = keys?.length ? normalizeForecast(fc, keys) : [];
     const p = (points || []).find((x) => x.name === regionCfg.name);
     const stageConds = await loadStageConditions();
+    const forecastLedger = await loadForecastLedger();
 
     if (climateRightTitleEl) climateRightTitleEl.textContent = regionCfg.label;
     if (climateRightDescEl) {
@@ -5610,6 +5665,8 @@ const renderClimateRegionOnRight = async (cfg, regionCfg, fc = null, points = nu
             const color = c.pct != null && c.pct < 0 ? '#fca5a5' : '#4ade80';
             const badge = c.forecastAvailable === false
                 ? `<span class="climate-status-pill orange">예측 없음</span>`
+                : forecastLedgerFor(forecastLedger, c.regionKey, c.cropKey || cropIdentity(c))?.flag
+                    ? `<span class="climate-status-pill orange">실시간 성적 미달</span>`
                 : c.lowConfidence
                     ? `<span class="climate-status-pill yellow">신뢰도 낮음</span>`
                     : `<span class="climate-status-pill green">검증 통과</span>`;
@@ -5634,7 +5691,9 @@ const renderClimateRegionOnRight = async (cfg, regionCfg, fc = null, points = nu
                     ${c.pct != null ? `<div class="climate-sub">기상 효과(추세 대비) ${c.pct >= 0 ? '+' : ''}${c.pct.toFixed(1)}%</div>` : ''}
                     ${renderNdviCorrection(c.ndvi)}
                     ${renderEnsoDirect(c.ensoDirect)}
+                    ${renderDroughtAlert(c.droughtAlert)}
                     ${renderEnsoOutlook(c.ensoOutlook)}
+                    ${renderForecastLedger(forecastLedgerFor(forecastLedger, c.regionKey, c.cropKey || cropIdentity(c)))}
                     ${c.reason ? `<div class="climate-sub">${c.reason}</div>` : ''}`}
                 ${c.weatherConditions
                     ? renderWeatherConditions(c.weatherConditions)
@@ -6136,35 +6195,48 @@ const electionHost = () => ({
     // election module keeps its place in the path the same way every other
     // view's /macro_monitor, /shipping_fleet, ... does -- the module never
     // touches history itself, it goes through here.
+    // view/district (USA state finance drill-down only) used to live in the
+    // query string -- "? 는 지워야 하고 ... 이름도 너무 이상하게 하지말고"
+    // (2026-12-04) moved them into the path instead: the one view value this
+    // ever takes is the literal word 'finance', so it reads as plainly as
+    // the rest of the path, and district (a congressional district id) sits
+    // right after it. Still unambiguous with the country/state/screen read
+    // above -- 'finance' is never a state code (isUsStateCode) or a real
+    // screen key.
     readRoute() {
         const path = window.location.pathname.replace(/^\/politics\/?/, '').replace(/\/+$/, '');
-        const segments = path ? path.split('/') : [];
+        const segments = (path ? path.split('/') : []).map((s) => { try { return decodeURIComponent(s); } catch { return s; } });
         const route = {};
         if (segments[0]) route.country = segments[0].toUpperCase();
         if (segments[1]) {
-            if (isUsStateCode(segments[1])) route.state = segments[1].toUpperCase();
-            else route.screen = segments[1];
+            if (isUsStateCode(segments[1])) {
+                route.state = segments[1].toUpperCase();
+                if (segments[2] === 'finance') {
+                    route.view = 'finance';
+                    if (segments[3]) route.district = segments[3];
+                }
+            } else {
+                route.screen = segments[1];
+            }
         }
-        const params = new URLSearchParams(window.location.search);
-        const view = params.get('view');
-        const district = params.get('district');
-        if (view) route.view = view;
-        if (district) route.district = district;
         return route;
     },
     writeRoute(route, { replace = false } = {}) {
         const segments = ['politics'];
         if (route?.country) {
             segments.push(route.country);
-            if (route.state) segments.push(route.state);
-            else if (route.screen) segments.push(route.screen);
+            if (route.state) {
+                segments.push(route.state);
+                if (route.view === 'finance') {
+                    segments.push('finance');
+                    if (route.district) segments.push(String(route.district));
+                }
+            } else if (route.screen) {
+                segments.push(route.screen);
+            }
         }
-        const params = new URLSearchParams();
-        if (route?.view) params.set('view', String(route.view));
-        if (route?.district) params.set('district', String(route.district));
-        const qs = params.toString();
-        const url = `/${segments.join('/')}${qs ? `?${qs}` : ''}`;
-        if (url === window.location.pathname + window.location.search) return;
+        const url = `/${segments.map(encodeURIComponent).join('/')}`;
+        if (url === window.location.pathname) return;
         window.history[replace ? 'replaceState' : 'pushState']({ target: 'politics' }, '', url);
     },
     roots: { timeline: electionTimelinePanelEl, country: electionCountryPanelEl, modal: electionModalHostEl },

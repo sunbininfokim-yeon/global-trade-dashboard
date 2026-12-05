@@ -2,10 +2,10 @@ import { pollOfficePanelsHtml } from './special/usa-poll-panels.js?v=3';
 import { bioguideUrl, escapeHtml, formatDate, personLinkHtml, stateLabel } from '../ui.js';
 // ?v=7: 이전 슈퍼팩 모듈이 배포돼 브라우저에 캐시돼 있을 수 있다. 이 모듈은 내용이 달라졌으므로(MAPPING_* export)
 // 같은 URL 을 쓰면 옛 슈퍼팩 모듈과 새 대시보드가 섞여 로드 실패한다. index.js 와 반드시 같은 URL 이어야 한다.
-import { usaStateSuperPac, usaStateSuperPacHouse, MAPPING_PENDING, MAPPING_FAILED } from './special/usa-state-superpac.js?v=11';
-import { electionOverviewHtml, bindElectionOverview, evidenceSectionHtml } from './special/usa-election-overview.js?v=12';
+import { usaStateSuperPac, usaStateSuperPacHouse, MAPPING_PENDING, MAPPING_FAILED } from './special/usa-state-superpac.js?v=12';
+import { electionOverviewHtml, bindElectionOverview, evidenceSectionHtml } from './special/usa-election-overview.js?v=13';
 import { pollEvidenceHtml, financeEvidenceHtml } from './special/usa-election-evidence.js?v=6';
-import { candidateMatchupHtml } from './special/usa-candidate-matchup.js?v=4';
+import { candidateMatchupHtml } from './special/usa-candidate-matchup.js?v=5';
 import { electionMatchup } from '../data/election-matchups.js';
 import { ensureElectionContextStyle } from './special/usa-candidate-context.js';
 
@@ -28,7 +28,7 @@ export const districtFocusHtml = (state, district, financeRaces, contract, board
     const poll = board?.races?.[id];
     return `<section class="elections-district-focus" tabindex="-1"><header><h3>${escapeHtml(state.id)} · 하원 ${key === '00' ? '전역구' : Number(key) + '구'}</h3><button type="button" data-clear-district aria-label="선거구 선택 해제">×</button></header>
         <p>현재 의원: ${member ? person(member) : '공석·현직 명부 미확인'}</p>
-        ${candidateMatchupHtml(poll, finance, contract, board, health, days, {now, matchup: electionMatchup(state,id,poll,now),openPrimary:state.id === 'LA'})}
+        ${candidateMatchupHtml(poll, finance, contract, board, health, days, {now, raceId: id, matchup: electionMatchup(state,id,poll,now),openPrimary:state.id === 'LA'})}
         <p class="elections-panel-note">참고 · 공시 누적 합계 (본선·경선·과거 포함, 위 후보별 본선 금액과 별개)</p>
         ${financeEvidenceHtml(finance,contract)}
         <p class="elections-panel-note">${finance ? '아래 슈퍼팩 목록에서 경선·과거 공시와 정당별 누적 금액을 더 볼 수 있습니다.' : '이 선거구의 외부 지출 자료 연결 대기'}</p></section>`;
@@ -203,7 +203,7 @@ export const renderUsaStateDashboard = (root, {
             // 실패 안내는 접이식 섹션 **밖**에 둔다 -- 닫힌 <details> 안에 있으면 아무도 못 본다.
             return '<div data-district-focus></div>' + electionOverviewHtml(country, latest.ratings, { state, board, health, days,financeRaces:latest.financeRaces,financeContract:latest.financeContract })
                 + failureNote(latest.financeFailed)
-                + '<p class="elections-panel-note">하원 지도: 옅은 파랑 DEM · 옅은 빨강 GOP = Cook Solid/Likely 우세 가정. 진한 색 = 최근 조사상 우세. 회색 = 미정. 선거 후에는 공식 결과만 칠합니다.</p>'
+                + '<p class="elections-panel-note">하원 지도 · 파랑 DEM, 빨강 GOP, 노랑 결선, 회색 미정. 선거 후 색은 공개 승자 발표 또는 주정부 인증에 따릅니다.</p>'
                 + '<p class="elections-section-heading">선거별 자료 <small>눌러서 펼치기</small></p>'
                 + evidenceSectionHtml('poll', '여론조사', `감시 ${polledRaces.length}개 선거 · 누적 ${observationCount}건 · 최근 ${days}일`, pollContent, evidenceOpen.poll)
                 + evidenceSectionHtml('finance', '후보 모금 · 슈퍼팩', '개인 기부·캠프 현금과 외부 지지·반대 지출', financeSection(), evidenceOpen.finance || (open != null && !evidenceOpen.poll));

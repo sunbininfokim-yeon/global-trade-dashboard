@@ -2,12 +2,78 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from build_us_cpi_internal_watch import SCHEMA, make_report, publish
+from build_us_cpi_internal_watch import SCHEMA, make_report, publish, read_json
+from macro_monitor.cpi.monthly_focus import GROUPS, build_monthly_focus
 from macro_monitor.cpi.monthly import shift
 from macro_monitor.cpi.internal_watch import AUTO, INS, NEW, REPAIR, assess, features, vehicle
 
 
 class InternalWatchTests(unittest.TestCase):
+    def test_monthly_focus_uses_exact_calendar_bases_and_never_scores_nsa_mom(self):
+        month = "2026-10"
+
+        def observed(date, index):
+            return {"date": date, "index": index, "data_status": "observed"}
+
+        food = {"id": "food_at_home", "series_id": "CUSR0000SAF11",
+                "unadjusted_series_id": "CUUR0000SAF11",
+                "observations": [observed("2026-08", 100), observed(month, 110),
+                                 observed("2025-10", 108), observed("2026-11", 121)],
+                "unadjusted_observations": [observed(month, 110), observed("2025-10", 100)]}
+        meals = {"id": "full_service_meals", "series_id": "CUUR0000SEFV01",
+                 "observations": [observed("2026-09", 100), observed(month, 101)]}
+        data = build_monthly_focus({"series": [food, meals]}, month,
+                                   {"full_service_meals": {"positive_spike": True}})
+        home = data["groups"][0]["rows"][0]
+        full = data["groups"][1]["rows"][0]
+        self.assertIsNone(home["mom_pct"])  # Never use August as the September base.
+        self.assertEqual(home["yoy_pct"], 10)
+        self.assertEqual(home["yoy_series_id"], food["unadjusted_series_id"])
+        self.assertEqual(full["mom_adjustment"], "NSA")
+        self.assertEqual(full["mom_pct"], 1)
+        self.assertEqual(full["parent_item_id"], "food_away_from_home")
+        self.assertIsNone(full["yoy_pct"])
+        self.assertIsNone(full["positive_sa_spike"])
+        self.assertEqual(data["groups"][1]["basket"], "headline_only")
+
+    def test_all_focus_rows_have_configured_matching_bls_bases(self):
+        config = read_json(Path(__file__).resolve().parents[1] / "config" / "cpi_api_series.json")
+        by_id = {row["id"]: row for row in config["series"]}
+        seen = set()
+        for group, entries in GROUPS.items():
+            for item_id, parent in entries:
+                self.assertNotIn(item_id, seen)
+                if parent:
+                    self.assertIn(parent, seen)
+                row = by_id[item_id]
+                if group == "restaurants" or item_id in {
+                    "bread", "breakfast_cereal", "milk", "fish_seafood", "physicians_services",
+                    "hospital_services", "outpatient_hospital_services",
+                }:
+                    self.assertTrue(row["series_id"].startswith("CUUR"))
+                else:
+                    self.assertTrue(row["series_id"].startswith("CUSR"))
+                    self.assertEqual(row["unadjusted_series_id"], "CUUR" + row["series_id"][4:])
+                seen.add(item_id)
+
+    def test_staples_and_medical_services_keep_their_parent_and_bls_item_codes(self):
+        config = read_json(Path(__file__).resolve().parents[1] / "config" / "cpi_api_series.json")
+        actual = {r["id"]: r["series_id"] for r in config["series"]}
+        expected = {
+            "grocery": {"bread": ("cereals_bakery", "CUUR0000SEFB01"),
+                        "breakfast_cereal": ("cereals_bakery", "CUUR0000SEFA02"),
+                        "fish_seafood": ("meat_poultry_fish_eggs", "CUUR0000SEFG"),
+                        "milk": ("dairy", "CUUR0000SEFJ01"),
+                        "coffee": ("nonalcoholic_beverages", "CUSR0000SEFP01")},
+            "services": {"physicians_services": ("medical_care_services", "CUUR0000SEMC01"),
+                         "hospital_services": ("medical_care_services", "CUUR0000SEMD01"),
+                         "outpatient_hospital_services": ("hospital_services", "CUUR0000SS5703")},
+        }
+        for group, specs in expected.items():
+            parents = dict(GROUPS[group])
+            for item, pair in specs.items():
+                self.assertEqual((parents[item], actual[item]), pair)
+
     def test_artifact_uses_latest_observed_headline_and_requires_official_history(self):
         series = {"id": "all_items", "series_id": "CUSR0000SA0", "observations": [
             {"date": "2026-09", "data_status": "observed", "index": 100.0},

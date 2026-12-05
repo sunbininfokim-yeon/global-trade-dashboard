@@ -149,6 +149,7 @@ def main():
                      # El Nino analog shift folded into the point (enso_direct.py).
                      "direct": r.get("enso_direct")},
             "iod": {"state": iod_state, "dmi_growing_season": iod_val},
+            "drought_alert": r.get("drought_alert"),
             "skill": {
                 "method": ("forward chaining, trend refit inside each fold, "
                            "scored on the most recent folds"),

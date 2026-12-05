@@ -1,7 +1,7 @@
 import { countryEvents, readableSpectrum, screenStatus } from '../data/selectors.js';
 import { escapeHtml, formatDate, personLinkHtml, stateLabel } from '../ui.js';
 import { usaSections } from './special/usa.js?v=2';
-import { mountUsaElectionResults, usaElectionResults } from './special/usa-election-results.js';
+import { mountUsaElectionResults, usaElectionResults } from './special/usa-election-results.js?v=2';
 import { usaLegislature } from './special/usa-legislature.js?v=5';
 import { usaExecutive } from './special/usa-executive.js';
 import { usaExecutivePanels } from './special/usa-governors.js';
@@ -20,6 +20,7 @@ import { iranSections } from './special/iran.js';
 import { raceProgressContent } from './special/race-progress.js?v=2';
 import { electionRecordsHtml } from './special/election-records.js?v=2';
 import { israelAnalysisPlaceholder, mountIsraelAnalysis } from './special/israel-analysis.js?v=3';
+import { mountTaiwanPolitics, taiwanPoliticsHtml, taiwanPoliticsOverview } from './special/taiwan-politics.js';
 
 const isUsaChamber = (country, section) => country.iso3 === 'USA' && ['house', 'senate'].includes(section);
 
@@ -30,6 +31,7 @@ const genericSections = [['지도', 'subnational_map'], ['행정부·정부', 'e
 // duplicated into their own files.
 const baseSectionsFor = (iso3) => iso3 === 'USA' ? usaSections
     : iso3 === 'ISR' ? [['선거 분석', 'election_analysis'], ...genericSections]
+    : iso3 === 'TWN' ? [['정치 분석', 'political_analysis'], ...genericSections]
     : iso3 === 'JPN' ? jpnSections
     // 중국은 경쟁 선거가 없어 같은 race_progress 자리에 당 전체회의 일정을 싣는다
     // -- 탭 이름부터 '선거'가 아니다 (사용자 지시 2026-10-22).
@@ -213,12 +215,13 @@ const sourceObject = (country, section) => {
 // country's own module rather than through the shared flattener.
 const specialContent = (country, section) => {
     if (country.iso3 === 'ISR' && section === 'election_analysis') return israelAnalysisPlaceholder();
+    if (country.iso3 === 'TWN' && section === 'political_analysis') return taiwanPoliticsHtml(country.taiwan_politics);
     if (section === 'power_structure' && isDivided(country)) return dividedAuthorityHtml(country);
     if (section.startsWith('camp_')) return campHtml(country, section);
     if (section === 'subnational_map' && isDivided(country)) return controlMapSummaryHtml(country);
     if (section === 'race_progress') {
         return country.iso3 === 'USA'
-            ? usaElectionResults(country.us_election_results_dashboard, country.us_governor_dashboard)
+            ? usaElectionResults(country.us_election_results_dashboard, country.us_governor_dashboard, country.us_race_calls)
             : raceProgressContent(country);
     }
     if (section === 'elections') return electionsContent(country);
@@ -250,6 +253,10 @@ const effectiveStatus = (manifest, country, section) => {
     }
     if (country.iso3 === 'USA' && section === 'race_progress') {
         return country.us_election_results_dashboard ? 'partial' : 'disabled';
+    }
+    if (country.iso3 === 'TWN' && section === 'political_analysis') {
+        if (!country.taiwan_politics) return 'disabled';
+        return country.taiwan_politics.contest ? 'ready' : 'partial';
     }
     const status = screenStatus(manifest, country.iso3, section);
     if (status !== 'disabled' || section === 'calendar') return status;
@@ -324,10 +331,13 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
         });
         if (usaResults) {
             mountUsaElectionResults(host?.roots?.modal?.querySelector('[data-usa-election-results]'),
-                country.us_election_results_dashboard, country.us_governor_dashboard);
+                country.us_election_results_dashboard, country.us_governor_dashboard, country.us_race_calls);
         }
         if (country.iso3 === 'ISR' && key === 'election_analysis') {
             mountIsraelAnalysis(host?.roots?.modal?.querySelector('[data-israel-analysis]'), country.israel_analysis);
+        }
+        if (country.iso3 === 'TWN' && key === 'political_analysis') {
+            mountTaiwanPolitics(host?.roots?.modal?.querySelector('[data-twn-politics]'), country.taiwan_politics?.legislature);
         }
     };
 
@@ -345,6 +355,7 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
                 ${country.iso3 === 'USA' ? '<button class="elections-button" type="button" data-election-mode aria-pressed="false">선거·슈퍼팩</button>' : ''}</div>
             <div class="panel-header"><h2>${escapeHtml(country.name_ko || country.iso3)}</h2><p>확보된 공개 데이터만 표시합니다.</p></div>
             ${overview(country)}
+            ${country.iso3 === 'TWN' ? taiwanPoliticsOverview(country.taiwan_politics) : ''}
             <p class="section-title">권력 구조 · 블록을 누르면 지도 위에 펼쳐집니다</p>
             <div class="elections-block-grid">${tabs.map(([label, key]) => {
                 const status = effectiveStatus(manifest, country, key);
