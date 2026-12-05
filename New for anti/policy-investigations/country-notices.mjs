@@ -1,6 +1,8 @@
 // Country notice data reviewed against the published GovInfo editions.
 export const capacityPublished = '2026-12-03';
 export const capacityIssue = 'https://www.govinfo.gov/app/details/FR-2026-12-03';
+export const govInfoPdf = (published, number) =>
+  `https://www.govinfo.gov/content/pkg/FR-${published}/pdf/${number}.pdf`;
 export const capacitySchedule = {
   commentsBy: '2027-01-05',
   hearingRequestsBy: '2027-01-05',
@@ -40,6 +42,7 @@ export function capacityNotice(name) {
   return {
     number, date: capacityPublished,
     url: `https://www.govinfo.gov/content/pkg/FR-${capacityPublished}/html/${number}.htm`,
+    pdf: govInfoPdf(capacityPublished, number),
     proposal, alternative,
     exemptions: name === '중국'
       ? '기본안의 부속서 B에 열거된 품목 · 대안의 범위는 V절 확인'

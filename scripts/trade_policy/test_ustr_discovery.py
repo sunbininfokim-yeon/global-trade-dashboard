@@ -1,10 +1,13 @@
 from datetime import datetime, timedelta, timezone
+import hashlib
+from io import BytesIO
 import json
 import unittest
 from urllib.parse import parse_qs, urlsplit
 
 from discover_ustr_updates import (
     SourceBlocked, build_report, discover, discover_federal_register, document_key, extract, mark_reviewed,
+    read_pdf_response, PDF_LIMIT,
 )
 
 
@@ -220,6 +223,67 @@ class UstrDiscoveryTest(unittest.TestCase):
         self.assertEqual(result['reviewed'][0]['review_status'], 'irrelevant')
         row['dates'] = 'December 6, 2026'
         self.assertEqual(scan()['candidates'][0]['changed_fields'], ['dates'])
+
+    def test_pdf_bytes_have_a_bounded_and_complete_checksum(self):
+        def response(data, length):
+            stream = BytesIO(data)
+            stream.headers = {'Content-Length': str(length)}
+            return stream
+
+        data = b'%PDF-1.7\n' + b'Sample attachment' * 20000 + b'\n%%EOF\n'
+        self.assertEqual(read_pdf_response(response(data, len(data))), hashlib.sha256(data).hexdigest())
+        with self.assertRaisesRegex(ValueError, 'oversized'):
+            read_pdf_response(response(data, PDF_LIMIT + 1))
+        with self.assertRaisesRegex(ValueError, 'incomplete'):
+            read_pdf_response(response(data[:-6], len(data)))
+        with self.assertRaisesRegex(ValueError, 'header'):
+            read_pdf_response(response(b'<html>blocked</html>', 20))
+
+    def test_pdf_only_revision_reopens_review_and_block_preserves_verified_digest(self):
+        catalog = [CATALOG[0]]
+        state = {'last_attempt': NOW.isoformat()}
+        row = fr_notice('2026-24231', 'Known Section 301 notice', dates='December 30, 2026')
+        number = row['document_number']
+        pdf_version = ['original']
+        calls = []
+
+        def fetch(url):
+            if urlsplit(url).path.endswith('documents.json'):
+                start = parse_qs(urlsplit(url).query)['conditions[publication_date][gte]'][0]
+                results = [row] if start <= row['publication_date'] else []
+                return json.dumps({'count': len(results), 'total_pages': int(bool(results)), 'results': results})
+            return json.dumps(row)
+
+        def pdf_fetch(url):
+            calls.append(url)
+            if pdf_version[0] == 'blocked':
+                raise SourceBlocked(429, '18000', 'GovInfo')
+            return pdf_version[0]
+
+        def scan(days):
+            outcome = discover_federal_register(
+                state, fetch, NOW + timedelta(days=days), pdf_watch={number}, pdf_fetch=pdf_fetch,
+            )
+            return build_report(catalog, state, outcome)
+
+        self.assertFalse(scan(0)['federal_register']['candidates'])
+        self.assertEqual(calls, ['https://www.govinfo.gov/content/pkg/FR-2026-11-30/pdf/2026-24231.pdf'])
+        self.assertFalse(scan(1)['federal_register']['candidates'])
+        self.assertEqual(len(calls), 1)
+        pdf_version[0] = 'annex revised'
+        first = scan(7)['federal_register']['candidates'][0]
+        self.assertEqual(first['kind'], 'pdf_revision')
+        self.assertEqual(first['changed_fields'], ['official_pdf'])
+        self.assertEqual(first['pdf_url'], calls[-1])
+        mark_reviewed(catalog, state, number, 'applied', first['fingerprint'], 'annex reviewed', NOW)
+        self.assertFalse(scan(14)['federal_register']['candidates'])
+        pdf_version[0] = 'blocked'
+        report = scan(21)
+        self.assertIn('HTTP 429', report['errors'][f'govinfo_pdf:{number}'])
+        self.assertEqual(report['federal_register']['reviewed'][0]['fingerprint'], first['fingerprint'])
+        self.assertEqual(state['federal_register']['records'][number]['pdf_sha256'], 'annex revised')
+        pdf_version[0] = 'annex revised again'
+        self.assertNotEqual(scan(28)['federal_register']['candidates'][0]['fingerprint'], first['fingerprint'])
 
 
 if __name__ == '__main__':

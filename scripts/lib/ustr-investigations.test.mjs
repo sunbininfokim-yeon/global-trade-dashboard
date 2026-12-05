@@ -124,7 +124,8 @@ test('14 published proposals preserve docket conflicts and do not imply tariffs 
   const result = listMarkup({ query:'2026-24558', asOf:'2026-12-03' });
   assert.match(result, /제조업 구조적 과잉생산/);
   const detail = detailMarkup(latest.id);
-  assert.match(detail, /발행본·품목 부속서 2026-24555/);
+  assert.match(detail, /발행본 2026-24555/);
+  assert.match(detail, /FR-2026-12-03\/pdf\/2026-24555\.pdf/);
   assert.doesNotMatch(detail, /12월 3일 발행 예정/);
   assert.match(detail, /공고 내 불일치 · ADDRESSES USTR-2026-0741 \/ VIII절 USTR-2026-0733/);
   assert.match(detail, /최대 15%.*최대 25%/);
@@ -207,4 +208,31 @@ test('case comparisons are reciprocal and distinguish official links from shared
   assert.match(china, /data-ui-case="china-phase-one"/);
   assert.match(china, /쟁점 비교/);
   assert.doesNotMatch(detailMarkup('korea-coupang-petition'), /ustr-related-title/);
+});
+
+test('China tariff-offset relation links both decision stages and opens the linked China row', () => {
+  const capacity = 'structural-excess-capacity';
+  const labor = 'forced-labor-import-ban';
+  const one = relatedInvestigations(capacity).find(({case: c}) => c.id === labor);
+  assert.equal(one.economy, '중국');
+  assert.equal(one.kind, 'documented');
+  assert.ok(one.source.endsWith('/2026-24549.htm'));
+  assert.equal(relatedInvestigations(labor)[0].case.id, capacity);
+  const c = investigation(capacity);
+  assert.deepEqual(c.pdfWatch.map(url => url.split('/').at(-1)).sort(), [
+    '2026-24545.pdf', '2026-24549.pdf', '2026-24551.pdf', '2026-24555.pdf',
+  ]);
+  assert.equal(investigation(labor).pdfWatch[0].split('/').at(-1), '2026-15181.pdf');
+  assert.match(detailMarkup(labor), /과잉생산 조치안 · 의견수렴 \/ 강제노동 최종 조치 · 통관 적용 공고/);
+  assert.match(detailMarkup(capacity), /data-ui-case="forced-labor-import-ban" data-ui-economy="중국"/);
+  const callbacks = {};
+  const root = {contains:()=>true,querySelector:()=>null,addEventListener(type, fn){callbacks[type] = fn;}};
+  let destination;
+  const dispose = mount(root, {id:capacity, navigate(view, id){destination = [view, id];}});
+  callbacks.click({target:{closest:()=>({
+    dataset:{uiCase:labor,uiEconomy:'중국'},hasAttribute:key=>key==='data-ui-case',
+  })}});
+  assert.deepEqual(destination, ['investigations',labor]);
+  assert.match(markup(labor), /option value="중국" selected/);
+  dispose();
 });

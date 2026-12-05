@@ -1,4 +1,4 @@
-import {capacityNotice, capacityPublished, capacityIssue, capacitySchedule, forcedLaborAction as forcedAction, forcedLaborEffective, forcedLaborCountries} from './country-notices.mjs?v=1';
+import {capacityNotice, capacityPublished, capacityIssue, capacitySchedule, forcedLaborAction as forcedAction, forcedLaborEffective, forcedLaborCountries, govInfoPdf} from './country-notices.mjs?v=2';
 
 // Reviewed public-source snapshot. A deadline never changes an official stage.
 export const CHECKED_ON='2026-12-02';
@@ -40,12 +40,14 @@ const capacityCountries = [
   };
 });
 const korea = capacityCountries.find(country => country.name === '한국').filing.url;
+const chinaCapacity = capacityCountries.find(country => country.name === '중국').filing.url;
 const release='https://www.ustr.gov/about/policy-offices/press-office/press-releases/2026/november/ustr-makes-determinations-and-proposes-actions-14-section-301-investigations-relating-structural';
 const brazil=topic('section-301-brazils-acts-policies-and-practices-related-digital-trade-and-electronic-payment');
 const brazilAction='https://www.govinfo.gov/content/pkg/FR-2026-07-20/html/2026-14542.htm';
 const brazilProposal='https://ustr.gov/sites/default/files/files/Press/Releases/2026/Brazil%20301%20Modification%20FRN.pdf';
 const brazilModificationNotice='https://www.govinfo.gov/content/pkg/FR-2026-11-30/html/2026-24231.htm';
 const forced=topic('section-301-failure-impose-and-effectively-enforce-prohibition-importation-goods-produced-forced');
+const forcedPdf = govInfoPdf('2026-07-28', '2026-15181');
 const ships=topic('section-301-china-targeting-maritime-logistics-and-shipbuilding-sectors-dominance');
 const shipsSuspensionProposal='https://www.govinfo.gov/content/pkg/FR-2026-10-26/html/2026-21755.htm';
 const shipsSuspend='https://www.govinfo.gov/content/pkg/FR-2026-11-10/html/2026-22867.htm';
@@ -69,6 +71,7 @@ export const INVESTIGATIONS=[
   events:[event('2026-03-11','16개 경제체 조사 개시',excess),event('2026-05-05','5월 5~8일 조사 공청회',excess),event('2026-11-25','14개 경제체 행위 판정·조치안 발표',release),event('2026-12-02','14개 조치안 연방관보 사전 공개',excessPublicInspection),event(capacityPublished,'14개 조치안 연방관보 발행',capacityIssue)],
   deadlines:[{date:capacitySchedule.commentsBy,label:'14개 경제체 조치안 의견 제출·공청회 참가 신청 기한',source:capacityIssue},{date:capacitySchedule.hearingStarts,label:'조치안 공청회 시작 예정 · 오전 10시 미국 동부시간',source:capacityIssue}],
   countries:capacityCountries,countryContext:'14개 조치안 발행 · 경제체별 제안 내용과 의견 제출 도켓',checkedOn:'2026-12-04',
+  pdfWatch:capacityCountries.filter(country=>['한국','중국','일본','베트남'].includes(country.name)).map(country=>country.filing.pdf),
   documents:[doc('공식 사건 목록·국가별 보고서·조치안',excess,'2026-11-25'),doc('14개 경제체 판정 발표',release,'2026-11-25'),doc('14개 조치안 · 12월 3일 연방관보 발행본',capacityIssue,capacityPublished),doc('2026-24555 · 한국 조치안과 품목 부속서',korea,capacityPublished)],
   limits:['공통 날짜는 국가별 모든 절차의 완료를 뜻하지 않습니다. 국가별 조치안·일정·부속서 확인이 필요합니다.','공청회 참가 신청과 의견 제출은 서로 다른 도켓입니다.','확정 세율이나 시행 관세로 계산기에 자동 반영하지 않습니다.']},
  {id:'brazil-trade-practices',title:'브라질 디지털·통상 관행',economies:'브라질',sectors:['디지털','전자결제','지식재산권','에탄올','설탕','항공기'],group:'tracking',status:'기존 조치 변경안 의견수렴',updated:'2026-11-30',checkedOn:INDEX_CHECKED_ON,initiated:'2025-07-15',url:brazil,
@@ -98,6 +101,7 @@ export const INVESTIGATIONS=[
   summary:'각 경제체가 강제노동 생산품의 수입금지를 도입하고 효과적으로 집행하는지에 관한 사건군입니다.',finding:'60개 조사에 대한 행위 판정과 조치 공고를 확인했습니다.',action:'2026-07-28 공고의 국가별 적용 방식은 추가관세 또는 MFN 세율과의 차액입니다. 통관 적용일은 2026-07-24 미국 동부시간이며, 부속서 품목과 특정 수송 중 화물에는 예외가 있습니다.',dockets:['USTR-2026-0265','USTR-2026-0266'],
   investigation:[step('조사 개시','confirmed',forced,'2026-03-12'),step('행위 판정','confirmed',forcedAction,'2026-06-02')],measures:[step('조치 공고','confirmed',forcedAction,'2026-07-28'),step('통관 적용일','confirmed',forcedAction,forcedLaborEffective)],events:[event('2026-03-12','60개 조사 개시',forced),event('2026-06-02','행위 판정·조치안',forced),event('2026-07-28','조치 공고 · 적용일 7월 24일과 구분',forcedAction)],
   countries:forcedLaborCountries,countryContext:'7월 28일 공고 기준 · 경제체별 적용 방식과 품목 예외',checkedOn:'2026-12-04',tariffSource:forcedAction,
+  tariffPdf:forcedPdf,pdfWatch:[forcedPdf],
   deadlines:[],documents:[doc('공식 사건 목록',forced,'2026-07-28'),doc('2026-15181 · 조치·적용일·국가별 부속서',forcedAction,'2026-07-28')],limits:['UFLPA에 따른 개별 화물 억류 여부는 CBP 자료에서 확인합니다.','발행일, 통관 적용일, 품목 예외와 후속 변경은 각각 원문을 확인하세요.']},
  {id:'china-semiconductors',title:'중국 반도체 산업 지배 전략',economies:'중국',sectors:['반도체','자동차','전력','방산'],group:'action',status:'조치 결정 · 후속 세율 발표 예정',updated:'2025-12-29',initiated:'2024-12-23',url:semis,
   summary:'중국의 반도체 산업 지배 전략과 관련된 비시장 관행 및 미국 산업 영향을 조사한 사건입니다.',finding:'행위 판정과 조치 공고를 확인했습니다.',action:'이 사건 조치는 2025-12-23 발효로 공고됐습니다. 2027-06-23 이후 세율 변경과 사전 발표가 예정돼 있으며 다른 반도체 관세와 구분합니다.',dockets:['USTR-2024-0024'],
@@ -335,6 +339,14 @@ export function investigation(id){return INVESTIGATIONS.find(c=>c.id===id)||null
 // where an official source names the connection between the proceedings.
 const caseComparisons = [
   {
+    cases: ['structural-excess-capacity', 'forced-labor-import-ban'],
+    kind: 'documented',
+    economy: '중국',
+    stages: ['과잉생산 조치안 · 의견수렴', '강제노동 최종 조치 · 통관 적용 공고'],
+    reason: '중국 과잉생산 공고는 기본안의 부속서 밖 품목과 조건부 대안에서 강제노동 301조 관세를 공제하는 방식을 제안합니다. 부속서 A·B의 품목 범위와 강제노동 조치의 예외는 각 공고에서 확인할 수 있습니다.',
+    source: chinaCapacity,
+  },
+  {
     cases: ['china-technology-transfer', 'china-phase-one'],
     kind: 'documented',
     reason: '2025년 이행 조사 개시 발표는 1단계 합의가 2017년 기술이전·지식재산 조사 쟁점 일부를 다뤘다고 명시합니다. 하나는 중국의 관행, 다른 하나는 합의 약속의 이행 여부를 조사합니다.',
@@ -379,11 +391,13 @@ const caseComparisons = [
 ];
 
 export function relatedInvestigations(id) {
-  return caseComparisons.filter(({ cases }) => cases.includes(id)).map(({ cases, kind, reason, source }) => ({
+  return caseComparisons.filter(({ cases }) => cases.includes(id)).map(({ cases, kind, reason, source, economy, stages }) => ({
     case: investigation(cases.find(other => other !== id)),
     kind,
     reason,
     source,
+    economy,
+    stages,
   }));
 }
 

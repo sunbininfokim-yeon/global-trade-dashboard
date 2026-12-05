@@ -1,8 +1,9 @@
-import {CHECKED_ON,INDEX_CHECKED_ON,INDEX_URL,INVESTIGATIONS,INITIATION_PERIODS,listInvestigations,investigation,relatedInvestigations,upcoming,easternCalendarDay,searchInvestigation,matchesPeriod} from './catalog.mjs?v=6';
+import {CHECKED_ON,INDEX_CHECKED_ON,INDEX_URL,INVESTIGATIONS,INITIATION_PERIODS,listInvestigations,investigation,relatedInvestigations,upcoming,easternCalendarDay,searchInvestigation,matchesPeriod} from './catalog.mjs?v=7';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link=(url,label)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`;
 const labels={confirmed:'확인',scheduled:'예정',unknown:'근거 미확인',partial:'일부 확인',suspended:'유예'};
 let stylePromise;
+let nextLinkedEconomy;
 // Preserve list position and search when returning from a case detail.
 const listState={filter:'tracking',period:'all',query:'',page:1};
 export function prepare(){
@@ -40,21 +41,22 @@ function scheduleItems(dates, asOf) {
   return `<ul class="ui-dates">${dates.map(({ date, label, source }) => `<li><time datetime="${esc(date)}">${esc(date)}</time><div>${date === asOf ? '오늘 · ' : ''}${esc(label)}<br>${link(source,'공식 일정 근거')}</div></li>`).join('')}</ul>`;
 }
 
-function countriesMarkup(c, query) {
+function countriesMarkup(c, query, economy) {
   if (!c.countries?.length) return '';
   if (c.tariffSource || c.countries.some(country => country.filing)) {
-    const selected = searchInvestigation(c, query).country || '한국';
+    const selected = c.countries.some(country => country.name === economy)
+      ? economy : searchInvestigation(c, query).country || '한국';
     return `<section class="ui-section ui-country-choice"><h3>경제체별 조사·조치 현황</h3>
       <p class="ui-muted">${esc(c.countryContext)}</p>
       <label class="ui-period">경제체 선택 <select data-ui-country>${c.countries.map(({name}) =>
         `<option value="${esc(name)}"${name === selected ? ' selected' : ''}>${esc(name)}</option>`).join('')}</select></label>
-      ${c.countries.map(country => countryDetail(country, c.tariffSource, selected)).join('')}
+      ${c.countries.map(country => countryDetail(country, c.tariffSource, c.tariffPdf, selected)).join('')}
     </section>`;
   }
   return `<section class="ui-section"><h3>경제체별 조사·조치 현황</h3><p class="ui-muted">${esc(c.countryContext)}</p><div class="ui-country-grid">${c.countries.map(({ name, state, date, source, report, proposal, filing }) => `<div><b>${esc(name)}</b><span>${esc(state)}${date ? ` · <time datetime="${esc(date)}">${esc(date)}</time>` : ''}</span><div class="ui-country-sources">${report ? link(report,`${name} 판정 보고서`) : ''}${proposal ? link(proposal,`${name} 조치안`) : ''}${filing ? link(filing.url,`사전 공개 ${filing.number}`) : ''}${source ? link(source,`${name} 종료 공고`) : ''}</div></div>`).join('')}</div></section>`;
 }
 
-function countryDetail(country, tariffSource, selected) {
+function countryDetail(country, tariffSource, tariffPdf, selected) {
   const {name, state, date, report, proposal, filing, tariff} = country;
   const field = (label,value) => `<div><dt>${esc(label)}</dt><dd>${value}</dd></div>`;
   const time = (value) => `<time datetime="${esc(value)}">${esc(value)}</time>`;
@@ -74,7 +76,7 @@ function countryDetail(country, tariffSource, selected) {
       field('공청회 시작 예정', `${time(schedule.hearingStarts)} · 오전 10시 미국 동부시간`) +
       field('최종 조치 · 발효일', '미확인');
     sources = [
-      link(filing.url, `발행본·품목 부속서 ${filing.number}`), link(report, '판정 보고서'),
+      link(filing.url, `발행본 ${filing.number}`), link(filing.pdf, '공식 PDF·품목 부속서'), link(report, '판정 보고서'),
       link(proposal, 'USTR 조치안'), link('https://comments.ustr.gov/s/', 'USTR 의견 제출 포털'),
     ].join(' · ');
   } else if (tariff) {
@@ -85,14 +87,14 @@ function countryDetail(country, tariffSource, selected) {
       field('세율 적용 방식', esc(formula)) +
       field('품목 예외', `부속서 I · 부속서 II Part ${esc(tariff.annexes.join('·'))}`) +
       (tariff.textileTrq ? field('섬유·의류 TRQ', '7월 공고에 후속 도입 방침 명시 · 별도 시행 공고 확인') : '');
-    sources = link(tariffSource, '발행본·품목 부속서 2026-15181');
+    sources = `${link(tariffSource, '발행본 2026-15181')} · ${link(tariffPdf, '공식 PDF·품목 부속서')}`;
   } else {
     fields = field('조치안 · 일정', '14개 경제체 발표에 포함되지 않음');
   }
   return `<div class="ui-country-panel" data-ui-country-panel="${esc(name)}"${name === selected ? '' : ' hidden'}><h4>${esc(name)} · ${esc(state)}</h4><dl>${fields}</dl>${sources ? `<p>${sources}</p>` : ''}</div>`;
 }
 
-export function detailMarkup(id, { asOf = easternCalendarDay(), query = '' } = {}){
+export function detailMarkup(id, { asOf = easternCalendarDay(), query = '', economy } = {}){
   const c=investigation(id);
   if(!c)return `<div class="ui-investigations"><button type="button" data-ui-back>← 조사 목록</button><h2 tabindex="-1">수록되지 않은 사건</h2><p>사건 주소를 확인하거나 목록에서 선택하세요.</p></div>`;
   const dates=upcoming(c,asOf);
@@ -103,7 +105,7 @@ export function detailMarkup(id, { asOf = easternCalendarDay(), query = '' } = {
     <section class="ui-section"><h3>다음 공식 일정</h3>${dates.length?scheduleItems(dates,asOf):'<p class="ui-muted">확인한 다음 일정 없음</p>'}
     ${past.length?`<details><summary>지난 공고 일정 · 후속 확인 필요 (${past.length})</summary>${scheduleItems(past,asOf)}</details>`:''}
     <p class="ui-muted">미국 동부 날짜 기준 · 공청회 개최, 조치 발효 및 유예 연장은 후속 공식 자료에서 확인합니다.</p></section>
-    ${countriesMarkup(c, query)}
+    ${countriesMarkup(c, query, economy)}
     <section class="ui-section"><h3>확인 이력</h3><ol class="ui-timeline">${c.events.map(e=>`<li><time>${e.date}</time><span>${esc(e.label)} · ${link(e.source,'원문')}</span></li>`).join('') || '<li>확인된 사건 날짜 없음 · 자료 확인일을 개시일로 대체하지 않음</li>'}</ol></section>
     ${relatedMarkup(id)}
     <section class="ui-section"><h3>공식 자료·도켓</h3><ul>${c.documents.map(d=>`<li>${link(d.url,d.label)} <small>${esc(d.date||'문서 날짜 미확인')}</small></li>`).join('')}</ul><p>${c.dockets.length?c.dockets.map(d=>`<code>${esc(d)}</code>`).join(' '):'개별 도켓 번호는 연결한 공식 원문에서 확인'}</p></section>
@@ -113,22 +115,32 @@ function relatedMarkup(id) {
   const related = relatedInvestigations(id);
   if (!related.length) return '';
   return `<section class="ui-section" aria-labelledby="ustr-related-title">
-    <h3 id="ustr-related-title">유사 사건</h3>
+    <h3 id="ustr-related-title">관련 조사</h3>
     <p class="ui-muted">공식 문서의 연결 또는 공통 쟁점을 기준으로 선정했습니다. 각 사건의 조사 범위와 조치는 상세 화면에서 확인할 수 있습니다.</p>
-    <ul class="ui-related-grid">${related.map(({ case: other, kind, reason, source }) => `<li class="ui-related-item">
-      <small>${kind === 'documented' ? '공식 문서에 명시된 연결' : '쟁점 비교'} · ${esc(other.economies)}</small>
-      <button type="button" data-ui-case="${esc(other.id)}">${esc(other.title)} →</button>
+    <ul class="ui-related-grid">${related.map(({ case: other, kind, reason, source, economy, stages }) => `<li class="ui-related-item">
+      <small>${kind === 'documented' ? '공식 문서에 명시된 연결' : '쟁점 비교'} · ${esc(economy || other.economies)}</small>
+      <button type="button" data-ui-case="${esc(other.id)}"${economy ? ` data-ui-economy="${esc(economy)}"` : ''}>${esc(other.title)}${economy ? ` · ${esc(economy)}` : ''} →</button>
+      ${stages ? `<p>${stages.map(esc).join(' / ')}</p>` : ''}
       <p>${esc(reason)}</p>
       ${link(source, '비교 근거')}
     </li>`).join('')}</ul>
   </section>`;
 }
-export function markup(id){return id?detailMarkup(id,{query:listState.query}):listMarkup(listState);}
+export function markup(id) {
+  const economy = nextLinkedEconomy && nextLinkedEconomy.id === id ? nextLinkedEconomy.name : undefined;
+  nextLinkedEconomy = null;
+  return id ? detailMarkup(id, {query:listState.query, economy}) : listMarkup(listState);
+}
 export function mount(root,{id,navigate}={}){
   const controller=new AbortController(),state=listState;
   root.addEventListener('click',event=>{
     const el=event.target.closest('button');if(!el||!root.contains(el))return;
-    if(el.hasAttribute('data-ui-case')){navigate?.('investigations',el.dataset.uiCase);return;}
+    if(el.hasAttribute('data-ui-case')){
+      const {uiCase, uiEconomy} = el.dataset;
+      nextLinkedEconomy = uiEconomy ? {id:uiCase, name:uiEconomy} : null;
+      navigate?.('investigations',uiCase);
+      return;
+    }
     if(el.hasAttribute('data-ui-back')){navigate?.('investigations');return;}
     if(el.hasAttribute('data-ui-filter')){if(!['tracking','measures','history','petitions','all'].includes(el.dataset.uiFilter))return;state.filter=el.dataset.uiFilter;state.page=1;}
     else if(el.hasAttribute('data-ui-page'))state.page=Math.max(1,Number(el.dataset.uiPage)||1);else return;
