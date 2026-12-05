@@ -43,6 +43,7 @@ ACCOUNTS = [  # (key, statement, regex on the label with spaces, numbering and n
     ("cfo", "CF", r"^영업활동(으로인한|으로부터의)?(순)?현금흐름"),
     ("capex_ppe", "CF", r"^유형자산의?취득$"),
 ]
+EXPENSES = ("cogs", "sga", "capex_ppe")  # magnitudes; gross_profit = revenue - cogs
 NEEDED = {"BS": {"assets", "liabilities"}, "IS": {"net_income"}, "CF": {"cfo"}}
 
 
@@ -110,6 +111,10 @@ def statements(doc: str) -> dict | None:
             slot["current"].setdefault(key, cur)
             slot["prior"].setdefault(key, pri)
         for sj, slot in got.items():
+            for per in ("current", "prior"):           # K-IFRS filers print costs in parentheses
+                for k in EXPENSES:
+                    if slot[per].get(k) is not None:
+                        slot[per][k] = abs(slot[per][k])
             if sj in found or not NEEDED[sj] <= set(k for k, v in slot["current"].items() if v is not None):
                 continue
             if scale is None:
@@ -132,7 +137,9 @@ def statements(doc: str) -> dict | None:
     # the latest '... 현재 / 로 종료' date on the cover is the 당기 end (the 전기 one is earlier)
     dates = [f"{y}-{int(mo):02d}-{int(d):02d}" for y, mo, d in
              re.findall(r"(20\d{2})\s*[년.]\s*(\d{1,2})\s*[월.]\s*(\d{1,2})\s*일?\s*(?:현재|로\s*종료|까지)", text[:60000])]
-    out["period_end"] = max(dates) if dates else None
+    # the 당기 end is the date the cover repeats most (BS '현재', IS/CF '로 종료'); max() alone
+    # picked a note's '2026년 12월 31일로 종료되는 회계연도의 비교정보' (IFRS 18 안내, 신송산업 FY2025)
+    out["period_end"] = max(set(dates), key=lambda x: (dates.count(x), x)) if dates else None
     c = out["current"]
     if c.get("revenue") and c.get("op") is not None:
         c["op_margin"] = c["op"] / c["revenue"]
