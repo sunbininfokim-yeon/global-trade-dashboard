@@ -47,4 +47,6 @@ NASA POWER 5개 지점의 월평균 기온과 NOAA 관측 Niño 3.4 수온, 과�
 
 평년·한랭·온난은 각각 월평균 기온 편차 0°C, −2°C, +2°C와 중립 Niño 3.4를 가정한다. 현재 계절예보 조건은 발행일을 표시하며, 월평균 기온으로 난방 부하를 근사한다. 공정열 카드의 조업량 시나리오는 단위 생산당 투입량을 고정한 민감도 계산이다.
 
+선형 추세 시나리오는 같은 훈련 자료에 연도 변수를 추가한다. 난방용은 선택된 기상 조건도 같이 적용한다. 기본 추정과 추세 추정은 과거 발행 예보에서 같은 검증 월을 비교한다. 전체와 앞·뒤 구간의 오차를 표시하며, 사용량 추세 시나리오의 수치는 기본 전망과 별도로 확인할 수 있다. 가스 난방 가구 수, 건물 효율 및 공정별 생산량·연료 전환은 현재 투입 데이터 범위에 포함되지 않는다.
+
 [KESIS 에너지통계월보](https://kesis.keei.re.kr/board.es?bid=0013&mid=a10301010000) · [산업부 취사·난방 도시가스](https://www.data.go.kr/data/3053099/fileData.do) · [NASA 월별 기온](https://power.larc.nasa.gov/docs/services/api/temporal/monthly/) · [NOAA Niño 지수](https://www.cpc.ncep.noaa.gov/data/indices/sstoi.indices)

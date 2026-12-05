@@ -113,6 +113,12 @@ class OutlookTest(unittest.TestCase):
         by_id = {row["id"]: row for row in data["series"]}
         self.assertEqual(set(by_id), {"gas_heat", "coal"})
         self.assertTrue(all(len(row["history"]) >= 12 for row in data["series"]))
+        for series in data["series"]:
+            for row in series["scenarios"]:
+                self.assertGreaterEqual(series["dataset"]["months"], row["fit"]["months"])
+                self.assertLess(row["fit"]["through"], row["period"])
+                if row["trend_validation"]:
+                    self.assertLess(row["trend_validation"]["through"], row["period"])
         for row in by_id["gas_heat"]["scenarios"]:
             self.assertGreater(row["values"]["cold"], row["values"]["normal"])
             self.assertGreater(row["values"]["normal"], row["values"]["warm"])

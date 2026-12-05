@@ -189,7 +189,9 @@ export function mountHeat(panel, data, today) {
     }
     for (const series of data.series) {
         const card = el('article', null, 'stock-item');
-        const scope = el('p', `${series.scope} · 입력 실적 ${series.actual_through}까지 · `, 'stock-note');
+        const dataset = series.dataset;
+        const inputRange = dataset ? `${dataset.from} ~ ${dataset.through} · ${dataset.months}개월` : `입력 실적 ${series.actual_through}까지`;
+        const scope = el('p', `${series.scope} · ${inputRange} · `, 'stock-note');
         scope.append(source(series.source.url, '에너지통계월보'));
         if (series.id === 'gas_heat') scope.append(' · ', source(data.cooking_source, '산업부 취사·난방 통계'));
         card.append(el('h4', series.label, 'section-title'), scope);
@@ -213,6 +215,21 @@ export function mountHeat(panel, data, today) {
                 if (check.method === 'weather') {
                     card.append(el('p', '기온의 영향으로 계산했습니다. Niño 3.4의 추가 효과는 과거 비교에서 채택 기준을 충족하지 못했습니다.', 'stock-note'));
                 }
+            }
+            if (rows.every(row => Number.isFinite(row.trend_sensitivity))) {
+                const trendTotal = rows.reduce((sum, row) => sum + row.trend_sensitivity, 0);
+                const trend = el('details');
+                const comparison = check.trend_validation;
+                trend.append(el('summary', `최근 사용량의 선형 추세를 더하면 겨울 ${display(trendTotal, series.unit)}`));
+                trend.append(dataTable(['대상 월', '추세 적용 수요'], rows.map(row => [row.period, display(row.trend_sensitivity, series.unit)])));
+                if (comparison) {
+                    trend.append(el('p', `과거 예보 검증 ${comparison.from} ~ ${comparison.through} 중 ${comparison.months}개월 · 월평균 절대오차 ${display(comparison.reference_mae, series.unit)} → ${display(comparison.mae, series.unit)}`, 'stock-note'));
+                    if (comparison.blocks?.length > 1) {
+                        const blockRows = comparison.blocks.map(block => [`${block.from} ~ ${block.through}`, display(block.reference_mae, series.unit), display(block.mae, series.unit)]);
+                        trend.append(dataTable(['검증 구간', '기본 오차', '추세 적용 오차'], blockRows));
+                    }
+                }
+                card.append(trend);
             }
             if (series.id === 'coal') {
                 const operations = el('details');

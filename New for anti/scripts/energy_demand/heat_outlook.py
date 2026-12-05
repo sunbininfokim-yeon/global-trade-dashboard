@@ -20,6 +20,8 @@ SERIES = {
     "gas_heat": ("가정 난방용 도시가스", "PJ", "가정용 월별 실적에서 취사분을 뺀 추정치"),
     "coal": ("비금속광물 공정열용 연료탄", "천 톤", "시멘트 등 비금속광물 업종의 유연탄 사용량 · 아역청탄 포함"),
 }
+
+
 def month_days(stamp):
     return calendar.monthrange(*map(int, stamp.split("-")))[1]
 
@@ -30,17 +32,21 @@ def features(temperature, normal, nino):
     return [hdd, max(-3, min(3, nino))]
 
 
+def model_features(inputs, stamp):
+    return [*inputs, (month_index(stamp) - month_index("2020-01")) / 12]
+
+
 def fit(history, target):
     calendar_month = int(target[-2:])
     same_month = [row for row in history if row["month"] == calendar_month][-4:]
     if len(same_month) < 2:
         return None
     daily = mean(row["daily"] for row in same_month)
-    result = {"baseline": (daily, np.zeros(2))}
+    result = {"baseline": (daily, np.zeros(3))}
     previous_period = month_name(month_index(target) - 12)
     previous = next((row for row in same_month if row["period"] == previous_period), None)
     if previous:
-        result["last_year"] = (previous["daily"], np.zeros(2))
+        result["last_year"] = (previous["daily"], np.zeros(3))
     if len(history) < 24:
         return result
     design, demand = [], []
@@ -49,27 +55,32 @@ def fit(history, target):
         subset = [row for row in history if row["month"] == month]
         if len(subset) < 2:
             continue
-        x = np.array([row["x"] for row in subset])
+        x = np.array([model_features(row["x"], row["period"]) for row in subset])
         y = np.array([row["daily"] for row in subset])
         design.extend(x - x.mean(axis=0))
         demand.extend(y - y.mean())
     if not design:
         return result
     x, y = np.array(design), np.array(demand)
-    typical = np.mean([row["x"] for row in same_month], axis=0)
-    for mode, n in (("weather", 1), ("weather_enso", 2)):
-        inputs = x[:, :n]
-        coeff = np.linalg.solve(inputs.T @ inputs + np.eye(n), inputs.T @ y)
-        if coeff[0] <= 0:
+    typical = np.mean([model_features(row["x"], row["period"]) for row in same_month], axis=0)
+    combinations = {
+        "weather": [0], "weather_enso": [0, 1], "trend": [2],
+        "weather_trend": [0, 2], "weather_enso_trend": [0, 1, 2],
+    }
+    for mode, columns in combinations.items():
+        inputs = x[:, columns]
+        coeff = np.linalg.solve(inputs.T @ inputs + np.eye(len(columns)), inputs.T @ y)
+        if columns[0] == 0 and coeff[0] <= 0:
             continue
-        beta = np.pad(coeff, (0, 2 - n))
+        beta = np.zeros(3)
+        beta[columns] = coeff
         result[mode] = (daily - typical @ beta, beta)
     return result
 
 
 def point(model, inputs, target):
     level, coefficients = model
-    return max(0.0, float(level + coefficients @ inputs) * month_days(target))
+    return max(0.0, float(level + coefficients @ model_features(inputs, target)) * month_days(target))
 
 
 def historical_rows(consumption, temperature, normal, nino):
@@ -106,17 +117,22 @@ def historical_tests(rows, normal, weather):
         if signal and "nino34_c" in signal:
             projected = features(normal[month] + signal["air_c"], normal[month], signal["nino34_c"])
             archive_errors = {method: row["value"] - point(model, projected, target) for method, model in models.items()}
-        results.append((actual_errors, archive_errors))
+        results.append((actual_errors, archive_errors, target))
     return results
 
 
 def scoring(replay, mode, reference, vintage):
-    pairs = [(row[vintage][mode], row[vintage][reference]) for row in replay
+    pairs = [(row[vintage][mode], row[vintage][reference], row[2]) for row in replay
              if mode in row[vintage] and reference in row[vintage]]
     if not pairs:
         return None
-    chosen, baseline = zip(*pairs)
-    return {"months": len(pairs), "mae": round(mae(chosen), 2), "reference_mae": round(mae(baseline), 2)}
+    chosen, baseline, periods = zip(*pairs)
+    midpoint = len(pairs) // 2
+    blocks = [{"from": periods[sl][0], "through": periods[sl][-1],
+               "mae": round(mae(chosen[sl]), 2), "reference_mae": round(mae(baseline[sl]), 2)}
+              for sl in (slice(0, midpoint), slice(midpoint, None)) if periods[sl]]
+    return {"months": len(pairs), "from": periods[0], "through": periods[-1],
+            "mae": round(mae(chosen), 2), "reference_mae": round(mae(baseline), 2), "blocks": blocks}
 
 
 def pick_model(replay, models):
@@ -168,9 +184,16 @@ def build_heat(as_of, actual, receipts, observed, weather):
             inputs = {"cold": features(normal[month] - 2, normal[month], 0), "normal": [0, 0],
                       "warm": features(normal[month] + 2, normal[month], 0)}
             inputs["forecast"] = features(normal[month] + signal["air_c"], normal[month], signal.get("nino34_c", 0)) if signal else None
+            trend_method = f"{method}_trend" if method.startswith("weather") else "trend"
+            trend = models.get(trend_method)
+            trend_input = inputs["forecast"] if method.startswith("weather") else inputs["normal"]
             selected.append({"period": stamp, "method": method, "reference": reference,
+                             "fit": {"from": training[0]["period"], "through": training[-1]["period"], "months": len(training)},
                              "values": {name: round(point(model, x, stamp), 2) if x is not None else None
                                         for name, x in inputs.items()},
+                             "trend_sensitivity": round(point(trend, trend_input, stamp), 2)
+                             if trend is not None and trend_input is not None else None,
+                             "trend_validation": scoring(replay, trend_method, method, 1),
                              "with_observed_weather": scoring(replay, method, reference, 0),
                              "with_archived_forecast": scoring(replay, method, reference, 1),
                              "nino_comparison": scoring(replay, "weather_enso", "weather", 0)})
@@ -179,7 +202,8 @@ def build_heat(as_of, actual, receipts, observed, weather):
                        for name in ("period", "air_c", "nino34", "value")}
                       for row in rows if row["month"] in WINTER]
         sectors.append({"id": key, "label": label, "unit": unit, "scope": scope, "scenarios": selected,
-                        "history": historical, "source": receipts[data_key], "actual_through": max(values)})
+                        "history": historical, "source": receipts[data_key], "actual_through": max(values),
+                        "dataset": {"from": rows[0]["period"], "through": rows[-1]["period"], "months": len(rows)}})
     return {"schema_version": "energy_heat_outlook_v1", "country": "KR", "as_of": str(as_of),
             "valid_until": str(as_of + timedelta(days=35)), "periods": periods, "signals": signals, "series": sectors,
             "observed_weather": NASA_INFO, "enso_source": SST, "cooking_source": COOKING}
