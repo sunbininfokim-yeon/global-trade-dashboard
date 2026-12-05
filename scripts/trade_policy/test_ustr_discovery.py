@@ -1,7 +1,9 @@
 from datetime import datetime, timedelta, timezone
+import json
 import unittest
+from urllib.parse import parse_qs, urlsplit
 
-from discover_ustr_updates import SourceBlocked, build_report, discover, document_key, extract
+from discover_ustr_updates import SourceBlocked, build_report, discover, discover_federal_register, document_key, extract
 
 
 INDEX = 'https://ustr.gov/issue-areas/enforcement/section-301-investigations'
@@ -14,6 +16,14 @@ CATALOG = [
     {'id': 'older-case', 'url': B, 'title': 'Second', 'group': 'history', 'links': []},
 ]
 NOW = datetime(2026, 12, 3, tzinfo=timezone.utc)
+
+
+def fr_notice(number, title, **fields):
+    return {
+        'document_number': number, 'title': title, 'publication_date': '2026-11-30',
+        'html_url': f'https://www.federalregister.gov/documents/2026/11/30/{number}/notice',
+        **fields,
+    }
 
 
 def body(fragment):
@@ -88,6 +98,59 @@ class UstrDiscoveryTest(unittest.TestCase):
         rows = build_report(CATALOG, state, result)['cases']['existing-case']['documents']
         missing = next(record for record in rows if record['url'] == FR)
         self.assertEqual(missing['change'], 'missing')
+
+    def test_federal_register_uses_publication_ids_and_flags_corrections_and_date_changes(self):
+        case = {**CATALOG[0], 'dockets': ['USTR-2026-0741']}
+        state = {'last_attempt': NOW.isoformat()}
+        known = fr_notice('2026-24231', 'Known Section 301 notice', dates='December 30, 2026')
+        correction = fr_notice('2026-24232', 'Correction of notice', correction_of={'document_number': '2026-24231'})
+        deadline = fr_notice('2026-24233', 'Section 301 extension of comment deadline',
+                             docket_ids=['Docket Nos. USTR–2026–0741'])
+        unrelated = fr_notice('2026-24234', 'Other notice')
+        pages = {1: [known, correction], 2: [deadline, unrelated]}
+
+        def fetch(url):
+            query = parse_qs(urlsplit(url).query)
+            self.assertEqual(query['conditions[publication_date][lte]'], ['2026-12-02'])
+            return json.dumps({'count': 4, 'total_pages': 2, 'results': pages[int(query['page'][0])]})
+
+        outcome = discover_federal_register(state, fetch, NOW)
+        self.assertEqual(outcome, {'checked': ['federal_register'], 'errors': {}})
+        rows = build_report([case], state, outcome)['federal_register']['candidates']
+        self.assertEqual([(row['document_number'], row['kind'], row['case_ids']) for row in rows], [
+            ('2026-24233', 'schedule_or_extension', ['existing-case']),
+            ('2026-24232', 'correction', ['existing-case']),
+        ])
+        known['dates'] = 'December 31, 2026'
+        for _ in range(2):
+            outcome = discover_federal_register(state, fetch, NOW)
+        rows = build_report([case], state, outcome)['federal_register']['candidates']
+        changed = rows[-1]
+        self.assertEqual(changed['document_number'], '2026-24231')
+        self.assertEqual(changed['kind'], 'schedule_or_extension')
+        self.assertEqual(changed['changed_fields'], ['dates'])
+        self.assertEqual(changed['review_status'], 'needs_review')
+
+    def test_partial_federal_register_scan_preserves_checkpoint_and_cooldown(self):
+        state = {'federal_register': {'through': '2026-12-01', 'records': {'old': {'record': {}, 'change': 'baseline'}}}}
+        saved = state['federal_register']['records']
+        calls = []
+
+        def fetch(url):
+            calls.append(url)
+            if len(calls) == 2:
+                raise SourceBlocked(429, '18000', 'Federal Register')
+            return json.dumps({'count': 2, 'total_pages': 2,
+                               'results': [fr_notice('2026-24231', 'Known notice')]})
+
+        outcome = discover_federal_register(state, fetch, NOW)
+        self.assertIn('HTTP 429', outcome['errors']['federal_register'])
+        self.assertEqual(state['federal_register']['records'], saved)
+        self.assertEqual(state['federal_register']['through'], '2026-12-01')
+        self.assertEqual(state['federal_register']['blocked_until'], (NOW + timedelta(hours=5)).isoformat())
+        outcome = discover_federal_register(state, fetch, NOW)
+        self.assertIn('cooldown', outcome['errors']['federal_register'])
+        self.assertEqual(len(calls), 2)
 
 
 if __name__ == '__main__':

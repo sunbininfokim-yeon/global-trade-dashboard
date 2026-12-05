@@ -1,3 +1,5 @@
+import {capacityNotice, capacityPublished, capacityIssue, capacitySchedule, forcedLaborAction as forcedAction, forcedLaborEffective, forcedLaborCountries} from './country-notices.mjs?v=1';
+
 // Reviewed public-source snapshot. A deadline never changes an official stage.
 export const CHECKED_ON='2026-12-02';
 export const INDEX_CHECKED_ON='2026-12-03';
@@ -9,12 +11,6 @@ const step=(label,state,source,date=null)=>({label,state,source,date});
 const topic=(slug)=>base+slug;
 const excess=topic('section-301-structural-excess-capacity-and-production-manufacturing-sectors');
 const excessPublicInspection='https://www.federalregister.gov/public-inspection/2026/12/02';
-const excessFilingNumbers = {
-  말레이시아:'2026-24542', EU:'2026-24543', 인도네시아:'2026-24544', 베트남:'2026-24545',
-  싱가포르:'2026-24546', 스위스:'2026-24547', 방글라데시:'2026-24548', 중국:'2026-24549',
-  인도:'2026-24550', 일본:'2026-24551', 태국:'2026-24554', 한국:'2026-24555',
-  대만:'2026-24558', 캄보디아:'2026-24559',
-};
 // USTR case page pairs each 2026-11-25 report with its proposed action.
 const capacityCountries = [
   ["중국", "https://ustr.gov/sites/default/files/files/Press/Releases/2026/SECP%20301%20China%20report.pdf", "https://ustr.gov/sites/default/files/files/Press/Releases/2026/China%20FRN.pdf"],
@@ -34,13 +30,13 @@ const capacityCountries = [
   ["일본", "https://ustr.gov/sites/default/files/files/Press/Releases/2026/Japan_Section%20301_Structural%20Excess%20Capacity%20and%20Production.pdf", "https://ustr.gov/sites/default/files/files/Press/Releases/Japan%20FRN.pdf"],
   ["인도", "https://ustr.gov/sites/default/files/files/Press/Releases/2026/USTR%20Report%20Sec.%20301%20Investigation%20Acts%20Policies%20Practices%20INDIA%20relating%20to%20Struc%20Excess%20Cap%20and%20Prod%20in%20Mfr%20Sectors.pdf", "https://ustr.gov/sites/default/files/files/Press/Releases/2026/India%20FRN.pdf"],
 ].map(([name, report, proposal]) => {
-  const number = excessFilingNumbers[name];
+  const filing = capacityNotice(name);
   return {
     name,
-    state: report ? '판정·조치안 발표' : '판정 미확인',
+    state: filing ? '조치안 관보 발행' : '판정 미확인',
     report,
     proposal,
-    filing: number ? { number, url: `https://public-inspection.federalregister.gov/${number}.pdf` } : null,
+    filing,
   };
 });
 const korea = capacityCountries.find(country => country.name === '한국').filing.url;
@@ -50,8 +46,8 @@ const brazilAction='https://www.govinfo.gov/content/pkg/FR-2026-07-20/html/2026-
 const brazilProposal='https://ustr.gov/sites/default/files/files/Press/Releases/2026/Brazil%20301%20Modification%20FRN.pdf';
 const brazilModificationNotice='https://www.govinfo.gov/content/pkg/FR-2026-11-30/html/2026-24231.htm';
 const forced=topic('section-301-failure-impose-and-effectively-enforce-prohibition-importation-goods-produced-forced');
-const forcedAction='https://www.govinfo.gov/content/pkg/FR-2026-07-28/html/2026-15181.htm';
 const ships=topic('section-301-china-targeting-maritime-logistics-and-shipbuilding-sectors-dominance');
+const shipsSuspensionProposal='https://www.govinfo.gov/content/pkg/FR-2026-10-26/html/2026-21755.htm';
 const shipsSuspend='https://www.govinfo.gov/content/pkg/FR-2026-11-10/html/2026-22867.htm';
 const semis=topic('section-301-chinas-targeting-semiconductor-industry-dominance');
 const semisAction='https://www.govinfo.gov/content/pkg/FR-2025-12-29/html/2025-23912.htm';
@@ -59,20 +55,21 @@ const nicaragua=topic('section-301-nicaragua-labor-rights-human-rights-and-rule-
 const nicAction='https://www.govinfo.gov/content/pkg/FR-2025-12-29/html/2025-23892.htm';
 const germany=topic('section-301-germanys-persistent-underpayment-innovative-pharmaceutical-products');
 const vietnam=topic('section-301-investigation-vietnams-acts-policies-and-practices-related-intellectual-property');
+const vietnamExtension='https://www.govinfo.gov/content/pkg/FR-2026-11-10/html/2026-22868.htm';
 const phase=topic('section-301-chinas-implementation-commitments-under-phase-one-agreement');
 const phaseAgreement='https://ustr.gov/phase-one';
 export const INVESTIGATIONS=[
- {id:'structural-excess-capacity',title:'제조업 구조적 과잉생산',economies:'한국·중국·EU·일본 등 16개 경제체',sectors:['제조업','자동차','반도체','석유화학'],group:'tracking',status:'판정·조치안 의견수렴',updated:'2026-12-02',initiated:'2026-03-11',
+ {id:'structural-excess-capacity',title:'제조업 구조적 과잉생산',economies:'한국·중국·EU·일본 등 16개 경제체',sectors:['제조업','자동차','반도체','석유화학'],group:'tracking',status:'조치안 관보 발행 · 의견수렴',updated:capacityPublished,initiated:'2026-03-11',
   summary:'산업정책·금융지원 등이 제조업의 구조적 과잉생산을 유발하고 미국 통상에 부담을 주는지 조사한 사건군입니다.',
   finding:'14개 경제체에 대한 행위 판정과 국가별 조치안 발표를 확인했습니다. 멕시코·노르웨이는 같은 발표에서 판정하지 않았다고 명시했습니다.',
   action:'한국 조치안은 최혜국(MFN) 세율과 기존 301조 관세를 공제해 최대 15%를 검토합니다. 협의·기존 약속이 불충분하다고 판단할 경우 검토하는 대안은 기존 301조 관세를 공제한 최대 25%입니다. 232조가 적용되는 일부 품목과 부속서 품목에 대한 예외안이 있으며, 최종 세율과 발효일은 미확인입니다.',url:excess,
   dockets:['USTR-2026-0067','USTR-2026-0068','USTR-2026-0734','USTR-2026-0741'],
   investigation:[step('조사 개시','confirmed',excess,'2026-03-11'),step('조사 공청회','confirmed',excess,'2026-05-05'),step('행위 판정 · 14/16','partial',release,'2026-11-25')],
-  measures:[step('국가별 조치안','confirmed',excess,'2026-11-25'),step('조치안 관보 사전 공개','confirmed',excessPublicInspection,'2026-12-02'),step('한국 조치안 공청회','scheduled',korea,'2027-01-25'),step('최종 조치','unknown',null),step('발효','unknown',null)],
-  events:[event('2026-03-11','16개 경제체 조사 개시',excess),event('2026-05-05','5월 5~8일 조사 공청회',excess),event('2026-11-25','14개 경제체 행위 판정·조치안 발표',release),event('2026-12-02','14개 조치안 연방관보 사전 공개 · 12월 3일 발행 예정',excessPublicInspection)],
-  deadlines:[{date:'2027-01-05',label:'한국 조치안 의견 제출·공청회 참가 신청 기한',source:korea},{date:'2027-01-25',label:'한국 조치안 공청회 예정 · 오전 10시 미국 동부시간',source:korea}],
-  countries:capacityCountries,countryContext:'11월 25일 USTR 발표 · 12월 2일 관보 사전 공개 · 12월 3일 발행 예정',checkedOn:INDEX_CHECKED_ON,
-  documents:[doc('공식 사건 목록·국가별 보고서·조치안',excess,'2026-11-25'),doc('14개 경제체 판정 발표',release,'2026-11-25'),doc('14개 조치안 · 연방관보 사전 공개 목록',excessPublicInspection,'2026-12-02'),doc('2026-24555 · 한국 조치안 사전 공개·부속서',korea,'2026-12-02')],
+  measures:[step('국가별 조치안','confirmed',excess,'2026-11-25'),step('14개 조치안 관보 발행','confirmed',capacityIssue,capacityPublished),step('조치안 공청회 시작','scheduled',korea,capacitySchedule.hearingStarts),step('최종 조치','unknown',null),step('발효','unknown',null)],
+  events:[event('2026-03-11','16개 경제체 조사 개시',excess),event('2026-05-05','5월 5~8일 조사 공청회',excess),event('2026-11-25','14개 경제체 행위 판정·조치안 발표',release),event('2026-12-02','14개 조치안 연방관보 사전 공개',excessPublicInspection),event(capacityPublished,'14개 조치안 연방관보 발행',capacityIssue)],
+  deadlines:[{date:capacitySchedule.commentsBy,label:'14개 경제체 조치안 의견 제출·공청회 참가 신청 기한',source:capacityIssue},{date:capacitySchedule.hearingStarts,label:'조치안 공청회 시작 예정 · 오전 10시 미국 동부시간',source:capacityIssue}],
+  countries:capacityCountries,countryContext:'14개 조치안 발행 · 경제체별 제안 내용과 의견 제출 도켓',checkedOn:'2026-12-04',
+  documents:[doc('공식 사건 목록·국가별 보고서·조치안',excess,'2026-11-25'),doc('14개 경제체 판정 발표',release,'2026-11-25'),doc('14개 조치안 · 12월 3일 연방관보 발행본',capacityIssue,capacityPublished),doc('2026-24555 · 한국 조치안과 품목 부속서',korea,capacityPublished)],
   limits:['공통 날짜는 국가별 모든 절차의 완료를 뜻하지 않습니다. 국가별 조치안·일정·부속서 확인이 필요합니다.','공청회 참가 신청과 의견 제출은 서로 다른 도켓입니다.','확정 세율이나 시행 관세로 계산기에 자동 반영하지 않습니다.']},
  {id:'brazil-trade-practices',title:'브라질 디지털·통상 관행',economies:'브라질',sectors:['디지털','전자결제','지식재산권','에탄올','설탕','항공기'],group:'tracking',status:'기존 조치 변경안 의견수렴',updated:'2026-11-30',checkedOn:INDEX_CHECKED_ON,initiated:'2025-07-15',url:brazil,
   summary:'디지털 무역·전자결제·관세·지식재산권·에탄올 시장 접근·불법 산림훼손 등 브라질의 관행을 다루는 사건입니다.',
@@ -86,16 +83,22 @@ export const INVESTIGATIONS=[
   summary:'혁신 의약품에 대한 독일의 보상·가격 정책이 미국 통상에 미치는 영향을 조사하는 사건입니다.',finding:'공식 목록에서 조사 개시와 9월 공청회 기록을 확인했습니다.',action:'검토한 사건 페이지에서 이후 최종 판정·조치를 확정하지 못했습니다.',dockets:[],
   investigation:[step('조사 개시','confirmed',germany,'2026-06-18'),step('공청회 기록','confirmed',germany,'2026-09-22'),step('행위 판정','unknown',null)],measures:[step('조치안','unknown',null),step('최종 조치','unknown',null)],
   events:[event('2026-06-18','조사 개시 공고',germany),event('2026-09-22','공청회 속기록·패널 일정',germany)],deadlines:[],documents:[doc('조사 개시·공청회 기록·의견 도켓',germany,'2026-09-22')],limits:['공청회 기록 확인은 최종 판정이나 관세 부과 확인과 다릅니다.']},
- {id:'vietnam-ip',title:'베트남 지식재산권 보호·집행',economies:'베트남',sectors:['지식재산권','디지털','제조업'],group:'tracking',status:'조사 개시 확인 · 후속 판정 미확인',updated:'2026-05-29',initiated:'2026-05-29',url:vietnam,
-  summary:'베트남의 지식재산권 보호·집행 관련 법·정책·관행을 다루는 조사입니다.',finding:'공식 목록에서 개시 공고와 의견수렴 도켓을 확인했습니다.',action:'의견 기한이 지난 사실만으로 조사 완료·판정을 추정하지 않습니다.',dockets:[],
-  investigation:[step('조사 개시','confirmed',vietnam,'2026-05-29'),step('의견 기한 공고','confirmed',vietnam,'2026-07-02'),step('행위 판정','unknown',null)],measures:[step('조치안','unknown',null),step('최종 조치','unknown',null)],events:[event('2026-05-29','조사 개시·의견 도켓 공개',vietnam)],deadlines:[],documents:[doc('개시 공고·의견 도켓',vietnam,'2026-05-29')],limits:['2026-07-02는 의견 제출 기한으로, 제출 완료나 조사 종결일이 아닙니다.']},
+ {id:'vietnam-ip',title:'베트남 지식재산권 보호·집행',economies:'베트남',sectors:['지식재산권','디지털','제조업'],group:'tracking',status:'조사 기간 연장 · 후속 판정 미확인',updated:'2026-11-10',initiated:'2026-05-29',url:vietnam,checkedOn:'2026-12-04',
+  summary:'베트남의 지식재산권 보호·집행 관련 법·정책·관행을 다루는 조사입니다.',finding:'USTR은 쟁점이 복잡하다는 이유로 조사 기간을 3개월 연장했습니다. 연장 효력일은 11월 3일이고 연방관보 발행일은 11월 10일입니다.',action:'공고상 행위 판정과 조치 여부의 결정 기한은 2027년 2월 28일입니다.',dockets:[],
+  investigation:[step('조사 개시','confirmed',vietnam,'2026-05-29'),step('조사 기간 연장','confirmed',vietnamExtension,'2026-11-03'),step('행위 판정','unknown',null)],
+  measures:[step('조치안','unknown',null),step('최종 조치','unknown',null)],
+  events:[event('2026-05-29','조사 개시·의견 도켓 공개',vietnam),event('2026-11-03','조사 연장 효력',vietnamExtension),event('2026-11-10','조사 연장 공고 발행',vietnamExtension)],
+  deadlines:[{date:'2027-02-28',label:'행위 판정·조치 여부 결정 기한',source:vietnamExtension}],
+  documents:[doc('개시 공고·의견 도켓',vietnam,'2026-05-29'),doc('2026-22868 · 조사 연장 결정',vietnamExtension,'2026-11-10')],limits:['공고가 정한 결정 기한 이후에는 후속 판정과 조치 여부를 확인해야 합니다.']},
  {id:'china-phase-one',title:'중국 1단계 무역합의 이행',economies:'중국',sectors:['합의 이행','시장 접근','지식재산권'],group:'tracking',status:'공청회 기록 · 최신 결과 재확인 필요',updated:'2025-12-16',initiated:'2025-10-24',url:phase,
   aliases:['Phase One','트럼프 1기 합의'],checkedOn:INDEX_CHECKED_ON,
   summary:'2020년 1월 서명한 미·중 1단계 무역합의 약속의 중국 이행 여부를 조사하는 사건입니다.',finding:'공식 조사 목록은 2025-10-24 개시, 개별 페이지는 10월 28일 개시 공고와 12월 공청회 기록을 제공합니다.',action:'현재 확인한 사건 페이지에 근거한 이력입니다. 최근 결과는 재확인이 필요합니다.',dockets:[],
   investigation:[step('조사 개시','confirmed',INDEX_URL,'2025-10-24'),step('공청회 기록','confirmed',phase,'2025-12-16'),step('최신 행위 판정','unknown',null)],measures:[step('후속 조치','unknown',null)],events:[event('2025-10-24','조사 개시 · 공고 게시 10월 28일',phase),event('2025-12-16','공청회 기록',phase)],deadlines:[],documents:[doc('2020년 미·중 1단계 무역합의 원문',phaseAgreement,'2020-01-15'),doc('개시 공고·공청회 기록',phase,'2025-12-16')],limits:['오래된 개시·공청회 기록을 현재 조사 진행 확정으로 소개하지 않습니다.']},
  {id:'forced-labor-import-ban',title:'강제노동 상품 수입금지 제도',economies:'한국·중국·EU 등 60개 경제체',sectors:['강제노동','공급망','섬유','제조업'],group:'action',status:'조치 공고·발효 확인',updated:'2026-07-28',initiated:'2026-03-12',url:forced,
-  summary:'각 경제체가 강제노동 생산품의 수입금지를 도입하고 효과적으로 집행하는지에 관한 사건군입니다.',finding:'60개 조사에 대한 행위 판정과 조치 공고를 확인했습니다.',action:'공고는 2026-07-24 미국 동부시간 통관 적용을 규정합니다. 국가별 조건·면제·수송 중 예외는 원문 확인 대상입니다.',dockets:['USTR-2026-0265','USTR-2026-0266'],
-  investigation:[step('조사 개시','confirmed',forced,'2026-03-12'),step('행위 판정','confirmed',forcedAction,'2026-06-02')],measures:[step('조치 공고','confirmed',forcedAction,'2026-07-28'),step('통관 적용일','confirmed',forcedAction,'2026-07-24')],events:[event('2026-03-12','60개 조사 개시',forced),event('2026-06-02','행위 판정·조치안',forced),event('2026-07-28','조치 공고 · 적용일 7월 24일과 구분',forcedAction)],deadlines:[],documents:[doc('공식 사건 목록',forced,'2026-07-28'),doc('2026-15181 · 조치·적용일·국가별 부속서',forcedAction,'2026-07-28')],limits:['UFLPA나 CBP의 개별 화물 억류 판정과 다른 USTR 301조 사건입니다.','발행일·발효일·면제·국가별 세율을 분리해야 합니다.']},
+  summary:'각 경제체가 강제노동 생산품의 수입금지를 도입하고 효과적으로 집행하는지에 관한 사건군입니다.',finding:'60개 조사에 대한 행위 판정과 조치 공고를 확인했습니다.',action:'2026-07-28 공고의 국가별 적용 방식은 추가관세 또는 MFN 세율과의 차액입니다. 통관 적용일은 2026-07-24 미국 동부시간이며, 부속서 품목과 특정 수송 중 화물에는 예외가 있습니다.',dockets:['USTR-2026-0265','USTR-2026-0266'],
+  investigation:[step('조사 개시','confirmed',forced,'2026-03-12'),step('행위 판정','confirmed',forcedAction,'2026-06-02')],measures:[step('조치 공고','confirmed',forcedAction,'2026-07-28'),step('통관 적용일','confirmed',forcedAction,forcedLaborEffective)],events:[event('2026-03-12','60개 조사 개시',forced),event('2026-06-02','행위 판정·조치안',forced),event('2026-07-28','조치 공고 · 적용일 7월 24일과 구분',forcedAction)],
+  countries:forcedLaborCountries,countryContext:'7월 28일 공고 기준 · 경제체별 적용 방식과 품목 예외',checkedOn:'2026-12-04',tariffSource:forcedAction,
+  deadlines:[],documents:[doc('공식 사건 목록',forced,'2026-07-28'),doc('2026-15181 · 조치·적용일·국가별 부속서',forcedAction,'2026-07-28')],limits:['UFLPA에 따른 개별 화물 억류 여부는 CBP 자료에서 확인합니다.','발행일, 통관 적용일, 품목 예외와 후속 변경은 각각 원문을 확인하세요.']},
  {id:'china-semiconductors',title:'중국 반도체 산업 지배 전략',economies:'중국',sectors:['반도체','자동차','전력','방산'],group:'action',status:'조치 결정 · 후속 세율 발표 예정',updated:'2025-12-29',initiated:'2024-12-23',url:semis,
   summary:'중국의 반도체 산업 지배 전략과 관련된 비시장 관행 및 미국 산업 영향을 조사한 사건입니다.',finding:'행위 판정과 조치 공고를 확인했습니다.',action:'이 사건 조치는 2025-12-23 발효로 공고됐습니다. 2027-06-23 이후 세율 변경과 사전 발표가 예정돼 있으며 다른 반도체 관세와 구분합니다.',dockets:['USTR-2024-0024'],
   investigation:[step('조사 개시','confirmed',semis,'2024-12-23'),step('공청회','confirmed',semis,'2025-03-11'),step('행위 판정','confirmed',semisAction,'2025-12-29')],measures:[step('조치 공고','confirmed',semisAction,'2025-12-29'),step('조치 발효일','confirmed',semisAction,'2025-12-23'),step('후속 세율 변경','scheduled',semisAction,'2027-06-23')],events:[event('2024-12-23','조사 개시',semis),event('2025-12-29','조치 공고',semisAction)],deadlines:[{date:'2027-06-23',label:'공고상 후속 세율 변경 예정 · 변경 최소 30일 전 발표 확인 필요',source:semisAction}],documents:[doc('공식 사건 목록',semis,'2025-12-29'),doc('2025-23912 · 조치·발효·후속 일정',semisAction,'2025-12-29')],limits:['이 사건의 최초 세율만으로 중국산 반도체의 총 관세가 0%라고 판단하지 않습니다.']},
@@ -103,8 +106,10 @@ export const INVESTIGATIONS=[
   summary:'니카라과의 노동권·인권·법치 관련 관행을 다루는 조사입니다.',finding:'조치 결정 및 시행 공고를 확인했습니다.',action:'2026-01-01 시행 및 이후 연도별 변경 일정이 공고됐습니다. CAFTA-DR 원산지 기준을 충족하지 않는 대상 제품 범위를 확인해야 합니다.',dockets:[],
   investigation:[step('조사 개시','confirmed',nicaragua,'2024-12-10'),step('판정·조치 의견수렴','confirmed',nicaragua,'2025-10-23')],measures:[step('시행 공고','confirmed',nicAction,'2025-12-29'),step('시행일','confirmed',nicAction,'2026-01-01'),step('다음 연도 변경','scheduled',nicAction,'2027-01-01')],events:[event('2024-12-10','조사 개시',nicaragua),event('2025-12-29','시행 공고',nicAction)],deadlines:[{date:'2027-01-01',label:'공고된 단계적 세율 변경 예정 · 최신 변경 여부 확인 필요',source:nicAction}],documents:[doc('공식 사건 목록',nicaragua,'2025-12-29'),doc('2025-23892 · 시행·단계별 일정',nicAction,'2025-12-29')],limits:['국가 전체의 모든 제품에 같은 관세를 부여하지 않습니다.']},
  {id:'china-maritime',title:'중국 해운·물류·조선 지배 전략',economies:'중국',sectors:['조선','해운','물류','항만장비'],group:'suspended',status:'조치 추가 유예',updated:'2026-11-10',initiated:'2024-04-17',url:ships,
-  summary:'중국의 해운·물류·조선 산업 지배 전략과 관련된 법·정책·관행을 조사한 사건입니다.',finding:'행위 판정 이후 조치와 변경·유예 공고가 이어졌습니다.',action:'공고는 2026-11-09부터 2027-01-09 오후 11:59 미국 동부시간까지 추가 유예를 규정합니다. 만료 이후 상태는 후속 공고로 확인해야 합니다.',dockets:[],
-  investigation:[step('조사 개시','confirmed',ships,'2024-04-17'),step('행위 판정','confirmed',ships,'2025-01-16')],measures:[step('조치 결정','confirmed',ships,'2025-04-17'),step('추가 유예','suspended',shipsSuspend,'2026-11-09'),step('유예 이후 상태','unknown',null)],events:[event('2024-04-17','조사 개시',ships),event('2025-01-16','행위 판정·보고서',ships),event('2026-11-10','추가 유예 공고 · 적용일 11월 9일',shipsSuspend)],deadlines:[{date:'2027-01-09',label:'추가 유예 마지막 날 · 23:59 미국 동부시간까지 · 재개·연장은 별도 확인',source:shipsSuspend}],documents:[doc('공식 사건 목록',ships,'2026-11-06'),doc('2026-22867 · 추가 유예 공고',shipsSuspend,'2026-11-10')],limits:['유예는 조사 판정의 취소나 영구 폐지가 아닙니다.']},
+  summary:'중국의 해운·물류·조선 산업 지배 전략과 관련된 법·정책·관행을 조사한 사건입니다.',finding:'행위 판정 이후 조치와 변경·유예 공고가 이어졌습니다.',action:'공고는 2026-11-09부터 2027-01-09 오후 11:59 미국 동부시간까지 추가 유예를 규정합니다. 만료 이후 상태는 후속 공고로 확인해야 합니다.',dockets:['USTR-2026-0694'],
+  investigation:[step('조사 개시','confirmed',ships,'2024-04-17'),step('행위 판정','confirmed',ships,'2025-01-16')],measures:[step('조치 결정','confirmed',ships,'2025-04-17'),step('추가 유예','suspended',shipsSuspend,'2026-11-09'),step('유예 이후 상태','unknown',null)],events:[event('2024-04-17','조사 개시',ships),event('2025-01-16','행위 판정·보고서',ships),event('2026-10-26','추가 유예 제안·의견수렴 공고',shipsSuspensionProposal),event('2026-11-10','추가 유예 공고 · 적용일 11월 9일',shipsSuspend)],
+  deadlines:[{date:'2026-10-30',label:'추가 유예안 의견 제출 기한 · 17:00 미국 동부시간',source:shipsSuspensionProposal},{date:'2027-01-09',label:'추가 유예 마지막 날 · 23:59 미국 동부시간까지 · 재개·연장은 별도 확인',source:shipsSuspend}],
+  documents:[doc('공식 사건 목록',ships,'2026-11-06'),doc('2026-21755 · 추가 유예안 의견수렴',shipsSuspensionProposal,'2026-10-26'),doc('2026-22867 · 추가 유예 공고',shipsSuspend,'2026-11-10')],limits:['유예는 조사 판정의 취소나 영구 폐지가 아닙니다.']},
 ];
 // History is a coverage bucket, never a declaration that an action has ended.
 // Null dates for petitions are deliberate: presence in the index is not initiation.
@@ -290,7 +295,7 @@ export function matchesPeriod({ initiated }, period) {
 const normalize=value=>String(value??'').normalize('NFKC').toLocaleLowerCase();
 export function matchesQuery(c,query=''){
  const terms=normalize(query).split(/[\s,，]+/).filter(Boolean);
- const fields=[c.id,c.title,c.economies,c.summary,c.status,c.finding,c.action,...c.sectors,...c.dockets,...(c.aliases||[]),...(c.countries||[]).flatMap(({name,state,date,filing})=>[name,state,date,filing?.number])];
+ const fields=[c.id,c.title,c.economies,c.summary,c.status,c.finding,c.action,...c.sectors,...c.dockets,...(c.aliases||[]),...(c.countries||[]).flatMap(({name,state,date,filing})=>[name,state,date,filing?.number,filing?.commentDocket,filing?.hearingDocket,filing?.proposal,filing?.alternative])];
  const history = [
    c.initiated,
    ...c.events.flatMap(({ date, label }) => [date, label]),

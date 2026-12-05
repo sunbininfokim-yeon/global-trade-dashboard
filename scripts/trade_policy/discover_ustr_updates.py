@@ -8,13 +8,14 @@ import subprocess
 import sys
 import tempfile
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
+from urllib.parse import unquote, urlencode, urljoin, urlsplit, urlunsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[2]
 CATALOG = ROOT / 'New for anti/policy-investigations/catalog.mjs'
@@ -24,6 +25,11 @@ REFERENCE_HOSTS = USTR_HOSTS | {
     'public-inspection.federalregister.gov', 'www.regulations.gov', 'comments.ustr.gov',
 }
 DOCKET = re.compile(r'\bUSTR[-–—]\d{4}[-–—]\d{4}\b', re.I)
+FR_NUMBER = re.compile(r'\b\d{4}-\d{5}\b')
+FR_HOST = 'www.federalregister.gov'
+FR_API = f'https://{FR_HOST}/api/v1/documents.json'
+FR_FIELDS = ('title', 'abstract', 'action', 'document_number', 'publication_date',
+             'dates', 'docket_ids', 'html_url', 'correction_of')
 ATTACHMENT = re.compile(r'^(?:exhibits?|attachment(?:s)?)(?:\s|$)', re.I)
 BODY_LIMIT = 2_500_000
 VOID_TAGS = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'}
@@ -156,17 +162,20 @@ def extract(html, url, index=False):
     return result
 
 
-class UstrRedirects(HTTPRedirectHandler):
+class OfficialRedirects(HTTPRedirectHandler):
+    def __init__(self, hosts):
+        self.hosts = hosts
+
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         url = urlsplit(newurl)
-        if url.scheme != 'https' or url.netloc.lower() not in USTR_HOSTS or url.path.lower().endswith('.pdf'):
-            raise ValueError('Unexpected redirect away from a USTR HTML page')
+        if url.scheme != 'https' or url.netloc.lower() not in self.hosts or url.path.lower().endswith('.pdf'):
+            raise ValueError('Unexpected redirect away from the official source')
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 class SourceBlocked(RuntimeError):
-    def __init__(self, status, retry_after=None):
-        super().__init__(f'USTR HTTP {status}')
+    def __init__(self, status, retry_after=None, source='USTR'):
+        super().__init__(f'{source} HTTP {status}')
         self.retry_after = retry_after or ''
 
 
@@ -179,29 +188,32 @@ def cooldown(retry_after, now):
         return earliest
 
 
-class UstrClient:
-    def __init__(self):
-        self.opener = build_opener(UstrRedirects())
+class OfficialClient:
+    def __init__(self, source, hosts, content_type):
+        self.source = source
+        self.hosts = hosts
+        self.content_type = content_type
+        self.opener = build_opener(OfficialRedirects(hosts))
         self.next_request = 0
 
     def __call__(self, url):
         target = urlsplit(url)
-        if target.scheme != 'https' or target.netloc.lower() not in USTR_HOSTS:
-            raise ValueError('Expected a USTR HTML source')
+        if target.scheme != 'https' or target.netloc.lower() not in self.hosts:
+            raise ValueError(f'Expected the configured {self.source} source')
         time.sleep(max(0, self.next_request - time.monotonic()))
         self.next_request = time.monotonic() + 1.5
-        request = Request(url, headers={'Accept': 'text/html', 'User-Agent': 'ChokeMonitor-USTR-Review/1.0'})
+        request = Request(url, headers={'Accept': self.content_type, 'User-Agent': 'ChokeMonitor-USTR-Review/1.0'})
         try:
             with self.opener.open(request, timeout=15) as response:
-                if response.headers.get_content_type() != 'text/html':
-                    raise ValueError('Expected HTML from USTR')
+                if response.headers.get_content_type() != self.content_type:
+                    raise ValueError(f'Expected {self.content_type} from {self.source}')
                 content = response.read(BODY_LIMIT + 1)
                 if len(content) > BODY_LIMIT:
-                    raise ValueError('USTR HTML page exceeds the size limit')
+                    raise ValueError(f'{self.source} response exceeds the size limit')
                 return content.decode(response.headers.get_content_charset() or 'utf-8')
         except HTTPError as error:
             if error.code in {403, 429}:
-                raise SourceBlocked(error.code, error.headers.get('Retry-After')) from error
+                raise SourceBlocked(error.code, error.headers.get('Retry-After'), self.source) from error
             raise
 
 
@@ -281,6 +293,123 @@ def blocked(state, error, now, errors, checked, key):
     return state, {'checked': checked, 'errors': errors}
 
 
+def federal_register_rows(fetch, start, end):
+    parameters = [
+        ('conditions[agencies][]', 'trade-representative-office-of-united-states'),
+        ('conditions[publication_date][gte]', start.isoformat()),
+        ('conditions[publication_date][lte]', end.isoformat()),
+        ('per_page', 100),
+        ('order', 'oldest'),
+        *(('fields[]', field) for field in FR_FIELDS),
+    ]
+    rows = {}
+    expected_count = None
+    for page in range(1, 31):
+        listing = json.loads(fetch(f'{FR_API}?{urlencode([*parameters, ("page", page)])}'))
+        if not isinstance(listing, dict):
+            raise ValueError('Expected a Federal Register response object')
+        count, pages, results = listing.get('count'), listing.get('total_pages'), listing.get('results')
+        if (not isinstance(count, int) or not isinstance(pages, int)
+                or not isinstance(results, list) or pages > 30 or count < 0 or pages < 0):
+            raise ValueError('Unexpected Federal Register pagination')
+        if expected_count is not None and count != expected_count:
+            raise ValueError('Federal Register result count changed during pagination')
+        expected_count = count
+        for raw in results:
+            if not isinstance(raw, dict):
+                raise ValueError('Invalid Federal Register record')
+            strings = ('document_number', 'publication_date', 'title', 'html_url')
+            dockets = raw.get('docket_ids') or []
+            if (any(not isinstance(raw.get(field), str) for field in strings)
+                    or not isinstance(dockets, list) or not all(isinstance(value, str) for value in dockets)):
+                raise ValueError('Invalid Federal Register record fields')
+            number = raw['document_number']
+            published = date.fromisoformat(raw['publication_date'])
+            if (not FR_NUMBER.fullmatch(number) or number in rows or not start <= published <= end
+                    or not raw.get('title') or not raw.get('html_url')
+                    or link_url(raw['html_url'], FR_API) != raw['html_url']
+                    or urlsplit(raw['html_url']).hostname != FR_HOST
+                    or document_key(raw['html_url']) != f'fr:{number}'):
+                raise ValueError('Unexpected Federal Register record identity')
+            rows[number] = {field: raw.get(field) for field in FR_FIELDS}
+        if page >= pages:
+            if len(rows) != expected_count:
+                raise ValueError('Incomplete Federal Register result set')
+            return rows
+    raise ValueError('Federal Register page limit exceeded')
+
+
+def federal_register_candidates(catalog, records):
+    by_document, by_docket = {}, {}
+    for case in catalog:
+        for url in case['links']:
+            by_document.setdefault(document_key(url), set()).add(case['id'])
+        for docket in case.get('dockets', []):
+            by_docket.setdefault(docket, set()).add(case['id'])
+    output = []
+    for number, item in records.items():
+        row = item['record']
+        title = row['title']
+        header = f"{title} {row.get('action') or ''}"
+        description = f"{header} {row.get('abstract') or ''}"
+        docket_text = ' '.join(row.get('docket_ids') or [])
+        dockets = {docket.upper().replace('–', '-').replace('—', '-') for docket in DOCKET.findall(docket_text)}
+        related = FR_NUMBER.findall(json.dumps(row.get('correction_of') or '') + ' ' + description)
+        known = by_document.get(f'fr:{number}', set())
+        case_ids = set(known)
+        for docket in dockets:
+            case_ids.update(by_docket.get(docket, ()))
+        for reference in related:
+            case_ids.update(by_document.get(f'fr:{reference}', ()))
+        if not case_ids and not re.search(r'\bsection\s+301\b|(?:correction|correcting).*harmonized tariff schedule',
+                                          description, re.I):
+            continue
+        if not known or item['change'] == 'changed':
+            kind = 'notice'
+            if row.get('correction_of') or re.search(r'\bcorrect(?:ion|ions|ing|ed)\b', header, re.I):
+                kind = 'correction'
+            elif ('dates' in item.get('changed_fields', []) or
+                  re.search(r'\bextension\b|\bextend(?:s|ed|ing)?\b|\bdeadline\b|\b(?:reschedul|postpon)\w*', header, re.I)):
+                kind = 'schedule_or_extension'
+            output.append({**row, 'change': item['change'], 'kind': kind, 'dockets': sorted(dockets),
+                           'case_ids': sorted(case_ids), 'in_reviewed_catalog': bool(known),
+                           'changed_fields': item.get('changed_fields', []),
+                           'review_status': 'needs_review'})
+    return sorted(output, key=lambda row: (row['publication_date'], row['document_number']), reverse=True)
+
+
+def discover_federal_register(state, fetch, now):
+    state.setdefault('federal_register', {})
+    checkpoint = state['federal_register']
+    pending_until = checkpoint.get('blocked_until')
+    if pending_until and datetime.fromisoformat(pending_until) > now:
+        return {'checked': [], 'errors': {'federal_register': f'Source cooldown until {pending_until}'}}
+    end = now.astimezone(ZoneInfo('America/New_York')).date()
+    previous = checkpoint.get('through')
+    start = min(date.fromisoformat(previous), end) - timedelta(days=14) if previous else end - timedelta(days=45)
+    checkpoint['last_attempt'] = now.isoformat()
+    try:
+        current = federal_register_rows(fetch, start, end)
+    except SourceBlocked as error:
+        checkpoint['blocked_until'] = cooldown(error.retry_after, now).isoformat()
+        return {'checked': [], 'errors': {'federal_register': str(error)}}
+    except (OSError, ValueError) as error:
+        return {'checked': [], 'errors': {'federal_register': str(error)}}
+    existing = checkpoint.get('records', {})
+    # Observations outside the look-back window are retained without calling them missing.
+    observations = update_observations(
+        {key: existing[key] for key in current if key in existing} if previous else None, current,
+    )
+    for number, observation in observations.items():
+        if number in existing and observation['change'] == 'changed':
+            old = existing[number]
+            changed = {key for key, value in observation['record'].items() if old['record'].get(key) != value}
+            observation['changed_fields'] = sorted(set(old.get('changed_fields', [])) | changed)
+    checkpoint.update({'through': end.isoformat(), 'records': {**existing, **observations}})
+    checkpoint.pop('blocked_until', None)
+    return {'checked': ['federal_register'], 'errors': {}}
+
+
 def build_report(catalog, state, outcome):
     by_id = {case['id']: case for case in catalog}
     index_candidates = [row for row in state.get('index', {}).values()
@@ -298,17 +427,21 @@ def build_report(catalog, state, outcome):
             if row['change'] in {'changed', 'missing'} or key not in known_links
         ]
         cases[case_id] = {'title': case['title'], 'documents': documents}
+    fr = state.get('federal_register', {})
     return {'schema_version': 1, 'checked_at': state['last_attempt'], **outcome,
-            'blocked_until': state.get('blocked_until'), 'index_candidates': index_candidates, 'cases': cases}
+            'blocked_until': state.get('blocked_until'), 'index_candidates': index_candidates, 'cases': cases,
+            'federal_register': {'through': fr.get('through'), 'blocked_until': fr.get('blocked_until'),
+                                 'candidates': federal_register_candidates(catalog, fr.get('records', {}))}}
 
 
 def load_catalog():
     code = """
       import { INVESTIGATIONS, INDEX_URL } from './New for anti/policy-investigations/catalog.mjs';
       const cases = INVESTIGATIONS.map(c => ({ id: c.id, title: c.title, url: c.url, group: c.group,
+        dockets: [...c.dockets, ...(c.countries || []).flatMap(x => [x.filing?.commentDocket, x.filing?.hearingDocket])].filter(Boolean),
         links: [...c.documents.map(d => d.url), ...c.events.map(e => e.source),
           ...c.investigation.map(s => s.source), ...c.measures.map(s => s.source),
-          ...c.deadlines.map(d => d.source), ...(c.countries || []).flatMap(x => [x.report, x.proposal])].filter(Boolean) }));
+          ...c.deadlines.map(d => d.source), ...(c.countries || []).flatMap(x => [x.report, x.proposal, x.filing?.url])].filter(Boolean) }));
       console.log(JSON.stringify({ cases, INDEX_URL }));
     """
     return json.loads(subprocess.check_output(['node', '--input-type=module', '-e', code], cwd=ROOT, text=True))
@@ -331,6 +464,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--state-dir', required=True, type=Path, help='Local directory for the checkpoint and review JSON')
     parser.add_argument('--include-history', action='store_true', help='Also check six older case groups')
+    parser.add_argument('--source', choices=('ustr', 'federal-register', 'all'), default='ustr',
+                        help='USTR links, Federal Register notice metadata, or both')
     args = parser.parse_args()
     out = args.state_dir.expanduser().resolve()
     if out == ROOT or ROOT in out.parents:
@@ -348,10 +483,20 @@ def main():
         state = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {'schema_version': 1}
         if state.get('schema_version') != 1:
             parser.error('Unsupported USTR checkpoint version')
-        if state.get('blocked_until') and datetime.fromisoformat(state['blocked_until']) > now:
-            parser.exit(2, f"Source cooldown until {state['blocked_until']}\n")
         catalog = load_catalog()
-        state, outcome = discover(catalog['cases'], catalog['INDEX_URL'], state, UstrClient(), args.include_history, now)
+        state['last_attempt'] = now.isoformat()
+        outcome = {'checked': [], 'errors': {}}
+        if args.source in ('ustr', 'all'):
+            blocked_until = state.get('blocked_until')
+            if blocked_until and datetime.fromisoformat(blocked_until) > now:
+                outcome['errors']['index'] = f'Source cooldown until {blocked_until}'
+            else:
+                state, outcome = discover(catalog['cases'], catalog['INDEX_URL'], state,
+                                          OfficialClient('USTR', USTR_HOSTS, 'text/html'), args.include_history, now)
+        if args.source in ('federal-register', 'all'):
+            fr = discover_federal_register(state, OfficialClient('Federal Register', {FR_HOST}, 'application/json'), now)
+            outcome['checked'].extend(fr['checked'])
+            outcome['errors'].update(fr['errors'])
         save_json(path, state)
         report = build_report(catalog['cases'], state, outcome)
         save_json(out / 'review.json', report)
@@ -359,6 +504,7 @@ def main():
             **outcome, 'report': str(out / 'review.json'),
             'index_candidates': len(report['index_candidates']),
             'document_candidates': sum(len(case['documents']) for case in report['cases'].values()),
+            'federal_register_candidates': len(report['federal_register']['candidates']),
         }, ensure_ascii=False))
         return 1 if outcome['errors'] else 0
 

@@ -121,7 +121,7 @@
 
   // Public-source USTR snapshot; list and detail links work without policy DB.
   let investigationsPromise = null;
-  const loadInvestigations = () => (investigationsPromise ||= import('/policy-investigations/view.mjs?v=4')
+  const loadInvestigations = () => (investigationsPromise ||= import('/policy-investigations/view.mjs?v=5')
     .then(async module => { await module.prepare(); return module; })
     .catch(err => { investigationsPromise = null; throw err; }));
 

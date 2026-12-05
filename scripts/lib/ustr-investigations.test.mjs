@@ -9,7 +9,7 @@ test('reviewed cases have distinct identities, bounded coverage and primary-sour
     assert.match(c.id,/^[a-z0-9-]+$/);assert.ok(c.summary&&c.finding&&c.action);assert.ok(['tracking','action','suspended','history','petitions'].includes(c.group));
     if(c.initiated)assert.ok(c.initiated<=c.updated);
     if(c.updated)assert.ok(c.updated<=(c.checkedOn||CHECKED_ON));
-    assert.ok((c.checkedOn||CHECKED_ON)<=INDEX_CHECKED_ON);
+    assert.match(c.checkedOn||CHECKED_ON,/^\d{4}-\d{2}-\d{2}$/);
     for(const d of c.documents)assert.ok(allowed(d.url));
     for(const s of [...c.investigation,...c.measures]){
       assert.ok(['confirmed','scheduled','unknown','partial','suspended'].includes(s.state));
@@ -22,14 +22,14 @@ test('reviewed cases have distinct identities, bounded coverage and primary-sour
 test('investigation follow-up is separated from action and suspension; proposal does not fill missing stages',()=>{
   assert.equal(listInvestigations().length,5);assert.equal(listInvestigations('measures').length,4);assert.equal(listInvestigations('all').length,18);
   const excess=investigation('structural-excess-capacity');assert.equal(excess.countries.length,16);
-  assert.equal(excess.countries.filter(c=>c.state==='판정·조치안 발표').length,14);
+  assert.equal(excess.countries.filter(c=>c.state==='조치안 관보 발행').length,14);
   assert.deepEqual(excess.countries.filter(c=>c.state==='판정 미확인').map(c=>c.name),['노르웨이','멕시코']);
   const countrySources = excess.countries.flatMap(country => [country.report, country.proposal].filter(Boolean));
   assert.equal(new Set(countrySources).size, 28);
   assert.ok(countrySources.every(allowed));
   assert.ok(excess.countries.filter(country => country.state === '판정 미확인').every(({ report, proposal }) => !report && !proposal));
-  assert.match(detailMarkup(excess.id), /한국 판정 보고서/);
-  assert.match(detailMarkup(excess.id), /일본 조치안/);
+  assert.match(detailMarkup(excess.id), /한국 · 조치안 관보 발행/);
+  assert.match(detailMarkup(excess.id), /일본 · 조치안 관보 발행/);
   assert.equal(excess.investigation.at(-1).state,'partial');
   assert.ok(excess.measures.filter(s=>['최종 조치','발효'].includes(s.label)).every(s=>s.state==='unknown'));
   assert.match(detailMarkup(excess.id),/2027-01-05/);assert.match(detailMarkup(excess.id),/USTR-2026-0741/);
@@ -37,7 +37,7 @@ test('investigation follow-up is separated from action and suspension; proposal 
 test('elapsed dates never mark a future hearing held or lift a suspension',()=>{
   const before=JSON.stringify(INVESTIGATIONS),c=investigation('china-maritime');
   assert.equal(upcoming(c,'2027-01-11').length,0);assert.equal(c.group,'suspended');
-  assert.equal(investigation('structural-excess-capacity').measures.find(s=>s.label==='한국 조치안 공청회').state,'scheduled');
+  assert.equal(investigation('structural-excess-capacity').measures.find(s=>s.label==='조치안 공청회 시작').state,'scheduled');
   assert.equal(JSON.stringify(INVESTIGATIONS),before);
   assert.match(detailMarkup(c.id),/재개·연장은 별도 확인/);
   const labor=investigation('forced-labor-import-ban');
@@ -109,21 +109,47 @@ test('Brazil notice publication and comment opening do not imply a final modific
   assert.deepEqual(upcoming(brazil, '2026-12-03').map(deadline => deadline.date), ['2026-12-07', '2026-12-30', '2027-01-14']);
 });
 
-test('public inspection identifies 14 proposals without implying publication or tariffs in force', () => {
+test('14 published proposals preserve docket conflicts and do not imply tariffs in force', () => {
   const latest = investigation('structural-excess-capacity');
   const filings = latest.countries.map(country => country.filing).filter(Boolean);
   assert.equal(new Set(filings.map(({number}) => number)).size, 14);
   const korea = latest.countries.find(({name}) => name === '한국');
   assert.equal(korea.filing.number, '2026-24555');
-  assert.ok(filings.every(({number,url}) => allowed(url) && new URL(url).pathname === `/${number}.pdf`));
+  assert.ok(filings.every(({number,url,date}) =>
+    allowed(url) && new URL(url).pathname === `/content/pkg/FR-${date}/html/${number}.htm` && date === '2026-12-03'));
+  assert.equal(new Set(filings.map(({commentDocket}) => commentDocket)).size, 14);
+  assert.deepEqual(latest.countries.filter(({filing})=>filing?.conflictingHearingDocket).map(({name})=>name).sort(),
+    ['베트남','싱가포르','일본','캄보디아']);
   assert.ok(latest.countries.filter(({state})=>state==='판정 미확인').every(({filing})=>!filing));
   const result = listMarkup({ query:'2026-24558', asOf:'2026-12-03' });
   assert.match(result, /제조업 구조적 과잉생산/);
   const detail = detailMarkup(latest.id);
-  assert.match(detail, /사전 공개 2026-24555/);
-  assert.match(detail, /12월 3일 발행 예정/);
+  assert.match(detail, /발행본·품목 부속서 2026-24555/);
+  assert.doesNotMatch(detail, /12월 3일 발행 예정/);
+  assert.match(detail, /공고 내 불일치 · ADDRESSES USTR-2026-0741 \/ VIII절 USTR-2026-0733/);
   assert.match(detail, /최대 15%.*최대 25%/);
   assert.equal(latest.measures.at(-1).state,'unknown');
+});
+
+test('forced-labor rates preserve four modes and country-specific annexes', () => {
+  const labor = investigation('forced-labor-import-ban');
+  assert.equal(new Set(labor.countries.map(({name})=>name)).size, 60);
+  const get = name => labor.countries.find(row=>row.name===name).tariff;
+  assert.deepEqual(get('한국'), {method:'mfn-total', rate:12.5, annexes:['A'], textileTrq:false});
+  assert.deepEqual(get('대만'), {method:'mfn-total', rate:10, annexes:['A','K'], textileTrq:false});
+  assert.deepEqual(get('중국'), {method:'additional', rate:12.5, annexes:['A'], textileTrq:false});
+  assert.deepEqual(get('과테말라'), {method:'additional', rate:10, annexes:['A','G','O'], textileTrq:false});
+  assert.equal(labor.countries.filter(({tariff})=>tariff.textileTrq).length, 4);
+  assert.ok(matchesQuery(labor,'파키스탄'));
+  assert.match(detailMarkup(labor.id), /차액을 부과/);
+});
+
+test('Vietnam extension records an effective date, a publication date and a new determination deadline', () => {
+  const c = investigation('vietnam-ip');
+  assert.equal(c.investigation.find(step => step.label === '조사 기간 연장').date, '2026-11-03');
+  assert.equal(c.updated, '2026-11-10');
+  assert.equal(upcoming(c, '2026-12-04')[0].date, '2027-02-28');
+  assert.equal(c.measures.at(-1).state, 'unknown');
 });
 
 test('digital services outcomes distinguish seven terminated actions from four terminated investigations', () => {

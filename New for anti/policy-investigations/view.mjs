@@ -1,4 +1,4 @@
-import {CHECKED_ON,INDEX_CHECKED_ON,INDEX_URL,INVESTIGATIONS,INITIATION_PERIODS,listInvestigations,investigation,relatedInvestigations,upcoming,easternCalendarDay,matchesQuery,matchesPeriod} from './catalog.mjs?v=4';
+import {CHECKED_ON,INDEX_CHECKED_ON,INDEX_URL,INVESTIGATIONS,INITIATION_PERIODS,listInvestigations,investigation,relatedInvestigations,upcoming,easternCalendarDay,matchesQuery,matchesPeriod} from './catalog.mjs?v=5';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link=(url,label)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`;
 const labels={confirmed:'확인',scheduled:'예정',unknown:'근거 미확인',partial:'일부 확인',suspended:'유예'};
@@ -7,7 +7,7 @@ let stylePromise;
 const listState={filter:'tracking',period:'all',query:'',page:1};
 export function prepare(){
   return stylePromise ||= new Promise((resolve,reject)=>{
-    const el=document.createElement('link');el.rel='stylesheet';el.href=new URL('./style.css?v=3',import.meta.url).href;
+    const el=document.createElement('link');el.rel='stylesheet';el.href=new URL('./style.css?v=4',import.meta.url).href;
     el.onload=resolve;el.onerror=()=>{el.remove();stylePromise=null;reject(new Error('통상조사 스타일을 불러오지 못했습니다.'));};document.head.appendChild(el);
   });
 }
@@ -37,7 +37,57 @@ function scheduleItems(dates, asOf) {
 
 function countriesMarkup(c) {
   if (!c.countries?.length) return '';
+  if (c.tariffSource || c.countries.some(country => country.filing)) {
+    const query = new Set(listState.query.normalize('NFKC').toLowerCase().split(/[\s,]+/));
+    const selected = c.countries.find(({name, filing}) =>
+      [name, filing?.number, filing?.commentDocket].some(term => term && query.has(term.toLowerCase())),
+    )?.name || '한국';
+    return `<section class="ui-section ui-country-choice"><h3>경제체별 조사·조치 현황</h3>
+      <p class="ui-muted">${esc(c.countryContext)}</p>
+      <label class="ui-period">경제체 선택 <select data-ui-country>${c.countries.map(({name}) =>
+        `<option value="${esc(name)}"${name === selected ? ' selected' : ''}>${esc(name)}</option>`).join('')}</select></label>
+      ${c.countries.map(country => countryDetail(country, c.tariffSource, selected)).join('')}
+    </section>`;
+  }
   return `<section class="ui-section"><h3>경제체별 조사·조치 현황</h3><p class="ui-muted">${esc(c.countryContext)}</p><div class="ui-country-grid">${c.countries.map(({ name, state, date, source, report, proposal, filing }) => `<div><b>${esc(name)}</b><span>${esc(state)}${date ? ` · <time datetime="${esc(date)}">${esc(date)}</time>` : ''}</span><div class="ui-country-sources">${report ? link(report,`${name} 판정 보고서`) : ''}${proposal ? link(proposal,`${name} 조치안`) : ''}${filing ? link(filing.url,`사전 공개 ${filing.number}`) : ''}${source ? link(source,`${name} 종료 공고`) : ''}</div></div>`).join('')}</div></section>`;
+}
+
+function countryDetail(country, tariffSource, selected) {
+  const {name, state, date, report, proposal, filing, tariff} = country;
+  const field = (label,value) => `<div><dt>${esc(label)}</dt><dd>${value}</dd></div>`;
+  const time = (value) => `<time datetime="${esc(value)}">${esc(value)}</time>`;
+  let fields = '';
+  let sources = '';
+  if (filing) {
+    const {schedule, commentDocket, hearingDocket, conflictingHearingDocket} = filing;
+    const hearing = conflictingHearingDocket
+      ? `공고 내 불일치 · ADDRESSES ${esc(hearingDocket)} / VIII절 ${esc(conflictingHearingDocket)}. 신청 전 USTR 포털 확인`
+      : esc(hearingDocket);
+    fields = field('관보 발행일', time(filing.date)) +
+      field('제안 세율과 방식', esc(filing.proposal)) +
+      field('대안·조정 조건', esc(filing.alternative)) +
+      field('품목 예외', esc(filing.exemptions)) +
+      field('서면 의견 마감', `${time(schedule.commentsBy)} · ${esc(commentDocket)}`) +
+      field('공청회 신청 마감', `${time(schedule.hearingRequestsBy)} · ${hearing}`) +
+      field('공청회 시작 예정', `${time(schedule.hearingStarts)} · 오전 10시 미국 동부시간`) +
+      field('최종 조치 · 발효일', '미확인');
+    sources = [
+      link(filing.url, `발행본·품목 부속서 ${filing.number}`), link(report, '판정 보고서'),
+      link(proposal, 'USTR 조치안'), link('https://comments.ustr.gov/s/', 'USTR 의견 제출 포털'),
+    ].join(' · ');
+  } else if (tariff) {
+    const formula = tariff.method === 'mfn-total'
+      ? `MFN 세율이 ${tariff.rate}% 미만이면 차액을 부과하고, 그 이상이면 이 조치의 추가관세는 0%입니다.`
+      : `예외에 해당하지 않는 물품에 이 조치의 ${tariff.rate}%를 추가합니다.`;
+    fields = field('통관 적용일', `${time(date)} · 오전 12시 1분 미국 동부시간`) +
+      field('세율 적용 방식', esc(formula)) +
+      field('품목 예외', `부속서 I · 부속서 II Part ${esc(tariff.annexes.join('·'))}`) +
+      (tariff.textileTrq ? field('섬유·의류 TRQ', '7월 공고에 후속 도입 방침 명시 · 별도 시행 공고 확인') : '');
+    sources = link(tariffSource, '발행본·품목 부속서 2026-15181');
+  } else {
+    fields = field('조치안 · 일정', '14개 경제체 발표에 포함되지 않음');
+  }
+  return `<div class="ui-country-panel" data-ui-country-panel="${esc(name)}"${name === selected ? '' : ' hidden'}><h4>${esc(name)} · ${esc(state)}</h4><dl>${fields}</dl>${sources ? `<p>${sources}</p>` : ''}</div>`;
 }
 
 export function detailMarkup(id, { asOf = easternCalendarDay() } = {}){
@@ -85,6 +135,12 @@ export function mount(root,{id,navigate}={}){
   root.addEventListener('input',event=>{const el=event.target;if(!el.hasAttribute('data-ui-search'))return;state.query=el.value.slice(0,120);state.page=1;const cursor=el.selectionStart;root.innerHTML=listMarkup(state);const input=root.querySelector('[data-ui-search]');input?.focus({preventScroll:true});if(cursor!=null)try{input.setSelectionRange(cursor,cursor);}catch{}},{signal:controller.signal});
   root.addEventListener('change', event => {
     const select = event.target;
+    if (select.hasAttribute('data-ui-country')) {
+      for (const panel of root.querySelectorAll('[data-ui-country-panel]')) {
+        panel.hidden = panel.dataset.uiCountryPanel !== select.value;
+      }
+      return;
+    }
     if (!select.hasAttribute('data-ui-period')) return;
     state.period = select.value;
     state.page = 1;
