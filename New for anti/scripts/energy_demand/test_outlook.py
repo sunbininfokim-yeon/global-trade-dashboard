@@ -1,0 +1,97 @@
+import json
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+
+from build import month_index, month_name, predict, preferred
+from global_outlook import comparison_history, total_period
+from market_sources import parse_ember
+from sources import parse_kogas
+from weekly import weekly
+
+
+class OutlookTest(unittest.TestCase):
+    def test_replay_obeys_release_lag(self):
+        years = {month_name(month_index("2020-01") + i): 100_000 for i in range(41)}
+        # This unusually high value is unavailable to a 12-month comparison if the
+        # historical source were to publish it later than the chosen issue.
+        years["2022-01"] = 1_000_000
+        point = predict(years, [], "2022-02", "2023-01", None, "power_lng")
+        self.assertEqual(point["last_year"][0], 100_000)
+        point = predict(years, [], "2022-04", "2023-01", None, "power_lng")
+        self.assertEqual(point["last_year"][0], 1_000_000)
+
+    def test_weather_has_to_improve_both_time_blocks(self):
+        def row(air, sst):
+            return {"errors": {"air": air, "air_sst": sst, "last_year": 12, "seasonal_mean": 10}}
+
+        recent_failure = [row(2, 1)] * 12 + [row(11, 12)] * 12
+        self.assertEqual(preferred(recent_failure, ("air", "air_sst")), "seasonal_mean")
+        self.assertEqual(preferred([row(8, 9)] * 24, ("air", "air_sst")), "air")
+        self.assertEqual(preferred([row(8, 2)] * 24, ("air", "air_sst")), "air_sst")
+
+    def test_kogas_omits_partial_months(self):
+        rows = ["년도,월,지역본부,도시가스 공급량"]
+        for region in ("서울", "인천", "경기", "강원", "대전.충청", "전북", "광주.전남", "대구.경북", "부산.경남"):
+            rows.append(f'2026,01,{region},"1,200"')
+        rows.append("2026,02,서울,200")
+        self.assertEqual(parse_kogas("\n".join(rows).encode("cp949")), {"2026-01": 10800})
+
+    def test_weekly_leads_and_degree_days(self):
+        sample = [np.full(5, 8.0)] * 14 + [np.full(5, 27.0)] * 14
+        forecast = weekly(datetime(2026, 12, 5, tzinfo=timezone.utc), sample)
+        first, second = forecast["weeks"]
+        self.assertEqual((first["from"], first["through"], first["hdd"]), ("2026-12-06", "2026-12-12", 70.0))
+        self.assertEqual((second["from"], second["through"], second["cdd"]), ("2026-12-13", "2026-12-19", 21.0))
+
+    def test_published_snapshot(self):
+        path = Path(__file__).resolve().parents[2] / "public/data/energy_demand_outlook_v1.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        korea = data["countries"][0]
+        self.assertEqual(len(korea["series"]), 3)
+        for series in korea["series"]:
+            self.assertEqual(len(series["actuals"]), 12)
+            self.assertEqual([row["period"] for row in series["forecast"]], korea["periods"])
+            for row in series["forecast"]:
+                self.assertLessEqual(row["p10_t"], row["p50_t"])
+                self.assertLessEqual(row["p50_t"], row["p90_t"])
+                if row["method"] in ("air", "air_sst"):
+                    self.assertEqual(row["weather_delta_t"], row["p50_t"] - row["normal_t"])
+                else:
+                    self.assertIsNone(row["weather_delta_t"])
+
+    def test_market_scope_excludes_overlapping_regions(self):
+        rows = ["ISO 3 code,Area,Date,Electricity source,Generation (TWh)",
+                "DEU,Germany,2026-08-01,Coal,5.0", ",European Union,2026-08-01,Coal,19.0",
+                ",World,2026-08-01,Coal,100.0", "DEU,Germany,2026-08-01,Gas,3.0",
+                "FRA,France,2026-08-01,Coal,"]
+        series = parse_ember(rows)
+        self.assertEqual(series["coal_power"], {"DEU": {"2026-08": 5}, "World": {"2026-08": 100}})
+        history, coverage = comparison_history(series["coal_power"], ["DEU"])
+        self.assertEqual(history, [{"period": "2026-08", "value": 5}])
+        self.assertIsNone(coverage)
+
+    def test_global_interval_uses_paired_errors(self):
+        first = {"p50": 10, "weather_delta": 2, "residuals": {str(i): i for i in range(12)}}
+        second = {"p50": 20, "weather_delta": None, "residuals": {str(i): -i for i in range(12)}}
+        total = total_period([first, second], "2027-01")
+        self.assertEqual([total["p10"], total["p50"], total["p90"]], [30, 30, 30])
+        self.assertEqual(total["weather_markets"], 1)
+
+    def test_global_snapshot_reconciles_every_market(self):
+        path = Path(__file__).resolve().parents[2] / "public/data/energy_demand_global_v1.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for metric in data["metrics"].values():
+            ids = [country["id"] for country in metric["countries"]]
+            self.assertEqual(len(ids), len(set(ids)))
+            self.assertTrue(set(ids).isdisjoint(row["id"] for row in metric["excluded"]))
+            for i, month in enumerate(data["periods"]):
+                selected = [country["forecast"][i] for country in metric["countries"]]
+                self.assertTrue(all(row["period"] == month for row in selected))
+                self.assertAlmostEqual(metric["forecast"][i]["p50"], sum(row["p50"] for row in selected), places=3)
+
+
+if __name__ == "__main__":
+    unittest.main()

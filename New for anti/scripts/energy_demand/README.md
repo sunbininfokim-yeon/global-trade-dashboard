@@ -1,0 +1,39 @@
+# 한국 LNG·연료탄 기상 수요 전망
+
+LNG와 석탄 탭에서 같은 렌더러와 전망 파일을 사용한다. 한전 및 자회사의 발전용 LNG·유연탄 월별 소비량과 한국가스공사 9개 지역본부의 도시가스용 공급량을 비교할 수 있다. 각 시계열은 원래 집계 범위로 표시한다.
+
+## 데이터 갱신
+
+Python 3.11 및 무료·키 없는 공개 자료를 사용한다. 파일과 함께 예보 발행일, 관측월, 추정 방식 및 모델 검증 결과를 게시한다.
+
+```sh
+python3 -m pip install -r 'New for anti/scripts/energy_demand/requirements.txt'
+python3 'New for anti/scripts/energy_demand/build.py' --cache /tmp/gtd-nmme-monthly
+python3 'New for anti/scripts/energy_demand/weekly.py'
+python3 'New for anti/scripts/energy_demand/global_outlook.py' --cache /tmp/gtd-energy-global
+python3 -B -m unittest discover -s 'New for anti/scripts/energy_demand'
+```
+
+월별 명령은 KEEI 월보와 가스공사 CSV에서 실적을 수집하고 NOAA NMME 계절예보로 1~3개월 전망을 계산한다. 수집기의 NOAA 캐시는 격자 원본 대신 지역별 요약만 보관한다. 월별 자료는 예보 발행 및 실적 개정에 맞춰 다시 빌드한다. 단기 명령은 NOAA GEFS 00 UTC 앙상블 평균에서 향후 14일의 09·21시 KST 기온을 샘플링한다. 5개 도시의 단순 평균으로 주간 난방도일(18°C)·냉방도일(24°C)을 제공한다. 단기 톤 단위 추정은 해당 주기의 소비 실적을 확보하고 검증할 때 추가한다. 월별 파일은 발행 후 35일, 단기 파일은 실행에 사용한 NOAA 발행일로부터 한국 날짜 기준 2일까지 표시한다.
+
+활성 워크플로는 저장소의 운영 담당이 연결한다. 권장 주기는 월별 전망 및 실적 주 1회, 단기 신호 매일 00 UTC 예보가 완성된 뒤다. 두 명령은 원자적으로 각자의 파일을 교체한다. 외부 자료 수집에 실패하면 기존 스냅샷과 실제 발행일을 보존한다.
+
+## 수요 계산과 해석
+
+- 동일 월 전년치와 최근 3년 동월 평균을 기준으로 비교한다. 월별 기상 모델은 5개 도시의 기온 편차에 대한 계절별 민감도를 추정한다. 해수면온도를 추가한 후보는 Niño 3.4 및 한반도 남동 해역 편차를 사용한다.
+- 과거 NOAA 발행분을 예측기간별로 순서대로 재실행한다. 한전 실적은 대상월 3개월 뒤, 가스공사는 해당 분기 다음다음 달부터 역사적 모형에 입력하는 보수적 가정을 쓴다. 최신 구간의 실제 발행일과 각 시점의 미개정 실적 전체가 확보될 때까지 결과는 개정치 기반 재현 검증으로 해석한다.
+- 같은 검증 월에서 이른 구간과 늦은 구간 모두 평균절대오차가 5% 이상 개선될 때 기상 후보를 채택한다. 해수면온도 효과는 선택된 기존 모형 대비 같은 기준으로 평가한다. NOAA 입력이 없거나 검증에서 개선되지 않으면 계절 기준 전망을 표시한다.
+- 예측구간에 같은 예측기간의 재현 오차 분포를 반영한다. 기상 전망에는 NOAA 앙상블 평균을 사용하므로 이 구간은 개별 기상 구성원의 직접적인 시나리오 확률과 정의가 다르다. 평년 날씨 대비 증감은 채택된 모형에서 예보 편차를 0으로 두고 다른 값을 유지해 구한다.
+- 현재 발전 수요는 공개 실적을 대상으로 한 통계 모델이다. 발전소별 정비·가용량, 연료 가격, 재생발전, 전국 합산 범위, 수입량 변환 및 해외 시장은 별도의 실제 입력과 검증이 필요하다.
+
+[에너지통계월보](https://kesis.keei.re.kr/board.es?bid=0013&mid=a10301010000) · [한국가스공사 공급량](https://www.data.go.kr/data/15049902/fileData.do) · [NOAA NMME](https://ftp.cpc.ncep.noaa.gov/NMME/archive/) · [NOAA GEFS](https://registry.opendata.aws/noaa-gefs/)
+
+NMME, Kirtman et al. (2014). NOAA, NSF, NASA 및 DOE가 NMME를 지원하며 NCEP, IRI 및 NCAR의 자료 제공에 기반한다. [데이터 이용 안내](https://ftp.cpc.ncep.noaa.gov/NMME/archive/2026110800/data.html)
+
+## 주요국 합계
+
+국가 비교에는 Ember의 석탄·가스 발전량(TWh)과 JODI의 LNG 수입 및 발전·열생산용 천연가스 투입량(PJ)을 사용한다. JODI의 TJ 보고값을 1,000으로 나누어 PJ로 표기한다. 가스 투입에는 배관가스도 포함될 수 있다. JODI 비교성 미평가 보고값도 포함하며, 지표별 최신 월이 기준월보다 4개월 넘게 오래됐거나 월별 이력이 부족한 시장을 목록에 표시한다. Ember 영국 발전량 범위는 그레이트브리튼이다.
+
+각 시장은 대표 도시 기상예보와 Niño 3.4 수온을 같은 기간의 계절 기준모형과 비교한다. 검증을 통과한 기상 보정분만 표시한다. 발전량 세계 비중은 Ember 세계 실적을 분모로 쓰고, 같은 시장이 모두 보고한 최근 공통 12개월로 계산한다. 합계 예측구간은 국가별 예측 오차가 겹치는 월의 합산 오차로 추정한다. 합계에 사용할 공통 과거 오차가 부족한 경우 중앙값만 표기한다. 한국의 별도 탭에는 한전 및 가스공사의 기존 톤 단위 시계열이 연결된다.
+
+[Ember 월별 전력 통계 및 CC BY 4.0](https://ember-energy.org/data/monthly-electricity-data/) · [JODI 가스 세계 데이터베이스](https://www.jodidata.org/gas/database/data-downloads.aspx) · [JODI 지표 정의](https://www.jodidata.org/gas/support/user-guide/data-available-in-the-jodi-gas-world-database.aspx)
