@@ -14,6 +14,9 @@ from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 from build_us_cpi_watch import CONFIG, PUBLIC, SEASONAL_ENERGY, ZORI_DATA, build, parse_zori, read_json, shift
+from macro_monitor.cpi.focus_ppi import (
+    CSV_URL as PPI_CSV, SERIES as PPI_SERIES, observation as ppi_observation, parse_csv as parse_ppi_csv,
+)
 from macro_monitor.cpi.pre_release_archive import carry_forward
 
 CALENDAR = "https://www.bls.gov/schedule/news_release/cpi.htm"
@@ -222,8 +225,9 @@ def promotion(rows, ref, until):
         if obs["status"] != "observed":
             continue
         key = row["id"]
-        if key in SEASONAL_ENERGY:
-            # Legacy rail renders shared news_ids even in core CPI.
+        if key in SEASONAL_ENERGY or key in PPI_SERIES:
+            # Seasonal sources have their own headline-only list. PPI is only
+            # available from the selected item, not as release-briefing news.
             continue
         direction = obs.get("market_screen", {}).get("direction")
         if direction:
@@ -264,9 +268,18 @@ def refresh(today, force=False, fetch=get):
     if ref <= report["reference_period"]:
         raise ValueError("target CPI already published; check calendar")
     events = read_json(CONFIG / "cpi_reviewed_rate_orders.json")["orders"]
+    ppi = None
+    if any(r["id"] in PPI_SERIES for r in report["external_prices"]):
+        try:
+            ppi = parse_ppi_csv(fetch(PPI_CSV))
+        except (OSError, ValueError):
+            print("FRED PPI context unavailable; preserving the other observations", file=sys.stderr)
     failed, attempted = set(), set()
     for row in report["external_prices"]:
         key = row["id"]
+        if key in PPI_SERIES:
+            row["observation"] = (ppi_observation(ppi[PPI_SERIES[key][1]], ref, today) if ppi is not None
+                                  else {"status": "source_unavailable", "reference_period": None})
         if key in ENERGY:
             if key in SEASONAL_ENERGY and not heating_season(int(ref[5:])):
                 row["observation"] = seasonal_energy_obs({}, ref, today)

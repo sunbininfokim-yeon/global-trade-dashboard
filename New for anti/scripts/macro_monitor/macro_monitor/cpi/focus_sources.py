@@ -1,5 +1,7 @@
 """Cross-links to existing CPI source files, not a join across observation periods."""
 
+from .focus_ppi import SERIES as PPI_SERIES
+
 SOURCE_FEEDS = {
     "usda_egg": {"file": "us_cpi_food_watch_v1.json", "rows_path": ["external_prices"]},
     "usda_wholesale": {"file": "us_cpi_food_watch_v1.json", "rows_path": ["weekly_food_watch", "rows"]},
@@ -37,6 +39,7 @@ _MARKET_SOURCES = {
     "utility_gas": ("utility_gas_rate_actions", "local_rate_event"),
     "rent_primary": ("zori", "different_market_sample"),
     "used_cars_and_trucks": ("manheim", "upstream_wholesale"),
+    **{spec[0]: (key, "producer_price_context") for key, spec in PPI_SERIES.items()},
 }
 
 _RESEARCH_LINKS = {

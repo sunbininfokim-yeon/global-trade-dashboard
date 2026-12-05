@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from macro_monitor.cpi.pre_release_archive import carry_forward
+from macro_monitor.cpi.focus_ppi import SERIES as PPI_SERIES, observation as ppi_observation, parse_csv
 from refresh_us_cpi_watch import (
     CALENDAR, CALENDAR_ICS, ENERGY, ZORI_DATA, energy_obs, ical_releases, next_release, plan, promotion,
     rate_events, refresh, releases, save, shift,
@@ -14,6 +15,27 @@ from refresh_us_cpi_watch import (
 
 
 class WatchRefreshTests(unittest.TestCase):
+    def test_ppi_context_uses_exact_periods_and_never_becomes_a_briefing_alert(self):
+        ids = [spec[1] for spec in PPI_SERIES.values()]
+        csv = ("observation_date," + ",".join(ids) + "\n"
+               "2025-10-01,100,100,100,100\n"
+               "2026-08-01,105,105,105,105\n"
+               "2026-10-01,110,110,110,110\n"
+               "2026-12-01,300,300,300,300\n")
+        levels = parse_csv(csv)[ids[0]]
+        today = date(2026, 12, 4)
+        obs = ppi_observation(levels, "2026-11", today)
+        self.assertEqual(obs["reference_period"], "2026-10")
+        self.assertIsNone(obs["mom_pct"])  # Don't compare to August when September is missing.
+        self.assertEqual(obs["yoy_pct"], 10)
+        self.assertEqual(obs["adjustment"], "NSA")
+        self.assertEqual(ppi_observation(levels, "2027-01", today)["reference_period"], "2026-12")
+        self.assertEqual(ppi_observation(levels, "2027-02", today)["status"], "stale")
+        self.assertEqual(promotion([{"id": next(iter(PPI_SERIES)), "observation": obs}],
+                                   "2026-11", "2026-12-10"), ([], []))
+        with self.assertRaises(ValueError):
+            parse_csv(csv.replace(ids[0], "unexpected"))
+
     def test_heating_oil_excludes_offseason_even_at_october_boundary(self):
         prices = {date(2026, 9, 28): 6, date(2026, 10, 5): 4, date(2026, 10, 12): 5}
         today = date(2026, 10, 12)

@@ -59,6 +59,8 @@ class InternalWatchTests(unittest.TestCase):
                     "wireless_telephone", "personal_care_services",
                     "health_insurance", "internet_services",
                     "bananas",
+                    "whole_milk", "housekeeping_supplies", "tools_hardware", "pet_products",
+                    "tenant_household_insurance", "nursing_homes_adult_day",
                 }:
                     self.assertTrue(row["series_id"].startswith("CUUR"))
                 else:

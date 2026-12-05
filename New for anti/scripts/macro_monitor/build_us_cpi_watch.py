@@ -13,6 +13,7 @@ from pathlib import Path
 from urllib.request import urlopen
 
 from build_us_cpi_internal_watch import read_json
+from macro_monitor.cpi.focus_ppi import SERIES as PPI_SERIES
 from macro_monitor.cpi.internal_watch import assess
 from macro_monitor.cpi.monthly import monthly_changes, shift
 
@@ -56,6 +57,8 @@ EXTERNAL = [
     ("food_inputs", ["food", "food_at_home"], "식품제조·운송 PPI와 브렌트유",
      "시차 후보", "가정식 CPI 반등에 앞서 가공·운송 가격도 올랐는지 확인",
      "https://fred.stlouisfed.org/series/PCU311311"),
+    *((key, [target], label, "생산자물가 비교", note, f"https://fred.stlouisfed.org/series/{sid}")
+      for key, (target, sid, label, note) in PPI_SERIES.items()),
 ]
 SEASONAL_ENERGY = frozenset({"eia_heating_oil", "eia_residential_propane"})
 
