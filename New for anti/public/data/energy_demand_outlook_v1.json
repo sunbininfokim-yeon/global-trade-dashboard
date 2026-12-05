@@ -1,0 +1,531 @@
+{
+  "schema_version": "energy_demand_outlook_v1",
+  "as_of": "2026-12-05",
+  "valid_until": "2027-01-09",
+  "countries": [
+    {
+      "id": "KR",
+      "label": "한국",
+      "periods": [
+        "2027-01",
+        "2027-02",
+        "2027-03"
+      ],
+      "climate": [
+        {
+          "period": "2027-01",
+          "air_c": 1.576,
+          "released_at": "2026-11-08",
+          "nino34_c": 3.417,
+          "local_sst_c": 0.617
+        },
+        {
+          "period": "2027-02",
+          "air_c": 1.341,
+          "released_at": "2026-11-08",
+          "nino34_c": 3.022,
+          "local_sst_c": 0.724
+        },
+        {
+          "period": "2027-03",
+          "air_c": 1.471,
+          "released_at": "2026-11-08",
+          "nino34_c": 2.398,
+          "local_sst_c": 0.934
+        }
+      ],
+      "climate_issue": "2026-11",
+      "climate_source": "https://ftp.cpc.ncep.noaa.gov/NMME/realtime_anom/ENSMEAN/2026110800/NMME.tmp2m.202611.ENSMEAN.anom.nc",
+      "series": [
+        {
+          "id": "power_lng",
+          "label": "발전용 LNG 소비",
+          "scope": "한전 및 자회사",
+          "metric": "consumption",
+          "unit": "tonne",
+          "actual_through": "2026-09",
+          "actuals_source": {
+            "released_at": "2026-11-23",
+            "url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=2582&seq=1",
+            "editions": [
+              {
+                "date": "2026-11-23",
+                "url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=2582&seq=1"
+              },
+              {
+                "date": "2026-06-23",
+                "url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=2532&seq=1"
+              },
+              {
+                "date": "2025-12-24",
+                "url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=2480&seq=1"
+              },
+              {
+                "date": "2025-06-13",
+                "url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=2399&seq=2"
+              },
+              {
+                "date": "2024-12-13",
+                "url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=625&seq=3"
+              },
+              {
+                "date": "2024-06-14",
+                "url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=604&seq=2"
+              },
+              {
+                "date": "2023-12-15",
+                "url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=576&seq=1"
+              },
+              {
+                "date": "2023-06-15",
+                "url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=554&seq=1"
+              },
+              {
+                "date": "2022-12-15",
+                "url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=530&seq=1"
+              },
+              {
+                "date": "2022-06-15",
+                "url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=508&seq=4"
+              },
+              {
+                "date": "2021-12-15",
+                "url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=482&seq=1"
+              }
+            ]
+          },
+          "actuals": [
+            {
+              "period": "2025-10",
+              "tonnes": 617000
+            },
+            {
+              "period": "2025-11",
+              "tonnes": 678000
+            },
+            {
+              "period": "2025-12",
+              "tonnes": 602000
+            },
+            {
+              "period": "2026-01",
+              "tonnes": 954000
+            },
+            {
+              "period": "2026-02",
+              "tonnes": 734000
+            },
+            {
+              "period": "2026-03",
+              "tonnes": 797000
+            },
+            {
+              "period": "2026-04",
+              "tonnes": 710000
+            },
+            {
+              "period": "2026-05",
+              "tonnes": 638000
+            },
+            {
+              "period": "2026-06",
+              "tonnes": 541000
+            },
+            {
+              "period": "2026-07",
+              "tonnes": 610000
+            },
+            {
+              "period": "2026-08",
+              "tonnes": 589000
+            },
+            {
+              "period": "2026-09",
+              "tonnes": 396000
+            }
+          ],
+          "estimates": [
+            {
+              "period": "2026-10",
+              "tonnes": 656333
+            },
+            {
+              "period": "2026-11",
+              "tonnes": 623667
+            },
+            {
+              "period": "2026-12",
+              "tonnes": 660000
+            }
+          ],
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "p10_t": 724000,
+              "p50_t": 954000,
+              "p90_t": 1211000,
+              "normal_t": null,
+              "weather_delta_t": null,
+              "validation": {
+                "mae_t": 159890,
+                "bias_t": 20685,
+                "n": 73,
+                "interval_n": 57,
+                "coverage": 0.702,
+                "last_year_mae_t": 159890,
+                "same_month_mae_t": 163973
+              }
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "p10_t": 504000,
+              "p50_t": 734000,
+              "p90_t": 991000,
+              "normal_t": null,
+              "weather_delta_t": null,
+              "validation": {
+                "mae_t": 159890,
+                "bias_t": 20685,
+                "n": 73,
+                "interval_n": 56,
+                "coverage": 0.696,
+                "last_year_mae_t": 159890,
+                "same_month_mae_t": 163973
+              }
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "p10_t": 567000,
+              "p50_t": 797000,
+              "p90_t": 1054000,
+              "normal_t": null,
+              "weather_delta_t": null,
+              "validation": {
+                "mae_t": 159890,
+                "bias_t": 20685,
+                "n": 73,
+                "interval_n": 55,
+                "coverage": 0.709,
+                "last_year_mae_t": 159890,
+                "same_month_mae_t": 163973
+              }
+            }
+          ]
+        },
+        {
+          "id": "power_coal",
+          "label": "발전용 유연탄 소비",
+          "scope": "한전 및 자회사",
+          "metric": "consumption",
+          "unit": "tonne",
+          "actual_through": "2026-09",
+          "actuals_source": {
+            "released_at": "2026-11-23",
+            "url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=2582&seq=1",
+            "editions": [
+              {
+                "date": "2026-11-23",
+                "url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=2582&seq=1"
+              },
+              {
+                "date": "2026-06-23",
+                "url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=2532&seq=1"
+              },
+              {
+                "date": "2025-12-24",
+                "url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=2480&seq=1"
+              },
+              {
+                "date": "2025-06-13",
+                "url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=2399&seq=2"
+              },
+              {
+                "date": "2024-12-13",
+                "url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=625&seq=3"
+              },
+              {
+                "date": "2024-06-14",
+                "url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=604&seq=2"
+              },
+              {
+                "date": "2023-12-15",
+                "url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=576&seq=1"
+              },
+              {
+                "date": "2023-06-15",
+                "url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=554&seq=1"
+              },
+              {
+                "date": "2022-12-15",
+                "url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=530&seq=1"
+              },
+              {
+                "date": "2022-06-15",
+                "url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=508&seq=4"
+              },
+              {
+                "date": "2021-12-15",
+                "url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=482&seq=1"
+              }
+            ]
+          },
+          "actuals": [
+            {
+              "period": "2025-10",
+              "tonnes": 4771000
+            },
+            {
+              "period": "2025-11",
+              "tonnes": 4652000
+            },
+            {
+              "period": "2025-12",
+              "tonnes": 6336000
+            },
+            {
+              "period": "2026-01",
+              "tonnes": 6375000
+            },
+            {
+              "period": "2026-02",
+              "tonnes": 4991000
+            },
+            {
+              "period": "2026-03",
+              "tonnes": 4386000
+            },
+            {
+              "period": "2026-04",
+              "tonnes": 3902000
+            },
+            {
+              "period": "2026-05",
+              "tonnes": 4241000
+            },
+            {
+              "period": "2026-06",
+              "tonnes": 5014000
+            },
+            {
+              "period": "2026-07",
+              "tonnes": 7295000
+            },
+            {
+              "period": "2026-08",
+              "tonnes": 7771000
+            },
+            {
+              "period": "2026-09",
+              "tonnes": 5841000
+            }
+          ],
+          "estimates": [
+            {
+              "period": "2026-10",
+              "tonnes": 4402000
+            },
+            {
+              "period": "2026-11",
+              "tonnes": 4405333
+            },
+            {
+              "period": "2026-12",
+              "tonnes": 5692000
+            }
+          ],
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "p10_t": 5372600,
+              "p50_t": 6375000,
+              "p90_t": 7093400,
+              "normal_t": null,
+              "weather_delta_t": null,
+              "validation": {
+                "mae_t": 571534,
+                "bias_t": 137315,
+                "n": 73,
+                "interval_n": 57,
+                "coverage": 0.684,
+                "last_year_mae_t": 571534,
+                "same_month_mae_t": 630080
+              }
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "p10_t": 3988600,
+              "p50_t": 4991000,
+              "p90_t": 5709400,
+              "normal_t": null,
+              "weather_delta_t": null,
+              "validation": {
+                "mae_t": 571534,
+                "bias_t": 137315,
+                "n": 73,
+                "interval_n": 56,
+                "coverage": 0.661,
+                "last_year_mae_t": 571534,
+                "same_month_mae_t": 630080
+              }
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "p10_t": 3383600,
+              "p50_t": 4386000,
+              "p90_t": 5104400,
+              "normal_t": null,
+              "weather_delta_t": null,
+              "validation": {
+                "mae_t": 571534,
+                "bias_t": 137315,
+                "n": 73,
+                "interval_n": 55,
+                "coverage": 0.673,
+                "last_year_mae_t": 571534,
+                "same_month_mae_t": 630080
+              }
+            }
+          ]
+        },
+        {
+          "id": "city_lng",
+          "label": "도시가스용 LNG 공급",
+          "scope": "한국가스공사 9개 지역본부",
+          "metric": "deliveries",
+          "unit": "tonne",
+          "actual_through": "2026-09",
+          "actuals_source": {
+            "url": "https://www.data.go.kr/data/15049902/fileData.do",
+            "released_at": "2026-10-06"
+          },
+          "actuals": [
+            {
+              "period": "2025-10",
+              "tonnes": 1056916
+            },
+            {
+              "period": "2025-11",
+              "tonnes": 1703187
+            },
+            {
+              "period": "2025-12",
+              "tonnes": 2546552
+            },
+            {
+              "period": "2026-01",
+              "tonnes": 3054460
+            },
+            {
+              "period": "2026-02",
+              "tonnes": 2243886
+            },
+            {
+              "period": "2026-03",
+              "tonnes": 1933983
+            },
+            {
+              "period": "2026-04",
+              "tonnes": 1328932
+            },
+            {
+              "period": "2026-05",
+              "tonnes": 1161230
+            },
+            {
+              "period": "2026-06",
+              "tonnes": 1032770
+            },
+            {
+              "period": "2026-07",
+              "tonnes": 999890
+            },
+            {
+              "period": "2026-08",
+              "tonnes": 933571
+            },
+            {
+              "period": "2026-09",
+              "tonnes": 936870
+            }
+          ],
+          "estimates": [
+            {
+              "period": "2026-10",
+              "tonnes": 1073615
+            },
+            {
+              "period": "2026-11",
+              "tonnes": 1704786
+            },
+            {
+              "period": "2026-12",
+              "tonnes": 2592368
+            }
+          ],
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "seasonal_mean",
+              "p10_t": 2701645,
+              "p50_t": 2869963,
+              "p90_t": 3017948,
+              "normal_t": null,
+              "weather_delta_t": null,
+              "validation": {
+                "mae_t": 131478,
+                "bias_t": -5257,
+                "n": 81,
+                "interval_n": 66,
+                "coverage": 0.742,
+                "last_year_mae_t": 147454,
+                "same_month_mae_t": 131478
+              }
+            },
+            {
+              "period": "2027-02",
+              "method": "seasonal_mean",
+              "p10_t": 2194037,
+              "p50_t": 2362354,
+              "p90_t": 2510340,
+              "normal_t": null,
+              "weather_delta_t": null,
+              "validation": {
+                "mae_t": 131478,
+                "bias_t": -5257,
+                "n": 81,
+                "interval_n": 65,
+                "coverage": 0.738,
+                "last_year_mae_t": 147454,
+                "same_month_mae_t": 131478
+              }
+            },
+            {
+              "period": "2027-03",
+              "method": "seasonal_mean",
+              "p10_t": 1795877,
+              "p50_t": 1964195,
+              "p90_t": 2112180,
+              "normal_t": null,
+              "weather_delta_t": null,
+              "validation": {
+                "mae_t": 131478,
+                "bias_t": -5257,
+                "n": 81,
+                "interval_n": 64,
+                "coverage": 0.75,
+                "last_year_mae_t": 147454,
+                "same_month_mae_t": 131478
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
