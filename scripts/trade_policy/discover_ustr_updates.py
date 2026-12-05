@@ -1,6 +1,7 @@
 """Discover changes to USTR Section 301 listings for review."""
 import argparse
 import fcntl
+import hashlib
 import json
 import os
 import re
@@ -10,6 +11,7 @@ import tempfile
 import time
 from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError
@@ -30,6 +32,10 @@ FR_HOST = 'www.federalregister.gov'
 FR_API = f'https://{FR_HOST}/api/v1/documents.json'
 FR_FIELDS = ('title', 'abstract', 'action', 'document_number', 'publication_date',
              'dates', 'docket_ids', 'html_url', 'correction_of')
+GPO_HOST = 'www.govinfo.gov'
+TEXT_RECHECK_INTERVAL = timedelta(days=7)
+TEXT_MAX_PER_RUN = 24
+REVIEW_DECISIONS = ('applied', 'irrelevant')
 ATTACHMENT = re.compile(r'^(?:exhibits?|attachment(?:s)?)(?:\s|$)', re.I)
 BODY_LIMIT = 2_500_000
 VOID_TAGS = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'}
@@ -316,22 +322,11 @@ def federal_register_rows(fetch, start, end):
             raise ValueError('Federal Register result count changed during pagination')
         expected_count = count
         for raw in results:
-            if not isinstance(raw, dict):
-                raise ValueError('Invalid Federal Register record')
-            strings = ('document_number', 'publication_date', 'title', 'html_url')
-            dockets = raw.get('docket_ids') or []
-            if (any(not isinstance(raw.get(field), str) for field in strings)
-                    or not isinstance(dockets, list) or not all(isinstance(value, str) for value in dockets)):
-                raise ValueError('Invalid Federal Register record fields')
-            number = raw['document_number']
-            published = date.fromisoformat(raw['publication_date'])
-            if (not FR_NUMBER.fullmatch(number) or number in rows or not start <= published <= end
-                    or not raw.get('title') or not raw.get('html_url')
-                    or link_url(raw['html_url'], FR_API) != raw['html_url']
-                    or urlsplit(raw['html_url']).hostname != FR_HOST
-                    or document_key(raw['html_url']) != f'fr:{number}'):
+            row = federal_register_record(raw)
+            number = row['document_number']
+            if number in rows or not start <= date.fromisoformat(row['publication_date']) <= end:
                 raise ValueError('Unexpected Federal Register record identity')
-            rows[number] = {field: raw.get(field) for field in FR_FIELDS}
+            rows[number] = row
         if page >= pages:
             if len(rows) != expected_count:
                 raise ValueError('Incomplete Federal Register result set')
@@ -339,7 +334,53 @@ def federal_register_rows(fetch, start, end):
     raise ValueError('Federal Register page limit exceeded')
 
 
-def federal_register_candidates(catalog, records):
+def federal_register_record(raw):
+    strings = ('document_number', 'publication_date', 'title', 'html_url')
+    if not isinstance(raw, dict) or any(not isinstance(raw.get(field), str) for field in strings):
+        raise ValueError('Invalid Federal Register record fields')
+    dockets = raw.get('docket_ids') or []
+    number, url = raw['document_number'], raw['html_url']
+    published = date.fromisoformat(raw['publication_date'])
+    if (not FR_NUMBER.fullmatch(number) or not raw['title'] or not url
+            or not isinstance(dockets, list) or not all(isinstance(value, str) for value in dockets)
+            or raw['publication_date'] != published.isoformat()
+            or link_url(url, FR_API) != url or urlsplit(url).hostname != FR_HOST
+            or document_key(url) != f'fr:{number}'):
+        raise ValueError('Unexpected Federal Register record identity')
+    return {field: raw.get(field) for field in FR_FIELDS}
+
+
+def federal_register_by_number(fetch, numbers):
+    known = sorted(numbers)
+    rows = {}
+    query = urlencode([('fields[]', field) for field in FR_FIELDS])
+    for offset in range(0, len(known), 20):
+        batch = known[offset:offset + 20]
+        url = f'{FR_API.removesuffix(".json")}/{",".join(batch)}.json?{query}'
+        payload = json.loads(fetch(url))
+        if isinstance(payload, dict) and 'results' in payload:
+            records = payload['results']
+        else:
+            records = [payload]
+        if not isinstance(records, list):
+            raise ValueError('Expected Federal Register records by document number')
+        returned = {}
+        for raw in records:
+            row = federal_register_record(raw)
+            returned[row['document_number']] = row
+        if len(records) != len(batch) or returned.keys() != set(batch):
+            raise ValueError('Incomplete Federal Register document-number lookup')
+        rows.update(returned)
+    return rows
+
+
+def review_fingerprint(observation):
+    material = [observation['record'], observation.get('text_sha256')]
+    return hashlib.sha256(json.dumps(material, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def federal_register_candidates(catalog, records, reviews=None):
+    reviews = reviews or {}
     by_document, by_docket = {}, {}
     for case in catalog:
         for url in case['links']:
@@ -361,24 +402,67 @@ def federal_register_candidates(catalog, records):
             case_ids.update(by_docket.get(docket, ()))
         for reference in related:
             case_ids.update(by_document.get(f'fr:{reference}', ()))
-        if not case_ids and not re.search(r'\bsection\s+301\b|(?:correction|correcting).*harmonized tariff schedule',
-                                          description, re.I):
+        if (not case_ids and number not in reviews and
+                not re.search(r'\bsection\s+301\b|(?:correction|correcting).*harmonized tariff schedule', description, re.I)):
             continue
-        if not known or item['change'] == 'changed':
+        if not known or item['change'] == 'changed' or number in reviews:
             kind = 'notice'
             if row.get('correction_of') or re.search(r'\bcorrect(?:ion|ions|ing|ed)\b', header, re.I):
                 kind = 'correction'
             elif ('dates' in item.get('changed_fields', []) or
                   re.search(r'\bextension\b|\bextend(?:s|ed|ing)?\b|\bdeadline\b|\b(?:reschedul|postpon)\w*', header, re.I)):
                 kind = 'schedule_or_extension'
+            fingerprint = review_fingerprint(item)
+            review = reviews.get(number, {})
+            status = review.get('decision') if fingerprint == review.get('fingerprint') else 'needs_review'
             output.append({**row, 'change': item['change'], 'kind': kind, 'dockets': sorted(dockets),
                            'case_ids': sorted(case_ids), 'in_reviewed_catalog': bool(known),
-                           'changed_fields': item.get('changed_fields', []),
-                           'review_status': 'needs_review'})
+                           'changed_fields': item.get('changed_fields', []), 'fingerprint': fingerprint,
+                           'review_status': status, **({'review': review} if status != 'needs_review' else {})})
     return sorted(output, key=lambda row: (row['publication_date'], row['document_number']), reverse=True)
 
 
-def discover_federal_register(state, fetch, now):
+def govinfo_text_digest(fetch, record):
+    published, number = record['publication_date'], record['document_number']
+    url = f'https://{GPO_HOST}/content/pkg/FR-{published}/html/{number}.htm'
+    html = fetch(url).replace('\x00', '')
+    pre = re.search(r'<pre\b[^>]*>(.*?)</pre>', html, re.I | re.S)
+    if not pre or number not in pre[1]:
+        raise ValueError('GovInfo document text or identity missing')
+    text = ' '.join(unescape(re.sub(r'<[^>]+>', ' ', pre[1])).split())
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def recheck_published_text(checkpoint, watch, fetch, now):
+    records = checkpoint['records']
+    due = sorted(watch, key=lambda number: (records[number].get('text_checked_at', ''), number))
+    errors = {}
+    for number in due[:TEXT_MAX_PER_RUN]:
+        row = records[number]
+        checked_at = row.get('text_checked_at')
+        if checked_at and now - datetime.fromisoformat(checked_at) < TEXT_RECHECK_INTERVAL:
+            break
+        try:
+            digest = govinfo_text_digest(fetch, row['record'])
+        except SourceBlocked as error:
+            checkpoint['blocked_until'] = cooldown(error.retry_after, now).isoformat()
+            errors[f'govinfo:{number}'] = str(error)
+            break
+        except (OSError, ValueError) as error:
+            errors[f'govinfo:{number}'] = str(error)
+            continue
+        review = checkpoint.get('reviews', {}).get(number)
+        baseline_review = review and 'text_sha256' not in row and review.get('fingerprint') == review_fingerprint(row)
+        if row.get('text_sha256') not in (None, digest):
+            row['change'] = 'changed'
+            row['changed_fields'] = sorted(set(row.get('changed_fields', [])) | {'official_text'})
+        row.update(text_sha256=digest, text_checked_at=now.isoformat())
+        if baseline_review:
+            review['fingerprint'] = review_fingerprint(row)
+    return errors
+
+
+def discover_federal_register(state, fetch, now, *, watch=(), text_fetch=None):
     state.setdefault('federal_register', {})
     checkpoint = state['federal_register']
     pending_until = checkpoint.get('blocked_until')
@@ -387,9 +471,11 @@ def discover_federal_register(state, fetch, now):
     end = now.astimezone(ZoneInfo('America/New_York')).date()
     previous = checkpoint.get('through')
     start = min(date.fromisoformat(previous), end) - timedelta(days=14) if previous else end - timedelta(days=45)
+    watched = set(watch) | checkpoint.get('reviews', {}).keys()
     checkpoint['last_attempt'] = now.isoformat()
     try:
         current = federal_register_rows(fetch, start, end)
+        current.update(federal_register_by_number(fetch, watched - current.keys()))
     except SourceBlocked as error:
         checkpoint['blocked_until'] = cooldown(error.retry_after, now).isoformat()
         return {'checked': [], 'errors': {'federal_register': str(error)}}
@@ -400,14 +486,18 @@ def discover_federal_register(state, fetch, now):
     observations = update_observations(
         {key: existing[key] for key in current if key in existing} if previous else None, current,
     )
-    for number, observation in observations.items():
-        if number in existing and observation['change'] == 'changed':
-            old = existing[number]
+    for number in observations.keys() & existing.keys():
+        observation, old = observations[number], existing[number]
+        for key in ('text_sha256', 'text_checked_at'):
+            if key in old:
+                observation[key] = old[key]
+        if observation['change'] == 'changed':
             changed = {key for key, value in observation['record'].items() if old['record'].get(key) != value}
             observation['changed_fields'] = sorted(set(old.get('changed_fields', [])) | changed)
     checkpoint.update({'through': end.isoformat(), 'records': {**existing, **observations}})
     checkpoint.pop('blocked_until', None)
-    return {'checked': ['federal_register'], 'errors': {}}
+    errors = recheck_published_text(checkpoint, watched, text_fetch, now) if text_fetch else {}
+    return {'checked': ['federal_register'], 'errors': errors}
 
 
 def build_report(catalog, state, outcome):
@@ -428,16 +518,35 @@ def build_report(catalog, state, outcome):
         ]
         cases[case_id] = {'title': case['title'], 'documents': documents}
     fr = state.get('federal_register', {})
+    fr_rows = federal_register_candidates(catalog, fr.get('records', {}), fr.get('reviews', {}))
     return {'schema_version': 1, 'checked_at': state['last_attempt'], **outcome,
             'blocked_until': state.get('blocked_until'), 'index_candidates': index_candidates, 'cases': cases,
             'federal_register': {'through': fr.get('through'), 'blocked_until': fr.get('blocked_until'),
-                                 'candidates': federal_register_candidates(catalog, fr.get('records', {}))}}
+                                 'candidates': [row for row in fr_rows if row['review_status'] == 'needs_review'],
+                                 'reviewed': [row for row in fr_rows if row['review_status'] != 'needs_review']}}
+
+
+def mark_reviewed(catalog, state, number, decision, fingerprint, reason, now):
+    checkpoint = state.get('federal_register', {})
+    rows = federal_register_candidates(catalog, checkpoint.get('records', {}), checkpoint.get('reviews', {}))
+    current = next((row for row in rows if row['document_number'] == number), None)
+    if not current or current['fingerprint'] != fingerprint:
+        raise ValueError('Review the latest candidate and provide its current fingerprint')
+    record = {'decision': decision, 'fingerprint': fingerprint, 'reason': reason}
+    reviews = checkpoint.setdefault('reviews', {})
+    prior = reviews.get(number, {})
+    if any(prior.get(key) != value for key, value in record.items()):
+        reviews[number] = {**record, 'reviewed_at': now.isoformat()}
 
 
 def load_catalog():
     code = """
       import { INVESTIGATIONS, INDEX_URL } from './New for anti/policy-investigations/catalog.mjs';
       const cases = INVESTIGATIONS.map(c => ({ id: c.id, title: c.title, url: c.url, group: c.group,
+        watch: [
+          ...(c.countries || []).flatMap(x => x.filing?.url ? [x.filing.url] : []),
+          ...c.deadlines.map(d => d.source), c.tariffSource,
+        ].filter(Boolean),
         dockets: [...c.dockets, ...(c.countries || []).flatMap(x => [x.filing?.commentDocket, x.filing?.hearingDocket])].filter(Boolean),
         links: [...c.documents.map(d => d.url), ...c.events.map(e => e.source),
           ...c.investigation.map(s => s.source), ...c.measures.map(s => s.source),
@@ -466,7 +575,18 @@ def main():
     parser.add_argument('--include-history', action='store_true', help='Also check six older case groups')
     parser.add_argument('--source', choices=('ustr', 'federal-register', 'all'), default='ustr',
                         help='USTR links, Federal Register notice metadata, or both')
+    parser.add_argument('--mark-reviewed', nargs=2, metavar=('DOCUMENT', 'DECISION'),
+                        help='Record an applied or irrelevant decision locally without fetching')
+    parser.add_argument('--fingerprint', help='Current Federal Register candidate fingerprint from review.json')
+    parser.add_argument('--reason', help='Reason for the review decision')
     args = parser.parse_args()
+    if args.mark_reviewed:
+        number, decision = args.mark_reviewed
+        if (not FR_NUMBER.fullmatch(number) or decision not in REVIEW_DECISIONS
+                or not re.fullmatch(r'[a-f0-9]{64}', args.fingerprint or '') or not (args.reason or '').strip()):
+            parser.error('--mark-reviewed needs a document number, applied|irrelevant, --fingerprint and --reason')
+    elif args.fingerprint or args.reason:
+        parser.error('--fingerprint and --reason require --mark-reviewed')
     out = args.state_dir.expanduser().resolve()
     if out == ROOT or ROOT in out.parents:
         parser.error('Use a state directory outside the repository')
@@ -484,6 +604,16 @@ def main():
         if state.get('schema_version') != 1:
             parser.error('Unsupported USTR checkpoint version')
         catalog = load_catalog()
+        if args.mark_reviewed:
+            try:
+                mark_reviewed(catalog['cases'], state, number, decision, args.fingerprint, args.reason.strip(), now)
+            except ValueError as error:
+                parser.error(str(error))
+            report = build_report(catalog['cases'], state, {'checked': [], 'errors': {}})
+            save_json(path, state)
+            save_json(out / 'review.json', report)
+            print(json.dumps({'document_number': number, 'review_status': decision}, ensure_ascii=False))
+            return 0
         state['last_attempt'] = now.isoformat()
         outcome = {'checked': [], 'errors': {}}
         if args.source in ('ustr', 'all'):
@@ -494,7 +624,12 @@ def main():
                 state, outcome = discover(catalog['cases'], catalog['INDEX_URL'], state,
                                           OfficialClient('USTR', USTR_HOSTS, 'text/html'), args.include_history, now)
         if args.source in ('federal-register', 'all'):
-            fr = discover_federal_register(state, OfficialClient('Federal Register', {FR_HOST}, 'application/json'), now)
+            keys = {document_key(url) for case in catalog['cases'] for url in case['watch']}
+            watch = {key.removeprefix('fr:') for key in keys if key.startswith('fr:')}
+            fr = discover_federal_register(
+                state, OfficialClient('Federal Register', {FR_HOST}, 'application/json'), now,
+                watch=watch, text_fetch=OfficialClient('GovInfo', {GPO_HOST}, 'text/html'),
+            )
             outcome['checked'].extend(fr['checked'])
             outcome['errors'].update(fr['errors'])
         save_json(path, state)

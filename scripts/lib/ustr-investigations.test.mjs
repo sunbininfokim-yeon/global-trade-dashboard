@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {INVESTIGATIONS,investigation,listInvestigations,relatedInvestigations,upcoming,CHECKED_ON,INDEX_CHECKED_ON,matchesQuery,easternCalendarDay} from '../../New for anti/policy-investigations/catalog.mjs';
+import {INVESTIGATIONS,investigation,listInvestigations,relatedInvestigations,upcoming,CHECKED_ON,INDEX_CHECKED_ON,matchesQuery,searchInvestigation,easternCalendarDay} from '../../New for anti/policy-investigations/catalog.mjs';
 import {listMarkup,detailMarkup,markup,mount} from '../../New for anti/policy-investigations/view.mjs';
 const allowed=url=>{const u=new URL(url);return u.protocol==='https:'&&['ustr.gov','www.ustr.gov','www.govinfo.gov','www.federalregister.gov','public-inspection.federalregister.gov'].includes(u.hostname);};
 test('reviewed cases have distinct identities, bounded coverage and primary-source stage evidence',()=>{
@@ -142,6 +142,22 @@ test('forced-labor rates preserve four modes and country-specific annexes', () =
   assert.equal(labor.countries.filter(({tariff})=>tariff.textileTrq).length, 4);
   assert.ok(matchesQuery(labor,'파키스탄'));
   assert.match(detailMarkup(labor.id), /차액을 부과/);
+});
+
+test('country plus notice reference resolves within the same published notice', () => {
+  const c = investigation('structural-excess-capacity');
+  for (const query of ['일본, USTR-2026-0734', '태국, 2026-24555', '멕시코, USTR-2026-0741', '2026-24555, USTR-2026-0733']) {
+    assert.deepEqual(searchInvestigation(c, query), {matches:false, countryNoticeMismatch:true});
+    assert.match(listMarkup({query}), /같은 경제체의 공고에서 국가와 문서번호·도켓이 일치하는 결과가 없습니다/);
+  }
+  assert.deepEqual(searchInvestigation(c, '일본，USTR–2026–0733'), {matches:true, country:'일본'});
+  assert.deepEqual(searchInvestigation(c, '2026-24555'), {matches:true, country:'한국'});
+  assert.ok(matchesQuery(c, '일본, USTR-2026-0067'), 'shared initial docket belongs to the case');
+  assert.ok(matchesQuery(c, '일본, 한국'), 'case search can compare countries without a document reference');
+  assert.match(detailMarkup(c.id, {query:'일본, USTR-2026-0733'}), /option value="일본" selected/);
+  const digital = investigation('digital-services-taxes');
+  assert.ok(matchesQuery(digital, '인도, 2021-26198'));
+  assert.equal(matchesQuery(digital, '인도, 2021-26116'), false);
 });
 
 test('Vietnam extension records an effective date, a publication date and a new determination deadline', () => {

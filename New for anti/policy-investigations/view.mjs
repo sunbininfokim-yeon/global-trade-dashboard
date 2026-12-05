@@ -1,4 +1,4 @@
-import {CHECKED_ON,INDEX_CHECKED_ON,INDEX_URL,INVESTIGATIONS,INITIATION_PERIODS,listInvestigations,investigation,relatedInvestigations,upcoming,easternCalendarDay,matchesQuery,matchesPeriod} from './catalog.mjs?v=5';
+import {CHECKED_ON,INDEX_CHECKED_ON,INDEX_URL,INVESTIGATIONS,INITIATION_PERIODS,listInvestigations,investigation,relatedInvestigations,upcoming,easternCalendarDay,searchInvestigation,matchesPeriod} from './catalog.mjs?v=6';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link=(url,label)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`;
 const labels={confirmed:'확인',scheduled:'예정',unknown:'근거 미확인',partial:'일부 확인',suspended:'유예'};
@@ -18,7 +18,12 @@ function card(c, asOf){
   return `<button type="button" class="ui-card" data-ui-case="${c.id}"><span class="ui-card-meta">301조 · ${esc(c.economies)}</span><strong>${esc(c.title)}</strong><span class="ui-badge is-${c.group}">${esc(c.status)}</span><span class="ui-summary">${esc(c.summary)}</span><span class="ui-tags">${c.sectors.slice(0,4).map(s=>`<span>${esc(s)}</span>`).join('')}</span><span class="ui-card-foot">${next?`${next.date === asOf ? '오늘 일정' : '다음 일정'} ${esc(next.date)} · ${esc(next.label)}`:'다음 공식 일정 미확인'}<br>최근 수록 근거 ${esc(c.updated||'문서 날짜 미확인')}</span><span class="ui-open">상세 현황 →</span></button>`;
 }
 export function listMarkup({filter='tracking',period='all',query='',page=1,asOf=easternCalendarDay()}={}){
-  const rows=listInvestigations(filter).filter(c=>matchesPeriod(c,period)&&matchesQuery(c,query));
+  const searched = listInvestigations(filter).filter(c => matchesPeriod(c, period))
+    .map(c => ({ c, result: searchInvestigation(c, query) }));
+  const rows = searched.filter(({ result }) => result.matches).map(({ c }) => c);
+  const empty = searched.some(({ result }) => result.countryNoticeMismatch)
+    ? '같은 경제체의 공고에서 국가와 문서번호·도켓이 일치하는 결과가 없습니다.'
+    : '검색 조건에 맞는 수록 사건 없음';
   const pages=Math.max(1,Math.ceil(rows.length/6)),current=Math.max(1,Math.min(page,pages));
   return `<div class="ui-investigations"><header class="ui-heading"><div><p class="ui-eyebrow">정책 · 미국</p><h2 tabindex="-1">통상조사 <span>USTR</span></h2><p>301조 조사 쟁점과 현재 단계, 다음 공식 일정</p></div><small>공식 목록 대조 ${INDEX_CHECKED_ON}</small></header>
     <nav class="ui-filters" aria-label="통상조사 상태">${[['tracking','최근 조사·후속확인'],['measures','최근 조치·유예'],['history','과거 개시 사건'],['petitions','청원·철회'],['all','전체']].map(([id,label])=>`<button type="button" data-ui-filter="${id}" aria-pressed="${id===filter}">${label} <span>${listInvestigations(id).length}</span></button>`).join('')}</nav>
@@ -27,7 +32,7 @@ export function listMarkup({filter='tracking',period='all',query='',page=1,asOf=
       <label class="ui-period">조사 개시 시기<select data-ui-period>${INITIATION_PERIODS.map(option=>`<option value="${option.id}"${period===option.id?' selected':''}>${option.label}</option>`).join('')}</select></label>
     </div>
     <p class="ui-muted">선택한 분류와 개시 시기 안에서 제목·국가·산업·쟁점·수록 이력·문서명·도켓을 검색합니다. 공백·쉼표로 나눈 단어는 모두 일치해야 합니다. 임베딩·원문 전체 검색은 아닙니다. 청원 등 개시일이 확인되지 않은 항목은 ‘개시 시기 전체’에 표시됩니다.</p><p class="ui-count" role="status">${rows.length}개 항목</p>
-    <div class="ui-grid">${rows.slice((current-1)*6,current*6).map(c=>card(c,asOf)).join('') || '<p class="ui-empty">검색 조건에 맞는 수록 사건 없음</p>'}</div>
+    <div class="ui-grid">${rows.slice((current-1)*6,current*6).map(c=>card(c,asOf)).join('') || `<p class="ui-empty">${empty}</p>`}</div>
     ${pages>1?`<nav class="ui-pages" aria-label="조사 목록 페이지">${Array.from({length:pages},(_,i)=>`<button type="button" data-ui-page="${i+1}" aria-current="${current===i+1?'page':'false'}">${i+1}</button>`).join('')}</nav>`:''}
     <footer class="ui-note">공식 301조 목록 ${INVESTIGATIONS.length}개 항목을 수록했습니다. 여러 경제체 조사를 묶은 사건군이 있으며, 과거 개시는 종결과 같은 뜻이 아닙니다. 수동 검증 자료이며 자동 갱신은 아직 연결되지 않았습니다. 사건별 확인일은 상세 화면에 표시합니다. ${link(INDEX_URL,'USTR 전체 사건 목록')}</footer></div>`;
 }
@@ -35,13 +40,10 @@ function scheduleItems(dates, asOf) {
   return `<ul class="ui-dates">${dates.map(({ date, label, source }) => `<li><time datetime="${esc(date)}">${esc(date)}</time><div>${date === asOf ? '오늘 · ' : ''}${esc(label)}<br>${link(source,'공식 일정 근거')}</div></li>`).join('')}</ul>`;
 }
 
-function countriesMarkup(c) {
+function countriesMarkup(c, query) {
   if (!c.countries?.length) return '';
   if (c.tariffSource || c.countries.some(country => country.filing)) {
-    const query = new Set(listState.query.normalize('NFKC').toLowerCase().split(/[\s,]+/));
-    const selected = c.countries.find(({name, filing}) =>
-      [name, filing?.number, filing?.commentDocket].some(term => term && query.has(term.toLowerCase())),
-    )?.name || '한국';
+    const selected = searchInvestigation(c, query).country || '한국';
     return `<section class="ui-section ui-country-choice"><h3>경제체별 조사·조치 현황</h3>
       <p class="ui-muted">${esc(c.countryContext)}</p>
       <label class="ui-period">경제체 선택 <select data-ui-country>${c.countries.map(({name}) =>
@@ -90,7 +92,7 @@ function countryDetail(country, tariffSource, selected) {
   return `<div class="ui-country-panel" data-ui-country-panel="${esc(name)}"${name === selected ? '' : ' hidden'}><h4>${esc(name)} · ${esc(state)}</h4><dl>${fields}</dl>${sources ? `<p>${sources}</p>` : ''}</div>`;
 }
 
-export function detailMarkup(id, { asOf = easternCalendarDay() } = {}){
+export function detailMarkup(id, { asOf = easternCalendarDay(), query = '' } = {}){
   const c=investigation(id);
   if(!c)return `<div class="ui-investigations"><button type="button" data-ui-back>← 조사 목록</button><h2 tabindex="-1">수록되지 않은 사건</h2><p>사건 주소를 확인하거나 목록에서 선택하세요.</p></div>`;
   const dates=upcoming(c,asOf);
@@ -101,7 +103,7 @@ export function detailMarkup(id, { asOf = easternCalendarDay() } = {}){
     <section class="ui-section"><h3>다음 공식 일정</h3>${dates.length?scheduleItems(dates,asOf):'<p class="ui-muted">확인한 다음 일정 없음</p>'}
     ${past.length?`<details><summary>지난 공고 일정 · 후속 확인 필요 (${past.length})</summary>${scheduleItems(past,asOf)}</details>`:''}
     <p class="ui-muted">미국 동부 날짜 기준 · 공청회 개최, 조치 발효 및 유예 연장은 후속 공식 자료에서 확인합니다.</p></section>
-    ${countriesMarkup(c)}
+    ${countriesMarkup(c, query)}
     <section class="ui-section"><h3>확인 이력</h3><ol class="ui-timeline">${c.events.map(e=>`<li><time>${e.date}</time><span>${esc(e.label)} · ${link(e.source,'원문')}</span></li>`).join('') || '<li>확인된 사건 날짜 없음 · 자료 확인일을 개시일로 대체하지 않음</li>'}</ol></section>
     ${relatedMarkup(id)}
     <section class="ui-section"><h3>공식 자료·도켓</h3><ul>${c.documents.map(d=>`<li>${link(d.url,d.label)} <small>${esc(d.date||'문서 날짜 미확인')}</small></li>`).join('')}</ul><p>${c.dockets.length?c.dockets.map(d=>`<code>${esc(d)}</code>`).join(' '):'개별 도켓 번호는 연결한 공식 원문에서 확인'}</p></section>
@@ -121,7 +123,7 @@ function relatedMarkup(id) {
     </li>`).join('')}</ul>
   </section>`;
 }
-export function markup(id){return id?detailMarkup(id):listMarkup(listState);}
+export function markup(id){return id?detailMarkup(id,{query:listState.query}):listMarkup(listState);}
 export function mount(root,{id,navigate}={}){
   const controller=new AbortController(),state=listState;
   root.addEventListener('click',event=>{

@@ -63,7 +63,7 @@ export const INVESTIGATIONS=[
   summary:'산업정책·금융지원 등이 제조업의 구조적 과잉생산을 유발하고 미국 통상에 부담을 주는지 조사한 사건군입니다.',
   finding:'14개 경제체에 대한 행위 판정과 국가별 조치안 발표를 확인했습니다. 멕시코·노르웨이는 같은 발표에서 판정하지 않았다고 명시했습니다.',
   action:'한국 조치안은 최혜국(MFN) 세율과 기존 301조 관세를 공제해 최대 15%를 검토합니다. 협의·기존 약속이 불충분하다고 판단할 경우 검토하는 대안은 기존 301조 관세를 공제한 최대 25%입니다. 232조가 적용되는 일부 품목과 부속서 품목에 대한 예외안이 있으며, 최종 세율과 발효일은 미확인입니다.',url:excess,
-  dockets:['USTR-2026-0067','USTR-2026-0068','USTR-2026-0734','USTR-2026-0741'],
+  dockets:['USTR-2026-0067','USTR-2026-0068'],
   investigation:[step('조사 개시','confirmed',excess,'2026-03-11'),step('조사 공청회','confirmed',excess,'2026-05-05'),step('행위 판정 · 14/16','partial',release,'2026-11-25')],
   measures:[step('국가별 조치안','confirmed',excess,'2026-11-25'),step('14개 조치안 관보 발행','confirmed',capacityIssue,capacityPublished),step('조치안 공청회 시작','scheduled',korea,capacitySchedule.hearingStarts),step('최종 조치','unknown',null),step('발효','unknown',null)],
   events:[event('2026-03-11','16개 경제체 조사 개시',excess),event('2026-05-05','5월 5~8일 조사 공청회',excess),event('2026-11-25','14개 경제체 행위 판정·조치안 발표',release),event('2026-12-02','14개 조치안 연방관보 사전 공개',excessPublicInspection),event(capacityPublished,'14개 조치안 연방관보 발행',capacityIssue)],
@@ -292,17 +292,42 @@ export function matchesPeriod({ initiated }, period) {
   return Boolean(initiated && initiated >= from && (!before || initiated < before));
 }
 
-const normalize=value=>String(value??'').normalize('NFKC').toLocaleLowerCase();
-export function matchesQuery(c,query=''){
- const terms=normalize(query).split(/[\s,，]+/).filter(Boolean);
- const fields=[c.id,c.title,c.economies,c.summary,c.status,c.finding,c.action,...c.sectors,...c.dockets,...(c.aliases||[]),...(c.countries||[]).flatMap(({name,state,date,filing})=>[name,state,date,filing?.number,filing?.commentDocket,filing?.hearingDocket,filing?.proposal,filing?.alternative])];
- const history = [
-   c.initiated,
-   ...c.events.flatMap(({ date, label }) => [date, label]),
-   ...c.documents.map(({ label }) => label),
- ];
- const text=normalize([...fields, ...history].join(' '));
- return terms.every(term=>text.includes(term));
+const normalize = value => String(value ?? '').normalize('NFKC').toLowerCase().replace(/[‐‑‒–—−]/g, '-');
+const noticeReference = /^(?:\d{4}-\d{5}|ustr-\d{4}-\d{4})$/;
+
+export function searchInvestigation(c, query = '') {
+  const terms = [...new Set(normalize(query).split(/[\s,]+/).filter(Boolean))];
+  const countries = (c.countries || []).map(({ name, state, date, filing, source }) => ({
+    name, state, date, filing, key: normalize(name),
+    references: [
+      filing?.number, filing?.commentDocket, filing?.hearingDocket,
+      source?.match(/\/(\d{4}-\d{5})(?:[./]|$)/)?.[1],
+    ].filter(Boolean).map(normalize),
+  }));
+  const fields = [
+    c.id, c.title, c.economies, c.summary, c.status, c.finding, c.action, c.initiated,
+    ...c.sectors, ...c.dockets, ...(c.aliases || []),
+    ...c.events.flatMap(({ date, label }) => [date, label]),
+    ...c.documents.map(({ label }) => label),
+    ...countries.flatMap(({ name, state, date, filing, references }) =>
+      [name, state, date, ...references, filing?.proposal, filing?.alternative]),
+  ];
+  const text = normalize(fields.join(' '));
+  if (!terms.every(term => text.includes(term))) return { matches: false };
+
+  const names = terms.filter(term => countries.some(country => country.key === term));
+  const refs = terms.filter(term => noticeReference.test(term)
+    && countries.some(country => country.references.includes(term)));
+  const matched = countries.filter(country =>
+    names.every(name => name === country.key) &&
+    refs.every(ref => country.references.includes(ref)));
+  if (refs.length && !matched.length) return { matches: false, countryNoticeMismatch: true };
+  const country = (names.length || refs.length) && matched.length === 1 ? matched[0].name : undefined;
+  return { matches: true, country };
+}
+
+export function matchesQuery(c, query = '') {
+  return searchInvestigation(c, query).matches;
 }
 export function investigation(id){return INVESTIGATIONS.find(c=>c.id===id)||null;}
 

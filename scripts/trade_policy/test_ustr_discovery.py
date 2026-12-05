@@ -3,7 +3,9 @@ import json
 import unittest
 from urllib.parse import parse_qs, urlsplit
 
-from discover_ustr_updates import SourceBlocked, build_report, discover, discover_federal_register, document_key, extract
+from discover_ustr_updates import (
+    SourceBlocked, build_report, discover, discover_federal_register, document_key, extract, mark_reviewed,
+)
 
 
 INDEX = 'https://ustr.gov/issue-areas/enforcement/section-301-investigations'
@@ -151,6 +153,73 @@ class UstrDiscoveryTest(unittest.TestCase):
         outcome = discover_federal_register(state, fetch, NOW)
         self.assertIn('cooldown', outcome['errors']['federal_register'])
         self.assertEqual(len(calls), 2)
+
+    def test_watched_document_is_looked_up_and_text_revisions_reopen_review(self):
+        then = NOW + timedelta(days=60)
+        catalog = [CATALOG[0]]
+        state = {'last_attempt': then.isoformat(), 'federal_register': {'through': '2027-01-25'}}
+        record = fr_notice('2026-24231', 'Known Section 301 notice', dates='December 30, 2026')
+        number = record['document_number']
+        calls, text_calls = [], []
+        text_body = ['December 30 deadline']
+
+        def metadata(url):
+            calls.append(urlsplit(url).path)
+            if urlsplit(url).path.endswith('documents.json'):
+                return json.dumps({'count': 0, 'total_pages': 0, 'results': []})
+            return json.dumps(record)
+
+        def text_fetch(url):
+            text_calls.append(url)
+            return f'<pre>Federal Register {number}\n{text_body[0]}</pre>'
+
+        def run(when):
+            result = discover_federal_register(state, metadata, when, watch={number}, text_fetch=text_fetch)
+            self.assertEqual(result['errors'], {})
+            return build_report(catalog, state, result)['federal_register']
+
+        self.assertFalse(run(then)['candidates'])
+        self.assertEqual(calls[-1], f'/api/v1/documents/{number}.json')
+        self.assertEqual(len(text_calls), 1)
+        state['last_attempt'] = (then + timedelta(days=1)).isoformat()
+        self.assertFalse(run(then + timedelta(days=1))['candidates'])
+        self.assertEqual(len(text_calls), 1)
+        text_body[0] = 'January 6 deadline'
+        first = run(then + timedelta(days=8))['candidates'][0]
+        self.assertEqual(first['changed_fields'], ['official_text'])
+        mark_reviewed(catalog, state, number, 'applied', first['fingerprint'], 'catalog updated', then)
+        after = run(then + timedelta(days=9))
+        self.assertFalse(after['candidates'])
+        self.assertEqual(after['reviewed'][0]['review_status'], 'applied')
+        text_body[0] = 'January 12 deadline'
+        reopened = run(then + timedelta(days=17))['candidates'][0]
+        self.assertNotEqual(first['fingerprint'], reopened['fingerprint'])
+        with self.assertRaisesRegex(ValueError, 'current fingerprint'):
+            mark_reviewed(catalog, state, number, 'applied', first['fingerprint'], 'stale', then)
+
+    def test_reviewed_unrelated_notice_gets_a_text_baseline_then_reopens_on_metadata_change(self):
+        state = {'last_attempt': NOW.isoformat()}
+        row = fr_notice('2026-24232', 'Technical Corrections to the Harmonized Tariff Schedule')
+        number = row['document_number']
+
+        def fetch(url):
+            if urlsplit(url).path.endswith('documents.json'):
+                return json.dumps({'count': 1, 'total_pages': 1, 'results': [row]})
+            return json.dumps(row)
+
+        def scan():
+            outcome = discover_federal_register(
+                state, fetch, NOW, text_fetch=lambda _: f'<pre>{number} full text</pre>',
+            )
+            return build_report([], state, outcome)['federal_register']
+
+        first = scan()['candidates'][0]
+        mark_reviewed([], state, number, 'irrelevant', first['fingerprint'], 'Haiti tariff preference', NOW)
+        result = scan()
+        self.assertFalse(result['candidates'])
+        self.assertEqual(result['reviewed'][0]['review_status'], 'irrelevant')
+        row['dates'] = 'December 6, 2026'
+        self.assertEqual(scan()['candidates'][0]['changed_fields'], ['dates'])
 
 
 if __name__ == '__main__':
