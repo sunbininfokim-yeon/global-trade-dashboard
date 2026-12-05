@@ -7,6 +7,8 @@ import numpy as np
 
 from build import month_index, month_name, predict, preferred
 from global_outlook import comparison_history, total_period
+from heat_outlook import features, winter_periods
+from heat_sources import parse_month_block, residential_heat
 from market_sources import parse_ember
 from sources import parse_kogas
 from weekly import weekly
@@ -91,6 +93,32 @@ class OutlookTest(unittest.TestCase):
                 selected = [country["forecast"][i] for country in metric["countries"]]
                 self.assertTrue(all(row["period"] == month for row in selected))
                 self.assertAlmostEqual(metric["forecast"][i]["p50"], sum(row["p50"] for row in selected), places=3)
+
+    def test_winter_pairs_december_with_following_january_and_february(self):
+        expected = ["2026-12", "2027-01", "2027-02"]
+        self.assertEqual(winter_periods(datetime(2026, 12, 5)), expected)
+        self.assertEqual(winter_periods(datetime(2027, 2, 5)), expected)
+
+    def test_heat_targets_exclude_coking_and_cooking(self):
+        table = "2025 p 12 10,301 6,603 3,698 2,695 219 784"
+        self.assertEqual(parse_month_block(table, 6, "coal"), {"2025-12": 219})
+        gas = residential_heat({"2026-02": 77_581}, {2025: (1_410_798, 9_023_344)})
+        self.assertGreater(gas["2026-02"], 0)
+        self.assertLess(gas["2026-02"], 77.581)
+        self.assertEqual(features(-1, 1, 3.48), [2, 3])
+
+    def test_heat_snapshot_uses_scoped_sectors_and_ordered_gas_scenarios(self):
+        path = Path(__file__).resolve().parents[2] / "public/data/energy_heat_outlook_v1.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        by_id = {row["id"]: row for row in data["series"]}
+        self.assertEqual(set(by_id), {"gas_heat", "coal"})
+        self.assertTrue(all(len(row["history"]) >= 12 for row in data["series"]))
+        for row in by_id["gas_heat"]["scenarios"]:
+            self.assertGreater(row["values"]["cold"], row["values"]["normal"])
+            self.assertGreater(row["values"]["normal"], row["values"]["warm"])
+        for row in by_id["coal"]["scenarios"]:
+            if row["method"] in {"baseline", "last_year"}:
+                self.assertEqual(row["values"]["cold"], row["values"]["warm"])
 
 
 if __name__ == "__main__":

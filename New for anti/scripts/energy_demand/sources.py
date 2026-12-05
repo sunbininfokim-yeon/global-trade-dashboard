@@ -16,6 +16,7 @@ KEEI_LIST = KEEI + "/board.es?bid=0013&mid=a10301010000"
 PORTAL = "https://www.data.go.kr"
 KOGAS = PORTAL + "/data/15049902/fileData.do"
 NOAA = "https://ftp.cpc.ncep.noaa.gov/NMME"
+KOREA_POINTS = [(37.57, 126.98), (36.35, 127.38), (35.87, 128.60), (35.16, 126.85), (35.18, 129.07)]
 
 
 def get(url, **kwargs):
@@ -76,7 +77,7 @@ def power_issue(entry):
     raise ValueError(f"No valid KEPCO monthly fuel table found for {published}")
 
 
-def power_history(as_of, workers):
+def semiannual_publications(as_of):
     # One issue per half year provides overlapping recent-month tables.
     slots = {}
     for page in range(1, 17):
@@ -90,8 +91,12 @@ def power_history(as_of, workers):
                 slots.setdefault((published.year, (published.month - 1) // 6), (published, urls))
         if min(d for d, _ in entries) < date(2021, 7, 1):
             break
+    return sorted(slots.values(), reverse=True)
+
+
+def power_history(as_of, workers):
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        issues = list(pool.map(power_issue, sorted(slots.values(), reverse=True)))
+        issues = list(pool.map(power_issue, semiannual_publications(as_of)))
     coal, gas = {}, {}
     for published, _, rows in issues:
         for month, bituminous, lng in rows:
@@ -106,27 +111,33 @@ def power_history(as_of, workers):
                        "editions": [{"date": str(stamp), "url": link} for stamp, link, _ in issues]}
 
 
-def kogas_history():
+def portal_csv(public_id):
+    url = PORTAL + f"/data/{public_id}/fileData.do"
     with requests.Session() as client:
-        landing = client.get(KOGAS, timeout=45)
+        landing = client.get(url, timeout=45)
         landing.raise_for_status()
-        detail = re.search(r"fn_fileDataDown\('15049902',\s*'([^']+)'", landing.text)
+        detail = re.search(rf"fn_fileDataDown\('{public_id}',\s*'([^']+)'", landing.text)
         if not detail:
-            raise ValueError("KOGAS download link is missing")
+            raise ValueError(f"Public portal download link is missing for {public_id}")
         meta = client.post(PORTAL + "/tcs/dss/selectFileDataDownload.do", timeout=45, headers={
-            "X-Requested-With": "XMLHttpRequest", "Referer": KOGAS,
-        }, data={"publicDataDetailPk": detail[1], "publicDataPk": "15049902", "atchFileId": "",
+            "X-Requested-With": "XMLHttpRequest", "Referer": url,
+        }, data={"publicDataDetailPk": detail[1], "publicDataPk": public_id, "atchFileId": "",
                  "fileDetailSn": "1", "publicDataTyCode": "PR0051"})
         meta.raise_for_status()
         metadata = meta.json()
         if not metadata.get("status"):
-            raise ValueError("KOGAS file lookup failed")
+            raise ValueError(f"Public portal file lookup failed for {public_id}")
         payload = client.get(PORTAL + "/cmm/cmm/fileDownload.do", timeout=45, params={
             "atchFileId": metadata["atchFileId"], "fileDetailSn": metadata["fileDetailSn"],
         })
         payload.raise_for_status()
-    return parse_kogas(payload.content), {"url": KOGAS,
+    return payload.content, {"url": url,
         "released_at": metadata["dataSetFileDetailInfo"]["updtDt"][:10]}
+
+
+def kogas_history():
+    content, meta = portal_csv("15049902")
+    return parse_kogas(content), meta
 
 
 def parse_kogas(content):
@@ -187,7 +198,7 @@ def read_nmme(content, issue, variable):
             # Equal-weight mainland city grid points, a regional temperature proxy.
             regions = {"air_c": np.stack([
                 raw[:, np.abs(lat - y).argmin(), np.abs(lon - x).argmin()]
-                for y, x in [(37.57, 126.98), (36.35, 127.38), (35.87, 128.60), (35.16, 126.85), (35.18, 129.07)]
+                for y, x in KOREA_POINTS
             ], axis=1)}
         else:
             regions = {

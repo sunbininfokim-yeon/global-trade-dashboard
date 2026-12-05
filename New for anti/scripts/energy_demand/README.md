@@ -11,6 +11,7 @@ python3 -m pip install -r 'New for anti/scripts/energy_demand/requirements.txt'
 python3 'New for anti/scripts/energy_demand/build.py' --cache /tmp/gtd-nmme-monthly
 python3 'New for anti/scripts/energy_demand/weekly.py'
 python3 'New for anti/scripts/energy_demand/global_outlook.py' --cache /tmp/gtd-energy-global
+python3 'New for anti/scripts/energy_demand/heat_outlook.py' --cache /tmp/gtd-nmme-monthly
 python3 -B -m unittest discover -s 'New for anti/scripts/energy_demand'
 ```
 
@@ -37,3 +38,13 @@ NMME, Kirtman et al. (2014). NOAA, NSF, NASA 및 DOE가 NMME를 지원하며 NCE
 각 시장은 대표 도시 기상예보와 Niño 3.4 수온을 같은 기간의 계절 기준모형과 비교한다. 검증을 통과한 기상 보정분만 표시한다. 발전량 세계 비중은 Ember 세계 실적을 분모로 쓰고, 같은 시장이 모두 보고한 최근 공통 12개월로 계산한다. 합계 예측구간은 국가별 예측 오차가 겹치는 월의 합산 오차로 추정한다. 합계에 사용할 공통 과거 오차가 부족한 경우 중앙값만 표기한다. 한국의 별도 탭에는 한전 및 가스공사의 기존 톤 단위 시계열이 연결된다.
 
 [Ember 월별 전력 통계 및 CC BY 4.0](https://ember-energy.org/data/monthly-electricity-data/) · [JODI 가스 세계 데이터베이스](https://www.jodidata.org/gas/database/data-downloads.aspx) · [JODI 지표 정의](https://www.jodidata.org/gas/support/user-guide/data-available-in-the-jodi-gas-world-database.aspx)
+
+## 한국 겨울 난방·공정열 시나리오
+
+12~2월을 한 겨울로 묶는다. 연료탄은 에너지통계월보 3.5의 비금속광물 업종 유연탄 소비(아역청탄 포함)를 사용한다. 이 범위에 시멘트 등 공정열 수요가 들어간다. 가정 난방용 도시가스는 월보 4.4의 가정용 도시가스에서 취사분을 차감한 PJ 추정치다. 산업부 연간 취사용 통계의 과거 3개년 평균 일일 소비를 공시된 총발열량 42.7 MJ/Nm³로 환산하고 월 달력 일수에 따라 차감한다.
+
+NASA POWER 5개 지점의 월평균 기온과 NOAA 관측 Niño 3.4 수온, 과거 같은 용도의 월별 소비를 결합한다. 겨울 월별 실측 기온 및 당시 11월 NOAA 계절예보를 각각 입력해 순차 재현 오차를 확인한다. 기상 후보는 관측 기온을 적용했을 때 계절 기준보다 오차가 5% 넘게 줄고 검증 월이 8개월 이상일 때 사용한다. 당시 계절예보를 사용한 오차도 화면에 함께 표시한다. 검증은 잠정치·개정치로 수행하며 실적 공개 지연 3개월을 가정한다.
+
+평년·한랭·온난은 각각 월평균 기온 편차 0°C, −2°C, +2°C와 중립 Niño 3.4를 가정한다. 현재 계절예보 조건은 발행일을 표시하며, 월평균 기온으로 난방 부하를 근사한다. 공정열 카드의 조업량 시나리오는 단위 생산당 투입량을 고정한 민감도 계산이다.
+
+[KESIS 에너지통계월보](https://kesis.keei.re.kr/board.es?bid=0013&mid=a10301010000) · [산업부 취사·난방 도시가스](https://www.data.go.kr/data/3053099/fileData.do) · [NASA 월별 기온](https://power.larc.nasa.gov/docs/services/api/temporal/monthly/) · [NOAA Niño 지수](https://www.cpc.ncep.noaa.gov/data/indices/sstoi.indices)
