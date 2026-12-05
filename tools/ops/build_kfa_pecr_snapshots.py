@@ -543,7 +543,10 @@ def _latest_periodic_list(dart: Dart, endpoint: str, corp: str, today: dt.date) 
     for year, code in ((today.year, '11014'), (today.year, '11012'), (today.year, '11013'),
                        (today.year - 1, '11011'), (today.year - 1, '11014')):
         r = dart.get(endpoint, corp_code=corp, bsns_year=str(year), reprt_code=code)
-        if r.get('status') == '000' and r.get('list'):
+        # 분기보고서가 표를 '-' 로만 채워 내는 회사가 있다 (교보증권 2026 3분기 최대주주 현황):
+        # 이름이 하나라도 있는 보고서까지 거슬러 올라간다
+        rows = [x for x in (r.get('list') or []) if (x.get('nm') or '-').strip() not in ('-', '', '계', '합계')]
+        if r.get('status') == '000' and rows:
             return r['list']
     return []
 
@@ -564,6 +567,9 @@ def governance_packet(dart: Dart, corp: str, today: dt.date, fy_rows: list, dept
         prev = (json.loads((OUT_DIR / f'{corp}_v1.json').read_text(encoding='utf-8')).get('governance') or {})
     except (OSError, ValueError):
         pass
+    from dart_kfa.ownership import PARSER_VERSION  # noqa: E402
+    if prev.get('parser') != PARSER_VERSION:
+        prev = {}                                     # parsed by an older reader: read the filings again
     known = {h['receipt']: {'purpose': h.get('purpose'), 'holders': h.get('related') or [], 'contracts': h.get('contracts') or []}
              for h in prev.get('major_holders') or [] if h.get('receipt') and ('related' in h) and (h.get('related') or h.get('purpose'))}
     docs = {}
@@ -613,13 +619,13 @@ def governance_refresh(dart: Dart, corp: str, old: dict, today: dt.date) -> bool
     call, and only when the set of current reports changed is 지분·이사 rebuilt (~6 calls, the
     unchanged report bodies come from the old snapshot). Without this a 경영권 분쟁 company's
     지분 tab would wait up to a quarter for its next 분기보고서."""
-    from dart_kfa.ownership import major_holders  # noqa: E402
+    from dart_kfa.ownership import PARSER_VERSION, major_holders  # noqa: E402
     g = old.get('governance')
     if not g:
         return False
     ms = dart.get('majorstock.json', corp_code=corp)
     now = sorted(h['receipt'] or '' for h in major_holders(ms.get('list') or []))
-    if now == sorted(h.get('receipt') or '' for h in g.get('major_holders') or []):
+    if now == sorted(h.get('receipt') or '' for h in g.get('major_holders') or []) and g.get('parser') == PARSER_VERSION:
         return False
     new, note = governance_packet(dart, corp, today, [], total_assets=g.get('total_assets'), majorstock=ms)
     old['governance'], old['governance_input'] = new, note + ',refresh=majorstock'
@@ -1265,6 +1271,36 @@ def merge_groups(snaps: list[dict], keep_jurir: bool = False) -> dict:
     return out
 
 
+def write_structure(today: dt.date) -> None:
+    """kfa_pecr/structure_v1.json: 기업집단별 출자 관계도와 순환출자·지주회사 판정
+    (dart_kfa/group_structure.py), from groups.json and the members' snapshots."""
+    from dart_kfa.group_structure import structure  # noqa: E402
+    groups = json.loads((OUT_DIR / 'groups.json').read_text()).get('groups') or {}
+    cache: dict[str, dict | None] = {}
+
+    def snap(corp: str):
+        if corp not in cache:
+            try:
+                cache[corp] = json.loads((OUT_DIR / f'{corp}_v1.json').read_text())
+            except (OSError, ValueError):
+                cache[corp] = None
+        return cache[corp]
+
+    out, by_corp = {}, {}
+    for name, g in groups.items():
+        snaps = {f['corp_code']: snap(f['corp_code']) for f in g.get('filers') or [] if snap(f['corp_code'])}
+        if not snaps:
+            continue
+        out[name] = structure(g, snaps)
+        for corp in snaps:
+            by_corp[corp] = name
+    (OUT_DIR / 'structure_v1.json').write_text(json.dumps(
+        {'schema': 'kfa_structure/1', 'generated_at': today.isoformat(), 'count': len(out),
+         'source': '계열회사별 사업보고서 최대주주 현황(보통주)과 종속·관계기업 지분율. 공시가 없는 연결은 그리지 않음',
+         'by_corp': dict(sorted(by_corp.items())), 'groups': dict(sorted(out.items()))},
+        ensure_ascii=False, separators=(',', ':')) + '\n')
+
+
 def write_groups(today: dt.date) -> None:
     """kfa_pecr/groups.json: 기업집단 -> 계열회사, from the group each listed
     snapshot's 사업보고서 states. Search matches the group name and its
@@ -1379,6 +1415,7 @@ def main() -> int:
                                     'count': len(prev), 'index': dict(sorted(prev.items()))},
                                    ensure_ascii=False, indent=1) + '\n')
     write_groups(today)
+    write_structure(today)
     print(f'{len(index)} written, {skipped} fresh ({state.get("gov_refreshed", 0)} with new 5% reports), '
           f'{len(failed)} failed, {dart.calls} OpenDART calls', file=sys.stderr)
     # A batch over hundreds of filers always has a few odd ones; fail the run only

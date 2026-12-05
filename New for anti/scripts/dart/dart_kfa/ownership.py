@@ -29,6 +29,10 @@ from .regulatory_capital import number
 from .subsidiaries import report_tables
 
 PURPOSES = ("경영권 영향", "일반투자", "단순투자")
+# Bump when bulk_report / nominations read a filing differently: the builder reuses an earlier
+# parse of the same 접수번호 only when it was made by this version.
+# 2: Latin holder names kept (Sun Metals Holdings Limited, Choi Aileen were dropped as code rows).
+PARSER_VERSION = 2
 
 # 상법 rules the simulator applies, with their source. Kept as data so the
 # screen shows the article next to each result.
@@ -99,7 +103,9 @@ def bulk_report(doc: str) -> dict:
                     continue
                 if r[0] in ("보고자", "특별관계자"):
                     role, r = r[0], r[1:]
-                if not r or not r[0] or re.fullmatch(r"[A-Za-z0-9 ]*", r[0]):
+                # skip the column-code row ('A | a1 | a2 | B ...') but keep Latin names --
+                # 'Sun Metals Holdings Limited' 10.72% sits in KZ정밀's 영풍 report
+                if not r or not r[0] or re.fullmatch(r"[A-Za-z]\d?|\d+", r[0].strip()):
                     continue
                 holders.append({"name": _name(r[0]), "role": role, "shares": number(r[-2]), "ratio": _pct(r[-1])})
         elif "의결권있는발행주식총수(I)" in head:
@@ -347,6 +353,7 @@ def governance(*, majorstock: list[dict], bulk_docs: dict[str, str], hyslr: list
             d.update(recommender=n["recommender"], recommender_kind=n["recommender_kind"], separate_audit=n["separate_audit"])
     large = total_assets is not None and total_assets >= 2e12
     return {
+        "parser": PARSER_VERSION,
         "major_holders": holders, "control": control, "chain": parents or [],
         "directors": board, "nominations": noms, "agm": agm,
         "blocs": blocs(control, holders, bulk, voting_shares, treasury, board),
