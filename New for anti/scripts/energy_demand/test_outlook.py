@@ -6,6 +6,8 @@ from pathlib import Path
 import numpy as np
 
 from build import month_index, month_name, predict, preferred
+from global_outlook import comparison_history, total_period
+from market_sources import parse_ember
 from sources import parse_kogas
 from weekly import weekly
 
@@ -59,6 +61,36 @@ class OutlookTest(unittest.TestCase):
                     self.assertEqual(row["weather_delta_t"], row["p50_t"] - row["normal_t"])
                 else:
                     self.assertIsNone(row["weather_delta_t"])
+
+    def test_market_scope_excludes_overlapping_regions(self):
+        rows = ["ISO 3 code,Area,Date,Electricity source,Generation (TWh)",
+                "DEU,Germany,2026-08-01,Coal,5.0", ",European Union,2026-08-01,Coal,19.0",
+                ",World,2026-08-01,Coal,100.0", "DEU,Germany,2026-08-01,Gas,3.0",
+                "FRA,France,2026-08-01,Coal,"]
+        series = parse_ember(rows)
+        self.assertEqual(series["coal_power"], {"DEU": {"2026-08": 5}, "World": {"2026-08": 100}})
+        history, coverage = comparison_history(series["coal_power"], ["DEU"])
+        self.assertEqual(history, [{"period": "2026-08", "value": 5}])
+        self.assertIsNone(coverage)
+
+    def test_global_interval_uses_paired_errors(self):
+        first = {"p50": 10, "weather_delta": 2, "residuals": {str(i): i for i in range(12)}}
+        second = {"p50": 20, "weather_delta": None, "residuals": {str(i): -i for i in range(12)}}
+        total = total_period([first, second], "2027-01")
+        self.assertEqual([total["p10"], total["p50"], total["p90"]], [30, 30, 30])
+        self.assertEqual(total["weather_markets"], 1)
+
+    def test_global_snapshot_reconciles_every_market(self):
+        path = Path(__file__).resolve().parents[2] / "public/data/energy_demand_global_v1.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for metric in data["metrics"].values():
+            ids = [country["id"] for country in metric["countries"]]
+            self.assertEqual(len(ids), len(set(ids)))
+            self.assertTrue(set(ids).isdisjoint(row["id"] for row in metric["excluded"]))
+            for i, month in enumerate(data["periods"]):
+                selected = [country["forecast"][i] for country in metric["countries"]]
+                self.assertTrue(all(row["period"] == month for row in selected))
+                self.assertAlmostEqual(metric["forecast"][i]["p50"], sum(row["p50"] for row in selected), places=3)
 
 
 if __name__ == "__main__":

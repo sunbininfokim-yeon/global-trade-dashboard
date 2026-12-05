@@ -19,7 +19,6 @@ SERIES = {
     "power_coal": ("발전용 유연탄 소비", "한전 및 자회사", "consumption"),
     "city_lng": ("도시가스용 LNG 공급", "한국가스공사 9개 지역본부", "deliveries"),
 }
-METHODS = ("last_year", "seasonal_mean", "air", "air_sst")
 MIN_EVAL = 18
 MIN_TRAIN = 24
 MIN_GAIN = 0.05
@@ -46,8 +45,7 @@ def vector(target, weather, use_ocean):
     # Monthly anomalies interact with the season. Daily degree days require submonthly data.
     values = [air * int(month in (11, 12, 1, 2, 3)), air * int(month in (6, 7, 8, 9)),
               air * int(month in (4, 5, 10))]
-    if use_ocean:
-        values.extend([weather["nino34_c"], weather["local_sst_c"]])
+    values.extend(weather[field] for field in use_ocean)
     return np.array(values)
 
 
@@ -58,12 +56,13 @@ def predict(actual, history, issue, target, weather, series, live=False):
     predictions = {method: (point, None) for method, point in base.items()}
     if not base or not weather:
         return predictions
+    ocean_fields = ("nino34_c", "local_sst_c") if "local_sst_c" in weather else ("nino34_c",)
     for method in ("air", "air_sst"):
-        ocean = method == "air_sst"
-        if ocean and not {"nino34_c", "local_sst_c"} <= weather.keys():
+        ocean = ocean_fields if method == "air_sst" else ()
+        if not set(ocean) <= weather.keys():
             continue
         train = [row for row in history if row["target"] in known
-                 and (not ocean or {"nino34_c", "local_sst_c"} <= row["weather"].keys())]
+                 and set(ocean) <= row["weather"].keys()]
         if len(train) < MIN_TRAIN:
             continue
         x = np.stack([vector(row["target"], row["weather"], ocean) for row in train])

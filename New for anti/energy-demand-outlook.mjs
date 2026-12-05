@@ -1,5 +1,6 @@
 const path = '/public/data/energy_demand_outlook_v1.json';
 const weeklyPath = '/public/data/energy_demand_weekly_v1.json';
+const globalPath = '/public/data/energy_demand_global_v1.json';
 const numbers = new Intl.NumberFormat('ko-KR', {maximumFractionDigits: 1});
 const signed = new Intl.NumberFormat('ko-KR', {maximumFractionDigits: 1, signDisplay: 'exceptZero'});
 const ton = (value) => `${numbers.format(value / 10000)}만 톤`;
@@ -41,7 +42,7 @@ function monthControl(periods, active) {
     return {label, select};
 }
 
-function trend(series, showForecast) {
+function trend(series, showForecast, format = ton) {
     const points = [...series.actuals.map(p => ({...p, type: 0})),
         ...(showForecast ? series.estimates.map(p => ({...p, type: 1})) : []),
         ...(showForecast ? series.forecast.map(p => ({...p, tonnes: p.p50_t, type: 2})) : [])];
@@ -59,7 +60,7 @@ function trend(series, showForecast) {
     const body = table.createTBody();
     for (const point of points) {
         const row = body.insertRow();
-        for (const label of [point.period, ['실적', '실적 발표 전 추정', '전망'][point.type], ton(point.tonnes)]) {
+        for (const label of [point.period, ['실적', '실적 발표 전 추정', '전망'][point.type], format(point.tonnes)]) {
             row.insertCell().textContent = label;
         }
     }
@@ -76,7 +77,10 @@ function trend(series, showForecast) {
         const min = Math.min(...values);
         const span = Math.max(...values) - min || 1;
         const toY = (value) => 80 - ((value - min) / span) * 72;
-        const toX = (index) => 3 + (w - 6) * index / Math.max(1, points.length - 1);
+        const monthIndex = (period) => Number(period.slice(0, 4)) * 12 + Number(period.slice(5));
+        const start = monthIndex(points[0].period);
+        const end = monthIndex(points.at(-1).period);
+        const toX = (index) => 3 + (w - 6) * (monthIndex(points[index].period) - start) / Math.max(1, end - start);
         const band = points.map((point, index) => ({...point, index}))
             .filter(p => p.type === 2 && Number.isFinite(p.p10_t) && Number.isFinite(p.p90_t));
         if (band.length > 1) {
@@ -87,6 +91,7 @@ function trend(series, showForecast) {
             ctx.fill();
         }
         for (let i = 1; i < points.length; i += 1) {
+            if (monthIndex(points[i].period) - monthIndex(points[i - 1].period) > 1) continue;
             ctx.beginPath();
             ctx.strokeStyle = ['#a3b6cc', '#a3b6cc', '#38bdf8'][points[i].type];
             ctx.lineWidth = 2;
@@ -148,6 +153,127 @@ function weeklyCard(data, today) {
 }
 
 const koreanDay = () => new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Seoul'}).format(new Date());
+
+export function mountMarkets(panel, data, today, defaultMetric) {
+    const control = (title, entries) => {
+        const wrapper = el('label', title + ' ');
+        const field = el('select');
+        for (const [value, name] of entries) {
+            const option = el('option', name);
+            option.value = value;
+            field.append(option);
+        }
+        wrapper.append(field);
+        return {wrapper, field};
+    };
+    const heading = el('h3', '글로벌 에너지 수요 전망 · 주요국 합계', 'section-title');
+    const metric = control('지표', Object.entries(data.metrics).map(([id, row]) => [id, row.label]));
+    metric.field.value = defaultMetric in data.metrics ? defaultMetric : Object.keys(data.metrics)[0];
+    const period = monthControl(data.periods, data.periods[0]);
+    const filters = el('div');
+    filters.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:12px';
+    const marketControl = el('span');
+    filters.append(metric.wrapper, period.label, marketControl);
+    const content = el('div');
+    panel.replaceChildren(heading, filters, content);
+    let draw = () => {};
+    new ResizeObserver(() => draw()).observe(content);
+
+    function update() {
+        const group = data.metrics[metric.field.value];
+        const periodId = period.select.value;
+        const previous = marketControl.querySelector('select')?.value;
+        const market = control('국가·시장', [['all', '포함 시장 전체'], ...group.countries.map(row => [row.id, row.label])]);
+        market.field.value = group.countries.some(row => row.id === previous) ? previous : 'all';
+        marketControl.replaceChildren(market.wrapper);
+        market.field.addEventListener('change', update);
+        const unit = group.unit;
+        const amount = (value) => `${numbers.format(value)} ${unit}`;
+        const chosen = group.countries.find(row => row.id === market.field.value);
+        const record = (chosen?.forecast || group.forecast).find(row => row.period === periodId);
+        const last = (chosen?.actuals || group.actuals).at(-1);
+        const stamp = new Date(data.as_of + 'T00:00:00Z');
+        stamp.setUTCDate(stamp.getUTCDate() + 35);
+        const fresh = data.as_of <= today && today <= stamp.toISOString().slice(0, 10);
+        const scopeText = chosen?.label || `포함 시장 ${group.countries.length}곳 합계`;
+        const summary = el('p');
+        summary.append(el('strong', fresh ? `${scopeText} · ${amount(record.p50)}` : `${scopeText} · 전망 갱신 대기`));
+        if (fresh && record.p10 != null) {
+            summary.append(el('span', ` · 예측구간 (목표 80%) ${amount(record.p10)} ~ ${amount(record.p90)}`, 'stock-note'));
+        }
+        const coverage = group.coverage;
+        const status = el('p', `전망 기준일 ${data.as_of}${last ? ` · 최신 ${chosen ? '실적' : '공통 실적'} ${last.period} ${amount(last.value)}` : ''}`, 'stock-note');
+        const scope = el('p', unit === 'TWh'
+            ? '전력 생산량 기준입니다.'
+            : '페타줄(PJ) 기준입니다. JODI 비교성 미평가 보고값을 포함합니다.', 'stock-note');
+        scope.append(' · ', source(group.source, unit === 'TWh' ? 'Ember' : 'JODI'));
+        content.replaceChildren(summary, status, scope);
+        if (!chosen && coverage) {
+            content.append(el('p', `포함 시장은 같은 기간 세계 ${group.label}의 ${coverage.percent}% (${coverage.from} ~ ${coverage.through})`, 'stock-note'));
+        }
+        if (fresh && record.weather_delta != null) {
+            const detail = chosen ? '평년 기온·수온 가정 대비' : `기상 모델 채택 ${record.weather_markets}개 시장의 평년 대비 효과 합계`;
+            content.append(el('p', `${detail} ${signed.format(record.weather_delta)} ${unit}`, 'stock-note'));
+        }
+        if (fresh && chosen && record.temperature_anomaly_c != null) {
+            content.append(el('p', `${record.climate_issued_at} 발행 · 대표 도시 기온 편차 ${temp(record.temperature_anomaly_c)} · Niño 3.4 ${temp(record.nino34_c)}`, 'stock-note'));
+        }
+        if (fresh && !chosen) {
+            const signal = group.countries.map(row => row.forecast.find(r => r.period === periodId))
+                .find(row => row.nino34_c != null);
+            if (signal) content.append(el('p', `NOAA ${signal.climate_issued_at} 발행 · Niño 3.4 수온 편차 ${temp(signal.nino34_c)}`, 'stock-note'));
+        }
+        if (last) {
+            const graph = trend({
+                actuals: (chosen?.actuals || group.actuals).map(row => ({period: row.period, tonnes: row.value})),
+                estimates: [],
+                forecast: (chosen?.forecast || group.forecast).map(row => ({
+                    period: row.period, p50_t: row.p50, p10_t: row.p10, p90_t: row.p90,
+                })),
+            }, fresh, amount);
+            content.append(...graph.nodes);
+            draw = graph.draw;
+            draw();
+        } else {
+            draw = () => {};
+        }
+        if (fresh) {
+            const scroll = el('div');
+            scroll.style.overflowX = 'auto';
+            const table = el('table');
+            const head = table.createTHead().insertRow();
+            for (const label of ['국가·시장', '전망', '최신 실적월', '산출 방식']) head.append(el('th', label));
+            const rows = (chosen ? [chosen] : group.countries).map(row => ({row, value: row.forecast.find(r => r.period === periodId)}));
+            rows.sort((a, b) => b.value.p50 - a.value.p50);
+            const body = table.createTBody();
+            for (const {row, value} of rows) {
+                const bar = body.insertRow();
+                for (const entry of [row.label, amount(value.p50), value.actual_through,
+                    value.method === 'air_sst' ? '기온·Niño 3.4 예보 반영' : labels[value.method]]) {
+                    bar.insertCell().textContent = entry;
+                }
+            }
+            scroll.append(table);
+            content.append(scroll);
+        }
+        if (group.excluded.length) {
+            const missing = el('details', null, 'stock-note');
+            missing.append(el('summary', `이 지표의 미포함 시장 ${group.excluded.length}곳`));
+            for (const row of group.excluded) {
+                missing.append(el('div', `${row.label} · ${row.reason}${row.actual_through ? ` (${row.actual_through})` : ''}`));
+            }
+            content.append(missing);
+        }
+    }
+    metric.field.addEventListener('change', update);
+    period.select.addEventListener('change', update);
+    update();
+    return (value) => {
+        if (!(value in data.metrics)) return;
+        metric.field.value = value;
+        update();
+    };
+}
 
 export function mount(panel, payload, today = koreanDay(), weekly = null) {
     if (payload.schema_version !== 'energy_demand_outlook_v1' || !payload.countries?.length) {
@@ -229,19 +355,44 @@ function init() {
     news.before(panel);
     let pending;
     let mounted = false;
+    let lastCommodity;
+    let switchMetric;
     async function sync() {
         const active = typeof currentCommodity !== 'undefined' && ['gas', 'thermal_coal'].includes(currentCommodity);
         panel.hidden = !active;
+        if (active && currentCommodity !== lastCommodity) {
+            lastCommodity = currentCommodity;
+            switchMetric?.(currentCommodity === 'gas' ? 'lng_import' : 'coal_power');
+        }
         if (!active || mounted || pending) return;
         panel.textContent = '기상 수요 전망을 불러오는 중…';
         pending = Promise.all([
             fetch(path, {cache: 'no-cache'}),
             fetch(weeklyPath, {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => null),
+            fetch(globalPath, {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => null),
         ]);
         try {
-            const [response, weekly] = await pending;
+            const [response, weekly, global] = await pending;
             if (!response.ok) throw Error('Outlook unavailable');
-            mount(panel, await response.json(), koreanDay(), weekly);
+            const payload = await response.json();
+            if (global?.schema_version === 'energy_demand_global_v1') {
+                const nav = el('label', '보기 ');
+                const view = el('select');
+                view.append(el('option', '글로벌·국가 비교'), el('option', '한국 연료 소비·공급'));
+                nav.append(view);
+                const globalPanel = el('div');
+                const koreaPanel = el('div');
+                koreaPanel.hidden = true;
+                panel.replaceChildren(nav, globalPanel, koreaPanel);
+                switchMetric = mountMarkets(globalPanel, global, koreanDay(), lastCommodity === 'gas' ? 'lng_import' : 'coal_power');
+                mount(koreaPanel, payload, koreanDay(), weekly);
+                view.addEventListener('change', () => {
+                    globalPanel.hidden = view.selectedIndex !== 0;
+                    koreaPanel.hidden = view.selectedIndex === 0;
+                });
+            } else {
+                mount(panel, payload, koreanDay(), weekly);
+            }
             mounted = true;
         } catch (_) {
             const retry = el('button', '기상 수요 전망 다시 불러오기');

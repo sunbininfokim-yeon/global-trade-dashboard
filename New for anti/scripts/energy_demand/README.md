@@ -10,6 +10,7 @@ Python 3.11 및 무료·키 없는 공개 자료를 사용한다. 파일과 함�
 python3 -m pip install -r 'New for anti/scripts/energy_demand/requirements.txt'
 python3 'New for anti/scripts/energy_demand/build.py' --cache /tmp/gtd-nmme-monthly
 python3 'New for anti/scripts/energy_demand/weekly.py'
+python3 'New for anti/scripts/energy_demand/global_outlook.py' --cache /tmp/gtd-energy-global
 python3 -B -m unittest discover -s 'New for anti/scripts/energy_demand'
 ```
 
@@ -28,3 +29,11 @@ python3 -B -m unittest discover -s 'New for anti/scripts/energy_demand'
 [에너지통계월보](https://kesis.keei.re.kr/board.es?bid=0013&mid=a10301010000) · [한국가스공사 공급량](https://www.data.go.kr/data/15049902/fileData.do) · [NOAA NMME](https://ftp.cpc.ncep.noaa.gov/NMME/archive/) · [NOAA GEFS](https://registry.opendata.aws/noaa-gefs/)
 
 NMME, Kirtman et al. (2014). NOAA, NSF, NASA 및 DOE가 NMME를 지원하며 NCEP, IRI 및 NCAR의 자료 제공에 기반한다. [데이터 이용 안내](https://ftp.cpc.ncep.noaa.gov/NMME/archive/2026110800/data.html)
+
+## 주요국 합계
+
+국가 비교에는 Ember의 석탄·가스 발전량(TWh)과 JODI의 LNG 수입 및 발전·열생산용 천연가스 투입량(PJ)을 사용한다. JODI의 TJ 보고값을 1,000으로 나누어 PJ로 표기한다. 가스 투입에는 배관가스도 포함될 수 있다. JODI 비교성 미평가 보고값도 포함하며, 지표별 최신 월이 기준월보다 4개월 넘게 오래됐거나 월별 이력이 부족한 시장을 목록에 표시한다. Ember 영국 발전량 범위는 그레이트브리튼이다.
+
+각 시장은 대표 도시 기상예보와 Niño 3.4 수온을 같은 기간의 계절 기준모형과 비교한다. 검증을 통과한 기상 보정분만 표시한다. 발전량 세계 비중은 Ember 세계 실적을 분모로 쓰고, 같은 시장이 모두 보고한 최근 공통 12개월로 계산한다. 합계 예측구간은 국가별 예측 오차가 겹치는 월의 합산 오차로 추정한다. 합계에 사용할 공통 과거 오차가 부족한 경우 중앙값만 표기한다. 한국의 별도 탭에는 한전 및 가스공사의 기존 톤 단위 시계열이 연결된다.
+
+[Ember 월별 전력 통계 및 CC BY 4.0](https://ember-energy.org/data/monthly-electricity-data/) · [JODI 가스 세계 데이터베이스](https://www.jodidata.org/gas/database/data-downloads.aspx) · [JODI 지표 정의](https://www.jodidata.org/gas/support/user-guide/data-available-in-the-jodi-gas-world-database.aspx)
