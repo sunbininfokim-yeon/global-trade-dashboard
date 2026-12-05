@@ -74,6 +74,23 @@ class Structure(unittest.TestCase):
         kinds = {n["name"]: n["kind"] for n in s["nodes"].values()}
         self.assertEqual((kinds["박진호"], kinds["교보교육재단"]), ("person", "foundation"))
 
+    def test_operating_company_holding_every_affiliate_directly(self):
+        # 교보생명: no 지주회사 code, but it holds 교보증권·교보문고·라이프플래닛 itself
+        g = group("교보생명보험", ["교보생명보험", "교보증권", "교보문고", "교보라이프플래닛생명보험"], {"k": "교보생명보험(주)"})
+        s = structure(g, {"k": snap("교보생명보험(주)", owners=[("신창재", 0.3379, "본인")],
+                                   subs=[("교보증권", 0.8472), ("교보문고", 1.0), ("교보라이프플래닛생명보험", 1.0)])})
+        self.assertEqual((s["kind"], s["apex"]["direct"], s["apex"]["reach"]), ("operating_holding", 3, 3))
+
+    def test_no_owner_table_no_verdict_and_holding_by_name(self):
+        # 기아 is the highest filer until 현대자동차's 최대주주 table arrives: not a de-facto 지주
+        g = group("현대자동차", ["기아", "현대모비스", "현대위아", "현대오토에버"], {"k": "기아(주)"})
+        s = structure(g, {"k": snap("기아(주)", subs=[("현대위아", 0.5), ("현대오토에버", 0.6), ("현대모비스", 0.6)])})
+        self.assertEqual(s["kind"], "cross")
+        # 포스코홀딩스 files under its old steel 업종코드
+        g2 = group("포스코", ["포스코홀딩스", "포스코", "포스코퓨처엠"], {"p": "포스코홀딩스(주)"})
+        s2 = structure(g2, {"p": snap("포스코홀딩스(주)", induty="241", subs=[("포스코", 1.0)], assoc=[("포스코퓨처엠", 0.59)])})
+        self.assertEqual(s2["kind"], "holding")
+
 
 if __name__ == "__main__":
     unittest.main()
