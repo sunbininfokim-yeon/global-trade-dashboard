@@ -1374,7 +1374,7 @@ const mmLineChart = (dates, values, opts = {}) => {
             <circle class="mm-hover-dot" r="4" style="display:none"/>
         </svg>
         <div class="mm-tip-box" style="display:none"></div>
-        ${ma ? '<p class="mm-legend-note"><i class="mm-swatch-ma"></i>MA5 (5기간 이동평균)</p>' : ''}
+        ${ma ? `<p class="mm-legend-note"><i class="mm-swatch-ma"></i>${finEsc(opts.maLabel || 'MA5 (5기간 이동평균)')}</p>` : ''}
         ${bands.length ? `<p class="mm-legend-note">
             <i class="mm-swatch mm-swatch-president"></i>대통령선거 직전 3개월
             <i class="mm-swatch mm-swatch-midterm"></i>중간선거 직전 3개월
