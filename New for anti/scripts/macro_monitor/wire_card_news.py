@@ -24,9 +24,10 @@ PACK = ROOT.parent.parent / "public" / "data" / "macro_monitor_v1.json"
 
 
 COUNTRIES = (("USA", cn.CARDS, None), ("TWN", cn.TW_CARDS, cn.TW_MARK), ("KOR", cn.KR_CARDS, cn.kr_keep),
-             ("GBR", cn.GB_CARDS, cn.GB_MARK), ("JPN", cn.JP_CARDS, cn.JP_MARK), ("CHN", cn.CN_CARDS, cn.CN_MARK))
+             ("GBR", cn.GB_CARDS, cn.GB_MARK), ("JPN", cn.JP_CARDS, cn.JP_MARK), ("CHN", cn.CN_CARDS, cn.CN_MARK),
+             ("IND", cn.IN_CARDS, cn.IN_MARK))
 # Feeds that hold only days or weeks of posts: keep what a card already showed so monthly releases do not vanish.
-KEEP_HISTORY = {"KOR", "GBR", "JPN", "CHN"}
+KEEP_HISTORY = {"KOR", "GBR", "JPN", "CHN", "IND"}
 
 
 def main() -> int:
