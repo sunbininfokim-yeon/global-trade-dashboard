@@ -1,0 +1,74 @@
+.ep-panel { display: grid; gap: 12px; }
+.ep-panel .elections-panel-note { margin: 0; }
+.ep-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin: 0;
+}
+.ep-stats div, .ep-section {
+    min-width: 0;
+    border: 1px solid var(--border, #d6dce6);
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+.ep-stats dt, .ep-caption, .ep-sources, .ep-seats small, .ep-panel li small,
+.ep-president small, .ep-representatives small {
+    font-size: .78rem;
+    color: var(--text-secondary, #5c6677);
+}
+.ep-stats dd { margin: 3px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ep-section h4 { margin: 0 0 5px; font-size: 1rem; }
+.ep-caption { margin: 0 0 9px; }
+.ep-sources { margin: 9px 0 0; }
+.ep-section-details > summary, .ep-subsection > summary, .ep-country > summary { cursor: pointer; }
+.ep-section-details > summary { font-weight: 700; }
+.ep-seats { width: 100%; border-collapse: collapse; font-size: .84rem; }
+.ep-seats tr { border-bottom: 1px solid var(--border, #d6dce6); }
+.ep-seats th, .ep-seats td { padding: 6px; }
+.ep-seats tbody th { font-weight: 600; }
+.ep-seats th:first-child { width: 58%; text-align: left; }
+.ep-seats th:not(:first-child), .ep-seats td {
+    min-width: 2.5em;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.ep-seats small { font-weight: 400; }
+.ep-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ep-color); }
+.ep-bar {
+    display: block;
+    height: 3px;
+    margin-top: 4px;
+    width: var(--ep-share);
+    border-radius: 3px;
+    background: var(--ep-color);
+}
+.ep-countries { margin-top: 8px; }
+.ep-country, .ep-subsection { padding: 6px 2px; border-bottom: 1px solid var(--border, #d6dce6); }
+.ep-country summary strong { float: right; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.ep-country .ep-seats { margin-top: 5px; }
+.ep-president { display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; padding: 5px 0; }
+.ep-president > span { font-weight: 700; }
+.ep-people { margin: 4px 0; padding-inline-start: 24px; columns: 2 235px; }
+.ep-people li { margin: 3px 0; break-inside: avoid; }
+.ep-people strong, .ep-president strong, .ep-representatives dt { font-size: .8rem; }
+.ep-representatives { margin: 6px 0 0; }
+.ep-representatives div {
+    display: grid;
+    grid-template-columns: minmax(5.3rem, 19%) 1fr;
+    gap: 8px;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--border, #d6dce6);
+}
+.ep-representatives dt { font-weight: 700; }
+.ep-representatives dd { display: flex; gap: 3px 12px; flex-wrap: wrap; margin: 0; }
+
+@media (max-width: 820px) {
+    .elections-modal-host:has([data-european-parliament]) { position: fixed; padding: 12px; }
+}
+
+@media (max-width: 560px) {
+    .ep-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ep-seats small { display: block; margin-inline-start: 11px; }
+    .ep-seats th, .ep-seats td { padding-inline: 3px; }
+}
