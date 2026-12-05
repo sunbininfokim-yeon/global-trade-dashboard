@@ -202,6 +202,79 @@ const govSimHtml = (g) => {
         <div class="gov-sim-out">${govSimResult(g)}</div>`;
 };
 
+// ---------------------------------------------------------------- 지배구조 (기업집단 출자 관계도)
+// kfa_pecr/structure_v1.json (dart_kfa/group_structure.py): 계열사들의 최대주주 표와 종속·관계기업
+// 지분율로 이은 출자 관계. 공시에 없는 연결은 그리지 않는다.
+let GOV_STRUCT = null;
+const govStructLoad = async () => {
+    if (GOV_STRUCT) return GOV_STRUCT;
+    GOV_STRUCT = (await loadFirstJson(finDataPaths('kfa_pecr/structure_v1.json')).catch(() => null)) || { by_corp: {}, groups: {} };
+    return GOV_STRUCT;
+};
+const GOV_KIND = {
+    circular: ['순환출자 있음', '계열사 셋 이상이 출자로 고리를 이룹니다 (A → B → C → A).'],
+    holding: ['지주회사 체계', '정점 회사가 지주회사(업종코드 64992·7151)이고, 출자 고리가 없습니다.'],
+    cross: ['지주회사 없음 · 계열사 간 출자', '출자 고리는 없지만 정점이 지주회사가 아닌 사업회사입니다.'],
+    unknown: ['구조를 판정할 연결이 부족합니다', ''],
+};
+
+const govStructHtml = (S, me) => {
+    const N = S.nodes || {};
+    const meKey = Object.keys(N).find((k) => N[k].corp_code === me);
+    const into = {}, outOf = {};
+    (S.edges || []).forEach((e) => { (into[e.to] ||= []).push(e); (outOf[e.from] ||= []).push(e); });
+    const nm = (k) => finEsc(N[k]?.name || k);
+    const tag = (k) => (N[k]?.kind === 'person' ? '' : N[k]?.kind === 'foundation' ? ' <small class="gov-tag">재단</small>'
+        : N[k]?.holding ? ' <small class="gov-tag">지주</small>' : N[k]?.listed ? ' <small class="gov-tag">상장</small>' : '');
+    const up = (k, depth, seen) => {
+        const own = (into[k] || []).slice().sort((a, b) => b.ratio - a.ratio);
+        if (!own.length) return '';
+        const cos = own.filter((e) => N[e.from]?.kind === 'company');
+        const others = own.filter((e) => N[e.from]?.kind !== 'company').slice(0, 4);
+        // 개인·재단 주주를 그 회사 바로 아래에 먼저, 그다음 법인 주주를 한 단계씩 위로
+        return `<ul class="gov-tree">${others.length ? `<li class="gov-persons">개인·재단: ${others.map((e) => `${nm(e.from)}${tag(e.from)} ${govPct(e.ratio)}`).join(' · ')}</li>` : ''}
+            ${cos.map((e) => `<li>↑ <b>${nm(e.from)}</b>${tag(e.from)} ${govPct(e.ratio)}
+                ${depth < 4 && !seen.has(e.from) ? up(e.from, depth + 1, new Set([...seen, e.from])) : ''}</li>`).join('')}</ul>`;
+    };
+    const down = (k) => (outOf[k] || []).filter((e) => N[e.to]?.kind === 'company').sort((a, b) => b.ratio - a.ratio);
+    const kids = meKey ? down(meKey) : [];
+    const [label, blurb] = GOV_KIND[S.kind] || GOV_KIND.unknown;
+    const cov = S.coverage || {};
+    return `<div class="gov-struct-head"><b class="gov-kind gov-kind-${finEsc(S.kind)}">${finEsc(label)}</b>
+            <span>${finEsc(S.name)} · ${finEsc(blurb)}</span></div>
+        ${S.apex ? `<p class="gov-apex">정점: <b>${finEsc(S.apex.name)}</b>${S.apex.holding ? ' (지주회사)' : ''} — 계열사 ${S.apex.reach}곳에 직·간접 출자
+            ${(S.apex_owners || []).length ? `<br><small>정점의 최대주주: ${S.apex_owners.slice(0, 5).map((o) => `${finEsc(o.name)} ${govPct(o.ratio)}`).join(' · ')}</small>` : ''}</p>` : ''}
+        ${(S.cycles || []).length ? `<p class="gov-cycle">${S.cycles.map((c) => `<b>${finEsc(c.kind)}</b>: ${(c.links || []).map((l) =>
+            `${finEsc(l.from)} → ${govPct(l.ratio)} → `).join('')}${finEsc(c.path?.[0] || '')}
+            ${(c.via_overseas || []).length ? `<br><small>해외 계열사(${c.via_overseas.map(finEsc).join(', ')})를 거칩니다 — 공정거래법의 순환출자 금지는 국내 계열회사에만 적용되지만,
+                상법상 서로 10%를 넘게 가진 회사 사이의 의결권 제한(상법 제369조 제3항)은 따로 다툼이 됩니다.</small>` : ''}
+            ${c.component > (c.path || []).length ? `<br><small>작은 지분으로 이 고리에 함께 묶이는 계열사 ${c.component - c.path.length}곳 더 있음</small>` : ''}`).join('<br>')}</p>` : ''}
+        <div class="gov-struct-cols">
+            <div><h4 class="gov-sub">위로 — 이 회사를 소유한 곳</h4>
+                ${meKey && into[meKey] ? up(meKey, 1, new Set([meKey])) : `<p class="fin-note">${meKey === S.apex?.key ? '이 회사가 집단의 정점입니다.' : '최대주주 표가 아직 반영되지 않았습니다.'}</p>`}</div>
+            <div><h4 class="gov-sub">아래로 — 이 회사가 소유한 계열사 ${kids.length}곳</h4>
+                ${kids.length ? `<ul class="gov-tree">${kids.slice(0, 25).map((e) => {
+                    const g = down(e.to);
+                    return `<li>↓ <b>${nm(e.to)}</b>${tag(e.to)} ${govPct(e.ratio)}${g.length ? ` <small>— 그 아래 ${g.length}곳: ${g.slice(0, 4).map((x) => `${nm(x.to)} ${govPct(x.ratio, 1)}`).join(', ')}${g.length > 4 ? ' …' : ''}</small>` : ''}</li>`;
+                }).join('')}${kids.length > 25 ? `<li><small>외 ${kids.length - 25}곳</small></li>` : ''}</ul>` : '<p class="fin-note">같은 집단 계열사에 대한 출자가 공시에 없습니다.</p>'}</div>
+        </div>
+        <p class="fin-note">출자 관계는 각 계열사 사업보고서의 최대주주 현황(보통주)과 종속·관계기업 지분율에서만 이었습니다.
+            계열사 ${cov.members}곳 중 공시 회사 ${cov.filers}곳, 그중 최대주주 표가 반영된 곳 ${cov.with_owners}곳 — 매일 새 공시로 채워집니다.
+            지분율은 회사가 공시한 기준일 값이며, 상호출자는 공정거래법상 금지 대상이라 보이면 표시합니다.</p>`;
+};
+
+const govStructFill = (out, snap) => {
+    const box = out.querySelector('[data-gov-structure]');
+    if (!box) return;
+    govStructLoad().then((D) => {
+        if (!box.isConnected) return;
+        const name = D.by_corp?.[snap.corp_code];
+        const S = name && D.groups?.[name];
+        box.innerHTML = S ? govStructHtml(S, snap.corp_code)
+            : '<p class="fin-note">기업집단 계열회사로 공시된 회사가 아니거나, 집단 관계도가 아직 만들어지지 않았습니다.</p>';
+    });
+};
+
 const govViewHtml = (snap) => {
     const g = snap.governance;
     if (!g) {
@@ -209,7 +282,8 @@ const govViewHtml = (snap) => {
             <p>다음 엔진 스냅샷 갱신 때 대량보유 보고·임원 현황·소집공고를 읽어 채웁니다.</p></div>`;
     }
     govSimDefaults(g, snap.corp_code || snap.entity);
-    return `<section class="pecr-section"><h3>지분 — 5% 이상 주주 (대량보유 보고)</h3>${govHoldersHtml(g)}${govControlHtml(g)}</section>
+    return `<section class="pecr-section"><h3>지배구조 — 기업집단 출자 관계</h3><div data-gov-structure><p class="fin-loading">관계도를 불러오는 중…</p></div></section>
+        <section class="pecr-section"><h3>지분 — 5% 이상 주주 (대량보유 보고)</h3>${govHoldersHtml(g)}${govControlHtml(g)}</section>
         <section class="pecr-section"><h3>이사회 — 임기·추천인</h3>${govBoardHtml(g)}</section>
         <section class="pecr-section"><h3>경영권 표 대결 시뮬레이터</h3>
             <p class="fin-note">블록은 공시로만 묶었습니다(5% 보고서가 서로를 특별관계자·공동보유자로 적은 경우). 우군 여부는 추정하지 않으니, 다르게 보려면 표결 칸에서 측을 바꾸거나 지분율을 고치세요.</p>
@@ -220,6 +294,7 @@ const govViewHtml = (snap) => {
 const govBind = (out, snap) => {
     const g = snap?.governance;
     if (!g) return;
+    govStructFill(out, snap);
     const box = out.querySelector('.gov-sim-box');
     if (!box) return;
     const redrawResult = () => { const o = box.querySelector('.gov-sim-out'); if (o) o.innerHTML = govSimResult(g); };
