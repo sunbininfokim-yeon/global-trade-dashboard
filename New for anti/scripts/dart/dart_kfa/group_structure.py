@@ -29,6 +29,8 @@ from .subsidiaries import _clean_name
 LETTERS = dict(zip("abcdefghijklmnopqrstuvwxyz",
                    "에이 비 씨 디 이 에프 지 에이치 아이 제이 케이 엘 엠 엔 오 피 큐 알 에스 티 유 브이 더블유 엑스 와이 제트".split()))
 HOLDING_KSIC = re.compile(r"^(64992|7151)")
+# 포스코홀딩스·동국홀딩스 file under their old 사업 업종코드; the name is how a 지주회사 announces itself
+HOLDING_NAME = re.compile(r"홀딩스|지주|holdings", re.I)
 FOUNDATION = re.compile(r"재단|학원|법인|장학|복지회")
 
 
@@ -110,7 +112,8 @@ def structure(group: dict, snaps: dict[str, dict]) -> dict:
         me = key(snap.get("entity") or "")
         if me not in members:
             continue
-        nodes[me].update(corp_code=corp, holding=bool(HOLDING_KSIC.match(snap.get("induty_code") or "")),
+        nodes[me].update(corp_code=corp, holding=bool(HOLDING_KSIC.match(snap.get("induty_code") or "")
+                                                      or HOLDING_NAME.search(nodes[me]["name"])),
                          induty_code=snap.get("induty_code"))
         control = (snap.get("governance") or {}).get("control") or {}
         if control.get("members"):
@@ -228,10 +231,23 @@ def structure(group: dict, snaps: dict[str, dict]) -> dict:
     owned = {cid(b) for (a, b) in edges if a in company and b in company and cid(a) != cid(b)}
     roots = [k for k in company if cid(k) not in owned and adj.get(k)]
     apex = max(roots, key=lambda k: (len(reach(k)), nodes[k].get("listed", False)), default=None)
+    def top_owner_is_family(k):
+        # only call a 사업회사 the de-facto 지주 when its own 최대주주 table is in and nobody
+        # above it is a company: without that table the 'apex' may just be the highest filer
+        # we have (기아 for 현대자동차 before 현대차's table arrives)
+        ups = sorted(((e["ratio"], nodes[a]["kind"]) for (a, b), e in edges.items() if b == k), reverse=True)
+        return bool(ups) and ups[0][1] in ("person", "foundation")
+
     if any(c["kind"] == "순환출자" for c in cycles):
         kind = "circular"
     elif apex and nodes[apex].get("holding"):
         kind = "holding"
+    elif apex and not cycles and len(reach(apex)) >= 3 and top_owner_is_family(apex) and \
+            len(direct := {b for (a, b) in edges if a == apex and b in company}) * 3 >= len(reach(apex)) * 2:
+        # a 사업회사 that itself holds (almost) every affiliate directly, with no 계열사 owning
+        # another in between: 교보생명 holds all 14 it reaches. A 지주회사 in function, not in law
+        # (공정거래법 지주회사 = 자회사 주식가액 ≥ 자산총액 50%, which a 보험사's balance sheet never is)
+        kind = "operating_holding"
     elif apex:
         kind = "cross"
     else:
@@ -242,7 +258,8 @@ def structure(group: dict, snaps: dict[str, dict]) -> dict:
     return {
         "name": group.get("name"), "kind": kind,
         "apex": {"key": apex, "name": nodes[apex]["name"], "corp_code": nodes[apex].get("corp_code"),
-                 "holding": bool(nodes[apex].get("holding")), "reach": len(reach(apex))} if apex else None,
+                 "holding": bool(nodes[apex].get("holding")), "reach": len(reach(apex)),
+                 "direct": sum(1 for (a, b) in edges if a == apex and b in company)} if apex else None,
         "apex_owners": apex_owners, "cycles": cycles,
         "holdings": sorted(nodes[k]["name"] for k in company if nodes[k].get("holding")),
         "nodes": {k: nodes[k] for k in sorted(used)},
