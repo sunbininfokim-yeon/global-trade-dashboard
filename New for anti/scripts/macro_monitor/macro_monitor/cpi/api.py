@@ -166,7 +166,10 @@ def build_cpi_api_history(
         if paired_id := spec.get("unadjusted_series_id"):
             item["unadjusted_observations"] = _observations(response[paired_id])
         items.append(item)
-    latest_dates = [item["observations"][-1]["date"] for item in items if item["observations"]]
+    # Irregularly published subindexes (e.g. inpatient services) must not
+    # gate the current month used by the dashboard contribution update.
+    latest_dates = [item["observations"][-1]["date"] for item in items
+                    if item["observations"] and not item.get("coverage_optional")]
     return {
         "schema_version": "us-cpi-api-history-v1",
         "model": "us_cpi_observed_series",
