@@ -510,7 +510,8 @@ def report_body(dart: Dart, receipt: str, *, attachments: bool = False) -> str |
 def subsidiaries_packet(dart: Dart, year: int, fy_rows: list, result: dict) -> tuple[dict | None, str]:
     """자회사별 실적 (dart_kfa/subsidiaries.py) from the FY 사업보고서 notes."""
     from dart_kfa.investor_metrics import _num, _pick  # noqa: E402
-    from dart_kfa.subsidiaries import group_from_report, subsidiaries  # noqa: E402
+    from dart_kfa.entities import entities  # noqa: E402
+    from dart_kfa.subsidiaries import group_from_report  # noqa: E402
     receipt = fy_rows[0].get('rcept_no') if fy_rows else None
     if not receipt:
         return None, 'no_fy_receipt'
@@ -518,13 +519,133 @@ def subsidiaries_packet(dart: Dart, year: int, fy_rows: list, result: dict) -> t
     if not doc:
         return None, 'no_report_body'
     row, _ = _pick(fy_rows, 'IS', ['ifrs-full_Revenue'], ['매출액', '영업수익', '수익(매출액)'])
-    out = subsidiaries(doc, period_end=f'{year}-12-31', receipt=receipt,
-                       consolidated_revenue=_num(row.get('thstrm_amount')) if row else None)
+    # content-recognised 종속기업 + 관계기업 tables (dart_kfa/entities.py)
+    found = entities(doc, period_end=f'{year}-12-31', receipt=receipt,
+                     consolidated_revenue=_num(row.get('thstrm_amount')) if row else None)
+    out = assoc = None
+    if found:
+        base = {k: v for k, v in found.items() if k != 'rows'}
+        subs = [r for r in found['rows'] if r['kind'] == 'subsidiary']
+        others = [r for r in found['rows'] if r['kind'] == 'associate']
+        out = {**base, 'rows': subs} if subs else None
+        assoc = {**base, 'rows': others} if others else None
     group = group_from_report(doc)
     if group:
         group['receipt'] = receipt
-    return {'subsidiaries': out, 'group': group}, (f"{len(out['rows'])}_subsidiaries" if out else 'table_not_found') + (
-        f",group={group['name']}" if group else '')
+    note = f"{len(out['rows']) if out else 0}_subsidiaries,{len(assoc['rows']) if assoc else 0}_associates" if found \
+        else 'table_not_found'
+    return {'subsidiaries': out, 'associates': assoc, 'group': group}, note + (f",group={group['name']}" if group else '')
+
+
+def _latest_periodic_list(dart: Dart, endpoint: str, corp: str, today: dt.date) -> list:
+    """Newest periodic report that carries the table: Q3 → H1 → Q1 of this
+    year, then last year's 사업보고서 (a 9월 분기보고서 has this year's AGM result)."""
+    for year, code in ((today.year, '11014'), (today.year, '11012'), (today.year, '11013'),
+                       (today.year - 1, '11011'), (today.year - 1, '11014')):
+        r = dart.get(endpoint, corp_code=corp, bsns_year=str(year), reprt_code=code)
+        if r.get('status') == '000' and r.get('list'):
+            return r['list']
+    return []
+
+
+def governance_packet(dart: Dart, corp: str, today: dt.date, fy_rows: list, depth: int = 0,
+                      total_assets: float | None = None, majorstock: dict | None = None) -> tuple[dict | None, str]:
+    """지분·이사 (dart_kfa/ownership.py): 5% 대량보유자(보유목적·특별관계자·담보),
+    최대주주·특수관계인 (최대주주가 법인이면 그 법인의 최대주주까지 2단계),
+    등기이사 임기, 주총 후보 추천인, 시뮬레이터 블록."""
+    from dart_kfa.investor_metrics import _num, _pick  # noqa: E402
+    from dart_kfa.ownership import control_group, governance, major_holders  # noqa: E402
+    ms = majorstock if majorstock is not None else dart.get('majorstock.json', corp_code=corp)
+    holders = major_holders(ms.get('list') or [])
+    # A filed report never changes: reuse what the last snapshot parsed for the same 접수번호 and
+    # download only new reports. Keeps the daily run near 6 calls a company instead of ~15-20.
+    prev = {}
+    try:
+        prev = (json.loads((OUT_DIR / f'{corp}_v1.json').read_text(encoding='utf-8')).get('governance') or {})
+    except (OSError, ValueError):
+        pass
+    known = {h['receipt']: {'purpose': h.get('purpose'), 'holders': h.get('related') or [], 'contracts': h.get('contracts') or []}
+             for h in prev.get('major_holders') or [] if h.get('receipt') and ('related' in h) and (h.get('related') or h.get('purpose'))}
+    docs = {}
+    for h in holders[:8]:
+        if h.get('receipt') in known:
+            continue
+        blob = report_body(dart, h['receipt'], attachments=True) if h.get('receipt') else None
+        if blob:
+            docs[h['receipt']] = blob
+    hyslr = _latest_periodic_list(dart, 'hyslrSttus.json', corp, today)
+    exctv = _latest_periodic_list(dart, 'exctvSttus.json', corp, today)
+    rows, _ = share_rows(dart, corp, today)
+    common = next((x for x in rows if _se(x) in COMMON_LABELS), {})
+    issued, treasury = num(common.get('istc_totqy')), num(common.get('tesstk_co'))
+    voting = issued - (treasury or 0) if issued else None
+    lst = dart.get('list.json', corp_code=corp, bgn_de=(today - dt.timedelta(days=400)).strftime('%Y%m%d'),
+                   end_de=today.strftime('%Y%m%d'), pblntf_ty='E', page_count=100)
+    agms = [x for x in lst.get('list') or [] if '소집공고' in (x.get('report_nm') or '')]
+    agm = max(agms, key=lambda x: x['rcept_no']) if agms else None
+    same_agm = bool(agm) and (prev.get('agm') or {}).get('receipt') == agm['rcept_no'] and prev.get('nominations')
+    agm_doc = report_body(dart, agm['rcept_no'], attachments=True) if agm and not same_agm else None
+    assets_row, _ = _pick(fy_rows, 'BS', ['ifrs-full_Assets'], ['자산총계'])
+    parents = []
+    ctrl = control_group(hyslr)
+    if ctrl and depth == 0:
+        # 최대주주가 법인(상장사)이면 그 회사의 최대주주로 한 단계 올라간다 (대한항공 → 한진칼 → 조원태)
+        by_name = corp_index_by_name(dart)
+        key = re.sub(r'\s|㈜|\(주\)|주식회사', '', ctrl['largest'])
+        parent = by_name.get(key)
+        if parent and parent != corp:
+            up = control_group(_latest_periodic_list(dart, 'hyslrSttus.json', parent, today))
+            if up:
+                parents.append({'corp_code': parent, 'name': ctrl['largest'], 'largest': up['largest'],
+                                'total': up['total'], 'members': up['members'][:10]})
+    out = governance(majorstock=ms.get('list') or [], bulk_docs=docs, hyslr=hyslr, exctv=exctv, agm_doc=agm_doc,
+                     agm={'receipt': agm['rcept_no'], 'title': agm['report_nm'].strip(), 'date': agm['rcept_dt']} if agm else None,
+                     voting_shares=voting, treasury=treasury,
+                     total_assets=_num(assets_row.get('thstrm_amount')) if assets_row else total_assets,
+                     parents=parents, today=today, known_reports=known,
+                     known_nominations=prev.get('nominations') if same_agm else None)
+    return out, f"holders={len(out['major_holders'])},directors={len(out['directors'])},nominees={len(out['nominations'])}" + (
+        f",parent={parents[0]['name']}" if parents else '')
+
+
+def governance_refresh(dart: Dart, corp: str, old: dict, today: dt.date) -> bool:
+    """A snapshot skipped as fresh (no new 정기보고서) still gets new 5% reports: one majorstock
+    call, and only when the set of current reports changed is 지분·이사 rebuilt (~6 calls, the
+    unchanged report bodies come from the old snapshot). Without this a 경영권 분쟁 company's
+    지분 tab would wait up to a quarter for its next 분기보고서."""
+    from dart_kfa.ownership import major_holders  # noqa: E402
+    g = old.get('governance')
+    if not g:
+        return False
+    ms = dart.get('majorstock.json', corp_code=corp)
+    now = sorted(h['receipt'] or '' for h in major_holders(ms.get('list') or []))
+    if now == sorted(h.get('receipt') or '' for h in g.get('major_holders') or []):
+        return False
+    new, note = governance_packet(dart, corp, today, [], total_assets=g.get('total_assets'), majorstock=ms)
+    old['governance'], old['governance_input'] = new, note + ',refresh=majorstock'
+    return True
+
+
+_NAME_INDEX: dict | None = None
+
+
+def corp_index_by_name(dart: Dart) -> dict:
+    """Listed companies by bare name (corpCode.xml), for the 최대주주 → 그 회사 step."""
+    global _NAME_INDEX
+    if _NAME_INDEX is None:
+        import io
+        import xml.etree.ElementTree as ET
+        import zipfile
+        blob = dart.get_bytes('corpCode.xml')
+        idx = {}
+        if blob:
+            with zipfile.ZipFile(io.BytesIO(blob)) as z:
+                root = ET.fromstring(z.read(z.namelist()[0]))
+            for e in root.iter('list'):
+                if (e.findtext('stock_code') or '').strip():
+                    idx[re.sub(r'\s|㈜|\(주\)|주식회사', '', e.findtext('corp_name') or '')] = e.findtext('corp_code')
+        _NAME_INDEX = idx
+    return _NAME_INDEX
 
 
 def regulatory_series(dart: Dart, corp: str, year: int, company: dict, fs: str):
@@ -927,6 +1048,12 @@ def build_one(dart: Dart, corp: str, stock: str | None, today: dt.date) -> dict:
         raise
     except Exception as exc:  # noqa: BLE001
         subs, subs_note = None, f'error:{type(exc).__name__}: {exc}'[:200]
+    try:
+        gov, gov_note = governance_packet(dart, corp, today, fy_rows)
+    except BudgetExhausted:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        gov, gov_note = None, f'error:{type(exc).__name__}: {exc}'[:200]
     receipts = {b: (r['response']['list'][0].get('rcept_no') if r['response']['list'] else None) for b, r in filings.items()}
     return {
         'schema': 'kfa_pecr_snapshot/1',
@@ -956,8 +1083,11 @@ def build_one(dart: Dart, corp: str, stock: str | None, today: dt.date) -> dict:
         'segments_input': segments_note,
         'card_fill': fill,
         'subsidiaries': (subs or {}).get('subsidiaries'),
+        'associates': (subs or {}).get('associates'),
         'group': (subs or {}).get('group'),
         'subsidiaries_input': subs_note,
+        'governance': gov,
+        'governance_input': gov_note,
         'order_backlog': backlog,
         'order_backlog_input': backlog_note,
         'financial_kpis': fin_kpis,
@@ -968,7 +1098,7 @@ def build_one(dart: Dart, corp: str, stock: str | None, today: dt.date) -> dict:
 
 
 # Bump when the snapshot's content changes, so every company is rebuilt once.
-BUILDER_VERSION = '2026-12-03.1'
+BUILDER_VERSION = '2026-12-04.1'
 NAVER_RANK = 'https://m.stock.naver.com/api/stocks/marketValue/{market}?page={page}&pageSize=100'
 EXTRA_TARGETS = ROOT / 'New for anti' / 'scripts' / 'dart' / 'config' / 'kfa_pecr_extra_targets.json'
 
@@ -1088,12 +1218,58 @@ def quarterly_packet(dart: Dart, corp: str, year: int, fs: str, filings: dict, s
     return (res if res['points'] else None), f"{len(res['points'])}_quarters"
 
 
+NO_GROUP = re.compile(r'^[-–—\s]*$|명칭\s*없음|해당\s*(사항)?\s*없음|\d{6}-\d{7}')
+
+
+def merge_groups(snaps: list[dict], keep_jurir: bool = False) -> dict:
+    """Filers name one 기업집단 in their own way ('LG', '엘지', 'LG계열', 'LG 계열').
+    Two names are the same group when their 계열회사 lists share most
+    법인등록번호 (Jaccard >= 0.6) -- derived from the filings, no alias table.
+    The name most filers use becomes the group's name; the rest are aliases."""
+    groups: list[dict] = []
+    for snap in snaps:
+        g = snap['group']
+        jur = {m['jurir_no'] for m in g.get('members') or [] if m.get('jurir_no')}
+        hit = None
+        for grp in groups:
+            if jur and grp['jur'] and len(jur & grp['jur']) / len(jur | grp['jur']) >= 0.6 or g['name'] in grp['names']:
+                hit = grp
+                break
+        if hit is None:
+            hit = {'jur': set(), 'names': {}, 'filers': [], 'best': None}
+            groups.append(hit)
+        hit['jur'] |= jur
+        hit['names'][g['name']] = hit['names'].get(g['name'], 0) + 1
+        hit['filers'].append({'corp_code': snap.get('corp_code'), 'stock_code': snap.get('stock_code'),
+                              'entity': snap.get('entity')})
+        # the fullest, then newest, member list wins
+        rank = (len(g.get('members') or []), g.get('receipt') or '')
+        if hit['best'] is None or rank > hit['best'][0]:
+            hit['best'] = (rank, g)
+    out = {}
+    for grp in groups:
+        # 'LG계열' / 'LG 계열' / 'LG' all say LG: count names with the generic
+        # words (계열, 그룹, 기업집단, ㈜, 舊… notes) taken off, show the commonest
+        bare, shown = {}, {}
+        for n, c in grp['names'].items():
+            k = re.sub(r'\s|㈜|\(주\)|주식회사|계열$|그룹$|기업집단$|\(.*?\)', '', n) or n
+            bare[k] = bare.get(k, 0) + c
+            tidy = re.sub(r'\s*(계열|그룹|기업집단)$', '', re.sub(r'㈜|\(주\)|주식회사|\(.*?\)', '', n)).strip() or n
+            if k not in shown or len(tidy) < len(shown[k]):
+                shown[k] = tidy
+        name = shown[max(bare, key=lambda n: (bare[n], -len(n)))]
+        g = grp['best'][1]
+        out[name] = {'name': name, 'aliases': sorted(n for n in {*grp['names'], *shown.values()} if n != name), 'filers': grp['filers'],
+                     'members': [{k: v for k, v in m.items() if keep_jurir or k != 'jurir_no'} for m in g.get('members') or []],
+                     'listed': g.get('listed'), 'unlisted': g.get('unlisted'), 'as_of_receipt': g.get('receipt')}
+    return out
+
+
 def write_groups(today: dt.date) -> None:
     """kfa_pecr/groups.json: 기업집단 -> 계열회사, from the group each listed
-    snapshot's 사업보고서 states. Search matches the group name, so 'SPC' finds
-    SPC그룹's 삼립 (and lists 파리크라상·비알코리아 as unlisted affiliates)
-    without any hand-made alias."""
-    groups = {}
+    snapshot's 사업보고서 states. Search matches the group name and its
+    aliases, so 'SPC' finds SPC그룹's 삼립 without any hand-made alias."""
+    snaps = []
     for f in sorted(OUT_DIR.glob('*_v1.json')):
         if f.name == 'index_v1.json':
             continue
@@ -1102,19 +1278,13 @@ def write_groups(today: dt.date) -> None:
         except Exception:  # noqa: BLE001
             continue
         g = snap.get('group')
-        if not g or not g.get('name'):
-            continue
-        slot = groups.setdefault(g['name'], {'name': g['name'], 'filers': [], 'members': [], 'listed': None,
-                                             'unlisted': None, 'as_of_receipt': None})
-        slot['filers'].append({'corp_code': snap.get('corp_code'), 'stock_code': snap.get('stock_code'),
-                               'entity': snap.get('entity')})
-        # the newest filing's member list wins
-        if (g.get('receipt') or '') > (slot['as_of_receipt'] or ''):
-            slot.update(members=[{k: v for k, v in m.items() if k != 'jurir_no'} for m in g.get('members') or []],
-                        listed=g.get('listed'), unlisted=g.get('unlisted'), as_of_receipt=g.get('receipt'))
+        if g and g.get('name') and not NO_GROUP.search(g['name']):
+            snaps.append(snap)
+    groups = merge_groups(snaps)
     path = OUT_DIR / 'groups.json'
-    path.write_text(json.dumps({'schema': 'kfa_groups/1', 'generated_at': today.isoformat(), 'count': len(groups),
-                                'source': '각 상장사 사업보고서 IX. 계열회사 등에 관한 사항 (기업집단의 명칭, 상세표-2 계열회사 현황)',
+    path.write_text(json.dumps({'schema': 'kfa_groups/2', 'generated_at': today.isoformat(), 'count': len(groups),
+                                'source': '각 상장사 사업보고서 IX. 계열회사 등에 관한 사항 (기업집단의 명칭, 상세표-2 계열회사 현황). '
+                                          '같은 집단을 회사마다 다르게 부른 이름은 계열회사 법인등록번호가 겹치면 하나로 묶음',
                                 'groups': dict(sorted(groups.items()))}, ensure_ascii=False, separators=(',', ':')) + '\n')
 
 
@@ -1169,6 +1339,10 @@ def main() -> int:
                 old = json.loads(path.read_text())
                 newest = latest_periodic_receipt(dart, corp, today)
                 if old.get('builder_version') == BUILDER_VERSION and newest and newest == old.get('latest_periodic_receipt'):
+                    if governance_refresh(dart, corp, old, today):
+                        path.write_text(json.dumps(old, ensure_ascii=False, allow_nan=False, separators=(',', ':')) + '\n')
+                        with lock:
+                            state['gov_refreshed'] = state.get('gov_refreshed', 0) + 1
                     with lock:
                         state['skipped'] += 1
                     return
@@ -1205,7 +1379,8 @@ def main() -> int:
                                     'count': len(prev), 'index': dict(sorted(prev.items()))},
                                    ensure_ascii=False, indent=1) + '\n')
     write_groups(today)
-    print(f'{len(index)} written, {skipped} fresh, {len(failed)} failed, {dart.calls} OpenDART calls', file=sys.stderr)
+    print(f'{len(index)} written, {skipped} fresh ({state.get("gov_refreshed", 0)} with new 5% reports), '
+          f'{len(failed)} failed, {dart.calls} OpenDART calls', file=sys.stderr)
     # A batch over hundreds of filers always has a few odd ones; fail the run only
     # when nothing could be built.
     return 0 if index or skipped or not failed else 1
