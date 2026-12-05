@@ -1,10 +1,10 @@
 {
   "schema_version": "us-kr-transmission-v1",
-  "as_of": "2026-12-04",
+  "as_of": "2026-12-05",
   "model_version": "uskr-scenario-2026-08",
   "headline": "high:downside",
   "headline_ko": "높음 · 하방",
-  "why_ko": "하방 heat는 공개 옵션의 풋 우위 조건 또는 큰 음의 프리마켓 갭 등 실제로 충족된 규칙을 한국 반도체·대형주 링크(Tier A/B)에 가중한 값이다. 근거: NVDA P/C거래량=0.5308 P/C OI=None 프리마켓갭=-0.045544 공매증감%=9.209 [프리마켓 갭 ≤-1.5%] · AMZN P/C거래량=0.4616 P/C OI=None 프리마켓갭=-0.026936 공매증감%=7.252 [프리마켓 갭 ≤-1.5%] · MSFT P/C거래량=0.7896 P/C OI=None 프리마켓갭=-0.040248 공매증감%=9.787 [프리마켓 갭 ≤-1.5%] · META P/C거래량=0.6081 P/C OI=None 프리마켓갭=-0.036051 공매증감%=-20.659 [프리마켓 갭 ≤-1.5%] · 전이: NVDA→000660(heat 1.275, demand_ai_gpu), SOXL→000660(heat 1.125, etf_beta), AMZN→000660(heat 1.05, demand_hyperscaler), MSFT→000660(heat 0.975, demand_hyperscaler), SOXL→005930(heat 0.9, etf_beta)",
+  "why_ko": "하방 heat는 공개 옵션의 풋 우위 조건 또는 큰 음의 프리마켓 갭 등 실제로 충족된 규칙을 한국 반도체·대형주 링크(Tier A/B)에 가중한 값이다. 근거: SOXL P/C거래량=1.1959 P/C OI=0.7841 프리마켓갭=None 공매증감%=121.482 [풋/콜 거래량비 ≥1.1 그리고 (당일 수익률 ≤-2% 또는 풋/콜 OI ≥1.0) · 당일 수익률 ≤-2% 그리고 풋/콜 거래량비 ≥1.1 · 공매도 잔고 증감 ≥8% 그리고 당일 수익률 ≤-2% (보조 점수)] · SMH P/C거래량=10.7198 P/C OI=1.695 프리마켓갭=None 공매증감%=5.47 [풋/콜 거래량비 ≥1.1 그리고 (당일 수익률 ≤-2% 또는 풋/콜 OI ≥1.0) · 당일 수익률 ≤-2% 그리고 풋/콜 거래량비 ≥1.1] · KORU P/C거래량=2.662 P/C OI=0.6465 프리마켓갭=None 공매증감%=-46.059 [풋/콜 거래량비 ≥1.1 그리고 (당일 수익률 ≤-2% 또는 풋/콜 OI ≥1.0) · 당일 수익률 ≤-2% 그리고 풋/콜 거래량비 ≥1.1] · EWY P/C거래량=1.9249 P/C OI=0.389 프리마켓갭=None 공매증감%=0.693 [풋/콜 거래량비 ≥1.1 그리고 (당일 수익률 ≤-2% 또는 풋/콜 OI ≥1.0) · 당일 수익률 ≤-2% 그리고 풋/콜 거래량비 ≥1.1] · 전이: SOXL→000660(heat 2.715, etf_beta), SOXL→005930(heat 2.172, etf_beta), SMH→000660(heat 1.8563, etf_beta), SMH→005930(heat 1.7618, discovered_corr), KORU→005930(heat 1.7618, discovered_corr)",
   "meaning_ko": {
     "headline": "오늘 US 레짐×KR 링크 heat의 최강 채널 요약. 투자 권유 아님.",
     "channels": "채널별 heat 합. 카드 클릭 시 drivers·US 옵션/숏 실측값 표를 열 것.",
@@ -14,316 +14,292 @@
   },
   "evidence_us": [
     {
-      "symbol": "NVDA",
-      "regimes": [
-        "gap_down_stress"
-      ],
-      "stress_level": "watch",
-      "put_call_volume": 0.5308,
-      "put_call_oi": null,
-      "options_total_volume": 1718147.0,
-      "short_chg_pct": 9.209,
-      "day_return": -0.00758,
-      "premarket_gap": -0.045544,
-      "premarket_gap_quality": "observed",
-      "downside_score": 1.5,
-      "rules_ko": [
-        "프리마켓 갭 ≤-1.5%"
-      ],
-      "rule_ko": "프리마켓 갭 ≤-1.5%"
-    },
-    {
-      "symbol": "AMZN",
-      "regimes": [
-        "gap_down_stress"
-      ],
-      "stress_level": "watch",
-      "put_call_volume": 0.4616,
-      "put_call_oi": null,
-      "options_total_volume": 216723.0,
-      "short_chg_pct": 7.252,
-      "day_return": -0.014059,
-      "premarket_gap": -0.026936,
-      "premarket_gap_quality": "observed",
-      "downside_score": 1.5,
-      "rules_ko": [
-        "프리마켓 갭 ≤-1.5%"
-      ],
-      "rule_ko": "프리마켓 갭 ≤-1.5%"
-    },
-    {
-      "symbol": "MSFT",
-      "regimes": [
-        "gap_down_stress"
-      ],
-      "stress_level": "watch",
-      "put_call_volume": 0.7896,
-      "put_call_oi": null,
-      "options_total_volume": 123183.0,
-      "short_chg_pct": 9.787,
-      "day_return": -0.019788,
-      "premarket_gap": -0.040248,
-      "premarket_gap_quality": "observed",
-      "downside_score": 1.5,
-      "rules_ko": [
-        "프리마켓 갭 ≤-1.5%"
-      ],
-      "rule_ko": "프리마켓 갭 ≤-1.5%"
-    },
-    {
-      "symbol": "META",
-      "regimes": [
-        "gap_down_stress"
-      ],
-      "stress_level": "watch",
-      "put_call_volume": 0.6081,
-      "put_call_oi": null,
-      "options_total_volume": 146780.0,
-      "short_chg_pct": -20.659,
-      "day_return": -0.029073,
-      "premarket_gap": -0.036051,
-      "premarket_gap_quality": "observed",
-      "downside_score": 1.5,
-      "rules_ko": [
-        "프리마켓 갭 ≤-1.5%"
-      ],
-      "rule_ko": "프리마켓 갭 ≤-1.5%"
-    },
-    {
-      "symbol": "TSM",
-      "regimes": [
-        "gap_down_stress"
-      ],
-      "stress_level": "watch",
-      "put_call_volume": 0.436,
-      "put_call_oi": null,
-      "options_total_volume": 31169.0,
-      "short_chg_pct": 3.673,
-      "day_return": 0.014679,
-      "premarket_gap": -0.024581,
-      "premarket_gap_quality": "observed",
-      "downside_score": 1.5,
-      "rules_ko": [
-        "프리마켓 갭 ≤-1.5%"
-      ],
-      "rule_ko": "프리마켓 갭 ≤-1.5%"
-    },
-    {
       "symbol": "SOXL",
       "regimes": [
+        "downside_put_bid",
         "gap_down_stress"
       ],
-      "stress_level": "watch",
-      "put_call_volume": 0.915,
-      "put_call_oi": null,
-      "options_total_volume": 258923.0,
+      "stress_level": "high",
+      "put_call_volume": 1.1959,
+      "put_call_oi": 0.7841,
+      "options_total_volume": 164968.0,
       "short_chg_pct": 121.482,
-      "day_return": 0.131116,
-      "premarket_gap": -0.033964,
-      "premarket_gap_quality": "observed",
-      "downside_score": 1.5,
+      "day_return": -0.197816,
+      "premarket_gap": null,
+      "premarket_gap_quality": "missing",
+      "downside_score": 3.62,
       "rules_ko": [
-        "프리마켓 갭 ≤-1.5%"
+        "풋/콜 거래량비 ≥1.1 그리고 (당일 수익률 ≤-2% 또는 풋/콜 OI ≥1.0)",
+        "당일 수익률 ≤-2% 그리고 풋/콜 거래량비 ≥1.1",
+        "공매도 잔고 증감 ≥8% 그리고 당일 수익률 ≤-2% (보조 점수)"
       ],
-      "rule_ko": "프리마켓 갭 ≤-1.5%"
+      "rule_ko": "풋/콜 거래량비 ≥1.1 그리고 (당일 수익률 ≤-2% 또는 풋/콜 OI ≥1.0) · 당일 수익률 ≤-2% 그리고 풋/콜 거래량비 ≥1.1 · 공매도 잔고 증감 ≥8% 그리고 당일 수익률 ≤-2% (보조 점수)"
+    },
+    {
+      "symbol": "SMH",
+      "regimes": [
+        "downside_put_bid",
+        "gap_down_stress"
+      ],
+      "stress_level": "high",
+      "put_call_volume": 10.7198,
+      "put_call_oi": 1.695,
+      "options_total_volume": 68561.0,
+      "short_chg_pct": 5.47,
+      "day_return": -0.06049,
+      "premarket_gap": null,
+      "premarket_gap_quality": "missing",
+      "downside_score": 3.375,
+      "rules_ko": [
+        "풋/콜 거래량비 ≥1.1 그리고 (당일 수익률 ≤-2% 또는 풋/콜 OI ≥1.0)",
+        "당일 수익률 ≤-2% 그리고 풋/콜 거래량비 ≥1.1"
+      ],
+      "rule_ko": "풋/콜 거래량비 ≥1.1 그리고 (당일 수익률 ≤-2% 또는 풋/콜 OI ≥1.0) · 당일 수익률 ≤-2% 그리고 풋/콜 거래량비 ≥1.1"
     },
     {
       "symbol": "KORU",
       "regimes": [
-        "upside_call_bid",
+        "downside_put_bid",
         "gap_down_stress"
       ],
-      "stress_level": "watch",
-      "put_call_volume": 0.3239,
-      "put_call_oi": null,
-      "options_total_volume": 18499.0,
+      "stress_level": "high",
+      "put_call_volume": 2.662,
+      "put_call_oi": 0.6465,
+      "options_total_volume": 8115.0,
       "short_chg_pct": -46.059,
-      "day_return": 0.139175,
-      "premarket_gap": -0.042526,
-      "premarket_gap_quality": "observed",
-      "downside_score": 1.5,
+      "day_return": -0.136878,
+      "premarket_gap": null,
+      "premarket_gap_quality": "missing",
+      "downside_score": 3.375,
       "rules_ko": [
-        "프리마켓 갭 ≤-1.5%"
+        "풋/콜 거래량비 ≥1.1 그리고 (당일 수익률 ≤-2% 또는 풋/콜 OI ≥1.0)",
+        "당일 수익률 ≤-2% 그리고 풋/콜 거래량비 ≥1.1"
       ],
-      "rule_ko": "프리마켓 갭 ≤-1.5%"
+      "rule_ko": "풋/콜 거래량비 ≥1.1 그리고 (당일 수익률 ≤-2% 또는 풋/콜 OI ≥1.0) · 당일 수익률 ≤-2% 그리고 풋/콜 거래량비 ≥1.1"
+    },
+    {
+      "symbol": "EWY",
+      "regimes": [
+        "downside_put_bid",
+        "gap_down_stress"
+      ],
+      "stress_level": "high",
+      "put_call_volume": 1.9249,
+      "put_call_oi": 0.389,
+      "options_total_volume": 17222.0,
+      "short_chg_pct": 0.693,
+      "day_return": -0.045815,
+      "premarket_gap": null,
+      "premarket_gap_quality": "missing",
+      "downside_score": 3.375,
+      "rules_ko": [
+        "풋/콜 거래량비 ≥1.1 그리고 (당일 수익률 ≤-2% 또는 풋/콜 OI ≥1.0)",
+        "당일 수익률 ≤-2% 그리고 풋/콜 거래량비 ≥1.1"
+      ],
+      "rule_ko": "풋/콜 거래량비 ≥1.1 그리고 (당일 수익률 ≤-2% 또는 풋/콜 OI ≥1.0) · 당일 수익률 ≤-2% 그리고 풋/콜 거래량비 ≥1.1"
+    },
+    {
+      "symbol": "NVDA",
+      "regimes": [
+        "quiet"
+      ],
+      "stress_level": "quiet",
+      "put_call_volume": 0.4784,
+      "put_call_oi": 0.7761,
+      "options_total_volume": 872644.0,
+      "short_chg_pct": 9.209,
+      "day_return": -0.078103,
+      "premarket_gap": null,
+      "premarket_gap_quality": "missing",
+      "downside_score": 0.625,
+      "rules_ko": [
+        "공매도 잔고 증감 ≥8% 그리고 당일 수익률 ≤-2% (보조 점수)"
+      ],
+      "rule_ko": "공매도 잔고 증감 ≥8% 그리고 당일 수익률 ≤-2% (보조 점수)"
+    },
+    {
+      "symbol": "AMD",
+      "regimes": [
+        "quiet"
+      ],
+      "stress_level": "quiet",
+      "put_call_volume": 0.7661,
+      "put_call_oi": 0.8052,
+      "options_total_volume": 88141.0,
+      "short_chg_pct": 26.959,
+      "day_return": -0.080222,
+      "premarket_gap": null,
+      "premarket_gap_quality": "missing",
+      "downside_score": 0.625,
+      "rules_ko": [
+        "공매도 잔고 증감 ≥8% 그리고 당일 수익률 ≤-2% (보조 점수)"
+      ],
+      "rule_ko": "공매도 잔고 증감 ≥8% 그리고 당일 수익률 ≤-2% (보조 점수)"
+    },
+    {
+      "symbol": "MSFT",
+      "regimes": [
+        "quiet"
+      ],
+      "stress_level": "quiet",
+      "put_call_volume": 1.0608,
+      "put_call_oi": 0.5608,
+      "options_total_volume": 34660.0,
+      "short_chg_pct": 9.787,
+      "day_return": -0.036629,
+      "premarket_gap": null,
+      "premarket_gap_quality": "missing",
+      "downside_score": 0.625,
+      "rules_ko": [
+        "공매도 잔고 증감 ≥8% 그리고 당일 수익률 ≤-2% (보조 점수)"
+      ],
+      "rule_ko": "공매도 잔고 증감 ≥8% 그리고 당일 수익률 ≤-2% (보조 점수)"
     }
   ],
   "channels": {
     "downside": {
       "level": "high",
-      "heat": 8.208,
+      "heat": 16.4423,
       "kr_tickers": [
         "000660",
         "005930"
       ],
       "drivers": [
         {
-          "us": "NVDA",
+          "us": "SOXL",
           "kr": "000660",
-          "heat": 1.275,
-          "edge_type": "demand_ai_gpu",
+          "heat": 2.715,
+          "edge_type": "etf_beta",
           "tier": "A",
           "regimes": [
+            "downside_put_bid",
             "gap_down_stress"
           ]
         },
         {
           "us": "SOXL",
-          "kr": "000660",
-          "heat": 1.125,
+          "kr": "005930",
+          "heat": 2.172,
           "edge_type": "etf_beta",
           "tier": "A",
           "regimes": [
+            "downside_put_bid",
             "gap_down_stress"
           ]
         },
         {
-          "us": "AMZN",
+          "us": "SMH",
           "kr": "000660",
-          "heat": 1.05,
-          "edge_type": "demand_hyperscaler",
+          "heat": 1.8563,
+          "edge_type": "etf_beta",
           "tier": "A",
           "regimes": [
+            "downside_put_bid",
             "gap_down_stress"
+          ]
+        },
+        {
+          "us": "SMH",
+          "kr": "005930",
+          "heat": 1.7618,
+          "edge_type": "discovered_corr",
+          "tier": "B",
+          "regimes": [
+            "downside_put_bid",
+            "gap_down_stress"
+          ]
+        },
+        {
+          "us": "KORU",
+          "kr": "005930",
+          "heat": 1.7618,
+          "edge_type": "discovered_corr",
+          "tier": "B",
+          "regimes": [
+            "downside_put_bid",
+            "gap_down_stress"
+          ]
+        },
+        {
+          "us": "EWY",
+          "kr": "000660",
+          "heat": 1.7618,
+          "edge_type": "discovered_corr",
+          "tier": "B",
+          "regimes": [
+            "downside_put_bid",
+            "gap_down_stress"
+          ]
+        },
+        {
+          "us": "EWY",
+          "kr": "005930",
+          "heat": 1.5188,
+          "edge_type": "korea_country",
+          "tier": "A",
+          "regimes": [
+            "downside_put_bid",
+            "gap_down_stress"
+          ]
+        },
+        {
+          "us": "KORU",
+          "kr": "000660",
+          "heat": 1.35,
+          "edge_type": "korea_country",
+          "tier": "A",
+          "regimes": [
+            "downside_put_bid",
+            "gap_down_stress"
+          ]
+        },
+        {
+          "us": "NVDA",
+          "kr": "000660",
+          "heat": 0.5312,
+          "edge_type": "demand_ai_gpu",
+          "tier": "A",
+          "regimes": [
+            "quiet"
           ]
         },
         {
           "us": "MSFT",
           "kr": "000660",
-          "heat": 0.975,
+          "heat": 0.4062,
           "edge_type": "demand_hyperscaler",
           "tier": "A",
           "regimes": [
-            "gap_down_stress"
+            "quiet"
           ]
         },
         {
-          "us": "SOXL",
+          "us": "AMD",
           "kr": "005930",
-          "heat": 0.9,
-          "edge_type": "etf_beta",
-          "tier": "A",
-          "regimes": [
-            "gap_down_stress"
-          ]
-        },
-        {
-          "us": "KORU",
-          "kr": "005930",
-          "heat": 0.783,
+          "heat": 0.3263,
           "edge_type": "discovered_corr",
           "tier": "B",
           "regimes": [
-            "upside_call_bid",
-            "gap_down_stress"
+            "quiet"
           ]
         },
         {
-          "us": "META",
+          "us": "AMD",
           "kr": "000660",
-          "heat": 0.75,
-          "edge_type": "demand_hyperscaler",
+          "heat": 0.2812,
+          "edge_type": "demand_ai_gpu",
           "tier": "A",
           "regimes": [
-            "gap_down_stress"
-          ]
-        },
-        {
-          "us": "TSM",
-          "kr": "005930",
-          "heat": 0.75,
-          "edge_type": "peer_foundry_logic",
-          "tier": "A",
-          "regimes": [
-            "gap_down_stress"
-          ]
-        },
-        {
-          "us": "KORU",
-          "kr": "000660",
-          "heat": 0.6,
-          "edge_type": "korea_country",
-          "tier": "A",
-          "regimes": [
-            "upside_call_bid",
-            "gap_down_stress"
+            "quiet"
           ]
         }
       ]
     },
     "upside": {
-      "level": "high",
-      "heat": 5.1518,
-      "kr_tickers": [
-        "000660",
-        "005930"
-      ],
-      "drivers": [
-        {
-          "us": "AMD",
-          "kr": "005930",
-          "heat": 1.0764,
-          "edge_type": "discovered_corr",
-          "tier": "B",
-          "regimes": [
-            "upside_call_bid",
-            "short_cover_squeeze"
-          ]
-        },
-        {
-          "us": "MU",
-          "kr": "000660",
-          "heat": 0.9945,
-          "edge_type": "peer_memory",
-          "tier": "A",
-          "regimes": [
-            "upside_call_bid"
-          ]
-        },
-        {
-          "us": "AMD",
-          "kr": "000660",
-          "heat": 0.9279,
-          "edge_type": "demand_ai_gpu",
-          "tier": "A",
-          "regimes": [
-            "upside_call_bid",
-            "short_cover_squeeze"
-          ]
-        },
-        {
-          "us": "KORU",
-          "kr": "005930",
-          "heat": 0.8749,
-          "edge_type": "discovered_corr",
-          "tier": "B",
-          "regimes": [
-            "upside_call_bid",
-            "gap_down_stress"
-          ]
-        },
-        {
-          "us": "KORU",
-          "kr": "000660",
-          "heat": 0.6704,
-          "edge_type": "korea_country",
-          "tier": "A",
-          "regimes": [
-            "upside_call_bid",
-            "gap_down_stress"
-          ]
-        },
-        {
-          "us": "MU",
-          "kr": "005930",
-          "heat": 0.6078,
-          "edge_type": "peer_memory",
-          "tier": "A",
-          "regimes": [
-            "upside_call_bid"
-          ]
-        }
-      ]
+      "level": "quiet",
+      "heat": 0.0,
+      "kr_tickers": [],
+      "drivers": []
     },
     "vol_up": {
       "level": "quiet",
@@ -346,22 +322,6 @@
   },
   "edges_active": [
     {
-      "edge_id": "nvda_hynix_demand",
-      "us": "NVDA",
-      "kr": "000660",
-      "edge_type": "demand_ai_gpu",
-      "tier": "A",
-      "quality": "structural",
-      "channel": "downside",
-      "weight": 0.85,
-      "us_score": 1.5,
-      "heat": 1.275,
-      "us_regimes": [
-        "gap_down_stress"
-      ],
-      "us_stress_level": "watch"
-    },
-    {
       "edge_id": "soxl_semis_beta",
       "us": "SOXL",
       "kr": "000660",
@@ -370,92 +330,11 @@
       "quality": "structural",
       "channel": "downside",
       "weight": 0.75,
-      "us_score": 1.5,
-      "heat": 1.125,
+      "us_score": 3.62,
+      "heat": 2.715,
       "us_regimes": [
+        "downside_put_bid",
         "gap_down_stress"
-      ],
-      "us_stress_level": "watch"
-    },
-    {
-      "edge_id": "disc_amd_005930",
-      "us": "AMD",
-      "kr": "005930",
-      "edge_type": "discovered_corr",
-      "tier": "B",
-      "quality": "estimated",
-      "channel": "upside",
-      "weight": 0.522,
-      "us_score": 2.062,
-      "heat": 1.0764,
-      "us_regimes": [
-        "upside_call_bid",
-        "short_cover_squeeze"
-      ],
-      "us_stress_level": "high"
-    },
-    {
-      "edge_id": "amzn_hynix_aws",
-      "us": "AMZN",
-      "kr": "000660",
-      "edge_type": "demand_hyperscaler",
-      "tier": "A",
-      "quality": "structural",
-      "channel": "downside",
-      "weight": 0.7,
-      "us_score": 1.5,
-      "heat": 1.05,
-      "us_regimes": [
-        "gap_down_stress"
-      ],
-      "us_stress_level": "watch"
-    },
-    {
-      "edge_id": "mu_hynix_peer",
-      "us": "MU",
-      "kr": "000660",
-      "edge_type": "peer_memory",
-      "tier": "A",
-      "quality": "structural",
-      "channel": "upside",
-      "weight": 0.9,
-      "us_score": 1.105,
-      "heat": 0.9945,
-      "us_regimes": [
-        "upside_call_bid"
-      ],
-      "us_stress_level": "watch"
-    },
-    {
-      "edge_id": "msft_hynix_demand",
-      "us": "MSFT",
-      "kr": "000660",
-      "edge_type": "demand_hyperscaler",
-      "tier": "A",
-      "quality": "structural",
-      "channel": "downside",
-      "weight": 0.65,
-      "us_score": 1.5,
-      "heat": 0.975,
-      "us_regimes": [
-        "gap_down_stress"
-      ],
-      "us_stress_level": "watch"
-    },
-    {
-      "edge_id": "amd_hynix_demand",
-      "us": "AMD",
-      "kr": "000660",
-      "edge_type": "demand_ai_gpu",
-      "tier": "A",
-      "quality": "structural",
-      "channel": "upside",
-      "weight": 0.45,
-      "us_score": 2.062,
-      "heat": 0.9279,
-      "us_regimes": [
-        "upside_call_bid",
-        "short_cover_squeeze"
       ],
       "us_stress_level": "high"
     },
@@ -468,29 +347,47 @@
       "quality": "structural",
       "channel": "downside",
       "weight": 0.6,
-      "us_score": 1.5,
-      "heat": 0.9,
+      "us_score": 3.62,
+      "heat": 2.172,
       "us_regimes": [
+        "downside_put_bid",
         "gap_down_stress"
       ],
-      "us_stress_level": "watch"
+      "us_stress_level": "high"
     },
     {
-      "edge_id": "disc_koru_005930",
-      "us": "KORU",
+      "edge_id": "smh_hynix_beta",
+      "us": "SMH",
+      "kr": "000660",
+      "edge_type": "etf_beta",
+      "tier": "A",
+      "quality": "structural",
+      "channel": "downside",
+      "weight": 0.55,
+      "us_score": 3.375,
+      "heat": 1.8563,
+      "us_regimes": [
+        "downside_put_bid",
+        "gap_down_stress"
+      ],
+      "us_stress_level": "high"
+    },
+    {
+      "edge_id": "disc_smh_005930",
+      "us": "SMH",
       "kr": "005930",
       "edge_type": "discovered_corr",
       "tier": "B",
       "quality": "estimated",
-      "channel": "upside",
+      "channel": "downside",
       "weight": 0.522,
-      "us_score": 1.676,
-      "heat": 0.8749,
+      "us_score": 3.375,
+      "heat": 1.7618,
       "us_regimes": [
-        "upside_call_bid",
+        "downside_put_bid",
         "gap_down_stress"
       ],
-      "us_stress_level": "watch"
+      "us_stress_level": "high"
     },
     {
       "edge_id": "disc_koru_005930",
@@ -501,98 +398,131 @@
       "quality": "estimated",
       "channel": "downside",
       "weight": 0.522,
-      "us_score": 1.5,
-      "heat": 0.783,
+      "us_score": 3.375,
+      "heat": 1.7618,
       "us_regimes": [
-        "upside_call_bid",
+        "downside_put_bid",
         "gap_down_stress"
       ],
-      "us_stress_level": "watch"
+      "us_stress_level": "high"
     },
     {
-      "edge_id": "meta_hynix_demand",
-      "us": "META",
+      "edge_id": "disc_ewy_000660",
+      "us": "EWY",
+      "kr": "000660",
+      "edge_type": "discovered_corr",
+      "tier": "B",
+      "quality": "estimated",
+      "channel": "downside",
+      "weight": 0.522,
+      "us_score": 3.375,
+      "heat": 1.7618,
+      "us_regimes": [
+        "downside_put_bid",
+        "gap_down_stress"
+      ],
+      "us_stress_level": "high"
+    },
+    {
+      "edge_id": "ewy_korea_beta",
+      "us": "EWY",
+      "kr": "005930",
+      "edge_type": "korea_country",
+      "tier": "A",
+      "quality": "structural",
+      "channel": "downside",
+      "weight": 0.45,
+      "us_score": 3.375,
+      "heat": 1.5188,
+      "us_regimes": [
+        "downside_put_bid",
+        "gap_down_stress"
+      ],
+      "us_stress_level": "high"
+    },
+    {
+      "edge_id": "koru_korea_beta",
+      "us": "KORU",
+      "kr": "000660",
+      "edge_type": "korea_country",
+      "tier": "A",
+      "quality": "structural",
+      "channel": "downside",
+      "weight": 0.4,
+      "us_score": 3.375,
+      "heat": 1.35,
+      "us_regimes": [
+        "downside_put_bid",
+        "gap_down_stress"
+      ],
+      "us_stress_level": "high"
+    },
+    {
+      "edge_id": "nvda_hynix_demand",
+      "us": "NVDA",
+      "kr": "000660",
+      "edge_type": "demand_ai_gpu",
+      "tier": "A",
+      "quality": "structural",
+      "channel": "downside",
+      "weight": 0.85,
+      "us_score": 0.625,
+      "heat": 0.5312,
+      "us_regimes": [
+        "quiet"
+      ],
+      "us_stress_level": "quiet"
+    },
+    {
+      "edge_id": "msft_hynix_demand",
+      "us": "MSFT",
       "kr": "000660",
       "edge_type": "demand_hyperscaler",
       "tier": "A",
       "quality": "structural",
       "channel": "downside",
-      "weight": 0.5,
-      "us_score": 1.5,
-      "heat": 0.75,
+      "weight": 0.65,
+      "us_score": 0.625,
+      "heat": 0.4062,
       "us_regimes": [
-        "gap_down_stress"
+        "quiet"
       ],
-      "us_stress_level": "watch"
+      "us_stress_level": "quiet"
     },
     {
-      "edge_id": "tsm_samsung_peer",
-      "us": "TSM",
+      "edge_id": "disc_amd_005930",
+      "us": "AMD",
       "kr": "005930",
-      "edge_type": "peer_foundry_logic",
+      "edge_type": "discovered_corr",
+      "tier": "B",
+      "quality": "estimated",
+      "channel": "downside",
+      "weight": 0.522,
+      "us_score": 0.625,
+      "heat": 0.3263,
+      "us_regimes": [
+        "quiet"
+      ],
+      "us_stress_level": "quiet"
+    },
+    {
+      "edge_id": "amd_hynix_demand",
+      "us": "AMD",
+      "kr": "000660",
+      "edge_type": "demand_ai_gpu",
       "tier": "A",
       "quality": "structural",
       "channel": "downside",
-      "weight": 0.5,
-      "us_score": 1.5,
-      "heat": 0.75,
+      "weight": 0.45,
+      "us_score": 0.625,
+      "heat": 0.2812,
       "us_regimes": [
-        "gap_down_stress"
+        "quiet"
       ],
-      "us_stress_level": "watch"
-    },
-    {
-      "edge_id": "koru_korea_beta",
-      "us": "KORU",
-      "kr": "000660",
-      "edge_type": "korea_country",
-      "tier": "A",
-      "quality": "structural",
-      "channel": "upside",
-      "weight": 0.4,
-      "us_score": 1.676,
-      "heat": 0.6704,
-      "us_regimes": [
-        "upside_call_bid",
-        "gap_down_stress"
-      ],
-      "us_stress_level": "watch"
-    },
-    {
-      "edge_id": "mu_samsung_peer",
-      "us": "MU",
-      "kr": "005930",
-      "edge_type": "peer_memory",
-      "tier": "A",
-      "quality": "structural",
-      "channel": "upside",
-      "weight": 0.55,
-      "us_score": 1.105,
-      "heat": 0.6078,
-      "us_regimes": [
-        "upside_call_bid"
-      ],
-      "us_stress_level": "watch"
-    },
-    {
-      "edge_id": "koru_korea_beta",
-      "us": "KORU",
-      "kr": "000660",
-      "edge_type": "korea_country",
-      "tier": "A",
-      "quality": "structural",
-      "channel": "downside",
-      "weight": 0.4,
-      "us_score": 1.5,
-      "heat": 0.6,
-      "us_regimes": [
-        "upside_call_bid",
-        "gap_down_stress"
-      ],
-      "us_stress_level": "watch"
+      "us_stress_level": "quiet"
     }
   ],
-  "tier_b_edges_fired": 3,
+  "tier_b_edges_fired": 4,
   "kospi_open30m_prior": {
     "kr": "000660",
     "proxy": "US close ±2% buckets (options history not used)",
@@ -605,28 +535,28 @@
           "median": -0.028551,
           "p10": -0.069895,
           "p90": 0.01029,
-          "frac_neg": 0.7945,
-          "frac_pos": 0.2055
+          "frac_neg": 0.7808,
+          "frac_pos": 0.2192
         },
         "overnight_us_up": {
           "label": "us_up",
-          "n": 98,
-          "mean": 0.032846,
-          "median": 0.029564,
-          "p10": -0.007855,
-          "p90": 0.086128,
-          "frac_neg": 0.2449,
-          "frac_pos": 0.7551
+          "n": 97,
+          "mean": 0.033204,
+          "median": 0.030719,
+          "p10": -0.008075,
+          "p90": 0.08628,
+          "frac_neg": 0.2371,
+          "frac_pos": 0.7629
         },
         "overnight_baseline": {
           "label": "all",
-          "n": 249,
-          "mean": 0.005463,
-          "median": 0.001052,
-          "p10": -0.04476,
-          "p90": 0.055393,
-          "frac_neg": 0.4779,
-          "frac_pos": 0.5221
+          "n": 248,
+          "mean": 0.005493,
+          "median": 0.001083,
+          "p10": -0.044847,
+          "p90": 0.055429,
+          "frac_neg": 0.4758,
+          "frac_pos": 0.5242
         },
         "open30m_us_down": {
           "label": "us_down",
@@ -662,23 +592,23 @@
         },
         "overnight_us_up": {
           "label": "us_up",
-          "n": 113,
-          "mean": 0.030014,
-          "median": 0.027523,
-          "p10": -0.014625,
-          "p90": 0.076149,
-          "frac_neg": 0.2478,
-          "frac_pos": 0.7522
+          "n": 112,
+          "mean": 0.030298,
+          "median": 0.027966,
+          "p10": -0.01472,
+          "p90": 0.076473,
+          "frac_neg": 0.2411,
+          "frac_pos": 0.7589
         },
         "overnight_baseline": {
           "label": "all",
-          "n": 249,
-          "mean": 0.005463,
-          "median": 0.001052,
-          "p10": -0.04476,
-          "p90": 0.055393,
-          "frac_neg": 0.4779,
-          "frac_pos": 0.5221
+          "n": 248,
+          "mean": 0.005493,
+          "median": 0.001083,
+          "p10": -0.044847,
+          "p90": 0.055429,
+          "frac_neg": 0.4758,
+          "frac_pos": 0.5242
         },
         "open30m_us_down": {
           "label": "us_down",
@@ -724,13 +654,13 @@
         },
         "overnight_baseline": {
           "label": "all",
-          "n": 249,
-          "mean": 0.005463,
-          "median": 0.001052,
-          "p10": -0.04476,
-          "p90": 0.055393,
-          "frac_neg": 0.4779,
-          "frac_pos": 0.5221
+          "n": 248,
+          "mean": 0.005493,
+          "median": 0.001083,
+          "p10": -0.044847,
+          "p90": 0.055429,
+          "frac_neg": 0.4758,
+          "frac_pos": 0.5242
         },
         "open30m_us_down": {
           "label": "us_down",
@@ -764,7 +694,7 @@
         "AMZN"
       ],
       "mean_of_means": -0.029563,
-      "hit_rate_mean": 0.8229,
+      "hit_rate_mean": 0.8201,
       "note_ko": "하방=익일 KR open R<0 비율 평균; 상방=R>0 비율 평균"
     },
     "upside_summary": {
@@ -776,8 +706,8 @@
         "SMH",
         "AMZN"
       ],
-      "mean_of_means": 0.032577,
-      "hit_rate_mean": 0.7286,
+      "mean_of_means": 0.032706,
+      "hit_rate_mean": 0.7315,
       "note_ko": "하방=익일 KR open R<0 비율 평균; 상방=R>0 비율 평균"
     },
     "vol_up": {

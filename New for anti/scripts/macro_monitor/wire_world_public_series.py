@@ -24,7 +24,8 @@ from macro_monitor.world_public_series import Fetch, run_country  # noqa: E402
 
 PACK = ROOT.parent.parent / "public" / "data" / "macro_monitor_v1.json"
 MODULES = {"CAN": "can", "GBR": "gbr", "EMU": "emu", "BRA": "bra", "ISR": "isr", "IND": "ind", "CHN": "chn",
-           "KAZ": "kaz", "VNM": "vnm", "JPN": "jpn_world", "RUS": "rus_world"}
+           "KAZ": "kaz", "VNM": "vnm", "JPN": "jpn_world", "RUS": "rus_world",
+           "DEU": "eu6", "FRA": "eu6", "ITA": "eu6", "ESP": "eu6", "SWE": "eu6", "POL": "eu6"}
 
 
 def main(argv: list[str]) -> int:
@@ -38,10 +39,18 @@ def main(argv: list[str]) -> int:
             mod = importlib.import_module(f"macro_monitor.{MODULES[iso]}_public_series")
         except ModuleNotFoundError:
             continue
-        result, patches, fails = run_country(by_iso[iso], mod.CARDS, fetch, retrieved_at=retrieved,
+        cards = getattr(mod, "CARDS_BY_ISO", {}).get(iso) or mod.CARDS
+        if iso not in by_iso:
+            continue
+        result, patches, fails = run_country(by_iso[iso], cards, fetch, retrieved_at=retrieved,
                                              gdp_source=getattr(mod, "GDP_SOURCE", None))
         failures += fails
-        print(f"{iso}: {len(patches)}/{len(mod.CARDS)} read, changed {len(result['changed'])}")
+        if getattr(mod, "CARDS_BY_ISO", None):           # countries built without a fixture month: date = latest reading
+            today = ups.now_iso()[:10]
+            seen = [i["asof"] for i in by_iso[iso]["indicators"] if i.get("asof") and i["asof"][:10] <= today]
+            if seen:
+                by_iso[iso]["asof"] = max(seen)[:10]
+        print(f"{iso}: {len(patches)}/{len(cards)} read, changed {len(result['changed'])}")
         for sid, p in patches.items():
             print(f"  {sid:22s} {p['display']:>12s}  {p['reference_period']}  (as of {p['asof']})")
     out = json.dumps(pack, ensure_ascii=False, indent=2, allow_nan=False) + "\n"

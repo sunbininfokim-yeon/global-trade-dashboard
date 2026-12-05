@@ -1,6 +1,6 @@
 {
   "schema_version": "ticker-v1",
-  "generated_at": "2026-12-04T07:51:10.124440+00:00",
+  "generated_at": "2026-12-04T23:52:37.061410+00:00",
   "model": {
     "name": "commodity_diplomacy_rss_v1",
     "description": "RSS multi-region ticker: regional priority (MENA/IN/TR/JP/CN/TW/RU + commodity specialists) over Western majors; politics admitted with diplomacy+trade bridge, elections, governance polls, cabinet reshuffles; horse-race national polls rejected; importance = country-tier × info-grade; main display language Korean.",
@@ -73,20 +73,21 @@
     "cabinet_reshuffle": true
   },
   "stats": {
-    "sources_ok": 32,
-    "sources_failed": 6,
-    "raw_items": 747,
-    "scored_items": 72,
+    "sources_ok": 34,
+    "sources_failed": 4,
+    "raw_items": 807,
+    "scored_items": 77,
     "selected_items": 24,
     "region_histogram": {
-      "commodity_specialist": 7,
-      "mena": 6,
-      "taiwan": 2,
+      "commodity_specialist": 8,
+      "mena": 4,
       "russia": 2,
-      "china": 2,
-      "japan": 2,
+      "india": 1,
       "west": 1,
-      "turkey": 2
+      "japan": 2,
+      "turkey": 2,
+      "china": 2,
+      "taiwan": 2
     },
     "min_importance": 0.35
   },
@@ -95,7 +96,7 @@
       "source_id": "aljazeera_en",
       "ok": true,
       "count": 25,
-      "elapsed_ms": 253,
+      "elapsed_ms": 226,
       "error": null,
       "mode": "live"
     },
@@ -103,31 +104,31 @@
       "source_id": "iran_intl",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 355,
+      "elapsed_ms": 183,
       "error": null,
       "mode": "live"
     },
     {
       "source_id": "arab_news",
-      "ok": false,
-      "count": 0,
-      "elapsed_ms": 190,
-      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "ok": true,
+      "count": 40,
+      "elapsed_ms": 39,
+      "error": null,
       "mode": "live"
     },
     {
       "source_id": "tehran_times",
       "ok": true,
       "count": 30,
-      "elapsed_ms": 1607,
+      "elapsed_ms": 822,
       "error": null,
       "mode": "live"
     },
     {
       "source_id": "middle_east_eye",
       "ok": true,
-      "count": 20,
-      "elapsed_ms": 249,
+      "count": 0,
+      "elapsed_ms": 29,
       "error": null,
       "mode": "live"
     },
@@ -135,7 +136,7 @@
       "source_id": "aa_world",
       "ok": true,
       "count": 30,
-      "elapsed_ms": 4245,
+      "elapsed_ms": 1620,
       "error": null,
       "mode": "live"
     },
@@ -143,7 +144,7 @@
       "source_id": "daily_sabah",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 783,
+      "elapsed_ms": 463,
       "error": null,
       "mode": "live"
     },
@@ -151,7 +152,7 @@
       "source_id": "hurriyet_daily",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 977,
+      "elapsed_ms": 224,
       "error": null,
       "mode": "live"
     },
@@ -159,16 +160,16 @@
       "source_id": "the_hindu",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 137,
+      "elapsed_ms": 60,
       "error": null,
       "mode": "live"
     },
     {
       "source_id": "indian_express_world",
-      "ok": false,
-      "count": 0,
-      "elapsed_ms": 199,
-      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "ok": true,
+      "count": 40,
+      "elapsed_ms": 28,
+      "error": null,
       "mode": "live"
     },
     {
@@ -183,7 +184,7 @@
       "source_id": "business_standard_markets",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 105,
+      "elapsed_ms": 25,
       "error": "HTTPError: HTTP Error 403: Forbidden",
       "mode": "live"
     },
@@ -191,7 +192,7 @@
       "source_id": "ndtv_world",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 441,
+      "elapsed_ms": 95,
       "error": null,
       "mode": "live"
     },
@@ -199,7 +200,7 @@
       "source_id": "xinhua_world",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 3489,
+      "elapsed_ms": 1228,
       "error": null,
       "mode": "live"
     },
@@ -207,7 +208,7 @@
       "source_id": "china_daily_world",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 499,
+      "elapsed_ms": 37,
       "error": "HTTPError: HTTP Error 404: Not Found",
       "mode": "live"
     },
@@ -215,7 +216,7 @@
       "source_id": "cgtn_world",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 1048,
+      "elapsed_ms": 1071,
       "error": null,
       "mode": "live"
     },
@@ -223,7 +224,7 @@
       "source_id": "scmp",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 527,
+      "elapsed_ms": 546,
       "error": null,
       "mode": "live"
     },
@@ -231,7 +232,7 @@
       "source_id": "nhk_business",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 269,
+      "elapsed_ms": 293,
       "error": null,
       "mode": "live"
     },
@@ -239,7 +240,7 @@
       "source_id": "nhk_top",
       "ok": true,
       "count": 7,
-      "elapsed_ms": 43,
+      "elapsed_ms": 74,
       "error": null,
       "mode": "live"
     },
@@ -247,7 +248,7 @@
       "source_id": "japan_times",
       "ok": true,
       "count": 30,
-      "elapsed_ms": 497,
+      "elapsed_ms": 214,
       "error": null,
       "mode": "live"
     },
@@ -255,7 +256,7 @@
       "source_id": "nikkei_asia",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 106,
+      "elapsed_ms": 34,
       "error": null,
       "mode": "live"
     },
@@ -263,7 +264,7 @@
       "source_id": "cna",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 145,
+      "elapsed_ms": 100,
       "error": null,
       "mode": "live"
     },
@@ -271,7 +272,7 @@
       "source_id": "taipei_times",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 239,
+      "elapsed_ms": 17,
       "error": null,
       "mode": "live"
     },
@@ -279,7 +280,7 @@
       "source_id": "ltn",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 409,
+      "elapsed_ms": 875,
       "error": null,
       "mode": "live"
     },
@@ -287,7 +288,7 @@
       "source_id": "udn",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 290,
+      "elapsed_ms": 67,
       "error": null,
       "mode": "live"
     },
@@ -295,7 +296,7 @@
       "source_id": "tass_en",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 1494,
+      "elapsed_ms": 576,
       "error": null,
       "mode": "live"
     },
@@ -303,7 +304,7 @@
       "source_id": "tass_ru",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 1249,
+      "elapsed_ms": 611,
       "error": null,
       "mode": "live"
     },
@@ -311,7 +312,7 @@
       "source_id": "interfax_ru",
       "ok": true,
       "count": 25,
-      "elapsed_ms": 2608,
+      "elapsed_ms": 810,
       "error": null,
       "mode": "live"
     },
@@ -319,7 +320,7 @@
       "source_id": "rt_ru",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 3256,
+      "elapsed_ms": 1598,
       "error": null,
       "mode": "live"
     },
@@ -327,7 +328,7 @@
       "source_id": "ship_and_bunker",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 627,
+      "elapsed_ms": 93,
       "error": "HTTPError: HTTP Error 404: Not Found",
       "mode": "live"
     },
@@ -335,7 +336,7 @@
       "source_id": "oilprice",
       "ok": true,
       "count": 15,
-      "elapsed_ms": 732,
+      "elapsed_ms": 331,
       "error": null,
       "mode": "live"
     },
@@ -343,7 +344,7 @@
       "source_id": "mining_com",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 178,
+      "elapsed_ms": 23,
       "error": "HTTPError: HTTP Error 403: Forbidden",
       "mode": "live"
     },
@@ -351,7 +352,7 @@
       "source_id": "world_grain",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 589,
+      "elapsed_ms": 308,
       "error": null,
       "mode": "live"
     },
@@ -359,7 +360,7 @@
       "source_id": "hellenic_shipping",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 162,
+      "elapsed_ms": 61,
       "error": null,
       "mode": "live"
     },
@@ -367,7 +368,7 @@
       "source_id": "seatrade",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 573,
+      "elapsed_ms": 391,
       "error": null,
       "mode": "live"
     },
@@ -375,7 +376,7 @@
       "source_id": "bbc_business",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 255,
+      "elapsed_ms": 54,
       "error": null,
       "mode": "live"
     },
@@ -383,7 +384,7 @@
       "source_id": "bloomberg_markets",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 440,
+      "elapsed_ms": 98,
       "error": null,
       "mode": "live"
     },
@@ -391,133 +392,49 @@
       "source_id": "ft_commodities",
       "ok": true,
       "count": 25,
-      "elapsed_ms": 482,
+      "elapsed_ms": 476,
       "error": null,
       "mode": "live"
     }
   ],
   "items": [
     {
-      "id": "0d4863f2ab537132",
-      "published_at": "2026-12-04T05:45:00+00:00",
+      "id": "447b4b179d56e710",
+      "published_at": "2026-12-04T12:30:00+00:00",
       "source": {
         "id": "oilprice",
         "name": "OilPrice.com",
         "region": "commodity_specialist",
         "slant": null
       },
-      "url": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Prices-Slide-Despite-Escalating-Attacks-on-Gulf-Energy-Infrastructure.html",
-      "category": "commodity",
+      "url": "https://oilprice.com/Energy/Energy-General/Oil-Markets-Torn-Between-Tanker-Attacks-and-Record-US-Production.html",
+      "category": "commodity_diplomacy",
       "commodities": [
         "oil",
         "shipping"
       ],
       "title": {
-        "original": "Oil Prices Slide Despite Escalating Attacks on Gulf Energy Infrastructure",
+        "original": "Oil Markets Torn Between Tanker Attacks and Record U.S. Production",
         "original_lang": "en",
         "ko": null
       },
-      "summary": "Crude oil prices continued to fall in early Asian trade on Friday following a rebound earlier in the week, amid increasingly frequent reports about tankers hitting mines in the Strait of Hormuz and the Yemeni Houthis attacking Saudi energy infrastructure targets. At the time of w",
+      "summary": "January WTI crude oil futures are higher for the week, but the market has given back much of its early gain. Reports of tanker attacks near the Strait of Hormuz brought buyers back, while rising U.S. inventories and record production gave sellers a reason to press on Thursday. At",
       "scores": {
-        "commodity": 4.0,
+        "commodity": 5.0,
         "diplomacy": 1.0,
         "election": 0.0,
         "region_weight": 1.35,
-        "freshness": 0.943,
-        "importance": 2.491,
-        "final": 2.883
+        "freshness": 0.729,
+        "importance": 4.314,
+        "final": 4.994
       },
       "rank_reasons": [
         "region:commodity_specialist*1.35",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:oil:3",
-        "commodity:shipping:1",
-        "diplomacy:1"
-      ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "USA"
-    },
-    {
-      "id": "e3b05f0204010d56",
-      "published_at": "2026-12-04T05:22:45+00:00",
-      "source": {
-        "id": "aljazeera_en",
-        "name": "Al Jazeera",
-        "region": "mena",
-        "slant": null
-      },
-      "url": "https://www.aljazeera.com/news/2026/12/4/mapping-150-ship-attacks-in-strait-of-hormuz-and-beyond-amid-iran-us-war?traffic_source=rss",
-      "category": "commodity",
-      "commodities": [
-        "oil",
-        "shipping"
-      ],
-      "title": {
-        "original": "Mapping 150 ship attacks in Strait of Hormuz and beyond amid Iran-US war",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "The maritime incidents have been confirmed in and around the Strait of Hormuz, disrupting oil flow.",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 1.0,
-        "election": 0.0,
-        "region_weight": 1.4,
-        "freshness": 0.934,
-        "importance": 2.151,
-        "final": 2.539
-      },
-      "rank_reasons": [
-        "region:mena*1.40",
-        "category:commodity",
-        "tier:B*0.72/g1",
-        "commodity:oil:1",
-        "commodity:shipping:1",
-        "diplomacy:1"
-      ],
-      "translation_status": "failed",
-      "country_tier": "B",
-      "info_grade": "1",
-      "country_hint": "SAU"
-    },
-    {
-      "id": "48708dc10ef97ecf",
-      "published_at": "2026-12-04T01:00:00+00:00",
-      "source": {
-        "id": "oilprice",
-        "name": "OilPrice.com",
-        "region": "commodity_specialist",
-        "slant": null
-      },
-      "url": "https://oilprice.com/Energy/Crude-Oil/OPEC-Is-Fighting-Over-Market-Share-Before-the-Glut-Even-Arrives.html",
-      "category": "diplomacy",
-      "commodities": [
-        "oil"
-      ],
-      "title": {
-        "original": "OPEC+ Is Fighting Over Market Share Before the Glut Even Arrives",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "OPEC+ may be unable to keep its members together and manage supply at the same time if production outstrips demand in 2027, according to Standard Chartered's Dec. 1 Commodity Roadmap. \"Amid members' competing market-share ambitions, concessions on production allocations to preser",
-      "scores": {
-        "commodity": 0.8,
-        "diplomacy": 2.0,
-        "election": 0.0,
-        "region_weight": 1.35,
-        "freshness": 0.827,
-        "importance": 1.979,
-        "final": 2.291
-      },
-      "rank_reasons": [
-        "region:commodity_specialist*1.35",
-        "category:diplomacy",
+        "category:commodity_diplomacy",
         "tier:A*1.00/g2",
-        "commodity:oil:0.8",
-        "diplomacy:2",
+        "commodity:oil:3",
+        "commodity:shipping:2",
+        "diplomacy:1",
         "bridge:2"
       ],
       "translation_status": "failed",
@@ -526,249 +443,123 @@
       "country_hint": "USA"
     },
     {
-      "id": "9e7b60f3f67c5856",
-      "published_at": "2026-12-03T22:00:27+00:00",
+      "id": "e82d2798944f58a5",
+      "published_at": "2026-12-04T12:13:15+00:00",
       "source": {
-        "id": "hellenic_shipping",
-        "name": "Hellenic Shipping News",
-        "region": "commodity_specialist",
-        "slant": null
-      },
-      "url": "https://www.hellenicshippingnews.com/the-commodity-view-oil-stabilises-while-diesel-iron-ore-and-metals-fall/",
-      "category": "commodity",
-      "commodities": [
-        "oil",
-        "shipping"
-      ],
-      "title": {
-        "original": "The Commodity View: Oil stabilises, while diesel, iron ore and metals fall",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "Oil prices stabilise as supply pressures ease After dropping below $US90/bbl in late November, Brent oil futures have drifted back around $US95/bbl as fighting between Iran-backed Houthi rebels and Saudi Arabia have raised renewed worries around Middle Eastern oil supply. Oil pri",
-      "scores": {
-        "commodity": 4.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.35,
-        "freshness": 0.761,
-        "importance": 1.936,
-        "final": 2.24
-      },
-      "rank_reasons": [
-        "region:commodity_specialist*1.35",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:oil:3",
-        "commodity:shipping:1",
-        "bridge:2"
-      ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "USA"
-    },
-    {
-      "id": "6160ee5f7925e5fa",
-      "published_at": "2026-12-03T23:53:49+00:00",
-      "source": {
-        "id": "aljazeera_en",
-        "name": "Al Jazeera",
+        "id": "tehran_times",
+        "name": "Tehran Times",
         "region": "mena",
         "slant": null
       },
-      "url": "https://www.aljazeera.com/news/2026/12/3/zelenskyy-pushes-for-interceptors-as-russian-attacks-intensify?traffic_source=rss",
+      "url": "https://www.tehrantimes.com/news/532798/ICC-urged-to-issue-arrest-warrants-for-Trump-and-Rubio-over-Gaza",
       "category": "cabinet_reshuffle",
       "commodities": [],
       "title": {
-        "original": "Zelenskyy pushes for interceptors as Russian attacks intensify",
+        "original": "ICC urged to issue arrest warrants for Trump and Rubio over Gaza and sanctions against international",
         "original_lang": "en",
         "ko": null
       },
-      "summary": "US Secretary of State Rubio says US is seeking European help to supply Ukraine amid shortage of interceptors.",
+      "summary": "Democracy for the Arab World Now (DAWN), a Washington DC-based rights group, submitted referrals to the International Criminal Court on December 1, calling on the ICC to investigate and prosecute U.S. president Donald Trump and U.S. secretary of state Marco Rubio in respect of ai",
       "scores": {
         "commodity": 0,
-        "diplomacy": 0.0,
+        "diplomacy": 1.0,
         "election": 1.2,
         "region_weight": 1.4,
-        "freshness": 0.802,
-        "importance": 1.825,
-        "final": 2.153
+        "freshness": 0.723,
+        "importance": 2.704,
+        "final": 3.191
       },
       "rank_reasons": [
         "region:mena*1.40",
         "category:cabinet_reshuffle",
-        "tier:B*0.72/g1",
-        "bridge:1",
+        "tier:A*1.00/g1",
+        "diplomacy:1",
         "election:cabinet_reshuffle:1.2",
         "cabinet_reshuffle"
       ],
       "translation_status": "failed",
-      "country_tier": "B",
+      "country_tier": "A",
       "info_grade": "1",
-      "country_hint": "SAU",
+      "country_hint": "USA",
       "election_type": "cabinet_reshuffle"
     },
     {
-      "id": "88a3e1913d790903",
-      "published_at": "2026-12-04T01:47:50+00:00",
-      "source": {
-        "id": "middle_east_eye",
-        "name": "Middle East Eye",
-        "region": "mena",
-        "slant": null
-      },
-      "url": "https://www.middleeasteye.net/live-blog/live-blog-update/iran-linked-bulk-carrier-attempts-breach-us-naval-blockade",
-      "category": "commodity",
-      "commodities": [
-        "shipping"
-      ],
-      "title": {
-        "original": "Iran-linked bulk carrier attempts to breach US naval blockade",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "Iran-linked bulk carrier attempts to breach US naval blockade A bulk carrier linked to Iran is moving through the Gulf of Oman in an attempt to break the ongoing naval blockade by United States forces, according to ship-tracking service, MarineTraffic. Destined for Santos, Brazil",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 2.0,
-        "election": 0.0,
-        "region_weight": 1.4,
-        "freshness": 0.845,
-        "importance": 1.664,
-        "final": 1.963
-      },
-      "rank_reasons": [
-        "region:mena*1.40",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:shipping:2",
-        "diplomacy:2"
-      ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "USA"
-    },
-    {
-      "id": "f253d0c54398d56c",
-      "published_at": "2026-12-04T07:45:00+00:00",
+      "id": "5b338705612cb262",
+      "published_at": "2026-12-04T14:30:00+00:00",
       "source": {
         "id": "oilprice",
         "name": "OilPrice.com",
         "region": "commodity_specialist",
         "slant": null
       },
-      "url": "https://oilprice.com/Latest-Energy-News/World-News/Argentina-Targets-Four-More-Firms-Over-Falklands-Oil-Development.html",
-      "category": "commodity",
+      "url": "https://oilprice.com/Latest-Energy-News/World-News/Europe-Targets-Fuel-Supply-to-Russia-in-Meeting-on-Shadow-Fleet-Deterrence.html",
+      "category": "commodity_diplomacy",
       "commodities": [
         "oil"
       ],
       "title": {
-        "original": "Argentina Targets Four More Firms Over Falklands Oil Development",
+        "original": "Europe Targets Fuel Supply to Russia in Meeting on Shadow Fleet Deterrence",
         "original_lang": "en",
         "ko": null
       },
-      "summary": "Argentina’s government will begin sanctions proceedings against four companies involved in oil exploration activities off the coast of the Falklands, whose British ownership Argentina is disputing. The companies include offshore oil and gas major Subsea 7 and three funds that hav",
+      "summary": "Western countries and allies led by the UK and France are discussing plans for sanctions against tankers supplying fuels to Russia in a summit in Paris on Friday centered on combating the shadow fleet. About 40 countries of the so-called Coalition of the Willing are taking part i",
       "scores": {
-        "commodity": 2.0,
-        "diplomacy": 1.0,
+        "commodity": 1.0,
+        "diplomacy": 2.0,
         "election": 0.0,
         "region_weight": 1.35,
-        "freshness": 0.997,
-        "importance": 1.532,
-        "final": 1.773
+        "freshness": 0.771,
+        "importance": 2.265,
+        "final": 2.621
       },
       "rank_reasons": [
         "region:commodity_specialist*1.35",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:oil:2",
-        "diplomacy:1"
+        "category:commodity_diplomacy",
+        "tier:A*1.00/g2",
+        "commodity:oil:1",
+        "diplomacy:2",
+        "bridge:2"
       ],
       "translation_status": "failed",
       "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "USA"
+      "info_grade": "2",
+      "country_hint": "RUS"
     },
     {
-      "id": "bcb85944240b7575",
-      "published_at": "2026-12-04T05:22:31+00:00",
+      "id": "5624449f137e1250",
+      "published_at": "2026-12-04T16:44:00+00:00",
       "source": {
-        "id": "middle_east_eye",
-        "name": "Middle East Eye",
-        "region": "mena",
-        "slant": null
-      },
-      "url": "https://www.middleeasteye.net/live-blog/live-blog-update/hormuz-named-one-most-mispronounced-words-2026",
-      "category": "commodity",
-      "commodities": [
-        "shipping",
-        "oil"
-      ],
-      "title": {
-        "original": "Hormuz named one of the most mispronounced words of 2026",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "Hormuz named one of the most mispronounced words of 2026 From Abdul El-Sayed, the first Muslim elected to the US Senate, to the oil chokepoint, the Strait of Hormuz, the most mispronounced words of 2026 provide a snapshot of a heavy year for news. The Democratic senator-elect's n",
-      "scores": {
-        "commodity": 3.0,
-        "diplomacy": 1.0,
-        "election": 0.0,
-        "region_weight": 1.4,
-        "freshness": 0.934,
-        "importance": 1.404,
-        "final": 1.656
-      },
-      "rank_reasons": [
-        "region:mena*1.40",
-        "category:commodity",
-        "tier:B*0.72/g3",
-        "commodity:oil:1",
-        "commodity:shipping:2",
-        "diplomacy:1"
-      ],
-      "translation_status": "failed",
-      "country_tier": "B",
-      "info_grade": "3",
-      "country_hint": "SAU"
-    },
-    {
-      "id": "a0f8724df166ce1e",
-      "published_at": "2026-12-03T22:00:59+00:00",
-      "source": {
-        "id": "hellenic_shipping",
-        "name": "Hellenic Shipping News",
+        "id": "oilprice",
+        "name": "OilPrice.com",
         "region": "commodity_specialist",
         "slant": null
       },
-      "url": "https://www.hellenicshippingnews.com/baltic-dry-index-hits-over-2-month-high/",
+      "url": "https://oilprice.com/Energy/Crude-Oil/Oil-Prices-Tumble-as-Demand-Fears-Overshadow-Hormuz-Risks.html",
       "category": "commodity",
       "commodities": [
-        "shipping",
-        "coal"
+        "oil",
+        "shipping"
       ],
       "title": {
-        "original": "Baltic Dry Index Hits Over 2-Month High",
+        "original": "Oil Prices Tumble as Demand Fears Overshadow Hormuz Risks",
         "original_lang": "en",
         "ko": null
       },
-      "summary": "The Baltic Exchange’s dry bulk freight index, which tracks rates for ships carrying dry bulk commodities, advanced for a second session on Thursday, rising by 2.8% to its highest since September 28 at 3,229 points. The capesize index, which typically transports 150,000-ton cargoe",
+      "summary": "Oil prices head for a $5 weekly loss as rising U.S. inventories and weakening Chinese demand outweigh persistent Middle East risks. Friday, December 04, 2026 Oil prices are set for a hefty $5 per barrel loss this week as rising US crude and product inventories, thin trading activ",
       "scores": {
-        "commodity": 3.0,
+        "commodity": 5.0,
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.35,
-        "freshness": 0.761,
-        "importance": 1.26,
-        "final": 1.459
+        "freshness": 0.82,
+        "importance": 2.264,
+        "final": 2.62
       },
       "rank_reasons": [
         "region:commodity_specialist*1.35",
         "category:commodity",
         "tier:A*1.00/g3",
-        "commodity:coal:1",
+        "commodity:oil:3",
         "commodity:shipping:2"
       ],
       "translation_status": "failed",
@@ -777,287 +568,34 @@
       "country_hint": "USA"
     },
     {
-      "id": "a9beb15abf8d5a31",
-      "published_at": "2026-12-03T22:00:59+00:00",
+      "id": "5fb470bded83a754",
+      "published_at": "2026-12-04T15:00:00+00:00",
       "source": {
-        "id": "hellenic_shipping",
-        "name": "Hellenic Shipping News",
+        "id": "oilprice",
+        "name": "OilPrice.com",
         "region": "commodity_specialist",
         "slant": null
       },
-      "url": "https://www.hellenicshippingnews.com/tanker-demand-could-receive-further-boost-from-venezuelas-trade/",
-      "category": "commodity",
-      "commodities": [
-        "oil",
-        "shipping"
-      ],
-      "title": {
-        "original": "Tanker Demand Could Receive Further Boost From Venezuela’s Trade",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "The tanker market could be set for additional demand boost, as a result of Venezuelan oil to the global market. In its latest weekly report, shipbroker Xclusiv said that “Venezuela’s re-emergence as a major crude oil exporter has been one of the most significant developments in t",
-      "scores": {
-        "commodity": 3.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.35,
-        "freshness": 0.761,
-        "importance": 1.26,
-        "final": 1.459
-      },
-      "rank_reasons": [
-        "region:commodity_specialist*1.35",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:oil:2",
-        "commodity:shipping:1"
-      ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "USA"
-    },
-    {
-      "id": "40c113962d4a0d40",
-      "published_at": "2026-12-03T22:00:45+00:00",
-      "source": {
-        "id": "hellenic_shipping",
-        "name": "Hellenic Shipping News",
-        "region": "commodity_specialist",
-        "slant": null
-      },
-      "url": "https://www.hellenicshippingnews.com/eu-force-boards-suspected-russian-shadow-fleet-ship-in-arabian-sea/",
-      "category": "commodity",
-      "commodities": [
-        "oil",
-        "shipping"
-      ],
-      "title": {
-        "original": "EU force boards suspected Russian ‘shadow fleet’ ship in Arabian Sea",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "The European Union Naval Force has boarded a tanker in the Arabian Sea suspected of being part of Russia’s ‘shadow fleet’ of ships evading Western oil sanctions, in what the EU says is the first operation of its kind in the region. The vessel has been sanctioned by multiple count",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 1.0,
-        "election": 0.0,
-        "region_weight": 1.35,
-        "freshness": 0.761,
-        "importance": 1.169,
-        "final": 1.353
-      },
-      "rank_reasons": [
-        "region:commodity_specialist*1.35",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:oil:1",
-        "commodity:shipping:1",
-        "diplomacy:1"
-      ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "RUS"
-    },
-    {
-      "id": "703ae2fa10c988a4",
-      "published_at": "2026-12-03T23:06:53+00:00",
-      "source": {
-        "id": "middle_east_eye",
-        "name": "Middle East Eye",
-        "region": "mena",
-        "slant": null
-      },
-      "url": "https://www.middleeasteye.net/live-blog/live-blog-update/un-maritime-agency-says-150-vessels-middle-east-attacked-year",
-      "category": "commodity",
-      "commodities": [
-        "shipping"
-      ],
-      "title": {
-        "original": "UN maritime agency says 150 vessels in Middle East attacked this year",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "UN maritime agency says 150 vessels in Middle East attacked this year UN Secretary-General Antonio Guterres called for an end to attacks on commercial shipping, saying that \"civilian seafarers are facing intolerable risks,”. The International Maritime Organization has confirmed a",
-      "scores": {
-        "commodity": 1.0,
-        "diplomacy": 3.0,
-        "election": 0.0,
-        "region_weight": 1.4,
-        "freshness": 0.785,
-        "importance": 1.044,
-        "final": 1.232
-      },
-      "rank_reasons": [
-        "region:mena*1.40",
-        "category:commodity",
-        "tier:B*0.72/g3",
-        "commodity:shipping:1",
-        "diplomacy:3"
-      ],
-      "translation_status": "failed",
-      "country_tier": "B",
-      "info_grade": "3",
-      "country_hint": "SAU"
-    },
-    {
-      "id": "335ea650012a541e",
-      "published_at": "2026-12-04T07:25:31+00:00",
-      "source": {
-        "id": "ltn",
-        "name": "Liberty Times",
-        "region": "taiwan",
-        "slant": "pan_green"
-      },
-      "url": "https://ec.ltn.com.tw/article/breakingnews/5662683",
-      "category": "commodity",
-      "commodities": [
-        "oil",
-        "silver"
-      ],
-      "title": {
-        "original": "股神也會違反紀律！曾重押白銀、中國石油 巴菲特4筆破例投資一次看",
-        "original_lang": "zh-TW",
-        "ko": null
-      },
-      "summary": "〔財經頻道／綜合報導〕被譽為「股神」的美國傳奇投資人巴菲特（Warren Buffett）週二（1日）辭世，在他超過70年的投資生涯中，創下了無數經典操作，而他最核心的理念就是要買進自己了解的標...…",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.25,
-        "freshness": 0.988,
-        "importance": 1.091,
-        "final": 1.214
-      },
-      "rank_reasons": [
-        "region:taiwan*1.25",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:oil:1",
-        "commodity:silver:1"
-      ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "CHN"
-    },
-    {
-      "id": "15fb2c7e4c2fbc8b",
-      "published_at": "2026-12-04T07:08:03+00:00",
-      "source": {
-        "id": "rt_ru",
-        "name": "RT Russian",
-        "region": "russia",
-        "slant": null
-      },
-      "url": "https://russiatoday.ru/russia/news/1718164-yurist-kupyura-sdacha?utm_source=rss&utm_medium=rss&utm_campaign=RSS",
-      "category": "commodity",
-      "commodities": [
-        "gas",
-        "rice"
-      ],
-      "title": {
-        "original": "Юрист Хаминский: магазин не имеет права выдать сдачу ветхими купюрами",
-        "original_lang": "ru",
-        "ko": null
-      },
-      "summary": "Граждане нередко сталкиваются с тем, что денежные купюры, которые им выдали в магазине или банке, имеют различные дефекты. Читать далее",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.25,
-        "freshness": 0.98,
-        "importance": 1.082,
-        "final": 1.204
-      },
-      "rank_reasons": [
-        "region:russia*1.25",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:gas:1",
-        "commodity:rice:1"
-      ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "RUS"
-    },
-    {
-      "id": "06e2f246dd990391",
-      "published_at": "2026-12-04T00:53:21+00:00",
-      "source": {
-        "id": "cgtn_world",
-        "name": "CGTN",
-        "region": "china",
-        "slant": null
-      },
-      "url": "https://news.cgtn.com/news/2026-12-04/Houthis-claim-attacks-on-Saudi-targets-draw-Arab-League-condemnation-1SAICXNcGs0/p.html?UTM_Source=cgtn&UTM_Medium=rss&UTM_Campaign=World",
-      "category": "commodity",
-      "commodities": [
-        "oil",
-        "shipping"
-      ],
-      "title": {
-        "original": "Houthis claim attacks on Saudi targets, draw Arab League condemnation",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "Yemen's Houthi group said on Thursday that it carried out four military operations against Saudi Arabia's airport, oil pipeline and military camps, claiming damage and casualties, while the Cairo-based Arab League (AL) condemned the group's missile attack on Riyadh, warning that ",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.25,
-        "freshness": 0.824,
-        "importance": 1.048,
-        "final": 1.166
-      },
-      "rank_reasons": [
-        "region:china*1.25",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:oil:1",
-        "commodity:shipping:1",
-        "bridge:1"
-      ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "CHN"
-    },
-    {
-      "id": "4aa37f7e8772b10b",
-      "published_at": "2026-12-02T12:06:53+00:00",
-      "source": {
-        "id": "tehran_times",
-        "name": "Tehran Times",
-        "region": "mena",
-        "slant": null
-      },
-      "url": "https://www.tehrantimes.com/news/532771/Ukraine-war-could-trigger-wider-conflict-Rubio-says",
+      "url": "https://oilprice.com/Geopolitics/Europe/NATO-Divided-Over-Shooting-Down-Russian-Missiles-Over-Ukraine.html",
       "category": "cabinet_reshuffle",
       "commodities": [],
       "title": {
-        "original": "Ukraine war could trigger wider conflict, Rubio says",
+        "original": "NATO Divided Over Shooting Down Russian Missiles Over Ukraine",
         "original_lang": "en",
         "ko": null
       },
-      "summary": "Marco Rubio, the U.S. Secretary of State, warned on Wednesday that the Russia-Ukraine war threatens to spill over into a broader conflict that would pose \"almost unimaginable\" dangers, Reuters reported.",
+      "summary": "NATO Secretary-General Mark Rutte said that there was \"no consensus\" within the military alliance on whether to shoot down Russian missiles heading toward the alliance in Ukrainian airspace, as the foreign ministers of member states met in Brussels on December 2. US Secretary of ",
       "scores": {
         "commodity": 0,
         "diplomacy": 0.0,
         "election": 1.2,
-        "region_weight": 1.4,
-        "freshness": 0.35,
-        "importance": 0.978,
-        "final": 1.154
+        "region_weight": 1.35,
+        "freshness": 0.782,
+        "importance": 2.183,
+        "final": 2.527
       },
       "rank_reasons": [
-        "region:mena*1.40",
+        "region:commodity_specialist*1.35",
         "category:cabinet_reshuffle",
         "tier:A*1.00/g1",
         "election:cabinet_reshuffle:1.2",
@@ -1068,6 +606,384 @@
       "info_grade": "1",
       "country_hint": "RUS",
       "election_type": "cabinet_reshuffle"
+    },
+    {
+      "id": "e08ac82a6826d41f",
+      "published_at": "2026-12-04T22:35:54+00:00",
+      "source": {
+        "id": "arab_news",
+        "name": "Arab News",
+        "region": "mena",
+        "slant": null
+      },
+      "url": "https://www.arabnews.com/world/top-rubio-aide-becomes-the-latest-senior-official-to-leave-us-state-department-3015285",
+      "category": "cabinet_reshuffle",
+      "commodities": [],
+      "title": {
+        "original": "Top Rubio aide becomes the latest senior official to leave US State Department",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": "Dan Holler, a senior aide to Secretary of State Marco Rubio, has resigned, marking the latest departure in a series of high-level exits from the State Department since mid-October. Holler, who has served alongside Rubio since his Senate days, cited a desire to prioritize family a",
+      "scores": {
+        "commodity": 0,
+        "diplomacy": 0.0,
+        "election": 1.2,
+        "region_weight": 1.4,
+        "freshness": 0.965,
+        "importance": 1.941,
+        "final": 2.29
+      },
+      "rank_reasons": [
+        "region:mena*1.40",
+        "category:cabinet_reshuffle",
+        "tier:B*0.72/g1",
+        "election:cabinet_reshuffle:1.2",
+        "cabinet_reshuffle"
+      ],
+      "translation_status": "failed",
+      "country_tier": "B",
+      "info_grade": "1",
+      "country_hint": "SAU",
+      "election_type": "cabinet_reshuffle"
+    },
+    {
+      "id": "8b5b99ae3de6f5a7",
+      "published_at": "2026-12-04T22:00:51+00:00",
+      "source": {
+        "id": "hellenic_shipping",
+        "name": "Hellenic Shipping News",
+        "region": "commodity_specialist",
+        "slant": null
+      },
+      "url": "https://www.hellenicshippingnews.com/russias-shadow-fleet-france-and-britain-rally-the-eu-and-allies-to-step-up-pressure-on-moscow/",
+      "category": "commodity",
+      "commodities": [
+        "oil"
+      ],
+      "title": {
+        "original": "Russia’s shadow fleet: France and Britain rally the EU and allies to step up pressure on Moscow",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": "Despite successive rounds of Western sanctions, Russia’s shadow fleet still transports around two-thirds of the country’s oil exports by sea. An international conference in Paris this Friday will seek ways to disrupt the trade and reduce Moscow’s ability to finance its war in Ukr",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 1.0,
+        "election": 0.0,
+        "region_weight": 1.35,
+        "freshness": 0.95,
+        "importance": 1.947,
+        "final": 2.253
+      },
+      "rank_reasons": [
+        "region:commodity_specialist*1.35",
+        "category:commodity",
+        "tier:A*1.00/g1",
+        "commodity:oil:1",
+        "diplomacy:1"
+      ],
+      "translation_status": "failed",
+      "country_tier": "A",
+      "info_grade": "1",
+      "country_hint": "RUS"
+    },
+    {
+      "id": "326e369514e94ff4",
+      "published_at": "2026-12-04T20:52:41+00:00",
+      "source": {
+        "id": "tass_en",
+        "name": "TASS",
+        "region": "russia",
+        "slant": null
+      },
+      "url": "https://tass.com/world/2229979",
+      "category": "commodity",
+      "commodities": [
+        "shipping",
+        "oil"
+      ],
+      "title": {
+        "original": "Explosion occurs on tanker while transshipping oil in Strait of Hormuz — IRGC",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": "The IRGC warned that Tehran will not allow any oil to be exported from the region until the US naval blockade is lifted",
+      "scores": {
+        "commodity": 3.0,
+        "diplomacy": 1.0,
+        "election": 0.0,
+        "region_weight": 1.25,
+        "freshness": 0.92,
+        "importance": 1.921,
+        "final": 2.137
+      },
+      "rank_reasons": [
+        "region:russia*1.25",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:oil:1",
+        "commodity:shipping:2",
+        "diplomacy:1"
+      ],
+      "translation_status": "failed",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "RUS"
+    },
+    {
+      "id": "bc3ae4e0ed3bdd5f",
+      "published_at": "2026-12-04T18:54:02+00:00",
+      "source": {
+        "id": "ndtv_world",
+        "name": "NDTV World",
+        "region": "india",
+        "slant": null
+      },
+      "url": "https://www.ndtv.com/world-news/new-low-france-and-britain-slam-russia-for-fake-ukraine-war-transcript-12419571#publisher=newsstand",
+      "category": "commodity",
+      "commodities": [
+        "oil"
+      ],
+      "title": {
+        "original": "\"New Low\": France And Britain Slam Russia For Fake Ukraine War Transcript",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": "French foreign minister Jean-Noel Barrot called it a \"crude and ridiculous agitation\"File photo",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 1.0,
+        "election": 0.0,
+        "region_weight": 1.3,
+        "freshness": 0.871,
+        "importance": 1.786,
+        "final": 2.027
+      },
+      "rank_reasons": [
+        "region:india*1.30",
+        "category:commodity",
+        "tier:A*1.00/g1",
+        "commodity:oil:1",
+        "diplomacy:1"
+      ],
+      "translation_status": "failed",
+      "country_tier": "A",
+      "info_grade": "1",
+      "country_hint": "RUS"
+    },
+    {
+      "id": "b7ccf2d8fe0d05ae",
+      "published_at": "2026-12-04T12:30:00+00:00",
+      "source": {
+        "id": "oilprice",
+        "name": "OilPrice.com",
+        "region": "commodity_specialist",
+        "slant": null
+      },
+      "url": "https://oilprice.com/Energy/Energy-General/Saudi-Arabias-Oil-Infrastructure-Faces-a-Growing-Houthi-Threat.html",
+      "category": "commodity",
+      "commodities": [
+        "shipping",
+        "oil"
+      ],
+      "title": {
+        "original": "Saudi Arabia’s Oil Infrastructure Faces a Growing Houthi Threat",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": "Politics, Geopolitics & Conflict Saudi Arabia is shooting down most of what the Houthis fire and still cannot protect its oil infrastructure. Two Houthi strikes got through at Ras Tanura, the kingdom's largest refinery, one hitting the refinery and one the export terminal. A proj",
+      "scores": {
+        "commodity": 3.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.35,
+        "freshness": 0.729,
+        "importance": 1.452,
+        "final": 1.681
+      },
+      "rank_reasons": [
+        "region:commodity_specialist*1.35",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:oil:1",
+        "commodity:shipping:2",
+        "bridge:2"
+      ],
+      "translation_status": "failed",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "USA"
+    },
+    {
+      "id": "dcf38abe24ae437f",
+      "published_at": "2026-12-04T12:30:00+00:00",
+      "source": {
+        "id": "oilprice",
+        "name": "OilPrice.com",
+        "region": "commodity_specialist",
+        "slant": null
+      },
+      "url": "https://oilprice.com/Latest-Energy-News/World-News/Macquarie-Sees-3-Million-Bpd-Global-Oil-Surplus-in-2027.html",
+      "category": "commodity",
+      "commodities": [
+        "oil"
+      ],
+      "title": {
+        "original": "Macquarie Sees 3 Million Bpd Global Oil Surplus in 2027",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": "Global oil supply could outstrip demand by some 3 million barrels per day (bpd) next year, Macquarie Group said, joining other banks and analysts in forecasting a considerable glut in 2027. The higher supply will push oil prices lower, according to Macquarie, which now sees Brent",
+      "scores": {
+        "commodity": 3.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.35,
+        "freshness": 0.729,
+        "importance": 1.33,
+        "final": 1.539
+      },
+      "rank_reasons": [
+        "region:commodity_specialist*1.35",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:oil:3",
+        "bridge:1"
+      ],
+      "translation_status": "failed",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "USA"
+    },
+    {
+      "id": "3a4c380022705e6a",
+      "published_at": "2026-12-04T15:12:00+00:00",
+      "source": {
+        "id": "oilprice",
+        "name": "OilPrice.com",
+        "region": "commodity_specialist",
+        "slant": null
+      },
+      "url": "https://oilprice.com/Latest-Energy-News/World-News/Iran-Claims-Three-More-Tankers-Hit-Mines-in-Hormuz.html",
+      "category": "commodity",
+      "commodities": [
+        "oil",
+        "shipping"
+      ],
+      "title": {
+        "original": "Iran Claims Three More Tankers Hit Mines in Hormuz",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": "Iran’s Revolutionary Guards claimed Friday that three oil tankers struck naval mines in the Strait of Hormuz overnight, causing explosions and fires that left the ships unable to continue their voyages. Two more tankers reportedly turned back toward the Persian Gulf. If that soun",
+      "scores": {
+        "commodity": 2.0,
+        "diplomacy": 1.0,
+        "election": 0.0,
+        "region_weight": 1.35,
+        "freshness": 0.786,
+        "importance": 1.207,
+        "final": 1.397
+      },
+      "rank_reasons": [
+        "region:commodity_specialist*1.35",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:oil:1",
+        "commodity:shipping:1",
+        "diplomacy:1"
+      ],
+      "translation_status": "failed",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "USA"
+    },
+    {
+      "id": "956291d9b68b173d",
+      "published_at": "2026-12-04T18:10:00+00:00",
+      "source": {
+        "id": "interfax_ru",
+        "name": "Interfax",
+        "region": "russia",
+        "slant": null
+      },
+      "url": "https://www.interfax.ru/world/1133494",
+      "category": "commodity",
+      "commodities": [
+        "oil",
+        "gas"
+      ],
+      "title": {
+        "original": "\"Узбекнефтегаз\" усилил контроль за добычей газа и поставками нефтепродуктов из-за похолодания",
+        "original_lang": "ru",
+        "ko": null
+      },
+      "summary": "АО \"Узбекнефтегаз\" перешло на круглосуточный контроль добычи газа, производства и поставок нефтепродуктов в связи с резким похолоданием и сильными снегопадами в отдельных районах Узбекистана, сообщила пресс-служба компании.\"Главная цель - независимо от погоды не допустить перебое",
+      "scores": {
+        "commodity": 2.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.25,
+        "freshness": 0.853,
+        "importance": 1.229,
+        "final": 1.367
+      },
+      "rank_reasons": [
+        "region:russia*1.25",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:oil:1",
+        "commodity:gas:1",
+        "bridge:2"
+      ],
+      "translation_status": "failed",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "RUS"
+    },
+    {
+      "id": "be91a202189bd26f",
+      "published_at": "2026-12-04T21:42:09+00:00",
+      "source": {
+        "id": "bloomberg_markets",
+        "name": "Bloomberg Markets",
+        "region": "west",
+        "slant": null
+      },
+      "url": "https://www.bloomberg.com/news/articles/2026-12-04/trump-loses-bid-to-sell-seized-oil-tanker-in-sanctions-blow",
+      "category": "commodity",
+      "commodities": [
+        "oil",
+        "shipping"
+      ],
+      "title": {
+        "original": "Trump Loses Bid to Sell Seized Oil Tanker in Sanctions Blow",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": "A US federal judge has dismissed the Department of Justice’s effort to sell an oil supertanker seized last year during a blockade of Venezuela, drawing into question the Trump administration’s strategy of capturing and selling vessels as part of its sanctions enforcement.",
+      "scores": {
+        "commodity": 2.0,
+        "diplomacy": 1.0,
+        "election": 0.0,
+        "region_weight": 0.55,
+        "freshness": 0.942,
+        "importance": 1.446,
+        "final": 1.153
+      },
+      "rank_reasons": [
+        "region:west*0.55",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:oil:1",
+        "commodity:shipping:1",
+        "diplomacy:1"
+      ],
+      "translation_status": "failed",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "USA"
     },
     {
       "id": "e735bd03e3f62001",
@@ -1110,122 +1026,123 @@
       "election_type": "cabinet_reshuffle"
     },
     {
-      "id": "2443f479c315e7f6",
-      "published_at": "2026-12-04T06:49:13+00:00",
+      "id": "b714d1c69059b8be",
+      "published_at": "2026-12-04T17:41:28+00:00",
       "source": {
-        "id": "tass_en",
-        "name": "TASS",
-        "region": "russia",
+        "id": "tehran_times",
+        "name": "Tehran Times",
+        "region": "mena",
         "slant": null
       },
-      "url": "https://tass.com/world/2229379",
+      "url": "https://www.tehrantimes.com/news/532816/Rezaei-Strait-of-Hormuz-to-remain-closed-until-Iran-s-conditions",
       "category": "commodity",
       "commodities": [
         "shipping"
       ],
       "title": {
-        "original": "Tehran to work out rules of safe navigation in Hormuz Strait — Iranian politician",
+        "original": "Rezaei: Strait of Hormuz to remain closed until Iran's conditions are fully met",
         "original_lang": "en",
         "ko": null
       },
-      "summary": "The Strait of Hormuz is part of Iran, so it will continue to protect the strait, care about the environmental situation and the passage of ships through it, Mohammad Ali Amani underscored",
+      "summary": "TEHRAN – Secretary of Iran’s Supreme National Security Council Mohsen Rezaei has reiterated that the Strait of Hormuz will remain closed until all seven of Iran’s conditions are fully met, stressing that the country’s Armed Forces are fully prepared to counter any threat or hosti",
       "scores": {
         "commodity": 1.0,
-        "diplomacy": 1.0,
+        "diplomacy": 2.0,
         "election": 0.0,
-        "region_weight": 1.25,
-        "freshness": 0.972,
-        "importance": 0.956,
-        "final": 1.064
+        "region_weight": 1.4,
+        "freshness": 0.842,
+        "importance": 0.859,
+        "final": 1.013
       },
       "rank_reasons": [
-        "region:russia*1.25",
+        "region:mena*1.40",
         "category:commodity",
-        "tier:A*1.00/g3",
+        "tier:B*0.72/g3",
         "commodity:shipping:1",
-        "diplomacy:1"
+        "diplomacy:2"
       ],
       "translation_status": "failed",
-      "country_tier": "A",
+      "country_tier": "B",
       "info_grade": "3",
-      "country_hint": "RUS"
+      "country_hint": "SAU"
     },
     {
-      "id": "024f53ebd9d50f14",
-      "published_at": "2026-12-04T03:38:41+00:00",
+      "id": "48b7d2a3e07b641b",
+      "published_at": "2026-12-04T15:02:42+00:00",
       "source": {
-        "id": "bloomberg_markets",
-        "name": "Bloomberg Markets",
-        "region": "west",
+        "id": "tehran_times",
+        "name": "Tehran Times",
+        "region": "mena",
         "slant": null
       },
-      "url": "https://www.bloomberg.com/news/articles/2026-12-04/copper-falls-as-wider-market-selloff-ends-bright-start-to-month",
+      "url": "https://www.tehrantimes.com/news/532808/Iran-Senegal-sing-MOU-on-oil-gas-refining-petchem-cooperation",
       "category": "commodity",
       "commodities": [
-        "copper",
-        "aluminum"
+        "oil"
       ],
       "title": {
-        "original": "Copper Slumps as Fresh Tech Selloff Spoils the Week’s Advance",
+        "original": "Iran, Senegal sing MOU on oil, gas, refining, petchem cooperation",
         "original_lang": "en",
         "ko": null
       },
-      "summary": "Metals from copper to aluminum fell, halting what had been a strong start to December, as prices again proved vulnerable to equities swings and analysts warned of uncertainties heading into 2027.",
+      "summary": "TEHRAN- Iran and Senegal signed a bilateral cooperation memorandum of understanding in the oil, gas, refining, and petrochemical sectors on the sidelines of the MSGBC 2026 International Energy Summit.",
       "scores": {
-        "commodity": 2.0,
-        "diplomacy": 0.0,
+        "commodity": 1.0,
+        "diplomacy": 2.0,
         "election": 0.0,
-        "region_weight": 0.55,
-        "freshness": 0.89,
-        "importance": 0.982,
-        "final": 0.783
+        "region_weight": 1.4,
+        "freshness": 0.783,
+        "importance": 0.798,
+        "final": 0.941
       },
       "rank_reasons": [
-        "region:west*0.55",
+        "region:mena*1.40",
         "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:copper:1",
-        "commodity:aluminum:1"
+        "tier:B*0.72/g3",
+        "commodity:oil:1",
+        "diplomacy:2"
       ],
       "translation_status": "failed",
-      "country_tier": "A",
+      "country_tier": "B",
       "info_grade": "3",
-      "country_hint": "USA"
+      "country_hint": "SAU"
     },
     {
-      "id": "0f710f09d3445b09",
-      "published_at": "2026-12-03T09:16:39+00:00",
+      "id": "02d435d19055d664",
+      "published_at": "2026-12-04T09:44:35+00:00",
       "source": {
         "id": "aa_world",
         "name": "Anadolu Agency",
         "region": "turkey",
         "slant": null
       },
-      "url": "https://www.aa.com.tr/en/world/tanker-explodes-after-striking-naval-mine-in-strait-of-hormuz-says-iran/4146421",
+      "url": "https://www.aa.com.tr/en/middle-east/iran-says-3-oil-tankers-exploded-in-strait-of-hormuz-after-striking-naval-mines/4147668",
       "category": "commodity",
       "commodities": [
+        "oil",
         "shipping"
       ],
       "title": {
-        "original": "Tanker explodes after striking naval mine in Strait of Hormuz, says Iran",
+        "original": "Iran says 3 oil tankers exploded in Strait of Hormuz after striking naval mines",
         "original_lang": "en",
         "ko": null
       },
-      "summary": "Iranian army reports shooting down reconnaissance drone west of the strait",
+      "summary": "IRGC Navy says 2 other tankers abandoned transit and returned to Gulf after incidents near Oman's Musandam Peninsula",
       "scores": {
         "commodity": 2.0,
         "diplomacy": 1.0,
         "election": 0.0,
         "region_weight": 1.3,
-        "freshness": 0.534,
-        "importance": 0.591,
-        "final": 0.671
+        "freshness": 0.675,
+        "importance": 0.747,
+        "final": 0.848
       },
       "rank_reasons": [
         "region:turkey*1.30",
         "category:commodity",
         "tier:B*0.72/g3",
-        "commodity:shipping:2",
+        "commodity:oil:1",
+        "commodity:shipping:1",
         "diplomacy:1"
       ],
       "translation_status": "failed",
@@ -1234,74 +1151,159 @@
       "country_hint": "TUR"
     },
     {
-      "id": "2df6e162a4e33348",
-      "published_at": "2026-12-02T02:33:35+00:00",
+      "id": "06e2f246dd990391",
+      "published_at": "2026-12-04T00:53:21+00:00",
       "source": {
         "id": "cgtn_world",
         "name": "CGTN",
         "region": "china",
         "slant": null
       },
-      "url": "https://news.cgtn.com/news/2026-12-02/Trump-says-US-no-longer-seeking-Iran-deal-amid-Middle-East-tensions-1SxuEcHouFG/p.html?UTM_Source=cgtn&UTM_Medium=rss&UTM_Campaign=World",
+      "url": "https://news.cgtn.com/news/2026-12-04/Houthis-claim-attacks-on-Saudi-targets-draw-Arab-League-condemnation-1SAICXNcGs0/p.html?UTM_Source=cgtn&UTM_Medium=rss&UTM_Campaign=World",
       "category": "commodity",
       "commodities": [
+        "oil",
         "shipping"
       ],
       "title": {
-        "original": "Trump says US no longer seeking Iran deal amid Middle East tensions",
+        "original": "Houthis claim attacks on Saudi targets, draw Arab League condemnation",
         "original_lang": "en",
         "ko": null
       },
-      "summary": "US President Donald Trump said on Tuesday that Washington is no longer seeking an agreement with Tehran, as Iranian officials warned of action in response to the US naval blockade and the Iranian military reported new tanker explosions in the Strait of Hormuz.",
+      "summary": "Yemen's Houthi group said on Thursday that it carried out four military operations against Saudi Arabia's airport, oil pipeline and military camps, claiming damage and casualties, while the Cairo-based Arab League (AL) condemned the group's missile attack on Riyadh, warning that ",
       "scores": {
         "commodity": 2.0,
-        "diplomacy": 1.0,
+        "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.25,
-        "freshness": 0.35,
-        "importance": 0.538,
-        "final": 0.598
+        "freshness": 0.528,
+        "importance": 0.672,
+        "final": 0.747
       },
       "rank_reasons": [
         "region:china*1.25",
         "category:commodity",
         "tier:A*1.00/g3",
-        "commodity:shipping:2",
-        "diplomacy:1"
+        "commodity:oil:1",
+        "commodity:shipping:1",
+        "bridge:1"
       ],
       "translation_status": "failed",
       "country_tier": "A",
       "info_grade": "3",
-      "country_hint": "USA"
+      "country_hint": "CHN"
     },
     {
-      "id": "dab9e44361e26479",
-      "published_at": "2026-12-04T07:26:52+00:00",
+      "id": "4e8b7483be14e8f2",
+      "published_at": "2026-12-04T17:04:50+00:00",
+      "source": {
+        "id": "scmp",
+        "name": "South China Morning Post",
+        "region": "china",
+        "slant": null
+      },
+      "url": "https://www.scmp.com/news/world/americas/article/3376932/shipwreck-cubas-north-coast-kicks-treasure-hunt",
+      "category": "commodity",
+      "commodities": [
+        "gold"
+      ],
+      "title": {
+        "original": "Shipwreck off Cuba’s north coast kicks off ‘treasure’ hunt",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": "Thousands of Cubans flocked this week to a stretch of beach west of Havana strewn with everything ⁠from chocolate gold coins to beer cans, Marlboro ⁠cigarettes and rechargeable fans after a containership sank three miles (5km) off the island’s north coast. Cuba’s government last ",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.25,
+        "freshness": 0.828,
+        "importance": 0.596,
+        "final": 0.663
+      },
+      "rank_reasons": [
+        "region:china*1.25",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:gold:1",
+        "bridge:1"
+      ],
+      "translation_status": "failed",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "CHN"
+    },
+    {
+      "id": "2f68667e9436bb07",
+      "published_at": "2026-12-04T09:56:20+00:00",
+      "source": {
+        "id": "daily_sabah",
+        "name": "Daily Sabah",
+        "region": "turkey",
+        "slant": null
+      },
+      "url": "https://www.dailysabah.com/world/el-sayed-hormuz-top-list-of-2026s-hardest-words-to-pronounce/news",
+      "category": "commodity",
+      "commodities": [
+        "oil",
+        "shipping"
+      ],
+      "title": {
+        "original": "El-Sayed, Hormuz top list of 2026's hardest words to pronounce",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": "A Muslim senator-elect, a strategically vital oil route and a deadly virus have featured among the most mispronounced names and words of 2026, according to language-learning app Ba...",
+      "scores": {
+        "commodity": 2.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.3,
+        "freshness": 0.679,
+        "importance": 0.54,
+        "final": 0.613
+      },
+      "rank_reasons": [
+        "region:turkey*1.30",
+        "category:commodity",
+        "tier:B*0.72/g3",
+        "commodity:oil:1",
+        "commodity:shipping:1"
+      ],
+      "translation_status": "failed",
+      "country_tier": "B",
+      "info_grade": "3",
+      "country_hint": "TUR"
+    },
+    {
+      "id": "8530d32c80df5e85",
+      "published_at": "2026-12-04T23:30:00+00:00",
       "source": {
         "id": "ltn",
         "name": "Liberty Times",
         "region": "taiwan",
         "slant": "pan_green"
       },
-      "url": "https://sports.ltn.com.tw/news/breakingnews/5663066",
+      "url": "https://ent.ltn.com.tw/news/breakingnews/5663545",
       "category": "commodity",
       "commodities": [
         "silver"
       ],
       "title": {
-        "original": "射箭聯賽》週末力拚冠軍！彰銀衛冕軍、凱撒重返新莊對決",
+        "original": "陳淑樺神隱28年超難找！滿頭銀白髮被拍 消失演藝圈秘辛曝光",
         "original_lang": "zh-TW",
         "ko": null
       },
-      "summary": "2026企業射箭聯賽8年最後一週重返新北市，週末兩天將在新莊體育園區陽光草坪迎來本季重頭戲，5日先比分項冠軍賽，隔天由彰化銀行衛冕軍與新北凱撒展開總冠軍最終決戰。 分項...…",
+      "summary": "華語傳奇天后陳淑樺淡出演藝圈28年，幾乎銷聲匿跡，與圈內好友也鮮少聯繫。她曾在2014年被網友爆料，於高雄氣爆期間身穿慈濟服裝協助災民，近日又在宗教活動被「野生捕獲」，近照曝光...…",
       "scores": {
         "commodity": 1.0,
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.25,
-        "freshness": 0.989,
+        "freshness": 0.99,
         "importance": 0.393,
-        "final": 0.437
+        "final": 0.438
       },
       "rank_reasons": [
         "region:taiwan*1.25",
@@ -1355,44 +1357,44 @@
       "country_hint": "JPN"
     },
     {
-      "id": "922902fb6b185219",
-      "published_at": "2026-12-04T05:35:29+00:00",
+      "id": "c3ee10d7dd6551cd",
+      "published_at": "2026-12-04T21:30:07+00:00",
       "source": {
-        "id": "aa_world",
-        "name": "Anadolu Agency",
-        "region": "turkey",
-        "slant": null
+        "id": "ltn",
+        "name": "Liberty Times",
+        "region": "taiwan",
+        "slant": "pan_green"
       },
-      "url": "https://www.aa.com.tr/en/middle-east/saudi-led-coalition-intercepts-houthi-cruise-missile-over-riyadh-vows-firm-response/4147337",
+      "url": "https://ec.ltn.com.tw/article/breakingnews/5663553",
       "category": "commodity",
       "commodities": [
-        "shipping"
+        "oil"
       ],
       "title": {
-        "original": "Saudi-led coalition intercepts Houthi cruise missile over Riyadh, vows firm response",
-        "original_lang": "en",
+        "original": "股市受挫及年末交投清淡構成壓力 油價跌",
+        "original_lang": "zh-TW",
         "ko": null
       },
-      "summary": "Coalition spokesperson Turki al-Maliki warns attacks targeting civilians and civilian infrastructure will be met with decisive action",
+      "summary": "避險情緒令全球市場普遍承壓，加上接近年底，交易員紛紛退場觀望，市場流動性降低，油價今天下跌。 紐約市場西德州中級原油的1月期貨價格下跌1.4%，收在每桶83.15美元。 倫敦市場北海布倫...…",
       "scores": {
         "commodity": 1.0,
         "diplomacy": 0.0,
         "election": 0.0,
-        "region_weight": 1.3,
-        "freshness": 0.939,
-        "importance": 0.373,
-        "final": 0.424
+        "region_weight": 1.25,
+        "freshness": 0.936,
+        "importance": 0.372,
+        "final": 0.414
       },
       "rank_reasons": [
-        "region:turkey*1.30",
+        "region:taiwan*1.25",
         "category:commodity",
         "tier:B*0.72/g3",
-        "commodity:shipping:1"
+        "commodity:oil:1"
       ],
       "translation_status": "failed",
       "country_tier": "B",
       "info_grade": "3",
-      "country_hint": "TUR"
+      "country_hint": "TWN"
     }
   ]
 }

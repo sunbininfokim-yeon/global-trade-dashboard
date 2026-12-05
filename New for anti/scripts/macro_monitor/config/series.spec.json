@@ -4975,6 +4975,227 @@
       ],
       "note_ko": "소프트웨어·반도체·사이버 등 하이테크 수출. 이스라엘 성장의 핵심 외화 창구.",
       "analog_ko": "한국 반도체 수출과 같은 growth 드라이버 슬롯."
+    },
+    {
+      "id": "target2_balance",
+      "category": "liquidity",
+      "label_ko": "TARGET2 잔액",
+      "unit": "bn_eur",
+      "format": "bn1eurs",
+      "higher_is": "creditor",
+      "history_years": [
+        5,
+        10
+      ],
+      "note_ko": "유로시스템 내 각국 중앙은행 순채권(+)/순채무(−)."
+    },
+    {
+      "id": "hh_loans_yoy",
+      "category": "liquidity",
+      "label_ko": "가계대출 증가율",
+      "unit": "%",
+      "format": "pct1",
+      "higher_is": "more_liquidity",
+      "history_years": [
+        5,
+        10
+      ],
+      "note_ko": "은행 가계대출 잔액 전년비."
+    },
+    {
+      "id": "private_credit_gdp",
+      "category": "liquidity",
+      "label_ko": "민간신용 / GDP",
+      "unit": "%",
+      "format": "pct1",
+      "higher_is": "more_leverage",
+      "history_years": [
+        5,
+        10
+      ],
+      "note_ko": "BIS 민간 비금융부문 신용 / GDP."
+    },
+    {
+      "id": "household_credit_gdp",
+      "category": "liquidity",
+      "label_ko": "가계신용 / GDP",
+      "unit": "%",
+      "format": "pct1",
+      "higher_is": "more_leverage",
+      "history_years": [
+        5,
+        10
+      ],
+      "note_ko": "BIS 가계 신용 / GDP."
+    },
+    {
+      "id": "riksbank_rate",
+      "category": "rates",
+      "label_ko": "릭스방크 정책금리",
+      "unit": "%",
+      "format": "pct2",
+      "higher_is": "tighter",
+      "history_years": [
+        5,
+        10
+      ],
+      "note_ko": "스웨덴 중앙은행 정책금리."
+    },
+    {
+      "id": "nbp_ref_rate",
+      "category": "rates",
+      "label_ko": "NBP 기준금리",
+      "unit": "%",
+      "format": "pct2",
+      "higher_is": "tighter",
+      "history_years": [
+        5,
+        10
+      ],
+      "note_ko": "폴란드 중앙은행 기준금리."
+    },
+    {
+      "id": "spread_vs_bund",
+      "category": "rates",
+      "label_ko": "독일 대비 10년 스프레드",
+      "unit": "bp",
+      "format": "bp0",
+      "higher_is": "fragmentation",
+      "history_years": [
+        5,
+        10
+      ],
+      "note_ko": "자국 10년 − 독일 10년 (bp)."
+    },
+    {
+      "id": "usdsek",
+      "category": "fx",
+      "label_ko": "USD/SEK",
+      "unit": "FX",
+      "format": "num2",
+      "higher_is": "usd_stronger",
+      "history_years": [
+        5,
+        10
+      ],
+      "note_ko": "오르면 크로나 약세."
+    },
+    {
+      "id": "eursek",
+      "category": "fx",
+      "label_ko": "EUR/SEK",
+      "unit": "FX",
+      "format": "num2",
+      "higher_is": "eur_stronger",
+      "history_years": [
+        5,
+        10
+      ],
+      "note_ko": "오르면 크로나 약세."
+    },
+    {
+      "id": "usdpln",
+      "category": "fx",
+      "label_ko": "USD/PLN",
+      "unit": "FX",
+      "format": "num2",
+      "higher_is": "usd_stronger",
+      "history_years": [
+        5,
+        10
+      ],
+      "note_ko": "오르면 즐로티 약세."
+    },
+    {
+      "id": "eurpln",
+      "category": "fx",
+      "label_ko": "EUR/PLN",
+      "unit": "FX",
+      "format": "num2",
+      "higher_is": "eur_stronger",
+      "history_years": [
+        5,
+        10
+      ],
+      "note_ko": "오르면 즐로티 약세."
+    },
+    {
+      "id": "ftse_mib",
+      "category": "equity",
+      "label_ko": "FTSE MIB",
+      "unit": "index",
+      "format": "num0",
+      "higher_is": "risk_on",
+      "history_years": [
+        5,
+        10
+      ],
+      "note_ko": "이탈리아 대표지수."
+    },
+    {
+      "id": "ibex35",
+      "category": "equity",
+      "label_ko": "IBEX 35",
+      "unit": "index",
+      "format": "num0",
+      "higher_is": "risk_on",
+      "history_years": [
+        5,
+        10
+      ],
+      "note_ko": "스페인 대표지수."
+    },
+    {
+      "id": "omxs30",
+      "category": "equity",
+      "label_ko": "OMX 스톡홀름 30",
+      "unit": "index",
+      "format": "num0",
+      "higher_is": "risk_on",
+      "history_years": [
+        5,
+        10
+      ],
+      "note_ko": "스웨덴 대표지수."
+    },
+    {
+      "id": "msci_poland",
+      "category": "equity",
+      "label_ko": "MSCI 폴란드 (EPOL, 달러)",
+      "unit": "index",
+      "format": "num0",
+      "higher_is": "risk_on",
+      "history_years": [
+        5,
+        10
+      ],
+      "note_ko": "폴란드 대형주 ETF(달러)."
+    },
+    {
+      "id": "esi",
+      "category": "growth",
+      "label_ko": "경기심리지수 ESI",
+      "unit": "index",
+      "format": "num1",
+      "higher_is": "stronger",
+      "history_years": [
+        5,
+        10
+      ],
+      "note_ko": "EU 집행위 경기심리지수, 장기평균=100."
+    },
+    {
+      "id": "house_price_yoy",
+      "category": "growth",
+      "label_ko": "주택가격 YoY",
+      "unit": "%",
+      "format": "pct1",
+      "higher_is": "hotter",
+      "history_years": [
+        5,
+        10
+      ],
+      "note_ko": "BIS 명목 주택가격 전년비."
     }
   ],
   "country_series": {
@@ -9045,6 +9266,186 @@
         "vol": 0.12,
         "drift": 0.0,
         "note_ko": "근원 CPI. 정책 판단용."
+      }
+    },
+    "DEU": {
+      "kit": "de_macro_v1",
+      "purpose_ko": "유로존 제조·수출 중심국. 산업생산·경기심리와 TARGET2 순채권(자금 유입)이 핵심.",
+      "sovereign_ratings": {
+        "composite": true,
+        "chart_type": "status",
+        "display": "—",
+        "components": [
+          {
+            "id": "sp",
+            "label_ko": "S&P",
+            "rating": "—",
+            "agency": "S&P"
+          },
+          {
+            "id": "moodys",
+            "label_ko": "Moody's",
+            "rating": "—",
+            "agency": "Moody's"
+          },
+          {
+            "id": "fitch",
+            "label_ko": "Fitch",
+            "rating": "—",
+            "agency": "Fitch"
+          }
+        ],
+        "note_ko": "장기외화 국가신용등급. 각사 공시(위키백과 집계)로 갱신."
+      }
+    },
+    "FRA": {
+      "kit": "fr_macro_v1",
+      "purpose_ko": "재정적자·정치 리스크. 독일 대비 국채 스프레드와 정부부채가 핵심.",
+      "sovereign_ratings": {
+        "composite": true,
+        "chart_type": "status",
+        "display": "—",
+        "components": [
+          {
+            "id": "sp",
+            "label_ko": "S&P",
+            "rating": "—",
+            "agency": "S&P"
+          },
+          {
+            "id": "moodys",
+            "label_ko": "Moody's",
+            "rating": "—",
+            "agency": "Moody's"
+          },
+          {
+            "id": "fitch",
+            "label_ko": "Fitch",
+            "rating": "—",
+            "agency": "Fitch"
+          }
+        ],
+        "note_ko": "장기외화 국가신용등급. 각사 공시(위키백과 집계)로 갱신."
+      }
+    },
+    "ITA": {
+      "kit": "it_macro_v1",
+      "purpose_ko": "고부채 국가. BTP−Bund 스프레드·정부부채·TARGET2 순채무가 핵심.",
+      "sovereign_ratings": {
+        "composite": true,
+        "chart_type": "status",
+        "display": "—",
+        "components": [
+          {
+            "id": "sp",
+            "label_ko": "S&P",
+            "rating": "—",
+            "agency": "S&P"
+          },
+          {
+            "id": "moodys",
+            "label_ko": "Moody's",
+            "rating": "—",
+            "agency": "Moody's"
+          },
+          {
+            "id": "fitch",
+            "label_ko": "Fitch",
+            "rating": "—",
+            "agency": "Fitch"
+          }
+        ],
+        "note_ko": "장기외화 국가신용등급. 각사 공시(위키백과 집계)로 갱신."
+      }
+    },
+    "ESP": {
+      "kit": "es_macro_v1",
+      "purpose_ko": "서비스·관광 주도 성장. 실업률·주택가격·스프레드가 핵심.",
+      "sovereign_ratings": {
+        "composite": true,
+        "chart_type": "status",
+        "display": "—",
+        "components": [
+          {
+            "id": "sp",
+            "label_ko": "S&P",
+            "rating": "—",
+            "agency": "S&P"
+          },
+          {
+            "id": "moodys",
+            "label_ko": "Moody's",
+            "rating": "—",
+            "agency": "Moody's"
+          },
+          {
+            "id": "fitch",
+            "label_ko": "Fitch",
+            "rating": "—",
+            "agency": "Fitch"
+          }
+        ],
+        "note_ko": "장기외화 국가신용등급. 각사 공시(위키백과 집계)로 갱신."
+      }
+    },
+    "SWE": {
+      "kit": "se_macro_v1",
+      "purpose_ko": "자국 통화(SEK)·변동금리 가계부채. 릭스방크 금리와 가계신용·주택가격이 핵심.",
+      "sovereign_ratings": {
+        "composite": true,
+        "chart_type": "status",
+        "display": "—",
+        "components": [
+          {
+            "id": "sp",
+            "label_ko": "S&P",
+            "rating": "—",
+            "agency": "S&P"
+          },
+          {
+            "id": "moodys",
+            "label_ko": "Moody's",
+            "rating": "—",
+            "agency": "Moody's"
+          },
+          {
+            "id": "fitch",
+            "label_ko": "Fitch",
+            "rating": "—",
+            "agency": "Fitch"
+          }
+        ],
+        "note_ko": "장기외화 국가신용등급. 각사 공시(위키백과 집계)로 갱신."
+      }
+    },
+    "POL": {
+      "kit": "pl_macro_v1",
+      "purpose_ko": "고성장 EU 신흥국(PLN). NBP 금리·물가·경상수지와 독일 대비 스프레드가 핵심.",
+      "sovereign_ratings": {
+        "composite": true,
+        "chart_type": "status",
+        "display": "—",
+        "components": [
+          {
+            "id": "sp",
+            "label_ko": "S&P",
+            "rating": "—",
+            "agency": "S&P"
+          },
+          {
+            "id": "moodys",
+            "label_ko": "Moody's",
+            "rating": "—",
+            "agency": "Moody's"
+          },
+          {
+            "id": "fitch",
+            "label_ko": "Fitch",
+            "rating": "—",
+            "agency": "Fitch"
+          }
+        ],
+        "note_ko": "장기외화 국가신용등급. 각사 공시(위키백과 집계)로 갱신."
       }
     }
   }

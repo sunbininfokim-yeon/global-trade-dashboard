@@ -5236,6 +5236,41 @@ const loadStageConditions = () => {
     return stageConditionsPromise;
 };
 
+// Live record of published forecasts (forecast_ledger/ledger.py): each
+// season's last pre-harvest number against USDA's national yield (잠정) or
+// the model's own label (확정). Optional: cards render unchanged without it.
+const FORECAST_LEDGER_URL = '/public/data/forecast_ledger_v1.json';
+let forecastLedgerPromise = null;
+const loadForecastLedger = () => {
+    if (!forecastLedgerPromise) {
+        forecastLedgerPromise = fetch(FORECAST_LEDGER_URL)
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null);
+    }
+    return forecastLedgerPromise;
+};
+const LEDGER_CROP = { soja: 'soy', soybean: 'soy', soybeans: 'soy', maiz: 'corn', milho: 'corn',
+    grain_maize: 'corn', maize: 'corn', trigo: 'wheat', algodon: 'cotton', algodao: 'cotton' };
+const forecastLedgerFor = (data, region, crop) => {
+    const all = (data?.models || []).filter((m) => m.region === region);
+    if (all.length <= 1) return all[0] || null;
+    const want = LEDGER_CROP[crop] || crop;
+    return all.find((m) => m.crop === want) || null;
+};
+const renderForecastLedger = (m) => {
+    if (!m || !m.scored?.length) return '';
+    const rows = m.scored.slice(-2).map((r) => {
+        const b = r.final || r.provisional;
+        const src = r.final ? '확정' : `USDA ${r.provisional.market_year} 잠정`;
+        const sgn = (v) => `${v >= 0 ? '+' : ''}${v}%`;
+        const mark = b.closer ? '<span style="color:#86efac;">추세보다 나음</span>' : '<span style="color:#fdba74;">추세만 못함</span>';
+        return `${r.season} 예측 ${sgn(r.signal_pct)} → 실제 ${sgn(b.actual_pct)} (${src}) ${r.uses_model ? mark : '<span style="color:#94a3b8;">추세 표시 중</span>'}`;
+    });
+    const tally = m.live_scored ? ` · 모델값을 쓴 ${m.live_scored}시즌 중 ${m.live_closer}시즌 추세보다 나음` : '';
+    const warn = m.flag ? '<div class="climate-sub" style="color:#fdba74;">실시간 성적이 추세보다 못해 재학습·끄기 검토 대상입니다.</div>' : '';
+    return `<div class="climate-sub" style="margin-top:4px;">실시간 채점(추세 대비): ${rows.join(' · ')}${tally}</div>${warn}`;
+};
+
 // The calendar entry and its condition entry share region key, crop and
 // label; a forecast crop card only knows region key and crop identity.
 const stageConditionFor = (data, key, crop, labelKo = null) => {
@@ -5617,6 +5652,7 @@ const renderClimateRegionOnRight = async (cfg, regionCfg, fc = null, points = nu
     const crops = keys?.length ? normalizeForecast(fc, keys) : [];
     const p = (points || []).find((x) => x.name === regionCfg.name);
     const stageConds = await loadStageConditions();
+    const forecastLedger = await loadForecastLedger();
 
     if (climateRightTitleEl) climateRightTitleEl.textContent = regionCfg.label;
     if (climateRightDescEl) {
@@ -5629,6 +5665,8 @@ const renderClimateRegionOnRight = async (cfg, regionCfg, fc = null, points = nu
             const color = c.pct != null && c.pct < 0 ? '#fca5a5' : '#4ade80';
             const badge = c.forecastAvailable === false
                 ? `<span class="climate-status-pill orange">예측 없음</span>`
+                : forecastLedgerFor(forecastLedger, c.regionKey, c.cropKey || cropIdentity(c))?.flag
+                    ? `<span class="climate-status-pill orange">실시간 성적 미달</span>`
                 : c.lowConfidence
                     ? `<span class="climate-status-pill yellow">신뢰도 낮음</span>`
                     : `<span class="climate-status-pill green">검증 통과</span>`;
@@ -5655,6 +5693,7 @@ const renderClimateRegionOnRight = async (cfg, regionCfg, fc = null, points = nu
                     ${renderEnsoDirect(c.ensoDirect)}
                     ${renderDroughtAlert(c.droughtAlert)}
                     ${renderEnsoOutlook(c.ensoOutlook)}
+                    ${renderForecastLedger(forecastLedgerFor(forecastLedger, c.regionKey, c.cropKey || cropIdentity(c)))}
                     ${c.reason ? `<div class="climate-sub">${c.reason}</div>` : ''}`}
                 ${c.weatherConditions
                     ? renderWeatherConditions(c.weatherConditions)
