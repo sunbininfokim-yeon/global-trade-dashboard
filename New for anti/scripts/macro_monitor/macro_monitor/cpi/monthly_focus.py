@@ -59,13 +59,6 @@ GROUPS = {
         ("owners_equivalent_rent", "shelter"),
         ("lodging_away", "shelter"),
         ("tenant_household_insurance", "shelter"),
-        ("medical_care_services", None),
-        ("physicians_services", "medical_care_services"),
-        ("dental_services", "medical_care_services"),
-        ("hospital_services", "medical_care_services"),
-        ("outpatient_hospital_services", "hospital_services"),
-        ("nursing_homes_adult_day", "medical_care_services"),
-        ("health_insurance", "medical_care_services"),
         ("transportation_services", None),
         ("motor_vehicle_maintenance", "transportation_services"),
         ("motor_vehicle_insurance", "transportation_services"),
@@ -88,7 +81,6 @@ GROUPS = {
         ("housekeeping_supplies", None),
         ("tools_hardware", None),
         ("pet_products", None),
-        ("prescription_drugs", None),
         ("new_vehicles", None),
         ("used_cars_and_trucks", None),
     ),
@@ -103,6 +95,27 @@ GROUPS = {
         ("energy_services", "energy"),
         ("electricity", "energy_services"),
         ("utility_gas", "energy_services"),
+    ),
+    "healthcare": (
+        ("medical_care", None),
+        ("medical_care_services", "medical_care"),
+        ("professional_medical_services", "medical_care_services"),
+        ("physicians_services", "professional_medical_services"),
+        ("dental_services", "professional_medical_services"),
+        ("eyeglasses_eye_care", "professional_medical_services"),
+        ("other_medical_professionals", "professional_medical_services"),
+        ("hospital_related_services", "medical_care_services"),
+        ("hospital_services", "hospital_related_services"),
+        ("inpatient_hospital_services", "hospital_services"),
+        ("outpatient_hospital_services", "hospital_services"),
+        ("nursing_homes_adult_day", "hospital_related_services"),
+        ("home_health_care", "hospital_related_services"),
+        ("health_insurance", "medical_care_services"),
+        ("medical_care_commodities", "medical_care"),
+        ("medicinal_drugs", "medical_care_commodities"),
+        ("prescription_drugs", "medicinal_drugs"),
+        ("nonprescription_drugs", "medicinal_drugs"),
+        ("medical_equipment_supplies", "medical_care_commodities"),
     ),
 }
 
@@ -139,24 +152,28 @@ def build_monthly_focus(history, month, internal_items):
             yoy_id = series_id if is_nsa else row.get("unadjusted_series_id")
             if is_sa and yoy_id and yoy_id != "CUUR" + series_id[4:]:
                 raise ValueError(f"mismatched NSA companion for {series_id}")
-            nsa = levels if is_nsa else _levels(row.get("unadjusted_observations", []), {month, year_ago})
+            nsa = levels if is_nsa else _levels(row.get("unadjusted_observations", []), {month, prev, year_ago})
+            mom_sa = is_sa and row.get("focus_mom_adjustment") != "NSA"
+            mom_levels, mom_id = (levels, series_id) if mom_sa else (nsa, yoy_id)
+            if not mom_id:
+                raise ValueError(f"missing NSA MoM series for {item_id}")
             rows.append({
                 "item_id": item_id,
                 "bls_item_code": series_id[8:],
                 "parent_item_id": parent,
                 "label_ko": row.get("label_ko"),
                 "label_en": row.get("label_en"),
-                "data_status": "observed" if month in levels else "not_available",
-                "mom_pct": _change(levels, month, prev),
-                "mom_adjustment": "SA" if is_sa else "NSA",
-                "mom_series_id": series_id,
+                "data_status": "observed" if month in mom_levels else "not_available",
+                "mom_pct": _change(mom_levels, month, prev),
+                "mom_adjustment": "SA" if mom_sa else "NSA",
+                "mom_series_id": mom_id,
                 "yoy_pct": _change(nsa, month, year_ago) if yoy_id else None,
                 "yoy_adjustment": "NSA",
                 "yoy_series_id": yoy_id,
-                "positive_sa_spike": internal_items.get(item_id, {}).get("positive_spike") if is_sa else None,
+                "positive_sa_spike": internal_items.get(item_id, {}).get("positive_spike") if mom_sa else None,
                 "external_links": external_links(item_id),
             })
-        groups.append({"id": group_id, "basket": "headline_and_core" if group_id in {"services", "nonfood_goods"}
+        groups.append({"id": group_id, "basket": "headline_and_core" if group_id in {"services", "nonfood_goods", "healthcare"}
                        else "headline_only", "expected_rows": len(entries), "rows": rows})
     return {"reference_period": month, "source": "BLS CPI-U", "forecast_active": False,
             "source_feeds": SOURCE_FEEDS, "groups": groups}

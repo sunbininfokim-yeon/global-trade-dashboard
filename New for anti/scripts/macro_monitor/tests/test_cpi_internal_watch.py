@@ -61,6 +61,9 @@ class InternalWatchTests(unittest.TestCase):
                     "bananas",
                     "whole_milk", "housekeeping_supplies", "tools_hardware", "pet_products",
                     "tenant_household_insurance", "nursing_homes_adult_day",
+                    "professional_medical_services", "eyeglasses_eye_care", "other_medical_professionals",
+                    "hospital_related_services", "inpatient_hospital_services", "home_health_care",
+                    "medicinal_drugs", "medical_equipment_supplies",
                 }:
                     self.assertTrue(row["series_id"].startswith("CUUR"))
                 else:
@@ -78,14 +81,37 @@ class InternalWatchTests(unittest.TestCase):
                         "fish_seafood": ("meat_poultry_fish_eggs", "CUUR0000SEFG"),
                         "milk": ("dairy", "CUUR0000SEFJ01"),
                         "coffee": ("nonalcoholic_beverages", "CUSR0000SEFP01")},
-            "services": {"physicians_services": ("medical_care_services", "CUUR0000SEMC01"),
-                         "hospital_services": ("medical_care_services", "CUUR0000SEMD01"),
-                         "outpatient_hospital_services": ("hospital_services", "CUUR0000SS5703")},
+            "healthcare": {"physicians_services": ("professional_medical_services", "CUUR0000SEMC01"),
+                           "hospital_services": ("hospital_related_services", "CUUR0000SEMD01"),
+                           "outpatient_hospital_services": ("hospital_services", "CUUR0000SS5703")},
         }
         for group, specs in expected.items():
             parents = dict(GROUPS[group])
             for item, pair in specs.items():
                 self.assertEqual((parents[item], actual[item]), pair)
+
+    def test_healthcare_nsa_override_and_missing_inpatient_month(self):
+        def obs(m, v):
+            return {"date": m, "index": v, "data_status": "observed"}
+
+        history = {"series": [
+            {"id": "medical_care_commodities", "series_id": "CUSR0000SAM1",
+             "unadjusted_series_id": "CUUR0000SAM1", "focus_mom_adjustment": "NSA",
+             "observations": [obs("2026-09", 100), obs("2026-10", 130)],
+             "unadjusted_observations": [obs("2026-09", 100), obs("2026-10", 101)]},
+            {"id": "inpatient_hospital_services", "series_id": "CUUR0000SS5702",
+             "observations": [obs("2026-09", 100)]},
+        ]}
+        f = build_monthly_focus(history, "2026-10", {"medical_care_commodities": {"positive_spike": True}})
+        g = next(g for g in f["groups"] if g["id"] == "healthcare")
+        self.assertEqual(g["basket"], "headline_and_core")
+        items = {r["item_id"]: r for r in g["rows"]}
+        goods = items["medical_care_commodities"]
+        self.assertEqual((goods["mom_series_id"], goods["mom_pct"]), ("CUUR0000SAM1", 1))
+        self.assertIsNone(goods["positive_sa_spike"])
+        inpatient = items["inpatient_hospital_services"]
+        self.assertEqual(inpatient["data_status"], "not_available")
+        self.assertIsNone(inpatient["mom_pct"])
 
     def test_artifact_uses_latest_observed_headline_and_requires_official_history(self):
         series = {"id": "all_items", "series_id": "CUSR0000SA0", "observations": [

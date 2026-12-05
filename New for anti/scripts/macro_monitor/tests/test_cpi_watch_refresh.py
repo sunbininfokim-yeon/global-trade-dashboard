@@ -17,11 +17,13 @@ from refresh_us_cpi_watch import (
 class WatchRefreshTests(unittest.TestCase):
     def test_ppi_context_uses_exact_periods_and_never_becomes_a_briefing_alert(self):
         ids = [spec[1] for spec in PPI_SERIES.values()]
-        csv = ("observation_date," + ",".join(ids) + "\n"
-               "2025-10-01,100,100,100,100\n"
-               "2026-08-01,105,105,105,105\n"
-               "2026-10-01,110,110,110,110\n"
-               "2026-12-01,300,300,300,300\n")
+        csv = "\n".join([
+            "observation_date," + ",".join(ids),
+            *(obs_date + ("," + value) * len(ids) for obs_date, value in [
+                ("2025-10-01", "100"), ("2026-08-01", "105"),
+                ("2026-10-01", "110"), ("2026-12-01", "300"),
+            ]),
+        ])
         levels = parse_csv(csv)[ids[0]]
         today = date(2026, 12, 4)
         obs = ppi_observation(levels, "2026-11", today)

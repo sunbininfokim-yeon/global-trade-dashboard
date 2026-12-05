@@ -18,6 +18,10 @@ SERIES = {
                            "냉동 과일·채소 제조업 출하가격; 소매 바구니와 구성 비중이 다름"),
     "ppi_passenger_car_rental": ("car_truck_rental", "PCU532111532111", "승용차 대여업 생산자물가",
                                  "승용차 대여업이 받는 가격; 소비자용 자동차·트럭 CPI 전체가 아님"),
+    "ppi_general_hospitals": ("hospital_services", "PCU622110622110", "일반 내·외과 병원 생산자물가",
+                              "병원 업종 단가로 지불자와 제공 서비스 범위가 병원 CPI와 다름"),
+    "ppi_health_insurance_carriers": ("health_insurance", "PCU524114524114", "건강·의료보험사 생산자물가",
+                                      "보험료 계열; 보험사 유보수익을 간접 반영하는 건강보험 CPI와 다름"),
 }
 CSV_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + ",".join(v[1] for v in SERIES.values())
 
