@@ -1,0 +1,435 @@
+const number = new Intl.NumberFormat('ko-KR', {maximumFractionDigits: 1});
+const signed = new Intl.NumberFormat('ko-KR', {maximumFractionDigits: 1, signDisplay: 'exceptZero'});
+const labels = {
+    forecast: '계절 전망', normal: '평년', cold: '한랭 · −2°C', warm: '온난 · +2°C',
+    seasonal: '최근 3년 동월 기준', hdd: '난방도일 반영', hdd_enso: '난방도일·Niño 3.4 반영',
+    observed: '관측 내수', calculated: '공급으로 산출한 내수', previous: '최근 실적 유지',
+    mean: '최근 3년 평균', trend: '최근 5년 추세',
+};
+const units = {
+    production: '국내 생산', imports: '총수입', exports: '총수출', stock_draw: '재고 인출(+)',
+    demand: '소비·내수', power_heat: '발전·열생산 투입', final_energy: '최종 에너지 사용',
+    industry: '산업 최종 사용', households: '가정 최종 사용', other: '기타 최종 사용',
+    lng_import: 'LNG 수입', lng_export: 'LNG 수출', pipe_import: '배관 수입', pipe_export: '배관 수출',
+    other_supply: '기타 공급', stock: '월말 가스 재고',
+};
+
+function el(tag, value, className) {
+    const node = document.createElement(tag);
+    if (value != null) node.textContent = value;
+    if (className) node.className = className;
+    return node;
+}
+
+function link(name, target) {
+    const element = el('a', name);
+    element.href = target;
+    element.target = '_blank';
+    element.rel = 'noopener noreferrer';
+    return element;
+}
+
+function fmt(value, unit = '') {
+    return Number.isFinite(value) ? `${number.format(value)}${unit}` : '자료 없음';
+}
+
+function total(rows, key) {
+    const values = rows.map(row => row[key]);
+    return values.every(Number.isFinite) ? values.reduce((sum, value) => sum + value, 0) : null;
+}
+
+function table(headers, rows) {
+    const scroll = el('div');
+    scroll.style.overflowX = 'auto';
+    const result = el('table');
+    result.style.cssText = 'width:100%;text-align:left;border-spacing:6px 5px';
+    const heading = result.createTHead().insertRow();
+    headers.forEach(title => {
+        const head = el('th', title);
+        head.scope = 'col';
+        heading.append(head);
+    });
+    const body = result.createTBody();
+    rows.forEach(([name, ...cells]) => {
+        const row = body.insertRow();
+        const head = el('th', typeof name === 'string' ? name : null);
+        head.scope = 'row';
+        if (typeof name !== 'string') head.append(name);
+        row.append(head);
+        cells.forEach(value => { row.insertCell().textContent = value; });
+    });
+    scroll.append(result);
+    return scroll;
+}
+
+function select(label, values, initial) {
+    const container = el('label', `${label} `);
+    const input = el('select');
+    for (const [id, name] of values) {
+        const option = el('option', name);
+        option.value = id;
+        input.append(option);
+    }
+    input.value = initial;
+    container.append(input);
+    return [container, input];
+}
+
+function details(title, ...content) {
+    const node = el('details', null, 'stock-item');
+    node.append(el('summary', title), ...content);
+    return node;
+}
+
+function note(message) {
+    return el('p', message, 'stock-note');
+}
+
+function controls(specs, render, saved = null) {
+    const grid = el('div');
+    grid.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-block:8px';
+    const result = el('p', null, 'stock-note');
+    result.setAttribute('role', 'status');
+    const fields = {};
+    for (const [key, title, min, max, value] of specs) {
+        const input = el('input');
+        input.type = 'number';
+        input.step = 'any';
+        input.min = min;
+        if (max != null) input.max = max;
+        input.style.cssText = 'width:100%;box-sizing:border-box';
+        if (value != null || saved?.[key] != null) input.value = saved?.[key] ?? value;
+        const label = el('label', title);
+        label.style.cssText = 'flex:1 1 138px;max-width:220px';
+        label.append(input);
+        grid.append(label);
+        fields[key] = input;
+    }
+    function update() {
+        const values = Object.fromEntries(Object.entries(fields).map(([key, input]) =>
+            [key, input.validity.valid ? input.valueAsNumber : NaN]));
+        result.textContent = render(values);
+    }
+    grid.addEventListener('input', () => {
+        if (saved) for (const [key, input] of Object.entries(fields)) saved[key] = input.value;
+        update();
+    });
+    update();
+    return [grid, result];
+}
+
+export function heatChange(baseHeat, heat, baseShare, share, efficiency) {
+    const activity = (heat - baseHeat) * (baseShare + share) / 2 / efficiency;
+    const mix = (share - baseShare) * (baseHeat + heat) / 2 / efficiency;
+    return {input: heat * share / efficiency, activity, mix};
+}
+
+export function procurementGap(demand, opening, target, production, otherNet, exports, committed) {
+    return Math.max(0, demand + target + exports - opening - production - otherNet - committed);
+}
+
+function heating(region) {
+    const rows = [];
+    if (region.heat?.kind === 'eurostat') {
+        const {total: all, gas, solid} = region.heat.annual_final;
+        rows.push(note(`${all.period}년 가정 공간난방 최종 투입 · 전체 ${fmt(all.value, ' PJ')} · 가스 ${fmt(gas.value, ' PJ')} · 고체연료·이탄 등 ${fmt(solid.value, ' PJ')}`));
+    } else if (region.heat?.kind === 'korea') {
+        const {home_gas_pj: gas, nonmetal_coal_kt: coal, actual_through: through} = region.heat;
+        rows.push(note(`한국 별도 모형 · 겨울 가정 난방 도시가스 ${fmt(gas, ' PJ')} · 비금속광물용 유연탄 ${fmt(coal, '천 톤')} · 실적 ${through}까지`));
+    } else {
+        rows.push(note('동일 정의의 가정 난방 및 소성로 월별 실적을 연결하면 기준값으로 사용할 수 있습니다. 아래에서 보유한 값으로 시나리오를 계산할 수 있습니다.'));
+    }
+    const heat = controls([
+        ['base', '기준 난방 유효열 (PJ)', 0], ['change', '변경 난방 유효열 (PJ)', 0],
+        ['baseShare', '기준 가스 열공급 비중 (%)', 0, 100], ['share', '변경 가스 열공급 비중 (%)', 0, 100],
+        ['efficiency', '가스 난방 효율 · 저위발열량 기준 (%)', 0.01, 112],
+    ], values => {
+        if (!Object.values(values).every(Number.isFinite)) return '두 시나리오의 유효열, 가스 비중, 효율을 입력하세요. 효율은 두 시나리오에 공통 적용됩니다.';
+        const result = heatChange(values.base, values.change, values.baseShare / 100, values.share / 100, values.efficiency / 100);
+        return `가스 투입량 ${fmt(result.input, ' PJ')} · 난방열 변화 ${signed.format(result.activity)} PJ · 연료 비중 변화 ${signed.format(result.mix)} PJ`;
+    });
+    const kiln = controls([
+        ['tonnes', '클링커 소성량 (톤)', 0], ['intensity', '소성로 열 투입 (GJ/클링커 톤)', 0.01],
+        ['share', '석탄 열량 비중 (%)', 0, 100], ['ncv', '석탄 저위발열량 (GJ/톤)', 0.01],
+    ], values => {
+        if (!Object.values(values).every(Number.isFinite)) return '소성량과 원단위, 대체연료를 반영한 석탄 비중, 실제 사양의 발열량을 입력하세요.';
+        const heatInput = values.tonnes * values.intensity;
+        const coalEnergy = heatInput * values.share / 100;
+        return `소성로 총열 투입 ${fmt(heatInput / 1e6, ' PJ')} · 석탄 ${fmt(coalEnergy / 1e6, ' PJ')} · 필요 석탄 ${fmt(coalEnergy / values.ncv, ' 톤')}`;
+    });
+    rows.push(details('가정 난방 · 유효열과 가스 비중', ...heat), details('시멘트 소성로 · 석탄 필요량', ...kiln));
+    return rows;
+}
+
+function inventoryText(inventory) {
+    const extra = inventory?.latest;
+    if (!extra || !Number.isFinite(extra.value)) return '';
+    const scope = inventory.id.startsWith('agsi:') ? 'GIE 지하 가스 작업재고' : 'EIA 미국 본토 48개 주 작업재고';
+    const status = inventory.status === 'partial' ? ' · 잠정·추정 포함' : '';
+    return `${scope} · ${extra.period} · ${fmt(extra.value, ` ${inventory.unit}`)}${status}`;
+}
+
+function procurement(region, periods, scenario, ncv, inventory, state) {
+    const [periodLabel, period] = select('조달 대상 월', periods.map(p => [p, p]), state.period || periods[0]);
+    const form = el('div');
+    const stock = region.gas.latest_flows.stock;
+    const flowNote = stock ? `월말 재고 실적 ${stock.period} · ${fmt(stock.value, ' PJ')}` : '가스 재고의 월간 국가 합계는 자료 없음';
+    const inventoryNote = note(inventoryText(inventory));
+    inventoryNote.dataset.balanceInventory = '';
+    const notes = [
+        inventoryNote,
+        note(flowNote),
+        note('조달 범위와 같은 날짜의 기초·목표 재고를 입력하세요. 배관 순유입에는 배관 순수입과 기타 순공급을 합산합니다. LNG 수출과 기타 별도 유출은 해당 입력란에 넣으세요.'),
+    ];
+    function repaint() {
+        state.period = period.value;
+        const selected = region.gas.months.find(row => row.period === period.value);
+        const demand = selected[scenario() + '_pj'];
+        const priorMonth = new Date(`${period.value}-01T00:00:00Z`);
+        priorMonth.setUTCDate(0);
+        const opening = stock?.period === priorMonth.toISOString().slice(0, 7) ? stock.value : null;
+        const inputs = controls([
+            ['opening', '기초 재고 (PJ)', 0, null, opening], ['target', '목표 기말 재고 (PJ)', 0],
+            ['production', '국내 생산 (PJ)', 0], ['net', '배관·기타 순유입 (PJ)', -1e9],
+            ['outflows', 'LNG 수출·기타 유출 (PJ)', 0], ['booked', '확정 LNG 도착분 (PJ)', 0],
+        ], values => {
+            if (!Number.isFinite(demand)) return '선택된 조건의 가스 수요를 사용할 수 없습니다.';
+            if (!Object.values(values).every(Number.isFinite)) return `가스 수요 ${fmt(demand, ' PJ')} · 조달 입력이 모두 필요합니다. 유출이나 확정량이 실제로 없으면 0을 입력하세요.`;
+            const gap = procurementGap(demand, values.opening, values.target, values.production, values.net, values.outflows, values.booked);
+            return `추가 LNG ${fmt(gap, ' PJ')} · 약 ${fmt(gap * 1e6 / ncv, ' 톤')} · 환산 ${ncv} GJ/톤`;
+        }, state.inputs[period.value] ??= {});
+        form.replaceChildren(...inputs);
+    }
+    period.addEventListener('change', repaint);
+    repaint();
+    return details('월별 추가 LNG 조달량', ...notes, periodLabel, form);
+}
+
+function annual(region) {
+    const {gas, coal} = region.annual;
+    const rows = [gas, coal].map((fuel, index) => {
+        const reference = fuel.latest_flows.demand;
+        const target = fuel.outlook;
+        return [index ? '석탄·고체 화석연료' : '천연가스', `${fuel.actual[0].period}~${reference.period}`,
+            fmt(reference.value, ' PJ'), `${target.year}년 ${fmt(target.value, ' PJ')}`,
+            `${labels[target.method]} · ${target.years_ahead}년 앞`, fmt(target.mae_pj, ' PJ')];
+    });
+    const recorded = [["천연가스", gas], ["석탄", coal]].flatMap(([label, fuel]) =>
+        Object.entries(fuel.latest_flows).map(([flow, row]) => [label, units[flow], row.period, fmt(row.value, ' PJ')]));
+    const yearly = new Map();
+    for (const [index, fuel] of [gas, coal].entries()) {
+        for (const {period, value} of fuel.actual) {
+            if (!yearly.has(period)) yearly.set(period, [null, null]);
+            yearly.get(period)[index] = value;
+        }
+    }
+    return details('연간 수요·에너지밸런스 · 1990년 이후',
+        table(['연료', '실적 범위', '최신 실적', '연간 전망', '기준 모형', '재현 MAE'], rows),
+        note('EU는 Eurostat 총내수와 부문별 최종 사용·전환 투입을 보여줍니다. 다른 시장은 EIA 소비입니다. EU 석탄 품목은 고체 화석연료 집계이며, 연간 전망은 겨울 전망과 별도로 계산합니다.'),
+        details('연간 에너지밸런스 항목', table(['연료', '흐름', '기준연도', '에너지'], recorded)),
+        details('연간 전체 실적', table(['연도', '가스', '석탄'], [...yearly].reverse().map(([year, values]) =>
+            [year, ...values.map(value => fmt(value, ' PJ'))]))));
+}
+
+function coalScenario(region) {
+    const base = total(region.power.months, 'coal_input_pj');
+    const generation = total(region.power.months, 'electricity_pj');
+    const baseShare = base * region.power.efficiency / generation;
+    return details('발전용 석탄 · 발전량·석탄 비중·효율 변경',
+        note(`겨울 기준 · 전체 발전 ${fmt(generation, ' PJ(전력)')} · 석탄 발전 비중 ${fmt(baseShare * 100, '%')} · 기준 효율 ${fmt(region.power.efficiency * 100, '%')}`),
+        ...controls([
+            ['activity', '총발전량 변화 (%)', -100, null, 0],
+            ['share', '석탄 발전 비중 (%)', 0, 100, +(baseShare * 100).toFixed(5)],
+            ['efficiency', '석탄 발전 효율 (%)', 0.01, 100, region.power.efficiency * 100],
+        ], values => {
+            if (!Object.values(values).every(Number.isFinite)) return '발전량 변화, 석탄 비중, 효율을 입력하세요.';
+            const fuel = generation * (1 + values.activity / 100) * values.share / values.efficiency;
+            const change = Math.abs(fuel - base) < .05 ? 0 : fuel - base;
+            return `발전용 석탄 투입 ${fmt(fuel, ' PJ')} · 기준 대비 ${signed.format(change)} PJ`;
+        }));
+}
+
+function marketPanel(region, scenario, payload, inventory, state) {
+    const scenarioKey = scenario() + '_pj';
+    const gas = region.gas;
+    const rows = gas.months.map((row, index) => [
+        row.period, fmt(row[scenarioKey], ' PJ'), fmt(row.normal_pj, ' PJ'),
+        fmt(row.projected_hdd, ' 도일'), fmt(row.lng_import_pj, ' PJ'),
+        fmt(row.lng_export_pj, ' PJ'), fmt(region.power.months[index].coal_input_pj, ' PJ'),
+    ]);
+    const readout = [
+        el('h4', `${region.label} · 12~2월 월별 전망`, 'section-title'),
+        note(`가스 ${labels[gas.demand_scope]} · ${gas.actual_from}~${gas.actual_through} ${gas.actual_months}개월 · ${labels[gas.method]}${gas.weather_verified ? '' : ' · 계절예보 보정 미채택'}`),
+        table(['월', '가스 수요', '평년 기준', 'NOAA 난방도일', 'LNG 수입 기준', 'LNG 수출 기준', '발전용 석탄 투입 추정'], rows),
+        note(`석탄은 Ember 발전 실적 ${region.power.actual_through}까지와 저위발열량 기준 효율 36%를 적용했습니다. LNG 수출입은 각각 동월 실적 기반 기준선입니다.`),
+    ];
+    const validation = Object.entries(gas.verified).filter(([, score]) => score).map(([key, score]) =>
+        [key === 'weather' ? '난방도일 추가' : 'Niño 3.4 추가', `${score.from}~${score.through} · ${score.winters}개 겨울`,
+            fmt(score.baseline_mae_pj, ' PJ'), fmt(score.candidate_mae_pj, ' PJ')]);
+    if (['cold', 'warm'].includes(scenario()) && !gas.cold_warm_verified) {
+        readout.push(note('한랭·온난의 수요 차이는 검증 기준을 충족하지 않은 기온 민감도입니다.'));
+    }
+    if (validation.length) {
+        readout.push(details('과거 11월 예보 재현 검증',
+            table(['변수', '겨울 시작 연도', '기준 MAE', '추가 후 MAE'], validation),
+            note(`일별 온도 ${gas.temperature_history.from}~${gas.temperature_history.through} · 시장별 5개 지점의 동일 가중 평균 · 평년 1991~2020년. 한랭·온난은 기온 ±2°C 민감도입니다. 운영 예보 검증은 겨울 합계로 했습니다.`)));
+    }
+    const flows = Object.entries(gas.latest_flows).map(([key, row]) =>
+        [units[key], row.period, fmt(row.value, ' PJ')]);
+    if (flows.length) readout.push(details('월별 에너지밸런스 최신 실적', table(['가스 흐름', '기준월', '에너지'], flows)));
+    readout.push(annual(region), coalScenario(region), ...heating(region),
+        procurement(region, payload.periods, scenario, payload.conversion.lng_ncv_gj_t, inventory, state));
+    return readout;
+}
+
+export function mountBalance(panel, payload) {
+    const inventoryIds = {EU27: 'agsi:EU', USA: 'png.nw2_epg0_swo_r48_bcf.w'};
+    let inventories = {};
+    const entries = Object.entries(payload.regions);
+    const [regionLabel, region] = select('국가·시장', entries.map(([id, item]) => [id, item.label]), 'JPN');
+    const [scenarioLabel, scenario] = select('수요 조건', ['forecast', 'normal', 'cold', 'warm'].map(id => [id, labels[id]]), 'forecast');
+    const options = el('div');
+    options.style.cssText = 'display:flex;gap:14px;flex-wrap:wrap;margin-block:8px';
+    options.append(regionLabel, scenarioLabel);
+    const overview = el('div'), market = el('div');
+    const planner = Object.fromEntries(entries.map(([id]) => [id, {inputs: {}}]));
+    const sources = el('p', null, 'stock-note');
+    for (const [name, url] of Object.values(payload.sources)) {
+        if (sources.childNodes.length) sources.append(' · ');
+        sources.append(link(name, url));
+    }
+    panel.replaceChildren(
+        el('h3', '석탄·LNG 겨울 수급 전망', 'section-title'),
+        note(`${payload.periods[0]}~${payload.periods.at(-1)} · 자료 기준 ${payload.as_of} · NOAA 기준 ${payload.forecast_issue} · 연료 저위발열량 PJ`),
+        options, overview, market, details('자료와 방법론', sources),
+    );
+    function repaint() {
+        const rows = entries.map(([id, item]) => {
+            const marketButton = el('button', item.label);
+            marketButton.type = 'button';
+            marketButton.setAttribute('aria-pressed', String(id === region.value));
+            marketButton.addEventListener('click', () => { region.value = id; repaint(); });
+            const gas = total(item.gas.months, scenario.value + '_pj');
+            const normal = total(item.gas.months, 'normal_pj');
+            return [marketButton, fmt(gas), Number.isFinite(gas) && Number.isFinite(normal) ? signed.format(gas - normal) : '자료 없음',
+                fmt(total(item.gas.months, 'lng_import_pj')), fmt(total(item.gas.months, 'lng_export_pj')),
+                fmt(total(item.power.months, 'coal_input_pj'))];
+        });
+        const aggregate = [scenario.value + '_pj', 'normal_pj', 'lng_import_pj'].map(key => {
+            const values = entries.map(([, item]) => total(item.gas.months, key));
+            return values.every(Number.isFinite) ? values.reduce((a, b) => a + b, 0) : null;
+        });
+        const matched = entries.filter(([, item]) => Number.isFinite(total(item.gas.months, 'lng_export_pj')));
+        const coal = entries.reduce((sum, [, item]) => sum + total(item.power.months, 'coal_input_pj'), 0);
+        rows.push(['5개 시장 합계', fmt(aggregate[0]), aggregate[0] != null && aggregate[1] != null ? signed.format(aggregate[0] - aggregate[1]) : '자료 없음',
+            fmt(aggregate[2]), matched.length === entries.length ? fmt(matched.reduce((sum, [, item]) => sum + total(item.gas.months, 'lng_export_pj'), 0)) : '일부 시장 미확인', fmt(coal)]);
+        overview.replaceChildren(table(['겨울 합계 · PJ', '가스 수요', '평년 대비', 'LNG 수입 기준', 'LNG 수출 기준', '발전용 석탄 투입'], rows),
+            note('가스 수요와 LNG 무역, 전환 과정의 석탄 투입은 각각 독립된 지표입니다. 중국 가스 소비는 공급으로 계산한 내수입니다.'));
+        market.replaceChildren(...marketPanel(payload.regions[region.value], () => scenario.value, payload, inventories[inventoryIds[region.value]], planner[region.value]));
+    }
+    region.addEventListener('change', repaint);
+    scenario.addEventListener('change', repaint);
+    repaint();
+    return storage => {
+        if (storage?.schema_version !== 'gas_storage_v1') return;
+        inventories = Object.fromEntries(storage.series
+            .filter(item => ['ok', 'partial', 'stale'].includes(item.status)
+                && item.latest?.period <= payload.as_of)
+            .map(item => [item.id, item]));
+        const spot = market.querySelector('[data-balance-inventory]');
+        if (spot) spot.textContent = inventoryText(inventories[inventoryIds[region.value]]);
+    };
+}
+
+const powerMethods = {
+    last_year: '전년 동월', seasonal: '최근 동월 평균', recent_trend: '최근 12개월의 발전량·비중 변화',
+};
+
+function fuelTable(months) {
+    return table(['기간', '총발전 (TWh)', '석탄 발전 (TWh)', '석탄 투입 (PJ)', '가스 발전 (TWh)', '가스 투입 (PJ)'],
+        months.map(row => [row.period, fmt(row.generation_twh), fmt(row.coal.generation_twh), fmt(row.coal.input_pj),
+            fmt(row.gas.generation_twh), fmt(row.gas.input_pj)]));
+}
+
+function fuelSwitch(rows, efficiency) {
+    const coal = rows.reduce((sum, row) => sum + row.coal.generation_twh, 0);
+    const gas = rows.reduce((sum, row) => sum + row.gas.generation_twh, 0);
+    return details('석탄·가스 발전 전환 계산',
+        note('두 연료의 합계 발전량을 고정합니다. 양수는 석탄에서 가스로, 음수는 가스에서 석탄으로 옮기는 발전량입니다.'),
+        ...controls([
+            ['transfer', '옮길 발전량 (TWh)', -gas, coal, 0],
+            ['coalEfficiency', '석탄 발전 효율 (%)', 0.01, 100, efficiency.coal * 100],
+            ['gasEfficiency', '가스 발전 효율 (%)', 0.01, 100, efficiency.gas * 100],
+            ['lngShare', '가스 투입 중 LNG 공급 비중 (%)', 0, 100],
+            ['lngNcv', 'LNG 저위발열량 (GJ/톤)', 0.01, null, 49.2],
+        ], values => {
+            const {transfer, coalEfficiency, gasEfficiency, lngShare, lngNcv} = values;
+            if (![transfer, coalEfficiency, gasEfficiency].every(Number.isFinite)) {
+                return '전환량은 각 연료의 전망 발전량 이내로 입력하고 두 효율을 지정하세요.';
+            }
+            const coalInput = (coal - transfer) * 3.6 / (coalEfficiency / 100);
+            const gasInput = (gas + transfer) * 3.6 / (gasEfficiency / 100);
+            const result = `석탄 투입 ${fmt(coalInput, ' PJ')} · 가스 투입 ${fmt(gasInput, ' PJ')}`;
+            if (!Number.isFinite(lngShare) || !Number.isFinite(lngNcv)) return result;
+            const equivalent = gasInput * (lngShare / 100) * 1e6 / lngNcv;
+            return `${result} · 입력한 비중의 LNG 환산량 ${fmt(equivalent, ' 톤')}`;
+        }));
+}
+
+export function mountThermalPower(panel, payload) {
+    const monthly = Object.entries(payload.markets);
+    const annual = Object.entries(payload.annual_markets || {});
+    const [label, country] = select('발전 시장',
+        [...monthly.map(([id, row]) => [id, row.label]), ...annual.map(([id, row]) => [id, row.label + ' · 연간'])], 'KOR');
+    const comparison = el('div'), content = el('div');
+    const comparisonRows = monthly.map(([id, row]) => {
+        const button = el('button', row.label);
+        button.type = 'button';
+        button.addEventListener('click', () => { country.value = id; update(); });
+        return [button, row.latest.period,
+            ...['coal', 'gas'].map(fuel => fmt(row.months.reduce((sum, item) => sum + item[fuel].input_pj, 0), ' PJ'))];
+    });
+    const aggregate = ['coal', 'gas'].map(fuel =>
+        fmt(monthly.reduce((sum, [, market]) => sum + market.months.reduce((subtotal, row) => subtotal + row[fuel].input_pj, 0), 0), ' PJ'));
+    comparisonRows.push([`월별 ${monthly.length}개 시장 합계`, '—', ...aggregate]);
+    comparison.append(details('시장별 3개월 전망 비교',
+        table(['시장', '최근 발전 실적', '석탄 투입', '가스 투입'], comparisonRows)));
+    if (annual.length) {
+        comparison.append(details('연간으로 제공하는 시장',
+            table(['시장', '월별 자료 상태', '연간 전망'], annual.map(([, row]) => [row.label, row.monthly_gap, row.year]))));
+    }
+    const source = el('p', null, 'stock-note');
+    source.append(link(payload.source.label, payload.source.url), ' · ', link(payload.annual_source.label, payload.annual_source.url));
+    panel.replaceChildren(el('h3', '발전용 석탄·가스 수요 전망', 'section-title'),
+        note(`자료 기준 ${payload.as_of} · 월별 ${monthly.length}개 시장 · 연간 ${annual.length}개 시장 · 기본 열효율 석탄 ${payload.efficiency.coal * 100}%, 가스 ${payload.efficiency.gas * 100}%`),
+        label, content, comparison, source);
+    function update() {
+        const monthlyMarket = payload.markets[country.value];
+        if (!monthlyMarket) {
+            const row = payload.annual_markets[country.value];
+            content.replaceChildren(el('h4', `${row.label} · ${row.year}년 발전 전망`, 'section-title'),
+                note(`최근 연간 실적 ${row.latest.period}년 · ${row.monthly_gap} · 재현 평가 ${row.backtest_years}년`),
+                fuelTable([{...row, period: row.year}]),
+                note(`발전량 재현 MAE · 석탄 ${fmt(row.coal.mae_twh, ' TWh')} · 가스 ${fmt(row.gas.mae_twh, ' TWh')}`),
+                fuelSwitch([row], payload.efficiency));
+            return;
+        }
+        const market = monthlyMarket;
+        const evaluation = market.months.map(row => [
+            row.period, powerMethods[row.method], `${row.backtest_months}개월`,
+            [row.coal, row.gas].map(fuel => fmt(fuel.mae_twh, ' TWh')).join(' / '),
+            ...[row.coal, row.gas].map(fuel => Number.isFinite(fuel.low_twh)
+                ? `${fmt(fuel.low_twh)}~${fmt(fuel.high_twh)} TWh` : '자료 없음'),
+        ]);
+        content.replaceChildren(el('h4', `${market.label} · 월별 발전 전망`, 'section-title'),
+            note(`공통 월 실적 ${market.history_from}~${market.latest.period} · ${market.history_months}개월 · 모형에 사용한 실적은 ${market.train_through}까지`),
+            fuelTable(market.months),
+            note('가스 투입은 모든 공급원의 발전용 천연가스입니다. LNG 환산은 아래에 실제 LNG 공급 비중을 입력해 계산합니다.'),
+            details('순차 재현 검증과 발전량 범위',
+                table(['기간', '채택 모형', '검증 표본', '석탄 / 가스 MAE', '석탄 범위', '가스 범위'], evaluation),
+                note('발전량 범위는 과거 같은 예측기간의 오차 10~90분위입니다. 연료 투입량은 발전량에 효율 가정을 적용한 추정값입니다.')),
+            fuelSwitch(market.months, payload.efficiency));
+    }
+    country.addEventListener('change', update);
+    update();
+}

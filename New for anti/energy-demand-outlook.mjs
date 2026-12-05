@@ -2,6 +2,8 @@ const path = '/public/data/energy_demand_outlook_v1.json';
 const weeklyPath = '/public/data/energy_demand_weekly_v1.json';
 const globalPath = '/public/data/energy_demand_global_v1.json';
 const heatPath = '/public/data/energy_heat_outlook_v1.json';
+const balancePath = '/public/data/energy_balance_outlook_v1.json';
+const powerPath = '/public/data/thermal_power_outlook_v1.json';
 const numbers = new Intl.NumberFormat('ko-KR', {maximumFractionDigits: 1});
 const signed = new Intl.NumberFormat('ko-KR', {maximumFractionDigits: 1, signDisplay: 'exceptZero'});
 const ton = (value) => `${numbers.format(value / 10000)}만 톤`;
@@ -476,19 +478,19 @@ function init() {
         }
         if (!active || mounted || pending) return;
         panel.textContent = '기상 수요 전망을 불러오는 중…';
-        pending = Promise.all([
-            fetch(path, {cache: 'no-cache'}),
-            fetch(weeklyPath, {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => null),
-            fetch(globalPath, {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => null),
-            fetch(heatPath, {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => null),
-        ]);
+        const routes = [path, weeklyPath, globalPath, heatPath, balancePath, powerPath];
+        pending = Promise.all(routes.map(url =>
+            fetch(url, {cache: 'no-cache'}).then(response => response.ok ? response.json() : null).catch(() => null)));
         try {
-            const [response, weekly, global, heat] = await pending;
-            if (!response.ok) throw Error('Outlook unavailable');
-            const payload = await response.json();
+            const [payload, weekly, global, heat, balance, power] = await pending;
+            const hasLegacy = payload?.schema_version === 'energy_demand_outlook_v1';
             const hasGlobal = global?.schema_version === 'energy_demand_global_v1';
             const hasHeat = heat?.schema_version === 'energy_heat_outlook_v1';
-            if (hasGlobal || hasHeat) {
+            const hasBalance = balance?.schema_version === 'energy_balance_outlook_v1';
+            const hasPower = power?.schema_version === 'thermal_power_outlook_v1';
+            const balanceRenderer = hasBalance || hasPower
+                ? await import('./energy-balance-outlook.mjs').catch(() => null) : null;
+            if (hasGlobal || hasHeat || balanceRenderer) {
                 const nav = el('label', '보기 ');
                 const view = el('select');
                 nav.append(view);
@@ -503,16 +505,29 @@ function init() {
                     panel.append(pane);
                     return pane;
                 };
+                if (balanceRenderer && hasPower) {
+                    balanceRenderer.mountThermalPower(addView('발전용 석탄·가스 수요 전망'), power);
+                }
+                if (balanceRenderer && hasBalance) {
+                    const balancePane = addView('석탄·LNG 겨울 수급 전망');
+                    const updateInventories = balanceRenderer.mountBalance(balancePane, balance);
+                    fetch('/public/data/gas_storage_v1.json', {cache: 'no-cache'})
+                        .then(r => r.ok ? r.json() : null)
+                        .then(updateInventories)
+                        .catch(() => {});
+                }
                 if (hasHeat) mountHeat(addView('겨울 난방·공정열 시나리오'), heat, today);
                 if (hasGlobal) {
                     switchMetric = mountMarkets(addView('글로벌·국가 비교'), global, today, lastCommodity === 'gas' ? 'lng_import' : 'coal_power');
                 }
-                mount(addView('한국 발전·도시가스 공급'), payload, today, weekly);
+                if (hasLegacy) mount(addView('한국 발전·도시가스 공급'), payload, today, weekly);
                 view.addEventListener('change', () => {
                     panes.forEach((pane, index) => { pane.hidden = view.selectedIndex !== index; });
                 });
-            } else {
+            } else if (hasLegacy) {
                 mount(panel, payload, koreanDay(), weekly);
+            } else {
+                throw Error('Outlook unavailable');
             }
             mounted = true;
         } catch (_) {

@@ -5,6 +5,8 @@ from pathlib import Path
 
 import numpy as np
 
+from balance_outlook import hdd, monthly_temperatures
+from balance_sources import eurostat_series
 from build import month_index, month_name, predict, preferred
 from global_outlook import comparison_history, total_period
 from heat_outlook import features, winter_periods
@@ -106,6 +108,46 @@ class OutlookTest(unittest.TestCase):
         self.assertGreater(gas["2026-02"], 0)
         self.assertLess(gas["2026-02"], 77.581)
         self.assertEqual(features(-1, 1, 3.48), [2, 3])
+
+    def test_balance_calculates_daily_hdd_before_averaging_and_omits_partial_months(self):
+        temperature = {f"202702{day:02}": 10 if day <= 14 else 26 for day in range(1, 29)}
+        temperature["20270301"] = 10
+        values = monthly_temperatures([temperature, temperature])
+        self.assertEqual(set(values), {"2027-02"})
+        self.assertEqual(hdd(values["2027-02"]) * 28, 112)
+
+    def test_eurostat_extractor_preserves_reported_zero_and_missing(self):
+        periods = {"2026-01": 0, "2026-02": 1, "2026-03": 2}
+        partners = {"TOTAL": 0, "FR": 1}
+        payload = {"id": ["partner", "time"], "size": [2, 3], "value": {"0": 20, "1": 0, "3": 3},
+                   "dimension": {"time": {"category": {"index": periods}},
+                                 "partner": {"category": {"index": partners}}}}
+        self.assertEqual(eurostat_series(payload, partner="TOTAL"), {"2026-01": 20, "2026-02": 0})
+        self.assertEqual(eurostat_series(payload, partner="FR"), {"2026-01": 3})
+        self.assertEqual(eurostat_series(payload, partner="EXT_EU27_2020"), {})
+
+    def test_balance_snapshot_covers_five_nonoverlapping_markets(self):
+        path = Path(__file__).resolve().parents[2] / "public/data/energy_balance_outlook_v1.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(set(data["regions"]), {"KOR", "JPN", "CHN", "USA", "EU27"})
+        self.assertEqual(data["regions"]["CHN"]["gas"]["demand_scope"], "calculated")
+        self.assertNotIn("stock", data["regions"]["CHN"]["gas"]["latest_flows"])
+        for region in data["regions"].values():
+            gas = region["gas"]
+            for series in (gas, region["power"]):
+                self.assertEqual([row["period"] for row in series["months"]], data["periods"])
+            for row in gas["months"]:
+                self.assertIsNotNone(row["lng_import_pj"])
+                self.assertGreaterEqual(row["lng_import_pj"], 0)
+                if not gas["weather_verified"] and row["actual_pj"] is None:
+                    self.assertEqual(row["forecast_pj"], row["normal_pj"])
+            for row in region["power"]["months"]:
+                self.assertTrue(0 <= row["coal_share"] <= 1)
+                self.assertAlmostEqual(row["coal_input_pj"] * region["power"]["efficiency"],
+                                       row["electricity_pj"] * row["coal_share"])
+            for fuel in region["annual"].values():
+                self.assertEqual(fuel["actual"][0]["period"], "1990")
+                self.assertGreater(fuel["outlook"]["years_ahead"], 0)
 
     def test_heat_snapshot_uses_scoped_sectors_and_ordered_gas_scenarios(self):
         path = Path(__file__).resolve().parents[2] / "public/data/energy_heat_outlook_v1.json"
