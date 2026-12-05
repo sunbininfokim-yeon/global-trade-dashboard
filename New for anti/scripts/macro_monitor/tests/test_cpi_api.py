@@ -35,7 +35,7 @@ class TestCpiApi(unittest.TestCase):
         self.assertEqual(out["series"][1]["observations"][-1]["date"], "2026-09")
 
     def test_registered_fetch_keeps_every_series_when_over_batch_limit(self):
-        ids = [f"test_cpi_{i}" for i in range(156)]
+        ids = [f"test_cpi_{i}" for i in range(195)]
         batches = []
 
         def opener(request, timeout):
@@ -50,7 +50,7 @@ class TestCpiApi(unittest.TestCase):
 
         result = fetch_series(ids, registration_key="test-only", start_year=2011,
                               end_year=2026, opener=opener)
-        self.assertEqual([len(batch) for batch in batches], [50, 50, 50, 6])
+        self.assertEqual([len(batch) for batch in batches], [50, 50, 50, 45])
         self.assertEqual(list(result), ids)
 
     def test_companion_series_is_fetched_once_and_normalized_separately(self):

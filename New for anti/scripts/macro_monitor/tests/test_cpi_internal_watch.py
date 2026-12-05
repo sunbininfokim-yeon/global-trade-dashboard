@@ -64,6 +64,8 @@ class InternalWatchTests(unittest.TestCase):
                     "professional_medical_services", "eyeglasses_eye_care", "other_medical_professionals",
                     "hospital_related_services", "inpatient_hospital_services", "home_health_care",
                     "medicinal_drugs", "medical_equipment_supplies",
+                    "bakery_products", "telephone_services", "water_sewerage_maintenance",
+                    "motor_vehicle_fees", "sporting_goods",
                 }:
                     self.assertTrue(row["series_id"].startswith("CUUR"))
                 else:
@@ -76,7 +78,7 @@ class InternalWatchTests(unittest.TestCase):
         config = read_json(Path(__file__).resolve().parents[1] / "config" / "cpi_api_series.json")
         actual = {r["id"]: r["series_id"] for r in config["series"]}
         expected = {
-            "grocery": {"bread": ("cereals_bakery", "CUUR0000SEFB01"),
+            "grocery": {"bread": ("bakery_products", "CUUR0000SEFB01"),
                         "breakfast_cereal": ("cereals_bakery", "CUUR0000SEFA02"),
                         "fish_seafood": ("meat_poultry_fish_eggs", "CUUR0000SEFG"),
                         "milk": ("dairy", "CUUR0000SEFJ01"),
@@ -154,6 +156,15 @@ class InternalWatchTests(unittest.TestCase):
         self.assertEqual(rows["propane_kerosene_firewood"]["mom_series_id"], "CUSR0000SEHE02")
         self.assertEqual(rows["propane_kerosene_firewood"]["parent_item_id"], "fuel_oil_other_fuels")
         self.assertEqual(rows["electricity"]["parent_item_id"], "energy_services")
+
+    def test_transport_education_and_grocery_subgroups_keep_consistent_scope(self):
+        services = dict(GROUPS["services"])
+        self.assertEqual(services["airline_fares"], "public_transportation")
+        self.assertEqual(services["daycare_preschool"], "tuition_childcare")
+        self.assertEqual(services["wireless_telephone"], "telephone_services")
+        grocery = dict(GROUPS["grocery"])
+        self.assertEqual(grocery["bread"], "bakery_products")
+        self.assertEqual(grocery["frozen_produce"], "processed_produce")
 
     def test_source_links_cover_produce_and_wholesale_without_copying_values(self):
         config = read_json(Path(__file__).resolve().parents[1] / "config" / "cpi_api_series.json")
