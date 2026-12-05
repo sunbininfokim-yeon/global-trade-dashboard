@@ -5,6 +5,24 @@ export const AD_CATALOG = {
   "coverage": "selected_official_notices_only",
   "coverage_note": "선별한 공식 공고의 기업별 마진·예치 조건을 확인한 자료입니다. 사건 전체 정정·법원 명령·CBP 지침을 전수 확인한 현재 적용 세율 서비스는 아닙니다. 기업·제품 범위·수출자/생산자 조합을 확인해야 하며 누락 구간은 미확인입니다.",
   "documents": {
+    "2026-22343": {
+      "document_id": "2026-22343",
+      "published": "2026-11-02",
+      "kind": "review_preliminary",
+      "title": "변압기 2024–2025 행정재심 예비결과",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2026-11-02/html/2026-22343.htm",
+      "notes": "현대·일진은 개별조사 예비 마진 0%, LS·효성은 비선정 예비 배정 4.32%입니다. 공고는 이번 재심 최종결과 공표 시 예치 지침 적용을 명시했습니다.",
+      "verified_on": "2026-12-05"
+    },
+    "2026-24664": {
+      "document_id": "2026-24664",
+      "published": "2026-12-04",
+      "kind": "review_preliminary",
+      "title": "한국산 열연강판 2024–2025 예비결과·일부 철회",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2026-12-04/html/2026-24664.htm",
+      "notes": "현대제철 2.95%, POSCO·POSCO인터내셔널 단일기업 1.95%의 예비 마진입니다. 일부 법인 재심 철회와 수록 법인 예비결과를 구분합니다. 예치율은 이번 재심의 최종결과 공표 시 적용됩니다.",
+      "verified_on": "2026-12-05"
+    },
     "2023-05386": {
       "document_id": "2023-05386",
       "published": "2023-03-16",
@@ -351,6 +369,45 @@ export const AD_CATALOG = {
           ],
           "reason": "조사기업 둘 다 0%이나 상무부는 다른 합리적 방법을 채택. 효성은 과거 개별조사 4.32% 유지, LS는 과거 배정 16.87% 대신 효성의 4.32%를 부여. ACCESS 4943770-02 Comment 7의 상무부 설명이며 법원 판단은 아닙니다.",
           "rule_basis": "해당 공고: §735(c)(5)를 행정재심 지침으로 참조"
+        },
+        {
+          "document_id": "2026-22343",
+          "por_start": "2024-08-01",
+          "por_end": "2025-07-31",
+          "stage": "preliminary",
+          "cash_deposit_effective": null,
+          "rates": [
+            {
+              "company_id": "hyundai",
+              "margin_pct": "0",
+              "deposit_rate_pct": null,
+              "examined": true,
+              "entirely_facts_available": false
+            },
+            {
+              "company_id": "iljin",
+              "margin_pct": "0",
+              "deposit_rate_pct": null,
+              "examined": true,
+              "entirely_facts_available": false
+            },
+            {
+              "company_id": "ls",
+              "margin_pct": "4.32",
+              "deposit_rate_pct": null,
+              "examined": false,
+              "entirely_facts_available": false
+            },
+            {
+              "company_id": "hyosung",
+              "margin_pct": "4.32",
+              "deposit_rate_pct": null,
+              "examined": false,
+              "entirely_facts_available": false
+            }
+          ],
+          "reason": "현대·일진은 개별조사 예비 마진 0%, LS·효성은 비선정 예비 배정 4.32%입니다. 공고는 이번 재심 최종결과 공표 시 예치 지침 적용을 명시했습니다.",
+          "rule_basis": "preliminary_review_not_deposit_activation"
         }
       ],
       "reviews": [
@@ -550,6 +607,31 @@ export const AD_CATALOG = {
           ],
           "reason": "상무부 최종결과의 개별조사 마진과 공표일부터 발효하는 예치 조건. POSCO와 POSCO International은 이 재심에서 단일 법인그룹으로 취급했습니다. CVD·232조 관세를 포함한 총 세율이 아닙니다.",
           "rule_basis": "해당 공고의 Final/Preliminary Results와 Cash Deposit Requirements · 19 U.S.C. §1675(a)(2)(C)"
+        },
+        {
+          "document_id": "2026-24664",
+          "por_start": "2024-10-01",
+          "por_end": "2025-09-30",
+          "stage": "preliminary",
+          "cash_deposit_effective": null,
+          "rates": [
+            {
+              "company_id": "hyundai-steel",
+              "margin_pct": "2.95",
+              "deposit_rate_pct": null,
+              "examined": true,
+              "entirely_facts_available": false
+            },
+            {
+              "company_id": "posco-pic",
+              "margin_pct": "1.95",
+              "deposit_rate_pct": null,
+              "examined": true,
+              "entirely_facts_available": false
+            }
+          ],
+          "reason": "현대제철 2.95%, POSCO·POSCO인터내셔널 단일기업 1.95%의 예비 마진입니다. 일부 법인 재심 철회와 수록 법인 예비결과를 구분합니다. 예치율은 이번 재심의 최종결과 공표 시 적용됩니다.",
+          "rule_basis": "preliminary_review_not_deposit_activation"
         }
       ],
       "reviews": [],

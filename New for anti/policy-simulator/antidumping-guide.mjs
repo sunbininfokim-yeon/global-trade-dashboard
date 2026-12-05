@@ -62,8 +62,11 @@ export const AD_REVIEW_RECORDS = [
   { id: 'tires-2024-25-rescinded', case_id: 'A-580-908', por_start: '2024-07-01', por_end: '2025-06-30', checked_on: '2026-10-12', companies: ['hankook', 'nexen', 'kumho'],
     events: [{ stage: 'initiation', date: '2025-08-22', source: '2026-08285', note: '철회 공고 Background에 명시된 이 POR의 개시일입니다.' }],
     status: 'rescinded', status_event: { date: '2026-04-29', source: '2026-08285', note: '재심 요청 철회에 따라 이 POR 재심을 철회했습니다. 무관세·명령 폐지·CBP 정산 완료가 아닙니다. 통관 당시 예치율에 따른 사후 부과 지시 예정과 실제 정산을 구분합니다.' } },
-  { id: 'hot-rolled-2024-25', case_id: 'A-580-883', por_start: '2024-10-01', por_end: '2025-09-30', checked_on: '2026-10-12', companies: ['hyundai-steel', 'posco-pic'],
-    events: [{ stage: 'initiation', date: '2026-01-05', source: '2025-24273', note: '현대제철과 POSCO·PIC 각각의 개시 명칭을 확인했습니다. POSCO/PIC 프로필 연결은 이번 POR의 단일기업 취급·개별조사 선정·새 세율을 확정하지 않습니다.' }] },
+  { id: 'hot-rolled-2024-25', case_id: 'A-580-883', por_start: '2024-10-01', por_end: '2025-09-30', checked_on: '2026-12-05', companies: ['hyundai-steel', 'posco-pic'],
+    events: [
+      { stage: 'initiation', date: '2026-01-05', source: '2025-24273', note: '현대제철과 POSCO·PIC 각각의 개시 명칭을 확인했습니다.' },
+      { stage: 'preliminary', date: '2026-12-04', source: '2026-24664', note: '현대제철 2.95%, POSCO·POSCO인터내셔널 1.95% 예비 마진. 일부 철회 범위는 공고에서 확인할 수 있습니다.' },
+    ] },
   { id: 'welded-pipe-2025-26', case_id: 'A-580-897', por_start: '2025-05-01', por_end: '2026-04-30', checked_on: '2026-10-12',
     companies: ['hyundai-pipe', 'seah', 'aju', 'chang-won', 'daiduck', 'dong-yang', 'dongbu', 'eew-khpc', 'eew-korea', 'geumok', 'hansol', 'histeel', 'husteel', 'hyundai-rb', 'il-jin-nts', 'kiduck', 'kum-kang', 'kumsoo', 'nexteel', 'seonghwa', 'sin-e', 'steel-flower', 'weltech'],
     events: [{ stage: 'initiation', date: '2026-07-09', source: '2026-13892', note: '공고의 28개 명칭 중 수록한 23개 법인을 연결했습니다. 새 POR의 선정·예비·최종결과는 미확인입니다. 이전 POR의 철회나 마진을 새 POR에 복사하지 않습니다.' }] },
@@ -101,6 +104,12 @@ export const AD_REVIEW_RECORDS = [
     deposit: { date: '2026-05-01', source: '2026-08489' } },
   { id: 'lpt-2025-26', case_id: 'A-580-867', por_start: '2025-08-01', por_end: '2026-07-31', companies: ['hyundai', 'iljin', 'ls', 'hyosung'],
     events: [{ stage: 'initiation', date: '2026-10-01', source: '2026-20160', note: '이 공고에서 네 법인의 행정재심 개시를 확인했습니다. 새 예치율이나 개별조사 선정 결과가 아닙니다.' }] },
+  { id: 'lpt-2024-25', case_id: 'A-580-867', por_start: '2024-08-01', por_end: '2025-07-31', checked_on: '2026-12-05', companies: ['hyundai', 'iljin', 'ls', 'hyosung'],
+    events: [
+      { stage: 'initiation', date: '2025-09-25', source: '2026-22343', note: '예비 공고 Background가 이 재심 기간의 개시일을 명시했습니다.' },
+      { stage: 'selection', date: '2026-01-29', source: '2026-22343', companies: ['hyundai', 'iljin'], note: '현대일렉트릭·일진전기를 개별조사 기업으로 선정했습니다.' },
+      { stage: 'preliminary', date: '2026-11-02', source: '2026-22343', note: '현대·일진 0%, 비선정 LS·효성 4.32% 예비 마진입니다. 통관 예치의 적용은 이 재심 최종 공고에서 확인합니다.' },
+    ] },
   { id: 'lpt-2023-24', case_id: 'A-580-867', por_start: '2023-08-01', por_end: '2024-07-31', companies: ['hyundai', 'iljin', 'ls', 'hyosung'],
     events: [
       { stage: 'initiation', date: '2024-09-20', source: '2026-02646', note: '예비 공고 Background가 이 POR의 개시일과 89 FR 77079를 인용합니다.' },

@@ -3,7 +3,7 @@ import { basisMarkup, marketCalibration } from './default-basis.mjs';
 import { simulate, MODEL_VERSION, SOURCES } from './country-model.mjs';
 import { COUNTRIES, PRODUCTS, POLICY_AS_OF, SUPPLIER_SNAPSHOT, initialDraft, newRow, policyOptions, missingPolicyReason, tariffPair, modelInput, elasticityCalibration } from './policy-catalog.mjs';
 import { companyMarkup, mountCompany, selectCompanyProfile } from './company-view.mjs';
-import { antidumpingMarkup, mountAntidumping, selectAntidumping } from './antidumping-view.mjs';
+import { antidumpingMarkup, mountAntidumping, selectAntidumping } from './antidumping-view.mjs?v=2';
 import { firstFormIssue, clearFormErrors, showFormError } from './form-validation.mjs';
 import { verificationMarkup } from './product-verification.mjs';
 
