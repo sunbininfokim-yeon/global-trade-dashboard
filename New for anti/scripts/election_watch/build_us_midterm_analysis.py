@@ -9,6 +9,8 @@ from urllib.request import urlopen
 import re
 import unicodedata
 
+from build_superpac import atomic_json
+
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC = ROOT / 'public/data'
 CONFIG = Path(__file__).resolve().parent / 'config'
@@ -472,7 +474,7 @@ def main():
     parser.add_argument('--output', default=OUTPUT, type=Path)
     args = parser.parse_args()
     analysis = build(PUBLIC, CONFIG, args.npr_dir, args.as_of)
-    args.output.write_text(json.dumps(analysis, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+    atomic_json(args.output, analysis)
 
 
 if __name__ == '__main__':
