@@ -7,7 +7,7 @@ export const REMEDY_QUOTES=[
 ];
 export const REMEDY_HOLDS=[
   {country:'JPN',product:'hot-rolled',case_id:'A-588-874',status:'held_conflict',source:doc('2026-20934','2026-10-14'),note:'최종표와 비선정 설명 문단의 법인·13.96% 연결 불일치. 공식 정정·IDM 확인 전 계산 보류.'},
-  {country:'KOR',product:'octg',case_id:'A-580-870',status:'held_conflict',source:doc('2026-19529','2026-09-24'),note:'개별 최종마진9.80/29.94와 예치 조항 simple-average의 적용 관계 불명확. 임의 평균 또는 개별마진을 예치율로 확정하지 않음.'},
+  {country:'KOR',product:'octg',case_id:'A-580-870',status:'held_conflict',source:doc('2026-23258','2026-11-16'),note:'공고가 최종마진을 정정했습니다. 기업별 예치 조항의 적용과 CBP 지침은 별도 확인이 필요합니다.'},
 ];
 const day=v=>{if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v)||!Number.isFinite(Date.parse(v))||new Date(v).toISOString().slice(0,10)!==v)throw Error('유효한 통관일 필요');return v;};
 const dec=(v,max=1e12)=>{if(!/^(?:0|[1-9]\d*)(?:\.\d{1,6})?$/.test(String(v)))throw Error('0 이상 소수점6자리 이내 숫자 필요');if(Number(v)>max)throw Error('입력 범위 초과');const[a,b='']=String(v).split('.');return BigInt(a)*1000000n+BigInt(b.padEnd(6,'0'));};
