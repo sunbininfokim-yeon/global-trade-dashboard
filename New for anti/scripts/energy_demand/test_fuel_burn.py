@@ -2,7 +2,7 @@ import io
 import json
 import unittest
 
-from fuel_burn import OUTPUT, comparison, egat_historical_daily, recent_regime_point, trained, usa_consumption
+from fuel_burn import OUTPUT, comparison, egat_historical_daily, recent_regime_point, trained, usa_consumption, winter_validation
 
 
 class FuelBurnTest(unittest.TestCase):
@@ -34,6 +34,14 @@ class FuelBurnTest(unittest.TestCase):
         fuel = {"2025-12": 30000, "2026-01": 310, "2026-02": 280, "2026-03": 310}
         self.assertEqual(recent_regime_point(fuel, "2027-02", "2026-01"), 280)
 
+    def test_winter_validation_only_scores_complete_past_winters(self):
+        actual = {f"{year}-{month:02}": 100 + month for year in range(2010, 2027) for month in range(1, 13)}
+        actual.pop("2023-02")
+        result = winter_validation(actual, "2026-12")
+        self.assertEqual(result["winters"], 5)
+        self.assertEqual(result["through"], "2025-12")
+        self.assertEqual(winter_validation({**actual, "2026-12": 900, "2027-01": 900}, "2026-12"), result)
+
     def test_published_snapshot_preserves_source_scope_units_and_month_alignment(self):
         data = json.loads(OUTPUT.read_text(encoding="utf-8"))
         self.assertEqual(list(data["markets"]), ["KOR", "JPN", "USA", "TWN", "THA", "EU27"])
@@ -41,10 +49,14 @@ class FuelBurnTest(unittest.TestCase):
         china = data["annual_references"]["CHN"]["years"]
         self.assertEqual([row["year"] for row in china], ["2022", "2023"])
         self.assertTrue(all(row["primary_coal_pj"] > row["natural_gas_pj"] > 0 for row in china))
-        for market, scope in data["markets"].items():
+        members = data["eu_members"]
+        self.assertEqual(set(members), {"DEU", "POL"})
+        self.assertTrue(set(members).isdisjoint(data["markets"]))
+        for market, scope in {**data["markets"], **members}.items():
             for fuel_id, fuel in scope["fuels"].items():
                 expected = {"USA": ("PJ", "PJ"), "EU27": ("tonne", "PJ"),
-                            "TWN": ("tonne", "million_m3"), "THA": ("tonne", "million_m3")}
+                            "TWN": ("tonne", "million_m3"), "THA": ("tonne", "million_m3"),
+                            **dict.fromkeys(members, ("tonne", "PJ"))}
                 self.assertEqual(fuel["unit"], expected.get(market, ("tonne", "tonne"))[fuel_id == "gas"])
                 self.assertEqual([row["period"] for row in fuel["months"]], data["periods"])
                 self.assertLess(fuel["actual_through"], data["periods"][0])
@@ -60,6 +72,13 @@ class FuelBurnTest(unittest.TestCase):
                         self.assertLessEqual(row["point"], row["hi"])
                     if row["method"] == "air":
                         self.assertTrue(row["weather_validation"]["win"])
+                if market in members:
+                    validation = fuel["winter_validation"]
+                    self.assertEqual(validation["winters"], 7)
+                    if fuel["winter_baseline_adopted"]:
+                        for window in ("winter", "january"):
+                            self.assertLess(validation[window]["last_year_wape"], validation[window]["model_wape"])
+                        self.assertEqual({row["method"] for row in fuel["months"]}, {"last_year"})
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from thermal_power import MARKETS, OUTPUT, TWH_TO_PJ, candidates, forecast
+from thermal_power import EU_MEMBERS, MARKETS, OUTPUT, TWH_TO_PJ, candidates, forecast
 
 
 class ThermalPowerTest(unittest.TestCase):
@@ -27,9 +27,16 @@ class ThermalPowerTest(unittest.TestCase):
         self.assertIn("KOR", monthly)
         self.assertIn("BGD", monthly)
         self.assertTrue({"IDN", "PAK"} <= (set(monthly) | set(annual)))
-        for country in monthly.values():
+        members = payload["eu_members"]
+        self.assertEqual(set(members), set(EU_MEMBERS))
+        self.assertTrue(set(members).isdisjoint(monthly))
+        for country in (*monthly.values(), *members.values()):
             self.assertEqual([row["period"] for row in country["months"]], payload["periods"])
-        for row in [row for country in monthly.values() for row in country["months"]] + list(annual.values()):
+        for country in (monthly["EU27"], *members.values()):
+            for row in country["months"]:
+                for fuel in ("coal", "gas"):
+                    self.assertGreaterEqual(row[fuel]["previous_year_twh"], 0)
+        for row in [row for country in (*monthly.values(), *members.values()) for row in country["months"]] + list(annual.values()):
             self.assertLessEqual(row["coal"]["generation_twh"] + row["gas"]["generation_twh"], row["generation_twh"] + 1e-8)
             for fuel in ("coal", "gas"):
                 generation = row[fuel]["generation_twh"]

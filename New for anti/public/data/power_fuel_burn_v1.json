@@ -1,6 +1,6 @@
 {
   "schema_version": "power_fuel_burn_v1",
-  "as_of": "2026-12-06",
+  "as_of": "2026-12-07",
   "periods": [
     "2026-12",
     "2027-01",
@@ -133,7 +133,7 @@
                 "from": "2023-10",
                 "through": "2026-09",
                 "reference_mae": 608599.8677248677,
-                "candidate_mae": 598257.820867115
+                "candidate_mae": 598257.8208671152
               },
               "weather_issue": "2026-11-08",
               "air_anomaly_c": 1.341
@@ -1150,6 +1150,7 @@
       }
     },
     "EU27": {
+      "label": "EU 27개국",
       "scope": "EU 27개국 · 주사업 전력·열 생산자 · 석탄 인도량과 가스 전환 투입",
       "source": {
         "label": "Eurostat 월별 고체연료",
@@ -1256,7 +1257,21 @@
               "weather_issue": null,
               "air_anomaly_c": null
             }
-          ]
+          ],
+          "winter_validation": {
+            "winters": 4,
+            "from": "2019-12",
+            "through": "2022-12",
+            "winter": {
+              "model_wape": 20.222042190482757,
+              "last_year_wape": 13.7192302498274
+            },
+            "january": {
+              "model_wape": 18.788563351713123,
+              "last_year_wape": 12.140113756372473
+            }
+          },
+          "winter_baseline_adopted": false
         },
         "gas": {
           "label": "천연가스 투입",
@@ -1317,11 +1332,11 @@
           "months": [
             {
               "period": "2026-12",
-              "point": 355.5240896890553,
-              "normal": 355.5240896890553,
+              "point": 355.5240896890552,
+              "normal": 355.5240896890552,
               "method": "recent_change",
-              "lo": 328.4836753435826,
-              "hi": 426.26186291745614,
+              "lo": 328.4836753435825,
+              "hi": 426.261862917456,
               "mae": 26.937501650036353,
               "validation_months": 36,
               "weather_validation": null,
@@ -1330,11 +1345,11 @@
             },
             {
               "period": "2027-01",
-              "point": 422.847061996825,
-              "normal": 422.847061996825,
+              "point": 422.84706199682495,
+              "normal": 422.84706199682495,
               "method": "recent_change",
-              "lo": 396.5993483197485,
-              "hi": 492.965326247988,
+              "lo": 396.59934831974846,
+              "hi": 492.96532624798795,
               "mae": 28.318327176813163,
               "validation_months": 36,
               "weather_validation": null,
@@ -1343,18 +1358,32 @@
             },
             {
               "period": "2027-02",
-              "point": 310.42347264159696,
-              "normal": 310.42347264159696,
+              "point": 310.42347264159685,
+              "normal": 310.42347264159685,
               "method": "recent_change",
-              "lo": 280.0118932899161,
-              "hi": 379.50351217708044,
+              "lo": 280.011893289916,
+              "hi": 379.5035121770803,
               "mae": 29.75379601719253,
               "validation_months": 36,
               "weather_validation": null,
               "weather_issue": null,
               "air_anomaly_c": null
             }
-          ]
+          ],
+          "winter_validation": {
+            "winters": 5,
+            "from": "2021-12",
+            "through": "2025-12",
+            "winter": {
+              "model_wape": 14.015745112619449,
+              "last_year_wape": 11.532837288355685
+            },
+            "january": {
+              "model_wape": 14.062289077263243,
+              "last_year_wape": 15.720911316283054
+            }
+          },
+          "winter_baseline_adopted": false
         }
       }
     }
@@ -1382,5 +1411,483 @@
   "weather_source": {
     "label": "NOAA NMME 계절예보",
     "url": "https://ftp.cpc.ncep.noaa.gov/NMME/archive/"
+  },
+  "eu_members": {
+    "DEU": {
+      "label": "독일",
+      "scope": "독일 · 주사업 전력·열 생산자 · 석탄 인도량과 가스 전환 투입",
+      "source": {
+        "label": "Eurostat 월별 고체연료",
+        "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_cb_sffm/default/table?lang=en",
+        "additional": {
+          "label": "Eurostat 월별 가스",
+          "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_cb_gasm/default/table?lang=en"
+        }
+      },
+      "fuels": {
+        "coal": {
+          "label": "경탄·갈탄 인도량",
+          "unit": "tonne",
+          "actual_from": "2008-01",
+          "actual_through": "2026-09",
+          "observations": 225,
+          "actual": [
+            {
+              "period": "2025-10",
+              "value": 7453007.000000001
+            },
+            {
+              "period": "2025-11",
+              "value": 8357101.000000001
+            },
+            {
+              "period": "2025-12",
+              "value": 7095182.0
+            },
+            {
+              "period": "2026-01",
+              "value": 8876489.0
+            },
+            {
+              "period": "2026-02",
+              "value": 8304671.0
+            },
+            {
+              "period": "2026-03",
+              "value": 8370509.0
+            },
+            {
+              "period": "2026-04",
+              "value": 5654991.0
+            },
+            {
+              "period": "2026-05",
+              "value": 5732549.0
+            },
+            {
+              "period": "2026-06",
+              "value": 5011200.0
+            },
+            {
+              "period": "2026-07",
+              "value": 6301192.0
+            },
+            {
+              "period": "2026-08",
+              "value": 6720663.0
+            },
+            {
+              "period": "2026-09",
+              "value": 7811398.999999999
+            }
+          ],
+          "months": [
+            {
+              "period": "2026-12",
+              "point": 7095182.0,
+              "normal": 7095182.0,
+              "method": "last_year",
+              "lo": 4357757.0,
+              "hi": 8039145.0,
+              "mae": 1173415.0479611384,
+              "validation_months": 36,
+              "weather_validation": null,
+              "weather_issue": null,
+              "air_anomaly_c": null
+            },
+            {
+              "period": "2027-01",
+              "point": 8876489.0,
+              "normal": 8876489.0,
+              "method": "last_year",
+              "lo": 6139064.0,
+              "hi": 9820452.0,
+              "mae": 1173415.0479611384,
+              "validation_months": 36,
+              "weather_validation": null,
+              "weather_issue": null,
+              "air_anomaly_c": null
+            },
+            {
+              "period": "2027-02",
+              "point": 8304671.0,
+              "normal": 8304671.0,
+              "method": "last_year",
+              "lo": 5567246.0,
+              "hi": 9248634.0,
+              "mae": 1173415.0479611384,
+              "validation_months": 36,
+              "weather_validation": null,
+              "weather_issue": null,
+              "air_anomaly_c": null
+            }
+          ],
+          "winter_validation": {
+            "winters": 7,
+            "from": "2019-12",
+            "through": "2025-12",
+            "winter": {
+              "model_wape": 20.966179474631836,
+              "last_year_wape": 16.843458016282497
+            },
+            "january": {
+              "model_wape": 20.6646093960636,
+              "last_year_wape": 11.11861861034547
+            }
+          },
+          "winter_baseline_adopted": true
+        },
+        "gas": {
+          "label": "천연가스 투입",
+          "unit": "PJ",
+          "actual_from": "2011-01",
+          "actual_through": "2026-09",
+          "observations": 187,
+          "actual": [
+            {
+              "period": "2025-10",
+              "value": 42.113650500000006
+            },
+            {
+              "period": "2025-11",
+              "value": 60.613200000000006
+            },
+            {
+              "period": "2025-12",
+              "value": 65.2305195
+            },
+            {
+              "period": "2026-01",
+              "value": 84.9906
+            },
+            {
+              "period": "2026-02",
+              "value": 69.0988815
+            },
+            {
+              "period": "2026-03",
+              "value": 43.7693004
+            },
+            {
+              "period": "2026-04",
+              "value": 34.1278992
+            },
+            {
+              "period": "2026-05",
+              "value": 28.0445562
+            },
+            {
+              "period": "2026-06",
+              "value": 24.4731195
+            },
+            {
+              "period": "2026-07",
+              "value": 21.1713255
+            },
+            {
+              "period": "2026-08",
+              "value": 22.8915
+            },
+            {
+              "period": "2026-09",
+              "value": 22.5
+            }
+          ],
+          "months": [
+            {
+              "period": "2026-12",
+              "point": 65.2305195,
+              "normal": 65.2305195,
+              "method": "last_year",
+              "lo": 60.7283037,
+              "hi": 77.2347465,
+              "mae": 5.147261671674876,
+              "validation_months": 36,
+              "weather_validation": null,
+              "weather_issue": null,
+              "air_anomaly_c": null
+            },
+            {
+              "period": "2027-01",
+              "point": 91.53441906704359,
+              "normal": 91.53441906704359,
+              "method": "recent_change",
+              "lo": 85.77909690468512,
+              "hi": 102.64924320054048,
+              "mae": 5.091107093120451,
+              "validation_months": 36,
+              "weather_validation": null,
+              "weather_issue": null,
+              "air_anomaly_c": null
+            },
+            {
+              "period": "2027-02",
+              "point": 74.41912371821103,
+              "normal": 74.41912371821103,
+              "method": "recent_change",
+              "lo": 69.72614519734566,
+              "hi": 85.44597520971271,
+              "mae": 5.106472136674979,
+              "validation_months": 36,
+              "weather_validation": null,
+              "weather_issue": null,
+              "air_anomaly_c": null
+            }
+          ],
+          "winter_validation": {
+            "winters": 7,
+            "from": "2019-12",
+            "through": "2025-12",
+            "winter": {
+              "model_wape": 13.655106020502595,
+              "last_year_wape": 13.38551203917231
+            },
+            "january": {
+              "model_wape": 11.553971845567869,
+              "last_year_wape": 16.084922333913873
+            }
+          },
+          "winter_baseline_adopted": false
+        }
+      }
+    },
+    "POL": {
+      "label": "폴란드",
+      "scope": "폴란드 · 주사업 전력·열 생산자 · 석탄 인도량과 가스 전환 투입",
+      "source": {
+        "label": "Eurostat 월별 고체연료",
+        "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_cb_sffm/default/table?lang=en",
+        "additional": {
+          "label": "Eurostat 월별 가스",
+          "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_cb_gasm/default/table?lang=en"
+        }
+      },
+      "fuels": {
+        "coal": {
+          "label": "경탄·갈탄 인도량",
+          "unit": "tonne",
+          "actual_from": "2008-01",
+          "actual_through": "2026-08",
+          "observations": 224,
+          "actual": [
+            {
+              "period": "2025-09",
+              "value": 5272525.0
+            },
+            {
+              "period": "2025-10",
+              "value": 6236055.0
+            },
+            {
+              "period": "2025-11",
+              "value": 5986557.0
+            },
+            {
+              "period": "2025-12",
+              "value": 6187865.0
+            },
+            {
+              "period": "2026-01",
+              "value": 6134496.999999999
+            },
+            {
+              "period": "2026-02",
+              "value": 5605169.0
+            },
+            {
+              "period": "2026-03",
+              "value": 5831521.0
+            },
+            {
+              "period": "2026-04",
+              "value": 5247072.0
+            },
+            {
+              "period": "2026-05",
+              "value": 5214105.0
+            },
+            {
+              "period": "2026-06",
+              "value": 4950352.0
+            },
+            {
+              "period": "2026-07",
+              "value": 4710822.0
+            },
+            {
+              "period": "2026-08",
+              "value": 4743422.000000001
+            }
+          ],
+          "months": [
+            {
+              "period": "2026-12",
+              "point": 6187865.0,
+              "normal": 6187865.0,
+              "method": "last_year",
+              "lo": 4676254.000000001,
+              "hi": 6960960.5,
+              "mae": 773542.0295908593,
+              "validation_months": 36,
+              "weather_validation": null,
+              "weather_issue": null,
+              "air_anomaly_c": null
+            },
+            {
+              "period": "2027-01",
+              "point": 6134496.999999999,
+              "normal": 6134496.999999999,
+              "method": "last_year",
+              "lo": 4622886.0,
+              "hi": 6907592.499999999,
+              "mae": 773542.0295908593,
+              "validation_months": 36,
+              "weather_validation": null,
+              "weather_issue": null,
+              "air_anomaly_c": null
+            },
+            {
+              "period": "2027-02",
+              "point": 5605169.0,
+              "normal": 5605169.0,
+              "method": "last_year",
+              "lo": 4093558.000000001,
+              "hi": 6378264.5,
+              "mae": 773542.0295908593,
+              "validation_months": 36,
+              "weather_validation": null,
+              "weather_issue": null,
+              "air_anomaly_c": null
+            }
+          ],
+          "winter_validation": {
+            "winters": 7,
+            "from": "2019-12",
+            "through": "2025-12",
+            "winter": {
+              "model_wape": 13.019194441803027,
+              "last_year_wape": 11.232814986627421
+            },
+            "january": {
+              "model_wape": 11.360448879991084,
+              "last_year_wape": 11.24311108588189
+            }
+          },
+          "winter_baseline_adopted": true
+        },
+        "gas": {
+          "label": "천연가스 투입",
+          "unit": "PJ",
+          "actual_from": "2011-01",
+          "actual_through": "2026-10",
+          "observations": 190,
+          "actual": [
+            {
+              "period": "2025-11",
+              "value": 13.1488101
+            },
+            {
+              "period": "2025-12",
+              "value": 15.0508188
+            },
+            {
+              "period": "2026-01",
+              "value": 17.2887966
+            },
+            {
+              "period": "2026-02",
+              "value": 14.9692176
+            },
+            {
+              "period": "2026-03",
+              "value": 11.396381400000001
+            },
+            {
+              "period": "2026-04",
+              "value": 9.703425600000001
+            },
+            {
+              "period": "2026-05",
+              "value": 6.7298445000000005
+            },
+            {
+              "period": "2026-06",
+              "value": 6.3353790000000005
+            },
+            {
+              "period": "2026-07",
+              "value": 6.1527429
+            },
+            {
+              "period": "2026-08",
+              "value": 7.1364429
+            },
+            {
+              "period": "2026-09",
+              "value": 6.4001529
+            },
+            {
+              "period": "2026-10",
+              "value": 8.005942800000001
+            }
+          ],
+          "months": [
+            {
+              "period": "2026-12",
+              "point": 16.010427038194628,
+              "normal": 16.010427038194628,
+              "method": "recent_change",
+              "lo": 13.215992759183003,
+              "hi": 18.43520477385233,
+              "mae": 1.5382677634345725,
+              "validation_months": 36,
+              "weather_validation": null,
+              "weather_issue": null,
+              "air_anomaly_c": null
+            },
+            {
+              "period": "2027-01",
+              "point": 18.39109354917537,
+              "normal": 18.39109354917537,
+              "method": "recent_change",
+              "lo": 15.46775011167537,
+              "hi": 21.003194170482388,
+              "mae": 1.6109654041783648,
+              "validation_months": 36,
+              "weather_validation": null,
+              "weather_issue": null,
+              "air_anomaly_c": null
+            },
+            {
+              "period": "2027-02",
+              "point": 15.92362311900658,
+              "normal": 15.92362311900658,
+              "method": "recent_change",
+              "lo": 12.906864367161312,
+              "hi": 18.59295921900658,
+              "mae": 1.6689337676138787,
+              "validation_months": 36,
+              "weather_validation": null,
+              "weather_issue": null,
+              "air_anomaly_c": null
+            }
+          ],
+          "winter_validation": {
+            "winters": 7,
+            "from": "2019-12",
+            "through": "2025-12",
+            "winter": {
+              "model_wape": 18.796108218819306,
+              "last_year_wape": 20.599003220120153
+            },
+            "january": {
+              "model_wape": 22.505136321641718,
+              "last_year_wape": 23.98337448278557
+            }
+          },
+          "winter_baseline_adopted": false
+        }
+      }
+    }
   }
 }

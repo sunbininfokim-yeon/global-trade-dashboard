@@ -19,6 +19,7 @@ MARKETS = {
     "MYS": "말레이시아", "PHL": "필리핀", "TUR": "튀르키예", "AUS": "호주",
     "BGD": "방글라데시", "PAK": "파키스탄", "MEX": "멕시코",
 }
+EU_MEMBERS = {"DEU": ("DE", "독일"), "POL": ("PL", "폴란드")}
 FUELS = ("coal", "gas")
 EFFICIENCY = {"coal": 0.36, "gas": 0.50}
 MODELS = ("last_year", "seasonal", "recent_trend")
@@ -236,11 +237,27 @@ def build_power_outlook(power, annual, as_of):
                 unavailable[code] = {"label": label, "reason": reason}
     if "KOR" not in markets:
         raise ValueError("Korean reference market could not be built")
+    eu_members = {}
+    for code, (_, label) in EU_MEMBERS.items():
+        series = power.get(code, {})
+        row, _ = market_outlook(series, issue, periods)
+        if row:
+            eu_members[code] = {"label": label, **row}
+    for code, row in {"EU27": markets.get("EU27"), **eu_members}.items():
+        if row is None:
+            continue
+        history = observations(power[code], issue)
+        for month in row["months"]:
+            previous = history.get(shift(month["period"], -12))
+            if previous is not None:
+                for index, fuel in enumerate(FUELS, 1):
+                    month[fuel]["previous_year_twh"] = float(previous[index])
     return {
         "schema_version": "thermal_power_outlook_v1", "as_of": as_of, "periods": periods,
         "source": {"label": "Ember 월별 발전량", "url": EMBER_PAGE},
         "annual_source": {"label": "Ember 연간 발전량", "url": EMBER_YEARLY_PAGE},
         "efficiency": EFFICIENCY, "markets": markets, "annual_markets": annual_markets, "unavailable": unavailable,
+        "eu_members": eu_members,
     }
 
 
@@ -252,7 +269,8 @@ def main():
     args = parser.parse_args()
     path = refresh_file(args.cache, "ember", EMBER_CSV)
     yearly = refresh_file(args.cache, "ember_yearly", EMBER_YEARLY)
-    data = build_power_outlook(ember_power(path, MARKETS), ember_power(yearly, MARKETS, "Year"), str(args.as_of))
+    data = build_power_outlook(ember_power(path, MARKETS.keys() | EU_MEMBERS.keys()),
+                               ember_power(yearly, MARKETS, "Year"), str(args.as_of))
     write_atomic(args.output, data)
     print("published:", ", ".join(data["markets"]))
     print("annual:", ", ".join(data["annual_markets"]))
