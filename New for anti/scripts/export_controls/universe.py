@@ -28,6 +28,11 @@ HERE = Path(__file__).resolve().parent
 # quartz (the sand crucibles and wafers are made from), silicon metal,
 # polysilicon, and the licensed metals around that chain.
 COMMODITY_LABELS_KO = {
+    "buckwheat": "메밀",
+    "jet_fuel": "제트연료",
+    "lithium_black_mass": "리튬이온 배터리 블랙매스",
+    "tellurium": "텔루륨",
+    "bismuth": "비스무트",
     "quartz": "석영 광물·규사(반도체용 포함)",
     "boron": "붕소",
     "silicon_metal": "금속규소",
@@ -58,7 +63,8 @@ COMMODITY_KEYS = [
     "niobium", "vanadium", "quartz", "silicon_metal", "polysilicon", "superhard",
     "neon",
     "iron_ore", "manganese", "chromium", "tin", "lead", "gold", "silver",
-    "platinum", "palladium", "diamonds", "ferroalloys",
+    "platinum", "palladium", "diamonds", "ferroalloys", "buckwheat", "jet_fuel",
+    "lithium_black_mass", "tellurium", "bismuth",
 ]
 
 EXCLUDED_ENTREPOTS = [
@@ -117,7 +123,7 @@ AGRI = [
     _c("AUS", "Australia", ["wheat", "barley", "beef", "rapeseed", "cotton"]),
     _c("FRA", "France", ["wheat", "barley", "corn"]),
     _c("DEU", "Germany", ["wheat", "barley", "pork", "dairy"]),
-    _c("RUS", "Russia", ["wheat", "barley", "corn", "sunflower_oil", "sunflower_seed", "potash"]),
+    _c("RUS", "Russia", ["wheat", "barley", "corn", "sunflower_oil", "sunflower_seed", "potash", "buckwheat"]),
     _c("UKR", "Ukraine", ["wheat", "corn", "sunflower_oil", "rapeseed", "soybeans"]),
     _c("THA", "Thailand", ["rice", "rubber", "sugar"]),
     _c("MYS", "Malaysia", ["palm_oil", "rubber"]),
@@ -149,7 +155,7 @@ MINERALS = [
     _c("CHN", "China", [
         "rare_earths", "graphite", "gallium", "germanium", "aluminum", "tin", "gold",
         "antimony", "tungsten", "molybdenum", "indium", "fluorite", "magnesium",
-        "titanium", "vanadium", "quartz", "silicon_metal", "polysilicon", "superhard",
+        "titanium", "vanadium", "quartz", "silicon_metal", "polysilicon", "superhard", "tellurium", "bismuth",
     ]),
     _c("AUS", "Australia", ["iron_ore", "bauxite", "gold", "lithium", "copper", "titanium", "tantalum", "rare_earths"]),
     _c("CHL", "Chile", ["copper", "lithium", "molybdenum"]),
@@ -163,7 +169,7 @@ MINERALS = [
     _c("COD", "DR Congo", ["cobalt", "copper", "tantalum"]),
     _c("ZMB", "Zambia", ["copper"]),
     _c("MEX", "Mexico", ["silver", "gold", "copper", "fluorite"]),
-    _c("IND", "India", ["iron_ore", "aluminum", "zinc", "quartz"]),
+    _c("IND", "India", ["iron_ore", "aluminum", "zinc", "quartz", "lithium_black_mass"]),
     _c("KAZ", "Kazakhstan", ["copper", "chromium", "gold"]),
     _c("PHL", "Philippines", ["nickel"]),
     _c("GIN", "Guinea", ["bauxite"]),
@@ -195,7 +201,7 @@ MINERALS = [
 
 ENERGY = [
     _c("SAU", "Saudi Arabia", ["oil", "petroleum_products"]),
-    _c("RUS", "Russia", ["oil", "gas", "petroleum_products", "coal"]),
+    _c("RUS", "Russia", ["oil", "gas", "petroleum_products", "coal", "jet_fuel"]),
     _c("USA", "United States", ["oil", "gas", "lng", "petroleum_products", "coal"]),
     _c("CAN", "Canada", ["oil", "gas", "uranium"]),
     _c("AUS", "Australia", ["lng", "thermal_coal", "met_coal", "uranium"]),

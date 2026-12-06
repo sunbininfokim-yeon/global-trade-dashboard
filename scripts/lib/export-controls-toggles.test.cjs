@@ -10,16 +10,17 @@ const root = path.resolve(__dirname, '../..');
 const pub = (f) => JSON.parse(fs.readFileSync(path.join(root, 'New for anti/public/data', f)));
 const tariffs = pub('trade_policy/us_tariffs_v1.json');
 const sanc = pub('trade_policy/us_sanctions_v1.json');
+const scope = pub('export_controls/trade_scope.json');
 const manifest = pub('export_controls/manifest.json');
 const modules = manifest.modules.map((m) => pub(`export_controls/${m.file}`));
 const doc = { ...manifest, modules: manifest.modules.map((m, i) => ({ ...m, ...modules[i], controls: undefined })), controls: modules.flatMap((m) => m.controls) };
 const source = fs.readFileSync(path.join(root, 'New for anti/export-controls.js'), 'utf8');
 
-function harness({ sanctionsInput = sanc, docInput = doc } = {}) {
+function harness({ sanctionsInput = sanc, docInput = doc, tradeScopeInput = scope } = {}) {
     const window = {};
     const code = source.replace('    window.ExportControls = {', `
-    usTariffs = tariffs; sanctions = sanctionsInput; doc = docInput;
-    window.t = { ui, usToggleHtml, usTariffSectionHtml, usSanctionsOverviewHtml, renderCountryPanel, onPanelClick, renderPanel };
+    usTariffs = tariffs; sanctions = sanctionsInput; doc = docInput; tradeScope = tradeScopeInput;
+    window.t = { ui, usToggleHtml, usTariffSectionHtml, usSanctionsOverviewHtml, renderCountryPanel, onPanelClick, onPanelChange, renderPanel };
     window.ExportControls = {`);
     class Element {
         constructor(attrs) { this.attrs = attrs; }
@@ -27,13 +28,28 @@ function harness({ sanctionsInput = sanc, docInput = doc } = {}) {
         getAttribute(a) { return this.attrs[a] ?? null; }
         matches() { return false; }
     }
-    vm.runInNewContext(code, { window, tariffs, sanctionsInput, docInput, console, Intl, URL, Element, CSS: { escape: (s) => s } });
+    vm.runInNewContext(code, { window, tariffs, sanctionsInput, docInput, tradeScopeInput, console, Intl, URL, Element, CSS: { escape: (s) => s } });
     const h = window.t;
     h.Element = Element;
-    h.ui.panel = { innerHTML: '', scrollTop: 0 };
+    h.ui.panel = { innerHTML: '', scrollTop: 0, querySelector() { return null; } };
     h.click = (attrs) => h.onPanelClick({ target: new Element(attrs) });
     return h;
 }
+
+test('trade scope filters by country and displays import evidence independently of exports', () => {
+    const h = harness();
+    h.click({ 'data-ec-tab': 'scope' });
+    assert.match(h.ui.panel.innerHTML, /주요 생산·공급국/);
+    h.click({ 'data-ec-scope-view': 'imports' });
+    h.onPanelChange({ target: { getAttribute: () => 'country', value: 'KOR' } });
+    assert.match(h.ui.panel.innerHTML, /408,700톤/);
+    assert.doesNotMatch(h.ui.panel.innerHTML, /세이프가드 TRQ/);
+    h.click({ 'data-ec-scope-view': 'processing' });
+    assert.match(h.ui.panel.innerHTML, /이 조건으로 정리한 항목이 없습니다/);
+    h.onPanelChange({ target: { getAttribute: () => 'country', value: 'AGO' } });
+    assert.match(h.ui.panel.innerHTML, /금속규소·폴리실리콘 수출을 허용/);
+    assert.match(h.ui.panel.innerHTML, /data-ec-iso="AGO" data-ec-cview="controls"/);
+});
 const buttons = (html, attr) => [...html.matchAll(new RegExp(`${attr}="([^"]+)"[^>]*>([^<]*(?:<span>[^<]*</span>)?)`, 'g'))].map((m) => [m[1], m[2].replace(/<[^>]+>/g, '').trim()]);
 
 test('US panel has three toggles in order: 관세 정책, 제재·제한, 수출통제·최근 공고', () => {
