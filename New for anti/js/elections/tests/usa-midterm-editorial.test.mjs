@@ -12,7 +12,7 @@ const governors = asset('usa_governors_dashboard_v1').states;
 test('editorial entries point to published results or an official profile and cite a dated source when known', () => {
     const races = new Set(Object.values(analysis.states).flatMap(({ races }) => races.map(({ race_id }) => race_id)));
     const seen = new Set();
-    for (const row of [...watch.districts, ...watch.people]) {
+    for (const row of [...watch.districts, ...watch.statewide, ...watch.people]) {
         const id = row.name ? [row.state, row.office, row.name].join(':') : row.race_id;
         assert.ok(!seen.has(id), id);
         seen.add(id);
@@ -35,6 +35,11 @@ test('the editorial list renders source phases and only links an existing electi
     const html = midtermEditorialHtml(watch, governors);
     assert.match(html, /주목 지역구 12곳/);
     assert.match(html, /주목 의원·당선인 10명/);
+    assert.match(html, /주목 연방상원 선거 12곳/);
+    assert.match(html, /주목 주지사 선거 11곳/);
+    assert.match(html, /data-midterm-media-filter="state"/);
+    assert.match(html, /data-midterm-media-filter="group"/);
+    assert.match(html, /data-midterm-focus="USA:GA:governor"/);
     for (const phase of ['선거 전 평가', '선거 후 보도·분석', '공식 발표']) assert.ok(html.includes(phase));
     assert.match(html, /data-midterm-focus="USA:LA:house:06"/);
     assert.match(html, /data-midterm-focus="USA:TX:senate"/);
