@@ -1,0 +1,5580 @@
+{
+  "schema_version": "energy_demand_global_v1",
+  "as_of": "2026-12-05",
+  "periods": [
+    "2027-01",
+    "2027-02",
+    "2027-03"
+  ],
+  "metrics": {
+    "coal_power": {
+      "label": "석탄 발전량",
+      "unit": "TWh",
+      "source": "https://ember-energy.org/data/monthly-electricity-data/",
+      "countries": [
+        {
+          "code": "KOR",
+          "id": "KR",
+          "label": "한국",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "seasonal_mean",
+              "actual_through": "2026-09",
+              "p10": 12.523,
+              "p50": 15.974,
+              "p90": 16.82,
+              "mae": 1.677,
+              "sample": 81,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.658,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "seasonal_mean",
+              "actual_through": "2026-09",
+              "p10": 9.712,
+              "p50": 13.163,
+              "p90": 14.009,
+              "mae": 1.677,
+              "sample": 81,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.407,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "seasonal_mean",
+              "actual_through": "2026-09",
+              "p10": 8.075,
+              "p50": 11.526,
+              "p90": 12.371,
+              "mae": 1.677,
+              "sample": 81,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.5,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-10",
+              "value": 13.456
+            },
+            {
+              "period": "2025-11",
+              "value": 13.321
+            },
+            {
+              "period": "2025-12",
+              "value": 17.285
+            },
+            {
+              "period": "2026-01",
+              "value": 16.821
+            },
+            {
+              "period": "2026-02",
+              "value": 13.629
+            },
+            {
+              "period": "2026-03",
+              "value": 12.445
+            },
+            {
+              "period": "2026-04",
+              "value": 11.048
+            },
+            {
+              "period": "2026-05",
+              "value": 11.751
+            },
+            {
+              "period": "2026-06",
+              "value": 15.119
+            },
+            {
+              "period": "2026-07",
+              "value": 21.129
+            },
+            {
+              "period": "2026-08",
+              "value": 21.882
+            },
+            {
+              "period": "2026-09",
+              "value": 16.334
+            }
+          ]
+        },
+        {
+          "code": "CHN",
+          "id": "CN",
+          "label": "중국",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 467.1,
+              "p50": 497.882,
+              "p90": 551.817,
+              "mae": 26.715,
+              "sample": 92,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.6,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 433.108,
+              "p50": 464.063,
+              "p90": 518.122,
+              "mae": 26.922,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.507,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 456.994,
+              "p50": 488.042,
+              "p90": 542.331,
+              "mae": 27.208,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.489,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-11",
+              "value": 452.768
+            },
+            {
+              "period": "2025-12",
+              "value": 533.527
+            },
+            {
+              "period": "2026-01",
+              "value": 497.882
+            },
+            {
+              "period": "2026-02",
+              "value": 464.063
+            },
+            {
+              "period": "2026-03",
+              "value": 488.042
+            },
+            {
+              "period": "2026-04",
+              "value": 421.864
+            },
+            {
+              "period": "2026-05",
+              "value": 431.212
+            },
+            {
+              "period": "2026-06",
+              "value": 455.007
+            },
+            {
+              "period": "2026-07",
+              "value": 530.166
+            },
+            {
+              "period": "2026-08",
+              "value": 545.789
+            },
+            {
+              "period": "2026-09",
+              "value": 466.452
+            },
+            {
+              "period": "2026-10",
+              "value": 433.652
+            }
+          ]
+        },
+        {
+          "code": "JPN",
+          "id": "JP",
+          "label": "일본",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "seasonal_mean",
+              "actual_through": "2026-10",
+              "p10": 25.133,
+              "p50": 27.251,
+              "p90": 28.483,
+              "mae": 1.049,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.449,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "seasonal_mean",
+              "actual_through": "2026-10",
+              "p10": 22.636,
+              "p50": 24.754,
+              "p90": 25.986,
+              "mae": 1.049,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.488,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "seasonal_mean",
+              "actual_through": "2026-10",
+              "p10": 19.66,
+              "p50": 21.782,
+              "p90": 23.03,
+              "mae": 1.06,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.595,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-11",
+              "value": 19.315
+            },
+            {
+              "period": "2025-12",
+              "value": 25.595
+            },
+            {
+              "period": "2026-01",
+              "value": 26.866
+            },
+            {
+              "period": "2026-02",
+              "value": 24.615
+            },
+            {
+              "period": "2026-03",
+              "value": 22.425
+            },
+            {
+              "period": "2026-04",
+              "value": 15.638
+            },
+            {
+              "period": "2026-05",
+              "value": 14.868
+            },
+            {
+              "period": "2026-06",
+              "value": 18.23
+            },
+            {
+              "period": "2026-07",
+              "value": 25.531
+            },
+            {
+              "period": "2026-08",
+              "value": 27.171
+            },
+            {
+              "period": "2026-09",
+              "value": 24.545
+            },
+            {
+              "period": "2026-10",
+              "value": 20.138
+            }
+          ]
+        },
+        {
+          "code": "TWN",
+          "id": "TW",
+          "label": "대만",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 5.839,
+              "p50": 7.069,
+              "p90": 7.627,
+              "mae": 0.686,
+              "sample": 92,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.613,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 4.789,
+              "p50": 6.022,
+              "p90": 6.582,
+              "mae": 0.688,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.295,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 5.964,
+              "p50": 7.202,
+              "p90": 7.766,
+              "mae": 0.693,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.606,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-11",
+              "value": 6.672
+            },
+            {
+              "period": "2025-12",
+              "value": 7.532
+            },
+            {
+              "period": "2026-01",
+              "value": 7.069
+            },
+            {
+              "period": "2026-02",
+              "value": 6.022
+            },
+            {
+              "period": "2026-03",
+              "value": 7.202
+            },
+            {
+              "period": "2026-04",
+              "value": 7.964
+            },
+            {
+              "period": "2026-05",
+              "value": 8.98
+            },
+            {
+              "period": "2026-06",
+              "value": 9.135
+            },
+            {
+              "period": "2026-07",
+              "value": 9.632
+            },
+            {
+              "period": "2026-08",
+              "value": 9.04
+            },
+            {
+              "period": "2026-09",
+              "value": 7.597
+            },
+            {
+              "period": "2026-10",
+              "value": 8.632
+            }
+          ]
+        },
+        {
+          "code": "IND",
+          "id": "IN",
+          "label": "인도",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 108.057,
+              "p50": 114.247,
+              "p90": 128.55,
+              "mae": 8.282,
+              "sample": 81,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.703,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 99.23,
+              "p50": 105.42,
+              "p90": 119.723,
+              "mae": 8.282,
+              "sample": 81,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.557,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 112.27,
+              "p50": 118.46,
+              "p90": 132.763,
+              "mae": 8.282,
+              "sample": 81,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.342,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-10",
+              "value": 96.168
+            },
+            {
+              "period": "2025-11",
+              "value": 96.12
+            },
+            {
+              "period": "2025-12",
+              "value": 111.374
+            },
+            {
+              "period": "2026-01",
+              "value": 114.247
+            },
+            {
+              "period": "2026-02",
+              "value": 105.42
+            },
+            {
+              "period": "2026-03",
+              "value": 118.46
+            },
+            {
+              "period": "2026-04",
+              "value": 118.77
+            },
+            {
+              "period": "2026-05",
+              "value": 121.884
+            },
+            {
+              "period": "2026-06",
+              "value": 120.202
+            },
+            {
+              "period": "2026-07",
+              "value": 117.181
+            },
+            {
+              "period": "2026-08",
+              "value": 114.849
+            },
+            {
+              "period": "2026-09",
+              "value": 114.025
+            }
+          ]
+        },
+        {
+          "code": "VNM",
+          "id": "VN",
+          "label": "베트남",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 11.575,
+              "p50": 13.387,
+              "p90": 17.568,
+              "mae": 1.824,
+              "sample": 82,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.942,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 9.355,
+              "p50": 11.167,
+              "p90": 15.348,
+              "mae": 1.824,
+              "sample": 82,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.646,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 14.28,
+              "p50": 16.092,
+              "p90": 20.273,
+              "mae": 1.824,
+              "sample": 82,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.823,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-11",
+              "value": 8.78
+            },
+            {
+              "period": "2025-12",
+              "value": 12.378
+            },
+            {
+              "period": "2026-01",
+              "value": 13.387
+            },
+            {
+              "period": "2026-02",
+              "value": 11.167
+            },
+            {
+              "period": "2026-03",
+              "value": 16.092
+            },
+            {
+              "period": "2026-04",
+              "value": 17.864
+            },
+            {
+              "period": "2026-05",
+              "value": 17.702
+            },
+            {
+              "period": "2026-06",
+              "value": 17.401
+            },
+            {
+              "period": "2026-07",
+              "value": 13.124
+            },
+            {
+              "period": "2026-08",
+              "value": 12.738
+            },
+            {
+              "period": "2026-09",
+              "value": 13.431
+            },
+            {
+              "period": "2026-10",
+              "value": 15.199
+            }
+          ]
+        },
+        {
+          "code": "USA",
+          "id": "US",
+          "label": "미국",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 52.14,
+              "p50": 72.503,
+              "p90": 83.63,
+              "mae": 11.05,
+              "sample": 92,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.211,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 35.372,
+              "p50": 55.859,
+              "p90": 67.032,
+              "mae": 11.147,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": -0.049,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 23.585,
+              "p50": 44.132,
+              "p90": 55.371,
+              "mae": 11.121,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.017,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-11",
+              "value": 54.49
+            },
+            {
+              "period": "2025-12",
+              "value": 66.871
+            },
+            {
+              "period": "2026-01",
+              "value": 72.503
+            },
+            {
+              "period": "2026-02",
+              "value": 55.859
+            },
+            {
+              "period": "2026-03",
+              "value": 44.132
+            },
+            {
+              "period": "2026-04",
+              "value": 39.777
+            },
+            {
+              "period": "2026-05",
+              "value": 45.119
+            },
+            {
+              "period": "2026-06",
+              "value": 56.29
+            },
+            {
+              "period": "2026-07",
+              "value": 75.785
+            },
+            {
+              "period": "2026-08",
+              "value": 70.937
+            },
+            {
+              "period": "2026-09",
+              "value": 64.285
+            },
+            {
+              "period": "2026-10",
+              "value": 51.251
+            }
+          ]
+        },
+        {
+          "code": "DEU",
+          "id": "DE",
+          "label": "독일",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-11",
+              "p10": 4.781,
+              "p50": 11.045,
+              "p90": 13.68,
+              "mae": 2.727,
+              "sample": 93,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.81,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-11",
+              "p10": 3.501,
+              "p50": 9.616,
+              "p90": 12.27,
+              "mae": 2.666,
+              "sample": 92,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.115,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-11",
+              "p10": 3.712,
+              "p50": 9.878,
+              "p90": 12.551,
+              "mae": 2.67,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.751,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-12",
+              "value": 7.938
+            },
+            {
+              "period": "2026-01",
+              "value": 11.045
+            },
+            {
+              "period": "2026-02",
+              "value": 9.616
+            },
+            {
+              "period": "2026-03",
+              "value": 9.878
+            },
+            {
+              "period": "2026-04",
+              "value": 6.508
+            },
+            {
+              "period": "2026-05",
+              "value": 6.504
+            },
+            {
+              "period": "2026-06",
+              "value": 5.915
+            },
+            {
+              "period": "2026-07",
+              "value": 6.797
+            },
+            {
+              "period": "2026-08",
+              "value": 6.858
+            },
+            {
+              "period": "2026-09",
+              "value": 8.397
+            },
+            {
+              "period": "2026-10",
+              "value": 9.289
+            },
+            {
+              "period": "2026-11",
+              "value": 10.706
+            }
+          ]
+        },
+        {
+          "code": "GBR",
+          "id": "GB",
+          "label": "영국",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "air",
+              "actual_through": "2026-10",
+              "p10": 0,
+              "p50": 0,
+              "p90": 0.179,
+              "mae": 0.13,
+              "sample": 64,
+              "weather_delta": -0.158,
+              "temperature_anomaly_c": 1.013,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 0,
+              "p50": 0.0,
+              "p90": 0.175,
+              "mae": 0.201,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.57,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 0,
+              "p50": 0.0,
+              "p90": 0.175,
+              "mae": 0.201,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.35,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-11",
+              "value": 0.0
+            },
+            {
+              "period": "2025-12",
+              "value": 0.0
+            },
+            {
+              "period": "2026-01",
+              "value": 0.0
+            },
+            {
+              "period": "2026-02",
+              "value": 0.0
+            },
+            {
+              "period": "2026-03",
+              "value": 0.0
+            },
+            {
+              "period": "2026-04",
+              "value": 0.0
+            },
+            {
+              "period": "2026-05",
+              "value": 0.0
+            },
+            {
+              "period": "2026-06",
+              "value": 0.0
+            },
+            {
+              "period": "2026-07",
+              "value": 0.0
+            },
+            {
+              "period": "2026-08",
+              "value": 0.0
+            },
+            {
+              "period": "2026-09",
+              "value": 0.0
+            },
+            {
+              "period": "2026-10",
+              "value": 0.0
+            }
+          ]
+        },
+        {
+          "code": "FRA",
+          "id": "FR",
+          "label": "프랑스",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-11",
+              "p10": 0.053,
+              "p50": 0.38,
+              "p90": 0.593,
+              "mae": 0.159,
+              "sample": 93,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.605,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-11",
+              "p10": 0,
+              "p50": 0.0,
+              "p90": 0.214,
+              "mae": 0.151,
+              "sample": 92,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.273,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-11",
+              "p10": 0,
+              "p50": 0.0,
+              "p90": 0.214,
+              "mae": 0.15,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.819,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-12",
+              "value": 0.338
+            },
+            {
+              "period": "2026-01",
+              "value": 0.38
+            },
+            {
+              "period": "2026-02",
+              "value": 0.0
+            },
+            {
+              "period": "2026-03",
+              "value": 0.0
+            },
+            {
+              "period": "2026-04",
+              "value": 0.0
+            },
+            {
+              "period": "2026-05",
+              "value": 0.0
+            },
+            {
+              "period": "2026-06",
+              "value": 0.0
+            },
+            {
+              "period": "2026-07",
+              "value": 0.0
+            },
+            {
+              "period": "2026-08",
+              "value": 0.0
+            },
+            {
+              "period": "2026-09",
+              "value": 0.0
+            },
+            {
+              "period": "2026-10",
+              "value": 0.0
+            },
+            {
+              "period": "2026-11",
+              "value": 0.312
+            }
+          ]
+        },
+        {
+          "code": "ITA",
+          "id": "IT",
+          "label": "이탈리아",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-11",
+              "p10": 0,
+              "p50": 0.166,
+              "p90": 0.707,
+              "mae": 0.473,
+              "sample": 93,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.728,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-11",
+              "p10": 0,
+              "p50": 0.217,
+              "p90": 0.766,
+              "mae": 0.464,
+              "sample": 92,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.488,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-11",
+              "p10": 0,
+              "p50": 0.213,
+              "p90": 0.769,
+              "mae": 0.468,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.116,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-12",
+              "value": 0.242
+            },
+            {
+              "period": "2026-01",
+              "value": 0.166
+            },
+            {
+              "period": "2026-02",
+              "value": 0.217
+            },
+            {
+              "period": "2026-03",
+              "value": 0.213
+            },
+            {
+              "period": "2026-04",
+              "value": 0.159
+            },
+            {
+              "period": "2026-05",
+              "value": 0.158
+            },
+            {
+              "period": "2026-06",
+              "value": 0.161
+            },
+            {
+              "period": "2026-07",
+              "value": 0.212
+            },
+            {
+              "period": "2026-08",
+              "value": 0.266
+            },
+            {
+              "period": "2026-09",
+              "value": 0.302
+            },
+            {
+              "period": "2026-10",
+              "value": 0.279
+            },
+            {
+              "period": "2026-11",
+              "value": 0.207
+            }
+          ]
+        },
+        {
+          "code": "ESP",
+          "id": "ES",
+          "label": "스페인",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-11",
+              "p10": 0,
+              "p50": 0.02,
+              "p90": 0.219,
+              "mae": 0.471,
+              "sample": 93,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.377,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-11",
+              "p10": 0,
+              "p50": 0.0,
+              "p90": 0.2,
+              "mae": 0.471,
+              "sample": 92,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.243,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-11",
+              "p10": 0,
+              "p50": 0.013,
+              "p90": 0.214,
+              "mae": 0.469,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.81,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-12",
+              "value": 0.046
+            },
+            {
+              "period": "2026-01",
+              "value": 0.02
+            },
+            {
+              "period": "2026-02",
+              "value": 0.0
+            },
+            {
+              "period": "2026-03",
+              "value": 0.013
+            },
+            {
+              "period": "2026-04",
+              "value": 0.0
+            },
+            {
+              "period": "2026-05",
+              "value": 0.081
+            },
+            {
+              "period": "2026-06",
+              "value": 0.013
+            },
+            {
+              "period": "2026-07",
+              "value": 0.021
+            },
+            {
+              "period": "2026-08",
+              "value": 0.014
+            },
+            {
+              "period": "2026-09",
+              "value": 0.059
+            },
+            {
+              "period": "2026-10",
+              "value": 0.081
+            },
+            {
+              "period": "2026-11",
+              "value": 0.057
+            }
+          ]
+        },
+        {
+          "code": "NLD",
+          "id": "NL",
+          "label": "네덜란드",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-11",
+              "p10": 0.097,
+              "p50": 1.242,
+              "p90": 1.943,
+              "mae": 0.577,
+              "sample": 93,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.456,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-11",
+              "p10": 0.018,
+              "p50": 1.164,
+              "p90": 1.867,
+              "mae": 0.577,
+              "sample": 92,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.906,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-11",
+              "p10": 0,
+              "p50": 0.953,
+              "p90": 1.659,
+              "mae": 0.577,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.695,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-12",
+              "value": 0.511
+            },
+            {
+              "period": "2026-01",
+              "value": 1.242
+            },
+            {
+              "period": "2026-02",
+              "value": 1.164
+            },
+            {
+              "period": "2026-03",
+              "value": 0.953
+            },
+            {
+              "period": "2026-04",
+              "value": 0.621
+            },
+            {
+              "period": "2026-05",
+              "value": 0.494
+            },
+            {
+              "period": "2026-06",
+              "value": 0.662
+            },
+            {
+              "period": "2026-07",
+              "value": 1.133
+            },
+            {
+              "period": "2026-08",
+              "value": 1.298
+            },
+            {
+              "period": "2026-09",
+              "value": 1.366
+            },
+            {
+              "period": "2026-10",
+              "value": 1.483
+            },
+            {
+              "period": "2026-11",
+              "value": 1.728
+            }
+          ]
+        },
+        {
+          "code": "TUR",
+          "id": "TR",
+          "label": "튀르키예",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "seasonal_mean",
+              "actual_through": "2026-10",
+              "p10": 9.496,
+              "p50": 10.75,
+              "p90": 12.006,
+              "mae": 0.781,
+              "sample": 92,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.179,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "seasonal_mean",
+              "actual_through": "2026-10",
+              "p10": 8.402,
+              "p50": 9.657,
+              "p90": 10.917,
+              "mae": 0.789,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.424,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "seasonal_mean",
+              "actual_through": "2026-10",
+              "p10": 7.85,
+              "p50": 9.106,
+              "p90": 10.37,
+              "mae": 0.791,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.127,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-11",
+              "value": 10.788
+            },
+            {
+              "period": "2025-12",
+              "value": 11.421
+            },
+            {
+              "period": "2026-01",
+              "value": 10.967
+            },
+            {
+              "period": "2026-02",
+              "value": 9.036
+            },
+            {
+              "period": "2026-03",
+              "value": 7.984
+            },
+            {
+              "period": "2026-04",
+              "value": 5.756
+            },
+            {
+              "period": "2026-05",
+              "value": 4.39
+            },
+            {
+              "period": "2026-06",
+              "value": 6.691
+            },
+            {
+              "period": "2026-07",
+              "value": 10.84
+            },
+            {
+              "period": "2026-08",
+              "value": 11.371
+            },
+            {
+              "period": "2026-09",
+              "value": 10.231
+            },
+            {
+              "period": "2026-10",
+              "value": 9.592
+            }
+          ]
+        }
+      ],
+      "excluded": [
+        {
+          "id": "ID",
+          "label": "인도네시아",
+          "reason": "공개 월간 자료 없음"
+        }
+      ],
+      "forecast": [
+        {
+          "period": "2027-01",
+          "p10": 743.652,
+          "p50": 771.916,
+          "p90": 814.092,
+          "mae": 24.267,
+          "sample": 63,
+          "weather_markets": 1,
+          "weather_delta": -0.158
+        },
+        {
+          "period": "2027-02",
+          "p10": 664.807,
+          "p50": 701.102,
+          "p90": 758.021,
+          "mae": 31.243,
+          "sample": 81,
+          "weather_markets": 0,
+          "weather_delta": null
+        },
+        {
+          "period": "2027-03",
+          "p10": 691.104,
+          "p50": 727.399,
+          "p90": 784.318,
+          "mae": 31.243,
+          "sample": 81,
+          "weather_markets": 0,
+          "weather_delta": null
+        }
+      ],
+      "actuals": [
+        {
+          "period": "2025-10",
+          "value": 686.557
+        },
+        {
+          "period": "2025-11",
+          "value": 673.779
+        },
+        {
+          "period": "2025-12",
+          "value": 795.058
+        },
+        {
+          "period": "2026-01",
+          "value": 772.595
+        },
+        {
+          "period": "2026-02",
+          "value": 700.808
+        },
+        {
+          "period": "2026-03",
+          "value": 727.839
+        },
+        {
+          "period": "2026-04",
+          "value": 645.969
+        },
+        {
+          "period": "2026-05",
+          "value": 663.143
+        },
+        {
+          "period": "2026-06",
+          "value": 704.826
+        },
+        {
+          "period": "2026-07",
+          "value": 811.551
+        },
+        {
+          "period": "2026-08",
+          "value": 822.213
+        },
+        {
+          "period": "2026-09",
+          "value": 727.024
+        }
+      ],
+      "coverage": {
+        "percent": 84.5,
+        "from": "2025-10",
+        "through": "2026-09"
+      }
+    },
+    "gas_power": {
+      "label": "가스 발전량",
+      "unit": "TWh",
+      "source": "https://ember-energy.org/data/monthly-electricity-data/",
+      "countries": [
+        {
+          "code": "KOR",
+          "id": "KR",
+          "label": "한국",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "seasonal_mean",
+              "actual_through": "2026-09",
+              "p10": 15.639,
+              "p50": 17.022,
+              "p90": 19.438,
+              "mae": 1.255,
+              "sample": 81,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.658,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "seasonal_mean",
+              "actual_through": "2026-09",
+              "p10": 13.426,
+              "p50": 14.809,
+              "p90": 17.224,
+              "mae": 1.255,
+              "sample": 81,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.407,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "seasonal_mean",
+              "actual_through": "2026-09",
+              "p10": 14.276,
+              "p50": 15.66,
+              "p90": 18.075,
+              "mae": 1.255,
+              "sample": 81,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.5,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-10",
+              "value": 12.953
+            },
+            {
+              "period": "2025-11",
+              "value": 13.984
+            },
+            {
+              "period": "2025-12",
+              "value": 14.276
+            },
+            {
+              "period": "2026-01",
+              "value": 18.092
+            },
+            {
+              "period": "2026-02",
+              "value": 14.912
+            },
+            {
+              "period": "2026-03",
+              "value": 16.186
+            },
+            {
+              "period": "2026-04",
+              "value": 13.456
+            },
+            {
+              "period": "2026-05",
+              "value": 12.57
+            },
+            {
+              "period": "2026-06",
+              "value": 11.841
+            },
+            {
+              "period": "2026-07",
+              "value": 13.696
+            },
+            {
+              "period": "2026-08",
+              "value": 13.248
+            },
+            {
+              "period": "2026-09",
+              "value": 10.034
+            }
+          ]
+        },
+        {
+          "code": "CHN",
+          "id": "CN",
+          "label": "중국",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 25.671,
+              "p50": 27.805,
+              "p90": 32.391,
+              "mae": 2.418,
+              "sample": 92,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.6,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "air_sst",
+              "actual_through": "2026-10",
+              "p10": 23.31,
+              "p50": 24.954,
+              "p90": 29.097,
+              "mae": 2.171,
+              "sample": 62,
+              "weather_delta": 0.617,
+              "temperature_anomaly_c": 1.507,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 22.717,
+              "p50": 24.875,
+              "p90": 29.483,
+              "mae": 2.457,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.489,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-11",
+              "value": 24.689
+            },
+            {
+              "period": "2025-12",
+              "value": 29.746
+            },
+            {
+              "period": "2026-01",
+              "value": 27.805
+            },
+            {
+              "period": "2026-02",
+              "value": 25.912
+            },
+            {
+              "period": "2026-03",
+              "value": 24.875
+            },
+            {
+              "period": "2026-04",
+              "value": 22.54
+            },
+            {
+              "period": "2026-05",
+              "value": 22.17
+            },
+            {
+              "period": "2026-06",
+              "value": 24.504
+            },
+            {
+              "period": "2026-07",
+              "value": 35.129
+            },
+            {
+              "period": "2026-08",
+              "value": 36.926
+            },
+            {
+              "period": "2026-09",
+              "value": 28.757
+            },
+            {
+              "period": "2026-10",
+              "value": 25.981
+            }
+          ]
+        },
+        {
+          "code": "JPN",
+          "id": "JP",
+          "label": "일본",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 25.725,
+              "p50": 30.431,
+              "p90": 32.112,
+              "mae": 2.287,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.449,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 20.053,
+              "p50": 24.759,
+              "p90": 26.44,
+              "mae": 2.287,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.488,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 17.564,
+              "p50": 22.272,
+              "p90": 23.982,
+              "mae": 2.306,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.595,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-11",
+              "value": 22.684
+            },
+            {
+              "period": "2025-12",
+              "value": 25.635
+            },
+            {
+              "period": "2026-01",
+              "value": 30.431
+            },
+            {
+              "period": "2026-02",
+              "value": 24.759
+            },
+            {
+              "period": "2026-03",
+              "value": 22.272
+            },
+            {
+              "period": "2026-04",
+              "value": 16.781
+            },
+            {
+              "period": "2026-05",
+              "value": 16.968
+            },
+            {
+              "period": "2026-06",
+              "value": 18.069
+            },
+            {
+              "period": "2026-07",
+              "value": 23.024
+            },
+            {
+              "period": "2026-08",
+              "value": 23.594
+            },
+            {
+              "period": "2026-09",
+              "value": 19.024
+            },
+            {
+              "period": "2026-10",
+              "value": 19.506
+            }
+          ]
+        },
+        {
+          "code": "TWN",
+          "id": "TW",
+          "label": "대만",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 10.775,
+              "p50": 11.355,
+              "p90": 12.94,
+              "mae": 0.873,
+              "sample": 92,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.613,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 9.627,
+              "p50": 10.139,
+              "p90": 11.725,
+              "mae": 0.871,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.295,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 10.98,
+              "p50": 11.5,
+              "p90": 13.086,
+              "mae": 0.879,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.606,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-11",
+              "value": 11.581
+            },
+            {
+              "period": "2025-12",
+              "value": 10.824
+            },
+            {
+              "period": "2026-01",
+              "value": 11.355
+            },
+            {
+              "period": "2026-02",
+              "value": 10.139
+            },
+            {
+              "period": "2026-03",
+              "value": 11.5
+            },
+            {
+              "period": "2026-04",
+              "value": 12.008
+            },
+            {
+              "period": "2026-05",
+              "value": 12.414
+            },
+            {
+              "period": "2026-06",
+              "value": 12.764
+            },
+            {
+              "period": "2026-07",
+              "value": 13.987
+            },
+            {
+              "period": "2026-08",
+              "value": 14.66
+            },
+            {
+              "period": "2026-09",
+              "value": 13.61
+            },
+            {
+              "period": "2026-10",
+              "value": 12.37
+            }
+          ]
+        },
+        {
+          "code": "IND",
+          "id": "IN",
+          "label": "인도",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 0.309,
+              "p50": 1.803,
+              "p90": 2.556,
+              "mae": 0.794,
+              "sample": 81,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.703,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 0.193,
+              "p50": 1.687,
+              "p90": 2.44,
+              "mae": 0.794,
+              "sample": 81,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.557,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 0.081,
+              "p50": 1.575,
+              "p90": 2.328,
+              "mae": 0.794,
+              "sample": 81,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.342,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-10",
+              "value": 1.454
+            },
+            {
+              "period": "2025-11",
+              "value": 1.701
+            },
+            {
+              "period": "2025-12",
+              "value": 1.979
+            },
+            {
+              "period": "2026-01",
+              "value": 1.803
+            },
+            {
+              "period": "2026-02",
+              "value": 1.687
+            },
+            {
+              "period": "2026-03",
+              "value": 1.575
+            },
+            {
+              "period": "2026-04",
+              "value": 2.165
+            },
+            {
+              "period": "2026-05",
+              "value": 2.181
+            },
+            {
+              "period": "2026-06",
+              "value": 2.254
+            },
+            {
+              "period": "2026-07",
+              "value": 2.137
+            },
+            {
+              "period": "2026-08",
+              "value": 1.981
+            },
+            {
+              "period": "2026-09",
+              "value": 3.937
+            }
+          ]
+        },
+        {
+          "code": "VNM",
+          "id": "VN",
+          "label": "베트남",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 1.025,
+              "p50": 1.919,
+              "p90": 2.646,
+              "mae": 0.616,
+              "sample": 82,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.942,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 0.491,
+              "p50": 1.385,
+              "p90": 2.112,
+              "mae": 0.616,
+              "sample": 82,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.646,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 1.207,
+              "p50": 2.101,
+              "p90": 2.828,
+              "mae": 0.616,
+              "sample": 82,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.823,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-11",
+              "value": 1.905
+            },
+            {
+              "period": "2025-12",
+              "value": 1.775
+            },
+            {
+              "period": "2026-01",
+              "value": 1.919
+            },
+            {
+              "period": "2026-02",
+              "value": 1.385
+            },
+            {
+              "period": "2026-03",
+              "value": 2.101
+            },
+            {
+              "period": "2026-04",
+              "value": 2.826
+            },
+            {
+              "period": "2026-05",
+              "value": 2.56
+            },
+            {
+              "period": "2026-06",
+              "value": 2.94
+            },
+            {
+              "period": "2026-07",
+              "value": 2.503
+            },
+            {
+              "period": "2026-08",
+              "value": 2.105
+            },
+            {
+              "period": "2026-09",
+              "value": 2.177
+            },
+            {
+              "period": "2026-10",
+              "value": 2.799
+            }
+          ]
+        },
+        {
+          "code": "USA",
+          "id": "US",
+          "label": "미국",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 144.817,
+              "p50": 151.63,
+              "p90": 165.854,
+              "mae": 7.466,
+              "sample": 92,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.211,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 125.199,
+              "p50": 132.089,
+              "p90": 146.416,
+              "mae": 7.446,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": -0.049,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 120.349,
+              "p50": 127.375,
+              "p90": 141.72,
+              "mae": 7.465,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.017,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-11",
+              "value": 131.565
+            },
+            {
+              "period": "2025-12",
+              "value": 148.027
+            },
+            {
+              "period": "2026-01",
+              "value": 151.63
+            },
+            {
+              "period": "2026-02",
+              "value": 132.089
+            },
+            {
+              "period": "2026-03",
+              "value": 127.375
+            },
+            {
+              "period": "2026-04",
+              "value": 124.449
+            },
+            {
+              "period": "2026-05",
+              "value": 137.271
+            },
+            {
+              "period": "2026-06",
+              "value": 163.237
+            },
+            {
+              "period": "2026-07",
+              "value": 205.294
+            },
+            {
+              "period": "2026-08",
+              "value": 209.843
+            },
+            {
+              "period": "2026-09",
+              "value": 176.757
+            },
+            {
+              "period": "2026-10",
+              "value": 148.781
+            }
+          ]
+        },
+        {
+          "code": "DEU",
+          "id": "DE",
+          "label": "독일",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-11",
+              "p10": 10.009,
+              "p50": 11.265,
+              "p90": 13.092,
+              "mae": 0.996,
+              "sample": 93,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.81,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-11",
+              "p10": 8.286,
+              "p50": 9.518,
+              "p90": 11.35,
+              "mae": 0.99,
+              "sample": 92,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.115,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-11",
+              "p10": 5.476,
+              "p50": 6.725,
+              "p90": 8.562,
+              "mae": 0.981,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.751,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-12",
+              "value": 8.739
+            },
+            {
+              "period": "2026-01",
+              "value": 11.265
+            },
+            {
+              "period": "2026-02",
+              "value": 9.518
+            },
+            {
+              "period": "2026-03",
+              "value": 6.725
+            },
+            {
+              "period": "2026-04",
+              "value": 5.868
+            },
+            {
+              "period": "2026-05",
+              "value": 5.089
+            },
+            {
+              "period": "2026-06",
+              "value": 4.699
+            },
+            {
+              "period": "2026-07",
+              "value": 4.242
+            },
+            {
+              "period": "2026-08",
+              "value": 4.661
+            },
+            {
+              "period": "2026-09",
+              "value": 5.519
+            },
+            {
+              "period": "2026-10",
+              "value": 8.209
+            },
+            {
+              "period": "2026-11",
+              "value": 14.454
+            }
+          ]
+        },
+        {
+          "code": "GBR",
+          "id": "GB",
+          "label": "영국",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "seasonal_mean",
+              "actual_through": "2026-10",
+              "p10": 7.966,
+              "p50": 11.281,
+              "p90": 12.325,
+              "mae": 1.536,
+              "sample": 92,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.013,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "seasonal_mean",
+              "actual_through": "2026-10",
+              "p10": 5.126,
+              "p50": 8.45,
+              "p90": 9.495,
+              "mae": 1.538,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.57,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "seasonal_mean",
+              "actual_through": "2026-10",
+              "p10": 4.24,
+              "p50": 7.566,
+              "p90": 8.614,
+              "mae": 1.551,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.35,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-11",
+              "value": 8.298
+            },
+            {
+              "period": "2025-12",
+              "value": 7.867
+            },
+            {
+              "period": "2026-01",
+              "value": 10.394
+            },
+            {
+              "period": "2026-02",
+              "value": 8.682
+            },
+            {
+              "period": "2026-03",
+              "value": 6.803
+            },
+            {
+              "period": "2026-04",
+              "value": 4.561
+            },
+            {
+              "period": "2026-05",
+              "value": 6.16
+            },
+            {
+              "period": "2026-06",
+              "value": 7.104
+            },
+            {
+              "period": "2026-07",
+              "value": 6.109
+            },
+            {
+              "period": "2026-08",
+              "value": 5.948
+            },
+            {
+              "period": "2026-09",
+              "value": 5.584
+            },
+            {
+              "period": "2026-10",
+              "value": 6.363
+            }
+          ]
+        },
+        {
+          "code": "FRA",
+          "id": "FR",
+          "label": "프랑스",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-11",
+              "p10": 2.421,
+              "p50": 3.791,
+              "p90": 4.869,
+              "mae": 0.788,
+              "sample": 93,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.605,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-11",
+              "p10": 0,
+              "p50": 1.364,
+              "p90": 2.448,
+              "mae": 0.789,
+              "sample": 92,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.273,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-11",
+              "p10": 0,
+              "p50": 1.302,
+              "p90": 2.326,
+              "mae": 0.785,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.819,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-12",
+              "value": 2.363
+            },
+            {
+              "period": "2026-01",
+              "value": 3.791
+            },
+            {
+              "period": "2026-02",
+              "value": 1.364
+            },
+            {
+              "period": "2026-03",
+              "value": 1.302
+            },
+            {
+              "period": "2026-04",
+              "value": 0.528
+            },
+            {
+              "period": "2026-05",
+              "value": 0.345
+            },
+            {
+              "period": "2026-06",
+              "value": 0.946
+            },
+            {
+              "period": "2026-07",
+              "value": 1.216
+            },
+            {
+              "period": "2026-08",
+              "value": 1.519
+            },
+            {
+              "period": "2026-09",
+              "value": 1.147
+            },
+            {
+              "period": "2026-10",
+              "value": 1.702
+            },
+            {
+              "period": "2026-11",
+              "value": 3.253
+            }
+          ]
+        },
+        {
+          "code": "ITA",
+          "id": "IT",
+          "label": "이탈리아",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "seasonal_mean",
+              "actual_through": "2026-11",
+              "p10": 9.675,
+              "p50": 12.183,
+              "p90": 13.814,
+              "mae": 1.35,
+              "sample": 93,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.728,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "seasonal_mean",
+              "actual_through": "2026-11",
+              "p10": 7.788,
+              "p50": 10.295,
+              "p90": 11.93,
+              "mae": 1.365,
+              "sample": 92,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.488,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "seasonal_mean",
+              "actual_through": "2026-11",
+              "p10": 6.536,
+              "p50": 9.043,
+              "p90": 10.681,
+              "mae": 1.37,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.116,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-12",
+              "value": 13.79
+            },
+            {
+              "period": "2026-01",
+              "value": 14.655
+            },
+            {
+              "period": "2026-02",
+              "value": 10.425
+            },
+            {
+              "period": "2026-03",
+              "value": 9.339
+            },
+            {
+              "period": "2026-04",
+              "value": 6.592
+            },
+            {
+              "period": "2026-05",
+              "value": 6.748
+            },
+            {
+              "period": "2026-06",
+              "value": 9.149
+            },
+            {
+              "period": "2026-07",
+              "value": 12.357
+            },
+            {
+              "period": "2026-08",
+              "value": 11.414
+            },
+            {
+              "period": "2026-09",
+              "value": 11.303
+            },
+            {
+              "period": "2026-10",
+              "value": 11.037
+            },
+            {
+              "period": "2026-11",
+              "value": 13.494
+            }
+          ]
+        },
+        {
+          "code": "ESP",
+          "id": "ES",
+          "label": "스페인",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "seasonal_mean",
+              "actual_through": "2026-11",
+              "p10": 2.354,
+              "p50": 4.256,
+              "p90": 6.166,
+              "mae": 1.196,
+              "sample": 93,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.377,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "seasonal_mean",
+              "actual_through": "2026-11",
+              "p10": 1.205,
+              "p50": 3.127,
+              "p90": 5.071,
+              "mae": 1.195,
+              "sample": 92,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.243,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "seasonal_mean",
+              "actual_through": "2026-11",
+              "p10": 1.029,
+              "p50": 2.971,
+              "p90": 4.615,
+              "mae": 1.187,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.81,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-12",
+              "value": 5.572
+            },
+            {
+              "period": "2026-01",
+              "value": 4.649
+            },
+            {
+              "period": "2026-02",
+              "value": 2.865
+            },
+            {
+              "period": "2026-03",
+              "value": 3.322
+            },
+            {
+              "period": "2026-04",
+              "value": 3.055
+            },
+            {
+              "period": "2026-05",
+              "value": 3.482
+            },
+            {
+              "period": "2026-06",
+              "value": 4.174
+            },
+            {
+              "period": "2026-07",
+              "value": 5.807
+            },
+            {
+              "period": "2026-08",
+              "value": 5.503
+            },
+            {
+              "period": "2026-09",
+              "value": 5.234
+            },
+            {
+              "period": "2026-10",
+              "value": 5.152
+            },
+            {
+              "period": "2026-11",
+              "value": 4.94
+            }
+          ]
+        },
+        {
+          "code": "NLD",
+          "id": "NL",
+          "label": "네덜란드",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-11",
+              "p10": 5.245,
+              "p50": 6.42,
+              "p90": 7.508,
+              "mae": 0.828,
+              "sample": 93,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.456,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-11",
+              "p10": 3.327,
+              "p50": 4.504,
+              "p90": 5.592,
+              "mae": 0.83,
+              "sample": 92,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.906,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-11",
+              "p10": 1.922,
+              "p50": 3.101,
+              "p90": 4.19,
+              "mae": 0.828,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.695,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-12",
+              "value": 5.454
+            },
+            {
+              "period": "2026-01",
+              "value": 6.42
+            },
+            {
+              "period": "2026-02",
+              "value": 4.504
+            },
+            {
+              "period": "2026-03",
+              "value": 3.101
+            },
+            {
+              "period": "2026-04",
+              "value": 2.95
+            },
+            {
+              "period": "2026-05",
+              "value": 3.468
+            },
+            {
+              "period": "2026-06",
+              "value": 3.237
+            },
+            {
+              "period": "2026-07",
+              "value": 2.94
+            },
+            {
+              "period": "2026-08",
+              "value": 3.411
+            },
+            {
+              "period": "2026-09",
+              "value": 2.924
+            },
+            {
+              "period": "2026-10",
+              "value": 3.374
+            },
+            {
+              "period": "2026-11",
+              "value": 5.618
+            }
+          ]
+        },
+        {
+          "code": "TUR",
+          "id": "TR",
+          "label": "튀르키예",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "air_sst",
+              "actual_through": "2026-10",
+              "p10": 0,
+              "p50": 2.829,
+              "p90": 4.577,
+              "mae": 1.501,
+              "sample": 64,
+              "weather_delta": -3.778,
+              "temperature_anomaly_c": 1.179,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "air_sst",
+              "actual_through": "2026-10",
+              "p10": 0,
+              "p50": 0.811,
+              "p90": 2.246,
+              "mae": 1.39,
+              "sample": 62,
+              "weather_delta": -3.64,
+              "temperature_anomaly_c": 1.424,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "air_sst",
+              "actual_through": "2026-10",
+              "p10": 0,
+              "p50": 1.213,
+              "p90": 2.239,
+              "mae": 1.421,
+              "sample": 60,
+              "weather_delta": -2.783,
+              "temperature_anomaly_c": 1.127,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-11",
+              "value": 6.322
+            },
+            {
+              "period": "2025-12",
+              "value": 8.928
+            },
+            {
+              "period": "2026-01",
+              "value": 8.076
+            },
+            {
+              "period": "2026-02",
+              "value": 2.613
+            },
+            {
+              "period": "2026-03",
+              "value": 2.024
+            },
+            {
+              "period": "2026-04",
+              "value": 2.107
+            },
+            {
+              "period": "2026-05",
+              "value": 2.683
+            },
+            {
+              "period": "2026-06",
+              "value": 2.547
+            },
+            {
+              "period": "2026-07",
+              "value": 3.464
+            },
+            {
+              "period": "2026-08",
+              "value": 4.047
+            },
+            {
+              "period": "2026-09",
+              "value": 2.921
+            },
+            {
+              "period": "2026-10",
+              "value": 3.364
+            }
+          ]
+        }
+      ],
+      "excluded": [
+        {
+          "id": "ID",
+          "label": "인도네시아",
+          "reason": "공개 월간 자료 없음"
+        }
+      ],
+      "forecast": [
+        {
+          "period": "2027-01",
+          "p10": 282.115,
+          "p50": 293.99,
+          "p90": 306.175,
+          "mae": 8.078,
+          "sample": 63,
+          "weather_markets": 1,
+          "weather_delta": -3.778
+        },
+        {
+          "period": "2027-02",
+          "p10": 238.326,
+          "p50": 247.891,
+          "p90": 260.766,
+          "mae": 8.241,
+          "sample": 61,
+          "weather_markets": 2,
+          "weather_delta": -3.023
+        },
+        {
+          "period": "2027-03",
+          "p10": 227.717,
+          "p50": 237.279,
+          "p90": 249.434,
+          "mae": 7.917,
+          "sample": 59,
+          "weather_markets": 1,
+          "weather_delta": -2.783
+        }
+      ],
+      "actuals": [
+        {
+          "period": "2025-10",
+          "value": 266.943
+        },
+        {
+          "period": "2025-11",
+          "value": 254.188
+        },
+        {
+          "period": "2025-12",
+          "value": 284.975
+        },
+        {
+          "period": "2026-01",
+          "value": 302.285
+        },
+        {
+          "period": "2026-02",
+          "value": 250.854
+        },
+        {
+          "period": "2026-03",
+          "value": 238.5
+        },
+        {
+          "period": "2026-04",
+          "value": 219.886
+        },
+        {
+          "period": "2026-05",
+          "value": 234.109
+        },
+        {
+          "period": "2026-06",
+          "value": 267.465
+        },
+        {
+          "period": "2026-07",
+          "value": 331.905
+        },
+        {
+          "period": "2026-08",
+          "value": 338.86
+        },
+        {
+          "period": "2026-09",
+          "value": 288.928
+        }
+      ],
+      "coverage": {
+        "percent": 49.2,
+        "from": "2025-10",
+        "through": "2026-09"
+      }
+    },
+    "lng_import": {
+      "label": "LNG 수입량",
+      "unit": "PJ",
+      "source": "https://www.jodidata.org/gas/database/data-downloads.aspx",
+      "countries": [
+        {
+          "code": "KOR",
+          "id": "KR",
+          "label": "한국",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "seasonal_mean",
+              "actual_through": "2026-08",
+              "p10": 220.581,
+              "p50": 255.939,
+              "p90": 301.105,
+              "mae": 23.526,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.658,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "seasonal_mean",
+              "actual_through": "2026-08",
+              "p10": 176.017,
+              "p50": 210.176,
+              "p90": 255.544,
+              "mae": 23.347,
+              "sample": 89,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.407,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "seasonal_mean",
+              "actual_through": "2026-08",
+              "p10": 200.962,
+              "p50": 235.241,
+              "p90": 280.812,
+              "mae": 23.111,
+              "sample": 88,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.5,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-09",
+              "value": 203.042
+            },
+            {
+              "period": "2025-10",
+              "value": 175.996
+            },
+            {
+              "period": "2025-11",
+              "value": 177.301
+            },
+            {
+              "period": "2025-12",
+              "value": 254.538
+            },
+            {
+              "period": "2026-01",
+              "value": 253.465
+            },
+            {
+              "period": "2026-02",
+              "value": 232.521
+            },
+            {
+              "period": "2026-03",
+              "value": 236.412
+            },
+            {
+              "period": "2026-04",
+              "value": 162.707
+            },
+            {
+              "period": "2026-05",
+              "value": 181.791
+            },
+            {
+              "period": "2026-06",
+              "value": 171.02
+            },
+            {
+              "period": "2026-07",
+              "value": 193.604
+            },
+            {
+              "period": "2026-08",
+              "value": 201.474
+            }
+          ]
+        },
+        {
+          "code": "CHN",
+          "id": "CN",
+          "label": "중국",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-08",
+              "p10": 194.398,
+              "p50": 264.966,
+              "p90": 341.144,
+              "mae": 48.689,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.6,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-08",
+              "p10": 147.206,
+              "p50": 218.208,
+              "p90": 294.519,
+              "mae": 48.697,
+              "sample": 89,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.507,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-08",
+              "p10": 162.142,
+              "p50": 233.577,
+              "p90": 310.022,
+              "mae": 48.477,
+              "sample": 88,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.489,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-09",
+              "value": 337.678
+            },
+            {
+              "period": "2025-10",
+              "value": 341.147
+            },
+            {
+              "period": "2025-11",
+              "value": 410.709
+            },
+            {
+              "period": "2025-12",
+              "value": 437.198
+            },
+            {
+              "period": "2026-01",
+              "value": 264.966
+            },
+            {
+              "period": "2026-02",
+              "value": 218.208
+            },
+            {
+              "period": "2026-03",
+              "value": 233.577
+            },
+            {
+              "period": "2026-04",
+              "value": 209.237
+            },
+            {
+              "period": "2026-05",
+              "value": 287.637
+            },
+            {
+              "period": "2026-06",
+              "value": 336.001
+            },
+            {
+              "period": "2026-07",
+              "value": 325.405
+            },
+            {
+              "period": "2026-08",
+              "value": 305.455
+            }
+          ]
+        },
+        {
+          "code": "JPN",
+          "id": "JP",
+          "label": "일본",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 285.461,
+              "p50": 341.477,
+              "p90": 366.544,
+              "mae": 25.277,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.449,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 262.155,
+              "p50": 318.282,
+              "p90": 343.513,
+              "mae": 25.155,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.488,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 264.76,
+              "p50": 320.999,
+              "p90": 346.394,
+              "mae": 25.426,
+              "sample": 89,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.595,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-10",
+              "value": 316.212
+            },
+            {
+              "period": "2025-11",
+              "value": 258.709
+            },
+            {
+              "period": "2025-12",
+              "value": 357.587
+            },
+            {
+              "period": "2026-01",
+              "value": 341.477
+            },
+            {
+              "period": "2026-02",
+              "value": 318.282
+            },
+            {
+              "period": "2026-03",
+              "value": 320.999
+            },
+            {
+              "period": "2026-04",
+              "value": 233.501
+            },
+            {
+              "period": "2026-05",
+              "value": 216.568
+            },
+            {
+              "period": "2026-06",
+              "value": 258.006
+            },
+            {
+              "period": "2026-07",
+              "value": 274.197
+            },
+            {
+              "period": "2026-08",
+              "value": 272.914
+            },
+            {
+              "period": "2026-09",
+              "value": 261.357
+            }
+          ]
+        },
+        {
+          "code": "TWN",
+          "id": "TW",
+          "label": "대만",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 94.736,
+              "p50": 100.513,
+              "p90": 114.968,
+              "mae": 7.223,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.613,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 83.737,
+              "p50": 89.619,
+              "p90": 104.1,
+              "mae": 7.257,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.295,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 93.727,
+              "p50": 99.244,
+              "p90": 113.752,
+              "mae": 7.169,
+              "sample": 89,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.606,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-10",
+              "value": 113.377
+            },
+            {
+              "period": "2025-11",
+              "value": 104.987
+            },
+            {
+              "period": "2025-12",
+              "value": 105.66
+            },
+            {
+              "period": "2026-01",
+              "value": 100.513
+            },
+            {
+              "period": "2026-02",
+              "value": 89.619
+            },
+            {
+              "period": "2026-03",
+              "value": 99.244
+            },
+            {
+              "period": "2026-04",
+              "value": 103.888
+            },
+            {
+              "period": "2026-05",
+              "value": 104.911
+            },
+            {
+              "period": "2026-06",
+              "value": 109.396
+            },
+            {
+              "period": "2026-07",
+              "value": 119.365
+            },
+            {
+              "period": "2026-08",
+              "value": 121.527
+            },
+            {
+              "period": "2026-09",
+              "value": 108.975
+            }
+          ]
+        },
+        {
+          "code": "USA",
+          "id": "US",
+          "label": "미국",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 8.949,
+              "p50": 12.424,
+              "p90": 13.861,
+              "mae": 1.73,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.211,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 0,
+              "p50": 2.959,
+              "p90": 4.436,
+              "mae": 1.714,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": -0.049,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 0,
+              "p50": 0.316,
+              "p90": 1.832,
+              "mae": 1.73,
+              "sample": 89,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.017,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-10",
+              "value": 0.198
+            },
+            {
+              "period": "2025-11",
+              "value": 0.237
+            },
+            {
+              "period": "2025-12",
+              "value": 7.718
+            },
+            {
+              "period": "2026-01",
+              "value": 12.424
+            },
+            {
+              "period": "2026-02",
+              "value": 2.959
+            },
+            {
+              "period": "2026-03",
+              "value": 0.316
+            },
+            {
+              "period": "2026-04",
+              "value": 0.277
+            },
+            {
+              "period": "2026-05",
+              "value": 0.593
+            },
+            {
+              "period": "2026-06",
+              "value": 0.435
+            },
+            {
+              "period": "2026-07",
+              "value": 0.316
+            },
+            {
+              "period": "2026-08",
+              "value": 0.316
+            },
+            {
+              "period": "2026-09",
+              "value": 0.0
+            }
+          ]
+        },
+        {
+          "code": "DEU",
+          "id": "DE",
+          "label": "독일",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 36.859,
+              "p50": 41.306,
+              "p90": 63.65,
+              "mae": 7.081,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.81,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 28.519,
+              "p50": 32.967,
+              "p90": 55.427,
+              "mae": 7.16,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.115,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 48.297,
+              "p50": 52.746,
+              "p90": 75.321,
+              "mae": 7.24,
+              "sample": 89,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.751,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-10",
+              "value": 30.093
+            },
+            {
+              "period": "2025-11",
+              "value": 37.871
+            },
+            {
+              "period": "2025-12",
+              "value": 46.534
+            },
+            {
+              "period": "2026-01",
+              "value": 41.306
+            },
+            {
+              "period": "2026-02",
+              "value": 32.967
+            },
+            {
+              "period": "2026-03",
+              "value": 52.746
+            },
+            {
+              "period": "2026-04",
+              "value": 36.63
+            },
+            {
+              "period": "2026-05",
+              "value": 41.529
+            },
+            {
+              "period": "2026-06",
+              "value": 35.767
+            },
+            {
+              "period": "2026-07",
+              "value": 25.136
+            },
+            {
+              "period": "2026-08",
+              "value": 36.657
+            },
+            {
+              "period": "2026-09",
+              "value": 28.718
+            }
+          ]
+        },
+        {
+          "code": "GBR",
+          "id": "GB",
+          "label": "영국",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "seasonal_mean",
+              "actual_through": "2026-09",
+              "p10": 57.758,
+              "p50": 88.309,
+              "p90": 133.349,
+              "mae": 24.101,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.013,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "seasonal_mean",
+              "actual_through": "2026-09",
+              "p10": 53.353,
+              "p50": 84.034,
+              "p90": 129.121,
+              "mae": 24.027,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.57,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "seasonal_mean",
+              "actual_through": "2026-09",
+              "p10": 26.244,
+              "p50": 57.055,
+              "p90": 100.923,
+              "mae": 23.754,
+              "sample": 89,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.35,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-10",
+              "value": 39.561
+            },
+            {
+              "period": "2025-11",
+              "value": 66.832
+            },
+            {
+              "period": "2025-12",
+              "value": 66.309
+            },
+            {
+              "period": "2026-01",
+              "value": 99.674
+            },
+            {
+              "period": "2026-02",
+              "value": 113.41
+            },
+            {
+              "period": "2026-03",
+              "value": 67.729
+            },
+            {
+              "period": "2026-04",
+              "value": 19.111
+            },
+            {
+              "period": "2026-05",
+              "value": 14.213
+            },
+            {
+              "period": "2026-06",
+              "value": 10.956
+            },
+            {
+              "period": "2026-07",
+              "value": 7.587
+            },
+            {
+              "period": "2026-08",
+              "value": 3.638
+            },
+            {
+              "period": "2026-09",
+              "value": 15.461
+            }
+          ]
+        },
+        {
+          "code": "FRA",
+          "id": "FR",
+          "label": "프랑스",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "seasonal_mean",
+              "actual_through": "2026-09",
+              "p10": 83.667,
+              "p50": 101.455,
+              "p90": 157.135,
+              "mae": 24.713,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.605,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "seasonal_mean",
+              "actual_through": "2026-09",
+              "p10": 77.946,
+              "p50": 95.742,
+              "p90": 150.926,
+              "mae": 24.273,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.273,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "seasonal_mean",
+              "actual_through": "2026-09",
+              "p10": 100.349,
+              "p50": 118.152,
+              "p90": 171.546,
+              "mae": 23.712,
+              "sample": 89,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.819,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-10",
+              "value": 87.59
+            },
+            {
+              "period": "2025-11",
+              "value": 101.311
+            },
+            {
+              "period": "2025-12",
+              "value": 91.03
+            },
+            {
+              "period": "2026-01",
+              "value": 99.486
+            },
+            {
+              "period": "2026-02",
+              "value": 90.904
+            },
+            {
+              "period": "2026-03",
+              "value": 108.605
+            },
+            {
+              "period": "2026-04",
+              "value": 106.689
+            },
+            {
+              "period": "2026-05",
+              "value": 77.467
+            },
+            {
+              "period": "2026-06",
+              "value": 60.921
+            },
+            {
+              "period": "2026-07",
+              "value": 36.516
+            },
+            {
+              "period": "2026-08",
+              "value": 58.223
+            },
+            {
+              "period": "2026-09",
+              "value": 91.24
+            }
+          ]
+        },
+        {
+          "code": "ITA",
+          "id": "IT",
+          "label": "이탈리아",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "air",
+              "actual_through": "2026-09",
+              "p10": 58.816,
+              "p50": 69.399,
+              "p90": 88.651,
+              "mae": 10.063,
+              "sample": 63,
+              "weather_delta": 10.517,
+              "temperature_anomaly_c": 1.728,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "air",
+              "actual_through": "2026-09",
+              "p10": 54.005,
+              "p50": 63.944,
+              "p90": 83.983,
+              "mae": 10.055,
+              "sample": 61,
+              "weather_delta": 8.149,
+              "temperature_anomaly_c": 1.488,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "air",
+              "actual_through": "2026-09",
+              "p10": 62.92,
+              "p50": 66.423,
+              "p90": 86.933,
+              "mae": 10.017,
+              "sample": 59,
+              "weather_delta": 5.936,
+              "temperature_anomaly_c": 1.116,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-10",
+              "value": 71.273
+            },
+            {
+              "period": "2025-11",
+              "value": 67.682
+            },
+            {
+              "period": "2025-12",
+              "value": 72.791
+            },
+            {
+              "period": "2026-01",
+              "value": 68.253
+            },
+            {
+              "period": "2026-02",
+              "value": 61.566
+            },
+            {
+              "period": "2026-03",
+              "value": 70.35
+            },
+            {
+              "period": "2026-04",
+              "value": 66.88
+            },
+            {
+              "period": "2026-05",
+              "value": 74.825
+            },
+            {
+              "period": "2026-06",
+              "value": 54.733
+            },
+            {
+              "period": "2026-07",
+              "value": 67.216
+            },
+            {
+              "period": "2026-08",
+              "value": 56.374
+            },
+            {
+              "period": "2026-09",
+              "value": 65.306
+            }
+          ]
+        },
+        {
+          "code": "ESP",
+          "id": "ES",
+          "label": "스페인",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "seasonal_mean",
+              "actual_through": "2026-09",
+              "p10": 58.577,
+              "p50": 79.877,
+              "p90": 112.178,
+              "mae": 16.718,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.377,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "seasonal_mean",
+              "actual_through": "2026-09",
+              "p10": 48.787,
+              "p50": 70.264,
+              "p90": 102.619,
+              "mae": 16.741,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.243,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "seasonal_mean",
+              "actual_through": "2026-09",
+              "p10": 65.287,
+              "p50": 86.942,
+              "p90": 119.35,
+              "mae": 16.754,
+              "sample": 89,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.81,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-10",
+              "value": 88.345
+            },
+            {
+              "period": "2025-11",
+              "value": 68.513
+            },
+            {
+              "period": "2025-12",
+              "value": 70.384
+            },
+            {
+              "period": "2026-01",
+              "value": 77.286
+            },
+            {
+              "period": "2026-02",
+              "value": 77.839
+            },
+            {
+              "period": "2026-03",
+              "value": 97.46
+            },
+            {
+              "period": "2026-04",
+              "value": 63.786
+            },
+            {
+              "period": "2026-05",
+              "value": 70.676
+            },
+            {
+              "period": "2026-06",
+              "value": 47.418
+            },
+            {
+              "period": "2026-07",
+              "value": 43.922
+            },
+            {
+              "period": "2026-08",
+              "value": 64.952
+            },
+            {
+              "period": "2026-09",
+              "value": 59.427
+            }
+          ]
+        },
+        {
+          "code": "NLD",
+          "id": "NL",
+          "label": "네덜란드",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 47.792,
+              "p50": 64.066,
+              "p90": 93.907,
+              "mae": 15.575,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.456,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 48.31,
+              "p50": 64.635,
+              "p90": 94.596,
+              "mae": 15.471,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.906,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 57.795,
+              "p50": 74.172,
+              "p90": 104.254,
+              "mae": 15.364,
+              "sample": 89,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.695,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-10",
+              "value": 88.707
+            },
+            {
+              "period": "2025-11",
+              "value": 72.649
+            },
+            {
+              "period": "2025-12",
+              "value": 68.07
+            },
+            {
+              "period": "2026-01",
+              "value": 64.066
+            },
+            {
+              "period": "2026-02",
+              "value": 64.635
+            },
+            {
+              "period": "2026-03",
+              "value": 74.172
+            },
+            {
+              "period": "2026-04",
+              "value": 78.499
+            },
+            {
+              "period": "2026-05",
+              "value": 73.884
+            },
+            {
+              "period": "2026-06",
+              "value": 87.014
+            },
+            {
+              "period": "2026-07",
+              "value": 52.675
+            },
+            {
+              "period": "2026-08",
+              "value": 79.792
+            },
+            {
+              "period": "2026-09",
+              "value": 82.986
+            }
+          ]
+        },
+        {
+          "code": "TUR",
+          "id": "TR",
+          "label": "튀르키예",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "seasonal_mean",
+              "actual_through": "2026-09",
+              "p10": 95.402,
+              "p50": 109.771,
+              "p90": 139.171,
+              "mae": 13.68,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.179,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "seasonal_mean",
+              "actual_through": "2026-09",
+              "p10": 83.432,
+              "p50": 97.84,
+              "p90": 127.661,
+              "mae": 13.686,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.424,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "seasonal_mean",
+              "actual_through": "2026-09",
+              "p10": 59.07,
+              "p50": 73.518,
+              "p90": 103.759,
+              "mae": 13.759,
+              "sample": 89,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.127,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-10",
+              "value": 25.258
+            },
+            {
+              "period": "2025-11",
+              "value": 73.101
+            },
+            {
+              "period": "2025-12",
+              "value": 137.012
+            },
+            {
+              "period": "2026-01",
+              "value": 147.556
+            },
+            {
+              "period": "2026-02",
+              "value": 112.57
+            },
+            {
+              "period": "2026-03",
+              "value": 73.327
+            },
+            {
+              "period": "2026-04",
+              "value": 31.404
+            },
+            {
+              "period": "2026-05",
+              "value": 14.842
+            },
+            {
+              "period": "2026-06",
+              "value": 10.809
+            },
+            {
+              "period": "2026-07",
+              "value": 7.433
+            },
+            {
+              "period": "2026-08",
+              "value": 14.7
+            },
+            {
+              "period": "2026-09",
+              "value": 7.285
+            }
+          ]
+        }
+      ],
+      "excluded": [
+        {
+          "id": "IN",
+          "label": "인도",
+          "reason": "최신 자료 또는 학습 이력 부족",
+          "actual_through": "2026-03"
+        },
+        {
+          "id": "ID",
+          "label": "인도네시아",
+          "reason": "최신 자료 또는 학습 이력 부족",
+          "actual_through": "2023-05"
+        },
+        {
+          "id": "VN",
+          "label": "베트남",
+          "reason": "최신 자료 또는 학습 이력 부족",
+          "actual_through": "2023-02"
+        }
+      ],
+      "forecast": [
+        {
+          "period": "2027-01",
+          "p10": 1430.534,
+          "p50": 1529.502,
+          "p90": 1649.834,
+          "mae": 72.939,
+          "sample": 62,
+          "weather_markets": 1,
+          "weather_delta": 10.517
+        },
+        {
+          "period": "2027-02",
+          "p10": 1247.972,
+          "p50": 1348.67,
+          "p90": 1471.88,
+          "mae": 73.169,
+          "sample": 60,
+          "weather_markets": 1,
+          "weather_delta": 8.149
+        },
+        {
+          "period": "2027-03",
+          "p10": 1316.168,
+          "p50": 1418.385,
+          "p90": 1542.697,
+          "mae": 74.211,
+          "sample": 58,
+          "weather_markets": 1,
+          "weather_delta": 5.936
+        }
+      ],
+      "actuals": [
+        {
+          "period": "2025-09",
+          "value": 1303.911
+        },
+        {
+          "period": "2025-10",
+          "value": 1377.757
+        },
+        {
+          "period": "2025-11",
+          "value": 1439.902
+        },
+        {
+          "period": "2025-12",
+          "value": 1714.831
+        },
+        {
+          "period": "2026-01",
+          "value": 1570.472
+        },
+        {
+          "period": "2026-02",
+          "value": 1415.48
+        },
+        {
+          "period": "2026-03",
+          "value": 1434.937
+        },
+        {
+          "period": "2026-04",
+          "value": 1112.609
+        },
+        {
+          "period": "2026-05",
+          "value": 1158.936
+        },
+        {
+          "period": "2026-06",
+          "value": 1182.476
+        },
+        {
+          "period": "2026-07",
+          "value": 1153.372
+        },
+        {
+          "period": "2026-08",
+          "value": 1216.022
+        }
+      ],
+      "coverage": null
+    },
+    "gas_input": {
+      "label": "발전·열생산용 천연가스 투입량",
+      "unit": "PJ",
+      "source": "https://www.jodidata.org/gas/database/data-downloads.aspx",
+      "countries": [
+        {
+          "code": "KOR",
+          "id": "KR",
+          "label": "한국",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "seasonal_mean",
+              "actual_through": "2026-08",
+              "p10": 122.88,
+              "p50": 128.38,
+              "p90": 146.675,
+              "mae": 9.937,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.658,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "seasonal_mean",
+              "actual_through": "2026-08",
+              "p10": 105.46,
+              "p50": 111.093,
+              "p90": 129.397,
+              "mae": 10.027,
+              "sample": 89,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.407,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "seasonal_mean",
+              "actual_through": "2026-08",
+              "p10": 108.109,
+              "p50": 113.876,
+              "p90": 132.189,
+              "mae": 9.957,
+              "sample": 88,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.5,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-09",
+              "value": 90.092
+            },
+            {
+              "period": "2025-10",
+              "value": 92.461
+            },
+            {
+              "period": "2025-11",
+              "value": 102.735
+            },
+            {
+              "period": "2025-12",
+              "value": 111.586
+            },
+            {
+              "period": "2026-01",
+              "value": 141.43
+            },
+            {
+              "period": "2026-02",
+              "value": 114.968
+            },
+            {
+              "period": "2026-03",
+              "value": 123.022
+            },
+            {
+              "period": "2026-04",
+              "value": 102.52
+            },
+            {
+              "period": "2026-05",
+              "value": 95.44
+            },
+            {
+              "period": "2026-06",
+              "value": 90.102
+            },
+            {
+              "period": "2026-07",
+              "value": 110.07
+            },
+            {
+              "period": "2026-08",
+              "value": 102.384
+            }
+          ]
+        },
+        {
+          "code": "JPN",
+          "id": "JP",
+          "label": "일본",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 168.765,
+              "p50": 207.709,
+              "p90": 216.709,
+              "mae": 20.497,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.449,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 130.357,
+              "p50": 168.202,
+              "p90": 177.36,
+              "mae": 20.013,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.488,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 116.483,
+              "p50": 154.45,
+              "p90": 163.369,
+              "mae": 19.97,
+              "sample": 89,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.595,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-10",
+              "value": 159.81
+            },
+            {
+              "period": "2025-11",
+              "value": 155.798
+            },
+            {
+              "period": "2025-12",
+              "value": 172.781
+            },
+            {
+              "period": "2026-01",
+              "value": 207.709
+            },
+            {
+              "period": "2026-02",
+              "value": 168.202
+            },
+            {
+              "period": "2026-03",
+              "value": 154.45
+            },
+            {
+              "period": "2026-04",
+              "value": 116.153
+            },
+            {
+              "period": "2026-05",
+              "value": 116.047
+            },
+            {
+              "period": "2026-06",
+              "value": 119.178
+            },
+            {
+              "period": "2026-07",
+              "value": 172.879
+            },
+            {
+              "period": "2026-08",
+              "value": 157.222
+            },
+            {
+              "period": "2026-09",
+              "value": 126.27
+            }
+          ]
+        },
+        {
+          "code": "TWN",
+          "id": "TW",
+          "label": "대만",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 77.746,
+              "p50": 82.913,
+              "p90": 94.519,
+              "mae": 6.447,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.613,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 68.128,
+              "p50": 72.3,
+              "p90": 83.927,
+              "mae": 6.409,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.295,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 78.105,
+              "p50": 82.387,
+              "p90": 94.035,
+              "mae": 6.45,
+              "sample": 89,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.606,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-10",
+              "value": 104.003
+            },
+            {
+              "period": "2025-11",
+              "value": 83.006
+            },
+            {
+              "period": "2025-12",
+              "value": 81.014
+            },
+            {
+              "period": "2026-01",
+              "value": 82.913
+            },
+            {
+              "period": "2026-02",
+              "value": 72.3
+            },
+            {
+              "period": "2026-03",
+              "value": 82.387
+            },
+            {
+              "period": "2026-04",
+              "value": 84.927
+            },
+            {
+              "period": "2026-05",
+              "value": 87.978
+            },
+            {
+              "period": "2026-06",
+              "value": 91.01
+            },
+            {
+              "period": "2026-07",
+              "value": 100.295
+            },
+            {
+              "period": "2026-08",
+              "value": 103.075
+            },
+            {
+              "period": "2026-09",
+              "value": 95.25
+            }
+          ]
+        },
+        {
+          "code": "IDN",
+          "id": "ID",
+          "label": "인도네시아",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 7.097,
+              "p50": 12.757,
+              "p90": 13.957,
+              "mae": 2.617,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.276,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 7.151,
+              "p50": 11.894,
+              "p90": 13.135,
+              "mae": 2.584,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.227,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 8.234,
+              "p50": 13.15,
+              "p90": 14.433,
+              "mae": 2.571,
+              "sample": 89,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.149,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-10",
+              "value": 17.066
+            },
+            {
+              "period": "2025-11",
+              "value": 18.866
+            },
+            {
+              "period": "2025-12",
+              "value": 14.895
+            },
+            {
+              "period": "2026-01",
+              "value": 12.757
+            },
+            {
+              "period": "2026-02",
+              "value": 11.894
+            },
+            {
+              "period": "2026-03",
+              "value": 13.15
+            },
+            {
+              "period": "2026-04",
+              "value": 13.009
+            },
+            {
+              "period": "2026-05",
+              "value": 12.185
+            },
+            {
+              "period": "2026-06",
+              "value": 11.949
+            },
+            {
+              "period": "2026-07",
+              "value": 13.438
+            },
+            {
+              "period": "2026-08",
+              "value": 13.157
+            },
+            {
+              "period": "2026-09",
+              "value": 12.312
+            }
+          ]
+        },
+        {
+          "code": "USA",
+          "id": "US",
+          "label": "미국",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 1134.111,
+              "p50": 1188.488,
+              "p90": 1315.967,
+              "mae": 62.884,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.211,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 973.127,
+              "p50": 1027.615,
+              "p90": 1155.44,
+              "mae": 63.082,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": -0.049,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 942.709,
+              "p50": 997.308,
+              "p90": 1125.479,
+              "mae": 63.404,
+              "sample": 89,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.017,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-10",
+              "value": 1122.478
+            },
+            {
+              "period": "2025-11",
+              "value": 1014.528
+            },
+            {
+              "period": "2025-12",
+              "value": 1135.183
+            },
+            {
+              "period": "2026-01",
+              "value": 1188.488
+            },
+            {
+              "period": "2026-02",
+              "value": 1027.615
+            },
+            {
+              "period": "2026-03",
+              "value": 997.308
+            },
+            {
+              "period": "2026-04",
+              "value": 975.113
+            },
+            {
+              "period": "2026-05",
+              "value": 1086.775
+            },
+            {
+              "period": "2026-06",
+              "value": 1300.61
+            },
+            {
+              "period": "2026-07",
+              "value": 1663.264
+            },
+            {
+              "period": "2026-08",
+              "value": 1686.185
+            },
+            {
+              "period": "2026-09",
+              "value": 1509.115
+            }
+          ]
+        },
+        {
+          "code": "DEU",
+          "id": "DE",
+          "label": "독일",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-08",
+              "p10": 81.913,
+              "p50": 94.434,
+              "p90": 108.242,
+              "mae": 7.124,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.81,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-08",
+              "p10": 64.693,
+              "p50": 76.777,
+              "p90": 90.594,
+              "mae": 7.064,
+              "sample": 89,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.115,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-08",
+              "p10": 36.437,
+              "p50": 48.633,
+              "p90": 62.459,
+              "mae": 7.042,
+              "sample": 88,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.751,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-09",
+              "value": 30.565
+            },
+            {
+              "period": "2025-10",
+              "value": 46.793
+            },
+            {
+              "period": "2025-11",
+              "value": 67.348
+            },
+            {
+              "period": "2025-12",
+              "value": 72.478
+            },
+            {
+              "period": "2026-01",
+              "value": 94.434
+            },
+            {
+              "period": "2026-02",
+              "value": 76.777
+            },
+            {
+              "period": "2026-03",
+              "value": 48.633
+            },
+            {
+              "period": "2026-04",
+              "value": 37.92
+            },
+            {
+              "period": "2026-05",
+              "value": 31.161
+            },
+            {
+              "period": "2026-06",
+              "value": 27.192
+            },
+            {
+              "period": "2026-07",
+              "value": 23.524
+            },
+            {
+              "period": "2026-08",
+              "value": 25.435
+            }
+          ]
+        },
+        {
+          "code": "GBR",
+          "id": "GB",
+          "label": "영국",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 56.468,
+              "p50": 79.927,
+              "p90": 91.855,
+              "mae": 12.231,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.013,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 42.879,
+              "p50": 66.408,
+              "p90": 78.428,
+              "mae": 12.336,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.57,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 27.635,
+              "p50": 51.234,
+              "p90": 63.347,
+              "mae": 12.265,
+              "sample": 89,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.35,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-10",
+              "value": 45.375
+            },
+            {
+              "period": "2025-11",
+              "value": 50.798
+            },
+            {
+              "period": "2025-12",
+              "value": 60.643
+            },
+            {
+              "period": "2026-01",
+              "value": 79.927
+            },
+            {
+              "period": "2026-02",
+              "value": 66.408
+            },
+            {
+              "period": "2026-03",
+              "value": 51.234
+            },
+            {
+              "period": "2026-04",
+              "value": 30.03
+            },
+            {
+              "period": "2026-05",
+              "value": 30.482
+            },
+            {
+              "period": "2026-06",
+              "value": 32.369
+            },
+            {
+              "period": "2026-07",
+              "value": 28.9
+            },
+            {
+              "period": "2026-08",
+              "value": 29.109
+            },
+            {
+              "period": "2026-09",
+              "value": 29.542
+            }
+          ]
+        },
+        {
+          "code": "FRA",
+          "id": "FR",
+          "label": "프랑스",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 7.48,
+              "p50": 15.6,
+              "p90": 23.004,
+              "mae": 4.976,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.605,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 0,
+              "p50": 2.317,
+              "p90": 9.756,
+              "mae": 4.971,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.273,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 0,
+              "p50": 2.146,
+              "p90": 9.027,
+              "mae": 4.937,
+              "sample": 89,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.819,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-10",
+              "value": 5.195
+            },
+            {
+              "period": "2025-11",
+              "value": 5.629
+            },
+            {
+              "period": "2025-12",
+              "value": 7.912
+            },
+            {
+              "period": "2026-01",
+              "value": 15.6
+            },
+            {
+              "period": "2026-02",
+              "value": 2.317
+            },
+            {
+              "period": "2026-03",
+              "value": 2.146
+            },
+            {
+              "period": "2026-04",
+              "value": 2.08
+            },
+            {
+              "period": "2026-05",
+              "value": 0.953
+            },
+            {
+              "period": "2026-06",
+              "value": 5.554
+            },
+            {
+              "period": "2026-07",
+              "value": 6.633
+            },
+            {
+              "period": "2026-08",
+              "value": 8.795
+            },
+            {
+              "period": "2026-09",
+              "value": 6.339
+            }
+          ]
+        },
+        {
+          "code": "ITA",
+          "id": "IT",
+          "label": "이탈리아",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "seasonal_mean",
+              "actual_through": "2026-09",
+              "p10": 71.09,
+              "p50": 87.13,
+              "p90": 99.956,
+              "mae": 9.842,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.728,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "seasonal_mean",
+              "actual_through": "2026-09",
+              "p10": 57.007,
+              "p50": 73.06,
+              "p90": 86.032,
+              "mae": 9.842,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.488,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "seasonal_mean",
+              "actual_through": "2026-09",
+              "p10": 47.921,
+              "p50": 63.988,
+              "p90": 76.185,
+              "mae": 9.793,
+              "sample": 89,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.116,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-10",
+              "value": 69.044
+            },
+            {
+              "period": "2025-11",
+              "value": 83.234
+            },
+            {
+              "period": "2025-12",
+              "value": 96.705
+            },
+            {
+              "period": "2026-01",
+              "value": 104.341
+            },
+            {
+              "period": "2026-02",
+              "value": 73.512
+            },
+            {
+              "period": "2026-03",
+              "value": 65.548
+            },
+            {
+              "period": "2026-04",
+              "value": 44.982
+            },
+            {
+              "period": "2026-05",
+              "value": 47.071
+            },
+            {
+              "period": "2026-06",
+              "value": 66.267
+            },
+            {
+              "period": "2026-07",
+              "value": 89.431
+            },
+            {
+              "period": "2026-08",
+              "value": 69.863
+            },
+            {
+              "period": "2026-09",
+              "value": 80.403
+            }
+          ]
+        },
+        {
+          "code": "ESP",
+          "id": "ES",
+          "label": "스페인",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "seasonal_mean",
+              "actual_through": "2026-09",
+              "p10": 19.605,
+              "p50": 27.944,
+              "p90": 44.824,
+              "mae": 8.343,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.377,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "seasonal_mean",
+              "actual_through": "2026-09",
+              "p10": 13.132,
+              "p50": 21.535,
+              "p90": 38.44,
+              "mae": 8.378,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.243,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "seasonal_mean",
+              "actual_through": "2026-09",
+              "p10": 13.458,
+              "p50": 21.926,
+              "p90": 38.856,
+              "mae": 8.335,
+              "sample": 89,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.81,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-10",
+              "value": 41.087
+            },
+            {
+              "period": "2025-11",
+              "value": 33.035
+            },
+            {
+              "period": "2025-12",
+              "value": 39.742
+            },
+            {
+              "period": "2026-01",
+              "value": 33.126
+            },
+            {
+              "period": "2026-02",
+              "value": 23.701
+            },
+            {
+              "period": "2026-03",
+              "value": 28.648
+            },
+            {
+              "period": "2026-04",
+              "value": 24.073
+            },
+            {
+              "period": "2026-05",
+              "value": 26.423
+            },
+            {
+              "period": "2026-06",
+              "value": 30.917
+            },
+            {
+              "period": "2026-07",
+              "value": 43.728
+            },
+            {
+              "period": "2026-08",
+              "value": 42.609
+            },
+            {
+              "period": "2026-09",
+              "value": 40.487
+            }
+          ]
+        },
+        {
+          "code": "NLD",
+          "id": "NL",
+          "label": "네덜란드",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 29.429,
+              "p50": 38.227,
+              "p90": 48.495,
+              "mae": 6.218,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.456,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 16.961,
+              "p50": 25.784,
+              "p90": 35.726,
+              "mae": 6.156,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.906,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "last_year",
+              "actual_through": "2026-09",
+              "p10": 6.043,
+              "p50": 14.892,
+              "p90": 24.523,
+              "mae": 6.063,
+              "sample": 89,
+              "weather_delta": null,
+              "temperature_anomaly_c": 0.695,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-10",
+              "value": 24.141
+            },
+            {
+              "period": "2025-11",
+              "value": 27.532
+            },
+            {
+              "period": "2025-12",
+              "value": 32.043
+            },
+            {
+              "period": "2026-01",
+              "value": 38.227
+            },
+            {
+              "period": "2026-02",
+              "value": 25.784
+            },
+            {
+              "period": "2026-03",
+              "value": 14.892
+            },
+            {
+              "period": "2026-04",
+              "value": 16.006
+            },
+            {
+              "period": "2026-05",
+              "value": 18.111
+            },
+            {
+              "period": "2026-06",
+              "value": 19.057
+            },
+            {
+              "period": "2026-07",
+              "value": 17.276
+            },
+            {
+              "period": "2026-08",
+              "value": 21.076
+            },
+            {
+              "period": "2026-09",
+              "value": 16.911
+            }
+          ]
+        },
+        {
+          "code": "TUR",
+          "id": "TR",
+          "label": "튀르키예",
+          "forecast": [
+            {
+              "period": "2027-01",
+              "method": "seasonal_mean",
+              "actual_through": "2026-09",
+              "p10": 16.293,
+              "p50": 38.027,
+              "p90": 48.979,
+              "mae": 10.905,
+              "sample": 91,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.179,
+              "nino34_c": 3.417,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-02",
+              "method": "seasonal_mean",
+              "actual_through": "2026-09",
+              "p10": 18.805,
+              "p50": 40.646,
+              "p90": 51.86,
+              "mae": 10.997,
+              "sample": 90,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.424,
+              "nino34_c": 3.022,
+              "climate_issued_at": "2026-11-08"
+            },
+            {
+              "period": "2027-03",
+              "method": "seasonal_mean",
+              "actual_through": "2026-09",
+              "p10": 20.25,
+              "p50": 42.197,
+              "p90": 53.674,
+              "mae": 11.092,
+              "sample": 89,
+              "weather_delta": null,
+              "temperature_anomaly_c": 1.127,
+              "nino34_c": 2.398,
+              "climate_issued_at": "2026-11-08"
+            }
+          ],
+          "actuals": [
+            {
+              "period": "2025-10",
+              "value": 39.961
+            },
+            {
+              "period": "2025-11",
+              "value": 38.176
+            },
+            {
+              "period": "2025-12",
+              "value": 36.139
+            },
+            {
+              "period": "2026-01",
+              "value": 37.831
+            },
+            {
+              "period": "2026-02",
+              "value": 39.028
+            },
+            {
+              "period": "2026-03",
+              "value": 39.121
+            },
+            {
+              "period": "2026-04",
+              "value": 37.823
+            },
+            {
+              "period": "2026-05",
+              "value": 39.624
+            },
+            {
+              "period": "2026-06",
+              "value": 38.096
+            },
+            {
+              "period": "2026-07",
+              "value": 38.395
+            },
+            {
+              "period": "2026-08",
+              "value": 39.663
+            },
+            {
+              "period": "2026-09",
+              "value": 37.706
+            }
+          ]
+        }
+      ],
+      "excluded": [
+        {
+          "id": "CN",
+          "label": "중국",
+          "reason": "공개 월간 자료 없음"
+        },
+        {
+          "id": "IN",
+          "label": "인도",
+          "reason": "최신 자료 또는 학습 이력 부족",
+          "actual_through": "2026-03"
+        },
+        {
+          "id": "VN",
+          "label": "베트남",
+          "reason": "최신 자료 또는 학습 이력 부족",
+          "actual_through": "2023-02"
+        }
+      ],
+      "forecast": [
+        {
+          "period": "2027-01",
+          "p10": 1902.495,
+          "p50": 2001.536,
+          "p90": 2113.662,
+          "mae": 66.847,
+          "sample": 90,
+          "weather_markets": 0,
+          "weather_delta": null
+        },
+        {
+          "period": "2027-02",
+          "p10": 1597.671,
+          "p50": 1697.631,
+          "p90": 1810.848,
+          "mae": 67.333,
+          "sample": 89,
+          "weather_markets": 0,
+          "weather_delta": null
+        },
+        {
+          "period": "2027-03",
+          "p10": 1505.307,
+          "p50": 1606.187,
+          "p90": 1720.496,
+          "mae": 66.909,
+          "sample": 88,
+          "weather_markets": 0,
+          "weather_delta": null
+        }
+      ],
+      "actuals": [
+        {
+          "period": "2025-09",
+          "value": 1921.928
+        },
+        {
+          "period": "2025-10",
+          "value": 1767.414
+        },
+        {
+          "period": "2025-11",
+          "value": 1680.685
+        },
+        {
+          "period": "2025-12",
+          "value": 1861.121
+        },
+        {
+          "period": "2026-01",
+          "value": 2036.783
+        },
+        {
+          "period": "2026-02",
+          "value": 1702.506
+        },
+        {
+          "period": "2026-03",
+          "value": 1620.539
+        },
+        {
+          "period": "2026-04",
+          "value": 1484.636
+        },
+        {
+          "period": "2026-05",
+          "value": 1592.25
+        },
+        {
+          "period": "2026-06",
+          "value": 1832.301
+        },
+        {
+          "period": "2026-07",
+          "value": 2307.833
+        },
+        {
+          "period": "2026-08",
+          "value": 2298.573
+        }
+      ],
+      "coverage": null
+    }
+  }
+}
