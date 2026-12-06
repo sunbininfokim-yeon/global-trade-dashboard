@@ -1,6 +1,7 @@
 import { escapeHtml, formatDate, personLinkHtml } from '../../ui.js';
 import { seatLegend } from './hemicycle.js';
 import { outcomeWithCertification, publishedFederalSeats } from '../../data/election-overview.js?v=7';
+import { mountMidtermAnalysis } from './usa-midterm-analysis.js?v=3';
 import { callLine, recountLine } from './usa-race-result.js';
 
 const PARTIES = {
@@ -136,6 +137,7 @@ const statePanel = (governor, data, calls) => {
         <header class="elections-party-card-head"><h4>${escapeHtml(governor.state_ko)} · ${escapeHtml(governor.state)}</h4>
             <span>${state.coverage === 'ballot_reviewed' ? '주 공시 확인' : '확보된 자료 기준'}</span></header>
         <p class="elections-muted">현직 주지사 ${link(governor.name, governor.office_url)} · ${escapeHtml(PARTIES[governor.party]?.label || '정당 미확인')}${governor.transition ? '' : ' · 2026년 주지사 선거 없음'}</p>
+        <div data-midterm-state></div>
         ${federal.length ? `<details class="elections-disclosure"><summary>연방 상·하원 선거 결과 ${federal.length}석</summary>
             <div class="usa-results-offices">${federal.map((row) => federalRow(row)).join('')}</div></details>` : ''}
         ${executive.length ? `<div class="usa-results-offices">${cards(executive)}</div>` : ''}
@@ -169,6 +171,7 @@ export const usaElectionResults = (data, governors, calls) => {
             <h4 id="usa-results-open-title" class="section-title">결선·인증 일정</h4>
             <div class="usa-results-offices">${updates.map((row) => federalRow(row, stateNames.get(row.race_id.split(':')[1]))).join('')}</div>
         </section>` : ''}
+        <div data-midterm-national></div>
         ${initial ? `<section class="usa-results-state" aria-labelledby="usa-results-state-title">
             <h4 id="usa-results-state-title" class="section-title">주별 선출직 결과</h4>
             <p class="elections-panel-note">${covered}개 주 · 행정부·위원회 ${offices.length}석 · 승자 확인 ${confirmed}석 · ${link('전국 주 선출직 선거 범위', data.sources.scope)}</p>
@@ -187,7 +190,7 @@ export const mountUsaElectionResults = (root, data, governors, calls) => {
         const style = document.createElement('link');
         style.id = 'usa-election-results-css';
         style.rel = 'stylesheet';
-        style.href = new URL('./usa-election-results.css', import.meta.url).href;
+        style.href = new URL('./usa-election-results.css?v=4', import.meta.url).href;
         document.head.append(style);
     }
     const select = root.querySelector('[data-usa-results-state-select]');
@@ -196,4 +199,5 @@ export const mountUsaElectionResults = (root, data, governors, calls) => {
         const row = governors.states.find(({ state }) => state === select.value);
         if (row) panel.innerHTML = statePanel(row, data, calls);
     });
+    void mountMidtermAnalysis(root, select, governors?.states || [], calls);
 };
