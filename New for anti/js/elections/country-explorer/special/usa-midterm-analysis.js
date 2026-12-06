@@ -1,4 +1,5 @@
 import { escapeHtml, personLinkHtml } from '../../ui.js';
+import { loadMidtermEditorial, midtermEditorialHtml } from './usa-midterm-editorial.js';
 import { normalizeParty } from '../../data/usa-election-context.js?v=2';
 
 const PARTIES = { DEM: 'DEM', GOP: 'GOP', IND: '무소속', NPP: '정당 선호 없음', LIB: 'LIB', GRN: 'GRN' };
@@ -198,18 +199,26 @@ export async function mountMidtermAnalysis(root, select, governors, calls) {
         const state = root.querySelector('[data-midterm-state]');
         if (state) state.innerHTML = midtermStateHtml(analysis, select.value, calls);
     };
-    const analysis = await loadAnalysis();
-    if (!analysis) {
-        nationwide.textContent = '주별 심층 분석을 불러오지 못했습니다.';
-        paint(null);
-        return;
-    }
-    nationwide.innerHTML = nationwideHtml(analysis, governors, calls);
+    const [analysis, editorial] = await Promise.all([loadAnalysis(), loadMidtermEditorial()]);
+    const summary = analysis ? nationwideHtml(analysis, governors, calls)
+        : '<p class="elections-muted">주별 심층 분석을 불러오지 못했습니다.</p>';
+    nationwide.innerHTML = midtermEditorialHtml(editorial, governors) + summary;
     nationwide.addEventListener('click', (event) => {
         const button = event.target.closest('[data-midterm-select]');
         if (!button) return;
         select.value = button.dataset.midtermSelect;
         select.dispatchEvent(new Event('change'));
+        const race = button.dataset.midtermFocus && [...root.querySelectorAll('[data-midterm-race]')]
+            .find((card) => card.dataset.midtermRace === button.dataset.midtermFocus);
+        if (race) {
+            race.open = true;
+            const parent = race.parentElement.closest('details');
+            if (parent) parent.open = true;
+            const summary = race.querySelector('summary');
+            summary.focus();
+            summary.scrollIntoView({ block: 'start' });
+            return;
+        }
         select.focus();
         select.scrollIntoView({ block: 'start' });
     });

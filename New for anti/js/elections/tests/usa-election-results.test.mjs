@@ -194,7 +194,10 @@ test('state selector renders joint-ticket affiliation and state scope independen
     const panel = { innerHTML: '' };
     const root = {
         ownerDocument: { querySelector: () => ({}) },
-        querySelector: (selector) => selector.includes('select') ? select : panel,
+        querySelector: (selector) => ({
+            '[data-usa-results-state-select]': select,
+            '[data-usa-results-state-panel]': panel,
+        })[selector] || null,
     };
     mountUsaElectionResults(root, results, governors, calls);
     select.change();

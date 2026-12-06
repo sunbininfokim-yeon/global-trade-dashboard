@@ -1,7 +1,7 @@
 import { escapeHtml, formatDate, personLinkHtml } from '../../ui.js';
 import { seatLegend } from './hemicycle.js';
 import { outcomeWithCertification, publishedFederalSeats } from '../../data/election-overview.js?v=7';
-import { mountMidtermAnalysis } from './usa-midterm-analysis.js';
+import { mountMidtermAnalysis } from './usa-midterm-analysis.js?v=2';
 import { callLine, recountLine } from './usa-race-result.js';
 
 const PARTIES = {
@@ -190,7 +190,7 @@ export const mountUsaElectionResults = (root, data, governors, calls) => {
         const style = document.createElement('link');
         style.id = 'usa-election-results-css';
         style.rel = 'stylesheet';
-        style.href = new URL('./usa-election-results.css?v=2', import.meta.url).href;
+        style.href = new URL('./usa-election-results.css?v=3', import.meta.url).href;
         document.head.append(style);
     }
     const select = root.querySelector('[data-usa-results-state-select]');
