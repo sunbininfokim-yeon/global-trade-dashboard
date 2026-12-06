@@ -7,7 +7,6 @@ a news homepage. The script prints one line per problem and exits 1.
 
 from __future__ import annotations
 
-import json
 import re
 import sys
 from datetime import date
@@ -15,7 +14,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from .catalogue import DIRECTORY as CATALOGUE
-from .catalogue import load as load_catalogue
+from .catalogue import load as load_catalogue, load_trade_scope
 from .universe import load as load_universe
 
 LEVELS = {"prohibited", "restricted", "watch", "lifted"}
@@ -149,7 +148,7 @@ def validate_document(doc, universe, today=None):
 
 
 def validate_trade_scope(scope, export_ids):
-    if scope.get("schema_version") != "commodity-trade-scope-v1":
+    if not isinstance(scope, dict) or scope.get("schema_version") != "commodity-trade-scope-v1":
         return ["trade scope: invalid schema version"]
     errors = []
     if not _parse_day(scope.get("as_of")):
@@ -188,6 +187,8 @@ def validate_trade_scope(scope, export_ids):
             start, end = (_parse_day(row.get(field)) for field in ("effective_from", "until"))
             if (row.get("effective_from") and not start) or (row.get("until") and not end) or (start and end and end < start):
                 errors.append(f"{prefix}: invalid date range")
+            if row.get("review_valid_until") and not _parse_day(row["review_valid_until"]):
+                errors.append(f"{prefix}: invalid review date")
             if row.get("export_control_id") and row["export_control_id"] not in export_ids:
                 errors.append(f"{prefix}: unknown linked export control")
     return errors
@@ -200,9 +201,8 @@ def main(argv=None):
     doc = load_catalogue(catalogue_path)
     errors = validate_document(doc, load_universe())
     if doc.get("trade_scope_file"):
-        scope_file = catalogue_path / doc["trade_scope_file"]
         try:
-            scope = json.loads(scope_file.read_text(encoding="utf-8"))
+            scope = load_trade_scope(doc, catalogue_path)
             errors.extend(validate_trade_scope(scope, {row["id"] for row in doc["controls"]}))
         except (OSError, ValueError) as e:
             errors.append(f"trade scope: {e}")

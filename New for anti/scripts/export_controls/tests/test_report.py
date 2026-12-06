@@ -46,6 +46,69 @@ class LinkTest(unittest.TestCase):
         states = {x["state"] for x in links}
         self.assertEqual(states, {"ok", "깨짐", "자동 확인 불가"})
 
+    def test_scope_reuses_a_shared_source(self):
+        source = {"url": "https://a"}
+        scope = {"imports": [{"id": "i01", "sources": [source]}],
+                 "processing": [{"id": "m01", "sources": [source]}]}
+        calls = []
+
+        def fetch(url):
+            calls.append(url)
+            return 200
+
+        checks = report.link_checks({"controls": [DEADLINE_DOC["controls"][0]]}, fetch, trade_scope=scope)
+        self.assertEqual(calls, ["https://a"])
+        self.assertEqual([check["id"] for check in checks], ["ind-sugar", "i01", "m01"])
+
+
+class TradeScopeTest(unittest.TestCase):
+    def test_weekly_output_covers_import_and_processing_dates(self):
+        source = {"url": "https://a"}
+        doc = {"controls": [
+            {"id": "cod-cobalt", "review_valid_until": "2026-12-13"},
+            {"id": "gab-manganese", "effective_from": "2029-01-01"},
+        ]}
+        scope = {
+            "countries": {"EU": "유럽연합", "COD": "콩고민주공화국", "GAB": "가봉"},
+            "imports": [
+                {"id": "i22", "iso": "EU", "commodity_ko": "LNG", "status_ko": "시행 중",
+                 "review_valid_until": "2027-01-01", "review_note_ko": "기존 계약 유예 종료",
+                 "sources": [source]},
+            ],
+            "processing": [
+                {"id": "m09", "iso": "COD", "commodity_ko": "코발트", "status_ko": "시행 중",
+                 "export_control_id": "cod-cobalt", "sources": [source]},
+                {"id": "m04", "iso": "GAB", "commodity_ko": "망간", "status_ko": "시행 예정",
+                 "export_control_id": "gab-manganese", "sources": [source]},
+            ],
+        }
+        entry = {"week": "2026-W50", "pairs": {"live": 2, "lifted": 0, "unchecked": 0},
+                 "priority_reviews": [
+                     {"topic_ko": "코발트", "date": None, "kind_ko": "재개일 공고 미확인",
+                      "point_ko": "재개를 확인한다.", "url": "https://a", "checked_on": "2026-12-06"},
+                     {"topic_ko": "희토류", "date": "2027-01-10", "kind_ko": "유예 기한",
+                      "point_ko": "후속 공고를 확인한다.", "url": "https://b", "checked_on": "2026-12-06"},
+                 ]}
+        rep = report.build(doc, {}, today=date(2026, 12, 12), entry=entry, notices=[], trade_scope=scope)
+        flags = {(flag["id"], flag["field"]): flag for flag in rep["trade_scope"]["dates"]}
+        self.assertEqual(flags["i22", "review_valid_until"]["date"], "2027-01-01")
+        self.assertEqual(flags["m09", "review_valid_until"]["date"], "2026-12-13")
+        self.assertNotIn(("m04", "effective_from"), flags)
+        self.assertEqual(report.summary_counts(rep)["import_controls"], len(scope["imports"]))
+        self.assertEqual(report.summary_counts(rep)["mineral_processing"], len(scope["processing"]))
+        result = report.render(rep)
+        for part in ("## 5. 수입통제·광물 가공조건", "기존 계약 유예 종료",
+                     "## 6. 우선 후속 확인", "2027-01-10", "재개일 공고 미확인"):
+            self.assertIn(part, result)
+
+    def test_past_scheduled_date_requires_confirmation(self):
+        scope = {"countries": {"EU": "유럽연합"}, "processing": [], "imports": [
+            {"id": "i01", "iso": "EU", "commodity_ko": "커피", "status_ko": "시행 예정",
+             "effective_from": "2026-12-30", "sources": [{"url": "https://a"}]},
+        ]}
+        flags = report.scope_dates({"controls": []}, scope, date(2027, 1, 8))
+        self.assertEqual(flags[0]["state"], "시행 확인 필요")
+
 
 class CandidateTest(unittest.TestCase):
     def setUp(self):
