@@ -1,23 +1,19 @@
-# 수출통제 주간 점검 2026-W49 (2026-11-30)
+# 수출통제 주간 점검 2026-W49 (2026-12-06)
 
 | 항목 | 건수 |
 |---|---|
-| 기한 지남·임박 | 5 |
-| 링크 깨짐 / 자동 확인 불가 | 0 / 8 (확인 24) |
-| 이번 주 공고 → 기존 행 갱신 후보 | 1 |
+| 기한 지남·임박 | 1 |
+| 대표 링크 깨짐 / 자동 확인 불가 | 2 / 8 (확인 70) |
+| 이번 주 공고 → 기존 행 갱신 후보 | 0 |
 | 이번 주 공고 → 신규 행 후보 | 0 |
-| 카탈로그 행 / 재확인 필요 | 24 / 13 |
-| 감시 쌍: 현행 / 해제 / 미확인 | 31 / 1 / 265 |
+| 카탈로그 행 / 재확인 필요 | 30 / 20 |
+| 감시 쌍: 현행 / 해제 / 미확인 | 42 / 1 / 259 |
 
 ## 1. 기한
 
 | 행 | 국가 | 구분 | 날짜 | 상태 |
 |---|---|---|---|---|
-| `chn-rare-earths` | 중국 | 재검토 기한 | 2026-11-12 | **지남** (18일 지남) |
-| `gab-manganese` | 가봉 | 재검토 기한 | 2026-11-14 | **지남** (16일 지남) |
-| `chn-gallium` | 중국 | 재검토 기한 | 2026-11-27 | **지남** (3일 지남) |
-| `chn-graphite` | 중국 | 재검토 기한 | 2026-11-27 | **지남** (3일 지남) |
-| `rus-fuel-products` | 러시아 | 재검토 기한 | 2026-12-04 | **임박** (4일 남음) |
+| `cod-cobalt` | 콩고민주공화국 | 재검토 기한 | 2026-12-13 | **임박** (7일 남음) |
 
 ## 2. 원문 링크
 
@@ -25,34 +21,54 @@
 |---|---|---|---|
 | `rus-wheat` | 자동 확인 불가 | 403 | https://www.bloomberg.com/news/articles/2026-09-02/russia-pauses-grain-export-duty-through-the-end-of-2026 |
 | `ukr-soybeans` | 자동 확인 불가 | 403 | https://www.fas.usda.gov/data/gain-report/2026/04/Oilseeds%20and%20Products%20Annual_Kyiv_Ukraine_UP2026-0011.pdf |
-| `idn-coal-single-gate` | 자동 확인 불가 | 403 | https://www.lexology.com/library/detail.aspx?g=103ff22e-019e-48e3-877a-a7ea7d683f60 |
-| `idn-nickel-ore` | 자동 확인 불가 | 403 | https://www.iea.org/policies/16084-prohibition-of-the-export-of-nickel-ore |
-| `idn-bauxite` | 자동 확인 불가 | 403 | https://berkas.dpr.go.id/pusaka/files/info_singkat/Info%20Singkat-XV-4-II-P3DI-Februari-2023-191-EN.pdf |
-| `cod-cobalt` | 자동 확인 불가 | 403 | https://www.iea.org/policies/29138-drc-arecoms-decision-no-0042025-cobalt-quota-system |
 | `chl-lithium` | 자동 확인 불가 | 403 | https://investmentpolicy.unctad.org/investment-policy-monitor/measures/4305/chile-launches-a-new-national-strategy-for-lithium |
-| `idn-ferroalloys-single-gate` | 자동 확인 불가 | 403 | https://www.lexology.com/library/detail.aspx?g=103ff22e-019e-48e3-877a-a7ea7d683f60 |
+| `zwe-lithium-ore-concentrates` | 깨짐 | 404 | https://www.mines.gov.zw/wp-content/uploads/2026/02/PRESS-STATEMENT-ON-EXPORTS-1.pdf |
+| `i05` | 자동 확인 불가 | 403 | https://www.aphis.usda.gov/plant-imports/commodity-approval |
+| `i06` | 자동 확인 불가 | 응답 없음 | https://www.agriculture.gov.au/import/online-services/bicon |
+| `i27` | 자동 확인 불가 | 응답 없음 | https://www.canada.ca/en/global-affairs/news/2026/03/canada-secures-renewed-market-access-with-china-to-boost-exports-and-strengthen-economic-collaboration.html |
+| `i19` | 자동 확인 불가 | 403 | https://www.nrc.gov/regulations-legislation/fact-sheets-brochures/backgrounder-on-uranium-import-ban |
+| `m03` | 깨짐 | 404 | https://www.mines.gov.zw/wp-content/uploads/2026/02/PRESS-STATEMENT-ON-EXPORTS-1.pdf |
+| `m06` | 자동 확인 불가 | 403 | https://www.iea.org/policies/28970 |
 
 「자동 확인 불가」는 사이트가 봇을 막거나 시간 초과된 것이다. 깨졌다는 뜻이 아니다.
 
 ## 3. 최근 8일 공고 → 카탈로그 후보
 
-| 날짜 | 발표국 | 조치 | 공고 | 품목 | 판단 |
-|---|---|---|---|---|---|
-| 2026-11-27 | RUS | 수출금지 | [정부가 러시아로부터의 항공유 수출에 대한 새로운 일시적 금지 조치를 도입했습니다.](http://government.ru/docs/60567/) | petroleum_products | 갱신 후보: `rus-fuel-products` |
+원자재를 명시한 수출 금지·제한·해제 공고 없음 (보드 전체 86건 중).
 
-조치 종류·품목은 공고 제목 한 줄을 Gemini 가 읽은 값이다. 금지인지 제한인지는 원문으로 정한다.
-
-원자재를 명시하지 않은 수출통제 공고 1건(반도체·무기·항공 등 기술 통제)은 후보에서 뺐다. 수출통제 모니터 「최근 공고」 탭에서 볼 수 있다.
+원자재를 명시하지 않은 수출통제 공고 3건(반도체·무기·항공 등 기술 통제)은 후보에서 뺐다. 수출통제 모니터 「최근 공고」 탭에서 볼 수 있다.
 
 ## 4. 열린 질문
 
-- 러시아 석유제품: 생산자 경유·선박유·가스오일 수출 금지가 2026-10-31에 끝난다(2026-09-30 결정). 그 사이 2026-10-10 미·러 합의로 경유 50만 t 해외 공급이 허용됐다. 11월 1일 전후 연장·확대 해제 결정문을 government.ru 에서 확인한다. 휘발유(2027-01-31)·항공유(2026-11-30) 금지는 별도.
-- 중국 희토류: 2025-10-09 확대 6건의 유예(공고 70/2025)가 2026-11-10에 끝난다. 상무부 2026-09-28 해설은 2027-01-10 연장을 말했으나 2026-10-26 현재 공고 70호를 고친 새 공고는 없다. 11월 10일 전에 연장 공고가 나오지 않으면 확대분 시행 여부를 다시 판정한다.
-- 중국 갈륨·게르마늄·안티모니·흑연: 대미 원칙 불허 조항(공고 46/2024 제2조)의 유예(공고 72/2025)가 2026-11-27에 끝난다. 연장 공고를 확인한다.
+- 러시아 석유제품: 1436호에 따른 지정 연료 금지는 2027-01-31까지, 1586호 제트연료 수출 금지는 2027-03-31까지다. 각 후속 결정과 별도 적용 품목을 확인한다.
 - 중국 인산비료(DAP·MAP): 2026-10 업계 보도는 신규 수출 신고가 접수되지 않는다고 하고, 9월 통관 통계는 출처마다 숫자가 다르다. 해관·NDRC 원문 전에는 restricted 로 둔다. 출처(fertilizerdaily)가 응답하지 않아 원문 교체가 필요하다.
-- 가봉 망간: 2029-01-01 시행 원광 수출 금지(법령 0435/PR/MMRG). 관보 PDF 본문은 아직 없다. 2026-11-14 재검토.
+- 가봉 망간: 원광 수출 금지는 2029-01-01 시행 예정이다. 법령 본문과 제련·가공제품별 시행 조건을 재확인한다.
 - 언론 출처 행(인도 밀, 러시아 밀, 인도네시아 팜유·석탄·합금철·니켈·보크사이트, 콩고 코발트, 칠레 리튬, 우크라이나 대두)은 정부 원문으로 바꿔야 한다. 결과표에서 「자동 확인 불가」로 뜨는 행이다.
 - 감시 쌍 대부분은 카탈로그에 행이 없다. 행이 없음은 통제 없음이 아니다.
+
+## 5. 수입통제·광물 가공조건
+
+수입통제 29건 · 원광·가공품별 조건 11건.
+
+| 구분 | 행 | 관할 | 품목 | 날짜 | 상태 |
+|---|---|---|---|---|---|
+| 광물 가공조건 | [`m09`](https://acp.cd/economie/la-rdc-suspend-la-commercialisation-du-cobalt-des-le-30-novembre-2026/) | 콩고민주공화국 | 코발트 | 2026-11-30 · 시행일 | 최근 시행 |
+| 수입통제 | [`i12`](https://www.federalregister.gov/documents/2026/08/11/2026-16400/adjusting-imports-of-polysilicon-and-its-derivatives-into-the-united-states) | 미국 | 폴리실리콘·잉곳·웨이퍼·태양전지·모듈 | 2026-12-04 · 시행일 | 최근 시행 |
+| 광물 가공조건 | [`m09`](https://acp.cd/economie/la-rdc-suspend-la-commercialisation-du-cobalt-des-le-30-novembre-2026/) | 콩고민주공화국 | 코발트 | 2026-12-13 · 재검토 기한 | 임박 |
+
+시행 공고 확인이 필요한 광물 가공조건
+
+- `m07` 가나 보크사이트·망간·철·리튬 등. 대통령실은 2030년 미가공 광물 수출 중단 방침을 발표. [근거](https://presidency.gov.gh/ghana-to-end-raw-mineral-exports-by-2030-as-president-mahama-unveils-comprehensive-value-addition-strategy/)
+- `m08` 남아프리카 크롬광. 크롬광 수출통제를 위한 관보 의견수렴. [근거](https://www.gov.za/sites/default/files/gcis_document/202510/53477gon6712.pdf)
+
+## 6. 우선 후속 확인
+
+| 대상 | 일정 | 확인 사항 | 근거 확인일 |
+|---|---|---|---|
+| 인도네시아 팜유·석탄·합금철 | 2027-01-01 · DSI 단일 수출 중개 전면 시행 예정 | NADI 서류 제출·통관 절차와 팜유 내수공급, 석탄 수출업자 등록, 합금철 검정보고서 요건을 확인한다. [근거](https://www.kemendag.go.id/berita/siaran-pers/kebijakan-tata-kelola-ekspor-sda-akan-berlaku-mendag-busan-tekankan-aktivitas-ekspor-tetap-sama) | 2026-12-06 |
+| 중국 희토류 확대 통제 | 2027-01-10 · 2025년 10월 확대 조치 유예 기한 | 2026년 58호가 정지한 6개 공고의 재시행·연장을 확인한다. 기존 2025년 18호 희토류 허가제는 계속 적용된다. [근거](https://www.mofcom.gov.cn/zfxxgk/fdzdgknr/ztfl/dwmygl/art/2026/art_312a647b76cb4eb1b98128c6d0e81ae5.html) | 2026-12-06 |
+| 중국 대미 이중용도 품목 추가 조치 | 2027-01-27 · 2024년 46호 제2항 유예 기한 | 2026년 59호 후속 공고에서 갈륨·게르마늄·안티모니·초경재료와 흑연의 대미 추가 조치 적용 여부를 확인한다. 기본 허가제는 계속 적용된다. [근거](https://www.mofcom.gov.cn/zwgk/zcfb/art/2026/art_69b3633579184af38198463be8116ebf.html) | 2026-12-06 |
+| 콩고민주공화국 코발트 | 재개일 공고 미확인 | 2026-11-30부터 수출 중단. ARECOMS의 통지 전문과 재개·쿼터 배분 결정을 확인한다. 2026-12-13은 내부 재검토 기한이다. [근거](https://acp.cd/economie/la-rdc-suspend-la-commercialisation-du-cobalt-des-le-30-novembre-2026/) | 2026-12-06 |
 
 ---
 이 표는 카탈로그를 고치지 않는다. 행이 없다고 통제가 없는 것이 아니다.
