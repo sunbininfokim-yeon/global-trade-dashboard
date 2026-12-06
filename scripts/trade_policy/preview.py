@@ -3,7 +3,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 import argparse
-import json
 
 ROOT = Path(__file__).resolve().parents[2] / 'New for anti'
 ASSETS = {
@@ -12,6 +11,10 @@ ASSETS = {
     '/export-controls.js': ('export-controls.js', 'text/javascript'),
     '/export-controls.css': ('export-controls.css', 'text/css'),
     '/public/data/trade_policy/us_tariffs_v1.json': ('public/data/trade_policy/us_tariffs_v1.json', 'application/json'),
+    **{
+        f'/public/data/export_controls/{file}': (f'public/data/export_controls/{file}', 'application/json')
+        for file in ('manifest.json', 'agri.json', 'energy.json', 'minerals.json', 'trade_scope.json')
+    },
 }
 HTML = '''<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>미국 통상 조치 · 로컬 검토</title><link rel="stylesheet" href="/export-controls.css">
@@ -19,7 +22,7 @@ HTML = '''<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewp
 h1{font-size:20px}.preview-note{color:#94a3b8;font-size:12px;line-height:1.6}nav{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
 nav button{padding:8px 12px;background:#142338;color:#dbeafe;border:1px solid #36516d;border-radius:6px;cursor:pointer}
 .ec-src{font-size:11px;line-height:1.6;margin-top:8px}.ec-src a{color:#7dd3fc}.hidden{display:none}</style>
-<main><h1>국가별 미국 통상 조치</h1><p class="preview-note">로컬 구성요소 검토 · 운영 사이트 아님 · 법정 요건과 실제 조치를 분리한 부분 검증 자료</p>
+<main><h1>수출입 통제와 미국 관세</h1><p class="preview-note">로컬 구성요소 미리보기</p>
 <nav id="countries" aria-label="국가 선택"></nav><div id="export-controls-content"></div><div id="export-controls-legend" class="hidden"></div></main>
 <script src="/export-controls.js"></script><script>
 (async()=>{const d=await (await fetch('/public/data/trade_policy/us_tariffs_v1.json')).json();
@@ -40,8 +43,6 @@ class Handler(BaseHTTPRequestHandler):
         elif route in ASSETS:
             rel, mime = ASSETS[route]
             body = (ROOT / rel).read_bytes()
-        elif route == '/public/data/export_controls/manifest.json':
-            body, mime = json.dumps({'as_of':'2026-10-09','modules':[],'controls':[]}).encode(), 'application/json'
         elif route == '/public/data/commodity_reports_v1.json':
             body, mime = b'{"boards":{"export_controls":[]},"items":[]}', 'application/json'
         else:

@@ -1,0 +1,2547 @@
+{
+  "schema_version": "commodity-trade-scope-v1",
+  "as_of": "2026-12-05",
+  "countries": {
+    "GHA": "가나",
+    "GAB": "가봉",
+    "GTM": "과테말라",
+    "GIN": "기니",
+    "NAM": "나미비아",
+    "NGA": "나이지리아",
+    "ZAF": "남아프리카",
+    "NLD": "네덜란드",
+    "NOR": "노르웨이",
+    "NZL": "뉴질랜드",
+    "NCL": "뉴칼레도니아",
+    "NER": "니제르",
+    "TWN": "대만",
+    "DEU": "독일",
+    "RUS": "러시아",
+    "RWA": "르완다",
+    "MDG": "마다가스카르",
+    "MYS": "말레이시아",
+    "MEX": "멕시코",
+    "MAR": "모로코",
+    "MOZ": "모잠비크",
+    "MNG": "몽골",
+    "USA": "미국",
+    "MMR": "미얀마",
+    "BHR": "바레인",
+    "BGD": "방글라데시",
+    "BEN": "베냉",
+    "VNM": "베트남",
+    "BEL": "벨기에",
+    "BLR": "벨라루스",
+    "BWA": "보츠와나",
+    "BOL": "볼리비아",
+    "BFA": "부르키나파소",
+    "BRA": "브라질",
+    "SAU": "사우디아라비아",
+    "SEN": "세네갈",
+    "SWE": "스웨덴",
+    "CHE": "스위스",
+    "ESP": "스페인",
+    "SGP": "싱가포르",
+    "ARE": "아랍에미리트",
+    "ARG": "아르헨티나",
+    "AZE": "아제르바이잔",
+    "DZA": "알제리",
+    "AGO": "앙골라",
+    "ECU": "에콰도르",
+    "ETH": "에티오피아",
+    "GBR": "영국",
+    "OMN": "오만",
+    "AUS": "오스트레일리아",
+    "HND": "온두라스",
+    "JOR": "요르단",
+    "UGA": "우간다",
+    "URY": "우루과이",
+    "UZB": "우즈베키스탄",
+    "UKR": "우크라이나",
+    "EU": "유럽연합",
+    "IRQ": "이라크",
+    "IRN": "이란",
+    "ISR": "이스라엘",
+    "EGY": "이집트",
+    "IND": "인도",
+    "IDN": "인도네시아",
+    "JPN": "일본",
+    "JAM": "자메이카",
+    "ZMB": "잠비아",
+    "CHN": "중국",
+    "ZWE": "짐바브웨",
+    "CHL": "칠레",
+    "CMR": "카메룬",
+    "KAZ": "카자흐스탄",
+    "QAT": "카타르",
+    "KHM": "캄보디아",
+    "CAN": "캐나다",
+    "KEN": "케냐",
+    "CIV": "코트디부아르",
+    "COL": "콜롬비아",
+    "COD": "콩고민주공화국",
+    "CUB": "쿠바",
+    "KWT": "쿠웨이트",
+    "TJK": "타지키스탄",
+    "TZA": "탄자니아",
+    "THA": "태국",
+    "TKM": "투르크메니스탄",
+    "TUR": "튀르키예",
+    "PRY": "파라과이",
+    "PAK": "파키스탄",
+    "PER": "페루",
+    "FRA": "프랑스",
+    "FIN": "핀란드",
+    "PHL": "필리핀",
+    "KOR": "한국"
+  },
+  "categories": {
+    "agri": "농산물",
+    "materials": "산업 원자재",
+    "minerals": "광산·광업",
+    "energy": "에너지"
+  },
+  "markets": [
+    {
+      "category": "agri",
+      "commodity_ko": "밀",
+      "role_ko": "수출",
+      "suppliers": [
+        "RUS",
+        "EU",
+        "CAN",
+        "AUS",
+        "USA",
+        "UKR",
+        "ARG",
+        "KAZ"
+      ],
+      "markets": [
+        "EGY",
+        "DZA",
+        "IDN",
+        "TUR",
+        "BGD",
+        "PHL",
+        "JPN",
+        "KOR"
+      ],
+      "note_ko": "경질밀과 제분용 밀을 포함",
+      "sources": [
+        {
+          "label": "USDA PSD 생산·수급·무역 통계, 2025/26 및 2026년 11월 발간분",
+          "url": "https://fas.usda.gov/psdonline"
+        }
+      ]
+    },
+    {
+      "category": "agri",
+      "commodity_ko": "옥수수",
+      "role_ko": "수출",
+      "suppliers": [
+        "USA",
+        "BRA",
+        "ARG",
+        "UKR"
+      ],
+      "markets": [
+        "MEX",
+        "JPN",
+        "EU",
+        "KOR",
+        "EGY",
+        "CHN",
+        "VNM"
+      ],
+      "note_ko": null,
+      "sources": [
+        {
+          "label": "USDA PSD 생산·수급·무역 통계, 2025/26 및 2026년 11월 발간분",
+          "url": "https://fas.usda.gov/psdonline"
+        }
+      ]
+    },
+    {
+      "category": "agri",
+      "commodity_ko": "쌀",
+      "role_ko": "수출",
+      "suppliers": [
+        "IND",
+        "THA",
+        "VNM",
+        "PAK",
+        "USA",
+        "MMR",
+        "KHM"
+      ],
+      "markets": [
+        "PHL",
+        "IDN",
+        "NGA",
+        "SAU",
+        "CHN",
+        "JPN",
+        "KOR"
+      ],
+      "note_ko": "정미 환산 기준의 주요 교역국",
+      "sources": [
+        {
+          "label": "USDA PSD 생산·수급·무역 통계, 2025/26 및 2026년 11월 발간분",
+          "url": "https://fas.usda.gov/psdonline"
+        }
+      ]
+    },
+    {
+      "category": "agri",
+      "commodity_ko": "보리",
+      "role_ko": "수출",
+      "suppliers": [
+        "AUS",
+        "EU",
+        "RUS",
+        "UKR",
+        "CAN",
+        "ARG"
+      ],
+      "markets": [
+        "CHN",
+        "SAU",
+        "IRN",
+        "JPN"
+      ],
+      "note_ko": null,
+      "sources": [
+        {
+          "label": "USDA PSD 생산·수급·무역 통계, 2025/26 및 2026년 11월 발간분",
+          "url": "https://fas.usda.gov/psdonline"
+        }
+      ]
+    },
+    {
+      "category": "agri",
+      "commodity_ko": "대두",
+      "role_ko": "수출",
+      "suppliers": [
+        "BRA",
+        "USA",
+        "ARG",
+        "PRY",
+        "CAN"
+      ],
+      "markets": [
+        "CHN",
+        "EU",
+        "MEX",
+        "EGY",
+        "ARG",
+        "JPN"
+      ],
+      "note_ko": "아르헨티나는 원료 대두의 수입·가공 역할도 큼",
+      "sources": [
+        {
+          "label": "USDA PSD 생산·수급·무역 통계, 2025/26 및 2026년 11월 발간분",
+          "url": "https://fas.usda.gov/psdonline"
+        }
+      ]
+    },
+    {
+      "category": "agri",
+      "commodity_ko": "대두박·대두유",
+      "role_ko": "수출",
+      "suppliers": [
+        "ARG",
+        "BRA",
+        "USA",
+        "EU"
+      ],
+      "markets": [
+        "EU",
+        "VNM",
+        "IDN",
+        "IND",
+        "CHN"
+      ],
+      "note_ko": "대두박과 대두유의 수입시장이 다름",
+      "sources": [
+        {
+          "label": "USDA PSD 생산·수급·무역 통계, 2025/26 및 2026년 11월 발간분",
+          "url": "https://fas.usda.gov/psdonline"
+        }
+      ]
+    },
+    {
+      "category": "agri",
+      "commodity_ko": "유채·카놀라",
+      "role_ko": "수출",
+      "suppliers": [
+        "CAN",
+        "AUS",
+        "UKR",
+        "EU"
+      ],
+      "markets": [
+        "EU",
+        "CHN",
+        "JPN",
+        "MEX"
+      ],
+      "note_ko": null,
+      "sources": [
+        {
+          "label": "USDA PSD 생산·수급·무역 통계, 2025/26 및 2026년 11월 발간분",
+          "url": "https://fas.usda.gov/psdonline"
+        }
+      ]
+    },
+    {
+      "category": "agri",
+      "commodity_ko": "해바라기유",
+      "role_ko": "수출",
+      "suppliers": [
+        "UKR",
+        "RUS",
+        "ARG",
+        "EU"
+      ],
+      "markets": [
+        "IND",
+        "EU",
+        "CHN",
+        "TUR"
+      ],
+      "note_ko": null,
+      "sources": [
+        {
+          "label": "USDA PSD 생산·수급·무역 통계, 2025/26 및 2026년 11월 발간분",
+          "url": "https://fas.usda.gov/psdonline"
+        }
+      ]
+    },
+    {
+      "category": "agri",
+      "commodity_ko": "팜유",
+      "role_ko": "수출",
+      "suppliers": [
+        "IDN",
+        "MYS",
+        "THA",
+        "COL",
+        "GTM"
+      ],
+      "markets": [
+        "IND",
+        "CHN",
+        "EU",
+        "PAK",
+        "BGD"
+      ],
+      "note_ko": null,
+      "sources": [
+        {
+          "label": "USDA PSD 생산·수급·무역 통계, 2025/26 및 2026년 11월 발간분",
+          "url": "https://fas.usda.gov/psdonline"
+        }
+      ]
+    },
+    {
+      "category": "agri",
+      "commodity_ko": "설탕",
+      "role_ko": "수출",
+      "suppliers": [
+        "BRA",
+        "THA",
+        "IND",
+        "AUS",
+        "GTM"
+      ],
+      "markets": [
+        "IDN",
+        "CHN",
+        "USA",
+        "BGD",
+        "DZA",
+        "EU"
+      ],
+      "note_ko": "인도는 정책 변동성이 커 감시국에 포함",
+      "sources": [
+        {
+          "label": "USDA PSD 생산·수급·무역 통계, 2025/26 및 2026년 11월 발간분",
+          "url": "https://fas.usda.gov/psdonline"
+        }
+      ]
+    },
+    {
+      "category": "agri",
+      "commodity_ko": "커피",
+      "role_ko": "수출",
+      "suppliers": [
+        "BRA",
+        "VNM",
+        "COL",
+        "IDN",
+        "ETH",
+        "HND",
+        "UGA"
+      ],
+      "markets": [
+        "EU",
+        "USA",
+        "JPN",
+        "CAN",
+        "KOR"
+      ],
+      "note_ko": null,
+      "sources": [
+        {
+          "label": "USDA PSD 생산·수급·무역 통계, 2025/26 및 2026년 11월 발간분",
+          "url": "https://fas.usda.gov/psdonline"
+        }
+      ]
+    },
+    {
+      "category": "agri",
+      "commodity_ko": "코코아",
+      "role_ko": "생산·수출",
+      "suppliers": [
+        "CIV",
+        "GHA",
+        "ECU",
+        "NGA",
+        "CMR",
+        "IDN"
+      ],
+      "markets": [
+        "EU",
+        "USA",
+        "MYS",
+        "IDN"
+      ],
+      "note_ko": "원두 중심. 인도네시아는 가공용 수입도 감시",
+      "sources": [
+        {
+          "label": "ICCO 코코아 원두 생산·무역 통계",
+          "url": "https://www.icco.org/statistics/"
+        }
+      ]
+    },
+    {
+      "category": "agri",
+      "commodity_ko": "천연고무",
+      "role_ko": "생산·수출",
+      "suppliers": [
+        "THA",
+        "IDN",
+        "VNM",
+        "CIV",
+        "MYS"
+      ],
+      "markets": [
+        "CHN",
+        "IND",
+        "USA",
+        "JPN",
+        "EU",
+        "KOR"
+      ],
+      "note_ko": null,
+      "sources": [
+        {
+          "label": "FAOSTAT 농산물 생산·무역 및 비료 통계",
+          "url": "https://www.fao.org/faostat/en/#data"
+        }
+      ]
+    },
+    {
+      "category": "agri",
+      "commodity_ko": "면화",
+      "role_ko": "수출",
+      "suppliers": [
+        "USA",
+        "BRA",
+        "AUS",
+        "IND",
+        "BEN",
+        "BFA"
+      ],
+      "markets": [
+        "CHN",
+        "BGD",
+        "VNM",
+        "PAK",
+        "TUR"
+      ],
+      "note_ko": null,
+      "sources": [
+        {
+          "label": "USDA PSD 생산·수급·무역 통계, 2025/26 및 2026년 11월 발간분",
+          "url": "https://fas.usda.gov/psdonline"
+        }
+      ]
+    },
+    {
+      "category": "agri",
+      "commodity_ko": "쇠고기·물소고기",
+      "role_ko": "수출",
+      "suppliers": [
+        "BRA",
+        "AUS",
+        "USA",
+        "IND",
+        "ARG",
+        "NZL",
+        "URY"
+      ],
+      "markets": [
+        "USA",
+        "CHN",
+        "JPN",
+        "KOR",
+        "EU"
+      ],
+      "note_ko": "인도의 주요 수출은 물소고기",
+      "sources": [
+        {
+          "label": "USDA PSD 생산·수급·무역 통계, 2025/26 및 2026년 11월 발간분",
+          "url": "https://fas.usda.gov/psdonline"
+        }
+      ]
+    },
+    {
+      "category": "agri",
+      "commodity_ko": "돼지고기·가금육",
+      "role_ko": "수출",
+      "suppliers": [
+        "USA",
+        "BRA",
+        "EU",
+        "CAN",
+        "THA"
+      ],
+      "markets": [
+        "CHN",
+        "JPN",
+        "MEX",
+        "KOR",
+        "GBR",
+        "SAU"
+      ],
+      "note_ko": "축종별로 수출국과 검역 조건이 다름",
+      "sources": [
+        {
+          "label": "USDA PSD 생산·수급·무역 통계, 2025/26 및 2026년 11월 발간분",
+          "url": "https://fas.usda.gov/psdonline"
+        }
+      ]
+    },
+    {
+      "category": "agri",
+      "commodity_ko": "유제품",
+      "role_ko": "수출",
+      "suppliers": [
+        "NZL",
+        "EU",
+        "USA",
+        "AUS"
+      ],
+      "markets": [
+        "CHN",
+        "MEX",
+        "IDN",
+        "PHL",
+        "SAU"
+      ],
+      "note_ko": null,
+      "sources": [
+        {
+          "label": "USDA PSD 생산·수급·무역 통계, 2025/26 및 2026년 11월 발간분",
+          "url": "https://fas.usda.gov/psdonline"
+        }
+      ]
+    },
+    {
+      "category": "agri",
+      "commodity_ko": "원예·과실",
+      "role_ko": "수출",
+      "suppliers": [
+        "CHL",
+        "PER",
+        "ECU",
+        "MEX",
+        "ESP",
+        "ZAF",
+        "TUR",
+        "NZL"
+      ],
+      "markets": [
+        "USA",
+        "EU",
+        "CHN",
+        "JPN",
+        "KOR"
+      ],
+      "note_ko": "과실 종류와 검역 경로에 따라 다름",
+      "sources": [
+        {
+          "label": "FAOSTAT 농산물 생산·무역 및 비료 통계",
+          "url": "https://www.fao.org/faostat/en/#data"
+        }
+      ]
+    },
+    {
+      "category": "agri",
+      "commodity_ko": "메밀",
+      "role_ko": "생산·수출",
+      "suppliers": [
+        "RUS",
+        "CHN",
+        "KAZ"
+      ],
+      "markets": [
+        "JPN",
+        "KOR",
+        "EU"
+      ],
+      "note_ko": "러시아는 2026년 수출금지 감시 대상",
+      "sources": [
+        {
+          "label": "FAOSTAT 농산물 생산·무역 및 비료 통계",
+          "url": "https://www.fao.org/faostat/en/#data"
+        }
+      ]
+    },
+    {
+      "category": "materials",
+      "commodity_ko": "질소비료·요소",
+      "role_ko": "수출",
+      "suppliers": [
+        "RUS",
+        "CHN",
+        "QAT",
+        "EGY",
+        "SAU",
+        "OMN",
+        "DZA"
+      ],
+      "markets": [
+        "IND",
+        "BRA",
+        "USA",
+        "EU",
+        "KOR"
+      ],
+      "note_ko": null,
+      "sources": [
+        {
+          "label": "FAOSTAT 농산물 생산·무역 및 비료 통계",
+          "url": "https://www.fao.org/faostat/en/#data"
+        }
+      ]
+    },
+    {
+      "category": "materials",
+      "commodity_ko": "인광석·인산비료",
+      "role_ko": "채굴·가공·수출",
+      "suppliers": [
+        "MAR",
+        "CHN",
+        "SAU",
+        "USA",
+        "JOR",
+        "RUS"
+      ],
+      "markets": [
+        "IND",
+        "BRA",
+        "EU",
+        "PAK"
+      ],
+      "note_ko": "인광석과 DAP·MAP의 주요 공급국은 일부 다름",
+      "sources": [
+        {
+          "label": "USGS Mineral Commodity Summaries 2026, 2025년 광종별 세계 생산 및 공급망",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"
+        },
+        {
+          "label": "FAOSTAT 농산물 생산·무역 및 비료 통계",
+          "url": "https://www.fao.org/faostat/en/#data"
+        }
+      ]
+    },
+    {
+      "category": "materials",
+      "commodity_ko": "칼륨비료",
+      "role_ko": "생산·수출",
+      "suppliers": [
+        "CAN",
+        "BLR",
+        "RUS",
+        "CHN",
+        "DEU",
+        "ISR",
+        "JOR"
+      ],
+      "markets": [
+        "BRA",
+        "CHN",
+        "USA",
+        "IND",
+        "EU"
+      ],
+      "note_ko": null,
+      "sources": [
+        {
+          "label": "USGS Mineral Commodity Summaries 2026, 2025년 광종별 세계 생산 및 공급망",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"
+        },
+        {
+          "label": "FAOSTAT 농산물 생산·무역 및 비료 통계",
+          "url": "https://www.fao.org/faostat/en/#data"
+        }
+      ]
+    },
+    {
+      "category": "materials",
+      "commodity_ko": "원목·제재목·펄프",
+      "role_ko": "생산·수출",
+      "suppliers": [
+        "USA",
+        "CAN",
+        "BRA",
+        "NZL",
+        "CHL",
+        "SWE",
+        "FIN",
+        "RUS"
+      ],
+      "markets": [
+        "CHN",
+        "USA",
+        "EU",
+        "JPN",
+        "KOR"
+      ],
+      "note_ko": "품목별 수출국이 다름",
+      "sources": [
+        {
+          "label": "FAOSTAT 임산물 생산·교역",
+          "url": "https://www.fao.org/faostat/en/#data/FO"
+        }
+      ]
+    },
+    {
+      "category": "materials",
+      "commodity_ko": "석영·규사",
+      "role_ko": "생산·수출·감시",
+      "suppliers": [
+        "USA",
+        "AUS",
+        "BEL",
+        "DEU",
+        "CHN",
+        "NOR",
+        "AGO"
+      ],
+      "markets": [
+        "CHN",
+        "JPN",
+        "KOR",
+        "EU",
+        "USA"
+      ],
+      "note_ko": "고순도 석영과 일반 산업용 모래의 시장은 다름. 앙골라는 정책 감시",
+      "sources": [
+        {
+          "label": "USGS Mineral Commodity Summaries 2026, 2025년 광종별 세계 생산 및 공급망",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"
+        },
+        {
+          "label": "기존 감시 대상과 품목 분류",
+          "url": "https://github.com/sunbininfokim-yeon/global-trade-dashboard/blob/main/New%20for%20anti/scripts/export_controls/universe.json"
+        }
+      ]
+    },
+    {
+      "category": "materials",
+      "commodity_ko": "금속규소",
+      "role_ko": "제련",
+      "suppliers": [
+        "CHN",
+        "BRA",
+        "NOR",
+        "USA",
+        "FRA",
+        "MYS"
+      ],
+      "markets": [
+        "USA",
+        "EU",
+        "JPN",
+        "KOR"
+      ],
+      "note_ko": null,
+      "sources": [
+        {
+          "label": "USGS Mineral Commodity Summaries 2026, 2025년 광종별 세계 생산 및 공급망",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"
+        }
+      ]
+    },
+    {
+      "category": "materials",
+      "commodity_ko": "폴리실리콘",
+      "role_ko": "가공",
+      "suppliers": [
+        "CHN",
+        "DEU",
+        "USA",
+        "MYS"
+      ],
+      "markets": [
+        "CHN",
+        "USA",
+        "EU",
+        "KOR"
+      ],
+      "note_ko": "시장에는 잉곳·웨이퍼·태양전지 등 하류 수요 포함",
+      "sources": [
+        {
+          "label": "IEA Renewables 2026, 태양광 제조 공급망",
+          "url": "https://www.iea.org/reports/renewables-2026/executive-summary"
+        }
+      ]
+    },
+    {
+      "category": "materials",
+      "commodity_ko": "철강·합금철",
+      "role_ko": "제련·수출",
+      "suppliers": [
+        "CHN",
+        "IND",
+        "JPN",
+        "KOR",
+        "RUS",
+        "ZAF",
+        "KAZ",
+        "EU"
+      ],
+      "markets": [
+        "USA",
+        "EU",
+        "TUR",
+        "CHN",
+        "IND"
+      ],
+      "note_ko": "철강과 합금철의 공급구조는 품목별로 다름",
+      "sources": [
+        {
+          "label": "세계철강협회 World Steel in Figures 2026",
+          "url": "https://worldsteel.org/data/world-steel-in-figures/world-steel-in-figures-2026/"
+        },
+        {
+          "label": "USGS Mineral Commodity Summaries 2026, 2025년 광종별 세계 생산 및 공급망",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"
+        }
+      ]
+    },
+    {
+      "category": "materials",
+      "commodity_ko": "알루미늄",
+      "role_ko": "제련",
+      "suppliers": [
+        "CHN",
+        "IND",
+        "RUS",
+        "CAN",
+        "ARE",
+        "BHR",
+        "NOR",
+        "AUS"
+      ],
+      "markets": [
+        "USA",
+        "EU",
+        "JPN",
+        "KOR"
+      ],
+      "note_ko": "보크사이트 채굴과 별도",
+      "sources": [
+        {
+          "label": "USGS Mineral Commodity Summaries 2026, 2025년 광종별 세계 생산 및 공급망",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"
+        }
+      ]
+    },
+    {
+      "category": "materials",
+      "commodity_ko": "정련 구리",
+      "role_ko": "제련·정련",
+      "suppliers": [
+        "CHN",
+        "CHL",
+        "COD",
+        "JPN",
+        "IND",
+        "RUS",
+        "KOR",
+        "ZMB"
+      ],
+      "markets": [
+        "CHN",
+        "USA",
+        "EU",
+        "TUR",
+        "KOR"
+      ],
+      "note_ko": "중국은 정련과 원료 수입 양쪽에 해당",
+      "sources": [
+        {
+          "label": "USGS Mineral Commodity Summaries 2026, 2025년 광종별 세계 생산 및 공급망",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"
+        },
+        {
+          "label": "IEA Global Critical Minerals Outlook 2026, 채굴·정련 집중도",
+          "url": "https://www.iea.org/reports/global-critical-minerals-outlook-2026/executive-summary"
+        }
+      ]
+    },
+    {
+      "category": "minerals",
+      "commodity_ko": "철광석",
+      "role_ko": "채굴",
+      "suppliers": [
+        "AUS",
+        "BRA",
+        "CHN",
+        "IND",
+        "RUS",
+        "ZAF",
+        "CAN",
+        "UKR"
+      ],
+      "markets": [
+        "CHN",
+        "JPN",
+        "KOR",
+        "EU"
+      ],
+      "note_ko": "주요 생산국과 국제 수출량은 다름",
+      "sources": [
+        {
+          "label": "USGS Mineral Commodity Summaries 2026, 2025년 광종별 세계 생산 및 공급망",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"
+        }
+      ]
+    },
+    {
+      "category": "minerals",
+      "commodity_ko": "보크사이트",
+      "role_ko": "채굴",
+      "suppliers": [
+        "GIN",
+        "AUS",
+        "CHN",
+        "BRA",
+        "IND",
+        "IDN",
+        "JAM"
+      ],
+      "markets": [
+        "CHN",
+        "EU",
+        "CAN"
+      ],
+      "note_ko": "수입시장은 보크사이트·알루미나 공급망 감시",
+      "sources": [
+        {
+          "label": "USGS Mineral Commodity Summaries 2026, 2025년 광종별 세계 생산 및 공급망",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"
+        }
+      ]
+    },
+    {
+      "category": "minerals",
+      "commodity_ko": "구리 광석·정광",
+      "role_ko": "채굴",
+      "suppliers": [
+        "CHL",
+        "COD",
+        "PER",
+        "CHN",
+        "USA",
+        "IDN",
+        "ZMB",
+        "MEX",
+        "AUS",
+        "MNG"
+      ],
+      "markets": [
+        "CHN",
+        "JPN",
+        "KOR",
+        "EU",
+        "IND"
+      ],
+      "note_ko": null,
+      "sources": [
+        {
+          "label": "USGS Mineral Commodity Summaries 2026, 2025년 광종별 세계 생산 및 공급망",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"
+        },
+        {
+          "label": "IEA Global Critical Minerals Outlook 2026, 채굴·정련 집중도",
+          "url": "https://www.iea.org/reports/global-critical-minerals-outlook-2026/executive-summary"
+        }
+      ]
+    },
+    {
+      "category": "minerals",
+      "commodity_ko": "니켈 광석",
+      "role_ko": "채굴",
+      "suppliers": [
+        "IDN",
+        "PHL",
+        "RUS",
+        "CAN",
+        "AUS",
+        "CHN",
+        "NCL"
+      ],
+      "markets": [
+        "CHN",
+        "JPN",
+        "KOR",
+        "EU"
+      ],
+      "note_ko": "수입시장은 광석과 중간재를 포함하는 공급망 감시",
+      "sources": [
+        {
+          "label": "USGS Mineral Commodity Summaries 2026, 2025년 광종별 세계 생산 및 공급망",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"
+        },
+        {
+          "label": "IEA Global Critical Minerals Outlook 2026, 채굴·정련 집중도",
+          "url": "https://www.iea.org/reports/global-critical-minerals-outlook-2026/executive-summary"
+        }
+      ]
+    },
+    {
+      "category": "minerals",
+      "commodity_ko": "코발트",
+      "role_ko": "채굴",
+      "suppliers": [
+        "COD",
+        "IDN",
+        "RUS",
+        "AUS",
+        "PHL",
+        "CUB",
+        "MDG"
+      ],
+      "markets": [
+        "CHN",
+        "FIN",
+        "JPN",
+        "KOR",
+        "USA",
+        "EU"
+      ],
+      "note_ko": "핀란드는 정련, 중국은 정련 및 수입",
+      "sources": [
+        {
+          "label": "USGS Mineral Commodity Summaries 2026, 2025년 광종별 세계 생산 및 공급망",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"
+        },
+        {
+          "label": "IEA Global Critical Minerals Outlook 2026, 채굴·정련 집중도",
+          "url": "https://www.iea.org/reports/global-critical-minerals-outlook-2026/executive-summary"
+        }
+      ]
+    },
+    {
+      "category": "minerals",
+      "commodity_ko": "리튬",
+      "role_ko": "채굴·염수 추출",
+      "suppliers": [
+        "AUS",
+        "CHL",
+        "CHN",
+        "ARG",
+        "ZWE",
+        "BRA",
+        "CAN"
+      ],
+      "markets": [
+        "CHN",
+        "USA",
+        "EU",
+        "JPN",
+        "KOR"
+      ],
+      "note_ko": "정광·탄산리튬·수산화리튬 시장 구분",
+      "sources": [
+        {
+          "label": "USGS Mineral Commodity Summaries 2026, 2025년 광종별 세계 생산 및 공급망",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"
+        },
+        {
+          "label": "IEA Global Critical Minerals Outlook 2026, 채굴·정련 집중도",
+          "url": "https://www.iea.org/reports/global-critical-minerals-outlook-2026/executive-summary"
+        }
+      ]
+    },
+    {
+      "category": "minerals",
+      "commodity_ko": "천연흑연",
+      "role_ko": "채굴",
+      "suppliers": [
+        "CHN",
+        "MOZ",
+        "MDG",
+        "BRA",
+        "TZA",
+        "CAN"
+      ],
+      "markets": [
+        "CHN",
+        "USA",
+        "EU",
+        "JPN",
+        "KOR"
+      ],
+      "note_ko": "인조흑연은 별도 제조 단계",
+      "sources": [
+        {
+          "label": "USGS Mineral Commodity Summaries 2026, 2025년 광종별 세계 생산 및 공급망",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"
+        },
+        {
+          "label": "IEA Global Critical Minerals Outlook 2026, 채굴·정련 집중도",
+          "url": "https://www.iea.org/reports/global-critical-minerals-outlook-2026/executive-summary"
+        }
+      ]
+    },
+    {
+      "category": "minerals",
+      "commodity_ko": "희토류",
+      "role_ko": "채굴",
+      "suppliers": [
+        "CHN",
+        "USA",
+        "MMR",
+        "AUS",
+        "THA",
+        "NGA",
+        "IND"
+      ],
+      "markets": [
+        "CHN",
+        "USA",
+        "EU",
+        "JPN",
+        "KOR"
+      ],
+      "note_ko": "채굴과 분리·정련, 자석 수요는 별도",
+      "sources": [
+        {
+          "label": "USGS Mineral Commodity Summaries 2026, 2025년 광종별 세계 생산 및 공급망",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"
+        },
+        {
+          "label": "IEA Global Critical Minerals Outlook 2026, 채굴·정련 집중도",
+          "url": "https://www.iea.org/reports/global-critical-minerals-outlook-2026/executive-summary"
+        }
+      ]
+    },
+    {
+      "category": "minerals",
+      "commodity_ko": "망간",
+      "role_ko": "채굴",
+      "suppliers": [
+        "ZAF",
+        "GAB",
+        "AUS",
+        "GHA",
+        "BRA",
+        "CHN",
+        "IND"
+      ],
+      "markets": [
+        "CHN",
+        "IND",
+        "JPN",
+        "KOR",
+        "EU"
+      ],
+      "note_ko": null,
+      "sources": [
+        {
+          "label": "USGS Mineral Commodity Summaries 2026, 2025년 광종별 세계 생산 및 공급망",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"
+        }
+      ]
+    },
+    {
+      "category": "minerals",
+      "commodity_ko": "크로뮴",
+      "role_ko": "채굴",
+      "suppliers": [
+        "ZAF",
+        "KAZ",
+        "TUR",
+        "IND",
+        "FIN",
+        "ZWE"
+      ],
+      "markets": [
+        "CHN",
+        "EU",
+        "JPN",
+        "KOR"
+      ],
+      "note_ko": "크롬광과 페로크롬을 구분",
+      "sources": [
+        {
+          "label": "USGS Mineral Commodity Summaries 2026, 2025년 광종별 세계 생산 및 공급망",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"
+        }
+      ]
+    },
+    {
+      "category": "minerals",
+      "commodity_ko": "주석",
+      "role_ko": "채굴",
+      "suppliers": [
+        "CHN",
+        "IDN",
+        "MMR",
+        "PER",
+        "COD",
+        "BOL",
+        "BRA",
+        "RWA"
+      ],
+      "markets": [
+        "CHN",
+        "USA",
+        "EU",
+        "JPN",
+        "KOR"
+      ],
+      "note_ko": "수입시장은 정련 주석 수요 포함",
+      "sources": [
+        {
+          "label": "USGS Mineral Commodity Summaries 2026, 2025년 광종별 세계 생산 및 공급망",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"
+        }
+      ]
+    },
+    {
+      "category": "minerals",
+      "commodity_ko": "아연·납",
+      "role_ko": "채굴",
+      "suppliers": [
+        "CHN",
+        "PER",
+        "AUS",
+        "IND",
+        "MEX",
+        "BOL",
+        "USA"
+      ],
+      "markets": [
+        "CHN",
+        "EU",
+        "JPN",
+        "KOR"
+      ],
+      "note_ko": null,
+      "sources": [
+        {
+          "label": "USGS Mineral Commodity Summaries 2026, 2025년 광종별 세계 생산 및 공급망",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"
+        }
+      ]
+    },
+    {
+      "category": "minerals",
+      "commodity_ko": "안티모니",
+      "role_ko": "채굴",
+      "suppliers": [
+        "CHN",
+        "TJK",
+        "MMR",
+        "RUS",
+        "BOL",
+        "TUR",
+        "AUS"
+      ],
+      "markets": [
+        "USA",
+        "EU",
+        "JPN",
+        "KOR",
+        "CHN"
+      ],
+      "note_ko": null,
+      "sources": [
+        {
+          "label": "USGS Mineral Commodity Summaries 2026, 2025년 광종별 세계 생산 및 공급망",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"
+        }
+      ]
+    },
+    {
+      "category": "minerals",
+      "commodity_ko": "텅스텐·몰리브덴",
+      "role_ko": "채굴",
+      "suppliers": [
+        "CHN",
+        "VNM",
+        "RUS",
+        "BOL",
+        "USA",
+        "CHL",
+        "PER",
+        "MEX"
+      ],
+      "markets": [
+        "USA",
+        "EU",
+        "JPN",
+        "KOR"
+      ],
+      "note_ko": "품목별 생산국이 다름",
+      "sources": [
+        {
+          "label": "USGS Mineral Commodity Summaries 2026, 2025년 광종별 세계 생산 및 공급망",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"
+        }
+      ]
+    },
+    {
+      "category": "minerals",
+      "commodity_ko": "탄탈럼·니오븀",
+      "role_ko": "채굴",
+      "suppliers": [
+        "COD",
+        "RWA",
+        "NGA",
+        "BRA",
+        "CAN",
+        "AUS"
+      ],
+      "markets": [
+        "CHN",
+        "USA",
+        "EU",
+        "JPN",
+        "KOR"
+      ],
+      "note_ko": "탄탈럼과 니오븀 공급망은 별도",
+      "sources": [
+        {
+          "label": "USGS Mineral Commodity Summaries 2026, 2025년 광종별 세계 생산 및 공급망",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"
+        }
+      ]
+    },
+    {
+      "category": "minerals",
+      "commodity_ko": "티타늄·지르콘 광물",
+      "role_ko": "채굴",
+      "suppliers": [
+        "CHN",
+        "MOZ",
+        "ZAF",
+        "AUS",
+        "SEN",
+        "KEN",
+        "MDG"
+      ],
+      "markets": [
+        "CHN",
+        "USA",
+        "EU",
+        "JPN"
+      ],
+      "note_ko": null,
+      "sources": [
+        {
+          "label": "USGS Mineral Commodity Summaries 2026, 2025년 광종별 세계 생산 및 공급망",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"
+        }
+      ]
+    },
+    {
+      "category": "minerals",
+      "commodity_ko": "금·은",
+      "role_ko": "채굴",
+      "suppliers": [
+        "CHN",
+        "RUS",
+        "AUS",
+        "CAN",
+        "USA",
+        "MEX",
+        "PER",
+        "CHL",
+        "GHA",
+        "ZAF",
+        "UZB"
+      ],
+      "markets": [
+        "CHN",
+        "IND",
+        "USA",
+        "EU",
+        "GBR",
+        "CHE"
+      ],
+      "note_ko": "스위스와 영국은 정련·거래 시장",
+      "sources": [
+        {
+          "label": "USGS Mineral Commodity Summaries 2026, 2025년 광종별 세계 생산 및 공급망",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"
+        }
+      ]
+    },
+    {
+      "category": "minerals",
+      "commodity_ko": "백금족 금속",
+      "role_ko": "채굴",
+      "suppliers": [
+        "ZAF",
+        "RUS",
+        "ZWE",
+        "CAN",
+        "USA"
+      ],
+      "markets": [
+        "CHN",
+        "EU",
+        "USA",
+        "JPN",
+        "KOR"
+      ],
+      "note_ko": null,
+      "sources": [
+        {
+          "label": "USGS Mineral Commodity Summaries 2026, 2025년 광종별 세계 생산 및 공급망",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"
+        }
+      ]
+    },
+    {
+      "category": "minerals",
+      "commodity_ko": "다이아몬드 원석",
+      "role_ko": "채굴",
+      "suppliers": [
+        "RUS",
+        "BWA",
+        "CAN",
+        "AGO",
+        "COD",
+        "ZAF"
+      ],
+      "markets": [
+        "IND",
+        "BEL",
+        "ARE",
+        "ISR"
+      ],
+      "note_ko": "수입시장은 거래·연마 허브 포함",
+      "sources": [
+        {
+          "label": "Kimberley Process 원석 생산·수입·수출 통계",
+          "url": "https://kimberleyprocessstatistics.org/public_statistics"
+        }
+      ]
+    },
+    {
+      "category": "minerals",
+      "commodity_ko": "갈륨·게르마늄·인듐",
+      "role_ko": "부산물 정련",
+      "suppliers": [
+        "CHN",
+        "CAN",
+        "DEU",
+        "JPN",
+        "KOR",
+        "FIN"
+      ],
+      "markets": [
+        "USA",
+        "EU",
+        "JPN",
+        "KOR"
+      ],
+      "note_ko": "독립 광산 생산 순위와 구별. 금속별 정련국이 다름",
+      "sources": [
+        {
+          "label": "USGS Mineral Commodity Summaries 2026, 2025년 광종별 세계 생산 및 공급망",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"
+        }
+      ]
+    },
+    {
+      "category": "energy",
+      "commodity_ko": "원유",
+      "role_ko": "생산·수출",
+      "suppliers": [
+        "USA",
+        "SAU",
+        "RUS",
+        "CAN",
+        "IRQ",
+        "ARE",
+        "KWT",
+        "BRA",
+        "NOR",
+        "KAZ",
+        "NGA",
+        "AGO",
+        "IRN",
+        "OMN"
+      ],
+      "markets": [
+        "CHN",
+        "EU",
+        "IND",
+        "USA",
+        "JPN",
+        "KOR"
+      ],
+      "note_ko": "이란 포함은 공급망 감시 역할",
+      "sources": [
+        {
+          "label": "Energy Institute 2026 Statistical Review of World Energy",
+          "url": "https://energyinst.org/statistical-review"
+        }
+      ]
+    },
+    {
+      "category": "energy",
+      "commodity_ko": "석유제품",
+      "role_ko": "정유·수출",
+      "suppliers": [
+        "USA",
+        "IND",
+        "CHN",
+        "KOR",
+        "SAU",
+        "RUS",
+        "ARE",
+        "NLD",
+        "SGP"
+      ],
+      "markets": [
+        "EU",
+        "SGP",
+        "MEX",
+        "BRA",
+        "AUS",
+        "JPN"
+      ],
+      "note_ko": "싱가포르·네덜란드는 정유 및 허브",
+      "sources": [
+        {
+          "label": "Energy Institute 2026 Statistical Review of World Energy",
+          "url": "https://energyinst.org/statistical-review"
+        }
+      ]
+    },
+    {
+      "category": "energy",
+      "commodity_ko": "파이프라인 천연가스",
+      "role_ko": "생산·수출",
+      "suppliers": [
+        "USA",
+        "CAN",
+        "NOR",
+        "RUS",
+        "DZA",
+        "AZE",
+        "TKM"
+      ],
+      "markets": [
+        "EU",
+        "CHN",
+        "MEX",
+        "TUR"
+      ],
+      "note_ko": null,
+      "sources": [
+        {
+          "label": "Energy Institute 2026 Statistical Review of World Energy",
+          "url": "https://energyinst.org/statistical-review"
+        }
+      ]
+    },
+    {
+      "category": "energy",
+      "commodity_ko": "LNG",
+      "role_ko": "액화·수출",
+      "suppliers": [
+        "USA",
+        "QAT",
+        "AUS",
+        "RUS",
+        "MYS",
+        "IDN",
+        "DZA",
+        "NGA",
+        "OMN",
+        "ARE"
+      ],
+      "markets": [
+        "CHN",
+        "JPN",
+        "KOR",
+        "EU",
+        "IND",
+        "TWN"
+      ],
+      "note_ko": "공급 구조는 2025년 중심. 2026년 가동·선적 변동 별도",
+      "sources": [
+        {
+          "label": "미 에너지정보청 2025년 세계 LNG 무역",
+          "url": "https://www.eia.gov/todayinEnergy/detail.php?id=67864"
+        },
+        {
+          "label": "Energy Institute 2026 Statistical Review of World Energy",
+          "url": "https://energyinst.org/statistical-review"
+        }
+      ]
+    },
+    {
+      "category": "energy",
+      "commodity_ko": "일반탄",
+      "role_ko": "수출",
+      "suppliers": [
+        "IDN",
+        "AUS",
+        "RUS",
+        "ZAF",
+        "COL",
+        "MNG"
+      ],
+      "markets": [
+        "CHN",
+        "IND",
+        "JPN",
+        "KOR",
+        "TWN",
+        "VNM",
+        "PHL"
+      ],
+      "note_ko": null,
+      "sources": [
+        {
+          "label": "IEA Coal Mid-Year Update 2026 무역",
+          "url": "https://www.iea.org/reports/coal-mid-year-update-2026/trade"
+        }
+      ]
+    },
+    {
+      "category": "energy",
+      "commodity_ko": "원료탄",
+      "role_ko": "수출",
+      "suppliers": [
+        "AUS",
+        "MNG",
+        "USA",
+        "CAN",
+        "RUS",
+        "MOZ"
+      ],
+      "markets": [
+        "CHN",
+        "IND",
+        "JPN",
+        "KOR",
+        "EU"
+      ],
+      "note_ko": null,
+      "sources": [
+        {
+          "label": "IEA Coal Mid-Year Update 2026 무역",
+          "url": "https://www.iea.org/reports/coal-mid-year-update-2026/trade"
+        }
+      ]
+    },
+    {
+      "category": "energy",
+      "commodity_ko": "우라늄",
+      "role_ko": "채굴",
+      "suppliers": [
+        "KAZ",
+        "CAN",
+        "NAM",
+        "AUS",
+        "UZB",
+        "RUS",
+        "NER"
+      ],
+      "markets": [
+        "USA",
+        "EU",
+        "CHN",
+        "JPN",
+        "KOR"
+      ],
+      "note_ko": "채굴과 변환·농축 공급망은 별도",
+      "sources": [
+        {
+          "label": "World Nuclear Association 국가별 우라늄 채굴",
+          "url": "https://world-nuclear.org/information-library/charts/uranium-production-by-country?view=table"
+        }
+      ]
+    }
+  ],
+  "imports": [
+    {
+      "id": "i05",
+      "category": "agri",
+      "iso": "USA",
+      "origin_ko": "품목·산지별",
+      "commodity_ko": "신선 과실·채소",
+      "scope_ko": "7 CFR Part 319",
+      "measure_type_ko": "허용목록·검역",
+      "status_ko": "시행 중",
+      "effective_from": null,
+      "until": null,
+      "measure_ko": "APHIS ACIR에서 품목·원산지별 승인 여부, 허가, 처리와 식물검역 증명 요건을 조회.",
+      "conditions_ko": "검역 승인과 별도의 식품안전 요건 적용 가능.",
+      "sources": [
+        {
+          "label": "미 USDA APHIS 농산물 품목별 수입 승인",
+          "url": "https://www.aphis.usda.gov/plant-imports/commodity-approval"
+        }
+      ]
+    },
+    {
+      "id": "i28",
+      "category": "agri",
+      "iso": "BRA",
+      "origin_ko": "품목·산지별",
+      "commodity_ko": "식물 및 식물성 농산물",
+      "scope_ko": "MAPA 품목별",
+      "measure_type_ko": "식물검역",
+      "status_ko": "시행 중",
+      "effective_from": null,
+      "until": null,
+      "measure_ko": "브라질 농업부 품목·산지별 식물검역, 허용 요건 및 검사 적용.",
+      "conditions_ko": "검역 요건 조회와 서류 제출 경로는 품목별로 확인.",
+      "sources": [
+        {
+          "label": "브라질 농업부 식물 및 식물성 제품 수입 요건",
+          "url": "https://www.gov.br/agricultura/pt-br/assuntos/sanidade-animal-e-vegetal/sanidade-vegetal/importacao"
+        }
+      ]
+    },
+    {
+      "id": "i06",
+      "category": "agri",
+      "iso": "AUS",
+      "origin_ko": "품목·산지별",
+      "commodity_ko": "식물·농산물",
+      "scope_ko": "BICON 품목별",
+      "measure_type_ko": "검역·허가",
+      "status_ko": "시행 중",
+      "effective_from": null,
+      "until": null,
+      "measure_ko": "호주 BICON으로 품목과 원산지에 따른 처리, 검사, 허가 요건 확인.",
+      "conditions_ko": "수입 허가는 BICON에서 요구하는 경우 사전 취득.",
+      "sources": [
+        {
+          "label": "호주 농업부 BICON 품목별 수입 검역 조건",
+          "url": "https://www.agriculture.gov.au/import/online-services/bicon"
+        }
+      ]
+    },
+    {
+      "id": "i07",
+      "category": "agri",
+      "iso": "EU",
+      "origin_ko": "제3국·지역별",
+      "commodity_ko": "감자·식물·토양 등",
+      "scope_ko": "EU 2019/2072 부속서 VI",
+      "measure_type_ko": "금지·검역",
+      "status_ko": "시행 중",
+      "effective_from": null,
+      "until": null,
+      "measure_ko": "부속서 VI의 특정 식물 및 토양은 원산지·품목 조건에 따라 반입 금지.",
+      "conditions_ko": "부속서 VII의 별도 요건 및 경과 규정 대조.",
+      "sources": [
+        {
+          "label": "EU 2019/2072 식물위생 규정, 2026-07-06 통합본",
+          "url": "https://eur-lex.europa.eu/eli/reg_impl/2019/2072/2026-07-06/eng"
+        }
+      ]
+    },
+    {
+      "id": "i08",
+      "category": "agri",
+      "iso": "EU",
+      "origin_ko": "러시아·벨라루스",
+      "commodity_ko": "곡물·유지종자 및 파생품",
+      "scope_ko": "CN 2024/1652 부속서",
+      "measure_type_ko": "추가 관세·TRQ 배제",
+      "status_ko": "시행 중",
+      "effective_from": "2024-07-01",
+      "until": null,
+      "measure_ko": "해당 러시아·벨라루스 원산·수출품의 관세 인상, 특정 EU 관세할당 적용 배제.",
+      "conditions_ko": "세율은 CN 코드와 조치 원문에 따름.",
+      "sources": [
+        {
+          "label": "EU 2024/1652 러시아·벨라루스 곡물 등 관세",
+          "url": "https://eur-lex.europa.eu/eli/reg/2024/1652/oj/eng"
+        }
+      ]
+    },
+    {
+      "id": "i10",
+      "category": "agri",
+      "iso": "EU",
+      "origin_ko": "모든 원산지, EU 국내 출시 포함",
+      "commodity_ko": "소·코코아·커피·팜유·고무·대두",
+      "scope_ko": "EUDR 부속서 I",
+      "measure_type_ko": "산림전용 실사",
+      "status_ko": "시행 예정",
+      "effective_from": "2026-12-30",
+      "until": null,
+      "measure_ko": "적용 품목을 EU 시장에 출시할 때 산림전용 방지 및 실사 요건. 대·중형 사업자 기준일 2026-12-30.",
+      "conditions_ko": "소규모·영세 일부 2027-06-30. 제품별 부속서와 전환 조건 확인.",
+      "sources": [
+        {
+          "label": "EU 집행위 EUDR 사업자 적용 일정과 책임",
+          "url": "https://green-forum.ec.europa.eu/nature-and-biodiversity/deforestation-regulation-implementation/roles-and-responsibilities_en"
+        }
+      ]
+    },
+    {
+      "id": "i04",
+      "category": "agri",
+      "iso": "JPN",
+      "origin_ko": "품목·산지별",
+      "commodity_ko": "과실·채소·식물",
+      "scope_ko": "검역 대상별",
+      "measure_type_ko": "검역·반입 제한",
+      "status_ko": "시행 중",
+      "effective_from": null,
+      "until": null,
+      "measure_ko": "일본 식물방역소가 품목·산지별 금지, 검사 및 식물검역 증명 요건을 운영.",
+      "conditions_ko": "조건부 허용 품목은 산지별 공정·검사 요건 대조.",
+      "sources": [
+        {
+          "label": "일본 농림수산성 식물방역소 수입 검역",
+          "url": "https://www.maff.go.jp/pps/j/introduction/english.html"
+        }
+      ]
+    },
+    {
+      "id": "i03",
+      "category": "agri",
+      "iso": "CHN",
+      "origin_ko": "전 세계, 일부 국영 배정",
+      "commodity_ko": "밀·옥수수·쌀",
+      "scope_ko": "NDRC 고시 품목별",
+      "measure_type_ko": "관세할당(TRQ)",
+      "status_ko": "시행 중",
+      "effective_from": "2026-01-01",
+      "until": "2026-12-31",
+      "measure_ko": "2026년 TRQ 밀 963.6만 톤, 옥수수 720만 톤, 쌀 532만 톤.",
+      "conditions_ko": "국영무역 배정과 비국영 배정 규칙 별도. 쌀 유형별 배분 및 품목 확인.",
+      "sources": [
+        {
+          "label": "중국 NDRC 2026년 곡물 수입 TRQ 배정 안내",
+          "url": "https://www.ndrc.gov.cn/xxgk/zcfb/gg/202510/P020251009506531316782.pdf"
+        }
+      ]
+    },
+    {
+      "id": "i26",
+      "category": "agri",
+      "iso": "CHN",
+      "origin_ko": "국가별 배정 및 기타국",
+      "commodity_ko": "쇠고기",
+      "scope_ko": "중국 고시 대상 세번",
+      "measure_type_ko": "세이프가드 TRQ",
+      "status_ko": "시행 중",
+      "effective_from": "2026-01-01",
+      "until": "2028-12-31",
+      "measure_ko": "중국 쇠고기 세이프가드. 국가별·기타국 할당을 운영하고 할당 초과분에 55% 추가 관세.",
+      "conditions_ko": "할당은 연도·원산지별 적용. 일반 관세와 함께 확인.",
+      "sources": [
+        {
+          "label": "중국 상무부 쇠고기 세이프가드 최종 판정",
+          "url": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=104422"
+        },
+        {
+          "label": "미 상무부의 중국 쇠고기 세이프가드 할당·세율 설명",
+          "url": "https://www.trade.gov/china-issues-final-determination-safeguard-investigation-global-imports-beef"
+        }
+      ]
+    },
+    {
+      "id": "i27",
+      "category": "agri",
+      "iso": "CHN",
+      "origin_ko": "캐나다",
+      "commodity_ko": "카놀라 종자",
+      "scope_ko": "중국 고시 적용 세번",
+      "measure_type_ko": "관세·반덤핑",
+      "status_ko": "시행 중",
+      "effective_from": "2026-03-01",
+      "until": null,
+      "measure_ko": "캐나다 정부 발표상 합산 적용 관세율 14.9%로 인하.",
+      "conditions_ko": "카놀라박에 대한 별도 관세 유예와 적용 기한이 다름.",
+      "sources": [
+        {
+          "label": "캐나다 정부 중국산지별 카놀라 관세 조정 설명",
+          "url": "https://www.canada.ca/en/global-affairs/news/2026/03/canada-secures-renewed-market-access-with-china-to-boost-exports-and-strengthen-economic-collaboration.html"
+        }
+      ]
+    },
+    {
+      "id": "i01",
+      "category": "agri",
+      "iso": "KOR",
+      "origin_ko": "전체, 배정국별",
+      "commodity_ko": "쌀",
+      "scope_ko": "HS 1006 해당",
+      "measure_type_ko": "관세할당(TRQ)",
+      "status_ko": "시행 중",
+      "effective_from": null,
+      "until": null,
+      "measure_ko": "WTO 쌀 TRQ 연 408,700톤. 할당 내 5%, 할당 외 513%.",
+      "conditions_ko": "국가별 및 글로벌 배정 구분. aT 입찰·배정 조건 적용.",
+      "sources": [
+        {
+          "label": "USDA 서울 사무소, 한국 2026년 쌀 TRQ 운영",
+          "url": "https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=Grain+and+Feed+Update_Seoul_Korea+-+Republic+of_KS2026-0049.pdf#page=23"
+        },
+        {
+          "label": "WTO 한국 무역정책 검토, 쌀 시장접근과 세율",
+          "url": "https://www.wto.org/english/tratop_e/tpr_e/s414_e.pdf#page=141"
+        }
+      ]
+    },
+    {
+      "id": "i02",
+      "category": "agri",
+      "iso": "KOR",
+      "origin_ko": "품목·산지별",
+      "commodity_ko": "신선 과실·식물",
+      "scope_ko": "품목과 산지별",
+      "measure_type_ko": "검역·반입 제한",
+      "status_ko": "시행 중",
+      "effective_from": null,
+      "until": null,
+      "measure_ko": "식물방역법에 따라 병해충 위험 식물의 수입금지·검역 및 증명 요건 적용.",
+      "conditions_ko": "품목·원산지·허용 프로토콜 확인. 연구 등 예외 허가는 법정 조건 적용.",
+      "sources": [
+        {
+          "label": "대한민국 식물방역법, 수입금지품 조문",
+          "url": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%8B%9D%EB%AC%BC%EB%B0%A9%EC%97%AD%EB%B2%95/%EC%A0%9C10%EC%A1%B0"
+        }
+      ]
+    },
+    {
+      "id": "i12",
+      "category": "materials",
+      "iso": "USA",
+      "origin_ko": "전 세계, 원산지 예외 별도",
+      "commodity_ko": "폴리실리콘·잉곳·웨이퍼·태양전지·모듈",
+      "scope_ko": "HTS 2804.61 외 포고 부속서",
+      "measure_type_ko": "최저수입가격·추가 관세",
+      "status_ko": "시행 중",
+      "effective_from": "2026-12-04",
+      "until": null,
+      "measure_ko": "232조 포고. 적용 물품에 최저수입가격과 관련 종량세 조건, 잉곳·파생품에 추가 종가세 조건.",
+      "conditions_ko": "품목·파트너별 예외, 적격 원산지 증빙 및 세율 산정 기준은 포고 부속서 확인.",
+      "sources": [
+        {
+          "label": "미 대통령 포고, 폴리실리콘과 파생품 수입 조정",
+          "url": "https://www.federalregister.gov/documents/2026/08/11/2026-16400/adjusting-imports-of-polysilicon-and-its-derivatives-into-the-united-states"
+        }
+      ]
+    },
+    {
+      "id": "i13",
+      "category": "materials",
+      "iso": "USA",
+      "origin_ko": "신장 또는 지정 사업체 공급망",
+      "commodity_ko": "면·면제품, 폴리실리콘 등",
+      "scope_ko": "공급망 기준",
+      "measure_type_ko": "강제노동 추정에 따른 반입 제한",
+      "status_ko": "시행 중",
+      "effective_from": "2022-06-21",
+      "until": null,
+      "measure_ko": "UFLPA상 신장에서 전부 또는 일부 생산됐거나 지정 목록 업체가 생산한 물품은 강제노동에 따른 수입금지로 추정.",
+      "conditions_ko": "면·폴리실리콘은 집행 중점 밸류체인. 법정 기준에 따른 예외 신청 가능.",
+      "sources": [
+        {
+          "label": "미 CBP UFLPA 적용 요건",
+          "url": "https://www.help.cbp.gov/s/article/Article1842"
+        }
+      ]
+    },
+    {
+      "id": "i16",
+      "category": "materials",
+      "iso": "GBR",
+      "origin_ko": "러시아 및 특정 제3국 가공",
+      "commodity_ko": "철강",
+      "scope_ko": "Schedule 3B 대상 코드",
+      "measure_type_ko": "수입 금지",
+      "status_ko": "시행 중",
+      "effective_from": null,
+      "until": null,
+      "measure_ko": "러시아산 철강과 지정 러시아 철강을 투입한 제3국 가공품의 수입 금지.",
+      "conditions_ko": "가공국과 별개로 투입재 원산지 증빙 확인. 허가 및 예외는 지침 적용.",
+      "sources": [
+        {
+          "label": "영국 제3국 가공 러시아 철강 수입 조치",
+          "url": "https://www.gov.uk/government/publications/notice-to-importers-2953-russia-import-sanctions/guidance-on-third-country-processed-iron-and-steel-measures"
+        }
+      ]
+    },
+    {
+      "id": "i09",
+      "category": "materials",
+      "iso": "EU",
+      "origin_ko": "러시아·벨라루스",
+      "commodity_ko": "일부 비료·추가 농산물",
+      "scope_ko": "CN 2025/1227 부속서",
+      "measure_type_ko": "추가 관세",
+      "status_ko": "시행 중",
+      "effective_from": "2025-07-01",
+      "until": null,
+      "measure_ko": "비료 및 추가 농산물에 관세 부과. 비료는 품목과 적용기간에 따라 단계 인상.",
+      "conditions_ko": "품목코드·톤당 관세·물량 관련 가속 조건은 원문 표 적용.",
+      "sources": [
+        {
+          "label": "EU 2025/1227 러시아·벨라루스 농산물·비료 관세",
+          "url": "https://eur-lex.europa.eu/eli/reg/2025/1227/oj/eng"
+        }
+      ]
+    },
+    {
+      "id": "i11",
+      "category": "materials",
+      "iso": "EU",
+      "origin_ko": "모든 원산지, 예외국 별도",
+      "commodity_ko": "대상 목재·펄프 등",
+      "scope_ko": "EUDR 부속서 I",
+      "measure_type_ko": "산림전용 실사",
+      "status_ko": "시행 예정",
+      "effective_from": "2026-12-30",
+      "until": null,
+      "measure_ko": "EUDR 대상 목재와 일부 파생품의 실사 의무.",
+      "conditions_ko": "재생품 및 제품별 적용 범위, 기존 EUTR 적용 사업자의 전환일 확인.",
+      "sources": [
+        {
+          "label": "EU 집행위 EUDR 사업자 적용 일정과 책임",
+          "url": "https://green-forum.ec.europa.eu/nature-and-biodiversity/deforestation-regulation-implementation/roles-and-responsibilities_en"
+        }
+      ]
+    },
+    {
+      "id": "i15",
+      "category": "materials",
+      "iso": "EU",
+      "origin_ko": "러시아 및 특정 제3국 가공",
+      "commodity_ko": "철강",
+      "scope_ko": "833/2014 제3g조, 부속서 XVII",
+      "measure_type_ko": "수입 금지",
+      "status_ko": "시행 중",
+      "effective_from": null,
+      "until": null,
+      "measure_ko": "대상 러시아산 철강과 지정된 러시아 철강 투입재를 사용한 제3국 가공품에 수입제한.",
+      "conditions_ko": "CN 코드별 예외·발효일과 투입재 원산지 입증 확인.",
+      "sources": [
+        {
+          "label": "EU 대러 제재 규정 833/2014, 2026-07-24 통합본",
+          "url": "https://eur-lex.europa.eu/eli/reg/2014/833/2026-07-24/eng"
+        }
+      ]
+    },
+    {
+      "id": "i29",
+      "category": "materials",
+      "iso": "EU",
+      "origin_ko": "제3국, 적용 제외 별도",
+      "commodity_ko": "철강·알루미늄·비료·시멘트",
+      "scope_ko": "CBAM 부속서 I",
+      "measure_type_ko": "탄소국경조정",
+      "status_ko": "시행 중",
+      "effective_from": "2026-01-01",
+      "until": null,
+      "measure_ko": "CBAM 본 시행. 대상 품목은 적용 조건에 따라 신고인 승인, 배출량 신고 및 인증서 의무가 생김.",
+      "conditions_ko": "4개 부문의 50톤 연간 질량 기준과 예외 규정 적용. 전력·수소의 기준은 별도.",
+      "sources": [
+        {
+          "label": "유럽연합 집행위 CBAM 본 시행 안내",
+          "url": "https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism/cbam-definitive-regime_en"
+        }
+      ]
+    },
+    {
+      "id": "i14",
+      "category": "materials",
+      "iso": "CHN",
+      "origin_ko": "전 세계",
+      "commodity_ko": "고형폐기물·금속 스크랩",
+      "scope_ko": "폐기물 분류와 규격 적용",
+      "measure_type_ko": "반입 금지·규격 허용",
+      "status_ko": "시행 중",
+      "effective_from": "2021-01-01",
+      "until": null,
+      "measure_ko": "고형폐기물 수입 금지. 재생 구리·알루미늄 원료 중 고시의 규격을 충족하는 것은 별도 원료 제도.",
+      "conditions_ko": "품질 기준, 오염, 서류 검사와 품목분류를 확인.",
+      "sources": [
+        {
+          "label": "중국 생태환경부 고형폐기물 수입금지",
+          "url": "https://english.mee.gov.cn/News_service/media_news/202011/t20201130_810429.shtml"
+        },
+        {
+          "label": "중국 재생 구리·알루미늄 원료 반입 기준",
+          "url": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=100838"
+        }
+      ]
+    },
+    {
+      "id": "i17",
+      "category": "minerals",
+      "iso": "EU",
+      "origin_ko": "러시아 및 지정 제3국 가공",
+      "commodity_ko": "다이아몬드",
+      "scope_ko": "833/2014 제3p조, 부속서 XXXVIIIA",
+      "measure_type_ko": "수입 금지",
+      "status_ko": "시행 중",
+      "effective_from": null,
+      "until": null,
+      "measure_ko": "지정 러시아 원산·수출 다이아몬드와 일정 요건의 제3국 가공품에 단계적 수입 금지.",
+      "conditions_ko": "중량, 제품 종류, 추적성 증빙과 경과조치 확인.",
+      "sources": [
+        {
+          "label": "EU 대러 제재 규정 833/2014, 2026-07-24 통합본",
+          "url": "https://eur-lex.europa.eu/eli/reg/2014/833/2026-07-24/eng"
+        }
+      ]
+    },
+    {
+      "id": "i18",
+      "category": "energy",
+      "iso": "USA",
+      "origin_ko": "러시아",
+      "commodity_ko": "원유·석유제품·LNG·석탄",
+      "scope_ko": "행정명령 14066 제1조",
+      "measure_type_ko": "수입 금지",
+      "status_ko": "시행 중",
+      "effective_from": "2022-03-08",
+      "until": null,
+      "measure_ko": "러시아 원산의 지정 연료 수입 금지.",
+      "conditions_ko": "제품 목록, 원산지 및 유효한 OFAC 허가와 법적 근거 확인.",
+      "sources": [
+        {
+          "label": "미 OFAC 행정명령 14066 러시아 에너지 수입 제한",
+          "url": "https://ofac.treasury.gov/faqs/topic/6626"
+        }
+      ]
+    },
+    {
+      "id": "i19",
+      "category": "energy",
+      "iso": "USA",
+      "origin_ko": "러시아 또는 러시아 법인 생산",
+      "commodity_ko": "비조사 저농축 및 해당 천연 우라늄",
+      "scope_ko": "42 USC 2297h-10a(d)",
+      "measure_type_ko": "수입 금지·예외 승인",
+      "status_ko": "시행 중",
+      "effective_from": null,
+      "until": null,
+      "measure_ko": "러시아산 또는 러시아 법인 생산 비조사 저농축·해당 천연 우라늄 수입 제한.",
+      "conditions_ko": "법정 DOE 예외의 최종 종료일 2028-01-01. 법은 2040-12-31 종료.",
+      "sources": [
+        {
+          "label": "미 원자력규제위원회 러시아 우라늄 수입금지",
+          "url": "https://www.nrc.gov/regulations-legislation/fact-sheets-brochures/backgrounder-on-uranium-import-ban"
+        },
+        {
+          "label": "미 Prohibiting Russian Uranium Imports Act",
+          "url": "https://www.govinfo.gov/content/pkg/COMPS-17656/pdf/COMPS-17656.pdf"
+        }
+      ]
+    },
+    {
+      "id": "i25",
+      "category": "energy",
+      "iso": "USA",
+      "origin_ko": "전 세계",
+      "commodity_ko": "천연가스·LNG",
+      "scope_ko": "15 USC 717b",
+      "measure_type_ko": "사전 허가",
+      "status_ko": "시행 중",
+      "effective_from": null,
+      "until": null,
+      "measure_ko": "천연가스·LNG 수입도 DOE 사전 승인이 필요.",
+      "conditions_ko": "원산지 금지와 별도 허가 의무.",
+      "sources": [
+        {
+          "label": "미 DOE 천연가스·LNG 사전 수출입 허가 절차",
+          "url": "https://www.energy.gov/hgeo/how-obtain-authorization-import-andor-export-natural-gas-and-lng"
+        }
+      ]
+    },
+    {
+      "id": "i23",
+      "category": "energy",
+      "iso": "GBR",
+      "origin_ko": "러시아",
+      "commodity_ko": "원유·석유제품·석탄·LNG",
+      "scope_ko": "영국 제재 품목표",
+      "measure_type_ko": "수입 금지",
+      "status_ko": "시행 중",
+      "effective_from": null,
+      "until": null,
+      "measure_ko": "직접 러시아산 지정 석유와 석탄·LNG 등에 수입 금지.",
+      "conditions_ko": "품목, 원산 및 화물·허가 상태는 영국 수입 통지와 현행 법령 대조.",
+      "sources": [
+        {
+          "label": "영국 NTI 2953 러시아 수입 제재",
+          "url": "https://www.gov.uk/government/publications/notice-to-importers-2953-russia-import-sanctions/nti-2953-russia-import-sanctions"
+        }
+      ]
+    },
+    {
+      "id": "i24",
+      "category": "energy",
+      "iso": "GBR",
+      "origin_ko": "러시아 원유를 투입한 제3국 가공품",
+      "commodity_ko": "지정 정유제품",
+      "scope_ko": "영국 제재 상품표",
+      "measure_type_ko": "수입 금지·한시 허가",
+      "status_ko": "시행 중",
+      "effective_from": "2026-05-20",
+      "until": null,
+      "measure_ko": "러시아 원유로 제3국에서 만든 대상 정유제품에 금지. 경유·제트연료에는 한시 일반허가.",
+      "conditions_ko": "정부 발표상 한시 일반허가 종료 예정일 2027-01-01. 유효한 라이선스 본문과 조건을 확인.",
+      "sources": [
+        {
+          "label": "영국 제3국 정유제품 수입조치",
+          "url": "https://www.gov.uk/government/publications/notice-to-importers-2953-russia-import-sanctions/guidance-on-third-country-processed-oil-product-measures"
+        },
+        {
+          "label": "영국 제3국 정유제품 일반허가 제11항, 만료일",
+          "url": "https://www.gov.uk/government/publications/general-trade-licence-for-sanctioned-processed-oil-products/general-trade-licence-for-sanctioned-processed-oil-products"
+        }
+      ]
+    },
+    {
+      "id": "i20",
+      "category": "energy",
+      "iso": "EU",
+      "origin_ko": "러시아",
+      "commodity_ko": "원유·석유제품",
+      "scope_ko": "CN 2709 00·2710, 제3m조",
+      "measure_type_ko": "수입 금지",
+      "status_ko": "시행 중",
+      "effective_from": null,
+      "until": null,
+      "measure_ko": "833/2014 제3m조. 대상 러시아 원유·석유제품의 구매·수입·이전 금지.",
+      "conditions_ko": "오일의 운송 형태 및 조문에 열거된 예외 확인.",
+      "sources": [
+        {
+          "label": "EU 대러 제재 규정 833/2014, 2026-07-24 통합본",
+          "url": "https://eur-lex.europa.eu/eli/reg/2014/833/2026-07-24/eng"
+        }
+      ]
+    },
+    {
+      "id": "i21",
+      "category": "energy",
+      "iso": "EU",
+      "origin_ko": "러시아",
+      "commodity_ko": "석탄·기타 고체 화석연료",
+      "scope_ko": "제3j조, 부속서 XXII",
+      "measure_type_ko": "수입 금지",
+      "status_ko": "시행 중",
+      "effective_from": null,
+      "until": null,
+      "measure_ko": "833/2014 제3j조. 해당 러시아 원산 또는 러시아 수출 석탄과 고체 화석연료 금지.",
+      "conditions_ko": "러시아를 통과한 제3국산은 원산지·소유 요건 확인.",
+      "sources": [
+        {
+          "label": "EU 대러 제재 규정 833/2014, 2026-07-24 통합본",
+          "url": "https://eur-lex.europa.eu/eli/reg/2014/833/2026-07-24/eng"
+        }
+      ]
+    },
+    {
+      "id": "i22",
+      "category": "energy",
+      "iso": "EU",
+      "origin_ko": "러시아",
+      "commodity_ko": "LNG·파이프라인 가스",
+      "scope_ko": "규정 2026/261, 계약별",
+      "measure_type_ko": "단계적 금지",
+      "status_ko": "시행 중",
+      "effective_from": "2026-03-18",
+      "until": null,
+      "measure_ko": "러시아 가스의 신규 계약 금지와 기존 계약의 단계별 유예. 기존 장기 LNG는 2027-01-01까지 단계적 종료 기준 적용.",
+      "conditions_ko": "단기·장기, LNG·파이프라인 별로 날짜가 다름. 계약 체결·변경 시점과 833/2014 병행 적용 확인.",
+      "sources": [
+        {
+          "label": "EU 2026/261 러시아 천연가스 수입 단계적 중단",
+          "url": "https://eur-lex.europa.eu/eli/reg/2026/261/oj/eng"
+        },
+        {
+          "label": "EU 러시아 LNG 수입 금지 FAQ",
+          "url": "https://finance.ec.europa.eu/document/download/866a5445-c9b5-4aa7-91db-5465fa250826_en"
+        }
+      ]
+    }
+  ],
+  "processing": [
+    {
+      "id": "m01",
+      "category": "minerals",
+      "iso": "IDN",
+      "commodity_ko": "니켈",
+      "status_ko": "시행 중",
+      "measure_type_ko": "미가공품 제한",
+      "raw_ko": "니켈 원광은 2020년부터 수출금지.",
+      "processed_ko": "제련 NPI·페로니켈·니켈 매트, 습식제련 MHP 등 별도 취급.",
+      "conditions_ko": "NPI와 MHP는 중간재. 고순도 니켈까지 정련해야 하는 의무로 해석하지 않음.",
+      "sources": [
+        {
+          "label": "인도네시아 에너지광물자원부 니켈광 수출금지",
+          "url": "https://www.esdm.go.id/id/media-center/arsip-berita/bijih-nikel-tidak-boleh-diekspor-lagi-per-januari-2020"
+        },
+        {
+          "label": "USGS 인도네시아 니켈·보크사이트·제련 산업",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/indonesia"
+        },
+        {
+          "label": "WTO DS592 인도네시아 원자재, 니켈광 및 가공 요구",
+          "url": "https://www.wto.org/english/tratop_e/dispu_e/cases_e/ds592_e.htm"
+        }
+      ],
+      "export_control_id": "idn-nickel-ore"
+    },
+    {
+      "id": "m02",
+      "category": "minerals",
+      "iso": "IDN",
+      "commodity_ko": "보크사이트",
+      "status_ko": "시행 중",
+      "measure_type_ko": "미가공품 제한",
+      "raw_ko": "보크사이트 원광 수출금지. 2023년 6월부터.",
+      "processed_ko": "보크사이트 정제를 거친 알루미나와 제련 알루미늄은 별도 제품.",
+      "conditions_ko": "알루미나 정제와 전해 제련을 구별. 세번별 수출 조건 확인.",
+      "sources": [
+        {
+          "label": "USGS 인도네시아 니켈·보크사이트·제련 산업",
+          "url": "https://www.usgs.gov/centers/national-minerals-information-center/indonesia"
+        }
+      ],
+      "export_control_id": "idn-bauxite"
+    },
+    {
+      "id": "m03",
+      "category": "minerals",
+      "iso": "ZWE",
+      "commodity_ko": "리튬·미가공 광물",
+      "status_ko": "시행 중",
+      "measure_type_ko": "미가공품 제한",
+      "raw_ko": "원광 및 리튬 정광 수출 중단 발표. 2026년 11월 의회는 2027년 1월부터 정광 전면 금지라고 설명.",
+      "processed_ko": "리튬 황산염 등 리튬염 생산·수출로 전환. 국가계획상 현지 가공 의무 확대.",
+      "conditions_ko": "정광은 1차 선광품. 2026년 중단과 2027년 전환기 사이의 업체별 허가 예외 확인.",
+      "sources": [
+        {
+          "label": "짐바브웨 광업부 미가공 광물 및 리튬 정광 수출 중단",
+          "url": "https://www.mines.gov.zw/wp-content/uploads/2026/02/PRESS-STATEMENT-ON-EXPORTS-1.pdf"
+        },
+        {
+          "label": "짐바브웨 2026년 11월 의회 답변, 리튬 정광·가공",
+          "url": "https://e-portal.parlzim.gov.zw/files/HAN-1794420776063.pdf#page=72"
+        },
+        {
+          "label": "짐바브웨 국가개발전략 NDS 2, 리튬염 및 백금족 정책",
+          "url": "https://www.mines.gov.zw/wp-content/uploads/2026/02/National-Development-Strategy-2-NDS-2.pdf#page=186"
+        }
+      ],
+      "export_control_id": "zwe-lithium-ore-concentrates"
+    },
+    {
+      "id": "m04",
+      "category": "minerals",
+      "iso": "GAB",
+      "commodity_ko": "망간",
+      "status_ko": "시행 예정",
+      "measure_type_ko": "미가공품 제한",
+      "raw_ko": "가봉 채굴 망간 원광 수출 금지는 2029년 1월 1일 발효 예정.",
+      "processed_ko": "국내 제련·가공 경로를 확대. 예로 페로망간·실리코망간 등.",
+      "conditions_ko": "2028년 말까지 전환. 가공제품별 최소 공정이나 허가는 시행규정 원문 확인.",
+      "sources": [
+        {
+          "label": "가봉 관보 법령 0435/PR/MMRG 등재",
+          "url": "https://journal-officiel.ga/738-decret/"
+        },
+        {
+          "label": "가봉 광업부 망간 원광 수출금지 설명",
+          "url": "https://mines.gouv.ga/interdiction-dexporter-le-manganese-brut-une-decision-historique-pour-lavenir-industriel-du-gabon/"
+        },
+        {
+          "label": "가봉 국무회의 발표, 2029-01-01 시행",
+          "url": "https://www.agriculture.gouv.ga/object.getObject.do?id=2109&mime=file-mime&object=file"
+        }
+      ],
+      "export_control_id": "gab-manganese"
+    },
+    {
+      "id": "m05",
+      "category": "materials",
+      "iso": "AGO",
+      "commodity_ko": "석영 광물",
+      "status_ko": "시행 중",
+      "measure_type_ko": "미가공품 제한",
+      "raw_ko": "대통령령 185/24 제1조는 석영 광물 수출을 금지.",
+      "processed_ko": "제2조는 석영 광물에서 가공한 금속규소·폴리실리콘 수출을 허용.",
+      "conditions_ko": "해당 법령의 명시적 허용. 품목별 통관 분류와 별도 수입국 규정을 대조.",
+      "sources": [
+        {
+          "label": "앙골라 대통령령 185/24 제1~3조",
+          "url": "https://c2a.portais.gov.ao/uploads/26dp_185_e_186_proibem_as_exportacoes_de_minerais_de_quartzo_e_gesso_e_permite_a_exportacao_de_silicio_metalico_204440539266c074c9131de_900d01da0e.pdf"
+        }
+      ],
+      "export_control_id": "ago-quartz"
+    },
+    {
+      "id": "m06",
+      "category": "minerals",
+      "iso": "NAM",
+      "commodity_ko": "리튬·코발트·망간·흑연·희토류",
+      "status_ko": "시행 중",
+      "measure_type_ko": "미가공품 제한",
+      "raw_ko": "2023년 미가공 핵심광물 수출 금지 결정.",
+      "processed_ko": "가공 후 수출을 장려. 소량 등 장관 승인 예외가 보고됨.",
+      "conditions_ko": "최소 가공 수준과 실제 허용 제품의 광종별 기준 미확인.",
+      "sources": [
+        {
+          "label": "IEA 나미비아 미가공 광물 수출금지 및 허가 예외",
+          "url": "https://www.iea.org/policies/28970"
+        }
+      ],
+      "export_control_id": null
+    },
+    {
+      "id": "m07",
+      "category": "minerals",
+      "iso": "GHA",
+      "commodity_ko": "보크사이트·망간·철·리튬 등",
+      "status_ko": "발표·검토",
+      "measure_type_ko": "정책 발표",
+      "raw_ko": "대통령실은 2030년 미가공 광물 수출 중단 방침을 발표.",
+      "processed_ko": "보크사이트→알루미나/알루미늄 등 국내 가공 육성 목표.",
+      "conditions_ko": "정책 목표 단계. 광종별 시행 법령과 허용 공정이 필요.",
+      "sources": [
+        {
+          "label": "가나 대통령실 2030년 미가공 광물 방침",
+          "url": "https://presidency.gov.gh/ghana-to-end-raw-mineral-exports-by-2030-as-president-mahama-unveils-comprehensive-value-addition-strategy/"
+        }
+      ],
+      "export_control_id": null
+    },
+    {
+      "id": "m08",
+      "category": "minerals",
+      "iso": "ZAF",
+      "commodity_ko": "크롬광",
+      "status_ko": "발표·검토",
+      "measure_type_ko": "정책 검토",
+      "raw_ko": "크롬광 수출통제를 위한 관보 의견수렴.",
+      "processed_ko": "국내 페로크롬 제련 지원 목적.",
+      "conditions_ko": "수출 허가안과 별도 수출세 논의, 실제 발효 여부를 각각 확인.",
+      "sources": [
+        {
+          "label": "남아공 크롬광 수출통제 배치안 관보 공고",
+          "url": "https://www.gov.za/sites/default/files/gcis_document/202510/53477gon6712.pdf"
+        }
+      ],
+      "export_control_id": null
+    },
+    {
+      "id": "m09",
+      "category": "minerals",
+      "iso": "COD",
+      "commodity_ko": "코발트",
+      "status_ko": "시행 중",
+      "measure_type_ko": "수출 중단",
+      "raw_ko": "11월 30일부터 채굴 유래 코발트 수출 중단. 종전 승인과 미실행 쿼터도 영향.",
+      "processed_ko": "가공품 허용이 명시된 조치로 분류할 근거 부족. 재개 결정에서 품목 범위를 확인.",
+      "conditions_ko": "국영통신과 독립보도가 규제기관 공문을 인용. 통지 전문과 향후 재개 결정 확인 필요.",
+      "sources": [
+        {
+          "label": "콩고 ACP의 ARECOMS 공문 인용, 11월 30일 코발트 수출 중단",
+          "url": "https://acp.cd/economie/la-rdc-suspend-la-commercialisation-du-cobalt-des-le-30-novembre-2026/"
+        },
+        {
+          "label": "AP, 콩고 코발트 수출 중단 교차 확인",
+          "url": "https://apnews.com/article/8940b18155b090c03e74aefe30f0ecb5"
+        }
+      ],
+      "export_control_id": "cod-cobalt"
+    },
+    {
+      "id": "m10",
+      "category": "minerals",
+      "iso": "CHN",
+      "commodity_ko": "중희토류",
+      "status_ko": "시행 중",
+      "measure_type_ko": "품목별 허가",
+      "raw_ko": "공고 18호 지정 물질·제품에 수출허가 적용.",
+      "processed_ko": "금속·합금·산화물·화합물·특정 자석까지 허가 범위에 포함.",
+      "conditions_ko": "원광 금지 및 제련품 일괄 허용 유형과 법 구조가 다름.",
+      "sources": [
+        {
+          "label": "중국 상무부·해관총서 2025년 18호, 중희토류",
+          "url": "https://www.mofcom.gov.cn/zcfb/zc/art/2025/art_a6ea0f03b9be475a9d06ee9d088d605d.html"
+        },
+        {
+          "label": "중국 상무부·해관총서 2026년 58호, 2025년 확대 6건 정지",
+          "url": "https://www.mofcom.gov.cn/zfxxgk/fdzdgknr/ztfl/dwmygl/art/2026/art_312a647b76cb4eb1b98128c6d0e81ae5.html"
+        }
+      ],
+      "export_control_id": "chn-rare-earths"
+    },
+    {
+      "id": "m11",
+      "category": "minerals",
+      "iso": "CHN",
+      "commodity_ko": "갈륨·게르마늄·흑연",
+      "status_ko": "시행 중",
+      "measure_type_ko": "품목별 허가",
+      "raw_ko": "공고에 열거된 특정 형태와 규격에 수출허가 적용.",
+      "processed_ko": "흑연은 지정 천연 및 인조 형태를 포함. 가공 자체가 허가를 면제하지 않음.",
+      "conditions_ko": "미국 한정 추가 조치와 글로벌 기본 허가를 구분.",
+      "sources": [
+        {
+          "label": "중국 2023년 23호, 갈륨·게르마늄",
+          "url": "https://www.mofcom.gov.cn/zcfb/dwmygl/art/2023/art_52b9a321087f402bb3d310d18b07967e.html"
+        },
+        {
+          "label": "중국 2023년 39호, 흑연",
+          "url": "https://www.mofcom.gov.cn/zcfb/blgg/art/2023/art_f6b1bc49e2c8482f8eb749012bc66dec.html"
+        },
+        {
+          "label": "중국 상무부 2026년 59호, 46호 제2항 정지 연장",
+          "url": "https://www.mofcom.gov.cn/zwgk/zcfb/art/2026/art_69b3633579184af38198463be8116ebf.html"
+        }
+      ],
+      "export_control_id": "chn-gallium"
+    }
+  ]
+}
