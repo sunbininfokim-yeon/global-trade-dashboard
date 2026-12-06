@@ -3,7 +3,7 @@
 | 항목 | 건수 |
 |---|---|
 | 기한 지남·임박 | 1 |
-| 대표 링크 깨짐 / 자동 확인 불가 | 2 / 8 (확인 70) |
+| 대표 링크 깨짐 / 자동 확인 불가 | 0 / 8 (확인 70) |
 | 이번 주 공고 → 기존 행 갱신 후보 | 0 |
 | 이번 주 공고 → 신규 행 후보 | 0 |
 | 카탈로그 행 / 재확인 필요 | 30 / 20 |
@@ -22,12 +22,10 @@
 | `rus-wheat` | 자동 확인 불가 | 403 | https://www.bloomberg.com/news/articles/2026-09-02/russia-pauses-grain-export-duty-through-the-end-of-2026 |
 | `ukr-soybeans` | 자동 확인 불가 | 403 | https://www.fas.usda.gov/data/gain-report/2026/04/Oilseeds%20and%20Products%20Annual_Kyiv_Ukraine_UP2026-0011.pdf |
 | `chl-lithium` | 자동 확인 불가 | 403 | https://investmentpolicy.unctad.org/investment-policy-monitor/measures/4305/chile-launches-a-new-national-strategy-for-lithium |
-| `zwe-lithium-ore-concentrates` | 깨짐 | 404 | https://www.mines.gov.zw/wp-content/uploads/2026/02/PRESS-STATEMENT-ON-EXPORTS-1.pdf |
 | `i05` | 자동 확인 불가 | 403 | https://www.aphis.usda.gov/plant-imports/commodity-approval |
 | `i06` | 자동 확인 불가 | 응답 없음 | https://www.agriculture.gov.au/import/online-services/bicon |
 | `i27` | 자동 확인 불가 | 응답 없음 | https://www.canada.ca/en/global-affairs/news/2026/03/canada-secures-renewed-market-access-with-china-to-boost-exports-and-strengthen-economic-collaboration.html |
 | `i19` | 자동 확인 불가 | 403 | https://www.nrc.gov/regulations-legislation/fact-sheets-brochures/backgrounder-on-uranium-import-ban |
-| `m03` | 깨짐 | 404 | https://www.mines.gov.zw/wp-content/uploads/2026/02/PRESS-STATEMENT-ON-EXPORTS-1.pdf |
 | `m06` | 자동 확인 불가 | 403 | https://www.iea.org/policies/28970 |
 
 「자동 확인 불가」는 사이트가 봇을 막거나 시간 초과된 것이다. 깨졌다는 뜻이 아니다.
@@ -65,10 +63,12 @@
 
 | 대상 | 일정 | 확인 사항 | 근거 확인일 |
 |---|---|---|---|
-| 인도네시아 팜유·석탄·합금철 | 2027-01-01 · DSI 단일 수출 중개 전면 시행 예정 | NADI 서류 제출·통관 절차와 팜유 내수공급, 석탄 수출업자 등록, 합금철 검정보고서 요건을 확인한다. [근거](https://www.kemendag.go.id/berita/siaran-pers/kebijakan-tata-kelola-ekspor-sda-akan-berlaku-mendag-busan-tekankan-aktivitas-ekspor-tetap-sama) | 2026-12-06 |
-| 중국 희토류 확대 통제 | 2027-01-10 · 2025년 10월 확대 조치 유예 기한 | 2026년 58호가 정지한 6개 공고의 재시행·연장을 확인한다. 기존 2025년 18호 희토류 허가제는 계속 적용된다. [근거](https://www.mofcom.gov.cn/zfxxgk/fdzdgknr/ztfl/dwmygl/art/2026/art_312a647b76cb4eb1b98128c6d0e81ae5.html) | 2026-12-06 |
-| 중국 대미 이중용도 품목 추가 조치 | 2027-01-27 · 2024년 46호 제2항 유예 기한 | 2026년 59호 후속 공고에서 갈륨·게르마늄·안티모니·초경재료와 흑연의 대미 추가 조치 적용 여부를 확인한다. 기본 허가제는 계속 적용된다. [근거](https://www.mofcom.gov.cn/zwgk/zcfb/art/2026/art_69b3633579184af38198463be8116ebf.html) | 2026-12-06 |
-| 콩고민주공화국 코발트 | 재개일 공고 미확인 | 2026-11-30부터 수출 중단. ARECOMS의 통지 전문과 재개·쿼터 배분 결정을 확인한다. 2026-12-13은 내부 재검토 기한이다. [근거](https://acp.cd/economie/la-rdc-suspend-la-commercialisation-du-cobalt-des-le-30-novembre-2026/) | 2026-12-06 |
+| 인도네시아 NADI | 2026-12-15 · 수출업체 계정 등록·시범운영 예정 | 팜유·석탄·합금철 수출업체의 등록 개시와 시범운영 공지를 확인한다. [근거](https://www.ekon.go.id/publikasi/detail/7204/perluas-fleksibilitas-dhe-sda-dan-siapkan-go-live-portal-dsi-pemerintah-pastikan-ekspor-tetap-lancar) | 2026-12-07 |
+| 인도네시아 팜유·석탄·합금철 | 2027-01-01 · DSI 단일 수출 중개 전면 시행 예정 | 통상 수출신고(PEB BC 3.0·3.3)의 NADI 전환이 예정돼 있다. 제출·통관 세부 규정과 품목별 허가 요건을 확인한다. [근거](https://www.ekon.go.id/publikasi/detail/7204/perluas-fleksibilitas-dhe-sda-dan-siapkan-go-live-portal-dsi-pemerintah-pastikan-ekspor-tetap-lancar) | 2026-12-07 |
+| 짐바브웨 리튬 정광 | 2027-01-01 · 1월 정광 전면 금지 계획 재검토 | 의회 답변은 2027년 1월 정광 전면 금지와 현지 가공계획 연계 허가를 설명한다. 적용일과 제품별 허가를 정하는 시행 문서를 확인한다. [근거](https://e-portal.parlzim.gov.zw/files/HAN-1794420776063.pdf#page=72) | 2026-12-07 |
+| 중국 희토류 확대 통제 | 2027-01-10 · 2025년 10월 확대 조치 유예 기한 | 2026년 58호의 유예 기한을 다시 확인했다. 후속 연장·재시행 공고는 미확인 상태다. 2025년 18호 희토류 허가제는 적용된다. [근거](https://www.mofcom.gov.cn/zfxxgk/fdzdgknr/ztfl/dwmygl/art/2026/art_312a647b76cb4eb1b98128c6d0e81ae5.html) | 2026-12-07 |
+| 중국 대미 이중용도 품목 추가 조치 | 2027-01-27 · 2024년 46호 제2항 유예 기한 | 2026년 59호의 유예 기한을 다시 확인했다. 갈륨·게르마늄·안티모니·초경재료·흑연의 대미 추가 조치 후속 공고는 미확인 상태다. 기본 허가제는 적용된다. [근거](https://www.mofcom.gov.cn/zcfb/zc/art/2026/art_2c2f13b7cf8a47cf85a0411daa1e64f8.html) | 2026-12-07 |
+| 콩고민주공화국 코발트 | 재개일 공고 미확인 | ARECOMS 공문 2026/004는 2026-11-30 수출 중단과 시행 4개월 뒤 평가를 명시한다. 재개일·물량·쿼터는 별도 결정 공고가 필요하다. 12월 13일은 내부 재검토일이다. [근거](https://acp.cd/economie/la-rdc-suspend-la-commercialisation-du-cobalt-des-le-30-novembre-2026/) | 2026-12-07 |
 
 ---
 이 표는 카탈로그를 고치지 않는다. 행이 없다고 통제가 없는 것이 아니다.
