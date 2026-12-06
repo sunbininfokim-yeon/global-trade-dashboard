@@ -258,15 +258,8 @@ def thailand_lng(cache):
     return {period: value for period, value in series.items() if period >= "2015-01"}
 
 
-def eu_source(cache, member=None):
-    geo, label = EU_MEMBERS[member] if member else ("EU27_2020", "EU 27개국")
+def eu_fuel_market(coal, gas, geo, label):
     common = {"geo": geo, "nrg_bal": "TI_EHG_MAP"}
-    coal_cache = f"eu_fuel_{member}_nrg_cb_sffm.json" if member else "eu_fuel_coal.json"
-    gas_cache = f"eu_fuel_{member}_nrg_cb_gasm.json" if member else "eu_fuel_gas.json"
-    coal_file = refresh_file(cache, coal_cache, EU_API + "nrg_cb_sffm", {**common, "unit": "THS_T"})
-    gas_file = refresh_file(cache, gas_cache, EU_API + "nrg_cb_gasm", {**common, "unit": "TJ_GCV"})
-    coal = json.loads(coal_file.read_text())
-    gas = json.loads(gas_file.read_text())
     hard = eurostat_series(coal, **common, siec="C0100")
     brown = eurostat_series(coal, **common, siec="C0200")
     # Keep only months for which both coal grades were reported.
@@ -284,6 +277,24 @@ def eu_source(cache, member=None):
         "fuels": {"coal": ("경탄·갈탄 인도량", "tonne", solid),
                   "gas": ("천연가스 투입", "PJ", natural_gas)},
     }
+
+
+def eu_source(cache):
+    geo = "EU27_2020"
+    common = {"geo": geo, "nrg_bal": "TI_EHG_MAP"}
+    coal = refresh_file(cache, "eu_fuel_coal.json", EU_API + "nrg_cb_sffm", {**common, "unit": "THS_T"})
+    gas = refresh_file(cache, "eu_fuel_gas.json", EU_API + "nrg_cb_gasm", {**common, "unit": "TJ_GCV"})
+    return eu_fuel_market(json.loads(coal.read_text()), json.loads(gas.read_text()), geo, "EU 27개국")
+
+
+def eu_member_sources(cache):
+    common = {"geo": [geo for geo, _ in EU_MEMBERS.values()], "nrg_bal": "TI_EHG_MAP"}
+    coal_file = refresh_file(cache, "eu_members_coal.json", EU_API + "nrg_cb_sffm",
+                             {**common, "unit": "THS_T", "siec": ["C0100", "C0200"]})
+    gas_file = refresh_file(cache, "eu_members_gas.json", EU_API + "nrg_cb_gasm",
+                            {**common, "unit": "TJ_GCV", "siec": "G3000"})
+    coal, gas = json.loads(coal_file.read_text()), json.loads(gas_file.read_text())
+    return {code: eu_fuel_market(coal, gas, geo, label) for code, (geo, label) in EU_MEMBERS.items()}
 
 
 def china_annual_input(cache):
@@ -413,6 +424,12 @@ def regime_forecast(actual, issue, target, regime_start):
             "validation_months": len(errors), "mae": mae(errors) if len(errors) >= 3 else None}
 
 
+def fuel_history(actual):
+    periods = sorted(actual)
+    return {"actual_from": periods[0] if periods else None, "actual_through": periods[-1] if periods else None,
+            "observations": len(periods), "actual": [{"period": period, "value": actual[period]} for period in periods[-12:]]}
+
+
 def fuel_outlook(actual, weather, issue, targets, short_history=False, regime_start=None, winter_reference=False):
     actual = {period: value for period, value in actual.items() if period < issue}
     short = len(actual) < 42
@@ -463,12 +480,19 @@ def fuel_outlook(actual, weather, issue, targets, short_history=False, regime_st
             "weather_issue": signal["released_at"] if signal else None,
             "air_anomaly_c": signal["air_c"] if signal else None,
         })
-    latest_month = max(actual)
-    return {
-        "actual_from": min(actual), "actual_through": latest_month, "observations": len(actual),
-        "actual": [{"period": period, "value": actual[period]} for period in sorted(actual)[-12:]],
-        "months": months,
-    }
+    return {**fuel_history(actual), "months": months}
+
+
+def eu_fuel_targets(actual, issue, targets):
+    if len(actual) < 42:
+        return [], "월별 실적 42개월 미만"
+    latest = max(actual)
+    if month_index(issue) - month_index(latest) > 5:
+        return [], f"최근 실적 {latest} · 최신 월별 실적 부족"
+    if all(actual.get(shift(latest, -step)) == 0 for step in range(12)):
+        return [], "최근 12개월 연속 0으로 공표"
+    available = [target for target in targets if baseline_candidates(actual, target)]
+    return available, "일부 대상월의 과거 동월 실적 부족" if len(available) < len(targets) else None
 
 
 def winter_validation(actual, issue):
@@ -507,18 +531,31 @@ def build_burn(inputs, weather, as_of, national_lng=None, china_reference=None, 
     def build_market(code, market):
         fuels = {}
         for fuel, (label, unit, actual) in market["fuels"].items():
-            eu = code == "EU27" or code in EU_MEMBERS
-            validation = winter_validation(actual, issue) if eu else None
+            targets, note = periods, None
+            if code in EU_MEMBERS:
+                actual = {period: value for period, value in actual.items() if period < issue}
+                targets, note = eu_fuel_targets(actual, issue, periods)
+            validation = winter_validation(actual, issue) if targets and (code == "EU27" or code in EU_MEMBERS) else None
             use_reference = bool(code in EU_MEMBERS and issue.endswith("-12") and validation and
                                  validation["winters"] >= 5 and
                                  all(validation[window]["last_year_wape"] is not None and
                                      validation[window]["last_year_wape"] < validation[window]["model_wape"]
                                      for window in ("winter", "january")) and
-                                 all(shift(period, -12) in actual for period in periods))
-            outlook = fuel_outlook(actual, weather.get(code, {}), issue, periods,
-                                   market.get("short_history", False), market.get("regime", {}).get(fuel),
-                                   winter_reference=use_reference)
+                                 all(shift(period, -12) in actual for period in targets))
+            if targets:
+                outlook = fuel_outlook(actual, weather.get(code, {}), issue, targets,
+                                       market.get("short_history", False), market.get("regime", {}).get(fuel),
+                                       winter_reference=use_reference)
+            else:
+                outlook = {**fuel_history(actual), "months": []}
+            if code in EU_MEMBERS:
+                for row in outlook["months"]:
+                    for field in ("weather_validation", "weather_issue", "air_anomaly_c"):
+                        if field in row and row[field] is None:
+                            del row[field]
             fuels[fuel] = {"label": label, "unit": unit, **outlook}
+            if note:
+                fuels[fuel]["outlook_note"] = note
             if validation:
                 fuels[fuel].update(winter_validation=validation, winter_baseline_adopted=use_reference)
         return {**market, "fuels": fuels}
@@ -547,7 +584,7 @@ def main():
               "TWN": taiwan_source(args.cache), "THA": thailand_source(args.cache),
               "EU27": eu_source(args.cache)}
     weather = {"KOR": archive_temperature(args.cache, args.as_of, args.workers)}
-    eu_members = {code: eu_source(args.cache, code) for code in EU_MEMBERS}
+    eu_members = eu_member_sources(args.cache)
     write_atomic(args.output, build_burn(actual, weather, str(args.as_of),
                                          thailand_lng(args.cache), china_annual_input(args.cache), eu_members))
 

@@ -19,7 +19,17 @@ MARKETS = {
     "MYS": "말레이시아", "PHL": "필리핀", "TUR": "튀르키예", "AUS": "호주",
     "BGD": "방글라데시", "PAK": "파키스탄", "MEX": "멕시코",
 }
-EU_MEMBERS = {"DEU": ("DE", "독일"), "POL": ("PL", "폴란드")}
+EU_MEMBERS = {
+    "DEU": ("DE", "독일"), "POL": ("PL", "폴란드"), "GRC": ("EL", "그리스"),
+    "NLD": ("NL", "네덜란드"), "DNK": ("DK", "덴마크"), "LVA": ("LV", "라트비아"),
+    "ROU": ("RO", "루마니아"), "LUX": ("LU", "룩셈부르크"), "LTU": ("LT", "리투아니아"),
+    "MLT": ("MT", "몰타"), "BEL": ("BE", "벨기에"), "BGR": ("BG", "불가리아"),
+    "SWE": ("SE", "스웨덴"), "ESP": ("ES", "스페인"), "SVK": ("SK", "슬로바키아"),
+    "SVN": ("SI", "슬로베니아"), "IRL": ("IE", "아일랜드"), "EST": ("EE", "에스토니아"),
+    "AUT": ("AT", "오스트리아"), "ITA": ("IT", "이탈리아"), "CZE": ("CZ", "체코"),
+    "HRV": ("HR", "크로아티아"), "CYP": ("CY", "키프로스"), "PRT": ("PT", "포르투갈"),
+    "FRA": ("FR", "프랑스"), "FIN": ("FI", "핀란드"), "HUN": ("HU", "헝가리"),
+}
 FUELS = ("coal", "gas")
 EFFICIENCY = {"coal": 0.36, "gas": 0.50}
 MODELS = ("last_year", "seasonal", "recent_trend")
@@ -40,28 +50,28 @@ def days(period):
     return monthrange(*map(int, period.split("-")))[1]
 
 
-def observations(power, current_month):
-    common = power["total"].keys() & power["coal"].keys() & power["gas"].keys()
+def observations(power, current_month, fuels=FUELS):
+    keys = ("total", *fuels)
+    common = set.intersection(*(set(power[key]) for key in keys))
     result = {}
     for period in sorted(common):
-        total, coal, gas = (power[key][period] / TWH_TO_PJ for key in ("total", "coal", "gas"))
-        if period < current_month and total > 0 and coal + gas <= total + 0.002:
-            result[period] = (total, coal, gas)
+        total, *generation = (power[key][period] / TWH_TO_PJ for key in keys)
+        if period < current_month and total > 0 and sum(generation) <= total + 0.002:
+            result[period] = (total, *generation)
     return result
 
 
 def shares(annual):
-    total, coal, gas = annual
+    total, *generation = annual
     if total <= 0:
         raise ValueError("Zero total generation")
-    return coal / total, gas / total
+    return tuple(value / total for value in generation)
 
 
-def forecast(total, coal_share, gas_share):
-    coal_share = min(1.0, max(0, coal_share))
-    gas_share = min(1.0, max(0, gas_share))
-    covered = max(1.0, coal_share + gas_share)
-    return (total, total * coal_share / covered, total * gas_share / covered)
+def forecast(total, *fuel_shares):
+    fractions = [min(1.0, max(0, share)) for share in fuel_shares]
+    covered = max(1.0, sum(fractions))
+    return (total, *(total * value / covered for value in fractions))
 
 
 def candidates(history, target, through):
@@ -77,8 +87,8 @@ def candidates(history, target, through):
         return output
     previous, row = reference[0]
     baseline = row[0] / days(previous) * days(target)
-    coal_share, gas_share = shares(row)
-    output["last_year"] = forecast(baseline, coal_share, gas_share)
+    prior_shares = shares(row)
+    output["last_year"] = forecast(baseline, *prior_shares)
 
     recent_window = [shift(through, -offset) for offset in range(12)]
     prior_window = [shift(period, -12) for period in recent_window]
@@ -86,14 +96,14 @@ def candidates(history, target, through):
         new_total = np.sum([history[period] for period in recent_window], axis=0)
         old_total = np.sum([history[period] for period in prior_window], axis=0)
         growth = min(1.2, max(0.8, new_total[0] / old_total[0]))
-        coal_drift, gas_drift = np.subtract(shares(new_total), shares(old_total))
-        output["recent_trend"] = forecast(baseline * growth, coal_share + coal_drift, gas_share + gas_drift)
+        drift = np.subtract(shares(new_total), shares(old_total))
+        output["recent_trend"] = forecast(baseline * growth, *np.add(prior_shares, drift))
     return output
 
 
-def performance(rows, model):
+def performance(rows, model, fuels=FUELS):
     result = {}
-    for index, fuel in enumerate(FUELS, 1):
+    for index, fuel in enumerate(fuels, 1):
         residuals = [actual[index] - outputs[model][index] for actual, outputs in rows]
         demand = sum(actual[index] for actual, _ in rows)
         result[fuel] = {
@@ -109,7 +119,7 @@ def mean_wape(performance_row):
     return mean(values) if values else float("inf")
 
 
-def select_model(history, target, issue, available):
+def select_model(history, target, issue, available, fuels=FUELS):
     baseline = "seasonal" if "seasonal" in available else "last_year"
     if baseline not in available:
         return None, 0, None, None
@@ -122,14 +132,14 @@ def select_model(history, target, issue, available):
     best, best_skill, best_count, best_improvement = baseline, None, 0, 0.05
     paired_baseline = [(actual, outputs) for actual, outputs in trials if baseline in outputs]
     if len(paired_baseline) >= MIN_TEST_MONTHS:
-        best_skill = performance(paired_baseline, baseline)
+        best_skill = performance(paired_baseline, baseline, fuels)
         best_count = len(paired_baseline)
     for model in (name for name in MODELS if name != baseline and name in available):
         paired = [(actual, outputs) for actual, outputs in trials if model in outputs and baseline in outputs]
         if len(paired) < MIN_TEST_MONTHS:
             continue
-        base_score = mean_wape(performance(paired, baseline))
-        skill = performance(paired, model)
+        base_score = mean_wape(performance(paired, baseline, fuels))
+        skill = performance(paired, model, fuels)
         improvement = 1 - mean_wape(skill) / base_score if 0 < base_score < float("inf") else 0
         if improvement >= best_improvement:
             best, best_skill, best_count, best_improvement = model, skill, len(paired), improvement
@@ -148,10 +158,10 @@ def fuel_point(generation, fuel, error):
     return point
 
 
-def market_outlook(series, issue, periods):
-    if not all(series.get(key) for key in ("total", *FUELS)):
+def market_outlook(series, issue, periods, fuels=FUELS):
+    if not all(series.get(key) for key in ("total", *fuels)):
         return None, "연료별 월 실적 부족"
-    history = observations(series, issue)
+    history = observations(series, issue, fuels)
     if len(history) < 36:
         return None, "공통 월 실적 36개월 미만"
     latest = max(history)
@@ -162,18 +172,18 @@ def market_outlook(series, issue, periods):
     rows = []
     for target in periods:
         options = candidates(history, target, train)
-        method, count, skill, improvement = select_model(history, target, issue, options)
+        method, count, skill, improvement = select_model(history, target, issue, options, fuels)
         if not method:
             return None, "전망에 필요한 동월 실적 부족"
-        total, coal, gas = options[method]
+        total, *generation = options[method]
         row = {"period": target, "generation_twh": float(total), "method": method,
                "backtest_months": count, "relative_improvement": improvement}
-        for fuel, value in zip(FUELS, (coal, gas)):
+        for fuel, value in zip(fuels, generation):
             row[fuel] = fuel_point(value, fuel, skill[fuel] if skill else None)
         rows.append(row)
 
     return {
-        "latest": {"period": latest, **dict(zip(("total", *FUELS), history[latest]))},
+        "latest": {"period": latest, **dict(zip(("total", *fuels), history[latest]))},
         "history_from": min(history), "history_months": len(history), "train_through": min(train, latest),
         "months": rows,
     }, None
@@ -237,21 +247,33 @@ def build_power_outlook(power, annual, as_of):
                 unavailable[code] = {"label": label, "reason": reason}
     if "KOR" not in markets:
         raise ValueError("Korean reference market could not be built")
-    eu_members = {}
-    for code, (_, label) in EU_MEMBERS.items():
-        series = power.get(code, {})
-        row, _ = market_outlook(series, issue, periods)
-        if row:
-            eu_members[code] = {"label": label, **row}
-    for code, row in {"EU27": markets.get("EU27"), **eu_members}.items():
-        if row is None:
-            continue
-        history = observations(power[code], issue)
+    def add_previous_year(row, series, fuels):
+        history = observations(series, issue, fuels)
         for month in row["months"]:
             previous = history.get(shift(month["period"], -12))
             if previous is not None:
-                for index, fuel in enumerate(FUELS, 1):
-                    month[fuel]["previous_year_twh"] = float(previous[index])
+                for fuel, value in zip(fuels, previous[1:]):
+                    month[fuel]["previous_year_twh"] = float(value)
+
+    if "EU27" in markets:
+        add_previous_year(markets["EU27"], power["EU27"], FUELS)
+    eu_members = {}
+    for code, (_, label) in EU_MEMBERS.items():
+        series = power.get(code, {})
+        row, reason = market_outlook(series, issue, periods)
+        fuels = FUELS
+        if not row:
+            for fuel in FUELS:
+                row, _ = market_outlook(series, issue, periods, (fuel,))
+                if row:
+                    fuels = (fuel,)
+                    break
+        if row:
+            add_previous_year(row, series, fuels)
+            eu_members[code] = {"label": label, "forecast_fuels": list(fuels), **row}
+        else:
+            latest_total = max((period for period in series.get("total", {}) if period < issue), default=None)
+            eu_members[code] = {"label": label, "reason": reason, "latest_total": latest_total}
     return {
         "schema_version": "thermal_power_outlook_v1", "as_of": as_of, "periods": periods,
         "source": {"label": "Ember 월별 발전량", "url": EMBER_PAGE},
