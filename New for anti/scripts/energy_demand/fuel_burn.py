@@ -12,8 +12,9 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-from balance_sources import COAL_NET, GAS_NET, observation, refresh_file
+from balance_sources import COAL_NET, GAS_NET, jodi_monthly, observation, refresh_file
 from build import bounds, mae, predict, released_month, replay, write_atomic
+from market_sources import JODI_META, JODI_PAGE
 from sources import get, month_index, month_name, nmme_url, power_history, read_nmme
 from thermal_power import days, shift
 
@@ -27,6 +28,11 @@ JAPAN_CATALOG = "https://data.queria.io/datasets/queria/enecho/metadata.db"
 TRILLION_BTU_TO_PJ = 1.05505585262
 TAIWAN_SOURCE = "https://data.gov.tw/dataset/161214"
 TAIWAN_API = "https://ea01.moeaea.gov.tw/a0303/02/api/v1/zone/monthly/3/5"
+EGAT_SOURCE = "https://www.eppo.go.th/energy-statistics/electricity-statistic/"
+EGAT_WORKBOOK = "https://www.eppo.go.th/wp-content/uploads/2026/04/T05_04_01"
+MAE_MOH_SOURCE = "https://www.egat.co.th/sustainability/en/environment/climate/"
+MAE_MOH_CHANGE = "2026-01"
+MMSCF_TO_MILLION_M3 = 0.028316846592
 NOAA_SOURCE = "https://ftp.cpc.ncep.noaa.gov/NMME/archive/"
 MIN_COMMON = 18
 MIN_GAIN = 0.05
@@ -167,6 +173,89 @@ def taiwan_source(cache):
     }
 
 
+def egat_historical_daily(values, annual):
+    # Some workbook rows retain the MMSCF label even though the last column is an annual daily average.
+    weighted = sum(value * days(period) for period, value in values.items())
+    day_sum = sum(days(period) for period in values)
+    if not annual or len(values) != 12:
+        raise ValueError("Cannot verify historical EGAT gas quantity basis")
+    options = (sum(values.values()), weighted / day_sum)
+    matching = [index for index, reference in enumerate(options) if abs(reference / annual - 1) < 0.015]
+    if len(matching) != 1:
+        raise ValueError(f"Cannot reconcile EGAT gas basis for {min(values)}")
+    return matching[0] == 1
+
+
+def egat_fuel_rows(history, current):
+    if history[0][0] != "TABLE 5.4-1M" or str(current[0][0]).strip() != "TABLE 5.4-1":
+        raise ValueError("Unexpected EGAT workbook")
+    result = {"coal": {}, "gas": {}}
+    year = None
+    for row in history:
+        name = " ".join(str(row[0]).split())
+        if isinstance(row[0], (int, float)) and 1986 <= row[0] <= 2100:
+            year = int(row[0])
+        if year and name in {"LIGNITE", "NATURAL GAS"}:
+            fuel, unit, multiplier = ("coal", "1000 TON", 1000) if name == "LIGNITE" else ("gas", "MMSCF", MMSCF_TO_MILLION_M3)
+            if row[1] != unit:
+                raise ValueError(f"Unexpected EGAT historical fuel unit: {row[1]}")
+            values = {f"{year:04}-{month:02}": observation(cell) for month, cell in enumerate(row[2:14], 1)}
+            values = {period: value for period, value in values.items() if value is not None and value >= 0}
+            daily = fuel == "gas" and egat_historical_daily(values, observation(row[14]))
+            for period, value in values.items():
+                result[fuel][period] = value * multiplier * (days(period) if daily else 1)
+
+    header = next(i for i, row in enumerate(current) if str(row[0]).strip() == "DATE")
+    if str(current[header + 1][4]).strip() != "(MMSCFD)" or str(current[header + 1][5]).strip() != "(TON)":
+        raise ValueError("Unexpected EGAT current fuel units")
+    month_index_by_text = {name: month for month, name in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(), 1)}
+    year = None
+    for row in current[header + 2:]:
+        name = str(row[0]).strip()
+        if name == "GROWTH  RATE (%)":
+            break
+        if re.fullmatch(r"20[0-9]{2}", name):
+            year = int(name)
+        month = month_index_by_text.get(name)
+        if not year or month is None:
+            continue
+        period = f"{year:04}-{month:02}"
+        for fuel, cell, multiplier in (("coal", row[5], 1), ("gas", row[4], days(period) * MMSCF_TO_MILLION_M3)):
+            value = observation(cell)
+            if value is not None and value >= 0:
+                result[fuel].setdefault(period, value * multiplier)
+    return result
+
+
+def thailand_source(cache):
+    import xlrd
+
+    sheets = []
+    for filename, variant in (("egat-1.xls", "-1"), ("egat.xls", "")):
+        path = refresh_file(cache, filename, EGAT_WORKBOOK + variant + ".xls")
+        sheet = xlrd.open_workbook(str(path)).sheet_by_index(0)
+        sheets.append([sheet.row_values(i) for i in range(sheet.nrows)])
+    values = egat_fuel_rows(*sheets)
+    return {
+        "scope": "태국 전력공사(EGAT) 발전소 · 갈탄 및 전체 공급원 천연가스",
+        "source": {"label": "태국 EPPO 발전연료 사용량 표 5.4-1", "url": EGAT_SOURCE},
+        "regime": {"coal": MAE_MOH_CHANGE},
+        "operations": {"label": "EGAT 매모 발전소 설비 변경", "url": MAE_MOH_SOURCE},
+        "fuels": {"coal": ("발전용 갈탄", "tonne", values["coal"]),
+                  "gas": ("발전용 천연가스", "million_m3", values["gas"])},
+    }
+
+
+def thailand_lng(cache):
+    path = cache / "jodi.zip"
+    if not path.exists():
+        metadata = get(JODI_META).json()
+        file = next(entry["filename"] for entry in metadata["files"] if entry["format"] == "CSV" and not entry["ignore"])
+        path = refresh_file(cache, "jodi.zip", f"https://www.jodidata.org/jodi-publisher/gas/{metadata['publicationId']}/{file}")
+    series = jodi_monthly(path, {"THA": ("태국", None, "TH", ())})["THA"]["lng_import"]
+    return {period: value for period, value in series.items() if period >= "2015-01"}
+
+
 def archive_temperature(cache, as_of, workers):
     today = str(as_of)[:7]
     latest = shift(today, -int(as_of.day < 8))
@@ -252,13 +341,40 @@ def evaluated_residuals(actual, lead, replay_weather):
     return rows
 
 
-def fuel_outlook(actual, weather, issue, targets, short_history=False):
+def recent_regime_point(actual, target, regime_start):
+    known = {period: value for period, value in actual.items() if period >= regime_start}
+    if len(known) < 3:
+        return None
+    return sum(known.values()) / sum(days(period) for period in known) * days(target)
+
+
+def regime_forecast(actual, issue, target, regime_start):
+    point = recent_regime_point(actual, target, regime_start)
+    if point is None:
+        return None
+    lead = month_index(target) - month_index(issue)
+    errors = []
+    for month, value in sorted(actual.items()):
+        if month >= regime_start:
+            known = trained(actual, shift(month, -lead))
+            candidate = recent_regime_point(known, month, regime_start)
+            if candidate is not None:
+                errors.append(value - candidate)
+    return {"period": target, "point": point, "normal": point, "method": "recent_regime",
+            "validation_months": len(errors), "mae": mae(errors) if len(errors) >= 3 else None}
+
+
+def fuel_outlook(actual, weather, issue, targets, short_history=False, regime_start=None):
     actual = {period: value for period, value in actual.items() if period < issue}
     short = len(actual) < 42
     if short and (not short_history or len(actual) < 18):
         raise ValueError("Insufficient monthly fuel consumption observations")
     months = []
     for target in targets:
+        regime = regime_forecast(actual, issue, target, regime_start) if regime_start else None
+        if regime:
+            months.append(regime)
+            continue
         if short:
             prior = shift(target, -12)
             point = actual[prior] * days(target) / days(prior)
@@ -306,14 +422,20 @@ def fuel_outlook(actual, weather, issue, targets, short_history=False):
     }
 
 
-def build_burn(inputs, weather, as_of):
+def build_burn(inputs, weather, as_of, national_lng=None):
     issue = as_of[:7]
     periods = [shift(issue, step) for step in range(3)]
     markets = {}
     for code, market in inputs.items():
-        fuels = {fuel: {"label": label, "unit": unit, **fuel_outlook(values, weather.get(code, {}), issue, periods, market.get("short_history", False))}
+        fuels = {fuel: {"label": label, "unit": unit, **fuel_outlook(values, weather.get(code, {}), issue, periods, market.get("short_history", False),
+                                                market.get("regime", {}).get(fuel))}
                  for fuel, (label, unit, values) in market["fuels"].items()}
         markets[code] = {**market, "fuels": fuels}
+    if national_lng and "THA" in markets:
+        markets["THA"]["national_lng"] = {
+            "source": {"label": "JODI 태국 LNG 수입", "url": JODI_PAGE},
+            **fuel_outlook(national_lng, {}, issue, periods),
+        }
     return {"schema_version": "power_fuel_burn_v1", "as_of": as_of, "periods": periods, "markets": markets,
             "weather_source": {"label": "NOAA NMME 계절예보", "url": NOAA_SOURCE}}
 
@@ -327,9 +449,9 @@ def main():
     args = parser.parse_args()
     actual = {"KOR": korea_consumption(args.as_of, args.cache, args.workers),
               "JPN": japan_source(args.cache, args.as_of), "USA": usa_source(args.cache),
-              "TWN": taiwan_source(args.cache)}
+              "TWN": taiwan_source(args.cache), "THA": thailand_source(args.cache)}
     weather = {"KOR": archive_temperature(args.cache, args.as_of, args.workers)}
-    write_atomic(args.output, build_burn(actual, weather, str(args.as_of)))
+    write_atomic(args.output, build_burn(actual, weather, str(args.as_of), thailand_lng(args.cache)))
 
 
 if __name__ == "__main__":

@@ -109,8 +109,8 @@ def eu_annual(raw, products):
     return result
 
 
-def jodi_monthly(path):
-    codes = {region[2]: key for key, region in REGIONS.items() if region[2]}
+def jodi_monthly(path, regions=REGIONS):
+    codes = {region[2]: key for key, region in regions.items() if region[2]}
     result = {code: {} for code in codes.values()}
     with zipfile.ZipFile(path) as archive:
         filename = next(name for name in archive.namelist() if name.lower().endswith(".csv"))

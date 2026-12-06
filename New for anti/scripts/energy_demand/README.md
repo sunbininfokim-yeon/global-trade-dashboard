@@ -99,3 +99,7 @@ python3 'New for anti/scripts/energy_demand/fuel_burn.py' \
 [한국 에너지통계월보](https://kesis.keei.re.kr/board.es?bid=0013&mid=a10301010000) · [일본 자원에너지청](https://www.enecho.meti.go.jp/statistics/electric_power/ep002/results.html) · [METI 공개 정리본](https://queria.io/datasets/queria/enecho) · [미국 EIA](https://www.eia.gov/totalenergy/data/browser/index.php?tbl=T02.06) · [NOAA NMME](https://ftp.cpc.ncep.noaa.gov/NMME/archive/)
 
 대만은 경제부 에너지서 월보 3-05의 대만전력·민간 발전소 실적을 사용한다. 석탄은 중량, 수입 LNG 사용량은 기체 부피로 표시한다. 공개 월별 이력이 42개월보다 짧을 때는 전년 동월(일수 보정)을 참고 전망으로 제시한다. 연간 및 누계 행을 제외하고 검증 오차와 범위는 표시하지 않는다. [대만 경제부 에너지서 월보](https://ea01.moeaea.gov.tw/a0303/02/newest/monthly/?tab=%E9%9B%BB%E5%8A%9B)
+
+### 태국 발전용 연료 및 LNG 수입
+
+태국은 EPPO 표 5.4-1의 태국 전력공사(EGAT) 발전소 갈탄·천연가스 소비를 사용하며 민간 발전소를 이 집계에 합치지 않는다. 공식 `.xls` 수집에는 `xlrd>=2.0.2,<3`이 필요하다. 2025년까지의 과거 가스 월별 값은 연간 열과 대조해 월 총량과 일평균의 구간을 식별한다. 월간 현황의 일평균은 해당 달의 일수로 곱한 뒤 모두 백만 m³로 환산한다. 갈탄은 EGAT가 공개한 매모 발전설비 전환을 반영해 2026년 1월 이후 일평균으로 전망한다. 전환 이후 재현 표본은 별도로 제공하고 검증 구간은 충분히 쌓인 뒤 산출한다. 전국 LNG 수입은 JODI의 모든 용도 공급 지표이며 EGAT 천연가스에 배분하지 않는다. [EPPO 전력통계](https://www.eppo.go.th/energy-statistics/electricity-statistic/) · [EGAT 설비 변경](https://www.egat.co.th/sustainability/en/environment/climate/) · [JODI](https://www.jodidata.org/gas/database/data-downloads.aspx)

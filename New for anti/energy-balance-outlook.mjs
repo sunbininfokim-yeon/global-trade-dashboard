@@ -377,7 +377,7 @@ function fuelSwitch(rows, efficiency) {
 }
 
 const burnMethods = {
-    seasonal: '최근 3년 동월', last_year: '전년 동월', short_last_year: '전년 동월 참고치', recent_change: '최근 12개월 소비 변화', air: '계절 기온예보 반영',
+    seasonal: '최근 3년 동월', last_year: '전년 동월', short_last_year: '전년 동월 참고치', recent_regime: '설비 변경 이후 실적 기준', recent_change: '최근 12개월 소비 변화', air: '계절 기온예보 반영',
 };
 
 function fuelBurnPanel(dataset, region) {
@@ -432,6 +432,18 @@ function fuelBurnPanel(dataset, region) {
     }
     if (ordered.some(fuel => fuel.months.some(row => row.method === 'short_last_year'))) {
         node.append(note('월별 이력이 짧아 전년 동월을 사용한 참고 전망입니다. 모형 검증 오차와 범위는 자료가 더 쌓이면 산출합니다.'));
+    }
+    if (market.operations && market.regime?.coal) {
+        node.append(note(`갈탄은 ${market.regime.coal} 이후 평균 일일 소비량을 적용했습니다. 변경 이후 검증 표본이 짧아 전망 범위는 표시하지 않습니다.`),
+            link(market.operations.label, market.operations.url));
+    }
+    if (market.national_lng) {
+        const imported = market.national_lng;
+        const importRows = imported.months.map(row => [row.period, display(row.point, 'PJ')]);
+        importRows.push(['3개월 합계', display(total(imported.months, 'point'), 'PJ')]);
+        node.append(details('태국 전체 LNG 수입 전망',
+            note(`전국 모든 용도 · 실적 ${imported.actual_through}까지 · 저위발열량 환산`),
+            table(['기간', 'LNG 수입'], importRows), link(imported.source.label, imported.source.url)));
     }
     node.append(source);
     return node;

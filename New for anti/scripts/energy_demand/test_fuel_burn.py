@@ -2,7 +2,7 @@ import io
 import json
 import unittest
 
-from fuel_burn import OUTPUT, comparison, trained, usa_consumption
+from fuel_burn import OUTPUT, comparison, egat_historical_daily, recent_regime_point, trained, usa_consumption
 
 
 class FuelBurnTest(unittest.TestCase):
@@ -23,17 +23,31 @@ class FuelBurnTest(unittest.TestCase):
         self.assertAlmostEqual(result["coal"]["2026-01"], 10 * 1.05505585262 * 0.95)
         self.assertEqual(result["gas"], {"2026-02": 0})
 
+    def test_thai_gas_identifies_historical_daily_rate_from_official_annual_total(self):
+        constant = {f"2024-{month:02}": 900 for month in range(1, 13)}
+        self.assertTrue(egat_historical_daily(constant, 900))
+        self.assertFalse(egat_historical_daily(constant, 10800))
+        with self.assertRaises(ValueError):
+            egat_historical_daily(constant, 5000)
+
+    def test_mae_moh_forecast_uses_post_change_volume_only(self):
+        fuel = {"2025-12": 30000, "2026-01": 310, "2026-02": 280, "2026-03": 310}
+        self.assertEqual(recent_regime_point(fuel, "2027-02", "2026-01"), 280)
+
     def test_published_snapshot_preserves_source_scope_units_and_month_alignment(self):
         data = json.loads(OUTPUT.read_text(encoding="utf-8"))
-        self.assertEqual(list(data["markets"]), ["KOR", "JPN", "USA", "TWN"])
+        self.assertEqual(list(data["markets"]), ["KOR", "JPN", "USA", "TWN", "THA"])
         for market, scope in data["markets"].items():
             for fuel in scope["fuels"].values():
-                self.assertIn(fuel["unit"], {"PJ"} if market == "USA" else {"tonne", "million_m3"} if market == "TWN" else {"tonne"})
+                self.assertIn(fuel["unit"], {"PJ"} if market == "USA" else {"tonne", "million_m3"} if market in {"TWN", "THA"} else {"tonne"})
                 self.assertEqual([row["period"] for row in fuel["months"]], data["periods"])
                 self.assertLess(fuel["actual_through"], data["periods"][0])
                 for row in fuel["months"]:
                     if row["method"] == "short_last_year":
                         self.assertEqual(row["validation_months"], 0)
+                        self.assertNotIn("lo", row)
+                    elif row["method"] == "recent_regime":
+                        self.assertEqual(market, "THA")
                         self.assertNotIn("lo", row)
                     else:
                         self.assertLessEqual(row["lo"], row["point"])
