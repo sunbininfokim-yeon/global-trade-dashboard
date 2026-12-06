@@ -405,7 +405,9 @@ function fuelBurnPanel(dataset, region) {
     }));
     const source = el('p', null, 'stock-note');
     source.append(link(market.source.label, market.source.url));
-    if (market.source.mirror) source.append(' · ', link(market.source.mirror.label, market.source.mirror.url));
+    for (const entry of [market.source.mirror, market.source.additional]) {
+        if (entry) source.append(' · ', link(entry.label, entry.url));
+    }
     if (market.source.released_at) source.append(` · 원자료 최신 공표 ${market.source.released_at}`);
 
     const node = el('section', null, 'stock-item');
@@ -495,8 +497,14 @@ export function mountThermalPower(panel, payload, burn = null) {
                 ? `${fmt(fuel.low_twh)}~${fmt(fuel.high_twh)} TWh` : '자료 없음'),
         ]);
         const reported = fuelBurnPanel(burn, country.value);
+        const annualReference = burn?.annual_references?.[country.value];
+        const reference = annualReference && details('중국 발전소 연간 연료 투입 실적',
+            table(['연도', '1차 석탄·이탄', '천연가스'], annualReference.years.map(row =>
+                [row.year, fmt(row.primary_coal_pj, ' PJ'), fmt(row.natural_gas_pj, ' PJ')])),
+            note('UN 에너지밸런스의 발전소 전환 투입. 월별 전망은 아래의 전국 발전량을 기준으로 계산합니다.'),
+            link(annualReference.source.label, annualReference.source.url));
         content.replaceChildren(el('h4', `${market.label} · 월별 발전 전망`, 'section-title'),
-            ...(reported ? [reported] : []),
+            ...(reported ? [reported] : []), ...(reference ? [reference] : []),
             note(`전국 발전량 모형 · 공통 월 실적 ${market.history_from}~${market.latest.period} · ${market.history_months}개월 · 모형에 사용한 실적은 ${market.train_through}까지`),
             fuelTable(market.months),
             note('가스 투입은 모든 공급원의 발전용 천연가스입니다. LNG 환산은 아래에 실제 LNG 공급 비중을 입력해 계산합니다.'),

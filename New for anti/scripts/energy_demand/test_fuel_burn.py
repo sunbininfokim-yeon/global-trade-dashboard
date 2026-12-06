@@ -36,10 +36,16 @@ class FuelBurnTest(unittest.TestCase):
 
     def test_published_snapshot_preserves_source_scope_units_and_month_alignment(self):
         data = json.loads(OUTPUT.read_text(encoding="utf-8"))
-        self.assertEqual(list(data["markets"]), ["KOR", "JPN", "USA", "TWN", "THA"])
+        self.assertEqual(list(data["markets"]), ["KOR", "JPN", "USA", "TWN", "THA", "EU27"])
+        self.assertNotIn("CHN", data["markets"])
+        china = data["annual_references"]["CHN"]["years"]
+        self.assertEqual([row["year"] for row in china], ["2022", "2023"])
+        self.assertTrue(all(row["primary_coal_pj"] > row["natural_gas_pj"] > 0 for row in china))
         for market, scope in data["markets"].items():
-            for fuel in scope["fuels"].values():
-                self.assertIn(fuel["unit"], {"PJ"} if market == "USA" else {"tonne", "million_m3"} if market in {"TWN", "THA"} else {"tonne"})
+            for fuel_id, fuel in scope["fuels"].items():
+                expected = {"USA": ("PJ", "PJ"), "EU27": ("tonne", "PJ"),
+                            "TWN": ("tonne", "million_m3"), "THA": ("tonne", "million_m3")}
+                self.assertEqual(fuel["unit"], expected.get(market, ("tonne", "tonne"))[fuel_id == "gas"])
                 self.assertEqual([row["period"] for row in fuel["months"]], data["periods"])
                 self.assertLess(fuel["actual_through"], data["periods"][0])
                 for row in fuel["months"]:

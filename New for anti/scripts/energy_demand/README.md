@@ -103,3 +103,7 @@ python3 'New for anti/scripts/energy_demand/fuel_burn.py' \
 ### 태국 발전용 연료 및 LNG 수입
 
 태국은 EPPO 표 5.4-1의 태국 전력공사(EGAT) 발전소 갈탄·천연가스 소비를 사용하며 민간 발전소를 이 집계에 합치지 않는다. 공식 `.xls` 수집에는 `xlrd>=2.0.2,<3`이 필요하다. 2025년까지의 과거 가스 월별 값은 연간 열과 대조해 월 총량과 일평균의 구간을 식별한다. 월간 현황의 일평균은 해당 달의 일수로 곱한 뒤 모두 백만 m³로 환산한다. 갈탄은 EGAT가 공개한 매모 발전설비 전환을 반영해 2026년 1월 이후 일평균으로 전망한다. 전환 이후 재현 표본은 별도로 제공하고 검증 구간은 충분히 쌓인 뒤 산출한다. 전국 LNG 수입은 JODI의 모든 용도 공급 지표이며 EGAT 천연가스에 배분하지 않는다. [EPPO 전력통계](https://www.eppo.go.th/energy-statistics/electricity-statistic/) · [EGAT 설비 변경](https://www.egat.co.th/sustainability/en/environment/climate/) · [JODI](https://www.jodidata.org/gas/database/data-downloads.aspx)
+
+EU 27개국은 Eurostat의 같은 업종 코드 `TI_EHG_MAP`를 사용한다. 경탄과 갈탄은 두 품목이 모두 보고된 달의 주사업 전력·열 생산자 인도량(톤)을 합한다. 가스는 같은 생산자 범위의 전환 투입량을 저위발열량 PJ로 환산한다. 석탄 인도와 가스 투입은 개별 시계열로 표시하며 석탄 재고 변화나 자가발전 소비로 해석하지 않는다. [Eurostat 월별 고체연료](https://ec.europa.eu/eurostat/databrowser/view/nrg_cb_sffm/default/table?lang=en) · [Eurostat 월별 가스](https://ec.europa.eu/eurostat/databrowser/view/nrg_cb_gasm/default/table?lang=en)
+
+중국의 발전소 1차 석탄·이탄과 천연가스 전환 투입은 UN 에너지밸런스의 2022·2023년 수치를 연간 실적으로 제공한다. 월별로 배분하거나 동일 표의 열전용 생산과 합치지 않는다. 중국의 월 전망은 기존 Ember 발전량과 효율 환산을 사용한다. [UN 에너지밸런스 중국 원표](https://unstats.un.org/unsd/energystats/pubs/balance/2023/bcf.pdf#page=12)

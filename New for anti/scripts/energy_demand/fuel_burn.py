@@ -10,9 +10,10 @@ from pathlib import Path
 from statistics import mean
 from zoneinfo import ZoneInfo
 
+import fitz
 import requests
 
-from balance_sources import COAL_NET, GAS_NET, jodi_monthly, observation, refresh_file
+from balance_sources import COAL_NET, EU_API, GAS_NET, eurostat_series, jodi_monthly, observation, refresh_file
 from build import bounds, mae, predict, released_month, replay, write_atomic
 from market_sources import JODI_META, JODI_PAGE
 from sources import get, month_index, month_name, nmme_url, power_history, read_nmme
@@ -33,6 +34,7 @@ EGAT_WORKBOOK = "https://www.eppo.go.th/wp-content/uploads/2026/04/T05_04_01"
 MAE_MOH_SOURCE = "https://www.egat.co.th/sustainability/en/environment/climate/"
 MAE_MOH_CHANGE = "2026-01"
 MMSCF_TO_MILLION_M3 = 0.028316846592
+CHINA_BALANCE = "https://unstats.un.org/unsd/energystats/pubs/balance/2023/bcf.pdf"
 NOAA_SOURCE = "https://ftp.cpc.ncep.noaa.gov/NMME/archive/"
 MIN_COMMON = 18
 MIN_GAIN = 0.05
@@ -256,6 +258,50 @@ def thailand_lng(cache):
     return {period: value for period, value in series.items() if period >= "2015-01"}
 
 
+def eu_source(cache):
+    common = {"geo": "EU27_2020"}
+    coal_file = refresh_file(cache, "eu_fuel_coal.json", EU_API + "nrg_cb_sffm", {**common, "unit": "THS_T"})
+    gas_file = refresh_file(cache, "eu_fuel_gas.json", EU_API + "nrg_cb_gasm",
+                            {**common, "unit": "TJ_GCV", "nrg_bal": "TI_EHG_MAP"})
+    coal = json.loads(coal_file.read_text())
+    gas = json.loads(gas_file.read_text())
+    hard = eurostat_series(coal, nrg_bal="TI_EHG_MAP", siec="C0100")
+    brown = eurostat_series(coal, nrg_bal="TI_EHG_MAP", siec="C0200")
+    # Keep only months for which both coal grades were reported.
+    solid = {period: (hard[period] + brown[period]) * 1000
+             for period in sorted(hard.keys() & brown.keys()) if min(hard[period], brown[period]) >= 0}
+    natural_gas = {period: value * GAS_NET / 1000 for period, value in eurostat_series(
+        gas, nrg_bal="TI_EHG_MAP", siec="G3000").items() if value >= 0}
+    return {
+        "scope": "EU 27개국 · 주사업 전력·열 생산자 · 석탄 인도량과 가스 전환 투입",
+        "source": {"label": "Eurostat 월별 고체연료",
+                   "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_cb_sffm/default/table?lang=en",
+                   "additional": {"label": "Eurostat 월별 가스",
+                                  "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_cb_gasm/default/table?lang=en"}},
+        "fuels": {"coal": ("경탄·갈탄 인도량", "tonne", solid),
+                  "gas": ("천연가스 투입", "PJ", natural_gas)},
+    }
+
+
+def china_annual_input(cache):
+    path = refresh_file(cache, "un_energy_balances_2023.pdf", CHINA_BALANCE)
+    rows = {}
+    with fitz.open(str(path)) as report:
+        for page in report:
+            lines = [line.strip() for line in page.get_text(sort=True).splitlines() if line.strip()]
+            if lines[:2] != ["China", "Terajoules"]:
+                continue
+            year = next(line for line in lines if re.fullmatch(r"20[0-9]{2}", line))
+            row = next(line.split()[2:] for line in lines if line.startswith("Electricity plants "))
+            if len(row) != 11 or not all(re.fullmatch(r"-[0-9]+", row[i]) for i in (0, 4)):
+                raise ValueError("Unexpected UN China generating-plant input columns")
+            rows[year] = {"year": year, "primary_coal_pj": -int(row[0]) / 1000, "natural_gas_pj": -int(row[4]) / 1000}
+    if set(rows) != {"2022", "2023"}:
+        raise ValueError("Incomplete UN China power-sector energy balance")
+    return {"source": {"label": "UN 2023 에너지밸런스 · 중국", "url": CHINA_BALANCE + "#page=12"},
+            "years": [rows[year] for year in sorted(rows)]}
+
+
 def archive_temperature(cache, as_of, workers):
     today = str(as_of)[:7]
     latest = shift(today, -int(as_of.day < 8))
@@ -422,7 +468,7 @@ def fuel_outlook(actual, weather, issue, targets, short_history=False, regime_st
     }
 
 
-def build_burn(inputs, weather, as_of, national_lng=None):
+def build_burn(inputs, weather, as_of, national_lng=None, china_reference=None):
     issue = as_of[:7]
     periods = [shift(issue, step) for step in range(3)]
     markets = {}
@@ -437,6 +483,7 @@ def build_burn(inputs, weather, as_of, national_lng=None):
             **fuel_outlook(national_lng, {}, issue, periods),
         }
     return {"schema_version": "power_fuel_burn_v1", "as_of": as_of, "periods": periods, "markets": markets,
+            "annual_references": {"CHN": china_reference} if china_reference else {},
             "weather_source": {"label": "NOAA NMME 계절예보", "url": NOAA_SOURCE}}
 
 
@@ -449,9 +496,11 @@ def main():
     args = parser.parse_args()
     actual = {"KOR": korea_consumption(args.as_of, args.cache, args.workers),
               "JPN": japan_source(args.cache, args.as_of), "USA": usa_source(args.cache),
-              "TWN": taiwan_source(args.cache), "THA": thailand_source(args.cache)}
+              "TWN": taiwan_source(args.cache), "THA": thailand_source(args.cache),
+              "EU27": eu_source(args.cache)}
     weather = {"KOR": archive_temperature(args.cache, args.as_of, args.workers)}
-    write_atomic(args.output, build_burn(actual, weather, str(args.as_of), thailand_lng(args.cache)))
+    write_atomic(args.output, build_burn(actual, weather, str(args.as_of),
+                                         thailand_lng(args.cache), china_annual_input(args.cache)))
 
 
 if __name__ == "__main__":
