@@ -376,7 +376,68 @@ function fuelSwitch(rows, efficiency) {
         }));
 }
 
-export function mountThermalPower(panel, payload) {
+const burnMethods = {
+    seasonal: '최근 3년 동월', last_year: '전년 동월', short_last_year: '전년 동월 참고치', recent_change: '최근 12개월 소비 변화', air: '계절 기온예보 반영',
+};
+
+function fuelBurnPanel(dataset, region) {
+    const market = dataset?.markets[region];
+    if (!market) return null;
+    const ordered = Object.values(market.fuels);
+    const display = (value, unit) => unit === 'tonne'
+        ? fmt(value == null ? null : value / 10000, '만 톤')
+        : fmt(value, unit === 'million_m3' ? '백만 m³' : ' PJ');
+    const monthly = dataset.periods.map(period => [period, ...ordered.map(fuel => {
+        const row = fuel.months.find(item => item.period === period);
+        return display(row?.point, fuel.unit);
+    })]);
+    const summary = ordered.map(fuel => display(total(fuel.months, 'point'), fuel.unit));
+    monthly.push(['3개월 합계', ...summary]);
+    const validation = ordered.flatMap(fuel => fuel.months.map(row => [
+        fuel.label, row.period, burnMethods[row.method], `${row.validation_months}개월`,
+        display(row.mae, fuel.unit),
+        row.lo == null || row.hi == null ? '자료 없음' : `${display(row.lo, fuel.unit)}~${display(row.hi, fuel.unit)}`,
+    ]));
+    const detailsRows = ordered.flatMap(fuel => fuel.months.filter(row => row.weather_validation).map(row => {
+        const test = row.weather_validation;
+        return [fuel.label, row.period, `${test.months}개월`, display(test.reference_mae, fuel.unit),
+            display(test.candidate_mae, fuel.unit), row.method === 'air' ? '채택' : '기존 모형 유지'];
+    }));
+    const source = el('p', null, 'stock-note');
+    source.append(link(market.source.label, market.source.url));
+    if (market.source.mirror) source.append(' · ', link(market.source.mirror.label, market.source.mirror.url));
+    if (market.source.released_at) source.append(` · 원자료 최신 공표 ${market.source.released_at}`);
+
+    const node = el('section', null, 'stock-item');
+    const start = ordered[0].actual_from;
+    const through = ordered[0].actual_through;
+    const coverage = ordered.every(fuel => fuel.actual_from === start && fuel.actual_through === through)
+        ? `${start}~${through} · ${ordered[0].observations}개월`
+        : ordered.map(fuel => `${fuel.label} ${fuel.actual_from}~${fuel.actual_through}`).join(' · ');
+    node.append(el('h5', '발전연료 소비 실측 기반 전망', 'section-title'),
+        note(`${market.scope} · 실적 ${coverage}`),
+        table(['기간', ...ordered.map(fuel => fuel.label)], monthly),
+        details('최근 소비 실적',
+            table(['월', ...ordered.map(fuel => fuel.label)], [...new Set(ordered.flatMap(fuel =>
+                fuel.actual.map(row => row.period)))].sort().reverse().map(period => [period, ...ordered.map(fuel =>
+                display(fuel.actual.find(item => item.period === period)?.value, fuel.unit))]))),
+        details('소비량 모형 재현 검증',
+            table(['연료', '대상월', '채택 모형', '표본', '월평균 절대오차', '과거 오차 기반 범위'], validation)));
+    if (detailsRows.length) {
+        const weather = ordered.flatMap(fuel => fuel.months).find(row => row.weather_issue);
+        node.append(details('기온예보 보정 평가',
+            note(weather ? `사용 가능한 계절예보 발행일 ${weather.weather_issue}` : '과거 계절예보 비교'),
+            table(['연료', '대상월', '공통 표본', '기준 MAE', '기온 추가 MAE', '적용'], detailsRows),
+            link(dataset.weather_source.label, dataset.weather_source.url)));
+    }
+    if (ordered.some(fuel => fuel.months.some(row => row.method === 'short_last_year'))) {
+        node.append(note('월별 이력이 짧아 전년 동월을 사용한 참고 전망입니다. 모형 검증 오차와 범위는 자료가 더 쌓이면 산출합니다.'));
+    }
+    node.append(source);
+    return node;
+}
+
+export function mountThermalPower(panel, payload, burn = null) {
     const monthly = Object.entries(payload.markets);
     const annual = Object.entries(payload.annual_markets || {});
     const [label, country] = select('발전 시장',
@@ -421,8 +482,10 @@ export function mountThermalPower(panel, payload) {
             ...[row.coal, row.gas].map(fuel => Number.isFinite(fuel.low_twh)
                 ? `${fmt(fuel.low_twh)}~${fmt(fuel.high_twh)} TWh` : '자료 없음'),
         ]);
+        const reported = fuelBurnPanel(burn, country.value);
         content.replaceChildren(el('h4', `${market.label} · 월별 발전 전망`, 'section-title'),
-            note(`공통 월 실적 ${market.history_from}~${market.latest.period} · ${market.history_months}개월 · 모형에 사용한 실적은 ${market.train_through}까지`),
+            ...(reported ? [reported] : []),
+            note(`전국 발전량 모형 · 공통 월 실적 ${market.history_from}~${market.latest.period} · ${market.history_months}개월 · 모형에 사용한 실적은 ${market.train_through}까지`),
             fuelTable(market.months),
             note('가스 투입은 모든 공급원의 발전용 천연가스입니다. LNG 환산은 아래에 실제 LNG 공급 비중을 입력해 계산합니다.'),
             details('순차 재현 검증과 발전량 범위',

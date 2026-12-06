@@ -88,6 +88,6 @@
     window.GasStorage = {render};
 })();
 
-import('./energy-demand-outlook.mjs?v=5').catch(error => {
+import('./energy-demand-outlook.mjs?v=6').catch(error => {
     console.warn('[energy demand outlook] unavailable', error);
 });

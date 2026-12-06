@@ -83,3 +83,19 @@ python3 'New for anti/scripts/energy_demand/thermal_power.py' \
 연료 투입은 `발전량(TWh) × 3.6 ÷ 효율`을 저위발열량 PJ로 제공한다. 기본 효율은 석탄 36%, 가스 50%다. 전환 계산에서 두 연료의 합계 발전량을 유지하고 효율을 변경할 수 있다. LNG 환산에는 사용자가 입력하는 LNG 공급 비중과 저위발열량을 적용한다. 환산량을 LNG 수입·추가 조달 실적으로 집계하지 않는다.
 
 [Ember 월간](https://ember-energy.org/data/monthly-electricity-data/) · [Ember 연간](https://ember-energy.org/data/yearly-electricity-data/)
+
+### 한국·일본·미국 발전연료 실측 모형
+
+```sh
+python3 -m pip install 'duckdb>=1.5.2,<2'  # 일본 자료의 새 캐시를 생성할 때 사용
+python3 'New for anti/scripts/energy_demand/fuel_burn.py' \
+  --as-of 2026-12-06 --cache /tmp/gtd-power-fuel-20261206
+```
+
+원천 파일과 NOAA 수치 요약은 캐시에 둔다. 한국은 에너지통계월보에 실린 한전·발전자회사의 유연탄과 LNG 소비 중량을 사용한다. 일본은 자원에너지청 전력조사 표 4의 전기사업자 화력발전소 소비 중량을 Queria 공개 정리본에서 읽는다. 석탄은 수분 포함 중량, LNG는 톤 값이다. 미국은 EIA 월간 에너지 리뷰 2.6의 전력 부문 소비를 사용하고 총발열량을 저위발열량 PJ로 환산한다. 세 시장 모두 동일한 집계 범위를 가진 원천 실적과 전망을 비교하며, Ember 전국 발전량 기반 PJ와 합산하지 않는다.
+
+전년 동월, 최근 3년 동월 평균과 최근 12개월 소비 변화 후보를 공시 지연 3개월을 둔 순차 재현으로 평가한다. 최근 36개월 중 공통 표본 18개월 이상, MAE 5% 이상 개선 시 기준을 교체한다. 한국의 기온 후보는 실제 발행되었던 NOAA NMME 예보를 사용하며 재현 표본의 앞·뒤 구간에서 모두 5% 이상 개선될 때만 선택한다. 기온 후보에 붙은 MAE는 두 모형의 공통 표본을 사용한다. 일본과 미국은 소비 실적 기반 후보만 평가한다. 가격·발전소 일정은 입력에 포함하지 않았다. 전망 범위는 과거 오차의 10~90분위이며 최신 개정 실적으로 검증한다.
+
+[한국 에너지통계월보](https://kesis.keei.re.kr/board.es?bid=0013&mid=a10301010000) · [일본 자원에너지청](https://www.enecho.meti.go.jp/statistics/electric_power/ep002/results.html) · [METI 공개 정리본](https://queria.io/datasets/queria/enecho) · [미국 EIA](https://www.eia.gov/totalenergy/data/browser/index.php?tbl=T02.06) · [NOAA NMME](https://ftp.cpc.ncep.noaa.gov/NMME/archive/)
+
+대만은 경제부 에너지서 월보 3-05의 대만전력·민간 발전소 실적을 사용한다. 석탄은 중량, 수입 LNG 사용량은 기체 부피로 표시한다. 공개 월별 이력이 42개월보다 짧을 때는 전년 동월(일수 보정)을 참고 전망으로 제시한다. 연간 및 누계 행을 제외하고 검증 오차와 범위는 표시하지 않는다. [대만 경제부 에너지서 월보](https://ea01.moeaea.gov.tw/a0303/02/newest/monthly/?tab=%E9%9B%BB%E5%8A%9B)
