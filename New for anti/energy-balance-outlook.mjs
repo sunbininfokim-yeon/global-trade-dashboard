@@ -33,6 +33,10 @@ function fmt(value, unit = '') {
     return Number.isFinite(value) ? `${number.format(value)}${unit}` : '자료 없음';
 }
 
+function difference(value, unit) {
+    return Number.isFinite(value) ? `${signed.format(value)}${unit}` : '자료 없음';
+}
+
 function total(rows, key) {
     const values = rows.map(row => row[key]);
     return values.every(Number.isFinite) ? values.reduce((sum, value) => sum + value, 0) : null;
@@ -533,7 +537,6 @@ function dispatchPanel(dataset, region, efficiency) {
     const {winters, fuel_validation: validation, installed_capacity: capacity} = market;
     const metrics = Object.keys(winters[0].actual_gw);
     const average = (basis, fuel) => total(winters.map(row => ({value: row[basis][fuel]})), 'value') / winters.length;
-    const difference = (value, unit) => `${signed.format(value)}${unit}`;
     const sources = el('p', null, 'stock-note');
     const sourceKeys = region === 'FRA' ? ['france', 'generation', 'weather', 'outages'] : ['generation', 'weather'];
     for (const [index, source] of sourceKeys.map(key => dataset.sources[key]).filter(Boolean).entries()) {
@@ -619,7 +622,104 @@ function reportedNextMonth(dataset, region, period) {
     ];
 }
 
-function supplyForecast(market, region, efficiency, context, capacity, burn) {
+function europeanCoal(dataset, region, period) {
+    const market = dataset?.markets?.[region];
+    if (!market || dataset.period !== period) return null;
+    const kt = value => Number.isFinite(value) ? fmt(value / 10, '만 톤') : '자료 없음';
+    const gradeRows = Object.entries(market.grades).map(([key, grade]) => [
+        key === 'hard' ? '경탄' : '갈탄 계열',
+        grade.latest ? `${kt(grade.actual_kt)} · ${grade.latest}` : '자료 없음',
+        Number.isFinite(grade.point_kt) ? kt(grade.point_kt) : grade.reason,
+        yearChange(grade.previous_kt, grade.point_kt),
+        Number.isFinite(grade.lo_kt) && Number.isFinite(grade.hi_kt)
+            ? `${kt(grade.lo_kt)}~${kt(grade.hi_kt)}` : '자료 없음',
+    ]);
+    const section = details(`${period} 경탄·갈탄 전망과 경탄 수입 필요량`,
+        table(['연료', '최근 인도량', '다음 달 전망', '전년 동기', '과거 오차 기반 범위'], gradeRows),
+        note('주사업 전력·열 생산자 인도량을 연료별로 각각 예측합니다. 갈탄 계열은 갈탄과 아역청탄을 포함합니다.'));
+    const balance = market.hard_coal;
+    if (balance) {
+        section.append(el('h5', `${balance.period} 전체 용도 경탄 수급`, 'section-title'),
+            table(['지표', 'Eurostat 공표량'], [
+                ['국내 생산', balance.kt.production], ['총수입', balance.kt.imports],
+                ['총수출', balance.kt.exports], ['순수입', balance.kt.net_imports],
+                ['월초 재고', balance.kt.opening], ['월말 재고', balance.kt.closing],
+                ['재고 인출(+)', balance.kt.draw],
+            ].map(([label, value]) => [label, kt(value)])));
+    }
+    const hard = market.grades.hard;
+    if (Number.isFinite(hard.point_kt)) {
+        section.append(el('h5', '발전·열 생산자 추가 수입', 'section-title'),
+            ...controls([
+                ['domestic', '확정 배정된 국내산 (만 톤)', 0],
+                ['opening', '예상 월초 재고 (만 톤)', 0],
+                ['closing', '목표 월말 재고 (만 톤)', 0],
+                ['arrivals', '기한 내 사용 가능한 확정 수입 (만 톤)', 0],
+            ], values => {
+                if (!Object.values(values).every(Number.isFinite)) return '같은 발전·열 생산자 범위의 값을 입력하세요. 해당 없는 항목은 0을 입력하세요.';
+                const gap = demand => procurementGap(demand / 10, values.opening, values.closing, values.domestic, 0, 0, values.arrivals);
+                const extra = fmt(gap(hard.point_kt), '만 톤');
+                const range = Number.isFinite(hard.lo_kt) && Number.isFinite(hard.hi_kt)
+                    ? ` · 수요 오차 반영 ${fmt(gap(hard.lo_kt))}~${fmt(gap(hard.hi_kt), '만 톤')}` : '';
+                return `추가 수입 ${extra}${range}`;
+            }));
+    }
+    section.append(link('Eurostat 월별 고체연료 수급', dataset.sources.coal));
+    return section;
+}
+
+function europeanFlows(dataset, region) {
+    const market = dataset?.markets?.[region];
+    if (!market) return null;
+    const rows = [];
+    for (const [key, name] of [['withdrawal', '지하저장 인출'], ['sendout', 'LNG 터미널 송출']]) {
+        const item = market.gie[key];
+        if (item) rows.push([link(name, dataset.sources[key]), item.period, fmt(item.gwh_day, ' GWh/일'),
+            `${fmt(item.week_average, ' GWh/일')} · ${item.days}일`, item.quality || '자료 없음']);
+    }
+    const points = (region === 'EU27' ? Object.values(dataset.markets) : [market]).flatMap(row =>
+        ['pipe', 'storage'].filter(kind => row[kind]).map(kind => {
+            const point = row[kind];
+            return [`${row.label} · ${kind === 'pipe' ? '배관' : '저장'} · ${point.label}`, point.period,
+                ...['physical', 'technical', 'available'].map(key => fmt(point.gwh_day[key], ' GWh/일')),
+                {Provisional: '잠정', Confirmed: '확정'}[point.flow_status] || '—'];
+        }));
+    const powerMarkets = (region === 'EU27' ? Object.values(dataset.markets) : [market]).filter(row => row.power);
+    const content = [];
+    if (rows.length) content.push(table(['가스 수급', '실적일', '실측', '최근 7일 중 관측 평균', 'GIE 품질 코드'], rows));
+    if (points.length) content.push(table(['ENTSOG 유입 지점', '가스일', '실제 유량', '기술용량', '예약 가능 용량', '실측 상태'], points),
+        note('각 행은 표시된 지점의 망 유입값입니다. 저장 지점에서의 망 유입은 저장고 인출에 해당합니다. 용량 지표에는 가스망 운영사의 해당 가스일 계약·보고 기준이 적용됩니다.'),
+        link('ENTSOG 가스 투명성 플랫폼', dataset.sources.pipe));
+    if (powerMarkets.length) {
+        content.push(table(['국경 간 전력', '실적 기간', '순수입 (+) / 순수출 (−)'], powerMarkets.flatMap(row => [
+            [`${row.label} 합계`, `${row.power.from}~${row.power.through}`, difference(row.power.net_twh, ' TWh')],
+            ...(region === 'EU27' ? [] : row.power.neighbors.map(item =>
+                [item.label, `${row.power.from}~${row.power.through}`, difference(item.net_twh, ' TWh')])),
+        ])), note('전력 흐름은 실측이며, EU 화면에는 연결된 시장의 개별 실적이 표시됩니다.'),
+        link('Energy-Charts 국경 간 물리 전력 흐름', dataset.sources.power));
+    }
+    const capacityMarkets = (region === 'EU27' ? powerMarkets : [market]).filter(row => row.atc);
+    if (capacityMarkets.length) {
+        const names = new Intl.DisplayNames(['ko'], {type: 'region'});
+        const capacityRows = capacityMarkets.flatMap(row => row.atc.borders.map(border => [
+            `${names.of(border.from)} → ${row.label}`, row.atc.period, fmt(border.minimum_mw, ' MW'),
+            fmt(border.average_mw, ' MW'), fmt(border.energy_gwh, ' GWh'), `${border.positive_slots}/${row.atc.slots}`,
+        ]));
+        content.push(details('JAO 전력 수입 가능 용량',
+            table(['수입 방향', '거래일', '최저', '평균', '하루 용량 환산', '0 초과 구간'], capacityRows),
+            note('전일 시장 이후 남은 초기 가용 송전용량입니다. 15분 용량을 전력량으로 환산했으며 실제 당일 거래 전 운영사 검증을 거칩니다.'),
+            link('JAO Core 당일 시장 용량 공시', dataset.sources.capacity)));
+    }
+    if (!content.length) return null;
+    content.push(note('다음 달 시나리오에서 공급을 보완하는 물량은 해당 기간에 실제 확보한 물량으로 입력하세요.'));
+    return details('배관 유량·저장 인출·LNG 송출·전력 수입 실측', ...content);
+}
+
+export function netGasLoss(gross, pipe, storage, lng) {
+    return Math.max(0, gross - pipe - storage - lng) * 0.9;
+}
+
+function supplyForecast(market, region, efficiency, context, capacity, burn, europe) {
     const supply = market.next_month_supply;
     if (!supply) return null;
     const month = market.months[1];
@@ -633,8 +733,21 @@ function supplyForecast(market, region, efficiency, context, capacity, burn) {
     const result = el('div');
     const boundsNote = note('');
     const range = ([from, to], unit) => Math.abs(to - from) < 1e-8 ? fmt(from, unit) : `${fmt(from)}~${fmt(to, unit)}`;
-    let cuts;
-    function renderCases({coalCut, gasCut}) {
+    const isEuropean = Boolean(europe?.markets?.[region]);
+    const [gasBasisLabel, gasBasis] = select('가스 차질 입력 방식', [
+        ['percent', '발전소 공급 감소율'], ['volume', '차질·확보 물량'],
+    ], 'percent');
+    let rerender;
+    function renderCases({coalCut, gasCut, gross, pipe, storage, lng, powerImports}) {
+        const fromVolumes = isEuropean && gasBasis.value === 'volume';
+        if (fromVolumes) {
+            if (![gross, pipe, storage, lng].every(Number.isFinite)) {
+                result.replaceChildren();
+                return '차질량과 확보한 배관·저장·LNG 물량을 입력하세요.';
+            }
+            const fuelPJ = base.gas * 3.6 / efficiency.gas;
+            gasCut = fuelPJ > 0 ? Math.min(100, 100 * netGasLoss(gross, pipe, storage, lng) * 0.0036 / fuelPJ) : 0;
+        }
         const historical = basis.value === 'extended' ? supply.extended : supply;
         const limits = Object.fromEntries(fuels.map(fuel => {
             const ceiling = historical.limits_twh[fuel];
@@ -642,9 +755,10 @@ function supplyForecast(market, region, efficiency, context, capacity, burn) {
             return [fuel, Number.isFinite(nameplate) ? Math.min(ceiling, nameplate * hours / 1000) : ceiling];
         }));
         boundsNote.textContent = `대체 범위는 대체 없음부터 선택한 동월 최고 실적까지입니다. 비교월 ${historical.comparison_months.join(' · ')}${capacity ? ` · ${capacity.year}년 명목 설비 한도도 적용` : ''}. 미대체 전력은 다른 전원·수입·수요 대응으로 충당할 몫입니다.`;
-        if (![coalCut, gasCut].every(Number.isFinite)) {
+        if (![coalCut, gasCut].every(Number.isFinite) || (isEuropean && !Number.isFinite(powerImports))) {
             result.replaceChildren();
-            return '발전소에 공급 가능한 석탄·가스의 감소율을 입력하세요.';
+            return isEuropean ? '공급 차질과 추가 전력 수입을 확인하세요. 추가 수입이 없으면 0을 입력하세요.'
+                : '발전소에 공급 가능한 석탄·가스의 감소율을 입력하세요.';
         }
         const cases = [
             ['기준 전망', {coal: 0, gas: 0}],
@@ -654,17 +768,44 @@ function supplyForecast(market, region, efficiency, context, capacity, burn) {
         if (coalCut && gasCut) cases.push(['동시 제약', {coal: coalCut, gas: gasCut}]);
         const rows = cases.map(([name, reduction]) => {
             const scenario = powerSupplyRange(base, limits, reduction);
+            const remainder = isEuropean
+                ? [range(scenario.unfilled.map(value => Math.max(0, value - powerImports)), ' TWh')] : [];
             return [name, ...fuels.map(fuel => range([scenario.lower[fuel], scenario.upper[fuel]]
-                .map(twh => twh * 3.6 / efficiency[fuel]), ' PJ')), range(scenario.unfilled, ' TWh')];
+                .map(twh => twh * 3.6 / efficiency[fuel]), ' PJ')), range(scenario.unfilled, ' TWh'), ...remainder];
         });
-        result.replaceChildren(table(['공급 조건', '석탄 투입', '가스 투입', '두 연료로 미대체'], rows));
-        return '';
+        result.replaceChildren(table(['공급 조건', '석탄 투입', '가스 투입', '두 연료로 미대체',
+            ...(isEuropean ? ['추가 전력 수입 반영 후 부족량'] : [])], rows));
+        return fromVolumes ? `순 가스 공급 차질 ${fmt(netGasLoss(gross, pipe, storage, lng), ' GWh')} · 저위발열량 기준` : '';
     }
     const inputs = controls([
         ['gasCut', '발전소 공급 가능 가스 감소 (%)', 0, 100, 10],
         ['coalCut', '발전소 공급 가능 석탄 감소 (%)', 0, 100, 10],
-    ], values => { cuts = values; return renderCases(values); });
-    basis.addEventListener('change', () => { inputs[1].textContent = renderCases(cuts); });
+        ...(isEuropean ? [
+            ['gross', '발전소 몫의 가스 차질 (GWh)', 0],
+            ['pipe', '확보 추가 배관 물량 (GWh)', 0, null, 0],
+            ['storage', '확보 추가 저장 인출 (GWh)', 0, null, 0],
+            ['lng', '확보 추가 LNG 송출 (GWh)', 0, null, 0],
+            ['powerImports', '확보 추가 순수입 전력 (TWh)', 0, null, 0],
+        ] : []),
+    ], values => {
+        rerender = () => renderCases(values);
+        return rerender();
+    });
+    const volumeNote = note('가스 물량은 기간 전체의 고위발열량 기준으로 입력합니다. 동일 물량이 배관·저장·LNG에 중복되면 한 번만 반영하세요.');
+    function updateBasis() {
+        const fromVolumes = isEuropean && gasBasis.value === 'volume';
+        if (isEuropean) {
+            for (const field of inputs[0].children) {
+                if (field.dataset.field === 'gasCut') field.hidden = fromVolumes;
+                if (['gross', 'pipe', 'storage', 'lng'].includes(field.dataset.field)) field.hidden = !fromVolumes;
+            }
+            volumeNote.hidden = !fromVolumes;
+        }
+        inputs[1].textContent = rerender();
+    }
+    basis.addEventListener('change', updateBasis);
+    gasBasis.addEventListener('change', updateBasis);
+    updateBasis();
     const panel = details(`${month.period} 발전연료 전망과 공급 제약`,
         ...reportedNextMonth(burn, region, month.period),
         el('h5', '발전량 기준과 공급 제약 시나리오', 'section-title'),
@@ -673,6 +814,7 @@ function supplyForecast(market, region, efficiency, context, capacity, burn) {
                 fmt(100 * base[fuel] / month.generation_twh, '%'), fmt(base[fuel], ' TWh'),
                 fmt(base[fuel] * 3.6 / efficiency[fuel], ' PJ')])),
         ...(supply.extended ? [basisLabel] : []),
+        ...(isEuropean ? [gasBasisLabel, volumeNote] : []),
         ...inputs,
         result,
         boundsNote,
@@ -814,7 +956,7 @@ function fuelBurnPanel(dataset, region) {
     return node;
 }
 
-export function mountThermalPower(panel, payload, burn = null, dispatch = null) {
+export function mountThermalPower(panel, payload, burn = null, dispatch = null, europe = null) {
     const monthly = Object.entries(payload.markets);
     const annual = Object.entries(payload.annual_markets || {});
     const euMembers = {...burn?.eu_members, ...payload.eu_members};
@@ -885,9 +1027,13 @@ export function mountThermalPower(panel, payload, burn = null, dispatch = null) 
         const marketCode = showMembers ? member : country.value;
         const market = showMembers ? payload.eu_members?.[member] : payload.markets[marketCode];
         const reported = fuelBurnPanel(burn, marketCode);
+        const europeActive = europe?.period === payload.markets.EU27?.months[1]?.period ? europe : null;
+        const coalProcurement = europeanCoal(europeActive, marketCode, europeActive?.period);
+        const flows = europeanFlows(europeActive, marketCode);
         if (showMembers && !market?.months) {
             const coverage = market?.latest_total ? ` · 총발전 실적 ${market.latest_total}까지` : '';
             content.replaceChildren(el('h4', `${euMembers[member].label} · 월별 연료 전망`, 'section-title'),
+                ...(coalProcurement ? [coalProcurement] : []), ...(flows ? [flows] : []),
                 ...(reported ? [reported] : []), note(`월별 석탄·가스 발전량 전망 · ${market?.reason || '자료 부족'}${coverage}`));
             return;
         }
@@ -927,9 +1073,11 @@ export function mountThermalPower(panel, payload, burn = null, dispatch = null) 
         const missingFuel = market.forecast_fuels?.includes('gas') ? '석탄' : '가스';
         const dispatchStress = dispatchPanel(dispatch, marketCode, payload.efficiency);
         const supply = supplyForecast(market, marketCode, payload.efficiency, payload.supply_context,
-            dispatch?.markets?.[marketCode]?.installed_capacity, burn);
+            dispatch?.markets?.[marketCode]?.installed_capacity, burn, europeActive);
         content.replaceChildren(el('h4', `${market.label} · 월별 발전 전망`, 'section-title'),
+            ...(coalProcurement ? [coalProcurement] : []),
             ...(supply ? [supply] : []),
+            ...(flows ? [flows] : []),
             ...(reported ? [reported] : []), ...(reference ? [reference] : []),
             note(`전국 발전량 모형 · 공통 월 실적 ${market.history_from}~${market.latest.period} · ${market.history_months}개월 · 모형에 사용한 실적은 ${market.train_through}까지`),
             ...(partialPower ? [note(`${missingFuel} 발전량은 월별 실적이 부족해 전망을 표시하지 않습니다.`)] : []),

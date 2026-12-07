@@ -90,6 +90,19 @@ python3 'New for anti/scripts/energy_demand/thermal_power.py' \
 
 [Ember 월간](https://ember-energy.org/data/monthly-electricity-data/) · [Ember 연간](https://ember-energy.org/data/yearly-electricity-data/)
 
+### EU 경탄 조달과 공급망 실측
+
+```sh
+python3 'New for anti/scripts/energy_demand/europe_supply.py' \
+  --as-of 2026-12-07 --cache /tmp/gtd-europe-supply-20261207
+```
+
+EU 전체와 27개 회원국의 주사업 전력·열 생산자 경탄(`C0100`)과 갈탄 계열(`C0200`, 갈탄·아역청탄) 인도량을 각각 예측한다. 연료별 예측과 기존 합산 석탄 예측에는 독립적으로 선택한 기준이 적용된다. 전체 용도 경탄 수급은 시장별 최신 공표월의 국내 생산, 수입·수출, 월초·월말 재고와 재고 인출을 보여준다. 발전·열 생산자 추가 수입량은 같은 생산자 범위의 경탄 인도 전망에 목표 월말 재고를 더하고 월초 재고, 국내산 확정 배정, 기한 내 사용 가능한 확정 수입을 차감한 양이다. 추가 수입량의 하한은 0이다.
+
+GIE 인출·송출은 기존 `gas_storage_v1.json`의 공시일별 실측을 사용한다. 파일 경로는 `--storage`로 지정할 수 있다. ENTSOG는 독일·프랑스·폴란드·네덜란드·스페인·이탈리아의 대표 유입 지점과 공표되는 저장 지점을 보여준다. Energy-Charts의 국경 간 순전력 흐름은 완전한 최근 7일 구간을 TWh로 합산한다. JAO Core의 초기 당일 시장 가용용량은 최근 거래일의 방향별 최저·평균과 0 초과 구간을 표시한다. 여기에는 거래일별 망 제약이 적용된다. 다음 달 시나리오는 사용자가 확보한 추가 순수입 전력만 미대체 발전량에서 차감한다. 가스 차질량 입력은 발전소 몫의 고위발열량 GWh에서 확보한 배관·저장·LNG 보완량을 공제한 뒤 0.90을 곱해 저위발열량으로 환산한다. 출력 스냅샷은 해당 전망월과 일치할 때 표시되며, 새 자료로 갱신할 때는 새 캐시 디렉터리를 사용한다.
+
+[Eurostat 월별 고체연료](https://ec.europa.eu/eurostat/databrowser/view/nrg_cb_sffm/default/table?lang=en) · [GIE AGSI](https://agsi.gie.eu/) · [GIE ALSI](https://alsi.gie.eu/) · [ENTSOG](https://transparency.entsog.eu/) · [Energy-Charts](https://api.energy-charts.info/) · [JAO](https://publicationtool.jao.eu/coreID/)
+
 ### 시간대별 한랭·저풍력 재현
 
 ```sh

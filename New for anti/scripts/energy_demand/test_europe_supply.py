@@ -1,0 +1,77 @@
+import unittest
+from datetime import date, datetime, timedelta, timezone
+
+from europe_supply import cross_border_power, national_balance, point_snapshot, sidc_capacity
+
+
+class EuropeSupplyTests(unittest.TestCase):
+    def test_coal_balance_does_not_fill_missing_latest_exports_with_previous_month(self):
+        categories = {
+            "nrg_bal": ["IPRD", "IMP", "EXP", "STKOP_NAT", "STKCL_NAT", "STK_CHG"],
+            "siec": ["C0100"], "geo": ["PL"], "time": ["2026-08", "2026-09"],
+        }
+        dataset = {
+            "id": list(categories), "size": [len(codes) for codes in categories.values()],
+            "dimension": {name: {"category": {"index": {code: pos for pos, code in enumerate(codes)}}}
+                          for name, codes in categories.items()},
+            "value": {"1": 0, "3": 123, "4": 56, "9": 500, "11": -42},
+        }
+        balance = national_balance(dataset, "PL", "2026-12")
+        self.assertEqual(balance["period"], "2026-09")
+        self.assertEqual(balance["kt"]["production"], 0)
+        self.assertEqual(balance["kt"]["closing"], 500)
+        self.assertEqual(balance["kt"]["draw"], -42)
+        self.assertIsNone(balance["kt"]["exports"])
+        self.assertNotIn("net_imports", balance["kt"])
+
+    def test_gas_capacity_covers_the_flow_day_and_keeps_published_zero(self):
+        def row(kind, value, first, last, update, direction="entry"):
+            return {
+                "operatorKey": "operator", "pointKey": "point", "pointLabel": "Terminal",
+                "directionKey": direction, "unit": "kWh/d", "indicator": kind, "value": value,
+                "periodFrom": first, "periodTo": last, "lastUpdateDateTime": update, "flowStatus": "Provisional",
+            }
+
+        raw = {"operationalData": [
+            row("Physical Flow", 12000000, "2026-12-06", "2026-12-07", "2026-12-06T08:00"),
+            row("Physical Flow", 14000000, "2026-12-06", "2026-12-07", "2026-12-06T09:00"),
+            row("Firm Technical", 20000000, "2026-11-01", "2027-01-01", "2026-10-13"),
+            row("Firm Available", 8000000, "2026-12-05", "2026-12-06", "2026-12-05"),
+            row("Firm Available", 99000000, "2026-12-06", "2026-12-07", "2026-12-06", direction="exit"),
+            row("Firm Available", 0, "2026-12-06", "2026-12-07", "2026-12-06"),
+        ]}
+        point = point_snapshot(raw, "operator", "point", date(2026, 12, 5), date(2026, 12, 6))
+        self.assertEqual(point["gwh_day"], {"physical": 14, "technical": 20, "available": 0})
+        self.assertEqual(point["period"], "2026-12-06")
+        self.assertEqual(point["observed_days"], 1)
+
+    def test_signed_power_integration_excludes_incomplete_border(self):
+        payload = {
+            "unit": "GW", "interval_minutes": 720, "timezone": "Europe/Berlin",
+            "attributes": {"sign_convention": "positive = import, negative = export"},
+            "series": [{"id": key, "name": key} for key in ("a", "b", "sum")],
+            "data": [
+                {"timestamp": "2026-12-06T00:00:00+01:00", "values": {"a": 1, "b": 1, "sum": 2}},
+                {"timestamp": "2026-12-06T12:00:00+01:00", "values": {"a": -0.5, "b": None, "sum": -0.5}},
+            ],
+        }
+        day = date(2026, 12, 6)
+        result = cross_border_power(payload, day, day)
+        self.assertEqual(result["net_twh"], 0.018)
+        self.assertEqual(result["neighbors"], [{"label": "a", "net_twh": 0.006}])
+        payload["data"].pop()
+        self.assertIsNone(cross_border_power(payload, day, day))
+
+    def test_intraday_capacity_keeps_directions_and_rejects_incomplete_day(self):
+        start = datetime(2026, 12, 5, 23, tzinfo=timezone.utc)
+        raw = {"data": [
+            {"dateTimeUtc": (start + timedelta(minutes=15 * i)).isoformat(),
+             "border_DE_PL": 0 if i < 48 else 100, "border_PL_DE": 400} for i in range(96)
+        ]}
+        day = date(2026, 12, 6)
+        result = sidc_capacity(raw, day)
+        self.assertEqual(result["PL"]["borders"],
+                         [{"from": "DE", "average_mw": 50, "minimum_mw": 0, "energy_gwh": 1.2, "positive_slots": 48}])
+        self.assertEqual(result["DE"]["borders"][0]["average_mw"], 400)
+        raw["data"].pop()
+        self.assertEqual(sidc_capacity(raw, day), {})
