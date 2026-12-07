@@ -1,6 +1,6 @@
 {
   "schema_version": "ticker-v1",
-  "generated_at": "2026-12-06T13:19:39.703449+00:00",
+  "generated_at": "2026-12-06T21:49:03.169526+00:00",
   "model": {
     "name": "commodity_diplomacy_rss_v1",
     "description": "RSS multi-region ticker: regional priority (MENA/IN/TR/JP/CN/TW/RU + commodity specialists) over Western majors; politics admitted with diplomacy+trade bridge, elections, governance polls, cabinet reshuffles; horse-race national polls rejected; importance = country-tier × info-grade; main display language Korean.",
@@ -73,19 +73,19 @@
     "cabinet_reshuffle": true
   },
   "stats": {
-    "sources_ok": 34,
-    "sources_failed": 4,
-    "raw_items": 807,
-    "scored_items": 81,
+    "sources_ok": 32,
+    "sources_failed": 6,
+    "raw_items": 747,
+    "scored_items": 54,
     "selected_items": 24,
     "region_histogram": {
-      "india": 2,
-      "russia": 4,
-      "commodity_specialist": 4,
-      "china": 2,
-      "turkey": 3,
+      "commodity_specialist": 6,
       "mena": 4,
+      "russia": 2,
+      "china": 2,
+      "india": 2,
       "japan": 2,
+      "turkey": 3,
       "west": 1,
       "taiwan": 2
     },
@@ -96,7 +96,7 @@
       "source_id": "aljazeera_en",
       "ok": true,
       "count": 25,
-      "elapsed_ms": 90,
+      "elapsed_ms": 120,
       "error": null,
       "mode": "live"
     },
@@ -104,31 +104,31 @@
       "source_id": "iran_intl",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 378,
+      "elapsed_ms": 322,
       "error": null,
       "mode": "live"
     },
     {
       "source_id": "arab_news",
-      "ok": true,
-      "count": 40,
-      "elapsed_ms": 30,
-      "error": null,
+      "ok": false,
+      "count": 0,
+      "elapsed_ms": 63,
+      "error": "HTTPError: HTTP Error 403: Forbidden",
       "mode": "live"
     },
     {
       "source_id": "tehran_times",
       "ok": true,
       "count": 30,
-      "elapsed_ms": 806,
+      "elapsed_ms": 1067,
       "error": null,
       "mode": "live"
     },
     {
       "source_id": "middle_east_eye",
       "ok": true,
-      "count": 0,
-      "elapsed_ms": 45,
+      "count": 20,
+      "elapsed_ms": 164,
       "error": null,
       "mode": "live"
     },
@@ -136,7 +136,7 @@
       "source_id": "aa_world",
       "ok": true,
       "count": 30,
-      "elapsed_ms": 1483,
+      "elapsed_ms": 2418,
       "error": null,
       "mode": "live"
     },
@@ -144,7 +144,7 @@
       "source_id": "daily_sabah",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 1583,
+      "elapsed_ms": 1164,
       "error": null,
       "mode": "live"
     },
@@ -152,7 +152,7 @@
       "source_id": "hurriyet_daily",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 227,
+      "elapsed_ms": 420,
       "error": null,
       "mode": "live"
     },
@@ -160,23 +160,23 @@
       "source_id": "the_hindu",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 34,
+      "elapsed_ms": 78,
       "error": null,
       "mode": "live"
     },
     {
       "source_id": "indian_express_world",
-      "ok": true,
-      "count": 40,
-      "elapsed_ms": 26,
-      "error": null,
+      "ok": false,
+      "count": 0,
+      "elapsed_ms": 63,
+      "error": "HTTPError: HTTP Error 403: Forbidden",
       "mode": "live"
     },
     {
       "source_id": "et_commodities",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 397,
+      "elapsed_ms": 420,
       "error": null,
       "mode": "live"
     },
@@ -184,7 +184,7 @@
       "source_id": "business_standard_markets",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 38,
+      "elapsed_ms": 54,
       "error": "HTTPError: HTTP Error 403: Forbidden",
       "mode": "live"
     },
@@ -192,7 +192,7 @@
       "source_id": "ndtv_world",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 103,
+      "elapsed_ms": 306,
       "error": null,
       "mode": "live"
     },
@@ -200,7 +200,7 @@
       "source_id": "xinhua_world",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 862,
+      "elapsed_ms": 1235,
       "error": null,
       "mode": "live"
     },
@@ -208,7 +208,7 @@
       "source_id": "china_daily_world",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 272,
+      "elapsed_ms": 955,
       "error": "HTTPError: HTTP Error 404: Not Found",
       "mode": "live"
     },
@@ -216,7 +216,7 @@
       "source_id": "cgtn_world",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 708,
+      "elapsed_ms": 379,
       "error": null,
       "mode": "live"
     },
@@ -224,7 +224,7 @@
       "source_id": "scmp",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 494,
+      "elapsed_ms": 768,
       "error": null,
       "mode": "live"
     },
@@ -232,7 +232,7 @@
       "source_id": "nhk_business",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 421,
+      "elapsed_ms": 887,
       "error": null,
       "mode": "live"
     },
@@ -240,7 +240,7 @@
       "source_id": "nhk_top",
       "ok": true,
       "count": 7,
-      "elapsed_ms": 78,
+      "elapsed_ms": 115,
       "error": null,
       "mode": "live"
     },
@@ -248,7 +248,7 @@
       "source_id": "japan_times",
       "ok": true,
       "count": 30,
-      "elapsed_ms": 328,
+      "elapsed_ms": 198,
       "error": null,
       "mode": "live"
     },
@@ -256,7 +256,7 @@
       "source_id": "nikkei_asia",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 17,
+      "elapsed_ms": 49,
       "error": null,
       "mode": "live"
     },
@@ -264,7 +264,7 @@
       "source_id": "cna",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 90,
+      "elapsed_ms": 251,
       "error": null,
       "mode": "live"
     },
@@ -272,7 +272,7 @@
       "source_id": "taipei_times",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 19,
+      "elapsed_ms": 62,
       "error": null,
       "mode": "live"
     },
@@ -280,7 +280,7 @@
       "source_id": "ltn",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 16,
+      "elapsed_ms": 807,
       "error": null,
       "mode": "live"
     },
@@ -288,7 +288,7 @@
       "source_id": "udn",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 35,
+      "elapsed_ms": 164,
       "error": null,
       "mode": "live"
     },
@@ -296,7 +296,7 @@
       "source_id": "tass_en",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 588,
+      "elapsed_ms": 707,
       "error": null,
       "mode": "live"
     },
@@ -304,7 +304,7 @@
       "source_id": "tass_ru",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 703,
+      "elapsed_ms": 881,
       "error": null,
       "mode": "live"
     },
@@ -312,7 +312,7 @@
       "source_id": "interfax_ru",
       "ok": true,
       "count": 25,
-      "elapsed_ms": 1806,
+      "elapsed_ms": 875,
       "error": null,
       "mode": "live"
     },
@@ -320,7 +320,7 @@
       "source_id": "rt_ru",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 1593,
+      "elapsed_ms": 2393,
       "error": null,
       "mode": "live"
     },
@@ -328,7 +328,7 @@
       "source_id": "ship_and_bunker",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 286,
+      "elapsed_ms": 439,
       "error": "HTTPError: HTTP Error 404: Not Found",
       "mode": "live"
     },
@@ -336,7 +336,7 @@
       "source_id": "oilprice",
       "ok": true,
       "count": 15,
-      "elapsed_ms": 167,
+      "elapsed_ms": 351,
       "error": null,
       "mode": "live"
     },
@@ -344,7 +344,7 @@
       "source_id": "mining_com",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 25,
+      "elapsed_ms": 109,
       "error": "HTTPError: HTTP Error 403: Forbidden",
       "mode": "live"
     },
@@ -352,7 +352,7 @@
       "source_id": "world_grain",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 233,
+      "elapsed_ms": 173,
       "error": null,
       "mode": "live"
     },
@@ -360,7 +360,7 @@
       "source_id": "hellenic_shipping",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 59,
+      "elapsed_ms": 127,
       "error": null,
       "mode": "live"
     },
@@ -368,7 +368,7 @@
       "source_id": "seatrade",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 478,
+      "elapsed_ms": 498,
       "error": null,
       "mode": "live"
     },
@@ -376,7 +376,7 @@
       "source_id": "bbc_business",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 19,
+      "elapsed_ms": 56,
       "error": null,
       "mode": "live"
     },
@@ -384,7 +384,7 @@
       "source_id": "bloomberg_markets",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 93,
+      "elapsed_ms": 343,
       "error": null,
       "mode": "live"
     },
@@ -392,93 +392,221 @@
       "source_id": "ft_commodities",
       "ok": true,
       "count": 25,
-      "elapsed_ms": 201,
+      "elapsed_ms": 310,
       "error": null,
       "mode": "live"
     }
   ],
   "items": [
     {
-      "id": "291d947ce7d84522",
-      "published_at": "2026-12-05T23:46:49+00:00",
+      "id": "17ade1fd47aeca0e",
+      "published_at": "2026-12-06T20:00:00+00:00",
       "source": {
-        "id": "indian_express_world",
-        "name": "Indian Express World",
-        "region": "india",
+        "id": "oilprice",
+        "name": "OilPrice.com",
+        "region": "commodity_specialist",
         "slant": null
       },
-      "url": "https://indianexpress.com/article/world/us-iran-war-live-updates-tehran-fm-defends-attacks-on-arab-trump-warns-strikes-f16-crash-hormuz-shipping-india-oil-prices-10993452/",
+      "url": "https://oilprice.com/Energy/Energy-General/Europe-Faces-Its-Toughest-Winter-Energy-Test-Since-2022.html",
+      "category": "commodity",
+      "commodities": [
+        "gas",
+        "shipping"
+      ],
+      "title": {
+        "original": "Europe Faces Its Toughest Winter Energy Test Since 2022",
+        "original_lang": "en",
+        "ko": "유럽, 2022년 이후 가장 혹독한 겨울철 에너지 위기 직면"
+      },
+      "summary": "A colder-than-normal winter and insufficient storage plans could lead to higher energy bills in Europe this winter as gas prices continue to rise. While the region is expected to avoid shortages, many countries will likely pay higher gas prices. Europe entered the winter heating ",
+      "scores": {
+        "commodity": 3.0,
+        "diplomacy": 2.0,
+        "election": 0.0,
+        "region_weight": 1.35,
+        "freshness": 0.951,
+        "importance": 2.397,
+        "final": 2.774
+      },
+      "rank_reasons": [
+        "region:commodity_specialist*1.35",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:gas:2",
+        "commodity:shipping:1",
+        "diplomacy:2"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "USA"
+    },
+    {
+      "id": "1d713f7f10b924dd",
+      "published_at": "2026-12-06T17:23:50+00:00",
+      "source": {
+        "id": "tehran_times",
+        "name": "Tehran Times",
+        "region": "mena",
+        "slant": null
+      },
+      "url": "https://www.tehrantimes.com/news/532900/Strait-of-Hormuz-closure-sends-ripples-across-region",
+      "category": "commodity",
+      "commodities": [
+        "oil",
+        "shipping"
+      ],
+      "title": {
+        "original": "Strait of Hormuz closure sends ripples across region",
+        "original_lang": "en",
+        "ko": "호르무즈 해협 봉쇄가 지역 전반에 미치는 영향"
+      },
+      "summary": "TEHRAN – The Strait of Hormuz remains effectively closed under the prevailing circumstances, Iran’s Islamic Revolution Guard Corps (IRGC) Navy commander has said, as incidents involving oil tankers in the strategic waterway and mounting economic repercussions across the region un",
+      "scores": {
+        "commodity": 2.0,
+        "diplomacy": 1.0,
+        "election": 0.0,
+        "region_weight": 1.4,
+        "freshness": 0.885,
+        "importance": 2.038,
+        "final": 2.405
+      },
+      "rank_reasons": [
+        "region:mena*1.40",
+        "category:commodity",
+        "tier:B*0.72/g1",
+        "commodity:oil:1",
+        "commodity:shipping:1",
+        "diplomacy:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "B",
+      "info_grade": "1",
+      "country_hint": "SAU"
+    },
+    {
+      "id": "dd068d271811d188",
+      "published_at": "2026-12-06T18:00:58+00:00",
+      "source": {
+        "id": "hellenic_shipping",
+        "name": "Hellenic Shipping News",
+        "region": "commodity_specialist",
+        "slant": null
+      },
+      "url": "https://www.hellenicshippingnews.com/iran-claims-five-oil-tankers-exploded-while-transiting-the-strait-of-hormuz/",
+      "category": "commodity",
+      "commodities": [
+        "oil",
+        "shipping"
+      ],
+      "title": {
+        "original": "Iran claims five oil tankers exploded while transiting the Strait of Hormuz",
+        "original_lang": "en",
+        "ko": "이란, 호르무즈 해협을 통과하던 유조선 5척이 폭발했다고 주장"
+      },
+      "summary": "Iran has claimed that five oil tankers exploded and caught fire while trying to transit the Strait of Hormuz. Iran’s Revolutionary Guard Navy said the oil tankers exploded and caught fire during ship-to-ship crude oil transfers while traveling on “unauthorised routes”. The statem",
+      "scores": {
+        "commodity": 3.0,
+        "diplomacy": 1.0,
+        "election": 0.0,
+        "region_weight": 1.35,
+        "freshness": 0.9,
+        "importance": 1.879,
+        "final": 2.175
+      },
+      "rank_reasons": [
+        "region:commodity_specialist*1.35",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:oil:2",
+        "commodity:shipping:1",
+        "diplomacy:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "USA"
+    },
+    {
+      "id": "e5457d8b0f1793d3",
+      "published_at": "2026-12-06T16:00:00+00:00",
+      "source": {
+        "id": "oilprice",
+        "name": "OilPrice.com",
+        "region": "commodity_specialist",
+        "slant": null
+      },
+      "url": "https://oilprice.com/Energy/Energy-General/How-the-Iran-War-Is-Permanently-Reshaping-Global-Energy-Markets.html",
       "category": "commodity",
       "commodities": [
         "shipping"
       ],
       "title": {
-        "original": "US-Iran War Live Updates: Tanker hit by unknown projectile off UAE coast, UK maritime says crew safe",
+        "original": "How the Iran War Is Permanently Reshaping Global Energy Markets",
         "original_lang": "en",
-        "ko": null
+        "ko": "이란 전쟁이 글로벌 에너지 시장을 영구적으로 재편하는 방식"
       },
-      "summary": "Strait of Hormuz",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 1.0,
-        "election": 0.0,
-        "region_weight": 1.3,
-        "freshness": 0.686,
-        "importance": 2.197,
-        "final": 2.493
-      },
-      "rank_reasons": [
-        "region:india*1.30",
-        "category:commodity",
-        "tier:A*1.00/g1",
-        "commodity:shipping:2",
-        "diplomacy:1"
-      ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "1",
-      "country_hint": "IND"
-    },
-    {
-      "id": "9dc4bc8539a7c28e",
-      "published_at": "2026-12-06T11:35:00+00:00",
-      "source": {
-        "id": "interfax_ru",
-        "name": "Interfax",
-        "region": "russia",
-        "slant": null
-      },
-      "url": "https://www.interfax.ru/russia/1133684",
-      "category": "commodity_diplomacy",
-      "commodities": [
-        "oil"
-      ],
-      "title": {
-        "original": "Страны ОПЕК+ с приходом 2027 г. пока продолжат добывать нефть по текущим квотам",
-        "original_lang": "ru",
-        "ko": null
-      },
-      "summary": "Текущие квоты по добыче нефти для стран ОПЕК+ продолжат действовать с наступлением 2027 года, сообщил журналистам вице-премьер РФ Александр Новак \"на полях\" съезда \"Единой России\", который проходит в воскресенье в Москве.\"Ничего не меняется. (...) Это те квоты, которые касаются в",
+      "summary": "Several international organisations and energy experts now expect long-term change in the global energy landscape in response to the closure of the Strait of Hormuz and ongoing geopolitical challenges. While limitations on trade through the waterway were initially expected to enc",
       "scores": {
         "commodity": 1.0,
         "diplomacy": 1.0,
         "election": 0.0,
+        "region_weight": 1.35,
+        "freshness": 0.851,
+        "importance": 1.745,
+        "final": 2.019
+      },
+      "rank_reasons": [
+        "region:commodity_specialist*1.35",
+        "category:commodity",
+        "tier:A*1.00/g1",
+        "commodity:shipping:1",
+        "diplomacy:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "1",
+      "country_hint": "USA"
+    },
+    {
+      "id": "332d97e48312b3ea",
+      "published_at": "2026-12-06T19:08:22+00:00",
+      "source": {
+        "id": "tass_en",
+        "name": "TASS",
+        "region": "russia",
+        "slant": null
+      },
+      "url": "https://tass.com/world/2230461",
+      "category": "commodity",
+      "commodities": [
+        "shipping"
+      ],
+      "title": {
+        "original": "Another tanker strikes mine in Strait of Hormuz — TV",
+        "original_lang": "en",
+        "ko": "호르무즈 해협에서 또 다른 유조선이 기뢰에 부딪힘 — TV 보도"
+      },
+      "summary": "The IRGC naval forces reported earlier that a tanker had struck a mine in the Strait of Hormuz",
+      "scores": {
+        "commodity": 2.0,
+        "diplomacy": 1.0,
+        "election": 0.0,
         "region_weight": 1.25,
-        "freshness": 0.953,
-        "importance": 2.109,
-        "final": 2.347
+        "freshness": 0.929,
+        "importance": 1.426,
+        "final": 1.587
       },
       "rank_reasons": [
         "region:russia*1.25",
-        "category:commodity_diplomacy",
-        "tier:A*1.00/g2",
-        "commodity:oil:1",
-        "diplomacy:1",
-        "bridge:2"
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:shipping:2",
+        "diplomacy:1"
       ],
-      "translation_status": "failed",
+      "translation_status": "ok",
       "country_tier": "A",
-      "info_grade": "2",
+      "info_grade": "3",
       "country_hint": "RUS"
     },
     {
@@ -498,7 +626,7 @@
       "title": {
         "original": "Russia Nears a Second Gas Route to China as Europe Closes Its Market",
         "original_lang": "en",
-        "ko": null
+        "ko": "유럽이 시장을 닫자 러시아, 중국으로 향하는 두 번째 가스 공급 경로 개설 임박"
       },
       "summary": "Gazprom expects to open a second pipeline route to China in January 2027, the same month the EU’s ban on Russian LNG takes full effect. On December 1, Gazprom officials announced that the 828-kilometer Belogorsk–Khabarovsk pipeline was 98.5% complete and connected at both ends. O",
       "scores": {
@@ -506,9 +634,9 @@
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.35,
-        "freshness": 0.691,
-        "importance": 1.376,
-        "final": 1.593
+        "freshness": 0.546,
+        "importance": 1.087,
+        "final": 1.258
       },
       "rank_reasons": [
         "region:commodity_specialist*1.35",
@@ -517,50 +645,10 @@
         "commodity:gas:3",
         "bridge:2"
       ],
-      "translation_status": "failed",
+      "translation_status": "ok",
       "country_tier": "A",
       "info_grade": "3",
       "country_hint": "CHN"
-    },
-    {
-      "id": "42de2e8c48134016",
-      "published_at": "2026-12-06T11:11:00+00:00",
-      "source": {
-        "id": "interfax_ru",
-        "name": "Interfax",
-        "region": "russia",
-        "slant": null
-      },
-      "url": "https://www.interfax.ru/world/1133679",
-      "category": "election",
-      "commodities": [],
-      "title": {
-        "original": "Франция и страны Балтики готовы обсуждать безопасность после украинского урегулирования",
-        "original_lang": "ru",
-        "ko": null
-      },
-      "summary": "Тему архитектуры европейской безопасности следует обсуждать только после прекращения конфликта на Украине, говорится в заявлении глав МИД Франции, Эстонии, Латвии и Литвы.\"Прекращение огня и мирное решение - это те условия, которые нужно выполнить перед началом любых конструктивн",
-      "scores": {
-        "commodity": 0,
-        "diplomacy": 2.0,
-        "election": 1.0,
-        "region_weight": 1.25,
-        "freshness": 0.942,
-        "importance": 1.353,
-        "final": 1.506
-      },
-      "rank_reasons": [
-        "region:russia*1.25",
-        "category:election",
-        "tier:A*1.00/g3",
-        "diplomacy:2",
-        "election:local:1"
-      ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "RUS",
-      "election_type": "local"
     },
     {
       "id": "d33eb0b9c20bbbd0",
@@ -579,7 +667,7 @@
       "title": {
         "original": "Iran signals openness to talks with US amid Strait of Hormuz tensions",
         "original_lang": "en",
-        "ko": null
+        "ko": "이란, 호르무즈 해협 긴장 고조 속 미국과의 대화 가능성 시사"
       },
       "summary": "Iran's Foreign Minister Seyed Abbas Araghchi said on Saturday that diplomatic channels with the United States remained open if Washington demonstrated seriousness about negotiations, according to the official news agency IRNA.",
       "scores": {
@@ -587,9 +675,9 @@
         "diplomacy": 3.0,
         "election": 0.0,
         "region_weight": 1.25,
-        "freshness": 0.713,
-        "importance": 1.318,
-        "final": 1.467
+        "freshness": 0.564,
+        "importance": 1.041,
+        "final": 1.159
       },
       "rank_reasons": [
         "region:china*1.25",
@@ -598,259 +686,10 @@
         "commodity:shipping:1",
         "diplomacy:3"
       ],
-      "translation_status": "failed",
+      "translation_status": "ok",
       "country_tier": "A",
       "info_grade": "3",
       "country_hint": "USA"
-    },
-    {
-      "id": "d02282010bde5a1b",
-      "published_at": "2026-12-06T06:26:32+00:00",
-      "source": {
-        "id": "indian_express_world",
-        "name": "Indian Express World",
-        "region": "india",
-        "slant": null
-      },
-      "url": "https://indianexpress.com/article/world/iran-five-oil-tankers-caught-fire-strait-of-hormuz-doha-forum-abbas-araghchi-10993699/",
-      "category": "commodity",
-      "commodities": [
-        "oil",
-        "shipping"
-      ],
-      "title": {
-        "original": "‘Things can go out of control’: Iran’s Araghchi as 5 oil tankers explode in Strait of Hormuz",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "hormuz",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 1.0,
-        "election": 0.0,
-        "region_weight": 1.3,
-        "freshness": 0.826,
-        "importance": 1.269,
-        "final": 1.44
-      },
-      "rank_reasons": [
-        "region:india*1.30",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:oil:1",
-        "commodity:shipping:1",
-        "diplomacy:1"
-      ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "IND"
-    },
-    {
-      "id": "1bcc6b554a547866",
-      "published_at": "2026-12-06T12:56:00+00:00",
-      "source": {
-        "id": "daily_sabah",
-        "name": "Daily Sabah",
-        "region": "turkey",
-        "slant": null
-      },
-      "url": "https://www.dailysabah.com/business/transportation/iran-says-tanker-catches-fire-after-hitting-mine-in-hormuz",
-      "category": "commodity",
-      "commodities": [
-        "shipping"
-      ],
-      "title": {
-        "original": "Iran says tanker catches fire after hitting mine in Hormuz",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "Iran's Navy said on Sunday that a tanker caught fire after hitting a naval mine in the eastern Strait of Hormuz. \"A rogue tanker, which entered the restricted area east of the Stra...",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 1.0,
-        "election": 0.0,
-        "region_weight": 1.3,
-        "freshness": 0.989,
-        "importance": 1.094,
-        "final": 1.242
-      },
-      "rank_reasons": [
-        "region:turkey*1.30",
-        "category:commodity",
-        "tier:B*0.72/g3",
-        "commodity:shipping:2",
-        "diplomacy:1"
-      ],
-      "translation_status": "failed",
-      "country_tier": "B",
-      "info_grade": "3",
-      "country_hint": "TUR"
-    },
-    {
-      "id": "5b338705612cb262",
-      "published_at": "2026-12-04T14:30:00+00:00",
-      "source": {
-        "id": "oilprice",
-        "name": "OilPrice.com",
-        "region": "commodity_specialist",
-        "slant": null
-      },
-      "url": "https://oilprice.com/Latest-Energy-News/World-News/Europe-Targets-Fuel-Supply-to-Russia-in-Meeting-on-Shadow-Fleet-Deterrence.html",
-      "category": "commodity_diplomacy",
-      "commodities": [
-        "oil"
-      ],
-      "title": {
-        "original": "Europe Targets Fuel Supply to Russia in Meeting on Shadow Fleet Deterrence",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "Western countries and allies led by the UK and France are discussing plans for sanctions against tankers supplying fuels to Russia in a summit in Paris on Friday centered on combating the shadow fleet. About 40 countries of the so-called Coalition of the Willing are taking part i",
-      "scores": {
-        "commodity": 1.0,
-        "diplomacy": 2.0,
-        "election": 0.0,
-        "region_weight": 1.35,
-        "freshness": 0.35,
-        "importance": 1.028,
-        "final": 1.19
-      },
-      "rank_reasons": [
-        "region:commodity_specialist*1.35",
-        "category:commodity_diplomacy",
-        "tier:A*1.00/g2",
-        "commodity:oil:1",
-        "diplomacy:2",
-        "bridge:2"
-      ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "2",
-      "country_hint": "RUS"
-    },
-    {
-      "id": "09da67fa216cbcda",
-      "published_at": "2026-12-06T10:36:36+00:00",
-      "source": {
-        "id": "aa_world",
-        "name": "Anadolu Agency",
-        "region": "turkey",
-        "slant": null
-      },
-      "url": "https://www.aa.com.tr/en/middle-east/tanker-catches-fire-after-hitting-sea-mine-in-hormuz-iran-says/4149438",
-      "category": "commodity",
-      "commodities": [
-        "shipping"
-      ],
-      "title": {
-        "original": "Tanker catches fire after hitting sea mine in Hormuz, Iran says",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "Navy says 'rogue tanker' switched off its tracking, identifications systems, hit sea mine in eastern Strait of Hormuz",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 1.0,
-        "election": 0.0,
-        "region_weight": 1.3,
-        "freshness": 0.927,
-        "importance": 1.026,
-        "final": 1.164
-      },
-      "rank_reasons": [
-        "region:turkey*1.30",
-        "category:commodity",
-        "tier:B*0.72/g3",
-        "commodity:shipping:2",
-        "diplomacy:1"
-      ],
-      "translation_status": "failed",
-      "country_tier": "B",
-      "info_grade": "3",
-      "country_hint": "TUR"
-    },
-    {
-      "id": "1e3b39a1de216df8",
-      "published_at": "2026-12-06T08:57:39+00:00",
-      "source": {
-        "id": "arab_news",
-        "name": "Arab News",
-        "region": "mena",
-        "slant": null
-      },
-      "url": "https://www.arabnews.com/sport/gold-silver-boost-saudi-cyclists-medal-tally-to-5-in-track-asia-cup-3015421",
-      "category": "commodity",
-      "commodities": [
-        "gold",
-        "silver"
-      ],
-      "title": {
-        "original": "Gold, silver boost Saudi cyclists’ medal tally to 5 in Track Asia Cup",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "DUBAI: The Saudi cycling team continued their success in the third and final leg of the 2026 Track Asia Cup, adding gold and silver medals to bring their overall tally to five. The event in Tagaytay, the Philippines, which ends on Dec. 6, follows earlier legs in Chennai, India in",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.4,
-        "freshness": 0.886,
-        "importance": 0.978,
-        "final": 1.154
-      },
-      "rank_reasons": [
-        "region:mena*1.40",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:gold:1",
-        "commodity:silver:1"
-      ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "IND"
-    },
-    {
-      "id": "5fb470bded83a754",
-      "published_at": "2026-12-04T15:00:00+00:00",
-      "source": {
-        "id": "oilprice",
-        "name": "OilPrice.com",
-        "region": "commodity_specialist",
-        "slant": null
-      },
-      "url": "https://oilprice.com/Geopolitics/Europe/NATO-Divided-Over-Shooting-Down-Russian-Missiles-Over-Ukraine.html",
-      "category": "cabinet_reshuffle",
-      "commodities": [],
-      "title": {
-        "original": "NATO Divided Over Shooting Down Russian Missiles Over Ukraine",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "NATO Secretary-General Mark Rutte said that there was \"no consensus\" within the military alliance on whether to shoot down Russian missiles heading toward the alliance in Ukrainian airspace, as the foreign ministers of member states met in Brussels on December 2. US Secretary of ",
-      "scores": {
-        "commodity": 0,
-        "diplomacy": 0.0,
-        "election": 1.2,
-        "region_weight": 1.35,
-        "freshness": 0.35,
-        "importance": 0.978,
-        "final": 1.132
-      },
-      "rank_reasons": [
-        "region:commodity_specialist*1.35",
-        "category:cabinet_reshuffle",
-        "tier:A*1.00/g1",
-        "election:cabinet_reshuffle:1.2",
-        "cabinet_reshuffle"
-      ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "1",
-      "country_hint": "RUS",
-      "election_type": "cabinet_reshuffle"
     },
     {
       "id": "5624449f137e1250",
@@ -870,7 +709,7 @@
       "title": {
         "original": "Oil Prices Tumble as Demand Fears Overshadow Hormuz Risks",
         "original_lang": "en",
-        "ko": null
+        "ko": "수요 감소 우려가 호르무즈 해협 리스크를 압도하면서 유가 급락"
       },
       "summary": "Oil prices head for a $5 weekly loss as rising U.S. inventories and weakening Chinese demand outweigh persistent Middle East risks. Friday, December 04, 2026 Oil prices are set for a hefty $5 per barrel loss this week as rising US crude and product inventories, thin trading activ",
       "scores": {
@@ -889,10 +728,52 @@
         "commodity:oil:3",
         "commodity:shipping:2"
       ],
-      "translation_status": "failed",
+      "translation_status": "ok",
       "country_tier": "A",
       "info_grade": "3",
       "country_hint": "USA"
+    },
+    {
+      "id": "994731e570a09061",
+      "published_at": "2026-12-06T17:29:59+00:00",
+      "source": {
+        "id": "ndtv_world",
+        "name": "NDTV World",
+        "region": "india",
+        "slant": null
+      },
+      "url": "https://www.ndtv.com/world-news/reko-diq-baloch-mine-attack-exposes-paks-security-challenge-in-critical-minerals-race-12426396#publisher=newsstand",
+      "category": "commodity",
+      "commodities": [
+        "copper",
+        "gold"
+      ],
+      "title": {
+        "original": "Baloch Mine Attack Exposes Pak's Security Challenge In Critical Minerals Race",
+        "original_lang": "en",
+        "ko": "발루치스탄 광산 공격으로 드러난 파키스탄의 안보 위기"
+      },
+      "summary": "Reko Diq is thought to be one of the world's largest untapped sources of copper and gold.",
+      "scores": {
+        "commodity": 2.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.3,
+        "freshness": 0.887,
+        "importance": 0.979,
+        "final": 1.112
+      },
+      "rank_reasons": [
+        "region:india*1.30",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:copper:1",
+        "commodity:gold:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "IND"
     },
     {
       "id": "e735bd03e3f62001",
@@ -909,7 +790,7 @@
       "title": {
         "original": "食料品の消費税減税 ねらいは カギを握る片山財務相に聞く",
         "original_lang": "ja",
-        "ko": null
+        "ko": "식료품 소비세 감세 목표는 열쇠를 쥔 가타야마 재무상에게 들어본다"
       },
       "summary": "暮らしに関わる食料品の消費税減税。カギを握る片山財務大臣が閣議決定後、NHKのインタビューに応じました。財源は確保できるのか。足元の財務省内に反対論はないのか。ニュースウオッチ9の広内キャスターが直撃しました。",
       "scores": {
@@ -928,50 +809,259 @@
         "election:cabinet_reshuffle:1.2",
         "cabinet_reshuffle"
       ],
-      "translation_status": "failed",
+      "translation_status": "ok",
       "country_tier": "A",
       "info_grade": "1",
       "country_hint": "JPN",
       "election_type": "cabinet_reshuffle"
     },
     {
-      "id": "f3f421c97a069ec0",
-      "published_at": "2026-12-06T06:42:58+00:00",
+      "id": "1bcc6b554a547866",
+      "published_at": "2026-12-06T12:56:00+00:00",
       "source": {
-        "id": "arab_news",
-        "name": "Arab News",
+        "id": "daily_sabah",
+        "name": "Daily Sabah",
+        "region": "turkey",
+        "slant": null
+      },
+      "url": "https://www.dailysabah.com/business/transportation/iran-says-tanker-catches-fire-after-hitting-mine-in-hormuz",
+      "category": "commodity",
+      "commodities": [
+        "shipping"
+      ],
+      "title": {
+        "original": "Iran says tanker catches fire after hitting mine in Hormuz",
+        "original_lang": "en",
+        "ko": "이란, 호르무즈 해협에서 기뢰에 맞아 유조선 화재 발생했다고 밝혀"
+      },
+      "summary": "Iran's Navy said on Sunday that a tanker caught fire after hitting a naval mine in the eastern Strait of Hormuz. \"A rogue tanker, which entered the restricted area east of the Stra...",
+      "scores": {
+        "commodity": 2.0,
+        "diplomacy": 1.0,
+        "election": 0.0,
+        "region_weight": 1.3,
+        "freshness": 0.782,
+        "importance": 0.864,
+        "final": 0.981
+      },
+      "rank_reasons": [
+        "region:turkey*1.30",
+        "category:commodity",
+        "tier:B*0.72/g3",
+        "commodity:shipping:2",
+        "diplomacy:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "B",
+      "info_grade": "3",
+      "country_hint": "TUR"
+    },
+    {
+      "id": "09da67fa216cbcda",
+      "published_at": "2026-12-06T10:36:36+00:00",
+      "source": {
+        "id": "aa_world",
+        "name": "Anadolu Agency",
+        "region": "turkey",
+        "slant": null
+      },
+      "url": "https://www.aa.com.tr/en/middle-east/tanker-catches-fire-after-hitting-sea-mine-in-hormuz-iran-says/4149438",
+      "category": "commodity",
+      "commodities": [
+        "shipping"
+      ],
+      "title": {
+        "original": "Tanker catches fire after hitting sea mine in Hormuz, Iran says",
+        "original_lang": "en",
+        "ko": "이란, 호르무즈 해협에서 기뢰에 맞아 유조선 화재 발생했다고 밝혀"
+      },
+      "summary": "Navy says 'rogue tanker' switched off its tracking, identifications systems, hit sea mine in eastern Strait of Hormuz",
+      "scores": {
+        "commodity": 2.0,
+        "diplomacy": 1.0,
+        "election": 0.0,
+        "region_weight": 1.3,
+        "freshness": 0.733,
+        "importance": 0.81,
+        "final": 0.92
+      },
+      "rank_reasons": [
+        "region:turkey*1.30",
+        "category:commodity",
+        "tier:B*0.72/g3",
+        "commodity:shipping:2",
+        "diplomacy:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "B",
+      "info_grade": "3",
+      "country_hint": "TUR"
+    },
+    {
+      "id": "8c94725636a14663",
+      "published_at": "2026-12-06T19:50:15+00:00",
+      "source": {
+        "id": "aljazeera_en",
+        "name": "Al Jazeera",
         "region": "mena",
         "slant": null
       },
-      "url": "https://www.arabnews.com/world/frances-le-pen-meets-meloni-with-eye-on-new-european-alliances-3015410",
-      "category": "election",
-      "commodities": [],
+      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/6/massive-car-bomb-used-in-pakistani-mining-camp-attack-officials-say?traffic_source=rss",
+      "category": "commodity",
+      "commodities": [
+        "copper",
+        "gold"
+      ],
       "title": {
-        "original": "France’s Le Pen meets Meloni with eye on new European alliances",
+        "original": "Massive car bomb used in Pakistani mining camp attack, officials say",
         "original_lang": "en",
-        "ko": null
+        "ko": "당국, 파키스탄 광산 캠프 공격에 대형 차량 폭탄 사용됐다고 밝혀"
       },
-      "summary": "Marine Le Pen is meeting Italian Prime Minister Giorgia Meloni to forge potential European alliances ahead of the French presidential election. Both leaders share similar political views and face upcoming elections.",
+      "summary": "Pakistani officials say the copper-gold mine attack was carried out using a car packed with tonnes of explosives",
       "scores": {
-        "commodity": 0,
+        "commodity": 2.0,
         "diplomacy": 0.0,
-        "election": 1.0,
+        "election": 0.0,
         "region_weight": 1.4,
-        "freshness": 0.832,
-        "importance": 0.918,
-        "final": 1.083
+        "freshness": 0.947,
+        "importance": 0.753,
+        "final": 0.888
       },
       "rank_reasons": [
         "region:mena*1.40",
-        "category:election",
-        "tier:A*1.00/g1",
-        "election:presidential:1"
+        "category:commodity",
+        "tier:B*0.72/g3",
+        "commodity:copper:1",
+        "commodity:gold:1"
       ],
-      "translation_status": "failed",
+      "translation_status": "ok",
+      "country_tier": "B",
+      "info_grade": "3",
+      "country_hint": "SAU"
+    },
+    {
+      "id": "1b7692db89629891",
+      "published_at": "2026-12-06T19:03:41+00:00",
+      "source": {
+        "id": "middle_east_eye",
+        "name": "Middle East Eye",
+        "region": "mena",
+        "slant": null
+      },
+      "url": "https://www.middleeasteye.net/live-blog/live-blog-update/another-tanker-strikes-mine-says-irans-army",
+      "category": "commodity",
+      "commodities": [
+        "oil",
+        "shipping"
+      ],
+      "title": {
+        "original": "Another tanker strikes mine, says Iran’s army",
+        "original_lang": "en",
+        "ko": "이란군, 또 다른 유조선이 기뢰에 부딪혔다고 밝혀"
+      },
+      "summary": "Another tanker strikes mine, says Iran’s army Iran’s army said an oil tanker caught fire after striking a naval mine, leaving the vessel immobilised. The army said the tanker was navigating through a restricted zone in the western Sea of Oman with its identification and tracking ",
+      "scores": {
+        "commodity": 2.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.4,
+        "freshness": 0.927,
+        "importance": 0.736,
+        "final": 0.869
+      },
+      "rank_reasons": [
+        "region:mena*1.40",
+        "category:commodity",
+        "tier:B*0.72/g3",
+        "commodity:oil:1",
+        "commodity:shipping:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "B",
+      "info_grade": "3",
+      "country_hint": "SAU"
+    },
+    {
+      "id": "8b5b99ae3de6f5a7",
+      "published_at": "2026-12-04T22:00:51+00:00",
+      "source": {
+        "id": "hellenic_shipping",
+        "name": "Hellenic Shipping News",
+        "region": "commodity_specialist",
+        "slant": null
+      },
+      "url": "https://www.hellenicshippingnews.com/russias-shadow-fleet-france-and-britain-rally-the-eu-and-allies-to-step-up-pressure-on-moscow/",
+      "category": "commodity",
+      "commodities": [
+        "oil"
+      ],
+      "title": {
+        "original": "Russia’s shadow fleet: France and Britain rally the EU and allies to step up pressure on Moscow",
+        "original_lang": "en",
+        "ko": "러시아의 그림자 함대: 프랑스와 영국, 모스크바에 대한 압박을 강화하기 위해 EU 및 동맹국을 결집시키다"
+      },
+      "summary": "Despite successive rounds of Western sanctions, Russia’s shadow fleet still transports around two-thirds of the country’s oil exports by sea. An international conference in Paris this Friday will seek ways to disrupt the trade and reduce Moscow’s ability to finance its war in Ukr",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 1.0,
+        "election": 0.0,
+        "region_weight": 1.35,
+        "freshness": 0.35,
+        "importance": 0.717,
+        "final": 0.831
+      },
+      "rank_reasons": [
+        "region:commodity_specialist*1.35",
+        "category:commodity",
+        "tier:A*1.00/g1",
+        "commodity:oil:1",
+        "diplomacy:1"
+      ],
+      "translation_status": "ok",
       "country_tier": "A",
       "info_grade": "1",
-      "country_hint": "FRA",
-      "election_type": "presidential"
+      "country_hint": "RUS"
+    },
+    {
+      "id": "d0cc63883bf9396c",
+      "published_at": "2026-12-06T21:27:33+00:00",
+      "source": {
+        "id": "middle_east_eye",
+        "name": "Middle East Eye",
+        "region": "mena",
+        "slant": null
+      },
+      "url": "https://www.middleeasteye.net/live-blog/live-blog-update/f-16-jet-went-down-after-incorrect-targeting-friendly-aircraft-us",
+      "category": "commodity",
+      "commodities": [
+        "shipping"
+      ],
+      "title": {
+        "original": "F-16 jet went down after 'incorrect targeting' by friendly aircraft, US military says",
+        "original_lang": "en",
+        "ko": "미군, \"아군 항공기의 '잘못된 표적 지정'으로 F-16 전투기 추락\""
+      },
+      "summary": "F-16 jet went down after 'incorrect targeting' by friendly aircraft, US military says Early assessments indicate that an F-16 jet that went down near the Strait of Hormuz days ago was wrongly targeted by friendly aircraft, the US military said on Sunday. The Air Force pilot of th",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 1.0,
+        "election": 0.0,
+        "region_weight": 1.4,
+        "freshness": 0.99,
+        "importance": 0.702,
+        "final": 0.828
+      },
+      "rank_reasons": [
+        "region:mena*1.40",
+        "category:commodity",
+        "tier:B*0.72/g3",
+        "commodity:shipping:1",
+        "diplomacy:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "B",
+      "info_grade": "3",
+      "country_hint": "SAU"
     },
     {
       "id": "857e53e8720534ae",
@@ -990,7 +1080,7 @@
       "title": {
         "original": "US guided-missile destroyer transits Arabian Sea, CENTCOM says",
         "original_lang": "en",
-        "ko": null
+        "ko": "미국 중앙사령부(CENTCOM), 미 해군 유도미사일 구축함이 아라비아해를 통과했다고 밝혀"
       },
       "summary": "USS John Paul Jones operates in region encompassing key maritime routes, including Strait of Hormuz, Suez Canal and Bab al-Mandeb Strait",
       "scores": {
@@ -998,9 +1088,9 @@
         "diplomacy": 1.0,
         "election": 0.0,
         "region_weight": 1.3,
-        "freshness": 0.819,
-        "importance": 0.906,
-        "final": 1.028
+        "freshness": 0.647,
+        "importance": 0.715,
+        "final": 0.812
       },
       "rank_reasons": [
         "region:turkey*1.30",
@@ -1009,289 +1099,174 @@
         "commodity:shipping:2",
         "diplomacy:1"
       ],
-      "translation_status": "failed",
+      "translation_status": "ok",
       "country_tier": "B",
       "info_grade": "3",
       "country_hint": "TUR"
     },
     {
-      "id": "04ba82e828e99c14",
-      "published_at": "2026-12-05T17:32:02+00:00",
+      "id": "9192af268a0aaf7d",
+      "published_at": "2026-12-06T17:05:27+00:00",
       "source": {
-        "id": "tehran_times",
-        "name": "Tehran Times",
-        "region": "mena",
+        "id": "tass_en",
+        "name": "TASS",
+        "region": "russia",
         "slant": null
       },
-      "url": "https://www.tehrantimes.com/news/532855/Iran-steps-up-maritime-enforcement-seizes-smuggling-vessels",
+      "url": "https://tass.com/world/2230437",
       "category": "commodity",
       "commodities": [
-        "shipping",
-        "oil"
+        "shipping"
       ],
       "title": {
-        "original": "Iran steps up maritime enforcement, seizes smuggling vessels and US unmanned craft",
+        "original": "Conflict around Iran may trigger knock-on effect in other regions — top Turkish diplomat",
         "original_lang": "en",
-        "ko": null
+        "ko": "이란을 둘러싼 분쟁이 다른 지역에 연쇄 효과를 일으킬 수 있다고 밝힌 터키 고위 외교관"
       },
-      "summary": "TEHRAN – Iranian forces have reported a series of maritime security operations in and around the Strait of Hormuz, including the seizure of two vessels carrying hundreds of thousands of liters of smuggled fuel, the capture of a US unmanned vessel, and an explosion aboard an oil t",
+      "summary": "Hakan Fidan said Turkey calls for ensuring free navigation in the Strait of Hormuz",
       "scores": {
-        "commodity": 3.0,
+        "commodity": 1.0,
         "diplomacy": 1.0,
         "election": 0.0,
-        "region_weight": 1.4,
-        "freshness": 0.577,
-        "importance": 0.868,
-        "final": 1.024
+        "region_weight": 1.25,
+        "freshness": 0.877,
+        "importance": 0.621,
+        "final": 0.691
       },
       "rank_reasons": [
-        "region:mena*1.40",
+        "region:russia*1.25",
         "category:commodity",
         "tier:B*0.72/g3",
-        "commodity:oil:1",
-        "commodity:shipping:2",
+        "commodity:shipping:1",
         "diplomacy:1"
       ],
-      "translation_status": "failed",
+      "translation_status": "ok",
       "country_tier": "B",
       "info_grade": "3",
-      "country_hint": "SAU"
+      "country_hint": "TUR"
     },
     {
-      "id": "c57ac6bb7b026f6b",
-      "published_at": "2026-12-06T12:33:00+00:00",
-      "source": {
-        "id": "interfax_ru",
-        "name": "Interfax",
-        "region": "russia",
-        "slant": null
-      },
-      "url": "https://www.interfax.ru/business/1133693",
-      "category": "diplomacy",
-      "commodities": [],
-      "title": {
-        "original": "Новак заявил, что у РФ до апреля есть время доработать с ОПЕК+ результаты оценки своих мощностей по добыче нефти",
-        "original_lang": "ru",
-        "ko": null
-      },
-      "summary": "Страны ОПЕК+, в том числе Россия, до конца первого квартала имеют возможности для доработки своих оценок максимальных производственных мощностей (MSC), сообщил журналистам вице-премьер РФ Александр Новак \"на полях\" съезда \"Единой России\", который проходит в воскресенье в Москве.\"",
-      "scores": {
-        "commodity": 0,
-        "diplomacy": 1.0,
-        "election": 0.0,
-        "region_weight": 1.25,
-        "freshness": 0.979,
-        "importance": 0.856,
-        "final": 0.953
-      },
-      "rank_reasons": [
-        "region:russia*1.25",
-        "category:diplomacy",
-        "tier:A*1.00/g2",
-        "diplomacy:1",
-        "bridge:1"
-      ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "2",
-      "country_hint": "RUS"
-    },
-    {
-      "id": "f3e9ff4bba3e3131",
-      "published_at": "2026-12-06T12:28:07+00:00",
-      "source": {
-        "id": "rt_ru",
-        "name": "RT Russian",
-        "region": "russia",
-        "slant": null
-      },
-      "url": "https://russiatoday.ru/business/news/1719184-poshliny-zerno-eksport?utm_source=rss&utm_medium=rss&utm_campaign=RSS",
-      "category": "diplomacy",
-      "commodities": [],
-      "title": {
-        "original": "Патрушев: нулевые пошлины на экспорт зерна сохранятся при неизменности цены",
-        "original_lang": "ru",
-        "ko": null
-      },
-      "summary": "Россия сохранит нулевые пошлины на экспорт зерна, если его стоимость останется неизменной. Об этом заявил заместитель председателя правительства страны Дмитрий Патрушев. Читать далее",
-      "scores": {
-        "commodity": 0,
-        "diplomacy": 1.0,
-        "election": 0.0,
-        "region_weight": 1.25,
-        "freshness": 0.977,
-        "importance": 0.854,
-        "final": 0.951
-      },
-      "rank_reasons": [
-        "region:russia*1.25",
-        "category:diplomacy",
-        "tier:A*1.00/g2",
-        "diplomacy:1",
-        "bridge:1"
-      ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "2",
-      "country_hint": "RUS"
-    },
-    {
-      "id": "c95d3b93bbd9cda8",
-      "published_at": "2026-12-06T09:23:08+00:00",
-      "source": {
-        "id": "arab_news",
-        "name": "Arab News",
-        "region": "mena",
-        "slant": null
-      },
-      "url": "https://www.arabnews.com/energy/qatar-to-begin-lng-production-from-north-field-east-expansion-in-h1-2027-3015425",
-      "category": "commodity",
-      "commodities": [
-        "gas"
-      ],
-      "title": {
-        "original": "Qatar to begin LNG production from North Field East expansion in H1 2027",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "RIYADH: Qatar expects to start production from the first train of its North Field East liquefied natural gas expansion in the first half of 2027, according to the country’s energy minister. Three additional trains are expected to follow later in the year, Saad Sherida Al-Kaabi sa",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.4,
-        "freshness": 0.896,
-        "importance": 0.713,
-        "final": 0.841
-      },
-      "rank_reasons": [
-        "region:mena*1.40",
-        "category:commodity",
-        "tier:B*0.72/g3",
-        "commodity:gas:2"
-      ],
-      "translation_status": "failed",
-      "country_tier": "B",
-      "info_grade": "3",
-      "country_hint": "SAU"
-    },
-    {
-      "id": "8bfbc64391147944",
-      "published_at": "2026-12-06T02:00:11+00:00",
-      "source": {
-        "id": "scmp",
-        "name": "South China Morning Post",
-        "region": "china",
-        "slant": null
-      },
-      "url": "https://www.scmp.com/news/china/politics/article/3376978/kmt-chair-chengs-post-election-checklist-cross-strait-policy-divide-party-leadership",
-      "category": "election",
-      "commodities": [],
-      "title": {
-        "original": "KMT chair Cheng’s post-election checklist: cross-strait policy divide, party leadership",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "The chairwoman of Taiwan’s main opposition Kuomintang (KMT) faces an urgent task to address structural weaknesses following the party’s defeat in last month’s local elections, even as she resists mounting calls to step down. While Cheng Li-wun appears to have weathered the immedi",
-      "scores": {
-        "commodity": 0,
-        "diplomacy": 1.0,
-        "election": 1.0,
-        "region_weight": 1.25,
-        "freshness": 0.73,
-        "importance": 0.754,
-        "final": 0.838
-      },
-      "rank_reasons": [
-        "region:china*1.25",
-        "category:election",
-        "tier:B*0.72/g2",
-        "diplomacy:1",
-        "election:party_leadership:1"
-      ],
-      "translation_status": "failed",
-      "country_tier": "B",
-      "info_grade": "2",
-      "country_hint": "TWN",
-      "election_type": "party_leadership"
-    },
-    {
-      "id": "201b75f25a3392a0",
-      "published_at": "2026-12-06T03:55:19+00:00",
+      "id": "c07bee4d654f2581",
+      "published_at": "2026-11-30T05:00:18+00:00",
       "source": {
         "id": "ft_commodities",
         "name": "FT Commodities",
         "region": "west",
         "slant": null
       },
-      "url": "https://www.ft.com/content/f871b662-ec4c-470f-9729-6d45dee76bd4?syn-25a6b1a6=1",
-      "category": "diplomacy",
-      "commodities": [],
+      "url": "https://www.ft.com/content/4e71f1d6-d71d-4aeb-857b-d6c08861eec1?syn-25a6b1a6=1",
+      "category": "commodity",
+      "commodities": [
+        "oil"
+      ],
       "title": {
-        "original": "Singapore on the hunt for energy security deals",
+        "original": "European petrol prices near Iran war lows as refineries crank up production",
         "original_lang": "en",
-        "ko": null
+        "ko": "정유사들이 생산량을 늘리면서 유럽 휘발유 가격이 이란 전쟁 당시의 최저가에 근접"
       },
-      "summary": "City-state that relies on imported fuel seeks to secure supply chains amid Middle East war",
+      "summary": "Refiners are now well stocked with crude, while overall margins remain attractive",
       "scores": {
-        "commodity": 0,
-        "diplomacy": 1.0,
+        "commodity": 2.0,
+        "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 0.55,
-        "freshness": 0.77,
-        "importance": 0.963,
-        "final": 0.768
+        "freshness": 0.35,
+        "importance": 0.805,
+        "final": 0.642
       },
       "rank_reasons": [
         "region:west*0.55",
-        "category:diplomacy",
+        "category:commodity",
         "tier:A*1.00/g1",
-        "diplomacy:1",
-        "bridge:1"
+        "commodity:oil:2"
       ],
-      "translation_status": "failed",
+      "translation_status": "ok",
       "country_tier": "A",
       "info_grade": "1",
       "country_hint": "USA"
     },
     {
-      "id": "0e171d9697e98457",
-      "published_at": "2026-12-06T06:38:00+00:00",
+      "id": "7036bae0c93bd67d",
+      "published_at": "2026-12-05T03:58:40+00:00",
       "source": {
-        "id": "cna",
-        "name": "CNA (Taiwan center wire)",
-        "region": "taiwan",
-        "slant": "center"
+        "id": "cgtn_world",
+        "name": "CGTN",
+        "region": "china",
+        "slant": null
       },
-      "url": "https://www.cna.com.tw/news/aipl/202612060098.aspx",
-      "category": "election",
-      "commodities": [],
+      "url": "https://news.cgtn.com/news/2026-12-05/Iran-US-trade-accusations-over-mine-threats-in-Strait-of-Hormuz-1SCAt86CMQU/p.html?UTM_Source=cgtn&UTM_Medium=rss&UTM_Campaign=World",
+      "category": "commodity",
+      "commodities": [
+        "oil",
+        "shipping"
+      ],
       "title": {
-        "original": "民進黨指中國介選3大階段 盼政府民間共築國安防線",
-        "original_lang": "zh-TW",
-        "ko": null
+        "original": "Iran, US trade accusations over mine threats in Strait of Hormuz",
+        "original_lang": "en",
+        "ko": "이란과 미국, 호르무즈 해협의 기뢰 위협에 대해 서로 비난"
       },
-      "summary": "（中央社記者王揚宇台北6日電）民進黨中國部今天表示，在這次地方選舉中，中國介選可分為3大階段，面對中國介選威脅必須嚴肅面對，因為捍衛自由民主沒有退路，政府與民間應共同築起國安防線。",
+      "summary": "Iran's Islamic Revolutionary Guard Corps (IRGC) Navy said on Friday that three \"violating\" oil tankers had exploded and caught fire after hitting mines in the Strait of Hormuz since Thursday night, as tensions over the strategic waterway continued to escalate.",
       "scores": {
-        "commodity": 0,
-        "diplomacy": 0.0,
-        "election": 1.0,
+        "commodity": 2.0,
+        "diplomacy": 1.0,
+        "election": 0.0,
         "region_weight": 1.25,
-        "freshness": 0.83,
-        "importance": 0.439,
-        "final": 0.489
+        "freshness": 0.35,
+        "importance": 0.538,
+        "final": 0.598
       },
       "rank_reasons": [
-        "region:taiwan*1.25",
-        "category:election",
+        "region:china*1.25",
+        "category:commodity",
         "tier:A*1.00/g3",
-        "election:local:1"
+        "commodity:oil:1",
+        "commodity:shipping:1",
+        "diplomacy:1"
       ],
-      "translation_status": "failed",
+      "translation_status": "ok",
       "country_tier": "A",
       "info_grade": "3",
-      "country_hint": "CHN",
-      "election_type": "local"
+      "country_hint": "CHN"
+    },
+    {
+      "id": "273bb89cf41dfedc",
+      "published_at": "2026-12-06T17:35:09+00:00",
+      "source": {
+        "id": "ndtv_world",
+        "name": "NDTV World",
+        "region": "india",
+        "slant": null
+      },
+      "url": "https://www.ndtv.com/world-news/iconic-riyadh-skyscraper-hit-by-projectile-a-day-after-houthi-threat-12426145#publisher=newsstand",
+      "category": "commodity",
+      "commodities": [
+        "shipping"
+      ],
+      "title": {
+        "original": "Iconic Riyadh Skyscraper Hit By Projectile A Day After Houthi Threat",
+        "original_lang": "en",
+        "ko": "후티 반군의 위협 하루 만에 리야드의 상징적인 고층 건물에 발사체 명중"
+      },
+      "summary": "A regional official said it was likely a drone attack.",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.3,
+        "freshness": 0.889,
+        "importance": 0.491,
+        "final": 0.557
+      },
+      "rank_reasons": [
+        "region:india*1.30",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:shipping:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "IND"
     },
     {
       "id": "a00278c44a19493a",
@@ -1310,7 +1285,7 @@
       "title": {
         "original": "石油元売りに新交付金案 原油の代替調達促す 経産省会合で",
         "original_lang": "ja",
-        "ko": null
+        "ko": "석유 정유사에 신규 보조금 안, 원유 대체 조달 촉구 경제산업성 회의에서"
       },
       "summary": "原油の調達先を多角化するため、石油元売り会社がホルムズ海峡をはじめリスクの高いルートを避けて調達する場合、会社に対して交付金を支給するという案が7日に開かれた経済産業省の会合で新たに示されました。",
       "scores": {
@@ -1328,50 +1303,88 @@
         "tier:A*1.00/g3",
         "commodity:oil:2"
       ],
-      "translation_status": "failed",
+      "translation_status": "ok",
       "country_tier": "A",
       "info_grade": "3",
       "country_hint": "JPN"
     },
     {
-      "id": "bce496127d4932be",
-      "published_at": "2026-12-06T12:14:52+00:00",
+      "id": "0e171d9697e98457",
+      "published_at": "2026-12-06T06:38:00+00:00",
+      "source": {
+        "id": "cna",
+        "name": "CNA (Taiwan center wire)",
+        "region": "taiwan",
+        "slant": "center"
+      },
+      "url": "https://www.cna.com.tw/news/aipl/202612060098.aspx",
+      "category": "election",
+      "commodities": [],
+      "title": {
+        "original": "民進黨指中國介選3大階段 盼政府民間共築國安防線",
+        "original_lang": "zh-TW",
+        "ko": "민진당, 중국의 선거 개입 3단계 지적하며 정부와 민간이 함께 국가 안보 방어선을 구축하기를 희망"
+      },
+      "summary": "（中央社記者王揚宇台北6日電）民進黨中國部今天表示，在這次地方選舉中，中國介選可分為3大階段，面對中國介選威脅必須嚴肅面對，因為捍衛自由民主沒有退路，政府與民間應共同築起國安防線。",
+      "scores": {
+        "commodity": 0,
+        "diplomacy": 0.0,
+        "election": 1.0,
+        "region_weight": 1.25,
+        "freshness": 0.656,
+        "importance": 0.347,
+        "final": 0.386
+      },
+      "rank_reasons": [
+        "region:taiwan*1.25",
+        "category:election",
+        "tier:A*1.00/g3",
+        "election:local:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "CHN",
+      "election_type": "local"
+    },
+    {
+      "id": "b2a6f0eecb30039d",
+      "published_at": "2026-12-06T15:59:18+00:00",
       "source": {
         "id": "ltn",
         "name": "Liberty Times",
         "region": "taiwan",
         "slant": "pan_green"
       },
-      "url": "https://ent.ltn.com.tw/news/breakingnews/5664915",
-      "category": "commodity",
-      "commodities": [
-        "copper"
-      ],
+      "url": "https://news.ltn.com.tw/news/politics/breakingnews/5664873",
+      "category": "election",
+      "commodities": [],
       "title": {
-        "original": "女星讓愛犬狂舔餐盤遭炎上 餐廳急銷毀60個盤子 她公開道歉",
+        "original": "曾遭誘拍裸照還被威脅外流 「王妃」吐心聲：他們的臉我忘不了！",
         "original_lang": "zh-TW",
-        "ko": null
+        "ko": "과거에 나체 사진을 찍도록 유인당하고 유출하겠다고 협박받았던 '왕비'가 속마음을 털어놓다. \"그들의 얼굴은 잊을 수 없어요!\""
       },
-      "summary": "香港女星張曦雯近日帶著愛犬Nala到銅鑼灣一間寵物友善餐廳用餐，卻讓愛犬舔食人類使用的餐盤上的醬汁，引爆衛生爭議，遭大批網友砲轟沒有公德心。事後，餐廳緊急銷毀60個同款餐...…",
+      "summary": "在本屆地方選舉成為話題人物的桃園市桃園區議員當選人「王妃天崩開局穿越整頓霸凌者佀廣洋」（以下簡稱王妃），選前接受專訪曾自揭求學時期被誘拐拍攝裸照，進而遭受威脅的瘡疤。近日有網友在...…",
       "scores": {
-        "commodity": 1.0,
+        "commodity": 0,
         "diplomacy": 0.0,
-        "election": 0.0,
+        "election": 1.0,
         "region_weight": 1.25,
-        "freshness": 0.971,
-        "importance": 0.386,
-        "final": 0.429
+        "freshness": 0.851,
+        "importance": 0.324,
+        "final": 0.361
       },
       "rank_reasons": [
         "region:taiwan*1.25",
-        "category:commodity",
+        "category:election",
         "tier:B*0.72/g3",
-        "commodity:copper:1"
+        "election:local:1"
       ],
-      "translation_status": "failed",
+      "translation_status": "ok",
       "country_tier": "B",
       "info_grade": "3",
-      "country_hint": "TWN"
+      "country_hint": "TWN",
+      "election_type": "local"
     }
   ]
 }

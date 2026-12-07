@@ -16,7 +16,7 @@ the weekly survey PR:
                  matched to catalogue rows by issuing country and commodity:
                  an update to an existing row, or a new row with a draft.
 4. open questions and coverage, carried over from survey.py.
-5. import and mineral processing dates from the trade scope.
+5. import, mineral processing and production dates from the trade scope.
 6. follow-ups that need further official confirmation.
 
 Nothing here edits the catalogue. Drafts are low-confidence skeletons for a
@@ -116,7 +116,7 @@ def _fetch_status(url, timeout=20.0):
 def link_checks(doc, fetch=_fetch_status, *, trade_scope=None):
     scope = trade_scope or {}
     rows = [(row.get("id"), row.get("url")) for row in doc.get("controls") or []]
-    for key in ("imports", "processing"):
+    for key in ("imports", "processing", "production"):
         rows.extend((row["id"], row["sources"][0]["url"]) for row in scope.get(key, []))
     rows = [(row_id, url) for row_id, url in rows if url]
     urls = list(dict.fromkeys(url for _, url in rows))
@@ -238,9 +238,9 @@ def _cell(text):
 def scope_dates(doc, scope, today):
     exports = {row["id"]: row for row in doc.get("controls") or []}
     dates = []
-    for key, group in (("imports", "수입통제"), ("processing", "광물 가공조건")):
-        for row in scope[key]:
-            export = exports.get(row.get("export_control_id"), {})
+    for key, group in (("imports", "수입통제"), ("processing", "광물 가공조건"), ("production", "생산·채굴 규제")):
+        for row in scope.get(key, []):
+            export = {} if key == "production" else exports.get(row.get("export_control_id"), {})
             for field, label in (("effective_from", "시행일"), ("until", "조치 종료일"),
                                  ("review_valid_until", "재검토 기한")):
                 day = _day(row.get(field) or export.get(field))
@@ -284,6 +284,10 @@ def build(doc, universe, *, today, entry, notices=None, links=None, trade_scope=
         result["trade_scope"] = {
             "imports": len(trade_scope["imports"]),
             "processing": len(trade_scope["processing"]),
+            "production": [
+                {**row, "country": trade_scope["countries"][row["iso"]]}
+                for row in trade_scope.get("production", [])
+            ],
             "dates": scope_dates(doc, trade_scope, today),
             "proposals": [
                 {**row, "country": trade_scope["countries"][row["iso"]]}
@@ -294,8 +298,13 @@ def build(doc, universe, *, today, entry, notices=None, links=None, trade_scope=
 
 
 def render_scope(scope):
-    lines = ["", "## 5. 수입통제·광물 가공조건", "",
-             f"수입통제 {scope['imports']}건 · 원광·가공품별 조건 {scope['processing']}건.", ""]
+    production = scope["production"]
+    heading = "수입통제·광물 가공조건"
+    counts = f"수입통제 {scope['imports']}건 · 원광·가공품별 조건 {scope['processing']}건"
+    if production:
+        heading += "·생산 규제"
+        counts += f" · 생산·채굴 규제 {len(production)}건"
+    lines = ["", f"## 5. {heading}", "", f"{counts}.", ""]
     if scope["dates"]:
         lines += ["| 구분 | 행 | 관할 | 품목 | 날짜 | 상태 |",
                   "|---|---|---|---|---|---|"]
@@ -314,6 +323,13 @@ def render_scope(scope):
         for row in scope["proposals"]:
             lines.append(f"- `{row['id']}` {_cell(row['country'])} {_cell(row['commodity_ko'])}. {_cell(row['raw_ko'])} "
                          f"[근거]({row['sources'][0]['url']})")
+    if production:
+        lines += ["", "### 생산·채굴 규제", "",
+                  "| 관할·품목 | 규제 | 물량과 확인 상태 | 후속 확인 |",
+                  "|---|---|---|---|"]
+        for row in production:
+            lines.append(f"| {_cell(row['country'])} · {_cell(row['commodity_ko'])} | {_cell(row['measure_type_ko'])} | "
+                         f"{_cell(row['quota_ko'])} | {_cell(row['follow_up_ko'])} [근거]({row['sources'][0]['url']}) |")
     return lines
 
 
@@ -411,6 +427,8 @@ def summary_counts(rep):
         scope = rep["trade_scope"]
         counts.update(import_controls=scope["imports"], mineral_processing=scope["processing"],
                       scope_dates=len(scope["dates"]))
+        if scope["production"]:
+            counts["production_controls"] = len(scope["production"])
     if rep["entry"].get("priority_reviews"):
         counts["priority_reviews"] = len(rep["entry"]["priority_reviews"])
     return counts
