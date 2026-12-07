@@ -9,9 +9,9 @@ const company = (id) => chain.companies[id] ?? chain.external_entities[id];
 
 test('catalogue has known issuers, programs, evidence and the industry lag contract', () => {
     assert.equal(chain.schema, 'portfolio_theme_candidates_v1');
-    assert.equal(Object.keys(chain.companies).length, 19);
+    assert.equal(Object.keys(chain.companies).length, 20);
     assert.equal(Object.values(chain.companies).filter(({market}) => market === 'KOSDAQ').length, 9);
-    assert.equal(chain.cards.length, 25);
+    assert.equal(chain.cards.length, 32);
     assert.deepEqual(chain.lag_bands.at(-1), [121, 180]);
     assert.equal(new Set(chain.cards.map(({id}) => id)).size, chain.cards.length);
     for (const item of chain.cards) {
@@ -47,7 +47,12 @@ test('civil negotiations, external orders, and ownership retain distinct contrac
     assert.equal(types.xenergy_smr, 'reservation');
     const civil = chain.external_relationships.find(({supplier_id}) => supplier_id === '047040');
     assert.equal(civil.type, 'negotiations_closed');
-    assert.ok(!chain.cards.some(({candidate_code}) => candidate_code === '047040'));
+    assert.ok(!chain.cards.some(({candidate_code, program_id}) => (
+        candidate_code === '047040' && program_id === 'dukovany_56'
+    )));
+    assert.ok(chain.cards.some(({candidate_code, program_id}) => (
+        candidate_code === '047040' && program_id === 'shinwolsong_12'
+    )));
     assert.ok(chain.cards.some(({candidate_code, program_id, business_relation}) => (
         candidate_code === '034020' && program_id === 'dukovany_56' && business_relation.type === 'supply_contract'
     )));
@@ -129,4 +134,34 @@ test('5-session validation compares both directions and retains uncertainty', ()
     assert.ok(last_1y.source_brier_gain > 0);
     assert.ok(last_1y.source_brier_gain_block_ci95[0] < 0);
     assert.ok(last_3y.source_brier_gain < 0);
+});
+
+test('project packages separate EPC prime, civil scope, and early engineering', () => {
+    assert.equal(chain.epc_packages.length, 13);
+    for (const pkg of chain.epc_packages) {
+        assert.ok(chain.projects[pkg.project_id]);
+        assert.ok(company(pkg.client_id));
+        assert.ok(pkg.roles.every(({entity_id}) => company(entity_id)));
+        assert.ok(pkg.source_urls.every((link) => new URL(link).protocol === 'https:'));
+    }
+    const packageFor = (project_id, package_type) => chain.epc_packages.find((pkg) => (
+        pkg.project_id === project_id && pkg.package_type === package_type
+    ));
+    assert.equal(packageFor('barakah_14', 'plant_epc').client_id, 'enec');
+    assert.deepEqual(packageFor('barakah_14', 'plant_epc').roles, [{entity_id: '015760', role: 'epc_prime'}]);
+    assert.ok(packageFor('barakah_14', 'civil_construction').roles.some(({entity_id, role}) => (
+        entity_id === '000720' && role === 'construction_lead'
+    )));
+    assert.equal(packageFor('dukovany_56', 'civil_construction').status, 'negotiations_closed');
+    assert.equal(packageFor('kozloduy_78', 'engineering_services').status, 'contract_signed');
+    assert.equal(packageFor('palisades_smr', 'early_development').status, 'participation_announced');
+    assert.equal(packageFor('doicesti_smr', 'feed_2').status, 'design_phase_completed');
+    for (const project of ['kozloduy_78', 'palisades_smr', 'doicesti_smr']) {
+        assert.equal(packageFor(project, 'plant_epc'), undefined);
+    }
+    const direct = chain.cards.filter(({program_id}) => program_id === 'barakah_14');
+    assert.equal(direct.length, 4);
+    assert.ok(direct.every(({actual_buyer_id, price_driver_scope, source_tier}) => (
+        actual_buyer_id === '015760' && price_driver_scope === 'listed_actual_buyer' && source_tier === 1
+    )));
 });
