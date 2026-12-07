@@ -12,6 +12,7 @@ import numpy as np
 from balance_sources import EMBER_CSV, TWH_TO_PJ, ember_power, refresh_file
 from build import write_atomic
 from mix_transition import transition_data
+from supply_stress import JANUARY_2027, supply_limits
 from sources import month_index, month_name
 
 MARKETS = {
@@ -250,6 +251,10 @@ def build_power_outlook(power, annual, as_of):
         raise ValueError("Korean reference market could not be built")
     def add_previous_year(row, series, fuels):
         history = observations(series, issue, fuels)
+        if fuels == FUELS:
+            limits = supply_limits(history, periods[1], shift)
+            if limits:
+                row["next_month_supply"] = limits
         for month in row["months"]:
             previous = history.get(shift(month["period"], -12))
             if previous is not None:
@@ -288,6 +293,7 @@ def build_power_outlook(power, annual, as_of):
         "annual_source": {"label": "Ember 연간 발전량", "url": EMBER_YEARLY_PAGE},
         "efficiency": EFFICIENCY, "markets": markets, "annual_markets": annual_markets, "unavailable": unavailable,
         "eu_members": eu_members,
+        **({"supply_context": JANUARY_2027} if periods[1] == JANUARY_2027["period"] else {}),
     }
 
 

@@ -2,6 +2,7 @@ import json
 import unittest
 
 from mix_transition import mix_history, observed_switches
+from supply_stress import supply_limits
 from thermal_power import EU_MEMBERS, MARKETS, OUTPUT, TWH_TO_PJ, candidates, forecast, market_outlook, shift
 
 
@@ -43,6 +44,15 @@ class ThermalPowerTest(unittest.TestCase):
         self.assertEqual(mix_history(source, "2025-02", "FRA", 1), {})
         self.assertEqual(mix_history(source, "2025-02", "POL", 1)[period], (30, 20, 30, 0, 20))
 
+    def test_supply_ranges_skip_fuels_with_no_recent_generation(self):
+        data = {f"{year}-01": (100, 30, year - 2000) for year in range(2022, 2027)}
+        data.update({"2026-09": (100, 0, 20), "2026-10": (100, 0, 20), "2026-11": (100, 0, 20)})
+        result = supply_limits(data, "2027-01", shift)
+        self.assertEqual(result["limits_twh"], {"coal": 0, "gas": 26})
+        self.assertEqual(len(result["comparison_months"]), 3)
+        self.assertEqual(len(result["extended"]["comparison_months"]), 5)
+        self.assertIsNone(supply_limits({}, "2027-01", shift))
+
     def test_published_markets_have_matching_periods_and_units(self):
         payload = json.loads(OUTPUT.read_text(encoding="utf-8"))
         monthly, annual, unavailable = (payload[key] for key in ("markets", "annual_markets", "unavailable"))
@@ -72,6 +82,10 @@ class ThermalPowerTest(unittest.TestCase):
                 self.assertAlmostEqual(sum(mix["twh"].values()), baseline["generation_twh"])
                 for fuel in ("coal", "gas"):
                     self.assertEqual(mix["twh"][fuel], baseline[fuel]["generation_twh"])
+        for code in ("EU27", "DEU", "POL", "FRA", "NLD"):
+            supply = (monthly | members)[code]["next_month_supply"]
+            for fuel in ("coal", "gas"):
+                self.assertGreaterEqual(supply["extended"]["limits_twh"][fuel], supply["limits_twh"][fuel])
         for row in [row for country in (*monthly.values(), *modeled) for row in country["months"]] + list(annual.values()):
             fuels = [fuel for fuel in ("coal", "gas") if fuel in row]
             self.assertLessEqual(sum(row[fuel]["generation_twh"] for fuel in fuels), row["generation_twh"] + 1e-8)

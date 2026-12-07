@@ -581,6 +581,97 @@ function dispatchPanel(dataset, region, efficiency) {
     return panel;
 }
 
+export function powerSupplyRange(base, limits, reductions) {
+    const fuels = ['coal', 'gas'];
+    if (!fuels.every(fuel => Number.isFinite(base[fuel]) && base[fuel] >= 0 &&
+        Number.isFinite(limits[fuel]) && limits[fuel] >= 0 &&
+        Number.isFinite(reductions[fuel]) && reductions[fuel] >= 0 && reductions[fuel] <= 100)) return null;
+    const lost = Object.fromEntries(fuels.map(fuel => [fuel, base[fuel] * reductions[fuel] / 100]));
+    const replacement = (fuel, other) => reductions[fuel] > 0 ? 0
+        : Math.min(lost[other], Math.max(0, limits[fuel] - base[fuel]));
+    const move = {coal: replacement('coal', 'gas'), gas: replacement('gas', 'coal')};
+    const lower = {coal: base.coal - lost.coal, gas: base.gas - lost.gas};
+    const upper = {coal: lower.coal + move.coal, gas: lower.gas + move.gas};
+    const shortage = lost.coal + lost.gas;
+    return {lower, upper, unfilled: [Math.max(0, shortage - move.coal - move.gas), shortage]};
+}
+
+function supplyForecast(market, region, efficiency, context, capacity) {
+    const supply = market.next_month_supply;
+    if (!supply) return null;
+    const month = market.months[1];
+    const fuels = ['coal', 'gas'];
+    const base = Object.fromEntries(fuels.map(fuel => [fuel, month[fuel].generation_twh]));
+    const [year, monthNumber] = month.period.split('-').map(Number);
+    const hours = 24 * new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+    const [basisLabel, basis] = select('대체 발전 실적 범위', [
+        ['recent', '최근 3년 동월'], ...(supply.extended ? [['extended', '최근 5년 동월']] : []),
+    ], 'recent');
+    const result = el('div');
+    const boundsNote = note('');
+    const range = ([from, to], unit) => Math.abs(to - from) < 1e-8 ? fmt(from, unit) : `${fmt(from)}~${fmt(to, unit)}`;
+    let cuts;
+    function renderCases({coalCut, gasCut}) {
+        const historical = basis.value === 'extended' ? supply.extended : supply;
+        const limits = Object.fromEntries(fuels.map(fuel => {
+            const ceiling = historical.limits_twh[fuel];
+            const nameplate = capacity?.gw?.[fuel];
+            return [fuel, Number.isFinite(nameplate) ? Math.min(ceiling, nameplate * hours / 1000) : ceiling];
+        }));
+        boundsNote.textContent = `대체 범위는 대체 없음부터 선택한 동월 최고 실적까지입니다. 비교월 ${historical.comparison_months.join(' · ')}${capacity ? ` · ${capacity.year}년 명목 설비 한도도 적용` : ''}. 미대체 전력은 다른 전원·수입·수요 대응으로 충당할 몫입니다.`;
+        if (![coalCut, gasCut].every(Number.isFinite)) {
+            result.replaceChildren();
+            return '발전소에 공급 가능한 석탄·가스의 감소율을 입력하세요.';
+        }
+        const cases = [
+            ['기준 전망', {coal: 0, gas: 0}],
+            [`가스 공급 −${fmt(gasCut, '%')}`, {coal: 0, gas: gasCut}],
+            [`석탄 공급 −${fmt(coalCut, '%')}`, {coal: coalCut, gas: 0}],
+        ];
+        if (coalCut && gasCut) cases.push(['동시 제약', {coal: coalCut, gas: gasCut}]);
+        const rows = cases.map(([name, reduction]) => {
+            const scenario = powerSupplyRange(base, limits, reduction);
+            return [name, ...fuels.map(fuel => range([scenario.lower[fuel], scenario.upper[fuel]]
+                .map(twh => twh * 3.6 / efficiency[fuel]), ' PJ')), range(scenario.unfilled, ' TWh')];
+        });
+        result.replaceChildren(table(['공급 조건', '석탄 투입', '가스 투입', '두 연료로 미대체'], rows));
+        return '';
+    }
+    const inputs = controls([
+        ['gasCut', '발전소 공급 가능 가스 감소 (%)', 0, 100, 10],
+        ['coalCut', '발전소 공급 가능 석탄 감소 (%)', 0, 100, 10],
+    ], values => { cuts = values; return renderCases(values); });
+    basis.addEventListener('change', () => { inputs[1].textContent = renderCases(cuts); });
+    const panel = details(`${month.period} 발전연료 전망과 공급 제약`,
+        table(['연료', `${market.latest.period} 실적 비중`, '다음 달 기준 비중', '발전량 전망', '투입 열량 추정'],
+            fuels.map(fuel => [mixLabels[fuel], fmt(100 * market.latest[fuel] / market.latest.total, '%'),
+                fmt(100 * base[fuel] / month.generation_twh, '%'), fmt(base[fuel], ' TWh'),
+                fmt(base[fuel] * 3.6 / efficiency[fuel], ' PJ')])),
+        ...(supply.extended ? [basisLabel] : []),
+        ...inputs,
+        result,
+        boundsNote,
+        note('감소율은 저장·배관·대체 조달을 반영하고도 발전소에 전달되지 않는 공급 몫입니다. 입력값으로 계산한 조건부 범위입니다.'));
+    if (context?.period === month.period) {
+        const signals = [];
+        const storage = context.storage.levels[region];
+        if (storage) {
+            const inventory = el('p', null, 'stock-note');
+            inventory.append(link('GIE 지하 가스저장', context.storage.url),
+                ` · ${fmt(storage.fill_pct, '%')} / ${fmt(storage.twh, ' TWh')} · ${context.storage.published} 공개 화면`);
+            signals.push(inventory);
+        }
+        for (const factor of context.factors.filter(item => !item.regions || item.regions.includes(region))) {
+            const item = el('p', null, 'stock-note');
+            item.append(link(factor.title, factor.url), ` · ${factor.text}`);
+            signals.push(item);
+        }
+        panel.append(details('공급망 확인 사항', note(`${context.checked_at} 확인`), ...signals));
+    }
+    panel.open = true;
+    return panel;
+}
+
 const burnMethods = {
     seasonal: '최근 3년 동월', last_year: '전년 동월', short_last_year: '전년 동월 참고치', recent_regime: '설비 변경 이후 실적 기준', recent_change: '최근 12개월 소비 변화', air: '계절 기온예보 반영',
 };
@@ -800,7 +891,10 @@ export function mountThermalPower(panel, payload, burn = null, dispatch = null) 
         const partialPower = market.forecast_fuels?.length === 1;
         const missingFuel = market.forecast_fuels?.includes('gas') ? '석탄' : '가스';
         const dispatchStress = dispatchPanel(dispatch, marketCode, payload.efficiency);
+        const supply = supplyForecast(market, marketCode, payload.efficiency, payload.supply_context,
+            dispatch?.markets?.[marketCode]?.installed_capacity);
         content.replaceChildren(el('h4', `${market.label} · 월별 발전 전망`, 'section-title'),
+            ...(supply ? [supply] : []),
             ...(reported ? [reported] : []), ...(reference ? [reference] : []),
             note(`전국 발전량 모형 · 공통 월 실적 ${market.history_from}~${market.latest.period} · ${market.history_months}개월 · 모형에 사용한 실적은 ${market.train_through}까지`),
             ...(partialPower ? [note(`${missingFuel} 발전량은 월별 실적이 부족해 전망을 표시하지 않습니다.`)] : []),
