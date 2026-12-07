@@ -128,9 +128,11 @@ def jodi_monthly(path, regions=REGIONS):
     return result
 
 
-def ember_power(path, regions=REGIONS, period_field="Date"):
+def ember_power(path, regions=REGIONS, period_field="Date", include_mix=False):
     result = {code: {} for code in regions}
     names = {"Coal": "coal", "Total generation": "total", "Gas": "gas"}
+    if include_mix:
+        names.update({"Renewables": "renewables", "Nuclear": "nuclear"})
     with path.open(encoding="utf-8-sig", newline="") as stream:
         for row in csv.DictReader(stream):
             code = "EU27" if row["Area"] == "EU" else row["ISO 3 code"]

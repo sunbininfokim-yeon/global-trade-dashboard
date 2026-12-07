@@ -11,6 +11,7 @@ import numpy as np
 
 from balance_sources import EMBER_CSV, TWH_TO_PJ, ember_power, refresh_file
 from build import write_atomic
+from mix_transition import transition_data
 from sources import month_index, month_name
 
 MARKETS = {
@@ -274,6 +275,13 @@ def build_power_outlook(power, annual, as_of):
         else:
             latest_total = max((period for period in series.get("total", {}) if period < issue), default=None)
             eu_members[code] = {"label": label, "reason": reason, "latest_total": latest_total}
+    for code, market in {**markets, **eu_members}.items():
+        if market.get("forecast_fuels", list(FUELS)) != list(FUELS):
+            continue
+        if "months" in market:
+            mix = transition_data(power[code], market, issue, code, shift, TWH_TO_PJ)
+            if mix:
+                market["transition"] = mix
     return {
         "schema_version": "thermal_power_outlook_v1", "as_of": as_of, "periods": periods,
         "source": {"label": "Ember 월별 발전량", "url": EMBER_PAGE},
@@ -291,7 +299,7 @@ def main():
     args = parser.parse_args()
     path = refresh_file(args.cache, "ember", EMBER_CSV)
     yearly = refresh_file(args.cache, "ember_yearly", EMBER_YEARLY)
-    data = build_power_outlook(ember_power(path, MARKETS.keys() | EU_MEMBERS.keys()),
+    data = build_power_outlook(ember_power(path, MARKETS.keys() | EU_MEMBERS.keys(), include_mix=True),
                                ember_power(yearly, MARKETS, "Year"), str(args.as_of))
     write_atomic(args.output, data)
     print("published:", ", ".join(data["markets"]))

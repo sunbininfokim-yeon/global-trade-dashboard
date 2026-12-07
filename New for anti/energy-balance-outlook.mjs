@@ -100,6 +100,7 @@ function controls(specs, render, saved = null) {
         input.style.cssText = 'width:100%;box-sizing:border-box';
         if (value != null || saved?.[key] != null) input.value = saved?.[key] ?? value;
         const label = el('label', title);
+        label.dataset.field = key;
         label.style.cssText = 'flex:1 1 138px;max-width:220px';
         label.append(input);
         grid.append(label);
@@ -376,6 +377,148 @@ function fuelSwitch(rows, efficiency) {
         }));
 }
 
+const mixLabels = {coal: '석탄', gas: '천연가스', renewables: '재생에너지', nuclear: '원전', other: '기타'};
+const mixFuels = Object.keys(mixLabels);
+
+function mixAllocation(switches, source, blocked = new Set()) {
+    const weights = switches[source]?.weights || {};
+    const eligible = Object.entries(weights).filter(([key, value]) => key !== source && !blocked.has(key) && value > 0);
+    const sum = eligible.reduce((total, [, value]) => total + value, 0);
+    return Object.fromEntries(eligible.map(([key, value]) => [key, value / sum]));
+}
+
+export function projectPowerMix(base, switches, policies, options) {
+    const {year, source, destination, shift, growth, adjustments} = options;
+    if (!Number.isInteger(year) || !Number.isFinite(growth) || growth <= -100 ||
+        (!adjustments && (!Number.isFinite(shift) || shift < 0))) {
+        return {error: '정책 연도, 총발전 증감률, 이동할 비중을 확인하세요.'};
+    }
+    const blocked = new Set(policies.filter(policy => policy.fuel &&
+        (policy.from_year != null ? year >= policy.from_year : year < policy.before_year)).map(policy => policy.fuel));
+    const mix = Object.fromEntries(mixFuels.map(fuel => [fuel, base[fuel] * (1 + growth / 100)]));
+    const total = Object.values(mix).reduce((sum, value) => sum + value, 0);
+    if (!Number.isFinite(total) || total <= 0) return {error: '총발전량을 확인하세요.'};
+    const forced = {};
+    for (const fuel of blocked) {
+        if (mix[fuel] <= 1e-8) continue;
+        const rates = mixAllocation(switches, fuel, blocked);
+        if (!Object.keys(rates).length) return {error: `${mixLabels[fuel]} 제한량을 배분할 관측 자료가 부족합니다.`};
+        forced[fuel] = {amount: mix[fuel], rates};
+        mix[fuel] = 0;
+        for (const [key, ratio] of Object.entries(rates)) mix[key] += forced[fuel].amount * ratio;
+    }
+    if (adjustments) {
+        const changes = mixFuels.slice(0, -1).map(fuel => adjustments[fuel]);
+        if (!changes.every(Number.isFinite)) return {error: '네 전원의 비중 증감을 입력하세요.'};
+        changes.push(-changes.reduce((sum, change) => sum + change, 0));
+        for (const [index, fuel] of mixFuels.entries()) {
+            const value = mix[fuel] + total * changes[index] / 100;
+            if (value < -1e-8) return {error: `${mixLabels[fuel]} 비중이 0%보다 작습니다.`};
+            if (blocked.has(fuel) && value > 1e-8) return {error: `${mixLabels[fuel]}은 선택 연도에 늘릴 수 없습니다.`};
+            mix[fuel] = Math.max(0, value);
+        }
+        return {mix, total, allocation: {}, forced, blocked};
+    }
+    const allocation = destination === 'observed' ? mixAllocation(switches, source, blocked)
+        : destination !== source && !blocked.has(destination) ? {[destination]: 1} : {};
+    const shifted = total * shift / 100;
+    if (shifted > mix[source] + 1e-8) {
+        return {error: `${mixLabels[source]}에서 이동할 수 있는 비중은 ${fmt(100 * mix[source] / total, '%p')}입니다.`};
+    }
+    if (shift && !Object.keys(allocation).length) return {error: '선택한 전환에 적용할 수 있는 도착 전원이 없습니다.'};
+    mix[source] = Math.max(0, mix[source] - shifted);
+    for (const [fuel, ratio] of Object.entries(allocation)) mix[fuel] += shifted * ratio;
+    return {mix, total, allocation, forced, blocked};
+}
+
+function transitionPanel(transition, efficiency) {
+    const {months, switches, policies} = transition;
+    const [periodLabel, period] = select('전망 기간', [['winter', '3개월 합계'], ['next', months[1].period]], 'winter');
+    const [sourceLabel, source] = select('줄일 전원', Object.entries(mixLabels), 'coal');
+    const [targetLabel, target] = select('늘릴 전원', [['observed', '관측 비율로 배분'], ...Object.entries(mixLabels)], 'observed');
+    const [modeLabel, mode] = select('조정 방식', [['transfer', '전원 간 이동'], ['direct', '여러 전원 동시 조정']], 'transfer');
+    const options = el('div');
+    options.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-block:8px';
+    options.append(periodLabel, modeLabel, sourceLabel, targetLabel);
+    const result = el('div');
+    const rules = policies.length ? details('정책과 설비 기준', table(['정책·설비 근거', '모형 반영'], policies.map(policy => {
+        const summary = el('span');
+        summary.append(link(policy.label, policy.url), ` · ${policy.kind}`);
+        return [summary, policy.fuel ? '시나리오에 적용' : '계획·목표 참고'];
+    }))) : note('연도별로 적용할 정책·설비 조건은 확인된 자료가 있는 시장에서 제공합니다.');
+    const history = Object.keys(switches).length ? details('관측된 전원 간 전환 비율',
+        note(`Ember 월별 실적 ${transition.history_through}까지. 최근 60개 관측월에서 전년 동월 대비 비중이 줄어든 전원의 감소분을 같은 달 증가한 전원에 비례 배분했습니다. 12개 월 이상 관측된 경우만 표시합니다.`),
+        table(['감소 전원', '관측 월', ...Object.values(mixLabels)], mixFuels.filter(fuel => switches[fuel]).map(fuel => {
+            const ratios = mixAllocation(switches, fuel);
+            return [mixLabels[fuel], `${switches[fuel].samples}개월`, ...mixFuels.map(dest =>
+                dest === fuel ? '—' : fmt((ratios[dest] || 0) * 100, '%'))];
+        }))) : note('관측 전환 비율 산출에 필요한 표본이 부족합니다.');
+    let values;
+    const change = (previous, next, unit) => `${fmt(previous, unit)} → ${fmt(next, unit)} (${signed.format(next - previous)}${unit})`;
+    const ratiosText = rates => Object.entries(rates).map(([fuel, fraction]) => `${mixLabels[fuel]} ${fmt(100 * fraction, '%')}`).join(' · ');
+    function repaint() {
+        if (!values) return '';
+        const usage = period.value === 'next' ? [months[1]] : months;
+        const base = Object.fromEntries(mixFuels.map(fuel => [fuel, usage.reduce((sum, row) => sum + row.twh[fuel], 0)]));
+        const baseline = Object.values(base).reduce((sum, value) => sum + value, 0);
+        const adjustments = mode.value === 'direct' ? Object.fromEntries(mixFuels.slice(0, -1).map(fuel => [fuel, values[fuel]])) : null;
+        const projection = projectPowerMix(base, switches, policies,
+            {...values, source: source.value, destination: target.value, adjustments});
+        if (projection.error) {
+            result.replaceChildren();
+            return projection.error;
+        }
+        const {mix, total, forced, allocation, blocked} = projection;
+        const demand = ['coal', 'gas'].map(fuel => {
+            const coefficient = 3.6 / efficiency[fuel];
+            return [`${mixLabels[fuel]} 투입 열량`, change(base[fuel] * coefficient, mix[fuel] * coefficient, ' PJ')];
+        });
+        if (Number.isFinite(values.coalNcv)) {
+            const factor = 3.6 / efficiency.coal * 100 / values.coalNcv;
+            demand.push(['석탄 환산량', change(base.coal * factor, mix.coal * factor, '만 톤')]);
+        }
+        if (Number.isFinite(values.lngShare)) {
+            const factor = 3.6 / efficiency.gas * values.lngShare / 49.2;
+            demand.push(['LNG 환산량', change(base.gas * factor, mix.gas * factor, '만 톤')]);
+        }
+        result.replaceChildren(
+            table(['전원', '기준 → 시나리오 발전량', '기준 비중', '시나리오 비중'], [
+                ...mixFuels.map(fuel => [mixLabels[fuel], change(base[fuel], mix[fuel], ' TWh'),
+                    fmt(base[fuel] / baseline * 100, '%'), fmt(mix[fuel] / total * 100, '%')]),
+                ['총발전', change(baseline, total, ' TWh'), '100%', '100%'],
+            ]),
+            table(['발전연료 수요', '기준 → 시나리오'], demand));
+        const notes = Object.entries(forced).map(([fuel, {amount, rates}]) =>
+            `${mixLabels[fuel]} 제한분 ${fmt(amount, ' TWh')} 재배분 (${ratiosText(rates)})`);
+        if (blocked.size) notes.push(`선택 연도의 제외 전원 ${[...blocked].map(fuel => mixLabels[fuel]).join(', ')}`);
+        if (!adjustments && values.shift) notes.push(`이동 비율 ${ratiosText(allocation)}`);
+        return notes.join(' · ');
+    }
+    const inputs = controls([
+        ['year', '정책 적용 연도', Number(months[0].period.slice(0, 4)), 2050, Number(months[1].period.slice(0, 4))],
+        ['shift', '줄일 발전 비중 (%p)', 0, 100, 0],
+        ...mixFuels.slice(0, -1).map(fuel => [fuel, `${mixLabels[fuel]} 비중 증감 (%p)`, -100, 100, 0]),
+        ['growth', '총발전량 증감 (%)', -99, null, 0],
+        ['coalNcv', '석탄 저위발열량 (GJ/톤)', 0.01, null],
+        ['lngShare', '가스 투입 중 LNG 비중 (%)', 0, 100],
+    ], input => { values = input; return repaint(); });
+    const directNote = note('네 전원의 비중 변동 합계만큼 기타 전원 비중에서 조정합니다.');
+    function syncMode() {
+        const direct = mode.value === 'direct';
+        sourceLabel.hidden = targetLabel.hidden = direct;
+        for (const field of mixFuels.slice(0, -1)) inputs[0].querySelector(`[data-field="${field}"]`).hidden = !direct;
+        inputs[0].querySelector('[data-field="shift"]').hidden = direct;
+        directNote.hidden = !direct;
+    }
+    options.addEventListener('change', () => { syncMode(); inputs[1].textContent = repaint(); });
+    syncMode();
+    return details('전원 비중과 발전연료 수요',
+        note('기존 석탄·가스 전망에 최근 동월 실적의 재생·원전·기타 구성을 결합합니다. 정책 연도 선택 시 같은 규모의 기준 전망에 해당 연도 조건을 적용합니다.'),
+        options, directNote, ...inputs, result,
+        note(`발전효율 석탄 ${efficiency.coal * 100}%, 가스 ${efficiency.gas * 100}% 적용. LNG 환산에는 사용자가 입력한 공급 비중과 49.2 GJ/톤을 사용합니다. 관측 비율은 동시 변화의 배분값이며 시간대별 급전·설비용량은 별도 검증이 필요합니다.`),
+        rules, history);
+}
+
 const burnMethods = {
     seasonal: '최근 3년 동월', last_year: '전년 동월', short_last_year: '전년 동월 참고치', recent_regime: '설비 변경 이후 실적 기준', recent_change: '최근 12개월 소비 변화', air: '계절 기온예보 반영',
 };
@@ -600,6 +743,7 @@ export function mountThermalPower(panel, payload, burn = null) {
             ...(partialPower ? [note(`${missingFuel} 발전량은 월별 실적이 부족해 전망을 표시하지 않습니다.`)] : []),
             fuelTable(market.months),
             ...(yoyPower ? [yoyPower] : []),
+            ...(market.transition ? [transitionPanel(market.transition, payload.efficiency)] : []),
             note(partialPower ? '가스 투입은 모든 공급원의 발전용 천연가스입니다.'
                 : '가스 투입은 모든 공급원의 발전용 천연가스입니다. LNG 환산은 아래에 실제 LNG 공급 비중을 입력해 계산합니다.'),
             details('순차 재현 검증과 발전량 범위',

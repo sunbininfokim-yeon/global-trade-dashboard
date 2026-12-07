@@ -1,7 +1,8 @@
 import json
 import unittest
 
-from thermal_power import EU_MEMBERS, MARKETS, OUTPUT, TWH_TO_PJ, candidates, forecast, market_outlook
+from mix_transition import mix_history, observed_switches
+from thermal_power import EU_MEMBERS, MARKETS, OUTPUT, TWH_TO_PJ, candidates, forecast, market_outlook, shift
 
 
 class ThermalPowerTest(unittest.TestCase):
@@ -26,6 +27,22 @@ class ThermalPowerTest(unittest.TestCase):
         self.assertTrue(all("gas" in row and "coal" not in row for row in market["months"]))
         self.assertAlmostEqual(market["months"][0]["gas"]["generation_twh"], 30 / TWH_TO_PJ)
 
+    def test_observed_switch_uses_mix_change_after_scaling_total(self):
+        history = {}
+        for month in range(1, 13):
+            history[f"2024-{month:02}"] = (40, 20, 20, 10, 10)
+            history[f"2025-{month:02}"] = (60, 45, 55, 20, 20)
+        result = observed_switches(history, shift)
+        self.assertEqual(result["coal"]["samples"], 12)
+        self.assertEqual(result["coal"]["weights"], {"coal": 0, "gas": 60, "renewables": 180, "nuclear": 0, "other": 0})
+
+    def test_mix_keeps_missing_nuclear_distinct_from_confirmed_non_operation(self):
+        period = "2025-01"
+        source = {fuel: {period: value} for fuel, value in (("total", 100), ("coal", 30),
+                                                           ("gas", 20), ("renewables", 30))}
+        self.assertEqual(mix_history(source, "2025-02", "FRA", 1), {})
+        self.assertEqual(mix_history(source, "2025-02", "POL", 1)[period], (30, 20, 30, 0, 20))
+
     def test_published_markets_have_matching_periods_and_units(self):
         payload = json.loads(OUTPUT.read_text(encoding="utf-8"))
         monthly, annual, unavailable = (payload[key] for key in ("markets", "annual_markets", "unavailable"))
@@ -47,6 +64,14 @@ class ThermalPowerTest(unittest.TestCase):
                 for fuel in fuels:
                     if "previous_year_twh" in row[fuel]:
                         self.assertGreaterEqual(row[fuel]["previous_year_twh"], 0)
+        for code in ("EU27", "KOR", "DEU", "POL", "FRA", "NLD"):
+            market = (monthly | members)[code]
+            self.assertTrue(market["transition"]["policies"])
+            for mix, baseline in zip(market["transition"]["months"], market["months"]):
+                self.assertEqual(mix["period"], baseline["period"])
+                self.assertAlmostEqual(sum(mix["twh"].values()), baseline["generation_twh"])
+                for fuel in ("coal", "gas"):
+                    self.assertEqual(mix["twh"][fuel], baseline[fuel]["generation_twh"])
         for row in [row for country in (*monthly.values(), *modeled) for row in country["months"]] + list(annual.values()):
             fuels = [fuel for fuel in ("coal", "gas") if fuel in row]
             self.assertLessEqual(sum(row[fuel]["generation_twh"] for fuel in fuels), row["generation_twh"] + 1e-8)
