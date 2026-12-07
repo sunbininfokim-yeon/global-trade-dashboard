@@ -10,6 +10,7 @@ const sectors = [
 ];
 const [robots, energy, metals] = sectors;
 const validation = read('direction_validation_v1.json');
+const disclosures = read('disclosure_reactions_v1.json');
 const bands = [[1, 5], [6, 10], [11, 20], [21, 40], [41, 60], [61, 120], [121, 180]];
 const keys = bands.map((band) => band.join('-'));
 
@@ -59,7 +60,8 @@ test('portfolio routes use disclosed relationships and preserve counterparty rol
   assert.equal(packing.anchor_codes[0], '005490');
   assert.equal(packing.actual_buyer_id, 'posco');
   assert.ok(robots.other_relationships.some((relation) => relation.from_id === 'anonymous_robot_oem'));
-  assert.ok(robots.cards.every((card) => !['277810', '090360', '389500'].includes(card.candidate_code)));
+  assert.ok(robots.cards.every((card) => !['277810', '090360'].includes(card.candidate_code)));
+  assert.deepEqual(robots.cards.filter((card) => card.candidate_code === '389500').map((card) => card.id), ['keyang_sbb']);
   for (const card of energy.cards.filter((card) => card.candidate_code === '014620')) {
     assert.equal(card.program_id, 'industrial_fittings');
   }
@@ -127,4 +129,71 @@ test('direction checks retain baseline, up/down recall and unavailable periods',
       }
     }
   }
+});
+
+test('MobED links the platform chain while retaining the two real contract counterparties', () => {
+  const module = robots.cards.find(({ id }) => id === 'transys_keyang');
+  const component = robots.cards.find(({ id }) => id === 'keyang_sbb');
+  assert.deepEqual(module.anchor_codes, ['005380']);
+  assert.equal(module.actual_buyer_id, 'hyundai_transys');
+  assert.equal(module.via_entity_id, 'hyundai_transys');
+  assert.equal(module.candidate_code, '012200');
+  assert.deepEqual(component.anchor_codes, ['012200']);
+  assert.equal(component.actual_buyer_id, '012200');
+  assert.equal(component.candidate_code, '389500');
+  assert.equal(module.candidate_tier, component.source_tier);
+  assert.equal(module.program_id, component.program_id);
+  const amr = robots.cards.find(({ candidate_code }) => candidate_code === '117730');
+  assert.deepEqual(amr.anchor_codes, ['034730']);
+  assert.equal(amr.actual_buyer_id, '034730');
+  assert.ok(robots.other_relationships.some(({ to_id, type }) => to_id === 'sk_on' && type === 'end_user'));
+});
+
+test('disclosures respect the close, keep missing future windows null and tie to listed benchmarks', () => {
+  assert.equal(disclosures.as_of, validation.as_of);
+  assert.equal(new Set(disclosures.events.map((row) => row.id)).size, disclosures.events.length);
+  const names = Object.assign({}, ...sectors.map((sector) => sector.companies));
+  for (const event of disclosures.events) {
+    assert.ok(event.start_close < event.first_observed_close);
+    if (event.publication_phase === 'pre_close') {
+      assert.equal(event.first_observed_close, event.publication_date_kst);
+      assert.equal(event.announcement_sessions, 1);
+    } else if (event.publication_phase === 'post_close') {
+      assert.equal(event.start_close, event.publication_date_kst);
+      assert.ok(event.first_observed_close > event.publication_date_kst);
+    } else {
+      assert.equal(event.announcement_sessions, 2);
+      assert.equal(event.verified_publication_time_kst, null);
+    }
+    for (const [code, reaction] of Object.entries(event.reactions)) {
+      assert.equal(reaction.benchmark, names[code].market);
+      for (const window of Object.values(reaction.windows).filter(Boolean)) {
+        assert.ok(window.end_date >= event.first_observed_close && window.end_date <= disclosures.as_of);
+        assert.ok(Math.abs(window.stock_pct - window.benchmark_pct - window.stock_minus_benchmark_pp) < .00016);
+      }
+    }
+  }
+  const latest = disclosures.events.find(({ id }) => id === 'shaheen_completion');
+  assert.equal(latest.reactions['010950'].windows['10'], null);
+  assert.equal(latest.reactions['010950'].windows['20'], null);
+});
+
+test('selected lag keeps exact non-overlapping outcome counts and reports small phases as unavailable', () => {
+  const records = validation.records.filter((row) => row.selected_lag_overlap);
+  assert.ok(records.length > 15);
+  for (const row of records) {
+    const [lo, hi] = row.selected_lag;
+    const info = row.selected_lag_overlap;
+    assert.equal(info.outcome_width_sessions, hi - lo + 1);
+    assert.ok(info.max_disjoint_outcome_windows >= info.phase_n_range[1]);
+    assert.ok(info.max_disjoint_outcome_windows <= info.forecast_n);
+    assert.ok(info.qualified_phases <= info.outcome_width_sessions);
+    assert.ok(info.positive_brier_gain_phases <= info.qualified_phases);
+    assert.ok(info.positive_balanced_hit_gain_phases <= info.qualified_phases);
+    assert.equal(info.brier_gain_range !== null, info.qualified_phases > 0);
+    const selected = row.details.find((r) => r.lag.join('-') === row.selected_lag.join('-'));
+    if (selected.later) assert.equal(info.forecast_n, selected.later.n);
+  }
+  const packing = records.find((row) => row.id === 'posco_mtech');
+  assert.ok(packing.selected_lag_overlap.max_disjoint_outcome_windows <= 10);
 });
