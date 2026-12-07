@@ -33,13 +33,16 @@ test('editorial entries point to published results or an official profile and ci
 
 test('the editorial list renders source phases and only links an existing election for eligible people', () => {
     const html = midtermEditorialHtml(watch, governors);
-    assert.match(html, /주목 지역구 12곳/);
+    assert.match(html, /주목 지역구 15곳/);
     assert.match(html, /주목 의원·당선인 10명/);
     assert.match(html, /주목 연방상원 선거 12곳/);
     assert.match(html, /주목 주지사 선거 11곳/);
     assert.match(html, /data-midterm-media-filter="state"/);
     assert.match(html, /data-midterm-media-filter="group"/);
     assert.match(html, /data-midterm-focus="USA:GA:governor"/);
+    for (const district of ['07','08','10']) {
+        assert.ok(html.includes(`data-midterm-focus="USA:PA:house:${district}"`));
+    }
     for (const phase of ['선거 전 평가', '선거 후 보도·분석', '공식 발표']) assert.ok(html.includes(phase));
     assert.match(html, /data-midterm-focus="USA:LA:house:06"/);
     assert.match(html, /data-midterm-focus="USA:TX:senate"/);

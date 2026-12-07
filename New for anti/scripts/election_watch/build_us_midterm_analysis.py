@@ -37,6 +37,10 @@ RESULT_ALIASES = {
     'USA:KY:house:02': ('Steven Brett "Brett" Guthrie', 'S. Guthrie'),
     'USA:PA:house:04': ('Madeleine Dean Cunnane', 'Madeleine Dean'),
 }
+# The Clerk uses Robert, while the member's own office uses Rob.
+# https://clerk.house.gov/members/B001327
+# https://bresnahan.house.gov/about/biography
+INCUMBENT_ALIASES = {('B001327', 'USA:PA:house:08'): 'Rob Bresnahan'}
 UNCONTESTED = {
     'USA:FL:house:10': 'https://dos.elections.myflorida.com/candidates/CanList.asp?elecid=20261103-GEN&status=All',
 }
@@ -295,16 +299,22 @@ def candidate_finance(result, race, roster, display_alias=None, stage='G2026'):
     }
 
 
+def match_incumbent(rows, incumbent, race_id):
+    alias = INCUMBENT_ALIASES.get((incumbent['id'], race_id))
+    return match_person(rows, incumbent['name'], incumbent['party']) or (
+        alias and match_person(rows, alias, incumbent['party']))
+
+
 def faction_results(incumbents, office, races, groups):
     by_id = {}
+    contests = [r for r in races if r['office'] == office and r['status'] == 'called']
+    runoffs = [r for r in races if r['office'] == office and r['status'] == 'runoff']
     for incumbent in incumbents:
-        contests = [r for r in races if r['office'] == office and r['status'] == 'called']
-        winner = any(match_person([r['winner']], incumbent['name'], incumbent['party'])
-                     or (r['_winner_alias'] and match_person([r['_winner_alias']], incumbent['name'], incumbent['party']))
+        winner = any(match_incumbent([r['winner']], incumbent, r['race_id'])
+                     or (r['_winner_alias'] and match_incumbent([r['_winner_alias']], incumbent, r['race_id']))
                      for r in contests)
-        on_ballot = any(match_person(r['_ballot'], incumbent['name'], incumbent['party']) for r in contests)
-        pending = any(match_person(r['candidates'], incumbent['name'], incumbent['party'])
-                      for r in races if r['office'] == office and r['status'] == 'runoff')
+        on_ballot = any(match_incumbent(r['_ballot'], incumbent, r['race_id']) for r in contests)
+        pending = any(match_incumbent(r['candidates'], incumbent, r['race_id']) for r in runoffs)
         outcome = 'won' if winner else 'lost' if on_ballot else 'pending' if pending else 'ballot_unconfirmed'
         by_id[incumbent['id']] = {'name': incumbent['name'], 'outcome': outcome}
     output = []

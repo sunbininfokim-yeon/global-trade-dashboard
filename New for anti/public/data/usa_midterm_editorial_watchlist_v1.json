@@ -1,7 +1,7 @@
 {
   "schema": "usa_midterm_editorial_watchlist_v1",
   "cycle": 2026,
-  "reviewed_on": "2026-12-06",
+  "reviewed_on": "2026-12-07",
   "sources": {
     "cook_final_house": {
       "publisher": "Cook Political Report",
@@ -239,7 +239,7 @@
       "url": "https://rollcall.com/2026/11/03/key-midterm-election-results/",
       "published_on": "2026-11-03",
       "kind": "post",
-      "label_ko": "상원 주목 선거의 결과"
+      "label_ko": "주요 상·하원 선거 결과"
     },
     "rollcall_senate_flips": {
       "publisher": "Roll Call",
@@ -366,6 +366,34 @@
       "published_on": "2026-11-06",
       "kind": "post",
       "label_ko": "위스콘신 주지사 당선인 인터뷰"
+    },
+    "spotlight_pa_house": {
+      "publisher": "Spotlight PA",
+      "url": "https://www.spotlightpa.org/news/2026/11/pennsylvania-election-day-live-updates-results/",
+      "published_on": "2026-11-03",
+      "kind": "post",
+      "label_ko": "펜실베이니아 하원 7·8·10구 정당 교체"
+    },
+    "wvia_pennsylvania_08": {
+      "publisher": "WVIA",
+      "url": "https://www.wvia.org/news/local/2026-11-03/cnn-other-networks-project-cognetti-to-beat-bresnahan-in-8th-congressional-district-race",
+      "published_on": "2026-11-03",
+      "kind": "post",
+      "label_ko": "스크랜턴 시장 코그네티의 하원 당선"
+    },
+    "wvia_pennsylvania_08_data_centers": {
+      "publisher": "WVIA",
+      "url": "https://www.wvia.org/news/local/2026-10-31/controversy-over-data-centers-bleeds-into-hotly-contested-nepa-congressional-campaign",
+      "published_on": "2026-10-31",
+      "kind": "pre",
+      "label_ko": "펜실베이니아 북동부 데이터센터 쟁점"
+    },
+    "witf_pennsylvania_10": {
+      "publisher": "WITF",
+      "url": "https://www.witf.org/2026/11/03/janelle-stelson-wins-flipping-pa-10-democratic/",
+      "published_on": "2026-11-03",
+      "kind": "post",
+      "label_ko": "2024년 재대결과 스콧 페리의 패배"
     }
   },
   "districts": [
@@ -423,6 +451,33 @@
       "reason_ko": "Cook의 Toss-Up 지역에서 밥 하비가 공화당 5선 현직 브라이언 피츠패트릭을 꺾었습니다.",
       "source_ids": [
         "whyy_pennsylvania",
+        "cook_final_house"
+      ]
+    },
+    {
+      "race_id": "USA:PA:house:07",
+      "reason_ko": "레하이밸리에서 소방관 노조 대표 출신 밥 브룩스가 공화당 현직 라이언 매켄지를 꺾었습니다.",
+      "source_ids": [
+        "rollcall_senate_results",
+        "spotlight_pa_house",
+        "cook_final_house"
+      ]
+    },
+    {
+      "race_id": "USA:PA:house:08",
+      "reason_ko": "스크랜턴 시장 페이지 코그네티가 공화당 현직 롭 브레스너핸을 이겼습니다. WVIA는 선거 전 데이터센터 개발이 이 지역 선거의 쟁점이 된 과정을 보도했습니다.",
+      "source_ids": [
+        "wvia_pennsylvania_08",
+        "wvia_pennsylvania_08_data_centers",
+        "cook_final_house"
+      ]
+    },
+    {
+      "race_id": "USA:PA:house:10",
+      "reason_ko": "저넬 스텔슨이 2024년에 맞붙었던 스콧 페리를 재대결에서 꺾었습니다. 페리는 하원 프리덤 코커스 전 의장입니다.",
+      "source_ids": [
+        "witf_pennsylvania_10",
+        "rollcall_senate_results",
         "cook_final_house"
       ]
     },

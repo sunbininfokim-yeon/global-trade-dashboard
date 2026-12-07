@@ -72,3 +72,15 @@ test('an unchanged Republican call accepts REP from the source and GOP from the 
     assert.doesNotMatch(markup, /재집계 필요/);
     assert.match(panel, /순증감/);
 });
+
+test('the Pennsylvania caucus results recognize the official PA-08 incumbent by either name', () => {
+    const district = find('PA', '08');
+    assert.equal(district.prior.id, 'B001327');
+    assert.equal(district.candidates[1].name, 'Rob Bresnahan');
+    const groups = analysis.states.PA.factions.house.filter((group) =>
+        group.outcomes.some((row) => row.name === district.prior.name));
+    assert.ok(groups.length > 0);
+    for (const group of groups) {
+        assert.equal(group.outcomes.find((row) => row.name === district.prior.name).outcome, 'lost');
+    }
+});
