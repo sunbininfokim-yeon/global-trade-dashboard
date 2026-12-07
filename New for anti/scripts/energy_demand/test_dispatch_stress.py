@@ -3,6 +3,7 @@ import unittest
 from datetime import date, datetime, timedelta, timezone
 
 from dispatch_stress import complete_winters, edf_events, hourly_power, outage_hours, power_rows, rte_series, year_comparison
+from winter_weather import temperature_validation
 
 
 class DispatchStressTest(unittest.TestCase):
@@ -53,6 +54,16 @@ class DispatchStressTest(unittest.TestCase):
         self.assertEqual(scores["coal"]["tested_winters"], 3)
         self.assertEqual(scores["coal"]["applied_delta_gw"], 2)
         self.assertIsNone(scores["gas"]["applied_delta_gw"])
+
+    def test_issued_temperature_only_changes_outlook_after_prospective_validation(self):
+        january = [f"{year}-01" for year in range(2015, 2028)]
+        temperatures = {period: index % 5 - 2 for index, period in enumerate(january)}
+        actual = {period: 20 - 2 * temperatures[period] for period in january[:-1]}
+        result = temperature_validation(actual, temperatures, january[-1])
+        self.assertGreaterEqual(result["test_years"], 5)
+        self.assertLess(result["weather_mae_twh"], result["baseline_mae_twh"])
+        self.assertAlmostEqual(result["generation_twh"], 20, delta=.3)
+        self.assertIsNone(temperature_validation(actual, temperatures, january[5])["generation_twh"])
 
 
 if __name__ == "__main__":

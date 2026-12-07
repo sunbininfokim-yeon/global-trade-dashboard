@@ -531,6 +531,44 @@ export function stressFuelDelta(deltaGw, hours, efficiency) {
         ? deltaGw * hours / 1000 * 3.6 / efficiency : null;
 }
 
+function monthlyWeatherPanel(data, month, efficiency, source) {
+    if (!data?.monthly_weather || data.monthly_weather.period !== month?.period) return null;
+    const signal = data.monthly_weather;
+    const fuels = ['coal', 'gas'];
+    const result = el('div');
+    const scenario = details(`${signal.period} 한파·저풍력 발전연료 시나리오`);
+    if (Number.isFinite(signal.air_c)) {
+        const dated = note(`${signal.released} 발행 · 1월 평균 기온 편차 ${difference(signal.air_c, '°C')} · `);
+        if (source) dated.append(link(source.label, source.url));
+        scenario.append(dated);
+    }
+    scenario.append(table(['연료', '순차 검증', '전년 동월 MAE', '기온 반영 MAE', '기온 반영 발전량'], fuels.map(fuel => {
+        const checked = signal.fuels[fuel];
+        return [mixLabels[fuel], fmt(checked.test_years, '회'), fmt(checked.baseline_mae_twh, ' TWh'),
+            fmt(checked.weather_mae_twh, ' TWh'), Number.isFinite(checked.generation_twh)
+                ? fmt(checked.generation_twh, ' TWh') : '검증 보류'];
+    })), ...controls([['hours', '한파 지속 시간 (시간)', 1, 744, 72]], ({hours}) => {
+        result.replaceChildren();
+        if (!Number.isFinite(hours)) return '조건 지속 시간을 입력하세요.';
+        const cases = [
+            ['기준 전망', null], ['한파', data.cold_validation], ['한파·저풍력', data.fuel_validation],
+        ];
+        const rows = cases.map(([label, validation]) => [label, ...fuels.flatMap(fuel => {
+            const baseline = month[fuel]?.generation_twh;
+            const hourly = validation ? validation[fuel].applied_delta_gw : 0;
+            if (!Number.isFinite(hourly) || !Number.isFinite(baseline)) return ['검증 보류', '검증 보류'];
+            const generation = Math.max(0, baseline + hourly * hours / 1000);
+            const fuelPJ = generation * 3.6 / efficiency[fuel];
+            return [`${fmt(generation, ' TWh')} (${difference(generation - baseline, ' TWh')})`,
+                `${fmt(fuelPJ, ' PJ')} (${difference(fuelPJ - baseline * 3.6 / efficiency[fuel], ' PJ')})`];
+        })]);
+        result.append(table(['조건', '석탄 발전', '석탄 투입', '가스 발전', '가스 투입'], rows));
+        return '';
+    }), result,
+    note('시간대별 실측으로 검증된 변화만 입력한 시간 동안 적용합니다. 한파와 한파·저풍력은 각각 기준 전망과 비교합니다.'));
+    return scenario;
+}
+
 function dispatchPanel(dataset, region, efficiency) {
     const market = dataset?.markets?.[region];
     if (!market?.winters?.length) return null;
@@ -1080,12 +1118,15 @@ export function mountThermalPower(panel, payload, burn = null, dispatch = null, 
         const partialPower = market.forecast_fuels?.length === 1;
         const missingFuel = market.forecast_fuels?.includes('gas') ? '석탄' : '가스';
         const dispatchStress = dispatchPanel(dispatch, marketCode, payload.efficiency);
+        const winterWeather = monthlyWeatherPanel(dispatch?.markets?.[marketCode], market.months[1],
+            payload.efficiency, dispatch?.sources?.forecast);
         const supply = supplyForecast(market, marketCode, payload.efficiency, payload.supply_context,
             dispatch?.markets?.[marketCode]?.installed_capacity, burn, europeActive);
         content.replaceChildren(el('h4', `${market.label} · 월별 발전 전망`, 'section-title'),
             ...(coalProcurement ? [coalProcurement] : []),
             ...(supply ? [supply] : []),
             ...(flows ? [flows] : []),
+            ...(winterWeather ? [winterWeather] : []),
             ...(reported ? [reported] : []), ...(reference ? [reference] : []),
             note(`전국 발전량 모형 · 공통 월 실적 ${market.history_from}~${market.latest.period} · ${market.history_months}개월 · 모형에 사용한 실적은 ${market.train_through}까지`),
             ...(partialPower ? [note(`${missingFuel} 발전량은 월별 실적이 부족해 전망을 표시하지 않습니다.`)] : []),

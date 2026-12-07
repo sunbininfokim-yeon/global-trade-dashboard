@@ -15,8 +15,10 @@ from zoneinfo import ZoneInfo
 import numpy as np
 from requests import HTTPError
 
-from balance_sources import refresh_file
+from balance_sources import EMBER_CSV, ember_power, refresh_file
 from build import write_atomic
+from thermal_power import shift
+from winter_weather import monthly_weather, temperature_archive
 
 OUTPUT = Path(__file__).resolve().parents[2] / "public/data/dispatch_stress_v1.json"
 ENERGY_API = "https://api.energy-charts.info"
@@ -33,7 +35,10 @@ MARKETS = {
     "POL": ("pl", "Europe/Warsaw", [(52.23, 21.01), (52.41, 16.93), (50.26, 19.02)]),
     "FRA": ("fr", "Europe/Paris", [(48.86, 2.35), (45.76, 4.84), (50.63, 3.06)]),
     "NLD": ("nl", "Europe/Amsterdam", [(52.37, 4.90), (53.22, 6.57), (51.44, 5.48)]),
+    "ITA": ("it", "Europe/Rome", [(45.46, 9.19), (41.90, 12.50), (40.85, 14.27)]),
+    "ESP": ("es", "Europe/Madrid", [(40.42, -3.70), (41.39, 2.17), (37.39, -5.99)]),
 }
+SOUTH = ("ITA", "ESP")
 SERIES = {
     "coal": ("Fossil brown coal / lignite", "Fossil hard coal"),
     "gas": ("Fossil gas",), "wind": ("Wind offshore", "Wind onshore"), "load": ("Load",),
@@ -122,7 +127,7 @@ def weather_days(payloads):
             for day in common if all(point["T2M"][day] > -100 and point["WS50M"][day] >= 0 for point in points)}
 
 
-def matched_winter(power, weather, zone, outages):
+def matched_winter(power, weather, zone, outages, cold_only=False):
     """Compare hours to the same local month, hour and weekday/weekend stratum."""
     entries = [(stamp, values, weather[stamp.strftime("%Y%m%d")])
                for stamp, values in power if stamp.strftime("%Y%m%d") in weather]
@@ -141,7 +146,8 @@ def matched_winter(power, weather, zone, outages):
         values = {**values, **({"nuclear_unavailable": outages.get(stamp, 0.0)} if outages is not None else {})}
         if mild <= air <= warm and normal <= values["wind"] <= high:
             reference[key].append(values)
-        if air <= cold and wind_speed <= low_wind and values["wind"] <= small:
+        wind_condition = normal <= values["wind"] <= high if cold_only else wind_speed <= low_wind and values["wind"] <= small
+        if air <= cold and wind_condition:
             stressed.append((stamp, key, values))
     benchmarks = {key: {field: mean(row[field] for row in rows) for field in rows[0]}
                   for key, rows in reference.items() if len(rows) >= 3}
@@ -197,7 +203,7 @@ def outage_hours(events, start, end):
     return {datetime.fromtimestamp(stamp, timezone.utc): sum(units.values()) for stamp, units in bins.items()}
 
 
-def collect(cache, as_of, years):
+def collect(cache, as_of, years, forecast_cache=None):
     jobs = {}
     for code, (country, zone, sites) in MARKETS.items():
         jobs[f"{code}-capacity"] = (f"{ENERGY_API}/installed_power", {"country": country, "time_step": "yearly"})
@@ -249,32 +255,49 @@ def collect(cache, as_of, years):
     markets = {}
     for code, (_, zone, sites) in MARKETS.items():
         weather = weather_days([raw[f"{code}-weather-{i}-{years[-1]}"] for i in range(len(sites))])
-        winters, insufficient = [], []
+        winters, insufficient, cold_winters = [], [], []
         for year in years:
             start, end = utc_window(year, zone)
             outages = outage_hours(events, start, end) if code == "FRA" else None
             power = hourly_power(*france, start, end) if code == "FRA" else power_rows(raw[f"{code}-{year}"], start, end)
+            power = list(power)
             result = matched_winter(power, weather, zone, outages)
             row = {"winter": f"{year}–{str(year + 1)[-2:]}", **result}
             (insufficient if "reason" in row else winters).append(row)
+            if code in SOUTH:
+                cold = matched_winter(power, weather, zone, outages, cold_only=True)
+                if "reason" not in cold:
+                    cold_winters.append({"winter": row["winter"], **cold})
         if not winters:
             raise ValueError(f"{code}: no winter with a matched hourly sample")
         markets[code] = {"winters": winters, "insufficient_winters": insufficient, "fuel_validation": year_comparison(winters),
                          "installed_capacity": installed_capacity(raw[f"{code}-capacity"], as_of)}
+        if code in SOUTH:
+            markets[code]["cold_validation"] = year_comparison(cold_winters)
+    target = shift(str(as_of)[:7], 1)
+    if target.endswith("-01"):
+        locations = {code: MARKETS[code][2] for code in SOUTH}
+        source = forecast_cache or cache / "noaa"
+        released, air = temperature_archive(source, as_of, locations, target)
+        power = ember_power(refresh_file(cache, "ember", EMBER_CSV), SOUTH)
+        for code in SOUTH:
+            markets[code]["monthly_weather"] = monthly_weather(power[code], air.get(code, {}), target, released)
     return {"schema_version": "dispatch_stress_v1", "as_of": str(as_of), "markets": markets,
             "sources": {"generation": {"label": "Fraunhofer ISE Energy-Charts · CC BY 4.0", "url": ENERGY_API},
                         "france": {"label": "RTE éCO₂mix 통합·확정 실적", "url": RTE_PAGE},
                         "weather": {"label": "NASA POWER 일별 재분석", "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/"},
+                        "forecast": {"label": "NOAA NMME 발행 예보", "url": "https://ftp.cpc.ncep.noaa.gov/NMME/archive/"},
                         "outages": {"label": "프랑스 EDF 정지 공시 · Licence Ouverte 2.0", "url": EDF_PAGE}}}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", required=True, type=Path)
+    parser.add_argument("--forecast-cache", type=Path)
     parser.add_argument("--as-of", type=date.fromisoformat, default=datetime.now(ZoneInfo("Asia/Seoul")).date())
     parser.add_argument("--output", type=Path, default=OUTPUT)
     args = parser.parse_args()
-    write_atomic(args.output, collect(args.cache, args.as_of, complete_winters(args.as_of)))
+    write_atomic(args.output, collect(args.cache, args.as_of, complete_winters(args.as_of), args.forecast_cache))
 
 
 if __name__ == "__main__":

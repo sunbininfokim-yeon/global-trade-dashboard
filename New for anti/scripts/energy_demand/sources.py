@@ -180,7 +180,7 @@ def month_name(index):
     return f"{index // 12:04}-{index % 12 + 1:02}"
 
 
-def read_nmme(content, issue, variable):
+def read_nmme(content, issue, variable, air_points=KOREA_POINTS):
     with netcdf_file(io.BytesIO(content), mmap=False) as dataset:
         fields = dataset.variables
         if fields["fcst"].dimensions != ("target", "lat", "lon") or fields["fcst"].units not in (b"K", b"C", b"degC"):
@@ -195,10 +195,10 @@ def read_nmme(content, issue, variable):
         targets = [month_name(offset + int(t)) for t in fields["target"].data]
         raw = fields["fcst"].data
         if variable == "tmp2m":
-            # Equal-weight mainland city grid points, a regional temperature proxy.
+            # Equal-weight city grid points provide a regional temperature proxy.
             regions = {"air_c": np.stack([
-                raw[:, np.abs(lat - y).argmin(), np.abs(lon - x).argmin()]
-                for y, x in KOREA_POINTS
+                raw[:, np.abs(lat - y).argmin(), np.abs((lon - x + 180) % 360 - 180).argmin()]
+                for y, x in air_points
             ], axis=1)}
         else:
             regions = {
@@ -211,7 +211,7 @@ def read_nmme(content, issue, variable):
             for field, array in regions.items():
                 samples = array[i].ravel()
                 samples = samples[np.isfinite(samples) & (np.abs(samples) < 25)]
-                if len(samples) < (5 if variable == "tmp2m" else 10):
+                if len(samples) < (min(5, len(air_points)) if variable == "tmp2m" else 10):
                     break
                 record[field] = round(float(samples.mean()), 3)
             else:

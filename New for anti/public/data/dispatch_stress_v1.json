@@ -1,6 +1,6 @@
 {
   "schema_version": "dispatch_stress_v1",
-  "as_of": "2026-12-07",
+  "as_of": "2026-12-08",
   "markets": {
     "DEU": {
       "winters": [
@@ -519,6 +519,248 @@
           "wind": 11.92
         }
       }
+    },
+    "ITA": {
+      "winters": [
+        {
+          "winter": "2023–24",
+          "hours": 115,
+          "days": 8,
+          "valid_hours": 2184,
+          "cold_c": 7.2225,
+          "low_wind_gw": 1.589,
+          "actual_gw": {
+            "coal": 0.7841304347826087,
+            "gas": 16.437982608695652,
+            "wind": 1.0296521739130435,
+            "load": 36.81398260869565
+          },
+          "reference_gw": {
+            "coal": 0.45273392245435723,
+            "gas": 11.973753357801618,
+            "wind": 4.026734545454546,
+            "load": 31.994521133069828
+          }
+        }
+      ],
+      "insufficient_winters": [
+        {
+          "winter": "2021–22",
+          "reason": "같은 조건의 비교 시간대 부족",
+          "hours": 17,
+          "days": 1,
+          "valid_hours": 2160
+        },
+        {
+          "winter": "2022–23",
+          "reason": "같은 조건의 비교 시간대 부족",
+          "hours": 7,
+          "days": 2,
+          "valid_hours": 2160
+        },
+        {
+          "winter": "2024–25",
+          "reason": "같은 조건의 비교 시간대 부족",
+          "hours": 20,
+          "days": 6,
+          "valid_hours": 2160
+        },
+        {
+          "winter": "2025–26",
+          "reason": "같은 조건의 비교 시간대 부족",
+          "hours": 9,
+          "days": 3,
+          "valid_hours": 1857
+        }
+      ],
+      "fuel_validation": {
+        "coal": {
+          "model_mae_gw": null,
+          "zero_delta_mae_gw": null,
+          "tested_winters": 0,
+          "applied_delta_gw": null
+        },
+        "gas": {
+          "model_mae_gw": null,
+          "zero_delta_mae_gw": null,
+          "tested_winters": 0,
+          "applied_delta_gw": null
+        }
+      },
+      "installed_capacity": {
+        "year": 2024,
+        "gw": {
+          "coal": 5.23,
+          "gas": 45.55,
+          "wind": 12.26
+        }
+      },
+      "cold_validation": {
+        "coal": {
+          "model_mae_gw": 0.13833091123973754,
+          "zero_delta_mae_gw": 0.11970878678954906,
+          "tested_winters": 3,
+          "applied_delta_gw": null
+        },
+        "gas": {
+          "model_mae_gw": 1.532109578473095,
+          "zero_delta_mae_gw": 1.7578737794155905,
+          "tested_winters": 3,
+          "applied_delta_gw": 1.4285965077549647
+        }
+      },
+      "monthly_weather": {
+        "period": "2027-01",
+        "released": "2026-12-08",
+        "air_c": 1.296,
+        "fuels": {
+          "coal": {
+            "test_years": 3,
+            "baseline_mae_twh": 0.7143333333333334,
+            "weather_mae_twh": 0.7238433679296485,
+            "generation_twh": null
+          },
+          "gas": {
+            "test_years": 3,
+            "baseline_mae_twh": 1.5579999999999992,
+            "weather_mae_twh": 1.6658070120810742,
+            "generation_twh": null
+          }
+        }
+      }
+    },
+    "ESP": {
+      "winters": [
+        {
+          "winter": "2021–22",
+          "hours": 101,
+          "days": 6,
+          "valid_hours": 2160,
+          "cold_c": 7.068333333333333,
+          "low_wind_gw": 4.1265,
+          "actual_gw": {
+            "coal": 1.0814356435643564,
+            "gas": 15.214029702970297,
+            "wind": 2.942009900990099,
+            "load": 32.15132673267327
+          },
+          "reference_gw": {
+            "coal": 0.8874970297029703,
+            "gas": 8.652138613861386,
+            "wind": 9.559938283828384,
+            "load": 30.244498349834984
+          }
+        },
+        {
+          "winter": "2023–24",
+          "hours": 161,
+          "days": 10,
+          "valid_hours": 2184,
+          "cold_c": 7.378333333333333,
+          "low_wind_gw": 4.16525,
+          "actual_gw": {
+            "coal": 0.36372049689440994,
+            "gas": 7.987267080745342,
+            "wind": 2.0299068322981366,
+            "load": 27.94386956521739
+          },
+          "reference_gw": {
+            "coal": 0.3166725820763088,
+            "gas": 4.287026020408163,
+            "wind": 10.246843995859214,
+            "load": 28.186949393670513
+          }
+        },
+        {
+          "winter": "2024–25",
+          "hours": 108,
+          "days": 8,
+          "valid_hours": 2160,
+          "cold_c": 6.753333333333334,
+          "low_wind_gw": 3.49575,
+          "actual_gw": {
+            "coal": 0.5536944444444445,
+            "gas": 10.018435185185185,
+            "wind": 1.9363240740740741,
+            "load": 27.91262037037037
+          },
+          "reference_gw": {
+            "coal": 0.36006404320987656,
+            "gas": 5.981058487654321,
+            "wind": 9.712547530864198,
+            "load": 27.04198827160494
+          }
+        }
+      ],
+      "insufficient_winters": [
+        {
+          "winter": "2022–23",
+          "reason": "같은 조건의 비교 시간대 부족",
+          "hours": 16,
+          "days": 1,
+          "valid_hours": 2159
+        },
+        {
+          "winter": "2025–26",
+          "reason": "발전·기상 공통 실측 부족",
+          "valid_hours": 1488
+        }
+      ],
+      "fuel_validation": {
+        "coal": {
+          "model_mae_gw": 0.07313713689482429,
+          "zero_delta_mae_gw": 0.19363040123456793,
+          "tested_winters": 1,
+          "applied_delta_gw": null
+        },
+        "gas": {
+          "model_mae_gw": 1.0936893771921818,
+          "zero_delta_mae_gw": 4.037376697530863,
+          "tested_winters": 1,
+          "applied_delta_gw": null
+        }
+      },
+      "installed_capacity": {
+        "year": 2025,
+        "gw": {
+          "coal": 1.26,
+          "gas": 29.92,
+          "wind": 32.45
+        }
+      },
+      "cold_validation": {
+        "coal": {
+          "model_mae_gw": 0.0683970234389841,
+          "zero_delta_mae_gw": 0.01581143742865143,
+          "tested_winters": 2,
+          "applied_delta_gw": null
+        },
+        "gas": {
+          "model_mae_gw": 0.7232785347573705,
+          "zero_delta_mae_gw": 0.7440289080848403,
+          "tested_winters": 2,
+          "applied_delta_gw": null
+        }
+      },
+      "monthly_weather": {
+        "period": "2027-01",
+        "released": "2026-12-08",
+        "air_c": 1.353,
+        "fuels": {
+          "coal": {
+            "test_years": 3,
+            "baseline_mae_twh": 0.11199999999999997,
+            "weather_mae_twh": 0.11327135048879526,
+            "generation_twh": null
+          },
+          "gas": {
+            "test_years": 3,
+            "baseline_mae_twh": 0.5559999999999999,
+            "weather_mae_twh": 0.6445895873346852,
+            "generation_twh": null
+          }
+        }
+      }
     }
   },
   "sources": {
@@ -533,6 +775,10 @@
     "weather": {
       "label": "NASA POWER 일별 재분석",
       "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/"
+    },
+    "forecast": {
+      "label": "NOAA NMME 발행 예보",
+      "url": "https://ftp.cpc.ncep.noaa.gov/NMME/archive/"
     },
     "outages": {
       "label": "프랑스 EDF 정지 공시 · Licence Ouverte 2.0",
