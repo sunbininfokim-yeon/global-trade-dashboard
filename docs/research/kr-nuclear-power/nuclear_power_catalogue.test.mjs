@@ -9,9 +9,9 @@ const company = (id) => chain.companies[id] ?? chain.external_entities[id];
 
 test('catalogue has known issuers, programs, evidence and the industry lag contract', () => {
     assert.equal(chain.schema, 'portfolio_theme_candidates_v1');
-    assert.equal(Object.keys(chain.companies).length, 18);
+    assert.equal(Object.keys(chain.companies).length, 19);
     assert.equal(Object.values(chain.companies).filter(({market}) => market === 'KOSDAQ').length, 9);
-    assert.equal(chain.cards.length, 22);
+    assert.equal(chain.cards.length, 25);
     assert.deepEqual(chain.lag_bands.at(-1), [121, 180]);
     assert.equal(new Set(chain.cards.map(({id}) => id)).size, chain.cards.length);
     for (const item of chain.cards) {
@@ -55,7 +55,7 @@ test('civil negotiations, external orders, and ownership retain distinct contrac
 
 test('after-close and unknown-clock publications use the intended trading closes', () => {
     assert.equal(ledger.as_of, chain.as_of);
-    assert.equal(ledger.events.length, 21);
+    assert.equal(ledger.events.length, 26);
     const epc = ledger.events.find(({contract_id}) => contract_id === 'duk_epc');
     assert.equal(epc.announcement_start_close, '2025-06-04');
     assert.equal(epc.announcement_end_close, '2025-06-05');
@@ -82,4 +82,51 @@ test('same-day news and missing prices are visible in the event records', () => 
         assert.ok(row.announcement_end_close <= ledger.as_of);
         assert.ok(Object.keys(row.reactions).every((code) => chain.companies[code]));
     }
+});
+
+test('Gori licensing and restart do not imply procurement; the consortium has one contract amount', () => {
+    const goriCards = chain.cards.filter(({program_id}) => program_id === 'gori_1_decommission');
+    assert.deepEqual(goriCards.map(({candidate_code}) => candidate_code).sort(), ['034020', '051600', '097230']);
+    assert.ok(goriCards.every(({business_relation}) => business_relation.type === 'consortium_contract'));
+    assert.ok(!chain.cards.some(({program_id}) => program_id.endsWith('_lifetime')));
+    const awards = ledger.events.filter(({project_id, event_kind}) => (
+        project_id === 'gori_1_decommission' && event_kind === 'order'
+    ));
+    assert.equal(awards.length, 1);
+    assert.deepEqual(awards[0].contract_value, {amount_krw_100m: 184, approximate: true, scope: 'consortium_total'});
+    assert.deepEqual(Object.keys(awards[0].reactions).sort(), ['034020', '051600', '097230']);
+    const regulations = ledger.events.filter(({reaction_scope}) => reaction_scope === 'listed_operator_parent_only');
+    assert.equal(regulations.length, 4);
+    assert.ok(regulations.every(({reactions, contract_value}) => (
+        Object.keys(reactions).join() === '015760' && contract_value === undefined
+    )));
+});
+
+test('5-session validation compares both directions and retains uncertainty', () => {
+    const validation = read(chain.validation_overlay);
+    assert.equal(validation.as_of, chain.as_of);
+    assert.equal(validation.status, 'retrospective');
+    assert.equal(validation.horizon_sessions, 5);
+    assert.equal(validation.nonoverlap_stride_sessions, 10);
+    assert.equal(Object.keys(validation.tracks).length, 4);
+    for (const track of Object.values(validation.tracks)) {
+        assert.equal(track.nonoverlap_last_1y.length, 10);
+        for (const period of Object.values(track.validation)) {
+            const base = period.forecasts.controls;
+            const augmented = period.forecasts.plus_source;
+            assert.ok(period.n > 0);
+            assert.ok(Math.abs(base.brier - augmented.brier - period.source_brier_gain) < 1e-12);
+            const [lower, upper] = period.source_brier_gain_block_ci95;
+            assert.ok(lower <= upper);
+            for (const forecast of Object.values(period.forecasts)) {
+                assert.ok(forecast.recall_up >= 0 && forecast.recall_up <= 1);
+                assert.ok(forecast.recall_down >= 0 && forecast.recall_down <= 1);
+                assert.equal(forecast.balanced_hit, (forecast.recall_up + forecast.recall_down) / 2);
+            }
+        }
+    }
+    const {last_1y, last_3y} = validation.tracks.auxiliary.validation;
+    assert.ok(last_1y.source_brier_gain > 0);
+    assert.ok(last_1y.source_brier_gain_block_ci95[0] < 0);
+    assert.ok(last_3y.source_brier_gain < 0);
 });
