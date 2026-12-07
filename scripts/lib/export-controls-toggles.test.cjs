@@ -59,7 +59,7 @@ test('country panel opens production rules and filters RKAB by country and secto
     h.click({ 'data-ec-scope-view': 'production', 'data-ec-scope-iso': 'IDN' });
     assert.match(h.ui.panel.innerHTML, /니켈 원광/);
     assert.match(h.ui.panel.innerHTML, /2027년 전국 확정 승인량 미확인/);
-    assert.doesNotMatch(h.ui.panel.innerHTML, /우라늄/);
+    assert.doesNotMatch(h.ui.panel.innerHTML, /<b>카자흐스탄 · 우라늄<\/b>/);
     h.onPanelChange({ target: { getAttribute: () => 'category', value: 'energy' } });
     assert.match(h.ui.panel.innerHTML, /인도네시아 · 석탄/);
     assert.doesNotMatch(h.ui.panel.innerHTML, /니켈 원광/);
@@ -75,6 +75,20 @@ test('production view is unavailable in older trade scope snapshots', () => {
     assert.doesNotMatch(h.ui.panel.innerHTML, /data-ec-scope-view="production"/);
     h.click({ 'data-ec-scope-view': 'production' });
     assert.equal(h.ui.scopeView, 'markets');
+});
+
+test('commodity details link to processing and production using the same commodity ID', () => {
+    const h = harness();
+    h.click({ 'data-ec-commodity': 'copper' });
+    assert.match(h.ui.panel.innerHTML, /data-ec-scope-view="processing" data-ec-scope-commodity="copper"/);
+    assert.match(h.ui.panel.innerHTML, /data-ec-scope-view="production" data-ec-scope-commodity="copper"/);
+    h.click({ 'data-ec-scope-view': 'processing', 'data-ec-scope-commodity': 'copper' });
+    assert.match(h.ui.panel.innerHTML, /정련 구리 음극판.*HS ex 7403\.11\.00/);
+    assert.match(h.ui.panel.innerHTML, /Cu 99\.9% 이상/);
+    assert.doesNotMatch(h.ui.panel.innerHTML, /혼합수산화물 MHP/);
+    h.onPanelChange({ target: { getAttribute: () => 'commodity', value: 'nickel' } });
+    assert.match(h.ui.panel.innerHTML, /혼합수산화물 MHP/);
+    assert.doesNotMatch(h.ui.panel.innerHTML, /정련 구리 음극판/);
 });
 const buttons = (html, attr) => [...html.matchAll(new RegExp(`${attr}="([^"]+)"[^>]*>([^<]*(?:<span>[^<]*</span>)?)`, 'g'))].map((m) => [m[1], m[2].replace(/<[^>]+>/g, '').trim()]);
 

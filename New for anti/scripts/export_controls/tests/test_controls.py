@@ -74,6 +74,10 @@ class UniverseTest(unittest.TestCase):
         scope["processing"][0]["export_control_id"] = "missing"
         self.assertIn("trade scope processing/m01: unknown linked export control",
                       validate_trade_scope(scope, export_ids))
+        scope["processing"][0]["commodities"] = ["nickel", "nickel"]
+        scope["processing"][0]["products"][0]["rule_ko"] = ""
+        self.assertIn("trade scope processing/m01: invalid commodity IDs", validate_trade_scope(scope, export_ids))
+        self.assertIn("trade scope processing/m01: invalid processing products", validate_trade_scope(scope, export_ids))
 
     def test_misfiled_row_is_reported(self):
         doc = load_catalogue()

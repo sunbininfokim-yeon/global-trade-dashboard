@@ -2316,10 +2316,22 @@
       "commodity_ko": "니켈",
       "status_ko": "시행 중",
       "measure_type_ko": "미가공품 제한",
-      "raw_ko": "니켈 원광은 2020년부터 수출금지.",
-      "processed_ko": "제련 NPI·페로니켈·니켈 매트, 습식제련 MHP 등 별도 취급.",
-      "conditions_ko": "NPI와 MHP는 중간재. 고순도 니켈까지 정련해야 하는 의무로 해석하지 않음.",
+      "raw_ko": "니켈 원광·정광은 일반 수출 금지.",
+      "processed_ko": "제련 중간재인 매트·니켈선철·페로니켈과 습식 가공 중간재인 MHP에는 형태·품위별 기준을 적용한다.",
+      "conditions_ko": "품위를 충족한 제품도 해당 별표의 검사보고서(LS)와 품목별 절차를 확인한다. 별도 합금철 규정의 적용 품목은 DSI 절차를 따른다.",
       "sources": [
+        {
+          "label": "인도네시아 무역부령 6/2026 · 수출 금지 별표",
+          "url": "https://jdih.kemendag.go.id/uploads/peraturan/2026/1785664446_c0ef034ff0adf3fd.pdf"
+        },
+        {
+          "label": "인도네시아 무역부령 12/2026 별표 I · 광물 가공·정련 제품",
+          "url": "https://peraturan.bpk.go.id/Download/415082/permendag-no-12-tahun-2026.pdf#page=381"
+        },
+        {
+          "label": "인도네시아 재무부 32/MK/BC/2026 · 합금철 수출검사와 무역부령 17/2026",
+          "url": "https://jdih.kemenkeu.go.id/dok/32mkbc2026/summary"
+        },
         {
           "label": "인도네시아 에너지광물자원부 니켈광 수출금지",
           "url": "https://www.esdm.go.id/id/media-center/arsip-berita/bijih-nikel-tidak-boleh-diekspor-lagi-per-januari-2020"
@@ -2333,7 +2345,43 @@
           "url": "https://www.wto.org/english/tratop_e/dispu_e/cases_e/ds592_e.htm"
         }
       ],
-      "export_control_id": "idn-nickel-ore"
+      "export_control_id": "idn-nickel-ore",
+      "commodities": [
+        "nickel",
+        "ferroalloys"
+      ],
+      "products": [
+        {
+          "form_ko": "니켈 원광·정광",
+          "stage_ko": "미가공·선광",
+          "rule_ko": "일반 수출 금지.",
+          "hs": "2604.00.00"
+        },
+        {
+          "form_ko": "니켈 매트",
+          "stage_ko": "제련 중간재",
+          "rule_ko": "Ni 70% 이상. 기술검사(LS) 대상.",
+          "hs": "ex 7501.10.00"
+        },
+        {
+          "form_ko": "혼합수산화물 MHP",
+          "stage_ko": "습식 가공 중간재",
+          "rule_ko": "Ni 25% 이상. 기술검사(LS) 대상.",
+          "hs": "ex 7501.20.00"
+        },
+        {
+          "form_ko": "니켈선철 NPI",
+          "stage_ko": "제련 중간재",
+          "rule_ko": "Ni 4% 이상, 또는 Ni 2% 이상 4% 미만이면서 Fe 75% 이상.",
+          "hs": "ex 7201.50.00"
+        },
+        {
+          "form_ko": "페로니켈 덩어리·괴",
+          "stage_ko": "제련 합금",
+          "rule_ko": "Ni 8% 이상. 스펀지·너깃은 별도 품위. 지정 합금철 절차와 LS 적용.",
+          "hs": "ex 7202.60.00"
+        }
+      ]
     },
     {
       "id": "m02",
@@ -2342,16 +2390,176 @@
       "commodity_ko": "보크사이트",
       "status_ko": "시행 중",
       "measure_type_ko": "미가공품 제한",
-      "raw_ko": "보크사이트 원광 수출금지. 2023년 6월부터.",
-      "processed_ko": "보크사이트 정제를 거친 알루미나와 제련 알루미늄은 별도 제품.",
-      "conditions_ko": "알루미나 정제와 전해 제련을 구별. 세번별 수출 조건 확인.",
+      "raw_ko": "보크사이트 등 알루미늄 광석·정광은 일반 수출 금지. 지정 프로판트 예외에는 함량 외 압축·입도·비중 조건이 붙는다.",
+      "processed_ko": "알루미나는 보크사이트를 정제한 중간재다. 제련용과 화학용 알루미나의 품위 기준이 다르다.",
+      "conditions_ko": "12/2026 별표 I에서 알루미나 품위와 기술검사 여부를 확인한다.",
       "sources": [
+        {
+          "label": "인도네시아 무역부령 6/2026 · 수출 금지 별표",
+          "url": "https://jdih.kemendag.go.id/uploads/peraturan/2026/1785664446_c0ef034ff0adf3fd.pdf"
+        },
+        {
+          "label": "인도네시아 무역부령 12/2026 별표 I · 광물 가공·정련 제품",
+          "url": "https://peraturan.bpk.go.id/Download/415082/permendag-no-12-tahun-2026.pdf#page=381"
+        },
         {
           "label": "USGS 인도네시아 니켈·보크사이트·제련 산업",
           "url": "https://www.usgs.gov/centers/national-minerals-information-center/indonesia"
         }
       ],
-      "export_control_id": "idn-bauxite"
+      "export_control_id": "idn-bauxite",
+      "commodities": [
+        "bauxite",
+        "aluminum"
+      ],
+      "products": [
+        {
+          "form_ko": "보크사이트 등 광석·정광",
+          "stage_ko": "미가공·선광",
+          "rule_ko": "일반 수출 금지. 지정 규격 프로판트 예외.",
+          "hs": "ex 2606.00.00"
+        },
+        {
+          "form_ko": "제련용 알루미나",
+          "stage_ko": "정제 중간재",
+          "rule_ko": "Al₂O₃ 98% 이상. 기술검사(LS) 대상.",
+          "hs": "ex 2818.20.00"
+        },
+        {
+          "form_ko": "화학용 알루미나",
+          "stage_ko": "정제 중간재",
+          "rule_ko": "Al₂O₃ 90% 이상. 기술검사(LS) 대상.",
+          "hs": "ex 2818.20.00"
+        }
+      ]
+    },
+    {
+      "id": "m12",
+      "category": "minerals",
+      "iso": "IDN",
+      "commodity_ko": "구리",
+      "commodities": [
+        "copper"
+      ],
+      "status_ko": "시행 중",
+      "measure_type_ko": "미가공품 제한",
+      "raw_ko": "원광·정광은 일반 수출 금지. 구리 매트·시멘트동·미정련동 및 정련용 양극도 금지 별표 대상이다.",
+      "processed_ko": "Cu 99.9% 이상 정련 음극판·지정 형상 정련동에 가공품 수출 요건을 적용한다.",
+      "conditions_ko": "Cu 15% 이상의 정광 예외는 정련시설 완공 후 불가항력 수리에 대한 ESDM 추천과 무역부 수출승인이 필요하다. 개별 허가의 기간·물량을 확인한다.",
+      "products": [
+        {
+          "form_ko": "구리 원광·정광",
+          "stage_ko": "미가공·선광",
+          "rule_ko": "일반 수출 금지. Cu 15% 이상 정광에 불가항력 허가 예외.",
+          "hs": "ex 2603.00.00"
+        },
+        {
+          "form_ko": "구리 매트·미정련동·양극",
+          "stage_ko": "제련 중간재",
+          "rule_ko": "일반 수출 금지 별표 대상."
+        },
+        {
+          "form_ko": "정련 구리 음극판",
+          "stage_ko": "정련품",
+          "rule_ko": "Cu 99.9% 이상. 기술검사(LS) 대상.",
+          "hs": "ex 7403.11.00"
+        }
+      ],
+      "sources": [
+        {
+          "label": "인도네시아 무역부령 6/2026 · 수출 금지 별표",
+          "url": "https://jdih.kemendag.go.id/uploads/peraturan/2026/1785664446_c0ef034ff0adf3fd.pdf"
+        },
+        {
+          "label": "인도네시아 무역부령 12/2026 · 정련 구리",
+          "url": "https://peraturan.bpk.go.id/Download/415082/permendag-no-12-tahun-2026.pdf#page=385"
+        },
+        {
+          "label": "인도네시아 에너지광물자원부령 6/2025 · 불가항력으로 인한 동정광 수출 추천",
+          "url": "https://peraturan.bpk.go.id/Download/379020/permen-esdm-no-6-tahun-2025.pdf#page=9"
+        }
+      ],
+      "export_control_id": "idn-copper-ore-concentrate"
+    },
+    {
+      "id": "m13",
+      "category": "minerals",
+      "iso": "IDN",
+      "commodity_ko": "주석",
+      "commodities": [
+        "tin"
+      ],
+      "status_ko": "시행 중",
+      "measure_type_ko": "미가공품 제한",
+      "raw_ko": "주석 원광·정광은 상업 수출 금지. 연구·개발용 시료는 지정 예외.",
+      "processed_ko": "제련 주석괴와 산업용 주석은 각각 제품 규격 및 수출 절차를 적용한다.",
+      "conditions_ko": "제련 주석괴는 ET·PE·LS와 주석 거래소 거래가 필요하다. 불순물 상한·괴 중량·포장도 별표에 규정돼 있다.",
+      "products": [
+        {
+          "form_ko": "주석 원광·정광",
+          "stage_ko": "미가공·선광",
+          "rule_ko": "상업 수출 금지. 연구·개발용 시료 예외.",
+          "hs": "2609.00.00"
+        },
+        {
+          "form_ko": "제련 주석괴",
+          "stage_ko": "제련·정련품",
+          "rule_ko": "Sn 99.9% 이상 및 불순물·형상 규격.",
+          "hs": "ex 8001.10.00"
+        }
+      ],
+      "sources": [
+        {
+          "label": "인도네시아 무역부령 12/2026 별표 I 제VIII장 · 주석",
+          "url": "https://peraturan.bpk.go.id/Download/415082/permendag-no-12-tahun-2026.pdf"
+        },
+        {
+          "label": "인도네시아 무역부령 6/2026 · 수출 금지 별표",
+          "url": "https://jdih.kemendag.go.id/uploads/peraturan/2026/1785664446_c0ef034ff0adf3fd.pdf"
+        }
+      ],
+      "export_control_id": "idn-tin-ore-ingot"
+    },
+    {
+      "id": "m14",
+      "category": "minerals",
+      "iso": "IDN",
+      "commodity_ko": "망간·크롬",
+      "commodities": [
+        "manganese",
+        "chromium",
+        "ferroalloys"
+      ],
+      "status_ko": "시행 중",
+      "measure_type_ko": "미가공품 제한",
+      "raw_ko": "별표의 지정 망간 광석·정광 및 크롬 광석·정광은 수출 금지.",
+      "processed_ko": "지정 페로망간과 페로크롬은 합금철 수출 절차와 기술검사를 적용한다.",
+      "conditions_ko": "합금철 17/2026 별표에서 제품 품위·HS·검사서 요건과 경과 절차를 확인한다.",
+      "products": [
+        {
+          "form_ko": "페로망간",
+          "stage_ko": "제련 합금",
+          "rule_ko": "Mn 60% 이상에 합금철 절차 적용.",
+          "hs": "ex 7202.11.00 / ex 7202.19.00"
+        },
+        {
+          "form_ko": "페로크롬",
+          "stage_ko": "제련 합금",
+          "rule_ko": "Fe 75% 이상에 합금철 절차 적용.",
+          "hs": "ex 7202.41.00 / ex 7202.49.00"
+        }
+      ],
+      "sources": [
+        {
+          "label": "인도네시아 무역부령 6/2026 · 수출 금지 별표",
+          "url": "https://jdih.kemendag.go.id/uploads/peraturan/2026/1785664446_c0ef034ff0adf3fd.pdf"
+        },
+        {
+          "label": "인도네시아 재무부 32/MK/BC/2026 · 합금철 수출검사와 무역부령 17/2026",
+          "url": "https://jdih.kemenkeu.go.id/dok/32mkbc2026/summary"
+        }
+      ],
+      "export_control_id": "idn-manganese-chromium-ore"
     },
     {
       "id": "m03",
@@ -2377,7 +2585,10 @@
           "url": "https://www.mines.gov.zw/wp-content/uploads/2026/02/National-Development-Strategy-2-NDS-2.pdf#page=186"
         }
       ],
-      "export_control_id": "zwe-lithium-ore-concentrates"
+      "export_control_id": "zwe-lithium-ore-concentrates",
+      "commodities": [
+        "lithium"
+      ]
     },
     {
       "id": "m04",
@@ -2403,7 +2614,10 @@
           "url": "https://www.agriculture.gouv.ga/object.getObject.do?id=2109&mime=file-mime&object=file"
         }
       ],
-      "export_control_id": "gab-manganese"
+      "export_control_id": "gab-manganese",
+      "commodities": [
+        "manganese"
+      ]
     },
     {
       "id": "m05",
@@ -2421,7 +2635,12 @@
           "url": "https://c2a.portais.gov.ao/uploads/26dp_185_e_186_proibem_as_exportacoes_de_minerais_de_quartzo_e_gesso_e_permite_a_exportacao_de_silicio_metalico_204440539266c074c9131de_900d01da0e.pdf"
         }
       ],
-      "export_control_id": "ago-quartz"
+      "export_control_id": "ago-quartz",
+      "commodities": [
+        "quartz",
+        "silicon_metal",
+        "polysilicon"
+      ]
     },
     {
       "id": "m06",
@@ -2439,7 +2658,14 @@
           "url": "https://www.iea.org/policies/28970"
         }
       ],
-      "export_control_id": null
+      "export_control_id": null,
+      "commodities": [
+        "lithium",
+        "cobalt",
+        "manganese",
+        "graphite",
+        "rare_earths"
+      ]
     },
     {
       "id": "m07",
@@ -2457,7 +2683,13 @@
           "url": "https://presidency.gov.gh/ghana-to-end-raw-mineral-exports-by-2030-as-president-mahama-unveils-comprehensive-value-addition-strategy/"
         }
       ],
-      "export_control_id": null
+      "export_control_id": null,
+      "commodities": [
+        "bauxite",
+        "manganese",
+        "iron_ore",
+        "lithium"
+      ]
     },
     {
       "id": "m08",
@@ -2475,7 +2707,10 @@
           "url": "https://www.gov.za/sites/default/files/gcis_document/202510/53477gon6712.pdf"
         }
       ],
-      "export_control_id": null
+      "export_control_id": null,
+      "commodities": [
+        "chromium"
+      ]
     },
     {
       "id": "m09",
@@ -2501,7 +2736,10 @@
           "url": "https://imgqn.smm.cn/production/admin/votes/imagesLsZjh20261124201543.jpeg"
         }
       ],
-      "export_control_id": "cod-cobalt"
+      "export_control_id": "cod-cobalt",
+      "commodities": [
+        "cobalt"
+      ]
     },
     {
       "id": "m10",
@@ -2523,7 +2761,10 @@
           "url": "https://www.mofcom.gov.cn/zfxxgk/fdzdgknr/ztfl/dwmygl/art/2026/art_312a647b76cb4eb1b98128c6d0e81ae5.html"
         }
       ],
-      "export_control_id": "chn-rare-earths"
+      "export_control_id": "chn-rare-earths",
+      "commodities": [
+        "rare_earths"
+      ]
     },
     {
       "id": "m11",
@@ -2549,7 +2790,51 @@
           "url": "https://www.mofcom.gov.cn/zwgk/zcfb/art/2026/art_69b3633579184af38198463be8116ebf.html"
         }
       ],
-      "export_control_id": "chn-gallium"
+      "export_control_id": "chn-gallium",
+      "commodities": [
+        "gallium",
+        "germanium",
+        "graphite"
+      ]
+    },
+    {
+      "id": "m15",
+      "category": "minerals",
+      "iso": "TZA",
+      "commodity_ko": "구리·금·니켈 등 광물",
+      "commodities": [
+        "copper",
+        "gold",
+        "nickel"
+      ],
+      "status_ko": "시행 중",
+      "measure_type_ko": "미가공품 제한",
+      "raw_ko": "광업법 제128조는 일반적인 원광·정광 수출허가 발급을 금지한다. 별도 정부 승인 조문이 있다.",
+      "processed_ko": "국내 가공이 원칙이다. 가공 광물에 대해서도 수출자 자격과 광물위원회 허가가 적용된다.",
+      "conditions_ko": "법률의 정부 승인 예외와 제품별 하위 규정 적용을 확인한다.",
+      "products": [
+        {
+          "form_ko": "원광·정광",
+          "stage_ko": "미가공·선광",
+          "rule_ko": "통상 수출허가 제한. 별도 정부 승인 여부 확인."
+        },
+        {
+          "form_ko": "가공 광물",
+          "stage_ko": "가공품",
+          "rule_ko": "광업권자 또는 허가 판매업자 등의 수출허가 요건 적용."
+        }
+      ],
+      "sources": [
+        {
+          "label": "탄자니아 광업법 제127~129조 · 국내 가공·원광 및 정광",
+          "url": "https://oagmis.oag.go.tz/portal/acts/revised/228/download#page=95"
+        },
+        {
+          "label": "탄자니아 광업위원회 · 광물 수출자 자격 및 허가",
+          "url": "https://www.tumemadini.go.tz/pages/procedures-for-exportation-of-minerals/"
+        }
+      ],
+      "export_control_id": "tza-raw-minerals"
     }
   ],
   "production": [
@@ -2584,7 +2869,10 @@
           "url": "https://nikel.co.id/2026/12/02/esdm-pertahankan-kuota-rkab-nikel-2027-sebesar-225-250-juta-ton/"
         }
       ],
-      "export_control_id": "idn-nickel-ore"
+      "export_control_id": "idn-nickel-ore",
+      "commodities": [
+        "nickel"
+      ]
     },
     {
       "id": "p02",
@@ -2613,7 +2901,10 @@
           "url": "https://jdih.esdm.go.id/dokumen/view?id=2621"
         }
       ],
-      "export_control_id": "idn-bauxite"
+      "export_control_id": "idn-bauxite",
+      "commodities": [
+        "bauxite"
+      ]
     },
     {
       "id": "p03",
@@ -2642,7 +2933,10 @@
           "url": "https://www.bloombergtechnoz.com/detail-news/129560/rkab-2027-ditutup-esdm-sebut-masih-ada-perusahaan-belum-ajukan"
         }
       ],
-      "export_control_id": "idn-coal-single-gate"
+      "export_control_id": "idn-coal-single-gate",
+      "commodities": [
+        "coal"
+      ]
     },
     {
       "id": "p04",
@@ -2667,7 +2961,10 @@
           "url": "https://www.miit.gov.cn/gyhxxhb/jgsj/cyzcyfgs/bmgz/qtl/art/2025/art_65cd2bd5d170440da54ffc631839a724.html"
         }
       ],
-      "export_control_id": "chn-rare-earths"
+      "export_control_id": "chn-rare-earths",
+      "commodities": [
+        "rare_earths"
+      ]
     },
     {
       "id": "p05",
@@ -2692,7 +2989,10 @@
           "url": "https://codelco.com/prensa/2025/codelco-y-sqm-forman-novaandino-litio-la-sociedad-conjunta-para-el"
         }
       ],
-      "export_control_id": "chl-lithium"
+      "export_control_id": "chl-lithium",
+      "commodities": [
+        "lithium"
+      ]
     },
     {
       "id": "p06",
@@ -2716,6 +3016,9 @@
           "label": "인도 석탄부 2025년 지침",
           "url": "https://coal.gov.in/acts-rules-policies/rules/guidelines-preparation-mining-plan-and-mine-closure-plan-coal-and-0"
         }
+      ],
+      "commodities": [
+        "coal"
       ]
     },
     {
@@ -2739,7 +3042,141 @@
           "label": "Kazatomprom FY2025 사업보고서 · 2026년 계약상 명목량과 생산 전망",
           "url": "https://www.kazatomprom.kz/storage/86/fy2025_ofr_eng.pdf#page=35"
         }
+      ],
+      "commodities": [
+        "uranium"
       ]
+    },
+    {
+      "id": "p08",
+      "iso": "CAN",
+      "category": "agri",
+      "commodity_ko": "우유",
+      "commodities": [
+        "dairy"
+      ],
+      "status_ko": "시행 중",
+      "scope_ko": "전국 총량 → 지역·주 배분",
+      "measure_type_ko": "우유 생산 쿼터",
+      "measure_ko": "캐나다 낙농위원회가 전국 생산 목표를 월별로 산출하고 지역 풀·주로 배분한다.",
+      "quota_ko": "공개 단위는 유지방 kg/kg BF. 2026년 공개 표에서 7월은 37,400,892 kg BF.",
+      "conditions_ko": "전국 월별 수치는 개별 낙농장의 할당량과 적용 범위가 다르다.",
+      "follow_up_ko": "위원회 월별 목표와 해당 주의 생산자 배분을 확인한다.",
+      "sources": [
+        {
+          "label": "캐나다 낙농위원회 · 전국 우유 생산 목표 및 배분",
+          "url": "https://www.cdc-ccl.ca/node/653"
+        },
+        {
+          "label": "캐나다 낙농위원회 · 2026년 월별 총량",
+          "url": "https://www.cdc-ccl.ca/en/2026-national-milk-production-target"
+        }
+      ]
+    },
+    {
+      "id": "p09",
+      "iso": "CAN",
+      "category": "agri",
+      "commodity_ko": "달걀",
+      "commodities": [
+        "eggs"
+      ],
+      "status_ko": "시행 중",
+      "scope_ko": "주별 연방 한도 및 생산자 배분",
+      "measure_type_ko": "달걀 연방 쿼터",
+      "measure_ko": "연방 달걀 쿼터 규정은 주간 거래·수출용 달걀을 쿼터 없이 판매하거나 한도를 넘겨 판매하는 것을 제한한다.",
+      "quota_ko": "별표 1은 주별 한도를 달걀 12개 묶음(dozen)으로 정한다.",
+      "conditions_ko": "일반 물량과 임시 시장수요·백신용 별표의 할당량은 각각 적용된다.",
+      "follow_up_ko": "2026-12-27 시작 기간의 주별 일반 쿼터 등록 여부를 확인한다.",
+      "sources": [
+        {
+          "label": "캐나다 연방 달걀 쿼터 규정 제4~7조와 별표 1",
+          "url": "https://laws-lois.justice.gc.ca/eng/regulations/sor-86-8/FullText.html"
+        }
+      ],
+      "review_valid_until": "2026-12-27"
+    },
+    {
+      "id": "p10",
+      "iso": "EU",
+      "category": "agri",
+      "commodity_ko": "와인용 포도",
+      "commodities": [
+        "wine"
+      ],
+      "status_ko": "시행 중",
+      "scope_ko": "회원국·지역별 신규 식재 허가",
+      "measure_type_ko": "식재면적 허가",
+      "measure_ko": "와인용 포도나무의 신규 식재 및 재식재에 허가를 적용한다. 신규 허가의 면적은 연도별로 결정한다.",
+      "quota_ko": "기준은 전년 7월 31일 실제 재배면적 또는 법령이 정한 대체 기준 면적의 1%.",
+      "conditions_ko": "회원국은 정당한 사유에 따라 더 낮은 비율을 정하거나 지역별 신규 허가를 제한할 수 있다. 포도 생산량은 기상과 재배 면적 등의 영향도 받는다.",
+      "follow_up_ko": "회원국의 연도별 허가 면적과 지역별 제한을 확인한다.",
+      "sources": [
+        {
+          "label": "EU 농산물 공동시장 규정 1308/2013 통합본 제62·63조",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02013R1308-20260318"
+        },
+        {
+          "label": "EU 규정 2026/471 · 와인 부문 개정",
+          "url": "https://eur-lex.europa.eu/eli/reg/2026/471/oj/eng"
+        }
+      ]
+    },
+    {
+      "id": "p11",
+      "iso": "IDN",
+      "category": "minerals",
+      "commodity_ko": "구리 원광",
+      "commodities": [
+        "copper"
+      ],
+      "status_ko": "시행 중",
+      "scope_ko": "광업권자별 연간 승인",
+      "measure_type_ko": "RKAB 생산계획 승인",
+      "measure_ko": "구리 광업권자는 연간 RKAB에서 승인된 생산량을 준수해야 한다.",
+      "quota_ko": "승인량은 사업자별 적용. 2027년 전국 확정 승인량은 공개 원문에서 미확인.",
+      "conditions_ko": "정광 수출 예외는 가공조건 및 별도 수출 승인에서 확인한다.",
+      "follow_up_ko": "업체별 2027년 RKAB 및 정련시설 이행 상태를 확인한다.",
+      "sources": [
+        {
+          "label": "인도네시아 ESDM 17/2025 제17조 · 승인 생산량 초과 금지",
+          "url": "https://jdih.esdm.go.id/dokumen/download?id=2025pmesdm17.pdf#page=12"
+        },
+        {
+          "label": "인도네시아 ESDM 6/2026 · 분기 실적 보고 및 개정 요건",
+          "url": "https://jdih.esdm.go.id/dokumen/view?id=2779"
+        }
+      ],
+      "export_control_id": "idn-copper-ore-concentrate",
+      "review_valid_until": "2026-12-31"
+    },
+    {
+      "id": "p12",
+      "iso": "IDN",
+      "category": "minerals",
+      "commodity_ko": "주석 원광",
+      "commodities": [
+        "tin"
+      ],
+      "status_ko": "시행 중",
+      "scope_ko": "광업권자별 연간 승인",
+      "measure_type_ko": "RKAB 생산계획 승인",
+      "measure_ko": "주석 광업권자는 연간 RKAB에서 승인된 생산량을 준수해야 한다.",
+      "quota_ko": "승인량은 사업자별 적용. 2027년 전국 확정 승인량은 공개 원문에서 미확인.",
+      "conditions_ko": "주석괴 수출승인 심사에서는 상품수급표 확정 여부에 따라 광산 승인 RKAB를 요구한다.",
+      "follow_up_ko": "업체별 2027년 RKAB 및 주석괴 수출 승인에 반영되는 물량을 확인한다.",
+      "sources": [
+        {
+          "label": "인도네시아 ESDM 17/2025 제17조 · 승인 생산량 초과 금지",
+          "url": "https://jdih.esdm.go.id/dokumen/download?id=2025pmesdm17.pdf#page=12"
+        },
+        {
+          "label": "인도네시아 무역부령 12/2026 별표 I 제VIII장 · 주석",
+          "url": "https://peraturan.bpk.go.id/Download/415082/permendag-no-12-tahun-2026.pdf"
+        }
+      ],
+      "export_control_id": "idn-tin-ore-ingot",
+      "review_valid_until": "2026-12-31"
     }
   ]
 }
