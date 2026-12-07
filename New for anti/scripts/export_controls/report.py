@@ -281,18 +281,20 @@ def build(doc, universe, *, today, entry, notices=None, links=None, trade_scope=
         "entry": entry,
     }
     if trade_scope is not None:
+        processing = [
+            {**row, "country": trade_scope["countries"][row["iso"]]}
+            for row in trade_scope["processing"]
+        ]
         result["trade_scope"] = {
             "imports": len(trade_scope["imports"]),
-            "processing": len(trade_scope["processing"]),
+            "processing": len(processing),
             "production": [
                 {**row, "country": trade_scope["countries"][row["iso"]]}
                 for row in trade_scope.get("production", [])
             ],
             "dates": scope_dates(doc, trade_scope, today),
-            "proposals": [
-                {**row, "country": trade_scope["countries"][row["iso"]]}
-                for row in trade_scope["processing"] if row["status_ko"] == "발표·검토"
-            ],
+            "proposals": [row for row in processing if row["status_ko"] == "발표·검토"],
+            "product_rules": [row for row in processing if row.get("products")],
         }
     return result
 
@@ -323,6 +325,16 @@ def render_scope(scope):
         for row in scope["proposals"]:
             lines.append(f"- `{row['id']}` {_cell(row['country'])} {_cell(row['commodity_ko'])}. {_cell(row['raw_ko'])} "
                          f"[근거]({row['sources'][0]['url']})")
+    if scope["product_rules"]:
+        lines += ["", "<details><summary>광물 제품별 수출 기준</summary>", "",
+                  "| 관할·품목 | 제품·단계 | HS | 기준 |", "|---|---|---|---|"]
+        for row in scope["product_rules"]:
+            source = row["sources"][0]["url"]
+            title = f"{_cell(row['country'])} · {_cell(row['commodity_ko'])}"
+            for product in row["products"]:
+                lines.append(f"| [{title}]({source}) | {_cell(product['form_ko'])} · {_cell(product['stage_ko'])} | "
+                             f"{_cell(product.get('hs') or '—')} | {_cell(product['rule_ko'])} |")
+        lines += ["", "</details>"]
     if production:
         lines += ["", "### 생산·채굴 규제", "",
                   "| 관할·품목 | 규제 | 물량과 확인 상태 | 후속 확인 |",
