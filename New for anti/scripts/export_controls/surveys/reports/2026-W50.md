@@ -3,7 +3,7 @@
 | 항목 | 건수 |
 |---|---|
 | 기한 지남·임박 | 1 |
-| 대표 링크 깨짐 / 자동 확인 불가 | 0 / 21 (확인 94) |
+| 대표 링크 깨짐 / 자동 확인 불가 | 0 / 10 (확인 94) |
 | 이번 주 공고 → 기존 행 갱신 후보 | 0 |
 | 이번 주 공고 → 신규 행 후보 | 0 |
 | 카탈로그 행 / 재확인 필요 | 38 / 25 |
@@ -20,24 +20,13 @@
 | 행 | 상태 | 응답 | 링크 |
 |---|---|---|---|
 | `rus-wheat` | 자동 확인 불가 | 403 | https://www.bloomberg.com/news/articles/2026-09-02/russia-pauses-grain-export-duty-through-the-end-of-2026 |
-| `idn-palm-oil` | 자동 확인 불가 | 응답 없음 | https://www.kemendag.go.id/index.php/berita/siaran-pers/hr-cpo-dan-hpe-biji-kakao-terkoreksi-hpe-getah-pinus-naik-hpe-produk-kulit-tetap-dan-hpe-produk-kayu-bervariasi |
-| `idn-cocoa` | 자동 확인 불가 | 응답 없음 | https://www.kemendag.go.id/berita/siaran-pers/hr-cpo-dan-hpe-biji-kakao-naik-hpe-getah-pinus-turun-hpe-produk-kulit-tetap-hpe-produk-kayu-bervariasi-pada-oktober-2026 |
 | `ukr-soybeans` | 자동 확인 불가 | 403 | https://www.fas.usda.gov/data/gain-report/2026/04/Oilseeds%20and%20Products%20Annual_Kyiv_Ukraine_UP2026-0011.pdf |
-| `idn-coal-single-gate` | 자동 확인 불가 | 응답 없음 | https://www.kemendag.go.id/index.php/berita/siaran-pers/kebijakan-tata-kelola-ekspor-sda-akan-berlaku-mendag-busan-tekankan-aktivitas-ekspor-tetap-sama |
-| `idn-bauxite` | 자동 확인 불가 | 응답 없음 | https://jdih.kemendag.go.id/uploads/peraturan/2026/1785664446_c0ef034ff0adf3fd.pdf |
 | `chl-lithium` | 자동 확인 불가 | 403 | https://investmentpolicy.unctad.org/investment-policy-monitor/measures/4305/chile-launches-a-new-national-strategy-for-lithium |
-| `idn-ferroalloys-single-gate` | 자동 확인 불가 | 응답 없음 | https://www.kemendag.go.id/index.php/berita/siaran-pers/kebijakan-tata-kelola-ekspor-sda-akan-berlaku-mendag-busan-tekankan-aktivitas-ekspor-tetap-sama |
-| `idn-copper-ore-concentrate` | 자동 확인 불가 | 응답 없음 | https://jdih.kemendag.go.id/uploads/peraturan/2026/1785664446_c0ef034ff0adf3fd.pdf |
 | `idn-tin-ore-ingot` | 자동 확인 불가 | 403 | https://peraturan.bpk.go.id/Download/415082/permendag-no-12-tahun-2026.pdf |
-| `idn-manganese-chromium-ore` | 자동 확인 불가 | 응답 없음 | https://jdih.kemendag.go.id/uploads/peraturan/2026/1785664446_c0ef034ff0adf3fd.pdf |
 | `i05` | 자동 확인 불가 | 403 | https://www.aphis.usda.gov/plant-imports/commodity-approval |
 | `i06` | 자동 확인 불가 | 응답 없음 | https://www.agriculture.gov.au/import/online-services/bicon |
 | `i27` | 자동 확인 불가 | 응답 없음 | https://www.canada.ca/en/global-affairs/news/2026/03/canada-secures-renewed-market-access-with-china-to-boost-exports-and-strengthen-economic-collaboration.html |
-| `m01` | 자동 확인 불가 | 응답 없음 | https://jdih.kemendag.go.id/uploads/peraturan/2026/1785664446_c0ef034ff0adf3fd.pdf |
-| `m02` | 자동 확인 불가 | 응답 없음 | https://jdih.kemendag.go.id/uploads/peraturan/2026/1785664446_c0ef034ff0adf3fd.pdf |
-| `m12` | 자동 확인 불가 | 응답 없음 | https://jdih.kemendag.go.id/uploads/peraturan/2026/1785664446_c0ef034ff0adf3fd.pdf |
 | `m13` | 자동 확인 불가 | 403 | https://peraturan.bpk.go.id/Download/415082/permendag-no-12-tahun-2026.pdf |
-| `m14` | 자동 확인 불가 | 응답 없음 | https://jdih.kemendag.go.id/uploads/peraturan/2026/1785664446_c0ef034ff0adf3fd.pdf |
 | `m04` | 자동 확인 불가 | 503 | https://journal-officiel.ga/738-decret/ |
 | `m06` | 자동 확인 불가 | 403 | https://www.iea.org/policies/28970 |
 
