@@ -34,6 +34,7 @@ test('unsupported contacts, affiliations and dates are held', () => {
 
 test('LDA institutions remain one issue group with no inferred date or meetings', () => {
   const record = {source: 'lda', client_name: 'Example', country_codes: ['KR'], raw_payload: {
+    dt_posted: '2026-04-16T12:00:00-04:00',
     lobbying_activities: [{description: 'General trade policy', government_entities: [{name: 'SENATE'}, {name: 'Commerce, Dept of'}]}],
   }};
   const [piece] = passages(record);
@@ -45,6 +46,7 @@ test('LDA institutions remain one issue group with no inferred date or meetings'
   assert.equal(units[0].principal.kind, 'unknown');
   assert.equal(units[0].recipients[1].branch, 'executive');
   assert.equal(units[0].recipients[1].department, 'Commerce, Dept of');
+  assert.deepEqual(ldaUnits({...record, raw_payload: {...record.raw_payload, dt_posted: '2019-04-16'}}, piece)[0].recipients, []);
 });
 
 test('metadata and text revisions independently invalidate derived evidence', () => {
