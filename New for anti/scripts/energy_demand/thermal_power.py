@@ -44,6 +44,9 @@ EMBER_YEARLY = EMBER_CSV.replace("monthly", "yearly")
 EMBER_YEARLY_PAGE = "https://ember-energy.org/data/yearly-electricity-data/"
 CHINA_NEA_HALF = "https://www.nea.gov.cn/20260730/6c60113d8ba5471eb0045cb7b314dee8/c.html"
 CHINA_NEA_QUARTER = "https://www.nea.gov.cn/20261102/d8cfa4e095234d54b2858da7d8e29fe6/c.html"
+CHINA_NEA_GAS = "https://www.nea.gov.cn/20260724/e7b76d5c25e54353b2ac5d00e3c66725/c.html"
+CHINA_EMBER_METHOD = "https://files.ember-energy.org/public-downloads/ember_electricity_data_methodology.pdf#page=32"
+CHINA_NDRC_WINTER = "https://finance.people.com.cn/n1/2026/1106/c1004-40829051.html"
 
 
 def shift(period, months):
@@ -237,12 +240,16 @@ def annual_market_outlook(series, year):
 
 def china_generation_checks(power, as_of):
     coal = power.get("coal", {})
+    gas = power.get("gas", {})
     total = power.get("total", {})
     rows = []
     sources = []
+    levels = {}
     first_half = [f"2026-{month:02d}" for month in range(1, 7)]
     if as_of >= "2026-07-30" and all(month in coal and total.get(month, 0) > 0 for month in first_half):
         coal_pj = sum(coal[month] for month in first_half)
+        levels["coal"] = {"period": "2026-01~06", "through": "2026-06",
+                          "official_twh": 2500, "ember_twh": coal_pj / TWH_TO_PJ}
         rows.extend([
             {"period": "2026-01~06", "metric": "석탄 발전량", "unit": "TWh",
              "official": 2500, "ember": round(coal_pj / TWH_TO_PJ, 2), "approximate": True},
@@ -250,6 +257,14 @@ def china_generation_checks(power, as_of):
              "official": 49.7, "ember": round(100 * coal_pj / sum(total[month] for month in first_half), 3)},
         ])
         sources.append({"label": "중국 국가에너지국 상반기 발표", "url": CHINA_NEA_HALF})
+    gas_year = [f"2025-{month:02d}" for month in range(1, 13)]
+    if as_of >= "2026-07-24" and all(month in gas for month in gas_year):
+        gas_twh = sum(gas[month] for month in gas_year) / TWH_TO_PJ
+        levels["gas"] = {"period": "2025", "through": "2025-12",
+                         "official_twh": 360, "ember_twh": gas_twh}
+        rows.append({"period": "2025", "metric": "천연가스 발전량", "unit": "TWh",
+                     "official": 360, "ember": round(gas_twh, 2), "approximate": True})
+        sources.append({"label": "중국 천연가스 산업 보고서 2026", "url": CHINA_NEA_GAS})
     if as_of >= "2026-11-02":
         monthly = {"2026-07": -4.0, "2026-08": -4.6, "2026-09": -1.9}
         for period, official in monthly.items():
@@ -259,7 +274,36 @@ def china_generation_checks(power, as_of):
                              "official": official, "ember": round(100 * (coal[period] / previous - 1), 2)})
         if any(row["period"] in monthly for row in rows):
             sources.append({"label": "중국 국가에너지국 3분기 발표", "url": CHINA_NEA_QUARTER})
-    return {"rows": rows, "sources": sources} if rows else None
+    if not rows:
+        return None
+    sources.append({"label": "Ember 중국 발전량 추계 방법", "url": CHINA_EMBER_METHOD})
+    return {"rows": rows, "sources": sources, "levels": levels}
+
+
+def china_source_scenarios(levels, baseline):
+    result = {}
+    for fuel, level in levels.items():
+        elapsed = month_index(baseline["period"]) - month_index(level["through"])
+        if level["ember_twh"] <= 0 or not 0 < elapsed <= 18:
+            continue
+        factor = level["official_twh"] / level["ember_twh"]
+        result[fuel] = {
+            "reference_period": level["period"], "factor": factor,
+            "generation_twh": baseline[fuel]["generation_twh"] * factor,
+            "input_pj": baseline[fuel]["input_pj"] * factor,
+        }
+    return result
+
+
+def china_annual_input_checks(power):
+    result = {}
+    for year in ("2022", "2023"):
+        months = [f"{year}-{month:02d}" for month in range(1, 13)]
+        result[year] = {
+            fuel: round(sum(power[fuel][period] for period in months) / EFFICIENCY[fuel], 2)
+            for fuel in FUELS if all(period in power.get(fuel, {}) for period in months)
+        }
+    return result
 
 
 def build_power_outlook(power, annual, as_of):
@@ -273,7 +317,20 @@ def build_power_outlook(power, annual, as_of):
             if code == "CHN":
                 checks = china_generation_checks(power[code], as_of)
                 if checks:
+                    checks["next_month"] = china_source_scenarios(checks.pop("levels"), row["months"][1])
                     markets[code]["generation_reference"] = checks
+                markets[code]["annual_input_checks_pj"] = china_annual_input_checks(power[code])
+                if as_of >= "2026-11-02":
+                    markets[code]["coal_inventory"] = {
+                        "period": "2026-10-25", "million_tonnes": 210, "days": 35,
+                        "source": {"label": "중국 국가에너지국 통합급전 대상 발전소 재고", "url": CHINA_NEA_QUARTER},
+                    }
+                if as_of >= "2026-11-06":
+                    markets[code]["coal_inventory"] = {
+                        "period": "2026-10-31", "million_tonnes": 210, "days": 36, "lower_bound": True,
+                        "source": {"label": "중국 국가발전개혁위원회 동절기 수급 발표", "url": CHINA_NDRC_WINTER},
+                    }
+                    markets[code]["gas_peak_supply"] = {"published": "2026-11-06", "bcm_day_floor": 1.75}
         else:
             yearly = annual_market_outlook(annual.get(code, {}), issue[:4])
             if yearly:
@@ -294,8 +351,9 @@ def build_power_outlook(power, annual, as_of):
                 for fuel, value in zip(fuels, previous[1:]):
                     month[fuel]["previous_year_twh"] = float(value)
 
-    if "EU27" in markets:
-        add_previous_year(markets["EU27"], power["EU27"], FUELS)
+    for code in ("EU27", "CHN"):
+        if code in markets:
+            add_previous_year(markets[code], power[code], FUELS)
     eu_members = {}
     for code, (_, label) in EU_MEMBERS.items():
         series = power.get(code, {})

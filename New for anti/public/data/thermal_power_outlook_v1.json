@@ -1,6 +1,6 @@
 {
   "schema_version": "thermal_power_outlook_v1",
-  "as_of": "2026-12-07",
+  "as_of": "2026-12-08",
   "periods": [
     "2026-12",
     "2027-01",
@@ -371,7 +371,8 @@
             "low_twh": 502.9755,
             "high_twh": 570.0210000000001,
             "mae_twh": 20.70881017378217,
-            "wape_pct": 4.307654101873692
+            "wape_pct": 4.307654101873692,
+            "previous_year_twh": 533.527
           },
           "gas": {
             "generation_twh": 29.745999999999995,
@@ -379,7 +380,8 @@
             "low_twh": 27.772,
             "high_twh": 33.6125,
             "mae_twh": 1.8657287219485488,
-            "wape_pct": 6.859079623719812
+            "wape_pct": 6.859079623719812,
+            "previous_year_twh": 29.746
           }
         },
         {
@@ -394,7 +396,8 @@
             "low_twh": 467.3304999999999,
             "high_twh": 534.376,
             "mae_twh": 20.70881017378217,
-            "wape_pct": 4.307654101873692
+            "wape_pct": 4.307654101873692,
+            "previous_year_twh": 497.88199999999995
           },
           "gas": {
             "generation_twh": 27.804999999999996,
@@ -402,7 +405,8 @@
             "low_twh": 25.830999999999996,
             "high_twh": 31.671499999999995,
             "mae_twh": 1.8657287219485488,
-            "wape_pct": 6.859079623719812
+            "wape_pct": 6.859079623719812,
+            "previous_year_twh": 27.805
           }
         },
         {
@@ -417,7 +421,8 @@
             "low_twh": 433.51149999999996,
             "high_twh": 500.557,
             "mae_twh": 20.70881017378217,
-            "wape_pct": 4.307654101873692
+            "wape_pct": 4.307654101873692,
+            "previous_year_twh": 464.063
           },
           "gas": {
             "generation_twh": 25.911999999999995,
@@ -425,7 +430,8 @@
             "low_twh": 23.937999999999995,
             "high_twh": 29.778499999999994,
             "mae_twh": 1.8657287219485488,
-            "wape_pct": 6.859079623719812
+            "wape_pct": 6.859079623719812,
+            "previous_year_twh": 25.912
           }
         }
       ],
@@ -445,6 +451,14 @@
             "unit": "%",
             "official": 49.7,
             "ember": 54.046
+          },
+          {
+            "period": "2025",
+            "metric": "천연가스 발전량",
+            "unit": "TWh",
+            "official": 360,
+            "ember": 335.58,
+            "approximate": true
           },
           {
             "period": "2026-07",
@@ -474,10 +488,80 @@
             "url": "https://www.nea.gov.cn/20260730/6c60113d8ba5471eb0045cb7b314dee8/c.html"
           },
           {
+            "label": "중국 천연가스 산업 보고서 2026",
+            "url": "https://www.nea.gov.cn/20260724/e7b76d5c25e54353b2ac5d00e3c66725/c.html"
+          },
+          {
             "label": "중국 국가에너지국 3분기 발표",
             "url": "https://www.nea.gov.cn/20261102/d8cfa4e095234d54b2858da7d8e29fe6/c.html"
+          },
+          {
+            "label": "Ember 중국 발전량 추계 방법",
+            "url": "https://files.ember-energy.org/public-downloads/ember_electricity_data_methodology.pdf#page=32"
           }
-        ]
+        ],
+        "next_month": {
+          "coal": {
+            "reference_period": "2026-01~06",
+            "factor": 0.9064309462776508,
+            "generation_twh": 451.29565239460925,
+            "input_pj": 4512.956523946093
+          },
+          "gas": {
+            "reference_period": "2025",
+            "factor": 1.0727791237182525,
+            "generation_twh": 29.828623534986004,
+            "input_pj": 214.76608945189923
+          }
+        }
+      },
+      "annual_input_checks_pj": {
+        "2022": {
+          "coal": 53843.44,
+          "gas": 2029.51
+        },
+        "2023": {
+          "coal": 57402.32,
+          "gas": 2135.94
+        }
+      },
+      "coal_inventory": {
+        "period": "2026-10-31",
+        "million_tonnes": 210,
+        "days": 36,
+        "lower_bound": true,
+        "source": {
+          "label": "중국 국가발전개혁위원회 동절기 수급 발표",
+          "url": "https://finance.people.com.cn/n1/2026/1106/c1004-40829051.html"
+        }
+      },
+      "gas_peak_supply": {
+        "published": "2026-11-06",
+        "bcm_day_floor": 1.75
+      },
+      "next_month_supply": {
+        "comparison_months": [
+          "2026-01",
+          "2025-01",
+          "2024-01"
+        ],
+        "limits_twh": {
+          "coal": 515.444,
+          "gas": 27.805
+        },
+        "extended": {
+          "comparison_months": [
+            "2026-01",
+            "2025-01",
+            "2024-01",
+            "2023-01",
+            "2022-01"
+          ],
+          "limits_twh": {
+            "coal": 555.259,
+            "gas": 27.805
+          }
+        }
       },
       "transition": {
         "months": [

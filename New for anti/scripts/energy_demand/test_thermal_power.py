@@ -4,10 +4,25 @@ import unittest
 from mix_transition import mix_history, observed_switches
 from supply_stress import supply_limits
 from thermal_power import (EU_MEMBERS, MARKETS, OUTPUT, TWH_TO_PJ, candidates,
-                           china_generation_checks, forecast, market_outlook, shift)
+                           china_annual_input_checks, china_generation_checks, china_source_scenarios,
+                           forecast, market_outlook, shift)
 
 
 class ThermalPowerTest(unittest.TestCase):
+    def test_china_sensitivity_keeps_baseline_and_rejects_an_old_reference(self):
+        baseline = {"period": "2027-01", "gas": {"generation_twh": 25, "input_pj": 180}}
+        reference = {"gas": {"period": "2025", "through": "2025-12", "official_twh": 360, "ember_twh": 300}}
+        result = china_source_scenarios(reference, baseline)
+        self.assertEqual(result["gas"]["generation_twh"], 30)
+        self.assertEqual(result["gas"]["input_pj"], 216)
+        self.assertEqual(baseline["gas"]["input_pj"], 180)
+        self.assertEqual(china_source_scenarios(reference, {**baseline, "period": "2027-07"}), {})
+
+    def test_china_annual_input_requires_twelve_months_per_fuel(self):
+        months = [f"2023-{month:02d}" for month in range(1, 13)]
+        data = {"coal": dict.fromkeys(months, 36), "gas": dict.fromkeys(months[:-1], 50)}
+        self.assertEqual(china_annual_input_checks(data)["2023"], {"coal": 1200})
+
     def test_china_benchmark_requires_complete_window_and_release(self):
         months = [f"2026-{month:02d}" for month in range(1, 7)]
         data = {"coal": dict.fromkeys(months, 400 * TWH_TO_PJ), "total": dict.fromkeys(months, 800 * TWH_TO_PJ)}

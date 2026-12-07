@@ -523,20 +523,30 @@ function transitionPanel(transition, efficiency) {
         rules, history);
 }
 
-function generationReference(data) {
+function generationReference(data, month) {
     if (!data?.rows?.length) return null;
     const sources = note('');
     data.sources.forEach((source, index) => {
         if (index) sources.append(' · ');
         sources.append(link(source.label, source.url));
     });
-    const panel = details('중국 석탄발전 공식 발표 대조',
+    const panel = details('중국 석탄·가스 발전 공식 발표 대조',
         table(['기간', '지표', '국가에너지국 발표', 'Ember 계열', '차이'], data.rows.map(row => [
             row.period, row.metric, `${row.approximate ? '약 ' : ''}${fmt(row.official, row.unit === '%' ? '%' : ' TWh')}`,
             fmt(row.ember, row.unit === '%' ? '%' : ' TWh'),
             difference(row.ember - row.official, row.unit === '%' ? '%p' : ' TWh'),
         ])),
-        note('중국의 현재 월별 전망은 Ember 발전량 계열을 사용합니다. 국가에너지국 발표는 집계 범위를 확인할 독립 대조 자료입니다.'), sources);
+        note('Ember는 중국 통계국 화력 발전량을 IEA 자료로 연료별 분리하고, 기업 규모에 따른 누락을 보정합니다.'), sources);
+    const scenarios = Object.entries(data.next_month ?? {});
+    if (month && scenarios.length) {
+        panel.append(el('h5', `${month.period} 공식 발표와의 차이가 이어지는 경우`, 'section-title'),
+            table(['연료', '대조 기준', '기준 발전량', '조건부 발전량', '조건부 투입 열량', '기준 대비 열량'], scenarios.map(([fuel, row]) => [
+                mixLabels[fuel], row.reference_period, fmt(month[fuel].generation_twh, ' TWh'),
+                fmt(row.generation_twh, ' TWh'), fmt(row.input_pj, ' PJ'),
+                difference(row.input_pj - month[fuel].input_pj, ' PJ'),
+            ])),
+            note('공식 발표와 Ember의 수준 차이가 이어지는 조건을 연료별로 따로 계산합니다. 기준 전망은 Ember 계열을 사용합니다.'));
+    }
     panel.open = true;
     return panel;
 }
@@ -901,7 +911,7 @@ function supplyForecast(market, region, efficiency, context, capacity, burn, eur
     const panel = details(`${month.period} 발전연료 전망과 공급 제약`,
         ...reportedNextMonth(burn, region, month.period),
         el('h5', '발전량 기준과 공급 제약 시나리오', 'section-title'),
-        table(['연료', `${market.latest.period} 실적 비중`, '다음 달 기준 비중', '발전량 전망', '투입 열량 추정'],
+        table(['연료', `${market.latest.period} ${region === 'CHN' ? 'Ember 추계' : '실적'} 비중`, '다음 달 기준 비중', '발전량 전망', '투입 열량 추정'],
             fuels.map(fuel => [mixLabels[fuel], fmt(100 * market.latest[fuel] / market.latest.total, '%'),
                 fmt(100 * base[fuel] / month.generation_twh, '%'), fmt(base[fuel], ' TWh'),
                 fmt(base[fuel] * 3.6 / efficiency[fuel], ' PJ')])),
@@ -911,6 +921,17 @@ function supplyForecast(market, region, efficiency, context, capacity, burn, eur
         result,
         boundsNote,
         note('감소율은 저장·배관·대체 조달을 반영하고도 발전소에 전달되지 않는 공급 몫입니다. 입력값으로 계산한 조건부 범위입니다.'));
+    const coalInventory = market.coal_inventory;
+    if (coalInventory) {
+        const amount = fmt(coalInventory.million_tonnes / 100, '억 톤');
+        const row = note(`통합급전 대상 발전소 석탄 재고 · ${coalInventory.period} 기준 · ${amount}${coalInventory.lower_bound ? ' 초과' : ''} · ${fmt(coalInventory.days, '일')} 사용 가능 · `);
+        row.append(link(coalInventory.source.label, coalInventory.source.url));
+        panel.append(row);
+    }
+    if (market.gas_peak_supply) {
+        const gas = market.gas_peak_supply;
+        panel.append(note(`동절기 전체 용도 천연가스 최대 공급 역량 · 하루 ${fmt(gas.bcm_day_floor * 10, '억 m³')} 초과 · ${gas.published} 발표`));
+    }
     if (context?.period === month.period) {
         const signals = [];
         const storage = context.storage.levels[region];
@@ -1155,13 +1176,17 @@ export function mountThermalPower(panel, payload, burn = null, dispatch = null, 
                 ? `${fmt(fuel.low_twh)}~${fmt(fuel.high_twh)} TWh` : '자료 없음'),
         ]);
         const annualReference = burn?.annual_references?.[marketCode];
-        const sourceComparison = generationReference(market.generation_reference);
+        const sourceComparison = generationReference(market.generation_reference, market.months[1]);
         const reference = annualReference && details('중국 발전소 연간 연료 투입 실적',
-            table(['연도', '1차 석탄·이탄', '천연가스'], annualReference.years.map(row =>
-                [row.year, fmt(row.primary_coal_pj, ' PJ'), fmt(row.natural_gas_pj, ' PJ')])),
-            note('UN 에너지밸런스의 발전소 전환 투입. 월별 전망은 아래의 전국 발전량을 기준으로 계산합니다.'),
+            table(['연도', '연료', 'UN 전환 투입', 'Ember 발전량 환산', '차이'], annualReference.years.flatMap(row => {
+                const estimated = market.annual_input_checks_pj?.[row.year];
+                return [['1차 석탄·이탄', row.primary_coal_pj, estimated?.coal], ['천연가스', row.natural_gas_pj, estimated?.gas]]
+                    .map(([fuel, actual, estimate]) => [row.year, fuel, fmt(actual, ' PJ'),
+                        fmt(estimate, ' PJ'), difference(estimate - actual, ' PJ')]);
+            })),
+            note('UN 발전소 전환 투입과 Ember 발전량에 고정 효율을 적용한 연간 환산을 비교합니다. 집계 범위와 실제 효율 차이가 포함됩니다.'),
             link(annualReference.source.label, annualReference.source.url));
-        const priorPower = (showEU || marketCode === 'EU27') && market.months.some(row =>
+        const priorPower = market.months.some(row =>
             ['coal', 'gas'].some(fuel => Number.isFinite(row[fuel]?.previous_year_twh)));
         const yoyPower = priorPower && details('전년 동기 발전량과 비교',
             table(['기간', '석탄 발전량', '가스 발전량'], [
@@ -1186,7 +1211,7 @@ export function mountThermalPower(panel, payload, burn = null, dispatch = null, 
             ...(winterWeather ? [winterWeather] : []),
             ...(sourceComparison ? [sourceComparison] : []),
             ...(reported ? [reported] : []), ...(reference ? [reference] : []),
-            note(`전국 발전량 모형 · 공통 월 실적 ${market.history_from}~${market.latest.period} · ${market.history_months}개월 · 모형에 사용한 실적은 ${market.train_through}까지`),
+            note(`전국 발전량 모형 · ${marketCode === 'CHN' ? 'Ember 월별 추계' : '공통 월 실적'} ${market.history_from}~${market.latest.period} · ${market.history_months}개월 · 모형 입력은 ${market.train_through}까지`),
             ...(partialPower ? [note(`${missingFuel} 발전량은 월별 실적이 부족해 전망을 표시하지 않습니다.`)] : []),
             fuelTable(market.months),
             ...(yoyPower ? [yoyPower] : []),
