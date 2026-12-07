@@ -116,3 +116,15 @@ test('all three listed battery leaders expose routes and SK On stays a separate 
     assert.notEqual(sk.company.id, sk.business.id);
     assert.ok(sk.tracks.flatMap(({routes}) => routes).some(({nodes}) => nodes.some(({id}) => id === sk.business.id)));
 });
+
+test('listed holding company, cable company, and major shareholder remain separate from supply cards', () => {
+    const power = catalogues.find(({themes}) => 'power_equipment' in themes);
+    assert.equal(power.companies['006260'].role, 'holding_company');
+    assert.equal(power.unlisted.ls_cable_system.name_ko, 'LS전선');
+    assert.deepEqual(power.ownership_links.map(({owner_id, company_id}) => [owner_id, company_id]), [
+        ['006260', '010120'],
+        ['006260', 'ls_cable_system'],
+        ['hoban_industrial', '001440'],
+    ]);
+    assert.deepEqual(selectPortfolioThemePaths(power, ['006260']), []);
+});

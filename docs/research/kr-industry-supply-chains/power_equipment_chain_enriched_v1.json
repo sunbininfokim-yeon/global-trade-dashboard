@@ -124,6 +124,11 @@
     "000500": {
       "name_ko": "가온전선",
       "tier": 2
+    },
+    "006260": {
+      "name_ko": "LS",
+      "market": "KOSPI",
+      "role": "holding_company"
     }
   },
   "cards": [
@@ -17034,5 +17039,35 @@
     "usdkrw": "completed Yahoo USD/KRW daily closes",
     "copper": "completed previous US copper futures bars (Yahoo HG=F)"
   },
-  "event_overlay": "power_equipment_orders_v1.json"
+  "event_overlay": "power_equipment_orders_v1.json",
+  "unlisted": {
+    "ls_cable_system": {
+      "name_ko": "LS전선",
+      "role": "cable_manufacturer"
+    },
+    "hoban_industrial": {
+      "name_ko": "호반산업",
+      "role": "major_shareholder"
+    }
+  },
+  "ownership_links": [
+    {
+      "owner_id": "006260",
+      "company_id": "010120",
+      "type": "subsidiary",
+      "source_url": "https://kind.krx.co.kr/external/2026/03/12/002206/20260312005023/00591.htm"
+    },
+    {
+      "owner_id": "006260",
+      "company_id": "ls_cable_system",
+      "type": "subsidiary",
+      "source_url": "https://kind.krx.co.kr/external/2026/03/12/002206/20260312005023/00591.htm"
+    },
+    {
+      "owner_id": "hoban_industrial",
+      "company_id": "001440",
+      "type": "major_shareholder",
+      "source_url": "https://www.taihan.com/resources/files/%5B%EB%8C%80%ED%95%9C%EC%A0%84%EC%84%A0%5D%EB%B6%84%EA%B8%B0%EB%B3%B4%EA%B3%A0%EC%84%9C%282026.11.13%29.pdf"
+    }
+  ]
 }
