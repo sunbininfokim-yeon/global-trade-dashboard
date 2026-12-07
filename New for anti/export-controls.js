@@ -169,6 +169,7 @@
         palm_oil: '팜유', cocoa: '코코아', rapeseed: '유채', sunflower_oil: '해바라기유',
         sunflower_seed: '해바라기씨', sunflower: '해바라기', fertilizer: '비료', urea: '요소',
         phosphate: '인산비료', coffee: '커피', rubber: '천연고무', cotton: '면화', beef: '쇠고기', fruit: '과일',
+        dairy: '우유·유제품', eggs: '달걀', wine: '와인용 포도',
         oil: '원유', crude: '원유', gas: '천연가스', lng: 'LNG', coal: '석탄', thermal_coal: '연료탄',
         met_coal: '원료탄', petroleum_products: '석유제품', uranium: '우라늄',
         gold: '금', silver: '은', platinum: '백금', palladium: '팔라듐', diamonds: '다이아몬드',
@@ -327,6 +328,7 @@
         scopeView: 'markets',
         scopeCategory: 'all',
         scopeCountry: 'all',
+        scopeCommodity: 'all',
         scopePage: 1,
         category: 'all',
         usView: 'tariffs', // USA panel: 'tariffs' (관세 정책) | 'sanctions' (제재·제한 시범) | 'controls' (수출통제·최근 공고)
@@ -729,6 +731,11 @@
         </select></label>`;
 
     const scopeSourcesHtml = (row) => `<div class="ec-src">${tariffSources(row.sources)}</div>`;
+    const scopeProductHtml = (products) => products?.length ? `<dl class="ec-product-rules">
+        ${products.map((product) => `<div>
+            <dt>${esc(product.form_ko)} <span>${esc(product.stage_ko)}${product.hs ? ` · HS ${esc(product.hs)}` : ''}</span></dt>
+            <dd>${esc(product.rule_ko)}</dd>
+        </div>`).join('')}</dl>` : '';
     const marketHtml = (row) => {
         const names = (codes) => codes.map((code) => tradeScope.countries[code]).join(', ');
         return `<li class="ec-item"><div class="ec-top"><b>${esc(row.commodity_ko)}</b></div>
@@ -758,6 +765,7 @@
                     <div class="ec-measure"><b>가공품</b> ${esc(row.processed_ko)}</div>`
                 : `<div class="ec-measure">${esc(row.measure_ko)}</div>`}
             ${production ? `<div class="ec-measure"><b>승인량·상한</b> ${esc(row.quota_ko)}</div>` : ''}
+            ${scopeProductHtml(row.products)}
             <div class="ec-meta">${esc(row.conditions_ko)}</div>
             ${production ? `<div class="ec-meta"><b>후속 확인</b> ${esc(row.follow_up_ko)}
                 ${row.review_valid_until ? `<span>재검토일 ${esc(row.review_valid_until)}</span>` : ''}</div>` : ''}
@@ -773,11 +781,15 @@
         const rows = tradeScope[view] || [];
         const countries = new Set(rows.flatMap((row) => row.iso ? [row.iso] : [...row.suppliers, ...row.markets]));
         const country = ui.scopeCountry;
+        const commodities = [...new Set(rows.flatMap((row) => row.commodities || []))]
+            .sort((a, b) => commodityKo(a).localeCompare(commodityKo(b), 'ko'));
+        const commodity = commodities.includes(ui.scopeCommodity) ? ui.scopeCommodity : 'all';
         // Keep an explicit country selection across views, even if no row is known there.
         if (country !== 'all') countries.add(country);
         const options = [...countries].sort((a, b) => tradeScope.countries[a].localeCompare(tradeScope.countries[b], 'ko'));
         const filtered = rows.filter((row) => scopeMatchesCountry(row, country)
-            && (ui.scopeCategory === 'all' || row.category === ui.scopeCategory));
+            && (ui.scopeCategory === 'all' || row.category === ui.scopeCategory)
+            && (commodity === 'all' || row.commodities?.includes(commodity)));
         const pages = Math.max(1, Math.ceil(filtered.length / SCOPE_PAGE_SIZE));
         const page = Math.max(1, Math.min(ui.scopePage, pages));
         const start = (page - 1) * SCOPE_PAGE_SIZE;
@@ -790,6 +802,8 @@
             <div class="ec-scope-filters">
                 ${scopeSelectHtml('부문', 'category', { all: '전체', ...tradeScope.categories }, ui.scopeCategory)}
                 ${scopeSelectHtml('국가·관할', 'country', { all: '전체', ...Object.fromEntries(options.map((iso) => [iso, tradeScope.countries[iso]])) }, country)}
+                ${commodities.length ? scopeSelectHtml('품목', 'commodity',
+                    { all: '전체', ...Object.fromEntries(commodities.map((key) => [key, commodityKo(key)])) }, commodity) : ''}
             </div>
             <p class="ec-meta">${esc(tradeScope.as_of)} 기준 · ${filtered.length}건</p>
             ${filtered.length ? `<ul class="ec-items">${filtered.slice(start, start + SCOPE_PAGE_SIZE).map(render).join('')}</ul>`
@@ -871,12 +885,16 @@
         const list = (doc?.controls || []).filter((c) => (c.commodities || []).includes(slug))
             .sort((a, b) => rank(statusOf(b)) - rank(statusOf(a)));
         const top = list.length ? statusOf(list[0]) : null;
+        const relatedViews = ['processing', 'production'].filter((view) =>
+            tradeScope?.[view]?.some((row) => row.commodities?.includes(slug)));
         ui.panel.innerHTML = `
             <button type="button" class="ec-back" data-ec-back>← 전체 품목</button>
             <div class="ec-country-head">
                 <h3>${esc(commodityKo(slug))} 수출통제</h3>
                 ${top ? `<span class="ec-lv ctl-${esc(top)}">최고 단계 · ${esc(LEVEL_SHORT_KO[top] || top)}</span>` : ''}
             </div>
+            ${relatedViews.map((view) => `<button type="button" class="ec-more"
+                data-ec-scope-view="${view}" data-ec-scope-commodity="${esc(slug)}">${SCOPE_VIEWS[view]} 보기</button>`).join('')}
             ${list.length ? `<ul class="ec-items">${list.map((c) => measureHtml(c, true)).join('')}</ul>`
                 : '<p class="ec-empty">정리된 조치가 없습니다.</p>'}
             ${levelKeyHtml()}
@@ -1324,9 +1342,16 @@
         if ((v = attr('data-ec-scope-view'))) {
             if (!Object.hasOwn(SCOPE_VIEWS, v) || !Array.isArray(tradeScope?.[v])) return;
             const iso = attr('data-ec-scope-iso');
+            const commodity = attr('data-ec-scope-commodity');
             if (iso && Object.hasOwn(tradeScope?.countries || {}, iso)) {
                 ui.scopeCountry = iso;
                 ui.scopeCategory = 'all';
+                ui.scopeCommodity = 'all';
+            }
+            if (commodity && tradeScope[v].some((row) => row.commodities?.includes(commodity))) {
+                ui.scopeCountry = 'all';
+                ui.scopeCategory = 'all';
+                ui.scopeCommodity = commodity;
             }
             ui.scopeView = v; ui.scopePage = 1;
             ui.tab = 'scope'; ui.iso = null; ui.commodity = null; redraw(); return;
@@ -1407,11 +1432,17 @@
 
     const onPanelChange = ({ target }) => {
         const filter = target?.getAttribute('data-ec-scope-filter');
-        if (!tradeScope || (filter !== 'category' && filter !== 'country')) return;
-        const options = filter === 'category' ? tradeScope.categories : tradeScope.countries;
-        if (target.value !== 'all' && !Object.hasOwn(options, target.value)) return;
+        if (!tradeScope || !['category', 'country', 'commodity'].includes(filter)) return;
+        const { value } = target;
+        if (value !== 'all') {
+            const valid = filter === 'commodity'
+                ? tradeScope[ui.scopeView]?.some((row) => row.commodities?.includes(value))
+                : Object.hasOwn(filter === 'category' ? tradeScope.categories : tradeScope.countries, value);
+            if (!valid) return;
+        }
         const top = ui.panel.scrollTop;
-        ui[filter === 'category' ? 'scopeCategory' : 'scopeCountry'] = target.value;
+        const field = { category: 'scopeCategory', country: 'scopeCountry', commodity: 'scopeCommodity' }[filter];
+        ui[field] = value;
         ui.scopePage = 1;
         renderPanel();
         ui.panel.scrollTop = top;

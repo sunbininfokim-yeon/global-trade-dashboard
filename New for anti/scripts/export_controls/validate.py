@@ -25,6 +25,7 @@ DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 HS = re.compile(r"^\d{4}(\d{2}){0,3}$")  # 4, 6, 8 or 10 digits, no guesses pasted as text
 ISO3 = re.compile(r"^[A-Z]{3}$")
 ID = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+COMMODITY_ID = re.compile(r"^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$")
 
 # A news write-up can support medium. It cannot support high.
 NEWS_HOSTS = {
@@ -181,6 +182,20 @@ def validate_trade_scope(scope, export_ids):
                 errors.append(f"{prefix}: missing commodity or unknown category")
             if any(not row.get(field) for field in required):
                 errors.append(f"{prefix}: missing required field")
+            if "commodities" in row:
+                commodities = row["commodities"]
+                if (not isinstance(commodities, list) or not commodities
+                        or any(not isinstance(slug, str) or not COMMODITY_ID.fullmatch(slug) for slug in commodities)
+                        or len(set(commodities)) != len(commodities)):
+                    errors.append(f"{prefix}: invalid commodity IDs")
+            if "products" in row:
+                products = row["products"]
+                if (key != "processing" or not isinstance(products, list) or not products
+                        or any(not isinstance(product, dict) or any(
+                            not isinstance(product.get(field), str) or not product[field].strip()
+                            for field in ("form_ko", "stage_ko", "rule_ko")
+                        ) for product in products)):
+                    errors.append(f"{prefix}: invalid processing products")
             isos = [*(row.get("suppliers") or []), *(row.get("markets") or [])] if key == "markets" else [row.get("iso")]
             if any(iso not in countries for iso in isos):
                 errors.append(f"{prefix}: unknown country")
