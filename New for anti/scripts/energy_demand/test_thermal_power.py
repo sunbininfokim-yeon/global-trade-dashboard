@@ -3,10 +3,20 @@ import unittest
 
 from mix_transition import mix_history, observed_switches
 from supply_stress import supply_limits
-from thermal_power import EU_MEMBERS, MARKETS, OUTPUT, TWH_TO_PJ, candidates, forecast, market_outlook, shift
+from thermal_power import (EU_MEMBERS, MARKETS, OUTPUT, TWH_TO_PJ, candidates,
+                           china_generation_checks, forecast, market_outlook, shift)
 
 
 class ThermalPowerTest(unittest.TestCase):
+    def test_china_benchmark_requires_complete_window_and_release(self):
+        months = [f"2026-{month:02d}" for month in range(1, 7)]
+        data = {"coal": dict.fromkeys(months, 400 * TWH_TO_PJ), "total": dict.fromkeys(months, 800 * TWH_TO_PJ)}
+        self.assertIsNone(china_generation_checks(data, "2026-07-29"))
+        result = china_generation_checks(data, "2026-07-30")
+        self.assertEqual([row["ember"] for row in result["rows"]], [2400, 50])
+        del data["total"][months[-1]]
+        self.assertIsNone(china_generation_checks(data, "2026-11-02"))
+
     def test_training_cutoff_excludes_recent_same_month(self):
         history = {
             "2023-01": (100, 40, 20), "2024-01": (100, 40, 20), "2025-01": (200, 100, 50),

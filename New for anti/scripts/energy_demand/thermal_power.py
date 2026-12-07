@@ -42,6 +42,8 @@ OUTPUT = Path(__file__).resolve().parents[2] / "public/data/thermal_power_outloo
 EMBER_PAGE = "https://ember-energy.org/data/monthly-electricity-data/"
 EMBER_YEARLY = EMBER_CSV.replace("monthly", "yearly")
 EMBER_YEARLY_PAGE = "https://ember-energy.org/data/yearly-electricity-data/"
+CHINA_NEA_HALF = "https://www.nea.gov.cn/20260730/6c60113d8ba5471eb0045cb7b314dee8/c.html"
+CHINA_NEA_QUARTER = "https://www.nea.gov.cn/20261102/d8cfa4e095234d54b2858da7d8e29fe6/c.html"
 
 
 def shift(period, months):
@@ -233,6 +235,33 @@ def annual_market_outlook(series, year):
     }
 
 
+def china_generation_checks(power, as_of):
+    coal = power.get("coal", {})
+    total = power.get("total", {})
+    rows = []
+    sources = []
+    first_half = [f"2026-{month:02d}" for month in range(1, 7)]
+    if as_of >= "2026-07-30" and all(month in coal and total.get(month, 0) > 0 for month in first_half):
+        coal_pj = sum(coal[month] for month in first_half)
+        rows.extend([
+            {"period": "2026-01~06", "metric": "석탄 발전량", "unit": "TWh",
+             "official": 2500, "ember": round(coal_pj / TWH_TO_PJ, 2), "approximate": True},
+            {"period": "2026-01~06", "metric": "석탄 발전 비중", "unit": "%",
+             "official": 49.7, "ember": round(100 * coal_pj / sum(total[month] for month in first_half), 3)},
+        ])
+        sources.append({"label": "중국 국가에너지국 상반기 발표", "url": CHINA_NEA_HALF})
+    if as_of >= "2026-11-02":
+        monthly = {"2026-07": -4.0, "2026-08": -4.6, "2026-09": -1.9}
+        for period, official in monthly.items():
+            previous = coal.get(shift(period, -12), 0)
+            if period in coal and previous > 0:
+                rows.append({"period": period, "metric": "석탄 발전 전년 동월 대비", "unit": "%",
+                             "official": official, "ember": round(100 * (coal[period] / previous - 1), 2)})
+        if any(row["period"] in monthly for row in rows):
+            sources.append({"label": "중국 국가에너지국 3분기 발표", "url": CHINA_NEA_QUARTER})
+    return {"rows": rows, "sources": sources} if rows else None
+
+
 def build_power_outlook(power, annual, as_of):
     issue = as_of[:7]
     periods = [shift(issue, offset) for offset in range(3)]
@@ -241,6 +270,10 @@ def build_power_outlook(power, annual, as_of):
         row, reason = market_outlook(power.get(code, {}), issue, periods)
         if row:
             markets[code] = {"label": label, **row}
+            if code == "CHN":
+                checks = china_generation_checks(power[code], as_of)
+                if checks:
+                    markets[code]["generation_reference"] = checks
         else:
             yearly = annual_market_outlook(annual.get(code, {}), issue[:4])
             if yearly:

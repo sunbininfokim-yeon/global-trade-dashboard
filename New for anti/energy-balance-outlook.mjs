@@ -523,6 +523,24 @@ function transitionPanel(transition, efficiency) {
         rules, history);
 }
 
+function generationReference(data) {
+    if (!data?.rows?.length) return null;
+    const sources = note('');
+    data.sources.forEach((source, index) => {
+        if (index) sources.append(' · ');
+        sources.append(link(source.label, source.url));
+    });
+    const panel = details('중국 석탄발전 공식 발표 대조',
+        table(['기간', '지표', '국가에너지국 발표', 'Ember 계열', '차이'], data.rows.map(row => [
+            row.period, row.metric, `${row.approximate ? '약 ' : ''}${fmt(row.official, row.unit === '%' ? '%' : ' TWh')}`,
+            fmt(row.ember, row.unit === '%' ? '%' : ' TWh'),
+            difference(row.ember - row.official, row.unit === '%' ? '%p' : ' TWh'),
+        ])),
+        note('중국의 현재 월별 전망은 Ember 발전량 계열을 사용합니다. 국가에너지국 발표는 집계 범위를 확인할 독립 대조 자료입니다.'), sources);
+    panel.open = true;
+    return panel;
+}
+
 const stressLabels = {coal: '석탄 발전', gas: '가스 발전', wind: '풍력 발전', load: '전력 수요',
     nuclear_unavailable: 'EDF 원전 정지 공시'};
 
@@ -1137,6 +1155,7 @@ export function mountThermalPower(panel, payload, burn = null, dispatch = null, 
                 ? `${fmt(fuel.low_twh)}~${fmt(fuel.high_twh)} TWh` : '자료 없음'),
         ]);
         const annualReference = burn?.annual_references?.[marketCode];
+        const sourceComparison = generationReference(market.generation_reference);
         const reference = annualReference && details('중국 발전소 연간 연료 투입 실적',
             table(['연도', '1차 석탄·이탄', '천연가스'], annualReference.years.map(row =>
                 [row.year, fmt(row.primary_coal_pj, ' PJ'), fmt(row.natural_gas_pj, ' PJ')])),
@@ -1165,6 +1184,7 @@ export function mountThermalPower(panel, payload, burn = null, dispatch = null, 
             ...(supply ? [supply] : []),
             ...(hasFlows ? [flows] : []),
             ...(winterWeather ? [winterWeather] : []),
+            ...(sourceComparison ? [sourceComparison] : []),
             ...(reported ? [reported] : []), ...(reference ? [reference] : []),
             note(`전국 발전량 모형 · 공통 월 실적 ${market.history_from}~${market.latest.period} · ${market.history_months}개월 · 모형에 사용한 실적은 ${market.train_through}까지`),
             ...(partialPower ? [note(`${missingFuel} 발전량은 월별 실적이 부족해 전망을 표시하지 않습니다.`)] : []),
