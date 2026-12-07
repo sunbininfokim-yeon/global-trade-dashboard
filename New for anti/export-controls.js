@@ -12,9 +12,8 @@
 //
 // Everything this file needs from app.js comes through the host object passed
 // to mount() (see exportControlsHost in app.js), the same way js/elections/
-// is wired, so the monitor does not reach into app.js internals. The trade
-// maps (trade.js) read controlsFor / renderTradeLegend / FILL / LINE from
-// window.ExportControls.
+// is wired. The commodity sidebar below subscribes to changes in the trade
+// panel and uses the same catalogue.
 (() => {
     const DIR = '/public/data/export_controls';
 
@@ -28,9 +27,11 @@
         });
 
     let tradeScope = null;
+    let tradeScopePromise = null;
     const loadTradeScope = (catalogue) => {
-        if (!catalogue?.trade_scope_file || tradeScope) return tradeScope;
-        return fetchJson(catalogue.trade_scope_file)
+        if (!catalogue?.trade_scope_file) return null;
+        if (tradeScopePromise) return tradeScopePromise;
+        tradeScopePromise = fetchJson(catalogue.trade_scope_file)
             .then((data) => {
                 if (data?.schema_version !== 'commodity-trade-scope-v1'
                     || !data.countries || !data.categories
@@ -39,8 +40,14 @@
                     throw new Error('Invalid commodity trade scope');
                 }
                 tradeScope = data;
+                return tradeScope;
             })
-            .catch((err) => { console.error('[ExportControls] trade scope failed', err); });
+            .catch((err) => {
+                console.error('[ExportControls] trade scope failed', err);
+                tradeScopePromise = null;
+                return null;
+            });
+        return tradeScopePromise;
     };
 
     /** Manifest + every module, merged into one flat `controls` list. */
@@ -64,6 +71,7 @@
                 }))
             .catch((err) => {
                 console.error('[ExportControls] manifest failed', err);
+                promise = null;
                 return null;
             });
         return promise;
@@ -744,12 +752,12 @@
             ${row.note_ko ? `<div class="ec-meta">${esc(row.note_ko)}</div>` : ''}
             ${scopeSourcesHtml(row)}</li>`;
     };
-    const scopeMeasureHtml = (row, production) => {
+    const scopeMeasureHtml = (row, production, includeControlLink = true) => {
         const expired = row.status_ko === '시행 중' && row.until && row.until < TODAY;
         const checkEffectiveDate = production && row.status_ko === '시행 예정'
             && row.effective_from && row.effective_from <= TODAY;
         const status = expired ? '기한 경과 · 연장 재확인' : checkEffectiveDate ? '시행일 도래 · 원문 재확인' : row.status_ko;
-        const control = doc?.controls.find((item) => item.id === row.export_control_id);
+        const control = includeControlLink && doc?.controls.find((item) => item.id === row.export_control_id);
         const button = control ? `<button type="button" class="ec-back" data-ec-iso="${esc(control.iso)}" data-ec-cview="controls">수출 통제 상세 보기</button>` : '';
         return `<li class="ec-item${expired ? ' ec-expired' : ''}">
             <div class="ec-top ec-scope-top">
@@ -770,6 +778,50 @@
             ${production ? `<div class="ec-meta"><b>후속 확인</b> ${esc(row.follow_up_ko)}
                 ${row.review_valid_until ? `<span>재검토일 ${esc(row.review_valid_until)}</span>` : ''}</div>` : ''}
             ${scopeSourcesHtml(row)}${button}</li>`;
+    };
+
+    const COMMODITY_SCOPE_ALIASES = {
+        canola: 'rapeseed',
+        gas: 'lng',
+        thermal_coal: 'coal', // HS 2701. The metallurgical dashboard uses coke, HS 2704.
+    };
+    // https://european-union.europa.eu/principles-countries-history/eu-countries_en
+    const EU_MEMBERS = new Set([
+        'AUT', 'BEL', 'BGR', 'HRV', 'CYP', 'CZE', 'DNK', 'EST', 'FIN',
+        'FRA', 'DEU', 'GRC', 'HUN', 'IRL', 'ITA', 'LVA', 'LTU', 'LUX',
+        'MLT', 'NLD', 'POL', 'PRT', 'ROU', 'SVK', 'SVN', 'ESP', 'SWE',
+    ]);
+    const commodityRegulationGroups = (commodity, iso) => {
+        const inJurisdiction = (row) => iso === null || row.iso === iso || (row.iso === 'EU' && EU_MEMBERS.has(iso));
+        const linked = (rows, match) => (rows || []).filter((row) => inJurisdiction(row) && match(row));
+        const sameProduct = (row) => (row.commodities || []).some((slug) => (
+            slug === commodity || slug === COMMODITY_SCOPE_ALIASES[commodity]
+        ));
+        const exports = linked(doc?.controls, (row) => sameProduct(row) || (
+            commodity === 'light_oils' && (row.hs_prefixes || []).some((hs) => hs.startsWith('271012'))
+        )).sort((a, b) => rank(statusOf(b)) - rank(statusOf(a)));
+        return [
+            ['수출 통제', exports, (row) => measureHtml(row, true)],
+            ...['imports', 'processing', 'production'].map((key) => (
+                [SCOPE_VIEWS[key], linked(tradeScope?.[key], sameProduct), (row) => scopeMeasureHtml(row, key === 'production', false)]
+            )),
+        ];
+    };
+
+    const commodityRegulationHtml = (commodity, iso) => {
+        const groups = commodityRegulationGroups(commodity, iso).filter(([, rows]) => rows.length);
+        const incomplete = !doc || doc.modules.some((module) => module.error) || (doc.trade_scope_file && !tradeScope);
+        if (!groups.length && !incomplete) return '';
+        const sourceDate = tradeScope?.as_of || doc?.as_of;
+        return `<div class="ec-product-heading">
+                <h3>품목별 규제</h3><a href="/export_controls">전체 모니터</a>
+            </div>
+            ${sourceDate ? `<p class="ec-product-date">등록 자료 · ${esc(sourceDate)} 기준</p>` : ''}
+            ${incomplete ? '<p class="ec-warn">규제 자료 일부를 불러오지 못했습니다.</p>' : ''}
+            ${groups.map(([label, rows, render]) => `<details>
+                <summary>${esc(label)} <span>${rows.length}건</span></summary>
+                <ul class="ec-items">${rows.map(render).join('')}</ul>
+            </details>`).join('')}`;
     };
 
     const renderScopePanel = () => {
@@ -1477,6 +1529,46 @@
         ui.iso = null;
     };
 
+    const watchCommodityRegulations = () => {
+        const news = document.getElementById('news-content');
+        const panel = document.getElementById('news-panel');
+        const product = document.getElementById('commodity-fav-star');
+        if (!news || !panel || !product) return;
+
+        const section = document.createElement('section');
+        section.className = 'ec-product-sidebar';
+        section.setAttribute('aria-label', '품목별 규제');
+        section.hidden = true;
+        panel.before(section);
+
+        let selection;
+        const refresh = async () => {
+            const active = typeof currentCommodity === 'undefined' ? null : currentCommodity;
+            const commodity = active && active === product.dataset.commodityId ? active : '';
+            const country = typeof tradeFocusCountry === 'undefined' ? null : tradeFocusCountry;
+            const iso = country ? window.ResolveCountry?.(country)?.iso || '' : null;
+            if (selection?.commodity === commodity && selection?.iso === iso) return;
+            const next = { commodity, iso };
+            selection = next;
+            section.hidden = true;
+            section.replaceChildren();
+            if (!commodity || iso === '') return;
+
+            await load().then(loadTradeScope);
+            if (selection !== next) return;
+            section.innerHTML = commodityRegulationHtml(commodity, iso);
+            section.hidden = !section.hasChildNodes();
+        };
+
+        // The selected product and country news are updated synchronously by
+        // the trade view. Keep our section across later ranking redraws.
+        const observer = new MutationObserver(refresh);
+        observer.observe(product, { attributes: true, attributeFilter: ['data-commodity-id'] });
+        observer.observe(panel, { attributes: true, attributeFilter: ['class'] });
+        observer.observe(news, { childList: true });
+        refresh();
+    };
+
     window.ExportControls = {
         load,
         loadNotices,
@@ -1491,4 +1583,7 @@
         unmount,
         select,
     };
+    if (typeof document !== 'undefined') {
+        document.addEventListener('DOMContentLoaded', watchCommodityRegulations, { once: true });
+    }
 })();

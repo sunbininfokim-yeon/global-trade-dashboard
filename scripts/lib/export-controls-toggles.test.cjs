@@ -20,7 +20,7 @@ function harness({ sanctionsInput = sanc, docInput = doc, tradeScopeInput = scop
     const window = {};
     const code = source.replace('    window.ExportControls = {', `
     usTariffs = tariffs; sanctions = sanctionsInput; doc = docInput; tradeScope = tradeScopeInput;
-    window.t = { ui, usToggleHtml, usTariffSectionHtml, usSanctionsOverviewHtml, renderCountryPanel, onPanelClick, onPanelChange, renderPanel };
+    window.t = { ui, usToggleHtml, usTariffSectionHtml, usSanctionsOverviewHtml, renderCountryPanel, onPanelClick, onPanelChange, renderPanel, commodityRegulationHtml };
     window.ExportControls = {`);
     class Element {
         constructor(attrs) { this.attrs = attrs; }
@@ -89,6 +89,41 @@ test('commodity details link to processing and production using the same commodi
     h.onPanelChange({ target: { getAttribute: () => 'commodity', value: 'nickel' } });
     assert.match(h.ui.panel.innerHTML, /혼합수산화물 MHP/);
     assert.doesNotMatch(h.ui.panel.innerHTML, /정련 구리 음극판/);
+});
+
+test('commodity sidebar keeps Indonesian export, processing and production measures distinct', () => {
+    const h = harness();
+    const bauxite = h.commodityRegulationHtml('bauxite', 'IDN');
+    assert.match(bauxite, /<summary>수출 통제/);
+    assert.match(bauxite, /<summary>광물 가공조건/);
+    assert.match(bauxite, /<summary>생산·채굴 규제/);
+    assert.match(bauxite, /RKAB/);
+    assert.match(bauxite, /알루미나/);
+    assert.doesNotMatch(bauxite, /data-ec-iso|가나/);
+
+    const aluminum = h.commodityRegulationHtml('aluminum', 'IDN');
+    assert.match(aluminum, /알루미나/);
+    assert.doesNotMatch(aluminum, /<summary>수출 통제|<summary>생산·채굴 규제/);
+    assert.match(h.commodityRegulationHtml('copper', 'IDN'), /Cu 99\.9% 이상/);
+    assert.match(h.commodityRegulationHtml('nickel', 'IDN'), /혼합수산화물 MHP/);
+});
+
+test('commodity import controls follow destination and the covered form', () => {
+    const h = harness();
+    const rice = h.commodityRegulationHtml('rice', 'KOR');
+    assert.match(rice, /<summary>수입 통제/);
+    assert.match(rice, /408,700톤/);
+    assert.doesNotMatch(rice, /532만 톤/);
+    assert.equal(h.commodityRegulationHtml('rice', 'CHL'), '');
+    assert.match(h.commodityRegulationHtml('oil', 'DEU'), /제3m조/);
+    assert.doesNotMatch(h.commodityRegulationHtml('oil', 'GBR'), /제3m조/);
+    assert.doesNotMatch(h.commodityRegulationHtml('oil', 'RUS'), /휘발유/);
+    assert.match(h.commodityRegulationHtml('light_oils', 'RUS'), /휘발유/);
+    assert.match(h.commodityRegulationHtml('thermal_coal', 'IDN'), /RKAB/);
+    assert.equal(h.commodityRegulationHtml('met_coal', 'IDN'), '');
+    assert.match(h.commodityRegulationHtml('met_coal', 'DEU'), /제3j조/);
+    assert.match(h.commodityRegulationHtml('uranium_ore', 'KAZ'), /29,697tU/);
+    assert.equal(h.commodityRegulationHtml('uranium_ore', 'USA'), '');
 });
 const buttons = (html, attr) => [...html.matchAll(new RegExp(`${attr}="([^"]+)"[^>]*>([^<]*(?:<span>[^<]*</span>)?)`, 'g'))].map((m) => [m[1], m[2].replace(/<[^>]+>/g, '').trim()]);
 
