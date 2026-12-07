@@ -34,7 +34,8 @@
             .then((data) => {
                 if (data?.schema_version !== 'commodity-trade-scope-v1'
                     || !data.countries || !data.categories
-                    || !['markets', 'imports', 'processing'].every((key) => Array.isArray(data[key]))) {
+                    || !['markets', 'imports', 'processing'].every((key) => Array.isArray(data[key]))
+                    || ('production' in data && !Array.isArray(data.production))) {
                     throw new Error('Invalid commodity trade scope');
                 }
                 tradeScope = data;
@@ -707,7 +708,7 @@
 
     // --- Panels -------------------------------------------------------------------
 
-    const SCOPE_VIEWS = { markets: '품목별 주요국', imports: '수입 통제', processing: '광물 가공조건' };
+    const SCOPE_VIEWS = { markets: '품목별 주요국', imports: '수입 통제', processing: '광물 가공조건', production: '생산·채굴 규제' };
     const SCOPE_PAGE_SIZE = 8;
     const tabsHtml = () => {
         const tab = (key, label, n) => `<button type="button" role="tab" class="ec-tab${ui.tab === key ? ' is-on' : ''}"
@@ -715,7 +716,7 @@
         const nn = notices?.status === 'ok' ? noticeItems().length : null;
         return `<div class="ec-tabs" role="tablist">
             ${tab('measures', '수출 통제', (doc?.controls || []).length)}
-            ${doc?.trade_scope_file ? tab('scope', '주요국·수입 통제') : ''}
+            ${doc?.trade_scope_file ? tab('scope', tradeScope?.production?.length ? '주요국·수입·생산' : '주요국·수입 통제') : ''}
             ${tab('notices', '최근 공고', nn)}
         </div>`;
     };
@@ -736,23 +737,30 @@
             ${row.note_ko ? `<div class="ec-meta">${esc(row.note_ko)}</div>` : ''}
             ${scopeSourcesHtml(row)}</li>`;
     };
-    const scopeMeasureHtml = (row) => {
+    const scopeMeasureHtml = (row, production) => {
         const expired = row.status_ko === '시행 중' && row.until && row.until < TODAY;
+        const checkEffectiveDate = production && row.status_ko === '시행 예정'
+            && row.effective_from && row.effective_from <= TODAY;
+        const status = expired ? '기한 경과 · 연장 재확인' : checkEffectiveDate ? '시행일 도래 · 원문 재확인' : row.status_ko;
         const control = doc?.controls.find((item) => item.id === row.export_control_id);
         const button = control ? `<button type="button" class="ec-back" data-ec-iso="${esc(control.iso)}" data-ec-cview="controls">수출 통제 상세 보기</button>` : '';
         return `<li class="ec-item${expired ? ' ec-expired' : ''}">
             <div class="ec-top ec-scope-top">
                 <b>${esc(tradeScope.countries[row.iso])} · ${esc(row.commodity_ko)}</b>
-                <span class="ec-lv">${esc(expired ? '기한 경과 · 연장 재확인' : row.status_ko)}</span></div>
+                <span class="ec-lv">${esc(status)}</span></div>
             <div class="ec-meta">${esc(row.measure_type_ko)}
                 ${row.origin_ko ? `<span>대상 원산·공급망 ${esc(row.origin_ko)}</span>` : ''}
                 ${row.scope_ko ? `<span>${esc(row.scope_ko)}</span>` : ''}
-                ${row.effective_from || row.until ? `<span>${esc(row.effective_from || '')} ~ ${esc(row.until || '')}</span>` : ''}</div>
+                ${row.effective_from ? `<span>시행일 ${esc(row.effective_from)}</span>` : ''}
+                ${row.until ? `<span>종료일 ${esc(row.until)}</span>` : ''}</div>
             ${row.raw_ko
                 ? `<div class="ec-measure"><b>원광·정광</b> ${esc(row.raw_ko)}</div>
                     <div class="ec-measure"><b>가공품</b> ${esc(row.processed_ko)}</div>`
                 : `<div class="ec-measure">${esc(row.measure_ko)}</div>`}
+            ${production ? `<div class="ec-measure"><b>승인량·상한</b> ${esc(row.quota_ko)}</div>` : ''}
             <div class="ec-meta">${esc(row.conditions_ko)}</div>
+            ${production ? `<div class="ec-meta"><b>후속 확인</b> ${esc(row.follow_up_ko)}
+                ${row.review_valid_until ? `<span>재검토일 ${esc(row.review_valid_until)}</span>` : ''}</div>` : ''}
             ${scopeSourcesHtml(row)}${button}</li>`;
     };
 
@@ -762,7 +770,7 @@
             return;
         }
         const view = ui.scopeView;
-        const rows = tradeScope[view];
+        const rows = tradeScope[view] || [];
         const countries = new Set(rows.flatMap((row) => row.iso ? [row.iso] : [...row.suppliers, ...row.markets]));
         const country = ui.scopeCountry;
         // Keep an explicit country selection across views, even if no row is known there.
@@ -773,10 +781,10 @@
         const pages = Math.max(1, Math.ceil(filtered.length / SCOPE_PAGE_SIZE));
         const page = Math.max(1, Math.min(ui.scopePage, pages));
         const start = (page - 1) * SCOPE_PAGE_SIZE;
-        const render = view === 'markets' ? marketHtml : scopeMeasureHtml;
+        const render = view === 'markets' ? marketHtml : (row) => scopeMeasureHtml(row, view === 'production');
         ui.panel.innerHTML = `${tabsHtml()}
-            <div class="ec-bys ec-scope-views" role="group" aria-label="주요국·수입 통제 보기">
-                ${Object.entries(SCOPE_VIEWS).map(([key, name]) => `<button type="button" class="ec-by${view === key ? ' is-on' : ''}"
+            <div class="ec-bys ec-scope-views" role="group" aria-label="주요국·수입·생산 자료 보기">
+                ${Object.entries(SCOPE_VIEWS).filter(([key]) => Array.isArray(tradeScope[key])).map(([key, name]) => `<button type="button" class="ec-by${view === key ? ' is-on' : ''}"
                     data-ec-scope-view="${key}" aria-pressed="${view === key}">${name}</button>`).join('')}
             </div>
             <div class="ec-scope-filters">
@@ -792,6 +800,7 @@
                 <button type="button" data-ec-scope-page="${page + 1}" ${page === pages ? 'disabled' : ''}>다음</button>
             </nav>` : ''}
             <p class="ec-foot">${view === 'markets' ? '공급 역할과 수입 수요를 기준으로 주요국을 선정했습니다. 국가 배열에는 순위의 의미가 없습니다.'
+                : view === 'production' ? '국가 총량, 업체별 승인량, 광산·프로젝트별 한도는 적용 범위와 단위가 다릅니다.'
                 : '확인한 주요 조치의 목록입니다. 품목·원산지·적용일과 예외는 연결된 근거를 확인하세요.'}</p>`;
     };
 
@@ -1145,6 +1154,8 @@
                 아직 원문을 확인하지 않은 것일 수 있습니다 — 통제가 없다는 뜻은 아닙니다.</p>` : ''}
             ${showControls && tradeScope?.countries[iso] ? `<button type="button" class="ec-more"
                 data-ec-scope-view="imports" data-ec-scope-iso="${esc(iso)}">이 국가의 수입 통제와 공급 품목 보기</button>` : ''}
+            ${showControls && tradeScope?.production?.some((row) => row.iso === iso) ? `<button type="button" class="ec-more"
+                data-ec-scope-view="production" data-ec-scope-iso="${esc(iso)}">이 국가의 생산·채굴 규제 보기</button>` : ''}
             ${announcementsHtml(iso)}
             ${showSanctions ? sanctionsSectionHtml(iso) : ''}
             ${footerHtml()}`;
@@ -1311,7 +1322,7 @@
             ui.tab = v; ui.iso = null; ui.commodity = null; ui.noticePages = {}; redraw(); return;
         }
         if ((v = attr('data-ec-scope-view'))) {
-            if (!Object.hasOwn(SCOPE_VIEWS, v)) return;
+            if (!Object.hasOwn(SCOPE_VIEWS, v) || !Array.isArray(tradeScope?.[v])) return;
             const iso = attr('data-ec-scope-iso');
             if (iso && Object.hasOwn(tradeScope?.countries || {}, iso)) {
                 ui.scopeCountry = iso;

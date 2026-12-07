@@ -50,6 +50,32 @@ test('trade scope filters by country and displays import evidence independently 
     assert.match(h.ui.panel.innerHTML, /금속규소·폴리실리콘 수출을 허용/);
     assert.match(h.ui.panel.innerHTML, /data-ec-iso="AGO" data-ec-cview="controls"/);
 });
+
+test('country panel opens production rules and filters RKAB by country and sector', () => {
+    const h = harness();
+    h.ui.iso = 'IDN';
+    h.renderPanel();
+    assert.match(h.ui.panel.innerHTML, /data-ec-scope-view="production" data-ec-scope-iso="IDN"/);
+    h.click({ 'data-ec-scope-view': 'production', 'data-ec-scope-iso': 'IDN' });
+    assert.match(h.ui.panel.innerHTML, /니켈 원광/);
+    assert.match(h.ui.panel.innerHTML, /2027년 전국 확정 승인량 미확인/);
+    assert.doesNotMatch(h.ui.panel.innerHTML, /우라늄/);
+    h.onPanelChange({ target: { getAttribute: () => 'category', value: 'energy' } });
+    assert.match(h.ui.panel.innerHTML, /인도네시아 · 석탄/);
+    assert.doesNotMatch(h.ui.panel.innerHTML, /니켈 원광/);
+    h.onPanelChange({ target: { getAttribute: () => 'country', value: 'IND' } });
+    assert.match(h.ui.panel.innerHTML, /인도 · 석탄·갈탄/);
+    assert.match(h.ui.panel.innerHTML, /정격 생산능력/);
+});
+
+test('production view is unavailable in older trade scope snapshots', () => {
+    const { production, ...legacy } = scope;
+    const h = harness({ tradeScopeInput: legacy });
+    h.click({ 'data-ec-tab': 'scope' });
+    assert.doesNotMatch(h.ui.panel.innerHTML, /data-ec-scope-view="production"/);
+    h.click({ 'data-ec-scope-view': 'production' });
+    assert.equal(h.ui.scopeView, 'markets');
+});
 const buttons = (html, attr) => [...html.matchAll(new RegExp(`${attr}="([^"]+)"[^>]*>([^<]*(?:<span>[^<]*</span>)?)`, 'g'))].map((m) => [m[1], m[2].replace(/<[^>]+>/g, '').trim()]);
 
 test('US panel has three toggles in order: 관세 정책, 제재·제한, 수출통제·최근 공고', () => {
