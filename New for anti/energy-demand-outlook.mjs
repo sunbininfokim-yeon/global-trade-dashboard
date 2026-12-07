@@ -508,19 +508,22 @@ function init() {
                     panel.append(pane);
                     return pane;
                 };
+                const inventories = balanceRenderer && (hasPower || hasBalance)
+                    ? fetch('/public/data/gas_storage_v1.json', {cache: 'no-cache'})
+                        .then(response => response.ok ? response.json() : null).catch(() => null)
+                    : null;
                 if (balanceRenderer && hasPower) {
                     const measured = burn?.schema_version === 'power_fuel_burn_v1' ? burn : null;
                     const stress = dispatch?.schema_version === 'dispatch_stress_v1' ? dispatch : null;
                     const supply = europe?.schema_version === 'europe_supply_v1' ? europe : null;
-                    balanceRenderer.mountThermalPower(addView('발전용 석탄·가스 수요 전망'), power, measured, stress, supply);
+                    const updateSupply = balanceRenderer.mountThermalPower(
+                        addView('발전용 석탄·가스 수요 전망'), power, measured, stress, supply);
+                    inventories.then(updateSupply).catch(() => {});
                 }
                 if (balanceRenderer && hasBalance) {
                     const balancePane = addView('석탄·LNG 겨울 수급 전망');
                     const updateInventories = balanceRenderer.mountBalance(balancePane, balance);
-                    fetch('/public/data/gas_storage_v1.json', {cache: 'no-cache'})
-                        .then(r => r.ok ? r.json() : null)
-                        .then(updateInventories)
-                        .catch(() => {});
+                    inventories.then(updateInventories).catch(() => {});
                 }
                 if (hasHeat) mountHeat(addView('겨울 난방·공정열 시나리오'), heat, today);
                 if (hasGlobal) {

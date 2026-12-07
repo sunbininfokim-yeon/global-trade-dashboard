@@ -714,8 +714,21 @@ function europeanCoal(dataset, region, period) {
     return section;
 }
 
-function europeanFlows(dataset, region) {
-    const market = dataset?.markets?.[region];
+function europeanFlows(dataset, region, daily) {
+    const newest = (base, live) => {
+        const baseDate = base?.period ?? base?.through ?? '';
+        const liveDate = live?.period ?? live?.through ?? '';
+        return live && liveDate >= baseDate ? live : base;
+    };
+    const markets = Object.fromEntries(Object.entries(dataset?.markets ?? {}).map(([code, row]) => {
+        const live = daily?.markets?.[row.geo];
+        const latest = Object.fromEntries(['pipe', 'storage', 'power', 'atc', 'atc_initial']
+            .map(key => [key, newest(row[key], live?.[key])]));
+        const gie = Object.fromEntries(['withdrawal', 'sendout']
+            .map(key => [key, newest(row.gie?.[key], live?.gie?.[key])]));
+        return [code, {...row, ...latest, gie}];
+    }));
+    const market = markets[region];
     if (!market) return null;
     const rows = [];
     for (const [key, name] of [['withdrawal', '지하저장 인출'], ['sendout', 'LNG 터미널 송출']]) {
@@ -723,14 +736,14 @@ function europeanFlows(dataset, region) {
         if (item) rows.push([link(name, dataset.sources[key]), item.period, fmt(item.gwh_day, ' GWh/일'),
             `${fmt(item.week_average, ' GWh/일')} · ${item.days}일`, item.quality || '자료 없음']);
     }
-    const points = (region === 'EU27' ? Object.values(dataset.markets) : [market]).flatMap(row =>
+    const points = (region === 'EU27' ? Object.values(markets) : [market]).flatMap(row =>
         ['pipe', 'storage'].filter(kind => row[kind]).map(kind => {
             const point = row[kind];
             return [`${row.label} · ${kind === 'pipe' ? '배관' : '저장'} · ${point.label}`, point.period,
                 ...['physical', 'technical', 'available'].map(key => fmt(point.gwh_day[key], ' GWh/일')),
                 {Provisional: '잠정', Confirmed: '확정'}[point.flow_status] || '—'];
         }));
-    const powerMarkets = (region === 'EU27' ? Object.values(dataset.markets) : [market]).filter(row => row.power);
+    const powerMarkets = (region === 'EU27' ? Object.values(markets) : [market]).filter(row => row.power);
     const content = [];
     if (rows.length) content.push(table(['가스 수급', '실적일', '실측', '최근 7일 중 관측 평균', 'GIE 품질 코드'], rows));
     if (points.length) content.push(table(['ENTSOG 유입 지점', '가스일', '실제 유량', '기술용량', '예약 가능 용량', '실측 상태'], points),
@@ -747,18 +760,24 @@ function europeanFlows(dataset, region) {
     const capacityMarkets = (region === 'EU27' ? powerMarkets : [market]).filter(row => row.atc);
     if (capacityMarkets.length) {
         const names = new Intl.DisplayNames(['ko'], {type: 'region'});
-        const capacityRows = capacityMarkets.flatMap(row => row.atc.borders.map(border => [
-            `${names.of(border.from)} → ${row.label}`, row.atc.period, fmt(border.minimum_mw, ' MW'),
-            fmt(border.average_mw, ' MW'), fmt(border.energy_gwh, ' GWh'), `${border.positive_slots}/${row.atc.slots}`,
+        const capacityRows = key => capacityMarkets.flatMap(row => (row[key]?.borders ?? []).map(border => [
+            `${names.of(border.from)} → ${row.label}`, row[key].period, fmt(border.minimum_mw, ' MW'),
+            fmt(border.average_mw, ' MW'), fmt(border.energy_gwh, ' GWh'),
+            `${border.positive_slots}/${row[key].slots}`, border.stages?.join(' · ') ?? 'A',
         ]));
+        const columns = ['수입 방향', '거래일', '최저', '평균', '양의 용량 환산', '0 초과 구간', '공표 차수'];
+        const initial = capacityRows('atc_initial');
         content.push(details('JAO 전력 수입 가능 용량',
-            table(['수입 방향', '거래일', '최저', '평균', '하루 용량 환산', '0 초과 구간'], capacityRows),
-            note('전일 시장 이후 남은 초기 가용 송전용량입니다. 15분 용량을 전력량으로 환산했으며 실제 당일 거래 전 운영사 검증을 거칩니다.'),
+            el('h5', '최종 당일 송전용량', 'section-title'), table(columns, capacityRows('atc')),
+            note('각 15분 구간에 가장 늦게 공표된 최종 용량을 적용합니다. 0 이하로 공표된 구간의 추가 수입 여유는 0으로 환산합니다.'),
+            ...(initial.length ? [details('운영사 검증 전 초기 용량', table(columns, initial))] : []),
             link('JAO Core 당일 시장 용량 공시', dataset.sources.capacity)));
     }
     if (!content.length) return null;
     content.push(note('다음 달 시나리오에서 공급을 보완하는 물량은 해당 기간에 실제 확보한 물량으로 입력하세요.'));
-    return details('배관 유량·저장 인출·LNG 송출·전력 수입 실측', ...content);
+    const date = daily?.as_of ?? dataset.observed_as_of;
+    return details('배관 유량·저장 인출·LNG 송출·전력 수입 실측',
+        ...(date ? [note(`운영 자료 수집 기준 ${date}`)] : []), ...content);
 }
 
 export function netGasLoss(gross, pipe, storage, lng) {
@@ -1007,6 +1026,8 @@ export function mountThermalPower(panel, payload, burn = null, dispatch = null, 
     const annual = Object.entries(payload.annual_markets || {});
     const euMembers = {...burn?.eu_members, ...payload.eu_members};
     const euMemberCodes = Object.keys(euMembers);
+    let liveSupply;
+    let updateFlows;
     let euScope = 'total';
     let member = euMemberCodes[0];
     const [label, country] = select('발전 시장',
@@ -1073,13 +1094,21 @@ export function mountThermalPower(panel, payload, burn = null, dispatch = null, 
         const marketCode = showMembers ? member : country.value;
         const market = showMembers ? payload.eu_members?.[member] : payload.markets[marketCode];
         const reported = fuelBurnPanel(burn, marketCode);
-        const europeActive = europe?.period === payload.markets.EU27?.months[1]?.period ? europe : null;
-        const coalProcurement = europeanCoal(europeActive, marketCode, europeActive?.period);
-        const flows = europeanFlows(europeActive, marketCode);
+        const nextPeriod = payload.markets.EU27?.months[1]?.period;
+        const coalProcurement = europeanCoal(europe, marketCode, nextPeriod);
+        const hasFlows = Boolean(europe?.markets?.[marketCode]);
+        const flows = el('div');
+        updateFlows = () => {
+            const previous = flows.firstElementChild;
+            const next = hasFlows ? europeanFlows(europe, marketCode, liveSupply) : null;
+            if (next && previous?.open) next.open = true;
+            flows.replaceChildren(...(next ? [next] : []));
+        };
+        if (hasFlows) updateFlows();
         if (showMembers && !market?.months) {
             const coverage = market?.latest_total ? ` · 총발전 실적 ${market.latest_total}까지` : '';
             content.replaceChildren(el('h4', `${euMembers[member].label} · 월별 연료 전망`, 'section-title'),
-                ...(coalProcurement ? [coalProcurement] : []), ...(flows ? [flows] : []),
+                ...(coalProcurement ? [coalProcurement] : []), ...(hasFlows ? [flows] : []),
                 ...(reported ? [reported] : []), note(`월별 석탄·가스 발전량 전망 · ${market?.reason || '자료 부족'}${coverage}`));
             return;
         }
@@ -1121,11 +1150,11 @@ export function mountThermalPower(panel, payload, burn = null, dispatch = null, 
         const winterWeather = monthlyWeatherPanel(dispatch?.markets?.[marketCode], market.months[1],
             payload.efficiency, dispatch?.sources?.forecast);
         const supply = supplyForecast(market, marketCode, payload.efficiency, payload.supply_context,
-            dispatch?.markets?.[marketCode]?.installed_capacity, burn, europeActive);
+            dispatch?.markets?.[marketCode]?.installed_capacity, burn, europe);
         content.replaceChildren(el('h4', `${market.label} · 월별 발전 전망`, 'section-title'),
             ...(coalProcurement ? [coalProcurement] : []),
             ...(supply ? [supply] : []),
-            ...(flows ? [flows] : []),
+            ...(hasFlows ? [flows] : []),
             ...(winterWeather ? [winterWeather] : []),
             ...(reported ? [reported] : []), ...(reference ? [reference] : []),
             note(`전국 발전량 모형 · 공통 월 실적 ${market.history_from}~${market.latest.period} · ${market.history_months}개월 · 모형에 사용한 실적은 ${market.train_through}까지`),
@@ -1143,4 +1172,9 @@ export function mountThermalPower(panel, payload, burn = null, dispatch = null, 
     }
     country.addEventListener('change', update);
     update();
+    return storage => {
+        if (storage?.schema_version !== 'gas_storage_v1' || !storage.europe_supply?.markets) return;
+        liveSupply = storage.europe_supply;
+        updateFlows?.();
+    };
 }

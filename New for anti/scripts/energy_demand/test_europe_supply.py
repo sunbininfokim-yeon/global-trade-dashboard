@@ -1,7 +1,8 @@
 import unittest
 from datetime import date, datetime, timedelta, timezone
 
-from europe_supply import cross_border_power, national_balance, point_snapshot, reconciliation, sidc_capacity
+from europe_observations import cross_border_power, point_snapshot, retain, sidc_capacity
+from europe_supply import national_balance, reconciliation
 
 
 class EuropeSupplyTests(unittest.TestCase):
@@ -84,3 +85,25 @@ class EuropeSupplyTests(unittest.TestCase):
         self.assertEqual(result["DE"]["borders"][0]["average_mw"], 400)
         raw["data"].pop()
         self.assertEqual(sidc_capacity(raw, day), {})
+
+    def test_latest_final_capacity_only_applies_to_its_delivery_window(self):
+        start = datetime(2026, 12, 5, 23, tzinfo=timezone.utc)
+        day = date(2026, 12, 6)
+
+        def report(value):
+            return {"data": [{"dateTimeUtc": (start + timedelta(minutes=15 * i)).isoformat(),
+                              "border_DE_PL": value} for i in range(96)]}
+
+        result = sidc_capacity(report(100), day, [("B", 0, report(200)), ("E", 18, report(-10))])
+        border = result["PL"]["borders"][0]
+        self.assertEqual(border["stages"], ["B", "E"])
+        self.assertEqual(border["minimum_mw"], -10)
+        self.assertEqual(border["positive_slots"], 72)
+        self.assertEqual(border["energy_gwh"], 3.6)
+
+    def test_failed_source_keeps_older_observation_and_same_day_final_rounds(self):
+        observed = {"period": "2026-12-06", "gwh_day": 12}
+        complete = {"period": "2026-12-06", "borders": [{"stages": ["B", "C", "D", "E"]}]}
+        partial = {"period": "2026-12-06", "borders": [{"stages": ["A", "B"]}]}
+        self.assertEqual(retain({"pipe": observed, "atc": complete}, {"pipe": None, "atc": partial}),
+                         {"pipe": observed, "atc": complete})
