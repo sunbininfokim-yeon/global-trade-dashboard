@@ -119,8 +119,8 @@ def preferred(rows, available):
     return winner
 
 
-def bounds(residuals):
-    if len(residuals) < 12:
+def bounds(residuals, minimum=12):
+    if len(residuals) < minimum:
         return None
     low, high = np.quantile(residuals, [0.1, 0.9])
     return min(0, low), max(0, high)

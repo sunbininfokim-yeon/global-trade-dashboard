@@ -1,10 +1,19 @@
 import unittest
 from datetime import date, datetime, timedelta, timezone
 
-from europe_supply import cross_border_power, national_balance, point_snapshot, sidc_capacity
+from europe_supply import cross_border_power, national_balance, point_snapshot, reconciliation, sidc_capacity
 
 
 class EuropeSupplyTests(unittest.TestCase):
+    def test_coal_grades_reconcile_to_the_rounded_published_total(self):
+        periods = [f"{year}-{month:02d}" for year in range(2010, 2026) for month in range(1, 13)]
+        history = {"hard": dict.fromkeys(periods, 20), "brown": dict.fromkeys(periods, 80)}
+        audit, points, errors = reconciliation(history, "2026-12", "2027-01", 123.4565)
+        self.assertEqual(round(sum(points), 3), audit["total_kt"])
+        self.assertEqual(points[0], round(audit["total_kt"] * 0.20, 3))
+        self.assertEqual(audit["method"], "previous_mix")
+        self.assertGreaterEqual(len(errors), 8)
+
     def test_coal_balance_does_not_fill_missing_latest_exports_with_previous_month(self):
         categories = {
             "nrg_bal": ["IPRD", "IMP", "EXP", "STKOP_NAT", "STKCL_NAT", "STK_CHG"],

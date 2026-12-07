@@ -636,7 +636,15 @@ function europeanCoal(dataset, region, period) {
     ]);
     const section = details(`${period} 경탄·갈탄 전망과 경탄 수입 필요량`,
         table(['연료', '최근 인도량', '다음 달 전망', '전년 동기', '과거 오차 기반 범위'], gradeRows),
-        note('주사업 전력·열 생산자 인도량을 연료별로 각각 예측합니다. 갈탄 계열은 갈탄과 아역청탄을 포함합니다.'));
+        note('주사업 전력·열 생산자 인도량입니다. 갈탄 계열은 갈탄과 아역청탄을 포함합니다.'));
+    const reconciliation = market.grade_reconciliation;
+    if (reconciliation) {
+        const method = {previous_mix: '최근 3년 동월 비중', modeled_mix: '품목별 예측 비중',
+            reported_zero: '최근 12개월 공표값이 0인 품목에 0 적용'}[reconciliation.method];
+        section.append(note(`전체 석탄 전망 ${kt(reconciliation.total_kt)}를 ${method} 기준으로 배분했습니다.`));
+        if (reconciliation.same_month_folds) section.append(note(
+            `과거 동월 ${reconciliation.same_month_folds}회 검증 · 경탄 비중 평균 오차 ${fmt(reconciliation.share_mae_pp[reconciliation.method], '%p')}`));
+    }
     const balance = market.hard_coal;
     if (balance) {
         section.append(el('h5', `${balance.period} 전체 용도 경탄 수급`, 'section-title'),
