@@ -49,7 +49,8 @@ class LinkTest(unittest.TestCase):
     def test_scope_reuses_a_shared_source(self):
         source = {"url": "https://a"}
         scope = {"imports": [{"id": "i01", "sources": [source]}],
-                 "processing": [{"id": "m01", "sources": [source]}]}
+                 "processing": [{"id": "m01", "sources": [source]}],
+                 "production": [{"id": "p01", "sources": [source]}]}
         calls = []
 
         def fetch(url):
@@ -58,7 +59,7 @@ class LinkTest(unittest.TestCase):
 
         checks = report.link_checks({"controls": [DEADLINE_DOC["controls"][0]]}, fetch, trade_scope=scope)
         self.assertEqual(calls, ["https://a"])
-        self.assertEqual([check["id"] for check in checks], ["ind-sugar", "i01", "m01"])
+        self.assertEqual([check["id"] for check in checks], ["ind-sugar", "i01", "m01", "p01"])
 
 
 class TradeScopeTest(unittest.TestCase):
@@ -108,6 +109,23 @@ class TradeScopeTest(unittest.TestCase):
         ]}
         flags = report.scope_dates({"controls": []}, scope, date(2027, 1, 8))
         self.assertEqual(flags[0]["state"], "시행 확인 필요")
+
+    def test_production_dates_do_not_inherit_export_restrictions(self):
+        doc = {"controls": [{"id": "idn-coal", "until": "2026-12-10"}]}
+        scope = {
+            "countries": {"IDN": "인도네시아"}, "processing": [], "imports": [],
+            "production": [
+                {"id": "p01", "iso": "IDN", "commodity_ko": "석탄", "status_ko": "시행 중",
+                 "measure_type_ko": "RKAB", "quota_ko": "확정 물량 미확인", "follow_up_ko": "공고 확인",
+                 "review_valid_until": "2026-12-20", "export_control_id": "idn-coal",
+                 "sources": [{"url": "https://a"}]},
+            ],
+        }
+        entry = {"week": "2026-W50", "pairs": {"live": 1, "lifted": 0, "unchecked": 0}}
+        rep = report.build(doc, {}, today=date(2026, 12, 7), entry=entry, notices=[], trade_scope=scope)
+        self.assertEqual([flag["field"] for flag in rep["trade_scope"]["dates"]], ["review_valid_until"])
+        self.assertEqual(report.summary_counts(rep)["production_controls"], 1)
+        self.assertIn("인도네시아 · 석탄 | RKAB | 확정 물량 미확인", report.render(rep))
 
 
 class CandidateTest(unittest.TestCase):

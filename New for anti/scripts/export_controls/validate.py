@@ -156,7 +156,9 @@ def validate_trade_scope(scope, export_ids):
     countries, categories = scope.get("countries"), scope.get("categories")
     if not isinstance(countries, dict) or not countries or not isinstance(categories, dict) or not categories:
         return errors + ["trade scope: countries and categories must be nonempty objects"]
-    for key in ("markets", "imports", "processing"):
+    for key in ("markets", "imports", "processing", "production"):
+        if key == "production" and key not in scope:
+            continue
         rows = scope.get(key)
         if not isinstance(rows, list) or not rows:
             errors.append(f"trade scope: {key} must be a nonempty list")
@@ -166,6 +168,8 @@ def validate_trade_scope(scope, export_ids):
             "markets": ("role_ko", "suppliers", "markets"),
             "imports": ("iso", "status_ko", "origin_ko", "measure_ko"),
             "processing": ("iso", "status_ko", "raw_ko", "processed_ko"),
+            "production": ("iso", "status_ko", "scope_ko", "measure_type_ko", "measure_ko",
+                           "quota_ko", "follow_up_ko"),
         }[key]
         for row in rows:
             name = row.get("id") if key != "markets" else row.get("commodity_ko")
