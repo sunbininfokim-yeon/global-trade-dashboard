@@ -11,8 +11,8 @@ const ledger = read(minerals.event_overlay);
 
 test('three catalogues cover KOSPI and KOSDAQ with resolved companies and evidence', () => {
     const companies = Object.assign({}, ...Object.values(catalogues).map(({companies}) => companies));
-    assert.equal(Object.keys(companies).length, 33);
-    assert.equal(Object.values(companies).filter(({market}) => market === 'KOSDAQ').length, 16);
+    assert.equal(Object.keys(companies).length, 36);
+    assert.equal(Object.values(companies).filter(({market}) => market === 'KOSDAQ').length, 18);
     for (const [id, data] of Object.entries(catalogues)) {
         assert.equal(data.schema, 'portfolio_theme_candidates_v1');
         assert.equal(data.as_of, '2026-12-04');
@@ -89,7 +89,7 @@ test('walk-forward summaries preserve both directional recalls and the same held
 
 test('events preserve observed closing windows and unavailable forward returns', () => {
     assert.equal(ledger.as_of, minerals.as_of);
-    assert.equal(ledger.events.length, 11);
+    assert.equal(ledger.events.length, 17);
     const acquisition = ledger.events.find(({event_id}) => event_id === 'bng_sunglim');
     assert.equal(acquisition.published_timing, 'after_close');
     assert.equal(acquisition.first_close, '2026-10-07');
@@ -101,4 +101,48 @@ test('events preserve observed closing windows and unavailable forward returns',
         assert.ok(Object.keys(row.reactions).every((code) => data.companies[code]));
         assert.ok(row.first_close < row.reference_end_close && row.reference_end_close <= data.as_of);
     }
+});
+
+test('later development distinguishes contracts, amendments, certification, and waiting for close', () => {
+    assert.ok(utilities.cards.some(({program_id, candidate_code}) => program_id === 'yongin_fab1_wastewater' && candidate_code === '066980'));
+    assert.ok(utilities.other_relationships.some(({program_id, stage}) => program_id === 'cheongju_pt7_wastewater' && stage === 'loi'));
+    assert.ok(cooling.other_relationships.some(({stage}) => stage === 'specification_approval'));
+    assert.ok(cooling.other_relationships.some(({stage}) => stage === 'deployment_plan'));
+    const paired = ledger.events.filter(({contract_id}) => contract_id === 'cns_sk_hynix_bulk_2026');
+    assert.deepEqual(paired.map(({event_kind}) => event_kind), ['order', 'amendment']);
+    assert.equal(ledger.pending_events[0].status, 'awaiting_reference_close');
+    assert.equal(ledger.pending_events[0].reactions, undefined);
+});
+
+test('peer results use declared comparison names and exclude the announcement issuers', () => {
+    for (const row of ledger.events) {
+        for (const peers of Object.values(row.peer_benchmarks)) {
+            assert.ok(peers.length >= 2 && new Set(peers).size === peers.length);
+            assert.ok(peers.every((p) => ledger.peer_company_labels[p] && !row.reactions[p]));
+        }
+    }
+    const example = ledger.events.find(({event_id}) => event_id === 'bng_sunglim').reactions['004560'].announcement;
+    assert.ok(example.kospi_relative_pct > 0 && example.peer_relative_pct < 0);
+    const unmatched = ledger.events.find(({event_id}) => event_id === 'motor_recycle_pilot');
+    assert.equal(unmatched.reactions['005380'].announcement.peer_relative_pct, null);
+});
+
+test('individual paths preserve all lag bands, selected earlier window, and later measurements', () => {
+    const data = read('industrial_follow_on_candidates_v1.json');
+    assert.equal(data.records.length, 19);
+    for (const path of data.records) {
+        assert.deepEqual(path.details.map(({lag}) => lag), utilities.lag_bands);
+        const selected = path.details.find(({lag}) => lag.join() === path.selected_lag?.join());
+        if (selected) {
+            assert.ok(selected.selection.bands_per_sample_approx >= data.selection_minimum_approx_nonoverlap_windows);
+            assert.ok(path.details.every(({selection}) =>
+                !selection || selection.bands_per_sample_approx < data.selection_minimum_approx_nonoverlap_windows
+                    || selection.brier_gain <= selected.selection.brier_gain));
+        }
+    }
+    const upstream = data.records.find(({source_code, target_code}) => source_code === '005930' && target_code === '045100');
+    assert.deepEqual(upstream.business_relation.intermediate_codes, ['028260']);
+    assert.ok(upstream.details[0].partial_r.last_1y > .25);
+    assert.ok(upstream.details[0].later.brier_gain < 0);
+    assert.ok(data.records.every(({status}) => status === 'history_only'));
 });

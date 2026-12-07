@@ -3992,6 +3992,22 @@
         "ess_liquid"
       ],
       "source_url": "https://kind.krx.co.kr/external/2023/03/21/000291/20230321001584/11011.htm"
+    },
+    "064400": {
+      "name_ko": "LG CNS",
+      "market": "KOSPI",
+      "program_ids": [
+        "cold_plate_liquid"
+      ],
+      "source_url": "https://connect.lgcns.com/kr/newsroom/press/detail.ax-2608-4"
+    },
+    "364950": {
+      "name_ko": "에이아이코리아",
+      "market": "KOSDAQ",
+      "program_ids": [
+        "cold_plate_liquid"
+      ],
+      "source_url": "https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=03735926645642440"
     }
   },
   "external_entities": {
@@ -4009,6 +4025,12 @@
     },
     "ktnf": {
       "name_ko": "KTNF"
+    },
+    "nvidia": {
+      "name_ko": "NVIDIA"
+    },
+    "samsong_dc": {
+      "name_ko": "삼송 데이터센터"
     }
   },
   "other_relationships": [
@@ -4061,9 +4083,33 @@
       "stage": "shareholding",
       "label_ko": "에프에스티 주주 현황 공시",
       "source_url": "https://samara.kr/disclosure/20260318001663"
+    },
+    {
+      "from_id": "nvidia",
+      "to_id": "066570",
+      "program_id": "cold_plate_liquid",
+      "stage": "specification_approval",
+      "label_ko": "대용량 CDU의 엔비디아 DSX 규격 승인",
+      "source_url": "https://www.lge.co.kr/story/newsroom/236188"
+    },
+    {
+      "from_id": "samsong_dc",
+      "to_id": "064400",
+      "program_id": "cold_plate_liquid",
+      "stage": "deployment_plan",
+      "label_ko": "네이버클라우드와 삼송 GPU 직접 액체냉각 구축·실증 계획",
+      "source_url": "https://connect.lgcns.com/kr/newsroom/press/detail.ax-2608-4"
     }
   ],
-  "development": [],
+  "development": [
+    {
+      "company_code": "364950",
+      "program_id": "cold_plate_liquid",
+      "stage": "prototype_concept",
+      "label_ko": "자체 개발 중인 랙 내 CDU 콘셉트 공개",
+      "source_url": "https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=03735926645642440"
+    }
+  ],
   "theme_price_comparisons": {
     "data_center_cooling": {
       "source_codes": [
