@@ -596,7 +596,30 @@ export function powerSupplyRange(base, limits, reductions) {
     return {lower, upper, unfilled: [Math.max(0, shortage - move.coal - move.gas), shortage]};
 }
 
-function supplyForecast(market, region, efficiency, context, capacity) {
+function reportedNextMonth(dataset, region, period) {
+    const market = dataset?.markets?.[region] ?? dataset?.eu_members?.[region];
+    if (!market) return [];
+    const previous = `${Number(period.slice(0, 4)) - 1}${period.slice(4)}`;
+    const fuels = Object.values(market.fuels);
+    const rows = fuels.map(fuel => {
+        const row = fuel.months.find(item => item.period === period);
+        const prior = fuel.actual.find(item => item.period === previous)?.value;
+        return [fuel.label, fuelAmount(row?.point, fuel.unit), yearChange(prior, row?.point),
+            Number.isFinite(row?.lo) && Number.isFinite(row?.hi)
+                ? `${fuelAmount(row.lo, fuel.unit)}~${fuelAmount(row.hi, fuel.unit)}` : '자료 없음'];
+    });
+    if (!fuels.some(fuel => fuel.months.some(row => row.period === period))) return [];
+    const source = note('');
+    source.append(link(market.source.label, market.source.url));
+    if (market.source.additional) source.append(' · ', link(market.source.additional.label, market.source.additional.url));
+    return [
+        el('h5', '발전·열 생산자 연료 전망', 'section-title'),
+        table(['지표', '다음 달 전망', '전년 동기', '과거 오차 기반 범위'], rows),
+        source,
+    ];
+}
+
+function supplyForecast(market, region, efficiency, context, capacity, burn) {
     const supply = market.next_month_supply;
     if (!supply) return null;
     const month = market.months[1];
@@ -643,6 +666,8 @@ function supplyForecast(market, region, efficiency, context, capacity) {
     ], values => { cuts = values; return renderCases(values); });
     basis.addEventListener('change', () => { inputs[1].textContent = renderCases(cuts); });
     const panel = details(`${month.period} 발전연료 전망과 공급 제약`,
+        ...reportedNextMonth(burn, region, month.period),
+        el('h5', '발전량 기준과 공급 제약 시나리오', 'section-title'),
         table(['연료', `${market.latest.period} 실적 비중`, '다음 달 기준 비중', '발전량 전망', '투입 열량 추정'],
             fuels.map(fuel => [mixLabels[fuel], fmt(100 * market.latest[fuel] / market.latest.total, '%'),
                 fmt(100 * base[fuel] / month.generation_twh, '%'), fmt(base[fuel], ' TWh'),
@@ -660,6 +685,13 @@ function supplyForecast(market, region, efficiency, context, capacity) {
             inventory.append(link('GIE 지하 가스저장', context.storage.url),
                 ` · ${fmt(storage.fill_pct, '%')} / ${fmt(storage.twh, ' TWh')} · ${context.storage.published} 공개 화면`);
             signals.push(inventory);
+        }
+        const sendout = context.lng_sendout?.gwh_day[region];
+        if (Number.isFinite(sendout)) {
+            const node = note('');
+            node.append(link('GIE LNG 터미널 송출', context.lng_sendout.url),
+                ` · ${fmt(sendout, ' GWh/일')} · ${context.lng_sendout.published} 공개 화면`);
+            signals.push(node);
         }
         for (const factor of context.factors.filter(item => !item.regions || item.regions.includes(region))) {
             const item = el('p', null, 'stock-note');
@@ -681,13 +713,16 @@ function yearChange(previous, forecast) {
     return `${signed.format(100 * (forecast / previous - 1))}%`;
 }
 
+function fuelAmount(value, unit) {
+    return unit === 'tonne' ? fmt(value == null ? null : value / 10000, '만 톤')
+        : fmt(value, unit === 'million_m3' ? '백만 m³' : ' PJ');
+}
+
 function fuelBurnPanel(dataset, region) {
     const market = dataset?.markets?.[region] ?? dataset?.eu_members?.[region];
     if (!market) return null;
     const ordered = Object.values(market.fuels);
-    const display = (value, unit) => unit === 'tonne'
-        ? fmt(value == null ? null : value / 10000, '만 톤')
-        : fmt(value, unit === 'million_m3' ? '백만 m³' : ' PJ');
+    const display = fuelAmount;
     const pointAt = (fuel, period) => fuel.months.find(row => row.period === period)?.point;
     const sumPoints = (fuel, periods) => total(periods.map(period => ({point: pointAt(fuel, period)})), 'point');
     const monthly = dataset.periods.map(period => [period, ...ordered.map(fuel =>
@@ -892,7 +927,7 @@ export function mountThermalPower(panel, payload, burn = null, dispatch = null) 
         const missingFuel = market.forecast_fuels?.includes('gas') ? '석탄' : '가스';
         const dispatchStress = dispatchPanel(dispatch, marketCode, payload.efficiency);
         const supply = supplyForecast(market, marketCode, payload.efficiency, payload.supply_context,
-            dispatch?.markets?.[marketCode]?.installed_capacity);
+            dispatch?.markets?.[marketCode]?.installed_capacity, burn);
         content.replaceChildren(el('h4', `${market.label} · 월별 발전 전망`, 'section-title'),
             ...(supply ? [supply] : []),
             ...(reported ? [reported] : []), ...(reference ? [reference] : []),
