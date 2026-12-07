@@ -1,5 +1,7 @@
 import { bioguideUrl, escapeHtml, personLinkHtml } from '../../ui.js';
 import { hemicycle, seatLegend } from './hemicycle.js';
+import { usaPoliticsPersonSlot } from './usa-politics-news.js?v=7';
+
 const PARTY = {
     GOP: { ko: '공화당', color: '#dc2626' },
     DEM: { ko: '민주당', color: '#2563eb' },
@@ -133,7 +135,7 @@ const OFFICES = {
 const leadersHtml = (rows, people) => rows.length
     ? `<div class="elections-disclosure-rows elections-leader-rows">${rows.map((row) => `<div>
         <span>${escapeHtml(row.title)}${row.status_ko ? ` · ${escapeHtml(row.status_ko)}` : ''}${row.source_url ? ` · ${sourceLink('근거', row.source_url)}` : ''}</span>
-        <strong><i aria-hidden="true" class="elections-party-dot" style="background:${partyColor(row.party_abbr)}"></i>${nameHtml(row.name, row.bioguide_id, people)}</strong>
+        <strong><i aria-hidden="true" class="elections-party-dot" style="background:${partyColor(row.party_abbr)}"></i>${nameHtml(row.name, row.bioguide_id, people)}${usaPoliticsPersonSlot(row.name)}</strong>
     </div>`).join('')}</div>`
     : '<p class="elections-muted">공개된 지도부 명부가 없습니다.</p>';
 
