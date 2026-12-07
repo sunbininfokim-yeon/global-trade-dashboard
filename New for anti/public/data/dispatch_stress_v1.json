@@ -595,18 +595,88 @@
           "wind": 12.26
         }
       },
-      "cold_validation": {
-        "coal": {
-          "model_mae_gw": 0.13833091123973754,
-          "zero_delta_mae_gw": 0.11970878678954906,
-          "tested_winters": 3,
-          "applied_delta_gw": null
+      "scenario_validation": {
+        "cold": {
+          "coal": {
+            "model_mae_gw": 0.12323019909340535,
+            "zero_delta_mae_gw": 0.09829829471998963,
+            "tested_winters": 9,
+            "applied_delta_gw": null,
+            "matched_hours": 2503,
+            "matched_winters": [
+              "2015–16",
+              "2016–17",
+              "2017–18",
+              "2018–19",
+              "2019–20",
+              "2020–21",
+              "2021–22",
+              "2022–23",
+              "2023–24",
+              "2024–25",
+              "2025–26"
+            ]
+          },
+          "gas": {
+            "model_mae_gw": 0.9550463924575642,
+            "zero_delta_mae_gw": 1.40377300632072,
+            "tested_winters": 9,
+            "applied_delta_gw": 1.3166685015704473,
+            "matched_hours": 2503,
+            "matched_winters": [
+              "2015–16",
+              "2016–17",
+              "2017–18",
+              "2018–19",
+              "2019–20",
+              "2020–21",
+              "2021–22",
+              "2022–23",
+              "2023–24",
+              "2024–25",
+              "2025–26"
+            ]
+          }
         },
-        "gas": {
-          "model_mae_gw": 1.532109578473095,
-          "zero_delta_mae_gw": 1.7578737794155905,
-          "tested_winters": 3,
-          "applied_delta_gw": 1.4285965077549647
+        "compound": {
+          "coal": {
+            "model_mae_gw": 0.43092896905326045,
+            "zero_delta_mae_gw": 0.32485899457719875,
+            "tested_winters": 8,
+            "applied_delta_gw": null,
+            "matched_hours": 695,
+            "matched_winters": [
+              "2015–16",
+              "2016–17",
+              "2017–18",
+              "2018–19",
+              "2019–20",
+              "2020–21",
+              "2021–22",
+              "2023–24",
+              "2024–25",
+              "2025–26"
+            ]
+          },
+          "gas": {
+            "model_mae_gw": 1.3961801827332634,
+            "zero_delta_mae_gw": 3.449141786186866,
+            "tested_winters": 8,
+            "applied_delta_gw": 3.59793952163194,
+            "matched_hours": 695,
+            "matched_winters": [
+              "2015–16",
+              "2016–17",
+              "2017–18",
+              "2018–19",
+              "2019–20",
+              "2020–21",
+              "2021–22",
+              "2023–24",
+              "2024–25",
+              "2025–26"
+            ]
+          }
         }
       },
       "monthly_weather": {
@@ -615,15 +685,17 @@
         "air_c": 1.296,
         "fuels": {
           "coal": {
-            "test_years": 3,
-            "baseline_mae_twh": 0.7143333333333334,
-            "weather_mae_twh": 0.7238433679296485,
+            "test_years": 4,
+            "test_winter_months": 12,
+            "baseline_mae_twh": 0.77725,
+            "weather_mae_twh": 0.8120742897071793,
             "generation_twh": null
           },
           "gas": {
-            "test_years": 3,
-            "baseline_mae_twh": 1.5579999999999992,
-            "weather_mae_twh": 1.6658070120810742,
+            "test_years": 4,
+            "test_winter_months": 12,
+            "baseline_mae_twh": 2.1552499999999997,
+            "weather_mae_twh": 2.0786421905391554,
             "generation_twh": null
           }
         }
@@ -728,18 +800,82 @@
           "wind": 32.45
         }
       },
-      "cold_validation": {
-        "coal": {
-          "model_mae_gw": 0.0683970234389841,
-          "zero_delta_mae_gw": 0.01581143742865143,
-          "tested_winters": 2,
-          "applied_delta_gw": null
+      "scenario_validation": {
+        "cold": {
+          "coal": {
+            "model_mae_gw": 0.3455516510893055,
+            "zero_delta_mae_gw": 0.21225816271548062,
+            "tested_winters": 7,
+            "applied_delta_gw": null,
+            "matched_hours": 2020,
+            "matched_winters": [
+              "2015–16",
+              "2016–17",
+              "2017–18",
+              "2018–19",
+              "2019–20",
+              "2021–22",
+              "2022–23",
+              "2023–24",
+              "2024–25"
+            ]
+          },
+          "gas": {
+            "model_mae_gw": 0.6676876644503518,
+            "zero_delta_mae_gw": 0.6446699736434409,
+            "tested_winters": 8,
+            "applied_delta_gw": null,
+            "matched_hours": 2283,
+            "matched_winters": [
+              "2015–16",
+              "2016–17",
+              "2017–18",
+              "2018–19",
+              "2019–20",
+              "2021–22",
+              "2022–23",
+              "2023–24",
+              "2024–25",
+              "2025–26"
+            ]
+          }
         },
-        "gas": {
-          "model_mae_gw": 0.7232785347573705,
-          "zero_delta_mae_gw": 0.7440289080848403,
-          "tested_winters": 2,
-          "applied_delta_gw": null
+        "compound": {
+          "coal": {
+            "model_mae_gw": 0.8701298846437885,
+            "zero_delta_mae_gw": 0.19723259017491576,
+            "tested_winters": 6,
+            "applied_delta_gw": null,
+            "matched_hours": 783,
+            "matched_winters": [
+              "2015–16",
+              "2017–18",
+              "2018–19",
+              "2019–20",
+              "2020–21",
+              "2021–22",
+              "2023–24",
+              "2024–25"
+            ]
+          },
+          "gas": {
+            "model_mae_gw": 1.650256758080615,
+            "zero_delta_mae_gw": 2.9608117215314804,
+            "tested_winters": 7,
+            "applied_delta_gw": 3.426889700774779,
+            "matched_hours": 899,
+            "matched_winters": [
+              "2015–16",
+              "2017–18",
+              "2018–19",
+              "2019–20",
+              "2020–21",
+              "2021–22",
+              "2023–24",
+              "2024–25",
+              "2025–26"
+            ]
+          }
         }
       },
       "monthly_weather": {
@@ -748,15 +884,17 @@
         "air_c": 1.353,
         "fuels": {
           "coal": {
-            "test_years": 3,
-            "baseline_mae_twh": 0.11199999999999997,
-            "weather_mae_twh": 0.11327135048879526,
+            "test_years": 4,
+            "test_winter_months": 12,
+            "baseline_mae_twh": 0.18949999999999997,
+            "weather_mae_twh": 0.11265813160650912,
             "generation_twh": null
           },
           "gas": {
-            "test_years": 3,
-            "baseline_mae_twh": 0.5559999999999999,
-            "weather_mae_twh": 0.6445895873346852,
+            "test_years": 4,
+            "test_winter_months": 12,
+            "baseline_mae_twh": 1.403,
+            "weather_mae_twh": 1.3345828278597582,
             "generation_twh": null
           }
         }

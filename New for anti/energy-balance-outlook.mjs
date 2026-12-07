@@ -537,6 +537,10 @@ function monthlyWeatherPanel(data, month, efficiency, source) {
     const fuels = ['coal', 'gas'];
     const result = el('div');
     const scenario = details(`${signal.period} 한파·저풍력 발전연료 시나리오`);
+    const cases = [
+        ['한파', data.scenario_validation?.cold ?? data.cold_validation],
+        ['한파·저풍력', data.scenario_validation?.compound ?? data.fuel_validation],
+    ];
     if (Number.isFinite(signal.air_c)) {
         const dated = note(`${signal.released} 발행 · 1월 평균 기온 편차 ${difference(signal.air_c, '°C')} · `);
         if (source) dated.append(link(source.label, source.url));
@@ -550,10 +554,7 @@ function monthlyWeatherPanel(data, month, efficiency, source) {
     })), ...controls([['hours', '한파 지속 시간 (시간)', 1, 744, 72]], ({hours}) => {
         result.replaceChildren();
         if (!Number.isFinite(hours)) return '조건 지속 시간을 입력하세요.';
-        const cases = [
-            ['기준 전망', null], ['한파', data.cold_validation], ['한파·저풍력', data.fuel_validation],
-        ];
-        const rows = cases.map(([label, validation]) => [label, ...fuels.flatMap(fuel => {
+        const rows = [['기준 전망', null], ...cases].map(([label, validation]) => [label, ...fuels.flatMap(fuel => {
             const baseline = month[fuel]?.generation_twh;
             const hourly = validation ? validation[fuel].applied_delta_gw : 0;
             if (!Number.isFinite(hourly) || !Number.isFinite(baseline)) return ['검증 보류', '검증 보류'];
@@ -566,6 +567,14 @@ function monthlyWeatherPanel(data, month, efficiency, source) {
         return '';
     }), result,
     note('시간대별 실측으로 검증된 변화만 입력한 시간 동안 적용합니다. 한파와 한파·저풍력은 각각 기준 전망과 비교합니다.'));
+    if (data.scenario_validation) scenario.append(details('연료별 실측 검증',
+        table(['조건', '연료', '매칭 실측', '검증 겨울', '변화 모형 MAE', '증감 0 MAE'], cases.flatMap(([label, rows]) =>
+            fuels.map(fuel => {
+                const record = rows[fuel];
+                return [label, mixLabels[fuel], fmt(record.matched_hours, '시간'), fmt(record.tested_winters, '회'),
+                    fmt(record.model_mae_gw, ' GW'), fmt(record.zero_delta_mae_gw, ' GW')];
+            }))),
+        note('2015–16부터 최대 11개 겨울 사용. 연료별 실측을 따로 검증합니다. 저풍력은 해당 겨울 풍력 발전 하위 25%입니다.')));
     return scenario;
 }
 

@@ -56,13 +56,13 @@ def utc_window(year, zone):
                  for day in (date(year, 12, 1), date(year + 1, 3, 1)))
 
 
-def power_rows(payload, start, end):
+def power_rows(payload, start, end, allow_partial=False):
     stamps = payload["unix_seconds"]
     paths = {entry["name"]: entry["data"] for entry in payload["production_types"]}
     grouped = {fuel: [paths[name] for name in names if name in paths] for fuel, names in SERIES.items()}
     if not all(grouped.values()):
         raise ValueError("Power source missing a required production or load series")
-    return hourly_power(stamps, grouped, start, end)
+    return hourly_power(stamps, grouped, start, end, allow_partial)
 
 
 def rte_series(stream):
@@ -80,15 +80,17 @@ def rte_series(stream):
     return stamps, {fuel: [values] for fuel, values in data.items()}
 
 
-def hourly_power(stamps, grouped, start, end):
+def hourly_power(stamps, grouped, start, end, allow_partial=False):
     """Average the complete 15-, 30- or 60-minute MW samples within each UTC hour."""
     groups = defaultdict(list)
     for index, stamp in enumerate(stamps):
         if start.timestamp() <= stamp < end.timestamp():
             groups[stamp // 3600 * 3600].append(index)
     for hour, indexes in groups.items():
+        if len(indexes) not in (1, 2, 4):
+            continue
         step = 3600 // len(indexes)
-        if step not in (900, 1800, 3600) or [stamps[i] for i in indexes] != list(range(hour, hour + 3600, step)):
+        if [stamps[i] for i in indexes] != list(range(hour, hour + 3600, step)):
             continue
         first, last = indexes[0], indexes[-1]
         nearby = [stamps[i + 1] - stamps[i] for i in range(max(0, first - 2), min(len(stamps) - 1, last + 2))]
@@ -98,9 +100,9 @@ def hourly_power(stamps, grouped, start, end):
         for fuel, components in grouped.items():
             selected = [component[i] for component in components for i in indexes]
             if any(value is None or not math.isfinite(value) or value < 0 for value in selected):
-                break
+                continue
             values[fuel] = sum(selected) / len(indexes) / 1000
-        if len(values) == len(grouped):
+        if values and (allow_partial or len(values) == len(grouped)):
             yield datetime.fromtimestamp(hour, timezone.utc), values
 
 
@@ -127,7 +129,7 @@ def weather_days(payloads):
             for day in common if all(point["T2M"][day] > -100 and point["WS50M"][day] >= 0 for point in points)}
 
 
-def matched_winter(power, weather, zone, outages, cold_only=False):
+def matched_winter(power, weather, zone, outages):
     """Compare hours to the same local month, hour and weekday/weekend stratum."""
     entries = [(stamp, values, weather[stamp.strftime("%Y%m%d")])
                for stamp, values in power if stamp.strftime("%Y%m%d") in weather]
@@ -146,8 +148,7 @@ def matched_winter(power, weather, zone, outages, cold_only=False):
         values = {**values, **({"nuclear_unavailable": outages.get(stamp, 0.0)} if outages is not None else {})}
         if mild <= air <= warm and normal <= values["wind"] <= high:
             reference[key].append(values)
-        wind_condition = normal <= values["wind"] <= high if cold_only else wind_speed <= low_wind and values["wind"] <= small
-        if air <= cold and wind_condition:
+        if air <= cold and wind_speed <= low_wind and values["wind"] <= small:
             stressed.append((stamp, key, values))
     benchmarks = {key: {field: mean(row[field] for row in rows) for field in rows[0]}
                   for key, rows in reference.items() if len(rows) >= 3}
@@ -160,17 +161,70 @@ def matched_winter(power, weather, zone, outages, cold_only=False):
             "reference_gw": {field: mean(ref[field] for _, _, ref in matched) for field in matched[0][2]}}
 
 
-def year_comparison(winters):
+def year_comparison(winters, fuels=("coal", "gas"), training_window=None):
     output = {}
-    for fuel in ("coal", "gas"):
+    for fuel in fuels:
         contrasts = [row["actual_gw"][fuel] - row["reference_gw"][fuel] for row in winters]
-        errors = [abs(contrasts[i] - mean(contrasts[:i])) for i in range(2, len(contrasts))]
+        errors = [abs(contrasts[i] - mean(contrasts[max(0, i - (training_window or i)):i]))
+                  for i in range(2, len(contrasts))]
         mae = mean(errors) if errors else None
         baseline = mean(map(abs, contrasts[2:])) if errors else None
         accepted = len(errors) >= MIN_TEST_WINTERS and baseline > 0 and mae <= baseline * 0.95
+        current = contrasts[-training_window:] if training_window else contrasts
         output[fuel] = {"model_mae_gw": mae, "zero_delta_mae_gw": baseline, "tested_winters": len(errors),
-                        "applied_delta_gw": mean(contrasts) if accepted else None}
+                        "applied_delta_gw": mean(current) if accepted else None}
     return output
+
+
+def southern_winter(power, weather, zone, fuel, cold_only):
+    """Match a fuel's reported hours to comparable hours up to three weeks away."""
+    timezone_local = ZoneInfo(zone)
+    entries = []
+    for stamp, values in power:
+        condition = weather.get(stamp.strftime("%Y%m%d"))
+        if condition is not None and "wind" in values:
+            local = stamp.astimezone(timezone_local)
+            entries.append((local, condition[0], values))
+    if len(entries) < 24 * 70:
+        return None
+    days = {stamp.date(): air for stamp, air, _ in entries}
+    cold, mild, warm = np.quantile(list(days.values()), [0.25, 0.35, 0.80])
+    small, normal, high = np.quantile([values["wind"] for _, _, values in entries], [0.25, 0.35, 0.85])
+    reference = defaultdict(list)
+    stress = []
+    valid_hours = 0
+    for stamp, air, values in entries:
+        if fuel not in values:
+            continue
+        valid_hours += 1
+        day = stamp.date()
+        key = stamp.hour, stamp.weekday() >= 5
+        output = values[fuel]
+        normal_wind = normal <= values["wind"] <= high
+        if mild <= air <= warm and normal_wind:
+            reference[key].append((day, output))
+        if air <= cold and (normal_wind if cold_only else values["wind"] <= small):
+            stress.append((day, key, output))
+    if valid_hours < 24 * 70:
+        return None
+    matches = []
+    for day, key, output in stress:
+        sample = [value for other, value in reference[key] if abs((day - other).days) <= 21]
+        if len(sample) >= 3:
+            matches.append((day, output, mean(sample)))
+    matched_days = len({day for day, _, _ in matches})
+    if len(matches) < 36 or matched_days < 4:
+        return None
+    return {"hours": len(matches), "days": matched_days, "valid_hours": valid_hours,
+            "actual_gw": {fuel: mean(row[1] for row in matches)},
+            "reference_gw": {fuel: mean(row[2] for row in matches)}}
+
+
+def southern_validation(rows):
+    return {case: {fuel: {**year_comparison(winters, (fuel,), training_window=5)[fuel],
+                          "matched_hours": sum(row["hours"] for row in winters),
+                          "matched_winters": [row["winter"] for row in winters]}
+                   for fuel, winters in samples.items()} for case, samples in rows.items()}
 
 
 def edf_events(stream):
@@ -205,16 +259,20 @@ def outage_hours(events, start, end):
 
 def collect(cache, as_of, years, forecast_cache=None):
     jobs = {}
+    southern_years = list(range(max(2015, years[-1] - 10), years[-1] + 1))
+    market_years = {code: southern_years if code in SOUTH else years for code in MARKETS}
     for code, (country, zone, sites) in MARKETS.items():
         jobs[f"{code}-capacity"] = (f"{ENERGY_API}/installed_power", {"country": country, "time_step": "yearly"})
+        window = market_years[code]
         if code != "FRA":
-            for year in years:
+            for year in window:
                 start, end = utc_window(year, zone)
                 jobs[f"{code}-{year}"] = (f"{ENERGY_API}/public_power", {"country": country, "start": start.isoformat(), "end": end.isoformat()})
         for index, (lat, lon) in enumerate(sites):
-            jobs[f"{code}-weather-{index}-{years[-1]}"] = (NASA_API, {"parameters": "T2M,WS50M", "community": "RE",
+            name = f"{code}-weather-{index}-{window[0]}-{window[-1]}" if code in SOUTH else f"{code}-weather-{index}-{window[-1]}"
+            jobs[name] = (NASA_API, {"parameters": "T2M,WS50M", "community": "RE",
                 "latitude": lat, "longitude": lon, "time-standard": "UTC", "format": "JSON",
-                "start": f"{years[0]}1130", "end": f"{years[-1] + 1}0301"})
+                "start": f"{window[0]}1130", "end": f"{window[-1] + 1}0301"})
 
     def download(item):
         name, (url, params) = item
@@ -254,26 +312,35 @@ def collect(cache, as_of, years, forecast_cache=None):
         france = rte_series(stream)
     markets = {}
     for code, (_, zone, sites) in MARKETS.items():
-        weather = weather_days([raw[f"{code}-weather-{i}-{years[-1]}"] for i in range(len(sites))])
-        winters, insufficient, cold_winters = [], [], []
-        for year in years:
+        window = market_years[code]
+        suffix = f"{window[0]}-{window[-1]}" if code in SOUTH else str(window[-1])
+        weather = weather_days([raw[f"{code}-weather-{i}-{suffix}"] for i in range(len(sites))])
+        winters, insufficient = [], []
+        southern = {case: {"coal": [], "gas": []} for case in ("cold", "compound")}
+        for year in window:
             start, end = utc_window(year, zone)
             outages = outage_hours(events, start, end) if code == "FRA" else None
-            power = hourly_power(*france, start, end) if code == "FRA" else power_rows(raw[f"{code}-{year}"], start, end)
+            power = (hourly_power(*france, start, end) if code == "FRA"
+                     else power_rows(raw[f"{code}-{year}"], start, end, allow_partial=code in SOUTH))
             power = list(power)
-            result = matched_winter(power, weather, zone, outages)
-            row = {"winter": f"{year}–{str(year + 1)[-2:]}", **result}
-            (insufficient if "reason" in row else winters).append(row)
+            term = f"{year}–{str(year + 1)[-2:]}"
+            if year in years:
+                complete = [(stamp, values) for stamp, values in power if SERIES.keys() <= values.keys()]
+                result = matched_winter(complete, weather, zone, outages)
+                row = {"winter": term, **result}
+                (insufficient if "reason" in row else winters).append(row)
             if code in SOUTH:
-                cold = matched_winter(power, weather, zone, outages, cold_only=True)
-                if "reason" not in cold:
-                    cold_winters.append({"winter": row["winter"], **cold})
+                for case, fuel_rows in southern.items():
+                    for fuel, samples in fuel_rows.items():
+                        sample = southern_winter(power, weather, zone, fuel, cold_only=case == "cold")
+                        if sample:
+                            samples.append({"winter": term, **sample})
         if not winters:
             raise ValueError(f"{code}: no winter with a matched hourly sample")
         markets[code] = {"winters": winters, "insufficient_winters": insufficient, "fuel_validation": year_comparison(winters),
                          "installed_capacity": installed_capacity(raw[f"{code}-capacity"], as_of)}
         if code in SOUTH:
-            markets[code]["cold_validation"] = year_comparison(cold_winters)
+            markets[code]["scenario_validation"] = southern_validation(southern)
     target = shift(str(as_of)[:7], 1)
     if target.endswith("-01"):
         locations = {code: MARKETS[code][2] for code in SOUTH}

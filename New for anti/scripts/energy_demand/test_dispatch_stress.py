@@ -2,7 +2,8 @@ import io
 import unittest
 from datetime import date, datetime, timedelta, timezone
 
-from dispatch_stress import complete_winters, edf_events, hourly_power, outage_hours, power_rows, rte_series, year_comparison
+from dispatch_stress import (complete_winters, edf_events, hourly_power, outage_hours,
+                             power_rows, rte_series, southern_winter, year_comparison)
 from winter_weather import temperature_validation
 
 
@@ -22,6 +23,21 @@ class DispatchStressTest(unittest.TestCase):
         }
         rows = list(power_rows(payload, start, start + timedelta(hours=2)))
         self.assertEqual(rows, [(start + timedelta(hours=1), {"coal": .9, "gas": .8, "wind": .25, "load": 2.3})])
+
+    def test_regional_gas_comparison_survives_unreported_coal(self):
+        start = datetime(2025, 12, 1, tzinfo=timezone.utc)
+        power = []
+        weather = {}
+        for day in range(90):
+            beginning = start + timedelta(days=day)
+            cold = day % 4 == 0
+            weather[beginning.strftime("%Y%m%d")] = (0 if cold else 10, 5)
+            power.extend((beginning + timedelta(hours=hour), {"gas": 4 if cold else 2, "wind": 1 if cold else 3})
+                         for hour in range(24))
+        rows = southern_winter(power, weather, "Europe/Madrid", "gas", cold_only=False)
+        self.assertEqual(rows["valid_hours"], 2160)
+        self.assertEqual(rows["actual_gw"]["gas"] - rows["reference_gw"]["gas"], 2)
+        self.assertIsNone(southern_winter(power, weather, "Europe/Madrid", "coal", cold_only=False))
 
     def test_rte_uses_actual_half_hours_and_preserves_reported_zero(self):
         rows = io.StringIO("date_heure;charbon;gaz;eolien;consommation\n"
