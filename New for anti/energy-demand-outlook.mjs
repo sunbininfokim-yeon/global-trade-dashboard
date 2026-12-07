@@ -5,6 +5,7 @@ const heatPath = '/public/data/energy_heat_outlook_v1.json';
 const balancePath = '/public/data/energy_balance_outlook_v1.json';
 const powerPath = '/public/data/thermal_power_outlook_v1.json';
 const fuelBurnPath = '/public/data/power_fuel_burn_v1.json';
+const dispatchPath = '/public/data/dispatch_stress_v1.json';
 const numbers = new Intl.NumberFormat('ko-KR', {maximumFractionDigits: 1});
 const signed = new Intl.NumberFormat('ko-KR', {maximumFractionDigits: 1, signDisplay: 'exceptZero'});
 const ton = (value) => `${numbers.format(value / 10000)}만 톤`;
@@ -479,11 +480,11 @@ function init() {
         }
         if (!active || mounted || pending) return;
         panel.textContent = '기상 수요 전망을 불러오는 중…';
-        const routes = [path, weeklyPath, globalPath, heatPath, balancePath, powerPath, fuelBurnPath];
+        const routes = [path, weeklyPath, globalPath, heatPath, balancePath, powerPath, fuelBurnPath, dispatchPath];
         pending = Promise.all(routes.map(url =>
             fetch(url, {cache: 'no-cache'}).then(response => response.ok ? response.json() : null).catch(() => null)));
         try {
-            const [payload, weekly, global, heat, balance, power, burn] = await pending;
+            const [payload, weekly, global, heat, balance, power, burn, dispatch] = await pending;
             const hasLegacy = payload?.schema_version === 'energy_demand_outlook_v1';
             const hasGlobal = global?.schema_version === 'energy_demand_global_v1';
             const hasHeat = heat?.schema_version === 'energy_heat_outlook_v1';
@@ -508,7 +509,8 @@ function init() {
                 };
                 if (balanceRenderer && hasPower) {
                     const measured = burn?.schema_version === 'power_fuel_burn_v1' ? burn : null;
-                    balanceRenderer.mountThermalPower(addView('발전용 석탄·가스 수요 전망'), power, measured);
+                    const stress = dispatch?.schema_version === 'dispatch_stress_v1' ? dispatch : null;
+                    balanceRenderer.mountThermalPower(addView('발전용 석탄·가스 수요 전망'), power, measured, stress);
                 }
                 if (balanceRenderer && hasBalance) {
                     const balancePane = addView('석탄·LNG 겨울 수급 전망');

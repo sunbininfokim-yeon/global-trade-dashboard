@@ -88,6 +88,19 @@ python3 'New for anti/scripts/energy_demand/thermal_power.py' \
 
 [Ember 월간](https://ember-energy.org/data/monthly-electricity-data/) · [Ember 연간](https://ember-energy.org/data/yearly-electricity-data/)
 
+### 시간대별 한랭·저풍력 재현
+
+```sh
+python3 'New for anti/scripts/energy_demand/dispatch_stress.py' \
+  --as-of 2026-12-07 --cache /tmp/gtd-dispatch-20261207
+```
+
+독일·폴란드·네덜란드는 Fraunhofer ISE Energy-Charts의 공개 순발전량과 부하, 프랑스는 RTE éCO₂mix의 통합·확정 발전량과 소비 실적을 쓴다. 15분 및 30분 자료에서 입력이 완전한 구간을 UTC 시간 평균으로 계산한다. NASA POWER의 각 시장 대표 3개 지점의 일평균 기온·50m 풍속을 단순 평균한다. 최근 5개 완료 겨울에 기온 하위 25%, 풍속 중앙값 이하, 시간별 풍력 출력 하위 25%가 겹치는 시간을 표본으로 선정한다. 같은 겨울의 달·현지 시각·평일 여부가 같고 기온 35~80분위, 풍력 출력 35~85분위인 시간의 평균을 비교 기준으로 쓴다. 비교 시간 3개 이상이며 스트레스 표본 36시간·4일 이상인 겨울을 사용한다.
+
+겨울별 평균 차이를 과거 겨울로만 추정해 다음 겨울의 실제 평균 차이와 비교한다. 3개 이상 검증 겨울에서 변화 0 기준보다 MAE가 5% 이상 낮은 연료만 사용자 지정 지속 시간에 대해 투입 PJ로 환산한다. 날씨·가격·무역·정비가 함께 변할 수 있으므로 추정량은 조건부 시나리오로 해석한다. 설비는 완료된 달력 연도의 명목 용량을 표시한다. 프랑스 EDF 원전은 정지 공시의 최신 개정본을 적용하고, 설비·시간별로 겹치는 공시는 최대 정지량 한 건만 센다. 원천 호출은 공개 API의 요청 한도를 준수하며 응답을 캐시한다.
+
+[Fraunhofer ISE Energy-Charts · CC BY 4.0](https://api.energy-charts.info/) · [RTE éCO₂mix](https://www.data.gouv.fr/datasets/donnees-eco2mix-nationales-consolidees-et-definitives) · [NASA POWER](https://power.larc.nasa.gov/docs/services/api/temporal/daily/) · [EDF 원전 정지 공시](https://opendata.edf.fr/datasets/historique-des-indisponibilites-des-moyens-de-production-de-edf-sa-depuis-2015)
+
 ### 한국·일본·미국 발전연료 실측 모형
 
 ```sh

@@ -519,6 +519,68 @@ function transitionPanel(transition, efficiency) {
         rules, history);
 }
 
+const stressLabels = {coal: '석탄 발전', gas: '가스 발전', wind: '풍력 발전', load: '전력 수요',
+    nuclear_unavailable: 'EDF 원전 정지 공시'};
+
+export function stressFuelDelta(deltaGw, hours, efficiency) {
+    return Number.isFinite(deltaGw) && Number.isFinite(hours) && hours > 0 && Number.isFinite(efficiency) && efficiency > 0
+        ? deltaGw * hours / 1000 * 3.6 / efficiency : null;
+}
+
+function dispatchPanel(dataset, region, efficiency) {
+    const market = dataset?.markets?.[region];
+    if (!market?.winters?.length) return null;
+    const {winters, fuel_validation: validation, installed_capacity: capacity} = market;
+    const metrics = Object.keys(winters[0].actual_gw);
+    const average = (basis, fuel) => total(winters.map(row => ({value: row[basis][fuel]})), 'value') / winters.length;
+    const difference = (value, unit) => `${signed.format(value)}${unit}`;
+    const sources = el('p', null, 'stock-note');
+    const sourceKeys = region === 'FRA' ? ['france', 'generation', 'weather', 'outages'] : ['generation', 'weather'];
+    for (const [index, source] of sourceKeys.map(key => dataset.sources[key]).filter(Boolean).entries()) {
+        if (index) sources.append(' · ');
+        sources.append(link(source.label, source.url));
+    }
+    const panel = details('한랭·저풍력 시간대 검증',
+        note(`${winters[0].winter}~${winters.at(-1).winter} 겨울 · 조건 충족 ${fmt(total(winters, 'hours'), '시간')} · 겨울별 동일 가중`),
+        table(['지표', '한랭·저풍력', '비교 시간대', '평균 차이'], metrics.map(fuel => {
+            const actual = average('actual_gw', fuel), control = average('reference_gw', fuel);
+            return [stressLabels[fuel], fmt(actual, ' GW'), fmt(control, ' GW'), difference(actual - control, ' GW')];
+        })),
+        details('겨울별 발전 차이와 검증',
+            table(['겨울', '매칭 시간', '한랭 기온 기준', '저풍력 기준', '석탄 차이', '가스 차이'], winters.map(row => [
+                row.winter, fmt(row.hours, '시간'), fmt(row.cold_c, '°C'), fmt(row.low_wind_gw, ' GW'),
+                difference(row.actual_gw.coal - row.reference_gw.coal, ' GW'),
+                difference(row.actual_gw.gas - row.reference_gw.gas, ' GW'),
+            ])),
+            table(['연료', '검증 겨울', '추정 모형 MAE', '증감 0 기준 MAE', '환산 적용'], ['coal', 'gas'].map(fuel => {
+                const row = validation[fuel];
+                return [stressLabels[fuel], fmt(row.tested_winters, '개'), fmt(row.model_mae_gw, ' GW'),
+                    fmt(row.zero_delta_mae_gw, ' GW'), Number.isFinite(row.applied_delta_gw) ? '적용' : '보류'];
+            }))),
+        note('한랭은 대표 3개 지점의 일평균 기온 하위 25%입니다. 50m 일평균 풍속이 중앙값 이하이고 시간별 풍력 발전이 하위 25%인 시간만 사용했습니다. 같은 달·시각·평일 여부의 평상 조건과 비교합니다.'),
+        ...controls([
+            ['hours', '조건 지속 시간', 1, 744, 24],
+            ['lngShare', '가스 중 LNG 공급 비중 (%)', 0, 100],
+        ], ({hours, lngShare}) => {
+            if (!Number.isFinite(hours)) return '조건 지속 시간을 입력하세요.';
+            const coal = stressFuelDelta(validation.coal.applied_delta_gw, hours, efficiency.coal);
+            const gas = stressFuelDelta(validation.gas.applied_delta_gw, hours, efficiency.gas);
+            const change = value => value == null ? '검증 보류' : difference(value, ' PJ');
+            const lng = gas != null && Number.isFinite(lngShare)
+                ? ` · LNG 환산 ${difference(gas * lngShare / 49.2, '만 톤')}` : '';
+            return `${hours}시간 조건부 연료 변화 · 석탄 ${change(coal)} · 가스 ${change(gas)}${lng}`;
+        }),
+        note('후행 겨울 검증에서 증감 0 기준보다 오차가 5% 이상 낮았던 연료의 변화만 환산합니다. 지속 시간은 시나리오 입력값입니다.'));
+    if (capacity) panel.append(note(`${capacity.year}년 보고 명목 설비 · 석탄 ${fmt(capacity.gw.coal, ' GW')} · 가스 ${fmt(capacity.gw.gas, ' GW')} · 풍력 ${fmt(capacity.gw.wind, ' GW')}`));
+    for (const row of market.insufficient_winters || []) {
+        const count = Number.isFinite(row.hours) ? ` · ${fmt(row.hours, '시간')} / ${fmt(row.days, '일')} 매칭` : '';
+        panel.append(note(`${row.winter} 재현 표본 부족 · ${row.reason}${count}`));
+    }
+    if (region === 'FRA') panel.append(note('EDF 원전 정지 공시는 설비별 최신 개정 기록을 사용하며 중첩 시간은 설비별 최대 정지 용량을 적용합니다.'));
+    panel.append(sources);
+    return panel;
+}
+
 const burnMethods = {
     seasonal: '최근 3년 동월', last_year: '전년 동월', short_last_year: '전년 동월 참고치', recent_regime: '설비 변경 이후 실적 기준', recent_change: '최근 12개월 소비 변화', air: '계절 기온예보 반영',
 };
@@ -626,7 +688,7 @@ function fuelBurnPanel(dataset, region) {
     return node;
 }
 
-export function mountThermalPower(panel, payload, burn = null) {
+export function mountThermalPower(panel, payload, burn = null, dispatch = null) {
     const monthly = Object.entries(payload.markets);
     const annual = Object.entries(payload.annual_markets || {});
     const euMembers = {...burn?.eu_members, ...payload.eu_members};
@@ -737,6 +799,7 @@ export function mountThermalPower(panel, payload, burn = null) {
             })])));
         const partialPower = market.forecast_fuels?.length === 1;
         const missingFuel = market.forecast_fuels?.includes('gas') ? '석탄' : '가스';
+        const dispatchStress = dispatchPanel(dispatch, marketCode, payload.efficiency);
         content.replaceChildren(el('h4', `${market.label} · 월별 발전 전망`, 'section-title'),
             ...(reported ? [reported] : []), ...(reference ? [reference] : []),
             note(`전국 발전량 모형 · 공통 월 실적 ${market.history_from}~${market.latest.period} · ${market.history_months}개월 · 모형에 사용한 실적은 ${market.train_through}까지`),
@@ -744,6 +807,7 @@ export function mountThermalPower(panel, payload, burn = null) {
             fuelTable(market.months),
             ...(yoyPower ? [yoyPower] : []),
             ...(market.transition ? [transitionPanel(market.transition, payload.efficiency)] : []),
+            ...(dispatchStress ? [dispatchStress] : []),
             note(partialPower ? '가스 투입은 모든 공급원의 발전용 천연가스입니다.'
                 : '가스 투입은 모든 공급원의 발전용 천연가스입니다. LNG 환산은 아래에 실제 LNG 공급 비중을 입력해 계산합니다.'),
             details('순차 재현 검증과 발전량 범위',
