@@ -783,8 +783,9 @@ const pfRenderResult = (host, R, profile) => {
         </div>`;
 };
 
-const renderPfInput = (root, onDone) => {
+const renderPfInput = (root, onDone, onHoldingsChanged) => {
     const pf = pfLoad() || pfBlank();
+    if (onHoldingsChanged) onHoldingsChanged(pf.positions.map((position) => pfInstOf(position).yahoo));
     const total = pf.positions.reduce((a, p) => a + Math.abs(pfValueOf(p) || 0), 0);
 
     root.innerHTML = `
@@ -1072,21 +1073,21 @@ const renderPfInput = (root, onDone) => {
         } else return;
 
         pfSave(next);
-        renderPfInput(root, onDone);
+        renderPfInput(root, onDone, onHoldingsChanged);
     });
 
     root.querySelectorAll('.pf-del').forEach((b) => b.addEventListener('click', () => {
         const next = pfLoad() || pfBlank();
         next.positions.splice(Number(b.dataset.i), 1);
         pfSave(next);
-        renderPfInput(root, onDone);
+        renderPfInput(root, onDone, onHoldingsChanged);
     }));
 
     root.querySelectorAll('input[name="pf-profile"]').forEach((r) => r.addEventListener('change', () => {
         const next = pfLoad() || pfBlank();
         next.risk_profile = r.value;
         pfSave(next);
-        renderPfInput(root, onDone);
+        renderPfInput(root, onDone, onHoldingsChanged);
     }));
 
     root.querySelector('#pf-clear')?.addEventListener('click', () => {
@@ -1094,12 +1095,12 @@ const renderPfInput = (root, onDone) => {
         pfSave(pfBlank());
         pfLastUnresolved = [];
         pfLastUploadStatus = '';
-        renderPfInput(root, onDone);
+        renderPfInput(root, onDone, onHoldingsChanged);
     });
 
     root.querySelector('#pf-upload-dismiss')?.addEventListener('click', () => {
         pfLastUnresolved = [];
-        renderPfInput(root, onDone);
+        renderPfInput(root, onDone, onHoldingsChanged);
     });
 
     const fileEl = root.querySelector('#pf-file');
@@ -1121,7 +1122,7 @@ const renderPfInput = (root, onDone) => {
             pfLastUploadStatus = err.message || '파일을 읽지 못했습니다.';
         } finally {
             fileEl.value = '';
-            renderPfInput(root, onDone);
+            renderPfInput(root, onDone, onHoldingsChanged);
         }
     });
 
@@ -1937,9 +1938,11 @@ const renderPortfolioLab = async (host) => {
     const panel = host.querySelector('#pf-panel');
 
     const renderManual = () => {
-        panel.innerHTML = `<div id="pf-form"></div><div id="pf-out"></div>`;
+        panel.innerHTML = `<div id="pf-form"></div><div id="pf-out"></div><div id="pf-industry"></div>`;
         const form = panel.querySelector('#pf-form');
         const out = panel.querySelector('#pf-out');
+        const industry = panel.querySelector('#pf-industry');
+        let industryRevision = 0;
 
         const run = async () => {
             const pf = pfLoad() || pfBlank();
@@ -1959,7 +1962,16 @@ const renderPortfolioLab = async (host) => {
             }
         };
 
-        renderPfInput(form, run);
+        renderPfInput(form, run, (symbols) => {
+            const revision = ++industryRevision;
+            import('/industry-relations/view.mjs').then(({ mountPortfolio }) => {
+                if (industry.isConnected && revision === industryRevision) mountPortfolio(industry, symbols);
+            }).catch(() => {
+                if (industry.isConnected && revision === industryRevision) {
+                    industry.textContent = '연관 기업 화면을 불러오지 못했습니다.';
+                }
+            });
+        });
 
         // A saved portfolio is a standing request to see its numbers.
         const saved = pfLoad();
