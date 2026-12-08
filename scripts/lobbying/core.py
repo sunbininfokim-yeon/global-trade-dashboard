@@ -138,23 +138,27 @@ def fara_records(rows, kind, countries=None):
 def policy_refs(text, evidence):
     """Only explicit identifiers. A report year never supplies a missing Congress."""
     refs = []
+
+    def add(match, kind, target):
+        # The same identifier can appear more than once, with different context.
+        location = {**evidence, 'char_start': match.start(), 'char_end': match.end()}
+        refs.append({'reference_key': digest([kind, match.group(0), location]),
+                     'target_type': kind, 'target_id': target, 'raw_reference': match.group(0),
+                     'resolution_status': 'explicit_identifier' if target else 'ambiguous',
+                     'evidence': location})
+
     for m in re.finditer(r'\b(H\s*\.?\s*R\s*\.?|S\s*\.)(?:\s*)(\d+)\b', text or '', re.I):
         context = text[max(0, m.start()-100):m.end()+100]
         congresses = set(re.findall(r'\b(\d{3})(?:st|nd|rd|th)\s+Congress\b', context, re.I))
         congress = next(iter(congresses)) if len(congresses) == 1 else None
         typ = 'hr' if m.group(1).lower().startswith('h') else 's'
         target = f'{congress}-{typ}-{int(m.group(2))}' if congress else None
-        refs.append({'reference_key': digest([m.group(0), evidence]), 'target_type': 'bill',
-                     'target_id': target, 'raw_reference': m.group(0),
-                     'resolution_status': 'explicit_identifier' if target else 'ambiguous',
-                     'evidence': evidence})
+        add(m, 'bill', target)
     for pattern, kind in [(r'\b(?:P\.?\s*L\.?|Public Law)\s*(\d{3})[-–](\d+)\b', 'public_law'),
                           (r'\b(?:Executive Order|E\.?\s*O\.?)\s*(\d{4,5})\b', 'executive_order')]:
         for m in re.finditer(pattern, text or '', re.I):
             target = f'{m.group(1)}-public-{m.group(2)}' if kind == 'public_law' else m.group(1)
-            refs.append({'reference_key': digest([m.group(0), evidence]), 'target_type': kind,
-                         'target_id': target, 'raw_reference': m.group(0),
-                         'resolution_status': 'explicit_identifier', 'evidence': evidence})
+            add(m, kind, target)
     return refs
 
 

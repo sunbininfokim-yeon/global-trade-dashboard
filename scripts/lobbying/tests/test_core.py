@@ -77,6 +77,15 @@ class SourceContractTests(unittest.TestCase):
         self.assertIsNone(policy_refs('118th Congress, H.R. 1234; 119th Congress',{})[0]['target_id'])
         self.assertEqual(policy_refs('no specific legislation',{}),[])
 
+    def test_repeated_policy_identifiers_keep_distinct_evidence_and_context(self):
+        text = '118th Congress H.R. 1234.' + ' ' * 110 + '119th Congress H.R. 1234. PL 117-58 and PL 117-58.'
+        refs = lda_record(filing(description=text))['references']
+        self.assertEqual(len({ref['reference_key'] for ref in refs}), 4)
+        self.assertEqual([ref['target_id'] for ref in refs[:2]], ['118-hr-1234', '119-hr-1234'])
+        for ref in refs:
+            evidence = ref['evidence']
+            self.assertEqual(text[evidence['char_start']:evidence['char_end']], ref['raw_reference'])
+
     def test_lda_pagination_cannot_leak_token(self):
         for url in ['https://example.org/api/v1/filings/','https://lda.gov@evil.test/api/v1/filings/',
                     'http://lda.gov/api/v1/filings/','https://lda.gov/api/other/']:
