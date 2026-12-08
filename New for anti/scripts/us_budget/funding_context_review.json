@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "reviewed_on": "2026-12-02",
-  "review_valid_until": "2026-12-09",
+  "reviewed_on": "2026-12-08",
+  "review_valid_until": "2026-12-10",
   "fiscal_year": 2027,
   "funding": {
     "kind": "continuing_resolution",
@@ -10,28 +10,120 @@
     "starts_on": "2026-10-01",
     "general_deadline": "2026-12-11",
     "deadline_locator": "Division A, section 106(3)",
-    "law_verified_on": "2026-12-02",
+    "law_verified_on": "2026-12-08",
     "law_sha256": "ee98f0c04a22647ba352dd0fd75ee033b46bf04df470b9d5f044570f3e8a8436",
-    "sources": ["law", "omb"],
-    "scope": "FY2026의 자금 수준·조건을 바탕으로 한 임시 운영입니다. 후속 세출법 제정에 따른 조기 종료와 사업별 예외가 있습니다.",
-    "why": "FY2027 정규 세출법의 합의·제정이 완료되지 않아, 정부 운영 중단을 피하면서 연간 예산 협상 시간을 확보한 것입니다."
+    "sources": [
+      "law",
+      "omb"
+    ],
+    "scope": "현행 CR은 미국 동부시간 12월 11일 밤까지 적용됩니다(한국시간 12월 12일 오후 2시 무렵 경계). FY2026 운영 수준·조건을 대체로 유지하며, 후속 정규 세출법 제정이나 사업별 예외가 적용될 수 있습니다.",
+    "why": "12개 정규 세출법 협상이 끝나지 않아 임시 재원으로 운영 중입니다. 새 CR이 법률로 성립하면 다시 연장할 수 있습니다. 정규 세출법이나 연장법이 제때 성립하지 않은 업무는 미국시간 12월 12일부터 자금 공백 위험이 있습니다."
   },
   "procedure": {
-    "as_of": "2026-11-03",
+    "as_of": "2026-12-08",
     "total_bills": 12,
     "house_passed": 3,
     "senate_passed": 0,
-    "sources": ["crfb-nov3"],
-    "note": "상원 본회의 통과가 없는 상태로 집계됐습니다. 12월 2일 Congress.gov 법안·공법 목록(공법 119-149까지) 재확인에서도 하원 통과 3개(H.R.8469·8646·8595)·상원 통과 0개·정규 세출법 제정 0개이며, 상원은 11월 20일 H.R.8469 심의 동의만 발의했습니다. 후속 CR이나 세출법이 없으면 12월 11일 이후 이 기록은 재확인 대상입니다. 표결 없는 최종 합의를 가정하지 않습니다."
+    "sources": [
+      "house-calendar-dec8"
+    ],
+    "note": "12월 8일 하원 공식 일정표의 정규 세출법 기록입니다. 하원 통과는 군사시설·보훈(H.R.8469), 농업·FDA(H.R.8646), 국가안보·국무(H.R.8595)이며 이 표에서 정규 세출법 제정은 0건입니다."
   },
   "issues": [
+    {
+      "id": "dec-extension",
+      "title": "연장 협상 중 · 2027년 3월 또는 더 짧은 임시예산",
+      "state": "unresolved_at_source",
+      "as_of": "2026-12-07",
+      "summary": "하원 지도부는 남은 분야의 재원을 3월까지 연장하고 일부 정규 세출법을 함께 처리하는 방안을 검토 중입니다. 상원 지도부는 국방수권법과 농업법까지 묶는 방안을 추진했습니다. 타결 시간이 부족할 때 쓰는 더 짧은 CR도 거론됩니다. 현재 법정 기한은 12월 11일입니다.",
+      "sources": [
+        "rollcall-dec7",
+        "law"
+      ],
+      "evidence_kind": "reported_negotiations"
+    },
+    {
+      "id": "dec-negotiated",
+      "title": "실무안 마련 보도 · 군사시설·보훈 및 의회 운영비",
+      "state": "unresolved_at_source",
+      "as_of": "2026-12-07",
+      "summary": "세출 협상 실무진이 두 분야의 연간 법안 문안을 마련했다고 보도됐습니다. 하원의 소규모 패키지에 포함될 후보이며, 양원 통과·법률 성립과 최종 계정별 금액은 아직 확인되지 않았습니다.",
+      "sources": [
+        "rollcall-dec7"
+      ],
+      "evidence_kind": "reported_negotiated_text"
+    },
+    {
+      "id": "dec-iran",
+      "title": "미해결 · 이란전 자금 제한과 국방수권법",
+      "state": "unresolved_at_source",
+      "as_of": "2026-12-07",
+      "summary": "덕워스·케인·머클리 의원은 의회 승인 없는 대이란 무력 사용의 국방부 재원을 제한하자고 제안했습니다. 공격 방어, 정보 활동, 미국인 보호에 예외를 둡니다. 이 조항의 채택과 국방수권법을 연장안에 넣을지를 두고 이견이 있습니다. 실제 재원은 정규 또는 추가 세출법에서 승인합니다.",
+      "sources": [
+        "rollcall-dec7",
+        "duckworth-iran"
+      ],
+      "evidence_kind": "reported_positions"
+    },
+    {
+      "id": "dec-farm",
+      "title": "위원회 협상문 공개 · 농업법과 SNAP 주정부 분담",
+      "state": "unresolved_at_source",
+      "as_of": "2026-12-07",
+      "summary": "상·하원 농업위 지도부의 협상문은 SNAP 급여 비용의 주정부 분담 시작을 2년 미루는 조항을 담았습니다. 하원 일부 공화당 의원이 반대하고 있어 연장 패키지 포함과 본회의 통과는 미정입니다.",
+      "sources": [
+        "rollcall-dec7",
+        "senate-farm"
+      ],
+      "evidence_kind": "reported_negotiated_text"
+    },
+    {
+      "id": "dec-agency-cuts",
+      "title": "대통령 연간 요청안 · 기관별 삭감 제안",
+      "state": "unresolved_at_source",
+      "as_of": "2026-12-08",
+      "summary": "FY2026 성립액 대비 FY2027 대통령 요청 기준으로 중소기업청(SBA) −67.2%, 국립과학재단(NSF) −54.7%, 환경보호청(EPA) −52.4%, 국무·국제사업 −30.4%, 육군 공병단 −28.3%, 노동부 −25.9%, NASA −23.0%, 보건복지부(HHS) −12.2%, 교육부 −2.9%입니다. OMB의 재량예산 권한 비교이며 기관별 최종 삭감률은 협상 중입니다.",
+      "sources": [
+        "president-fy2027"
+      ],
+      "evidence_kind": "official_proposal"
+    },
+    {
+      "id": "dec-house-comparison",
+      "title": "하원 세출위 대안 · NASA·NSF·EPA",
+      "state": "unresolved_at_source",
+      "as_of": "2026-12-08",
+      "summary": "하원 위원회안은 NASA 약 244억 달러(전년 수준), NSF 70억 달러(약 −20%), EPA 70.4억 달러(약 −20%)입니다. 대통령 요청보다 세 기관 모두 높습니다. 해당 안은 하원 위원회 보고 단계이며 정규 세출법 제정은 확인되지 않았습니다.",
+      "sources": [
+        "house-cjs",
+        "house-interior",
+        "house-calendar-dec8"
+      ],
+      "evidence_kind": "official_proposal"
+    },
+    {
+      "id": "dec-lapse-operations",
+      "title": "자금 공백 시 · 일시 중단되는 기관 업무",
+      "state": "unresolved_at_source",
+      "as_of": "2026-12-08",
+      "summary": "연례 재원이 끊기는 일반 행정·심사·신규 계약 등은 중단되거나 지연될 수 있습니다. 잔여 재원이 있는 사업이나 생명·재산 보호 등 법적 예외 업무는 계속될 수 있습니다. 실제 적용 범위는 기관별 비상계획과 집행 공지를 따릅니다. EPA는 잔여 자금 소진 후 통상 업무를 줄일 수 있고, 노동통계국(BLS)은 과거 자금 공백 때 물가·고용 통계 공개 일정을 조정했습니다.",
+      "sources": [
+        "omb-lapse",
+        "epa-lapse",
+        "bls-lapse"
+      ],
+      "evidence_kind": "official_guidance"
+    },
     {
       "id": "topline",
       "title": "전체 지출 한도와 국방·비국방 배분",
       "state": "unresolved_at_source",
       "as_of": "2026-10-21",
       "summary": "행정부의 국방 증액·비국방 축소 방향과 국내 사업 재원 보호 요구가 충돌합니다. 전체 재량지출 틀이 정해져야 분야별 세출법의 세부 조정도 진행할 수 있다는 분석입니다.",
-      "sources": ["cbo-budget", "steptoe-oct21"],
+      "sources": [
+        "cbo-budget",
+        "steptoe-oct21"
+      ],
       "evidence_kind": "official_proposal_and_external_analysis"
     },
     {
@@ -40,7 +132,9 @@
       "state": "unresolved_at_source",
       "as_of": "2026-10-27",
       "summary": "정규 세출법·추경·예산조정 절차에 국방 재원을 어떻게 나눌지가 남아 있습니다. 일부 공화당 의원 사이에서도 증액 규모와 일회성 재원 방식에 이견이 보도됐습니다. 국방수권법과 실제 자금을 주는 세출법은 구분합니다.",
-      "sources": ["rollcall-oct27"],
+      "sources": [
+        "rollcall-oct27"
+      ],
       "evidence_kind": "reported_positions"
     },
     {
@@ -49,7 +143,11 @@
       "state": "unresolved_at_source",
       "as_of": "2026-10-21",
       "summary": "합의 금액 외에도 자금 삭감·전용·정책 부대조건과 실제 집행 보장이 협상 쟁점으로 지적됩니다. 당사자의 책임 공방은 각 측 입장으로 읽어야 합니다.",
-      "sources": ["steptoe-oct21", "cole-sep1", "delauro-sep1"],
+      "sources": [
+        "steptoe-oct21",
+        "cole-sep1",
+        "delauro-sep1"
+      ],
       "evidence_kind": "external_analysis_and_attributed_positions"
     },
     {
@@ -58,7 +156,9 @@
       "state": "addressed_in_cr",
       "as_of": "2026-09-01",
       "summary": "민주당 측은 연방 보조금에 대한 OMB 규칙 시행 유예, 일부 DHS 자금의 국경순찰대 전용 제한, 필요한 예외 배정을 CR의 개선점으로 설명했습니다. 이미 CR에서 조치한 사항을 현재도 모두 미해결이라고 표시하지 않습니다.",
-      "sources": ["delauro-sep1"],
+      "sources": [
+        "delauro-sep1"
+      ],
       "evidence_kind": "attributed_position"
     },
     {
@@ -67,18 +167,160 @@
       "state": "unresolved_at_source",
       "as_of": "2026-11-03",
       "summary": "연간 세출법 처리와 함께 추가 국방·보건·농업 등의 요구를 묶을지가 연말 의제로 거론됩니다. 전부 타결, 일부 타결과 나머지 연장, 추가 CR은 가능한 경로이며 확정된 결과가 아닙니다.",
-      "sources": ["crfb-nov3", "steptoe-oct21"],
+      "sources": [
+        "crfb-nov3",
+        "steptoe-oct21"
+      ],
       "evidence_kind": "external_analysis"
     }
   ],
   "sources": [
-    {"id":"law","title":"GovInfo · P.L.119-103 원문","kind":"official_law","published_on":"2026-09-02","url":"https://www.govinfo.gov/content/pkg/PLAW-119publ103/html/PLAW-119publ103.htm","access":"verified_bytes"},
-    {"id":"omb","title":"OMB · FY2027 임시예산 집행지침","kind":"official_guidance","published_on":"2026-09-28","url":"https://www.whitehouse.gov/wp-content/uploads/2026/09/2026.09.28-Apportionment-of-the-Continuing-Resolutions-for-Fiscal-Year-2027-1.pdf","access":"reviewed_text"},
-    {"id":"crfb-nov3","title":"CRFB · 11월 3일 연말 의회 현황·분석","kind":"external_analysis","published_on":"2026-11-03","url":"https://www.crfb.org/blogs/lame-duck-session-shouldnt-be-excuse-borrow-more","access":"reviewed_text"},
-    {"id":"cbo-budget","title":"CBO · 대통령 FY2027 지출 제안 분석","kind":"official_analysis","published_on":"2026-06-01","date_precision":"month","url":"https://www.cbo.gov/publication/62546","access":"reviewed_text"},
-    {"id":"steptoe-oct21","title":"Steptoe · 10월 21일 협상 분석","kind":"external_analysis","published_on":"2026-10-21","url":"https://www.steptoe.com/en/news-publications/the-topline-steptoe-appropriations-newsletter-october-21-2026.html","access":"reviewed_text"},
-    {"id":"rollcall-oct27","title":"Roll Call · 10월 27일 국방 재원 협상 보도","kind":"news","published_on":"2026-10-27","url":"https://rollcall.com/2026/10/27/defense-priorities-tied-up-in-lame-duck-jumble/","access":"reviewed_text"},
-    {"id":"cole-sep1","title":"하원 세출위 공화당 · Cole 측 CR 입장","kind":"party_position","published_on":"2026-09-01","url":"https://appropriations.house.gov/news/press-releases/house-sends-bill-president-trumps-desk-averts-partisan-october-shutdown","access":"search_excerpt_direct_403"},
-    {"id":"delauro-sep1","title":"하원 세출위 민주당 · DeLauro 측 CR 입장","kind":"party_position","published_on":"2026-09-01","url":"https://democrats-appropriations.house.gov/news/statements/ranking-member-delauro-floor-remarks-continuing-resolution-fiscal-year-2027","access":"search_excerpt_direct_403"}
+    {
+      "id": "law",
+      "title": "GovInfo · P.L.119-103 원문",
+      "kind": "official_law",
+      "published_on": "2026-09-02",
+      "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ103/html/PLAW-119publ103.htm",
+      "access": "verified_bytes"
+    },
+    {
+      "id": "omb",
+      "title": "OMB · FY2027 임시예산 집행지침",
+      "kind": "official_guidance",
+      "published_on": "2026-09-28",
+      "url": "https://www.whitehouse.gov/wp-content/uploads/2026/09/2026.09.28-Apportionment-of-the-Continuing-Resolutions-for-Fiscal-Year-2027-1.pdf",
+      "access": "reviewed_text"
+    },
+    {
+      "id": "crfb-nov3",
+      "title": "CRFB · 11월 3일 연말 의회 현황·분석",
+      "kind": "external_analysis",
+      "published_on": "2026-11-03",
+      "url": "https://www.crfb.org/blogs/lame-duck-session-shouldnt-be-excuse-borrow-more",
+      "access": "reviewed_text"
+    },
+    {
+      "id": "cbo-budget",
+      "title": "CBO · 대통령 FY2027 지출 제안 분석",
+      "kind": "official_analysis",
+      "published_on": "2026-06-01",
+      "date_precision": "month",
+      "url": "https://www.cbo.gov/publication/62546",
+      "access": "reviewed_text"
+    },
+    {
+      "id": "steptoe-oct21",
+      "title": "Steptoe · 10월 21일 협상 분석",
+      "kind": "external_analysis",
+      "published_on": "2026-10-21",
+      "url": "https://www.steptoe.com/en/news-publications/the-topline-steptoe-appropriations-newsletter-october-21-2026.html",
+      "access": "reviewed_text"
+    },
+    {
+      "id": "rollcall-oct27",
+      "title": "Roll Call · 10월 27일 국방 재원 협상 보도",
+      "kind": "news",
+      "published_on": "2026-10-27",
+      "url": "https://rollcall.com/2026/10/27/defense-priorities-tied-up-in-lame-duck-jumble/",
+      "access": "reviewed_text"
+    },
+    {
+      "id": "cole-sep1",
+      "title": "하원 세출위 공화당 · Cole 측 CR 입장",
+      "kind": "party_position",
+      "published_on": "2026-09-01",
+      "url": "https://appropriations.house.gov/news/press-releases/house-sends-bill-president-trumps-desk-averts-partisan-october-shutdown",
+      "access": "search_excerpt_direct_403"
+    },
+    {
+      "id": "delauro-sep1",
+      "title": "하원 세출위 민주당 · DeLauro 측 CR 입장",
+      "kind": "party_position",
+      "published_on": "2026-09-01",
+      "url": "https://democrats-appropriations.house.gov/news/statements/ranking-member-delauro-floor-remarks-continuing-resolution-fiscal-year-2027",
+      "access": "search_excerpt_direct_403"
+    },
+    {
+      "id": "house-calendar-dec8",
+      "title": "미 하원 · 12월 8일 정규 세출법 처리표",
+      "kind": "official_record",
+      "published_on": "2026-12-08",
+      "url": "https://www.govinfo.gov/content/pkg/CCAL-119hcal-2026-12-08/html/CCAL-119hcal-2026-12-08-pt26.htm",
+      "access": "reviewed_text"
+    },
+    {
+      "id": "rollcall-dec7",
+      "title": "Roll Call · 12월 7일 연장 및 세출 협상",
+      "kind": "news",
+      "published_on": "2026-12-07",
+      "url": "https://rollcall.com/2026/12/07/slimmer-spending-package-weighed-by-house-leaders",
+      "access": "reviewed_text"
+    },
+    {
+      "id": "president-fy2027",
+      "title": "OMB · FY2027 기관별 재량예산 요청표",
+      "kind": "official_proposal",
+      "published_on": "2026-04-03",
+      "url": "https://www.govinfo.gov/content/pkg/BUDGET-2027-BUD/pdf/BUDGET-2027-BUD.pdf#page=83",
+      "access": "reviewed_text"
+    },
+    {
+      "id": "house-cjs",
+      "title": "미 하원 세출위 · 상무·법무·과학 위원회안 H.Rept.119-652",
+      "kind": "official_proposal",
+      "published_on": "2026-05-15",
+      "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt652/html/CRPT-119hrpt652.htm",
+      "access": "reviewed_text"
+    },
+    {
+      "id": "house-interior",
+      "title": "미 하원 세출위 · 내무·환경 위원회안 H.Rept.119-687",
+      "kind": "official_proposal",
+      "published_on": "2026-06-05",
+      "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt687/html/CRPT-119hrpt687.htm",
+      "access": "reviewed_text"
+    },
+    {
+      "id": "omb-lapse",
+      "title": "OMB · 세출 공백 시 기관 운영 지침",
+      "kind": "official_guidance",
+      "published_on": "2026-01-30",
+      "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/Frequently-Asked-Questions-During-a-Lapse-in-Appropriations_Final.pdf",
+      "access": "reviewed_text"
+    },
+    {
+      "id": "duckworth-iran",
+      "title": "미 상원 · 이란전 자금 제한 수정안 제안",
+      "kind": "official_proposal",
+      "published_on": "2026-12-03",
+      "url": "https://www.duckworth.senate.gov/news/press-releases/duckworth-kaine-merkley-announce-new-amendment-to-cut-off-funding-from-trumps-illegal-iran-war",
+      "access": "reviewed_text"
+    },
+    {
+      "id": "senate-farm",
+      "title": "미 상원 농업위 · 12월 6일 농업법 협상문",
+      "kind": "official_proposal",
+      "published_on": "2026-12-06",
+      "url": "https://www.agriculture.senate.gov/agricultural-act-of-2026-farm-bill-20",
+      "access": "reviewed_text"
+    },
+    {
+      "id": "epa-lapse",
+      "title": "EPA · 자금 공백 시 운영 안내",
+      "kind": "official_guidance",
+      "published_on": "2026-10-01",
+      "url": "https://www.epa.gov/system/files/documents/2026-10/epa-lapse-frequent-questions_oct_2026.pdf",
+      "access": "reviewed_text",
+      "date_precision": "month"
+    },
+    {
+      "id": "bls-lapse",
+      "title": "BLS · 과거 자금 공백에 따른 발표 일정 조정",
+      "kind": "official_record",
+      "published_on": "2026-12-08",
+      "url": "https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm",
+      "access": "reviewed_text",
+      "date_precision": "review_date"
+    }
   ]
 }
