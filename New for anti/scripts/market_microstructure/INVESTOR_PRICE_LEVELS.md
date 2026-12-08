@@ -1,4 +1,4 @@
-# Investor × price levels (KOSPI) — 2026-12-07
+# Investor × price levels (KOSPI) — 2026-12-08
 
 공개 실측 수량·가격 기반. 개별주 원화 금액은 수량×종가 추정값. 코스피 시장 순매수 금액은 출처 거래대금. demo/시드/합성 금지. 실패=missing.
 
@@ -9,7 +9,7 @@ Universe: `kospi_marcap_top10_plus_high_vol_in_top100` n=19 · mode=`both`
 코스피 시총 100위 내 보통주 → 산출 가능 100종목의 실현변동성 상위 10. 이력 부족·거래량 없는 기간 0종목 제외. 조회 오류 0종목만 순차 1회 재시도.
 
 
-### 시총 100위 내 고변동 top (lookback=40d, quality=`observed`)
+### 시총 100위 내 고변동 top (lookback=40d, quality=`carried_forward`)
 
 | vol순위 | 종목 | 연율변동성 | 시총순위(풀내) |
 |--------:|------|----------:|---------------:|
