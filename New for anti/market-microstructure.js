@@ -2037,11 +2037,26 @@ const MS_XM_ORDER = ['kospi', 'samsung', 'hynix', 'mu', 'sndk'];
 const msXmStored = () => { try { return localStorage.getItem('ms_xm_target'); } catch (_) { return null; } };
 const msXmStore = (v) => { try { localStorage.setItem('ms_xm_target', v); } catch (_) { /* private mode */ } };
 
+// One line of right/wrong counts: walk-forward record of the best model
+// (replayed out of sample) and, separately, live issues since launch.
+const msXmHitLine = (best, live, label) => {
+    const pct = (h, n) => (n ? `${Math.round((h / n) * 100)}%` : '—');
+    if (!best || !best.n) return '';
+    const yrs = Object.entries(best.years || {}).sort();
+    const last = yrs[yrs.length - 1];
+    return `<div class="ms-xm-hit">
+        <span class="ms-xm-hit-k">${finEsc(label)}</span>
+        <span class="ms-xm-hit-v"><b>${pct(best.hit, best.n)}</b> <small>${msNum(best.hit)}/${msNum(best.n)}일 맞음</small></span>
+        ${last ? `<span class="ms-xm-hit-s">${finEsc(last[0])}년 ${pct(last[1][0], last[1][1])}</span>` : ''}
+        ${live && live.n ? `<span class="ms-xm-hit-s">실시간 ${live.hit}/${live.n}</span>` : ''}
+    </div>`;
+};
+
 const msXmarketSection = (D) => {
     const U = D.ussk && D.ussk.schema_version === 'us-semis-to-kr-v1' ? D.ussk : null;
     const A = D.asus && D.asus.schema_version === 'asia-semis-to-us-memory-v1' ? D.asus : null;
     const eng = {};
-    if (U && U.validation) Object.keys(U.validation).forEach((k) => { eng[k] = { doc: U, v: U.validation[k].long || {}, sndk: U.validation[k].sndk, dir: 'to_kr' }; });
+    if (U && U.validation) Object.keys(U.validation).forEach((k) => { eng[k] = { doc: U, v: U.validation[k].long || {}, dir: 'to_kr' }; });
     if (A && A.validation) Object.keys(A.validation).forEach((k) => { eng[k] = { doc: A, v: A.validation[k] || {}, dir: 'to_us' }; });
     const targets = MS_XM_ORDER.filter((k) => eng[k]);
     if (!targets.length) return '';
@@ -2049,56 +2064,38 @@ const msXmarketSection = (D) => {
     const t = targets.includes(MS_XM_TARGET) ? MS_XM_TARGET : targets.includes(stored) ? stored : targets[0];
     const E = eng[t];
     const N = { ...((U || {}).names_ko || {}), ...((A || {}).names_ko || {}) };
-    const G = E.doc.groups_ko || {};
-    const pc = (x) => (Number.isFinite(x) ? `${(x * 100).toFixed(1)}%` : '—');
+    const toKr = E.dir === 'to_kr';
+    const pc = (x) => (Number.isFinite(x) ? `${Math.round(x * 100)}%` : '—');
     const sg = (x) => (Number.isFinite(x) ? `${x >= 0 ? '+' : ''}${x.toFixed(2)}%` : '—');
-    const pTxt = (x) => (x && Number.isFinite(x.p) ? (x.p < 0.01 ? 'p<0.01' : `p=${x.p.toFixed(2)}`) : '—');
-    const o = E.v.opening || {}, cl = E.v.closing || {}, gp = E.v.gap || {};
-    const names = Object.keys(o.brier || {});
-    const best = names.slice().sort((x, y) => o.brier[x] - o.brier[y])[0];
-    const valRows = names.map((n) => [
-        `${finEsc(G[n] || n)}${n === best ? ' <b>★</b>' : ''}`, pc((o.hit || {})[n]), pc((cl.hit || {})[n]),
-        Number.isFinite((gp.corr || {})[n]) ? gp.corr[n].toFixed(2) : '—',
-        n === names[0] ? '—' : pTxt((o.gain_vs_first || {})[n])]);
     const rows = (E.doc.rows || []).filter((r) => (r.p || {})[t]);
     const last = rows[rows.length - 1];
     const f = last && last.p[t];
-    const a = last && (last.actual || {})[t];
-    const mark = (p, x) => (!Number.isFinite(p) || !Number.isFinite(x) || x === 0 || Math.round(p * 100) === 50 ? ''
-        : (p > 0.5) === (x > 0) ? ' <span class="fin-up">✓</span>' : ' <span class="fin-down">✗</span>');
-    const recent = rows.slice(-10).reverse().map((r) => {
-        const p = r.p[t], x = (r.actual || {})[t];
-        return [finEsc(r.date), pc(p.opening_up), sg(p.gap_pct),
-            x ? `${sg(x.open_pct)}${mark(p.opening_up, x.open_pct)}` : '대기',
-            pc(p.closing_up), x ? `${sg(x.close_pct)}${mark(p.closing_up, x.close_pct)}` : '대기'];
-    });
-    const fsc = ((E.doc.forward_score || {})[t]) || {};
-    const fo = fsc.opening || {}, fc = fsc.closing || {};
-    const toKr = E.dir === 'to_kr';
-    const S = toKr ? ((E.sndk || {}).opening || {}) : null;
-    const sndkP = S ? ((S.gain_vs_prev || {}).memory_sndk || {}) : null;
+    const act = last && (last.actual || {})[t];
+    const fs = ((E.doc.forward_score || {})[t]) || {};
+    const probRow = (label, up, actual) => {
+        if (!Number.isFinite(up)) return '';
+        const dir = up >= 0.5 ? '상승' : '하락';
+        const ok = Number.isFinite(actual) && actual !== 0 && Math.round(up * 100) !== 50
+            ? ((up > 0.5) === (actual > 0) ? ' <span class="fin-up">✓ 맞음</span>' : ' <span class="fin-down">✗ 틀림</span>') : '';
+        return `<div class="ms-xm-prob">
+            <span class="ms-xm-prob-k">${finEsc(label)}</span>
+            <span class="ms-xm-prob-bar"><i class="up" style="width:${(up * 100).toFixed(0)}%"></i><i class="dn" style="width:${(100 - up * 100).toFixed(0)}%"></i></span>
+            <span class="ms-xm-prob-v"><b class="${up >= 0.5 ? 'fin-up' : 'fin-down'}">${dir}</b> 상승 ${pc(up)} · 하락 ${pc(1 - up)}${Number.isFinite(actual) ? ` · 실제 ${sg(actual)}${ok}` : ''}</span>
+        </div>`;
+    };
     const chips = targets.map((k) => `<button class="mm-view-btn ${k === t ? 'on' : ''}" data-ms-xm="${k}">${finEsc(N[k] || k)}</button>`).join('');
-    const title = toKr ? `미국 반도체 → ${N[t] || t}` : `한국·대만·일본·홍콩 반도체 → ${N[t] || t}`;
-    const lead = toKr
-        ? '밤사이 미국 장(나스닥100·S&P500·VIX, SOX·엔비디아·AMD·브로드컴, 마이크론, TSMC ADR, 빅테크 등)으로 다음 한국 장의 시가·종가 방향과 시가 등락률을 봅니다. 매일 07:30 KST, 한국 개장 전에 냅니다.'
-        : '같은 날 먼저 끝나는 아시아 장(한국 15:30, 대만 14:30, 일본 15:30, 홍콩 17:00 KST)으로 그날 밤 미국 시가·종가 방향과 시가 등락률을 봅니다. 아시아 종목은 각자 지수 대비 움직임으로 읽습니다. 매일 18:00 KST, 미국 개장 전에 냅니다.';
+    const when = toKr ? '한국 장' : '미국 장';
     return `
     <section class="fin-block fin-block-wide">
-        <div class="ms-dir-section-head"><h2>예측 대상별 보기</h2><span class="ms-dir-badge is-muted">연구용 · 순차 검증 2016~</span></div>
+        <div class="ms-dir-section-head"><h2>예측 대상별 보기</h2><span class="ms-dir-badge is-muted">연구용 · 매매 신호 아님</span></div>
         <div class="co-struct-toggle ms-xm-chips">${chips}</div>
-        <h3 class="fin-sub">${finEsc(title)}</h3>
-        <p class="fin-lead">${finEsc(lead)} ★는 확률 정확도(Brier)가 가장 좋은 줄이고, 그날 예측은 시가·종가마다 이 기준으로 가장 좋은 모델로 냅니다.</p>
-        ${f ? `<div class="fin-cards">${msCard(`${finEsc(N[t] || t)} · ${finEsc(last.date)}${toKr ? '' : ' 미국장'}`, `시가 ${sg(f.gap_pct)}`,
-            `시가 상승 ${pc(f.opening_up)} · 종가 상승 ${pc(f.closing_up)}${a ? ` · 실제 시가 ${sg(a.open_pct)} · 종가 ${sg(a.close_pct)}` : ''}`, null)}</div>`
-            : `<p class="fin-note">${msMissing(toKr ? '첫 예측은 다음 한국 개장 전(07:30 KST)에 나옵니다' : '첫 예측은 다음 미국 거래일 18:00 KST에 나옵니다')}</p>`}
-        <h4 class="ms-sub-h">입력 묶음별 순차 검증 · ${finEsc(o.start || '')}~ ${msNum(o.n || 0)}거래일</h4>
-        ${o.n ? msTable(['입력 묶음', '시가 방향', '종가 방향', '시가폭 상관', '기본 대비 (시가)'], valRows)
-            : `<p class="fin-note">${msMissing('검증할 기간이 아직 부족합니다')}</p>`}
-        ${toKr && S && S.n ? `<p class="fin-note">샌디스크(2025-02 상장)는 ${S.n}거래일만 따로 비교했고, 마이크론 위에 더해도 개선이 없었습니다 (${pTxt(sndkP)}).</p>` : ''}
-        <h4 class="ms-sub-h">최근 예측 vs 실제${fo.n ? ` · 누적 시가 ${fo.hit}/${fo.n} · 종가 ${fc.hit}/${fc.n}` : ''}</h4>
-        ${recent.length ? msTable(['날짜', '시가 상승 확률', '예상 시가', '실제 시가', '종가 상승 확률', '실제 종가'], recent)
-            : `<p class="fin-note">${msMissing('아직 쌓인 실시간 예측이 없습니다')}</p>`}
-        <p class="fin-note">${(E.doc.notes_ko || []).map(finEsc).join(' ')} 시가폭 상관은 예상 시가 등락률과 실제 시가 등락률의 상관입니다.</p>
+        <h3 class="fin-sub">${finEsc(N[t] || t)} · ${last ? `${finEsc(last.date)} ${when}` : `다음 ${when}`}</h3>
+        ${f ? `${probRow('시가 (전일 종가 대비)', f.opening_up, act && act.open_pct)}${probRow('종가 (전일 종가 대비)', f.closing_up, act && act.close_pct)}`
+            : `<p class="fin-note">${msMissing(toKr ? '첫 예측은 한국 개장 전(07:30 KST)에 나옵니다' : '첫 예측은 미국 개장 전(18:00 KST)에 나옵니다')}</p>`}
+        <h4 class="ms-sub-h">지금까지 얼마나 맞았나</h4>
+        ${msXmHitLine((E.v.opening || {}).best, fs.opening, '시가 방향')}
+        ${msXmHitLine((E.v.closing || {}).best, fs.closing, '종가 방향')}
+        <p class="fin-note">${finEsc((E.v.opening || {}).best ? `${(E.v.opening.best.years && Object.keys(E.v.opening.best.years)[0]) || ''}년부터` : '')} 매일 그 전날까지의 자료로만 학습해 다음 날을 맞힌 기록이고, 「실시간」은 장이 열리기 전에 실제로 낸 예측의 결과입니다. 확률이 50% 이상이면 상승으로 봅니다. ${toKr ? '매일 07:30 KST' : '매일 18:00 KST'}에 갱신됩니다.</p>
     </section>`;
 };
 

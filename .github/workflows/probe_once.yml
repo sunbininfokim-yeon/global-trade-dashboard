@@ -1,0 +1,40 @@
+# TEMPORARY (removed before merge): regenerate both semis engines with the best-model track.
+name: Probe semis regenerate (temporary)
+on:
+  push:
+    branches: [claude/trusting-franklin-i9fizt]
+    paths: [.github/workflows/probe_once.yml]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: New for anti/scripts/market_microstructure
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q -r requirements-us-kr-preopen.txt
+      - run: python -m unittest discover -s tests -p test_us_semis_to_kr.py
+      - run: python publish_semis_xmarket.py --engine to_kr > kr.json
+      - run: python publish_semis_xmarket.py --engine to_us > us.json
+      - run: |
+          python - <<'PY'
+          import json
+          for f in ('kr.json', 'us.json'):
+              d = json.load(open(f))
+              for k, v in d['validation'].items():
+                  r = v.get('long', v)
+                  for h in ('opening', 'closing'):
+                      b = (r.get(h) or {}).get('best') or {}
+                      print('BEST', f, k, h, b.get('model'), b.get('hit'), b.get('n'), b.get('years', {}).get('2026'))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ../../public/data/us_semis_to_kr_v1.json ../../public/data/asia_semis_to_us_memory_v1.json models/research
+          git commit -m "data: semis engines with best-model track (preview run)" || exit 0
+          git pull --rebase -q && git push

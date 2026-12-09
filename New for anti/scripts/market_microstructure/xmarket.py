@@ -188,6 +188,20 @@ def validate(frame: pd.DataFrame, heads, gap_col: str, base: list[str], candidat
         for name in s.columns[1:]:
             g, se, p = nw((loss[first] - loss[name]).to_numpy())
             r["gain_vs_first"][name] = {"gain": round(g, 5), "p": round(p, 4)}
+        # The single best model (lowest Brier): its day-by-day out-of-sample
+        # record, scored right/wrong at 50%, for the cumulative-accuracy view.
+        best = min(r["brier"], key=r["brier"].get)
+        bp, ok = s[best], (s[best] >= 0.5) == (y == 1)
+        flat = (bp.round(2) == 0.5)
+        okv = ok[~flat]
+        years = {}
+        for yr, grp_ok in okv.groupby(okv.index.year):
+            years[str(yr)] = [int(grp_ok.sum()), int(len(grp_ok))]
+        tail = s.index[-250:]
+        r["best"] = {"model": best, "hit": int(okv.sum()), "n": int(len(okv)), "years": years,
+                     "track": {"dates": [d.strftime("%Y-%m-%d") for d in tail],
+                               "p_up": [round(float(v), 4) for v in bp.loc[tail]],
+                               "up": [int(v) for v in y.loc[tail]]}}
         names = list(fixed)
         r["gain_vs_prev"] = {}
         for a, b in zip(names, names[1:]):
