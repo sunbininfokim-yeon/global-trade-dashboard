@@ -113,9 +113,40 @@
         } catch { /* 로컬에서는 없다 */ }
         if (root.dataset.flRev !== rev) return;
         if (!j || !Array.isArray(j.list) || !j.list.length) { root.innerHTML = ''; return; }
+        usHolders(root, t, rev);
         const list = j.list.map((r) => ({ name: `${r.form}${r.desc ? ` — ${r.desc}` : ''}`, form: r.form, date: r.date, by: r.by || '', url: r.url, kind: kindOf(US_KIND, r.form) }));
         shell(root, `SEC 공시 <small>${esc(j.name || t)} · ${list.length}건</small>`, table(list, US_KIND, (r) => r.url),
             'SEC EDGAR 최근 공시(하루 한 번 갱신). 양식을 누르면 EDGAR 원문이 새 탭에서 열립니다. 10-K 연차·10-Q 분기·8-K 수시·DEF 14A 위임장·SC 13D/G 5% 보유·Form 4 내부자 거래.');
+    };
+
+    // 미국 5% 이상 주주 (Schedule 13D/13G) + 차등의결권. 클래스마다 따로 원그래프를 그린다.
+    // S&P 500·나스닥 100 여부는 묻지 않는다: 13D/G 는 상장사면 누구나 받는 공시다.
+    const usHolders = async (root, t, rev) => {
+        let j = null;
+        try { const res = await fetch(`/api/sec-holders?ticker=${encodeURIComponent(t)}`); if (res.ok) j = await res.json(); } catch { /* 로컬 */ }
+        if (root.dataset.flRev !== rev || !j || !(j.holders || []).length || typeof govPieSvg !== 'function') return;
+        const byClass = {};
+        j.holders.forEach((h) => (byClass[h.class || '보통주'] ||= []).push(h));
+        const pct = (v) => `${(v * 100).toFixed(1)}%`;
+        const pies = Object.entries(byClass).map(([cls, hs]) => {
+            const inst = hs.filter((h) => govIsInst(h.name)), big = hs.filter((h) => !govIsInst(h.name));
+            const sum = (a) => a.reduce((s, h) => s + (h.ratio || 0), 0);
+            const sl = [
+                { label: '5% 이상 주주', v: sum(big), ink: GOV_PIE_INK.big, who: big.map((h) => `${esc(h.name)} ${pct(h.ratio)}`).join(', ') },
+                { label: '기관 (패시브·연기금·운용사)', v: sum(inst), ink: GOV_PIE_INK.inst, who: inst.map((h) => `${esc(h.name)} ${pct(h.ratio)}`).join(', ') },
+                { label: '그 밖의 주주 (소액 포함)', v: Math.max(0, 1 - sum(big) - sum(inst)), ink: GOV_PIE_INK.retail, who: '' },
+            ].filter((x) => x.v > 0.0005);
+            return `<div class="gov-pie-box"><div><h4 class="gov-sub">${esc(cls)}</h4>${govPieSvg(sl, 130)}</div>
+                <ul class="gov-pie-legend">${sl.map((x) => `<li><i style="background:${x.ink}"></i><b>${x.label}</b> ${pct(x.v)}${x.who ? `<br><small>${x.who}</small>` : ''}</li>`).join('')}</ul></div>`;
+        }).join('');
+        const v = j.votes && Object.keys(j.votes).length > 1
+            ? `<p class="fin-note"><b>차등의결권</b> — ${Object.entries(j.votes).map(([c, n]) => `Class ${esc(c)} 주당 ${n ? `${n}표` : '의결권 없음'}`).join(' · ')}.
+                지분율이 같아도 의결권 비중은 클래스별 표 수만큼 달라집니다 (<a href="${esc(j.proxy)}" target="_blank" rel="noopener">위임장 원문</a>).</p>` : '';
+        const box = document.createElement('section');
+        box.className = 'fin-block fin-block-wide fl-box';
+        box.innerHTML = `<h3 class="fl-title">주주 구성 — 5% 이상 보유 공시 (Schedule 13D/13G)</h3>${pies}${v}
+            <p class="fin-note">각 보유자의 가장 최근 13D/13G 기준이고 클래스(보통주 종류)마다 따로 셉니다. 원문: ${j.holders.slice(0, 6).map((h) => `<a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.name)}</a>`).join(', ')}</p>`;
+        root.prepend(box);
     };
 
     window.filingsMount = (root, it) => {

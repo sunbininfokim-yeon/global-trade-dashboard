@@ -95,6 +95,9 @@ export default {
         if (url.pathname === '/api/sec-filings') {
             return await handleSecFilings(request, env);
         }
+        if (url.pathname === '/api/sec-holders') {
+            return await handleSecHolders(request, env);
+        }
 
         // Company calculator: ask for a PE/CR engine snapshot of a company that
         // has none yet (unlisted filers, small caps outside the daily universe).
@@ -3275,6 +3278,76 @@ async function handleSecFilings(request, env) {
             });
         }
         return { ok: true, body: { cik, name: j.name, ticker: t, source: 'SEC EDGAR submissions', list } };
+    });
+}
+
+// 5%+ holders of a US issuer from its Schedule 13D/13G filings (structured XML since 2024-12),
+// newest per filer, plus votes per share by class from the latest DEF 14A. Sequential requests
+// (≤ ~14 a company), KV-cached a day, so SEC sees at most that once a day per company.
+const SEC_ARCH_HEADERS = { 'User-Agent': SEC_HEADERS['User-Agent'], 'Accept': 'text/html,application/xml' };
+const secTag = (x, re) => { const m = re.exec(x); return m ? m[1].trim() : null; };
+const secNum = (s) => { const v = Number(String(s ?? '').replace(/[,\s%]/g, '')); return Number.isFinite(v) ? v : null; };
+const SEC_WORD_NUM = { one: 1, two: 2, three: 3, five: 5, ten: 10, twenty: 20, fifty: 50, hundred: 100 };
+async function handleSecHolders(request, env) {
+    const url = new URL(request.url);
+    const t = (url.searchParams.get('ticker') || '').trim().toUpperCase();
+    if (!/^[A-Z0-9.\-]{1,10}$/.test(t)) {
+        return new Response(JSON.stringify({ error: 'ticker required' }), { status: 400, headers: JSON_HEADERS });
+    }
+    return kvCachedJson(env, `sec:holders:v1:${t}`, 86400, async () => {
+        const row = (await secIndex(env)).find((r) => String(r[0]).toUpperCase() === t || String(r[0]).toUpperCase() === t.replace('.', '-'));
+        if (!row) return { ok: false, status: 404, statusText: 'not an SEC filer' };
+        const cik = Number(row[2]);
+        const res = await fetch(`https://data.sec.gov/submissions/CIK${String(cik).padStart(10, '0')}.json`, { headers: SEC_HEADERS });
+        if (!res.ok) return { ok: false, status: res.status, statusText: res.statusText };
+        const j = await res.json();
+        const r = j.filings?.recent || {};
+        const docs = [];
+        let proxy = null;
+        for (let i = 0; i < (r.form || []).length; i++) {
+            const f = r.form[i];
+            if (/^SCHEDULE 13[DG](\/A)?$/.test(f) && docs.length < 12) docs.push({ form: f, date: r.filingDate[i], acc: r.accessionNumber[i] });
+            if (!proxy && f === 'DEF 14A') proxy = { date: r.filingDate[i], acc: r.accessionNumber[i], doc: r.primaryDocument[i] };
+        }
+        const base = (acc) => `https://www.sec.gov/Archives/edgar/data/${cik}/${acc.replace(/-/g, '')}`;
+        const seen = new Map();
+        let blocked = null;
+        for (const d of docs) {
+            const x = await fetch(`${base(d.acc)}/primary_doc.xml`, { headers: SEC_ARCH_HEADERS });
+            if (x.status === 403 || x.status === 429) { blocked = x.status; break; }
+            if (!x.ok) continue;
+            const xml = await x.text();
+            const cls = secTag(xml, /<securitiesClassTitle>([^<]+)</i) || secTag(xml, /<titleOfClass[^>]*>([^<]+)</i);
+            const persons = xml.split(/<coverPageHeaderReportingPersonDetails>|<reportingPersonInfo>/i).slice(1);
+            for (const p of persons.length ? persons : [xml]) {
+                const name = secTag(p, /<reportingPersonName>([^<]+)</i);
+                const pct = secNum(secTag(p, /<(?:classPercent|percentOfClass|[A-Za-z]*Percent[A-Za-z]*)>\s*([\d.,]+)\s*</i));
+                const shares = secNum(secTag(p, /<(?:[A-Za-z]*AggregateNumberOfShares[A-Za-z]*|aggregateAmountOwned)>\s*([\d.,]+)\s*</i));
+                if (!name || pct === null) continue;
+                const key = `${name.toUpperCase()}|${cls || ''}`;
+                if (!seen.has(key)) seen.set(key, { name, class: cls, ratio: pct / 100, shares, form: d.form, date: d.date, url: `${base(d.acc)}/` });
+            }
+        }
+        if (blocked) return { ok: false, status: 503, statusText: `SEC ${blocked}: retry later` };   // not cached
+        // 차등의결권: 위임장 본문의 'Class B ... ten votes per share'
+        let votes = null;
+        if (proxy && !blocked) {
+            const p = await fetch(`${base(proxy.acc)}/${proxy.doc}`, { headers: SEC_ARCH_HEADERS });
+            if (p.ok) {
+                const text = (await p.text()).replace(/<[^>]+>/g, ' ').replace(/&#160;|&nbsp;/g, ' ').replace(/\s+/g, ' ');
+                votes = {};
+                const re = /Class ([A-Z]) (?:common )?(?:stock )?(?:is |are )?(?:entitled to |has |have |carries |carry )?(?:(one|two|three|five|ten|twenty|fifty|hundred|\d+) votes?|no vot\w+)(?: per share)?/gi;
+                let m;
+                while ((m = re.exec(text))) {
+                    const c = m[1].toUpperCase();
+                    if (votes[c] !== undefined) continue;
+                    votes[c] = m[2] ? (SEC_WORD_NUM[m[2].toLowerCase()] ?? Number(m[2])) : 0;
+                }
+                if (!Object.keys(votes).length) votes = null;
+            }
+        }
+        return { ok: true, body: { cik, name: j.name, ticker: t, holders: [...seen.values()], votes, proxy: proxy ? `${base(proxy.acc)}/${proxy.doc}` : null,
+            blocked, source: 'SEC EDGAR Schedule 13D/13G (XML) · DEF 14A' } };
     });
 }
 
