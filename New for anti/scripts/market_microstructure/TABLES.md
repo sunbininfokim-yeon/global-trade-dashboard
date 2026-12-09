@@ -140,9 +140,9 @@ venue 분리: KR cash 회전율 식에 HK/US/crypto 합산 금지. 다만 Distor
 
 | actor | net_krw | date | quality |
 |-------|--------:|------|---------|
-| foreign | -525200000000.0 | 26.12.09 | observed |
-| retail | 338100000000.0 | 26.12.09 | observed |
-| institution | -321300000000.0 | 26.12.09 | observed |
+| foreign | -883600000000.0 | 26.12.09 | observed |
+| retail | 317100000000.0 | 26.12.09 | observed |
+| institution | -353300000000.0 | 26.12.09 | observed |
 
 ## 9. Levered ETF TV by category
 
@@ -150,10 +150,10 @@ venue 분리: KR cash 회전율 식에 HK/US/crypto 합산 금지. 다만 Distor
 
 | category | n | TV 조 | % of lev TV | % of KOSPI TV |
 |----------|--:|------:|------------:|--------------:|
-| index | 53 | 2.167 | 80.09 | 57.045 |
-| overseas | 25 | 0.006 | 0.22 | 0.156 |
-| sector | 8 | 0.329 | 12.15 | 8.655 |
-| single_stock | 16 | 0.204 | 7.54 | 5.368 |
+| index | 53 | 2.772 | 80.37 | 72.988 |
+| overseas | 25 | 0.008 | 0.23 | 0.213 |
+| sector | 8 | 0.415 | 12.02 | 10.915 |
+| single_stock | 16 | 0.254 | 7.37 | 6.697 |
 
 ## 10. Short interest
 
