@@ -1,6 +1,6 @@
 {
   "schema_version": "liquidity-intel-v1",
-  "generated_at": "2026-12-08T01:56:27.794757+00:00",
+  "generated_at": "2026-12-08T18:16:29.545936+00:00",
   "model": {
     "name": "macro_liquidity_official_v1",
     "description": "QRA / Fed official liquidity + priority-reporter ARTICLES mined for liquidity indicators (FIMA, TGA, RRP, FX intervention…) — not reporter news fluff.",
@@ -135,7 +135,7 @@
       {
         "author": "양영빈",
         "articles_scanned": 8,
-        "articles_with_hits": 2,
+        "articles_with_hits": 3,
         "top_indicators": [
           {
             "id": "tga",
@@ -152,21 +152,48 @@
             "evidence": [
               "지급준비금에 지급하는 금리인 IORB(Intereston Rate On Reserve Balances) 부근에서 얌전히 움직이던 초단기 국채담보부 금리, 즉 SOFR(Secured Overnight Finan"
             ]
+          },
+          {
+            "id": "fomc_liquidity",
+            "score": 0.85,
+            "label_ko": "FOMC·금리 유동성",
+            "evidence": [
+              ", 지급준비금 관리 매입)다. 본격적인 양적완화(QE)와 달리 장기국채 금리 인하나 경기 부양을 목표로 하지 않고, 지급준비금이 너무 줄어들어 단기자금시장이 불안정해지는 것을 막는 기술적"
+            ]
           }
         ],
         "themes_ko": [
           "TGA 재무부 일반계정 (점수 5.2)",
-          "은행 지준·초과지준 (점수 2.3)"
+          "은행 지준·초과지준 (점수 2.3)",
+          "FOMC·금리 유동성 (점수 0.85)"
         ],
         "hint_weights": {
           "tga": 5.2,
-          "reserves": 2.3
+          "reserves": 2.3,
+          "policy": 0.85
         },
         "reporter_signals": [
           "reporter_tga_focus"
         ],
-        "headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: TGA 재무부 일반계정 · 외 1개 테마",
+        "headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: TGA 재무부 일반계정 · 외 2개 테마",
         "per_article": [
+          {
+            "title": "연준의 RMP(지급준비금 관리 매입)는 언제 시작할 것인가?",
+            "url": "http://www.economy21.co.kr/news/articleView.html?idxno=1017499",
+            "published": "2026-12-08 16:33",
+            "author": "양영빈",
+            "indicators": [
+              {
+                "id": "fomc_liquidity",
+                "label_ko": "FOMC·금리 유동성",
+                "mentions": 1,
+                "hint": "policy",
+                "evidence": [
+                  ", 지급준비금 관리 매입)다. 본격적인 양적완화(QE)와 달리 장기국채 금리 인하나 경기 부양을 목표로 하지 않고, 지급준비금이 너무 줄어들어 단기자금시장이 불안정해지는 것을 막는 기술적"
+                ]
+              }
+            ]
+          },
           {
             "title": "미 재무부 일반계정(TGA)은 정말 시장을 움직이는가?",
             "url": "http://www.economy21.co.kr/news/articleView.html?idxno=1017483",
@@ -210,12 +237,13 @@
           "reporter_liquidity_primary_ko": "TGA 재무부 일반계정",
           "reporter_liquidity_themes": [
             "TGA 재무부 일반계정 (점수 5.2)",
-            "은행 지준·초과지준 (점수 2.3)"
+            "은행 지준·초과지준 (점수 2.3)",
+            "FOMC·금리 유동성 (점수 0.85)"
           ],
           "reporter_liquidity_signals": [
             "reporter_tga_focus"
           ],
-          "reporter_liquidity_headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: TGA 재무부 일반계정 · 외 1개 테마"
+          "reporter_liquidity_headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: TGA 재무부 일반계정 · 외 2개 테마"
         }
       }
     ],
@@ -230,17 +258,18 @@
       "reporter_liquidity_primary_ko": "TGA 재무부 일반계정",
       "reporter_liquidity_themes": [
         "TGA 재무부 일반계정 (점수 5.2)",
-        "은행 지준·초과지준 (점수 2.3)"
+        "은행 지준·초과지준 (점수 2.3)",
+        "FOMC·금리 유동성 (점수 0.85)"
       ],
       "reporter_liquidity_signals": [
         "reporter_tga_focus"
       ],
-      "reporter_liquidity_headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: TGA 재무부 일반계정 · 외 1개 테마"
+      "reporter_liquidity_headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: TGA 재무부 일반계정 · 외 2개 테마"
     }
   },
   "ticker_items": [
     {
-      "id": "qra-715100899096",
+      "id": "qra-338594960803",
       "published_at": null,
       "source": {
         "id": "us_treasury",
@@ -273,7 +302,7 @@
       "event_type": "qra"
     },
     {
-      "id": "fed-779662163399",
+      "id": "fed-384419799994",
       "published_at": "Wed, 28 Oct 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -304,7 +333,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-196360171756",
+      "id": "fed-49048368721",
       "published_at": "Wed, 16 Sep 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -335,7 +364,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-758953283549",
+      "id": "fed-655137709642",
       "published_at": "Wed, 16 Sep 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -366,7 +395,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-302365194027",
+      "id": "fed-51716621705",
       "published_at": "Wed, 29 Jul 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -397,7 +426,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-313601416272",
+      "id": "fed-106395134846",
       "published_at": "Wed, 17 Jun 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -428,7 +457,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-8914397587",
+      "id": "fed-284626504026",
       "published_at": "Tue, 24 Nov 2026 19:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -459,7 +488,7 @@
       "event_type": "press"
     },
     {
-      "id": "fed-315052413655",
+      "id": "fed-286587046767",
       "published_at": "Tue, 13 Oct 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -490,7 +519,7 @@
       "event_type": "press"
     },
     {
-      "id": "fed-862173864293",
+      "id": "fed-344595580669",
       "published_at": "Tue, 25 Aug 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -521,7 +550,7 @@
       "event_type": "press"
     },
     {
-      "id": "fed-786681777647",
+      "id": "fed-417483886125",
       "published_at": "Tue, 14 Jul 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -552,7 +581,7 @@
       "event_type": "press"
     },
     {
-      "id": "liq-ind-831794513120",
+      "id": "liq-ind-376381496647",
       "published_at": null,
       "source": {
         "id": "reporter_liquidity",
@@ -560,15 +589,15 @@
         "region": "korea",
         "slant": null
       },
-      "url": "http://www.economy21.co.kr/news/articleView.html?idxno=1017483",
+      "url": "http://www.economy21.co.kr/news/articleView.html?idxno=1017499",
       "category": "liquidity_indicator",
       "commodities": [],
       "title": {
-        "original": "TGA 재무부 일반계정 · 은행 지준·초과지준",
+        "original": "TGA 재무부 일반계정 · 은행 지준·초과지준 · FOMC·금리 유동성",
         "original_lang": "ko",
-        "ko": "[유동성지표·양영빈] TGA 재무부 일반계정 · 은행 지준·초과지준"
+        "ko": "[유동성지표·양영빈] TGA 재무부 일반계정 · 은행 지준·초과지준 · FOMC·금리 유동성"
       },
-      "summary": "[유동성 분석·양영빈] 최근 기사 핵심 지표: TGA 재무부 일반계정 · 외 1개 테마",
+      "summary": "[유동성 분석·양영빈] 최근 기사 핵심 지표: TGA 재무부 일반계정 · 외 2개 테마",
       "scores": {
         "commodity": 0,
         "diplomacy": 0,
@@ -597,6 +626,14 @@
           "label_ko": "은행 지준·초과지준",
           "evidence": [
             "지급준비금에 지급하는 금리인 IORB(Intereston Rate On Reserve Balances) 부근에서 얌전히 움직이던 초단기 국채담보부 금리, 즉 SOFR(Secured Overnight Finan"
+          ]
+        },
+        {
+          "id": "fomc_liquidity",
+          "score": 0.85,
+          "label_ko": "FOMC·금리 유동성",
+          "evidence": [
+            ", 지급준비금 관리 매입)다. 본격적인 양적완화(QE)와 달리 장기국채 금리 인하나 경기 부양을 목표로 하지 않고, 지급준비금이 너무 줄어들어 단기자금시장이 불안정해지는 것을 막는 기술적"
           ]
         }
       ]
@@ -638,7 +675,7 @@
     "ticker_items": 11,
     "qra_parsed": true,
     "reporter_analyses": 1,
-    "reporter_indicator_hits": 2,
+    "reporter_indicator_hits": 3,
     "sources_ok": 5,
     "sources_failed": 0
   }
