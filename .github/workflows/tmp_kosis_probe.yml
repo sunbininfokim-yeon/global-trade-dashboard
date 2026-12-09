@@ -1,0 +1,15 @@
+# deploy-chain: not-served
+name: tmp kosis probe
+on:
+  push:
+    branches: [claude/korea-rice-sigungu]
+    paths: ['tmp_probe/**', '.github/workflows/tmp_kosis_probe.yml']
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - env: {KOSIS_API_KEY: '${{ secrets.KOSIS_API_KEY }}'}
+        run: python3 tmp_probe/kprobe.py
