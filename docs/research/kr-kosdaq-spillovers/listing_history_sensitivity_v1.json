@@ -1,0 +1,94 @@
+{
+  "schema": "listing_history_sensitivity_v1",
+  "as_of": "2026-12-04",
+  "id": "naver_enm",
+  "operating_history_start": "2018-07-01",
+  "source_url": "https://kind.krx.co.kr/external/2019/03/20/000828/20190320002558/00591.htm",
+  "production_research": {
+    "selected_lag": [
+      121,
+      180
+    ],
+    "status": "history_only",
+    "later": {
+      "n": 64,
+      "bands_per_sample_approx": 1.1,
+      "actual_up_rate": 0.875,
+      "forecasts": {
+        "base": {
+          "brier": 0.34697588440317934,
+          "recall_up": 0.19642857142857142,
+          "recall_down": 0.75,
+          "balanced_hit": 0.4732142857142857
+        },
+        "augmented": {
+          "brier": 0.35899997012571927,
+          "recall_up": 0.16071428571428573,
+          "recall_down": 0.75,
+          "balanced_hit": 0.45535714285714285
+        }
+      },
+      "brier_gain": -0.012024085722539941
+    },
+    "selected_lag_overlap": {
+      "forecast_n": 64,
+      "outcome_width_sessions": 60,
+      "max_disjoint_outcome_windows": 2,
+      "phase_n_range": [
+        1,
+        2
+      ],
+      "qualified_phases": 0,
+      "positive_brier_gain_phases": 0,
+      "positive_balanced_hit_gain_phases": 0,
+      "brier_gain_range": null
+    }
+  },
+  "counterfactual_with_predecessor_quotes": {
+    "selected_lag": [
+      41,
+      60
+    ],
+    "status": "positive_in_held_out_period",
+    "later": {
+      "n": 184,
+      "bands_per_sample_approx": 9.2,
+      "actual_up_rate": 0.41847826086956524,
+      "forecasts": {
+        "base": {
+          "brier": 0.25435748530821045,
+          "recall_up": 0.2597402597402597,
+          "recall_down": 0.5887850467289719,
+          "balanced_hit": 0.4242626532346158
+        },
+        "augmented": {
+          "brier": 0.24681018808743962,
+          "recall_up": 0.37662337662337664,
+          "recall_down": 0.7102803738317757,
+          "balanced_hit": 0.5434518752275761
+        }
+      },
+      "brier_gain": 0.007547297220770796,
+      "brier_gain_block_ci95": [
+        0.005411237422694474,
+        0.013812774862650104
+      ]
+    },
+    "selected_lag_overlap": {
+      "forecast_n": 184,
+      "outcome_width_sessions": 20,
+      "max_disjoint_outcome_windows": 10,
+      "phase_n_range": [
+        9,
+        10
+      ],
+      "qualified_phases": 4,
+      "positive_brier_gain_phases": 3,
+      "positive_balanced_hit_gain_phases": 3,
+      "brier_gain_range": [
+        -0.02243714560806804,
+        0.016814813725374744
+      ]
+    }
+  }
+}
