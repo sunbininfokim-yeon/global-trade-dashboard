@@ -1775,3 +1775,109 @@ class NewsHeadlineBuildTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StandingPagesTests(unittest.TestCase):
+    """kind standing_pages: a fixed page's current issue becomes one report,
+    filed on the windows its page config names (added 2026-12-09)."""
+
+    NOW = datetime(2026, 12, 9, tzinfo=timezone.utc)
+
+    def source(self, sid):
+        return next(s for s in cfg("sources.json")["sources"] if s["id"] == sid)
+
+    def run_pages(self, sid, pages, extract_pdf=None):
+        from commodity_reports import feeds
+
+        def fetch(url):
+            return pages[url]
+
+        return feeds.fetch_standing_pages(self.source(sid), fetch=fetch, now=self.NOW,
+                                          extract_pdf=extract_pdf)
+
+    def test_ers_outlook_dated_by_updated_stamp(self):
+        src = self.source("us_ers_market_outlook")
+        pages = {p["url"]: (b"<html><h1>Rice - Market Outlook</h1> Updated: 11/16/2026 Contact: X</html>", {})
+                 for p in src["pages"]}
+        res = self.run_pages("us_ers_market_outlook", pages)
+        self.assertTrue(res["ok"])
+        rice = next(it for it in res["items"] if it.fixed_commodities == ["rice"])
+        self.assertEqual(rice.published_at[:10], "2026-11-16")
+        self.assertTrue(rice.url.endswith("/rice/market-outlook#issue-2026-11-16"))
+        self.assertIn("November 2026", rice.title)
+
+    def test_wasde_takes_newest_link_and_month_from_its_name(self):
+        url = self.source("us_usda_wasde")["pages"][0]["url"]
+        html = (b'<a href="/sites/default/release-files/796142/wasde1126.pdf">pdf</a>'
+                b'<a href="/sites/default/release-files/796099/wasde1026.pdf">pdf</a>')
+        res = self.run_pages("us_usda_wasde", {url: (html, {})})
+        (it,) = res["items"]
+        self.assertEqual(it.url, "https://usda.library.cornell.edu/sites/default/release-files/796142/wasde1126.pdf")
+        self.assertEqual(it.published_at[:7], "2026-11")
+        self.assertEqual(it.date_precision, "month")
+
+    def test_rice_price_update_uses_latest_passed_release_date(self):
+        url = self.source("int_fao_rice_price_update")["pages"][0]["url"]
+        html = (b"<p>Monthly release dates for 2026: 2 January, 6 February, 6 November, 4 December, "
+                b"8 January 2027.</p>")
+        (it,) = self.run_pages("int_fao_rice_price_update", {url: (html, {})})["items"]
+        self.assertEqual(it.published_at[:10], "2026-12-04")
+
+    def test_circular_pdf_dated_by_last_modified(self):
+        src = self.source("us_fas_wmt_circulars")
+        pages = {p["url"]: (b"%PDF-1.4 ...", {"last-modified": "Tue, 10 Nov 2026 16:38:45 GMT"})
+                 for p in src["pages"]}
+        pages[src["pages"][-1]["url"]] = (b"%PDF-1.4", {"last-modified": "Fri, 30 Jan 2025 19:42:41 GMT"})
+        res = self.run_pages("us_fas_wmt_circulars", pages, extract_pdf=lambda b, max_pages=1:
+                             "Grain: World Markets and Trade November 2026 U.S. Corn Exports Reach Another Record")
+        grain = next(it for it in res["items"] if it.title.startswith("Grain"))
+        self.assertEqual(grain.summary, "U.S. Corn Exports Reach Another Record")
+        self.assertEqual(grain.published_at[:10], "2026-11-10")
+        # A page nobody has refreshed in over 400 days is not this season's report.
+        self.assertFalse(any(it.title.startswith("Citrus") for it in res["items"]))
+        self.assertIn("no dated issue", res["note"])
+
+    def test_country_brief_files_on_country_windows(self):
+        from commodity_reports import build as build_mod
+
+        src = self.source("int_fao_giews_country_briefs")
+        page = (b"<p>Reference Date: 26-February-2026</p><h2>FOOD SECURITY SNAPSHOT</h2>"
+                b"<p>Sowings of 2026 rice crops underway; prices of rice declined.</p>")
+        live = self.run_pages("int_fao_giews_country_briefs", {p["url"]: (page, {}) for p in src["pages"]})
+        self.assertEqual(len(live["items"]), len(src["pages"]))
+
+        def fake_fetch(s, **kw):
+            ok = s["id"] == src["id"]
+            items = live["items"] if ok else []
+            return {"source_id": s["id"], "ok": ok, "items": items, "count": len(items),
+                    "error": None if ok else "skipped"}
+
+        orig = build_mod.fetch_source
+        build_mod.fetch_source = fake_fetch
+        try:
+            doc = build_commodity_reports(fetch_live=True, now=self.NOW)
+        finally:
+            build_mod.fetch_source = orig
+        by_id = {it["id"]: it for it in doc["items"]}
+        vnm = [by_id[i] for i in doc["index"]["rice"]["VNM"]]
+        self.assertEqual(len(vnm), 1)
+        self.assertEqual(vnm[0]["countries"], ["VNM"])
+        self.assertIn("coffee", vnm[0]["commodities"])
+        self.assertTrue(vnm[0]["url"].endswith("/country/VNM/pdf/VNM.pdf#issue-2026-02-26"))
+        self.assertIn("Sowings of 2026 rice", vnm[0]["summary"])
+        # Carried into the next build (the site blocked that run), it keeps its windows.
+        carried = build_mod.previous_raws(doc, cfg("sources.json")["sources"], self.NOW)[src["id"]]
+        vn = next(r for r in carried if "VNM" in r.url)
+        self.assertEqual((vn.fixed_country, sorted(vn.fixed_commodities)), ("VNM", ["coffee", "rice"]))
+
+    def test_new_trade_windows_have_commodity_keys(self):
+        known = set(cfg("commodities.json")["commodities"])
+        for key in ("soybean_meal", "canola", "orange", "orange_juice", "urea", "potash", "biomass"):
+            self.assertIn(key, known)
+        for src in cfg("sources.json")["sources"]:
+            for page in src.get("pages") or []:
+                for key in page["commodities"]:
+                    self.assertIn(key, known, f"{src['id']} page names unknown commodity {key}")
+        tagger = CommodityTagger.from_config(cfg("commodities.json"))
+        self.assertIn("soybean_meal", tagger.tag("Argentine soybean meal exports climb"))
+        self.assertIn("potash", tagger.tag("Belarus potash shipments rise"))
