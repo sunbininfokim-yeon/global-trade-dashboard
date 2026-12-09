@@ -87,3 +87,17 @@
   `/opt/miniconda3/bin/python3`.
 - **남은 것**: 교보 금융지주 전환 시뮬레이터(제안만), 저축은행 FISIS 엔진(보류), 공급망 문장 파서는
   '주요 고객: A사' 같은 익명 표기를 못 살린다 (공시에 이름이 없으면 관계도 없음).
+
+## 2026-12-09 밤 — 원그래프·공시 목록·외감사 지분·카드 추이 (branch claude/kfa-filings-pie)
+
+- 지분 탭 원그래프(`govPieHtml`): 5% 이상 주주 / 기관(`GOV_INST_RE` — 연기금·국책은행·운용사, 계열회사는 제외) / 소액 / 자사주.
+  관계도의 '그 밖의 대주주' 상자는 '5% 이상 주주'와 '기관'으로 나눴다. 시뮬레이터의 '그 밖의 주주' 줄은 '소액주주 (개미)'.
+- 국민연금 등은 사업보고서 '5% 이상 주주' 표(governance.five_pct)에만 있는 경우가 많은데, 1,039곳 중 1곳만 채워져 있었다.
+  `tools/ops/backfill_kfa_five_pct.py` 가 FY 사업보고서 한 건씩(3초 간격) 그 표만 채운다. 정기 빌드도 같은 표를 읽으므로 이후엔 저절로 유지된다.
+- 공시 목록(`filings.js`): 워커 `/api/dart-filings`(OpenDART list.json, 회사당 하루 1회 KV)와 `/api/sec-filings`(submissions JSON, 기존 SEC_HEADERS, 하루 1회 KV).
+  로컬 정적 서버에서는 스냅샷 접수번호로 대체한다.
+- 외감 비상장사(`audit_fs.audit_shareholders`, `audit_related`, Codex 소유 디렉터리 — 테스트 `tests/test_audit_owners.py`):
+  감사보고서 '주요 주주현황' 표와 특수관계자 주석의 종속·관계회사 → 스냅샷 `owners` → `auditOwnersHtml` 블록.
+- 카드 추이: `investor_metrics.card_history` 가 같은 계산을 연도만 바꿔 다시 돌린다(최대 5년). 화면은 `kfaFillSeries`·`kfaDecorateHistory`.
+  이자보상배율·CCC 는 연도 시계열에 이자비용·매출채권이 없어 아직 비어 있고, Altman Z(시가총액)·FCCR·배당수익률·주주환원 수익률·자기주식·주식보상비용도 이력 없음.
+- 남은 것: 미국 지배구조(DEF 14A 지분표·차등의결권), 미국 카드 이력, Cargill·Trafigura(EDGAR 등록 없음 — 회사 연차보고서 링크만 가능).

@@ -823,7 +823,61 @@ def investor_metrics(fy_reports: dict, *, fiscal_year: int, financial: bool, div
                                xbrl_lease=xbrl_lease, xbrl_lease_basis=xbrl_lease_basis, ebitda=ebitda,
                                ebitda_card=ebitda_card),
     }
+    out["history"] = card_history(series, financial=financial)
     if dilution and dilution.get("potential_shares") is not None and issued_common:
         dilution["potential_ratio"] = dilution["potential_shares"] / issued_common
         dilution["issued_common"] = issued_common
     return out
+
+
+# --------------------------------------------------------------------------- card history
+# 화면의 카드마다 연도별 추이(최대 5년)를 붙인다. 같은 함수를 연도만 바꿔 다시 부르므로
+# 계산식은 그 해 카드와 똑같다. 값이 없는 해는 빼고, 2개 해 미만이면 그 항목은 비운다.
+
+def _hist_value(fn, series, year, path, **kw):
+    try:
+        r = fn(series, year, **kw)
+    except Exception:  # noqa: BLE001 -- a year without the inputs just has no point
+        return None
+    for k in path:
+        r = (r or {}).get(k)
+    v = (r or {}).get("value") if isinstance(r, dict) else r
+    return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+
+def card_history(series: dict, *, financial: bool) -> dict:
+    v, years = series["values"], series["years"]
+    out: dict[str, dict[str, float]] = {}
+
+    def put(key, year, value):
+        if isinstance(value, (int, float)) and value == value:
+            out.setdefault(key, {})[str(year)] = value
+
+    for y in years:
+        debt, cash = _debt(v, y), _get(v, y, "cash")
+        cur = _get(v, y, "debt_current_total")
+        if cur is None:
+            cur = _sum(*(_get(v, y, k) for k in ("borrowings_short", "borrowings_current_portion", "bonds_current", "lease_current")))
+        if debt is not None and cash is not None:
+            put("net_debt", y, debt - cash)
+        put("current_ratio", y, _div(_get(v, y, "current_assets"), _get(v, y, "current_liabilities")))
+        put("debt_due_within_1y", y, cur)
+        put("liquidity_coverage_1y", y, _div(cash, cur) if cur else None)
+        intr = _get(v, y, "interest") or _get(v, y, "finance_costs")
+        put("interest_coverage", y, _div(_get(v, y, "op"), abs(intr)) if intr else None)
+        rev, cogs = _get(v, y, "revenue"), _get(v, y, "cogs")
+        dso = _days(_get(v, y, "receivables"), _get(v, y - 1, "receivables"), rev)
+        dio = _days(_get(v, y, "inventory"), _get(v, y - 1, "inventory"), abs(cogs) if cogs else None)
+        dpo = _days(_get(v, y, "payables"), _get(v, y - 1, "payables"), abs(cogs) if cogs else None)
+        if None not in (dso, dio, dpo):
+            put("ccc_days", y, dso + dio - dpo)
+        rd = _get(v, y, "rd_expense")
+        put("rd_expense", y, abs(rd) if rd is not None else None)
+        put("roic", y, _hist_value(returns, series, y, ("roic",), financial=financial))
+        put("roic_pretax", y, _hist_value(returns, series, y, ("roic_pretax",), financial=financial))
+        put("roe_dupont", y, _hist_value(returns, series, y, ("dupont",), financial=financial))
+        put("piotroski", y, _hist_value(piotroski, series, y, (), financial=financial))
+        put("total_payout_ratio", y, _hist_value(
+            lambda s, yy, **k: shareholder_returns(s, yy, dividends=None, treasury=None, issued_common=None),
+            series, y, ("total_payout_ratio",)))
+    return {k: h for k, h in out.items() if len(h) >= 2}

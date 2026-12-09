@@ -783,6 +783,61 @@ const finSeriesBlock = (annual, quarterly, fmt) => {
             : `${finEsc(a[0].label)} ~ ${finEsc(a[a.length - 1].label)} · 최근 ${a.length}개 사업연도${missing.length ? ` · ${finEsc(missing.join(', '))} 공시 없음` : ''}`}</p>`;
 };
 
+// ---------------------------------------------------------------- 카드 추이 (엔진 이력)
+// 기본 카드에 추이가 없으면 PE/CR 엔진 스냅샷의 연도별 이력(investor_metrics.history, 최대 5년)과
+// 분기 시점 잔액(quarterly.points, 8개 분기)으로 채운다. 투자지표·CR·PE 탭의 카드는 제목으로 이력을 찾는다.
+const KFA_Q_FIELD = {
+    net_debt: (p) => p.net_debt, current_ratio: (p) => p.current_ratio, debt_due_within_1y: (p) => p.short_term_debt,
+    liquidity_coverage_1y: (p) => (p.short_term_debt ? p.cash / p.short_term_debt : null),
+};
+const kfaQuarterOf = (end) => { const m = /^(\d{4})-(\d{2})/.exec(end || ''); return m ? `${m[1]}Q${Math.ceil(Number(m[2]) / 3)}` : null; };
+const kfaHistory = (pecr, key) => {
+    const im = pecr?.investor_metrics || {};
+    const h = (im.history || {})[key]
+        || (key === 'z_double_prime' && Object.fromEntries(Object.entries(im.distress?.z_double_prime?.history || {}).map(([y, v]) => [y, v?.z])));
+    const annual = Object.entries(h || {}).filter(([, v]) => Number.isFinite(v)).map(([year, value]) => ({ year, value }));
+    const f = KFA_Q_FIELD[key];
+    const quarterly = f ? (pecr?.quarterly?.points || []).map((p) => ({ period: kfaQuarterOf(p.period_end), value: f(p) }))
+        .filter((p) => p.period && Number.isFinite(p.value)) : [];
+    return { annual, quarterly };
+};
+const kfaFillSeries = (card, key, pecr) => {
+    if (!card || !pecr || (card.series || []).length >= 2 || (card.quarterly || []).length >= 2) return card;
+    const { annual, quarterly } = kfaHistory(pecr, key);
+    return (annual.length >= 2 || quarterly.length >= 2) ? { ...card, series: annual, quarterly } : card;
+};
+const KFA_TITLE_HIST = [
+    [/^ROIC \(세후\)/, 'roic', 'pct'], [/^ROIC \(세전\)/, 'roic_pretax', 'pct'], [/^ROE \(듀퐁\)/, 'roe_dupont', 'pct'],
+    [/^Altman Z'' /, 'z_double_prime', 'num'], [/^Piotroski F/, 'piotroski', 'int'], [/^총주주환원율/, 'total_payout_ratio', 'pct'],
+    [/^연구개발비/, 'rd_expense', 'money'], [/^순부채$/, 'net_debt', 'money'], [/^유동비율/, 'current_ratio', 'ratio'],
+    [/^이자보상배율/, 'interest_coverage', 'ratio'], [/^현금전환주기/, 'ccc_days', 'days'],
+];
+const kfaHistFmt = (kind) => (v) => (kind === 'pct' ? `${(v * 100).toFixed(1)}%` : kind === 'int' ? `${Math.round(v)}`
+    : kind === 'money' ? coNum(v, 'KRW') : kind === 'days' ? `${v.toFixed(0)}일` : `${v.toFixed(2)}${kind === 'ratio' ? '배' : ''}`);
+// 탭 HTML 이 그려진 뒤 부른다: 이력이 있는 카드만 클릭하면 그 아래에 추이가 열린다
+const kfaDecorateHistory = (root, pecr) => {
+    if (!root || !pecr) return;
+    root.querySelectorAll('.pecr-card:not(.co-clickable):not([data-hist])').forEach((el) => {
+        const title = el.querySelector('.fin-card-title')?.textContent.trim() || '';
+        const hit = KFA_TITLE_HIST.find(([re]) => re.test(title));
+        if (!hit) return;
+        const { annual, quarterly } = kfaHistory(pecr, hit[1]);
+        if (annual.length < 2 && quarterly.length < 2) return;
+        el.dataset.hist = hit[1];
+        el.classList.add('co-clickable');
+        el.title = '클릭: 연도별 추이';
+        el.addEventListener('click', (e) => {
+            if (e.target.closest('[data-fin-mode]') || e.target.closest('a,button,input,select')) return;
+            const open = el.querySelector('.co-kfa-chart');
+            if (open) { open.remove(); el.classList.remove('open'); return; }
+            const div = document.createElement('div');
+            div.className = 'co-kfa-chart';
+            div.innerHTML = finSeriesBlock(annual, quarterly, kfaHistFmt(hit[2]));
+            el.appendChild(div); el.classList.add('open');
+        });
+    });
+};
+
 // ---------------------------------------------------------------- 주가 (DART 기업 화면 상단)
 // /api/quote/history (Yahoo 일별 수정종가, _worker.js 프록시 -- 포트폴리오 화면과 같은 경로).
 // 시장 접미사(.KS/.KQ)는 추측하지 않는다: Yahoo 는 틀린 접미사에도 다른 종목의 값을 돌려준
@@ -892,7 +947,7 @@ const renderKfaResult = (out, data) => {
         <div class="fin-cards co-kfa-cards">
             ${cardKeys.map((key) => {
                 const meta = KFA_CARD_META[key] || { label: key, unit: 'text', plain: '' };
-                const card = cards[key];
+                const card = kfaFillSeries(cards[key], key, data.pecr);
                 if (!card) return `
                     <div class="fin-card co-kfa-card co-kfa-pending">
                         <span class="fin-card-title">${finEsc(meta.label)}</span>
@@ -940,6 +995,7 @@ const renderKfaResult = (out, data) => {
     // button, so one press is one action. The mode toggle buttons live
     // inside the open card, so their clicks are excluded here or every
     // 연도별/분기별 press would also re-close the card it lives in.
+    kfaDecorateHistory(out, data.pecr);
     out.querySelectorAll('.co-kfa-card.co-clickable').forEach((el) => el.addEventListener('click', (e) => {
         if (e.target.closest('[data-fin-mode]')) return;
         const key = el.dataset.kfaCard;
