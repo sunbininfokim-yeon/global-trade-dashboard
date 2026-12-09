@@ -15,7 +15,7 @@ for r in rows:
     except: v = None
     d["area" if "면적" in n else "y10a" if "10a" in n else "prod"] = v
 df = pd.DataFrame(recs.values())
-df.to_csv("/tmp/sg.csv", index=False)
+df.to_csv("tmp_probe/sg.csv", index=False)
 print(df.code.str.len().value_counts().to_dict())
 print(sorted({(c[:2], n) for c, n in zip(df.code, df.name) if len(c) <= 2}))
 last = df[df.year >= 2021].groupby(["code"]).agg(name=("name","last"), prod=("prod","mean"), n=("year","count"))
