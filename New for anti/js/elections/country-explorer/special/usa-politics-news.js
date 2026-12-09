@@ -1,6 +1,5 @@
-import { escapeHtml } from '../../ui.js';
+import { escapeHtml, personLinkHtml } from '../../ui.js';
 
-const SCHEMA = 'usa_politics_news_v1';
 const PAGE_SIZE = 15;
 const GROUPS = {
     white_house: '백악관',
@@ -8,7 +7,11 @@ const GROUPS = {
     congress: '의회',
     parties: '정당 발표',
 };
-const STREAMS = { policy: '정책·공식 발표', news: '뉴스·해설', social: '소셜 게시물', reports: '주요 보고서' };
+const STREAMS = { policy: '공식 발표·발언', reports: '주요 보고서', news: '언론 기사', social: '소셜 게시물' };
+const PRESS_PERSPECTIVES = {
+    left: '진보 성향', center_left: '중도진보 성향', center: '중도 성향', center_right: '중도보수 성향', right: '보수 성향',
+    public: '공영방송', business: '경제 전문지', wire: '통신사', unrated: '성향 근거 미등록',
+};
 const INSTITUTIONS = {
     white_house: '백악관·행정부',
     treasury: '재무부',
@@ -17,7 +20,36 @@ const INSTITUTIONS = {
     senate: '연방 상원',
     house: '연방 하원',
 };
-export const usaPoliticsInstitution = (section) => ({ executive: 'white_house', senate: 'senate', house: 'house' }[section]);
+const UK_INSTITUTIONS = { government: '총리실·정부', parliament: '영국 의회', commons: '하원', lords: '상원', party_leadership: '정당 지도부' };
+const FRANCE_INSTITUTIONS = {
+    elysee: '엘리제 대통령실', matignon: '마티뇽 총리실', government: '프랑스 정부·내각',
+    parliament: '프랑스 의회', assembly: '프랑스 하원', senate: '프랑스 상원', party_leadership: '정당 지도부',
+};
+const FRANCE_GROUPS = {
+    elysee: ['presidency', 'elysee_staff'], matignon: ['premiership', 'matignon_staff'],
+    government: ['premiership', 'ministers'], parliament: ['assembly', 'senate'], party_leadership: ['parties'],
+};
+const COUNTRY_FEEDS = {
+    USA: {
+        schema: 'usa_politics_news_v1', institutions: INSTITUTIONS, streams: STREAMS, groups: GROUPS,
+        sections: { executive: 'white_house', senate: 'senate', house: 'house' },
+    },
+    GBR: {
+        schema: 'gbr_politics_news_v1', institutions: UK_INSTITUTIONS,
+        streams: { policy: STREAMS.policy, reports: STREAMS.reports, news: STREAMS.news },
+        groups: { agencies: '정부·공공기관', congress: '의회' },
+        sections: { executive: 'government', office_pm: 'government', legislature: 'parliament', factions: 'party_leadership' },
+    },
+    FRA: {
+        schema: 'fra_politics_news_v1', institutions: FRANCE_INSTITUTIONS,
+        streams: { policy: STREAMS.policy, reports: STREAMS.reports, news: STREAMS.news },
+        groups: { agencies: '정부·공공기관', congress: '의회' }, personScopes: FRANCE_GROUPS,
+        sections: { executive: 'government', office_president: 'elysee', office_pm: 'matignon',
+            legislature: 'parliament', factions: 'party_leadership' },
+    },
+};
+export const hasPoliticsFeed = (country) => Boolean(COUNTRY_FEEDS[country]);
+export const politicsInstitution = (country, section) => COUNTRY_FEEDS[country]?.sections[section];
 const KINDS = {
     briefing: '브리핑·성명',
     fact_sheet: '팩트시트',
@@ -41,43 +73,47 @@ const KINDS = {
     federal_notice: '연방관보 · 공고',
     federal_presidential_document: '연방관보 · 대통령 문서',
     congressional_record: '의회의사록',
+    parliament_bill: '의회 법안',
     party_statement: '정당 발표',
     news: '보도',
     analysis: '해설',
     opinion: '논평',
     social_post: '원 계정 게시물',
 };
-const PERSON_MATCH = { issuer: ' 발표', author: ' 작성', search: ' 검색 연관' };
+const PERSON_MATCH = { issuer: ' 발표', author: ' 작성', search: ' 검색 연관', role: ' 직책 일치' };
+const MATCH_BASIS = { headline: '기사 제목', rss: '발행처 RSS 설명', article: '기사 원문', verified: '수동 원문 확인' };
 const GENRES = { news: '보도', analysis: '해설', opinion: '논평' };
 const SOURCE_STATUS = {
     ok: '수집 확인', stale: '이전 자료 표시 중', unavailable: '최근 수집 자료 없음',
-    verified: '공식 원문 확인', not_checked: '자동 수집 미확인',
+    verified: '공식 원문 확인', not_checked: '자동 수집 미확인', inactive: '현직 변경으로 수집 종료',
 };
 const dateTime = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'medium', timeStyle: 'short' });
 const dateLabel = (value) => value && Number.isFinite(Date.parse(value)) ? dateTime.format(new Date(value)) : '';
 
-const fetchFeed = async () => {
-    const response = await fetch(`/public/data/${SCHEMA}.json`, {
+const fetchFeed = async (country) => {
+    const { schema } = COUNTRY_FEEDS[country];
+    const response = await fetch(`/public/data/${schema}.json`, {
         cache: 'no-store',
         signal: AbortSignal.timeout(10000),
     });
     if (!response.ok) throw new Error('Feed request failed');
     const data = await response.json();
-    if (data?.schema !== SCHEMA || data.country !== 'USA' || !Array.isArray(data.items) || !Array.isArray(data.sources)) {
+    if (data?.schema !== schema || data.country !== country || !Array.isArray(data.items) || !Array.isArray(data.sources)) {
         throw new Error('Unexpected feed schema');
     }
     return data;
 };
 
 // The related sections and the full panel read the same snapshot.
-let cachedFeed;
-const load = () => {
-    if (cachedFeed && Date.now() < cachedFeed.expiresAt) return cachedFeed.response;
-    const response = fetchFeed().catch((error) => {
-        cachedFeed = null;
+const cachedFeeds = new Map();
+const load = (country) => {
+    const cached = cachedFeeds.get(country);
+    if (cached && Date.now() < cached.expiresAt) return cached.response;
+    const response = fetchFeed(country).catch((error) => {
+        if (cachedFeeds.get(country)?.response === response) cachedFeeds.delete(country);
         throw error;
     });
-    cachedFeed = { response, expiresAt: Date.now() + 60000 };
+    cachedFeeds.set(country, { response, expiresAt: Date.now() + 60000 });
     return response;
 };
 
@@ -94,30 +130,51 @@ const matchesInstitution = (row, institution) => {
     return row.kind === 'congressional_record' && (institution === 'house' || institution === 'senate');
 };
 
-export const filterUsaPolitics = (items, { stream, institution, group, person, topic, genre, country } = {}) => items.filter((row) => (
+const searchWords = (text) => String(text || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+const matchesSearch = (row, query, people) => {
+    const terms = searchWords(query);
+    if (!terms.length) return true;
+    const names = row.people.map(({ id }) => people[id] || id);
+    const fed = matchesInstitution(row, 'federal_reserve') ? 'Fed Federal Reserve FOMC Réserve fédérale 연준 미국 연방준비제도' : '';
+    const text = searchWords([row.title, row.title_ko, row.publisher, fed, ...names].join(' ')).join(' ');
+    return terms.every((term) => text.includes(term));
+};
+
+export const filterUsaPolitics = (items, {
+    stream, institution, group, person, topic, genre, country, perspective, query, personLabels = {},
+} = {}) => items.filter((row) => (
     (!stream || streamOf(row) === stream)
     && (!institution || matchesInstitution(row, institution))
     && (!group || row.group === group)
     && (!person || row.people.some((entry) => entry.id === person))
     && (!topic || row.topics.some((entry) => entry.topic === topic))
     && (!genre || row.kind === genre)
+    && (!perspective || (row.press_perspective || 'unrated') === perspective)
+    && (!query || matchesSearch(row, query, personLabels))
     && (!country || row.countries?.includes(country))
 ));
 
 const optionList = (choices, prompt) => `<option value="">${escapeHtml(prompt)}</option>${Object.entries(choices)
     .map(([value, label]) => `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`).join('')}`;
-const institutionOptions = (catalog = {}, reportPublishers = {}) => {
-    const choices = { ...INSTITUTIONS };
+const institutionOptions = (institutions, catalog = {}, reportPublishers = {}) => {
+    const choices = { ...institutions };
+    for (const [key, row] of Object.entries(catalog)) {
+        if (!['cabinet', 'eop'].includes(row.group)) choices[key] = row.label;
+    }
     for (const [key, publisher] of Object.entries(reportPublishers)) choices[key] = publisher.label;
-    const primary = Object.fromEntries(Object.entries(choices).filter(([key]) => !catalog[key]));
-    return optionList(primary, '전체 기관') + [['eop', '백악관 조직'], ['cabinet', '연방 내각·부처']].map(([group, label]) => (
-        `<optgroup label="${label}">${Object.entries(catalog).filter(([, row]) => row.group === group).map(
+    const primary = Object.fromEntries(Object.entries(choices).filter(([key]) => !['cabinet', 'eop'].includes(catalog[key]?.group)));
+    const groups = [['eop', '백악관 조직'], ['cabinet', institutions === UK_INSTITUTIONS ? '내각·부처' : '연방 내각·부처']];
+    return optionList(primary, '전체 기관') + groups.map(([group, label]) => {
+        const options = Object.entries(catalog).filter(([, row]) => row.group === group).map(
             ([key, row]) => `<option value="${escapeHtml(key)}">${escapeHtml(row.label)}</option>`
-        ).join('')}</optgroup>`
-    )).join('');
+        ).join('');
+        return options ? `<optgroup label="${label}">${options}</optgroup>` : '';
+    }).join('');
 };
-const personOptions = ({ person_labels, person_groups, people_directory }) => {
+const personOptions = ({ person_labels, person_groups, people_directory, office_terms = [] }) => {
     if (!people_directory || !person_groups) return optionList(person_labels, '전체 인물');
+    const retired = new Set(office_terms.filter((row) => row.until).map((row) => row.person_id));
     const option = (id, label) => `<option value="${escapeHtml(id)}">${escapeHtml(label)}</option>`;
     const groups = new Map(Object.keys(person_groups).map((group) => [group, []]));
     for (const [id, person] of Object.entries(people_directory)) {
@@ -125,7 +182,7 @@ const personOptions = ({ person_labels, person_groups, people_directory }) => {
     }
     return '<option value="">전체 인물</option>' + [...groups].filter(([, rows]) => rows.length).map(([group, rows]) => (
         `<optgroup label="${escapeHtml(person_groups[group])}">${rows.join('')}</optgroup>`
-    )).join('') + Object.entries(person_labels).filter(([id]) => !people_directory[id])
+    )).join('') + Object.entries(person_labels).filter(([id]) => !people_directory[id] && !retired.has(id))
         .map(([id, label]) => option(id, label)).join('');
 };
 const safeUrl = (url) => {
@@ -165,15 +222,25 @@ export const usaPoliticsItemHtml = (row, { person_labels, topic_labels, report_c
     const people = row.people.map(({ id, match }) => escapeHtml(
         (person_labels[id] || id) + (PERSON_MATCH[match] || '')
     ));
-    const evidence = row.topics.filter((entry) => entry.evidence.length).map(({ topic, evidence }) => (
+    const topicEvidence = row.topics.filter((entry) => entry.evidence.length).map(({ topic, evidence }) => (
         `<li>${escapeHtml(topic_labels[topic] || topic)} · ${escapeHtml(evidence.join(', '))}</li>`
-    )).join('');
+    ));
+    const personEvidence = row.people.filter(({ basis, term }) => MATCH_BASIS[basis] && term)
+        .map(({ id, basis, term, match }) => `<li>${escapeHtml(person_labels[id] || id)} · ${MATCH_BASIS[basis]} · ${match === 'role' ? '직책' : '이름'} ${escapeHtml(term)}</li>`);
+    const evidence = [...personEvidence, ...topicEvidence].join('');
     const original = row.kind === 'official_video' ? '공식 영상 보기'
         : url.startsWith('https://news.google.com/') ? '기사 링크 · Google News 경유' : '원문';
-    const meta = [row.publisher, KINDS[row.kind], row.document_date || dateLabel(row.published_at)].filter(Boolean);
+    const pressLabel = PRESS_PERSPECTIVES[row.press_perspective || 'unrated'];
+    const pressUrl = safeUrl(row.press_source_url);
+    const pressBadge = streamOf(row) === 'news'
+        ? (pressUrl ? `<a href="${pressUrl}" title="${escapeHtml(row.press_basis || '매체 분류 근거')}"
+              target="_blank" rel="noopener noreferrer">${escapeHtml(pressLabel)} ↗</a>` : escapeHtml(pressLabel))
+        : '';
+    const meta = [escapeHtml(row.publisher), pressBadge, escapeHtml(KINDS[row.kind] || ''),
+        escapeHtml(row.document_date || dateLabel(row.published_at))].filter(Boolean);
     const countries = (row.countries || []).map((key) => escapeHtml(report_country_labels[key] || key));
     return `<article class="elections-event">
-        <div class="elections-event-meta">${meta.map(escapeHtml).join(' · ')}</div>
+        <div class="elections-event-meta">${meta.join(' · ')}</div>
         <div class="elections-event-title">${url
             ? `<a href="${url}" target="_blank" rel="noopener noreferrer" title="${original}">${title} ↗</a>` : title}</div>
         <div class="elections-event-meta">${[...labels.map((label, i) => i ? label : `<strong>${label}</strong>`), ...people, ...countries].join(' · ')}</div>
@@ -199,9 +266,10 @@ const sourcesHtml = (data, stream, institution) => {
     </details>`;
 };
 
-export const usaPoliticsNewsPlaceholder = () => '<section data-usa-politics-news><p role="status" class="elections-muted">미국 정치 뉴스 피드를 불러오는 중입니다.</p></section>';
+export const usaPoliticsNewsPlaceholder = () => '<section data-usa-politics-news><p role="status" class="elections-muted">정치 뉴스 피드를 불러오는 중입니다.</p></section>';
 
 const render = (root, data, initial) => {
+    const settings = COUNTRY_FEEDS[data.country];
     const updated = dateLabel(data.updated_at);
     const isOld = Date.now() - Date.parse(data.updated_at) > 86400000;
     const partial = data.sources.some((source) => ['stale', 'unavailable'].includes(source.status));
@@ -209,19 +277,26 @@ const render = (root, data, initial) => {
     const status = [updated ? `수집 ${updated} KST` : '', isOld ? '24시간 이상 지난 스냅샷' : '',
         partial ? '일부 출처의 최신 자료 확인 필요' : '',
         pending ? '일부 출처의 자동 수집 미확인' : ''].filter(Boolean).join(' · ');
-    let stream = Object.hasOwn(STREAMS, initial.stream) ? initial.stream : 'policy';
+    let stream = Object.hasOwn(settings.streams, initial.stream) ? initial.stream : 'policy';
     root.innerHTML = `<div class="usa-politics-streams" role="group" aria-label="콘텐츠 유형">
-            ${Object.entries(STREAMS).map(([key, label]) => `<button class="elections-button" type="button"
+            ${Object.entries(settings.streams).map(([key, label]) => `<button class="elections-button" type="button"
                 aria-pressed="${key === stream}" data-news-stream="${key}">${label}</button>`).join('')}
         </div>
+        <div class="usa-politics-agency-links">
+            <button class="elections-button" type="button" data-fed-stream="news">미 연준 기사</button>
+            <button class="elections-button" type="button" data-fed-stream="policy">미 연준 공식 발언·발표</button>
+        </div>
         <p class="elections-panel-note">${escapeHtml(status)}</p>
+        <p class="elections-panel-note" data-press-note hidden>매체 표기는 공개 평가의 대상과 범위를 따릅니다. 기사별 정치 입장은 별도로 판단합니다.</p>
         <div class="usa-politics-news-filters">
+            <label>검색<input name="query" type="search" placeholder="인물, 제목, 연준"></label>
             <label>기관<select name="institution"></select></label>
-            <label data-stream-filter="policy">출처<select name="group">${optionList(GROUPS, '전체 출처')}</select></label>
+            <label data-stream-filter="policy">출처<select name="group">${optionList(settings.groups, '전체 출처')}</select></label>
             <label data-people-filter>인물<select name="person">${personOptions(data)}</select></label>
             <label>주제<select name="topic">${optionList(data.topic_labels, '전체 주제')}</select></label>
+            <label data-stream-filter="news">매체 성향·유형<select name="perspective">${optionList(PRESS_PERSPECTIVES, '전체 매체')}</select></label>
             <label data-stream-filter="news">보도 유형<select name="genre">${optionList(GENRES, '전체 유형')}</select></label>
-            <label data-stream-filter="reports">대상 국가<select name="country">${optionList(data.report_country_labels || {}, '전체 대상 국가')}</select></label>
+            ${data.report_country_labels ? `<label data-stream-filter="reports">대상 국가<select name="country">${optionList(data.report_country_labels, '전체 대상 국가')}</select></label>` : ''}
         </div>
         <div data-news-institution-info></div>
         <div data-news-social-accounts></div>
@@ -230,7 +305,7 @@ const render = (root, data, initial) => {
         <div data-news-items></div>
         <button class="elections-button" type="button" data-news-more>더 보기</button>`;
 
-    const filters = [...root.querySelectorAll('select')];
+    const filters = [...root.querySelectorAll('select, input[type="search"]')];
     const streamButtons = [...root.querySelectorAll('[data-news-stream]')];
     const streamFilters = [...root.querySelectorAll('[data-stream-filter]')];
     const items = root.querySelector('[data-news-items]');
@@ -253,7 +328,7 @@ const render = (root, data, initial) => {
         root.querySelector('[data-news-sources]').innerHTML = reports ? '' : sourcesHtml(data, stream, values.institution);
         root.querySelector('[data-news-social-accounts]').innerHTML = stream === 'social'
             ? socialAccountsHtml(data, values.institution, values.person) : '';
-        const filtered = filterUsaPolitics(reports ? data.major_reports || [] : data.items, { ...values, stream });
+        const filtered = filterUsaPolitics(reports ? data.major_reports || [] : data.items, { ...values, stream, personLabels: data.person_labels });
         items.innerHTML = filtered.slice(0, visible).map((row) => usaPoliticsItemHtml(row, data)).join('')
             || '<p class="elections-muted">조건에 맞는 항목이 없습니다.</p>';
         count.textContent = `${reports ? '공식 원문 확인' : `최근 ${data.window_days}일`} · ${filtered.length}건`;
@@ -263,11 +338,12 @@ const render = (root, data, initial) => {
         stream = next;
         visible = PAGE_SIZE;
         const reports = stream === 'reports';
-        institutionFilter.innerHTML = institutionOptions(data.executive_institutions, reports ? data.report_publishers : {});
+        institutionFilter.innerHTML = institutionOptions(settings.institutions, data.executive_institutions, reports ? data.report_publishers : {});
         institutionFilter.value = institution;
         if (institutionFilter.selectedIndex < 0) institutionFilter.value = '';
         personFilter.hidden = reports;
         personFilter.querySelector('select').disabled = reports;
+        root.querySelector('[data-press-note]').hidden = stream !== 'news';
         streamButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.newsStream === stream)));
         streamFilters.forEach((label) => {
             label.hidden = label.dataset.streamFilter !== stream;
@@ -278,7 +354,11 @@ const render = (root, data, initial) => {
     streamButtons.forEach((button) => button.addEventListener('click', () => {
         if (button.dataset.newsStream !== stream) setStream(button.dataset.newsStream);
     }));
-    filters.forEach((filter) => filter.addEventListener('change', () => {
+    root.querySelectorAll('[data-fed-stream]').forEach((button) => button.addEventListener('click', () => {
+        filters.forEach((filter) => { filter.value = ''; });
+        setStream(button.dataset.fedStream, 'federal_reserve');
+    }));
+    filters.forEach((filter) => filter.addEventListener(filter.type === 'search' ? 'input' : 'change', () => {
         visible = PAGE_SIZE;
         update();
     }));
@@ -294,7 +374,7 @@ const ensureStyle = () => {
     const css = document.createElement('link');
     css.id = 'usa-politics-news-css';
     css.rel = 'stylesheet';
-    css.href = new URL('./usa-politics-news.css?v=7', import.meta.url).href;
+    css.href = new URL('./usa-politics-news.css?v=8', import.meta.url).href;
     document.head.append(css);
 };
 
@@ -305,9 +385,12 @@ export const usaPoliticsNewsButton = (label, { stream = 'news', person = '', top
 );
 
 const PEOPLE_BY_INSTITUTION = {
-    white_house: ['executive', 'cabinet', 'advisors', 'envoys', 'counterparts'],
+    white_house: ['executive', 'cabinet', 'advisors', 'envoys', 'counterparts', 'central_bank'],
     senate: ['senate', 'party'],
     house: ['house', 'party'],
+    government: ['executive', 'cabinet', 'advisors', 'central_bank'],
+    parliament: ['commons', 'lords', 'parties', 'shadow'],
+    party_leadership: ['parties', 'shadow'],
 };
 const nameKey = (name) => String(name || '').replace(/^(?:Rep|Sen)\.\s+/i, '')
     .normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().match(/[a-z0-9]+/g)?.join(' ') || '';
@@ -348,14 +431,12 @@ const mountExecutiveInstitutions = (root, data) => {
 const renderRelatedPeople = (root, data, institution) => {
     if (!data.people_directory || !data.person_groups) return;
     const directory = Object.entries(data.people_directory);
-    const scopes = PEOPLE_BY_INSTITUTION[institution];
+    const scopes = (COUNTRY_FEEDS[data.country]?.personScopes || PEOPLE_BY_INSTITUTION)[institution] || [];
     const mediaMatches = new Set(data.items.filter((row) => streamOf(row) === 'news')
         .flatMap((row) => row.people.map(({ id }) => id)));
     const policyMatches = new Set(data.items.filter((row) => streamOf(row) === 'policy')
         .flatMap((row) => row.people.map(({ id }) => id)));
-    const agencyMatches = new Set(data.items.filter((row) => row.group === 'agencies')
-        .flatMap((row) => row.people.map(({ id }) => id)));
-    const pickStream = (id) => !mediaMatches.has(id) && policyMatches.has(id) ? 'policy' : 'news';
+    const pickStream = (id) => policyMatches.has(id) ? 'policy' : 'news';
 
     const related = directory.filter(([, person]) => person.roles.some(({ group }) => scopes.includes(group)));
     const byName = new Map(related.flatMap(([id, person]) => person.names.map((name) => [nameKey(name), [id, person]])));
@@ -363,9 +444,10 @@ const renderRelatedPeople = (root, data, institution) => {
         const match = byName.get(nameKey(slot.dataset.usaNewsPersonName));
         if (!match) return;
         const [id, person] = match;
-        slot.innerHTML = usaPoliticsNewsButton(`${person.label} 관련 뉴스`, { person: id, stream: pickStream(id) });
-        if (agencyMatches.has(id) && mediaMatches.has(id)) {
-            slot.insertAdjacentHTML('beforeend', usaPoliticsNewsButton(`${person.label} 공식 발표`, { person: id, stream: 'policy' }));
+        const official = policyMatches.has(id);
+        slot.innerHTML = official ? usaPoliticsNewsButton(`${person.label} 공식 발표·발언`, { person: id, stream: 'policy' }) : '';
+        if (mediaMatches.has(id) || !official) {
+            slot.insertAdjacentHTML('beforeend', usaPoliticsNewsButton(`${person.label} 관련 뉴스`, { person: id, stream: 'news' }));
         }
         for (const account of data.social_accounts || []) {
             if (account.person === id) slot.insertAdjacentHTML('beforeend', socialAccountHtml(account));
@@ -376,8 +458,17 @@ const renderRelatedPeople = (root, data, institution) => {
     });
     const target = root.querySelector('[data-usa-politics-directory]');
     if (!target || !related.length) return;
+    const rosterNames = { government: '정부 내각', security_adviser: '국가안보보좌관', shadow: '그림자 내각', us_cabinet: '내각',
+        ...FRANCE_INSTITUTIONS, us_executive: '대통령실', us_white_house_staff: '백악관 수석 보좌진·특사', us_house: '하원 지도부', us_senate: '상원 지도부' };
+    const rosterStatus = { stale: '이전 명부', unavailable: '명부 미확인', ended: '회기 종료·신임 명부 미확인',
+        reference: '검증 명부' };
+    const missingRosters = Object.entries(data.office_rosters || {})
+        .filter(([, roster]) => rosterStatus[roster.status])
+        .map(([key, roster]) => [rosterNames[key] || key, rosterStatus[roster.status], roster.checked_at?.slice(0, 10)]
+            .filter(Boolean).join(' · '));
     target.innerHTML = `<details class="elections-disclosure">
         <summary>주요 인물 ${related.length}명</summary>
+        ${missingRosters.length ? `<p class="elections-panel-note">${escapeHtml(missingRosters.join(' / '))}</p>` : ''}
         ${scopes.map((group) => {
             const members = related.filter(([, row]) => row.roles.some((role) => role.group === group));
             if (!members.length) return '';
@@ -399,33 +490,74 @@ const renderRelatedPeople = (root, data, institution) => {
     </details>`;
 };
 
-export const relatedUsaPoliticsHtml = (institution) => `<section class="usa-politics-related" data-usa-politics-related>
-    <h4 class="section-title">${INSTITUTIONS[institution]} 관련 소식</h4>
+export const relatedUsaPoliticsHtml = (institution, country = 'USA') => `<section class="usa-politics-related" data-usa-politics-related>
+    <h4 class="section-title">${COUNTRY_FEEDS[country].institutions[institution]} 관련 소식</h4>
     <div class="usa-politics-related-grid">
-        ${Object.entries(STREAMS).map(([stream, label]) => `<div class="elections-card">
+        ${Object.entries(COUNTRY_FEEDS[country].streams).filter(([stream]) => stream === 'policy' || stream === 'reports')
+            .map(([stream, label]) => `<div class="elections-card">
             <div class="elections-card-label">${label}</div>
             <p data-news-preview="${stream}" class="elections-panel-note" role="status">불러오는 중입니다.</p>
             ${usaPoliticsNewsButton(`${label} 더 보기`, { stream, institution })}
         </div>`).join('')}
+    </div>
+    <div class="usa-politics-agency-links">
+        ${usaPoliticsNewsButton('언론 기사 보기', { stream: 'news', institution })}
+        ${COUNTRY_FEEDS[country].streams.social ? usaPoliticsNewsButton('소셜 게시물 보기', { stream: 'social', institution }) : ''}
     </div>
     ${institution === 'white_house' ? `<div class="usa-politics-agency-links">
         ${usaPoliticsNewsButton('재무부 공식 발표', { stream: 'policy', institution: 'treasury' })}
         ${usaPoliticsNewsButton('국무부 공식 발표', { stream: 'policy', institution: 'state_department' })}
         ${usaPoliticsNewsButton('국방부 공식 발표', { stream: 'policy', institution: 'defense' })}
         ${usaPoliticsNewsButton('국가정보국 공식 발표', { stream: 'policy', institution: 'dni' })}
-    </div>` : `<div class="usa-politics-agency-links">
+        ${usaPoliticsNewsButton('연준 공식 발표', { stream: 'policy', institution: 'federal_reserve' })}
+        ${usaPoliticsNewsButton('연준 관련 보도', { institution: 'federal_reserve' })}
+    </div>` : country === 'USA' ? `<div class="usa-politics-agency-links">
         ${usaPoliticsNewsButton('의회예산처(CBO) 보고서', { stream: 'reports', institution: 'cbo' })}
         ${usaPoliticsNewsButton('미중 경제안보 보고서', { stream: 'reports', institution: 'uscc' })}
-    </div>`}
+    </div>` : country === 'FRA' ? `<div class="usa-politics-agency-links">
+        ${institution === 'parliament'
+            ? usaPoliticsNewsButton('하원 공식 발표', { stream: 'policy', institution: 'assembly' })
+                + usaPoliticsNewsButton('상원 공식 발표', { stream: 'policy', institution: 'senate' })
+            : usaPoliticsNewsButton('프랑스 관보', { stream: 'policy', institution: 'jorf' })}
+    </div>` : institution === 'government' ? `<div class="usa-politics-agency-links">
+        ${usaPoliticsNewsButton('국가안보보좌관 관련 보도', { institution: 'national_security' })}
+        ${usaPoliticsNewsButton('영란은행 공식 발표', { stream: 'policy', institution: 'bank_of_england' })}
+        ${usaPoliticsNewsButton('영란은행 관련 보도', { institution: 'bank_of_england' })}
+    </div>` : institution === 'parliament' ? `<div class="usa-politics-agency-links">
+        ${usaPoliticsNewsButton('하원 관련 뉴스', { institution: 'commons' })}
+        ${usaPoliticsNewsButton('상원 관련 뉴스', { institution: 'lords' })}
+        ${usaPoliticsNewsButton('그림자 내각 관련 뉴스', { institution: 'shadow_cabinet' })}
+        ${usaPoliticsNewsButton('예산책임청(OBR) 보고서', { stream: 'reports', institution: 'obr' })}
+    </div>` : ''}
     <div data-usa-politics-directory></div>
 </section>`;
 
-export const mountUsaPoliticsRelated = async (root, institution) => {
+export const franceOfficeCards = (data, institution) => {
+    const groups = FRANCE_GROUPS[institution] || [];
+    const offices = Object.values(data.office_rosters || {}).flatMap((roster) => roster.offices);
+    const cards = groups.map((group) => {
+        const selected = offices.filter((office) => office.group === group && office.person_id);
+        if (!selected.length) return '';
+        return `<section class="elections-detail-section"><h4 class="section-title">${escapeHtml(data.person_groups[group])}</h4>
+            <div class="elections-card-grid">${selected.map((office) => {
+                const url = safeUrl(office.source_url);
+                const name = escapeHtml(office.label || office.name);
+                // personLinkHtml escapes the href itself, so hand it the raw https URL.
+                const personName = personLinkHtml(name, url ? new URL(office.source_url).href : '');
+                return `<article class="elections-card"><div class="elections-card-label">${escapeHtml(office.role)}</div>
+                    <div class="elections-card-value">${personName}</div>${usaPoliticsPersonSlot(office.name)}</article>`;
+            }).join('')}</div></section>`;
+    });
+    return cards.join('');
+};
+
+export const mountUsaPoliticsRelated = async (root, institution, country = 'USA', updateOfficeView) => {
     if (!root) return;
     ensureStyle();
     try {
-        const data = await load();
+        const data = await load(country);
         if (!root.isConnected) return;
+        updateOfficeView?.(data);
         root.querySelectorAll('[data-news-preview]').forEach((slot) => {
             const stream = slot.dataset.newsPreview;
             const [latest] = filterUsaPolitics(stream === 'reports' ? data.major_reports || [] : data.items, { stream, institution });
@@ -436,7 +568,7 @@ export const mountUsaPoliticsRelated = async (root, institution) => {
                 : '최근 수집된 항목이 없습니다.';
         });
         renderRelatedPeople(root, data, institution);
-        if (institution === 'white_house') mountExecutiveInstitutions(root, data);
+        if (['white_house', 'government'].includes(institution)) mountExecutiveInstitutions(root, data);
     } catch {
         if (root.isConnected) root.querySelectorAll('[data-news-preview]').forEach((slot) => {
             slot.textContent = '피드를 불러오지 못했습니다.';
@@ -444,18 +576,18 @@ export const mountUsaPoliticsRelated = async (root, institution) => {
     }
 };
 
-export const mountUsaPoliticsNews = async (root, initial = {}) => {
+export const mountUsaPoliticsNews = async (root, initial = {}, country = 'USA') => {
     if (!root) return;
     ensureStyle();
     try {
-        const data = await load();
+        const data = await load(country);
         if (root.isConnected) render(root, data, initial);
     } catch {
         if (!root.isConnected) return;
         root.innerHTML = '<p role="status" class="elections-muted">뉴스 피드를 불러오지 못했습니다.</p><button type="button" class="elections-button">다시 시도</button>';
         root.querySelector('button').addEventListener('click', () => {
-            root.innerHTML = '<p role="status" class="elections-muted">미국 정치 뉴스 피드를 불러오는 중입니다.</p>';
-            mountUsaPoliticsNews(root, initial);
+            root.innerHTML = '<p role="status" class="elections-muted">정치 뉴스 피드를 불러오는 중입니다.</p>';
+            mountUsaPoliticsNews(root, initial, country);
         });
     }
 };

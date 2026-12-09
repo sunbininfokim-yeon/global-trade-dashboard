@@ -18,7 +18,7 @@ jobs:
   refresh:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,13 +27,21 @@ jobs:
       - name: Validate and refresh
         working-directory: New for anti/scripts/election_watch
         run: |
-          python3 -m unittest tests.test_usa_politics_news tests.test_usa_politics_people tests.test_usa_politics_executive -v
-          python3 refresh_usa_politics_news.py
+          python3 -m unittest discover -s tests -p 'test*politics*.py' -v
+          refreshed=0
+          for country in usa gbr fra; do
+            if python3 "refresh_${country}_politics_news.py"; then
+              refreshed=1
+            else
+              echo "::warning::${country} briefing refresh failed. Keeping the previous snapshot."
+            fi
+          done
+          test "$refreshed" -eq 1
       - name: Publish dashboard snapshot
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- 'New for anti/public/data/usa_politics_news_v1.json'
+          git add -- 'New for anti/public/data/usa_politics_news_v1.json' 'New for anti/public/data/gbr_politics_news_v1.json' 'New for anti/public/data/fra_politics_news_v1.json'
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'chore: refresh US politics news'
+          git commit -m 'chore: refresh country politics briefings'
           bash "$GITHUB_WORKSPACE/tools/ops/git_push_retry.sh"

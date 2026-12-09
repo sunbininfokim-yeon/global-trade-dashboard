@@ -17,6 +17,7 @@ GROUP_LABELS = {
     "house": "하원 원내지도부",
     "party": "정당 전국위원회",
     "counterparts": "해외 협상 상대",
+    "central_bank": "연준·FOMC",
 }
 TOPICAL_RANKS = {
     "assistant_to_the_president", "deputy_assistant", "special_assistant",
@@ -34,6 +35,7 @@ HOUSE_OFFICES = {
 }
 PREFIX = re.compile(r"^(?:Rep|Sen)\.\s+", re.I)
 SUFFIXES = {"jr", "sr", "ii", "iii", "iv"}
+FED_CONTEXT = re.compile(r"\b(?:fed|federal reserve|fomc|central bank|monetary policy)\b")
 
 
 def words(value):
@@ -57,7 +59,44 @@ def office(row):
     return row.get("portfolio_ko") or row.get("office_ko") or row.get("office_en", "")
 
 
-def build_directory(usa, congress, config, today):
+def white_house_staff(usa):
+    executive = usa.get("executive_live") or {}
+    white_house = executive.get("white_house") or {}
+    for row in executive.get("core", []):
+        if office(row) in {"백악관 비서실장", "부통령 비서실장"}:
+            yield row, "executive", office(row), executive.get("generated_at")
+    for field in ("assistants_to_the_president", "eop_office_heads", "deputy_chiefs_of_staff",
+                  "other_assistants_to_the_president"):
+        for row in white_house.get(field, []):
+            title = office(row)
+            group = "envoys" if "envoy" in title.lower() or "특사" in title else "advisors"
+            yield row, group, title, white_house.get("payroll_as_of")
+    topical = white_house.get("topical_advisors") or {}
+    for row in [*topical.get("members", []), *topical.get("unscoped_senior_advisors", [])]:
+        raw_title = row.get("office_en") or ""
+        is_envoy = "envoy" in raw_title.lower()
+        if is_envoy or row.get("rank") in TOPICAL_RANKS:
+            yield row, "envoys" if is_envoy else "advisors", row.get("domain_ko") or raw_title, topical.get("payroll_as_of")
+
+
+def staff_office_id(row):
+    title = words(row.get("office_en") or office(row))
+    title = title.removeprefix("assistant to the president and ")
+    if title in {"senior advisor", "deputy assistant to the president and advisor"}:
+        return None
+    known = {
+        "national security advisor": "nsa",
+        "assistant to the president for economic policy and director of the national economic council": "nec_director",
+        "deputy chief of staff for policy and homeland security advisor": "homeland_security_advisor",
+        "정책부비서실장 국토안보보좌관": "homeland_security_advisor",
+    }
+    # Topical payroll IDs include the person's name. The payroll title identifies the position.
+    source_id = row.get("id") if not row.get("rank") else None
+    key = source_id or known.get(title) or title.replace(" ", "-") or office(row)
+    return f"staff:{key}" if key else None
+
+
+def build_directory(usa, congress, config, today, *, official=(), catalog=None, senate_ended=False):
     result = {}
 
     def register(name, group, role, source_url=None, as_of=None, details=None):
@@ -81,36 +120,31 @@ def build_directory(usa, congress, config, today):
             })
 
     executive = usa.get("executive_live") or {}
-    white_house = executive.get("white_house") or {}
     official_cabinet = "https://www.whitehouse.gov/administration/cabinet/"
+    covered = {row["office_id"] for row in official}
+    portfolios = {title: key for key, row in (catalog or {}).items() for title in row.get("cabinet_roles", [])}
+    core_keys = {"대통령": "president", "부통령": "vice_president"}
     for field, group in (("core", "executive"), ("cabinet", "cabinet")):
         for row in executive.get(field, []):
+            title = office(row)
+            key = (core_keys if group == "executive" else portfolios).get(title.removesuffix(" (직무대행)"))
+            if f"{group}:{key}" in covered or title in {"백악관 비서실장", "부통령 비서실장"}:
+                continue
             register(row.get("name_en"), group, office(row),
                      row.get("official_url") or official_cabinet, executive.get("generated_at"))
 
-    for field in ("assistants_to_the_president", "eop_office_heads", "deputy_chiefs_of_staff",
-                  "other_assistants_to_the_president"):
-        for row in white_house.get(field, []):
-            title = office(row)
-            group = "envoys" if "envoy" in title.lower() or "특사" in title else "advisors"
-            register(row.get("name_en"), group, title, row.get("official_url"), white_house.get("payroll_as_of"))
-
-    topical = white_house.get("topical_advisors") or {}
-    for row in [*topical.get("members", []), *topical.get("unscoped_senior_advisors", [])]:
-        raw_title = row.get("office_en") or ""
-        is_envoy = "envoy" in raw_title.lower()
-        if not is_envoy and row.get("rank") not in TOPICAL_RANKS:
-            continue
-        title = row.get("domain_ko") or raw_title
-        register(row.get("name_en"), "envoys" if is_envoy else "advisors", title,
-                 row.get("official_url"), topical.get("payroll_as_of"))
+    for row, group, title, as_of in white_house_staff(usa):
+        if staff_office_id(row) not in covered:
+            register(row.get("name_en"), group, title, row.get("official_url"), as_of)
 
     congress_summary = usa.get("ui_ready", {}).get("congress", {})
     senate = congress.get("chambers", {}).get("senate", {}).get("current") or {}
     use_current = senate.get("checked_on", "9999") <= today < senate.get("ends_before", "")
     for row in congress_summary.get("floor_leadership", []):
         chamber = row.get("chamber")
-        if chamber not in {"house", "senate"} or (chamber == "senate" and use_current):
+        if chamber not in {"house", "senate"} or (chamber == "senate" and (use_current or senate_ended)):
+            continue
+        if f"{chamber}:{row.get('office', '').removeprefix('senate_').removeprefix('house_')}" in covered:
             continue
         source = ("https://clerk.house.gov/Members/ViewLeadership" if chamber == "house"
                   else "https://www.senate.gov/senators/leadership.htm")
@@ -118,8 +152,21 @@ def build_directory(usa, congress, config, today):
         register(row.get("name"), chamber, role, source)
     if use_current:
         for row in senate.get("leaders", []):
+            matching_seat = any(
+                seat["group"] == "senate" and (
+                    seat.get("bioguide_id") == row.get("bioguide_id") and seat.get("bioguide_id")
+                    or seat["role"] == row["title"]
+                ) for seat in official
+            )
+            if matching_seat:
+                continue
             register(row.get("name"), "senate", row.get("title"),
                      row.get("source_url") or senate.get("leadership_url"), senate["checked_on"])
+
+    for row in official:
+        for role in [row["role"], *row.get("alternate_roles", [])]:
+            register(row["name"], row["group"], role, row["source_url"], row.get("as_of") or row.get("since"),
+                     {"id": row["person_id"]})
 
     for row in config.get("supplemental", []):
         for name, role in row.get("officers", []):
@@ -130,12 +177,12 @@ def build_directory(usa, congress, config, today):
     return result
 
 
-def load_directory(today, data_dir=ROSTER_DIR):
+def load_roster_inputs(data_dir=ROSTER_DIR):
     board = json.loads((data_dir / "elections_board_v1.json").read_text(encoding="utf-8"))
     usa = next(row for row in board["countries"] if row["iso3"] == "USA")
     congress = json.loads((data_dir / "usa_congress_dashboard_v1.json").read_text(encoding="utf-8"))
     config = json.loads(CONFIG.read_text(encoding="utf-8"))
-    return build_directory(usa, congress, config, today)
+    return usa, congress, config
 
 
 def build_matcher(directory):
@@ -144,6 +191,8 @@ def build_matcher(directory):
         if person_id in {"trump", "witkoff"}:
             continue
         person_names = {words(name) for name in person["names"]}
+        if any(role["group"] == "central_bank" for role in person["roles"]):
+            person_names.update(words(name_key(name)) for name in person["names"])
         variants = person_names | {words(alias) for alias in person["mentions"]}
         for name in person_names:
             parts = name.split()
@@ -154,7 +203,11 @@ def build_matcher(directory):
 
     def match(title, excerpt):
         content = words(f"{title} {excerpt}")
-        return [{"id": person_id, "match": "mention"} for person_id, rule in rules.items() if rule.search(content)]
+        return [
+            {"id": person_id, "match": "mention"}
+            for person_id, rule in rules.items() if rule.search(content)
+            and (person_id != "john-williams" or "john c williams" in content or FED_CONTEXT.search(content))
+        ]
 
     return match
 
