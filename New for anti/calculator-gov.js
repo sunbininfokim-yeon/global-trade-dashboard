@@ -39,6 +39,61 @@ const govHoldersHtml = (g) => {
             지분율은 보고자와 특별관계자를 합친 것이며, 보고일 이후 변동은 다음 보고 전까지 반영되지 않습니다. 보유목적에 마우스를 올리면 뜻이 나옵니다.</p>`;
 };
 
+// ---------------------------------------------------------------- 주주 구성 원그래프
+// 세 조각: 5% 이상 주주(보고자·특별관계자) / 기관(연기금·국책은행·운용사 -- 표결 중립) / 소액주주.
+// 자사주는 의결권이 없어 0.5%를 넘으면 회색 조각으로 따로. 계열회사는 이름이 '보험'이어도 기관이 아니다.
+const GOV_PIE_INK = { big: '#e8b86d', inst: '#7aa2f7', retail: '#6fcf97', treasury: '#5b6474' };
+const govPieModel = (g) => {
+    const seen = new Set(), big = [], inst = [];
+    const put = (name, ratio, rel) => {
+        const n = String(name || '').replace(/\s+/g, '').replace(/외\d*(인|명)?$/, '').replace(/㈜|\(주\)|주식회사/g, '');
+        if (!n || !(ratio > 0) || seen.has(n) || /우리사주|^합계|^계$/.test(n)) return;
+        seen.add(n);
+        (govIsInst(name) && !/계열/.test(rel || '') ? inst : big).push({ name, ratio });
+    };
+    (g.major_holders || []).forEach((h) => {
+        const rel = (h.related || []).filter((x) => (x.ratio || 0) > 0);
+        if (rel.length) {
+            rel.forEach((x) => put(x.name, x.ratio, x.relation));
+            const rest = (h.ratio || 0) - rel.reduce((a, x) => a + x.ratio, 0);
+            if (rest > 0.001) put(`${h.reporter} 외`, rest);
+        } else put(h.reporter, h.ratio);
+    });
+    (g.five_pct?.holders || []).forEach((x) => put(x.name, x.ratio, x.relation));
+    const vs = g.voting_shares, ts = g.treasury_shares;
+    const tr = Number.isFinite(vs) && Number.isFinite(ts) && vs + ts > 0 ? ts / (vs + ts) : (g.treasury_ratio || 0);
+    const sum = (a) => a.reduce((t, x) => t + x.ratio, 0);
+    const B = sum(big), I = sum(inst), T = tr > 0.005 ? tr : 0;
+    return { big, inst, B, I, T, R: Math.max(0, 1 - B - I - T) };
+};
+const govPieSvg = (slices, size = 150) => {
+    const r = size / 2 - 4, c = size / 2;
+    let a0 = -Math.PI / 2;
+    const arcs = slices.filter((x) => x.v > 0.0005).map((x) => {
+        const a1 = a0 + Math.min(x.v, 0.99999) * 2 * Math.PI;
+        const p = (a) => `${(c + r * Math.cos(a)).toFixed(2)},${(c + r * Math.sin(a)).toFixed(2)}`;
+        const d = `M${c},${c} L${p(a0)} A${r},${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${p(a1)} Z`;
+        a0 = a1;
+        return `<path d="${d}" fill="${x.ink}"><title>${finEsc(x.label)} ${govPct(x.v, 1)}</title></path>`;
+    });
+    return `<svg class="gov-pie" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">${arcs.join('')}</svg>`;
+};
+const govPieHtml = (g, title = '주주 구성') => {
+    const m = govPieModel(g);
+    if (!(m.B + m.I > 0)) return '';
+    const who = (a) => a.slice().sort((x, y) => y.ratio - x.ratio).slice(0, 6).map((x) => `${finEsc(x.name)} ${govPct(x.ratio, 1)}`).join(', ');
+    const sl = [
+        { k: 'big', label: '5% 이상 주주', v: m.B, who: who(m.big) },
+        { k: 'inst', label: '기관 (연기금·국책은행·운용사)', v: m.I, who: who(m.inst) },
+        { k: 'retail', label: '소액주주 (개미)', v: m.R, who: '5% 보고에 없는 나머지 전부' },
+        { k: 'treasury', label: '자기주식 (의결권 없음)', v: m.T, who: '' },
+    ].filter((x) => x.v > 0).map((x) => ({ ...x, ink: GOV_PIE_INK[x.k] }));
+    return `<div class="gov-pie-box"><div><h4 class="gov-sub">${finEsc(title)}</h4>${govPieSvg(sl)}</div>
+        <ul class="gov-pie-legend">${sl.map((x) => `<li><i style="background:${x.ink}"></i><b>${x.label}</b> ${govPct(x.v, 1)}${x.who ? `<br><small>${x.who}</small>` : ''}</li>`).join('')}</ul></div>
+        <p class="fin-note">5% 이상 주주는 대량보유 보고서의 보고자·특별관계자를 한 명씩 더한 것이고, 그중 연기금·국책은행·자산운용사·공제회처럼 표결에 중립인 곳은 '기관'으로 뺐습니다.
+            소액주주는 100%에서 나머지를 뺀 값이라 5% 미만 기관도 섞여 있습니다.</p>`;
+};
+
 const govControlHtml = (g) => {
     const c = g.control;
     const chain = (g.chain || []).filter(Boolean);
@@ -192,7 +247,7 @@ const govSimHtml = (g) => {
             <td><small>${finEsc(b.purpose || '—')}${(b.insiders || []).length ? `<br>이사: ${b.insiders.map(finEsc).join(', ')}` : ''}</small></td>
             <td><select data-gov-side="${finEsc(b.id)}">${opt(b.id, 'A', 'A측')}${opt(b.id, 'B', 'B측')}${opt(b.id, 'X', '불참·기권')}</select></td>
         </tr>`).join('')}
-            <tr><td><b>그 밖의 주주</b> <small>(소액주주·5% 미만 기관)</small></td><td></td><td class="num">${govPct(s.rest)}</td><td class="num">${govPct(s.rest)}<br><small>각자 3% 미만 가정</small></td>
+            <tr><td><b>소액주주 (개미)</b> <small>5% 보고에 없는 나머지</small></td><td></td><td class="num">${govPct(s.rest)}</td><td class="num">${govPct(s.rest)}<br><small>각자 3% 미만 가정</small></td>
                 <td colspan="2"><div class="pecr-lbo-inputs gov-rest">
                     <label class="pecr-lbo-field">출석률<input type="number" min="0" max="100" step="1" data-gov-k="turnout" value="${GOV_SIM.turnout}"><em>%</em></label>
                     <label class="pecr-lbo-field">그중 A측 찬성<input type="number" min="0" max="100" step="1" data-gov-k="restA" value="${GOV_SIM.restA}"><em>%</em></label>
@@ -274,8 +329,12 @@ const GOV_DG_INK = ['#7aa2f7', '#e0a3c8', '#7dcfb6', '#e5c07b', '#b4a7f5', '#f0a
 const GOV_OWNER_BOX = {
     __ally: { cls: 'ally', title: '우호지분', sub: '공시된 공동보유·의결권 합의' },
     __fam: { cls: 'fam', title: '지배지분', sub: '최대주주·특수관계인' },
-    __other: { cls: 'other', title: '그 밖의 대주주', sub: '국민연금·재무적투자자·경쟁 측' },
+    __big: { cls: 'other', title: '5% 이상 주주', sub: '최대주주 측이 아닌 대량보유자' },
+    __inst: { cls: 'inst', title: '기관', sub: '연기금·국책은행·운용사 (표결 중립)' },
 };
+// 표결에 중립인 기관: 연기금·공제회·국책은행·운용사·보험. 행동주의 사모펀드(PEF·홀딩스 등)는 기관이 아니다.
+const GOV_INST_RE = /국민연금|연금(공단|기금)?|공제회|산업은행|수출입은행|기업은행|정책금융|한국투자공사|자산운용|투자신탁|운용(㈜|주식회사)?$|생명보험|화재해상|손해보험|Vanguard|BlackRock|State Street|Fidelity|Capital (Research|Group)|T\. ?Rowe|Norges|GIC|Temasek|Pension|Asset Management|Investment Management|Investors$/i;
+const govIsInst = (name) => GOV_INST_RE.test(String(name || '')) && !/사모|PEF|파트너스|홀딩스|Holdings/i.test(String(name || ''));
 
 const govDiagramModel = (S, meKey, full) => {
     const N = S.nodes || {};
@@ -302,7 +361,7 @@ const govDiagramModel = (S, meKey, full) => {
     const edges = coEdges.filter((e) => keep.has(e.from) && keep.has(e.to)
         && (full || e.ratio >= 0.01 || inLoop.has(`${N[e.from].name}|${N[e.to].name}`)));
     // 주주 세 갈래 → 받는 회사별 합계
-    const owners = { __ally: {}, __fam: {}, __other: {} };
+    const owners = { __ally: {}, __fam: {}, __big: {}, __inst: {} };
     const addO = (box, to, name, ratio) => {
         const o = (owners[box][to] ||= { ratio: 0, who: [] });
         o.ratio += ratio || 0; o.who.push(`${name}${ratio ? ' ' + govPct(ratio) : ''}`);
@@ -314,10 +373,11 @@ const govDiagramModel = (S, meKey, full) => {
     });
     keep.forEach((k) => {
         const h = N[k]?.holders || {};
-        (h.friendly || []).forEach((x) => addO('__ally', k, x.name, x.ratio));
-        (h.other || []).filter((x) => (x.ratio || 0) >= 0.05 && x.side !== 'esop').forEach((x) => addO('__other', k, `${x.name}${x.side === 'contest' ? ' (경쟁)' : ''}`, x.ratio));
+        (h.friendly || []).forEach((x) => addO(govIsInst(x.name) ? '__inst' : '__ally', k, x.name, x.ratio));
+        (h.other || []).filter((x) => (x.ratio || 0) >= 0.05 && x.side !== 'esop')
+            .forEach((x) => addO(govIsInst(x.name) ? '__inst' : '__big', k, `${x.name}${x.side === 'contest' ? ' (경쟁)' : ''}`, x.ratio));
     });
-    const boxes = ['__ally', '__fam', '__other'].filter((b) => Object.keys(owners[b]).length);
+    const boxes = ['__ally', '__fam', '__big', '__inst'].filter((b) => Object.keys(owners[b]).length);
     // 고리: DFS 역방향 간선은 층 계산에서만 뺀다
     const out = {}; edges.forEach((e) => (out[e.from] ||= []).push(e));
     const state = {}, back = new Set();
@@ -506,7 +566,7 @@ const govViewHtml = (snap) => {
     }
     govSimDefaults(g, snap.corp_code || snap.entity);
     return `<section class="pecr-section"><h3>지배구조 — 기업집단 출자 관계</h3><div data-gov-structure><p class="fin-loading">관계도를 불러오는 중…</p></div></section>
-        <section class="pecr-section"><h3>지분 — 5% 이상 주주 (대량보유 보고)</h3>${govHoldersHtml(g)}${govControlHtml(g)}</section>
+        <section class="pecr-section"><h3>지분 — 5% 이상 주주 (대량보유 보고)</h3>${govPieHtml(g)}${govHoldersHtml(g)}${govControlHtml(g)}</section>
         <section class="pecr-section"><h3>이사회 — 임기·추천인</h3>${govBoardHtml(g)}</section>
         <section class="pecr-section"><h3>경영권 표 대결 시뮬레이터</h3>
             <p class="fin-note">블록은 공시로만 묶었습니다(5% 보고서가 서로를 특별관계자·공동보유자로 적은 경우). 우군 여부는 추정하지 않으니, 다르게 보려면 표결 칸에서 측을 바꾸거나 지분율을 고치세요.</p>

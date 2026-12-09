@@ -205,6 +205,7 @@ const renderCompanyCalc = async (host) => {
                 시장 가격이 없어 시가총액·PER·PBR은 비어 있습니다.
             </p>
         </section>
+        <div id="co-filings"></div>
         <div id="co-supply"></div>
         <div id="co-industry"></div>
         <div id="co-out"></div>
@@ -277,6 +278,7 @@ const renderCompanyCalc = async (host) => {
         pickedEl.textContent = `선택: ${it.name_ko} (${it.unlisted ? '비상장' : it.yahoo})`;
         industry.replaceChildren();
         const revision = ++industryRevision;
+        if (typeof window.filingsMount === 'function') window.filingsMount(host.querySelector('#co-filings'), it);
         if (typeof window.supplyMount === 'function') window.supplyMount(host.querySelector('#co-supply'), it);
         if (it.unlisted || /^\d{6}(?:\.(?:KS|KQ))?$/i.test(it.yahoo ?? '')) {
             import('/industry-relations/view.mjs?v=2').then(({ mountCompany }) => {

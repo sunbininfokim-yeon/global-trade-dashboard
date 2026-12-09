@@ -1357,5 +1357,45 @@ const auditOnlyHtml = (snap, inst = {}) => {
             <tbody>${rows.map(([l, k]) => `<tr><td>${l}</td><td>${eok(c[k])} ${chg(k)}</td><td>${eok(p[k])}</td></tr>`).join('')}</tbody></table></div>
         <p class="fin-note">${[co.ceo_nm && `대표 ${finEsc(co.ceo_nm)}`, co.est_dt && `설립 ${finEsc(co.est_dt)}`, co.adres && finEsc(co.adres)].filter(Boolean).join(' · ')}
             · 출처: OpenDART 감사보고서 접수번호 ${finEsc(a.receipt || '')}</p>
-    </section>`;
+    </section>${auditOwnersHtml(snap)}`;
 };
+
+// 외감 비상장사 지분 구조: 감사보고서 주석의 주요 주주현황 + 특수관계자(지배·종속·관계회사).
+// 원그래프는 상장사와 같은 세 조각(5% 이상 주주 / 기관 / 소액) + 자기주식.
+const auditOwnersHtml = (snap) => {
+    const o = snap.owners;
+    if (!o || !((o.shareholders || []).length || (o.subsidiaries || []).length)) return '';
+    const sh = o.shareholders || [];
+    const named = sh.filter((x) => x.kind === 'holder');
+    const isI = (x) => typeof govIsInst === 'function' && govIsInst(x.name);
+    const big = named.filter((x) => !isI(x)), inst = named.filter(isI);
+    const tr = sh.filter((x) => x.kind === 'treasury').reduce((t, x) => t + x.ratio, 0);
+    const sum = (a) => a.reduce((t, x) => t + x.ratio, 0);
+    const B = sum(big), I = sum(inst), R = Math.max(0, 1 - B - I - tr);
+    const pct = (v) => `${(v * 100).toFixed(1)}%`;
+    const who = (a) => a.map((x) => `${finEsc(x.name)} ${pct(x.ratio)}`).join(', ');
+    const sl = [
+        { label: '주요 주주', v: B, ink: GOV_PIE_INK.big, who: who(big) },
+        { label: '기관', v: I, ink: GOV_PIE_INK.inst, who: who(inst) },
+        { label: '그 외 주주 (소액)', v: R, ink: GOV_PIE_INK.retail, who: '주주현황 표의 \'기타\'' },
+        { label: '자기주식', v: tr, ink: GOV_PIE_INK.treasury, who: '' },
+    ].filter((x) => x.v > 0.0005);
+    const blk = (x, cls) => `<button type="button" class="ao-blk ${cls}" data-ao-open="${finEsc(x.name)}">${finEsc(x.name)}${Number.isFinite(x.ratio) ? `<small>${pct(x.ratio)}</small>` : ''}</button>`;
+    const holders = sh.filter((x) => x.kind === 'holder');
+    return `<section class="fin-block fin-block-wide"><h3>지분 구조 — 감사보고서 주석</h3>
+        ${sh.length ? `<div class="gov-pie-box">${govPieSvg(sl)}<ul class="gov-pie-legend">${sl.map((x) => `<li><i style="background:${x.ink}"></i><b>${x.label}</b> ${pct(x.v)}${x.who ? `<br><small>${x.who}</small>` : ''}</li>`).join('')}</ul></div>` : ''}
+        <div class="ao-flow">
+            <div class="ao-col"><h4>주주</h4>${o.parent ? blk({ name: o.parent }, 'ao-parent') : ''}${holders.map((x) => blk(x, 'ao-holder')).join('') || '<small>주주현황 없음</small>'}</div>
+            <div class="ao-arrow">→</div>
+            <div class="ao-col"><h4>회사</h4><div class="ao-blk ao-me">${finEsc(snap.entity)}${tr ? `<small>자기주식 ${pct(tr)}</small>` : ''}</div></div>
+            <div class="ao-arrow">→</div>
+            <div class="ao-col"><h4>종속회사</h4>${(o.subsidiaries || []).map((x) => blk(x, 'ao-sub')).join('') || '<small>없음</small>'}
+                ${(o.associates || []).length ? `<h4>관계회사</h4>${o.associates.map((n) => blk({ name: n }, 'ao-assoc')).join('')}` : ''}</div>
+        </div>
+        <p class="fin-note">감사보고서 일반사항의 '주요 주주현황' 표와 특수관계자 주석(지배·종속 관계, 거래 상대 관계회사)을 그대로 옮겼습니다.
+            블록을 누르면 그 회사를 엽니다(공시 회사일 때). 출처: ${govDart(o.receipt, '감사보고서 원문')}</p></section>`;
+};
+document.addEventListener('click', (e) => {
+    const b = e.target.closest?.('[data-ao-open]');
+    if (b && typeof window.finOpenCompany === 'function') window.finOpenCompany({ name: b.dataset.aoOpen.replace(/㈜|\(주\)|주식회사|\(\*\d\)/g, '').trim() });
+});

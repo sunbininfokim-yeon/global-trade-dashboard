@@ -1,0 +1,129 @@
+// 공시 목록 -- 한국은 DART, 미국은 SEC EDGAR. 누르면 원문이 새 탭에서 열린다.
+//   한국: /api/dart-filings?corp=<corp_code> (워커가 OpenDART list.json 을 회사당 하루 한 번 받아 KV 캐시)
+//         워커가 안 되면 엔진 스냅샷에 이미 있는 접수번호(정기보고서·5% 보고·소집공고·감사보고서)로 대신한다.
+//   미국: /api/sec-filings?ticker=<TICKER> (워커가 data.sec.gov submissions JSON 을 하루 한 번 받아 KV 캐시)
+(() => {
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const dartUrl = (rcp) => `https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${encodeURIComponent(rcp)}`;
+    const ymd = (s) => (s && /^\d{8}$/.test(s) ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6)}` : s || '');
+
+    // 공시 종류: 화면의 거르기 단추. 이름 정규식 하나로 나눈다.
+    const KR_KIND = [
+        ['정기', /사업보고서|반기보고서|분기보고서/],
+        ['감사', /감사보고서/],
+        ['주요사항', /주요사항|합병|분할|유상증자|무상증자|자기주식|전환사채|신주인수권|교환사채|영업양수|영업양도|타법인주식/],
+        ['지분', /대량보유|임원ㆍ주요주주|임원·주요주주|최대주주|소유상황/],
+        ['주총', /주주총회|소집공고/],
+    ];
+    const US_KIND = [
+        ['정기', /^(10-K|10-Q|20-F|40-F)(\/A)?$/],
+        ['수시', /^(8-K|6-K)(\/A)?$/],
+        ['위임장', /^(DEF 14A|DEFA14A|PRE 14A)$/],
+        ['지분', /^(SC 13D|SC 13G|SCHEDULE 13D|SCHEDULE 13G|4|3|5)(\/A)?$/],
+        ['증권신고', /^(S-1|S-3|S-4|F-1|F-3|424B\d)(\/A)?$/],
+    ];
+    const kindOf = (table, s) => (table.find(([, re]) => re.test(s)) || ['기타'])[0];
+
+    // 스냅샷에 이미 있는 접수번호 -- 워커 목록이 없을 때의 대체
+    const fromSnapshot = (snap) => {
+        if (!snap) return [];
+        const out = [], seen = new Set();
+        const add = (rcp, name, date) => {
+            if (!rcp || seen.has(rcp)) return;
+            seen.add(rcp);
+            out.push({ rcept_no: rcp, report_nm: name, rcept_dt: (date || rcp.slice(0, 8)).replace(/-/g, '') });
+        };
+        const R = snap.receipts || {};
+        const fy = snap.fiscal_year;
+        if (R.FY) add(R.FY, `사업보고서 (${fy}.12)`);
+        if (R.Q3) add(R.Q3, '분기보고서 (3분기)');
+        if (R.H1) add(R.H1, '반기보고서');
+        if (R.Q1) add(R.Q1, '분기보고서 (1분기)');
+        if (snap.audit?.receipt) add(snap.audit.receipt, `감사보고서 (${snap.audit.period_end || fy || ''})`);
+        const g = snap.governance || {};
+        (g.major_holders || []).forEach((h) => add(h.receipt, `주식등의대량보유상황보고서 (${h.reporter})`, h.date));
+        if (g.agm?.receipt) add(g.agm.receipt, g.agm.title || '주주총회소집공고', g.agm.date);
+        return out.sort((a, b) => b.rcept_no.localeCompare(a.rcept_no));
+    };
+
+    const table = (rows, kinds, link) => {
+        const counts = {};
+        rows.forEach((r) => { counts[r.kind] = (counts[r.kind] || 0) + 1; });
+        const chips = ['전체', ...kinds.map(([k]) => k), '기타'].filter((k) => k === '전체' || counts[k]);
+        return `<div class="fl-chips">${chips.map((k, i) => `<button type="button" class="fl-chip${i ? '' : ' on'}" data-fl-kind="${esc(k)}">${esc(k)}${k === '전체' ? '' : ` <small>${counts[k]}</small>`}</button>`).join('')}</div>
+            <table class="co-table fl-table"><thead><tr><th>접수일</th><th>보고서</th><th>제출인</th></tr></thead><tbody>
+            ${rows.map((r) => `<tr data-fl-row="${esc(r.kind)}"><td class="gov-date">${esc(r.date)}</td>
+                <td><a href="${esc(link(r))}" target="_blank" rel="noopener">${esc(r.name)}</a> <small class="gov-tag">${esc(r.kind)}</small></td>
+                <td><small>${esc(r.by || '')}</small></td></tr>`).join('')}
+            </tbody></table>`;
+    };
+
+    const wire = (root) => {
+        root.querySelectorAll('[data-fl-kind]').forEach((b) => b.addEventListener('click', () => {
+            root.querySelectorAll('[data-fl-kind]').forEach((x) => x.classList.toggle('on', x === b));
+            const k = b.dataset.flKind;
+            root.querySelectorAll('[data-fl-row]').forEach((tr) => { tr.hidden = k !== '전체' && tr.dataset.flRow !== k; });
+        }));
+    };
+
+    const shell = (root, title, body, note) => {
+        root.innerHTML = `<section class="fin-block fin-block-wide fl-box"><details open><summary><h3 class="fl-title">${title}</h3></summary>${body}
+            <p class="fin-note">${note}</p></details></section>`;
+        wire(root);
+    };
+
+    const corpFor = async (it) => {
+        if (it.dart_corp) return it.dart_corp;
+        const code = String(it.yahoo || '').replace(/\.(KS|KQ)$/i, '');
+        if (!/^\d{6}$/.test(code) || typeof pecrIndex !== 'function') return null;
+        const idx = await pecrIndex().catch(() => ({}));
+        return Object.keys(idx).find((k) => idx[k].stock_code === code) || null;
+    };
+
+    const mountKr = async (root, it, rev) => {
+        const code = String(it.yahoo || '').replace(/\.(KS|KQ)$/i, '');
+        const corp = await corpFor(it);
+        let rows = null, live = false;
+        try {
+            const q = corp ? `corp=${encodeURIComponent(corp)}` : `stock=${encodeURIComponent(code)}`;
+            const res = await fetch(`/api/dart-filings?${q}`);
+            if (res.ok) { const j = await res.json(); if (Array.isArray(j.list)) { rows = j.list; live = true; } }
+        } catch { /* 로컬 정적 서버에서는 /api 가 없다 */ }
+        if (!rows) {
+            const snap = corp && typeof pecrLoad === 'function' ? await pecrLoad(corp).catch(() => null) : null;
+            rows = fromSnapshot(snap);
+        }
+        if (root.dataset.flRev !== rev) return;
+        if (!rows.length) { root.innerHTML = ''; return; }
+        const list = rows.map((r) => {
+            const name = String(r.report_nm || '').replace(/\s+/g, ' ').trim();
+            return { name, date: ymd(r.rcept_dt), by: r.flr_nm, rcp: r.rcept_no, kind: kindOf(KR_KIND, name) };
+        });
+        shell(root, `DART 공시 <small>${list.length}건</small>`, table(list, KR_KIND, (r) => dartUrl(r.rcp)),
+            live ? '최근 1년 OpenDART 공시 목록(하루 한 번 갱신). 보고서명을 누르면 DART 원문이 새 탭에서 열립니다.'
+                : '엔진 스냅샷이 읽은 보고서만 보입니다(정기보고서·5% 보고·소집공고·감사보고서). 보고서명을 누르면 DART 원문이 열립니다.');
+    };
+
+    const mountUs = async (root, it, rev) => {
+        const t = String(it.yahoo || '').toUpperCase();
+        let j = null;
+        try {
+            const res = await fetch(`/api/sec-filings?ticker=${encodeURIComponent(t)}`);
+            if (res.ok) j = await res.json();
+        } catch { /* 로컬에서는 없다 */ }
+        if (root.dataset.flRev !== rev) return;
+        if (!j || !Array.isArray(j.list) || !j.list.length) { root.innerHTML = ''; return; }
+        const list = j.list.map((r) => ({ name: `${r.form}${r.desc ? ` — ${r.desc}` : ''}`, form: r.form, date: r.date, by: r.by || '', url: r.url, kind: kindOf(US_KIND, r.form) }));
+        shell(root, `SEC 공시 <small>${esc(j.name || t)} · ${list.length}건</small>`, table(list, US_KIND, (r) => r.url),
+            'SEC EDGAR 최근 공시(하루 한 번 갱신). 양식을 누르면 EDGAR 원문이 새 탭에서 열립니다. 10-K 연차·10-Q 분기·8-K 수시·DEF 14A 위임장·SC 13D/G 5% 보유·Form 4 내부자 거래.');
+    };
+
+    window.filingsMount = (root, it) => {
+        if (!root || !it) return;
+        const rev = String(Date.now() + Math.random());
+        root.dataset.flRev = rev;
+        root.innerHTML = '';
+        const kr = it.unlisted || it.dart_corp || /^\d{6}(?:\.(?:KS|KQ))?$/i.test(it.yahoo ?? '');
+        (kr ? mountKr : mountUs)(root, it, rev).catch(() => { if (root.dataset.flRev === rev) root.innerHTML = ''; });
+    };
+})();

@@ -88,6 +88,14 @@ export default {
             return await handleDartFinancials(request, env);
         }
 
+        // Company calculator: recent filing lists (DART / SEC EDGAR), one upstream call per company per day
+        if (url.pathname === '/api/dart-filings') {
+            return await handleDartFilings(request, env);
+        }
+        if (url.pathname === '/api/sec-filings') {
+            return await handleSecFilings(request, env);
+        }
+
         // Company calculator: ask for a PE/CR engine snapshot of a company that
         // has none yet (unlisted filers, small caps outside the daily universe).
         if (url.pathname === '/api/kfa-request') {
@@ -3209,6 +3217,66 @@ const DART_VIEW_PRESETS = {
     },
     rules: { overlap_allowed: true, max_models_per_non_basic_view: 3, no_price_target: true, null_with_reason: true },
 };
+
+// Recent DART filings for one company (OpenDART list.json, last 365 days, newest 100).
+// KV-cached a day per company, so a company costs at most one OpenDART call a day.
+async function handleDartFilings(request, env) {
+    const url = new URL(request.url);
+    let corp = (url.searchParams.get('corp') || '').trim();
+    const stock = (url.searchParams.get('stock') || '').trim();
+    if (!/^\d{8}$/.test(corp) && !/^\d{6}$/.test(stock)) {
+        return new Response(JSON.stringify({ error: 'corp (8-digit) or stock (6-digit) required' }), { status: 400, headers: JSON_HEADERS });
+    }
+    const key = await dartApiKey(env);
+    if (!key) return missingKey('DART_API_KEY');
+    if (!/^\d{8}$/.test(corp)) {
+        const hit = (await dartCorpIndex(env, url.origin))[stock];
+        if (!hit) return new Response(JSON.stringify({ error: 'not a KRX-listed filer' }), { status: 404, headers: JSON_HEADERS });
+        corp = hit[0];
+    }
+    const d = (t) => new Date(t).toISOString().slice(0, 10).replace(/-/g, '');
+    return kvCachedJson(env, `dart:filings:v1:${corp}`, 86400, async () => {
+        const params = new URLSearchParams({ crtfc_key: key, corp_code: corp, bgn_de: d(Date.now() - 365 * 86400e3), end_de: d(Date.now()), page_count: '100' });
+        const res = await fetch(`https://opendart.fss.or.kr/api/list.json?${params}`, { headers: { 'User-Agent': 'global-trade-dashboard/1.0' } });
+        if (!res.ok) return { ok: false, status: res.status, statusText: res.statusText };
+        const j = await res.json();
+        if (j.status !== '000' && j.status !== '013') return { ok: false, status: 502, statusText: `OpenDART ${j.status}` };
+        const list = (j.list || []).map((x) => ({ rcept_no: x.rcept_no, report_nm: x.report_nm, rcept_dt: x.rcept_dt, flr_nm: x.flr_nm }));
+        return { ok: true, body: { corp_code: corp, source: 'OpenDART list.json', list } };
+    });
+}
+
+// Recent SEC filings (data.sec.gov submissions JSON). Same identifying User-Agent as the
+// rest of the SEC calls; KV-cached a day per company so SEC sees at most one request a day each.
+const SEC_FILING_FORMS = /^(10-K|10-Q|20-F|40-F|8-K|6-K|DEF 14A|DEFA14A|SC 13D|SC 13G|SCHEDULE 13D|SCHEDULE 13G|3|4|5|S-1|S-3|S-4|F-1|424B\d|11-K|SD)(\/A)?$/;
+async function handleSecFilings(request, env) {
+    const url = new URL(request.url);
+    const t = (url.searchParams.get('ticker') || '').trim().toUpperCase();
+    if (!/^[A-Z0-9.\-]{1,10}$/.test(t)) {
+        return new Response(JSON.stringify({ error: 'ticker required' }), { status: 400, headers: JSON_HEADERS });
+    }
+    return kvCachedJson(env, `sec:filings:v1:${t}`, 86400, async () => {
+        const row = (await secIndex(env)).find((r) => String(r[0]).toUpperCase() === t || String(r[0]).toUpperCase() === t.replace('.', '-'));
+        if (!row) return { ok: false, status: 404, statusText: 'not an SEC filer' };
+        const cik = String(row[2]).padStart(10, '0');
+        const res = await fetch(`https://data.sec.gov/submissions/CIK${cik}.json`, { headers: SEC_HEADERS });
+        if (!res.ok) return { ok: false, status: res.status, statusText: res.statusText };
+        const j = await res.json();
+        const r = j.filings?.recent || {};
+        const list = [];
+        for (let i = 0; i < (r.form || []).length && list.length < 150; i++) {
+            if (!SEC_FILING_FORMS.test(r.form[i])) continue;
+            const acc = String(r.accessionNumber[i]);
+            const doc = r.primaryDocument?.[i];
+            list.push({
+                form: r.form[i], date: r.filingDate[i], desc: r.primaryDocDescription?.[i] || '',
+                url: doc ? `https://www.sec.gov/Archives/edgar/data/${Number(cik)}/${acc.replace(/-/g, '')}/${doc}`
+                    : `https://www.sec.gov/Archives/edgar/data/${Number(cik)}/${acc.replace(/-/g, '')}/${acc}-index.htm`,
+            });
+        }
+        return { ok: true, body: { cik, name: j.name, ticker: t, source: 'SEC EDGAR submissions', list } };
+    });
+}
 
 async function handleDartFinancials(request, env) {
     const url = new URL(request.url);
