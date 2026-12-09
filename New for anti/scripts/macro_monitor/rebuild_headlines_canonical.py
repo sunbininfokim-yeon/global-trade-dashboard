@@ -42,6 +42,12 @@ FIELD_MAP: dict[str, tuple[str, str, str, str, str]] = {
     "TWN": ("gdp_yoy", "cpi_yoy", "cbc_discount", "usdtwd", "taiex"),
     "IND": ("gdp_yoy", "cpi_yoy", "rbi_repo", "usdinr", "sensex"),
     "ISR": ("gdp_yoy", "cpi_yoy", "boi_rate", "usdils", "ta125"),
+    "DEU": ("gdp_yoy", "hicp_yoy", "deposit_facility", "eurusd", "dax40"),
+    "FRA": ("gdp_yoy", "hicp_yoy", "deposit_facility", "eurusd", "cac40"),
+    "ITA": ("gdp_yoy", "hicp_yoy", "deposit_facility", "eurusd", "ftse_mib"),
+    "ESP": ("gdp_yoy", "hicp_yoy", "deposit_facility", "eurusd", "ibex35"),
+    "SWE": ("gdp_yoy", "hicp_yoy", "riksbank_rate", "usdsek", "omxs30"),
+    "POL": ("gdp_yoy", "hicp_yoy", "nbp_ref_rate", "usdpln", "msci_poland"),
 }
 
 

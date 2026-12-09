@@ -61,6 +61,26 @@ class KICS(unittest.TestCase):
                + table(rows("21,552,235", "9,876,353", "218.2"), "주6) 정정 후 (단위 : 백만원, %)"))
         self.assertEqual(extract(doc, "kics", period_end="2025-12-31", receipt="x")["points"][0]["ratio"], 2.182)
 
+    def test_two_cells_per_period_and_preliminary_correction(self):
+        # 교보생명 2026 3분기 정정 (20261130001167): '경과조치 전 | 경과조치 후' under each period,
+        # and the 정정 전 table left the current quarter blank (확정치 not yet computed)
+        rows = lambda q: [["구분", "제70(당)기 3분기(2026년 09월말)", "제69(전)기(2025년 12월말)", "제68(전전)기(2024년 12월말)"],
+                          ["경과조치 전", "경과조치 후", "경과조치 전", "경과조치 후", "경과조치 전", "경과조치 후"],
+                          ["지급여력(A)", *q[0], "14,218,481", "14,218,481", "13,986,471", "13,986,471"],
+                          ["지급여력기준(B)", *q[1], "8,668,921", "6,387,574", "8,520,212", "6,335,499"],
+                          ["지급여력비율(A/B)", *q[2], "164.02", "222.60", "164.16", "220.76"]]
+        doc = (table(rows([["", ""], ["", ""], ["", ""]]), "주1) 정정전 가. 지급여력비율 (단위 : 백만원, %)")
+               + table(rows([["15,503,434", "15,503,434"], ["10,215,537", "7,789,564"], ["151.76", "199.03"]]),
+                       "주2) 정정후 가. 지급여력비율 (단위 : 백만원, %)"))
+        r = extract(doc, "kics", period_end="2026-09-30", receipt="20261130001167")
+        by = {p["period_end"]: p for p in r["points"]}
+        self.assertEqual(sorted(by), ["2024-12-31", "2025-12-31", "2026-09-30"])
+        self.assertEqual((by["2026-09-30"]["ratio"], by["2026-09-30"]["required"]), (1.9903, 7_789_564e6))   # 경과조치 후
+        self.assertEqual(by["2025-12-31"]["ratio"], 2.226)                                                  # not shifted a year
+        self.assertTrue(by["2026-09-30"]["ratio_matches_a_over_b"])
+        self.assertEqual(r["pre_transitional"]["ratio"], 1.5176)
+        self.assertEqual(r["pre_transitional"]["required"], 10_215_537e6)
+
 
 class Others(unittest.TestCase):
     def test_kb_basel(self):

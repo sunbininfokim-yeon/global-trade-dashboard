@@ -183,6 +183,19 @@ def read_eurostat(dataset: str, query: str) -> Points:
     return sorted(out)
 
 
+def read_bis_flow(flow: str, key: str, version: str = "1.0", start: str = "2014") -> Points:
+    """Any BIS SDMX dataflow (keyless): WS_CBPOL policy rates, WS_SPP property prices, WS_TC (2.0) credit."""
+    text = _get(f"https://stats.bis.org/api/v2/data/dataflow/BIS/{flow}/{version}/{key}?format=csv&startPeriod={start}")
+    out = []
+    for row in csv.DictReader(io.StringIO(text.decode("utf-8-sig"))):
+        d, v = period_key(row.get("TIME_PERIOD", "")), _num(row.get("OBS_VALUE"))
+        if d and v is not None:
+            out.append((d, v))
+    if not out:
+        raise ValueError(f"BIS {flow}/{key}: no observations")
+    return sorted(out)
+
+
 def read_bcb(code: int, start: str = "01/01/2014") -> Points:
     out: dict[str, float] = {}
     # SGS caps a daily series at ten years per request.
@@ -473,6 +486,7 @@ class Fetch:
     ons: Callable[[str], Points] = read_ons
     pink_sheet: Callable[[], dict[str, Points]] | None = None
     bis: Callable[[str], Points] | None = None
+    bisflow: Callable[..., Points] = read_bis_flow
     _cache: dict[Any, Any] = field(default_factory=dict)
 
     def get(self, kind: str, *args: Any) -> Any:

@@ -1,6 +1,7 @@
 """Election-night media calls (AP 등, 비공식): validation shared by CI and the entry tool."""
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 import re
+from urllib.parse import urlsplit
 
 POLLS_CLOSE = datetime(2026, 11, 3, 23, 0, tzinfo=timezone.utc)  # earliest poll close (ET 18:00)
 RACE = re.compile(r'^USA:[A-Z]{2}:(?:governor|senate|house:\d{2})$')
@@ -29,6 +30,58 @@ def resolve_reviewed_party_call(race, party):
                 and url == 'https://www.nga.org/governors/elections/'):
             return winner, {'method': 'unique_reviewed_nga_candidate_for_called_party', 'source_url': url}
     raise ValueError('candidate identity source not reviewed')
+
+
+CERTIFICATION_HOSTS = {'AK': 'www.elections.alaska.gov', 'MS': 'www.sos.ms.gov'}
+
+
+def _date(value):
+    return date.fromisoformat(value) if isinstance(value, str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}', value) else None
+
+
+def _evidence_details(call, now):
+    status = call.get('status')
+    if call.get('runoff_date') is not None or call.get('runoff_candidates') is not None:
+        names = call.get('runoff_candidates') or []
+        if (status != 'runoff' or not _date(call.get('runoff_date'))
+                or _date(call['runoff_date']) <= POLLS_CLOSE.date()
+                or len(names) != 2 or any(not isinstance(row, dict) or not row.get('name')
+                    or row.get('party') not in ('DEM', 'REP', 'IND') for row in names)
+                or len({row['name'] for row in names}) != 2):
+            return 'runoff evidence'
+    next_step = call.get('next_step')
+    if next_step is not None:
+        if (status != 'called' or not isinstance(next_step, dict) or next_step.get('kind') != 'certification'
+                or not _date(next_step.get('date')) or _date(next_step['date']) <= POLLS_CLOSE.date()
+                or not str(next_step.get('source_url', '')).startswith('https://')):
+            return 'next step evidence'
+    recount = call.get('recount')
+    if recount is not None:
+        if status != 'called' or not isinstance(recount, dict) or not _date(recount.get('as_of')):
+            return 'recount evidence'
+        rows = recount.get('candidates') or []
+        if (not POLLS_CLOSE.date() <= _date(recount['as_of']) <= now.date()
+                or not str(recount.get('source_url', '')).startswith('https://') or len(rows) != 2
+                or any(not isinstance(row, dict) or not str(row.get('name') or '').strip()
+                    or row.get('party') not in ('DEM', 'REP', 'IND')
+                    or type(row.get('votes')) is not int or row['votes'] < 0
+                    or type(row.get('pct')) not in (int, float) or not 0 <= row['pct'] <= 100
+                    for row in rows)):
+            return 'recount evidence'
+        winner, other = sorted(rows, key=lambda row: row['votes'], reverse=True)
+        if (winner['name'] != call.get('winner') or winner['party'] != call.get('party')
+                or winner['votes'] <= other['votes'] or winner['votes'] - other['votes'] != recount.get('margin_votes')):
+            return 'recount winner or margin'
+    certification = call.get('certification')
+    if certification is not None:
+        authority = CERTIFICATION_HOSTS.get(call.get('race_id', '').split(':')[1])
+        url = urlsplit(certification['source_url'])
+        reviewed = _date(certification.get('verified_on'))
+        if (status != 'called' or next_step or not authority or url.hostname != authority
+                or url.scheme != 'https' or url.username or url.password
+                or not reviewed or not POLLS_CLOSE.date() <= reviewed <= now.date()):
+            return 'certification evidence'
+    return None
 
 
 def check(data, ratings, certified, now):
@@ -69,6 +122,12 @@ def check(data, ratings, certified, now):
                 problems.append(f'{tag} {time_field} window')
         except (KeyError, ValueError, AttributeError):
             problems.append(f'{tag} {time_field}')
+        try:
+            detail_problem = _evidence_details(c, now)
+        except (ValueError, KeyError, AttributeError, IndexError, TypeError):
+            detail_problem = 'invalid outcome evidence'
+        if detail_problem:
+            problems.append(f'{tag} {detail_problem}')
         cert = certified.get(c.get('race_id'))
         if cert and status == 'called' and cert.get('party') and cert['party'] != c.get('party'):
             problems.append(f'{tag} contradicts certified result')

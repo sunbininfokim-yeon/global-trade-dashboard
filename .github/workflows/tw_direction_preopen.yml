@@ -54,7 +54,9 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- "New for anti/public/data/tw_direction_v1.json" "New for anti/public/data/tw_direction_history_v1.json" data/forecasts/tw_direction
+          git add -- "New for anti/public/data/tw_direction_v1.json" "New for anti/public/data/tw_direction_history_v1.json"
+          # The archive folder exists only after the first live record.
+          if [ -d data/forecasts/tw_direction ]; then git add -- data/forecasts/tw_direction; fi
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'chore: US to TW preopen direction forecast and history'
           bash tools/ops/git_push_retry.sh

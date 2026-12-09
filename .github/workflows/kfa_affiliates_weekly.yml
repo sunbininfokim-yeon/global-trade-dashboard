@@ -1,0 +1,67 @@
+name: KFA affiliates weekly
+
+# 비상장 계열사 재무 (tools/ops/build_kfa_affiliates.py): each 기업집단's
+# unlisted members, found by the 법인등록번호 in a listed affiliate's
+# 사업보고서, read from their newest 감사보고서. Audit reports come once a
+# year, so a member is re-read only after 30 days (--recheck-days) and a run
+# spends at most 3,000 OpenDART calls -- the daily snapshot job takes 14,000
+# of the key's 20,000. Sunday 03:00 UTC, after the daily job (19:30 UTC start,
+# 340-minute limit) has finished. Listed in deploy.yml's workflow_run.
+
+on:
+  schedule:
+    - cron: '0 3 * * 0'
+  workflow_dispatch:
+    inputs:
+      groups:
+        description: 'Comma-separated 기업집단 names (default: all)'
+        default: ''
+      max_calls:
+        description: 'OpenDART request budget for this run'
+        default: '3000'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kfa-affiliates
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Read affiliates' audit reports
+        env:
+          DART_API_KEY: ${{ secrets.DART_API }}
+          GROUPS: ${{ github.event.inputs.groups || '' }}
+          MAX_CALLS: ${{ github.event.inputs.max_calls || '3000' }}
+        run: |
+          set -euo pipefail
+          python -u tools/ops/build_kfa_affiliates.py --cache "$RUNNER_TEMP/dart" --max-calls "$MAX_CALLS" \
+            --max-minutes 270 ${GROUPS:+--groups "$GROUPS"}
+      - name: Refuse to publish a key
+        run: |
+          if grep -rqF "${{ secrets.DART_API }}" 'New for anti/public/data/kfa_pecr'; then echo 'key found in output'; exit 1; fi
+      - name: Commit
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add 'New for anti/public/data/kfa_pecr/affiliates.json'
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "chore: refresh KFA unlisted affiliates"
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then exit 0; fi
+            git pull --rebase origin main
+          done
+          exit 1

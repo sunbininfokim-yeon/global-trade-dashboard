@@ -22,6 +22,12 @@ SERIES = {
                               "병원 업종 단가로 지불자와 제공 서비스 범위가 병원 CPI와 다름"),
     "ppi_health_insurance_carriers": ("health_insurance", "PCU524114524114", "건강·의료보험사 생산자물가",
                                       "보험료 계열; 보험사 유보수익을 간접 반영하는 건강보험 CPI와 다름"),
+    "ppi_commercial_bakeries": ("bakery_products", "PCU311812311812", "상업 제빵업 생산자물가",
+                                "제빵업체 출하가격으로 소비자용 제빵 제품의 소매가격과 구분"),
+    "ppi_hotels_motels": ("hotels_motels", "PCU721110721110", "호텔·모텔 업종 생산자물가",
+                         "카지노 호텔 제외 호텔·모텔 업종 단가로 CPI 표본과 다름"),
+    "ppi_vehicle_parts": ("motor_vehicle_parts", "PCU33633363", "자동차 부품 제조업 생산자물가",
+                          "제조업체가 받는 가격으로 소비자용 부품·장비 가격과 다름"),
 }
 CSV_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + ",".join(v[1] for v in SERIES.values())
 

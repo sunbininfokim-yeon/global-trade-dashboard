@@ -1,0 +1,320 @@
+// 지분·이사 탭 -- PE/CR 엔진 스냅샷의 `governance` 블록(scripts/dart/dart_kfa/ownership.py)을 그린다.
+//   1. 지분: 5% 이상 대량보유자(보유목적·보고일·담보·특별관계자), 최대주주·특수관계인, 상위 지배 사슬
+//   2. 이사: 등기이사 임기만료·추천인, 최근 소집공고 후보
+//   3. 시뮬레이터: 공시된 블록을 A측/B측/불참으로 나눠 보통·특별결의, 집중투표, 감사위원 3% 룰을 계산
+// 블록은 엔진이 공시(특별관계자·공동보유자)로만 묶는다. 화면은 우군을 추정하지 않는다 --
+// 다르게 보고 싶으면 사용자가 측을 바꾼다.
+
+let GOV_SIM = { key: null, side: {}, ratio: {}, turnout: 50, restA: 50, seats: null };
+
+const govPct = (v, d = 2) => (Number.isFinite(v) ? `${(v * 100).toFixed(d)}%` : '—');
+const govDart = (rcp, text) => (rcp
+    ? `<a href="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${encodeURIComponent(rcp)}" target="_blank" rel="noopener">${text}</a>`
+    : text);
+const GOV_PURPOSE_NOTE = {
+    '경영권 영향': '임원 선임·해임, 정관 변경 등 경영에 영향을 주려는 목적 (일반서식)',
+    '일반투자': '배당·지배구조 개선 요구 등 경영권 영향은 아닌 적극적 투자 (약식서식)',
+    '단순투자': '의결권 행사 외 회사에 요구하지 않는 투자 (약식서식)',
+};
+
+const govHoldersHtml = (g) => {
+    const rows = g.major_holders || [];
+    if (!rows.length) return '<p class="fin-note">5% 이상 대량보유 보고가 없습니다.</p>';
+    return `<table class="co-table pecr-table gov-table">
+        <thead><tr><th>보고자</th><th>지분율</th><th>보유목적</th><th>보고일 · 사유</th><th>담보 등</th><th>특별관계자·공동보유자</th></tr></thead>
+        <tbody>${rows.map((h) => {
+            const rel = (h.related || []).filter((x) => x.name !== h.reporter && (x.shares || 0) > 0);
+            const joint = rel.filter((x) => x.joint);
+            return `<tr>
+                <td><b>${finEsc(h.reporter)}</b></td>
+                <td class="num">${govPct(h.ratio)}${Number.isFinite(h.change) && h.change ? `<br><small class="${h.change > 0 ? 'gov-up' : 'gov-down'}">${h.change > 0 ? '+' : ''}${(h.change * 100).toFixed(2)}%p</small>` : ''}</td>
+                <td title="${finEsc(GOV_PURPOSE_NOTE[h.purpose] || '')}">${finEsc(h.purpose || (h.form === '약식' ? '단순·일반투자(약식)' : '—'))}</td>
+                <td>${govDart(h.receipt, finEsc(h.date || ''))} · ${finEsc(h.form || '')}<br><small>${finEsc((h.reason || '').slice(0, 60))}</small></td>
+                <td class="num">${h.pledged_ratio ? `담보 ${govPct(h.pledged_ratio)}` : '—'}</td>
+                <td>${rel.length ? `<details><summary>${rel.length}명${joint.length ? ` · 공동보유 ${joint.length}` : ''}</summary>
+                    <ul class="gov-list">${rel.slice(0, 40).map((x) => `<li>${finEsc(x.name)} <small>${finEsc(x.relation || x.role || '')}${x.joint ? ' · 공동보유' : ''}</small> ${govPct(x.ratio)}</li>`).join('')}</ul></details>` : '—'}</td>
+            </tr>`;
+        }).join('')}</tbody></table>
+        <p class="fin-note">대량보유 보고는 자본시장법 제147조에 따라 <b>금융위원회·거래소</b>에 내고 DART에 공개됩니다(공정위 아님).
+            지분율은 보고자와 특별관계자를 합친 것이며, 보고일 이후 변동은 다음 보고 전까지 반영되지 않습니다. 보유목적에 마우스를 올리면 뜻이 나옵니다.</p>`;
+};
+
+const govControlHtml = (g) => {
+    const c = g.control;
+    const chain = (g.chain || []).filter(Boolean);
+    if (!c && !chain.length) return '';
+    const members = (c?.members || []).slice().sort((a, b) => (b.ratio || 0) - (a.ratio || 0));
+    return `<h4 class="gov-sub">최대주주·특수관계인 (사업보고서) — 최대주주 ${finEsc(c?.largest || '—')} · 합계 ${govPct(c?.total)}</h4>
+        ${members.length ? `<details><summary>특수관계인 ${members.length}명 보기</summary><table class="co-table pecr-table gov-table">
+            <thead><tr><th>이름</th><th>관계</th><th>보통주 지분율</th></tr></thead>
+            <tbody>${members.map((m) => `<tr><td>${finEsc(m.name)}</td><td>${finEsc(m.relation || '')}</td><td class="num">${govPct(m.ratio)}</td></tr>`).join('')}</tbody>
+        </table></details>` : ''}
+        ${chain.map((p) => `<p class="fin-note gov-chain">↑ 최대주주 <b>${finEsc(p.name || p.entity || '')}</b>도 상장사입니다 — 그 회사의 최대주주
+            <b>${finEsc(p.control?.largest || p.largest || '—')}</b> 측 ${govPct(p.control?.total ?? p.total)}</p>`).join('')}
+        <p class="fin-note">사업보고서의 특수관계인은 법적 관계(친족·계열사·임원)이고, 실제로 같은 편인지는 아닙니다 — 따로 5% 보고를 하면 시뮬레이터에서 별도 블록이 됩니다.</p>`;
+};
+
+// 스냅샷은 새 정기보고서가 나올 때만 다시 만들어지므로, 남은 기간은 화면을 여는 날 기준으로 다시 잰다
+const govMonthsLeft = (d) => (d.tenure_end ? (Date.parse(d.tenure_end) - Date.now()) / (30.4 * 86400e3) : d.months_left);
+const govMonthsLabel = (m) => (!Number.isFinite(m) ? '—' : m < 0 ? '만료' : m < 12 ? `${m.toFixed(0)}개월` : `${(m / 12).toFixed(1)}년`);
+// 추천인 문구가 이미 '이사회'·'추천위원회'를 말하므로, 따로 표시할 것은 주주제안뿐이다
+const GOV_REC_KIND = { shareholder: '주주제안' };
+
+const govBoardHtml = (g) => {
+    const ds = g.directors || [];
+    if (!ds.length) return '<p class="fin-note">등기이사 현황이 없습니다.</p>';
+    const byEnd = {};
+    ds.forEach((d) => { const k = (d.tenure_end || '미상').slice(0, 7); byEnd[k] = (byEnd[k] || 0) + 1; });
+    const waves = Object.entries(byEnd).sort(([a], [b]) => a.localeCompare(b));
+    const total = ds.length;
+    const indep = ds.filter((d) => /사외|독립/.test(d.type)).length;
+    return `<div class="pecr-lbo-kpis">
+            <div><span>등기이사</span><b>${total}명</b></div>
+            <div><span>독립(사외)이사</span><b>${indep}명</b></div>
+            ${waves.slice(0, 4).map(([k, n]) => `<div><span>${finEsc(k)} 임기만료</span><b>${n}석 <small>(${Math.round(n / total * 100)}%)</small></b></div>`).join('')}
+        </div>
+        <table class="co-table pecr-table gov-table">
+        <thead><tr><th>이름</th><th>구분</th><th>직위·담당</th><th>임기만료</th><th>남은 기간</th><th>추천</th><th>최대주주와의 관계</th></tr></thead>
+        <tbody>${ds.map((d) => `<tr>
+            <td><b>${finEsc(d.name)}</b></td>
+            <td>${finEsc(d.type)}${d.separate_audit && /분리/.test(d.separate_audit) ? ' <small class="gov-tag">분리선출 감사위원</small>' : ''}</td>
+            <td><small>${finEsc([d.position, d.job].filter(Boolean).join(' · ').slice(0, 40))}</small></td>
+            <td class="gov-date">${finEsc(d.tenure_end || '—')}</td>
+            <td class="num">${govMonthsLabel(govMonthsLeft(d))}</td>
+            <td>${d.recommender ? `${finEsc(d.recommender)} ${GOV_REC_KIND[d.recommender_kind] ? `<small class="gov-tag">${GOV_REC_KIND[d.recommender_kind]}</small>` : ''}` : '<small>최근 소집공고에 없음</small>'}</td>
+            <td><small>${finEsc((d.relation || '—').replace(/\s+/g, ' '))}</small></td>
+        </tr>`).join('')}</tbody></table>
+        ${(g.nominations || []).length ? `<details><summary>최근 주주총회소집공고 후보 ${g.nominations.length}명 ${g.agm ? `(${govDart(g.agm.receipt, finEsc(g.agm.date || ''))})` : ''}</summary>
+            <table class="co-table pecr-table gov-table"><thead><tr><th>후보</th><th>추천인</th><th>분리선출 감사위원</th><th>최대주주와의 관계</th></tr></thead>
+            <tbody>${g.nominations.map((n) => `<tr><td>${finEsc(n.name)}</td><td>${finEsc(n.recommender || '—')} ${GOV_REC_KIND[n.recommender_kind] ? `<small class="gov-tag">${GOV_REC_KIND[n.recommender_kind]}</small>` : ''}</td>
+                <td>${finEsc(n.separate_audit || '—')}</td><td><small>${finEsc(n.relation || '—')}</small></td></tr>`).join('')}</tbody></table></details>` : ''}
+        <p class="fin-note">교체 주기: 이사 임기는 3년을 넘을 수 없고(상법 제383조) 대부분 3년으로 정관에 둡니다. 감사는 취임 후 3년 내 마지막 결산기 정기총회까지(제410조).
+            사외(독립)이사는 같은 회사 6년·계열사 합산 9년을 넘겨 재직할 수 없습니다(상법 시행령 제34조). 임기만료가 한 해에 몰리면 그 주총에서 이사회 구성이 크게 바뀔 수 있습니다.
+            추천인은 가장 최근 소집공고 기준이라, 그 이전 주총에서 선임된 이사는 비어 있을 수 있습니다.</p>`;
+};
+
+// ---------------------------------------------------------------- 시뮬레이터
+
+const govSimDefaults = (g, key) => {
+    if (GOV_SIM.key === key) return;
+    const side = {}, ratio = {};
+    (g.blocs || []).forEach((b) => {
+        if (b.dispersed) return;
+        side[b.id] = b.side === 'control' ? 'A' : b.side === 'contest' ? 'B' : 'X';
+        ratio[b.id] = b.ratio;
+    });
+    const soon = (g.directors || []).filter((d) => { const m = govMonthsLeft(d); return Number.isFinite(m) && m <= 15; }).length;
+    GOV_SIM = { key, side, ratio, turnout: 50, restA: 50, seats: Math.max(1, soon || 2) };
+};
+
+const govSimCompute = (g) => {
+    const blocs = (g.blocs || []).filter((b) => !b.dispersed);
+    const vs = g.voting_shares, ts = g.treasury_shares;
+    // 5% 보고 비율은 발행주식 총수 기준, 자기주식은 의결권이 없다 -> 의결권 주식 기준으로 환산
+    const f = Number.isFinite(vs) && vs > 0 && Number.isFinite(ts) ? (vs + ts) / vs : 1;
+    let named = 0;
+    const rows = blocs.map((b) => {
+        const r = Math.max(0, GOV_SIM.ratio[b.id] ?? b.ratio) * f;
+        named += r;
+        // 3% 룰: 최대주주 블록은 특수관계인 합산 3%, 그 밖은 보유자 각자 3%
+        const parts = (b.parts && b.parts.length ? b.parts : [b.ratio]).map((p) => p * f);
+        const scale = (GOV_SIM.ratio[b.id] ?? b.ratio) / (b.ratio || 1);
+        let capped = b.capped_group ? Math.min(r, 0.03) : parts.reduce((s, p) => s + Math.min(p * scale, 0.03), 0);
+        const covered = parts.reduce((s, p) => s + p * scale, 0);
+        if (!b.capped_group && covered < r - 1e-4) capped += Math.min(r - covered, 0.03);
+        return { b, r, capped: Math.min(capped, r), side: GOV_SIM.side[b.id] || 'X' };
+    });
+    const rest = Math.max(0, 1 - named);
+    const rt = GOV_SIM.turnout / 100, ra = GOV_SIM.restA / 100;
+    const sum = (k, side) => rows.filter((x) => x.side === side).reduce((s, x) => s + x[k], 0);
+    const A = sum('r', 'A') + rest * rt * ra, B = sum('r', 'B') + rest * rt * (1 - ra);
+    const A3 = sum('capped', 'A') + rest * rt * ra, B3 = sum('capped', 'B') + rest * rt * (1 - ra);
+    return { rows, rest, f, A, B, P: A + B, A3, B3, P3: A3 + B3 };
+};
+
+const govSimResult = (g) => {
+    const R = g.rules || {};
+    const s = govSimCompute(g);
+    const { A, B, P } = s;
+    if (!(P > 0)) return '<p class="fin-note">출석 의결권이 없습니다. 블록을 A측·B측으로 지정하세요.</p>';
+    const pass = (ok) => `<b class="${ok ? 'gov-up' : 'gov-down'}">${ok ? '가결' : '부결'}</b>`;
+    const ord = A / P > 0.5 && A >= 0.25;
+    const spc = A / P >= 2 / 3 && A >= 1 / 3;
+    const blockB = B / P > 1 / 3;
+    const n = Math.max(1, Math.min(20, Math.round(GOV_SIM.seats || 1)));
+    const seat = (x) => Math.min(n, Math.max(0, Math.ceil(x * (n + 1) / P - 1e-9) - 1));
+    const sa = seat(A), sb = seat(B);
+    const audit = s.P3 > 0 && s.A3 / s.P3 > 0.5;
+    const need = (x) => govPct(Math.max(0, x), 1);
+    return `<div class="pecr-lbo-kpis">
+            <div><span>출석률 (의결권 주식 기준)</span><b>${govPct(P, 1)}</b></div>
+            <div><span>A측 / 출석</span><b>${govPct(A / P, 1)}</b></div>
+            <div><span>B측 / 출석</span><b>${govPct(B / P, 1)}</b></div>
+            <div><span>A측 / 의결권 총수</span><b>${govPct(A, 1)}</b></div>
+        </div>
+        <table class="co-table pecr-table gov-table">
+        <thead><tr><th>안건 (A측이 올린 안)</th><th>요건</th><th>결과</th><th>근거</th></tr></thead>
+        <tbody>
+            <tr><td>${finEsc(R.ordinary?.label || '보통결의')}<br><small>${finEsc(R.ordinary?.items || '')}</small></td>
+                <td>출석 과반 + 총수 1/4 이상<br><small>A측 ${govPct(A / P, 1)} / 총수 ${govPct(A, 1)}</small></td>
+                <td>${pass(ord)}${ord ? '' : `<br><small>출석 기준 ${need(0.5 - A / P)}p 부족</small>`}</td><td><small>${finEsc(R.ordinary?.law || '')}</small></td></tr>
+            <tr><td>${finEsc(R.special?.label || '특별결의')}<br><small>${finEsc(R.special?.items || '')}</small></td>
+                <td>출석 2/3 + 총수 1/3 이상<br><small>B측이 출석 1/3 초과면 저지 (B측 ${govPct(B / P, 1)})</small></td>
+                <td>${pass(spc)}${blockB ? '<br><small>B측 저지 가능</small>' : ''}</td><td><small>${finEsc(R.special?.law || '')}</small></td></tr>
+            <tr><td>이사 ${n}명 선임 — 단순투표</td><td>후보마다 보통결의</td>
+                <td>${A > B ? `A측 ${n}석` : A < B ? `B측 ${n}석` : '동률'}</td><td><small>${finEsc(R.ordinary?.law || '')}</small></td></tr>
+            <tr><td>이사 ${n}명 선임 — 집중투표</td><td>출석 의결권의 1/(${n}+1) 초과마다 1석 보장<br><small>1석 ≈ 출석 ${govPct(1 / (n + 1), 1)}</small></td>
+                <td>A측 ${sa}석 · B측 ${sb}석${sa + sb < n ? ` · 경합 ${n - sa - sb}석` : ''}</td>
+                <td><small>${finEsc(R.cumulative?.law || '')}<br>${g.large_listed ? '자산 2조원 이상: 정관 배제 불가' : '정관 배제 여부 확인 필요'}</small></td></tr>
+            <tr><td>분리선출 감사위원 — 3% 룰</td><td>${g.large_listed ? '최대주주 측 합산 3%, 나머지 각자 3%' : '감사(위원) 선임 시 3% 제한'}<br>
+                <small>3% 적용 후 A측 ${govPct(s.A3 / s.P3, 1)} (적용 전 ${govPct(A / P, 1)})</small></td>
+                <td>${pass(audit)}</td><td><small>${finEsc(R.audit_3pct?.law || '')}</small></td></tr>
+        </tbody></table>
+        <p class="fin-note">자기주식 ${Number.isFinite(g.treasury_shares) ? `${Math.round(g.treasury_shares).toLocaleString()}주` : ''}는 의결권이 없어,
+            5% 보고 지분율(발행주식 기준)에 ×${s.f.toFixed(4)}를 곱해 의결권 기준으로 바꿨습니다. 집중투표 보장 석수는 양측이 표를 자기 후보에게 몰아준다는 가정입니다.
+            전자투표를 도입한 회사는 감사(위원) 선임에 총수 1/4 요건이 적용되지 않습니다(상법 제409조 제3항).
+            ${finEsc(R.cumulative?.note || '')} ${finEsc(R.audit_3pct?.note || '')}</p>`;
+};
+
+const govSimHtml = (g) => {
+    const s = govSimCompute(g);
+    const opt = (id, v, l) => `<option value="${v}" ${GOV_SIM.side[id] === v ? 'selected' : ''}>${l}</option>`;
+    return `<table class="co-table pecr-table gov-table gov-sim">
+        <thead><tr><th>블록 (공시로 묶인 세력)</th><th>지분율 (보고)</th><th>의결권 기준</th><th>3% 룰 적용 후</th><th>보유목적 · 경영진</th><th>표결</th></tr></thead>
+        <tbody>${s.rows.map(({ b, r, capped }) => `<tr>
+            <td><b>${finEsc(b.label)}</b>${b.control ? ' <small class="gov-tag">최대주주</small>' : ''}
+                ${(b.includes || []).length ? `<details><summary><small>${b.includes.length}명 포함</small></summary><small>${b.includes.map(finEsc).join(', ')}</small></details>` : ''}
+                <br><small>${finEsc(b.basis || '')}</small></td>
+            <td class="num"><label class="gov-in"><input type="number" step="0.01" min="0" max="100" data-gov-ratio="${finEsc(b.id)}"
+                value="${((GOV_SIM.ratio[b.id] ?? b.ratio) * 100).toFixed(2)}"><em>%</em></label></td>
+            <td class="num">${govPct(r)}</td>
+            <td class="num">${govPct(capped)}</td>
+            <td><small>${finEsc(b.purpose || '—')}${(b.insiders || []).length ? `<br>이사: ${b.insiders.map(finEsc).join(', ')}` : ''}</small></td>
+            <td><select data-gov-side="${finEsc(b.id)}">${opt(b.id, 'A', 'A측')}${opt(b.id, 'B', 'B측')}${opt(b.id, 'X', '불참·기권')}</select></td>
+        </tr>`).join('')}
+            <tr><td><b>그 밖의 주주</b> <small>(소액주주·5% 미만 기관)</small></td><td></td><td class="num">${govPct(s.rest)}</td><td class="num">${govPct(s.rest)}<br><small>각자 3% 미만 가정</small></td>
+                <td colspan="2"><div class="pecr-lbo-inputs gov-rest">
+                    <label class="pecr-lbo-field">출석률<input type="number" min="0" max="100" step="1" data-gov-k="turnout" value="${GOV_SIM.turnout}"><em>%</em></label>
+                    <label class="pecr-lbo-field">그중 A측 찬성<input type="number" min="0" max="100" step="1" data-gov-k="restA" value="${GOV_SIM.restA}"><em>%</em></label>
+                </div></td></tr>
+        </tbody></table>
+        <div class="pecr-lbo-inputs"><label class="pecr-lbo-field">선임할 이사 수 (집중투표)<input type="number" min="1" max="20" step="1" data-gov-k="seats" value="${GOV_SIM.seats}"><em>명</em></label></div>
+        <div class="gov-sim-out">${govSimResult(g)}</div>`;
+};
+
+// ---------------------------------------------------------------- 지배구조 (기업집단 출자 관계도)
+// kfa_pecr/structure_v1.json (dart_kfa/group_structure.py): 계열사들의 최대주주 표와 종속·관계기업
+// 지분율로 이은 출자 관계. 공시에 없는 연결은 그리지 않는다.
+let GOV_STRUCT = null;
+const govStructLoad = async () => {
+    if (GOV_STRUCT) return GOV_STRUCT;
+    GOV_STRUCT = (await loadFirstJson(finDataPaths('kfa_pecr/structure_v1.json')).catch(() => null)) || { by_corp: {}, groups: {} };
+    return GOV_STRUCT;
+};
+const GOV_KIND = {
+    circular: ['순환출자 있음', '계열사 셋 이상이 출자로 고리를 이룹니다 (A → B → C → A).'],
+    holding: ['지주회사 체계', '정점 회사가 지주회사(업종코드 64992·7151)이고, 출자 고리가 없습니다.'],
+    operating_holding: ['사실상 지주회사 (사업지주형)', '정점 사업회사가 계열사를 거의 모두 직접 보유하고, 계열사끼리 서로 출자하지 않습니다. 법상 지주회사(공정거래법: 자회사 주식가액이 자산총액의 50% 이상)로 신고된 회사는 아닙니다.'],
+    cross: ['지주회사 없음 · 계열사 간 출자', '출자 고리는 없지만 정점이 지주회사가 아닌 사업회사입니다.'],
+    unknown: ['구조를 판정할 연결이 부족합니다', ''],
+};
+
+const govStructHtml = (S, me) => {
+    const N = S.nodes || {};
+    const meKey = Object.keys(N).find((k) => N[k].corp_code === me);
+    const into = {}, outOf = {};
+    (S.edges || []).forEach((e) => { (into[e.to] ||= []).push(e); (outOf[e.from] ||= []).push(e); });
+    const nm = (k) => finEsc(N[k]?.name || k);
+    const tag = (k) => (N[k]?.kind === 'person' ? '' : N[k]?.kind === 'foundation' ? ' <small class="gov-tag">재단</small>'
+        : N[k]?.holding ? ' <small class="gov-tag">지주</small>' : N[k]?.listed ? ' <small class="gov-tag">상장</small>' : '');
+    const up = (k, depth, seen) => {
+        const own = (into[k] || []).slice().sort((a, b) => b.ratio - a.ratio);
+        if (!own.length) return '';
+        const cos = own.filter((e) => N[e.from]?.kind === 'company');
+        const others = own.filter((e) => N[e.from]?.kind !== 'company').slice(0, 4);
+        // 개인·재단 주주를 그 회사 바로 아래에 먼저, 그다음 법인 주주를 한 단계씩 위로
+        return `<ul class="gov-tree">${others.length ? `<li class="gov-persons">개인·재단: ${others.map((e) => `${nm(e.from)}${tag(e.from)} ${govPct(e.ratio)}`).join(' · ')}</li>` : ''}
+            ${cos.map((e) => `<li>↑ <b>${nm(e.from)}</b>${tag(e.from)} ${govPct(e.ratio)}
+                ${depth < 4 && !seen.has(e.from) ? up(e.from, depth + 1, new Set([...seen, e.from])) : ''}</li>`).join('')}</ul>`;
+    };
+    const down = (k) => (outOf[k] || []).filter((e) => N[e.to]?.kind === 'company').sort((a, b) => b.ratio - a.ratio);
+    const kids = meKey ? down(meKey) : [];
+    const [label, blurb] = GOV_KIND[S.kind] || GOV_KIND.unknown;
+    const cov = S.coverage || {};
+    return `<div class="gov-struct-head"><b class="gov-kind gov-kind-${finEsc(S.kind)}">${finEsc(label)}</b>
+            <span>${finEsc(S.name)} · ${finEsc(blurb)}</span></div>
+        ${S.apex ? `<p class="gov-apex">정점: <b>${finEsc(S.apex.name)}</b>${S.apex.holding ? ' (지주회사)' : ''} — 계열사 ${S.apex.reach}곳에 직·간접 출자${S.apex.direct != null ? ` (그중 ${S.apex.direct}곳 직접 보유)` : ''}
+            ${(S.apex_owners || []).length ? `<br><small>정점의 최대주주: ${S.apex_owners.slice(0, 5).map((o) => `${finEsc(o.name)} ${govPct(o.ratio)}`).join(' · ')}</small>` : ''}</p>` : ''}
+        ${(S.cycles || []).length ? `<p class="gov-cycle">${S.cycles.map((c) => `<b>${finEsc(c.kind)}</b>: ${(c.links || []).map((l) =>
+            `${finEsc(l.from)} → ${govPct(l.ratio)} → `).join('')}${finEsc(c.path?.[0] || '')}
+            ${(c.via_overseas || []).length ? `<br><small>해외 계열사(${c.via_overseas.map(finEsc).join(', ')})를 거칩니다 — 공정거래법의 순환출자 금지는 국내 계열회사에만 적용되지만,
+                상법상 서로 10%를 넘게 가진 회사 사이의 의결권 제한(상법 제369조 제3항)은 따로 다툼이 됩니다.</small>` : ''}
+            ${c.component > (c.path || []).length ? `<br><small>작은 지분으로 이 고리에 함께 묶이는 계열사 ${c.component - c.path.length}곳 더 있음</small>` : ''}`).join('<br>')}</p>` : ''}
+        <div class="gov-struct-cols">
+            <div><h4 class="gov-sub">위로 — 이 회사를 소유한 곳</h4>
+                ${meKey && into[meKey] ? up(meKey, 1, new Set([meKey])) : `<p class="fin-note">${meKey === S.apex?.key ? '이 회사가 집단의 정점입니다.' : '최대주주 표가 아직 반영되지 않았습니다.'}</p>`}</div>
+            <div><h4 class="gov-sub">아래로 — 이 회사가 소유한 계열사 ${kids.length}곳</h4>
+                ${kids.length ? `<ul class="gov-tree">${kids.slice(0, 25).map((e) => {
+                    const g = down(e.to);
+                    return `<li>↓ <b>${nm(e.to)}</b>${tag(e.to)} ${govPct(e.ratio)}${g.length ? ` <small>— 그 아래 ${g.length}곳: ${g.slice(0, 4).map((x) => `${nm(x.to)} ${govPct(x.ratio, 1)}`).join(', ')}${g.length > 4 ? ' …' : ''}</small>` : ''}</li>`;
+                }).join('')}${kids.length > 25 ? `<li><small>외 ${kids.length - 25}곳</small></li>` : ''}</ul>` : '<p class="fin-note">같은 집단 계열사에 대한 출자가 공시에 없습니다.</p>'}</div>
+        </div>
+        <p class="fin-note">출자 관계는 각 계열사 사업보고서의 최대주주 현황(보통주)과 종속·관계기업 지분율에서만 이었습니다.
+            계열사 ${cov.members}곳 중 공시 회사 ${cov.filers}곳, 그중 최대주주 표가 반영된 곳 ${cov.with_owners}곳 — 매일 새 공시로 채워집니다.
+            지분율은 회사가 공시한 기준일 값이며, 상호출자는 공정거래법상 금지 대상이라 보이면 표시합니다.</p>`;
+};
+
+const govStructFill = (out, snap) => {
+    const box = out.querySelector('[data-gov-structure]');
+    if (!box) return;
+    govStructLoad().then((D) => {
+        if (!box.isConnected) return;
+        const name = D.by_corp?.[snap.corp_code];
+        const S = name && D.groups?.[name];
+        box.innerHTML = S ? govStructHtml(S, snap.corp_code)
+            : '<p class="fin-note">기업집단 계열회사로 공시된 회사가 아니거나, 집단 관계도가 아직 만들어지지 않았습니다.</p>';
+    });
+};
+
+const govViewHtml = (snap) => {
+    const g = snap.governance;
+    if (!g) {
+        return `<div class="fin-empty"><p class="fin-empty-title">이 회사의 지분·이사 데이터가 아직 없습니다</p>
+            <p>다음 엔진 스냅샷 갱신 때 대량보유 보고·임원 현황·소집공고를 읽어 채웁니다.</p></div>`;
+    }
+    govSimDefaults(g, snap.corp_code || snap.entity);
+    return `<section class="pecr-section"><h3>지배구조 — 기업집단 출자 관계</h3><div data-gov-structure><p class="fin-loading">관계도를 불러오는 중…</p></div></section>
+        <section class="pecr-section"><h3>지분 — 5% 이상 주주 (대량보유 보고)</h3>${govHoldersHtml(g)}${govControlHtml(g)}</section>
+        <section class="pecr-section"><h3>이사회 — 임기·추천인</h3>${govBoardHtml(g)}</section>
+        <section class="pecr-section"><h3>경영권 표 대결 시뮬레이터</h3>
+            <p class="fin-note">블록은 공시로만 묶었습니다(5% 보고서가 서로를 특별관계자·공동보유자로 적은 경우). 우군 여부는 추정하지 않으니, 다르게 보려면 표결 칸에서 측을 바꾸거나 지분율을 고치세요.</p>
+            <div class="gov-sim-box">${govSimHtml(g)}</div></section>
+        <p class="fin-note">${finEsc(g.basis || '')}</p>`;
+};
+
+const govBind = (out, snap) => {
+    const g = snap?.governance;
+    if (!g) return;
+    govStructFill(out, snap);
+    const box = out.querySelector('.gov-sim-box');
+    if (!box) return;
+    const redrawResult = () => { const o = box.querySelector('.gov-sim-out'); if (o) o.innerHTML = govSimResult(g); };
+    const redrawAll = () => { box.innerHTML = govSimHtml(g); wire(); };
+    const wire = () => {
+        box.querySelectorAll('[data-gov-side]').forEach((el) => el.addEventListener('change', () => {
+            GOV_SIM.side[el.dataset.govSide] = el.value; redrawAll();
+        }));
+        box.querySelectorAll('[data-gov-ratio]').forEach((el) => el.addEventListener('change', () => {
+            const v = Number(el.value);
+            if (Number.isFinite(v)) GOV_SIM.ratio[el.dataset.govRatio] = Math.max(0, Math.min(100, v)) / 100;
+            redrawAll();
+        }));
+        box.querySelectorAll('[data-gov-k]').forEach((el) => el.addEventListener('input', () => {
+            const v = Number(el.value);
+            if (!Number.isFinite(v)) return;
+            GOV_SIM[el.dataset.govK] = el.dataset.govK === 'seats' ? Math.max(1, Math.min(20, Math.round(v))) : Math.max(0, Math.min(100, v));
+            redrawResult();
+        }));
+    };
+    wire();
+};

@@ -138,23 +138,27 @@ def fara_records(rows, kind, countries=None):
 def policy_refs(text, evidence):
     """Only explicit identifiers. A report year never supplies a missing Congress."""
     refs = []
+
+    def add(match, kind, target):
+        # The same identifier can appear more than once, with different context.
+        location = {**evidence, 'char_start': match.start(), 'char_end': match.end()}
+        refs.append({'reference_key': digest([kind, match.group(0), location]),
+                     'target_type': kind, 'target_id': target, 'raw_reference': match.group(0),
+                     'resolution_status': 'explicit_identifier' if target else 'ambiguous',
+                     'evidence': location})
+
     for m in re.finditer(r'\b(H\s*\.?\s*R\s*\.?|S\s*\.)(?:\s*)(\d+)\b', text or '', re.I):
         context = text[max(0, m.start()-100):m.end()+100]
         congresses = set(re.findall(r'\b(\d{3})(?:st|nd|rd|th)\s+Congress\b', context, re.I))
         congress = next(iter(congresses)) if len(congresses) == 1 else None
         typ = 'hr' if m.group(1).lower().startswith('h') else 's'
         target = f'{congress}-{typ}-{int(m.group(2))}' if congress else None
-        refs.append({'reference_key': digest([m.group(0), evidence]), 'target_type': 'bill',
-                     'target_id': target, 'raw_reference': m.group(0),
-                     'resolution_status': 'explicit_identifier' if target else 'ambiguous',
-                     'evidence': evidence})
+        add(m, 'bill', target)
     for pattern, kind in [(r'\b(?:P\.?\s*L\.?|Public Law)\s*(\d{3})[-–](\d+)\b', 'public_law'),
                           (r'\b(?:Executive Order|E\.?\s*O\.?)\s*(\d{4,5})\b', 'executive_order')]:
         for m in re.finditer(pattern, text or '', re.I):
             target = f'{m.group(1)}-public-{m.group(2)}' if kind == 'public_law' else m.group(1)
-            refs.append({'reference_key': digest([m.group(0), evidence]), 'target_type': kind,
-                         'target_id': target, 'raw_reference': m.group(0),
-                         'resolution_status': 'explicit_identifier', 'evidence': evidence})
+            add(m, kind, target)
     return refs
 
 
@@ -167,13 +171,16 @@ def lda_record(row):
         raise ValueError('Invalid LDA UUID')
     url = row.get('filing_document_url') or f'https://lda.gov/filings/public/filing/{uid}/print/'
     official_url(url, 'lda')
+    posted = source_date(row.get('dt_posted'))
+    # The API's legacy imports only identify institutions at filing level.
+    issue_level_agencies = posted is not None and posted > '2021-02-14'
     activities, refs = [], []
     for index, block in enumerate(row.get('lobbying_activities') or []):
         text = block.get('description') or ''
         evidence = {'json_path': f'$.lobbying_activities[{index}].description'}
         activities.append({'activity_id': f'lda:{uid}:{index}', 'grain': 'filing_issue_block',
                            'description': text, 'issue_code': block.get('general_issue_code'),
-                           'government_entities': block.get('government_entities') or [],
+                           'government_entities': (block.get('government_entities') or []) if issue_level_agencies else [],
                            'lobbyists': block.get('lobbyists') or [], 'topics': tags(text),
                            'evidence': evidence})
         refs.extend(policy_refs(text, evidence))
@@ -181,7 +188,7 @@ def lda_record(row):
     raw_country = row['client'].get('country')
     code = country_code(raw_country)
     return {'record_id': 'lda:' + uid, 'source': 'lda', 'kind': 'document', 'source_url': url,
-            'source_date': source_date(row.get('dt_posted')), 'registrant_id': str(row['registrant'].get('id', '')),
+            'source_date': posted, 'registrant_id': str(row['registrant'].get('id', '')),
             'registrant_name': row['registrant'].get('name'), 'client_name': row['client'].get('name'),
             'title': row.get('filing_type_display') or row['filing_type'],
             'country_raw': raw_country, 'country_codes': [code] if code else [], 'related_countries': [],

@@ -9,6 +9,32 @@ export const mediaCall = (board, raceId) => {
     return call;
 };
 
+export const publishedRaceOutcome = (board, raceId) => {
+    const race = board?.races?.[raceId];
+    if (race?.phase === 'certified_result' && race.result?.status === 'certified') {
+        return { ...race.result, party: normalizeParty(race.result.party), race_id: raceId };
+    }
+    return outcomeWithCertification(mediaCall(board, raceId));
+};
+
+export const outcomeWithCertification = (call) => call?.status === 'called' && call.certification?.source_url
+    ? { ...call, status: 'certified', source_url: call.certification.source_url, called_by: [] }
+    : call;
+
+export const publishedFederalSeats = (calls, office, seats) => {
+    if (calls?.schema !== 'usa_election_media_calls_v1' || calls.cycle !== 2026 || !Array.isArray(calls.calls)) return null;
+    const rows = new Map((calls.calls || []).map((row) => [row.race_id, row]));
+    const counts = { DEM: 0, GOP: 0, IND: 0, runoff: 0 };
+    for (const [id, row] of rows) {
+        if (id.split(':')[2] !== office) continue;
+        if (row.status === 'runoff') counts.runoff++;
+        const party = partyKey(row.party);
+        if (row.status === 'called' && row.winner && ['DEM', 'GOP', 'IND'].includes(party)) counts[party]++;
+    }
+    const pending = seats - Object.values(counts).reduce((a, b) => a + b, 0);
+    return pending >= 0 ? { ...counts, pending } : null;
+};
+
 export const ELECTION_OFFICES = [['governor', '주지사'], ['senate', '연방 상원'], ['house', '연방 하원']];
 const DAY = 86400000;
 export const FRESH_RATING_DAYS = 21;
@@ -167,8 +193,8 @@ export const electionOutlook = (country, office, rating, { state = null, board =
         const ballot = electionMatchup(raceState, race.race_id, pollRace, now);
         const signal = pollSignal(pollRace || { election_date: '2026-11-03' }, board, health, days, now);
         const party = partyKey(signal.party);
-        const call = signal.status === 'certified_result' ? null : mediaCall(board, race.race_id);
-        if (signal.status === 'certified_result' && ['DEM', 'GOP', 'IND'].includes(party)) { counts[party]++; certified++; }
+        const call = publishedRaceOutcome(board, race.race_id);
+        if (call?.status === 'certified' && ['DEM', 'GOP', 'IND'].includes(partyKey(call.party))) { counts[partyKey(call.party)]++; certified++; }
         else if (call?.status === 'called') { counts[partyKey(call.party)]++; called++; }
         else if (call?.status === 'runoff') { pending++; runoff++; }
         else if (signal.status === 'awaiting_certified_result') pending++;

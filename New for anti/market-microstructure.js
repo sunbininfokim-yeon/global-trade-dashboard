@@ -1939,7 +1939,6 @@ const msTwSection = (D) => {
     };
     const cards = (L && L.cards) || [];
     const mains = cards.filter((c) => c.main);
-    const others = cards.filter((c) => !c.main);
     const inp = (L && L.inputs && L.inputs.twii) || null;
     const head = L ? `${msDayLabel(L.target_date)} 대만장 · 미국 ${msDayLabel(L.us_source_date)} 마감 · 대만 ${msDayLabel(L.tw_source_date)} 종가 기준` : '';
     const rows = (H && H.rows) || [];
@@ -1949,7 +1948,18 @@ const msTwSection = (D) => {
         const o = x.opening || {}, c = x.closing || {};
         return o.n || c.n ? `${o.n ? `${Math.round((o.hit / o.n) * 100)}% <small>${o.hit}/${o.n}</small>` : '—'} · ${c.n ? `${Math.round((c.hit / c.n) * 100)}% <small>${c.hit}/${c.n}</small>` : '—'}` : '—';
     });
-    const order = ['twii', 'tsmc', 'mediatek', 'honhai'];
+    // Only the two published targets; the other engine outputs stay in the JSON.
+    const order = ['twii', 'tsmc'];
+    const settled = rows.filter((r) => r.p && r.actual && !r.actual.status);
+    const span = settled.length ? [settled[0].date, settled[settled.length - 1].date] : [];
+    const liveN = settled.filter((r) => r.kind === 'live').length;
+    const replayN = settled.length - liveN;
+    const both = (k, h) => ['live', 'replay'].reduce((a, kind) => {
+        const x = (((fs[kind] || {})[k]) || {})[h] || {};
+        return { n: a.n + (x.n || 0), hit: a.hit + (x.hit || 0) };
+    }, { n: 0, hit: 0 });
+    const cumCell = (x) => (x.n ? `<b>${Math.round((x.hit / x.n) * 100)}%</b> <small>${x.hit}/${x.n}</small>` : '—');
+    const cum = settled.length ? order.map((k) => [finEsc(names[k] || k), cumCell(both(k, 'opening')), cumCell(both(k, 'closing'))]) : [];
     const recent = rows.filter((r) => r.p).slice(-15).reverse();
     const pr = (r, k, h) => ((r.p || {})[k] || {})[h];
     const ac = (r, k, h) => (((r.actual || {})[k]) || {})[h];
@@ -1973,13 +1983,10 @@ const msTwSection = (D) => {
         ${L ? `<p class="fin-note">${finEsc(head)}</p>` : ''}
         <div class="ms-dir-grid">${mains.map(card).join('') || '<div class="ms-dir-empty">—</div>'}</div>
         ${inp ? `<p class="fin-note">입력 · 미국 반도체 ${finEsc(pctS(inp.sox))} · S&amp;P 500 ${finEsc(pctS(inp.spx))} · 엔비디아 ${finEsc(pctS(inp.nvda))} · TSMC ADR ${finEsc(pctS(inp.tsm))} · ADR 프리미엄 ${Number.isFinite(L.adr_premium) ? finEsc(pctS(L.adr_premium)) : '—'} (20일 평균 대비 ${finEsc(pctS(inp.adr_premium_dev))}) · 가권 전일 ${finEsc(pctS(inp.own_prev))}</p>` : ''}
-        ${others.length ? `
-        <details class="ms-details"><summary>참고 · 미디어텍·훙하이 (같은 입력, 종가 설명력은 약함)</summary>
-        ${msTable(['종목', '시가 상승 확률', '종가 상승 확률', '실제 시가', '실제 종가'], others.map((c) => [
-            `${finEsc(c.name_ko)} · ${finEsc(c.ticker)}`, msPct0(c.opening_up), msPct0(c.closing_up),
-            `<span class="${msSignCls(c.actual_open_return)}">${finEsc(pctS(c.actual_open_return))}</span>`,
-            `<span class="${msSignCls(c.actual_close_return)}">${finEsc(pctS(c.actual_close_return))}</span>`]))}
-        </details>` : ''}
+        ${cum.length ? `
+        <h3 class="fin-sub">누적 기록 · 모델 동결(${finEsc((H && H.trained_through) || '')}) 뒤 ${finEsc(msDayLabel(span[0]))}~${finEsc(msDayLabel(span[1]))}</h3>
+        ${msTable(['종목', '시가 방향 적중', '종가 방향 적중'], cum)}
+        <p class="fin-note">실시간 ${liveN}일 + 재생 ${replayN}일을 합친 값입니다(재생은 사전 예측 아님). 50% 기준, 보합 제외. 날짜별 기록은 아래 예측 vs 실제에 있습니다.</p>` : ''}
     </section>
     ${H ? `
     <section class="fin-block fin-block-wide">

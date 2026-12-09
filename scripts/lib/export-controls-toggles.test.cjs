@@ -10,16 +10,17 @@ const root = path.resolve(__dirname, '../..');
 const pub = (f) => JSON.parse(fs.readFileSync(path.join(root, 'New for anti/public/data', f)));
 const tariffs = pub('trade_policy/us_tariffs_v1.json');
 const sanc = pub('trade_policy/us_sanctions_v1.json');
+const scope = pub('export_controls/trade_scope.json');
 const manifest = pub('export_controls/manifest.json');
 const modules = manifest.modules.map((m) => pub(`export_controls/${m.file}`));
 const doc = { ...manifest, modules: manifest.modules.map((m, i) => ({ ...m, ...modules[i], controls: undefined })), controls: modules.flatMap((m) => m.controls) };
 const source = fs.readFileSync(path.join(root, 'New for anti/export-controls.js'), 'utf8');
 
-function harness({ sanctionsInput = sanc, docInput = doc } = {}) {
+function harness({ sanctionsInput = sanc, docInput = doc, tradeScopeInput = scope } = {}) {
     const window = {};
     const code = source.replace('    window.ExportControls = {', `
-    usTariffs = tariffs; sanctions = sanctionsInput; doc = docInput;
-    window.t = { ui, usToggleHtml, usTariffSectionHtml, usSanctionsOverviewHtml, renderCountryPanel, onPanelClick, renderPanel };
+    usTariffs = tariffs; sanctions = sanctionsInput; doc = docInput; tradeScope = tradeScopeInput;
+    window.t = { ui, usToggleHtml, usTariffSectionHtml, usSanctionsOverviewHtml, renderCountryPanel, onPanelClick, onPanelChange, renderPanel, commodityRegulationHtml };
     window.ExportControls = {`);
     class Element {
         constructor(attrs) { this.attrs = attrs; }
@@ -27,13 +28,103 @@ function harness({ sanctionsInput = sanc, docInput = doc } = {}) {
         getAttribute(a) { return this.attrs[a] ?? null; }
         matches() { return false; }
     }
-    vm.runInNewContext(code, { window, tariffs, sanctionsInput, docInput, console, Intl, URL, Element, CSS: { escape: (s) => s } });
+    vm.runInNewContext(code, { window, tariffs, sanctionsInput, docInput, tradeScopeInput, console, Intl, URL, Element, CSS: { escape: (s) => s } });
     const h = window.t;
     h.Element = Element;
-    h.ui.panel = { innerHTML: '', scrollTop: 0 };
+    h.ui.panel = { innerHTML: '', scrollTop: 0, querySelector() { return null; } };
     h.click = (attrs) => h.onPanelClick({ target: new Element(attrs) });
     return h;
 }
+
+test('trade scope filters by country and displays import evidence independently of exports', () => {
+    const h = harness();
+    h.click({ 'data-ec-tab': 'scope' });
+    assert.match(h.ui.panel.innerHTML, /주요 생산·공급국/);
+    h.click({ 'data-ec-scope-view': 'imports' });
+    h.onPanelChange({ target: { getAttribute: () => 'country', value: 'KOR' } });
+    assert.match(h.ui.panel.innerHTML, /408,700톤/);
+    assert.doesNotMatch(h.ui.panel.innerHTML, /세이프가드 TRQ/);
+    h.click({ 'data-ec-scope-view': 'processing' });
+    assert.match(h.ui.panel.innerHTML, /이 조건으로 정리한 항목이 없습니다/);
+    h.onPanelChange({ target: { getAttribute: () => 'country', value: 'AGO' } });
+    assert.match(h.ui.panel.innerHTML, /금속규소·폴리실리콘 수출을 허용/);
+    assert.match(h.ui.panel.innerHTML, /data-ec-iso="AGO" data-ec-cview="controls"/);
+});
+
+test('country panel opens production rules and filters RKAB by country and sector', () => {
+    const h = harness();
+    h.ui.iso = 'IDN';
+    h.renderPanel();
+    assert.match(h.ui.panel.innerHTML, /data-ec-scope-view="production" data-ec-scope-iso="IDN"/);
+    h.click({ 'data-ec-scope-view': 'production', 'data-ec-scope-iso': 'IDN' });
+    assert.match(h.ui.panel.innerHTML, /니켈 원광/);
+    assert.match(h.ui.panel.innerHTML, /2027년 전국 확정 승인량 미확인/);
+    assert.doesNotMatch(h.ui.panel.innerHTML, /<b>카자흐스탄 · 우라늄<\/b>/);
+    h.onPanelChange({ target: { getAttribute: () => 'category', value: 'energy' } });
+    assert.match(h.ui.panel.innerHTML, /인도네시아 · 석탄/);
+    assert.doesNotMatch(h.ui.panel.innerHTML, /니켈 원광/);
+    h.onPanelChange({ target: { getAttribute: () => 'country', value: 'IND' } });
+    assert.match(h.ui.panel.innerHTML, /인도 · 석탄·갈탄/);
+    assert.match(h.ui.panel.innerHTML, /정격 생산능력/);
+});
+
+test('production view is unavailable in older trade scope snapshots', () => {
+    const { production, ...legacy } = scope;
+    const h = harness({ tradeScopeInput: legacy });
+    h.click({ 'data-ec-tab': 'scope' });
+    assert.doesNotMatch(h.ui.panel.innerHTML, /data-ec-scope-view="production"/);
+    h.click({ 'data-ec-scope-view': 'production' });
+    assert.equal(h.ui.scopeView, 'markets');
+});
+
+test('commodity details link to processing and production using the same commodity ID', () => {
+    const h = harness();
+    h.click({ 'data-ec-commodity': 'copper' });
+    assert.match(h.ui.panel.innerHTML, /data-ec-scope-view="processing" data-ec-scope-commodity="copper"/);
+    assert.match(h.ui.panel.innerHTML, /data-ec-scope-view="production" data-ec-scope-commodity="copper"/);
+    h.click({ 'data-ec-scope-view': 'processing', 'data-ec-scope-commodity': 'copper' });
+    assert.match(h.ui.panel.innerHTML, /정련 구리 음극판.*HS ex 7403\.11\.00/);
+    assert.match(h.ui.panel.innerHTML, /Cu 99\.9% 이상/);
+    assert.doesNotMatch(h.ui.panel.innerHTML, /혼합수산화물 MHP/);
+    h.onPanelChange({ target: { getAttribute: () => 'commodity', value: 'nickel' } });
+    assert.match(h.ui.panel.innerHTML, /혼합수산화물 MHP/);
+    assert.doesNotMatch(h.ui.panel.innerHTML, /정련 구리 음극판/);
+});
+
+test('commodity sidebar keeps Indonesian export, processing and production measures distinct', () => {
+    const h = harness();
+    const bauxite = h.commodityRegulationHtml('bauxite', 'IDN');
+    assert.match(bauxite, /<summary>수출 통제/);
+    assert.match(bauxite, /<summary>광물 가공조건/);
+    assert.match(bauxite, /<summary>생산·채굴 규제/);
+    assert.match(bauxite, /RKAB/);
+    assert.match(bauxite, /알루미나/);
+    assert.doesNotMatch(bauxite, /data-ec-iso|가나/);
+
+    const aluminum = h.commodityRegulationHtml('aluminum', 'IDN');
+    assert.match(aluminum, /알루미나/);
+    assert.doesNotMatch(aluminum, /<summary>수출 통제|<summary>생산·채굴 규제/);
+    assert.match(h.commodityRegulationHtml('copper', 'IDN'), /Cu 99\.9% 이상/);
+    assert.match(h.commodityRegulationHtml('nickel', 'IDN'), /혼합수산화물 MHP/);
+});
+
+test('commodity import controls follow destination and the covered form', () => {
+    const h = harness();
+    const rice = h.commodityRegulationHtml('rice', 'KOR');
+    assert.match(rice, /<summary>수입 통제/);
+    assert.match(rice, /408,700톤/);
+    assert.doesNotMatch(rice, /532만 톤/);
+    assert.equal(h.commodityRegulationHtml('rice', 'CHL'), '');
+    assert.match(h.commodityRegulationHtml('oil', 'DEU'), /제3m조/);
+    assert.doesNotMatch(h.commodityRegulationHtml('oil', 'GBR'), /제3m조/);
+    assert.doesNotMatch(h.commodityRegulationHtml('oil', 'RUS'), /휘발유/);
+    assert.match(h.commodityRegulationHtml('light_oils', 'RUS'), /휘발유/);
+    assert.match(h.commodityRegulationHtml('thermal_coal', 'IDN'), /RKAB/);
+    assert.equal(h.commodityRegulationHtml('met_coal', 'IDN'), '');
+    assert.match(h.commodityRegulationHtml('met_coal', 'DEU'), /제3j조/);
+    assert.match(h.commodityRegulationHtml('uranium_ore', 'KAZ'), /29,697tU/);
+    assert.equal(h.commodityRegulationHtml('uranium_ore', 'USA'), '');
+});
 const buttons = (html, attr) => [...html.matchAll(new RegExp(`${attr}="([^"]+)"[^>]*>([^<]*(?:<span>[^<]*</span>)?)`, 'g'))].map((m) => [m[1], m[2].replace(/<[^>]+>/g, '').trim()]);
 
 test('US panel has three toggles in order: 관세 정책, 제재·제한, 수출통제·최근 공고', () => {

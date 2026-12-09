@@ -111,7 +111,7 @@ def build_panel(text: str, reference_text: str, today: date) -> dict:
         summary += f" 모형에서 가장 크게 움직인 요인은 {drivers_text}입니다."
     return {
         "id": PANEL_ID,
-        "label": "금리 변동 요인",
+        "label": "DKW 요인 분해",
         "type": "stack",
         "unit": "bp",
         "compare_ko": "직전 월말",
@@ -167,7 +167,10 @@ def main() -> None:
     prior = next((item for item in panels if item["id"] == PANEL_ID), None)
     if prior and panel["asof"] < prior["asof"]:
         raise ValueError("Federal Reserve CSV predates the published DKW panel")
-    if panel != prior:
+    ui = card.setdefault("ui", {})
+    opens_on_dkw = ui.get("first_panel") == PANEL_ID
+    ui["first_panel"] = PANEL_ID              # clicking the 10-year opens on the DKW breakdown
+    if panel != prior or not opens_on_dkw:
         card["panels"] = [item for item in panels if item["id"] != PANEL_ID] + [panel]
         updated = json.dumps(pack, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
         with NamedTemporaryFile(mode="w", encoding="utf-8", dir=args.pack.parent, delete=False) as temp:
