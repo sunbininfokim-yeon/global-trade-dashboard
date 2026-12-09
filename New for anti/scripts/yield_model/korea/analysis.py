@@ -148,6 +148,51 @@ def region_block(cfg):
     }
 
 
+def county_blocks(cfg, region=None):
+    """The region's top 5 시군 (korea/counties.py), each against its own trend.
+
+    A county has 31 labelled seasons (1996-) and no fitted model, so its
+    trend is a straight line in log yield and there is no weather-effect
+    column -- only how its own weather lined up with its own yield gap.
+    """
+    path = os.path.join(TRAINING, "counties", "index.json")
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as f:
+        listed = json.load(f).get(cfg.key) or []
+    region_gap = {s["year"]: s["gap_pct"] for s in (region or {}).get("seasons", [])}
+    out = []
+    for c in listed:
+        p = os.path.join(TRAINING, "counties", f"{c['code']}.csv")
+        if not os.path.exists(p):
+            continue
+        df = pd.read_csv(p).sort_values("year").reset_index(drop=True)
+        lab = df.dropna(subset=["yield_kg_ha"]).copy()
+        if len(lab) < MIN_SEASONS:
+            continue
+        coef = np.polyfit(lab.year, np.log(lab.yield_kg_ha), 1)
+        lab["trend_kg_ha"] = np.exp(np.polyval(coef, lab.year))
+        lab["gap_pct"] = (lab.yield_kg_ha / lab.trend_kg_ha - 1) * 100
+        drivers = _drivers(lab)
+        both = [(g, region_gap[int(y)]) for y, g in zip(lab.year, lab.gap_pct) if int(y) in region_gap]
+        with_region = (round(float(np.corrcoef(*zip(*both))[0, 1]), 2) if len(both) >= MIN_SEASONS else None)
+        last = lab.iloc[-1]
+        out.append({
+            "code": c["code"], "name": c["name"], "share_pct": c.get("share_pct"),
+            "production_t": c.get("production_t"), "point": [c.get("lat"), c.get("lon")],
+            "seasons_n": len(lab), "first_year": int(lab.year.min()),
+            "with_region_corr": with_region,
+            "latest": {"year": int(last.year), "yield_kg_10a": _kg10a(last.yield_kg_ha),
+                       "trend_kg_10a": _kg10a(last.trend_kg_ha), "gap_pct": round(float(last.gap_pct), 1),
+                       "standouts": _standouts(last, lab, drivers, 2)},
+            "drivers": drivers[:4],
+            "worst": [{"year": int(r.year), "gap_pct": round(float(r.gap_pct), 1),
+                       "standouts": _standouts(lab.loc[r.Index], lab, drivers, 2)}
+                      for r in lab.nsmallest(3, "gap_pct").itertuples()],
+        })
+    return out
+
+
 def national_block():
     try:
         n = kosis_rice.national()
@@ -168,12 +213,16 @@ def national_block():
 
 
 def build(oni=None):  # noqa: ARG001 - kept for the run_forecast call shape
-    regions = {}
+    regions, counties = {}, {}
     for cfg in ALL:
         b = region_block(cfg)
         if b:
             regions[cfg.key] = b
-    return {"unit": "kg/10a", "national": national_block(), "regions": regions,
+        cs = county_blocks(cfg, b)
+        if cs:
+            counties[cfg.key] = cs
+    return {"unit": "kg/10a", "national": national_block(), "regions": regions, "counties": counties,
+            "counties_source_ko": "통계청 시군별 논벼 생산량 (KOSIS DT_1ET0034, 1996년부터) · 권역별 최근 5년 생산량 상위 5개 시군",
             "method_ko": ("추세(연도별 로그 단수 곡선) 대비 몇 % 높았나/낮았나를 날씨 지표와 맞춰 본 것. "
                           "상관과 '1표준편차당 단수 %'는 1981년 이후 전 시즌, "
                           "날씨 효과는 학습된 리지 모델의 날씨 항.")}

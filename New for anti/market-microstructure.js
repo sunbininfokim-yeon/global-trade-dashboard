@@ -45,6 +45,10 @@ const MS_FILES = {
     krus: 'kr_us_semiconductor_v1.json',
     // 예측 vs 실제 for 한국 → 미국 (publish_kr_us_semiconductor.py, daily 16:10 KST).
     krush: 'kr_us_semiconductor_history_v1.json',
+    // 미국 반도체 → 삼성전자·SK하이닉스 (us_semis_to_kr.py, daily 07:30 KST).
+    ussk: 'us_semis_to_kr_v1.json',
+    // 한국·대만·일본 반도체 → 마이크론·샌디스크 (asia_semis_to_us_memory.py, daily 18:00 KST).
+    asus: 'asia_semis_to_us_memory_v1.json',
     // Forecast vs actual, one row per session (build_us_kr_direction_history.py).
     directionHistory: 'us_kr_direction_history.json',
     // BTC/ETH, 김치 프리미엄, stablecoins, perp OI/funding, Upbit turnover (scripts/crypto).
@@ -2024,6 +2028,77 @@ window.TwDirection = {
     html: (D) => msTwSection(D || {}),
 };
 
+// 예측 대상별 보기: the two cross-market engines (미국 → 삼성·하이닉스·코스피,
+// 아시아 → 마이크론·샌디스크) share one chip row; only the picked target's
+// forecast, validation table and recent forecast-vs-actual are drawn. The
+// pick is remembered per viewer (localStorage, best effort).
+let MS_XM_TARGET = null;
+const MS_XM_ORDER = ['kospi', 'samsung', 'hynix', 'mu', 'sndk'];
+const msXmStored = () => { try { return localStorage.getItem('ms_xm_target'); } catch (_) { return null; } };
+const msXmStore = (v) => { try { localStorage.setItem('ms_xm_target', v); } catch (_) { /* private mode */ } };
+
+// One line of right/wrong counts: walk-forward record of the best model
+// (replayed out of sample) and, separately, live issues since launch.
+const msXmHitLine = (best, live, label) => {
+    const pct = (h, n) => (n ? `${Math.round((h / n) * 100)}%` : '—');
+    if (!best || !best.n) return '';
+    const yrs = Object.entries(best.years || {}).sort();
+    const last = yrs[yrs.length - 1];
+    return `<div class="ms-xm-hit">
+        <span class="ms-xm-hit-k">${finEsc(label)}</span>
+        <span class="ms-xm-hit-v"><b>${pct(best.hit, best.n)}</b> <small>${msNum(best.hit)}/${msNum(best.n)}일 맞음</small></span>
+        ${last ? `<span class="ms-xm-hit-s">${finEsc(last[0])}년 ${pct(last[1][0], last[1][1])}</span>` : ''}
+        ${live && live.n ? `<span class="ms-xm-hit-s">실시간 ${live.hit}/${live.n}</span>` : ''}
+    </div>`;
+};
+
+const msXmarketSection = (D) => {
+    const U = D.ussk && D.ussk.schema_version === 'us-semis-to-kr-v1' ? D.ussk : null;
+    const A = D.asus && D.asus.schema_version === 'asia-semis-to-us-memory-v1' ? D.asus : null;
+    const eng = {};
+    if (U && U.validation) Object.keys(U.validation).forEach((k) => { eng[k] = { doc: U, v: U.validation[k].long || {}, dir: 'to_kr' }; });
+    if (A && A.validation) Object.keys(A.validation).forEach((k) => { eng[k] = { doc: A, v: A.validation[k] || {}, dir: 'to_us' }; });
+    const targets = MS_XM_ORDER.filter((k) => eng[k]);
+    if (!targets.length) return '';
+    const stored = msXmStored();
+    const t = targets.includes(MS_XM_TARGET) ? MS_XM_TARGET : targets.includes(stored) ? stored : targets[0];
+    const E = eng[t];
+    const N = { ...((U || {}).names_ko || {}), ...((A || {}).names_ko || {}) };
+    const toKr = E.dir === 'to_kr';
+    const pc = (x) => (Number.isFinite(x) ? `${Math.round(x * 100)}%` : '—');
+    const sg = (x) => (Number.isFinite(x) ? `${x >= 0 ? '+' : ''}${x.toFixed(2)}%` : '—');
+    const rows = (E.doc.rows || []).filter((r) => (r.p || {})[t]);
+    const last = rows[rows.length - 1];
+    const f = last && last.p[t];
+    const act = last && (last.actual || {})[t];
+    const fs = ((E.doc.forward_score || {})[t]) || {};
+    const probRow = (label, up, actual) => {
+        if (!Number.isFinite(up)) return '';
+        const dir = up >= 0.5 ? '상승' : '하락';
+        const ok = Number.isFinite(actual) && actual !== 0 && Math.round(up * 100) !== 50
+            ? ((up > 0.5) === (actual > 0) ? ' <span class="fin-up">✓ 맞음</span>' : ' <span class="fin-down">✗ 틀림</span>') : '';
+        return `<div class="ms-xm-prob">
+            <span class="ms-xm-prob-k">${finEsc(label)}</span>
+            <span class="ms-xm-prob-bar"><i class="up" style="width:${(up * 100).toFixed(0)}%"></i><i class="dn" style="width:${(100 - up * 100).toFixed(0)}%"></i></span>
+            <span class="ms-xm-prob-v"><b class="${up >= 0.5 ? 'fin-up' : 'fin-down'}">${dir}</b> 상승 ${pc(up)} · 하락 ${pc(1 - up)}${Number.isFinite(actual) ? ` · 실제 ${sg(actual)}${ok}` : ''}</span>
+        </div>`;
+    };
+    const chips = targets.map((k) => `<button class="mm-view-btn ${k === t ? 'on' : ''}" data-ms-xm="${k}">${finEsc(N[k] || k)}</button>`).join('');
+    const when = toKr ? '한국 장' : '미국 장';
+    return `
+    <section class="fin-block fin-block-wide">
+        <div class="ms-dir-section-head"><h2>예측 대상별 보기</h2><span class="ms-dir-badge is-muted">연구용 · 매매 신호 아님</span></div>
+        <div class="co-struct-toggle ms-xm-chips">${chips}</div>
+        <h3 class="fin-sub">${finEsc(N[t] || t)} · ${last ? `${finEsc(last.date)} ${when}` : `다음 ${when}`}</h3>
+        ${f ? `${probRow('시가 (전일 종가 대비)', f.opening_up, act && act.open_pct)}${probRow('종가 (전일 종가 대비)', f.closing_up, act && act.close_pct)}`
+            : `<p class="fin-note">${msMissing(toKr ? '첫 예측은 한국 개장 전(07:30 KST)에 나옵니다' : '첫 예측은 미국 개장 전(18:00 KST)에 나옵니다')}</p>`}
+        <h4 class="ms-sub-h">지금까지 얼마나 맞았나</h4>
+        ${msXmHitLine((E.v.opening || {}).best, fs.opening, '시가 방향')}
+        ${msXmHitLine((E.v.closing || {}).best, fs.closing, '종가 방향')}
+        <p class="fin-note">${finEsc((E.v.opening || {}).best ? `${(E.v.opening.best.years && Object.keys(E.v.opening.best.years)[0]) || ''}년부터` : '')} 분기마다 그 이전 자료로만 학습한 모델이 이후 날들을 맞힌 기록(정답 일수/전체 일수)이고, 「실시간」은 장이 열리기 전에 실제로 낸 예측의 결과입니다. 확률이 50% 이상이면 상승으로 봅니다. ${toKr ? '매일 07:30 KST' : '매일 18:00 KST'}에 갱신됩니다.</p>
+    </section>`;
+};
+
 // --- ③ US → KR 관찰 ----------------------------------------------------------
 const msUsKr = (D) => {
     const t = D.transmission || {};
@@ -2060,6 +2135,7 @@ const msUsKr = (D) => {
     <div class="ms-flow">${msFlowRow('🇰🇷 한국 장 마감', '15:30 KST', '🇺🇸 그날 밤 미국 장', '시가 방향 · 미국 개장 전 확정')}</div>
     ${msKrUsSection(D)}
     ${msDirectionHistorySection(D)}
+    ${msXmarketSection(D)}
     ${msKrUsHistorySection(D)}
     ${observed ? `
     <h2 class="ms-predict-h">참고 · 현재 관찰되는 연결 (시험 자료)</h2>
@@ -3860,6 +3936,7 @@ const renderMicrostructure = async (host) => {
             paint();
         });
         on('[data-ms-nps-view]', (b) => { MS_NPS_VIEW = b.dataset.msNpsView || 'path'; paint(); });
+        on('[data-ms-xm]', (b) => { MS_XM_TARGET = b.dataset.msXm; msXmStore(MS_XM_TARGET); paint(); });
         on('[data-ms-ticker]', (b) => { MS_TICKER = b.dataset.msTicker || null; MS_TAB = 'levels'; syncUrl(true); paint(); });
         on('[data-ms-credit]', () => { MS_CREDIT_ON = !MS_CREDIT_ON; paint(); });
         on('[data-ms-hold]', () => { MS_HOLD_ON = !MS_HOLD_ON; paint(); });

@@ -32,6 +32,9 @@ HOLDING_KSIC = re.compile(r"^(64992|7151)")
 # 포스코홀딩스·동국홀딩스 file under their old 사업 업종코드; the name is how a 지주회사 announces itself
 HOLDING_NAME = re.compile(r"홀딩스|지주|holdings", re.I)
 FOUNDATION = re.compile(r"재단|학원|법인|장학|복지회")
+# 우호지분으로 보는 계약: 공시된 의결권·경영 공조. 담보·질권·교환사채·처분위임은 돈 거래라 빼다
+ALLY_CONTRACT = re.compile(r"의결권|공동보유|공동행사|투자합의|경영협력|주주간")
+SHOW_TOP = 24
 
 
 def key(name: str) -> str:
@@ -49,7 +52,7 @@ def _rows(block) -> list[dict]:
     return block or []
 
 
-def structure(group: dict, snaps: dict[str, dict]) -> dict:
+def structure(group: dict, snaps: dict[str, dict], assets_by_name: dict[str, float] | None = None) -> dict:
     """group: one entry of groups.json; snaps: corp_code -> engine snapshot for the
     group's filers that have one."""
     members = {key(m["name"]): m for m in group.get("members") or [] if m.get("name")}
@@ -150,6 +153,69 @@ def structure(group: dict, snaps: dict[str, dict]) -> dict:
                     continue
                 # the investee's own 최대주주 table (보통주, filed by it) wins over the investor's note
                 edges.setdefault((me, ik), {"ratio": r["ownership"], "source": label})
+
+    # 규모 (자산총계): 회사 자신의 공시 > 모회사 주석의 종속·관계기업 요약재무 > 감사보고서(affiliates.json)
+    for k, v in (assets_by_name or {}).items():
+        mk = resolve(key(k), k)
+        if mk in nodes and v:
+            nodes[mk].setdefault("assets", v)
+    for corp, snap in snaps.items():
+        me = key(snap.get("entity") or "")
+        ta = (snap.get("governance") or {}).get("total_assets")
+        if me in nodes and ta:
+            nodes[me]["assets"] = ta
+        for block in (snap.get("subsidiaries"), snap.get("associates")):
+            for r in _rows(block):
+                ik = resolve(key(r.get("name") or ""), r.get("name") or "")
+                if ik in nodes and r.get("assets") and not nodes[ik].get("corp_code"):
+                    nodes[ik]["assets"] = max(nodes[ik].get("assets") or 0, r["assets"])
+    # 주주 세 갈래: 지배(최대주주·특수관계인 = 위 edges) / 우호(공시된 공동보유·의결권 합의) / 그 밖의 대주주
+    for corp, snap in snaps.items():
+        me = key(snap.get("entity") or "")
+        if me not in nodes:
+            continue
+        g = snap.get("governance") or {}
+        inside = {key(m["name"]) for m in (g.get("control") or {}).get("members") or []} | set(members) | {me}
+        friendly, other = {}, {}
+        # 우호는 지배 측이 낸 보고서에서만: 외부 펀드끼리의 공동보유(LG생활건강의 Silchester 펀드들)는 우호가 아니다
+        ctrl_basis = " ".join((b.get("basis") or "") + " " + (b.get("label") or "") for b in g.get("blocs") or [] if b.get("control"))
+        for h in g.get("major_holders") or []:
+            rk = key(h.get("reporter") or "")
+            if not (rk in inside or (h.get("reporter") and h["reporter"] in ctrl_basis)):
+                continue
+            related = {key(x["name"]): x for x in h.get("related") or []}
+            for x in related.values():
+                if x.get("joint") and key(x["name"]) not in inside and (x.get("ratio") or 0) > 0:
+                    friendly[key(x["name"])] = {"name": x["name"], "ratio": x["ratio"],
+                                                "basis": f"{h.get('reporter')}의 대량보유 보고 공동보유자 ({h.get('date')})"}
+            for c in h.get("contracts") or []:
+                if not ALLY_CONTRACT.search(c.get("type") or ""):
+                    continue
+                for cp in re.split(r"[,·]", c.get("counterparty") or ""):
+                    ck = key(cp)
+                    if len(ck) < 2 or ck in inside or ck in friendly or re.search(r"특수관계인|특별관계인|공동보유자|^\s*\(?주\d|\d+\s*인|외\s*\d", cp):
+                        continue
+                    x = related.get(ck) or {}
+                    if re.search(r"본인|친족|임원|계열|특수관계|최대주주|배우자|자녀", x.get("relation") or ""):
+                        continue                      # 장형진 '계열회사 임원': the reporter's own side, i.e. 지배
+                        continue
+                    friendly[ck] = {"name": cp.strip(), "ratio": x.get("ratio"),
+                                    "basis": f"{c.get('type')} ({h.get('reporter')}, {h.get('date')})"}
+        for b in g.get("blocs") or []:
+            if b.get("control") or b.get("dispersed") or key(b.get("label") or "") in friendly \
+                    or resolve(key(b.get("label") or ""), b.get("label") or "") in inside:   # 엘지씨엔에스의 'LG' = 그룹 지주
+                continue
+            other[key(b["label"])] = {"name": b["label"], "ratio": b.get("ratio"), "side": b.get("side"),
+                                      "basis": b.get("basis")}
+        for x in (g.get("five_pct") or {}).get("holders") or []:
+            xk = key(x["name"])
+            if xk in inside or xk in friendly or xk in other or any(xk in key(o["name"]) for o in other.values()):
+                continue
+            other[xk] = {"name": x["name"], "ratio": x["ratio"], "side": "esop" if x.get("kind") == "esop" else "neutral",
+                         "basis": f"사업보고서 5% 이상 주주 ({(g.get('five_pct') or {}).get('as_of')})"}
+        if friendly or other:
+            nodes[me]["holders"] = {"friendly": sorted(friendly.values(), key=lambda x: -(x["ratio"] or 0))[:6],
+                                    "other": sorted(other.values(), key=lambda x: -(x["ratio"] or 0))[:6]}
 
     company = {k for k, n in nodes.items() if n["kind"] == "company"}
     adj: dict[str, list[str]] = {}
@@ -254,6 +320,20 @@ def structure(group: dict, snaps: dict[str, dict]) -> dict:
         kind = "unknown"
     apex_owners = sorted(({"name": nodes[a]["name"], "kind": nodes[a]["kind"], "ratio": e["ratio"], "relation": e.get("relation")}
                           for (a, b), e in edges.items() if b == apex), key=lambda x: -x["ratio"])[:8] if apex else []
+    # 관계도에 그릴 회사: 상장 여부가 아니라 규모. 자산 상위 SHOW_TOP곳 + 정점 + 고리에 든 회사,
+    # 그리고 그 회사들까지 이어지는 출자 사슬(가장 큰 지분으로 한 단계씩 위로)
+    sized = sorted((k for k in company if nodes[k].get("assets")), key=lambda k: -nodes[k]["assets"])
+    show = set(sized[:SHOW_TOP]) | ({apex} if apex else set()) | {k for c in sccs for k in c}
+    parents = {}
+    for (a, b), e in edges.items():
+        if a in company and b in company and e["ratio"] > (parents.get(b, (None, -1))[1]):
+            parents[b] = (a, e["ratio"])
+    for k in list(show):
+        seen = {k}
+        while k in parents and parents[k][0] not in seen:
+            k = parents[k][0]; seen.add(k); show.add(k)
+    for k in show:
+        nodes[k]["show"] = True
     used = {k for ab in edges for k in ab} | ({apex} if apex else set())
     return {
         "name": group.get("name"), "kind": kind,

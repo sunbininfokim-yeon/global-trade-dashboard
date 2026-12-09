@@ -1,6 +1,6 @@
 {
   "schema_version": "official-reports-v1",
-  "generated_at": "2026-12-09T01:53:25.631237+00:00",
+  "generated_at": "2026-12-09T17:58:27.670312+00:00",
   "model": {
     "name": "official_reports_learnable_v1",
     "description": "Official sources only (US/JP/CN/EU/UK public RSS·HTML). Domains: economy/finance/diplomacy/security/agriculture. Series catalog + label_history for collaborative learning. No Dropbox.",
@@ -17,8 +17,8 @@
   "stats": {
     "sources_ok": 9,
     "sources_failed": 1,
-    "raw_items": 159,
-    "scored": 159,
+    "raw_items": 160,
+    "scored": 160,
     "selected": 40,
     "indicators": 15
   },
@@ -47,7 +47,7 @@
     {
       "source_id": "us_eia",
       "ok": true,
-      "count": 17,
+      "count": 18,
       "error": null,
       "mode": "live"
     },
@@ -791,6 +791,41 @@
       "site_slot": null
     },
     {
+      "id": "39f95b651284a267",
+      "published_at": "2026-12-09T15:00:00+00:00",
+      "source": {
+        "id": "uk_boe_news",
+        "name": "Bank of England",
+        "region": "gbr",
+        "slant": null
+      },
+      "url": "https://www.bankofengland.co.uk/news/2026/december/first-meeting-of-the-systemic-resilience-council",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "First meeting of the Systemic Resilience Council",
+        "original_lang": "en",
+        "ko": "[GBR·안보] First meeting of the Systemic Resilience Council"
+      },
+      "summary": "The Systemic Resilience Council brings together authorities and industry leaders to strengthen the cyber and operational resilience of the UK financial system.",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,finance,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
       "id": "abf798de1c806f41",
       "published_at": "2026-11-19T08:00:00+00:00",
       "source": {
@@ -1660,43 +1695,20 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": null
-    },
+    }
+  ],
+  "pending_review": [
     {
-      "id": "10d00ea699f8e321",
-      "published_at": "2026-10-22T20:00:00+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
+      "title": "Regulators unveil plans to simplify Senior Manager and Certification Regime",
       "url": "https://www.bankofengland.co.uk/news/2026/october/regulators-unveil-plans-to-simplify-senior-manager-and-certification-regime",
-      "category": "official_report",
-      "commodities": [],
+      "country": "GBR",
       "domains": [
         "economy",
         "finance"
       ],
-      "series_id": null,
-      "title": {
-        "original": "Regulators unveil plans to simplify Senior Manager and Certification Regime",
-        "original_lang": "en",
-        "ko": "[GBR·경제] Regulators unveil plans to simplify Senior Manager and Certification Regime"
-      },
-      "summary": "The number of financial services roles required to face enhanced checks from regulators will fall significantly under proposals that will support growth.",
-      "scores": {
-        "significance": 2.024,
-        "final": 2.024
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    }
-  ],
-  "pending_review": [
+      "significance": 2.024,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
     {
       "title": "David Roberts CV and questionnaire for the Treasury Select Committee",
       "url": "https://www.bankofengland.co.uk/news/2026/october/david-roberts-tsc-reappointment",
@@ -1777,17 +1789,6 @@
     {
       "title": "Minutes of the London FXJSC Legal Sub Committee Meeting – 16 June 2026",
       "url": "https://www.bankofengland.co.uk/minutes/2026/june/fxjsc-legal-sub-committee-meeting-16-june-26",
-      "country": "GBR",
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "significance": 1.978,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Minutes of the London FXJSC Operations Sub-Committee Meeting – 16 June 2026",
-      "url": "https://www.bankofengland.co.uk/minutes/2026/june/fxjsc-operations-sub-committee-meeting-16-june-2026",
       "country": "GBR",
       "domains": [
         "economy",
@@ -2334,6 +2335,41 @@
       "site_slot": null
     },
     {
+      "id": "39f95b651284a267",
+      "published_at": "2026-12-09T15:00:00+00:00",
+      "source": {
+        "id": "uk_boe_news",
+        "name": "Bank of England",
+        "region": "gbr",
+        "slant": null
+      },
+      "url": "https://www.bankofengland.co.uk/news/2026/december/first-meeting-of-the-systemic-resilience-council",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "First meeting of the Systemic Resilience Council",
+        "original_lang": "en",
+        "ko": "[GBR·안보] First meeting of the Systemic Resilience Council"
+      },
+      "summary": "The Systemic Resilience Council brings together authorities and industry leaders to strengthen the cyber and operational resilience of the UK financial system.",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,finance,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
       "id": "abf798de1c806f41",
       "published_at": "2026-11-19T08:00:00+00:00",
       "source": {
@@ -3193,40 +3229,6 @@
         "ko": "[GBR·금융] Remit for the Monetary Policy Committee - October 2026"
       },
       "summary": "Letter from the Chancellor to the Governor",
-      "scores": {
-        "significance": 2.024,
-        "final": 2.024
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "10d00ea699f8e321",
-      "published_at": "2026-10-22T20:00:00+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
-      "url": "https://www.bankofengland.co.uk/news/2026/october/regulators-unveil-plans-to-simplify-senior-manager-and-certification-regime",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Regulators unveil plans to simplify Senior Manager and Certification Regime",
-        "original_lang": "en",
-        "ko": "[GBR·경제] Regulators unveil plans to simplify Senior Manager and Certification Regime"
-      },
-      "summary": "The number of financial services roles required to face enhanced checks from regulators will fall significantly under proposals that will support growth.",
       "scores": {
         "significance": 2.024,
         "final": 2.024

@@ -246,7 +246,8 @@ def horizon_days(src: Optional[Dict[str, Any]]) -> int:
     keep = int((src or {}).get("retention_days") or 0)
     if keep > 0:
         return keep
-    return max(CARRY_OVER_DAYS, int(((src or {}).get("html") or {}).get("max_age_days") or 0))
+    return max(CARRY_OVER_DAYS, int(((src or {}).get("html") or {}).get("max_age_days") or 0),
+               int((src or {}).get("max_age_days") or 0))
 
 
 def news_time(published: Optional[str], precision: Optional[str], first_seen: Optional[str],
@@ -318,6 +319,10 @@ def previous_raws(
             # export-controls board through this path).
             board=_board_for(src, (item.get("title") or {}).get("original") or ""),
         )
+        if src.get("kind") == "standing_pages":
+            # Keep the windows the page config gave it; its text is a cover page.
+            r.fixed_commodities = list(item.get("commodities") or [])
+            r.fixed_country = (item.get("countries") or [None])[0] if item.get("scope") == "country" else None
         if r.url and r.title:
             out.setdefault(src["id"], []).append(r)
     return out
@@ -605,6 +610,13 @@ def build_commodity_reports(
         if r.scope_hint == "global" and tagged.country_source == "source_default":
             tagged.countries, tagged.scope, tagged.country_source = [], "global", "none"
         apply_series_commodity_fallback(tagged, scorer, r.title, r.summary)
+        # A standing report page (WASDE, a GIEWS country brief) is filed where
+        # its page config says, not where its text happens to point.
+        if r.fixed_commodities:
+            tagged.commodities = [c for c in r.fixed_commodities if c in commodity_tagger.patterns]
+            tagged.countries = [r.fixed_country] if r.fixed_country else []
+            tagged.scope = "country" if r.fixed_country else "global"
+            tagged.country_source = "source_page" if r.fixed_country else "none"
         # A narrow publisher's off-topic piece loses its tags here and is then
         # dropped like any untagged item.
         if r.commodity_scope:

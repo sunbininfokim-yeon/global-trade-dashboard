@@ -80,6 +80,12 @@ class RawReport:
     publisher_url: Optional[str] = None
     src_ref: Optional[str] = None
     also: int = 0   # carried from the last build: other outlets already folded into this row
+    # Standing report pages (kind "standing_pages"): the page config, not the
+    # text, says which windows the issue belongs on. A WASDE cover page names
+    # no crop in words the tagger can read, and a GIEWS country brief names
+    # every crop the country grows. Empty means "tag from the text" as usual.
+    fixed_commodities: List[str] = field(default_factory=list)
+    fixed_country: Optional[str] = None
 
 
 def strip_html(doc: str) -> str:
@@ -754,6 +760,172 @@ def fetch_fas_gain_pages(
             + (f"; {len(errors)} failed" if errors else "")}
 
 
+# --------------------------------------------------------------------------
+# Standing report pages
+#
+# Many of the reports a commodity desk actually reads are not in any feed:
+# USDA FAS's "World Markets and Trade" circulars sit at one fixed PDF address
+# that is overwritten every month, ERS's market outlooks are a topic page
+# stamped "Updated: 11/16/2026", FAO GIEWS keeps one brief per country with a
+# "Reference Date", the World Bank's Pink Sheet is a link on a landing page.
+# Each page is read for the date of the issue it currently carries, and that
+# issue becomes one report. The issue date goes into the link (#issue-...), so
+# next month's issue is a new report and this month's stays in the archive.
+#
+# Added 2026-12-09: USDA FAS GAIN (fas.usda.gov) has answered 403 to every
+# Actions run since 2026-11-28, which emptied the country windows of rice and
+# others; these pages are on other hosts and answer an honest User-Agent.
+# --------------------------------------------------------------------------
+
+_MONTHS = ("January February March April May June July August September "
+           "October November December").split()
+_MONTH_RE = re.compile(r"\b(" + "|".join(_MONTHS) + r")\s+(20\d\d)\b")
+
+
+def fetch_with_headers(url: str, *, user_agent: str, timeout: float = 40.0,
+                       limit: int = 15_000_000) -> tuple:
+    req = urllib.request.Request(url, headers={
+        "User-Agent": user_agent,
+        "Accept": "text/html,application/pdf,*/*",
+        "Accept-Language": "en",
+    })
+    with urllib.request.urlopen(req, timeout=timeout, context=ssl.create_default_context()) as resp:
+        return resp.read(limit), {k.lower(): v for k, v in resp.headers.items()}
+
+
+def _decode(raw: bytes) -> str:
+    for enc in ("utf-8", "cp1252"):
+        try:
+            return raw.decode(enc)
+        except UnicodeDecodeError:
+            continue
+    return raw.decode("utf-8", errors="replace")
+
+
+def _release_list_date(text: str, spec: Dict[str, Any], now: datetime) -> Optional[datetime]:
+    """The latest date not after `now` in a published release calendar
+    ("Monthly release dates for 2026: 2 January, 6 February, ...")."""
+    m = re.search(spec["release_list_re"], text)
+    if not m:
+        return None
+    year = int(m.group(1))
+    best = None
+    for d, mon in re.findall(r"(\d{1,2})\s+(" + "|".join(_MONTHS) + r")", m.group(2)):
+        dt = datetime(year, _MONTHS.index(mon) + 1, int(d), tzinfo=timezone.utc)
+        if dt <= now and (best is None or dt > best):
+            best = dt
+    return best
+
+
+def standing_issue_date(spec: Any, *, text: str, link: Optional[str], headers: Dict[str, str],
+                        now: datetime) -> tuple:
+    """(datetime, precision) of the issue a page carries, or (None, None)."""
+    spec = spec or "last_modified"
+    if spec == "last_modified":
+        raw = headers.get("last-modified")
+        if not raw:
+            return None, None
+        try:
+            return email.utils.parsedate_to_datetime(raw).astimezone(timezone.utc), "day"
+        except (TypeError, ValueError, IndexError):
+            return None, None
+    if spec == "text_month":
+        m = _MONTH_RE.search(text)
+        if not m:
+            return None, None
+        return datetime(int(m.group(2)), _MONTHS.index(m.group(1)) + 1, 1, tzinfo=timezone.utc), "month"
+    if isinstance(spec, dict) and spec.get("release_list_re"):
+        dt = _release_list_date(text, spec, now)
+        return (dt, "day") if dt else (None, None)
+    if isinstance(spec, dict) and spec.get("re"):
+        hay = link if spec.get("from") == "link" else text
+        m = re.search(spec["re"], hay or "")
+        if not m:
+            return None, None
+        try:
+            dt = datetime.strptime(" ".join(g for g in m.groups() if g), spec["fmt"])
+        except ValueError:
+            return None, None
+        return dt.replace(tzinfo=timezone.utc), spec.get("precision", "day")
+    return None, None
+
+
+def standing_page_item(page: Dict[str, Any], source: Dict[str, Any], body: bytes,
+                       headers: Dict[str, str], *, now: datetime,
+                       extract_pdf=pdf_text) -> Optional[RawReport]:
+    """The issue a standing page currently carries, as one report."""
+    is_pdf = body[:5] == b"%PDF-"
+    html = "" if is_pdf else _decode(body)
+    text = _WS_RE.sub(" ", extract_pdf(body, max_pages=1)) if is_pdf else strip_html(html)
+    if not text:
+        return None
+    link = None
+    if page.get("link_re"):
+        m = re.search(page["link_re"], html)
+        if not m:
+            return None  # the page no longer links the report: a layout change, not an issue
+        link = urljoin(page["url"], unescape(m.group(0)))
+    dt, precision = standing_issue_date(page.get("date"), text=text, link=link, headers=headers, now=now)
+    if dt is None:
+        return None
+    if (now - dt).days > int(page.get("max_age_days") or source.get("max_age_days") or 400):
+        return None  # a page nobody has updated in over a year is not this season's report
+    issue = dt.strftime("%Y-%m" if precision == "month" else "%Y-%m-%d")
+    url = link or page.get("item_url") or page["url"]
+    if not link:
+        url = f"{url}#issue-{issue}"
+    summary = ""
+    after = page.get("summary_after")
+    if after:
+        m = re.search(after, text)
+        if m:
+            summary = text[m.end():]
+    elif is_pdf:
+        m = _MONTH_RE.search(text)
+        summary = text[m.end():] if m else ""
+    if page.get("summary_until"):
+        summary = re.split(page["summary_until"], summary, maxsplit=1)[0]
+    item = _raw_from(
+        source,
+        title=f"{page['title']} ({dt:%B %Y})",
+        url=url,
+        summary=clip(summary.strip()),
+        published_at=dt.isoformat(),
+    )
+    item.date_precision = precision
+    item.fixed_commodities = list(page.get("commodities") or [])
+    item.fixed_country = page.get("country") or None
+    return item
+
+
+def fetch_standing_pages(source: Dict[str, Any], *, fetch, now: Optional[datetime] = None,
+                         pause=None, extract_pdf=None) -> Dict[str, Any]:
+    """`fetch(url) -> (bytes, headers)` is injected so tests run offline."""
+    now = now or datetime.now(timezone.utc)
+    pause = pause or (lambda: None)
+    items: List[RawReport] = []
+    errors: List[str] = []
+    pages = source.get("pages") or []
+    for n, page in enumerate(pages):
+        if n:
+            pause()
+        try:
+            body, headers = fetch(page["url"])
+        except Exception as exc:  # noqa: BLE001 -- one dead page must not sink the rest
+            errors.append(f"{page['url']}: {type(exc).__name__}")
+            continue
+        item = standing_page_item(page, source, body, headers, now=now,
+                                  extract_pdf=extract_pdf or pdf_text)
+        if item is None:
+            errors.append(f"{page['url']}: no dated issue")
+            continue
+        items.append(item)
+    if not items and errors:
+        return {"ok": False, "items": [], "error": "; ".join(errors[:3])}
+    return {"ok": True, "items": items, "error": None,
+            **({"note": f"{len(items)} of {len(pages)} pages; " + "; ".join(errors[:4])} if errors else {})}
+
+
 def fetch_source(
     source: Dict[str, Any], *, user_agent: str, timeout: float, max_items: int,
     known: Optional[List[RawReport]] = None,
@@ -768,6 +940,14 @@ def fetch_source(
             max_items=max_items,
             known=known,
             pause=lambda: time.sleep(delay),
+        )
+        return {"source_id": sid, "ok": res["ok"], "items": res["items"],
+                "count": len(res["items"]), "error": res["error"], "note": res.get("note")}
+    if source.get("kind") == "standing_pages":
+        res = fetch_standing_pages(
+            source,
+            fetch=lambda u: fetch_with_headers(u, user_agent=user_agent, timeout=timeout + 20),
+            pause=lambda: time.sleep(float(source.get("delay_sec", 1.0))),
         )
         return {"source_id": sid, "ok": res["ok"], "items": res["items"],
                 "count": len(res["items"]), "error": res["error"], "note": res.get("note")}

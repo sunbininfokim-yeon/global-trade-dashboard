@@ -39,6 +39,61 @@ const govHoldersHtml = (g) => {
             지분율은 보고자와 특별관계자를 합친 것이며, 보고일 이후 변동은 다음 보고 전까지 반영되지 않습니다. 보유목적에 마우스를 올리면 뜻이 나옵니다.</p>`;
 };
 
+// ---------------------------------------------------------------- 주주 구성 원그래프
+// 세 조각: 5% 이상 주주(보고자·특별관계자) / 기관(연기금·국책은행·운용사 -- 표결 중립) / 소액주주.
+// 자사주는 의결권이 없어 0.5%를 넘으면 회색 조각으로 따로. 계열회사는 이름이 '보험'이어도 기관이 아니다.
+const GOV_PIE_INK = { big: '#e8b86d', inst: '#7aa2f7', retail: '#6fcf97', treasury: '#5b6474' };
+const govPieModel = (g) => {
+    const seen = new Set(), big = [], inst = [];
+    const put = (name, ratio, rel) => {
+        const n = String(name || '').replace(/\s+/g, '').replace(/외\d*(인|명)?$/, '').replace(/㈜|\(주\)|주식회사/g, '');
+        if (!n || !(ratio > 0) || seen.has(n) || /우리사주|^합계|^계$/.test(n)) return;
+        seen.add(n);
+        (govIsInst(name) && !/계열/.test(rel || '') ? inst : big).push({ name, ratio });
+    };
+    (g.major_holders || []).forEach((h) => {
+        const rel = (h.related || []).filter((x) => (x.ratio || 0) > 0);
+        if (rel.length) {
+            rel.forEach((x) => put(x.name, x.ratio, x.relation));
+            const rest = (h.ratio || 0) - rel.reduce((a, x) => a + x.ratio, 0);
+            if (rest > 0.001) put(`${h.reporter} 외`, rest);
+        } else put(h.reporter, h.ratio);
+    });
+    (g.five_pct?.holders || []).forEach((x) => put(x.name, x.ratio, x.relation));
+    const vs = g.voting_shares, ts = g.treasury_shares;
+    const tr = Number.isFinite(vs) && Number.isFinite(ts) && vs + ts > 0 ? ts / (vs + ts) : (g.treasury_ratio || 0);
+    const sum = (a) => a.reduce((t, x) => t + x.ratio, 0);
+    const B = sum(big), I = sum(inst), T = tr > 0.005 ? tr : 0;
+    return { big, inst, B, I, T, R: Math.max(0, 1 - B - I - T) };
+};
+const govPieSvg = (slices, size = 150) => {
+    const r = size / 2 - 4, c = size / 2;
+    let a0 = -Math.PI / 2;
+    const arcs = slices.filter((x) => x.v > 0.0005).map((x) => {
+        const a1 = a0 + Math.min(x.v, 0.99999) * 2 * Math.PI;
+        const p = (a) => `${(c + r * Math.cos(a)).toFixed(2)},${(c + r * Math.sin(a)).toFixed(2)}`;
+        const d = `M${c},${c} L${p(a0)} A${r},${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${p(a1)} Z`;
+        a0 = a1;
+        return `<path d="${d}" fill="${x.ink}"><title>${finEsc(x.label)} ${govPct(x.v, 1)}</title></path>`;
+    });
+    return `<svg class="gov-pie" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">${arcs.join('')}</svg>`;
+};
+const govPieHtml = (g, title = '주주 구성') => {
+    const m = govPieModel(g);
+    if (!(m.B + m.I > 0)) return '';
+    const who = (a) => a.slice().sort((x, y) => y.ratio - x.ratio).slice(0, 6).map((x) => `${finEsc(x.name)} ${govPct(x.ratio, 1)}`).join(', ');
+    const sl = [
+        { k: 'big', label: '5% 이상 주주', v: m.B, who: who(m.big) },
+        { k: 'inst', label: '기관 (연기금·국책은행·운용사)', v: m.I, who: who(m.inst) },
+        { k: 'retail', label: '소액주주 (개미)', v: m.R, who: '5% 보고에 없는 나머지 전부' },
+        { k: 'treasury', label: '자기주식 (의결권 없음)', v: m.T, who: '' },
+    ].filter((x) => x.v > 0).map((x) => ({ ...x, ink: GOV_PIE_INK[x.k] }));
+    return `<div class="gov-pie-box"><div><h4 class="gov-sub">${finEsc(title)}</h4>${govPieSvg(sl)}</div>
+        <ul class="gov-pie-legend">${sl.map((x) => `<li><i style="background:${x.ink}"></i><b>${x.label}</b> ${govPct(x.v, 1)}${x.who ? `<br><small>${x.who}</small>` : ''}</li>`).join('')}</ul></div>
+        <p class="fin-note">5% 이상 주주는 대량보유 보고서의 보고자·특별관계자를 한 명씩 더한 것이고, 그중 연기금·국책은행·자산운용사·공제회처럼 표결에 중립인 곳은 '기관'으로 뺐습니다.
+            소액주주는 100%에서 나머지를 뺀 값이라 5% 미만 기관도 섞여 있습니다.</p>`;
+};
+
 const govControlHtml = (g) => {
     const c = g.control;
     const chain = (g.chain || []).filter(Boolean);
@@ -192,7 +247,7 @@ const govSimHtml = (g) => {
             <td><small>${finEsc(b.purpose || '—')}${(b.insiders || []).length ? `<br>이사: ${b.insiders.map(finEsc).join(', ')}` : ''}</small></td>
             <td><select data-gov-side="${finEsc(b.id)}">${opt(b.id, 'A', 'A측')}${opt(b.id, 'B', 'B측')}${opt(b.id, 'X', '불참·기권')}</select></td>
         </tr>`).join('')}
-            <tr><td><b>그 밖의 주주</b> <small>(소액주주·5% 미만 기관)</small></td><td></td><td class="num">${govPct(s.rest)}</td><td class="num">${govPct(s.rest)}<br><small>각자 3% 미만 가정</small></td>
+            <tr><td><b>소액주주 (개미)</b> <small>5% 보고에 없는 나머지</small></td><td></td><td class="num">${govPct(s.rest)}</td><td class="num">${govPct(s.rest)}<br><small>각자 3% 미만 가정</small></td>
                 <td colspan="2"><div class="pecr-lbo-inputs gov-rest">
                     <label class="pecr-lbo-field">출석률<input type="number" min="0" max="100" step="1" data-gov-k="turnout" value="${GOV_SIM.turnout}"><em>%</em></label>
                     <label class="pecr-lbo-field">그중 A측 찬성<input type="number" min="0" max="100" step="1" data-gov-k="restA" value="${GOV_SIM.restA}"><em>%</em></label>
@@ -250,6 +305,7 @@ const govStructHtml = (S, me) => {
             ${(c.via_overseas || []).length ? `<br><small>해외 계열사(${c.via_overseas.map(finEsc).join(', ')})를 거칩니다 — 공정거래법의 순환출자 금지는 국내 계열회사에만 적용되지만,
                 상법상 서로 10%를 넘게 가진 회사 사이의 의결권 제한(상법 제369조 제3항)은 따로 다툼이 됩니다.</small>` : ''}
             ${c.component > (c.path || []).length ? `<br><small>작은 지분으로 이 고리에 함께 묶이는 계열사 ${c.component - c.path.length}곳 더 있음</small>` : ''}`).join('<br>')}</p>` : ''}
+        <div class="gov-diagram" data-gov-diagram></div>
         <div class="gov-struct-cols">
             <div><h4 class="gov-sub">위로 — 이 회사를 소유한 곳</h4>
                 ${meKey && into[meKey] ? up(meKey, 1, new Set([meKey])) : `<p class="fin-note">${meKey === S.apex?.key ? '이 회사가 집단의 정점입니다.' : '최대주주 표가 아직 반영되지 않았습니다.'}</p>`}</div>
@@ -264,6 +320,230 @@ const govStructHtml = (S, me) => {
             지분율은 회사가 공시한 기준일 값이며, 상호출자는 공정거래법상 금지 대상이라 보이면 표시합니다.</p>`;
 };
 
+// ---------------------------------------------------------------- 출자 관계도 (SVG)
+// 공정위 소유지분도처럼 위에서 아래로: 맨 위 주주 세 갈래(우호 · 지배 · 그 밖의 대주주), 그 아래 출자 단계별 계열사.
+// 그릴 회사는 엔진(group_structure.py)이 규모로 고른 것(show) + 이 회사와 그 위 출자 사슬. 고리는 늘 포함.
+// 층 = 가장 긴 출자 경로, 같은 층 순서 = 위아래 이웃의 평균 위치(barycenter), 선 = 둥근 모서리 직각선.
+const GOV_DG = { h: 50, gx: 22, gy: 64, perRow: 8, pad: 28 };
+const GOV_DG_INK = ['#7aa2f7', '#e0a3c8', '#7dcfb6', '#e5c07b', '#b4a7f5', '#f0a58f', '#8fd3e8', '#c3d88b'];
+const GOV_OWNER_BOX = {
+    __ally: { cls: 'ally', title: '우호지분', sub: '공시된 공동보유·의결권 합의' },
+    __fam: { cls: 'fam', title: '지배지분', sub: '최대주주·특수관계인' },
+    __big: { cls: 'other', title: '5% 이상 주주', sub: '최대주주 측이 아닌 대량보유자' },
+    __inst: { cls: 'inst', title: '기관', sub: '연기금·국책은행·운용사 (표결 중립)' },
+};
+// 표결에 중립인 기관: 연기금·공제회·국책은행·운용사·보험. 행동주의 사모펀드(PEF·홀딩스 등)는 기관이 아니다.
+const GOV_INST_RE = /국민연금|연금(공단|기금)?|공제회|산업은행|수출입은행|기업은행|정책금융|한국투자공사|자산운용|투자신탁|운용(㈜|주식회사)?$|생명보험|화재해상|손해보험|Vanguard|BlackRock|State Street|Fidelity|Capital (Research|Group)|T\. ?Rowe|Norges|GIC|Temasek|Pension|Asset Management|Investment Management|Investors$/i;
+const govIsInst = (name) => GOV_INST_RE.test(String(name || '')) && !/사모|PEF|파트너스|홀딩스|Holdings/i.test(String(name || ''));
+
+const govDiagramModel = (S, meKey, full) => {
+    const N = S.nodes || {};
+    const isCo = (k) => N[k]?.kind === 'company';
+    const coEdges = (S.edges || []).filter((e) => isCo(e.from) && isCo(e.to) && e.from !== e.to);
+    const linked = new Set(coEdges.flatMap((e) => [e.from, e.to]));
+    let keep;
+    if (full) keep = new Set([...linked, ...(meKey ? [meKey] : [])]);
+    else {
+        keep = new Set(Object.keys(N).filter((k) => isCo(k) && N[k].show));
+        if (meKey && isCo(meKey)) {
+            // 이 회사와, 가장 큰 지분으로 한 단계씩 올라간 출자 사슬
+            keep.add(meKey);
+            let k = meKey; const seen = new Set([k]);
+            for (;;) {
+                const up = coEdges.filter((e) => e.to === k).sort((a, b) => b.ratio - a.ratio)[0];
+                if (!up || seen.has(up.from)) break;
+                k = up.from; seen.add(k); keep.add(k);
+            }
+        }
+    }
+    // 기본 화면은 1% 미만 계열사 지분선을 뺀다 (고리를 이루는 선은 남김) — '전체 보기'에서는 모두
+    const inLoop = new Set((S.cycles || []).flatMap((c) => (c.links || []).map((l) => `${l.from}|${l.to}`)));
+    const edges = coEdges.filter((e) => keep.has(e.from) && keep.has(e.to)
+        && (full || e.ratio >= 0.01 || inLoop.has(`${N[e.from].name}|${N[e.to].name}`)));
+    // 주주 세 갈래 → 받는 회사별 합계
+    const owners = { __ally: {}, __fam: {}, __big: {}, __inst: {} };
+    const addO = (box, to, name, ratio) => {
+        const o = (owners[box][to] ||= { ratio: 0, who: [] });
+        o.ratio += ratio || 0; o.who.push(`${name}${ratio ? ' ' + govPct(ratio) : ''}`);
+    };
+    (S.edges || []).forEach((e) => {
+        const k = N[e.from]?.kind;
+        // 0.5% 미만 개인 지분은 정점 회사가 아니면 선을 긋지 않는다 (임원 소량 보유가 선만 늘린다)
+        if ((k === 'person' || k === 'foundation') && keep.has(e.to) && (e.ratio >= 0.005 || e.to === S.apex?.key)) addO('__fam', e.to, N[e.from].name, e.ratio);
+    });
+    keep.forEach((k) => {
+        const h = N[k]?.holders || {};
+        (h.friendly || []).forEach((x) => addO(govIsInst(x.name) ? '__inst' : '__ally', k, x.name, x.ratio));
+        (h.other || []).filter((x) => (x.ratio || 0) >= 0.05 && x.side !== 'esop')
+            .forEach((x) => addO(govIsInst(x.name) ? '__inst' : '__big', k, `${x.name}${x.side === 'contest' ? ' (경쟁)' : ''}`, x.ratio));
+    });
+    const boxes = ['__ally', '__fam', '__big', '__inst'].filter((b) => Object.keys(owners[b]).length);
+    // 고리: DFS 역방향 간선은 층 계산에서만 뺀다
+    const out = {}; edges.forEach((e) => (out[e.from] ||= []).push(e));
+    const state = {}, back = new Set();
+    const dfs = (k) => {
+        state[k] = 1;
+        (out[k] || []).forEach((e) => { if (state[e.to] === 1) back.add(e); else if (!state[e.to]) dfs(e.to); });
+        state[k] = 2;
+    };
+    [...keep].filter((k) => !edges.some((e) => e.to === k)).concat([...keep]).forEach((k) => { if (!state[k]) dfs(k); });
+    const dag = edges.filter((e) => !back.has(e));
+    const layer = {}; keep.forEach((k) => (layer[k] = 0));
+    for (let i = 0; i < keep.size; i++) {
+        let moved = false;
+        dag.forEach((e) => { if (layer[e.to] < layer[e.from] + 1) { layer[e.to] = layer[e.from] + 1; moved = true; } });
+        if (!moved) break;
+    }
+    const base = boxes.length ? 1 : 0;
+    const L = boxes.length ? [boxes.slice()] : [];
+    [...keep].sort((a, b) => (N[b].assets || 0) - (N[a].assets || 0)).forEach((k) => (L[layer[k] + base] ||= []).push(k));
+    const layers = L.filter(Boolean);
+    const pos = {};
+    layers.forEach((row) => row.forEach((k, i) => (pos[k] = i / Math.max(1, row.length - 1))));
+    const ups = (k) => [...dag.filter((e) => e.to === k).map((e) => pos[e.from]), ...boxes.filter((b) => owners[b][k]).map((b) => pos[b])];
+    const downs = (k) => dag.filter((e) => e.from === k).map((e) => pos[e.to]);
+    for (let s = 0; s < 8; s++) {
+        const order = s % 2 ? layers.slice(base).reverse() : layers.slice(base);
+        order.forEach((row) => {
+            const bc = (k) => { const xs = (s % 2 ? downs(k) : ups(k)).filter((x) => x != null); return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : pos[k]; };
+            row.sort((a, b) => bc(a) - bc(b));
+            row.forEach((k, i) => (pos[k] = i / Math.max(1, row.length - 1)));
+        });
+    }
+    const { h, gx, gy, perRow, pad } = GOV_DG;
+    const maxA = Math.max(1, ...[...keep].map((k) => N[k].assets || 0));
+    const inDeg = {};
+    edges.forEach((e) => (inDeg[e.to] = (inDeg[e.to] || 0) + 1));
+    boxes.forEach((b) => Object.keys(owners[b]).forEach((k) => (inDeg[k] = (inDeg[k] || 0) + 1)));
+    // 박스 폭: 규모(자산 제곱근)에 비례 + 받는 화살표 수만큼 여유
+    const bw = (k) => GOV_OWNER_BOX[k] ? 230 : Math.max(118 + 70 * Math.sqrt((N[k].assets || 0) / maxA), (inDeg[k] || 0) * 40 + 16);
+    const rows = [];
+    layers.forEach((row) => { for (let i = 0; i < row.length; i += perRow) rows.push(row.slice(i, i + perRow)); });
+    const rowW = (row) => row.reduce((t, k) => t + bw(k) + gx, -gx);
+    const width = Math.max(640, ...rows.map((r) => rowW(r) + pad * 2));
+    const xy = {};
+    rows.forEach((row, ri) => {
+        let x = (width - rowW(row)) / 2;
+        row.forEach((k) => { xy[k] = { x, y: pad + ri * (h + gy), w: bw(k), row: ri }; x += bw(k) + gx; });
+    });
+    return { N, edges, back, owners, boxes, xy, width, height: pad * 2 + rows.length * (h + gy) - gy,
+        shown: keep.size, total: Object.keys(N).filter(isCo).length };
+};
+
+const govTrillion = (v) => (v >= 1e12 ? `${(v / 1e12).toFixed(v >= 1e13 ? 0 : 1)}조` : v >= 1e8 ? `${Math.round(v / 1e8).toLocaleString()}억` : '');
+
+const govDiagramSvg = (S, meKey, full) => {
+    const M = govDiagramModel(S, meKey, full);
+    if (M.shown < 2) return '';
+    const { N, xy } = M, { h, gy } = GOV_DG;
+    const ink = {}; let ci = 0;
+    const col = (k) => (ink[k] ||= GOV_DG_INK[ci++ % GOV_DG_INK.length]);
+    const pct = (r) => (r == null ? '' : r * 100 >= 99.95 ? '100' : r * 100 < 0.05 ? '<0.1' : (r * 100).toFixed(1));
+    const chip = (x, y, t, c) => (t ? `<g class="gov-dg-chip"><rect x="${x - 19}" y="${y - 9}" width="38" height="16" rx="8" style="stroke:${c}"/><text x="${x}" y="${y + 3}" style="fill:${c}">${t}</text></g>` : '');
+    // 둥근 모서리 직각선
+    const elbow = (x1, y1, x2, y2, my) => {
+        if (Math.abs(x2 - x1) < 2) return `M${x1},${y1} V${y2}`;
+        const r = Math.min(8, Math.abs(x2 - x1) / 2, Math.abs(my - y1), Math.abs(y2 - my)), sx = x2 > x1 ? 1 : -1;
+        return `M${x1},${y1} V${my - r} Q${x1},${my} ${x1 + sx * r},${my} H${x2 - sx * r} Q${x2},${my} ${x2},${my + r} V${y2}`;
+    };
+    // 들고 나는 선을 박스 폭에 나눠 꽂기
+    const cx = (k) => xy[k].x + xy[k].w / 2;
+    const links = [
+        ...M.boxes.flatMap((b) => Object.keys(M.owners[b]).filter((k) => xy[k]).map((k) => ({ from: b, to: k, ratio: M.owners[b][k].ratio, owner: b }))),
+        ...M.edges.filter((e) => xy[e.from] && xy[e.to]),
+    ];
+    const down = links.filter((e) => xy[e.to].row > xy[e.from].row);
+    const slot = new Map();
+    const spread = (end, other) => {
+        const by = {};
+        down.forEach((e) => (by[e[end]] ||= []).push(e));
+        Object.entries(by).forEach(([k, es]) => {
+            es.sort((p, q) => cx(p[other]) - cx(q[other]));
+            const W = xy[k].w - 20;
+            es.forEach((e, i) => slot.set(`${end}|${e.from}|${e.to}`, xy[k].x + 10 + (es.length === 1 ? W / 2 : (W * i) / (es.length - 1))));
+        });
+    };
+    spread('to', 'from'); spread('from', 'to');
+    const lanes = {}; let ln = 0;
+    const lane = (k) => (lanes[k] ??= ln++ % 5);
+    const linkSvg = links.map((e) => {
+        const a = xy[e.from], b = xy[e.to];
+        const c = e.owner ? null : col(e.from);
+        const cls = e.owner ? `gov-dg-e gov-dg-o-${GOV_OWNER_BOX[e.owner].cls}` : `gov-dg-e${M.back.has(e) ? ' gov-dg-loop' : ''}`;
+        let d, lx, ly;
+        if (b.row > a.row) {
+            const x1 = slot.get(`from|${e.from}|${e.to}`), x2 = slot.get(`to|${e.from}|${e.to}`), y1 = a.y + h, y2 = b.y;
+            const my = y2 - gy + 10 + lane(e.from) * 6;
+            d = elbow(x1, y1, x2, y2 - 3, my); lx = x2; ly = y2 - 14;
+        } else {
+            const sx = a.x + a.w, sy = a.y + h / 2 + 7, tx = b.x + b.w, ty = b.y + h / 2 - 7, o = Math.max(sx, tx) + 18 + lane(e.from) * 6;
+            d = `M${sx},${sy} H${o - 8} Q${o},${sy} ${o},${sy - 8 * Math.sign(sy - ty)} V${ty + 8 * Math.sign(sy - ty)} Q${o},${ty} ${o - 8},${ty} H${tx + 3}`;
+            lx = o; ly = (sy + ty) / 2;
+        }
+        const tip = e.owner ? M.owners[e.owner][e.to].who.join(' · ') : `${N[e.from].name} → ${N[e.to].name} ${govPct(e.ratio)}`;
+        return `<g class="${cls}" data-f="${finEsc(e.from)}" data-t="${finEsc(e.to)}"${c ? ` style="--ink:${c}"` : ''}><title>${finEsc(tip)}</title>
+            <path d="${d}" marker-end="url(#gov-dg-arr)"/>${chip(lx, ly, pct(e.ratio), c || 'var(--o-ink)')}</g>`;
+    }).join('');
+    const nodeSvg = Object.entries(xy).map(([k, p]) => {
+        const box = GOV_OWNER_BOX[k];
+        if (box) {
+            const list = Object.values(M.owners[k]).flatMap((o) => o.who);
+            const uniq = [...new Set(list.map((s) => s.replace(/\s[\d.<]+%$/, '')))];
+            const lead = k === '__fam' && (S.apex_owners || [])[0] ? `${S.apex_owners[0].name} 등` : uniq.slice(0, 2).join(' · ');
+            return `<g class="gov-dg-n gov-dg-owner gov-dg-owner-${box.cls}" data-k="${k}"><title>${finEsc(list.join('\n'))}</title>
+                <rect x="${p.x}" y="${p.y}" width="${p.w}" height="${h}" rx="${h / 2}"/>
+                <text class="t1" x="${p.x + p.w / 2}" y="${p.y + 20}">${finEsc(box.title)}</text>
+                <text class="t2" x="${p.x + p.w / 2}" y="${p.y + 37}">${finEsc((lead + (uniq.length > 2 && k !== '__fam' ? ` 외 ${uniq.length - 2}` : '')).slice(0, 30))}</text></g>`;
+        }
+        const n = N[k];
+        const name = n.name.length > 14 ? n.name.slice(0, 13) + '…' : n.name;
+        const sub = [n.listed ? '상장' : '', n.holding ? '지주' : '', n.overseas ? '해외' : '', govTrillion(n.assets || 0)].filter(Boolean).join(' · ');
+        const cls = ['gov-dg-n', k === meKey && 'gov-dg-me', k === S.apex?.key && 'gov-dg-apex', n.holding && 'gov-dg-hold', n.overseas && 'gov-dg-ovs'].filter(Boolean).join(' ');
+        return `<g class="${cls}" data-k="${finEsc(k)}"><title>${finEsc(n.name)}${n.assets ? ` · 자산 ${govTrillion(n.assets)}` : ''}</title>
+            <rect x="${p.x}" y="${p.y}" width="${p.w}" height="${h}" rx="12"/>
+            <text class="t1" x="${p.x + p.w / 2}" y="${p.y + (sub ? 21 : 29)}">${finEsc(name)}</text>
+            ${sub ? `<text class="t2" x="${p.x + p.w / 2}" y="${p.y + 38}">${finEsc(sub)}</text>` : ''}</g>`;
+    }).join('');
+    return `<div class="gov-dg-bar"><span class="gov-dg-title">출자 관계도</span>
+            <span class="gov-dg-count">${full ? `계열사 ${M.shown}곳 전체` : `규모가 큰 계열사 ${M.shown}곳`} · 집단 ${M.total}곳</span>
+            <button type="button" class="gov-dg-toggle" data-gov-dg-full="${full ? '0' : '1'}">${full ? '규모 큰 곳만' : '계열사 전체 보기'}</button></div>
+        <div class="gov-dg-legend"><span><i class="lg lg-fam"></i>지배지분</span><span><i class="lg lg-ally"></i>우호지분</span><span><i class="lg lg-other"></i>그 밖의 대주주</span>
+            <span><i class="lg lg-me"></i>이 회사</span><span><i class="lg lg-loop"></i>출자 고리</span><span>숫자는 지분율(%), 박스 크기는 자산 규모</span></div>
+        <div class="gov-dg-wrap"><svg class="gov-dg" viewBox="0 0 ${M.width} ${M.height}" width="${M.width}" height="${M.height}" role="img" aria-label="${finEsc(S.name)} 출자 관계도">
+            <defs><marker id="gov-dg-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,1L9,5L1,9" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+            ${linkSvg}${nodeSvg}</svg></div>`;
+};
+
+const govDiagramBind = (host, S, meKey) => {
+    const draw = (full) => {
+        host.innerHTML = govDiagramSvg(S, meKey, full);
+        host.querySelector('[data-gov-dg-full]')?.addEventListener('click', (ev) => draw(ev.currentTarget.dataset.govDgFull === '1'));
+        const svg = host.querySelector('svg');
+        if (!svg) return;
+        const me = svg.querySelector('.gov-dg-me rect');
+        const wrap = host.querySelector('.gov-dg-wrap');
+        if (me && wrap) wrap.scrollLeft = Math.max(0, +me.getAttribute('x') - wrap.clientWidth / 2 + 80);
+        svg.querySelectorAll('.gov-dg-n').forEach((g) => {
+            const k = g.dataset.k;
+            const n = S.nodes?.[k];
+            if (n && k !== meKey && typeof window.finOpenCompany === 'function') {
+                g.classList.add('gov-dg-link');
+                g.addEventListener('click', () => window.finOpenCompany({ corp_code: n.corp_code, name: n.name }));
+            }
+            g.addEventListener('mouseenter', () => {
+                svg.classList.add('gov-dg-focus');
+                svg.querySelectorAll('.gov-dg-e').forEach((e) => e.classList.toggle('on', e.dataset.f === k || e.dataset.t === k));
+                g.classList.add('on');
+            });
+            g.addEventListener('mouseleave', () => {
+                svg.classList.remove('gov-dg-focus');
+                svg.querySelectorAll('.on').forEach((e) => e.classList.remove('on'));
+            });
+        });
+    };
+    draw(false);
+};
+
 const govStructFill = (out, snap) => {
     const box = out.querySelector('[data-gov-structure]');
     if (!box) return;
@@ -273,6 +553,8 @@ const govStructFill = (out, snap) => {
         const S = name && D.groups?.[name];
         box.innerHTML = S ? govStructHtml(S, snap.corp_code)
             : '<p class="fin-note">기업집단 계열회사로 공시된 회사가 아니거나, 집단 관계도가 아직 만들어지지 않았습니다.</p>';
+        const dg = S && box.querySelector('[data-gov-diagram]');
+        if (dg) govDiagramBind(dg, S, Object.keys(S.nodes || {}).find((k) => S.nodes[k].corp_code === snap.corp_code));
     });
 };
 
@@ -283,8 +565,7 @@ const govViewHtml = (snap) => {
             <p>다음 엔진 스냅샷 갱신 때 대량보유 보고·임원 현황·소집공고를 읽어 채웁니다.</p></div>`;
     }
     govSimDefaults(g, snap.corp_code || snap.entity);
-    return `<section class="pecr-section"><h3>지배구조 — 기업집단 출자 관계</h3><div data-gov-structure><p class="fin-loading">관계도를 불러오는 중…</p></div></section>
-        <section class="pecr-section"><h3>지분 — 5% 이상 주주 (대량보유 보고)</h3>${govHoldersHtml(g)}${govControlHtml(g)}</section>
+    return `<section class="pecr-section"><h3>지분 — 5% 이상 주주 (대량보유 보고)</h3>${govPieHtml(g)}${govHoldersHtml(g)}${govControlHtml(g)}</section>
         <section class="pecr-section"><h3>이사회 — 임기·추천인</h3>${govBoardHtml(g)}</section>
         <section class="pecr-section"><h3>경영권 표 대결 시뮬레이터</h3>
             <p class="fin-note">블록은 공시로만 묶었습니다(5% 보고서가 서로를 특별관계자·공동보유자로 적은 경우). 우군 여부는 추정하지 않으니, 다르게 보려면 표결 칸에서 측을 바꾸거나 지분율을 고치세요.</p>

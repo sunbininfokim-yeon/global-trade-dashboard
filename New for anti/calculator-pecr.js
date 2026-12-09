@@ -192,7 +192,7 @@ const pecrSignals = (snap) => {
                     const fmt = PECR_SIGNAL_FMT[s.id] || 'x';
                     const obs = (s.observations || []).filter((o) => Number.isFinite(o.value));
                     const trail = obs.map((o) => `${o.fiscal_year ? `${o.fiscal_year} ` : ''}${pecrFmt(fmt, o.value)}`).join(' · ');
-                    return `<li class="${cls}"><span class="pecr-sig-dot"></span><b>${finEsc(s.label_ko)}</b>
+                    return `<li class="${cls}"><span class="pecr-sig-dot"></span><b class="fin-card-value">${finEsc(s.label_ko)}</b>
                         <span class="pecr-sig-word">${word}</span>
                         ${trail ? `<span class="pecr-sig-trail">${finEsc(trail)}</span>` : ''}</li>`;
                 }).join('')}
@@ -341,9 +341,9 @@ const pecrLboResult = (snap) => {
     if (!r) return '<p class="fin-note">차입 배수가 진입 배수보다 커서 지분 투자액이 0 이하입니다.</p>';
     return `
         <div class="pecr-lbo-kpis">
-            <div><span>진입 EV</span><b>${pecrNum(r.ev0)}</b></div>
-            <div><span>차입</span><b>${pecrNum(r.debt0)}</b></div>
-            <div><span>지분 투자</span><b>${pecrNum(r.eq0)}</b></div>
+            <div><span>진입 EV</span><b class="fin-card-value">${pecrNum(r.ev0)}</b></div>
+            <div><span>차입</span><b class="fin-card-value">${pecrNum(r.debt0)}</b></div>
+            <div><span>지분 투자</span><b class="fin-card-value">${pecrNum(r.eq0)}</b></div>
             <div><span>${PECR_LBO.years}년 후 지분가치</span><b>${pecrNum(r.eqN)}</b></div>
             <div><span>MOIC</span><b>${r.moic.toFixed(2)}배</b></div>
             <div><span>IRR</span><b>${r.irr == null ? '—' : `${(r.irr * 100).toFixed(1)}%`}</b></div>
@@ -1263,6 +1263,12 @@ const pecrHead = (snap) => {
 
 const pecrViewHtml = (data, view) => {
     const snap = data.pecr;
+    if (['filings', 'supply', 'industry'].includes(view)) return '';     // 아래 패널(#co-filings 등)을 보여 준다
+    if (view === 'struct') {
+        return snap?.governance || snap ? `${snap ? pecrHead(snap) : ''}<section class="pecr-section"><h3>지배구조 — 기업집단 출자 관계</h3>
+            <div data-gov-structure><p class="fin-loading">관계도를 불러오는 중…</p></div></section>`
+            : '<p class="fin-note">엔진 스냅샷이 없어 출자 관계도를 그릴 수 없습니다.</p>';
+    }
     PECR_CUR = snap?.currency || 'KRW';
     if (!snap) {
         return `<div class="fin-empty"><p class="fin-empty-title">이 기업은 아직 PE·CR 엔진 스냅샷이 없습니다</p>
@@ -1313,6 +1319,7 @@ const pecrViewHtml = (data, view) => {
 const pecrBind = (out, data, rerender) => {
     if (data.pecr) pecrBindDetails(out, data.pecr);
     if (KFA_VIEW === 'gov') govBind(out, data.pecr);
+    if (KFA_VIEW === 'struct' && data.pecr) govStructFill(out, data.pecr);
     out.querySelectorAll('[data-lbo]').forEach((el) => el.addEventListener('input', () => {
         const v = Number(el.value);
         if (!Number.isFinite(v)) return;
@@ -1329,3 +1336,73 @@ const pecrBind = (out, data, rerender) => {
         });
     }
 };
+
+// --- 외감 비상장사 (감사보고서만 내는 회사, 예: 하이호금속) ------------------------
+// build_kfa_pecr_snapshots.build_audit_only: 최신 감사보고서 본문 재무제표 당기·전기.
+const auditOnlyHtml = (snap, inst = {}) => {
+    const c = snap.current || {}, p = snap.prior || {}, a = snap.audit || {};
+    const eok = (v) => v == null ? '–' : Math.abs(v) >= 1e12 ? `${(v / 1e12).toFixed(2)}조` : `${Math.round(v / 1e8).toLocaleString()}억`;
+    const pct = (v) => v == null ? '–' : `${(v * 100).toFixed(1)}%`;
+    const chg = (k) => (c[k] == null || !p[k] || p[k] <= 0 || c[k] <= 0 || c[k] / p[k] > 10) ? '' : `<span class="fin-sub">${((c[k] / p[k] - 1) * 100 >= 0 ? '+' : '')}${((c[k] / p[k] - 1) * 100).toFixed(1)}%</span>`;
+    const rows = [['매출액', 'revenue'], ['매출총이익', 'gross_profit'], ['영업이익', 'op'], ['당기순이익', 'net_income'],
+        ['자산총계', 'assets'], ['부채총계', 'liabilities'], ['자본총계', 'equity'], ['차입금', 'borrowings'],
+        ['현금', 'cash'], ['영업활동현금흐름', 'cfo']].filter(([, k]) => c[k] != null || p[k] != null);
+    const co = snap.company || {};
+    return `<section class="fin-block fin-block-wide">
+        <h2>${finEsc(snap.entity || inst.name_ko)} <span class="fin-sub">비상장 · 감사보고서 ${finEsc(a.fiscal || '')}</span></h2>
+        <p class="fin-note">사업보고서를 내지 않는 외부감사 대상 회사입니다. 최신 ${finEsc(a.report || '감사보고서')}
+            ${a.consolidated ? '(연결)' : '(별도)'} 본문의 재무제표를 읽었습니다${a.gaap ? ` — ${finEsc(a.gaap)}` : ''}.
+            ${a.gaap === 'K-GAAP' ? '일반기업회계기준이라 계정 정의가 상장사(K-IFRS)와 다를 수 있습니다.' : ''}
+            주가가 없어 PER·PBR 은 없습니다.</p>
+        <div class="fin-cards">
+            <div class="fin-card"><span class="fin-card-title">영업이익률</span><b>${pct(c.op_margin)}</b></div>
+            <div class="fin-card"><span class="fin-card-title">부채비율</span><b>${pct(c.debt_to_equity)}</b></div>
+            <div class="fin-card"><span class="fin-card-title">매출액</span><b>${eok(c.revenue)}</b></div>
+            <div class="fin-card"><span class="fin-card-title">자산총계</span><b>${eok(c.assets)}</b></div>
+        </div>
+        <div class="fin-table-wrap"><table class="fin-table"><thead><tr><th></th><th>당기 (${finEsc(a.period_end || '')})</th><th>전기</th></tr></thead>
+            <tbody>${rows.map(([l, k]) => `<tr><td>${l}</td><td>${eok(c[k])} ${chg(k)}</td><td>${eok(p[k])}</td></tr>`).join('')}</tbody></table></div>
+        <p class="fin-note">${[co.ceo_nm && `대표 ${finEsc(co.ceo_nm)}`, co.est_dt && `설립 ${finEsc(co.est_dt)}`, co.adres && finEsc(co.adres)].filter(Boolean).join(' · ')}
+            · 출처: OpenDART 감사보고서 접수번호 ${finEsc(a.receipt || '')}</p>
+    </section>${auditOwnersHtml(snap)}`;
+};
+
+// 외감 비상장사 지분 구조: 감사보고서 주석의 주요 주주현황 + 특수관계자(지배·종속·관계회사).
+// 원그래프는 상장사와 같은 세 조각(5% 이상 주주 / 기관 / 소액) + 자기주식.
+const auditOwnersHtml = (snap) => {
+    const o = snap.owners;
+    if (!o || !((o.shareholders || []).length || (o.subsidiaries || []).length)) return '';
+    const sh = o.shareholders || [];
+    const named = sh.filter((x) => x.kind === 'holder');
+    const isI = (x) => typeof govIsInst === 'function' && govIsInst(x.name);
+    const big = named.filter((x) => !isI(x)), inst = named.filter(isI);
+    const tr = sh.filter((x) => x.kind === 'treasury').reduce((t, x) => t + x.ratio, 0);
+    const sum = (a) => a.reduce((t, x) => t + x.ratio, 0);
+    const B = sum(big), I = sum(inst), R = Math.max(0, 1 - B - I - tr);
+    const pct = (v) => `${(v * 100).toFixed(1)}%`;
+    const who = (a) => a.map((x) => `${finEsc(x.name)} ${pct(x.ratio)}`).join(', ');
+    const sl = [
+        { label: '주요 주주', v: B, ink: GOV_PIE_INK.big, who: who(big) },
+        { label: '기관', v: I, ink: GOV_PIE_INK.inst, who: who(inst) },
+        { label: '그 외 주주 (소액)', v: R, ink: GOV_PIE_INK.retail, who: '주주현황 표의 \'기타\'' },
+        { label: '자기주식', v: tr, ink: GOV_PIE_INK.treasury, who: '' },
+    ].filter((x) => x.v > 0.0005);
+    const blk = (x, cls) => `<button type="button" class="ao-blk ${cls}" data-ao-open="${finEsc(x.name)}">${finEsc(x.name)}${Number.isFinite(x.ratio) ? `<small>${pct(x.ratio)}</small>` : ''}</button>`;
+    const holders = sh.filter((x) => x.kind === 'holder');
+    return `<section class="fin-block fin-block-wide"><h3>지분 구조 — 감사보고서 주석</h3>
+        ${sh.length ? `<div class="gov-pie-box">${govPieSvg(sl)}<ul class="gov-pie-legend">${sl.map((x) => `<li><i style="background:${x.ink}"></i><b>${x.label}</b> ${pct(x.v)}${x.who ? `<br><small>${x.who}</small>` : ''}</li>`).join('')}</ul></div>` : ''}
+        <div class="ao-flow">
+            <div class="ao-col"><h4>주주</h4>${o.parent ? blk({ name: o.parent }, 'ao-parent') : ''}${holders.map((x) => blk(x, 'ao-holder')).join('') || '<small>주주현황 없음</small>'}</div>
+            <div class="ao-arrow">→</div>
+            <div class="ao-col"><h4>회사</h4><div class="ao-blk ao-me">${finEsc(snap.entity)}${tr ? `<small>자기주식 ${pct(tr)}</small>` : ''}</div></div>
+            <div class="ao-arrow">→</div>
+            <div class="ao-col"><h4>종속회사</h4>${(o.subsidiaries || []).map((x) => blk(x, 'ao-sub')).join('') || '<small>없음</small>'}
+                ${(o.associates || []).length ? `<h4>관계회사</h4>${o.associates.map((n) => blk({ name: n }, 'ao-assoc')).join('')}` : ''}</div>
+        </div>
+        <p class="fin-note">감사보고서 일반사항의 '주요 주주현황' 표와 특수관계자 주석(지배·종속 관계, 거래 상대 관계회사)을 그대로 옮겼습니다.
+            블록을 누르면 그 회사를 엽니다(공시 회사일 때). 출처: ${govDart(o.receipt, '감사보고서 원문')}</p></section>`;
+};
+document.addEventListener('click', (e) => {
+    const b = e.target.closest?.('[data-ao-open]');
+    if (b && typeof window.finOpenCompany === 'function') window.finOpenCompany({ name: b.dataset.aoOpen.replace(/㈜|\(주\)|주식회사|\(\*\d\)/g, '').trim() });
+});

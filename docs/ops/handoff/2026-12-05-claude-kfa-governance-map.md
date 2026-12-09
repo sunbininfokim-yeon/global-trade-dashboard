@@ -60,3 +60,44 @@
   - 지주회사 17 → 26.
   - 공정위 지주회사 명단과는 아직 대조하지 않았다.
 - `apex.direct` 를 추가했다 (정점이 직접 보유한 계열사 수).
+
+## 2026-12-09 추가 — 출자 관계도 · 공급망 · 외감 비상장사 (claude/kfa-governance-diagram)
+
+- **출자 관계도** (`calculator-gov.js` `govDiagram*`): 층 = 역방향 간선 뺀 최장 경로, 층 안 순서는
+  barycenter, 선은 둥근 직각. 기본 화면은 자산 상위 24곳 + 정점 + 순환출자 고리 + 내 위쪽 사슬
+  (`group_structure.structure(..., assets_by_name)` 의 `show`), 1% 미만 계열사 지분선과 0.5% 미만 개인
+  지분선은 숨김 ('계열사 전체 보기'에서 모두). 주주 상자 셋: 지배지분 / 우호지분 / 그 밖의 대주주.
+- **우호 vs 기타** (`group_structure.py` holders): 우호 = 지배 측이 낸 대량보유 보고의 공동보유자
+  + `ALLY_CONTRACT` 계약 상대. 지배 측 보고자가 아닌 펀드(Silchester), '특수관계인 12인' 같은
+  묶음 이름, 친족·임원 관계자는 제외.
+- **5% 이상 주주** (`ownership.five_pct_table`): 사업보고서 `SH5_PRE_STT` 표. 교보처럼 비상장 회사도
+  위쪽 주주가 보인다. 스냅샷 `five_pct`, 같은 접수번호면 재사용.
+- **블록 클릭 → 회사 열기**: `window.finOpenCompany({stock_code, corp_code, name})` (calculator.js).
+  출자 관계도·산업 연관도(`industry-relations/view.mjs` `.ir-link`)·공급망 블록이 부른다.
+- **공급망** (`dart_kfa/supply_chain.py`, `tools/ops/build_kfa_supply.py`, `supply-chain.js`):
+  사업보고서 'II. 사업의 내용' 표·문장의 매출처/매입처를 corpCode 이름과 맞춤 (라틴 약어는 5자 이상
+  정확 일치만). 화면: 고객사 → 선택 기업 → 1차 공급사 → 2차 공급사. 한 쪽만 밝혀도 양방향으로 잇는다.
+  OpenDART 규정: 문서 사이 최소 0.6초 + 하루 상한. 첫 백필은 2026-12-09 로컬에서 9초 간격으로 돌림.
+  주간 워크플로 `kfa_supply_weekly.yml` (토 03:00 UTC, 2초 간격, 600건).
+- **외감 비상장사 (하이호금속)**: 검색은 `public/data/dart_names/<받침 뺀 첫 음절>.json`
+  (`build_dart_name_shards.py`, 217조각). 고르면 스냅샷이 없을 때 `/api/kfa-request` 로 큐에 넣고,
+  `build_kfa_pecr_snapshots` 가 사업보고서가 없으면 `build_audit_only` (최신 감사보고서 본문 재무제표,
+  결산월은 보고서명 우선)로 `audit_only: true` 스냅샷을 쓴다. 화면 `auditOnlyHtml` (calculator-pecr.js).
+- **워크트리 메모**: sparse checkout 이라 새 경로는 `git sparse-checkout add` 필요. pytest 는
+  `/opt/miniconda3/bin/python3`.
+- **남은 것**: 교보 금융지주 전환 시뮬레이터(제안만), 저축은행 FISIS 엔진(보류), 공급망 문장 파서는
+  '주요 고객: A사' 같은 익명 표기를 못 살린다 (공시에 이름이 없으면 관계도 없음).
+
+## 2026-12-09 밤 — 원그래프·공시 목록·외감사 지분·카드 추이 (branch claude/kfa-filings-pie)
+
+- 지분 탭 원그래프(`govPieHtml`): 5% 이상 주주 / 기관(`GOV_INST_RE` — 연기금·국책은행·운용사, 계열회사는 제외) / 소액 / 자사주.
+  관계도의 '그 밖의 대주주' 상자는 '5% 이상 주주'와 '기관'으로 나눴다. 시뮬레이터의 '그 밖의 주주' 줄은 '소액주주 (개미)'.
+- 국민연금 등은 사업보고서 '5% 이상 주주' 표(governance.five_pct)에만 있는 경우가 많은데, 1,039곳 중 1곳만 채워져 있었다.
+  `tools/ops/backfill_kfa_five_pct.py` 가 FY 사업보고서 한 건씩(3초 간격) 그 표만 채운다. 정기 빌드도 같은 표를 읽으므로 이후엔 저절로 유지된다.
+- 공시 목록(`filings.js`): 워커 `/api/dart-filings`(OpenDART list.json, 회사당 하루 1회 KV)와 `/api/sec-filings`(submissions JSON, 기존 SEC_HEADERS, 하루 1회 KV).
+  로컬 정적 서버에서는 스냅샷 접수번호로 대체한다.
+- 외감 비상장사(`audit_fs.audit_shareholders`, `audit_related`, Codex 소유 디렉터리 — 테스트 `tests/test_audit_owners.py`):
+  감사보고서 '주요 주주현황' 표와 특수관계자 주석의 종속·관계회사 → 스냅샷 `owners` → `auditOwnersHtml` 블록.
+- 카드 추이: `investor_metrics.card_history` 가 같은 계산을 연도만 바꿔 다시 돌린다(최대 5년). 화면은 `kfaFillSeries`·`kfaDecorateHistory`.
+  이자보상배율·CCC 는 연도 시계열에 이자비용·매출채권이 없어 아직 비어 있고, Altman Z(시가총액)·FCCR·배당수익률·주주환원 수익률·자기주식·주식보상비용도 이력 없음.
+- 남은 것: 미국 지배구조(DEF 14A 지분표·차등의결권), 미국 카드 이력, Cargill·Trafigura(EDGAR 등록 없음 — 회사 연차보고서 링크만 가능).
