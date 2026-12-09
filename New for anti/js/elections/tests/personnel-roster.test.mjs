@@ -79,3 +79,27 @@ test('staff lists split by grade: 실장급, 수석·차장급, 비서관급', (
     assert.match(kor, /비서실 · 수석·차장급/);
     assert.match(kor, /비서실 · 비서관·보좌급/);
 });
+
+test('French personnel shows senior advisers, both cabinet grades and party leadership', () => {
+    const france = load('FRA');
+    const presidency = personnelPartHtml(france, ['president']);
+    const matignon = personnelPartHtml(france, ['pm']);
+    const cabinet = personnelPartHtml(france, ['executive']);
+    const parties = personnelPartHtml(france, ['orientation']);
+    assert.match(presidency, /Pierre-André Imbert/);
+    assert.match(presidency, /Jonathan Guémas/);
+    assert.doesNotMatch(presidency, /비서관·보좌급/);
+    assert.match(matignon, /정책 수석보좌관 16인/);
+    assert.match(matignon, /Philippe Gustin/);
+    assert.match(cabinet, /정부 · 장관 19인/);
+    assert.match(cabinet, /정부 · 위임장관 16인/);
+    assert.match(cabinet, /Mathieu Lefèvre/);
+    assert.match(parties, /국민연합 \(RN\) · 극우/);
+    assert.match(parties, /사회당 \(PS\) · 중도좌파/);
+    assert.match(parties, /Sébastien Chenu/);
+    assert.doesNotMatch(parties, /실장급|수석·차장급|비서관·보좌급/);
+    const house = france.national_assembly;
+    assert.equal(house.groups.reduce((sum, group) => sum + group.seats, house.non_inscrits), house.filled);
+    assert.equal(house.filled + house.vacant, house.statutory_seats);
+    assert.match(personnelPartHtml(france, ['legislature']), /Sébastien Chenu.*<\/small>[\s\S]*?<b>120<\/b>/);
+});
