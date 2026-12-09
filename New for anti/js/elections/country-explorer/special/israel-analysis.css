@@ -300,3 +300,25 @@
 .israel-partner-evidence>b { font-size:11px; }
 .israel-partner-evidence time { display:block;color:var(--isr-muted);font-size:10px; }
 @media(max-width:580px) { .israel-arab-comparison,.israel-partner-grid,.israel-partner-selector { grid-template-columns:minmax(0,1fr); } .israel-spectrum-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+.israel-government-summary { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0; }
+.israel-government-summary article,.israel-government-factions article,.israel-government-support article { min-width:0;border:1px solid var(--isr-border);border-radius:9px;background:#142034;padding:12px; }
+.israel-government-summary span,.israel-government-summary small { display:block;color:var(--isr-muted);font-size:11px; }
+.israel-government-summary strong { display:block;font-size:20px;margin:6px 0; }
+.israel-government-summary strong small { display:inline;margin-left:3px; }
+.israel-government-factions { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+.israel-government-factions header,.israel-government-support header { display:flex;align-items:center;justify-content:space-between;gap:8px; }
+.israel-government-factions h6,.israel-government-support h6 { font-size:14px; }
+.israel-government-factions strong { color:#8dd7f4;font-size:24px;white-space:nowrap; }
+.israel-government-factions strong small { font-size:10px;margin-left:3px; }
+.israel-government-factions p,.israel-government-support p { font-size:12px;color:#b8c7db; }
+.israel-government-factions footer,.israel-government-support footer { font-size:10px; }
+.israel-government-support { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px; }
+.israel-government-support article { border-top:3px solid #89a4be; }
+.israel-government-support article[data-israel-government-role=reported_external_support] { border-top-color:#5bd8b3; }
+.israel-government-support article[data-israel-government-role=possible_external_support] { border-top-color:#ba9bf7; }
+.israel-government-support article[data-israel-government-role=negotiating] { border-top-color:#f6b85a; }
+.israel-government-support header { flex-wrap:wrap; }
+.israel-government-support header span { color:var(--isr-muted);font-size:10px; }
+.israel-government-support b { display:block;font-size:11px;margin-top:10px; }
+@media(max-width:620px) { .israel-government-summary,.israel-government-factions,.israel-government-support { grid-template-columns:minmax(0,1fr); } }
