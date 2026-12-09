@@ -479,17 +479,33 @@ const signalFixedCard = ({ id, title, value, sub, foot, tone, target, tab, split
         ${foot ? `<span class="signal-fixed-foot">${finEsc(foot)}</span>` : ''}
     </div>`;
 
+// The third fixed slot alternates between the two 한국 미국 방향성 예측 cards
+// instead of always showing KOSPI: each one's input only exists for part of
+// the day, so showing it the rest of the day is either stale or empty.
+// "미국장 끝나는 시간에는 코스피 개장 방향 / 한국장 끝나면 마이크론 다음
+// 거래일 방향" (2026-12-09) -- 미국 장 마감(06:00 KST, msUsToKrBlock) opens
+// the window where KOSPI's own next session hasn't happened yet, and KOSPI's
+// 15:30 KST close opens the window where that day's 한국 → 미국 input (today's
+// 삼성전자·SK하이닉스 vs 코스피) has just landed and MU's forecast is the
+// fresh one. Both cards' own loaders still run regardless of which is shown,
+// so swapping is instant with no extra fetch.
+const signalInKrDayWindow = () => {
+    const kst = new Date(Date.now() + 9 * 3600e3);
+    const mins = kst.getUTCHours() * 60 + kst.getUTCMinutes();
+    return mins >= 6 * 60 && mins < 15 * 60 + 30; // 06:00–15:30 KST
+};
+
 const signalRenderFixed = (state) => {
     const host = signalEls.fixed();
     if (!host) return;
     host.innerHTML = [
         signalFixedCard(state.enso),
         signalFixedCard(state.choke),
-        signalFixedCard(state.kospi)
+        signalFixedCard(signalInKrDayWindow() ? state.kospi : state.mu)
     ].join('');
 };
 
-// Fixed-card state, filled in by the async loaders below. All three start as
+// Fixed-card state, filled in by the async loaders below. All start as
 // honest placeholders so the panel is never blank while data is in flight.
 const signalFixedState = {
     enso: {
@@ -500,9 +516,16 @@ const signalFixedState = {
         id: 'signal-choke', title: '초크포인트 압력 (통합)',
         value: '불러오는 중', sub: 'IMF PortWatch 7일 vs 28일', target: 'shipping_chokepoints'
     },
+    // 미국 → 한국: msUsToKrBlock sits on top of 가격대별 체결(levels), not
+    // 파생 수급(derivatives) -- fixing the stale tab id while touching this.
     kospi: {
         id: 'signal-kospi', title: 'KOSPI 다음 거래일 방향 · 참고',
-        value: '불러오는 중', sub: '전일 종가 대비 시작·마감', target: 'fin_derivatives', tab: 'derivatives'
+        value: '불러오는 중', sub: '전일 종가 대비 시작·마감', target: 'fin_derivatives', tab: 'levels'
+    },
+    // 한국 → 미국: msKrUsSection lives in its own tab (uskr).
+    mu: {
+        id: 'signal-mu', title: '마이크론 다음 거래일 방향 · 참고',
+        value: '불러오는 중', sub: '오늘 삼성전자·SK하이닉스 vs 코스피', target: 'fin_derivatives', tab: 'uskr'
     }
 };
 
@@ -642,6 +665,49 @@ const signalLoadDirection = async () => {
     signalRenderFixed(signalFixedState);
 };
 
+// 한국 → 미국 반도체(마이크론), market-microstructure.js의 msKrUsSection과
+// 같은 파일(kr_us_semiconductor_v1.json) · 같은 카드를 읽는다. 같은 이유로
+// up/down 확률 표기는 signalLoadDirection의 side()를 그대로 따른다 -- 두
+// 카드가 자리를 바꿔 보여도 같은 방식으로 읽히도록.
+const signalLoadMu = async () => {
+    const side = (p) => {
+        if (!Number.isFinite(p)) return '—';
+        const lean = msDirLean(p);
+        return lean === 'neutral' ? `중립(상승 가능성 ${msPct0(p)})`
+            : `${lean === 'up' ? '상승' : '하락'} 가능성 ${msPct0(lean === 'up' ? p : 1 - p)}`;
+    };
+    try {
+        const K = await loadFirstJson(finDataPaths('kr_us_semiconductor_v1.json'), { cache: 'no-cache' });
+        const L = K && K.schema_version === 'kr-us-semiconductor-display-v1' ? K.latest : null;
+        const mu = L && (L.cards || []).find((c) => c.key === 'mu');
+        if (!mu) {
+            signalFixedState.mu = {
+                ...signalFixedState.mu,
+                value: '자료 없음',
+                sub: K?.next?.note_ko || '한국 장 마감 뒤 발행 대기',
+                tone: 'muted', split: null
+            };
+        } else {
+            const replay = L.status === 'retrospective_replay';
+            signalFixedState.mu = {
+                ...signalFixedState.mu,
+                value: `시가 ${side(mu.opening_up)} · 마감 ${side(mu.closing_up)}`,
+                sub: `${msDayLabel(L.target_date_us)} 미국장 · 한국 ${msDayLabel(L.kr_source_date)} 마감 반영`,
+                foot: replay ? '과거 재현 · 사전 예측 아님' : '연구용 · 한국이 미국을 움직인다는 인과 미확인',
+                tone: replay ? 'muted' : null,
+                split: Number.isFinite(mu.closing_up) ? mu.closing_up : null
+            };
+        }
+    } catch (e) {
+        console.error('마이크론 방향 참고 로드 실패:', e);
+        signalFixedState.mu = {
+            ...signalFixedState.mu,
+            value: '자료 없음', sub: '방향 예측 파일 없음', tone: 'muted', split: null
+        };
+    }
+    signalRenderFixed(signalFixedState);
+};
+
 // ---- wiring --------------------------------------------------------------
 
 function initSignalPanel() {
@@ -756,12 +822,21 @@ function initSignalPanel() {
         followCard(card);
     });
 
-    // Both feeds are fetched without blocking first paint. The shipping snapshot
+    // All feeds are fetched without blocking first paint. The shipping snapshot
     // is ~1.1 MB, so it warms the same memoised promise the 해운 screens use
-    // rather than being downloaded twice.
+    // rather than being downloaded twice. kospi/mu both load regardless of
+    // which one signalInKrDayWindow() is currently showing, so the 06:00/
+    // 15:30 KST swap never has to wait on a fetch.
     signalLoadEnso();
     signalLoadChokepoints();
     signalLoadDirection();
+    signalLoadMu();
+
+    // Re-picks the kospi/mu card on a timer so a tab left open across the
+    // 06:00/15:30 KST boundary swaps on its own instead of waiting for a
+    // reload -- cheap, since both are already loaded and this only re-reads
+    // the clock.
+    setInterval(() => signalRenderFixed(signalFixedState), 5 * 60 * 1000);
 }
 
 // Deck.GL Map Initialization
