@@ -552,12 +552,13 @@ def _latest_periodic_list(dart: Dart, endpoint: str, corp: str, today: dt.date) 
 
 
 def governance_packet(dart: Dart, corp: str, today: dt.date, fy_rows: list, depth: int = 0,
-                      total_assets: float | None = None, majorstock: dict | None = None) -> tuple[dict | None, str]:
+                      total_assets: float | None = None, majorstock: dict | None = None,
+                      fy_receipt: str | None = None) -> tuple[dict | None, str]:
     """지분·이사 (dart_kfa/ownership.py): 5% 대량보유자(보유목적·특별관계자·담보),
     최대주주·특수관계인 (최대주주가 법인이면 그 법인의 최대주주까지 2단계),
     등기이사 임기, 주총 후보 추천인, 시뮬레이터 블록."""
     from dart_kfa.investor_metrics import _num, _pick  # noqa: E402
-    from dart_kfa.ownership import control_group, governance, major_holders  # noqa: E402
+    from dart_kfa.ownership import control_group, five_pct_table, governance, major_holders  # noqa: E402
     ms = majorstock if majorstock is not None else dart.get('majorstock.json', corp_code=corp)
     holders = major_holders(ms.get('list') or [])
     # A filed report never changes: reuse what the last snapshot parsed for the same 접수번호 and
@@ -610,6 +611,14 @@ def governance_packet(dart: Dart, corp: str, today: dt.date, fy_rows: list, dept
                      total_assets=_num(assets_row.get('thstrm_amount')) if assets_row else total_assets,
                      parents=parents, today=today, known_reports=known,
                      known_nominations=prev.get('nominations') if same_agm else None)
+    # 사업보고서 '5% 이상 주주' 표: 비상장사의 재무적투자자·전략적 주주는 여기에만 나온다.
+    # 같은 사업보고서면 지난 스냅샷 값을 다시 쓴다 (문서 한 건이 수 MB).
+    five = prev.get('five_pct') if fy_receipt and (prev.get('five_pct') or {}).get('receipt') == fy_receipt else None
+    if five is None and fy_receipt:
+        body = report_body(dart, fy_receipt)
+        five = {'receipt': fy_receipt, **(five_pct_table(body) or {'holders': []})} if body else None
+    if five:
+        out['five_pct'] = five
     return out, f"holders={len(out['major_holders'])},directors={len(out['directors'])},nominees={len(out['nominations'])}" + (
         f",parent={parents[0]['name']}" if parents else '')
 
@@ -627,7 +636,8 @@ def governance_refresh(dart: Dart, corp: str, old: dict, today: dt.date) -> bool
     now = sorted(h['receipt'] or '' for h in major_holders(ms.get('list') or []))
     if now == sorted(h.get('receipt') or '' for h in g.get('major_holders') or []) and g.get('parser') == PARSER_VERSION:
         return False
-    new, note = governance_packet(dart, corp, today, [], total_assets=g.get('total_assets'), majorstock=ms)
+    new, note = governance_packet(dart, corp, today, [], total_assets=g.get('total_assets'), majorstock=ms,
+                                  fy_receipt=(old.get('receipts') or {}).get('FY'))
     old['governance'], old['governance_input'] = new, note + ',refresh=majorstock'
     return True
 
@@ -1055,7 +1065,9 @@ def build_one(dart: Dart, corp: str, stock: str | None, today: dt.date) -> dict:
     except Exception as exc:  # noqa: BLE001
         subs, subs_note = None, f'error:{type(exc).__name__}: {exc}'[:200]
     try:
-        gov, gov_note = governance_packet(dart, corp, today, fy_rows)
+        fy_list = ((filings.get('FY') or {}).get('response') or {}).get('list') or []
+        gov, gov_note = governance_packet(dart, corp, today, fy_rows,
+                                          fy_receipt=fy_list[0].get('rcept_no') if fy_list else None)
     except BudgetExhausted:
         raise
     except Exception as exc:  # noqa: BLE001
@@ -1172,6 +1184,34 @@ def compact_parts(inputs: list) -> list:
     return parts
 
 
+def build_audit_only(dart: Dart, corp: str, today: dt.date) -> dict | None:
+    """사업보고서·XBRL 이 없는 외감 비상장사 (하이호금속): 최신 감사보고서 본문의 재무제표.
+    PE/CR 엔진 입력이 없으니 화면은 재무 요약만 그린다 (audit_only)."""
+    from build_kfa_affiliates import audit_doc, compact, latest_audit  # 순환 import 를 피해 여기서
+    from dart_kfa.audit_fs import statements
+    audit = latest_audit(dart, corp, today)
+    if not audit:
+        return None
+    doc = audit_doc(dart, audit['receipt'])
+    fs = statements(doc) if doc else None
+    if not fs or not fs['current'].get('assets'):
+        return None
+    info = dart.get('company.json', corp_code=corp)
+    # 결산월은 보고서명('감사보고서 (2025.12)')이 정본 — 표지 날짜는 전기 날짜를 고르는 일이 있다
+    import calendar
+    y, m = (int(x) for x in audit['fiscal'].split('.'))
+    end = f'{y}-{m:02d}-{calendar.monthrange(y, m)[1]:02d}'
+    if (fs.get('period_end') or '')[:7] != end[:7]:
+        fs['period_end'] = end
+    return {'schema': 'kfa_pecr/1', 'audit_only': True, 'corp_code': corp, 'entity': info.get('corp_name') or corp,
+            'stock_code': None, 'generated_at': today.isoformat(), 'fiscal_year': int(audit['fiscal'][:4]),
+            'fs_div': 'CFS' if audit['consolidated'] else 'OFS', 'pe_cr': {'industry': None},
+            'company': {k: info.get(k) for k in ('ceo_nm', 'induty_code', 'est_dt', 'adres', 'hm_url', 'acc_mt')},
+            'audit': {**audit, 'gaap': fs.get('gaap'), 'period_end': fs.get('period_end')},
+            'current': compact(fs['current']), 'prior': compact(fs['prior']),
+            'source': '최신 감사보고서 본문 재무제표 (OpenDART document.xml). 사업보고서를 내지 않는 회사라 XBRL·주석 기반 지표는 없습니다.'}
+
+
 def slim(snap: dict) -> dict:
     for card in ((snap.get('pe_cr') or {}).get('cards') or {}).values():
         if isinstance(card, dict) and isinstance(card.get('inputs'), list):
@@ -1286,12 +1326,20 @@ def write_structure(today: dt.date) -> None:
                 cache[corp] = None
         return cache[corp]
 
+    # 비상장 계열사의 자산은 감사보고서(affiliates.json)에서 — 관계도에 그릴 회사를 규모로 고른다
+    try:
+        aff = json.loads((OUT_DIR / 'affiliates.json').read_text()).get('groups') or {}
+    except (OSError, ValueError):
+        aff = {}
     out, by_corp = {}, {}
     for name, g in groups.items():
         snaps = {f['corp_code']: snap(f['corp_code']) for f in g.get('filers') or [] if snap(f['corp_code'])}
         if not snaps:
             continue
-        out[name] = structure(g, snaps)
+        sizes = {m['name']: (m.get('current') or {}).get('assets')
+                 for gn in [name, *(g.get('aliases') or [])] for m in (aff.get(gn) or {}).get('members') or []
+                 if m.get('status') == 'ok' and (m.get('current') or {}).get('assets')}
+        out[name] = structure(g, snaps, sizes)
         for corp in snaps:
             by_corp[corp] = name
     (OUT_DIR / 'structure_v1.json').write_text(json.dumps(
@@ -1388,6 +1436,26 @@ def main() -> int:
             slim(snap)
         except BudgetExhausted as exc:
             state['stop'] = f'budget: {exc}'
+            return
+        except RuntimeError as exc:
+            if 'no annual report' not in str(exc):
+                with lock:
+                    failed[corp] = f'RuntimeError: {str(exc).replace(key, "<key>")}'[:300]
+                return
+            try:
+                snap = build_audit_only(dart, corp, today)
+            except Exception as exc2:  # noqa: BLE001
+                snap, exc = None, exc2
+            if not snap:
+                with lock:
+                    failed[corp] = f'no annual or audit report: {str(exc).replace(key, "<key>")}'[:300]
+                print(f'FAIL {label} {corp}: {failed[corp]}', file=sys.stderr, flush=True)
+                return
+            path.write_text(json.dumps(snap, ensure_ascii=False, allow_nan=False, separators=(',', ':')) + '\n')
+            with lock:
+                index[corp] = {'entity': snap['entity'], 'stock_code': None, 'fiscal_year': snap['fiscal_year'],
+                               'fs_div': snap['fs_div'], 'industry': None, 'financial': False, 'audit_only': True}
+            print(f'ok   {label} {corp} audit-only FY{snap["fiscal_year"]}', file=sys.stderr, flush=True)
             return
         except Exception as exc:  # one company must not stop the batch
             with lock:

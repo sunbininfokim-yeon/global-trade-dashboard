@@ -92,5 +92,57 @@ class Structure(unittest.TestCase):
         self.assertEqual(s2["kind"], "holding")
 
 
+    def test_control_friendly_and_other_holders_are_separate(self):
+        # 고려아연: 영풍 측(지배) · 한국기업투자홀딩스(공동보유자 = 우호) · 최윤범 측(경쟁) · 국민연금(기타)
+        g = group("영풍", ["영풍", "고려아연", "와이피씨"], {"k": "고려아연(주)"})
+        k = snap("고려아연(주)", owners=[("영풍", 0.2521, "최대주주"), ("(유)와이피씨", 0.0104, "계열회사")])
+        k["governance"]["major_holders"] = [{"reporter": "영풍", "date": "2026-05-20", "related": [
+            {"name": "영풍", "ratio": 0.2521, "shares": 1, "joint": False},
+            {"name": "한국기업투자홀딩스", "ratio": 0.0825, "shares": 1, "joint": True},
+            {"name": "장형진", "ratio": 0.0346, "shares": 1, "joint": False, "relation": "계열회사 임원"}],
+            "contracts": [{"type": "담보계약", "counterparty": "엔에이치투자증권 주식회사"},
+                          {"type": "의결권공동행사 합의서", "counterparty": "(유)와이피씨, (주)한국기업투자홀딩스, 장형진"}]}]
+        k["governance"]["blocs"] = [{"label": "영풍 · 한국기업투자홀딩스 측", "control": True, "ratio": 0.41},
+                                    {"label": "최윤범", "control": False, "side": "contest", "ratio": 0.1776},
+                                    {"label": "국민연금공단", "control": False, "side": "neutral", "ratio": 0.0548},
+                                    {"label": "그 밖의 주주", "dispersed": True, "ratio": 0.25}]
+        s = structure(g, {"k": k})
+        h = s["nodes"]["고려아연"]["holders"]
+        self.assertEqual([x["name"] for x in h["friendly"]], ["한국기업투자홀딩스"])      # not the 담보 lender
+        self.assertEqual([(x["name"], x["side"]) for x in h["other"]], [("최윤범", "contest"), ("국민연금공단", "neutral")])
+
+    def test_five_pct_table_and_unlisted_holders(self):
+        from dart_kfa.ownership import five_pct_table
+        doc = ('<TABLE-GROUP ACLASS="SH5_PRE_STT"><TABLE><TR><TD>(기준일 : </TD><TU>2025년 12월 31일</TU></TR></TABLE>'
+               "<TABLE><THEAD><TR><TH>구분</TH><TH>주주명</TH><TH>소유주식수</TH><TH>지분율(%)</TH><TH>비고</TH></TR></THEAD><TBODY>"
+               "<TR><TD>5% 이상 주주</TD><TE>신창재</TE><TE>34,628,997</TE><TE>33.78</TE><TD>-</TD></TR>"
+               "<TR><TE>SBI HOLDINGS INC</TE><TE>17,140,750</TE><TE>16.72</TE><TD>-</TD></TR>"
+               "<TR><TE>코세어코리아 주식회사</TE><TE>10,038,830</TE><TE>9.79</TE><TD>-</TD></TR>"
+               "<TR><TD>우리사주조합</TD><TE>-</TE><TE>569,000</TE><TE>0.56</TE><TD>-</TD></TR>"
+               "</TBODY></TABLE></TABLE-GROUP>")
+        t = five_pct_table(doc)
+        self.assertEqual(t["as_of"], "2025-12-31")
+        self.assertEqual([(x["name"], x["kind"]) for x in t["holders"]],
+                         [("신창재", "5pct"), ("SBI HOLDINGS INC", "5pct"), ("코세어코리아", "5pct"), ("우리사주조합", "esop")])
+        g = group("교보생명보험", ["교보생명보험", "교보증권"], {"k": "교보생명보험(주)"})
+        k = snap("교보생명보험(주)", owners=[("신창재", 0.3379, "본인")], subs=[("교보증권", 0.8472)])
+        k["governance"]["five_pct"] = t
+        h = structure(g, {"k": k})["nodes"]["교보생명보험"]["holders"]
+        self.assertEqual([x["name"] for x in h["other"]][:2], ["SBI HOLDINGS INC", "코세어코리아"])   # 신창재 is 지배, not here
+        self.assertEqual(h["friendly"], [])                                   # no disclosed alliance
+
+    def test_shown_companies_follow_size_not_listing(self):
+        names = ["모회사"] + [f"자회사{i:02d}" for i in range(30)]
+        g = group("가나", names, {"p": "모회사(주)"})
+        subs = [(n, 0.6) for n in names[1:]]
+        s = structure(g, {"p": snap("모회사(주)", owners=[("홍길동", 0.4, "본인")], subs=subs)},
+                      {n: (i + 1) * 1e11 for i, n in enumerate(names[1:])})
+        g["members"][1]["listed"] = True                                       # a small listed one
+        shown = {k for k, n in s["nodes"].items() if n.get("show")}
+        self.assertIn("자회사29", shown)                                       # the largest
+        self.assertNotIn("자회사00", shown)                                    # the smallest
+        self.assertIn("모회사", shown)                                         # apex, even with no size
+
+
 if __name__ == "__main__":
     unittest.main()

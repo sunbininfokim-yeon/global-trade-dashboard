@@ -7790,3 +7790,62 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .gov-tree li { margin: 3px 0; }
 .gov-tree small { color: #94a3b8; }
 .gov-persons { color: #cbd5e1; font-size: 12px; }
+
+/* 출자 관계도 (calculator-gov.js govDiagramSvg) */
+.gov-diagram { margin: 14px 0 20px; }
+.gov-dg-bar { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; margin-bottom: 6px; }
+.gov-dg-title { font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+.gov-dg-count { font-size: 12.5px; color: #94a3b8; }
+.gov-dg-toggle { margin-left: auto; font: inherit; font-size: 12.5px; color: #cbd5e1; background: rgba(148,163,184,.1);
+  border: 1px solid rgba(148,163,184,.25); border-radius: 999px; padding: 4px 12px; cursor: pointer; transition: background .15s; }
+.gov-dg-toggle:hover { background: rgba(148,163,184,.2); }
+.gov-dg-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: #94a3b8; margin-bottom: 10px; }
+.gov-dg-legend .lg { display: inline-block; width: 18px; height: 0; vertical-align: middle; margin-right: 5px; border-top: 2px solid; }
+.gov-dg-legend .lg-fam { border-color: #e8b86d; border-top-style: dashed; } .gov-dg-legend .lg-ally { border-color: #6fcf97; border-top-style: dashed; }
+.gov-dg-legend .lg-other { border-color: #8b95a7; border-top-style: dotted; } .gov-dg-legend .lg-loop { border-color: #f08a8a; }
+.gov-dg-legend .lg-me { width: 12px; height: 12px; border: 1.5px solid #8fb4ff; border-radius: 4px; background: rgba(96,140,255,.25); }
+.gov-dg-wrap { overflow: auto; max-height: 780px; border-radius: 16px; padding: 4px;
+  background: radial-gradient(1200px 600px at 50% 0%, rgba(99,123,170,.10), transparent 60%), rgba(12,18,32,.6);
+  border: 1px solid rgba(148,163,184,.14); }
+.gov-dg { display: block; margin: 0 auto; font-family: inherit; }
+.gov-dg text { text-anchor: middle; pointer-events: none; }
+.gov-dg-n rect { fill: #172033; stroke: rgba(148,163,184,.28); stroke-width: 1; filter: drop-shadow(0 2px 6px rgba(0,0,0,.35)); transition: stroke .15s, fill .15s; }
+.gov-dg-n .t1 { fill: #e6ebf3; font-size: 12.5px; font-weight: 600; letter-spacing: -.01em; }
+.gov-dg-n .t2 { fill: #8a96aa; font-size: 10.5px; }
+.gov-dg-n:hover rect, .gov-dg-n.on rect { stroke: #cbd5e1; }
+.gov-dg-apex rect { fill: #1b2740; stroke: rgba(203,213,225,.55); stroke-width: 1.4; }
+.gov-dg-hold rect { stroke: #6fcf97; stroke-width: 1.6; }
+.gov-dg-me rect { fill: rgba(70,110,220,.32); stroke: #8fb4ff; stroke-width: 1.8; }
+.gov-dg-me .t1 { fill: #fff; }
+.gov-dg-ovs rect { stroke-dasharray: 5 4; }
+.gov-dg-owner rect { fill: #1d2433; }
+.gov-dg-owner .t1 { font-size: 12.5px; font-weight: 700; } .gov-dg-owner .t2 { fill: #b6c0cf; font-size: 11px; }
+.gov-dg-owner-fam rect { stroke: #e8b86d; fill: rgba(232,184,109,.10); } .gov-dg-owner-fam .t1 { fill: #f1cf98; }
+.gov-dg-owner-ally rect { stroke: #6fcf97; fill: rgba(111,207,151,.10); } .gov-dg-owner-ally .t1 { fill: #9fe3bb; }
+.gov-dg-owner-other rect { stroke: #8b95a7; fill: rgba(139,149,167,.10); } .gov-dg-owner-other .t1 { fill: #c3cad6; }
+.gov-dg-e path { fill: none; stroke: var(--ink, #8b95a7); stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; opacity: .7; transition: opacity .15s, stroke-width .15s; }
+.gov-dg-o-fam { --o-ink: #e8b86d; } .gov-dg-o-fam path { stroke: #e8b86d; stroke-dasharray: 5 4; }
+.gov-dg-o-ally { --o-ink: #6fcf97; } .gov-dg-o-ally path { stroke: #6fcf97; stroke-dasharray: 5 4; }
+.gov-dg-o-other { --o-ink: #8b95a7; } .gov-dg-o-other path { stroke: #8b95a7; stroke-dasharray: 2 4; }
+.gov-dg-loop path { stroke: #f08a8a; stroke-width: 1.8; opacity: .95; }
+.gov-dg-chip rect { fill: #111827; stroke-width: 1; opacity: .95; }
+.gov-dg-chip text { font-size: 10px; font-weight: 600; }
+.gov-dg-focus .gov-dg-e { opacity: .12; } .gov-dg-focus .gov-dg-e.on { opacity: 1; } .gov-dg-focus .gov-dg-e.on path { stroke-width: 2.4; opacity: 1; }
+.gov-dg-link { cursor: pointer; }
+.gov-dg-link:hover rect { stroke: #8fb4ff; }
+
+/* 공급망 (supply-chain.js) */
+.sc-box h2 { margin-bottom: 4px; }
+.sc-wrap { overflow: auto; max-height: 720px; margin: 10px 0; border-radius: 16px; padding: 6px;
+  background: radial-gradient(900px 500px at 30% 0%, rgba(99,123,170,.10), transparent 60%), rgba(12,18,32,.6);
+  border: 1px solid rgba(148,163,184,.14); }
+.sc-svg { display: block; font-family: inherit; }
+.sc-svg text { text-anchor: middle; pointer-events: none; }
+.sc-col { fill: #8a96aa; font-size: 11.5px; font-weight: 600; letter-spacing: .02em; }
+.sc-n rect { fill: #172033; stroke: rgba(148,163,184,.28); filter: drop-shadow(0 2px 6px rgba(0,0,0,.35)); transition: stroke .15s, transform .15s; }
+.sc-n .t1 { fill: #e6ebf3; font-size: 12.5px; font-weight: 600; } .sc-n .t2 { fill: #8a96aa; font-size: 10.5px; }
+.sc-me rect { fill: rgba(70,110,220,.32); stroke: #8fb4ff; stroke-width: 1.8; } .sc-me .t1 { fill: #fff; }
+.sc-customer rect { stroke: rgba(232,184,109,.55); } .sc-s1 rect { stroke: rgba(111,207,151,.5); } .sc-s2 rect { stroke: rgba(139,149,167,.4); }
+.sc-link { cursor: pointer; } .sc-link:hover rect { stroke: #8fb4ff; }
+.sc-l { fill: none; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; opacity: .75; }
+.sc-l-customer { stroke: #e8b86d; } .sc-l-s1 { stroke: #6fcf97; } .sc-l-s2 { stroke: #8b95a7; stroke-dasharray: 4 4; }

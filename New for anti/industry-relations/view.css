@@ -43,3 +43,6 @@
 .ir-proofs a { white-space: nowrap; color: var(--ir-link); font-size: .875rem; }
 .ir-stats { display: grid; gap: .4rem; border-top: 1px solid var(--ir-line); padding-top: .75rem; }
 .ir-stats h3, .ir-stats p, .ir-box > .ir-note { margin: 0; }
+
+.ir-link { cursor: pointer; transition: border-color .15s, transform .15s; }
+.ir-link:hover, .ir-link:focus-visible { border-color: rgba(143,180,255,.7); transform: translateY(-1px); }
