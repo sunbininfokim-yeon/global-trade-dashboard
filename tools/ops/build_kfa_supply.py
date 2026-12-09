@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'New for anti' / 'scripts' / 'dart'))
 sys.path.insert(0, str(ROOT / 'tools' / 'ops'))
 from build_kfa_pecr_snapshots import API, Dart, BudgetExhausted  # noqa: E402
-from dart_kfa.supply_chain import name_index, relations  # noqa: E402
+from dart_kfa.supply_chain import PARSER, name_index, relations  # noqa: E402
 
 OUT = ROOT / 'New for anti' / 'public' / 'data' / 'kfa_pecr' / 'supply_v1.json'
 LOOKBACK_DAYS = 455
@@ -119,7 +119,8 @@ def main() -> int:
     big = {p.name.split('_')[0] for p in OUT.parent.glob('*_v1.json')}
     newest_first = sorted(filings.items(), key=lambda kv: kv[1]['date'], reverse=True)
     todo = [c for c, f in sorted(newest_first, key=lambda kv: kv[0] not in big)
-            if (not only or c in only) and (prev.get(c) or {}).get('receipt') != f['receipt']]
+            if (not only or c in only) and ((prev.get(c) or {}).get('receipt') != f['receipt']
+                                               or (prev.get(c) or {}).get('parser') != PARSER)]
     print(f'{len(filings)} annual reports, {len(todo)} to read')
     companies = dict(prev)
     done = 0
@@ -141,10 +142,10 @@ def main() -> int:
             time.sleep(max(0.0, max(DOC_PAUSE, args.pause) - (time.monotonic() - t0)) + 0.1)
             done += 1
             if not doc:
-                companies[corp] = {**f, 'customers': [], 'suppliers': [], 'status': 'no_document'}
+                companies[corp] = {**f, 'customers': [], 'suppliers': [], 'status': 'no_document', 'parser': PARSER}
                 continue
             rel = relations(doc, idx, corp)
-            companies[corp] = {**f, **rel}
+            companies[corp] = {**f, **rel, 'parser': PARSER}
             if done % 50 == 0:
                 save()
                 print(f'  {done}/{len(todo)}', flush=True)

@@ -37,3 +37,11 @@ def test_relations_direction_and_share():
 def test_resolve_rejects_short_latin():
     assert resolve("KEC", IDX) is None
     assert resolve("한국전력공사", IDX)[0] == "00100002"
+
+
+def test_table_of_contents_is_not_the_business_section():
+    toc = "<P>목 차</P><P>II. 사업의 내용</P><P>III. 재무에 관한 사항</P>"
+    body = ("<P>II. 사업의 내용</P><P>(4) 주요매출처 현재 당사가 확보하고 있는 고객사로는 글로벌 반도체 기업인 "
+            "한국전력공사, Micron Technology 등이 있습니다. </P>" + "<P>설명</P>" * 50 + "<P>III. 재무에 관한 사항</P>")
+    r = relations(toc + body, IDX, "00100001")
+    assert [x["name"] for x in r["customers"]] == ["한국전력공사"]

@@ -14,6 +14,8 @@ import re
 
 from .group_structure import key
 
+PARSER = 2  # 파서가 바뀌면 올린다: 빌더가 이전 버전으로 읽은 보고서를 다시 읽는다
+
 CUSTOMER = re.compile(r"(주요\s*)?(매출처|판매처|납품처|거래처|고객사?|수요처|발주처)")
 SUPPLIER = re.compile(r"(주요\s*)?(매입처|구입처|구매처|공급처|공급업체|조달처|협력사)")
 SENTENCE = re.compile(
@@ -40,9 +42,15 @@ def _text(fragment: str) -> str:
 def business_section(doc: str) -> str:
     """'II. 사업의 내용' 부분만 (주석·감사보고서의 거래처 표와 섞이지 않게)."""
     doc = doc or ""
-    i = doc.find("II. 사업의 내용")
-    j = doc.find("III. 재무에 관한 사항", i + 1)
-    return doc[i:j] if i >= 0 and j > i else doc[: len(doc) // 4]
+    # 목차에도 'II. 사업의 내용'·'III. 재무에 관한 사항'이 한 줄씩 있다 (한미반도체: 목차 2,519자만
+    # 읽었다). 제목마다 다음 III 까지 잘라 가장 긴 구간이 본문이다.
+    best = ""
+    for m in re.finditer(r"II\.\s*사업의\s*내용", doc):
+        j = re.compile(r"III\.\s*재무에\s*관한\s*사항").search(doc, m.end())
+        part = doc[m.start(): j.start() if j else m.start() + 400000]
+        if len(part) > len(best):
+            best = part
+    return best or doc[: len(doc) // 4]
 
 
 def _tokens(text: str):
