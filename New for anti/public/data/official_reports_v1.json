@@ -1,6 +1,6 @@
 {
   "schema_version": "official-reports-v1",
-  "generated_at": "2026-12-08T15:34:49.891539+00:00",
+  "generated_at": "2026-12-09T01:53:25.631237+00:00",
   "model": {
     "name": "official_reports_learnable_v1",
     "description": "Official sources only (US/JP/CN/EU/UK public RSS·HTML). Domains: economy/finance/diplomacy/security/agriculture. Series catalog + label_history for collaborative learning. No Dropbox.",
@@ -20,7 +20,7 @@
     "raw_items": 159,
     "scored": 159,
     "selected": 40,
-    "indicators": 16
+    "indicators": 15
   },
   "feed_status": [
     {
@@ -109,20 +109,6 @@
       "published_at": "2026-10-28T18:00:00+00:00",
       "site_slot": "finance.policy",
       "significance": 3.445
-    },
-    {
-      "series_id": "JP_BOJ_POLICY",
-      "label_ko": "일본은행 정책·공표",
-      "country": "JPN",
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "title": "Highlights of the Outlook for Economic Activity and Prices (October 2026)",
-      "url": "http://www.boj.or.jp/en/mopo/outlook/highlight/ten202610.htm",
-      "published_at": "2026-11-16T08:00:00+00:00",
-      "site_slot": "finance.policy",
-      "significance": 3.251
     },
     {
       "series_id": "US_FED_FOMC",
@@ -389,42 +375,6 @@
       "site_slot": "finance.policy"
     },
     {
-      "id": "10f8b25d5a1af88e",
-      "published_at": "2026-11-16T08:00:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/mopo/outlook/highlight/ten202610.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": "JP_BOJ_POLICY",
-      "title": {
-        "original": "Highlights of the Outlook for Economic Activity and Prices (October 2026)",
-        "original_lang": "en",
-        "ko": "[JPN·경제] Highlights of the Outlook for Economic Activity and Prices (October 2026)"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 3.251,
-        "final": 3.251
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY",
-        "boost:1"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
       "id": "45e683981d7c402d",
       "published_at": "2026-12-01T05:00:00+00:00",
       "source": {
@@ -1710,20 +1660,43 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": null
-    }
-  ],
-  "pending_review": [
+    },
     {
-      "title": "Regulators unveil plans to simplify Senior Manager and Certification Regime",
+      "id": "10d00ea699f8e321",
+      "published_at": "2026-10-22T20:00:00+00:00",
+      "source": {
+        "id": "uk_boe_news",
+        "name": "Bank of England",
+        "region": "gbr",
+        "slant": null
+      },
       "url": "https://www.bankofengland.co.uk/news/2026/october/regulators-unveil-plans-to-simplify-senior-manager-and-certification-regime",
-      "country": "GBR",
+      "category": "official_report",
+      "commodities": [],
       "domains": [
         "economy",
         "finance"
       ],
-      "significance": 2.024,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
+      "series_id": null,
+      "title": {
+        "original": "Regulators unveil plans to simplify Senior Manager and Certification Regime",
+        "original_lang": "en",
+        "ko": "[GBR·경제] Regulators unveil plans to simplify Senior Manager and Certification Regime"
+      },
+      "summary": "The number of financial services roles required to face enhanced checks from regulators will fall significantly under proposals that will support growth.",
+      "scores": {
+        "significance": 2.024,
+        "final": 2.024
+      },
+      "rank_reasons": [
+        "domains:economy,finance"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    }
+  ],
+  "pending_review": [
     {
       "title": "David Roberts CV and questionnaire for the Treasury Select Committee",
       "url": "https://www.bankofengland.co.uk/news/2026/october/david-roberts-tsc-reappointment",
@@ -1945,42 +1918,6 @@
       "site_slot": "finance.policy"
     },
     {
-      "id": "10f8b25d5a1af88e",
-      "published_at": "2026-11-16T08:00:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/mopo/outlook/highlight/ten202610.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": "JP_BOJ_POLICY",
-      "title": {
-        "original": "Highlights of the Outlook for Economic Activity and Prices (October 2026)",
-        "original_lang": "en",
-        "ko": "[JPN·경제] Highlights of the Outlook for Economic Activity and Prices (October 2026)"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 3.251,
-        "final": 3.251
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY",
-        "boost:1"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
       "id": "45e683981d7c402d",
       "published_at": "2026-12-01T05:00:00+00:00",
       "source": {
@@ -3256,6 +3193,40 @@
         "ko": "[GBR·금융] Remit for the Monetary Policy Committee - October 2026"
       },
       "summary": "Letter from the Chancellor to the Governor",
+      "scores": {
+        "significance": 2.024,
+        "final": 2.024
+      },
+      "rank_reasons": [
+        "domains:economy,finance"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "10d00ea699f8e321",
+      "published_at": "2026-10-22T20:00:00+00:00",
+      "source": {
+        "id": "uk_boe_news",
+        "name": "Bank of England",
+        "region": "gbr",
+        "slant": null
+      },
+      "url": "https://www.bankofengland.co.uk/news/2026/october/regulators-unveil-plans-to-simplify-senior-manager-and-certification-regime",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Regulators unveil plans to simplify Senior Manager and Certification Regime",
+        "original_lang": "en",
+        "ko": "[GBR·경제] Regulators unveil plans to simplify Senior Manager and Certification Regime"
+      },
+      "summary": "The number of financial services roles required to face enhanced checks from regulators will fall significantly under proposals that will support growth.",
       "scores": {
         "significance": 2.024,
         "final": 2.024
