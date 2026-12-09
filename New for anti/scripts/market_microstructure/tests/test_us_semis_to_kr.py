@@ -21,8 +21,8 @@ import publish_semis_xmarket as pub  # noqa: E402
 import us_semis_to_kr as to_kr  # noqa: E402
 import xmarket as x  # noqa: E402
 
-TZ = {".KS": "Asia/Seoul", ".TW": "Asia/Taipei", ".T": "Asia/Tokyo", "^KS11": "Asia/Seoul", "^TWII": "Asia/Taipei",
-      "^N225": "Asia/Tokyo"}
+TZ = {".KS": "Asia/Seoul", ".TW": "Asia/Taipei", ".T": "Asia/Tokyo", ".HK": "Asia/Hong_Kong", "^KS11": "Asia/Seoul",
+      "^TWII": "Asia/Taipei", "^N225": "Asia/Tokyo", "^HSI": "Asia/Hong_Kong"}
 
 
 def tz_of(sym):

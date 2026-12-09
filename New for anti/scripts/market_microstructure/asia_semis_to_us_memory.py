@@ -19,6 +19,9 @@ direction and the open gap.
   tw         + TAIEX, TSMC, Nanya Technology (DRAM)
   asia       kr + tw
   asia_jp    asia + Nikkei, Kioxia (NAND; SanDisk's fab partner; listed 2024-12)
+  asia_jpeq  asia + Japanese chip equipment (TEL, Advantest, Lasertec, Disco, Renesas)
+  asia_hk    asia + Hong Kong (Hang Seng, SMIC, Hua Hong)
+  asia_all   asia + Japanese equipment + Hong Kong
   selected   per quarter, forward selection over every Asian bundle on that
              quarter's past only (choices kept internal)
 
@@ -37,10 +40,16 @@ import xmarket as x
 
 ASIA = {"kospi": ("^KS11", "kr"), "samsung": ("005930.KS", "kr"), "hynix": ("000660.KS", "kr"),
         "hanmi": ("042700.KS", "kr"), "taiex": ("^TWII", "tw"), "tsmc": ("2330.TW", "tw"),
-        "nanya": ("2408.TW", "tw"), "nikkei": ("^N225", "jp"), "kioxia": ("285A.T", "jp")}
+        "nanya": ("2408.TW", "tw"), "nikkei": ("^N225", "jp"), "kioxia": ("285A.T", "jp"),
+        # Japanese chip equipment / chips (2026-12-09 test, see JP_EQUIP)
+        "tel": ("8035.T", "jp"), "advantest": ("6857.T", "jp"), "lasertec": ("6920.T", "jp"),
+        "disco": ("6146.T", "jp"), "renesas": ("6723.T", "jp"),
+        # Hong Kong-listed Chinese foundries (Shanghai's calendar is not
+        # recorded past 2025 in exchange_calendars, so mainland listings are out)
+        "hsi": ("^HSI", "hk"), "smic": ("0981.HK", "hk"), "huahong": ("1347.HK", "hk")}
 US = {"ndx": "^NDX", "sox": "^SOX", "mu": "MU", "sndk": "SNDK"}
 SYMBOLS = {**{k: v[0] for k, v in ASIA.items()}, **US}
-INDEX = {"kr": "kospi", "tw": "taiex", "jp": "nikkei"}
+INDEX = {"kr": "kospi", "tw": "taiex", "jp": "nikkei", "hk": "hsi"}
 NAMES = {"mu": "마이크론", "sndk": "샌디스크"}
 TARGETS = ("mu", "sndk")
 HEADS = ("opening", "closing")
@@ -54,12 +63,18 @@ BASE = ["prev_ndx", "prev_sox", "prev_asset", "asset_vol20"]
 KR = sum((_bundle(k) for k in ("kospi", "samsung", "hynix", "hanmi")), [])
 TW = sum((_bundle(k) for k in ("taiex", "tsmc", "nanya")), [])
 JP = sum((_bundle(k) for k in ("nikkei", "kioxia")), [])
-FIXED = {"base": BASE, "kr": BASE + KR, "tw": BASE + TW, "asia": BASE + KR + TW}
+JP_EQUIP = sum((_bundle(k) for k in ("nikkei", "tel", "advantest", "lasertec", "disco", "renesas")), [])
+HK = sum((_bundle(k) for k in ("hsi", "smic", "huahong")), [])
+FIXED = {"base": BASE, "kr": BASE + KR, "tw": BASE + TW, "asia": BASE + KR + TW,
+         "asia_jpeq": BASE + KR + TW + JP_EQUIP, "asia_hk": BASE + KR + TW + HK,
+         "asia_all": BASE + KR + TW + JP_EQUIP + HK}
 FIXED_JP = {**FIXED, "asia_jp": BASE + KR + TW + JP}
-CANDIDATES = {k: _bundle(k) for k in ASIA if k not in ("nikkei", "kioxia")}
+CANDIDATES = {k: _bundle(k) for k in ASIA if k != "kioxia"}
 CANDIDATES_JP = {k: _bundle(k) for k in ASIA}
 GROUPS_KO = {"base": "미국 전일 (나스닥100·SOX·자기 자신)", "kr": "+ 한국 (코스피·삼성·하이닉스·한미반도체)",
              "tw": "+ 대만 (가권·TSMC·난야)", "asia": "+ 한국 + 대만", "asia_jp": "+ 한국 + 대만 + 일본 (닛케이·키오시아)",
+             "asia_jpeq": "+ 한국 + 대만 + 일본 장비 (도쿄일렉트론·어드반테스트·레이저텍·디스코·르네사스)",
+             "asia_hk": "+ 한국 + 대만 + 홍콩 (항셍·SMIC·화홍)", "asia_all": "+ 한국 + 대만 + 일본 장비 + 홍콩",
              "selected": "종목별 자동 선택"}
 
 
@@ -82,7 +97,8 @@ def calendars(start, end):
     import exchange_calendars as xc
     kr, kr_s, tw, ny = x.calendars(start, end)
     jp = xc.get_calendar("XTKS", start=start, end=end)
-    return {"kr": (kr, kr_s), "tw": (tw, tw.sessions), "jp": (jp, jp.sessions)}, ny
+    hk = xc.get_calendar("XHKG", start=start, end=end)  # closes 16:00 HKT = 17:00 KST
+    return {"kr": (kr, kr_s), "tw": (tw, tw.sessions), "jp": (jp, jp.sessions), "hk": (hk, hk.sessions)}, ny
 
 
 def panel(directory: Path, end: pd.Timestamp) -> dict[str, pd.DataFrame]:

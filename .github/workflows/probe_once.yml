@@ -1,0 +1,34 @@
+# TEMPORARY (removed before merge): Japan equipment / Hong Kong names in the Asia -> US engine.
+name: Probe Asia expansion (temporary)
+on:
+  push:
+    branches: [claude/trusting-franklin-i9fizt]
+    paths: [.github/workflows/probe_once.yml]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: New for anti/scripts/market_microstructure
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q -r requirements-us-kr-preopen.txt
+      - run: python publish_semis_xmarket.py --engine to_us --public-dir /tmp/pub --private-dir /tmp/priv > us.json || (mkdir -p /tmp/pub /tmp/priv && python publish_semis_xmarket.py --engine to_us --public-dir /tmp/pub --private-dir /tmp/priv > us.json)
+      - run: |
+          python - <<'PY'
+          import json
+          d = json.load(open('us.json'))
+          for k, r in d['validation'].items():
+              for h in ('opening', 'closing'):
+                  x = r.get(h, {})
+                  if not x.get('n'): continue
+                  print('VAL', k, h, x['n'], x['start'], 'hit', x['hit'], 'brier', x['brier'])
+                  print('GAIN', k, h, {g: (y['gain'], y['p']) for g, y in x['gain_vs_first'].items()})
+              g = r.get('gap')
+              if g: print('GAP', k, g['n'], 'corr', g['corr'])
+          print('PICKS', json.dumps({k: {h: v[h]['pick_share'] for h in v} for k, v in (d.get('picks') or {}).items()}, ensure_ascii=False))
+          PY
