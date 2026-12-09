@@ -3294,7 +3294,7 @@ async function handleSecHolders(request, env) {
     if (!/^[A-Z0-9.\-]{1,10}$/.test(t)) {
         return new Response(JSON.stringify({ error: 'ticker required' }), { status: 400, headers: JSON_HEADERS });
     }
-    return kvCachedJson(env, `sec:holders:v1:${t}`, 86400, async () => {
+    return kvCachedJson(env, `sec:holders:v2:${t}`, 86400, async () => {
         const row = (await secIndex(env)).find((r) => String(r[0]).toUpperCase() === t || String(r[0]).toUpperCase() === t.replace('.', '-'));
         if (!row) return { ok: false, status: 404, statusText: 'not an SEC filer' };
         const cik = Number(row[2]);
@@ -3321,11 +3321,13 @@ async function handleSecHolders(request, env) {
             const persons = xml.split(/<coverPageHeaderReportingPersonDetails>|<reportingPersonInfo>/i).slice(1);
             for (const p of persons.length ? persons : [xml]) {
                 const name = secTag(p, /<reportingPersonName>([^<]+)</i);
-                const pct = secNum(secTag(p, /<(?:classPercent|percentOfClass|[A-Za-z]*Percent[A-Za-z]*)>\s*([\d.,]+)\s*</i));
+                const pm = /<((?:[A-Za-z]*:)?(?:classPercent|percentOfClass|[A-Za-z]*Percent[A-Za-z]*))>\s*([\d.,]+)\s*</i.exec(p);
+                const pct = pm ? secNum(pm[2]) : null;
+                const pctTag = pm ? pm[1] : null;
                 const shares = secNum(secTag(p, /<(?:[A-Za-z]*AggregateNumberOfShares[A-Za-z]*|aggregateAmountOwned)>\s*([\d.,]+)\s*</i));
                 if (!name || pct === null) continue;
                 const key = `${name.toUpperCase()}|${cls || ''}`;
-                if (!seen.has(key)) seen.set(key, { name, class: cls, ratio: pct / 100, shares, form: d.form, date: d.date, url: `${base(d.acc)}/` });
+                if (!seen.has(key)) seen.set(key, { name, class: cls, ratio: pct / 100, shares, pct_tag: pctTag, form: d.form, date: d.date, url: `${base(d.acc)}/` });
             }
         }
         if (blocked) return { ok: false, status: 503, statusText: `SEC ${blocked}: retry later` };   // not cached
@@ -3336,7 +3338,7 @@ async function handleSecHolders(request, env) {
             if (p.ok) {
                 const text = (await p.text()).replace(/<[^>]+>/g, ' ').replace(/&#160;|&nbsp;/g, ' ').replace(/\s+/g, ' ');
                 votes = {};
-                const re = /Class ([A-Z]) (?:common )?(?:stock )?(?:is |are )?(?:entitled to |has |have |carries |carry )?(?:(one|two|three|five|ten|twenty|fifty|hundred|\d+) votes?|no vot\w+)(?: per share)?/gi;
+                const re = /Class ([A-C])\b[^.;]{0,120}?(?:\b(one|two|three|five|ten|twenty|fifty|hundred|\d+) votes? (?:per|for each) share|\b(?:non-?voting|no voting rights|not entitled to vote|no votes?)\b)/gi;
                 let m;
                 while ((m = re.exec(text))) {
                     const c = m[1].toUpperCase();
