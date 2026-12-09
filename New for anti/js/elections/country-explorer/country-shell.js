@@ -2,12 +2,12 @@ import { countryEvents, readableSpectrum, screenStatus } from '../data/selectors
 import { escapeHtml, formatDate, personLinkHtml, stateLabel } from '../ui.js';
 import { usaSections } from './special/usa.js?v=3';
 import { mountUsaElectionResults, usaElectionResults } from './special/usa-election-results.js?v=5';
-import { usaLegislature } from './special/usa-legislature.js?v=17';
+import { usaLegislature } from './special/usa-legislature.js?v=18';
 import {
     mountUsaPoliticsNews, mountUsaPoliticsRelated, relatedUsaPoliticsHtml, politicsInstitution, hasPoliticsFeed, franceOfficeCards,
     usaPoliticsNewsPlaceholder, usaPoliticsPersonSlot, usaPoliticsInstitutionSlot,
-} from './special/usa-politics-news.js?v=15';
-import { usaExecutive } from './special/usa-executive.js?v=13';
+} from './special/usa-politics-news.js?v=16';
+import { usaExecutive } from './special/usa-executive.js?v=14';
 import { politicsOfficeView } from './special/politics-office-view.js?v=2';
 import { usaExecutivePanels } from './special/usa-governors.js';
 import { chinaSections } from './special/china.js';

@@ -1,4 +1,4 @@
-import { escapeHtml } from '../../ui.js';
+import { escapeHtml, personLinkHtml } from '../../ui.js';
 
 const PAGE_SIZE = 15;
 const GROUPS = {
@@ -542,7 +542,8 @@ export const franceOfficeCards = (data, institution) => {
             <div class="elections-card-grid">${selected.map((office) => {
                 const url = safeUrl(office.source_url);
                 const name = escapeHtml(office.label || office.name);
-                const personName = url ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${name} ↗</a>` : name;
+                // personLinkHtml escapes the href itself, so hand it the raw https URL.
+                const personName = personLinkHtml(name, url ? new URL(office.source_url).href : '');
                 return `<article class="elections-card"><div class="elections-card-label">${escapeHtml(office.role)}</div>
                     <div class="elections-card-value">${personName}</div>${usaPoliticsPersonSlot(office.name)}</article>`;
             }).join('')}</div></section>`;
