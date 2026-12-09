@@ -123,8 +123,11 @@ export function validateExtraction(output, passage) {
 export function ldaUnits(record, passage) {
   const block = passage.activity;
   if (!block) return [];
+  const postedDay = record.raw_payload.dt_posted?.slice(0, 10) ?? '';
+  const issueAgencies = /^\d{4}-\d{2}-\d{2}$/.test(postedDay) && postedDay > '2021-02-14'
+    ? block.government_entities || [] : [];
   const executive = /, Dept of\b|^Department of |^(Environmental Protection Agency \(EPA\)|Executive Office of the President \(EOP\)|Internal Revenue Service \(IRS\)|Natl Aeronautics & Space Administration \(NASA\)|Natl Institutes of Health \(NIH\)|Natl Science Foundation \(NSF\)|Office of Management & Budget \(OMB\))$/i;
-  const recipients = (block.government_entities || []).map(entity => ({
+  const recipients = issueAgencies.map(entity => ({
     name: entity.name, branch: /^(HOUSE OF REPRESENTATIVES|SENATE)$/i.test(entity.name) ? 'legislative' : executive.test(entity.name) ? 'executive' : 'unknown',
     kind: 'government', organization: entity.name, department: /, Dept of\b|^Department of /i.test(entity.name) ? entity.name : null, role: null, country: 'US',
     evidence: { json_path: passage.locator.json_path + '.government_entities' },

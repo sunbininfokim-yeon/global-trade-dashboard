@@ -5,6 +5,7 @@ import { COMPANY_INDUSTRIES } from '../../New for anti/policy-simulator/company-
 import { AD_CATALOG } from '../../New for anti/policy-simulator/antidumping-catalog.mjs';
 import { policyOptions } from '../../New for anti/policy-simulator/policy-catalog.mjs';
 import { mountAntidumping } from '../../New for anti/policy-simulator/antidumping-view.mjs';
+import { REMEDY_MONITOR_CATALOG } from '../../New for anti/policy-simulator/remedy-monitor-catalog.mjs';
 
 test('all 36 non-calculable industry products expose bounded evidence without activating rates', () => {
   const products=COMPANY_INDUSTRIES.filter(i=>!i.case_id), original=JSON.stringify(AD_CATALOG);
@@ -75,7 +76,13 @@ test('mounted industry selection renders non-calculable notices independently an
   assert.ok(!root.querySelector('[data-ad-editor]').innerHTML.includes('data-ad-form'));
   assert.ok(!root.querySelector('[data-ad-process]').innerHTML.includes('data-ad-stage'));
   choose('data-ad-family','steel');
-  assert.match(choose('data-ad-industry','octg'),/2026-19529/);
+  const octg = choose('data-ad-industry','octg');
+  assert.match(octg,/2026-19529/);
+  assert.match(octg,/2026-23258/);
+  assert.match(octg,/2026-21530/);
+  assert.match(octg,/2026-22629/);
+  assert.match(octg,/2026-18788/);
+  assert.match(octg,/C-580-913/);
   choose('data-ad-family','cables');
   const cable=choose('data-ad-industry','submarine-cable');
   assert.match(cable,/개별 시행·조사 공고 목록 미수록/); assert.ok(!cable.includes('2026-19529'));
@@ -107,6 +114,31 @@ test('Vietnam origin switches quarantine Korean case, firm, rate and stage UI an
   const dispose=mountAntidumping(root);
   const input=(attribute,value)=>handlers.get('input')({target:{value,hasAttribute:k=>k===attribute}});
   const choose=value=>handlers.get('click')({target:{closest(){return this},dataset:{adIndustry:value},hasAttribute:k=>k==='data-ad-industry'}});
+  const notices=()=>nodes.get('[data-ad-notice-review]').innerHTML;
+  input('data-ad-family','steel');
+  choose('steel-nails');
+  assert.match(notices(),/2026-24462/);
+  assert.match(notices(),/A-580-874/);
+  assert.doesNotMatch(notices(),/C-552-819|2026-17898/);
+  input('data-ad-origin-country','VNM');
+  assert.match(notices(),/A-552-818/);
+  assert.match(notices(),/C-552-819/);
+  input('data-ad-family','machinery');
+  assert.match(notices(),/A-552-856/);
+  assert.match(notices(),/C-552-857/);
+  assert.match(notices(),/37[.]20/);
+  input('data-ad-origin-country','MYS');
+  assert.match(notices(),/A-557-836/);
+  assert.match(notices(),/C-557-837/);
+  assert.match(notices(),/101[.]46/);
+  assert.doesNotMatch(notices(),/37[.]20|89[.]37/);
+  input('data-ad-origin-country','CHN');
+  assert.match(notices(),/A-570-232/);
+  assert.match(notices(),/C-570-233/);
+  assert.match(notices(),/211[.]15/);
+  input('data-ad-origin-country','KOR');
+  assert.doesNotMatch(notices(),/2026-24455|2026-20165/);
+  assert.match(nodes.get('[data-ad-history]').innerHTML,/선택 원산지의 공고 미수록/);
   input('data-ad-origin-country','VNM');
   assert.ok(!nodes.get('[data-ad-editor]').innerHTML.includes('data-ad-form'));
   input('data-ad-family','tires');
@@ -128,4 +160,14 @@ test('Vietnam origin switches quarantine Korean case, firm, rate and stage UI an
   assert.match(nodes.get('[data-ad-editor]').innerHTML,/data-ad-form/);
   assert.match(nodes.get('[data-ad-notice-review]').innerHTML,/A-580-867/);
   dispose();
+});
+
+test('new monitoring case IDs and notice references stay unique and use official source URLs', () => {
+  const { cases, documents } = REMEDY_MONITOR_CATALOG;
+  assert.equal(new Set(cases.map(c => c.case_id)).size, cases.length);
+  assert.equal(cases.filter(c => c.product === 'steel-nails').length, 6);
+  assert.equal(cases.filter(c => c.product === 'air-compressor').length, 6);
+  for (const id of ['2026-24453','2026-24456','2026-20166','2026-24462','2026-18088','2026-17898','2026-23258']) {
+    assert.match(documents[id].url, new RegExp(`^https://www[.]govinfo[.]gov/.+/${id}[.]htm$`));
+  }
 });

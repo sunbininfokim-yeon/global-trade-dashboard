@@ -30,9 +30,14 @@ rows['auto-suspension'].ad = { status: 'related_scope_review_required', label: '
   sources: [{ title: '유압실린더 조사 개시 · 2026-18706', url: 'https://www.govinfo.gov/content/pkg/FR-2026-09-14/pdf/2026-18706.pdf' }, { title: '조사 개시 정정 · 2026-19374', url: 'https://www.govinfo.gov/content/pkg/FR-2026-09-22/pdf/2026-19374.pdf' }] };
 rows.octg = { ad: { status: 'official_case_confirmed_deposit_unresolved', label: 'OCTG 공식 사건·최종 마진 확인 · 예치 적용 검토', case_ids: ['A-580-870','C-580-913'], rate_pct: null,
   document_id: '2026-19529', por_start: '2023-09-01', por_end: '2024-08-31', published: '2026-09-24',
-  margins: [{ official_name: 'SeAH Steel Corporation', margin_pct: '9.80' }, { official_name: 'NEXTEEL Co., Ltd.', margin_pct: '29.94' }],
-  note: '2026-19529의 기업별 최종 마진 표를 확인했습니다. Cash Deposit Requirements의 simple-average 문구와 개별 마진 표의 대응은 추가 지침 확인이 필요해 예치율 자동 계산에 사용하지 않습니다. 대구경 강관의 0.80%를 OCTG에 사용하지 않습니다. CVD 사건 존재는 ACCESS에서 확인했지만 이 화면에 CVD 세율을 확정하지 않았습니다.',
-  sources: [{ title: 'OCTG 최종 결과 · 2026-19529', url: 'https://www.govinfo.gov/content/pkg/FR-2026-09-24/pdf/2026-19529.pdf' }] } };
+  margins: [
+    { official_name: 'SeAH Steel Corporation', margin_pct: '9.80' },
+    { official_name: 'NEXTEEL Co., Ltd.', margin_pct: '29.18' },
+    { official_name: '비선정 기업', margin_pct: '19.49' },
+  ],
+  note: '2026-19529와 11월 16일 정정 공고 2026-23258을 대조한 최종 마진입니다. 현금예치 조항의 simple-average 표현과 기업별 지침은 추가 확인이 필요합니다. 대구경 강관과 OCTG의 예치 근거 및 CVD 사건은 별도입니다.',
+  sources: [{ title: 'OCTG 최종 결과 · 2026-19529', url: 'https://www.govinfo.gov/content/pkg/FR-2026-09-24/pdf/2026-19529.pdf' },
+    { title: 'OCTG 최종 마진 정정 · 2026-23258', url: 'https://www.govinfo.gov/content/pkg/FR-2026-11-16/html/2026-23258.htm' }] } };
 // A bounded search is evidence of what was checked, never a legal clearance.
 // Historical / mismatched cases stay here, outside AD_CATALOG and stage events.
 const materialSearches = {

@@ -8,7 +8,7 @@ confirmed policy links have separate completeness states.
 ## Sources and sink
 
 - FARA daily bulk: Registrants, ForeignPrincipals, ShortForms, RegistrantDocs.
-- LDA official filings REST API: unfiltered pagination plus a separate listing refresh.
+- LDA official filings REST API: year-by-year historical collection and a separate posted-date refresh.
 - Supabase `lobby_records`: official metadata/raw JSON, current text and source identities.
 - `lobby_record_versions`: immutable observed metadata and PDF text revisions.
 - `lobby_activities`: LDA issue blocks, not individual meetings.
@@ -38,7 +38,14 @@ outside a plausible source year remain null with their original value preserved.
 
 Source access failures hold the cursor and keep prior rows. LDA next links and
 source redirects are restricted to official hosts before credentials are sent.
-LDA payload/schema/auth must be verified live; fixture tests are not source success.
+LDA requires a query filter to fetch page 2 and later. Historical collection
+starts with the current filing year and works backward through 1999, the first
+year in the API's year filter. Refresh resumes within a posted-date window and
+overlaps recent dates on the next pass. Each stream reports the active query's
+count. An old unfiltered cursor is replaced only when a filtered batch commits,
+using the same filing UUIDs to preserve idempotency.
+Legacy API imports through February 14, 2021 retain agency lists in raw filing
+data and omit issue-level attribution. The API documents those lists at filing scope.
 All original LDA amendments are preserved. No cross-filing spend aggregation is
 provided because effective revision and in-house/vendor overlap need review.
 

@@ -52,7 +52,10 @@ test('later final results do not invent earlier stages, CBP liquidation, court f
 test('every recorded event resolves to an official source and stays within evidence cutoff and its case', () => {
   assert.equal(new Set(AD_REVIEW_RECORDS.map(r => r.id)).size, AD_REVIEW_RECORDS.length);
   for (const r of AD_REVIEW_RECORDS) {
-    for (const e of r.events) { assert.ok(AD_CATALOG.documents[e.source]); if (e.date) assert.ok(e.date <= AD_CATALOG.checked_on); }
+    for (const e of r.events) {
+      assert.ok(AD_CATALOG.documents[e.source]);
+      if (e.date) assert.ok(e.date <= (r.checked_on || AD_CATALOG.checked_on));
+    }
     assert.ok(AD_CATALOG.cases.some(c => c.case_id === r.case_id));
     assert.ok(r.por_start < r.por_end);
   }

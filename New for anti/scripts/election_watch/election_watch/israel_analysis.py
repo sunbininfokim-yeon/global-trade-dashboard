@@ -8,6 +8,7 @@ from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import urlparse
 import re
+from .israel_government import validate_government
 from .israel_results import validate_results
 from .israel_cooperation import validate_cooperation
 from .israel_translation import collect_input_texts, validate_translations
@@ -15,6 +16,7 @@ from .israel_translation import collect_input_texts, validate_translations
 CORE_FILES = ('sources.json', 'election_calendar.json', 'lists.json',
          'poll_observations.jsonl', 'coalition_positions.jsonl', 'review_receipts.json')
 FILES = CORE_FILES + ('coalition_context.json', 'ko_translations.json')
+OPTIONAL_FILES = ('post_election.json', 'cooperation_review.json', 'government_formation.json')
 STATUSES = {'accepted', 'partial', 'held'}
 SEATS = 120
 
@@ -30,7 +32,7 @@ def read_inputs(root):
         text = (root / name).read_text(encoding='utf-8')
         result[name] = ([json.loads(line) for line in text.splitlines() if line.strip()]
                         if name.endswith('.jsonl') else json.loads(text))
-    for name in ('post_election.json', 'cooperation_review.json'):
+    for name in OPTIONAL_FILES:
         optional = root / name
         if optional.exists():
             result[name] = json.loads(optional.read_text(encoding='utf-8'))
@@ -207,8 +209,14 @@ def build(inputs, as_of, built_at):
     cooperation = inputs.get('cooperation_review.json')
     if cooperation is not None:
         validate_cooperation(cooperation, set(ids))
-    optional_files = tuple(name for name in ('post_election.json', 'cooperation_review.json') if name in inputs)
+    government = inputs.get('government_formation.json')
+    if government is not None:
+        validate_government(government, set(ids))
+        if date.fromisoformat(government['reviewed_on']) > clock.date():
+            raise ValueError('government review date is after build date')
+    optional_files = tuple(name for name in OPTIONAL_FILES if name in inputs)
     return {
+        **({'government_formation': government} if government is not None else {}),
         **({'cooperation_review': cooperation} if cooperation is not None else {}),
         **({'post_election': post} if post is not None else {}),
         'schema': 'israel_election_analysis_v1', 'iso3': 'ISR', 'cycle': 'knesset-26',

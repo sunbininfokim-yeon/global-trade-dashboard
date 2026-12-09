@@ -109,7 +109,9 @@ def build_kr_hynix_letf_levels(*, start: str = "2026-05-27") -> dict[str, Any]:
     today_ratio = None
     try:
         hx_amt = float(hx["Amount"].sum()) * 1_000_000  # 백만원
-        kospi = fdr.StockListing("KOSPI")
+        from market_microstructure.kospi_listing import kospi_listing
+
+        kospi = kospi_listing(min_rows=100)
         spot_amt = float(kospi.set_index("Code").loc["000660", "Amount"])
         if spot_amt > 0:
             today_ratio = hx_amt / spot_amt

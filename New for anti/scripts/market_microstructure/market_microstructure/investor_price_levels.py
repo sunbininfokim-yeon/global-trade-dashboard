@@ -417,12 +417,12 @@ _LISTING_CACHE: dict[str, pd.DataFrame] | None = None
 
 def _kospi_common_listing(*, minimum_n: int) -> pd.DataFrame:
     """Fetch and validate the ordinary-share listing; never invent a universe."""
-    import FinanceDataReader as fdr
+    from market_microstructure.kospi_listing import kospi_listing
 
     try:
         kospi = _LISTING_CACHE.get("KOSPI") if _LISTING_CACHE is not None else None
         if kospi is None:
-            kospi = fdr.StockListing("KOSPI")
+            kospi = kospi_listing(min_rows=minimum_n)
             if _LISTING_CACHE is not None and kospi is not None and not kospi.empty:
                 _LISTING_CACHE["KOSPI"] = kospi
     except Exception as exc:  # noqa: BLE001
@@ -446,7 +446,9 @@ def _kospi_common_listing(*, minimum_n: int) -> pd.DataFrame:
         raise KospiUniverseError(
             f"KOSPI listing has {len(df)} valid ordinary shares; need {minimum_n}"
         )
-    return df.sort_values("Marcap", ascending=False).reset_index(drop=True)
+    out = df.sort_values("Marcap", ascending=False).reset_index(drop=True)
+    out.attrs["source"] = kospi.attrs.get("source", "FinanceDataReader")
+    return out
 
 
 def default_kospi_universe(
@@ -1049,7 +1051,7 @@ def build_investor_price_levels_report(
                 "n": len(marcap_pairs),
                 "tickers": [{"ticker": c, "label_ko": n} for c, n in marcap_pairs],
                 "quality": "observed",
-                "source": "FinanceDataReader KOSPI Marcap (live)",
+                "source": f"{listing.attrs.get('source', 'FinanceDataReader')} Marcap (live)",
             }
         else:
             marcap_pairs = []

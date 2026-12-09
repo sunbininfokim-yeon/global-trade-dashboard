@@ -1,0 +1,857 @@
+{
+  "schema": "nuclear_power_short_lag_validation_v1",
+  "as_of": "2026-12-04",
+  "target": "positive close-to-close log return over the next five KRX sessions; zero excluded",
+  "horizon_sessions": 5,
+  "validation_method": "expanding window, quarterly refits, training label end before test quarter",
+  "features": [
+    "lead",
+    "mkt",
+    "kosdaq",
+    "qqq",
+    "sox",
+    "own_5d",
+    "own_20d",
+    "usdkrw",
+    "ura"
+  ],
+  "extra_feature": "source trailing five-session log return",
+  "probability_threshold": 0.5,
+  "block_size_sessions": 20,
+  "bootstrap_replicates": 2000,
+  "nonoverlap_stride_sessions": 10,
+  "status": "retrospective",
+  "windows": {
+    "last_3y": [
+      "2023-12-05",
+      "2026-12-04"
+    ],
+    "previous_1y": [
+      "2024-12-05",
+      "2025-12-04"
+    ],
+    "last_1y": [
+      "2025-12-05",
+      "2026-12-04"
+    ]
+  },
+  "tracks": {
+    "auxiliary": {
+      "source_codes": [
+        "034020"
+      ],
+      "target_codes": [
+        "083650",
+        "006910",
+        "388050",
+        "044490"
+      ],
+      "label_ko": "보조기기·소재",
+      "validation": {
+        "last_3y": {
+          "n": 693,
+          "actual_up_rate": 0.5064935064935064,
+          "forecasts": {
+            "past_rate": {
+              "brier": 0.2517479017901388,
+              "recall_up": 0.6695156695156695,
+              "recall_down": 0.21637426900584794,
+              "balanced_hit": 0.44294496926075877
+            },
+            "controls": {
+              "brier": 0.26229776010217626,
+              "recall_up": 0.5555555555555556,
+              "recall_down": 0.4152046783625731,
+              "balanced_hit": 0.48538011695906436
+            },
+            "plus_source": {
+              "brier": 0.26504029892992204,
+              "recall_up": 0.5299145299145299,
+              "recall_down": 0.4327485380116959,
+              "balanced_hit": 0.4813315339631129
+            }
+          },
+          "source_brier_gain": -0.002742538827745767,
+          "source_brier_gain_block_ci95": [
+            -0.006823010901392465,
+            0.0001896212021540089
+          ]
+        },
+        "previous_1y": {
+          "n": 205,
+          "actual_up_rate": 0.5756097560975609,
+          "forecasts": {
+            "past_rate": {
+              "brier": 0.2523222531890003,
+              "recall_up": 0.3305084745762712,
+              "recall_down": 0.5747126436781609,
+              "balanced_hit": 0.45261055912721604
+            },
+            "controls": {
+              "brier": 0.26611226390186615,
+              "recall_up": 0.4661016949152542,
+              "recall_down": 0.5287356321839081,
+              "balanced_hit": 0.49741866354958114
+            },
+            "plus_source": {
+              "brier": 0.269509385062355,
+              "recall_up": 0.4152542372881356,
+              "recall_down": 0.5287356321839081,
+              "balanced_hit": 0.47199493473602183
+            }
+          },
+          "source_brier_gain": -0.0033971211604889276,
+          "source_brier_gain_block_ci95": [
+            -0.009844707726303095,
+            0.0009213966816058582
+          ]
+        },
+        "last_1y": {
+          "n": 239,
+          "actual_up_rate": 0.4769874476987448,
+          "forecasts": {
+            "past_rate": {
+              "brier": 0.25146942933638133,
+              "recall_up": 1.0,
+              "recall_down": 0.0,
+              "balanced_hit": 0.5
+            },
+            "controls": {
+              "brier": 0.2521961284357353,
+              "recall_up": 0.6052631578947368,
+              "recall_down": 0.472,
+              "balanced_hit": 0.5386315789473684
+            },
+            "plus_source": {
+              "brier": 0.24959050281252618,
+              "recall_up": 0.5789473684210527,
+              "recall_down": 0.504,
+              "balanced_hit": 0.5414736842105263
+            }
+          },
+          "source_brier_gain": 0.002605625623209134,
+          "source_brier_gain_block_ci95": [
+            -0.0017043552739894757,
+            0.00623596901052865
+          ]
+        }
+      },
+      "nonoverlap_last_1y": [
+        {
+          "phase": 0,
+          "n": 24,
+          "partial_r": 0.15875309096802306
+        },
+        {
+          "phase": 1,
+          "n": 24,
+          "partial_r": 0.2926828393510224
+        },
+        {
+          "phase": 2,
+          "n": 24,
+          "partial_r": 0.36005426760968023
+        },
+        {
+          "phase": 3,
+          "n": 24,
+          "partial_r": 0.28817933112572575
+        },
+        {
+          "phase": 4,
+          "n": 24,
+          "partial_r": 0.39977733342336935
+        },
+        {
+          "phase": 5,
+          "n": 23,
+          "partial_r": -0.2793945254232744
+        },
+        {
+          "phase": 6,
+          "n": 24,
+          "partial_r": -0.26466204221938705
+        },
+        {
+          "phase": 7,
+          "n": 24,
+          "partial_r": -0.07008376587631815
+        },
+        {
+          "phase": 8,
+          "n": 24,
+          "partial_r": 0.11951994918325891
+        },
+        {
+          "phase": 9,
+          "n": 24,
+          "partial_r": 0.3696580071065209
+        }
+      ],
+      "nonoverlap_previous_1y": [
+        {
+          "phase": 0,
+          "n": 21,
+          "partial_r": -0.486023847944611
+        },
+        {
+          "phase": 1,
+          "n": 19,
+          "partial_r": -0.1635119276759285
+        },
+        {
+          "phase": 2,
+          "n": 19,
+          "partial_r": 0.2098531849947588
+        },
+        {
+          "phase": 3,
+          "n": 20,
+          "partial_r": -0.5270777252940925
+        },
+        {
+          "phase": 4,
+          "n": 21,
+          "partial_r": -0.32477775858428204
+        },
+        {
+          "phase": 5,
+          "n": 21,
+          "partial_r": -0.0035544352010948334
+        },
+        {
+          "phase": 6,
+          "n": 21,
+          "partial_r": -0.6843687278400347
+        },
+        {
+          "phase": 7,
+          "n": 21,
+          "partial_r": -0.39282934504567407
+        },
+        {
+          "phase": 8,
+          "n": 21,
+          "partial_r": -0.06773809866031867
+        },
+        {
+          "phase": 9,
+          "n": 21,
+          "partial_r": -0.01291889491941231
+        }
+      ]
+    },
+    "instrumentation": {
+      "source_codes": [
+        "034020"
+      ],
+      "target_codes": [
+        "105840",
+        "032820"
+      ],
+      "label_ko": "계측·제어",
+      "validation": {
+        "last_3y": {
+          "n": 692,
+          "actual_up_rate": 0.4869942196531792,
+          "forecasts": {
+            "past_rate": {
+              "brier": 0.25066205138945424,
+              "recall_up": 0.0,
+              "recall_down": 1.0,
+              "balanced_hit": 0.5
+            },
+            "controls": {
+              "brier": 0.25883806444780083,
+              "recall_up": 0.2522255192878338,
+              "recall_down": 0.7098591549295775,
+              "balanced_hit": 0.4810423371087057
+            },
+            "plus_source": {
+              "brier": 0.25856217195740616,
+              "recall_up": 0.27299703264094954,
+              "recall_down": 0.7070422535211267,
+              "balanced_hit": 0.4900196430810381
+            }
+          },
+          "source_brier_gain": 0.00027589249039468083,
+          "source_brier_gain_block_ci95": [
+            -0.0024541612136618606,
+            0.003144020344405155
+          ]
+        },
+        "previous_1y": {
+          "n": 205,
+          "actual_up_rate": 0.5170731707317073,
+          "forecasts": {
+            "past_rate": {
+              "brier": 0.25258104710224616,
+              "recall_up": 0.0,
+              "recall_down": 1.0,
+              "balanced_hit": 0.5
+            },
+            "controls": {
+              "brier": 0.26009162809641406,
+              "recall_up": 0.19811320754716982,
+              "recall_down": 0.7878787878787878,
+              "balanced_hit": 0.49299599771297886
+            },
+            "plus_source": {
+              "brier": 0.2580887354998038,
+              "recall_up": 0.24528301886792453,
+              "recall_down": 0.7878787878787878,
+              "balanced_hit": 0.5165809033733562
+            }
+          },
+          "source_brier_gain": 0.0020028925966102356,
+          "source_brier_gain_block_ci95": [
+            -0.003452394963271182,
+            0.008141932775392186
+          ]
+        },
+        "last_1y": {
+          "n": 239,
+          "actual_up_rate": 0.4476987447698745,
+          "forecasts": {
+            "past_rate": {
+              "brier": 0.24825772572030502,
+              "recall_up": 0.0,
+              "recall_down": 1.0,
+              "balanced_hit": 0.5
+            },
+            "controls": {
+              "brier": 0.27082909047412124,
+              "recall_up": 0.37383177570093457,
+              "recall_down": 0.5378787878787878,
+              "balanced_hit": 0.45585528178986123
+            },
+            "plus_source": {
+              "brier": 0.2714953168796608,
+              "recall_up": 0.38317757009345793,
+              "recall_down": 0.5833333333333334,
+              "balanced_hit": 0.4832554517133957
+            }
+          },
+          "source_brier_gain": -0.0006662264055396311,
+          "source_brier_gain_block_ci95": [
+            -0.007016766259267255,
+            0.00493561442196657
+          ]
+        }
+      },
+      "nonoverlap_last_1y": [
+        {
+          "phase": 0,
+          "n": 24,
+          "partial_r": -0.1489681926007374
+        },
+        {
+          "phase": 1,
+          "n": 24,
+          "partial_r": -0.06047567211376734
+        },
+        {
+          "phase": 2,
+          "n": 24,
+          "partial_r": -0.2388496541954581
+        },
+        {
+          "phase": 3,
+          "n": 24,
+          "partial_r": 0.08542811562362997
+        },
+        {
+          "phase": 4,
+          "n": 24,
+          "partial_r": -0.2047178689401031
+        },
+        {
+          "phase": 5,
+          "n": 23,
+          "partial_r": -0.23016897185401647
+        },
+        {
+          "phase": 6,
+          "n": 24,
+          "partial_r": -0.07461560741826309
+        },
+        {
+          "phase": 7,
+          "n": 24,
+          "partial_r": 0.037650720437514384
+        },
+        {
+          "phase": 8,
+          "n": 24,
+          "partial_r": 0.13389704506262395
+        },
+        {
+          "phase": 9,
+          "n": 24,
+          "partial_r": 0.21198361528298582
+        }
+      ],
+      "nonoverlap_previous_1y": [
+        {
+          "phase": 0,
+          "n": 21,
+          "partial_r": -0.12849879569799055
+        },
+        {
+          "phase": 1,
+          "n": 19,
+          "partial_r": 0.07303617199819273
+        },
+        {
+          "phase": 2,
+          "n": 19,
+          "partial_r": 0.04150585690050785
+        },
+        {
+          "phase": 3,
+          "n": 20,
+          "partial_r": -0.08619812303084054
+        },
+        {
+          "phase": 4,
+          "n": 21,
+          "partial_r": -0.0656052138826362
+        },
+        {
+          "phase": 5,
+          "n": 21,
+          "partial_r": 0.3811071168837247
+        },
+        {
+          "phase": 6,
+          "n": 21,
+          "partial_r": 0.10748346028413408
+        },
+        {
+          "phase": 7,
+          "n": 21,
+          "partial_r": 0.21230665516164274
+        },
+        {
+          "phase": 8,
+          "n": 21,
+          "partial_r": -0.02694692583714513
+        },
+        {
+          "phase": 9,
+          "n": 21,
+          "partial_r": -0.04431651123717956
+        }
+      ]
+    },
+    "new_build": {
+      "source_codes": [
+        "034020"
+      ],
+      "target_codes": [
+        "052690",
+        "000720"
+      ],
+      "label_ko": "신규 설계·시공",
+      "validation": {
+        "last_3y": {
+          "n": 693,
+          "actual_up_rate": 0.4790764790764791,
+          "forecasts": {
+            "past_rate": {
+              "brier": 0.24987022174168705,
+              "recall_up": 0.0,
+              "recall_down": 1.0,
+              "balanced_hit": 0.5
+            },
+            "controls": {
+              "brier": 0.25119024024351777,
+              "recall_up": 0.3644578313253012,
+              "recall_down": 0.6371191135734072,
+              "balanced_hit": 0.5007884724493542
+            },
+            "plus_source": {
+              "brier": 0.2514417346089089,
+              "recall_up": 0.3493975903614458,
+              "recall_down": 0.6398891966759003,
+              "balanced_hit": 0.49464339351867304
+            }
+          },
+          "source_brier_gain": -0.0002514943653911686,
+          "source_brier_gain_block_ci95": [
+            -0.0007952905411373498,
+            0.0002957028686856002
+          ]
+        },
+        "previous_1y": {
+          "n": 205,
+          "actual_up_rate": 0.5414634146341464,
+          "forecasts": {
+            "past_rate": {
+              "brier": 0.2519940902349961,
+              "recall_up": 0.0,
+              "recall_down": 1.0,
+              "balanced_hit": 0.5
+            },
+            "controls": {
+              "brier": 0.24633131489513144,
+              "recall_up": 0.42342342342342343,
+              "recall_down": 0.776595744680851,
+              "balanced_hit": 0.6000095840521372
+            },
+            "plus_source": {
+              "brier": 0.24697220409241846,
+              "recall_up": 0.3783783783783784,
+              "recall_down": 0.776595744680851,
+              "balanced_hit": 0.5774870615296147
+            }
+          },
+          "source_brier_gain": -0.0006408891972870497,
+          "source_brier_gain_block_ci95": [
+            -0.0022753908176144206,
+            0.0005906346026847369
+          ]
+        },
+        "last_1y": {
+          "n": 239,
+          "actual_up_rate": 0.4393305439330544,
+          "forecasts": {
+            "past_rate": {
+              "brier": 0.2487817723409607,
+              "recall_up": 0.0,
+              "recall_down": 1.0,
+              "balanced_hit": 0.5
+            },
+            "controls": {
+              "brier": 0.2587174872177615,
+              "recall_up": 0.3619047619047619,
+              "recall_down": 0.5298507462686567,
+              "balanced_hit": 0.44587775408670927
+            },
+            "plus_source": {
+              "brier": 0.2589019386817469,
+              "recall_up": 0.37142857142857144,
+              "recall_down": 0.5298507462686567,
+              "balanced_hit": 0.45063965884861407
+            }
+          },
+          "source_brier_gain": -0.0001844514639853867,
+          "source_brier_gain_block_ci95": [
+            -0.00038563176136710537,
+            0.00018684008751780083
+          ]
+        }
+      },
+      "nonoverlap_last_1y": [
+        {
+          "phase": 0,
+          "n": 24,
+          "partial_r": -0.069553827902235
+        },
+        {
+          "phase": 1,
+          "n": 24,
+          "partial_r": -0.09780564450786307
+        },
+        {
+          "phase": 2,
+          "n": 24,
+          "partial_r": -0.11725977124350707
+        },
+        {
+          "phase": 3,
+          "n": 24,
+          "partial_r": -0.026416779416069715
+        },
+        {
+          "phase": 4,
+          "n": 24,
+          "partial_r": -0.36607614108438785
+        },
+        {
+          "phase": 5,
+          "n": 23,
+          "partial_r": -0.20503064748161887
+        },
+        {
+          "phase": 6,
+          "n": 24,
+          "partial_r": -0.15722707366310598
+        },
+        {
+          "phase": 7,
+          "n": 24,
+          "partial_r": 0.1360134747508817
+        },
+        {
+          "phase": 8,
+          "n": 24,
+          "partial_r": 0.25126079017888936
+        },
+        {
+          "phase": 9,
+          "n": 24,
+          "partial_r": -0.05581943152911852
+        }
+      ],
+      "nonoverlap_previous_1y": [
+        {
+          "phase": 0,
+          "n": 21,
+          "partial_r": -0.4001489898654852
+        },
+        {
+          "phase": 1,
+          "n": 19,
+          "partial_r": -0.007982873749173934
+        },
+        {
+          "phase": 2,
+          "n": 19,
+          "partial_r": -0.07456772921232568
+        },
+        {
+          "phase": 3,
+          "n": 20,
+          "partial_r": -0.14435376198397026
+        },
+        {
+          "phase": 4,
+          "n": 21,
+          "partial_r": -0.3078577396313217
+        },
+        {
+          "phase": 5,
+          "n": 21,
+          "partial_r": 0.10857239436228168
+        },
+        {
+          "phase": 6,
+          "n": 21,
+          "partial_r": -0.11901848077374952
+        },
+        {
+          "phase": 7,
+          "n": 21,
+          "partial_r": -0.5399409194140261
+        },
+        {
+          "phase": 8,
+          "n": 21,
+          "partial_r": -0.3071450552548885
+        },
+        {
+          "phase": 9,
+          "n": 21,
+          "partial_r": 0.12401200210335599
+        }
+      ]
+    },
+    "maintenance": {
+      "source_codes": [
+        "051600"
+      ],
+      "target_codes": [
+        "126720",
+        "457550",
+        "094820",
+        "036190",
+        "130660"
+      ],
+      "label_ko": "가동원전 정비",
+      "validation": {
+        "last_3y": {
+          "n": 295,
+          "actual_up_rate": 0.5254237288135594,
+          "forecasts": {
+            "past_rate": {
+              "brier": 0.2582635055557573,
+              "recall_up": 0.0,
+              "recall_down": 1.0,
+              "balanced_hit": 0.5
+            },
+            "controls": {
+              "brier": 0.2901627933723599,
+              "recall_up": 0.36774193548387096,
+              "recall_down": 0.6571428571428571,
+              "balanced_hit": 0.5124423963133641
+            },
+            "plus_source": {
+              "brier": 0.29642573674942707,
+              "recall_up": 0.4129032258064516,
+              "recall_down": 0.5642857142857143,
+              "balanced_hit": 0.4885944700460829
+            }
+          },
+          "source_brier_gain": -0.006262943377067108,
+          "source_brier_gain_block_ci95": [
+            -0.01742419345713451,
+            0.00624214479105594
+          ]
+        },
+        "previous_1y": {
+          "n": 84,
+          "actual_up_rate": 0.5714285714285714,
+          "forecasts": {
+            "past_rate": {
+              "brier": 0.2693093370434372,
+              "recall_up": 0.0,
+              "recall_down": 1.0,
+              "balanced_hit": 0.5
+            },
+            "controls": {
+              "brier": 0.31282632379103453,
+              "recall_up": 0.2916666666666667,
+              "recall_down": 0.5555555555555556,
+              "balanced_hit": 0.42361111111111116
+            },
+            "plus_source": {
+              "brier": 0.30140865356862323,
+              "recall_up": 0.3333333333333333,
+              "recall_down": 0.5,
+              "balanced_hit": 0.41666666666666663
+            }
+          },
+          "source_brier_gain": 0.011417670222411339,
+          "source_brier_gain_block_ci95": [
+            -0.005870283020206491,
+            0.037144303915818716
+          ]
+        },
+        "last_1y": {
+          "n": 206,
+          "actual_up_rate": 0.5,
+          "forecasts": {
+            "past_rate": {
+              "brier": 0.25337970183155184,
+              "recall_up": 0.0,
+              "recall_down": 1.0,
+              "balanced_hit": 0.5
+            },
+            "controls": {
+              "brier": 0.2836598352444905,
+              "recall_up": 0.3786407766990291,
+              "recall_down": 0.6990291262135923,
+              "balanced_hit": 0.5388349514563107
+            },
+            "plus_source": {
+              "brier": 0.29662192263825826,
+              "recall_up": 0.42718446601941745,
+              "recall_down": 0.5922330097087378,
+              "balanced_hit": 0.5097087378640777
+            }
+          },
+          "source_brier_gain": -0.012962087393767722,
+          "source_brier_gain_block_ci95": [
+            -0.025499827990543025,
+            0.00021190809844784687
+          ]
+        }
+      },
+      "nonoverlap_last_1y": [
+        {
+          "phase": 0,
+          "n": 21,
+          "partial_r": -0.20654917972914405
+        },
+        {
+          "phase": 1,
+          "n": 20,
+          "partial_r": -0.03319956400496106
+        },
+        {
+          "phase": 2,
+          "n": 20,
+          "partial_r": -0.06856668062348167
+        },
+        {
+          "phase": 3,
+          "n": 20,
+          "partial_r": -0.05404200793807474
+        },
+        {
+          "phase": 4,
+          "n": 21,
+          "partial_r": 0.1496774263299844
+        },
+        {
+          "phase": 5,
+          "n": 20,
+          "partial_r": 0.7179471930923668
+        },
+        {
+          "phase": 6,
+          "n": 21,
+          "partial_r": -0.2063197892133672
+        },
+        {
+          "phase": 7,
+          "n": 21,
+          "partial_r": 0.17100838760442805
+        },
+        {
+          "phase": 8,
+          "n": 21,
+          "partial_r": 0.05023637097965867
+        },
+        {
+          "phase": 9,
+          "n": 21,
+          "partial_r": -0.2633964415916269
+        }
+      ],
+      "nonoverlap_previous_1y": [
+        {
+          "phase": 0,
+          "n": 16,
+          "partial_r": -0.6698917630432863
+        },
+        {
+          "phase": 1,
+          "n": 14,
+          "partial_r": -0.8276181307569233
+        },
+        {
+          "phase": 2,
+          "n": 14,
+          "partial_r": -0.4672617281989149
+        },
+        {
+          "phase": 3,
+          "n": 14,
+          "partial_r": -0.1733760176006632
+        },
+        {
+          "phase": 4,
+          "n": 15,
+          "partial_r": 0.29903557588880136
+        },
+        {
+          "phase": 5,
+          "n": 16,
+          "partial_r": -0.01136983523716644
+        },
+        {
+          "phase": 6,
+          "n": 16,
+          "partial_r": -0.4932648924100211
+        },
+        {
+          "phase": 7,
+          "n": 16,
+          "partial_r": -0.3766152378954439
+        },
+        {
+          "phase": 8,
+          "n": 16,
+          "partial_r": -0.47920451445503115
+        },
+        {
+          "phase": 9,
+          "n": 16,
+          "partial_r": -0.47371157252551327
+        }
+      ]
+    }
+  }
+}

@@ -37,7 +37,7 @@ const LABELS = {
     armed_forces_staff: '군 총참모부', council_of_representatives: '대표의회', kurdistan_region: '쿠르디스탄 지역',
     knesset_25: '제25대 크네세트', knesset_26: '제26대 크네세트', milli_majlis: '밀리 마즐리스', privy_council: '추밀원',
     dissolution: '의회 해산', election: '선거', elections: '선거', quebec_election: '퀘벡 선거',
-    senate_2027_projection: '2027 상원 전망', demographics: '구성', alternatives: '대안', dated_titles: '날짜별 직함',
+    european_group: '유럽의회 정치그룹', senate_2027_projection: '2027 상원 전망', demographics: '구성', alternatives: '대안', dated_titles: '날짜별 직함',
     elysee: '엘리제(대통령실)', regions: '지역', people: '명단', members: '의원', parties: '정당', groups: '교섭단체',
     speaker: '의장', deputy_speaker: '부의장', secretary_general: '사무총장', standing_committees: '상임위원회',
     committees: '위원회', seats: '의석', by_party: '정당별', local_election_2026: '2026 지방선거',
@@ -370,14 +370,14 @@ const splitByRank = (title, people) => {
 
 // 한 갈래를 단으로 편다. 사람이 바로 들어 있는 값은 그 단의 박스가 되고, 사람 목록이나
 // 하위 묶음은 'A · B' 이름의 하위 단이 된다.
-const collectTiers = (key, value, title, tiers, depth = 0) => {
+const collectTiers = (key, value, title, tiers, rankPeople, depth = 0) => {
     if (value === null || value === undefined || isScalar(value) || HIDDEN_KEYS.has(key) || depth > 3) return;
     if (Array.isArray(value)) {
         if (value.length && value.every(isGroup)) { tiers.push({ title, seats: value }); return; }
-        const people = value.filter((item) => isPerson(item) && !isGroup(item));
-        if (people.length) tiers.push(...splitByRank(title, people.map((p) => [p, ''])));
+        const people = value.filter((item) => isPerson(item) && !isGroup(item)).map((person) => [person, '']);
+        if (people.length) tiers.push(...(rankPeople ? splitByRank(title, people) : [{ title, people }]));
         value.filter((item) => item && typeof item === 'object' && !isPerson(item))
-            .forEach((item, i, rest) => collectTiers(key, item, rest.length > 1 ? `${title} ${i + 1}` : title, tiers, depth + 1));
+            .forEach((item, i, rest) => collectTiers(key, item, rest.length > 1 ? `${title} ${i + 1}` : title, tiers, rankPeople, depth + 1));
         return;
     }
     if (isCountMap(value)) { tiers.push({ title, counts: value }); return; }
@@ -395,10 +395,10 @@ const collectTiers = (key, value, title, tiers, depth = 0) => {
             own.people.push([v, label(k)]);
             Object.entries(v).forEach(([gk, gv]) => {
                 if (gv && typeof gv === 'object' && (Array.isArray(gv) ? gv.some(isPerson) || gv.every(isGroup) : isPerson(gv))) {
-                    collectTiers(gk, gv, `${title} · ${label(gk)}`, tiers, depth + 2);
+                    collectTiers(gk, gv, `${title} · ${label(gk)}`, tiers, rankPeople, depth + 2);
                 }
             });
-        } else collectTiers(k, v, LIST_WORDS.has(k) ? title : `${title} · ${label(k)}`, tiers, depth + 1);
+        } else collectTiers(k, v, LIST_WORDS.has(k) ? title : `${title} · ${label(k)}`, tiers, rankPeople, depth + 1);
     });
 };
 
@@ -419,7 +419,7 @@ export const personnelPartHtml = (data, categories, excludeKeys = new Set()) => 
     const entries = categories.flatMap((cat) => byCategory.get(cat) || []).filter(([k]) => !excludeKeys.has(k));
     if (!entries.length) return '';
     const tiers = [];
-    entries.forEach(([k, v]) => collectTiers(k, v, label(k, true), tiers));
+    entries.forEach(([k, v]) => collectTiers(k, v, label(k, true), tiers, k !== 'orientation'));
     const shown = tiers.filter((t) => t.seats?.length || t.counts || t.people?.length);
     const detail = entries.map(([k, v]) => `<section class="pr-section"><p class="pr-note"><b>${escapeHtml(label(k, true))}</b></p>${renderNode(k, v, 0)}</section>`).join('');
     return `<div class="pr-roster">
@@ -436,7 +436,7 @@ export const personnelKeyTiers = (data, keys) => {
     keys.filter((k) => data?.[k]).forEach((k) => {
         const top = label(k, true);
         const before = tiers.length;
-        collectTiers(k, data[k], top, tiers);
+        collectTiers(k, data[k], top, tiers, k !== 'orientation');
         // 쪽 제목이 이미 그 묶음을 말하므로 단 제목에서 맨 위 이름은 뗀다.
         if (keys.length === 1) tiers.slice(before).forEach((t) => { t.title = t.title === top ? top : t.title.replace(`${top} · `, ''); });
     });

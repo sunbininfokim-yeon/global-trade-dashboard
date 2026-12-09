@@ -1,0 +1,231 @@
+"""Public inputs and unit conversions for the five-market energy outlook."""
+
+import csv
+import io
+import json
+import math
+import zipfile
+from concurrent.futures import ThreadPoolExecutor
+
+from market_sources import EMBER_CSV, JODI_META, MARKETS, put
+from sources import KOREA_POINTS, get
+
+REGIONS = {
+    "KOR": ("한국", "KS", "KR", KOREA_POINTS),
+    "JPN": ("일본", "JA", "JP", MARKETS["JPN"][2]),
+    "CHN": ("중국", "CH", "CN", MARKETS["CHN"][2]),
+    "USA": ("미국", "US", "US", MARKETS["USA"][2]),
+    "EU27": ("유럽연합 27개국", None, None,
+             [(52.5, 13.4), (48.9, 2.4), (41.9, 12.5), (40.4, -3.7), (52.1, 5.1)]),
+}
+EU_PARTNERS = frozenset("AT BE BG HR CY CZ DK EE FI FR DE EL HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE".split())
+EU_SIGNAL_MARKETS = ("DEU", "FRA", "ITA", "ESP", "NLD")
+GAS_NET = 0.90
+COAL_NET = 0.95
+TWH_TO_PJ = 3.6
+EU_API = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/"
+EIA_API = "https://www.eia.gov/international/data/csv/"
+NASA_DAILY = "https://power.larc.nasa.gov/api/temporal/daily/point"
+SOURCES = {
+    "iea": ("IEA Global Energy and Climate Model 2026", "https://www.iea.org/files/cb7f1712-aad9-41c8-b80f-dcd37219cb72/GlobalEnergyandClimateModelDocumentation2026.pdf#page=29"),
+    "eurostat": ("Eurostat 에너지밸런스 방법론", "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Energy_balance_-_new_methodology"),
+    "annual_eu": ("Eurostat 연간 에너지밸런스", "https://ec.europa.eu/eurostat/databrowser/view/nrg_bal_c/default/table?lang=en"),
+    "annual_eia": ("EIA 국제 에너지 통계", "https://www.eia.gov/international/data/"),
+    "eu_monthly": ("Eurostat 월별 가스 수급", "https://ec.europa.eu/eurostat/databrowser/view/nrg_cb_gasm/default/table?lang=en"),
+    "eu_lng": ("Eurostat 원산지별 가스 수입", "https://ec.europa.eu/eurostat/databrowser/view/nrg_ti_gasm/default/table?lang=en"),
+    "eu_heating": ("Eurostat 가정 난방 최종에너지", "https://ec.europa.eu/eurostat/databrowser/view/nrg_d_hhq/default/table?lang=en"),
+    "jodi": ("JODI 월별 가스", "https://www.jodidata.org/gas/database/data-downloads.aspx"),
+    "ember": ("Ember 월별 발전량", "https://ember-energy.org/data/monthly-electricity-data/"),
+    "nasa": ("NASA POWER 일별 기온", "https://power.larc.nasa.gov/docs/services/api/temporal/daily/"),
+    "nmme": ("NOAA NMME 계절예보 보관소", "https://ftp.cpc.ncep.noaa.gov/NMME/archive/"),
+    "gcca": ("GCCA 소성로 열 원단위·연료 비중", "https://gccassociation.org/list-of-data-available-on-the-gnr/"),
+    "conversion": ("IEA 발열량 환산 방법", "https://iea.blob.core.windows.net/assets/6ccac193-a401-4730-b2c6-394304d06fac/EnergyProjections_Documentation-2023edition.pdf#page=25"),
+}
+EIA_FLOWS = {"production": "production", "consumption": "demand", "imports": "imports", "exports": "exports"}
+EU_FLOWS = {"PPRD": "production", "IMP": "imports", "EXP": "exports", "STK_CHG": "stock_draw",
+            "GIC": "demand", "TI_EHG_E": "power_heat", "FC_E": "final_energy", "FC_IND_E": "industry",
+            "FC_OTH_HH_E": "households"}
+JODI_FLOWS = {"TOTDEMO": "demand", "TOTDEMC": "calculated_demand", "MAINTOT": "power_heat",
+              "IMPLNG": "lng_import", "EXPLNG": "lng_export", "IMPPIP": "pipe_import", "EXPPIP": "pipe_export",
+              "INDPROD": "production", "OSOURCES": "other_supply", "CLOSTLV": "stock"}
+
+
+def observation(raw):
+    try:
+        value = float(raw)
+    except (ValueError, TypeError):
+        return None
+    return value if math.isfinite(value) else None
+
+
+def eia_annual(stream, fuel):
+    codes = {region[1]: key for key, region in REGIONS.items() if region[1]}
+    product, ratio = ("coal", COAL_NET) if fuel == "coal" else ("dry natural gas", GAS_NET)
+    result = {code: {} for code in codes.values()}
+    for row in csv.DictReader(stream):
+        code, flow = codes.get(row["FIPSCODE"]), EIA_FLOWS.get(row["ACTIVITY"])
+        stamp = row["DATE"][-4:]
+        if code and flow and row["PRODUCT"] == product and row["UNIT"] == "TJ" and stamp.isdigit():
+            value = observation(row["DATAVALUE_UNROUNDED"])
+            if value is not None and value >= 0 and int(stamp) >= 1990:
+                put(result[code].setdefault(flow, {}), stamp, value * ratio / 1000)
+    return result
+
+
+def eurostat_series(raw, **selectors):
+    dimensions = raw["id"]
+    indices = {key: raw["dimension"][key]["category"]["index"] for key in dimensions}
+    selections = {key: selectors[key] if key in selectors else next(iter(indices[key]), None)
+                  for key in dimensions if key != "time"}
+    if any(value not in indices[key] for key, value in selections.items()):
+        return {}
+    if any(len(indices[key]) > 1 and key not in selectors for key in selections):
+        raise ValueError("Missing selector for a Eurostat dimension")
+    result = {}
+    for period, time_index in indices["time"].items():
+        flat = 0
+        for key, size in zip(dimensions, raw["size"]):
+            pos = time_index if key == "time" else indices[key][selections[key]]
+            flat = flat * size + pos
+        values = raw["value"]
+        raw_value = values.get(str(flat)) if isinstance(values, dict) else values[flat] if flat < len(values) else None
+        value = observation(raw_value)
+        if value is not None:
+            result[period] = value
+    return result
+
+
+def combine_series(*series):
+    return {period: sum(rows[period] for rows in series)
+            for period in sorted(set.intersection(*(set(rows) for rows in series)))}
+
+
+def eu_annual(raw, products):
+    result = {}
+    for source, flow in EU_FLOWS.items():
+        numerator = combine_series(*(eurostat_series(raw, siec=product, nrg_bal=source) for product in products))
+        if numerator:
+            result[flow] = {period: value / 1000 for period, value in numerator.items()}
+    return result
+
+
+def jodi_monthly(path, regions=REGIONS):
+    codes = {region[2]: key for key, region in regions.items() if region[2]}
+    result = {code: {} for code in codes.values()}
+    with zipfile.ZipFile(path) as archive:
+        filename = next(name for name in archive.namelist() if name.lower().endswith(".csv"))
+        with io.TextIOWrapper(archive.open(filename), encoding="utf-8-sig", newline="") as stream:
+            for row in csv.DictReader(stream):
+                code, flow = codes.get(row["REF_AREA"]), JODI_FLOWS.get(row["FLOW_BREAKDOWN"])
+                if not code or not flow or row["UNIT_MEASURE"] != "TJ" or row["ENERGY_PRODUCT"] != "NATGAS":
+                    continue
+                if row["ASSESSMENT_CODE"] in {"1", "2", "3"}:
+                    value = observation(row["OBS_VALUE"])
+                    if value is not None and value >= 0:
+                        raw = row["TIME_PERIOD"]
+                        period = raw[:7] if "-" in raw else f"{raw[:4]}-{raw[4:6]}"
+                        put(result[code].setdefault(flow, {}), period, value * GAS_NET / 1000)
+    return result
+
+
+def ember_power(path, regions=REGIONS, period_field="Date", include_mix=False):
+    result = {code: {} for code in regions}
+    names = {"Coal": "coal", "Total generation": "total", "Gas": "gas"}
+    if include_mix:
+        names.update({"Renewables": "renewables", "Nuclear": "nuclear"})
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        for row in csv.DictReader(stream):
+            code = "EU27" if row["Area"] == "EU" else row["ISO 3 code"]
+            group = names.get(row["Electricity source"])
+            if code in result and group:
+                value = observation(row["Generation (TWh)"])
+                if value is not None and value >= 0:
+                    put(result[code].setdefault(group, {}), row[period_field][:7], value * TWH_TO_PJ)
+    return result
+
+
+def refresh_file(cache, name, url, params=None):
+    path = cache / name
+    if not path.exists():
+        cache.mkdir(parents=True, exist_ok=True)
+        temporary = path.with_suffix(".download")
+        try:
+            with get(url, params=params, stream=True) as response, temporary.open("wb") as stream:
+                for chunk in response.iter_content(chunk_size=128 * 1024):
+                    stream.write(chunk)
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
+    return path
+
+
+def load_inputs(cache, as_of, workers):
+    euro_geo = {"geo": "EU27_2020"}
+    specs = {
+        "eia_coal": (EIA_API + "coal-prod_annual.csv", None),
+        "eia_gas": (EIA_API + "naturalgas_annual.csv", None),
+        "ember": (EMBER_CSV, None),
+        "eu_coal": (EU_API + "nrg_bal_c", {**euro_geo, "siec": "C0000X0350-0370", "unit": "TJ"}),
+        "eu_gas": (EU_API + "nrg_bal_c", {**euro_geo, "siec": "G3000", "unit": "TJ"}),
+        "eu_hh": (EU_API + "nrg_d_hhq", {**euro_geo, "unit": "TJ"}),
+        "eu_monthly": (EU_API + "nrg_cb_gasm", {**euro_geo, "unit": "TJ_GCV"}),
+        "eu_lng_partners": (EU_API + "nrg_ti_gasm", {**euro_geo, "unit": "TJ_GCV", "siec": "G3200"}),
+        "noaa_sst": ("https://www.cpc.ncep.noaa.gov/data/indices/sstoi.indices", None),
+    }
+    for key, (_, _, _, places) in REGIONS.items():
+        for index, (latitude, longitude) in enumerate(places):
+            specs[f"weather_{key}_{index}"] = (
+                NASA_DAILY, {"parameters": "T2M", "community": "RE", "latitude": latitude, "longitude": longitude,
+                             "start": "19900101", "end": as_of.strftime("%Y%m%d"), "format": "JSON"})
+
+    def fetch(item):
+        key, (url, params) = item
+        return key, refresh_file(cache, key, url, params)
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        paths = dict(pool.map(fetch, specs.items()))
+
+    jodi = cache / "jodi"
+    if not jodi.exists():
+        metadata = get(JODI_META).json()
+        file = next(item["filename"] for item in metadata["files"] if item["format"] == "CSV" and not item.get("ignore"))
+        jodi = refresh_file(cache, "jodi", f"https://www.jodidata.org/jodi-publisher/gas/{metadata['publicationId']}/{file}")
+
+    def payload(name):
+        return json.loads(paths[name].read_text(encoding="utf-8"))
+
+    annual = {}
+    for fuel in ("coal", "gas"):
+        with paths[f"eia_{fuel}"].open(encoding="utf-8-sig", newline="") as stream:
+            annual[fuel] = eia_annual(stream, fuel)
+        annual[fuel]["EU27"] = eu_annual(payload("eu_coal" if fuel == "coal" else "eu_gas"),
+                                        ["C0000X0350-0370"] if fuel == "coal" else ["G3000"])
+
+    gas = jodi_monthly(jodi)
+    raw = payload("eu_monthly")
+    eu_map = {"IC_OBS": "demand", "IC_CAL_MG": "calculated_demand", "TI_EHG_MAP": "power_heat",
+              "IPRD": "production", "FC_IND": "industry", "FC_OTH": "other", "TOS": "other_supply"}
+    gas["EU27"] = {flow: {stamp: value * GAS_NET / 1000 for stamp, value in eurostat_series(raw, nrg_bal=code).items()
+                        if value >= 0} for code, flow in eu_map.items()}
+    imports = payload("eu_lng_partners")
+    reported = eurostat_series(imports, partner="TOTAL")
+    internal = [eurostat_series(imports, partner=code) for code in sorted(EU_PARTNERS)]
+    gas["EU27"]["lng_import"] = {stamp: max(0, value - sum(rows.get(stamp, 0) for rows in internal)) * GAS_NET / 1000
+                                 for stamp, value in reported.items()}
+
+    weather = {}
+    for key, (_, _, _, places) in REGIONS.items():
+        weather[key] = [payload(f"weather_{key}_{index}")["properties"]["parameter"]["T2M"]
+                        for index in range(len(places))]
+    household_raw = payload("eu_hh")
+    household = {fuel: {year: value / 1000 for year, value in eurostat_series(
+        household_raw, siec=product, nrg_bal="FC_OTH_HH_E_SH").items()}
+        for fuel, product in {"total": "TOTAL", "gas": "G3000", "solid": "SFF_P1000_S2000"}.items()}
+    nino = {}
+    for line in paths["noaa_sst"].read_text().splitlines()[1:]:
+        if line.strip():
+            year, month, *values = line.split()
+            anomaly = observation(values[-1])
+            if anomaly is not None and abs(anomaly) < 10:
+                nino[f"{int(year):04}-{int(month):02}"] = anomaly
+    return annual, gas, ember_power(paths["ember"]), weather, household, nino

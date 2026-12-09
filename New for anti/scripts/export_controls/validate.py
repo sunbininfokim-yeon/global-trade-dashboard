@@ -14,7 +14,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from .catalogue import DIRECTORY as CATALOGUE
-from .catalogue import load as load_catalogue
+from .catalogue import load as load_catalogue, load_trade_scope
 from .universe import load as load_universe
 
 LEVELS = {"prohibited", "restricted", "watch", "lifted"}
@@ -25,6 +25,7 @@ DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 HS = re.compile(r"^\d{4}(\d{2}){0,3}$")  # 4, 6, 8 or 10 digits, no guesses pasted as text
 ISO3 = re.compile(r"^[A-Z]{3}$")
 ID = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+COMMODITY_ID = re.compile(r"^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$")
 
 # A news write-up can support medium. It cannot support high.
 NEWS_HOSTS = {
@@ -147,12 +148,83 @@ def validate_document(doc, universe, today=None):
     return errors
 
 
+def validate_trade_scope(scope, export_ids):
+    if not isinstance(scope, dict) or scope.get("schema_version") != "commodity-trade-scope-v1":
+        return ["trade scope: invalid schema version"]
+    errors = []
+    if not _parse_day(scope.get("as_of")):
+        errors.append("trade scope: as_of must be a date")
+    countries, categories = scope.get("countries"), scope.get("categories")
+    if not isinstance(countries, dict) or not countries or not isinstance(categories, dict) or not categories:
+        return errors + ["trade scope: countries and categories must be nonempty objects"]
+    for key in ("markets", "imports", "processing", "production"):
+        if key == "production" and key not in scope:
+            continue
+        rows = scope.get(key)
+        if not isinstance(rows, list) or not rows:
+            errors.append(f"trade scope: {key} must be a nonempty list")
+            continue
+        seen = set()
+        required = {
+            "markets": ("role_ko", "suppliers", "markets"),
+            "imports": ("iso", "status_ko", "origin_ko", "measure_ko"),
+            "processing": ("iso", "status_ko", "raw_ko", "processed_ko"),
+            "production": ("iso", "status_ko", "scope_ko", "measure_type_ko", "measure_ko",
+                           "quota_ko", "follow_up_ko"),
+        }[key]
+        for row in rows:
+            name = row.get("id") if key != "markets" else row.get("commodity_ko")
+            prefix = f"trade scope {key}/{name}"
+            if not name or name in seen:
+                errors.append(f"{prefix}: row identifier missing or duplicate")
+            seen.add(name)
+            if row.get("category") not in categories or not row.get("commodity_ko"):
+                errors.append(f"{prefix}: missing commodity or unknown category")
+            if any(not row.get(field) for field in required):
+                errors.append(f"{prefix}: missing required field")
+            if "commodities" in row:
+                commodities = row["commodities"]
+                if (not isinstance(commodities, list) or not commodities
+                        or any(not isinstance(slug, str) or not COMMODITY_ID.fullmatch(slug) for slug in commodities)
+                        or len(set(commodities)) != len(commodities)):
+                    errors.append(f"{prefix}: invalid commodity IDs")
+            if "products" in row:
+                products = row["products"]
+                if (key != "processing" or not isinstance(products, list) or not products
+                        or any(not isinstance(product, dict) or any(
+                            not isinstance(product.get(field), str) or not product[field].strip()
+                            for field in ("form_ko", "stage_ko", "rule_ko")
+                        ) for product in products)):
+                    errors.append(f"{prefix}: invalid processing products")
+            isos = [*(row.get("suppliers") or []), *(row.get("markets") or [])] if key == "markets" else [row.get("iso")]
+            if any(iso not in countries for iso in isos):
+                errors.append(f"{prefix}: unknown country")
+            source_list = row.get("sources") or []
+            if not source_list or any(not s.get("label") or urlsplit(s.get("url") or "").scheme != "https"
+                                      or not _host(s.get("url") or "") for s in source_list):
+                errors.append(f"{prefix}: missing or invalid sources")
+            start, end = (_parse_day(row.get(field)) for field in ("effective_from", "until"))
+            if (row.get("effective_from") and not start) or (row.get("until") and not end) or (start and end and end < start):
+                errors.append(f"{prefix}: invalid date range")
+            if row.get("review_valid_until") and not _parse_day(row["review_valid_until"]):
+                errors.append(f"{prefix}: invalid review date")
+            if row.get("export_control_id") and row["export_control_id"] not in export_ids:
+                errors.append(f"{prefix}: unknown linked export control")
+    return errors
+
+
 def main(argv=None):
     catalogue_path = CATALOGUE
     if argv:
         catalogue_path = Path(argv[0])
     doc = load_catalogue(catalogue_path)
     errors = validate_document(doc, load_universe())
+    if doc.get("trade_scope_file"):
+        try:
+            scope = load_trade_scope(doc, catalogue_path)
+            errors.extend(validate_trade_scope(scope, {row["id"] for row in doc["controls"]}))
+        except (OSError, ValueError) as e:
+            errors.append(f"trade scope: {e}")
     if errors:
         print(f"{len(errors)} problem(s) in {catalogue_path}")
         for line in errors:

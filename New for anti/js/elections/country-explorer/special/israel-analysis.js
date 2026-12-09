@@ -2,6 +2,7 @@ import { escapeHtml } from '../../ui.js';
 import { canCalculate, dayAge, koreaToday, seatPolls, selectedSeatSum, sourceHref } from '../../data/israel-analysis.js';
 import { koreanText, partyProfile, personProfile, groupingGroups, groupSeatSummary, presetSeatSum, selectionRelationships } from '../../data/israel-context.js?v=2';
 
+import { israelGovernmentHtml } from './israel-analysis.government.js';
 import { israelResultsHtml } from './israel-analysis.results.js';
 import { weeklySeatRows } from '../../data/israel-trend.js';
 
@@ -98,7 +99,10 @@ export const israelAnalysisHtml = (board, { pollId = null, days = null, selected
             <small>${value.pct == null ? '비율 미확인' : value.pct < 3.25 ? `보도상 봉쇄선 3.25%보다 ${(3.25 - value.pct).toFixed(2)}%p 낮음` : '보도상 봉쇄선 이상'} · 의석 역산 없음</small><footer>${sourceLinks(board,p.sourceIds)}</footer></article>`;
     };
     return `<section class="israel-analysis">
+        ${israelGovernmentHtml(board.government_formation)}
+        ${board.government_formation ? '<details id="israel-election-archive" class="israel-history" data-israel-details="election-archive"><summary><span>10월 개표·정당 특성·당시 협력 기록</span><small>과거 기준일 보존 · 현재 정부 구성안과 구분</small></summary><p class="israel-notice">아래는 10월 검토 당시의 결과·협력·예정 절차입니다. 12월 원내 개편과 정부 구성 통보를 반영한 현재 상태는 위에서 확인하세요.</p>' : ''}
         ${israelResultsHtml(board,cooperationAnchor)}
+        ${board.government_formation ? '</details>' : ''}
         ${board.post_election ? '<details id="israel-history" class="israel-history" data-israel-details="history"><summary><span>선거 전 자료</span><small>여론조사·협력 관계·봉쇄선 기록 보기</small></summary><p class="israel-notice">아래는 선거 전 검토 스냅샷입니다. 예상 의석과 당시 협력 입장은 개표 결과·현재 연정 합의와 구분해 읽어 주세요.</p>' : ''}
         <header class="israel-heading"><p class="israel-eyebrow">이스라엘 · 26대 크네세트</p><h4>누가 누구와 함께할 수 있나</h4>
             <p>누가 같은 편이고, 정치색은 얼마나 비슷할까요? 협력 관계와 정치 성향을 나눠 살펴보세요.</p>

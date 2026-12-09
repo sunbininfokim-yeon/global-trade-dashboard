@@ -121,7 +121,7 @@
 
   // Public-source USTR snapshot; list and detail links work without policy DB.
   let investigationsPromise = null;
-  const loadInvestigations = () => (investigationsPromise ||= import('/policy-investigations/view.mjs?v=4')
+  const loadInvestigations = () => (investigationsPromise ||= import('/policy-investigations/view.mjs?v=7')
     .then(async module => { await module.prepare(); return module; })
     .catch(err => { investigationsPromise = null; throw err; }));
 
@@ -132,7 +132,7 @@
 
   // The calculator has no DB/API dependency and loads only on entry.
   let simulatorPromise = null;
-  const loadSimulator = () => (simulatorPromise ||= import('/policy-simulator/view.mjs?v=2')
+  const loadSimulator = () => (simulatorPromise ||= import('/policy-simulator/view.mjs?v=3')
     .then(async (module) => { await module.prepare(); return module; })
     .catch((err) => { simulatorPromise = null; throw err; }));
 

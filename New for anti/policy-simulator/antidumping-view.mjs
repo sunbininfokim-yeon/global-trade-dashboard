@@ -2,6 +2,7 @@ import {HANIL_PRODUCTS,hanilEvidenceMarkup,newHanilTradeContext,updateHanilTrade
 import {INDUSTRIAL_PRODUCTS,industrialEvidenceMarkup} from './refractory-solvents-evidence.mjs';
 import {REMEDY_DISCOVERY} from './remedy-discovery-snapshot.mjs';
 import {REMEDY_MONITOR_CATALOG,scheduleReviews} from './remedy-monitor-catalog.mjs';
+import {REMEDY_NOTICE_INDUSTRIES,reviewedRemedyNotices} from './remedy-followups.mjs';
 import { remedyPanel, mountRemedyPanel, remedyOutput, resetRemedyPanel } from './trade-remedy-panel.mjs';
 import { AD_CATALOG as catalog } from './antidumping-catalog.mjs';
 import { AD_DISCOVERY } from './antidumping-discovery-snapshot.mjs';
@@ -25,10 +26,14 @@ const initial = () => {
 };
 let draft = initial(), result = null, dirty = true, methodResult = null;
 let industryId = 'transformer', profileId = '', evidenceOrigin = 'KOR';
-const originName = () => ({KOR:'한국',VNM:'베트남',CHN:'중국',JPN:'일본',MEX:'멕시코'})[evidenceOrigin];
+const adOrigins = {KOR:'한국',VNM:'베트남',CHN:'중국',JPN:'일본',MEX:'멕시코',MYS:'말레이시아',OMN:'오만',TWN:'대만'};
+const originName = () => adOrigins[evidenceOrigin];
+const adIndustries = [...COMPANY_INDUSTRIES, ...REMEDY_NOTICE_INDUSTRIES];
+const adFamilies = [...INDUSTRY_FAMILIES, {id:'machinery', label:'산업기계'}];
 let hanilTrade=newHanilTradeContext();
 let companySearch = '', allCompaniesOpen = false, overview = true, calculatorOpen = false;
-const selectedIndustry = () => COMPANY_INDUSTRIES.find(x => x.id === industryId);
+const selectedIndustry = () => adIndustries.find(x => x.id === industryId);
+const isNoticeProduct = product => REMEDY_NOTICE_INDUSTRIES.some(item => item.product === product);
 const hanilDiscoveryProduct = () => !selectedIndustry().case_id && HANIL_PRODUCTS.some(p=>(p.industry_id || p.id)===selectedIndustry().id);
 const industrialProduct = () => INDUSTRIAL_PRODUCTS.some(p=>p.id===selectedIndustry().product) || hanilDiscoveryProduct();
 const hasADCase = () => evidenceOrigin === 'KOR' && Boolean(selectedIndustry().case_id);
@@ -81,6 +86,7 @@ function history() {
     <p class="ts-help">미수록은 0%가 아닙니다. 수록한 최종 공고의 참고율이며 모든 후속 변경을 확인한 실시간 적용 세율은 아닙니다.</p></section>`;
 }
 function editor() {
+  if (isNoticeProduct(selectedIndustry().product)) return '<p class="ts-unverified">거래별 예치율 계산 보류 · 대상 사양, 통관일과 생산자·수출자별 지침 확인 필요</p>';
   if (!hasADCase()) return remedyPanel(evidenceOrigin, selectedIndustry().product);
   return `<form data-ad-form novalidate><div class="ts-ad-example"><b>계산 예시 · 업계 평균 아님</b><p>선택한 품목에 계산용 거래 총액을 넣었습니다. 금리·기간·비교율은 산업 평균이나 해당 회사의 실제 값이 아닙니다. 직접 입력으로 바꿀 수 있습니다.</p><button type="button" data-ad-example>품목 예시 적용</button><div data-ad-input-guide>${inputGuide()}</div></div><label>예치율 근거<select data-ad-key="reference_mode" aria-label="예치율 근거"><option value="published"${draft.reference_mode === 'published' ? ' selected' : ''}>등록된 공식 공고</option><option value="manual"${draft.reference_mode === 'manual' ? ' selected' : ''}>다른 사건·기업 · 직접 확인한 예치율</option></select></label>
     ${input('entry_date', '통관일', { type: 'date', help: `공식 공고 자료 확인일 ${catalog.checked_on}. POR와 통관 발효일은 다릅니다.` })}${referencePanel()}
@@ -114,11 +120,13 @@ function companySearchResults() {
   return `<p class="ts-help" role="status">${query ? `검색 결과 ${matches.length}개` : `추가 법인 ${matches.length}개`} · 회사 규모·시장점유율 순위가 아닙니다.</p><div class="ts-ad-companies">${matches.map(companyButton).join('')}</div>`;
 }
 function verificationLabel(product) {
+  if (isNoticeProduct(product)) return reviewedRemedyNotices(product, evidenceOrigin)[0]?.stage || '선택 원산지 공고 미수록';
   const c = adCoverageStatus(product, evidenceOrigin);
   return `${c.research.label} · ${c.procedure.label}`;
 }
 function processSelection() {
   const industry = selectedIndustry(), c = selectedCase(), manual = draft.reference_mode === 'manual';
+  if (isNoticeProduct(industry.product)) return `<div class="ts-ad-selection" aria-label="산업과 원산지 선택">${industryPicker()}<p class="ts-ad-selection-context">선택: ${esc(industry.label)} · ${originName()}산</p></div>`;
   if (evidenceOrigin !== 'KOR' && !industrialProduct()) return `<div class="ts-ad-selection" aria-label="산업과 원산지 선택">${industryPicker()}<p class="ts-ad-selection-context">선택: ${esc(industry.label)} · ${originName()}산 · 공식 자료 선별 조사</p><p class="ts-help">${originName()} 생산·수출 법인의 공표 시점 이력이 확인된 경우 아래 선택 계산에 연결됩니다. 미수록 법인은 미확인입니다. 한국 본사나 한국산 예치율을 적용하지 않습니다. 확인한 사건·제품 범위는 아래 원문 조사 결과에서 볼 수 있습니다.</p></div>`;
   if (!hasADCase()) return `<div class="ts-ad-selection" aria-label="산업과 기업 선택">${industryPicker()}${overviewButton()}
     <fieldset><legend>2. 기업 선택 · 선택사항 <span>${industry.profiles.length}개 기업</span></legend><div class="ts-ad-companies">${industry.profiles.map(id => `<button type="button" data-ad-profile="${id}" aria-label="${esc(COMPANY_PROFILES[id].name)}" aria-pressed="${!overview && profileId === id}"><b>${esc(COMPANY_PROFILES[id].name)}</b><small>${esc(verificationLabel(industry.product))}</small></button>`).join('')}</div></fieldset>
@@ -138,18 +146,30 @@ function overviewButton() {
 }
 function industryPicker() {
   const family = selectedIndustry().family;
-  return `<fieldset><legend>1. 산업 → 품목 선택</legend><label class="ts-ad-family">산업 분야<select data-ad-family aria-label="산업 분야">${INDUSTRY_FAMILIES.map(x => `<option value="${x.id}"${x.id === family ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label><div class="ts-ad-industries">${COMPANY_INDUSTRIES.filter(x => x.family === family).map(x => `<button type="button" ${x.case_id && evidenceOrigin === 'KOR' ? `data-ad-case="${x.case_id}"` : `data-ad-industry="${x.id}"`} aria-label="${esc(x.label)}" aria-pressed="${x.id === industryId}">${esc(x.label)}<small>${esc(x.description)}</small><small>${x.case_id && evidenceOrigin === 'KOR' ? '공식 AD 공고 연결' : esc(verificationLabel(x.product))}</small></button>`).join('')}</div></fieldset>`;
+  return `<fieldset><legend>1. 산업 → 품목 선택</legend><label class="ts-ad-family">산업 분야<select data-ad-family aria-label="산업 분야">${adFamilies.map(x => `<option value="${x.id}"${x.id === family ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label><div class="ts-ad-industries">${adIndustries.filter(x => x.family === family).map(x => `<button type="button" ${x.case_id && evidenceOrigin === 'KOR' ? `data-ad-case="${x.case_id}"` : `data-ad-industry="${x.id}"`} aria-label="${esc(x.label)}" aria-pressed="${x.id === industryId}">${esc(x.label)}<small>${esc(x.description)}</small><small>${x.case_id && evidenceOrigin === 'KOR' ? '공식 AD 공고 연결' : esc(verificationLabel(x.product))}</small></button>`).join('')}</div></fieldset>`;
+}
+function reviewedNoticesMarkup(product) {
+  const events = reviewedRemedyNotices(product,evidenceOrigin);
+  if (!events.length) return '';
+  return `<section class="ts-ad-notices" data-ad-followups><h2>원산지별 공식 공고</h2><ol class="ts-ad-notice-list">${events.map(event => `<li>
+    <span>${esc(event.published)} 발행 · ${esc(event.agency)} · ${esc(event.stage)}</span><b>${esc(event.title)} · ${esc(event.case_ids.join(' / '))}</b>
+    <small>${esc(event.note)}</small>${event.context ? `<small>${esc(event.context)}</small>` : ''}<a href="${esc(event.url)}" target="_blank" rel="noopener noreferrer">연방관보 ${esc(event.document_id)} ↗</a>
+  </li>`).join('')}</ol></section>`;
 }
 function monitorNotices() {
   if(hasADCase()){const c=REMEDY_DISCOVERY.cases?.[draft.case_id];return noticeReviewMarkup(c?.last_success_at?REMEDY_DISCOVERY:AD_DISCOVERY,draft.case_id);}
   const product=selectedIndustry().product;
+  const reviewed=reviewedNoticesMarkup(product);
+  if (isNoticeProduct(product)) return reviewed;
   if(hanilDiscoveryProduct() && hanilTrade.route!=='unspecified' && hanilDestination(hanilTrade)!=='USA')return hanilEvidenceMarkup(product,hanilTrade);
   const cases=REMEDY_MONITOR_CATALOG.cases.filter(c=>c.country===evidenceOrigin&&c.product===product);
   const schedules=scheduleReviews(new Date().toISOString().slice(0,10)).filter(c=>c.country===evidenceOrigin&&c.product===product);
-  return hanilEvidenceMarkup(product,hanilTrade)+industrialEvidenceMarkup(product,evidenceOrigin)+industryMonitorMarkup(product,evidenceOrigin)+cases.map(c=>noticeReviewMarkup(REMEDY_DISCOVERY,c.case_id)).join('')+schedules.map(s=>`<p class="ts-help">공식 일정 선별 확인 ${s.checked_on} · ${s.case_id} · POR ${s.por_start} ~ ${s.por_end} · 최종결과 예정 ${s.announced_for} · ${s.status==='due_requires_official_result_or_extension'?'예정일 도래 · 결과/연장 확인 필요':'예정 · 완료 미확인'} · <a href="${s.url}" target="_blank" rel="noopener noreferrer">Commerce 일정 원문</a><br>${s.note}</p>`).join('');
+  return hanilEvidenceMarkup(product,hanilTrade)+industrialEvidenceMarkup(product,evidenceOrigin)+reviewed+industryMonitorMarkup(product,evidenceOrigin)+cases.map(c=>noticeReviewMarkup(REMEDY_DISCOVERY,c.case_id)).join('')+schedules.map(s=>`<p class="ts-help">공식 일정 선별 확인 ${s.checked_on} · ${s.case_id} · POR ${s.por_start} ~ ${s.por_end} · 최종결과 예정 ${s.announced_for} · ${s.status==='due_requires_official_result_or_extension'?'예정일 도래 · 결과/연장 확인 필요':'예정 · 완료 미확인'} · <a href="${s.url}" target="_blank" rel="noopener noreferrer">Commerce 일정 원문</a><br>${s.note}</p>`).join('');
 }
 function coverageGap() {
   const industry = selectedIndustry(), p = overview || (evidenceOrigin !== 'KOR' && !industrialProduct()) ? null : COMPANY_PROFILES[profileId];
+  if (isNoticeProduct(industry.product)) return reviewedRemedyNotices(industry.product,evidenceOrigin).length
+    ? '' : '<p class="ts-unverified">선택 원산지의 공고 미수록</p>';
   const productSource = p ? companyCalibration(profileId, industry.product).selected_product_source?.url : null;
   const verification = productVerification(industry.product, evidenceOrigin);
   const gap = ['historical_order_revoked','ad_order_confirmed','final_notice_source_conflict'].includes(verification?.ad.status) ? verification.ad.label : verification?.ad.status === 'ad_cvd_order_confirmed' ? 'AD·CVD 명령 유지 공고 연결 · 기업별 현행 예치율 확인 및 계산 연결은 보류 중입니다.' : verification?.ad.status === 'cvd_confirmed_ad_terminated' ? '과거 AD 조사 종료 · CVD 명령 및 공식 재심 발표 예정 확인. 최신 기업별 예치율은 미확인입니다.' : verification?.ad.status === 'official_case_confirmed_deposit_unresolved' ? '공식 사건과 과거 최종 마진을 확인했습니다. 예치율 적용 조건은 추가 검토 중입니다.' : verification?.ad.status === 'related_scope_review_required' ? '관련 조사 공고 확인 · 실제 제품 범위와 기업별 예치율은 추가 확인이 필요합니다.' : verification?.ad.status === 'bounded_search_no_confirmed_case' ? '품목별 공식 조사 근거 연결 · 선택 원산지 대응 사건·기업별 예치율 미확인. 아래에서 다른 제품·원산지 사건의 구분 근거를 볼 수 있습니다.' : '이 기업·품목의 반덤핑 공고와 예치율은 아직 연결하지 않았습니다.';
@@ -197,7 +217,7 @@ function methodEditor() {
 }
 export function antidumpingMarkup() {
   return `<div data-ad-simulator><div class="ts-intro"><div><span class="ts-eyebrow">반덤핑 · 사건과 법인별 공식 공고</span><h1>통상 공고·반덤핑 재심 현황</h1><p>대상 품목의 공식 공고와 조사·재심 흐름을 확인합니다. 기업 선택과 거래 계산은 필요할 때 이용합니다.</p></div><span class="ts-badge">${catalog.cases.length}개 사건 · ${catalog.cases.reduce((sum, c) => sum + c.companies.length, 0)}개 기업·법인그룹</span></div>
-    <p class="ts-model-source">근거: 미국 상무부의 Federal Register 공고 · 자료 확인 ${catalog.checked_on}. 공표 마진, 현금예치, 사후 관세 확정을 구분합니다.</p><div class="ts-basis">${esc(catalog.coverage_note)}</div>
+    <p class="ts-model-source">미국 상무부·국제무역위원회 공고 근거 · 기본 예치 계산 자료 확인 ${catalog.checked_on}. 공표 마진, 현금예치, 사후 관세 확정을 구분합니다.</p><div class="ts-basis">${esc(catalog.coverage_note)}</div>
     <details class="ts-explainer ts-logic"><summary>계산 원리·용어</summary>
       <p class="ts-logic-flow">사건·제품·법인·통관일 확인 → 예치 참고율 확인 → 신고가격 × 예치율 ÷ 100</p>
       <dl><div><dt>현금예치율</dt><dd>통관 시 반덤핑 관세를 위해 미리 맡기는 금액의 비율입니다. 최종 확정 관세와 달라 추가 납부나 환급이 생길 수 있습니다.</dd></div>
@@ -206,7 +226,7 @@ export function antidumpingMarkup() {
       <div><dt>자금 부담</dt><dd>예치액 × 연 금융비용률 ÷ 100 × 예치 일수 ÷ 365. 사용자 금리·기간에 따른 가정 비용이며 세관이 확정한 이자가 아닙니다.</dd></div></dl>
       <p><a href="https://www.trade.gov/antidumping-and-countervailing-duty-frequently-asked-questions" target="_blank" rel="noopener noreferrer">상무부 재심·예치금 안내 ↗</a> · <a href="https://www.ecfr.gov/current/title-19/chapter-III/part-351/subpart-B/section-351.212" target="_blank" rel="noopener noreferrer">관세 확정 규정 19 CFR §351.212 ↗</a>. 선택한 사건·기업의 근거 공고는 단계 카드와 세율 이력에서 확인할 수 있습니다.</p>
     </details>
-    <label>대상 제품 원산지<select data-ad-origin-country aria-label="반덤핑 자료 원산지"><option value="KOR"${evidenceOrigin === 'KOR' ? ' selected' : ''}>한국</option><option value="VNM"${evidenceOrigin === 'VNM' ? ' selected' : ''}>베트남 · 선별 조사</option><option value="CHN"${evidenceOrigin === 'CHN' ? ' selected' : ''}>중국 · 선별 조사</option><option value="JPN"${evidenceOrigin === 'JPN' ? ' selected' : ''}>일본 · 선별 조사</option><option value="MEX"${evidenceOrigin === 'MEX' ? ' selected' : ''}>멕시코 · 마그카본 벽돌 선별 조사</option></select><small>기업 본사·선적국과 구분합니다. 원산지를 바꾸면 계산·제품/법인 확인을 해제합니다.</small></label><p class="ts-help" data-ad-origin>대상 원산지: ${originName()} · 한국산 5개 AD 계산 사건과 베트남·중국·일본 선별 공고를 분리합니다.</p><div data-ad-process>${processMarkup()}</div><div data-ad-history>${hasADCase() ? history() : coverageGap()}</div><div data-ad-notice-review>${monitorNotices()}</div><details class="ts-ad-calculator" data-ad-calculator${calculatorOpen ? ' open' : ''}><summary>선택 · 예치 부담 계산</summary><p class="ts-help">실제 거래의 통관일·신고가격·생산자/수출자 조건이 필요합니다. 품목 전체의 공고 흐름과 계산에 선택한 법인의 예치 참고율은 별개입니다.</p><div class="ts-layout"><section class="ts-editor" aria-label="반덤핑 시나리오 입력"><div class="ts-panel-title"><span>AD</span><h2>사건·거래 조건</h2></div><div data-ad-editor>${editor()}</div></section><section class="ts-results" data-ad-results aria-label="반덤핑 계산 결과">${output()}</section></div></details><div data-ad-method>${methodEditor()}</div><div data-cvd-panel>${additionalRemedy()}</div>
+    <label>대상 제품 원산지<select data-ad-origin-country aria-label="반덤핑 자료 원산지">${Object.entries(adOrigins).map(([code,name]) => `<option value="${code}"${evidenceOrigin === code ? ' selected' : ''}>${esc(name)}${code === 'KOR' ? '' : ' · 선별 조사'}</option>`).join('')}</select><small>기업 본사·선적국과 구분합니다. 원산지를 바꾸면 계산·제품/법인 확인을 해제합니다.</small></label><p class="ts-help" data-ad-origin>대상 원산지: ${originName()} · 원산지별 수록 근거 / AD와 CVD 별도</p><div data-ad-process>${processMarkup()}</div><div data-ad-history>${hasADCase() ? history() : coverageGap()}</div><div data-ad-notice-review>${monitorNotices()}</div><details class="ts-ad-calculator" data-ad-calculator${calculatorOpen ? ' open' : ''}><summary>선택 · 예치 부담 계산</summary><p class="ts-help">실제 거래의 통관일·신고가격·생산자/수출자 조건이 필요합니다. 품목 전체의 공고 흐름과 계산에 선택한 법인의 예치 참고율은 별개입니다.</p><div class="ts-layout"><section class="ts-editor" aria-label="반덤핑 시나리오 입력"><div class="ts-panel-title"><span>AD</span><h2>사건·거래 조건</h2></div><div data-ad-editor>${editor()}</div></section><section class="ts-results" data-ad-results aria-label="반덤핑 계산 결과">${output()}</section></div></details><div data-ad-method>${methodEditor()}</div><div data-cvd-panel>${additionalRemedy()}</div>
     <footer class="ts-footer"><details><summary>반덤핑 모델·데이터 확보 범위·공식 출처</summary><p>예치액 = 대상 수입 신고가격 × AD 현금예치율. 금융비용 = 예치액 × 연 금리 × 일수 ÷ 365. USD 센트에서 한 번 반올림합니다.</p><p>공개 공고로 사건·법인별 마진·예비/최종·POR·예치 발효 조건을 확보할 수 있습니다. 제품 범위·생산자/수출자 조합·CBP 지침은 별도 확인해야 합니다. 실제 덤핑마진에는 거래별 미국 판매가격·정상가격·조정비용이 필요합니다.</p><p>로컬 수집기의 공고 발견 목록을 별도로 제공합니다. 세율·단계의 자동 적용과 메일 알림은 아직 연결되지 않았습니다. 예비판정·재심 개시·소송 접수만으로 예치율을 변경하지 않습니다.</p><p>${catalog.legal_sources.map(link).join(' · ')} · ${AD_MODEL_VERSION}</p></details></footer></div>`;
 }
 export function mountAntidumping(root, { openCompany } = {}) {
@@ -245,14 +265,14 @@ export function mountAntidumping(root, { openCompany } = {}) {
     if(el.hasAttribute('data-hanil-route') || el.hasAttribute('data-hanil-market')){
       hanilTrade=updateHanilTradeContext(hanilTrade,el.hasAttribute('data-hanil-route')?'route':'market',el.value);result=null;dirty=true;unconfirm();paint();return;
     }
-    if (el.hasAttribute('data-ad-origin-country')) { if (!['KOR','VNM','CHN','JPN','MEX'].includes(el.value)) return; evidenceOrigin = el.value; result = null; unconfirm(); chooseIndustry(selectedIndustry(),{keepTrade:true}); return; }
+    if (el.hasAttribute('data-ad-origin-country')) { if (!Object.hasOwn(adOrigins,el.value)) return; evidenceOrigin = el.value; result = null; unconfirm(); chooseIndustry(selectedIndustry(),{keepTrade:true}); return; }
     if (el.hasAttribute('data-ad-search')) {
       companySearch = el.value; allCompaniesOpen = true;
       root.querySelector('[data-ad-featured]').hidden = Boolean(companySearch.trim());
       root.querySelector('[data-ad-search-results]').innerHTML = companySearchResults();
       return;
     }
-    if (el.hasAttribute('data-ad-family')) { chooseIndustry(COMPANY_INDUSTRIES.find(x => x.family === el.value)); root.querySelector('[data-ad-family]').focus({ preventScroll: true }); return; }
+    if (el.hasAttribute('data-ad-family')) { const industry=adIndustries.find(x => x.family === el.value); if(industry)chooseIndustry(industry); root.querySelector('[data-ad-family]').focus({ preventScroll: true }); return; }
     if (el.dataset.adKey) {
       const key = el.dataset.adKey; if (['case_id','company_id','reference_mode'].includes(key)) overview = false; draft[key] = el.type === 'checkbox' ? el.checked : el.value;
       if (AD_GUIDE_FIELDS.includes(key)) editedFields.add(key);
@@ -302,7 +322,7 @@ export function mountAntidumping(root, { openCompany } = {}) {
       [...root.querySelectorAll(`[data-ad-company="${companyId}"]`)].find(b => b.getClientRects().length)?.focus({ preventScroll: true });
     }
     else if (el.hasAttribute('data-ad-industry')) {
-      const industry = COMPANY_INDUSTRIES.find(x => x.id === el.dataset.adIndustry);
+      const industry = adIndustries.find(x => x.id === el.dataset.adIndustry);
       if (!industry || (industry.case_id && evidenceOrigin === 'KOR') || industry.id === industryId) return;
       chooseIndustry(industry);
       root.querySelector(`[data-ad-industry="${industryId}"]`).focus({ preventScroll: true });

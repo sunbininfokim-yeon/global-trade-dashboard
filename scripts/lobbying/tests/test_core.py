@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import sys
 import unittest
+from urllib.parse import parse_qs
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -12,7 +13,7 @@ from sync import lda_sync, next_lda_url, run_stream
 
 
 def filing(uid='00000000-0000-0000-0000-000000000001', description='General trade; no specific legislation'):
-    return {'filing_uuid':uid,'filing_type':'Q1','filing_year':2026,
+    return {'filing_uuid':uid,'filing_type':'Q1','filing_year':2026,'dt_posted':'2026-04-16T12:00:00-04:00',
             'registrant':{'id':1,'name':'Fixture lobby firm'},'client':{'name':'Fixture client','country':'US'},
             'income':None,'expenses':'0.00','lobbying_activities':[{'description':description,
               'government_entities':[{'name':'Treasury, Dept of'},{'name':'SENATE'}]}]}
@@ -65,10 +66,25 @@ class SourceContractTests(unittest.TestCase):
         self.assertEqual(record['references'][0]['resolution_status'],'ambiguous')
         self.assertIsNone(record['references'][0]['target_id'])
 
+    def test_legacy_agencies_are_retained_only_at_filing_scope(self):
+        raw = {**filing(), 'dt_posted': '2019-04-16T12:00:00-04:00'}
+        record = lda_record(raw)
+        self.assertEqual(record['activities'][0]['government_entities'], [])
+        self.assertEqual(record['raw_payload'], raw)
+
     def test_explicit_congress_and_multiple_congress_ambiguity(self):
         self.assertEqual(policy_refs('119th Congress H.R. 1234',{})[0]['target_id'],'119-hr-1234')
         self.assertIsNone(policy_refs('118th Congress, H.R. 1234; 119th Congress',{})[0]['target_id'])
         self.assertEqual(policy_refs('no specific legislation',{}),[])
+
+    def test_repeated_policy_identifiers_keep_distinct_evidence_and_context(self):
+        text = '118th Congress H.R. 1234.' + ' ' * 110 + '119th Congress H.R. 1234. PL 117-58 and PL 117-58.'
+        refs = lda_record(filing(description=text))['references']
+        self.assertEqual(len({ref['reference_key'] for ref in refs}), 4)
+        self.assertEqual([ref['target_id'] for ref in refs[:2]], ['118-hr-1234', '119-hr-1234'])
+        for ref in refs:
+            evidence = ref['evidence']
+            self.assertEqual(text[evidence['char_start']:evidence['char_end']], ref['raw_reference'])
 
     def test_lda_pagination_cannot_leak_token(self):
         for url in ['https://example.org/api/v1/filings/','https://lda.gov@evil.test/api/v1/filings/',
@@ -110,12 +126,40 @@ class DurableCursorTests(unittest.TestCase):
                 if name=='lobby_commit_batch': self.state[stream]=args['p_cursor'];self.events.append(args)
         class HTTP:
             def get(self,url,**kwargs):
-                if 'page=2' in url:return b'{"results": "changed schema"}'
-                return json.dumps({'count':2,'results':[filing()], 'next':'https://lda.gov/api/v1/filings/?page=2'}).encode()
+                if 'page=2' in url:
+                    return b'{"results": "changed schema"}'
+                return json.dumps({'count':2,'results':[filing()], 'next':url+'&page=2'}).encode()
         db=DB();results=lda_sync(db,HTTP(),3)
         self.assertTrue(all(r['status']=='source_unavailable' for r in results))
-        self.assertEqual(db.state['lda:backfill']['next'],'https://lda.gov/api/v1/filings/?page=2')
+        self.assertEqual(parse_qs(db.state['lda:backfill']['next'].split('?')[1])['page'], ['2'])
+        self.assertIn('filing_year', db.state['lda:backfill']['filters'])
+        self.assertIn('filing_dt_posted_after', db.state['lda:refresh']['filters'])
         self.assertEqual(len(db.events),2)
+
+    def test_old_unfiltered_cursor_restarts_and_history_advances_by_year(self):
+        class DB:
+            def __init__(self):
+                self.state = {'lda:backfill': {'next': 'https://lda.gov/api/v1/filings/?page=2'}}
+            def rpc(self, name, **args):
+                if name == 'lobby_database_bytes': return 0
+                stream = args['p_stream']
+                if name == 'lobby_claim_stream': return {'cursor': self.state.get(stream)}
+                if name == 'lobby_commit_batch': self.state[stream] = args['p_cursor']
+
+        class HTTP:
+            def __init__(self): self.queries = []
+            def get(self, url, **kwargs):
+                query = parse_qs(url.split('?')[1])
+                self.queries.append(query)
+                return json.dumps({'count': 1, 'results': [filing()], 'next': None}).encode()
+
+        db, http = DB(), HTTP()
+        first = lda_sync(db, http, 2)
+        second = lda_sync(db, http, 2)
+        self.assertEqual(first[1]['status'], 'partial')
+        self.assertEqual(second[1]['status'], 'partial')
+        self.assertNotIn('page', http.queries[1])
+        self.assertEqual(int(http.queries[3]['filing_year'][0]), int(http.queries[1]['filing_year'][0]) - 1)
 
     def test_403_does_not_commit_a_cursor(self):
         class DB:

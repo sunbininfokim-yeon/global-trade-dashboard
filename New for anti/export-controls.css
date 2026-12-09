@@ -67,13 +67,26 @@
 
 .ec-empty { font-size: 12px; color: #94a3b8; line-height: 1.6; padding: 10px 0; }
 .ec-warn { font-size: 11.5px; color: #fca5a5; margin: 10px 0 0; }
+.ec-product-sidebar {
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--border);
+}
+.ec-product-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.ec-product-heading h3 { margin: 0; font-size: 13px; color: #e2e8f0; }
+.ec-product-heading a { color: #7dd3fc; font-size: 11px; }
+.ec-product-date { margin: 4px 0; color: #94a3b8; font-size: 10.5px; }
+.ec-product-sidebar details { min-width: 0; border-bottom: 1px solid rgba(148, 163, 184, .18); }
+.ec-product-sidebar details:last-child { border-bottom: 0; }
+.ec-product-sidebar summary { padding: 8px 0; cursor: pointer; color: #e2e8f0; font-size: 12px; }
+.ec-product-sidebar summary span { margin-left: 5px; font-size: 10.5px; color: #94a3b8; }
+.ec-product-sidebar details[open] .ec-items { padding-bottom: 8px; }
 .ec-foot { font-size: 10px; color: #64748b; line-height: 1.55; margin: 14px 0 4px; }
 
 /* Tooltip pills reuse the panel's level colours. */
 #tooltip .ec-lv { margin-left: 8px; }
 
 /* Tabs: 현행 조치 (curated) | 최근 공고 (regulator feed). */
-.ec-tabs { display: flex; gap: 2px; margin-bottom: 10px; border-bottom: 1px solid rgba(148, 163, 184, .18); }
+.ec-tabs { display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: 10px; border-bottom: 1px solid rgba(148, 163, 184, .18); }
 .ec-tab {
     font: inherit; font-size: 12.5px; font-weight: 600; color: #94a3b8; cursor: pointer;
     background: none; border: 0; border-bottom: 2px solid transparent; padding: 7px 10px 8px; margin-bottom: -1px;
@@ -83,6 +96,21 @@
 .ec-tab.is-on { color: #f1f5f9; border-bottom-color: #38bdf8; }
 .ec-tab:focus-visible, .ec-more:focus-visible { outline: 2px solid #38bdf8; outline-offset: 1px; }
 .ec-filter-sm { font-size: 10.5px; padding: 3px 8px; }
+.ec-scope-views { max-width: 100%; flex-wrap: wrap; }
+.ec-scope-views .ec-by { padding-inline: 8px; }
+.ec-product-rules { display: grid; gap: 5px; margin: 7px 0; font-size: 11.5px; }
+.ec-product-rules div { border-top: 1px solid rgba(148, 163, 184, .18); padding-top: 5px; }
+.ec-product-rules dt { color: #e2e8f0; font-weight: 600; }
+.ec-product-rules dt span, .ec-product-rules dd { color: #cbd5e1; font-weight: 400; }
+.ec-product-rules dd { margin: 2px 0 0; }
+.ec-scope-filters { display: flex; flex-wrap: wrap; gap: 8px 12px; }
+.ec-scope-filters label { display: flex; align-items: center; gap: 5px; color: #cbd5e1; font-size: 11px; }
+.ec-scope-filters select {
+    max-width: 155px; padding: 4px 6px; font: inherit; color: #e2e8f0;
+    background: #142338; border: 1px solid #36516d; border-radius: 5px;
+}
+.ec-scope-filters select:focus-visible { outline: 2px solid #38bdf8; outline-offset: 1px; }
+.ec-scope-top { flex-wrap: wrap; }
 
 .ec-sect { margin: 14px 0 0; font-size: 12px; color: #e2e8f0; }
 .ec-cat-n { font-weight: 400; color: #64748b; letter-spacing: 0; text-transform: none; margin-left: 4px; }

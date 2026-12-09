@@ -496,6 +496,27 @@ def atomic_write(path, payload):
         temporary.unlink(missing_ok=True)
 
 
+def append_europe_supply(payload, previous, fetch=get_bytes):
+    # The daily storage workflow already publishes this snapshot and its GIE observations.
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'energy_demand'))
+    try:
+        from europe_observations import live_observations
+    finally:
+        sys.path.pop(0)
+
+    def public_data(name, url, params):
+        try:
+            data = decode_json(fetch(url + '?' + urlencode(params)))
+            return data if isinstance(data, dict) else {}
+        except SourceError as error:
+            print(f'{name}: {error}')
+            return {}
+
+    payload['europe_supply'] = live_observations(public_data, payload, date.fromisoformat(payload['as_of']),
+                                                  previous.get('europe_supply'))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, default=Path(__file__).resolve().parents[2] / 'public/data/gas_storage_v1.json')
@@ -503,6 +524,7 @@ def main():
     args = parser.parse_args()
     previous = json.loads(args.out.read_text()) if args.out.exists() else {}
     result = collect(previous)
+    append_europe_supply(result, previous)
     atomic_write(args.out, result)
     failures = [s for s in result['sources'] if s['status'] == 'error' or (args.require_gie and s['status'] != 'ok')]
     failures.extend(p for p in result['benchmarks'] if p['status'] in ('error', 'requires_key'))
