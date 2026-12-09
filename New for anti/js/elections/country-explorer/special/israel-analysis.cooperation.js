@@ -1,6 +1,6 @@
 import { escapeHtml as e } from '../../ui.js';
-import { partyProfile, koreanText, selectionRelationships } from '../../data/israel-context.js?v=2';
-import { sourceHref } from '../../data/israel-analysis.js';
+import { partyProfile, koreanText, selectionRelationships } from '../../data/israel-context.js?v=3';
+import { sourceHref } from '../../data/israel-analysis.js?v=2';
 import { cooperationPartners } from '../../data/israel-cooperation.js';
 const kinds={talks:'협의·회동 확인',refusal:'공동 연정 거부 발언',joint_principles:'공동 원칙 발표'};
 const families=[['left','좌파 계열','#e999af'],['center','중도 계열','#73b7ff'],['right','우파 계열','#f6b85a'],['far-right','극우 계열','#e78c69'],['plural','복수 성향 명부','#ba9bf7'],['unplaced','단일 좌우 배치 보류','#5bd8b3']];

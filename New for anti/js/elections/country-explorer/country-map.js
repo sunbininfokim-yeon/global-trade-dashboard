@@ -2,9 +2,9 @@ import { loadAdmin1 } from '../data/geo-service.js?v=2';
 import { classColors, stateClass2024 } from '../data/usa-election-context.js?v=2';
 import { loadCnLeaders } from '../data/chn-service.js';
 import { cnRegionColor, cnRegionForCode } from './special/chn-leaders.js';
-import { controlColor, controlCamp } from './special/divided-authority.js';
+import { controlColor, controlCamp } from './special/divided-authority.js?v=2';
 import { loadPersonnel } from '../data/personnel-service.js';
-import { regionLeaderIndex } from './special/region-leaders.js';
+import { regionLeaderIndex } from './special/region-leaders.js?v=2';
 
 const neutral = [51, 65, 85, 235];
 const selected = [14, 116, 144, 245];

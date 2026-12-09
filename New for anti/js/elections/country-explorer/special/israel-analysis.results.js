@@ -1,7 +1,7 @@
 import { israelCooperationHtml } from './israel-analysis.cooperation.js';
 import { escapeHtml as e } from '../../ui.js';
-import { partyProfile } from '../../data/israel-context.js?v=2';
-import { sourceHref } from '../../data/israel-analysis.js';
+import { partyProfile } from '../../data/israel-context.js?v=3';
+import { sourceHref } from '../../data/israel-analysis.js?v=2';
 
 const link = (url, label) => sourceHref(url) ? `<a href="${e(sourceHref(url))}" target="_blank" rel="noopener noreferrer">${e(label)} ↗</a>` : '출처 미확인';
 export const israelResultsHtml = (board, cooperationAnchor = 'k26:עם') => {

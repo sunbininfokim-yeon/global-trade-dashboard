@@ -1,10 +1,10 @@
 import { escapeHtml } from '../../ui.js';
-import { canCalculate, dayAge, koreaToday, seatPolls, selectedSeatSum, sourceHref } from '../../data/israel-analysis.js';
-import { koreanText, partyProfile, personProfile, groupingGroups, groupSeatSummary, presetSeatSum, selectionRelationships } from '../../data/israel-context.js?v=2';
+import { canCalculate, dayAge, koreaToday, seatPolls, selectedSeatSum, sourceHref } from '../../data/israel-analysis.js?v=2';
+import { koreanText, partyProfile, personProfile, groupingGroups, groupSeatSummary, presetSeatSum, selectionRelationships } from '../../data/israel-context.js?v=3';
 
-import { israelGovernmentHtml } from './israel-analysis.government.js';
+import { israelGovernmentHtml } from './israel-analysis.government.js?v=2';
 import { israelResultsHtml } from './israel-analysis.results.js';
-import { weeklySeatRows } from '../../data/israel-trend.js';
+import { weeklySeatRows } from '../../data/israel-trend.js?v=2';
 
 const e = escapeHtml;
 const reviewLabel = (state) => ({ accepted: '원문 채택', partial: '부분 자료', held: '보류' }[state] || '미확인');

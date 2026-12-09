@@ -1,5 +1,5 @@
 import { escapeHtml as e } from '../../ui.js';
-import { sourceHref } from '../../data/israel-analysis.js';
+import { sourceHref } from '../../data/israel-analysis.js?v=2';
 const link=(url,label)=>sourceHref(url)?`<a href="${e(sourceHref(url))}" target="_blank" rel="noopener noreferrer">${e(label)} ↗</a>`:'출처 미확인';
 export const israelGovernmentHtml = (data) => {
     if(!data)return '';
