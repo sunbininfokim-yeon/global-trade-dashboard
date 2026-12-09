@@ -3294,7 +3294,7 @@ async function handleSecHolders(request, env) {
     if (!/^[A-Z0-9.\-]{1,10}$/.test(t)) {
         return new Response(JSON.stringify({ error: 'ticker required' }), { status: 400, headers: JSON_HEADERS });
     }
-    return kvCachedJson(env, `sec:holders:v5:${t}`, 86400, async () => {
+    return kvCachedJson(env, `sec:holders:v6:${t}`, 86400, async () => {
         const row = (await secIndex(env)).find((r) => String(r[0]).toUpperCase() === t || String(r[0]).toUpperCase() === t.replace('.', '-'));
         if (!row) return { ok: false, status: 404, statusText: 'not an SEC filer' };
         const cik = Number(row[2]);
@@ -3351,7 +3351,12 @@ async function handleSecHolders(request, env) {
                 // 같은 문장 안에 'outstanding' 이 있어야 발행주식 수다 (주식보상 한도 '200,000,000 shares of Class C' 등을 거른다)
                 const rs = /([\d,]{5,}) shares of (?:our )?Class ([A-C]) (?:common |capital )?stock(?=[^.]{0,160}?\boutstanding\b)/gi;
                 let n;
-                while ((n = rs.exec(text))) { const c = n[2].toUpperCase(); if (cs[c] === undefined) cs[c] = secNum(n[1]); }
+                while ((n = rs.exec(text))) {
+                    const c = n[2].toUpperCase();
+                    if (/authoriz|reserve|increas|plan\b|repurchas/i.test(text.slice(Math.max(0, n.index - 80), n.index))) continue;
+                    const val = secNum(n[1]);
+                    if (val && (cs[c] === undefined || val > cs[c])) cs[c] = val;   // 발행주식 수는 그 문서의 가장 큰 '...outstanding' 값
+                }
                 if (votes && Object.keys(cs).length) votes = { per_share: votes, shares: cs };
                 else if (votes) votes = { per_share: votes, shares: null };
             }
