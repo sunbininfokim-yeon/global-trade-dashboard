@@ -225,11 +225,17 @@ def validate(frame: pd.DataFrame, grp: dict[str, list[str]], start: str = "2016"
     return out
 
 
-def forecast(frame: pd.DataFrame, day: pd.Timestamp) -> dict | None:
-    """Today's probabilities and expected open gap from the widest group with
-    complete inputs, fitted on every earlier row."""
-    for set_name, name in (("sndk", "memory_sndk"), ("long", "all"), ("long", "foundry"), ("long", "market")):
-        cols = GROUPS[set_name][name]
+def best_group(validation: dict) -> str:
+    """The long-set group with the lowest walk-forward Brier for the open."""
+    brier = ((validation or {}).get("opening") or {}).get("brier") or {}
+    return min(brier, key=brier.get) if brier else "memory"
+
+
+def forecast(frame: pd.DataFrame, day: pd.Timestamp, group: str = "memory") -> dict | None:
+    """Today's probabilities and expected open gap from `group` (falling back
+    to `market` when an input is missing), fitted on every earlier row."""
+    for name in dict.fromkeys([group, "market"]):
+        cols = GROUPS["long"][name]
         if day not in frame.index or frame.loc[[day], cols].isna().any().any():
             continue
         out = {"group": name}

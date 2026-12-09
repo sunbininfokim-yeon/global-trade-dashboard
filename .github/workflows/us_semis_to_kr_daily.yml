@@ -1,0 +1,45 @@
+name: US semis to KR daily
+# 미국 반도체 → 삼성전자·SK하이닉스 (us_semis_to_kr.py): after the US close and
+# before the KRX open, issue today's open/close direction and expected open
+# gap, settle earlier issues, refresh the walk-forward validation. A later
+# run in the window keeps the first issue of the day unchanged.
+on:
+  schedule:
+    - cron: '30 22 * * 0-4'  # 07:30 KST Mon-Fri (US closed 05:00/06:00 KST)
+    - cron: '55 22 * * 0-4'  # 07:55 KST backup; GitHub drops scheduled runs
+    - cron: '30 9 * * 1-5'   # 18:30 KST: settle today's Korean close
+  workflow_dispatch:
+concurrency:
+  group: us-semis-to-kr
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      MM: New for anti/scripts/market_microstructure
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: New for anti/scripts/market_microstructure/requirements-us-kr-preopen.txt
+      - name: Install frozen runtime
+        run: pip install -r "$MM/requirements-us-kr-preopen.txt"
+      - name: Contract tests
+        run: python -m unittest discover -s "$MM/tests" -p test_us_semis_to_kr.py
+      - name: Issue, settle and validate
+        working-directory: New for anti/scripts/market_microstructure
+        run: python publish_us_semis_to_kr.py
+      - name: Commit
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "New for anti/public/data/us_semis_to_kr_v1.json"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'chore: US semis to KR forecast and validation'
+          bash tools/ops/git_push_retry.sh

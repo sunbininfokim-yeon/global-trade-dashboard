@@ -42,6 +42,8 @@ JOBS = [
      "files": ["kr_us_semiconductor_history_v1.json"], "max_age": 2},
     {"name": "미국 → 한국 예측 vs 실제", "workflow": "us_kr_direction_forward.yml",
      "files": ["us_kr_direction_history.json"], "max_age": 2},
+    {"name": "미국 반도체 → 삼성·하이닉스 예측", "workflow": "us_semis_to_kr_daily.yml",
+     "files": ["us_semis_to_kr_v1.json"], "max_age": 2},
     {"name": "가상자산", "workflow": "crypto_board_daily.yml",
      "files": ["crypto_board_v1.json"], "max_age": 2},
 ]

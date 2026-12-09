@@ -50,11 +50,17 @@ def run(directory: Path, now: pd.Timestamp, prev: dict | None, with_validation: 
     hist = prev if prev and prev.get("schema_version") == SCHEMA else {}
     rows = {r["date"]: r for r in hist.get("rows", [])}
 
+    validation = hist.get("validation")
+    if with_validation or not validation:
+        validation = {k: {"long": e.validate(pan[k], e.GROUPS["long"]),
+                          "sndk": e.validate(pan[k], e.GROUPS["sndk"], start="2025")} for k in e.TARGETS}
+    best = {k: e.best_group(validation[k]["long"]) for k in e.TARGETS}
+
     key = str(today.date())
     if today in kr_s and key not in rows:
         last_us = ny.sessions[ny.sessions < today][-1]
         if ny.session_close(last_us) <= now < kr.session_open(today):
-            p = {k: f for k in e.TARGETS if (f := e.forecast(pan[k], today))}
+            p = {k: f for k in e.TARGETS if (f := e.forecast(pan[k], today, best[k]))}
             if p:
                 rows[key] = {"date": key, "kind": "live", "us_session": str(last_us.date()),
                              "as_of": now.isoformat(timespec="minutes"), "p": p}
@@ -73,15 +79,11 @@ def run(directory: Path, now: pd.Timestamp, prev: dict | None, with_validation: 
             r["actual"] = a
 
     ordered = [rows[k] for k in sorted(rows)]
-    validation = hist.get("validation")
-    if with_validation:
-        validation = {k: {"long": e.validate(pan[k], e.GROUPS["long"]),
-                          "sndk": e.validate(pan[k], e.GROUPS["sndk"], start="2025")} for k in e.TARGETS}
     return {
         "schema_version": SCHEMA,
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "names_ko": e.NAMES, "groups_ko": e.GROUPS_KO,
-        "rows": ordered, "forward_score": score(ordered), "validation": validation,
+        "rows": ordered, "forward_score": score(ordered), "validation": validation, "best_group": best,
         "notes_ko": [
             "미국 장 마감 뒤, 한국 개장 전(07:30 KST)에 그날 삼성전자·SK하이닉스·코스피의 시가·종가 방향과 예상 시가 등락률을 냅니다.",
             "가격만 쓰는 연구 모델이고 매일 그 이전 자료 전부로 다시 학습합니다(동결 모델 아님). 매매 신호가 아닙니다.",
