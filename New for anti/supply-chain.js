@@ -33,7 +33,9 @@
                 add(cust, corp, x, why); add(supp, x.corp_code, { ...self, share: null }, why);
             });
         });
-        DATA = { info, supp, cust, as_of: raw.generated_at, count: raw.count };
+        const ext = {}, ind = {};
+        Object.entries(C).forEach(([corp, c]) => { if (c.external) ext[corp] = c.external; if (c.induty) ind[corp] = c.induty; });
+        DATA = { info, supp, cust, ext, ind, industries: raw.industries || {}, as_of: raw.generated_at, count: raw.count };
         return DATA;
     };
     const rank = (D) => (a, b) => (b.share ?? -1) - (a.share ?? -1) || (D.info[b.corp_code]?.stock ? 1 : 0) - (D.info[a.corp_code]?.stock ? 1 : 0)
@@ -109,6 +111,31 @@
             }).join('')}</g></svg>`;
     };
 
+    // 해외·비상장 거래처: DART 목록에 없어 블록으로 잇지 못하는 이름 (Vale, Adaro …). 나라는 공시 문장에 있을 때만.
+    const externalHtml = (e) => {
+        if (!e || !((e.customers || []).length || (e.suppliers || []).length)) return '';
+        const chip = (x) => `<span class="sc-ext">${esc(x.name)}${x.country ? ` <small>${esc(x.country)}</small>` : ''}${x.share != null ? ` <small>${(x.share * 100).toFixed(1)}%</small>` : ''}</span>`;
+        return `<div class="sc-ext-box"><h4 class="gov-sub">해외·비상장 거래처 (공시에 이름만 있음)</h4>
+            ${(e.customers || []).length ? `<p><b>고객사·화주</b> ${e.customers.map(chip).join(' ')}</p>` : ''}
+            ${(e.suppliers || []).length ? `<p><b>공급사·수입처</b> ${e.suppliers.map(chip).join(' ')}</p>` : ''}
+            <p class="fin-note">DART 에 공시하지 않는 회사라 더 따라갈 수 없습니다. 나라가 비어 있으면 공시에 나라가 적혀 있지 않은 것입니다.</p></div>`;
+    };
+    // 산업별 구조: 같은 업종(KSIC 두 자리) 회사들이 공시한 거래 상대를 많이 나온 순으로
+    const industryHtml = (D, corp) => {
+        const k = (D.ind[corp] || '').slice(0, 2);
+        const g = k && D.industries[k];
+        if (!g || g.companies < 2) return '';
+        const list = (a) => a.map(([n, c]) => `<span class="sc-ext sc-ind" data-sc-name="${esc(n)}">${esc(n)} <small>${c}곳</small></span>`).join(' ');
+        const ext = (side) => g.external.filter((x) => x.side === side).slice(0, 8).map((x) => `<span class="sc-ext">${esc(x.name)} <small>${x.count}곳</small></span>`).join(' ');
+        const ctry = (side) => g.countries.filter((x) => x.side === side).map((x) => `${esc(x.country)} ${x.count}`).join(' · ');
+        return `<details class="sc-ext-box"><summary><b>산업 공급망 — ${esc(g.label)}</b> <small>${g.companies}곳 중 ${g.with_links}곳이 거래 상대를 공시</small></summary>
+            ${g.top_customers.length ? `<p><b>이 산업의 주요 고객사</b> ${list(g.top_customers)}</p>` : ''}
+            ${g.top_suppliers.length ? `<p><b>이 산업의 주요 공급사</b> ${list(g.top_suppliers)}</p>` : ''}
+            ${ext('customers') ? `<p><b>해외·비상장 고객</b> ${ext('customers')}</p>` : ''}
+            ${ext('suppliers') ? `<p><b>해외·비상장 공급</b> ${ext('suppliers')}${ctry('suppliers') ? ` <small>(나라: ${ctry('suppliers')})</small>` : ''}</p>` : ''}
+            <p class="fin-note">같은 업종 회사들의 사업보고서에서 이름이 나온 횟수입니다. 이름을 누르면 그 회사를 엽니다.</p></details>`;
+    };
+
     window.supplyMount = async (root, it) => {
         if (!root) return;
         const corp = it?.dart_corp || it?.corp_code;
@@ -122,16 +149,20 @@
         try { D = await load(); } catch { box.querySelector('.fin-loading').textContent = '공급망 자료를 불러오지 못했습니다.'; return; }
         if (!box.isConnected) return;
         const body = svg(D, corp);
-        if (!body) {
-            box.innerHTML = `<h2>공급망 — 고객사와 공급사</h2><p class="fin-note">이 회사와 이어진 거래 상대가 공시에 이름으로 나오지 않습니다
-                (사업보고서에 'A사'처럼 익명으로 적었거나, 아직 읽지 않은 회사일 수 있습니다).</p>`;
-            return;
-        }
+        const extHtml = externalHtml(D.ext[corp]);
+        const indHtml = industryHtml(D, corp);
         box.innerHTML = `<h2>공급망 — 고객사와 공급사</h2>
-            <p class="fin-note">왼쪽에서 오른쪽이 수요가 전해지는 방향입니다. 고객사의 주문이 이 회사를 거쳐 1차·2차 공급사로 번집니다.
-                각 회사가 사업보고서 '사업의 내용'에 이름으로 밝힌 주요 매출처·매입처만 이었고, 블록을 누르면 그 회사로 이동합니다.</p>
-            <div class="sc-wrap">${body}</div>
+            ${body ? `<p class="fin-note">왼쪽에서 오른쪽이 수요가 전해지는 방향입니다. 고객사의 주문이 이 회사를 거쳐 1차·2차 공급사로 번집니다.
+                각 회사가 사업보고서 '사업의 내용'에 이름으로 밝힌 주요 매출처·매입처만 이었고, 블록을 누르면 그 회사로 이동합니다.
+                2차 공급사는 1차 공급사가 자기 사업보고서에 밝힌 매입처를 한 단계 더 따라간 것이고, 그 회사를 열면 다시 그 회사 기준으로 이어집니다.</p>
+            <div class="sc-wrap">${body}</div>`
+                : `<p class="fin-note">DART 에 등록된 회사로 이어지는 거래 상대가 공시에 이름으로 나오지 않습니다
+                (사업보고서에 'A사'처럼 익명으로 적었거나, 아직 읽지 않은 회사일 수 있습니다).</p>`}
+            ${extHtml}${indHtml}
             <p class="fin-note">사업보고서 ${D.count.toLocaleString()}곳 기준 (${esc(D.as_of)}). 비중(%)은 회사가 밝힌 매출 비중입니다.</p>`;
+        box.querySelectorAll('[data-sc-name]').forEach((el) => el.addEventListener('click', () => {
+            if (typeof window.finOpenCompany === 'function') window.finOpenCompany({ name: el.dataset.scName });
+        }));
         box.querySelectorAll('.sc-link').forEach((g) => g.addEventListener('click', () => {
             if (typeof window.finOpenCompany === 'function') {
                 window.finOpenCompany({ corp_code: g.dataset.corp, stock_code: g.dataset.stock, name: g.dataset.name });

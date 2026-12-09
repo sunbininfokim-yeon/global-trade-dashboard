@@ -96,6 +96,67 @@ def main_doc(key: str, receipt: str) -> str | None:
     return None
 
 
+# KSIC 중분류(앞 두 자리) 이름 -- 통계청 표준산업분류 코드표 (산업별 묶음에 쓴다)
+KSIC2 = {
+    '01': '농업', '05': '석탄·원유·천연가스 광업', '06': '금속 광업', '07': '비금속광물 광업', '10': '식료품', '11': '음료',
+    '13': '섬유제품', '14': '의복', '15': '가죽·신발', '16': '목재', '17': '펄프·종이', '18': '인쇄', '19': '코크스·석유정제',
+    '20': '화학물질·화학제품', '21': '의약품', '22': '고무·플라스틱', '23': '비금속광물제품(시멘트·유리)', '24': '1차 금속(철강·비철)',
+    '25': '금속가공제품', '26': '전자부품·컴퓨터·통신장비(반도체)', '27': '의료·정밀·광학기기', '28': '전기장비(배터리·전력기기)',
+    '29': '기타 기계·장비', '30': '자동차·트레일러', '31': '기타 운송장비(조선·항공·방산)', '32': '가구', '33': '기타 제품',
+    '35': '전기·가스·증기(발전)', '36': '수도', '38': '폐기물·재활용', '41': '종합 건설', '42': '전문직별 공사',
+    '45': '자동차 판매', '46': '도매(상사)', '47': '소매(유통)', '49': '육상 운송', '50': '수상 운송(해운)', '51': '항공 운송',
+    '52': '창고·운송 서비스(물류)', '55': '숙박', '56': '음식점', '58': '출판(소프트웨어)', '59': '영상·오디오(콘텐츠)',
+    '60': '방송', '61': '통신', '62': '컴퓨터 프로그래밍·SI', '63': '정보 서비스(포털)', '64': '금융', '65': '보험',
+    '66': '금융 보조', '68': '부동산', '70': '연구개발', '71': '전문 서비스', '72': '건축·엔지니어링', '73': '기타 전문 서비스',
+    '74': '사업시설 관리', '75': '사업 지원', '85': '교육', '86': '보건', '90': '창작·예술', '91': '스포츠·오락',
+}
+
+
+def induty_of(dart: Dart, corp: str, prev: dict) -> str | None:
+    """업종코드: 지난 기록 → 엔진 스냅샷 → OpenDART company.json (한 번 읽으면 기록에 남는다)."""
+    if prev.get('induty'):
+        return prev['induty']
+    try:
+        snap = json.loads((OUT.parent / f'{corp}_v1.json').read_text(encoding='utf-8'))
+        if snap.get('induty_code'):
+            return str(snap['induty_code'])
+    except (OSError, ValueError):
+        pass
+    try:
+        return str(dart.get('company.json', corp_code=corp).get('induty_code') or '') or None
+    except BudgetExhausted:
+        raise
+    except Exception:  # noqa: BLE001 -- 업종이 없으면 '기타'로 묶일 뿐
+        return None
+
+
+def industries(companies: dict) -> dict:
+    """산업(KSIC 두 자리)별 공급망 구조: 그 산업 회사들이 공시한 고객사·공급사·해외 거래처를 많이 나온 순으로."""
+    from collections import Counter
+    out = {}
+    for corp, c in companies.items():
+        k = (c.get('induty') or '')[:2] or '??'
+        g = out.setdefault(k, {'label': KSIC2.get(k, '기타·미분류' if k == '??' else f'KSIC {k}'), 'companies': 0, 'with_links': 0,
+                               '_cust': Counter(), '_supp': Counter(), '_ext': Counter(), '_country': Counter()})
+        g['companies'] += 1
+        ext = c.get('external') or {}
+        if c.get('customers') or c.get('suppliers') or ext.get('customers') or ext.get('suppliers'):
+            g['with_links'] += 1
+        g['_cust'].update(x['name'] for x in c.get('customers') or [])
+        g['_supp'].update(x['name'] for x in c.get('suppliers') or [])
+        for side in ('customers', 'suppliers'):
+            for x in ext.get(side) or []:
+                g['_ext'][(side, x['name'])] += 1
+                if x.get('country'):
+                    g['_country'][(side, x['country'])] += 1
+    for g in out.values():
+        g['top_customers'] = g.pop('_cust').most_common(12)
+        g['top_suppliers'] = g.pop('_supp').most_common(12)
+        g['external'] = [{'side': s, 'name': n, 'count': v} for (s, n), v in g.pop('_ext').most_common(15)]
+        g['countries'] = [{'side': s, 'country': n, 'count': v} for (s, n), v in g.pop('_country').most_common(10)]
+    return dict(sorted(out.items()))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--cache', type=Path, default=Path(os.environ.get('TMPDIR', '/tmp')) / 'kfa_pecr_cache')
@@ -127,8 +188,10 @@ def main() -> int:
 
     def save():
         OUT.write_text(json.dumps({
-            'schema': 'kfa_supply/1', 'generated_at': today.isoformat(), 'count': len(companies),
-            'source': '각 회사 사업보고서 II. 사업의 내용의 주요 매출처·매입처 (문장과 표). DART 고유번호 목록의 회사 이름과 맞는 것만',
+            'schema': 'kfa_supply/2', 'generated_at': today.isoformat(), 'count': len(companies),
+            'source': '각 회사 사업보고서 II. 사업의 내용의 주요 매출처·매입처·화주·수입처 (문장과 표). DART 고유번호 목록과 맞는 회사는 연결하고, '
+                      '목록에 없는 해외·비상장 거래처는 external 에 이름(과 공시에 적힌 나라)만 남긴다',
+            'industries': industries(companies),
             'companies': dict(sorted(companies.items())),
         }, ensure_ascii=False, separators=(',', ':')) + '\n')
 
@@ -141,11 +204,12 @@ def main() -> int:
             doc = main_doc(key, f['receipt'])
             time.sleep(max(0.0, max(DOC_PAUSE, args.pause) - (time.monotonic() - t0)) + 0.1)
             done += 1
+            ind = induty_of(dart, corp, prev.get(corp) or {})
             if not doc:
-                companies[corp] = {**f, 'customers': [], 'suppliers': [], 'status': 'no_document', 'parser': PARSER}
+                companies[corp] = {**f, 'customers': [], 'suppliers': [], 'status': 'no_document', 'parser': PARSER, 'induty': ind}
                 continue
             rel = relations(doc, idx, corp)
-            companies[corp] = {**f, **rel, 'parser': PARSER}
+            companies[corp] = {**f, **rel, 'parser': PARSER, 'induty': ind}
             if done % 50 == 0:
                 save()
                 print(f'  {done}/{len(todo)}', flush=True)

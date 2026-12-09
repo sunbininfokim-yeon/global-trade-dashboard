@@ -45,3 +45,21 @@ def test_table_of_contents_is_not_the_business_section():
             "한국전력공사, Micron Technology 등이 있습니다. </P>" + "<P>설명</P>" * 50 + "<P>III. 재무에 관한 사항</P>")
     r = relations(toc + body, IDX, "00100001")
     assert [x["name"] for x in r["customers"]] == ["한국전력공사"]
+
+
+SHIP = """<P>II. 사업의 내용</P>
+<P>당사의 주요 화주는 Vale(32.5%), 포스코, BHP 등입니다. </P>
+<P>발전용 유연탄의 주요 수입처는 인도네시아의 Adaro, PT Bumi Resources 등입니다. </P>
+<P>III. 재무에 관한 사항</P>"""
+
+
+def test_external_counterparties_with_country():
+    r = relations(SHIP, IDX, "00100001")
+    assert [x["name"] for x in r["customers"]] == ["포스코"]
+    ext_c = {x["name"]: x for x in r["external"]["customers"]}
+    assert set(ext_c) == {"Vale", "BHP"} and abs(ext_c["Vale"]["share"] - 0.325) < 1e-9
+    ext_s = {x["name"]: x for x in r["external"]["suppliers"]}
+    assert set(ext_s) == {"Adaro", "PT Bumi Resources"}
+    assert ext_s["Adaro"]["country"] == "인도네시아"
+    # 일반어·나라 이름은 거래처가 아니다
+    assert not any(n in ext_s for n in ("인도네시아", "LNG"))
