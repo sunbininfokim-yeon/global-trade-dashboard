@@ -1,0 +1,204 @@
+name: Energy demand outlook
+
+# Rebuilds the gas / thermal-coal demand panel (energy-demand-outlook.mjs).
+#   daily  -- NOAA GEFS 14-day heating/cooling degree days (energy_demand_weekly_v1.json).
+#             The 00 UTC ensemble is complete well before 06 UTC; the page treats the file
+#             as stale two Korean days after the run it used.
+#   weekly -- the monthly outlooks: KEEI/KOGAS actuals, NOAA NMME seasonal issues, Ember,
+#             JODI, Eurostat, EIA, Energy-Charts, RTE ... Sources revise and publish on their
+#             own calendars, so once a week catches each new month within days; the page
+#             shows a monthly file for 35 days after its as-of date.
+# Actuals caches start empty every run: the scripts only re-download what is missing from
+# --cache, so a persisted cache would freeze the actuals (README: "새 --cache 디렉터리").
+# Each builder replaces its file atomically and only on success, so a failed source keeps
+# the previous snapshot and its real publication date; the run still goes red afterwards.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'New for anti/scripts/energy_demand/**'
+      - '.github/workflows/energy_demand_refresh.yml'
+  schedule:
+    - cron: '20 6 * * *'    # daily GEFS signal (15:20 KST)
+    - cron: '10 1 * * 1'    # monthly outlooks, Mondays 10:10 KST
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: 'daily = GEFS signal only, all = every outlook'
+        type: choice
+        options: [all, daily]
+        default: all
+  pull_request:
+    paths:
+      - 'New for anti/scripts/energy_demand/**'
+      - 'New for anti/scripts/gas_storage/collect.py'
+      - 'New for anti/energy-demand-outlook.mjs'
+      - 'New for anti/energy-balance-outlook.mjs'
+      - '.github/workflows/energy_demand_refresh.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: energy-demand-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: 'New for anti/scripts/energy_demand/requirements.txt'
+      - run: pip install --quiet -r 'New for anti/scripts/energy_demand/requirements.txt' 'xlrd>=2.0.2,<3'
+      - run: python -B -m unittest discover -s 'New for anti/scripts/energy_demand' -v
+      - run: |
+          node --check 'New for anti/energy-demand-outlook.mjs'
+          node --check 'New for anti/energy-balance-outlook.mjs'
+
+  update:
+    needs: validate
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    env:
+      SCRIPTS: New for anti/scripts/energy_demand
+      # Only the daily cron and a "daily" dispatch skip the monthly outlooks; the Monday
+      # cron, an "all" dispatch and a push of new builder code rebuild everything.
+      MONTHLY: ${{ ((github.event_name == 'schedule' && github.event.schedule == '20 6 * * *') || inputs.scope == 'daily') && 'false' || 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: 'New for anti/scripts/energy_demand/requirements.txt'
+      - name: Install builders' dependencies
+        # duckdb reads METI's public parquet (Japan), xlrd EGAT's .xls (Thailand).
+        run: pip install --quiet -r "$SCRIPTS/requirements.txt" 'duckdb>=1.5.2,<2' 'xlrd>=2.0.2,<3'
+
+      - name: Short-range degree days (NOAA GEFS)
+        id: weekly
+        continue-on-error: true
+        run: python "$SCRIPTS/weekly.py"
+
+      # Past NMME issues never change, so their regional summaries are the one cache worth
+      # carrying between runs (~100 issues; a cold start is minutes of NOAA downloads).
+      # Only these two folders: the actuals caches must start empty every run.
+      - name: Restore NOAA NMME issue summaries
+        if: env.MONTHLY == 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/energy-demand/nmme
+            ${{ runner.temp }}/energy-demand/global
+          key: energy-nmme-${{ github.run_id }}
+          restore-keys: energy-nmme-
+      - name: Re-read the two newest issues
+        # An issue cached on its release day can lack a variable NOAA posted later.
+        if: env.MONTHLY == 'true'
+        shell: bash
+        run: |
+          for offset in 0 1; do
+            issue=$(date -u -d "$(date -u +%Y-%m-01) -${offset} month" +%Y-%m)
+            rm -f "$RUNNER_TEMP"/energy-demand/nmme/"$issue".json \
+                  "$RUNNER_TEMP"/energy-demand/global/korea/"$issue".json \
+                  "$RUNNER_TEMP"/energy-demand/global/markets/"$issue".json
+          done
+          ls "$RUNNER_TEMP"/energy-demand/nmme 2>/dev/null | wc -l
+
+      # Order matters: heat -> balance reads energy_heat_outlook_v1.json and the NMME
+      # market summaries global_outlook leaves in its cache; fuel_burn -> europe_supply
+      # reads power_fuel_burn_v1.json.
+      - name: Korean generation and city-gas outlook
+        id: korea
+        if: env.MONTHLY == 'true'
+        continue-on-error: true
+        run: python "$SCRIPTS/build.py" --cache "$RUNNER_TEMP/energy-demand/nmme"
+      - name: Major-market comparison (Ember, JODI)
+        id: global
+        if: env.MONTHLY == 'true'
+        continue-on-error: true
+        run: python "$SCRIPTS/global_outlook.py" --cache "$RUNNER_TEMP/energy-demand/global"
+      - name: Korean winter heat and process-heat scenarios
+        id: heat
+        if: env.MONTHLY == 'true'
+        continue-on-error: true
+        run: python "$SCRIPTS/heat_outlook.py" --cache "$RUNNER_TEMP/energy-demand/nmme"
+      - name: Winter coal and LNG balance
+        id: balance
+        # Needs every November issue global_outlook writes; the script also refuses a gap.
+        if: env.MONTHLY == 'true' && steps.global.outcome == 'success'
+        continue-on-error: true
+        run: python "$SCRIPTS/balance_outlook.py" --cache "$RUNNER_TEMP/energy-demand/balance" --weather-cache "$RUNNER_TEMP/energy-demand/global/markets"
+      - name: Thermal power fuel outlook (Ember)
+        id: thermal
+        if: env.MONTHLY == 'true'
+        continue-on-error: true
+        run: python "$SCRIPTS/thermal_power.py" --cache "$RUNNER_TEMP/energy-demand/thermal"
+      - name: Reported power-plant fuel burn
+        id: burn
+        if: env.MONTHLY == 'true'
+        continue-on-error: true
+        run: python "$SCRIPTS/fuel_burn.py" --cache "$RUNNER_TEMP/energy-demand/burn"
+      - name: Hourly cold and low-wind dispatch
+        id: dispatch
+        if: env.MONTHLY == 'true'
+        continue-on-error: true
+        run: python "$SCRIPTS/dispatch_stress.py" --cache "$RUNNER_TEMP/energy-demand/dispatch" --forecast-cache "$RUNNER_TEMP/energy-demand/south"
+      - name: EU coal procurement and supply flows
+        id: europe
+        if: env.MONTHLY == 'true'
+        continue-on-error: true
+        run: python "$SCRIPTS/europe_supply.py" --cache "$RUNNER_TEMP/energy-demand/europe"
+
+      - name: Show what each file now says
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          for name in ('energy_demand_weekly', 'energy_demand_outlook', 'energy_demand_global', 'energy_heat_outlook',
+                       'energy_balance_outlook', 'thermal_power_outlook', 'power_fuel_burn', 'dispatch_stress', 'europe_supply'):
+              path = pathlib.Path('New for anti/public/data') / f'{name}_v1.json'
+              try:
+                  data = json.loads(path.read_text())
+              except Exception as error:
+                  print(f'{name}: unreadable ({error})')
+                  continue
+              print(name, {k: data.get(k) for k in ('schema_version', 'as_of', 'issued_at', 'generated_at', 'valid_until') if k in data})
+          PY
+      - name: Commit refreshed outlooks
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add 'New for anti/public/data/energy_demand_weekly_v1.json' \
+                  'New for anti/public/data/energy_demand_outlook_v1.json' \
+                  'New for anti/public/data/energy_demand_global_v1.json' \
+                  'New for anti/public/data/energy_heat_outlook_v1.json' \
+                  'New for anti/public/data/energy_balance_outlook_v1.json' \
+                  'New for anti/public/data/thermal_power_outlook_v1.json' \
+                  'New for anti/public/data/power_fuel_burn_v1.json' \
+                  'New for anti/public/data/dispatch_stress_v1.json' \
+                  'New for anti/public/data/europe_supply_v1.json'
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'chore: refresh energy demand outlooks'
+          bash tools/ops/git_push_retry.sh
+      - name: Surface builder failures after committing the rest
+        if: >-
+          steps.weekly.outcome == 'failure' || steps.korea.outcome == 'failure' ||
+          steps.global.outcome == 'failure' || steps.heat.outcome == 'failure' ||
+          steps.balance.outcome == 'failure' || steps.thermal.outcome == 'failure' ||
+          steps.burn.outcome == 'failure' || steps.dispatch.outcome == 'failure' ||
+          steps.europe.outcome == 'failure'
+        run: |
+          echo "::error::weekly=${{ steps.weekly.outcome }} korea=${{ steps.korea.outcome }} global=${{ steps.global.outcome }} heat=${{ steps.heat.outcome }} balance=${{ steps.balance.outcome }} thermal=${{ steps.thermal.outcome }} burn=${{ steps.burn.outcome }} dispatch=${{ steps.dispatch.outcome }} europe=${{ steps.europe.outcome }}"
+          exit 1
