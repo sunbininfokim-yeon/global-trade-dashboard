@@ -64,7 +64,8 @@ jobs:
     needs: validate
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # A cold NMME cache (first run) is ~45 min per builder; warm runs take minutes.
+    timeout-minutes: 240
     permissions:
       contents: write
     env:
@@ -93,7 +94,7 @@ jobs:
       # Only these two folders: the actuals caches must start empty every run.
       - name: Restore NOAA NMME issue summaries
         if: env.MONTHLY == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: |
             ${{ runner.temp }}/energy-demand/nmme
@@ -158,6 +159,16 @@ jobs:
         continue-on-error: true
         run: python "$SCRIPTS/europe_supply.py" --cache "$RUNNER_TEMP/energy-demand/europe"
 
+      # Saved even when a later builder failed: the job then ends red, and actions/cache's
+      # own post step would skip the save, leaving every next run a cold ~1.5 h download.
+      - name: Keep NOAA NMME issue summaries for the next run
+        if: always() && env.MONTHLY == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ${{ runner.temp }}/energy-demand/nmme
+            ${{ runner.temp }}/energy-demand/global
+          key: energy-nmme-${{ github.run_id }}
       - name: Show what each file now says
         if: always()
         run: |
