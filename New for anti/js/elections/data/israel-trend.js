@@ -1,5 +1,5 @@
-import { canCalculate, dayAge, sourceHref } from './israel-analysis.js';
-import { groupSeatSummary } from './israel-context.js?v=2';
+import { canCalculate, dayAge, sourceHref } from './israel-analysis.js?v=2';
+import { groupSeatSummary } from './israel-context.js?v=3';
 
 const categories = [
     ['likud', '리쿠드 측'], ['change', '반리쿠드 측'],

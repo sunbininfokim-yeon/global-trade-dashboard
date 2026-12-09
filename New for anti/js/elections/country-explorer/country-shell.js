@@ -2,19 +2,19 @@ import { countryEvents, readableSpectrum, screenStatus } from '../data/selectors
 import { escapeHtml, formatDate, personLinkHtml, stateLabel } from '../ui.js';
 import { usaSections } from './special/usa.js?v=3';
 import { mountUsaElectionResults, usaElectionResults } from './special/usa-election-results.js?v=5';
-import { usaLegislature } from './special/usa-legislature.js?v=18';
+import { usaLegislature } from './special/usa-legislature.js?v=19';
 import {
     mountUsaPoliticsNews, mountUsaPoliticsRelated, relatedUsaPoliticsHtml, politicsInstitution, hasPoliticsFeed, franceOfficeCards,
     usaPoliticsNewsPlaceholder, usaPoliticsPersonSlot, usaPoliticsInstitutionSlot,
-} from './special/usa-politics-news.js?v=16';
-import { usaExecutive } from './special/usa-executive.js?v=14';
+} from './special/usa-politics-news.js?v=17';
+import { usaExecutive } from './special/usa-executive.js?v=15';
 import { politicsOfficeView } from './special/politics-office-view.js?v=2';
 import { usaExecutivePanels } from './special/usa-governors.js';
 import { chinaSections } from './special/china.js';
 import { cnMapLegendHtml } from './special/chn-leaders.js';
-import { personnelCategories, personnelPartHtml, OFFICE_LABELS } from './special/personnel-roster.js';
-import { regionCardHtml } from './special/region-leaders.js';
-import { isDivided, dividedAuthorityHtml, dividedAuthorityKeys, dividedOverviewCards, campTabs, campHtml, controlMapSummaryHtml } from './special/divided-authority.js';
+import { personnelCategories, personnelPartHtml, OFFICE_LABELS } from './special/personnel-roster.js?v=2';
+import { regionCardHtml } from './special/region-leaders.js?v=2';
+import { isDivided, dividedAuthorityHtml, dividedAuthorityKeys, dividedOverviewCards, campTabs, campHtml, controlMapSummaryHtml } from './special/divided-authority.js?v=2';
 import { chnParty, chnMilitary, chnStateCouncil } from './special/chn-org.js';
 import { jpnSections } from './special/jpn.js';
 import { jpnExecutive } from './special/jpn-executive.js';
@@ -24,7 +24,7 @@ import { jpnSubnational } from './special/jpn-subnational.js';
 import { iranSections } from './special/iran.js';
 import { raceProgressContent } from './special/race-progress.js?v=2';
 import { electionRecordsHtml } from './special/election-records.js?v=2';
-import { israelAnalysisPlaceholder, mountIsraelAnalysis } from './special/israel-analysis.js?v=3';
+import { israelAnalysisPlaceholder, mountIsraelAnalysis } from './special/israel-analysis.js?v=4';
 import { mountTaiwanPolitics, taiwanPoliticsHtml, taiwanPoliticsOverview } from './special/taiwan-politics.js';
 
 const isUsaChamber = (country, section) => country.iso3 === 'USA' && ['house', 'senate'].includes(section);

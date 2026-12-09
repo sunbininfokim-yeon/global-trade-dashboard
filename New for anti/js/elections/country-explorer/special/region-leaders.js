@@ -1,6 +1,6 @@
 import { escapeHtml } from '../../ui.js';
 import { orgBox, orgGrid } from './org-chart.js';
-import { personnelCategory } from './personnel-roster.js';
+import { personnelCategory } from './personnel-roster.js?v=2';
 
 // 국가 지도에서 지역(admin1)을 누르면 그 지역 수장이 뜬다 -- 미국 주 → 주지사, 중국 성 → 서기·성장과
 // 같은 그림을 나머지 나라에도 쓴다. 자료는 국가별 인사 명단(public/data/personnel)이다.

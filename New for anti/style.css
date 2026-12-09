@@ -1619,7 +1619,9 @@ body {
 .elections-modal-body .elections-org-expand-body .elections-disclosure-rows { max-height: none; overflow-y: visible; }
 
 @media (max-width: 720px) {
-    .elections-modal-host { padding: 12px; }
+    /* On phones the map pane collapses to a sliver beside the right pane, so a
+       host scoped to it was 2px wide. Pin it to the viewport under the header. */
+    .elections-modal-host { position: fixed; inset: var(--elections-modal-top, 64px) 0 0 0; z-index: 900; padding: 12px; }
     .elections-modal-body { padding: 12px; }
 }
 

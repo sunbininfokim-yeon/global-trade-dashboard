@@ -1,5 +1,5 @@
 import { escapeHtml } from '../../ui.js';
-import { personnelKeyTiers } from './personnel-roster.js';
+import { personnelKeyTiers } from './personnel-roster.js?v=2';
 
 // 권력이 둘 이상으로 갈린 나라(리비아·예멘)의 '권력 구조' 화면. 중국 당·국가 화면처럼
 // 번호 단과 조직도 박스로 그리되, 단 묶음을 '어느 쪽'으로 먼저 나눈다 -- 한 나라에
