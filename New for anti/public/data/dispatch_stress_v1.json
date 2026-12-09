@@ -125,7 +125,7 @@
         "gw": {
           "coal": 29.99,
           "gas": 35.346,
-          "wind": 77.911
+          "wind": 77.916
         }
       }
     },
@@ -281,28 +281,6 @@
           }
         },
         {
-          "winter": "2022–23",
-          "hours": 114,
-          "days": 12,
-          "valid_hours": 2160,
-          "cold_c": 0.66,
-          "low_wind_gw": 2.638,
-          "actual_gw": {
-            "coal": 1.175017543859649,
-            "gas": 8.542131578947368,
-            "wind": 1.8069649122807017,
-            "load": 71.48998684210527,
-            "nuclear_unavailable": 18.449482456140352
-          },
-          "reference_gw": {
-            "coal": 0.381644037176274,
-            "gas": 5.225189536340852,
-            "wind": 7.163991917293233,
-            "load": 59.64732080200501,
-            "nuclear_unavailable": 19.246139912280704
-          }
-        },
-        {
           "winter": "2023–24",
           "hours": 162,
           "days": 11,
@@ -369,19 +347,25 @@
           }
         }
       ],
-      "insufficient_winters": [],
+      "insufficient_winters": [
+        {
+          "winter": "2022–23",
+          "reason": "발전·기상 공통 실측 부족",
+          "valid_hours": 1416
+        }
+      ],
       "fuel_validation": {
         "coal": {
-          "model_mae_gw": 0.18549239636739068,
-          "zero_delta_mae_gw": 0.07262319266087351,
-          "tested_winters": 3,
+          "model_mae_gw": 0.10904761437818442,
+          "zero_delta_mae_gw": 0.07761613084904101,
+          "tested_winters": 2,
           "applied_delta_gw": null
         },
         "gas": {
-          "model_mae_gw": 0.8926312368869961,
-          "zero_delta_mae_gw": 2.969857741610388,
-          "tested_winters": 3,
-          "applied_delta_gw": 2.9815490679802896
+          "model_mae_gw": 0.8073653470196451,
+          "zero_delta_mae_gw": 2.4395479439852465,
+          "tested_winters": 2,
+          "applied_delta_gw": null
         }
       },
       "installed_capacity": {
