@@ -50,7 +50,7 @@ const krxLoadFilers = async () => {
             .map(([code, row]) => ({
                 // row = [corp_code, DART name, current market name when it differs]
                 id: `krx:${code}`, name_ko: (row || [])[2] || (row || [])[1] || code,
-                yahoo: code, asset_class: 'equity',
+                yahoo: code, asset_class: 'equity', corp_code: (row || [])[0] || null,
                 aliases: [...((row || [])[2] ? [row[1]] : []), ...(KRX_NAME_ALIASES[code] || [])],
             })),
         ...Object.entries((unlisted && unlisted.index) || {})
@@ -205,6 +205,7 @@ const renderCompanyCalc = async (host) => {
                 시장 가격이 없어 시가총액·PER·PBR은 비어 있습니다.
             </p>
         </section>
+        <div id="co-supply"></div>
         <div id="co-industry"></div>
         <div id="co-out"></div>
     </div>`;
@@ -253,13 +254,32 @@ const renderCompanyCalc = async (host) => {
         if (!b) return;
         const it = shown[Number(b.dataset.i)];
         if (!it) return;
+        await pick(it);
+    });
+
+    // 관계도·연관 기업 블록을 누르면 그 회사로: { stock_code | corp_code | name }
+    window.finOpenCompany = async (t = {}) => {
+        await krxLoadFilers();
+        const code = String(t.stock_code || '').replace(/\.(KS|KQ)$/i, '');
+        const it = (code && KRX_FILERS.find((x) => x.yahoo === code))
+            || (t.corp_code && KRX_FILERS.find((x) => x.dart_corp === t.corp_code || x.corp_code === t.corp_code))
+            || (t.name && krxSearchLocal(t.name).find((x) => coNameKey(x.name_ko) === coNameKey(t.name)))
+            || (t.name && krxSearchLocal(t.name)[0]);
+        if (!it) return false;
+        host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        await pick(it);
+        return true;
+    };
+
+    const pick = async (it) => {
         qEl.value = it.name_ko;
         sugEl.classList.add('hidden');
         pickedEl.textContent = `선택: ${it.name_ko} (${it.unlisted ? '비상장' : it.yahoo})`;
         industry.replaceChildren();
         const revision = ++industryRevision;
+        if (typeof window.supplyMount === 'function') window.supplyMount(host.querySelector('#co-supply'), it);
         if (it.unlisted || /^\d{6}(?:\.(?:KS|KQ))?$/i.test(it.yahoo ?? '')) {
-            import('/industry-relations/view.mjs?v=1').then(({ mountCompany }) => {
+            import('/industry-relations/view.mjs?v=2').then(({ mountCompany }) => {
                 if (industry.isConnected && revision === industryRevision) mountCompany(industry, it);
             }).catch(() => {
                 if (industry.isConnected && revision === industryRevision) {
@@ -268,8 +288,9 @@ const renderCompanyCalc = async (host) => {
             });
         }
         await loadCompany(out, it);
-    });
+    };
 };
+const coNameKey = (s) => String(s || '').normalize('NFKC').replace(/\(주\)|㈜|주식회사|\s/g, '').toLowerCase();
 
 const loadCompany = async (out, inst) => {
     const sym = String(inst.yahoo || '').toUpperCase();

@@ -30,7 +30,7 @@ function style() {
     const link = document.createElement('link');
     link.id = 'industry-relations-style';
     link.rel = 'stylesheet';
-    link.href = new URL('view.css?v=1', import.meta.url).href;
+    link.href = new URL('view.css?v=2', import.meta.url).href;
     document.head.append(link);
 }
 
@@ -97,6 +97,16 @@ function graph(data, path, focus, centered) {
             element('strong', node.name));
         const subtitle = node.code ? `${marketLabels[node.market] ?? 'KRX'} · ${node.code}` : '비상장·브랜드';
         card.append(element('small', subtitle));
+        // 다른 기업 블록을 누르면 기업 가치 계산기에서 그 기업을 연다
+        if (offset && typeof window.finOpenCompany === 'function') {
+            card.classList.add('ir-link');
+            card.tabIndex = 0;
+            card.setAttribute('role', 'button');
+            card.title = `${node.name} 열기`;
+            const go = () => window.finOpenCompany({ stock_code: node.code, name: node.name });
+            card.addEventListener('click', go);
+            card.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+        }
         row.append(card);
     }
     viewport.append(row);

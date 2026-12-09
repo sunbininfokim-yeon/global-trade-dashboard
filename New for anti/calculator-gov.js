@@ -269,7 +269,7 @@ const govStructHtml = (S, me) => {
 // 공정위 소유지분도처럼 위에서 아래로: 맨 위 주주 세 갈래(우호 · 지배 · 그 밖의 대주주), 그 아래 출자 단계별 계열사.
 // 그릴 회사는 엔진(group_structure.py)이 규모로 고른 것(show) + 이 회사와 그 위 출자 사슬. 고리는 늘 포함.
 // 층 = 가장 긴 출자 경로, 같은 층 순서 = 위아래 이웃의 평균 위치(barycenter), 선 = 둥근 모서리 직각선.
-const GOV_DG = { h: 50, gx: 22, gy: 64, perRow: 7, pad: 28 };
+const GOV_DG = { h: 50, gx: 22, gy: 64, perRow: 8, pad: 28 };
 const GOV_DG_INK = ['#7aa2f7', '#e0a3c8', '#7dcfb6', '#e5c07b', '#b4a7f5', '#f0a58f', '#8fd3e8', '#c3d88b'];
 const GOV_OWNER_BOX = {
     __ally: { cls: 'ally', title: '우호지분', sub: '공시된 공동보유·의결권 합의' },
@@ -297,7 +297,10 @@ const govDiagramModel = (S, meKey, full) => {
             }
         }
     }
-    const edges = coEdges.filter((e) => keep.has(e.from) && keep.has(e.to));
+    // 기본 화면은 1% 미만 계열사 지분선을 뺀다 (고리를 이루는 선은 남김) — '전체 보기'에서는 모두
+    const inLoop = new Set((S.cycles || []).flatMap((c) => (c.links || []).map((l) => `${l.from}|${l.to}`)));
+    const edges = coEdges.filter((e) => keep.has(e.from) && keep.has(e.to)
+        && (full || e.ratio >= 0.01 || inLoop.has(`${N[e.from].name}|${N[e.to].name}`)));
     // 주주 세 갈래 → 받는 회사별 합계
     const owners = { __ally: {}, __fam: {}, __other: {} };
     const addO = (box, to, name, ratio) => {
@@ -306,7 +309,8 @@ const govDiagramModel = (S, meKey, full) => {
     };
     (S.edges || []).forEach((e) => {
         const k = N[e.from]?.kind;
-        if ((k === 'person' || k === 'foundation') && keep.has(e.to)) addO('__fam', e.to, N[e.from].name, e.ratio);
+        // 0.5% 미만 개인 지분은 정점 회사가 아니면 선을 긋지 않는다 (임원 소량 보유가 선만 늘린다)
+        if ((k === 'person' || k === 'foundation') && keep.has(e.to) && (e.ratio >= 0.005 || e.to === S.apex?.key)) addO('__fam', e.to, N[e.from].name, e.ratio);
     });
     keep.forEach((k) => {
         const h = N[k]?.holders || {};
@@ -461,6 +465,11 @@ const govDiagramBind = (host, S, meKey) => {
         if (me && wrap) wrap.scrollLeft = Math.max(0, +me.getAttribute('x') - wrap.clientWidth / 2 + 80);
         svg.querySelectorAll('.gov-dg-n').forEach((g) => {
             const k = g.dataset.k;
+            const n = S.nodes?.[k];
+            if (n && k !== meKey && typeof window.finOpenCompany === 'function') {
+                g.classList.add('gov-dg-link');
+                g.addEventListener('click', () => window.finOpenCompany({ corp_code: n.corp_code, name: n.name }));
+            }
             g.addEventListener('mouseenter', () => {
                 svg.classList.add('gov-dg-focus');
                 svg.querySelectorAll('.gov-dg-e').forEach((e) => e.classList.toggle('on', e.dataset.f === k || e.dataset.t === k));
