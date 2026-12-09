@@ -65,7 +65,7 @@ CONTENT = [
     {"name": "외국인 선물·옵션 수급 (KRX 15007)", "file": "krx_deriv_flow_v1.json", "get": _deriv_flow, "max_age": 3,
      "hint": "krx-month-paste 체크아웃 실패 — GitHub 시크릿 KRX_MONTH_PASTE_TOKEN / GH_DISPATCH_TOKEN 교체 필요"},
     {"name": "예탁금·신용 (KOFIA)", "file": "deposit_credit_v1.json", "get": _deposit, "max_age": 3,
-     "hint": "KOFIA freesis 응답 없음 — 시장 미시구조 작업 로그의 Deposit · credit overlay 단계 확인"},
+     "hint": "공공데이터포털 KOFIA API·FreeSIS 모두 실패 — DATA_GO_KR_SERVICE_KEY 시크릿과 Deposit · credit overlay 단계 로그 확인"},
     {"name": "가격대별 종목 구성 (코스피 시총 목록)", "file": "investor_price_levels_v1.json", "get": _universe,
      "max_age": 0, "carried": True,
      "hint": "FinanceDataReader KOSPI 목록 실패 — 직전 종목 구성을 그대로 쓰는 중 (수급·가격은 매일 갱신)"},
