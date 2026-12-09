@@ -552,12 +552,13 @@ def _latest_periodic_list(dart: Dart, endpoint: str, corp: str, today: dt.date) 
 
 
 def governance_packet(dart: Dart, corp: str, today: dt.date, fy_rows: list, depth: int = 0,
-                      total_assets: float | None = None, majorstock: dict | None = None) -> tuple[dict | None, str]:
+                      total_assets: float | None = None, majorstock: dict | None = None,
+                      fy_receipt: str | None = None) -> tuple[dict | None, str]:
     """지분·이사 (dart_kfa/ownership.py): 5% 대량보유자(보유목적·특별관계자·담보),
     최대주주·특수관계인 (최대주주가 법인이면 그 법인의 최대주주까지 2단계),
     등기이사 임기, 주총 후보 추천인, 시뮬레이터 블록."""
     from dart_kfa.investor_metrics import _num, _pick  # noqa: E402
-    from dart_kfa.ownership import control_group, governance, major_holders  # noqa: E402
+    from dart_kfa.ownership import control_group, five_pct_table, governance, major_holders  # noqa: E402
     ms = majorstock if majorstock is not None else dart.get('majorstock.json', corp_code=corp)
     holders = major_holders(ms.get('list') or [])
     # A filed report never changes: reuse what the last snapshot parsed for the same 접수번호 and
@@ -610,6 +611,14 @@ def governance_packet(dart: Dart, corp: str, today: dt.date, fy_rows: list, dept
                      total_assets=_num(assets_row.get('thstrm_amount')) if assets_row else total_assets,
                      parents=parents, today=today, known_reports=known,
                      known_nominations=prev.get('nominations') if same_agm else None)
+    # 사업보고서 '5% 이상 주주' 표: 비상장사의 재무적투자자·전략적 주주는 여기에만 나온다.
+    # 같은 사업보고서면 지난 스냅샷 값을 다시 쓴다 (문서 한 건이 수 MB).
+    five = prev.get('five_pct') if fy_receipt and (prev.get('five_pct') or {}).get('receipt') == fy_receipt else None
+    if five is None and fy_receipt:
+        body = report_body(dart, fy_receipt)
+        five = {'receipt': fy_receipt, **(five_pct_table(body) or {'holders': []})} if body else None
+    if five:
+        out['five_pct'] = five
     return out, f"holders={len(out['major_holders'])},directors={len(out['directors'])},nominees={len(out['nominations'])}" + (
         f",parent={parents[0]['name']}" if parents else '')
 
@@ -627,7 +636,8 @@ def governance_refresh(dart: Dart, corp: str, old: dict, today: dt.date) -> bool
     now = sorted(h['receipt'] or '' for h in major_holders(ms.get('list') or []))
     if now == sorted(h.get('receipt') or '' for h in g.get('major_holders') or []) and g.get('parser') == PARSER_VERSION:
         return False
-    new, note = governance_packet(dart, corp, today, [], total_assets=g.get('total_assets'), majorstock=ms)
+    new, note = governance_packet(dart, corp, today, [], total_assets=g.get('total_assets'), majorstock=ms,
+                                  fy_receipt=(old.get('receipts') or {}).get('FY'))
     old['governance'], old['governance_input'] = new, note + ',refresh=majorstock'
     return True
 
@@ -1055,7 +1065,9 @@ def build_one(dart: Dart, corp: str, stock: str | None, today: dt.date) -> dict:
     except Exception as exc:  # noqa: BLE001
         subs, subs_note = None, f'error:{type(exc).__name__}: {exc}'[:200]
     try:
-        gov, gov_note = governance_packet(dart, corp, today, fy_rows)
+        fy_list = ((filings.get('FY') or {}).get('response') or {}).get('list') or []
+        gov, gov_note = governance_packet(dart, corp, today, fy_rows,
+                                          fy_receipt=fy_list[0].get('rcept_no') if fy_list else None)
     except BudgetExhausted:
         raise
     except Exception as exc:  # noqa: BLE001
@@ -1286,12 +1298,20 @@ def write_structure(today: dt.date) -> None:
                 cache[corp] = None
         return cache[corp]
 
+    # 비상장 계열사의 자산은 감사보고서(affiliates.json)에서 — 관계도에 그릴 회사를 규모로 고른다
+    try:
+        aff = json.loads((OUT_DIR / 'affiliates.json').read_text()).get('groups') or {}
+    except (OSError, ValueError):
+        aff = {}
     out, by_corp = {}, {}
     for name, g in groups.items():
         snaps = {f['corp_code']: snap(f['corp_code']) for f in g.get('filers') or [] if snap(f['corp_code'])}
         if not snaps:
             continue
-        out[name] = structure(g, snaps)
+        sizes = {m['name']: (m.get('current') or {}).get('assets')
+                 for gn in [name, *(g.get('aliases') or [])] for m in (aff.get(gn) or {}).get('members') or []
+                 if m.get('status') == 'ok' and (m.get('current') or {}).get('assets')}
+        out[name] = structure(g, snaps, sizes)
         for corp in snaps:
             by_corp[corp] = name
     (OUT_DIR / 'structure_v1.json').write_text(json.dumps(
