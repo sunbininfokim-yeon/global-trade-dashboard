@@ -1,0 +1,494 @@
+{
+  "schema": "portfolio_supply_chain_paths_v1",
+  "as_of": "2026-12-04",
+  "themes": {
+    "k_beauty": "K-뷰티"
+  },
+  "direction_units": "historical_fraction",
+  "nodes": {
+    "090430": {
+      "name_ko": "아모레퍼시픽",
+      "role_ko": "브랜드·코스알엑스",
+      "market": "KOSPI",
+      "ticker": "090430"
+    },
+    "051900": {
+      "name_ko": "LG생활건강",
+      "role_ko": "브랜드·생활용품",
+      "market": "KOSPI",
+      "ticker": "051900"
+    },
+    "278470": {
+      "name_ko": "에이피알",
+      "role_ko": "메디큐브·뷰티디바이스",
+      "market": "KOSPI",
+      "ticker": "278470"
+    },
+    "483650": {
+      "name_ko": "달바글로벌",
+      "role_ko": "d’Alba 브랜드",
+      "market": "KOSPI",
+      "ticker": "483650"
+    },
+    "161890": {
+      "name_ko": "한국콜마",
+      "role_ko": "기초·선케어 ODM",
+      "market": "KOSPI",
+      "ticker": "161890"
+    },
+    "192820": {
+      "name_ko": "코스맥스",
+      "role_ko": "글로벌 ODM",
+      "market": "KOSPI",
+      "ticker": "192820"
+    },
+    "003350": {
+      "name_ko": "한국화장품제조",
+      "role_ko": "기초·색조 ODM",
+      "market": "KOSPI",
+      "ticker": "003350"
+    },
+    "241710": {
+      "name_ko": "코스메카코리아",
+      "role_ko": "ODM",
+      "market": "KOSDAQ",
+      "ticker": "241710"
+    },
+    "950140": {
+      "name_ko": "잉글우드랩",
+      "role_ko": "미국·한국 현지 ODM",
+      "market": "KOSDAQ",
+      "ticker": "950140"
+    },
+    "352480": {
+      "name_ko": "씨앤씨인터내셔널",
+      "role_ko": "색조 ODM",
+      "market": "KOSDAQ",
+      "ticker": "352480"
+    },
+    "123330": {
+      "name_ko": "제닉",
+      "role_ko": "마스크팩·OEM/ODM",
+      "market": "KOSDAQ",
+      "ticker": "123330"
+    },
+    "251970": {
+      "name_ko": "펌텍코리아",
+      "role_ko": "펌프·용기",
+      "market": "KOSDAQ",
+      "ticker": "251970"
+    },
+    "052260": {
+      "name_ko": "현대바이오랜드",
+      "role_ko": "화장품 원료",
+      "market": "KOSDAQ",
+      "ticker": "052260"
+    },
+    "078140": {
+      "name_ko": "대봉엘에스",
+      "role_ko": "화장품 원료",
+      "market": "KOSDAQ",
+      "ticker": "078140"
+    },
+    "086710": {
+      "name_ko": "선진뷰티사이언스",
+      "role_ko": "선케어 원료",
+      "market": "KOSDAQ",
+      "ticker": "086710"
+    },
+    "453860": {
+      "name_ko": "에이에스텍",
+      "role_ko": "자외선 차단 원료",
+      "market": "KOSDAQ",
+      "ticker": "453860"
+    },
+    "257720": {
+      "name_ko": "실리콘투",
+      "role_ko": "K-뷰티 해외 유통",
+      "market": "KOSDAQ",
+      "ticker": "257720"
+    },
+    "114840": {
+      "name_ko": "아이패밀리에스씨",
+      "role_ko": "롬앤·색조",
+      "market": "KOSDAQ",
+      "ticker": "114840"
+    },
+    "237880": {
+      "name_ko": "클리오",
+      "role_ko": "색조 브랜드",
+      "market": "KOSDAQ",
+      "ticker": "237880"
+    },
+    "092730": {
+      "name_ko": "네오팜",
+      "role_ko": "더마 브랜드",
+      "market": "KOSDAQ",
+      "ticker": "092730"
+    },
+    "cosrx": {
+      "name_ko": "코스알엑스",
+      "market": null,
+      "ticker": null
+    },
+    "guday": {
+      "name_ko": "구다이글로벌",
+      "market": null,
+      "ticker": null
+    },
+    "skin1004": {
+      "name_ko": "스킨1004",
+      "market": null,
+      "ticker": null
+    }
+  },
+  "observation_label_ko": "최근 1년 과거 관측 · 다음 1~5거래일 · 구간 중첩 포함",
+  "paths": [
+    {
+      "id": "amore_bioland",
+      "program_id": "ingredients",
+      "node_ids": [
+        "090430",
+        "052260"
+      ],
+      "steps": [
+        {
+          "from": "090430",
+          "to": "052260",
+          "kind_ko": "공개 매입처",
+          "summary_ko": "아모레퍼시픽의 원료 매입처",
+          "source_url": "https://kind.krx.co.kr/external/2024/03/07/000764/20240307001810/11011.htm"
+        }
+      ],
+      "price_driver_code": "090430",
+      "price_target_code": "052260",
+      "past_observation": {
+        "n": 239,
+        "up": 0.41841004184100417,
+        "down": 0.5564853556485355,
+        "partial_r": 0.08508747636531454
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "cosmax_bioland",
+      "program_id": "ingredients",
+      "node_ids": [
+        "192820",
+        "052260"
+      ],
+      "steps": [
+        {
+          "from": "192820",
+          "to": "052260",
+          "kind_ko": "공개 고객",
+          "summary_ko": "현대바이오랜드가 기재한 고객",
+          "source_url": "https://kind.krx.co.kr/external/2026/03/12/000904/20260312002495/11011.htm"
+        }
+      ],
+      "price_driver_code": "192820",
+      "price_target_code": "052260",
+      "past_observation": {
+        "n": 239,
+        "up": 0.41841004184100417,
+        "down": 0.5564853556485355,
+        "partial_r": 0.06827183360244425
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "lg_bioland",
+      "program_id": "ingredients",
+      "node_ids": [
+        "051900",
+        "052260"
+      ],
+      "steps": [
+        {
+          "from": "051900",
+          "to": "052260",
+          "kind_ko": "업계 자료 고객",
+          "summary_ko": "2025년 현장 조사에 공개된 소재 고객",
+          "source_url": "https://kind.krx.co.kr/external/2026/03/12/000904/20260312002495/11011.htm"
+        }
+      ],
+      "price_driver_code": "051900",
+      "price_target_code": "052260",
+      "past_observation": {
+        "n": 239,
+        "up": 0.41841004184100417,
+        "down": 0.5564853556485355,
+        "partial_r": 0.20254334280647399
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "amore_pump",
+      "program_id": "packing",
+      "node_ids": [
+        "090430",
+        "251970"
+      ],
+      "steps": [
+        {
+          "from": "090430",
+          "to": "251970",
+          "kind_ko": "업계 자료 공급",
+          "summary_ko": "설화수·라네즈 용기 공급 사례",
+          "source_url": "https://www.pwc.com/kr/ko/insights/industry-focus/samilpwc_k-beauty-redefining-global-trends.pdf#page=21"
+        }
+      ],
+      "price_driver_code": "090430",
+      "price_target_code": "251970",
+      "past_observation": {
+        "n": 239,
+        "up": 0.47280334728033474,
+        "down": 0.5230125523012552,
+        "partial_r": 0.0006742137627225535
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "kolmar_pump",
+      "program_id": "packing",
+      "node_ids": [
+        "161890",
+        "251970"
+      ],
+      "steps": [
+        {
+          "from": "161890",
+          "to": "251970",
+          "kind_ko": "공개 매입처",
+          "summary_ko": "한국콜마 투자설명서 용기·캡 매입처",
+          "source_url": "https://kind.krx.co.kr/external/2026/02/24/000047/20260224000087/10601.htm"
+        }
+      ],
+      "price_driver_code": "161890",
+      "price_target_code": "251970",
+      "past_observation": {
+        "n": 239,
+        "up": 0.47280334728033474,
+        "down": 0.5230125523012552,
+        "partial_r": 0.032561350782486745
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "amore_cnc",
+      "program_id": "color_makeup",
+      "node_ids": [
+        "090430",
+        "352480"
+      ],
+      "steps": [
+        {
+          "from": "090430",
+          "to": "352480",
+          "kind_ko": "과거 공개 고객",
+          "summary_ko": "2021년 협회 게재 씨앤씨 주요 고객. 현행 공급 물량 미확인",
+          "source_url": "https://kcia.or.kr/inc/down.php?dir=BOARD&file_name=202107_162581221416053_1.pdf&rename=%EC%BD%94%EC%8A%A4%EB%A9%94%ED%8B%B1%EB%A6%AC%ED%8F%AC%ED%8A%B8_271%ED%98%B8%287%EC%9B%94%EC%85%8B%EC%A7%B8%EC%A3%BC%29.pdf#page=47"
+        }
+      ],
+      "price_driver_code": "090430",
+      "price_target_code": "352480",
+      "past_observation": {
+        "n": 239,
+        "up": 0.45188284518828453,
+        "down": 0.5439330543933054,
+        "partial_r": -0.0625186815438366
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "apr_silicon",
+      "program_id": "medicube_distribution",
+      "node_ids": [
+        "278470",
+        "257720"
+      ],
+      "steps": [
+        {
+          "from": "278470",
+          "to": "257720",
+          "kind_ko": "해외 유통",
+          "summary_ko": "메디큐브의 2024년 스타일코리안 입점",
+          "source_url": "https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=01666246638951568"
+        }
+      ],
+      "price_driver_code": "278470",
+      "price_target_code": "257720",
+      "past_observation": {
+        "n": 239,
+        "up": 0.4225941422594142,
+        "down": 0.5690376569037657,
+        "partial_r": 0.14180634406048956
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "amore_silicon",
+      "program_id": "cosrx_distribution",
+      "node_ids": [
+        "090430",
+        "cosrx",
+        "257720"
+      ],
+      "steps": [
+        {
+          "from": "090430",
+          "to": "cosrx",
+          "kind_ko": "지분",
+          "summary_ko": "아모레퍼시픽이 코스알엑스의 지배력을 취득",
+          "source_url": "https://www.apgroup.com/int/ko/investors/amorepacific-holdings-corp/ir-reports/audit-reports/__icsFiles/afieldfile/2025/05/07/APG_2024_1Q.pdf#page=173"
+        },
+        {
+          "from": "cosrx",
+          "to": "257720",
+          "kind_ko": "업계 자료 유통",
+          "summary_ko": "코스알엑스의 유럽 실리콘투 유통 관계",
+          "source_url": "https://sangsanginib.com/_upload/attFile/CM0338/CM0338_890_1.pdf#page=67"
+        }
+      ],
+      "price_driver_code": "090430",
+      "price_target_code": "257720",
+      "past_observation": {
+        "n": 239,
+        "up": 0.4225941422594142,
+        "down": 0.5690376569037657,
+        "partial_r": -0.08589987986995563
+      },
+      "research_status": "monitor_only"
+    },
+    {
+      "id": "cosmecca_ewl",
+      "program_id": "us_odm",
+      "node_ids": [
+        "241710",
+        "950140"
+      ],
+      "steps": [
+        {
+          "from": "241710",
+          "to": "950140",
+          "kind_ko": "지분",
+          "summary_ko": "코스메카코리아 → 미국 생산 법인 잉글우드랩 지분 관계",
+          "source_url": "https://kind.krx.co.kr/external/2026/05/15/001865/20260515004141/11013.htm"
+        }
+      ],
+      "price_driver_code": "241710",
+      "price_target_code": "950140",
+      "past_observation": {
+        "n": 239,
+        "up": 0.4309623430962343,
+        "down": 0.5690376569037657,
+        "partial_r": -0.11896415667040056
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "cosmecca_bioland",
+      "program_id": "ingredients",
+      "node_ids": [
+        "241710",
+        "052260"
+      ],
+      "steps": [
+        {
+          "from": "241710",
+          "to": "052260",
+          "kind_ko": "업계 자료 고객",
+          "summary_ko": "2025년 현장 조사에 공개된 소재 고객",
+          "source_url": "https://files-scs.pstatic.net/2025/09/17/ZzdOTSdgWT/%ED%98%84%EB%8C%80%EB%B0%94%EC%9D%B4%EC%98%A4%EB%9E%9C%EB%93%9C%20%ED%83%90%EB%B0%A9%EB%B3%B4%EA%B3%A0%EC%84%9C%20Growth%20Research%2825.09.18%29.pdf#page=8"
+        }
+      ],
+      "price_driver_code": "241710",
+      "price_target_code": "052260",
+      "past_observation": {
+        "n": 239,
+        "up": 0.41841004184100417,
+        "down": 0.5564853556485355,
+        "partial_r": 0.11266948934801777
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "ifamily_cnc",
+      "program_id": "color_makeup",
+      "node_ids": [
+        "114840",
+        "352480"
+      ],
+      "steps": [
+        {
+          "from": "114840",
+          "to": "352480",
+          "kind_ko": "과거 공개 고객",
+          "summary_ko": "2021년 협회 자료 아이패밀리에스씨 고객 이력",
+          "source_url": "https://kcia.or.kr/inc/down.php?dir=BOARD&file_name=202107_162581221416053_1.pdf&rename=%EC%BD%94%EC%8A%A4%EB%A9%94%ED%8B%B1%EB%A6%AC%ED%8F%AC%ED%8A%B8_271%ED%98%B8%287%EC%9B%94%EC%85%8B%EC%A7%B8%EC%A3%BC%29.pdf#page=47"
+        }
+      ],
+      "price_driver_code": "114840",
+      "price_target_code": "352480",
+      "past_observation": {
+        "n": 239,
+        "up": 0.45188284518828453,
+        "down": 0.5439330543933054,
+        "partial_r": -0.06295295882196267
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "clio_cnc",
+      "program_id": "color_makeup",
+      "node_ids": [
+        "237880",
+        "352480"
+      ],
+      "steps": [
+        {
+          "from": "237880",
+          "to": "352480",
+          "kind_ko": "과거 공개 고객",
+          "summary_ko": "2021년 협회 자료 클리오 고객 이력",
+          "source_url": "https://kcia.or.kr/inc/down.php?dir=BOARD&file_name=202107_162581221416053_1.pdf&rename=%EC%BD%94%EC%8A%A4%EB%A9%94%ED%8B%B1%EB%A6%AC%ED%8F%AC%ED%8A%B8_271%ED%98%B8%287%EC%9B%94%EC%85%8B%EC%A7%B8%EC%A3%BC%29.pdf#page=47"
+        }
+      ],
+      "price_driver_code": "237880",
+      "price_target_code": "352480",
+      "past_observation": {
+        "n": 239,
+        "up": 0.45188284518828453,
+        "down": 0.5439330543933054,
+        "partial_r": 0.04016861276497695
+      },
+      "research_status": "history_only"
+    }
+  ],
+  "context_edges": [
+    {
+      "from": "guday",
+      "to": "161890",
+      "kind_ko": "공동 R&D",
+      "summary_ko": "한국콜마와 ODM 공동 R&D",
+      "source_url": "https://www.motir.go.kr/attach/down/095a2dda9c864e1d90d751f7668a1117/c3e2c63ac16c3e6590b869a919d26258/9a9db098b587ee18b321c826f3707a49#page=178",
+      "price_forecast": null
+    },
+    {
+      "from": "guday",
+      "to": "192820",
+      "kind_ko": "공동 R&D",
+      "summary_ko": "코스맥스와 ODM 공동 R&D",
+      "source_url": "https://www.motir.go.kr/attach/down/095a2dda9c864e1d90d751f7668a1117/c3e2c63ac16c3e6590b869a919d26258/9a9db098b587ee18b321c826f3707a49#page=178",
+      "price_forecast": null
+    },
+    {
+      "from": "skin1004",
+      "to": "257720",
+      "kind_ko": "해외 유통",
+      "summary_ko": "실리콘투 IR의 매출 기여 브랜드",
+      "source_url": "https://kind.krx.co.kr/external/dst/irReference/17274/%EC%8B%A4%EB%A6%AC%EC%BD%98%ED%88%AC%20IR%EC%9E%90%EB%A3%8C%202025.2Q%20_%ED%95%B4%EC%99%B8NDR.pdf#page=8",
+      "price_forecast": null
+    }
+  ]
+}
