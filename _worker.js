@@ -95,6 +95,9 @@ export default {
         if (url.pathname === '/api/sec-filings') {
             return await handleSecFilings(request, env);
         }
+        if (url.pathname === '/api/sec-entity') {
+            return await handleSecEntity(request, env);
+        }
         if (url.pathname === '/api/sec-holders') {
             return await handleSecHolders(request, env);
         }
@@ -3255,13 +3258,19 @@ const SEC_FILING_FORMS = /^(10-K|10-Q|20-F|40-F|8-K|6-K|DEF 14A|DEFA14A|SC 13D|S
 async function handleSecFilings(request, env) {
     const url = new URL(request.url);
     const t = (url.searchParams.get('ticker') || '').trim().toUpperCase();
-    if (!/^[A-Z0-9.\-]{1,10}$/.test(t)) {
-        return new Response(JSON.stringify({ error: 'ticker required' }), { status: 400, headers: JSON_HEADERS });
+    const cikParam = (url.searchParams.get('cik') || '').trim();
+    if (!/^[A-Z0-9.\-]{1,10}$/.test(t) && !/^\d{1,10}$/.test(cikParam)) {
+        return new Response(JSON.stringify({ error: 'ticker or cik required' }), { status: 400, headers: JSON_HEADERS });
     }
-    return kvCachedJson(env, `sec:filings:v1:${t}`, 86400, async () => {
-        const row = (await secIndex(env)).find((r) => String(r[0]).toUpperCase() === t || String(r[0]).toUpperCase() === t.replace('.', '-'));
-        if (!row) return { ok: false, status: 404, statusText: 'not an SEC filer' };
-        const cik = String(row[2]).padStart(10, '0');
+    // cik= : 티커 없는 SEC 등록 법인 (비상장 채권 발행사·보유 공시 제출자 -- /api/sec-entity 검색 결과)
+    return kvCachedJson(env, cikParam ? `sec:filings:v1:cik:${Number(cikParam)}` : `sec:filings:v1:${t}`, 86400, async () => {
+        let cik;
+        if (cikParam) cik = String(Number(cikParam)).padStart(10, '0');
+        else {
+            const row = (await secIndex(env)).find((r) => String(r[0]).toUpperCase() === t || String(r[0]).toUpperCase() === t.replace('.', '-'));
+            if (!row) return { ok: false, status: 404, statusText: 'not an SEC filer' };
+            cik = String(row[2]).padStart(10, '0');
+        }
         const res = await fetch(`https://data.sec.gov/submissions/CIK${cik}.json`, { headers: SEC_HEADERS });
         if (!res.ok) return { ok: false, status: res.status, statusText: res.statusText };
         const j = await res.json();
@@ -3281,6 +3290,25 @@ async function handleSecFilings(request, env) {
     });
 }
 
+// SEC EDGAR entity name search (efts search-index, the box on sec.gov) -- finds filers with no
+// ticker too (private bond issuers, holders like Cargill). One request per distinct query per day.
+async function handleSecEntity(request, env) {
+    const url = new URL(request.url);
+    const q = (url.searchParams.get('q') || '').trim().slice(0, 60);
+    if (!/^[A-Za-z][A-Za-z .&'-]{2,}$/.test(q)) {
+        return new Response(JSON.stringify({ error: 'q: 3+ latin letters' }), { status: 400, headers: JSON_HEADERS });
+    }
+    return kvCachedJson(env, `sec:entity:v1:${q.toLowerCase()}`, 86400, async () => {
+        const res = await fetch(`https://efts.sec.gov/LATEST/search-index?keysTyped=${encodeURIComponent(q)}`, { headers: SEC_HEADERS });
+        if (!res.ok) return { ok: false, status: res.status, statusText: res.statusText };
+        const j = await res.json();
+        const list = (j.hits?.hits || []).slice(0, 10).map((h) => ({
+            cik: Number(h._id), name: h._source?.entity || '', ticker: (h._source?.tickers || '').split(',')[0] || null,
+        })).filter((x) => x.cik && x.name);
+        return { ok: true, body: { q, source: 'SEC EDGAR entity search', list } };
+    });
+}
+
 // 5%+ holders of a US issuer from its Schedule 13D/13G filings (structured XML since 2024-12),
 // newest per filer, plus votes per share by class from the latest DEF 14A. Sequential requests
 // (≤ ~14 a company), KV-cached a day, so SEC sees at most that once a day per company.
@@ -3294,7 +3322,7 @@ async function handleSecHolders(request, env) {
     if (!/^[A-Z0-9.\-]{1,10}$/.test(t)) {
         return new Response(JSON.stringify({ error: 'ticker required' }), { status: 400, headers: JSON_HEADERS });
     }
-    return kvCachedJson(env, `sec:holders:v6:${t}`, 86400, async () => {
+    return kvCachedJson(env, `sec:holders:v7:${t}`, 86400, async () => {
         const row = (await secIndex(env)).find((r) => String(r[0]).toUpperCase() === t || String(r[0]).toUpperCase() === t.replace('.', '-'));
         if (!row) return { ok: false, status: 404, statusText: 'not an SEC filer' };
         const cik = Number(row[2]);
@@ -3302,11 +3330,13 @@ async function handleSecHolders(request, env) {
         if (!res.ok) return { ok: false, status: res.status, statusText: res.statusText };
         const j = await res.json();
         const r = j.filings?.recent || {};
-        const docs = [];
+        const docs = [], oldDocs = [];
         let proxy = null;
         for (let i = 0; i < (r.form || []).length; i++) {
             const f = r.form[i];
             if (/^SCHEDULE 13[DG](\/A)?$/.test(f) && docs.length < 12) docs.push({ form: f, date: r.filingDate[i], acc: r.accessionNumber[i] });
+            // 2024-12 이전 HTML 양식 (SC 13G/13D) -- XML 로 새로 낸 적 없는 보유자만 쓴다
+            if (/^SC 13[DG](\/A)?$/.test(f) && oldDocs.length < 8) oldDocs.push({ form: f, date: r.filingDate[i], acc: r.accessionNumber[i], doc: r.primaryDocument[i] });
             if (!proxy && f === 'DEF 14A') proxy = { date: r.filingDate[i], acc: r.accessionNumber[i], doc: r.primaryDocument[i] };
         }
         const base = (acc) => `https://www.sec.gov/Archives/edgar/data/${cik}/${acc.replace(/-/g, '')}`;
@@ -3330,6 +3360,34 @@ async function handleSecHolders(request, env) {
                 if (!seen.has(key)) seen.set(key, { name, class: cls, ratio: pct / 100, shares, pct_tag: pctTag, form: d.form, date: d.date, url: `${base(d.acc)}/` });
             }
         }
+        // 옛 HTML 양식: 'NAMES OF REPORTING PERSONS … (ENTITIES ONLY) 이름 2.' 와 행 11 'PERCENT OF CLASS … 1.03% of Class A …'
+        const seenNames = new Set([...seen.values()].map((h) => h.name.toUpperCase()));
+        for (const d of blocked ? [] : oldDocs) {
+            if (!d.doc) continue;
+            const x = await fetch(`${base(d.acc)}/${d.doc}`, { headers: SEC_ARCH_HEADERS });
+            if (x.status === 403 || x.status === 429) { blocked = x.status; break; }
+            if (!x.ok) continue;
+            const text = (await x.text()).replace(/<[^>]+>/g, ' ').replace(/&#\d+;|&#x[0-9a-f]+;|&nbsp;/gi, ' ').replace(/\s+/g, ' ');
+            const added = new Set();
+            for (const part of text.split(/NAMES? OF REPORTING PERSONS?/i).slice(1)) {
+                const nm = /(?:ENTITIES ONLY\)?|IDENTIFICATION NOS?\.? OF ABOVE PERSONS?)\s*:?\s*([^]{2,90}?)\s+(?:\(?2\)?\.|CHECK THE APPROPRIATE)/i.exec(part);
+                const name = nm ? nm[1].replace(/^\s*\(?ENTITIES ONLY\)?/i, '').replace(/^[\s:.-]+|[\s:.-]+$/g, '') : null;
+                if (!name || /^\d/.test(name) || seenNames.has(name.toUpperCase())) continue;
+                const row = /PERCENT OF CLASS REPRESENTED BY AMOUNT IN ROW \(?(?:9|11)\)?\s*:?\s*([^]{0,240}?)(?:\(?12\)?\.?\s*TYPE OF REPORTING|$)/i.exec(part);
+                if (!row) continue;
+                const hits = [...row[1].matchAll(/([\d.]+)\s*%(?:\s*of\s*(Class [A-C])[^%\d]{0,30})?/gi)];
+                for (const h of hits) {
+                    const pct = secNum(h[1]);
+                    if (pct === null || pct > 100) continue;
+                    const cls = h[2] ? `${h[2]} Common Stock` : 'Common Stock';
+                    const key = `${name.toUpperCase()}|${cls}`;
+                    if (seen.has(key)) continue;
+                    seen.set(key, { name, class: cls, ratio: pct / 100, shares: null, pct_tag: 'html_row11', form: d.form, date: d.date, url: `${base(d.acc)}/` });
+                    added.add(name.toUpperCase());
+                }
+            }
+            added.forEach((n) => seenNames.add(n));
+        }
         if (blocked) return { ok: false, status: 503, statusText: `SEC ${blocked}: retry later` };   // not cached
         // 차등의결권: 위임장 본문의 'Class B ... ten votes per share'
         let votes = null;
@@ -3349,13 +3407,18 @@ async function handleSecHolders(request, env) {
                 // 클래스별 발행주식 수 ('5,823,665,113 shares of Class A common stock ... outstanding')
                 const cs = {};
                 // 같은 문장 안에 'outstanding' 이 있어야 발행주식 수다 (주식보상 한도 '200,000,000 shares of Class C' 등을 거른다)
-                const rs = /([\d,]{5,}) shares of (?:our )?Class ([A-C]) (?:common |capital )?stock(?=[^.]{0,160}?\boutstanding\b)/gi;
+                // 'Class A common stock and Class B common stock' 처럼 두 클래스를 합친 수는 뺀다.
+                // '... based on / we had / there were / consisting of / record date' 문장을 먼저 믿는다.
+                const rs = /([\d,]{5,}) shares of (?:our )?Class ([A-C]) (?:common |capital )?stock(?!\s+and Class)(?=[^.]{0,160}?\boutstanding\b)/gi;
+                const sc = {};
                 let n;
                 while ((n = rs.exec(text))) {
                     const c = n[2].toUpperCase();
-                    if (/authoriz|reserve|increas|plan\b|repurchas/i.test(text.slice(Math.max(0, n.index - 80), n.index))) continue;
+                    const pre = text.slice(Math.max(0, n.index - 120), n.index);
+                    if (/authoriz|reserve|increas|plan\b|repurchas/i.test(pre.slice(-80))) continue;
+                    const score = /based on|we had|there were|consisting of|record date/i.test(pre) ? 2 : 1;
                     const val = secNum(n[1]);
-                    if (val && (cs[c] === undefined || val > cs[c])) cs[c] = val;   // 발행주식 수는 그 문서의 가장 큰 '...outstanding' 값
+                    if (val && (cs[c] === undefined || score > sc[c])) { cs[c] = val; sc[c] = score; }
                 }
                 if (votes && Object.keys(cs).length) votes = { per_share: votes, shares: cs };
                 else if (votes) votes = { per_share: votes, shares: null };

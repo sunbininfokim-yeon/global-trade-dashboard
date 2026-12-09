@@ -108,12 +108,18 @@
         const t = String(it.yahoo || '').toUpperCase();
         let j = null;
         try {
-            const res = await fetch(`/api/sec-filings?ticker=${encodeURIComponent(t)}`);
+            const res = await fetch(it.sec_cik ? `/api/sec-filings?cik=${encodeURIComponent(it.sec_cik)}` : `/api/sec-filings?ticker=${encodeURIComponent(t)}`);
             if (res.ok) j = await res.json();
         } catch { /* 로컬에서는 없다 */ }
         if (root.dataset.flRev !== rev) return;
-        if (!j || !Array.isArray(j.list) || !j.list.length) { root.innerHTML = ''; return; }
-        usHolders(root, t, rev);
+        if (!j || !Array.isArray(j.list) || !j.list.length) {
+            root.innerHTML = it.sec_cik ? '<p class="fin-note">이 법인은 SEC 에 낸 서류가 없거나 목록이 비어 있습니다 (공시 없음).</p>' : '';
+            return;
+        }
+        if (!it.sec_cik) usHolders(root, t, rev);
+        else if (!j.list.some((r) => /^(10-K|20-F|40-F|10-Q|S-1|F-1|424B\d)/.test(r.form))) {
+            setTimeout(() => { if (root.dataset.flRev === rev) root.insertAdjacentHTML('afterbegin', '<p class="fin-note"><b>재무제표 공시 없음</b> — 연차·분기보고서나 증권 발행 서류가 없습니다. 아래는 이 법인이 다른 회사의 주주로서 낸 서류입니다.</p>'); }, 0);
+        }
         const list = j.list.map((r) => ({ name: `${r.form}${r.desc ? ` — ${r.desc}` : ''}`, form: r.form, date: r.date, by: r.by || '', url: r.url, kind: kindOf(US_KIND, r.form) }));
         shell(root, `SEC 공시 <small>${esc(j.name || t)} · ${list.length}건</small>`, table(list, US_KIND, (r) => r.url),
             'SEC EDGAR 최근 공시(하루 한 번 갱신). 양식을 누르면 EDGAR 원문이 새 탭에서 열립니다. 10-K 연차·10-Q 분기·8-K 수시·DEF 14A 위임장·SC 13D/G 5% 보유·Form 4 내부자 거래.');
@@ -121,7 +127,25 @@
 
     // 미국 5% 이상 주주 (Schedule 13D/13G) + 차등의결권. 클래스마다 따로 원그래프를 그린다.
     // S&P 500·나스닥 100 여부는 묻지 않는다: 13D/G 는 상장사면 누구나 받는 공시다.
+    let US_MEMBERS = null;
+    const usMember = async (t) => {
+        if (!US_MEMBERS && typeof loadFirstJson === 'function') {
+            const d = await loadFirstJson(finDataPaths('us_index_members_v1.json')).catch(() => null);
+            US_MEMBERS = d ? { sp500: new Set(d.sp500 || []), ndx: new Set(d.ndx || []), sources: d.sources || {} } : { sp500: new Set(), ndx: new Set(), sources: {} };
+        }
+        const k = t.replace('.', '-');
+        return [US_MEMBERS?.sp500.has(k) && 'S&P 500', US_MEMBERS?.ndx.has(k) && '나스닥 100'].filter(Boolean);
+    };
     const usHolders = async (root, t, rev) => {
+        const idx = await usMember(t);
+        if (root.dataset.flRev !== rev) return;
+        if (!idx.length) {
+            const n = document.createElement('p');
+            n.className = 'fin-note';
+            n.textContent = '지분 구조(5% 이상 보유·차등의결권)는 S&P 500·나스닥 100 구성 종목만 보여 줍니다.';
+            root.prepend(n);
+            return;
+        }
         let j = null;
         try { const res = await fetch(`/api/sec-holders?ticker=${encodeURIComponent(t)}`); if (res.ok) j = await res.json(); } catch { /* 로컬 */ }
         if (root.dataset.flRev !== rev || !j || !(j.holders || []).length || typeof govPieSvg !== 'function') return;
@@ -158,7 +182,7 @@
         }
         const box = document.createElement('section');
         box.className = 'fin-block fin-block-wide fl-box';
-        box.innerHTML = `<h3 class="fl-title">주주 구성 — 5% 이상 보유 공시 (Schedule 13D/13G)</h3>${pies}${v}
+        box.innerHTML = `<h3 class="fl-title">주주 구성 — 5% 이상 보유 공시 (Schedule 13D/13G) <small>${esc(idx.join(' · '))}</small></h3>${pies}${v}
             <p class="fin-note">각 보유자의 가장 최근 13D/13G 기준이고 클래스(보통주 종류)마다 따로 셉니다. 원문: ${j.holders.slice(0, 6).map((h) => `<a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.name)}</a>`).join(', ')}</p>`;
         root.prepend(box);
     };
@@ -168,7 +192,7 @@
         const rev = String(Date.now() + Math.random());
         root.dataset.flRev = rev;
         root.innerHTML = '';
-        const kr = it.unlisted || it.dart_corp || /^\d{6}(?:\.(?:KS|KQ))?$/i.test(it.yahoo ?? '');
+        const kr = !it.sec_entity && (it.unlisted || it.dart_corp || /^\d{6}(?:\.(?:KS|KQ))?$/i.test(it.yahoo ?? ''));
         (kr ? mountKr : mountUs)(root, it, rev).catch(() => { if (root.dataset.flRev === rev) root.innerHTML = ''; });
     };
 })();
