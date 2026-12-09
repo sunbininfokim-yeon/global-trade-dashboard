@@ -4,10 +4,12 @@ name: Energy demand outlook
 #   daily  -- NOAA GEFS 14-day heating/cooling degree days (energy_demand_weekly_v1.json).
 #             The 00 UTC ensemble is complete well before 06 UTC; the page treats the file
 #             as stale two Korean days after the run it used.
-#   weekly -- the monthly outlooks: KEEI/KOGAS actuals, NOAA NMME seasonal issues, Ember,
-#             JODI, Eurostat, EIA, Energy-Charts, RTE ... Sources revise and publish on their
-#             own calendars, so once a week catches each new month within days; the page
-#             shows a monthly file for 35 days after its as-of date.
+#   monthly -- the nine outlooks on the 9th: NOAA posts each NMME issue dated the 8th (files
+#             appear late on the 7th UTC), so the 9th always has the new seasonal forecast.
+#             That run checks the new issue actually landed and goes red if it did not.
+#   weekly -- the same rebuild every Monday, for actuals that publish on their own calendars
+#             (KEEI monthly bulletin ~23rd, KOGAS, Ember, JODI, Eurostat, EIA ...).
+#             The page shows a monthly file for 35 days after its as-of date.
 # Actuals caches start empty every run: the scripts only re-download what is missing from
 # --cache, so a persisted cache would freeze the actuals (README: "새 --cache 디렉터리").
 # Each builder replaces its file atomically and only on success, so a failed source keeps
@@ -21,7 +23,8 @@ on:
       - '.github/workflows/energy_demand_refresh.yml'
   schedule:
     - cron: '20 6 * * *'    # daily GEFS signal (15:20 KST)
-    - cron: '10 1 * * 1'    # monthly outlooks, Mondays 10:10 KST
+    - cron: '10 1 9 * *'    # NMME issue of the 8th -> outlooks on the 9th, 10:10 KST
+    - cron: '10 1 * * 1'    # actuals catch-up, Mondays 10:10 KST
   workflow_dispatch:
     inputs:
       scope:
@@ -132,6 +135,21 @@ jobs:
         if: env.MONTHLY == 'true'
         continue-on-error: true
         run: python "$SCRIPTS/heat_outlook.py" --cache "$RUNNER_TEMP/energy-demand/nmme"
+      - name: Confirm this month's NMME issue is in
+        # Only on the 9th: the seasonal forecast must now come from the issue of the 8th.
+        id: issue
+        continue-on-error: true
+        if: env.MONTHLY == 'true' && github.event.schedule == '10 1 9 * *'
+        run: |
+          python - <<'PY'
+          import json, datetime
+          month = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).strftime('%Y-%m')
+          heat = json.load(open('New for anti/public/data/energy_heat_outlook_v1.json'))
+          issues = {s.get('issue') for s in heat['signals'].values()}
+          print('NMME issues in heat outlook:', issues, 'expected', month)
+          if month not in issues:
+              raise SystemExit(f'NOAA NMME issue {month} not in the outlook yet')
+          PY
       - name: Winter coal and LNG balance
         id: balance
         # Needs every November issue global_outlook writes; the script also refuses a gap.
@@ -205,11 +223,11 @@ jobs:
           bash tools/ops/git_push_retry.sh
       - name: Surface builder failures after committing the rest
         if: >-
-          steps.weekly.outcome == 'failure' || steps.korea.outcome == 'failure' ||
+          steps.weekly.outcome == 'failure' || steps.korea.outcome == 'failure' || steps.issue.outcome == 'failure' ||
           steps.global.outcome == 'failure' || steps.heat.outcome == 'failure' ||
           steps.balance.outcome == 'failure' || steps.thermal.outcome == 'failure' ||
           steps.burn.outcome == 'failure' || steps.dispatch.outcome == 'failure' ||
           steps.europe.outcome == 'failure'
         run: |
-          echo "::error::weekly=${{ steps.weekly.outcome }} korea=${{ steps.korea.outcome }} global=${{ steps.global.outcome }} heat=${{ steps.heat.outcome }} balance=${{ steps.balance.outcome }} thermal=${{ steps.thermal.outcome }} burn=${{ steps.burn.outcome }} dispatch=${{ steps.dispatch.outcome }} europe=${{ steps.europe.outcome }}"
+          echo "::error::nmme_issue=${{ steps.issue.outcome }} weekly=${{ steps.weekly.outcome }} korea=${{ steps.korea.outcome }} global=${{ steps.global.outcome }} heat=${{ steps.heat.outcome }} balance=${{ steps.balance.outcome }} thermal=${{ steps.thermal.outcome }} burn=${{ steps.burn.outcome }} dispatch=${{ steps.dispatch.outcome }} europe=${{ steps.europe.outcome }}"
           exit 1
