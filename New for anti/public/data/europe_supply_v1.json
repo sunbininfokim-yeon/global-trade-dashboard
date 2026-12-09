@@ -44,18 +44,18 @@
         }
       },
       "gie": {
-        "withdrawal": {
-          "period": "2026-12-07",
-          "gwh_day": 7848.9,
-          "quality": "E",
-          "week_average": 7199.29,
-          "days": 7
-        },
         "sendout": {
           "period": "2026-12-07",
           "gwh_day": 4543.3,
           "quality": "E",
           "week_average": 4479.89,
+          "days": 7
+        },
+        "withdrawal": {
+          "period": "2026-12-07",
+          "gwh_day": 7848.9,
+          "quality": "E",
+          "week_average": 7199.29,
           "days": 7
         }
       },
@@ -108,17 +108,6 @@
           "net_imports": 2314.753
         }
       },
-      "storage": {
-        "label": "Etzel (DE) ESE (EGS) / UGS Etzel ESE (GUD)",
-        "period": "2026-12-08",
-        "gwh_day": {
-          "physical": 119.303003,
-          "technical": 0.0,
-          "available": 0.0
-        },
-        "flow_status": "Provisional",
-        "observed_days": 6
-      },
       "pipe": {
         "label": "Dornum / NETRA (OGE)",
         "period": "2026-12-09",
@@ -129,6 +118,54 @@
         },
         "flow_status": "Provisional",
         "observed_days": 7
+      },
+      "atc_initial": {
+        "period": "2026-12-09",
+        "slots": 96,
+        "borders": [
+          {
+            "from": "AT",
+            "average_mw": 3106.2,
+            "minimum_mw": 1871.0,
+            "energy_gwh": 74.548,
+            "positive_slots": 96
+          },
+          {
+            "from": "BE",
+            "average_mw": 0.0,
+            "minimum_mw": 0.0,
+            "energy_gwh": 0.0,
+            "positive_slots": 0
+          },
+          {
+            "from": "CZ",
+            "average_mw": 2222.8,
+            "minimum_mw": 0.0,
+            "energy_gwh": 53.347,
+            "positive_slots": 87
+          },
+          {
+            "from": "FR",
+            "average_mw": 2793.0,
+            "minimum_mw": 0.0,
+            "energy_gwh": 67.031,
+            "positive_slots": 67
+          },
+          {
+            "from": "NL",
+            "average_mw": 0.0,
+            "minimum_mw": 0.0,
+            "energy_gwh": 0.0,
+            "positive_slots": 0
+          },
+          {
+            "from": "PL",
+            "average_mw": 841.8,
+            "minimum_mw": 0.0,
+            "energy_gwh": 20.204,
+            "positive_slots": 64
+          }
+        ]
       },
       "atc": {
         "period": "2026-12-09",
@@ -214,67 +251,30 @@
           }
         ]
       },
-      "atc_initial": {
-        "period": "2026-12-09",
-        "slots": 96,
-        "borders": [
-          {
-            "from": "AT",
-            "average_mw": 3106.2,
-            "minimum_mw": 1871.0,
-            "energy_gwh": 74.548,
-            "positive_slots": 96
-          },
-          {
-            "from": "BE",
-            "average_mw": 0.0,
-            "minimum_mw": 0.0,
-            "energy_gwh": 0.0,
-            "positive_slots": 0
-          },
-          {
-            "from": "CZ",
-            "average_mw": 2222.8,
-            "minimum_mw": 0.0,
-            "energy_gwh": 53.347,
-            "positive_slots": 87
-          },
-          {
-            "from": "FR",
-            "average_mw": 2793.0,
-            "minimum_mw": 0.0,
-            "energy_gwh": 67.031,
-            "positive_slots": 67
-          },
-          {
-            "from": "NL",
-            "average_mw": 0.0,
-            "minimum_mw": 0.0,
-            "energy_gwh": 0.0,
-            "positive_slots": 0
-          },
-          {
-            "from": "PL",
-            "average_mw": 841.8,
-            "minimum_mw": 0.0,
-            "energy_gwh": 20.204,
-            "positive_slots": 64
-          }
-        ]
+      "storage": {
+        "label": "Etzel (DE) ESE (EGS) / UGS Etzel ESE (GUD)",
+        "period": "2026-12-08",
+        "gwh_day": {
+          "physical": 119.303003,
+          "technical": 0.0,
+          "available": 0.0
+        },
+        "flow_status": "Provisional",
+        "observed_days": 6
       },
       "gie": {
-        "withdrawal": {
-          "period": "2026-12-07",
-          "gwh_day": 2040.6,
-          "quality": "E",
-          "week_average": 1612.57,
-          "days": 7
-        },
         "sendout": {
           "period": "2026-12-07",
           "gwh_day": 441.1,
           "quality": "C",
           "week_average": 441.57,
+          "days": 7
+        },
+        "withdrawal": {
+          "period": "2026-12-07",
+          "gwh_day": 2040.6,
+          "quality": "E",
+          "week_average": 1612.57,
           "days": 7
         }
       },
@@ -327,17 +327,6 @@
           "net_imports": 124.791
         }
       },
-      "storage": {
-        "label": "GIM Kawerna",
-        "period": "2026-12-09",
-        "gwh_day": {
-          "physical": 0.0,
-          "technical": 307.56,
-          "available": 307.56
-        },
-        "flow_status": "Provisional",
-        "observed_days": 7
-      },
       "pipe": {
         "label": "Faxe",
         "period": "2026-12-09",
@@ -348,6 +337,33 @@
         },
         "flow_status": "Provisional",
         "observed_days": 7
+      },
+      "atc_initial": {
+        "period": "2026-12-09",
+        "slots": 96,
+        "borders": [
+          {
+            "from": "CZ",
+            "average_mw": 156.9,
+            "minimum_mw": 0.0,
+            "energy_gwh": 3.764,
+            "positive_slots": 19
+          },
+          {
+            "from": "DE",
+            "average_mw": 0.0,
+            "minimum_mw": 0.0,
+            "energy_gwh": 0.0,
+            "positive_slots": 0
+          },
+          {
+            "from": "SK",
+            "average_mw": 324.8,
+            "minimum_mw": 0.0,
+            "energy_gwh": 7.794,
+            "positive_slots": 25
+          }
+        ]
       },
       "atc": {
         "period": "2026-12-09",
@@ -394,46 +410,30 @@
           }
         ]
       },
-      "atc_initial": {
+      "storage": {
+        "label": "GIM Kawerna",
         "period": "2026-12-09",
-        "slots": 96,
-        "borders": [
-          {
-            "from": "CZ",
-            "average_mw": 156.9,
-            "minimum_mw": 0.0,
-            "energy_gwh": 3.764,
-            "positive_slots": 19
-          },
-          {
-            "from": "DE",
-            "average_mw": 0.0,
-            "minimum_mw": 0.0,
-            "energy_gwh": 0.0,
-            "positive_slots": 0
-          },
-          {
-            "from": "SK",
-            "average_mw": 324.8,
-            "minimum_mw": 0.0,
-            "energy_gwh": 7.794,
-            "positive_slots": 25
-          }
-        ]
+        "gwh_day": {
+          "physical": 0.0,
+          "technical": 307.56,
+          "available": 307.56
+        },
+        "flow_status": "Provisional",
+        "observed_days": 7
       },
       "gie": {
-        "withdrawal": {
-          "period": "2026-12-07",
-          "gwh_day": 215.1,
-          "quality": "C",
-          "week_average": 275.14,
-          "days": 7
-        },
         "sendout": {
           "period": "2026-12-07",
           "gwh_day": 253.9,
           "quality": "C",
           "week_average": 188.44,
+          "days": 7
+        },
+        "withdrawal": {
+          "period": "2026-12-07",
+          "gwh_day": 215.1,
+          "quality": "C",
+          "week_average": 275.14,
           "days": 7
         }
       },
@@ -519,17 +519,6 @@
           "net_imports": 971.505
         }
       },
-      "storage": {
-        "label": "Bergermeer",
-        "period": "2026-12-08",
-        "gwh_day": {
-          "physical": 169.18375,
-          "technical": 596.835624,
-          "available": 378.114624
-        },
-        "flow_status": "Provisional",
-        "observed_days": 6
-      },
       "pipe": {
         "label": "Emden (EPT1) (GTS)",
         "period": "2026-12-08",
@@ -540,6 +529,26 @@
         },
         "flow_status": "Provisional",
         "observed_days": 6
+      },
+      "atc_initial": {
+        "period": "2026-12-09",
+        "slots": 96,
+        "borders": [
+          {
+            "from": "BE",
+            "average_mw": 843.7,
+            "minimum_mw": 0.0,
+            "energy_gwh": 20.248,
+            "positive_slots": 58
+          },
+          {
+            "from": "DE",
+            "average_mw": 4.0,
+            "minimum_mw": 0.0,
+            "energy_gwh": 0.095,
+            "positive_slots": 2
+          }
+        ]
       },
       "atc": {
         "period": "2026-12-09",
@@ -573,39 +582,30 @@
           }
         ]
       },
-      "atc_initial": {
-        "period": "2026-12-09",
-        "slots": 96,
-        "borders": [
-          {
-            "from": "BE",
-            "average_mw": 843.7,
-            "minimum_mw": 0.0,
-            "energy_gwh": 20.248,
-            "positive_slots": 58
-          },
-          {
-            "from": "DE",
-            "average_mw": 4.0,
-            "minimum_mw": 0.0,
-            "energy_gwh": 0.095,
-            "positive_slots": 2
-          }
-        ]
+      "storage": {
+        "label": "Bergermeer",
+        "period": "2026-12-08",
+        "gwh_day": {
+          "physical": 169.18375,
+          "technical": 596.835624,
+          "available": 378.114624
+        },
+        "flow_status": "Provisional",
+        "observed_days": 6
       },
       "gie": {
-        "withdrawal": {
-          "period": "2026-12-07",
-          "gwh_day": 809.6,
-          "quality": "E",
-          "week_average": 713.34,
-          "days": 7
-        },
         "sendout": {
           "period": "2026-12-07",
           "gwh_day": 745.6,
           "quality": "C",
           "week_average": 705.33,
+          "days": 7
+        },
+        "withdrawal": {
+          "period": "2026-12-07",
+          "gwh_day": 809.6,
+          "quality": "E",
+          "week_average": 713.34,
           "days": 7
         }
       },
@@ -1114,18 +1114,18 @@
         "observed_days": 5
       },
       "gie": {
-        "withdrawal": {
-          "period": "2026-12-07",
-          "gwh_day": 21.7,
-          "quality": "E",
-          "week_average": 114.37,
-          "days": 7
-        },
         "sendout": {
           "period": "2026-12-07",
           "gwh_day": 857.8,
           "quality": "C",
           "week_average": 962.56,
+          "days": 7
+        },
+        "withdrawal": {
+          "period": "2026-12-07",
+          "gwh_day": 21.7,
+          "quality": "E",
+          "week_average": 114.37,
           "days": 7
         }
       },
@@ -1622,18 +1622,18 @@
         "observed_days": 6
       },
       "gie": {
-        "withdrawal": {
-          "period": "2026-12-07",
-          "gwh_day": 1017.1,
-          "quality": "C",
-          "week_average": 1011.71,
-          "days": 7
-        },
         "sendout": {
           "period": "2026-12-07",
           "gwh_day": 597.3,
           "quality": "E",
           "week_average": 615.67,
+          "days": 7
+        },
+        "withdrawal": {
+          "period": "2026-12-07",
+          "gwh_day": 1017.1,
+          "quality": "C",
+          "week_average": 1011.71,
           "days": 7
         }
       },
@@ -2005,17 +2005,6 @@
           "net_imports": 550.574
         }
       },
-      "storage": {
-        "label": "Lussagnet",
-        "period": "2026-12-08",
-        "gwh_day": {
-          "physical": 523.589734,
-          "technical": 580.00999,
-          "available": 2e-06
-        },
-        "flow_status": "Provisional",
-        "observed_days": 6
-      },
       "pipe": {
         "label": "Dunkerque",
         "period": "2026-12-08",
@@ -2026,6 +2015,26 @@
         },
         "flow_status": "Provisional",
         "observed_days": 6
+      },
+      "atc_initial": {
+        "period": "2026-12-09",
+        "slots": 96,
+        "borders": [
+          {
+            "from": "BE",
+            "average_mw": 0.0,
+            "minimum_mw": 0.0,
+            "energy_gwh": 0.0,
+            "positive_slots": 0
+          },
+          {
+            "from": "DE",
+            "average_mw": 0.0,
+            "minimum_mw": 0.0,
+            "energy_gwh": 0.0,
+            "positive_slots": 0
+          }
+        ]
       },
       "atc": {
         "period": "2026-12-09",
@@ -2059,39 +2068,30 @@
           }
         ]
       },
-      "atc_initial": {
-        "period": "2026-12-09",
-        "slots": 96,
-        "borders": [
-          {
-            "from": "BE",
-            "average_mw": 0.0,
-            "minimum_mw": 0.0,
-            "energy_gwh": 0.0,
-            "positive_slots": 0
-          },
-          {
-            "from": "DE",
-            "average_mw": 0.0,
-            "minimum_mw": 0.0,
-            "energy_gwh": 0.0,
-            "positive_slots": 0
-          }
-        ]
+      "storage": {
+        "label": "Lussagnet",
+        "period": "2026-12-08",
+        "gwh_day": {
+          "physical": 523.589734,
+          "technical": 580.00999,
+          "available": 2e-06
+        },
+        "flow_status": "Provisional",
+        "observed_days": 6
       },
       "gie": {
-        "withdrawal": {
-          "period": "2026-12-07",
-          "gwh_day": 1512.6,
-          "quality": "C",
-          "week_average": 1287.06,
-          "days": 7
-        },
         "sendout": {
           "period": "2026-12-07",
           "gwh_day": 482.2,
           "quality": "C",
           "week_average": 544.06,
+          "days": 7
+        },
+        "withdrawal": {
+          "period": "2026-12-07",
+          "gwh_day": 1512.6,
+          "quality": "C",
+          "week_average": 1287.06,
           "days": 7
         }
       },
