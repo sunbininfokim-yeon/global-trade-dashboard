@@ -42,6 +42,8 @@ jobs:
       - name: Build US requests
         if: steps.queue.outputs.US != ''
         continue-on-error: true
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: python -u tools/ops/build_kfa_sec_snapshots.py --cache "$RUNNER_TEMP/sec" ${{ steps.queue.outputs.US }}
       - name: Market caps for the new listings
         if: steps.queue.outputs.KR != '' || steps.queue.outputs.US != ''

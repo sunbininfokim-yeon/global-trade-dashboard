@@ -40,6 +40,8 @@ jobs:
         continue-on-error: true
         env:
           UNIVERSE: ${{ github.event.inputs.universe || 'NASDAQ:150,NYSE:150' }}
+          # SEC www.sec.gov 는 연락처 없는 User-Agent 를 403 으로 막는다 (2026-12-06~). 'Name contact@domain' 형식.
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: python -u tools/ops/build_kfa_sec_snapshots.py --cache "$RUNNER_TEMP/sec" --skip-fresh --universe "$UNIVERSE"
       - name: Commit snapshots
         if: github.ref == 'refs/heads/main'

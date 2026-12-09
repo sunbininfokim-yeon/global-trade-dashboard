@@ -7827,6 +7827,7 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .gov-dg-o-fam { --o-ink: #e8b86d; } .gov-dg-o-fam path { stroke: #e8b86d; stroke-dasharray: 5 4; }
 .gov-dg-o-ally { --o-ink: #6fcf97; } .gov-dg-o-ally path { stroke: #6fcf97; stroke-dasharray: 5 4; }
 .gov-dg-o-other { --o-ink: #8b95a7; } .gov-dg-o-other path { stroke: #8b95a7; stroke-dasharray: 2 4; }
+.gov-dg-o-inst { --o-ink: #7aa2f7; } .gov-dg-o-inst path { stroke: #7aa2f7; stroke-dasharray: 2 4; }
 .gov-dg-loop path { stroke: #f08a8a; stroke-width: 1.8; opacity: .95; }
 .gov-dg-chip rect { fill: #111827; stroke-width: 1; opacity: .95; }
 .gov-dg-chip text { font-size: 10px; font-weight: 600; }
@@ -7849,6 +7850,30 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .sc-link { cursor: pointer; } .sc-link:hover rect { stroke: #8fb4ff; }
 .sc-l { fill: none; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; opacity: .75; }
 .sc-l-customer { stroke: #e8b86d; } .sc-l-s1 { stroke: #6fcf97; } .sc-l-s2 { stroke: #8b95a7; stroke-dasharray: 4 4; }
+
+.gov-pie-box { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; margin: 6px 0 4px; }
+.gov-pie path { stroke: var(--bg, #0f1115); stroke-width: 1.5; }
+.gov-pie-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; max-width: 560px; }
+.gov-pie-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+.gov-pie-legend small { color: var(--muted, #8b95a7); }
+
+.fl-box summary { cursor: pointer; list-style: none; }
+.fl-title { display: inline; margin: 0; }
+.fl-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 6px; }
+.fl-chip { background: transparent; border: 1px solid var(--line, #2a2f3a); color: inherit; border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
+.fl-chip.on { background: #2b3a55; border-color: #7aa2f7; }
+.fl-table { max-height: 360px; display: block; overflow-y: auto; }
+.fl-table a { color: #9cc0ff; }
+
+.ao-flow { display: flex; align-items: flex-start; gap: 14px; margin: 14px 0 6px; flex-wrap: wrap; }
+.ao-col { display: flex; flex-direction: column; gap: 6px; min-width: 150px; }
+.ao-col h4 { margin: 4px 0 2px; font-size: 12px; color: var(--muted, #8b95a7); font-weight: 600; }
+.ao-arrow { align-self: center; color: var(--muted, #8b95a7); font-size: 20px; }
+.ao-blk { display: flex; justify-content: space-between; gap: 10px; text-align: left; padding: 7px 10px; border-radius: 8px; border: 1px solid #2a2f3a; background: #161a22; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.ao-blk small { color: var(--muted, #8b95a7); }
+.ao-holder { border-left: 3px solid #e8b86d; } .ao-parent { border-left: 3px solid #f08a8a; }
+.ao-me { border: 1px solid #7aa2f7; background: #1b2436; cursor: default; font-weight: 600; flex-direction: column; }
+.ao-sub { border-left: 3px solid #7dcfb6; } .ao-assoc { border-left: 3px solid #b4a7f5; }
 /* 예측 대상별 보기: up/down probability bars and hit record */
 .ms-xm-prob { display: grid; grid-template-columns: 170px 1fr; gap: 6px 14px; align-items: center; margin: 8px 0; }
 .ms-xm-prob-k { color: #94a3b8; font-size: 13px; }

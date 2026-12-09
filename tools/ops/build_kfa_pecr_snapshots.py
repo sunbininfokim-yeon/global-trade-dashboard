@@ -1188,7 +1188,7 @@ def build_audit_only(dart: Dart, corp: str, today: dt.date) -> dict | None:
     """사업보고서·XBRL 이 없는 외감 비상장사 (하이호금속): 최신 감사보고서 본문의 재무제표.
     PE/CR 엔진 입력이 없으니 화면은 재무 요약만 그린다 (audit_only)."""
     from build_kfa_affiliates import audit_doc, compact, latest_audit  # 순환 import 를 피해 여기서
-    from dart_kfa.audit_fs import statements
+    from dart_kfa.audit_fs import audit_related, audit_shareholders, statements
     audit = latest_audit(dart, corp, today)
     if not audit:
         return None
@@ -1209,6 +1209,9 @@ def build_audit_only(dart: Dart, corp: str, today: dt.date) -> dict | None:
             'company': {k: info.get(k) for k in ('ceo_nm', 'induty_code', 'est_dt', 'adres', 'hm_url', 'acc_mt')},
             'audit': {**audit, 'gaap': fs.get('gaap'), 'period_end': fs.get('period_end')},
             'current': compact(fs['current']), 'prior': compact(fs['prior']),
+            # 지분 구조: 감사보고서 주석의 주요 주주현황과 특수관계자(지배·종속·관계회사)
+            'owners': {'receipt': audit['receipt'], 'shareholders': audit_shareholders(doc, info.get('corp_name') or ''),
+                       **audit_related(doc)},
             'source': '최신 감사보고서 본문 재무제표 (OpenDART document.xml). 사업보고서를 내지 않는 회사라 XBRL·주석 기반 지표는 없습니다.'}
 
 
