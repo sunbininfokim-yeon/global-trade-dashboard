@@ -1,0 +1,15 @@
+name: tmp reports probe
+# deploy-chain: not-served
+on:
+  push:
+    branches: [claude/commodity-agency-reports]
+    paths: ['tmp_probe/**', '.github/workflows/tmp_reports_probe.yml']
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python3 tmp_probe/probe.py
