@@ -110,7 +110,7 @@ test('each checked line has provenance and unresolved legacy claims remain visib
 });
 
 test('eight partners have dated official negotiation evidence without refreshing tariff facts', () => {
-    assert.equal(data.as_of, '2026-10-09');
+    assert.equal(data.as_of, '2026-12-06');
     assert.equal(Object.keys(data.partners).length, 8);
     for (const p of Object.values(data.partners)) {
         const n = p.negotiation;
@@ -128,6 +128,20 @@ test('eight partners have dated official negotiation evidence without refreshing
             }
         }
     }
+});
+
+test('Korea overcapacity proposal and December polysilicon entry are classified separately', () => {
+    const r = renderer();
+    const proposed = data.measures.find(m => m.id === 'sec301-korea-overcapacity');
+    const polysilicon = data.measures.find(m => m.id === 'sec232-polysilicon');
+    assert.equal(r.tariffPhase(proposed), 'pending');
+    assert.equal(r.tariffPhase(polysilicon), 'live');
+    assert.equal(polysilicon.started, '2026-12-04');
+    r.ui.tariffView = 'live';
+    assert.doesNotMatch(r.usTariffSectionHtml(), /한국 제조업 구조적 과잉생산/);
+    r.ui.tariffView = 'possible';
+    assert.match(r.usTariffSectionHtml(), /한국 제조업 구조적 과잉생산/);
+    assert.match(r.partnerHtml('KOR', data.partners.KOR), /최대 25% 대안/);
 });
 
 test('latest follow-up uses verified publication dates and does not replace the agreement', () => {

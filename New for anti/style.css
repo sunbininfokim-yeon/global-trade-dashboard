@@ -7747,3 +7747,46 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .mm-tw-dir { margin: 0 0 17px; }
 .mm-tw-dir > .ms-predict-h:first-child { margin-top: 0; }
 .mm-tw-dir .fin-block { margin: 0 0 12px; background: rgba(2, 6, 23, .26); }
+
+/* 지분·이사 탭 (calculator-gov.js) */
+.gov-table td, .gov-table th { white-space: normal; vertical-align: top; text-align: left; }
+.gov-table th { white-space: nowrap; }
+.gov-table td.num { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.gov-table small { color: #94a3b8; }
+.gov-table details summary { cursor: pointer; color: #93c5fd; font-size: 12px; }
+.gov-list { margin: 6px 0 0; padding-left: 16px; max-height: 220px; overflow: auto; font-size: 12px; }
+.gov-sub { font-size: 12.5px; font-weight: 600; color: #cbd5e1; margin: 16px 0 6px; }
+.gov-chain { color: #e2e8f0; }
+.gov-tag { display: inline-block; padding: 0 6px; border: 1px solid var(--border); border-radius: 6px; font-size: 10.5px; color: #cbd5e1; }
+.gov-up { color: #4ade80; }
+.gov-down { color: #f87171; }
+.gov-in { position: relative; display: inline-block; }
+.gov-in input, .gov-sim select { background: rgba(15, 23, 42, .6); border: 1px solid var(--border); border-radius: 7px; color: #f1f5f9;
+    padding: 5px 22px 5px 8px; width: 92px; font-variant-numeric: tabular-nums; }
+.gov-sim select { width: auto; padding-right: 8px; }
+.gov-in em { position: absolute; right: 8px; top: 6px; font-style: normal; font-size: 11px; color: #64748b; }
+.gov-rest { margin: 0; }
+.gov-table a { color: #93c5fd; }
+.gov-table td.gov-date { white-space: nowrap; }
+
+/* DART 기업 화면 상단 주가 */
+.kfa-price { margin-bottom: 16px; }
+.kfa-price-head { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: flex-end; margin-bottom: 8px; }
+.kfa-price-head > div span { display: block; font-size: 11px; color: #94a3b8; }
+.kfa-price-head > div b { font-size: 17px; color: #f1f5f9; font-variant-numeric: tabular-nums; }
+.kfa-price-head > div small { display: block; font-size: 10.5px; color: #64748b; }
+.kfa-price-head .kfa-price-ranges { margin: 0 0 0 auto; }
+
+/* 지배구조 (calculator-gov.js) */
+.gov-struct-head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; margin-bottom: 6px; }
+.gov-struct-head span { font-size: 12px; color: #94a3b8; }
+.gov-kind { font-size: 14px; padding: 2px 10px; border-radius: 8px; border: 1px solid var(--border); color: #f1f5f9; }
+.gov-kind-holding { border-color: #4ade80; } .gov-kind-circular { border-color: #f87171; } .gov-kind-cross { border-color: #fbbf24; } .gov-kind-operating_holding { border-color: #60a5fa; }
+.gov-apex { font-size: 13px; color: #e2e8f0; margin: 6px 0; }
+.gov-apex small { color: #94a3b8; }
+.gov-cycle { color: #fca5a5; font-size: 12.5px; }
+.gov-struct-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.gov-tree { list-style: none; margin: 4px 0; padding-left: 14px; font-size: 12.5px; color: #e2e8f0; }
+.gov-tree li { margin: 3px 0; }
+.gov-tree small { color: #94a3b8; }
+.gov-persons { color: #cbd5e1; font-size: 12px; }

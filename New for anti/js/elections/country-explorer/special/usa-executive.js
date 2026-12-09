@@ -1,5 +1,6 @@
-import { escapeHtml, personLinkHtml } from '../../ui.js';
-import { card, orgBox, noteLine } from './org-chart.js';
+import { escapeHtml } from '../../ui.js';
+import { card, orgBox, noteLine } from './org-chart.js?v=3';
+import { usaPoliticsInstitutionSlot, usaPoliticsNewsButton, usaPoliticsPersonSlot } from './usa-politics-news.js?v=7';
 
 // The EOP org chart (대통령 → 비서실 → 위원회 → 실·국) is institutional
 // structure, not a synced dataset: which councils and offices exist changes
@@ -137,6 +138,7 @@ const whStaffExtraRows = (whiteHouse) => {
         .filter((row) => WH_STAFF_ORG_KO[row.id])
         .map((row, index) => ({
             abbr: `WH_STAFF_${index}`,
+            scope_key: row.id.toUpperCase(),
             org_ko: WH_STAFF_ORG_KO[row.id],
             head_title_ko: row.office_ko || '',
             name_en: row.name_en || null,
@@ -145,6 +147,7 @@ const whStaffExtraRows = (whiteHouse) => {
         }));
     const deputies = (whiteHouse?.deputy_chiefs_of_staff || []).map((row, index) => ({
         abbr: `WH_DCOS_${index}`,
+        scope_key: 'DEPUTY_CHIEF',
         org_ko: row.office_ko || '부비서실장',
         name_en: row.name_en || null,
         official_url: row.official_url || null,
@@ -152,11 +155,7 @@ const whStaffExtraRows = (whiteHouse) => {
     return [...assistants, ...deputies];
 };
 
-// Plain text, not HTML: card()/orgBox() (org-chart.js) do their own escaping
-// and, given a url, their own linking -- every call site below passes
-// row?.official_url alongside personText(row) rather than baking a link into
-// this string, so the two callers that DON'T go through org-chart.js (the
-// cabinet disclosure list) can still choose to link via personLinkHtml().
+// The chart components escape this label and link it using the official URL.
 const personText = (row) => {
     if (!row) return '';
     const name = row.name_ko || row.name_en;
@@ -180,18 +179,22 @@ const scaffoldRows = (scaffold, supplied, live, consumed) => {
         // return '' for those and fall through to "명단 수집 예정", collapsing
         // "confirmed vacant" and "we haven't found the page yet" into the same
         // text. Use display_person first when the row supplies one.
+        let personName = data?.name_en;
         let person = data?.display_person ?? personText(data);
         let personUrl = data?.official_url || null;
         let title = data?.head_title_ko || '';
         if (!person && box.prefillCore) {
             const core = findBy(live.core, 'office_ko', box.prefillCore);
-            if (core) { person = personText(core); personUrl = core.official_url || null; title = title || box.prefillTitle; consumed.add(box.prefillCore); }
+            if (core) { personName = core.name_en; person = personText(core); personUrl = core.official_url || null; title = title || box.prefillTitle; consumed.add(box.prefillCore); }
         }
         if (!person && box.prefillCabinet) {
             const seat = findBy(live.cabinet, 'portfolio_ko', box.prefillCabinet);
-            if (seat) { person = personText(seat); personUrl = seat.official_url || null; title = title || box.prefillTitle; consumed.add(box.prefillCabinet); }
+            if (seat) { personName = seat.name_en; person = personText(seat); personUrl = seat.official_url || null; title = title || box.prefillTitle; consumed.add(box.prefillCabinet); }
         }
-        return orgBox({ abbr: box.abbr, ko: box.ko, en: box.en, title, person, personUrl, vacant: data?.vacant === true, note: data?.note_ko });
+        return orgBox({
+            abbr: box.abbr, ko: box.ko, en: box.en, title, person, personUrl, vacant: data?.vacant === true, note: data?.note_ko,
+            action: usaPoliticsInstitutionSlot({ office: box.abbr }) + usaPoliticsPersonSlot(personName),
+        });
     });
     // Anything the data carries that the scaffold doesn't know about yet.
     const extra = [...byAbbr.values()].map((row) => orgBox({
@@ -202,6 +205,7 @@ const scaffoldRows = (scaffold, supplied, live, consumed) => {
         person: personText(row),
         personUrl: row.official_url || null,
         note: row.note_ko,
+        action: usaPoliticsInstitutionSlot({ office: row.scope_key || row.abbr }) + usaPoliticsPersonSlot(row.name_en),
     }));
     return [...rows, ...extra].join('');
 };
@@ -249,6 +253,13 @@ const whOfficeStatusRows = (whiteHouse) => (whiteHouse?.office_status?.offices |
 // office_en is the payroll title verbatim, never translated or guessed.
 // unscoped_senior_advisors deliberately never enters this map -- the handoff
 // doc requires it stay out of the topical roster, not folded in as "기타".
+const executiveNewsAction = (rows) => {
+    if (rows.some((row) => row.domain === 'faith')) {
+        return usaPoliticsNewsButton('종교·신앙 뉴스', { topic: 'religion' });
+    }
+    return rows.map((row) => usaPoliticsPersonSlot(row.name_en)).join('');
+};
+
 const topicalAdvisorRows = (topical) => {
     const byDomain = new Map();
     (topical?.members || []).forEach((row) => {
@@ -260,6 +271,7 @@ const topicalAdvisorRows = (topical) => {
         domainKo,
         rows.map((row) => row.name_en || '불명').join(' · '),
         rows.map((row) => row.office_en || '').filter(Boolean).join(' · '),
+        null, executiveNewsAction(rows),
     )).join('');
 };
 
@@ -327,7 +339,8 @@ export const usaExecutive = (country) => {
         <div class="elections-card-grid">
             ${coreRows.map((row) => {
         const person = personText(row) || (vpCosStatus && row.office_ko === vpCosStatus.office_ko ? officeStatusPerson(vpCosStatus) : '');
-        return card(row.office_ko || '직책', person, '', row.official_url);
+        return card(row.office_ko || '직책', person, '', row.official_url,
+            usaPoliticsInstitutionSlot({ office: 'EXECUTIVE' }) + executiveNewsAction([row]));
     }).join('') || '<p class="elections-muted">확보된 공개 명부가 없습니다.</p>'}
         </div>
 
@@ -345,7 +358,13 @@ export const usaExecutive = (country) => {
         <p class="section-title">4 · 실·국 (수석급)</p>
         <div class="elections-org-grid">${offices}</div>
 
-        ${cabinet.length ? `<details class="elections-disclosure elections-cabinet-list"><summary>내각 ${cabinet.length}명 보기</summary><div class="elections-disclosure-rows">${cabinet.map((row) => `<div><span>${escapeHtml(row.portfolio_ko || '직책')}</span><strong>${personLinkHtml(escapeHtml(personText(row) || '불명'), row.official_url)}</strong></div>`).join('')}</div></details>` : ''}
+        ${cabinet.length ? `<details class="elections-disclosure elections-cabinet-list">
+            <summary>내각 ${cabinet.length}명 보기</summary>
+            <div class="elections-card-grid usa-politics-cabinet-grid">${cabinet.map((row) => card(
+                row.portfolio_ko || '직책', personText(row), '', row.official_url,
+                usaPoliticsInstitutionSlot({ portfolio: row.portfolio_ko }) + usaPoliticsPersonSlot(row.name_en),
+            )).join('')}</div>
+        </details>` : ''}
         <p class="elections-panel-note">2~4단은 대통령실(EOP) 조직도 기준 골격입니다. 사람이 비어 있는 칸은 명단 미수집이며, 공석이라는 뜻이 아닙니다.</p>
         ${sourceLabels.length ? `<p class="elections-panel-note">공개 명부: ${escapeHtml(sourceLabels.join(' / '))}</p>` : ''}
         ${(whiteHouse?.missing || []).length ? `<p class="elections-panel-note">미확보: ${escapeHtml(whiteHouse.missing.join(', '))}</p>` : ''}

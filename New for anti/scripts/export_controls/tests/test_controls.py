@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import unittest
 from datetime import date
 from pathlib import Path
@@ -9,8 +10,8 @@ from pathlib import Path
 from export_controls.universe import (
     AGRI, ENERGY, EXCLUDED_ENTREPOTS, MINERALS, document, load,
 )
-from export_controls.catalogue import load as load_catalogue
-from export_controls.validate import validate_document
+from export_controls.catalogue import DIRECTORY, load as load_catalogue
+from export_controls.validate import validate_document, validate_trade_scope
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -62,6 +63,21 @@ class UniverseTest(unittest.TestCase):
         doc = load_catalogue()
         for row in doc["controls"]:
             self.assertEqual(doc["module_of"][row["id"]], row["category"], row["id"])
+
+    def test_trade_scope_matches_the_export_catalogue(self):
+        doc = load_catalogue()
+        scope = json.loads((DIRECTORY / doc["trade_scope_file"]).read_text())
+        export_ids = {row["id"] for row in doc["controls"]}
+        self.assertEqual(validate_trade_scope(scope, export_ids), [])
+        self.assertEqual(len(scope["countries"]), 92)
+        self.assertTrue(any(row["iso"] == "KOR" for row in scope["imports"]))
+        scope["processing"][0]["export_control_id"] = "missing"
+        self.assertIn("trade scope processing/m01: unknown linked export control",
+                      validate_trade_scope(scope, export_ids))
+        scope["processing"][0]["commodities"] = ["nickel", "nickel"]
+        scope["processing"][0]["products"][0]["rule_ko"] = ""
+        self.assertIn("trade scope processing/m01: invalid commodity IDs", validate_trade_scope(scope, export_ids))
+        self.assertIn("trade scope processing/m01: invalid processing products", validate_trade_scope(scope, export_ids))
 
     def test_misfiled_row_is_reported(self):
         doc = load_catalogue()

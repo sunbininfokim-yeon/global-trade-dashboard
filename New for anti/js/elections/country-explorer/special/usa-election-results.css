@@ -62,3 +62,38 @@
     font-size: 11px;
     white-space: nowrap;
 }
+
+.usa-midterm-analysis { margin: 1rem 0; min-width: 0; }
+.usa-midterm-analysis :is(h5, h6) { color: var(--text-primary, #172033); font-size: .96rem; margin: 0 0 .55rem; }
+.usa-midterm-analysis .elections-disclosure { margin: .45rem 0; }
+.usa-midterm-analysis .elections-disclosure > .elections-disclosure { margin-inline: .45rem; }
+.usa-midterm-seat-line, .usa-midterm-votes { display: flex; flex-wrap: wrap; gap: .4rem .85rem; align-items: center; }
+.usa-midterm-seat-line { margin: .4rem 0; }
+.usa-midterm-seat-line > span:first-child { min-width: 4.7rem; }
+.usa-midterm-party { display: inline-block; border-radius: .3rem; background: #edf0f4; color: #334155; padding: .12rem .35rem; font-size: .78em; font-weight: 700; }
+.usa-midterm-party.is-dem { background: #dbeafe; color: #1e40af; }
+.usa-midterm-party.is-gop { background: #fee2e2; color: #991b1b; }
+.usa-midterm-analysis summary small { display: block; margin: .25rem 0; color: inherit; font-weight: 400; }
+.usa-midterm-race { padding-inline: .55rem; }
+.usa-midterm-poll { margin: .75rem 0; border-inline-start: 3px solid #64748b; padding: .4rem .65rem; }
+.usa-midterm-poll p { margin: .35rem 0; }
+.usa-midterm-candidates { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .6rem; }
+.usa-midterm-candidates section, .usa-midterm-states li { padding: .65rem; border: 1px solid var(--border-color, #d3d9e3); border-radius: .4rem; }
+.usa-midterm-candidates dl { margin: 0; }
+.usa-midterm-candidates dl > div { margin: .4rem 0; }
+.usa-midterm-candidates dt { font-size: .83em; }
+.usa-midterm-candidates dd { margin: 0; font-weight: 600; }
+.usa-midterm-states { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .45rem; margin: .5rem 0; padding: 0; list-style: none; }
+.usa-midterm-states button { cursor: pointer; font: inherit; color: inherit; }
+
+.usa-midterm-media-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: .6rem; list-style: none; padding: .35rem 0 0; margin: 0; }
+.usa-midterm-media-card { min-width: 0; border: 1px solid var(--border-color, #d3d9e3); border-radius: .4rem; padding: .75rem; }
+.usa-midterm-media-card h6, .usa-midterm-media-card p { margin: 0 0 .55rem; }
+.usa-midterm-media-sources { margin: 0 0 .7rem; padding-inline-start: 1.1rem; overflow-wrap: anywhere; }
+.usa-midterm-media-sources li { margin-block: .28rem; }
+.usa-midterm-media-sources small { display: block; }
+.usa-midterm-media-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .75rem; }
+.usa-midterm-jump { cursor: pointer; font: inherit; color: inherit; }
+.usa-midterm-media-filters { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.usa-midterm-media-filters select { max-width: 100%; min-height: 2.35rem; margin-inline-start: .25rem; color: inherit; background: var(--panel, #162338); font: inherit; }
+.usa-midterm-analysis [hidden] { display: none; }

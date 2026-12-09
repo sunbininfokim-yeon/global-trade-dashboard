@@ -43,7 +43,6 @@ test('review UI keeps held sunset conflict pending, separates information and in
 test('each new latest POR begins only at sourced initiation; prior POR outcomes and deadlines cannot advance it', () => {
   for (const [caseId, companyId, id, date] of [
     ['A-580-908', 'kumho', 'tires-2025-26', '2026-09-04'],
-    ['A-580-883', 'posco-pic', 'hot-rolled-2024-25', '2026-01-05'],
     ['A-580-897', 'aju', 'welded-pipe-2025-26', '2026-07-09'],
     ['A-580-914', 'lg-chem', 'sap-2024-25', '2026-02-20'],
   ]) {
@@ -54,6 +53,25 @@ test('each new latest POR begins only at sourced initiation; prior POR outcomes 
     assert.equal(p.deposit, undefined); assert.equal(p.status, undefined);
   }
   assert.throws(() => reviewProgress('A-580-908', 'tires-2025-26', 'ls'));
+});
+test('new Korean preliminary reviews update their own POR without replacing final deposit references', () => {
+  for (const [caseId, companyId, record, documentId, date, margins, priorRate] of [
+    ['A-580-867', 'ls', 'lpt-2024-25', '2026-22343', '2026-11-02', ['0', '0', '4.32', '4.32'], '4.32'],
+    ['A-580-883', 'posco-pic', 'hot-rolled-2024-25', '2026-24664', '2026-12-04', ['2.95', '1.95'], '1.22'],
+  ]) {
+    const progress = reviewProgress(caseId, record, companyId);
+    assert.equal(progress.latest_stage, 'preliminary');
+    assert.equal(progress.stages.find(s => s.id === 'preliminary').event.date, date);
+    assert.equal(progress.deposit, undefined);
+    const segment = AD_CATALOG.cases.find(c => c.case_id === caseId).segments.find(s => s.document_id === documentId);
+    assert.deepEqual(segment.rates.map(r => r.margin_pct), margins);
+    assert.equal(segment.cash_deposit_effective, null);
+    assert.ok(segment.rates.every(r => r.deposit_rate_pct === null));
+    const reference = { case_id: caseId, company_id: companyId, entry_date: AD_CATALOG.checked_on };
+    assert.equal(lookupAD(reference).rate_pct, priorRate);
+    assert.equal(lookupAD({ ...reference, entry_date: date }).rate_pct, null);
+  }
+  assert.equal(reviewProgress('A-580-867', 'lpt-2025-26', 'ls').latest_stage, 'initiation');
 });
 test('nonselected companies never receive other respondents selection lamps in tires or transformers', () => {
   for (const [caseId, record, selected, nonselected] of [

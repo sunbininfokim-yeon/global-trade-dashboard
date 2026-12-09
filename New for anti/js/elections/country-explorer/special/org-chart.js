@@ -9,11 +9,12 @@ import { escapeHtml, personLinkHtml } from '../../ui.js';
 // official_url) -- escaping and link-wrapping stay centralised here rather
 // than pushed onto each caller, so JPN/CHN callers that don't pass a url are
 // unaffected and pick up linking for free whenever their own data gets one.
-export const card = (label, value, note = '', url = null) => `
+export const card = (label, value, note = '', url = null, action = '') => `
     <article class="elections-card">
         <div class="elections-card-label">${escapeHtml(label)}</div>
         <div class="elections-card-value">${value ? personLinkHtml(escapeHtml(value), url) : '명단 수집 예정'}</div>
         ${note ? `<div class="elections-event-meta">${escapeHtml(note)}</div>` : ''}
+        ${action ? `<div class="usa-politics-card-action">${action}</div>` : ''}
     </article>`;
 
 // One box per body, laid out side by side like a printed org chart's rows
@@ -26,7 +27,7 @@ export const card = (label, value, note = '', url = null) => `
 // one (USA EOP's official_url); no other caller passes it yet.
 export const orgBox = ({
     abbr, ko, en, title, person, personUrl = null, note, strike = false, vacant = false,
-    commissar, commissarTitle, commissarStrike = false, former,
+    commissar, commissarTitle, commissarStrike = false, former, action = '',
 }) => `
     <article class="elections-org-box">
         <div class="elections-org-box-ko">${escapeHtml(ko)}</div>
@@ -42,6 +43,7 @@ export const orgBox = ({
         </div>` : ''}
         ${former && former.length ? `<div class="elections-org-box-former">전임 <s>${escapeHtml(former.join(' · '))}</s></div>` : ''}
         ${note ? `<div class="elections-org-box-note">${escapeHtml(note)}</div>` : ''}
+        ${action ? `<div class="usa-politics-card-action">${action}</div>` : ''}
     </article>`;
 
 export const orgGrid = (boxes) => `<div class="elections-org-grid">${boxes.join('')}</div>`;

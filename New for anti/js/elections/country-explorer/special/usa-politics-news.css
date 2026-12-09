@@ -1,0 +1,100 @@
+.usa-politics-news-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+}
+
+.usa-politics-news-filters label {
+    display: grid;
+    gap: 4px;
+    font-size: 12px;
+}
+
+.usa-politics-news-filters select {
+    min-width: 0;
+    padding: 6px;
+    border: 1px solid #475569;
+    border-radius: 5px;
+    background: #0f172a;
+    color: #e2e8f0;
+}
+
+[data-usa-politics-news] a { color: #93c5fd; overflow-wrap: anywhere; }
+[data-usa-politics-news] [data-news-more] { margin-top: 10px; }
+.usa-politics-news-evidence { margin-top: 5px; font-size: 12px; color: #cbd5e1; }
+.usa-politics-news-sources { display: grid; gap: 7px; font-size: 12px; }
+.usa-politics-news-sources span { display: block; color: #cbd5e1; }
+
+.usa-politics-streams {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.usa-politics-streams [aria-pressed="true"] {
+    border-color: #38bdf8;
+    background: #164e63;
+    color: #fff;
+}
+
+.usa-politics-news-filters [hidden] { display: none; }
+.usa-politics-social-accounts { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 8px 0; }
+.usa-politics-social-link { color: #93c5fd; font-size: 12px; }
+.usa-politics-person-slot .usa-politics-social-link { align-self: center; }
+.usa-politics-institution-slot .usa-politics-social-link { margin-inline-start: 6px; }
+.usa-politics-related { margin: 0 0 16px; }
+.usa-politics-related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: 8px;
+}
+.usa-politics-related-grid .elections-card {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+}
+.usa-politics-related [data-news-preview] { flex: 1; }
+.usa-politics-related [data-news-preview] a { color: #93c5fd; overflow-wrap: anywhere; }
+.usa-politics-related [data-news-preview] span { display: block; margin-top: 3px; }
+
+.usa-politics-card-action { margin-top: 8px; }
+
+.usa-politics-person-slot:not(:empty) {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 4px 0 0 6px;
+}
+
+.usa-politics-card-action:not(:has(button)) { display: none; }
+[data-usa-politics-directory] { margin-top: 8px; }
+.usa-politics-person-group { margin: 5px 8px; }
+.usa-politics-person-group ul {
+    display: grid;
+    gap: 7px;
+    list-style: none;
+    margin: 8px;
+    padding: 0;
+}
+.usa-politics-person-group li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 10px;
+}
+.usa-politics-person-group li span { color: #cbd5e1; font-size: 12px; }
+.usa-politics-person-group li a { color: #93c5fd; }
+
+.usa-politics-agency-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.usa-politics-institution-slot:not(:empty) { display: inline-block; margin: 4px 4px 0 0; }
+.usa-politics-institution-slot button + button { margin-inline-start: 6px; }
+.usa-politics-cabinet-grid { margin-top: 10px; }

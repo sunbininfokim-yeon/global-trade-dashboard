@@ -1272,6 +1272,7 @@ const pecrViewHtml = (data, view) => {
     }
     const financial = snap.pe_cr?.industry === 'financial';
     if (view === 'metrics') return pecrHead(snap) + invMetricsView(snap);
+    if (view === 'gov') return pecrHead(snap) + govViewHtml(snap);   // calculator-gov.js
     const lens = (snap.pe_cr?.cr_pe_screen?.lens_order || {})[view === 'cr' ? 'cr' : 'pe'] || [];
     if (view === 'cr') {
         return pecrHead(snap) + (financial
@@ -1311,6 +1312,7 @@ const pecrViewHtml = (data, view) => {
 
 const pecrBind = (out, data, rerender) => {
     if (data.pecr) pecrBindDetails(out, data.pecr);
+    if (KFA_VIEW === 'gov') govBind(out, data.pecr);
     out.querySelectorAll('[data-lbo]').forEach((el) => el.addEventListener('input', () => {
         const v = Number(el.value);
         if (!Number.isFinite(v)) return;

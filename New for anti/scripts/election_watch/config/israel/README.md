@@ -187,3 +187,32 @@ Meetings remain meetings, and a joint principles document is not a formed cabine
 Older external-support proposals remain explicitly dated and distinguish the
 speaker's offer from the recipient's acceptance. Component seats and final
 participation agreements cannot be inferred from a political family.
+
+## Government formation update (2026-12-07)
+
+`government_formation.json` is an optional, separately dated media review. The
+latest opened reporting describes Eisenkot's 6 December formation announcement,
+with confidence and swearing-in still ahead. It is not a certified new government.
+The new Python/browser contracts reject unsupported inauguration, guessed votes,
+and deadlines derived from the presidential call rather than notification to the
+plenum. A future confidence vote requires an evidenced state transition and tests.
+
+Reported current parliamentary units use `isr26:` IDs, distinct from election
+list IDs (`k26:`). The reported 47-member base is reconciled only against its
+four reported components. Ra'am external support, possible Joint List support,
+and unresolved UTJ negotiations remain different roles and are never added as
+actual confidence votes. The original 120-seat count is unchanged; no complete
+current 120-member map or allocation of missing factions is invented.
+
+The latest state leads the UI. October results, old cooperation relationships
+and the old prospective procedure are inside a closed, dated archive; earlier
+polls stay separately collapsed. Poll evidence remains 20 October, result review
+31 October, government review 7 December. All input digests and the paired public
+board/status are reproduced by the builder. The existing as-of CLI and old
+translation cache do not get re-dated when a government event is added.
+
+The Knesset PDF opened this time: it is explicitly an unofficial English
+translation incorporating amendments through 15 August 2023. This does not
+promote the old October access receipt or certify the current Hebrew text.
+The president's homepage opened but did not supply a matching event notice;
+it is recorded as ineligible event evidence. Failed AP body access stays held.

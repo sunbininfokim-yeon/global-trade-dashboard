@@ -23,6 +23,7 @@ GrainBalance.render();
 ASSETS = {
     '/style.css', '/policy.js', '/policy-evidence.js', '/grain-balance.js',
     '/policy-investigations/view.mjs', '/policy-investigations/catalog.mjs', '/policy-investigations/style.css',
+    '/policy-investigations/country-notices.mjs',
     '/rice-monitor/view.mjs', '/rice-monitor/data.mjs', '/rice-monitor/style.css',
     '/agriculture-policy/view.mjs', '/agriculture-policy/data.mjs', '/agriculture-policy/states.mjs', '/agriculture-policy/style.css',
 }

@@ -70,7 +70,8 @@ export const createModal = (hostEl) => {
     });
 
     const open = ({ title, subtitle = '', status = '', body = '', footnote = '', onClose = null, onAction = null }) => {
-        lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        const active = document.activeElement;
+        if (active instanceof HTMLElement && !hostEl.contains(active)) lastFocus = active;
         onCloseHook = onClose;
         onActionHook = onAction;
         hostEl.innerHTML = `

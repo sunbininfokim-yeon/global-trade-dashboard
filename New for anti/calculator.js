@@ -63,7 +63,10 @@ const krxLoadFilers = async () => {
     const byName = new Map(KRX_FILERS.map((it) => [it.name_ko.replace(/\s|㈜|\(주\)/g, ''), it]));
     const byCode = new Map(KRX_FILERS.map((it) => [it.yahoo, it]));
     Object.values((groups && groups.groups) || {}).forEach((g) => {
-        const names = [g.name, g.name.replace(/\s*그룹$/, '')].filter((n, i, a) => n && a.indexOf(n) === i);
+        // aliases: the other names filers use for the same group ('엘지', 'LG계열'),
+        // merged in the builder by shared 계열회사 법인등록번호
+        const names = [g.name, ...(g.aliases || [])].flatMap((n) => [n, String(n).replace(/\s*그룹$/, '')])
+            .filter((n, i, a) => n && a.indexOf(n) === i);
         const members = new Set();
         (g.filers || []).forEach((f) => { const it = byCode.get(f.stock_code); if (it) members.add(it); });
         (g.members || []).filter((m) => m.listed).forEach((m) => {
@@ -202,6 +205,7 @@ const renderCompanyCalc = async (host) => {
                 시장 가격이 없어 시가총액·PER·PBR은 비어 있습니다.
             </p>
         </section>
+        <div id="co-industry"></div>
         <div id="co-out"></div>
     </div>`;
 
@@ -209,6 +213,8 @@ const renderCompanyCalc = async (host) => {
     const sugEl = host.querySelector('#co-sug');
     const pickedEl = host.querySelector('#co-picked');
     const out = host.querySelector('#co-out');
+    const industry = host.querySelector('#co-industry');
+    let industryRevision = 0;
     let shown = [], seq = 0, timer = null;
 
     qEl.addEventListener('input', () => {
@@ -250,6 +256,17 @@ const renderCompanyCalc = async (host) => {
         qEl.value = it.name_ko;
         sugEl.classList.add('hidden');
         pickedEl.textContent = `선택: ${it.name_ko} (${it.unlisted ? '비상장' : it.yahoo})`;
+        industry.replaceChildren();
+        const revision = ++industryRevision;
+        if (it.unlisted || /^\d{6}(?:\.(?:KS|KQ))?$/i.test(it.yahoo ?? '')) {
+            import('/industry-relations/view.mjs?v=1').then(({ mountCompany }) => {
+                if (industry.isConnected && revision === industryRevision) mountCompany(industry, it);
+            }).catch(() => {
+                if (industry.isConnected && revision === industryRevision) {
+                    industry.textContent = '연관 기업 화면을 불러오지 못했습니다.';
+                }
+            });
+        }
         await loadCompany(out, it);
     });
 };
@@ -321,8 +338,8 @@ const loadCompany = async (out, inst) => {
         </div>
         ${engine.pecr ? `<div class="pf-mode co-engine-views" role="tablist" aria-label="엔진 분석">
             <span class="fin-note">엔진 분석</span>
-            ${[['metrics', '투자지표'], ['cr', 'CR(구조조정)'], ['pe', 'PE·LBO'], ['deal', '딜·밸류에이션']]
-                .filter(([v]) => !(engine.pecr.pe_cr?.industry === 'financial' && (v === 'pe')))
+            ${[['metrics', '투자지표'], ['gov', '지분·이사'], ['cr', 'CR(구조조정)'], ['pe', 'PE·LBO'], ['deal', '딜·밸류에이션']]
+                .filter(([v]) => !(engine.pecr.pe_cr?.industry === 'financial' && (v === 'pe')) && (v !== 'gov' || engine.pecr.governance))
                 .map(([v, l]) => `<button type="button" class="pf-mode-btn ${engineView === v ? 'on' : ''}" data-engine-view="${v}">${l}</button>`).join('')}
         </div>` : ''}
         ${engineView ? pecrViewHtml(engine, engineView) : `
@@ -404,10 +421,10 @@ const loadCompany = async (out, inst) => {
 // whichever view the payload's own view_presets describe. No card copy comes
 // from the engine, so the Korean label/plain-text for each metric key lives
 // here, same as CO_LEVELS does for the SEC calculator.
-const KFA_VIEW_LABELS = { basic: '기본', metrics: '투자지표', investor: '투자자', cr: 'CR(구조조정)', pe: 'PE·LBO', deal: '딜·밸류에이션' };
+const KFA_VIEW_LABELS = { basic: '기본', metrics: '투자지표', investor: '투자자', cr: 'CR(구조조정)', pe: 'PE·LBO', deal: '딜·밸류에이션', gov: '지분·이사' };
 // Views drawn by calculator-pecr.js from the PE/CR engine snapshot instead of
 // from view_presets card keys.
-const KFA_PECR_VIEWS = new Set(['metrics', 'cr', 'pe', 'deal']);
+const KFA_PECR_VIEWS = new Set(['metrics', 'cr', 'pe', 'deal', 'gov']);
 
 const KFA_CARD_META = {
     revenue: { label: '매출', unit: 'money', plain: '한 해 동안 벌어들인 전체 매출입니다.' },
@@ -722,12 +739,82 @@ const finSeriesBlock = (annual, quarterly, fmt) => {
             : `${finEsc(a[0].label)} ~ ${finEsc(a[a.length - 1].label)} · 최근 ${a.length}개 사업연도${missing.length ? ` · ${finEsc(missing.join(', '))} 공시 없음` : ''}`}</p>`;
 };
 
+// ---------------------------------------------------------------- 주가 (DART 기업 화면 상단)
+// /api/quote/history (Yahoo 일별 수정종가, _worker.js 프록시 -- 포트폴리오 화면과 같은 경로).
+// 시장 접미사(.KS/.KQ)는 추측하지 않는다: Yahoo 는 틀린 접미사에도 다른 종목의 값을 돌려준
+// 적이 있다(010130.KQ -> 현재가 520,000). kfa_market_v1.json 의 거래소로 고르고, 응답의
+// exchange 가 그 시장이 아니면 버린다.
+const KFA_PRICE_RANGES = [['1y', '1년'], ['2y', '2년'], ['5y', '5년']];
+const KFA_PRICE_CACHE = new Map();
+let KFA_PRICE_RANGE = '1y';
+
+const kfaPriceFetch = async (code, range) => {
+    const key = `${code}|${range}`;
+    if (KFA_PRICE_CACHE.has(key)) return KFA_PRICE_CACHE.get(key);
+    const p = (async () => {
+        const ex = (await pecrMarket().catch(() => null))?.quotes?.[code]?.exchange;
+        const tries = ex === 'KOSDAQ' ? [['KQ', 'KOSDAQ']] : ex === 'KOSPI' ? [['KS', 'KSE']] : [['KS', 'KSE'], ['KQ', 'KOSDAQ']];
+        for (const [sfx, want] of tries) {
+            const res = await fetch(`/api/quote/history?symbol=${encodeURIComponent(`${code}.${sfx}`)}&range=${range}`).catch(() => null);
+            if (!res || !res.ok) continue;
+            const j = await res.json().catch(() => null);
+            if (j && (j.points || []).length >= 2 && (!j.exchange || j.exchange === want)) return { ...j, market: ex || (sfx === 'KQ' ? 'KOSDAQ' : 'KOSPI') };
+        }
+        return null;
+    })();
+    KFA_PRICE_CACHE.set(key, p);
+    p.then((v) => { if (!v) KFA_PRICE_CACHE.delete(key); });   // 실패는 다음에 다시 시도
+    return p;
+};
+
+const kfaPriceHtml = (j, range) => {
+    const pts = j.points.filter(([, v]) => Number.isFinite(v));
+    const dates = pts.map(([t]) => new Date(t * 1000 + 9 * 3600e3).toISOString().slice(0, 10));
+    const vals = pts.map(([, v]) => v);
+    const last = vals[vals.length - 1], first = vals[0];
+    const hi = Math.max(...vals), lo = Math.min(...vals);
+    const ma = vals.map((_, i) => (i < 59 ? null : vals.slice(i - 59, i + 1).reduce((a, b) => a + b, 0) / 60));
+    const won = (v) => `${Math.round(v).toLocaleString()}원`;
+    const chg = (a, b) => `${a >= b ? '+' : ''}${((a / b - 1) * 100).toFixed(1)}%`;
+    const now = Number.isFinite(j.price) ? j.price : last;
+    return `<div class="kfa-price-head">
+            <div><span>현재가</span><b>${won(now)}</b></div>
+            <div><span>${finEsc(KFA_PRICE_RANGES.find(([r]) => r === range)?.[1] || '')} 등락</span><b class="${last >= first ? 'gov-up' : 'gov-down'}">${chg(last, first)}</b></div>
+            <div><span>기간 최고</span><b>${won(hi)}</b><small>현재 ${chg(last, hi)}</small></div>
+            <div><span>기간 최저</span><b>${won(lo)}</b><small>현재 ${chg(last, lo)}</small></div>
+            <div class="pf-mode kfa-price-ranges">${KFA_PRICE_RANGES.map(([r, l]) =>
+                `<button type="button" class="pf-mode-btn ${r === range ? 'on' : ''}" data-kfa-price-range="${r}">${l}</button>`).join('')}</div>
+        </div>
+        ${mmLineChart(dates, vals, { unit: '원', ma5: ma, maLabel: '60일 이동평균' })}
+        <p class="fin-note">${finEsc(j.market || '')} ${finEsc(j.symbol || '')} · 일별 종가(배당·분할 반영 수정주가) ·
+            ${finEsc(dates[0])} ~ ${finEsc(dates[dates.length - 1])} · Yahoo Finance, 장중 지연 시세. 현재가가 마지막 종가와 다르면 오늘 장중 값입니다.</p>`;
+};
+
+const kfaPriceFill = (out, data) => {
+    const box = out.querySelector('[data-kfa-price]');
+    const code = data.meta?.stock_code || (/^\d{6}$/.test(data.meta?.ticker || '') ? data.meta.ticker : null);
+    if (!box || !code) return;
+    const range = KFA_PRICE_RANGE;
+    box.innerHTML = '<p class="fin-loading">주가를 불러오는 중…</p>';
+    kfaPriceFetch(code, range).then((j) => {
+        if (!box.isConnected || range !== KFA_PRICE_RANGE) return;
+        if (!j) { box.innerHTML = '<p class="fin-note">주가를 받지 못했습니다 (시세 서버 응답 없음). 재무 분석은 그대로 볼 수 있습니다.</p>'; return; }
+        box.innerHTML = kfaPriceHtml(j, range);
+        if (typeof mmWireCharts === 'function') mmWireCharts(box);
+        box.querySelectorAll('[data-kfa-price-range]').forEach((b) => b.addEventListener('click', () => {
+            KFA_PRICE_RANGE = b.dataset.kfaPriceRange;
+            kfaPriceFill(out, data);
+        }));
+    });
+};
+
 let KFA_VIEW = 'basic';
 let KFA_OPEN_CARD = null;
 
 const renderKfaResult = (out, data) => {
     const views = (data.view_presets && data.view_presets.views) || {};
     const viewIds = Object.keys(views);
+    if (data.pecr?.governance && !viewIds.includes('gov')) viewIds.splice(Math.min(2, viewIds.length), 0, 'gov');
     if (!viewIds.includes(KFA_VIEW)) KFA_VIEW = data.view_presets?.default_view || viewIds[0] || 'basic';
     const cardKeys = (views[KFA_VIEW] && views[KFA_VIEW].cards) || [];
     const models = (views[KFA_VIEW] && views[KFA_VIEW].models) || [];
@@ -743,6 +830,8 @@ const renderKfaResult = (out, data) => {
                 ${data.reasons?.length ? `<span class="fin-meta-sep">·</span><span>${finEsc(data.reasons.join(' · '))}</span>` : ''}
             </div>
         </div>
+
+        ${data.meta?.listed === false ? '' : '<section class="fin-block fin-block-wide kfa-price" data-kfa-price></section>'}
 
         ${data.financial_profile ? `
         <div class="fin-block fin-block-wide fin-sector-note">
@@ -794,6 +883,7 @@ const renderKfaResult = (out, data) => {
         </div>`;
 
     if (KFA_PECR_VIEWS.has(KFA_VIEW)) pecrBind(out, data);
+    kfaPriceFill(out, data);
 
     out.querySelectorAll('[data-kfa-view]').forEach((b) => b.addEventListener('click', () => {
         if (b.dataset.kfaView === KFA_VIEW) return;

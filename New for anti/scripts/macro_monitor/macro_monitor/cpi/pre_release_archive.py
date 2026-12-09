@@ -2,7 +2,7 @@
 from copy import deepcopy
 
 ARCHIVE_MONTHS = 4
-SOURCES = {"eia_gasoline", "eia_jet", "eia_heating_oil", "auto_insurance_rate_actions",
+SOURCES = {"eia_gasoline", "eia_jet", "eia_heating_oil", "eia_residential_propane", "auto_insurance_rate_actions",
            "electricity_rate_actions", "utility_gas_rate_actions"}
 FIELDS = ("id", "source_url", "observation")
 

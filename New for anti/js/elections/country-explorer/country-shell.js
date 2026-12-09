@@ -1,9 +1,12 @@
 import { countryEvents, readableSpectrum, screenStatus } from '../data/selectors.js';
 import { escapeHtml, formatDate, personLinkHtml, stateLabel } from '../ui.js';
-import { usaSections } from './special/usa.js?v=2';
-import { mountUsaElectionResults, usaElectionResults } from './special/usa-election-results.js?v=2';
-import { usaLegislature } from './special/usa-legislature.js?v=5';
-import { usaExecutive } from './special/usa-executive.js';
+import { usaSections } from './special/usa.js?v=3';
+import { mountUsaElectionResults, usaElectionResults } from './special/usa-election-results.js?v=5';
+import { usaLegislature } from './special/usa-legislature.js?v=10';
+import {
+    mountUsaPoliticsNews, mountUsaPoliticsRelated, relatedUsaPoliticsHtml, usaPoliticsInstitution, usaPoliticsNewsPlaceholder,
+} from './special/usa-politics-news.js?v=7';
+import { usaExecutive } from './special/usa-executive.js?v=7';
 import { usaExecutivePanels } from './special/usa-governors.js';
 import { chinaSections } from './special/china.js';
 import { cnMapLegendHtml } from './special/chn-leaders.js';
@@ -214,6 +217,7 @@ const sourceObject = (country, section) => {
 // military, USA's congress) have no generic equivalent, so they render from the
 // country's own module rather than through the shared flattener.
 const specialContent = (country, section) => {
+    if (country.iso3 === 'USA' && section === 'politics_news') return usaPoliticsNewsPlaceholder();
     if (country.iso3 === 'ISR' && section === 'election_analysis') return israelAnalysisPlaceholder();
     if (country.iso3 === 'TWN' && section === 'political_analysis') return taiwanPoliticsHtml(country.taiwan_politics);
     if (section === 'power_structure' && isDivided(country)) return dividedAuthorityHtml(country);
@@ -305,10 +309,11 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
 
     const screenFor = (key) => manifest?.countries?.[country.iso3]?.screens?.[key];
 
-    const openSection = (key) => {
+    const openSection = (key, initialNewsFilters) => {
         host?.roots?.modal?.classList.remove('israel-analysis-host');
         const label = tabs.find(([, tabKey]) => tabKey === key)?.[0] || '';
         const status = effectiveStatus(manifest, country, key);
+        const relatedInstitution = country.iso3 === 'USA' ? usaPoliticsInstitution(key) : null;
         const usaResults = country.iso3 === 'USA' && key === 'race_progress';
         const missing = usaResults ? [] : screenFor(key)?.missing || [];
         active = key;
@@ -317,8 +322,8 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
         modal.open({
             title: label,
             subtitle: country.name_ko || country.iso3,
-            status: stateLabel(status),
-            body: sectionContent(country, key, status),
+            status: key === 'politics_news' ? '' : stateLabel(status),
+            body: (relatedInstitution ? relatedUsaPoliticsHtml(relatedInstitution) : '') + sectionContent(country, key, status),
             footnote: missing.length ? `미확보: ${missing.join(', ')}` : '',
             onClose: () => { host?.roots?.modal?.classList.remove('israel-analysis-host'); active = null; markActive(); onRoute?.({ screen: null }); },
             // The 상임위 chips leave the election module entirely, so the jump
@@ -327,8 +332,21 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
             onAction: (action, dataset) => {
                 if (action === 'policy-committee') host?.openPolicyCommittee?.(dataset.chamber, dataset.committeeName);
                 if (action === 'policy-committees') host?.openPolicyCommittee?.();
+                if (action === 'usa-politics-news' && relatedInstitution) {
+                    const { newsPerson, newsTopic, newsStream, newsInstitution } = dataset;
+                    openSection('politics_news', {
+                        institution: newsInstitution || (newsPerson || newsTopic ? '' : relatedInstitution),
+                        stream: newsStream, person: newsPerson, topic: newsTopic,
+                    });
+                }
             },
         });
+        if (country.iso3 === 'USA' && key === 'politics_news') {
+            mountUsaPoliticsNews(host?.roots?.modal?.querySelector('[data-usa-politics-news]'), initialNewsFilters);
+        }
+        if (relatedInstitution) {
+            mountUsaPoliticsRelated(host?.roots?.modal?.querySelector('[data-usa-politics-related]'), relatedInstitution);
+        }
         if (usaResults) {
             mountUsaElectionResults(host?.roots?.modal?.querySelector('[data-usa-election-results]'),
                 country.us_election_results_dashboard, country.us_governor_dashboard, country.us_race_calls);
@@ -361,7 +379,7 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
                 const status = effectiveStatus(manifest, country, key);
                 return `<button class="elections-block" type="button" data-election-tab="${key}" ${status === 'disabled' ? 'data-election-disabled="1"' : ''}>
                     <span class="elections-block-label">${escapeHtml(label)}</span>
-                    <span class="elections-block-state">${escapeHtml(stateLabel(status))}</span>
+                    <span class="elections-block-state">${key === 'politics_news' ? '공개 피드' : escapeHtml(stateLabel(status))}</span>
                 </button>`;
             }).join('')}</div>
             ${country.iso3 === 'CHN' ? cnMapLegendHtml(country.cn_leaders) : ''}

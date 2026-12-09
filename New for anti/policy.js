@@ -121,7 +121,7 @@
 
   // Public-source USTR snapshot; list and detail links work without policy DB.
   let investigationsPromise = null;
-  const loadInvestigations = () => (investigationsPromise ||= import('/policy-investigations/view.mjs?v=4')
+  const loadInvestigations = () => (investigationsPromise ||= import('/policy-investigations/view.mjs?v=7')
     .then(async module => { await module.prepare(); return module; })
     .catch(err => { investigationsPromise = null; throw err; }));
 
@@ -132,13 +132,13 @@
 
   // The calculator has no DB/API dependency and loads only on entry.
   let simulatorPromise = null;
-  const loadSimulator = () => (simulatorPromise ||= import('/policy-simulator/view.mjs?v=2')
+  const loadSimulator = () => (simulatorPromise ||= import('/policy-simulator/view.mjs?v=3')
     .then(async (module) => { await module.prepare(); return module; })
     .catch((err) => { simulatorPromise = null; throw err; }));
 
   // 예산 (PR #758 handoff): static public data, loads only on entry.
   let budgetPromise = null;
-  const loadBudget = () => (budgetPromise ||= import('/policy-budget/view.mjs?v=4')
+  const loadBudget = () => (budgetPromise ||= import('/policy-budget/view.mjs?v=5')
     .then(async (module) => { await module.prepare(); return module; })
     .catch((err) => { budgetPromise = null; throw err; }));
 

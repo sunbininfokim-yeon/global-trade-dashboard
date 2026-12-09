@@ -1,7 +1,7 @@
 {
   "schema_version": "us-kr-hitrate-v1",
-  "as_of": "2026-12-04",
-  "fetched_at": "2026-12-04T10:39:35.980704+00:00",
+  "as_of": "2026-12-08",
+  "fetched_at": "2026-12-08T11:52:32.193592+00:00",
   "cadence": "weekly_manual",
   "period": "1y",
   "channel_summary_000660": {
@@ -14,8 +14,8 @@
         "SMH",
         "AMZN"
       ],
-      "mean_of_means": -0.029563,
-      "hit_rate_mean": 0.8229,
+      "mean_of_means": -0.028936,
+      "hit_rate_mean": 0.8143,
       "note_ko": "하방=익일 KR open R<0 비율 평균; 상방=R>0 비율 평균"
     },
     "upside": {
@@ -27,8 +27,8 @@
         "SMH",
         "AMZN"
       ],
-      "mean_of_means": 0.032577,
-      "hit_rate_mean": 0.7286,
+      "mean_of_means": 0.032883,
+      "hit_rate_mean": 0.7427,
       "note_ko": "하방=익일 KR open R<0 비율 평균; 상방=R>0 비율 평균"
     },
     "vol_up": {
@@ -37,22 +37,22 @@
         "baseline": {
           "label": "all",
           "n": 252,
-          "mean": 0.005598,
-          "median": 0.001121,
+          "mean": 0.005604,
+          "median": 0.001346,
           "p10": -0.044551,
           "p90": 0.055319,
-          "frac_neg": 0.4722,
-          "frac_pos": 0.5278
+          "frac_neg": 0.4683,
+          "frac_pos": 0.5317
         },
         "vix_up": {
           "label": "vix_up",
-          "n": 56,
-          "mean": -0.020334,
-          "median": -0.022517,
-          "p10": -0.059419,
-          "p90": 0.028016,
-          "frac_neg": 0.75,
-          "frac_pos": 0.25
+          "n": 57,
+          "mean": -0.019982,
+          "median": -0.023593,
+          "p10": -0.058693,
+          "p90": 0.027559,
+          "frac_neg": 0.7368,
+          "frac_pos": 0.2632
         }
       },
       "quality": "estimated"
@@ -68,8 +68,8 @@
         "SMH",
         "AMZN"
       ],
-      "mean_of_means": -0.024975,
-      "hit_rate_mean": 0.7816,
+      "mean_of_means": -0.024359,
+      "hit_rate_mean": 0.7684,
       "note_ko": "하방=익일 KR open R<0 비율 평균; 상방=R>0 비율 평균"
     },
     "upside": {
@@ -81,8 +81,8 @@
         "SMH",
         "AMZN"
       ],
-      "mean_of_means": 0.026627,
-      "hit_rate_mean": 0.7591,
+      "mean_of_means": 0.026804,
+      "hit_rate_mean": 0.7611,
       "note_ko": "하방=익일 KR open R<0 비율 평균; 상방=R>0 비율 평균"
     },
     "vol_up": {
@@ -91,22 +91,22 @@
         "baseline": {
           "label": "all",
           "n": 252,
-          "mean": 0.004406,
+          "mean": 0.004362,
           "median": 0.002502,
           "p10": -0.039609,
           "p90": 0.046695,
-          "frac_neg": 0.4563,
-          "frac_pos": 0.5357
+          "frac_neg": 0.4524,
+          "frac_pos": 0.5397
         },
         "vix_up": {
           "label": "vix_up",
-          "n": 56,
-          "mean": -0.018627,
-          "median": -0.025274,
+          "n": 57,
+          "mean": -0.018287,
+          "median": -0.026667,
           "p10": -0.054902,
-          "p90": 0.021348,
-          "frac_neg": 0.7321,
-          "frac_pos": 0.2679
+          "p90": 0.023899,
+          "frac_neg": 0.7018,
+          "frac_pos": 0.2982
         }
       },
       "quality": "estimated"
@@ -121,32 +121,32 @@
     ],
     "stress_thr": -0.02,
     "n_us_days": 249,
-    "n_alert_days": 101,
+    "n_alert_days": 103,
     "baseline_open": {
       "label": "all",
       "n": 249,
-      "mean": 0.005463,
-      "median": 0.001051,
+      "mean": 0.00547,
+      "median": 0.001115,
       "p10": -0.04476,
       "p90": 0.055393,
-      "frac_neg": 0.4739,
-      "frac_pos": 0.5261
+      "frac_neg": 0.4819,
+      "frac_pos": 0.5181
     },
     "alert_open": {
       "label": "any_driver_down",
-      "n": 101,
-      "mean": -0.021277,
+      "n": 103,
+      "mean": -0.021001,
       "median": -0.02144,
-      "p10": -0.064147,
-      "p90": 0.02233,
-      "frac_neg": 0.7426,
-      "frac_pos": 0.2574
+      "p10": -0.063927,
+      "p90": 0.022301,
+      "frac_neg": 0.7476,
+      "frac_pos": 0.2524
     },
-    "lift_frac_neg": 0.2687
+    "lift_frac_neg": 0.2657
   },
   "recalibration_suggestions": {
-    "downside_hit_rate_mean": 0.8229,
-    "upside_hit_rate_mean": 0.7286,
+    "downside_hit_rate_mean": 0.8143,
+    "upside_hit_rate_mean": 0.7427,
     "suggest_keep_downside_emphasis": true,
     "suggest_pc_vol_downside_floor": 1.1,
     "suggest_day_return_stress": 0.02,

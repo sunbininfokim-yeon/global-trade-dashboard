@@ -1,0 +1,6431 @@
+{
+  "schema_version": "thermal_power_outlook_v1",
+  "as_of": "2026-12-08",
+  "periods": [
+    "2026-12",
+    "2027-01",
+    "2027-02"
+  ],
+  "source": {
+    "label": "Ember 월별 발전량",
+    "url": "https://ember-energy.org/data/monthly-electricity-data/"
+  },
+  "annual_source": {
+    "label": "Ember 연간 발전량",
+    "url": "https://ember-energy.org/data/yearly-electricity-data/"
+  },
+  "efficiency": {
+    "coal": 0.36,
+    "gas": 0.5
+  },
+  "markets": {
+    "KOR": {
+      "label": "한국",
+      "latest": {
+        "period": "2026-09",
+        "total": 47.529,
+        "coal": 16.334,
+        "gas": 10.034
+      },
+      "history_from": "2019-01",
+      "history_months": 93,
+      "train_through": "2026-09",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 51.87166666666666,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 16.481333333333332,
+            "input_pj": 164.81333333333333,
+            "low_twh": 12.661509366440523,
+            "high_twh": 18.6315,
+            "mae_twh": 1.810451358666626,
+            "wape_pct": 12.453616096240875
+          },
+          "gas": {
+            "generation_twh": 14.830666666666666,
+            "input_pj": 106.7808,
+            "low_twh": 13.3475,
+            "high_twh": 16.369999999999997,
+            "mae_twh": 0.9822390384925014,
+            "wape_pct": 6.949968431985435
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 53.553,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 15.974333333333336,
+            "input_pj": 159.74333333333337,
+            "low_twh": 12.154509366440529,
+            "high_twh": 18.124500000000005,
+            "mae_twh": 1.810451358666626,
+            "wape_pct": 12.453616096240875
+          },
+          "gas": {
+            "generation_twh": 17.022333333333332,
+            "input_pj": 122.5608,
+            "low_twh": 15.539166666666667,
+            "high_twh": 18.561666666666664,
+            "mae_twh": 0.9822390384925014,
+            "wape_pct": 6.949968431985435
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 46.507574712643674,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 13.012775710141907,
+            "input_pj": 130.12775710141906,
+            "low_twh": 9.1929517432491,
+            "high_twh": 15.162942376808575,
+            "mae_twh": 1.810451358666626,
+            "wape_pct": 12.453616096240875
+          },
+          "gas": {
+            "generation_twh": 14.639619814496697,
+            "input_pj": 105.40526266437622,
+            "low_twh": 13.156453147830032,
+            "high_twh": 16.17895314783003,
+            "mae_twh": 0.9822390384925014,
+            "wape_pct": 6.949968431985435
+          }
+        }
+      ],
+      "transition": {
+        "months": [
+          {
+            "period": "2026-12",
+            "twh": {
+              "coal": 16.481333333333332,
+              "gas": 14.830666666666666,
+              "renewables": 3.814000000000001,
+              "nuclear": 16.147000000000002,
+              "other": 0.5986666666666618
+            }
+          },
+          {
+            "period": "2027-01",
+            "twh": {
+              "coal": 15.974333333333336,
+              "gas": 17.022333333333332,
+              "renewables": 4.1419999999999995,
+              "nuclear": 15.83366666666666,
+              "other": 0.5806666666666703
+            }
+          },
+          {
+            "period": "2027-02",
+            "twh": {
+              "coal": 13.012775710141907,
+              "gas": 14.639619814496697,
+              "renewables": 4.142405759741554,
+              "nuclear": 14.175325031625341,
+              "other": 0.5374483966381709
+            }
+          }
+        ],
+        "history_through": "2026-09",
+        "switches": {
+          "coal": {
+            "samples": 32,
+            "weights": {
+              "coal": 0.0,
+              "gas": 12.940566495516576,
+              "renewables": 11.6419732167155,
+              "nuclear": 27.821915868334077,
+              "other": 1.0772635817057687
+            }
+          },
+          "gas": {
+            "samples": 31,
+            "weights": {
+              "coal": 12.511221094885894,
+              "gas": 0.0,
+              "renewables": 8.081454340149236,
+              "nuclear": 14.949707062118797,
+              "other": 0.2808298619570181
+            }
+          },
+          "nuclear": {
+            "samples": 23,
+            "weights": {
+              "coal": 23.379891814618468,
+              "gas": 7.765924828963215,
+              "renewables": 5.8016443031981115,
+              "nuclear": 0.0,
+              "other": 0.2056547267082987
+            }
+          },
+          "other": {
+            "samples": 20,
+            "weights": {
+              "coal": 1.064289983695862,
+              "gas": 0.6557047870816227,
+              "renewables": 1.2150761211600534,
+              "nuclear": 1.0418662613885328,
+              "other": 0.0
+            }
+          }
+        },
+        "policies": [
+          {
+            "label": "제11차 전기본 2038년 발전 비중 전망 · 석탄 10.1%, LNG 10.6%, 재생 29.2%, 원전 35.2%",
+            "kind": "2025년 확정 계획",
+            "url": "https://kesis.keei.re.kr/pdfOpen.es?bid=0027&list_no=2482&seq=1#page=55"
+          }
+        ]
+      }
+    },
+    "JPN": {
+      "label": "일본",
+      "latest": {
+        "period": "2026-10",
+        "total": 70.13,
+        "coal": 20.138,
+        "gas": 19.506000000000004
+      },
+      "history_from": "2018-04",
+      "history_months": 103,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 79.71612715497848,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.22903346163064364,
+          "coal": {
+            "generation_twh": 25.367259107765776,
+            "input_pj": 253.67259107765776,
+            "low_twh": 24.061202479527743,
+            "high_twh": 27.51985100154349,
+            "mae_twh": 1.1274767053905692,
+            "wape_pct": 5.083927417459372
+          },
+          "gas": {
+            "generation_twh": 23.36472852167568,
+            "input_pj": 168.2260453560649,
+            "low_twh": 21.170636150418538,
+            "high_twh": 25.224150177229,
+            "mae_twh": 1.6470352838272606,
+            "wape_pct": 6.964494690030879
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 89.66,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.22653574418344846,
+          "coal": {
+            "generation_twh": 26.865999999999996,
+            "input_pj": 268.65999999999997,
+            "low_twh": 25.199999999999996,
+            "high_twh": 28.321499999999997,
+            "mae_twh": 0.961057984400657,
+            "wape_pct": 4.3335254850965645
+          },
+          "gas": {
+            "generation_twh": 30.431,
+            "input_pj": 219.10320000000002,
+            "low_twh": 26.999000000000002,
+            "high_twh": 31.808034482758615,
+            "mae_twh": 1.8337290982484942,
+            "wape_pct": 7.753930163554502
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 77.662,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.22653574418344846,
+          "coal": {
+            "generation_twh": 24.614999999999995,
+            "input_pj": 246.14999999999998,
+            "low_twh": 22.948999999999998,
+            "high_twh": 26.070499999999996,
+            "mae_twh": 0.961057984400657,
+            "wape_pct": 4.3335254850965645
+          },
+          "gas": {
+            "generation_twh": 24.759,
+            "input_pj": 178.2648,
+            "low_twh": 21.327,
+            "high_twh": 26.136034482758618,
+            "mae_twh": 1.8337290982484942,
+            "wape_pct": 7.753930163554502
+          }
+        }
+      ],
+      "transition": {
+        "months": [
+          {
+            "period": "2026-12",
+            "twh": {
+              "coal": 25.367259107765776,
+              "gas": 23.36472852167568,
+              "renewables": 18.440153669013995,
+              "nuclear": 8.198785866804942,
+              "other": 4.345199989718089
+            }
+          },
+          {
+            "period": "2027-01",
+            "twh": {
+              "coal": 26.865999999999996,
+              "gas": 30.431,
+              "renewables": 19.087390180567123,
+              "nuclear": 8.532218367883598,
+              "other": 4.743391451549277
+            }
+          },
+          {
+            "period": "2027-02",
+            "twh": {
+              "coal": 24.614999999999995,
+              "gas": 24.759,
+              "renewables": 17.166756149694738,
+              "nuclear": 7.177981034258794,
+              "other": 3.9432628160464804
+            }
+          }
+        ],
+        "history_through": "2026-10",
+        "switches": {
+          "coal": {
+            "samples": 23,
+            "weights": {
+              "coal": 0.0,
+              "gas": 4.597845396760334,
+              "renewables": 12.927217611868706,
+              "nuclear": 15.950163948412747,
+              "other": 0.5715873150972414
+            }
+          },
+          "gas": {
+            "samples": 43,
+            "weights": {
+              "coal": 14.719916722548644,
+              "gas": 0.0,
+              "renewables": 32.63729201403526,
+              "nuclear": 32.75351705903817,
+              "other": 7.755147870286512
+            }
+          },
+          "nuclear": {
+            "samples": 13,
+            "weights": {
+              "coal": 5.034495277402495,
+              "gas": 3.726482765891525,
+              "renewables": 7.124312774976669,
+              "nuclear": 0.0,
+              "other": 3.4924693122616643
+            }
+          },
+          "other": {
+            "samples": 30,
+            "weights": {
+              "coal": 3.4057112656199435,
+              "gas": 2.0769685337500716,
+              "renewables": 8.723897110436525,
+              "nuclear": 8.130740813178992,
+              "other": 0.0
+            }
+          }
+        },
+        "policies": []
+      }
+    },
+    "CHN": {
+      "label": "중국",
+      "latest": {
+        "period": "2026-10",
+        "total": 860.346,
+        "coal": 433.65199999999993,
+        "gas": 25.981
+      },
+      "history_from": "2016-01",
+      "history_months": 130,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 915.653,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.1511618437004706,
+          "coal": {
+            "generation_twh": 533.527,
+            "input_pj": 5335.270000000001,
+            "low_twh": 502.9755,
+            "high_twh": 570.0210000000001,
+            "mae_twh": 20.70881017378217,
+            "wape_pct": 4.307654101873692,
+            "previous_year_twh": 533.527
+          },
+          "gas": {
+            "generation_twh": 29.745999999999995,
+            "input_pj": 214.17119999999997,
+            "low_twh": 27.772,
+            "high_twh": 33.6125,
+            "mae_twh": 1.8657287219485488,
+            "wape_pct": 6.859079623719812,
+            "previous_year_twh": 29.746
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 851.301,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.1511618437004706,
+          "coal": {
+            "generation_twh": 497.88199999999995,
+            "input_pj": 4978.82,
+            "low_twh": 467.3304999999999,
+            "high_twh": 534.376,
+            "mae_twh": 20.70881017378217,
+            "wape_pct": 4.307654101873692,
+            "previous_year_twh": 497.88199999999995
+          },
+          "gas": {
+            "generation_twh": 27.804999999999996,
+            "input_pj": 200.19599999999997,
+            "low_twh": 25.830999999999996,
+            "high_twh": 31.671499999999995,
+            "mae_twh": 1.8657287219485488,
+            "wape_pct": 6.859079623719812,
+            "previous_year_twh": 27.805
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 812.063,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.1511618437004706,
+          "coal": {
+            "generation_twh": 464.063,
+            "input_pj": 4640.63,
+            "low_twh": 433.51149999999996,
+            "high_twh": 500.557,
+            "mae_twh": 20.70881017378217,
+            "wape_pct": 4.307654101873692,
+            "previous_year_twh": 464.063
+          },
+          "gas": {
+            "generation_twh": 25.911999999999995,
+            "input_pj": 186.56639999999996,
+            "low_twh": 23.937999999999995,
+            "high_twh": 29.778499999999994,
+            "mae_twh": 1.8657287219485488,
+            "wape_pct": 6.859079623719812,
+            "previous_year_twh": 25.912
+          }
+        }
+      ],
+      "generation_reference": {
+        "rows": [
+          {
+            "period": "2026-01~06",
+            "metric": "석탄 발전량",
+            "unit": "TWh",
+            "official": 2500,
+            "ember": 2758.07,
+            "approximate": true
+          },
+          {
+            "period": "2026-01~06",
+            "metric": "석탄 발전 비중",
+            "unit": "%",
+            "official": 49.7,
+            "ember": 54.046
+          },
+          {
+            "period": "2025",
+            "metric": "천연가스 발전량",
+            "unit": "TWh",
+            "official": 360,
+            "ember": 335.58,
+            "approximate": true
+          },
+          {
+            "period": "2026-07",
+            "metric": "석탄 발전 전년 동월 대비",
+            "unit": "%",
+            "official": -4.0,
+            "ember": -3.5
+          },
+          {
+            "period": "2026-08",
+            "metric": "석탄 발전 전년 동월 대비",
+            "unit": "%",
+            "official": -4.6,
+            "ember": -4.3
+          },
+          {
+            "period": "2026-09",
+            "metric": "석탄 발전 전년 동월 대비",
+            "unit": "%",
+            "official": -1.9,
+            "ember": -1.14
+          }
+        ],
+        "sources": [
+          {
+            "label": "중국 국가에너지국 상반기 발표",
+            "url": "https://www.nea.gov.cn/20260730/6c60113d8ba5471eb0045cb7b314dee8/c.html"
+          },
+          {
+            "label": "중국 천연가스 산업 보고서 2026",
+            "url": "https://www.nea.gov.cn/20260724/e7b76d5c25e54353b2ac5d00e3c66725/c.html"
+          },
+          {
+            "label": "중국 국가에너지국 3분기 발표",
+            "url": "https://www.nea.gov.cn/20261102/d8cfa4e095234d54b2858da7d8e29fe6/c.html"
+          },
+          {
+            "label": "Ember 중국 발전량 추계 방법",
+            "url": "https://files.ember-energy.org/public-downloads/ember_electricity_data_methodology.pdf#page=32"
+          }
+        ],
+        "next_month": {
+          "coal": {
+            "reference_period": "2026-01~06",
+            "factor": 0.9064309462776508,
+            "generation_twh": 451.29565239460925,
+            "input_pj": 4512.956523946093
+          },
+          "gas": {
+            "reference_period": "2025",
+            "factor": 1.0727791237182525,
+            "generation_twh": 29.828623534986004,
+            "input_pj": 214.76608945189923
+          }
+        }
+      },
+      "annual_input_checks_pj": {
+        "2022": {
+          "coal": 53843.44,
+          "gas": 2029.51
+        },
+        "2023": {
+          "coal": 57402.32,
+          "gas": 2135.94
+        }
+      },
+      "coal_inventory": {
+        "period": "2026-10-31",
+        "million_tonnes": 210,
+        "days": 36,
+        "lower_bound": true,
+        "source": {
+          "label": "중국 국가발전개혁위원회 동절기 수급 발표",
+          "url": "https://finance.people.com.cn/n1/2026/1106/c1004-40829051.html"
+        }
+      },
+      "gas_peak_supply": {
+        "published": "2026-11-06",
+        "bcm_day_floor": 1.75
+      },
+      "next_month_supply": {
+        "comparison_months": [
+          "2026-01",
+          "2025-01",
+          "2024-01"
+        ],
+        "limits_twh": {
+          "coal": 515.444,
+          "gas": 27.805
+        },
+        "extended": {
+          "comparison_months": [
+            "2026-01",
+            "2025-01",
+            "2024-01",
+            "2023-01",
+            "2022-01"
+          ],
+          "limits_twh": {
+            "coal": 555.259,
+            "gas": 27.805
+          }
+        }
+      },
+      "transition": {
+        "months": [
+          {
+            "period": "2026-12",
+            "twh": {
+              "coal": 533.527,
+              "gas": 29.745999999999995,
+              "renewables": 295.87323423446446,
+              "nuclear": 47.243539899325434,
+              "other": 9.263225866210108
+            }
+          },
+          {
+            "period": "2027-01",
+            "twh": {
+              "coal": 497.88199999999995,
+              "gas": 27.804999999999996,
+              "renewables": 275.6301936507317,
+              "nuclear": 41.550189168543824,
+              "other": 8.43361718072457
+            }
+          },
+          {
+            "period": "2027-02",
+            "twh": {
+              "coal": 464.063,
+              "gas": 25.911999999999995,
+              "renewables": 276.0795287171695,
+              "nuclear": 39.681368178858264,
+              "other": 6.3271031039722345
+            }
+          }
+        ],
+        "history_through": "2026-10",
+        "switches": {
+          "coal": {
+            "samples": 46,
+            "weights": {
+              "coal": 0.0,
+              "gas": 24.3741005913918,
+              "renewables": 1084.909240358752,
+              "nuclear": 52.38577157137638,
+              "other": 42.94921047966719
+            }
+          },
+          "gas": {
+            "samples": 15,
+            "weights": {
+              "coal": 0.0,
+              "gas": 0.0,
+              "renewables": 53.779072143364615,
+              "nuclear": 1.051296857387186,
+              "other": 3.1033811825623903
+            }
+          },
+          "nuclear": {
+            "samples": 14,
+            "weights": {
+              "coal": 12.172861937917215,
+              "gas": 4.217298127389417,
+              "renewables": 37.4151984894206,
+              "nuclear": 0.0,
+              "other": 7.073843899107159
+            }
+          }
+        },
+        "policies": []
+      }
+    },
+    "USA": {
+      "label": "미국",
+      "latest": {
+        "period": "2026-10",
+        "total": 354.358,
+        "coal": 51.251,
+        "gas": 148.781
+      },
+      "history_from": "2001-01",
+      "history_months": 310,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 387.652,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.09695148569498413,
+          "coal": {
+            "generation_twh": 66.871,
+            "input_pj": 668.7099999999999,
+            "low_twh": 58.089,
+            "high_twh": 76.0015,
+            "mae_twh": 6.669338327859878,
+            "wape_pct": 11.583086196367342
+          },
+          "gas": {
+            "generation_twh": 148.027,
+            "input_pj": 1065.7944,
+            "low_twh": 141.521,
+            "high_twh": 157.096,
+            "mae_twh": 5.844827996715926,
+            "wape_pct": 3.7997793578572767
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 405.34799999999996,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.09695148569498413,
+          "coal": {
+            "generation_twh": 72.503,
+            "input_pj": 725.0300000000001,
+            "low_twh": 63.721000000000004,
+            "high_twh": 81.6335,
+            "mae_twh": 6.669338327859878,
+            "wape_pct": 11.583086196367342
+          },
+          "gas": {
+            "generation_twh": 151.63000000000002,
+            "input_pj": 1091.736,
+            "low_twh": 145.12400000000002,
+            "high_twh": 160.699,
+            "mae_twh": 5.844827996715926,
+            "wape_pct": 3.7997793578572767
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 349.055,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.09695148569498413,
+          "coal": {
+            "generation_twh": 55.858999999999995,
+            "input_pj": 558.59,
+            "low_twh": 47.077,
+            "high_twh": 64.98949999999999,
+            "mae_twh": 6.669338327859878,
+            "wape_pct": 11.583086196367342
+          },
+          "gas": {
+            "generation_twh": 132.089,
+            "input_pj": 951.0408,
+            "low_twh": 125.583,
+            "high_twh": 141.15800000000002,
+            "mae_twh": 5.844827996715926,
+            "wape_pct": 3.7997793578572767
+          }
+        }
+      ],
+      "transition": {
+        "months": [
+          {
+            "period": "2026-12",
+            "twh": {
+              "coal": 66.871,
+              "gas": 148.027,
+              "renewables": 92.41612563652973,
+              "nuclear": 77.11470984744287,
+              "other": 3.223164516027442
+            }
+          },
+          {
+            "period": "2027-01",
+            "twh": {
+              "coal": 72.503,
+              "gas": 151.63000000000002,
+              "renewables": 97.90203483422195,
+              "nuclear": 78.07900557323399,
+              "other": 5.23395959254401
+            }
+          },
+          {
+            "period": "2027-02",
+            "twh": {
+              "coal": 55.858999999999995,
+              "gas": 132.089,
+              "renewables": 92.1131170726547,
+              "nuclear": 65.66733438041759,
+              "other": 3.3265485469277327
+            }
+          }
+        ],
+        "history_through": "2026-10",
+        "switches": {
+          "coal": {
+            "samples": 41,
+            "weights": {
+              "coal": 0.0,
+              "gas": 196.11134441555222,
+              "renewables": 171.63069884629175,
+              "nuclear": 20.535622273514555,
+              "other": 2.7388670790543355
+            }
+          },
+          "gas": {
+            "samples": 22,
+            "weights": {
+              "coal": 53.92021353279989,
+              "gas": 0.0,
+              "renewables": 97.97571110952913,
+              "nuclear": 3.687235848252592,
+              "other": 2.2585622024051903
+            }
+          },
+          "nuclear": {
+            "samples": 31,
+            "weights": {
+              "coal": 21.001202181228056,
+              "gas": 23.800338653265207,
+              "renewables": 49.929831545853474,
+              "nuclear": 0.0,
+              "other": 2.9870304504198333
+            }
+          }
+        },
+        "policies": []
+      }
+    },
+    "EU27": {
+      "label": "유럽연합 27개국",
+      "latest": {
+        "period": "2026-11",
+        "total": 235.947,
+        "coal": 27.545,
+        "gas": 55.997
+      },
+      "history_from": "2016-01",
+      "history_months": 131,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 241.349,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.3403097572412419,
+          "coal": {
+            "generation_twh": 22.382,
+            "input_pj": 223.82000000000002,
+            "low_twh": 15.413499999999999,
+            "high_twh": 25.814,
+            "mae_twh": 3.6179925766283523,
+            "wape_pct": 17.226416956461797,
+            "previous_year_twh": 22.382
+          },
+          "gas": {
+            "generation_twh": 49.924,
+            "input_pj": 359.4528,
+            "low_twh": 43.860499999999995,
+            "high_twh": 59.0775,
+            "mae_twh": 4.91798864258347,
+            "wape_pct": 13.694036120339373,
+            "previous_year_twh": 49.924
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 264.512,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.3403097572412419,
+          "coal": {
+            "generation_twh": 28.516999999999996,
+            "input_pj": 285.17,
+            "low_twh": 21.548499999999994,
+            "high_twh": 31.948999999999995,
+            "mae_twh": 3.6179925766283523,
+            "wape_pct": 17.226416956461797,
+            "previous_year_twh": 28.516999999999996
+          },
+          "gas": {
+            "generation_twh": 58.559,
+            "input_pj": 421.6248,
+            "low_twh": 52.49549999999999,
+            "high_twh": 67.7125,
+            "mae_twh": 4.91798864258347,
+            "wape_pct": 13.694036120339373,
+            "previous_year_twh": 58.559
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 232.10200000000003,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.3403097572412419,
+          "coal": {
+            "generation_twh": 23.609000000000005,
+            "input_pj": 236.09000000000006,
+            "low_twh": 16.640500000000003,
+            "high_twh": 27.041000000000004,
+            "mae_twh": 3.6179925766283523,
+            "wape_pct": 17.226416956461797,
+            "previous_year_twh": 23.609
+          },
+          "gas": {
+            "generation_twh": 42.42700000000001,
+            "input_pj": 305.47440000000006,
+            "low_twh": 36.3635,
+            "high_twh": 51.58050000000001,
+            "mae_twh": 4.91798864258347,
+            "wape_pct": 13.694036120339373,
+            "previous_year_twh": 42.427
+          }
+        }
+      ],
+      "next_month_supply": {
+        "comparison_months": [
+          "2026-01",
+          "2025-01",
+          "2024-01"
+        ],
+        "limits_twh": {
+          "coal": 28.516999999999996,
+          "gas": 58.559
+        },
+        "extended": {
+          "comparison_months": [
+            "2026-01",
+            "2025-01",
+            "2024-01",
+            "2023-01",
+            "2022-01"
+          ],
+          "limits_twh": {
+            "coal": 40.013,
+            "gas": 58.559
+          }
+        }
+      },
+      "transition": {
+        "months": [
+          {
+            "period": "2026-12",
+            "twh": {
+              "coal": 22.382,
+              "gas": 49.924,
+              "renewables": 102.69151281180726,
+              "nuclear": 59.501715860348234,
+              "other": 6.849771327844474
+            }
+          },
+          {
+            "period": "2027-01",
+            "twh": {
+              "coal": 28.516999999999996,
+              "gas": 58.559,
+              "renewables": 108.49895499145596,
+              "nuclear": 62.0435734851938,
+              "other": 6.8934715233502475
+            }
+          },
+          {
+            "period": "2027-02",
+            "twh": {
+              "coal": 23.609000000000005,
+              "gas": 42.42700000000001,
+              "renewables": 104.17773839364158,
+              "nuclear": 55.428108321189015,
+              "other": 6.460153285169459
+            }
+          }
+        ],
+        "history_through": "2026-11",
+        "switches": {
+          "coal": {
+            "samples": 35,
+            "weights": {
+              "coal": 0.0,
+              "gas": 14.458991582778648,
+              "renewables": 162.59431291017796,
+              "nuclear": 27.54253281327098,
+              "other": 0.8255584683442456
+            }
+          },
+          "gas": {
+            "samples": 29,
+            "weights": {
+              "coal": 3.553011867575013,
+              "gas": 0.0,
+              "renewables": 142.53696710516851,
+              "nuclear": 17.296921981616226,
+              "other": 1.3525162097222707
+            }
+          },
+          "renewables": {
+            "samples": 16,
+            "weights": {
+              "coal": 27.33164203709782,
+              "gas": 55.16376613158511,
+              "renewables": 0.0,
+              "nuclear": 9.702719112222598,
+              "other": 1.6583423490131501
+            }
+          },
+          "nuclear": {
+            "samples": 30,
+            "weights": {
+              "coal": 48.329980580877326,
+              "gas": 53.147641975597224,
+              "renewables": 57.46257761748191,
+              "nuclear": 0.0,
+              "other": 3.99381240516157
+            }
+          },
+          "other": {
+            "samples": 13,
+            "weights": {
+              "coal": 0.5490611965872202,
+              "gas": 1.4636892422400272,
+              "renewables": 6.447905211826553,
+              "nuclear": 0.8215321135594458,
+              "other": 0.0
+            }
+          }
+        },
+        "policies": [
+          {
+            "label": "재생에너지 지침 · 2030년 총최종에너지의 42.5% 이상",
+            "kind": "법정 목표",
+            "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02018L2001-20240606"
+          }
+        ]
+      }
+    },
+    "TWN": {
+      "label": "대만",
+      "latest": {
+        "period": "2026-10",
+        "total": 24.966,
+        "coal": 8.632,
+        "gas": 12.37
+      },
+      "history_from": "2000-01",
+      "history_months": 322,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 22.390797994809112,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.5467661750542552,
+          "coal": {
+            "generation_twh": 6.857597941673797,
+            "input_pj": 68.57597941673797,
+            "low_twh": 5.977779586870122,
+            "high_twh": 7.333697578693919,
+            "mae_twh": 0.5247328255721504,
+            "wape_pct": 6.027255060557665
+          },
+          "gas": {
+            "generation_twh": 11.668918014121115,
+            "input_pj": 84.01620970167203,
+            "low_twh": 10.957226969024454,
+            "high_twh": 13.003000117869199,
+            "mae_twh": 0.7227954953700839,
+            "wape_pct": 6.429103167855033
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 22.40683868469525,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.543225720905562,
+          "coal": {
+            "generation_twh": 6.392923616396094,
+            "input_pj": 63.929236163960944,
+            "low_twh": 5.515906518704666,
+            "high_twh": 6.947591655446031,
+            "mae_twh": 0.5347292834609005,
+            "wape_pct": 6.142077687352406
+          },
+          "gas": {
+            "generation_twh": 12.201853986008912,
+            "input_pj": 87.85334869926416,
+            "low_twh": 11.459896486140728,
+            "high_twh": 13.617347127923933,
+            "mae_twh": 0.7208258798686595,
+            "wape_pct": 6.411583881499791
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 19.42527545210985,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.5392159189298229,
+          "coal": {
+            "generation_twh": 5.435615140025099,
+            "input_pj": 54.356151400251,
+            "low_twh": 4.521730998021383,
+            "high_twh": 5.982075525144274,
+            "mae_twh": 0.5248727017342157,
+            "wape_pct": 6.028861724491335
+          },
+          "gas": {
+            "generation_twh": 10.873917561446374,
+            "input_pj": 78.2922064424139,
+            "low_twh": 10.155218975849989,
+            "high_twh": 12.310117550156207,
+            "mae_twh": 0.7459438319305259,
+            "wape_pct": 6.635002408877712
+          }
+        }
+      ],
+      "transition": {
+        "months": [
+          {
+            "period": "2026-12",
+            "twh": {
+              "coal": 6.857597941673797,
+              "gas": 11.668918014121115,
+              "renewables": 2.6782699624010124,
+              "nuclear": 0.6195493874985842,
+              "other": 0.5664626891146046
+            }
+          },
+          {
+            "period": "2027-01",
+            "twh": {
+              "coal": 6.392923616396094,
+              "gas": 12.201853986008912,
+              "renewables": 2.482952894918422,
+              "nuclear": 0.7074856066339242,
+              "other": 0.6216225807378979
+            }
+          },
+          {
+            "period": "2027-02",
+            "twh": {
+              "coal": 5.435615140025099,
+              "gas": 10.873917561446374,
+              "renewables": 2.066708761341525,
+              "nuclear": 0.5549218009407579,
+              "other": 0.49411218835609433
+            }
+          }
+        ],
+        "history_through": "2026-10",
+        "switches": {
+          "coal": {
+            "samples": 47,
+            "weights": {
+              "coal": 0.0,
+              "gas": 25.05979761578436,
+              "renewables": 11.422303420962422,
+              "nuclear": 1.595078190821747,
+              "other": 0.7491468399486844
+            }
+          },
+          "nuclear": {
+            "samples": 41,
+            "weights": {
+              "coal": 3.414994762890585,
+              "gas": 17.43772512259215,
+              "renewables": 9.342731017208587,
+              "nuclear": 0.0,
+              "other": 0.8823981010712743
+            }
+          },
+          "other": {
+            "samples": 20,
+            "weights": {
+              "coal": 0.22312878425245453,
+              "gas": 1.0487593149909908,
+              "renewables": 0.9660567149042875,
+              "nuclear": 0.3053490467862144,
+              "other": 0.0
+            }
+          }
+        },
+        "policies": []
+      }
+    },
+    "IND": {
+      "label": "인도",
+      "latest": {
+        "period": "2026-09",
+        "total": 177.142,
+        "coal": 114.025,
+        "gas": 3.937
+      },
+      "history_from": "2019-01",
+      "history_months": 93,
+      "train_through": "2026-09",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 143.62433333333334,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 107.17366666666668,
+            "input_pj": 1071.736666666667,
+            "low_twh": 106.86783333333335,
+            "high_twh": 124.87783333333334,
+            "mae_twh": 9.56733192164332,
+            "wape_pct": 8.6598646997559
+          },
+          "gas": {
+            "generation_twh": 1.8310000000000002,
+            "input_pj": 13.183200000000001,
+            "low_twh": 0.8901666666666667,
+            "high_twh": 2.3485,
+            "mae_twh": 0.5878635279142032,
+            "wape_pct": 24.481562849107885
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 151.38866666666667,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 113.85233333333333,
+            "input_pj": 1138.5233333333333,
+            "low_twh": 113.54650000000001,
+            "high_twh": 131.5565,
+            "mae_twh": 9.56733192164332,
+            "wape_pct": 8.6598646997559
+          },
+          "gas": {
+            "generation_twh": 1.9816666666666667,
+            "input_pj": 14.268,
+            "low_twh": 1.040833333333333,
+            "high_twh": 2.4991666666666665,
+            "mae_twh": 0.5878635279142032,
+            "wape_pct": 24.481562849107885
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 142.19466666666665,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 105.85713580498783,
+            "input_pj": 1058.5713580498784,
+            "low_twh": 105.55130247165451,
+            "high_twh": 123.5613024716545,
+            "mae_twh": 9.56733192164332,
+            "wape_pct": 8.6598646997559
+          },
+          "gas": {
+            "generation_twh": 1.8694729836665556,
+            "input_pj": 13.4602054823992,
+            "low_twh": 0.928639650333222,
+            "high_twh": 2.3869729836665554,
+            "mae_twh": 0.5878635279142032,
+            "wape_pct": 24.481562849107885
+          }
+        }
+      ],
+      "transition": {
+        "months": [
+          {
+            "period": "2026-12",
+            "twh": {
+              "coal": 107.17366666666668,
+              "gas": 1.8310000000000002,
+              "renewables": 30.042999999999996,
+              "nuclear": 4.541333333333332,
+              "other": 0.03533333333333151
+            }
+          },
+          {
+            "period": "2027-01",
+            "twh": {
+              "coal": 113.85233333333333,
+              "gas": 1.9816666666666667,
+              "renewables": 30.865666666666662,
+              "nuclear": 4.653,
+              "other": 0.03600000000000136
+            }
+          },
+          {
+            "period": "2027-02",
+            "twh": {
+              "coal": 105.85713580498783,
+              "gas": 1.8694729836665556,
+              "renewables": 30.298912255647448,
+              "nuclear": 4.135191166833583,
+              "other": 0.033954455531232254
+            }
+          }
+        ],
+        "history_through": "2026-09",
+        "switches": {
+          "coal": {
+            "samples": 36,
+            "weights": {
+              "coal": 0.0,
+              "gas": 2.7985367206452545,
+              "renewables": 130.77266047211197,
+              "nuclear": 8.942668372374671,
+              "other": 0.07433297787395494
+            }
+          },
+          "gas": {
+            "samples": 34,
+            "weights": {
+              "coal": 6.8379034272113515,
+              "gas": 0.0,
+              "renewables": 27.972852575703946,
+              "nuclear": 3.8553932790598955,
+              "other": 0.05852887276457651
+            }
+          },
+          "renewables": {
+            "samples": 17,
+            "weights": {
+              "coal": 41.525201211891,
+              "gas": 8.468518560104208,
+              "renewables": 0.0,
+              "nuclear": 4.280581258372213,
+              "other": 0.13937763593716782
+            }
+          },
+          "nuclear": {
+            "samples": 17,
+            "weights": {
+              "coal": 3.785898257051194,
+              "gas": 0.8003922915903946,
+              "renewables": 9.372942959075496,
+              "nuclear": 0.0,
+              "other": 0.03553098760340164
+            }
+          }
+        },
+        "policies": []
+      }
+    },
+    "VNM": {
+      "label": "베트남",
+      "latest": {
+        "period": "2026-10",
+        "total": 30.452999999999996,
+        "coal": 15.199,
+        "gas": 2.799
+      },
+      "history_from": "2019-01",
+      "history_months": 94,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 27.93327804118964,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.17895697673492905,
+          "coal": {
+            "generation_twh": 13.831230004338611,
+            "input_pj": 138.31230004338613,
+            "low_twh": 11.077563153788734,
+            "high_twh": 17.309064237843927,
+            "mae_twh": 2.1882473432985265,
+            "wape_pct": 16.787939903451047
+          },
+          "gas": {
+            "generation_twh": 2.361300636943781,
+            "input_pj": 17.001364585995223,
+            "low_twh": 1.9663210874390658,
+            "high_twh": 3.2111772880864065,
+            "mae_twh": 0.4485023420414492,
+            "wape_pct": 23.420827562761524
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 27.754873048890865,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.15132497003245815,
+          "coal": {
+            "generation_twh": 14.912257681515882,
+            "input_pj": 149.12257681515882,
+            "low_twh": 11.654360254687564,
+            "high_twh": 18.544279973469777,
+            "mae_twh": 2.3339573898323263,
+            "wape_pct": 17.905807822738073
+          },
+          "gas": {
+            "generation_twh": 2.5131641663781608,
+            "input_pj": 18.09478199792276,
+            "low_twh": 2.154220392627125,
+            "high_twh": 3.37998296917843,
+            "mae_twh": 0.4530092011905814,
+            "wape_pct": 23.656176101859515
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 20.732,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.11154720998570022,
+          "coal": {
+            "generation_twh": 11.167,
+            "input_pj": 111.67,
+            "low_twh": 9.809000000000001,
+            "high_twh": 15.949,
+            "mae_twh": 2.0479133141762453,
+            "wape_pct": 15.711316068157032
+          },
+          "gas": {
+            "generation_twh": 1.385,
+            "input_pj": 9.972,
+            "low_twh": 0.6225000000000002,
+            "high_twh": 2.131,
+            "mae_twh": 0.5323373015873016,
+            "wape_pct": 27.798695741369695
+          }
+        }
+      ]
+    },
+    "THA": {
+      "label": "태국",
+      "latest": {
+        "period": "2026-07",
+        "total": 16.744,
+        "coal": 2.134,
+        "gas": 11.793
+      },
+      "history_from": "2019-01",
+      "history_months": 91,
+      "train_through": "2026-07",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 14.828666666666667,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 2.2470000000000003,
+            "input_pj": 22.470000000000006,
+            "low_twh": 1.3891666666666669,
+            "high_twh": 2.511166666666667,
+            "mae_twh": 0.41905797723663357,
+            "wape_pct": 16.34373780458134
+          },
+          "gas": {
+            "generation_twh": 9.744333333333335,
+            "input_pj": 70.15920000000001,
+            "low_twh": 9.232666666666669,
+            "high_twh": 11.92216666666667,
+            "mae_twh": 1.03114686524843,
+            "wape_pct": 9.35007333430982
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 14.966333333333333,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 1.9306666666666668,
+            "input_pj": 19.30666666666667,
+            "low_twh": 1.0728333333333333,
+            "high_twh": 2.1948333333333334,
+            "mae_twh": 0.41905797723663357,
+            "wape_pct": 16.34373780458134
+          },
+          "gas": {
+            "generation_twh": 10.019666666666666,
+            "input_pj": 72.1416,
+            "low_twh": 9.508,
+            "high_twh": 12.1975,
+            "mae_twh": 1.03114686524843,
+            "wape_pct": 9.35007333430982
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 15.60473563218391,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 2.350293297743987,
+            "input_pj": 23.50293297743987,
+            "low_twh": 1.4924599644106535,
+            "high_twh": 2.6144599644106536,
+            "mae_twh": 0.41905797723663357,
+            "wape_pct": 16.34373780458134
+          },
+          "gas": {
+            "generation_twh": 10.562982740428208,
+            "input_pj": 76.0534757310831,
+            "low_twh": 10.05131607376154,
+            "high_twh": 12.740816073761541,
+            "mae_twh": 1.03114686524843,
+            "wape_pct": 9.35007333430982
+          }
+        }
+      ]
+    },
+    "MYS": {
+      "label": "말레이시아",
+      "latest": {
+        "period": "2026-10",
+        "total": 18.089000000000002,
+        "coal": 7.953,
+        "gas": 6.153
+      },
+      "history_from": "2018-01",
+      "history_months": 106,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 15.531333333333334,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 7.0,
+            "input_pj": 70.0,
+            "low_twh": 7.0,
+            "high_twh": 7.920499999999999,
+            "mae_twh": 0.5463987952159197,
+            "wape_pct": 7.543992386256572
+          },
+          "gas": {
+            "generation_twh": 5.034666666666667,
+            "input_pj": 36.24960000000001,
+            "low_twh": 4.568333333333333,
+            "high_twh": 6.1466666666666665,
+            "mae_twh": 0.5675074207351938,
+            "wape_pct": 10.503615369352763
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 15.701666666666666,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 6.716333333333334,
+            "input_pj": 67.16333333333334,
+            "low_twh": 6.716333333333334,
+            "high_twh": 7.636833333333334,
+            "mae_twh": 0.5463987952159197,
+            "wape_pct": 7.543992386256572
+          },
+          "gas": {
+            "generation_twh": 5.317666666666667,
+            "input_pj": 38.2872,
+            "low_twh": 4.851333333333333,
+            "high_twh": 6.429666666666666,
+            "mae_twh": 0.5675074207351938,
+            "wape_pct": 10.503615369352763
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 14.650448275862068,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 6.095785934664246,
+            "input_pj": 60.957859346642465,
+            "low_twh": 6.095785934664246,
+            "high_twh": 7.0162859346642446,
+            "mae_twh": 0.5463987952159197,
+            "wape_pct": 7.543992386256572
+          },
+          "gas": {
+            "generation_twh": 5.1665402275582855,
+            "input_pj": 37.19908963841966,
+            "low_twh": 4.7002068942249515,
+            "high_twh": 6.278540227558285,
+            "mae_twh": 0.5675074207351938,
+            "wape_pct": 10.503615369352763
+          }
+        }
+      ]
+    },
+    "PHL": {
+      "label": "필리핀",
+      "latest": {
+        "period": "2026-09",
+        "total": 10.139,
+        "coal": 4.832,
+        "gas": 1.57
+      },
+      "history_from": "2017-01",
+      "history_months": 117,
+      "train_through": "2026-09",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 9.698666666666666,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 5.553333333333333,
+            "input_pj": 55.53333333333333,
+            "low_twh": 4.9384999999999994,
+            "high_twh": 6.661499999999999,
+            "mae_twh": 0.6155957945213624,
+            "wape_pct": 10.524204374083016
+          },
+          "gas": {
+            "generation_twh": 1.4836666666666667,
+            "input_pj": 10.682400000000001,
+            "low_twh": 1.3353333333333335,
+            "high_twh": 1.9196666666666666,
+            "mae_twh": 0.20093269159572474,
+            "wape_pct": 12.443150873765482
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 9.558333333333334,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 5.347,
+            "input_pj": 53.470000000000006,
+            "low_twh": 4.732166666666668,
+            "high_twh": 6.455166666666667,
+            "mae_twh": 0.6155957945213624,
+            "wape_pct": 10.524204374083016
+          },
+          "gas": {
+            "generation_twh": 1.4216666666666666,
+            "input_pj": 10.236,
+            "low_twh": 1.2733333333333334,
+            "high_twh": 1.8576666666666666,
+            "mae_twh": 0.20093269159572474,
+            "wape_pct": 12.443150873765482
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 9.726689655172414,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 5.412176950260129,
+            "input_pj": 54.121769502601296,
+            "low_twh": 4.797343616926796,
+            "high_twh": 6.520343616926795,
+            "mae_twh": 0.6155957945213624,
+            "wape_pct": 10.524204374083016
+          },
+          "gas": {
+            "generation_twh": 1.503437424333787,
+            "input_pj": 10.824749455203266,
+            "low_twh": 1.3551040910004537,
+            "high_twh": 1.9394374243337869,
+            "mae_twh": 0.20093269159572474,
+            "wape_pct": 12.443150873765482
+          }
+        }
+      ]
+    },
+    "TUR": {
+      "label": "튀르키예",
+      "latest": {
+        "period": "2026-10",
+        "total": 28.516,
+        "coal": 9.592,
+        "gas": 3.364
+      },
+      "history_from": "2018-01",
+      "history_months": 106,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 29.543666666666667,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 11.055333333333332,
+            "input_pj": 110.55333333333331,
+            "low_twh": 9.859166666666663,
+            "high_twh": 12.326499999999996,
+            "mae_twh": 0.7762229970169091,
+            "wape_pct": 7.951248824161235
+          },
+          "gas": {
+            "generation_twh": 7.105999999999999,
+            "input_pj": 51.163199999999996,
+            "low_twh": 3.425315476190475,
+            "high_twh": 9.003166666666665,
+            "mae_twh": 1.9072653732048932,
+            "wape_pct": 37.20021532693089
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 30.37933333333333,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 10.750333333333332,
+            "input_pj": 107.50333333333332,
+            "low_twh": 9.554166666666664,
+            "high_twh": 12.021499999999996,
+            "mae_twh": 0.7762229970169091,
+            "wape_pct": 7.951248824161235
+          },
+          "gas": {
+            "generation_twh": 6.6063333333333345,
+            "input_pj": 47.56560000000001,
+            "low_twh": 2.9256488095238105,
+            "high_twh": 8.503500000000003,
+            "mae_twh": 1.9072653732048932,
+            "wape_pct": 37.20021532693089
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 27.15042528735632,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 9.549423555529133,
+            "input_pj": 95.49423555529134,
+            "low_twh": 8.353256888862465,
+            "high_twh": 10.820590222195797,
+            "mae_twh": 0.7762229970169091,
+            "wape_pct": 7.951248824161235
+          },
+          "gas": {
+            "generation_twh": 4.401239327353296,
+            "input_pj": 31.68892315694373,
+            "low_twh": 0.7205548035437719,
+            "high_twh": 6.298405994019963,
+            "mae_twh": 1.9072653732048932,
+            "wape_pct": 37.20021532693089
+          }
+        }
+      ]
+    },
+    "AUS": {
+      "label": "호주",
+      "latest": {
+        "period": "2026-11",
+        "total": 19.961,
+        "coal": 9.007,
+        "gas": 0.843
+      },
+      "history_from": "1998-12",
+      "history_months": 336,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 20.657333333333334,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 9.862,
+            "input_pj": 98.62,
+            "low_twh": 9.064166666666669,
+            "high_twh": 10.027166666666666,
+            "mae_twh": 0.47702077487652367,
+            "wape_pct": 4.670911945653876
+          },
+          "gas": {
+            "generation_twh": 1.2513333333333334,
+            "input_pj": 9.0096,
+            "low_twh": 0.9108333333333335,
+            "high_twh": 1.3814999999999997,
+            "mae_twh": 0.19793697942709518,
+            "wape_pct": 14.16083318635816
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 21.273,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 10.562333333333331,
+            "input_pj": 105.62333333333332,
+            "low_twh": 9.764499999999998,
+            "high_twh": 10.727499999999997,
+            "mae_twh": 0.47702077487652367,
+            "wape_pct": 4.670911945653876
+          },
+          "gas": {
+            "generation_twh": 1.2329999999999999,
+            "input_pj": 8.8776,
+            "low_twh": 0.8925,
+            "high_twh": 1.3631666666666662,
+            "mae_twh": 0.19793697942709518,
+            "wape_pct": 14.16083318635816
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 19.551724137931036,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 9.827089437639774,
+            "input_pj": 98.27089437639773,
+            "low_twh": 9.029256104306441,
+            "high_twh": 9.99225610430644,
+            "mae_twh": 0.47702077487652367,
+            "wape_pct": 4.670911945653876
+          },
+          "gas": {
+            "generation_twh": 1.2680009133582129,
+            "input_pj": 9.129606576179134,
+            "low_twh": 0.9275009133582129,
+            "high_twh": 1.3981675800248792,
+            "mae_twh": 0.19793697942709518,
+            "wape_pct": 14.16083318635816
+          }
+        }
+      ]
+    },
+    "BGD": {
+      "label": "방글라데시",
+      "latest": {
+        "period": "2026-08",
+        "total": 9.276,
+        "coal": 3.854,
+        "gas": 3.461
+      },
+      "history_from": "2019-01",
+      "history_months": 92,
+      "train_through": "2026-08",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 5.639,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.23675612555584535,
+          "coal": {
+            "generation_twh": 2.348,
+            "input_pj": 23.48,
+            "low_twh": 1.9894999999999996,
+            "high_twh": 4.0329999999999995,
+            "mae_twh": 0.8425336275314724,
+            "wape_pct": 33.12171508723233
+          },
+          "gas": {
+            "generation_twh": 2.9020000000000006,
+            "input_pj": 20.894400000000005,
+            "low_twh": 2.2035000000000005,
+            "high_twh": 3.335000000000001,
+            "mae_twh": 0.4406392309797483,
+            "wape_pct": 11.937578407524617
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 6.071,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.23675612555584535,
+          "coal": {
+            "generation_twh": 2.412,
+            "input_pj": 24.119999999999997,
+            "low_twh": 2.0534999999999997,
+            "high_twh": 4.0969999999999995,
+            "mae_twh": 0.8425336275314724,
+            "wape_pct": 33.12171508723233
+          },
+          "gas": {
+            "generation_twh": 2.908,
+            "input_pj": 20.9376,
+            "low_twh": 2.2095,
+            "high_twh": 3.341,
+            "mae_twh": 0.4406392309797483,
+            "wape_pct": 11.937578407524617
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 5.753000000000001,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.23675612555584535,
+          "coal": {
+            "generation_twh": 2.176,
+            "input_pj": 21.76,
+            "low_twh": 1.8175,
+            "high_twh": 3.8609999999999998,
+            "mae_twh": 0.8425336275314724,
+            "wape_pct": 33.12171508723233
+          },
+          "gas": {
+            "generation_twh": 3.025,
+            "input_pj": 21.78,
+            "low_twh": 2.3265,
+            "high_twh": 3.458,
+            "mae_twh": 0.4406392309797483,
+            "wape_pct": 11.937578407524617
+          }
+        }
+      ]
+    },
+    "MEX": {
+      "label": "멕시코",
+      "latest": {
+        "period": "2026-10",
+        "total": 31.661,
+        "coal": 2.114,
+        "gas": 20.281
+      },
+      "history_from": "2019-01",
+      "history_months": 94,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 25.694666666666667,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 1.8273333333333335,
+            "input_pj": 18.273333333333333,
+            "low_twh": 1.275,
+            "high_twh": 2.4946666666666664,
+            "mae_twh": 0.3589437209465777,
+            "wape_pct": 16.382020504921204
+          },
+          "gas": {
+            "generation_twh": 15.546333333333331,
+            "input_pj": 111.93359999999998,
+            "low_twh": 15.546333333333331,
+            "high_twh": 18.204,
+            "mae_twh": 1.5276139054063183,
+            "wape_pct": 8.352066841111077
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 26.703,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 1.9856666666666662,
+            "input_pj": 19.856666666666666,
+            "low_twh": 1.4333333333333327,
+            "high_twh": 2.6529999999999996,
+            "mae_twh": 0.3589437209465777,
+            "wape_pct": 16.382020504921204
+          },
+          "gas": {
+            "generation_twh": 16.10433333333333,
+            "input_pj": 115.95119999999997,
+            "low_twh": 16.10433333333333,
+            "high_twh": 18.761999999999997,
+            "mae_twh": 1.5276139054063183,
+            "wape_pct": 8.352066841111077
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 24.69332183908046,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 1.7432596123034665,
+            "input_pj": 17.432596123034664,
+            "low_twh": 1.190926278970133,
+            "high_twh": 2.4105929456367994,
+            "mae_twh": 0.3589437209465777,
+            "wape_pct": 16.382020504921204
+          },
+          "gas": {
+            "generation_twh": 14.488827102863233,
+            "input_pj": 104.31955514061528,
+            "low_twh": 14.488827102863233,
+            "high_twh": 17.1464937695299,
+            "mae_twh": 1.5276139054063183,
+            "wape_pct": 8.352066841111077
+          }
+        }
+      ],
+      "transition": {
+        "months": [
+          {
+            "period": "2026-12",
+            "twh": {
+              "coal": 1.8273333333333335,
+              "gas": 15.546333333333331,
+              "renewables": 5.105000000000001,
+              "nuclear": 1.0570000000000002,
+              "other": 2.1590000000000016
+            }
+          },
+          {
+            "period": "2027-01",
+            "twh": {
+              "coal": 1.9856666666666662,
+              "gas": 16.10433333333333,
+              "renewables": 5.380000000000001,
+              "nuclear": 1.0616666666666668,
+              "other": 2.171333333333335
+            }
+          },
+          {
+            "period": "2027-02",
+            "twh": {
+              "coal": 1.7432596123034665,
+              "gas": 14.488827102863233,
+              "renewables": 5.469023917918398,
+              "nuclear": 1.0047634324977825,
+              "other": 1.987447773497582
+            }
+          }
+        ],
+        "history_through": "2026-10",
+        "switches": {
+          "coal": {
+            "samples": 25,
+            "weights": {
+              "coal": 0.0,
+              "gas": 4.426038142098666,
+              "renewables": 5.87551718136553,
+              "nuclear": 0.7882136990878744,
+              "other": 0.16595450647764132
+            }
+          },
+          "gas": {
+            "samples": 17,
+            "weights": {
+              "coal": 2.317516283377965,
+              "gas": 0.0,
+              "renewables": 7.838939382661368,
+              "nuclear": 2.255097679489549,
+              "other": 0.0
+            }
+          },
+          "renewables": {
+            "samples": 32,
+            "weights": {
+              "coal": 6.636207939059868,
+              "gas": 16.288388656633682,
+              "renewables": 0.0,
+              "nuclear": 1.3172950907316787,
+              "other": 0.1559653122207727
+            }
+          },
+          "nuclear": {
+            "samples": 20,
+            "weights": {
+              "coal": 0.9285099346761839,
+              "gas": 3.692401896102018,
+              "renewables": 1.7672971949868628,
+              "nuclear": 0.0,
+              "other": 0.08074849866231938
+            }
+          },
+          "other": {
+            "samples": 39,
+            "weights": {
+              "coal": 7.5235443706551015,
+              "gas": 11.855814446767436,
+              "renewables": 3.05559913855157,
+              "nuclear": 1.8698608235242073,
+              "other": 0.0
+            }
+          }
+        },
+        "policies": []
+      }
+    }
+  },
+  "annual_markets": {
+    "IDN": {
+      "label": "인도네시아",
+      "monthly_gap": "연료별 월 실적 부족",
+      "year": "2027",
+      "latest": {
+        "period": "2025",
+        "total": 528.207,
+        "coal": 366.459,
+        "gas": 61.341
+      },
+      "history_from": "2000",
+      "method": "last_year",
+      "backtest_years": 10,
+      "coal": {
+        "generation_twh": 366.459,
+        "input_pj": 3664.59,
+        "low_twh": 366.459,
+        "high_twh": 419.7084,
+        "mae_twh": 39.6806,
+        "wape_pct": 14.917849681628278
+      },
+      "gas": {
+        "generation_twh": 61.341,
+        "input_pj": 441.65520000000004,
+        "low_twh": 56.86789999999999,
+        "high_twh": 69.0412,
+        "mae_twh": 5.246100000000004,
+        "wape_pct": 8.504564266920864
+      },
+      "generation_twh": 528.207
+    },
+    "PAK": {
+      "label": "파키스탄",
+      "monthly_gap": "최근 공통 실적 2026-03",
+      "year": "2027",
+      "latest": {
+        "period": "2025",
+        "total": 170.657,
+        "coal": 24.75,
+        "gas": 39.353
+      },
+      "history_from": "2000",
+      "method": "last_year",
+      "backtest_years": 10,
+      "coal": {
+        "generation_twh": 24.75,
+        "input_pj": 247.50000000000003,
+        "low_twh": 21.2744,
+        "high_twh": 39.72,
+        "mae_twh": 6.6508,
+        "wape_pct": 33.72992930245768
+      },
+      "gas": {
+        "generation_twh": 39.353,
+        "input_pj": 283.3416,
+        "low_twh": 33.6599,
+        "high_twh": 53.734,
+        "mae_twh": 7.440299999999999,
+        "wape_pct": 16.1175232004991
+      },
+      "generation_twh": 170.657
+    }
+  },
+  "unavailable": {},
+  "eu_members": {
+    "DEU": {
+      "label": "독일",
+      "forecast_fuels": [
+        "coal",
+        "gas"
+      ],
+      "latest": {
+        "period": "2026-11",
+        "total": 48.153,
+        "coal": 10.706000000000001,
+        "gas": 14.454
+      },
+      "history_from": "2015-01",
+      "history_months": 143,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 42.477,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.2952382127804908,
+          "coal": {
+            "generation_twh": 7.937999999999999,
+            "input_pj": 79.38,
+            "low_twh": 4.989999999999999,
+            "high_twh": 9.633,
+            "mae_twh": 1.596142822933771,
+            "wape_pct": 19.556246618094363,
+            "previous_year_twh": 7.938
+          },
+          "gas": {
+            "generation_twh": 8.739,
+            "input_pj": 62.92080000000001,
+            "low_twh": 8.200500000000002,
+            "high_twh": 10.3305,
+            "mae_twh": 0.8319320607553368,
+            "wape_pct": 12.447240448187175,
+            "previous_year_twh": 8.739
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 49.003,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.2952382127804908,
+          "coal": {
+            "generation_twh": 11.045,
+            "input_pj": 110.45,
+            "low_twh": 8.097000000000001,
+            "high_twh": 12.74,
+            "mae_twh": 1.596142822933771,
+            "wape_pct": 19.556246618094363,
+            "previous_year_twh": 11.045
+          },
+          "gas": {
+            "generation_twh": 11.265,
+            "input_pj": 81.108,
+            "low_twh": 10.726500000000001,
+            "high_twh": 12.8565,
+            "mae_twh": 0.8319320607553368,
+            "wape_pct": 12.447240448187175,
+            "previous_year_twh": 11.265
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 44.671,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.2952382127804908,
+          "coal": {
+            "generation_twh": 9.616000000000001,
+            "input_pj": 96.16000000000001,
+            "low_twh": 6.668000000000002,
+            "high_twh": 11.311000000000002,
+            "mae_twh": 1.596142822933771,
+            "wape_pct": 19.556246618094363,
+            "previous_year_twh": 9.616000000000001
+          },
+          "gas": {
+            "generation_twh": 9.518,
+            "input_pj": 68.5296,
+            "low_twh": 8.979500000000002,
+            "high_twh": 11.1095,
+            "mae_twh": 0.8319320607553368,
+            "wape_pct": 12.447240448187175,
+            "previous_year_twh": 9.518
+          }
+        }
+      ],
+      "next_month_supply": {
+        "comparison_months": [
+          "2026-01",
+          "2025-01",
+          "2024-01"
+        ],
+        "limits_twh": {
+          "coal": 11.045,
+          "gas": 11.265
+        },
+        "extended": {
+          "comparison_months": [
+            "2026-01",
+            "2025-01",
+            "2024-01",
+            "2023-01",
+            "2022-01"
+          ],
+          "limits_twh": {
+            "coal": 15.787,
+            "gas": 11.265
+          }
+        }
+      },
+      "transition": {
+        "months": [
+          {
+            "period": "2026-12",
+            "twh": {
+              "coal": 7.937999999999999,
+              "gas": 8.739,
+              "renewables": 23.205342014630837,
+              "nuclear": 0.0,
+              "other": 2.594657985369166
+            }
+          },
+          {
+            "period": "2027-01",
+            "twh": {
+              "coal": 11.045,
+              "gas": 11.265,
+              "renewables": 24.142381052527405,
+              "nuclear": 0.0,
+              "other": 2.550618947472592
+            }
+          },
+          {
+            "period": "2027-02",
+            "twh": {
+              "coal": 9.616000000000001,
+              "gas": 9.518,
+              "renewables": 23.041096560683762,
+              "nuclear": 0.0,
+              "other": 2.495903439316239
+            }
+          }
+        ],
+        "history_through": "2026-11",
+        "switches": {
+          "coal": {
+            "samples": 36,
+            "weights": {
+              "coal": 0.0,
+              "gas": 6.283978000690596,
+              "renewables": 66.32016011939173,
+              "nuclear": 0.0,
+              "other": 2.0944996043684654
+            }
+          },
+          "gas": {
+            "samples": 26,
+            "weights": {
+              "coal": 4.415383023642411,
+              "gas": 0.0,
+              "renewables": 16.78287634282914,
+              "nuclear": 0.0,
+              "other": 0.38351776353681044
+            }
+          },
+          "renewables": {
+            "samples": 19,
+            "weights": {
+              "coal": 22.3896837844576,
+              "gas": 16.38296052847176,
+              "renewables": 0.0,
+              "nuclear": 0.0,
+              "other": 0.46397193048843416
+            }
+          },
+          "nuclear": {
+            "samples": 29,
+            "weights": {
+              "coal": 14.099718347298172,
+              "gas": 3.9335743500665368,
+              "renewables": 40.3101816255244,
+              "nuclear": 0.0,
+              "other": 1.706470255857808
+            }
+          },
+          "other": {
+            "samples": 19,
+            "weights": {
+              "coal": 1.2074807749958332,
+              "gas": 1.2776832439152552,
+              "renewables": 2.458243876618768,
+              "nuclear": 0.0,
+              "other": 0.0
+            }
+          }
+        },
+        "policies": [
+          {
+            "label": "석탄발전 2038년 말까지 종료",
+            "kind": "법정 종료",
+            "fuel": "coal",
+            "from_year": 2039,
+            "url": "https://www.gesetze-im-internet.de/kvbg/BJNR181810020.html"
+          },
+          {
+            "label": "2023년 4월 마지막 상업 원전 가동 종료",
+            "kind": "설비 상태",
+            "fuel": "nuclear",
+            "from_year": 2024,
+            "url": "https://www.bundesumweltministerium.de/themen/nukleare-sicherheit/ueberblick-nukleare-sicherheit"
+          }
+        ]
+      }
+    },
+    "POL": {
+      "label": "폴란드",
+      "forecast_fuels": [
+        "coal",
+        "gas"
+      ],
+      "latest": {
+        "period": "2026-11",
+        "total": 14.678,
+        "coal": 8.671,
+        "gas": 1.749
+      },
+      "history_from": "2015-01",
+      "history_months": 143,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 14.897647264693108,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.39777265927284655,
+          "coal": {
+            "generation_twh": 8.622945066333934,
+            "input_pj": 86.22945066333934,
+            "low_twh": 8.067228007987028,
+            "high_twh": 9.902630628272401,
+            "mae_twh": 0.7624393885684773,
+            "wape_pct": 10.48863659371747,
+            "previous_year_twh": 8.164
+          },
+          "gas": {
+            "generation_twh": 2.6758162390698854,
+            "input_pj": 19.265876921303175,
+            "low_twh": 2.1579921301782417,
+            "high_twh": 3.0401764540917724,
+            "mae_twh": 0.3126861475541203,
+            "wape_pct": 19.72299350308079,
+            "previous_year_twh": 2.56
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 16.780190901823534,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.3669051706515686,
+          "coal": {
+            "generation_twh": 9.915289307282807,
+            "input_pj": 99.15289307282806,
+            "low_twh": 9.377397444380946,
+            "high_twh": 11.226928672122416,
+            "mae_twh": 0.7991531431603784,
+            "wape_pct": 10.993696059006089,
+            "previous_year_twh": 9.39
+          },
+          "gas": {
+            "generation_twh": 2.700541980287695,
+            "input_pj": 19.443902258071404,
+            "low_twh": 2.1317653157606173,
+            "high_twh": 3.0740688050852056,
+            "mae_twh": 0.3292289513824433,
+            "wape_pct": 20.766447506339073,
+            "previous_year_twh": 2.5830000000000006
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 14.49819340706377,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.3558096402792651,
+          "coal": {
+            "generation_twh": 8.328014521610186,
+            "input_pj": 83.28014521610186,
+            "low_twh": 7.810392367037906,
+            "high_twh": 9.618870723991765,
+            "mae_twh": 0.8206779280476612,
+            "wape_pct": 11.289805690572393,
+            "previous_year_twh": 7.884
+          },
+          "gas": {
+            "generation_twh": 2.46185282312934,
+            "input_pj": 17.72534032653125,
+            "low_twh": 1.9036699446102152,
+            "high_twh": 2.8415678394055615,
+            "mae_twh": 0.33335911375940835,
+            "wape_pct": 21.02696165563777,
+            "previous_year_twh": 2.355
+          }
+        }
+      ],
+      "next_month_supply": {
+        "comparison_months": [
+          "2026-01",
+          "2025-01",
+          "2024-01"
+        ],
+        "limits_twh": {
+          "coal": 9.39,
+          "gas": 2.5830000000000006
+        },
+        "extended": {
+          "comparison_months": [
+            "2026-01",
+            "2025-01",
+            "2024-01",
+            "2023-01",
+            "2022-01"
+          ],
+          "limits_twh": {
+            "coal": 10.493,
+            "gas": 2.5830000000000006
+          }
+        }
+      },
+      "transition": {
+        "months": [
+          {
+            "period": "2026-12",
+            "twh": {
+              "coal": 8.622945066333934,
+              "gas": 2.6758162390698854,
+              "renewables": 3.0191149966997397,
+              "nuclear": 0.0,
+              "other": 0.5797709625895491
+            }
+          },
+          {
+            "period": "2027-01",
+            "twh": {
+              "coal": 9.915289307282807,
+              "gas": 2.700541980287695,
+              "renewables": 3.554000102139701,
+              "nuclear": 0.0,
+              "other": 0.6103595121133312
+            }
+          },
+          {
+            "period": "2027-02",
+            "twh": {
+              "coal": 8.328014521610186,
+              "gas": 2.46185282312934,
+              "renewables": 3.1193306388059683,
+              "nuclear": 0.0,
+              "other": 0.5889954235182756
+            }
+          }
+        ],
+        "history_through": "2026-11",
+        "switches": {
+          "coal": {
+            "samples": 44,
+            "weights": {
+              "coal": 0.0,
+              "gas": 11.31667798550829,
+              "renewables": 23.18496187488142,
+              "nuclear": 0.0,
+              "other": 4.926794958333529
+            }
+          },
+          "gas": {
+            "samples": 24,
+            "weights": {
+              "coal": 2.0091216189706618,
+              "gas": 0.0,
+              "renewables": 4.460705577517894,
+              "nuclear": 0.0,
+              "other": 0.15869433631083252
+            }
+          },
+          "renewables": {
+            "samples": 13,
+            "weights": {
+              "coal": 2.686041491768785,
+              "gas": 2.049171862992968,
+              "renewables": 0.0,
+              "nuclear": 0.0,
+              "other": 0.8466455219513037
+            }
+          },
+          "other": {
+            "samples": 13,
+            "weights": {
+              "coal": 0.45323982371932003,
+              "gas": 0.04596784582651945,
+              "renewables": 0.39838855537033924,
+              "nuclear": 0.0,
+              "other": 0.0
+            }
+          }
+        },
+        "policies": [
+          {
+            "label": "첫 상업 원전 2036년 가동 계획",
+            "kind": "정부 일정",
+            "fuel": "nuclear",
+            "before_year": 2036,
+            "url": "https://www.gov.pl/web/energia/sprawniej-i-szybciej-do-polskiego-atomu-rzad-przyjal-projekt-zmian"
+          }
+        ]
+      }
+    },
+    "GRC": {
+      "label": "그리스",
+      "forecast_fuels": [
+        "coal",
+        "gas"
+      ],
+      "latest": {
+        "period": "2026-11",
+        "total": 4.533,
+        "coal": 0.229,
+        "gas": 1.979
+      },
+      "history_from": "2015-01",
+      "history_months": 143,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 4.553,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.14283100212199307,
+          "coal": {
+            "generation_twh": 0.406,
+            "input_pj": 4.0600000000000005,
+            "low_twh": 0.19850000000000004,
+            "high_twh": 0.5275000000000001,
+            "mae_twh": 0.10667073754789272,
+            "wape_pct": 42.49830181190946,
+            "previous_year_twh": 0.406
+          },
+          "gas": {
+            "generation_twh": 2.44,
+            "input_pj": 17.568,
+            "low_twh": 2.1614999999999998,
+            "high_twh": 3.216,
+            "mae_twh": 0.35180408456486045,
+            "wape_pct": 19.38789272600419,
+            "previous_year_twh": 2.44
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 5.501,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.14283100212199307,
+          "coal": {
+            "generation_twh": 0.37500000000000006,
+            "input_pj": 3.750000000000001,
+            "low_twh": 0.16750000000000007,
+            "high_twh": 0.49650000000000005,
+            "mae_twh": 0.10667073754789272,
+            "wape_pct": 42.49830181190946,
+            "previous_year_twh": 0.375
+          },
+          "gas": {
+            "generation_twh": 2.363,
+            "input_pj": 17.0136,
+            "low_twh": 2.0845,
+            "high_twh": 3.1390000000000002,
+            "mae_twh": 0.35180408456486045,
+            "wape_pct": 19.38789272600419,
+            "previous_year_twh": 2.363
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 4.491,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.14283100212199307,
+          "coal": {
+            "generation_twh": 0.235,
+            "input_pj": 2.35,
+            "low_twh": 0.027499999999999997,
+            "high_twh": 0.3565,
+            "mae_twh": 0.10667073754789272,
+            "wape_pct": 42.49830181190946,
+            "previous_year_twh": 0.235
+          },
+          "gas": {
+            "generation_twh": 1.578,
+            "input_pj": 11.361600000000001,
+            "low_twh": 1.2995,
+            "high_twh": 2.354,
+            "mae_twh": 0.35180408456486045,
+            "wape_pct": 19.38789272600419,
+            "previous_year_twh": 1.578
+          }
+        }
+      ],
+      "next_month_supply": {
+        "comparison_months": [
+          "2026-01",
+          "2025-01",
+          "2024-01"
+        ],
+        "limits_twh": {
+          "coal": 0.512,
+          "gas": 2.363
+        },
+        "extended": {
+          "comparison_months": [
+            "2026-01",
+            "2025-01",
+            "2024-01",
+            "2023-01",
+            "2022-01"
+          ],
+          "limits_twh": {
+            "coal": 0.522,
+            "gas": 2.363
+          }
+        }
+      },
+      "transition": {
+        "months": [
+          {
+            "period": "2026-12",
+            "twh": {
+              "coal": 0.406,
+              "gas": 2.44,
+              "renewables": 1.706684706316956,
+              "nuclear": 0.0,
+              "other": 0.0003152936830443454
+            }
+          },
+          {
+            "period": "2027-01",
+            "twh": {
+              "coal": 0.37500000000000006,
+              "gas": 2.363,
+              "renewables": 2.762587980912615,
+              "nuclear": 0.0,
+              "other": 0.00041201908738530127
+            }
+          },
+          {
+            "period": "2027-02",
+            "twh": {
+              "coal": 0.235,
+              "gas": 1.578,
+              "renewables": 2.677127971344838,
+              "nuclear": 0.0,
+              "other": 0.0008720286551610889
+            }
+          }
+        ],
+        "history_through": "2026-11",
+        "switches": {
+          "coal": {
+            "samples": 37,
+            "weights": {
+              "coal": 0.0,
+              "gas": 1.6712255602080521,
+              "renewables": 4.099447410273269,
+              "nuclear": 0.0,
+              "other": 0.002144339264012464
+            }
+          },
+          "gas": {
+            "samples": 33,
+            "weights": {
+              "coal": 1.480804252415079,
+              "gas": 0.0,
+              "renewables": 8.597695425009828,
+              "nuclear": 0.0,
+              "other": 0.002049000099749161
+            }
+          },
+          "renewables": {
+            "samples": 21,
+            "weights": {
+              "coal": 0.504182975537055,
+              "gas": 5.204848340408634,
+              "renewables": 0.0,
+              "nuclear": 0.0,
+              "other": 0.003846109263508697
+            }
+          }
+        },
+        "policies": [
+          {
+            "label": "현재 가동 중인 상업 원전 없음",
+            "kind": "설비 상태",
+            "fuel": "nuclear",
+            "before_year": 2028,
+            "url": "https://energy.ec.europa.eu/news/5-things-you-should-know-about-nuclear-energy-2026-05-19_en"
+          }
+        ]
+      }
+    },
+    "NLD": {
+      "label": "네덜란드",
+      "forecast_fuels": [
+        "coal",
+        "gas"
+      ],
+      "latest": {
+        "period": "2026-11",
+        "total": 12.459,
+        "coal": 1.7279999999999998,
+        "gas": 5.618
+      },
+      "history_from": "2015-01",
+      "history_months": 143,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 11.358,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 0.8196666666666668,
+            "input_pj": 8.196666666666669,
+            "low_twh": 0.1755000000000002,
+            "high_twh": 1.533587438081566,
+            "mae_twh": 0.42467915718714605,
+            "wape_pct": 51.59961409003767,
+            "previous_year_twh": 0.511
+          },
+          "gas": {
+            "generation_twh": 4.658333333333333,
+            "input_pj": 33.54,
+            "low_twh": 3.4384999999999994,
+            "high_twh": 5.511422348948521,
+            "mae_twh": 0.6766881323322945,
+            "wape_pct": 17.588878610235735,
+            "previous_year_twh": 5.454
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 12.458333333333332,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 1.2296666666666665,
+            "input_pj": 12.296666666666665,
+            "low_twh": 0.5854999999999999,
+            "high_twh": 1.9435874380815656,
+            "mae_twh": 0.42467915718714605,
+            "wape_pct": 51.59961409003767,
+            "previous_year_twh": 1.2420000000000002
+          },
+          "gas": {
+            "generation_twh": 5.611333333333333,
+            "input_pj": 40.401599999999995,
+            "low_twh": 4.391499999999999,
+            "high_twh": 6.464422348948521,
+            "mae_twh": 0.6766881323322945,
+            "wape_pct": 17.588878610235735,
+            "previous_year_twh": 6.42
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 11.07903448275862,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 1.1350509916090277,
+            "input_pj": 11.350509916090276,
+            "low_twh": 0.4908843249423611,
+            "high_twh": 1.8489717630239269,
+            "mae_twh": 0.42467915718714605,
+            "wape_pct": 51.59961409003767,
+            "previous_year_twh": 1.164
+          },
+          "gas": {
+            "generation_twh": 4.274336166599762,
+            "input_pj": 30.77522039951829,
+            "low_twh": 3.0545028332664286,
+            "high_twh": 5.12742518221495,
+            "mae_twh": 0.6766881323322945,
+            "wape_pct": 17.588878610235735,
+            "previous_year_twh": 4.504
+          }
+        }
+      ],
+      "next_month_supply": {
+        "comparison_months": [
+          "2026-01",
+          "2025-01",
+          "2024-01"
+        ],
+        "limits_twh": {
+          "coal": 1.59,
+          "gas": 6.42
+        },
+        "extended": {
+          "comparison_months": [
+            "2026-01",
+            "2025-01",
+            "2024-01",
+            "2023-01",
+            "2022-01"
+          ],
+          "limits_twh": {
+            "coal": 1.59,
+            "gas": 6.42
+          }
+        }
+      },
+      "transition": {
+        "months": [
+          {
+            "period": "2026-12",
+            "twh": {
+              "coal": 0.8196666666666668,
+              "gas": 4.658333333333333,
+              "renewables": 5.280333333333335,
+              "nuclear": 0.3420000000000001,
+              "other": 0.25766666666666604
+            }
+          },
+          {
+            "period": "2027-01",
+            "twh": {
+              "coal": 1.2296666666666665,
+              "gas": 5.611333333333333,
+              "renewables": 5.011333333333333,
+              "nuclear": 0.36199999999999993,
+              "other": 0.24399999999999974
+            }
+          },
+          {
+            "period": "2027-02",
+            "twh": {
+              "coal": 1.1350509916090277,
+              "gas": 4.274336166599762,
+              "renewables": 5.115481190895903,
+              "nuclear": 0.3272219074908908,
+              "other": 0.22694422616303742
+            }
+          }
+        ],
+        "history_through": "2026-11",
+        "switches": {
+          "coal": {
+            "samples": 30,
+            "weights": {
+              "coal": 0.0,
+              "gas": 4.642683951714923,
+              "renewables": 10.185616280427926,
+              "nuclear": 0.22057423336170984,
+              "other": 0.15145402836740787
+            }
+          },
+          "gas": {
+            "samples": 37,
+            "weights": {
+              "coal": 5.613528528997284,
+              "gas": 0.0,
+              "renewables": 21.269110719458556,
+              "nuclear": 1.0338584000030553,
+              "other": 0.26838774393642795
+            }
+          },
+          "renewables": {
+            "samples": 18,
+            "weights": {
+              "coal": 7.418309018039726,
+              "gas": 5.223668180584348,
+              "renewables": 0.0,
+              "nuclear": 0.0341815930239064,
+              "other": 0.01313783349753268
+            }
+          },
+          "nuclear": {
+            "samples": 18,
+            "weights": {
+              "coal": 0.4647490397270532,
+              "gas": 0.3913615049310526,
+              "renewables": 0.8677314382943303,
+              "nuclear": 0.0,
+              "other": 0.009803320510075084
+            }
+          },
+          "other": {
+            "samples": 22,
+            "weights": {
+              "coal": 0.2711055117354377,
+              "gas": 0.2832124494282239,
+              "renewables": 0.41062956017297836,
+              "nuclear": 0.003372168685479993,
+              "other": 0.0
+            }
+          }
+        },
+        "policies": [
+          {
+            "label": "2030년 1월부터 석탄 발전연료 사용 금지",
+            "kind": "법정 금지",
+            "fuel": "coal",
+            "from_year": 2030,
+            "url": "https://zoek.officielebekendmakingen.nl/stb-2019-493.html"
+          }
+        ]
+      }
+    },
+    "DNK": {
+      "label": "덴마크",
+      "forecast_fuels": [
+        "coal",
+        "gas"
+      ],
+      "latest": {
+        "period": "2026-11",
+        "total": 2.977,
+        "coal": 0.138,
+        "gas": 0.127
+      },
+      "history_from": "2015-01",
+      "history_months": 143,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 3.703490595416043,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.4662691386933432,
+          "coal": {
+            "generation_twh": 0.0965312760206616,
+            "input_pj": 0.965312760206616,
+            "low_twh": 0.010725934366120835,
+            "high_twh": 0.21541397178164523,
+            "mae_twh": 0.06409487505389398,
+            "wape_pct": 66.93981728866211,
+            "previous_year_twh": 0.085
+          },
+          "gas": {
+            "generation_twh": 0.0961650776995265,
+            "input_pj": 0.6923885594365907,
+            "low_twh": 0.07393785255059282,
+            "high_twh": 0.12077923802410523,
+            "mae_twh": 0.019700039698481876,
+            "wape_pct": 26.711918235229664,
+            "previous_year_twh": 0.093
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 4.5472803001993,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.45451245778141847,
+          "coal": {
+            "generation_twh": 0.18928115239924456,
+            "input_pj": 1.8928115239924457,
+            "low_twh": 0.10337267945380346,
+            "high_twh": 0.3083837654962197,
+            "mae_twh": 0.06468323442498766,
+            "wape_pct": 67.55429182766335,
+            "previous_year_twh": 0.166
+          },
+          "gas": {
+            "generation_twh": 0.20740328554530985,
+            "input_pj": 1.493303655926231,
+            "low_twh": 0.18579966170676449,
+            "high_twh": 0.23154913028359328,
+            "mae_twh": 0.02076825372139079,
+            "wape_pct": 28.16034402900447,
+            "previous_year_twh": 0.192
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 3.973273698305928,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.44649423315418335,
+          "coal": {
+            "generation_twh": 0.10678691814030189,
+            "input_pj": 1.067869181403019,
+            "low_twh": 0.018979575860992,
+            "high_twh": 0.2342869181403019,
+            "mae_twh": 0.06597814396129728,
+            "wape_pct": 68.90667776636792,
+            "previous_year_twh": 0.094
+          },
+          "gas": {
+            "generation_twh": 0.2216743555006406,
+            "input_pj": 1.5960553596046123,
+            "low_twh": 0.19968450361269907,
+            "high_twh": 0.2436548054461028,
+            "mae_twh": 0.020808478158482288,
+            "wape_pct": 28.214885638620057,
+            "previous_year_twh": 0.203
+          }
+        }
+      ],
+      "next_month_supply": {
+        "comparison_months": [
+          "2026-01",
+          "2025-01",
+          "2024-01"
+        ],
+        "limits_twh": {
+          "coal": 0.294,
+          "gas": 0.21099999999999997
+        },
+        "extended": {
+          "comparison_months": [
+            "2026-01",
+            "2025-01",
+            "2024-01",
+            "2023-01",
+            "2022-01"
+          ],
+          "limits_twh": {
+            "coal": 0.521,
+            "gas": 0.21099999999999997
+          }
+        }
+      },
+      "transition": {
+        "months": [
+          {
+            "period": "2026-12",
+            "twh": {
+              "coal": 0.0965312760206616,
+              "gas": 0.0961650776995265,
+              "renewables": 3.354658371456078,
+              "nuclear": 0.0,
+              "other": 0.15613587023977704
+            }
+          },
+          {
+            "period": "2027-01",
+            "twh": {
+              "coal": 0.18928115239924456,
+              "gas": 0.20740328554530985,
+              "renewables": 3.982560509675283,
+              "nuclear": 0.0,
+              "other": 0.16803535257946187
+            }
+          },
+          {
+            "period": "2027-02",
+            "twh": {
+              "coal": 0.10678691814030189,
+              "gas": 0.2216743555006406,
+              "renewables": 3.4893523860788425,
+              "nuclear": 0.0,
+              "other": 0.15546003858614302
+            }
+          }
+        ],
+        "history_through": "2026-11",
+        "switches": {
+          "coal": {
+            "samples": 40,
+            "weights": {
+              "coal": 0.0,
+              "gas": 0.12602174469834315,
+              "renewables": 4.4190560705064055,
+              "nuclear": 0.0,
+              "other": 0.12367582388799896
+            }
+          },
+          "gas": {
+            "samples": 32,
+            "weights": {
+              "coal": 0.25740014087489926,
+              "gas": 0.0,
+              "renewables": 1.1667772899348388,
+              "nuclear": 0.0,
+              "other": 0.03095742960006891
+            }
+          },
+          "renewables": {
+            "samples": 16,
+            "weights": {
+              "coal": 1.0596948441671545,
+              "gas": 0.2639133120835305,
+              "renewables": 0.0,
+              "nuclear": 0.0,
+              "other": 0.2557458261720482
+            }
+          },
+          "other": {
+            "samples": 26,
+            "weights": {
+              "coal": 0.11430141906495148,
+              "gas": 0.011898686851187673,
+              "renewables": 0.6663848194478678,
+              "nuclear": 0.0,
+              "other": 0.0
+            }
+          }
+        },
+        "policies": [
+          {
+            "label": "현재 가동 중인 상업 원전 없음",
+            "kind": "설비 상태",
+            "fuel": "nuclear",
+            "before_year": 2028,
+            "url": "https://energy.ec.europa.eu/news/5-things-you-should-know-about-nuclear-energy-2026-05-19_en"
+          }
+        ]
+      }
+    },
+    "LVA": {
+      "label": "라트비아",
+      "forecast_fuels": [
+        "gas"
+      ],
+      "latest": {
+        "period": "2026-11",
+        "total": 0.67,
+        "gas": 0.321
+      },
+      "history_from": "2015-01",
+      "history_months": 143,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 0.527,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.055017421365583186,
+          "gas": {
+            "generation_twh": 0.137,
+            "input_pj": 0.9864,
+            "low_twh": 0.054000000000000006,
+            "high_twh": 0.23494827586206896,
+            "mae_twh": 0.06623621373836891,
+            "wape_pct": 48.882814567061935,
+            "previous_year_twh": 0.137
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 0.767,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.055017421365583186,
+          "gas": {
+            "generation_twh": 0.533,
+            "input_pj": 3.8376,
+            "low_twh": 0.45,
+            "high_twh": 0.630948275862069,
+            "mae_twh": 0.06623621373836891,
+            "wape_pct": 48.882814567061935,
+            "previous_year_twh": 0.533
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 0.711,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.055017421365583186,
+          "gas": {
+            "generation_twh": 0.501,
+            "input_pj": 3.6072,
+            "low_twh": 0.418,
+            "high_twh": 0.598948275862069,
+            "mae_twh": 0.06623621373836891,
+            "wape_pct": 48.882814567061935,
+            "previous_year_twh": 0.501
+          }
+        }
+      ]
+    },
+    "ROU": {
+      "label": "루마니아",
+      "forecast_fuels": [
+        "coal",
+        "gas"
+      ],
+      "latest": {
+        "period": "2026-11",
+        "total": 4.386,
+        "coal": 0.404,
+        "gas": 1.103
+      },
+      "history_from": "2015-01",
+      "history_months": 143,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 4.783,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.2746728587358286,
+          "coal": {
+            "generation_twh": 0.552,
+            "input_pj": 5.520000000000001,
+            "low_twh": 0.36,
+            "high_twh": 0.6015000000000001,
+            "mae_twh": 0.09974924740010947,
+            "wape_pct": 18.675748421073123,
+            "previous_year_twh": 0.552
+          },
+          "gas": {
+            "generation_twh": 1.133,
+            "input_pj": 8.1576,
+            "low_twh": 0.9875,
+            "high_twh": 1.3175,
+            "mae_twh": 0.12102764094143405,
+            "wape_pct": 14.527190830526893,
+            "previous_year_twh": 1.133
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 4.72,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.2746728587358286,
+          "coal": {
+            "generation_twh": 0.517,
+            "input_pj": 5.170000000000001,
+            "low_twh": 0.32499999999999996,
+            "high_twh": 0.5665,
+            "mae_twh": 0.09974924740010947,
+            "wape_pct": 18.675748421073123,
+            "previous_year_twh": 0.517
+          },
+          "gas": {
+            "generation_twh": 1.285,
+            "input_pj": 9.251999999999999,
+            "low_twh": 1.1395,
+            "high_twh": 1.4695,
+            "mae_twh": 0.12102764094143405,
+            "wape_pct": 14.527190830526893,
+            "previous_year_twh": 1.285
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 4.483,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.2746728587358286,
+          "coal": {
+            "generation_twh": 0.433,
+            "input_pj": 4.33,
+            "low_twh": 0.24099999999999994,
+            "high_twh": 0.48250000000000004,
+            "mae_twh": 0.09974924740010947,
+            "wape_pct": 18.675748421073123,
+            "previous_year_twh": 0.433
+          },
+          "gas": {
+            "generation_twh": 1.032,
+            "input_pj": 7.430400000000001,
+            "low_twh": 0.8865000000000001,
+            "high_twh": 1.2165,
+            "mae_twh": 0.12102764094143405,
+            "wape_pct": 14.527190830526893,
+            "previous_year_twh": 1.032
+          }
+        }
+      ],
+      "next_month_supply": {
+        "comparison_months": [
+          "2026-01",
+          "2025-01",
+          "2024-01"
+        ],
+        "limits_twh": {
+          "coal": 0.6610000000000001,
+          "gas": 1.308
+        },
+        "extended": {
+          "comparison_months": [
+            "2026-01",
+            "2025-01",
+            "2024-01",
+            "2023-01",
+            "2022-01"
+          ],
+          "limits_twh": {
+            "coal": 0.84,
+            "gas": 1.308
+          }
+        }
+      },
+      "transition": {
+        "months": [
+          {
+            "period": "2026-12",
+            "twh": {
+              "coal": 0.552,
+              "gas": 1.133,
+              "renewables": 2.1204922907488983,
+              "nuclear": 0.9764841409691629,
+              "other": 0.0010235682819383649
+            }
+          },
+          {
+            "period": "2027-01",
+            "twh": {
+              "coal": 0.517,
+              "gas": 1.285,
+              "renewables": 1.9791964625545724,
+              "nuclear": 0.9388035374454269,
+              "other": 0.0
+            }
+          },
+          {
+            "period": "2027-02",
+            "twh": {
+              "coal": 0.433,
+              "gas": 1.032,
+              "renewables": 2.1218551544641846,
+              "nuclear": 0.8958033269209007,
+              "other": 0.0003415186149146779
+            }
+          }
+        ],
+        "history_through": "2026-11",
+        "switches": {
+          "coal": {
+            "samples": 43,
+            "weights": {
+              "coal": 0.0,
+              "gas": 0.9516314856447381,
+              "renewables": 4.223167452270832,
+              "nuclear": 0.5417660560131105,
+              "other": 0.005014041457467054
+            }
+          },
+          "gas": {
+            "samples": 27,
+            "weights": {
+              "coal": 0.2724571195316009,
+              "gas": 0.0,
+              "renewables": 2.426250017704839,
+              "nuclear": 0.42977889990947094,
+              "other": 0.001340466945436397
+            }
+          },
+          "renewables": {
+            "samples": 19,
+            "weights": {
+              "coal": 0.8464644863953553,
+              "gas": 1.8759882369603165,
+              "renewables": 0.0,
+              "nuclear": 0.9301996964483495,
+              "other": 0.001817604875545409
+            }
+          },
+          "nuclear": {
+            "samples": 33,
+            "weights": {
+              "coal": 0.24312750863167784,
+              "gas": 1.006624388468627,
+              "renewables": 3.95778926392169,
+              "nuclear": 0.0,
+              "other": 0.0021269681817865566
+            }
+          }
+        },
+        "policies": []
+      }
+    },
+    "LUX": {
+      "label": "룩셈부르크",
+      "forecast_fuels": [
+        "gas"
+      ],
+      "latest": {
+        "period": "2026-11",
+        "total": 0.121,
+        "gas": 0.005
+      },
+      "history_from": "2018-01",
+      "history_months": 107,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 0.124,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.6834115765175661,
+          "gas": {
+            "generation_twh": 0.008,
+            "input_pj": 0.057600000000000005,
+            "low_twh": 0.006,
+            "high_twh": 0.008,
+            "mae_twh": 0.0013221811713191023,
+            "wape_pct": 27.673559399702143,
+            "previous_year_twh": 0.008
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 0.10299999999999998,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.6834115765175661,
+          "gas": {
+            "generation_twh": 0.007,
+            "input_pj": 0.0504,
+            "low_twh": 0.004999999999999999,
+            "high_twh": 0.007,
+            "mae_twh": 0.0013221811713191023,
+            "wape_pct": 27.673559399702143,
+            "previous_year_twh": 0.007
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 0.123,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.6834115765175661,
+          "gas": {
+            "generation_twh": 0.006,
+            "input_pj": 0.0432,
+            "low_twh": 0.004,
+            "high_twh": 0.006,
+            "mae_twh": 0.0013221811713191023,
+            "wape_pct": 27.673559399702143,
+            "previous_year_twh": 0.006
+          }
+        }
+      ]
+    },
+    "LTU": {
+      "label": "리투아니아",
+      "forecast_fuels": [
+        "gas"
+      ],
+      "latest": {
+        "period": "2026-11",
+        "total": 0.838,
+        "gas": 0.052
+      },
+      "history_from": "2015-01",
+      "history_months": 143,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 0.6746666666666666,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "gas": {
+            "generation_twh": 0.10166666666666666,
+            "input_pj": 0.732,
+            "low_twh": 0.053166666666666654,
+            "high_twh": 0.22966666666666666,
+            "mae_twh": 0.053356889374292026,
+            "wape_pct": 63.900466316517395,
+            "previous_year_twh": 0.057
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 0.793,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "gas": {
+            "generation_twh": 0.18333333333333335,
+            "input_pj": 1.32,
+            "low_twh": 0.13483333333333336,
+            "high_twh": 0.31133333333333335,
+            "mae_twh": 0.053356889374292026,
+            "wape_pct": 63.900466316517395,
+            "previous_year_twh": 0.199
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 0.6442183908045978,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "gas": {
+            "generation_twh": 0.1532123697249274,
+            "input_pj": 1.1031290620194774,
+            "low_twh": 0.10471236972492741,
+            "high_twh": 0.2812123697249274,
+            "mae_twh": 0.053356889374292026,
+            "wape_pct": 63.900466316517395,
+            "previous_year_twh": 0.171
+          }
+        }
+      ]
+    },
+    "MLT": {
+      "label": "몰타",
+      "forecast_fuels": [
+        "coal",
+        "gas"
+      ],
+      "latest": {
+        "period": "2026-09",
+        "total": 0.222,
+        "coal": 0.0,
+        "gas": 0.182
+      },
+      "history_from": "2017-01",
+      "history_months": 117,
+      "train_through": "2026-09",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 0.156,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 0.0,
+            "input_pj": 0.0,
+            "low_twh": 0.0,
+            "high_twh": 0.0,
+            "mae_twh": 0.0,
+            "wape_pct": null,
+            "previous_year_twh": 0.0
+          },
+          "gas": {
+            "generation_twh": 0.14,
+            "input_pj": 1.0080000000000002,
+            "low_twh": 0.11766666666666671,
+            "high_twh": 0.14883064441674745,
+            "mae_twh": 0.012270229211563868,
+            "wape_pct": 8.062205723969688,
+            "previous_year_twh": 0.153
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 0.168,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 0.0,
+            "input_pj": 0.0,
+            "low_twh": 0.0,
+            "high_twh": 0.0,
+            "mae_twh": 0.0,
+            "wape_pct": null,
+            "previous_year_twh": 0.0
+          },
+          "gas": {
+            "generation_twh": 0.1436666666666667,
+            "input_pj": 1.0344000000000002,
+            "low_twh": 0.12133333333333339,
+            "high_twh": 0.15249731108341413,
+            "mae_twh": 0.012270229211563868,
+            "wape_pct": 8.062205723969688,
+            "previous_year_twh": 0.15
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 0.16508045977011496,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 0.0,
+            "input_pj": 0.0,
+            "low_twh": 0.0,
+            "high_twh": 0.0,
+            "mae_twh": 0.0,
+            "wape_pct": null,
+            "previous_year_twh": 0.0
+          },
+          "gas": {
+            "generation_twh": 0.14267432950191575,
+            "input_pj": 1.0272551724137935,
+            "low_twh": 0.12034099616858245,
+            "high_twh": 0.1515049739186632,
+            "mae_twh": 0.012270229211563868,
+            "wape_pct": 8.062205723969688,
+            "previous_year_twh": 0.152
+          }
+        }
+      ],
+      "next_month_supply": {
+        "comparison_months": [
+          "2026-01",
+          "2025-01",
+          "2024-01"
+        ],
+        "limits_twh": {
+          "coal": 0.0,
+          "gas": 0.15
+        },
+        "extended": {
+          "comparison_months": [
+            "2026-01",
+            "2025-01",
+            "2024-01",
+            "2023-01",
+            "2022-01"
+          ],
+          "limits_twh": {
+            "coal": 0.0,
+            "gas": 0.17800000000000002
+          }
+        }
+      },
+      "transition": {
+        "months": [
+          {
+            "period": "2026-12",
+            "twh": {
+              "coal": 0.0,
+              "gas": 0.14,
+              "renewables": 0.01533333333333331,
+              "nuclear": 0.0,
+              "other": 0.0006666666666666754
+            }
+          },
+          {
+            "period": "2027-01",
+            "twh": {
+              "coal": 0.0,
+              "gas": 0.1436666666666667,
+              "renewables": 0.01833333333333331,
+              "nuclear": 0.0,
+              "other": 0.006000000000000007
+            }
+          },
+          {
+            "period": "2027-02",
+            "twh": {
+              "coal": 0.0,
+              "gas": 0.14267432950191575,
+              "renewables": 0.022406130268199202,
+              "nuclear": 0.0,
+              "other": 9.14551533695051e-18
+            }
+          }
+        ],
+        "history_through": "2026-09",
+        "switches": {
+          "gas": {
+            "samples": 14,
+            "weights": {
+              "coal": 0.0,
+              "gas": 0.0,
+              "renewables": 0.2523490866677648,
+              "nuclear": 0.0,
+              "other": 0.024961253633261685
+            }
+          }
+        },
+        "policies": [
+          {
+            "label": "현재 가동 중인 상업 원전 없음",
+            "kind": "설비 상태",
+            "fuel": "nuclear",
+            "before_year": 2028,
+            "url": "https://energy.ec.europa.eu/news/5-things-you-should-know-about-nuclear-energy-2026-05-19_en"
+          }
+        ]
+      }
+    },
+    "BEL": {
+      "label": "벨기에",
+      "forecast_fuels": [
+        "gas"
+      ],
+      "latest": {
+        "period": "2026-11",
+        "total": 6.221,
+        "gas": 2.6460000000000004
+      },
+      "history_from": "2015-01",
+      "history_months": 143,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 5.127593945218645,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.13468189048483936,
+          "gas": {
+            "generation_twh": 1.9054709379699446,
+            "input_pj": 13.719390753383601,
+            "low_twh": 1.2897464748141854,
+            "high_twh": 2.6596756404850805,
+            "mae_twh": 0.40056940276753794,
+            "wape_pct": 28.842727562916505,
+            "previous_year_twh": 1.816
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 5.657678039404133,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.09124612446622393,
+          "gas": {
+            "generation_twh": 2.7336132041343126,
+            "input_pj": 19.68201506976705,
+            "low_twh": 2.1317591981703496,
+            "high_twh": 3.4667211301732452,
+            "mae_twh": 0.4206765040306515,
+            "wape_pct": 30.29052572175021,
+            "previous_year_twh": 2.736
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 4.544932404292808,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.06981252945481287,
+          "gas": {
+            "generation_twh": 1.4996312982978135,
+            "input_pj": 10.797345347744258,
+            "low_twh": 0.8582002428050532,
+            "high_twh": 2.2489963020810384,
+            "mae_twh": 0.43059845326350965,
+            "wape_pct": 31.004948931908608,
+            "previous_year_twh": 1.39
+          }
+        }
+      ]
+    },
+    "BGR": {
+      "label": "불가리아",
+      "forecast_fuels": [
+        "coal",
+        "gas"
+      ],
+      "latest": {
+        "period": "2026-11",
+        "total": 3.352,
+        "coal": 1.244,
+        "gas": 0.203
+      },
+      "history_from": "2016-12",
+      "history_months": 120,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 3.363,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.4327294434964408,
+          "coal": {
+            "generation_twh": 1.085,
+            "input_pj": 10.850000000000001,
+            "low_twh": 0.43599999999999983,
+            "high_twh": 1.38,
+            "mae_twh": 0.27459859058565955,
+            "wape_pct": 33.73792451139464,
+            "previous_year_twh": 1.085
+          },
+          "gas": {
+            "generation_twh": 0.22200000000000003,
+            "input_pj": 1.5984000000000003,
+            "low_twh": 0.1856724137931035,
+            "high_twh": 0.24350000000000005,
+            "mae_twh": 0.019225540503557743,
+            "wape_pct": 11.548797899684276,
+            "previous_year_twh": 0.222
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 3.768,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.4327294434964408,
+          "coal": {
+            "generation_twh": 1.301,
+            "input_pj": 13.010000000000002,
+            "low_twh": 0.6519999999999998,
+            "high_twh": 1.5959999999999999,
+            "mae_twh": 0.27459859058565955,
+            "wape_pct": 33.73792451139464,
+            "previous_year_twh": 1.301
+          },
+          "gas": {
+            "generation_twh": 0.237,
+            "input_pj": 1.7064,
+            "low_twh": 0.20067241379310347,
+            "high_twh": 0.2585,
+            "mae_twh": 0.019225540503557743,
+            "wape_pct": 11.548797899684276,
+            "previous_year_twh": 0.237
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 3.245,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.4327294434964408,
+          "coal": {
+            "generation_twh": 0.789,
+            "input_pj": 7.890000000000001,
+            "low_twh": 0.1399999999999999,
+            "high_twh": 1.0839999999999999,
+            "mae_twh": 0.27459859058565955,
+            "wape_pct": 33.73792451139464,
+            "previous_year_twh": 0.789
+          },
+          "gas": {
+            "generation_twh": 0.21599999999999997,
+            "input_pj": 1.5552,
+            "low_twh": 0.17967241379310345,
+            "high_twh": 0.2375,
+            "mae_twh": 0.019225540503557743,
+            "wape_pct": 11.548797899684276,
+            "previous_year_twh": 0.21599999999999997
+          }
+        }
+      ],
+      "next_month_supply": {
+        "comparison_months": [
+          "2026-01",
+          "2025-01",
+          "2024-01"
+        ],
+        "limits_twh": {
+          "coal": 1.504,
+          "gas": 0.267
+        },
+        "extended": {
+          "comparison_months": [
+            "2026-01",
+            "2025-01",
+            "2024-01",
+            "2023-01",
+            "2022-01"
+          ],
+          "limits_twh": {
+            "coal": 2.384,
+            "gas": 0.42
+          }
+        }
+      },
+      "transition": {
+        "months": [
+          {
+            "period": "2026-12",
+            "twh": {
+              "coal": 1.085,
+              "gas": 0.22200000000000003,
+              "renewables": 0.6066444226365719,
+              "nuclear": 1.4473379129865882,
+              "other": 0.0020176643768398173
+            }
+          },
+          {
+            "period": "2027-01",
+            "twh": {
+              "coal": 1.301,
+              "gas": 0.237,
+              "renewables": 0.715309023485785,
+              "nuclear": 1.5133127317676143,
+              "other": 0.0013782447466002838
+            }
+          },
+          {
+            "period": "2027-02",
+            "twh": {
+              "coal": 0.789,
+              "gas": 0.21599999999999997,
+              "renewables": 0.8061895066562256,
+              "nuclear": 1.4317055599060298,
+              "other": 0.002104933437744794
+            }
+          }
+        ],
+        "history_through": "2026-11",
+        "switches": {
+          "coal": {
+            "samples": 33,
+            "weights": {
+              "coal": 0.0,
+              "gas": 0.413785713773093,
+              "renewables": 5.73564208675481,
+              "nuclear": 4.404559498422885,
+              "other": 0.01193752275693776
+            }
+          },
+          "gas": {
+            "samples": 26,
+            "weights": {
+              "coal": 0.460186621144561,
+              "gas": 0.0,
+              "renewables": 0.2580844876092544,
+              "nuclear": 0.2935416334755127,
+              "other": 0.0024440334756126517
+            }
+          },
+          "renewables": {
+            "samples": 18,
+            "weights": {
+              "coal": 1.8422717880223771,
+              "gas": 0.04498810699249886,
+              "renewables": 0.0,
+              "nuclear": 0.46459781778955134,
+              "other": 0.004770404091004609
+            }
+          },
+          "nuclear": {
+            "samples": 29,
+            "weights": {
+              "coal": 3.431664033255,
+              "gas": 0.13778123405862447,
+              "renewables": 2.4149333715904646,
+              "nuclear": 0.0,
+              "other": 0.012830299782920392
+            }
+          }
+        },
+        "policies": []
+      }
+    },
+    "SWE": {
+      "label": "스웨덴",
+      "forecast_fuels": [
+        "gas"
+      ],
+      "latest": {
+        "period": "2026-11",
+        "total": 14.028,
+        "gas": 0.002
+      },
+      "history_from": "2021-12",
+      "history_months": 60,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 15.987718783011582,
+          "method": "recent_trend",
+          "backtest_months": 35,
+          "relative_improvement": 0.42122774735905044,
+          "gas": {
+            "generation_twh": 0.0037473451704822525,
+            "input_pj": 0.026980885227472218,
+            "low_twh": 0.0029168984222318387,
+            "high_twh": 0.00623064032711112,
+            "mae_twh": 0.0009540568877710755,
+            "wape_pct": 52.174986049980696,
+            "previous_year_twh": 0.001
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 17.254478579150575,
+          "method": "recent_trend",
+          "backtest_months": 34,
+          "relative_improvement": 0.4200406810025318,
+          "gas": {
+            "generation_twh": 0.003966933391404421,
+            "input_pj": 0.02856192041811183,
+            "low_twh": 0.0032543176485011066,
+            "high_twh": 0.006654092460288518,
+            "mae_twh": 0.0009670740877753789,
+            "wape_pct": 52.191299975179184,
+            "previous_year_twh": 0.001
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 15.239178903474901,
+          "method": "recent_trend",
+          "backtest_months": 33,
+          "relative_improvement": 0.40474923710095845,
+          "gas": {
+            "generation_twh": 0.003617588494482789,
+            "input_pj": 0.02604663716027608,
+            "low_twh": 0.002961694911545932,
+            "high_twh": 0.006525434213171137,
+            "mae_twh": 0.0010039681950686882,
+            "wape_pct": 52.588810217883676,
+            "previous_year_twh": 0.001
+          }
+        }
+      ]
+    },
+    "ESP": {
+      "label": "스페인",
+      "forecast_fuels": [
+        "coal",
+        "gas"
+      ],
+      "latest": {
+        "period": "2026-11",
+        "total": 21.394,
+        "coal": 0.057,
+        "gas": 4.94
+      },
+      "history_from": "2015-01",
+      "history_months": 143,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 21.930270979220545,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.46973158270786863,
+          "coal": {
+            "generation_twh": 0.0,
+            "input_pj": 0.0,
+            "low_twh": 0.0,
+            "high_twh": 0.2013124675237541,
+            "mae_twh": 0.11460961755086015,
+            "wape_pct": 84.75649613457202,
+            "previous_year_twh": 0.046
+          },
+          "gas": {
+            "generation_twh": 5.709700925585599,
+            "input_pj": 41.10984666421631,
+            "low_twh": 4.6447667790720955,
+            "high_twh": 8.078807444975002,
+            "mae_twh": 1.079422873833619,
+            "wape_pct": 26.550076835524443,
+            "previous_year_twh": 5.572
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 24.162836322914085,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.4332495955932122,
+          "coal": {
+            "generation_twh": 0.0,
+            "input_pj": 0.0,
+            "low_twh": 0.0,
+            "high_twh": 0.2053880773241583,
+            "mae_twh": 0.12347160209570235,
+            "wape_pct": 91.31014123757777,
+            "previous_year_twh": 0.02
+          },
+          "gas": {
+            "generation_twh": 4.748512077539874,
+            "input_pj": 34.18928695828709,
+            "low_twh": 3.7500912846465417,
+            "high_twh": 7.235467976522787,
+            "mae_twh": 1.1243131710690448,
+            "wape_pct": 27.65422319897624,
+            "previous_year_twh": 4.649
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 20.69651210593232,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.3984030483657611,
+          "coal": {
+            "generation_twh": 0.0,
+            "input_pj": 0.0,
+            "low_twh": 0.0,
+            "high_twh": 0.21170633844757847,
+            "mae_twh": 0.13221290861801546,
+            "wape_pct": 97.77454211685615,
+            "previous_year_twh": 0.0
+          },
+          "gas": {
+            "generation_twh": 2.911102539608345,
+            "input_pj": 20.959938285180087,
+            "low_twh": 1.9484271566944298,
+            "high_twh": 5.399429781315413,
+            "mae_twh": 1.1588750037465303,
+            "wape_pct": 28.504324985225058,
+            "previous_year_twh": 2.8650000000000007
+          }
+        }
+      ],
+      "next_month_supply": {
+        "comparison_months": [
+          "2026-01",
+          "2025-01",
+          "2024-01"
+        ],
+        "limits_twh": {
+          "coal": 0.298,
+          "gas": 4.649
+        },
+        "extended": {
+          "comparison_months": [
+            "2026-01",
+            "2025-01",
+            "2024-01",
+            "2023-01",
+            "2022-01"
+          ],
+          "limits_twh": {
+            "coal": 0.73,
+            "gas": 7.195
+          }
+        }
+      },
+      "transition": {
+        "months": [
+          {
+            "period": "2026-12",
+            "twh": {
+              "coal": 0.0,
+              "gas": 5.709700925585599,
+              "renewables": 11.219896997377875,
+              "nuclear": 4.802081733927244,
+              "other": 0.19859132232982485
+            }
+          },
+          {
+            "period": "2027-01",
+            "twh": {
+              "coal": 0.0,
+              "gas": 4.748512077539874,
+              "renewables": 13.648029220877971,
+              "nuclear": 5.5759304999959936,
+              "other": 0.1903645245002467
+            }
+          },
+          {
+            "period": "2027-02",
+            "twh": {
+              "coal": 0.0,
+              "gas": 2.911102539608345,
+              "renewables": 12.98732726648725,
+              "nuclear": 4.643079714054794,
+              "other": 0.15500258578193518
+            }
+          }
+        ],
+        "history_through": "2026-11",
+        "switches": {
+          "coal": {
+            "samples": 34,
+            "weights": {
+              "coal": 0.0,
+              "gas": 1.7348564848378578,
+              "renewables": 5.058310275355516,
+              "nuclear": 1.0481548807173382,
+              "other": 0.023543508412912927
+            }
+          },
+          "gas": {
+            "samples": 31,
+            "weights": {
+              "coal": 0.43888570599413057,
+              "gas": 0.0,
+              "renewables": 37.19211859642704,
+              "nuclear": 6.05223966753073,
+              "other": 0.09199135323647613
+            }
+          },
+          "renewables": {
+            "samples": 26,
+            "weights": {
+              "coal": 2.332169315390648,
+              "gas": 21.886294432535774,
+              "renewables": 0.0,
+              "nuclear": 4.466432334328914,
+              "other": 0.13884225729865923
+            }
+          },
+          "nuclear": {
+            "samples": 34,
+            "weights": {
+              "coal": 0.9781522147484975,
+              "gas": 10.321560664219241,
+              "renewables": 6.147722396401426,
+              "nuclear": 0.0,
+              "other": 0.02794839883698966
+            }
+          },
+          "other": {
+            "samples": 24,
+            "weights": {
+              "coal": 0.09987313294527883,
+              "gas": 0.9056916916101563,
+              "renewables": 1.1201242205237458,
+              "nuclear": 0.17180073523118658,
+              "other": 0.0
+            }
+          }
+        },
+        "policies": [
+          {
+            "label": "PNIEC · 2030년 총발전량의 재생에너지 비중 81%",
+            "kind": "정부 목표",
+            "url": "https://www.miteco.gob.es/es/prensa/ultimas-noticias/2024/septiembre/el-gobierno-aprueba-la-actualizacion-del-plan-nacional-integrado.html"
+          }
+        ]
+      }
+    },
+    "SVK": {
+      "label": "슬로바키아",
+      "forecast_fuels": [
+        "coal",
+        "gas"
+      ],
+      "latest": {
+        "period": "2026-11",
+        "total": 2.4250000000000003,
+        "coal": 0.008,
+        "gas": 0.331
+      },
+      "history_from": "2015-01",
+      "history_months": 143,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 2.775602788203754,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.7576624359985433,
+          "coal": {
+            "generation_twh": 0.0092772195166596,
+            "input_pj": 0.09277219516659602,
+            "low_twh": 0.0,
+            "high_twh": 0.0212772195166596,
+            "mae_twh": 0.01222533865439979,
+            "wape_pct": 100.02549808145282,
+            "previous_year_twh": 0.011
+          },
+          "gas": {
+            "generation_twh": 0.3737656988914365,
+            "input_pj": 2.691113032018343,
+            "low_twh": 0.3056296760049144,
+            "high_twh": 0.44638250262239276,
+            "mae_twh": 0.04885931014051174,
+            "wape_pct": 21.57673166165877,
+            "previous_year_twh": 0.347
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 2.8109543521000897,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.7454618791189811,
+          "coal": {
+            "generation_twh": 0.012284004030791572,
+            "input_pj": 0.12284004030791573,
+            "low_twh": 0.0,
+            "high_twh": 0.024284004030791572,
+            "mae_twh": 0.012942840415043922,
+            "wape_pct": 105.89596703217754,
+            "previous_year_twh": 0.014
+          },
+          "gas": {
+            "generation_twh": 0.43466488887738874,
+            "input_pj": 3.129587199917199,
+            "low_twh": 0.36735825697097035,
+            "high_twh": 0.516520648989833,
+            "mae_twh": 0.049429115794226465,
+            "wape_pct": 21.828363206478816,
+            "previous_year_twh": 0.4069999999999999
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 2.6281362645218946,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.7436726010288965,
+          "coal": {
+            "generation_twh": 0.007354531064934941,
+            "input_pj": 0.07354531064934941,
+            "low_twh": 0.0,
+            "high_twh": 0.01735453106493494,
+            "mae_twh": 0.01314150274832865,
+            "wape_pct": 107.52138612268898,
+            "previous_year_twh": 0.009
+          },
+          "gas": {
+            "generation_twh": 0.3553580730835732,
+            "input_pj": 2.558578126201727,
+            "low_twh": 0.2904420056102742,
+            "high_twh": 0.4491708904764743,
+            "mae_twh": 0.04778155193443377,
+            "wape_pct": 21.100783484293622,
+            "previous_year_twh": 0.33
+          }
+        }
+      ],
+      "next_month_supply": {
+        "comparison_months": [
+          "2026-01",
+          "2025-01",
+          "2024-01"
+        ],
+        "limits_twh": {
+          "coal": 0.069,
+          "gas": 0.4069999999999999
+        },
+        "extended": {
+          "comparison_months": [
+            "2026-01",
+            "2025-01",
+            "2024-01",
+            "2023-01",
+            "2022-01"
+          ],
+          "limits_twh": {
+            "coal": 0.152,
+            "gas": 0.4069999999999999
+          }
+        }
+      },
+      "transition": {
+        "months": [
+          {
+            "period": "2026-12",
+            "twh": {
+              "coal": 0.0092772195166596,
+              "gas": 0.3737656988914365,
+              "renewables": 0.500342734688861,
+              "nuclear": 1.7683569806671637,
+              "other": 0.12386015443963343
+            }
+          },
+          {
+            "period": "2027-01",
+            "twh": {
+              "coal": 0.012284004030791572,
+              "gas": 0.43466488887738874,
+              "renewables": 0.48442734819506345,
+              "nuclear": 1.739808908894664,
+              "other": 0.13976920210218222
+            }
+          },
+          {
+            "period": "2027-02",
+            "twh": {
+              "coal": 0.007354531064934941,
+              "gas": 0.3553580730835732,
+              "renewables": 0.5004131617416901,
+              "nuclear": 1.6349226878066194,
+              "other": 0.13008781082507692
+            }
+          }
+        ],
+        "history_through": "2026-11",
+        "switches": {
+          "coal": {
+            "samples": 30,
+            "weights": {
+              "coal": 0.0,
+              "gas": 0.3049608007579974,
+              "renewables": 0.595223262328232,
+              "nuclear": 0.5001765037550694,
+              "other": 0.04316773777220164
+            }
+          },
+          "gas": {
+            "samples": 24,
+            "weights": {
+              "coal": 0.11170888774767905,
+              "gas": 0.0,
+              "renewables": 0.3619323766710694,
+              "nuclear": 1.7149058188103572,
+              "other": 0.1145583660428626
+            }
+          },
+          "renewables": {
+            "samples": 30,
+            "weights": {
+              "coal": 0.0231814090337855,
+              "gas": 0.8497877317447624,
+              "renewables": 0.0,
+              "nuclear": 2.190046713451807,
+              "other": 0.14771340459446994
+            }
+          },
+          "nuclear": {
+            "samples": 13,
+            "weights": {
+              "coal": 0.0019799793744190142,
+              "gas": 0.36990714162722266,
+              "renewables": 0.6583422532155604,
+              "nuclear": 0.0,
+              "other": 0.04386514113869326
+            }
+          },
+          "other": {
+            "samples": 26,
+            "weights": {
+              "coal": 0.00914486302812918,
+              "gas": 0.16220674758852238,
+              "renewables": 0.2789032718681508,
+              "nuclear": 0.3687650963413121,
+              "other": 0.0
+            }
+          }
+        },
+        "policies": []
+      }
+    },
+    "SVN": {
+      "label": "슬로베니아",
+      "forecast_fuels": [
+        "coal",
+        "gas"
+      ],
+      "latest": {
+        "period": "2026-11",
+        "total": 1.206,
+        "coal": 0.289,
+        "gas": 0.116
+      },
+      "history_from": "2016-01",
+      "history_months": 131,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 1.2230969581749047,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.16371523801382493,
+          "coal": {
+            "generation_twh": 0.2575060228737418,
+            "input_pj": 2.5750602287374185,
+            "low_twh": 0.0939451798598945,
+            "high_twh": 0.34186589285036884,
+            "mae_twh": 0.07788999823018834,
+            "wape_pct": 43.84737976992619,
+            "previous_year_twh": 0.319
+          },
+          "gas": {
+            "generation_twh": 0.15435800455851167,
+            "input_pj": 1.111377632821284,
+            "low_twh": 0.10900704391517431,
+            "high_twh": 0.19227659458706672,
+            "mae_twh": 0.02290409938257471,
+            "wape_pct": 33.98794632203997,
+            "previous_year_twh": 0.135
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 1.209,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.13435126003210018,
+          "coal": {
+            "generation_twh": 0.276,
+            "input_pj": 2.7600000000000007,
+            "low_twh": 0.08000000000000002,
+            "high_twh": 0.3496607142857143,
+            "mae_twh": 0.07267367952928297,
+            "wape_pct": 40.9109063808317,
+            "previous_year_twh": 0.276
+          },
+          "gas": {
+            "generation_twh": 0.155,
+            "input_pj": 1.116,
+            "low_twh": 0.136,
+            "high_twh": 0.21200000000000002,
+            "mae_twh": 0.026724685276409414,
+            "wape_pct": 39.6574060161063,
+            "previous_year_twh": 0.155
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 1.168,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.13435126003210018,
+          "coal": {
+            "generation_twh": 0.209,
+            "input_pj": 2.09,
+            "low_twh": 0.012999999999999984,
+            "high_twh": 0.28266071428571427,
+            "mae_twh": 0.07267367952928297,
+            "wape_pct": 40.9109063808317,
+            "previous_year_twh": 0.209
+          },
+          "gas": {
+            "generation_twh": 0.117,
+            "input_pj": 0.8424,
+            "low_twh": 0.098,
+            "high_twh": 0.17400000000000002,
+            "mae_twh": 0.026724685276409414,
+            "wape_pct": 39.6574060161063,
+            "previous_year_twh": 0.117
+          }
+        }
+      ],
+      "next_month_supply": {
+        "comparison_months": [
+          "2026-01",
+          "2025-01",
+          "2024-01"
+        ],
+        "limits_twh": {
+          "coal": 0.325,
+          "gas": 0.155
+        },
+        "extended": {
+          "comparison_months": [
+            "2026-01",
+            "2025-01",
+            "2024-01",
+            "2023-01",
+            "2022-01"
+          ],
+          "limits_twh": {
+            "coal": 0.35100000000000003,
+            "gas": 0.155
+          }
+        }
+      },
+      "transition": {
+        "months": [
+          {
+            "period": "2026-12",
+            "twh": {
+              "coal": 0.2575060228737418,
+              "gas": 0.15435800455851167,
+              "renewables": 0.3265882668390468,
+              "nuclear": 0.48187174465685767,
+              "other": 0.0027729192467467285
+            }
+          },
+          {
+            "period": "2027-01",
+            "twh": {
+              "coal": 0.276,
+              "gas": 0.155,
+              "renewables": 0.3149678395762392,
+              "nuclear": 0.4600885357548241,
+              "other": 0.0029436246689367516
+            }
+          },
+          {
+            "period": "2027-02",
+            "twh": {
+              "coal": 0.209,
+              "gas": 0.117,
+              "renewables": 0.3599466135458167,
+              "nuclear": 0.47970517928286854,
+              "other": 0.002348207171314706
+            }
+          }
+        ],
+        "history_through": "2026-11",
+        "switches": {
+          "coal": {
+            "samples": 33,
+            "weights": {
+              "coal": 0.0,
+              "gas": 0.43302396147801897,
+              "renewables": 1.393255153868723,
+              "nuclear": 1.6218485854247997,
+              "other": 0.007338582675470026
+            }
+          },
+          "gas": {
+            "samples": 17,
+            "weights": {
+              "coal": 0.06348123470497755,
+              "gas": 0.0,
+              "renewables": 0.12551885708948196,
+              "nuclear": 0.13798008361142752,
+              "other": 0.0018467779535403155
+            }
+          },
+          "renewables": {
+            "samples": 26,
+            "weights": {
+              "coal": 0.9257397316124897,
+              "gas": 0.3592467167233155,
+              "renewables": 0.0,
+              "nuclear": 2.2176395869633643,
+              "other": 0.011326444186299365
+            }
+          },
+          "nuclear": {
+            "samples": 19,
+            "weights": {
+              "coal": 0.5106582010944694,
+              "gas": 0.12307761738461197,
+              "renewables": 1.6890129261260423,
+              "nuclear": 0.0,
+              "other": 0.0035133752602564696
+            }
+          }
+        },
+        "policies": []
+      }
+    },
+    "IRL": {
+      "label": "아일랜드",
+      "forecast_fuels": [
+        "gas"
+      ],
+      "latest": {
+        "period": "2026-10",
+        "total": 2.679,
+        "gas": 1.184
+      },
+      "history_from": "2010-01",
+      "history_months": 202,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 2.718,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "gas": {
+            "generation_twh": 1.0983333333333334,
+            "input_pj": 7.908,
+            "low_twh": 0.8213333333333332,
+            "high_twh": 1.2486666666666668,
+            "mae_twh": 0.13133952729632592,
+            "wape_pct": 11.4172433358311,
+            "previous_year_twh": 1.213
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 2.8466666666666667,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "gas": {
+            "generation_twh": 1.4203333333333334,
+            "input_pj": 10.226400000000002,
+            "low_twh": 1.1433333333333333,
+            "high_twh": 1.5706666666666669,
+            "mae_twh": 0.13133952729632592,
+            "wape_pct": 11.4172433358311,
+            "previous_year_twh": 1.489
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 2.5102758620689656,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "gas": {
+            "generation_twh": 0.9725382787141286,
+            "input_pj": 7.002275606741726,
+            "low_twh": 0.6955382787141284,
+            "high_twh": 1.122871612047462,
+            "mae_twh": 0.13133952729632592,
+            "wape_pct": 11.4172433358311,
+            "previous_year_twh": 1.084
+          }
+        }
+      ]
+    },
+    "EST": {
+      "label": "에스토니아",
+      "forecast_fuels": [
+        "gas"
+      ],
+      "latest": {
+        "period": "2026-11",
+        "total": 0.577,
+        "gas": 0.004
+      },
+      "history_from": "2015-01",
+      "history_months": 143,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 0.438,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "gas": {
+            "generation_twh": 0.0036666666666666666,
+            "input_pj": 0.0264,
+            "low_twh": 0.0021666666666666666,
+            "high_twh": 0.004682047369172557,
+            "mae_twh": 0.0008048040625580344,
+            "wape_pct": 27.85860216547042,
+            "previous_year_twh": 0.002
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 0.49633333333333335,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "gas": {
+            "generation_twh": 0.004333333333333335,
+            "input_pj": 0.031200000000000012,
+            "low_twh": 0.0028333333333333353,
+            "high_twh": 0.005348714035839225,
+            "mae_twh": 0.0008048040625580344,
+            "wape_pct": 27.85860216547042,
+            "previous_year_twh": 0.005
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 0.45059770114942527,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "gas": {
+            "generation_twh": 0.003631190265673024,
+            "input_pj": 0.02614456991284577,
+            "low_twh": 0.002131190265673024,
+            "high_twh": 0.004646570968178914,
+            "mae_twh": 0.0008048040625580344,
+            "wape_pct": 27.85860216547042,
+            "previous_year_twh": 0.004
+          }
+        }
+      ]
+    },
+    "AUT": {
+      "label": "오스트리아",
+      "forecast_fuels": [
+        "coal",
+        "gas"
+      ],
+      "latest": {
+        "period": "2026-11",
+        "total": 4.397,
+        "coal": 0.0,
+        "gas": 1.29
+      },
+      "history_from": "2015-01",
+      "history_months": 143,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 5.461333333333333,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 0.0,
+            "input_pj": 0.0,
+            "low_twh": 0.0,
+            "high_twh": 0.0,
+            "mae_twh": 0.0,
+            "wape_pct": null,
+            "previous_year_twh": 0.0
+          },
+          "gas": {
+            "generation_twh": 1.2023333333333333,
+            "input_pj": 8.6568,
+            "low_twh": 0.7856666666666664,
+            "high_twh": 1.5091666666666665,
+            "mae_twh": 0.21756448987445953,
+            "wape_pct": 36.915311474197765,
+            "previous_year_twh": 1.169
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 5.9833333333333325,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 0.0,
+            "input_pj": 0.0,
+            "low_twh": 0.0,
+            "high_twh": 0.0,
+            "mae_twh": 0.0,
+            "wape_pct": null,
+            "previous_year_twh": 0.0
+          },
+          "gas": {
+            "generation_twh": 1.484,
+            "input_pj": 10.684800000000001,
+            "low_twh": 1.067333333333333,
+            "high_twh": 1.7908333333333333,
+            "mae_twh": 0.21756448987445953,
+            "wape_pct": 36.915311474197765,
+            "previous_year_twh": 1.631
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 5.1513563218390805,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 0.0,
+            "input_pj": 0.0,
+            "low_twh": 0.0,
+            "high_twh": 0.0,
+            "mae_twh": 0.0,
+            "wape_pct": null,
+            "previous_year_twh": 0.0
+          },
+          "gas": {
+            "generation_twh": 1.1020740570891026,
+            "input_pj": 7.934933211041539,
+            "low_twh": 0.6854073904224357,
+            "high_twh": 1.4089073904224358,
+            "mae_twh": 0.21756448987445953,
+            "wape_pct": 36.915311474197765,
+            "previous_year_twh": 1.296
+          }
+        }
+      ],
+      "next_month_supply": {
+        "comparison_months": [
+          "2026-01",
+          "2025-01",
+          "2024-01"
+        ],
+        "limits_twh": {
+          "coal": 0.0,
+          "gas": 1.631
+        },
+        "extended": {
+          "comparison_months": [
+            "2026-01",
+            "2025-01",
+            "2024-01",
+            "2023-01",
+            "2022-01"
+          ],
+          "limits_twh": {
+            "coal": 0.0,
+            "gas": 1.631
+          }
+        }
+      },
+      "transition": {
+        "months": [
+          {
+            "period": "2026-12",
+            "twh": {
+              "coal": 0.0,
+              "gas": 1.2023333333333333,
+              "renewables": 4.168666666666667,
+              "nuclear": 0.0,
+              "other": 0.09033333333333331
+            }
+          },
+          {
+            "period": "2027-01",
+            "twh": {
+              "coal": 0.0,
+              "gas": 1.484,
+              "renewables": 4.408333333333332,
+              "nuclear": 0.0,
+              "other": 0.09100000000000016
+            }
+          },
+          {
+            "period": "2027-02",
+            "twh": {
+              "coal": 0.0,
+              "gas": 1.1020740570891026,
+              "renewables": 3.967268983155481,
+              "nuclear": 0.0,
+              "other": 0.08201328159449735
+            }
+          }
+        ],
+        "history_through": "2026-11",
+        "switches": {
+          "gas": {
+            "samples": 30,
+            "weights": {
+              "coal": 0.0,
+              "gas": 0.0,
+              "renewables": 8.626382349017486,
+              "nuclear": 0.0,
+              "other": 0.06906969148978014
+            }
+          },
+          "renewables": {
+            "samples": 27,
+            "weights": {
+              "coal": 0.0,
+              "gas": 6.745843175220094,
+              "renewables": 0.0,
+              "nuclear": 0.0,
+              "other": 0.1883362394203181
+            }
+          }
+        },
+        "policies": [
+          {
+            "label": "현재 가동 중인 상업 원전 없음",
+            "kind": "설비 상태",
+            "fuel": "nuclear",
+            "before_year": 2028,
+            "url": "https://energy.ec.europa.eu/news/5-things-you-should-know-about-nuclear-energy-2026-05-19_en"
+          }
+        ]
+      }
+    },
+    "ITA": {
+      "label": "이탈리아",
+      "forecast_fuels": [
+        "coal",
+        "gas"
+      ],
+      "latest": {
+        "period": "2026-11",
+        "total": 22.154,
+        "coal": 0.207,
+        "gas": 13.494
+      },
+      "history_from": "2016-01",
+      "history_months": 131,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 22.90198972680922,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.595381519309307,
+          "coal": {
+            "generation_twh": 0.20056234497248798,
+            "input_pj": 2.00562344972488,
+            "low_twh": 0.0,
+            "high_twh": 0.469562344972488,
+            "mae_twh": 0.2668363250532179,
+            "wape_pct": 101.11692317806151,
+            "previous_year_twh": 0.242
+          },
+          "gas": {
+            "generation_twh": 15.298701064098722,
+            "input_pj": 110.1506476615108,
+            "low_twh": 13.914690109513092,
+            "high_twh": 18.09511779413325,
+            "mae_twh": 1.449745664265274,
+            "wape_pct": 14.803897317117057,
+            "previous_year_twh": 13.79
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 24.967642797351804,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.5630076687643488,
+          "coal": {
+            "generation_twh": 0.11518198185525085,
+            "input_pj": 1.1518198185525084,
+            "low_twh": 0.0,
+            "high_twh": 0.3911819818552509,
+            "mae_twh": 0.2905927343272835,
+            "wape_pct": 110.11935195560213,
+            "previous_year_twh": 0.166
+          },
+          "gas": {
+            "generation_twh": 16.277929274928294,
+            "input_pj": 117.20109077948372,
+            "low_twh": 14.91183787095585,
+            "high_twh": 19.076834483580367,
+            "mae_twh": 1.4764305551361254,
+            "wape_pct": 15.076386757236044,
+            "previous_year_twh": 14.654999999999998
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 21.713155087131877,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.5455695726898537,
+          "coal": {
+            "generation_twh": 0.17699591832872547,
+            "input_pj": 1.7699591832872548,
+            "low_twh": 0.0,
+            "high_twh": 0.4529959183287255,
+            "mae_twh": 0.3026799808297467,
+            "wape_pct": 114.69978220916714,
+            "previous_year_twh": 0.217
+          },
+          "gas": {
+            "generation_twh": 11.702575550515881,
+            "input_pj": 84.25854396371435,
+            "low_twh": 10.466692390629941,
+            "high_twh": 14.690830392286776,
+            "mae_twh": 1.5171187023443982,
+            "wape_pct": 15.491868705650964,
+            "previous_year_twh": 10.425
+          }
+        }
+      ],
+      "next_month_supply": {
+        "comparison_months": [
+          "2026-01",
+          "2025-01",
+          "2024-01"
+        ],
+        "limits_twh": {
+          "coal": 0.365,
+          "gas": 14.654999999999998
+        },
+        "extended": {
+          "comparison_months": [
+            "2026-01",
+            "2025-01",
+            "2024-01",
+            "2023-01",
+            "2022-01"
+          ],
+          "limits_twh": {
+            "coal": 2.309,
+            "gas": 14.654999999999998
+          }
+        }
+      },
+      "transition": {
+        "months": [
+          {
+            "period": "2026-12",
+            "twh": {
+              "coal": 0.20056234497248798,
+              "gas": 15.298701064098722,
+              "renewables": 6.901537432912286,
+              "nuclear": 0.0,
+              "other": 0.5011888848257213
+            }
+          },
+          {
+            "period": "2027-01",
+            "twh": {
+              "coal": 0.11518198185525085,
+              "gas": 16.277929274928294,
+              "renewables": 8.116161202313277,
+              "nuclear": 0.0,
+              "other": 0.4583703382549801
+            }
+          },
+          {
+            "period": "2027-02",
+            "twh": {
+              "coal": 0.17699591832872547,
+              "gas": 11.702575550515881,
+              "renewables": 9.345169141391432,
+              "nuclear": 0.0,
+              "other": 0.48841447689583817
+            }
+          }
+        ],
+        "history_through": "2026-11",
+        "switches": {
+          "coal": {
+            "samples": 31,
+            "weights": {
+              "coal": 0.0,
+              "gas": 2.321615236816612,
+              "renewables": 16.201570703534134,
+              "nuclear": 0.0,
+              "other": 0.49308880542811273
+            }
+          },
+          "gas": {
+            "samples": 30,
+            "weights": {
+              "coal": 3.4317516958349428,
+              "gas": 0.0,
+              "renewables": 28.52818450874176,
+              "nuclear": 0.0,
+              "other": 2.418728802849098
+            }
+          },
+          "renewables": {
+            "samples": 29,
+            "weights": {
+              "coal": 6.610170340578159,
+              "gas": 25.84734215069727,
+              "renewables": 0.0,
+              "nuclear": 0.0,
+              "other": 2.3312554693356065
+            }
+          },
+          "other": {
+            "samples": 28,
+            "weights": {
+              "coal": 0.12746668455302124,
+              "gas": 4.241871567570227,
+              "renewables": 2.533063923494936,
+              "nuclear": 0.0,
+              "other": 0.0
+            }
+          }
+        },
+        "policies": [
+          {
+            "label": "현재 가동 중인 상업 원전 없음",
+            "kind": "설비 상태",
+            "fuel": "nuclear",
+            "before_year": 2028,
+            "url": "https://energy.ec.europa.eu/news/5-things-you-should-know-about-nuclear-energy-2026-05-19_en"
+          }
+        ]
+      }
+    },
+    "CZE": {
+      "label": "체코",
+      "forecast_fuels": [
+        "coal",
+        "gas"
+      ],
+      "latest": {
+        "period": "2026-11",
+        "total": 6.822,
+        "coal": 3.225,
+        "gas": 0.729
+      },
+      "history_from": "2015-01",
+      "history_months": 143,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 6.448,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 2.522666666666667,
+            "input_pj": 25.226666666666674,
+            "low_twh": 1.7648333333333335,
+            "high_twh": 2.8563333333333336,
+            "mae_twh": 0.4212761913836046,
+            "wape_pct": 20.35314556970471,
+            "previous_year_twh": 2.37
+          },
+          "gas": {
+            "generation_twh": 0.3983333333333334,
+            "input_pj": 2.8680000000000003,
+            "low_twh": 0.20033333333333342,
+            "high_twh": 0.5231666666666667,
+            "mae_twh": 0.12417853512837138,
+            "wape_pct": 37.674256401663314,
+            "previous_year_twh": 0.486
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 7.045,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 2.9226666666666667,
+            "input_pj": 29.22666666666667,
+            "low_twh": 2.164833333333333,
+            "high_twh": 3.256333333333333,
+            "mae_twh": 0.4212761913836046,
+            "wape_pct": 20.35314556970471,
+            "previous_year_twh": 3.176
+          },
+          "gas": {
+            "generation_twh": 0.5713333333333332,
+            "input_pj": 4.1136,
+            "low_twh": 0.3733333333333333,
+            "high_twh": 0.6961666666666666,
+            "mae_twh": 0.12417853512837138,
+            "wape_pct": 37.674256401663314,
+            "previous_year_twh": 0.833
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 6.100574712643678,
+          "method": "seasonal",
+          "backtest_months": 36,
+          "relative_improvement": null,
+          "coal": {
+            "generation_twh": 2.5561140925293886,
+            "input_pj": 25.561140925293888,
+            "low_twh": 1.7982807591960552,
+            "high_twh": 2.8897807591960554,
+            "mae_twh": 0.4212761913836046,
+            "wape_pct": 20.35314556970471,
+            "previous_year_twh": 2.619
+          },
+          "gas": {
+            "generation_twh": 0.42673353576738854,
+            "input_pj": 3.0724814575251975,
+            "low_twh": 0.22873353576738858,
+            "high_twh": 0.5515668691007218,
+            "mae_twh": 0.12417853512837138,
+            "wape_pct": 37.674256401663314,
+            "previous_year_twh": 0.616
+          }
+        }
+      ],
+      "next_month_supply": {
+        "comparison_months": [
+          "2026-01",
+          "2025-01",
+          "2024-01"
+        ],
+        "limits_twh": {
+          "coal": 3.176,
+          "gas": 0.833
+        },
+        "extended": {
+          "comparison_months": [
+            "2026-01",
+            "2025-01",
+            "2024-01",
+            "2023-01",
+            "2022-01"
+          ],
+          "limits_twh": {
+            "coal": 3.3529999999999998,
+            "gas": 0.833
+          }
+        }
+      },
+      "transition": {
+        "months": [
+          {
+            "period": "2026-12",
+            "twh": {
+              "coal": 2.522666666666667,
+              "gas": 0.3983333333333334,
+              "renewables": 0.7983333333333333,
+              "nuclear": 2.6603333333333334,
+              "other": 0.06833333333333336
+            }
+          },
+          {
+            "period": "2027-01",
+            "twh": {
+              "coal": 2.9226666666666667,
+              "gas": 0.5713333333333332,
+              "renewables": 0.862,
+              "nuclear": 2.6246666666666667,
+              "other": 0.0643333333333335
+            }
+          },
+          {
+            "period": "2027-02",
+            "twh": {
+              "coal": 2.5561140925293886,
+              "gas": 0.42673353576738854,
+              "renewables": 0.8102660721641988,
+              "nuclear": 2.2448030741643064,
+              "other": 0.06265793801839564
+            }
+          }
+        ],
+        "history_through": "2026-11",
+        "switches": {
+          "coal": {
+            "samples": 31,
+            "weights": {
+              "coal": 0.0,
+              "gas": 0.5306855320297013,
+              "renewables": 2.536780558436851,
+              "nuclear": 4.591481241890265,
+              "other": 0.47208065917650616
+            }
+          },
+          "gas": {
+            "samples": 30,
+            "weights": {
+              "coal": 0.728694780587595,
+              "gas": 0.0,
+              "renewables": 0.750801683763731,
+              "nuclear": 2.188435132147387,
+              "other": 0.2768784653571814
+            }
+          },
+          "renewables": {
+            "samples": 21,
+            "weights": {
+              "coal": 1.516328639329755,
+              "gas": 0.49098764540985185,
+              "renewables": 0.0,
+              "nuclear": 0.20351073132909359,
+              "other": 0.05174251124741392
+            }
+          },
+          "nuclear": {
+            "samples": 27,
+            "weights": {
+              "coal": 3.901505083517395,
+              "gas": 1.8133247932710157,
+              "renewables": 0.6813927907993862,
+              "nuclear": 0.0,
+              "other": 0.17116044581887002
+            }
+          },
+          "other": {
+            "samples": 33,
+            "weights": {
+              "coal": 1.2828934883522145,
+              "gas": 0.4098419101863382,
+              "renewables": 0.25036425389235284,
+              "nuclear": 0.8434586504978295,
+              "other": 0.0
+            }
+          }
+        },
+        "policies": [
+          {
+            "label": "2033년 석탄 발전설비 퇴출 계획",
+            "kind": "정부 계획",
+            "url": "https://mpo.gov.cz/assets/cz/energetika/testovaci-clanky/2025/12/Czechia2025.pdf"
+          }
+        ]
+      }
+    },
+    "HRV": {
+      "label": "크로아티아",
+      "forecast_fuels": [
+        "coal",
+        "gas"
+      ],
+      "latest": {
+        "period": "2026-11",
+        "total": 1.2830000000000001,
+        "coal": 0.096,
+        "gas": 0.263
+      },
+      "history_from": "2018-12",
+      "history_months": 96,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 1.2973673798021628,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.202302015199342,
+          "coal": {
+            "generation_twh": 0.14854491535049516,
+            "input_pj": 1.4854491535049519,
+            "low_twh": 0.06970800247925463,
+            "high_twh": 0.2221872279223994,
+            "mae_twh": 0.04032053730506605,
+            "wape_pct": 68.50114879577053,
+            "previous_year_twh": 0.14000000000000004
+          },
+          "gas": {
+            "generation_twh": 0.3226382199566772,
+            "input_pj": 2.322995183688076,
+            "low_twh": 0.24369543461418597,
+            "high_twh": 0.40612041059671444,
+            "mae_twh": 0.057913021776492005,
+            "wape_pct": 27.353303384331035,
+            "previous_year_twh": 0.308
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 1.6149844337090717,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.21265407160685423,
+          "coal": {
+            "generation_twh": 0.13393278677681272,
+            "input_pj": 1.3393278677681273,
+            "low_twh": 0.056047436781194934,
+            "high_twh": 0.20512990606234957,
+            "mae_twh": 0.03883494418380256,
+            "wape_pct": 65.97725297861689,
+            "previous_year_twh": 0.125
+          },
+          "gas": {
+            "generation_twh": 0.399138777890433,
+            "input_pj": 2.8737992008111175,
+            "low_twh": 0.3223775636767221,
+            "high_twh": 0.4909513464069168,
+            "mae_twh": 0.060622966665232855,
+            "wape_pct": 28.633256362482058,
+            "previous_year_twh": 0.381
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 1.5808431868721728,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.19877172037431268,
+          "coal": {
+            "generation_twh": 0.10383241862397123,
+            "input_pj": 1.0383241862397123,
+            "low_twh": 0.023207136194309932,
+            "high_twh": 0.17769229703844475,
+            "mae_twh": 0.03951927372980501,
+            "wape_pct": 67.13987042345353,
+            "previous_year_twh": 0.096
+          },
+          "gas": {
+            "generation_twh": 0.327647624430182,
+            "input_pj": 2.3590628958973108,
+            "low_twh": 0.24838088367067004,
+            "high_twh": 0.4152898117635663,
+            "mae_twh": 0.061693305436477414,
+            "wape_pct": 29.138795535465587,
+            "previous_year_twh": 0.312
+          }
+        }
+      ],
+      "next_month_supply": {
+        "comparison_months": [
+          "2026-01",
+          "2025-01",
+          "2024-01"
+        ],
+        "limits_twh": {
+          "coal": 0.125,
+          "gas": 0.381
+        },
+        "extended": {
+          "comparison_months": [
+            "2026-01",
+            "2025-01",
+            "2024-01",
+            "2023-01",
+            "2022-01"
+          ],
+          "limits_twh": {
+            "coal": 0.134,
+            "gas": 0.381
+          }
+        }
+      },
+      "transition": {
+        "months": [
+          {
+            "period": "2026-12",
+            "twh": {
+              "coal": 0.14854491535049516,
+              "gas": 0.3226382199566772,
+              "renewables": 0.820199570503719,
+              "nuclear": 0.0,
+              "other": 0.0059846739912713465
+            }
+          },
+          {
+            "period": "2027-01",
+            "twh": {
+              "coal": 0.13393278677681272,
+              "gas": 0.399138777890433,
+              "renewables": 1.073125402594118,
+              "nuclear": 0.0,
+              "other": 0.008787466447708185
+            }
+          },
+          {
+            "period": "2027-02",
+            "twh": {
+              "coal": 0.10383241862397123,
+              "gas": 0.327647624430182,
+              "renewables": 1.1391465825396374,
+              "nuclear": 0.0,
+              "other": 0.010216561278382311
+            }
+          }
+        ],
+        "history_through": "2026-11",
+        "switches": {
+          "coal": {
+            "samples": 26,
+            "weights": {
+              "coal": 0.0,
+              "gas": 0.33852793491745364,
+              "renewables": 1.0913764051974821,
+              "nuclear": 0.0,
+              "other": 0.04464281773268528
+            }
+          },
+          "gas": {
+            "samples": 30,
+            "weights": {
+              "coal": 0.25578486543708123,
+              "gas": 0.0,
+              "renewables": 1.6623479722044383,
+              "nuclear": 0.0,
+              "other": 0.03347593047129147
+            }
+          },
+          "renewables": {
+            "samples": 25,
+            "weights": {
+              "coal": 0.5866624749994868,
+              "gas": 0.9863893518862585,
+              "renewables": 0.0,
+              "nuclear": 0.0,
+              "other": 0.043832150163039964
+            }
+          }
+        },
+        "policies": [
+          {
+            "label": "현재 가동 중인 상업 원전 없음",
+            "kind": "설비 상태",
+            "fuel": "nuclear",
+            "before_year": 2028,
+            "url": "https://energy.ec.europa.eu/news/5-things-you-should-know-about-nuclear-energy-2026-05-19_en"
+          }
+        ]
+      }
+    },
+    "CYP": {
+      "label": "키프로스",
+      "reason": "연료별 월 실적 부족",
+      "latest_total": "2026-10"
+    },
+    "PRT": {
+      "label": "포르투갈",
+      "forecast_fuels": [
+        "coal",
+        "gas"
+      ],
+      "latest": {
+        "period": "2026-11",
+        "total": 3.57,
+        "coal": 0.0,
+        "gas": 0.546
+      },
+      "history_from": "2015-01",
+      "history_months": 143,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 4.127,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.14788288249653647,
+          "coal": {
+            "generation_twh": 0.0,
+            "input_pj": 0.0,
+            "low_twh": 0.0,
+            "high_twh": 0.0,
+            "mae_twh": 0.0,
+            "wape_pct": null,
+            "previous_year_twh": 0.0
+          },
+          "gas": {
+            "generation_twh": 0.618,
+            "input_pj": 4.4496,
+            "low_twh": 0.0,
+            "high_twh": 0.983,
+            "mae_twh": 0.31751269157088124,
+            "wape_pct": 57.465471301350995,
+            "previous_year_twh": 0.618
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 4.813,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.14788288249653647,
+          "coal": {
+            "generation_twh": 0.0,
+            "input_pj": 0.0,
+            "low_twh": 0.0,
+            "high_twh": 0.0,
+            "mae_twh": 0.0,
+            "wape_pct": null,
+            "previous_year_twh": 0.0
+          },
+          "gas": {
+            "generation_twh": 0.756,
+            "input_pj": 5.4432,
+            "low_twh": 0.13649999999999995,
+            "high_twh": 1.121,
+            "mae_twh": 0.31751269157088124,
+            "wape_pct": 57.465471301350995,
+            "previous_year_twh": 0.756
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 4.394,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.14788288249653647,
+          "coal": {
+            "generation_twh": 0.0,
+            "input_pj": 0.0,
+            "low_twh": 0.0,
+            "high_twh": 0.0,
+            "mae_twh": 0.0,
+            "wape_pct": null,
+            "previous_year_twh": 0.0
+          },
+          "gas": {
+            "generation_twh": 0.9549999999999998,
+            "input_pj": 6.8759999999999994,
+            "low_twh": 0.3354999999999998,
+            "high_twh": 1.3199999999999998,
+            "mae_twh": 0.31751269157088124,
+            "wape_pct": 57.465471301350995,
+            "previous_year_twh": 0.9549999999999998
+          }
+        }
+      ],
+      "next_month_supply": {
+        "comparison_months": [
+          "2026-01",
+          "2025-01",
+          "2024-01"
+        ],
+        "limits_twh": {
+          "coal": 0.0,
+          "gas": 0.756
+        },
+        "extended": {
+          "comparison_months": [
+            "2026-01",
+            "2025-01",
+            "2024-01",
+            "2023-01",
+            "2022-01"
+          ],
+          "limits_twh": {
+            "coal": 0.0,
+            "gas": 1.4440000000000002
+          }
+        }
+      },
+      "transition": {
+        "months": [
+          {
+            "period": "2026-12",
+            "twh": {
+              "coal": 0.0,
+              "gas": 0.618,
+              "renewables": 3.48804180887372,
+              "nuclear": 0.0,
+              "other": 0.02095819112627955
+            }
+          },
+          {
+            "period": "2027-01",
+            "twh": {
+              "coal": 0.0,
+              "gas": 0.756,
+              "renewables": 4.0346561762391815,
+              "nuclear": 0.0,
+              "other": 0.022343823760818154
+            }
+          },
+          {
+            "period": "2027-02",
+            "twh": {
+              "coal": 0.0,
+              "gas": 0.9549999999999998,
+              "renewables": 3.4204072844541398,
+              "nuclear": 0.0,
+              "other": 0.018592715545860224
+            }
+          }
+        ],
+        "history_through": "2026-11",
+        "switches": {
+          "coal": {
+            "samples": 12,
+            "weights": {
+              "coal": 0.0,
+              "gas": 0.5680742379780491,
+              "renewables": 0.2628789656978487,
+              "nuclear": 0.0,
+              "other": 0.0008184871070738959
+            }
+          },
+          "gas": {
+            "samples": 33,
+            "weights": {
+              "coal": 0.0,
+              "gas": 0.0,
+              "renewables": 14.002755156768705,
+              "nuclear": 0.0,
+              "other": 0.06835491714396054
+            }
+          },
+          "renewables": {
+            "samples": 23,
+            "weights": {
+              "coal": 0.0,
+              "gas": 6.635004066583004,
+              "renewables": 0.0,
+              "nuclear": 0.0,
+              "other": 0.06338068694879428
+            }
+          }
+        },
+        "policies": [
+          {
+            "label": "현재 가동 중인 상업 원전 없음",
+            "kind": "설비 상태",
+            "fuel": "nuclear",
+            "before_year": 2028,
+            "url": "https://energy.ec.europa.eu/news/5-things-you-should-know-about-nuclear-energy-2026-05-19_en"
+          }
+        ]
+      }
+    },
+    "FRA": {
+      "label": "프랑스",
+      "forecast_fuels": [
+        "coal",
+        "gas"
+      ],
+      "latest": {
+        "period": "2026-11",
+        "total": 45.692,
+        "coal": 0.312,
+        "gas": 3.253
+      },
+      "history_from": "2015-01",
+      "history_months": 143,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 54.847,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.30635977925218894,
+          "coal": {
+            "generation_twh": 0.338,
+            "input_pj": 3.3800000000000003,
+            "low_twh": 0.22000000000000003,
+            "high_twh": 0.47100000000000003,
+            "mae_twh": 0.07733175971538041,
+            "wape_pct": 104.2285042962821,
+            "previous_year_twh": 0.338
+          },
+          "gas": {
+            "generation_twh": 2.363,
+            "input_pj": 17.0136,
+            "low_twh": 1.137,
+            "high_twh": 3.0425,
+            "mae_twh": 0.663896517515052,
+            "wape_pct": 44.58424204029673,
+            "previous_year_twh": 2.363
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 55.394,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.30635977925218894,
+          "coal": {
+            "generation_twh": 0.38,
+            "input_pj": 3.8000000000000003,
+            "low_twh": 0.262,
+            "high_twh": 0.513,
+            "mae_twh": 0.07733175971538041,
+            "wape_pct": 104.2285042962821,
+            "previous_year_twh": 0.38
+          },
+          "gas": {
+            "generation_twh": 3.791,
+            "input_pj": 27.2952,
+            "low_twh": 2.565,
+            "high_twh": 4.4704999999999995,
+            "mae_twh": 0.663896517515052,
+            "wape_pct": 44.58424204029673,
+            "previous_year_twh": 3.791
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 47.446,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.30635977925218894,
+          "coal": {
+            "generation_twh": 0.0,
+            "input_pj": 0.0,
+            "low_twh": 0.0,
+            "high_twh": 0.133,
+            "mae_twh": 0.07733175971538041,
+            "wape_pct": 104.2285042962821,
+            "previous_year_twh": 0.0
+          },
+          "gas": {
+            "generation_twh": 1.364,
+            "input_pj": 9.8208,
+            "low_twh": 0.13800000000000012,
+            "high_twh": 2.0435,
+            "mae_twh": 0.663896517515052,
+            "wape_pct": 44.58424204029673,
+            "previous_year_twh": 1.364
+          }
+        }
+      ],
+      "next_month_supply": {
+        "comparison_months": [
+          "2026-01",
+          "2025-01",
+          "2024-01"
+        ],
+        "limits_twh": {
+          "coal": 0.38,
+          "gas": 3.791
+        },
+        "extended": {
+          "comparison_months": [
+            "2026-01",
+            "2025-01",
+            "2024-01",
+            "2023-01",
+            "2022-01"
+          ],
+          "limits_twh": {
+            "coal": 0.816,
+            "gas": 5.093
+          }
+        }
+      },
+      "transition": {
+        "months": [
+          {
+            "period": "2026-12",
+            "twh": {
+              "coal": 0.338,
+              "gas": 2.363,
+              "renewables": 13.63893561281594,
+              "nuclear": 38.20669282331961,
+              "other": 0.30037156386445973
+            }
+          },
+          {
+            "period": "2027-01",
+            "twh": {
+              "coal": 0.38,
+              "gas": 3.791,
+              "renewables": 13.083129956914926,
+              "nuclear": 37.82814300703658,
+              "other": 0.3117270360484986
+            }
+          },
+          {
+            "period": "2027-02",
+            "twh": {
+              "coal": 0.0,
+              "gas": 1.364,
+              "renewables": 12.711471549014869,
+              "nuclear": 33.06625802308715,
+              "other": 0.30427042789797726
+            }
+          }
+        ],
+        "history_through": "2026-11",
+        "switches": {
+          "coal": {
+            "samples": 13,
+            "weights": {
+              "coal": 0.0,
+              "gas": 0.6074958266922835,
+              "renewables": 2.9149331711695132,
+              "nuclear": 0.527272404823558,
+              "other": 0.005857021847069112
+            }
+          },
+          "gas": {
+            "samples": 30,
+            "weights": {
+              "coal": 0.4135874946594308,
+              "gas": 0.0,
+              "renewables": 16.01609891391996,
+              "nuclear": 21.83529301622437,
+              "other": 0.4207458947614244
+            }
+          },
+          "renewables": {
+            "samples": 26,
+            "weights": {
+              "coal": 0.9499494771294112,
+              "gas": 5.065028106115138,
+              "renewables": 0.0,
+              "nuclear": 15.36167967696186,
+              "other": 0.7518582498843217
+            }
+          },
+          "nuclear": {
+            "samples": 30,
+            "weights": {
+              "coal": 0.7152509194401836,
+              "gas": 16.780900384812945,
+              "renewables": 21.629420337292572,
+              "nuclear": 0.0,
+              "other": 0.767665221460555
+            }
+          }
+        },
+        "policies": [
+          {
+            "label": "PPE3 원전 연간 생산 목표 · 2030년 380 TWh, 2035년 420 TWh",
+            "kind": "정부 목표",
+            "url": "https://www.info.gouv.fr/actualite/ppe-3-la-nouvelle-feuille-de-route-energetique-de-la-france"
+          }
+        ]
+      }
+    },
+    "FIN": {
+      "label": "핀란드",
+      "forecast_fuels": [
+        "coal",
+        "gas"
+      ],
+      "latest": {
+        "period": "2026-11",
+        "total": 7.789,
+        "coal": 0.022,
+        "gas": 0.135
+      },
+      "history_from": "2015-01",
+      "history_months": 143,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 8.324550655601454,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.5743061211450478,
+          "coal": {
+            "generation_twh": 0.0,
+            "input_pj": 0.0,
+            "low_twh": 0.0,
+            "high_twh": 0.0535282077905679,
+            "mae_twh": 0.038052560478237456,
+            "wape_pct": 70.32300704397062,
+            "previous_year_twh": 0.012
+          },
+          "gas": {
+            "generation_twh": 0.14985073617987413,
+            "input_pj": 1.0789253004950938,
+            "low_twh": 0.07648900785422724,
+            "high_twh": 0.20192355990879712,
+            "mae_twh": 0.06414166653626113,
+            "wape_pct": 80.09365228253212,
+            "previous_year_twh": 0.079
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 9.132649237716002,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.5432850859891811,
+          "coal": {
+            "generation_twh": 0.08700835817599299,
+            "input_pj": 0.87008358175993,
+            "low_twh": 0.03923010571235144,
+            "high_twh": 0.15422588370968493,
+            "mae_twh": 0.04464944240487526,
+            "wape_pct": 82.51436994740806,
+            "previous_year_twh": 0.116
+          },
+          "gas": {
+            "generation_twh": 0.6301956517963953,
+            "input_pj": 4.537408692934046,
+            "low_twh": 0.5534069618904166,
+            "high_twh": 0.6931448294032944,
+            "mae_twh": 0.06315644473027507,
+            "wape_pct": 78.86340653104068,
+            "previous_year_twh": 0.538
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 8.207928510289904,
+          "method": "recent_trend",
+          "backtest_months": 36,
+          "relative_improvement": 0.5124385450043334,
+          "coal": {
+            "generation_twh": 0.08516011196367043,
+            "input_pj": 0.8516011196367044,
+            "low_twh": 0.0076787446980964985,
+            "high_twh": 0.16560980514534296,
+            "mae_twh": 0.05096485258606696,
+            "wape_pct": 94.18555919396353,
+            "previous_year_twh": 0.111
+          },
+          "gas": {
+            "generation_twh": 0.6308630313022601,
+            "input_pj": 4.5422138253762725,
+            "low_twh": 0.5605033157688266,
+            "high_twh": 0.7053183859749897,
+            "mae_twh": 0.06253841868038733,
+            "wape_pct": 78.0916778527209,
+            "previous_year_twh": 0.546
+          }
+        }
+      ],
+      "next_month_supply": {
+        "comparison_months": [
+          "2026-01",
+          "2025-01",
+          "2024-01"
+        ],
+        "limits_twh": {
+          "coal": 0.282,
+          "gas": 0.538
+        },
+        "extended": {
+          "comparison_months": [
+            "2026-01",
+            "2025-01",
+            "2024-01",
+            "2023-01",
+            "2022-01"
+          ],
+          "limits_twh": {
+            "coal": 0.477,
+            "gas": 0.538
+          }
+        }
+      },
+      "transition": {
+        "months": [
+          {
+            "period": "2026-12",
+            "twh": {
+              "coal": 0.0,
+              "gas": 0.14985073617987413,
+              "renewables": 4.552037078100184,
+              "nuclear": 3.195392088308811,
+              "other": 0.42727075301258544
+            }
+          },
+          {
+            "period": "2027-01",
+            "twh": {
+              "coal": 0.08700835817599299,
+              "gas": 0.6301956517963953,
+              "renewables": 4.6553454613748375,
+              "nuclear": 3.1918782661280956,
+              "other": 0.5682215002406804
+            }
+          },
+          {
+            "period": "2027-02",
+            "twh": {
+              "coal": 0.08516011196367043,
+              "gas": 0.6308630313022601,
+              "renewables": 4.119446948361362,
+              "nuclear": 2.9059717041976776,
+              "other": 0.46648671446493367
+            }
+          }
+        ],
+        "history_through": "2026-11",
+        "switches": {
+          "coal": {
+            "samples": 32,
+            "weights": {
+              "coal": 0.0,
+              "gas": 0.09960571661797538,
+              "renewables": 1.4858120046534167,
+              "nuclear": 2.656671314175581,
+              "other": 0.10437918733356272
+            }
+          },
+          "gas": {
+            "samples": 30,
+            "weights": {
+              "coal": 0.2356232940605255,
+              "gas": 0.0,
+              "renewables": 1.5418850901653254,
+              "nuclear": 1.4091766667587962,
+              "other": 0.4054737319903014
+            }
+          },
+          "renewables": {
+            "samples": 29,
+            "weights": {
+              "coal": 0.25097366590340836,
+              "gas": 0.8688387355017202,
+              "renewables": 0.0,
+              "nuclear": 5.765724716514343,
+              "other": 0.46175965601734237
+            }
+          },
+          "nuclear": {
+            "samples": 28,
+            "weights": {
+              "coal": 0.16761697385172225,
+              "gas": 0.17715226342380697,
+              "renewables": 8.191133513682407,
+              "nuclear": 0.0,
+              "other": 0.757308765647162
+            }
+          },
+          "other": {
+            "samples": 34,
+            "weights": {
+              "coal": 0.15024749602565962,
+              "gas": 0.03894096956706028,
+              "renewables": 0.8825707431788958,
+              "nuclear": 2.358354213117172,
+              "other": 0.0
+            }
+          }
+        },
+        "policies": []
+      }
+    },
+    "HUN": {
+      "label": "헝가리",
+      "forecast_fuels": [
+        "coal",
+        "gas"
+      ],
+      "latest": {
+        "period": "2026-11",
+        "total": 2.87,
+        "coal": 0.172,
+        "gas": 0.976
+      },
+      "history_from": "2015-01",
+      "history_months": 143,
+      "train_through": "2026-10",
+      "months": [
+        {
+          "period": "2026-12",
+          "generation_twh": 2.828,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.2612185261672203,
+          "coal": {
+            "generation_twh": 0.124,
+            "input_pj": 1.24,
+            "low_twh": 0.029000000000000026,
+            "high_twh": 0.13799999999999998,
+            "mae_twh": 0.04414118089764641,
+            "wape_pct": 27.90311698534277,
+            "previous_year_twh": 0.124
+          },
+          "gas": {
+            "generation_twh": 1.026,
+            "input_pj": 7.3872,
+            "low_twh": 0.8829999999999999,
+            "high_twh": 1.2295,
+            "mae_twh": 0.11835721127531473,
+            "wape_pct": 20.655708774051437,
+            "previous_year_twh": 1.026
+          }
+        },
+        {
+          "period": "2027-01",
+          "generation_twh": 3.194,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.2612185261672203,
+          "coal": {
+            "generation_twh": 0.166,
+            "input_pj": 1.6600000000000001,
+            "low_twh": 0.07100000000000004,
+            "high_twh": 0.18,
+            "mae_twh": 0.04414118089764641,
+            "wape_pct": 27.90311698534277,
+            "previous_year_twh": 0.166
+          },
+          "gas": {
+            "generation_twh": 1.299,
+            "input_pj": 9.3528,
+            "low_twh": 1.156,
+            "high_twh": 1.5025,
+            "mae_twh": 0.11835721127531473,
+            "wape_pct": 20.655708774051437,
+            "previous_year_twh": 1.299
+          }
+        },
+        {
+          "period": "2027-02",
+          "generation_twh": 2.835,
+          "method": "last_year",
+          "backtest_months": 36,
+          "relative_improvement": 0.2612185261672203,
+          "coal": {
+            "generation_twh": 0.097,
+            "input_pj": 0.9700000000000001,
+            "low_twh": 0.0020000000000000295,
+            "high_twh": 0.11099999999999999,
+            "mae_twh": 0.04414118089764641,
+            "wape_pct": 27.90311698534277,
+            "previous_year_twh": 0.097
+          },
+          "gas": {
+            "generation_twh": 0.888,
+            "input_pj": 6.3936,
+            "low_twh": 0.7449999999999999,
+            "high_twh": 1.0915,
+            "mae_twh": 0.11835721127531473,
+            "wape_pct": 20.655708774051437,
+            "previous_year_twh": 0.888
+          }
+        }
+      ],
+      "next_month_supply": {
+        "comparison_months": [
+          "2026-01",
+          "2025-01",
+          "2024-01"
+        ],
+        "limits_twh": {
+          "coal": 0.22,
+          "gas": 1.299
+        },
+        "extended": {
+          "comparison_months": [
+            "2026-01",
+            "2025-01",
+            "2024-01",
+            "2023-01",
+            "2022-01"
+          ],
+          "limits_twh": {
+            "coal": 0.243,
+            "gas": 1.299
+          }
+        }
+      },
+      "transition": {
+        "months": [
+          {
+            "period": "2026-12",
+            "twh": {
+              "coal": 0.124,
+              "gas": 1.026,
+              "renewables": 0.4008519520680324,
+              "nuclear": 1.226230769230769,
+              "other": 0.0509172787011983
+            }
+          },
+          {
+            "period": "2027-01",
+            "twh": {
+              "coal": 0.166,
+              "gas": 1.299,
+              "renewables": 0.43923509991311904,
+              "nuclear": 1.241995829713293,
+              "other": 0.04776907037358826
+            }
+          },
+          {
+            "period": "2027-02",
+            "twh": {
+              "coal": 0.097,
+              "gas": 0.888,
+              "renewables": 0.6804635761589406,
+              "nuclear": 1.1198675496688744,
+              "other": 0.04966887417218526
+            }
+          }
+        ],
+        "history_through": "2026-11",
+        "switches": {
+          "coal": {
+            "samples": 37,
+            "weights": {
+              "coal": 0.0,
+              "gas": 0.632925048206944,
+              "renewables": 1.1766216542189198,
+              "nuclear": 0.5655914312415605,
+              "other": 0.0212411452461216
+            }
+          },
+          "gas": {
+            "samples": 37,
+            "weights": {
+              "coal": 0.18817410167979223,
+              "gas": 0.0,
+              "renewables": 2.3713493653103472,
+              "nuclear": 1.4664761348830515,
+              "other": 0.09627608970162851
+            }
+          },
+          "nuclear": {
+            "samples": 37,
+            "weights": {
+              "coal": 0.1860940167534722,
+              "gas": 1.312818849115042,
+              "renewables": 3.803103652073509,
+              "nuclear": 0.0,
+              "other": 0.2170779198937017
+            }
+          },
+          "other": {
+            "samples": 19,
+            "weights": {
+              "coal": 0.010897401065565616,
+              "gas": 0.07782051919950758,
+              "renewables": 0.1375565396320488,
+              "nuclear": 0.11227619286906508,
+              "other": 0.0
+            }
+          }
+        },
+        "policies": []
+      }
+    }
+  },
+  "supply_context": {
+    "period": "2027-01",
+    "checked_at": "2026-12-07",
+    "storage": {
+      "published": "2026-12-06",
+      "url": "https://www.gie.eu/",
+      "levels": {
+        "EU27": {
+          "fill_pct": 61.33,
+          "twh": 694.5
+        },
+        "DEU": {
+          "fill_pct": 47.95,
+          "twh": 118.61
+        },
+        "POL": {
+          "fill_pct": 86.35,
+          "twh": 31.82
+        },
+        "FRA": {
+          "fill_pct": 60.54,
+          "twh": 75.0
+        },
+        "NLD": {
+          "fill_pct": 52.22,
+          "twh": 75.21
+        }
+      }
+    },
+    "lng_sendout": {
+      "published": "2026-12-06",
+      "url": "https://alsi.gie.eu/",
+      "gwh_day": {
+        "EU27": 4115.6,
+        "DEU": 356.1,
+        "POL": 123.0,
+        "FRA": 487.9,
+        "NLD": 695.1
+      }
+    },
+    "factors": [
+      {
+        "title": "EU 러시아산 장기계약 LNG",
+        "text": "2027년 1월 1일부터 기존 장기계약에 적용되던 예외가 종료됩니다. 대체 화물과 저장·배관 공급이 발전소 인도분을 얼마나 보완하는지가 변수입니다.",
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R0261"
+      },
+      {
+        "title": "LNG 조달 긴축",
+        "text": "ENTSOG는 동절기 LNG 확보가 제한될 경우 저장고 인출 부담과 한파 취약성이 커지는 경우를 검토했습니다.",
+        "url": "https://www.entsog.eu/media/38034"
+      },
+      {
+        "title": "라인강 내륙 석탄 운송",
+        "regions": [
+          "EU27",
+          "DEU",
+          "NLD"
+        ],
+        "text": "카우프 수위 89cm(12월 7일 05시 현지). 선박 적재와 운임에 영향을 줄 수 있는 관측 지표입니다.",
+        "url": "https://www.elwis.de/DE/dynamisch/Wasserstaende/Pegeleinzeln:KAUB"
+      }
+    ]
+  }
+}

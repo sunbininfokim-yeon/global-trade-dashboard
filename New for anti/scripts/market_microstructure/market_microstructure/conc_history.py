@@ -23,9 +23,10 @@ from market_microstructure.formulas import conc_named, concentration
 
 
 def _listing_kospi() -> pd.DataFrame:
-    import FinanceDataReader as fdr
+    from market_microstructure.kospi_listing import kospi_listing
 
-    df = fdr.StockListing("KOSPI")
+    # The whole market: concentration is a share of total KOSPI market cap.
+    df = kospi_listing(full=True)
     df["Code"] = df["Code"].astype(str)
     return df
 
@@ -112,7 +113,7 @@ def observed_point_from_listing(
         "universe_mcap_krw": univ,
         "n_names": len(mcaps),
         "quality": "observed",
-        "source": "FinanceDataReader StockListing(KOSPI) Marcap",
+        "source": f"{listing.attrs.get('source', 'FinanceDataReader StockListing(KOSPI)')} Marcap",
     }
 
 

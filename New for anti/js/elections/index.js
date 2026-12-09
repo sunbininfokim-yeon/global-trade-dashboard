@@ -1,9 +1,10 @@
 import { createElectionState } from './state.js';
 import { loadElectionBundle } from './data/core-service.js?v=2';
 import { initialMonth } from './data/selectors.js';
-import { createCountryExplorer } from './country-explorer/index.js?v=36';
+import { createCountryExplorer } from './country-explorer/index.js?v=44';
 import { renderTimeline } from './timeline/index.js?v=4';
 import { briefKeyFor, openBrief } from './briefs/index.js?v=2';
+import { openEuropeanParliament } from './briefs/european-parliament.js';
 
 const state = createElectionState();
 let host = null;
@@ -37,7 +38,7 @@ const render = async () => {
         // 일정 목록은 그대로 보인다 -- 누른 줄과 창이 같이 보인다.
         briefFor: (event) => briefKeyFor(event, bundle),
         onBriefOpen: (key, event) => openBrief(key, { bundle, modal: explorer.modal, event }),
-        shortcuts: SHORTCUTS.filter(({ key }) => bundle.countries.get(key)),
+        shortcuts: SHORTCUTS.filter(({ key, world }) => world || bundle.countries.has(key)),
         onShortcut: openShortcut,
     });
     await explorer.showWorld();
@@ -49,9 +50,15 @@ const render = async () => {
 const SHORTCUTS = [
     { key: 'USA', ko: '미국', title: '미국 선거·슈퍼팩 화면으로 이동' },
     { key: 'ISR', ko: '이스라엘', title: '이스라엘 선거 분석 탭으로 이동' },
+    { key: 'european-parliament', ko: '유럽의회', title: '유럽의회 의석과 의장단 보기', world: true },
 ];
 const openShortcut = async (iso3) => {
-    if (!explorer || !bundle?.countries.get(iso3)) return;
+    if (!explorer) return;
+    if (iso3 === 'european-parliament') {
+        await openEuropeanParliament({ modal: explorer.modal, root: host.roots.modal });
+        return;
+    }
+    if (!bundle?.countries.has(iso3)) return;
     state.set({ mode: 'country', iso3 });
     if (iso3 === 'USA') {
         await explorer.showCountry('USA', { electionMode: true });
