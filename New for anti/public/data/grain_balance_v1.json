@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-04T09:33:13+00:00",
+ "generated_at": "2026-12-09T04:09:59+00:00",
  "source_ko": "2026년 11월 USDA WASDE (PSD) · 국제곡물이사회(IGC) 시황 요약 · 날씨 리스크는 작황 모니터 생육 단계 판정",
  "crops": {
   "wheat": {
@@ -192,7 +192,7 @@
    ],
    "weather_tally": {
     "unfavorable": 2,
-    "neutral": 15,
+    "neutral": 14,
     "favorable": 0
    },
    "price_check": {
@@ -913,27 +913,10 @@
     {
      "kind": "stocks",
      "text_ko": "세계 기말재고율 21.5% · 5년 평균 25.1%보다 낮음"
-    },
-    {
-     "kind": "weather",
-     "country_ko": "캐나다",
-     "region_ko": "온타리오 옥수수",
-     "crop_ko": "옥수수",
-     "season": "2026",
-     "stages_ko": [
-      "파종",
-      "출사·수분"
-     ],
-     "reason": [
-      "파종기 건조 · 강수량 38mm (평년 73mm)",
-      "고온 스트레스 · 고온일 2일 (평년 0일)"
-     ],
-     "reference_only": true,
-     "text_ko": "캐나다 온타리오 옥수수: 파종·출사·수분 불리"
     }
    ],
    "weather_tally": {
-    "unfavorable": 1,
+    "unfavorable": 0,
     "neutral": 4,
     "favorable": 0
    },
@@ -1484,7 +1467,7 @@
         "verdict": "neutral",
         "verdict_ko": "중립",
         "reference_only": false,
-        "harvested": false
+        "harvested": true
        }
       ]
      },
@@ -1498,11 +1481,11 @@
        {
         "key": "russia_corn_south",
         "region_ko": "남부 옥수수 (크라스노다르)",
-        "season": "2026",
-        "verdict": "favorable",
-        "verdict_ko": "유리",
+        "season": "2027",
+        "verdict": "neutral",
+        "verdict_ko": "중립",
         "reference_only": false,
-        "harvested": true
+        "harvested": false
        },
        {
         "key": "russia_corn_cbe",
@@ -1517,7 +1500,7 @@
      }
     ],
     "exposed_pct": 0.0,
-    "covered_pct": 28.5,
+    "covered_pct": 24.9,
     "source_ko": "UN Comtrade 한국 수입 2025년 (HS 1005, 순중량)"
    },
    "igc": {
@@ -1674,15 +1657,32 @@
       "출아·영양생장"
      ],
      "reason": [
-      "파종기 건조 · 강수량 86mm (평년 168mm)",
-      "생육기 수분 부족 · 강수량 61mm (평년 134mm)"
+      "파종기 건조 · 강수량 101mm (평년 190mm)",
+      "생육기 수분 부족 · 강수량 76mm (평년 155mm)"
      ],
      "reference_only": false,
      "text_ko": "아르헨티나 팜파스 (대두): 파종·출아·영양생장 불리"
+    },
+    {
+     "kind": "weather",
+     "country_ko": "브라질",
+     "region_ko": "마투그로수 (대두·옥수수)",
+     "crop_ko": "대두",
+     "season": "2026/27",
+     "stages_ko": [
+      "출아·영양생장",
+      "개화·꼬투리 형성"
+     ],
+     "reason": [
+      "고온 · 고온일 48일 (평년 22일)",
+      "고온 스트레스 · 고온일 6일 (평년 2일)"
+     ],
+     "reference_only": true,
+     "text_ko": "브라질 마투그로수 (대두·옥수수): 출아·영양생장·개화·꼬투리 형성 불리"
     }
    ],
    "weather_tally": {
-    "unfavorable": 1,
+    "unfavorable": 2,
     "neutral": 7,
     "favorable": 0
    },
@@ -2155,9 +2155,9 @@
         "key": "mato_grosso_soja",
         "region_ko": "마투그로수 (대두·옥수수)",
         "season": "2026/27",
-        "verdict": "neutral",
-        "verdict_ko": "중립",
-        "reference_only": false,
+        "verdict": "unfavorable",
+        "verdict_ko": "불리",
+        "reference_only": true,
         "harvested": false
        },
        {
@@ -2190,11 +2190,11 @@
        {
         "key": "corn_belt",
         "region_ko": "콘벨트 (옥수수·대두)",
-        "season": "2026",
+        "season": "2027",
         "verdict": "neutral",
         "verdict_ko": "중립",
         "reference_only": false,
-        "harvested": true
+        "harvested": false
        }
       ]
      },
@@ -2218,7 +2218,7 @@
      }
     ],
     "exposed_pct": 0.0,
-    "covered_pct": 56.5,
+    "covered_pct": 99.9,
     "source_ko": "UN Comtrade 수출국 신고(한국행 수출) 2025.09~2026.08 (HS 1201, 순중량, 한국 월간 신고가 아직 없음) · 변화는 2025년 한국 연간 수입 대비 · 주요 수출국 12곳만 집계"
    },
    "igc": {
@@ -2607,14 +2607,14 @@
       "linked": true,
       "usda_change_pct": 1.5,
       "monitor": {
-       "pct": 13.1,
+       "pct": 12.8,
        "season": 2027,
        "regions": [
         "팜파스"
        ]
       },
       "basis": "monitor",
-      "implied_meal_exports_pct": 4.3
+      "implied_meal_exports_pct": 4.2
      },
      {
       "country": "Brazil",
@@ -2700,9 +2700,9 @@
         "key": "mato_grosso_soja",
         "region_ko": "마투그로수 (대두·옥수수)",
         "season": "2026/27",
-        "verdict": "neutral",
-        "verdict_ko": "중립",
-        "reference_only": false,
+        "verdict": "unfavorable",
+        "verdict_ko": "불리",
+        "reference_only": true,
         "harvested": false
        },
        {
