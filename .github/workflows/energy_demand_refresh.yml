@@ -115,7 +115,9 @@ jobs:
                   "$RUNNER_TEMP"/energy-demand/global/korea/"$issue".json \
                   "$RUNNER_TEMP"/energy-demand/global/markets/"$issue".json
           done
-          ls "$RUNNER_TEMP"/energy-demand/nmme 2>/dev/null | wc -l
+          # A cold cache has no folders yet; count with find so pipefail cannot trip on it.
+          mkdir -p "$RUNNER_TEMP"/energy-demand/nmme
+          echo "cached NMME issues: $(find "$RUNNER_TEMP"/energy-demand/nmme -name '*.json' | wc -l)"
 
       # Order matters: heat -> balance reads energy_heat_outlook_v1.json and the NMME
       # market summaries global_outlook leaves in its cache; fuel_burn -> europe_supply
