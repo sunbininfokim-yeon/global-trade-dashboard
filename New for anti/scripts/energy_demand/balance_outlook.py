@@ -1,0 +1,343 @@
+"""Build winter fuel scenarios and an annual energy balance for five markets."""
+
+import argparse
+import json
+from calendar import monthrange
+from collections import defaultdict
+from datetime import date, datetime
+from pathlib import Path
+from statistics import mean
+from zoneinfo import ZoneInfo
+
+import numpy as np
+
+from balance_sources import EU_SIGNAL_MARKETS, GAS_NET, REGIONS, SOURCES, load_inputs
+from build import write_atomic
+from sources import month_index, month_name
+
+BASE_TEMPERATURE = 18
+COAL_POWER_EFFICIENCY = 0.36
+LNG_NCV_GJ_T = 49.2
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def days(period):
+    return monthrange(*map(int, period.split("-")))[1]
+
+
+def winter_periods(year):
+    return [f"{year}-12", f"{year + 1}-01", f"{year + 1}-02"]
+
+
+def cutoff(issue, lag):
+    return month_name(month_index(issue) - lag)
+
+
+def published(series, as_of):
+    return {period: value for period, value in series.items() if period < as_of}
+
+
+def monthly_temperatures(stations):
+    result = {}
+    state = {}
+    for stamp in sorted(set.intersection(*(set(site) for site in stations))):
+        values = [site[stamp] for site in stations]
+        if all(isinstance(value, (int, float)) and -65 < value < 65 for value in values):
+            state.setdefault(stamp[:4] + "-" + stamp[4:6], []).extend(values)
+    for period, values in state.items():
+        if len(values) == days(period) * len(stations):
+            result[period] = np.array(values)
+    return result
+
+
+def hdd(temperatures, anomaly=0):
+    return float(np.maximum(0, BASE_TEMPERATURE - temperatures - anomaly).mean())
+
+
+def daily_normal(temperatures, last_year="2020"):
+    return {month: np.concatenate([values for period, values in temperatures.items()
+                                  if period[-2:] == month and "1991" <= period[:4] <= last_year])
+            for month in (f"{m:02}" for m in range(1, 13))}
+
+
+def comparable(series, target, training_through, count=3):
+    return sorted(period for period in series if period <= training_through and period[-2:] == target[-2:])[-count:]
+
+
+def seasonal(series, target, training_through):
+    periods = comparable(series, target, training_through)
+    return mean(series[period] / days(period) for period in periods) * days(target) if len(periods) >= 2 else None
+
+
+def fit_weather(series, observed_hdd, nino, through):
+    # Monthly fixed effects and a linear nuisance trend prevent secular growth loading on HDD.
+    groups = defaultdict(list)
+    start = cutoff(through, 120)
+    for period in sorted(series.keys() & observed_hdd.keys() & nino.keys()):
+        if start < period <= through:
+            groups[period[-2:]].append([observed_hdd[period], np.clip(nino[period], -3, 3),
+                                        (month_index(period) - month_index(start)) / 12,
+                                        series[period] / days(period)])
+    centered = [np.array(rows) - np.mean(rows, axis=0) for rows in groups.values() if len(rows) >= 3]
+    if not centered or sum(map(len, centered)) < 60:
+        return {}
+    sample = np.concatenate(centered)
+    result = {}
+    for model, columns in (("hdd", [0, 2]), ("hdd_enso", [0, 1, 2])):
+        rates = np.linalg.lstsq(sample[:, columns], sample[:, 3], rcond=None)[0]
+        if rates[0] > 0:
+            result[model] = (float(rates[0]), float(rates[1]) if model == "hdd_enso" else 0)
+    return result
+
+
+def weather_row(series, observed_hdd, nino, climate, coefficients, target, through, signal):
+    history = comparable(series.keys() & observed_hdd.keys() & nino.keys(), target, through)
+    if len(history) < 2:
+        return {}
+    base = mean(series[period] / days(period) for period in history)
+    history_hdd = mean(observed_hdd[period] for period in history)
+    history_enso = mean(np.clip(nino[period], -3, 3) for period in history)
+    normal_days = climate[target[-2:]]
+    inputs = {"normal": (0, 0), "cold": (-2, 0), "warm": (2, 0)}
+    if signal:
+        inputs["forecast"] = (signal["air_c"], float(np.clip(signal.get("nino34_c", 0), -3, 3)))
+    result = {"seasonal": {"normal": base * days(target)}}
+    for name, (hdd_rate, sst_rate) in coefficients.items():
+        result[name] = {case: float(max(0, base + hdd_rate * (hdd(normal_days, anomaly) - history_hdd)
+                                        + sst_rate * (sst - history_enso)) * days(target))
+                        for case, (anomaly, sst) in inputs.items()}
+    return result
+
+
+def archive_issues(directory, as_of):
+    output = {region: {} for region in REGIONS}
+    for source in sorted(directory.glob("*-11.json")):
+        issue = source.stem
+        if f"{issue}-08" > as_of:
+            continue
+        countries = json.loads(source.read_text())
+        for region in REGIONS:
+            if region != "EU27":
+                output[region][issue] = countries.get(region, {})
+                continue
+            output[region][issue] = {}
+            for period in winter_periods(int(issue[:4])):
+                rows = [countries.get(code, {}).get(period) for code in EU_SIGNAL_MARKETS]
+                if all(rows):
+                    output[region][issue][period] = {
+                        **rows[0], "air_c": mean(row["air_c"] for row in rows)}
+    return output
+
+
+def validation(series, observed_hdd, nino, temperatures, climate, archived, use_issue):
+    winters = []
+    for issue, signals in sorted(archived.items()):
+        if issue >= use_issue:
+            break
+        periods = winter_periods(int(issue[:4]))
+        if not all(period in series and period in signals for period in periods):
+            continue
+        through = cutoff(issue, 3)
+        reference = daily_normal(temperatures, str(int(issue[:4]) - 1)) if issue[:4] <= "2020" else climate
+        rates = fit_weather(series, observed_hdd, nino, through)
+        predictions = [weather_row(series, observed_hdd, nino, reference, rates, period, through, signals[period])
+                       for period in periods]
+        if not all(predictions):
+            continue
+        possible = set.intersection(*(set(result) for result in predictions))
+        actual = sum(series[period] for period in periods)
+        results = {model: sum(row[model]["normal" if model == "seasonal" else "forecast"] for row in predictions)
+                   for model in possible}
+        winters.append((issue[:4], actual, results))
+
+    def score(candidate, baseline):
+        paired = [(year, actual, forecasts) for year, actual, forecasts in winters
+                  if candidate in forecasts and baseline in forecasts]
+        if not paired:
+            return None
+        return {"winters": len(paired), "from": paired[0][0], "through": paired[-1][0],
+                "baseline_mae_pj": round(mean(abs(row[2][baseline] - row[1]) for row in paired), 2),
+                "candidate_mae_pj": round(mean(abs(row[2][candidate] - row[1]) for row in paired), 2)}
+
+    weather = score("hdd", "seasonal")
+    enso = score("hdd_enso", "hdd")
+    method = "seasonal"
+    for name, result in (("hdd", weather), ("hdd_enso", enso)):
+        if (name == "hdd_enso" and method != "hdd") or not result:
+            continue
+        if (result["winters"] >= 5 and result["baseline_mae_pj"] > 0
+                and result["candidate_mae_pj"] <= result["baseline_mae_pj"] * 0.95):
+            method = name
+    return method, weather, enso
+
+
+def gas_forecast(gas, weather, nino, archived, issue, periods, as_of):
+    demand = gas.get("demand") or gas["calculated_demand"]
+    normal = daily_normal(weather)
+    observed = {period: hdd(values) for period, values in weather.items()}
+    chosen, weather_score, enso_score = validation(demand, observed, nino, weather, normal, archived, issue)
+    through = cutoff(min(issue, as_of), 3)
+    coefficients = fit_weather(demand, observed, nino, through)
+    if chosen not in coefficients:
+        chosen = "seasonal"
+    signals = archived.get(issue, {})
+    rows = []
+    for period in periods:
+        signal = signals.get(period)
+        forecast = weather_row(demand, observed, nino, normal, coefficients, period, through, signal)
+        baseline = seasonal(demand, period, through)
+        adopted = forecast.get(chosen, {})
+        structural = forecast.get(chosen if chosen != "seasonal" else "hdd", {})
+        actual = demand.get(period)
+        reference = adopted.get("normal", baseline)
+        stress = {case: max(0, reference + structural[case] - structural["normal"])
+                  for case in ("cold", "warm") if reference is not None and case in structural}
+        rows.append({
+            "period": period, "actual_pj": actual, "normal_pj": reference,
+            "forecast_pj": actual if actual is not None else adopted.get("forecast", adopted.get("normal", baseline)),
+            "cold_pj": stress.get("cold"), "warm_pj": stress.get("warm"),
+            "normal_hdd": hdd(normal[period[-2:]]) * days(period),
+            "projected_hdd": hdd(normal[period[-2:]], signal["air_c"]) * days(period) if signal else None,
+            "air_c": signal["air_c"] if signal else None,
+            "nino34_c": signal.get("nino34_c") if signal else None,
+            "weather_issue": signal["released_at"] if signal else None,
+            "lng_import_pj": gas.get("lng_import", {}).get(period, seasonal(gas.get("lng_import", {}), period, through)),
+            "lng_export_pj": gas.get("lng_export", {}).get(period, seasonal(gas.get("lng_export", {}), period, through)),
+        })
+    split = {flow: gas.get(flow, {}) for flow in ("power_heat", "industry", "other")}
+    return {
+        "method": chosen, "weather_verified": chosen != "seasonal" and all(signals.get(p) for p in periods),
+        "demand_scope": "observed" if gas.get("demand") else "calculated",
+        "cold_warm_verified": chosen != "seasonal",
+        "verified": {"weather": weather_score, "enso": enso_score},
+        "temperature_history": {"from": min(weather), "through": max(weather), "points": 5},
+        "actual_from": min(demand), "actual_through": max(demand), "actual_months": len(demand),
+        "months": rows, "recent_gas": list_points(demand, 24),
+        "latest_flows": {flow: latest(series) for flow, series in gas.items() if series and flow != "calculated_demand"},
+        "sectors": {key: latest(series) for key, series in split.items() if series},
+    }
+
+
+def latest(series):
+    if not series:
+        return None
+    period = max(series)
+    return {"period": period, "value": series[period]}
+
+
+def list_points(series, limit=None):
+    periods = sorted(series)
+    return [{"period": period, "value": series[period]} for period in (periods[-limit:] if limit else periods)]
+
+
+def power_forecast(power, periods, issue, as_of):
+    training_through = cutoff(min(issue, as_of), 2)
+    coal, total = power["coal"], power["total"]
+    months = []
+    for period in periods:
+        aligned = comparable(coal.keys() & total.keys(), period, training_through)
+        generation = seasonal(total, period, training_through)
+        share = sum(coal[key] for key in aligned) / sum(total[key] for key in aligned) if aligned else None
+        if generation is None or share is None:
+            raise ValueError(f"Insufficient forecast data for {period}")
+        if period in coal and period in total and total[period] > 0:
+            generation = total[period]
+            share = coal[period] / generation
+        months.append({"period": period, "electricity_pj": generation, "coal_share": share,
+                       "coal_input_pj": generation * share / COAL_POWER_EFFICIENCY, "observed_output": period in coal})
+    previous = [month_name(month_index(period) - 12) for period in periods]
+    last_same = sum(coal[key] for key in previous) / COAL_POWER_EFFICIENCY if all(key in coal for key in previous) else None
+    return {"months": months, "efficiency": COAL_POWER_EFFICIENCY, "actual_through": max(coal),
+            "last_winter_input_pj": last_same}
+
+
+def annual_point(series, target, method):
+    recent = sorted(year for year in series if year < target)[-5:]
+    if not recent:
+        return None
+    values = [series[year] for year in recent]
+    if method == "previous":
+        return values[-1]
+    if method == "mean":
+        return mean(values[-3:])
+    slope = np.polyfit([int(year) for year in recent], values, 1)[0] if len(recent) >= 3 else 0
+    return max(0, float(values[-1] + slope * (int(target) - int(recent[-1]))))
+
+
+def annual_outlook(flows, year):
+    demand = flows["demand"]
+    last = max(demand)
+    methods = ("previous", "mean", "trend")
+    horizon = int(year) - int(last)
+    observed = [(period, {key: value for key, value in demand.items() if int(key) <= int(period) - horizon})
+                for period in sorted(demand)[-10:]]
+    observed = [(period, training) for period, training in observed if len(training) >= 5]
+    errors = {name: mean(abs(demand[period] - annual_point(training, period, name))
+                         for period, training in observed) for name in methods}
+    best = min(errors, key=errors.get)
+    method = best if errors[best] < 0.95 * errors["previous"] else "previous"
+    return {
+        "actual": list_points(demand), "latest_flows": {key: latest(series) for key, series in flows.items() if series},
+        "outlook": {"year": year, "value": annual_point(demand, year, method), "method": method,
+                    "years_ahead": horizon, "backtest_years": len(observed),
+                    "mae_pj": errors[method], "persistence_mae_pj": errors["previous"]},
+    }
+
+
+def build_balance(inputs, archive, korea, as_of):
+    annual, gas, power, temperatures, household, nino = inputs
+    year = int(as_of[:4]) - (int(as_of[5:7]) <= 2)
+    issue = f"{year}-11"
+    periods = winter_periods(year)
+    this_month = as_of[:7]
+    regions = {}
+    for code, (label, _, _, _) in REGIONS.items():
+        gas_region = {flow: published(series, this_month) for flow, series in gas[code].items()}
+        power_region = {flow: published(series, this_month) for flow, series in power[code].items()}
+        national = {}
+        for fuel, data in annual.items():
+            flows = {flow: published(series, as_of[:4]) for flow, series in data[code].items() if series}
+            national[fuel] = annual_outlook(flows, str(year + 1))
+        heat = None
+        if code == "EU27":
+            heat = {"annual_final": {category: latest(values) for category, values in household.items()},
+                    "kind": "eurostat"}
+        elif code == "KOR" and korea and korea.get("periods") == periods and korea["as_of"] <= as_of:
+            sector = {item["id"]: item for item in korea["series"]}
+            heat = {"kind": "korea", "home_gas_pj": sum(row["values"]["forecast"] for row in sector["gas_heat"]["scenarios"]) * GAS_NET,
+                    "nonmetal_coal_kt": sum(row["values"]["forecast"] for row in sector["coal"]["scenarios"]),
+                    "actual_through": sector["gas_heat"]["actual_through"]}
+        regions[code] = {
+            "label": label, "annual": national, "gas": gas_forecast(gas_region, monthly_temperatures(temperatures[code]),
+                                                                    nino, archive[code], issue, periods, this_month),
+            "power": power_forecast(power_region, periods, issue, this_month), "heat": heat,
+        }
+    return {
+        "schema_version": "energy_balance_outlook_v1", "as_of": as_of, "periods": periods,
+        "forecast_issue": f"{issue}-08",
+        "conversion": {"gas_ncv_ratio": GAS_NET, "coal_power_efficiency": COAL_POWER_EFFICIENCY,
+                       "lng_ncv_gj_t": LNG_NCV_GJ_T},
+        "regions": regions, "sources": SOURCES,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--as-of", type=date.fromisoformat, default=datetime.now(ZoneInfo("Asia/Seoul")).date())
+    parser.add_argument("--cache", type=Path, required=True, help="Source snapshot cache, use a fresh directory to update")
+    parser.add_argument("--weather-cache", type=Path, required=True, help="November NMME market summaries produced by global_outlook.py")
+    parser.add_argument("--workers", type=int, default=6)
+    parser.add_argument("--output", type=Path, default=ROOT / "public/data/energy_balance_outlook_v1.json")
+    args = parser.parse_args()
+    as_of = str(args.as_of)
+    korea_file = ROOT / "public/data/energy_heat_outlook_v1.json"
+    korea = json.loads(korea_file.read_text()) if korea_file.exists() else None
+    archive = archive_issues(args.weather_cache, as_of)
+    if not any(archive.values()):
+        raise ValueError("No released November NOAA NMME market summaries")
+    inputs = load_inputs(args.cache, args.as_of, args.workers)
+    write_atomic(args.output, build_balance(inputs, archive, korea, as_of))
+
+
+if __name__ == "__main__":
+    main()

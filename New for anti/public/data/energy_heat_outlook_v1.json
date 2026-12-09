@@ -1,0 +1,904 @@
+{
+  "schema_version": "energy_heat_outlook_v1",
+  "country": "KR",
+  "as_of": "2026-12-05",
+  "valid_until": "2027-01-09",
+  "periods": [
+    "2026-12",
+    "2027-01",
+    "2027-02"
+  ],
+  "signals": {
+    "2026-12": {
+      "air_c": 1.482,
+      "released_at": "2026-11-08",
+      "nino34_c": 3.481,
+      "local_sst_c": 0.528,
+      "issue": "2026-11",
+      "url": "https://ftp.cpc.ncep.noaa.gov/NMME/realtime_anom/ENSMEAN/2026110800/NMME.tmp2m.202611.ENSMEAN.anom.nc"
+    },
+    "2027-01": {
+      "air_c": 1.576,
+      "released_at": "2026-11-08",
+      "nino34_c": 3.417,
+      "local_sst_c": 0.617,
+      "issue": "2026-11",
+      "url": "https://ftp.cpc.ncep.noaa.gov/NMME/realtime_anom/ENSMEAN/2026110800/NMME.tmp2m.202611.ENSMEAN.anom.nc"
+    },
+    "2027-02": {
+      "air_c": 1.341,
+      "released_at": "2026-11-08",
+      "nino34_c": 3.022,
+      "local_sst_c": 0.724,
+      "issue": "2026-11",
+      "url": "https://ftp.cpc.ncep.noaa.gov/NMME/realtime_anom/ENSMEAN/2026110800/NMME.tmp2m.202611.ENSMEAN.anom.nc"
+    }
+  },
+  "series": [
+    {
+      "id": "gas_heat",
+      "label": "가정 난방용 도시가스",
+      "unit": "PJ",
+      "scope": "가정용 월별 실적에서 취사분을 뺀 추정치",
+      "scenarios": [
+        {
+          "period": "2026-12",
+          "method": "weather",
+          "reference": "baseline",
+          "fit": {
+            "from": "2020-12",
+            "through": "2026-09",
+            "months": 70
+          },
+          "values": {
+            "cold": 70.8,
+            "normal": 65.8,
+            "warm": 60.79,
+            "forecast": 62.09
+          },
+          "trend_sensitivity": 60.65,
+          "trend_validation": {
+            "months": 12,
+            "from": "2022-12",
+            "through": "2026-02",
+            "mae": 3.72,
+            "reference_mae": 3.71,
+            "blocks": [
+              {
+                "from": "2022-12",
+                "through": "2024-02",
+                "mae": 4.5,
+                "reference_mae": 4.44
+              },
+              {
+                "from": "2024-12",
+                "through": "2026-02",
+                "mae": 2.95,
+                "reference_mae": 2.98
+              }
+            ]
+          },
+          "with_observed_weather": {
+            "months": 12,
+            "from": "2022-12",
+            "through": "2026-02",
+            "mae": 2.78,
+            "reference_mae": 4.71,
+            "blocks": [
+              {
+                "from": "2022-12",
+                "through": "2024-02",
+                "mae": 3.19,
+                "reference_mae": 5.39
+              },
+              {
+                "from": "2024-12",
+                "through": "2026-02",
+                "mae": 2.37,
+                "reference_mae": 4.03
+              }
+            ]
+          },
+          "with_archived_forecast": {
+            "months": 12,
+            "from": "2022-12",
+            "through": "2026-02",
+            "mae": 3.71,
+            "reference_mae": 4.71,
+            "blocks": [
+              {
+                "from": "2022-12",
+                "through": "2024-02",
+                "mae": 4.44,
+                "reference_mae": 5.39
+              },
+              {
+                "from": "2024-12",
+                "through": "2026-02",
+                "mae": 2.98,
+                "reference_mae": 4.03
+              }
+            ]
+          },
+          "nino_comparison": {
+            "months": 12,
+            "from": "2022-12",
+            "through": "2026-02",
+            "mae": 2.88,
+            "reference_mae": 2.78,
+            "blocks": [
+              {
+                "from": "2022-12",
+                "through": "2024-02",
+                "mae": 3.01,
+                "reference_mae": 3.19
+              },
+              {
+                "from": "2024-12",
+                "through": "2026-02",
+                "mae": 2.76,
+                "reference_mae": 2.37
+              }
+            ]
+          }
+        },
+        {
+          "period": "2027-01",
+          "method": "weather",
+          "reference": "baseline",
+          "fit": {
+            "from": "2021-01",
+            "through": "2026-09",
+            "months": 69
+          },
+          "values": {
+            "cold": 89.2,
+            "normal": 84.23,
+            "warm": 79.26,
+            "forecast": 80.32
+          },
+          "trend_sensitivity": 78.83,
+          "trend_validation": {
+            "months": 12,
+            "from": "2022-12",
+            "through": "2026-02",
+            "mae": 3.72,
+            "reference_mae": 3.71,
+            "blocks": [
+              {
+                "from": "2022-12",
+                "through": "2024-02",
+                "mae": 4.5,
+                "reference_mae": 4.44
+              },
+              {
+                "from": "2024-12",
+                "through": "2026-02",
+                "mae": 2.95,
+                "reference_mae": 2.98
+              }
+            ]
+          },
+          "with_observed_weather": {
+            "months": 12,
+            "from": "2022-12",
+            "through": "2026-02",
+            "mae": 2.78,
+            "reference_mae": 4.71,
+            "blocks": [
+              {
+                "from": "2022-12",
+                "through": "2024-02",
+                "mae": 3.19,
+                "reference_mae": 5.39
+              },
+              {
+                "from": "2024-12",
+                "through": "2026-02",
+                "mae": 2.37,
+                "reference_mae": 4.03
+              }
+            ]
+          },
+          "with_archived_forecast": {
+            "months": 12,
+            "from": "2022-12",
+            "through": "2026-02",
+            "mae": 3.71,
+            "reference_mae": 4.71,
+            "blocks": [
+              {
+                "from": "2022-12",
+                "through": "2024-02",
+                "mae": 4.44,
+                "reference_mae": 5.39
+              },
+              {
+                "from": "2024-12",
+                "through": "2026-02",
+                "mae": 2.98,
+                "reference_mae": 4.03
+              }
+            ]
+          },
+          "nino_comparison": {
+            "months": 12,
+            "from": "2022-12",
+            "through": "2026-02",
+            "mae": 2.88,
+            "reference_mae": 2.78,
+            "blocks": [
+              {
+                "from": "2022-12",
+                "through": "2024-02",
+                "mae": 3.01,
+                "reference_mae": 3.19
+              },
+              {
+                "from": "2024-12",
+                "through": "2026-02",
+                "mae": 2.76,
+                "reference_mae": 2.37
+              }
+            ]
+          }
+        },
+        {
+          "period": "2027-02",
+          "method": "weather",
+          "reference": "baseline",
+          "fit": {
+            "from": "2021-02",
+            "through": "2026-09",
+            "months": 68
+          },
+          "values": {
+            "cold": 78.47,
+            "normal": 74.03,
+            "warm": 69.59,
+            "forecast": 71.05
+          },
+          "trend_sensitivity": 69.82,
+          "trend_validation": {
+            "months": 12,
+            "from": "2022-12",
+            "through": "2026-02",
+            "mae": 3.72,
+            "reference_mae": 3.71,
+            "blocks": [
+              {
+                "from": "2022-12",
+                "through": "2024-02",
+                "mae": 4.5,
+                "reference_mae": 4.44
+              },
+              {
+                "from": "2024-12",
+                "through": "2026-02",
+                "mae": 2.95,
+                "reference_mae": 2.98
+              }
+            ]
+          },
+          "with_observed_weather": {
+            "months": 12,
+            "from": "2022-12",
+            "through": "2026-02",
+            "mae": 2.78,
+            "reference_mae": 4.71,
+            "blocks": [
+              {
+                "from": "2022-12",
+                "through": "2024-02",
+                "mae": 3.19,
+                "reference_mae": 5.39
+              },
+              {
+                "from": "2024-12",
+                "through": "2026-02",
+                "mae": 2.37,
+                "reference_mae": 4.03
+              }
+            ]
+          },
+          "with_archived_forecast": {
+            "months": 12,
+            "from": "2022-12",
+            "through": "2026-02",
+            "mae": 3.71,
+            "reference_mae": 4.71,
+            "blocks": [
+              {
+                "from": "2022-12",
+                "through": "2024-02",
+                "mae": 4.44,
+                "reference_mae": 5.39
+              },
+              {
+                "from": "2024-12",
+                "through": "2026-02",
+                "mae": 2.98,
+                "reference_mae": 4.03
+              }
+            ]
+          },
+          "nino_comparison": {
+            "months": 12,
+            "from": "2022-12",
+            "through": "2026-02",
+            "mae": 2.88,
+            "reference_mae": 2.78,
+            "blocks": [
+              {
+                "from": "2022-12",
+                "through": "2024-02",
+                "mae": 3.01,
+                "reference_mae": 3.19
+              },
+              {
+                "from": "2024-12",
+                "through": "2026-02",
+                "mae": 2.76,
+                "reference_mae": 2.37
+              }
+            ]
+          }
+        }
+      ],
+      "history": [
+        {
+          "period": "2020-12",
+          "air_c": -0.51,
+          "nino34": -0.99,
+          "value": 68.9
+        },
+        {
+          "period": "2021-01",
+          "air_c": 0.39,
+          "nino34": -0.9,
+          "value": 89.27
+        },
+        {
+          "period": "2021-02",
+          "air_c": 2.04,
+          "nino34": -0.87,
+          "value": 70.76
+        },
+        {
+          "period": "2021-12",
+          "air_c": 0.95,
+          "nino34": -1.05,
+          "value": 66.52
+        },
+        {
+          "period": "2022-01",
+          "air_c": 0.47,
+          "nino34": -0.83,
+          "value": 86.74
+        },
+        {
+          "period": "2022-02",
+          "air_c": -1.07,
+          "nino34": -0.71,
+          "value": 80.59
+        },
+        {
+          "period": "2022-12",
+          "air_c": -1.99,
+          "nino34": -0.84,
+          "value": 70.62
+        },
+        {
+          "period": "2023-01",
+          "air_c": 0.92,
+          "nino34": -0.69,
+          "value": 85.8
+        },
+        {
+          "period": "2023-02",
+          "air_c": 1.81,
+          "nino34": -0.44,
+          "value": 69.73
+        },
+        {
+          "period": "2023-12",
+          "air_c": 1.48,
+          "nino34": 1.99,
+          "value": 65.86
+        },
+        {
+          "period": "2024-01",
+          "air_c": 1.81,
+          "nino34": 1.78,
+          "value": 77.78
+        },
+        {
+          "period": "2024-02",
+          "air_c": 2.97,
+          "nino34": 1.53,
+          "value": 67.38
+        },
+        {
+          "period": "2024-12",
+          "air_c": 0.36,
+          "nino34": -0.62,
+          "value": 62.43
+        },
+        {
+          "period": "2025-01",
+          "air_c": 1.21,
+          "nino34": -0.71,
+          "value": 81.0
+        },
+        {
+          "period": "2025-02",
+          "air_c": -1.78,
+          "nino34": -0.35,
+          "value": 79.04
+        },
+        {
+          "period": "2025-12",
+          "air_c": 1.09,
+          "nino34": -0.61,
+          "value": 61.93
+        },
+        {
+          "period": "2026-01",
+          "air_c": -0.95,
+          "nino34": -0.54,
+          "value": 84.91
+        },
+        {
+          "period": "2026-02",
+          "air_c": 1.23,
+          "nino34": -0.2,
+          "value": 72.88
+        }
+      ],
+      "source": {
+        "released_at": "2026-11-23",
+        "url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=2582&seq=1"
+      },
+      "actual_through": "2026-09",
+      "dataset": {
+        "from": "2020-09",
+        "through": "2026-09",
+        "months": 73
+      }
+    },
+    {
+      "id": "coal",
+      "label": "비금속광물 공정열용 연료탄",
+      "unit": "천 톤",
+      "scope": "시멘트 등 비금속광물 업종의 유연탄 사용량 · 아역청탄 포함",
+      "scenarios": [
+        {
+          "period": "2026-12",
+          "method": "last_year",
+          "reference": "last_year",
+          "fit": {
+            "from": "2020-12",
+            "through": "2026-09",
+            "months": 70
+          },
+          "values": {
+            "cold": 219.0,
+            "normal": 219.0,
+            "warm": 219.0,
+            "forecast": 219.0
+          },
+          "trend_sensitivity": 188.9,
+          "trend_validation": {
+            "months": 12,
+            "from": "2022-12",
+            "through": "2026-02",
+            "mae": 22.95,
+            "reference_mae": 25.97,
+            "blocks": [
+              {
+                "from": "2022-12",
+                "through": "2024-02",
+                "mae": 16.33,
+                "reference_mae": 12.49
+              },
+              {
+                "from": "2024-12",
+                "through": "2026-02",
+                "mae": 29.57,
+                "reference_mae": 39.44
+              }
+            ]
+          },
+          "with_observed_weather": {
+            "months": 12,
+            "from": "2022-12",
+            "through": "2026-02",
+            "mae": 25.97,
+            "reference_mae": 25.97,
+            "blocks": [
+              {
+                "from": "2022-12",
+                "through": "2024-02",
+                "mae": 12.49,
+                "reference_mae": 12.49
+              },
+              {
+                "from": "2024-12",
+                "through": "2026-02",
+                "mae": 39.44,
+                "reference_mae": 39.44
+              }
+            ]
+          },
+          "with_archived_forecast": {
+            "months": 12,
+            "from": "2022-12",
+            "through": "2026-02",
+            "mae": 25.97,
+            "reference_mae": 25.97,
+            "blocks": [
+              {
+                "from": "2022-12",
+                "through": "2024-02",
+                "mae": 12.49,
+                "reference_mae": 12.49
+              },
+              {
+                "from": "2024-12",
+                "through": "2026-02",
+                "mae": 39.44,
+                "reference_mae": 39.44
+              }
+            ]
+          },
+          "nino_comparison": {
+            "months": 3,
+            "from": "2022-12",
+            "through": "2023-02",
+            "mae": 12.56,
+            "reference_mae": 12.47,
+            "blocks": [
+              {
+                "from": "2022-12",
+                "through": "2022-12",
+                "mae": 7.79,
+                "reference_mae": 5.48
+              },
+              {
+                "from": "2023-01",
+                "through": "2023-02",
+                "mae": 14.94,
+                "reference_mae": 15.97
+              }
+            ]
+          }
+        },
+        {
+          "period": "2027-01",
+          "method": "last_year",
+          "reference": "last_year",
+          "fit": {
+            "from": "2021-01",
+            "through": "2026-09",
+            "months": 69
+          },
+          "values": {
+            "cold": 146.0,
+            "normal": 146.0,
+            "warm": 146.0,
+            "forecast": 146.0
+          },
+          "trend_sensitivity": 122.31,
+          "trend_validation": {
+            "months": 12,
+            "from": "2022-12",
+            "through": "2026-02",
+            "mae": 22.95,
+            "reference_mae": 25.97,
+            "blocks": [
+              {
+                "from": "2022-12",
+                "through": "2024-02",
+                "mae": 16.33,
+                "reference_mae": 12.49
+              },
+              {
+                "from": "2024-12",
+                "through": "2026-02",
+                "mae": 29.57,
+                "reference_mae": 39.44
+              }
+            ]
+          },
+          "with_observed_weather": {
+            "months": 12,
+            "from": "2022-12",
+            "through": "2026-02",
+            "mae": 25.97,
+            "reference_mae": 25.97,
+            "blocks": [
+              {
+                "from": "2022-12",
+                "through": "2024-02",
+                "mae": 12.49,
+                "reference_mae": 12.49
+              },
+              {
+                "from": "2024-12",
+                "through": "2026-02",
+                "mae": 39.44,
+                "reference_mae": 39.44
+              }
+            ]
+          },
+          "with_archived_forecast": {
+            "months": 12,
+            "from": "2022-12",
+            "through": "2026-02",
+            "mae": 25.97,
+            "reference_mae": 25.97,
+            "blocks": [
+              {
+                "from": "2022-12",
+                "through": "2024-02",
+                "mae": 12.49,
+                "reference_mae": 12.49
+              },
+              {
+                "from": "2024-12",
+                "through": "2026-02",
+                "mae": 39.44,
+                "reference_mae": 39.44
+              }
+            ]
+          },
+          "nino_comparison": {
+            "months": 3,
+            "from": "2022-12",
+            "through": "2023-02",
+            "mae": 12.56,
+            "reference_mae": 12.47,
+            "blocks": [
+              {
+                "from": "2022-12",
+                "through": "2022-12",
+                "mae": 7.79,
+                "reference_mae": 5.48
+              },
+              {
+                "from": "2023-01",
+                "through": "2023-02",
+                "mae": 14.94,
+                "reference_mae": 15.97
+              }
+            ]
+          }
+        },
+        {
+          "period": "2027-02",
+          "method": "last_year",
+          "reference": "last_year",
+          "fit": {
+            "from": "2021-02",
+            "through": "2026-09",
+            "months": 68
+          },
+          "values": {
+            "cold": 155.0,
+            "normal": 155.0,
+            "warm": 155.0,
+            "forecast": 155.0
+          },
+          "trend_sensitivity": 130.89,
+          "trend_validation": {
+            "months": 12,
+            "from": "2022-12",
+            "through": "2026-02",
+            "mae": 22.95,
+            "reference_mae": 25.97,
+            "blocks": [
+              {
+                "from": "2022-12",
+                "through": "2024-02",
+                "mae": 16.33,
+                "reference_mae": 12.49
+              },
+              {
+                "from": "2024-12",
+                "through": "2026-02",
+                "mae": 29.57,
+                "reference_mae": 39.44
+              }
+            ]
+          },
+          "with_observed_weather": {
+            "months": 12,
+            "from": "2022-12",
+            "through": "2026-02",
+            "mae": 25.97,
+            "reference_mae": 25.97,
+            "blocks": [
+              {
+                "from": "2022-12",
+                "through": "2024-02",
+                "mae": 12.49,
+                "reference_mae": 12.49
+              },
+              {
+                "from": "2024-12",
+                "through": "2026-02",
+                "mae": 39.44,
+                "reference_mae": 39.44
+              }
+            ]
+          },
+          "with_archived_forecast": {
+            "months": 12,
+            "from": "2022-12",
+            "through": "2026-02",
+            "mae": 25.97,
+            "reference_mae": 25.97,
+            "blocks": [
+              {
+                "from": "2022-12",
+                "through": "2024-02",
+                "mae": 12.49,
+                "reference_mae": 12.49
+              },
+              {
+                "from": "2024-12",
+                "through": "2026-02",
+                "mae": 39.44,
+                "reference_mae": 39.44
+              }
+            ]
+          },
+          "nino_comparison": {
+            "months": 3,
+            "from": "2022-12",
+            "through": "2023-02",
+            "mae": 12.56,
+            "reference_mae": 12.47,
+            "blocks": [
+              {
+                "from": "2022-12",
+                "through": "2022-12",
+                "mae": 7.79,
+                "reference_mae": 5.48
+              },
+              {
+                "from": "2023-01",
+                "through": "2023-02",
+                "mae": 14.94,
+                "reference_mae": 15.97
+              }
+            ]
+          }
+        }
+      ],
+      "history": [
+        {
+          "period": "2020-12",
+          "air_c": -0.51,
+          "nino34": -0.99,
+          "value": 310
+        },
+        {
+          "period": "2021-01",
+          "air_c": 0.39,
+          "nino34": -0.9,
+          "value": 267
+        },
+        {
+          "period": "2021-02",
+          "air_c": 2.04,
+          "nino34": -0.87,
+          "value": 223
+        },
+        {
+          "period": "2021-12",
+          "air_c": 0.95,
+          "nino34": -1.05,
+          "value": 306
+        },
+        {
+          "period": "2022-01",
+          "air_c": 0.47,
+          "nino34": -0.83,
+          "value": 267
+        },
+        {
+          "period": "2022-02",
+          "air_c": -1.07,
+          "nino34": -0.71,
+          "value": 246
+        },
+        {
+          "period": "2022-12",
+          "air_c": -1.99,
+          "nino34": -0.84,
+          "value": 307
+        },
+        {
+          "period": "2023-01",
+          "air_c": 0.92,
+          "nino34": -0.69,
+          "value": 253
+        },
+        {
+          "period": "2023-02",
+          "air_c": 1.81,
+          "nino34": -0.44,
+          "value": 251
+        },
+        {
+          "period": "2023-12",
+          "air_c": 1.48,
+          "nino34": 1.99,
+          "value": 299
+        },
+        {
+          "period": "2024-01",
+          "air_c": 1.81,
+          "nino34": 1.78,
+          "value": 223
+        },
+        {
+          "period": "2024-02",
+          "air_c": 2.97,
+          "nino34": 1.53,
+          "value": 243
+        },
+        {
+          "period": "2024-12",
+          "air_c": 0.36,
+          "nino34": -0.62,
+          "value": 222
+        },
+        {
+          "period": "2025-01",
+          "air_c": 1.21,
+          "nino34": -0.71,
+          "value": 165
+        },
+        {
+          "period": "2025-02",
+          "air_c": -1.78,
+          "nino34": -0.35,
+          "value": 156
+        },
+        {
+          "period": "2025-12",
+          "air_c": 1.09,
+          "nino34": -0.61,
+          "value": 219
+        },
+        {
+          "period": "2026-01",
+          "air_c": -0.95,
+          "nino34": -0.54,
+          "value": 146
+        },
+        {
+          "period": "2026-02",
+          "air_c": 1.23,
+          "nino34": -0.2,
+          "value": 155
+        }
+      ],
+      "source": {
+        "released_at": "2026-11-23",
+        "url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=2582&seq=1"
+      },
+      "actual_through": "2026-09",
+      "dataset": {
+        "from": "2020-09",
+        "through": "2026-09",
+        "months": 73
+      }
+    }
+  ],
+  "observed_weather": "https://power.larc.nasa.gov/docs/services/api/temporal/monthly/",
+  "enso_source": "https://www.cpc.ncep.noaa.gov/data/indices/sstoi.indices",
+  "cooking_source": "https://www.data.go.kr/data/3053099/fileData.do"
+}
