@@ -3294,7 +3294,7 @@ async function handleSecHolders(request, env) {
     if (!/^[A-Z0-9.\-]{1,10}$/.test(t)) {
         return new Response(JSON.stringify({ error: 'ticker required' }), { status: 400, headers: JSON_HEADERS });
     }
-    return kvCachedJson(env, `sec:holders:v3:${t}`, 86400, async () => {
+    return kvCachedJson(env, `sec:holders:v4:${t}`, 86400, async () => {
         const row = (await secIndex(env)).find((r) => String(r[0]).toUpperCase() === t || String(r[0]).toUpperCase() === t.replace('.', '-'));
         if (!row) return { ok: false, status: 404, statusText: 'not an SEC filer' };
         const cik = Number(row[2]);
@@ -3346,6 +3346,13 @@ async function handleSecHolders(request, env) {
                     votes[c] = m[2] ? (SEC_WORD_NUM[m[2].toLowerCase()] ?? Number(m[2])) : 0;
                 }
                 if (!Object.keys(votes).length) votes = null;
+                // 클래스별 발행주식 수 ('5,823,665,113 shares of Class A common stock ... outstanding')
+                const cs = {};
+                const rs = /([\d,]{5,}) shares of (?:our )?Class ([A-C]) (?:common |capital )?stock/gi;
+                let n;
+                while ((n = rs.exec(text))) { const c = n[2].toUpperCase(); if (cs[c] === undefined) cs[c] = secNum(n[1]); }
+                if (votes && Object.keys(cs).length) votes = { per_share: votes, shares: cs };
+                else if (votes) votes = { per_share: votes, shares: null };
             }
         }
         return { ok: true, body: { cik, name: j.name, ticker: t, holders: [...seen.values()], votes, proxy: proxy ? `${base(proxy.acc)}/${proxy.doc}` : null,

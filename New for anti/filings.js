@@ -141,9 +141,21 @@
             return `<div class="gov-pie-box"><div><h4 class="gov-sub">${esc(cls)}</h4>${govPieSvg(sl, 130)}</div>
                 <ul class="gov-pie-legend">${sl.map((x) => `<li><i style="background:${x.ink}"></i><b>${x.label}</b> ${pct(x.v)}${x.who ? `<br><small>${x.who}</small>` : ''}</li>`).join('')}</ul></div>`;
         }).join('');
-        const v = j.votes && Object.keys(j.votes).length > 1
-            ? `<p class="fin-note"><b>차등의결권</b> — ${Object.entries(j.votes).map(([c, n]) => `Class ${esc(c)} 주당 ${n ? `${n}표` : '의결권 없음'}`).join(' · ')}.
-                지분율이 같아도 의결권 비중은 클래스별 표 수만큼 달라집니다 (<a href="${esc(j.proxy)}" target="_blank" rel="noopener">위임장 원문</a>).</p>` : '';
+        // 워커 v4: { per_share: {A:1,B:10}, shares: {A:..,B:..,C:..} } (v3 이전은 per_share 만)
+        const ps = j.votes?.per_share || (j.votes && !j.votes.shares ? j.votes : null);
+        const cs = j.votes?.shares || null;
+        let v = '';
+        if (ps && Object.keys(ps).length > 1) {
+            const VINK = ['#e8b86d', '#f08a8a', '#7aa2f7', '#6fcf97'];
+            const cls = Object.keys({ ...(cs || {}), ...ps }).sort();
+            const vt = cls.map((c) => ({ c, s: cs?.[c] ?? null, n: ps[c] ?? 0 })).map((x, i) => ({ ...x, ink: VINK[i % 4], v: Number.isFinite(x.s) ? x.s * x.n : null }));
+            const tot = vt.reduce((a, x) => a + (x.v || 0), 0), stot = vt.reduce((a, x) => a + (x.s || 0), 0);
+            const pie = tot > 0 && vt.every((x) => x.v !== null)
+                ? `<div class="gov-pie-box"><div><h4 class="gov-sub">의결권 기준</h4>${govPieSvg(vt.filter((x) => x.v > 0).map((x) => ({ label: `Class ${x.c}`, v: x.v / tot, ink: x.ink })), 130)}</div>
+                    <ul class="gov-pie-legend">${vt.map((x) => `<li><i style="background:${x.v ? x.ink : '#5b6474'}"></i><b>Class ${esc(x.c)}</b> 의결권 ${pct(x.v / tot)} · 주식 수 ${pct(x.s / stot)}<br><small>${(x.s / 1e6).toLocaleString(undefined, { maximumFractionDigits: 0 })}백만 주 × 주당 ${x.n}표</small></li>`).join('')}</ul></div>` : '';
+            v = `${pie}<p class="fin-note"><b>차등의결권</b> — ${cls.map((c) => `Class ${esc(c)} 주당 ${ps[c] ? `${ps[c]}표` : '의결권 없음'}`).join(' · ')}.
+                주식 수 비중과 의결권 비중이 크게 다를 수 있습니다 (<a href="${esc(j.proxy)}" target="_blank" rel="noopener">위임장 원문</a>).</p>`;
+        }
         const box = document.createElement('section');
         box.className = 'fin-block fin-block-wide fl-box';
         box.innerHTML = `<h3 class="fl-title">주주 구성 — 5% 이상 보유 공시 (Schedule 13D/13G)</h3>${pies}${v}
