@@ -214,6 +214,7 @@ const govStructLoad = async () => {
 const GOV_KIND = {
     circular: ['순환출자 있음', '계열사 셋 이상이 출자로 고리를 이룹니다 (A → B → C → A).'],
     holding: ['지주회사 체계', '정점 회사가 지주회사(업종코드 64992·7151)이고, 출자 고리가 없습니다.'],
+    operating_holding: ['사실상 지주회사 (사업지주형)', '정점 사업회사가 계열사를 거의 모두 직접 보유하고, 계열사끼리 서로 출자하지 않습니다. 법상 지주회사(공정거래법: 자회사 주식가액이 자산총액의 50% 이상)로 신고된 회사는 아닙니다.'],
     cross: ['지주회사 없음 · 계열사 간 출자', '출자 고리는 없지만 정점이 지주회사가 아닌 사업회사입니다.'],
     unknown: ['구조를 판정할 연결이 부족합니다', ''],
 };
@@ -242,7 +243,7 @@ const govStructHtml = (S, me) => {
     const cov = S.coverage || {};
     return `<div class="gov-struct-head"><b class="gov-kind gov-kind-${finEsc(S.kind)}">${finEsc(label)}</b>
             <span>${finEsc(S.name)} · ${finEsc(blurb)}</span></div>
-        ${S.apex ? `<p class="gov-apex">정점: <b>${finEsc(S.apex.name)}</b>${S.apex.holding ? ' (지주회사)' : ''} — 계열사 ${S.apex.reach}곳에 직·간접 출자
+        ${S.apex ? `<p class="gov-apex">정점: <b>${finEsc(S.apex.name)}</b>${S.apex.holding ? ' (지주회사)' : ''} — 계열사 ${S.apex.reach}곳에 직·간접 출자${S.apex.direct != null ? ` (그중 ${S.apex.direct}곳 직접 보유)` : ''}
             ${(S.apex_owners || []).length ? `<br><small>정점의 최대주주: ${S.apex_owners.slice(0, 5).map((o) => `${finEsc(o.name)} ${govPct(o.ratio)}`).join(' · ')}</small>` : ''}</p>` : ''}
         ${(S.cycles || []).length ? `<p class="gov-cycle">${S.cycles.map((c) => `<b>${finEsc(c.kind)}</b>: ${(c.links || []).map((l) =>
             `${finEsc(l.from)} → ${govPct(l.ratio)} → `).join('')}${finEsc(c.path?.[0] || '')}

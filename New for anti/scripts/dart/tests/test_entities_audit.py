@@ -126,6 +126,23 @@ class AuditStatements(unittest.TestCase):
         self.assertEqual(r["current"]["assets"], 90_000)
         self.assertEqual(r["gaap"], "K-IFRS")
 
+    def test_cover_date_wins_over_a_note_and_costs_are_magnitudes(self):
+        # 신송산업 FY2025: K-IFRS costs in parentheses, and an IFRS 18 note naming
+        # '2026년 12월 31일로 종료되는 회계연도의 비교정보'
+        doc = ("<P>제 19(당) 기 2025년 12월 31일 현재 제 18(전) 기 2024년 12월 31일 현재 한국채택국제회계기준</P>"
+               "<P>재무상태표 (단위: 원)</P>"
+               + table([["자산총계", "63,165", "65,115"], ["부채총계", "26,708", "29,154"], ["자본총계", "36,456", "35,961"]],
+                       head=[["과 목", "당기말", "전기말"]])
+               + "<P>제 19(당) 기 2025년 01월 01일부터 2025년 12월 31일까지</P><P>포괄손익계산서 (단위: 원)</P>"
+               + table([["매출액", "23,135", "23,257"], ["매출원가", "(14,578)", "(16,933)"], ["매출총이익", "8,557", "6,323"],
+                        ["판매비와관리비", "(2,721)", "(2,443)"], ["영업이익", "5,835", "3,880"], ["당기순이익", "561", "2,651"]],
+                       head=[["과 목", "당기", "전기"]])
+               + "<P>기준서의 소급작성 요구에 따라, 2026년 12월 31일로 종료되는 회계연도의 비교정보는 재작성됩니다.</P>")
+        r = statements(doc)
+        self.assertEqual(r["period_end"], "2025-12-31")
+        self.assertEqual((r["current"]["cogs"], r["current"]["sga"]), (14_578, 2_721))
+        self.assertEqual(r["current"]["revenue"] - r["current"]["cogs"], r["current"]["gross_profit"])
+
 
 if __name__ == "__main__":
     unittest.main()
