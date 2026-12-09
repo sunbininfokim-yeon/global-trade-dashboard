@@ -259,7 +259,7 @@ const renderCompanyCalc = async (host) => {
         industry.replaceChildren();
         const revision = ++industryRevision;
         if (it.unlisted || /^\d{6}(?:\.(?:KS|KQ))?$/i.test(it.yahoo ?? '')) {
-            import('/industry-relations/view.mjs').then(({ mountCompany }) => {
+            import('/industry-relations/view.mjs?v=1').then(({ mountCompany }) => {
                 if (industry.isConnected && revision === industryRevision) mountCompany(industry, it);
             }).catch(() => {
                 if (industry.isConnected && revision === industryRevision) {

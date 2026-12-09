@@ -1,7 +1,7 @@
 import {
     bandLabel, bestPathIndex, categoryLabels, companyId, companyPaths, industryGroups,
     krxCode, observationBands, positionedNodes,
-} from './model.mjs';
+} from './model.mjs?v=1';
 
 const DATA_URL = '/public/data/industry_relations_v1.json';
 const contexts = new WeakMap();
@@ -30,7 +30,7 @@ function style() {
     const link = document.createElement('link');
     link.id = 'industry-relations-style';
     link.rel = 'stylesheet';
-    link.href = new URL('view.css', import.meta.url).href;
+    link.href = new URL('view.css?v=1', import.meta.url).href;
     document.head.append(link);
 }
 

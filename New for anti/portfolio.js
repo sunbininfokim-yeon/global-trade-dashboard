@@ -1964,7 +1964,7 @@ const renderPortfolioLab = async (host) => {
 
         renderPfInput(form, run, (symbols) => {
             const revision = ++industryRevision;
-            import('/industry-relations/view.mjs').then(({ mountPortfolio }) => {
+            import('/industry-relations/view.mjs?v=1').then(({ mountPortfolio }) => {
                 if (industry.isConnected && revision === industryRevision) mountPortfolio(industry, symbols);
             }).catch(() => {
                 if (industry.isConnected && revision === industryRevision) {

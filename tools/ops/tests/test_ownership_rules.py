@@ -132,12 +132,6 @@ class PollingScopeTests(unittest.TestCase):
                      '.github/workflows/ownership_guard.yml'):
             self.assertNotIn(path, scoped_paths('codex/commodity-monthly-automation'))
 
-    def test_industry_relations_scope_only_allows_calculators_and_loader(self):
-        branch = 'codex/industry-relations-calculators-20261208'
-        self.assertEqual(scoped_paths(branch), {
-            'New for anti/portfolio.js', 'New for anti/calculator.js', 'New for anti/index.html'})
-        self.assertFalse(scoped_paths(branch + '-extra'))
-
 
 if __name__ == '__main__':
     unittest.main()

@@ -92,9 +92,6 @@ ISRAEL_CI_PATHS = frozenset({'.github/workflows/israel_analysis_validation.yml'}
 
 
 def scoped_paths(branch):
-    # User-requested calculator integration and cache busting for its two scripts.
-    if branch == 'codex/industry-relations-calculators-20261208':
-        return frozenset({'New for anti/portfolio.js', 'New for anti/calculator.js', 'New for anti/index.html'})
     # User requested recovery of the existing pre-open automation on 2026-11-10.
     if branch == 'codex/us-kr-preopen-recovery-20261110':
         return frozenset({'_worker.js', '.github/workflows/us_kr_direction_preopen.yml'})
