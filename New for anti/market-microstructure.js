@@ -2095,7 +2095,7 @@ const msXmarketSection = (D) => {
         <h4 class="ms-sub-h">지금까지 얼마나 맞았나</h4>
         ${msXmHitLine((E.v.opening || {}).best, fs.opening, '시가 방향')}
         ${msXmHitLine((E.v.closing || {}).best, fs.closing, '종가 방향')}
-        <p class="fin-note">${finEsc((E.v.opening || {}).best ? `${(E.v.opening.best.years && Object.keys(E.v.opening.best.years)[0]) || ''}년부터` : '')} 매일 그 전날까지의 자료로만 학습해 다음 날을 맞힌 기록이고, 「실시간」은 장이 열리기 전에 실제로 낸 예측의 결과입니다. 확률이 50% 이상이면 상승으로 봅니다. ${toKr ? '매일 07:30 KST' : '매일 18:00 KST'}에 갱신됩니다.</p>
+        <p class="fin-note">${finEsc((E.v.opening || {}).best ? `${(E.v.opening.best.years && Object.keys(E.v.opening.best.years)[0]) || ''}년부터` : '')} 분기마다 그 이전 자료로만 학습한 모델이 이후 날들을 맞힌 기록(정답 일수/전체 일수)이고, 「실시간」은 장이 열리기 전에 실제로 낸 예측의 결과입니다. 확률이 50% 이상이면 상승으로 봅니다. ${toKr ? '매일 07:30 KST' : '매일 18:00 KST'}에 갱신됩니다.</p>
     </section>`;
 };
 
