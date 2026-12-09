@@ -235,18 +235,24 @@ const renderCompanyCalc = async (host) => {
 
         const my = ++seq;
         timer = setTimeout(async () => {
-            const [{ quotes }, names] = await Promise.all([pfSearchRemote(q), dartNameSearch(q, local)]);
+            // 영문 3자 이상이면 SEC EDGAR 등록 법인(비상장 포함 -- 채권 발행사·보유 공시 제출자)도 찾는다
+            const secEnt = /^[A-Za-z][A-Za-z .&'-]{2,}$/.test(q)
+                ? fetch(`/api/sec-entity?q=${encodeURIComponent(q)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null) : Promise.resolve(null);
+            const [{ quotes }, names, ent] = await Promise.all([pfSearchRemote(q), dartNameSearch(q, local), secEnt]);
             if (my !== seq) return;
             const have = new Set(local.map((x) => coSymKey(x.yahoo)));
             const remote = quotes
                 .filter((c) => (c.type || '').toUpperCase() === 'EQUITY')
                 .filter((c) => !have.has(coSymKey(c.symbol)))
                 .map(pfFromQuote);
-            shown = [...local, ...names, ...remote];
+            const remoteKeys = new Set(remote.map((x) => String(x.name_ko || '').toUpperCase()));
+            const ents = ((ent && ent.list) || []).filter((e) => !e.ticker && !remoteKeys.has(String(e.name).toUpperCase()))
+                .slice(0, 5).map((e) => ({ name_ko: e.name, sec_cik: e.cik, sec_entity: true, unlisted: true }));
+            shown = [...local, ...names, ...remote, ...ents];
             sugEl.innerHTML = shown.map((h, i) =>
                 `<button class="pf-sug-item" data-i="${i}"><span>${finEsc(h.name_ko)}</span>
-                 <span class="pf-sug-meta">${finEsc(h.audit_only ? '비상장 · 감사보고서' : h.unlisted ? '비상장' : (h.yahoo || ''))}${h.group ? ` · ${finEsc(h.group)} 계열` : ''}${h._exchange ? ' · ' + finEsc(h._exchange) : ''}</span></button>`
-            ).join('') || '<p class="pf-sug-note">결과가 없습니다. 티커를 직접 넣어 보세요.</p>';
+                 <span class="pf-sug-meta">${finEsc(h.sec_entity ? 'SEC 등록 법인' : h.audit_only ? '비상장 · 감사보고서' : h.unlisted ? '비상장' : (h.yahoo || ''))}${h.group ? ` · ${finEsc(h.group)} 계열` : ''}${h._exchange ? ' · ' + finEsc(h._exchange) : ''}</span></button>`
+            ).join('') || `<p class="pf-sug-note">결과가 없습니다. 티커를 직접 넣어 보세요.${ent ? ' SEC EDGAR 에도 이 이름으로 등록된 법인이 없습니다 (공시 없음).' : ''}</p>`;
         }, 250);
     });
 
@@ -275,13 +281,13 @@ const renderCompanyCalc = async (host) => {
     const pick = async (it) => {
         qEl.value = it.name_ko;
         sugEl.classList.add('hidden');
-        pickedEl.textContent = `선택: ${it.name_ko} (${it.unlisted ? '비상장' : it.yahoo})`;
+        pickedEl.textContent = `선택: ${it.name_ko} (${it.sec_entity ? 'SEC 등록 법인' : it.unlisted ? '비상장' : it.yahoo})`;
         industry.replaceChildren();
         const revision = ++industryRevision;
         kfaShowPanels(null);
         if (typeof window.filingsMount === 'function') window.filingsMount(host.querySelector('#co-filings'), it);
         if (typeof window.supplyMount === 'function') window.supplyMount(host.querySelector('#co-supply'), it);
-        if (it.unlisted || /^\d{6}(?:\.(?:KS|KQ))?$/i.test(it.yahoo ?? '')) {
+        if (!it.sec_entity && (it.unlisted || /^\d{6}(?:\.(?:KS|KQ))?$/i.test(it.yahoo ?? ''))) {
             import('/industry-relations/view.mjs?v=2').then(({ mountCompany }) => {
                 if (industry.isConnected && revision === industryRevision) mountCompany(industry, it);
             }).catch(() => {
@@ -321,6 +327,12 @@ const loadCompany = async (out, inst) => {
     out.innerHTML = `<div class="fin-block fin-block-wide"><p class="fin-loading">공시 자료를 받는 중…</p></div>`;
 
     if (inst.dart_corp) return loadKfaCompany(out, inst, null, inst.dart_corp);
+    if (inst.sec_entity) {
+        out.innerHTML = `<div class="fin-block fin-block-wide"><h2>${finEsc(inst.name_ko)} <small>SEC 등록 법인 · 비상장</small></h2>
+            <p class="fin-note">상장사가 아니라 재무 카드는 없습니다. 아래는 이 법인이 SEC 에 낸 서류 목록입니다 —
+            연차보고서(10-K·20-F)나 채권 발행 서류가 없으면, 다른 회사의 주주로서 낸 보유 공시(13D/13G·Form 4)뿐일 수 있습니다.</p></div>`;
+        return;
+    }
 
     // A Korean listing carries a market suffix Yahoo uses and SEC does not;
     // the 6-digit code before it is what the DART-side engine names its files
