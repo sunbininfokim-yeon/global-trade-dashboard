@@ -1,4 +1,4 @@
-# Investor × price levels (KOSPI) — 2026-12-08
+# Investor × price levels (KOSPI) — 2026-12-09
 
 공개 실측 수량·가격 기반. 개별주 원화 금액은 수량×종가 추정값. 코스피 시장 순매수 금액은 출처 거래대금. demo/시드/합성 금지. 실패=missing.
 
