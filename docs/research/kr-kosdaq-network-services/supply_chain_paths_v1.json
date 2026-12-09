@@ -1,0 +1,980 @@
+{
+  "schema": "portfolio_supply_chain_paths_v1",
+  "as_of": "2026-12-04",
+  "observation_label_ko": "최근 1년 주가 관측 · 다음 1~5거래일 · 결과 구간 중첩 포함",
+  "direction_units": "historical_fraction",
+  "themes": {
+    "telecom_network": "통신·네트워크",
+    "construction_materials": "건설·건자재",
+    "financial_technology": "금융·핀테크",
+    "retail_distribution": "편의점·대형유통"
+  },
+  "nodes": {
+    "030200": {
+      "label_ko": "KT",
+      "market": "KOSPI",
+      "ticker": "030200",
+      "role_ko": "유무선 통신"
+    },
+    "017670": {
+      "label_ko": "SK텔레콤",
+      "market": "KOSPI",
+      "ticker": "017670",
+      "role_ko": "이동통신"
+    },
+    "032640": {
+      "label_ko": "LG유플러스",
+      "market": "KOSPI",
+      "ticker": "032640",
+      "role_ko": "통신·가입자망"
+    },
+    "264450": {
+      "label_ko": "유비쿼스",
+      "market": "KOSDAQ",
+      "ticker": "264450",
+      "role_ko": "가입자망 스위치·광장비"
+    },
+    "036030": {
+      "label_ko": "케이티알파",
+      "market": "KOSDAQ",
+      "ticker": "036030",
+      "role_ko": "데이터방송·상품권"
+    },
+    "230240": {
+      "label_ko": "에치에프알",
+      "market": "KOSDAQ",
+      "ticker": "230240",
+      "role_ko": "프론트홀·유무선 장비"
+    },
+    "000720": {
+      "label_ko": "현대건설",
+      "market": "KOSPI",
+      "ticker": "000720",
+      "role_ko": "건축·정비사업"
+    },
+    "375500": {
+      "label_ko": "DL이앤씨",
+      "market": "KOSPI",
+      "ticker": "375500",
+      "role_ko": "건설·EPC"
+    },
+    "039020": {
+      "label_ko": "이건홀딩스",
+      "market": "KOSDAQ",
+      "ticker": "039020",
+      "role_ko": "이건창호 상장 모회사"
+    },
+    "365330": {
+      "label_ko": "에스와이스틸텍",
+      "market": "KOSDAQ",
+      "ticker": "365330",
+      "role_ko": "데크플레이트"
+    },
+    "181710": {
+      "label_ko": "NHN",
+      "market": "KOSPI",
+      "ticker": "181710",
+      "role_ko": "페이코·결제 그룹"
+    },
+    "034310": {
+      "label_ko": "나이스홀딩스",
+      "market": "KOSPI",
+      "ticker": "034310",
+      "role_ko": "금융 인프라 지주"
+    },
+    "377300": {
+      "label_ko": "카카오페이",
+      "market": "KOSPI",
+      "ticker": "377300",
+      "role_ko": "간편결제"
+    },
+    "035420": {
+      "label_ko": "NAVER",
+      "market": "KOSPI",
+      "ticker": "035420",
+      "role_ko": "네이버파이낸셜 상장 모회사"
+    },
+    "105560": {
+      "label_ko": "KB금융",
+      "market": "KOSPI",
+      "ticker": "105560",
+      "role_ko": "KB국민은행 상장 모회사"
+    },
+    "035720": {
+      "label_ko": "카카오",
+      "market": "KOSPI",
+      "ticker": "035720",
+      "role_ko": "카카오페이 지배기업"
+    },
+    "060250": {
+      "label_ko": "NHN KCP",
+      "market": "KOSDAQ",
+      "ticker": "060250",
+      "role_ko": "PG·VAN"
+    },
+    "036800": {
+      "label_ko": "나이스정보통신",
+      "market": "KOSDAQ",
+      "ticker": "036800",
+      "role_ko": "VAN·PG"
+    },
+    "130580": {
+      "label_ko": "나이스디앤비",
+      "market": "KOSDAQ",
+      "ticker": "130580",
+      "role_ko": "기업 신용정보"
+    },
+    "294570": {
+      "label_ko": "쿠콘",
+      "market": "KOSDAQ",
+      "ticker": "294570",
+      "role_ko": "금융 데이터 API"
+    },
+    "007070": {
+      "label_ko": "GS리테일",
+      "market": "KOSPI",
+      "ticker": "007070",
+      "role_ko": "편의점·슈퍼"
+    },
+    "282330": {
+      "label_ko": "BGF리테일",
+      "market": "KOSPI",
+      "ticker": "282330",
+      "role_ko": "CU 편의점"
+    },
+    "139480": {
+      "label_ko": "이마트",
+      "market": "KOSPI",
+      "ticker": "139480",
+      "role_ko": "대형마트·그룹 유통"
+    },
+    "189980": {
+      "label_ko": "흥국에프엔비",
+      "market": "KOSDAQ",
+      "ticker": "189980",
+      "role_ko": "음료·식품 공급"
+    },
+    "188040": {
+      "label_ko": "바이오포트코리아",
+      "market": "KOSDAQ",
+      "ticker": "188040",
+      "role_ko": "파우치 음료·식품"
+    },
+    "eagon_windows": {
+      "label_ko": "이건창호",
+      "market": null,
+      "ticker": null
+    },
+    "nhn_payco": {
+      "label_ko": "NHN페이코",
+      "market": null,
+      "ticker": null
+    },
+    "kb_bank": {
+      "label_ko": "KB국민은행",
+      "market": null,
+      "ticker": null
+    },
+    "naver_financial": {
+      "label_ko": "네이버파이낸셜",
+      "market": null,
+      "ticker": null
+    },
+    "emart24": {
+      "label_ko": "이마트24",
+      "market": null,
+      "ticker": null
+    }
+  },
+  "paths": [
+    {
+      "id": "lgu_ubiquoss",
+      "theme_id": "telecom_network",
+      "program_id": "access_network",
+      "node_ids": [
+        "032640",
+        "264450"
+      ],
+      "steps": [
+        {
+          "from": "032640",
+          "to": "264450",
+          "kind_ko": "공급계약",
+          "summary_ko": "LG유플러스의 가입자망 EPON·스위치 단가계약. 2026년 정정 후 2027-09-30까지",
+          "source_url": "https://kind.krx.co.kr/external/2023/10/12/000097/20231006000508/70370.htm"
+        }
+      ],
+      "price_driver_code": "032640",
+      "price_target_code": "264450",
+      "past_observation": {
+        "n": 239,
+        "up": 0.4811715481171548,
+        "down": 0.5104602510460251,
+        "partial_r": -0.027736968615020858,
+        "on_weak_source": {
+          "n": 60,
+          "up": 0.43333333333333335,
+          "down": 0.5666666666666667,
+          "median_pct": -0.39510430398848917
+        },
+        "on_strong_source": {
+          "n": 60,
+          "up": 0.55,
+          "down": 0.43333333333333335,
+          "median_pct": 0.4559666367473099
+        }
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "kt_ubiquoss",
+      "theme_id": "telecom_network",
+      "program_id": "access_network",
+      "node_ids": [
+        "030200",
+        "264450"
+      ],
+      "steps": [
+        {
+          "from": "030200",
+          "to": "264450",
+          "kind_ko": "공개 고객",
+          "summary_ko": "가입자망 장비 납품·사용 관계. KT 개별 발주 규모 미확인",
+          "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814001072"
+        }
+      ],
+      "price_driver_code": "030200",
+      "price_target_code": "264450",
+      "past_observation": {
+        "n": 239,
+        "up": 0.4811715481171548,
+        "down": 0.5104602510460251,
+        "partial_r": -0.059635545945600055,
+        "on_weak_source": {
+          "n": 60,
+          "up": 0.48333333333333334,
+          "down": 0.5166666666666667,
+          "median_pct": -0.28817303619187146
+        },
+        "on_strong_source": {
+          "n": 60,
+          "up": 0.45,
+          "down": 0.55,
+          "median_pct": -0.39511280089694284
+        }
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "skt_hfr",
+      "theme_id": "telecom_network",
+      "program_id": "fronthaul",
+      "node_ids": [
+        "017670",
+        "230240"
+      ],
+      "steps": [
+        {
+          "from": "017670",
+          "to": "230240",
+          "kind_ko": "과거 공급·실증",
+          "summary_ko": "2019년 SK텔레콤 프론트홀 공급 계약과 2025년 오픈랜 실증. 실증은 신규 공급 계약과 별개",
+          "source_url": "https://www.newsis.com/view/NISX20190626_0000692912"
+        }
+      ],
+      "price_driver_code": "017670",
+      "price_target_code": "230240",
+      "past_observation": {
+        "n": 239,
+        "up": 0.45188284518828453,
+        "down": 0.5481171548117155,
+        "partial_r": -0.10590004410446635,
+        "on_weak_source": {
+          "n": 60,
+          "up": 0.45,
+          "down": 0.55,
+          "median_pct": -1.5166732292490337
+        },
+        "on_strong_source": {
+          "n": 60,
+          "up": 0.45,
+          "down": 0.55,
+          "median_pct": -1.2869146352434884
+        }
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "kt_ktalpha",
+      "theme_id": "telecom_network",
+      "program_id": "kt_commerce",
+      "node_ids": [
+        "030200",
+        "036030"
+      ],
+      "steps": [
+        {
+          "from": "030200",
+          "to": "036030",
+          "kind_ko": "지분",
+          "summary_ko": "KT가 최대주주인 데이터방송·모바일 상품권 계열사. 2026년 이전상장 유보",
+          "source_url": "https://kind.krx.co.kr/external/2026/05/15/002398/20260515005397/11013.htm"
+        }
+      ],
+      "price_driver_code": "030200",
+      "price_target_code": "036030",
+      "past_observation": {
+        "n": 239,
+        "up": 0.5062761506276151,
+        "down": 0.47280334728033474,
+        "partial_r": 0.016241881289877254,
+        "on_weak_source": {
+          "n": 60,
+          "up": 0.5833333333333334,
+          "down": 0.4166666666666667,
+          "median_pct": 0.5793851416111243
+        },
+        "on_strong_source": {
+          "n": 60,
+          "up": 0.5666666666666667,
+          "down": 0.4,
+          "median_pct": 0.26343823041219866
+        }
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "hdec_eagon",
+      "theme_id": "construction_materials",
+      "program_id": "banpo_window",
+      "node_ids": [
+        "000720",
+        "eagon_windows",
+        "039020"
+      ],
+      "steps": [
+        {
+          "from": "000720",
+          "to": "eagon_windows",
+          "kind_ko": "발주·시공",
+          "summary_ko": "반포주공1단지 창호·유리공사 계약",
+          "source_url": "https://kind.krx.co.kr/external/2026/05/15/001667/20260515003688/11013.htm"
+        },
+        {
+          "from": "eagon_windows",
+          "to": "039020",
+          "kind_ko": "상장 모회사",
+          "summary_ko": "이건창호의 상장 모회사 주가를 사용",
+          "source_url": "https://kind.krx.co.kr/external/2026/05/15/001667/20260515003688/11013.htm"
+        }
+      ],
+      "price_driver_code": "000720",
+      "price_target_code": "039020",
+      "past_observation": {
+        "n": 239,
+        "up": 0.4309623430962343,
+        "down": 0.5564853556485355,
+        "partial_r": 0.013297675635733053,
+        "on_weak_source": {
+          "n": 60,
+          "up": 0.43333333333333335,
+          "down": 0.5333333333333333,
+          "median_pct": -0.3776735995187256
+        },
+        "on_strong_source": {
+          "n": 60,
+          "up": 0.45,
+          "down": 0.55,
+          "median_pct": -0.41705442853951813
+        }
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "hdec_systeel",
+      "theme_id": "construction_materials",
+      "program_id": "deck_plate",
+      "node_ids": [
+        "000720",
+        "365330"
+      ],
+      "steps": [
+        {
+          "from": "000720",
+          "to": "365330",
+          "kind_ko": "공개 고객",
+          "summary_ko": "에스와이스틸텍이 현대건설 제품매출 기재. 반포 공사 동일 현장 여부 미확인",
+          "source_url": "https://kind.krx.co.kr/external/2026/05/15/003336/20260515007644/11013.htm"
+        }
+      ],
+      "price_driver_code": "000720",
+      "price_target_code": "365330",
+      "past_observation": {
+        "n": 239,
+        "up": 0.4476987447698745,
+        "down": 0.5481171548117155,
+        "partial_r": -0.02646748510871523,
+        "on_weak_source": {
+          "n": 60,
+          "up": 0.31666666666666665,
+          "down": 0.6833333333333333,
+          "median_pct": -1.8694116360376403
+        },
+        "on_strong_source": {
+          "n": 60,
+          "up": 0.4166666666666667,
+          "down": 0.5666666666666667,
+          "median_pct": -0.9858003943828573
+        }
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "dl_systeel",
+      "theme_id": "construction_materials",
+      "program_id": "deck_plate",
+      "node_ids": [
+        "375500",
+        "365330"
+      ],
+      "steps": [
+        {
+          "from": "375500",
+          "to": "365330",
+          "kind_ko": "공개 고객",
+          "summary_ko": "증권신고서 주요 매출처 DL이앤씨",
+          "source_url": "https://kind.krx.co.kr/external/2025/07/11/000431/20250711000957/10001.htm"
+        }
+      ],
+      "price_driver_code": "375500",
+      "price_target_code": "365330",
+      "past_observation": {
+        "n": 239,
+        "up": 0.4476987447698745,
+        "down": 0.5481171548117155,
+        "partial_r": 0.07999157447047589,
+        "on_weak_source": {
+          "n": 60,
+          "up": 0.4166666666666667,
+          "down": 0.5833333333333334,
+          "median_pct": -0.5854282519343862
+        },
+        "on_strong_source": {
+          "n": 60,
+          "up": 0.5333333333333333,
+          "down": 0.4666666666666667,
+          "median_pct": 0.2502988947102239
+        }
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "nhn_kcp",
+      "theme_id": "financial_technology",
+      "program_id": "nhn_payment",
+      "node_ids": [
+        "181710",
+        "nhn_payco",
+        "060250"
+      ],
+      "steps": [
+        {
+          "from": "181710",
+          "to": "nhn_payco",
+          "kind_ko": "지분",
+          "summary_ko": "NHN의 결제 계열사",
+          "source_url": "https://kind.krx.co.kr/external/2026/08/14/003273/20260814011545/11012.htm"
+        },
+        {
+          "from": "nhn_payco",
+          "to": "060250",
+          "kind_ko": "지분",
+          "summary_ko": "NHN페이코가 NHN KCP 최대주주",
+          "source_url": "https://kind.krx.co.kr/external/2026/08/14/002799/20260814009801/11012.htm"
+        }
+      ],
+      "price_driver_code": "181710",
+      "price_target_code": "060250",
+      "past_observation": {
+        "n": 239,
+        "up": 0.40585774058577406,
+        "down": 0.5857740585774058,
+        "partial_r": -0.08745669373325726,
+        "on_weak_source": {
+          "n": 60,
+          "up": 0.2833333333333333,
+          "down": 0.7166666666666667,
+          "median_pct": -5.092861706913259
+        },
+        "on_strong_source": {
+          "n": 60,
+          "up": 0.36666666666666664,
+          "down": 0.6333333333333333,
+          "median_pct": -1.5812727023030029
+        }
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "nice_nicevan",
+      "theme_id": "financial_technology",
+      "program_id": "nice_payment",
+      "node_ids": [
+        "034310",
+        "036800"
+      ],
+      "steps": [
+        {
+          "from": "034310",
+          "to": "036800",
+          "kind_ko": "지분",
+          "summary_ko": "나이스홀딩스가 나이스정보통신의 최대주주",
+          "source_url": "https://kind.krx.co.kr/external/2026/07/01/000748/20260701001951/00660.htm"
+        }
+      ],
+      "price_driver_code": "034310",
+      "price_target_code": "036800",
+      "past_observation": {
+        "n": 201,
+        "up": 0.48756218905472637,
+        "down": 0.5024875621890548,
+        "partial_r": 0.01369400464590752,
+        "on_weak_source": {
+          "n": 51,
+          "up": 0.39215686274509803,
+          "down": 0.5882352941176471,
+          "median_pct": -0.8787346221441603
+        },
+        "on_strong_source": {
+          "n": 51,
+          "up": 0.5294117647058824,
+          "down": 0.47058823529411764,
+          "median_pct": 0.4032216619351791
+        }
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "nice_nicednb",
+      "theme_id": "financial_technology",
+      "program_id": "corporate_credit",
+      "node_ids": [
+        "034310",
+        "130580"
+      ],
+      "steps": [
+        {
+          "from": "034310",
+          "to": "130580",
+          "kind_ko": "지분",
+          "summary_ko": "나이스홀딩스와 코스닥 신용정보 법인의 지분 관계",
+          "source_url": "https://kind.krx.co.kr/external/2025/03/13/000914/20250313002324/11011.htm"
+        }
+      ],
+      "price_driver_code": "034310",
+      "price_target_code": "130580",
+      "past_observation": {
+        "n": 239,
+        "up": 0.5397489539748954,
+        "down": 0.4351464435146444,
+        "partial_r": -0.11652629020058611,
+        "on_weak_source": {
+          "n": 60,
+          "up": 0.5833333333333334,
+          "down": 0.38333333333333336,
+          "median_pct": 0.48796334425368615
+        },
+        "on_strong_source": {
+          "n": 60,
+          "up": 0.3,
+          "down": 0.6666666666666666,
+          "median_pct": -0.6447233226146983
+        }
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "kakaopay_coocon",
+      "theme_id": "financial_technology",
+      "program_id": "financial_api",
+      "node_ids": [
+        "377300",
+        "294570"
+      ],
+      "steps": [
+        {
+          "from": "377300",
+          "to": "294570",
+          "kind_ko": "공개 고객",
+          "summary_ko": "카카오페이는 쿠콘의 주요 매출처. ATM 서비스 사용 별도 기재",
+          "source_url": "https://kind.krx.co.kr/external/2025/08/14/002314/20250814007046/11012.htm"
+        }
+      ],
+      "price_driver_code": "377300",
+      "price_target_code": "294570",
+      "past_observation": {
+        "n": 239,
+        "up": 0.4225941422594142,
+        "down": 0.5732217573221757,
+        "partial_r": 0.007827926995410994,
+        "on_weak_source": {
+          "n": 60,
+          "up": 0.45,
+          "down": 0.55,
+          "median_pct": -1.4369539364197723
+        },
+        "on_strong_source": {
+          "n": 60,
+          "up": 0.45,
+          "down": 0.55,
+          "median_pct": -1.2084266284724934
+        }
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "kb_coocon",
+      "theme_id": "financial_technology",
+      "program_id": "financial_api",
+      "node_ids": [
+        "105560",
+        "kb_bank",
+        "294570"
+      ],
+      "steps": [
+        {
+          "from": "105560",
+          "to": "kb_bank",
+          "kind_ko": "상장 모회사",
+          "summary_ko": "KB국민은행 주가 대용은 KB금융",
+          "source_url": "https://kind.krx.co.kr/external/2026/03/06/001403/20260306003145/00591.htm"
+        },
+        {
+          "from": "kb_bank",
+          "to": "294570",
+          "kind_ko": "공개 고객",
+          "summary_ko": "쿠콘의 주요 매출처",
+          "source_url": "https://kind.krx.co.kr/external/2025/08/14/002314/20250814007046/11012.htm"
+        }
+      ],
+      "price_driver_code": "105560",
+      "price_target_code": "294570",
+      "past_observation": {
+        "n": 239,
+        "up": 0.4225941422594142,
+        "down": 0.5732217573221757,
+        "partial_r": -0.0338652815810966,
+        "on_weak_source": {
+          "n": 60,
+          "up": 0.4166666666666667,
+          "down": 0.5833333333333334,
+          "median_pct": -2.3053322877721723
+        },
+        "on_strong_source": {
+          "n": 60,
+          "up": 0.48333333333333334,
+          "down": 0.5,
+          "median_pct": -0.08449515661689373
+        }
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "kakaopay_kcp",
+      "theme_id": "financial_technology",
+      "program_id": "pg_integration",
+      "node_ids": [
+        "377300",
+        "060250"
+      ],
+      "steps": [
+        {
+          "from": "377300",
+          "to": "060250",
+          "kind_ko": "서비스 연동",
+          "summary_ko": "NHN KCP의 제휴 간편결제에 카카오페이 자동결제 추가",
+          "source_url": "https://kind.krx.co.kr/external/2026/08/14/002799/20260814009801/11012.htm"
+        }
+      ],
+      "price_driver_code": "377300",
+      "price_target_code": "060250",
+      "past_observation": {
+        "n": 239,
+        "up": 0.40585774058577406,
+        "down": 0.5857740585774058,
+        "partial_r": 0.07421330826678203,
+        "on_weak_source": {
+          "n": 60,
+          "up": 0.45,
+          "down": 0.55,
+          "median_pct": -0.7915685473904656
+        },
+        "on_strong_source": {
+          "n": 60,
+          "up": 0.43333333333333335,
+          "down": 0.55,
+          "median_pct": -0.7032973113649905
+        }
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "bgf_heungguk",
+      "theme_id": "retail_distribution",
+      "program_id": "convenience_beverage",
+      "node_ids": [
+        "282330",
+        "189980"
+      ],
+      "steps": [
+        {
+          "from": "282330",
+          "to": "189980",
+          "kind_ko": "공급계약",
+          "summary_ko": "BGF리테일의 과일·채소 주스 등 음료 공급 계약",
+          "source_url": "https://kind.krx.co.kr/external/2026/05/15/000731/20260515001562/11013.htm"
+        }
+      ],
+      "price_driver_code": "282330",
+      "price_target_code": "189980",
+      "past_observation": {
+        "n": 239,
+        "up": 0.39330543933054396,
+        "down": 0.606694560669456,
+        "partial_r": 0.14409054446512914,
+        "on_weak_source": {
+          "n": 60,
+          "up": 0.35,
+          "down": 0.65,
+          "median_pct": -1.635944921272019
+        },
+        "on_strong_source": {
+          "n": 60,
+          "up": 0.4666666666666667,
+          "down": 0.5333333333333333,
+          "median_pct": -0.7684551985948018
+        }
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "gs_bioport",
+      "theme_id": "retail_distribution",
+      "program_id": "convenience_beverage",
+      "node_ids": [
+        "007070",
+        "188040"
+      ],
+      "steps": [
+        {
+          "from": "007070",
+          "to": "188040",
+          "kind_ko": "공개 고객",
+          "summary_ko": "GS리테일이 바이오포트코리아의 편의점 주요 거래처",
+          "source_url": "https://kind.krx.co.kr/external/2026/03/18/002460/20260318011483/11011.htm"
+        }
+      ],
+      "price_driver_code": "007070",
+      "price_target_code": "188040",
+      "past_observation": {
+        "n": 239,
+        "up": 0.4100418410041841,
+        "down": 0.5899581589958159,
+        "partial_r": -0.09976154694326457,
+        "on_weak_source": {
+          "n": 60,
+          "up": 0.26666666666666666,
+          "down": 0.7333333333333333,
+          "median_pct": -1.964946545388999
+        },
+        "on_strong_source": {
+          "n": 60,
+          "up": 0.43333333333333335,
+          "down": 0.5666666666666667,
+          "median_pct": -1.496752830733034
+        }
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "bgf_bioport",
+      "theme_id": "retail_distribution",
+      "program_id": "convenience_beverage",
+      "node_ids": [
+        "282330",
+        "188040"
+      ],
+      "steps": [
+        {
+          "from": "282330",
+          "to": "188040",
+          "kind_ko": "공개 고객",
+          "summary_ko": "BGF리테일이 바이오포트코리아의 편의점 주요 거래처",
+          "source_url": "https://kind.krx.co.kr/external/2026/03/18/002460/20260318011483/11011.htm"
+        }
+      ],
+      "price_driver_code": "282330",
+      "price_target_code": "188040",
+      "past_observation": {
+        "n": 239,
+        "up": 0.4100418410041841,
+        "down": 0.5899581589958159,
+        "partial_r": 0.039681063899266095,
+        "on_weak_source": {
+          "n": 60,
+          "up": 0.4666666666666667,
+          "down": 0.5333333333333333,
+          "median_pct": -0.7352053861133535
+        },
+        "on_strong_source": {
+          "n": 60,
+          "up": 0.4166666666666667,
+          "down": 0.5833333333333334,
+          "median_pct": -1.7954117055014989
+        }
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "emart_bioport",
+      "theme_id": "retail_distribution",
+      "program_id": "convenience_beverage",
+      "node_ids": [
+        "139480",
+        "emart24",
+        "188040"
+      ],
+      "steps": [
+        {
+          "from": "139480",
+          "to": "emart24",
+          "kind_ko": "지분",
+          "summary_ko": "이마트 그룹 편의점 운영사",
+          "source_url": "https://kind.krx.co.kr/external/2026/07/16/000616/20260716001526/11347.htm"
+        },
+        {
+          "from": "emart24",
+          "to": "188040",
+          "kind_ko": "공개 고객",
+          "summary_ko": "편의점 음료 사업의 공개 거래처",
+          "source_url": "https://kind.krx.co.kr/external/2026/03/18/002460/20260318011483/11011.htm"
+        }
+      ],
+      "price_driver_code": "139480",
+      "price_target_code": "188040",
+      "past_observation": {
+        "n": 239,
+        "up": 0.4100418410041841,
+        "down": 0.5899581589958159,
+        "partial_r": 0.1755191485113278,
+        "on_weak_source": {
+          "n": 60,
+          "up": 0.2833333333333333,
+          "down": 0.7166666666666667,
+          "median_pct": -3.3376540120770786
+        },
+        "on_strong_source": {
+          "n": 60,
+          "up": 0.36666666666666664,
+          "down": 0.6333333333333333,
+          "median_pct": -1.3450814257195733
+        }
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "kakao_coocon",
+      "theme_id": "financial_technology",
+      "program_id": "financial_api",
+      "node_ids": [
+        "035720",
+        "377300",
+        "294570"
+      ],
+      "steps": [
+        {
+          "from": "035720",
+          "to": "377300",
+          "kind_ko": "지분",
+          "summary_ko": "카카오페이의 지배기업 카카오",
+          "source_url": "https://kind.krx.co.kr/external/2026/08/14/002540/20260814008856/11012.htm"
+        },
+        {
+          "from": "377300",
+          "to": "294570",
+          "kind_ko": "공개 고객",
+          "summary_ko": "쿠콘의 주요 매출처",
+          "source_url": "https://kind.krx.co.kr/external/2025/08/14/002314/20250814007046/11012.htm"
+        }
+      ],
+      "price_driver_code": "035720",
+      "price_target_code": "294570",
+      "past_observation": {
+        "n": 239,
+        "up": 0.4225941422594142,
+        "down": 0.5732217573221757,
+        "partial_r": -0.0767884027624172,
+        "on_weak_source": {
+          "n": 60,
+          "up": 0.5166666666666667,
+          "down": 0.48333333333333334,
+          "median_pct": 0.5653298876651647
+        },
+        "on_strong_source": {
+          "n": 60,
+          "up": 0.4666666666666667,
+          "down": 0.5333333333333333,
+          "median_pct": -1.2050556602478855
+        }
+      },
+      "research_status": "history_only"
+    },
+    {
+      "id": "naver_coocon",
+      "theme_id": "financial_technology",
+      "program_id": "financial_api",
+      "node_ids": [
+        "035420",
+        "naver_financial",
+        "294570"
+      ],
+      "steps": [
+        {
+          "from": "035420",
+          "to": "naver_financial",
+          "kind_ko": "지분",
+          "summary_ko": "NAVER의 결제 계열사",
+          "source_url": "https://kind.krx.co.kr/external/2026/07/06/000561/20260617000253/91766.htm"
+        },
+        {
+          "from": "naver_financial",
+          "to": "294570",
+          "kind_ko": "서비스 이용",
+          "summary_ko": "쿠콘 COATM 이용기관",
+          "source_url": "https://kind.krx.co.kr/external/2026/03/06/001470/20260306003271/00591.htm"
+        }
+      ],
+      "price_driver_code": "035420",
+      "price_target_code": "294570",
+      "past_observation": {
+        "n": 239,
+        "up": 0.4225941422594142,
+        "down": 0.5732217573221757,
+        "partial_r": -0.1051662489121693,
+        "on_weak_source": {
+          "n": 60,
+          "up": 0.55,
+          "down": 0.43333333333333335,
+          "median_pct": 0.870050367756182
+        },
+        "on_strong_source": {
+          "n": 60,
+          "up": 0.3333333333333333,
+          "down": 0.6666666666666666,
+          "median_pct": -3.1146908995627105
+        }
+      },
+      "research_status": "history_only"
+    }
+  ]
+}
