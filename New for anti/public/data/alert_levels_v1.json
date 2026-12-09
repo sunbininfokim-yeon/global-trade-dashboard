@@ -1,7 +1,7 @@
 {
   "schema_version": "alert-levels-v1",
   "as_of": "2026-12-09",
-  "fetched_at": "2026-12-09T05:43:09.560892+00:00",
+  "fetched_at": "2026-12-09T12:46:01.112209+00:00",
   "put_oi": {
     "put_oi_ko": "풋 OI(Put Open Interest) = 아직 청산되지 않은 풋옵션 계약 수. ‘오늘 거래량’이 아니라 ‘남아 있는 미결제 계약’이다. 풋 OI·풋 거래량이 늘면 하방 헤지/공격 수요가 커졌다는 해석을 할 수 있지만, 주체를 알 수는 없다.",
     "availability_ko": "종목별 풋 OI 시계열은 공개 Cboe 히스토리 CSV가 막혀 있어(403) 우리 엔진으로는 백테스트 임계값을 만들 수 없다. 당일 지연 체인의 집계만 가능."
@@ -33,7 +33,7 @@
         "ratio_max": 0.5,
         "n": 99,
         "frac_next_down2": 0.3535,
-        "mean_next_abs": 0.0435,
+        "mean_next_abs": 0.0436,
         "mean_next_r": -0.0016,
         "ratio_median_in_bucket": 0.0862
       },
@@ -63,7 +63,7 @@
       "주의": "0.50 ≤ 비율 < 0.75",
       "경계": "비율 ≥ 0.75 — 표본에서 익일 |R|·−2% 비율이 뚜렷히 상승"
     },
-    "today_ratio": 0.3079,
+    "today_ratio": 0.0931,
     "today_level": "관찰",
     "limitation_ko": "표본 짧음. 인덱스 레버 비중은 선행지표로 유의하지 않아 채택하지 않음."
   },
@@ -87,7 +87,7 @@
         "vix_r_min": null,
         "vix_r_max": 0.05,
         "n": 392,
-        "frac_kr_open_neg": 0.3776,
+        "frac_kr_open_neg": 0.375,
         "mean_kr_open": 0.010105
       },
       "주의": {
@@ -103,7 +103,7 @@
         "vix_r_min": 0.1,
         "vix_r_max": null,
         "n": 55,
-        "frac_kr_open_neg": 0.8,
+        "frac_kr_open_neg": 0.8182,
         "mean_kr_open": -0.030093
       }
     },
