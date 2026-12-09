@@ -1,0 +1,67 @@
+name: Semis cross-market daily
+# Two research engines (publish_semis_xmarket.py):
+#   to_kr  미국 반도체 → 삼성전자·SK하이닉스·코스피, issued 07:30 KST
+#   to_us  한국·대만·일본 반도체 → 마이크론·샌디스크, issued 18:00 KST
+# Each run issues inside its window (first issue of a date stands), settles
+# earlier issues and, in the main slot, refreshes the walk-forward
+# validation. Backup slots exist because GitHub drops scheduled runs.
+on:
+  schedule:
+    - cron: '30 22 * * 0-4'  # to_kr 07:30 KST Mon-Fri (main)
+    - cron: '55 22 * * 0-4'  # to_kr backup
+    - cron: '30 9 * * 1-5'   # to_kr settle after the KRX close (18:30 KST)
+    - cron: '0 9 * * 1-5'    # to_us 18:00 KST (main)
+    - cron: '25 9 * * 1-5'   # to_us backup
+  workflow_dispatch:
+    inputs:
+      engine:
+        description: to_kr or to_us
+        required: true
+        default: to_kr
+concurrency:
+  group: semis-xmarket
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      MM: New for anti/scripts/market_microstructure
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: New for anti/scripts/market_microstructure/requirements-us-kr-preopen.txt
+      - name: Install frozen runtime
+        run: pip install -r "$MM/requirements-us-kr-preopen.txt"
+      - name: Pick engine and mode
+        id: pick
+        env:
+          SCHED: ${{ github.event.schedule }}
+          INPUT: ${{ inputs.engine }}
+        run: |
+          case "$SCHED" in
+            '30 22 * * 0-4') echo "engine=to_kr" >> "$GITHUB_OUTPUT"; echo "flags=" >> "$GITHUB_OUTPUT" ;;
+            '55 22 * * 0-4'|'30 9 * * 1-5') echo "engine=to_kr" >> "$GITHUB_OUTPUT"; echo "flags=--no-validation" >> "$GITHUB_OUTPUT" ;;
+            '0 9 * * 1-5') echo "engine=to_us" >> "$GITHUB_OUTPUT"; echo "flags=" >> "$GITHUB_OUTPUT" ;;
+            '25 9 * * 1-5') echo "engine=to_us" >> "$GITHUB_OUTPUT"; echo "flags=--no-validation" >> "$GITHUB_OUTPUT" ;;
+            *) echo "engine=${INPUT:-to_kr}" >> "$GITHUB_OUTPUT"; echo "flags=" >> "$GITHUB_OUTPUT" ;;
+          esac
+      - name: Contract tests
+        run: python -m unittest discover -s "$MM/tests" -p test_us_semis_to_kr.py
+      - name: Issue, settle, validate
+        working-directory: New for anti/scripts/market_microstructure
+        run: python publish_semis_xmarket.py --engine "${{ steps.pick.outputs.engine }}" ${{ steps.pick.outputs.flags }} > /dev/null
+      - name: Commit
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "New for anti/public/data/us_semis_to_kr_v1.json" "New for anti/public/data/asia_semis_to_us_memory_v1.json" "$MM/models/research"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "chore: semis cross-market forecasts (${{ steps.pick.outputs.engine }})"
+          bash tools/ops/git_push_retry.sh
