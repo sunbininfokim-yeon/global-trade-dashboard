@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T01:23:24.426610+00:00",
+  "generated_at": "2026-12-09T06:49:10.023634+00:00",
   "season": 2027,
   "country": "South Korea",
   "source_note": "Yields: Statistics Korea (KOSIS DT_1ET0221, milled rice 92.9%), production over area across each region's provinces. Weather: NASA POWER daily, area-weighted across each region's growing points, ET0 by FAO-56 Penman-Monteith. ENSO: NOAA CPC ONI.",
@@ -55,7 +55,7 @@
         "guide": "No guide file: RDA crop-weather findings for Korean paddy rice (cool injury at booting, ripening sunshine, typhoons at heading); features fixed before training.",
         "caveat": "Nearly 40% of Korea's rice; the south-west coast takes most typhoons.",
         "non_weather_drivers": "Korean rice yields rose with Tongil-type and then japonica breeding into the 1990s and have been flat since; the government's push for quality over quantity (fewer high-yield varieties, less nitrogen) holds them there. The trend is taken out before reading weather.",
-        "weather_through": "2026-11-29",
+        "weather_through": "2026-12-04",
         "critical_window_observed": 0.0,
         "season_complete": false
       }
@@ -110,7 +110,7 @@
         "guide": "No guide file: RDA crop-weather findings for Korean paddy rice (cool injury at booting, ripening sunshine, typhoons at heading); features fixed before training.",
         "caveat": "",
         "non_weather_drivers": "Korean rice yields rose with Tongil-type and then japonica breeding into the 1990s and have been flat since; the government's push for quality over quantity (fewer high-yield varieties, less nitrogen) holds them there. The trend is taken out before reading weather.",
-        "weather_through": "2026-11-29",
+        "weather_through": "2026-12-04",
         "critical_window_observed": 0.0,
         "season_complete": false
       }
@@ -165,7 +165,7 @@
         "guide": "No guide file: RDA crop-weather findings for Korean paddy rice (cool injury at booting, ripening sunshine, typhoons at heading); features fixed before training.",
         "caveat": "Cheorwon and the inland north get the earliest cool spells.",
         "non_weather_drivers": "Korean rice yields rose with Tongil-type and then japonica breeding into the 1990s and have been flat since; the government's push for quality over quantity (fewer high-yield varieties, less nitrogen) holds them there. The trend is taken out before reading weather.",
-        "weather_through": "2026-11-29",
+        "weather_through": "2026-12-04",
         "critical_window_observed": 0.0,
         "season_complete": false
       }
@@ -220,7 +220,7 @@
         "guide": "No guide file: RDA crop-weather findings for Korean paddy rice (cool injury at booting, ripening sunshine, typhoons at heading); features fixed before training.",
         "caveat": "",
         "non_weather_drivers": "Korean rice yields rose with Tongil-type and then japonica breeding into the 1990s and have been flat since; the government's push for quality over quantity (fewer high-yield varieties, less nitrogen) holds them there. The trend is taken out before reading weather.",
-        "weather_through": "2026-11-29",
+        "weather_through": "2026-12-04",
         "critical_window_observed": 0.0,
         "season_complete": false
       }
@@ -2750,6 +2750,2877 @@
         }
       }
     },
+    "counties": {
+      "honam_rice": [
+        {
+          "code": "36400",
+          "name": "해남군",
+          "share_pct": 7.2,
+          "production_t": 92237,
+          "point": [
+            34.55,
+            126.55
+          ],
+          "seasons_n": 31,
+          "first_year": 1996,
+          "with_region_corr": 0.88,
+          "latest": {
+            "year": 2026,
+            "yield_kg_10a": 490.9,
+            "trend_kg_10a": 475.0,
+            "gap_pct": 3.3,
+            "standouts": [
+              {
+                "feature": "oni_season",
+                "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+                "value": 1.6,
+                "unit": "",
+                "normal": 0.0,
+                "z": 2.5,
+                "push_pct": 6.9
+              },
+              {
+                "feature": "rs_aug_sep",
+                "label_ko": "8~9월 일사량 (등숙기)",
+                "value": 18.3,
+                "unit": "MJ/m²",
+                "normal": 16.4,
+                "z": 1.5,
+                "push_pct": 6.2
+              }
+            ]
+          },
+          "drivers": [
+            {
+              "feature": "wind_max_aug_sep",
+              "label_ko": "8~9월 최대 풍속 (태풍)",
+              "corr": -0.59,
+              "pct_per_sd": -5.3,
+              "n": 31
+            },
+            {
+              "feature": "rs_aug_sep",
+              "label_ko": "8~9월 일사량 (등숙기)",
+              "corr": 0.46,
+              "pct_per_sd": 4.1,
+              "n": 31
+            },
+            {
+              "feature": "rain_days_aug_sep",
+              "label_ko": "8~9월 비 온 날 (5mm 이상)",
+              "corr": -0.4,
+              "pct_per_sd": -3.6,
+              "n": 31
+            },
+            {
+              "feature": "oni_season",
+              "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+              "corr": 0.3,
+              "pct_per_sd": 2.7,
+              "n": 31
+            }
+          ],
+          "worst": [
+            {
+              "year": 2012,
+              "gap_pct": -32.0,
+              "standouts": [
+                {
+                  "feature": "wind_max_aug_sep",
+                  "label_ko": "8~9월 최대 풍속 (태풍)",
+                  "value": 15.3,
+                  "unit": "m/s",
+                  "normal": 8.5,
+                  "z": 2.5,
+                  "push_pct": -13.4
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 21.0,
+                  "unit": "일",
+                  "normal": 14.7,
+                  "z": 1.3,
+                  "push_pct": -4.8
+                }
+              ]
+            },
+            {
+              "year": 2007,
+              "gap_pct": -13.2,
+              "standouts": [
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 14.5,
+                  "unit": "MJ/m²",
+                  "normal": 16.4,
+                  "z": -1.5,
+                  "push_pct": -6.1
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 22.0,
+                  "unit": "일",
+                  "normal": 14.7,
+                  "z": 1.5,
+                  "push_pct": -5.5
+                }
+              ]
+            },
+            {
+              "year": 2002,
+              "gap_pct": -9.3,
+              "standouts": [
+                {
+                  "feature": "wind_max_aug_sep",
+                  "label_ko": "8~9월 최대 풍속 (태풍)",
+                  "value": 14.1,
+                  "unit": "m/s",
+                  "normal": 8.5,
+                  "z": 2.1,
+                  "push_pct": -11.1
+                },
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 14.9,
+                  "unit": "MJ/m²",
+                  "normal": 16.4,
+                  "z": -1.2,
+                  "push_pct": -4.8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "35030",
+          "name": "익산시",
+          "share_pct": 6.6,
+          "production_t": 84798,
+          "point": [
+            35.98,
+            126.92
+          ],
+          "seasons_n": 31,
+          "first_year": 1996,
+          "with_region_corr": 0.89,
+          "latest": {
+            "year": 2026,
+            "yield_kg_10a": 536.9,
+            "trend_kg_10a": 543.0,
+            "gap_pct": -1.1,
+            "standouts": [
+              {
+                "feature": "oni_season",
+                "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+                "value": 1.6,
+                "unit": "",
+                "normal": 0.0,
+                "z": 2.5,
+                "push_pct": 2.8
+              },
+              {
+                "feature": "rain_days_aug_sep",
+                "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                "value": 12.0,
+                "unit": "일",
+                "normal": 16.6,
+                "z": -0.7,
+                "push_pct": 2.4
+              }
+            ]
+          },
+          "drivers": [
+            {
+              "feature": "rain_days_aug_sep",
+              "label_ko": "8~9월 비 온 날 (5mm 이상)",
+              "corr": -0.69,
+              "pct_per_sd": -3.3,
+              "n": 31
+            },
+            {
+              "feature": "rs_aug_sep",
+              "label_ko": "8~9월 일사량 (등숙기)",
+              "corr": 0.56,
+              "pct_per_sd": 2.7,
+              "n": 31
+            },
+            {
+              "feature": "rain_3day_max_aug_sep",
+              "label_ko": "8~9월 최대 3일 강수",
+              "corr": -0.51,
+              "pct_per_sd": -2.5,
+              "n": 31
+            },
+            {
+              "feature": "wind_max_aug_sep",
+              "label_ko": "8~9월 최대 풍속 (태풍)",
+              "corr": -0.47,
+              "pct_per_sd": -2.3,
+              "n": 31
+            }
+          ],
+          "worst": [
+            {
+              "year": 2003,
+              "gap_pct": -9.6,
+              "standouts": [
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 14.1,
+                  "unit": "MJ/m²",
+                  "normal": 16.1,
+                  "z": -1.4,
+                  "push_pct": -3.7
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 22.0,
+                  "unit": "일",
+                  "normal": 16.6,
+                  "z": 0.9,
+                  "push_pct": -2.8
+                }
+              ]
+            },
+            {
+              "year": 2012,
+              "gap_pct": -8.8,
+              "standouts": [
+                {
+                  "feature": "wind_max_aug_sep",
+                  "label_ko": "8~9월 최대 풍속 (태풍)",
+                  "value": 12.3,
+                  "unit": "m/s",
+                  "normal": 6.0,
+                  "z": 3.1,
+                  "push_pct": -7.1
+                },
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 14.9,
+                  "unit": "MJ/m²",
+                  "normal": 16.1,
+                  "z": -0.9,
+                  "push_pct": -2.3
+                }
+              ]
+            },
+            {
+              "year": 2020,
+              "gap_pct": -7.9,
+              "standouts": [
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 23.0,
+                  "unit": "일",
+                  "normal": 16.6,
+                  "z": 1.0,
+                  "push_pct": -3.4
+                },
+                {
+                  "feature": "rain_3day_max_aug_sep",
+                  "label_ko": "8~9월 최대 3일 강수",
+                  "value": 190.6,
+                  "unit": "mm",
+                  "normal": 124.1,
+                  "z": 1.2,
+                  "push_pct": -3.0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "35060",
+          "name": "김제시",
+          "share_pct": 6.4,
+          "production_t": 82534,
+          "point": [
+            35.82,
+            126.85
+          ],
+          "seasons_n": 31,
+          "first_year": 1996,
+          "with_region_corr": 0.83,
+          "latest": {
+            "year": 2026,
+            "yield_kg_10a": 528.5,
+            "trend_kg_10a": 546.2,
+            "gap_pct": -3.2,
+            "standouts": [
+              {
+                "feature": "rs_aug_sep",
+                "label_ko": "8~9월 일사량 (등숙기)",
+                "value": 17.3,
+                "unit": "MJ/m²",
+                "normal": 16.1,
+                "z": 0.9,
+                "push_pct": 2.4
+              },
+              {
+                "feature": "oni_season",
+                "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+                "value": 1.6,
+                "unit": "",
+                "normal": 0.0,
+                "z": 2.5,
+                "push_pct": 2.3
+              }
+            ]
+          },
+          "drivers": [
+            {
+              "feature": "rain_days_aug_sep",
+              "label_ko": "8~9월 비 온 날 (5mm 이상)",
+              "corr": -0.58,
+              "pct_per_sd": -3.0,
+              "n": 31
+            },
+            {
+              "feature": "rs_aug_sep",
+              "label_ko": "8~9월 일사량 (등숙기)",
+              "corr": 0.51,
+              "pct_per_sd": 2.7,
+              "n": 31
+            },
+            {
+              "feature": "rain_3day_max_aug_sep",
+              "label_ko": "8~9월 최대 3일 강수",
+              "corr": -0.38,
+              "pct_per_sd": -2.0,
+              "n": 31
+            },
+            {
+              "feature": "wind_max_aug_sep",
+              "label_ko": "8~9월 최대 풍속 (태풍)",
+              "corr": -0.31,
+              "pct_per_sd": -1.6,
+              "n": 31
+            }
+          ],
+          "worst": [
+            {
+              "year": 2003,
+              "gap_pct": -12.1,
+              "standouts": [
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 14.1,
+                  "unit": "MJ/m²",
+                  "normal": 16.1,
+                  "z": -1.4,
+                  "push_pct": -3.7
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 22.0,
+                  "unit": "일",
+                  "normal": 16.6,
+                  "z": 0.9,
+                  "push_pct": -2.6
+                }
+              ]
+            },
+            {
+              "year": 2020,
+              "gap_pct": -9.4,
+              "standouts": [
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 23.0,
+                  "unit": "일",
+                  "normal": 16.6,
+                  "z": 1.0,
+                  "push_pct": -3.1
+                },
+                {
+                  "feature": "rain_3day_max_aug_sep",
+                  "label_ko": "8~9월 최대 3일 강수",
+                  "value": 190.6,
+                  "unit": "mm",
+                  "normal": 124.1,
+                  "z": 1.2,
+                  "push_pct": -2.4
+                }
+              ]
+            },
+            {
+              "year": 2012,
+              "gap_pct": -7.0,
+              "standouts": [
+                {
+                  "feature": "wind_max_aug_sep",
+                  "label_ko": "8~9월 최대 풍속 (태풍)",
+                  "value": 12.3,
+                  "unit": "m/s",
+                  "normal": 6.0,
+                  "z": 3.1,
+                  "push_pct": -5.0
+                },
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 14.9,
+                  "unit": "MJ/m²",
+                  "normal": 16.1,
+                  "z": -0.9,
+                  "push_pct": -2.3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "36410",
+          "name": "영암군",
+          "share_pct": 5.6,
+          "production_t": 71547,
+          "point": [
+            34.82,
+            126.6
+          ],
+          "seasons_n": 31,
+          "first_year": 1996,
+          "with_region_corr": 0.82,
+          "latest": {
+            "year": 2026,
+            "yield_kg_10a": 505.2,
+            "trend_kg_10a": 485.6,
+            "gap_pct": 4.0,
+            "standouts": [
+              {
+                "feature": "rs_aug_sep",
+                "label_ko": "8~9월 일사량 (등숙기)",
+                "value": 18.3,
+                "unit": "MJ/m²",
+                "normal": 16.4,
+                "z": 1.5,
+                "push_pct": 4.2
+              },
+              {
+                "feature": "oni_season",
+                "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+                "value": 1.6,
+                "unit": "",
+                "normal": 0.0,
+                "z": 2.5,
+                "push_pct": 4.1
+              }
+            ]
+          },
+          "drivers": [
+            {
+              "feature": "wind_max_aug_sep",
+              "label_ko": "8~9월 최대 풍속 (태풍)",
+              "corr": -0.69,
+              "pct_per_sd": -4.1,
+              "n": 31
+            },
+            {
+              "feature": "rs_aug_sep",
+              "label_ko": "8~9월 일사량 (등숙기)",
+              "corr": 0.48,
+              "pct_per_sd": 2.8,
+              "n": 31
+            },
+            {
+              "feature": "rain_days_aug_sep",
+              "label_ko": "8~9월 비 온 날 (5mm 이상)",
+              "corr": -0.47,
+              "pct_per_sd": -2.7,
+              "n": 31
+            },
+            {
+              "feature": "oni_season",
+              "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+              "corr": 0.28,
+              "pct_per_sd": 1.6,
+              "n": 31
+            }
+          ],
+          "worst": [
+            {
+              "year": 2012,
+              "gap_pct": -20.0,
+              "standouts": [
+                {
+                  "feature": "wind_max_aug_sep",
+                  "label_ko": "8~9월 최대 풍속 (태풍)",
+                  "value": 11.3,
+                  "unit": "m/s",
+                  "normal": 5.7,
+                  "z": 2.8,
+                  "push_pct": -11.5
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 23.0,
+                  "unit": "일",
+                  "normal": 16.4,
+                  "z": 1.4,
+                  "push_pct": -3.7
+                }
+              ]
+            },
+            {
+              "year": 2007,
+              "gap_pct": -8.3,
+              "standouts": [
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 14.5,
+                  "unit": "MJ/m²",
+                  "normal": 16.4,
+                  "z": -1.5,
+                  "push_pct": -4.2
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 22.0,
+                  "unit": "일",
+                  "normal": 16.4,
+                  "z": 1.2,
+                  "push_pct": -3.1
+                }
+              ]
+            },
+            {
+              "year": 2003,
+              "gap_pct": -7.0,
+              "standouts": [
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 25.0,
+                  "unit": "일",
+                  "normal": 16.4,
+                  "z": 1.8,
+                  "push_pct": -4.8
+                },
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 15.6,
+                  "unit": "MJ/m²",
+                  "normal": 16.4,
+                  "z": -0.6,
+                  "push_pct": -1.8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "35040",
+          "name": "정읍시",
+          "share_pct": 5.2,
+          "production_t": 66091,
+          "point": [
+            35.62,
+            126.85
+          ],
+          "seasons_n": 31,
+          "first_year": 1996,
+          "with_region_corr": 0.88,
+          "latest": {
+            "year": 2026,
+            "yield_kg_10a": 524.1,
+            "trend_kg_10a": 538.3,
+            "gap_pct": -2.6,
+            "standouts": [
+              {
+                "feature": "oni_season",
+                "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+                "value": 1.6,
+                "unit": "",
+                "normal": 0.0,
+                "z": 2.5,
+                "push_pct": 3.6
+              },
+              {
+                "feature": "rs_aug_sep",
+                "label_ko": "8~9월 일사량 (등숙기)",
+                "value": 17.3,
+                "unit": "MJ/m²",
+                "normal": 16.1,
+                "z": 0.9,
+                "push_pct": 3.4
+              }
+            ]
+          },
+          "drivers": [
+            {
+              "feature": "rain_days_aug_sep",
+              "label_ko": "8~9월 비 온 날 (5mm 이상)",
+              "corr": -0.6,
+              "pct_per_sd": -3.9,
+              "n": 31
+            },
+            {
+              "feature": "rs_aug_sep",
+              "label_ko": "8~9월 일사량 (등숙기)",
+              "corr": 0.59,
+              "pct_per_sd": 3.8,
+              "n": 31
+            },
+            {
+              "feature": "wind_max_aug_sep",
+              "label_ko": "8~9월 최대 풍속 (태풍)",
+              "corr": -0.48,
+              "pct_per_sd": -3.1,
+              "n": 31
+            },
+            {
+              "feature": "cool_days_jul_aug",
+              "label_ko": "7~8월 저온일 (일평균 20℃ 미만)",
+              "corr": 0.44,
+              "pct_per_sd": 2.8,
+              "n": 31
+            }
+          ],
+          "worst": [
+            {
+              "year": 2012,
+              "gap_pct": -13.8,
+              "standouts": [
+                {
+                  "feature": "wind_max_aug_sep",
+                  "label_ko": "8~9월 최대 풍속 (태풍)",
+                  "value": 11.3,
+                  "unit": "m/s",
+                  "normal": 5.5,
+                  "z": 3.0,
+                  "push_pct": -9.2
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 24.0,
+                  "unit": "일",
+                  "normal": 16.8,
+                  "z": 1.4,
+                  "push_pct": -5.5
+                }
+              ]
+            },
+            {
+              "year": 2003,
+              "gap_pct": -12.9,
+              "standouts": [
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 14.1,
+                  "unit": "MJ/m²",
+                  "normal": 16.1,
+                  "z": -1.4,
+                  "push_pct": -5.3
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 23.0,
+                  "unit": "일",
+                  "normal": 16.8,
+                  "z": 1.2,
+                  "push_pct": -4.7
+                }
+              ]
+            },
+            {
+              "year": 2005,
+              "gap_pct": -10.9,
+              "standouts": [
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 14.2,
+                  "unit": "MJ/m²",
+                  "normal": 16.1,
+                  "z": -1.4,
+                  "push_pct": -5.2
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 20.0,
+                  "unit": "일",
+                  "normal": 16.8,
+                  "z": 0.6,
+                  "push_pct": -2.4
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "chungcheong_rice": [
+        {
+          "code": "34390",
+          "name": "당진시",
+          "share_pct": 12.7,
+          "production_t": 111386,
+          "point": [
+            36.92,
+            126.63
+          ],
+          "seasons_n": 31,
+          "first_year": 1996,
+          "with_region_corr": 0.85,
+          "latest": {
+            "year": 2026,
+            "yield_kg_10a": 577.7,
+            "trend_kg_10a": 576.3,
+            "gap_pct": 0.3,
+            "standouts": [
+              {
+                "feature": "oni_season",
+                "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+                "value": 1.6,
+                "unit": "",
+                "normal": 0.0,
+                "z": 2.5,
+                "push_pct": 2.5
+              },
+              {
+                "feature": "wind_max_aug_sep",
+                "label_ko": "8~9월 최대 풍속 (태풍)",
+                "value": 4.4,
+                "unit": "m/s",
+                "normal": 6.2,
+                "z": -0.9,
+                "push_pct": 1.5
+              }
+            ]
+          },
+          "drivers": [
+            {
+              "feature": "rs_aug_sep",
+              "label_ko": "8~9월 일사량 (등숙기)",
+              "corr": 0.53,
+              "pct_per_sd": 2.7,
+              "n": 31
+            },
+            {
+              "feature": "rain_days_aug_sep",
+              "label_ko": "8~9월 비 온 날 (5mm 이상)",
+              "corr": -0.5,
+              "pct_per_sd": -2.5,
+              "n": 31
+            },
+            {
+              "feature": "wind_max_aug_sep",
+              "label_ko": "8~9월 최대 풍속 (태풍)",
+              "corr": -0.31,
+              "pct_per_sd": -1.6,
+              "n": 31
+            },
+            {
+              "feature": "oni_season",
+              "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+              "corr": 0.21,
+              "pct_per_sd": 1.0,
+              "n": 31
+            }
+          ],
+          "worst": [
+            {
+              "year": 2003,
+              "gap_pct": -11.6,
+              "standouts": [
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 13.3,
+                  "unit": "MJ/m²",
+                  "normal": 16.0,
+                  "z": -1.8,
+                  "push_pct": -4.9
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 21.0,
+                  "unit": "일",
+                  "normal": 15.6,
+                  "z": 0.8,
+                  "push_pct": -2.0
+                }
+              ]
+            },
+            {
+              "year": 2020,
+              "gap_pct": -7.7,
+              "standouts": [
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 25.0,
+                  "unit": "일",
+                  "normal": 15.6,
+                  "z": 1.4,
+                  "push_pct": -3.5
+                },
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 14.8,
+                  "unit": "MJ/m²",
+                  "normal": 16.0,
+                  "z": -0.8,
+                  "push_pct": -2.1
+                }
+              ]
+            },
+            {
+              "year": 2007,
+              "gap_pct": -6.9,
+              "standouts": [
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 13.2,
+                  "unit": "MJ/m²",
+                  "normal": 16.0,
+                  "z": -1.9,
+                  "push_pct": -5.1
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 28.0,
+                  "unit": "일",
+                  "normal": 15.6,
+                  "z": 1.8,
+                  "push_pct": -4.6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "34050",
+          "name": "서산시",
+          "share_pct": 10.7,
+          "production_t": 93833,
+          "point": [
+            36.72,
+            126.45
+          ],
+          "seasons_n": 31,
+          "first_year": 1996,
+          "with_region_corr": 0.61,
+          "latest": {
+            "year": 2026,
+            "yield_kg_10a": 541.7,
+            "trend_kg_10a": 567.1,
+            "gap_pct": -4.5,
+            "standouts": [
+              {
+                "feature": "tmean_jun",
+                "label_ko": "6월 평균기온 (모내기 뒤)",
+                "value": 20.5,
+                "unit": "℃",
+                "normal": 19.7,
+                "z": 1.5,
+                "push_pct": -2.1
+              },
+              {
+                "feature": "rain_days_aug_sep",
+                "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                "value": 11.0,
+                "unit": "일",
+                "normal": 15.4,
+                "z": -0.7,
+                "push_pct": 2.0
+              }
+            ]
+          },
+          "drivers": [
+            {
+              "feature": "rain_days_aug_sep",
+              "label_ko": "8~9월 비 온 날 (5mm 이상)",
+              "corr": -0.59,
+              "pct_per_sd": -3.1,
+              "n": 31
+            },
+            {
+              "feature": "rain_3day_max_aug_sep",
+              "label_ko": "8~9월 최대 3일 강수",
+              "corr": -0.48,
+              "pct_per_sd": -2.6,
+              "n": 31
+            },
+            {
+              "feature": "rs_aug_sep",
+              "label_ko": "8~9월 일사량 (등숙기)",
+              "corr": 0.35,
+              "pct_per_sd": 1.9,
+              "n": 31
+            },
+            {
+              "feature": "wind_max_aug_sep",
+              "label_ko": "8~9월 최대 풍속 (태풍)",
+              "corr": -0.34,
+              "pct_per_sd": -1.8,
+              "n": 31
+            }
+          ],
+          "worst": [
+            {
+              "year": 1998,
+              "gap_pct": -10.6,
+              "standouts": [
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 24.0,
+                  "unit": "일",
+                  "normal": 15.4,
+                  "z": 1.3,
+                  "push_pct": -3.9
+                },
+                {
+                  "feature": "rain_3day_max_aug_sep",
+                  "label_ko": "8~9월 최대 3일 강수",
+                  "value": 173.8,
+                  "unit": "mm",
+                  "normal": 122.0,
+                  "z": 0.7,
+                  "push_pct": -1.8
+                }
+              ]
+            },
+            {
+              "year": 2010,
+              "gap_pct": -9.8,
+              "standouts": [
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 29.0,
+                  "unit": "일",
+                  "normal": 15.4,
+                  "z": 2.0,
+                  "push_pct": -6.2
+                },
+                {
+                  "feature": "wind_max_aug_sep",
+                  "label_ko": "8~9월 최대 풍속 (태풍)",
+                  "value": 6.7,
+                  "unit": "m/s",
+                  "normal": 8.9,
+                  "z": -0.9,
+                  "push_pct": 1.6
+                }
+              ]
+            },
+            {
+              "year": 2012,
+              "gap_pct": -6.4,
+              "standouts": [
+                {
+                  "feature": "wind_max_aug_sep",
+                  "label_ko": "8~9월 최대 풍속 (태풍)",
+                  "value": 17.0,
+                  "unit": "m/s",
+                  "normal": 8.9,
+                  "z": 3.3,
+                  "push_pct": -5.9
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 20.0,
+                  "unit": "일",
+                  "normal": 15.4,
+                  "z": 0.7,
+                  "push_pct": -2.1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "34060",
+          "name": "논산시",
+          "share_pct": 6.4,
+          "production_t": 56024,
+          "point": [
+            36.2,
+            127.08
+          ],
+          "seasons_n": 31,
+          "first_year": 1996,
+          "with_region_corr": 0.77,
+          "latest": {
+            "year": 2026,
+            "yield_kg_10a": 536.9,
+            "trend_kg_10a": 536.4,
+            "gap_pct": 0.1,
+            "standouts": [
+              {
+                "feature": "oni_season",
+                "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+                "value": 1.6,
+                "unit": "",
+                "normal": 0.0,
+                "z": 2.5,
+                "push_pct": 3.3
+              },
+              {
+                "feature": "rain_days_aug_sep",
+                "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                "value": 12.0,
+                "unit": "일",
+                "normal": 16.6,
+                "z": -0.7,
+                "push_pct": 1.7
+              }
+            ]
+          },
+          "drivers": [
+            {
+              "feature": "rs_aug_sep",
+              "label_ko": "8~9월 일사량 (등숙기)",
+              "corr": 0.6,
+              "pct_per_sd": 2.7,
+              "n": 31
+            },
+            {
+              "feature": "rain_days_aug_sep",
+              "label_ko": "8~9월 비 온 날 (5mm 이상)",
+              "corr": -0.5,
+              "pct_per_sd": -2.3,
+              "n": 31
+            },
+            {
+              "feature": "oni_season",
+              "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+              "corr": 0.29,
+              "pct_per_sd": 1.3,
+              "n": 31
+            },
+            {
+              "feature": "wind_max_aug_sep",
+              "label_ko": "8~9월 최대 풍속 (태풍)",
+              "corr": -0.22,
+              "pct_per_sd": -1.0,
+              "n": 31
+            }
+          ],
+          "worst": [
+            {
+              "year": 2007,
+              "gap_pct": -9.0,
+              "standouts": [
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 30.0,
+                  "unit": "일",
+                  "normal": 16.6,
+                  "z": 2.1,
+                  "push_pct": -4.9
+                },
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 12.8,
+                  "unit": "MJ/m²",
+                  "normal": 15.3,
+                  "z": -1.7,
+                  "push_pct": -4.5
+                }
+              ]
+            },
+            {
+              "year": 2010,
+              "gap_pct": -8.2,
+              "standouts": [
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 28.0,
+                  "unit": "일",
+                  "normal": 16.6,
+                  "z": 1.8,
+                  "push_pct": -4.2
+                },
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 13.7,
+                  "unit": "MJ/m²",
+                  "normal": 15.3,
+                  "z": -1.1,
+                  "push_pct": -2.9
+                }
+              ]
+            },
+            {
+              "year": 2003,
+              "gap_pct": -8.1,
+              "standouts": [
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 12.7,
+                  "unit": "MJ/m²",
+                  "normal": 15.3,
+                  "z": -1.8,
+                  "push_pct": -4.7
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 22.0,
+                  "unit": "일",
+                  "normal": 16.6,
+                  "z": 0.9,
+                  "push_pct": -2.0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "34370",
+          "name": "예산군",
+          "share_pct": 6.3,
+          "production_t": 54765,
+          "point": [
+            36.68,
+            126.82
+          ],
+          "seasons_n": 31,
+          "first_year": 1996,
+          "with_region_corr": 0.81,
+          "latest": {
+            "year": 2026,
+            "yield_kg_10a": 559.1,
+            "trend_kg_10a": 564.8,
+            "gap_pct": -1.0,
+            "standouts": [
+              {
+                "feature": "rain_days_aug_sep",
+                "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                "value": 10.0,
+                "unit": "일",
+                "normal": 15.8,
+                "z": -0.8,
+                "push_pct": 1.6
+              },
+              {
+                "feature": "oni_season",
+                "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+                "value": 1.6,
+                "unit": "",
+                "normal": 0.0,
+                "z": 2.5,
+                "push_pct": 1.5
+              }
+            ]
+          },
+          "drivers": [
+            {
+              "feature": "rain_days_aug_sep",
+              "label_ko": "8~9월 비 온 날 (5mm 이상)",
+              "corr": -0.47,
+              "pct_per_sd": -1.9,
+              "n": 31
+            },
+            {
+              "feature": "rs_aug_sep",
+              "label_ko": "8~9월 일사량 (등숙기)",
+              "corr": 0.43,
+              "pct_per_sd": 1.8,
+              "n": 31
+            },
+            {
+              "feature": "cool_days_jul_aug",
+              "label_ko": "7~8월 저온일 (일평균 20℃ 미만)",
+              "corr": -0.29,
+              "pct_per_sd": -1.2,
+              "n": 31
+            },
+            {
+              "feature": "wind_max_aug_sep",
+              "label_ko": "8~9월 최대 풍속 (태풍)",
+              "corr": -0.2,
+              "pct_per_sd": -0.8,
+              "n": 31
+            }
+          ],
+          "worst": [
+            {
+              "year": 2003,
+              "gap_pct": -7.5,
+              "standouts": [
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 13.3,
+                  "unit": "MJ/m²",
+                  "normal": 16.0,
+                  "z": -1.8,
+                  "push_pct": -3.2
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 22.0,
+                  "unit": "일",
+                  "normal": 15.8,
+                  "z": 0.9,
+                  "push_pct": -1.7
+                }
+              ]
+            },
+            {
+              "year": 2020,
+              "gap_pct": -6.4,
+              "standouts": [
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 24.0,
+                  "unit": "일",
+                  "normal": 15.8,
+                  "z": 1.2,
+                  "push_pct": -2.2
+                },
+                {
+                  "feature": "cool_days_jul_aug",
+                  "label_ko": "7~8월 저온일 (일평균 20℃ 미만)",
+                  "value": 2.0,
+                  "unit": "일",
+                  "normal": 0.5,
+                  "z": 1.4,
+                  "push_pct": -1.7
+                }
+              ]
+            },
+            {
+              "year": 2007,
+              "gap_pct": -5.3,
+              "standouts": [
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 32.0,
+                  "unit": "일",
+                  "normal": 15.8,
+                  "z": 2.3,
+                  "push_pct": -4.4
+                },
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 13.2,
+                  "unit": "MJ/m²",
+                  "normal": 16.0,
+                  "z": -1.9,
+                  "push_pct": -3.4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "34330",
+          "name": "부여군",
+          "share_pct": 6.1,
+          "production_t": 53236,
+          "point": [
+            36.27,
+            126.88
+          ],
+          "seasons_n": 31,
+          "first_year": 1996,
+          "with_region_corr": 0.74,
+          "latest": {
+            "year": 2026,
+            "yield_kg_10a": 529.0,
+            "trend_kg_10a": 538.1,
+            "gap_pct": -1.7,
+            "standouts": [
+              {
+                "feature": "rain_days_aug_sep",
+                "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                "value": 10.0,
+                "unit": "일",
+                "normal": 15.8,
+                "z": -0.8,
+                "push_pct": 1.9
+              },
+              {
+                "feature": "rs_aug_sep",
+                "label_ko": "8~9월 일사량 (등숙기)",
+                "value": 16.4,
+                "unit": "MJ/m²",
+                "normal": 16.0,
+                "z": 0.3,
+                "push_pct": 0.6
+              }
+            ]
+          },
+          "drivers": [
+            {
+              "feature": "rain_days_aug_sep",
+              "label_ko": "8~9월 비 온 날 (5mm 이상)",
+              "corr": -0.58,
+              "pct_per_sd": -2.2,
+              "n": 31
+            },
+            {
+              "feature": "rs_aug_sep",
+              "label_ko": "8~9월 일사량 (등숙기)",
+              "corr": 0.57,
+              "pct_per_sd": 2.1,
+              "n": 31
+            },
+            {
+              "feature": "tmin_sep",
+              "label_ko": "9월 최저기온 (등숙기 밤)",
+              "corr": -0.24,
+              "pct_per_sd": -0.9,
+              "n": 31
+            },
+            {
+              "feature": "wind_max_aug_sep",
+              "label_ko": "8~9월 최대 풍속 (태풍)",
+              "corr": -0.16,
+              "pct_per_sd": -0.6,
+              "n": 31
+            }
+          ],
+          "worst": [
+            {
+              "year": 2003,
+              "gap_pct": -9.8,
+              "standouts": [
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 13.3,
+                  "unit": "MJ/m²",
+                  "normal": 16.0,
+                  "z": -1.8,
+                  "push_pct": -3.8
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 22.0,
+                  "unit": "일",
+                  "normal": 15.8,
+                  "z": 0.9,
+                  "push_pct": -2.0
+                }
+              ]
+            },
+            {
+              "year": 2007,
+              "gap_pct": -8.0,
+              "standouts": [
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 32.0,
+                  "unit": "일",
+                  "normal": 15.8,
+                  "z": 2.3,
+                  "push_pct": -5.1
+                },
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 13.2,
+                  "unit": "MJ/m²",
+                  "normal": 16.0,
+                  "z": -1.9,
+                  "push_pct": -4.0
+                }
+              ]
+            },
+            {
+              "year": 2023,
+              "gap_pct": -3.9,
+              "standouts": [
+                {
+                  "feature": "tmin_sep",
+                  "label_ko": "9월 최저기온 (등숙기 밤)",
+                  "value": 18.8,
+                  "unit": "℃",
+                  "normal": 16.5,
+                  "z": 1.6,
+                  "push_pct": -1.5
+                },
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 17.0,
+                  "unit": "MJ/m²",
+                  "normal": 16.0,
+                  "z": 0.7,
+                  "push_pct": 1.4
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "gyeonggi_rice": [
+        {
+          "code": "31240",
+          "name": "화성시",
+          "share_pct": 12.0,
+          "production_t": 61165,
+          "point": [
+            37.17,
+            126.83
+          ],
+          "seasons_n": 31,
+          "first_year": 1996,
+          "with_region_corr": 0.74,
+          "latest": {
+            "year": 2026,
+            "yield_kg_10a": 506.7,
+            "trend_kg_10a": 490.2,
+            "gap_pct": 3.4,
+            "standouts": [
+              {
+                "feature": "oni_season",
+                "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+                "value": 1.6,
+                "unit": "",
+                "normal": 0.0,
+                "z": 2.5,
+                "push_pct": 3.8
+              },
+              {
+                "feature": "heat_days_33_aug",
+                "label_ko": "8월 폭염일 (33℃ 이상)",
+                "value": 3.0,
+                "unit": "일",
+                "normal": 0.5,
+                "z": 1.8,
+                "push_pct": 2.0
+              }
+            ]
+          },
+          "drivers": [
+            {
+              "feature": "rs_aug_sep",
+              "label_ko": "8~9월 일사량 (등숙기)",
+              "corr": 0.61,
+              "pct_per_sd": 3.1,
+              "n": 31
+            },
+            {
+              "feature": "rain_days_aug_sep",
+              "label_ko": "8~9월 비 온 날 (5mm 이상)",
+              "corr": -0.6,
+              "pct_per_sd": -3.1,
+              "n": 31
+            },
+            {
+              "feature": "wind_max_aug_sep",
+              "label_ko": "8~9월 최대 풍속 (태풍)",
+              "corr": -0.37,
+              "pct_per_sd": -1.9,
+              "n": 31
+            },
+            {
+              "feature": "rain_3day_max_aug_sep",
+              "label_ko": "8~9월 최대 3일 강수",
+              "corr": -0.3,
+              "pct_per_sd": -1.6,
+              "n": 31
+            }
+          ],
+          "worst": [
+            {
+              "year": 2010,
+              "gap_pct": -9.3,
+              "standouts": [
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 31.0,
+                  "unit": "일",
+                  "normal": 15.6,
+                  "z": 2.3,
+                  "push_pct": -7.0
+                },
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 14.3,
+                  "unit": "MJ/m²",
+                  "normal": 15.8,
+                  "z": -1.0,
+                  "push_pct": -3.2
+                }
+              ]
+            },
+            {
+              "year": 2012,
+              "gap_pct": -8.3,
+              "standouts": [
+                {
+                  "feature": "wind_max_aug_sep",
+                  "label_ko": "8~9월 최대 풍속 (태풍)",
+                  "value": 12.5,
+                  "unit": "m/s",
+                  "normal": 6.2,
+                  "z": 3.3,
+                  "push_pct": -6.2
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 21.0,
+                  "unit": "일",
+                  "normal": 15.6,
+                  "z": 0.8,
+                  "push_pct": -2.5
+                }
+              ]
+            },
+            {
+              "year": 2011,
+              "gap_pct": -7.7,
+              "standouts": [
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 14.6,
+                  "unit": "MJ/m²",
+                  "normal": 15.8,
+                  "z": -0.9,
+                  "push_pct": -2.7
+                },
+                {
+                  "feature": "wind_max_aug_sep",
+                  "label_ko": "8~9월 최대 풍속 (태풍)",
+                  "value": 8.8,
+                  "unit": "m/s",
+                  "normal": 6.2,
+                  "z": 1.3,
+                  "push_pct": -2.5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "31070",
+          "name": "평택시",
+          "share_pct": 10.3,
+          "production_t": 52408,
+          "point": [
+            36.99,
+            127.02
+          ],
+          "seasons_n": 31,
+          "first_year": 1996,
+          "with_region_corr": 0.74,
+          "latest": {
+            "year": 2026,
+            "yield_kg_10a": 476.8,
+            "trend_kg_10a": 483.1,
+            "gap_pct": -1.3,
+            "standouts": [
+              {
+                "feature": "oni_season",
+                "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+                "value": 1.6,
+                "unit": "",
+                "normal": 0.0,
+                "z": 2.5,
+                "push_pct": 1.8
+              },
+              {
+                "feature": "wind_max_aug_sep",
+                "label_ko": "8~9월 최대 풍속 (태풍)",
+                "value": 4.4,
+                "unit": "m/s",
+                "normal": 6.2,
+                "z": -0.9,
+                "push_pct": 1.5
+              }
+            ]
+          },
+          "drivers": [
+            {
+              "feature": "rs_aug_sep",
+              "label_ko": "8~9월 일사량 (등숙기)",
+              "corr": 0.56,
+              "pct_per_sd": 2.2,
+              "n": 31
+            },
+            {
+              "feature": "rain_days_aug_sep",
+              "label_ko": "8~9월 비 온 날 (5mm 이상)",
+              "corr": -0.52,
+              "pct_per_sd": -2.0,
+              "n": 31
+            },
+            {
+              "feature": "wind_max_aug_sep",
+              "label_ko": "8~9월 최대 풍속 (태풍)",
+              "corr": -0.41,
+              "pct_per_sd": -1.6,
+              "n": 31
+            },
+            {
+              "feature": "cool_days_jul_aug",
+              "label_ko": "7~8월 저온일 (일평균 20℃ 미만)",
+              "corr": 0.4,
+              "pct_per_sd": 1.5,
+              "n": 31
+            }
+          ],
+          "worst": [
+            {
+              "year": 2012,
+              "gap_pct": -7.8,
+              "standouts": [
+                {
+                  "feature": "wind_max_aug_sep",
+                  "label_ko": "8~9월 최대 풍속 (태풍)",
+                  "value": 12.5,
+                  "unit": "m/s",
+                  "normal": 6.2,
+                  "z": 3.3,
+                  "push_pct": -5.2
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 21.0,
+                  "unit": "일",
+                  "normal": 15.6,
+                  "z": 0.8,
+                  "push_pct": -1.6
+                }
+              ]
+            },
+            {
+              "year": 2011,
+              "gap_pct": -7.4,
+              "standouts": [
+                {
+                  "feature": "wind_max_aug_sep",
+                  "label_ko": "8~9월 최대 풍속 (태풍)",
+                  "value": 8.8,
+                  "unit": "m/s",
+                  "normal": 6.2,
+                  "z": 1.3,
+                  "push_pct": -2.1
+                },
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 14.2,
+                  "unit": "MJ/m²",
+                  "normal": 15.3,
+                  "z": -0.7,
+                  "push_pct": -1.6
+                }
+              ]
+            },
+            {
+              "year": 2013,
+              "gap_pct": -6.8,
+              "standouts": [
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 16.0,
+                  "unit": "MJ/m²",
+                  "normal": 15.3,
+                  "z": 0.5,
+                  "push_pct": 1.2
+                },
+                {
+                  "feature": "wind_max_aug_sep",
+                  "label_ko": "8~9월 최대 풍속 (태풍)",
+                  "value": 4.7,
+                  "unit": "m/s",
+                  "normal": 6.2,
+                  "z": -0.8,
+                  "push_pct": 1.2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "32360",
+          "name": "철원군",
+          "share_pct": 10.1,
+          "production_t": 51210,
+          "point": [
+            38.2,
+            127.25
+          ],
+          "seasons_n": 31,
+          "first_year": 1996,
+          "with_region_corr": 0.71,
+          "latest": {
+            "year": 2026,
+            "yield_kg_10a": 582.3,
+            "trend_kg_10a": 553.4,
+            "gap_pct": 5.2,
+            "standouts": [
+              {
+                "feature": "oni_season",
+                "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+                "value": 1.6,
+                "unit": "",
+                "normal": 0.0,
+                "z": 2.5,
+                "push_pct": 8.4
+              },
+              {
+                "feature": "rain_days_aug_sep",
+                "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                "value": 11.0,
+                "unit": "일",
+                "normal": 17.5,
+                "z": -1.2,
+                "push_pct": 4.7
+              }
+            ]
+          },
+          "drivers": [
+            {
+              "feature": "rs_aug_sep",
+              "label_ko": "8~9월 일사량 (등숙기)",
+              "corr": 0.59,
+              "pct_per_sd": 4.0,
+              "n": 31
+            },
+            {
+              "feature": "rain_days_aug_sep",
+              "label_ko": "8~9월 비 온 날 (5mm 이상)",
+              "corr": -0.57,
+              "pct_per_sd": -3.9,
+              "n": 31
+            },
+            {
+              "feature": "oni_season",
+              "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+              "corr": 0.48,
+              "pct_per_sd": 3.3,
+              "n": 31
+            },
+            {
+              "feature": "heat_days_33_aug",
+              "label_ko": "8월 폭염일 (33℃ 이상)",
+              "corr": 0.3,
+              "pct_per_sd": 2.1,
+              "n": 31
+            }
+          ],
+          "worst": [
+            {
+              "year": 2020,
+              "gap_pct": -17.8,
+              "standouts": [
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 11.6,
+                  "unit": "MJ/m²",
+                  "normal": 14.8,
+                  "z": -2.2,
+                  "push_pct": -8.8
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 26.0,
+                  "unit": "일",
+                  "normal": 17.5,
+                  "z": 1.6,
+                  "push_pct": -6.1
+                }
+              ]
+            },
+            {
+              "year": 2013,
+              "gap_pct": -12.3,
+              "standouts": [
+                {
+                  "feature": "oni_season",
+                  "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+                  "value": -0.4,
+                  "unit": "",
+                  "normal": 0.0,
+                  "z": -0.7,
+                  "push_pct": -2.3
+                },
+                {
+                  "feature": "cool_days_jul_aug",
+                  "label_ko": "7~8월 저온일 (일평균 20℃ 미만)",
+                  "value": 1.0,
+                  "unit": "일",
+                  "normal": 4.7,
+                  "z": -0.9,
+                  "push_pct": 1.6
+                }
+              ]
+            },
+            {
+              "year": 2007,
+              "gap_pct": -8.8,
+              "standouts": [
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 11.5,
+                  "unit": "MJ/m²",
+                  "normal": 14.8,
+                  "z": -2.3,
+                  "push_pct": -9.2
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 28.0,
+                  "unit": "일",
+                  "normal": 17.5,
+                  "z": 1.9,
+                  "push_pct": -7.6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "31210",
+          "name": "이천시",
+          "share_pct": 7.9,
+          "production_t": 39973,
+          "point": [
+            37.24,
+            127.46
+          ],
+          "seasons_n": 31,
+          "first_year": 1996,
+          "with_region_corr": 0.78,
+          "latest": {
+            "year": 2026,
+            "yield_kg_10a": 541.0,
+            "trend_kg_10a": 529.4,
+            "gap_pct": 2.2,
+            "standouts": [
+              {
+                "feature": "rain_days_aug_sep",
+                "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                "value": 10.0,
+                "unit": "일",
+                "normal": 16.4,
+                "z": -1.0,
+                "push_pct": 2.9
+              },
+              {
+                "feature": "oni_season",
+                "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+                "value": 1.6,
+                "unit": "",
+                "normal": 0.0,
+                "z": 2.5,
+                "push_pct": 2.3
+              }
+            ]
+          },
+          "drivers": [
+            {
+              "feature": "rs_aug_sep",
+              "label_ko": "8~9월 일사량 (등숙기)",
+              "corr": 0.59,
+              "pct_per_sd": 3.2,
+              "n": 31
+            },
+            {
+              "feature": "rain_days_aug_sep",
+              "label_ko": "8~9월 비 온 날 (5mm 이상)",
+              "corr": -0.56,
+              "pct_per_sd": -3.0,
+              "n": 31
+            },
+            {
+              "feature": "wind_max_aug_sep",
+              "label_ko": "8~9월 최대 풍속 (태풍)",
+              "corr": -0.25,
+              "pct_per_sd": -1.3,
+              "n": 31
+            },
+            {
+              "feature": "oni_season",
+              "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+              "corr": 0.16,
+              "pct_per_sd": 0.9,
+              "n": 31
+            }
+          ],
+          "worst": [
+            {
+              "year": 2010,
+              "gap_pct": -13.4,
+              "standouts": [
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 29.0,
+                  "unit": "일",
+                  "normal": 16.4,
+                  "z": 1.9,
+                  "push_pct": -5.7
+                },
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 12.8,
+                  "unit": "MJ/m²",
+                  "normal": 15.0,
+                  "z": -1.4,
+                  "push_pct": -4.6
+                }
+              ]
+            },
+            {
+              "year": 2003,
+              "gap_pct": -11.9,
+              "standouts": [
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 12.6,
+                  "unit": "MJ/m²",
+                  "normal": 15.0,
+                  "z": -1.6,
+                  "push_pct": -5.0
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 24.0,
+                  "unit": "일",
+                  "normal": 16.4,
+                  "z": 1.2,
+                  "push_pct": -3.5
+                }
+              ]
+            },
+            {
+              "year": 2020,
+              "gap_pct": -9.5,
+              "standouts": [
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 12.8,
+                  "unit": "MJ/m²",
+                  "normal": 15.0,
+                  "z": -1.4,
+                  "push_pct": -4.6
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 24.0,
+                  "unit": "일",
+                  "normal": 16.4,
+                  "z": 1.2,
+                  "push_pct": -3.5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "31320",
+          "name": "여주시",
+          "share_pct": 7.0,
+          "production_t": 35515,
+          "point": [
+            37.3,
+            127.62
+          ],
+          "seasons_n": 31,
+          "first_year": 1996,
+          "with_region_corr": 0.8,
+          "latest": {
+            "year": 2026,
+            "yield_kg_10a": 530.6,
+            "trend_kg_10a": 506.3,
+            "gap_pct": 4.8,
+            "standouts": [
+              {
+                "feature": "rain_days_aug_sep",
+                "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                "value": 10.0,
+                "unit": "일",
+                "normal": 17.7,
+                "z": -1.2,
+                "push_pct": 4.7
+              },
+              {
+                "feature": "heat_days_33_aug",
+                "label_ko": "8월 폭염일 (33℃ 이상)",
+                "value": 5.0,
+                "unit": "일",
+                "normal": 1.1,
+                "z": 1.7,
+                "push_pct": 3.0
+              }
+            ]
+          },
+          "drivers": [
+            {
+              "feature": "rs_aug_sep",
+              "label_ko": "8~9월 일사량 (등숙기)",
+              "corr": 0.63,
+              "pct_per_sd": 3.8,
+              "n": 31
+            },
+            {
+              "feature": "rain_days_aug_sep",
+              "label_ko": "8~9월 비 온 날 (5mm 이상)",
+              "corr": -0.62,
+              "pct_per_sd": -3.8,
+              "n": 31
+            },
+            {
+              "feature": "heat_days_33_aug",
+              "label_ko": "8월 폭염일 (33℃ 이상)",
+              "corr": 0.27,
+              "pct_per_sd": 1.7,
+              "n": 31
+            },
+            {
+              "feature": "wind_max_aug_sep",
+              "label_ko": "8~9월 최대 풍속 (태풍)",
+              "corr": -0.2,
+              "pct_per_sd": -1.3,
+              "n": 31
+            }
+          ],
+          "worst": [
+            {
+              "year": 2010,
+              "gap_pct": -14.3,
+              "standouts": [
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 33.0,
+                  "unit": "일",
+                  "normal": 17.7,
+                  "z": 2.4,
+                  "push_pct": -9.3
+                },
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 12.8,
+                  "unit": "MJ/m²",
+                  "normal": 15.0,
+                  "z": -1.4,
+                  "push_pct": -5.4
+                }
+              ]
+            },
+            {
+              "year": 2003,
+              "gap_pct": -13.6,
+              "standouts": [
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 12.6,
+                  "unit": "MJ/m²",
+                  "normal": 15.0,
+                  "z": -1.6,
+                  "push_pct": -6.0
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 24.0,
+                  "unit": "일",
+                  "normal": 17.7,
+                  "z": 1.0,
+                  "push_pct": -3.8
+                }
+              ]
+            },
+            {
+              "year": 2020,
+              "gap_pct": -9.6,
+              "standouts": [
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 12.8,
+                  "unit": "MJ/m²",
+                  "normal": 15.0,
+                  "z": -1.4,
+                  "push_pct": -5.4
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 26.0,
+                  "unit": "일",
+                  "normal": 17.7,
+                  "z": 1.3,
+                  "push_pct": -5.0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "yeongnam_rice": [
+        {
+          "code": "37080",
+          "name": "상주시",
+          "share_pct": 8.5,
+          "production_t": 68722,
+          "point": [
+            36.42,
+            128.15
+          ],
+          "seasons_n": 31,
+          "first_year": 1996,
+          "with_region_corr": 0.87,
+          "latest": {
+            "year": 2026,
+            "yield_kg_10a": 577.6,
+            "trend_kg_10a": 587.4,
+            "gap_pct": -1.7,
+            "standouts": [
+              {
+                "feature": "oni_season",
+                "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+                "value": 1.6,
+                "unit": "",
+                "normal": 0.0,
+                "z": 2.5,
+                "push_pct": 3.6
+              },
+              {
+                "feature": "rain_days_aug_sep",
+                "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                "value": 12.0,
+                "unit": "일",
+                "normal": 15.7,
+                "z": -0.7,
+                "push_pct": 2.4
+              }
+            ]
+          },
+          "drivers": [
+            {
+              "feature": "rain_days_aug_sep",
+              "label_ko": "8~9월 비 온 날 (5mm 이상)",
+              "corr": -0.67,
+              "pct_per_sd": -3.6,
+              "n": 31
+            },
+            {
+              "feature": "rs_aug_sep",
+              "label_ko": "8~9월 일사량 (등숙기)",
+              "corr": 0.66,
+              "pct_per_sd": 3.5,
+              "n": 31
+            },
+            {
+              "feature": "rain_3day_max_aug_sep",
+              "label_ko": "8~9월 최대 3일 강수",
+              "corr": -0.47,
+              "pct_per_sd": -2.5,
+              "n": 31
+            },
+            {
+              "feature": "wind_max_aug_sep",
+              "label_ko": "8~9월 최대 풍속 (태풍)",
+              "corr": -0.4,
+              "pct_per_sd": -2.1,
+              "n": 31
+            }
+          ],
+          "worst": [
+            {
+              "year": 2003,
+              "gap_pct": -14.7,
+              "standouts": [
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 13.1,
+                  "unit": "MJ/m²",
+                  "normal": 15.3,
+                  "z": -1.6,
+                  "push_pct": -5.6
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 22.0,
+                  "unit": "일",
+                  "normal": 15.7,
+                  "z": 1.1,
+                  "push_pct": -4.0
+                }
+              ]
+            },
+            {
+              "year": 1998,
+              "gap_pct": -7.7,
+              "standouts": [
+                {
+                  "feature": "rain_3day_max_aug_sep",
+                  "label_ko": "8~9월 최대 3일 강수",
+                  "value": 167.5,
+                  "unit": "mm",
+                  "normal": 102.2,
+                  "z": 1.5,
+                  "push_pct": -3.8
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 20.0,
+                  "unit": "일",
+                  "normal": 15.7,
+                  "z": 0.8,
+                  "push_pct": -2.8
+                }
+              ]
+            },
+            {
+              "year": 2002,
+              "gap_pct": -5.6,
+              "standouts": [
+                {
+                  "feature": "rain_3day_max_aug_sep",
+                  "label_ko": "8~9월 최대 3일 강수",
+                  "value": 224.1,
+                  "unit": "mm",
+                  "normal": 102.2,
+                  "z": 2.8,
+                  "push_pct": -7.0
+                },
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 13.1,
+                  "unit": "MJ/m²",
+                  "normal": 15.3,
+                  "z": -1.6,
+                  "push_pct": -5.7
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "37020",
+          "name": "경주시",
+          "share_pct": 7.0,
+          "production_t": 56396,
+          "point": [
+            35.87,
+            129.25
+          ],
+          "seasons_n": 31,
+          "first_year": 1996,
+          "with_region_corr": 0.8,
+          "latest": {
+            "year": 2026,
+            "yield_kg_10a": 533.2,
+            "trend_kg_10a": 539.6,
+            "gap_pct": -1.2,
+            "standouts": [
+              {
+                "feature": "rain_days_aug_sep",
+                "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                "value": 10.0,
+                "unit": "일",
+                "normal": 14.9,
+                "z": -1.1,
+                "push_pct": 3.3
+              },
+              {
+                "feature": "oni_season",
+                "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+                "value": 1.6,
+                "unit": "",
+                "normal": 0.0,
+                "z": 2.5,
+                "push_pct": 2.0
+              }
+            ]
+          },
+          "drivers": [
+            {
+              "feature": "rain_3day_max_aug_sep",
+              "label_ko": "8~9월 최대 3일 강수",
+              "corr": -0.57,
+              "pct_per_sd": -3.1,
+              "n": 31
+            },
+            {
+              "feature": "rain_days_aug_sep",
+              "label_ko": "8~9월 비 온 날 (5mm 이상)",
+              "corr": -0.56,
+              "pct_per_sd": -3.0,
+              "n": 31
+            },
+            {
+              "feature": "cool_days_jul_aug",
+              "label_ko": "7~8월 저온일 (일평균 20℃ 미만)",
+              "corr": -0.37,
+              "pct_per_sd": -2.0,
+              "n": 31
+            },
+            {
+              "feature": "rs_aug_sep",
+              "label_ko": "8~9월 일사량 (등숙기)",
+              "corr": 0.31,
+              "pct_per_sd": 1.7,
+              "n": 31
+            }
+          ],
+          "worst": [
+            {
+              "year": 2003,
+              "gap_pct": -15.9,
+              "standouts": [
+                {
+                  "feature": "cool_days_jul_aug",
+                  "label_ko": "7~8월 저온일 (일평균 20℃ 미만)",
+                  "value": 10.0,
+                  "unit": "일",
+                  "normal": 1.6,
+                  "z": 2.7,
+                  "push_pct": -5.5
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 21.0,
+                  "unit": "일",
+                  "normal": 14.9,
+                  "z": 1.4,
+                  "push_pct": -4.2
+                }
+              ]
+            },
+            {
+              "year": 1998,
+              "gap_pct": -8.5,
+              "standouts": [
+                {
+                  "feature": "rain_3day_max_aug_sep",
+                  "label_ko": "8~9월 최대 3일 강수",
+                  "value": 181.5,
+                  "unit": "mm",
+                  "normal": 102.7,
+                  "z": 2.0,
+                  "push_pct": -6.2
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 19.0,
+                  "unit": "일",
+                  "normal": 14.9,
+                  "z": 0.9,
+                  "push_pct": -2.8
+                }
+              ]
+            },
+            {
+              "year": 2020,
+              "gap_pct": -7.2,
+              "standouts": [
+                {
+                  "feature": "cool_days_jul_aug",
+                  "label_ko": "7~8월 저온일 (일평균 20℃ 미만)",
+                  "value": 8.0,
+                  "unit": "일",
+                  "normal": 1.6,
+                  "z": 2.1,
+                  "push_pct": -4.2
+                },
+                {
+                  "feature": "rain_3day_max_aug_sep",
+                  "label_ko": "8~9월 최대 3일 강수",
+                  "value": 118.0,
+                  "unit": "mm",
+                  "normal": 102.7,
+                  "z": 0.4,
+                  "push_pct": -1.2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "37400",
+          "name": "예천군",
+          "share_pct": 6.5,
+          "production_t": 52193,
+          "point": [
+            36.63,
+            128.45
+          ],
+          "seasons_n": 31,
+          "first_year": 1996,
+          "with_region_corr": 0.8,
+          "latest": {
+            "year": 2026,
+            "yield_kg_10a": 570.5,
+            "trend_kg_10a": 567.7,
+            "gap_pct": 0.5,
+            "standouts": [
+              {
+                "feature": "oni_season",
+                "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+                "value": 1.6,
+                "unit": "",
+                "normal": 0.0,
+                "z": 2.5,
+                "push_pct": 2.8
+              },
+              {
+                "feature": "heat_days_33_aug",
+                "label_ko": "8월 폭염일 (33℃ 이상)",
+                "value": 8.0,
+                "unit": "일",
+                "normal": 2.0,
+                "z": 1.7,
+                "push_pct": 1.7
+              }
+            ]
+          },
+          "drivers": [
+            {
+              "feature": "rain_days_aug_sep",
+              "label_ko": "8~9월 비 온 날 (5mm 이상)",
+              "corr": -0.58,
+              "pct_per_sd": -2.7,
+              "n": 31
+            },
+            {
+              "feature": "rs_aug_sep",
+              "label_ko": "8~9월 일사량 (등숙기)",
+              "corr": 0.53,
+              "pct_per_sd": 2.5,
+              "n": 31
+            },
+            {
+              "feature": "tmin_sep",
+              "label_ko": "9월 최저기온 (등숙기 밤)",
+              "corr": -0.26,
+              "pct_per_sd": -1.2,
+              "n": 31
+            },
+            {
+              "feature": "cool_days_jul_aug",
+              "label_ko": "7~8월 저온일 (일평균 20℃ 미만)",
+              "corr": -0.25,
+              "pct_per_sd": -1.2,
+              "n": 31
+            }
+          ],
+          "worst": [
+            {
+              "year": 2003,
+              "gap_pct": -15.2,
+              "standouts": [
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 13.1,
+                  "unit": "MJ/m²",
+                  "normal": 15.3,
+                  "z": -1.6,
+                  "push_pct": -4.0
+                },
+                {
+                  "feature": "cool_days_jul_aug",
+                  "label_ko": "7~8월 저온일 (일평균 20℃ 미만)",
+                  "value": 16.0,
+                  "unit": "일",
+                  "normal": 3.8,
+                  "z": 3.0,
+                  "push_pct": -3.6
+                }
+              ]
+            },
+            {
+              "year": 2007,
+              "gap_pct": -5.9,
+              "standouts": [
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 12.9,
+                  "unit": "MJ/m²",
+                  "normal": 15.3,
+                  "z": -1.8,
+                  "push_pct": -4.4
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 24.0,
+                  "unit": "일",
+                  "normal": 16.5,
+                  "z": 1.4,
+                  "push_pct": -3.7
+                }
+              ]
+            },
+            {
+              "year": 1998,
+              "gap_pct": -4.2,
+              "standouts": [
+                {
+                  "feature": "tmean_jun",
+                  "label_ko": "6월 평균기온 (모내기 뒤)",
+                  "value": 18.7,
+                  "unit": "℃",
+                  "normal": 21.3,
+                  "z": -2.6,
+                  "push_pct": -2.1
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 20.0,
+                  "unit": "일",
+                  "normal": 16.5,
+                  "z": 0.6,
+                  "push_pct": -1.7
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "37320",
+          "name": "의성군",
+          "share_pct": 6.4,
+          "production_t": 51782,
+          "point": [
+            36.37,
+            128.65
+          ],
+          "seasons_n": 31,
+          "first_year": 1996,
+          "with_region_corr": 0.83,
+          "latest": {
+            "year": 2026,
+            "yield_kg_10a": 573.8,
+            "trend_kg_10a": 576.5,
+            "gap_pct": -0.5,
+            "standouts": [
+              {
+                "feature": "oni_season",
+                "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+                "value": 1.6,
+                "unit": "",
+                "normal": 0.0,
+                "z": 2.5,
+                "push_pct": 3.3
+              },
+              {
+                "feature": "heat_days_33_aug",
+                "label_ko": "8월 폭염일 (33℃ 이상)",
+                "value": 8.0,
+                "unit": "일",
+                "normal": 2.0,
+                "z": 1.7,
+                "push_pct": 2.3
+              }
+            ]
+          },
+          "drivers": [
+            {
+              "feature": "rs_aug_sep",
+              "label_ko": "8~9월 일사량 (등숙기)",
+              "corr": 0.48,
+              "pct_per_sd": 2.6,
+              "n": 31
+            },
+            {
+              "feature": "rain_days_aug_sep",
+              "label_ko": "8~9월 비 온 날 (5mm 이상)",
+              "corr": -0.48,
+              "pct_per_sd": -2.6,
+              "n": 31
+            },
+            {
+              "feature": "tmin_sep",
+              "label_ko": "9월 최저기온 (등숙기 밤)",
+              "corr": -0.32,
+              "pct_per_sd": -1.7,
+              "n": 31
+            },
+            {
+              "feature": "heat_days_33_aug",
+              "label_ko": "8월 폭염일 (33℃ 이상)",
+              "corr": 0.26,
+              "pct_per_sd": 1.4,
+              "n": 31
+            }
+          ],
+          "worst": [
+            {
+              "year": 2003,
+              "gap_pct": -19.5,
+              "standouts": [
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 13.1,
+                  "unit": "MJ/m²",
+                  "normal": 15.3,
+                  "z": -1.6,
+                  "push_pct": -4.2
+                },
+                {
+                  "feature": "cool_days_jul_aug",
+                  "label_ko": "7~8월 저온일 (일평균 20℃ 미만)",
+                  "value": 16.0,
+                  "unit": "일",
+                  "normal": 3.8,
+                  "z": 3.0,
+                  "push_pct": -3.6
+                }
+              ]
+            },
+            {
+              "year": 1998,
+              "gap_pct": -5.6,
+              "standouts": [
+                {
+                  "feature": "tmean_jun",
+                  "label_ko": "6월 평균기온 (모내기 뒤)",
+                  "value": 18.7,
+                  "unit": "℃",
+                  "normal": 21.3,
+                  "z": -2.6,
+                  "push_pct": -3.1
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 20.0,
+                  "unit": "일",
+                  "normal": 16.5,
+                  "z": 0.6,
+                  "push_pct": -1.7
+                }
+              ]
+            },
+            {
+              "year": 2007,
+              "gap_pct": -5.3,
+              "standouts": [
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 12.9,
+                  "unit": "MJ/m²",
+                  "normal": 15.3,
+                  "z": -1.8,
+                  "push_pct": -4.6
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 24.0,
+                  "unit": "일",
+                  "normal": 16.5,
+                  "z": 1.4,
+                  "push_pct": -3.5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "37050",
+          "name": "구미시",
+          "share_pct": 4.9,
+          "production_t": 39603,
+          "point": [
+            36.17,
+            128.38
+          ],
+          "seasons_n": 31,
+          "first_year": 1996,
+          "with_region_corr": 0.84,
+          "latest": {
+            "year": 2026,
+            "yield_kg_10a": 578.2,
+            "trend_kg_10a": 599.0,
+            "gap_pct": -3.5,
+            "standouts": [
+              {
+                "feature": "oni_season",
+                "label_ko": "엘니뇨 지수 (5~9월 ONI)",
+                "value": 1.6,
+                "unit": "",
+                "normal": 0.0,
+                "z": 2.5,
+                "push_pct": 4.1
+              },
+              {
+                "feature": "rain_days_aug_sep",
+                "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                "value": 11.0,
+                "unit": "일",
+                "normal": 16.1,
+                "z": -0.9,
+                "push_pct": 3.4
+              }
+            ]
+          },
+          "drivers": [
+            {
+              "feature": "rain_days_aug_sep",
+              "label_ko": "8~9월 비 온 날 (5mm 이상)",
+              "corr": -0.54,
+              "pct_per_sd": -3.7,
+              "n": 31
+            },
+            {
+              "feature": "rs_aug_sep",
+              "label_ko": "8~9월 일사량 (등숙기)",
+              "corr": 0.48,
+              "pct_per_sd": 3.3,
+              "n": 31
+            },
+            {
+              "feature": "rain_3day_max_aug_sep",
+              "label_ko": "8~9월 최대 3일 강수",
+              "corr": -0.46,
+              "pct_per_sd": -3.2,
+              "n": 31
+            },
+            {
+              "feature": "wind_max_aug_sep",
+              "label_ko": "8~9월 최대 풍속 (태풍)",
+              "corr": -0.35,
+              "pct_per_sd": -2.4,
+              "n": 31
+            }
+          ],
+          "worst": [
+            {
+              "year": 2003,
+              "gap_pct": -15.8,
+              "standouts": [
+                {
+                  "feature": "rs_aug_sep",
+                  "label_ko": "8~9월 일사량 (등숙기)",
+                  "value": 13.1,
+                  "unit": "MJ/m²",
+                  "normal": 15.3,
+                  "z": -1.6,
+                  "push_pct": -5.3
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 20.0,
+                  "unit": "일",
+                  "normal": 16.1,
+                  "z": 0.7,
+                  "push_pct": -2.6
+                }
+              ]
+            },
+            {
+              "year": 1998,
+              "gap_pct": -13.7,
+              "standouts": [
+                {
+                  "feature": "rain_3day_max_aug_sep",
+                  "label_ko": "8~9월 최대 3일 강수",
+                  "value": 217.2,
+                  "unit": "mm",
+                  "normal": 114.5,
+                  "z": 2.1,
+                  "push_pct": -6.8
+                },
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 20.0,
+                  "unit": "일",
+                  "normal": 16.1,
+                  "z": 0.7,
+                  "push_pct": -2.6
+                }
+              ]
+            },
+            {
+              "year": 2020,
+              "gap_pct": -9.8,
+              "standouts": [
+                {
+                  "feature": "rain_days_aug_sep",
+                  "label_ko": "8~9월 비 온 날 (5mm 이상)",
+                  "value": 21.0,
+                  "unit": "일",
+                  "normal": 16.1,
+                  "z": 0.9,
+                  "push_pct": -3.3
+                },
+                {
+                  "feature": "rain_3day_max_aug_sep",
+                  "label_ko": "8~9월 최대 3일 강수",
+                  "value": 164.9,
+                  "unit": "mm",
+                  "normal": 114.5,
+                  "z": 1.0,
+                  "push_pct": -3.3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "counties_source_ko": "통계청 시군별 논벼 생산량 (KOSIS DT_1ET0034, 1996년부터) · 권역별 최근 5년 생산량 상위 5개 시군",
     "method_ko": "추세(연도별 로그 단수 곡선) 대비 몇 % 높았나/낮았나를 날씨 지표와 맞춰 본 것. 상관과 '1표준편차당 단수 %'는 1981년 이후 전 시즌, 날씨 효과는 학습된 리지 모델의 날씨 항."
   }
 }
