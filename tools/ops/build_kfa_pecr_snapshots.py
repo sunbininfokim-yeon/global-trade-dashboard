@@ -1184,6 +1184,34 @@ def compact_parts(inputs: list) -> list:
     return parts
 
 
+def build_audit_only(dart: Dart, corp: str, today: dt.date) -> dict | None:
+    """사업보고서·XBRL 이 없는 외감 비상장사 (하이호금속): 최신 감사보고서 본문의 재무제표.
+    PE/CR 엔진 입력이 없으니 화면은 재무 요약만 그린다 (audit_only)."""
+    from build_kfa_affiliates import audit_doc, compact, latest_audit  # 순환 import 를 피해 여기서
+    from dart_kfa.audit_fs import statements
+    audit = latest_audit(dart, corp, today)
+    if not audit:
+        return None
+    doc = audit_doc(dart, audit['receipt'])
+    fs = statements(doc) if doc else None
+    if not fs or not fs['current'].get('assets'):
+        return None
+    info = dart.get('company.json', corp_code=corp)
+    # 결산월은 보고서명('감사보고서 (2025.12)')이 정본 — 표지 날짜는 전기 날짜를 고르는 일이 있다
+    import calendar
+    y, m = (int(x) for x in audit['fiscal'].split('.'))
+    end = f'{y}-{m:02d}-{calendar.monthrange(y, m)[1]:02d}'
+    if (fs.get('period_end') or '')[:7] != end[:7]:
+        fs['period_end'] = end
+    return {'schema': 'kfa_pecr/1', 'audit_only': True, 'corp_code': corp, 'entity': info.get('corp_name') or corp,
+            'stock_code': None, 'generated_at': today.isoformat(), 'fiscal_year': int(audit['fiscal'][:4]),
+            'fs_div': 'CFS' if audit['consolidated'] else 'OFS', 'pe_cr': {'industry': None},
+            'company': {k: info.get(k) for k in ('ceo_nm', 'induty_code', 'est_dt', 'adres', 'hm_url', 'acc_mt')},
+            'audit': {**audit, 'gaap': fs.get('gaap'), 'period_end': fs.get('period_end')},
+            'current': compact(fs['current']), 'prior': compact(fs['prior']),
+            'source': '최신 감사보고서 본문 재무제표 (OpenDART document.xml). 사업보고서를 내지 않는 회사라 XBRL·주석 기반 지표는 없습니다.'}
+
+
 def slim(snap: dict) -> dict:
     for card in ((snap.get('pe_cr') or {}).get('cards') or {}).values():
         if isinstance(card, dict) and isinstance(card.get('inputs'), list):
@@ -1408,6 +1436,26 @@ def main() -> int:
             slim(snap)
         except BudgetExhausted as exc:
             state['stop'] = f'budget: {exc}'
+            return
+        except RuntimeError as exc:
+            if 'no annual report' not in str(exc):
+                with lock:
+                    failed[corp] = f'RuntimeError: {str(exc).replace(key, "<key>")}'[:300]
+                return
+            try:
+                snap = build_audit_only(dart, corp, today)
+            except Exception as exc2:  # noqa: BLE001
+                snap, exc = None, exc2
+            if not snap:
+                with lock:
+                    failed[corp] = f'no annual or audit report: {str(exc).replace(key, "<key>")}'[:300]
+                print(f'FAIL {label} {corp}: {failed[corp]}', file=sys.stderr, flush=True)
+                return
+            path.write_text(json.dumps(snap, ensure_ascii=False, allow_nan=False, separators=(',', ':')) + '\n')
+            with lock:
+                index[corp] = {'entity': snap['entity'], 'stock_code': None, 'fiscal_year': snap['fiscal_year'],
+                               'fs_div': snap['fs_div'], 'industry': None, 'financial': False, 'audit_only': True}
+            print(f'ok   {label} {corp} audit-only FY{snap["fiscal_year"]}', file=sys.stderr, flush=True)
             return
         except Exception as exc:  # one company must not stop the batch
             with lock:

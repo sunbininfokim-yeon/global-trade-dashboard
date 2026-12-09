@@ -234,17 +234,17 @@ const renderCompanyCalc = async (host) => {
 
         const my = ++seq;
         timer = setTimeout(async () => {
-            const { quotes } = await pfSearchRemote(q);
+            const [{ quotes }, names] = await Promise.all([pfSearchRemote(q), dartNameSearch(q, local)]);
             if (my !== seq) return;
             const have = new Set(local.map((x) => coSymKey(x.yahoo)));
             const remote = quotes
                 .filter((c) => (c.type || '').toUpperCase() === 'EQUITY')
                 .filter((c) => !have.has(coSymKey(c.symbol)))
                 .map(pfFromQuote);
-            shown = [...local, ...remote];
+            shown = [...local, ...names, ...remote];
             sugEl.innerHTML = shown.map((h, i) =>
                 `<button class="pf-sug-item" data-i="${i}"><span>${finEsc(h.name_ko)}</span>
-                 <span class="pf-sug-meta">${finEsc(h.unlisted ? '비상장' : (h.yahoo || ''))}${h.group ? ` · ${finEsc(h.group)} 계열` : ''}${h._exchange ? ' · ' + finEsc(h._exchange) : ''}</span></button>`
+                 <span class="pf-sug-meta">${finEsc(h.audit_only ? '비상장 · 감사보고서' : h.unlisted ? '비상장' : (h.yahoo || ''))}${h.group ? ` · ${finEsc(h.group)} 계열` : ''}${h._exchange ? ' · ' + finEsc(h._exchange) : ''}</span></button>`
             ).join('') || '<p class="pf-sug-note">결과가 없습니다. 티커를 직접 넣어 보세요.</p>';
         }, 250);
     });
@@ -289,6 +289,27 @@ const renderCompanyCalc = async (host) => {
         }
         await loadCompany(out, it);
     };
+};
+// 상장사·사업보고서 제출사에서 못 찾은 이름: DART 전체 회사 이름 조각(public/data/dart_names/<첫 음절>.json,
+// tools/ops/build_dart_name_shards.py)에서 찾는다. 감사보고서만 내는 비상장사(하이호금속)가 여기로 들어온다.
+const DART_NAME_SHARDS = {};
+const dartNameShard = (q) => {
+    const c = coNameKey(q).charAt(0);
+    if (c >= '가' && c <= '힣') { const i = c.charCodeAt(0) - 0xAC00; return String.fromCharCode(0xAC00 + Math.floor(i / 28) * 28); }
+    return '_';
+};
+const dartNameSearch = async (q, local = []) => {
+    const k = coNameKey(q);
+    if (k.length < 2 || local.length >= 6) return [];
+    const shard = dartNameShard(q);
+    DART_NAME_SHARDS[shard] ||= loadFirstJson(finDataPaths(`dart_names/${shard}.json`), { cache: 'default' }).catch(() => ({}));
+    const names = await DART_NAME_SHARDS[shard];
+    const seen = new Set(local.map((x) => x.dart_corp || x.corp_code).filter(Boolean));
+    const hits = Object.entries(names || {}).filter(([corp, n]) => !seen.has(corp) && coNameKey(n).includes(k))
+        .sort((a, b) => (coNameKey(a[1]).startsWith(k) ? 0 : 1) - (coNameKey(b[1]).startsWith(k) ? 0 : 1) || a[1].length - b[1].length)
+        .slice(0, 8);
+    return hits.map(([corp, n]) => ({ id: `dart:${corp}`, name_ko: n, yahoo: '', dart_corp: corp, unlisted: true,
+        audit_only: true, asset_class: 'equity', aliases: [] }));
 };
 const coNameKey = (s) => String(s || '').normalize('NFKC').replace(/\(주\)|㈜|주식회사|\s/g, '').toLowerCase();
 
@@ -968,6 +989,22 @@ const loadKfaCompany = async (out, inst, code, corpCode = null) => {
         usedLegacySnapshot = true;
     }
 
+    if (!data && corpCode) {
+        // 사업보고서·XBRL 이 없는 비상장사: 엔진이 최신 감사보고서 본문 재무제표로 만든 스냅샷
+        const snap = await pecrLoad(corpCode).catch(() => null);
+        if (snap?.audit_only && typeof auditOnlyHtml === 'function') {
+            out.innerHTML = auditOnlyHtml(snap, inst);
+            return;
+        }
+        if (!snap) pecrRequest({ corp: corpCode });
+        out.innerHTML = `
+            <div class="fin-empty">
+                <p class="fin-empty-title">${finEsc(inst.name_ko)}의 재무를 준비하고 있습니다</p>
+                <p>사업보고서를 내지 않는 회사입니다. 최신 감사보고서의 재무제표를 읽도록 요청했습니다 — 다음 엔진 갱신 때 채워집니다.
+                   감사보고서도 없는 회사(외부감사 대상이 아닌 회사)는 공개된 재무가 없습니다.</p>
+            </div>`;
+        return;
+    }
     if (!data) {
         out.innerHTML = `
             <div class="fin-empty">
