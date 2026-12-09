@@ -49,7 +49,10 @@ test('inverter/motor ambiguity and related cylinder investigation cannot supply 
 test('OCTG final margins remain separate from ambiguous cash instructions, other steel cases and firm selection', () => {
   const r=productVerification('octg'); assert.equal(r.ad.status,'official_case_confirmed_deposit_unresolved');
   assert.equal(r.ad.document_id,'2026-19529'); assert.equal(r.ad.por_start,'2023-09-01');
-  assert.equal(r.ad.margins.find(m=>m.official_name==='SeAH Steel Corporation').margin_pct,'9.80');
+  assert.deepEqual(r.ad.margins.map(m => [m.official_name, m.margin_pct]), [
+    ['SeAH Steel Corporation', '9.80'], ['NEXTEEL Co., Ltd.', '29.18'], ['비선정 기업', '19.49'],
+  ]);
+  assert.ok(r.ad.sources.some(s => s.url.includes('2026-23258')));
   assert.equal(r.ad.rate_pct,null); assert.equal(companyADLink('ad-seah','octg'),null);
   assert.equal(productVerification('welded-pipe'),null); assert.ok(!verificationMarkup('octg','CHN').includes('9.80'));
 });
