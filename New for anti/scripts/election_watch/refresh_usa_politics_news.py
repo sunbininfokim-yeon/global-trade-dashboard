@@ -6,6 +6,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
+from gzip import GzipFile
 from hashlib import sha256
 from html import unescape
 from html.parser import HTMLParser
@@ -17,12 +18,15 @@ from tempfile import NamedTemporaryFile
 from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree as ET
+from zoneinfo import ZoneInfo
 
+from politics_office_terms import expired_office_scopes, independent_reference, is_in_term, office_scopes, person_terms
 from usa_politics_agencies import treasury_entries
 from usa_politics_executive import (
     executive_matcher, federal_register_entries, load_catalog, register_sources, verified_releases,
 )
-from usa_politics_people import GROUP_LABELS, build_matcher, load_directory, watch_sources
+from usa_politics_people import GROUP_LABELS, build_directory, build_matcher, load_roster_inputs, watch_sources
+from usa_politics_live_offices import sync_usa_offices
 from usa_politics_topics import PEOPLE, TOPIC_LABELS, classify, institutions_for, people_for
 
 ROOT = Path(__file__).resolve().parent
@@ -117,7 +121,14 @@ def fetch(url):
         "Accept": "application/rss+xml, application/atom+xml, application/xml, application/json, text/html, text/xml",
     })
     with urlopen(request, timeout=20) as response:
-        data = response.read(MAX_BYTES + 1)
+        if response.headers.get("Content-Encoding", "").lower() == "gzip":
+            with GzipFile(fileobj=response) as decompressed:
+                try:
+                    data = decompressed.read(MAX_BYTES + 1)
+                except EOFError as error:
+                    raise ValueError("Incomplete compressed feed") from error
+        else:
+            data = response.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise ValueError("Source payload too large")
     return data
@@ -198,7 +209,7 @@ def truth_original(entry, archive_url):
     return f"https://truthsocial.com/@realDonaldTrump/posts/{post_id}"
 
 
-def normalize(entry, source, publishers, now, match_people, match_executive):
+def normalize(entry, source, publishers, now, match_people, match_executive, affiliations=None):
     title = body_text(entry, "title")
     link = next((node for node in entry.findall("{*}link") if node.get("rel", "alternate") == "alternate"), None)
     if not title or link is None:
@@ -276,6 +287,9 @@ def normalize(entry, source, publishers, now, match_people, match_executive):
     else:
         people = people_for(title, people_context, group, kind, signed_by_trump=is_signature)
         people += match_people(title, people_context)
+    day = publication_date or published.astimezone(ZoneInfo("America/New_York")).date().isoformat()
+    if affiliations:
+        institutions = match_executive("", [*institutions, *office_scopes(people, affiliations, day)])
     if group == "agencies":
         attributed = agency_speaker(title, excerpt, content, institutions)
         for person in people:
@@ -326,7 +340,7 @@ def normalize(entry, source, publishers, now, match_people, match_executive):
     return row
 
 
-def read_source(source, publishers, now, reader, match_people, match_executive):
+def read_source(source, publishers, now, reader, match_people, match_executive, affiliations=None):
     if source.get("format") == "treasury_index":
         rows = treasury_entries(source["manifest_url"], (now - timedelta(days=WINDOW_DAYS)).date(), now.date(), reader)
     elif source.get("format") == "federal_register":
@@ -337,7 +351,8 @@ def read_source(source, publishers, now, reader, match_people, match_executive):
         row.find("{https://truthsocial.com/ns}originalId") is not None for row in rows
     ):
         raise ValueError("Truth Social archive is missing post IDs")
-    items = [item for entry in rows if (item := normalize(entry, source, publishers, now, match_people, match_executive))]
+    items = [item for entry in rows
+             if (item := normalize(entry, source, publishers, now, match_people, match_executive, affiliations))]
     if (source["group"] != "media" and source.get("format") != "federal_register"
             and not items and (not rows or not source.get("allow_empty"))):
         raise ValueError("No recent entries recognized")
@@ -405,6 +420,36 @@ def reindex_people(previous, directory):
 
 
 
+def matcher_with_former_holders(directory, terms):
+    former = {
+        row["person_id"]: {"names": [row["name"]], "mentions": [], "roles": []}
+        for row in terms if row.get("until") and row["person_id"] not in directory
+    }
+    return build_matcher({**former, **directory})
+
+
+def dated_us_scopes(row, catalog, affiliation, day, people_at_date, match):
+    explicit = institutions_for(row["title"])
+    scopes = match(row["title"], [*explicit, *office_scopes(people_at_date, affiliation, day)])
+    ended = expired_office_scopes(row["people"], affiliation, day)
+    independent = {
+        key for key in ended if any(
+            independent_reference(re.compile(rf"(?<!\w){re.escape(term)}(?!\w)", re.I), row["title"])
+            for term in catalog.get(key, {}).get("terms", ())
+        )
+    }
+    if independent_reference(re.compile(r"\b(?:White House|Trump administration|Biden administration)\b", re.I), row["title"]):
+        independent.add("white_house")
+    if independent_reference(re.compile(r"\b(?:U\.S\. Senate|House of Representatives|Congress)\b", re.I), row["title"]):
+        independent.update({"house", "senate", "congress"} & set(explicit))
+    filtered = [key for key in scopes if key not in ended or key in independent]
+    return match("", filtered)
+
+
+def departed_holders(directory, terms):
+    return {row["person_id"] for row in terms if row.get("until") and row["person_id"] not in directory}
+
+
 def with_executive_index(payload, config, catalog, directory, now, releases=()):
     match = executive_matcher(catalog)
     prior = {row["id"]: row for row in payload["sources"]}
@@ -423,15 +468,38 @@ def with_executive_index(payload, config, catalog, directory, now, releases=()):
         elif source and source.get("requires_institution"):
             status["institutions"] = [source["requires_institution"]]
 
+    fed_ids = {key for key, person in directory.items()
+               if any(role["group"] == "central_bank" for role in person["roles"])}
+    terms = payload.get("office_terms", [])
+    affiliations = person_terms(terms)
+    expired_accounts = {
+        (seat["person_id"], institution)
+        for seat in terms if seat.get("until")
+        for institution in expired_office_scopes([{"id": seat["person_id"]}], affiliations, now.date().isoformat())
+    }
+    accounts = [row for row in config.get("social_accounts", [])
+                if (row.get("person"), row.get("institution")) not in expired_accounts]
     items = {}
     for row in payload["items"]:
         source_ids = [key for key in row["source_ids"] if key != "verified-executive-releases"]
         if not source_ids:
             continue
-        scopes = [*row.get("institutions", ())]
+        published = utc(row["published_at"])
+        day = row.get("document_date") or (published or now).astimezone(ZoneInfo("America/New_York")).date().isoformat()
+        people_at_date = [
+            person for person in row["people"]
+            if person["id"] not in affiliations or person["id"] in directory
+            or any(is_in_term(seat, day) for seat in affiliations[person["id"]])
+        ]
+        media = bool(affiliations and row["group"] == "media")
+        scopes = dated_us_scopes(row, catalog, affiliations, day, people_at_date, match) if media else list(row.get("institutions", ()))
         if row["group"] == "white_house":
             scopes.append("eop")
-        items[row["id"]] = {**row, "source_ids": source_ids, "institutions": match(row["title"], scopes)}
+        if fed_ids.intersection(person["id"] for person in people_at_date):
+            scopes.append("federal_reserve")
+        if not media:
+            scopes = match(row["title"], [*scopes, *office_scopes(people_at_date, affiliations, day)])
+        items[row["id"]] = {**row, "source_ids": source_ids, "people": people_at_date, "institutions": scopes}
 
     release_matches = set()
     verified_scopes = set()
@@ -469,17 +537,23 @@ def with_executive_index(payload, config, catalog, directory, now, releases=()):
             "item_count": len(release_matches), "institutions": sorted(verified_scopes),
         })
     return {
-        **payload, "executive_institutions": catalog, "social_accounts": config.get("social_accounts", []),
+        **payload, "executive_institutions": catalog, "social_accounts": accounts,
         "sources": sources, "items": latest(items.values()),
     }
 
 
-def refresh(config, previous, now, reader=fetch, *, directory=None, catalog=None, releases=()):
+def refresh(config, previous, now, reader=fetch, *, directory=None, catalog=None, releases=(), office_rosters=None, office_terms=()):
     directory = directory or {}
     catalog = catalog or {}
+    departed = departed_holders(directory, office_terms)
+    paused = {
+        source["id"]: source["track"] for source in config["sources"]
+        if source.get("track") in departed
+    }
     sources = [*config["sources"], *register_sources(catalog), *watch_sources(directory, config["sources"])]
-    match_people = build_matcher(directory)
+    match_people = matcher_with_former_holders(directory, office_terms)
     match_executive = executive_matcher(catalog)
+    affiliations = person_terms(office_terms)
     if previous:
         previous = reindex_people(previous, directory)
 
@@ -491,8 +565,10 @@ def refresh(config, previous, now, reader=fetch, *, directory=None, catalog=None
     statuses = []
 
     def collect(source):
+        if source["id"] in paused:
+            return [], None
         try:
-            return read_source(source, config["media_publishers"], now, reader, match_people, match_executive), None
+            return read_source(source, config["media_publishers"], now, reader, match_people, match_executive, affiliations), None
         except (OSError, ET.ParseError, ValueError) as error:
             return [], str(error)
 
@@ -500,12 +576,18 @@ def refresh(config, previous, now, reader=fetch, *, directory=None, catalog=None
         for source, (items, error) in zip(sources, workers.map(collect, sources)):
             source_id = source["id"]
             prior = prior_status.get(source_id, {})
+            former_person = paused.get(source_id)
             retained = {
                 row["id"]: restore_row(row, source)
                 for row in previous_items if source_id in row["source_ids"]
                 and (utc(row.get("document_date") or row["published_at"]) or deadline) > deadline
+                and (not former_person or any(
+                    is_in_term(seat, row.get("document_date") or utc(row["published_at"]).astimezone(
+                        ZoneInfo("America/New_York")).date().isoformat())
+                    for seat in affiliations[former_person]
+                ))
             }
-            if source.get("format") == "truth_archive" and not error:
+            if source.get("format") == "truth_archive" and not error and not former_person:
                 retained.clear()
             for row in items:
                 old = retained.get(row["id"], {})
@@ -519,8 +601,8 @@ def refresh(config, previous, now, reader=fetch, *, directory=None, catalog=None
                 "label": source["label"],
                 "group": source["group"],
                 "feed_url": feed_url(source),
-                "status": ("stale" if selected else "unavailable") if error else "ok",
-                "last_success_at": prior.get("last_success_at") if error else current_time,
+                "status": "inactive" if former_person else (("stale" if selected else "unavailable") if error else "ok"),
+                "last_success_at": prior.get("last_success_at") if error or former_person else current_time,
                 "item_count": len(selected),
             }
             if source.get("format") == "treasury_index":
@@ -544,6 +626,8 @@ def refresh(config, previous, now, reader=fetch, *, directory=None, catalog=None
         "topic_labels": TOPIC_LABELS,
         "sources": statuses,
         "items": latest(gathered.values()),
+        "office_rosters": office_rosters or {},
+        "office_terms": list(office_terms),
     }, directory)
     return with_executive_index(payload, config, catalog, directory, now, releases) if catalog else payload
 
@@ -611,19 +695,28 @@ def main():
         parser.exit(1, f"Unexpected schema in {args.output}\n")
 
     now = datetime.now(timezone.utc)
-    directory = load_directory(now.date().isoformat())
     catalog = load_catalog()
     releases = verified_releases()
     reindex = args.reindex_people or args.reindex_executive or args.reindex_reports
     if reindex and not previous:
         parser.error("Reindexing requires an existing snapshot")
+    day = now.astimezone(ZoneInfo("America/New_York")).date().isoformat()
+    usa, congress, people_config = load_roster_inputs()
+    if reindex:
+        rosters, terms = previous.get("office_rosters", {}), previous.get("office_terms", [])
+    else:
+        rosters, terms = sync_usa_offices(previous, fetch, catalog, day, usa, congress, people_config)
+    active_offices = [row for roster in rosters.values() for row in roster["offices"]]
+    directory = build_directory(usa, congress, people_config, day, official=active_offices, catalog=catalog,
+                                senate_ended=rosters.get("us_senate", {}).get("status") == "ended")
     try:
         if args.reindex_people or args.reindex_executive:
             payload = with_executive_index(reindex_people(previous, directory), config, catalog, directory, now, releases)
         elif args.reindex_reports:
             payload = previous
         else:
-            payload = refresh(config, previous, now, directory=directory, catalog=catalog, releases=releases)
+            payload = refresh(config, previous, now, directory=directory, catalog=catalog, releases=releases,
+                              office_rosters=rosters, office_terms=terms)
         payload = with_major_reports(payload, now)
     except (RuntimeError, ValueError) as error:
         parser.exit(1, f"{error}\n")

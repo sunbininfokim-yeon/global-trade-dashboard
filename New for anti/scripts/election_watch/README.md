@@ -194,4 +194,39 @@ python3 'New for anti/scripts/election_watch/refresh_usa_politics_news.py'
 
 출처와 매체 목록은 [config/usa_politics_news_sources.json](config/usa_politics_news_sources.json), 주제 규칙은 [usa_politics_topics.py](usa_politics_topics.py)에 있다. 게시 파일은 `New for anti/public/data/usa_politics_news_v1.json`이다. 개별 출처 수집에 실패하면 유효기간 내 이전 행을 표시하고 상태를 남긴다. 전체 수집 실패 시 파일을 유지하고 실패 코드로 종료한다.
 
-[6시간 주기 Actions 템플릿](ops/us_politics_news_refresh.yml)은 선거 수집기 운영 패턴을 따른다. 운영 설치 시 `.github/workflows`에 옮기고 `deploy.yml`의 `workflow_run.workflows`에 `Refresh US politics news`를 등록한다.
+### 교체·퇴임과 자동 갱신
+
+수집할 때마다 미국 [백악관](https://www.whitehouse.gov/administration/), [내각](https://www.whitehouse.gov/administration/cabinet/), [하원 사무처](https://clerk.house.gov/Members/ViewLeadership), [상원](https://www.senate.gov/senators/leadership.htm), 영국 [의회 Members API](https://members-api.parliament.uk/index.html)의 명부를 확인한다. 확인된 직책의 현재 인물은 행정부·의회 카드와 현직자 뉴스 검색에 같이 반영된다. 백악관 비서실장·수석 보좌관·특사도 기존 백악관 인사 명부에서 직책을 식별할 수 있는 경우 같은 재임 기록에 연결한다. 그 명부의 기준일은 수집을 실행한 날짜와 별도로 표시된다. 공식 상원 사이트를 읽지 못했을 때는 해당 회기의 유효 기간이 남아 있는 대시보드 상원 명부를 사용한다. 회기 종료일이 지나면 후임을 확인할 때까지 종료된 회기의 직책을 현재 명단에서 제외한다. 각국 정당의 일부 당직자와 중앙은행 인사는 기존 기준일과 별도 출처를 사용한다.
+
+스냅샷의 `office_rosters`는 명부별 확인 상태·시각을, `office_terms`는 직책별 인물과 재임 기간을 보존한다. 공식 시작일이 있으면 그 날짜부터 새 인물로 분류하며, 날짜를 제공하지 않으면 공식 명부에서 교체를 처음 확인한 현지 날짜를 사용한다. 명부 요청 실패 시 마지막 성공 명부를 사용한다. 퇴임자의 개인 발언은 기사 날짜 기준으로 전 소속 기관에서 빠진다. 재임 중 보도, 기관 자체 발표, 기관의 독립적인 역할을 함께 다룬 보도는 계속 조회된다. 다른 추적 대상 직책에 재임 중인 인물은 새 직책의 기사에 연결된다.
+
+[6시간 주기 Actions 템플릿](ops/us_politics_news_refresh.yml)은 등록된 미국·영국·프랑스의 공식 명부와 브리핑을 갱신한다. 운영 설치 시 `.github/workflows`에 옮기고 `deploy.yml`의 `workflow_run.workflows`에 `Refresh US politics news`를 등록한다.
+
+### 영국 브리핑과 중앙은행 인물
+
+정치 → 영국에서 총리실·행정부·의회 블록으로부터 기관 또는 인물을 선택할 수 있다. GOV.UK 부처 Atom, 영국 의회 법안 RSS와 영란은행의 공식 뉴스·연설 RSS를 언론 기사와 별도 탭에 표시한다. [영국 출처 설정](config/gbr_politics_sources.json)은 검증한 국가안보 보좌진, 양원 및 정당 지도부, MPC 위원과 주요 보고서를 포함한다. 언론 제목이나 직접 배포된 RSS 설명에서 인물 이름을 찾는다. 본문을 대조한 기사도 원문과 함께 저장할 수 있다. 영국 국가안보보좌관처럼 국가가 분명한 직책은 명부의 현직자에게 연결한다. 검색 RSS 제목에 이름이나 직책 근거가 없으면 특정 인물 보도로 자동 연결하지 않는다.
+
+내각과 공식 야당 그림자 내각은 수집할 때마다 [영국 의회 Members API](https://members-api.parliament.uk/index.html)의 현재 공식 직위와 임기에서 확인한다. 각 인물을 이름과 확인 가능한 직책으로 연결하고 상·하원 원내 업무 대표와 원내총무도 포함한다. 의회·정당 블록에서 주요 당직자와 그림자 내각 인물을 볼 수 있다. 공식 API에 새 직책과 현직자가 올라오면 이름 목록·기사 추적·해당 카드에 추가한다. 별도 분류가 등록되지 않은 부처의 장관은 정부 항목에서 볼 수 있다. API 확인 실패 시 마지막 성공 명부와 확인 시각을 보존한다. 국가안보보좌관은 [GOV.UK 공식 현직자 페이지](https://www.gov.uk/government/organisations/national-security/about)에서 별도로 읽고, 같은 방식으로 행정부 카드와 기사 검색 대상을 갱신한다.
+
+영국 수집기는 제목과 발행처 RSS 설명에 더해 설정에 등록한 발행처의 공개 HTML 원문을 확인한다. 직접 URL만 사용하며 `robots.txt`를 적용하고 본문을 읽는 요청을 회차·도메인별로 제한한다. 원문 요청이 실패하면 제목·발행처 RSS 설명에서 확인한 근거를 사용한다. 기사 전체 텍스트는 저장하지 않으며 인물별 태그에 근거 위치와 매칭한 이름 또는 직책만 남긴다. 직책은 기사 날짜에 유효한 명부를 대조하고 같은 직책에 여러 사람이 있으면 이름 없이 1명을 선택하지 않는다. 스냅샷의 `article_crawl`은 원문 요청과 확인 결과의 집계다.
+
+미국 화면에는 연준 이사회와 FOMC 정위원·대체 위원, 영국에는 영란은행 MPC 위원을 연결했다. 중앙은행 기관 필터에서 금리 발표·연설이나 관련 보도를, 인물 필터에서 개별 인사의 발언과 기사를 조회한다. 미국 FOMC 명부는 연도별 교대가 반영되도록 공식 명부를 확인해 갱신한다.
+
+```bash
+python3 'New for anti/scripts/election_watch/refresh_gbr_politics_news.py'
+```
+
+### 새 국가 정치 브리핑 연결 기준
+
+1. 국가별 공식 인사 출처와 보도자료·공식 보고서·언론 피드를 등록한다. 공식 명부의 직책 ID를 우선 사용하고, 자체 ID가 필요하면 인물 이름과 분리한 고정 ID를 만든다.
+2. 명부 응답을 `office_rosters`로 기록한다. 원천 명부의 식별자, 확인 상태·기준일, 현재 직책과 인물, 공식 출처 URL을 보존한다. 전체와 일부 명부를 구분해 부분 응답이나 요청 실패를 퇴임으로 처리하는 일을 방지한다.
+3. [공통 재임 모듈](politics_office_terms.py)의 `reconcile_terms`로 직책별 재임 기간을 갱신한다. 기사 발행일을 현지 날짜로 변환하고 같은 재임 기록으로 카드, 현직자 검색과 기관 귀속을 계산한다. 별도 등록 기관과 뉴스 태그는 정책 발표·뉴스·보고서 화면에서도 같은 키를 사용한다.
+4. 대시보드의 국가별 브리핑 등록과 주기 실행에 파이프라인을 연결한다. 후임 교체, 새 직책, 퇴임자의 과거 기사, 명부 요청 실패를 검증하고 날짜만 바뀌어 발생한 빈 결과와 실제 공석을 구분한다.
+
+### 프랑스 정치 브리핑
+
+프랑스 행정부·대통령실·총리실·의회·정당 화면에 기사, 공식 발표, 보고서와 현직 인사를 연결한다. [엘리제 RSS](https://www.elysee.fr/feed), [정부 RSS](https://www.info.gouv.fr/rss/actualites.xml), [DILA 관보 공개자료](https://echanges.dila.gouv.fr/OPENDATA/JORFSIMPLE/), 하원 보도자료 RSS와 [상원 공식 RSS](https://www.senat.fr/flux-rss.html)를 개별 집계한다. 관보 자료는 최근 증분 파일에서 법률·오르도낭스와 일부 정책 관련 포고령을 선별한다. 외부 매체는 프랑스어 RSS 검색에서 허용된 발행처의 헤드라인을 사용한다.
+
+인사 기준은 공개 입력 `New for anti/public/data/personnel/FRA.json`이다. 초기 검증에는 [인사 PR #1269](https://github.com/sunbininfokim-yeon/global-trade-dashboard/pull/1269)의 지정 커밋 `51b67c5cdbf7213aff79a864c2c52674a19ebc37`을 사용했다. PR 인사 파일을 검증하려면 `refresh_fra_politics_news.py --personnel <파일> --personnel-ref <커밋>`으로 실행한다. 검증 중에는 인사 PR과 뉴스 변경을 독립적으로 유지한다.
+
+엘리제 공식 비서진과 정부 구성 페이지에서 확인되는 직책은 수집 주기마다 갱신한다. 하원 의장·원내대표는 [하원 공개 의정 데이터](https://data.assemblee-nationale.fr/acteurs/deputes-en-exercice)에서 임기 시작일·종료일을 읽고, 상원 원내대표는 [상원 공식 교섭단체 명부](https://www.senat.fr/senateurs/grp.html)에서 확인한다. 정당 지도부와 일부 참모는 날짜가 붙은 검증 인사 명부에서 갱신한다. 초기 인사 PR이 반영되기 전엔 기존 공개 파일의 더 오래된 명부로 새 스냅샷을 덮지 않는다. 정부 RSS 접근 장애 시 직접 확인한 마티뇽 발표는 공식 원문 확인으로 표시한다. 읽던 공식 출처가 응답하지 않으면 현재 결과를 오래된 명부로 덮지 않는다. 본국의 국내정치·경제/재정·외교/안보는 프랑스어 주제 표현과 함께 분류한다.

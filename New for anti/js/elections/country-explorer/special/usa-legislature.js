@@ -1,6 +1,6 @@
 import { bioguideUrl, escapeHtml, personLinkHtml } from '../../ui.js';
 import { hemicycle, seatLegend } from './hemicycle.js';
-import { usaPoliticsPersonSlot } from './usa-politics-news.js?v=7';
+import { usaPoliticsPersonSlot } from './usa-politics-news.js?v=14';
 
 const PARTY = {
     GOP: { ko: '공화당', color: '#dc2626' },
@@ -306,9 +306,23 @@ export const usaLegislature = (country, chamber, { today = dateInWashington() } 
         ? current : null;
     const officialLeaders = (senateCurrent?.leaders || []).filter((row) =>
         members.some((member) => member.bioguideId === row.bioguide_id && member.abbr === row.party_abbr));
-    const leaders = officialLeaders.length ? officialLeaders : leadershipRows(congress, chamber, members, people, byParty);
-    const coreLeaders = officialLeaders.length ? leaders.filter((row) => row.featured) : leaders;
-    const additionalLeaders = officialLeaders.length ? leaders.filter((row) => !row.featured) : [];
+    const liveLeaders = (country.politics_chamber_leaders?.[chamber] || []).map((row) => ({
+        name: row.name, office: row.display_office, title: row.role, source_url: row.source_url,
+        featured: row.featured, caucus_party_abbr: row.caucus_party_abbr,
+        bioguide_id: row.bioguide_id, party_abbr: row.party_abbr ||
+            members.find((member) => member.bioguideId === row.bioguide_id)?.abbr,
+    }));
+    const previousLeaders = chamber === 'senate' && country.politics_senate_roster_ended
+        ? [] : (officialLeaders.length ? officialLeaders : leadershipRows(congress, chamber, members, people, byParty));
+    const observed = new Set(liveLeaders.map((row) => row.office));
+    const represented = new Set(liveLeaders.map((row) => row.bioguide_id).filter(Boolean));
+    const titles = new Set(liveLeaders.map((row) => row.title));
+    const leaders = [...liveLeaders, ...previousLeaders.filter((row) =>
+        !observed.has(row.office?.replace(/^(house|senate)_/, ''))
+        && !represented.has(row.bioguide_id) && !titles.has(row.title))];
+    const useFeatured = leaders.some((row) => row.featured);
+    const coreLeaders = useFeatured ? leaders.filter((row) => row.featured) : leaders;
+    const additionalLeaders = useFeatured ? leaders.filter((row) => !row.featured) : [];
     const caucusing = senateCurrent?.independent_caucus;
     const allies = (caucusing?.member_ids || []).filter((id) =>
         members.some((member) => member.bioguideId === id && member.abbr === 'IND'));

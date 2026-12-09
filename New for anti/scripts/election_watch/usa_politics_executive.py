@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 from xml.etree import ElementTree as ET
+from politics_office_terms import has_current_title
 
 CONFIG_DIR = Path(__file__).resolve().parent / "config"
 FEDERAL_REGISTER = "https://www.federalregister.gov"
@@ -30,8 +31,8 @@ def executive_matcher(catalog):
 
     def match(title, scopes=(), body=""):
         text = f"{title} {body}"
-        matches = [*scopes, *(key for key, rule in rules.items() if rule.search(text))]
-        if any(key in catalog for key in matches):
+        matches = [*scopes, *(key for key, rule in rules.items() if has_current_title(rule, text))]
+        if any(key in catalog and catalog[key].get("group") != "independent" for key in matches):
             matches.append("white_house")
         return list(dict.fromkeys(matches))
 
