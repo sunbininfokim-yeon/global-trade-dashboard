@@ -126,6 +126,8 @@
         try { const res = await fetch(`/api/sec-holders?ticker=${encodeURIComponent(t)}`); if (res.ok) j = await res.json(); } catch { /* 로컬 */ }
         if (root.dataset.flRev !== rev || !j || !(j.holders || []).length || typeof govPieSvg !== 'function') return;
         const byClass = {};
+        j.holders = j.holders.filter((h) => h.ratio > 0);
+        if (!j.holders.length) return;
         j.holders.forEach((h) => (byClass[h.class || '보통주'] ||= []).push(h));
         const pct = (v) => `${(v * 100).toFixed(1)}%`;
         const pies = Object.entries(byClass).map(([cls, hs]) => {
