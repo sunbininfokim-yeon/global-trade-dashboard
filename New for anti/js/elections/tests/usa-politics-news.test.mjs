@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { applyEopChart, usaExecutive } from '../country-explorer/special/usa-executive.js';
-import { filterUsaPolitics, politicsInstitution, relatedUsaPoliticsHtml, franceOfficeCards, socialAccountHtml, usaPoliticsItemHtml } from '../country-explorer/special/usa-politics-news.js';
+import { filterUsaPolitics, orderForPerson, politicsInstitution, relatedUsaPoliticsHtml, franceOfficeCards, socialAccountHtml, usaPoliticsItemHtml } from '../country-explorer/special/usa-politics-news.js';
 import { politicsOfficeView } from '../country-explorer/special/politics-office-view.js';
 
 const entries = [
@@ -217,4 +217,17 @@ test('Fed search matches local labels and keeps official remarks outside the pre
     assert.match(usaPoliticsItemHtml(rows[1], data), /Le Figaro · <a[^>]+>보수 성향/);
     assert.doesNotMatch(usaPoliticsItemHtml(rows[0], data), /성향/);
     assert.doesNotMatch(relatedUsaPoliticsHtml('government', 'GBR'), /data-news-preview="news"/);
+});
+
+test('headline matches lead and body-only mentions are labelled and listed last', () => {
+    const rows = [
+        { id: 'body', people: [{ id: 'pm', match: 'mention', basis: 'article', term: 'pm' }] },
+        { id: 'head', people: [{ id: 'pm', match: 'mention', basis: 'headline', term: 'pm' }] },
+        { id: 'mixed', people: [{ id: 'pm', basis: 'rss' }, { id: 'pm', basis: 'headline' }] },
+    ];
+    assert.deepEqual(orderForPerson(rows, 'pm').map((row) => row.id), ['head', 'mixed', 'body']);
+    assert.deepEqual(orderForPerson(rows, '').map((row) => row.id), ['body', 'head', 'mixed']);
+    const html = usaPoliticsItemHtml({ ...rows[0], title: 'Story', url: 'https://example.com/a', publisher: 'P', topics: [] },
+        { person_labels: { pm: 'Andy Burnham' }, topic_labels: {} });
+    assert.match(html, /usa-politics-weak-match">Andy Burnham · 본문 언급/);
 });

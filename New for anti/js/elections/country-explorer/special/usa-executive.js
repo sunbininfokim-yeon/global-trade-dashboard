@@ -1,6 +1,6 @@
 import { escapeHtml } from '../../ui.js';
 import { card, orgBox, noteLine } from './org-chart.js?v=3';
-import { usaPoliticsInstitutionSlot, usaPoliticsNewsButton, usaPoliticsPersonSlot } from './usa-politics-news.js?v=16';
+import { usaPoliticsInstitutionSlot, usaPoliticsNewsButton, usaPoliticsPersonSlot } from './usa-politics-news.js?v=17';
 
 // The EOP org chart (대통령 → 비서실 → 위원회 → 실·국) is institutional
 // structure, not a synced dataset: which councils and offices exist changes
