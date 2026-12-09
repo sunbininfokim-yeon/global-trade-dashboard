@@ -16,7 +16,7 @@
 
 import { usableLive, usableBundle, collectionState } from './data.mjs?v=1';
 import { renderFunding } from './finance.mjs?v=1';
-import { renderContext, renderBasis, initialYear } from './context.mjs?v=1';
+import { renderContext, renderBasis, initialYear } from './context.mjs?v=2';
 import { completedAgencyActuals, actualMetric, sortActuals } from './actuals.mjs?v=1';
 export { usableLive } from './data.mjs?v=1';
 
