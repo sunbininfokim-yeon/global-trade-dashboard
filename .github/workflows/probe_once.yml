@@ -1,4 +1,4 @@
-# TEMPORARY (removed before merge): Japan equipment / Hong Kong names in the Asia -> US engine.
+# TEMPORARY (removed before merge): Hong Kong names in the Asia -> US engine (2).
 name: Probe Asia expansion (temporary)
 on:
   push:
@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -q -r requirements-us-kr-preopen.txt
-      - run: python publish_semis_xmarket.py --engine to_us --public-dir /tmp/pub --private-dir /tmp/priv > us.json || (mkdir -p /tmp/pub /tmp/priv && python publish_semis_xmarket.py --engine to_us --public-dir /tmp/pub --private-dir /tmp/priv > us.json)
+      - run: python publish_semis_xmarket.py --engine to_us --public-dir /tmp/pub --private-dir /tmp/priv > us.json
       - run: |
           python - <<'PY'
           import json
@@ -28,6 +28,7 @@ jobs:
                   if not x.get('n'): continue
                   print('VAL', k, h, x['n'], x['start'], 'hit', x['hit'], 'brier', x['brier'])
                   print('GAIN', k, h, {g: (y['gain'], y['p']) for g, y in x['gain_vs_first'].items()})
+                  print('PREV', k, h, {g: (y['vs'], y['gain'], y['p']) for g, y in x['gain_vs_prev'].items()})
               g = r.get('gap')
               if g: print('GAP', k, g['n'], 'corr', g['corr'])
           print('PICKS', json.dumps({k: {h: v[h]['pick_share'] for h in v} for k, v in (d.get('picks') or {}).items()}, ensure_ascii=False))

@@ -166,6 +166,7 @@ def main() -> int:
         if not args.prices:
             c["mod"].fetch(d)
         public, private = run(args.engine, d, now, prev, prev_private, not args.no_validation)
+    pub_path.parent.mkdir(parents=True, exist_ok=True)
     pub_path.write_text(json.dumps(public, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     priv_path.parent.mkdir(parents=True, exist_ok=True)
     priv_path.write_text(json.dumps(private, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
