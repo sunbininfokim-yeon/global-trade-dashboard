@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Official releases and press articles beside the US, Taiwan and Korea macro cards (see macro_monitor/card_news.py).
+"""Official releases and press articles beside the macro cards (US, Taiwan, Korea, UK, Japan, China, India, Europe) (see macro_monitor/card_news.py).
 
     python3 wire_card_news.py
 
@@ -25,9 +25,10 @@ PACK = ROOT.parent.parent / "public" / "data" / "macro_monitor_v1.json"
 
 COUNTRIES = (("USA", cn.CARDS, None), ("TWN", cn.TW_CARDS, cn.TW_MARK), ("KOR", cn.KR_CARDS, cn.kr_keep),
              ("GBR", cn.GB_CARDS, cn.GB_MARK), ("JPN", cn.JP_CARDS, cn.JP_MARK), ("CHN", cn.CN_CARDS, cn.CN_MARK),
-             ("IND", cn.IN_CARDS, cn.IN_MARK))
+             ("IND", cn.IN_CARDS, cn.IN_MARK),
+             *((iso, cn.EU_CARDS[iso], cn.EU_MARKS[iso]) for iso in ("FRA", "DEU", "ITA", "ESP", "SWE", "POL", "CHE")))
 # Feeds that hold only days or weeks of posts: keep what a card already showed so monthly releases do not vanish.
-KEEP_HISTORY = {"KOR", "GBR", "JPN", "CHN", "IND"}
+KEEP_HISTORY = {"KOR", "GBR", "JPN", "CHN", "IND", "FRA", "DEU", "ITA", "ESP", "SWE", "POL", "CHE"}
 
 
 def main() -> int:
