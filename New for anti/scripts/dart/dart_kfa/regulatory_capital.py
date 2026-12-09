@@ -181,20 +181,40 @@ def _row_map(rows, patterns):
     return found
 
 
-def _values(entry, n):
+def _sub_columns(rows, n):
+    """교보생명 prints two cells per period -- '경과조치 전 | 경과조치 후' under each
+    year header -- so a value row has 2n numbers. Returns, per period, the index
+    of its 경과조치 후 cell and its 경과조치 전 cell, or None for one cell per period."""
+    for r in rows[:4]:
+        labels = [c.replace(" ", "") for c in r if c]
+        if len(labels) == 2 * n and all(re.search(r"경과조치(적용)?(전|후)", c) for c in labels):
+            after = [i for i, c in enumerate(labels) if "후" in c]
+            before = [i for i, c in enumerate(labels) if "후" not in c]
+            if len(after) == len(before) == n:
+                return after, before
+    return None
+
+
+def _cells(entry, n, cols=None):
     row, idx = entry
-    return [number(c) for c in row[idx + 1: idx + 1 + n]]
+    if cols is None:
+        return row[idx + 1: idx + 1 + n]
+    span = row[idx + 1:]
+    return [span[i] if i < len(span) else "" for i in cols]
+
+
+def _values(entry, n, cols=None):
+    return [number(c) for c in _cells(entry, n, cols)]
 
 
 SMALL_RATIO_KINDS = {"basel", "credit_finance"}
 
 
-def _ratio(entry, n, kind):
+def _ratio(entry, n, kind, cols=None):
     """Percent cells -> fraction. 은행·여전 ratios are 2-20%, so a bare value
     under 1.5 without a % sign is already a fraction (신한 notes: 0.1594)."""
-    row, idx = entry
     out = []
-    for c in row[idx + 1: idx + 1 + n]:
+    for c in _cells(entry, n, cols):
         v = number(c)
         if v is not None and not ("%" not in (c or "") and kind in SMALL_RATIO_KINDS and abs(v) < 1.5):
             v = v / 100
@@ -228,15 +248,22 @@ def extract(doc: str, kind: str, *, period_end: str, receipt: str, subtype: str 
     _, _, _, ratio_keys = SPECS[kind]
     scale = unit_scale(table["before"]) or unit_scale(" ".join(" ".join(r) for r in table["rows"][:2]))
     ends = period_ends(period_end, n)
+    sub = _sub_columns(table["rows"], n)
+    main_cols, pre_cols = sub if sub else (None, None)
     per = {}
     for key, entry in rows.items():
         is_ratio = key in ratio_keys
         if not is_ratio and scale is None:
             continue
-        values = _ratio(entry, n, kind) if is_ratio else _values(entry, n)
+        values = _ratio(entry, n, kind, main_cols) if is_ratio else _values(entry, n, main_cols)
         for end, v in zip(ends, values):
             if v is not None:
                 per.setdefault(end, {})[key] = v if is_ratio else v * scale
+        if pre_cols is not None:
+            pre_vals = _ratio(entry, n, kind, pre_cols) if is_ratio else _values(entry, n, pre_cols)
+            for end, v in zip(ends, pre_vals):
+                if v is not None:
+                    per.setdefault(end, {}).setdefault("pre_transitional", {})[key] = v if is_ratio else v * scale
     points = [{"period_end": e, **per[e]} for e in ends if e in per]
     out = {"kind": kind, "status": "reported", "points": points,
            "source": {"url": f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={receipt}",
@@ -258,8 +285,10 @@ def extract(doc: str, kind: str, *, period_end: str, receipt: str, subtype: str 
                 s = dict(UNIT_SCALE).get(amounts.group(2) or "", scale or 1)
                 pre["available"] = float(amounts.group(1).replace(",", "")) * s
                 pre["required"] = float(amounts.group(3).replace(",", "")) * s
+        if pre is None and points and points[0].get("pre_transitional"):
+            pre = {**points[0]["pre_transitional"], "period_end": points[0]["period_end"]}   # from the 경과조치 전 column
         out["pre_transitional"] = pre
-        out["transitional_applied"] = bool(pre) or "경과조치 후" in note
+        out["transitional_applied"] = bool(pre) or "경과조치 후" in note or sub is not None
         out["thresholds"] = THRESHOLDS["kics"]
     elif kind == "basel":
         out["minimums"] = BASEL_MINIMUMS

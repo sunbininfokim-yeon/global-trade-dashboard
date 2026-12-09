@@ -1,0 +1,72 @@
+name: Weekly forecast ledger
+
+# Records every crop-monitor forecast as published and scores each season
+# against the harvest: USDA PSD national yields (provisional) first, the
+# model's own labels (final) when they arrive. Flags models still showing
+# their weather point whose live record is worse than trend.
+# Saturday, after the Friday country runs. On a pull request touching the
+# ledger it backfills from git history and commits to the PR branch.
+on:
+  schedule:
+    - cron: '17 6 * * 6'
+  workflow_dispatch:
+    inputs:
+      backfill:
+        description: 'Re-read every committed forecast JSON from git history'
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - 'New for anti/scripts/yield_model/forecast_ledger/**'
+      - '.github/workflows/forecast_ledger.yml'
+
+jobs:
+  ledger:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.head_ref || '' }}
+      - name: History for backfill
+        if: github.event_name == 'pull_request' || inputs.backfill
+        run: git fetch --shallow-since=2026-07-01 origin "${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pandas numpy
+      - name: Tests
+        working-directory: New for anti/scripts/yield_model
+        run: python3 -m unittest -v forecast_ledger.test_ledger
+      - name: Record and score
+        working-directory: New for anti/scripts/yield_model
+        run: python3 -m forecast_ledger.ledger ${{ (github.event_name == 'pull_request' || inputs.backfill) && '--backfill' || '' }}
+
+      - name: Commit to the pull request branch
+        if: github.event_name == 'pull_request'
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add "New for anti/scripts/yield_model/forecast_ledger" \
+                  "New for anti/public/data/forecast_ledger_v1.json"
+          git commit -m "chore: forecast ledger on the PR branch" || exit 0
+          git push origin "HEAD:$GITHUB_HEAD_REF"
+
+      # Separate step with a bare `git push` so check_deploy_chain.py sees it.
+      - name: Commit and Push Changes
+        if: github.event_name != 'pull_request'
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add "New for anti/scripts/yield_model/forecast_ledger" \
+                  "New for anti/public/data/forecast_ledger_v1.json"
+          git commit -m "chore: weekly forecast ledger" || exit 0
+          for i in 1 2 3; do
+            git push && exit 0
+            echo "push rejected, rebasing onto latest main and retrying ($i/3)"
+            git pull --rebase --autostash
+          done
+          git push

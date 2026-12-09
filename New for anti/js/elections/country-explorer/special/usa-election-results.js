@@ -1,5 +1,7 @@
 import { escapeHtml, formatDate, personLinkHtml } from '../../ui.js';
 import { seatLegend } from './hemicycle.js';
+import { outcomeWithCertification, publishedFederalSeats } from '../../data/election-overview.js?v=7';
+import { callLine, recountLine } from './usa-race-result.js';
 
 const PARTIES = {
     DEM: { label: '민주당', color: '#2563eb' },
@@ -10,6 +12,7 @@ const PARTIES = {
     LIB: { label: '자유당', color: '#eab308' },
     GRN: { label: '녹색당', color: '#16a34a' },
     pending: { label: '승자 미발표', color: '#64748b' },
+    runoff: { label: '결선', color: '#eab308' },
 };
 const STATUS = {
     certified: '주정부 인증',
@@ -30,16 +33,23 @@ const countParties = (rows, partyFor) => {
     return counts;
 };
 
-const federalCard = (race) => `<article class="elections-quadrant">
-    <h4 class="section-title">${escapeHtml(race.label_ko)} · 선거 ${escapeHtml(race.seats)}석</h4>
-    ${legend(race.wins)}
-    ${race.non_election ? `<p class="elections-party-card-label">비선거 ${escapeHtml(race.non_election.seats)}석</p>
-        ${legend(race.non_election.parties)}` : ''}
-    ${race.composition ? `<p class="elections-party-card-label">선거 후 전체 ${escapeHtml(race.composition.total)}석</p>
-        ${legend(race.composition.seats)}` : ''}
-    ${race.note_ko ? `<p class="elections-panel-note">${escapeHtml(race.note_ko)}</p>` : ''}
-    <p class="elections-panel-note">${link('전국 결과와 지역별 명단', race.source_url)}</p>
-</article>`;
+const federalCard = (race, wins) => {
+    const nonElection = race.non_election;
+    const composition = nonElection && wins ? {
+        ...wins, DEM: wins.DEM + nonElection.parties.DEM, GOP: wins.GOP + nonElection.parties.GOP,
+        IND: wins.IND + nonElection.parties.IND,
+    } : null;
+    return `<article class="elections-quadrant">
+        <h4 class="section-title">${escapeHtml(race.label_ko)} · 선거 ${escapeHtml(race.seats)}석</h4>
+        ${wins ? legend(wins) : '<p class="elections-muted">선거 결과를 불러오지 못했습니다.</p>'}
+        ${nonElection ? `<p class="elections-party-card-label">비선거 ${escapeHtml(nonElection.seats)}석</p>
+            ${legend(nonElection.parties)}` : ''}
+        ${composition ? `<p class="elections-party-card-label">선거 후 전체 ${race.seats + nonElection.seats}석</p>
+            ${legend(composition)}` : ''}
+        ${race.note_ko ? `<p class="elections-panel-note">${escapeHtml(race.note_ko)}</p>` : ''}
+        <p class="elections-panel-note">${link('전국 결과 원문', race.source_url)}</p>
+    </article>`;
+};
 
 const governorCard = (rows, source = {}) => {
     if (!rows.length) return '<article class="elections-quadrant"><h4 class="section-title">주지사</h4><p class="elections-muted">전국 주지사 결과를 불러오지 못했습니다.</p></article>';
@@ -97,9 +107,25 @@ const officeRow = (row, data) => {
     </article>`;
 };
 
-const statePanel = (governor, data) => {
+const federalRow = (row, stateName = '') => {
+    const match = /^USA:([A-Z]{2}):(senate|house)(?::(\d{2}))?$/.exec(row.race_id);
+    if (!match) return '';
+    const [, state, office, district] = match;
+    const label = [stateName, office === 'senate' ? '연방상원' : `하원 ${district === '00' ? '전역구' : `${Number(district)}구`}`]
+        .filter(Boolean).join(' · ');
+    const href = `/politics/USA/${state}?view=finance${district ? `&amp;district=${district}` : ''}`;
+    return `<article class="elections-card usa-results-office">
+        <h5><a class="elections-person-link" href="${href}">${escapeHtml(label)}</a></h5>
+        <p>${callLine(outcomeWithCertification(row))}</p>
+        ${row.recount ? `<p>${recountLine(row)}</p>` : ''}
+    </article>`;
+};
+
+const statePanel = (governor, data, calls) => {
     const state = data.states[governor.state] || {};
     const records = officesFor(data, governor);
+    const federal = (calls?.calls || []).filter((row) => row.race_id.startsWith(`USA:${governor.state}:`)
+        && ['called','runoff'].includes(row.status) && !row.race_id.endsWith(':governor'));
     const executive = records.filter((row) => row.group === 'executive');
     const boards = records.filter((row) => row.group === 'board');
     const courts = records.filter((row) => row.group === 'judicial');
@@ -110,6 +136,8 @@ const statePanel = (governor, data) => {
         <header class="elections-party-card-head"><h4>${escapeHtml(governor.state_ko)} · ${escapeHtml(governor.state)}</h4>
             <span>${state.coverage === 'ballot_reviewed' ? '주 공시 확인' : '확보된 자료 기준'}</span></header>
         <p class="elections-muted">현직 주지사 ${link(governor.name, governor.office_url)} · ${escapeHtml(PARTIES[governor.party]?.label || '정당 미확인')}${governor.transition ? '' : ' · 2026년 주지사 선거 없음'}</p>
+        ${federal.length ? `<details class="elections-disclosure"><summary>연방 상·하원 선거 결과 ${federal.length}석</summary>
+            <div class="usa-results-offices">${federal.map((row) => federalRow(row)).join('')}</div></details>` : ''}
         ${executive.length ? `<div class="usa-results-offices">${cards(executive)}</div>` : ''}
         ${details(boards, '주 위원회·교육기관')}
         ${details(courts, '주 최고법원·형사항소법원')}
@@ -119,7 +147,7 @@ const statePanel = (governor, data) => {
     </article>`;
 };
 
-export const usaElectionResults = (data, governors) => {
+export const usaElectionResults = (data, governors, calls) => {
     if (!data) return '<p class="elections-muted">2026년 선거 결과를 불러오지 못했습니다.</p>';
     const rows = governors?.states || [];
     const initial = rows.find((row) => row.state === 'TX') || rows[0];
@@ -127,25 +155,32 @@ export const usaElectionResults = (data, governors) => {
     const covered = counts.filter((offices) => offices.length).length;
     const offices = counts.flat();
     const confirmed = offices.filter(isWinner).length;
+    const updates = (calls?.calls || []).filter((row) => row.status === 'runoff' || (row.status === 'called' && row.next_step))
+        .sort((a, b) => (a.next_step?.date || a.runoff_date || '').localeCompare(b.next_step?.date || b.runoff_date || ''));
+    const stateNames = new Map(rows.map((row) => [row.state, row.state_ko]));
     return `<div class="usa-results" data-usa-election-results>
-        <p class="elections-panel-note">${escapeHtml(formatDate(data.election_date))} 중간선거 · ${escapeHtml(data.as_of)} 확인</p>
+        <p class="elections-panel-note">${escapeHtml(formatDate(data.election_date))} 중간선거 · 연방 결과 ${escapeHtml(calls?.updated_at?.slice(0, 10) || '갱신 정보 없음')} · 주 선출직 ${escapeHtml(data.as_of)}</p>
         <div class="usa-results-summary">
-            ${federalCard(data.federal.senate)}
-            ${federalCard(data.federal.house)}
+            ${federalCard(data.federal.senate, publishedFederalSeats(calls, 'senate', data.federal.senate.seats))}
+            ${federalCard(data.federal.house, publishedFederalSeats(calls, 'house', data.federal.house.seats))}
             ${governorCard(rows, governors?.sources)}
         </div>
+        ${updates.length ? `<section class="usa-results-state" aria-labelledby="usa-results-open-title">
+            <h4 id="usa-results-open-title" class="section-title">결선·인증 일정</h4>
+            <div class="usa-results-offices">${updates.map((row) => federalRow(row, stateNames.get(row.race_id.split(':')[1]))).join('')}</div>
+        </section>` : ''}
         ${initial ? `<section class="usa-results-state" aria-labelledby="usa-results-state-title">
             <h4 id="usa-results-state-title" class="section-title">주별 선출직 결과</h4>
             <p class="elections-panel-note">${covered}개 주 · 행정부·위원회 ${offices.length}석 · 승자 확인 ${confirmed}석 · ${link('전국 주 선출직 선거 범위', data.sources.scope)}</p>
             <label for="usa-results-state-select">주 선택</label>
             <select id="usa-results-state-select" data-usa-results-state-select>${rows.map((row) =>
                 `<option value="${escapeHtml(row.state)}"${row.state === initial.state ? ' selected' : ''}>${escapeHtml(row.state_ko)} · ${escapeHtml(row.state)}</option>`).join('')}</select>
-            <div data-usa-results-state-panel>${statePanel(initial, data)}</div>
+            <div data-usa-results-state-panel>${statePanel(initial, data, calls)}</div>
         </section>` : '<p class="elections-muted">주별 명부를 불러오지 못했습니다.</p>'}
     </div>`;
 };
 
-export const mountUsaElectionResults = (root, data, governors) => {
+export const mountUsaElectionResults = (root, data, governors, calls) => {
     if (!root) return;
     const document = root.ownerDocument;
     if (!document.querySelector('#usa-election-results-css')) {
@@ -159,6 +194,6 @@ export const mountUsaElectionResults = (root, data, governors) => {
     const panel = root.querySelector('[data-usa-results-state-panel]');
     select?.addEventListener('change', () => {
         const row = governors.states.find(({ state }) => state === select.value);
-        if (row) panel.innerHTML = statePanel(row, data);
+        if (row) panel.innerHTML = statePanel(row, data, calls);
     });
 };

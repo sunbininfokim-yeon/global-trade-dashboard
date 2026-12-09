@@ -2,7 +2,7 @@ import { senateCurrentHtml } from './usa-senate-current.js';
 import { escapeHtml } from '../../ui.js';
 import { financeEvidenceHtml, pollEvidenceHtml } from './usa-election-evidence.js?v=6';
 
-import { candidateMatchupHtml, spendingHistoryHtml } from './usa-candidate-matchup.js?v=4';
+import { candidateMatchupHtml, spendingHistoryHtml } from './usa-candidate-matchup.js?v=5';
 import { electionMatchup } from '../../data/election-matchups.js';
 
 // Every figure here is independent expenditure: money outside groups spent of

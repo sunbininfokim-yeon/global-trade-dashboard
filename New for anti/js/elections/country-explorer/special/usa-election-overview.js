@@ -1,6 +1,7 @@
 import { escapeHtml } from '../../ui.js';
 import { officialResult, officialLine } from '../../data/official-results.js?v=2';
-import { currentElectionSeats, electionRatingSummary, electionOutlook, ELECTION_OFFICES, mediaCall } from '../../data/election-overview.js?v=6';
+import { currentElectionSeats, electionRatingSummary, electionOutlook, ELECTION_OFFICES, publishedRaceOutcome } from '../../data/election-overview.js?v=7';
+import { callLine, recountLine } from './usa-race-result.js';
 import { normalizeParty, pollSignal, raceClosedByDate } from '../../data/usa-election-context.js?v=2';
 import { electionMatchup, ballotPartyLabel, ballotPartyClass, senateTenureLabel, displayPersonName, usaStateNameKo, pollMatchesMatchup, candidatePartyOrder } from '../../data/election-matchups.js?v=2';
 import { governorContextHtml, governorElectionSummaryHtml } from './usa-candidate-context.js';
@@ -11,11 +12,7 @@ const number = (value) => Number.isFinite(value) ? String(value) : '—';
 const tile = (label, value, cls, key, office) => `<button type="button" class="elections-rating-tile ${cls}" data-rating-filter="${key}" aria-expanded="false" aria-controls="elections-${office}-${key}"><span>${label}</span><strong>${number(value)}</strong></button>`;
 const ratingLabel = (value) => ({solid_dem:'DEM Solid',likely_dem:'DEM Likely',lean_dem:'DEM Lean',solid_rep:'GOP Solid',likely_rep:'GOP Likely',lean_rep:'GOP Lean',toss_up:'Toss-Up'}[value] || value);
 const groupFor = (value) => ['solid_dem','likely_dem'].includes(value) ? 'dem' : ['solid_rep','likely_rep'].includes(value) ? 'gop' : value.startsWith('lean_') ? 'lean' : 'toss';
-const partyShort = (p) => ({ DEM: 'DEM', REP: 'GOP', GOP: 'GOP', IND: '무소속' }[p] || p || '');
-// 선거 당일 밤 언론 당선 선언(비공식). 주 인증 결과가 나오면 그쪽이 우선합니다.
-export const callLine = (call) => !call ? '' : call.status === 'runoff'
-    ? `<small class="elections-media-call">결선 투표로 · ${escapeHtml(call.called_by.join('·'))} 선언 · 비공식</small>`
-    : `<small class="elections-media-call ${call.party === 'DEM' ? 'is-dem' : call.party === 'IND' ? 'is-ind' : 'is-gop'}">${escapeHtml(call.called_by.join('·'))} 당선 선언 · ${escapeHtml(partyShort(call.party))} ${escapeHtml(call.winner)} · 비공식</small>`;
+
 const contestList = (races, country, board, health, days, now) => races.map((race) => {
     const state = country?.ui_ready?.state_drilldown?.states?.find((s) => s.id === race.state);
     const office = race.race_id.includes(':house:') ? 'house' : race.race_id.endsWith(':senate') ? 'senate' : 'governor';
@@ -23,6 +20,7 @@ const contestList = (races, country, board, health, days, now) => races.map((rac
     const incumbent = office === 'house' ? state?.federal_delegation?.house_members?.find((m) => String(m.district ?? '00').padStart(2,'0') === race.district)
         : office === 'senate' ? state?.federal_delegation?.senators?.find((m) => m.senate_class === race.senate_class) : state?.governor;
     const poll = board?.races?.[race.race_id];
+    const outcome = publishedRaceOutcome(board, race.race_id);
     const matchup = electionMatchup(state,race.race_id,poll,now);
     const nominees = matchup?.candidates || [];
     const senators = state?.federal_delegation?.senators || [];
@@ -34,7 +32,7 @@ const contestList = (races, country, board, health, days, now) => races.map((rac
         <small>현재 의원${office === 'senate' ? ' · 2석' : matchup?.incumbent_ballot_status === 'not_running' ? ' · 이번 본선 불출마' : ''}</small>
         <span class="elections-contest-pair">${currentMembers.length ? currentMembers.map((m) => personBox(m.abbr,m.name,office === 'senate' ? senateTenureLabel(m) : '') + (office === 'senate' ? `<small>${m.up_in_2026 === true ? '이번 선거' : m.up_in_2026 === false ? '비선거' : '일정 확인 필요'}</small>` : '')).join('') : '<span>공석·현직 명부 확인 필요</span>'}</span>
         <small>이번 선거 구도${matchup?.status === 'certified_ballot' ? ' · 공식 본선 명부' : matchup ? ' · 공개 주요 후보 명부' : ''}</small><span class="elections-contest-pair">${field}</span>
-        ${callLine(mediaCall(board, race.race_id))}${officialLine(officialResult(board, race.race_id))}<small>${poll ? poll.required_candidates?.length && !pollMatchesMatchup(poll,matchup) ? '조사 후보와 본선 명부 대조 대기' : escapeHtml(compactPollLabel(poll, board, health, days)) : '여론조사 감시 미연결'}</small></button>`;
+        ${outcome ? `${callLine(outcome, { linked: false })}${recountLine(outcome, { linked: false })}` : `${officialLine(officialResult(board, race.race_id))}<small>${poll ? poll.required_candidates?.length && !pollMatchesMatchup(poll,matchup) ? '조사 후보와 본선 명부 대조 대기' : escapeHtml(compactPollLabel(poll, board, health, days)) : '여론조사 감시 미연결'}</small>`}</button>`;
 }).join('') || '<p class="elections-muted">해당 분류의 선거가 없습니다.</p>';
 
 export const bindElectionOverview = (root, onOpen) => {
@@ -56,7 +54,7 @@ export const electionOverviewHtml = (country, ratings, { state = null, board = n
     const summary = country?.ui_ready?.congress?.summary;
     const afterElection = raceClosedByDate({ election_date: '2026-11-03' }, now);
     return `<section class="elections-seat-overview" aria-label="현재 정당별 보유와 2026 선거 분류">
-        <p class="elections-panel-note">${afterElection ? '공식 확정 승자를 반영합니다. 결과 미확정은 미정으로 남깁니다.' : `조건부 전망 · 최근 ${days}일 · 미정=판정 보류`}</p>
+        <p class="elections-panel-note">${afterElection ? '공개 승자 발표와 주정부 인증을 반영합니다. 결선과 미정은 승자 합계에서 제외합니다.' : `조건부 전망 · 최근 ${days}일 · 미정=판정 보류`}</p>
         ${ELECTION_OFFICES.map(([office, label]) => {
             const row = current[office];
             const rating = electionRatingSummary(ratings, office, country, state?.id, now);
@@ -81,16 +79,17 @@ export const electionOverviewHtml = (country, ratings, { state = null, board = n
                     ${resultUniverse.contested === 0 ? '<small>이 주는 이번 상원 선거 없음 · 기존 2석 유지</small>' : ''}</div>` : ''}
                 ${['senate', 'governor'].includes(office) && resultUniverse && !resultUniverse.afterElection ? officePollSummaryHtml(office, resultUniverse.races, board, { now }) : ''}
                 <div class="elections-seat-row"><span class="elections-seat-row-label">${resultUniverse?.afterElection ? '결과' : '전망'}</span>
-                <div class="elections-outlook-parties" aria-label="${resultUniverse?.afterElection ? '선거 후 · 공식 결과' : `전망 · 최근 ${days}일 반영`}">
+                <div class="elections-outlook-parties" aria-label="${resultUniverse?.afterElection ? '선거 후 결과' : `전망 · 최근 ${days}일 반영`}">
                     <span class="is-dem">DEM <strong>${number(outlook?.counts.DEM)}</strong></span>
                     <span class="is-gop">GOP <strong>${number(outlook?.counts.GOP)}</strong></span>
-                    <span>미정 <strong>${number(outlook?.pending)}</strong></span>
+                    ${outlook?.runoff ? `<span>결선 <strong>${outlook.runoff}</strong></span>` : ''}
+                    <span>미정 <strong>${number(outlook ? outlook.pending - outlook.runoff : null)}</strong></span>
                 </div></div>
                 ${rating?.stale && !rating.afterElection ? `<p class="elections-seat-extras is-stale">Cook ${escapeHtml(rating.asOf)} 등급 기준 (${rating.ageDays}일 경과) · 갱신되면 바뀝니다</p>` : ''}
                 ${office === 'senate' && outlook ? `<p class="elections-seat-extras">선거 후 전체 ${outlook.total}석 = 비선거 ${outlook.retained} + 이번 선거 ${resultUniverse.contested}</p>` : ''}
                 ${outlook?.counts.IND ? `<p class="elections-seat-extras">전망 무소속 ${outlook.counts.IND}</p>` : ''}
                 ${outlook?.single ? `<p class="elections-seat-extras">단일 기관 참고 ${outlook.single}${office === 'governor' ? '곳' : '석'} 포함</p>` : ''}
-                ${outlook?.called || outlook?.runoff ? `<p class="elections-seat-extras is-media-call">언론 당선 선언 ${outlook.called}${office === 'governor' ? '곳' : '석'} 포함${outlook.runoff ? ` · 결선 ${outlook.runoff}` : ''} · 비공식(주 인증 전)</p>` : ''}
+                ${outlook?.called || outlook?.runoff ? `<p class="elections-seat-extras is-media-call">공개 승자 발표 ${outlook.called}${office === 'governor' ? '곳' : '석'} 포함${outlook.runoff ? ` · 결선 ${outlook.runoff}` : ''} · 비공식(주 인증 전)</p>` : ''}
                 ${outlook?.unreviewed ? `<p class="elections-seat-extras is-low-confidence">원문 미검토·참고 조사로 판정 ${outlook.unreviewed}${office === 'governor' ? '곳' : '석'} 포함 · 신뢰도 낮음</p>` : ''}
                 ${rating ? `<p class="elections-rating-heading">${office === 'senate' ? '전망 · ' : ''}이번 선거 ${rating.contested}${office === 'governor' ? '곳' : '석'} 분류 <small>칩을 눌러 목록 보기</small></p>
                 <div class="elections-rating-grid" aria-label="2026 선거 분류">

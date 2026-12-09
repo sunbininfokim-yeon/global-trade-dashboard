@@ -19,8 +19,8 @@ from pathlib import Path
 
 from .universe import load as load_universe
 from . import report
-from .catalogue import load as load_catalogue
-from .validate import validate_document
+from .catalogue import load as load_catalogue, load_trade_scope
+from .validate import validate_document, validate_trade_scope
 
 HERE = Path(__file__).resolve().parent
 WEEKS = HERE / "surveys" / "weeks.json"
@@ -64,7 +64,7 @@ def coverage(doc, universe):
     return rows, unchecked
 
 
-def digest(doc, questions):
+def digest(doc, questions, trade_scope=None, priority=None):
     body = []
     for row in doc.get("controls") or []:
         body.append({
@@ -75,7 +75,8 @@ def digest(doc, questions):
             "commodities": row.get("commodities"),
             "needs_reconfirm": row.get("needs_reconfirm", False),
         })
-    payload = json.dumps({"controls": body, "questions": questions}, sort_keys=True)
+    payload = json.dumps({"controls": body, "questions": questions,
+                          "trade_scope": trade_scope, "priority": priority}, sort_keys=True)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
 
@@ -86,13 +87,15 @@ def iso_week(day):
 
 def load_questions():
     if not QUESTIONS.exists():
-        return []
-    return json.loads(QUESTIONS.read_text(encoding="utf-8")).get("questions") or []
+        return {}
+    return json.loads(QUESTIONS.read_text(encoding="utf-8"))
 
 
-def record_week(doc, universe, today=None, report_counts=None):
+def week_entry(doc, universe, today=None, trade_scope=None):
     today = today or date.today()
-    questions = load_questions()
+    config = load_questions()
+    questions = config.get("questions") or []
+    priority = config.get("priority_reviews") or []
     rows, unchecked = coverage(doc, universe)
     by_state = {"live": 0, "lifted": 0, "unchecked": 0}
     for row in rows:
@@ -107,12 +110,23 @@ def record_week(doc, universe, today=None, report_counts=None):
         "needs_reconfirm": [
             row.get("id") for row in doc.get("controls") or [] if row.get("needs_reconfirm")
         ],
-        "digest": digest(doc, questions),
+        "digest": digest(doc, questions, trade_scope, priority),
         "open_questions": questions,
+        "priority_reviews": priority,
         "note_ko": "행이 없다고 통제가 없는 것이 아니다. unchecked 는 아직 원문을 보지 않은 쌍이다.",
     }
+    return entry
+
+
+def record_week(doc, universe, today=None, report_counts=None, *, trade_scope=None):
+    entry = week_entry(doc, universe, today=today, trade_scope=trade_scope)
     if report_counts is not None:
         entry["report"] = report_counts
+    _save_week(entry)
+    return entry
+
+
+def _save_week(entry):
     WEEKS.parent.mkdir(parents=True, exist_ok=True)
     log = {"schema_version": "export-controls-survey-log-v1", "weeks": []}
     if WEEKS.exists():
@@ -123,7 +137,6 @@ def record_week(doc, universe, today=None, report_counts=None):
     log["schema_version"] = "export-controls-survey-log-v1"
     log["weeks"] = weeks
     WEEKS.write_text(json.dumps(log, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return entry
 
 
 def main(argv=None):
@@ -131,6 +144,13 @@ def main(argv=None):
     doc = load_catalogue()
     universe = load_universe()
     errors = validate_document(doc, universe)
+    trade_scope = None
+    try:
+        trade_scope = load_trade_scope(doc)
+        if doc.get("trade_scope_file"):
+            errors.extend(validate_trade_scope(trade_scope, {row["id"] for row in doc["controls"]}))
+    except (OSError, ValueError) as exc:
+        errors.append(f"trade scope: {exc}")
     if errors:
         print(f"{len(errors)} problem(s)")
         for line in errors:
@@ -139,12 +159,12 @@ def main(argv=None):
     # The result table (report.py): deadlines, source links, this week's
     # notices as catalogue candidates. --no-links skips the network check.
     today = date.today()
-    preview = record_week(doc, universe, today=today)
-    links = [] if "--no-links" in argv else report.link_checks(doc)
-    rep = report.build(doc, universe, today=today, entry=preview, links=links)
-    entry = record_week(doc, universe, today=today, report_counts=report.summary_counts(rep))
-    rep["entry"] = entry
+    entry = week_entry(doc, universe, today=today, trade_scope=trade_scope)
+    links = [] if "--no-links" in argv else report.link_checks(doc, trade_scope=trade_scope)
+    rep = report.build(doc, universe, today=today, entry=entry, links=links, trade_scope=trade_scope)
+    entry["report"] = report.summary_counts(rep)
     path = report.write(rep)
+    _save_week(entry)
     print(f"report {path.name}: {report.summary_counts(rep)}")
     print(
         f"{entry['week']} controls={entry['control_count']} "

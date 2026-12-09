@@ -23,6 +23,13 @@ DIRECTORY = HERE.parents[1] / "public" / "data" / "export_controls"
 MANIFEST = DIRECTORY / "manifest.json"
 
 
+def load_trade_scope(doc, directory=DIRECTORY):
+    filename = doc.get("trade_scope_file")
+    if not filename:
+        return None
+    return json.loads((Path(directory) / filename).read_text(encoding="utf-8"))
+
+
 def load(directory=DIRECTORY):
     directory = Path(directory)
     manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))

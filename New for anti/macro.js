@@ -1374,7 +1374,7 @@ const mmLineChart = (dates, values, opts = {}) => {
             <circle class="mm-hover-dot" r="4" style="display:none"/>
         </svg>
         <div class="mm-tip-box" style="display:none"></div>
-        ${ma ? '<p class="mm-legend-note"><i class="mm-swatch-ma"></i>MA5 (5기간 이동평균)</p>' : ''}
+        ${ma ? `<p class="mm-legend-note"><i class="mm-swatch-ma"></i>${finEsc(opts.maLabel || 'MA5 (5기간 이동평균)')}</p>` : ''}
         ${bands.length ? `<p class="mm-legend-note">
             <i class="mm-swatch mm-swatch-president"></i>대통령선거 직전 3개월
             <i class="mm-swatch mm-swatch-midterm"></i>중간선거 직전 3개월
@@ -1845,13 +1845,27 @@ const mmCpiInternalBlock = (ref) => {
 // Right rail of the US CPI cards, above the news: the USDA egg alert (headline CPI only) and, in the week before
 // a release, the external prices to check (gasoline and utility items left out for core CPI). Each is shown only
 // until the CPI it points at is published or its own expiry date passes.
-const MM_CPI_ENERGY_WATCH = new Set(['eia_gasoline', 'electricity_rate_actions', 'utility_gas_rate_actions']);
+const MM_CPI_ENERGY_WATCH = new Set(['eia_gasoline', 'electricity_rate_actions', 'utility_gas_rate_actions',
+    'eia_heating_oil', 'eia_residential_propane']);
 const mmCpiWatchRail = (ind) => {
     if (!mmIsCpiStructureIndicator(ind)) return '';
     mmCpiWatchLoad();
     const published = (ind.movers || {}).reference_period || '';
     const today = mmEasternToday();
     const out = [];
+    const selectedWatchIds = new Set();
+    if (MM_CHART?.view === 'movers' && MM_CHART.cpiItemId) {
+        const mv = ind.movers || {};
+        const id = MM_CHART.cpiItemId;
+        const selected = [...(mv.up || []), ...(mv.down || []), ...(mv.yoy_up || []), ...(mv.yoy_down || [])]
+            .find((r) => r.id === id) || { id };
+        const groups = mmCpiFocusGroups(ind, published);
+        const focus = mmCpiFocusMatch(selected, groups.flatMap((g) => g.rows));
+        for (const link of focus?.external_links || []) {
+            if (link.feed === 'cpi_watch') selectedWatchIds.add(link.row_id);
+        }
+        out.push(mmCpiResearch(groups, selected, published, true));
+    }
     const food = MM_CPI_WATCH.food;
     if (ind.id === 'cpi_yoy' && food) {
         (food.alerts || []).filter((a) => today <= a.expires_on_us_eastern && a.target_cpi_reference_period > published).forEach((a) => {
@@ -1871,8 +1885,10 @@ const mmCpiWatchRail = (ind) => {
     const watch = MM_CPI_WATCH.watch;
     const b = watch && watch.briefing;
     if (b && today < b.hide_on_or_after_eastern && b.target_reference_period > published) {
-        const rows = (b.news_ids || []).map((id) => (watch.external_prices || []).find((e) => e.id === id))
-            .filter((e) => e && !(ind.id === 'core_cpi_yoy' && MM_CPI_ENERGY_WATCH.has(e.id)));
+        const ids = [...new Set([...(b.news_ids || []), ...(ind.id === 'cpi_yoy' ? b.headline_only_news_ids || [] : [])])];
+        const rows = ids.filter((id) => !selectedWatchIds.has(id))
+            .map((id) => (watch.external_prices || []).find((e) => e.id === id))
+            .filter((e) => e && !(ind.id === 'core_cpi_yoy' && (e.headline_only || MM_CPI_ENERGY_WATCH.has(e.id))));
         const obs = (e) => {
             const o = e.observation || {};
             if (Number.isFinite(o.usd_per_gallon)) return `${o.observed_on} $${o.usd_per_gallon.toFixed(3)}/갤런${Number.isFinite(o.week_over_week_pct) ? ` · 전주비 ${o.week_over_week_pct >= 0 ? '+' : ''}${o.week_over_week_pct.toFixed(1)}%` : ''}${Number.isFinite(o.prior_month_matched_weeks_pct) ? ` · 전월 같은 주 대비 ${o.prior_month_matched_weeks_pct >= 0 ? '+' : ''}${o.prior_month_matched_weeks_pct.toFixed(1)}%` : ''}`;
@@ -2046,7 +2062,130 @@ const mmCpiPathCard = (relation, items, selectedId) => {
     </article>`;
 };
 
-const mmCpiPathPanel = (ind, movers) => {
+const MM_CPI_FOCUS_GROUPS = {
+    grocery: '가정식', restaurants: '외식', services: '생활 서비스',
+    nonfood_goods: '비식품 상품', energy: '에너지', healthcare: '보건·의료',
+};
+const MM_CPI_SOURCE_TAGS = {
+    upstream_wholesale: '도매', promotion_sample_in_basket: '광고 특가 표본',
+    same_product_different_sample: '별도 시세 표본', one_product_in_basket: '바스켓 일부',
+    input_cost: '원가 참고', local_rate_event: '지역 요율', different_market_sample: '별도 시장 표본',
+    producer_price_context: '생산자물가 (PPI)', reference_only: '원문 참고',
+};
+const MM_CPI_FOCUS_FILES = { us_cpi_food_watch_v1: 'food', us_cpi_watch_v1: 'watch' };
+const mmCpiPctText = (n) => Number.isFinite(n) ? `${n >= 0 ? '+' : ''}${n.toFixed(2)}%` : '—';
+
+const mmCpiFocusGroups = (ind, ref) => {
+    if (!ref || !mmIsCpiStructureIndicator(ind)) return [];
+    const data = MM_CPI_WATCH.internal?.monthly_focus;
+    if (data?.reference_period !== ref) return [];
+    return (data.groups || []).filter((g) => g.basket === 'headline_and_core'
+        || (ind.id === 'cpi_yoy' && g.basket === 'headline_only'));
+};
+
+const mmCpiFocusMatch = (row, focus) => {
+    const id = row?.id || row?.item_id;
+    const code = row?.bls_item_code || row?.item_code || row?.code;
+    return focus.find((r) => r.item_id === id)
+        || (code && focus.find((r) => r.bls_item_code === code))
+        || focus.find((r) => id && r.bls_item_code === id);
+};
+
+const mmCpiHttps = (value) => {
+    try {
+        const url = new URL(value);
+        return url.protocol === 'https:' && !url.username && !url.password ? url.href : '';
+    } catch { return ''; }
+};
+
+const mmCpiFreshDay = (stamp, today, maxDays) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(stamp || '')) return false;
+    const age = (Date.parse(today) - Date.parse(stamp)) / 86400000;
+    return age >= 0 && age <= maxDays;
+};
+
+const mmCpiSourceMeasurement = (link, row, doc, ref, today) => {
+    const o = row.observation || {};
+    if (row.status && row.status !== 'observed') return '';
+    if (link.feed === 'cpi_watch') {
+        if (o.status !== 'observed') return '';
+        if (link.relationship === 'producer_price_context') {
+            return o.reference_period === ref && Number.isFinite(o.mom_pct)
+                ? `${o.reference_period} 전월비 ${mmCpiPctText(o.mom_pct)} · 비계절조정` : '';
+        }
+        const b = doc.briefing;
+        if (!b || !(today < b.hide_on_or_after_eastern) || !(b.target_reference_period > ref)
+            || o.reference_period !== b.target_reference_period) return '';
+        if (Number.isFinite(o.usd_per_gallon) && mmCpiFreshDay(o.observed_on, today, 24)) {
+            return `${o.observed_on} $${o.usd_per_gallon.toFixed(3)}/갤런${Number.isFinite(o.week_over_week_pct)
+                ? ` · 전주비 ${mmCpiPctText(o.week_over_week_pct)}` : ''}`;
+        }
+        return (o.events || []).map((e) => `${e.jurisdiction} ${e.provider} ${e.effective_on} 시행`).join(' · ');
+    }
+    const promo = link.feed === 'usda_promo';
+    const egg = link.feed === 'usda_egg';
+    const day = promo ? o.report_date : o.reference_date;
+    const value = egg ? o.cents_per_dozen : o.price;
+    if (!mmCpiFreshDay(day, today, egg ? 6 : promo ? 9 : 10) || !Number.isFinite(value)) return '';
+    const unit = {
+        cents_per_dozen: '¢/다스', cents_per_lb: '¢/lb', USD_per_lb: '달러/lb', USD_per_100_lb: '달러/100lb',
+        USD_per_each: '달러/개', USD_per_1lb_bag: '달러/1lb 봉지', USD_per_3lb_bag: '달러/3lb 봉지',
+        USD_per_4lb_bag: '달러/4lb 봉지', USD_per_5lb_bag: '달러/5lb 봉지',
+        USD_per_3_count: '달러/3개입', USD_per_10oz_package: '달러/10oz 팩',
+    }[row.unit] || row.unit || '';
+    return `${day} · ${value} ${unit}${Number.isFinite(o.change_pct)
+        ? ` · ${egg ? '직전 보고 대비' : '전주 대비'} ${mmCpiPctText(o.change_pct)}` : ''}`;
+};
+
+const mmCpiResearch = (groups, selected, ref, rail = false) => {
+    if (!groups.length) return '';
+    const focus = mmCpiFocusMatch(selected, groups.flatMap((g) => g.rows));
+    if (rail && !focus?.external_links?.length) return '';
+    const chosen = focus?.item_id;
+    if (!rail) {
+        const count = groups.reduce((n, g) => n + g.rows.length, 0);
+        const opts = groups.map((g) => `<optgroup label="${finEsc(MM_CPI_FOCUS_GROUPS[g.id] || g.id)}">
+            ${g.rows.map((r) => `<option value="${finEsc(r.item_id)}"${r.item_id === chosen ? ' selected' : ''}>
+                ${finEsc(r.label_ko || r.label_en || r.item_id)}${r.external_links?.length ? ' · 자료 있음' : ''}
+            </option>`).join('')}</optgroup>`).join('');
+        return `<section class="mm-cpi-panel" aria-label="월간 CPI 감시 항목">
+            <label><span class="mm-cpi-kicker">전체 감시 항목 (${count}개)</span>
+                <select data-mm-cpi-focus-pick><option value="" disabled${chosen ? '' : ' selected'}>항목 선택</option>${opts}</select>
+            </label>
+            ${focus ? `<p class="fin-note" aria-live="polite">${finEsc(focus.label_ko || focus.item_id)} · BLS ${finEsc(ref)}
+                · 전월비 ${mmCpiPctText(focus.mom_pct)} (${focus.mom_adjustment === 'SA' ? '계절조정' : '비계절조정'})
+                · 전년비 ${mmCpiPctText(focus.yoy_pct)}${focus.external_links?.length
+                    ? ' · 우측 조사 자료 참고' : ' · 별도 연결 자료 없음'}</p>` : ''}
+        </section>`;
+    }
+    const data = MM_CPI_WATCH.internal.monthly_focus;
+    const today = mmEasternToday();
+    const sources = (focus?.external_links || []).map((link) => {
+        const lookup = data.source_feeds?.[link.feed];
+        const file = lookup?.file?.replace(/\.json$/, '');
+        const doc = MM_CPI_WATCH[MM_CPI_FOCUS_FILES[file]];
+        const list = (lookup?.rows_path || []).reduce((obj, key) => obj?.[key], doc);
+        const row = Array.isArray(list) ? list.find((item) => item.id === link.row_id) : null;
+        const label = row?.label_ko || link.label_ko || link.row_id || '연결 자료';
+        const href = mmCpiHttps(row?.source_url || link.source_url);
+        const measurement = row ? mmCpiSourceMeasurement(link, row, doc, ref, today) : '';
+        const badge = MM_CPI_SOURCE_TAGS[link.relationship] || '비교 자료';
+        const body = `<span class="mm-news-title">${finEsc(label)}</span>
+            <span class="mm-news-meta">${finEsc([badge, measurement || link.note_ko
+                || (row?.observation?.status === 'source_link_only' ? '원문만 제공' : '표시할 최신 관측 없음')].join(' · '))}</span>
+            ${row?.watch_ko ? `<span class="mm-news-meta">${finEsc(row.watch_ko)}</span>` : ''}`;
+        return href
+            ? `<a class="mm-news-item" href="${finEsc(href)}" target="_blank" rel="noopener noreferrer">${body}</a>`
+            : `<div class="mm-news-item">${body}</div>`;
+    });
+    return `<section class="mm-cpi-ext" aria-label="선택 항목 조사 자료" aria-live="polite">
+        <p class="mm-news-head">${finEsc(focus.label_ko || focus.item_id)} · 조사 자료</p>
+        ${sources.join('')}
+        <p class="mm-news-foot">외부 자료는 각 관측일의 비교용입니다. CPI 실측값이나 전망이 아닙니다.</p>
+    </section>`;
+};
+
+const mmCpiPathPanel = (ind, selected) => {
     if (!mmIsCpiStructureIndicator(ind)) return '';
     const doc = mmCpiInlineStructure(ind) || MM_CPI_STRUCTURE;
     if (!doc) {
@@ -2057,14 +2196,6 @@ const mmCpiPathPanel = (ind, movers) => {
     }
 
     const items = mmCpiItemIndex(doc);
-    const relationIndex = mmCpiRelationshipIndex(doc);
-    const moverRows = [...(movers.up || []), ...(movers.down || [])];
-    const requested = MM_CHART?.cpiItemId;
-    const selected = moverRows.find((row) => row.id === requested)
-        || moverRows.find((row) => (relationIndex.get(row.id) || []).length)
-        || moverRows[0]
-        || null;
-    if (selected && MM_CHART) MM_CHART.cpiItemId = selected.id;
     if (!selected) return '<section class="mm-cpi-panel"><p class="fin-note">선택할 CPI 항목이 없습니다.</p></section>';
 
     const relations = mmCpiRelationsForItem(doc, selected.id);
@@ -2100,11 +2231,17 @@ const mmMoversView = (ind) => {
     const doc = mmCpiInlineStructure(ind) || MM_CPI_STRUCTURE;
     const relationIndex = doc ? mmCpiRelationshipIndex(doc) : null;
     const moverRows = [...(mv.up || []), ...(mv.down || [])];
-    if (doc && MM_CHART && mmIsCpiStructureIndicator(ind)
-        && !moverRows.some((row) => row.id === MM_CHART.cpiItemId)) {
-        MM_CHART.cpiItemId = moverRows.find((row) => (relationIndex.get(row.id) || []).length)?.id
-            || moverRows[0]?.id
-            || null;
+    const focusGroups = mmCpiFocusGroups(ind, mv0.reference_period);
+    const focus = focusGroups.flatMap((g) => g.rows);
+    let selectedRow = null;
+    if (MM_CHART && mmIsCpiStructureIndicator(ind)) {
+        const id = MM_CHART.cpiItemId;
+        const chosen = focus.find((r) => r.item_id === id);
+        selectedRow = moverRows.find((r) => r.id === id)
+            || (chosen ? { ...chosen, id: chosen.item_id } : null)
+            || moverRows.find((r) => (relationIndex?.get(r.id) || []).length)
+            || moverRows[0] || (focus[0] && { ...focus[0], id: focus[0].item_id }) || null;
+        MM_CHART.cpiItemId = selectedRow?.id || null;
     }
     const row = (r, dir) => {
         const interactive = mmIsCpiStructureIndicator(ind);
@@ -2123,7 +2260,7 @@ const mmMoversView = (ind) => {
             ${interactive ? `<span class="mm-mover-path-count">${relationCount === null ? '경로 확인' : `경로 ${relationCount}`}</span>` : ''}
         </${tag}>`;
     };
-    if (!(mv.up || []).length && !(mv.down || []).length) {
+    if (!moverRows.length && !focusGroups.length) {
         return `<p class="fin-note">${finEsc('항목별 변동 자료가 없습니다.')}</p>`;
     }
     const n = Math.max((mv.up || []).length, (mv.down || []).length);
@@ -2142,7 +2279,8 @@ const mmMoversView = (ind) => {
             ${(mv.down || []).map((r) => row(r, 'down')).join('')}
         </div>
     </div>
-    ${mmCpiPathPanel(ind, mv)}
+    ${mmCpiResearch(focusGroups, selectedRow, mv0.reference_period)}
+    ${mmCpiPathPanel(ind, selectedRow)}
     ${mmIsCpiStructureIndicator(ind) ? mmCpiInternalBlock(mv0.reference_period) : ''}
     <p class="fin-note">${finEsc(mv.reference_period || '')} 발표 기준. ${finEsc(mv.note_ko || '')}${basis === 'yoy' ? ' (지금은 같은 항목을 전년 동월 대비로 정렬)' : ''}</p>`;
 };
@@ -4746,6 +4884,14 @@ const renderMacroMonitor = async () => {
         host = document.createElement('div');
         host.id = 'macro-layer';
         (mapContainer || document.body).appendChild(host);
+        host.addEventListener('change', (e) => {
+            const pick = e.target;
+            if (!MM_CHART || !(pick instanceof HTMLSelectElement) || !pick.matches('[data-mm-cpi-focus-pick]')) return;
+            MM_CHART.cpiItemId = pick.value;
+            MM_CHART.view = 'movers';
+            mmPaint();
+            host.querySelector('[data-mm-cpi-focus-pick]')?.focus({ preventScroll: true });
+        });
         host.addEventListener('click', (e) => {
             const t = e.target instanceof Element ? e.target : null;
             if (!t) return;

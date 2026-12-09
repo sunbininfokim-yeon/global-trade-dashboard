@@ -144,7 +144,7 @@ test('after the election, expired Cook assumptions stop and only certified winne
     const o=electionOutlook(country,'house',r,{board:certifiedBoard,now:after});
     assert.equal(o.counts.DEM,1);assert.equal(o.counts.GOP,0);assert.equal(o.pending,434);assert.equal(o.certified,1);
     const html=electionOverviewHtml(country,ratings,{board:certifiedBoard,now:after});
-    assert.match(html,/선거 후 · 공식 결과/);assert.match(html,/지난 Cook 등급의 우세 가정은 중단/);
+    assert.match(html,/선거 후 결과/);assert.match(html,/지난 Cook 등급의 우세 가정은 중단/);
 });
 
 test('overview separates current holders, outlook, ratings and collapsed evidence', () => {

@@ -106,7 +106,7 @@ jobs:
         run: pip install pytest beautifulsoup4 openpyxl xlrd pdfplumber
       - name: Tests
         working-directory: New for anti/scripts/macro_monitor
-        run: python -m pytest tests/test_us_public_series.py tests/test_jp_public_series.py tests/test_kr_public_series.py tests/test_export_public_series.py tests/test_za_public_series.py tests/test_asia_public_series.py tests/test_ru_public_series.py tests/test_che_public_series.py tests/test_aus_public_series.py tests/test_idn_public_series.py tests/test_world_public_series.py tests/test_gdp_contrib.py tests/test_hidden_flags.py tests/test_source_notices.py tests/test_cpi_api.py tests/test_us_realestate.py tests/test_wire_us_dkw.py tests/test_card_news.py tests/test_us_fiscal_soma.py ../oil_balance/tests/test_oil_balance.py -v
+        run: python -m pytest tests/test_us_public_series.py tests/test_jp_public_series.py tests/test_kr_public_series.py tests/test_export_public_series.py tests/test_za_public_series.py tests/test_asia_public_series.py tests/test_ru_public_series.py tests/test_che_public_series.py tests/test_aus_public_series.py tests/test_idn_public_series.py tests/test_world_public_series.py tests/test_eu6_public_series.py tests/test_gdp_contrib.py tests/test_hidden_flags.py tests/test_source_notices.py tests/test_cpi_api.py tests/test_us_realestate.py tests/test_wire_us_dkw.py tests/test_card_news.py tests/test_us_fiscal_soma.py ../oil_balance/tests/test_oil_balance.py -v
       - name: Refresh, commit, push (recompute on top of main if the push races)
         env:
           ESTAT_APP_ID: ${{ secrets.ESTAT_APP_ID }}

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Bounded all-source backfill + refresh, with transactionally committed DB cursors."""
 import argparse
+from datetime import date, datetime, timedelta
 import io
 import json
 import os
@@ -12,8 +13,9 @@ import tempfile
 import time
 import uuid
 from urllib.error import HTTPError
-from urllib.parse import urlencode, urlparse
+from urllib.parse import parse_qs, urlencode, urlparse
 from urllib.request import Request, urlopen, build_opener, HTTPRedirectHandler
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).parent))
 from core import VERSION, country_code, digest, fara_record, fara_records, lda_record, policy_refs, read_bulk, tags
@@ -21,6 +23,8 @@ from core import VERSION, country_code, digest, fara_record, fara_records, lda_r
 BULK = {'registrant': 'Registrants', 'principal': 'ForeignPrincipals',
         'person': 'ShortForms', 'document': 'RegistrantDocs'}
 LDA = 'https://lda.gov/api/v1/filings/'
+LDA_FIRST_FILING_YEAR = 1999  # Earliest value in the official filings API schema.
+LDA_CURSOR_VERSION = 2
 
 
 class OfficialRedirects(HTTPRedirectHandler):
@@ -79,12 +83,17 @@ class Database:
         return self.request('rpc/'+name, kwargs)
 
 
-def next_lda_url(value):
+def next_lda_url(value, filters=None):
     if value is None:
         return None
     p = urlparse(value)
     if p.scheme != 'https' or p.hostname not in {'lda.gov', 'lda.senate.gov'} or p.path != '/api/v1/filings/' or p.username or p.password:
         raise ValueError('Unsafe LDA pagination URL; credentials not forwarded')
+    if filters is not None:
+        params = parse_qs(p.query, keep_blank_values=True)
+        params.pop('page', None)
+        if params != {key: [str(item)] for key, item in filters.items()}:
+            raise ValueError('LDA next link changed the query filters; cursor held')
     return value
 
 
@@ -169,30 +178,61 @@ def fara_sync(db, http, cache, batches, batch_size):
 
 def lda_sync(db, http, pages):
     token = os.environ.get('LDA_API_KEY')
-    headers = {'Authorization': 'Token '+token} if token else {}
+    headers = {'Accept': 'application/json'}
+    if token:
+        headers['Authorization'] = 'Token ' + token
+    today = datetime.now(ZoneInfo('America/New_York')).date()
     results = []
-    # Refresh starts from the official default listing each run. Backfill follows
-    # official next links; it has no country/client/industry/date restriction.
-    for lane, budget in [('refresh', 2), ('backfill', pages)]:
+    # LDA requires an actual filter beyond page one. The historical scan visits
+    # each supported filing year, independently of the recent posted-date scan.
+    for lane, budget in [('refresh', min(pages, 25)), ('backfill', pages)]:
         stream = 'lda:'+lane
 
         def work(owner, state, lane=lane, budget=budget, stream=stream):
             cursor = state.get('cursor') or {}
-            url = LDA if lane == 'refresh' else next_lda_url(cursor.get('next') or LDA)
+            if cursor.get('version') != LDA_CURSOR_VERSION:
+                cursor = {}  # The old unfiltered next link cannot be paginated.
+            completed_passes = cursor.get('completed_passes', 0)
+            next_url = cursor.get('next')
+            if lane == 'refresh':
+                if next_url:
+                    filters = cursor['filters']
+                else:
+                    initial_start = today - timedelta(days=7)
+                    previous_end = cursor.get('filters', {}).get('filing_dt_posted_before')
+                    if previous_end:
+                        initial_start = date.fromisoformat(previous_end) - timedelta(days=2)
+                    filters = {
+                        'filing_dt_posted_after': initial_start.isoformat(),
+                        'filing_dt_posted_before': (today + timedelta(days=1)).isoformat(),
+                        'ordering': 'dt_posted',
+                    }
+            else:
+                filters = cursor.get('filters') or {'filing_year': today.year}
+
+            url = next_lda_url(next_url, filters) or LDA + '?' + urlencode(filters)
             processed = 0
+            complete = False
             for _ in range(budget):
                 page = json.loads(http.get(url, headers=headers, limit=15_000_000))
                 if not isinstance(page, dict) or not isinstance(page.get('results'), list) or not isinstance(page.get('count'), int) or 'next' not in page:
                     raise ValueError('LDA listing schema not recognized; cursor held')
                 rows = [lda_record(row) for row in page['results']]
-                nxt = next_lda_url(page['next'])
-                cursor = {'next': nxt, 'completed_passes': int(cursor.get('completed_passes', 0)) + int(nxt is None)}
-                commit(db, stream, owner, rows, cursor, page['count'], nxt is None)
+                nxt = next_lda_url(page['next'], filters)
+                next_filters = filters
+                complete = nxt is None and (lane == 'refresh' or filters['filing_year'] == LDA_FIRST_FILING_YEAR)
+                if nxt is None and lane == 'backfill':
+                    next_filters = {'filing_year': today.year if complete else filters['filing_year'] - 1}
+                cursor = {'version': LDA_CURSOR_VERSION, 'next': nxt, 'filters': next_filters,
+                          'completed_passes': completed_passes + int(complete)}
+                # The count is for this query window/year, not the full corpus.
+                commit(db, stream, owner, rows, cursor, page['count'], complete)
                 processed += len(rows)
                 if nxt is None:
                     break
                 url = nxt
-            return {'status': 'complete_pass' if cursor.get('next') is None else 'partial', 'processed': processed}
+            return {'status': 'complete_pass' if complete else 'partial', 'processed': processed,
+                    'filtered_query': filters}
         results.append(run_stream(db, stream, work))
     return results
 

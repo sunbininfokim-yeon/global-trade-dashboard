@@ -360,6 +360,7 @@ def overlay_live(universe: dict[str, Any], *, asof: date | None = None) -> dict[
             ind["chart_type"] = "status"
             ind["source"] = hit["source"]
             ind["quality"] = hit["quality"]
+            ind["data_status"] = hit["quality"]                # was left at the fixture's "demo"
             ind["note_ko"] = hit["note_ko"]
             ind["asof"] = asof.isoformat()                 # a table read today, not a month-end
             ind["observed_at"] = asof.isoformat()
