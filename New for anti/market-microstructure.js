@@ -2028,113 +2028,77 @@ window.TwDirection = {
     html: (D) => msTwSection(D || {}),
 };
 
-// 미국 반도체 → 삼성전자·SK하이닉스. Which overnight US inputs carry into the
-// next Korean session, group by group, scored walk-forward from 2016; the
-// day's forecast uses the group with the lowest validated Brier.
-const msUsSemisToKrSection = (D) => {
-    const U = D.ussk && D.ussk.schema_version === 'us-semis-to-kr-v1' ? D.ussk : null;
-    if (!U || !U.validation) return '';
-    const V = U.validation;
-    const G = U.groups_ko || {};
-    const N = U.names_ko || {};
-    const order = ['market', 'semis', 'memory', 'foundry', 'bigtech', 'all', 'selected'];
-    const pc = (x) => (Number.isFinite(x) ? `${(x * 100).toFixed(1)}%` : '—');
-    const sg = (x, d = 2) => (Number.isFinite(x) ? `${x >= 0 ? '+' : ''}${x.toFixed(d)}%` : '—');
-    const L = (k, h) => (((V[k] || {}).long || {})[h] || {});
-    const best = Object.fromEntries(['samsung', 'hynix', 'kospi'].map((k) => {
-        const b = L(k, 'opening').brier || {};
-        return [k, Object.keys(b).sort((x, y) => b[x] - b[y])[0]];
-    }));
-    const valRows = order.filter((g) => (L('hynix', 'opening').brier || {})[g] !== undefined).map((g) => {
-        const mark = (k) => (best[k] === g ? ' <b>★</b>' : '');
-        return [finEsc(G[g] || g),
-            `${pc((L('samsung', 'opening').hit || {})[g])}${mark('samsung')}`,
-            `${pc((L('hynix', 'opening').hit || {})[g])}${mark('hynix')}`,
-            pc((L('hynix', 'closing').hit || {})[g]),
-            Number.isFinite(((L('samsung', 'gap').corr) || {})[g]) ? L('samsung', 'gap').corr[g].toFixed(2) : '—',
-            Number.isFinite(((L('hynix', 'gap').corr) || {})[g]) ? L('hynix', 'gap').corr[g].toFixed(2) : '—',
-            `${pc((L('kospi', 'opening').hit || {})[g])}${mark('kospi')}`];
-    });
-    const pv = (k, h, g) => ((L(k, h).gain_vs_prev || {})[g] || {});
-    const pf = (k, h, g) => ((L(k, h).gain_vs_first || {})[g] || {});
-    const pTxt = (x) => (x && Number.isFinite(x.p) ? (x.p < 0.01 ? 'p<0.01' : `p=${x.p.toFixed(2)}`) : '—');
-    const S = (k) => (((V[k] || {}).sndk || {}).opening || {});
-    const sndkGain = (k) => ((S(k).gain_vs_prev || {}).memory_sndk || {});
-    const rows = U.rows || [];
-    const last = rows[rows.length - 1];
-    const card = (k) => {
-        const f = last && (last.p || {})[k];
-        if (!f) return '';
-        const a = (last.actual || {})[k];
-        return msCard(`${finEsc(N[k] || k)} · ${finEsc(last.date)}`,
-            `시가 ${sg(f.gap_pct)}`,
-            `시가 상승 ${pc(f.opening_up)} · 종가 상승 ${pc(f.closing_up)} · 검증 최적 모델${a ? ` · 실제 시가 ${sg(a.open_pct)} · 종가 ${sg(a.close_pct)}` : ''}`, null);
-    };
-    const fs = U.forward_score || {};
-    const fwd = ['samsung', 'hynix', 'kospi'].map((k) => {
-        const o = (fs[k] || {}).opening || {}, c = (fs[k] || {}).closing || {};
-        return [finEsc(N[k] || k), o.n ? `${o.hit}/${o.n}` : '—', c.n ? `${c.hit}/${c.n}` : '—'];
-    });
-    return `
-    <section class="fin-block fin-block-wide">
-        <div class="ms-dir-section-head"><h2>미국 반도체 → 삼성전자·SK하이닉스</h2><span class="ms-dir-badge is-muted">연구용 · 매일 07:30 KST</span></div>
-        <p class="fin-lead">밤사이 미국 장 중 무엇이 다음 날 삼성전자·SK하이닉스를 움직이는지, 입력 묶음별로 비교했습니다. 기본은 시장(나스닥100·S&P500·VIX)이고,
-            반도체(SOX·엔비디아·AMD·브로드컴), 마이크론, TSMC ADR, 빅테크, 샌디스크를 차례로 더해 2016년부터 분기마다 그 이전 자료로만 학습해 맞혀 봤습니다.
-            「종목별 자동 선택」은 삼성·하이닉스·코스피가 각자 반영하는 미국 주식을 매 분기 그 이전 자료만 보고 골라 같은 방식으로 채점한 것입니다. ★는 확률 정확도(Brier)가 가장 좋은 줄이고, 그날 예측에는 종목·시가/종가마다 이 기준으로 가장 좋은 모델을 씁니다.</p>
-        ${last ? `<div class="fin-cards">${['samsung', 'hynix', 'kospi'].map(card).join('')}</div>` : `<p class="fin-note">${msMissing('첫 예측은 다음 한국 개장 전(07:30 KST)에 나옵니다')}</p>`}
-        <h3 class="fin-sub">순차 검증 · 시가 방향 적중률과 시가 등락폭 상관 (2016~)</h3>
-        ${msTable(['입력 묶음', '삼성 시가', '하이닉스 시가', '하이닉스 종가', '삼성 시가폭 상관', '하이닉스 시가폭 상관', '코스피 시가'], valRows)}
-        <p class="fin-note">하이닉스 시가 방향: 시장만 ${pc((L('hynix', 'opening').hit || {}).market)} → 반도체 추가 ${pc((L('hynix', 'opening').hit || {}).semis)} (${pTxt(pv('hynix', 'opening', 'semis'))}) → 마이크론 추가 ${pc((L('hynix', 'opening').hit || {}).memory)} (${pTxt(pv('hynix', 'opening', 'memory'))}).
-            TSMC ADR을 더해도 나아지지 않았습니다 (하이닉스 ${pTxt(pv('hynix', 'opening', 'foundry'))}, 삼성 ${pTxt(pv('samsung', 'opening', 'foundry'))}).
-            빅테크는 시장만 쓸 때보다는 낫지만 반도체 묶음보다 약합니다.
-            종목별 자동 선택: 하이닉스 시가 ${pc((L('hynix', 'opening').hit || {}).selected)} (시장 대비 ${pTxt(pf('hynix', 'opening', 'selected'))}), 삼성 ${pc((L('samsung', 'opening').hit || {}).selected)}. 샌디스크는 2025년 상장이라 ${S('hynix').n || '—'}거래일만 비교했고, 마이크론 위에 더해도 개선이 없었습니다 (하이닉스 ${pTxt(sndkGain('hynix'))}, 삼성 ${pTxt(sndkGain('samsung'))}).</p>
-        ${rows.length ? `<h3 class="fin-sub">실시간 예측 누적 적중</h3>${msTable(['종목', '시가 방향', '종가 방향'], fwd)}` : ''}
-        <p class="fin-note">${(U.notes_ko || []).map(finEsc).join(' ')} 시가폭 상관은 예상 시가 등락률과 실제 시가 등락률의 상관입니다.</p>
-    </section>`;
-};
+// 예측 대상별 보기: the two cross-market engines (미국 → 삼성·하이닉스·코스피,
+// 아시아 → 마이크론·샌디스크) share one chip row; only the picked target's
+// forecast, validation table and recent forecast-vs-actual are drawn. The
+// pick is remembered per viewer (localStorage, best effort).
+let MS_XM_TARGET = null;
+const MS_XM_ORDER = ['kospi', 'samsung', 'hynix', 'mu', 'sndk'];
+const msXmStored = () => { try { return localStorage.getItem('ms_xm_target'); } catch (_) { return null; } };
+const msXmStore = (v) => { try { localStorage.setItem('ms_xm_target', v); } catch (_) { /* private mode */ } };
 
-// 한국·대만·일본 반도체 → 마이크론·샌디스크 (same calendar date: the Asian
-// sessions close before the US open).
-const msAsiaToUsMemorySection = (D) => {
+const msXmarketSection = (D) => {
+    const U = D.ussk && D.ussk.schema_version === 'us-semis-to-kr-v1' ? D.ussk : null;
     const A = D.asus && D.asus.schema_version === 'asia-semis-to-us-memory-v1' ? D.asus : null;
-    if (!A || !A.validation) return '';
-    const V = A.validation, G = A.groups_ko || {}, N = A.names_ko || {};
+    const eng = {};
+    if (U && U.validation) Object.keys(U.validation).forEach((k) => { eng[k] = { doc: U, v: U.validation[k].long || {}, sndk: U.validation[k].sndk, dir: 'to_kr' }; });
+    if (A && A.validation) Object.keys(A.validation).forEach((k) => { eng[k] = { doc: A, v: A.validation[k] || {}, dir: 'to_us' }; });
+    const targets = MS_XM_ORDER.filter((k) => eng[k]);
+    if (!targets.length) return '';
+    const stored = msXmStored();
+    const t = targets.includes(MS_XM_TARGET) ? MS_XM_TARGET : targets.includes(stored) ? stored : targets[0];
+    const E = eng[t];
+    const N = { ...((U || {}).names_ko || {}), ...((A || {}).names_ko || {}) };
+    const G = E.doc.groups_ko || {};
     const pc = (x) => (Number.isFinite(x) ? `${(x * 100).toFixed(1)}%` : '—');
     const sg = (x) => (Number.isFinite(x) ? `${x >= 0 ? '+' : ''}${x.toFixed(2)}%` : '—');
     const pTxt = (x) => (x && Number.isFinite(x.p) ? (x.p < 0.01 ? 'p<0.01' : `p=${x.p.toFixed(2)}`) : '—');
-    const tbl = (k) => {
-        const o = (V[k] || {}).opening || {}, c = (V[k] || {}).closing || {}, g = (V[k] || {}).gap || {};
-        if (!o.n) return `<p class="fin-note">${msMissing(`${N[k] || k}: 검증할 기간이 아직 부족합니다`)}</p>`;
-        const names = Object.keys(o.brier || {});
-        const bestName = names.slice().sort((a, b) => o.brier[a] - o.brier[b])[0];
-        return `<h3 class="fin-sub">${finEsc(N[k] || k)} · ${finEsc(o.start)}~ ${msNum(o.n)}거래일</h3>
-        ${msTable(['입력 묶음', '시가 방향', '종가 방향', '시가폭 상관', '기본 대비'], names.map((n) => [
-            `${finEsc(G[n] || n)}${n === bestName ? ' <b>★</b>' : ''}`, pc((o.hit || {})[n]), pc((c.hit || {})[n]),
-            Number.isFinite((g.corr || {})[n]) ? g.corr[n].toFixed(2) : '—',
-            n === names[0] ? '—' : pTxt((o.gain_vs_first || {})[n])]))}`;
-    };
-    const rows = A.rows || [];
+    const o = E.v.opening || {}, cl = E.v.closing || {}, gp = E.v.gap || {};
+    const names = Object.keys(o.brier || {});
+    const best = names.slice().sort((x, y) => o.brier[x] - o.brier[y])[0];
+    const valRows = names.map((n) => [
+        `${finEsc(G[n] || n)}${n === best ? ' <b>★</b>' : ''}`, pc((o.hit || {})[n]), pc((cl.hit || {})[n]),
+        Number.isFinite((gp.corr || {})[n]) ? gp.corr[n].toFixed(2) : '—',
+        n === names[0] ? '—' : pTxt((o.gain_vs_first || {})[n])]);
+    const rows = (E.doc.rows || []).filter((r) => (r.p || {})[t]);
     const last = rows[rows.length - 1];
-    const card = (k) => {
-        const f = last && (last.p || {})[k];
-        if (!f) return '';
-        const a = (last.actual || {})[k];
-        return msCard(`${finEsc(N[k] || k)} · ${finEsc(last.date)} 미국장`, `시가 ${sg(f.gap_pct)}`,
-            `시가 상승 ${pc(f.opening_up)} · 종가 상승 ${pc(f.closing_up)}${a ? ` · 실제 시가 ${sg(a.open_pct)} · 종가 ${sg(a.close_pct)}` : ''}`, null);
-    };
-    const fs = A.forward_score || {};
+    const f = last && last.p[t];
+    const a = last && (last.actual || {})[t];
+    const mark = (p, x) => (!Number.isFinite(p) || !Number.isFinite(x) || x === 0 || Math.round(p * 100) === 50 ? ''
+        : (p > 0.5) === (x > 0) ? ' <span class="fin-up">✓</span>' : ' <span class="fin-down">✗</span>');
+    const recent = rows.slice(-10).reverse().map((r) => {
+        const p = r.p[t], x = (r.actual || {})[t];
+        return [finEsc(r.date), pc(p.opening_up), sg(p.gap_pct),
+            x ? `${sg(x.open_pct)}${mark(p.opening_up, x.open_pct)}` : '대기',
+            pc(p.closing_up), x ? `${sg(x.close_pct)}${mark(p.closing_up, x.close_pct)}` : '대기'];
+    });
+    const fsc = ((E.doc.forward_score || {})[t]) || {};
+    const fo = fsc.opening || {}, fc = fsc.closing || {};
+    const toKr = E.dir === 'to_kr';
+    const S = toKr ? ((E.sndk || {}).opening || {}) : null;
+    const sndkP = S ? ((S.gain_vs_prev || {}).memory_sndk || {}) : null;
+    const chips = targets.map((k) => `<button class="mm-view-btn ${k === t ? 'on' : ''}" data-ms-xm="${k}">${finEsc(N[k] || k)}</button>`).join('');
+    const title = toKr ? `미국 반도체 → ${N[t] || t}` : `한국·대만·일본·홍콩 반도체 → ${N[t] || t}`;
+    const lead = toKr
+        ? '밤사이 미국 장(나스닥100·S&P500·VIX, SOX·엔비디아·AMD·브로드컴, 마이크론, TSMC ADR, 빅테크 등)으로 다음 한국 장의 시가·종가 방향과 시가 등락률을 봅니다. 매일 07:30 KST, 한국 개장 전에 냅니다.'
+        : '같은 날 먼저 끝나는 아시아 장(한국 15:30, 대만 14:30, 일본 15:30, 홍콩 17:00 KST)으로 그날 밤 미국 시가·종가 방향과 시가 등락률을 봅니다. 아시아 종목은 각자 지수 대비 움직임으로 읽습니다. 매일 18:00 KST, 미국 개장 전에 냅니다.';
     return `
     <section class="fin-block fin-block-wide">
-        <div class="ms-dir-section-head"><h2>한국·대만·일본 반도체 → 마이크론·샌디스크</h2><span class="ms-dir-badge is-muted">연구용 · 매일 18:00 KST</span></div>
-        <p class="fin-lead">같은 날 먼저 끝나는 아시아 장(한국 15:30, 대만 14:30, 일본 15:30, 홍콩 17:00 KST)으로 그날 밤 마이크론·샌디스크의 시가·종가 방향과 시가 등락률을 봅니다.
-            한국은 코스피·삼성·하이닉스·한미반도체, 대만은 가권·TSMC·난야(DRAM), 일본은 닛케이·키오시아(NAND, 샌디스크 생산 파트너), 홍콩은 항셍·SMIC·화홍(마이크론만)이고, 종목은 각자 지수 대비 움직임으로 읽습니다. 일본 반도체 장비주(도쿄일렉트론·어드반테스트 등)는 시험했지만 개선이 없어 넣지 않았습니다. ★는 확률 정확도(Brier)가 가장 좋은 줄이고, 그날 예측에 씁니다.</p>
-        ${last ? `<div class="fin-cards">${['mu', 'sndk'].map(card).join('')}</div>` : `<p class="fin-note">${msMissing('첫 예측은 다음 미국 거래일 18:00 KST에 나옵니다')}</p>`}
-        ${['mu', 'sndk'].map(tbl).join('')}
-        ${rows.length ? msTable(['종목', '시가 방향 누적', '종가 방향 누적'], ['mu', 'sndk'].map((k) => {
-            const o = (fs[k] || {}).opening || {}, c = (fs[k] || {}).closing || {};
-            return [finEsc(N[k] || k), o.n ? `${o.hit}/${o.n}` : '—', c.n ? `${c.hit}/${c.n}` : '—'];
-        })) : ''}
-        <p class="fin-note">${(A.notes_ko || []).map(finEsc).join(' ')}</p>
+        <div class="ms-dir-section-head"><h2>예측 대상별 보기</h2><span class="ms-dir-badge is-muted">연구용 · 순차 검증 2016~</span></div>
+        <div class="co-struct-toggle ms-xm-chips">${chips}</div>
+        <h3 class="fin-sub">${finEsc(title)}</h3>
+        <p class="fin-lead">${finEsc(lead)} ★는 확률 정확도(Brier)가 가장 좋은 줄이고, 그날 예측은 시가·종가마다 이 기준으로 가장 좋은 모델로 냅니다.</p>
+        ${f ? `<div class="fin-cards">${msCard(`${finEsc(N[t] || t)} · ${finEsc(last.date)}${toKr ? '' : ' 미국장'}`, `시가 ${sg(f.gap_pct)}`,
+            `시가 상승 ${pc(f.opening_up)} · 종가 상승 ${pc(f.closing_up)}${a ? ` · 실제 시가 ${sg(a.open_pct)} · 종가 ${sg(a.close_pct)}` : ''}`, null)}</div>`
+            : `<p class="fin-note">${msMissing(toKr ? '첫 예측은 다음 한국 개장 전(07:30 KST)에 나옵니다' : '첫 예측은 다음 미국 거래일 18:00 KST에 나옵니다')}</p>`}
+        <h4 class="ms-sub-h">입력 묶음별 순차 검증 · ${finEsc(o.start || '')}~ ${msNum(o.n || 0)}거래일</h4>
+        ${o.n ? msTable(['입력 묶음', '시가 방향', '종가 방향', '시가폭 상관', '기본 대비 (시가)'], valRows)
+            : `<p class="fin-note">${msMissing('검증할 기간이 아직 부족합니다')}</p>`}
+        ${toKr && S && S.n ? `<p class="fin-note">샌디스크(2025-02 상장)는 ${S.n}거래일만 따로 비교했고, 마이크론 위에 더해도 개선이 없었습니다 (${pTxt(sndkP)}).</p>` : ''}
+        <h4 class="ms-sub-h">최근 예측 vs 실제${fo.n ? ` · 누적 시가 ${fo.hit}/${fo.n} · 종가 ${fc.hit}/${fc.n}` : ''}</h4>
+        ${recent.length ? msTable(['날짜', '시가 상승 확률', '예상 시가', '실제 시가', '종가 상승 확률', '실제 종가'], recent)
+            : `<p class="fin-note">${msMissing('아직 쌓인 실시간 예측이 없습니다')}</p>`}
+        <p class="fin-note">${(E.doc.notes_ko || []).map(finEsc).join(' ')} 시가폭 상관은 예상 시가 등락률과 실제 시가 등락률의 상관입니다.</p>
     </section>`;
 };
 
@@ -2174,9 +2138,8 @@ const msUsKr = (D) => {
     <div class="ms-flow">${msFlowRow('🇰🇷 한국 장 마감', '15:30 KST', '🇺🇸 그날 밤 미국 장', '시가 방향 · 미국 개장 전 확정')}</div>
     ${msKrUsSection(D)}
     ${msDirectionHistorySection(D)}
-    ${msUsSemisToKrSection(D)}
+    ${msXmarketSection(D)}
     ${msKrUsHistorySection(D)}
-    ${msAsiaToUsMemorySection(D)}
     ${observed ? `
     <h2 class="ms-predict-h">참고 · 현재 관찰되는 연결 (시험 자료)</h2>
     <section class="fin-block fin-block-wide">
@@ -3976,6 +3939,7 @@ const renderMicrostructure = async (host) => {
             paint();
         });
         on('[data-ms-nps-view]', (b) => { MS_NPS_VIEW = b.dataset.msNpsView || 'path'; paint(); });
+        on('[data-ms-xm]', (b) => { MS_XM_TARGET = b.dataset.msXm; msXmStore(MS_XM_TARGET); paint(); });
         on('[data-ms-ticker]', (b) => { MS_TICKER = b.dataset.msTicker || null; MS_TAB = 'levels'; syncUrl(true); paint(); });
         on('[data-ms-credit]', () => { MS_CREDIT_ON = !MS_CREDIT_ON; paint(); });
         on('[data-ms-hold]', () => { MS_HOLD_ON = !MS_HOLD_ON; paint(); });
