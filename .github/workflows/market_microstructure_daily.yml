@@ -224,6 +224,9 @@ jobs:
       - name: Deposit · credit overlay
         id: deposit_credit
         continue-on-error: true
+        env:
+          # 공공데이터포털 KOFIA statistics; FreeSIS is the fallback.
+          DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
         run: python publish_deposit_credit.py
 
       - name: Alert levels
