@@ -205,9 +205,10 @@ const renderCompanyCalc = async (host) => {
                 시장 가격이 없어 시가총액·PER·PBR은 비어 있습니다.
             </p>
         </section>
+        <div id="co-out"></div>
+        <div id="co-filings"></div>
         <div id="co-supply"></div>
         <div id="co-industry"></div>
-        <div id="co-out"></div>
     </div>`;
 
     const qEl = host.querySelector('#co-q');
@@ -277,6 +278,8 @@ const renderCompanyCalc = async (host) => {
         pickedEl.textContent = `선택: ${it.name_ko} (${it.unlisted ? '비상장' : it.yahoo})`;
         industry.replaceChildren();
         const revision = ++industryRevision;
+        kfaShowPanels(null);
+        if (typeof window.filingsMount === 'function') window.filingsMount(host.querySelector('#co-filings'), it);
         if (typeof window.supplyMount === 'function') window.supplyMount(host.querySelector('#co-supply'), it);
         if (it.unlisted || /^\d{6}(?:\.(?:KS|KQ))?$/i.test(it.yahoo ?? '')) {
             import('/industry-relations/view.mjs?v=2').then(({ mountCompany }) => {
@@ -463,10 +466,21 @@ const loadCompany = async (out, inst) => {
 // whichever view the payload's own view_presets describe. No card copy comes
 // from the engine, so the Korean label/plain-text for each metric key lives
 // here, same as CO_LEVELS does for the SEC calculator.
-const KFA_VIEW_LABELS = { basic: '기본', metrics: '투자지표', investor: '투자자', cr: 'CR(구조조정)', pe: 'PE·LBO', deal: '딜·밸류에이션', gov: '지분·이사' };
+const KFA_VIEW_LABELS = { basic: '기본', metrics: '투자지표', investor: '투자자', cr: 'CR(구조조정)', pe: 'PE·LBO', deal: '딜·밸류에이션',
+    filings: '공시', supply: '공급망 (고객사·공급사)', industry: '산업 연관 (원청·하청)', struct: '지배구조', gov: '지분·이사' };
+// 탭 순서 (사용자 지정): 기본 → 투자지표 → PE → CR → 딜 → 공시 → 공급망 → 산업 연관 → 지배구조 → 지분·이사
+const KFA_VIEW_ORDER = ['basic', 'metrics', 'investor', 'pe', 'cr', 'deal', 'filings', 'supply', 'industry', 'struct', 'gov'];
+// 화면 아래 따로 그려 둔 패널(#co-filings 등)을 보여 주기만 하는 탭
+const KFA_PANEL_VIEWS = { filings: '#co-filings', supply: '#co-supply', industry: '#co-industry' };
+const kfaShowPanels = (view) => {
+    Object.entries(KFA_PANEL_VIEWS).forEach(([v, sel]) => {
+        const el = document.querySelector(sel);
+        if (el) el.hidden = view ? v !== view : false;
+    });
+};
 // Views drawn by calculator-pecr.js from the PE/CR engine snapshot instead of
 // from view_presets card keys.
-const KFA_PECR_VIEWS = new Set(['metrics', 'cr', 'pe', 'deal', 'gov']);
+const KFA_PECR_VIEWS = new Set(['metrics', 'cr', 'pe', 'deal', 'gov', 'struct', 'filings', 'supply', 'industry']);
 
 const KFA_CARD_META = {
     revenue: { label: '매출', unit: 'money', plain: '한 해 동안 벌어들인 전체 매출입니다.' },
@@ -781,6 +795,61 @@ const finSeriesBlock = (annual, quarterly, fmt) => {
             : `${finEsc(a[0].label)} ~ ${finEsc(a[a.length - 1].label)} · 최근 ${a.length}개 사업연도${missing.length ? ` · ${finEsc(missing.join(', '))} 공시 없음` : ''}`}</p>`;
 };
 
+// ---------------------------------------------------------------- 카드 추이 (엔진 이력)
+// 기본 카드에 추이가 없으면 PE/CR 엔진 스냅샷의 연도별 이력(investor_metrics.history, 최대 5년)과
+// 분기 시점 잔액(quarterly.points, 8개 분기)으로 채운다. 투자지표·CR·PE 탭의 카드는 제목으로 이력을 찾는다.
+const KFA_Q_FIELD = {
+    net_debt: (p) => p.net_debt, current_ratio: (p) => p.current_ratio, debt_due_within_1y: (p) => p.short_term_debt,
+    liquidity_coverage_1y: (p) => (p.short_term_debt ? p.cash / p.short_term_debt : null),
+};
+const kfaQuarterOf = (end) => { const m = /^(\d{4})-(\d{2})/.exec(end || ''); return m ? `${m[1]}Q${Math.ceil(Number(m[2]) / 3)}` : null; };
+const kfaHistory = (pecr, key) => {
+    const im = pecr?.investor_metrics || {};
+    const h = (im.history || {})[key]
+        || (key === 'z_double_prime' && Object.fromEntries(Object.entries(im.distress?.z_double_prime?.history || {}).map(([y, v]) => [y, v?.z])));
+    const annual = Object.entries(h || {}).filter(([, v]) => Number.isFinite(v)).map(([year, value]) => ({ year, value }));
+    const f = KFA_Q_FIELD[key];
+    const quarterly = f ? (pecr?.quarterly?.points || []).map((p) => ({ period: kfaQuarterOf(p.period_end), value: f(p) }))
+        .filter((p) => p.period && Number.isFinite(p.value)) : [];
+    return { annual, quarterly };
+};
+const kfaFillSeries = (card, key, pecr) => {
+    if (!card || !pecr || (card.series || []).length >= 2 || (card.quarterly || []).length >= 2) return card;
+    const { annual, quarterly } = kfaHistory(pecr, key);
+    return (annual.length >= 2 || quarterly.length >= 2) ? { ...card, series: annual, quarterly } : card;
+};
+const KFA_TITLE_HIST = [
+    [/^ROIC \(세후\)/, 'roic', 'pct'], [/^ROIC \(세전\)/, 'roic_pretax', 'pct'], [/^ROE \(듀퐁\)/, 'roe_dupont', 'pct'],
+    [/^Altman Z'' /, 'z_double_prime', 'num'], [/^Piotroski F/, 'piotroski', 'int'], [/^총주주환원율/, 'total_payout_ratio', 'pct'],
+    [/^연구개발비/, 'rd_expense', 'money'], [/^순부채$/, 'net_debt', 'money'], [/^유동비율/, 'current_ratio', 'ratio'],
+    [/^이자보상배율/, 'interest_coverage', 'ratio'], [/^현금전환주기/, 'ccc_days', 'days'],
+];
+const kfaHistFmt = (kind) => (v) => (kind === 'pct' ? `${(v * 100).toFixed(1)}%` : kind === 'int' ? `${Math.round(v)}`
+    : kind === 'money' ? coNum(v, 'KRW') : kind === 'days' ? `${v.toFixed(0)}일` : `${v.toFixed(2)}${kind === 'ratio' ? '배' : ''}`);
+// 탭 HTML 이 그려진 뒤 부른다: 이력이 있는 카드만 클릭하면 그 아래에 추이가 열린다
+const kfaDecorateHistory = (root, pecr) => {
+    if (!root || !pecr) return;
+    root.querySelectorAll('.pecr-card:not(.co-clickable):not([data-hist])').forEach((el) => {
+        const title = el.querySelector('.fin-card-title')?.textContent.trim() || '';
+        const hit = KFA_TITLE_HIST.find(([re]) => re.test(title));
+        if (!hit) return;
+        const { annual, quarterly } = kfaHistory(pecr, hit[1]);
+        if (annual.length < 2 && quarterly.length < 2) return;
+        el.dataset.hist = hit[1];
+        el.classList.add('co-clickable');
+        el.title = '클릭: 연도별 추이';
+        el.addEventListener('click', (e) => {
+            if (e.target.closest('[data-fin-mode]') || e.target.closest('a,button,input,select')) return;
+            const open = el.querySelector('.co-kfa-chart');
+            if (open) { open.remove(); el.classList.remove('open'); return; }
+            const div = document.createElement('div');
+            div.className = 'co-kfa-chart';
+            div.innerHTML = finSeriesBlock(annual, quarterly, kfaHistFmt(hit[2]));
+            el.appendChild(div); el.classList.add('open');
+        });
+    });
+};
+
 // ---------------------------------------------------------------- 주가 (DART 기업 화면 상단)
 // /api/quote/history (Yahoo 일별 수정종가, _worker.js 프록시 -- 포트폴리오 화면과 같은 경로).
 // 시장 접미사(.KS/.KQ)는 추측하지 않는다: Yahoo 는 틀린 접미사에도 다른 종목의 값을 돌려준
@@ -856,7 +925,9 @@ let KFA_OPEN_CARD = null;
 const renderKfaResult = (out, data) => {
     const views = (data.view_presets && data.view_presets.views) || {};
     const viewIds = Object.keys(views);
-    if (data.pecr?.governance && !viewIds.includes('gov')) viewIds.splice(Math.min(2, viewIds.length), 0, 'gov');
+    if (data.pecr?.governance && !viewIds.includes('gov')) viewIds.push('gov');
+    ['filings', 'supply', 'industry', 'struct'].forEach((v) => { if (!viewIds.includes(v)) viewIds.push(v); });
+    viewIds.sort((a, b) => (KFA_VIEW_ORDER.indexOf(a) + 1 || 99) - (KFA_VIEW_ORDER.indexOf(b) + 1 || 99));
     if (!viewIds.includes(KFA_VIEW)) KFA_VIEW = data.view_presets?.default_view || viewIds[0] || 'basic';
     const cardKeys = (views[KFA_VIEW] && views[KFA_VIEW].cards) || [];
     const models = (views[KFA_VIEW] && views[KFA_VIEW].models) || [];
@@ -890,7 +961,7 @@ const renderKfaResult = (out, data) => {
         <div class="fin-cards co-kfa-cards">
             ${cardKeys.map((key) => {
                 const meta = KFA_CARD_META[key] || { label: key, unit: 'text', plain: '' };
-                const card = cards[key];
+                const card = kfaFillSeries(cards[key], key, data.pecr);
                 if (!card) return `
                     <div class="fin-card co-kfa-card co-kfa-pending">
                         <span class="fin-card-title">${finEsc(meta.label)}</span>
@@ -938,6 +1009,8 @@ const renderKfaResult = (out, data) => {
     // button, so one press is one action. The mode toggle buttons live
     // inside the open card, so their clicks are excluded here or every
     // 연도별/분기별 press would also re-close the card it lives in.
+    kfaDecorateHistory(out, data.pecr);
+    kfaShowPanels(KFA_VIEW);
     out.querySelectorAll('.co-kfa-card.co-clickable').forEach((el) => el.addEventListener('click', (e) => {
         if (e.target.closest('[data-fin-mode]')) return;
         const key = el.dataset.kfaCard;

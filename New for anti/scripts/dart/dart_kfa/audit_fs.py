@@ -149,3 +149,66 @@ def statements(doc: str) -> dict | None:
     if debt:
         c["borrowings"] = sum(debt)
     return out
+
+
+# ---------------------------------------------------------------- 주주·특수관계자 (감사보고서 주석)
+# 외감 비상장사는 대량보유 보고·사업보고서가 없어, 지분 구조는 감사보고서 주석에만 있다:
+#   일반사항 '주요 주주현황' 표 (주주명 · 보유주식수 · 지분율, 당기/전기)
+#   특수관계자 주석 '지배·종속 관계' (지배회사, 종속회사와 지분율) 과 거래표의 '관계회사' 행.
+
+def _plain(doc: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", doc or ""))
+
+
+def _name(raw: str) -> str:
+    toks = raw.strip().split(" ")
+    # '호 동 철' 처럼 한 글자씩 띄운 한글 이름은 붙인다
+    if len(toks) > 1 and all(len(t) == 1 for t in toks):
+        return "".join(toks)
+    return raw.strip()
+
+
+_HOLDER_ROW = re.compile(r"([가-힣A-Za-z㈜()][가-힣A-Za-z㈜().,&' -]*?)\s+([\d,]{3,})\s+(\d{1,3}(?:\.\d+)?)(?:\s+[\d,]{3,}\s+\d{1,3}(?:\.\d+)?)?(?=\s|$)")
+
+
+def audit_shareholders(doc: str, entity: str = "") -> list[dict]:
+    """'주주명 … 합 계' 표의 당기 열. entity(회사 자신) 이름 행은 자기주식으로 표시한다."""
+    t = _plain(doc)
+    m = re.search(r"주주명\s.*?지분율\s*\(%\)(?:\s*보유주식수\s*\(주\)\s*지분율\s*\(%\))?", t)
+    if not m:
+        return []
+    end = re.search(r"합\s*계", t[m.end(): m.end() + 3000])
+    body = t[m.end(): m.end() + (end.start() if end else 1500)]
+    self_key = re.sub(r"㈜|\(주\)|주식회사|\s", "", entity)
+    out = []
+    for nm, sh, pct in _HOLDER_ROW.findall(body):
+        name = _name(nm)
+        ratio = float(pct) / 100
+        if not (0 < ratio <= 1):
+            continue
+        key = re.sub(r"㈜|\(주\)|주식회사|\s", "", name)
+        kind = "treasury" if self_key and key == self_key else "rest" if re.fullmatch(r"기타|기타주주|소액주주", key) else "holder"
+        out.append({"name": name, "shares": number(sh), "ratio": round(ratio, 6), "kind": kind})
+    return out
+
+
+def audit_related(doc: str) -> dict:
+    """특수관계자 주석: 지배회사, 종속회사(지분율), 관계회사 이름."""
+    t = _plain(doc)
+    parent = None
+    pm = re.search(r"지배(?:회사|기업)는\s*([^,.\s][^,.]{0,40}?)(?:이며|입니다|이고)", t)
+    if pm and not re.search(r"없", pm.group(1)):
+        parent = pm.group(1).strip()
+    subs = []
+    sm = re.search(r"종속(?:회사|기업)는\s*다음과\s*같습니다\.?\s*회사명\s*지분율\s*\(%\)\s*(?:당\s*기\s*전\s*기)?", t)
+    if sm:
+        body = t[sm.end(): sm.end() + 2000]
+        body = re.split(r"\(\*\d\)\s*당사|\(2\)\s*특수", body)[0]
+        for nm, r1 in re.findall(r"([가-힣A-Za-z㈜(][가-힣A-Za-z㈜().,& -]*?)(?:\(\*\d\))?\s+(\d{1,3}\.\d+)(?:\s+\d{1,3}\.\d+)?", body):
+            subs.append({"name": nm.strip(), "ratio": round(float(r1) / 100, 6)})
+    assoc = []
+    for nm in re.findall(r"관계(?:회사|기업)\s+((?:㈜|\(주\))?[가-힣A-Za-z][가-힣A-Za-z㈜() ]{1,30}?)\s+[\d,(-]", t):
+        nm = nm.strip()
+        if nm not in assoc and not re.search(r"합\s*계|구분|회사명", nm):
+            assoc.append(nm)
+    return {"parent": parent, "subsidiaries": subs, "associates": assoc[:20]}
