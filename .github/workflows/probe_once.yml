@@ -1,0 +1,42 @@
+# TEMPORARY (removed before merge): real-data validation of us_semis_to_kr.
+name: Probe US semis to KR (temporary)
+on:
+  push:
+    branches: [claude/trusting-franklin-i9fizt]
+    paths: [.github/workflows/probe_once.yml]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: New for anti/scripts/market_microstructure
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q -r requirements-us-kr-preopen.txt
+      - run: python publish_us_semis_to_kr.py > out.json
+      - run: |
+          python - <<'PY'
+          import json
+          d = json.load(open('out.json'))
+          for k, v in d['validation'].items():
+              for s, r in v.items():
+                  for h in ('opening', 'closing'):
+                      x = r.get(h, {})
+                      if not x.get('n'): continue
+                      print('VAL', k, s, h, x['n'], x['start'], 'brier', x['brier'], 'hit', x['hit'])
+                      print('GAIN', k, s, h, {g: (y['gain'], y['p']) for g, y in x['gain_vs_market'].items()})
+                      print('PREV', k, s, h, {g: (y['vs'], y['gain'], y['p']) for g, y in x['gain_vs_prev'].items()})
+                  g = r.get('gap', {})
+                  if g: print('GAP', k, s, g['n'], 'r2', g['r2'], 'corr', g['corr'], 'sign', g['sign_hit'])
+          print('ROWS', d['rows'])
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ../../public/data/us_semis_to_kr_v1.json
+          git commit -m "data: US semis to KR validation (preview run)" || exit 0
+          git push
