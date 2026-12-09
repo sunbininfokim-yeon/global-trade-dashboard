@@ -3322,7 +3322,7 @@ async function handleSecHolders(request, env) {
     if (!/^[A-Z0-9.\-]{1,10}$/.test(t)) {
         return new Response(JSON.stringify({ error: 'ticker required' }), { status: 400, headers: JSON_HEADERS });
     }
-    return kvCachedJson(env, `sec:holders:v7:${t}`, 86400, async () => {
+    return kvCachedJson(env, `sec:holders:v8:${t}`, 86400, async () => {
         const row = (await secIndex(env)).find((r) => String(r[0]).toUpperCase() === t || String(r[0]).toUpperCase() === t.replace('.', '-'));
         if (!row) return { ok: false, status: 404, statusText: 'not an SEC filer' };
         const cik = Number(row[2]);
@@ -3371,7 +3371,9 @@ async function handleSecHolders(request, env) {
             const added = new Set();
             for (const part of text.split(/NAMES? OF REPORTING PERSONS?/i).slice(1)) {
                 const nm = /(?:ENTITIES ONLY\)?|IDENTIFICATION NOS?\.? OF ABOVE PERSONS?)\s*:?\s*([^]{2,90}?)\s+(?:\(?2\)?\.|CHECK THE APPROPRIATE)/i.exec(part);
-                const name = nm ? nm[1].replace(/^\s*\(?ENTITIES ONLY\)?/i, '').replace(/^[\s:.-]+|[\s:.-]+$/g, '') : null;
+                // 옛 양식은 이름 뒤에 납세번호('The Vanguard Group - 23-1945930')를 붙이기도 한다
+                const name = nm ? nm[1].replace(/^\s*\(?ENTITIES ONLY\)?/i, '').replace(/\s*[-–,]?\s*(?:I\.?R\.?S\.?[^\d]{0,20})?\d{2}-\d{7}.*$/i, '')
+                    .replace(/^[\s:.-]+|[\s:.-]+$/g, '') : null;
                 if (!name || /^\d/.test(name) || seenNames.has(name.toUpperCase())) continue;
                 const row = /PERCENT OF CLASS REPRESENTED BY AMOUNT IN ROW \(?(?:9|11)\)?\s*:?\s*([^]{0,240}?)(?:\(?12\)?\.?\s*TYPE OF REPORTING|$)/i.exec(part);
                 if (!row) continue;
