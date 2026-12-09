@@ -1,7 +1,7 @@
 {
   "schema_version": "us-kr-discovered-edges-v1",
-  "as_of": "2026-12-08",
-  "fetched_at": "2026-12-08T11:52:30.840006+00:00",
+  "as_of": "2026-12-09",
+  "fetched_at": "2026-12-09T05:41:18.098485+00:00",
   "period": "1y",
   "min_abs_corr": 0.25,
   "min_abs_down_corr": 0.3,
@@ -48,8 +48,66 @@
       "n_open30m": 59
     }
   },
-  "n_edges": 57,
+  "n_edges": 56,
   "discovered_edges": [
+    {
+      "id": "disc_soxl_kospi",
+      "us": "SOXL",
+      "kr": "KOSPI",
+      "edge_type": "discovered_corr",
+      "weight": 0.95,
+      "quality": "estimated",
+      "tier": "B",
+      "corr_us_close_kr_open": {
+        "n": 249,
+        "corr": 0.6056,
+        "corr_us_down": 0.1631,
+        "corr_us_up": 0.3251,
+        "n_us_down": 87,
+        "n_us_up": 116,
+        "quality": "estimated"
+      },
+      "corr_us_close_kr_open30m": {
+        "n": 64,
+        "corr": 0.7274,
+        "corr_us_down": 0.5378,
+        "corr_us_up": 0.7417,
+        "n_us_down": 27,
+        "n_us_up": 26,
+        "quality": "estimated"
+      },
+      "score": 0.7274,
+      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
+    },
+    {
+      "id": "disc_soxx_kospi",
+      "us": "SOXX",
+      "kr": "KOSPI",
+      "edge_type": "discovered_corr",
+      "weight": 0.95,
+      "quality": "estimated",
+      "tier": "B",
+      "corr_us_close_kr_open": {
+        "n": 249,
+        "corr": 0.6061,
+        "corr_us_down": -0.0945,
+        "corr_us_up": 0.3594,
+        "n_us_down": 66,
+        "n_us_up": 83,
+        "quality": "estimated"
+      },
+      "corr_us_close_kr_open30m": {
+        "n": 64,
+        "corr": 0.7265,
+        "corr_us_down": 0.3839,
+        "corr_us_up": 0.7125,
+        "n_us_down": 21,
+        "n_us_up": 20,
+        "quality": "estimated"
+      },
+      "score": 0.7265,
+      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
+    },
     {
       "id": "disc_soxl_005930",
       "us": "SOXL",
@@ -61,22 +119,22 @@
       "corr_us_close_kr_open": {
         "n": 249,
         "corr": 0.638,
-        "corr_us_down": 0.3818,
+        "corr_us_down": 0.3793,
         "corr_us_up": 0.441,
-        "n_us_down": 86,
+        "n_us_down": 87,
         "n_us_up": 116,
         "quality": "estimated"
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.72,
-        "corr_us_down": 0.557,
-        "corr_us_up": 0.6669,
-        "n_us_down": 26,
-        "n_us_up": 27,
+        "corr": 0.7245,
+        "corr_us_down": 0.5449,
+        "corr_us_up": 0.6643,
+        "n_us_down": 27,
+        "n_us_up": 26,
         "quality": "estimated"
       },
-      "score": 0.72,
+      "score": 0.7245,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -98,101 +156,14 @@
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.7193,
-        "corr_us_down": 0.4298,
-        "corr_us_up": 0.615,
+        "corr": 0.7237,
+        "corr_us_down": 0.4287,
+        "corr_us_up": 0.5957,
         "n_us_down": 21,
-        "n_us_up": 21,
+        "n_us_up": 20,
         "quality": "estimated"
       },
-      "score": 0.7193,
-      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
-    },
-    {
-      "id": "disc_soxl_kospi",
-      "us": "SOXL",
-      "kr": "KOSPI",
-      "edge_type": "discovered_corr",
-      "weight": 0.95,
-      "quality": "estimated",
-      "tier": "B",
-      "corr_us_close_kr_open": {
-        "n": 249,
-        "corr": 0.6057,
-        "corr_us_down": 0.1651,
-        "corr_us_up": 0.3251,
-        "n_us_down": 86,
-        "n_us_up": 116,
-        "quality": "estimated"
-      },
-      "corr_us_close_kr_open30m": {
-        "n": 64,
-        "corr": 0.7184,
-        "corr_us_down": 0.5329,
-        "corr_us_up": 0.7394,
-        "n_us_down": 26,
-        "n_us_up": 27,
-        "quality": "estimated"
-      },
-      "score": 0.7184,
-      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
-    },
-    {
-      "id": "disc_soxx_kospi",
-      "us": "SOXX",
-      "kr": "KOSPI",
-      "edge_type": "discovered_corr",
-      "weight": 0.95,
-      "quality": "estimated",
-      "tier": "B",
-      "corr_us_close_kr_open": {
-        "n": 249,
-        "corr": 0.6062,
-        "corr_us_down": -0.0945,
-        "corr_us_up": 0.3594,
-        "n_us_down": 66,
-        "n_us_up": 83,
-        "quality": "estimated"
-      },
-      "corr_us_close_kr_open30m": {
-        "n": 64,
-        "corr": 0.7177,
-        "corr_us_down": 0.3863,
-        "corr_us_up": 0.7221,
-        "n_us_down": 21,
-        "n_us_up": 21,
-        "quality": "estimated"
-      },
-      "score": 0.7177,
-      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
-    },
-    {
-      "id": "disc_smh_005930",
-      "us": "SMH",
-      "kr": "005930",
-      "edge_type": "discovered_corr",
-      "weight": 0.95,
-      "quality": "estimated",
-      "tier": "B",
-      "corr_us_close_kr_open": {
-        "n": 249,
-        "corr": 0.637,
-        "corr_us_down": 0.2473,
-        "corr_us_up": 0.3934,
-        "n_us_down": 63,
-        "n_us_up": 74,
-        "quality": "estimated"
-      },
-      "corr_us_close_kr_open30m": {
-        "n": 64,
-        "corr": 0.6995,
-        "corr_us_down": 0.4237,
-        "corr_us_up": 0.5277,
-        "n_us_down": 19,
-        "n_us_up": 19,
-        "quality": "estimated"
-      },
-      "score": 0.6995,
+      "score": 0.7237,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -205,7 +176,7 @@
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.6042,
+        "corr": 0.6036,
         "corr_us_down": -0.0477,
         "corr_us_up": 0.3137,
         "n_us_down": 63,
@@ -214,14 +185,43 @@
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.6976,
-        "corr_us_down": 0.4013,
+        "corr": 0.705,
+        "corr_us_down": 0.3985,
         "corr_us_up": 0.6403,
         "n_us_down": 19,
         "n_us_up": 19,
         "quality": "estimated"
       },
-      "score": 0.6976,
+      "score": 0.705,
+      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
+    },
+    {
+      "id": "disc_smh_005930",
+      "us": "SMH",
+      "kr": "005930",
+      "edge_type": "discovered_corr",
+      "weight": 0.95,
+      "quality": "estimated",
+      "tier": "B",
+      "corr_us_close_kr_open": {
+        "n": 249,
+        "corr": 0.6366,
+        "corr_us_down": 0.2473,
+        "corr_us_up": 0.3934,
+        "n_us_down": 63,
+        "n_us_up": 74,
+        "quality": "estimated"
+      },
+      "corr_us_close_kr_open30m": {
+        "n": 64,
+        "corr": 0.7015,
+        "corr_us_down": 0.4224,
+        "corr_us_up": 0.5277,
+        "n_us_down": 19,
+        "n_us_up": 19,
+        "quality": "estimated"
+      },
+      "score": 0.7015,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -234,7 +234,7 @@
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.5895,
+        "corr": 0.5863,
         "corr_us_down": -0.1298,
         "corr_us_up": 0.2209,
         "n_us_down": 36,
@@ -243,14 +243,14 @@
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.6934,
+        "corr": 0.6931,
         "corr_us_down": 0.4601,
         "corr_us_up": null,
         "n_us_down": 11,
         "n_us_up": 7,
         "quality": "estimated"
       },
-      "score": 0.6934,
+      "score": 0.6931,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -263,23 +263,23 @@
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.5462,
-        "corr_us_down": 0.2833,
-        "corr_us_up": 0.2597,
-        "n_us_down": 83,
-        "n_us_up": 99,
+        "corr": 0.5467,
+        "corr_us_down": 0.2792,
+        "corr_us_up": 0.2548,
+        "n_us_down": 84,
+        "n_us_up": 98,
         "quality": "estimated"
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.6916,
-        "corr_us_down": 0.6171,
-        "corr_us_up": 0.4949,
+        "corr": 0.6918,
+        "corr_us_down": 0.6355,
+        "corr_us_up": 0.4943,
         "n_us_down": 28,
         "n_us_up": 23,
         "quality": "estimated"
       },
-      "score": 0.6916,
+      "score": 0.6918,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -292,52 +292,23 @@
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.6437,
-        "corr_us_down": 0.4589,
-        "corr_us_up": 0.4907,
-        "n_us_down": 83,
-        "n_us_up": 99,
+        "corr": 0.6444,
+        "corr_us_down": 0.4555,
+        "corr_us_up": 0.4869,
+        "n_us_down": 84,
+        "n_us_up": 98,
         "quality": "estimated"
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.6827,
-        "corr_us_down": 0.6421,
+        "corr": 0.6824,
+        "corr_us_down": 0.6385,
         "corr_us_up": 0.4319,
         "n_us_down": 28,
         "n_us_up": 23,
         "quality": "estimated"
       },
-      "score": 0.6827,
-      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
-    },
-    {
-      "id": "disc_qqq_005930",
-      "us": "QQQ",
-      "kr": "005930",
-      "edge_type": "discovered_corr",
-      "weight": 0.95,
-      "quality": "estimated",
-      "tier": "B",
-      "corr_us_close_kr_open": {
-        "n": 249,
-        "corr": 0.6197,
-        "corr_us_down": 0.2953,
-        "corr_us_up": 0.2485,
-        "n_us_down": 36,
-        "n_us_up": 29,
-        "quality": "estimated"
-      },
-      "corr_us_close_kr_open30m": {
-        "n": 64,
-        "corr": 0.6777,
-        "corr_us_down": 0.4251,
-        "corr_us_up": null,
-        "n_us_down": 11,
-        "n_us_up": 7,
-        "quality": "estimated"
-      },
-      "score": 0.6777,
+      "score": 0.6824,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -350,81 +321,23 @@
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.5617,
-        "corr_us_down": 0.3283,
+        "corr": 0.5624,
+        "corr_us_down": 0.3268,
         "corr_us_up": 0.3496,
-        "n_us_down": 81,
+        "n_us_down": 82,
         "n_us_up": 93,
         "quality": "estimated"
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.6631,
-        "corr_us_down": 0.5606,
-        "corr_us_up": 0.3545,
-        "n_us_down": 22,
-        "n_us_up": 28,
+        "corr": 0.6787,
+        "corr_us_down": 0.5518,
+        "corr_us_up": 0.3882,
+        "n_us_down": 23,
+        "n_us_up": 27,
         "quality": "estimated"
       },
-      "score": 0.6631,
-      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
-    },
-    {
-      "id": "disc_mu_000660",
-      "us": "MU",
-      "kr": "000660",
-      "edge_type": "discovered_corr",
-      "weight": 0.95,
-      "quality": "estimated",
-      "tier": "B",
-      "corr_us_close_kr_open": {
-        "n": 249,
-        "corr": 0.6582,
-        "corr_us_down": 0.4928,
-        "corr_us_up": 0.5228,
-        "n_us_down": 83,
-        "n_us_up": 99,
-        "quality": "estimated"
-      },
-      "corr_us_close_kr_open30m": {
-        "n": 64,
-        "corr": 0.6424,
-        "corr_us_down": 0.4823,
-        "corr_us_up": 0.4764,
-        "n_us_down": 28,
-        "n_us_up": 23,
-        "quality": "estimated"
-      },
-      "score": 0.6582,
-      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
-    },
-    {
-      "id": "disc_spy_000660",
-      "us": "SPY",
-      "kr": "000660",
-      "edge_type": "discovered_corr",
-      "weight": 0.95,
-      "quality": "estimated",
-      "tier": "B",
-      "corr_us_close_kr_open": {
-        "n": 249,
-        "corr": 0.5381,
-        "corr_us_down": 0.6551,
-        "corr_us_up": 0.1696,
-        "n_us_down": 14,
-        "n_us_up": 13,
-        "quality": "estimated"
-      },
-      "corr_us_close_kr_open30m": {
-        "n": 64,
-        "corr": 0.532,
-        "corr_us_down": null,
-        "corr_us_up": null,
-        "n_us_down": 6,
-        "n_us_up": 5,
-        "quality": "estimated"
-      },
-      "score": 0.6551,
+      "score": 0.6787,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -437,23 +350,139 @@
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.5429,
-        "corr_us_down": 0.1963,
+        "corr": 0.5437,
+        "corr_us_down": 0.1946,
         "corr_us_up": 0.2961,
-        "n_us_down": 81,
+        "n_us_down": 82,
         "n_us_up": 93,
         "quality": "estimated"
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.6514,
-        "corr_us_down": 0.5199,
-        "corr_us_up": 0.4412,
-        "n_us_down": 22,
-        "n_us_up": 28,
+        "corr": 0.6708,
+        "corr_us_down": 0.5279,
+        "corr_us_up": 0.4787,
+        "n_us_down": 23,
+        "n_us_up": 27,
         "quality": "estimated"
       },
-      "score": 0.6514,
+      "score": 0.6708,
+      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
+    },
+    {
+      "id": "disc_qqq_005930",
+      "us": "QQQ",
+      "kr": "005930",
+      "edge_type": "discovered_corr",
+      "weight": 0.95,
+      "quality": "estimated",
+      "tier": "B",
+      "corr_us_close_kr_open": {
+        "n": 249,
+        "corr": 0.6172,
+        "corr_us_down": 0.2953,
+        "corr_us_up": 0.2485,
+        "n_us_down": 36,
+        "n_us_up": 29,
+        "quality": "estimated"
+      },
+      "corr_us_close_kr_open30m": {
+        "n": 64,
+        "corr": 0.6703,
+        "corr_us_down": 0.4251,
+        "corr_us_up": null,
+        "n_us_down": 11,
+        "n_us_up": 7,
+        "quality": "estimated"
+      },
+      "score": 0.6703,
+      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
+    },
+    {
+      "id": "disc_mu_000660",
+      "us": "MU",
+      "kr": "000660",
+      "edge_type": "discovered_corr",
+      "weight": 0.95,
+      "quality": "estimated",
+      "tier": "B",
+      "corr_us_close_kr_open": {
+        "n": 249,
+        "corr": 0.6586,
+        "corr_us_down": 0.49,
+        "corr_us_up": 0.5207,
+        "n_us_down": 84,
+        "n_us_up": 98,
+        "quality": "estimated"
+      },
+      "corr_us_close_kr_open30m": {
+        "n": 64,
+        "corr": 0.6339,
+        "corr_us_down": 0.4724,
+        "corr_us_up": 0.4682,
+        "n_us_down": 28,
+        "n_us_up": 23,
+        "quality": "estimated"
+      },
+      "score": 0.6586,
+      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
+    },
+    {
+      "id": "disc_spy_000660",
+      "us": "SPY",
+      "kr": "000660",
+      "edge_type": "discovered_corr",
+      "weight": 0.95,
+      "quality": "estimated",
+      "tier": "B",
+      "corr_us_close_kr_open": {
+        "n": 249,
+        "corr": 0.5363,
+        "corr_us_down": 0.6551,
+        "corr_us_up": 0.1696,
+        "n_us_down": 14,
+        "n_us_up": 13,
+        "quality": "estimated"
+      },
+      "corr_us_close_kr_open30m": {
+        "n": 64,
+        "corr": 0.5193,
+        "corr_us_down": null,
+        "corr_us_up": null,
+        "n_us_down": 6,
+        "n_us_up": 5,
+        "quality": "estimated"
+      },
+      "score": 0.6551,
+      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
+    },
+    {
+      "id": "disc_avgo_kospi",
+      "us": "AVGO",
+      "kr": "KOSPI",
+      "edge_type": "discovered_corr",
+      "weight": 0.95,
+      "quality": "estimated",
+      "tier": "B",
+      "corr_us_close_kr_open": {
+        "n": 249,
+        "corr": 0.4749,
+        "corr_us_down": 0.0499,
+        "corr_us_up": 0.179,
+        "n_us_down": 64,
+        "n_us_up": 70,
+        "quality": "estimated"
+      },
+      "corr_us_close_kr_open30m": {
+        "n": 64,
+        "corr": 0.651,
+        "corr_us_down": 0.2705,
+        "corr_us_up": 0.3443,
+        "n_us_down": 20,
+        "n_us_up": 22,
+        "quality": "estimated"
+      },
+      "score": 0.651,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -467,22 +496,22 @@
       "corr_us_close_kr_open": {
         "n": 249,
         "corr": 0.6463,
-        "corr_us_down": 0.3345,
+        "corr_us_down": 0.3333,
         "corr_us_up": 0.4625,
-        "n_us_down": 86,
+        "n_us_down": 87,
         "n_us_up": 116,
         "quality": "estimated"
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.6478,
-        "corr_us_down": 0.4046,
-        "corr_us_up": 0.6529,
-        "n_us_down": 26,
-        "n_us_up": 27,
+        "corr": 0.6461,
+        "corr_us_down": 0.3714,
+        "corr_us_up": 0.6472,
+        "n_us_down": 27,
+        "n_us_up": 26,
         "quality": "estimated"
       },
-      "score": 0.6478,
+      "score": 0.6463,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -504,14 +533,14 @@
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.6472,
-        "corr_us_down": 0.2011,
-        "corr_us_up": 0.6478,
+        "corr": 0.6455,
+        "corr_us_down": 0.1734,
+        "corr_us_up": 0.6307,
         "n_us_down": 21,
-        "n_us_up": 21,
+        "n_us_up": 20,
         "quality": "estimated"
       },
-      "score": 0.6472,
+      "score": 0.6462,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -524,7 +553,7 @@
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.536,
+        "corr": 0.5336,
         "corr_us_down": 0.1799,
         "corr_us_up": 0.2485,
         "n_us_down": 14,
@@ -533,14 +562,14 @@
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.6458,
+        "corr": 0.6423,
         "corr_us_down": null,
         "corr_us_up": null,
         "n_us_down": 6,
         "n_us_up": 5,
         "quality": "estimated"
       },
-      "score": 0.6458,
+      "score": 0.6423,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -553,7 +582,7 @@
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.6425,
+        "corr": 0.6421,
         "corr_us_down": 0.2031,
         "corr_us_up": 0.424,
         "n_us_down": 63,
@@ -562,72 +591,14 @@
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.6269,
-        "corr_us_down": 0.2207,
+        "corr": 0.6234,
+        "corr_us_down": 0.1867,
         "corr_us_up": 0.5727,
         "n_us_down": 19,
         "n_us_up": 19,
         "quality": "estimated"
       },
-      "score": 0.6425,
-      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
-    },
-    {
-      "id": "disc_avgo_kospi",
-      "us": "AVGO",
-      "kr": "KOSPI",
-      "edge_type": "discovered_corr",
-      "weight": 0.95,
-      "quality": "estimated",
-      "tier": "B",
-      "corr_us_close_kr_open": {
-        "n": 249,
-        "corr": 0.4763,
-        "corr_us_down": 0.0499,
-        "corr_us_up": 0.179,
-        "n_us_down": 64,
-        "n_us_up": 70,
-        "quality": "estimated"
-      },
-      "corr_us_close_kr_open30m": {
-        "n": 64,
-        "corr": 0.6363,
-        "corr_us_down": 0.2705,
-        "corr_us_up": 0.343,
-        "n_us_down": 20,
-        "n_us_up": 23,
-        "quality": "estimated"
-      },
-      "score": 0.6363,
-      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
-    },
-    {
-      "id": "disc_tsm_005930",
-      "us": "TSM",
-      "kr": "005930",
-      "edge_type": "discovered_corr",
-      "weight": 0.95,
-      "quality": "estimated",
-      "tier": "B",
-      "corr_us_close_kr_open": {
-        "n": 249,
-        "corr": 0.5439,
-        "corr_us_down": 0.4133,
-        "corr_us_up": 0.3742,
-        "n_us_down": 66,
-        "n_us_up": 67,
-        "quality": "estimated"
-      },
-      "corr_us_close_kr_open30m": {
-        "n": 64,
-        "corr": 0.6252,
-        "corr_us_down": 0.4152,
-        "corr_us_up": 0.4726,
-        "n_us_down": 25,
-        "n_us_up": 18,
-        "quality": "estimated"
-      },
-      "score": 0.6252,
+      "score": 0.6421,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -640,7 +611,7 @@
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.5049,
+        "corr": 0.5052,
         "corr_us_down": 0.238,
         "corr_us_up": 0.2343,
         "n_us_down": 66,
@@ -649,19 +620,19 @@
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.623,
-        "corr_us_down": 0.4113,
-        "corr_us_up": 0.5414,
+        "corr": 0.6364,
+        "corr_us_down": 0.4092,
+        "corr_us_up": 0.5452,
         "n_us_down": 25,
-        "n_us_up": 18,
+        "n_us_up": 17,
         "quality": "estimated"
       },
-      "score": 0.623,
+      "score": 0.6364,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
-      "id": "disc_asml_005930",
-      "us": "ASML",
+      "id": "disc_tsm_005930",
+      "us": "TSM",
       "kr": "005930",
       "edge_type": "discovered_corr",
       "weight": 0.95,
@@ -669,110 +640,23 @@
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.5431,
-        "corr_us_down": 0.3796,
-        "corr_us_up": 0.3345,
-        "n_us_down": 77,
-        "n_us_up": 79,
+        "corr": 0.5443,
+        "corr_us_down": 0.4133,
+        "corr_us_up": 0.3742,
+        "n_us_down": 66,
+        "n_us_up": 67,
         "quality": "estimated"
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.617,
-        "corr_us_down": 0.4165,
-        "corr_us_up": 0.3775,
-        "n_us_down": 22,
-        "n_us_up": 18,
+        "corr": 0.6342,
+        "corr_us_down": 0.4142,
+        "corr_us_up": 0.468,
+        "n_us_down": 25,
+        "n_us_up": 17,
         "quality": "estimated"
       },
-      "score": 0.617,
-      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
-    },
-    {
-      "id": "disc_qqq_000660",
-      "us": "QQQ",
-      "kr": "000660",
-      "edge_type": "discovered_corr",
-      "weight": 0.95,
-      "quality": "estimated",
-      "tier": "B",
-      "corr_us_close_kr_open": {
-        "n": 249,
-        "corr": 0.6157,
-        "corr_us_down": 0.2784,
-        "corr_us_up": 0.2924,
-        "n_us_down": 36,
-        "n_us_up": 29,
-        "quality": "estimated"
-      },
-      "corr_us_close_kr_open30m": {
-        "n": 64,
-        "corr": 0.6,
-        "corr_us_down": 0.2949,
-        "corr_us_up": null,
-        "n_us_down": 11,
-        "n_us_up": 7,
-        "quality": "estimated"
-      },
-      "score": 0.6157,
-      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
-    },
-    {
-      "id": "disc_koru_005930",
-      "us": "KORU",
-      "kr": "005930",
-      "edge_type": "discovered_corr",
-      "weight": 0.95,
-      "quality": "estimated",
-      "tier": "B",
-      "corr_us_close_kr_open": {
-        "n": 249,
-        "corr": 0.615,
-        "corr_us_down": 0.4307,
-        "corr_us_up": 0.4751,
-        "n_us_down": 106,
-        "n_us_up": 120,
-        "quality": "estimated"
-      },
-      "corr_us_close_kr_open30m": {
-        "n": 64,
-        "corr": 0.5763,
-        "corr_us_down": 0.5556,
-        "corr_us_up": 0.4445,
-        "n_us_down": 35,
-        "n_us_up": 26,
-        "quality": "estimated"
-      },
-      "score": 0.615,
-      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
-    },
-    {
-      "id": "disc_ewy_kospi",
-      "us": "EWY",
-      "kr": "KOSPI",
-      "edge_type": "discovered_corr",
-      "weight": 0.95,
-      "quality": "estimated",
-      "tier": "B",
-      "corr_us_close_kr_open": {
-        "n": 249,
-        "corr": 0.5332,
-        "corr_us_down": 0.1874,
-        "corr_us_up": 0.3605,
-        "n_us_down": 74,
-        "n_us_up": 91,
-        "quality": "estimated"
-      },
-      "corr_us_close_kr_open30m": {
-        "n": 64,
-        "corr": 0.615,
-        "corr_us_down": 0.5907,
-        "corr_us_up": 0.4263,
-        "n_us_down": 28,
-        "n_us_up": 21,
-        "quality": "estimated"
-      },
-      "score": 0.615,
+      "score": 0.6342,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -785,7 +669,7 @@
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.5279,
+        "corr": 0.5277,
         "corr_us_down": 0.2575,
         "corr_us_up": 0.2947,
         "n_us_down": 77,
@@ -794,48 +678,19 @@
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.6145,
-        "corr_us_down": 0.4522,
-        "corr_us_up": 0.5595,
+        "corr": 0.6335,
+        "corr_us_down": 0.4486,
+        "corr_us_up": 0.6072,
         "n_us_down": 22,
-        "n_us_up": 18,
+        "n_us_up": 17,
         "quality": "estimated"
       },
-      "score": 0.6145,
+      "score": 0.6335,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
-      "id": "disc_koru_000660",
-      "us": "KORU",
-      "kr": "000660",
-      "edge_type": "discovered_corr",
-      "weight": 0.95,
-      "quality": "estimated",
-      "tier": "B",
-      "corr_us_close_kr_open": {
-        "n": 249,
-        "corr": 0.6136,
-        "corr_us_down": 0.3836,
-        "corr_us_up": 0.4529,
-        "n_us_down": 106,
-        "n_us_up": 120,
-        "quality": "estimated"
-      },
-      "corr_us_close_kr_open30m": {
-        "n": 64,
-        "corr": 0.546,
-        "corr_us_down": 0.4707,
-        "corr_us_up": 0.3976,
-        "n_us_down": 35,
-        "n_us_up": 26,
-        "quality": "estimated"
-      },
-      "score": 0.6136,
-      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
-    },
-    {
-      "id": "disc_ewy_005930",
-      "us": "EWY",
+      "id": "disc_asml_005930",
+      "us": "ASML",
       "kr": "005930",
       "edge_type": "discovered_corr",
       "weight": 0.95,
@@ -843,81 +698,23 @@
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.6134,
-        "corr_us_down": 0.4268,
-        "corr_us_up": 0.5119,
-        "n_us_down": 74,
-        "n_us_up": 91,
+        "corr": 0.5429,
+        "corr_us_down": 0.3796,
+        "corr_us_up": 0.3345,
+        "n_us_down": 77,
+        "n_us_up": 79,
         "quality": "estimated"
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.5787,
-        "corr_us_down": 0.5317,
-        "corr_us_up": 0.3713,
-        "n_us_down": 28,
-        "n_us_up": 21,
+        "corr": 0.6289,
+        "corr_us_down": 0.4147,
+        "corr_us_up": 0.4042,
+        "n_us_down": 22,
+        "n_us_up": 17,
         "quality": "estimated"
       },
-      "score": 0.6134,
-      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
-    },
-    {
-      "id": "disc_ewy_000660",
-      "us": "EWY",
-      "kr": "000660",
-      "edge_type": "discovered_corr",
-      "weight": 0.95,
-      "quality": "estimated",
-      "tier": "B",
-      "corr_us_close_kr_open": {
-        "n": 249,
-        "corr": 0.6131,
-        "corr_us_down": 0.378,
-        "corr_us_up": 0.5001,
-        "n_us_down": 74,
-        "n_us_up": 91,
-        "quality": "estimated"
-      },
-      "corr_us_close_kr_open30m": {
-        "n": 64,
-        "corr": 0.5506,
-        "corr_us_down": 0.4464,
-        "corr_us_up": 0.3938,
-        "n_us_down": 28,
-        "n_us_up": 21,
-        "quality": "estimated"
-      },
-      "score": 0.6131,
-      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
-    },
-    {
-      "id": "disc_koru_kospi",
-      "us": "KORU",
-      "kr": "KOSPI",
-      "edge_type": "discovered_corr",
-      "weight": 0.95,
-      "quality": "estimated",
-      "tier": "B",
-      "corr_us_close_kr_open": {
-        "n": 249,
-        "corr": 0.5362,
-        "corr_us_down": 0.2522,
-        "corr_us_up": 0.3459,
-        "n_us_down": 106,
-        "n_us_up": 120,
-        "quality": "estimated"
-      },
-      "corr_us_close_kr_open30m": {
-        "n": 64,
-        "corr": 0.6124,
-        "corr_us_down": 0.6028,
-        "corr_us_up": 0.4763,
-        "n_us_down": 35,
-        "n_us_up": 26,
-        "quality": "estimated"
-      },
-      "score": 0.6124,
+      "score": 0.6289,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -930,7 +727,7 @@
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.481,
+        "corr": 0.4803,
         "corr_us_down": 0.2029,
         "corr_us_up": 0.1233,
         "n_us_down": 64,
@@ -939,14 +736,159 @@
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.612,
+        "corr": 0.6189,
         "corr_us_down": 0.2506,
-        "corr_us_up": 0.1699,
+        "corr_us_up": 0.1586,
         "n_us_down": 20,
-        "n_us_up": 23,
+        "n_us_up": 22,
         "quality": "estimated"
       },
-      "score": 0.612,
+      "score": 0.6189,
+      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
+    },
+    {
+      "id": "disc_ewy_kospi",
+      "us": "EWY",
+      "kr": "KOSPI",
+      "edge_type": "discovered_corr",
+      "weight": 0.95,
+      "quality": "estimated",
+      "tier": "B",
+      "corr_us_close_kr_open": {
+        "n": 249,
+        "corr": 0.5311,
+        "corr_us_down": 0.1874,
+        "corr_us_up": 0.3727,
+        "n_us_down": 74,
+        "n_us_up": 92,
+        "quality": "estimated"
+      },
+      "corr_us_close_kr_open30m": {
+        "n": 64,
+        "corr": 0.6173,
+        "corr_us_down": 0.5908,
+        "corr_us_up": 0.4533,
+        "n_us_down": 28,
+        "n_us_up": 22,
+        "quality": "estimated"
+      },
+      "score": 0.6173,
+      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
+    },
+    {
+      "id": "disc_koru_kospi",
+      "us": "KORU",
+      "kr": "KOSPI",
+      "edge_type": "discovered_corr",
+      "weight": 0.95,
+      "quality": "estimated",
+      "tier": "B",
+      "corr_us_close_kr_open": {
+        "n": 249,
+        "corr": 0.5341,
+        "corr_us_down": 0.2522,
+        "corr_us_up": 0.3507,
+        "n_us_down": 106,
+        "n_us_up": 121,
+        "quality": "estimated"
+      },
+      "corr_us_close_kr_open30m": {
+        "n": 64,
+        "corr": 0.6148,
+        "corr_us_down": 0.6032,
+        "corr_us_up": 0.4533,
+        "n_us_down": 35,
+        "n_us_up": 26,
+        "quality": "estimated"
+      },
+      "score": 0.6148,
+      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
+    },
+    {
+      "id": "disc_koru_005930",
+      "us": "KORU",
+      "kr": "005930",
+      "edge_type": "discovered_corr",
+      "weight": 0.95,
+      "quality": "estimated",
+      "tier": "B",
+      "corr_us_close_kr_open": {
+        "n": 249,
+        "corr": 0.6134,
+        "corr_us_down": 0.4307,
+        "corr_us_up": 0.4782,
+        "n_us_down": 106,
+        "n_us_up": 121,
+        "quality": "estimated"
+      },
+      "corr_us_close_kr_open30m": {
+        "n": 64,
+        "corr": 0.5711,
+        "corr_us_down": 0.556,
+        "corr_us_up": 0.4336,
+        "n_us_down": 35,
+        "n_us_up": 26,
+        "quality": "estimated"
+      },
+      "score": 0.6134,
+      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
+    },
+    {
+      "id": "disc_qqq_000660",
+      "us": "QQQ",
+      "kr": "000660",
+      "edge_type": "discovered_corr",
+      "weight": 0.95,
+      "quality": "estimated",
+      "tier": "B",
+      "corr_us_close_kr_open": {
+        "n": 249,
+        "corr": 0.6132,
+        "corr_us_down": 0.2784,
+        "corr_us_up": 0.2924,
+        "n_us_down": 36,
+        "n_us_up": 29,
+        "quality": "estimated"
+      },
+      "corr_us_close_kr_open30m": {
+        "n": 64,
+        "corr": 0.5866,
+        "corr_us_down": 0.2949,
+        "corr_us_up": null,
+        "n_us_down": 11,
+        "n_us_up": 7,
+        "quality": "estimated"
+      },
+      "score": 0.6132,
+      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
+    },
+    {
+      "id": "disc_koru_000660",
+      "us": "KORU",
+      "kr": "000660",
+      "edge_type": "discovered_corr",
+      "weight": 0.95,
+      "quality": "estimated",
+      "tier": "B",
+      "corr_us_close_kr_open": {
+        "n": 249,
+        "corr": 0.6119,
+        "corr_us_down": 0.3836,
+        "corr_us_up": 0.4562,
+        "n_us_down": 106,
+        "n_us_up": 121,
+        "quality": "estimated"
+      },
+      "corr_us_close_kr_open30m": {
+        "n": 64,
+        "corr": 0.5379,
+        "corr_us_down": 0.473,
+        "corr_us_up": 0.399,
+        "n_us_down": 35,
+        "n_us_up": 26,
+        "quality": "estimated"
+      },
+      "score": 0.6119,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -959,7 +901,7 @@
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.5503,
+        "corr": 0.5483,
         "corr_us_down": 0.6119,
         "corr_us_up": 0.1027,
         "n_us_down": 14,
@@ -968,7 +910,7 @@
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.6072,
+        "corr": 0.5989,
         "corr_us_down": null,
         "corr_us_up": null,
         "n_us_down": 6,
@@ -979,32 +921,90 @@
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
-      "id": "disc_amd_000660",
-      "us": "AMD",
-      "kr": "000660",
+      "id": "disc_ewy_005930",
+      "us": "EWY",
+      "kr": "005930",
       "edge_type": "discovered_corr",
-      "weight": 0.944,
+      "weight": 0.95,
       "quality": "estimated",
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.5597,
-        "corr_us_down": 0.3388,
+        "corr": 0.6118,
+        "corr_us_down": 0.4268,
+        "corr_us_up": 0.519,
+        "n_us_down": 74,
+        "n_us_up": 92,
+        "quality": "estimated"
+      },
+      "corr_us_close_kr_open30m": {
+        "n": 64,
+        "corr": 0.5735,
+        "corr_us_down": 0.5319,
+        "corr_us_up": 0.4209,
+        "n_us_down": 28,
+        "n_us_up": 22,
+        "quality": "estimated"
+      },
+      "score": 0.6118,
+      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
+    },
+    {
+      "id": "disc_ewy_000660",
+      "us": "EWY",
+      "kr": "000660",
+      "edge_type": "discovered_corr",
+      "weight": 0.95,
+      "quality": "estimated",
+      "tier": "B",
+      "corr_us_close_kr_open": {
+        "n": 249,
+        "corr": 0.6114,
+        "corr_us_down": 0.378,
+        "corr_us_up": 0.5072,
+        "n_us_down": 74,
+        "n_us_up": 92,
+        "quality": "estimated"
+      },
+      "corr_us_close_kr_open30m": {
+        "n": 64,
+        "corr": 0.5426,
+        "corr_us_down": 0.4459,
+        "corr_us_up": 0.4397,
+        "n_us_down": 28,
+        "n_us_up": 22,
+        "quality": "estimated"
+      },
+      "score": 0.6114,
+      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
+    },
+    {
+      "id": "disc_amd_000660",
+      "us": "AMD",
+      "kr": "000660",
+      "edge_type": "discovered_corr",
+      "weight": 0.95,
+      "quality": "estimated",
+      "tier": "B",
+      "corr_us_close_kr_open": {
+        "n": 249,
+        "corr": 0.5604,
+        "corr_us_down": 0.3376,
         "corr_us_up": 0.3682,
-        "n_us_down": 81,
+        "n_us_down": 82,
         "n_us_up": 93,
         "quality": "estimated"
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.5943,
-        "corr_us_down": 0.4295,
-        "corr_us_up": 0.4538,
-        "n_us_down": 22,
-        "n_us_up": 28,
+        "corr": 0.6042,
+        "corr_us_down": 0.3899,
+        "corr_us_up": 0.483,
+        "n_us_down": 23,
+        "n_us_up": 27,
         "quality": "estimated"
       },
-      "score": 0.5943,
+      "score": 0.6042,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -1012,12 +1012,12 @@
       "us": "AVGO",
       "kr": "000660",
       "edge_type": "discovered_corr",
-      "weight": 0.922,
+      "weight": 0.925,
       "quality": "estimated",
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.4901,
+        "corr": 0.4891,
         "corr_us_down": 0.1939,
         "corr_us_up": 0.1774,
         "n_us_down": 64,
@@ -1026,43 +1026,14 @@
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.572,
+        "corr": 0.5755,
         "corr_us_down": 0.1614,
-        "corr_us_up": 0.2461,
+        "corr_us_up": 0.2392,
         "n_us_down": 20,
-        "n_us_up": 23,
+        "n_us_up": 22,
         "quality": "estimated"
       },
-      "score": 0.572,
-      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
-    },
-    {
-      "id": "disc_tsm_000660",
-      "us": "TSM",
-      "kr": "000660",
-      "edge_type": "discovered_corr",
-      "weight": 0.893,
-      "quality": "estimated",
-      "tier": "B",
-      "corr_us_close_kr_open": {
-        "n": 249,
-        "corr": 0.5373,
-        "corr_us_down": 0.3899,
-        "corr_us_up": 0.4031,
-        "n_us_down": 66,
-        "n_us_up": 67,
-        "quality": "estimated"
-      },
-      "corr_us_close_kr_open30m": {
-        "n": 64,
-        "corr": 0.5426,
-        "corr_us_down": 0.2673,
-        "corr_us_up": 0.5509,
-        "n_us_down": 25,
-        "n_us_up": 18,
-        "quality": "estimated"
-      },
-      "score": 0.5426,
+      "score": 0.5755,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -1070,7 +1041,7 @@
       "us": "INTC",
       "kr": "005930",
       "edge_type": "discovered_corr",
-      "weight": 0.889,
+      "weight": 0.911,
       "quality": "estimated",
       "tier": "B",
       "corr_us_close_kr_open": {
@@ -1084,14 +1055,43 @@
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.5389,
-        "corr_us_down": 0.256,
-        "corr_us_up": 0.4957,
+        "corr": 0.5607,
+        "corr_us_down": 0.2559,
+        "corr_us_up": 0.5824,
         "n_us_down": 27,
-        "n_us_up": 23,
+        "n_us_up": 22,
         "quality": "estimated"
       },
-      "score": 0.5389,
+      "score": 0.5607,
+      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
+    },
+    {
+      "id": "disc_tsm_000660",
+      "us": "TSM",
+      "kr": "000660",
+      "edge_type": "discovered_corr",
+      "weight": 0.899,
+      "quality": "estimated",
+      "tier": "B",
+      "corr_us_close_kr_open": {
+        "n": 249,
+        "corr": 0.5376,
+        "corr_us_down": 0.3899,
+        "corr_us_up": 0.4031,
+        "n_us_down": 66,
+        "n_us_up": 67,
+        "quality": "estimated"
+      },
+      "corr_us_close_kr_open30m": {
+        "n": 64,
+        "corr": 0.5495,
+        "corr_us_down": 0.2473,
+        "corr_us_up": 0.5516,
+        "n_us_down": 25,
+        "n_us_up": 17,
+        "quality": "estimated"
+      },
+      "score": 0.5495,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -1099,7 +1099,7 @@
       "us": "ASML",
       "kr": "000660",
       "edge_type": "discovered_corr",
-      "weight": 0.878,
+      "weight": 0.891,
       "quality": "estimated",
       "tier": "B",
       "corr_us_close_kr_open": {
@@ -1113,14 +1113,43 @@
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.5257,
-        "corr_us_down": 0.3087,
-        "corr_us_up": 0.4959,
+        "corr": 0.5407,
+        "corr_us_down": 0.2723,
+        "corr_us_up": 0.5391,
         "n_us_down": 22,
-        "n_us_up": 18,
+        "n_us_up": 17,
         "quality": "estimated"
       },
-      "score": 0.5281,
+      "score": 0.5407,
+      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
+    },
+    {
+      "id": "disc_intc_kospi",
+      "us": "INTC",
+      "kr": "KOSPI",
+      "edge_type": "discovered_corr",
+      "weight": 0.876,
+      "quality": "estimated",
+      "tier": "B",
+      "corr_us_close_kr_open": {
+        "n": 249,
+        "corr": 0.482,
+        "corr_us_down": 0.1769,
+        "corr_us_up": 0.2721,
+        "n_us_down": 83,
+        "n_us_up": 90,
+        "quality": "estimated"
+      },
+      "corr_us_close_kr_open30m": {
+        "n": 64,
+        "corr": 0.5256,
+        "corr_us_down": 0.1515,
+        "corr_us_up": 0.5713,
+        "n_us_down": 27,
+        "n_us_up": 22,
+        "quality": "estimated"
+      },
+      "score": 0.5256,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -1133,20 +1162,20 @@
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.158,
+        "corr": 0.156,
         "corr_us_down": 0.1138,
-        "corr_us_up": 0.0319,
+        "corr_us_up": 0.048,
         "n_us_down": 57,
-        "n_us_up": 54,
+        "n_us_up": 55,
         "quality": "estimated"
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.3725,
+        "corr": 0.3677,
         "corr_us_down": 0.5247,
-        "corr_us_up": 0.2539,
+        "corr_us_up": 0.2716,
         "n_us_down": 18,
-        "n_us_up": 17,
+        "n_us_up": 18,
         "quality": "estimated"
       },
       "score": 0.5247,
@@ -1162,7 +1191,7 @@
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.5155,
+        "corr": 0.5154,
         "corr_us_down": 0.2156,
         "corr_us_up": 0.3422,
         "n_us_down": 83,
@@ -1171,14 +1200,14 @@
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.4608,
-        "corr_us_down": 0.0269,
-        "corr_us_up": 0.4439,
+        "corr": 0.4814,
+        "corr_us_down": 0.0251,
+        "corr_us_up": 0.5319,
         "n_us_down": 27,
-        "n_us_up": 23,
+        "n_us_up": 22,
         "quality": "estimated"
       },
-      "score": 0.5155,
+      "score": 0.5154,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -1186,12 +1215,12 @@
       "us": "NVDA",
       "kr": "005930",
       "edge_type": "discovered_corr",
-      "weight": 0.862,
+      "weight": 0.86,
       "quality": "estimated",
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.4192,
+        "corr": 0.4193,
         "corr_us_down": 0.2326,
         "corr_us_up": 0.1668,
         "n_us_down": 65,
@@ -1200,14 +1229,14 @@
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.5121,
-        "corr_us_down": 0.3418,
+        "corr": 0.5096,
+        "corr_us_down": 0.3457,
         "corr_us_up": 0.628,
-        "n_us_down": 23,
+        "n_us_down": 22,
         "n_us_up": 11,
         "quality": "estimated"
       },
-      "score": 0.5121,
+      "score": 0.5096,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -1215,12 +1244,12 @@
       "us": "NVDA",
       "kr": "KOSPI",
       "edge_type": "discovered_corr",
-      "weight": 0.851,
+      "weight": 0.85,
       "quality": "estimated",
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.3925,
+        "corr": 0.3926,
         "corr_us_down": 0.1153,
         "corr_us_up": 0.1427,
         "n_us_down": 65,
@@ -1229,43 +1258,14 @@
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.5006,
-        "corr_us_down": 0.3024,
+        "corr": 0.4996,
+        "corr_us_down": 0.3181,
         "corr_us_up": 0.715,
-        "n_us_down": 23,
+        "n_us_down": 22,
         "n_us_up": 11,
         "quality": "estimated"
       },
-      "score": 0.5006,
-      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
-    },
-    {
-      "id": "disc_intc_kospi",
-      "us": "INTC",
-      "kr": "KOSPI",
-      "edge_type": "discovered_corr",
-      "weight": 0.846,
-      "quality": "estimated",
-      "tier": "B",
-      "corr_us_close_kr_open": {
-        "n": 249,
-        "corr": 0.4823,
-        "corr_us_down": 0.1769,
-        "corr_us_up": 0.2721,
-        "n_us_down": 83,
-        "n_us_up": 90,
-        "quality": "estimated"
-      },
-      "corr_us_close_kr_open30m": {
-        "n": 64,
-        "corr": 0.4961,
-        "corr_us_down": 0.1517,
-        "corr_us_up": 0.4769,
-        "n_us_down": 27,
-        "n_us_up": 23,
-        "quality": "estimated"
-      },
-      "score": 0.4961,
+      "score": 0.4996,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -1278,23 +1278,52 @@
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.0797,
+        "corr": 0.0778,
         "corr_us_down": -0.1188,
-        "corr_us_up": 0.014,
+        "corr_us_up": 0.0285,
         "n_us_down": 57,
-        "n_us_up": 54,
+        "n_us_up": 55,
         "quality": "estimated"
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.3297,
+        "corr": 0.3214,
         "corr_us_down": 0.4715,
-        "corr_us_up": 0.3574,
+        "corr_us_up": 0.3926,
         "n_us_down": 18,
-        "n_us_up": 17,
+        "n_us_up": 18,
         "quality": "estimated"
       },
       "score": 0.4715,
+      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
+    },
+    {
+      "id": "disc_qcom_kospi",
+      "us": "QCOM",
+      "kr": "KOSPI",
+      "edge_type": "discovered_corr",
+      "weight": 0.803,
+      "quality": "estimated",
+      "tier": "B",
+      "corr_us_close_kr_open": {
+        "n": 249,
+        "corr": 0.3408,
+        "corr_us_down": 0.0427,
+        "corr_us_up": 0.1651,
+        "n_us_down": 71,
+        "n_us_up": 61,
+        "quality": "estimated"
+      },
+      "corr_us_close_kr_open30m": {
+        "n": 64,
+        "corr": 0.4534,
+        "corr_us_down": 0.2659,
+        "corr_us_up": 0.2684,
+        "n_us_down": 21,
+        "n_us_up": 19,
+        "quality": "estimated"
+      },
+      "score": 0.4534,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -1307,20 +1336,20 @@
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.0719,
+        "corr": 0.0705,
         "corr_us_down": -0.1269,
-        "corr_us_up": -0.0012,
+        "corr_us_up": 0.0124,
         "n_us_down": 57,
-        "n_us_up": 54,
+        "n_us_up": 55,
         "quality": "estimated"
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.2863,
+        "corr": 0.2595,
         "corr_us_down": 0.4519,
-        "corr_us_up": 0.255,
+        "corr_us_up": 0.2603,
         "n_us_down": 18,
-        "n_us_up": 17,
+        "n_us_up": 18,
         "quality": "estimated"
       },
       "score": 0.4519,
@@ -1331,12 +1360,12 @@
       "us": "NVDA",
       "kr": "000660",
       "edge_type": "discovered_corr",
-      "weight": 0.797,
+      "weight": 0.789,
       "quality": "estimated",
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.4211,
+        "corr": 0.4212,
         "corr_us_down": 0.2408,
         "corr_us_up": 0.1889,
         "n_us_down": 65,
@@ -1345,43 +1374,14 @@
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.4466,
-        "corr_us_down": 0.2249,
+        "corr": 0.4392,
+        "corr_us_down": 0.2188,
         "corr_us_up": 0.6672,
-        "n_us_down": 23,
+        "n_us_down": 22,
         "n_us_up": 11,
         "quality": "estimated"
       },
-      "score": 0.4466,
-      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
-    },
-    {
-      "id": "disc_qcom_kospi",
-      "us": "QCOM",
-      "kr": "KOSPI",
-      "edge_type": "discovered_corr",
-      "weight": 0.791,
-      "quality": "estimated",
-      "tier": "B",
-      "corr_us_close_kr_open": {
-        "n": 249,
-        "corr": 0.3418,
-        "corr_us_down": 0.0427,
-        "corr_us_up": 0.1651,
-        "n_us_down": 71,
-        "n_us_up": 61,
-        "quality": "estimated"
-      },
-      "corr_us_close_kr_open30m": {
-        "n": 64,
-        "corr": 0.441,
-        "corr_us_down": 0.2659,
-        "corr_us_up": 0.2728,
-        "n_us_down": 21,
-        "n_us_up": 20,
-        "quality": "estimated"
-      },
-      "score": 0.441,
+      "score": 0.4392,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -1389,12 +1389,12 @@
       "us": "QCOM",
       "kr": "005930",
       "edge_type": "discovered_corr",
-      "weight": 0.777,
+      "weight": 0.783,
       "quality": "estimated",
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.32,
+        "corr": 0.3194,
         "corr_us_down": 0.2012,
         "corr_us_up": 0.191,
         "n_us_down": 71,
@@ -1403,43 +1403,14 @@
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.4271,
+        "corr": 0.4335,
         "corr_us_down": 0.2374,
-        "corr_us_up": 0.1989,
+        "corr_us_up": 0.1897,
         "n_us_down": 21,
-        "n_us_up": 20,
+        "n_us_up": 19,
         "quality": "estimated"
       },
-      "score": 0.4271,
-      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
-    },
-    {
-      "id": "disc_qcom_000660",
-      "us": "QCOM",
-      "kr": "000660",
-      "edge_type": "discovered_corr",
-      "weight": 0.738,
-      "quality": "estimated",
-      "tier": "B",
-      "corr_us_close_kr_open": {
-        "n": 249,
-        "corr": 0.3256,
-        "corr_us_down": 0.1698,
-        "corr_us_up": 0.2447,
-        "n_us_down": 71,
-        "n_us_up": 61,
-        "quality": "estimated"
-      },
-      "corr_us_close_kr_open30m": {
-        "n": 64,
-        "corr": 0.3882,
-        "corr_us_down": 0.201,
-        "corr_us_up": 0.2118,
-        "n_us_down": 21,
-        "n_us_up": 20,
-        "quality": "estimated"
-      },
-      "score": 0.3882,
+      "score": 0.4335,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -1452,20 +1423,49 @@
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.2178,
+        "corr": 0.2112,
         "corr_us_down": 0.125,
-        "corr_us_up": 0.5097,
+        "corr_us_up": 0.4998,
         "n_us_down": 49,
-        "n_us_up": 47,
+        "n_us_up": 48,
         "quality": "estimated"
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.1486,
+        "corr": 0.1079,
         "corr_us_down": 0.3868,
-        "corr_us_up": -0.6646,
+        "corr_us_up": -0.6933,
         "n_us_down": 15,
-        "n_us_up": 11,
+        "n_us_up": 12,
+        "quality": "estimated"
+      },
+      "score": 0.3868,
+      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
+    },
+    {
+      "id": "disc_qcom_000660",
+      "us": "QCOM",
+      "kr": "000660",
+      "edge_type": "discovered_corr",
+      "weight": 0.737,
+      "quality": "estimated",
+      "tier": "B",
+      "corr_us_close_kr_open": {
+        "n": 249,
+        "corr": 0.325,
+        "corr_us_down": 0.1698,
+        "corr_us_up": 0.2447,
+        "n_us_down": 71,
+        "n_us_up": 61,
+        "quality": "estimated"
+      },
+      "corr_us_close_kr_open30m": {
+        "n": 64,
+        "corr": 0.3868,
+        "corr_us_down": 0.201,
+        "corr_us_up": 0.2032,
+        "n_us_down": 21,
+        "n_us_up": 19,
         "quality": "estimated"
       },
       "score": 0.3868,
@@ -1476,12 +1476,12 @@
       "us": "GOOGL",
       "kr": "KOSPI",
       "edge_type": "discovered_corr",
-      "weight": 0.729,
+      "weight": 0.732,
       "quality": "estimated",
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.2483,
+        "corr": 0.2496,
         "corr_us_down": 0.1001,
         "corr_us_up": 0.0457,
         "n_us_down": 44,
@@ -1490,14 +1490,14 @@
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.379,
-        "corr_us_down": 0.1448,
+        "corr": 0.3819,
+        "corr_us_down": 0.1434,
         "corr_us_up": 0.2722,
         "n_us_down": 15,
         "n_us_up": 10,
         "quality": "estimated"
       },
-      "score": 0.379,
+      "score": 0.3819,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -1505,12 +1505,12 @@
       "us": "GOOGL",
       "kr": "005930",
       "edge_type": "discovered_corr",
-      "weight": 0.711,
+      "weight": 0.715,
       "quality": "estimated",
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.2183,
+        "corr": 0.2198,
         "corr_us_down": 0.036,
         "corr_us_up": 0.0136,
         "n_us_down": 44,
@@ -1519,14 +1519,14 @@
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.3613,
-        "corr_us_down": 0.157,
+        "corr": 0.3647,
+        "corr_us_down": 0.1562,
         "corr_us_up": 0.0626,
         "n_us_down": 15,
         "n_us_up": 10,
         "quality": "estimated"
       },
-      "score": 0.3613,
+      "score": 0.3647,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -1534,28 +1534,28 @@
       "us": "AMZN",
       "kr": "KOSPI",
       "edge_type": "discovered_corr",
-      "weight": 0.711,
+      "weight": 0.706,
       "quality": "estimated",
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.2158,
+        "corr": 0.2128,
         "corr_us_down": 0.0436,
-        "corr_us_up": -0.2464,
+        "corr_us_up": -0.2289,
         "n_us_down": 52,
-        "n_us_up": 54,
+        "n_us_up": 55,
         "quality": "estimated"
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.3607,
-        "corr_us_down": 0.1344,
-        "corr_us_up": -0.2536,
+        "corr": 0.3558,
+        "corr_us_down": 0.1308,
+        "corr_us_up": -0.2127,
         "n_us_down": 15,
-        "n_us_up": 15,
+        "n_us_up": 16,
         "quality": "estimated"
       },
-      "score": 0.3607,
+      "score": 0.3558,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -1563,12 +1563,12 @@
       "us": "GOOGL",
       "kr": "000660",
       "edge_type": "discovered_corr",
-      "weight": 0.668,
+      "weight": 0.672,
       "quality": "estimated",
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.2176,
+        "corr": 0.2186,
         "corr_us_down": 0.0628,
         "corr_us_up": 0.062,
         "n_us_down": 44,
@@ -1577,14 +1577,14 @@
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.3184,
-        "corr_us_down": 0.2411,
+        "corr": 0.3217,
+        "corr_us_down": 0.2246,
         "corr_us_up": 0.1924,
         "n_us_down": 15,
         "n_us_up": 10,
         "quality": "estimated"
       },
-      "score": 0.3184,
+      "score": 0.3217,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     },
     {
@@ -1597,20 +1597,20 @@
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.2562,
+        "corr": 0.2491,
         "corr_us_down": 0.108,
-        "corr_us_up": 0.5428,
+        "corr_us_up": 0.5304,
         "n_us_down": 49,
-        "n_us_up": 47,
+        "n_us_up": 48,
         "quality": "estimated"
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.1942,
+        "corr": 0.1602,
         "corr_us_down": 0.3124,
-        "corr_us_up": -0.7355,
+        "corr_us_up": -0.7582,
         "n_us_down": 15,
-        "n_us_up": 11,
+        "n_us_up": 12,
         "quality": "estimated"
       },
       "score": 0.3124,
@@ -1626,20 +1626,20 @@
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.0897,
+        "corr": 0.0826,
         "corr_us_down": 0.0567,
-        "corr_us_up": -0.0314,
+        "corr_us_up": -0.0408,
         "n_us_down": 49,
-        "n_us_up": 47,
+        "n_us_up": 48,
         "quality": "estimated"
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.2387,
+        "corr": 0.218,
         "corr_us_down": 0.3027,
-        "corr_us_up": -0.5798,
+        "corr_us_up": -0.606,
         "n_us_down": 15,
-        "n_us_up": 11,
+        "n_us_up": 12,
         "quality": "estimated"
       },
       "score": 0.3027,
@@ -1650,57 +1650,28 @@
       "us": "AMZN",
       "kr": "005930",
       "edge_type": "discovered_corr",
-      "weight": 0.652,
+      "weight": 0.641,
       "quality": "estimated",
       "tier": "B",
       "corr_us_close_kr_open": {
         "n": 249,
-        "corr": 0.2488,
+        "corr": 0.2464,
         "corr_us_down": 0.0277,
-        "corr_us_up": -0.1062,
+        "corr_us_up": -0.0948,
         "n_us_down": 52,
-        "n_us_up": 54,
+        "n_us_up": 55,
         "quality": "estimated"
       },
       "corr_us_close_kr_open30m": {
         "n": 64,
-        "corr": 0.3023,
-        "corr_us_down": 0.2283,
-        "corr_us_up": -0.3367,
+        "corr": 0.2914,
+        "corr_us_down": 0.2263,
+        "corr_us_up": -0.2632,
         "n_us_down": 15,
-        "n_us_up": 15,
+        "n_us_up": 16,
         "quality": "estimated"
       },
-      "score": 0.3023,
-      "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
-    },
-    {
-      "id": "disc_amzn_000660",
-      "us": "AMZN",
-      "kr": "000660",
-      "edge_type": "discovered_corr",
-      "weight": 0.601,
-      "quality": "estimated",
-      "tier": "B",
-      "corr_us_close_kr_open": {
-        "n": 249,
-        "corr": 0.2395,
-        "corr_us_down": -0.0595,
-        "corr_us_up": -0.0349,
-        "n_us_down": 52,
-        "n_us_up": 54,
-        "quality": "estimated"
-      },
-      "corr_us_close_kr_open30m": {
-        "n": 64,
-        "corr": 0.251,
-        "corr_us_down": -0.0137,
-        "corr_us_up": -0.2586,
-        "n_us_down": 15,
-        "n_us_up": 15,
-        "quality": "estimated"
-      },
-      "score": 0.251,
+      "score": 0.2914,
       "note_ko": "통계 발견. Tier A 편입 전 리뷰 필요."
     }
   ],

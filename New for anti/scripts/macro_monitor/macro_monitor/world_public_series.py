@@ -556,6 +556,7 @@ def apply_country(country: dict[str, Any], cards: list[Card], patches: dict[str,
             krs.rename_indicator(country, c.rename_from, cid, {})
         if cid in patches and c.category:
             ups.ensure_card(country, cid, c.category, c.spec)
+    tabs = ups.sync_active_categories(country)
     by_id = {i["id"]: i for i in country["indicators"]}
     changed = [k for k, p in patches.items() if k in by_id and ups.apply_patch(by_id[k], p)]
     for k in changed:
@@ -566,7 +567,7 @@ def apply_country(country: dict[str, Any], cards: list[Card], patches: dict[str,
     units = krs.sync_chip_units(country, by_id, {k for k in patches if k in by_id})
     before = dict(country.get("data_status_summary") or {})
     ups.refresh_status_summary(country)
-    return {"changed": changed, "summary_changed": units or before != country["data_status_summary"]}
+    return {"changed": changed, "summary_changed": tabs or units or before != country["data_status_summary"]}
 
 
 def run_country(country: dict[str, Any], cards: list[Card], fetch: Fetch, *, retrieved_at: str,

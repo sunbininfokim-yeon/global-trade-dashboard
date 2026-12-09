@@ -325,6 +325,21 @@ def ensure_card(country: dict[str, Any], card_id: str, category: str, spec: Spec
     chips = country.setdefault("categories", {}).setdefault(category, [])
     if not any(c.get("id") == card_id for c in chips):
         chips.append({"id": card_id, "label_ko": spec.label_ko or card_id, "unit": spec.unit})
+    sync_active_categories(country)
+    return True
+
+
+CATEGORIES_ORDER = ("liquidity", "rates", "fx", "equity", "growth", "inflation")   # = engine.CATEGORIES_ORDER
+
+
+def sync_active_categories(country: dict[str, Any]) -> bool:
+    """The tab bar reads active_categories: a tab holding cards must be in it, or its cards never show (the six
+    European countries were built card by card and kept only 'rates'). Returns True when it changed."""
+    cats = country.get("categories") or {}
+    want = [c for c in CATEGORIES_ORDER if cats.get(c)] + [c for c in cats if c not in CATEGORIES_ORDER and cats[c]]
+    if country.get("active_categories") == want:
+        return False
+    country["active_categories"] = want
     return True
 
 

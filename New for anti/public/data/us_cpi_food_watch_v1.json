@@ -24,12 +24,12 @@
         "source_url": "https://www.bls.gov/news.release/cpi.t02.htm"
       },
       "observation": {
-        "reference_date": "2026-12-07",
-        "prior_reference_date": "2026-12-04",
-        "cents_per_dozen": 108.39,
-        "prior_cents_per_dozen": 122.69,
-        "change_cents": -14.3,
-        "change_pct": -11.6554
+        "reference_date": "2026-12-08",
+        "prior_reference_date": "2026-12-07",
+        "cents_per_dozen": 101.64,
+        "prior_cents_per_dozen": 108.39,
+        "change_cents": -6.75,
+        "change_pct": -6.2275
       }
     }
   ],
@@ -79,23 +79,8 @@
           "estimated_weight_pct": 0.248,
           "basis": "dashboard_estimate_not_official_table_6"
         },
-        "status": "observed",
-        "observation": {
-          "reference_date": "2026-11-28",
-          "published_on": "2026-12-02",
-          "prior_reference_date": "2026-11-21",
-          "price": 1.6489,
-          "prior_price": 1.6956,
-          "change_pct": -2.7542,
-          "comparison": "prior_reporting_week_not_retail_cpi"
-        },
-        "alert": {
-          "id": "usda_weekly:cheese:2026-11-28",
-          "target_reference_period": "2026-11",
-          "direction": "down",
-          "expires_on_us_eastern": "2026-12-08",
-          "interpretation": "wholesale_watch_not_cpi_forecast"
-        }
+        "status": "unavailable",
+        "diagnostic": "ValueError"
       },
       {
         "id": "chicken",
@@ -185,17 +170,8 @@
           "estimated_weight_pct": 0.061,
           "basis": "dashboard_estimate_not_official_table_6"
         },
-        "status": "observed",
-        "observation": {
-          "reference_date": "2026-11-28",
-          "published_on": "2026-12-02",
-          "prior_reference_date": "2026-11-21",
-          "price": 1.3229,
-          "prior_price": 1.3297,
-          "change_pct": -0.5114,
-          "comparison": "prior_reporting_week_not_retail_cpi"
-        },
-        "alert": null
+        "status": "unavailable",
+        "diagnostic": "ValueError"
       }
     ],
     "retail_produce": {

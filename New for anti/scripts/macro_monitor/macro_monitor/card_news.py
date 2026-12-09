@@ -482,6 +482,202 @@ SOURCE_KO = {"fed": "연준", "fed_speech": "연준 연설", "fed_testimony": "�
              "boe_news": "영란은행", "boe_pub": "영란은행", "boe_speech": "영란은행 연설", "boe_stats": "영란은행 통계",
              "ons": "영국 통계청", "hmt": "영국 재무부", "boj": "일본은행", "mof_jp": "일본 재무성", "nbs": "중국 국가통계국", "rbi_press": "인도 중앙은행(RBI)", "rbi_notif": "인도 중앙은행(RBI)"}
 
+
+# ---- Europe: France, Germany, Italy, Spain (euro area), Sweden, Poland, Switzerland -----------------------------
+# The euro four share the ECB and Eurostat (euro-indicator releases cover every member); each adds what its own
+# central bank and statistics office publish as a feed. Banque de France, INSEE, Destatis and NBP have no usable
+# feed (none found, or refused to automated readers): linked, never fetched.
+_EST = "https://ec.europa.eu/eurostat/en/search?p_p_id=estatsearchportlet_WAR_estatsearchportlet&p_p_lifecycle=2&p_p_state=maximized&p_p_mode=view&p_p_resource_id=atom&_estatsearchportlet_WAR_estatsearchportlet_collection=CAT_PREREL"
+FEEDS.update({
+    "ecb": "https://www.ecb.europa.eu/rss/press.html",                 # press releases, speeches, press conferences
+    "ecb_stat": "https://www.ecb.europa.eu/rss/statpress.html",
+    "estat": _EST,                                                      # euro indicators, ~1 week of releases
+    "buba_auct": "https://www.bundesbank.de/service/rss/en/633306/feed.rss",   # Federal securities auctions
+    "bdi": "http://www.bancaditalia.it/util/index.rss.html?lingua=en",
+    "istat": "https://www.istat.it/en/feed/",
+    "bde": "https://www.bde.es/wbe/en/inicio/rss/rss-noticias/",
+    "bde_stat": "https://www.bde.es/wbe/en/inicio/rss/rss-estadisticas/",
+    "riks": "https://www.riksbank.se/en-gb/rss/press-releases/",
+    "riks_speech": "https://www.riksbank.se/en-gb/rss/speeches/",
+    "scb": "https://www.scb.se/feed/statistiknyheter",                 # Swedish titles
+    "gus": "https://stat.gov.pl/rss/en/3/3.xml",
+    "snb": "https://www.snb.ch/public/rss/en/pressrel",
+    "snb_mopo": "https://www.snb.ch/public/rss/en/mopo",
+    "snb_data": "https://www.snb.ch/public/rss/en/news",
+})
+SOURCE_KO.update({"ecb": "ECB", "ecb_stat": "ECB 통계", "estat": "Eurostat", "buba_auct": "분데스방크 국채 입찰",
+                  "bdi": "이탈리아 중앙은행", "istat": "이탈리아 통계청", "bde": "스페인 중앙은행", "bde_stat": "스페인 중앙은행 통계",
+                  "riks": "릭스방크", "riks_speech": "릭스방크 연설", "scb": "스웨덴 통계청", "gus": "폴란드 통계청",
+                  "snb": "스위스 중앙은행", "snb_mopo": "스위스 중앙은행", "snb_data": "스위스 중앙은행 통계"})
+SOURCE_CAP.update({"ECB": 3, "릭스방크 연설": 2})
+NOISE.update({"bdi": re.compile(r"reference rates|homage|libri|Toniolo|conference|seminar|workshop|exhibition", re.I),
+              "buba_auct": re.compile(r"ESM|Treasury discount|Bills", re.I),
+              # the Governing Council's non-rate decisions (supervision, banknotes, governance): not policy
+              "ecb": re.compile(r"in addition to decisions setting interest rates", re.I)})
+LINKS.update({
+    "ecb_mopo": ("ECB 통화정책 결정 — 최신", "https://www.ecb.europa.eu/press/govcdec/mopo/html/index.en.html"),
+    "euro_ind": ("Eurostat 유로 지표 발표", "https://ec.europa.eu/eurostat/web/euro-indicators"),
+    "bdf": ("프랑스 중앙은행(Banque de France)", "https://www.banque-france.fr/en"),
+    "insee": ("프랑스 통계청(INSEE) 주요 지표", "https://www.insee.fr/en/accueil"),
+    "destatis": ("독일 연방통계청(Destatis) 보도자료", "https://www.destatis.de/EN/Press/_node.html"),
+    "ine_es": ("스페인 통계청(INE) 보도자료", "https://www.ine.es/en/prensa/prensa_en.htm"),
+    "nbp": ("폴란드 중앙은행(NBP) 통화정책위원회 결정", "https://nbp.pl/en/monetary-policy/mpc-decisions/"),
+    "snb_mopo_page": ("스위스 중앙은행 통화정책 결정", "https://www.snb.ch/en/the-snb/mandates-goals/monetary-policy/decisions"),
+    "ecb_fx": ("ECB 유로 기준환율 — 최신", "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html"),
+    "it_auctions": ("이탈리아 재무부 국채(BTP) 입찰 결과", "https://www.dt.mef.gov.it/en/debito_pubblico/emissioni_titoli_di_stato_interni/risultati_aste/"),
+    "bdi_stats": ("이탈리아 중앙은행 통계", "https://www.bancaditalia.it/statistiche/index.html?com.dotmarketing.htmlpage.language=1"),
+    "bdi_housing": ("이탈리아 중앙은행 주택시장 설문", "https://www.bancaditalia.it/pubblicazioni/sondaggio-abitazioni/index.html?com.dotmarketing.htmlpage.language=1"),
+    "istat_house": ("이탈리아 통계청 주택가격", "https://www.istat.it/en/archivio/house+prices"),
+    "borsa_mib": ("보르사 이탈리아나 FTSE MIB", "https://www.borsaitaliana.it/borsa/indici/indici-in-continua/dettaglio.html?indexCode=FTSEMIB&lang=en"),
+    "pl_debt": ("폴란드 재무부 국가부채·국채", "https://www.gov.pl/web/finance/public-debt"),
+    "nbp_rates": ("폴란드 중앙은행(NBP) 환율 고시", "https://nbp.pl/en/statistic-and-financial-reporting/rates/"),
+})
+
+_ECB_MP = "ecb:[Mm]onetary policy|press conference|[Ii]nterest rates|[Ii]nflation|[Ee]conomic [Bb]ulletin|[Oo]utlook"
+_ECB_ACCT = "ecb_stat:^Meeting of \\d"     # the account of the last Governing Council meeting, ~4 weeks after it
+_ECB_MONEY = "ecb_stat:Monetary developments|bank interest rate|[Ll]ending"
+_ECB_BOP = "ecb_stat:[Bb]alance of payments|[Cc]urrent account"
+_EST = {"gdp": "estat:GDP", "unemp": "estat:[Uu]nemployment", "ip": "estat:[Ii]ndustrial production",
+        "hicp": "estat:[Ii]nflation|HICP|[Aa]nnual inflation", "house": "estat:[Hh]ouse prices",
+        "debt": "estat:[Gg]overnment (debt|deficit)|[Dd]eficit", "trade": "estat:[Tt]rade|[Cc]urrent account",
+        "esi": "estat:[Ss]entiment|[Cc]onfidence|[Rr]etail"}
+_EU_NEED = {
+    "rate": r"rate|ECB|central bank|금리|중앙은행", "bond": r"bond|yield|spread|국채|금리|스프레드",
+    "fx": r"euro|currency|exchange|krona|zloty|franc|환율|유로|크로나|즐로티|프랑", "equity": r"stock|shares|index|market|증시|주가|지수",
+    "gdp": r"GDP|growth|economy|recession|성장|경제|침체", "unemp": r"unemploy|jobless|labour|labor|employment|실업|고용",
+    "ip": r"industr|factory|manufactur|output|산업|제조업|생산", "esi": r"sentiment|confidence|survey|PMI|심리|신뢰|체감",
+    "house": r"house|home|property|housing|real estate|주택|부동산|집값", "cpi": r"inflation|CPI|HICP|price|물가",
+    "debt": _SOV, "rating": r"rating|Moody|Fitch|S&P|신용등급", "credit": r"loan|lending|credit|mortgage|대출|신용",
+    "ca": r"current account|trade|export|surplus|deficit|경상수지|무역|수출", "t2": r"TARGET|Target2|balance|잔액",
+}
+# card -> (topic, (en subject, ko subject), sources that every country of that kind gets)
+_EURO_CARDS = {
+    "deposit_facility": ("rate", ("ECB interest rate decision", "ECB 금리"), (_ECB_MP, _ECB_ACCT, "link:ecb_mopo")),
+    "target2_balance": ("t2", ("TARGET2 balance", "TARGET2 잔액"), (_ECB_MP, _ECB_ACCT)),
+    "hh_loans_yoy": ("credit", ("household lending mortgages", "가계대출"), (_ECB_MONEY,)),
+    "eurusd": ("fx", ("euro dollar exchange rate", "유로 달러 환율"), (_ECB_MP, "link:ecb_fx")),
+    "bond_10y": ("bond", ("10-year bond yield", "국채 10년 금리"), (_ECB_MP, _ECB_ACCT)),
+    "spread_vs_bund": ("bond", ("bond spread Bund", "독일 국채 금리차"), (_ECB_MP, _ECB_ACCT)),
+    "sovereign_debt": ("debt", ("public debt deficit budget", "국가부채 재정적자"), (_EST["debt"],)),
+    "sovereign_ratings": ("rating", ("sovereign credit rating", "국가신용등급"), ()),
+    "current_account": ("ca", ("current account trade balance", "경상수지 무역"), (_ECB_BOP, _EST["trade"])),
+    "gdp_qoq": ("gdp", ("GDP growth economy", "GDP 성장률"), (_EST["gdp"],)),
+    "gdp_yoy": ("gdp", ("GDP growth economy", "GDP 성장률"), (_EST["gdp"],)),
+    "unemployment": ("unemp", ("unemployment rate", "실업률"), (_EST["unemp"],)),
+    "ip_yoy": ("ip", ("industrial production", "산업생산"), (_EST["ip"],)),
+    "esi": ("esi", ("economic sentiment business confidence", "경기 심리"), (_EST["esi"],)),
+    "house_price_yoy": ("house", ("house prices", "집값 주택가격"), (_EST["house"],)),
+    "hicp_yoy": ("cpi", ("inflation", "물가 인플레이션"), (_EST["hicp"], _ECB_MP)),
+    "core_hicp_yoy": ("cpi", ("core inflation", "근원 물가"), (_EST["hicp"],)),
+}
+_EU_COUNTRY = {   # iso: (en name, ko name, headline mark, extra sources by card ("*" = every card), equity card, en index)
+    "FRA": ("France", "프랑스", r"France|French|Paris|CAC|OAT|Banque de France|프랑스|佛|파리",
+            {"*": ("link:insee",), "deposit_facility": ("link:bdf",), "bond_10y": ("link:bdf",)}, "cac40", "CAC 40"),
+    "DEU": ("Germany", "독일", r"German|Germany|Berlin|Bundesbank|\bBunds?\b|DAX|독일|獨|베를린|분데스",
+            {"*": ("link:destatis",), "bond_10y": ("buba_auct:Federal (bonds|notes)|Bund",)}, "dax40", "DAX"),
+    "ITA": ("Italy", "이탈리아", r"Ital|Rome|Banca d'Italia|BTP|FTSE MIB|Meloni|이탈리아|伊|로마",
+            {"*": (), "deposit_facility": ("bdi:[Ee]conomic [Bb]ulletin|[Ss]peech|[Gg]overnor",),
+             "sovereign_debt": ("bdi:[Pp]ublic finance|[Dd]ebt",), "hh_loans_yoy": ("bdi:[Bb]anks and money|[Ll]oans|[Cc]redit",),
+             "gdp_qoq": ("istat:GDP|[Qq]uarterly national",), "gdp_yoy": ("istat:GDP|[Qq]uarterly national",),
+             "unemployment": ("istat:[Ee]mploy|[Uu]nemploy",), "ip_yoy": ("istat:[Ii]ndustrial production",),
+             "esi": ("istat:[Cc]onfidence|[Rr]etail trade",), "hicp_yoy": ("istat:[Cc]onsumer prices|[Ii]nflation",),
+             "core_hicp_yoy": ("istat:[Cc]onsumer prices|[Ii]nflation",),
+             "current_account": ("istat:[Ff]oreign trade|[Ee]xtra",),
+             "bond_10y": ("link:it_auctions",), "spread_vs_bund": ("link:it_auctions",),
+             "target2_balance": ("link:bdi_stats",), "house_price_yoy": ("istat:[Hh]ouse prices", "link:istat_house", "link:bdi_housing"),
+             "_eq": ("link:borsa_mib",)}, "ftse_mib", "FTSE MIB"),
+    "ESP": ("Spain", "스페인", r"Spain|Spanish|Madrid|Banco de España|IBEX|Sánchez|스페인|西|마드리드",
+            {"*": ("link:ine_es",), "deposit_facility": ("bde:[Ee]conomic [Bb]ulletin|[Pp]rojections|[Gg]overnor|[Ff]inancial [Ss]tability",),
+             "hh_loans_yoy": ("bde_stat:[Ll]oan|[Cc]redit|[Ii]nterest rate",), "sovereign_debt": ("bde_stat:[Dd]ebt|[Pp]ublic",),
+             "house_price_yoy": ("bde_stat:[Hh]ous|[Rr]eal estate",)}, "ibex35", "IBEX 35"),
+}
+_NONEURO = {   # Sweden and Poland: own central bank and currency; Eurostat still harmonises their HICP, jobs and output
+    "SWE": ("Sweden", "스웨덴", r"Swed|Stockholm|Riksbank|krona|kronor|OMX|스웨덴|瑞典|스톡홀름|릭스방크|크로나",
+            "riksbank_rate", ("riks:[Pp]olicy rate|[Mm]inutes|[Mm]onetary [Pp]olicy", "riks_speech:[Ii]nflation|[Mm]onetary|[Ee]conom|[Pp]olicy"),
+            ("usdsek", "eursek"), "omxs30", "OMX Stockholm 30",
+            {"gdp_qoq": "scb:BNP", "gdp_yoy": "scb:BNP", "unemployment": "scb:[Aa]rbetslös|[Ss]ysselsätt|AKU",
+             "ip_yoy": "scb:[Ii]ndustri|[Pp]roduktion", "hicp_yoy": "scb:KPI|[Ii]nflation", "core_hicp_yoy": "scb:KPI|[Ii]nflation",
+             "house_price_yoy": "scb:[Bb]ostad|[Ff]astighetspris", "current_account": "scb:[Bb]ytesbalans|[Hh]andel|[Ee]xport",
+             "household_credit_gdp": "riks:[Ff]inancial [Ss]tability|[Hh]ousehold", "private_credit_gdp": "riks:[Ff]inancial [Ss]tability"}),
+    "POL": ("Poland", "폴란드", r"Poland|Polish|Warsaw|\bNBP\b|zloty|złoty|WIG|폴란드|波蘭|바르샤바|즐로티",
+            "nbp_ref_rate", ("link:nbp",), ("usdpln", "eurpln"), "msci_poland", "Poland WIG",
+            {"gdp_qoq": "gus:[Gg]ross domestic product|GDP", "gdp_yoy": "gus:[Gg]ross domestic product|GDP",
+             "unemployment": "gus:[Uu]nemploy|[Ee]mploy|[Ll]abour", "ip_yoy": "gus:[Ii]ndustr|[Pp]roduction",
+             "hicp_yoy": "gus:[Cc]onsumer price|[Pp]rice indices", "core_hicp_yoy": "gus:[Cc]onsumer price",
+             "house_price_yoy": "gus:[Dd]welling|[Hh]ous", "esi": "gus:[Bb]usiness tendency|[Cc]onsumer tendency",
+             "bond_10y": "link:pl_debt", "spread_vs_bund": "link:pl_debt", "sovereign_debt": ("link:pl_debt",),
+             "household_credit_gdp": "link:nbp", "private_credit_gdp": "link:nbp", "_fx": "link:nbp_rates"}),
+}
+EU_MARKS: dict[str, re.Pattern] = {}
+EU_CARDS: dict[str, dict] = {}
+
+
+def _as_tuple(x) -> tuple:
+    return () if x is None else (x,) if isinstance(x, str) else tuple(x)
+
+
+def _entry(topic: str, en: str, ko: str, name_en: str, name_ko: str, srcs: tuple) -> tuple:
+    return (tuple(dict.fromkeys(srcs)), f"{name_en} {en}", f"{name_ko} {ko}", _EU_NEED[topic])
+
+
+for _iso, (_en, _ko, _mark, _extra, _eq, _idx) in _EU_COUNTRY.items():
+    EU_MARKS[_iso] = re.compile(_mark, re.I)
+    _m = {c: _entry(t, q[0], q[1], _en, _ko, base + _extra.get(c, ()) + _extra["*"]) for c, (t, q, base) in _EURO_CARDS.items()}
+    _m[_eq] = _entry("equity", "stocks", "증시", _en, _ko, _extra.get("_eq", ()))
+    _m[_eq] = (_m[_eq][0], f"{_idx} stocks", f"{_ko} 증시", _m[_eq][3])
+    EU_CARDS[_iso] = _m
+
+for _iso, (_en, _ko, _mark, _rate, _cb, _fx, _eq, _idx, _stat) in _NONEURO.items():
+    EU_MARKS[_iso] = re.compile(_mark, re.I)
+    _m = {}
+    for c, (t, q, base) in _EURO_CARDS.items():
+        if c in ("deposit_facility", "target2_balance", "hh_loans_yoy", "eurusd"):
+            continue
+        estat = tuple(s for s in base if s.startswith("estat:"))
+        _m[c] = _entry(t, q[0], q[1], _en, _ko, estat + _as_tuple(_stat.get(c)))
+    _m[_rate] = _entry("rate", "central bank interest rate decision", "기준금리", _en, _ko, _cb)
+    for c in ("household_credit_gdp", "private_credit_gdp"):
+        _m[c] = _entry("credit", "household debt lending", "가계부채 대출", _en, _ko, _as_tuple(_stat.get(c)))
+    for c in _fx:
+        _m[c] = _entry("fx", "currency exchange rate", "환율", _en, _ko, _cb[:1] + _as_tuple(_stat.get("_fx")))
+    _m[_eq] = (_m["gdp_qoq"][0][:0], f"{_idx} stocks", f"{_ko} 증시", _EU_NEED["equity"])
+    EU_CARDS[_iso] = _m
+
+_SNB = ("snb_mopo:[Mm]onetary policy assessment|[Qq]uarterly [Bb]ulletin", "snb:[Mm]onetary|[Ii]nterest|[Pp]olicy rate", "link:snb_mopo_page")
+_SNB_BS = "snb_data:[Bb]alance sheet|[Mm]onetary policy data|[Ss]ight deposits|[Ff]oreign currency"
+_CH = ("Switzerland Swiss", "스위스")
+EU_MARKS["CHE"] = re.compile(r"Swiss|Switzerland|\bSNB\b|franc|Zurich|Bern|SMI|UBS|스위스|瑞士|프랑|취리히", re.I)
+EU_CARDS["CHE"] = {
+    "snb_policy_rate": (_SNB, "Swiss National Bank interest rate decision", "스위스 중앙은행 금리", _EU_NEED["rate"]),
+    "fx_intervention": (_SNB + (_SNB_BS,), "Swiss National Bank franc intervention", "스위스 프랑 개입", r"interven|franc|currency|SNB|개입|프랑"),
+    "sight_deposits": ((_SNB_BS,), "Swiss National Bank sight deposits", "스위스 중앙은행 요구불예금", r"sight deposit|SNB|franc|interven|예금|개입"),
+    "snb_total_assets": ((_SNB_BS, "snb:[Rr]esults|[Aa]nnual"), "Swiss National Bank balance sheet profit", "스위스 중앙은행 대차대조표", r"balance sheet|profit|loss|reserves|SNB|대차대조표|손실|이익"),
+    "snb_fx_reserves": ((_SNB_BS,), "Swiss National Bank foreign currency reserves", "스위스 외환보유액", r"reserve|foreign currency|SNB|외환보유액"),
+    "m3_yoy": ((_SNB_BS,), "Swiss money supply", "스위스 통화량", r"money|M3|credit|통화|대출"),
+    "m3_vs_2019": ((_SNB_BS,), "Swiss money supply", "스위스 통화량", r"money|M3|credit|통화|대출"),
+    "bond_10y": (("snb:[Cc]onfederation bonds",), "Swiss Confederation bond yield", "스위스 국채 금리", _EU_NEED["bond"]),
+    "ch_bund_10y_spread": (("snb:[Cc]onfederation bonds",), "Swiss bond yield Bund spread", "스위스 독일 국채 금리차", _EU_NEED["bond"]),
+    "eurchf": (_SNB[:1], "Swiss franc euro", "스위스 프랑 유로 환율", _EU_NEED["fx"]),
+    "usdchf": (_SNB[:1], "Swiss franc dollar", "스위스 프랑 달러 환율", _EU_NEED["fx"]),
+    "chf_reer": (_SNB[:1], "Swiss franc strength", "스위스 프랑 강세", _EU_NEED["fx"]),
+    "smi": ((), "Swiss stocks SMI", "스위스 증시", _EU_NEED["equity"]),
+    "swiss_banks": ((), "Swiss banks UBS", "스위스 은행 UBS", r"bank|UBS|capital|은행|자본"),
+    "gdp_yoy": (("snb:[Bb]usiness cycle",), "Swiss economy GDP", "스위스 GDP 성장률", _EU_NEED["gdp"]),
+    "gdp_qoq": (("snb:[Bb]usiness cycle",), "Swiss economy GDP", "스위스 GDP 성장률", _EU_NEED["gdp"]),
+    "gdp": ((), "Swiss economy GDP", "스위스 경제", _EU_NEED["gdp"]),
+    "cpi_yoy": (_SNB[:1], "Swiss inflation", "스위스 물가", _EU_NEED["cpi"]),
+    "kof_barometer": ((), "KOF economic barometer Switzerland", "스위스 경기 KOF", r"KOF|barometer|economy|경기"),
+    "procure_pmi": ((), "Swiss manufacturing PMI", "스위스 제조업 PMI", r"PMI|manufactur|industr|제조업"),
+    "current_account": ((), "Swiss current account trade", "스위스 경상수지 무역", _EU_NEED["ca"]),
+    "us_fx_watch": (("link:ust_fx",), "Treasury currency report Switzerland", "미 재무부 환율보고서 스위스", r"currency|monitoring|manipulat|환율|관찰"),
+    "sovereign_cds_5y": ((), "Swiss credit risk", "스위스 국가 위험", r"CDS|credit|risk|위험"),
+    "sovereign_ratings": ((), "Switzerland credit rating", "스위스 신용등급", _EU_NEED["rating"]),
+    "sovereign_debt": ((), "Swiss federal debt budget", "스위스 재정 부채", _SOV),
+    "sovereign_interest": ((), "Swiss federal debt interest", "스위스 국채 이자", _SOV),
+    "electricity_generation": ((), "Swiss electricity power", "스위스 전력", r"electric|power|energy|전력|발전"),
+}
+
+
 # Subjects every country has: the headline must also say it is about the US.
 GENERIC = {"cpi_yoy", "core_cpi_yoy", "gdp", "gdpnow", "pce_yoy", "core_pce_yoy", "nfp", "unemployment",
            "m2_vs_2019", "m2_yoy", "bond_3m", "bond_2y", "bond_10y", "spread_10y3m", "spread_10y2y", "sovereign_debt",
@@ -533,7 +729,11 @@ def parse_rss(xml: str, source: str) -> list[dict[str, Any]]:
         if source == "google" and title.endswith(f" - {src}"):
             title = title[: -len(src) - 3].strip()
         name = re.search(r'name="([^"]*)"', attrs)
-        out.append({"title": title, "url": link, "source": src, "published_at": _date(_field(body, "pubDate")),
+        day = _date(_field(body, "pubDate")) or _date(_field(body, "dc:date"))
+        lead = re.match(r"(\d{4}-\d{2}-\d{2}) - (.+)", title, re.S)   # SNB: no pubDate, the day leads the title
+        if lead:
+            day, title = day or lead.group(1), lead.group(2).strip()
+        out.append({"title": title, "url": link, "source": src, "published_at": day,
                     "name": name.group(1) if name else None})
     return out
 
@@ -616,6 +816,7 @@ def press_for(card: str, google: Callable[[str, str], list[dict[str, Any]]], tod
         for x in sorted(google(lang, q), key=lambda x: x.get("published_at") or "", reverse=True):
             k = _norm(x["title"])
             if (k in seen or kept >= KEEP_PRESS // 2 + 1 or not rx.search(x["title"]) or EXCLUDE.search(x["title"])
+                    or EXCLUDE.search(x.get("source") or "")
                     or (mark is None and card in GENERIC and not US_MARK.search(x["title"]))
                     or (test is not None and not test(card, lang, x["title"]))
                     or (isinstance(mark, re.Pattern) and not mark.search(x["title"])) or (x.get("published_at") or "") < cutoff):
