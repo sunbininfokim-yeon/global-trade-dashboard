@@ -3294,7 +3294,7 @@ async function handleSecHolders(request, env) {
     if (!/^[A-Z0-9.\-]{1,10}$/.test(t)) {
         return new Response(JSON.stringify({ error: 'ticker required' }), { status: 400, headers: JSON_HEADERS });
     }
-    return kvCachedJson(env, `sec:holders:v2:${t}`, 86400, async () => {
+    return kvCachedJson(env, `sec:holders:v3:${t}`, 86400, async () => {
         const row = (await secIndex(env)).find((r) => String(r[0]).toUpperCase() === t || String(r[0]).toUpperCase() === t.replace('.', '-'));
         if (!row) return { ok: false, status: 404, statusText: 'not an SEC filer' };
         const cik = Number(row[2]);
@@ -3338,7 +3338,7 @@ async function handleSecHolders(request, env) {
             if (p.ok) {
                 const text = (await p.text()).replace(/<[^>]+>/g, ' ').replace(/&#160;|&nbsp;/g, ' ').replace(/\s+/g, ' ');
                 votes = {};
-                const re = /Class ([A-C])\b[^.;]{0,120}?(?:\b(one|two|three|five|ten|twenty|fifty|hundred|\d+) votes? (?:per|for each) share|\b(?:non-?voting|no voting rights|not entitled to vote|no votes?)\b)/gi;
+                const re = /Class ([A-C])\b[^.;]{0,120}?(?:\b(one|two|three|five|ten|twenty|fifty|hundred|\d+)(?: \(\d+\))? votes?\b|\b(?:non-?voting|no voting rights|not entitled to vote|no votes?)\b)/gi;
                 let m;
                 while ((m = re.exec(text))) {
                     const c = m[1].toUpperCase();
