@@ -46,6 +46,12 @@ jobs:
           KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
         run: python -m korea.kosis_rice || echo "::warning::KOSIS refresh failed; keeping the committed extract"
 
+      - name: Refresh KOSIS county rice yields (top 5 시군 per region)
+        working-directory: "New for anti/scripts/yield_model"
+        env:
+          KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
+        run: python -m korea.counties fetch || echo "::warning::KOSIS county refresh failed; keeping the committed extract"
+
       - name: Tests
         working-directory: "New for anti/scripts/yield_model"
         run: python -m pytest -q korea
@@ -55,6 +61,7 @@ jobs:
         run: |
           python -m korea.collect
           python -m korea.train
+          python -m korea.counties
 
       - name: Run forecast
         working-directory: "New for anti/scripts/yield_model"
