@@ -523,9 +523,18 @@ LINKS.update({
     "ine_es": ("스페인 통계청(INE) 보도자료", "https://www.ine.es/en/prensa/prensa_en.htm"),
     "nbp": ("폴란드 중앙은행(NBP) 통화정책위원회 결정", "https://nbp.pl/en/monetary-policy/mpc-decisions/"),
     "snb_mopo_page": ("스위스 중앙은행 통화정책 결정", "https://www.snb.ch/en/the-snb/mandates-goals/monetary-policy/decisions"),
+    "ecb_fx": ("ECB 유로 기준환율 — 최신", "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html"),
+    "it_auctions": ("이탈리아 재무부 국채(BTP) 입찰 결과", "https://www.dt.mef.gov.it/en/debito_pubblico/emissioni_titoli_di_stato_interni/risultati_aste/"),
+    "bdi_stats": ("이탈리아 중앙은행 통계", "https://www.bancaditalia.it/statistiche/index.html?com.dotmarketing.htmlpage.language=1"),
+    "bdi_housing": ("이탈리아 중앙은행 주택시장 설문", "https://www.bancaditalia.it/pubblicazioni/sondaggio-abitazioni/index.html?com.dotmarketing.htmlpage.language=1"),
+    "istat_house": ("이탈리아 통계청 주택가격", "https://www.istat.it/en/archivio/house+prices"),
+    "borsa_mib": ("보르사 이탈리아나 FTSE MIB", "https://www.borsaitaliana.it/borsa/indici/indici-in-continua/dettaglio.html?indexCode=FTSEMIB&lang=en"),
+    "pl_debt": ("폴란드 재무부 국가부채·국채", "https://www.gov.pl/web/finance/public-debt"),
+    "nbp_rates": ("폴란드 중앙은행(NBP) 환율 고시", "https://nbp.pl/en/statistic-and-financial-reporting/rates/"),
 })
 
 _ECB_MP = "ecb:[Mm]onetary policy|press conference|[Ii]nterest rates|[Ii]nflation|[Ee]conomic [Bb]ulletin|[Oo]utlook"
+_ECB_ACCT = "ecb_stat:^Meeting of \\d"     # the account of the last Governing Council meeting, ~4 weeks after it
 _ECB_MONEY = "ecb_stat:Monetary developments|bank interest rate|[Ll]ending"
 _ECB_BOP = "ecb_stat:[Bb]alance of payments|[Cc]urrent account"
 _EST = {"gdp": "estat:GDP", "unemp": "estat:[Uu]nemployment", "ip": "estat:[Ii]ndustrial production",
@@ -543,12 +552,12 @@ _EU_NEED = {
 }
 # card -> (topic, (en subject, ko subject), sources that every country of that kind gets)
 _EURO_CARDS = {
-    "deposit_facility": ("rate", ("ECB interest rate decision", "ECB 금리"), (_ECB_MP, "link:ecb_mopo")),
-    "target2_balance": ("t2", ("TARGET2 balance", "TARGET2 잔액"), (_ECB_MP,)),
+    "deposit_facility": ("rate", ("ECB interest rate decision", "ECB 금리"), (_ECB_MP, _ECB_ACCT, "link:ecb_mopo")),
+    "target2_balance": ("t2", ("TARGET2 balance", "TARGET2 잔액"), (_ECB_MP, _ECB_ACCT)),
     "hh_loans_yoy": ("credit", ("household lending mortgages", "가계대출"), (_ECB_MONEY,)),
-    "eurusd": ("fx", ("euro dollar exchange rate", "유로 달러 환율"), (_ECB_MP,)),
-    "bond_10y": ("bond", ("10-year bond yield", "국채 10년 금리"), (_ECB_MP,)),
-    "spread_vs_bund": ("bond", ("bond spread Bund", "독일 국채 금리차"), (_ECB_MP,)),
+    "eurusd": ("fx", ("euro dollar exchange rate", "유로 달러 환율"), (_ECB_MP, "link:ecb_fx")),
+    "bond_10y": ("bond", ("10-year bond yield", "국채 10년 금리"), (_ECB_MP, _ECB_ACCT)),
+    "spread_vs_bund": ("bond", ("bond spread Bund", "독일 국채 금리차"), (_ECB_MP, _ECB_ACCT)),
     "sovereign_debt": ("debt", ("public debt deficit budget", "국가부채 재정적자"), (_EST["debt"],)),
     "sovereign_ratings": ("rating", ("sovereign credit rating", "국가신용등급"), ()),
     "current_account": ("ca", ("current account trade balance", "경상수지 무역"), (_ECB_BOP, _EST["trade"])),
@@ -572,8 +581,11 @@ _EU_COUNTRY = {   # iso: (en name, ko name, headline mark, extra sources by card
              "gdp_qoq": ("istat:GDP|[Qq]uarterly national",), "gdp_yoy": ("istat:GDP|[Qq]uarterly national",),
              "unemployment": ("istat:[Ee]mploy|[Uu]nemploy",), "ip_yoy": ("istat:[Ii]ndustrial production",),
              "esi": ("istat:[Cc]onfidence|[Rr]etail trade",), "hicp_yoy": ("istat:[Cc]onsumer prices|[Ii]nflation",),
-             "core_hicp_yoy": ("istat:[Cc]onsumer prices|[Ii]nflation",), "house_price_yoy": ("istat:[Hh]ouse prices",),
-             "current_account": ("istat:[Ff]oreign trade|[Ee]xtra",)}, "ftse_mib", "FTSE MIB"),
+             "core_hicp_yoy": ("istat:[Cc]onsumer prices|[Ii]nflation",),
+             "current_account": ("istat:[Ff]oreign trade|[Ee]xtra",),
+             "bond_10y": ("link:it_auctions",), "spread_vs_bund": ("link:it_auctions",),
+             "target2_balance": ("link:bdi_stats",), "house_price_yoy": ("istat:[Hh]ouse prices", "link:istat_house", "link:bdi_housing"),
+             "_eq": ("link:borsa_mib",)}, "ftse_mib", "FTSE MIB"),
     "ESP": ("Spain", "스페인", r"Spain|Spanish|Madrid|Banco de España|IBEX|Sánchez|스페인|西|마드리드",
             {"*": ("link:ine_es",), "deposit_facility": ("bde:[Ee]conomic [Bb]ulletin|[Pp]rojections|[Gg]overnor|[Ff]inancial [Ss]tability",),
              "hh_loans_yoy": ("bde_stat:[Ll]oan|[Cc]redit|[Ii]nterest rate",), "sovereign_debt": ("bde_stat:[Dd]ebt|[Pp]ublic",),
@@ -592,10 +604,16 @@ _NONEURO = {   # Sweden and Poland: own central bank and currency; Eurostat stil
             {"gdp_qoq": "gus:[Gg]ross domestic product|GDP", "gdp_yoy": "gus:[Gg]ross domestic product|GDP",
              "unemployment": "gus:[Uu]nemploy|[Ee]mploy|[Ll]abour", "ip_yoy": "gus:[Ii]ndustr|[Pp]roduction",
              "hicp_yoy": "gus:[Cc]onsumer price|[Pp]rice indices", "core_hicp_yoy": "gus:[Cc]onsumer price",
-             "house_price_yoy": "gus:[Dd]welling|[Hh]ous", "esi": "gus:[Bb]usiness tendency|[Cc]onsumer tendency"}),
+             "house_price_yoy": "gus:[Dd]welling|[Hh]ous", "esi": "gus:[Bb]usiness tendency|[Cc]onsumer tendency",
+             "bond_10y": "link:pl_debt", "spread_vs_bund": "link:pl_debt", "sovereign_debt": ("link:pl_debt",),
+             "household_credit_gdp": "link:nbp", "private_credit_gdp": "link:nbp", "_fx": "link:nbp_rates"}),
 }
 EU_MARKS: dict[str, re.Pattern] = {}
 EU_CARDS: dict[str, dict] = {}
+
+
+def _as_tuple(x) -> tuple:
+    return () if x is None else (x,) if isinstance(x, str) else tuple(x)
 
 
 def _entry(topic: str, en: str, ko: str, name_en: str, name_ko: str, srcs: tuple) -> tuple:
@@ -605,7 +623,7 @@ def _entry(topic: str, en: str, ko: str, name_en: str, name_ko: str, srcs: tuple
 for _iso, (_en, _ko, _mark, _extra, _eq, _idx) in _EU_COUNTRY.items():
     EU_MARKS[_iso] = re.compile(_mark, re.I)
     _m = {c: _entry(t, q[0], q[1], _en, _ko, base + _extra.get(c, ()) + _extra["*"]) for c, (t, q, base) in _EURO_CARDS.items()}
-    _m[_eq] = _entry("equity", "stocks", "증시", _en, _ko, ())
+    _m[_eq] = _entry("equity", "stocks", "증시", _en, _ko, _extra.get("_eq", ()))
     _m[_eq] = (_m[_eq][0], f"{_idx} stocks", f"{_ko} 증시", _m[_eq][3])
     EU_CARDS[_iso] = _m
 
@@ -616,12 +634,12 @@ for _iso, (_en, _ko, _mark, _rate, _cb, _fx, _eq, _idx, _stat) in _NONEURO.items
         if c in ("deposit_facility", "target2_balance", "hh_loans_yoy", "eurusd"):
             continue
         estat = tuple(s for s in base if s.startswith("estat:"))
-        _m[c] = _entry(t, q[0], q[1], _en, _ko, estat + ((_stat[c],) if c in _stat else ()))
+        _m[c] = _entry(t, q[0], q[1], _en, _ko, estat + _as_tuple(_stat.get(c)))
     _m[_rate] = _entry("rate", "central bank interest rate decision", "기준금리", _en, _ko, _cb)
     for c in ("household_credit_gdp", "private_credit_gdp"):
-        _m[c] = _entry("credit", "household debt lending", "가계부채 대출", _en, _ko, (_stat[c],) if c in _stat else ())
+        _m[c] = _entry("credit", "household debt lending", "가계부채 대출", _en, _ko, _as_tuple(_stat.get(c)))
     for c in _fx:
-        _m[c] = _entry("fx", "currency exchange rate", "환율", _en, _ko, _cb[:1])
+        _m[c] = _entry("fx", "currency exchange rate", "환율", _en, _ko, _cb[:1] + _as_tuple(_stat.get("_fx")))
     _m[_eq] = (_m["gdp_qoq"][0][:0], f"{_idx} stocks", f"{_ko} 증시", _EU_NEED["equity"])
     EU_CARDS[_iso] = _m
 
