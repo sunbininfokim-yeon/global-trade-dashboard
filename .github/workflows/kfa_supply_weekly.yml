@@ -1,16 +1,16 @@
-name: KFA supply chain daily (07:00 KST)
+name: KFA supply chain daily (06:03 KST)
 
 # 공급망 (tools/ops/build_kfa_supply.py): 상장사 사업보고서 'II. 사업의 내용'의 주요
 # 매출처·매입처를 DART 고유번호 목록과 맞춰 supply_v1.json 에 쌓는다. 이미 읽은 접수번호는
 # 다시 받지 않으므로 사업보고서 시즌(3~4월) 뒤로는 한 주에 수십 건이다.
 # OpenDART 규정 (키당 하루 20,000건, 몰아 부르면 일시 차단): 문서 사이 2초, 한 번에 최대
-# 600건(+업종을 모르는 회사의 company.json 1건씩). 매일 07:00 KST. 하루 합계: 일일 스냅샷 14,000 +
+# 600건(+업종을 모르는 회사의 company.json 1건씩). 매일 06:03 KST. 하루 합계: 일일 스냅샷 14,000 +
 # 계열사(일요일 3,000) + 이 작업 최대 1,200 = 18,200 < 20,000.
 # 같이: 비상장사 이름 검색 조각(build_dart_name_shards.py, corpCode.xml 한 번).
 
 on:
   schedule:
-    - cron: '0 22 * * *'   # 매일 07:00 KST — 새로 나온 사업보고서와 파서가 바뀐 회사만 읽는다
+    - cron: '3 21 * * *'   # 매일 06:03 KST — 새로 나온 사업보고서와 파서가 바뀐 회사만 읽는다
   workflow_dispatch:
     inputs:
       max_docs:
