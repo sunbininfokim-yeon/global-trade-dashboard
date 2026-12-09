@@ -9,11 +9,22 @@
 
 ## 링크 (사람이 확인할 화면)
 
-- FreeSIS 첫 화면: https://freesis.kofia.or.kr/
-- 증시자금추이 (투자자예탁금·미수금·반대매매): https://freesis.kofia.or.kr/stat/FreeSIS.do?serviceId=STATSCU0100000060
-- 신용공여 잔고 추이 (신용거래융자·대주·예탁증권담보융자): https://freesis.kofia.or.kr/stat/FreeSIS.do?serviceId=STATSCU0100000070
+- FreeSIS 첫 화면: http://freesis.kofia.or.kr/ (https로 안 열리면 http로)
+- 증시자금/신용공여 메뉴: https://freesis.kofia.or.kr/stat/FreeSIS.do?parentDivId=MSIS10000000000000
+- 증시자금추이 (투자자예탁금·미수금·반대매매): https://freesis.kofia.or.kr/stat/FreeSIS.do?parentDivId=MSIS10000000000000&serviceId=STATSCU0100000060
+- 신용공여 잔고 추이 (신용거래융자 등): https://freesis.kofia.or.kr/stat/FreeSIS.do?parentDivId=MSIS10000000000000&serviceId=STATSCU0100000070
+- 금투협 안내 경로: 자본시장통계(FreeSIS) → 주식 → 증시자금추이 / 신용공여현황
 
 화면에서 기간을 「일별」로 두면 아래 API와 같은 표가 나옵니다. 숫자 단위는 **백만원**입니다.
+FreeSIS 화면 자체가 열리지 않으면 아래 「대안: 공공데이터포털 오픈API」를 쓰세요.
+
+## 대안: 공공데이터포털 오픈API (키 필요, 무료)
+
+- 금융위원회_금융투자협회종합통계정보: https://www.data.go.kr/data/15094809/openapi.do
+- 이 API에 「증시자금 추이 조회」가 있습니다. 활용신청을 하면 무료 서비스키가 나옵니다.
+- 서비스키는 코드나 커밋에 넣지 말고 실행 환경의 비밀값으로 둡니다.
+- 응답 필드가 FreeSIS와 같은지(예탁금·미수·반대매매·신용융자) 11/24 값으로 대조한 뒤, 같은 저장 형식으로 넣어 주세요.
+- 신용공여 잔고가 이 API에 없으면 FreeSIS 쪽만 쓰고, 어느 쪽에서 받았는지 행의 `source`에 적어 주세요.
 
 ## 수집 방법 (API 키 없음)
 
