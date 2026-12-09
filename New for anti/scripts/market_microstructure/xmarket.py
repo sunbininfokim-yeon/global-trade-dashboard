@@ -167,11 +167,12 @@ def validate(frame: pd.DataFrame, heads, gap_col: str, base: list[str], candidat
             part = pd.DataFrame({"y": test[head]}, index=test.index)
             for name, cols in fixed.items():
                 part[name] = p_up(fit_clf(past, head, cols), test, cols)
-            chosen = select(past, head, base, candidates)
-            cols = columns(base, candidates, chosen)
-            part["selected"] = p_up(fit_clf(past, head, cols), test, cols)
+            if candidates:
+                chosen = select(past, head, base, candidates)
+                cols = columns(base, candidates, chosen)
+                part["selected"] = p_up(fit_clf(past, head, cols), test, cols)
+                picks.append({"quarter": str(test.index[0].to_period("Q")), "chosen": chosen})
             parts.append(part)
-            picks.append({"quarter": str(test.index[0].to_period("Q")), "chosen": chosen})
         if not parts:
             out[head] = {"n": 0}
             continue
@@ -197,9 +198,10 @@ def validate(frame: pd.DataFrame, heads, gap_col: str, base: list[str], candidat
         for pk in picks:
             for c in pk["chosen"]:
                 counts[c] = counts.get(c, 0) + 1
-        internal[head] = {"quarters": len(picks), "pick_share": {k: round(v / len(picks), 3) for k, v in
-                                                                 sorted(counts.items(), key=lambda x: -x[1])},
-                          "recent": picks[-8:]}
+        if picks:
+            internal[head] = {"quarters": len(picks), "pick_share": {k: round(v / len(picks), 3) for k, v in
+                                                                     sorted(counts.items(), key=lambda x: -x[1])},
+                              "recent": picks[-8:]}
     # Size of the move, fixed groups only.
     rows = frame.dropna(subset=[gap_col, *widest])
     preds = []
@@ -217,22 +219,37 @@ def validate(frame: pd.DataFrame, heads, gap_col: str, base: list[str], candidat
     return out, internal
 
 
+def best_model(validation: dict, head: str) -> str | None:
+    """Name of the lowest walk-forward Brier for `head` ('selected' or a fixed group)."""
+    b = ((validation or {}).get(head) or {}).get("brier") or {}
+    return min(b, key=b.get) if b else None
+
+
 def forecast(frame: pd.DataFrame, day: pd.Timestamp, heads, gap_col: str, base: list[str],
-             candidates: dict[str, list[str]]) -> tuple[dict | None, dict]:
-    """Select on every earlier row, fit, score `day`. Candidates missing on
-    `day` are left out of the choice. Returns (public, internal)."""
-    if day not in frame.index:
+             candidates: dict[str, list[str]], fixed: dict[str, list[str]] | None = None,
+             use: dict[str, str] | None = None) -> tuple[dict | None, dict]:
+    """Fit on every earlier row and score `day`. Per head, `use[head]` names
+    the validated best: a fixed group, or 'selected' (forward selection on
+    the earlier rows). Inputs missing on `day` are left out (a fixed group
+    with a missing input falls back to selection). Returns (public, internal)."""
+    if day not in frame.index or frame.loc[[day], base].isna().any().any():
         return None, {}
     avail = {k: v for k, v in candidates.items() if not frame.loc[[day], v].isna().any().any()}
-    if frame.loc[[day], base].isna().any().any():
-        return None, {}
     out, internal = {}, {}
     for head in heads:
-        past = frame[frame.index < day].dropna(subset=[head, *base, *[c for v in avail.values() for c in v]])
-        if len(past) < MIN_PAST or past[head].nunique() < 2:
-            return None, {}
-        chosen = select(past, head, base, avail)
-        cols = columns(base, avail, chosen)
+        name = (use or {}).get(head, "selected")
+        group = (fixed or {}).get(name)
+        if group and not frame.loc[[day], group].isna().any().any():
+            past = frame[frame.index < day].dropna(subset=[head, *group])
+            if len(past) < MIN_PAST or past[head].nunique() < 2:
+                return None, {}
+            cols, chosen = list(group), f"fixed:{name}"
+        else:
+            past = frame[frame.index < day].dropna(subset=[head, *base, *[c for v in avail.values() for c in v]])
+            if len(past) < MIN_PAST or past[head].nunique() < 2:
+                return None, {}
+            chosen = select(past, head, base, avail)
+            cols = columns(base, avail, chosen)
         out[f"{head}_up"] = round(float(p_up(fit_clf(past, head, cols), frame.loc[[day]], cols)[0]), 4)
         internal[head] = chosen
         if head == heads[0]:

@@ -98,12 +98,21 @@ def run(engine: str, directory: Path, now: pd.Timestamp, prev: dict | None, prev
     private = prev_private or {}
     rows = {r["date"]: r for r in hist.get("rows", [])}
 
+    validation = hist.get("validation")
+    if with_validation or not validation:
+        validation, picks = {}, {}
+        for k in mod.TARGETS:
+            v, internal = (mod.validate(pan[k]) if engine == "to_kr" else mod.validate(pan[k], k))
+            validation[k], picks[k] = v, internal
+        private["validation_picks"] = picks
+
     day = _window(engine, mod, now, today)
     key = str(day.date()) if day is not None else None
     if key and key not in rows:
         p, chosen = {}, {}
         for k in mod.TARGETS:
-            f, ch = (mod.forecast(pan[k], day) if engine == "to_kr" else mod.forecast(pan[k], k, day))
+            f, ch = (mod.forecast(pan[k], day, validation.get(k)) if engine == "to_kr"
+                     else mod.forecast(pan[k], k, day, validation.get(k)))
             if f:
                 p[k], chosen[k] = f, ch
         if p:
@@ -124,13 +133,6 @@ def run(engine: str, directory: Path, now: pd.Timestamp, prev: dict | None, prev
         if a:
             r["actual"] = a
 
-    validation = hist.get("validation")
-    if with_validation or not validation:
-        validation, picks = {}, {}
-        for k in mod.TARGETS:
-            v, internal = (mod.validate(pan[k]) if engine == "to_kr" else mod.validate(pan[k], k))
-            validation[k], picks[k] = v, internal
-        private["validation_picks"] = picks
     ordered = [rows[k] for k in sorted(rows)]
     public = {
         "schema_version": c["schema"], "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),

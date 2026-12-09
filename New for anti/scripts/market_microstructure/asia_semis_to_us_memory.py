@@ -122,6 +122,7 @@ def validate(frame: pd.DataFrame, target: str) -> tuple[dict, dict]:
     return x.validate(frame, HEADS, "gap", BASE, cand, fixed, start=start)
 
 
-def forecast(frame: pd.DataFrame, target: str, day: pd.Timestamp) -> tuple[dict | None, dict]:
-    _, cand, _ = setup(target)
-    return x.forecast(frame, day, HEADS, "gap", BASE, cand)
+def forecast(frame: pd.DataFrame, target: str, day: pd.Timestamp, validation: dict | None = None) -> tuple[dict | None, dict]:
+    fixed, cand, _ = setup(target)
+    use = {h: x.best_model(validation, h) for h in HEADS}
+    return x.forecast(frame, day, HEADS, "gap", BASE, cand, fixed, {h: u for h, u in use.items() if u})

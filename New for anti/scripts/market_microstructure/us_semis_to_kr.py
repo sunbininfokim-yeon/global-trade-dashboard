@@ -97,5 +97,6 @@ def validate(frame: pd.DataFrame) -> tuple[dict, dict]:
     return {"long": pub, "sndk": sndk}, internal
 
 
-def forecast(frame: pd.DataFrame, day: pd.Timestamp) -> tuple[dict | None, dict]:
-    return x.forecast(frame, day, HEADS, "gap", OWN, CANDIDATES)
+def forecast(frame: pd.DataFrame, day: pd.Timestamp, validation: dict | None = None) -> tuple[dict | None, dict]:
+    use = {h: x.best_model((validation or {}).get("long"), h) for h in HEADS}
+    return x.forecast(frame, day, HEADS, "gap", OWN, CANDIDATES, FIXED, {h: u for h, u in use.items() if u})
