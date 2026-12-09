@@ -89,11 +89,22 @@ def check(today):
         except (KeyError, TypeError, ValueError):
             errors.append(f"{tag}: no usable generated_at")
             continue
-        age = (today - generated).days
+        # Off-season runs keep the last forecast and only stamp checked_at
+        # (china/run_forecast.py): the pipeline ran, the calendar had nothing
+        # new. Age is measured from whichever is later.
+        seen = generated
+        try:
+            seen = max(seen, datetime.fromisoformat(payload["checked_at"]).date())
+        except (KeyError, TypeError, ValueError):
+            pass
+        age = (today - seen).days
         limit = MAX_AGE_DAYS.get(country, DEFAULT_MAX_AGE_DAYS)
         if age > limit:
             errors.append(f"{tag}: forecast generated {generated} is {age} days old "
                           f"(limit {limit})")
+        if seen != generated:
+            warnings.append(f"{tag}: off-season -- forecast from {generated} kept, "
+                            f"re-checked {seen}")
 
         through = collect(payload.get("regions", {}), WEATHER_KEYS, [])
         if through:
