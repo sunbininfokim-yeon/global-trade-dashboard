@@ -4,8 +4,11 @@ import csv
 import io
 import json
 import math
+import time
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
+
+import requests
 
 from market_sources import EMBER_CSV, JODI_META, MARKETS, put
 from sources import KOREA_POINTS, get
@@ -150,9 +153,16 @@ def refresh_file(cache, name, url, params=None):
         cache.mkdir(parents=True, exist_ok=True)
         temporary = path.with_suffix(".download")
         try:
-            with get(url, params=params, stream=True) as response, temporary.open("wb") as stream:
-                for chunk in response.iter_content(chunk_size=128 * 1024):
-                    stream.write(chunk)
+            for attempt in range(1, 4):
+                try:
+                    with get(url, params=params, stream=True) as response, temporary.open("wb") as stream:
+                        for chunk in response.iter_content(chunk_size=128 * 1024):
+                            stream.write(chunk)
+                    break
+                except (requests.ConnectionError, requests.Timeout, requests.exceptions.ChunkedEncodingError):
+                    if attempt == 3:
+                        raise
+                    time.sleep(10 * attempt)
             temporary.replace(path)
         finally:
             temporary.unlink(missing_ok=True)
