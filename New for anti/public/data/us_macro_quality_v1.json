@@ -1,12 +1,12 @@
 {
   "schema_version": "us-macro-quality-v1",
-  "generated_at": "2026-12-08T06:23:17Z",
+  "generated_at": "2026-12-09T04:02:20Z",
   "source": {
     "kind": "collected_official_releases",
     "quality": "observed"
   },
   "contract_audit": {
-    "release_count": 28,
+    "release_count": 29,
     "invalid_release_count": 0,
     "invalid_releases": []
   },
@@ -634,7 +634,11 @@
         ],
         "released_on": "2026-11-18"
       },
-      "pending": null,
+      "pending": {
+        "meeting_date": "2026-12-09",
+        "expected_release": "2026-12-30",
+        "basis": "decision_plus_21_days_expected"
+      },
       "compare": {
         "previous": {
           "meeting_date": "2026-09-16",
@@ -977,54 +981,41 @@
           "role": "Board of Governors"
         }
       ],
-      "as_of": "2026-12-08",
+      "as_of": "2026-12-09",
       "source": "official_current_voting_members_only"
     },
     "schedule": {
-      "next_meeting_date": "2026-12-09",
-      "next_beige_book_estimate": "2026-11-25",
-      "preview": {
-        "next_meeting": {
-          "start": "2026-12-08",
-          "end": "2026-12-09",
-          "sep": true,
-          "statement_time_et": "2:00 p.m.",
-          "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
-        },
-        "blackout": {
-          "start": "2026-11-28",
-          "end": "2026-12-10",
-          "note_ko": "연준 커뮤니케이션 규칙: 회의 전 둘째 토요일부터 회의 다음 날까지 위원들은 통화정책 공개 발언을 하지 않습니다."
-        },
-        "releases": [
-          {
-            "date": "2026-12-08",
-            "time": "8:30 AM",
-            "title": "U.S. International Trade in Goods and Services, October 2026",
-            "source": "BEA",
-            "relative": "before"
-          },
-          {
-            "date": "2026-12-10",
-            "time": "8:30 AM",
-            "title": "Real Personal Consumption Expenditures by State and Real Personal Income by State, 2025",
-            "source": "BEA",
-            "relative": "after"
-          }
-        ],
-        "releases_note_ko": "BEA 공식 일정입니다. BLS(CPI·고용)와 FRED 일정 페이지는 자동 수집이 막혀 있어 넣지 않았습니다.",
-        "source_urls": [
-          "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
-          "https://www.bea.gov/news/schedule"
-        ],
-        "retrieved_at": "2026-12-08T06:23:17Z"
-      },
+      "next_meeting_date": "2027-01-27",
+      "next_beige_book_estimate": "2027-01-13",
+      "preview": null,
       "beige_book_note_ko": "베이지북은 공식 발표 캘린더가 없어 다음 FOMC 결정일 14일 전(수요일) 패턴으로 추정한 날짜입니다. 실제 발표일이 아닙니다."
     },
     "collector": "build_fomc_collect.py"
   },
   "official_documents": {
     "items": [
+      {
+        "document_type": "beige_book",
+        "reference_period": "2026-11-01",
+        "source_url": "https://www.federalreserve.gov/monetarypolicy/beigebook202611-summary.htm",
+        "extracted_evidence": {
+          "national_sections": [
+            {
+              "section": "Overall Economic Activity",
+              "text": "Eight of the twelve Federal Reserve Districts reported growth in the slight to moderate range, while four Districts reported no change. Consumer spending was little changed, as households remained price sensitive and were increasingly selective in discretionary purchases. Tourism and travel activity was solid while entertainment and hospitality spending was mixed overall. Auto sales softened, which contacts attributed to elevated fuel prices and higher interest rates. Residential real estate activity weakened as affordability challenges suppressed demand, while commercial real estate activity was mixed. Construction activity declined amid higher borrowing costs and elevated construction costs. Manufacturing activity grew modestly overall, as robust demand in several industrial segments offset weakness in consumer-facing and housing-related goods. Overall transportation activity grew modestly despite uneven demand, persistent capacity and infrastructure constraints, and rising cost pressures. Port volumes were slightly lower due to weather-driven disruptions, even as data center–related imports rose. Energy activity grew modestly but investment in this sector remained restrained by elevated geopolitical, policy, and cost uncertainties. Banking conditions were little changed overall, as loan demand remained subdued, while nonfinancial services activity increased slightly. High costs for housing and other essentials strained household budgets, increased demand for social services, and stretched nonprofit capacity. Overall, the majority of Districts expected slight to moderate growth."
+            },
+            {
+              "section": "Labor Markets",
+              "text": "Employment levels rose slightly on balance, with many firms reporting stable head counts and hiring primarily to replace for attrition, while only a minority noted meaningful increases. Contacts across several sectors cited steady or rising labor demand, though many also described hesitancy to hire amid uncertainty and weakened consumer spending. Labor supply generally remained stable, and while it was often relatively easy to find workers, persistent hiring difficulties continued for skilled and technical roles. Employers focused on utilizing existing staff more efficiently, even as some added workers to support expansion. Wages and benefits rose moderately, an uptick from modest increases in the previous report, driven by upward pressure concentrated in hard-to-fill positions and influenced by cost-of-living adjustments and increases in benefit costs."
+            },
+            {
+              "section": "Prices",
+              "text": "increased moderately overall, as in the prior reporting period. Contacts across a range of sectors reported sustained cost pressure from energy, transportation, healthcare, insurance, and tariff-related expenses. Raw materials, metals, freight, and specialized imports also contributed to operating cost pressures. Input cost growth generally outpaced increases in selling prices, as competitive pressures and customer price sensitivity limited firms' ability to fully pass through higher costs. Contacts expected both expenses and prices to continue rising in the coming months."
+            }
+          ],
+          "districts": []
+        }
+      },
       {
         "document_type": "fomc_statement",
         "reference_period": "2026-10-28",

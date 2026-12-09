@@ -121,6 +121,13 @@ def fetch_freesis_funding_credit(
         parts = [x for x in (loan, coll) if x is not None]
         by_date[iso]["credit_funds_eok"] = round(sum(parts), 3) if parts else None
 
+    return _payload(by_date, [
+        "https://freesis.kofia.or.kr/ (증시자금추이 STATSCU0100000060)",
+        "https://freesis.kofia.or.kr/ (신용공여 잔고 추이 STATSCU0100000070)",
+    ])
+
+
+def _payload(by_date: dict[str, dict[str, Any]], sources: list[str]) -> dict[str, Any]:
     history = [by_date[k] for k in sorted(by_date.keys())]
     latest = history[-1] if history else None
     if not latest:
@@ -210,10 +217,7 @@ def fetch_freesis_funding_credit(
         "history": history,
         "history_n": len(history),
         "quality": "observed",
-        "source": [
-            "https://freesis.kofia.or.kr/ (증시자금추이 STATSCU0100000060)",
-            "https://freesis.kofia.or.kr/ (신용공여 잔고 추이 STATSCU0100000070)",
-        ],
+        "source": sources,
         "note_ko": (
             "금투협 FreeSIS 공개 집계. 종목·증권사·계좌별 아님. "
             "UI 기본은 예탁금·신용거래융자·미수·반대매매만 표시. "
@@ -223,3 +227,90 @@ def fetch_freesis_funding_credit(
         ),
     }
     return out
+
+
+# --- 공공데이터포털 오픈API (금융위원회_금융투자협회종합통계정보) -------------------
+# FreeSIS has refused GitHub runners since 2026-11-27. The same KOFIA series
+# are published on apis.data.go.kr (free service key, repo secret
+# DATA_GO_KR_SERVICE_KEY). Amounts there are in 원; this module's history is
+# in 억원, so they are divided by 1e8. Checked against FreeSIS on 2026-11-24:
+# 투자자예탁금 82,049,699,709,349원 = 820,497억 (FreeSIS 820,497.0억).
+DATA_GO_KR = "https://apis.data.go.kr/1160100/service/GetKofiaStatisticsInfoService/"
+FUND_FIELDS = {  # getSecuritiesMarketTotalCapitalInfo (증시자금추이)
+    "invrDpsgAmt": "investor_deposit_eok",
+    "onbdDrvPrdTrRcAdvAmt": "derivatives_margin_eok",
+    "toCstRpchCndBndSlgBal": "customer_rp_eok",
+    "brkTrdUcolMny": "uncollected_eok",
+    "brkTrdUcolMnyVsOppsTrdAmt": "forced_sale_eok",
+}
+CREDIT_FIELDS = {  # getGrantingOfCreditBalanceInfo (신용공여 잔고)
+    "crdTrFingWhl": "credit_loan_eok",
+    "crdTrFingScrs": "credit_loan_kospi_eok",
+    "crdTrFingKosdaq": "credit_loan_kosdaq_eok",
+    "crdTrLndrWhl": "short_loan_eok",
+    "sbscCapLn": "subscription_loan_eok",
+    "dpsgScrtMogFing": "collateral_loan_eok",
+}
+
+
+def _won_to_eok(v: Any) -> float | None:
+    x = _eok(v)
+    return None if x is None else round(x / 1e8, 3)
+
+
+def _datagokr_rows(op: str, key: str, start: str, end_exclusive: str, get=None) -> list[dict[str, Any]]:
+    """All rows of one operation for [start, end_exclusive); endBasDt is exclusive."""
+    get = get or (lambda url, params: requests.get(url, params=params, headers=UA, timeout=40).json())
+    rows: list[dict[str, Any]] = []
+    page = 1
+    while True:
+        doc = get(DATA_GO_KR + op, {"serviceKey": key, "resultType": "json", "numOfRows": 1000, "pageNo": page,
+                                    "beginBasDt": start, "endBasDt": end_exclusive})
+        resp = (doc or {}).get("response") or {}
+        head = resp.get("header") or {}
+        if head.get("resultCode") != "00":
+            raise RuntimeError(f"{op}: {head.get('resultCode')} {head.get('resultMsg')}")
+        body = resp.get("body") or {}
+        items = (body.get("items") or {}).get("item") or []
+        if isinstance(items, dict):
+            items = [items]
+        rows += items
+        if not items or len(rows) >= int(body.get("totalCount") or 0):
+            return rows
+        page += 1
+
+
+def merge_datagokr(fund_rows: list[dict[str, Any]], credit_rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    by_date: dict[str, dict[str, Any]] = {}
+    for row in fund_rows:
+        iso = _freesis_ymd_to_iso(row.get("basDt"))
+        if not iso:
+            continue
+        rec = by_date.setdefault(iso, {"date": iso})
+        for src, dst in FUND_FIELDS.items():
+            rec[dst] = _won_to_eok(row.get(src))
+        rec["forced_sale_over_uncollected_pct"] = _eok(row.get("ucolMnyVsOppsTrdRlImpt"))
+    for row in credit_rows:
+        iso = _freesis_ymd_to_iso(row.get("basDt"))
+        if not iso:
+            continue
+        rec = by_date.setdefault(iso, {"date": iso})
+        for src, dst in CREDIT_FIELDS.items():
+            rec[dst] = _won_to_eok(row.get(src))
+        parts = [x for x in (rec.get("credit_loan_eok"), rec.get("collateral_loan_eok")) if x is not None]
+        rec["credit_funds_eok"] = round(sum(parts), 3) if parts else None
+    return by_date
+
+
+def fetch_datagokr_funding_credit(key: str, *, start: str | None = None, end: str | None = None,
+                                  get=None) -> dict[str, Any]:
+    """Same payload as fetch_freesis_funding_credit, from apis.data.go.kr."""
+    if start is None:
+        start = (datetime.now() - timedelta(days=280)).strftime("%Y%m%d")
+    end_x = ((datetime.strptime(end, "%Y%m%d") if end else datetime.now()) + timedelta(days=1)).strftime("%Y%m%d")
+    fund = _datagokr_rows("getSecuritiesMarketTotalCapitalInfo", key, start, end_x, get)
+    credit = _datagokr_rows("getGrantingOfCreditBalanceInfo", key, start, end_x, get)
+    return _payload(merge_datagokr(fund, credit), [
+        "공공데이터포털 금융위원회_금융투자협회종합통계정보 getSecuritiesMarketTotalCapitalInfo (증시자금추이)",
+        "공공데이터포털 금융위원회_금융투자협회종합통계정보 getGrantingOfCreditBalanceInfo (신용공여 잔고)",
+    ])
