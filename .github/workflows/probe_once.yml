@@ -1,4 +1,4 @@
-# TEMPORARY (removed before merge): Hong Kong names in the Asia -> US engine (2).
+# TEMPORARY (removed before merge): regenerate the Asia -> US data with Hong Kong (3).
 name: Probe Asia expansion (temporary)
 on:
   push:
@@ -8,6 +8,8 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: New for anti/scripts/market_microstructure
@@ -17,7 +19,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -q -r requirements-us-kr-preopen.txt
-      - run: python publish_semis_xmarket.py --engine to_us --public-dir /tmp/pub --private-dir /tmp/priv > us.json
+      - run: python publish_semis_xmarket.py --engine to_us > us.json
       - run: |
           python - <<'PY'
           import json
@@ -33,3 +35,8 @@ jobs:
               if g: print('GAP', k, g['n'], 'corr', g['corr'])
           print('PICKS', json.dumps({k: {h: v[h]['pick_share'] for h in v} for k, v in (d.get('picks') or {}).items()}, ensure_ascii=False))
           PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ../../public/data/asia_semis_to_us_memory_v1.json models/research
+          git commit -m "data: Asia -> Micron/SanDisk with Hong Kong (preview run)" || exit 0
+          git pull --rebase -q && git push

@@ -66,9 +66,12 @@ TW = sum((_bundle(k) for k in ("taiex", "tsmc", "nanya")), [])
 JP = sum((_bundle(k) for k in ("nikkei", "kioxia")), [])
 HK = sum((_bundle(k) for k in ("hsi", "smic", "huahong")), [])
 FIXED = {"base": BASE, "kr": BASE + KR, "tw": BASE + TW, "asia": BASE + KR + TW, "asia_hk": BASE + KR + TW + HK}
-FIXED_JP = {**FIXED, "asia_jp": BASE + KR + TW + JP}
+# SanDisk: no Hong Kong. Its window is short (listed 2025-02) and every extra
+# market's holidays shrink it further (91 -> 38 scored days with HK), while
+# HK showed no clear gain there (p 0.10 open, 0.17 close).
+FIXED_JP = {k: v for k, v in FIXED.items() if k != "asia_hk"} | {"asia_jp": BASE + KR + TW + JP}
 CANDIDATES = {k: _bundle(k) for k in ASIA if k not in ("nikkei", "kioxia")}
-CANDIDATES_JP = {k: _bundle(k) for k in ASIA}
+CANDIDATES_JP = {k: _bundle(k) for k, (_, m) in ASIA.items() if m != "hk"}
 GROUPS_KO = {"base": "미국 전일 (나스닥100·SOX·자기 자신)", "kr": "+ 한국 (코스피·삼성·하이닉스·한미반도체)",
              "tw": "+ 대만 (가권·TSMC·난야)", "asia": "+ 한국 + 대만", "asia_jp": "+ 한국 + 대만 + 일본 (닛케이·키오시아)",
              "asia_hk": "+ 한국 + 대만 + 홍콩 (항셍·SMIC·화홍)",

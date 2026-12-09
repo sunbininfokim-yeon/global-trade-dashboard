@@ -2126,8 +2126,8 @@ const msAsiaToUsMemorySection = (D) => {
     return `
     <section class="fin-block fin-block-wide">
         <div class="ms-dir-section-head"><h2>한국·대만·일본 반도체 → 마이크론·샌디스크</h2><span class="ms-dir-badge is-muted">연구용 · 매일 18:00 KST</span></div>
-        <p class="fin-lead">같은 날 먼저 끝나는 아시아 장(한국 15:30, 대만 14:30, 일본 15:30 KST)으로 그날 밤 마이크론·샌디스크의 시가·종가 방향과 시가 등락률을 봅니다.
-            한국은 코스피·삼성·하이닉스·한미반도체, 대만은 가권·TSMC·난야(DRAM), 일본은 닛케이·키오시아(NAND, 샌디스크 생산 파트너)이고, 종목은 각자 지수 대비 움직임으로 읽습니다. ★는 확률 정확도(Brier)가 가장 좋은 줄이고, 그날 예측에 씁니다.</p>
+        <p class="fin-lead">같은 날 먼저 끝나는 아시아 장(한국 15:30, 대만 14:30, 일본 15:30, 홍콩 17:00 KST)으로 그날 밤 마이크론·샌디스크의 시가·종가 방향과 시가 등락률을 봅니다.
+            한국은 코스피·삼성·하이닉스·한미반도체, 대만은 가권·TSMC·난야(DRAM), 일본은 닛케이·키오시아(NAND, 샌디스크 생산 파트너), 홍콩은 항셍·SMIC·화홍(마이크론만)이고, 종목은 각자 지수 대비 움직임으로 읽습니다. 일본 반도체 장비주(도쿄일렉트론·어드반테스트 등)는 시험했지만 개선이 없어 넣지 않았습니다. ★는 확률 정확도(Brier)가 가장 좋은 줄이고, 그날 예측에 씁니다.</p>
         ${last ? `<div class="fin-cards">${['mu', 'sndk'].map(card).join('')}</div>` : `<p class="fin-note">${msMissing('첫 예측은 다음 미국 거래일 18:00 KST에 나옵니다')}</p>`}
         ${['mu', 'sndk'].map(tbl).join('')}
         ${rows.length ? msTable(['종목', '시가 방향 누적', '종가 방향 누적'], ['mu', 'sndk'].map((k) => {
