@@ -565,8 +565,7 @@ const govViewHtml = (snap) => {
             <p>다음 엔진 스냅샷 갱신 때 대량보유 보고·임원 현황·소집공고를 읽어 채웁니다.</p></div>`;
     }
     govSimDefaults(g, snap.corp_code || snap.entity);
-    return `<section class="pecr-section"><h3>지배구조 — 기업집단 출자 관계</h3><div data-gov-structure><p class="fin-loading">관계도를 불러오는 중…</p></div></section>
-        <section class="pecr-section"><h3>지분 — 5% 이상 주주 (대량보유 보고)</h3>${govPieHtml(g)}${govHoldersHtml(g)}${govControlHtml(g)}</section>
+    return `<section class="pecr-section"><h3>지분 — 5% 이상 주주 (대량보유 보고)</h3>${govPieHtml(g)}${govHoldersHtml(g)}${govControlHtml(g)}</section>
         <section class="pecr-section"><h3>이사회 — 임기·추천인</h3>${govBoardHtml(g)}</section>
         <section class="pecr-section"><h3>경영권 표 대결 시뮬레이터</h3>
             <p class="fin-note">블록은 공시로만 묶었습니다(5% 보고서가 서로를 특별관계자·공동보유자로 적은 경우). 우군 여부는 추정하지 않으니, 다르게 보려면 표결 칸에서 측을 바꾸거나 지분율을 고치세요.</p>

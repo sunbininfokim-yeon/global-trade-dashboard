@@ -205,10 +205,10 @@ const renderCompanyCalc = async (host) => {
                 시장 가격이 없어 시가총액·PER·PBR은 비어 있습니다.
             </p>
         </section>
+        <div id="co-out"></div>
         <div id="co-filings"></div>
         <div id="co-supply"></div>
         <div id="co-industry"></div>
-        <div id="co-out"></div>
     </div>`;
 
     const qEl = host.querySelector('#co-q');
@@ -278,6 +278,7 @@ const renderCompanyCalc = async (host) => {
         pickedEl.textContent = `선택: ${it.name_ko} (${it.unlisted ? '비상장' : it.yahoo})`;
         industry.replaceChildren();
         const revision = ++industryRevision;
+        kfaShowPanels(null);
         if (typeof window.filingsMount === 'function') window.filingsMount(host.querySelector('#co-filings'), it);
         if (typeof window.supplyMount === 'function') window.supplyMount(host.querySelector('#co-supply'), it);
         if (it.unlisted || /^\d{6}(?:\.(?:KS|KQ))?$/i.test(it.yahoo ?? '')) {
@@ -465,10 +466,21 @@ const loadCompany = async (out, inst) => {
 // whichever view the payload's own view_presets describe. No card copy comes
 // from the engine, so the Korean label/plain-text for each metric key lives
 // here, same as CO_LEVELS does for the SEC calculator.
-const KFA_VIEW_LABELS = { basic: '기본', metrics: '투자지표', investor: '투자자', cr: 'CR(구조조정)', pe: 'PE·LBO', deal: '딜·밸류에이션', gov: '지분·이사' };
+const KFA_VIEW_LABELS = { basic: '기본', metrics: '투자지표', investor: '투자자', cr: 'CR(구조조정)', pe: 'PE·LBO', deal: '딜·밸류에이션',
+    filings: '공시', supply: '공급망 (고객사·공급사)', industry: '산업 연관 (원청·하청)', struct: '지배구조', gov: '지분·이사' };
+// 탭 순서 (사용자 지정): 기본 → 투자지표 → PE → CR → 딜 → 공시 → 공급망 → 산업 연관 → 지배구조 → 지분·이사
+const KFA_VIEW_ORDER = ['basic', 'metrics', 'investor', 'pe', 'cr', 'deal', 'filings', 'supply', 'industry', 'struct', 'gov'];
+// 화면 아래 따로 그려 둔 패널(#co-filings 등)을 보여 주기만 하는 탭
+const KFA_PANEL_VIEWS = { filings: '#co-filings', supply: '#co-supply', industry: '#co-industry' };
+const kfaShowPanels = (view) => {
+    Object.entries(KFA_PANEL_VIEWS).forEach(([v, sel]) => {
+        const el = document.querySelector(sel);
+        if (el) el.hidden = view ? v !== view : false;
+    });
+};
 // Views drawn by calculator-pecr.js from the PE/CR engine snapshot instead of
 // from view_presets card keys.
-const KFA_PECR_VIEWS = new Set(['metrics', 'cr', 'pe', 'deal', 'gov']);
+const KFA_PECR_VIEWS = new Set(['metrics', 'cr', 'pe', 'deal', 'gov', 'struct', 'filings', 'supply', 'industry']);
 
 const KFA_CARD_META = {
     revenue: { label: '매출', unit: 'money', plain: '한 해 동안 벌어들인 전체 매출입니다.' },
@@ -913,7 +925,9 @@ let KFA_OPEN_CARD = null;
 const renderKfaResult = (out, data) => {
     const views = (data.view_presets && data.view_presets.views) || {};
     const viewIds = Object.keys(views);
-    if (data.pecr?.governance && !viewIds.includes('gov')) viewIds.splice(Math.min(2, viewIds.length), 0, 'gov');
+    if (data.pecr?.governance && !viewIds.includes('gov')) viewIds.push('gov');
+    ['filings', 'supply', 'industry', 'struct'].forEach((v) => { if (!viewIds.includes(v)) viewIds.push(v); });
+    viewIds.sort((a, b) => (KFA_VIEW_ORDER.indexOf(a) + 1 || 99) - (KFA_VIEW_ORDER.indexOf(b) + 1 || 99));
     if (!viewIds.includes(KFA_VIEW)) KFA_VIEW = data.view_presets?.default_view || viewIds[0] || 'basic';
     const cardKeys = (views[KFA_VIEW] && views[KFA_VIEW].cards) || [];
     const models = (views[KFA_VIEW] && views[KFA_VIEW].models) || [];
@@ -996,6 +1010,7 @@ const renderKfaResult = (out, data) => {
     // inside the open card, so their clicks are excluded here or every
     // 연도별/분기별 press would also re-close the card it lives in.
     kfaDecorateHistory(out, data.pecr);
+    kfaShowPanels(KFA_VIEW);
     out.querySelectorAll('.co-kfa-card.co-clickable').forEach((el) => el.addEventListener('click', (e) => {
         if (e.target.closest('[data-fin-mode]')) return;
         const key = el.dataset.kfaCard;

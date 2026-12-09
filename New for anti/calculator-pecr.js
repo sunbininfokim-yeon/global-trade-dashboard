@@ -1263,6 +1263,12 @@ const pecrHead = (snap) => {
 
 const pecrViewHtml = (data, view) => {
     const snap = data.pecr;
+    if (['filings', 'supply', 'industry'].includes(view)) return '';     // 아래 패널(#co-filings 등)을 보여 준다
+    if (view === 'struct') {
+        return snap?.governance || snap ? `${snap ? pecrHead(snap) : ''}<section class="pecr-section"><h3>지배구조 — 기업집단 출자 관계</h3>
+            <div data-gov-structure><p class="fin-loading">관계도를 불러오는 중…</p></div></section>`
+            : '<p class="fin-note">엔진 스냅샷이 없어 출자 관계도를 그릴 수 없습니다.</p>';
+    }
     PECR_CUR = snap?.currency || 'KRW';
     if (!snap) {
         return `<div class="fin-empty"><p class="fin-empty-title">이 기업은 아직 PE·CR 엔진 스냅샷이 없습니다</p>
@@ -1313,6 +1319,7 @@ const pecrViewHtml = (data, view) => {
 const pecrBind = (out, data, rerender) => {
     if (data.pecr) pecrBindDetails(out, data.pecr);
     if (KFA_VIEW === 'gov') govBind(out, data.pecr);
+    if (KFA_VIEW === 'struct' && data.pecr) govStructFill(out, data.pecr);
     out.querySelectorAll('[data-lbo]').forEach((el) => el.addEventListener('input', () => {
         const v = Number(el.value);
         if (!Number.isFinite(v)) return;
