@@ -192,7 +192,7 @@ const pecrSignals = (snap) => {
                     const fmt = PECR_SIGNAL_FMT[s.id] || 'x';
                     const obs = (s.observations || []).filter((o) => Number.isFinite(o.value));
                     const trail = obs.map((o) => `${o.fiscal_year ? `${o.fiscal_year} ` : ''}${pecrFmt(fmt, o.value)}`).join(' · ');
-                    return `<li class="${cls}"><span class="pecr-sig-dot"></span><b>${finEsc(s.label_ko)}</b>
+                    return `<li class="${cls}"><span class="pecr-sig-dot"></span><b class="fin-card-value">${finEsc(s.label_ko)}</b>
                         <span class="pecr-sig-word">${word}</span>
                         ${trail ? `<span class="pecr-sig-trail">${finEsc(trail)}</span>` : ''}</li>`;
                 }).join('')}
@@ -341,9 +341,9 @@ const pecrLboResult = (snap) => {
     if (!r) return '<p class="fin-note">차입 배수가 진입 배수보다 커서 지분 투자액이 0 이하입니다.</p>';
     return `
         <div class="pecr-lbo-kpis">
-            <div><span>진입 EV</span><b>${pecrNum(r.ev0)}</b></div>
-            <div><span>차입</span><b>${pecrNum(r.debt0)}</b></div>
-            <div><span>지분 투자</span><b>${pecrNum(r.eq0)}</b></div>
+            <div><span>진입 EV</span><b class="fin-card-value">${pecrNum(r.ev0)}</b></div>
+            <div><span>차입</span><b class="fin-card-value">${pecrNum(r.debt0)}</b></div>
+            <div><span>지분 투자</span><b class="fin-card-value">${pecrNum(r.eq0)}</b></div>
             <div><span>${PECR_LBO.years}년 후 지분가치</span><b>${pecrNum(r.eqN)}</b></div>
             <div><span>MOIC</span><b>${r.moic.toFixed(2)}배</b></div>
             <div><span>IRR</span><b>${r.irr == null ? '—' : `${(r.irr * 100).toFixed(1)}%`}</b></div>
@@ -1328,4 +1328,34 @@ const pecrBind = (out, data, rerender) => {
             if (box && KFA_VIEW === 'deal') box.innerHTML = pecrPeersHtml(data.pecr, peers);
         });
     }
+};
+
+// --- 외감 비상장사 (감사보고서만 내는 회사, 예: 하이호금속) ------------------------
+// build_kfa_pecr_snapshots.build_audit_only: 최신 감사보고서 본문 재무제표 당기·전기.
+const auditOnlyHtml = (snap, inst = {}) => {
+    const c = snap.current || {}, p = snap.prior || {}, a = snap.audit || {};
+    const eok = (v) => v == null ? '–' : Math.abs(v) >= 1e12 ? `${(v / 1e12).toFixed(2)}조` : `${Math.round(v / 1e8).toLocaleString()}억`;
+    const pct = (v) => v == null ? '–' : `${(v * 100).toFixed(1)}%`;
+    const chg = (k) => (c[k] == null || !p[k] || p[k] <= 0 || c[k] <= 0 || c[k] / p[k] > 10) ? '' : `<span class="fin-sub">${((c[k] / p[k] - 1) * 100 >= 0 ? '+' : '')}${((c[k] / p[k] - 1) * 100).toFixed(1)}%</span>`;
+    const rows = [['매출액', 'revenue'], ['매출총이익', 'gross_profit'], ['영업이익', 'op'], ['당기순이익', 'net_income'],
+        ['자산총계', 'assets'], ['부채총계', 'liabilities'], ['자본총계', 'equity'], ['차입금', 'borrowings'],
+        ['현금', 'cash'], ['영업활동현금흐름', 'cfo']].filter(([, k]) => c[k] != null || p[k] != null);
+    const co = snap.company || {};
+    return `<section class="fin-block fin-block-wide">
+        <h2>${finEsc(snap.entity || inst.name_ko)} <span class="fin-sub">비상장 · 감사보고서 ${finEsc(a.fiscal || '')}</span></h2>
+        <p class="fin-note">사업보고서를 내지 않는 외부감사 대상 회사입니다. 최신 ${finEsc(a.report || '감사보고서')}
+            ${a.consolidated ? '(연결)' : '(별도)'} 본문의 재무제표를 읽었습니다${a.gaap ? ` — ${finEsc(a.gaap)}` : ''}.
+            ${a.gaap === 'K-GAAP' ? '일반기업회계기준이라 계정 정의가 상장사(K-IFRS)와 다를 수 있습니다.' : ''}
+            주가가 없어 PER·PBR 은 없습니다.</p>
+        <div class="fin-cards">
+            <div class="fin-card"><span class="fin-card-title">영업이익률</span><b>${pct(c.op_margin)}</b></div>
+            <div class="fin-card"><span class="fin-card-title">부채비율</span><b>${pct(c.debt_to_equity)}</b></div>
+            <div class="fin-card"><span class="fin-card-title">매출액</span><b>${eok(c.revenue)}</b></div>
+            <div class="fin-card"><span class="fin-card-title">자산총계</span><b>${eok(c.assets)}</b></div>
+        </div>
+        <div class="fin-table-wrap"><table class="fin-table"><thead><tr><th></th><th>당기 (${finEsc(a.period_end || '')})</th><th>전기</th></tr></thead>
+            <tbody>${rows.map(([l, k]) => `<tr><td>${l}</td><td>${eok(c[k])} ${chg(k)}</td><td>${eok(p[k])}</td></tr>`).join('')}</tbody></table></div>
+        <p class="fin-note">${[co.ceo_nm && `대표 ${finEsc(co.ceo_nm)}`, co.est_dt && `설립 ${finEsc(co.est_dt)}`, co.adres && finEsc(co.adres)].filter(Boolean).join(' · ')}
+            · 출처: OpenDART 감사보고서 접수번호 ${finEsc(a.receipt || '')}</p>
+    </section>`;
 };

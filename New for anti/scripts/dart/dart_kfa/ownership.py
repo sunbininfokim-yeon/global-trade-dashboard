@@ -68,6 +68,37 @@ def _name(s: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"㈜|\(주\)|주식회사", "", s or "")).strip()
 
 
+# --------------------------------------------------------------------------- 정기보고서 5% 이상 주주
+
+
+def five_pct_table(doc: str) -> dict | None:
+    """정기보고서 'Ⅶ. 주주에 관한 사항 > 3. 주식의 분포 > 가. 주식 소유현황' (DART 표준 표
+    ACLASS="SH5_PRE_STT"): 5% 이상 주주와 우리사주조합. 비상장사(교보생명)는 5% 대량보유
+    보고 의무가 없어서 재무적투자자·전략적 주주가 보이는 곳은 이 표뿐이다."""
+    m = re.search(r'<TABLE-GROUP[^>]*ACLASS="SH5_PRE_STT".*?</TABLE-GROUP>', doc or "", re.S)
+    if not m:
+        return None
+    block = m.group(0)
+    as_of = _date(_text(block[:1500]))
+    holders, cat = [], None
+    for tr in re.findall(r"<TR[^>]*>(.*?)</TR>", block, re.S):
+        cells = [_text(c) for c in re.findall(r"<T[DEHU][^>]*>(.*?)</T[DEHU]>", tr, re.S)]
+        if not cells or any(c in ("구분", "주주명") for c in cells):
+            continue
+        if re.search(r"5%\s*이상|우리사주", cells[0]):
+            cat = "esop" if "우리사주" in cells[0] else "5pct"
+            cells = cells[1:]
+        if cat is None or len(cells) < 3:
+            continue
+        name, shares, ratio = cells[0], number(cells[1]), _pct(cells[2])
+        if cat == "esop" and (name == "-" or re.fullmatch(r"[\d,.\s]+", name)):   # 우리사주조합 row has no 주주명
+            name = "우리사주조합"
+        if not name or name in ("-", "합계", "계") or ratio is None:
+            continue
+        holders.append({"name": _name(name), "shares": shares, "ratio": ratio, "kind": cat})
+    return {"as_of": as_of, "holders": holders} if holders else None
+
+
 # --------------------------------------------------------------------------- 대량보유 보고서
 
 
