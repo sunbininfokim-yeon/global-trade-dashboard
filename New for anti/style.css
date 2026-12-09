@@ -7874,3 +7874,14 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .ao-holder { border-left: 3px solid #e8b86d; } .ao-parent { border-left: 3px solid #f08a8a; }
 .ao-me { border: 1px solid #7aa2f7; background: #1b2436; cursor: default; font-weight: 600; flex-direction: column; }
 .ao-sub { border-left: 3px solid #7dcfb6; } .ao-assoc { border-left: 3px solid #b4a7f5; }
+/* 예측 대상별 보기: up/down probability bars and hit record */
+.ms-xm-prob { display: grid; grid-template-columns: 170px 1fr; gap: 6px 14px; align-items: center; margin: 8px 0; }
+.ms-xm-prob-k { color: #94a3b8; font-size: 13px; }
+.ms-xm-prob-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: rgba(148,163,184,.15); }
+.ms-xm-prob-bar .up { background: #22c55e; } .ms-xm-prob-bar .dn { background: #ef4444; }
+.ms-xm-prob-v { grid-column: 2; font-size: 14px; }
+.ms-xm-hit { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid rgba(148,163,184,.15); }
+.ms-xm-hit-k { min-width: 90px; color: #94a3b8; font-size: 13px; }
+.ms-xm-hit-v b { font-size: 20px; } .ms-xm-hit-v small { color: #94a3b8; margin-left: 4px; }
+.ms-xm-hit-s { color: #94a3b8; font-size: 13px; }
+@media (max-width: 640px) { .ms-xm-prob { grid-template-columns: 1fr; } .ms-xm-prob-v { grid-column: 1; } }
