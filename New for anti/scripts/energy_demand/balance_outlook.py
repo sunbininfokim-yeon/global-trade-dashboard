@@ -110,6 +110,15 @@ def weather_row(series, observed_hdd, nino, climate, coefficients, target, throu
 
 
 def archive_issues(directory, as_of):
+    # Every November issue from 2019 on must be present. A partial cache (global_outlook
+    # timed out half way) once validated HDD on 2 winters instead of 7 and dropped the
+    # forecast HDD, yet the file was written as if nothing had happened.
+    last = int(as_of[:4]) if f"{as_of[:4]}-11-08" <= as_of else int(as_of[:4]) - 1
+    missing = [f"{year}-11" for year in range(2019, last + 1)
+               if not (directory / f"{year}-11.json").exists()]
+    if missing:
+        raise RuntimeError(f"NMME market summaries missing for {', '.join(missing)} in {directory}; "
+                           "rerun global_outlook.py before the balance outlook")
     output = {region: {} for region in REGIONS}
     for source in sorted(directory.glob("*-11.json")):
         issue = source.stem

@@ -176,23 +176,63 @@ function dataTable(headers, rows) {
 }
 
 export function mountHeat(panel, data, today) {
-    const display = (value, unit) => Number.isFinite(value) ? `${numbers.format(value)} ${unit}` : '예보 없음';
+    const display = (value, unit) => Number.isFinite(value) ? `${numbers.format(value)}${unit.startsWith('만') ? '' : ' '}${unit}` : '예보 없음';
     const total = (rows, key) => rows.every(row => Number.isFinite(row.values[key]))
         ? rows.reduce((sum, row) => sum + row.values[key], 0) : null;
+    // Coal is reported in 천 톤; show it in 만 톤 like every other tonnage on this panel.
+    const unitOf = (series) => series.unit === '천 톤' ? '만 톤' : series.unit;
+    const scaleOf = (series) => series.unit === '천 톤' ? 0.1 : 1;
     const heading = el('h3', '겨울 난방·공정열 수요 시나리오 · 한국', 'section-title');
-    const time = el('p', `${data.periods[0]} ~ ${data.periods.at(-1)} · 산출일 ${data.as_of}`, 'stock-note');
+    const time = el('p', `${data.periods[0]} ~ ${data.periods.at(-1)} 겨울`, 'stock-note');
     const fresh = data.as_of <= today && today <= data.valid_until;
     panel.replaceChildren(heading, time);
     if (fresh) {
+        const winter = (series, key) => {
+            const value = total(series.scenarios, key);
+            return value == null ? null : value * scaleOf(series);
+        };
+        const gas = data.series.find(row => row.id === 'gas_heat');
+        const coal = data.series.find(row => row.id === 'coal');
+        const cards = [];
+        if (gas) {
+            const forecast = winter(gas, 'forecast');
+            const normal = winter(gas, 'normal');
+            const change = forecast != null && normal ? (forecast / normal - 1) * 100 : null;
+            cards.push({label: '난방용 도시가스 · 계절예보', value: display(forecast, unitOf(gas)),
+                sub: change == null ? null : `평년 대비 ${signed.format(change)}%`});
+            cards.push({label: '난방용 도시가스 · 한랭 −2°C', value: display(winter(gas, 'cold'), unitOf(gas)),
+                sub: `온난 +2°C면 ${display(winter(gas, 'warm'), unitOf(gas))}`});
+        }
+        if (coal) {
+            const basis = coal.scenarios[0]?.method === 'last_year' ? '전년 동월 기준' : '날씨 반영';
+            cards.push({label: '시멘트 등 공정열 유연탄', value: display(winter(coal, 'forecast'), unitOf(coal)), sub: basis});
+        }
+        panel.append(summaryCards(cards));
+        // The ENSO signal is only trustworthy inside the range the model has seen.
+        const history = data.series.flatMap(row => row.history.map(point => point.nino34)).filter(Number.isFinite);
+        const [low, high] = [Math.min(...history), Math.max(...history)];
+        const usesEnso = data.series.some(row => row.scenarios.some(s => s.method === 'weather_enso'));
+        let outside = false;
         const weatherRows = data.periods.map(period => {
             const signal = data.signals[period];
-            return [period, temp(signal?.air_c), temp(signal?.nino34_c), signal?.released_at || '자료 없음'];
+            const nino = signal?.nino34_c;
+            const beyond = Number.isFinite(nino) && (nino < low || nino > high);
+            outside ||= beyond;
+            return [period, temp(signal?.air_c), temp(nino) + (beyond ? ' *' : ''), signal?.released_at || '자료 없음'];
         });
-        panel.append(dataTable(['대상 월', '지상기온 평년 대비', 'Niño 3.4 수온 편차', 'NOAA 발행일'], weatherRows));
+        const weather = el('details', null, 'eo-details');
+        weather.append(el('summary', `계절예보 입력 · NOAA ${data.signals[data.periods[0]]?.released_at || ''} 발행`),
+            dataTable(['대상 월', '기온 평년 대비', 'Niño 3.4', 'NOAA 발행일'], weatherRows));
+        if (outside) {
+            weather.append(el('p', `* 과거 학습 범위(${temp(low)} ~ ${temp(high)}) 밖의 수온 예보입니다. `
+                + (usesEnso ? '이 값으로 외삽한 결과라 해석에 주의하세요.' : '이번 전망 계산에는 쓰이지 않았습니다.'), 'stock-note'));
+        }
+        panel.append(weather);
     } else {
         panel.append(el('p', '최근 겨울 시나리오 갱신 대기', 'stock-note'));
     }
     for (const series of data.series) {
+        const show = (value) => display(Number.isFinite(value) ? value * scaleOf(series) : value, unitOf(series));
         const card = el('article', null, 'stock-item');
         const dataset = series.dataset;
         const inputRange = dataset ? `${dataset.from} ~ ${dataset.through} · ${dataset.months}개월` : `입력 실적 ${series.actual_through}까지`;
@@ -205,8 +245,8 @@ export function mountHeat(panel, data, today) {
             const keys = ['forecast', 'normal', 'cold', 'warm'];
             const conditions = ['대상 월', '계절예보 조건', '평년', '한랭 −2°C', '온난 +2°C'];
             const summary = keys.map(key => total(rows, key));
-            const monthly = rows.map(row => [row.period, ...keys.map(key => display(row.values[key], series.unit))]);
-            card.append(dataTable(conditions, [...monthly, ['겨울 합계', ...summary.map(value => display(value, series.unit))]]));
+            const monthly = rows.map(row => [row.period, ...keys.map(key => show(row.values[key]))]);
+            card.append(dataTable(conditions, [...monthly, ['겨울 합계', ...summary.map(value => show(value))]]));
             const check = rows[0];
             if (check.method === 'baseline' || check.method === 'last_year') {
                 const baseline = check.method === 'last_year' ? '전년 동월' : '최근 4년 동월 평균';
@@ -214,8 +254,8 @@ export function mountHeat(panel, data, today) {
             } else {
                 const result = check.with_observed_weather;
                 const archived = check.with_archived_forecast;
-                const score = `실제 기온으로 검증 ${result.months}개월 · 월평균 절대오차 ${display(result.reference_mae, series.unit)} → ${display(result.mae, series.unit)}`;
-                const operational = archived ? ` · 당시 NOAA 예보 적용 ${archived.months}개월 오차 ${display(archived.mae, series.unit)} (계절 기준 ${display(archived.reference_mae, series.unit)})` : '';
+                const score = `실제 기온으로 검증 ${result.months}개월 · 월평균 절대오차 ${show(result.reference_mae)} → ${show(result.mae)}`;
+                const operational = archived ? ` · 당시 NOAA 예보 적용 ${archived.months}개월 오차 ${show(archived.mae)} (계절 기준 ${show(archived.reference_mae)})` : '';
                 card.append(el('p', score + operational, 'stock-note'));
                 if (check.method === 'weather') {
                     card.append(el('p', '기온의 영향으로 계산했습니다. Niño 3.4의 추가 효과는 과거 비교에서 채택 기준을 충족하지 못했습니다.', 'stock-note'));
@@ -225,12 +265,12 @@ export function mountHeat(panel, data, today) {
                 const trendTotal = rows.reduce((sum, row) => sum + row.trend_sensitivity, 0);
                 const trend = el('details');
                 const comparison = check.trend_validation;
-                trend.append(el('summary', `최근 사용량의 선형 추세를 더하면 겨울 ${display(trendTotal, series.unit)}`));
-                trend.append(dataTable(['대상 월', '추세 적용 수요'], rows.map(row => [row.period, display(row.trend_sensitivity, series.unit)])));
+                trend.append(el('summary', `최근 사용량의 선형 추세를 더하면 겨울 ${show(trendTotal)}`));
+                trend.append(dataTable(['대상 월', '추세 적용 수요'], rows.map(row => [row.period, show(row.trend_sensitivity)])));
                 if (comparison) {
-                    trend.append(el('p', `과거 예보 검증 ${comparison.from} ~ ${comparison.through} 중 ${comparison.months}개월 · 월평균 절대오차 ${display(comparison.reference_mae, series.unit)} → ${display(comparison.mae, series.unit)}`, 'stock-note'));
+                    trend.append(el('p', `과거 예보 검증 ${comparison.from} ~ ${comparison.through} 중 ${comparison.months}개월 · 월평균 절대오차 ${show(comparison.reference_mae)} → ${show(comparison.mae)}`, 'stock-note'));
                     if (comparison.blocks?.length > 1) {
-                        const blockRows = comparison.blocks.map(block => [`${block.from} ~ ${block.through}`, display(block.reference_mae, series.unit), display(block.mae, series.unit)]);
+                        const blockRows = comparison.blocks.map(block => [`${block.from} ~ ${block.through}`, show(block.reference_mae), show(block.mae)]);
                         trend.append(dataTable(['검증 구간', '기본 오차', '추세 적용 오차'], blockRows));
                     }
                 }
@@ -249,7 +289,7 @@ export function mountHeat(panel, data, today) {
                 const output = el('output');
                 function updateOperations() {
                     const change = Number(input.value);
-                    output.textContent = ` ${signed.format(change)}% · 겨울 ${display(summary[1] * (1 + change / 100), series.unit)}`;
+                    output.textContent = ` ${signed.format(change)}% · 겨울 ${show(summary[1] * (1 + change / 100))}`;
                 }
                 input.addEventListener('input', updateOperations);
                 updateOperations();
@@ -260,7 +300,7 @@ export function mountHeat(panel, data, today) {
         const history = el('details');
         history.append(el('summary', '과거 같은 달의 날씨·수요 보기'));
         history.append(dataTable(['월', '기온 편차', 'Niño 3.4', series.id === 'gas_heat' ? '난방 수요 추정' : '공정열 연료탄 사용량'],
-            [...series.history].reverse().map(row => [row.period, temp(row.air_c), temp(row.nino34), display(row.value, series.unit)])));
+            [...series.history].reverse().map(row => [row.period, temp(row.air_c), temp(row.nino34), show(row.value)])));
         card.append(history);
         panel.append(card);
     }
@@ -460,11 +500,74 @@ export function mount(panel, payload, today = koreanDay(), weekly = null) {
     chooseCountry();
 }
 
+function addDays(day, count) {
+    const stamp = new Date(day + 'T00:00:00Z');
+    stamp.setUTCDate(stamp.getUTCDate() + count);
+    return stamp.toISOString().slice(0, 10);
+}
+
+// Monthly files are shown for 35 days after their as-of date unless they say otherwise.
+function freshness(asOf, validUntil, today) {
+    const until = validUntil || (asOf ? addDays(asOf, 35) : null);
+    const stale = !asOf || !until || today > until;
+    const node = el('p', asOf ? `기준일 ${asOf}` : '기준일 없음', 'eo-chip');
+    if (stale) {
+        node.classList.add('is-stale');
+        node.textContent += ` · 갱신 지연 (${until || '만료일 없음'} 만료) — 수치는 참고용`;
+    } else {
+        node.textContent += ` · ${until}까지 유효`;
+    }
+    return {node, stale};
+}
+
+function summaryCards(items) {
+    const grid = el('div', null, 'eo-cards');
+    for (const item of items.filter(Boolean)) {
+        const card = el('div', null, 'eo-card');
+        card.append(el('span', item.label, 'eo-card-label'), el('strong', item.value, 'eo-card-value'));
+        if (item.sub) card.append(el('span', item.sub, 'eo-card-sub'));
+        grid.append(card);
+    }
+    return grid;
+}
+
+const LNG_GJ_PER_TONNE = 49.2; // same net calorific value the balance outlook converts with
+
+// Korea's next-month power fuel at a glance, and why the two LNG numbers differ: KEPCO's
+// subsidiaries report their own burn, while Ember's gas generation covers every plant.
+function powerSummary(power, burn, today) {
+    const market = power?.markets?.KOR;
+    const month = market?.months?.[0];
+    if (!month) return null;
+    const fuels = burn?.markets?.KOR?.fuels;
+    const burnFresh = burn && today <= addDays(burn.as_of, 35);
+    const kepco = (fuel) => burnFresh ? fuels?.[fuel]?.months?.find(row => row.period === month.period) : null;
+    const lng = kepco('gas');
+    const coal = kepco('coal');
+    const national = month.gas?.input_pj;
+    const nationalTonnes = Number.isFinite(national) ? national * 1e6 / LNG_GJ_PER_TONNE : null;
+    const wrap = el('div');
+    wrap.append(el('p', `한국 · ${month.period} 전망`, 'eo-kicker'), summaryCards([
+        lng && {label: '발전용 LNG · 한전 자회사', value: ton(lng.point),
+            sub: Number.isFinite(lng.lo) ? `범위 ${ton(lng.lo)} ~ ${ton(lng.hi)}` : null},
+        coal && {label: '발전용 유연탄 · 한전 자회사', value: ton(coal.point),
+            sub: Number.isFinite(coal.lo) ? `범위 ${ton(coal.lo)} ~ ${ton(coal.hi)}` : null},
+        nationalTonnes && {label: '가스 발전 연료 · 전국 추정', value: ton(nationalTonnes),
+            sub: `${numbers.format(national)} PJ · 발전량 ${numbers.format(month.gas.generation_twh)} TWh`},
+    ]));
+    if (lng && nationalTonnes) {
+        const share = Math.round(lng.point / nationalTonnes * 100);
+        wrap.append(el('p', `한전 자회사 LNG(${ton(lng.point)})는 전국 가스 발전 연료 추정(${ton(nationalTonnes)})의 약 ${share}%입니다. `
+            + `나머지는 민간 발전사 등 한전 자회사 집계 밖입니다. 전국 추정은 Ember 발전량 ÷ 효율 50%, LNG ${LNG_GJ_PER_TONNE} GJ/톤 환산입니다.`, 'eo-note'));
+    }
+    return wrap;
+}
+
 function init() {
     const news = document.getElementById('news-content');
     const title = document.getElementById('current-view-title');
     if (!news || !title || document.querySelector('[data-energy-demand-outlook]')) return;
-    const panel = el('section', null, 'stock-card');
+    const panel = el('section', null, 'stock-card eo');
     panel.dataset.energyDemandOutlook = '';
     panel.hidden = true;
     news.before(panel);
@@ -472,12 +575,14 @@ function init() {
     let mounted = false;
     let lastCommodity;
     let switchMetric;
+    let switchView;
     async function sync() {
         const active = typeof currentCommodity !== 'undefined' && ['gas', 'thermal_coal'].includes(currentCommodity);
         panel.hidden = !active;
         if (active && currentCommodity !== lastCommodity) {
             lastCommodity = currentCommodity;
             switchMetric?.(currentCommodity === 'gas' ? 'lng_import' : 'coal_power');
+            switchView?.();
         }
         if (!active || mounted || pending) return;
         panel.textContent = '기상 수요 전망을 불러오는 중…';
@@ -492,22 +597,49 @@ function init() {
             const hasBalance = balance?.schema_version === 'energy_balance_outlook_v1';
             const hasPower = power?.schema_version === 'thermal_power_outlook_v1';
             const balanceRenderer = hasBalance || hasPower
-                ? await import('./energy-balance-outlook.mjs').catch(() => null) : null;
+                ? await import('./energy-balance-outlook.mjs?v=2').catch(() => null) : null;
             if (hasGlobal || hasHeat || balanceRenderer) {
-                const nav = el('label', '보기 ');
-                const view = el('select');
-                nav.append(view);
                 const today = koreanDay();
+                const header = el('div', null, 'eo-head');
+                header.append(el('h3', '에너지 수요 전망', 'eo-title'));
+                const tabs = el('div', null, 'eo-tabs');
+                tabs.setAttribute('role', 'tablist');
+                panel.replaceChildren(header, tabs);
                 const panes = [];
-                panel.replaceChildren(nav);
-                const addView = (label) => {
-                    const pane = el('div');
-                    pane.hidden = panes.length > 0;
-                    panes.push(pane);
-                    view.append(el('option', label));
-                    panel.append(pane);
-                    return pane;
+                const select = (index) => {
+                    panes.forEach((entry, i) => {
+                        entry.pane.hidden = i !== index;
+                        entry.tab.setAttribute('aria-selected', String(i === index));
+                    });
+                    try { localStorage.setItem('eo-view-' + lastCommodity, panes[index].key); } catch (_) {}
+                    window.dispatchEvent(new Event('resize'));
                 };
+                // `asOf`/`validUntil` drive the freshness chip; no validUntil means 35 days.
+                const addView = (key, label, asOf, validUntil) => {
+                    const pane = el('div', null, 'eo-pane');
+                    const tab = el('button', label, 'eo-tab');
+                    tab.type = 'button';
+                    tab.setAttribute('role', 'tab');
+                    const index = panes.length;
+                    tab.addEventListener('click', () => select(index));
+                    tabs.append(tab);
+                    const chip = freshness(asOf, validUntil, today);
+                    pane.append(chip.node);
+                    if (chip.stale) pane.classList.add('eo-stale');
+                    const body = el('div');
+                    pane.append(body);
+                    panes.push({key, pane, tab});
+                    panel.append(pane);
+                    return body;
+                };
+                const showDefault = () => {
+                    let saved = null;
+                    try { saved = localStorage.getItem('eo-view-' + lastCommodity); } catch (_) {}
+                    const preferred = saved || (lastCommodity === 'gas' ? 'heat' : 'thermal');
+                    const index = panes.findIndex(entry => entry.key === preferred);
+                    select(index >= 0 ? index : 0);
+                };
+                switchView = showDefault;
                 const inventories = balanceRenderer && (hasPower || hasBalance)
                     ? fetch('/public/data/gas_storage_v1.json', {cache: 'no-cache'})
                         .then(response => response.ok ? response.json() : null).catch(() => null)
@@ -516,23 +648,24 @@ function init() {
                     const measured = burn?.schema_version === 'power_fuel_burn_v1' ? burn : null;
                     const stress = dispatch?.schema_version === 'dispatch_stress_v1' ? dispatch : null;
                     const supply = europe?.schema_version === 'europe_supply_v1' ? europe : null;
-                    const updateSupply = balanceRenderer.mountThermalPower(
-                        addView('발전용 석탄·가스 수요 전망'), power, measured, stress, supply);
+                    const body = addView('thermal', '발전 연료', power.as_of);
+                    const cards = powerSummary(power, measured, today);
+                    const host = el('div');
+                    body.append(...(cards ? [cards] : []), host);
+                    const updateSupply = balanceRenderer.mountThermalPower(host, power, measured, stress, supply);
                     inventories.then(updateSupply).catch(() => {});
                 }
                 if (balanceRenderer && hasBalance) {
-                    const balancePane = addView('석탄·LNG 겨울 수급 전망');
+                    const balancePane = addView('balance', '겨울 수급', balance.as_of);
                     const updateInventories = balanceRenderer.mountBalance(balancePane, balance);
                     inventories.then(updateInventories).catch(() => {});
                 }
-                if (hasHeat) mountHeat(addView('겨울 난방·공정열 시나리오'), heat, today);
+                if (hasHeat) mountHeat(addView('heat', '난방·공정열', heat.as_of, heat.valid_until), heat, today);
                 if (hasGlobal) {
-                    switchMetric = mountMarkets(addView('글로벌·국가 비교'), global, today, lastCommodity === 'gas' ? 'lng_import' : 'coal_power');
+                    switchMetric = mountMarkets(addView('global', '국가 비교', global.as_of), global, today, lastCommodity === 'gas' ? 'lng_import' : 'coal_power');
                 }
-                if (hasLegacy) mount(addView('한국 발전·도시가스 공급'), payload, today, weekly);
-                view.addEventListener('change', () => {
-                    panes.forEach((pane, index) => { pane.hidden = view.selectedIndex !== index; });
-                });
+                if (hasLegacy) mount(addView('korea', '한국 공급', payload.as_of, payload.valid_until), payload, today, weekly);
+                showDefault();
             } else if (hasLegacy) {
                 mount(panel, payload, koreanDay(), weekly);
             } else {
