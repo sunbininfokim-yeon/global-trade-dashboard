@@ -200,3 +200,21 @@ test('France links the president and prime minister cards and keeps gazette, rel
     assert.deepEqual(filterUsaPolitics(rows, { stream: 'policy', institution: 'jorf' }).map(({ id }) => id), ['law']);
     assert.deepEqual(filterUsaPolitics(rows, { stream: 'news', person: 'example-incumbent' }).map(({ id }) => id), ['coverage']);
 });
+
+test('Fed search matches local labels and keeps official remarks outside the press view', () => {
+    const rows = [
+        { id: 'fed-statement', title: 'Monetary policy', stream: 'policy', institutions: ['federal_reserve'],
+            kind: 'remarks', topics: [], people: [] },
+        { id: 'fed-article', title: 'La Réserve fédérale annonce sa décision', stream: 'news',
+            institutions: ['federal_reserve'], publisher: 'Le Figaro', kind: 'news', topics: [], people: [],
+            press_perspective: 'right', press_source_url: 'https://example.org/publisher-evidence' },
+        { id: 'local-bank', title: 'Bank of England decision', stream: 'news', institutions: ['bank_of_england'],
+            kind: 'news', topics: [], people: [] },
+    ];
+    const filters = { stream: 'news', institution: 'federal_reserve', query: '미 연준', perspective: 'right' };
+    assert.deepEqual(filterUsaPolitics(rows, filters).map(({ id }) => id), ['fed-article']);
+    const data = { person_labels: {}, topic_labels: {} };
+    assert.match(usaPoliticsItemHtml(rows[1], data), /Le Figaro · <a[^>]+>보수 성향/);
+    assert.doesNotMatch(usaPoliticsItemHtml(rows[0], data), /성향/);
+    assert.doesNotMatch(relatedUsaPoliticsHtml('government', 'GBR'), /data-news-preview="news"/);
+});

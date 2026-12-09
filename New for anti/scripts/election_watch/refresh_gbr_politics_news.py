@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo
 
 from gbr_politics_roster import NATIONAL_SECURITY_OFFICE, load_uk_offices
 from politics_article_crawl import ArticleCrawler
+from politics_media import press_config, press_snapshot, references_fed
 from politics_office_terms import expired_office_scopes, has_current_title, independent_reference, is_in_term, office_scopes, person_terms, reconcile_terms
 from refresh_usa_politics_news import (
     WINDOW_DAYS, body_text, clean_url, document_kind, feed_entries,
@@ -138,6 +139,8 @@ def apply_uk_offices(row, directory, affiliations):
         and (key not in ended or independent_reference(rule, row["title"]))
     ]
     scopes.extend(office_scopes(people, affiliations, day))
+    if "federal_reserve" in row.get("institutions", ()) or references_fed(row["title"]):
+        scopes.append("federal_reserve")
     for person in people:
         key = person["id"]
         official_scopes = {scope for seat in affiliations.get(key, ()) for scope in seat["institutions"]}
@@ -318,13 +321,15 @@ def parse_source(source, reader, now, publishers, directory, match, crawler=None
         if not url:
             continue
         publisher = None
+        domain = host(url)
         excerpt = body_text(entry, "description") or body_text(entry, "summary")
         if source.get("search") or "query" in source:
             origin_label = entry.find("{*}source")
             if origin_label is None or host(url) != "news.google.com" or not urlsplit(url).path.startswith("/rss/articles/"):
                 continue
-            publisher = publishers.get(host(origin_label.get("url", "")))
-            if not publisher:
+            domain = host(origin_label.get("url", ""))
+            publisher = publishers.get(domain)
+            if not publisher or domain not in source.get("allowed_publishers", publishers):
                 continue
             title = title.removesuffix(" - " + (origin_label.text or "").strip())
             excerpt = ""
@@ -332,8 +337,15 @@ def parse_source(source, reader, now, publishers, directory, match, crawler=None
             continue
         if source.get("institution") == "bank_of_england":
             excerpt = f"Bank of England. {excerpt}"
+        is_fed = references_fed(f"{title} {excerpt}")
+        if source.get("requires_fed") and not is_fed:
+            continue
         kind = document_kind(entry, {"group": "media", "kind": "news"}, title) if source.get("media") else None
         item = make_row(title, url, moment, source, directory, match, excerpt, publisher, kind)
+        if source.get("media"):
+            item["publisher_domain"] = domain
+            if is_fed and "federal_reserve" not in item["institutions"]:
+                item["institutions"].append("federal_reserve")
         if not source.get("require_match") or item["people"] or (crawler and crawler.eligible(url)):
             items.append(item)
     return items
@@ -429,7 +441,8 @@ def refresh(config, directory, previous, now, reader=fetch, *, office_rosters=No
         statuses.append({
             "id": source_id, "label": source["label"], "stream": "news" if source.get("media") else "policy",
             "feed_url": source["request_url"], "item_count": len(selected),
-            "institutions": institution_scopes([source["institution"]]) if "institution" in source else [],
+            "institutions": institution_scopes([source.get("institution") or source["requires_institution"]])
+            if source.get("institution") or source.get("requires_institution") else [],
             "status": ("stale" if selected else "unavailable") if error else "ok",
             "last_success_at": old_sources.get(source_id, {}).get("last_success_at") if error else now.isoformat(),
         })
@@ -471,7 +484,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=OUTPUT)
     args = parser.parse_args()
-    config = json.loads(CONFIG.read_text(encoding="utf-8"))
+    config = press_config(json.loads(CONFIG.read_text(encoding="utf-8")), "GBR", "publisher_hosts")
     countries = json.loads((DATA / "elections_board_v1.json").read_text(encoding="utf-8"))["countries"]
     previous = json.loads(args.output.read_text(encoding="utf-8")) if args.output.exists() else {}
     if previous and previous.get("schema") != SCHEMA:
@@ -487,7 +500,7 @@ def main():
                           crawler=crawler, office_terms=terms)
     except RuntimeError as error:
         parser.exit(1, f"{error}\n")
-    write_snapshot(args.output, payload)
+    write_snapshot(args.output, press_snapshot(payload))
     print(f"{len(payload['items'])} recent items and {len(payload['major_reports'])} reports → {args.output}")
 
 

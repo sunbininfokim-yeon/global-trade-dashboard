@@ -1,6 +1,6 @@
 import { bioguideUrl, escapeHtml, personLinkHtml } from '../../ui.js';
 import { hemicycle, seatLegend } from './hemicycle.js';
-import { usaPoliticsPersonSlot } from './usa-politics-news.js?v=14';
+import { usaPoliticsPersonSlot } from './usa-politics-news.js?v=15';
 
 const PARTY = {
     GOP: { ko: '공화당', color: '#dc2626' },

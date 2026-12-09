@@ -20,6 +20,7 @@ from urllib.request import Request, urlopen
 from xml.etree import ElementTree as ET
 from zoneinfo import ZoneInfo
 
+from politics_media import press_config, press_snapshot, references_fed
 from politics_office_terms import expired_office_scopes, independent_reference, is_in_term, office_scopes, person_terms
 from usa_politics_agencies import treasury_entries
 from usa_politics_executive import (
@@ -243,7 +244,8 @@ def normalize(entry, source, publishers, now, match_people, match_executive, aff
     if is_search:
         publisher = entry.find("{*}source")
         domain = host(publisher.get("url", "")) if publisher is not None else ""
-        if domain not in publishers or not urlsplit(url).path.startswith("/rss/articles/"):
+        if (domain not in publishers or domain not in source.get("allowed_publishers", publishers)
+                or not urlsplit(url).path.startswith("/rss/articles/")):
             return None
         publisher_name = (publisher.text or "").strip()
         title = title.removesuffix(" - " + publisher_name).strip()
@@ -296,6 +298,11 @@ def normalize(entry, source, publishers, now, match_people, match_executive, aff
             if person["id"] == attributed:
                 person["match"] = "issuer"
     if group == "media":
+        is_fed = references_fed(f"{title} {context}")
+        if is_fed and "federal_reserve" not in institutions:
+            institutions.append("federal_reserve")
+        if source.get("requires_fed") and not is_fed:
+            return None
         if source.get("requires_us"):
             categories = {(category.text or "").strip() for category in entry.findall("{*}category")}
             if "U.S." not in categories and not US_POLITICAL_CONTEXT.search(f"{title} {context}"):
@@ -333,6 +340,8 @@ def normalize(entry, source, publishers, now, match_people, match_executive, aff
         "topics": topics,
         "people": people,
     }
+    if group == "media":
+        row["publisher_domain"] = domain
     if publication_date:
         row["document_date"] = publication_date
     if entry.get("body_state"):
@@ -438,6 +447,8 @@ def dated_us_scopes(row, catalog, affiliation, day, people_at_date, match):
             for term in catalog.get(key, {}).get("terms", ())
         )
     }
+    if "federal_reserve" not in scopes and ("federal_reserve" in row.get("institutions", ()) or references_fed(row["title"])):
+        scopes.append("federal_reserve")
     if independent_reference(re.compile(r"\b(?:White House|Trump administration|Biden administration)\b", re.I), row["title"]):
         independent.add("white_house")
     if independent_reference(re.compile(r"\b(?:U\.S\. Senate|House of Representatives|Congress)\b", re.I), row["title"]):
@@ -689,7 +700,7 @@ def main():
     parser.add_argument("--reindex-reports", action="store_true",
                         help="Publish curated major reports without fetching feeds")
     args = parser.parse_args()
-    config = json.loads(CONFIG.read_text(encoding="utf-8"))
+    config = press_config(json.loads(CONFIG.read_text(encoding="utf-8")), "USA", "media_publishers")
     previous = json.loads(args.output.read_text(encoding="utf-8")) if args.output.exists() else {}
     if previous and previous.get("schema") != SCHEMA:
         parser.exit(1, f"Unexpected schema in {args.output}\n")
@@ -720,7 +731,7 @@ def main():
         payload = with_major_reports(payload, now)
     except (RuntimeError, ValueError) as error:
         parser.exit(1, f"{error}\n")
-    write_snapshot(args.output, payload)
+    write_snapshot(args.output, press_snapshot(payload))
     if args.reindex_reports:
         print(f"Published {len(payload['major_reports'])} major reports → {args.output}")
         return

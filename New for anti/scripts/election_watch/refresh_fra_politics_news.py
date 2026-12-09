@@ -14,6 +14,7 @@ from xml.etree import ElementTree as ET
 from zoneinfo import ZoneInfo
 
 from fra_politics_roster import sync_offices
+from politics_media import press_config, press_snapshot, references_fed
 from politics_office_terms import expired_office_scopes, independent_reference, is_in_term, office_scopes, person_terms
 from refresh_gbr_politics_news import merge_coverage, merge_matches, people_matcher
 from refresh_usa_politics_news import WINDOW_DAYS, body_text, clean_url, feed_entries, fetch, host, latest, utc, write_snapshot
@@ -171,19 +172,29 @@ def feed_records(reader, source, url, now, publishers):
         article_url = clean_url(raw_url)
         if not article_url or host(article_url) != host(url):
             continue
+        domain = host(article_url)
         publisher, excerpt = source["label"], body_text(entry, "description") or body_text(entry, "summary")
         if source.get("query"):
             attribution = entry.find("{*}source")
-            if attribution is None or host(attribution.get("url", "")) not in publishers or "/rss/articles/" not in article_url:
+            if attribution is None or "/rss/articles/" not in article_url:
+                continue
+            domain = host(attribution.get("url", ""))
+            if domain not in publishers or domain not in source.get("allowed_publishers", publishers):
                 continue
             publisher = (attribution.text or "").strip()
             title = title.removesuffix(" - " + publisher)
             excerpt = ""
-        yield title, article_url, published, excerpt, publisher, source.get("kind", "statement" if not source.get("query") else "news")
+        kind = source.get("kind", "statement" if not source.get("query") else "news")
+        if source.get("query") and re.match(r"^(?:[«“]\s*)?(?:tribune|éditorial|chronique|opinion)\b", title, re.I):
+            kind = "opinion"
+        yield title, article_url, published, excerpt, publisher, kind, domain
 
 
 def normalize(record, source, match, affiliations, previous=None):
-    title, url, published, excerpt, publisher, kind = record
+    title, url, published, excerpt, publisher, kind, *origin = record
+    is_fed = references_fed(f"{title} {excerpt}")
+    if source.get("requires_fed") and not is_fed:
+        return None
     day = local_day(published)
     found = merge_matches((previous or {}).get("people", ()), match(title, excerpt, published.isoformat()))
     day_people = [person for person in found if person["id"] not in affiliations
@@ -198,6 +209,8 @@ def normalize(record, source, match, affiliations, previous=None):
         if mentions and (key not in finished or independent_reference(rule, normalized)):
             scopes.append(key)
     scopes.extend(office_scopes(day_people, affiliations, day))
+    if is_fed:
+        scopes.append("federal_reserve")
     if source.get("require_people") and not day_people:
         return None
     if source.get("query") and not (day_people or scopes):
@@ -218,6 +231,7 @@ def normalize(record, source, match, affiliations, previous=None):
         "institutions": list(dict.fromkeys(scopes)), "topics": previous["topics"] if previous else
         classify(normalized, words(excerpt), rules_by_topic=TOPIC_RULES),
         "people": day_people,
+        **({"publisher_domain": origin[0]} if stream == "news" and origin else {}),
     }
 
 
@@ -251,7 +265,7 @@ def refresh(config, personnel, previous, now, reader=fetch, *, reference=None):
             for old in previous.get("items", []) + previous.get("major_reports", []):
                 if key in old["source_ids"] and (published := utc(old["published_at"])) and published >= cutoff:
                     # Tag saved rows again so a departure also corrects previously gathered headlines.
-                    record = (old["title"], old["url"], published, "", old["publisher"], old["kind"])
+                    record = (old["title"], old["url"], published, "", old["publisher"], old["kind"], old.get("publisher_domain"))
                     if updated := normalize(record, source, match, affiliations, old):
                         retained[updated["id"]] = updated
             for row in items:
@@ -260,8 +274,9 @@ def refresh(config, personnel, previous, now, reader=fetch, *, reference=None):
             statuses.append({"id": key, "label": source["label"], "feed_url": url, "group": "media" if source.get("query") else "agencies",
                              "status": "ok" if not error else "stale" if selected else "unavailable",
                              "item_count": len(selected), "last_success_at": now.isoformat() if not error else
-                             old_sources.get(key, {}).get("last_success_at"), "institutions": [source["institution"]]
-                             if source.get("institution") else []})
+                             old_sources.get(key, {}).get("last_success_at"), "institutions": [
+                                 source.get("institution") or source["requires_institution"]
+                             ] if source.get("institution") or source.get("requires_institution") else []})
             for row in selected:
                 if row["id"] in gathered:
                     merge_coverage(gathered[row["id"]], row)
@@ -316,7 +331,8 @@ def main():
     parser.add_argument("--personnel-ref")
     parser.add_argument("--output", type=Path, default=DATA / f"{SCHEMA}.json")
     args = parser.parse_args()
-    config = json.loads((ROOT / "config/fra_politics_sources.json").read_text(encoding="utf-8"))
+    config = press_config(json.loads((ROOT / "config/fra_politics_sources.json").read_text(encoding="utf-8")),
+                          "FRA", "publishers")
     personnel = json.loads(args.personnel.read_text(encoding="utf-8"))
     previous = json.loads(args.output.read_text(encoding="utf-8")) if args.output.exists() else {}
     if personnel.get("schema") != "fra_personnel_v1" or personnel.get("country") != "FRA":
@@ -327,7 +343,7 @@ def main():
         data = refresh(config, personnel, previous, datetime.now(timezone.utc), reference=args.personnel_ref)
     except RuntimeError as error:
         parser.exit(1, f"{error}\n")
-    write_snapshot(args.output, data)
+    write_snapshot(args.output, press_snapshot(data))
     print(f"France: {len(data['items'])} items, {len(data['major_reports'])} reports, {len(data['people_directory'])} people")
 
 
