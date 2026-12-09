@@ -398,6 +398,7 @@ const loadCompany = async (out, inst) => {
         if (engineView) {
             KFA_VIEW = engineView;          // pecrBind loads deal-tab peers off KFA_VIEW
             pecrBind(out, engine);
+            kfaDecorateHistory(out, engine.pecr);
         }
 
         out.querySelectorAll('[data-level]').forEach((b) => b.addEventListener('click', () => {

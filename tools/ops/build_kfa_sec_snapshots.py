@@ -46,7 +46,7 @@ OUT_DIR = ROOT / 'New for anti' / 'public' / 'data' / 'kfa_pecr'
 sys.path.insert(0, str(ENGINE))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-BUILDER_VERSION = '2026-11-26.us2'
+BUILDER_VERSION = '2026-12-09.us3'   # us3: investor_metrics.history (카드 연도별 추이)
 UA = os.environ.get('SEC_USER_AGENT') or 'global-trade-dashboard research client'
 NAVER_US = 'https://api.stock.naver.com/stock/exchange/{market}/marketValue?page={page}&pageSize=100'
 DEFAULT = ['AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'TSLA', 'JPM', 'BAC', 'WMT', 'COST', 'LLY', 'JNJ',
@@ -62,7 +62,7 @@ def fetch(url: str, cache: Path | None = None, ua: str = UA) -> bytes:
             req = urllib.request.Request(url, headers={'User-Agent': ua, 'Accept': 'application/json'})
             with urllib.request.urlopen(req, timeout=60) as res:
                 data = res.read()
-            time.sleep(0.15)          # SEC fair-access: well under 10 requests/second
+            time.sleep(0.6)           # SEC fair-access: ≤ 2 requests/second (SEC cap is 10)
             if cache:
                 cache.parent.mkdir(parents=True, exist_ok=True)
                 cache.write_bytes(data)
