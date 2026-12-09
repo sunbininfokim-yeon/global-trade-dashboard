@@ -153,6 +153,23 @@ def main():
     payload["skipped"] = {k: w for k, w in skipped}
 
     if not payload["regions"]:
+        # Between harvest and the next crop's first observable weather every
+        # region declines (December: all six roll to next season at once).
+        # That is the calendar, not a failure: keep the last published
+        # forecast and stamp when it was re-checked, so the crop watchdog
+        # can tell an off-season week from a pipeline that stopped.
+        off_season = bool(skipped) and all(
+            "has no observed weather yet" in why for _, why in skipped)
+        if override is None and off_season and os.path.exists(OUT):
+            with open(OUT, encoding="utf-8") as f:
+                prev = json.load(f)
+            prev["checked_at"] = payload["generated_at"]
+            prev["off_season_skipped"] = {k: w for k, w in skipped}
+            with open(OUT, "w", encoding="utf-8") as f:
+                json.dump(prev, f, indent=2, ensure_ascii=False)
+            log(f"off-season: kept forecast generated {prev.get('generated_at')}, "
+                f"checked_at {prev['checked_at']}")
+            return 0
         log("nothing to write")
         return 1
 

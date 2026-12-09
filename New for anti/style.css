@@ -7894,3 +7894,18 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .sc-ext small { color: var(--muted, #8b95a7); }
 .sc-ind { border-style: solid; cursor: pointer; }
 .sc-ind:hover { border-color: #7aa2f7; }
+/* #1236 monthly CPI watch basket */
+.mm-cpi-focus-group { margin: 6px 0; }
+.mm-cpi-focus-group > summary { cursor: pointer; font-size: 12.5px; color: #e2e8f0; padding: 4px 0; }
+.mm-cpi-focus-group > summary span { color: #94a3b8; font-size: 11px; margin-left: 4px; }
+.mm-cpi-focus-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font-size: 12px; color: #cbd5e1; padding: 4px 0 4px 6px; border-bottom: 1px solid rgba(255,255,255,.04); }
+.mm-cpi-focus-row.child { padding-left: 18px; }
+.mm-cpi-focus-row b { font-variant-numeric: tabular-nums; color: #e2e8f0; font-weight: 500; }
+.mm-cpi-focus-row.spike b { color: #fca5a5; }
+.mm-cpi-focus-row em { grid-column: 1 / span 2; font-style: normal; font-size: 10.5px; color: #94a3b8; }
+.mm-cpi-nsa { font-style: normal; font-size: 9.5px; color: #fbbf24; border: 1px solid rgba(251,191,36,.45); border-radius: 3px; padding: 0 3px; margin-left: 3px; }
+.mm-cpi-focus-ext { grid-column: 1 / span 2; font-size: 11px; }
+.mm-cpi-focus-ext summary { cursor: pointer; color: #7dd3fc; }
+.mm-cpi-focus-ext ul { margin: 4px 0 2px; padding-left: 14px; }
+.mm-cpi-focus-ext li { margin: 2px 0; color: #94a3b8; }
+.mm-cpi-focus-ext li a { color: #7dd3fc; margin-right: 4px; }

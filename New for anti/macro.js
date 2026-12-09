@@ -27,6 +27,7 @@ const MM_CPI_CONTRIB_PROMISE = {};
 //   internal  us_cpi_internal_watch_v1.json  each item's MoM against its own prior-36-month P90 (BLS, monthly)
 //   watch     us_cpi_watch_v1.json           external prices before the next CPI (weekly + release D-3)
 //   food      us_cpi_food_watch_v1.json      USDA wholesale egg alert (weekdays)
+//   evidence  us_cpi_release_evidence_v1.json  after a release: unusual CPI moves set against external prices
 const MM_CPI_WATCH = {};
 let MM_CPI_WATCH_STARTED = false;
 let MM_CPI_STRUCTURE_PROMISE = null;
@@ -1803,7 +1804,8 @@ const MM_CPI_RELATION_TYPES = {
 const mmCpiWatchLoad = () => {
     if (MM_CPI_WATCH_STARTED) return;
     MM_CPI_WATCH_STARTED = true;
-    [['internal', 'us_cpi_internal_watch_v1.json'], ['watch', 'us_cpi_watch_v1.json'], ['food', 'us_cpi_food_watch_v1.json']]
+    [['internal', 'us_cpi_internal_watch_v1.json'], ['watch', 'us_cpi_watch_v1.json'], ['food', 'us_cpi_food_watch_v1.json'],
+        ['evidence', 'us_cpi_release_evidence_v1.json']]
         .forEach(([k, f]) => fetch(`/public/data/${f}`, { cache: 'no-cache' })
             .then((r) => (r.ok ? r.json() : null)).catch(() => null)
             .then((doc) => { MM_CPI_WATCH[k] = doc || false; if (MM_CHART) mmPaint(); }));
@@ -1842,6 +1844,107 @@ const mmCpiInternalBlock = (ref) => {
     </div>`;
 };
 
+// #1236 monthly CPI watch basket (us_cpi_internal_watch_v1.json -> monthly_focus). BLS retail indexes by group,
+// each row optionally pointing at an external price the dashboard already collects (USDA, EIA, PPI, rate orders).
+// The external value is read from its own file through monthly_focus.source_feeds, never copied, so its date
+// and the CPI month are shown apart. Not a forecast, not a contribution -- the weights live in the contrib tab.
+const MM_CPI_FOCUS_GROUPS = {
+    grocery: '식료품(가정식)', restaurants: '외식', services: '서비스', nonfood_goods: '비식품 상품',
+    energy: '에너지', healthcare: '의료',
+};
+const MM_CPI_LINK_REL = {
+    input_cost: '원가 자료', same_product_different_sample: '같은 품목 · 다른 표본',
+    one_product_in_basket: '바구니 중 한 품목', local_rate_event: '지역 요율 시행',
+    different_market_sample: '다른 시장 표본', upstream_wholesale: '도매(상류) 가격',
+    promotion_sample_in_basket: '광고 특가 표본', producer_price_context: '생산자물가(PPI) 비교',
+    reference_only: '참고 자료',
+};
+const mmMonthsApart = (a, b) => {
+    const [ya, ma] = String(a).split('-').map(Number), [yb, mb] = String(b).split('-').map(Number);
+    return (yb * 12 + mb) - (ya * 12 + ma);
+};
+const mmSignPct = (v, d = 1) => (Number.isFinite(v) ? `${v >= 0 ? '+' : ''}${v.toFixed(d)}%` : '—');
+// The row a focus link points at: source_feeds[feed] names the file and the path to its array.
+const mmCpiFeedRow = (focus, link) => {
+    const feed = (focus.source_feeds || {})[link.feed];
+    if (!feed) return null;
+    const doc = { 'us_cpi_watch_v1.json': MM_CPI_WATCH.watch, 'us_cpi_food_watch_v1.json': MM_CPI_WATCH.food }[feed.file];
+    if (!doc) return null;
+    let arr = doc;
+    for (const k of feed.rows_path || []) arr = arr && arr[k];
+    return Array.isArray(arr) ? arr.find((r) => r && r.id === link.row_id) || null : null;
+};
+// One line for an external observation, whatever file it came from. Empty string = show the link only.
+const mmCpiExtValue = (row, cpiRef) => {
+    const o = row.observation || {};
+    if (row.status === 'unavailable' || o.status === 'source_unavailable') return '이번 수집 실패';
+    if (o.status === 'source_link_only') return '';
+    if (Number.isFinite(o.usd_per_gallon)) return `${o.observed_on} $${o.usd_per_gallon.toFixed(3)}/갤런 · 전월 같은 주 대비 ${mmSignPct(o.prior_month_matched_weeks_pct)}`;
+    if (Number.isFinite(o.cents_per_dozen)) return `${o.reference_date} ${o.cents_per_dozen}¢/다스 · 직전 보고 대비 ${mmSignPct(o.change_pct)}`;
+    if (Number.isFinite(o.price) && o.report_date) return `${o.report_date} 광고가 $${o.price.toFixed(2)} · 직전 광고 주 대비 ${mmSignPct(o.change_pct)}`;
+    if (Number.isFinite(o.price)) return `${o.reference_date} ${o.price}${row.unit ? ` (${row.unit.replace(/_/g, ' ')})` : ''} · 직전 대비 ${mmSignPct(o.change_pct)}`;
+    if (Number.isFinite(o.mom_pct) && o.reference_period) {
+        // PPI more than a month behind the CPI month says nothing about it: hide the number, keep the link.
+        if (cpiRef && mmMonthsApart(o.reference_period, cpiRef) > 1) return `PPI ${o.reference_period}분 — CPI ${cpiRef}보다 오래돼 숨김`;
+        return `PPI ${o.reference_period} 전월비 ${mmSignPct(o.mom_pct, 2)}${o.adjustment === 'NSA' ? ' (계절조정 전)' : ''}`;
+    }
+    if ((o.events || []).length) return o.events.map((ev) => `${ev.jurisdiction} ${ev.provider} ${ev.effective_on} 시행`).join(' · ');
+    return '';
+};
+const mmCpiFocusLinks = (focus, r) => {
+    const links = r.external_links || [];
+    if (!links.length) return '';
+    const items = links.map((l) => {
+        const rel = MM_CPI_LINK_REL[l.relationship] || l.relationship || '';
+        if (l.relationship === 'reference_only') {
+            return `<li><a href="${finEsc(l.source_url)}" target="_blank" rel="noopener noreferrer">${finEsc(l.label_ko)}</a>
+                <span>${finEsc(rel)} · ${finEsc(l.note_ko || '')}</span></li>`;
+        }
+        const row = mmCpiFeedRow(focus, l);
+        if (!row) return `<li><span>${finEsc(rel)} · 자료 불러오는 중 또는 없음</span></li>`;
+        const val = mmCpiExtValue(row, focus.reference_period);
+        return `<li><a href="${finEsc(row.source_url || row.latest_pdf_url || '#')}" target="_blank" rel="noopener noreferrer">${finEsc(row.label_ko || row.id)}</a>
+            <span>${finEsc(rel)}${val ? ` · ${finEsc(val)}` : ' · 수치 없이 원문 링크만'}</span></li>`;
+    }).join('');
+    return `<details class="mm-cpi-focus-ext"><summary>외부 자료 ${links.length}</summary><ul>${items}</ul></details>`;
+};
+const mmCpiFocusBlock = (ref, ind) => {
+    const w = MM_CPI_WATCH.internal;
+    const focus = w && w.monthly_focus;
+    if (!focus || focus.reference_period !== ref) return '';
+    const core = ind && ind.id === 'core_cpi_yoy';
+    const groups = (focus.groups || []).filter((g) => (g.rows || []).length && !(core && g.basket === 'headline_only'));
+    if (!groups.length) return '';
+    const total = groups.reduce((n, g) => n + g.rows.length, 0);
+    const expected = groups.reduce((n, g) => n + (g.expected_rows || g.rows.length), 0);
+    const row = (r) => {
+        const observed = r.data_status === 'observed';
+        return `
+        <div class="mm-cpi-focus-row${r.parent_item_id ? ' child' : ''}${r.positive_sa_spike ? ' spike' : ''}">
+            <span>${finEsc(r.label_ko)}${r.mom_adjustment === 'NSA' ? ' <i class="mm-cpi-nsa" title="계절조정 전 전월비 (BLS 발표표와 같은 기준)">NSA</i>' : ''}</span>
+            <b>${observed ? mmSignPct(r.mom_pct, 2) : '미발표'}</b>
+            ${(observed && Number.isFinite(r.yoy_pct)) || r.positive_sa_spike ? `<em>${[
+                observed && Number.isFinite(r.yoy_pct) ? `전년비 ${mmSignPct(r.yoy_pct)}` : '',
+                r.positive_sa_spike ? '자기 직전 36개월 상위 10%(P90) 초과' : ''].filter(Boolean).join(' · ')}</em>` : ''}
+            ${mmCpiFocusLinks(focus, r)}
+        </div>`;
+    };
+    return `
+    <div class="mm-cpi-watch mm-cpi-focus">
+        <p class="mm-view-title">월간 감시 바구니 · ${finEsc(ref)} · ${core ? '근원 CPI 대상 그룹' : '전체 그룹'} ${total}개 품목</p>
+        ${groups.map((g) => {
+            const hot = g.rows.filter((r) => r.positive_sa_spike).length;
+            return `<details class="mm-cpi-focus-group"${hot ? ' open' : ''}>
+                <summary>${finEsc(MM_CPI_FOCUS_GROUPS[g.id] || g.id)} <span>${g.rows.length}개${hot ? ` · 기준 초과 ${hot}` : ''}</span></summary>
+                ${g.rows.map(row).join('')}
+            </details>`;
+        }).join('')}
+        <p class="fin-note">BLS CPI-U 소매 물가지수, 전월비는 계절조정(SA) 기본이며 NSA 표시는 BLS 발표표와 같은 비계절조정입니다.
+            외부 자료는 각자의 관측일 기준이고 CPI ${finEsc(ref)}분과 같은 기간이 아닙니다. 가중치·기여도는 기여도 탭에서 보세요.
+            예측·인과·기여도 자료가 아닙니다.${total < expected ? ` 감시 대상 ${expected}개 중 ${expected - total}개는 이번 기준월 값이 아직 없습니다.` : ''}</p>
+    </div>`;
+};
+
 // Right rail of the US CPI cards, above the news: the USDA egg alert (headline CPI only) and, in the week before
 // a release, the external prices to check (gasoline and utility items left out for core CPI). Each is shown only
 // until the CPI it points at is published or its own expiry date passes.
@@ -1871,10 +1974,15 @@ const mmCpiWatchRail = (ind) => {
     const watch = MM_CPI_WATCH.watch;
     const b = watch && watch.briefing;
     if (b && today < b.hide_on_or_after_eastern && b.target_reference_period > published) {
-        const rows = (b.news_ids || []).map((id) => (watch.external_prices || []).find((e) => e.id === id))
+        // Heating oil and propane are headline-only rows (#1222): appended on the headline card, never on core.
+        let ids = [...(b.news_ids || []), ...(ind.id === 'cpi_yoy' ? (b.headline_only_news_ids || []) : [])];
+        // Rent or OER picked in the movers list: Zillow first (link only -- its numbers stay withheld).
+        if (MM_CPI_RENT_IDS.has(MM_CHART?.cpiItemId)) ids = ['zori', ...ids.filter((id) => id !== 'zori')];
+        const rows = [...new Set(ids)].map((id) => (watch.external_prices || []).find((e) => e.id === id))
             .filter((e) => e && !(ind.id === 'core_cpi_yoy' && MM_CPI_ENERGY_WATCH.has(e.id)));
         const obs = (e) => {
             const o = e.observation || {};
+            if (o.status === 'source_link_only') return '수치 공개 보류 · 원문 링크';
             if (Number.isFinite(o.usd_per_gallon)) return `${o.observed_on} $${o.usd_per_gallon.toFixed(3)}/갤런${Number.isFinite(o.week_over_week_pct) ? ` · 전주비 ${o.week_over_week_pct >= 0 ? '+' : ''}${o.week_over_week_pct.toFixed(1)}%` : ''}${Number.isFinite(o.prior_month_matched_weeks_pct) ? ` · 전월 같은 주 대비 ${o.prior_month_matched_weeks_pct >= 0 ? '+' : ''}${o.prior_month_matched_weeks_pct.toFixed(1)}%` : ''}`;
             if (Number.isFinite(o.mom_pct)) return `${o.reference_period} 전월비 ${o.mom_pct >= 0 ? '+' : ''}${o.mom_pct.toFixed(2)}%${Number.isFinite(o.yoy_pct) ? ` · 전년비 ${o.yoy_pct >= 0 ? '+' : ''}${o.yoy_pct.toFixed(1)}%` : ''}`;
             if ((o.events || []).length) return o.events.map((ev) => `${ev.jurisdiction} ${ev.provider} ${ev.effective_on} 시행`).join(' · ');
@@ -1889,7 +1997,44 @@ const mmCpiWatchRail = (ind) => {
                 <p class="mm-news-foot">${finEsc(b.as_of_eastern)} 수집 · 전망 아님</p>
             </div>`);
     }
+    out.push(mmCpiEvidenceRail(ind, published));
     return out.join('');
+};
+
+const MM_CPI_RENT_IDS = new Set(['rent_primary', 'owners_equivalent_rent', 'shelter']);
+const MM_CPI_EVIDENCE_STATUS = {
+    captured_before_release: '발표 전 수집본', retrospective_latest_vintage: '발표 후 대조(최신 개정치)',
+    individual_wholesale_quote_only: '도매가 1건 · 월 소매 대조 아님', verified_local_effective_orders: '그 달 시행된 지역 요율',
+    link_only: '원문 링크만', withheld_or_not_comparable_monthly: '수치 공개 보류', no_verified_external_evidence: '검증된 외부 자료 없음',
+    source_unavailable: '원본 접속 실패',
+};
+const MM_CPI_DIRECTION = { same_direction: '같은 방향', opposite_direction: '반대 방향', flat: '외부 가격 보합' };
+// After a release (#1149 stage 2): the items whose MoM left their own 36-month P10/P90 band, each set against
+// the external price collected for that month. Separate from the pre-release card above, which expires on release.
+const mmCpiEvidenceRail = (ind, published) => {
+    const ev = MM_CPI_WATCH.evidence;
+    if (!ev || !published || ev.reference_period !== published) return '';
+    const rows = (ev.rows || []).filter((r) => !(ind.id === 'core_cpi_yoy' && r.headline_only));
+    const unmapped = (ev.unmapped_spike_ids || []).length;
+    if (!rows.length && !unmapped) return '';
+    const line = (r) => {
+        const x = r.external_evidence || {};
+        const bits = [MM_CPI_EVIDENCE_STATUS[x.status] || x.status];
+        if (Number.isFinite(x.change_pct)) bits.push(`외부 ${mmSignPct(x.change_pct)}${x.latest_quote_date ? ` (${x.latest_quote_date})` : x.observed_through ? ` (${x.observed_through})` : ''}`);
+        if (x.direction_check) bits.push(MM_CPI_DIRECTION[x.direction_check] || x.direction_check);
+        if ((x.events || []).length) bits.push(x.events.map((e) => `${e.jurisdiction} ${e.provider} ${e.effective_on}`).join(', '));
+        const title = `${r.label_ko} ${r.direction === 'up' ? '▲' : '▼'} ${mmSignPct(r.mom_pct, 2)}`;
+        return x.source_url
+            ? `<a class="mm-news-item" href="${finEsc(x.source_url)}" target="_blank" rel="noopener noreferrer"><span class="mm-news-title">${finEsc(title)}</span><span class="mm-news-meta">${finEsc(bits.join(' · '))}</span></a>`
+            : `<div class="mm-news-item"><span class="mm-news-title">${finEsc(title)}</span><span class="mm-news-meta">${finEsc(bits.join(' · '))}</span></div>`;
+    };
+    return `
+        <div class="mm-cpi-ext mm-cpi-release-cmp">
+            <p class="mm-news-head">이번 CPI 움직임과 대조 · ${finEsc(ev.reference_period)}분 (${finEsc(ev.release_date || '')} 발표)</p>
+            ${rows.map(line).join('') || '<p class="fin-note">자기 기준을 벗어난 품목 중 외부 자료가 연결된 품목이 없습니다.</p>'}
+            <p class="mm-news-foot">전월비(계절조정)가 자기 직전 36개월 P10/P90 밖으로 나간 품목만.${unmapped ? ` 외부 자료가 없는 품목 ${unmapped}개 제외.` : ''}
+                방향 비교일 뿐 원인·전망이 아닙니다.</p>
+        </div>`;
 };
 
 const mmIsCpiStructureIndicator = (ind) => (
@@ -2143,7 +2288,7 @@ const mmMoversView = (ind) => {
         </div>
     </div>
     ${mmCpiPathPanel(ind, mv)}
-    ${mmIsCpiStructureIndicator(ind) ? mmCpiInternalBlock(mv0.reference_period) : ''}
+    ${mmIsCpiStructureIndicator(ind) ? mmCpiInternalBlock(mv0.reference_period) + mmCpiFocusBlock(mv0.reference_period, ind) : ''}
     <p class="fin-note">${finEsc(mv.reference_period || '')} 발표 기준. ${finEsc(mv.note_ko || '')}${basis === 'yoy' ? ' (지금은 같은 항목을 전년 동월 대비로 정렬)' : ''}</p>`;
 };
 
@@ -2202,7 +2347,7 @@ const mmCpiMoversView = (ind, mode) => {
     <p class="fin-note">${finEsc(month)} · ${modeKo} · 세부 품목 ${items.length}개 중 순위${meta.basket === 'core' ? ' (근원 바스켓)' : ''}.
         상승률 순은 가중치가 아주 작은 품목도 위로 올라올 수 있어, 지수를 실제로 얼마나 움직였는지는 '기여도 순'으로 보세요.
         위 '${finEsc(modeKo)}' 버튼과 기여도 탭에서 고른 달을 따릅니다.</p>
-    ${mmIsCpiStructureIndicator(ind) ? mmCpiInternalBlock(String(month).slice(0, 7)) : ''}`;
+    ${mmIsCpiStructureIndicator(ind) ? mmCpiInternalBlock(String(month).slice(0, 7)) + mmCpiFocusBlock(String(month).slice(0, 7), ind) : ''}`;
 };
 
 const mmCpiContribView = (ind, mode) => {
