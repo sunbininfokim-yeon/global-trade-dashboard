@@ -14,14 +14,21 @@ import re
 
 from .group_structure import key
 
-PARSER = 2  # 파서가 바뀌면 올린다: 빌더가 이전 버전으로 읽은 보고서를 다시 읽는다
+PARSER = 3  # 3: 공시에 이름만 있고 DART 에 없는 상대(해외·비상장)도 external 로 남긴다, 해운·연료 낱말 추가.
+# 파서가 바뀌면 올린다: 빌더가 이전 버전으로 읽은 보고서를 다시 읽는다
 
-CUSTOMER = re.compile(r"(주요\s*)?(매출처|판매처|납품처|거래처|고객사?|수요처|발주처)")
-SUPPLIER = re.compile(r"(주요\s*)?(매입처|구입처|구매처|공급처|공급업체|조달처|협력사)")
+# 낱말을 산업마다 넓힌다: 해운(화주·용선처), 발전·시멘트·제철(연료·원료 수입처·원산지)
+CUST_WORDS = r"매출처|판매처|납품처|거래처|고객사?|수요처|발주처|화주|용선처|용선자"
+SUPP_WORDS = r"매입처|구입처|구매처|공급처|공급업체|조달처|협력사|수입처|원료\s*공급처|연료\s*구매처|원산지|선적처"
+CUSTOMER = re.compile(rf"(주요\s*)?({CUST_WORDS})")
+SUPPLIER = re.compile(rf"(주요\s*)?({SUPP_WORDS})")
 SENTENCE = re.compile(
-    r"(?P<kw>(?:주요\s*)?(?:매출처|판매처|납품처|거래처|고객사?|수요처|발주처|매입처|구입처|구매처|공급처|공급업체|조달처))"
+    rf"(?P<kw>(?:주요\s*)?(?:{CUST_WORDS}|{SUPP_WORDS.replace('|협력사', '')}))"
     r"\s*(?:는|은|로는|으로는|로|으로|:|및\s*비중은?)?\s*(?P<body>.{3,320}?)(?:등\s*(?:입니다|이며|이고|이 있|으로|과|와|의)|입니다|이며|이고|있습니다|\.\s)",
     re.S)
+# 문장·칸에 나라 이름이 하나만 있으면 그 나라 거래처로 본다 (공시에 없는 나라는 추측하지 않는다)
+COUNTRY = re.compile(r"(인도네시아|호주|브라질|러시아|캐나다|남아공|남아프리카|콜롬비아|미국|중국|일본|대만|베트남|인도|칠레|페루|"
+                     r"사우디|카타르|UAE|아랍에미리트|오만|쿠웨이트|말레이시아|필리핀|태국|멕시코|독일|프랑스|영국|네덜란드|싱가포르|몽골|카자흐스탄)")
 SPLIT = re.compile(r"\s*(?:[,/·、;]|\s및\s|\s와\s|\s과\s|\s등\s|\s+or\s+)\s*")
 SHARE = re.compile(r"\(\s*([\d.]+)\s*%\s*\)")
 STOP = re.compile(r"^(기타|국내|해외|내수|수출|직수출|로컬|LOCAL|정부|관공서|일반|개인|소비자|대리점|도매상|소매상|"
@@ -54,7 +61,9 @@ def business_section(doc: str) -> str:
 
 
 def _tokens(text: str):
-    """'HICO(6.78%), 한국전력공사 본사 (3.40%), 포스코, 삼동 등' -> (이름 후보, 비중)."""
+    """'HICO(6.78%), 한국전력공사 본사 (3.40%), 포스코, 삼동 등' -> (이름 후보, 비중, 나라)."""
+    found = set(COUNTRY.findall(text))
+    country = found.pop() if len(found) == 1 else None
     for part in SPLIT.split(text):
         part = part.strip(" .:-　")
         if not part:
@@ -64,13 +73,16 @@ def _tokens(text: str):
         name = SHARE.sub("", part)
         name = re.sub(r"\((주|유|유한|사)\)|㈜|주식회사", "", name).strip()
         name = re.sub(r"\s*(본사|외\s*\d+\s*개?\s*사?|등)$", "", name).strip()
+        own = COUNTRY.search(name)
+        name = re.sub(r"\(\s*(?:%s)\s*\)" % COUNTRY.pattern[1:-1], "", name).strip()
         if not name or len(name) > 40:
             continue
-        yield name, share
-        # '전동기 생산 포스코' (표 셀이 이어 붙은 꼴): 마지막 낱말도 후보
+        c = own.group(1) if own else country
+        yield name, share, c
+        # '전동기 생산 포스코' (표 셀이 이어 붙은 꼴): 마지막 낱말도 후보 (영문 회사명은 여러 낱말이라 제외)
         words = name.split()
-        if len(words) > 1:
-            yield words[-1], share
+        if len(words) > 1 and not LATIN.fullmatch(name):
+            yield words[-1], share, c
 
 
 def mentions(doc: str) -> dict:
@@ -144,18 +156,47 @@ def resolve(name: str, idx) -> tuple | None:
     return None
 
 
+GENERIC = re.compile(r"^(LNG|LPG|LNGC|VLCC|VLOC|COA|OEM|ODM|EMS|FOB|CIF|USA|US|EU|UK|CIS|ASEAN|COAL|IRON ORE|ORE|STEEL|"
+                     r"OIL|GAS|CRUDE|NAPHTHA|COKE|SCRAP|CO|LTD|INC|CORP|GROUP|AND|THE|ETC|KOREA|JAPAN|CHINA|TOTAL|OTHERS?)$", re.I)
+CO_SUFFIX = re.compile(r"(상사|산업|공업|전자|전기|화학|물산|건설|해운|상선|에너지|코리아|인터내셔널|인터네셔널|글로벌|테크|제철|제강|"
+                       r"광업|자원|발전|전력|가스|석유|정유|시멘트|중공업|조선|엔지니어링|홀딩스|그룹|공사|머티리얼즈?|케미칼)$")
+
+
+def _external(name: str) -> bool:
+    """회사 목록에 없지만 회사 이름으로 보이는 것 (Vale, Adaro, PT Bumi Resources, ○○상사)."""
+    n = name.strip()
+    if STOP.match(n) or GENERIC.match(n) or COUNTRY.fullmatch(n) or re.fullmatch(r"[\d\W_]+", n) or re.search(r"[A-Z]사$", n):
+        return False
+    if LATIN.fullmatch(n):
+        letters = re.sub(r"[^A-Za-z]", "", n)
+        return len(letters) >= 3 and bool(re.search(r"[A-Z]", n))
+    # 한글: 띄어쓰기·조사·'사업' 이 섞이면 문장 조각이다 ('당사의 주요 거래처는 한국가스공사', '발전사업건설공사')
+    return (3 <= len(n) <= 16 and " " not in n and bool(CO_SUFFIX.search(n))
+            and not re.search(r"사업|건설공사|공사비|[은는이가을를의에]$", n))
+
+
 def relations(doc: str, idx, self_corp: str) -> dict:
     """회사 하나의 사업보고서 -> 이름이 확인된 고객사·공급사."""
     raw = mentions(doc)
-    out = {}
+    out = {"external": {"customers": [], "suppliers": []}}
     for side, cands in raw.items():
-        seen = {}
-        for name, share in cands:
+        seen, ext = {}, {}
+        for cand in cands:
+            name, share = cand[0], cand[1]
+            country = cand[2] if len(cand) > 2 else None
             hit = resolve(name, idx)
-            if not hit or hit[0] == self_corp:
+            if not hit:
+                if _external(name):
+                    k = name.upper()
+                    cur = ext.get(k)
+                    if cur is None or (share or 0) > (cur.get("share") or 0):
+                        ext[k] = {"name": name, "share": share, "country": country or (cur or {}).get("country")}
+                continue
+            if hit[0] == self_corp:
                 continue
             cur = seen.get(hit[0])
             if cur is None or (share or 0) > (cur.get("share") or 0):
                 seen[hit[0]] = {"corp_code": hit[0], "name": hit[1], "stock_code": hit[2], "share": share, "as": name}
         out[side] = sorted(seen.values(), key=lambda x: (-(x["share"] or 0), x["name"]))[:25]
+        out["external"][side] = sorted(ext.values(), key=lambda x: (-(x["share"] or 0), x["name"]))[:15]
     return out
