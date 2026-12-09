@@ -205,6 +205,7 @@ const renderCompanyCalc = async (host) => {
                 시장 가격이 없어 시가총액·PER·PBR은 비어 있습니다.
             </p>
         </section>
+        <div id="co-industry"></div>
         <div id="co-out"></div>
     </div>`;
 
@@ -212,6 +213,8 @@ const renderCompanyCalc = async (host) => {
     const sugEl = host.querySelector('#co-sug');
     const pickedEl = host.querySelector('#co-picked');
     const out = host.querySelector('#co-out');
+    const industry = host.querySelector('#co-industry');
+    let industryRevision = 0;
     let shown = [], seq = 0, timer = null;
 
     qEl.addEventListener('input', () => {
@@ -253,6 +256,17 @@ const renderCompanyCalc = async (host) => {
         qEl.value = it.name_ko;
         sugEl.classList.add('hidden');
         pickedEl.textContent = `선택: ${it.name_ko} (${it.unlisted ? '비상장' : it.yahoo})`;
+        industry.replaceChildren();
+        const revision = ++industryRevision;
+        if (it.unlisted || /^\d{6}(?:\.(?:KS|KQ))?$/i.test(it.yahoo ?? '')) {
+            import('/industry-relations/view.mjs?v=1').then(({ mountCompany }) => {
+                if (industry.isConnected && revision === industryRevision) mountCompany(industry, it);
+            }).catch(() => {
+                if (industry.isConnected && revision === industryRevision) {
+                    industry.textContent = '연관 기업 화면을 불러오지 못했습니다.';
+                }
+            });
+        }
         await loadCompany(out, it);
     });
 };
