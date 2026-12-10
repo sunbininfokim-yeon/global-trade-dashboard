@@ -144,7 +144,9 @@ def run(directory: Path, model: dict, now: pd.Timestamp, prev: dict | None, with
         if now < ny.session_close(d) or (d.strftime("%Y-%m-%d") in rows and rows[d.strftime("%Y-%m-%d")]["kind"] == "live"):
             continue
         key = d.strftime("%Y-%m-%d")
-        if key in rows:
+        # A replay that came back empty (a source returned no usable bar at the
+        # time, 2026-12-07..09) is recomputed; anything with numbers stands.
+        if key in rows and rows[key].get("p"):
             continue
         when = kr.session_close(d) + pd.Timedelta(minutes=30)
         res = eng.infer(model, directory, d, when, True)

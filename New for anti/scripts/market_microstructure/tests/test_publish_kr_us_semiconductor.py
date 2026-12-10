@@ -71,6 +71,13 @@ class TestPublisher(unittest.TestCase):
         again = hist2["rows"][-1]
         self.assertEqual((again["kind"], again["as_of"]), ("live", first["as_of"]))
 
+    def test_empty_replay_is_recomputed(self):
+        hist, _ = self.run_at("2026-11-27T03:00:00Z")
+        for r in hist["rows"]:
+            r["p"] = {}
+        again, _ = self.run_at("2026-11-27T03:00:00Z", hist)
+        self.assertTrue(all(r["p"].get("mu") for r in again["rows"]))
+
     def test_outside_window_issues_nothing(self):
         hist, _ = self.run_at("2026-11-27T05:00:00Z")  # 14:00 KST, KRX still open
         self.assertNotIn("2026-11-27", [r["date"] for r in hist["rows"]])
