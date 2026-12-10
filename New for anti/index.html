@@ -80,7 +80,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
     <!-- Custom Styles -->
-    <link rel="stylesheet" href="style.css?v=ecb-people-5-pecr4-fh2-tw-gov10-xm1-pol1-cpi1-e120">
+    <link rel="stylesheet" href="style.css?v=ecb-people-5-pecr4-fh2-tw-gov10-xm1-pol1-cpi1-e120-ship2">
     <link rel="stylesheet" href="export-controls.css?v=4">
     <link rel="stylesheet" href="energy-outlook.css?v=1">
     <link rel="stylesheet" href="shipping-carbon.css?v=1">
@@ -209,13 +209,20 @@
                 </div>
                 <div class="menu-item" data-nav-default="shipping_fleet">
                     <span class="menu-parent" role="button" tabindex="0" aria-label="해운 화면 열기">해운</span>
-                    <div class="dropdown">
+                    <!-- 2026-12-10: 6개 나열 → 질문별 4묶음(평상시 구조 / 지금 상황 /
+                         막히면 / 규제 비용). 화면 안 탭도 같은 묶음을 따른다(shipping.js VIEW_GROUPS). -->
+                    <div class="dropdown dropdown-grouped">
+                        <span class="dd-head">선대·항로</span>
                         <a href="#" data-target="shipping_fleet">글로벌 선대</a>
                         <a href="#" data-target="shipping_routes">항로 운항 선복량</a>
-                        <a href="#" data-target="shipping_chokepoints">초크포인트 모니터</a>
                         <a href="#" data-target="shipping_arctic">북극항로</a>
-                        <a href="#" data-target="shipping_carbon">탄소금융</a>
+                        <span class="dd-head">초크포인트</span>
+                        <a href="#" data-target="shipping_chokepoints">초크포인트 모니터</a>
+                        <a href="#" data-target="shipping_simulator">봉쇄 시뮬레이터</a>
+                        <span class="dd-head">탈탄소 규제 비용</span>
+                        <a href="#" data-target="shipping_carbon">EU ETS 탄소금융</a>
                         <a href="#" data-target="shipping_fueleu">FuelEU 풀링</a>
+                        <a href="#" data-target="shipping_netzero">CII·Net Zero</a>
                     </div>
                 </div>
                 <div class="menu-item" data-nav-default="politics">
@@ -484,7 +491,7 @@
     <script src="shipping-carbon.js?v=1"></script>
     <script src="shipping-fueleu.js?v=3"></script>
     <script src="shipping-arctic.js?v=2"></script>
-    <script src="shipping.js?v=29"></script>
+    <script src="shipping.js?v=30"></script>
     <!-- Signup/login. Loaded before every feature module so Auth.currentUser()
          and window.auth-container are ready by the time app.js's other
          renderers run. -->

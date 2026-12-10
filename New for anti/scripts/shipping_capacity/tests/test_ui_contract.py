@@ -42,11 +42,18 @@ class ShippingUiContractTests(unittest.TestCase):
         ):
             self.assertNotIn(retired_ui_assumption, source)
 
-    def test_shipping_navigation_matches_the_three_screen_information_architecture(self) -> None:
+    def test_shipping_navigation_groups_views_by_question(self) -> None:
         source = self.index_html_source
-        for target in ("shipping_fleet", "shipping_routes", "shipping_chokepoints"):
+        for target in (
+            "shipping_fleet", "shipping_routes", "shipping_arctic",
+            "shipping_chokepoints", "shipping_simulator",
+            "shipping_carbon", "shipping_fueleu", "shipping_netzero",
+        ):
             self.assertIn(f'data-target="{target}"', source)
+        for head in ("선대·항로", "초크포인트", "탈탄소 규제 비용"):
+            self.assertIn(f'<span class="dd-head">{head}</span>', source)
         self.assertIn(">항로 운항 선복량</a>", source)
+        # The old standalone ids stay retired; their content lives under the new ids.
         self.assertNotIn('data-target="shipping_scenarios"', source)
         self.assertNotIn('data-target="shipping_environment"', source)
         self.assertRegex(source, r'<script src="shipping\.js\?v=\d+"></script>')
