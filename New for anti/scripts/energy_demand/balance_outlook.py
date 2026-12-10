@@ -436,6 +436,46 @@ def power_forecast(power, periods, as_of):
             "last_winter_input_pj": last_same}
 
 
+def power_weather(power, total, weather, nino, archived, issue, periods):
+    """Coal demand per weather case: total generation follows degree days with the same fit and
+    replay as gas; the generation change is met at the month's coal share and the basis's
+    efficiency. The adopted coal demand itself stays the normal case."""
+    if not total:
+        return {"method": "seasonal", "cold_warm_verified": False}
+    start = periods[0]
+    normal = daily_normal(weather)
+    observed = {period: degree_days(values) for period, values in weather.items()}
+    chosen, weather_score, enso_score = market_method(observed_validation(total, observed, nino, start))
+    through = cutoff(start, 4)
+    coefficients = fit_weather(total, observed, nino, through)
+    structure = chosen if chosen in coefficients else "hdd" if "hdd" in coefficients else None
+    severe, summary = return_period_severe(weather, normal, start)
+    signals = archived.get(issue, {})
+    for row in power["months"]:
+        period = row["period"]
+        base = row.get("coal_demand_pj", row["coal_input_pj"])
+        tonnes = row.get("coal_demand_mt")
+        scale = base / row["coal_input_pj"] if row["coal_input_pj"] else 1
+        cases = {case: base for case in SCENARIOS}
+        result = weather_row(total, observed, nino, coefficients, period, through,
+                             weather_cases(normal, period, signals.get(period), severe)).get(structure) if structure else None
+        if result:
+            for case, key in (("noaa", "forecast"), *((name, name) for name in SEVERE)):
+                if key in result:
+                    extra = (result[key] - result["normal"]) * row["coal_share"] / COAL_POWER_EFFICIENCY * scale
+                    cases[case] = max(0, base + extra)
+                else:
+                    cases[case] = None
+        else:
+            cases.update(noaa=None, **{name: None for name in SEVERE})
+        for case, value in cases.items():
+            row[f"coal_{case}_pj"] = value
+            row[f"coal_{case}_mt"] = value * tonnes / base if value is not None and tonnes and base else None
+    return {"method": chosen if chosen in coefficients or chosen == "seasonal" else "seasonal",
+            "cold_warm_verified": chosen != "seasonal" and chosen in coefficients,
+            "verified": {"weather": weather_score, "enso": enso_score}, "severe_return": summary}
+
+
 def coal_demand(power, burn, code, periods, heat_content):
     """Winter power coal demand: the reported power-plant burn outlook where the reporting scope
     is the national power sector, otherwise the Ember-based estimate.
@@ -607,6 +647,10 @@ def build_balance(inputs, archive, korea, as_of, coal_heat=None, burn=None, steo
                                    nino, archive.get(code, {}), issue, periods, this_month)
         if code == "USA" and gas_outlook and power_outlook:
             apply_official(gas_outlook, power_outlook, steo, periods, heat_content, as_of)
+        if power_outlook:
+            power_outlook["weather"] = power_weather(power_outlook, power_region.get("total"),
+                                                     monthly_temperatures(temperatures[code]), nino,
+                                                     archive.get(code, {}), issue, periods)
         if gas_outlook:
             gas_outlook["lng_importer"] = lng_need(gas_outlook)
         if code in CORE_MARKETS and not (gas_outlook and power_outlook):

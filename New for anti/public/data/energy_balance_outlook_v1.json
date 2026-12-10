@@ -435,12 +435,12 @@
           {
             "period": "2026-12",
             "actual_pj": null,
-            "normal_pj": 248.82201779260305,
+            "normal_pj": 248.822017792603,
             "seasonal_pj": 242.46060000000003,
-            "forecast_pj": 248.82201779260305,
-            "noaa_pj": 232.47420488542235,
-            "severe10_pj": 257.4140358383537,
-            "severe20_pj": 258.67617085376173,
+            "forecast_pj": 248.822017792603,
+            "noaa_pj": 232.4742048854224,
+            "severe10_pj": 257.41403583835364,
+            "severe20_pj": 258.6761708537617,
             "normal_hdd": 511.1961333333334,
             "normal_cdd": 0.0,
             "projected_hdd": 454.5729866666667,
@@ -451,9 +451,9 @@
             "lng_import_pj": 228.37680000000003,
             "lng_export_pj": 0.0,
             "lng_need_pj": {
-              "forecast": 234.73821779260308,
+              "forecast": 234.73821779260297,
               "noaa": 218.39040488542238,
-              "normal": 234.73821779260308,
+              "normal": 234.73821779260297,
               "severe10": 243.33023583835367,
               "severe20": 244.5923708537617
             }
@@ -491,8 +491,8 @@
             "seasonal_pj": 236.51444482758623,
             "forecast_pj": 241.48661782743892,
             "noaa_pj": 229.15224848644033,
-            "severe10_pj": 249.24733884029519,
-            "severe20_pj": 250.38733175743795,
+            "severe10_pj": 249.24733884029513,
+            "severe20_pj": 250.3873317574379,
             "normal_hdd": 473.26947169811314,
             "normal_cdd": 0.0,
             "projected_hdd": 434.37747169811325,
@@ -665,7 +665,17 @@
             "observed_output": false,
             "coal_input_mt": 6.88066790708155,
             "coal_demand_pj": 164.81333333333336,
-            "coal_demand_mt": 6.88066790708155
+            "coal_demand_mt": 6.88066790708155,
+            "coal_forecast_pj": 164.81333333333336,
+            "coal_forecast_mt": 6.88066790708155,
+            "coal_noaa_pj": 161.68030338668274,
+            "coal_noaa_mt": 6.7498693960032945,
+            "coal_normal_pj": 164.81333333333336,
+            "coal_normal_mt": 6.88066790708155,
+            "coal_severe10_pj": 167.24209522198558,
+            "coal_severe10_mt": 6.98206446064432,
+            "coal_severe20_pj": 167.59887117467025,
+            "coal_severe20_mt": 6.996959231583095
           },
           {
             "period": "2027-01",
@@ -675,7 +685,17 @@
             "observed_output": false,
             "coal_input_mt": 6.669004289925352,
             "coal_demand_pj": 159.74333333333334,
-            "coal_demand_mt": 6.669004289925352
+            "coal_demand_mt": 6.669004289925352,
+            "coal_forecast_pj": 159.74333333333334,
+            "coal_forecast_mt": 6.669004289925351,
+            "coal_noaa_pj": 156.79338424279362,
+            "coal_noaa_mt": 6.545849083824707,
+            "coal_normal_pj": 159.74333333333334,
+            "coal_normal_mt": 6.669004289925351,
+            "coal_severe10_pj": 162.02352991369787,
+            "coal_severe10_mt": 6.764198502159505,
+            "coal_severe20_pj": 162.3584740441469,
+            "coal_severe20_mt": 6.778181832770171
           },
           {
             "period": "2027-02",
@@ -685,7 +705,17 @@
             "observed_output": false,
             "coal_input_mt": 5.432605869922969,
             "coal_demand_pj": 130.1277571014191,
-            "coal_demand_mt": 5.432605869922969
+            "coal_demand_mt": 5.432605869922969,
+            "coal_forecast_pj": 130.1277571014191,
+            "coal_forecast_mt": 5.432605869922969,
+            "coal_noaa_pj": 128.23273214406618,
+            "coal_noaa_mt": 5.353491898113385,
+            "coal_normal_pj": 130.1277571014191,
+            "coal_normal_mt": 5.432605869922969,
+            "coal_severe10_pj": 132.0596183970359,
+            "coal_severe10_mt": 5.513257694316325,
+            "coal_severe20_pj": 132.34339463255023,
+            "coal_severe20_mt": 5.5251048549616755
           }
         ],
         "efficiency": 0.36,
@@ -710,6 +740,44 @@
             "method": "seasonal",
             "pj": 383.41398384856484,
             "mt": 16.006862068965518
+          }
+        },
+        "weather": {
+          "method": "seasonal",
+          "cold_warm_verified": false,
+          "verified": {
+            "weather": {
+              "winters": 4,
+              "from": "2022",
+              "through": "2025",
+              "baseline_mae_pj": 11.53,
+              "candidate_mae_pj": 10.32
+            },
+            "enso": {
+              "winters": 4,
+              "from": "2022",
+              "through": "2025",
+              "baseline_mae_pj": 10.32,
+              "candidate_mae_pj": 12.24
+            }
+          },
+          "severe_return": {
+            "kind": "cold",
+            "years": 30,
+            "from": "1990",
+            "through": "2019",
+            "normal_hdd": 1567.7,
+            "normal_cdd": 0.0,
+            "severe10": {
+              "anomaly_c": -1.416,
+              "hdd": 1695.2,
+              "cdd": 0.0
+            },
+            "severe20": {
+              "anomaly_c": -1.624,
+              "hdd": 1713.9,
+              "cdd": 0.0
+            }
           }
         }
       },
@@ -1181,8 +1249,8 @@
             "actual_pj": null,
             "normal_pj": 312.27080616304715,
             "seasonal_pj": 302.8911517241379,
-            "forecast_pj": 299.3208646959223,
-            "noaa_pj": 299.3208646959223,
+            "forecast_pj": 299.3208646959222,
+            "noaa_pj": 299.3208646959222,
             "severe10_pj": 322.9257001073785,
             "severe20_pj": 323.27487734338183,
             "normal_hdd": 436.63239622641504,
@@ -1195,8 +1263,8 @@
             "lng_import_pj": 287.3431344827586,
             "lng_export_pj": 0.0,
             "lng_need_pj": {
-              "forecast": 283.772847454543,
-              "noaa": 283.772847454543,
+              "forecast": 283.7728474545429,
+              "noaa": 283.7728474545429,
               "normal": 296.72278892166787,
               "severe10": 307.3776828659992,
               "severe20": 307.72686010200255
@@ -1359,7 +1427,17 @@
             "coal_demand_pj": 219.32667398430652,
             "coal_demand_mt": 9.871299220987721,
             "coal_demand_lo_pj": 201.45824301376325,
-            "coal_demand_hi_pj": 225.1141936367689
+            "coal_demand_hi_pj": 225.1141936367689,
+            "coal_forecast_pj": 219.32667398430652,
+            "coal_forecast_mt": 9.87129922098772,
+            "coal_noaa_pj": 212.07069575865867,
+            "coal_noaa_mt": 9.544727304744345,
+            "coal_normal_pj": 219.32667398430652,
+            "coal_normal_mt": 9.87129922098772,
+            "coal_severe10_pj": 224.57211101366104,
+            "coal_severe10_mt": 10.107382126550373,
+            "coal_severe20_pj": 224.74401515523815,
+            "coal_severe20_mt": 10.115119066102723
           },
           {
             "period": "2027-01",
@@ -1371,7 +1449,17 @@
             "coal_demand_pj": 230.1981770555662,
             "coal_demand_mt": 10.36059611246372,
             "coal_demand_lo_pj": 212.3297460850229,
-            "coal_demand_hi_pj": 235.9856967080286
+            "coal_demand_hi_pj": 235.9856967080286,
+            "coal_forecast_pj": 230.1981770555662,
+            "coal_forecast_mt": 10.360596112463721,
+            "coal_noaa_pj": 222.23359276328193,
+            "coal_noaa_mt": 10.002131757482701,
+            "coal_normal_pj": 230.1981770555662,
+            "coal_normal_mt": 10.360596112463721,
+            "coal_severe10_pj": 235.36282552196542,
+            "coal_severe10_mt": 10.593042943744669,
+            "coal_severe20_pj": 235.53207898294292,
+            "coal_severe20_mt": 10.600660583346574
           },
           {
             "period": "2027-02",
@@ -1383,7 +1471,17 @@
             "coal_demand_pj": 206.29238897553452,
             "coal_demand_mt": 9.28466137564097,
             "coal_demand_lo_pj": 188.42395800499122,
-            "coal_demand_hi_pj": 212.07990862799693
+            "coal_demand_hi_pj": 212.07990862799693,
+            "coal_forecast_pj": 206.29238897553452,
+            "coal_forecast_mt": 9.28466137564097,
+            "coal_noaa_pj": 199.86646086048782,
+            "coal_noaa_mt": 8.995447765440861,
+            "coal_normal_pj": 206.29238897553452,
+            "coal_normal_mt": 9.28466137564097,
+            "coal_severe10_pj": 210.93626080928593,
+            "coal_severe10_mt": 9.493669461990546,
+            "coal_severe20_pj": 211.0884476203171,
+            "coal_severe20_mt": 9.500518977928968
           }
         ],
         "efficiency": 0.36,
@@ -1414,6 +1512,44 @@
             "mt": 29.516556709092413
           },
           "implied_efficiency": 0.42628118687790156
+        },
+        "weather": {
+          "method": "seasonal",
+          "cold_warm_verified": false,
+          "verified": {
+            "weather": {
+              "winters": 5,
+              "from": "2021",
+              "through": "2025",
+              "baseline_mae_pj": 25.17,
+              "candidate_mae_pj": 21.61
+            },
+            "enso": {
+              "winters": 5,
+              "from": "2021",
+              "through": "2025",
+              "baseline_mae_pj": 21.61,
+              "candidate_mae_pj": 17.4
+            }
+          },
+          "severe_return": {
+            "kind": "cold",
+            "years": 30,
+            "from": "1990",
+            "through": "2019",
+            "normal_hdd": 1368.5,
+            "normal_cdd": 0.0,
+            "severe10": {
+              "anomaly_c": -1.068,
+              "hdd": 1464.6,
+              "cdd": 0.0
+            },
+            "severe20": {
+              "anomaly_c": -1.103,
+              "hdd": 1467.8,
+              "cdd": 0.0
+            }
+          }
         }
       },
       "heat": null
@@ -1756,11 +1892,11 @@
           },
           "outlook": {
             "year": "2027",
-            "value": 16407.701874578313,
+            "value": 16407.701874577917,
             "method": "trend",
             "years_ahead": 2,
             "backtest_years": 10,
-            "mae_pj": 647.1473448984576,
+            "mae_pj": 647.1473448984395,
             "persistence_mae_pj": 1696.8728673996104
           }
         }
@@ -1823,7 +1959,7 @@
             "seasonal_pj": 1462.323,
             "forecast_pj": 1462.323,
             "noaa_pj": 1461.7957959735422,
-            "severe10_pj": 1462.9317680060826,
+            "severe10_pj": 1462.931768006083,
             "severe20_pj": 1463.0997590054426,
             "normal_hdd": 396.5269333333333,
             "normal_cdd": 0.41166666666666674,
@@ -1838,7 +1974,7 @@
               "forecast": 407.1888000000001,
               "noaa": 406.66159597354203,
               "normal": 407.1888000000001,
-              "severe10": 407.79756800608243,
+              "severe10": 407.7975680060829,
               "severe20": 407.9655590054424
             }
           },
@@ -1875,8 +2011,8 @@
             "seasonal_pj": 988.5375931034484,
             "forecast_pj": 988.5375931034484,
             "noaa_pj": 989.0510078272242,
-            "severe10_pj": 988.6187822702351,
-            "severe20_pj": 988.6804792953295,
+            "severe10_pj": 988.6187822702353,
+            "severe20_pj": 988.6804792953297,
             "normal_hdd": 328.0264716981132,
             "normal_cdd": 1.6574811320754719,
             "projected_hdd": 292.8315150943396,
@@ -1890,8 +2026,8 @@
               "forecast": 222.45457241379313,
               "noaa": 222.9679871375688,
               "normal": 222.45457241379313,
-              "severe10": 222.53576158057967,
-              "severe20": 222.5974586056741
+              "severe10": 222.5357615805799,
+              "severe20": 222.59745860567432
             }
           }
         ],
@@ -2028,7 +2164,17 @@
             "observed_output": false,
             "coal_input_mt": 265.9736365052367,
             "coal_demand_pj": 5513.113333333335,
-            "coal_demand_mt": 265.9736365052367
+            "coal_demand_mt": 265.9736365052367,
+            "coal_forecast_pj": 5513.113333333335,
+            "coal_forecast_mt": 265.9736365052367,
+            "coal_noaa_pj": 5438.700170037665,
+            "coal_noaa_mt": 262.38366139517655,
+            "coal_normal_pj": 5513.113333333335,
+            "coal_normal_mt": 265.9736365052367,
+            "coal_severe10_pj": 5571.327367995987,
+            "coal_severe10_mt": 268.78210380106606,
+            "coal_severe20_pj": 5585.2141496167,
+            "coal_severe20_mt": 269.4520551667823
           },
           {
             "period": "2027-01",
@@ -2038,7 +2184,17 @@
             "observed_output": false,
             "coal_input_mt": 245.5901409437764,
             "coal_demand_pj": 5090.6033333333335,
-            "coal_demand_mt": 245.5901409437764
+            "coal_demand_mt": 245.5901409437764,
+            "coal_forecast_pj": 5090.6033333333335,
+            "coal_forecast_mt": 245.59014094377642,
+            "coal_noaa_pj": 4997.300223177758,
+            "coal_noaa_mt": 241.08884267456003,
+            "coal_normal_pj": 5090.6033333333335,
+            "coal_normal_mt": 245.59014094377642,
+            "coal_severe10_pj": 5149.457571265206,
+            "coal_severe10_mt": 248.42949408963673,
+            "coal_severe20_pj": 5163.482725577184,
+            "coal_severe20_mt": 249.10612108229253
           },
           {
             "period": "2027-02",
@@ -2048,7 +2204,17 @@
             "observed_output": false,
             "coal_input_mt": 217.8613300053374,
             "coal_demand_pj": 4515.839310436736,
-            "coal_demand_mt": 217.8613300053374
+            "coal_demand_mt": 217.8613300053374,
+            "coal_forecast_pj": 4515.839310436736,
+            "coal_forecast_mt": 217.8613300053374,
+            "coal_noaa_pj": 4459.092119051524,
+            "coal_noaa_mt": 215.12362882968284,
+            "coal_normal_pj": 4515.839310436736,
+            "coal_normal_mt": 217.8613300053374,
+            "coal_severe10_pj": 4561.561965936509,
+            "coal_severe10_mt": 220.06716547772342,
+            "coal_severe20_pj": 4572.639315972778,
+            "coal_severe20_mt": 220.6015791372747
           }
         ],
         "efficiency": 0.36,
@@ -2061,6 +2227,44 @@
         },
         "coal_demand": {
           "basis": "estimate"
+        },
+        "weather": {
+          "method": "seasonal",
+          "cold_warm_verified": false,
+          "verified": {
+            "weather": {
+              "winters": 7,
+              "from": "2019",
+              "through": "2025",
+              "baseline_mae_pj": 847.55,
+              "candidate_mae_pj": 860.42
+            },
+            "enso": {
+              "winters": 7,
+              "from": "2019",
+              "through": "2025",
+              "baseline_mae_pj": 860.42,
+              "candidate_mae_pj": 857.38
+            }
+          },
+          "severe_return": {
+            "kind": "cold",
+            "years": 30,
+            "from": "1990",
+            "through": "2019",
+            "normal_hdd": 1169.7,
+            "normal_cdd": 2.3,
+            "severe10": {
+              "anomaly_c": -1.037,
+              "hdd": 1258.5,
+              "cdd": 1.0
+            },
+            "severe20": {
+              "anomaly_c": -1.28,
+              "hdd": 1279.5,
+              "cdd": 0.8
+            }
+          }
         }
       },
       "heat": null
@@ -2224,11 +2428,11 @@
           },
           "outlook": {
             "year": "2027",
-            "value": 6452.380073044784,
+            "value": 6452.380073044671,
             "method": "trend",
             "years_ahead": 3,
             "backtest_years": 10,
-            "mae_pj": 1165.9826517785566,
+            "mae_pj": 1165.982651778634,
             "persistence_mae_pj": 2750.7502266602087
           }
         },
@@ -2399,11 +2603,11 @@
           },
           "outlook": {
             "year": "2027",
-            "value": 34135.50214438506,
+            "value": 34135.50214438485,
             "method": "trend",
             "years_ahead": 2,
             "backtest_years": 10,
-            "mae_pj": 1126.4997694565004,
+            "mae_pj": 1126.4997694565568,
             "persistence_mae_pj": 1388.1730158926246
           }
         }
@@ -2472,8 +2676,8 @@
             "seasonal_pj": 3273.6345,
             "forecast_pj": 3470.4335491984502,
             "noaa_pj": 3287.691998431731,
-            "severe10_pj": 3651.5120336325945,
-            "severe20_pj": 3673.1308303626583,
+            "severe10_pj": 3651.5120336325936,
+            "severe20_pj": 3673.1308303626574,
             "normal_hdd": 346.0038666666667,
             "normal_cdd": 0.11193333333333333,
             "projected_hdd": 301.3181466666667,
@@ -2688,7 +2892,17 @@
             "coal_demand_pj": 641.8561202036326,
             "coal_demand_mt": 30.714853113144198,
             "coal_demand_lo_pj": 612.0658854613528,
-            "coal_demand_hi_pj": 789.1182106446397
+            "coal_demand_hi_pj": 789.1182106446397,
+            "coal_forecast_pj": 641.8561202036326,
+            "coal_forecast_mt": 30.714853113144194,
+            "coal_noaa_pj": 626.7908005621402,
+            "coal_noaa_mt": 29.993929739002027,
+            "coal_normal_pj": 641.8561202036326,
+            "coal_normal_mt": 30.714853113144194,
+            "coal_severe10_pj": 657.054997257015,
+            "coal_severe10_mt": 31.442167633462663,
+            "coal_severe20_pj": 658.8763989216188,
+            "coal_severe20_mt": 31.52932748569029
           },
           {
             "period": "2027-01",
@@ -2700,7 +2914,17 @@
             "coal_demand_pj": 690.2759074878662,
             "coal_demand_mt": 33.0318936575782,
             "coal_demand_lo_pj": 660.6535285973794,
-            "coal_demand_hi_pj": 837.7058537806664
+            "coal_demand_hi_pj": 837.7058537806664,
+            "coal_forecast_pj": 690.2759074878662,
+            "coal_forecast_mt": 33.0318936575782,
+            "coal_noaa_pj": 688.8413297178922,
+            "coal_noaa_mt": 32.96324455679506,
+            "coal_normal_pj": 690.2759074878662,
+            "coal_normal_mt": 33.0318936575782,
+            "coal_severe10_pj": 705.6751595003558,
+            "coal_severe10_mt": 33.768796755839304,
+            "coal_severe20_pj": 707.5051228629512,
+            "coal_severe20_mt": 33.85636631249746
           },
           {
             "period": "2027-02",
@@ -2712,7 +2936,17 @@
             "coal_demand_pj": 552.396198192283,
             "coal_demand_mt": 26.433911828016,
             "coal_demand_lo_pj": 497.1869202407134,
-            "coal_demand_hi_pj": 674.2392454240004
+            "coal_demand_hi_pj": 674.2392454240004,
+            "coal_forecast_pj": 552.396198192283,
+            "coal_forecast_mt": 26.433911828016,
+            "coal_noaa_pj": 552.005179854246,
+            "coal_noaa_mt": 26.415200359137987,
+            "coal_normal_pj": 552.396198192283,
+            "coal_normal_mt": 26.433911828016,
+            "coal_severe10_pj": 565.3036065290037,
+            "coal_severe10_mt": 27.0515722952995,
+            "coal_severe20_pj": 566.8558419771775,
+            "coal_severe20_mt": 27.125851689523472
           }
         ],
         "efficiency": 0.36,
@@ -2740,6 +2974,44 @@
             "method": "last_year",
             "pj": 2037.1078013042634,
             "mt": 97.48207569143386
+          }
+        },
+        "weather": {
+          "method": "hdd",
+          "cold_warm_verified": true,
+          "verified": {
+            "weather": {
+              "winters": 15,
+              "from": "2011",
+              "through": "2025",
+              "baseline_mae_pj": 126.9,
+              "candidate_mae_pj": 79.94
+            },
+            "enso": {
+              "winters": 15,
+              "from": "2011",
+              "through": "2025",
+              "baseline_mae_pj": 79.94,
+              "candidate_mae_pj": 82.74
+            }
+          },
+          "severe_return": {
+            "kind": "cold",
+            "years": 30,
+            "from": "1990",
+            "through": "2019",
+            "normal_hdd": 1071.6,
+            "normal_cdd": 0.2,
+            "severe10": {
+              "anomaly_c": -1.456,
+              "hdd": 1199.8,
+              "cdd": 0.0
+            },
+            "severe20": {
+              "anomaly_c": -1.628,
+              "hdd": 1215.1,
+              "cdd": 0.0
+            }
           }
         }
       },
@@ -2936,11 +3208,11 @@
           },
           "outlook": {
             "year": "2027",
-            "value": 2905.861777999786,
+            "value": 2905.86177800016,
             "method": "trend",
             "years_ahead": 2,
             "backtest_years": 10,
-            "mae_pj": 883.8953292999493,
+            "mae_pj": 883.895329299969,
             "persistence_mae_pj": 1147.5862786999999
           }
         },
@@ -3203,7 +3475,7 @@
             "normal_pj": 1560.1503090233757,
             "seasonal_pj": 1431.7596246,
             "forecast_pj": 1560.1503090233757,
-            "noaa_pj": 1506.7903587187918,
+            "noaa_pj": 1506.7903587187923,
             "severe10_pj": 1679.5526774098041,
             "severe20_pj": 1714.9700015460483,
             "normal_hdd": 435.8617333333333,
@@ -3217,7 +3489,7 @@
             "lng_export_pj": null,
             "lng_need_pj": {
               "forecast": 531.2648913233757,
-              "noaa": 477.90494101879176,
+              "noaa": 477.9049410187922,
               "normal": 531.2648913233757,
               "severe10": 650.6672597098043,
               "severe20": 686.0845838460484
@@ -3256,7 +3528,7 @@
             "seasonal_pj": 1292.3046650689657,
             "forecast_pj": 1463.6834815006887,
             "noaa_pj": 1399.2082845662353,
-            "severe10_pj": 1571.5307819787527,
+            "severe10_pj": 1571.530781978753,
             "severe20_pj": 1603.5206231340708,
             "normal_hdd": 395.6291037735849,
             "normal_cdd": 0.0,
@@ -3271,7 +3543,7 @@
               "forecast": 544.3655020110334,
               "noaa": 479.89030507658003,
               "normal": 544.3655020110334,
-              "severe10": 652.2128024890974,
+              "severe10": 652.2128024890978,
               "severe20": 684.2026436444155
             }
           }
@@ -3432,7 +3704,17 @@
             "coal_demand_pj": 232.4764696552008,
             "coal_demand_mt": 20.636089999999996,
             "coal_demand_lo_pj": 133.8648165615837,
-            "coal_demand_hi_pj": 233.55906258025814
+            "coal_demand_hi_pj": 233.55906258025814,
+            "coal_forecast_pj": 232.4764696552008,
+            "coal_forecast_mt": 20.636089999999996,
+            "coal_noaa_pj": 229.98703648423566,
+            "coal_noaa_mt": 20.415112078917428,
+            "coal_normal_pj": 232.4764696552008,
+            "coal_normal_mt": 20.636089999999996,
+            "coal_severe10_pj": 238.0470186316574,
+            "coal_severe10_mt": 21.130567355915037,
+            "coal_severe20_pj": 239.69936390237666,
+            "coal_severe20_mt": 21.277240031081732
           },
           {
             "period": "2027-01",
@@ -3444,7 +3726,17 @@
             "coal_demand_pj": 248.18316867714378,
             "coal_demand_mt": 22.0303165,
             "coal_demand_lo_pj": 149.5715155835267,
-            "coal_demand_hi_pj": 249.26576160220114
+            "coal_demand_hi_pj": 249.26576160220114,
+            "coal_forecast_pj": 248.18316867714378,
+            "coal_forecast_mt": 22.0303165,
+            "coal_noaa_pj": 243.33751316386073,
+            "coal_noaa_mt": 21.600185298208206,
+            "coal_normal_pj": 248.18316867714378,
+            "coal_normal_mt": 22.0303165,
+            "coal_severe10_pj": 253.72705408195117,
+            "coal_severe10_mt": 22.522427027714787,
+            "coal_severe20_pj": 255.37149036080962,
+            "coal_severe20_mt": 22.668397650462623
           },
           {
             "period": "2027-02",
@@ -3456,7 +3748,17 @@
             "coal_demand_pj": 230.41325561811664,
             "coal_demand_mt": 20.452946,
             "coal_demand_lo_pj": 131.80160252449957,
-            "coal_demand_hi_pj": 231.49584854317402
+            "coal_demand_hi_pj": 231.49584854317402,
+            "coal_forecast_pj": 230.41325561811664,
+            "coal_forecast_mt": 20.452946,
+            "coal_noaa_pj": 227.24214872923318,
+            "coal_noaa_mt": 20.171458384261186,
+            "coal_normal_pj": 230.41325561811664,
+            "coal_normal_mt": 20.452946,
+            "coal_severe10_pj": 235.71754833460344,
+            "coal_severe10_mt": 20.923788756886804,
+            "coal_severe20_pj": 237.29091624172352,
+            "coal_severe20_mt": 21.063450898963364
           }
         ],
         "efficiency": 0.36,
@@ -3486,6 +3788,44 @@
             "mt": 63.1193525
           },
           "implied_efficiency": 0.39436120325923835
+        },
+        "weather": {
+          "method": "seasonal",
+          "cold_warm_verified": false,
+          "verified": {
+            "weather": {
+              "winters": 7,
+              "from": "2019",
+              "through": "2025",
+              "baseline_mae_pj": 77.12,
+              "candidate_mae_pj": 62.16
+            },
+            "enso": {
+              "winters": 7,
+              "from": "2019",
+              "through": "2025",
+              "baseline_mae_pj": 62.16,
+              "candidate_mae_pj": 58.38
+            }
+          },
+          "severe_return": {
+            "kind": "cold",
+            "years": 30,
+            "from": "1990",
+            "through": "2019",
+            "normal_hdd": 1294.3,
+            "normal_cdd": 0.0,
+            "severe10": {
+              "anomaly_c": -1.48,
+              "hdd": 1427.5,
+              "cdd": 0.0
+            },
+            "severe20": {
+              "anomaly_c": -1.919,
+              "hdd": 1467.0,
+              "cdd": 0.0
+            }
+          }
         }
       },
       "heat": {
@@ -4133,7 +4473,17 @@
             "observed_output": false,
             "coal_input_mt": 62.22674115936058,
             "coal_demand_pj": 1071.7366666666665,
-            "coal_demand_mt": 62.22674115936058
+            "coal_demand_mt": 62.22674115936058,
+            "coal_forecast_pj": 1071.7366666666665,
+            "coal_forecast_mt": 62.22674115936057,
+            "coal_noaa_pj": 1093.0280673531843,
+            "coal_noaa_mt": 63.462953860341386,
+            "coal_normal_pj": 1071.7366666666665,
+            "coal_normal_mt": 62.22674115936057,
+            "coal_severe10_pj": 1078.3806518980052,
+            "coal_severe10_mt": 62.61250154445872,
+            "coal_severe20_pj": 1083.3918461970889,
+            "coal_severe20_mt": 62.90345948239902
           },
           {
             "period": "2027-01",
@@ -4143,7 +4493,17 @@
             "observed_output": false,
             "coal_input_mt": 66.10448160514468,
             "coal_demand_pj": 1138.5233333333333,
-            "coal_demand_mt": 66.10448160514468
+            "coal_demand_mt": 66.10448160514468,
+            "coal_forecast_pj": 1138.5233333333333,
+            "coal_forecast_mt": 66.10448160514468,
+            "coal_noaa_pj": 1159.2263343144125,
+            "coal_noaa_mt": 67.30653088025107,
+            "coal_normal_pj": 1138.5233333333333,
+            "coal_normal_mt": 66.10448160514468,
+            "coal_severe10_pj": 1142.352921077509,
+            "coal_severe10_mt": 66.32683358088241,
+            "coal_severe20_pj": 1145.6674798658653,
+            "coal_severe20_mt": 66.51928215355466
           },
           {
             "period": "2027-02",
@@ -4153,7 +4513,17 @@
             "observed_output": false,
             "coal_input_mt": 61.46234233168215,
             "coal_demand_pj": 1058.5713580498782,
-            "coal_demand_mt": 61.46234233168215
+            "coal_demand_mt": 61.46234233168215,
+            "coal_forecast_pj": 1058.5713580498782,
+            "coal_forecast_mt": 61.46234233168215,
+            "coal_noaa_pj": 1103.0467504175772,
+            "coal_noaa_mt": 64.0446545870177,
+            "coal_normal_pj": 1058.5713580498782,
+            "coal_normal_mt": 61.46234233168215,
+            "coal_severe10_pj": 1074.3501580363034,
+            "coal_severe10_mt": 62.378484638928576,
+            "coal_severe20_pj": 1084.4607902309626,
+            "coal_severe20_mt": 62.9655240788419
           }
         ],
         "efficiency": 0.36,
@@ -4166,6 +4536,44 @@
         },
         "coal_demand": {
           "basis": "estimate"
+        },
+        "weather": {
+          "method": "seasonal",
+          "cold_warm_verified": false,
+          "verified": {
+            "weather": {
+              "winters": 4,
+              "from": "2022",
+              "through": "2025",
+              "baseline_mae_pj": 170.04,
+              "candidate_mae_pj": 163.75
+            },
+            "enso": {
+              "winters": 4,
+              "from": "2022",
+              "through": "2025",
+              "baseline_mae_pj": 163.75,
+              "candidate_mae_pj": 142.85
+            }
+          },
+          "severe_return": {
+            "kind": "hot",
+            "years": 30,
+            "from": "1990",
+            "through": "2019",
+            "normal_hdd": 67.4,
+            "normal_cdd": 152.1,
+            "severe10": {
+              "anomaly_c": 0.527,
+              "hdd": 55.6,
+              "cdd": 179.4
+            },
+            "severe20": {
+              "anomaly_c": 0.844,
+              "hdd": 49.2,
+              "cdd": 196.5
+            }
+          }
         }
       },
       "heat": null
@@ -4333,11 +4741,11 @@
           },
           "outlook": {
             "year": "2027",
-            "value": 6960.083830778694,
+            "value": 6960.083830778525,
             "method": "trend",
             "years_ahead": 2,
             "backtest_years": 10,
-            "mae_pj": 600.4902863101673,
+            "mae_pj": 600.4902863101753,
             "persistence_mae_pj": 826.9172940051026
           }
         },
@@ -4593,9 +5001,9 @@
             "normal_pj": 135.42329999999998,
             "seasonal_pj": 135.42329999999998,
             "forecast_pj": 135.42329999999998,
-            "noaa_pj": 136.5602325634603,
-            "severe10_pj": 135.98241797169382,
-            "severe20_pj": 136.2869057843042,
+            "noaa_pj": 136.56023256346026,
+            "severe10_pj": 135.9824179716938,
+            "severe20_pj": 136.28690578430417,
             "normal_hdd": 0.0,
             "normal_cdd": 146.69133333333332,
             "projected_hdd": 0.0,
@@ -5169,20 +5577,21 @@
             "normal_pj": 131.73,
             "seasonal_pj": 131.73,
             "forecast_pj": 131.73,
-            "noaa_pj": null,
+            "noaa_pj": 141.00556704669987,
             "severe10_pj": 134.00541195970686,
             "severe20_pj": 134.869772594744,
             "normal_hdd": 6.81288888888889,
             "normal_cdd": 92.0842222222222,
-            "projected_hdd": null,
-            "projected_cdd": null,
-            "air_c": null,
-            "nino34_c": null,
-            "weather_issue": null,
+            "projected_hdd": 1.7808222222222223,
+            "projected_cdd": 151.4939777777778,
+            "air_c": 2.456,
+            "nino34_c": 3.337,
+            "weather_issue": "2026-12-08",
             "lng_import_pj": 34.832100000000004,
             "lng_export_pj": null,
             "lng_need_pj": {
               "forecast": 34.8321,
+              "noaa": 44.10766704669987,
               "normal": 34.8321,
               "severe10": 37.10751195970687,
               "severe20": 37.97187259474401
@@ -5194,20 +5603,21 @@
             "normal_pj": 142.07039999999998,
             "seasonal_pj": 142.07039999999998,
             "forecast_pj": 142.07039999999998,
-            "noaa_pj": null,
+            "noaa_pj": 152.15469323595576,
             "severe10_pj": 144.6905960791306,
             "severe20_pj": 145.6680084247018,
             "normal_hdd": 2.8857777777777778,
             "normal_cdd": 104.48177777777778,
-            "projected_hdd": null,
-            "projected_cdd": null,
-            "air_c": null,
-            "nino34_c": null,
-            "weather_issue": null,
+            "projected_hdd": 0.5256555555555555,
+            "projected_cdd": 165.07066666666663,
+            "air_c": 2.403,
+            "nino34_c": 3.304,
+            "weather_issue": "2026-12-08",
             "lng_import_pj": 37.112700000000004,
             "lng_export_pj": null,
             "lng_need_pj": {
               "forecast": 37.11269999999999,
+              "noaa": 47.19699323595577,
               "normal": 37.11269999999999,
               "severe10": 39.7328960791306,
               "severe20": 40.71030842470182
@@ -5219,20 +5629,21 @@
             "normal_pj": 138.03853448275862,
             "seasonal_pj": 138.03853448275862,
             "forecast_pj": 138.03853448275862,
-            "noaa_pj": null,
+            "noaa_pj": 147.30993460160138,
             "severe10_pj": 141.09738192910388,
             "severe20_pj": 142.19472131405095,
             "normal_hdd": 0.5445911949685535,
             "normal_cdd": 126.5351257861635,
-            "projected_hdd": null,
-            "projected_cdd": null,
-            "air_c": null,
-            "nino34_c": null,
-            "weather_issue": null,
+            "projected_hdd": 0.06951572327044023,
+            "projected_cdd": 180.06022955974842,
+            "air_c": 2.048,
+            "nino34_c": 2.979,
+            "weather_issue": "2026-12-08",
             "lng_import_pj": 40.70341034482759,
             "lng_export_pj": null,
             "lng_need_pj": {
               "forecast": 40.7034103448276,
+              "noaa": 49.97481046367034,
               "normal": 40.7034103448276,
               "severe10": 43.76225779117283,
               "severe20": 44.859597176119905
@@ -5381,7 +5792,17 @@
             "observed_output": false,
             "coal_input_mt": 1.1257609367077988,
             "coal_demand_pj": 22.470000000000002,
-            "coal_demand_mt": 1.1257609367077988
+            "coal_demand_mt": 1.1257609367077988,
+            "coal_forecast_pj": 22.470000000000002,
+            "coal_forecast_mt": 1.1257609367077988,
+            "coal_noaa_pj": 25.299050785695478,
+            "coal_noaa_mt": 1.2674981357508994,
+            "coal_normal_pj": 22.470000000000002,
+            "coal_normal_mt": 1.1257609367077988,
+            "coal_severe10_pj": 23.218014497014735,
+            "coal_severe10_mt": 1.163236926953919,
+            "coal_severe20_pj": 23.488476230034255,
+            "coal_severe20_mt": 1.176787227528359
           },
           {
             "period": "2027-01",
@@ -5391,7 +5812,17 @@
             "observed_output": false,
             "coal_input_mt": 0.9672759746938988,
             "coal_demand_pj": 19.306666666666672,
-            "coal_demand_mt": 0.9672759746938988
+            "coal_demand_mt": 0.9672759746938988,
+            "coal_forecast_pj": 19.306666666666672,
+            "coal_forecast_mt": 0.9672759746938987,
+            "coal_noaa_pj": 21.762884508351227,
+            "coal_noaa_mt": 1.0903340119975575,
+            "coal_normal_pj": 19.306666666666672,
+            "coal_normal_mt": 0.9672759746938987,
+            "coal_severe10_pj": 19.973085907752985,
+            "coal_severe10_mt": 1.0006639920096723,
+            "coal_severe20_pj": 20.213801111883022,
+            "coal_severe20_mt": 1.0127239730368747
           },
           {
             "period": "2027-02",
@@ -5401,7 +5832,17 @@
             "observed_output": false,
             "coal_input_mt": 1.1775115195399786,
             "coal_demand_pj": 23.50293297743987,
-            "coal_demand_mt": 1.1775115195399786
+            "coal_demand_mt": 1.1775115195399786,
+            "coal_forecast_pj": 23.50293297743987,
+            "coal_forecast_mt": 1.1775115195399786,
+            "coal_noaa_pj": 26.036341185593557,
+            "coal_noaa_mt": 1.3044368420800017,
+            "coal_normal_pj": 23.50293297743987,
+            "coal_normal_mt": 1.1775115195399786,
+            "coal_severe10_pj": 24.343431767486983,
+            "coal_severe10_mt": 1.219621030229129,
+            "coal_severe20_pj": 24.64359122733193,
+            "coal_severe20_mt": 1.2346592053371288
           }
         ],
         "efficiency": 0.36,
@@ -5425,6 +5866,44 @@
             "method": "recent_regime",
             "pj": 29.606884899022077,
             "mt": 1.4833232967032965
+          }
+        },
+        "weather": {
+          "method": "seasonal",
+          "cold_warm_verified": false,
+          "verified": {
+            "weather": {
+              "winters": 4,
+              "from": "2022",
+              "through": "2025",
+              "baseline_mae_pj": 5.94,
+              "candidate_mae_pj": 4.22
+            },
+            "enso": {
+              "winters": 4,
+              "from": "2022",
+              "through": "2025",
+              "baseline_mae_pj": 4.22,
+              "candidate_mae_pj": 3.99
+            }
+          },
+          "severe_return": {
+            "kind": "hot",
+            "years": 30,
+            "from": "1990",
+            "through": "2019",
+            "normal_hdd": 10.2,
+            "normal_cdd": 323.1,
+            "severe10": {
+              "anomaly_c": 0.704,
+              "hdd": 6.7,
+              "cdd": 373.0
+            },
+            "severe20": {
+              "anomaly_c": 0.947,
+              "hdd": 5.8,
+              "cdd": 391.0
+            }
           }
         }
       },
@@ -5593,11 +6072,11 @@
           },
           "outlook": {
             "year": "2027",
-            "value": 1165.4325153335308,
+            "value": 1165.4325153334912,
             "method": "trend",
             "years_ahead": 2,
             "backtest_years": 10,
-            "mae_pj": 88.96004934074907,
+            "mae_pj": 88.96004934074676,
             "persistence_mae_pj": 114.3291374047225
           }
         },
@@ -5834,20 +6313,21 @@
             "normal_pj": 11.2371,
             "seasonal_pj": 11.2371,
             "forecast_pj": 11.2371,
-            "noaa_pj": null,
+            "noaa_pj": 12.286367364620249,
             "severe10_pj": 11.759959218468852,
             "severe20_pj": 11.936840645770909,
             "normal_hdd": 0.0,
             "normal_cdd": 153.4211111111111,
-            "projected_hdd": null,
-            "projected_cdd": null,
-            "air_c": null,
-            "nino34_c": null,
-            "weather_issue": null,
+            "projected_hdd": 0.0,
+            "projected_cdd": 175.83195555555557,
+            "air_c": 0.724,
+            "nino34_c": 3.337,
+            "weather_issue": "2026-12-08",
             "lng_import_pj": 4.3509,
             "lng_export_pj": 0.0,
             "lng_need_pj": {
               "forecast": 4.350900000000001,
+              "noaa": 5.40016736462025,
               "normal": 4.350900000000001,
               "severe10": 4.873759218468853,
               "severe20": 5.05064064577091
@@ -5859,22 +6339,23 @@
             "normal_pj": 12.8904,
             "seasonal_pj": 12.8904,
             "forecast_pj": 12.8904,
-            "noaa_pj": null,
-            "severe10_pj": 13.410813673315571,
-            "severe20_pj": 13.58710881485125,
+            "noaa_pj": 14.16193781864504,
+            "severe10_pj": 13.410813673315573,
+            "severe20_pj": 13.587108814851252,
             "normal_hdd": 0.0,
             "normal_cdd": 133.5868888888889,
-            "projected_hdd": null,
-            "projected_cdd": null,
-            "air_c": null,
-            "nino34_c": null,
-            "weather_issue": null,
+            "projected_hdd": 0.0,
+            "projected_cdd": 160.7451111111111,
+            "air_c": 0.88,
+            "nino34_c": 3.304,
+            "weather_issue": "2026-12-08",
             "lng_import_pj": 5.9190000000000005,
             "lng_export_pj": 0.0,
             "lng_need_pj": {
               "forecast": 5.9190000000000005,
+              "noaa": 7.190537818645041,
               "normal": 5.9190000000000005,
-              "severe10": 6.4394136733155705,
+              "severe10": 6.439413673315574,
               "severe20": 6.615708814851253
             }
           },
@@ -5884,20 +6365,21 @@
             "normal_pj": 12.164679310344829,
             "seasonal_pj": 12.164679310344829,
             "forecast_pj": 12.164679310344829,
-            "noaa_pj": null,
+            "noaa_pj": 13.417455979558042,
             "severe10_pj": 12.63657528202554,
             "severe20_pj": 12.79632922131755,
             "normal_hdd": 0.0,
             "normal_cdd": 126.55537735849056,
-            "projected_hdd": null,
-            "projected_cdd": null,
-            "air_c": null,
-            "nino34_c": null,
-            "weather_issue": null,
+            "projected_hdd": 0.0,
+            "projected_cdd": 153.3128883647799,
+            "air_c": 0.957,
+            "nino34_c": 2.979,
+            "weather_issue": "2026-12-08",
             "lng_import_pj": 5.206789655172414,
             "lng_export_pj": 0.0,
             "lng_need_pj": {
               "forecast": 5.206789655172413,
+              "noaa": 6.459566324385628,
               "normal": 5.206789655172413,
               "severe10": 5.678685626853126,
               "severe20": 5.838439566145135
@@ -6050,7 +6532,17 @@
             "observed_output": false,
             "coal_input_mt": 2.624302088879527,
             "coal_demand_pj": 55.53333333333333,
-            "coal_demand_mt": 2.624302088879527
+            "coal_demand_mt": 2.624302088879527,
+            "coal_forecast_pj": 55.53333333333333,
+            "coal_forecast_mt": 2.6243020888795265,
+            "coal_noaa_pj": 57.26175011090438,
+            "coal_noaa_mt": 2.7059807400169964,
+            "coal_normal_pj": 55.53333333333333,
+            "coal_normal_mt": 2.6243020888795265,
+            "coal_severe10_pj": 56.39461871776567,
+            "coal_severe10_mt": 2.665003283960329,
+            "coal_severe20_pj": 56.685988521972064,
+            "coal_severe20_mt": 2.6787723545332325
           },
           {
             "period": "2027-01",
@@ -6060,7 +6552,17 @@
             "observed_output": false,
             "coal_input_mt": 2.5267965070658156,
             "coal_demand_pj": 53.47,
-            "coal_demand_mt": 2.5267965070658156
+            "coal_demand_mt": 2.5267965070658156,
+            "coal_forecast_pj": 53.47,
+            "coal_forecast_mt": 2.5267965070658156,
+            "coal_noaa_pj": 55.51634046876932,
+            "coal_noaa_mt": 2.6234990682918067,
+            "coal_normal_pj": 53.47,
+            "coal_normal_mt": 2.5267965070658156,
+            "coal_severe10_pj": 54.307524094518364,
+            "coal_severe10_mt": 2.5663748305483756,
+            "coal_severe20_pj": 54.59124344386206,
+            "coal_severe20_mt": 2.5797823686240933
           },
           {
             "period": "2027-02",
@@ -6070,7 +6572,17 @@
             "observed_output": false,
             "coal_input_mt": 2.5575967483709388,
             "coal_demand_pj": 54.121769502601275,
-            "coal_demand_mt": 2.5575967483709388
+            "coal_demand_mt": 2.5575967483709388,
+            "coal_forecast_pj": 54.121769502601275,
+            "coal_forecast_mt": 2.5575967483709388,
+            "coal_noaa_pj": 56.12717030313257,
+            "coal_noaa_mt": 2.6523646507096235,
+            "coal_normal_pj": 54.121769502601275,
+            "coal_normal_mt": 2.5575967483709388,
+            "coal_severe10_pj": 54.87716396566255,
+            "coal_severe10_mt": 2.593293926054127,
+            "coal_severe20_pj": 55.13289244913233,
+            "coal_severe20_mt": 2.6053787182514094
           }
         ],
         "efficiency": 0.36,
@@ -6083,6 +6595,44 @@
         },
         "coal_demand": {
           "basis": "estimate"
+        },
+        "weather": {
+          "method": "seasonal",
+          "cold_warm_verified": false,
+          "verified": {
+            "weather": {
+              "winters": 6,
+              "from": "2020",
+              "through": "2025",
+              "baseline_mae_pj": 6.96,
+              "candidate_mae_pj": 6.54
+            },
+            "enso": {
+              "winters": 6,
+              "from": "2020",
+              "through": "2025",
+              "baseline_mae_pj": 6.54,
+              "candidate_mae_pj": 6.92
+            }
+          },
+          "severe_return": {
+            "kind": "hot",
+            "years": 30,
+            "from": "1990",
+            "through": "2019",
+            "normal_hdd": 0.0,
+            "normal_cdd": 413.6,
+            "severe10": {
+              "anomaly_c": 0.361,
+              "hdd": 0.0,
+              "cdd": 445.9
+            },
+            "severe20": {
+              "anomaly_c": 0.483,
+              "hdd": 0.0,
+              "cdd": 456.9
+            }
+          }
         }
       },
       "heat": null
@@ -6250,11 +6800,11 @@
           },
           "outlook": {
             "year": "2027",
-            "value": 3189.1312091821483,
+            "value": 3189.1312091820096,
             "method": "trend",
             "years_ahead": 2,
             "backtest_years": 10,
-            "mae_pj": 310.4895346562366,
+            "mae_pj": 310.4895346562391,
             "persistence_mae_pj": 330.46507583433595
           }
         },
@@ -6425,11 +6975,11 @@
           },
           "outlook": {
             "year": "2027",
-            "value": 200.50730090716604,
+            "value": 200.50730090717525,
             "method": "trend",
             "years_ahead": 2,
             "backtest_years": 10,
-            "mae_pj": 28.50450249084391,
+            "mae_pj": 28.50450249084471,
             "persistence_mae_pj": 30.769057387736922
           }
         }
@@ -6445,7 +6995,17 @@
             "observed_output": false,
             "coal_input_mt": 5.366157995367472,
             "coal_demand_pj": 127.72333333333334,
-            "coal_demand_mt": 5.366157995367472
+            "coal_demand_mt": 5.366157995367472,
+            "coal_forecast_pj": 127.72333333333334,
+            "coal_forecast_mt": 5.366157995367472,
+            "coal_noaa_pj": 132.87466137272523,
+            "coal_noaa_mt": 5.582585482999672,
+            "coal_normal_pj": 127.72333333333334,
+            "coal_normal_mt": 5.366157995367472,
+            "coal_severe10_pj": 129.82786874458756,
+            "coal_severe10_mt": 5.4545777791994725,
+            "coal_severe20_pj": 130.0116688256223,
+            "coal_severe20_mt": 5.462299941224634
           },
           {
             "period": "2027-01",
@@ -6455,7 +7015,17 @@
             "observed_output": false,
             "coal_input_mt": 5.404390663184246,
             "coal_demand_pj": 128.63333333333335,
-            "coal_demand_mt": 5.404390663184246
+            "coal_demand_mt": 5.404390663184246,
+            "coal_forecast_pj": 128.63333333333335,
+            "coal_forecast_mt": 5.404390663184246,
+            "coal_noaa_pj": 133.60855028300563,
+            "coal_noaa_mt": 5.613419033462491,
+            "coal_normal_pj": 128.63333333333335,
+            "coal_normal_mt": 5.404390663184246,
+            "coal_severe10_pj": 130.63584268721613,
+            "coal_severe10_mt": 5.488523932334776,
+            "coal_severe20_pj": 130.8179497085076,
+            "coal_severe20_mt": 5.496174962282182
           },
           {
             "period": "2027-02",
@@ -6465,7 +7035,17 @@
             "observed_output": false,
             "coal_input_mt": 4.827306150740064,
             "coal_demand_pj": 114.89777847116888,
-            "coal_demand_mt": 4.827306150740064
+            "coal_demand_mt": 4.827306150740064,
+            "coal_forecast_pj": 114.89777847116888,
+            "coal_forecast_mt": 4.827306150740064,
+            "coal_noaa_pj": 119.564682412269,
+            "coal_noaa_mt": 5.023381082732232,
+            "coal_normal_pj": 114.89777847116888,
+            "coal_normal_mt": 4.827306150740064,
+            "coal_severe10_pj": 117.1209462623872,
+            "coal_severe10_mt": 4.9207101459736915,
+            "coal_severe20_pj": 117.31822193183463,
+            "coal_severe20_mt": 4.928998470301511
           }
         ],
         "efficiency": 0.36,
@@ -6478,6 +7058,44 @@
         },
         "coal_demand": {
           "basis": "estimate"
+        },
+        "weather": {
+          "method": "seasonal",
+          "cold_warm_verified": false,
+          "verified": {
+            "weather": {
+              "winters": 4,
+              "from": "2022",
+              "through": "2025",
+              "baseline_mae_pj": 19.33,
+              "candidate_mae_pj": 19.38
+            },
+            "enso": {
+              "winters": 4,
+              "from": "2022",
+              "through": "2025",
+              "baseline_mae_pj": 19.38,
+              "candidate_mae_pj": 19.79
+            }
+          },
+          "severe_return": {
+            "kind": "hot",
+            "years": 30,
+            "from": "1990",
+            "through": "2019",
+            "normal_hdd": 72.3,
+            "normal_cdd": 200.8,
+            "severe10": {
+              "anomaly_c": 0.972,
+              "hdd": 54.9,
+              "cdd": 256.5
+            },
+            "severe20": {
+              "anomaly_c": 1.053,
+              "hdd": 53.6,
+              "cdd": 261.5
+            }
+          }
         }
       },
       "heat": null
@@ -6840,7 +7458,17 @@
             "observed_output": false,
             "coal_input_mt": 3.1412054972595795,
             "coal_demand_pj": 69.99999999999999,
-            "coal_demand_mt": 3.1412054972595795
+            "coal_demand_mt": 3.1412054972595795,
+            "coal_forecast_pj": 69.99999999999999,
+            "coal_forecast_mt": 3.1412054972595795,
+            "coal_noaa_pj": 73.24974017947498,
+            "coal_noaa_mt": 3.2870355217800395,
+            "coal_normal_pj": 69.99999999999999,
+            "coal_normal_mt": 3.1412054972595795,
+            "coal_severe10_pj": 71.46648925066562,
+            "coal_severe10_mt": 3.207013270057622,
+            "coal_severe20_pj": 71.70992646627609,
+            "coal_severe20_mt": 3.2179373603420958
           },
           {
             "period": "2027-01",
@@ -6850,7 +7478,17 @@
             "observed_output": false,
             "coal_input_mt": 3.0139118840134893,
             "coal_demand_pj": 67.16333333333333,
-            "coal_demand_mt": 3.0139118840134893
+            "coal_demand_mt": 3.0139118840134893,
+            "coal_forecast_pj": 67.16333333333333,
+            "coal_forecast_mt": 3.0139118840134893,
+            "coal_noaa_pj": 71.0715009045002,
+            "coal_noaa_mt": 3.1892884191386464,
+            "coal_normal_pj": 67.16333333333333,
+            "coal_normal_mt": 3.0139118840134893,
+            "coal_severe10_pj": 68.5551309014127,
+            "coal_severe10_mt": 3.076367915040967,
+            "coal_severe20_pj": 68.78616929771387,
+            "coal_severe20_mt": 3.086735616191528
           },
           {
             "period": "2027-02",
@@ -6860,7 +7498,17 @@
             "observed_output": false,
             "coal_input_mt": 2.7354451840121374,
             "coal_demand_pj": 60.95785934664247,
-            "coal_demand_mt": 2.7354451840121374
+            "coal_demand_mt": 2.7354451840121374,
+            "coal_forecast_pj": 60.95785934664247,
+            "coal_forecast_mt": 2.7354451840121374,
+            "coal_noaa_pj": 64.49671821345312,
+            "coal_noaa_mt": 2.8942492258185863,
+            "coal_normal_pj": 60.95785934664247,
+            "coal_normal_mt": 2.7354451840121374,
+            "coal_severe10_pj": 62.18068549274152,
+            "coal_severe10_mt": 2.7903187299024097,
+            "coal_severe20_pj": 62.38367463299396,
+            "coal_severe20_mt": 2.799427738520195
           }
         ],
         "efficiency": 0.36,
@@ -6873,6 +7521,44 @@
         },
         "coal_demand": {
           "basis": "estimate"
+        },
+        "weather": {
+          "method": "seasonal",
+          "cold_warm_verified": false,
+          "verified": {
+            "weather": {
+              "winters": 5,
+              "from": "2021",
+              "through": "2025",
+              "baseline_mae_pj": 9.23,
+              "candidate_mae_pj": 8.7
+            },
+            "enso": {
+              "winters": 5,
+              "from": "2021",
+              "through": "2025",
+              "baseline_mae_pj": 8.7,
+              "candidate_mae_pj": 8.68
+            }
+          },
+          "severe_return": {
+            "kind": "hot",
+            "years": 30,
+            "from": "1990",
+            "through": "2019",
+            "normal_hdd": 0.0,
+            "normal_cdd": 464.2,
+            "severe10": {
+              "anomaly_c": 0.5,
+              "hdd": 0.0,
+              "cdd": 509.2
+            },
+            "severe20": {
+              "anomaly_c": 0.583,
+              "hdd": 0.0,
+              "cdd": 516.7
+            }
+          }
         }
       },
       "heat": null
@@ -7040,11 +7726,11 @@
           },
           "outlook": {
             "year": "2027",
-            "value": 593.0709150258134,
+            "value": 593.0709150257651,
             "method": "trend",
             "years_ahead": 2,
             "backtest_years": 10,
-            "mae_pj": 38.66341299689502,
+            "mae_pj": 38.66341299689559,
             "persistence_mae_pj": 61.80471496838877
           }
         },
@@ -7235,7 +7921,17 @@
             "observed_output": false,
             "coal_input_mt": 0.9804852240775239,
             "coal_demand_pj": 19.093333333333334,
-            "coal_demand_mt": 0.9804852240775239
+            "coal_demand_mt": 0.9804852240775239,
+            "coal_forecast_pj": 19.093333333333334,
+            "coal_forecast_mt": 0.9804852240775238,
+            "coal_noaa_pj": 19.16909815766988,
+            "coal_noaa_mt": 0.9843759166805344,
+            "coal_normal_pj": 19.093333333333334,
+            "coal_normal_mt": 0.9804852240775238,
+            "coal_severe10_pj": 19.14001940336637,
+            "coal_severe10_mt": 0.982882657832987,
+            "coal_severe20_pj": 19.32736785570563,
+            "coal_severe20_mt": 0.9925034184443228
           },
           {
             "period": "2027-01",
@@ -7245,7 +7941,17 @@
             "observed_output": false,
             "coal_input_mt": 1.0765138921479656,
             "coal_demand_pj": 20.96333333333333,
-            "coal_demand_mt": 1.0765138921479656
+            "coal_demand_mt": 1.0765138921479656,
+            "coal_forecast_pj": 20.96333333333333,
+            "coal_forecast_mt": 1.0765138921479656,
+            "coal_noaa_pj": 20.66765192691839,
+            "coal_noaa_mt": 1.0613299928799325,
+            "coal_normal_pj": 20.96333333333333,
+            "coal_normal_mt": 1.0765138921479656,
+            "coal_severe10_pj": 20.672264537590447,
+            "coal_severe10_mt": 1.0615668607190583,
+            "coal_severe20_pj": 20.657157682953756,
+            "coal_severe20_mt": 1.0607910900615742
           },
           {
             "period": "2027-02",
@@ -7255,7 +7961,17 @@
             "observed_output": false,
             "coal_input_mt": 0.9766723641413483,
             "coal_demand_pj": 19.019084171870237,
-            "coal_demand_mt": 0.9766723641413483
+            "coal_demand_mt": 0.9766723641413483,
+            "coal_forecast_pj": 19.019084171870237,
+            "coal_forecast_mt": 0.9766723641413483,
+            "coal_noaa_pj": 20.03363286809755,
+            "coal_noaa_mt": 1.028771701035098,
+            "coal_normal_pj": 19.019084171870237,
+            "coal_normal_mt": 0.9766723641413483,
+            "coal_severe10_pj": 19.73220368284183,
+            "coal_severe10_mt": 1.0132926405122824,
+            "coal_severe20_pj": 20.217669872669518,
+            "coal_severe20_mt": 1.0382224114226488
           }
         ],
         "efficiency": 0.36,
@@ -7268,6 +7984,44 @@
         },
         "coal_demand": {
           "basis": "estimate"
+        },
+        "weather": {
+          "method": "seasonal",
+          "cold_warm_verified": false,
+          "verified": {
+            "weather": {
+              "winters": 4,
+              "from": "2022",
+              "through": "2025",
+              "baseline_mae_pj": 4.29,
+              "candidate_mae_pj": 3.9
+            },
+            "enso": {
+              "winters": 4,
+              "from": "2022",
+              "through": "2025",
+              "baseline_mae_pj": 3.9,
+              "candidate_mae_pj": 4.39
+            }
+          },
+          "severe_return": {
+            "kind": "hot",
+            "years": 30,
+            "from": "1990",
+            "through": "2019",
+            "normal_hdd": 32.9,
+            "normal_cdd": 54.3,
+            "severe10": {
+              "anomaly_c": 0.89,
+              "hdd": 16.3,
+              "cdd": 84.4
+            },
+            "severe20": {
+              "anomaly_c": 1.423,
+              "hdd": 10.0,
+              "cdd": 107.4
+            }
+          }
         }
       },
       "heat": null
@@ -7435,11 +8189,11 @@
           },
           "outlook": {
             "year": "2027",
-            "value": 295.9912254226821,
+            "value": 295.99122542274216,
             "method": "trend",
             "years_ahead": 2,
             "backtest_years": 10,
-            "mae_pj": 142.25523727654777,
+            "mae_pj": 142.2552372765521,
             "persistence_mae_pj": 150.19594921838552
           }
         },
@@ -7630,7 +8384,17 @@
             "observed_output": false,
             "coal_input_mt": 0.755801346540509,
             "coal_demand_pj": 15.493333333333338,
-            "coal_demand_mt": 0.755801346540509
+            "coal_demand_mt": 0.755801346540509,
+            "coal_forecast_pj": 15.493333333333338,
+            "coal_forecast_mt": 0.755801346540509,
+            "coal_noaa_pj": 15.726038251146566,
+            "coal_noaa_mt": 0.7671532413488031,
+            "coal_normal_pj": 15.493333333333338,
+            "coal_normal_mt": 0.755801346540509,
+            "coal_severe10_pj": 15.3030065473282,
+            "coal_severe10_mt": 0.7465167569657192,
+            "coal_severe20_pj": 15.300462874614361,
+            "coal_severe20_mt": 0.7463926706105808
           },
           {
             "period": "2027-01",
@@ -7640,7 +8404,17 @@
             "observed_output": false,
             "coal_input_mt": 1.1213438222339391,
             "coal_demand_pj": 22.986666666666668,
-            "coal_demand_mt": 1.1213438222339391
+            "coal_demand_mt": 1.1213438222339391,
+            "coal_forecast_pj": 22.986666666666668,
+            "coal_forecast_mt": 1.1213438222339391,
+            "coal_noaa_pj": 23.30240706404321,
+            "coal_noaa_mt": 1.1367463836040612,
+            "coal_normal_pj": 22.986666666666668,
+            "coal_normal_mt": 1.1213438222339391,
+            "coal_severe10_pj": 22.91626617045785,
+            "coal_severe10_mt": 1.1179095199642481,
+            "coal_severe20_pj": 22.915888834353495,
+            "coal_severe20_mt": 1.1178911126189963
           },
           {
             "period": "2027-02",
@@ -7650,7 +8424,17 @@
             "observed_output": false,
             "coal_input_mt": 0.7503889076571983,
             "coal_demand_pj": 15.382382591912645,
-            "coal_demand_mt": 0.7503889076571983
+            "coal_demand_mt": 0.7503889076571983,
+            "coal_forecast_pj": 15.382382591912645,
+            "coal_forecast_mt": 0.7503889076571983,
+            "coal_noaa_pj": 15.729704105065991,
+            "coal_noaa_mt": 0.7673320703502138,
+            "coal_normal_pj": 15.382382591912645,
+            "coal_normal_mt": 0.7503889076571983,
+            "coal_severe10_pj": 15.19915815592946,
+            "coal_severe10_mt": 0.7414507874698996,
+            "coal_severe20_pj": 15.197033977942409,
+            "coal_severe20_mt": 0.7413471650570614
           }
         ],
         "efficiency": 0.36,
@@ -7663,6 +8447,44 @@
         },
         "coal_demand": {
           "basis": "estimate"
+        },
+        "weather": {
+          "method": "seasonal",
+          "cold_warm_verified": false,
+          "verified": {
+            "weather": {
+              "winters": 4,
+              "from": "2022",
+              "through": "2025",
+              "baseline_mae_pj": 11.0,
+              "candidate_mae_pj": 10.7
+            },
+            "enso": {
+              "winters": 4,
+              "from": "2022",
+              "through": "2025",
+              "baseline_mae_pj": 10.7,
+              "candidate_mae_pj": 10.25
+            }
+          },
+          "severe_return": {
+            "kind": "cold",
+            "years": 30,
+            "from": "1990",
+            "through": "2019",
+            "normal_hdd": 284.6,
+            "normal_cdd": 21.3,
+            "severe10": {
+              "anomaly_c": -1.466,
+              "hdd": 375.8,
+              "cdd": 6.1
+            },
+            "severe20": {
+              "anomaly_c": -1.495,
+              "hdd": 377.7,
+              "cdd": 6.0
+            }
+          }
         }
       },
       "heat": null

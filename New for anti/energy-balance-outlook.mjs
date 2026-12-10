@@ -313,6 +313,20 @@ function degreeDays(row) {
     return `난방 ${fmt(heating)} · 냉방 ${fmt(cooling)}`;
 }
 
+// Coal demand of one month under a weather case; the adopted figure when the case has none.
+function coalCase(row, scenario, unit) {
+    const value = row[`coal_${scenario}_${unit}`];
+    return value !== undefined ? value : row[`coal_demand_${unit}`];
+}
+
+function powerWeatherNote(weather) {
+    const score = weather.verified?.weather;
+    const replay = score ? ` 관측 기온 재현 ${score.winters}개 해 · 기준 MAE ${fmt(score.baseline_mae_pj, ' PJ')} → ${fmt(score.candidate_mae_pj, ' PJ')}.` : '';
+    return weather.cold_warm_verified
+        ? `석탄 시나리오: 총발전량이 기온(${labels[weather.method]})을 따른다는 재현 검증을 통과했습니다. 기온 조건으로 늘거나 준 발전량은 그 달 석탄 비중만큼 석탄이 채운다고 보고 효율로 나눴습니다.${replay}`
+        : `석탄 시나리오: 총발전량의 기온 효과가 재현 검증을 통과하지 못해(월별 발전 실적이 짧거나 효과가 작음) 조건별 석탄 값은 검증되지 않은 민감도입니다. 늘거나 준 발전량은 그 달 석탄 비중만큼 석탄이 채운다고 봅니다.${replay}`;
+}
+
 function marketPanel(region, scenario, payload, inventory, state, unit) {
     const scenarioKey = scenario() + '_pj';
     const gas = region.gas, power = region.power;
@@ -325,7 +339,7 @@ function marketPanel(region, scenario, payload, inventory, state, unit) {
             row ? degreeDays(row) : '—',
             !row ? '—' : gas.lng_importer ? fmt(lngMt(lngNeed(row, scenario()), payload.conversion), ' 백만 톤') : fmt(lngMt(row.lng_import_pj, payload.conversion), ' 백만 톤'),
             row ? fmt(lngMt(row.lng_export_pj, payload.conversion), ' 백만 톤') : '—',
-            !coal ? '자료 없음' : Number.isFinite(coal.coal_demand_mt) ? `${fmt(coal.coal_demand_mt, ' 백만 톤')} · ${fmt(coal.coal_demand_pj, ' PJ')}` : fmt(coal.coal_demand_pj ?? coal.coal_input_pj, ' PJ'),
+            !coal ? '자료 없음' : Number.isFinite(coalCase(coal, scenario(), 'mt')) ? `${fmt(coalCase(coal, scenario(), 'mt'), ' 백만 톤')} · ${fmt(coalCase(coal, scenario(), 'pj'), ' PJ')}` : fmt(coalCase(coal, scenario(), 'pj') ?? coal.coal_input_pj, ' PJ'),
         ];
     });
     const readout = [
@@ -337,6 +351,7 @@ function marketPanel(region, scenario, payload, inventory, state, unit) {
         ...(gas?.official ? [note(`가스 수요·LNG 수출입은 ${gas.official.label} ${gas.official.released}판 공식 전망입니다. 다른 기온 조건은 공식 전망에 이 모형의 기온 효과를 더했습니다. 이 모형 자체 전망은 3개월 합계 ${fmt(scaled(gas.official.model_pj, unit), unit.short)}입니다.`)] : []),
         ...(gas?.lng_importer ? [note('LNG 필요량은 최근 3년 동월 LNG 수입에, 선택한 조건의 가스 수요가 최근 3년 동월 수요보다 많거나 적은 만큼을 더한 값입니다. 배관 수입·자국 생산은 평소 수준으로 두었습니다. EU는 늘어난 수요를 재고 인출로 먼저 채울 수 있습니다.')] : []),
         note(power ? coalNote(region) : '발전원별 월별 발전 실적(Ember)이 없어 발전용 석탄 수요를 내지 않습니다.'),
+        ...(power?.weather ? [note(powerWeatherNote(power.weather))] : []),
     ];
     if (gas) {
         const checks = [
@@ -349,7 +364,7 @@ function marketPanel(region, scenario, payload, inventory, state, unit) {
                 fmt(score.baseline_mae_pj, ' PJ'), fmt(score.candidate_mae_pj, ' PJ')]);
         const selected = scenario();
         if (['noaa', 'severe10', 'severe20'].includes(selected) && !gas.cold_warm_verified) {
-            readout.push(note('이 시장은 관측 기온 재현에서 기온 모형이 최근 3년 동월 기준을 넘지 못했습니다. 기온 조건별 값은 검증되지 않은 민감도입니다.'));
+            readout.push(note('이 시장은 가스 수요의 관측 기온 재현에서 기온 모형이 최근 3년 동월 기준을 넘지 못했습니다. 기온 조건별 가스 값은 검증되지 않은 민감도입니다.'));
         } else if (selected === 'noaa' && !gas.weather_verified) {
             readout.push(note('NOAA 예보를 넣은 과거 재현이 기준을 넘지 못해, 채택 전망에는 평년 기온을 썼습니다.'));
         }
@@ -480,7 +495,7 @@ export function mountBalance(panel, payload) {
                 table(['시장', `가스 수요 (${unit.label})`, '평년 기온 대비', '가스 근거', 'LNG 필요량', '발전용 석탄 수요', '석탄 근거'], rows));
         }
         conclusion.replaceChildren(...blocks,
-            note(`${unit.label === 'bcf' ? 'bcf는 EIA 미국 평균 열량 1,037 Btu/cf로 환산했습니다. ' : unit.label === 'PJ' ? '' : 'LNG 환산은 49.2 GJ/톤이며 배관 가스·자국 생산분도 LNG로 바꿔 센 값입니다. '}석탄은 기온 시나리오와 관계없이 같은 값입니다. 중국·태국 등 일부 가스 소비는 공급으로 계산한 내수입니다. 남·동남아시아 가스 실적은 JODI 보고 시차가 커서(인도 2026-03까지 등) 최근 3년 동월 기준이 중심입니다. 인도네시아는 월별 발전원 실적이 없어 석탄이 빠지고, 베트남·말레이시아·방글라데시·파키스탄은 가스 월별 실적이 끊겨 석탄만 냅니다.`));
+            note(`${unit.label === 'bcf' ? 'bcf는 EIA 미국 평균 열량 1,037 Btu/cf로 환산했습니다. ' : unit.label === 'PJ' ? '' : 'LNG 환산은 49.2 GJ/톤이며 배관 가스·자국 생산분도 LNG로 바꿔 센 값입니다. '}석탄은 채택 전망(평년 기온 기준)이며, 기온 조건별 석탄은 아래 시나리오별 수요에 있습니다. 중국·태국 등 일부 가스 소비는 공급으로 계산한 내수입니다. 남·동남아시아 가스 실적은 JODI 보고 시차가 커서(인도 2026-03까지 등) 최근 3년 동월 기준이 중심입니다. 인도네시아는 월별 발전원 실적이 없어 석탄이 빠지고, 베트남·말레이시아·방글라데시·파키스탄은 가스 월별 실적이 끊겨 석탄만 냅니다.`));
 
         // 2. Weather scenarios to choose from.
         const cards = el('div');
@@ -524,9 +539,29 @@ export function mountBalance(panel, payload) {
                     })));
             }
         }
+        for (const [groupId, members] of groups) {
+            const coalMembers = members.filter(([, item]) => item.power);
+            if (!coalMembers.length) continue;
+            const coalTotal = id => {
+                const values = coalMembers.map(([, item]) => total(item.power.months.map(row => ({value: coalCase(row, id, 'mt')})), 'value'));
+                return values.every(Number.isFinite) ? values.reduce((a, b) => a + b, 0) : null;
+            };
+            tables.push(el('h5', `${groupNames[groupId]} · 발전용 석탄`, 'section-title'),
+                table(['발전용 석탄 · 백만 톤', ...coalMembers.map(([, item]) => item.label), '합계', '평년 대비'],
+                    scenarioIds.map(id => {
+                        const all = coalTotal(id), base = coalTotal('normal');
+                        return [`${id === chosen ? '▶ ' : ''}${labels[id]}`,
+                            ...coalMembers.map(([, item]) => fmt(total(item.power.months.map(row => ({value: coalCase(row, id, 'mt')})), 'value'))),
+                            fmt(all), Number.isFinite(all) && Number.isFinite(base) ? signed.format(all - base) : '자료 없음'];
+                    })));
+        }
         const unverified = withGas(entries).filter(([, item]) => !item.gas.cold_warm_verified).map(([, item]) => item.label);
+        const coalUnverified = entries.filter(([, item]) => item.power && !item.power.weather?.cold_warm_verified).map(([, item]) => item.label);
         byScenario.replaceChildren(...tables,
-            note(`발전용 석탄 수요는 모든 시나리오에서 같습니다.${unverified.length ? ` ${unverified.join('·')}은 기온 효과가 검증되지 않아 시나리오 간 차이가 민감도 수준입니다.` : ''}`));
+            note(`석탄의 채택 전망은 평년 기온 기준이고, 다른 조건은 총발전량의 기온 효과만큼 석탄이 늘거나 줄어든 값입니다.${[
+                unverified.length ? ` 가스는 ${unverified.join('·')}` : '',
+                coalUnverified.length ? ` 석탄은 ${coalUnverified.join('·')}` : '',
+            ].filter(Boolean).join(',')}${unverified.length || coalUnverified.length ? '의 기온 효과가 검증되지 않아 시나리오 간 차이가 민감도 수준입니다.' : ''}`));
         market.replaceChildren(...marketPanel(payload.regions[region.value], () => chosen, payload, inventories[inventoryIds[region.value]], planner[region.value], unit));
     }
     region.addEventListener('change', repaint);

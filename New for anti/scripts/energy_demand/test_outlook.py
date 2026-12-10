@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from balance_outlook import (GAS_PJ_PER_BCF, apply_official, cdd, coal_demand, fit_weather, gas_demand, hdd, lng_need,
+from balance_outlook import (GAS_PJ_PER_BCF, apply_official, cdd, power_weather, coal_demand, fit_weather, gas_demand, hdd, lng_need,
                              market_method, monthly_temperatures, released_issue, return_period_severe, window_periods)
 from balance_sources import eurostat_series
 from build import month_index, month_name, predict, preferred
@@ -325,4 +325,38 @@ class OfficialAndLngTest(unittest.TestCase):
         self.assertIsNone(apply_official(self.gas(), {"months": []}, steo, ["2027-01"], None, "2026-12-10"))
         steo["series"] = {key: {"2027-01": 1.0} for key in ("gas_bcfd", "lng_export_bcfd", "lng_import_bcfd", "power_coal_mmst")}
         self.assertIsNone(apply_official(self.gas(), {"months": []}, steo, ["2027-01"], None, "2026-12-01"))
+
+
+class PowerWeatherTest(unittest.TestCase):
+    def test_generation_rise_is_met_at_coal_share(self):
+        rng = np.random.default_rng(2)
+        total, weather, nino = {}, {}, {}
+        for index in range(12 * 37):
+            period = f"{1990 + index // 12}-{index % 12 + 1:02}"
+            month_days = 30
+            temperature = 30 + rng.normal(0, 1.5)
+            weather[period] = np.full(month_days, temperature)
+            nino[period] = 0.0
+            total[period] = (100 + 4 * max(0, temperature - 21)) * month_days
+        # The model counts calendar days per month; keep the synthetic months at 30 days.
+        import balance_outlook
+        original = balance_outlook.days
+        balance_outlook.days = lambda period: 30
+        try:
+            power = {"months": [{"period": "2026-05", "coal_input_pj": 100.0, "coal_share": 0.5,
+                                 "coal_demand_pj": 100.0, "coal_demand_mt": 5.0}]}
+            result = power_weather(power, total, weather, nino, {}, "2026-05", ["2026-05", "2026-06", "2026-07"])
+        finally:
+            balance_outlook.days = original
+        row = power["months"][0]
+        self.assertEqual(result["method"], "hdd")
+        self.assertTrue(result["cold_warm_verified"])
+        self.assertEqual(row["coal_normal_pj"], 100.0)
+        self.assertGreater(row["coal_severe20_pj"], row["coal_severe10_pj"])
+        self.assertGreater(row["coal_severe10_pj"], 100.0)
+        self.assertAlmostEqual(row["coal_severe10_mt"], row["coal_severe10_pj"] * 5.0 / 100.0)
+        self.assertIsNone(row["coal_noaa_pj"])
+
+    def test_no_generation_series_keeps_adopted_coal(self):
+        self.assertEqual(power_weather({"months": []}, {}, {}, {}, {}, "2026-12", ["2026-12"])["method"], "seasonal")
 
