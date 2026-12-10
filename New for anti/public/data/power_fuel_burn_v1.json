@@ -375,16 +375,7 @@
               "weather_issue": null,
               "air_anomaly_c": null
             }
-          ],
-          "observed_weather_validation": {
-            "winters": 7,
-            "from": "2019",
-            "through": "2025",
-            "baseline": "seasonal",
-            "baseline_mae": 882377.2577884516,
-            "candidate_mae": 663766.7965374993,
-            "adopted": false
-          }
+          ]
         },
         "gas": {
           "label": "발전용 LNG",
@@ -552,56 +543,44 @@
           "months": [
             {
               "period": "2026-12",
-              "point": 722.3360757122471,
-              "normal": 722.3360757122471,
-              "method": "observed_hdd",
-              "lo": 497.48122990355466,
-              "hi": 793.8908261212603,
-              "mae": 104.3771208995054,
-              "validation_months": 45,
+              "point": 701.1330411296253,
+              "normal": 701.1330411296253,
+              "method": "last_year",
+              "lo": 612.0658854613528,
+              "hi": 789.1182106446397,
+              "mae": 67.05030609901853,
+              "validation_months": 36,
               "weather_validation": null,
               "weather_issue": null,
-              "air_anomaly_c": null,
-              "baseline": "last_year"
+              "air_anomaly_c": null
             },
             {
               "period": "2027-01",
-              "point": 747.9728601704568,
-              "normal": 747.9728601704568,
-              "method": "observed_hdd",
-              "lo": 523.1180143617644,
-              "hi": 819.52761057947,
-              "mae": 104.3771208995054,
-              "validation_months": 45,
+              "point": 749.720684265652,
+              "normal": 749.720684265652,
+              "method": "last_year",
+              "lo": 660.6535285973794,
+              "hi": 837.7058537806664,
+              "mae": 67.05030609901853,
+              "validation_months": 36,
               "weather_validation": null,
               "weather_issue": null,
-              "air_anomaly_c": null,
-              "baseline": "last_year"
+              "air_anomaly_c": null
             },
             {
               "period": "2027-02",
-              "point": 632.9490456787223,
-              "normal": 632.9490456787223,
-              "method": "observed_hdd",
-              "lo": 408.0941998700299,
-              "hi": 704.5037960877355,
-              "mae": 104.3771208995054,
-              "validation_months": 45,
+              "point": 586.254075908986,
+              "normal": 586.254075908986,
+              "method": "last_year",
+              "lo": 497.1869202407134,
+              "hi": 674.2392454240004,
+              "mae": 67.05030609901853,
+              "validation_months": 36,
               "weather_validation": null,
               "weather_issue": null,
-              "air_anomaly_c": null,
-              "baseline": "last_year"
+              "air_anomaly_c": null
             }
-          ],
-          "observed_weather_validation": {
-            "winters": 15,
-            "from": "2011",
-            "through": "2025",
-            "baseline": "last_year",
-            "baseline_mae": 427.3833483460105,
-            "candidate_mae": 297.4104548509717,
-            "adopted": true
-          }
+          ]
         },
         "gas": {
           "label": "발전 부문 천연가스",
@@ -1292,16 +1271,7 @@
               "last_year_wape": 12.140113756372473
             }
           },
-          "winter_baseline_adopted": false,
-          "observed_weather_validation": {
-            "winters": 8,
-            "from": "2016",
-            "through": "2025",
-            "baseline": "seasonal",
-            "baseline_mae": 14759816.212797621,
-            "candidate_mae": 14905334.758901728,
-            "adopted": false
-          }
+          "winter_baseline_adopted": false
         },
         "gas": {
           "label": "천연가스 투입",
@@ -1441,10 +1411,6 @@
   "weather_source": {
     "label": "NOAA NMME 계절예보",
     "url": "https://ftp.cpc.ncep.noaa.gov/NMME/archive/"
-  },
-  "observed_weather_source": {
-    "label": "NASA POWER 일별 기온 · NOAA CPC Niño 3.4",
-    "url": "https://power.larc.nasa.gov/"
   },
   "eu_members": {
     "DEU": {

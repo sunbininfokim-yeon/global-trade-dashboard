@@ -972,7 +972,7 @@ function supplyForecast(market, region, efficiency, context, capacity, burn, eur
 }
 
 const burnMethods = {
-    seasonal: '최근 3년 동월', last_year: '전년 동월', short_last_year: '전년 동월 참고치', recent_regime: '설비 변경 이후 실적 기준', recent_change: '최근 12개월 소비 변화', air: '계절 기온예보 반영', observed_hdd: '기존 기준 + 평년 기온 보정',
+    seasonal: '최근 3년 동월', last_year: '전년 동월', short_last_year: '전년 동월 참고치', recent_regime: '설비 변경 이후 실적 기준', recent_change: '최근 12개월 소비 변화', air: '계절 기온예보 반영',
 };
 
 function yearChange(previous, forecast) {
@@ -1053,15 +1053,6 @@ function fuelBurnPanel(dataset, region) {
             table(['월', ...ordered.map(fuel => fuel.label)], [...new Set(ordered.flatMap(fuel =>
                 fuel.actual.map(row => row.period)))].sort().reverse().map(period => [period, ...ordered.map(fuel =>
                 display(fuel.actual.find(item => item.period === period)?.value, fuel.unit))]))));
-    const observedRows = ordered.filter(fuel => fuel.observed_weather_validation).map(fuel => {
-        const check = fuel.observed_weather_validation;
-        return [fuel.label, `${check.from}~${check.through} · ${check.winters}개 겨울`, burnMethods[check.baseline],
-            display(check.baseline_mae, fuel.unit), display(check.candidate_mae, fuel.unit),
-            check.adopted ? '채택' : check.winters < 8 ? '겨울 8개 미만 · 기존 유지' : '개선 5% 미만 · 기존 유지'];
-    });
-    if (observedRows.length) node.append(details('관측 기온 겨울 재현 검증',
-            table(['연료', '겨울 시작 연도', '기존 기준', '기존 겨울 MAE', '기온 보정 후 MAE', '판정'], observedRows),
-            note('각 겨울 12월까지 공개된 실적(3개월 공시 지연)만으로 난방도일 민감도를 학습하고, 실제 관측 기온과 기존 기준이 되풀이하는 과거 달의 기온 차이만큼 기준값을 보정해 12~2월 합계를 맞혀 봤습니다. 8개 겨울 이상에서 오차가 5% 넘게 줄면 채택하고, 전망에는 평년(1991~2020년) 기온을 넣습니다. NOAA 계절예보는 석탄 발전에서 재현되지 않아 쓰지 않습니다.')));
     if (validation.length) node.append(details('소비량 모형 재현 검증',
             table(['연료', '대상월', '채택 모형', '표본', '월평균 절대오차', '과거 오차 기반 범위'], validation)));
     if (detailsRows.length) {

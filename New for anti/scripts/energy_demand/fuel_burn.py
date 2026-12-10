@@ -13,9 +13,7 @@ from zoneinfo import ZoneInfo
 import fitz
 import requests
 
-from balance_outlook import daily_normal, fit_weather, hdd, monthly_temperatures, winter_periods
-from balance_sources import (COAL_NET, EU_API, GAS_NET, NASA_DAILY, REGIONS, eurostat_series, jodi_monthly,
-                             observation, refresh_file)
+from balance_sources import COAL_NET, EU_API, GAS_NET, eurostat_series, jodi_monthly, observation, refresh_file
 from build import bounds, mae, predict, released_month, replay, write_atomic
 from market_sources import JODI_META, JODI_PAGE
 from sources import get, month_index, month_name, nmme_url, power_history, read_nmme
@@ -42,12 +40,6 @@ MIN_COMMON = 18
 MIN_GAIN = 0.05
 REPORTING_SERIES = "power_coal"
 LIMIT = 36
-# Markets whose coal burn is checked against the temperatures that actually occurred.
-OBSERVED_MARKETS = ("USA", "JPN", "EU27")
-OBSERVED_WINTERS = 15
-OBSERVED_MIN_WINTERS = 8
-OBSERVED_MIN_TRAINING = 36
-NINO_SOURCE = "https://www.cpc.ncep.noaa.gov/data/indices/sstoi.indices"
 
 
 def usa_consumption(stream):
@@ -542,115 +534,7 @@ def winter_validation(actual, issue):
             "winter": measure(range(3)), "january": measure((1,))}
 
 
-def observed_temperatures(cache, as_of, codes=OBSERVED_MARKETS):
-    """NASA POWER daily temperature at the balance outlook's five points per market, and the
-    observed Nino 3.4 anomaly, for the observed-temperature coal check."""
-    jobs = [(code, index, latitude, longitude) for code in codes
-            for index, (latitude, longitude) in enumerate(REGIONS[code][3])]
-
-    def fetch(job):
-        code, index, latitude, longitude = job
-        path = refresh_file(cache, f"weather_{code}_{index}", NASA_DAILY, {
-            "parameters": "T2M", "community": "RE", "latitude": latitude, "longitude": longitude,
-            "start": "19900101", "end": as_of.strftime("%Y%m%d"), "format": "JSON"})
-        return code, json.loads(path.read_text())["properties"]["parameter"]["T2M"]
-
-    with ThreadPoolExecutor(max_workers=5) as pool:
-        stations = list(pool.map(fetch, jobs))
-    nino = {}
-    for line in refresh_file(cache, "noaa_sst", NINO_SOURCE).read_text().splitlines()[1:]:
-        if line.strip():
-            year, month, *values = line.split()
-            anomaly = observation(values[-1])
-            if anomaly is not None and abs(anomaly) < 10:
-                nino[f"{int(year):04}-{int(month):02}"] = anomaly
-    result = {}
-    for code in codes:
-        temperatures = monthly_temperatures([series for name, series in stations if name == code])
-        result[code] = {"hdd": {period: hdd(values) for period, values in temperatures.items()},
-                        "climate": daily_normal(temperatures), "nino": nino}
-    return result
-
-
-def reference_months(known, target, baseline):
-    """Months whose actual burn the baseline restates, so their temperature can be netted out."""
-    if baseline == "seasonal":
-        return [stamp for stamp in (shift(target, -12 * i) for i in range(1, 4)) if stamp in known]
-    return [shift(target, -12)]
-
-
-def temperature_adjusted(known, observed, rate, target, baseline, degree_days):
-    """The market's baseline plus the burn implied by the temperature gap between the target
-    month and the months the baseline repeats. Anchoring on the baseline keeps US coal's
-    structural decline in the level: an HDD model on a 3-year mean over-forecast 14 of 15 winters."""
-    point = baseline_candidates(known, target).get(baseline)
-    months = reference_months(known, target, baseline)
-    if point is None or not months or not all(stamp in observed for stamp in months):
-        return None
-    return max(0, point + rate * days(target) * (degree_days - mean(observed[stamp] for stamp in months)))
-
-
-def observed_winter_check(actual, weather, issue, baseline, count=OBSERVED_WINTERS):
-    """Replay December issues of the last winters with the temperatures that actually occurred.
-
-    Each winter is fitted only on months released by its December (three-month lag) and
-    compared, as a Dec-Feb total, with the baseline the market uses today."""
-    observed, nino = weather["hdd"], weather["nino"]
-    winters, errors = [], []
-    for year in range(int(issue[:4]) - count, int(issue[:4])):
-        targets = winter_periods(year)
-        if targets[-1] >= issue or not all(target in actual and target in observed for target in targets):
-            continue
-        known = trained(actual, f"{year}-12")
-        if not known:
-            continue
-        rate = fit_weather(known, observed, nino, max(known), minimum=OBSERVED_MIN_TRAINING).get("hdd", (None,))[0]
-        if rate is None:
-            continue
-        model = [temperature_adjusted(known, observed, rate, target, baseline, observed[target]) for target in targets]
-        base = [baseline_candidates(known, target).get(baseline) for target in targets]
-        if None in model or None in base:
-            continue
-        winters.append((str(year), sum(actual[target] for target in targets), sum(model), sum(base)))
-        errors.extend(actual[target] - point for target, point in zip(targets, model))
-    if not winters:
-        return None, []
-    candidate = mean(abs(row[2] - row[1]) for row in winters)
-    reference = mean(abs(row[3] - row[1]) for row in winters)
-    return {"winters": len(winters), "from": winters[0][0], "through": winters[-1][0], "baseline": baseline,
-            "baseline_mae": reference, "candidate_mae": candidate,
-            "adopted": len(winters) >= OBSERVED_MIN_WINTERS and reference > 0
-            and candidate <= reference * (1 - MIN_GAIN)}, errors
-
-
-def observed_hdd_outlook(outlook, actual, weather, issue):
-    """Correct a statistical coal baseline for normal temperatures when the market's own
-    observed winters favour it. NOAA's forecast is not used: it has not been replayed for
-    coal burn."""
-    baseline = outlook["months"][0]["method"] if outlook["months"] else None
-    if baseline not in ("seasonal", "last_year", "recent_change") or not issue.endswith("-12"):
-        return outlook, None
-    actual = {period: value for period, value in actual.items() if period < issue}
-    check, errors = observed_winter_check(actual, weather, issue, baseline)
-    if not check or not check["adopted"]:
-        return outlook, check
-    rate = fit_weather(actual, weather["hdd"], weather["nino"], max(actual)).get("hdd", (None,))[0]
-    interval = bounds(errors)
-    months = []
-    for row in outlook["months"]:
-        normal = hdd(weather["climate"][row["period"][-2:]])
-        point = None if rate is None or row["method"] != baseline else \
-            temperature_adjusted(actual, weather["hdd"], rate, row["period"], baseline, normal)
-        if point is None:
-            return outlook, {**check, "adopted": False}
-        months.append({**row, "point": point, "normal": point, "method": "observed_hdd", "baseline": baseline,
-                       "lo": max(0, point + interval[0]) if interval else None,
-                       "hi": point + interval[1] if interval else None,
-                       "mae": mae(errors), "validation_months": len(errors)})
-    return {**outlook, "months": months}, check
-
-
-def build_burn(inputs, weather, as_of, national_lng=None, china_reference=None, eu_members=None, observed=None):
+def build_burn(inputs, weather, as_of, national_lng=None, china_reference=None, eu_members=None):
     issue = as_of[:7]
     periods = [shift(issue, step) for step in range(3)]
 
@@ -674,9 +558,6 @@ def build_burn(inputs, weather, as_of, national_lng=None, china_reference=None, 
                                        winter_reference=use_reference)
             else:
                 outlook = {**fuel_history(actual), "months": []}
-            observed_check = None
-            if fuel == "coal" and code in (observed or {}) and outlook["months"]:
-                outlook, observed_check = observed_hdd_outlook(outlook, actual, observed[code], issue)
             if code in EU_MEMBERS:
                 for row in outlook["months"]:
                     for field in ("weather_validation", "weather_issue", "air_anomaly_c"):
@@ -687,8 +568,6 @@ def build_burn(inputs, weather, as_of, national_lng=None, china_reference=None, 
                 fuels[fuel]["outlook_note"] = note
             if validation:
                 fuels[fuel].update(winter_validation=validation, winter_baseline_adopted=use_reference)
-            if observed_check:
-                fuels[fuel]["observed_weather_validation"] = observed_check
         return {**market, "fuels": fuels}
 
     markets = {code: build_market(code, market) for code, market in inputs.items()}
@@ -700,8 +579,6 @@ def build_burn(inputs, weather, as_of, national_lng=None, china_reference=None, 
     return {"schema_version": "power_fuel_burn_v1", "as_of": as_of, "periods": periods, "markets": markets,
             "annual_references": {"CHN": china_reference} if china_reference else {},
             "weather_source": {"label": "NOAA NMME 계절예보", "url": NOAA_SOURCE},
-            "observed_weather_source": {"label": "NASA POWER 일별 기온 · NOAA CPC Niño 3.4",
-                                        "url": "https://power.larc.nasa.gov/"},
             "eu_members": {code: build_market(code, market) for code, market in (eu_members or {}).items()}}
 
 
@@ -718,10 +595,8 @@ def main():
               "EU27": eu_source(args.cache)}
     weather = {"KOR": archive_temperature(args.cache, args.as_of, args.workers)}
     eu_members = eu_member_sources(args.cache)
-    observed = observed_temperatures(args.cache, args.as_of)
     write_atomic(args.output, build_burn(actual, weather, str(args.as_of),
-                                         thailand_lng(args.cache), china_annual_input(args.cache), eu_members,
-                                         observed))
+                                         thailand_lng(args.cache), china_annual_input(args.cache), eu_members))
 
 
 if __name__ == "__main__":

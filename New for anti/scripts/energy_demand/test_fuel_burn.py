@@ -1,11 +1,8 @@
 import io
 import json
-import random
 import unittest
 
-from sources import month_name
-
-from fuel_burn import OUTPUT, comparison, observed_winter_check, temperature_adjusted, egat_historical_daily, eu_fuel_targets, recent_regime_point, trained, usa_consumption, winter_validation
+from fuel_burn import OUTPUT, comparison, egat_historical_daily, eu_fuel_targets, recent_regime_point, trained, usa_consumption, winter_validation
 from thermal_power import EU_MEMBERS
 
 
@@ -19,28 +16,6 @@ class FuelBurnTest(unittest.TestCase):
         result = comparison(rows, "air", "seasonal", stable=True)
         self.assertLess(result["candidate_mae"], result["reference_mae"])
         self.assertFalse(result["win"])
-
-    def test_temperature_correction_nets_out_the_baseline_months_weather(self):
-        known = {"2024-01": 90, "2025-01": 100}
-        observed = {"2025-01": 10, "2026-01": 12}
-        self.assertAlmostEqual(temperature_adjusted(known, observed, 2, "2026-01", "last_year", 12), 100 + 2 * 31 * 2)
-        self.assertIsNone(temperature_adjusted(known, {}, 2, "2026-01", "last_year", 12))
-
-    def test_observed_winters_adopt_correction_only_with_eight_winters(self):
-        rng = random.Random(4)
-        actual, observed = {}, {}
-        for index in range(24000, 24323):  # 2000-01 .. 2026-11, a declining level plus heating load
-            period = month_name(index)
-            degree_days = rng.uniform(5, 15) if period[-2:] in ("12", "01", "02") else rng.uniform(0, 4)
-            observed[period] = degree_days
-            actual[period] = (1000 - 1.5 * (index - 24000) + 40 * degree_days) * 30
-        weather = {"hdd": observed, "nino": {period: 0.0 for period in observed}}
-        check, errors = observed_winter_check(actual, weather, "2026-12", "last_year")
-        self.assertEqual(check["winters"], 15)
-        self.assertTrue(check["adopted"])
-        self.assertEqual(len(errors), 45)
-        short, _ = observed_winter_check(actual, weather, "2026-12", "last_year", count=7)
-        self.assertFalse(short["adopted"])
 
     def test_usa_applies_ncv_while_preserving_reported_zero_and_ignoring_annual_rows(self):
         sample = io.StringIO("MSN,YYYYMM,Value,Unit\nCLEIBUS,202601,10,Trillion Btu\n"
