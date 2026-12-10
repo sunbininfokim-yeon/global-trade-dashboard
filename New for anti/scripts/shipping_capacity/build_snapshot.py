@@ -673,6 +673,7 @@ def build_ui_delivery_contract() -> dict[str, Any]:
                     "routes[].operational_profile.chokepoint_alternatives[]",
                     "routes[].operational_profile.chokepoint_alternatives[].distance_evidence",
                     "routes[].operational_profile.detour_comparison.options[]",
+                    "routes[].operational_profile.detour_comparison.options[].weekly_service_loop",
                     "arctic_route_reference",
                 ],
                 "primary_metrics": [

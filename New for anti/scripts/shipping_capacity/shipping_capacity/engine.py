@@ -65,6 +65,61 @@ def route_cycle_days(route: dict[str, Any]) -> float:
     return (2.0 * distance / speed / 24.0) + port_days
 
 
+WEEKLY_SERVICE_FREQUENCY_DAYS = 7.0
+
+
+def weekly_service_loop(
+    route: dict[str, Any], baseline_cycle: float, rerouted_cycle: float | None,
+) -> dict[str, Any] | None:
+    """Ships one weekly liner loop needs before and after a detour, in TEU.
+
+    TEU is the reference vessel class's box capacity times a ship count —
+    never cargo tonnage or DWT turned into boxes. A weekly loop keeps one
+    sailing a week, so it needs ceil(cycle / 7) whole ships.
+    """
+    size = route.get("reference_size") or {}
+    if (
+        route.get("ship_type") != "container"
+        or rerouted_cycle is None
+        or size.get("teu_min") is None
+        or size.get("teu_max") is None
+    ):
+        return None
+    teu_min = _number(size["teu_min"], "reference_size.teu_min", minimum=0.01)
+    teu_max = _number(size["teu_max"], "reference_size.teu_max", minimum=teu_min)
+    frequency = WEEKLY_SERVICE_FREQUENCY_DAYS
+    # The epsilon keeps an exact multiple of 7 from rounding up a whole ship.
+    baseline_ships = math.ceil(baseline_cycle / frequency - 1e-9)
+    rerouted_ships = math.ceil(rerouted_cycle / frequency - 1e-9)
+    additional_ships = rerouted_ships - baseline_ships
+    # Without extra ships the same vessels stretch over the longer loop, so a
+    # sailing leaves every rerouted_cycle / baseline_ships days instead of 7.
+    fixed_fleet_interval = rerouted_cycle / baseline_ships
+    retention = min(1.0, frequency / fixed_fleet_interval)
+    return {
+        "method_id": "weekly_liner_loop_ship_count_v1",
+        "service_frequency_days": frequency,
+        "teu_per_ship_min": teu_min,
+        "teu_per_ship_max": teu_max,
+        "baseline_ships": baseline_ships,
+        "rerouted_ships": rerouted_ships,
+        "additional_ships": additional_ships,
+        "additional_nominal_teu_min": additional_ships * teu_min,
+        "additional_nominal_teu_max": additional_ships * teu_max,
+        "weekly_nominal_teu_min": teu_min,
+        "weekly_nominal_teu_max": teu_max,
+        "fixed_fleet_sailing_interval_days": fixed_fleet_interval,
+        "fixed_fleet_weekly_capacity_retention": retention,
+        "fixed_fleet_weekly_capacity_change_pct": (retention - 1.0) * 100.0,
+        "fixed_fleet_weekly_teu_min": teu_min * retention,
+        "fixed_fleet_weekly_teu_max": teu_max * retention,
+        "warning_ko": (
+            "주간 정기 서비스 1개를 대표 선형으로 단순화한 선박 척수 계산입니다. "
+            "TEU는 선형의 공칭 적재능력이며 실제 적재 화물·선사 배선·감속 운항은 반영하지 않습니다."
+        ),
+    }
+
+
 def route_operational_profile(route: dict[str, Any]) -> dict[str, Any]:
     """Expose normal and chokepoint-detour transit assumptions transparently.
 
@@ -143,6 +198,11 @@ def route_operational_profile(route: dict[str, Any]) -> dict[str, Any]:
                     else "route_config_distance_assumption"
                 ),
                 "distance_evidence": distance_evidence,
+                "weekly_service_loop": weekly_service_loop(
+                    route,
+                    baseline_cycle,
+                    baseline_cycle + extra_cycle_days if reroute_available else None,
+                ),
                 "warning": (
                     "Distance/speed model assumption; not an observed schedule, "
                     "port-call itinerary or carrier quotation."

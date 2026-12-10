@@ -837,6 +837,40 @@
     renderEnvironmentInto(data, root.querySelector('#shipping-fleet-environment'));
   };
 
+  const formatTeuRange = (min, max) => {
+    if (!finite(min) || !finite(max)) return '—';
+    const thousands = value => `${formatNumber(value / 1000, Number.isInteger(Math.round(value) / 1000) ? 0 : 1)}K`;
+    const low = thousands(min);
+    const high = thousands(max);
+    return low === high ? `${low} TEU` : `${low}–${high} TEU`;
+  };
+
+  // Render-only: ship counts and TEU come from the engine's
+  // detour_comparison.options[].weekly_service_loop, never derived here.
+  const capeLoopRows = (data, chokepointId) => data.ui.routes.flatMap(route => {
+    const option = asArray(route.operational_profile?.detour_comparison?.options)
+      .find(item => item.weekly_service_loop && asArray(item.bypassed_chokepoint_ids).includes(chokepointId));
+    return option ? [{ route, option, loop: option.weekly_service_loop }] : [];
+  });
+
+  const renderCapeLoopPanel = (data, chokepointId) => {
+    const rows = capeLoopRows(data, chokepointId);
+    if (!rows.length) return '';
+    return panel('CONTAINER SERVICE LOOP', '우회 시 컨테이너 서비스 (TEU)', `
+      ${table(
+        ['항로·선형', { label: '왕복 주기', align: 'right' }, { label: '필요 선박', align: 'right' }, { label: '추가 투입 선복', align: 'right' }, { label: '증선 없을 때 주간 공급', align: 'right' }],
+        rows.map(({ route, option, loop }) => `<tr>
+          <td style="font-weight:500;color:#f1f5f9">${escapeHtml(route.name_ko || route.id)}<br><small style="color:#64748b">${escapeHtml(route.vessel_class_ko || '—')} · ${formatReferenceSize(route.reference_size)}</small></td>
+          <td style="text-align:right">${formatNumber(route.operational_profile?.normal?.cycle_days_round_trip, 1)}일 → ${formatNumber(option.cycle_days_round_trip, 1)}일<br><small style="color:#94a3b8">${escapeHtml(option.label_ko || '')}${option.status === 'conditional_geometry_only' ? ' · <span style="color:#fbbf24">조건부</span>' : ''}</small></td>
+          <td style="text-align:right;font-weight:600">${formatNumber(loop.baseline_ships)}척 → ${formatNumber(loop.rerouted_ships)}척<br><small style="color:#fbbf24">+${formatNumber(loop.additional_ships)}척</small></td>
+          <td style="text-align:right">${loop.additional_ships > 0 ? formatTeuRange(loop.additional_nominal_teu_min, loop.additional_nominal_teu_max) : '증선 불필요'}</td>
+          <td style="text-align:right">${formatTeuRange(loop.fixed_fleet_weekly_teu_min, loop.fixed_fleet_weekly_teu_max)}<br><small style="color:#f87171">${formatPct(loop.fixed_fleet_weekly_capacity_change_pct, 1)} · ${formatNumber(loop.fixed_fleet_sailing_interval_days, 1)}일마다 출항</small></td>
+        </tr>`).join('')
+      )}
+      <p class="shipping-note">주 1회 출항하는 정기 서비스 1개 기준입니다. 주간 공급을 유지하려면 늘어난 주기만큼 선박을 더 넣어야 하고(추가 투입 선복 = 늘린 척수 × 대표 선형 TEU), 늘리지 않으면 같은 선박이 더 긴 루프를 돌아 출항 간격이 벌어집니다. ${escapeHtml(rows[0].loop.warning_ko || '')}</p>`,
+      badge('모델 추정', 'estimated', '선박 척수 × 대표 선형 공칭 TEU'));
+  };
+
   const renderRoutes = (data, root) => {
     const contractTabs = asArray(data.ui_delivery_contract?.views?.route_service?.tabs);
     const tabs = contractTabs.length ? contractTabs : ['all', 'container', 'dry_bulk', 'tanker'];
@@ -890,7 +924,11 @@
                     return `<span title="${title}">${blocked ? `${escapeHtml(blocked)} 봉쇄 시 ` : ''}해상 우회 없음</span>`;
                   }
                   const conditional = option.status === 'conditional_geometry_only' ? ' <small style="color:#fbbf24">조건부</small>' : '';
-                  return `<span title="${title}">${escapeHtml(via ? `${via} 대신 ${option.label_ko || ''}` : option.label_ko || '')}${conditional}<br><small style="color:#94a3b8">+${formatNumber(option.additional_nm_one_way, 0)}해리 · 편도 +${formatNumber(option.additional_sailing_days_one_way, 1)}일 · 왕복 +${formatNumber(option.additional_cycle_days_round_trip, 1)}일<br>추가 ${formatDWT(option.additional_required_dwt)} (${finite(option.additional_required_dwt_pct) ? `+${formatNumber(option.additional_required_dwt_pct, 1)}%` : '—'})</small></span>`;
+                  const loop = option.weekly_service_loop;
+                  const loopLine = !loop ? '' : loop.additional_ships > 0
+                    ? `<br>주간 서비스 ${formatNumber(loop.baseline_ships)}→${formatNumber(loop.rerouted_ships)}척 (+${formatNumber(loop.additional_ships)}척 · ${formatTeuRange(loop.additional_nominal_teu_min, loop.additional_nominal_teu_max)})`
+                    : `<br>주간 서비스 ${formatNumber(loop.baseline_ships)}척 그대로 (증선 불필요)`;
+                  return `<span title="${title}">${escapeHtml(via ? `${via} 대신 ${option.label_ko || ''}` : option.label_ko || '')}${conditional}<br><small style="color:#94a3b8">+${formatNumber(option.additional_nm_one_way, 0)}해리 · 편도 +${formatNumber(option.additional_sailing_days_one_way, 1)}일 · 왕복 +${formatNumber(option.additional_cycle_days_round_trip, 1)}일<br>추가 ${formatDWT(option.additional_required_dwt)} (${finite(option.additional_required_dwt_pct) ? `+${formatNumber(option.additional_required_dwt_pct, 1)}%` : '—'})${loopLine}</small></span>`;
                 }).join('<br>')
               : alternatives.length
                 ? alternatives.map(item => `${escapeHtml(chokepointNames.get(item.chokepoint_id) || item.chokepoint_id)} +${formatNumber(item.reroute_extra_days_one_way, 1)}일`).join('<br>')
@@ -1896,16 +1934,18 @@
         if (key === 'simulator') {
           // Check again after the shared fetch: closing/changing the detail
           // while the grid loads must not create charts on detached nodes.
-          pane.innerHTML = '<p class="shipping-note">시나리오 데이터를 불러오는 중…<span class="inline-spinner" aria-hidden="true"></span></p>';
+          // The Cape loop table is screen data; only the simulator below waits on the grid.
+          pane.innerHTML = `${renderCapeLoopPanel(data, point.id)}<div data-shipping-simulator-mount><p class="shipping-note">시나리오 데이터를 불러오는 중…<span class="inline-spinner" aria-hidden="true"></span></p></div>`;
+          const simulatorMount = pane.querySelector('[data-shipping-simulator-mount]');
           try {
             await loadScenarioGrid(data);
             if (openId !== point.id || !detail.contains(pane) || !pane.isConnected) return;
             if (activeTab !== key) { mounted.delete(key); return; }
-            await renderScenarioSimulatorInto(data, pane, point.id);
+            await renderScenarioSimulatorInto(data, simulatorMount, point.id);
           } catch (error) {
             if (detail.contains(pane)) {
               mounted.delete(key);
-              pane.innerHTML = '<p class="shipping-note">시나리오 데이터를 불러오지 못했습니다. 탭을 다시 선택해 재시도하세요.</p>';
+              simulatorMount.innerHTML = '<p class="shipping-note">시나리오 데이터를 불러오지 못했습니다. 탭을 다시 선택해 재시도하세요.</p>';
             }
           }
         }
