@@ -1,4 +1,4 @@
-import { validateIsraelBoard } from './israel-analysis.js';
+import { validateIsraelBoard } from './israel-analysis.js?v=2';
 
 let pending = null;
 let expires = 0;

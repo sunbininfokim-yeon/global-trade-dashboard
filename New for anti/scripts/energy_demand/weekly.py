@@ -37,11 +37,11 @@ def temperature_field(run, lead):
     else:
         raise ValueError(f"GEFS 2m temperature not present at lead {lead}")
     # Read only the indexed GRIB message. Reject a response which ignores Range.
-    with requests.get(url, headers={"Range": f"bytes={offset}-{end}"}, timeout=35, stream=True) as response:
-        response.raise_for_status()
-        if response.status_code != 206 or not response.headers.get("Content-Range", "").startswith(f"bytes {offset}-{end}/"):
-            raise ValueError("Unexpected GEFS range response")
-        grib = response.content
+    # AWS answers 503 now and then; the shared helper retries it (a daily run died on one).
+    response = get(url, headers={"Range": f"bytes={offset}-{end}"})
+    if response.status_code != 206 or not response.headers.get("Content-Range", "").startswith(f"bytes {offset}-{end}/"):
+        raise ValueError("Unexpected GEFS range response")
+    grib = response.content
     message = eccodes.codes_new_from_message(grib)
     try:
         if eccodes.codes_get(message, "shortName") != "2t" or eccodes.codes_get(message, "step") != lead:

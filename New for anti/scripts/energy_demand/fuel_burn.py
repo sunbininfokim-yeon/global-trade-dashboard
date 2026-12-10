@@ -103,9 +103,19 @@ def refresh_japan(cache):
         with duckdb.connect(config={"extension_directory": str(extensions)}) as connection:
             connection.execute("INSTALL ducklake; LOAD ducklake; INSTALL httpfs; LOAD httpfs;")
             connection.execute(f"ATTACH 'ducklake:{JAPAN_CATALOG}' AS enecho (READ_ONLY)")
-            connection.sql("""
+            # The publisher renamed the table once (..._by_type -> ..._by_type_monthly, 2026-12);
+            # match the prefix so the next rename does not silently stop the refresh.
+            tables = [name for (name,) in connection.execute("""
+                SELECT table_name FROM information_schema.tables
+                WHERE table_catalog = 'enecho' AND table_schema = 'electric_power'
+                  AND table_name LIKE 'power_thermal_fuel_by_type%'
+                ORDER BY length(table_name) DESC
+            """).fetchall()]
+            if not tables:
+                raise RuntimeError("METI thermal fuel table not found in the enecho catalog")
+            connection.sql(f"""
                 SELECT year_month, fuel_name, quantity_unit, consumption_quantity, published_as_of
-                FROM enecho.electric_power.power_thermal_fuel_by_type
+                FROM enecho.electric_power.{tables[0]}
                 WHERE fuel_name IN ('石炭', 'ＬＮＧ')
             """).write_csv(str(temporary))
         temporary.replace(path)

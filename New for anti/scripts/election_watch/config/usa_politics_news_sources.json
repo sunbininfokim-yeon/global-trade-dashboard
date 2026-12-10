@@ -1,6 +1,8 @@
 {
   "country": "USA",
   "sources": [
+    {"id": "fed-monetary", "label": "미 연준 통화정책 발표", "group": "agencies", "kind": "agency_release", "institutions": ["federal_reserve"], "url": "https://www.federalreserve.gov/feeds/press_monetary.xml"},
+    {"id": "fed-speeches", "label": "미 연준 연설·의회 증언", "group": "agencies", "kind": "remarks", "institutions": ["federal_reserve"], "url": "https://www.federalreserve.gov/feeds/speeches_and_testimony.xml"},
     {"id": "white-house-briefings", "institutions": ["white_house"], "label": "백악관 브리핑·성명", "group": "white_house", "kind": "briefing", "url": "https://www.whitehouse.gov/briefings-statements/feed/"},
     {"id": "white-house-fact-sheets", "institutions": ["white_house"], "label": "백악관 팩트시트", "group": "white_house", "kind": "fact_sheet", "url": "https://www.whitehouse.gov/fact-sheets/feed/"},
     {"id": "white-house-actions", "institutions": ["white_house"], "label": "미 대통령 조치", "group": "white_house", "kind": "presidential_action", "url": "https://www.whitehouse.gov/presidential-actions/feed/"},
@@ -10,7 +12,7 @@
     {"id": "defense-releases", "label": "미 국방부 공식 보도자료", "group": "agencies", "kind": "agency_release", "institutions": ["defense"], "url": "https://www.war.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=9&Site=945&max=10"},
     {"id": "defense-transcripts", "label": "미 국방부 공식 브리핑 원문", "group": "agencies", "kind": "transcript", "institutions": ["defense"], "url": "https://www.war.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=13&Site=945&max=10"},
     {"id": "dni-official-videos", "label": "미 국가정보국 공식 영상", "group": "agencies", "kind": "official_video", "institutions": ["dni"], "channel_id": "UChGV60LYpVFgOWs7aeLrdEQ", "allow_empty": true, "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UChGV60LYpVFgOWs7aeLrdEQ"},
-    {"id": "trump-truth-archive", "label": "Truth Social · Trump’s Truth 아카이브", "group": "social", "kind": "social_post", "institutions": ["white_house"], "format": "truth_archive", "allow_empty": true, "limit": 30, "url": "https://www.trumpstruth.org/feed"},
+    {"id": "trump-truth-archive", "label": "Truth Social · Trump’s Truth 아카이브", "group": "social", "kind": "social_post", "institutions": ["white_house"], "format": "truth_archive", "track": "trump", "allow_empty": true, "limit": 30, "url": "https://www.trumpstruth.org/feed"},
     {"id": "justice-press", "label": "미 법무부 장관실", "group": "agencies", "kind": "agency_release", "institutions": ["justice"], "url": "https://www.justice.gov/news/rss?field_component=601&groupname=56&type%5B0%5D=press_release"},
     {"id": "labor-press", "label": "미 노동부 보도자료", "group": "agencies", "kind": "agency_release", "institutions": ["labor"], "url": "https://www.dol.gov/rss/releases.xml"},
     {"id": "epa-press", "label": "미 환경보호청 보도자료", "group": "agencies", "kind": "agency_release", "institutions": ["epa"], "url": "https://www.epa.gov/newsreleases/search/rss/news_releases_language/en/subject/compliance-and-enforcement-226191"},
@@ -22,8 +24,8 @@
     {"id": "trump-news", "label": "트럼프·백악관 보도", "group": "media", "kind": "news", "track": "trump", "query": "\"Donald Trump\" \"White House\" when:14d"},
     {"id": "witkoff-analysis", "label": "위트코프 해설·논평", "group": "media", "kind": "news", "track": "witkoff", "allow_search_association": true, "query": "Witkoff (intitle:analysis OR intitle:explained OR intitle:opinion) when:30d"},
     {"id": "white-house-news", "label": "백악관·행정부 보도", "group": "media", "kind": "news", "requires_institution": "white_house", "query": "(\"White House\" OR \"Trump administration\") when:14d"},
-    {"id": "dni-news", "label": "국가정보국 관련 보도", "group": "media", "kind": "news", "requires_institution": "dni", "query": "(\"Office of the Director of National Intelligence\" OR \"Director of National Intelligence\" OR ODNI OR \"Jay Clayton\") when:30d"},
-    {"id": "defense-news", "label": "국방부 관련 보도", "group": "media", "kind": "news", "requires_institution": "defense", "query": "(Pentagon OR \"Department of War\" OR \"Defense Secretary\" OR \"Pete Hegseth\") when:30d"},
+    {"id": "dni-news", "label": "국가정보국 관련 보도", "group": "media", "kind": "news", "requires_institution": "dni", "query": "(\"Office of the Director of National Intelligence\" OR \"Director of National Intelligence\" OR ODNI) when:30d"},
+    {"id": "defense-news", "label": "국방부 관련 보도", "group": "media", "kind": "news", "requires_institution": "defense", "query": "(Pentagon OR \"Department of War\" OR \"Defense Secretary\" OR \"Secretary of War\") when:30d"},
     {"id": "senate-news", "label": "연방 상원 보도", "group": "media", "kind": "news", "requires_institution": "senate", "query": "(\"U.S. Senate\" OR \"Senate Republicans\" OR \"Senate Democrats\" OR \"Senate hearing\") when:14d"},
     {"id": "house-news", "label": "연방 하원 보도", "group": "media", "kind": "news", "requires_institution": "house", "query": "(\"U.S. House\" OR \"House of Representatives\" OR \"House Republicans\" OR \"House Speaker\") when:14d"},
     {"id": "rnc-leaders-news", "label": "공화당 전국위원회 지도부 보도", "group": "media", "kind": "news", "tracks": ["joe-gruters", "kc-crosbie"], "query": "\"Joe Gruters\" OR \"KC Crosbie\" when:30d"},

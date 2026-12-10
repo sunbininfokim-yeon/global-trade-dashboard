@@ -1,0 +1,116 @@
+/* 에너지 수요 전망 패널 (energy-demand-outlook.mjs + energy-balance-outlook.mjs).
+   The two modules build plain tables, selects, sliders and <details>; everything here is
+   scoped to .eo so it reads like the .stock-* cards around it in the 380px left pane. */
+
+.eo {
+    --eo-text: #e2e8f0;
+    --eo-muted: #94a3b8;
+    --eo-faint: #64748b;
+    --eo-line: rgba(255, 255, 255, .08);
+    --eo-fill: rgba(255, 255, 255, .03);
+    --eo-accent: #38bdf8;
+    --eo-warn: #fbbf24;
+    color: var(--eo-text);
+    font-size: 11.5px;
+    line-height: 1.5;
+    min-width: 0;
+}
+
+.eo-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.eo-title { margin: 0; font-size: 13px; font-weight: 700; color: var(--eo-text); }
+
+/* View switcher: one row of short tabs, scrolls sideways rather than wrapping. */
+.eo-tabs {
+    display: flex; gap: 4px; margin: 8px 0 10px; overflow-x: auto;
+    scrollbar-width: none; border-bottom: 1px solid var(--eo-line);
+}
+.eo-tabs::-webkit-scrollbar { display: none; }
+.eo-tab {
+    flex: none; padding: 6px 9px; border: 0; border-bottom: 2px solid transparent;
+    background: none; color: var(--eo-muted); font: inherit; font-size: 11.5px;
+    font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.eo-tab:hover { color: var(--eo-text); }
+.eo-tab[aria-selected="true"] { color: var(--eo-accent); border-bottom-color: var(--eo-accent); }
+.eo-tab:focus-visible { outline: 1px solid rgba(56, 189, 248, .6); outline-offset: -1px; }
+
+.eo-chip {
+    display: inline-block; margin: 0 0 8px; padding: 2px 8px; border-radius: 999px;
+    font-size: 10px; color: var(--eo-muted); background: var(--eo-fill);
+    border: 1px solid var(--eo-line);
+}
+.eo-chip.is-stale { color: var(--eo-warn); border-color: rgba(251, 191, 36, .35); background: rgba(251, 191, 36, .08); }
+.eo-stale table, .eo-stale .eo-cards { opacity: .55; }
+
+/* Headline numbers first, detail below. */
+.eo-kicker { margin: 2px 0 6px; font-size: 10.5px; color: var(--eo-faint); }
+.eo-cards {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px; margin: 4px 0 10px;
+}
+.eo-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.eo-card {
+    display: flex; flex-direction: column; gap: 2px; min-width: 0;
+    padding: 8px 9px; border-radius: 6px; background: var(--eo-fill); border: 1px solid var(--eo-line);
+}
+.eo-card-label { font-size: 10px; color: var(--eo-muted); line-height: 1.3; }
+.eo-card-value { font-size: 15px; font-weight: 700; color: var(--eo-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.eo-card-sub { font-size: 10px; color: var(--eo-faint); font-variant-numeric: tabular-nums; }
+.eo-note {
+    margin: 0 0 10px; padding: 6px 8px; border-left: 2px solid rgba(56, 189, 248, .5);
+    background: rgba(56, 189, 248, .06); font-size: 10.5px; color: var(--eo-muted);
+}
+
+/* Headings the modules emit (h3/h4 .section-title, bare h4). */
+.eo h3, .eo h4 { margin: 12px 0 4px; font-size: 12px; font-weight: 700; color: var(--eo-text); }
+.eo-pane > div > h3:first-child, .eo-pane > div > div > h3:first-child { margin-top: 0; }
+.eo p { margin: 3px 0; }
+.eo .stock-note { font-size: 10px; color: var(--eo-faint); line-height: 1.45; }
+.eo article, .eo .stock-item { padding: 8px 0; border-top: 1px solid var(--eo-line); min-width: 0; }
+
+/* Tables: compact, numbers right-aligned on one line, sideways scroll when wide. */
+.eo table {
+    display: block; max-width: 100%; overflow-x: auto; margin: 6px 0;
+    border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums;
+}
+.eo th, .eo td { padding: 4px 6px; white-space: nowrap; text-align: right; border-bottom: 1px solid var(--eo-line); }
+.eo th { font-size: 10px; font-weight: 600; color: var(--eo-muted); vertical-align: bottom; }
+.eo th:first-child, .eo td:first-child { text-align: left; padding-left: 0; color: var(--eo-muted); }
+.eo td { color: var(--eo-text); font-weight: 500; }
+.eo tbody tr:last-child td { border-bottom: 0; }
+.eo tbody tr:hover td { background: rgba(255, 255, 255, .02); }
+
+/* Fold-outs. */
+.eo details { margin: 4px 0; border-top: 1px solid var(--eo-line); }
+.eo summary {
+    list-style: none; cursor: pointer; padding: 6px 0; font-size: 11px; font-weight: 600;
+    color: var(--eo-muted); display: flex; gap: 6px; align-items: baseline;
+}
+.eo summary::-webkit-details-marker { display: none; }
+.eo summary::before { content: '▸'; color: var(--eo-faint); font-size: 10px; transition: transform .15s; }
+.eo details[open] > summary::before { transform: rotate(90deg); }
+.eo summary:hover { color: var(--eo-text); }
+.eo details > :not(summary) { margin-left: 2px; }
+
+/* Controls. */
+.eo label { color: var(--eo-muted); font-size: 11px; display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.eo select, .eo input[type="number"], .eo input[type="text"] {
+    appearance: none; -webkit-appearance: none;
+    background: rgba(15, 23, 42, .9) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%2394a3b8'/%3E%3C/svg%3E") no-repeat right 7px center;
+    color: var(--eo-text); border: 1px solid rgba(255, 255, 255, .14); border-radius: 5px;
+    padding: 3px 22px 3px 7px; font: inherit; font-size: 11px; max-width: 100%;
+}
+.eo input[type="number"], .eo input[type="text"] { background-image: none; padding-right: 7px; width: 72px; }
+.eo select:focus, .eo input:focus { outline: none; border-color: rgba(56, 189, 248, .6); }
+.eo input[type="range"] { accent-color: var(--eo-accent); width: 140px; }
+.eo input[type="checkbox"] { accent-color: var(--eo-accent); }
+.eo output { color: var(--eo-text); font-variant-numeric: tabular-nums; }
+.eo button:not(.eo-tab) {
+    background: var(--eo-fill); color: var(--eo-text); border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 5px; padding: 3px 8px; font: inherit; font-size: 11px; cursor: pointer;
+}
+.eo button[aria-pressed="true"] { border-color: var(--eo-accent); color: var(--eo-accent); }
+
+.eo a { color: #7dd3fc; text-decoration: none; }
+.eo a:hover { text-decoration: underline; }
+.eo canvas { margin-top: 6px; }

@@ -1,19 +1,19 @@
 {
   "schema_version": "us-kr-forward-evaluation-v1",
   "status": "forward_records_scored",
-  "generated_at": "2026-12-08T21:44:43.510023+00:00",
+  "generated_at": "2026-12-10T00:35:37.018050+00:00",
   "start": "2026-11-06",
-  "end": "2026-12-09",
+  "end": "2026-12-10",
   "model_id": "115ddb42c8c8449b63c57c35fe7642d22f9af3f2fe84def467bebd30ed976d07",
   "comparison_id": "69b110020c932a1e21d82e0824415598a20917115c34994e9dff3589e07815ea",
-  "price_input_sha256": "7d71f10ea6fc866a9497ad18fd937d2202dde1d5538d441ef0bc1d6165921ba7",
+  "price_input_sha256": "54850dc4c9fa33a78e19a3feb93d6a58842618e49494aca257182c872db1b7ca",
   "issuance": {
-    "expected_sessions_past_cutoff": 23,
-    "issued_sessions": 4,
-    "issuance_rate": 0.17391304347826086,
-    "matured_sessions": 23,
+    "expected_sessions_past_cutoff": 25,
+    "issued_sessions": 5,
+    "issuance_rate": 0.2,
+    "matured_sessions": 24,
     "unissued_reasons": {
-      "no_recorded_attempt": 12,
+      "no_recorded_attempt": 13,
       "no_valid_first_forecast": 7
     }
   },
@@ -3152,16 +3152,16 @@
     "005930": {
       "opening_up": {
         "domestic_price_options": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.26721763085305344,
-          "always_yes_accuracy": 0.3333333333333333,
+          "brier": 0.2520661157022777,
+          "always_yes_accuracy": 0.5,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.3333333333333333,
+          "accuracy": 0.5,
           "n_model_signal": 0,
-          "n_reference_only": 3,
+          "n_reference_only": 2,
           "signal_accuracy": null,
           "signal_accuracy_wilson95": null,
           "mean_probability": 0.5454545454523273,
@@ -3190,9 +3190,9 @@
             {
               "lower": 0.5,
               "upper": 0.55,
-              "n": 3,
+              "n": 2,
               "mean_probability": 0.5454545454523273,
-              "event_rate": 0.3333333333333333
+              "event_rate": 0.5
             },
             {
               "lower": 0.55,
@@ -3211,14 +3211,14 @@
           ]
         },
         "frozen_recent": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.26721763085399447,
-          "always_yes_accuracy": 0.3333333333333333,
+          "brier": 0.25206611570247933,
+          "always_yes_accuracy": 0.5,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.3333333333333333,
+          "accuracy": 0.5,
           "n_model_signal": 0,
           "n_reference_only": 0,
           "signal_accuracy": null,
@@ -3249,9 +3249,9 @@
             {
               "lower": 0.5,
               "upper": 0.55,
-              "n": 3,
+              "n": 2,
               "mean_probability": 0.5454545454545454,
-              "event_rate": 0.3333333333333333
+              "event_rate": 0.5
             },
             {
               "lower": 0.55,
@@ -3270,22 +3270,22 @@
           ]
         },
         "price_us": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.18835448224187598,
-          "always_yes_accuracy": 0.3333333333333333,
+          "brier": 0.15938593878307353,
+          "always_yes_accuracy": 0.5,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.6666666666666666,
-          "n_model_signal": 3,
+          "accuracy": 0.5,
+          "n_model_signal": 2,
           "n_reference_only": 0,
-          "signal_accuracy": 0.6666666666666666,
+          "signal_accuracy": 0.5,
           "signal_accuracy_wilson95": [
-            0.2076596008020477,
-            0.9385080552796037
+            0.09453120573423074,
+            0.9054687942657693
           ],
-          "mean_probability": 0.3704418760565173,
+          "mean_probability": 0.30752395721251935,
           "reliability": [
             {
               "lower": 0,
@@ -3304,9 +3304,9 @@
             {
               "lower": 0.45,
               "upper": 0.5,
-              "n": 2,
-              "mean_probability": 0.4770159363763171,
-              "event_rate": 0.5
+              "n": 1,
+              "mean_probability": 0.45775415900812116,
+              "event_rate": 1.0
             },
             {
               "lower": 0.5,
@@ -3332,22 +3332,22 @@
           ]
         },
         "primary": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.2223696194521052,
-          "always_yes_accuracy": 0.3333333333333333,
+          "brier": 0.18625396766172242,
+          "always_yes_accuracy": 0.5,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.3333333333333333,
-          "n_model_signal": 3,
+          "accuracy": 0.5,
+          "n_model_signal": 2,
           "n_reference_only": 0,
-          "signal_accuracy": 0.3333333333333333,
+          "signal_accuracy": 0.5,
           "signal_accuracy_wilson95": [
-            0.06149194472039621,
-            0.7923403991979522
+            0.09453120573423074,
+            0.9054687942657693
           ],
-          "mean_probability": 0.35742155783958857,
+          "mean_probability": 0.26474657670882734,
           "reliability": [
             {
               "lower": 0,
@@ -3373,9 +3373,9 @@
             {
               "lower": 0.5,
               "upper": 0.55,
-              "n": 1,
-              "mean_probability": 0.542771520101111,
-              "event_rate": 0.0
+              "n": 0,
+              "mean_probability": null,
+              "event_rate": null
             },
             {
               "lower": 0.55,
@@ -3395,40 +3395,40 @@
         },
         "paired_comparisons": {
           "primary_vs_domestic_price_options": {
-            "n_common": 3,
-            "mean_brier_difference": -0.04484801140094829,
+            "n_common": 2,
+            "mean_brier_difference": -0.06581214804055528,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           },
           "primary_vs_price_us": {
-            "n_common": 3,
-            "mean_brier_difference": 0.03401513721022922,
+            "n_common": 2,
+            "mean_brier_difference": 0.0268680288786489,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           },
           "primary_vs_frozen_recent": {
-            "n_common": 3,
-            "mean_brier_difference": -0.044848011401889286,
+            "n_common": 2,
+            "mean_brier_difference": -0.06581214804075691,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           }
         }
       },
       "closing_up": {
         "domestic_price_options": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.22246063983001885,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.23895469177507997,
+          "always_yes_accuracy": 0.5,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.6666666666666666,
-          "n_model_signal": 3,
+          "accuracy": 0.5,
+          "n_model_signal": 2,
           "n_reference_only": 0,
-          "signal_accuracy": 0.6666666666666666,
+          "signal_accuracy": 0.5,
           "signal_accuracy_wilson95": [
-            0.2076596008020477,
-            0.9385080552796037
+            0.09453120573423074,
+            0.9054687942657693
           ],
-          "mean_probability": 0.4989708956663015,
+          "mean_probability": 0.46609855903902575,
           "reliability": [
             {
               "lower": 0,
@@ -3461,9 +3461,9 @@
             {
               "lower": 0.55,
               "upper": 0.6,
-              "n": 1,
-              "mean_probability": 0.5647155689208531,
-              "event_rate": 1.0
+              "n": 0,
+              "mean_probability": null,
+              "event_rate": null
             },
             {
               "lower": 0.6,
@@ -3475,14 +3475,14 @@
           ]
         },
         "frozen_recent": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.23242526272829303,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.2543107846138149,
+          "always_yes_accuracy": 0.5,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.6666666666666666,
+          "accuracy": 0.5,
           "n_model_signal": 0,
           "n_reference_only": 0,
           "signal_accuracy": null,
@@ -3520,9 +3520,9 @@
             {
               "lower": 0.55,
               "upper": 0.6,
-              "n": 3,
+              "n": 2,
               "mean_probability": 0.5656565656565656,
-              "event_rate": 0.6666666666666666
+              "event_rate": 0.5
             },
             {
               "lower": 0.6,
@@ -3534,22 +3534,22 @@
           ]
         },
         "price_us": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.19633005306015558,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.19419336875763363,
+          "always_yes_accuracy": 0.5,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.6666666666666666,
-          "n_model_signal": 3,
+          "accuracy": 0.5,
+          "n_model_signal": 2,
           "n_reference_only": 0,
-          "signal_accuracy": 0.6666666666666666,
+          "signal_accuracy": 0.5,
           "signal_accuracy_wilson95": [
-            0.2076596008020477,
-            0.9385080552796037
+            0.09453120573423074,
+            0.9054687942657693
           ],
-          "mean_probability": 0.43943615294899674,
+          "mean_probability": 0.3830980960872192,
           "reliability": [
             {
               "lower": 0,
@@ -3582,9 +3582,9 @@
             {
               "lower": 0.55,
               "upper": 0.6,
-              "n": 1,
-              "mean_probability": 0.5521122666725518,
-              "event_rate": 1.0
+              "n": 0,
+              "mean_probability": null,
+              "event_rate": null
             },
             {
               "lower": 0.6,
@@ -3596,22 +3596,22 @@
           ]
         },
         "primary": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.1967214153967121,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.1990796974377001,
+          "always_yes_accuracy": 0.5,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.6666666666666666,
-          "n_model_signal": 3,
+          "accuracy": 0.5,
+          "n_model_signal": 2,
           "n_reference_only": 0,
-          "signal_accuracy": 0.6666666666666666,
+          "signal_accuracy": 0.5,
           "signal_accuracy_wilson95": [
-            0.2076596008020477,
-            0.9385080552796037
+            0.09453120573423074,
+            0.9054687942657693
           ],
-          "mean_probability": 0.3967422569729068,
+          "mean_probability": 0.314205176334062,
           "reliability": [
             {
               "lower": 0,
@@ -3644,9 +3644,9 @@
             {
               "lower": 0.55,
               "upper": 0.6,
-              "n": 1,
-              "mean_probability": 0.5618164182505966,
-              "event_rate": 1.0
+              "n": 0,
+              "mean_probability": null,
+              "event_rate": null
             },
             {
               "lower": 0.6,
@@ -3659,37 +3659,37 @@
         },
         "paired_comparisons": {
           "primary_vs_domestic_price_options": {
-            "n_common": 3,
-            "mean_brier_difference": -0.025739224433306767,
+            "n_common": 2,
+            "mean_brier_difference": -0.039874994337379885,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           },
           "primary_vs_price_us": {
-            "n_common": 3,
-            "mean_brier_difference": 0.00039136233655653885,
+            "n_common": 2,
+            "mean_brier_difference": 0.004886328680066457,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           },
           "primary_vs_frozen_recent": {
-            "n_common": 3,
-            "mean_brier_difference": -0.03570384733158094,
+            "n_common": 2,
+            "mean_brier_difference": -0.055231087176114815,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           }
         }
       },
       "direction_persists": {
         "domestic_price_options": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.23048668616069715,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.05876951030548116,
+          "always_yes_accuracy": 1.0,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.6666666666666666,
+          "accuracy": 1.0,
           "n_model_signal": 0,
-          "n_reference_only": 3,
+          "n_reference_only": 2,
           "signal_accuracy": null,
           "signal_accuracy_wilson95": null,
-          "mean_probability": 0.7575757637828241,
+          "mean_probability": 0.757575763782824,
           "reliability": [
             {
               "lower": 0,
@@ -3729,26 +3729,26 @@
             {
               "lower": 0.6,
               "upper": 1,
-              "n": 3,
-              "mean_probability": 0.7575757637828241,
-              "event_rate": 0.6666666666666666
+              "n": 2,
+              "mean_probability": 0.757575763782824,
+              "event_rate": 1.0
             }
           ]
         },
         "frozen_recent": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.23048668503213957,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.05876951331496787,
+          "always_yes_accuracy": 1.0,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.6666666666666666,
+          "accuracy": 1.0,
           "n_model_signal": 0,
           "n_reference_only": 0,
           "signal_accuracy": null,
           "signal_accuracy_wilson95": null,
-          "mean_probability": 0.7575757575757575,
+          "mean_probability": 0.7575757575757576,
           "reliability": [
             {
               "lower": 0,
@@ -3788,29 +3788,29 @@
             {
               "lower": 0.6,
               "upper": 1,
-              "n": 3,
-              "mean_probability": 0.7575757575757575,
-              "event_rate": 0.6666666666666666
+              "n": 2,
+              "mean_probability": 0.7575757575757576,
+              "event_rate": 1.0
             }
           ]
         },
         "price_us": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.23863057625071835,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.057856992559321085,
+          "always_yes_accuracy": 1.0,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.6666666666666666,
-          "n_model_signal": 3,
+          "accuracy": 1.0,
+          "n_model_signal": 2,
           "n_reference_only": 0,
-          "signal_accuracy": 0.6666666666666666,
+          "signal_accuracy": 1.0,
           "signal_accuracy_wilson95": [
-            0.2076596008020477,
-            0.9385080552796037
+            0.34238022750665303,
+            1
           ],
-          "mean_probability": 0.7645682452713589,
+          "mean_probability": 0.7594966710231819,
           "reliability": [
             {
               "lower": 0,
@@ -3850,23 +3850,23 @@
             {
               "lower": 0.6,
               "upper": 1,
-              "n": 3,
-              "mean_probability": 0.7645682452713589,
-              "event_rate": 0.6666666666666666
+              "n": 2,
+              "mean_probability": 0.7594966710231819,
+              "event_rate": 1.0
             }
           ]
         },
         "primary": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.23048668471730815,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.05876951415451836,
+          "always_yes_accuracy": 1.0,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.6666666666666666,
+          "accuracy": 1.0,
           "n_model_signal": 0,
-          "n_reference_only": 3,
+          "n_reference_only": 2,
           "signal_accuracy": null,
           "signal_accuracy_wilson95": null,
           "mean_probability": 0.7575757558441847,
@@ -3909,48 +3909,48 @@
             {
               "lower": 0.6,
               "upper": 1,
-              "n": 3,
+              "n": 2,
               "mean_probability": 0.7575757558441847,
-              "event_rate": 0.6666666666666666
+              "event_rate": 1.0
             }
           ]
         },
         "paired_comparisons": {
           "primary_vs_domestic_price_options": {
-            "n_common": 3,
-            "mean_brier_difference": -1.4433890009139343e-09,
+            "n_common": 2,
+            "mean_brier_difference": 3.849037200076566e-09,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           },
           "primary_vs_price_us": {
-            "n_common": 3,
-            "mean_brier_difference": -0.008143891533410186,
+            "n_common": 2,
+            "mean_brier_difference": 0.0009125215951972729,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           },
           "primary_vs_frozen_recent": {
-            "n_common": 3,
-            "mean_brier_difference": -3.1483141556728117e-10,
+            "n_common": 2,
+            "mean_brier_difference": 8.395504916269836e-10,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           }
         }
       },
       "opening_extends": {
         "domestic_price_options": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.24608938999717708,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.24840914110968693,
+          "always_yes_accuracy": 1.0,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
           "accuracy": 1.0,
-          "n_model_signal": 3,
+          "n_model_signal": 2,
           "n_reference_only": 0,
           "signal_accuracy": 1.0,
           "signal_accuracy_wilson95": [
-            0.4385029682449546,
+            0.34238022750665303,
             1
           ],
-          "mean_probability": 0.498188176657284,
+          "mean_probability": 0.5015945120493188,
           "reliability": [
             {
               "lower": 0,
@@ -3969,9 +3969,9 @@
             {
               "lower": 0.45,
               "upper": 0.5,
-              "n": 1,
-              "mean_probability": 0.4913755058732144,
-              "event_rate": 0.0
+              "n": 0,
+              "mean_probability": null,
+              "event_rate": null
             },
             {
               "lower": 0.5,
@@ -3997,14 +3997,14 @@
           ]
         },
         "frozen_recent": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.25170900928476686,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.25507601265177016,
+          "always_yes_accuracy": 1.0,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.3333333333333333,
+          "accuracy": 0.0,
           "n_model_signal": 0,
           "n_reference_only": 0,
           "signal_accuracy": null,
@@ -4028,9 +4028,9 @@
             {
               "lower": 0.45,
               "upper": 0.5,
-              "n": 3,
+              "n": 2,
               "mean_probability": 0.494949494949495,
-              "event_rate": 0.6666666666666666
+              "event_rate": 1.0
             },
             {
               "lower": 0.5,
@@ -4056,22 +4056,22 @@
           ]
         },
         "price_us": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.23093167237758336,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.2140352501384255,
+          "always_yes_accuracy": 1.0,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.6666666666666666,
-          "n_model_signal": 3,
+          "accuracy": 1.0,
+          "n_model_signal": 2,
           "n_reference_only": 0,
-          "signal_accuracy": 0.6666666666666666,
+          "signal_accuracy": 1.0,
           "signal_accuracy_wilson95": [
-            0.2076596008020477,
-            0.9385080552796037
+            0.34238022750665303,
+            1
           ],
-          "mean_probability": 0.5298096374805862,
+          "mean_probability": 0.537457523925606,
           "reliability": [
             {
               "lower": 0,
@@ -4097,9 +4097,9 @@
             {
               "lower": 0.5,
               "upper": 0.55,
-              "n": 3,
-              "mean_probability": 0.5298096374805862,
-              "event_rate": 0.6666666666666666
+              "n": 2,
+              "mean_probability": 0.537457523925606,
+              "event_rate": 1.0
             },
             {
               "lower": 0.55,
@@ -4118,19 +4118,19 @@
           ]
         },
         "primary": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.25170900408201663,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.25507599734956315,
+          "always_yes_accuracy": 1.0,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.3333333333333333,
+          "accuracy": 0.0,
           "n_model_signal": 0,
-          "n_reference_only": 3,
+          "n_reference_only": 2,
           "signal_accuracy": null,
           "signal_accuracy_wilson95": null,
-          "mean_probability": 0.4949495100986801,
+          "mean_probability": 0.49494951009868016,
           "reliability": [
             {
               "lower": 0,
@@ -4149,9 +4149,9 @@
             {
               "lower": 0.45,
               "upper": 0.5,
-              "n": 3,
-              "mean_probability": 0.4949495100986801,
-              "event_rate": 0.6666666666666666
+              "n": 2,
+              "mean_probability": 0.49494951009868016,
+              "event_rate": 1.0
             },
             {
               "lower": 0.5,
@@ -4178,18 +4178,18 @@
         },
         "paired_comparisons": {
           "primary_vs_domestic_price_options": {
-            "n_common": 3,
-            "mean_brier_difference": 0.005619614084839529,
+            "n_common": 2,
+            "mean_brier_difference": 0.006666856239876215,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           },
           "primary_vs_price_us": {
-            "n_common": 3,
-            "mean_brier_difference": 0.020777331704433244,
+            "n_common": 2,
+            "mean_brier_difference": 0.041040747211137665,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           },
           "primary_vs_frozen_recent": {
-            "n_common": 3,
-            "mean_brier_difference": -5.202750221385462e-09,
+            "n_common": 2,
+            "mean_brier_difference": -1.530220700152185e-08,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           }
         }
@@ -4198,16 +4198,16 @@
     "000660": {
       "opening_up": {
         "domestic_price_options": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.23048668502584616,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.2557392102899093,
+          "always_yes_accuracy": 0.5,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.6666666666666666,
+          "accuracy": 0.5,
           "n_model_signal": 0,
-          "n_reference_only": 3,
+          "n_reference_only": 2,
           "signal_accuracy": null,
           "signal_accuracy_wilson95": null,
           "mean_probability": 0.5757575757921894,
@@ -4243,9 +4243,9 @@
             {
               "lower": 0.55,
               "upper": 0.6,
-              "n": 3,
+              "n": 2,
               "mean_probability": 0.5757575757921894,
-              "event_rate": 0.6666666666666666
+              "event_rate": 0.5
             },
             {
               "lower": 0.6,
@@ -4257,14 +4257,14 @@
           ]
         },
         "frozen_recent": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.23048668503213957,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.25573921028466484,
+          "always_yes_accuracy": 0.5,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.6666666666666666,
+          "accuracy": 0.5,
           "n_model_signal": 0,
           "n_reference_only": 0,
           "signal_accuracy": null,
@@ -4302,9 +4302,9 @@
             {
               "lower": 0.55,
               "upper": 0.6,
-              "n": 3,
+              "n": 2,
               "mean_probability": 0.5757575757575758,
-              "event_rate": 0.6666666666666666
+              "event_rate": 0.5
             },
             {
               "lower": 0.6,
@@ -4316,22 +4316,22 @@
           ]
         },
         "price_us": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.20906487834918763,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.15040882912419695,
+          "always_yes_accuracy": 0.5,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.3333333333333333,
-          "n_model_signal": 3,
+          "accuracy": 0.5,
+          "n_model_signal": 2,
           "n_reference_only": 0,
-          "signal_accuracy": 0.3333333333333333,
+          "signal_accuracy": 0.5,
           "signal_accuracy_wilson95": [
-            0.06149194472039621,
-            0.7923403991979522
+            0.09453120573423074,
+            0.9054687942657693
           ],
-          "mean_probability": 0.3302299889804233,
+          "mean_probability": 0.28099204576918585,
           "reliability": [
             {
               "lower": 0,
@@ -4343,9 +4343,9 @@
             {
               "lower": 0.4,
               "upper": 0.45,
-              "n": 1,
-              "mean_probability": 0.42870587540289806,
-              "event_rate": 1.0
+              "n": 0,
+              "mean_probability": null,
+              "event_rate": null
             },
             {
               "lower": 0.45,
@@ -4378,22 +4378,22 @@
           ]
         },
         "primary": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.21153664920054957,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.1555814660543516,
+          "always_yes_accuracy": 0.5,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.3333333333333333,
-          "n_model_signal": 3,
+          "accuracy": 0.5,
+          "n_model_signal": 2,
           "n_reference_only": 0,
-          "signal_accuracy": 0.3333333333333333,
+          "signal_accuracy": 0.5,
           "signal_accuracy_wilson95": [
-            0.06149194472039621,
-            0.7923403991979522
+            0.09453120573423074,
+            0.9054687942657693
           ],
-          "mean_probability": 0.32672470137704845,
+          "mean_probability": 0.27444906407356984,
           "reliability": [
             {
               "lower": 0,
@@ -4405,9 +4405,9 @@
             {
               "lower": 0.4,
               "upper": 0.45,
-              "n": 1,
-              "mean_probability": 0.4312759759840056,
-              "event_rate": 1.0
+              "n": 0,
+              "mean_probability": null,
+              "event_rate": null
             },
             {
               "lower": 0.45,
@@ -4441,34 +4441,34 @@
         },
         "paired_comparisons": {
           "primary_vs_domestic_price_options": {
-            "n_common": 3,
-            "mean_brier_difference": -0.01895003582529664,
+            "n_common": 2,
+            "mean_brier_difference": -0.10015774423555772,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           },
           "primary_vs_price_us": {
-            "n_common": 3,
-            "mean_brier_difference": 0.0024717708513618953,
+            "n_common": 2,
+            "mean_brier_difference": 0.005172636930154662,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           },
           "primary_vs_frozen_recent": {
-            "n_common": 3,
-            "mean_brier_difference": -0.018950035831590033,
+            "n_common": 2,
+            "mean_brier_difference": -0.10015774423031323,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           }
         }
       },
       "closing_up": {
         "domestic_price_options": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.23048667786908342,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.2557392162538812,
+          "always_yes_accuracy": 0.5,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.6666666666666666,
+          "accuracy": 0.5,
           "n_model_signal": 0,
-          "n_reference_only": 3,
+          "n_reference_only": 2,
           "signal_accuracy": null,
           "signal_accuracy_wilson95": null,
           "mean_probability": 0.5757576151543933,
@@ -4504,9 +4504,9 @@
             {
               "lower": 0.55,
               "upper": 0.6,
-              "n": 3,
+              "n": 2,
               "mean_probability": 0.5757576151543933,
-              "event_rate": 0.6666666666666666
+              "event_rate": 0.5
             },
             {
               "lower": 0.6,
@@ -4518,14 +4518,14 @@
           ]
         },
         "frozen_recent": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.23048668503213957,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.25573921028466484,
+          "always_yes_accuracy": 0.5,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.6666666666666666,
+          "accuracy": 0.5,
           "n_model_signal": 0,
           "n_reference_only": 0,
           "signal_accuracy": null,
@@ -4563,9 +4563,9 @@
             {
               "lower": 0.55,
               "upper": 0.6,
-              "n": 3,
+              "n": 2,
               "mean_probability": 0.5757575757575758,
-              "event_rate": 0.6666666666666666
+              "event_rate": 0.5
             },
             {
               "lower": 0.6,
@@ -4577,22 +4577,22 @@
           ]
         },
         "price_us": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.17076439059554782,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.16362040270755784,
+          "always_yes_accuracy": 0.5,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
           "accuracy": 1.0,
-          "n_model_signal": 3,
+          "n_model_signal": 2,
           "n_reference_only": 0,
           "signal_accuracy": 1.0,
           "signal_accuracy_wilson95": [
-            0.4385029682449546,
+            0.34238022750665303,
             1
           ],
-          "mean_probability": 0.4830364800112655,
+          "mean_probability": 0.439643286874558,
           "reliability": [
             {
               "lower": 0,
@@ -4625,9 +4625,9 @@
             {
               "lower": 0.55,
               "upper": 0.6,
-              "n": 1,
-              "mean_probability": 0.5698228662846806,
-              "event_rate": 1.0
+              "n": 0,
+              "mean_probability": null,
+              "event_rate": null
             },
             {
               "lower": 0.6,
@@ -4639,22 +4639,22 @@
           ]
         },
         "primary": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.17333954418326916,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.1645301261464665,
+          "always_yes_accuracy": 0.5,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
           "accuracy": 1.0,
-          "n_model_signal": 3,
+          "n_model_signal": 2,
           "n_reference_only": 0,
           "signal_accuracy": 1.0,
           "signal_accuracy_wilson95": [
-            0.4385029682449546,
+            0.34238022750665303,
             1
           ],
-          "mean_probability": 0.47842048973743895,
+          "mean_probability": 0.43612465915377285,
           "reliability": [
             {
               "lower": 0,
@@ -4687,9 +4687,9 @@
             {
               "lower": 0.55,
               "upper": 0.6,
-              "n": 1,
-              "mean_probability": 0.5630121509047711,
-              "event_rate": 1.0
+              "n": 0,
+              "mean_probability": null,
+              "event_rate": null
             },
             {
               "lower": 0.6,
@@ -4702,34 +4702,34 @@
         },
         "paired_comparisons": {
           "primary_vs_domestic_price_options": {
-            "n_common": 3,
-            "mean_brier_difference": -0.05714713368581423,
+            "n_common": 2,
+            "mean_brier_difference": -0.09120909010741468,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           },
           "primary_vs_price_us": {
-            "n_common": 3,
-            "mean_brier_difference": 0.002575153587721359,
+            "n_common": 2,
+            "mean_brier_difference": 0.0009097234389086467,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           },
           "primary_vs_frozen_recent": {
-            "n_common": 3,
-            "mean_brier_difference": -0.0571471408488704,
+            "n_common": 2,
+            "mean_brier_difference": -0.09120908413819835,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           }
         }
       },
       "direction_persists": {
         "domestic_price_options": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
           "brier": 0.1044791347768561,
           "always_yes_accuracy": 1.0,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
           "accuracy": 1.0,
           "n_model_signal": 0,
-          "n_reference_only": 3,
+          "n_reference_only": 2,
           "signal_accuracy": null,
           "signal_accuracy_wilson95": null,
           "mean_probability": 0.6767676767758891,
@@ -4772,19 +4772,19 @@
             {
               "lower": 0.6,
               "upper": 1,
-              "n": 3,
+              "n": 2,
               "mean_probability": 0.6767676767758891,
               "event_rate": 1.0
             }
           ]
         },
         "frozen_recent": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
           "brier": 0.10447913478216507,
           "always_yes_accuracy": 1.0,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
           "accuracy": 1.0,
           "n_model_signal": 0,
@@ -4831,23 +4831,23 @@
             {
               "lower": 0.6,
               "upper": 1,
-              "n": 3,
+              "n": 2,
               "mean_probability": 0.6767676767676768,
               "event_rate": 1.0
             }
           ]
         },
         "price_us": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
           "brier": 0.10447913523333502,
           "always_yes_accuracy": 1.0,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
           "accuracy": 1.0,
           "n_model_signal": 0,
-          "n_reference_only": 3,
+          "n_reference_only": 2,
           "signal_accuracy": null,
           "signal_accuracy_wilson95": null,
           "mean_probability": 0.6767676760697733,
@@ -4890,23 +4890,23 @@
             {
               "lower": 0.6,
               "upper": 1,
-              "n": 3,
+              "n": 2,
               "mean_probability": 0.6767676760697733,
               "event_rate": 1.0
             }
           ]
         },
         "primary": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.10447913465434595,
+          "brier": 0.10447913465434597,
           "always_yes_accuracy": 1.0,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
           "accuracy": 1.0,
           "n_model_signal": 0,
-          "n_reference_only": 3,
+          "n_reference_only": 2,
           "signal_accuracy": null,
           "signal_accuracy_wilson95": null,
           "mean_probability": 0.676767676965397,
@@ -4949,7 +4949,7 @@
             {
               "lower": 0.6,
               "upper": 1,
-              "n": 3,
+              "n": 2,
               "mean_probability": 0.676767676965397,
               "event_rate": 1.0
             }
@@ -4957,17 +4957,17 @@
         },
         "paired_comparisons": {
           "primary_vs_domestic_price_options": {
-            "n_common": 3,
+            "n_common": 2,
             "mean_brier_difference": -1.2251012704300734e-10,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           },
           "primary_vs_price_us": {
-            "n_common": 3,
+            "n_common": 2,
             "mean_brier_difference": -5.789890511476159e-10,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           },
           "primary_vs_frozen_recent": {
-            "n_common": 3,
+            "n_common": 2,
             "mean_brier_difference": -1.2781910252446238e-10,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           }
@@ -4975,16 +4975,16 @@
       },
       "opening_extends": {
         "domestic_price_options": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
           "brier": 0.26538115649098626,
           "always_yes_accuracy": 1.0,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
           "accuracy": 0.0,
           "n_model_signal": 0,
-          "n_reference_only": 3,
+          "n_reference_only": 2,
           "signal_accuracy": null,
           "signal_accuracy_wilson95": null,
           "mean_probability": 0.48484841406534884,
@@ -5006,7 +5006,7 @@
             {
               "lower": 0.45,
               "upper": 0.5,
-              "n": 3,
+              "n": 2,
               "mean_probability": 0.48484841406534884,
               "event_rate": 1.0
             },
@@ -5034,12 +5034,12 @@
           ]
         },
         "frozen_recent": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
           "brier": 0.26538108356290174,
           "always_yes_accuracy": 1.0,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
           "accuracy": 0.0,
           "n_model_signal": 0,
@@ -5065,7 +5065,7 @@
             {
               "lower": 0.45,
               "upper": 0.5,
-              "n": 3,
+              "n": 2,
               "mean_probability": 0.48484848484848486,
               "event_rate": 1.0
             },
@@ -5093,16 +5093,16 @@
           ]
         },
         "price_us": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
           "brier": 0.2653810834066011,
           "always_yes_accuracy": 1.0,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
           "accuracy": 0.0,
           "n_model_signal": 0,
-          "n_reference_only": 3,
+          "n_reference_only": 2,
           "signal_accuracy": null,
           "signal_accuracy_wilson95": null,
           "mean_probability": 0.4848484850001884,
@@ -5124,7 +5124,7 @@
             {
               "lower": 0.45,
               "upper": 0.5,
-              "n": 3,
+              "n": 2,
               "mean_probability": 0.4848484850001884,
               "event_rate": 1.0
             },
@@ -5152,16 +5152,16 @@
           ]
         },
         "primary": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
           "brier": 0.26538108663997534,
           "always_yes_accuracy": 1.0,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
           "accuracy": 0.0,
           "n_model_signal": 0,
-          "n_reference_only": 3,
+          "n_reference_only": 2,
           "signal_accuracy": null,
           "signal_accuracy_wilson95": null,
           "mean_probability": 0.4848484818619135,
@@ -5183,7 +5183,7 @@
             {
               "lower": 0.45,
               "upper": 0.5,
-              "n": 3,
+              "n": 2,
               "mean_probability": 0.4848484818619135,
               "event_rate": 1.0
             },
@@ -5212,17 +5212,17 @@
         },
         "paired_comparisons": {
           "primary_vs_domestic_price_options": {
-            "n_common": 3,
+            "n_common": 2,
             "mean_brier_difference": -6.985101091983026e-08,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           },
           "primary_vs_price_us": {
-            "n_common": 3,
+            "n_common": 2,
             "mean_brier_difference": 3.233374235023234e-09,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           },
           "primary_vs_frozen_recent": {
-            "n_common": 3,
+            "n_common": 2,
             "mean_brier_difference": 3.0770735959251283e-09,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           }
@@ -5232,22 +5232,22 @@
     "KOSPI": {
       "opening_up": {
         "domestic_price_options": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.2626672165123221,
-          "always_yes_accuracy": 0.3333333333333333,
+          "brier": 0.2360661022532285,
+          "always_yes_accuracy": 0.5,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.3333333333333333,
-          "n_model_signal": 3,
+          "accuracy": 0.5,
+          "n_model_signal": 2,
           "n_reference_only": 0,
-          "signal_accuracy": 0.3333333333333333,
+          "signal_accuracy": 0.5,
           "signal_accuracy_wilson95": [
-            0.06149194472039621,
-            0.7923403991979522
+            0.09453120573423074,
+            0.9054687942657693
           ],
-          "mean_probability": 0.562760962156969,
+          "mean_probability": 0.5631301244996642,
           "reliability": [
             {
               "lower": 0,
@@ -5280,9 +5280,9 @@
             {
               "lower": 0.55,
               "upper": 0.6,
-              "n": 2,
-              "mean_probability": 0.5717026123671365,
-              "event_rate": 0.5
+              "n": 1,
+              "mean_probability": 0.5813825872626945,
+              "event_rate": 1.0
             },
             {
               "lower": 0.6,
@@ -5294,14 +5294,14 @@
           ]
         },
         "frozen_recent": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.28513544423749304,
-          "always_yes_accuracy": 0.3333333333333333,
+          "brier": 0.257082638956965,
+          "always_yes_accuracy": 0.5,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.3333333333333333,
+          "accuracy": 0.5,
           "n_model_signal": 0,
           "n_reference_only": 0,
           "signal_accuracy": null,
@@ -5339,9 +5339,9 @@
             {
               "lower": 0.55,
               "upper": 0.6,
-              "n": 3,
+              "n": 2,
               "mean_probability": 0.5841584158415841,
-              "event_rate": 0.3333333333333333
+              "event_rate": 0.5
             },
             {
               "lower": 0.6,
@@ -5353,22 +5353,22 @@
           ]
         },
         "price_us": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.13855543667614167,
-          "always_yes_accuracy": 0.3333333333333333,
+          "brier": 0.12622003726737235,
+          "always_yes_accuracy": 0.5,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
           "accuracy": 1.0,
-          "n_model_signal": 3,
+          "n_model_signal": 2,
           "n_reference_only": 0,
           "signal_accuracy": 1.0,
           "signal_accuracy_wilson95": [
-            0.4385029682449546,
+            0.34238022750665303,
             1
           ],
-          "mean_probability": 0.34160253255870954,
+          "mean_probability": 0.31039746509226296,
           "reliability": [
             {
               "lower": 0,
@@ -5380,9 +5380,9 @@
             {
               "lower": 0.4,
               "upper": 0.45,
-              "n": 1,
-              "mean_probability": 0.4040126674916027,
-              "event_rate": 0.0
+              "n": 0,
+              "mean_probability": null,
+              "event_rate": null
             },
             {
               "lower": 0.45,
@@ -5415,22 +5415,22 @@
           ]
         },
         "primary": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.14555924902610093,
-          "always_yes_accuracy": 0.3333333333333333,
+          "brier": 0.13518190629665608,
+          "always_yes_accuracy": 0.5,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.6666666666666666,
-          "n_model_signal": 3,
+          "accuracy": 0.5,
+          "n_model_signal": 2,
           "n_reference_only": 0,
-          "signal_accuracy": 0.6666666666666666,
+          "signal_accuracy": 0.5,
           "signal_accuracy_wilson95": [
-            0.2076596008020477,
-            0.9385080552796037
+            0.09453120573423074,
+            0.9054687942657693
           ],
-          "mean_probability": 0.33350921732587385,
+          "mean_probability": 0.2963557986302793,
           "reliability": [
             {
               "lower": 0,
@@ -5442,9 +5442,9 @@
             {
               "lower": 0.4,
               "upper": 0.45,
-              "n": 1,
-              "mean_probability": 0.4078160547170631,
-              "event_rate": 0.0
+              "n": 0,
+              "mean_probability": null,
+              "event_rate": null
             },
             {
               "lower": 0.45,
@@ -5478,40 +5478,40 @@
         },
         "paired_comparisons": {
           "primary_vs_domestic_price_options": {
-            "n_common": 3,
-            "mean_brier_difference": -0.11710796748622121,
+            "n_common": 2,
+            "mean_brier_difference": -0.10088419595657243,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           },
           "primary_vs_price_us": {
-            "n_common": 3,
-            "mean_brier_difference": 0.007003812349959254,
+            "n_common": 2,
+            "mean_brier_difference": 0.008961869029283726,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           },
           "primary_vs_frozen_recent": {
-            "n_common": 3,
-            "mean_brier_difference": -0.1395761952113921,
+            "n_common": 2,
+            "mean_brier_difference": -0.12190073266030892,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           }
         }
       },
       "closing_up": {
         "domestic_price_options": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.22446222348844372,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.24470187071173094,
+          "always_yes_accuracy": 0.5,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.6666666666666666,
-          "n_model_signal": 3,
+          "accuracy": 0.5,
+          "n_model_signal": 2,
           "n_reference_only": 0,
-          "signal_accuracy": 0.6666666666666666,
+          "signal_accuracy": 0.5,
           "signal_accuracy_wilson95": [
-            0.2076596008020477,
-            0.9385080552796037
+            0.09453120573423074,
+            0.9054687942657693
           ],
-          "mean_probability": 0.5747707742533297,
+          "mean_probability": 0.5766223178254051,
           "reliability": [
             {
               "lower": 0,
@@ -5544,9 +5544,9 @@
             {
               "lower": 0.55,
               "upper": 0.6,
-              "n": 3,
-              "mean_probability": 0.5747707742533297,
-              "event_rate": 0.6666666666666666
+              "n": 2,
+              "mean_probability": 0.5766223178254051,
+              "event_rate": 0.5
             },
             {
               "lower": 0.6,
@@ -5558,14 +5558,14 @@
           ]
         },
         "frozen_recent": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.22902983367643695,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.257082638956965,
+          "always_yes_accuracy": 0.5,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.6666666666666666,
+          "accuracy": 0.5,
           "n_model_signal": 0,
           "n_reference_only": 0,
           "signal_accuracy": null,
@@ -5603,9 +5603,9 @@
             {
               "lower": 0.55,
               "upper": 0.6,
-              "n": 3,
+              "n": 2,
               "mean_probability": 0.5841584158415841,
-              "event_rate": 0.6666666666666666
+              "event_rate": 0.5
             },
             {
               "lower": 0.6,
@@ -5617,22 +5617,22 @@
           ]
         },
         "price_us": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.17139258643816105,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.11906700803659712,
+          "always_yes_accuracy": 0.5,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.6666666666666666,
-          "n_model_signal": 3,
+          "accuracy": 1.0,
+          "n_model_signal": 2,
           "n_reference_only": 0,
-          "signal_accuracy": 0.6666666666666666,
+          "signal_accuracy": 1.0,
           "signal_accuracy_wilson95": [
-            0.2076596008020477,
-            0.9385080552796037
+            0.34238022750665303,
+            1
           ],
-          "mean_probability": 0.38577300427440037,
+          "mean_probability": 0.34135883227735575,
           "reliability": [
             {
               "lower": 0,
@@ -5651,9 +5651,9 @@
             {
               "lower": 0.45,
               "upper": 0.5,
-              "n": 1,
-              "mean_probability": 0.47460134826848965,
-              "event_rate": 1.0
+              "n": 0,
+              "mean_probability": null,
+              "event_rate": null
             },
             {
               "lower": 0.5,
@@ -5679,22 +5679,22 @@
           ]
         },
         "primary": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.16630371184422812,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.1279296233302345,
+          "always_yes_accuracy": 0.5,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
           "accuracy": 1.0,
-          "n_model_signal": 3,
+          "n_model_signal": 2,
           "n_reference_only": 0,
           "signal_accuracy": 1.0,
           "signal_accuracy_wilson95": [
-            0.4385029682449546,
+            0.34238022750665303,
             1
           ],
-          "mean_probability": 0.4020186297075456,
+          "mean_probability": 0.3495294095023078,
           "reliability": [
             {
               "lower": 0,
@@ -5720,8 +5720,8 @@
             {
               "lower": 0.5,
               "upper": 0.55,
-              "n": 2,
-              "mean_probability": 0.5160225045388473,
+              "n": 1,
+              "mean_probability": 0.5250479389596737,
               "event_rate": 1.0
             },
             {
@@ -5742,40 +5742,40 @@
         },
         "paired_comparisons": {
           "primary_vs_domestic_price_options": {
-            "n_common": 3,
-            "mean_brier_difference": -0.0581585116442156,
+            "n_common": 2,
+            "mean_brier_difference": -0.11677224738149643,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           },
           "primary_vs_price_us": {
-            "n_common": 3,
-            "mean_brier_difference": -0.005088874593932913,
+            "n_common": 2,
+            "mean_brier_difference": 0.008862615293637372,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           },
           "primary_vs_frozen_recent": {
-            "n_common": 3,
-            "mean_brier_difference": -0.06272612183220883,
+            "n_common": 2,
+            "mean_brier_difference": -0.12915301562673048,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           }
         }
       },
       "direction_persists": {
         "domestic_price_options": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.2249966766964885,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.07895448785234396,
+          "always_yes_accuracy": 1.0,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.6666666666666666,
-          "n_model_signal": 3,
+          "accuracy": 1.0,
+          "n_model_signal": 2,
           "n_reference_only": 0,
-          "signal_accuracy": 0.6666666666666666,
+          "signal_accuracy": 1.0,
           "signal_accuracy_wilson95": [
-            0.2076596008020477,
-            0.9385080552796037
+            0.34238022750665303,
+            1
           ],
-          "mean_probability": 0.7190854172271743,
+          "mean_probability": 0.7190863847366245,
           "reliability": [
             {
               "lower": 0,
@@ -5815,26 +5815,26 @@
             {
               "lower": 0.6,
               "upper": 1,
-              "n": 3,
-              "mean_probability": 0.7190854172271743,
-              "event_rate": 0.6666666666666666
+              "n": 2,
+              "mean_probability": 0.7190863847366245,
+              "event_rate": 1.0
             }
           ]
         },
         "frozen_recent": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.22537006175865112,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.07685521027350262,
+          "always_yes_accuracy": 1.0,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.6666666666666666,
+          "accuracy": 1.0,
           "n_model_signal": 0,
           "n_reference_only": 0,
           "signal_accuracy": null,
           "signal_accuracy_wilson95": null,
-          "mean_probability": 0.7227722772277229,
+          "mean_probability": 0.7227722772277227,
           "reliability": [
             {
               "lower": 0,
@@ -5874,23 +5874,23 @@
             {
               "lower": 0.6,
               "upper": 1,
-              "n": 3,
-              "mean_probability": 0.7227722772277229,
-              "event_rate": 0.6666666666666666
+              "n": 2,
+              "mean_probability": 0.7227722772277227,
+              "event_rate": 1.0
             }
           ]
         },
         "price_us": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.2253700619841724,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.07685520915916212,
+          "always_yes_accuracy": 1.0,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.6666666666666666,
+          "accuracy": 1.0,
           "n_model_signal": 0,
-          "n_reference_only": 3,
+          "n_reference_only": 2,
           "signal_accuracy": null,
           "signal_accuracy_wilson95": null,
           "mean_probability": 0.7227722792375154,
@@ -5933,23 +5933,23 @@
             {
               "lower": 0.6,
               "upper": 1,
-              "n": 3,
+              "n": 2,
               "mean_probability": 0.7227722792375154,
-              "event_rate": 0.6666666666666666
+              "event_rate": 1.0
             }
           ]
         },
         "primary": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.225370070622073,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.07685516647780789,
+          "always_yes_accuracy": 1.0,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.6666666666666666,
+          "accuracy": 1.0,
           "n_model_signal": 0,
-          "n_reference_only": 3,
+          "n_reference_only": 2,
           "signal_accuracy": null,
           "signal_accuracy_wilson95": null,
           "mean_probability": 0.7227723562163977,
@@ -5992,42 +5992,42 @@
             {
               "lower": 0.6,
               "upper": 1,
-              "n": 3,
+              "n": 2,
               "mean_probability": 0.7227723562163977,
-              "event_rate": 0.6666666666666666
+              "event_rate": 1.0
             }
           ]
         },
         "paired_comparisons": {
           "primary_vs_domestic_price_options": {
-            "n_common": 3,
-            "mean_brier_difference": 0.0003733939255845022,
+            "n_common": 2,
+            "mean_brier_difference": -0.002099321374536077,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           },
           "primary_vs_price_us": {
-            "n_common": 3,
-            "mean_brier_difference": 8.637900617003424e-09,
+            "n_common": 2,
+            "mean_brier_difference": -4.268135422869079e-08,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           },
           "primary_vs_frozen_recent": {
-            "n_common": 3,
-            "mean_brier_difference": 8.863421894581927e-09,
+            "n_common": 2,
+            "mean_brier_difference": -4.379569472356959e-08,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           }
         }
       },
       "opening_extends": {
         "domestic_price_options": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.23713361680870562,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.20743065321908974,
+          "always_yes_accuracy": 1.0,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.6666666666666666,
+          "accuracy": 1.0,
           "n_model_signal": 0,
-          "n_reference_only": 3,
+          "n_reference_only": 2,
           "signal_accuracy": null,
           "signal_accuracy_wilson95": null,
           "mean_probability": 0.5445544453844239,
@@ -6056,9 +6056,9 @@
             {
               "lower": 0.5,
               "upper": 0.55,
-              "n": 3,
+              "n": 2,
               "mean_probability": 0.5445544453844239,
-              "event_rate": 0.6666666666666666
+              "event_rate": 1.0
             },
             {
               "lower": 0.55,
@@ -6077,14 +6077,14 @@
           ]
         },
         "frozen_recent": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.23713361435153413,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.20743064405450443,
+          "always_yes_accuracy": 1.0,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.6666666666666666,
+          "accuracy": 1.0,
           "n_model_signal": 0,
           "n_reference_only": 0,
           "signal_accuracy": null,
@@ -6115,9 +6115,9 @@
             {
               "lower": 0.5,
               "upper": 0.55,
-              "n": 3,
+              "n": 2,
               "mean_probability": 0.5445544554455446,
-              "event_rate": 0.6666666666666666
+              "event_rate": 1.0
             },
             {
               "lower": 0.55,
@@ -6136,84 +6136,22 @@
           ]
         },
         "price_us": {
-          "n": 3,
+          "n": 2,
           "status": "small_sample",
-          "brier": 0.23636742191614254,
-          "always_yes_accuracy": 0.6666666666666666,
+          "brier": 0.20624591766923311,
+          "always_yes_accuracy": 1.0,
           "half_probability_brier": 0.25,
-          "n_decided": 3,
+          "n_decided": 2,
           "n_neutral": 0,
-          "accuracy": 0.6666666666666666,
-          "n_model_signal": 3,
+          "accuracy": 1.0,
+          "n_model_signal": 2,
           "n_reference_only": 0,
-          "signal_accuracy": 0.6666666666666666,
+          "signal_accuracy": 1.0,
           "signal_accuracy_wilson95": [
-            0.2076596008020477,
-            0.9385080552796037
+            0.34238022750665303,
+            1
           ],
-          "mean_probability": 0.5454455666418526,
-          "reliability": [
-            {
-              "lower": 0,
-              "upper": 0.4,
-              "n": 0,
-              "mean_probability": null,
-              "event_rate": null
-            },
-            {
-              "lower": 0.4,
-              "upper": 0.45,
-              "n": 0,
-              "mean_probability": null,
-              "event_rate": null
-            },
-            {
-              "lower": 0.45,
-              "upper": 0.5,
-              "n": 0,
-              "mean_probability": null,
-              "event_rate": null
-            },
-            {
-              "lower": 0.5,
-              "upper": 0.55,
-              "n": 3,
-              "mean_probability": 0.5454455666418526,
-              "event_rate": 0.6666666666666666
-            },
-            {
-              "lower": 0.55,
-              "upper": 0.6,
-              "n": 0,
-              "mean_probability": null,
-              "event_rate": null
-            },
-            {
-              "lower": 0.6,
-              "upper": 1,
-              "n": 0,
-              "mean_probability": null,
-              "event_rate": null
-            }
-          ]
-        },
-        "primary": {
-          "n": 3,
-          "status": "small_sample",
-          "brier": 0.2346212186309067,
-          "always_yes_accuracy": 0.6666666666666666,
-          "half_probability_brier": 0.25,
-          "n_decided": 3,
-          "n_neutral": 0,
-          "accuracy": 0.6666666666666666,
-          "n_model_signal": 3,
-          "n_reference_only": 0,
-          "signal_accuracy": 0.6666666666666666,
-          "signal_accuracy_wilson95": [
-            0.2076596008020477,
-            0.9385080552796037
-          ],
-          "mean_probability": 0.5477851488275689,
+          "mean_probability": 0.5458585859026367,
           "reliability": [
             {
               "lower": 0,
@@ -6240,8 +6178,70 @@
               "lower": 0.5,
               "upper": 0.55,
               "n": 2,
-              "mean_probability": 0.5450195733542045,
-              "event_rate": 0.5
+              "mean_probability": 0.5458585859026367,
+              "event_rate": 1.0
+            },
+            {
+              "lower": 0.55,
+              "upper": 0.6,
+              "n": 0,
+              "mean_probability": null,
+              "event_rate": null
+            },
+            {
+              "lower": 0.6,
+              "upper": 1,
+              "n": 0,
+              "mean_probability": null,
+              "event_rate": null
+            }
+          ]
+        },
+        "primary": {
+          "n": 2,
+          "status": "small_sample",
+          "brier": 0.20333132184947966,
+          "always_yes_accuracy": 1.0,
+          "half_probability_brier": 0.25,
+          "n_decided": 2,
+          "n_neutral": 0,
+          "accuracy": 1.0,
+          "n_model_signal": 2,
+          "n_reference_only": 0,
+          "signal_accuracy": 1.0,
+          "signal_accuracy_wilson95": [
+            0.34238022750665303,
+            1
+          ],
+          "mean_probability": 0.5490969956606233,
+          "reliability": [
+            {
+              "lower": 0,
+              "upper": 0.4,
+              "n": 0,
+              "mean_probability": null,
+              "event_rate": null
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.45,
+              "n": 0,
+              "mean_probability": null,
+              "event_rate": null
+            },
+            {
+              "lower": 0.45,
+              "upper": 0.5,
+              "n": 0,
+              "mean_probability": null,
+              "event_rate": null
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.55,
+              "n": 1,
+              "mean_probability": 0.5448776915469487,
+              "event_rate": 1.0
             },
             {
               "lower": 0.55,
@@ -6261,18 +6261,18 @@
         },
         "paired_comparisons": {
           "primary_vs_domestic_price_options": {
-            "n_common": 3,
-            "mean_brier_difference": -0.0025123981777989413,
+            "n_common": 2,
+            "mean_brier_difference": -0.0040993313696100625,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           },
           "primary_vs_price_us": {
-            "n_common": 3,
-            "mean_brier_difference": -0.001746203285235809,
+            "n_common": 2,
+            "mean_brier_difference": -0.0029145958197534377,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           },
           "primary_vs_frozen_recent": {
-            "n_common": 3,
-            "mean_brier_difference": -0.002512395720627438,
+            "n_common": 2,
+            "mean_brier_difference": -0.00409932220502475,
             "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
           }
         }
@@ -6283,8 +6283,8 @@
     "model_id": "60cab8d3153ef34c097830c93726f8a0de8125b2faf34922e9fc50e00e137706",
     "basis": "immutable pre-open generation receipts; independent public availability not verified",
     "record_counts": {
-      "not_recorded": 16,
-      "available": 7
+      "not_recorded": 17,
+      "available": 8
     },
     "all": {
       "005930": {
@@ -6704,8 +6704,8 @@
     }
   },
   "publication_verified": {
-    "verified_sessions": 2,
-    "verified_publication_rate": 0.08695652173913043,
+    "verified_sessions": 3,
+    "verified_publication_rate": 0.12,
     "generated_without_verified_publication": 2,
     "all": {
       "005930": {
@@ -9841,1045 +9841,113 @@
     "last_20_matured_sessions": {
       "005930": {
         "opening_up": {
-          "domestic_price_options": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.297520661154605,
-            "always_yes_accuracy": 0.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 0.0,
-            "n_model_signal": 0,
-            "n_reference_only": 1,
-            "signal_accuracy": null,
-            "signal_accuracy_wilson95": null,
-            "mean_probability": 0.5454545454523273,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 1,
-                "mean_probability": 0.5454545454523273,
-                "event_rate": 0.0
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
-          },
-          "frozen_recent": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.29752066115702475,
-            "always_yes_accuracy": 0.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 0.0,
-            "n_model_signal": 0,
-            "n_reference_only": 0,
-            "signal_accuracy": null,
-            "signal_accuracy_wilson95": null,
-            "mean_probability": 0.5454545454545454,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 1,
-                "mean_probability": 0.5454545454545454,
-                "event_rate": 0.0
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
-          },
-          "price_us": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.24629156915948086,
-            "always_yes_accuracy": 0.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 1.0,
-            "n_model_signal": 1,
-            "n_reference_only": 0,
-            "signal_accuracy": 1.0,
-            "signal_accuracy_wilson95": [
-              0.20654931437723745,
-              1
-            ],
-            "mean_probability": 0.49627771374451307,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 1,
-                "mean_probability": 0.49627771374451307,
-                "event_rate": 0.0
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
-          },
           "primary": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.2946009230328707,
-            "always_yes_accuracy": 0.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 0.0,
-            "n_model_signal": 1,
-            "n_reference_only": 0,
-            "signal_accuracy": 0.0,
-            "signal_accuracy_wilson95": [
-              0,
-              0.7934506856227626
-            ],
-            "mean_probability": 0.542771520101111,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 1,
-                "mean_probability": 0.542771520101111,
-                "event_rate": 0.0
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
+            "n": 0,
+            "status": "awaiting_observations",
+            "brier": null,
+            "accuracy": null,
+            "signal_accuracy": null,
+            "signal_accuracy_wilson95": null,
+            "reliability": []
           },
           "paired_comparisons": {
             "primary_vs_domestic_price_options": {
-              "n_common": 1,
-              "mean_brier_difference": -0.0029197381217342944,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             },
             "primary_vs_price_us": {
-              "n_common": 1,
-              "mean_brier_difference": 0.04830935387338986,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             },
             "primary_vs_frozen_recent": {
-              "n_common": 1,
-              "mean_brier_difference": -0.0029197381241540254,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             }
           }
         },
         "closing_up": {
-          "domestic_price_options": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.18947253593989663,
-            "always_yes_accuracy": 1.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 1.0,
-            "n_model_signal": 1,
-            "n_reference_only": 0,
-            "signal_accuracy": 1.0,
-            "signal_accuracy_wilson95": [
-              0.20654931437723745,
-              1
-            ],
-            "mean_probability": 0.5647155689208531,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 1,
-                "mean_probability": 0.5647155689208531,
-                "event_rate": 1.0
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
-          },
-          "frozen_recent": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.1886542189572493,
-            "always_yes_accuracy": 1.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 1.0,
-            "n_model_signal": 0,
-            "n_reference_only": 0,
+          "primary": {
+            "n": 0,
+            "status": "awaiting_observations",
+            "brier": null,
+            "accuracy": null,
             "signal_accuracy": null,
             "signal_accuracy_wilson95": null,
-            "mean_probability": 0.5656565656565656,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 1,
-                "mean_probability": 0.5656565656565656,
-                "event_rate": 1.0
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
-          },
-          "price_us": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.2006034216651994,
-            "always_yes_accuracy": 1.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 1.0,
-            "n_model_signal": 1,
-            "n_reference_only": 0,
-            "signal_accuracy": 1.0,
-            "signal_accuracy_wilson95": [
-              0.20654931437723745,
-              1
-            ],
-            "mean_probability": 0.5521122666725518,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 1,
-                "mean_probability": 0.5521122666725518,
-                "event_rate": 1.0
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
-          },
-          "primary": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.1920048513147361,
-            "always_yes_accuracy": 1.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 1.0,
-            "n_model_signal": 1,
-            "n_reference_only": 0,
-            "signal_accuracy": 1.0,
-            "signal_accuracy_wilson95": [
-              0.20654931437723745,
-              1
-            ],
-            "mean_probability": 0.5618164182505966,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 1,
-                "mean_probability": 0.5618164182505966,
-                "event_rate": 1.0
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
+            "reliability": []
           },
           "paired_comparisons": {
             "primary_vs_domestic_price_options": {
-              "n_common": 1,
-              "mean_brier_difference": 0.0025323153748394722,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             },
             "primary_vs_price_us": {
-              "n_common": 1,
-              "mean_brier_difference": -0.008598570350463297,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             },
             "primary_vs_frozen_recent": {
-              "n_common": 1,
-              "mean_brier_difference": 0.00335063235748681,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             }
           }
         },
         "direction_persists": {
-          "domestic_price_options": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.5739210378711291,
-            "always_yes_accuracy": 0.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 0.0,
-            "n_model_signal": 0,
-            "n_reference_only": 1,
-            "signal_accuracy": null,
-            "signal_accuracy_wilson95": null,
-            "mean_probability": 0.757575763782824,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 1,
-                "mean_probability": 0.757575763782824,
-                "event_rate": 0.0
-              }
-            ]
-          },
-          "frozen_recent": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.573921028466483,
-            "always_yes_accuracy": 0.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 0.0,
-            "n_model_signal": 0,
-            "n_reference_only": 0,
-            "signal_accuracy": null,
-            "signal_accuracy_wilson95": null,
-            "mean_probability": 0.7575757575757576,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 1,
-                "mean_probability": 0.7575757575757576,
-                "event_rate": 0.0
-              }
-            ]
-          },
-          "price_us": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.6001777436335128,
-            "always_yes_accuracy": 0.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 0.0,
-            "n_model_signal": 1,
-            "n_reference_only": 0,
-            "signal_accuracy": 0.0,
-            "signal_accuracy_wilson95": [
-              0,
-              0.7934506856227626
-            ],
-            "mean_probability": 0.7747113937677133,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 1,
-                "mean_probability": 0.7747113937677133,
-                "event_rate": 0.0
-              }
-            ]
-          },
           "primary": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.5739210258428877,
-            "always_yes_accuracy": 0.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 0.0,
-            "n_model_signal": 0,
-            "n_reference_only": 1,
+            "n": 0,
+            "status": "awaiting_observations",
+            "brier": null,
+            "accuracy": null,
             "signal_accuracy": null,
             "signal_accuracy_wilson95": null,
-            "mean_probability": 0.7575757558441847,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 1,
-                "mean_probability": 0.7575757558441847,
-                "event_rate": 0.0
-              }
-            ]
+            "reliability": []
           },
           "paired_comparisons": {
             "primary_vs_domestic_price_options": {
-              "n_common": 1,
-              "mean_brier_difference": -1.2028241402894935e-08,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             },
             "primary_vs_price_us": {
-              "n_common": 1,
-              "mean_brier_difference": -0.026256717790625106,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             },
             "primary_vs_frozen_recent": {
-              "n_common": 1,
-              "mean_brier_difference": -2.6235952299558107e-09,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             }
           }
         },
         "opening_extends": {
-          "domestic_price_options": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.24144988777215734,
-            "always_yes_accuracy": 0.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 1.0,
-            "n_model_signal": 1,
-            "n_reference_only": 0,
-            "signal_accuracy": 1.0,
-            "signal_accuracy_wilson95": [
-              0.20654931437723745,
-              1
-            ],
-            "mean_probability": 0.4913755058732144,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 1,
-                "mean_probability": 0.4913755058732144,
-                "event_rate": 0.0
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
-          },
-          "frozen_recent": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.24497500255076016,
-            "always_yes_accuracy": 0.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 1.0,
-            "n_model_signal": 0,
-            "n_reference_only": 0,
-            "signal_accuracy": null,
-            "signal_accuracy_wilson95": null,
-            "mean_probability": 0.494949494949495,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 1,
-                "mean_probability": 0.494949494949495,
-                "event_rate": 0.0
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
-          },
-          "price_us": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.2647245168558991,
-            "always_yes_accuracy": 0.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 0.0,
-            "n_model_signal": 1,
-            "n_reference_only": 0,
-            "signal_accuracy": 0.0,
-            "signal_accuracy_wilson95": [
-              0,
-              0.7934506856227626
-            ],
-            "mean_probability": 0.5145138645905464,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 1,
-                "mean_probability": 0.5145138645905464,
-                "event_rate": 0.0
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
-          },
           "primary": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.2449750175469235,
-            "always_yes_accuracy": 0.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 1.0,
-            "n_model_signal": 0,
-            "n_reference_only": 1,
+            "n": 0,
+            "status": "awaiting_observations",
+            "brier": null,
+            "accuracy": null,
             "signal_accuracy": null,
             "signal_accuracy_wilson95": null,
-            "mean_probability": 0.49494951009868016,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 1,
-                "mean_probability": 0.49494951009868016,
-                "event_rate": 0.0
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
+            "reliability": []
           },
           "paired_comparisons": {
             "primary_vs_domestic_price_options": {
-              "n_common": 1,
-              "mean_brier_difference": 0.003525129774766156,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             },
             "primary_vs_price_us": {
-              "n_common": 1,
-              "mean_brier_difference": -0.0197494993089756,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             },
             "primary_vs_frozen_recent": {
-              "n_common": 1,
-              "mean_brier_difference": 1.4996163338887314e-08,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             }
           }
@@ -10887,1033 +9955,113 @@
       },
       "000660": {
         "opening_up": {
-          "domestic_price_options": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.1799816344977199,
-            "always_yes_accuracy": 1.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 1.0,
-            "n_model_signal": 0,
-            "n_reference_only": 1,
-            "signal_accuracy": null,
-            "signal_accuracy_wilson95": null,
-            "mean_probability": 0.5757575757921894,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 1,
-                "mean_probability": 0.5757575757921894,
-                "event_rate": 1.0
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
-          },
-          "frozen_recent": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.17998163452708904,
-            "always_yes_accuracy": 1.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 1.0,
-            "n_model_signal": 0,
-            "n_reference_only": 0,
-            "signal_accuracy": null,
-            "signal_accuracy_wilson95": null,
-            "mean_probability": 0.5757575757575758,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 1,
-                "mean_probability": 0.5757575757575758,
-                "event_rate": 1.0
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
-          },
-          "price_us": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.32637697679916905,
-            "always_yes_accuracy": 1.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 0.0,
-            "n_model_signal": 1,
-            "n_reference_only": 0,
-            "signal_accuracy": 0.0,
-            "signal_accuracy_wilson95": [
-              0,
-              0.7934506856227626
-            ],
-            "mean_probability": 0.42870587540289806,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 1,
-                "mean_probability": 0.42870587540289806,
-                "event_rate": 1.0
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
-          },
           "primary": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.3234470154929454,
-            "always_yes_accuracy": 1.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 0.0,
-            "n_model_signal": 1,
-            "n_reference_only": 0,
-            "signal_accuracy": 0.0,
-            "signal_accuracy_wilson95": [
-              0,
-              0.7934506856227626
-            ],
-            "mean_probability": 0.4312759759840056,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 1,
-                "mean_probability": 0.4312759759840056,
-                "event_rate": 1.0
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
+            "n": 0,
+            "status": "awaiting_observations",
+            "brier": null,
+            "accuracy": null,
+            "signal_accuracy": null,
+            "signal_accuracy_wilson95": null,
+            "reliability": []
           },
           "paired_comparisons": {
             "primary_vs_domestic_price_options": {
-              "n_common": 1,
-              "mean_brier_difference": 0.14346538099522552,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             },
             "primary_vs_price_us": {
-              "n_common": 1,
-              "mean_brier_difference": -0.0029299613062236385,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             },
             "primary_vs_frozen_recent": {
-              "n_common": 1,
-              "mean_brier_difference": 0.14346538096585637,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             }
           }
         },
         "closing_up": {
-          "domestic_price_options": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.17998160109948788,
-            "always_yes_accuracy": 1.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 1.0,
-            "n_model_signal": 0,
-            "n_reference_only": 1,
-            "signal_accuracy": null,
-            "signal_accuracy_wilson95": null,
-            "mean_probability": 0.5757576151543933,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 1,
-                "mean_probability": 0.5757576151543933,
-                "event_rate": 1.0
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
-          },
-          "frozen_recent": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.17998163452708904,
-            "always_yes_accuracy": 1.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 1.0,
-            "n_model_signal": 0,
-            "n_reference_only": 0,
-            "signal_accuracy": null,
-            "signal_accuracy_wilson95": null,
-            "mean_probability": 0.5757575757575758,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 1,
-                "mean_probability": 0.5757575757575758,
-                "event_rate": 1.0
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
-          },
-          "price_us": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.18505236637152778,
-            "always_yes_accuracy": 1.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 1.0,
-            "n_model_signal": 1,
-            "n_reference_only": 0,
-            "signal_accuracy": 1.0,
-            "signal_accuracy_wilson95": [
-              0.20654931437723745,
-              1
-            ],
-            "mean_probability": 0.5698228662846806,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 1,
-                "mean_probability": 0.5698228662846806,
-                "event_rate": 1.0
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
-          },
           "primary": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.19095838025687456,
-            "always_yes_accuracy": 1.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 1.0,
-            "n_model_signal": 1,
-            "n_reference_only": 0,
-            "signal_accuracy": 1.0,
-            "signal_accuracy_wilson95": [
-              0.20654931437723745,
-              1
-            ],
-            "mean_probability": 0.5630121509047711,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 1,
-                "mean_probability": 0.5630121509047711,
-                "event_rate": 1.0
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
+            "n": 0,
+            "status": "awaiting_observations",
+            "brier": null,
+            "accuracy": null,
+            "signal_accuracy": null,
+            "signal_accuracy_wilson95": null,
+            "reliability": []
           },
           "paired_comparisons": {
             "primary_vs_domestic_price_options": {
-              "n_common": 1,
-              "mean_brier_difference": 0.010976779157386679,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             },
             "primary_vs_price_us": {
-              "n_common": 1,
-              "mean_brier_difference": 0.005906013885346784,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             },
             "primary_vs_frozen_recent": {
-              "n_common": 1,
-              "mean_brier_difference": 0.01097674572978552,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             }
           }
         },
         "direction_persists": {
-          "domestic_price_options": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.1044791347768561,
-            "always_yes_accuracy": 1.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 1.0,
-            "n_model_signal": 0,
-            "n_reference_only": 1,
-            "signal_accuracy": null,
-            "signal_accuracy_wilson95": null,
-            "mean_probability": 0.6767676767758891,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 1,
-                "mean_probability": 0.6767676767758891,
-                "event_rate": 1.0
-              }
-            ]
-          },
-          "frozen_recent": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.10447913478216507,
-            "always_yes_accuracy": 1.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 1.0,
-            "n_model_signal": 0,
-            "n_reference_only": 0,
-            "signal_accuracy": null,
-            "signal_accuracy_wilson95": null,
-            "mean_probability": 0.6767676767676768,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 1,
-                "mean_probability": 0.6767676767676768,
-                "event_rate": 1.0
-              }
-            ]
-          },
-          "price_us": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.10447913523333502,
-            "always_yes_accuracy": 1.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 1.0,
-            "n_model_signal": 0,
-            "n_reference_only": 1,
-            "signal_accuracy": null,
-            "signal_accuracy_wilson95": null,
-            "mean_probability": 0.6767676760697733,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 1,
-                "mean_probability": 0.6767676760697733,
-                "event_rate": 1.0
-              }
-            ]
-          },
           "primary": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.10447913465434597,
-            "always_yes_accuracy": 1.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 1.0,
-            "n_model_signal": 0,
-            "n_reference_only": 1,
+            "n": 0,
+            "status": "awaiting_observations",
+            "brier": null,
+            "accuracy": null,
             "signal_accuracy": null,
             "signal_accuracy_wilson95": null,
-            "mean_probability": 0.676767676965397,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 1,
-                "mean_probability": 0.676767676965397,
-                "event_rate": 1.0
-              }
-            ]
+            "reliability": []
           },
           "paired_comparisons": {
             "primary_vs_domestic_price_options": {
-              "n_common": 1,
-              "mean_brier_difference": -1.2251012704300734e-10,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             },
             "primary_vs_price_us": {
-              "n_common": 1,
-              "mean_brier_difference": -5.789890511476159e-10,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             },
             "primary_vs_frozen_recent": {
-              "n_common": 1,
-              "mean_brier_difference": -1.2781910252446238e-10,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             }
           }
         },
         "opening_extends": {
-          "domestic_price_options": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.26538115649098626,
-            "always_yes_accuracy": 1.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 0.0,
-            "n_model_signal": 0,
-            "n_reference_only": 1,
-            "signal_accuracy": null,
-            "signal_accuracy_wilson95": null,
-            "mean_probability": 0.48484841406534884,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 1,
-                "mean_probability": 0.48484841406534884,
-                "event_rate": 1.0
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
-          },
-          "frozen_recent": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.26538108356290174,
-            "always_yes_accuracy": 1.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 0.0,
-            "n_model_signal": 0,
-            "n_reference_only": 0,
-            "signal_accuracy": null,
-            "signal_accuracy_wilson95": null,
-            "mean_probability": 0.48484848484848486,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 1,
-                "mean_probability": 0.48484848484848486,
-                "event_rate": 1.0
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
-          },
-          "price_us": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.2653810834066011,
-            "always_yes_accuracy": 1.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 0.0,
-            "n_model_signal": 0,
-            "n_reference_only": 1,
-            "signal_accuracy": null,
-            "signal_accuracy_wilson95": null,
-            "mean_probability": 0.4848484850001884,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 1,
-                "mean_probability": 0.4848484850001884,
-                "event_rate": 1.0
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
-          },
           "primary": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.26538108663997534,
-            "always_yes_accuracy": 1.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 0.0,
-            "n_model_signal": 0,
-            "n_reference_only": 1,
+            "n": 0,
+            "status": "awaiting_observations",
+            "brier": null,
+            "accuracy": null,
             "signal_accuracy": null,
             "signal_accuracy_wilson95": null,
-            "mean_probability": 0.4848484818619135,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 1,
-                "mean_probability": 0.4848484818619135,
-                "event_rate": 1.0
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
+            "reliability": []
           },
           "paired_comparisons": {
             "primary_vs_domestic_price_options": {
-              "n_common": 1,
-              "mean_brier_difference": -6.985101091983026e-08,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             },
             "primary_vs_price_us": {
-              "n_common": 1,
-              "mean_brier_difference": 3.233374235023234e-09,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             },
             "primary_vs_frozen_recent": {
-              "n_common": 1,
-              "mean_brier_difference": 3.0770735959251283e-09,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             }
           }
@@ -11921,1048 +10069,113 @@
       },
       "KOSPI": {
         "opening_up": {
-          "domestic_price_options": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.3158694450305094,
-            "always_yes_accuracy": 0.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 0.0,
-            "n_model_signal": 1,
-            "n_reference_only": 0,
-            "signal_accuracy": 0.0,
-            "signal_accuracy_wilson95": [
-              0,
-              0.7934506856227626
-            ],
-            "mean_probability": 0.5620226374715785,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 1,
-                "mean_probability": 0.5620226374715785,
-                "event_rate": 0.0
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
-          },
-          "frozen_recent": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.3412410547985491,
-            "always_yes_accuracy": 0.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 0.0,
-            "n_model_signal": 0,
-            "n_reference_only": 0,
+          "primary": {
+            "n": 0,
+            "status": "awaiting_observations",
+            "brier": null,
+            "accuracy": null,
             "signal_accuracy": null,
             "signal_accuracy_wilson95": null,
-            "mean_probability": 0.5841584158415841,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 1,
-                "mean_probability": 0.5841584158415841,
-                "event_rate": 0.0
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
-          },
-          "price_us": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.16322623549368032,
-            "always_yes_accuracy": 0.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 1.0,
-            "n_model_signal": 1,
-            "n_reference_only": 0,
-            "signal_accuracy": 1.0,
-            "signal_accuracy_wilson95": [
-              0.20654931437723745,
-              1
-            ],
-            "mean_probability": 0.4040126674916027,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 1,
-                "mean_probability": 0.4040126674916027,
-                "event_rate": 0.0
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
-          },
-          "primary": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.16631393448499063,
-            "always_yes_accuracy": 0.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 1.0,
-            "n_model_signal": 1,
-            "n_reference_only": 0,
-            "signal_accuracy": 1.0,
-            "signal_accuracy_wilson95": [
-              0.20654931437723745,
-              1
-            ],
-            "mean_probability": 0.4078160547170631,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 1,
-                "mean_probability": 0.4078160547170631,
-                "event_rate": 0.0
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
+            "reliability": []
           },
           "paired_comparisons": {
             "primary_vs_domestic_price_options": {
-              "n_common": 1,
-              "mean_brier_difference": -0.14955551054551877,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             },
             "primary_vs_price_us": {
-              "n_common": 1,
-              "mean_brier_difference": 0.0030876989913103114,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             },
             "primary_vs_frozen_recent": {
-              "n_common": 1,
-              "mean_brier_difference": -0.17492712031355848,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             }
           }
         },
         "closing_up": {
-          "domestic_price_options": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.18398292904186936,
-            "always_yes_accuracy": 1.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 1.0,
-            "n_model_signal": 1,
-            "n_reference_only": 0,
-            "signal_accuracy": 1.0,
-            "signal_accuracy_wilson95": [
-              0.20654931437723745,
-              1
-            ],
-            "mean_probability": 0.5710676871091788,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 1,
-                "mean_probability": 0.5710676871091788,
-                "event_rate": 1.0
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
-          },
-          "frozen_recent": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.1729242231153809,
-            "always_yes_accuracy": 1.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 1.0,
-            "n_model_signal": 0,
-            "n_reference_only": 0,
+          "primary": {
+            "n": 0,
+            "status": "awaiting_observations",
+            "brier": null,
+            "accuracy": null,
             "signal_accuracy": null,
             "signal_accuracy_wilson95": null,
-            "mean_probability": 0.5841584158415841,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 1,
-                "mean_probability": 0.5841584158415841,
-                "event_rate": 1.0
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
-          },
-          "price_us": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.2760437432412889,
-            "always_yes_accuracy": 1.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 0.0,
-            "n_model_signal": 1,
-            "n_reference_only": 0,
-            "signal_accuracy": 0.0,
-            "signal_accuracy_wilson95": [
-              0,
-              0.7934506856227626
-            ],
-            "mean_probability": 0.47460134826848965,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 1,
-                "mean_probability": 0.47460134826848965,
-                "event_rate": 1.0
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
-          },
-          "primary": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.2430518888722154,
-            "always_yes_accuracy": 1.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 1.0,
-            "n_model_signal": 1,
-            "n_reference_only": 0,
-            "signal_accuracy": 1.0,
-            "signal_accuracy_wilson95": [
-              0.20654931437723745,
-              1
-            ],
-            "mean_probability": 0.5069970701180211,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 1,
-                "mean_probability": 0.5069970701180211,
-                "event_rate": 1.0
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
+            "reliability": []
           },
           "paired_comparisons": {
             "primary_vs_domestic_price_options": {
-              "n_common": 1,
-              "mean_brier_difference": 0.059068959830346046,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             },
             "primary_vs_price_us": {
-              "n_common": 1,
-              "mean_brier_difference": -0.03299185436907348,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             },
             "primary_vs_frozen_recent": {
-              "n_common": 1,
-              "mean_brier_difference": 0.07012766575683452,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             }
           }
         },
         "direction_persists": {
-          "domestic_price_options": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.5170810543847776,
-            "always_yes_accuracy": 0.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 0.0,
-            "n_model_signal": 1,
-            "n_reference_only": 0,
-            "signal_accuracy": 0.0,
-            "signal_accuracy_wilson95": [
-              0,
-              0.7934506856227626
-            ],
-            "mean_probability": 0.7190834822082743,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 1,
-                "mean_probability": 0.7190834822082743,
-                "event_rate": 0.0
-              }
-            ]
-          },
-          "frozen_recent": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.5223997647289481,
-            "always_yes_accuracy": 0.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 0.0,
-            "n_model_signal": 0,
-            "n_reference_only": 0,
-            "signal_accuracy": null,
-            "signal_accuracy_wilson95": null,
-            "mean_probability": 0.7227722772277227,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 1,
-                "mean_probability": 0.7227722772277227,
-                "event_rate": 0.0
-              }
-            ]
-          },
-          "price_us": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.5223997676341929,
-            "always_yes_accuracy": 0.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 0.0,
-            "n_model_signal": 0,
-            "n_reference_only": 1,
-            "signal_accuracy": null,
-            "signal_accuracy_wilson95": null,
-            "mean_probability": 0.7227722792375154,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 1,
-                "mean_probability": 0.7227722792375154,
-                "event_rate": 0.0
-              }
-            ]
-          },
           "primary": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.5223998789106032,
-            "always_yes_accuracy": 0.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 0.0,
-            "n_model_signal": 0,
-            "n_reference_only": 1,
+            "n": 0,
+            "status": "awaiting_observations",
+            "brier": null,
+            "accuracy": null,
             "signal_accuracy": null,
             "signal_accuracy_wilson95": null,
-            "mean_probability": 0.7227723562163977,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 1,
-                "mean_probability": 0.7227723562163977,
-                "event_rate": 0.0
-              }
-            ]
+            "reliability": []
           },
           "paired_comparisons": {
             "primary_vs_domestic_price_options": {
-              "n_common": 1,
-              "mean_brier_difference": 0.0053188245258256606,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             },
             "primary_vs_price_us": {
-              "n_common": 1,
-              "mean_brier_difference": 1.1127641030839186e-07,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             },
             "primary_vs_frozen_recent": {
-              "n_common": 1,
-              "mean_brier_difference": 1.1418165513088496e-07,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             }
           }
         },
         "opening_extends": {
-          "domestic_price_options": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.29653954398793747,
-            "always_yes_accuracy": 0.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 0.0,
-            "n_model_signal": 0,
-            "n_reference_only": 1,
-            "signal_accuracy": null,
-            "signal_accuracy_wilson95": null,
-            "mean_probability": 0.5445544453844239,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 1,
-                "mean_probability": 0.5445544453844239,
-                "event_rate": 0.0
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
-          },
-          "frozen_recent": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.2965395549455936,
-            "always_yes_accuracy": 0.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 0.0,
-            "n_model_signal": 0,
-            "n_reference_only": 0,
-            "signal_accuracy": null,
-            "signal_accuracy_wilson95": null,
-            "mean_probability": 0.5445544554455446,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 1,
-                "mean_probability": 0.5445544554455446,
-                "event_rate": 0.0
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
-          },
-          "price_us": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.2966104304099613,
-            "always_yes_accuracy": 0.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 0.0,
-            "n_model_signal": 1,
-            "n_reference_only": 0,
-            "signal_accuracy": 0.0,
-            "signal_accuracy_wilson95": [
-              0,
-              0.7934506856227626
-            ],
-            "mean_probability": 0.5446195281202845,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 1,
-                "mean_probability": 0.5446195281202845,
-                "event_rate": 0.0
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
-          },
           "primary": {
-            "n": 1,
-            "status": "small_sample",
-            "brier": 0.29720101219376077,
-            "always_yes_accuracy": 0.0,
-            "half_probability_brier": 0.25,
-            "n_decided": 1,
-            "n_neutral": 0,
-            "accuracy": 0.0,
-            "n_model_signal": 1,
-            "n_reference_only": 0,
-            "signal_accuracy": 0.0,
-            "signal_accuracy_wilson95": [
-              0,
-              0.7934506856227626
-            ],
-            "mean_probability": 0.5451614551614602,
-            "reliability": [
-              {
-                "lower": 0,
-                "upper": 0.4,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.4,
-                "upper": 0.45,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.45,
-                "upper": 0.5,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.5,
-                "upper": 0.55,
-                "n": 1,
-                "mean_probability": 0.5451614551614602,
-                "event_rate": 0.0
-              },
-              {
-                "lower": 0.55,
-                "upper": 0.6,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              },
-              {
-                "lower": 0.6,
-                "upper": 1,
-                "n": 0,
-                "mean_probability": null,
-                "event_rate": null
-              }
-            ]
+            "n": 0,
+            "status": "awaiting_observations",
+            "brier": null,
+            "accuracy": null,
+            "signal_accuracy": null,
+            "signal_accuracy_wilson95": null,
+            "reliability": []
           },
           "paired_comparisons": {
             "primary_vs_domestic_price_options": {
-              "n_common": 1,
-              "mean_brier_difference": 0.0006614682058233012,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             },
             "primary_vs_price_us": {
-              "n_common": 1,
-              "mean_brier_difference": 0.0005905817837994487,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             },
             "primary_vs_frozen_recent": {
-              "n_common": 1,
-              "mean_brier_difference": 0.0006614572481671854,
+              "n_common": 0,
+              "mean_brier_difference": null,
               "interpretation": "negative favors primary; descriptive only, no causal or significance claim"
             }
           }
@@ -13449,6 +10662,36 @@
       "tickers": {},
       "US_price_first": "not_recorded",
       "reason": "no_recorded_attempt"
+    },
+    {
+      "target_date": "2026-12-09",
+      "matured": true,
+      "issued": false,
+      "attempt_count": 0,
+      "tickers": {},
+      "US_price_first": "not_recorded",
+      "reason": "no_recorded_attempt"
+    },
+    {
+      "target_date": "2026-12-10",
+      "matured": false,
+      "issued": true,
+      "attempt_count": 2,
+      "tickers": {},
+      "US_price_first": "available",
+      "last_attempt_status": "research_preopen_forecast",
+      "last_attempt_reasons": [],
+      "generated_at": "2026-12-09T22:06:53.849123+00:00",
+      "forecast_sha256": "b80a161ac23ae0a05411c2173593e64777adf0c1a759a335a045e68f568b29f0",
+      "publication": {
+        "status": "verified",
+        "first_observed_at": "2026-12-09T22:51:49.566322+00:00",
+        "receipt": "20261209T225149566322Z-80dda908f021.json",
+        "url": "https://global-trade-dashboard.sunbin-info-kim.workers.dev/public/data/us_kr_direction_v1.json",
+        "receipt_sha256": "80dda908f0218e8f9e2a7f85296afa61c0fb0dc2fd1c8705785b208f673efd96",
+        "invalid_observations": []
+      },
+      "comparison_status": "available"
     }
   ],
   "limitations": [
@@ -13464,7 +10707,7 @@
     "No auto selection, retraining, threshold tuning, trading costs or PnL"
   ],
   "outcome_collection": {
-    "snapshot": "data/observations/us_kr_direction/48168464443-1/outcome_prices.json",
+    "snapshot": "data/observations/us_kr_direction/48440954055-1/outcome_prices.json",
     "errors": []
   }
 }

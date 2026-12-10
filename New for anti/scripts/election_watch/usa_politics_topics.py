@@ -1,6 +1,7 @@
 """Explainable topic rules for the U.S. politics feed."""
 
 import re
+from politics_office_terms import has_current_title
 
 TOPICS = {
     "domestic": ("미국 국내 정치", [
@@ -68,11 +69,10 @@ INSTITUTION_RULES = {
         r"treasury secretary|secretary of the treasury|u\.s\. treasury|secretary of state|u\.s\. department of state)\b", re.I
     ),
     "treasury": re.compile(
-        r"\b(?:u\.s\. treasury|treasury department|treasury secretary|secretary of the treasury|"
-        r"secretary bessent)\b", re.I
+        r"\b(?:u\.s\. treasury|treasury department|treasury secretary|secretary of the treasury)\b", re.I
     ),
     "state_department": re.compile(
-        r"\b(?:state department|u\.s\. department of state|secretary of state marco rubio|secretary rubio)\b",
+        r"\b(?:state department|u\.s\. department of state)\b",
         re.I,
     ),
     "house": re.compile(
@@ -99,9 +99,9 @@ PEOPLE = {
 }
 
 
-def classify(title, excerpt="", kind="news"):
+def classify(title, excerpt="", kind="news", *, rules_by_topic=RULES):
     scores = {}
-    for key, rules in RULES.items():
+    for key, rules in rules_by_topic.items():
         headline = [m.group().lower() for rule in rules if (m := rule.search(title))]
         context = [m.group().lower() for rule in rules if (m := rule.search(excerpt))]
         # Headline evidence carries more weight than references in the release body.
@@ -128,7 +128,7 @@ def classify(title, excerpt="", kind="news"):
 
 def institutions_for(title, declared=()):
     headline = NON_FEDERAL_CHAMBERS.sub("", title)
-    scopes = [*declared, *(key for key, rule in INSTITUTION_RULES.items() if rule.search(headline))]
+    scopes = [*declared, *(key for key, rule in INSTITUTION_RULES.items() if has_current_title(rule, headline))]
     if any(key in scopes for key in ("house", "senate")):
         scopes.append("congress")
     return list(dict.fromkeys(scopes))

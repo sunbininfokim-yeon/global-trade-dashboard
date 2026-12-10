@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { applyEopChart, usaExecutive } from '../country-explorer/special/usa-executive.js';
-import { filterUsaPolitics, relatedUsaPoliticsHtml, socialAccountHtml } from '../country-explorer/special/usa-politics-news.js';
+import { filterUsaPolitics, orderForPerson, politicsInstitution, relatedUsaPoliticsHtml, franceOfficeCards, socialAccountHtml, usaPoliticsItemHtml } from '../country-explorer/special/usa-politics-news.js';
+import { politicsOfficeView } from '../country-explorer/special/politics-office-view.js';
 
 const entries = [
     { id: 'release', stream: 'policy', group: 'white_house', institutions: ['white_house'], kind: 'briefing',
@@ -18,6 +19,85 @@ const entries = [
 ];
 
 const ids = (filters) => filterUsaPolitics(entries, filters).map(({ id }) => id);
+
+test('the office overlay replaces a cabinet member and speaker by office identity', () => {
+    const old = { iso3: 'USA', executive_live: { cabinet: [
+        { portfolio_ko: '전쟁장관', name_en: 'Pete Hegseth', name_ko: '피트 헤그세스', party_abbr: 'REP' },
+    ] } };
+    const officials = { executive_institutions: { defense: { cabinet_roles: ['전쟁장관', '국방장관'] } },
+        office_rosters: { us_cabinet: { offices: [{ office_id: 'cabinet:defense', name: 'Alex Morgan',
+            portfolio_ko: '국방장관', source_url: 'https://www.whitehouse.gov/administration/cabinet/' }] },
+        us_house: { offices: [{ office_id: 'house:speaker', name: 'New Speaker' }] } } };
+    const view = politicsOfficeView(old, officials);
+    assert.deepEqual(view.executive_live.cabinet.map(({ name_en }) => name_en), ['Alex Morgan']);
+    assert.equal(view.executive_live.cabinet[0].party_abbr, undefined);
+    assert.equal(view.politics_chamber_leaders.house[0].name, 'New Speaker');
+});
+
+test('the UK office cards add a new minister and use the current security adviser', () => {
+    const country = { iso3: 'GBR', executive_live: { core: [{ name_en: 'Jonathan Powell' }] } };
+    const data = {
+        office_rosters: {
+            government: { offices: [
+                { id: 1267, name: 'Example PM', role: 'Prime Minister' },
+                { id: 9999, name: 'Example Minister', role: 'Minister for Regional Delivery' },
+            ] },
+        },
+        people_directory: { 'alex-morgan': {
+            name: 'Alex Morgan', label: 'Alex Morgan',
+            roles: [{ group: 'advisors', role: '국가안보보좌관' }],
+        } },
+    };
+    const projected = politicsOfficeView(country, data).executive_live;
+    assert.deepEqual(projected.core.map(({ name_en }) => name_en), ['Example PM', 'Alex Morgan']);
+    assert.equal(projected.cabinet[0].name_en, 'Example Minister');
+});
+
+test('the UK briefing opens Powell and Bank of England routes without mixing in the Fed', () => {
+    const snapshot = (iso) => JSON.parse(readFileSync(new URL(
+        `../../../public/data/${iso}_politics_news_v1.json`, import.meta.url,
+    )));
+    const uk = snapshot('gbr');
+    const us = snapshot('usa');
+    assert.equal(politicsInstitution('GBR', 'office_pm'), 'government');
+    assert.equal(politicsInstitution('GBR', 'legislature'), 'parliament');
+    assert.equal(politicsInstitution('GBR', 'factions'), 'party_leadership');
+    assert.match(relatedUsaPoliticsHtml('government', 'GBR'), /data-news-institution="national_security"/);
+    assert.match(relatedUsaPoliticsHtml('government', 'GBR'), /data-news-institution="bank_of_england"/);
+    assert.match(relatedUsaPoliticsHtml('parliament', 'GBR'), /data-news-institution="shadow_cabinet"/);
+    assert.match(relatedUsaPoliticsHtml('white_house'), /data-news-institution="federal_reserve"/);
+    assert.ok(uk.executive_institutions.bank_of_england);
+    assert.ok(us.executive_institutions.federal_reserve);
+    assert.ok(uk.people_directory['jonathan-powell']);
+    assert.ok(!us.people_directory['jonathan-powell'] && !uk.people_directory['jerome-powell']);
+});
+
+test('the official shadow roster and non-Powell advisors have individual news filters', () => {
+    const { office_rosters, people_directory } = JSON.parse(readFileSync(new URL(
+        '../../../public/data/gbr_politics_news_v1.json', import.meta.url,
+    )));
+    const people = Object.values(people_directory);
+    assert.ok(office_rosters.government.offices.length);
+    assert.ok(office_rosters.shadow.offices.length);
+    for (const office of office_rosters.shadow.offices) {
+        assert.ok(people.some((row) => row.names.includes(office.name)
+            && row.roles.some((role) => role.group === 'shadow' && role.source_url === office.source_url)));
+    }
+    assert.ok(people.some((row) => row.roles.some((role) => role.group === 'advisors')));
+    assert.ok(people.some((row) => row.roles.some((role) => role.group === 'parties')));
+});
+
+test('the UK briefing identifies person evidence from an article body', () => {
+    const item = {
+        title: 'Iran seeks mediation', url: 'https://example.org/article', publisher: 'Example',
+        stream: 'news', kind: 'news', published_at: '2026-12-07T00:00:00Z',
+        people: [{ id: 'jonathan-powell', match: 'role', basis: 'article', term: 'uk national security adviser' }],
+        topics: [{ topic: 'security', evidence: [] }], institutions: ['national_security'],
+    };
+    assert.deepEqual(filterUsaPolitics([item], { stream: 'news', person: 'jonathan-powell', topic: 'security' }), [item]);
+    const html = usaPoliticsItemHtml(item, { person_labels: { 'jonathan-powell': '조너선 파월' }, topic_labels: {} });
+    assert.match(html, /조너선 파월 · 기사 원문 · 직책 uk national security adviser/);
+});
 
 test('major reports are scoped by institution and country using the published data', () => {
     const file = new URL('../../../public/data/usa_politics_news_v1.json', import.meta.url);
@@ -98,4 +178,56 @@ test('the real executive roster exposes department and EOP institution actions a
         assert.ok(html.includes(name_en), name_en);
     }
     assert.match(html, /usa-politics-cabinet-grid/);
+});
+
+test('France links the president and prime minister cards and keeps gazette, releases and reporting filters distinct', () => {
+    assert.equal(politicsInstitution('FRA', 'office_president'), 'elysee');
+    assert.equal(politicsInstitution('FRA', 'office_pm'), 'matignon');
+    assert.match(relatedUsaPoliticsHtml('parliament', 'FRA'), /data-news-institution="assembly"/);
+    assert.match(relatedUsaPoliticsHtml('elysee', 'FRA'), /data-news-institution="jorf"/);
+    const snapshot = {
+        person_groups: { premiership: '총리' },
+        office_rosters: { prime_minister: { offices: [{
+            person_id: 'example-incumbent', group: 'premiership', name: 'Example Incumbent', role: '총리',
+        }] } },
+    };
+    assert.match(franceOfficeCards(snapshot, 'matignon'), /Example Incumbent/);
+    const rows = [
+        { id: 'law', stream: 'policy', institutions: ['jorf'], topics: [{ topic: 'finance' }], people: [] },
+        { id: 'coverage', stream: 'news', institutions: ['matignon'], topics: [{ topic: 'finance' }],
+            people: [{ id: 'example-incumbent' }] },
+    ];
+    assert.deepEqual(filterUsaPolitics(rows, { stream: 'policy', institution: 'jorf' }).map(({ id }) => id), ['law']);
+    assert.deepEqual(filterUsaPolitics(rows, { stream: 'news', person: 'example-incumbent' }).map(({ id }) => id), ['coverage']);
+});
+
+test('Fed search matches local labels and keeps official remarks outside the press view', () => {
+    const rows = [
+        { id: 'fed-statement', title: 'Monetary policy', stream: 'policy', institutions: ['federal_reserve'],
+            kind: 'remarks', topics: [], people: [] },
+        { id: 'fed-article', title: 'La Réserve fédérale annonce sa décision', stream: 'news',
+            institutions: ['federal_reserve'], publisher: 'Le Figaro', kind: 'news', topics: [], people: [],
+            press_perspective: 'right', press_source_url: 'https://example.org/publisher-evidence' },
+        { id: 'local-bank', title: 'Bank of England decision', stream: 'news', institutions: ['bank_of_england'],
+            kind: 'news', topics: [], people: [] },
+    ];
+    const filters = { stream: 'news', institution: 'federal_reserve', query: '미 연준', perspective: 'right' };
+    assert.deepEqual(filterUsaPolitics(rows, filters).map(({ id }) => id), ['fed-article']);
+    const data = { person_labels: {}, topic_labels: {} };
+    assert.match(usaPoliticsItemHtml(rows[1], data), /Le Figaro · <a[^>]+>보수 성향/);
+    assert.doesNotMatch(usaPoliticsItemHtml(rows[0], data), /성향/);
+    assert.doesNotMatch(relatedUsaPoliticsHtml('government', 'GBR'), /data-news-preview="news"/);
+});
+
+test('headline matches lead and body-only mentions are labelled and listed last', () => {
+    const rows = [
+        { id: 'body', people: [{ id: 'pm', match: 'mention', basis: 'article', term: 'pm' }] },
+        { id: 'head', people: [{ id: 'pm', match: 'mention', basis: 'headline', term: 'pm' }] },
+        { id: 'mixed', people: [{ id: 'pm', basis: 'rss' }, { id: 'pm', basis: 'headline' }] },
+    ];
+    assert.deepEqual(orderForPerson(rows, 'pm').map((row) => row.id), ['head', 'mixed', 'body']);
+    assert.deepEqual(orderForPerson(rows, '').map((row) => row.id), ['body', 'head', 'mixed']);
+    const html = usaPoliticsItemHtml({ ...rows[0], title: 'Story', url: 'https://example.com/a', publisher: 'P', topics: [] },
+        { person_labels: { pm: 'Andy Burnham' }, topic_labels: {} });
+    assert.match(html, /usa-politics-weak-match">Andy Burnham · 본문 언급/);
 });

@@ -1,7 +1,7 @@
-import { renderCountryShell } from './country-shell.js?v=24';
-import { loadIsraelElectionAnalysis } from '../data/israel-service.js';
+import { renderCountryShell } from './country-shell.js?v=33';
+import { loadIsraelElectionAnalysis } from '../data/israel-service.js?v=2';
 import { renderWorldElectionMap } from './world-map.js';
-import { renderCountryMap } from './country-map.js?v=11';
+import { renderCountryMap } from './country-map.js?v=12';
 import { renderUsaStateDashboard } from './usa-state-dashboard.js?v=17';
 import { renderUsaDistrictMap } from './usa-district-map.js?v=8';
 import { createModal } from '../modal.js?v=2';

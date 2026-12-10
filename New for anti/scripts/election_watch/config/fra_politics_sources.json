@@ -1,0 +1,30 @@
+{
+  "sources": [
+    {"id": "elysee-rss", "label": "엘리제 대통령실", "institution": "elysee", "url": "https://www.elysee.fr/feed"},
+    {"id": "matignon-rss", "label": "마티뇽·프랑스 정부 발표", "institution": "matignon", "url": "https://www.info.gouv.fr/rss/actualites.xml"},
+    {"id": "jorf-dila", "label": "프랑스 관보 · DILA", "institution": "jorf", "url": "https://echanges.dila.gouv.fr/OPENDATA/JORFSIMPLE/", "format": "jorf"},
+    {"id": "national-assembly-press", "label": "프랑스 하원 보도자료", "institution": "assembly", "url": "https://www.assemblee-nationale.fr/dyn/rss/communiques-de-presse.xml"},
+    {"id": "senate-press", "label": "프랑스 상원 보도자료", "institution": "senate", "url": "https://www.senat.fr/rss/presse.rss"},
+    {"id": "senate-reports", "label": "프랑스 상원 공식 보고서", "institution": "senate", "url": "https://www.senat.fr/rss/rapports.rss", "stream": "reports", "kind": "official_report"},
+    {"id": "french-institutions-news", "label": "프랑스 정치·정부 보도", "query": "(Élysée OR Matignon OR Assemblée nationale OR Sénat français OR budget France) when:14d"}
+  ],
+  "institutions": {
+    "elysee": {"label": "엘리제 대통령실", "official_url": "https://www.elysee.fr/"},
+    "matignon": {"label": "마티뇽 총리실", "official_url": "https://www.info.gouv.fr/espace-presse"},
+    "government": {"label": "프랑스 정부·내각", "official_url": "https://www.info.gouv.fr/composition-du-gouvernement"},
+    "jorf": {"label": "프랑스 관보", "official_url": "https://www.legifrance.gouv.fr/contenu/menu/publications-officielles"},
+    "parliament": {"label": "프랑스 의회"},
+    "assembly": {"label": "프랑스 하원", "official_url": "https://www.assemblee-nationale.fr/"},
+    "senate": {"label": "프랑스 상원", "official_url": "https://www.senat.fr/"},
+    "party_leadership": {"label": "정당 지도부"},
+    "finance": {"label": "경제·재정부", "official_url": "https://www.economie.gouv.fr/"},
+    "foreign": {"label": "유럽·외교부", "official_url": "https://www.diplomatie.gouv.fr/"},
+    "defence": {"label": "군·보훈부", "official_url": "https://www.defense.gouv.fr/"},
+    "interior": {"label": "내무부", "official_url": "https://www.interieur.gouv.fr/"}
+  },
+  "verified_official": [
+    {"date": "2026-12-07", "title": "Budget 2027 : des mesures en faveur des lycéens et des étudiants", "url": "https://www.info.gouv.fr/actualite/budget-2027-des-mesures-en-faveur-des-lyceens-et-des-etudiants", "evidence": "Sébastien Lecornu, Premier ministre. Mesures budgétaires, lycéens et étudiants, Hôtel de Matignon."},
+    {"date": "2026-12-02", "title": "Compte rendu du Conseil des ministres du 02 décembre 2026", "url": "https://www.info.gouv.fr/conseil-des-ministres/compte-rendu-du-conseil-des-ministres-du-02-12-2026", "evidence": "Conseil des ministres. Sébastien Lecornu, finances publiques, déficit public et stabilité fiscale."}
+  ],
+  "publishers": ["lemonde.fr", "lefigaro.fr", "franceinfo.fr", "francetvinfo.fr", "france24.com", "rfi.fr", "lesechos.fr", "liberation.fr", "publicsenat.fr", "lcp.fr", "reuters.com", "apnews.com", "politico.eu", "bfmtv.com", "ouest-france.fr", "la-croix.com"]
+}

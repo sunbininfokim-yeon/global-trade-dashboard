@@ -1,9 +1,12 @@
 from datetime import datetime, timezone
+from gzip import compress
 from html import escape
+from io import BytesIO
 import json
 import unittest
+from unittest.mock import patch
 
-from refresh_usa_politics_news import CONFIG, feed_url, refresh
+from refresh_usa_politics_news import CONFIG, feed_url, fetch, refresh
 from usa_politics_topics import classify
 
 
@@ -26,6 +29,13 @@ def rss(*items):
 
 
 class PoliticsNewsTest(unittest.TestCase):
+    def test_fetch_decodes_a_compressed_feed(self):
+        expected = rss(item("A press release", "https://example.org/news"))
+        response = BytesIO(compress(expected))
+        response.headers = {"Content-Encoding": "gzip"}
+        with patch("refresh_usa_politics_news.urlopen", return_value=response):
+            self.assertEqual(fetch("https://example.org/feed"), expected)
+
     def refresh_fixture(self, feeds, previous=None):
         config = {**REGISTRY, "sources": [source(source_id) for source_id in feeds]}
         by_url = {feed_url(source(key)): value for key, value in feeds.items()}

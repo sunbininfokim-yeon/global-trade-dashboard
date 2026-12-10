@@ -3,6 +3,7 @@
 import csv
 import io
 import re
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime
 
@@ -19,10 +20,26 @@ NOAA = "https://ftp.cpc.ncep.noaa.gov/NMME"
 KOREA_POINTS = [(37.57, 126.98), (36.35, 127.38), (35.87, 128.60), (35.16, 126.85), (35.18, 129.07)]
 
 
-def get(url, **kwargs):
-    response = requests.get(url, timeout=45, **kwargs)
-    response.raise_for_status()
-    return response
+RETRY_STATUS = {429, 500, 502, 503, 504}
+
+
+def get(url, attempts=4, pause=5, **kwargs):
+    """GET with retries. NOAA's archive drops reads mid-body under load: one timeout used to
+    abort a whole build after minutes of downloads, so the body is read inside the retry."""
+    stream = kwargs.get("stream", False)
+    for attempt in range(1, attempts + 1):
+        try:
+            response = requests.get(url, timeout=(20, 90), **kwargs)
+            if response.status_code in RETRY_STATUS and attempt < attempts:
+                raise requests.ConnectionError(f"HTTP {response.status_code}")
+            response.raise_for_status()
+            if not stream:
+                response.content
+            return response
+        except (requests.ConnectionError, requests.Timeout, requests.exceptions.ChunkedEncodingError):
+            if attempt == attempts:
+                raise
+            time.sleep(pause * attempt)
 
 
 def publications(html):

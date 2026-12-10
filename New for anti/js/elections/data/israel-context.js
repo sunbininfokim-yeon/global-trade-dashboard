@@ -1,4 +1,4 @@
-import { selectedSeatSum } from './israel-analysis.js';
+import { selectedSeatSum } from './israel-analysis.js?v=2';
 
 const aliases = { 'דרך': '야샤르', 'מחל': '리쿠드', 'רק': '비야하드', 'אמת': '민주당',
     'ל': '이스라엘 베이테누', 'ג': '통합토라유다', 'ודם': '공동명부', 'שס': '샤스',

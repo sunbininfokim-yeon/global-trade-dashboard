@@ -1,6 +1,6 @@
 {
  "schema_version": "tw-direction-display-v1",
- "generated_at": "2026-12-09T04:22:31+00:00",
+ "generated_at": "2026-12-09T22:02:00+00:00",
  "model_id": "2c087bb987faa4bebd85ec5881f2c8acac5924d10eaa9141cf486660fb9153fd",
  "trained_through": "2026-09-30",
  "engine": "us_to_tw_preopen.py v1",
@@ -24,21 +24,54 @@
   "tsmc"
  ],
  "latest": {
-  "status": "retrospective_replay",
-  "target_date": "2026-12-09",
+  "status": "research_preopen_forecast",
+  "target_date": "2026-12-10",
   "tw_source_date": "2026-12-08",
-  "us_source_date": "2026-12-08",
-  "as_of": "2026-12-09T00:00:00+00:00",
-  "inputs": null,
-  "adr_premium": null,
+  "us_source_date": "2026-12-09",
+  "as_of": "2026-12-09T22:01:57.365822+00:00",
+  "inputs": {
+   "twii": {
+    "sox": 0.025939,
+    "spx": 0.004907,
+    "nvda": 0.01479,
+    "tsm": 0.001847,
+    "adr_premium_dev": -0.026231,
+    "own_prev": 0.002325
+   },
+   "tsmc": {
+    "sox": 0.025939,
+    "spx": 0.004907,
+    "nvda": 0.01479,
+    "tsm": 0.001847,
+    "adr_premium_dev": -0.026231,
+    "own_prev": -0.004684
+   },
+   "mediatek": {
+    "sox": 0.025939,
+    "spx": 0.004907,
+    "nvda": 0.01479,
+    "tsm": 0.001847,
+    "adr_premium_dev": -0.026231,
+    "own_prev": 0.013334
+   },
+   "honhai": {
+    "sox": 0.025939,
+    "spx": 0.004907,
+    "nvda": 0.01479,
+    "tsm": 0.001847,
+    "adr_premium_dev": -0.026231,
+    "own_prev": 0.013921
+   }
+  },
+  "adr_premium": 0.056274,
   "cards": [
    {
     "key": "twii",
     "ticker": "^TWII",
     "name_ko": "대만 가권지수",
     "main": true,
-    "opening_up": 0.477285,
-    "closing_up": 0.521351,
+    "opening_up": 0.829342,
+    "closing_up": 0.698248,
     "actual_open_return": null,
     "actual_close_return": null,
     "oos_hit": {
@@ -55,8 +88,8 @@
     "ticker": "2330.TW",
     "name_ko": "TSMC",
     "main": true,
-    "opening_up": 0.273006,
-    "closing_up": 0.355759,
+    "opening_up": 0.574003,
+    "closing_up": 0.600504,
     "actual_open_return": null,
     "actual_close_return": null,
     "oos_hit": {
@@ -73,8 +106,8 @@
     "ticker": "2454.TW",
     "name_ko": "미디어텍",
     "main": false,
-    "opening_up": 0.61299,
-    "closing_up": 0.411979,
+    "opening_up": 0.763538,
+    "closing_up": 0.58259,
     "actual_open_return": null,
     "actual_close_return": null,
     "oos_hit": {
@@ -91,8 +124,8 @@
     "ticker": "2317.TW",
     "name_ko": "훙하이(폭스콘)",
     "main": false,
-    "opening_up": 0.579402,
-    "closing_up": 0.483623,
+    "opening_up": 0.771373,
+    "closing_up": 0.61028,
     "actual_open_return": null,
     "actual_close_return": null,
     "oos_hit": {
@@ -105,11 +138,5 @@
     }
    }
   ]
- },
- "next": {
-  "target_date": "2026-12-10",
-  "status": "pending",
-  "us_source_date": "2026-12-09",
-  "note_ko": "미국 2026-12-09 장 마감(06:00 KST 전후) 뒤 07:05 KST에 자동으로 나옵니다."
  }
 }
