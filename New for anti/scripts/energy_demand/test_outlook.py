@@ -5,7 +5,8 @@ from pathlib import Path
 
 import numpy as np
 
-from balance_outlook import GAS_PJ_PER_BCF, apply_official, coal_demand, lng_need, hdd, market_method, monthly_temperatures, return_period_cold
+from balance_outlook import (GAS_PJ_PER_BCF, apply_official, cdd, coal_demand, fit_weather, gas_demand, hdd, lng_need,
+                             market_method, monthly_temperatures, released_issue, return_period_severe, window_periods)
 from balance_sources import eurostat_series
 from build import month_index, month_name, predict, preferred
 from global_outlook import comparison_history, total_period
@@ -135,11 +136,50 @@ class OutlookTest(unittest.TestCase):
                 period = f"{year}-{month:02}"
                 temperatures[period] = np.full(31 if month != 2 else 28, 2.0 + shift)
         climate = {month: np.full(31, 2.0) for month in ("01", "02", "12")}
-        anomalies, summary = return_period_cold(temperatures, climate, 2026)
-        self.assertEqual(summary["winters"], 30)
-        self.assertLess(anomalies["cold20"], anomalies["cold10"])
-        self.assertLess(anomalies["cold10"], 0)
-        self.assertGreater(summary["cold20"]["winter_hdd"], summary["cold10"]["winter_hdd"])
+        anomalies, summary = return_period_severe(temperatures, climate, "2026-12")
+        self.assertEqual((summary["years"], summary["kind"]), (30, "cold"))
+        self.assertLess(anomalies["severe20"], anomalies["severe10"])
+        self.assertLess(anomalies["severe10"], 0)
+        self.assertGreater(summary["severe20"]["hdd"], summary["severe10"]["hdd"])
+
+    def test_hot_window_judges_severity_on_cooling_degree_days(self):
+        rng = np.random.default_rng(5)
+        temperatures = {}
+        for year in range(1990, 2022):
+            shift = rng.normal(0, 0.8)
+            for month in (4, 5, 6):
+                temperatures[f"{year}-{month:02}"] = np.full(30 if month in (4, 6) else 31, 30.0 + shift)
+        climate = {month: np.full(31, 30.0) for month in ("04", "05", "06")}
+        anomalies, summary = return_period_severe(temperatures, climate, "2026-04")
+        self.assertEqual(summary["kind"], "hot")
+        self.assertGreater(anomalies["severe20"], anomalies["severe10"])
+        self.assertGreater(anomalies["severe10"], 0)
+
+    def test_rolling_window_and_issue(self):
+        self.assertEqual(window_periods("2026-12"), ["2026-12", "2027-01", "2027-02"])
+        self.assertEqual(window_periods("2026-05"), ["2026-05", "2026-06", "2026-07"])
+        self.assertEqual(released_issue("2026-12-10"), "2026-12")
+        self.assertEqual(released_issue("2026-12-05"), "2026-11")
+        self.assertEqual(cdd(np.array([20.0, 25.0])), 2.0)
+
+    def test_negative_degree_day_rate_is_dropped(self):
+        # Demand rises with cooling degree days only; heating degree days move against it.
+        series, observed, nino = {}, {}, {}
+        rng = np.random.default_rng(1)
+        for index in range(132):
+            period = f"{2015 + index // 12}-{index % 12 + 1:02}"
+            heating, cooling = rng.uniform(0, 50), rng.uniform(0, 200)
+            observed[period], nino[period] = (heating, cooling), 0.0
+            series[period] = (100 + 0.5 * cooling - 0.2 * heating) * 30
+        rates = fit_weather(series, observed, nino, "2025-12")
+        self.assertEqual(rates["hdd"][0], 0)
+        self.assertGreater(rates["hdd"][1], 0)
+
+    def test_stale_or_short_gas_series_gets_no_outlook(self):
+        recent = {f"{2020 + i // 12}-{i % 12 + 1:02}": 1.0 for i in range(72)}
+        self.assertIsNotNone(gas_demand({"demand": recent}, "2026-12"))
+        self.assertIsNone(gas_demand({"demand": recent}, "2027-08"))
+        self.assertIsNone(gas_demand({"demand": dict(list(recent.items())[-20:])}, "2026-12"))
 
     def test_market_method_needs_eight_winters_and_lets_enso_beat_seasonal(self):
         def winters(count, seasonal, hdd, enso):
@@ -182,34 +222,44 @@ class OutlookTest(unittest.TestCase):
         path = Path(__file__).resolve().parents[2] / "public/data/energy_balance_outlook_v1.json"
         data = json.loads(path.read_text(encoding="utf-8"))
         for region in data["regions"].values():
+            if not region["power"]:
+                continue
             heat = region["power"]["coal_heat"]
             self.assertTrue(8 < heat["gj_per_t"] < 30)
             for row in region["power"]["months"]:
                 self.assertAlmostEqual(row["coal_input_mt"] * heat["gj_per_t"], row["coal_input_pj"], delta=row["coal_input_pj"] * 0.002)
 
-    def test_balance_snapshot_covers_five_nonoverlapping_markets(self):
+    def test_balance_snapshot_covers_core_and_south_asian_markets(self):
         path = Path(__file__).resolve().parents[2] / "public/data/energy_balance_outlook_v1.json"
         data = json.loads(path.read_text(encoding="utf-8"))
-        self.assertEqual(set(data["regions"]), {"KOR", "JPN", "CHN", "USA", "EU27"})
+        core = {code for code, region in data["regions"].items() if region["group"] == "core"}
+        self.assertEqual(core, {"KOR", "JPN", "CHN", "USA", "EU27"})
+        self.assertIn("IND", data["regions"])
+        self.assertIsNotNone(data["regions"]["IND"]["power"])
         self.assertEqual(data["regions"]["CHN"]["gas"]["demand_scope"], "calculated")
         self.assertNotIn("stock", data["regions"]["CHN"]["gas"]["latest_flows"])
-        for region in data["regions"].values():
+        for code, region in data["regions"].items():
             gas = region["gas"]
+            if code in core:
+                self.assertTrue(gas and region["power"])
             for series in (gas, region["power"]):
-                self.assertEqual([row["period"] for row in series["months"]], data["periods"])
-            for row in gas["months"]:
-                self.assertIsNotNone(row["lng_import_pj"])
-                self.assertGreaterEqual(row["lng_import_pj"], 0)
+                if series:
+                    self.assertEqual([row["period"] for row in series["months"]], data["periods"])
+            for row in (gas or {}).get("months", []):
+                if gas["lng_importer"]:
+                    self.assertGreaterEqual(row["lng_import_pj"], 0)
                 if not gas["weather_verified"] and row["actual_pj"] is None:
                     self.assertEqual(row["forecast_pj"], row["normal_pj"])
-                if row["actual_pj"] is None and row["cold20_pj"] is not None:
-                    self.assertGreaterEqual(row["cold20_pj"], row["cold10_pj"])
-                    self.assertGreaterEqual(row["cold10_pj"], row["normal_pj"])
+                if code in core and row["actual_pj"] is None and row["severe20_pj"] is not None:
+                    self.assertGreaterEqual(row["severe20_pj"], row["severe10_pj"])
+                    self.assertGreaterEqual(row["severe10_pj"], row["normal_pj"])
+            if not region["power"]:
+                continue
             for row in region["power"]["months"]:
                 self.assertTrue(0 <= row["coal_share"] <= 1)
                 self.assertAlmostEqual(row["coal_input_pj"] * region["power"]["efficiency"],
                                        row["electricity_pj"] * row["coal_share"])
-            for fuel in region["annual"].values():
+            for fuel in filter(None, region["annual"].values()):
                 self.assertEqual(fuel["actual"][0]["period"], "1990")
                 self.assertGreater(fuel["outlook"]["years_ahead"], 0)
 
@@ -240,7 +290,7 @@ if __name__ == "__main__":
 class OfficialAndLngTest(unittest.TestCase):
     def gas(self):
         return {"months": [{"period": "2027-01", "actual_pj": None, "forecast_pj": 100.0, "normal_pj": 100.0,
-                            "seasonal_pj": 90.0, "cold10_pj": 120.0, "cold20_pj": 125.0, "noaa_pj": 95.0,
+                            "seasonal_pj": 90.0, "severe10_pj": 120.0, "severe20_pj": 125.0, "noaa_pj": 95.0,
                             "lng_import_pj": 50.0, "lng_export_pj": 0.0}]}
 
     def test_lng_need_follows_demand_gap_from_usual(self):
@@ -248,7 +298,7 @@ class OfficialAndLngTest(unittest.TestCase):
         self.assertTrue(lng_need(gas))
         need = gas["months"][0]["lng_need_pj"]
         self.assertAlmostEqual(need["normal"], 60.0)
-        self.assertAlmostEqual(need["cold20"], 85.0)
+        self.assertAlmostEqual(need["severe20"], 85.0)
 
     def test_exporter_gets_no_lng_need(self):
         gas = self.gas()
@@ -265,7 +315,7 @@ class OfficialAndLngTest(unittest.TestCase):
         row = gas["months"][0]
         official = 4.0 * 31 * GAS_PJ_PER_BCF
         self.assertAlmostEqual(row["forecast_pj"], official)
-        self.assertAlmostEqual(row["cold10_pj"], official + 20.0)
+        self.assertAlmostEqual(row["severe10_pj"], official + 20.0)
         self.assertEqual(row["model_pj"], 100.0)
         self.assertEqual(power["coal_demand"]["basis"], "official")
         self.assertAlmostEqual(power["months"][0]["coal_demand_mt"], 9.0718474)

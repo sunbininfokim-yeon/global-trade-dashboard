@@ -157,9 +157,9 @@ jobs:
         if: env.MONTHLY == 'true'
         continue-on-error: true
         run: python "$SCRIPTS/fuel_burn.py" --cache "$RUNNER_TEMP/energy-demand/burn"
-      - name: Winter coal and LNG balance
+      - name: Three-month coal and LNG balance
         id: balance
-        # Needs every November issue global_outlook writes; the script also refuses a gap.
+        # Needs every monthly NMME issue global_outlook writes from 2019-01; the script refuses a gap.
         if: env.MONTHLY == 'true' && steps.global.outcome == 'success'
         continue-on-error: true
         run: python "$SCRIPTS/balance_outlook.py" --cache "$RUNNER_TEMP/energy-demand/balance" --weather-cache "$RUNNER_TEMP/energy-demand/global/markets"

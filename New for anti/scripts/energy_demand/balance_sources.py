@@ -20,6 +20,16 @@ REGIONS = {
     "USA": ("미국", "US", "US", MARKETS["USA"][2]),
     "EU27": ("유럽연합 27개국", None, None,
              [(52.5, 13.4), (48.9, 2.4), (41.9, 12.5), (40.4, -3.7), (52.1, 5.1)]),
+    # South and Southeast Asia: coal-heavy power systems and LNG importers. EIA (FIPS) and
+    # JODI codes; cities weighted to where demand is, not by area.
+    "IND": ("인도", "IN", "IN", MARKETS["IND"][2]),
+    "IDN": ("인도네시아", "ID", "ID", MARKETS["IDN"][2]),
+    "THA": ("태국", "TH", "TH", [(13.75, 100.5), (18.8, 98.98), (7.0, 100.47)]),
+    "PHL": ("필리핀", "RP", "PH", [(14.6, 121.0), (10.3, 123.9), (7.07, 125.6)]),
+    "VNM": ("베트남", "VM", "VN", MARKETS["VNM"][2]),
+    "MYS": ("말레이시아", "MY", "MY", [(3.14, 101.69), (5.4, 100.3), (1.55, 110.35)]),
+    "BGD": ("방글라데시", "BG", "BD", [(23.8, 90.4), (22.36, 91.8), (22.8, 89.55)]),
+    "PAK": ("파키스탄", "PK", "PK", [(24.86, 67.0), (31.55, 74.35), (33.7, 73.05)]),
 }
 EU_PARTNERS = frozenset("AT BE BG HR CY CZ DK EE FI FR DE EL HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE".split())
 EU_SIGNAL_MARKETS = ("DEU", "FRA", "ITA", "ESP", "NLD")
