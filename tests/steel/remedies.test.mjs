@@ -1,0 +1,67 @@
+// Federal Register title parsing for the steel 세계 통상규제 표 (offline).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { parseTitle, buildCases, productKey, countryName, queryURL } from '../../scripts/steel_remedies/build.mjs';
+
+const n = (document_number, publication_date, title) => ({ document_number, publication_date, title });
+
+test('titles split into product, countries, duty and stage', () => {
+    const p = parseTitle('Certain Hot-Rolled Steel Flat Products From the Republic of Korea: Final Results of Antidumping Duty Administrative Review; 2023-2024');
+    assert.equal(p.key, 'steel_hrc');
+    assert.deepEqual(p.countries, ['South Korea']);
+    assert.equal(p.duty, 'AD');
+    assert.equal(p.stage.id, 'review_final');
+    const m = parseTitle('Circular Welded Carbon-Quality Steel Pipe From the People\'s Republic of China, India, and the Socialist Republic of Vietnam: Initiation of Less-Than-Fair-Value Investigations');
+    assert.equal(m.key, 'steel_pipe');
+    assert.deepEqual(m.countries, ['China', 'India', 'Vietnam']);
+    assert.equal(m.stage.id, 'investigation_initiation');
+    const c = parseTitle('Certain Corrosion-Resistant Steel Products From Taiwan: Preliminary Results of Countervailing Duty Administrative Review; 2024');
+    assert.equal(c.key, 'steel_coated');
+    assert.equal(c.duty, 'CVD');
+    assert.equal(c.stage.id, 'review_preliminary');
+});
+
+test('omnibus and non-steel notices are skipped', () => {
+    assert.equal(parseTitle('Initiation of Antidumping and Countervailing Duty Administrative Reviews'), null);
+    assert.equal(parseTitle('Antidumping or Countervailing Duty Order, Finding, or Suspended Investigation; Opportunity To Request Administrative Review'), null);
+    assert.equal(parseTitle('Certain Softwood Lumber Products From Canada: Final Results of Antidumping Duty Administrative Review'), null);
+    assert.equal(parseTitle('Steel Industry Trade Mission to Mexico'), null);
+});
+
+test('product keys: pipe before stainless, plate, long, generic steel', () => {
+    assert.equal(productKey('Welded Stainless Pressure Pipe'), 'steel_pipe');
+    assert.equal(productKey('Stainless Steel Sheet and Strip'), 'steel_stainless');
+    assert.equal(productKey('Certain Cut-To-Length Carbon-Quality Steel Plate'), 'steel_plate');
+    assert.equal(productKey('Steel Concrete Reinforcing Bar'), 'steel_long');
+    assert.equal(productKey('Carbon and Alloy Steel Wire Rod'), 'steel_long');
+    assert.equal(productKey('Oil Country Tubular Goods'), 'steel_pipe');
+    assert.equal(productKey('Certain Steel Nails'), 'steel');
+    assert.equal(countryName('the Republic of Türkiye'), 'Turkey');
+});
+
+test('cases keep the newest notice first and mark revoked orders', () => {
+    const cases = buildCases([
+        n('2025-01234', '2025-03-01', 'Steel Concrete Reinforcing Bar From Mexico: Final Results of Antidumping Duty Administrative Review; 2022-2023'),
+        n('2026-05678', '2026-06-01', 'Steel Concrete Reinforcing Bar From Mexico: Revocation of Antidumping Duty Order'),
+        n('2026-09999', '2026-09-01', 'Certain Cold-Rolled Steel Flat Products From Brazil and the Republic of Korea: Continuation of Antidumping and Countervailing Duty Orders'),
+        n('bad', '2026-09-01', 'Certain Cold-Rolled Steel Flat Products From Japan: Continuation of Antidumping Duty Order'),
+    ]);
+    const mx = cases.find((c) => c.country === 'Mexico');
+    assert.equal(mx.latest.stage, 'revocation');
+    assert.equal(mx.in_force, false);
+    assert.equal(mx.notice_count, 2);
+    const kr = cases.find((c) => c.country === 'South Korea');
+    assert.equal(kr.duty, 'AD/CVD');
+    assert.equal(kr.key, 'steel_crc');
+    assert.equal(kr.latest.url, 'https://www.federalregister.gov/d/2026-09999');
+    assert.ok(!cases.some((c) => c.country === 'Japan'), 'invalid document number is dropped');
+    assert.equal(cases[0].latest.date, '2026-09-01');
+});
+
+test('query asks ITA notices only, newest first', () => {
+    const u = new URL(queryURL('steel', '2024-01-01', 2));
+    assert.equal(u.searchParams.get('conditions[agencies][]'), 'international-trade-administration');
+    assert.equal(u.searchParams.get('conditions[type][]'), 'NOTICE');
+    assert.equal(u.searchParams.get('page'), '2');
+    assert.equal(u.searchParams.get('order'), 'newest');
+});
