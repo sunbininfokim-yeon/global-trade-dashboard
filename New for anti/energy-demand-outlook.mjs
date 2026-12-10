@@ -597,7 +597,7 @@ function init() {
             const hasBalance = balance?.schema_version === 'energy_balance_outlook_v1';
             const hasPower = power?.schema_version === 'thermal_power_outlook_v1';
             const balanceRenderer = hasBalance || hasPower
-                ? await import('./energy-balance-outlook.mjs?v=6').catch(() => null) : null;
+                ? await import('./energy-balance-outlook.mjs?v=10').catch(() => null) : null;
             if (hasGlobal || hasHeat || balanceRenderer) {
                 const today = koreanDay();
                 const header = el('div', null, 'eo-head');
@@ -656,7 +656,7 @@ function init() {
                     inventories.then(updateSupply).catch(() => {});
                 }
                 if (balanceRenderer && hasBalance) {
-                    const balancePane = addView('balance', '겨울 수급', balance.as_of);
+                    const balancePane = addView('balance', '3개월 수급', balance.as_of);
                     const updateInventories = balanceRenderer.mountBalance(balancePane, balance);
                     inventories.then(updateInventories).catch(() => {});
                 }

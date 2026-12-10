@@ -26,9 +26,9 @@ Conc_topN = Σ(시총 TopN) / KOSPI 전체시총 ×100. constituent 표는 Top30
 
 | actor | net_krw | scope | quality |
 |-------|--------:|-------|---------|
-| foreign | -773469714800 | covered_underlyings_spot | estimated |
-| retail | 493292681200 | covered_underlyings_spot | estimated |
-| institution | -604241057800 | covered_underlyings_spot | estimated |
+| foreign | -457709626600 | covered_underlyings_spot | estimated |
+| retail | -480736324600 | covered_underlyings_spot | estimated |
+| institution | 109142451800 | covered_underlyings_spot | estimated |
 
 ## 3. Leveraged ETF AUM (paper: leverage reset)
 
@@ -48,8 +48,8 @@ Conc_topN = Σ(시총 TopN) / KOSPI 전체시총 ×100. constituent 표는 Top30
 
 | ticker | day_R | wag_the_dog | long_aum% | inv_aum% | inv_tv% | retail_net | foreign_net | realized IR% |
 |--------|------:|:-----------:|----------:|---------:|--------:|-----------:|------------:|-------------:|
-| 000660 | -0.0323 | mid | 93.1 | 6.9 | 45.9 | 76116886000 | -648024662000 | 4.894 |
-| 005930 | -0.0246 | low | 98.3 | 1.7 | 5.3 | 417175795200 | -125445052800 | 2.4275 |
+| 000660 | -0.0323 | mid | 93.1 | 6.9 | 45.9 | -429431035000 | -504564721000 | 4.894 |
+| 005930 | -0.0246 | low | 98.3 | 1.7 | 5.3 | -51305289600 | 46855094400 | 2.4275 |
 
 해석 힌트: `wag_the_dog=high`면 LETF 거래가 현물을 잠식. 인버스 거래비중(`inv_tv%`)이 AUM 비중보다 크면 하락일에 리밸런싱 압력이 비대칭.
 
@@ -93,9 +93,9 @@ venue 분리: KR cash 회전율 식에 HK/US/crypto 합산 금지. 다만 Distor
 
 | HK product | underlying | L | AUM USD | TV USD | impact |
 |------------|------------|--:|--------:|-------:|--------|
-| 7709.HK CSOP SK Hynix Daily Max (2x) | 000660 | None | None | 296579333.5156375 | indirect_swap |
-| 7747.HK CSOP Samsung Electronics Daily Max (2x) | 005930 | None | None | 22762250.960323073 | indirect_swap |
-| 7347.HK CSOP Samsung Electronics Daily Max (-2x) | 005930 | None | None | 11673144.139328357 | indirect_swap |
+| 7709.HK CSOP SK Hynix Daily Max (2x) | 000660 | None | None | 179354052.05620086 | indirect_swap |
+| 7747.HK CSOP Samsung Electronics Daily Max (2x) | 005930 | None | None | 18804205.684535 | indirect_swap |
+| 7347.HK CSOP Samsung Electronics Daily Max (-2x) | 005930 | None | None | 3466056.433562399 | indirect_swap |
 
 | Crypto product | underlying | OI USD | 24h vol USD | funding | impact |
 |---------------|------------|-------:|------------:|--------:|--------|
@@ -140,9 +140,9 @@ venue 분리: KR cash 회전율 식에 HK/US/crypto 합산 금지. 다만 Distor
 
 | actor | net_krw | date | quality |
 |-------|--------:|------|---------|
-| foreign | -476100000000.0 | 26.12.10 | observed |
-| retail | -645000000000.0 | 26.12.10 | observed |
-| institution | 166800000000.0 | 26.12.10 | observed |
+| foreign | -542900000000.0 | 26.12.10 | observed |
+| retail | -568200000000.0 | 26.12.10 | observed |
+| institution | 157500000000.0 | 26.12.10 | observed |
 
 ## 9. Levered ETF TV by category
 
@@ -150,10 +150,10 @@ venue 분리: KR cash 회전율 식에 HK/US/crypto 합산 금지. 다만 Distor
 
 | category | n | TV 조 | % of lev TV | % of KOSPI TV |
 |----------|--:|------:|------------:|--------------:|
-| index | 53 | 4.271 | 80.27 | 35.135 |
-| overseas | 25 | 0.008 | 0.15 | 0.067 |
-| sector | 8 | 0.623 | 11.71 | 5.125 |
-| single_stock | 16 | 0.418 | 7.86 | 3.442 |
+| index | 53 | 4.271 | 80.27 | 20.68 |
+| overseas | 25 | 0.008 | 0.15 | 0.039 |
+| sector | 8 | 0.623 | 11.71 | 3.017 |
+| single_stock | 16 | 0.418 | 7.86 | 2.026 |
 
 ## 10. Short interest
 

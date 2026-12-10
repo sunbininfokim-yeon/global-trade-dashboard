@@ -80,7 +80,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
     <!-- Custom Styles -->
-    <link rel="stylesheet" href="style.css?v=ecb-people-5-pecr4-fh2-tw-gov10-xm1-pol1-cpi1-e120-ind2">
+    <link rel="stylesheet" href="style.css?v=ecb-people-5-pecr4-fh2-tw-gov10-xm1-pol1-cpi1-e120-st1-ship2-ind2">
     <link rel="stylesheet" href="export-controls.css?v=4">
     <link rel="stylesheet" href="energy-outlook.css?v=1">
     <link rel="stylesheet" href="shipping-carbon.css?v=1">
@@ -143,20 +143,38 @@
                                     <a href="#" data-target="lithium">리튬</a>
                                     <a href="#" data-target="graphite">흑연</a>
                                     <a href="#" data-target="rare_earths">희토류</a>
-
-                                    <span class="dd-sub">철강 원료</span>
-                                    <a href="#" data-target="iron_ore">철광석</a>
-                                    <a href="#" data-target="manganese">망간광·정광</a>
-                                    <a href="#" data-target="chromium">크롬</a>
                                 </div>
                             </div>
+                        </div>
+
+                        <!-- 철강 (2026-12-10, 철강 전문 상사용). 제품 9종과 원료를 한 열에
+                             묶었다. 철광석·망간·크롬은 금속·광물 둘째 열의 「철강 원료」에서
+                             옮겨 왔다 -- 같은 화면 그대로, 메뉴 위치만 바뀐다.
+                             「종합」은 HS 72류 전체이고 수요·시황 보고서를 모으는 자리다. -->
+                        <div class="dd-col dd-col-steel">
+                            <span class="dd-head">철강</span>
+                            <a href="#" data-target="steel">철강 종합 (수요·시황)</a>
+                            <span class="dd-sub">제품</span>
+                            <a href="#" data-target="steel_hrc">열연강판 (코일)</a>
+                            <a href="#" data-target="steel_crc">냉연강판</a>
+                            <a href="#" data-target="steel_coated">도금·컬러강판</a>
+                            <a href="#" data-target="steel_plate">후판</a>
+                            <a href="#" data-target="steel_long">철근·선재</a>
+                            <a href="#" data-target="steel_pipe">강관</a>
+                            <a href="#" data-target="steel_stainless">스테인리스 판재</a>
+                            <span class="dd-sub">반제품·원료</span>
+                            <a href="#" data-target="steel_semi">슬래브·빌릿</a>
+                            <a href="#" data-target="steel_scrap">철스크랩 (고철)</a>
+                            <a href="#" data-target="iron_ore">철광석</a>
+                            <a href="#" data-target="manganese">망간광·정광</a>
+                            <a href="#" data-target="chromium">크롬</a>
                         </div>
 
                         <!-- 14개 품목까지 늘어 금속·광물보다도 길어졌다 (2026-11-26).
                              같은 4열 배치 트릭(제목 하나를 공유하는 두 개의 얇은
                              하위 열)으로 쪼갠다. 곡물·유지작물 쪽에 비료(요소·칼륨)를
                              같은 열에 묶은 건 화학적으로 연관됐다는 뜻이 아니라
-                             금속·광물 둘째 열(배터리·전략광물 + 철강 원료)과 같은
+                             금속·광물 둘째 열(배터리·전략광물)과 같은
                              자리 채우기 묶음 -- 소프트상품(설탕·커피·면화·오렌지·
                              팜유·고무) 쪽과 개수를 맞춘 것뿐이다. -->
                         <div class="dd-col-group">
@@ -209,13 +227,20 @@
                 </div>
                 <div class="menu-item" data-nav-default="shipping_fleet">
                     <span class="menu-parent" role="button" tabindex="0" aria-label="해운 화면 열기">해운</span>
-                    <div class="dropdown">
+                    <!-- 2026-12-10: 6개 나열 → 질문별 4묶음(평상시 구조 / 지금 상황 /
+                         막히면 / 규제 비용). 화면 안 탭도 같은 묶음을 따른다(shipping.js VIEW_GROUPS). -->
+                    <div class="dropdown dropdown-grouped">
+                        <span class="dd-head">선대·항로</span>
                         <a href="#" data-target="shipping_fleet">글로벌 선대</a>
                         <a href="#" data-target="shipping_routes">항로 운항 선복량</a>
-                        <a href="#" data-target="shipping_chokepoints">초크포인트 모니터</a>
                         <a href="#" data-target="shipping_arctic">북극항로</a>
-                        <a href="#" data-target="shipping_carbon">탄소금융</a>
+                        <span class="dd-head">초크포인트</span>
+                        <a href="#" data-target="shipping_chokepoints">초크포인트 모니터</a>
+                        <a href="#" data-target="shipping_simulator">봉쇄 시뮬레이터</a>
+                        <span class="dd-head">탈탄소 규제 비용</span>
+                        <a href="#" data-target="shipping_carbon">EU ETS 탄소금융</a>
                         <a href="#" data-target="shipping_fueleu">FuelEU 풀링</a>
+                        <a href="#" data-target="shipping_netzero">CII·Net Zero</a>
                     </div>
                 </div>
                 <div class="menu-item" data-nav-default="politics">
@@ -480,11 +505,11 @@
     </div>
 
     <!-- Data and App Logic -->
-    <script src="data.js?v=30"></script>
+    <script src="data.js?v=31"></script>
     <script src="shipping-carbon.js?v=1"></script>
     <script src="shipping-fueleu.js?v=3"></script>
     <script src="shipping-arctic.js?v=2"></script>
-    <script src="shipping.js?v=29"></script>
+    <script src="shipping.js?v=30"></script>
     <!-- Signup/login. Loaded before every feature module so Auth.currentUser()
          and window.auth-container are ready by the time app.js's other
          renderers run. -->
@@ -508,7 +533,7 @@
          _worker.js), so these query strings are what actually pins the group
          to one build. -->
     <script src="macro.js?v=52"></script>
-    <script src="market-microstructure.js?v=xm-simple-1"></script>
+    <script src="market-microstructure.js?v=uskr-dir-1"></script>
     <script src="portfolio.js?v=4"></script>
     <script src="calculator.js?v=29"></script>
     <script src="calculator-pecr.js?v=20"></script>
@@ -524,14 +549,15 @@
     <script src="export-controls.js?v=12"></script>
     <script src="yield-analysis.js?v=2"></script>
     <script src="app.js?v=171"></script>
-    <script src="gas-storage.js?v=9"></script>
+    <script src="gas-storage.js?v=13"></script>
     <script src="coal-prices.js?v=10"></script>
+    <script src="steel.js?v=1"></script>
     <script src="biomass-pks.js?v=3"></script>
     <script src="grain-balance.js?v=13"></script>
     <script src="oil-balance.js?v=4"></script>
     <script src="fertilizer.js?v=4"></script>
     <script src="rice-detail.js?v=5"></script>
-    <script src="trade.js?v=agg-608-ob1"></script>
+    <script src="trade.js?v=agg-608-ob1-st1"></script>
     <script src="trade-monthly.js?v=12"></script>
     <script type="module" src="js/elections/index.js?v=49"></script>
 </body>

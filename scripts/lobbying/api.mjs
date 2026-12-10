@@ -1,4 +1,5 @@
 import { cases } from './cases.mjs';
+import { THEMES, DIMENSIONS, truncate } from './cards.mjs';
 
 const SELECT = 'record_id,source,kind,source_url,source_date,registrant_name,client_name,title,country_raw,country_codes,related_countries,topics,text_state,updated_at';
 const TOPICS = new Set(['supply_chain','mining','agriculture','semiconductors','data_centers','steel']);
@@ -46,6 +47,49 @@ export async function handleLobbying(request, env, read, rpc, embedQuery) {
       if (semantic && !embedQuery) return json({error: '의미 검색 연결을 확인해 주세요.'}, 503);
       const embedding = semantic ? await embedQuery(env, filters.q) : null;
       return json(await rpc(env, 'lobby_explore', {p_filters: filters, p_embedding: embedding}));
+    }
+    if (path === 'cards') {
+      // LDA+FARA activity cards (lobby_card_search). Separate from US policy and
+      // Indonesia search; bills connect only through confirmed explicit links.
+      const filters = {};
+      if (q.has('source')) {
+        if (!['fara', 'lda'].includes(q.get('source'))) return json({error: 'Invalid source'}, 400);
+        filters.source = q.get('source');
+      }
+      if (q.has('theme')) {
+        if (!Object.hasOwn(THEMES, q.get('theme'))) return json({error: 'Invalid theme'}, 400);
+        filters.theme = q.get('theme');
+      }
+      if (q.has('country')) {
+        if (!/^[A-Z]{2}$/.test(q.get('country'))) return json({error: 'Invalid country'}, 400);
+        filters.country = q.get('country');
+      }
+      if (q.has('target')) {
+        const target = q.get('target').trim();
+        if (!target || target.length > 200) return json({error: 'Invalid target'}, 400);
+        filters.target = target;
+      }
+      for (const name of ['year_from', 'year_to']) {
+        if (!q.has(name)) continue;
+        const year = Number(q.get(name));
+        if (!Number.isInteger(year) || year < 2000 || year > 2100) return json({error: 'Invalid ' + name}, 400);
+        filters[name] = year;
+      }
+      if (q.has('policy_id') || q.has('policy_type')) {
+        if (!TYPES.has(q.get('policy_type')) || !identity(q.get('policy_id'))) return json({error: 'Invalid policy identity'}, 400);
+        filters.policy_type = q.get('policy_type');
+        filters.policy_id = q.get('policy_id');
+      }
+      const text = (q.get('q') || '').trim();
+      if (text.length > 300) return json({error: '검색어는 300자 이내로 입력해 주세요.'}, 400);
+      const semantic = q.get('mode') === 'semantic' && Boolean(text);
+      if (text && !semantic) filters.q = text;
+      filters.limit = Math.max(1, bounded(q.get('limit'), 25, 50));
+      filters.offset = bounded(q.get('offset'), 0, 100000);
+      if (semantic && !embedQuery) return json({error: '의미 검색 연결을 확인해 주세요.'}, 503);
+      // The query vector is 1536-dim; its MRL prefix matches the stored 768-dim card vectors.
+      const embedding = semantic ? JSON.stringify(truncate(await embedQuery(env, text), DIMENSIONS)) : null;
+      return json(await rpc(env, 'lobby_card_search', {p_filters: filters, p_embedding: embedding}));
     }
     if (path === 'cases') return json({items:cases});
     if (path.startsWith('cases/')) {

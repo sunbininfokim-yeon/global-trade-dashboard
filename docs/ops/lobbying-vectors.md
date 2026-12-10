@@ -1,0 +1,141 @@
+# LDA·FARA 통합 활동 카드와 벡터
+
+목표: "반도체·광물·에너지·데이터센터·자동차·특정 기업(쿠팡 등)에 대해 어느 기업·국가가
+어디(의회·부처)에 로비하는가"를 LDA와 FARA를 한 번에 검색한다.
+
+## 역할
+
+| 부분 | 담당 | 위치 |
+|---|---|---|
+| 카드 변환·임베딩 계산 | Claude | `scripts/lobbying/cards.mjs`, `embed_cards.mjs`, `.github/workflows/lobbying_vectors.yml` |
+| Supabase 카드·벡터 테이블·함수 | Claude (2026-12-10 사용자 지시로 적용) | `supabase/migrations/20261210120301_lobbying_activity_cards.sql` |
+| 기존 수집 실패(텍스트 대기열·claim)·원문 축소 | **Codex** | 아래 Codex 프롬프트 |
+| 검색 API·화면 | Claude | `scripts/lobbying/api.mjs`, `New for anti/policy-lobbying/` |
+
+계산은 GitHub Actions(`AI_STUDIO_API_KEY`)에서 하고, 결과는 Supabase에만 저장한다.
+Cloudflare에는 새 저장소(Vectorize·R2)를 쓰지 않는다. 워커는 검색어만 그때그때 768차원으로 임베딩한다.
+
+## 카드 한 장 = LDA 이슈 블록 1개 또는 FARA 활동 1개
+
+| 필드 | LDA | FARA |
+|---|---|---|
+| `actor_name`, `actor_kind`, `actor_country` | 의뢰인 (`client`) | 외국 의뢰인 (Gemini 추출, 인용문 검증) |
+| `foreign_entities`, `countries` | 외국 지분 기업과 국가 (`foreign_entities`) | 의뢰인 국가 |
+| `intermediary` | 로비회사 (registrant) | 등록기관 |
+| `targets`, `target_branches` | 이슈 블록의 정부기관 (2021-02-14 이전은 비움) | 접촉 대상 |
+| `issue_code` | LDA 일반 이슈 코드 | – |
+| `abstract` | 설명문 600자 | 쟁점 + 인용문 600자 |
+| `summary_ko` | – | 기계 요약 |
+| `themes`, `theme_signals` | 키워드·이슈 코드로 붙인 주제와 그 근거 | 키워드 |
+| `text_hash` | 임베딩 입력 해시 — 같은 문장은 벡터 1개를 공유 | 〃 |
+| `source_url` | lda.gov 원문 | efile.fara.gov PDF |
+
+벡터에는 **무엇을(설명문)**만 넣는다. 누가·어디에는 필터 컬럼이다.
+실측(2026-12-10, LDA 40,191블록): 설명문 기준 고유 30,390개, 의뢰인·기관까지 넣으면 39,647개로 거의 안 줄었다.
+
+## 분리 원칙
+
+- 미국 정책 검색(`policy_search_*`, 발의·기존 법안·행정명령·규정)과 인도네시아 테이블과 **섞지 않는다**.
+  로비 카드는 `lobby_cards`·`lobby_text_vectors`·`lobby_card_search` 만 쓰고, 다른 테이블에 트리거를 걸지 않는다.
+- 법안과의 연결은 지금은 **명시적 ID 링크**(`lobby_policy_links`, confirmed)만: 카드마다 `policy_links` 로 붙고,
+  `policy_type`+`policy_id` 필터로 "이 법안을 언급한 로비"를 찾는다.
+- 나중의 의미 연결(로비 내용 ↔ 법안 요약)은 같은 모델이므로 가능하다: 법안 1536 벡터의 앞 768을 잘라 정규화하면
+  같은 공간이 된다. 그때도 결과는 별도 "후보" 테이블에 두고 확정 링크와 구분한다.
+
+## 실측 결과 (2026-12-10 Actions)
+
+- `measure`: 카드 41,455 (LDA 41,418 · FARA 37), 2026년분 고유 문장 31,433, 768 halfvec 예상 heap 50MB + HNSW 55MB
+- `sample` (400문장, 한국어 주제 질의, 3072 대비 상위10 겹침): 1536 0.9–1.0 · **768 0.9–1.0** · 256 0.6–0.9
+  → 768 확정. 키워드 주제 일치율 768은 5개 주제 모두 1.0.
+
+## 용량 기준
+
+- 모델 `gemini-embedding-001`, **768차원, halfvec** (벡터당 약 1.5KB; 현 미국 정책은 1536 float32 = 6KB)
+- **수집 범위 (2026-12-10 사용자 확정)**: LDA는 신고 연도 2021부터 (이슈별 기관 정보가 2021-02-14부터 있음).
+  1999년까지 받으면 원본만 연 0.35GB × 27년이라 받지 않는다. FARA 메타데이터는 전체, PDF 본문은 저장하지 않는다(요약+링크).
+- 벡터: **최근 2년 전체 + 그 이전은 주제 라벨 또는 외국(비 US) 연결이 있는 카드만** (`wantsVector`).
+  나머지 카드는 주제·국가·기관·이름 필터로 검색된다.
+- 실측 단가: 카드 1.7KB/장, 벡터(+HNSW) 4.1KB/개. LDA 1년 ≈ 신고 8.4만 건 → 카드 약 15만 장.
+
+## DB 서버 메모리 (2026-12-10 확인)
+
+- 컴퓨트 Micro: shared_buffers 224MB. 미국 정책 HNSW(684MB)가 캐시를 차지해 로비 의미 검색이
+  캐시가 비면 3~4초, 차 있으면 0.1초. 필터 검색은 0.06초.
+- 대응: 미국 정책 벡터를 768 halfvec으로 축소(재계산 없음, 1.68GB→약 0.45GB) 또는 컴퓨트 상향(비용, 사용자 결정).
+- 참고: 대시보드의 "Storage Size 18GB/100GB"는 Postgres가 아니라 Storage 버킷이고 대부분 `idn-collector-state`(22GB, 1,486개).
+- `sample` 모드가 같은 표본을 3072/1536/768/256으로 잘라 상위 10개 겹침을 보고한다. 768 품질은 이 결과로 확정한다.
+
+## Supabase 계약 (적용됨: 20261210120301)
+
+`embed_cards.mjs --mode write` 가 부르는 함수. 모두 service_role 전용, 8초 statement timeout 안에서 끝나야 한다.
+
+```sql
+-- 카드: card_id 기준 upsert. 행 = cards.mjs 출력에서 embed_text 를 뺀 JSON.
+create table public.lobby_cards (
+  card_id text primary key,
+  version text not null,
+  source text not null check (source in ('lda','fara')),
+  record_id text not null references public.lobby_records(record_id) on delete cascade,
+  source_url text not null,
+  occurred_on date,
+  filing_year int,
+  actor_name text, actor_kind text, actor_country text,
+  foreign_entities jsonb not null default '[]',
+  countries text[] not null default '{}',
+  intermediary text,
+  targets text[] not null default '{}',
+  target_branches text[] not null default '{}',
+  issue_code text,
+  abstract text not null default '',
+  summary_ko text,
+  review_status text not null,
+  themes text[] not null default '{}',
+  theme_signals jsonb not null default '{}',
+  text_hash text,
+  updated_at timestamptz not null default now()
+);
+-- 필요한 인덱스(예시): themes·countries GIN, (source, occurred_on desc), text_hash,
+-- actor_name/intermediary 이름 검색(trgm 또는 tsvector), targets GIN.
+
+-- 벡터: 문장 해시당 1개.
+create table public.lobby_text_vectors (
+  text_hash text not null,
+  model text not null,
+  dims int not null check (dims = 768),
+  embedding extensions.halfvec(768) not null,
+  created_at timestamptz not null default now(),
+  primary key (text_hash, model, dims)
+);
+-- HNSW: using hnsw (embedding extensions.halfvec_cosine_ops)
+
+lobby_upsert_cards(p_rows jsonb) returns integer                  -- 최대 500행
+lobby_card_vectors_missing(p_hashes text[], p_model text, p_dims int) returns text[]
+lobby_upsert_card_vectors(p_rows jsonb) returns integer           -- [{text_hash, model, dims, embedding: number[768]}]
+```
+
+검색 함수(이후 API에서 사용): 필터(주제·국가·이름·기관·연도·출처) + 선택적 쿼리 벡터 →
+카드 목록(유사도순 또는 날짜순). 벡터가 없는 오래된 카드는 필터·키워드로만 걸린다.
+
+같은 차원 기준을 미국 정책(`policy_search_passages`, 현재 1536 float32 · 1.68GB)에 적용하는 것도 권한다:
+저장된 벡터 앞 768개를 잘라 정규화해 halfvec 으로 바꾸면 재계산이 필요 없다(MRL). 전환 전 상위 10개 겹침을 비교할 것.
+
+## 실행 순서
+
+1. 이 PR 병합 → Actions › *Lobbying activity cards and vectors* › `measure` (Gemini·쓰기 없음)
+2. `sample` 로 768 품질 확인
+3. Codex 마이그레이션 적용 → `write`
+4. 이후 정기 실행·증분 커서(현재는 매 실행 전체 카드를 읽음)와 검색 API·화면
+
+## Codex 시작 프롬프트 (사용자가 Codex에 붙여 넣기)
+
+```
+LOBBYING-VECTORS 후속 Supabase 정리를 맡아 줘. 카드·벡터 스키마(20261210120301)는 Claude가 이미 적용했다 — 건드리지 말 것.
+1. 최신 main에서 codex/lobbying-db-cleanup-<날짜> 브랜치를 만든다. 모든 RPC는 authenticator 8초 statement_timeout 안 — EXPLAIN ANALYZE 로 확인.
+2. 기존 실패 두 건을 고친다 (2026-12-09 실측):
+   - collect(text): 텍스트 대기열 조회 10초. 정렬(last_text_attempt asc nulls first, source_date desc nulls last)에 맞는 부분 인덱스 필요.
+   - structure(fara/lda): lobby_claim_structure 가 lobby_records 순차 스캔(2.5초+). 재개 작업 우선 → 새 문서는 부분 인덱스로 고르는 두 단계로.
+3. 원문 대신 요약+링크 원칙: lobby_records.raw_payload·pages·body_text, lobby_record_versions 전체 사본 축소 계획을 제안(삭제는 사용자 확인 후).
+4. 미국 정책 policy_search_passages(1536 float32, 1.68GB)를 768 halfvec 으로 줄이는 안은 상위10 겹침 비교 결과와 함께 제안만 한다.
+5. 운영 DB 적용·병합은 사용자 확인 후. 끝나면 ./tools/ops/handoff.sh codex "요약".
+Claude 담당(건드리지 말 것): scripts/lobbying/cards.mjs, embed_cards.mjs, .github/workflows/**, Worker, UI.
+```

@@ -79,6 +79,7 @@ def service_detour_comparison(
             "required_dwt_with_detour": round(baseline_dwt + exposure_adjusted_dwt, 6) if exposure_adjusted_dwt is not None else None,
             "additional_required_dwt": round(exposure_adjusted_dwt, 6) if exposure_adjusted_dwt is not None else None,
             "additional_required_dwt_pct": round(increase * 100, 4) if increase is not None and baseline_dwt > 0 else None,
+            "weekly_service_loop": row.get("weekly_service_loop") if available else None,
             "warning_ko": warning,
         }
         if not available and gate == "hormuz":
@@ -99,7 +100,8 @@ def service_detour_comparison(
         "warning_ko": (
             "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. "
             "DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. "
-            "서로 다른 대안의 수치를 합하지 않습니다. 컨테이너 TEU·LNG 화물창 m³로 임의 환산하지 않습니다."
+            "서로 다른 대안의 수치를 합하지 않습니다. DWT를 컨테이너 TEU·LNG 화물창 m³로 환산하지 않습니다. "
+            "컨테이너 항로의 주간 서비스 척수·TEU는 대표 선형의 적재능력으로 따로 계산합니다."
         ),
     }
 

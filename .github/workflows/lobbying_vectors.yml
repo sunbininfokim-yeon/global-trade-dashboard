@@ -1,0 +1,72 @@
+name: Lobbying activity cards and vectors
+
+# LDA+FARA activity cards with 768-dim halfvec embeddings computed here and
+# stored in Supabase. No schedule yet: `write` needs the Supabase contract in
+# docs/ops/lobbying-vectors.md. Run `measure`, then `sample`, then `write`.
+on:
+  pull_request:
+    paths:
+      - 'scripts/lobbying/cards.mjs'
+      - 'scripts/lobbying/embed_cards.mjs'
+      - 'scripts/lobbying/tests/cards.test.mjs'
+      - '.github/workflows/lobbying_vectors.yml'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'measure = counts only (no Gemini, no writes); sample = compare dimensions on a sample (no writes); write = store cards and vectors'
+        type: choice
+        options: [measure, sample, write]
+        default: measure
+      sample_size:
+        description: 'sample mode: unique texts to embed'
+        default: '300'
+      since:
+        description: 'Vectors for all activities on/after this date (YYYY-MM-DD), older only if themed or non-US. Empty = two years ago.'
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lobbying-vectors
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test scripts/lobbying/tests/cards.test.mjs
+  run:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      GEMINI_API_KEY: ${{ inputs.mode != 'measure' && secrets.AI_STUDIO_API_KEY || '' }}
+      MODE: ${{ inputs.mode }}
+      SAMPLE: ${{ inputs.sample_size }}
+      SINCE: ${{ inputs.since }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build cards (${{ inputs.mode }})
+        run: |
+          args=(--mode "$MODE" --sample "$SAMPLE" --out "$RUNNER_TEMP/lobbying-vectors")
+          if [ -n "$SINCE" ]; then args+=(--since "$SINCE"); fi
+          node scripts/lobbying/embed_cards.mjs "${args[@]}"
+      - name: Keep report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lobbying-vectors-${{ inputs.mode }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/lobbying-vectors/
+          if-no-files-found: ignore
+          retention-days: 30

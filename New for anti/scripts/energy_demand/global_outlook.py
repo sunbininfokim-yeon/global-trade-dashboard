@@ -8,7 +8,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from build import bounds, errors, mae, predict, preferred, replay, write_atomic
-from market_sources import MARKETS, METRICS, market_actuals, market_weather
+from market_sources import MARKETS, METRICS, WEATHER_POINTS, market_actuals, market_weather
 from sources import month_index, month_name, nmme_issue
 
 
@@ -122,7 +122,9 @@ def load_weather(cache, market_cache, as_of, workers):
         stable = index < month_index(str(as_of)[:7]) - 1
         if stable and market_file.exists():
             saved = json.loads(market_file.read_text())
-            if saved and all(signal["released_at"] <= str(as_of) for data in saved.values() for signal in data.values()):
+            # A summary written before a market joined WEATHER_POINTS is rebuilt once.
+            if saved and set(WEATHER_POINTS) <= set(saved) and all(
+                    signal["released_at"] <= str(as_of) for data in saved.values() for signal in data.values()):
                 return issue, saved
         korean = json.loads(local_file.read_text()) if stable and local_file.exists() else nmme_issue(issue, as_of)
         korean = {period: row for period, row in korean.items() if row["released_at"] <= str(as_of)}

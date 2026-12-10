@@ -354,6 +354,11 @@ def build_artifact_bundle(snapshot: dict[str, Any]) -> dict[str, dict[str, Any]]
             snapshot.get("chokepoints_live", {})
         ),
         "routes": [_screen_route(route) for route in routes],
+        **{
+            key: snapshot[key]
+            for key in ("container_teu_conversion", "container_cascade")
+            if key in snapshot
+        },
         **({"hormuz_annual_outlook": snapshot["hormuz_annual_outlook"]} if "hormuz_annual_outlook" in snapshot else {}),
         "environment": _screen_environment(snapshot.get("environment", {})),
     }

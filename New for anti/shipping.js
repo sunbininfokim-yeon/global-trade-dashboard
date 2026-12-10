@@ -30,14 +30,14 @@
       title: '초크포인트 모니터',
       desc: '공식 발표 물량과 AIS 포착 추정량을 구분해 봅니다. 통로를 선택하면 물량·통항 여건·시뮬레이션을 확인할 수 있습니다.'
     },
-    shipping_scenarios: {
+    shipping_simulator: {
       eyebrow: 'SHOCK SIMULATOR',
-      title: '봉쇄 충격 시뮬레이터',
-      desc: '실효 봉쇄율과 지속일 조합별로 엔진이 사전 계산해 둔 선복량·백로그·억류 결과를 조회합니다. 브라우저에서 다시 계산하지 않습니다.'
+      title: '봉쇄 시뮬레이터',
+      desc: '해협을 고르고 봉쇄가 번지는 순서대로 봅니다. 선복 흡수·백로그 → 정기 서비스(TEU) → 다른 항로·역내 아시아로의 캐스케이딩. 모든 값은 엔진이 미리 계산했으며 브라우저에서 다시 계산하지 않습니다.'
     },
-    shipping_environment: {
+    shipping_netzero: {
       eyebrow: 'NET ZERO PATHWAY',
-      title: 'Net Zero 시나리오',
+      title: 'CII·Net Zero',
       desc: 'IMO 2050 넷제로 전략의 중간 관문인 CII 감축 일정(2026–2030)에 대응해 감속·개조가 유효 선복량을 얼마나 잠식하는지 봅니다. 2050년까지의 전체 경로가 아니라 현재 확정된 감축 계수 구간만 다룹니다.'
     },
     shipping_arctic: {
@@ -57,13 +57,14 @@
     }
   };
 
-  const VIEW_ORDER = [
-    ['shipping_fleet', '글로벌 선대'],
-    ['shipping_routes', '항로 운항 선복량'],
-    ['shipping_chokepoints', '초크포인트'],
-    ['shipping_arctic', '북극항로'],
-    ['shipping_carbon', '탄소금융'],
-    ['shipping_fueleu', 'FuelEU 풀링']
+  // Four groups by question: steady-state structure, what is happening now,
+  // what if a gate closes, what regulation costs. A group's first view is
+  // its landing page; the rest are sub-tabs.
+  const VIEW_GROUPS = [
+    { label: '선대·항로', views: [['shipping_fleet', '글로벌 선대'], ['shipping_routes', '항로 운항 선복량'], ['shipping_arctic', '북극항로']] },
+    { label: '초크포인트 모니터', views: [['shipping_chokepoints', '초크포인트 모니터']] },
+    { label: '봉쇄 시뮬레이터', views: [['shipping_simulator', '봉쇄 시뮬레이터']] },
+    { label: '탈탄소 규제 비용', views: [['shipping_carbon', 'EU ETS 탄소금융'], ['shipping_fueleu', 'FuelEU 풀링'], ['shipping_netzero', 'CII·Net Zero']] }
   ];
 
   const SHIP_TYPE_LABELS = {
@@ -125,6 +126,21 @@
     if (number >= 1e6) return `${(number / 1e6).toFixed(2)}M DWT`;
     if (number >= 1e3) return `${(number / 1e3).toFixed(0)}K DWT`;
     return `${formatNumber(number)} DWT`;
+  };
+
+  // Engine-published container_teu_conversion.dwt_per_teu, set when data loads.
+  let containerDwtPerTeu = null;
+  const formatTeuShort = teu => {
+    if (teu >= 1e6) return `${(teu / 1e6).toFixed(1)}M TEU`;
+    if (teu >= 1e3) return `${(teu / 1e3).toFixed(0)}K TEU`;
+    return `${formatNumber(teu)} TEU`;
+  };
+  // Container DWT keeps DWT as the headline and adds the fleet-ratio TEU in
+  // parentheses; every other ship type is unchanged.
+  const formatDwtWithTeu = (value, shipType) => {
+    const dwt = formatDWT(value);
+    if (shipType !== 'container' || !finite(containerDwtPerTeu) || !finite(value)) return dwt;
+    return `${dwt} (≈${formatTeuShort(Number(value) / containerDwtPerTeu)})`;
   };
 
   const formatTonnes = value => {
@@ -517,9 +533,15 @@
 
   const pageShell = (target, body, data) => {
     const meta = VIEW_META[target];
-    const tabs = VIEW_ORDER.map(([id, label]) =>
-      `<button type="button" class="shipping-tab${id === target ? ' active' : ''}" data-shipping-view="${id}">${escapeHtml(label)}</button>`
+    const activeGroup = VIEW_GROUPS.find(group => group.views.some(([id]) => id === target)) || VIEW_GROUPS[0];
+    const tabs = VIEW_GROUPS.map(group =>
+      `<button type="button" class="shipping-tab${group === activeGroup ? ' active' : ''}" data-shipping-view="${group.views[0][0]}">${escapeHtml(group.label)}</button>`
     ).join('');
+    const subtabs = activeGroup.views.length > 1
+      ? `<nav class="shipping-subtabs" aria-label="${escapeHtml(activeGroup.label)} 세부 화면">${activeGroup.views.map(([id, label]) =>
+        `<button type="button" class="shipping-subtab${id === target ? ' active' : ''}" data-shipping-view="${id}" aria-current="${id === target ? 'page' : 'false'}">${escapeHtml(label)}</button>`
+      ).join('')}</nav>`
+      : '';
     const source = asArray(data.sources)[0];
     return `
       <div class="shipping-shell">
@@ -531,10 +553,11 @@
           </div>
           <div class="shipping-hero-meta">
             <span>${target === 'shipping_arctic' ? 'NSIDC 해빙 · CHNL 운항 기록' : target === 'shipping_carbon' ? '가상 고객·가상 가격 시나리오' : target === 'shipping_fueleu' ? 'Regulation (EU) 2023/1805 · 공개 자료' : `스냅샷 ${formatDate(data.generated_at)}`}</span>
-            ${source && !['shipping_chokepoints', 'shipping_carbon', 'shipping_fueleu', 'shipping_arctic'].includes(target) ? `<a class="shipping-source-link" href="${escapeHtml(source.url)}" target="_blank" rel="noopener">UNCTAD 원문 ↗</a>` : ''}
+            ${source && !['shipping_chokepoints', 'shipping_simulator', 'shipping_carbon', 'shipping_fueleu', 'shipping_arctic'].includes(target) ?`<a class="shipping-source-link" href="${escapeHtml(source.url)}" target="_blank" rel="noopener">UNCTAD 원문 ↗</a>` : ''}
           </div>
         </header>
         <nav class="shipping-tabs" aria-label="해운 데이터 화면">${tabs}</nav>
+        ${subtabs}
         <div class="shipping-content">${body}</div>
       </div>`;
   };
@@ -627,6 +650,9 @@
       return { ...point, live, display, metricKey, metric, shortfall, remaining, officialCargo, reconstruction, bypass, annualOutlook };
     });
 
+    const ratio = payload.container_teu_conversion?.dwt_per_teu;
+    containerDwtPerTeu = finite(ratio) && ratio > 0 ? Number(ratio) : null;
+
     return {
       ...payload,
       ui: {
@@ -705,12 +731,12 @@
           ['대표 항로', `${formatNumber(routes.length)}개`],
           ['최대 선형', `${formatNumber(teuCeiling / 1000, 0)}K TEU`],
           ['선형 구분', [...new Set(sorted.map(r => r.vessel_class_ko).filter(Boolean))].join(' · ') || '—'],
-          ['배치 선복량 합', formatDWT(sorted.reduce((s, r) => s + (r.baseline?.baseline_required_dwt || 0), 0))]
+          ['배치 선복량 합', formatDwtWithTeu(sorted.reduce((s, r) => s + (r.baseline?.baseline_required_dwt || 0), 0), shipType)]
         ])
       : definitionRows([
           ['대표 항로', `${formatNumber(routes.length)}개`],
           ['선형 구분', [...new Set(sorted.map(r => r.vessel_class_ko).filter(Boolean))].join(' · ') || '—'],
-          ['배치 선복량 합', formatDWT(sorted.reduce((s, r) => s + (r.baseline?.baseline_required_dwt || 0), 0))]
+          ['배치 선복량 합', formatDwtWithTeu(sorted.reduce((s, r) => s + (r.baseline?.baseline_required_dwt || 0), 0), shipType)]
         ]);
 
     return `
@@ -727,7 +753,7 @@
             <td style="font-weight:500;color:#f1f5f9">${escapeHtml(route.name_ko || route.id)}</td>
             <td>${escapeHtml(route.vessel_class_ko || '—')}<br><small style="color:#64748b">${formatReferenceSize(route.reference_size)}</small></td>
             <td style="text-align:right">${formatTonnes(route.annual_cargo_tonnes)}</td>
-            <td style="text-align:right;font-weight:600">${formatDWT(route.baseline?.baseline_required_dwt)}</td>
+            <td style="text-align:right;font-weight:600">${formatDwtWithTeu(route.baseline?.baseline_required_dwt, route.ship_type)}</td>
           </tr>`).join('')
         ), badge(isContainer ? 'TEU 기준 선형' : '모델 추정', isContainer ? 'observed' : 'estimated'))}
         ${panel('SEGMENT PROFILE', `${label} 요약`, summary)}
@@ -745,7 +771,7 @@
         ${kpi('세계 선대 총 선복량', formatDWT(fleet.world_total_dwt), 'UNCTAD 연간 관측 DWT', { featured: true })}
         ${SEGMENTS.map(type => kpi(
           SHIP_TYPE_LABELS[type],
-          formatDWT(byType(type)?.dwt),
+          formatDwtWithTeu(byType(type)?.dwt, type),
           `세계 선대 ${formatPct(byType(type)?.share_pct, 1)} · 클릭 시 상세`,
           { key: type }
         )).join('')}
@@ -768,12 +794,11 @@
         ['선종', { label: '선복량', align: 'right' }, { label: '세계 비중', align: 'right' }, '데이터 성격'],
         rows.map(row => `<tr data-ship-type="${escapeHtml(row.ship_type)}">
           <td><span class="shipping-color-dot" style="background:${SHIP_TYPE_COLORS[row.ship_type] || SHIP_TYPE_COLORS.other}"></span>${escapeHtml(SHIP_TYPE_LABELS[row.ship_type] || row.ship_type)}</td>
-          <td style="text-align:right">${formatDWT(row.dwt)}</td>
+          <td style="text-align:right">${formatDwtWithTeu(row.dwt, row.ship_type)}</td>
           <td style="text-align:right">${formatPct(row.share_pct, 1)}</td>
           <td>${badge('연간 관측', 'observed')}</td>
         </tr>`).join('')
-      ))}
-      <div id="shipping-fleet-environment" style="margin-top:32px"></div>`;
+      ))}`;
 
     root.innerHTML = pageShell('shipping_fleet', body, data);
 
@@ -834,7 +859,103 @@
     });
 
     bindPopovers(root);
-    renderEnvironmentInto(data, root.querySelector('#shipping-fleet-environment'));
+  };
+
+  const formatTeuRange = (min, max) => {
+    if (!finite(min) || !finite(max)) return '—';
+    const thousands = value => `${formatNumber(value / 1000, Number.isInteger(Math.round(value) / 1000) ? 0 : 1)}K`;
+    const low = thousands(min);
+    const high = thousands(max);
+    return low === high ? `${low} TEU` : `${low}–${high} TEU`;
+  };
+
+  // Render-only: ship counts and TEU come from the engine's
+  // detour_comparison.options[].weekly_service_loop, never derived here.
+  const capeLoopRows = (data, chokepointId) => data.ui.routes.flatMap(route => {
+    const option = asArray(route.operational_profile?.detour_comparison?.options)
+      .find(item => item.weekly_service_loop && asArray(item.bypassed_chokepoint_ids).includes(chokepointId));
+    return option ? [{ route, option, loop: option.weekly_service_loop }] : [];
+  });
+
+  const renderCapeLoopPanel = (data, chokepointId) => {
+    const rows = capeLoopRows(data, chokepointId);
+    if (!rows.length) return '';
+    return panel('CONTAINER SERVICE LOOP', '우회 시 컨테이너 서비스 (TEU)', `
+      ${table(
+        ['항로·선형', { label: '왕복 주기', align: 'right' }, { label: '필요 선박', align: 'right' }, { label: '추가 투입 선복', align: 'right' }, { label: '증선 없을 때 주간 공급', align: 'right' }],
+        rows.map(({ route, option, loop }) => `<tr>
+          <td style="font-weight:500;color:#f1f5f9">${escapeHtml(route.name_ko || route.id)}<br><small style="color:#64748b">${escapeHtml(route.vessel_class_ko || '—')} · ${formatReferenceSize(route.reference_size)}</small></td>
+          <td style="text-align:right">${formatNumber(route.operational_profile?.normal?.cycle_days_round_trip, 1)}일 → ${formatNumber(option.cycle_days_round_trip, 1)}일<br><small style="color:#94a3b8">${escapeHtml(option.label_ko || '')}${option.status === 'conditional_geometry_only' ? ' · <span style="color:#fbbf24">조건부</span>' : ''}</small></td>
+          <td style="text-align:right;font-weight:600">${formatNumber(loop.baseline_ships)}척 → ${formatNumber(loop.rerouted_ships)}척<br><small style="color:#fbbf24">+${formatNumber(loop.additional_ships)}척</small></td>
+          <td style="text-align:right">${loop.additional_ships > 0 ? formatTeuRange(loop.additional_nominal_teu_min, loop.additional_nominal_teu_max) : '증선 불필요'}</td>
+          <td style="text-align:right">${formatTeuRange(loop.fixed_fleet_weekly_teu_min, loop.fixed_fleet_weekly_teu_max)}<br><small style="color:#f87171">${formatPct(loop.fixed_fleet_weekly_capacity_change_pct, 1)} · ${formatNumber(loop.fixed_fleet_sailing_interval_days, 1)}일마다 출항</small></td>
+        </tr>`).join('')
+      )}
+      <p class="shipping-note">주 1회 출항하는 정기 서비스 1개 기준입니다. 주간 공급을 유지하려면 늘어난 주기만큼 선박을 더 넣어야 하고(추가 투입 선복 = 늘린 척수 × 대표 선형 TEU), 늘리지 않으면 같은 선박이 더 긴 루프를 돌아 출항 간격이 벌어집니다. ${escapeHtml(rows[0].loop.warning_ko || '')}</p>`,
+      badge('모델 추정', 'estimated', '선박 척수 × 대표 선형 공칭 TEU'));
+  };
+
+  // Scenario order is the engine's (mild -> base -> stress); colours follow it.
+  const CASCADE_COLORS = ['#94a3b8', '#38bdf8', '#fbbf24'];
+
+  // Only where the Cape detour applies (Suez / Bab el-Mandeb): the engine's
+  // cascade is the full Red Sea closure case.
+  const cascadeApplies = (data, chokepointId) => !!data.container_cascade
+    && capeLoopRows(data, chokepointId).some(({ option }) => option.id === 'cape_good_hope');
+
+  const renderCascadePanel = (data, chokepointId) => {
+    if (!cascadeApplies(data, chokepointId)) return '';
+    const cascade = data.container_cascade;
+    const scenarios = asArray(cascade.scenarios);
+    const local = asArray(cascade.donor_trades).find(row => row.is_local);
+    return panel('LINER CAPACITY CASCADE', '정기선 선복은 어디서 빠지나 (캐스케이딩 시나리오)', `
+      <div class="shipping-kpi-grid">
+        ${kpi('우회로 더 필요한 선복', formatTeuShort(cascade.total_additional_teu), `세계 선대 ${formatPct(cascade.total_additional_share_of_fleet_pct, 1)}`)}
+        ${kpi('유휴선 즉시 투입', formatTeuShort(cascade.idle_fleet_teu), '추정 앵커')}
+        ${kpi('신조선 인도 (월)', formatTeuShort(cascade.monthly_delivery_teu), '차출분을 대체하는 속도')}
+        ${kpi('역내 아시아 투입', formatTeuShort(local?.deployed_teu), '로컬 해운 기준선')}
+      </div>
+      ${table(
+        ['영향 항로', { label: '투입 선복', align: 'right' }, { label: '우회 시 필요 증가', align: 'right' }, { label: '추가 필요', align: 'right' }],
+        asArray(cascade.affected_trades).map(row => `<tr>
+          <td>${escapeHtml(row.name_ko)}${row.assumption_note_ko ? `<br><small style="color:#64748b">${escapeHtml(row.assumption_note_ko)}</small>` : ''}</td>
+          <td style="text-align:right">${formatTeuShort(row.deployed_teu)}</td>
+          <td style="text-align:right">+${formatNumber(row.detour_increase_pct, 1)}%<br><small style="color:#64748b">${row.increase_basis === 'engine_detour_comparison' ? '엔진 우회 계산' : '가정'}</small></td>
+          <td style="text-align:right;font-weight:600">${formatTeuShort(row.additional_teu)}</td>
+        </tr>`).join('')
+      )}
+      <div class="shipping-chart-wrap" style="margin-top:18px"><canvas id="shipping-cascade-chart" role="img" aria-label="시나리오별 역내 아시아 선복 변화"></canvas></div>
+      ${table(
+        ['시나리오', { label: '다른 항로 차출 (정점)', align: 'right' }, { label: '역내 아시아 선복 (정점)', align: 'right' }, { label: '원상복구', align: 'right' }],
+        scenarios.map((row, index) => `<tr>
+          <td><span class="shipping-color-dot" style="background:${CASCADE_COLORS[index % CASCADE_COLORS.length]}"></span>${escapeHtml(row.label_ko)}<br><small style="color:#64748b">${escapeHtml(row.description_ko)}</small></td>
+          <td style="text-align:right">${formatTeuShort(row.peak_pulled_teu)}<br><small style="color:#64748b">${formatNumber(row.peak_month)}개월 차</small></td>
+          <td style="text-align:right;font-weight:600" class="negative-text">${formatPct(row.peak_intra_asia_capacity_change_pct, 1)}<br><small style="color:#64748b">${formatTeuShort(row.peak_intra_asia_pulled_teu)} 감소</small></td>
+          <td style="text-align:right">${row.recovery_month === null ? `${formatNumber(asArray(row.months).length - 1)}개월 넘음` : `${formatNumber(row.recovery_month)}개월 후`}</td>
+        </tr>`).join('')
+      )}
+      <p class="shipping-note">우회 수요는 유휴선 → 신조선 인도 → 다른 항로 차출 순서로 메웁니다. 차출은 항로별 투입 선복에 비례하고, 스트레스 시나리오만 역내 아시아에 가중치를 둡니다. 역내 항로는 대형선이 빠지면 중소형선이 연쇄 이동해 피더 용선료·역내 운임이 함께 오르기 쉽습니다. ${escapeHtml(cascade.status_note_ko || '')} ${escapeHtml(cascade.warning_ko || '')}</p>`,
+      badge('시나리오 추정', 'estimated', '원문 미확인 앵커 + 배분 가정'));
+  };
+
+  const bindCascadeChart = (root, data, chokepointId) => {
+    if (!cascadeApplies(data, chokepointId)) return;
+    const scenarios = asArray(data.container_cascade.scenarios);
+    const options = lineChartOptions(value => formatPct(value, 1), { formatTick: value => `${formatNumber(value, 0)}%` });
+    options.scales.y.beginAtZero = false;
+    options.scales.y.title = { display: true, text: '역내 아시아 선복 변화', color: INK.secondary };
+    createChart(root, 'shipping-cascade-chart', {
+      type: 'line',
+      data: {
+        labels: asArray(scenarios[0]?.months).map(row => `${row.month}개월`),
+        datasets: scenarios.map((row, index) => solidLine(
+          row.label_ko,
+          asArray(row.months).map(point => point.intra_asia_capacity_change_pct),
+          CASCADE_COLORS[index % CASCADE_COLORS.length]
+        ))
+      },
+      options
+    });
   };
 
   const renderRoutes = (data, root) => {
@@ -867,7 +988,7 @@
         <div class="shipping-kpi-grid">
           ${kpi('선택 항로', `${formatNumber(routes.length)}개`, `${tabLabels[activeType] || activeType} 운항 서비스`)}
           ${kpi('관측 기반 입력', `${formatNumber(observedCount)}개`, '나머지는 배분·확장 추정')}
-          ${kpi('최대 필요 선복량', formatDWT(top[0]?.baseline?.baseline_required_dwt), escapeHtml(top[0]?.name_ko || '—'))}
+          ${kpi('최대 필요 선복량', formatDwtWithTeu(top[0]?.baseline?.baseline_required_dwt, top[0]?.ship_type), escapeHtml(top[0]?.name_ko || '—'))}
         </div>
         ${panel('ROUTE SERVICE CAPACITY', `${tabLabels[activeType] || activeType} 필요 선복량`, '<div class="shipping-chart-wrap tall"><canvas id="shipping-routes-chart"></canvas></div>', badge('모델 추정', 'estimated'))}
         ${panel('SERVICE DETAIL', '정상·우회 운항 조건', table(
@@ -890,7 +1011,11 @@
                     return `<span title="${title}">${blocked ? `${escapeHtml(blocked)} 봉쇄 시 ` : ''}해상 우회 없음</span>`;
                   }
                   const conditional = option.status === 'conditional_geometry_only' ? ' <small style="color:#fbbf24">조건부</small>' : '';
-                  return `<span title="${title}">${escapeHtml(via ? `${via} 대신 ${option.label_ko || ''}` : option.label_ko || '')}${conditional}<br><small style="color:#94a3b8">+${formatNumber(option.additional_nm_one_way, 0)}해리 · 편도 +${formatNumber(option.additional_sailing_days_one_way, 1)}일 · 왕복 +${formatNumber(option.additional_cycle_days_round_trip, 1)}일<br>추가 ${formatDWT(option.additional_required_dwt)} (${finite(option.additional_required_dwt_pct) ? `+${formatNumber(option.additional_required_dwt_pct, 1)}%` : '—'})</small></span>`;
+                  const loop = option.weekly_service_loop;
+                  const loopLine = !loop ? '' : loop.additional_ships > 0
+                    ? `<br>주간 서비스 ${formatNumber(loop.baseline_ships)}→${formatNumber(loop.rerouted_ships)}척 (+${formatNumber(loop.additional_ships)}척 · ${formatTeuRange(loop.additional_nominal_teu_min, loop.additional_nominal_teu_max)})`
+                    : `<br>주간 서비스 ${formatNumber(loop.baseline_ships)}척 그대로 (증선 불필요)`;
+                  return `<span title="${title}">${escapeHtml(via ? `${via} 대신 ${option.label_ko || ''}` : option.label_ko || '')}${conditional}<br><small style="color:#94a3b8">+${formatNumber(option.additional_nm_one_way, 0)}해리 · 편도 +${formatNumber(option.additional_sailing_days_one_way, 1)}일 · 왕복 +${formatNumber(option.additional_cycle_days_round_trip, 1)}일<br>추가 ${formatDwtWithTeu(option.additional_required_dwt, route.ship_type)} (${finite(option.additional_required_dwt_pct) ? `+${formatNumber(option.additional_required_dwt_pct, 1)}%` : '—'})${loopLine}</small></span>`;
                 }).join('<br>')
               : alternatives.length
                 ? alternatives.map(item => `${escapeHtml(chokepointNames.get(item.chokepoint_id) || item.chokepoint_id)} +${formatNumber(item.reroute_extra_days_one_way, 1)}일`).join('<br>')
@@ -901,7 +1026,7 @@
               <td>${escapeHtml(SHIP_TYPE_LABELS[route.ship_type] || route.ship_type)}<br><small style="color:#64748b">${escapeHtml(route.vessel_class_ko || '—')} · ${formatReferenceSize(route.reference_size)}</small></td>
               <td style="text-align:right">${formatNumber(normal.sea_days_one_way, 1)}일<br><small style="color:#64748b">왕복주기 ${formatNumber(normal.cycle_days_round_trip, 1)}일</small></td>
               <td style="text-align:right">${detour}</td>
-              <td style="text-align:right;font-weight:600">${formatDWT(baseline.baseline_required_dwt)}</td>
+              <td style="text-align:right;font-weight:600">${formatDwtWithTeu(baseline.baseline_required_dwt, route.ship_type)}</td>
               <td>${badge(label, tier, note)}</td>
             </tr>`;
           }).join('')
@@ -1848,7 +1973,13 @@
       const point = points.find(p => p.id === openId);
       const risk = point.risk_context || {};
       const hasOfficial = publishedOfficialRows(point.officialCargo).some(row => finite(row.value));
-      const tabs = [['official', '공식 물량'], ['ais', 'AIS 통항'], ['conditions', '통항 여건'], ['simulator', '시뮬레이션']];
+      const hasScenarios = data.ui.baseScenarios.some(item => item.chokepoint_id === point.id);
+      // The simulator is its own screen now; old /<id>/simulator links land there.
+      if (initialTab === 'simulator' && hasScenarios) {
+        openSimulatorFor(point.id);
+        return;
+      }
+      const tabs = [['official', '공식 물량'], ['ais', 'AIS 통항'], ['conditions', '통항 여건']];
       let activeTab = (initialTab && tabs.some(([key]) => key === initialTab)) ? initialTab : (hasOfficial ? 'official' : 'ais');
       shipSyncUrl('shipping_chokepoints', [openId, activeTab]);
 
@@ -1860,6 +1991,7 @@
             <div class="shipping-observed-type-controls" role="tablist" aria-label="초크포인트 상세 정보">
               ${tabs.map(([key, label]) => `<button type="button" id="shipping-detail-tab-${key}" data-choke-detail-tab="${key}" role="tab" aria-selected="${key === activeTab}" aria-controls="shipping-detail-pane-${key}">${label}</button>`).join('')}
             </div>
+            ${hasScenarios ? '<button type="button" class="shipping-secondary-control shipping-open-simulator" data-open-simulator>이 해협 봉쇄 시뮬레이션 →</button>' : ''}
             ${tabs.map(([key]) => `<div id="shipping-detail-pane-${key}" role="tabpanel" aria-labelledby="shipping-detail-tab-${key}"${key === activeTab ? '' : ' hidden'}></div>`).join('')}`)}
         </div>
         <details id="shipping-choke-appendix" style="margin-top:14px">
@@ -1893,24 +2025,9 @@
             ${renderTransitAssessment(point.officialCargo?.transit_assessment)}
             ${bypassThreatensPoint(point) ? '<p class="shipping-note">후티 위협·우회로 사건 기록은 ‘자료·방법 자세히’에서 출처와 검토일을 확인하세요.</p>' : ''}`;
         }
-        if (key === 'simulator') {
-          // Check again after the shared fetch: closing/changing the detail
-          // while the grid loads must not create charts on detached nodes.
-          pane.innerHTML = '<p class="shipping-note">시나리오 데이터를 불러오는 중…<span class="inline-spinner" aria-hidden="true"></span></p>';
-          try {
-            await loadScenarioGrid(data);
-            if (openId !== point.id || !detail.contains(pane) || !pane.isConnected) return;
-            if (activeTab !== key) { mounted.delete(key); return; }
-            await renderScenarioSimulatorInto(data, pane, point.id);
-          } catch (error) {
-            if (detail.contains(pane)) {
-              mounted.delete(key);
-              pane.innerHTML = '<p class="shipping-note">시나리오 데이터를 불러오지 못했습니다. 탭을 다시 선택해 재시도하세요.</p>';
-            }
-          }
-        }
       };
       detail.querySelectorAll('[data-choke-detail-tab]').forEach(button => button.addEventListener('click', () => showTab(button.dataset.chokeDetailTab)));
+      detail.querySelector('[data-open-simulator]')?.addEventListener('click', () => openSimulatorFor(point.id));
       let appendixMounted = false;
       detail.querySelector('#shipping-choke-appendix').addEventListener('toggle', event => {
         if (!event.target.open || appendixMounted || openId !== point.id) return;
@@ -2002,7 +2119,7 @@
                   <td><span class="shipping-color-dot" style="background:${SHIP_TYPE_COLORS[st.ship_type] || SHIP_TYPE_COLORS.other}"></span>${escapeHtml(SHIP_TYPE_LABELS[st.ship_type] || st.ship_type)}</td>
                   <td style="text-align:right;font-size:13px">${formatTonnes(st.rerouted_cargo_tonnes_horizon)}</td>
                   <td style="text-align:right;font-size:13px">${formatTonnes(st.rerouted_in_transit_cargo_tonnes_horizon)}</td>
-                  <td style="text-align:right;font-size:13px">${formatDWT(st.additional_service_capacity_dwt)}${finite(st.additional_service_capacity_pct_of_baseline) ? `<br><small style="color:#64748b">기준 서비스 대비 +${formatPct(st.additional_service_capacity_pct_of_baseline, 1)}</small>` : ''}</td>
+                  <td style="text-align:right;font-size:13px">${formatDwtWithTeu(st.additional_service_capacity_dwt, st.ship_type)}${finite(st.additional_service_capacity_pct_of_baseline) ? `<br><small style="color:#64748b">기준 서비스 대비 +${formatPct(st.additional_service_capacity_pct_of_baseline, 1)}</small>` : ''}</td>
                   <td style="text-align:right;font-size:13px" class="${Number(st.weighted_traffic_change_pct) < 0 ? 'negative-text' : ''}">${finite(st.weighted_traffic_change_pct) ? formatPct(st.weighted_traffic_change_pct, 1) : '—'}</td>
                 </tr>`).join('')
               )}
@@ -2131,8 +2248,8 @@
             ['선종', { label: '영향 항로 배치 DWT', align: 'right' }, { label: '사용 불가 DWT', align: 'right' }, { label: '추가 흡수 / 세계 선대', align: 'right' }, { label: '28일 말 백로그', align: 'right' }, { label: '트래픽', align: 'right' }],
             breakdown.map(item => `<tr>
               <td><span class="shipping-color-dot" style="background:${SHIP_TYPE_COLORS[item.ship_type] || SHIP_TYPE_COLORS.other}"></span>${escapeHtml(SHIP_TYPE_LABELS[item.ship_type] || item.ship_type)}</td>
-              <td style="text-align:right">${formatDWT(item.affected_allocated_dwt_with_reserve)}</td>
-              <td style="text-align:right;font-weight:600">${formatDWT(item.commercially_unavailable_dwt)}<br><small style="color:#64748b">${formatPct(item.commercially_unavailable_pct_of_affected_allocated, 1)}</small></td>
+              <td style="text-align:right">${formatDwtWithTeu(item.affected_allocated_dwt_with_reserve, item.ship_type)}</td>
+              <td style="text-align:right;font-weight:600">${formatDwtWithTeu(item.commercially_unavailable_dwt, item.ship_type)}<br><small style="color:#64748b">${formatPct(item.commercially_unavailable_pct_of_affected_allocated, 1)}</small></td>
               <td style="text-align:right">${formatPct(item.operational_capacity_absorbed_pct_of_relevant_global_type_fleet, 2)}</td>
               <td style="text-align:right">${formatTonnes(item.backlog_cargo_tonnes_horizon)}</td>
               <td style="text-align:right" class="negative-text">${formatPct(item.weighted_traffic_change_pct, 1)}</td>
@@ -2144,7 +2261,7 @@
             <small>유조선 합계와 별도 표시</small>
           </div>
           ${lngSegments.map(item => `<div class="shipping-lng-segment-grid">
-            <div><span>영향 항로 배치 DWT</span><strong>${formatDWT(item.affected_allocated_dwt_with_reserve)}</strong></div>
+            <div><span>영향 항로 배치 DWT</span><strong>${formatDwtWithTeu(item.affected_allocated_dwt_with_reserve, item.ship_type)}</strong></div>
             <div><span>추가 흡수 선복량</span><strong>${formatDWT(item.operational_capacity_absorbed_dwt)}</strong></div>
             <div><span>기간 말 백로그</span><strong>${formatTonnes(item.backlog_cargo_tonnes_horizon)}</strong></div>
             <div><span>배송가능 흐름 변화</span><strong class="negative-text">${formatPct(item.weighted_traffic_change_pct, 1)}</strong></div>
@@ -2194,13 +2311,87 @@
     update();
   };
 
-  const renderScenarios = (data, root) => {
-    root.innerHTML = pageShell(
-      'shipping_scenarios',
-      '<div id="shipping-standalone-simulator"></div>',
-      data
-    );
-    renderScenarioSimulatorInto(data, root.querySelector('#shipping-standalone-simulator'));
+  // Set by a chokepoint detail's "봉쇄 시뮬레이션" link: the top-level router
+  // drops path segments, so the strait rides over in this instead.
+  let pendingSimulatorChokepoint = null;
+
+  const openSimulatorFor = chokepointId => {
+    pendingSimulatorChokepoint = chokepointId;
+    document.querySelector('.dropdown a[data-target="shipping_simulator"]')?.click();
+  };
+
+  // Causal order: what the closure absorbs, what it does to a liner service,
+  // and where the missing ships are pulled from.
+  const SIMULATOR_STEPS = [
+    ['absorb', '① 선복 흡수·백로그'],
+    ['service', '② 정기 서비스 (TEU)'],
+    ['cascade', '③ 캐스케이딩·역내 아시아']
+  ];
+
+  const renderSimulator = (data, root) => {
+    const withScenarios = new Set(data.ui.baseScenarios.map(item => item.chokepoint_id).filter(Boolean));
+    const points = data.ui.chokepoints.filter(point => withScenarios.has(point.id));
+    const segs = window.location.pathname.split('/').slice(2).filter(Boolean);
+    let chokepointId = [pendingSimulatorChokepoint, segs[0]].find(id => points.some(point => point.id === id)) || points[0]?.id;
+    pendingSimulatorChokepoint = null;
+    let step = SIMULATOR_STEPS.some(([key]) => key === segs[1]) ? segs[1] : 'absorb';
+
+    root.innerHTML = pageShell('shipping_simulator', `
+      <p class="shipping-panel-kicker shipping-sim-caption">해협</p>
+      <div class="shipping-observed-window-controls shipping-sim-row" role="group" aria-label="해협 선택">
+        ${points.map(point => `<button type="button" data-sim-chokepoint="${escapeHtml(point.id)}">${escapeHtml(point.name_ko || point.id)}</button>`).join('')}
+      </div>
+      <p class="shipping-panel-kicker shipping-sim-caption">봉쇄가 번지는 순서</p>
+      <div class="shipping-observed-type-controls shipping-sim-row" role="tablist" aria-label="시뮬레이션 단계">
+        ${SIMULATOR_STEPS.map(([key, label]) => `<button type="button" role="tab" data-sim-step="${key}">${escapeHtml(label)}</button>`).join('')}
+      </div>
+      <div class="shipping-sim-pane" data-sim-pane></div>`, data);
+
+    const pane = root.querySelector('[data-sim-pane]');
+    if (!points.length) {
+      pane.innerHTML = '<p class="shipping-empty">시나리오가 연결된 해협이 없습니다.</p>';
+      return;
+    }
+    const available = key => key === 'absorb'
+      || (key === 'service' ? capeLoopRows(data, chokepointId).length > 0 : cascadeApplies(data, chokepointId));
+
+    const draw = () => {
+      if (!available(step)) step = 'absorb';
+      root.querySelectorAll('[data-sim-chokepoint]').forEach(button =>
+        button.setAttribute('aria-pressed', String(button.dataset.simChokepoint === chokepointId)));
+      root.querySelectorAll('[data-sim-step]').forEach(button => {
+        const ok = available(button.dataset.simStep);
+        button.disabled = !ok;
+        button.title = ok ? '' : '이 해협에는 이 단계의 자료가 없습니다';
+        button.setAttribute('aria-selected', String(button.dataset.simStep === step));
+      });
+      const owned = activeCharts.filter(chart => chart.canvas && pane.contains(chart.canvas));
+      owned.forEach(chart => { try { chart.destroy(); } catch (_) { /* already gone */ } });
+      activeCharts = activeCharts.filter(chart => !owned.includes(chart));
+      if (step === 'absorb') {
+        // A fresh child per draw: a grid that resolves after the reader has
+        // moved on writes into a detached node, not the new step.
+        pane.innerHTML = '<div></div>';
+        renderScenarioSimulatorInto(data, pane.firstElementChild, chokepointId);
+      } else if (step === 'service') {
+        pane.innerHTML = renderCapeLoopPanel(data, chokepointId);
+      } else {
+        pane.innerHTML = renderCascadePanel(data, chokepointId);
+        bindCascadeChart(pane, data, chokepointId);
+      }
+      shipSyncUrl('shipping_simulator', [chokepointId, step], { replace: true });
+    };
+
+    root.querySelectorAll('[data-sim-chokepoint]').forEach(button => button.addEventListener('click', () => {
+      chokepointId = button.dataset.simChokepoint;
+      draw();
+    }));
+    root.querySelectorAll('[data-sim-step]').forEach(button => button.addEventListener('click', () => {
+      if (button.disabled) return;
+      step = button.dataset.simStep;
+      draw();
+    }));
+    draw();
   };
 
   const renderEnvironmentInto = (data, mount) => {
@@ -2315,8 +2506,8 @@
     draw();
   };
 
-  const renderEnvironment = (data, root) => {
-    root.innerHTML = pageShell('shipping_environment', '<div id="shipping-environment-standalone"></div>', data);
+  const renderNetZero = (data, root) => {
+    root.innerHTML = pageShell('shipping_netzero', '<div id="shipping-environment-standalone"></div>', data);
     renderEnvironmentInto(data, root.querySelector('#shipping-environment-standalone'));
   };
 
@@ -2360,8 +2551,8 @@
     shipping_fleet: renderFleet,
     shipping_routes: renderRoutes,
     shipping_chokepoints: renderChokepoints,
-    shipping_scenarios: renderScenarios,
-    shipping_environment: renderEnvironment,
+    shipping_simulator: renderSimulator,
+    shipping_netzero: renderNetZero,
     shipping_carbon: renderCarbon,
     shipping_fueleu: renderFuelEU,
     shipping_arctic: renderArctic

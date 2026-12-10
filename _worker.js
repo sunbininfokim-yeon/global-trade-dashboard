@@ -179,6 +179,8 @@ export default {
         ctx.waitUntil(warmComtradeCache(env));
         // The hourly tick also checks the 한국은행 금통위 calendar (see bokPolicyTick).
         ctx.waitUntil(bokPolicyTick(env, event.scheduledTime));
+        // ...and starts the semiconductor forecast workflows on time (semisForecastTick).
+        ctx.waitUntil(semisForecastTick(env, event.scheduledTime));
     }
 };
 
@@ -234,6 +236,48 @@ async function bokPolicyTick(env, scheduledTime) {
         body: JSON.stringify({ ref: 'main' }),
     });
     console.log(`bok dispatch (${why}): HTTP ${res.status}${res.ok ? '' : ' ' + (await res.text()).slice(0, 200)}`);
+}
+
+
+// === 반도체 교차시장 예측 트리거 ==============================================
+//
+// 세 workflow 는 정해진 시간 창 안에서만 그날 예측을 낸다(창 밖이면 채점만).
+// GitHub 자체 cron 은 2026-12-09~10 에 07:30 KST 예약이 19:36 에, 16:10 예약이
+// 다음 날 01:45 에 도는 식으로 창을 통째로 놓쳤다. 매시 정각 tick 이 KST 시각을
+// 보고 직접 workflow_dispatch 한다. 두 번째 시각은 재시도이고, 이미 그날 예측이
+// 있으면 workflow 가 처음 낸 값을 그대로 둔다. 평일(KST)에만 부른다.
+//   07·08시  semis_xmarket_daily (engine=to_kr): 미국 → 삼성·하이닉스·코스피, 09:00 개장 전
+//   16·17시  kr_us_semiconductor_daily: 한국 → 미국 반도체(#1121), 15:30 마감 뒤
+//   18·19시  semis_xmarket_daily (engine=to_us): 아시아 → 마이크론·샌디스크, 홍콩 17:00 마감 뒤
+const SEMIS_DISPATCH = {
+    7: { wf: 'semis_xmarket_daily.yml', inputs: { engine: 'to_kr' } },
+    8: { wf: 'semis_xmarket_daily.yml', inputs: { engine: 'to_kr' } },
+    16: { wf: 'kr_us_semiconductor_daily.yml' },
+    17: { wf: 'kr_us_semiconductor_daily.yml' },
+    18: { wf: 'semis_xmarket_daily.yml', inputs: { engine: 'to_us' } },
+    19: { wf: 'semis_xmarket_daily.yml', inputs: { engine: 'to_us' } },
+};
+
+async function semisForecastTick(env, scheduledTime) {
+    const kst = new Date((scheduledTime || Date.now()) + 9 * 3600 * 1000);
+    const job = SEMIS_DISPATCH[kst.getUTCHours()];
+    const dow = kst.getUTCDay();
+    if (!job || dow === 0 || dow === 6) return;
+    if (!env.GH_DISPATCH_TOKEN) {
+        console.log(`semis dispatch skipped (${job.wf}): GH_DISPATCH_TOKEN is not set`);
+        return;
+    }
+    const res = await fetch(`https://api.github.com/repos/sunbininfokim-yeon/global-trade-dashboard/actions/workflows/${job.wf}/dispatches`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${env.GH_DISPATCH_TOKEN}`,
+            'Accept': 'application/vnd.github+json',
+            'X-GitHub-Api-Version': '2022-11-28',
+            'User-Agent': 'global-trade-dashboard-worker',
+        },
+        body: JSON.stringify({ ref: 'main', ...(job.inputs ? { inputs: job.inputs } : {}) }),
+    });
+    console.log(`semis dispatch ${job.wf} ${JSON.stringify(job.inputs || {})}: HTTP ${res.status}${res.ok ? '' : ' ' + (await res.text()).slice(0, 200)}`);
 }
 
 
@@ -3794,6 +3838,11 @@ const FUTURES = {
     // the closest free proxy, labelled as one rather than passed off as an
     // iron-ore price.
     iron_ore:  { symbol: "HRC=F", unit: "톤",        exchange: "COMEX", proxy: "철광석 대신 열연코일(HRC) 선물 프록시" },
+    // Steel screens (2026-12-10). CME's U.S. Midwest HRC contract is the one
+    // free steel quote: USD per short ton, U.S. domestic delivery -- not an
+    // Asian or export price, which the card note says.
+    steel_hrc: { symbol: "HRC=F", unit: "숏톤(907kg)", exchange: "CME", proxy: "미국 중서부 내수 열연코일 선물 · 아시아·수출 가격 아님" },
+    steel:     { symbol: "HRC=F", unit: "숏톤(907kg)", exchange: "CME", proxy: "철강 대표 시세로 미국 중서부 열연코일 선물 표시 · 아시아·수출 가격 아님" },
 };
 
 // No free real-time source. Named so the panel can say which and why, rather
@@ -3809,6 +3858,16 @@ const FUTURES_UNPRICED = {
     rare_earths: "유동성 있는 선물 계약이 없습니다 (Benchmark Mineral 등 유료 평가가)",
     manganese: "거래되는 선물 계약이 없습니다",
     chromium: "거래되는 선물 계약이 없습니다",
+    // Steel products other than HRC: the reference prices are paid
+    // assessments, and SHFE/DCE quotes have no free feed this Worker can use.
+    steel_crc: "무료로 확인 가능한 냉연 선물가가 없습니다 (Platts·Fastmarkets·Mysteel 유료 평가가) · 아래 통관 단가 참고",
+    steel_coated: "무료로 확인 가능한 도금강판 선물가가 없습니다 (유료 평가가) · 아래 통관 단가 참고",
+    steel_plate: "후판 선물 계약이 없습니다 (유료 평가가) · 아래 통관 단가 참고",
+    steel_long: "철근 선물(상하이선물거래소·LME)은 무료 시세가 없습니다 · 아래 통관 단가 참고",
+    steel_pipe: "강관은 규격별 장외 거래라 선물 계약이 없습니다 · 아래 통관 단가 참고",
+    steel_stainless: "스테인리스 선물(상하이선물거래소)은 무료 시세가 없습니다 · 아래 통관 단가 참고",
+    steel_semi: "빌릿·슬래브 선물은 무료 시세가 없습니다 · 아래 통관 단가 참고",
+    steel_scrap: "고철 선물(CME HMS·Busheling, LME)은 무료 시세가 없습니다 · 아래 통관 단가 참고",
     thermal_coal: "무료로 확인 가능한 실시간 선물가가 없습니다 (장외 지수 가격)",
     met_coal: "무료로 확인 가능한 실시간 선물가가 없습니다 (장외 지수 가격)",
     biomass: "거래되는 선물 계약이 없습니다 (목재펠릿·PKS 모두 Argus 등 유료 평가가)",

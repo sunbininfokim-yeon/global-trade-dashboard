@@ -33,6 +33,18 @@ MARKETS = {
     "NLD": ("NL", "네덜란드", [(52.4, 4.9), (51.9, 4.5), (52.1, 5.1)]),
     "TUR": ("TR", "튀르키예", [(41, 29), (39.9, 32.9), (38.4, 27.1)]),
 }
+# Markets that only need NOAA temperature forecasts (the supply balance), not the country
+# comparison: their gas or power series are too thin to rank there.
+WEATHER_ONLY = {
+    "THA": [(13.75, 100.5), (18.8, 98.98), (7.0, 100.47)],
+    "PHL": [(14.6, 121.0), (10.3, 123.9), (7.07, 125.6)],
+    "MYS": [(3.14, 101.69), (5.4, 100.3), (1.55, 110.35)],
+    "BGD": [(23.8, 90.4), (22.36, 91.8), (22.8, 89.55)],
+    "PAK": [(24.86, 67.0), (31.55, 74.35), (33.7, 73.05)],
+    "SGP": [(1.35, 103.82)],
+    "LKA": [(6.93, 79.85), (7.29, 80.63), (9.66, 80.02)],
+}
+WEATHER_POINTS = {**{code: places for code, (_, _, places) in MARKETS.items()}, **WEATHER_ONLY}
 METRICS = {
     "coal_power": ("석탄 발전량", "TWh", EMBER_PAGE),
     "gas_power": ("가스 발전량", "TWh", EMBER_PAGE),
@@ -115,7 +127,7 @@ def market_weather(issue, as_of, korean):
         if error.response.status_code == 404:
             return {}
         raise
-    result = {country: {} for country in MARKETS}
+    result = {country: {} for country in WEATHER_POINTS}
     with netcdf_file(io.BytesIO(response.content), mmap=False) as dataset:
         fields = dataset.variables
         if fields["fcst"].dimensions != ("target", "lat", "lon"):
@@ -123,7 +135,7 @@ def market_weather(issue, as_of, korean):
         times = fields["target"].data
         origin = month_index(issue) - int(fields["initial_time"].data[0])
         latitude, longitude = fields["lat"].data, fields["lon"].data % 360
-        for country, (_, _, places) in MARKETS.items():
+        for country, places in WEATHER_POINTS.items():
             samples = [fields["fcst"].data[:, np.abs(latitude - y).argmin(),
                                           np.abs(longitude - x % 360).argmin()] for y, x in places]
             for value, target in zip(np.mean(samples, axis=0), times):
