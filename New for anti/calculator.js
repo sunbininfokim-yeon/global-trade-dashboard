@@ -302,6 +302,7 @@ const renderCompanyCalc = async (host) => {
         host.querySelector('#co-filings')?.replaceChildren();
         host.querySelector('#co-supply')?.replaceChildren();
         kfaShowPanels(it.sec_entity ? 'filings' : KFA_PANEL_VIEWS[KFA_VIEW] ? KFA_VIEW : 'none');
+        await KFA_RD_READY;
         await loadCompany(out, it);
     };
 };
@@ -825,9 +826,17 @@ const KFA_Q_FIELD = {
     liquidity_coverage_1y: (p) => (p.short_term_debt ? p.cash / p.short_term_debt : null),
 };
 const kfaQuarterOf = (end) => { const m = /^(\d{4})-(\d{2})/.exec(end || ''); return m ? `${m[1]}Q${Math.ceil(Number(m[2]) / 3)}` : null; };
+// 연구개발비 3개년: 재무제표 본문에 줄이 없는 회사가 많아 사업보고서 '연구개발비용' 표에서 읽은 값 (rd_v1.json,
+// 매일 06:03 공급망 수집이 같은 문서에서 채운다)
+let KFA_RD = {};
+const KFA_RD_READY = (typeof loadFirstJson === 'function' && typeof finDataPaths === 'function'
+    ? loadFirstJson(finDataPaths('kfa_pecr/rd_v1.json'), { cache: 'default' })
+    : fetch('/public/data/kfa_pecr/rd_v1.json').then((r) => (r.ok ? r.json() : null)))
+    .then((j) => { KFA_RD = (j && j.companies) || {}; }).catch(() => {});
 const kfaHistory = (pecr, key) => {
     const im = pecr?.investor_metrics || {};
-    const h = (im.history || {})[key]
+    const rdDoc = key === 'rd_expense' && !(im.history || {}).rd_expense && KFA_RD[pecr?.corp_code]?.values;
+    const h = rdDoc || (im.history || {})[key]
         || (key === 'z_double_prime' && Object.fromEntries(Object.entries(im.distress?.z_double_prime?.history || {}).map(([y, v]) => [y, v?.z])));
     const annual = Object.entries(h || {}).filter(([, v]) => Number.isFinite(v)).map(([year, value]) => ({ year, value }));
     const f = KFA_Q_FIELD[key];

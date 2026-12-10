@@ -31,9 +31,10 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'New for anti' / 'scripts' / 'dart'))
 sys.path.insert(0, str(ROOT / 'tools' / 'ops'))
 from build_kfa_pecr_snapshots import API, Dart, BudgetExhausted  # noqa: E402
-from dart_kfa.supply_chain import PARSER, name_index, relations  # noqa: E402
+from dart_kfa.supply_chain import rd_costs, PARSER, name_index, relations  # noqa: E402
 
 OUT = ROOT / 'New for anti' / 'public' / 'data' / 'kfa_pecr' / 'supply_v1.json'
+RD_OUT = OUT.parent / 'rd_v1.json'
 LOOKBACK_DAYS = 455
 # OpenDART 이용 규정: 키당 하루 20,000건, 짧은 시간에 몰아 부르면 일시 차단. 같은 키를 매일 도는 다른
 # 작업도 쓰므로 이 작업은 문서 사이 0.6초 이상 쉬고(분당 100건 이하) 하루 상한(--max-docs)을 둔다.
@@ -187,6 +188,14 @@ def main() -> int:
     done = 0
 
     def save():
+        # 연구개발비 3개년 (사업의 내용 표): 투자지표 카드의 연도별 추이가 읽는 작은 파일. 아직 다시 읽지 않은 회사는 이전 값 유지
+        rd = json.loads(RD_OUT.read_text()).get('companies', {}) if RD_OUT.exists() else {}
+        for c, x in companies.items():
+            if x.get('rd') and x['rd'].get('values'):
+                rd[c] = {'values': x['rd']['values'], 'ratio': x['rd'].get('ratio') or {}, 'receipt': x.get('receipt')}
+        RD_OUT.write_text(json.dumps({'schema': 'kfa_rd/1', 'generated_at': today.isoformat(),
+                                      'source': "사업보고서 II. 사업의 내용 > 연구개발활동의 [연구개발비용] 표 (원 단위로 환산)",
+                                      'companies': dict(sorted(rd.items()))}, ensure_ascii=False, separators=(',', ':')) + '\n')
         OUT.write_text(json.dumps({
             'schema': 'kfa_supply/2', 'generated_at': today.isoformat(), 'count': len(companies),
             'source': '각 회사 사업보고서 II. 사업의 내용의 주요 매출처·매입처·화주·수입처 (문장과 표). DART 고유번호 목록과 맞는 회사는 연결하고, '
@@ -209,7 +218,7 @@ def main() -> int:
                 companies[corp] = {**f, 'customers': [], 'suppliers': [], 'status': 'no_document', 'parser': PARSER, 'induty': ind}
                 continue
             rel = relations(doc, idx, corp)
-            companies[corp] = {**f, **rel, 'parser': PARSER, 'induty': ind}
+            companies[corp] = {**f, **rel, 'parser': PARSER, 'induty': ind, 'rd': rd_costs(doc)}
             if done % 50 == 0:
                 save()
                 print(f'  {done}/{len(todo)}', flush=True)

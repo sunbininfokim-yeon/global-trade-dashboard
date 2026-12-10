@@ -53,7 +53,7 @@ jobs:
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add 'New for anti/public/data/kfa_pecr/supply_v1.json' 'New for anti/public/data/dart_names'
+          git add 'New for anti/public/data/kfa_pecr/supply_v1.json' 'New for anti/public/data/kfa_pecr/rd_v1.json' 'New for anti/public/data/dart_names'
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "chore: refresh KFA supply chain"
           for attempt in 1 2 3; do
