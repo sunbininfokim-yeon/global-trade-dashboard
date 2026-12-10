@@ -597,7 +597,7 @@ function init() {
             const hasBalance = balance?.schema_version === 'energy_balance_outlook_v1';
             const hasPower = power?.schema_version === 'thermal_power_outlook_v1';
             const balanceRenderer = hasBalance || hasPower
-                ? await import('./energy-balance-outlook.mjs?v=9').catch(() => null) : null;
+                ? await import('./energy-balance-outlook.mjs?v=10').catch(() => null) : null;
             if (hasGlobal || hasHeat || balanceRenderer) {
                 const today = koreanDay();
                 const header = el('div', null, 'eo-head');

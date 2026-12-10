@@ -255,6 +255,8 @@ class OutlookTest(unittest.TestCase):
                     self.assertGreaterEqual(row["severe10_pj"], row["normal_pj"])
             if not region["power"]:
                 continue
+            if region["power"]["coal_demand"].get("annual_mt"):
+                continue
             for row in region["power"]["months"]:
                 self.assertTrue(0 <= row["coal_share"] <= 1)
                 self.assertAlmostEqual(row["coal_input_pj"] * region["power"]["efficiency"],
@@ -325,6 +327,41 @@ class OfficialAndLngTest(unittest.TestCase):
         self.assertIsNone(apply_official(self.gas(), {"months": []}, steo, ["2027-01"], None, "2026-12-10"))
         steo["series"] = {key: {"2027-01": 1.0} for key in ("gas_bcfd", "lng_export_bcfd", "lng_import_bcfd", "power_coal_mmst")}
         self.assertIsNone(apply_official(self.gas(), {"months": []}, steo, ["2027-01"], None, "2026-12-01"))
+
+
+class AsiaGapsTest(unittest.TestCase):
+    def test_extend_with_scales_by_overlap_and_appends_only_later_months(self):
+        from balance_sources import extend_with
+        base = {f"2025-{m:02}": 2.0 * m for m in range(1, 13)}
+        extra = {**{f"2025-{m:02}": float(m) for m in range(1, 13)}, "2026-01": 5.0, "2026-02": 7.0}
+        merged, meta = extend_with(base, extra)
+        self.assertEqual(merged["2025-03"], 6.0)
+        self.assertEqual(merged["2026-02"], 14.0)
+        self.assertEqual((meta["from"], meta["through"], meta["overlap"]), ("2026-01", "2026-02", 12))
+        self.assertEqual(extend_with(base, {"2026-01": 1.0}), (base, None))
+
+    def test_power_gas_efficiency_uses_own_overlap_or_asian_median(self):
+        from balance_outlook import power_gas, power_gas_efficiency
+        months = [f"2024-{m:02}" for m in range(1, 13)]
+        gas = {"THA": {"power_heat": {p: 10.0 for p in months}}, "IND": {"power_heat": {p: 10.0 for p in months}},
+               "USA": {"power_heat": {p: 10.0 for p in months}}}
+        power = {"THA": {"gas": {p: 4.0 for p in months}}, "IND": {"gas": {p: 5.0 for p in months}},
+                 "USA": {"gas": {p: 6.0 for p in months}}, "MYS": {"gas": {"2026-01": 9.0}}}
+        own, median = power_gas_efficiency(gas, power, "2026-12")
+        self.assertAlmostEqual(own["THA"]["efficiency"], 0.4)
+        self.assertAlmostEqual(median, 0.45)  # USA excluded from the Asian fallback
+        proxy, choice = power_gas(power["MYS"], "MYS", own, median)
+        self.assertAlmostEqual(proxy["demand"]["2026-01"], 20.0)
+        self.assertEqual(choice["basis"], "median")
+
+    def test_official_coal_spreads_annual_figure_by_days(self):
+        from balance_outlook import official_coal
+        out = official_coal("IDN", ["2026-12", "2027-01", "2027-02"], {"gj_per_t": 20.0, "year": 2025})
+        self.assertAlmostEqual(out["months"][0]["coal_demand_mt"], 154.0 * 31 / 365)
+        self.assertAlmostEqual(out["months"][2]["coal_demand_mt"], 154.0 * 28 / 365)
+        self.assertEqual(out["coal_demand"]["carried"], ["2026"])
+        self.assertEqual(out["months"][1]["coal_severe20_mt"], out["months"][1]["coal_demand_mt"])
+        self.assertIsNone(official_coal("VNM", ["2026-12"], {"gj_per_t": 20.0}))
 
 
 class PowerWeatherTest(unittest.TestCase):

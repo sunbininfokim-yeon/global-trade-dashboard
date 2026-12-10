@@ -12,8 +12,8 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 
-from balance_sources import (EU_SIGNAL_MARKETS, GAS_NET, REGIONS, SOURCES, STEO_PAGE, coal_heat_contents, load_inputs,
-                             steo_outlook)
+from balance_sources import (EU_SIGNAL_MARKETS, GAS_NET, OFFICIAL_ANNUAL_COAL, REGIONS, SOURCES, STEO_PAGE,
+                             coal_heat_contents, load_inputs, steo_outlook)
 from build import write_atomic
 from sources import month_index, month_name
 
@@ -612,8 +612,63 @@ def annual_outlook(flows, year):
     }
 
 
+def power_gas_efficiency(gas, power, as_of, minimum=12):
+    """Gas-fired generation over gas burnt for power (JODI MAINTOT) in the months both report,
+    per market; markets without such an overlap use the median of the others."""
+    own = {}
+    for code in REGIONS:
+        fuel = {period: value for period, value in gas.get(code, {}).get("power_heat", {}).items() if period < as_of}
+        output = power.get(code, {}).get("gas", {})
+        overlap = sorted(set(fuel) & set(output))
+        if len(overlap) >= minimum and sum(fuel[period] for period in overlap) > 0:
+            value = sum(output[period] for period in overlap) / sum(fuel[period] for period in overlap)
+            if 0.25 < value < 0.65:
+                own[code] = {"efficiency": value, "months": len(overlap), "basis": "own"}
+    # The fallback is the median of the South and Southeast Asian markets only: their fleets
+    # (older open-cycle and steam units) run well below the US or EU combined-cycle average.
+    values = [item["efficiency"] for code, item in own.items() if code not in CORE_MARKETS]
+    median = float(np.median(values)) if values else None
+    return own, median
+
+
+def power_gas(power_region, code, own, median):
+    """Gas burnt for power from Ember gas-fired generation, for markets whose gas demand series
+    has stopped: generation divided by the market's own or the regional efficiency."""
+    output = power_region.get("gas")
+    choice = own.get(code) or ({"efficiency": median, "basis": "median"} if median else None)
+    if not output or not choice:
+        return None, None
+    return ({"demand": {period: value / choice["efficiency"] for period, value in output.items()}},
+            {**choice, "efficiency": round(choice["efficiency"], 4)})
+
+
+def official_coal(code, periods, heat_content):
+    """Monthly power coal from an official annual figure, spread by calendar days."""
+    source = OFFICIAL_ANNUAL_COAL.get(code)
+    if not source or not heat_content:
+        return None
+    years = source["annual_mt"]
+    months = []
+    for period in periods:
+        year = period[:4] if period[:4] in years else max(years)
+        tonnes = years[year] * days(period) / (366 if int(year) % 4 == 0 else 365)
+        months.append({"period": period, "coal_demand_mt": tonnes, "coal_demand_pj": tonnes * heat_content["gj_per_t"],
+                       "coal_input_pj": tonnes * heat_content["gj_per_t"], "coal_input_mt": tonnes,
+                       "official_year": year,
+                       **{f"coal_{case}_mt": tonnes for case in SCENARIOS},
+                       **{f"coal_{case}_pj": tonnes * heat_content["gj_per_t"] for case in SCENARIOS}})
+    return {"months": months, "efficiency": None, "actual_through": None,
+            "coal_heat": {**heat_content, "gj_per_t": round(heat_content["gj_per_t"], 2)},
+            "coal_demand": {"basis": "official", "label": source["label"], "url": source["url"],
+                            "released": source["released"], "annual_mt": years,
+                            "carried": sorted({row["official_year"] for row in months if row["period"][:4] != row["official_year"]})},
+            "weather": {"method": "official", "cold_warm_verified": False}}
+
+
 def build_balance(inputs, archive, korea, as_of, coal_heat=None, burn=None, steo=None):
-    annual, gas, power, temperatures, household, nino = inputs
+    annual, gas, power, temperatures, household, nino, *rest = inputs
+    extras = rest[0] if rest else {}
+    own_efficiency, median_efficiency = power_gas_efficiency(gas, power, as_of[:7])
     year = int(as_of[:4]) - (int(as_of[5:7]) <= 2)
     this_month = as_of[:7]
     periods = window_periods(this_month)
@@ -643,11 +698,21 @@ def build_balance(inputs, archive, korea, as_of, coal_heat=None, burn=None, steo
                     row["coal_input_mt"] = row["coal_input_pj"] / heat_content["gj_per_t"]
                 power_outlook["coal_heat"] = {**heat_content, "gj_per_t": round(heat_content["gj_per_t"], 2)}
             power_outlook["coal_demand"] = coal_demand(power_outlook, burn, code, periods, heat_content)
+        if not power_outlook:
+            power_outlook = official_coal(code, periods, heat_content)
         gas_outlook = gas_forecast(gas_region, monthly_temperatures(temperatures[code]),
                                    nino, archive.get(code, {}), issue, periods, this_month)
+        if gas_outlook and code in extras:
+            gas_outlook["extended"] = extras[code]
+        if not gas_outlook and code not in CORE_MARKETS:
+            proxy, efficiency = power_gas(power_region, code, own_efficiency, median_efficiency)
+            gas_outlook = gas_forecast(proxy, monthly_temperatures(temperatures[code]), nino, archive.get(code, {}),
+                                       issue, periods, this_month) if proxy else None
+            if gas_outlook:
+                gas_outlook.update(demand_scope="power", power_proxy=efficiency)
         if code == "USA" and gas_outlook and power_outlook:
             apply_official(gas_outlook, power_outlook, steo, periods, heat_content, as_of)
-        if power_outlook:
+        if power_outlook and "weather" not in power_outlook:
             power_outlook["weather"] = power_weather(power_outlook, power_region.get("total"),
                                                      monthly_temperatures(temperatures[code]), nino,
                                                      archive.get(code, {}), issue, periods)
