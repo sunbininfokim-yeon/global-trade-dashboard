@@ -1932,3 +1932,28 @@ class SteelWindowTests(unittest.TestCase):
         for sid in ("gn_steel_market", "gn_steel_products", "gn_steel_remedy", "gn_steel_korea"):
             self.assertEqual(set(ids[sid]["commodity_scope"]), steel, sid)
             self.assertEqual(ids[sid]["publisher_type"], "news", sid)
+
+
+class SteelOfficialSourceTests(unittest.TestCase):
+    """2026-12-10 (2/3): probe-checked steel associations and EU DG TRADE."""
+
+    def test_sources_are_steel_scoped(self):
+        steel = {k for k in cfg("commodities.json")["commodities"] if k == "steel" or k.startswith("steel_")}
+        ids = {s["id"]: s for s in cfg("sources.json")["sources"]}
+        for sid in ("us_aisi", "gb_tra", "eu_dg_trade_news", "eu_eurofer_press", "eu_eurofer_outlook"):
+            self.assertTrue(ids[sid]["enabled"], sid)
+            self.assertTrue(set(ids[sid]["commodity_scope"]) <= steel, sid)
+
+    def test_eurofer_slug_titles(self):
+        from commodity_reports.feeds import parse_html_list
+        src = next(s for s in cfg("sources.json")["sources"] if s["id"] == "eu_eurofer_press")
+        body = ('<a href="https://www.eurofer.eu/press-releases/european-steel-industry-cbam-agreement-closes-some-loopholes">Learn More</a>'
+                '<a href="https://www.eurofer.eu/about-us">About</a>')
+        rows = parse_html_list(body, src)
+        self.assertEqual(len(rows), 1)
+        self.assertIn("cbam", rows[0].title.lower())
+        self.assertNotEqual(rows[0].title, "Learn More")
+
+    def test_eu_cold_rolled_notice_lands_on_crc(self):
+        tagger = CommodityTagger.from_config(cfg("commodities.json"))
+        self.assertIn("steel_crc", tagger.tag("Commission imposes anti-dumping duties on certain cold-rolled flat steel products"))

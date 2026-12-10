@@ -83,3 +83,15 @@
 2. 한국 무역위원회 판정 목록 수집(사이트 200 확인, 목록 구조 probe 필요) → 세계 통상규제 표에 한국 사건 추가. EU는 집행위 trade-defence 뉴스 목록으로 같은 방식.
 3. 운임 자료(벌크선 운임 지수) 연결 시 도착가 계산기 운임 기본값.
 4. 국가 화면 월별 수출입(월별 파이프라인 등록, 호출 상한 협의).
+
+---
+
+# 3차 (브랜치 `claude/steel-desk-3`) — 남은 기능
+
+- **EU 통상규제**: feed probe가 EU 집행위 통상총국 뉴스 페이지에서 공식 RSS(`node/2/rss_en`, 30건)를 찾았다 → 소스 `eu_dg_trade_news` (철강 창 한정). EU 반덤핑·세이프가드 결정이 품목 창과 통상규제 소식으로 들어온다 (예: 2026-11-16 냉연 반덤핑 → steel_crc).
+- **EUROFER**: RSS 없음 → `html_list` 2개 (보도자료, 간행물: 분기 Economic and steel market outlook). 링크 문구가 'Learn More'/'Access'라 제목은 URL 슬러그. 시리즈 `EUROFER_OUTLOOK`.
+- **안 된 것과 이유**
+  - 한국 무역위원회·EU TRON 판정 목록: 목록이 자바스크립트로만 그려짐(정적 HTML에 기사 링크 없음). 브라우저 렌더링 수집기가 필요 — 별도 작업.
+  - SEAISI 뉴스룸: 목록에 페이지 번호만. 인도 철강부: 링크 문구가 PIB 주소 그 자체. JISF: 통계 표 페이지. 한국철강협회·CISA: JS 렌더.
+  - 도착가 계산기 운임 기본값: 무료 공개 벌크 운임 지수 자료가 저장소에 없음.
+  - 국가 화면 월별 수출입: 월별 수집기(`scripts/commodity_trade`)는 Codex 담당 → TASKS `STEEL-MONTHLY-20261210` 요청 행.
