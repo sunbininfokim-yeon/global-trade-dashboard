@@ -117,3 +117,17 @@ test('arguments are validated', () => {
   assert.throws(() => parseArgs(['--mode', 'drop']));
   assert.throws(() => parseArgs(['--since', 'yesterday']));
 });
+
+test('vector upserts halve and retry after a statement timeout', async () => {
+  const { upsertVectors } = await import('../embed_cards.mjs');
+  const calls = [];
+  const rpc = async (_name, { p_rows }) => {
+    calls.push(p_rows.length);
+    if (p_rows.length > 20) { const e = Error('Database HTTP 500'); e.status = 500; throw e; }
+  };
+  const written = await upsertVectors(rpc, Array.from({ length: 50 }, (_, i) => ({ text_hash: String(i) })), async () => {});
+  assert.equal(written, 50);
+  assert.deepEqual(calls, [50, 25, 13, 12, 25, 13, 12]);
+  const fatal = async () => { const e = Error('Database HTTP 400'); e.status = 400; throw e; };
+  await assert.rejects(upsertVectors(fatal, [{}], async () => {}));
+});
