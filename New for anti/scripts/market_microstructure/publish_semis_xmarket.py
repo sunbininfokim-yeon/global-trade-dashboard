@@ -109,16 +109,25 @@ def run(engine: str, directory: Path, now: pd.Timestamp, prev: dict | None, prev
 
     day = _window(engine, mod, now, today)
     key = str(day.date()) if day is not None else None
-    if key and key not in rows:
-        p, chosen = {}, {}
+    # The first issue of each target stands; a later run in the window only fills
+    # targets the earlier one could not forecast (missing input that morning).
+    have = (rows.get(key) or {}).get("p") or {} if key else {}
+    if key and any(k not in have for k in mod.TARGETS):
+        p, chosen = dict(have), {}
         for k in mod.TARGETS:
+            if k in have:
+                continue
             f, ch = (mod.forecast(pan[k], day, validation.get(k)) if engine == "to_kr"
                      else mod.forecast(pan[k], k, day, validation.get(k)))
             if f:
                 p[k], chosen[k] = f, ch
-        if p:
-            rows[key] = {"date": key, "kind": "live", "as_of": now.isoformat(timespec="minutes"), "p": p}
-            private.setdefault("issued", {})[key] = chosen
+        if chosen:
+            prev = rows.get(key) or {}
+            rows[key] = {"date": key, "kind": "live",
+                         "as_of": prev.get("as_of") or now.isoformat(timespec="minutes"), "p": p}
+            if prev.get("as_of"):
+                rows[key]["filled_at"] = now.isoformat(timespec="minutes")
+            private.setdefault("issued", {}).setdefault(key, {}).update(chosen)
 
     for d, r in rows.items():
         t = pd.Timestamp(d)

@@ -158,7 +158,7 @@ def run(directory: Path, model: dict, now: pd.Timestamp, prev: dict | None, with
             and kr.session_close(today_kst) <= now < ny.session_open(today_kst):
         key = today_kst.strftime("%Y-%m-%d")
         # The first live issue of the day stands; a backup run only re-reads it.
-        if not (key in rows and rows[key]["kind"] == "live"):
+        if not (key in rows and rows[key]["kind"] == "live" and rows[key].get("p")):
             res = eng.infer(model, directory, today_kst, now, False)
             rows[key] = {"date": key, "kind": "live", "as_of": res["as_of"], "p": probs(res)}
         live = rows[key]
