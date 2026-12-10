@@ -1,0 +1,62 @@
+{
+  "as_of": "2026-01-01",
+  "status": "estimate_anchor_unverified",
+  "status_note_ko": "업계 공개 논평 수준의 대략값입니다. UNCTAD·BIMCO 원문으로 확인하지 못했습니다. 확인되면 이 파일의 숫자만 바꿉니다.",
+  "container_fleet_teu": 34000000,
+  "idle_fleet_teu": 270000,
+  "monthly_delivery_teu": 150000,
+  "demand_ramp_months": 2,
+  "horizon_months": 18,
+  "affected_trades": [
+    {
+      "id": "asia_north_europe",
+      "name_ko": "아시아↔북유럽",
+      "deployed_teu": 3900000,
+      "engine_route_id": "asia_north_europe_container"
+    },
+    {
+      "id": "asia_mediterranean",
+      "name_ko": "아시아↔지중해",
+      "deployed_teu": 2200000,
+      "engine_route_id": "asia_mediterranean_container"
+    },
+    {
+      "id": "other_suez_dependent",
+      "name_ko": "중동·인도↔유럽, 수에즈 경유 아시아↔미 동안 등",
+      "deployed_teu": 1000000,
+      "assumed_detour_increase_pct": 27.5,
+      "assumption_note_ko": "엔진에 대표 항로가 없어 아시아–유럽 두 항로의 중간값을 씁니다."
+    }
+  ],
+  "donor_trades": [
+    {"id": "transpacific", "name_ko": "태평양 횡단", "deployed_teu": 6000000},
+    {"id": "intra_asia", "name_ko": "역내 아시아 (한·중·일·동남아)", "deployed_teu": 5300000, "is_local": true}
+  ],
+  "residual_donor": {"id": "other_trades", "name_ko": "기타 항로 (대서양·남미·아프리카·오세아니아 등)"},
+  "scenarios": [
+    {
+      "id": "mild",
+      "label_ko": "완만",
+      "description_ko": "일부 화물이 철도·항공·통과 재개로 빠져 우회 수요가 80%만 생기고, 신조선이 전부 완충에 쓰입니다.",
+      "demand_factor": 0.8,
+      "intra_asia_pull_weight": 1.0,
+      "delivery_buffer_share": 1.0
+    },
+    {
+      "id": "base",
+      "label_ko": "기본",
+      "description_ko": "우회 수요가 전부 생기고, 다른 항로에서 투입 선복 비례로 차출합니다.",
+      "demand_factor": 1.0,
+      "intra_asia_pull_weight": 1.0,
+      "delivery_buffer_share": 1.0
+    },
+    {
+      "id": "stress",
+      "label_ko": "스트레스",
+      "description_ko": "선사가 수익성 높은 항로를 지키며 역내 아시아에서 1.5배 더 빼 가고, 신조선의 30%는 정상 수요 증가에 쓰입니다.",
+      "demand_factor": 1.0,
+      "intra_asia_pull_weight": 1.5,
+      "delivery_buffer_share": 0.7
+    }
+  ]
+}

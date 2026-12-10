@@ -16,6 +16,7 @@ from shipping_capacity.artifacts import build_artifact_bundle
 from shipping_capacity.behavior_sensitivity import behavior_paths_for_scenario
 from shipping_capacity.comtrade_routes import apply_route_flows
 from shipping_capacity.container import WorldBankContainerClient
+from shipping_capacity.container_cascade import build_container_cascade, container_teu_conversion
 from shipping_capacity.lng_fleet import load_lng_fleet_context
 from shipping_capacity.market_signals import load_market_signal_registry
 from shipping_capacity.environment import (
@@ -673,6 +674,7 @@ def build_ui_delivery_contract() -> dict[str, Any]:
                     "routes[].operational_profile.chokepoint_alternatives[]",
                     "routes[].operational_profile.chokepoint_alternatives[].distance_evidence",
                     "routes[].operational_profile.detour_comparison.options[]",
+                    "routes[].operational_profile.detour_comparison.options[].weekly_service_loop",
                     "arctic_route_reference",
                 ],
                 "primary_metrics": [
@@ -700,6 +702,8 @@ def build_ui_delivery_contract() -> dict[str, Any]:
                     "chokepoints_live.<id>.daily_averages",
                     "chokepoints_live.<id>.metrics.<ship_type>",
                     "chokepoints_live.<id>.metric_histories.<ship_type>.history[]",
+                    "container_cascade.scenarios[].months[]",
+                    "container_teu_conversion.dwt_per_teu",
                     "official_cargo_monitor.chokepoints.<id>.reference_cards[]",
                     "official_cargo_monitor.chokepoints.<id>.supplementary_reference_cards[]",
                     "official_cargo_monitor.chokepoints.<id>.reported_series[]",
@@ -889,6 +893,7 @@ def build_snapshot(
         fetch=fetch_official_cargo, previous=fallback_official_cargo, now=build_time,
     )
     fleet = load_json(config_dir / "fleet_baseline.json")
+    cascade_config = load_json(config_dir / "container_cascade.json")
     chokepoints = load_json(config_dir / "chokepoints.json")
     routes = load_json(config_dir / "routes.json")
     reroute_receivers_path = config_dir / "reroute_receivers.json"
@@ -1430,6 +1435,8 @@ def build_snapshot(
                 Path(__file__).resolve().parents[2] / "public" / "data" / "sea_route_v1.json"
             ),
             "routes": route_outputs,
+            "container_teu_conversion": container_teu_conversion(fleet, cascade_config),
+            "container_cascade": build_container_cascade(route_outputs, cascade_config),
             "scenarios": scenarios,
             "scenario_summary": scenario_summary,
             "ui_scenario_grid": ui_scenario_grid,
