@@ -336,6 +336,29 @@
    "url": "https://global-trade-dashboard.sunbin-info-kim.workers.dev/",
    "link_re": "data-target=\\\"steel[a-z_]*\\\"|steel\\.js\\?v=\\d+",
    "samples": 12
+  },
+  {
+   "group": "steel_output",
+   "id": "worldsteel_oct2026_release",
+   "url": "https://worldsteel.org/media/press-releases/2026/october-2026-crude-steel-production/",
+   "show_body": 6000,
+   "variants": true
+  },
+  {
+   "group": "steel_output",
+   "id": "worldsteel_press_list",
+   "url": "https://worldsteel.org/media/press-releases/",
+   "link_re": "press-releases/20\\d\\d/[a-z0-9-]*crude-steel-production",
+   "samples": 12,
+   "link_text": true
+  },
+  {
+   "group": "steel_output",
+   "id": "worldsteel_data_page",
+   "url": "https://worldsteel.org/data/",
+   "link_re": "(?:xlsx|csv|steel-data-viewer|annual-production|world-steel-in-figures|steel-statistical-yearbook)[^\"' ]*",
+   "samples": 12,
+   "link_text": true
   }
  ]
 }
