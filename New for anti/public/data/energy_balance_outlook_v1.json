@@ -10,20 +10,27 @@
     "forecast",
     "noaa",
     "normal",
-    "cold10",
-    "cold20"
+    "severe10",
+    "severe20"
   ],
-  "forecast_issue": "2026-11-08",
+  "forecast_issue": "2026-12-08",
+  "groups": {
+    "core": "동북아·미국·EU",
+    "south_asia": "남·동남아시아"
+  },
   "conversion": {
     "gas_ncv_ratio": 0.9,
     "coal_power_efficiency": 0.36,
     "lng_ncv_gj_t": 49.2,
     "gas_pj_per_bcf": 0.98468,
-    "gas_btu_per_cf": 1037
+    "gas_btu_per_cf": 1037,
+    "cooling_base_c": 21,
+    "heating_base_c": 18
   },
   "regions": {
     "KOR": {
       "label": "한국",
+      "group": "core",
       "annual": {
         "coal": {
           "actual": [
@@ -380,14 +387,14 @@
               "from": "2013",
               "through": "2025",
               "baseline_mae_pj": 38.47,
-              "candidate_mae_pj": 38.36
+              "candidate_mae_pj": 38.19
             },
             "enso": {
               "winters": 13,
               "from": "2013",
               "through": "2025",
-              "baseline_mae_pj": 38.36,
-              "candidate_mae_pj": 35.36
+              "baseline_mae_pj": 38.19,
+              "candidate_mae_pj": 35.64
             }
           },
           "noaa": {
@@ -395,21 +402,25 @@
             "from": "2019",
             "through": "2025",
             "baseline_mae_pj": 29.95,
-            "candidate_mae_pj": 35.05
+            "candidate_mae_pj": 31.58
           }
         },
-        "cold_return": {
-          "winters": 30,
+        "severe_return": {
+          "kind": "cold",
+          "years": 30,
           "from": "1990",
           "through": "2019",
           "normal_hdd": 1567.7,
-          "cold10": {
+          "normal_cdd": 0.0,
+          "severe10": {
             "anomaly_c": -1.416,
-            "winter_hdd": 1695.2
+            "hdd": 1695.2,
+            "cdd": 0.0
           },
-          "cold20": {
+          "severe20": {
             "anomaly_c": -1.624,
-            "winter_hdd": 1713.9
+            "hdd": 1713.9,
+            "cdd": 0.0
           }
         },
         "temperature_history": {
@@ -424,73 +435,79 @@
           {
             "period": "2026-12",
             "actual_pj": null,
-            "normal_pj": 248.8538530250549,
+            "normal_pj": 248.822017792603,
             "seasonal_pj": 242.46060000000003,
-            "forecast_pj": 248.8538530250549,
-            "noaa_pj": 235.1376033868766,
-            "cold10_pj": 257.5942179173742,
-            "cold20_pj": 258.87814452452255,
+            "forecast_pj": 248.822017792603,
+            "noaa_pj": 232.4742048854224,
+            "severe10_pj": 257.41403583835364,
+            "severe20_pj": 258.6761708537617,
             "normal_hdd": 511.1961333333334,
-            "projected_hdd": 464.5677,
-            "air_c": 1.505,
-            "nino34_c": 3.481,
-            "weather_issue": "2026-11-08",
+            "normal_cdd": 0.0,
+            "projected_hdd": 454.5729866666667,
+            "projected_cdd": 0.0,
+            "air_c": 1.828,
+            "nino34_c": 3.337,
+            "weather_issue": "2026-12-08",
             "lng_import_pj": 228.37680000000003,
             "lng_export_pj": 0.0,
             "lng_need_pj": {
-              "forecast": 234.77005302505492,
-              "noaa": 221.05380338687664,
-              "normal": 234.77005302505492,
-              "cold10": 243.51041791737416,
-              "cold20": 244.79434452452253
+              "forecast": 234.73821779260297,
+              "noaa": 218.39040488542238,
+              "normal": 234.73821779260297,
+              "severe10": 243.33023583835367,
+              "severe20": 244.5923708537617
             }
           },
           {
             "period": "2027-01",
             "actual_pj": null,
-            "normal_pj": 271.0157365140633,
+            "normal_pj": 270.9927144295809,
             "seasonal_pj": 266.50890000000004,
-            "forecast_pj": 271.0157365140633,
-            "noaa_pj": 256.35005952250935,
-            "cold10_pj": 279.75631380118944,
-            "cold20_pj": 281.0402404083378,
+            "forecast_pj": 270.9927144295809,
+            "noaa_pj": 254.6123616146828,
+            "severe10_pj": 279.5849412652431,
+            "severe20_pj": 280.84707628065104,
             "normal_hdd": 583.2638000000001,
-            "projected_hdd": 531.8672533333333,
-            "air_c": 1.658,
-            "nino34_c": 3.417,
-            "weather_issue": "2026-11-08",
+            "normal_cdd": 0.0,
+            "projected_hdd": 526.4744133333334,
+            "projected_cdd": 0.0,
+            "air_c": 1.832,
+            "nino34_c": 3.304,
+            "weather_issue": "2026-12-08",
             "lng_import_pj": 230.3448,
             "lng_export_pj": 0.0,
             "lng_need_pj": {
-              "forecast": 234.85163651406322,
-              "noaa": 220.18595952250928,
-              "normal": 234.85163651406322,
-              "cold10": 243.59221380118936,
-              "cold20": 244.87614040833773
+              "forecast": 234.82861442958085,
+              "noaa": 218.4482616146828,
+              "normal": 234.82861442958085,
+              "severe10": 243.4208412652431,
+              "severe20": 244.68297628065102
             }
           },
           {
             "period": "2027-02",
             "actual_pj": null,
-            "normal_pj": 241.48162152558487,
+            "normal_pj": 241.48661782743892,
             "seasonal_pj": 236.51444482758623,
-            "forecast_pj": 241.48162152558487,
-            "noaa_pj": 229.63435849843822,
-            "cold10_pj": 249.376336494602,
-            "cold20_pj": 250.5360121397683,
+            "forecast_pj": 241.48661782743892,
+            "noaa_pj": 229.15224848644033,
+            "severe10_pj": 249.24733884029513,
+            "severe20_pj": 250.3873317574379,
             "normal_hdd": 473.26947169811314,
-            "projected_hdd": 433.8734716981132,
-            "air_c": 1.407,
-            "nino34_c": 3.022,
-            "weather_issue": "2026-11-08",
+            "normal_cdd": 0.0,
+            "projected_hdd": 434.37747169811325,
+            "projected_cdd": 0.0,
+            "air_c": 1.389,
+            "nino34_c": 2.979,
+            "weather_issue": "2026-12-08",
             "lng_import_pj": 186.90950689655173,
             "lng_export_pj": 0.0,
             "lng_need_pj": {
-              "forecast": 191.87668359455037,
-              "noaa": 180.02942056740372,
-              "normal": 191.87668359455037,
-              "cold10": 199.7713985635675,
-              "cold20": 200.9310742087338
+              "forecast": 191.8816798964044,
+              "noaa": 179.5473105554058,
+              "normal": 191.8816798964044,
+              "severe10": 199.64240090926066,
+              "severe20": 200.78239382640342
             }
           }
         ],
@@ -705,6 +722,7 @@
     },
     "JPN": {
       "label": "일본",
+      "group": "core",
       "annual": {
         "coal": {
           "actual": [
@@ -1061,14 +1079,14 @@
               "from": "2013",
               "through": "2025",
               "baseline_mae_pj": 78.08,
-              "candidate_mae_pj": 69.56
+              "candidate_mae_pj": 69.22
             },
             "enso": {
               "winters": 13,
               "from": "2013",
               "through": "2025",
-              "baseline_mae_pj": 69.56,
-              "candidate_mae_pj": 64.4
+              "baseline_mae_pj": 69.22,
+              "candidate_mae_pj": 63.78
             }
           },
           "noaa": {
@@ -1076,21 +1094,25 @@
             "from": "2019",
             "through": "2025",
             "baseline_mae_pj": 93.77,
-            "candidate_mae_pj": 76.13
+            "candidate_mae_pj": 81.53
           }
         },
-        "cold_return": {
-          "winters": 30,
+        "severe_return": {
+          "kind": "cold",
+          "years": 30,
           "from": "1990",
           "through": "2019",
           "normal_hdd": 1368.5,
-          "cold10": {
+          "normal_cdd": 0.0,
+          "severe10": {
             "anomaly_c": -1.068,
-            "winter_hdd": 1464.6
+            "hdd": 1464.6,
+            "cdd": 0.0
           },
-          "cold20": {
+          "severe20": {
             "anomaly_c": -1.103,
-            "winter_hdd": 1467.8
+            "hdd": 1467.8,
+            "cdd": 0.0
           }
         },
         "temperature_history": {
@@ -1105,73 +1127,79 @@
           {
             "period": "2026-12",
             "actual_pj": null,
-            "normal_pj": 312.40657521786164,
+            "normal_pj": 312.30853518134336,
             "seasonal_pj": 307.38660000000004,
-            "forecast_pj": 298.3292906351484,
-            "noaa_pj": 298.3292906351484,
-            "cold10_pj": 324.4340607585788,
-            "cold20_pj": 324.828227072203,
+            "forecast_pj": 297.99070657529296,
+            "noaa_pj": 297.99070657529296,
+            "severe10_pj": 324.10481112344326,
+            "severe20_pj": 324.4914002061613,
             "normal_hdd": 428.5378666666667,
-            "projected_hdd": 384.22637999999995,
-            "air_c": 1.431,
-            "nino34_c": 3.481,
-            "weather_issue": "2026-11-08",
+            "normal_cdd": 0.0,
+            "projected_hdd": 382.74062000000004,
+            "projected_cdd": 0.0,
+            "air_c": 1.479,
+            "nino34_c": 3.337,
+            "weather_issue": "2026-12-08",
             "lng_import_pj": 318.22950000000003,
             "lng_export_pj": 0.0,
             "lng_need_pj": {
-              "forecast": 309.17219063514835,
-              "noaa": 309.17219063514835,
-              "normal": 323.2494752178616,
-              "cold10": 335.27696075857875,
-              "cold20": 335.67112707220303
+              "forecast": 308.83360657529295,
+              "noaa": 308.83360657529295,
+              "normal": 323.15143518134334,
+              "severe10": 334.94771112344324,
+              "severe20": 335.3343002061613
             }
           },
           {
             "period": "2027-01",
             "actual_pj": null,
-            "normal_pj": 341.80578824708266,
+            "normal_pj": 341.6976984494929,
             "seasonal_pj": 336.23879999999997,
-            "forecast_pj": 327.5078020136067,
-            "noaa_pj": 327.5078020136067,
-            "cold10_pj": 353.83349175995477,
-            "cold20_pj": 354.22765807357894,
+            "forecast_pj": 325.5058023628376,
+            "noaa_pj": 325.5058023628376,
+            "severe10_pj": 353.494188173574,
+            "severe20_pj": 353.88077725629205,
             "normal_hdd": 503.3121333333334,
-            "projected_hdd": 458.39313333333337,
-            "air_c": 1.449,
-            "nino34_c": 3.417,
-            "weather_issue": "2026-11-08",
+            "normal_cdd": 0.0,
+            "projected_hdd": 452.25513333333333,
+            "projected_cdd": 0.0,
+            "air_c": 1.647,
+            "nino34_c": 3.304,
+            "weather_issue": "2026-12-08",
             "lng_import_pj": 311.66400000000004,
             "lng_export_pj": 0.0,
             "lng_need_pj": {
-              "forecast": 302.9330020136068,
-              "noaa": 302.9330020136068,
-              "normal": 317.2309882470828,
-              "cold10": 329.2586917599548,
-              "cold20": 329.65285807357907
+              "forecast": 300.9310023628376,
+              "noaa": 300.9310023628376,
+              "normal": 317.12289844949294,
+              "severe10": 328.919388173574,
+              "severe20": 329.30597725629207
             }
           },
           {
             "period": "2027-02",
             "actual_pj": null,
-            "normal_pj": 312.45647687232264,
+            "normal_pj": 312.27080616304715,
             "seasonal_pj": 302.8911517241379,
-            "forecast_pj": 299.1471511434651,
-            "noaa_pj": 299.1471511434651,
-            "cold10_pj": 323.3202090774975,
-            "cold20_pj": 323.67623026399673,
+            "forecast_pj": 299.3208646959222,
+            "noaa_pj": 299.3208646959222,
+            "severe10_pj": 322.9257001073785,
+            "severe20_pj": 323.27487734338183,
             "normal_hdd": 436.63239622641504,
-            "projected_hdd": 394.9730584905661,
-            "air_c": 1.488,
-            "nino34_c": 3.022,
-            "weather_issue": "2026-11-08",
+            "normal_cdd": 0.0,
+            "projected_hdd": 395.25292641509435,
+            "projected_cdd": 0.0,
+            "air_c": 1.478,
+            "nino34_c": 2.979,
+            "weather_issue": "2026-12-08",
             "lng_import_pj": 287.3431344827586,
             "lng_export_pj": 0.0,
             "lng_need_pj": {
-              "forecast": 283.5991339020859,
-              "noaa": 283.5991339020859,
-              "normal": 296.9084596309433,
-              "cold10": 307.7721918361183,
-              "cold20": 308.1282130226175
+              "forecast": 283.7728474545429,
+              "noaa": 283.7728474545429,
+              "normal": 296.72278892166787,
+              "severe10": 307.3776828659992,
+              "severe20": 307.72686010200255
             }
           }
         ],
@@ -1392,6 +1420,7 @@
     },
     "CHN": {
       "label": "중국",
+      "group": "core",
       "annual": {
         "coal": {
           "actual": [
@@ -1744,34 +1773,38 @@
         "verified": {
           "observed": {
             "weather": {
-              "winters": 11,
+              "winters": 13,
               "from": "2012",
               "through": "2025",
-              "baseline_mae_pj": 383.85,
-              "candidate_mae_pj": 386.43
+              "baseline_mae_pj": 365.5,
+              "candidate_mae_pj": 367.05
             },
             "enso": {
-              "winters": 11,
+              "winters": 13,
               "from": "2012",
               "through": "2025",
-              "baseline_mae_pj": 386.43,
-              "candidate_mae_pj": 369.35
+              "baseline_mae_pj": 367.05,
+              "candidate_mae_pj": 351.5
             }
           },
           "noaa": null
         },
-        "cold_return": {
-          "winters": 30,
+        "severe_return": {
+          "kind": "cold",
+          "years": 30,
           "from": "1990",
           "through": "2019",
           "normal_hdd": 1169.7,
-          "cold10": {
+          "normal_cdd": 2.3,
+          "severe10": {
             "anomaly_c": -1.037,
-            "winter_hdd": 1258.5
+            "hdd": 1258.5,
+            "cdd": 1.0
           },
-          "cold20": {
+          "severe20": {
             "anomaly_c": -1.28,
-            "winter_hdd": 1279.5
+            "hdd": 1279.5,
+            "cdd": 0.8
           }
         },
         "temperature_history": {
@@ -1789,22 +1822,24 @@
             "normal_pj": 1462.323,
             "seasonal_pj": 1462.323,
             "forecast_pj": 1462.323,
-            "noaa_pj": 1462.0823607763555,
-            "cold10_pj": 1462.4801577069506,
-            "cold20_pj": 1462.5172738365495,
+            "noaa_pj": 1461.7957959735422,
+            "severe10_pj": 1462.931768006083,
+            "severe20_pj": 1463.0997590054426,
             "normal_hdd": 396.5269333333333,
-            "projected_hdd": 349.12630666666666,
-            "air_c": 1.621,
-            "nino34_c": 3.481,
-            "weather_issue": "2026-11-08",
+            "normal_cdd": 0.41166666666666674,
+            "projected_hdd": 356.14553333333333,
+            "projected_cdd": 1.1284933333333336,
+            "air_c": 1.378,
+            "nino34_c": 3.337,
+            "weather_issue": "2026-12-08",
             "lng_import_pj": 407.1888,
             "lng_export_pj": 8.985300000000002,
             "lng_need_pj": {
               "forecast": 407.1888000000001,
-              "noaa": 406.9481607763553,
+              "noaa": 406.66159597354203,
               "normal": 407.1888000000001,
-              "cold10": 407.34595770695046,
-              "cold20": 407.38307383654933
+              "severe10": 407.7975680060829,
+              "severe20": 407.9655590054424
             }
           },
           {
@@ -1813,22 +1848,24 @@
             "normal_pj": 1151.0157,
             "seasonal_pj": 1151.0157,
             "forecast_pj": 1151.0157,
-            "noaa_pj": 1150.776142927806,
-            "cold10_pj": 1151.1737363161844,
-            "cold20_pj": 1151.211095450957,
+            "noaa_pj": 1150.2773025345684,
+            "severe10_pj": 1151.7077854114902,
+            "severe20_pj": 1151.8910954311875,
             "normal_hdd": 445.1227333333334,
-            "projected_hdd": 397.9352666666666,
-            "air_c": 1.6,
-            "nino34_c": 3.417,
-            "weather_issue": "2026-11-08",
+            "normal_cdd": 0.23446666666666668,
+            "projected_hdd": 394.6133066666667,
+            "projected_cdd": 1.0274533333333327,
+            "air_c": 1.714,
+            "nino34_c": 3.304,
+            "weather_issue": "2026-12-08",
             "lng_import_pj": 259.84229999999997,
             "lng_export_pj": 8.8368,
             "lng_need_pj": {
               "forecast": 259.8423,
-              "noaa": 259.60274292780605,
+              "noaa": 259.10390253456853,
               "normal": 259.8423,
-              "cold10": 260.00033631618453,
-              "cold20": 260.037695450957
+              "severe10": 260.53438541149035,
+              "severe20": 260.7176954311876
             }
           },
           {
@@ -1837,22 +1874,24 @@
             "normal_pj": 988.5375931034484,
             "seasonal_pj": 988.5375931034484,
             "forecast_pj": 988.5375931034484,
-            "noaa_pj": 988.343749904392,
-            "cold10_pj": 988.6734418477243,
-            "cold20_pj": 988.7056651948495,
+            "noaa_pj": 989.0510078272242,
+            "severe10_pj": 988.6187822702353,
+            "severe20_pj": 988.6804792953297,
             "normal_hdd": 328.0264716981132,
-            "projected_hdd": 289.8436311320755,
-            "air_c": 1.507,
-            "nino34_c": 3.022,
-            "weather_issue": "2026-11-08",
+            "normal_cdd": 1.6574811320754719,
+            "projected_hdd": 292.8315150943396,
+            "projected_cdd": 3.5589849056603775,
+            "air_c": 1.388,
+            "nino34_c": 2.979,
+            "weather_issue": "2026-12-08",
             "lng_import_pj": 222.4545724137931,
             "lng_export_pj": 7.627179310344828,
             "lng_need_pj": {
               "forecast": 222.45457241379313,
-              "noaa": 222.26072921473656,
+              "noaa": 222.9679871375688,
               "normal": 222.45457241379313,
-              "cold10": 222.59042115806892,
-              "cold20": 222.6226445051941
+              "severe10": 222.5357615805799,
+              "severe20": 222.59745860567432
             }
           }
         ],
@@ -2028,6 +2067,7 @@
     },
     "USA": {
       "label": "미국",
+      "group": "core",
       "annual": {
         "coal": {
           "actual": [
@@ -2380,14 +2420,14 @@
               "from": "2013",
               "through": "2025",
               "baseline_mae_pj": 485.42,
-              "candidate_mae_pj": 386.95
+              "candidate_mae_pj": 383.15
             },
             "enso": {
               "winters": 13,
               "from": "2013",
               "through": "2025",
-              "baseline_mae_pj": 386.95,
-              "candidate_mae_pj": 390.04
+              "baseline_mae_pj": 383.15,
+              "candidate_mae_pj": 387.94
             }
           },
           "noaa": {
@@ -2395,21 +2435,25 @@
             "from": "2019",
             "through": "2025",
             "baseline_mae_pj": 345.55,
-            "candidate_mae_pj": 414.74
+            "candidate_mae_pj": 361.23
           }
         },
-        "cold_return": {
-          "winters": 30,
+        "severe_return": {
+          "kind": "cold",
+          "years": 30,
           "from": "1990",
           "through": "2019",
           "normal_hdd": 1071.6,
-          "cold10": {
+          "normal_cdd": 0.2,
+          "severe10": {
             "anomaly_c": -1.456,
-            "winter_hdd": 1199.8
+            "hdd": 1199.8,
+            "cdd": 0.0
           },
-          "cold20": {
+          "severe20": {
             "anomaly_c": -1.628,
-            "winter_hdd": 1215.1
+            "hdd": 1215.1,
+            "cdd": 0.0
           }
         },
         "temperature_history": {
@@ -2427,17 +2471,19 @@
             "normal_pj": 3470.4335491984502,
             "seasonal_pj": 3273.6345,
             "forecast_pj": 3470.4335491984502,
-            "noaa_pj": 3408.5660535174547,
-            "cold10_pj": 3647.6162732946814,
-            "cold20_pj": 3668.73940911872,
+            "noaa_pj": 3287.691998431731,
+            "severe10_pj": 3651.5120336325936,
+            "severe20_pj": 3673.1308303626574,
             "normal_hdd": 346.0038666666667,
-            "projected_hdd": 330.64785333333333,
-            "air_c": 0.514,
-            "nino34_c": 3.481,
-            "weather_issue": "2026-11-08",
+            "normal_cdd": 0.11193333333333333,
+            "projected_hdd": 301.3181466666667,
+            "projected_cdd": 0.6470666666666662,
+            "air_c": 1.508,
+            "nino34_c": 3.337,
+            "weather_issue": "2026-12-08",
             "lng_import_pj": 3.1576751560564165,
             "lng_export_pj": 591.4060674940143,
-            "model_pj": 3443.4511468958453
+            "model_pj": 3447.5565216639966
           },
           {
             "period": "2027-01",
@@ -2445,17 +2491,19 @@
             "normal_pj": 3719.0765042572234,
             "seasonal_pj": 3720.3309,
             "forecast_pj": 3719.0765042572234,
-            "noaa_pj": 3693.2513461509657,
-            "cold10_pj": 3898.89733730091,
-            "cold20_pj": 3920.261399995837,
+            "noaa_pj": 3701.91228843583,
+            "severe10_pj": 3903.1526312335686,
+            "severe20_pj": 3925.0236434538515,
             "normal_hdd": 397.6145333333333,
-            "projected_hdd": 391.20452,
-            "air_c": 0.211,
-            "nino34_c": 3.417,
-            "weather_issue": "2026-11-08",
+            "normal_cdd": 0.003999999999999986,
+            "projected_hdd": 393.45123333333333,
+            "projected_cdd": 0.0064733333333333335,
+            "air_c": 0.137,
+            "nino34_c": 3.304,
+            "weather_issue": "2026-12-08",
             "lng_import_pj": 4.519220645416909,
             "lng_export_pj": 575.482906107131,
-            "model_pj": 3673.2811320765913
+            "model_pj": 3672.061433635555
           },
           {
             "period": "2027-02",
@@ -2463,17 +2511,19 @@
             "normal_pj": 3140.0690412683857,
             "seasonal_pj": 2995.504075862069,
             "forecast_pj": 3140.0690412683857,
-            "noaa_pj": 3145.365855849,
-            "cold10_pj": 3299.434929585113,
-            "cold20_pj": 3318.510379581872,
+            "noaa_pj": 3135.1118424946185,
+            "severe10_pj": 3303.003490934309,
+            "severe20_pj": 3322.531583785561,
             "normal_hdd": 328.0091698113207,
-            "projected_hdd": 329.32388207547166,
-            "air_c": -0.049,
-            "nino34_c": 3.022,
-            "weather_issue": "2026-11-08",
+            "normal_cdd": 0.0729056603773585,
+            "projected_hdd": 326.803716981132,
+            "projected_cdd": 0.07792452830188701,
+            "air_c": 0.045,
+            "nino34_c": 2.979,
+            "weather_issue": "2026-12-08",
             "lng_import_pj": 2.406483271137408,
             "lng_export_pj": 518.472008555357,
-            "model_pj": 3143.398043405496
+            "model_pj": 3146.1128228459
           }
         ],
         "recent_gas": [
@@ -2622,7 +2672,7 @@
           "label": "EIA 단기에너지전망(STEO)",
           "url": "https://www.eia.gov/outlooks/steo/",
           "released": "2026-12-03",
-          "model_pj": 10260.130322377932
+          "model_pj": 10265.730778145451
         },
         "lng_importer": false
       },
@@ -2697,6 +2747,7 @@
     },
     "EU27": {
       "label": "유럽연합 27개국",
+      "group": "core",
       "annual": {
         "coal": {
           "actual": [
@@ -3101,14 +3152,14 @@
               "from": "2016",
               "through": "2025",
               "baseline_mae_pj": 343.34,
-              "candidate_mae_pj": 232.24
+              "candidate_mae_pj": 232.04
             },
             "enso": {
               "winters": 10,
               "from": "2016",
               "through": "2025",
-              "baseline_mae_pj": 232.24,
-              "candidate_mae_pj": 224.89
+              "baseline_mae_pj": 232.04,
+              "candidate_mae_pj": 225.0
             }
           },
           "noaa": {
@@ -3116,21 +3167,25 @@
             "from": "2019",
             "through": "2025",
             "baseline_mae_pj": 338.27,
-            "candidate_mae_pj": 329.47
+            "candidate_mae_pj": 360.91
           }
         },
-        "cold_return": {
-          "winters": 30,
+        "severe_return": {
+          "kind": "cold",
+          "years": 30,
           "from": "1990",
           "through": "2019",
           "normal_hdd": 1294.3,
-          "cold10": {
+          "normal_cdd": 0.0,
+          "severe10": {
             "anomaly_c": -1.48,
-            "winter_hdd": 1427.5
+            "hdd": 1427.5,
+            "cdd": 0.0
           },
-          "cold20": {
+          "severe20": {
             "anomaly_c": -1.919,
-            "winter_hdd": 1467.0
+            "hdd": 1467.0,
+            "cdd": 0.0
           }
         },
         "temperature_history": {
@@ -3145,73 +3200,79 @@
           {
             "period": "2026-12",
             "actual_pj": null,
-            "normal_pj": 1559.894556447956,
+            "normal_pj": 1560.1503090233757,
             "seasonal_pj": 1431.7596246,
-            "forecast_pj": 1559.894556447956,
-            "noaa_pj": 1457.4935854547925,
-            "cold10_pj": 1679.0590768677416,
-            "cold20_pj": 1714.405850154421,
+            "forecast_pj": 1560.1503090233757,
+            "noaa_pj": 1506.7903587187923,
+            "severe10_pj": 1679.5526774098041,
+            "severe20_pj": 1714.9700015460483,
             "normal_hdd": 435.8617333333333,
-            "projected_hdd": 396.4359333333333,
-            "air_c": 1.2718,
-            "nino34_c": 3.481,
-            "weather_issue": "2026-11-08",
+            "normal_cdd": 0.0,
+            "projected_hdd": 415.35833333333335,
+            "projected_cdd": 0.0,
+            "air_c": 0.6614,
+            "nino34_c": 3.337,
+            "weather_issue": "2026-12-08",
             "lng_import_pj": 402.87420690000005,
             "lng_export_pj": null,
             "lng_need_pj": {
-              "forecast": 531.0091387479558,
-              "noaa": 428.6081677547925,
-              "normal": 531.0091387479558,
-              "cold10": 650.1736591677416,
-              "cold20": 685.5204324544209
+              "forecast": 531.2648913233757,
+              "noaa": 477.9049410187922,
+              "normal": 531.2648913233757,
+              "severe10": 650.6672597098043,
+              "severe20": 686.0845838460484
             }
           },
           {
             "period": "2027-01",
             "actual_pj": null,
-            "normal_pj": 1680.4630740467214,
+            "normal_pj": 1680.5668043765852,
             "seasonal_pj": 1628.4930060000002,
-            "forecast_pj": 1680.4630740467214,
-            "noaa_pj": 1552.0230450104773,
-            "cold10_pj": 1799.6275944665063,
-            "cold20_pj": 1834.9743677531856,
+            "forecast_pj": 1680.5668043765852,
+            "noaa_pj": 1576.2026802247722,
+            "severe10_pj": 1799.9691727630127,
+            "severe20_pj": 1835.3864968992577,
             "normal_hdd": 462.78720000000004,
-            "projected_hdd": 413.336,
-            "air_c": 1.5952,
-            "nino34_c": 3.417,
-            "weather_issue": "2026-11-08",
+            "normal_cdd": 0.0,
+            "projected_hdd": 422.68559999999997,
+            "projected_cdd": 0.0,
+            "air_c": 1.2936,
+            "nino34_c": 3.304,
+            "weather_issue": "2026-12-08",
             "lng_import_pj": 410.2160652,
             "lng_export_pj": null,
             "lng_need_pj": {
-              "forecast": 462.18613324672106,
-              "noaa": 333.74610421047714,
-              "normal": 462.18613324672106,
-              "cold10": 581.3506536665059,
-              "cold20": 616.6974269531852
+              "forecast": 462.28986357658505,
+              "noaa": 357.925739424772,
+              "normal": 462.28986357658505,
+              "severe10": 581.6922319630125,
+              "severe20": 617.1095560992576
             }
           },
           {
             "period": "2027-02",
             "actual_pj": null,
-            "normal_pj": 1463.342097124777,
+            "normal_pj": 1463.6834815006887,
             "seasonal_pj": 1292.3046650689657,
-            "forecast_pj": 1463.342097124777,
-            "noaa_pj": 1375.7089035989802,
-            "cold10_pj": 1570.974567181357,
-            "cold20_pj": 1602.9006849886805,
+            "forecast_pj": 1463.6834815006887,
+            "noaa_pj": 1399.2082845662353,
+            "severe10_pj": 1571.530781978753,
+            "severe20_pj": 1603.5206231340708,
             "normal_hdd": 395.6291037735849,
-            "projected_hdd": 361.8891037735849,
-            "air_c": 1.205,
-            "nino34_c": 3.022,
-            "weather_issue": "2026-11-08",
+            "normal_cdd": 0.0,
+            "projected_hdd": 370.8547037735849,
+            "projected_cdd": 0.0,
+            "air_c": 0.8848,
+            "nino34_c": 2.979,
+            "weather_issue": "2026-12-08",
             "lng_import_pj": 372.9866855793104,
             "lng_export_pj": null,
             "lng_need_pj": {
-              "forecast": 544.0241176351217,
-              "noaa": 456.39092410932494,
-              "normal": 544.0241176351217,
-              "cold10": 651.6565876917018,
-              "cold20": 683.5827054990252
+              "forecast": 544.3655020110334,
+              "noaa": 479.89030507658003,
+              "normal": 544.3655020110334,
+              "severe10": 652.2128024890978,
+              "severe20": 684.2026436444155
             }
           }
         ],
@@ -3444,6 +3505,4167 @@
         },
         "kind": "eurostat"
       }
+    },
+    "IND": {
+      "label": "인도",
+      "group": "south_asia",
+      "annual": {
+        "coal": {
+          "actual": [
+            {
+              "period": "1990",
+              "value": 3724.1732189876675
+            },
+            {
+              "period": "1991",
+              "value": 3973.532136109776
+            },
+            {
+              "period": "1992",
+              "value": 4182.391095337023
+            },
+            {
+              "period": "1993",
+              "value": 4358.151455067382
+            },
+            {
+              "period": "1994",
+              "value": 4562.643194330579
+            },
+            {
+              "period": "1995",
+              "value": 4798.783481233662
+            },
+            {
+              "period": "1996",
+              "value": 5040.698887962938
+            },
+            {
+              "period": "1997",
+              "value": 5253.102170778474
+            },
+            {
+              "period": "1998",
+              "value": 5268.877195291375
+            },
+            {
+              "period": "1999",
+              "value": 5560.568440503629
+            },
+            {
+              "period": "2000",
+              "value": 5739.883954411531
+            },
+            {
+              "period": "2001",
+              "value": 5910.701307300938
+            },
+            {
+              "period": "2002",
+              "value": 6161.5991813943265
+            },
+            {
+              "period": "2003",
+              "value": 6342.159116062944
+            },
+            {
+              "period": "2004",
+              "value": 7038.130168564903
+            },
+            {
+              "period": "2005",
+              "value": 7472.975865283844
+            },
+            {
+              "period": "2006",
+              "value": 8010.440252015333
+            },
+            {
+              "period": "2007",
+              "value": 8777.447325450232
+            },
+            {
+              "period": "2008",
+              "value": 9627.384485127153
+            },
+            {
+              "period": "2009",
+              "value": 10764.679581706623
+            },
+            {
+              "period": "2010",
+              "value": 11456.608512331017
+            },
+            {
+              "period": "2011",
+              "value": 11950.906060732454
+            },
+            {
+              "period": "2012",
+              "value": 12967.717985847226
+            },
+            {
+              "period": "2013",
+              "value": 13552.450004201708
+            },
+            {
+              "period": "2014",
+              "value": 14974.781367599011
+            },
+            {
+              "period": "2015",
+              "value": 15924.998073921104
+            },
+            {
+              "period": "2016",
+              "value": 15889.476641367157
+            },
+            {
+              "period": "2017",
+              "value": 15980.92936986769
+            },
+            {
+              "period": "2018",
+              "value": 17160.4274491944
+            },
+            {
+              "period": "2019",
+              "value": 17860.645853278405
+            },
+            {
+              "period": "2020",
+              "value": 17218.700283685568
+            },
+            {
+              "period": "2021",
+              "value": 17606.43734757032
+            },
+            {
+              "period": "2022",
+              "value": 18980.605951799367
+            },
+            {
+              "period": "2023",
+              "value": 21246.76190326187
+            },
+            {
+              "period": "2024",
+              "value": 21854.313449722904
+            },
+            {
+              "period": "2025",
+              "value": 21764.627323562127
+            }
+          ],
+          "latest_flows": {
+            "demand": {
+              "period": "2025",
+              "value": 21764.627323562127
+            },
+            "production": {
+              "period": "2025",
+              "value": 17300.37619953768
+            }
+          },
+          "outlook": {
+            "year": "2027",
+            "value": 21764.627323562127,
+            "method": "previous",
+            "years_ahead": 2,
+            "backtest_years": 10,
+            "mae_pj": 1322.7578343181083,
+            "persistence_mae_pj": 1322.7578343181083
+          }
+        },
+        "gas": {
+          "actual": [
+            {
+              "period": "1990",
+              "value": 436.0800107338942
+            },
+            {
+              "period": "1991",
+              "value": 490.7266286203471
+            },
+            {
+              "period": "1992",
+              "value": 521.0582338782227
+            },
+            {
+              "period": "1993",
+              "value": 581.2694075708174
+            },
+            {
+              "period": "1994",
+              "value": 648.808364842278
+            },
+            {
+              "period": "1995",
+              "value": 685.8697010928703
+            },
+            {
+              "period": "1996",
+              "value": 683.761463251229
+            },
+            {
+              "period": "1997",
+              "value": 703.872094523324
+            },
+            {
+              "period": "1998",
+              "value": 746.8672372429754
+            },
+            {
+              "period": "1999",
+              "value": 738.5455967165913
+            },
+            {
+              "period": "2000",
+              "value": 705.6057696329874
+            },
+            {
+              "period": "2001",
+              "value": 695.8971890188726
+            },
+            {
+              "period": "2002",
+              "value": 904.2849372004084
+            },
+            {
+              "period": "2003",
+              "value": 951.163914566118
+            },
+            {
+              "period": "2004",
+              "value": 1073.1080061771586
+            },
+            {
+              "period": "2005",
+              "value": 1252.19161500023
+            },
+            {
+              "period": "2006",
+              "value": 1351.488946740649
+            },
+            {
+              "period": "2007",
+              "value": 1470.156492994529
+            },
+            {
+              "period": "2008",
+              "value": 1533.8618436006038
+            },
+            {
+              "period": "2009",
+              "value": 1902.0743168724862
+            },
+            {
+              "period": "2010",
+              "value": 2305.2962966819073
+            },
+            {
+              "period": "2011",
+              "value": 2288.137943101394
+            },
+            {
+              "period": "2012",
+              "value": 2131.2105009796146
+            },
+            {
+              "period": "2013",
+              "value": 1876.6949228686642
+            },
+            {
+              "period": "2014",
+              "value": 1835.300394855675
+            },
+            {
+              "period": "2015",
+              "value": 1774.5669724946492
+            },
+            {
+              "period": "2016",
+              "value": 1933.3876336354597
+            },
+            {
+              "period": "2017",
+              "value": 2010.3183627146448
+            },
+            {
+              "period": "2018",
+              "value": 2201.9460575604157
+            },
+            {
+              "period": "2019",
+              "value": 2169.82187687086
+            },
+            {
+              "period": "2020",
+              "value": 2215.1662819284434
+            },
+            {
+              "period": "2021",
+              "value": 2342.208512537017
+            },
+            {
+              "period": "2022",
+              "value": 2245.0567023287786
+            },
+            {
+              "period": "2023",
+              "value": 2557.634780636395
+            },
+            {
+              "period": "2024",
+              "value": 2648.5587326301206
+            },
+            {
+              "period": "2025",
+              "value": 2409.0445935728376
+            }
+          ],
+          "latest_flows": {
+            "demand": {
+              "period": "2025",
+              "value": 2409.0445935728376
+            },
+            "exports": {
+              "period": "2025",
+              "value": 0.0
+            },
+            "imports": {
+              "period": "2025",
+              "value": 1251.2879309069137
+            },
+            "production": {
+              "period": "2025",
+              "value": 1217.9954155418516
+            }
+          },
+          "outlook": {
+            "year": "2027",
+            "value": 2409.0445935728376,
+            "method": "previous",
+            "years_ahead": 2,
+            "backtest_years": 10,
+            "mae_pj": 174.49163329797491,
+            "persistence_mae_pj": 174.49163329797491
+          }
+        }
+      },
+      "gas": {
+        "method": "seasonal",
+        "weather_verified": false,
+        "demand_scope": "observed",
+        "cold_warm_verified": false,
+        "verified": {
+          "observed": {
+            "weather": {
+              "winters": 10,
+              "from": "2016",
+              "through": "2025",
+              "baseline_mae_pj": 45.39,
+              "candidate_mae_pj": 45.43
+            },
+            "enso": {
+              "winters": 10,
+              "from": "2016",
+              "through": "2025",
+              "baseline_mae_pj": 45.43,
+              "candidate_mae_pj": 46.07
+            }
+          },
+          "noaa": null
+        },
+        "severe_return": {
+          "kind": "hot",
+          "years": 30,
+          "from": "1990",
+          "through": "2019",
+          "normal_hdd": 67.4,
+          "normal_cdd": 152.1,
+          "severe10": {
+            "anomaly_c": 0.527,
+            "hdd": 55.6,
+            "cdd": 179.4
+          },
+          "severe20": {
+            "anomaly_c": 0.844,
+            "hdd": 49.2,
+            "cdd": 196.5
+          }
+        },
+        "temperature_history": {
+          "from": "1990-01",
+          "through": "2026-11",
+          "points": 5
+        },
+        "actual_from": "2013-01",
+        "actual_through": "2026-03",
+        "actual_months": 159,
+        "months": [
+          {
+            "period": "2026-12",
+            "actual_pj": null,
+            "normal_pj": 205.940721,
+            "seasonal_pj": 205.940721,
+            "forecast_pj": 205.940721,
+            "noaa_pj": 209.83397934020067,
+            "severe10_pj": 207.39119357551075,
+            "severe20_pj": 208.30792011646136,
+            "normal_hdd": 23.180533333333333,
+            "normal_cdd": 39.62766666666666,
+            "projected_hdd": 12.829600000000001,
+            "projected_cdd": 62.542200000000015,
+            "air_c": 1.35,
+            "nino34_c": 3.337,
+            "weather_issue": "2026-12-08",
+            "lng_import_pj": 95.261898,
+            "lng_export_pj": 0.0,
+            "lng_need_pj": {
+              "forecast": 95.26189800000003,
+              "noaa": 99.15515634020068,
+              "normal": 95.26189800000003,
+              "severe10": 96.71237057551076,
+              "severe20": 97.62909711646137
+            }
+          },
+          {
+            "period": "2027-01",
+            "actual_pj": null,
+            "normal_pj": 208.46259,
+            "seasonal_pj": 208.46259,
+            "forecast_pj": 208.46259,
+            "noaa_pj": 213.2510243271563,
+            "severe10_pj": 209.79486300854745,
+            "severe20_pj": 210.64357266645135,
+            "normal_hdd": 34.7068,
+            "normal_cdd": 36.40539999999999,
+            "projected_hdd": 19.11316,
+            "projected_cdd": 64.58866666666664,
+            "air_c": 1.746,
+            "nino34_c": 3.304,
+            "weather_issue": "2026-12-08",
+            "lng_import_pj": 95.706906,
+            "lng_export_pj": 0.0,
+            "lng_need_pj": {
+              "forecast": 95.70690599999998,
+              "noaa": 100.4953403271563,
+              "normal": 95.70690599999998,
+              "severe10": 97.03917900854745,
+              "severe20": 97.88788866645135
+            }
+          },
+          {
+            "period": "2027-02",
+            "actual_pj": null,
+            "normal_pj": 187.41887337931033,
+            "seasonal_pj": 187.41887337931033,
+            "forecast_pj": 187.41887337931033,
+            "noaa_pj": 192.44551608776828,
+            "severe10_pj": 189.26163244734084,
+            "severe20_pj": 190.40376962172974,
+            "normal_hdd": 9.534462264150944,
+            "normal_cdd": 76.09700000000001,
+            "projected_hdd": 4.8375811320754725,
+            "projected_cdd": 105.68228867924527,
+            "air_c": 1.398,
+            "nino34_c": 2.979,
+            "weather_issue": "2026-12-08",
+            "lng_import_pj": 97.0801611724138,
+            "lng_export_pj": 0.0,
+            "lng_need_pj": {
+              "forecast": 97.08016117241377,
+              "noaa": 102.10680388087175,
+              "normal": 97.08016117241377,
+              "severe10": 98.92292024044431,
+              "severe20": 100.0650574148332
+            }
+          }
+        ],
+        "recent_gas": [
+          {
+            "period": "2024-04",
+            "value": 205.22277
+          },
+          {
+            "period": "2024-05",
+            "value": 228.97656
+          },
+          {
+            "period": "2024-06",
+            "value": 216.624627
+          },
+          {
+            "period": "2024-07",
+            "value": 201.880782
+          },
+          {
+            "period": "2024-08",
+            "value": 207.00577800000002
+          },
+          {
+            "period": "2024-09",
+            "value": 199.395144
+          },
+          {
+            "period": "2024-10",
+            "value": 208.67403600000003
+          },
+          {
+            "period": "2024-11",
+            "value": 199.92165300000002
+          },
+          {
+            "period": "2024-12",
+            "value": 203.805234
+          },
+          {
+            "period": "2025-01",
+            "value": 202.259592
+          },
+          {
+            "period": "2025-02",
+            "value": 184.67553600000002
+          },
+          {
+            "period": "2025-03",
+            "value": 203.90513400000003
+          },
+          {
+            "period": "2025-04",
+            "value": 191.014542
+          },
+          {
+            "period": "2025-05",
+            "value": 202.852458
+          },
+          {
+            "period": "2025-06",
+            "value": 201.70902600000002
+          },
+          {
+            "period": "2025-07",
+            "value": 208.19142
+          },
+          {
+            "period": "2025-08",
+            "value": 204.554934
+          },
+          {
+            "period": "2025-09",
+            "value": 200.450682
+          },
+          {
+            "period": "2025-10",
+            "value": 203.552541
+          },
+          {
+            "period": "2025-11",
+            "value": 203.17059899999998
+          },
+          {
+            "period": "2025-12",
+            "value": 209.92069800000002
+          },
+          {
+            "period": "2026-01",
+            "value": 213.117858
+          },
+          {
+            "period": "2026-02",
+            "value": 188.458056
+          },
+          {
+            "period": "2026-03",
+            "value": 166.756581
+          }
+        ],
+        "latest_flows": {
+          "stock": {
+            "period": "2024-09",
+            "value": 9.656352
+          },
+          "lng_export": {
+            "period": "2026-03",
+            "value": 0.0
+          },
+          "pipe_export": {
+            "period": "2026-03",
+            "value": 0.0
+          },
+          "lng_import": {
+            "period": "2026-03",
+            "value": 100.130229
+          },
+          "pipe_import": {
+            "period": "2026-03",
+            "value": 0.0
+          },
+          "production": {
+            "period": "2026-03",
+            "value": 100.30118399999999
+          },
+          "power_heat": {
+            "period": "2026-03",
+            "value": 17.711397
+          },
+          "demand": {
+            "period": "2026-03",
+            "value": 166.756581
+          }
+        },
+        "sectors": {
+          "power_heat": {
+            "period": "2026-03",
+            "value": 17.711397
+          }
+        },
+        "lng_importer": true
+      },
+      "power": {
+        "months": [
+          {
+            "period": "2026-12",
+            "electricity_pj": 517.0476,
+            "coal_share": 0.7462082794698205,
+            "coal_input_pj": 1071.7366666666665,
+            "observed_output": false,
+            "coal_input_mt": 62.22674115936058,
+            "coal_demand_pj": 1071.7366666666665,
+            "coal_demand_mt": 62.22674115936058
+          },
+          {
+            "period": "2027-01",
+            "electricity_pj": 544.9992,
+            "coal_share": 0.7520532140230664,
+            "coal_input_pj": 1138.5233333333333,
+            "observed_output": false,
+            "coal_input_mt": 66.10448160514468,
+            "coal_demand_pj": 1138.5233333333333,
+            "coal_demand_mt": 66.10448160514468
+          },
+          {
+            "period": "2027-02",
+            "electricity_pj": 511.90079999999995,
+            "coal_share": 0.7444522237471717,
+            "coal_input_pj": 1058.5713580498782,
+            "observed_output": false,
+            "coal_input_mt": 61.46234233168215,
+            "coal_demand_pj": 1058.5713580498782,
+            "coal_demand_mt": 61.46234233168215
+          }
+        ],
+        "efficiency": 0.36,
+        "actual_through": "2026-09",
+        "last_winter_input_pj": 3310.41,
+        "coal_heat": {
+          "gj_per_t": 17.22,
+          "year": "2025",
+          "basis": "eia"
+        },
+        "coal_demand": {
+          "basis": "estimate"
+        }
+      },
+      "heat": null
+    },
+    "IDN": {
+      "label": "인도네시아",
+      "group": "south_asia",
+      "annual": {
+        "coal": {
+          "actual": [
+            {
+              "period": "1990",
+              "value": 175.93147459703576
+            },
+            {
+              "period": "1991",
+              "value": 193.96255263251396
+            },
+            {
+              "period": "1992",
+              "value": 200.15273830374724
+            },
+            {
+              "period": "1993",
+              "value": 200.10172730858162
+            },
+            {
+              "period": "1994",
+              "value": 224.4431827873623
+            },
+            {
+              "period": "1995",
+              "value": 241.71181676954586
+            },
+            {
+              "period": "1996",
+              "value": 261.5704234393889
+            },
+            {
+              "period": "1997",
+              "value": 309.50263311069835
+            },
+            {
+              "period": "1998",
+              "value": 345.5161232793466
+            },
+            {
+              "period": "1999",
+              "value": 445.56482046462503
+            },
+            {
+              "period": "2000",
+              "value": 485.95604345788024
+            },
+            {
+              "period": "2001",
+              "value": 537.4894248817311
+            },
+            {
+              "period": "2002",
+              "value": 561.6835221401681
+            },
+            {
+              "period": "2003",
+              "value": 623.1489772487323
+            },
+            {
+              "period": "2004",
+              "value": 688.5417599906893
+            },
+            {
+              "period": "2005",
+              "value": 781.6838962950188
+            },
+            {
+              "period": "2006",
+              "value": 818.5675533606917
+            },
+            {
+              "period": "2007",
+              "value": 974.6391805956563
+            },
+            {
+              "period": "2008",
+              "value": 1019.7706349896982
+            },
+            {
+              "period": "2009",
+              "value": 1079.6244552845208
+            },
+            {
+              "period": "2010",
+              "value": 1286.2242091766996
+            },
+            {
+              "period": "2011",
+              "value": 1317.7308177519103
+            },
+            {
+              "period": "2012",
+              "value": 1330.8538928153246
+            },
+            {
+              "period": "2013",
+              "value": 1419.98030363726
+            },
+            {
+              "period": "2014",
+              "value": 1594.8131917879198
+            },
+            {
+              "period": "2015",
+              "value": 1809.4429566004205
+            },
+            {
+              "period": "2016",
+              "value": 1874.5974969445444
+            },
+            {
+              "period": "2017",
+              "value": 1994.8919949034082
+            },
+            {
+              "period": "2018",
+              "value": 2305.617948350572
+            },
+            {
+              "period": "2019",
+              "value": 2779.106973012325
+            },
+            {
+              "period": "2020",
+              "value": 2645.2601240532804
+            },
+            {
+              "period": "2021",
+              "value": 3069.031199821844
+            },
+            {
+              "period": "2022",
+              "value": 4777.443932535911
+            },
+            {
+              "period": "2023",
+              "value": 5438.187908631028
+            },
+            {
+              "period": "2024",
+              "value": 5999.6796888337985
+            },
+            {
+              "period": "2025",
+              "value": 5673.749399605567
+            }
+          ],
+          "latest_flows": {
+            "demand": {
+              "period": "2025",
+              "value": 5673.749399605567
+            },
+            "production": {
+              "period": "2025",
+              "value": 15064.25673240166
+            }
+          },
+          "outlook": {
+            "year": "2027",
+            "value": 6960.083830778525,
+            "method": "trend",
+            "years_ahead": 2,
+            "backtest_years": 10,
+            "mae_pj": 600.4902863101753,
+            "persistence_mae_pj": 826.9172940051026
+          }
+        },
+        "gas": {
+          "actual": [
+            {
+              "period": "1990",
+              "value": 657.6936485320431
+            },
+            {
+              "period": "1991",
+              "value": 798.9660186235824
+            },
+            {
+              "period": "1992",
+              "value": 832.1640526384127
+            },
+            {
+              "period": "1993",
+              "value": 879.428154583724
+            },
+            {
+              "period": "1994",
+              "value": 998.9397001892255
+            },
+            {
+              "period": "1995",
+              "value": 1098.373090850966
+            },
+            {
+              "period": "1996",
+              "value": 1176.5886255371233
+            },
+            {
+              "period": "1997",
+              "value": 1164.8921868862417
+            },
+            {
+              "period": "1998",
+              "value": 1017.2246489188609
+            },
+            {
+              "period": "1999",
+              "value": 1163.7956457627215
+            },
+            {
+              "period": "2000",
+              "value": 991.2731756622177
+            },
+            {
+              "period": "2001",
+              "value": 751.1306696113041
+            },
+            {
+              "period": "2002",
+              "value": 824.9644385949945
+            },
+            {
+              "period": "2003",
+              "value": 833.3712538753156
+            },
+            {
+              "period": "2004",
+              "value": 698.8622093901769
+            },
+            {
+              "period": "2005",
+              "value": 744.1859091623433
+            },
+            {
+              "period": "2006",
+              "value": 1027.0935190305424
+            },
+            {
+              "period": "2007",
+              "value": 1165.9887280097619
+            },
+            {
+              "period": "2008",
+              "value": 1242.0155792404921
+            },
+            {
+              "period": "2009",
+              "value": 1391.510685747073
+            },
+            {
+              "period": "2010",
+              "value": 1511.3991819186097
+            },
+            {
+              "period": "2011",
+              "value": 1366.2902399061095
+            },
+            {
+              "period": "2012",
+              "value": 1426.2344879918778
+            },
+            {
+              "period": "2013",
+              "value": 1541.736819669334
+            },
+            {
+              "period": "2014",
+              "value": 1524.9231891086915
+            },
+            {
+              "period": "2015",
+              "value": 1553.7987720280555
+            },
+            {
+              "period": "2016",
+              "value": 1532.5201984041448
+            },
+            {
+              "period": "2017",
+              "value": 1546.9340556660538
+            },
+            {
+              "period": "2018",
+              "value": 1578.1989777843237
+            },
+            {
+              "period": "2019",
+              "value": 1557.3933517185271
+            },
+            {
+              "period": "2020",
+              "value": 1541.585335636219
+            },
+            {
+              "period": "2021",
+              "value": 1578.7806170617594
+            },
+            {
+              "period": "2022",
+              "value": 1547.906855624188
+            },
+            {
+              "period": "2023",
+              "value": 1672.7420092821887
+            },
+            {
+              "period": "2024",
+              "value": 1744.4042956381738
+            },
+            {
+              "period": "2025",
+              "value": 1795.7829682917136
+            }
+          ],
+          "latest_flows": {
+            "demand": {
+              "period": "2025",
+              "value": 1795.7829682917136
+            },
+            "exports": {
+              "period": "2025",
+              "value": 746.1809489098872
+            },
+            "imports": {
+              "period": "2025",
+              "value": 23.59372902828309
+            },
+            "production": {
+              "period": "2025",
+              "value": 2517.235873749892
+            }
+          },
+          "outlook": {
+            "year": "2027",
+            "value": 1795.7829682917136,
+            "method": "previous",
+            "years_ahead": 2,
+            "backtest_years": 10,
+            "mae_pj": 54.8422019813353,
+            "persistence_mae_pj": 54.8422019813353
+          }
+        }
+      },
+      "gas": {
+        "method": "seasonal",
+        "weather_verified": false,
+        "demand_scope": "observed",
+        "cold_warm_verified": false,
+        "verified": {
+          "observed": {
+            "weather": {
+              "winters": 3,
+              "from": "2012",
+              "through": "2025",
+              "baseline_mae_pj": 39.13,
+              "candidate_mae_pj": 39.09
+            },
+            "enso": {
+              "winters": 1,
+              "from": "2012",
+              "through": "2012",
+              "baseline_mae_pj": 70.95,
+              "candidate_mae_pj": 67.71
+            }
+          },
+          "noaa": null
+        },
+        "severe_return": {
+          "kind": "hot",
+          "years": 30,
+          "from": "1990",
+          "through": "2019",
+          "normal_hdd": 0.0,
+          "normal_cdd": 438.6,
+          "severe10": {
+            "anomaly_c": 0.628,
+            "hdd": 0.0,
+            "cdd": 495.1
+          },
+          "severe20": {
+            "anomaly_c": 0.97,
+            "hdd": 0.0,
+            "cdd": 525.9
+          }
+        },
+        "temperature_history": {
+          "from": "1990-01",
+          "through": "2026-11",
+          "points": 5
+        },
+        "actual_from": "2009-01",
+        "actual_through": "2026-09",
+        "actual_months": 213,
+        "months": [
+          {
+            "period": "2026-12",
+            "actual_pj": null,
+            "normal_pj": 112.5195,
+            "seasonal_pj": 112.5195,
+            "forecast_pj": 112.5195,
+            "noaa_pj": 113.37420263188868,
+            "severe10_pj": 113.07861797169382,
+            "severe20_pj": 113.38310578430419,
+            "normal_hdd": 0.0,
+            "normal_cdd": 158.81455555555556,
+            "projected_hdd": 0.0,
+            "projected_cdd": 188.57455555555558,
+            "air_c": 0.96,
+            "nino34_c": 3.337,
+            "weather_issue": "2026-12-08",
+            "lng_import_pj": null,
+            "lng_export_pj": 43.4364
+          },
+          {
+            "period": "2027-01",
+            "actual_pj": null,
+            "normal_pj": 135.42329999999998,
+            "seasonal_pj": 135.42329999999998,
+            "forecast_pj": 135.42329999999998,
+            "noaa_pj": 136.56023256346026,
+            "severe10_pj": 135.9824179716938,
+            "severe20_pj": 136.28690578430417,
+            "normal_hdd": 0.0,
+            "normal_cdd": 146.69133333333332,
+            "projected_hdd": 0.0,
+            "projected_cdd": 186.27833333333336,
+            "air_c": 1.277,
+            "nino34_c": 3.304,
+            "weather_issue": "2026-12-08",
+            "lng_import_pj": null,
+            "lng_export_pj": 43.5222
+          },
+          {
+            "period": "2027-02",
+            "actual_pj": null,
+            "normal_pj": 109.39316896551725,
+            "seasonal_pj": 109.39316896551725,
+            "forecast_pj": 109.39316896551725,
+            "noaa_pj": 110.39434281456427,
+            "severe10_pj": 109.89817874640202,
+            "severe20_pj": 110.17319999650168,
+            "normal_hdd": 0.0,
+            "normal_cdd": 133.10279874213836,
+            "projected_hdd": 0.0,
+            "projected_cdd": 167.96279874213838,
+            "air_c": 1.245,
+            "nino34_c": 2.979,
+            "weather_issue": "2026-12-08",
+            "lng_import_pj": null,
+            "lng_export_pj": 36.32177586206896
+          }
+        ],
+        "recent_gas": [
+          {
+            "period": "2024-10",
+            "value": 123.9813
+          },
+          {
+            "period": "2024-11",
+            "value": 123.2973
+          },
+          {
+            "period": "2024-12",
+            "value": 112.3416
+          },
+          {
+            "period": "2025-01",
+            "value": 150.3279
+          },
+          {
+            "period": "2025-02",
+            "value": 107.1657
+          },
+          {
+            "period": "2025-03",
+            "value": 144.34470000000002
+          },
+          {
+            "period": "2025-04",
+            "value": 126.48780000000001
+          },
+          {
+            "period": "2025-05",
+            "value": 134.8704
+          },
+          {
+            "period": "2025-06",
+            "value": 114.93180000000001
+          },
+          {
+            "period": "2025-07",
+            "value": 139.914
+          },
+          {
+            "period": "2025-08",
+            "value": 127.06110000000001
+          },
+          {
+            "period": "2025-09",
+            "value": 135.027
+          },
+          {
+            "period": "2025-10",
+            "value": 130.0806
+          },
+          {
+            "period": "2025-11",
+            "value": 134.6445
+          },
+          {
+            "period": "2025-12",
+            "value": 120.3372
+          },
+          {
+            "period": "2026-01",
+            "value": 135.57330000000002
+          },
+          {
+            "period": "2026-02",
+            "value": 109.4508
+          },
+          {
+            "period": "2026-03",
+            "value": 129.9681
+          },
+          {
+            "period": "2026-04",
+            "value": 140.427
+          },
+          {
+            "period": "2026-05",
+            "value": 137.92680000000001
+          },
+          {
+            "period": "2026-06",
+            "value": 134.91180000000003
+          },
+          {
+            "period": "2026-07",
+            "value": 166.9176
+          },
+          {
+            "period": "2026-08",
+            "value": 150.633
+          },
+          {
+            "period": "2026-09",
+            "value": 135.6237
+          }
+        ],
+        "latest_flows": {
+          "pipe_export": {
+            "period": "2026-09",
+            "value": 14.4342
+          },
+          "pipe_import": {
+            "period": "2023-05",
+            "value": 0.0
+          },
+          "production": {
+            "period": "2026-09",
+            "value": 182.4678
+          },
+          "power_heat": {
+            "period": "2026-09",
+            "value": 11.080800000000002
+          },
+          "demand": {
+            "period": "2026-09",
+            "value": 135.6237
+          },
+          "lng_export": {
+            "period": "2026-09",
+            "value": 0.0
+          },
+          "lng_import": {
+            "period": "2023-05",
+            "value": 0.0
+          }
+        },
+        "sectors": {
+          "power_heat": {
+            "period": "2026-09",
+            "value": 11.080800000000002
+          }
+        },
+        "lng_importer": false
+      },
+      "power": null,
+      "heat": null
+    },
+    "THA": {
+      "label": "태국",
+      "group": "south_asia",
+      "annual": {
+        "coal": {
+          "actual": [
+            {
+              "period": "1990",
+              "value": 138.44685401298972
+            },
+            {
+              "period": "1991",
+              "value": 164.2594262631802
+            },
+            {
+              "period": "1992",
+              "value": 174.45155115048402
+            },
+            {
+              "period": "1993",
+              "value": 186.0292842551316
+            },
+            {
+              "period": "1994",
+              "value": 213.60522249530152
+            },
+            {
+              "period": "1995",
+              "value": 248.6883100910144
+            },
+            {
+              "period": "1996",
+              "value": 310.7713431016669
+            },
+            {
+              "period": "1997",
+              "value": 319.0906004310434
+            },
+            {
+              "period": "1998",
+              "value": 251.3378077166595
+            },
+            {
+              "period": "1999",
+              "value": 268.5939020724008
+            },
+            {
+              "period": "2000",
+              "value": 283.1333060869365
+            },
+            {
+              "period": "2001",
+              "value": 317.93209325279526
+            },
+            {
+              "period": "2002",
+              "value": 333.4959312324027
+            },
+            {
+              "period": "2003",
+              "value": 353.8750883006791
+            },
+            {
+              "period": "2004",
+              "value": 388.95146077158626
+            },
+            {
+              "period": "2005",
+              "value": 417.68007704658896
+            },
+            {
+              "period": "2006",
+              "value": 455.66740371350454
+            },
+            {
+              "period": "2007",
+              "value": 521.7069706689853
+            },
+            {
+              "period": "2008",
+              "value": 560.9386050999851
+            },
+            {
+              "period": "2009",
+              "value": 554.5605035739432
+            },
+            {
+              "period": "2010",
+              "value": 583.6287045578537
+            },
+            {
+              "period": "2011",
+              "value": 589.2605818757806
+            },
+            {
+              "period": "2012",
+              "value": 610.328073426461
+            },
+            {
+              "period": "2013",
+              "value": 620.1554782351869
+            },
+            {
+              "period": "2014",
+              "value": 645.243381880432
+            },
+            {
+              "period": "2015",
+              "value": 638.5868529488664
+            },
+            {
+              "period": "2016",
+              "value": 589.9908013136901
+            },
+            {
+              "period": "2017",
+              "value": 622.4574524723298
+            },
+            {
+              "period": "2018",
+              "value": 595.6462964834038
+            },
+            {
+              "period": "2019",
+              "value": 613.237087044898
+            },
+            {
+              "period": "2020",
+              "value": 639.9655649054405
+            },
+            {
+              "period": "2021",
+              "value": 607.109893544992
+            },
+            {
+              "period": "2022",
+              "value": 661.900610460089
+            },
+            {
+              "period": "2023",
+              "value": 841.5337669568019
+            },
+            {
+              "period": "2024",
+              "value": 885.1711459382641
+            },
+            {
+              "period": "2025",
+              "value": 851.8725083396839
+            }
+          ],
+          "latest_flows": {
+            "demand": {
+              "period": "2025",
+              "value": 851.8725083396839
+            },
+            "production": {
+              "period": "2025",
+              "value": 161.175005564302
+            }
+          },
+          "outlook": {
+            "year": "2027",
+            "value": 851.8725083396839,
+            "method": "previous",
+            "years_ahead": 2,
+            "backtest_years": 10,
+            "mae_pj": 62.66724993898822,
+            "persistence_mae_pj": 62.66724993898822
+          }
+        },
+        "gas": {
+          "actual": [
+            {
+              "period": "1990",
+              "value": 197.506455610464
+            },
+            {
+              "period": "1991",
+              "value": 224.093863096488
+            },
+            {
+              "period": "1992",
+              "value": 236.43801657214203
+            },
+            {
+              "period": "1993",
+              "value": 294.7583020104629
+            },
+            {
+              "period": "1994",
+              "value": 324.59426339365876
+            },
+            {
+              "period": "1995",
+              "value": 349.08316478882153
+            },
+            {
+              "period": "1996",
+              "value": 397.4042758485797
+            },
+            {
+              "period": "1997",
+              "value": 498.96678657657617
+            },
+            {
+              "period": "1998",
+              "value": 527.4698137808848
+            },
+            {
+              "period": "1999",
+              "value": 583.1653841801087
+            },
+            {
+              "period": "2000",
+              "value": 653.6038996850097
+            },
+            {
+              "period": "2001",
+              "value": 776.7893965679989
+            },
+            {
+              "period": "2002",
+              "value": 857.7117841480476
+            },
+            {
+              "period": "2003",
+              "value": 945.186591775064
+            },
+            {
+              "period": "2004",
+              "value": 979.259176019295
+            },
+            {
+              "period": "2005",
+              "value": 1066.7339836463113
+            },
+            {
+              "period": "2006",
+              "value": 1090.9779378200913
+            },
+            {
+              "period": "2007",
+              "value": 1159.77834831325
+            },
+            {
+              "period": "2008",
+              "value": 1222.3539597617898
+            },
+            {
+              "period": "2009",
+              "value": 1283.2914661985878
+            },
+            {
+              "period": "2010",
+              "value": 1474.622131570039
+            },
+            {
+              "period": "2011",
+              "value": 1512.953788844799
+            },
+            {
+              "period": "2012",
+              "value": 1663.0042079203552
+            },
+            {
+              "period": "2013",
+              "value": 1708.8711482491276
+            },
+            {
+              "period": "2014",
+              "value": 1726.3988718747657
+            },
+            {
+              "period": "2015",
+              "value": 1741.2073411809124
+            },
+            {
+              "period": "2016",
+              "value": 1702.6139149572036
+            },
+            {
+              "period": "2017",
+              "value": 1724.2039556035738
+            },
+            {
+              "period": "2018",
+              "value": 1722.1020586488623
+            },
+            {
+              "period": "2019",
+              "value": 1752.2292445912944
+            },
+            {
+              "period": "2020",
+              "value": 1592.420842463752
+            },
+            {
+              "period": "2021",
+              "value": 1597.687101218131
+            },
+            {
+              "period": "2022",
+              "value": 1473.192177915845
+            },
+            {
+              "period": "2023",
+              "value": 1462.0545936307979
+            },
+            {
+              "period": "2024",
+              "value": 1479.7370668080705
+            },
+            {
+              "period": "2025",
+              "value": 1488.0556530395513
+            }
+          ],
+          "latest_flows": {
+            "demand": {
+              "period": "2025",
+              "value": 1488.0556530395513
+            },
+            "exports": {
+              "period": "2025",
+              "value": 0.0
+            },
+            "imports": {
+              "period": "2025",
+              "value": 520.469786723042
+            },
+            "production": {
+              "period": "2025",
+              "value": 945.6481899607513
+            }
+          },
+          "outlook": {
+            "year": "2027",
+            "value": 1488.0556530395513,
+            "method": "previous",
+            "years_ahead": 2,
+            "backtest_years": 10,
+            "mae_pj": 65.9932255168773,
+            "persistence_mae_pj": 65.9932255168773
+          }
+        }
+      },
+      "gas": {
+        "method": "seasonal",
+        "weather_verified": false,
+        "demand_scope": "calculated",
+        "cold_warm_verified": false,
+        "verified": {
+          "observed": {
+            "weather": {
+              "winters": 12,
+              "from": "2012",
+              "through": "2025",
+              "baseline_mae_pj": 22.8,
+              "candidate_mae_pj": 23.77
+            },
+            "enso": {
+              "winters": 12,
+              "from": "2012",
+              "through": "2025",
+              "baseline_mae_pj": 23.77,
+              "candidate_mae_pj": 25.78
+            }
+          },
+          "noaa": null
+        },
+        "severe_return": {
+          "kind": "hot",
+          "years": 30,
+          "from": "1990",
+          "through": "2019",
+          "normal_hdd": 10.2,
+          "normal_cdd": 323.1,
+          "severe10": {
+            "anomaly_c": 0.704,
+            "hdd": 6.7,
+            "cdd": 373.0
+          },
+          "severe20": {
+            "anomaly_c": 0.947,
+            "hdd": 5.8,
+            "cdd": 391.0
+          }
+        },
+        "temperature_history": {
+          "from": "1990-01",
+          "through": "2026-11",
+          "points": 5
+        },
+        "actual_from": "2009-01",
+        "actual_through": "2026-07",
+        "actual_months": 210,
+        "months": [
+          {
+            "period": "2026-12",
+            "actual_pj": null,
+            "normal_pj": 131.73,
+            "seasonal_pj": 131.73,
+            "forecast_pj": 131.73,
+            "noaa_pj": null,
+            "severe10_pj": 134.00541195970686,
+            "severe20_pj": 134.869772594744,
+            "normal_hdd": 6.81288888888889,
+            "normal_cdd": 92.0842222222222,
+            "projected_hdd": null,
+            "projected_cdd": null,
+            "air_c": null,
+            "nino34_c": null,
+            "weather_issue": null,
+            "lng_import_pj": 34.832100000000004,
+            "lng_export_pj": null,
+            "lng_need_pj": {
+              "forecast": 34.8321,
+              "normal": 34.8321,
+              "severe10": 37.10751195970687,
+              "severe20": 37.97187259474401
+            }
+          },
+          {
+            "period": "2027-01",
+            "actual_pj": null,
+            "normal_pj": 142.07039999999998,
+            "seasonal_pj": 142.07039999999998,
+            "forecast_pj": 142.07039999999998,
+            "noaa_pj": null,
+            "severe10_pj": 144.6905960791306,
+            "severe20_pj": 145.6680084247018,
+            "normal_hdd": 2.8857777777777778,
+            "normal_cdd": 104.48177777777778,
+            "projected_hdd": null,
+            "projected_cdd": null,
+            "air_c": null,
+            "nino34_c": null,
+            "weather_issue": null,
+            "lng_import_pj": 37.112700000000004,
+            "lng_export_pj": null,
+            "lng_need_pj": {
+              "forecast": 37.11269999999999,
+              "normal": 37.11269999999999,
+              "severe10": 39.7328960791306,
+              "severe20": 40.71030842470182
+            }
+          },
+          {
+            "period": "2027-02",
+            "actual_pj": null,
+            "normal_pj": 138.03853448275862,
+            "seasonal_pj": 138.03853448275862,
+            "forecast_pj": 138.03853448275862,
+            "noaa_pj": null,
+            "severe10_pj": 141.09738192910388,
+            "severe20_pj": 142.19472131405095,
+            "normal_hdd": 0.5445911949685535,
+            "normal_cdd": 126.5351257861635,
+            "projected_hdd": null,
+            "projected_cdd": null,
+            "air_c": null,
+            "nino34_c": null,
+            "weather_issue": null,
+            "lng_import_pj": 40.70341034482759,
+            "lng_export_pj": null,
+            "lng_need_pj": {
+              "forecast": 40.7034103448276,
+              "normal": 40.7034103448276,
+              "severe10": 43.76225779117283,
+              "severe20": 44.859597176119905
+            }
+          }
+        ],
+        "recent_gas": [
+          {
+            "period": "2024-08",
+            "value": 138.54780000000002
+          },
+          {
+            "period": "2024-09",
+            "value": 145.6569
+          },
+          {
+            "period": "2024-10",
+            "value": 149.175
+          },
+          {
+            "period": "2024-11",
+            "value": 139.12470000000002
+          },
+          {
+            "period": "2024-12",
+            "value": 134.4825
+          },
+          {
+            "period": "2025-01",
+            "value": 138.5775
+          },
+          {
+            "period": "2025-02",
+            "value": 136.8351
+          },
+          {
+            "period": "2025-03",
+            "value": 152.73
+          },
+          {
+            "period": "2025-04",
+            "value": 151.36380000000003
+          },
+          {
+            "period": "2025-05",
+            "value": 152.9595
+          },
+          {
+            "period": "2025-06",
+            "value": 132.6087
+          },
+          {
+            "period": "2025-07",
+            "value": 143.1036
+          },
+          {
+            "period": "2025-08",
+            "value": 144.3699
+          },
+          {
+            "period": "2025-09",
+            "value": 130.5027
+          },
+          {
+            "period": "2025-10",
+            "value": 141.7491
+          },
+          {
+            "period": "2025-11",
+            "value": 143.7885
+          },
+          {
+            "period": "2025-12",
+            "value": 137.826
+          },
+          {
+            "period": "2026-01",
+            "value": 142.6896
+          },
+          {
+            "period": "2026-02",
+            "value": 141.9426
+          },
+          {
+            "period": "2026-03",
+            "value": 163.0404
+          },
+          {
+            "period": "2026-04",
+            "value": 155.889
+          },
+          {
+            "period": "2026-05",
+            "value": 172.84680000000003
+          },
+          {
+            "period": "2026-06",
+            "value": 152.25930000000002
+          },
+          {
+            "period": "2026-07",
+            "value": 168.426
+          }
+        ],
+        "latest_flows": {
+          "pipe_export": {
+            "period": "2020-08",
+            "value": 0.0
+          },
+          "pipe_import": {
+            "period": "2026-07",
+            "value": 13.2534
+          },
+          "production": {
+            "period": "2026-07",
+            "value": 96.9057
+          },
+          "power_heat": {
+            "period": "2026-07",
+            "value": 96.597
+          },
+          "lng_export": {
+            "period": "2020-08",
+            "value": 0.0
+          },
+          "lng_import": {
+            "period": "2026-07",
+            "value": 58.266
+          }
+        },
+        "sectors": {
+          "power_heat": {
+            "period": "2026-07",
+            "value": 96.597
+          }
+        },
+        "lng_importer": true
+      },
+      "power": {
+        "months": [
+          {
+            "period": "2026-12",
+            "electricity_pj": 53.3832,
+            "coal_share": 0.15153081868452994,
+            "coal_input_pj": 22.470000000000002,
+            "observed_output": false,
+            "coal_input_mt": 1.1257609367077988,
+            "coal_demand_pj": 22.470000000000002,
+            "coal_demand_mt": 1.1257609367077988
+          },
+          {
+            "period": "2027-01",
+            "electricity_pj": 53.878800000000005,
+            "coal_share": 0.12900064589411792,
+            "coal_input_pj": 19.306666666666672,
+            "observed_output": false,
+            "coal_input_mt": 0.9672759746938988,
+            "coal_demand_pj": 19.306666666666672,
+            "coal_demand_mt": 0.9672759746938988
+          },
+          {
+            "period": "2027-02",
+            "electricity_pj": 56.17704827586208,
+            "coal_share": 0.1506141054319841,
+            "coal_input_pj": 23.50293297743987,
+            "observed_output": false,
+            "coal_input_mt": 1.1775115195399786,
+            "coal_demand_pj": 23.50293297743987,
+            "coal_demand_mt": 1.1775115195399786
+          }
+        ],
+        "efficiency": 0.36,
+        "actual_through": "2026-07",
+        "last_winter_input_pj": 47.17,
+        "coal_heat": {
+          "gj_per_t": 19.96,
+          "year": "2025",
+          "basis": "eia"
+        },
+        "coal_demand": {
+          "basis": "estimate",
+          "reference": {
+            "label": "발전용 갈탄",
+            "scope": "태국 전력공사(EGAT) 발전소 · 갈탄 및 전체 공급원 천연가스",
+            "source": {
+              "label": "태국 EPPO 발전연료 사용량 표 5.4-1",
+              "url": "https://www.eppo.go.th/energy-statistics/electricity-statistic/"
+            },
+            "actual_through": "2026-09",
+            "method": "recent_regime",
+            "pj": 29.606884899022077,
+            "mt": 1.4833232967032965
+          }
+        }
+      },
+      "heat": null
+    },
+    "PHL": {
+      "label": "필리핀",
+      "group": "south_asia",
+      "annual": {
+        "coal": {
+          "actual": [
+            {
+              "period": "1990",
+              "value": 49.60791117664943
+            },
+            {
+              "period": "1991",
+              "value": 62.83327431735555
+            },
+            {
+              "period": "1992",
+              "value": 56.833950323191814
+            },
+            {
+              "period": "1993",
+              "value": 63.09610279901943
+            },
+            {
+              "period": "1994",
+              "value": 64.15279963438886
+            },
+            {
+              "period": "1995",
+              "value": 69.1470696514618
+            },
+            {
+              "period": "1996",
+              "value": 93.32718350075534
+            },
+            {
+              "period": "1997",
+              "value": 115.54381679606986
+            },
+            {
+              "period": "1998",
+              "value": 125.1391654205505
+            },
+            {
+              "period": "1999",
+              "value": 142.75427609924895
+            },
+            {
+              "period": "2000",
+              "value": 195.0028097905804
+            },
+            {
+              "period": "2001",
+              "value": 182.48777533431678
+            },
+            {
+              "period": "2002",
+              "value": 178.27554824303044
+            },
+            {
+              "period": "2003",
+              "value": 181.6450582813247
+            },
+            {
+              "period": "2004",
+              "value": 215.14185103467597
+            },
+            {
+              "period": "2005",
+              "value": 223.03242077370473
+            },
+            {
+              "period": "2006",
+              "value": 223.79935673544097
+            },
+            {
+              "period": "2007",
+              "value": 227.27945813691437
+            },
+            {
+              "period": "2008",
+              "value": 267.72382528559757
+            },
+            {
+              "period": "2009",
+              "value": 255.26557760474097
+            },
+            {
+              "period": "2010",
+              "value": 294.4331070008322
+            },
+            {
+              "period": "2011",
+              "value": 325.65595534218323
+            },
+            {
+              "period": "2012",
+              "value": 365.33689674756556
+            },
+            {
+              "period": "2013",
+              "value": 405.98992747947307
+            },
+            {
+              "period": "2014",
+              "value": 381.58277416635997
+            },
+            {
+              "period": "2015",
+              "value": 472.7771953849126
+            },
+            {
+              "period": "2016",
+              "value": 448.7160661224127
+            },
+            {
+              "period": "2017",
+              "value": 653.0835204881279
+            },
+            {
+              "period": "2018",
+              "value": 684.8184501732487
+            },
+            {
+              "period": "2019",
+              "value": 735.2867932989863
+            },
+            {
+              "period": "2020",
+              "value": 722.859988479297
+            },
+            {
+              "period": "2021",
+              "value": 770.1202215595081
+            },
+            {
+              "period": "2022",
+              "value": 793.7556365336579
+            },
+            {
+              "period": "2023",
+              "value": 912.307153930002
+            },
+            {
+              "period": "2024",
+              "value": 970.4001248115453
+            },
+            {
+              "period": "2025",
+              "value": 1027.2512187869522
+            }
+          ],
+          "latest_flows": {
+            "demand": {
+              "period": "2025",
+              "value": 1027.2512187869522
+            },
+            "production": {
+              "period": "2025",
+              "value": 409.5755699378896
+            }
+          },
+          "outlook": {
+            "year": "2027",
+            "value": 1165.4325153334912,
+            "method": "trend",
+            "years_ahead": 2,
+            "backtest_years": 10,
+            "mae_pj": 88.96004934074676,
+            "persistence_mae_pj": 114.3291374047225
+          }
+        },
+        "gas": {
+          "actual": [
+            {
+              "period": "1990",
+              "value": 0.0
+            },
+            {
+              "period": "1991",
+              "value": 0.0
+            },
+            {
+              "period": "1992",
+              "value": 0.0
+            },
+            {
+              "period": "1993",
+              "value": 0.0
+            },
+            {
+              "period": "1994",
+              "value": 0.0
+            },
+            {
+              "period": "1995",
+              "value": 0.32469871392306004
+            },
+            {
+              "period": "1996",
+              "value": 0.32762100234834
+            },
+            {
+              "period": "1997",
+              "value": 0.32762100234834
+            },
+            {
+              "period": "1998",
+              "value": 0.32762100234834
+            },
+            {
+              "period": "1999",
+              "value": 0.32762100234834
+            },
+            {
+              "period": "2000",
+              "value": 0.32762100234834
+            },
+            {
+              "period": "2001",
+              "value": 6.55242004696752
+            },
+            {
+              "period": "2002",
+              "value": 65.43366037690743
+            },
+            {
+              "period": "2003",
+              "value": 79.20916782467742
+            },
+            {
+              "period": "2004",
+              "value": 75.76529096273491
+            },
+            {
+              "period": "2005",
+              "value": 72.3214141007924
+            },
+            {
+              "period": "2006",
+              "value": 75.76529096273491
+            },
+            {
+              "period": "2007",
+              "value": 100.26141606155664
+            },
+            {
+              "period": "2008",
+              "value": 101.84150834719182
+            },
+            {
+              "period": "2009",
+              "value": 109.1159018005627
+            },
+            {
+              "period": "2010",
+              "value": 99.26212170434256
+            },
+            {
+              "period": "2011",
+              "value": 109.32716201702067
+            },
+            {
+              "period": "2012",
+              "value": 95.44434779263707
+            },
+            {
+              "period": "2013",
+              "value": 121.78698778340495
+            },
+            {
+              "period": "2014",
+              "value": 93.70899601458912
+            },
+            {
+              "period": "2015",
+              "value": 90.23829245849323
+            },
+            {
+              "period": "2016",
+              "value": 107.79990326564733
+            },
+            {
+              "period": "2017",
+              "value": 130.30290700807754
+            },
+            {
+              "period": "2018",
+              "value": 146.07488940301295
+            },
+            {
+              "period": "2019",
+              "value": 147.12009362165222
+            },
+            {
+              "period": "2020",
+              "value": 133.59708241437096
+            },
+            {
+              "period": "2021",
+              "value": 113.84065204354161
+            },
+            {
+              "period": "2022",
+              "value": 105.07768594813666
+            },
+            {
+              "period": "2023",
+              "value": 101.72631946015854
+            },
+            {
+              "period": "2024",
+              "value": 120.47204233202075
+            },
+            {
+              "period": "2025",
+              "value": 140.0170795840132
+            }
+          ],
+          "latest_flows": {
+            "demand": {
+              "period": "2025",
+              "value": 140.0170795840132
+            },
+            "exports": {
+              "period": "2025",
+              "value": 0.0
+            },
+            "imports": {
+              "period": "2025",
+              "value": 83.22827218550677
+            },
+            "production": {
+              "period": "2025",
+              "value": 57.188943292991674
+            }
+          },
+          "outlook": {
+            "year": "2027",
+            "value": 140.0170795840132,
+            "method": "previous",
+            "years_ahead": 2,
+            "backtest_years": 10,
+            "mae_pj": 24.932378867569152,
+            "persistence_mae_pj": 24.932378867569152
+          }
+        }
+      },
+      "gas": {
+        "method": "seasonal",
+        "weather_verified": false,
+        "demand_scope": "observed",
+        "cold_warm_verified": false,
+        "verified": {
+          "observed": {
+            "weather": {
+              "winters": 7,
+              "from": "2017",
+              "through": "2025",
+              "baseline_mae_pj": 9.07,
+              "candidate_mae_pj": 9.03
+            },
+            "enso": {
+              "winters": 7,
+              "from": "2017",
+              "through": "2025",
+              "baseline_mae_pj": 9.03,
+              "candidate_mae_pj": 9.68
+            }
+          },
+          "noaa": null
+        },
+        "severe_return": {
+          "kind": "hot",
+          "years": 30,
+          "from": "1990",
+          "through": "2019",
+          "normal_hdd": 0.0,
+          "normal_cdd": 413.6,
+          "severe10": {
+            "anomaly_c": 0.361,
+            "hdd": 0.0,
+            "cdd": 445.9
+          },
+          "severe20": {
+            "anomaly_c": 0.483,
+            "hdd": 0.0,
+            "cdd": 456.9
+          }
+        },
+        "temperature_history": {
+          "from": "1990-01",
+          "through": "2026-11",
+          "points": 5
+        },
+        "actual_from": "2009-01",
+        "actual_through": "2026-09",
+        "actual_months": 213,
+        "months": [
+          {
+            "period": "2026-12",
+            "actual_pj": null,
+            "normal_pj": 11.2371,
+            "seasonal_pj": 11.2371,
+            "forecast_pj": 11.2371,
+            "noaa_pj": null,
+            "severe10_pj": 11.759959218468852,
+            "severe20_pj": 11.936840645770909,
+            "normal_hdd": 0.0,
+            "normal_cdd": 153.4211111111111,
+            "projected_hdd": null,
+            "projected_cdd": null,
+            "air_c": null,
+            "nino34_c": null,
+            "weather_issue": null,
+            "lng_import_pj": 4.3509,
+            "lng_export_pj": 0.0,
+            "lng_need_pj": {
+              "forecast": 4.350900000000001,
+              "normal": 4.350900000000001,
+              "severe10": 4.873759218468853,
+              "severe20": 5.05064064577091
+            }
+          },
+          {
+            "period": "2027-01",
+            "actual_pj": null,
+            "normal_pj": 12.8904,
+            "seasonal_pj": 12.8904,
+            "forecast_pj": 12.8904,
+            "noaa_pj": null,
+            "severe10_pj": 13.410813673315573,
+            "severe20_pj": 13.587108814851252,
+            "normal_hdd": 0.0,
+            "normal_cdd": 133.5868888888889,
+            "projected_hdd": null,
+            "projected_cdd": null,
+            "air_c": null,
+            "nino34_c": null,
+            "weather_issue": null,
+            "lng_import_pj": 5.9190000000000005,
+            "lng_export_pj": 0.0,
+            "lng_need_pj": {
+              "forecast": 5.9190000000000005,
+              "normal": 5.9190000000000005,
+              "severe10": 6.439413673315574,
+              "severe20": 6.615708814851253
+            }
+          },
+          {
+            "period": "2027-02",
+            "actual_pj": null,
+            "normal_pj": 12.164679310344829,
+            "seasonal_pj": 12.164679310344829,
+            "forecast_pj": 12.164679310344829,
+            "noaa_pj": null,
+            "severe10_pj": 12.63657528202554,
+            "severe20_pj": 12.79632922131755,
+            "normal_hdd": 0.0,
+            "normal_cdd": 126.55537735849056,
+            "projected_hdd": null,
+            "projected_cdd": null,
+            "air_c": null,
+            "nino34_c": null,
+            "weather_issue": null,
+            "lng_import_pj": 5.206789655172414,
+            "lng_export_pj": 0.0,
+            "lng_need_pj": {
+              "forecast": 5.206789655172413,
+              "normal": 5.206789655172413,
+              "severe10": 5.678685626853126,
+              "severe20": 5.838439566145135
+            }
+          }
+        ],
+        "recent_gas": [
+          {
+            "period": "2024-10",
+            "value": 12.7674
+          },
+          {
+            "period": "2024-11",
+            "value": 14.1867
+          },
+          {
+            "period": "2024-12",
+            "value": 13.421700000000001
+          },
+          {
+            "period": "2025-01",
+            "value": 15.094800000000001
+          },
+          {
+            "period": "2025-02",
+            "value": 14.8329
+          },
+          {
+            "period": "2025-03",
+            "value": 18.141299999999998
+          },
+          {
+            "period": "2025-04",
+            "value": 18.1062
+          },
+          {
+            "period": "2025-05",
+            "value": 18.8298
+          },
+          {
+            "period": "2025-06",
+            "value": 19.5606
+          },
+          {
+            "period": "2025-07",
+            "value": 20.0475
+          },
+          {
+            "period": "2025-08",
+            "value": 13.0869
+          },
+          {
+            "period": "2025-09",
+            "value": 15.0012
+          },
+          {
+            "period": "2025-10",
+            "value": 16.5735
+          },
+          {
+            "period": "2025-11",
+            "value": 17.4249
+          },
+          {
+            "period": "2025-12",
+            "value": 13.824
+          },
+          {
+            "period": "2026-01",
+            "value": 12.765600000000001
+          },
+          {
+            "period": "2026-02",
+            "value": 15.4602
+          },
+          {
+            "period": "2026-03",
+            "value": 16.921799999999998
+          },
+          {
+            "period": "2026-04",
+            "value": 18.159299999999998
+          },
+          {
+            "period": "2026-05",
+            "value": 21.0303
+          },
+          {
+            "period": "2026-06",
+            "value": 18.939600000000002
+          },
+          {
+            "period": "2026-07",
+            "value": 18.3321
+          },
+          {
+            "period": "2026-08",
+            "value": 24.8328
+          },
+          {
+            "period": "2026-09",
+            "value": 17.1648
+          }
+        ],
+        "latest_flows": {
+          "pipe_export": {
+            "period": "2026-09",
+            "value": 0.0
+          },
+          "pipe_import": {
+            "period": "2026-09",
+            "value": 0.0
+          },
+          "production": {
+            "period": "2026-09",
+            "value": 6.3171
+          },
+          "power_heat": {
+            "period": "2026-09",
+            "value": 16.964100000000002
+          },
+          "demand": {
+            "period": "2026-09",
+            "value": 17.1648
+          },
+          "lng_export": {
+            "period": "2026-09",
+            "value": 0.0
+          },
+          "lng_import": {
+            "period": "2026-09",
+            "value": 2.9313000000000002
+          }
+        },
+        "sectors": {
+          "power_heat": {
+            "period": "2026-09",
+            "value": 16.964100000000002
+          }
+        },
+        "lng_importer": true
+      },
+      "power": {
+        "months": [
+          {
+            "period": "2026-12",
+            "electricity_pj": 34.9152,
+            "coal_share": 0.572587297222986,
+            "coal_input_pj": 55.53333333333333,
+            "observed_output": false,
+            "coal_input_mt": 2.624302088879527,
+            "coal_demand_pj": 55.53333333333333,
+            "coal_demand_mt": 2.624302088879527
+          },
+          {
+            "period": "2027-01",
+            "electricity_pj": 34.410000000000004,
+            "coal_share": 0.5594071490845683,
+            "coal_input_pj": 53.47,
+            "observed_output": false,
+            "coal_input_mt": 2.5267965070658156,
+            "coal_demand_pj": 53.47,
+            "coal_demand_mt": 2.5267965070658156
+          },
+          {
+            "period": "2027-02",
+            "electricity_pj": 35.01608275862069,
+            "coal_share": 0.5564253761691744,
+            "coal_input_pj": 54.121769502601275,
+            "observed_output": false,
+            "coal_input_mt": 2.5575967483709388,
+            "coal_demand_pj": 54.121769502601275,
+            "coal_demand_mt": 2.5575967483709388
+          }
+        ],
+        "efficiency": 0.36,
+        "actual_through": "2026-09",
+        "last_winter_input_pj": 161.4,
+        "coal_heat": {
+          "gj_per_t": 21.16,
+          "year": "2025",
+          "basis": "eia"
+        },
+        "coal_demand": {
+          "basis": "estimate"
+        }
+      },
+      "heat": null
+    },
+    "VNM": {
+      "label": "베트남",
+      "group": "south_asia",
+      "annual": {
+        "coal": {
+          "actual": [
+            {
+              "period": "1990",
+              "value": 52.44125463867882
+            },
+            {
+              "period": "1991",
+              "value": 58.98082756423
+            },
+            {
+              "period": "1992",
+              "value": 59.29852244279561
+            },
+            {
+              "period": "1993",
+              "value": 63.18611484222295
+            },
+            {
+              "period": "1994",
+              "value": 69.78276565875456
+            },
+            {
+              "period": "1995",
+              "value": 94.64063772948738
+            },
+            {
+              "period": "1996",
+              "value": 111.35725253474284
+            },
+            {
+              "period": "1997",
+              "value": 129.12125150635703
+            },
+            {
+              "period": "1998",
+              "value": 132.28802534657135
+            },
+            {
+              "period": "1999",
+              "value": 109.13314553471776
+            },
+            {
+              "period": "2000",
+              "value": 131.57393622457238
+            },
+            {
+              "period": "2001",
+              "value": 152.39561508376474
+            },
+            {
+              "period": "2002",
+              "value": 187.42019005100425
+            },
+            {
+              "period": "2003",
+              "value": 219.87707686220173
+            },
+            {
+              "period": "2004",
+              "value": 398.17838543606945
+            },
+            {
+              "period": "2005",
+              "value": 390.2947308684999
+            },
+            {
+              "period": "2006",
+              "value": 420.9268721446003
+            },
+            {
+              "period": "2007",
+              "value": 451.39348984698876
+            },
+            {
+              "period": "2008",
+              "value": 489.46653131386176
+            },
+            {
+              "period": "2009",
+              "value": 522.3129958982051
+            },
+            {
+              "period": "2010",
+              "value": 618.0609716528069
+            },
+            {
+              "period": "2011",
+              "value": 726.6034727943381
+            },
+            {
+              "period": "2012",
+              "value": 743.6526860748515
+            },
+            {
+              "period": "2013",
+              "value": 689.4385594646318
+            },
+            {
+              "period": "2014",
+              "value": 895.2349958454993
+            },
+            {
+              "period": "2015",
+              "value": 1151.8770829907364
+            },
+            {
+              "period": "2016",
+              "value": 1321.7393052100347
+            },
+            {
+              "period": "2017",
+              "value": 1299.2158195834822
+            },
+            {
+              "period": "2018",
+              "value": 1563.3576225259478
+            },
+            {
+              "period": "2019",
+              "value": 2037.445381825422
+            },
+            {
+              "period": "2020",
+              "value": 2101.895330521097
+            },
+            {
+              "period": "2021",
+              "value": 2024.447424444811
+            },
+            {
+              "period": "2022",
+              "value": 1968.0900661405858
+            },
+            {
+              "period": "2023",
+              "value": 2170.010220447144
+            },
+            {
+              "period": "2024",
+              "value": 2240.7422991101635
+            },
+            {
+              "period": "2025",
+              "value": 2817.4140945471877
+            }
+          ],
+          "latest_flows": {
+            "demand": {
+              "period": "2025",
+              "value": 2817.4140945471877
+            },
+            "production": {
+              "period": "2025",
+              "value": 1370.0858210886945
+            }
+          },
+          "outlook": {
+            "year": "2027",
+            "value": 3189.1312091820096,
+            "method": "trend",
+            "years_ahead": 2,
+            "backtest_years": 10,
+            "mae_pj": 310.4895346562391,
+            "persistence_mae_pj": 330.46507583433595
+          }
+        },
+        "gas": {
+          "actual": [
+            {
+              "period": "1990",
+              "value": 1.37367638977608
+            },
+            {
+              "period": "1991",
+              "value": 2.4063692785440303
+            },
+            {
+              "period": "1992",
+              "value": 7.224953267077831
+            },
+            {
+              "period": "1993",
+              "value": 8.68514223216267
+            },
+            {
+              "period": "1994",
+              "value": 8.68637189975886
+            },
+            {
+              "period": "1995",
+              "value": 24.662213309961
+            },
+            {
+              "period": "1996",
+              "value": 28.83467221078005
+            },
+            {
+              "period": "1997",
+              "value": 7.990330853589661
+            },
+            {
+              "period": "1998",
+              "value": 24.31839825005544
+            },
+            {
+              "period": "1999",
+              "value": 34.74056892865068
+            },
+            {
+              "period": "2000",
+              "value": 39.9516542679483
+            },
+            {
+              "period": "2001",
+              "value": 45.16273960724592
+            },
+            {
+              "period": "2002",
+              "value": 78.51368577875058
+            },
+            {
+              "period": "2003",
+              "value": 93.79953610735689
+            },
+            {
+              "period": "2004",
+              "value": 104.22170678595204
+            },
+            {
+              "period": "2005",
+              "value": 138.96227571460273
+            },
+            {
+              "period": "2006",
+              "value": 198.02124289330894
+            },
+            {
+              "period": "2007",
+              "value": 204.969356679039
+            },
+            {
+              "period": "2008",
+              "value": 242.48917112198185
+            },
+            {
+              "period": "2009",
+              "value": 246.31063370413335
+            },
+            {
+              "period": "2010",
+              "value": 285.2200709042222
+            },
+            {
+              "period": "2011",
+              "value": 267.84978643989683
+            },
+            {
+              "period": "2012",
+              "value": 289.0415334863738
+            },
+            {
+              "period": "2013",
+              "value": 298.0740814078229
+            },
+            {
+              "period": "2014",
+              "value": 312.3177146685697
+            },
+            {
+              "period": "2015",
+              "value": 315.44436587214824
+            },
+            {
+              "period": "2016",
+              "value": 312.73462451509096
+            },
+            {
+              "period": "2017",
+              "value": 323.3065367355493
+            },
+            {
+              "period": "2018",
+              "value": 330.2719616833257
+            },
+            {
+              "period": "2019",
+              "value": 337.682062076826
+            },
+            {
+              "period": "2020",
+              "value": 296.6399025798749
+            },
+            {
+              "period": "2021",
+              "value": 242.47419101620434
+            },
+            {
+              "period": "2022",
+              "value": 266.7923826821036
+            },
+            {
+              "period": "2023",
+              "value": 262.8775905919867
+            },
+            {
+              "period": "2024",
+              "value": 222.426346087682
+            },
+            {
+              "period": "2025",
+              "value": 218.83584616609895
+            }
+          ],
+          "latest_flows": {
+            "demand": {
+              "period": "2025",
+              "value": 218.83584616609895
+            },
+            "exports": {
+              "period": "2025",
+              "value": 0.0
+            },
+            "imports": {
+              "period": "2025",
+              "value": 21.74731373865267
+            },
+            "production": {
+              "period": "2025",
+              "value": 197.17217591231378
+            }
+          },
+          "outlook": {
+            "year": "2027",
+            "value": 200.50730090717525,
+            "method": "trend",
+            "years_ahead": 2,
+            "backtest_years": 10,
+            "mae_pj": 28.50450249084471,
+            "persistence_mae_pj": 30.769057387736922
+          }
+        }
+      },
+      "gas": null,
+      "power": {
+        "months": [
+          {
+            "period": "2026-12",
+            "electricity_pj": 89.1228,
+            "coal_share": 0.5159218516473899,
+            "coal_input_pj": 127.72333333333334,
+            "observed_output": false,
+            "coal_input_mt": 5.366157995367472,
+            "coal_demand_pj": 127.72333333333334,
+            "coal_demand_mt": 5.366157995367472
+          },
+          {
+            "period": "2027-01",
+            "electricity_pj": 86.3316,
+            "coal_share": 0.536396869744103,
+            "coal_input_pj": 128.63333333333335,
+            "observed_output": false,
+            "coal_input_mt": 5.404390663184246,
+            "coal_demand_pj": 128.63333333333335,
+            "coal_demand_mt": 5.404390663184246
+          },
+          {
+            "period": "2027-02",
+            "electricity_pj": 73.72820689655173,
+            "coal_share": 0.561022734591357,
+            "coal_input_pj": 114.89777847116888,
+            "observed_output": false,
+            "coal_input_mt": 4.827306150740064,
+            "coal_demand_pj": 114.89777847116888,
+            "coal_demand_mt": 4.827306150740064
+          }
+        ],
+        "efficiency": 0.36,
+        "actual_through": "2026-10",
+        "last_winter_input_pj": 369.32,
+        "coal_heat": {
+          "gj_per_t": 23.8,
+          "year": "2025",
+          "basis": "eia"
+        },
+        "coal_demand": {
+          "basis": "estimate"
+        }
+      },
+      "heat": null
+    },
+    "MYS": {
+      "label": "말레이시아",
+      "group": "south_asia",
+      "annual": {
+        "coal": {
+          "actual": [
+            {
+              "period": "1990",
+              "value": 45.93632142091254
+            },
+            {
+              "period": "1991",
+              "value": 54.07010084300918
+            },
+            {
+              "period": "1992",
+              "value": 56.776379208027
+            },
+            {
+              "period": "1993",
+              "value": 47.45356082950011
+            },
+            {
+              "period": "1994",
+              "value": 52.71635649113539
+            },
+            {
+              "period": "1995",
+              "value": 57.743866488112026
+            },
+            {
+              "period": "1996",
+              "value": 58.066442256153444
+            },
+            {
+              "period": "1997",
+              "value": 56.14088515118725
+            },
+            {
+              "period": "1998",
+              "value": 54.312239606169115
+            },
+            {
+              "period": "1999",
+              "value": 52.743867627782706
+            },
+            {
+              "period": "2000",
+              "value": 74.44737993168842
+            },
+            {
+              "period": "2001",
+              "value": 106.83480946041472
+            },
+            {
+              "period": "2002",
+              "value": 135.1284326317076
+            },
+            {
+              "period": "2003",
+              "value": 141.04042895161714
+            },
+            {
+              "period": "2004",
+              "value": 210.89209179221277
+            },
+            {
+              "period": "2005",
+              "value": 238.33306760628406
+            },
+            {
+              "period": "2006",
+              "value": 244.88046286437333
+            },
+            {
+              "period": "2007",
+              "value": 306.0455441706121
+            },
+            {
+              "period": "2008",
+              "value": 338.68233304680325
+            },
+            {
+              "period": "2009",
+              "value": 361.9174211516742
+            },
+            {
+              "period": "2010",
+              "value": 511.2323844972337
+            },
+            {
+              "period": "2011",
+              "value": 511.39117235193305
+            },
+            {
+              "period": "2012",
+              "value": 549.6530260260524
+            },
+            {
+              "period": "2013",
+              "value": 521.6030255455071
+            },
+            {
+              "period": "2014",
+              "value": 526.9495448390671
+            },
+            {
+              "period": "2015",
+              "value": 595.8584005826302
+            },
+            {
+              "period": "2016",
+              "value": 635.4086557366873
+            },
+            {
+              "period": "2017",
+              "value": 699.1310859233954
+            },
+            {
+              "period": "2018",
+              "value": 753.6482160896113
+            },
+            {
+              "period": "2019",
+              "value": 724.220471781244
+            },
+            {
+              "period": "2020",
+              "value": 742.9768086691807
+            },
+            {
+              "period": "2021",
+              "value": 712.1805762195477
+            },
+            {
+              "period": "2022",
+              "value": 700.4476880963665
+            },
+            {
+              "period": "2023",
+              "value": 779.4009213415806
+            },
+            {
+              "period": "2024",
+              "value": 949.5597939739421
+            },
+            {
+              "period": "2025",
+              "value": 975.4117484850824
+            }
+          ],
+          "latest_flows": {
+            "demand": {
+              "period": "2025",
+              "value": 975.4117484850824
+            },
+            "production": {
+              "period": "2025",
+              "value": 75.98386010693002
+            }
+          },
+          "outlook": {
+            "year": "2027",
+            "value": 975.4117484850824,
+            "method": "previous",
+            "years_ahead": 2,
+            "backtest_years": 10,
+            "mae_pj": 93.26444441472094,
+            "persistence_mae_pj": 93.26444441472094
+          }
+        },
+        "gas": {
+          "actual": [
+            {
+              "period": "1990",
+              "value": 195.5119409889355
+            },
+            {
+              "period": "1991",
+              "value": 230.83699651645327
+            },
+            {
+              "period": "1992",
+              "value": 251.47242499292418
+            },
+            {
+              "period": "1993",
+              "value": 325.917171935958
+            },
+            {
+              "period": "1994",
+              "value": 411.01580512833704
+            },
+            {
+              "period": "1995",
+              "value": 484.81503474330486
+            },
+            {
+              "period": "1996",
+              "value": 498.58618285327486
+            },
+            {
+              "period": "1997",
+              "value": 564.2639661469783
+            },
+            {
+              "period": "1998",
+              "value": 579.4475397041248
+            },
+            {
+              "period": "1999",
+              "value": 566.3826043177429
+            },
+            {
+              "period": "2000",
+              "value": 684.3201291569735
+            },
+            {
+              "period": "2001",
+              "value": 719.630765336384
+            },
+            {
+              "period": "2002",
+              "value": 842.8648856025262
+            },
+            {
+              "period": "2003",
+              "value": 846.0428428586732
+            },
+            {
+              "period": "2004",
+              "value": 752.8227633450298
+            },
+            {
+              "period": "2005",
+              "value": 979.1639412550505
+            },
+            {
+              "period": "2006",
+              "value": 1142.2990804039264
+            },
+            {
+              "period": "2007",
+              "value": 1062.8501490002532
+            },
+            {
+              "period": "2008",
+              "value": 1130.9996768265153
+            },
+            {
+              "period": "2009",
+              "value": 1099.57321062684
+            },
+            {
+              "period": "2010",
+              "value": 1151.8329521723674
+            },
+            {
+              "period": "2011",
+              "value": 1099.9263169886342
+            },
+            {
+              "period": "2012",
+              "value": 1114.7567841839864
+            },
+            {
+              "period": "2013",
+              "value": 1158.5419730464553
+            },
+            {
+              "period": "2014",
+              "value": 1242.2634914278372
+            },
+            {
+              "period": "2015",
+              "value": 1119.700273249104
+            },
+            {
+              "period": "2016",
+              "value": 1045.3720155134115
+            },
+            {
+              "period": "2017",
+              "value": 1075.3151806249875
+            },
+            {
+              "period": "2018",
+              "value": 1349.1750888924441
+            },
+            {
+              "period": "2019",
+              "value": 1367.5031088471349
+            },
+            {
+              "period": "2020",
+              "value": 1275.092338316058
+            },
+            {
+              "period": "2021",
+              "value": 1530.4182721814452
+            },
+            {
+              "period": "2022",
+              "value": 1664.7061993767522
+            },
+            {
+              "period": "2023",
+              "value": 1629.1093905636267
+            },
+            {
+              "period": "2024",
+              "value": 1730.9080659022882
+            },
+            {
+              "period": "2025",
+              "value": 1679.512741528851
+            }
+          ],
+          "latest_flows": {
+            "demand": {
+              "period": "2025",
+              "value": 1679.512741528851
+            },
+            "exports": {
+              "period": "2025",
+              "value": 1375.0851098350727
+            },
+            "imports": {
+              "period": "2025",
+              "value": 139.9470260226912
+            },
+            "production": {
+              "period": "2025",
+              "value": 2891.8229806917207
+            }
+          },
+          "outlook": {
+            "year": "2027",
+            "value": 1679.512741528851,
+            "method": "previous",
+            "years_ahead": 2,
+            "backtest_years": 10,
+            "mae_pj": 167.91756809840544,
+            "persistence_mae_pj": 167.91756809840544
+          }
+        }
+      },
+      "gas": null,
+      "power": {
+        "months": [
+          {
+            "period": "2026-12",
+            "electricity_pj": 55.9128,
+            "coal_share": 0.4507018070996265,
+            "coal_input_pj": 69.99999999999999,
+            "observed_output": false,
+            "coal_input_mt": 3.1412054972595795,
+            "coal_demand_pj": 69.99999999999999,
+            "coal_demand_mt": 3.1412054972595795
+          },
+          {
+            "period": "2027-01",
+            "electricity_pj": 56.525999999999996,
+            "coal_share": 0.42774652372359623,
+            "coal_input_pj": 67.16333333333333,
+            "observed_output": false,
+            "coal_input_mt": 3.0139118840134893,
+            "coal_demand_pj": 67.16333333333333,
+            "coal_demand_mt": 3.0139118840134893
+          },
+          {
+            "period": "2027-02",
+            "electricity_pj": 52.74161379310345,
+            "coal_share": 0.4160818713450293,
+            "coal_input_pj": 60.95785934664247,
+            "observed_output": false,
+            "coal_input_mt": 2.7354451840121374,
+            "coal_demand_pj": 60.95785934664247,
+            "coal_demand_mt": 2.7354451840121374
+          }
+        ],
+        "efficiency": 0.36,
+        "actual_through": "2026-10",
+        "last_winter_input_pj": 203.33,
+        "coal_heat": {
+          "gj_per_t": 22.28,
+          "year": "2025",
+          "basis": "eia"
+        },
+        "coal_demand": {
+          "basis": "estimate"
+        }
+      },
+      "heat": null
+    },
+    "BGD": {
+      "label": "방글라데시",
+      "group": "south_asia",
+      "annual": {
+        "coal": {
+          "actual": [
+            {
+              "period": "1990",
+              "value": 1.776448543512675
+            },
+            {
+              "period": "1991",
+              "value": 1.583119205917745
+            },
+            {
+              "period": "1992",
+              "value": 3.4702756498566396
+            },
+            {
+              "period": "1993",
+              "value": 4.18095163049659
+            },
+            {
+              "period": "1994",
+              "value": 4.901097412877684
+            },
+            {
+              "period": "1995",
+              "value": 5.338884808466869
+            },
+            {
+              "period": "1996",
+              "value": 6.31190279459534
+            },
+            {
+              "period": "1997",
+              "value": 9.217339322570165
+            },
+            {
+              "period": "1998",
+              "value": 13.87980419337706
+            },
+            {
+              "period": "1999",
+              "value": 19.04721474479409
+            },
+            {
+              "period": "2000",
+              "value": 21.359898987030967
+            },
+            {
+              "period": "2001",
+              "value": 20.740252659142474
+            },
+            {
+              "period": "2002",
+              "value": 22.03650597839666
+            },
+            {
+              "period": "2003",
+              "value": 24.818884523690464
+            },
+            {
+              "period": "2004",
+              "value": 26.53963132294098
+            },
+            {
+              "period": "2005",
+              "value": 32.0906967982927
+            },
+            {
+              "period": "2006",
+              "value": 38.7059487331467
+            },
+            {
+              "period": "2007",
+              "value": 41.93925285981832
+            },
+            {
+              "period": "2008",
+              "value": 45.37612295499194
+            },
+            {
+              "period": "2009",
+              "value": 46.412569802476035
+            },
+            {
+              "period": "2010",
+              "value": 47.54820571032368
+            },
+            {
+              "period": "2011",
+              "value": 48.640054354570154
+            },
+            {
+              "period": "2012",
+              "value": 49.13489779316078
+            },
+            {
+              "period": "2013",
+              "value": 55.00979075900596
+            },
+            {
+              "period": "2014",
+              "value": 70.78751375842008
+            },
+            {
+              "period": "2015",
+              "value": 84.77195191123205
+            },
+            {
+              "period": "2016",
+              "value": 85.93195487971535
+            },
+            {
+              "period": "2017",
+              "value": 101.66273498219918
+            },
+            {
+              "period": "2018",
+              "value": 110.39584167782668
+            },
+            {
+              "period": "2019",
+              "value": 124.63766748250677
+            },
+            {
+              "period": "2020",
+              "value": 144.98999964323266
+            },
+            {
+              "period": "2021",
+              "value": 167.31254123273965
+            },
+            {
+              "period": "2022",
+              "value": 158.26934742188723
+            },
+            {
+              "period": "2023",
+              "value": 278.5469202108659
+            },
+            {
+              "period": "2024",
+              "value": 326.1662170764164
+            },
+            {
+              "period": "2025",
+              "value": 447.44039827712345
+            }
+          ],
+          "latest_flows": {
+            "demand": {
+              "period": "2025",
+              "value": 447.44039827712345
+            },
+            "production": {
+              "period": "2025",
+              "value": 24.991387140700283
+            }
+          },
+          "outlook": {
+            "year": "2027",
+            "value": 593.0709150257651,
+            "method": "trend",
+            "years_ahead": 2,
+            "backtest_years": 10,
+            "mae_pj": 38.66341299689559,
+            "persistence_mae_pj": 61.80471496838877
+          }
+        },
+        "gas": {
+          "actual": [
+            {
+              "period": "1990",
+              "value": 144.7513418565882
+            },
+            {
+              "period": "1991",
+              "value": 154.58013667401096
+            },
+            {
+              "period": "1992",
+              "value": 184.28061014793838
+            },
+            {
+              "period": "1993",
+              "value": 202.63073211476947
+            },
+            {
+              "period": "1994",
+              "value": 220.53946855370285
+            },
+            {
+              "period": "1995",
+              "value": 241.949519675476
+            },
+            {
+              "period": "1996",
+              "value": 250.48654398278677
+            },
+            {
+              "period": "1997",
+              "value": 250.48654398278677
+            },
+            {
+              "period": "1998",
+              "value": 269.19916915581274
+            },
+            {
+              "period": "1999",
+              "value": 297.1039610805006
+            },
+            {
+              "period": "2000",
+              "value": 318.44291961114436
+            },
+            {
+              "period": "2001",
+              "value": 338.1404197932769
+            },
+            {
+              "period": "2002",
+              "value": 364.4037533694539
+            },
+            {
+              "period": "2003",
+              "value": 410.2824303769186
+            },
+            {
+              "period": "2004",
+              "value": 446.3157106300861
+            },
+            {
+              "period": "2005",
+              "value": 476.97862204742034
+            },
+            {
+              "period": "2006",
+              "value": 521.950892126177
+            },
+            {
+              "period": "2007",
+              "value": 566.865820146181
+            },
+            {
+              "period": "2008",
+              "value": 624.8574202312587
+            },
+            {
+              "period": "2009",
+              "value": 684.2014210353449
+            },
+            {
+              "period": "2010",
+              "value": 704.0528393751827
+            },
+            {
+              "period": "2011",
+              "value": 703.3533333251328
+            },
+            {
+              "period": "2012",
+              "value": 770.5059141299191
+            },
+            {
+              "period": "2013",
+              "value": 797.4368970568387
+            },
+            {
+              "period": "2014",
+              "value": 835.909729809581
+            },
+            {
+              "period": "2015",
+              "value": 939.4843283817961
+            },
+            {
+              "period": "2016",
+              "value": 1029.1952172026029
+            },
+            {
+              "period": "2017",
+              "value": 1032.8326177629772
+            },
+            {
+              "period": "2018",
+              "value": 990.6111062571999
+            },
+            {
+              "period": "2019",
+              "value": 1077.2501171807983
+            },
+            {
+              "period": "2020",
+              "value": 1059.445845108121
+            },
+            {
+              "period": "2021",
+              "value": 1060.7068545584514
+            },
+            {
+              "period": "2022",
+              "value": 1022.2281805389912
+            },
+            {
+              "period": "2023",
+              "value": 1051.583363432609
+            },
+            {
+              "period": "2024",
+              "value": 996.0014654136278
+            },
+            {
+              "period": "2025",
+              "value": 1005.5405015599797
+            }
+          ],
+          "latest_flows": {
+            "demand": {
+              "period": "2025",
+              "value": 1005.5405015599797
+            },
+            "exports": {
+              "period": "2025",
+              "value": 0.0
+            },
+            "imports": {
+              "period": "2025",
+              "value": 326.75059009951565
+            },
+            "production": {
+              "period": "2025",
+              "value": 677.8473620774871
+            }
+          },
+          "outlook": {
+            "year": "2027",
+            "value": 1005.5405015599797,
+            "method": "previous",
+            "years_ahead": 2,
+            "backtest_years": 10,
+            "mae_pj": 57.36241213036597,
+            "persistence_mae_pj": 57.36241213036597
+          }
+        }
+      },
+      "gas": null,
+      "power": {
+        "months": [
+          {
+            "period": "2026-12",
+            "electricity_pj": 19.0248,
+            "coal_share": 0.36129683360666076,
+            "coal_input_pj": 19.093333333333334,
+            "observed_output": false,
+            "coal_input_mt": 0.9804852240775239,
+            "coal_demand_pj": 19.093333333333334,
+            "coal_demand_mt": 0.9804852240775239
+          },
+          {
+            "period": "2027-01",
+            "electricity_pj": 21.4008,
+            "coal_share": 0.3526410227655041,
+            "coal_input_pj": 20.96333333333333,
+            "observed_output": false,
+            "coal_input_mt": 1.0765138921479656,
+            "coal_demand_pj": 20.96333333333333,
+            "coal_demand_mt": 1.0765138921479656
+          },
+          {
+            "period": "2027-02",
+            "electricity_pj": 20.56551724137931,
+            "coal_share": 0.3329296424452134,
+            "coal_input_pj": 19.019084171870237,
+            "observed_output": false,
+            "coal_input_mt": 0.9766723641413483,
+            "coal_demand_pj": 19.019084171870237,
+            "coal_demand_mt": 0.9766723641413483
+          }
+        ],
+        "efficiency": 0.36,
+        "actual_through": "2026-08",
+        "last_winter_input_pj": 69.36,
+        "coal_heat": {
+          "gj_per_t": 19.47,
+          "year": "2025",
+          "basis": "eia"
+        },
+        "coal_demand": {
+          "basis": "estimate"
+        }
+      },
+      "heat": null
+    },
+    "PAK": {
+      "label": "파키스탄",
+      "group": "south_asia",
+      "annual": {
+        "coal": {
+          "actual": [
+            {
+              "period": "1990",
+              "value": 78.23742490896451
+            },
+            {
+              "period": "1991",
+              "value": 82.00703921527453
+            },
+            {
+              "period": "1992",
+              "value": 83.19059847802708
+            },
+            {
+              "period": "1993",
+              "value": 89.02859129533402
+            },
+            {
+              "period": "1994",
+              "value": 91.14085564773123
+            },
+            {
+              "period": "1995",
+              "value": 84.50180202337647
+            },
+            {
+              "period": "1996",
+              "value": 90.10393910803869
+            },
+            {
+              "period": "1997",
+              "value": 91.3338975296264
+            },
+            {
+              "period": "1998",
+              "value": 85.80260795742906
+            },
+            {
+              "period": "1999",
+              "value": 89.49104248759882
+            },
+            {
+              "period": "2000",
+              "value": 83.68296481040416
+            },
+            {
+              "period": "2001",
+              "value": 85.40670087535383
+            },
+            {
+              "period": "2002",
+              "value": 101.45602031379374
+            },
+            {
+              "period": "2003",
+              "value": 110.62281690076462
+            },
+            {
+              "period": "2004",
+              "value": 136.19390363219685
+            },
+            {
+              "period": "2005",
+              "value": 147.95673646984875
+            },
+            {
+              "period": "2006",
+              "value": 164.0855993970876
+            },
+            {
+              "period": "2007",
+              "value": 211.00887990540622
+            },
+            {
+              "period": "2008",
+              "value": 183.0357155029711
+            },
+            {
+              "period": "2009",
+              "value": 167.7119635609484
+            },
+            {
+              "period": "2010",
+              "value": 157.84470856032053
+            },
+            {
+              "period": "2011",
+              "value": 159.74334999811413
+            },
+            {
+              "period": "2012",
+              "value": 143.6328314986464
+            },
+            {
+              "period": "2013",
+              "value": 138.65875909364155
+            },
+            {
+              "period": "2014",
+              "value": 189.35347200981897
+            },
+            {
+              "period": "2015",
+              "value": 203.45287831064448
+            },
+            {
+              "period": "2016",
+              "value": 255.39118432979086
+            },
+            {
+              "period": "2017",
+              "value": 413.2416993975772
+            },
+            {
+              "period": "2018",
+              "value": 468.65090247463866
+            },
+            {
+              "period": "2019",
+              "value": 540.0344483299433
+            },
+            {
+              "period": "2020",
+              "value": 542.7465598188512
+            },
+            {
+              "period": "2021",
+              "value": 581.2538247432561
+            },
+            {
+              "period": "2022",
+              "value": 754.1431541336946
+            },
+            {
+              "period": "2023",
+              "value": 635.5988727153216
+            },
+            {
+              "period": "2024",
+              "value": 466.070091270363
+            },
+            {
+              "period": "2025",
+              "value": 418.6481199233508
+            }
+          ],
+          "latest_flows": {
+            "demand": {
+              "period": "2025",
+              "value": 418.6481199233508
+            },
+            "production": {
+              "period": "2025",
+              "value": 155.16653681592678
+            }
+          },
+          "outlook": {
+            "year": "2027",
+            "value": 295.99122542274216,
+            "method": "trend",
+            "years_ahead": 2,
+            "backtest_years": 10,
+            "mae_pj": 142.2552372765521,
+            "persistence_mae_pj": 150.19594921838552
+          }
+        },
+        "gas": {
+          "actual": [
+            {
+              "period": "1990",
+              "value": 427.4761357613633
+            },
+            {
+              "period": "1991",
+              "value": 473.5938931464066
+            },
+            {
+              "period": "1992",
+              "value": 488.41809150584896
+            },
+            {
+              "period": "1993",
+              "value": 517.0510106823128
+            },
+            {
+              "period": "1994",
+              "value": 556.2422356601027
+            },
+            {
+              "period": "1995",
+              "value": 572.8446283187182
+            },
+            {
+              "period": "1996",
+              "value": 617.6336621631025
+            },
+            {
+              "period": "1997",
+              "value": 619.5128720885481
+            },
+            {
+              "period": "1998",
+              "value": 629.5353250242576
+            },
+            {
+              "period": "1999",
+              "value": 695.3076724148517
+            },
+            {
+              "period": "2000",
+              "value": 758.8876082257592
+            },
+            {
+              "period": "2001",
+              "value": 686.8512277503468
+            },
+            {
+              "period": "2002",
+              "value": 668.8531986428319
+            },
+            {
+              "period": "2003",
+              "value": 735.1855532738782
+            },
+            {
+              "period": "2004",
+              "value": 797.5307904863756
+            },
+            {
+              "period": "2005",
+              "value": 896.4944652182616
+            },
+            {
+              "period": "2006",
+              "value": 1051.3435092105067
+            },
+            {
+              "period": "2007",
+              "value": 1071.136244156884
+            },
+            {
+              "period": "2008",
+              "value": 1104.790331972322
+            },
+            {
+              "period": "2009",
+              "value": 1125.4324671223314
+            },
+            {
+              "period": "2010",
+              "value": 1152.180022527977
+            },
+            {
+              "period": "2011",
+              "value": 1138.2247762293791
+            },
+            {
+              "period": "2012",
+              "value": 1273.416224747045
+            },
+            {
+              "period": "2013",
+              "value": 1145.4931336765655
+            },
+            {
+              "period": "2014",
+              "value": 1135.8989018462796
+            },
+            {
+              "period": "2015",
+              "value": 1182.416389508272
+            },
+            {
+              "period": "2016",
+              "value": 1264.9144530519352
+            },
+            {
+              "period": "2017",
+              "value": 1282.096551444225
+            },
+            {
+              "period": "2018",
+              "value": 1339.347977375065
+            },
+            {
+              "period": "2019",
+              "value": 1189.95670104436
+            },
+            {
+              "period": "2020",
+              "value": 1175.0034922885243
+            },
+            {
+              "period": "2021",
+              "value": 1156.232496406092
+            },
+            {
+              "period": "2022",
+              "value": 1046.4775138647217
+            },
+            {
+              "period": "2023",
+              "value": 996.8882715994388
+            },
+            {
+              "period": "2024",
+              "value": 997.9248852942568
+            },
+            {
+              "period": "2025",
+              "value": 916.6594666124988
+            }
+          ],
+          "latest_flows": {
+            "demand": {
+              "period": "2025",
+              "value": 916.6594666124988
+            },
+            "exports": {
+              "period": "2025",
+              "value": 0.0
+            },
+            "imports": {
+              "period": "2025",
+              "value": 257.28052191948126
+            },
+            "production": {
+              "period": "2025",
+              "value": 659.3789451046478
+            }
+          },
+          "outlook": {
+            "year": "2027",
+            "value": 916.6594666124988,
+            "method": "previous",
+            "years_ahead": 2,
+            "backtest_years": 10,
+            "mae_pj": 100.9989414377273,
+            "persistence_mae_pj": 100.9989414377273
+          }
+        }
+      },
+      "gas": null,
+      "power": {
+        "months": [
+          {
+            "period": "2026-12",
+            "electricity_pj": 35.049600000000005,
+            "coal_share": 0.15913448370309505,
+            "coal_input_pj": 15.493333333333338,
+            "observed_output": false,
+            "coal_input_mt": 0.755801346540509,
+            "coal_demand_pj": 15.493333333333338,
+            "coal_demand_mt": 0.755801346540509
+          },
+          {
+            "period": "2027-01",
+            "electricity_pj": 37.8492,
+            "coal_share": 0.2186360609999683,
+            "coal_input_pj": 22.986666666666668,
+            "observed_output": false,
+            "coal_input_mt": 1.1213438222339391,
+            "coal_demand_pj": 22.986666666666668,
+            "coal_demand_mt": 1.1213438222339391
+          },
+          {
+            "period": "2027-02",
+            "electricity_pj": 33.49564137931035,
+            "coal_share": 0.16532472599581458,
+            "coal_input_pj": 15.382382591912645,
+            "observed_output": false,
+            "coal_input_mt": 0.7503889076571983,
+            "coal_demand_pj": 15.382382591912645,
+            "coal_demand_mt": 0.7503889076571983
+          }
+        ],
+        "efficiency": 0.36,
+        "actual_through": "2026-03",
+        "last_winter_input_pj": 74.11,
+        "coal_heat": {
+          "gj_per_t": 20.5,
+          "year": "2025",
+          "basis": "eia"
+        },
+        "coal_demand": {
+          "basis": "estimate"
+        }
+      },
+      "heat": null
     }
   },
   "sources": {
