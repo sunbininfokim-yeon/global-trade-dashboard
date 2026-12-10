@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from balance_outlook import hdd, market_method, monthly_temperatures, return_period_cold
+from balance_outlook import GAS_PJ_PER_BCF, hdd, market_method, monthly_temperatures, return_period_cold
 from balance_sources import eurostat_series
 from build import month_index, month_name, predict, preferred
 from global_outlook import comparison_history, total_period
@@ -149,6 +149,19 @@ class OutlookTest(unittest.TestCase):
         self.assertEqual(market_method(winters(8, 20, 5, 5))[0], "hdd")
         self.assertEqual(market_method(winters(8, 20, 20, 5))[0], "hdd_enso")
         self.assertEqual(market_method(winters(8, 20, 5, 4.9))[0], "hdd")
+
+    def test_bcf_uses_eia_heat_content_on_a_net_basis(self):
+        # 1 bcf at 1,037 Btu/cf is 1.0941 PJ gross; the model works in net PJ (x0.90).
+        self.assertAlmostEqual(GAS_PJ_PER_BCF, 0.98468, places=4)
+
+    def test_balance_snapshot_converts_power_coal_to_tonnes(self):
+        path = Path(__file__).resolve().parents[2] / "public/data/energy_balance_outlook_v1.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for region in data["regions"].values():
+            heat = region["power"]["coal_heat"]
+            self.assertTrue(8 < heat["gj_per_t"] < 30)
+            for row in region["power"]["months"]:
+                self.assertAlmostEqual(row["coal_input_mt"] * heat["gj_per_t"], row["coal_input_pj"], delta=row["coal_input_pj"] * 0.002)
 
     def test_balance_snapshot_covers_five_nonoverlapping_markets(self):
         path = Path(__file__).resolve().parents[2] / "public/data/energy_balance_outlook_v1.json"

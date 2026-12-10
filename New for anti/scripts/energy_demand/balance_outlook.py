@@ -11,13 +11,17 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 
-from balance_sources import EU_SIGNAL_MARKETS, GAS_NET, REGIONS, SOURCES, load_inputs
+from balance_sources import EU_SIGNAL_MARKETS, GAS_NET, REGIONS, SOURCES, coal_heat_contents, load_inputs
 from build import write_atomic
 from sources import month_index, month_name
 
 BASE_TEMPERATURE = 18
 COAL_POWER_EFFICIENCY = 0.36
 LNG_NCV_GJ_T = 49.2
+# EIA's US average heat content of delivered natural gas (1,037 Btu/cf, gross), stated on the
+# page so bcf for other markets reads as a 1,037 Btu/cf equivalent, not their own pipeline spec.
+GAS_BTU_PER_CF = 1037
+GAS_PJ_PER_BCF = GAS_BTU_PER_CF * 1e9 * 1055.05585262 / 1e15 * GAS_NET
 ROOT = Path(__file__).resolve().parents[2]
 OBSERVED_WINTERS = 15
 OBSERVED_MIN_WINTERS = 8
@@ -383,7 +387,7 @@ def annual_outlook(flows, year):
     }
 
 
-def build_balance(inputs, archive, korea, as_of):
+def build_balance(inputs, archive, korea, as_of, coal_heat=None):
     annual, gas, power, temperatures, household, nino = inputs
     year = int(as_of[:4]) - (int(as_of[5:7]) <= 2)
     issue = f"{year}-11"
@@ -406,17 +410,24 @@ def build_balance(inputs, archive, korea, as_of):
             heat = {"kind": "korea", "home_gas_pj": sum(row["values"]["forecast"] for row in sector["gas_heat"]["scenarios"]) * GAS_NET,
                     "nonmetal_coal_kt": sum(row["values"]["forecast"] for row in sector["coal"]["scenarios"]),
                     "actual_through": sector["gas_heat"]["actual_through"]}
+        power_outlook = power_forecast(power_region, periods, issue, this_month)
+        heat_content = (coal_heat or {}).get(code)
+        if heat_content:
+            for row in power_outlook["months"]:
+                row["coal_input_mt"] = row["coal_input_pj"] / heat_content["gj_per_t"]
+            power_outlook["coal_heat"] = {**heat_content, "gj_per_t": round(heat_content["gj_per_t"], 2)}
         regions[code] = {
             "label": label, "annual": national, "gas": gas_forecast(gas_region, monthly_temperatures(temperatures[code]),
                                                                     nino, archive[code], issue, periods, this_month),
-            "power": power_forecast(power_region, periods, issue, this_month), "heat": heat,
+            "power": power_outlook, "heat": heat,
         }
     return {
         "schema_version": "energy_balance_outlook_v1", "as_of": as_of, "periods": periods,
         "scenarios": list(SCENARIOS),
         "forecast_issue": f"{issue}-08",
         "conversion": {"gas_ncv_ratio": GAS_NET, "coal_power_efficiency": COAL_POWER_EFFICIENCY,
-                       "lng_ncv_gj_t": LNG_NCV_GJ_T},
+                       "lng_ncv_gj_t": LNG_NCV_GJ_T, "gas_pj_per_bcf": round(GAS_PJ_PER_BCF, 5),
+                       "gas_btu_per_cf": GAS_BTU_PER_CF},
         "regions": regions, "sources": SOURCES,
     }
 
@@ -436,7 +447,7 @@ def main():
     if not any(archive.values()):
         raise ValueError("No released November NOAA NMME market summaries")
     inputs = load_inputs(args.cache, args.as_of, args.workers)
-    write_atomic(args.output, build_balance(inputs, archive, korea, as_of))
+    write_atomic(args.output, build_balance(inputs, archive, korea, as_of, coal_heat_contents(args.cache)))
 
 
 if __name__ == "__main__":
