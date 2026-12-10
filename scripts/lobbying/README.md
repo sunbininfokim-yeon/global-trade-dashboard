@@ -135,3 +135,11 @@ The source-lane RPC migration keeps the original two-argument signature compatib
 with in-flight runners. Each source has its own passage budget, so long FARA PDFs
 do not delay LDA issue blocks. Short exact actor names remain valid evidence;
 empty names and unsupported affiliations are still rejected.
+
+## Combined activity cards (LDA + FARA)
+
+`cards.mjs` turns each LDA issue block and each FARA activity into one card
+(who / country / via / where / what / when / official link). `embed_cards.mjs`
+measures, samples and writes 768-dim halfvec vectors of the "what" text only,
+from GitHub Actions (`lobbying_vectors.yml`). Contract and plan:
+`docs/ops/lobbying-vectors.md`.

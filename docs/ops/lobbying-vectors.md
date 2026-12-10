@@ -1,0 +1,100 @@
+# LDA·FARA 통합 활동 카드와 벡터
+
+목표: "반도체·광물·에너지·데이터센터·자동차·특정 기업(쿠팡 등)에 대해 어느 기업·국가가
+어디(의회·부처)에 로비하는가"를 LDA와 FARA를 한 번에 검색한다.
+
+## 역할
+
+| 부분 | 담당 | 위치 |
+|---|---|---|
+| 카드 변환·임베딩 계산 | Claude | `scripts/lobbying/cards.mjs`, `embed_cards.mjs`, `.github/workflows/lobbying_vectors.yml` |
+| Supabase 테이블·함수·인덱스 | **Codex** | 아래 계약 (마이그레이션) |
+| 검색 API·화면 | Claude | `scripts/lobbying/api.mjs`, `New for anti/policy-lobbying/` |
+
+계산은 GitHub Actions(`AI_STUDIO_API_KEY`)에서 하고, 결과는 Supabase에만 저장한다.
+Cloudflare에는 새 저장소(Vectorize·R2)를 쓰지 않는다. 워커는 검색어만 그때그때 768차원으로 임베딩한다.
+
+## 카드 한 장 = LDA 이슈 블록 1개 또는 FARA 활동 1개
+
+| 필드 | LDA | FARA |
+|---|---|---|
+| `actor_name`, `actor_kind`, `actor_country` | 의뢰인 (`client`) | 외국 의뢰인 (Gemini 추출, 인용문 검증) |
+| `foreign_entities`, `countries` | 외국 지분 기업과 국가 (`foreign_entities`) | 의뢰인 국가 |
+| `intermediary` | 로비회사 (registrant) | 등록기관 |
+| `targets`, `target_branches` | 이슈 블록의 정부기관 (2021-02-14 이전은 비움) | 접촉 대상 |
+| `issue_code` | LDA 일반 이슈 코드 | – |
+| `abstract` | 설명문 600자 | 쟁점 + 인용문 600자 |
+| `summary_ko` | – | 기계 요약 |
+| `themes`, `theme_signals` | 키워드·이슈 코드로 붙인 주제와 그 근거 | 키워드 |
+| `text_hash` | 임베딩 입력 해시 — 같은 문장은 벡터 1개를 공유 | 〃 |
+| `source_url` | lda.gov 원문 | efile.fara.gov PDF |
+
+벡터에는 **무엇을(설명문)**만 넣는다. 누가·어디에는 필터 컬럼이다.
+실측(2026-12-10, LDA 40,191블록): 설명문 기준 고유 30,390개, 의뢰인·기관까지 넣으면 39,647개로 거의 안 줄었다.
+
+## 용량 기준
+
+- 모델 `gemini-embedding-001`, **768차원, halfvec** (벡터당 약 1.5KB; 현 미국 정책은 1536 float32 = 6KB)
+- 벡터는 **최근 3년** 활동만 (`--since`). 전 기간 카드에는 주제 라벨만 저장해 주제 검색은 1999년까지 된다.
+- `sample` 모드가 같은 표본을 3072/1536/768/256으로 잘라 상위 10개 겹침을 보고한다. 768 품질은 이 결과로 확정한다.
+
+## Supabase 계약 (Codex 마이그레이션)
+
+`embed_cards.mjs --mode write` 가 부르는 함수. 모두 service_role 전용, 8초 statement timeout 안에서 끝나야 한다.
+
+```sql
+-- 카드: card_id 기준 upsert. 행 = cards.mjs 출력에서 embed_text 를 뺀 JSON.
+create table public.lobby_cards (
+  card_id text primary key,
+  version text not null,
+  source text not null check (source in ('lda','fara')),
+  record_id text not null references public.lobby_records(record_id) on delete cascade,
+  source_url text not null,
+  occurred_on date,
+  filing_year int,
+  actor_name text, actor_kind text, actor_country text,
+  foreign_entities jsonb not null default '[]',
+  countries text[] not null default '{}',
+  intermediary text,
+  targets text[] not null default '{}',
+  target_branches text[] not null default '{}',
+  issue_code text,
+  abstract text not null default '',
+  summary_ko text,
+  review_status text not null,
+  themes text[] not null default '{}',
+  theme_signals jsonb not null default '{}',
+  text_hash text,
+  updated_at timestamptz not null default now()
+);
+-- 필요한 인덱스(예시): themes·countries GIN, (source, occurred_on desc), text_hash,
+-- actor_name/intermediary 이름 검색(trgm 또는 tsvector), targets GIN.
+
+-- 벡터: 문장 해시당 1개.
+create table public.lobby_text_vectors (
+  text_hash text not null,
+  model text not null,
+  dims int not null check (dims = 768),
+  embedding extensions.halfvec(768) not null,
+  created_at timestamptz not null default now(),
+  primary key (text_hash, model, dims)
+);
+-- HNSW: using hnsw (embedding extensions.halfvec_cosine_ops)
+
+lobby_upsert_cards(p_rows jsonb) returns integer                  -- 최대 500행
+lobby_card_vectors_missing(p_hashes text[], p_model text, p_dims int) returns text[]
+lobby_upsert_card_vectors(p_rows jsonb) returns integer           -- [{text_hash, model, dims, embedding: number[768]}]
+```
+
+검색 함수(이후 API에서 사용): 필터(주제·국가·이름·기관·연도·출처) + 선택적 쿼리 벡터 →
+카드 목록(유사도순 또는 날짜순). 벡터가 없는 오래된 카드는 필터·키워드로만 걸린다.
+
+같은 차원 기준을 미국 정책(`policy_search_passages`, 현재 1536 float32 · 1.68GB)에 적용하는 것도 권한다:
+저장된 벡터 앞 768개를 잘라 정규화해 halfvec 으로 바꾸면 재계산이 필요 없다(MRL). 전환 전 상위 10개 겹침을 비교할 것.
+
+## 실행 순서
+
+1. 이 PR 병합 → Actions › *Lobbying activity cards and vectors* › `measure` (Gemini·쓰기 없음)
+2. `sample` 로 768 품질 확인
+3. Codex 마이그레이션 적용 → `write`
+4. 이후 정기 실행·증분 커서(현재는 매 실행 전체 카드를 읽음)와 검색 API·화면
