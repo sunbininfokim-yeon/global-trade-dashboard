@@ -3839,7 +3839,13 @@ const normalizeCrop = (entry, group, label, parent = {}, regionKey = null, cropK
         lastActualYear: num(la.year),
         // A region can forecast a different year from the file (Indonesia
         // palm oil runs one marketing year ahead of the FAOSTAT crops).
-        season: num(entry.season),
+        season: num(entry.season) ?? num(parent.season),
+        // "previous_season" (china/thailand/vietnam) or "final_estimate"
+        // (russia): the number is the last forecast of the season just
+        // finished, held until the next season can be forecast (DATA_LAYOUT 4c).
+        previousSeason: ['previous_season', 'final_estimate'].includes(
+            entry.season_status || parent.season_status),
+        statusNote: entry.status_note_ko || parent.status_note_ko || null,
         // Optional favourable/unfavourable/neutral read-out that does not
         // move the number (see indonesia/palm_conditions.py).
         weatherConditions: entry.weather_conditions || null,
@@ -5738,13 +5744,15 @@ const renderClimateRegionOnRight = async (cfg, regionCfg, fc = null, points = nu
     const cropCards = crops.length
         ? crops.map((c) => {
             const color = c.pct != null && c.pct < 0 ? '#fca5a5' : '#4ade80';
-            const badge = c.forecastAvailable === false
+            const prevPill = c.previousSeason && c.forecastAvailable !== false
+                ? `<span class="climate-status-pill blue" style="margin-right:4px;">직전 시즌</span>` : '';
+            const badge = prevPill + (c.forecastAvailable === false
                 ? `<span class="climate-status-pill orange">예측 없음</span>`
                 : forecastLedgerFor(forecastLedger, c.regionKey, c.cropKey || cropIdentity(c))?.flag
                     ? `<span class="climate-status-pill orange">실시간 성적 미달</span>`
                 : c.lowConfidence
                     ? `<span class="climate-status-pill yellow">신뢰도 낮음</span>`
-                    : `<span class="climate-status-pill green">검증 통과</span>`;
+                    : `<span class="climate-status-pill green">검증 통과</span>`);
             return `<div class="climate-card" style="margin-bottom:8px;">
                 <div class="climate-metric-row" style="border:none;">
                     <span class="nm" style="font-size:13px;font-weight:600;color:#e2e8f0;">${c.label}</span>
@@ -5759,10 +5767,11 @@ const renderClimateRegionOnRight = async (cfg, regionCfg, fc = null, points = nu
                         <span class="vl">${fmtYield(c.lastActual, c.unit)} ${c.unit || ''}</span>
                     </div>
                     <div class="climate-metric-row">
-                        <span class="nm">${c.season ?? fc?.season ?? ''} 예상</span>
+                        <span class="nm">${c.season ?? fc?.season ?? ''} ${c.previousSeason ? '최종 예측' : '예상'}</span>
                         <span class="vl" style="color:${color};">${fmtYield(c.point, c.unit)} ${c.unit || ''}
                             ${c.pct != null ? ` (${c.pct >= 0 ? '+' : ''}${c.pct.toFixed(1)}%)` : ''}</span>
                     </div>
+                    ${c.previousSeason ? `<div class="climate-sub" style="color:#93c5fd;">${c.statusNote || `직전 시즌(${c.season ?? ''}) 최종 예측 · 새 시즌은 기상 관측 전`}</div>` : ''}
                     ${c.pct != null ? `<div class="climate-sub">기상 효과(추세 대비) ${c.pct >= 0 ? '+' : ''}${c.pct.toFixed(1)}%</div>` : ''}
                     ${renderNdviCorrection(c.ndvi)}
                     ${renderEnsoDirect(c.ensoDirect)}
