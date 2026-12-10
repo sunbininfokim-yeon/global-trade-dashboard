@@ -194,7 +194,11 @@
             [data-steel-desk] .st-case { border-top: 1px solid rgba(255,255,255,.08); padding-top: 6px; margin-top: 6px; }
             [data-steel-desk] a { color: #7dd3fc; }
             [data-steel-desk] ul.st-reports { list-style: none; margin: 0; padding: 0; }
-            [data-steel-desk] .st-tablewrap { overflow-x: auto; }`;
+            [data-steel-desk] .st-tablewrap { overflow-x: auto; }
+            [data-steel-desk] td, [data-steel-desk] th { white-space: nowrap; }
+            [data-steel-desk] td.st-wrap, [data-steel-desk] th.st-wrap { white-space: normal; text-align: left; }
+            [data-steel-desk] table.st-dense { font-size: 11px; }
+            [data-steel-desk] table.st-dense td, [data-steel-desk] table.st-dense th { padding: 4px 2px; }`;
         document.head.appendChild(css);
     }
 
@@ -301,9 +305,13 @@
         if (!doc) return '<div class="st-card"><p class="st-head">세계 통상규제 표</p><p class="st-note">통상규제 표를 아직 만들지 못했습니다 (수집기 주 1회 갱신).</p></div>';
         const active = casesFor(doc, key);
         const revoked = casesFor(doc, key, { inForce: false }).length - active.length;
-        const row = (c) => `<tr><td>${esc(ko(c.country))}</td><td style="text-align:left">${esc(c.product_en)}</td><td>${esc(c.duty)}</td>
-            <td style="text-align:left">${esc(c.latest.stage_ko)}</td><td><a href="${esc(c.latest.url)}" target="_blank" rel="noopener noreferrer">${esc(c.latest.date)}</a></td></tr>`;
-        const table = (list) => `<div class="st-tablewrap"><table><thead><tr><th>원산지</th><th style="text-align:left">품목 (공고 명칭)</th><th>관세</th><th style="text-align:left">최근 단계</th><th>공고일</th></tr></thead>
+        // A product screen's cases mostly share one product name; it goes in
+        // the row's tooltip there and only gets its own column on the hub.
+        const hub = key === 'steel';
+        const day = (d) => `${d.slice(2, 4)}.${d.slice(5, 7)}.${d.slice(8, 10)}`;
+        const row = (c) => `<tr title="${esc(c.product_en)}"><td class="st-wrap">${esc(ko(c.country))}</td>${hub ? `<td class="st-wrap">${esc(c.product_en)}</td>` : ''}<td>${esc(c.duty)}</td>
+            <td class="st-wrap">${esc(c.latest.stage_ko)}</td><td><a href="${esc(c.latest.url)}" target="_blank" rel="noopener noreferrer">${day(c.latest.date)}</a></td></tr>`;
+        const table = (list) => `<div class="st-tablewrap"><table class="st-dense"><thead><tr><th class="st-wrap">원산지</th>${hub ? '<th class="st-wrap">품목</th>' : ''}<th>관세</th><th class="st-wrap">최근 단계</th><th>공고일</th></tr></thead>
             <tbody>${list.map(row).join('')}</tbody></table></div>`;
         const byCountry = {};
         for (const c of active) byCountry[c.country] = (byCountry[c.country] || 0) + 1;
@@ -329,7 +337,7 @@
     function spark(values) {
         const v = values.filter((x) => typeof x === 'number');
         if (v.length < 3) return '';
-        const w = 70, h = 18, lo = Math.min(...v), hi = Math.max(...v), span = hi - lo || 1;
+        const w = 44, h = 16, lo = Math.min(...v), hi = Math.max(...v), span = hi - lo || 1;
         const pts = v.map((x, i) => `${(i / (v.length - 1) * w).toFixed(1)},${(h - 2 - (x - lo) / span * (h - 4)).toFixed(1)}`).join(' ');
         return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" style="vertical-align:middle"><polyline points="${pts}" fill="none" stroke="#7dd3fc" stroke-width="1.3"/></svg>`;
     }
@@ -350,14 +358,14 @@
         const series = outputSeries(doc);
         const [y, m] = rel.month.split('-');
         const pct = (v) => (v == null ? '—' : `<span style="color:${v >= 0 ? '#86efac' : '#fca5a5'}">${v > 0 ? '+' : ''}${num(v, 1)}%</span>`);
-        const rows = rel.countries.map((c, i) => `<tr><td>${i + 1}</td><td>${esc(ko(c.name))}${c.estimated ? ' <span class="st-note">(추정)</span>' : ''}</td>
+        const rows = rel.countries.map((c, i) => `<tr><td>${i + 1}</td><td style="text-align:left">${esc(ko(c.name))}${c.estimated ? '<span class="st-note">*</span>' : ''}</td>
             <td>${num(c.mt, 1)}</td><td>${pct(c.yoy_pct)}</td><td>${num(c.ytd_mt, 1)}</td><td>${pct(c.ytd_yoy_pct)}</td><td>${spark(series[c.name] || [])}</td></tr>`).join('');
         const regions = (rel.regions || []).map((r) => `${esc(r.name)} ${num(r.mt, 1)} (${r.yoy_pct > 0 ? '+' : ''}${num(r.yoy_pct, 1)}%)`).join(' · ');
         return `<div class="st-card"><p class="st-head">국가별 조강 생산 · ${y}년 ${Number(m)}월</p>
             ${rel.world ? `<div class="st-line"><span>세계 (${rel.world.countries}개국)</span><span><b>${num(rel.world.mt, 1)} Mt</b> ${pct(rel.world.yoy_pct)} <span class="st-note">1~${Number(m)}월 ${num(rel.world.ytd_mt, 1)} Mt ${pct(rel.world.ytd_yoy_pct)}</span></span></div>` : ''}
-            <div class="st-tablewrap"><table><thead><tr><th>#</th><th>국가</th><th>${Number(m)}월 Mt</th><th>전년비</th><th>1~${Number(m)}월</th><th>누적 전년비</th><th>추이</th></tr></thead><tbody>${rows}</tbody></table></div>
+            <div class="st-tablewrap"><table class="st-dense"><thead><tr><th>#</th><th class="st-wrap">국가</th><th>${Number(m)}월</th><th>전년비</th><th>누적</th><th>누적비</th><th>추이</th></tr></thead><tbody>${rows}</tbody></table></div>
             ${regions ? `<p class="st-note">지역별 (Mt): ${regions}</p>` : ''}
-            <p class="st-note">세계철강협회 월간 발표의 상위 10개국 표 그대로 · 순위는 연초 누적 기준 · 추이는 최근 ${doc.releases.length}개월 중 상위 10위에 든 달만 · <a href="${esc(rel.url)}" target="_blank" rel="noopener noreferrer">발표 원문</a></p></div>`;
+            <p class="st-note">단위 Mt(백만 t) · 누적 = 1~${Number(m)}월 · * 세계철강협회 추정 · 세계철강협회 월간 발표의 상위 10개국 표 그대로 · 순위는 연초 누적 기준 · 추이는 최근 ${doc.releases.length}개월 중 상위 10위에 든 달만 · <a href="${esc(rel.url)}" target="_blank" rel="noopener noreferrer">발표 원문</a></p></div>`;
     }
 
     async function remedyCard(key) {
