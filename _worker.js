@@ -150,6 +150,15 @@ export default {
             return Response.redirect(new URL(`/policy/indonesia${url.search}`, url.origin).toString(), 301);
         }
 
+        // 정책 > EU lives at /policy/eu the same way (page in eu-policy/).
+        if (url.pathname === '/policy/eu') {
+            const page = new URL('/eu-policy/', url.origin);
+            return serveAsset(new Request(page.toString(), request), env);
+        }
+        if (['/policy/eu/', '/eu-policy', '/eu-policy/', '/eu-policy/index.html'].includes(url.pathname)) {
+            return Response.redirect(new URL(`/policy/eu${url.search}`, url.origin).toString(), 301);
+        }
+
         // Default: Serve Static Assets
         return serveAsset(request, env);
     },

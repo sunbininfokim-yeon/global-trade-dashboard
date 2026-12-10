@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from balance_outlook import GAS_PJ_PER_BCF, hdd, market_method, monthly_temperatures, return_period_cold
+from balance_outlook import GAS_PJ_PER_BCF, coal_demand, hdd, market_method, monthly_temperatures, return_period_cold
 from balance_sources import eurostat_series
 from build import month_index, month_name, predict, preferred
 from global_outlook import comparison_history, total_period
@@ -149,6 +149,30 @@ class OutlookTest(unittest.TestCase):
         self.assertEqual(market_method(winters(8, 20, 5, 5))[0], "hdd")
         self.assertEqual(market_method(winters(8, 20, 20, 5))[0], "hdd_enso")
         self.assertEqual(market_method(winters(8, 20, 5, 4.9))[0], "hdd")
+
+    def test_coal_demand_uses_reported_burn_only_for_national_scope(self):
+        periods = ["2026-12", "2027-01", "2027-02"]
+        def power():
+            return {"months": [{"period": p, "coal_input_pj": 100.0, "coal_input_mt": 5.0} for p in periods]}
+        burn = {"periods": periods, "markets": {
+            "JPN": {"scope": "전기사업자", "fuels": {"coal": {"label": "석탄", "unit": "tonne", "actual_through": "2026-08",
+                    "months": [{"period": p, "point": 4e6, "lo": 3e6, "hi": 5e6, "method": "seasonal"} for p in periods]}}},
+            "KOR": {"scope": "한전 및 발전자회사", "fuels": {"coal": {"label": "석탄", "unit": "tonne", "actual_through": "2026-09",
+                    "months": [{"period": p, "point": 3e6, "method": "seasonal"} for p in periods]}}}}}
+        heat = {"gj_per_t": 20.0}
+        japan = power()
+        result = coal_demand(japan, burn, "JPN", periods, heat)
+        self.assertEqual(result["basis"], "reported")
+        self.assertAlmostEqual(japan["months"][0]["coal_demand_pj"], 80.0)
+        self.assertAlmostEqual(japan["months"][0]["coal_demand_mt"], 4.0)
+        self.assertAlmostEqual(result["implied_efficiency"], 0.36 * 300 / 240)
+        korea = power()
+        result = coal_demand(korea, burn, "KOR", periods, heat)
+        self.assertEqual(result["basis"], "estimate")
+        self.assertEqual(korea["months"][0]["coal_demand_pj"], 100.0)
+        self.assertAlmostEqual(result["reference"]["mt"], 9.0)
+        stale = power()
+        self.assertEqual(coal_demand(stale, {**burn, "periods": ["2026-11"]}, "JPN", periods, heat)["basis"], "estimate")
 
     def test_bcf_uses_eia_heat_content_on_a_net_basis(self):
         # 1 bcf at 1,037 Btu/cf is 1.0941 PJ gross; the model works in net PJ (x0.90).
