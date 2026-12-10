@@ -23,7 +23,7 @@ import { jpnFactions } from './special/jpn-factions.js';
 import { jpnSubnational } from './special/jpn-subnational.js';
 import { iranSections } from './special/iran.js';
 import { raceProgressContent } from './special/race-progress.js?v=2';
-import { electionRecordsHtml } from './special/election-records.js?v=2';
+import { electionRecordsHtml } from './special/election-records.js?v=3';
 import { israelAnalysisPlaceholder, mountIsraelAnalysis } from './special/israel-analysis.js?v=4';
 import { mountTaiwanPolitics, taiwanPoliticsHtml, taiwanPoliticsOverview } from './special/taiwan-politics.js';
 

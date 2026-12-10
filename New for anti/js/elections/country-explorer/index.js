@@ -1,4 +1,4 @@
-import { renderCountryShell } from './country-shell.js?v=36';
+import { renderCountryShell } from './country-shell.js?v=37';
 import { loadIsraelElectionAnalysis } from '../data/israel-service.js?v=2';
 import { renderWorldElectionMap } from './world-map.js';
 import { renderCountryMap } from './country-map.js?v=12';
