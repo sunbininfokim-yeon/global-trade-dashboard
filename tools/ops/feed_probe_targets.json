@@ -1,32 +1,97 @@
 {
  "notes": [
   "Candidate feeds for scripts/commodity_reports, checked by tools/ops/feed_probe.py on an Actions runner. Guesses until a run says otherwise; a URL listed here is not an endorsement.",
-  "2026-12-10: replaced with the steel desk's candidates (associations, trade-remedy portals, Federal Register query, production smoke). Earlier lists are in git history."
+  "2026-12-10 (3): list pages for steel association reports and non-US trade-remedy cases."
  ],
  "targets": [
   {
-   "group": "steel_output",
-   "id": "worldsteel_oct2026_release",
-   "url": "https://worldsteel.org/media/press-releases/2026/october-2026-crude-steel-production/",
-   "context": [
-    "produced",
-    "<table",
-    "Top 10",
-    "Mt in October",
-    "South Korea",
-    "Iran"
-   ],
-   "context_width": 700
+   "group": "steel_lists",
+   "id": "eurofer_news",
+   "url": "https://www.eurofer.eu/press-releases",
+   "link_re": "eurofer\\.eu/press-releases/[a-z0-9-]+",
+   "link_text": true,
+   "samples": 15
   },
   {
-   "group": "steel_output",
-   "id": "worldsteel_sep2026_release",
-   "url": "https://worldsteel.org/media/press-releases/2026/september-2026-crude-steel-production/",
-   "context": [
-    "<table",
-    "</table>"
-   ],
-   "context_width": 3000
+   "group": "steel_lists",
+   "id": "eurofer_pubs",
+   "url": "https://www.eurofer.eu/publications/all-publications",
+   "link_re": "eurofer\\.eu/publications/[a-z0-9-]+/[a-z0-9-]+",
+   "link_text": true,
+   "samples": 15
+  },
+  {
+   "group": "steel_lists",
+   "id": "jisf_stats",
+   "url": "https://www.jisf.or.jp/en/statistics/",
+   "link_re": "jisf\\.or\\.jp/en/statistics/[a-z0-9_/.-]+",
+   "link_text": true,
+   "samples": 15
+  },
+  {
+   "group": "steel_lists",
+   "id": "seaisi_news",
+   "url": "https://www.seaisi.org/news-rooms",
+   "link_re": "seaisi\\.org/(?:news|newsroom|news-room|publication-details)[^\\\"' ]+",
+   "link_text": true,
+   "samples": 15
+  },
+  {
+   "group": "steel_lists",
+   "id": "india_steel_press",
+   "url": "https://steel.gov.in/press-release",
+   "link_re": "(?:steel\\.gov\\.in/[^\\\"' ]*press[^\\\"' ]*|pib\\.gov\\.in/[^\\\"' ]+)",
+   "link_text": true,
+   "samples": 15
+  },
+  {
+   "group": "steel_lists",
+   "id": "acobrasil_stats",
+   "url": "https://www.acobrasil.org.br/site/estatistica-mensal/",
+   "link_re": "[^\\\"' ]+\\.(?:pdf|xlsx?)",
+   "link_text": true,
+   "samples": 15
+  },
+  {
+   "group": "remedy_lists",
+   "id": "ktc_main",
+   "url": "https://www.ktc.go.kr/main.do",
+   "link_re": "[^\\\"' ]*(?:bbs|board|list|judg|decision|판정|dumping)[^\\\"' ]*",
+   "link_text": true,
+   "samples": 15
+  },
+  {
+   "group": "remedy_lists",
+   "id": "eu_trade_defence_news",
+   "url": "https://policy.trade.ec.europa.eu/enforcement-and-protection/trade-defence_en",
+   "link_re": "policy\\.trade\\.ec\\.europa\\.eu/news/[a-z0-9-]+_en",
+   "samples": 25,
+   "link_text": true
+  },
+  {
+   "group": "remedy_lists",
+   "id": "eu_news_feed_guess",
+   "url": "https://policy.trade.ec.europa.eu/news_en",
+   "link_re": "policy\\.trade\\.ec\\.europa\\.eu/news/[a-z0-9-]+_en",
+   "list_feeds": true,
+   "samples": 25,
+   "link_text": true
+  },
+  {
+   "group": "remedy_lists",
+   "id": "eu_tron_ongoing",
+   "url": "https://tron.trade.ec.europa.eu/investigations/ongoing",
+   "link_re": "investigations/case-view\\?caseId=\\d+",
+   "samples": 20,
+   "link_text": true
+  },
+  {
+   "group": "remedy_lists",
+   "id": "ca_cbsa_measures",
+   "url": "https://www.cbsa-asfc.gc.ca/sima-lmsi/mif-mev-eng.html",
+   "link_re": "sima-lmsi/[a-z0-9/_-]+\\.html",
+   "samples": 20,
+   "link_text": true
   }
  ]
 }
