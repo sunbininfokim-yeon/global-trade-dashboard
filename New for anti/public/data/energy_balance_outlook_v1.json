@@ -6,6 +6,13 @@
     "2027-01",
     "2027-02"
   ],
+  "scenarios": [
+    "forecast",
+    "noaa",
+    "normal",
+    "cold10",
+    "cold20"
+  ],
   "forecast_issue": "2026-11-08",
   "conversion": {
     "gas_ncv_ratio": 0.9,
@@ -360,24 +367,47 @@
         }
       },
       "gas": {
-        "method": "seasonal",
+        "method": "hdd_enso",
         "weather_verified": false,
         "demand_scope": "observed",
-        "cold_warm_verified": false,
+        "cold_warm_verified": true,
         "verified": {
-          "weather": {
+          "observed": {
+            "weather": {
+              "winters": 13,
+              "from": "2013",
+              "through": "2025",
+              "baseline_mae_pj": 38.47,
+              "candidate_mae_pj": 38.36
+            },
+            "enso": {
+              "winters": 13,
+              "from": "2013",
+              "through": "2025",
+              "baseline_mae_pj": 38.36,
+              "candidate_mae_pj": 35.36
+            }
+          },
+          "noaa": {
             "winters": 7,
             "from": "2019",
             "through": "2025",
             "baseline_mae_pj": 29.95,
-            "candidate_mae_pj": 36.6
-          },
-          "enso": {
-            "winters": 7,
-            "from": "2019",
-            "through": "2025",
-            "baseline_mae_pj": 36.6,
             "candidate_mae_pj": 35.05
+          }
+        },
+        "cold_return": {
+          "winters": 30,
+          "from": "1990",
+          "through": "2019",
+          "normal_hdd": 1567.7,
+          "cold10": {
+            "anomaly_c": -1.416,
+            "winter_hdd": 1695.2
+          },
+          "cold20": {
+            "anomaly_c": -1.624,
+            "winter_hdd": 1713.9
           }
         },
         "temperature_history": {
@@ -392,10 +422,11 @@
           {
             "period": "2026-12",
             "actual_pj": null,
-            "normal_pj": 242.46060000000003,
-            "forecast_pj": 242.46060000000003,
-            "cold_pj": 255.1888059273856,
-            "warm_pj": 229.74406863868887,
+            "normal_pj": 248.8538530250549,
+            "forecast_pj": 248.8538530250549,
+            "noaa_pj": 235.1376033868766,
+            "cold10_pj": 257.5942179173742,
+            "cold20_pj": 258.87814452452255,
             "normal_hdd": 511.1961333333334,
             "projected_hdd": 464.5677,
             "air_c": 1.505,
@@ -407,10 +438,11 @@
           {
             "period": "2027-01",
             "actual_pj": null,
-            "normal_pj": 266.50890000000004,
-            "forecast_pj": 266.50890000000004,
-            "cold_pj": 279.2373249110399,
-            "warm_pj": 253.78124153175054,
+            "normal_pj": 271.0157365140633,
+            "forecast_pj": 271.0157365140633,
+            "noaa_pj": 256.35005952250935,
+            "cold10_pj": 279.75631380118944,
+            "cold20_pj": 281.0402404083378,
             "normal_hdd": 583.2638000000001,
             "projected_hdd": 531.8672533333333,
             "air_c": 1.658,
@@ -422,10 +454,11 @@
           {
             "period": "2027-02",
             "actual_pj": null,
-            "normal_pj": 236.51444482758623,
-            "forecast_pj": 236.51444482758623,
-            "cold_pj": 248.01108668271905,
-            "warm_pj": 225.0178029724534,
+            "normal_pj": 241.48162152558487,
+            "forecast_pj": 241.48162152558487,
+            "noaa_pj": 229.63435849843822,
+            "cold10_pj": 249.376336494602,
+            "cold20_pj": 250.5360121397683,
             "normal_hdd": 473.26947169811314,
             "projected_hdd": 433.8734716981132,
             "air_c": 1.407,
@@ -960,24 +993,47 @@
         }
       },
       "gas": {
-        "method": "hdd",
+        "method": "hdd_enso",
         "weather_verified": true,
         "demand_scope": "observed",
         "cold_warm_verified": true,
         "verified": {
-          "weather": {
+          "observed": {
+            "weather": {
+              "winters": 13,
+              "from": "2013",
+              "through": "2025",
+              "baseline_mae_pj": 78.08,
+              "candidate_mae_pj": 69.56
+            },
+            "enso": {
+              "winters": 13,
+              "from": "2013",
+              "through": "2025",
+              "baseline_mae_pj": 69.56,
+              "candidate_mae_pj": 64.4
+            }
+          },
+          "noaa": {
             "winters": 7,
             "from": "2019",
             "through": "2025",
             "baseline_mae_pj": 93.77,
-            "candidate_mae_pj": 76.32
-          },
-          "enso": {
-            "winters": 7,
-            "from": "2019",
-            "through": "2025",
-            "baseline_mae_pj": 76.32,
             "candidate_mae_pj": 76.13
+          }
+        },
+        "cold_return": {
+          "winters": 30,
+          "from": "1990",
+          "through": "2019",
+          "normal_hdd": 1368.5,
+          "cold10": {
+            "anomaly_c": -1.068,
+            "winter_hdd": 1464.6
+          },
+          "cold20": {
+            "anomaly_c": -1.103,
+            "winter_hdd": 1467.8
           }
         },
         "temperature_history": {
@@ -992,10 +1048,11 @@
           {
             "period": "2026-12",
             "actual_pj": null,
-            "normal_pj": 312.5049464911097,
-            "forecast_pj": 296.6312301703022,
-            "cold_pj": 334.7150089758921,
-            "warm_pj": 290.3237334849584,
+            "normal_pj": 312.40657521786164,
+            "forecast_pj": 298.3292906351484,
+            "noaa_pj": 298.3292906351484,
+            "cold10_pj": 324.4340607585788,
+            "cold20_pj": 324.828227072203,
             "normal_hdd": 428.5378666666667,
             "projected_hdd": 384.22637999999995,
             "air_c": 1.431,
@@ -1007,10 +1064,11 @@
           {
             "period": "2027-01",
             "actual_pj": null,
-            "normal_pj": 341.8456293023022,
-            "forecast_pj": 325.7542833093742,
-            "cold_pj": 364.0559067252533,
-            "warm_pj": 319.6353518793511,
+            "normal_pj": 341.80578824708266,
+            "forecast_pj": 327.5078020136067,
+            "noaa_pj": 327.5078020136067,
+            "cold10_pj": 353.83349175995477,
+            "cold20_pj": 354.22765807357894,
             "normal_hdd": 503.3121333333334,
             "projected_hdd": 458.39313333333337,
             "air_c": 1.449,
@@ -1022,10 +1080,11 @@
           {
             "period": "2027-02",
             "actual_pj": null,
-            "normal_pj": 312.5192883412991,
-            "forecast_pj": 297.59565207727303,
-            "cold_pj": 332.58018407815814,
-            "warm_pj": 292.46255618657426,
+            "normal_pj": 312.45647687232264,
+            "forecast_pj": 299.1471511434651,
+            "noaa_pj": 299.1471511434651,
+            "cold10_pj": 323.3202090774975,
+            "cold20_pj": 323.67623026399673,
             "normal_hdd": 436.63239622641504,
             "projected_hdd": 394.9730584905661,
             "air_c": 1.488,
@@ -1545,11 +1604,11 @@
           },
           "outlook": {
             "year": "2027",
-            "value": 16407.701874578313,
+            "value": 16407.701874577917,
             "method": "trend",
             "years_ahead": 2,
             "backtest_years": 10,
-            "mae_pj": 647.1473448984576,
+            "mae_pj": 647.1473448984395,
             "persistence_mae_pj": 1696.8728673996104
           }
         }
@@ -1560,19 +1619,36 @@
         "demand_scope": "calculated",
         "cold_warm_verified": false,
         "verified": {
-          "weather": {
-            "winters": 5,
-            "from": "2019",
-            "through": "2025",
-            "baseline_mae_pj": 270.46,
-            "candidate_mae_pj": 261.74
+          "observed": {
+            "weather": {
+              "winters": 11,
+              "from": "2012",
+              "through": "2025",
+              "baseline_mae_pj": 383.85,
+              "candidate_mae_pj": 386.43
+            },
+            "enso": {
+              "winters": 11,
+              "from": "2012",
+              "through": "2025",
+              "baseline_mae_pj": 386.43,
+              "candidate_mae_pj": 369.35
+            }
           },
-          "enso": {
-            "winters": 5,
-            "from": "2019",
-            "through": "2025",
-            "baseline_mae_pj": 261.74,
-            "candidate_mae_pj": 201.5
+          "noaa": null
+        },
+        "cold_return": {
+          "winters": 30,
+          "from": "1990",
+          "through": "2019",
+          "normal_hdd": 1169.7,
+          "cold10": {
+            "anomaly_c": -1.037,
+            "winter_hdd": 1258.5
+          },
+          "cold20": {
+            "anomaly_c": -1.28,
+            "winter_hdd": 1279.5
           }
         },
         "temperature_history": {
@@ -1589,8 +1665,9 @@
             "actual_pj": null,
             "normal_pj": 1462.323,
             "forecast_pj": 1462.323,
-            "cold_pj": 1462.6280500124672,
-            "warm_pj": 1462.0271469549202,
+            "noaa_pj": 1462.0823607763555,
+            "cold10_pj": 1462.4801577069506,
+            "cold20_pj": 1462.5172738365495,
             "normal_hdd": 396.5269333333333,
             "projected_hdd": 349.12630666666666,
             "air_c": 1.621,
@@ -1604,8 +1681,9 @@
             "actual_pj": null,
             "normal_pj": 1151.0157,
             "forecast_pj": 1151.0157,
-            "cold_pj": 1151.3221924749307,
-            "warm_pj": 1150.7170652564234,
+            "noaa_pj": 1150.776142927806,
+            "cold10_pj": 1151.1737363161844,
+            "cold20_pj": 1151.211095450957,
             "normal_hdd": 445.1227333333334,
             "projected_hdd": 397.9352666666666,
             "air_c": 1.6,
@@ -1619,8 +1697,9 @@
             "actual_pj": null,
             "normal_pj": 988.5375931034484,
             "forecast_pj": 988.5375931034484,
-            "cold_pj": 988.8018527045425,
-            "warm_pj": 988.2811751031817,
+            "noaa_pj": 988.343749904392,
+            "cold10_pj": 988.6734418477243,
+            "cold20_pj": 988.7056651948495,
             "normal_hdd": 328.0264716981132,
             "projected_hdd": 289.8436311320755,
             "air_c": 1.507,
@@ -1940,11 +2019,11 @@
           },
           "outlook": {
             "year": "2027",
-            "value": 6452.380073044784,
+            "value": 6452.380073044671,
             "method": "trend",
             "years_ahead": 3,
             "backtest_years": 10,
-            "mae_pj": 1165.9826517785566,
+            "mae_pj": 1165.982651778634,
             "persistence_mae_pj": 2750.7502266602087
           }
         },
@@ -2115,34 +2194,57 @@
           },
           "outlook": {
             "year": "2027",
-            "value": 34135.50214438506,
+            "value": 34135.50214438485,
             "method": "trend",
             "years_ahead": 2,
             "backtest_years": 10,
-            "mae_pj": 1126.4997694565004,
+            "mae_pj": 1126.4997694565568,
             "persistence_mae_pj": 1388.1730158926246
           }
         }
       },
       "gas": {
-        "method": "seasonal",
+        "method": "hdd",
         "weather_verified": false,
         "demand_scope": "observed",
-        "cold_warm_verified": false,
+        "cold_warm_verified": true,
         "verified": {
-          "weather": {
+          "observed": {
+            "weather": {
+              "winters": 13,
+              "from": "2013",
+              "through": "2025",
+              "baseline_mae_pj": 485.42,
+              "candidate_mae_pj": 386.95
+            },
+            "enso": {
+              "winters": 13,
+              "from": "2013",
+              "through": "2025",
+              "baseline_mae_pj": 386.95,
+              "candidate_mae_pj": 390.04
+            }
+          },
+          "noaa": {
             "winters": 7,
             "from": "2019",
             "through": "2025",
             "baseline_mae_pj": 345.55,
             "candidate_mae_pj": 414.74
+          }
+        },
+        "cold_return": {
+          "winters": 30,
+          "from": "1990",
+          "through": "2019",
+          "normal_hdd": 1071.6,
+          "cold10": {
+            "anomaly_c": -1.456,
+            "winter_hdd": 1199.8
           },
-          "enso": {
-            "winters": 7,
-            "from": "2019",
-            "through": "2025",
-            "baseline_mae_pj": 414.74,
-            "candidate_mae_pj": 439.45
+          "cold20": {
+            "anomaly_c": -1.628,
+            "winter_hdd": 1215.1
           }
         },
         "temperature_history": {
@@ -2157,10 +2259,11 @@
           {
             "period": "2026-12",
             "actual_pj": null,
-            "normal_pj": 3273.6345,
-            "forecast_pj": 3273.6345,
-            "cold_pj": 3517.7248454541773,
-            "warm_pj": 3036.136740996169,
+            "normal_pj": 3443.4511468958453,
+            "forecast_pj": 3443.4511468958453,
+            "noaa_pj": 3381.58365121485,
+            "cold10_pj": 3620.6338709920765,
+            "cold20_pj": 3641.757006816115,
             "normal_hdd": 346.0038666666667,
             "projected_hdd": 330.64785333333333,
             "air_c": 0.514,
@@ -2172,10 +2275,11 @@
           {
             "period": "2027-01",
             "actual_pj": null,
-            "normal_pj": 3720.3309,
-            "forecast_pj": 3720.3309,
-            "cold_pj": 3967.768168239175,
-            "warm_pj": 3479.5520232093522,
+            "normal_pj": 3673.2811320765913,
+            "forecast_pj": 3673.2811320765913,
+            "noaa_pj": 3647.4559739703336,
+            "cold10_pj": 3853.101965120278,
+            "cold20_pj": 3874.466027815205,
             "normal_hdd": 397.6145333333333,
             "projected_hdd": 391.20452,
             "air_c": 0.211,
@@ -2187,10 +2291,11 @@
           {
             "period": "2027-02",
             "actual_pj": null,
-            "normal_pj": 2995.504075862069,
-            "forecast_pj": 2995.504075862069,
-            "cold_pj": 3215.36265433751,
-            "warm_pj": 2784.758514088802,
+            "normal_pj": 3143.398043405496,
+            "forecast_pj": 3143.398043405496,
+            "noaa_pj": 3148.6948579861105,
+            "cold10_pj": 3302.7639317222233,
+            "cold20_pj": 3321.839381718982,
             "normal_hdd": 328.0091698113207,
             "projected_hdd": 329.32388207547166,
             "air_c": -0.049,
@@ -2563,11 +2668,11 @@
           },
           "outlook": {
             "year": "2027",
-            "value": 2905.861777999786,
+            "value": 2905.86177800016,
             "method": "trend",
             "years_ahead": 2,
             "backtest_years": 10,
-            "mae_pj": 883.8953292999493,
+            "mae_pj": 883.895329299969,
             "persistence_mae_pj": 1147.5862786999999
           }
         },
@@ -2768,24 +2873,47 @@
         }
       },
       "gas": {
-        "method": "seasonal",
+        "method": "hdd",
         "weather_verified": false,
         "demand_scope": "observed",
-        "cold_warm_verified": false,
+        "cold_warm_verified": true,
         "verified": {
-          "weather": {
+          "observed": {
+            "weather": {
+              "winters": 10,
+              "from": "2016",
+              "through": "2025",
+              "baseline_mae_pj": 343.34,
+              "candidate_mae_pj": 232.24
+            },
+            "enso": {
+              "winters": 10,
+              "from": "2016",
+              "through": "2025",
+              "baseline_mae_pj": 232.24,
+              "candidate_mae_pj": 224.89
+            }
+          },
+          "noaa": {
             "winters": 7,
             "from": "2019",
             "through": "2025",
             "baseline_mae_pj": 338.27,
             "candidate_mae_pj": 329.47
+          }
+        },
+        "cold_return": {
+          "winters": 30,
+          "from": "1990",
+          "through": "2019",
+          "normal_hdd": 1294.3,
+          "cold10": {
+            "anomaly_c": -1.48,
+            "winter_hdd": 1427.5
           },
-          "enso": {
-            "winters": 7,
-            "from": "2019",
-            "through": "2025",
-            "baseline_mae_pj": 329.47,
-            "candidate_mae_pj": 322.33
+          "cold20": {
+            "anomaly_c": -1.919,
+            "winter_hdd": 1467.0
           }
         },
         "temperature_history": {
@@ -2800,10 +2928,11 @@
           {
             "period": "2026-12",
             "actual_pj": null,
-            "normal_pj": 1431.7596246,
-            "forecast_pj": 1431.7596246,
-            "cold_pj": 1592.7927603024123,
-            "warm_pj": 1270.7264888975883,
+            "normal_pj": 1559.894556447956,
+            "forecast_pj": 1559.894556447956,
+            "noaa_pj": 1457.4935854547925,
+            "cold10_pj": 1679.0590768677416,
+            "cold20_pj": 1714.405850154421,
             "normal_hdd": 435.8617333333333,
             "projected_hdd": 396.4359333333333,
             "air_c": 1.2718,
@@ -2815,10 +2944,11 @@
           {
             "period": "2027-01",
             "actual_pj": null,
-            "normal_pj": 1628.4930060000002,
-            "forecast_pj": 1628.4930060000002,
-            "cold_pj": 1789.5261417024121,
-            "warm_pj": 1467.4598702975877,
+            "normal_pj": 1680.4630740467214,
+            "forecast_pj": 1680.4630740467214,
+            "noaa_pj": 1552.0230450104773,
+            "cold10_pj": 1799.6275944665063,
+            "cold20_pj": 1834.9743677531856,
             "normal_hdd": 462.78720000000004,
             "projected_hdd": 413.336,
             "air_c": 1.5952,
@@ -2830,10 +2960,11 @@
           {
             "period": "2027-02",
             "actual_pj": null,
-            "normal_pj": 1292.3046650689657,
-            "forecast_pj": 1292.3046650689657,
-            "cold_pj": 1437.753948929209,
-            "warm_pj": 1146.855381208722,
+            "normal_pj": 1463.342097124777,
+            "forecast_pj": 1463.342097124777,
+            "noaa_pj": 1375.7089035989802,
+            "cold10_pj": 1570.974567181357,
+            "cold20_pj": 1602.9006849886805,
             "normal_hdd": 395.6291037735849,
             "projected_hdd": 361.8891037735849,
             "air_c": 1.205,
