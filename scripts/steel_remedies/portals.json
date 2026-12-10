@@ -1,0 +1,23 @@
+{
+ "notes": [
+  "Official trade-remedy portals and cross-cutting steel measures for the 세계 통상규제 표. Every URL here answered 200 to tools/ops/feed_probe.py on an Actions runner on 2026-12-10 (group steel_remedy_portals). URLs that failed that probe (trade.gov ITA captcha, CBP 232 page 404, USITC 403, India DGTR timeout, Mexico UPCI 404, Brazil DECOM 404, Türkiye 404) are left out until a run finds their current address.",
+  "measures carry no rates: a rate here would go stale without anyone noticing. Each one says what the measure is and links the official page where the current rate/quota is."
+ ],
+ "portals": [
+  {"jurisdiction": "미국", "body": "상무부 ITA 반덤핑·상계관세 공고 (Federal Register)", "url": "https://www.federalregister.gov/agencies/international-trade-administration", "checked_on": "2026-12-10", "note_ko": "아래 미국 사건 표의 원천입니다."},
+  {"jurisdiction": "EU", "body": "EU 집행위 무역방어 (반덤핑·상계)", "url": "https://policy.trade.ec.europa.eu/enforcement-and-protection/trade-defence_en", "checked_on": "2026-12-10"},
+  {"jurisdiction": "EU", "body": "EU 세이프가드 (철강 쿼터)", "url": "https://policy.trade.ec.europa.eu/enforcement-and-protection/trade-defence/safeguards_en", "checked_on": "2026-12-10"},
+  {"jurisdiction": "EU", "body": "탄소국경조정제도 (CBAM)", "url": "https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism_en", "checked_on": "2026-12-10"},
+  {"jurisdiction": "한국", "body": "산업통상부 무역위원회 (반덤핑·세이프가드 판정)", "url": "https://www.ktc.go.kr/main.do", "checked_on": "2026-12-10"},
+  {"jurisdiction": "영국", "body": "무역구제청 (TRA)", "url": "https://www.gov.uk/government/organisations/trade-remedies-authority", "checked_on": "2026-12-10", "note_ko": "공고는 철강 보고서 창에도 수집됩니다."},
+  {"jurisdiction": "캐나다", "body": "국경서비스청 특별수입조치법(SIMA) 반덤핑·상계", "url": "https://www.cbsa-asfc.gc.ca/sima-lmsi/menu-eng.html", "checked_on": "2026-12-10"},
+  {"jurisdiction": "호주", "body": "무역구제위원회 (Australian Trade Remedies Commission)", "url": "https://www.industry.gov.au/australian-trade-remedies-commission", "checked_on": "2026-12-10"},
+  {"jurisdiction": "베트남", "body": "산업무역부 무역방어국 (TRAV)", "url": "https://trav.gov.vn/", "checked_on": "2026-12-10"},
+  {"jurisdiction": "WTO", "body": "WTO 반덤핑 통보 관문", "url": "https://www.wto.org/english/tratop_e/adp_e/adp_e.htm", "checked_on": "2026-12-10"}
+ ],
+ "measures": [
+  {"jurisdiction": "미국", "name": "무역확장법 232조 철강 추가관세", "what_ko": "국가안보를 이유로 수입 철강 전반에 매기는 추가 관세. 반덤핑·상계관세와 별도로 더해집니다. 세율·예외는 대통령 포고문으로 바뀌므로 최신 포고문을 확인하세요.", "url": "https://www.federalregister.gov/documents/search?conditions%5Bterm%5D=%22section+232%22+steel+proclamation", "keys": ["steel", "steel_hrc", "steel_crc", "steel_coated", "steel_plate", "steel_long", "steel_pipe", "steel_stainless", "steel_semi"]},
+  {"jurisdiction": "EU", "name": "철강 세이프가드 (국가별 쿼터)", "what_ko": "제품군·국가별 수입 쿼터를 넘는 물량에 관세를 매기는 조치. 쿼터 소진 현황과 현행 조치는 집행위 세이프가드 페이지에서 확인하세요.", "url": "https://policy.trade.ec.europa.eu/enforcement-and-protection/trade-defence/safeguards_en", "keys": ["steel", "steel_hrc", "steel_crc", "steel_coated", "steel_plate", "steel_long", "steel_pipe", "steel_stainless", "steel_semi"]},
+  {"jurisdiction": "EU", "name": "탄소국경조정제도 (CBAM)", "what_ko": "2026년 1월부터 확정 단계: EU로 들여오는 철강의 내재 탄소배출량만큼 CBAM 인증서를 사야 합니다. 원산지 배출량 자료가 도착가를 바꿉니다.", "url": "https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism_en", "keys": ["steel", "steel_hrc", "steel_crc", "steel_coated", "steel_plate", "steel_long", "steel_pipe", "steel_stainless", "steel_semi"]}
+ ]
+}

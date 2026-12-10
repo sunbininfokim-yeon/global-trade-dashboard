@@ -140,6 +140,29 @@
         return reportCache.get(key);
     }
 
+    const jsonCache = new Map();
+    const loadJson = (name) => {
+        if (!jsonCache.has(name)) {
+            jsonCache.set(name, fetch(`/public/data/${name}`, { cache: 'no-cache' })
+                .then((r) => (r.ok ? r.json() : null)).catch(() => { jsonCache.delete(name); return null; }));
+        }
+        return jsonCache.get(name);
+    };
+    const loadMeasures = () => loadJson('steel_trade_measures_v1.json');
+    const loadOutput = () => loadJson('steel_output_v1.json');
+
+    /** US AD/CVD cases (Federal Register) for a product; the hub sees them all. */
+    function casesFor(doc, key, { inForce = true } = {}) {
+        return (doc?.cases || []).filter((c) => (key === 'steel' || c.key === key) && (!inForce || c.in_force !== false));
+    }
+
+    /** Duty types in force on exporter -> USA for this product, e.g. "AD/CVD". */
+    function usDutyOn(doc, key, exporter) {
+        const duties = new Set();
+        for (const c of casesFor(doc, key)) if (c.country === exporter) c.duty.split('/').forEach((d) => duties.add(d));
+        return [...duties].sort().join('/');
+    }
+
     // ---- styles -----------------------------------------------------------
 
     if (typeof document !== 'undefined' && !document.querySelector('style[data-steel-style]')) {
@@ -171,7 +194,11 @@
             [data-steel-desk] .st-case { border-top: 1px solid rgba(255,255,255,.08); padding-top: 6px; margin-top: 6px; }
             [data-steel-desk] a { color: #7dd3fc; }
             [data-steel-desk] ul.st-reports { list-style: none; margin: 0; padding: 0; }
-            [data-steel-desk] .st-tablewrap { overflow-x: auto; }`;
+            [data-steel-desk] .st-tablewrap { overflow-x: auto; }
+            [data-steel-desk] td, [data-steel-desk] th { white-space: nowrap; }
+            [data-steel-desk] td.st-wrap, [data-steel-desk] th.st-wrap { white-space: normal; text-align: left; }
+            [data-steel-desk] table.st-dense { font-size: 11px; }
+            [data-steel-desk] table.st-dense td, [data-steel-desk] table.st-dense th { padding: 4px 2px; }`;
         document.head.appendChild(css);
     }
 
@@ -232,7 +259,7 @@
         </details>`;
     }
 
-    function resultHtml(key, arcs, form) {
+    function resultHtml(key, arcs, form, measures = null) {
         const mode = form.querySelector('input[name=st-mode]:checked')?.value || 'buy';
         const f = form.elements;
         const country = f.namedItem('country').value;
@@ -246,8 +273,10 @@
         const flagged = (name) => {
             const exporter = mode === 'buy' ? name : country;
             const importer = mode === 'buy' ? country : name;
-            return (AD_CASES[key] || []).length && exporter === AD_EXPORTER && importer === AD_IMPORTER
-                ? '<span class="st-flag" title="미국 반덤핑 명령 대상 품목 · 아래 통상규제 카드 참고">AD</span>' : '';
+            if (importer !== AD_IMPORTER) return '';
+            const duty = measures ? usDutyOn(measures, key, exporter)
+                : ((AD_CASES[key] || []).length && exporter === AD_EXPORTER ? 'AD' : '');
+            return duty ? `<span class="st-flag" title="미국 ${duty} 부과·조사 대상 (Federal Register 공고) · 아래 통상규제 표 참고">${duty}</span>` : '';
         };
         const best = mode === 'buy' ? '최저 단가' : '최고 단가';
         return `<p class="st-note">${esc(ko(country))} ${mode === 'buy' ? '구매처' : '판로'} · ${best} 순 · 초록 = 1위</p>
@@ -263,10 +292,80 @@
         const form = slot.querySelector('[data-steel-search] form');
         const out = slot.querySelector('[data-steel-result]');
         if (!form || !out) return;
-        const run = () => { out.innerHTML = resultHtml(key, arcs, form); };
+        let measures = null;
+        const run = () => { out.innerHTML = resultHtml(key, arcs, form, measures); };
         form.addEventListener('submit', (e) => { e.preventDefault(); run(); });
         form.addEventListener('change', run);
         run();
+        loadMeasures().then((doc) => { if (doc && slot.isConnected) { measures = doc; run(); } });
+    }
+
+    async function worldRemedyCard(key) {
+        const doc = await loadMeasures();
+        if (!doc) return '<div class="st-card"><p class="st-head">세계 통상규제 표</p><p class="st-note">통상규제 표를 아직 만들지 못했습니다 (수집기 주 1회 갱신).</p></div>';
+        const active = casesFor(doc, key);
+        const revoked = casesFor(doc, key, { inForce: false }).length - active.length;
+        // A product screen's cases mostly share one product name; it goes in
+        // the row's tooltip there and only gets its own column on the hub.
+        const hub = key === 'steel';
+        const day = (d) => `${d.slice(2, 4)}.${d.slice(5, 7)}.${d.slice(8, 10)}`;
+        const row = (c) => `<tr title="${esc(c.product_en)}"><td class="st-wrap">${esc(ko(c.country))}</td>${hub ? `<td class="st-wrap">${esc(c.product_en)}</td>` : ''}<td>${esc(c.duty)}</td>
+            <td class="st-wrap">${esc(c.latest.stage_ko)}</td><td><a href="${esc(c.latest.url)}" target="_blank" rel="noopener noreferrer">${day(c.latest.date)}</a></td></tr>`;
+        const table = (list) => `<div class="st-tablewrap"><table class="st-dense"><thead><tr><th class="st-wrap">원산지</th>${hub ? '<th class="st-wrap">품목</th>' : ''}<th>관세</th><th class="st-wrap">최근 단계</th><th>공고일</th></tr></thead>
+            <tbody>${list.map(row).join('')}</tbody></table></div>`;
+        const byCountry = {};
+        for (const c of active) byCountry[c.country] = (byCountry[c.country] || 0) + 1;
+        const top = Object.entries(byCountry).sort((a, b) => b[1] - a[1]).slice(0, 8)
+            .map(([c, n]) => `${esc(ko(c))} ${n}`).join(' · ');
+        const measures = (doc.measures || []).filter((m) => (m.keys || []).includes(key));
+        const portals = doc.portals || [];
+        return `<div class="st-card"><p class="st-head">세계 통상규제 표</p>
+            <p class="st-note">미국 상무부 반덤핑(AD)·상계관세(CVD) — Federal Register 공고 ${num(doc.notice_count)}건에서 정리 · ${esc(String(doc.generated_at || '').slice(0, 10))} 기준</p>
+            ${active.length ? `<p class="st-note">진행·부과 중 ${active.length}건${revoked ? ` (철회 ${revoked}건 제외)` : ''} · 원산지별: ${top}</p>
+                ${table(active.slice(0, 10))}
+                ${active.length > 10 ? `<details><summary class="st-note" style="cursor:pointer">나머지 ${active.length - 10}건 보기</summary>${table(active.slice(10))}</details>` : ''}`
+                : '<p class="st-note">이 품목으로 분류된 미국 사건 공고가 없습니다.</p>'}
+            <p class="st-note">세율은 업체·재심 기간마다 달라 싣지 않았습니다. 공고일을 누르면 원문이 열립니다.</p>
+            ${measures.length ? `<p class="st-head" style="margin-top:8px">품목 전반에 걸린 제도</p>
+                ${measures.map((m) => `<div class="st-line" style="display:block"><b>${esc(m.jurisdiction)} · ${esc(m.name)}</b>
+                    <div class="st-note">${esc(m.what_ko)} <a href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">원문</a></div></div>`).join('')}` : ''}
+            <details style="margin-top:6px"><summary class="st-note" style="cursor:pointer">나라별 공식 조회처 (EU·한국·영국·캐나다·호주·베트남·WTO)</summary>
+                ${portals.map((p) => `<div class="st-line"><span>${esc(p.jurisdiction)}</span><span><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.body)}</a></span></div>`).join('')}
+            </details></div>`;
+    }
+
+    function spark(values) {
+        const v = values.filter((x) => typeof x === 'number');
+        if (v.length < 3) return '';
+        const w = 44, h = 16, lo = Math.min(...v), hi = Math.max(...v), span = hi - lo || 1;
+        const pts = v.map((x, i) => `${(i / (v.length - 1) * w).toFixed(1)},${(h - 2 - (x - lo) / span * (h - 4)).toFixed(1)}`).join(' ');
+        return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" style="vertical-align:middle"><polyline points="${pts}" fill="none" stroke="#7dd3fc" stroke-width="1.3"/></svg>`;
+    }
+
+    /** name -> monthly Mt oldest first, from every release that lists the country. */
+    function outputSeries(doc) {
+        const out = {};
+        for (const rel of [...(doc?.releases || [])].reverse()) {
+            for (const c of rel.countries || []) (out[c.name] ||= []).push(c.mt);
+        }
+        return out;
+    }
+
+    async function outputCard() {
+        const doc = await loadOutput();
+        const rel = doc?.releases?.[0];
+        if (!rel) return '<div class="st-card"><p class="st-head">국가별 조강 생산</p><p class="st-note">세계철강협회 월간 생산 자료를 아직 받지 못했습니다 (수집기 주 1회 갱신).</p></div>';
+        const series = outputSeries(doc);
+        const [y, m] = rel.month.split('-');
+        const pct = (v) => (v == null ? '—' : `<span style="color:${v >= 0 ? '#86efac' : '#fca5a5'}">${v > 0 ? '+' : ''}${num(v, 1)}%</span>`);
+        const rows = rel.countries.map((c, i) => `<tr><td>${i + 1}</td><td style="text-align:left">${esc(ko(c.name))}${c.estimated ? '<span class="st-note">*</span>' : ''}</td>
+            <td>${num(c.mt, 1)}</td><td>${pct(c.yoy_pct)}</td><td>${num(c.ytd_mt, 1)}</td><td>${pct(c.ytd_yoy_pct)}</td><td>${spark(series[c.name] || [])}</td></tr>`).join('');
+        const regions = (rel.regions || []).map((r) => `${esc(r.name)} ${num(r.mt, 1)} (${r.yoy_pct > 0 ? '+' : ''}${num(r.yoy_pct, 1)}%)`).join(' · ');
+        return `<div class="st-card"><p class="st-head">국가별 조강 생산 · ${y}년 ${Number(m)}월</p>
+            ${rel.world ? `<div class="st-line"><span>세계 (${rel.world.countries}개국)</span><span><b>${num(rel.world.mt, 1)} Mt</b> ${pct(rel.world.yoy_pct)} <span class="st-note">1~${Number(m)}월 ${num(rel.world.ytd_mt, 1)} Mt ${pct(rel.world.ytd_yoy_pct)}</span></span></div>` : ''}
+            <div class="st-tablewrap"><table class="st-dense"><thead><tr><th>#</th><th class="st-wrap">국가</th><th>${Number(m)}월</th><th>전년비</th><th>누적</th><th>누적비</th><th>추이</th></tr></thead><tbody>${rows}</tbody></table></div>
+            ${regions ? `<p class="st-note">지역별 (Mt): ${regions}</p>` : ''}
+            <p class="st-note">단위 Mt(백만 t) · 누적 = 1~${Number(m)}월 · * 세계철강협회 추정 · 세계철강협회 월간 발표의 상위 10개국 표 그대로 · 순위는 연초 누적 기준 · 추이는 최근 ${doc.releases.length}개월 중 상위 10위에 든 달만 · <a href="${esc(rel.url)}" target="_blank" rel="noopener noreferrer">발표 원문</a></p></div>`;
     }
 
     async function remedyCard(key) {
@@ -296,7 +395,7 @@
             .slice(0, 6);
         const row = typeof reportRowHtml === 'function' ? reportRowHtml
             : (it) => `<li><a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">${esc(it.title?.ko || it.title?.original)}</a></li>`;
-        return `<div class="st-card"><p class="st-head">통상규제 (반덤핑·세이프가드·232조·CBAM)</p>
+        return `<div class="st-card"><p class="st-head">확인된 반덤핑 세율 · 통상규제 소식</p>
             ${caseHtml || (ids.length ? '<p class="st-note">반덤핑 카탈로그를 불러오지 못했습니다.</p>' : '<p class="st-note">이 품목은 확인된 공식 공고 카탈로그(미국 반덤핑)에 아직 사건이 없습니다.</p>')}
             ${cases.length ? `<p class="st-note">${esc(catalog.coverage_note || '')} <a href="${SIMULATOR_URL}">관세 시뮬레이터 › 반덤핑</a>에서 회사별로 계산할 수 있습니다. 232조·상계관세는 포함하지 않은 세율입니다.</p>` : ''}
             <p class="st-head" style="margin-top:8px">통상규제 소식</p>
@@ -321,6 +420,94 @@
             ${official.length ? `<p class="st-note">기관 보고서 (중요도 순)</p><ul class="st-reports">${official.map(row).join('')}</ul>` : ''}
             ${news.length ? `<p class="st-note">시황 뉴스 (최신순)</p><ul class="st-reports">${news.map(row).join('')}</ul>` : ''}
             <p class="st-note">세계철강협회 조강 생산·단기 수요 전망과 철강 수요·생산 뉴스. 국가를 누르면 오른쪽 기관 보고서 패널에 그 나라 보고서가 뜹니다.</p></div>`;
+    }
+
+    // ---- landed cost ------------------------------------------------------
+
+    /** Customs value basis: the US values imports at transaction (≈FOB)
+     *  value; Korea, the EU and most others at CIF. */
+    const dutyBasis = (destination) => (destination === 'USA' ? 'FOB' : 'CIF');
+
+    /** Per-tonne landed cost. Rates in percent, money in USD per tonne. */
+    function landedCost({ fob, freight = 0, insurancePct = 0, mfnPct = 0, remedyPct = 0, extraPct = 0, other = 0, destination = '' }) {
+        const cfr = fob + freight;
+        const insurance = cfr * insurancePct / 100;
+        const cif = cfr + insurance;
+        const base = dutyBasis(destination) === 'FOB' ? fob : cif;
+        const mfn = base * mfnPct / 100;
+        const remedy = base * remedyPct / 100;
+        const extra = base * extraPct / 100;
+        const landed = cif + mfn + remedy + extra + other;
+        return { cfr, insurance, cif, base, mfn, remedy, extra, other, landed };
+    }
+
+    /** FOB per tonne to prefill: the origin->destination route's unit value,
+     *  else the origin's average over all its export routes. */
+    function suggestedFob(arcs, origin, destination) {
+        const route = aggregate((arcs || []).filter((a) => a.sourceName === origin && a.targetName === destination), 'source')[0];
+        if (route?.unit) return { value: route.unit, basis: 'route' };
+        const all = aggregate((arcs || []).filter((a) => a.sourceName === origin), 'source')[0];
+        return all?.unit ? { value: all.unit, basis: 'origin' } : null;
+    }
+
+    function landedCard(key, arcs) {
+        const exporters = aggregate(arcs, 'source').filter((r) => r.unit).sort((a, b) => b.t - a.t).map((r) => r.name);
+        const all = [...new Set(arcs.flatMap((a) => [a.sourceName, a.targetName]))].sort((a, b) => ko(a).localeCompare(ko(b), 'ko'));
+        const opt = (list, sel) => list.map((n) => `<option value="${esc(n)}"${n === sel ? ' selected' : ''}>${esc(ko(n))}</option>`).join('');
+        const origin = exporters.find((n) => n !== 'South Korea') || exporters[0];
+        const dest = all.includes('South Korea') ? 'South Korea' : all[0];
+        const field = (name, label, value = '', step = 'any') => `<label>${label} <input name="${name}" type="number" min="0" step="${step}" value="${value}"></label>`;
+        return `<details class="st-card" data-steel-landed>
+            <summary>도착가 계산기 (톤당·총액)</summary>
+            <form>
+                <div class="st-row">
+                    <label>원산지 <select name="origin">${opt(exporters, origin)}</select></label>
+                    <label>도착지 <select name="dest">${opt(all, dest)}</select></label>
+                </div>
+                <div class="st-row">${field('qty', '물량 (t)', 10000, 100)}${field('fob', 'FOB 단가 (USD/t)')}</div>
+                <p class="st-note" data-steel-fob-note></p>
+                <div class="st-row">${field('freight', '해상운임 (USD/t)', 0)}${field('ins', '보험료 (% of CFR)', 0)}</div>
+                <div class="st-row">${field('mfn', '기본관세 (%)', 0)}${field('remedy', '반덤핑·상계 (%)', 0)}</div>
+                <div class="st-row">${field('extra', '추가관세 (232조 등, %)', 0)}${field('other', '하역·통관 부대비용 (USD/t)', 0)}</div>
+                <div class="st-row">${field('fx', '환율 (원/달러, 선택)')}<span></span></div>
+            </form>
+            <div data-steel-landed-out></div>
+            <p class="st-note">FOB는 그 노선의 통관 단가로 미리 채웁니다 (없으면 원산지 수출 평균). 운임·관세율·반덤핑률은 계약·HS 세번·업체별로 달라 직접 넣으세요 — 위 통상규제 카드의 공고 세율을 참고할 수 있습니다. 과세가격은 미국 FOB, 그 밖은 CIF 기준으로 계산합니다.</p>
+        </details>`;
+    }
+
+    function wireLanded(slot, key, arcs) {
+        const box = slot.querySelector('[data-steel-landed]');
+        if (!box) return;
+        const form = box.querySelector('form');
+        const out = box.querySelector('[data-steel-landed-out]');
+        const note = box.querySelector('[data-steel-fob-note]');
+        const f = form.elements;
+        const val = (n) => Math.max(0, Number(f.namedItem(n).value) || 0);
+        const prefill = () => {
+            const s = suggestedFob(arcs, f.namedItem('origin').value, f.namedItem('dest').value);
+            f.namedItem('fob').value = s ? Math.round(s.value) : '';
+            note.textContent = s ? (s.basis === 'route' ? '이 노선의 통관 단가로 채웠습니다.' : '이 노선 단가가 없어 원산지 수출 평균으로 채웠습니다.') : '원산지 단가가 없습니다. 직접 넣으세요.';
+        };
+        const line = (label, usd, strong) => `<div class="st-line"><span>${label}</span><span>${strong ? '<b>' : ''}$${num(usd, 1)}${strong ? '</b>' : ''}/t</span></div>`;
+        const run = () => {
+            const dest = f.namedItem('dest').value;
+            const r = landedCost({ fob: val('fob'), freight: val('freight'), insurancePct: val('ins'), mfnPct: val('mfn'),
+                remedyPct: val('remedy'), extraPct: val('extra'), other: val('other'), destination: dest });
+            const qty = val('qty'), fx = val('fx');
+            if (!val('fob')) { out.innerHTML = '<p class="st-note">FOB 단가를 넣으면 계산합니다.</p>'; return; }
+            out.innerHTML = `${line('FOB', val('fob'))}${line('+ 운임 = CFR', r.cfr)}${line('+ 보험 = CIF', r.cif)}
+                ${line(`기본관세 (과세가격 ${dutyBasis(dest)} $${num(r.base, 1)})`, r.mfn)}${line('반덤핑·상계', r.remedy)}${line('추가관세', r.extra)}${line('부대비용', r.other)}
+                <div class="st-line"><span>도착가</span><span class="st-big">$${num(r.landed, 1)}<span class="st-note">/t</span></span></div>
+                ${qty ? `<div class="st-line"><span>${num(qty)} t 총액</span><span><b>${usdM(r.landed * qty)}</b>${fx ? ` <span class="st-note">≈ ${num(r.landed * qty * fx / 1e8, 1)}억 원</span>` : ''}</span></div>` : ''}
+                ${fx ? `<div class="st-line"><span>톤당 원화</span><span>${num(r.landed * fx)}원/t</span></div>` : ''}`;
+        };
+        f.namedItem('origin').addEventListener('change', () => { prefill(); run(); });
+        f.namedItem('dest').addEventListener('change', () => { prefill(); run(); });
+        form.addEventListener('input', run);
+        form.addEventListener('submit', (e) => e.preventDefault());
+        prefill();
+        run();
     }
 
     // ---- mount ------------------------------------------------------------
@@ -351,12 +538,12 @@
         if (countryName) return;
         const slot = document.createElement('div');
         slot.dataset.steelDesk = 'tools';
-        slot.innerHTML = (priced ? searchCard(key, arcs) : '')
+        slot.innerHTML = (priced ? searchCard(key, arcs) + landedCard(key, arcs) : '')
             + '<div data-steel-async><p class="st-note">통상규제·보고서를 불러오는 중…</p></div>';
         host.appendChild(slot);
-        if (priced) wireSearch(slot, key, arcs);
+        if (priced) { wireSearch(slot, key, arcs); wireLanded(slot, key, arcs); }
 
-        const parts = await Promise.all([remedyCard(key), reportsCard(key)]).catch(() => []);
+        const parts = await Promise.all([outputCard(), worldRemedyCard(key), remedyCard(key), reportsCard(key)]).catch(() => []);
         if (token !== generation || !slot.isConnected || currentCommodity !== key) return;
         const box = slot.querySelector('[data-steel-async]');
         if (box) box.outerHTML = parts.join('') || '<p class="st-note">통상규제·보고서를 불러오지 못했습니다.</p>';
@@ -372,6 +559,6 @@
     window.SteelDesk = {
         render,
         isSteel,
-        _internal: { KEYS, routeTonnes, aggregate, worldUnit, rankSuppliers, rankMarkets, caseStatus, isRemedy, AD_CASES },
+        _internal: { KEYS, routeTonnes, aggregate, worldUnit, rankSuppliers, rankMarkets, caseStatus, isRemedy, AD_CASES, casesFor, usDutyOn, outputSeries, landedCost, dutyBasis, suggestedFob },
     };
 })();

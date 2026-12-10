@@ -144,3 +144,53 @@ test('remedy filter picks trade-remedy headlines in English, Korean and Chinese 
     assert.ok(s.isRemedy(t('商务部对进口热轧板反倾销调查')));
     assert.ok(!s.isRemedy(t('World crude steel production fell 2% in October')));
 });
+
+test('landed cost: CIF build-up, US duties on FOB, others on CIF', () => {
+    const s = steel();
+    const kr = s.landedCost({fob: 500, freight: 30, insurancePct: 0.2, mfnPct: 0, remedyPct: 10, extraPct: 0, other: 5, destination: 'South Korea'});
+    assert.equal(kr.cfr, 530);
+    assert.ok(Math.abs(kr.cif - 531.06) < 1e-9);
+    assert.ok(Math.abs(kr.remedy - 53.106) < 1e-9);
+    assert.ok(Math.abs(kr.landed - (531.06 + 53.106 + 5)) < 1e-9);
+    const us = s.landedCost({fob: 500, freight: 30, mfnPct: 0, remedyPct: 10, extraPct: 50, destination: 'USA'});
+    assert.equal(s.dutyBasis('USA'), 'FOB');
+    assert.equal(us.remedy, 50);
+    assert.equal(us.extra, 250);
+    assert.equal(us.landed, 530 + 50 + 250);
+});
+
+test('FOB prefill: route unit value first, else the origin average', () => {
+    const s = steel();
+    const arcs = [
+        {sourceName: 'Japan', targetName: 'South Korea', usdValue: 7e6, weightByHs: {7209: 1e7}},
+        {sourceName: 'Japan', targetName: 'Vietnam', usdValue: 5e6, weightByHs: {7209: 1e7}},
+    ];
+    assert.deepEqual({...s.suggestedFob(arcs, 'Japan', 'South Korea')}, {value: 700, basis: 'route'});
+    assert.deepEqual({...s.suggestedFob(arcs, 'Japan', 'Thailand')}, {value: 600, basis: 'origin'});
+    assert.equal(s.suggestedFob(arcs, 'China', 'Thailand'), null);
+});
+
+test('US duty flag reads the Federal Register table: in-force cases only, per product', () => {
+    const s = steel();
+    const doc = {cases: [
+        {key: 'steel_hrc', country: 'South Korea', duty: 'AD', in_force: true},
+        {key: 'steel_hrc', country: 'South Korea', duty: 'CVD', in_force: true},
+        {key: 'steel_hrc', country: 'Japan', duty: 'AD', in_force: false},
+        {key: 'steel_pipe', country: 'Japan', duty: 'AD', in_force: true},
+    ]};
+    assert.equal(s.usDutyOn(doc, 'steel_hrc', 'South Korea'), 'AD/CVD');
+    assert.equal(s.usDutyOn(doc, 'steel_hrc', 'Japan'), '');
+    assert.equal(s.casesFor(doc, 'steel').length, 3);
+    assert.equal(s.casesFor(doc, 'steel_hrc', {inForce: false}).length, 3);
+});
+
+test('crude steel series run oldest to newest across releases', () => {
+    const s = steel();
+    const doc = {releases: [
+        {month: '2026-10', countries: [{name: 'China', mt: 70.8}, {name: 'Vietnam', mt: 2.7}]},
+        {month: '2026-09', countries: [{name: 'China', mt: 72.0}]},
+    ]};
+    const series = s.outputSeries(doc);
+    assert.deepEqual([...series.China], [72.0, 70.8]);
+    assert.deepEqual([...series.Vietnam], [2.7]);
+});
