@@ -93,6 +93,9 @@ class CpiFoodWatchTests(unittest.TestCase):
         table = ("40-Pound Block Cheddar Cheese Prices and Sales\nUnited States 14-Nov 21-Nov 28-Nov\n"
                  "(dollars per pound)\nWeighted Price 1.7137 *1.6956 1.6489\nDry Whey Prices and Sales")
         self.assertEqual(parse("beef", beef)["prior_price"], 359.58)
+        # Live layout text: no line break between the title and the date (2026-12-07 report).
+        glued = beef.replace("Summary\nNov 30, 2026", "SummaryNov 30, 2026")
+        self.assertEqual(parse("beef", glued)["published_on"], "2026-11-30")
         self.assertEqual(parse("pork", pork)["prior_price"], 70.83)
         self.assertEqual(parse("chicken", chicken)["price"], 118.86)
         self.assertEqual(parse("cheese", dairy, table)["prior_reference_date"], "2026-11-21")
