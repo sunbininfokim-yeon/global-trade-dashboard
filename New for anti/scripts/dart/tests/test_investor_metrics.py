@@ -289,3 +289,21 @@ class Kits(unittest.TestCase):
     def test_other_kits_get_nothing(self):
         from dart_kfa.investor_metrics import industry_metrics
         self.assertIsNone(industry_metrics(annual_series({}), 2025, "semiconductor"))
+
+
+def test_card_history_interest_and_ccc_from_fy_rows():
+    from dart_kfa.investor_metrics import annual_series, card_history
+
+    def row(sj, aid, nm, cur, prev):
+        return {"sj_div": sj, "account_id": aid, "account_nm": nm, "thstrm_amount": str(cur), "frmtrm_amount": str(prev)}
+
+    rows = [row("IS", "ifrs-full_Revenue", "매출액", 1000, 900), row("IS", "dart_OperatingIncomeLoss", "영업이익", 200, 150),
+            row("IS", "ifrs-full_CostOfSales", "매출원가", 600, 540), row("CIS", "ifrs-full_FinanceCosts", "금융비용", 40, 50),
+            row("BS", "dart_ShortTermTradeReceivable", "매출채권", 100, 90), row("BS", "ifrs-full_Inventories", "재고자산", 60, 50),
+            row("BS", "ifrs-full_TradePayables", "매입채무", 30, 30)]
+    s = annual_series({2025: rows})
+    assert s["values"][2025]["finance_costs"] == 40 and s["values"][2024]["payables"] == 30
+    s["values"][2023] = {"receivables": 80, "inventory": 40, "payables": 20, "revenue": 800, "cogs": 500, "op": 100,
+                         "finance_costs": 50}
+    h = card_history(s, financial=False)
+    assert "interest_coverage" in h and "ccc_days" in h

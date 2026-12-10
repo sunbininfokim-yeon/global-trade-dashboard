@@ -101,3 +101,11 @@
 - 카드 추이: `investor_metrics.card_history` 가 같은 계산을 연도만 바꿔 다시 돌린다(최대 5년). 화면은 `kfaFillSeries`·`kfaDecorateHistory`.
   이자보상배율·CCC 는 연도 시계열에 이자비용·매출채권이 없어 아직 비어 있고, Altman Z(시가총액)·FCCR·배당수익률·주주환원 수익률·자기주식·주식보상비용도 이력 없음.
 - 남은 것: 미국 지배구조(DEF 14A 지분표·차등의결권), 미국 카드 이력, Cargill·Trafigura(EDGAR 등록 없음 — 회사 연차보고서 링크만 가능).
+
+## 2026-12-10 (Claude) — Codex 참고: scripts/dart 수정
+- `dart_kfa/investor_metrics.py` EXTRA 에 `interest`·`finance_costs`·`payables`·`rd_expense` 추가 (pe_cr_inputs.json 과 같은 id + 한글 이름).
+  card_history 의 이자보상배율·CCC 가 이 키를 기다렸는데 series 에 없었다. 추가 호출 없음. 테스트 1개 추가 (363 passed).
+- `dart_kfa/supply_chain.py` PARSER 3: 해외·비상장 거래처 `external`, 나라, 화주·수입처 낱말.
+- `BUILDER_VERSION = '2026-12-10.1'` → 일일 스냅샷이 전 종목을 다시 만든다 (일일 예산 안에서 며칠).
+- 한일인터내셔널(01413432, 비상장·감사보고서): 유연탄·무연탄 판매업이지만 감사보고서·한일시멘트 사업보고서 모두
+  수입처 회사·나라를 적지 않음("유연탄은 전량 수입"까지만). → 공시 없음.

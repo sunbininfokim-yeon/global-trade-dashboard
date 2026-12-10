@@ -1116,7 +1116,7 @@ def build_one(dart: Dart, corp: str, stock: str | None, today: dt.date) -> dict:
 
 
 # Bump when the snapshot's content changes, so every company is rebuilt once.
-BUILDER_VERSION = '2026-12-04.1'
+BUILDER_VERSION = '2026-12-10.1'  # 연도별 추이: 이자보상배율·현금전환주기·연구개발비 입력 추가
 NAVER_RANK = 'https://m.stock.naver.com/api/stocks/marketValue/{market}?page={page}&pageSize=100'
 EXTRA_TARGETS = ROOT / 'New for anti' / 'scripts' / 'dart' / 'config' / 'kfa_pecr_extra_targets.json'
 
