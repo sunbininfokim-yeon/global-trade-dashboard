@@ -977,6 +977,29 @@ const kfaIndustryCard = (k, d, pecr) => {
             parts: Number.isFinite(l) ? `계약부채(선수금·초과청구) ÷ 매출 ${kfaPct(l)}` : '',
             plain: '공사는 했지만 아직 청구하지 못한 돈. 매출에 비해 크거나 빠르게 늘면 나중에 손실로 바뀔 위험이 있다. 선수금(계약부채)이 더 크면 현금 사정은 유리.' };
     }
+    if (k === 'estimates' && d.estimates) {
+        const e = d.estimates;
+        const sgn = (v) => (Number.isFinite(v) ? `${v > 0 ? '+' : v < 0 ? '−' : ''}${coNum(Math.abs(v))}` : '—');
+        return { title: lab || '원가 추정 변경 효과', value: `올해 ${sgn(e.current_effect)}`,
+            sub: Number.isFinite(e.future_effect) ? `앞으로 ${sgn(e.future_effect)}` : '',
+            parts: [Number.isFinite(e.revenue_change) ? `총계약수익 추정 ${sgn(e.revenue_change)}` : '',
+                Number.isFinite(e.cost_change) ? `총계약원가 추정 ${sgn(e.cost_change)}` : ''].filter(Boolean).map(finEsc).join(' · '),
+            plain: '진행 중인 계약의 총원가·총수익 추정을 고쳐 올해 이익과 앞으로 남은 공사 이익이 얼마나 달라졌는지 (주석 "총계약수익과 총계약원가의 추정치 변경"). 원가 추정이 크게 오르면 앞으로 이익이 깎인다.' };
+    }
+    if (k === 'loss_provision' && d.loss_provision) {
+        const l = d.loss_provision;
+        const ch = Number.isFinite(l.begin) && l.begin ? l.end / l.begin - 1 : null;
+        return { title: lab || '공사손실충당부채', value: coNum(l.end),
+            sub: Number.isFinite(l.begin) ? `기초 ${coNum(l.begin)} → 기말 ${coNum(l.end)}${ch !== null ? ` (${kfaSigned(ch)})` : ''}` : '',
+            plain: '이미 손해가 날 것으로 보이는 계약의 예상 손실을 미리 비용으로 잡아 둔 돈. 줄면 저가 수주 물량이 소진되고 있다는 뜻.' };
+    }
+    if (k === 'inventory_allowance' && d.inventory_allowance) {
+        const a = d.inventory_allowance;
+        return { title: lab || '재고 평가충당금', value: kfaPct(a.ratio),
+            sub: `평가 전 ${coNum(a.gross)} 중 ${coNum(a.allowance)}`,
+            parts: (a.by_account || []).slice(0, 4).map((x) => `${finEsc(x.name)} ${kfaPct(x.ratio)}`).join(' · '),
+            plain: '팔아도 장부값을 못 받을 것으로 보고 미리 깎아 둔 재고 비율 (저가법). 업황이 꺾이면 먼저 오르고, 회복하면 환입으로 이익이 된다.' };
+    }
     if (k === 'prices' && d.prices) {
         const p = d.prices;
         const item = (x) => `${finEsc(x.name)} ${kfaSigned(x.yoy)}`;

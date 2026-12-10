@@ -16,7 +16,7 @@ import re
 
 from .supply_chain import _text, fiscal_year_of, rd_costs
 
-VERSION = 2  # 2: 제품·원재료 가격 추이, 신규수주
+VERSION = 3  # 2: 가격 추이·신규수주, 3: 주석(추정총계약원가 변경·공사손실충당부채·재고 평가충당금)
 
 _UNITS = {"원": 1, "천원": 1e3, "백만원": 1e6, "십억원": 1e9, "억원": 1e8}
 _FX_UNITS = {"천달러": ("USD", 1e3), "백만달러": ("USD", 1e6), "천US$": ("USD", 1e3), "백만US$": ("USD", 1e6),
@@ -394,30 +394,159 @@ def price_trends(doc: str) -> dict | None:
             "gap_pp": round((p - r) * 100, 1) if p is not None and r is not None else None}
 
 
+# --------------------------------------------------------------------------- 주석 표 (연결재무제표 주석)
+# 주석 표는 회사마다 방향이 다르다: 지표가 행(HD한국조선해양)이거나 열(삼성중공업·한화오션). 앞쪽 이름 칸 수도
+# 줄마다 달라(rowspan) 값 칸은 오른쪽 끝을 기준으로 맞춘다.
+def _doc_tables(doc: str, pred, ctx_pred=None, limit: int = 1):
+    """-> [(rows, 표 앞 글, 배수 k)]  pred(표 전체 글), ctx_pred(표 앞 글)."""
+    out = []
+    for m in re.finditer(r"<TABLE[^>]*>(.*?)</TABLE>", doc or "", re.S | re.I):
+        rows = _rows(m.group(1))
+        flat = " ".join(" ".join(r) for r in rows)
+        if not rows or not pred(flat):
+            continue
+        ctx = _text(doc[max(0, m.start() - 1500):m.start()])[-300:]
+        if ctx_pred and not ctx_pred(ctx):
+            continue
+        u = _UNIT_RE.search(ctx[-120:]) or _UNIT_RE.search(flat[:200])
+        out.append((rows, ctx, _scale(u.group(1) if u else None)[1]))
+        if len(out) >= limit:
+            break
+    return out
+
+
+def _header(rows: list[list[str]], pat: str):
+    """pat 에 맞는 칸이 있는 앞쪽 줄 (첫 4줄 중)."""
+    return next((r for r in rows[:4] if not _nums(r) and any(re.search(pat, re.sub(r"\s+", "", c)) for c in r)), None)
+
+
+def _right(row: list[str], head: list[str], pat: str):
+    """머리줄에서 pat 칸의 위치를 오른쪽 끝 기준으로 옮겨 row 의 값을 읽는다."""
+    hi = [i for i, c in enumerate(head) if re.search(pat, re.sub(r"\s+", "", c))]
+    if not hi:
+        return None
+    j = len(row) - (len(head) - hi[0])
+    return _num(row[j]) if 0 <= j < len(row) else None
+
+
+def _row(rows, pat: str, last: bool = False):
+    hits = [r for r in rows if r and re.search(pat, re.sub(r"\s+", "", _label(r) or r[0]))]
+    return (hits[-1] if last else hits[0]) if hits else None
+
+
+_EST = {"revenue_change": r"총?계약수익.*변동|계약수익변동", "cost_change": r"총?계약원가.*변동|계약원가변동",
+        "current_effect": r"당기손익|보고기간손익|공사손익변동", "future_effect": r"미래손익에미(?:치는|칠)영향$|미래손익에미(?:치는|칠)영향(?!에대한)"}
+
+
+def contract_estimates(doc: str) -> dict | None:
+    """'총계약수익과 총계약원가의 추정치 변경' 주석 (수주산업 공시). 원가 추정이 바뀌어 올해·앞으로 이익이 얼마나 달라지는지."""
+    for rows, ctx, k in _doc_tables(doc, lambda f: re.search(r"계약원가.{0,6}변동", f.replace(" ", "")) and "손익" in f,
+                                    lambda c: "당기" in c[-150:] or "추정" in c[-200:], limit=4):
+        out = _estimates_of(rows, k)
+        if out:
+            return out
+    return None
+
+
+def _estimates_of(rows, k) -> dict | None:
+    out = {}
+    head = _header(rows, _EST["cost_change"])
+    if head is not None:  # 지표가 열: 합계 줄에서 읽는다
+        tot = _row(rows, r"합계|총계", last=True) or rows[-1]
+        for key, pat in _EST.items():
+            v = _right(tot, head, pat)
+            if v is not None:
+                out[key] = v * k
+    else:  # 지표가 행: 합계 열(없으면 마지막 숫자)
+        for key, pat in _EST.items():
+            r = _row(rows, pat)
+            if r:
+                nums = _nums(r)
+                if nums:
+                    out[key] = nums[-1] * k
+    if "current_effect" not in out and "future_effect" not in out:
+        return None
+    return out
+
+
+def loss_provision(doc: str) -> dict | None:
+    """공사손실(손실부담계약)충당부채의 기초·기말 (충당부채 주석의 변동표)."""
+    hits = _doc_tables(doc, lambda f: re.search(r"공사손실충당부채|손실부담계약충당부채|손실부담계약", f) and re.search(r"기초", f) and re.search(r"기말", f),
+                       lambda c: "충당부채" in c[-200:] and "이연법인세" not in c[-200:] and "일시적차이" not in c[-200:], limit=3)
+    for rows, ctx, k in hits:
+        head = _header(rows, r"공사손실|손실부담")
+        if head is None:
+            th = _header(rows, r"^기말")
+            r = next((x for x in rows if x is not th and _nums(x) and any(re.search(r"공사손실|손실부담", c) for c in x)), None)
+            if th is not None and r is not None:
+                end, begin = _right(r, th, r"^기말"), _right(r, th, r"^기초")
+                if end is not None:
+                    return {"end": end * k, "begin": begin * k if begin is not None else None}
+            continue
+        b, e = _row(rows, r"^기초"), _row(rows, r"^기말")
+        if not e:
+            continue
+        end, begin = _right(e, head, r"공사손실|손실부담"), (_right(b, head, r"공사손실|손실부담") if b else None)
+        if end is None:
+            continue
+        return {"end": end * k, "begin": begin * k if begin is not None else None}
+    return None
+
+
+def inventory_allowance(doc: str) -> dict | None:
+    """재고자산 평가충당금: 평가 전 금액 중 저가법으로 떼어 둔 몫. 업황이 꺾이면 먼저 커진다 (반도체·조선)."""
+    hits = _doc_tables(doc, lambda f: "평가충당금" in f and re.search(r"평가전|취득원가|총장부금액|보유금액", f.replace(" ", "")),
+                       lambda c: "이연법인세" not in c[-200:] and "일시적차이" not in c[-200:], limit=3)
+    for rows, ctx, k in hits:
+        head = _header(rows, r"평가충당금")
+        if head is None:
+            continue
+        g_pat, a_pat = r"평가전|취득원가|총장부금액|보유금액", r"평가충당금"
+        body = [r for r in rows if r is not head and _nums(r)]
+        tot = _row(body, r"^(합계|소계|총계|재고자산|총유동재고자산|재고자산합계|유동재고자산합계|총재고자산)$")
+        lines = [tot] if tot else [r for r in body if not re.search(r"합계|소계|총유동|비용으로", " ".join(r))]
+        gross = sum((_right(r, head, g_pat) or 0) for r in lines)
+        allow = sum(abs(_right(r, head, a_pat) or 0) for r in lines)
+        if gross <= 0 or allow < 0 or allow > gross:
+            continue
+        by = []
+        for r in body:
+            lab = re.sub(r"\s+", "", _label(r))
+            if r is tot or re.search(r"합계|소계|총계|총유동|비용으로|^재고자산$", lab):
+                continue
+            g, a = _right(r, head, g_pat), _right(r, head, a_pat)
+            if g and a:
+                by.append({"name": lab, "gross": g * k, "allowance": abs(a) * k, "ratio": round(abs(a) / g, 4)})
+        return {"gross": gross * k, "allowance": allow * k, "ratio": round(allow / gross, 4),
+                "by_account": sorted(by, key=lambda x: -x["allowance"])[:6]}
+    return None
+
+
 # --------------------------------------------------------------------------- 업종 → 핵심 지표
 # (id, 이름, KSIC 앞자리들, 핵심 지표 순서, 지표 이름 바꾸기)
 PROFILES = [
-    ("shipbuilding", "조선", ("3111", "3112"), ("backlog", "backlog_years", "book_to_bill", "contract_assets", "utilization", "prices", "inventory"),
+    ("shipbuilding", "조선", ("3111", "3112"), ("backlog", "backlog_years", "book_to_bill", "estimates", "contract_assets", "loss_provision", "utilization", "prices", "inventory", "inventory_allowance"),
      {"utilization": "야드 가동률 (작업시간 기준)", "backlog_years": "수주잔고 ÷ 매출 (일감 몇 년치)", "prices": "신조선가·후판 가격"}),
-    ("construction", "건설", ("41", "42"), ("backlog", "backlog_years", "book_to_bill", "contract_assets", "inventory"),
+    ("construction", "건설", ("41", "42"), ("backlog", "backlog_years", "book_to_bill", "estimates", "contract_assets", "loss_provision", "inventory"),
      {"inventory": "재고자산 (용지·미완성주택 등)"}),
-    ("order_machinery", "방산·기계·철도", ("25", "29", "313", "319"), ("backlog", "backlog_years", "book_to_bill", "contract_assets", "utilization", "inventory", "rd"), {}),
-    ("semiconductor", "반도체·전자", ("26",), ("inventory", "utilization", "prices", "rd"), {}),
-    ("pharma", "제약·바이오", ("21",), ("rd", "inventory"), {}),
+    ("order_machinery", "방산·기계·철도", ("25", "29", "313", "319"), ("backlog", "backlog_years", "book_to_bill", "estimates", "contract_assets", "loss_provision", "utilization", "inventory", "rd"), {}),
+    ("semiconductor", "반도체·전자", ("26",), ("inventory", "inventory_allowance", "utilization", "prices", "rd"), {}),
+    ("pharma", "제약·바이오", ("21",), ("rd", "inventory", "inventory_allowance"), {}),
     ("auto", "자동차·부품", ("30",), ("utilization", "inventory", "rd"), {}),
-    ("electric", "전기장비·배터리", ("28",), ("utilization", "prices", "inventory", "rd", "backlog"), {}),
+    ("electric", "전기장비·배터리", ("28",), ("utilization", "prices", "inventory", "inventory_allowance", "rd", "backlog"), {}),
     ("refining", "정유", ("192",), ("prices", "utilization", "inventory"), {"prices": "제품·원유 가격"}),
-    ("materials", "소재 (화학·철강·시멘트)", ("20", "22", "23", "24"), ("prices", "utilization", "inventory", "rd"), {}),
+    ("materials", "소재 (화학·철강·시멘트)", ("20", "22", "23", "24"), ("prices", "utilization", "inventory", "inventory_allowance", "rd"), {}),
     ("retail", "유통·도소매", ("45", "46", "47"), ("inventory",), {"inventory": "재고자산 (회전일수)"}),
     ("transport", "해운·운송", ("49", "50", "51", "52"), ("utilization", "backlog"), {"utilization": "선박·설비 가동률"}),
     ("software", "소프트웨어·인터넷", ("58", "62", "63"), ("rd", "backlog"), {}),
 ]
 _DERIVED = {
-    "order_based": ("수주산업 (공시 표로 판단)", ("backlog", "backlog_years", "book_to_bill", "contract_assets", "utilization", "prices", "inventory", "rd")),
-    "manufacturing": ("제조업 (공시 표로 판단)", ("utilization", "prices", "inventory", "rd", "backlog")),
+    "order_based": ("수주산업 (공시 표로 판단)", ("backlog", "backlog_years", "book_to_bill", "estimates", "contract_assets", "loss_provision", "utilization", "prices", "inventory", "inventory_allowance", "rd")),
+    "manufacturing": ("제조업 (공시 표로 판단)", ("utilization", "prices", "inventory", "inventory_allowance", "rd", "backlog")),
     "general": ("일반", ("inventory", "prices", "rd", "backlog", "utilization")),
 }
 LABELS = {"backlog": "수주잔고", "backlog_years": "수주잔고 ÷ 매출 (년)", "utilization": "가동률",
+          "estimates": "원가 추정 변경 효과", "loss_provision": "공사손실충당부채", "inventory_allowance": "재고 평가충당금",
           "book_to_bill": "신규수주 ÷ 매출", "contract_assets": "미청구공사(계약자산) ÷ 매출", "prices": "제품·원재료 가격",
           "inventory": "재고자산", "rd": "연구개발비"}
 
@@ -443,7 +572,8 @@ def industry_kpis(doc: str, induty: str | None = None, revenue: float | None = N
     """사업보고서 원문 하나에서 산업 핵심 지표를 모은다. revenue: 연결 매출(원), 수주잔고 ÷ 매출에 쓴다."""
     out: dict = {"version": VERSION, "fiscal_year": fiscal_year_of(doc)}
     for key, fn in (("backlog", order_backlog), ("utilization", utilization), ("inventory", inventory), ("rd", rd_costs),
-                    ("prices", price_trends)):
+                    ("prices", price_trends), ("estimates", contract_estimates), ("loss_provision", loss_provision),
+                    ("inventory_allowance", inventory_allowance)):
         try:
             v = fn(doc)
         except Exception:  # noqa: BLE001 -- 표 하나가 이상해도 나머지 지표는 남긴다

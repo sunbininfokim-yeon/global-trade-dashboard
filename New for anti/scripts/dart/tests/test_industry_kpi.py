@@ -106,3 +106,56 @@ def test_new_orders_book_to_bill():
     k = industry_kpis(DOC, "3111", revenue=26280030e6)
     assert k["backlog"]["new_orders"] == 23728318e6 and k["book_to_bill"] == round(23728318 / 26280030, 2)
     assert "contract_assets" in k["core"]
+
+
+# ---- 주석 표: 방향이 다른 세 회사의 모양
+def test_contract_estimates_rows_orientation():  # HD한국조선해양: 지표가 행, 합계 열
+    from dart_kfa.industry_kpi import contract_estimates
+    doc = "<P>총계약수익과 총계약원가의 추정치 변경 (단위 : 백만원)</P>" + T([
+        ["", "조선", "해양플랜트", "부문 합계"],
+        ["총계약수익의 변동", "(1,136,938)", "54,668", "(1,082,270)"],
+        ["추정총계약원가의 변동", "(977,276)", "(119,499)", "(1,096,775)"],
+        ["당기 손익에 미친 영향", "657,041", "135,690", "792,731"],
+        ["미래 손익에 미칠 영향", "(816,703)", "38,477", "(778,226)"],
+    ])
+    e = contract_estimates(doc)
+    assert e == {"revenue_change": -1082270e6, "cost_change": -1096775e6, "current_effect": 792731e6, "future_effect": -778226e6}
+
+
+def test_contract_estimates_columns_orientation_thousand_won():  # 삼성중공업: 지표가 열, 천원
+    from dart_kfa.industry_kpi import contract_estimates
+    doc = "<P>총계약수익과 총계약원가의 추정치 변경 당기 (단위 : 천원)</P>" + T([
+        ["", "", "", "추정총계약수익의 변동", "추정총계약원가의 변동", "보고기간 손익에 미치는 영향", "미래 손익에 미치는 영향", "계약자산의 변동"],
+        ["부문", "보고부문", "조선해양", "1,206,366,423", "1,017,709,000", "299,581,868", "(110,924,445)", "299,581,868"],
+        ["부문 합계", "1,198,725,402", "946,750,162", "380,553,878", "(128,578,638)", "380,553,878"],
+    ])
+    e = contract_estimates(doc)
+    assert e["current_effect"] == 380553878e3 and e["future_effect"] == -128578638e3 and e["cost_change"] == 946750162e3
+
+
+def test_loss_provision_both_orientations():
+    from dart_kfa.industry_kpi import loss_provision
+    hd = "<P>28. 충당부채 (연결) 기타충당부채에 대한 공시 당기 (단위 : 백만원)</P>" + T([
+        ["", "공사손실충당부채", "하자보수충당부채", "기타충당부채 합계"],
+        ["기초", "98,265", "143,193", "241,458"], ["전입액", "18,914", "63,811", "82,725"], ["기말", "76,342", "161,096", "237,438"],
+    ])
+    assert loss_provision(hd) == {"end": 76342e6, "begin": 98265e6}
+    shi = "<P>충당부채 공사손실충당부채 당기 (단위 : 천원)</P>" + T([
+        ["", "", "", "", "", "기초", "증감액", "기말"],
+        ["기타충당부채", "손실부담계약충당부채", "부문", "보고부문", "조선해양", "88,766,009", "(85,467,998)", "3,298,011"],
+    ])
+    assert loss_provision(shi) == {"end": 3298011e3, "begin": 88766009e3}
+
+
+def test_inventory_allowance_total_row_and_accounts():  # 삼성전자: 첫 줄이 '재고자산' 합계
+    from dart_kfa.industry_kpi import inventory_allowance
+    doc = "<P>8. 재고자산 (연결) 재고자산 세부내역 당기 (단위 : 백만원)</P>" + T([
+        ["", "", "평가전금액", "재고자산 평가충당금", "장부금액 합계"],
+        ["재고자산", "58,478,593", "(5,841,765)", "52,636,828"],
+        ["재고자산", "제품 및 상품", "13,982,644", "(1,703,543)", "12,279,101"],
+        ["반제품 및 재공품", "26,775,342", "(2,998,412)", "23,776,930"],
+        ["기간동안 비용으로 인식한 재고자산의 원가", "", "", "199,140,734"],
+    ])
+    a = inventory_allowance(doc)
+    assert a["gross"] == 58478593e6 and a["allowance"] == 5841765e6 and abs(a["ratio"] - 0.0999) < 1e-3
+    assert a["by_account"][0]["name"] == "반제품및재공품"
