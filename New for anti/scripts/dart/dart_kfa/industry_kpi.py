@@ -16,7 +16,7 @@ import re
 
 from .supply_chain import _text, fiscal_year_of, rd_costs
 
-VERSION = 3  # 2: 가격 추이·신규수주, 3: 주석(추정총계약원가 변경·공사손실충당부채·재고 평가충당금)
+VERSION = 4  # 4: 물량·수출 비중, 업종 프로필 확장. 3: 2: 가격 추이·신규수주, 3: 주석(추정총계약원가 변경·공사손실충당부채·재고 평가충당금)
 
 _UNITS = {"원": 1, "천원": 1e3, "백만원": 1e6, "십억원": 1e9, "억원": 1e8}
 _FX_UNITS = {"천달러": ("USD", 1e3), "백만달러": ("USD", 1e6), "천US$": ("USD", 1e3), "백만US$": ("USD", 1e6),
@@ -70,8 +70,7 @@ def _tables(body: str):
         if u:
             unit = u.group(1)
         if rows and len(rows) == 1 and u and not any(_num(c) is not None for c in rows[0]):
-            last = m.end()  # 단위만 적힌 한 줄 표
-            continue
+            continue  # 단위만 적힌 한 줄 표: 앞 문장은 다음 표에 이어 붙인다
         out.append((rows, before[-300:], unit))
         last = m.end()
     return out
@@ -128,8 +127,9 @@ def order_backlog(doc: str) -> dict | None:
     new_orders, new_found = 0.0, 0
     for rows, before, unit in _tables(body):
         head = " ".join(" ".join(r) for r in rows[:3])
-        if not re.search(r"수주\s*잔고|계약\s*잔액|잔여\s*수주|수주\s*잔액", head):
-            continue
+        if not re.search(r"수주\s*잔|계약\s*잔액|잔여\s*수주|기말\s*잔고", head) and not (
+                re.search(r"수주\s*잔고|기말\s*잔고", before) and re.search(r"기\s*말", head)):
+            continue  # KAI: 표 앞 문장에 '수주잔고', 머리줄은 '기초 | 기말' 뿐
         sig = repr(rows)
         if sig in seen:  # 연결·별도에 같은 표를 두 번 싣는 회사
             continue
@@ -139,20 +139,24 @@ def order_backlog(doc: str) -> dict | None:
             continue
         currency = cur
         # 금액 칸 이름 순서 (기초계약잔액 · 신규계약액 · 기납품액 · 수주잔고): 합계 줄의 마지막 숫자들과 짝을 맞춘다
-        names = [c for c in rows[0] if re.search(r"기초|신규|기납품|수주\s*총액|잔고|잔액|도급액|완성공사", c)]
-        data = [r for r in rows[1:] if _nums(r) and not re.search(r"수주\s*잔고|계약\s*잔액", " ".join(r))]
+        names = [c for c in rows[0] if re.search(r"기초|전기말|신규|수주액|기납품|매출액|순증감|수주\s*총액|잔고|잔액|수주잔|도급액|완성공사", c)]
+        data = [r for r in rows[1:] if _nums(r) and not re.search(r"수주\s*잔|계약\s*잔액|기말\s*잔고", " ".join(c for c in r if _num(c) is None))]
         totals = [r for r in data if _TOTAL.match(_label(r).replace(" ", "")) or re.search(r"합\s*계", _label(r))]
         if totals:
             v = _nums(totals[-1])[-1]
             parts = [r for r in data if r not in totals]
             amounts = _nums(totals[-1])[-len(names):] if names else []
-            ni = next((i for i, c in enumerate(names) if "신규" in c), None)
+            ni = next((i for i, c in enumerate(names) if re.search(r"신규|당기\s*수주|수주액", c)), None)
             if ni is not None and len(amounts) == len(names):
                 new_orders += amounts[ni] * k
                 new_found += 1
         else:
             parts = data
             v = sum(_nums(r)[-1] for r in parts)
+            ni = next((i for i, c in enumerate(names) if re.search(r"신규|당기\s*수주|수주액", c)), None)
+            if ni is not None and parts and all(len(_nums(r)) >= len(names) for r in parts):
+                new_orders += sum(_nums(r)[-len(names):][ni] for r in parts) * k
+                new_found += 1
         total += v * k
         found += 1
         sub = re.search(r"\d\)\s*([^\s(]{2,20})\s*\(?단위", before) or re.search(r"\d\)\s*([^\s(]{2,20})\s*$", before.strip())
@@ -165,7 +169,7 @@ def order_backlog(doc: str) -> dict | None:
     if not found or total <= 0:
         return None
     note = None
-    if re.search(r"비공개|공시하지\s*않|기재를?\s*생략|기재하지\s*않", _text(body)[:20000]):
+    if re.search(r"비공개|공시하지\s*않|기재를?\s*생략|기재하지\s*(?:않|아니)|보안\s*관계", _text(body)[:20000]):
         note = "일부 계약(방산·비밀유지 등)은 공시에서 빠져 있어 실제 수주잔고보다 작을 수 있음"
     return {"value": total, "currency": currency, "tables": found, "note": note,
             "new_orders": new_orders if new_found == found else None,
@@ -276,6 +280,110 @@ def inventory(doc: str) -> dict | None:
         days = {y: round(365 / t, 1) for y, t in turnover.items() if t}
         return {"total": totals, "share_of_assets": share, "turnover": turnover, "days": days,
                 "mix": mix, "currency": cur}
+    return None
+
+
+# --------------------------------------------------------------------------- 물량 (판매량·생산실적)
+# 업종의 '몇 개 팔았나': 자동차 대수, 전력 kWh, 항공 인km·톤km, 해운 TEU. 1) 사업의 내용에 '…판매량' 줄이 있으면
+# 그것(한국전력 전력판매량), 2) 없으면 II-3 '생산실적' 표 (자리마다 수량·금액이 짝이면 수량 칸만).
+_QTY_UNIT = r"대|GWh|MWh|kWh|억kWh|인km|톤km|석km|TEU|톤|MT|CBM|㎥|배럴|개|장|병|EA|kg"
+
+
+def _year_cols(rows, fy):
+    for i, r in enumerate(rows[:3]):
+        cells = [c for c in r if _PERIOD.search(c)]
+        if len(cells) >= 2:
+            ys = []
+            for j, c in enumerate(cells):
+                y = re.search(r"(\d{4})", c)
+                ys.append(int(y.group(1)) if y else (fy - j if fy else None))
+            if None not in ys:
+                return i, ys
+    return None, None
+
+
+def volume(doc: str) -> dict | None:
+    fy = fiscal_year_of(doc)
+    biz = ""
+    secs = sections(doc)
+    a = next((p for p, _, t in secs if re.search(r"사업의\s*내용", t)), None)
+    if a is not None:
+        b = next((p for p, _, t in secs if p > a and re.search(r"재무에\s*관한", t)), len(doc))
+        biz = doc[a:b]
+    # 1) '판매량' 줄
+    for rows, ctx, k in _doc_tables(biz, lambda f: re.search(r"판매\s*량|판매\s*대수", f), limit=6):
+        hi, ys = _year_cols(rows, fy)
+        if hi is None:
+            continue
+        r = next((x for x in rows[hi + 1:] if re.search(r"판매\s*량|판매\s*대수", _label(x) or "") and _nums(x)), None)
+        if not r:
+            continue
+        u = re.search(r"단위\s*[:：]?\s*([^,)]+)", ctx[-80:])
+        vals = _cols(r, len(ys))
+        series = {str(y): v for y, v in zip(ys, vals) if v is not None}
+        if len(series) >= 2:
+            return {"basis": "판매량", "name": re.sub(r"\(\*\)|\s+", "", _label(r)), "unit": u.group(1).strip() if u else "",
+                    "series": series, "items": []}
+    # 2) 생산실적 표
+    body = _section(doc, r"원재료\s*및\s*생산|생산\s*설비|생산\s*및\s*설비")
+    for rows, ctx, k in _doc_tables(body, lambda f: True, lambda c: re.search(r"생산\s*실적", c[-120:]) is not None, limit=4):
+        hi, ys = _year_cols(rows, fy)
+        if hi is None:
+            continue
+        n = len(ys)
+        pair = len(rows) > hi + 1 and sum(bool(re.search(r"금액", c)) for c in rows[hi + 1]) >= 2
+        u = re.search(r"단위\s*[:：]?\s*([^)]+)\)", ctx[-160:])
+        unit = u.group(1).strip() if u else ""
+        if not pair and not re.search(_QTY_UNIT, unit or "") and re.search(r"원|RMB|USD|달러|%", unit or ""):
+            continue  # 금액만 있는 표 (아모레퍼시픽 생산실적은 백만원)
+        items = []
+        for r in rows[hi + (2 if pair else 1):]:
+            idx = [i for i, c in enumerate(r) if _num(c) is not None or c.strip() in ("-", "—", "")]
+            if pair:
+                cells = r[len(r) - 2 * n:] if len(r) >= 2 * n else []
+                vals = [_num(cells[2 * j]) if cells else None for j in range(n)]
+            else:
+                vals = _cols(r, n)
+            lab = re.sub(r"\s+", " ", " ".join(c for c in r if c.strip() and _num(c) is None and c.strip() not in ("-",))).strip()
+            if not any(v is not None for v in vals) or not lab:
+                continue
+            items.append({"name": lab[:30], "series": {str(y): v for y, v in zip(ys, vals) if v is not None}})
+        if not items:
+            continue
+        tot = next((x for x in items if re.search(r"합\s*계|총\s*계", x["name"]) and len(x["series"]) >= 2), None)
+        head = tot or next((x for x in items if len(x["series"]) >= 2), None)
+        if not head:
+            continue
+        return {"basis": "생산실적", "name": head["name"], "unit": unit, "series": head["series"],
+                "items": [x for x in items if x is not head and not re.search(r"합\s*계", x["name"])][:5]}
+    return None
+
+
+def export_share(doc: str) -> dict | None:
+    """매출실적 표의 수출·내수(국내) 줄을 모아 수출 비중 (3개년)."""
+    fy = fiscal_year_of(doc)
+    body = _section(doc, r"매출\s*및\s*수주|매출에\s*관한")
+    for rows, ctx, k in _doc_tables(body, lambda f: re.search(r"수\s*출", f) and re.search(r"내\s*수|국\s*내", f), limit=4):
+        hi, ys = _year_cols(rows, fy)
+        if hi is None:
+            continue
+        n = len(ys)
+        exp = {str(y): 0.0 for y in ys}
+        dom = {str(y): 0.0 for y in ys}
+        hit = 0
+        for r in rows[hi + 1:]:
+            labs = [re.sub(r"\s+", "", c) for c in r if c.strip() and _num(c) is None]
+            last = labs[-1] if labs else ""
+            target = exp if re.fullmatch(r"수출|해외|수출\(해외\)", last) else dom if re.fullmatch(r"내수|국내|내수\(국내\)", last) else None
+            if target is None:
+                continue
+            for y, v in zip(ys, _cols(r, n)):
+                if v is not None:
+                    target[str(y)] += v
+            hit += 1
+        share = {y: round(exp[y] / (exp[y] + dom[y]), 4) for y in exp if exp[y] + dom[y] > 0}
+        if hit >= 2 and share:
+            return {"share": share, "export": {y: v * k for y, v in exp.items()}, "domestic": {y: v * k for y, v in dom.items()}}
     return None
 
 
@@ -529,23 +637,36 @@ PROFILES = [
      {"utilization": "야드 가동률 (작업시간 기준)", "backlog_years": "수주잔고 ÷ 매출 (일감 몇 년치)", "prices": "신조선가·후판 가격"}),
     ("construction", "건설", ("41", "42"), ("backlog", "backlog_years", "book_to_bill", "estimates", "contract_assets", "loss_provision", "inventory"),
      {"inventory": "재고자산 (용지·미완성주택 등)"}),
-    ("order_machinery", "방산·기계·철도", ("25", "29", "313", "319"), ("backlog", "backlog_years", "book_to_bill", "estimates", "contract_assets", "loss_provision", "utilization", "inventory", "rd"), {}),
-    ("semiconductor", "반도체·전자", ("26",), ("inventory", "inventory_allowance", "utilization", "prices", "rd"), {}),
-    ("pharma", "제약·바이오", ("21",), ("rd", "inventory", "inventory_allowance"), {}),
-    ("auto", "자동차·부품", ("30",), ("utilization", "inventory", "rd"), {}),
-    ("electric", "전기장비·배터리", ("28",), ("utilization", "prices", "inventory", "inventory_allowance", "rd", "backlog"), {}),
+    ("defense_aero", "방산·항공우주", ("252", "3131", "3132", "3139"), ("backlog", "backlog_years", "book_to_bill", "export_share", "overseas", "estimates", "contract_assets", "loss_provision", "utilization", "rd"),
+     {"export_share": "수출 비중 (방산 수출)"}),
+    ("order_machinery", "기계·철도", ("25", "29", "313", "319"), ("backlog", "backlog_years", "book_to_bill", "estimates", "contract_assets", "loss_provision", "utilization", "export_share", "inventory", "rd"), {}),
+    ("power_equipment", "전력기기 (변압기·차단기)", ("281",), ("backlog", "backlog_years", "book_to_bill", "export_share", "overseas", "utilization", "estimates", "prices", "inventory"),
+     {"backlog": "수주잔고 (전력기기)"}),
+    ("battery", "배터리·전지", ("282",), ("utilization", "prices", "inventory", "inventory_allowance", "overseas", "rd"), {}),
+    ("electric", "전기장비", ("28",), ("utilization", "backlog", "prices", "inventory", "inventory_allowance", "rd"), {}),
+    ("semiconductor", "반도체·전자", ("26",), ("inventory", "inventory_allowance", "utilization", "prices", "rd", "overseas"), {}),
+    ("cosmetics", "화장품", ("2042",), ("overseas", "export_share", "prices", "utilization", "inventory", "inventory_allowance", "rd"),
+     {"overseas": "해외 매출 비중 (지역별)", "prices": "주요 제품 가격"}),
+    ("bio_cdmo", "바이오·제약", ("21",), ("backlog", "backlog_years", "rd", "utilization", "overseas", "inventory", "inventory_allowance"), {}),
+    ("auto", "자동차·부품", ("30",), ("volume", "utilization", "export_share", "overseas", "prices", "inventory", "rd"),
+     {"volume": "생산·판매 대수", "prices": "차종별 평균 판매가격"}),
+    ("power_utility", "전력 (발전·판매)", ("35",), ("volume", "prices", "utilization", "inventory"),
+     {"volume": "전력 판매량", "prices": "전기 판매단가·연료비", "utilization": "발전설비 가동률"}),
     ("refining", "정유", ("192",), ("prices", "utilization", "inventory"), {"prices": "제품·원유 가격"}),
     ("materials", "소재 (화학·철강·시멘트)", ("20", "22", "23", "24"), ("prices", "utilization", "inventory", "inventory_allowance", "rd"), {}),
     ("retail", "유통·도소매", ("45", "46", "47"), ("inventory",), {"inventory": "재고자산 (회전일수)"}),
-    ("transport", "해운·운송", ("49", "50", "51", "52"), ("utilization", "backlog"), {"utilization": "선박·설비 가동률"}),
-    ("software", "소프트웨어·인터넷", ("58", "62", "63"), ("rd", "backlog"), {}),
+    ("airline", "항공", ("511", "512"), ("volume", "prices", "inventory"), {"volume": "수송 실적 (여객 인km)", "prices": "운임·유가"}),
+    ("shipping", "해운", ("501", "502"), ("utilization", "prices", "volume"), {"utilization": "선복 가동률", "prices": "운임·연료유 가격"}),
+    ("transport", "운송", ("49", "52"), ("utilization", "volume", "backlog"), {}),
+    ("software", "소프트웨어·인터넷", ("58", "62", "63"), ("rd", "backlog", "overseas"), {}),
 ]
 _DERIVED = {
-    "order_based": ("수주산업 (공시 표로 판단)", ("backlog", "backlog_years", "book_to_bill", "estimates", "contract_assets", "loss_provision", "utilization", "prices", "inventory", "inventory_allowance", "rd")),
-    "manufacturing": ("제조업 (공시 표로 판단)", ("utilization", "prices", "inventory", "inventory_allowance", "rd", "backlog")),
-    "general": ("일반", ("inventory", "prices", "rd", "backlog", "utilization")),
+    "order_based": ("수주산업 (공시 표로 판단)", ("backlog", "backlog_years", "book_to_bill", "estimates", "contract_assets", "loss_provision", "utilization", "prices", "export_share", "inventory", "inventory_allowance", "rd")),
+    "manufacturing": ("제조업 (공시 표로 판단)", ("utilization", "volume", "prices", "export_share", "inventory", "inventory_allowance", "rd", "backlog")),
+    "general": ("일반", ("inventory", "prices", "volume", "rd", "backlog", "utilization")),
 }
 LABELS = {"backlog": "수주잔고", "backlog_years": "수주잔고 ÷ 매출 (년)", "utilization": "가동률",
+          "volume": "물량 (판매·생산)", "export_share": "수출 비중", "overseas": "해외 매출 비중",
           "estimates": "원가 추정 변경 효과", "loss_provision": "공사손실충당부채", "inventory_allowance": "재고 평가충당금",
           "book_to_bill": "신규수주 ÷ 매출", "contract_assets": "미청구공사(계약자산) ÷ 매출", "prices": "제품·원재료 가격",
           "inventory": "재고자산", "rd": "연구개발비"}
@@ -573,7 +694,7 @@ def industry_kpis(doc: str, induty: str | None = None, revenue: float | None = N
     out: dict = {"version": VERSION, "fiscal_year": fiscal_year_of(doc)}
     for key, fn in (("backlog", order_backlog), ("utilization", utilization), ("inventory", inventory), ("rd", rd_costs),
                     ("prices", price_trends), ("estimates", contract_estimates), ("loss_provision", loss_provision),
-                    ("inventory_allowance", inventory_allowance)):
+                    ("inventory_allowance", inventory_allowance), ("volume", volume), ("export_share", export_share)):
         try:
             v = fn(doc)
         except Exception:  # noqa: BLE001 -- 표 하나가 이상해도 나머지 지표는 남긴다
@@ -588,5 +709,6 @@ def industry_kpis(doc: str, induty: str | None = None, revenue: float | None = N
     p = profile(induty, out)
     out["profile"] = {k: p[k] for k in ("id", "name", "labels", "from")}
     # contract_assets 는 엔진 스냅샷(계약자산 ÷ 매출) 값이라 화면이 채운다: 자리만 둔다
-    out["core"] = [k for k in p["order"] if k in out or k == "contract_assets"]
+    # contract_assets·overseas 는 엔진 스냅샷(계약자산, 지역별 매출) 값이라 화면이 채운다: 자리만 둔다
+    out["core"] = [k for k in p["order"] if k in out or k in ("contract_assets", "overseas")]
     return out

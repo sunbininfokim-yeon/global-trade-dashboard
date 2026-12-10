@@ -114,6 +114,18 @@ KSIC2 = {
 }
 
 
+def latest_periodic(dart: Dart, corp: str, today: dt.date) -> dict | None:
+    """사업보고서 원문을 DART 가 주지 않을 때(014, 한화에어로스페이스·현대제철 등 50곳) 쓸 최신 정기보고서
+    (분기·반기·사업). 사업의 내용·주석 서식이 같아 같은 엔진으로 읽힌다."""
+    r = dart.get('list.json', corp_code=corp, bgn_de=(today - dt.timedelta(days=LOOKBACK_DAYS)).strftime('%Y%m%d'),
+                 end_de=today.strftime('%Y%m%d'), pblntf_ty='A', page_count=100)
+    reps = [x for x in r.get('list') or [] if re.search(r'사업보고서|반기보고서|분기보고서', x.get('report_nm') or '')]
+    if not reps:
+        return None
+    x = max(reps, key=lambda x: x['rcept_no'])
+    return {'receipt': x['rcept_no'], 'date': x['rcept_dt'], 'report': re.sub(r'\s+', ' ', x['report_nm']).strip()}
+
+
 def write_kpis(corp: str, filing: dict, doc: str, induty: str | None) -> None:
     """산업 핵심 지표를 회사별 파일로. 매출(수주잔고 ÷ 매출)은 엔진 스냅샷의 연결 매출을 쓴다."""
     revenue = None
@@ -129,6 +141,7 @@ def write_kpis(corp: str, filing: dict, doc: str, induty: str | None) -> None:
     IND_DIR.mkdir(exist_ok=True)
     (IND_DIR / f'{corp}_v1.json').write_text(json.dumps({
         'schema': 'kfa_industry_kpi/1', 'corp_code': corp, 'receipt': filing.get('receipt'), 'filed': filing.get('date'),
+        'report': filing.get('report') or '사업보고서',
         'induty': induty, 'revenue': revenue, **k,
         'source': '사업보고서 II-3 원재료 및 생산설비(가동률) · II-4 매출 및 수주상황(수주잔고) · II-6 연구개발활동(연구개발비용) · '
                   'III-8 기타 재무에 관한 사항(재고자산 현황)',
@@ -230,7 +243,12 @@ def main() -> int:
             done += 1
             ind = induty_of(dart, corp, prev.get(corp) or {})
             if not doc:
-                companies[corp] = {**f, 'customers': [], 'suppliers': [], 'status': 'no_document', 'parser': PARSER, 'induty': ind}
+                alt = latest_periodic(dart, corp, today)
+                adoc = main_doc(key, alt['receipt']) if alt and alt['receipt'] != f['receipt'] else None
+                if adoc:
+                    write_kpis(corp, {**f, **alt}, adoc, ind)
+                companies[corp] = {**f, 'customers': [], 'suppliers': [], 'status': 'no_document', 'parser': PARSER, 'induty': ind,
+                                   'kpi': KPI_VERSION if adoc else None}
                 continue
             rel = relations(doc, idx, corp)
             companies[corp] = {**f, **rel, 'parser': PARSER, 'induty': ind, 'kpi': KPI_VERSION}

@@ -960,7 +960,7 @@ const kfaPriceFill = (out, data) => {
 const kfaPct = (v, d = 1) => (Number.isFinite(v) ? `${(v * 100).toFixed(d)}%` : '—');
 const kfaYearsLine = (obj, fmt) => Object.entries(obj || {}).sort(([a], [b]) => a.localeCompare(b))
     .map(([y, v]) => `${finEsc(y)} ${finEsc(fmt(v))}`).join(' → ');
-const kfaSigned = (v) => (Number.isFinite(v) ? `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v * 100).toFixed(1)}%` : '—');
+const kfaSigned = (v) => (Number.isFinite(v) ? (Math.abs(v) < 0.0005 ? '0.0%' : `${v > 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(1)}%`) : '—');
 const kfaIndustryCard = (k, d, pecr) => {
     const lab = (d.profile?.labels || {})[k];
     if (k === 'book_to_bill' && Number.isFinite(d.book_to_bill)) {
@@ -976,6 +976,49 @@ const kfaIndustryCard = (k, d, pecr) => {
         return { title: lab || '미청구공사(계약자산) ÷ 매출', value: kfaPct(a),
             parts: Number.isFinite(l) ? `계약부채(선수금·초과청구) ÷ 매출 ${kfaPct(l)}` : '',
             plain: '공사는 했지만 아직 청구하지 못한 돈. 매출에 비해 크거나 빠르게 늘면 나중에 손실로 바뀔 위험이 있다. 선수금(계약부채)이 더 크면 현금 사정은 유리.' };
+    }
+    if (k === 'volume' && d.volume?.series) {
+        const v = d.volume;
+        const ys = Object.keys(v.series).sort();
+        const y = ys[ys.length - 1];
+        const p = ys[ys.length - 2];
+        const yoy = p && v.series[p] ? v.series[y] / v.series[p] - 1 : null;
+        const unit = String(v.unit || '').split(/[,，]/)[0].replace(/^.*-/, '').trim();
+        const n = (x) => `${Math.round(x).toLocaleString('ko-KR')}${unit ? ` ${unit}` : ''}`;
+        return { title: lab || '물량 (판매·생산)', value: n(v.series[y]),
+            sub: `${y}년${yoy !== null ? ` · 전년 대비 ${kfaSigned(yoy)}` : ''} · ${v.basis === '판매량' ? '판매량' : '생산실적'}: ${v.name}`,
+            parts: [kfaYearsLine(v.series, (x) => Math.round(x).toLocaleString('ko-KR')),
+                ...(v.items || []).slice(0, 4).map((x) => { const xs = Object.keys(x.series).sort(); return `${finEsc(x.name)} ${Math.round(x.series[xs[xs.length - 1]]).toLocaleString('ko-KR')}`; })].join(' · '),
+            plain: '사업보고서의 판매량(있으면) 또는 생산실적 표. 매출이 값(가격) 때문에 늘었는지 양(물량) 때문에 늘었는지 가르는 숫자.' };
+    }
+    if (k === 'export_share' && d.export_share?.share) {
+        const x = d.export_share;
+        const ys = Object.keys(x.share).sort();
+        const y = ys[ys.length - 1];
+        return { title: lab || '수출 비중', value: kfaPct(x.share[y]),
+            sub: `${y}년 · 수출 ${coNum(x.export[y])} / 내수 ${coNum(x.domestic[y])}`,
+            parts: kfaYearsLine(x.share, (v) => kfaPct(v)),
+            plain: '매출실적 표의 수출·내수 줄을 더한 비중 (별도 또는 표에 적힌 기준). 환율과 해외 수요에 얼마나 기대는지.' };
+    }
+    if (k === 'overseas') {
+        const g = (pecr?.segments?.breakdowns || []).find((b) => b.kind === 'geography');
+        let rows = (g?.rows || []).filter((r) => Number.isFinite(r.share));
+        if (!rows.length) return null;
+        const home = rows.find((r) => /본사\s*소재지|국내|대한민국|한국/.test(r.label));
+        // '외국' 같은 소계 줄이 나머지 지역 합과 같으면 빼고 다시 나눈다 (HD현대일렉트릭: 외국 43.6% = 북미+아시아+유럽+기타)
+        const others = rows.filter((r) => r !== home);
+        const sub = others.find((r) => Math.abs(r.share - others.filter((o) => o !== r).reduce((a, o) => a + o.share, 0)) < 0.005);
+        if (sub && others.length > 2) {
+            const tot = rows.filter((r) => r !== sub).reduce((a, r) => a + r.share, 0);
+            rows = rows.filter((r) => r !== sub).map((r) => ({ ...r, share: r.share / tot }));
+        }
+        const h = rows.find((r) => r.label === home?.label);
+        const abroad = h ? 1 - h.share : null;
+        return { title: lab || '해외 매출 비중', value: abroad !== null ? kfaPct(abroad) : '—',
+            sub: '연결 주석의 지역별 매출',
+            parts: rows.filter((r) => r !== h).sort((a, b) => b.share - a.share).slice(0, 5)
+                .map((r) => `${finEsc(r.label)} ${kfaPct(r.share)}`).join(' · '),
+            plain: '국내(본사 소재지) 밖에서 번 매출의 비중과 지역 구성. 화장품은 중국·미주, 방산·전력기기는 수출 지역을 본다.' };
     }
     if (k === 'estimates' && d.estimates) {
         const e = d.estimates;
@@ -1003,9 +1046,12 @@ const kfaIndustryCard = (k, d, pecr) => {
     if (k === 'prices' && d.prices) {
         const p = d.prices;
         const item = (x) => `${finEsc(x.name)} ${kfaSigned(x.yoy)}`;
-        const gap = p.gap_pp;
+        // 원재료가 원가의 큰 몫인 업종에서만 '마진에 유리/불리'를 말한다 (화장품은 원료비 비중이 작아 정가 대비 원료 판정이 오해를 부른다)
+        const spread = ['refining', 'materials', 'shipbuilding', 'airline', 'shipping', 'power_utility', 'battery', 'order_based', 'manufacturing']
+            .includes(d.profile?.id);
+        const gap = spread ? p.gap_pp : null;
         return { title: lab || '제품·원재료 가격', value: `제품 ${kfaSigned(p.products_yoy)} · 원재료 ${kfaSigned(p.materials_yoy)}`,
-            sub: Number.isFinite(gap) ? `가격 차 ${gap > 0 ? '+' : gap < 0 ? '−' : ''}${Math.abs(gap).toFixed(1)}%p — ${gap > 0 ? '제품값이 원재료값보다 덜 떨어지거나 더 올라 마진에 유리' : gap < 0 ? '원재료값이 제품값보다 덜 떨어지거나 더 올라 마진에 불리' : '같은 방향'}` : '',
+            sub: Number.isFinite(gap) ? `가격 차 ${gap >= 0.05 ? '+' : gap <= -0.05 ? '−' : ''}${Math.abs(gap).toFixed(1)}%p — ${gap > 0 ? '제품값이 원재료값보다 덜 떨어지거나 더 올라 마진에 유리' : gap < 0 ? '원재료값이 제품값보다 덜 떨어지거나 더 올라 마진에 불리' : '같은 방향'}` : '',
             parts: [...(p.products || []).slice(0, 4).map(item), ...(p.materials || []).slice(0, 3).map((x) => `원재료 ${item(x)}`)].join(' · '),
             plain: '사업보고서의 제품·원재료 가격변동추이 표. 품목마다 단위가 달라 가격을 빼지 않고 전년 대비 변화율의 중앙값을 비교했다.' };
     }
@@ -1059,7 +1105,7 @@ const kfaIndustryHtml = (d, pecr) => {
     return `
         <section class="fin-block fin-block-wide kfa-industry">
             <h2>산업 핵심 · ${finEsc(d.profile?.name || '')}</h2>
-            <p class="kfa-industry-meta">${finEsc(d.fiscal_year || '')} 사업보고서 표 기준 · 구분: ${finEsc(d.profile?.from || '')}</p>
+            <p class="kfa-industry-meta">${d.report && d.report !== '사업보고서' ? `${finEsc(d.report)} 표 기준 (사업보고서 원문을 DART가 주지 않아 최신 정기보고서로 대신함)` : `${finEsc(d.fiscal_year || '')} 사업보고서 표 기준`} · 구분: ${finEsc(d.profile?.from || '')}</p>
             <div class="fin-cards co-kfa-cards">
                 ${cards.map((c) => `
                 <div class="fin-card co-kfa-card">
