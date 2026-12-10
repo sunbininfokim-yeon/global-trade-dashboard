@@ -1,0 +1,119 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { ldaCard, faraCard, themes, truncate, cosine, hashText, ABSTRACT_CHARS } from '../cards.mjs';
+import { measure, pickSample, compareDims, embed, parseArgs } from '../embed_cards.mjs';
+
+const record = {
+  client_name: 'UPL LIMITED', registrant_name: 'Example Strategies', source_date: '2026-10-20',
+  source_url: 'https://lda.gov/filings/public/filing/x/print/', country_codes: ['US'], filing_year: '2026',
+  foreign_entities: [{ name: 'UPL LIMITED', country: 'IN' }, { name: '', country: 'JP' }],
+};
+const activity = (description, issue_code = 'TRD', id = 'lda:x:0') => ({
+  activity_id: id, record_id: 'lda:x', description, issue_code,
+  government_entities: [{ id: 1, name: 'SENATE' }, { id: 2, name: 'Commerce, Dept of (DOC)' }],
+});
+
+test('LDA card keeps who/where as columns and hashes only the issue text', () => {
+  const card = ldaCard(activity('  CHIPS Act   incentives for a new fab '), record);
+  assert.equal(card.actor_name, 'UPL LIMITED');
+  assert.deepEqual(card.countries, ['US', 'IN']);
+  assert.deepEqual(card.targets, ['SENATE', 'Commerce, Dept of (DOC)']);
+  assert.equal(card.intermediary, 'Example Strategies');
+  assert.equal(card.filing_year, 2026);
+  assert.equal(card.embed_text, 'CHIPS Act incentives for a new fab');
+  assert.equal(card.text_hash, hashText('CHIPS Act incentives for a new fab'));
+  assert.deepEqual(card.themes, ['semiconductors']);
+  // Same text from another client/quarter shares the vector.
+  const other = ldaCard(activity('CHIPS Act incentives for a new fab', 'TRD', 'lda:y:0'), { ...record, client_name: 'Other' });
+  assert.equal(other.text_hash, card.text_hash);
+});
+
+test('abstract is bounded and empty descriptions get no vector', () => {
+  assert.equal(ldaCard(activity('x'.repeat(5000)), record).abstract.length, ABSTRACT_CHARS);
+  const empty = ldaCard(activity('   '), record);
+  assert.equal(empty.text_hash, null);
+  assert.equal(empty.embed_text, null);
+});
+
+test('themes come from keywords or LDA issue codes, with the reason kept', () => {
+  assert.deepEqual(themes('Issues related to LNG export permits', 'FUE'), { energy: 'keyword+issue_code' });
+  assert.deepEqual(themes('Section 232 tariffs', 'AUT'), { automotive: 'issue_code' });
+  assert.deepEqual(themes('rare earth magnets and lithium supply'), { critical_minerals: 'keyword' });
+  assert.deepEqual(themes('data center power demand'), { data_centers: 'keyword' });
+  assert.deepEqual(themes('soil conservation and turmoil'), {});
+});
+
+test('FARA card uses the extracted principal country and recipients', () => {
+  const card = faraCard({
+    unit_id: 'u1', record_id: 'fara:document:a', principal_kind: 'government', principal_country: 'JP',
+    recipient_branches: ['legislative'], review_status: 'machine_extracted', source_url: 'https://efile.fara.gov/docs/a.pdf',
+    registrant_name: 'Firm', source_date: '2025-05-01', occurred_on: null,
+    detail: { issue: 'semiconductor export controls', quote: 'Met staff of Senator X about semiconductor export controls.',
+      summary_ko: '반도체 수출통제 관련 면담', principal: { name: 'Embassy of Japan', country: 'JP' },
+      recipients: [{ name: 'Senator X', organization: null, department: null }] },
+  });
+  assert.equal(card.actor_country, 'JP');
+  assert.equal(card.filing_year, 2025);
+  assert.deepEqual(card.targets, ['Senator X']);
+  assert.deepEqual(card.themes, ['semiconductors']);
+  assert.equal(card.summary_ko, '반도체 수출통제 관련 면담');
+});
+
+test('MRL truncation renormalizes and rejects bad vectors', () => {
+  const v = truncate([3, 4, 12], 2);
+  assert.ok(Math.abs(cosine(v, v) - 1) < 1e-12);
+  assert.throws(() => truncate([1], 2));
+  assert.throws(() => truncate([0, 0, 1], 2));
+});
+
+test('measure counts unique recent texts and estimates storage', () => {
+  const cards = [
+    ldaCard(activity('Energy permitting', 'ENG', 'a'), record),
+    ldaCard(activity('Energy permitting', 'ENG', 'b'), record),
+    ldaCard(activity('Old issue', 'TRD', 'c'), { ...record, source_date: '2001-01-01', filing_year: '2001' }),
+  ];
+  const m = measure(cards, '2024-01-01');
+  assert.equal(m.cards, 3);
+  assert.equal(m.unique_texts_all, 2);
+  assert.equal(m.cards_recent, 2);
+  assert.equal(m.unique_texts_recent, 1);
+  assert.equal(m.themes.energy, 2);
+  assert.ok(m.estimated_storage_mb.bytes > 1500);
+});
+
+test('sample spreads across themes and dedupes text', () => {
+  const cards = ['LNG exports', 'LNG exports', 'lithium mining', 'tax policy', 'chip foundry grants'].map((t, i) => ldaCard(activity(t, 'TRD', String(i)), record));
+  const sample = pickSample(cards, 10);
+  assert.equal(sample.length, 4);
+});
+
+test('dimension comparison reports overlap with the full vector', () => {
+  const sample = [0, 1, 2].map(i => ldaCard(activity('LNG exports ' + i, 'ENG', String(i)), record));
+  const docs = [[1, 0, 0, 0], [0, 1, 0, 0], [0.9, 0.1, 0, 0]].map(v => truncate(v, 4));
+  const out = compareDims(sample, docs, { energy: truncate([1, 0.05, 0, 0], 4) }, [2], 2);
+  assert.equal(out.energy.overlap_2, 1);
+  assert.equal(out.energy.keyword_agree_2, 1);
+});
+
+test('embedding batches requests and retries rate limits', async () => {
+  let calls = 0;
+  const fetcher = async (_url, init) => {
+    calls++;
+    if (calls === 1) return { ok: false, status: 429, body: { cancel: async () => {} } };
+    const n = JSON.parse(init.body).requests.length;
+    return { ok: true, json: async () => ({ embeddings: Array.from({ length: n }, () => ({ values: [1, 0] })) }) };
+  };
+  const realTimeout = globalThis.setTimeout;
+  globalThis.setTimeout = fn => realTimeout(fn, 0);
+  try {
+    const out = await embed(Array.from({ length: 120 }, (_, i) => 't' + i), 'RETRIEVAL_DOCUMENT', 768, 'k', fetcher);
+    assert.equal(out.length, 120);
+    assert.equal(calls, 4); // one retry + three batches of <=50
+  } finally { globalThis.setTimeout = realTimeout; }
+});
+
+test('arguments are validated', () => {
+  assert.equal(parseArgs([]).mode, 'measure');
+  assert.throws(() => parseArgs(['--mode', 'drop']));
+  assert.throws(() => parseArgs(['--since', 'yesterday']));
+});
