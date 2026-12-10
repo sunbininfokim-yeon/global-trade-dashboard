@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import requests
 
-from market_sources import EMBER_CSV, JODI_META, MARKETS, put
+from market_sources import EMBER_CSV, JODI_META, MARKETS, WEATHER_ONLY, put
 from sources import KOREA_POINTS, get
 
 REGIONS = {
@@ -24,12 +24,12 @@ REGIONS = {
     # JODI codes; cities weighted to where demand is, not by area.
     "IND": ("인도", "IN", "IN", MARKETS["IND"][2]),
     "IDN": ("인도네시아", "ID", "ID", MARKETS["IDN"][2]),
-    "THA": ("태국", "TH", "TH", [(13.75, 100.5), (18.8, 98.98), (7.0, 100.47)]),
-    "PHL": ("필리핀", "RP", "PH", [(14.6, 121.0), (10.3, 123.9), (7.07, 125.6)]),
+    "THA": ("태국", "TH", "TH", WEATHER_ONLY["THA"]),
+    "PHL": ("필리핀", "RP", "PH", WEATHER_ONLY["PHL"]),
     "VNM": ("베트남", "VM", "VN", MARKETS["VNM"][2]),
-    "MYS": ("말레이시아", "MY", "MY", [(3.14, 101.69), (5.4, 100.3), (1.55, 110.35)]),
-    "BGD": ("방글라데시", "BG", "BD", [(23.8, 90.4), (22.36, 91.8), (22.8, 89.55)]),
-    "PAK": ("파키스탄", "PK", "PK", [(24.86, 67.0), (31.55, 74.35), (33.7, 73.05)]),
+    "MYS": ("말레이시아", "MY", "MY", WEATHER_ONLY["MYS"]),
+    "BGD": ("방글라데시", "BG", "BD", WEATHER_ONLY["BGD"]),
+    "PAK": ("파키스탄", "PK", "PK", WEATHER_ONLY["PAK"]),
 }
 EU_PARTNERS = frozenset("AT BE BG HR CY CZ DK EE FI FR DE EL HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE".split())
 EU_SIGNAL_MARKETS = ("DEU", "FRA", "ITA", "ESP", "NLD")
