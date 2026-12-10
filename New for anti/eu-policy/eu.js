@@ -461,10 +461,6 @@
   });
   shipEmissions.addEventListener('input', showEtsEstimate);
   allowancePrice.addEventListener('input', showEtsEstimate);
-  document.querySelector('.region-nav a[href="#eu"]').addEventListener('click', () => {
-    setRule('');
-    if (location.hash === '#eu') renderGroup();
-  });
   window.addEventListener('hashchange', renderGroup);
   renderGroup();
 })();

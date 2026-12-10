@@ -23,8 +23,8 @@ EU 품목별 규제 시범 화면(`docs/prototypes/eu-trade-regulations/`, 2026-
 - 자산 경로를 절대경로(`/eu-policy/...`)로 바꿈 — 워커가 `/policy/eu`로 내주기 때문에 상대경로는 깨진다.
 - 메인 사이트 상단 메뉴(`site-nav`)와 `auth-config.js` 추가. 메뉴를 못 읽으면 로고만 있는 대체 헤더를 보인다
   (`eu.css` 끝에 그 스타일 추가).
-- 지역 탭의 `https://chokemonitor.com/policy/...` 절대주소를 `/policy/us`, `/policy/indonesia`로 바꿈.
-- 머리말 "유럽연합 · 로컬 검토판"을 "유럽연합 · beta"로 바꿈.
+- 화면 위쪽의 지역 탭(미국·EU·인도네시아)을 **없앰**. 국가는 상단 메뉴 정책 아래 소분류에서 고르고 화면에서는 라벨일 뿐이다(미국 화면 `policy.js`의 같은 원칙). `eu.js`의 탭 클릭 핸들러와 `eu.css`의 `.region-nav` 규칙도 함께 제거.
+- 머리말 "유럽연합 · 로컬 검토판"을 "정책 › 유럽연합 · beta"로 바꿈.
 - **법규 내용·계산 로직·출처 링크는 손대지 않았다** (`products.js`, `regulations.js`, `eu.js` 본문 동일).
 
 ## 확인한 것 / 못 한 것
@@ -41,6 +41,6 @@ EU 품목별 규제 시범 화면(`docs/prototypes/eu-trade-regulations/`, 2026-
 
 1. **정본 위치 결정.** `docs/prototypes/eu-trade-regulations/`는 그대로 남겼다. 이후 수정은
    `New for anti/eu-policy/`에 직접 하거나, 프로토타입을 고친 뒤 사본에 다시 복사하되
-   위 "다른 점" 4가지를 유지해야 한다. 두 곳이 어긋나지 않게 한 곳을 정본으로 정할 것.
+   위 "다른 점"을 유지해야 한다(특히 지역 탭을 되살리지 말 것). 두 곳이 어긋나지 않게 한 곳을 정본으로 정할 것.
 2. 법규 내용 갱신(검토 기준일 2026-12-01 이후 변경분)은 Codex 담당. UI 껍데기(메뉴·라우트)는 Claude 담당.
 3. beta 표기를 걷을 시점은 사용자와 정할 것.
