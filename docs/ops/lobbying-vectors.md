@@ -98,3 +98,23 @@ lobby_upsert_card_vectors(p_rows jsonb) returns integer           -- [{text_hash
 2. `sample` 로 768 품질 확인
 3. Codex 마이그레이션 적용 → `write`
 4. 이후 정기 실행·증분 커서(현재는 매 실행 전체 카드를 읽음)와 검색 API·화면
+
+## Codex 시작 프롬프트 (사용자가 Codex에 붙여 넣기)
+
+```
+LOBBYING-VECTORS-20261210 Supabase 작업을 맡아 줘.
+1. 최신 main에서 codex/lobbying-vectors-schema-<날짜> 브랜치를 만든다.
+   (PR #1318 이 아직 미병합이면 claude/dreamy-bardeen-de9g17 의 docs/ops/lobbying-vectors.md 를 읽는다.)
+2. docs/ops/lobbying-vectors.md 의 "Supabase 계약"대로 마이그레이션 1개를 만든다:
+   lobby_cards, lobby_text_vectors(halfvec(768), HNSW halfvec_cosine_ops),
+   lobby_upsert_cards / lobby_card_vectors_missing / lobby_upsert_card_vectors (service_role 전용),
+   그리고 필터(themes·countries·actor/intermediary 이름·targets·연도·source)+선택적 쿼리 벡터 검색 함수 lobby_card_search.
+   모든 RPC는 authenticator 8초 statement_timeout 안에서 끝나야 한다 — EXPLAIN ANALYZE 로 확인.
+3. 같은 PR 또는 별도 PR로 기존 실패 두 건을 고친다 (2026-12-09 실측):
+   - collect(text): 텍스트 대기열 조회 10초. 정렬(last_text_attempt asc nulls first, source_date desc nulls last)에 맞는 부분 인덱스 필요.
+   - structure(fara/lda): lobby_claim_structure 가 lobby_records 순차 스캔(2.5초+). 재개 작업 우선 → 새 문서는 부분 인덱스로 고르는 두 단계로.
+4. 원문 대신 요약+링크 원칙: lobby_records.raw_payload·pages·body_text, lobby_record_versions 전체 사본 축소 계획을 제안(삭제는 사용자 확인 후).
+5. 미국 정책 policy_search_passages(1536 float32, 1.68GB)를 768 halfvec 으로 줄이는 안은 상위10 겹침 비교 결과와 함께 제안만 한다.
+6. 운영 DB 적용·병합은 사용자 확인 후. 끝나면 ./tools/ops/handoff.sh codex "요약".
+Claude 담당(건드리지 말 것): scripts/lobbying/cards.mjs, embed_cards.mjs, .github/workflows/**, Worker, UI.
+```
