@@ -2347,7 +2347,20 @@ const mmCpiMoversView = (ind, mode) => {
     <p class="fin-note">${finEsc(month)} · ${modeKo} · 세부 품목 ${items.length}개 중 순위${meta.basket === 'core' ? ' (근원 바스켓)' : ''}.
         상승률 순은 가중치가 아주 작은 품목도 위로 올라올 수 있어, 지수를 실제로 얼마나 움직였는지는 '기여도 순'으로 보세요.
         위 '${finEsc(modeKo)}' 버튼과 기여도 탭에서 고른 달을 따릅니다.</p>
-    ${mmIsCpiStructureIndicator(ind) ? mmCpiInternalBlock(String(month).slice(0, 7)) + mmCpiFocusBlock(String(month).slice(0, 7), ind) : ''}`;
+    ${mmIsCpiStructureIndicator(ind) ? mmCpiLatestBlocks(ind, String(month).slice(0, 7)) : ''}`;
+};
+
+// The internal check and the monthly basket describe the card's latest published CPI month. The ranking
+// above can sit on an earlier month (YoY for 2026-10 does not exist: BLS published no 2025-10 CPI, so the
+// view opens on 2026-09), which hid both blocks until the reader switched to MoM and stepped forward.
+// Follow the ranking's month when the files cover it, otherwise fall back to the card's own month.
+const mmCpiLatestBlocks = (ind, month) => {
+    const own = (ind.movers || {}).reference_period || '';
+    const blocks = (ref) => mmCpiInternalBlock(ref) + mmCpiFocusBlock(ref, ind);
+    const here = blocks(month);
+    if (here || !own || own === month) return here;
+    const latest = blocks(own);
+    return latest ? `<p class="fin-note">아래 내부 점검·감시 바구니는 최신 발표월 ${finEsc(own)} 기준입니다 (위 순위는 ${finEsc(month)}).</p>${latest}` : '';
 };
 
 const mmCpiContribView = (ind, mode) => {
