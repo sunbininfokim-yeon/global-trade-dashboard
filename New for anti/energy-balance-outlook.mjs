@@ -37,6 +37,17 @@ function difference(value, unit) {
     return Number.isFinite(value) ? `${signed.format(value)}${unit}` : '자료 없음';
 }
 
+// Gas is modelled in net PJ; bcf uses EIA's US average 1,037 Btu/cf, LNG tonnes 49.2 GJ/t (net).
+function gasUnit(conversion, id) {
+    if (id === 'bcf' && conversion.gas_pj_per_bcf) return {label: 'bcf', short: ' bcf', convert: value => value / conversion.gas_pj_per_bcf};
+    if (id === 'lng') return {label: 'LNG 환산 백만 톤', short: ' 백만 톤', convert: value => value / conversion.lng_ncv_gj_t};
+    return {label: 'PJ', short: ' PJ', convert: value => value};
+}
+
+function scaled(value, unit) {
+    return Number.isFinite(value) ? unit.convert(value) : value;
+}
+
 function total(rows, key) {
     const values = rows.map(row => row[key]);
     return values.every(Number.isFinite) ? values.reduce((sum, value) => sum + value, 0) : null;
@@ -254,19 +265,23 @@ function coalScenario(region) {
         }));
 }
 
-function marketPanel(region, scenario, payload, inventory, state) {
+function marketPanel(region, scenario, payload, inventory, state, unit) {
     const scenarioKey = scenario() + '_pj';
     const gas = region.gas;
-    const rows = gas.months.map((row, index) => [
-        row.period, fmt(row[scenarioKey], ' PJ'), fmt(row.normal_pj, ' PJ'),
-        fmt(row.projected_hdd, ' 도일'), fmt(row.lng_import_pj, ' PJ'),
-        fmt(row.lng_export_pj, ' PJ'), fmt(region.power.months[index].coal_input_pj, ' PJ'),
-    ]);
+    const rows = gas.months.map((row, index) => {
+        const coal = region.power.months[index];
+        return [
+            row.period, fmt(scaled(row[scenarioKey], unit), unit.short), fmt(scaled(row.normal_pj, unit), unit.short),
+            fmt(row.projected_hdd, ' 도일'), fmt(scaled(row.lng_import_pj, unit), unit.short),
+            fmt(scaled(row.lng_export_pj, unit), unit.short),
+            Number.isFinite(coal.coal_input_mt) ? `${fmt(coal.coal_input_mt, ' 백만 톤')} · ${fmt(coal.coal_input_pj, ' PJ')}` : fmt(coal.coal_input_pj, ' PJ'),
+        ];
+    });
     const readout = [
         el('h4', `${region.label} · 12~2월 월별 전망`, 'section-title'),
         note(`가스 ${labels[gas.demand_scope]} · ${gas.actual_from}~${gas.actual_through} ${gas.actual_months}개월 · ${labels[gas.method]}${gas.weather_verified ? '' : ' · 계절예보 보정 미채택'}`),
-        table(['월', '가스 수요', '평년 기준', 'NOAA 난방도일', 'LNG 수입 기준', 'LNG 수출 기준', '발전용 석탄 투입 추정'], rows),
-        note(`석탄은 Ember 발전 실적 ${region.power.actual_through}까지와 저위발열량 기준 효율 36%를 적용했습니다. LNG 수출입은 각각 동월 실적 기반 기준선입니다.`),
+        table(['월', `가스 수요 (${unit.label})`, '평년 기준', 'NOAA 난방도일', 'LNG 수입 기준', 'LNG 수출 기준', '발전용 석탄 수요'], rows),
+        note(`석탄은 Ember 발전 실적 ${region.power.actual_through}까지와 저위발열량 기준 효율 36%로 투입 열량을 구했습니다.${region.power.coal_heat ? ` 톤 환산은 ${region.power.coal_heat.basis === 'eurostat' ? 'Eurostat 발전·열병합 석탄 투입' : 'EIA 석탄 소비(원료탄 제외)'}의 ${region.power.coal_heat.year}년 실적에서 계산한 톤당 ${fmt(region.power.coal_heat.gj_per_t, ' GJ')}(저위)입니다.` : ''} LNG 수출입은 각각 동월 실적 기반 기준선입니다.`),
     ];
     const checks = [
         ['관측 기온 · 난방도일 추가', gas.verified.observed?.weather],
@@ -304,11 +319,12 @@ export function mountBalance(panel, payload) {
     let inventories = {};
     const entries = Object.entries(payload.regions);
     const [regionLabel, region] = select('국가·시장', entries.map(([id, item]) => [id, item.label]), 'JPN');
+    const [unitLabel, unitChoice] = select('가스 단위', [['bcf', 'bcf'], ['lng', 'LNG 환산 백만 톤'], ['pj', 'PJ']], 'bcf');
     const [scenarioLabel, scenario] = select('수요 조건', (payload.scenarios || ['forecast', 'noaa', 'normal', 'cold10', 'cold20']).map(id => [id, labels[id]]), 'forecast');
     const options = el('div');
     options.style.cssText = 'display:flex;gap:14px;flex-wrap:wrap;margin-block:8px';
-    options.append(regionLabel, scenarioLabel);
-    const overview = el('div'), market = el('div');
+    options.append(regionLabel, scenarioLabel, unitLabel);
+    const overview = el('div'), coalOverview = el('div'), market = el('div');
     const planner = Object.fromEntries(entries.map(([id]) => [id, {inputs: {}}]));
     const sources = el('p', null, 'stock-note');
     for (const [name, url] of Object.values(payload.sources)) {
@@ -318,34 +334,48 @@ export function mountBalance(panel, payload) {
     panel.replaceChildren(
         el('h3', '석탄·LNG 겨울 수급 전망', 'section-title'),
         note(`${payload.periods[0]}~${payload.periods.at(-1)} · 자료 기준 ${payload.as_of} · NOAA 기준 ${payload.forecast_issue} · 연료 저위발열량 PJ`),
-        options, overview, market, details('자료와 방법론', sources),
+        options, el('h4', '가스 수요', 'section-title'), overview,
+        el('h4', '석탄 수요 · 발전용', 'section-title'), coalOverview, market, details('자료와 방법론', sources),
     );
     function repaint() {
-        const rows = entries.map(([id, item]) => {
-            const marketButton = el('button', item.label);
-            marketButton.type = 'button';
-            marketButton.setAttribute('aria-pressed', String(id === region.value));
-            marketButton.addEventListener('click', () => { region.value = id; repaint(); });
-            const gas = total(item.gas.months, scenario.value + '_pj');
-            const normal = total(item.gas.months, 'normal_pj');
-            return [marketButton, fmt(gas), Number.isFinite(gas) && Number.isFinite(normal) ? signed.format(gas - normal) : '자료 없음',
-                fmt(total(item.gas.months, 'lng_import_pj')), fmt(total(item.gas.months, 'lng_export_pj')),
-                fmt(total(item.power.months, 'coal_input_pj'))];
-        });
-        const aggregate = [scenario.value + '_pj', 'normal_pj', 'lng_import_pj'].map(key => {
-            const values = entries.map(([, item]) => total(item.gas.months, key));
+        const unit = gasUnit(payload.conversion, unitChoice.value);
+        const marketButton = (id, item) => {
+            const button = el('button', item.label);
+            button.type = 'button';
+            button.setAttribute('aria-pressed', String(id === region.value));
+            button.addEventListener('click', () => { region.value = id; repaint(); });
+            return button;
+        };
+        const sum = (key, part = 'gas') => {
+            const values = entries.map(([, item]) => total(item[part].months, key));
             return values.every(Number.isFinite) ? values.reduce((a, b) => a + b, 0) : null;
+        };
+        const show = value => fmt(scaled(value, unit));
+        const change = (value, normal) => Number.isFinite(value) && Number.isFinite(normal)
+            ? signed.format(unit.convert(value - normal)) : '자료 없음';
+        const gasRows = entries.map(([id, item]) => {
+            const gas = total(item.gas.months, scenario.value + '_pj');
+            return [marketButton(id, item), show(gas), change(gas, total(item.gas.months, 'normal_pj')),
+                show(total(item.gas.months, 'lng_import_pj')), show(total(item.gas.months, 'lng_export_pj'))];
         });
-        const matched = entries.filter(([, item]) => Number.isFinite(total(item.gas.months, 'lng_export_pj')));
-        const coal = entries.reduce((sum, [, item]) => sum + total(item.power.months, 'coal_input_pj'), 0);
-        rows.push(['5개 시장 합계', fmt(aggregate[0]), aggregate[0] != null && aggregate[1] != null ? signed.format(aggregate[0] - aggregate[1]) : '자료 없음',
-            fmt(aggregate[2]), matched.length === entries.length ? fmt(matched.reduce((sum, [, item]) => sum + total(item.gas.months, 'lng_export_pj'), 0)) : '일부 시장 미확인', fmt(coal)]);
-        overview.replaceChildren(table(['겨울 합계 · PJ', '가스 수요', '평년 대비', 'LNG 수입 기준', 'LNG 수출 기준', '발전용 석탄 투입'], rows),
-            note('가스 수요와 LNG 무역, 전환 과정의 석탄 투입은 각각 독립된 지표입니다. 중국 가스 소비는 공급으로 계산한 내수입니다.'));
-        market.replaceChildren(...marketPanel(payload.regions[region.value], () => scenario.value, payload, inventories[inventoryIds[region.value]], planner[region.value]));
+        const exportsKnown = entries.every(([, item]) => Number.isFinite(total(item.gas.months, 'lng_export_pj')));
+        gasRows.push(['5개 시장 합계', show(sum(scenario.value + '_pj')), change(sum(scenario.value + '_pj'), sum('normal_pj')),
+            show(sum('lng_import_pj')), exportsKnown ? show(sum('lng_export_pj')) : '일부 시장 미확인']);
+        overview.replaceChildren(table([`겨울 합계 · ${unit.label}`, '가스 수요', '평년 대비', 'LNG 수입 기준', 'LNG 수출 기준'], gasRows),
+            note(`${labels[scenario.value]} 기준입니다. ${unit.label === 'bcf' ? 'bcf는 EIA 미국 평균 열량 1,037 Btu/cf로 환산한 값입니다. ' : unit.label === 'PJ' ? '' : 'LNG 환산은 저위발열량 49.2 GJ/톤으로 나눈 값이며, 배관 가스와 자국 생산분도 같은 열량의 LNG로 바꿔 센 것입니다. '}중국 가스 소비는 공급으로 계산한 내수입니다.`));
+        const coalRows = entries.map(([id, item]) => {
+            const heat = item.power.coal_heat;
+            return [marketButton(id, item), fmt(total(item.power.months, 'coal_input_mt'), ' 백만 톤'),
+                fmt(total(item.power.months, 'coal_input_pj'), ' PJ'), heat ? `${fmt(heat.gj_per_t, ' GJ/톤')} · ${heat.year}` : '자료 없음'];
+        });
+        coalRows.push(['5개 시장 합계', fmt(sum('coal_input_mt', 'power'), ' 백만 톤'), fmt(sum('coal_input_pj', 'power'), ' PJ'), '—']);
+        coalOverview.replaceChildren(table(['겨울 합계', '발전용 석탄 수요', '투입 열량', '톤당 열량 (저위)'], coalRows),
+            note('발전용 석탄은 최근 3년 동월 발전량과 석탄 발전 비중, 효율 36%로 추정합니다. 기온 조건에 따라 바꾸지 않습니다. 시장별 톤당 열량 차이(EU는 갈탄 비중이 커서 낮음) 때문에 같은 열량이라도 톤 수가 다릅니다.'));
+        market.replaceChildren(...marketPanel(payload.regions[region.value], () => scenario.value, payload, inventories[inventoryIds[region.value]], planner[region.value], unit));
     }
     region.addEventListener('change', repaint);
     scenario.addEventListener('change', repaint);
+    unitChoice.addEventListener('change', repaint);
     repaint();
     return storage => {
         if (storage?.schema_version !== 'gas_storage_v1') return;
