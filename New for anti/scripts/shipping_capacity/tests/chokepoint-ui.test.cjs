@@ -204,8 +204,10 @@ test('UI does not mutate the engine snapshot or send it to an AI service', () =>
   assert.equal(fetches, 0);
 });
 
-test('detail keeps observation panes; the simulator is its own screen', () => {
-  assert.match(source, /const tabs = \[\['official', '공식 물량'\], \['ais', 'AIS 통항'\], \['conditions', '통항 여건'\]\];/);
+test('detail keeps observation in two tabs; the simulator is its own screen', () => {
+  // Official and AIS volumes share one tab; old /official and /ais links still land on it.
+  assert.match(source, /const tabs = \[\['volume', '물동량'\], \['conditions', '통항 여건'\]\];/);
+  assert.match(source, /\['official', 'ais'\]\.includes\(initialTab\) \? 'volume'/);
   assert.match(source, /<details id="shipping-choke-appendix"/);
   // A link replaces the old simulator tab, and old /<id>/simulator URLs redirect.
   assert.match(source, /data-open-simulator/);

@@ -467,7 +467,7 @@
         ${series.length
           ? '<div class="shipping-chart-wrap" style="grid-column:1 / -1"><canvas id="shipping-observed-type-chart"></canvas></div>'
           : '<div class="shipping-callout warning" style="grid-column:1 / -1"><strong>선종별 일별 이력이 아직 발행되지 않았습니다.</strong> 아래 7일·28일 평균만 공개되어 있으며, 평균값을 연결해 일별 그래프를 만들지 않습니다.</div>'}
-        <p class="shipping-note" style="grid-column:1 / -1;margin-top:4px">${escapeHtml(coverage)}<br>AIS 포착 기반 추정량(톤) · 원유 배럴이나 봉쇄율이 아닙니다. 품목별 발표값은 ‘공식 물량’ 탭에서 확인하세요.${anyPrior ? ' 점선은 전년 관측자료가 있는 구간만 표시합니다.' : ' 전년 이력 없음.'}</p>
+        <p class="shipping-note" style="grid-column:1 / -1;margin-top:4px">${escapeHtml(coverage)}<br>AIS 포착 기반 추정량(톤) · 원유 배럴이나 봉쇄율이 아닙니다. 품목별 발표값은 같은 탭 위쪽의 공식 발표 물량을 보세요.${anyPrior ? ' 점선은 전년 관측자료가 있는 구간만 표시합니다.' : ' 전년 이력 없음.'}</p>
         <div class="shipping-observed-value">
           <span>${metricKey === 'all' ? '전체 선종 최근 7일 일평균' : `${escapeHtml(SHIP_TYPE_LABELS[metricKey] || metricKey)} 최근 7일 일평균`}</span>
           <strong>${formatTonnes(recent)}/일</strong>
@@ -1364,7 +1364,7 @@
     const categories = [...OIL_SERIES.map(([key, label]) => [key, label]), ['lng', 'LNG']]
       .filter(([key]) => rows.some(row => row.cargo_category === key && finite(row.value)));
     if (!categories.length) {
-      mount.innerHTML = '<p class="shipping-note">연결된 공식 품목별 물량이 없습니다. AIS 통항 탭의 선종별 추정량을 참고하세요.</p>';
+      mount.innerHTML = '<p class="shipping-note">연결된 공식 품목별 물량이 없습니다. 아래 AIS 통항 추정량을 참고하세요.</p>';
       return;
     }
     let category = categories[0][0];
@@ -1995,8 +1995,10 @@
         openSimulatorFor(point.id);
         return;
       }
-      const tabs = [['official', '공식 물량'], ['ais', 'AIS 통항'], ['conditions', '통항 여건']];
-      let activeTab = (initialTab && tabs.some(([key]) => key === initialTab)) ? initialTab : (hasOfficial ? 'official' : 'ais');
+      // Official and AIS volumes share one tab; old /official and /ais links land on it.
+      const tabs = [['volume', '물동량'], ['conditions', '통항 여건']];
+      const requestedTab = ['official', 'ais'].includes(initialTab) ? 'volume' : initialTab;
+      let activeTab = (requestedTab && tabs.some(([key]) => key === requestedTab)) ? requestedTab : 'volume';
       shipSyncUrl('shipping_chokepoints', [openId, activeTab]);
 
       detail.innerHTML = `
@@ -2029,10 +2031,16 @@
         }
         mounted.add(key);
         const pane = detail.querySelector(`#shipping-detail-pane-${key}`);
-        if (key === 'official') renderCompactOfficialCargo(point, pane);
-        if (key === 'ais') {
-          pane.innerHTML = `${trendOf(point).official_vs_ais?.status === 'ais_undercount_likely'
-            ? '<p class="shipping-note"><strong>AIS 포착 커버리지 주의:</strong> 공식 발표와 괴리가 큽니다. 이 감소율을 실제 석유 감소율로 해석하지 마세요.</p>' : ''}${renderObservedTypeComparison(point)}`;
+        if (key === 'volume') {
+          // Published period averages first (where they exist), then the daily
+          // AIS estimate -- two kinds of number, kept in separate sections.
+          pane.innerHTML = `
+            ${hasOfficial ? '<p class="shipping-panel-kicker">공식 발표 물량 · 기관 기간 평균</p><div data-volume-official></div>' : ''}
+            <p class="shipping-panel-kicker"${hasOfficial ? ' style="margin-top:26px"' : ''}>AIS 통항 · 선종별 추정 화물중량 (일별)</p>
+            ${trendOf(point).official_vs_ais?.status === 'ais_undercount_likely'
+              ? '<p class="shipping-note"><strong>AIS 포착 커버리지 주의:</strong> 공식 발표와 괴리가 큽니다. 이 감소율을 실제 석유 감소율로 해석하지 마세요.</p>' : ''}
+            ${renderObservedTypeComparison(point)}`;
+          if (hasOfficial) renderCompactOfficialCargo(point, pane.querySelector('[data-volume-official]'));
           bindObservedTypeComparison(pane, point);
         }
         if (key === 'conditions') {
