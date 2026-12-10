@@ -1,6 +1,6 @@
 {
   "schema_version": "liquidity-intel-v1",
-  "generated_at": "2026-12-10T02:58:03.871697+00:00",
+  "generated_at": "2026-12-10T22:34:00.910812+00:00",
   "model": {
     "name": "macro_liquidity_official_v1",
     "description": "QRA / Fed official liquidity + priority-reporter ARTICLES mined for liquidity indicators (FIMA, TGA, RRP, FX intervention…) — not reporter news fluff.",
@@ -142,7 +142,7 @@
       {
         "author": "양영빈",
         "articles_scanned": 8,
-        "articles_with_hits": 3,
+        "articles_with_hits": 4,
         "top_indicators": [
           {
             "id": "tga",
@@ -153,37 +153,57 @@
             ]
           },
           {
+            "id": "fomc_liquidity",
+            "score": 3.4,
+            "label_ko": "FOMC·금리 유동성",
+            "evidence": [
+              "긴축 선호) 본색을 드러냈다. 연준은 2026년 12월 9일(현지시간) FOMC에서 위원 12명 만장일치로 기준금리를 0.25%포인트 인상해 연 4.00~4.25%로 조정했다. 지난 9월",
+              ", 지급준비금 관리 매입)다. 본격적인 양적완화(QE)와 달리 장기국채 금리 인하나 경기 부양을 목표로 하지 않고, 지급준비금이 너무 줄어들어 단기자금시장이 불안정해지는 것을 막는 기술적"
+            ]
+          },
+          {
             "id": "reserves",
             "score": 2.3,
             "label_ko": "은행 지준·초과지준",
             "evidence": [
               "지급준비금에 지급하는 금리인 IORB(Intereston Rate On Reserve Balances) 부근에서 얌전히 움직이던 초단기 국채담보부 금리, 즉 SOFR(Secured Overnight Finan"
             ]
-          },
-          {
-            "id": "fomc_liquidity",
-            "score": 0.85,
-            "label_ko": "FOMC·금리 유동성",
-            "evidence": [
-              ", 지급준비금 관리 매입)다. 본격적인 양적완화(QE)와 달리 장기국채 금리 인하나 경기 부양을 목표로 하지 않고, 지급준비금이 너무 줄어들어 단기자금시장이 불안정해지는 것을 막는 기술적"
-            ]
           }
         ],
         "themes_ko": [
           "TGA 재무부 일반계정 (점수 5.2)",
-          "은행 지준·초과지준 (점수 2.3)",
-          "FOMC·금리 유동성 (점수 0.85)"
+          "FOMC·금리 유동성 (점수 3.4)",
+          "은행 지준·초과지준 (점수 2.3)"
         ],
         "hint_weights": {
           "tga": 5.2,
-          "reserves": 2.3,
-          "policy": 0.85
+          "policy": 3.4,
+          "reserves": 2.3
         },
         "reporter_signals": [
           "reporter_tga_focus"
         ],
         "headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: TGA 재무부 일반계정 · 외 2개 테마",
         "per_article": [
+          {
+            "title": "[연준와처] 워시 연준 의장, 매의 발톱을 드러내다",
+            "url": "http://www.economy21.co.kr/news/articleView.html?idxno=1017514",
+            "published": "2026-12-10 16:08",
+            "author": "양영빈",
+            "indicators": [
+              {
+                "id": "fomc_liquidity",
+                "label_ko": "FOMC·금리 유동성",
+                "mentions": 3,
+                "hint": "policy",
+                "evidence": [
+                  "긴축 선호) 본색을 드러냈다. 연준은 2026년 12월 9일(현지시간) FOMC에서 위원 12명 만장일치로 기준금리를 0.25%포인트 인상해 연 4.00~4.25%로 조정했다. 지난 9월",
+                  "2026년 12월 9일(현지시간) FOMC에서 위원 12명 만장일치로 기준금리를 0.25%포인트 인상해 연 4.00~4.25%로 조정했다. 지난 9월 3년 2개월 만에 금리를 올리며 긴",
+                  "로 선회한 뒤 10월 잠시 중단했다가 3개월 만에 단행한 올해 두 번째 금리 인상이다. 워시 의장 취임 이후 누적 인상 폭은 0.50%포인트로 불어났다. 시장의 충격을 키운 대목은 이번 인"
+                ]
+              }
+            ]
+          },
           {
             "title": "연준의 RMP(지급준비금 관리 매입)는 언제 시작할 것인가?",
             "url": "http://www.economy21.co.kr/news/articleView.html?idxno=1017499",
@@ -244,8 +264,8 @@
           "reporter_liquidity_primary_ko": "TGA 재무부 일반계정",
           "reporter_liquidity_themes": [
             "TGA 재무부 일반계정 (점수 5.2)",
-            "은행 지준·초과지준 (점수 2.3)",
-            "FOMC·금리 유동성 (점수 0.85)"
+            "FOMC·금리 유동성 (점수 3.4)",
+            "은행 지준·초과지준 (점수 2.3)"
           ],
           "reporter_liquidity_signals": [
             "reporter_tga_focus"
@@ -265,8 +285,8 @@
       "reporter_liquidity_primary_ko": "TGA 재무부 일반계정",
       "reporter_liquidity_themes": [
         "TGA 재무부 일반계정 (점수 5.2)",
-        "은행 지준·초과지준 (점수 2.3)",
-        "FOMC·금리 유동성 (점수 0.85)"
+        "FOMC·금리 유동성 (점수 3.4)",
+        "은행 지준·초과지준 (점수 2.3)"
       ],
       "reporter_liquidity_signals": [
         "reporter_tga_focus"
@@ -276,7 +296,7 @@
   },
   "ticker_items": [
     {
-      "id": "qra-534125318366",
+      "id": "qra-727785563351",
       "published_at": null,
       "source": {
         "id": "us_treasury",
@@ -309,7 +329,7 @@
       "event_type": "qra"
     },
     {
-      "id": "fed-231518457303",
+      "id": "fed-829263719158",
       "published_at": "Wed, 9 Dec 2026 19:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -340,7 +360,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-263493020275",
+      "id": "fed-630214739771",
       "published_at": "Wed, 9 Dec 2026 19:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -371,7 +391,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-940247758115",
+      "id": "fed-795087391829",
       "published_at": "Wed, 28 Oct 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -402,7 +422,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-742715066740",
+      "id": "fed-963513341136",
       "published_at": "Wed, 16 Sep 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -433,7 +453,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-808177333723",
+      "id": "fed-197490331565",
       "published_at": "Wed, 16 Sep 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -464,7 +484,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-725879363379",
+      "id": "fed-976346005227",
       "published_at": "Wed, 29 Jul 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -495,7 +515,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-238126216645",
+      "id": "fed-102525949709",
       "published_at": "Tue, 24 Nov 2026 19:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -526,7 +546,7 @@
       "event_type": "press"
     },
     {
-      "id": "fed-948306231538",
+      "id": "fed-399959856954",
       "published_at": "Tue, 13 Oct 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -557,7 +577,7 @@
       "event_type": "press"
     },
     {
-      "id": "fed-570922521620",
+      "id": "fed-171254310846",
       "published_at": "Tue, 25 Aug 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -588,7 +608,7 @@
       "event_type": "press"
     },
     {
-      "id": "fed-594865908423",
+      "id": "fed-641908214828",
       "published_at": "Tue, 14 Jul 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -619,7 +639,7 @@
       "event_type": "press"
     },
     {
-      "id": "liq-ind-941748545163",
+      "id": "liq-ind-191718006790",
       "published_at": null,
       "source": {
         "id": "reporter_liquidity",
@@ -627,13 +647,13 @@
         "region": "korea",
         "slant": null
       },
-      "url": "http://www.economy21.co.kr/news/articleView.html?idxno=1017499",
+      "url": "http://www.economy21.co.kr/news/articleView.html?idxno=1017514",
       "category": "liquidity_indicator",
       "commodities": [],
       "title": {
-        "original": "TGA 재무부 일반계정 · 은행 지준·초과지준 · FOMC·금리 유동성",
+        "original": "TGA 재무부 일반계정 · FOMC·금리 유동성 · 은행 지준·초과지준",
         "original_lang": "ko",
-        "ko": "[유동성지표·양영빈] TGA 재무부 일반계정 · 은행 지준·초과지준 · FOMC·금리 유동성"
+        "ko": "[유동성지표·양영빈] TGA 재무부 일반계정 · FOMC·금리 유동성 · 은행 지준·초과지준"
       },
       "summary": "[유동성 분석·양영빈] 최근 기사 핵심 지표: TGA 재무부 일반계정 · 외 2개 테마",
       "scores": {
@@ -659,19 +679,20 @@
           ]
         },
         {
+          "id": "fomc_liquidity",
+          "score": 3.4,
+          "label_ko": "FOMC·금리 유동성",
+          "evidence": [
+            "긴축 선호) 본색을 드러냈다. 연준은 2026년 12월 9일(현지시간) FOMC에서 위원 12명 만장일치로 기준금리를 0.25%포인트 인상해 연 4.00~4.25%로 조정했다. 지난 9월",
+            ", 지급준비금 관리 매입)다. 본격적인 양적완화(QE)와 달리 장기국채 금리 인하나 경기 부양을 목표로 하지 않고, 지급준비금이 너무 줄어들어 단기자금시장이 불안정해지는 것을 막는 기술적"
+          ]
+        },
+        {
           "id": "reserves",
           "score": 2.3,
           "label_ko": "은행 지준·초과지준",
           "evidence": [
             "지급준비금에 지급하는 금리인 IORB(Intereston Rate On Reserve Balances) 부근에서 얌전히 움직이던 초단기 국채담보부 금리, 즉 SOFR(Secured Overnight Finan"
-          ]
-        },
-        {
-          "id": "fomc_liquidity",
-          "score": 0.85,
-          "label_ko": "FOMC·금리 유동성",
-          "evidence": [
-            ", 지급준비금 관리 매입)다. 본격적인 양적완화(QE)와 달리 장기국채 금리 인하나 경기 부양을 목표로 하지 않고, 지급준비금이 너무 줄어들어 단기자금시장이 불안정해지는 것을 막는 기술적"
           ]
         }
       ]
