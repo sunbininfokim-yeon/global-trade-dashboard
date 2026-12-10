@@ -52,6 +52,13 @@ ENGINE_KEYS = ("revenue", "op", "pretax_income", "parent_income", "total_income"
 # ... and the ones only this module needs: (statement, ids, names). Names are
 # a fallback for cash-flow and provision lines whose ids vary by filer.
 EXTRA = {
+    # 연도별 추이(card_history)의 이자보상배율·현금전환주기·연구개발비 입력. 같은 FY 재무제표 행에서 읽는다
+    # (추가 호출 없음). 이자비용이 본문에 없으면 금융비용(외환손실 포함 -- 보수적)으로 대신한다.
+    "interest": ("IS", ["ifrs-full_InterestExpense", "ifrs-full_InterestExpenseOnBorrowings"], ["이자비용"]),
+    "finance_costs": ("IS", ["ifrs-full_FinanceCosts"], ["금융비용", "금융원가"]),
+    "payables": ("BS", ["ifrs-full_TradePayables", "dart_ShortTermTradePayables", "ifrs-full_CurrentTradePayables",
+                        "ifrs-full_TradeAndOtherCurrentPayablesToTradeSuppliers"], ["매입채무"]),
+    "rd_expense": ("IS", ["ifrs-full_ResearchAndDevelopmentExpense"], ["연구개발비", "경상연구개발비"]),
     "eps": ("IS", ["ifrs-full_BasicEarningsLossPerShare"], []),
     "sga": ("IS", ["dart_TotalSellingGeneralAdministrativeExpenses", "ifrs-full_SellingGeneralAndAdministrativeExpense"],
             ["판매비와관리비", "판매비와 관리비", "판매비 및 관리비", "판매비및관리비"]),

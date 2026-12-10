@@ -284,18 +284,24 @@ const renderCompanyCalc = async (host) => {
         pickedEl.textContent = `선택: ${it.name_ko} (${it.sec_entity ? 'SEC 등록 법인' : it.unlisted ? '비상장' : it.yahoo})`;
         industry.replaceChildren();
         const revision = ++industryRevision;
-        kfaShowPanels(null);
-        if (typeof window.filingsMount === 'function') window.filingsMount(host.querySelector('#co-filings'), it);
-        if (typeof window.supplyMount === 'function') window.supplyMount(host.querySelector('#co-supply'), it);
-        if (!it.sec_entity && (it.unlisted || /^\d{6}(?:\.(?:KS|KQ))?$/i.test(it.yahoo ?? ''))) {
-            import('/industry-relations/view.mjs?v=2').then(({ mountCompany }) => {
-                if (industry.isConnected && revision === industryRevision) mountCompany(industry, it);
-            }).catch(() => {
-                if (industry.isConnected && revision === industryRevision) {
-                    industry.textContent = '연관 기업 화면을 불러오지 못했습니다.';
-                }
-            });
-        }
+        // 공시·공급망·산업 연관은 탭을 누를 때 그 회사 것을 처음 불러온다 (검색 직후엔 기본 카드만)
+        KFA_PANEL_PENDING = {
+            filings: () => { if (typeof window.filingsMount === 'function') window.filingsMount(host.querySelector('#co-filings'), it); },
+            supply: () => { if (typeof window.supplyMount === 'function') window.supplyMount(host.querySelector('#co-supply'), it); },
+            industry: () => {
+                if (it.sec_entity || !(it.unlisted || /^\d{6}(?:\.(?:KS|KQ))?$/i.test(it.yahoo ?? ''))) return;
+                import('/industry-relations/view.mjs?v=2').then(({ mountCompany }) => {
+                    if (industry.isConnected && revision === industryRevision) mountCompany(industry, it);
+                }).catch(() => {
+                    if (industry.isConnected && revision === industryRevision) {
+                        industry.textContent = '연관 기업 화면을 불러오지 못했습니다.';
+                    }
+                });
+            },
+        };
+        host.querySelector('#co-filings')?.replaceChildren();
+        host.querySelector('#co-supply')?.replaceChildren();
+        kfaShowPanels(it.sec_entity ? 'filings' : KFA_PANEL_VIEWS[KFA_VIEW] ? KFA_VIEW : 'none');
         await loadCompany(out, it);
     };
 };
@@ -485,11 +491,14 @@ const KFA_VIEW_LABELS = { basic: '기본', metrics: '투자지표', investor: '�
 const KFA_VIEW_ORDER = ['basic', 'metrics', 'investor', 'pe', 'cr', 'deal', 'filings', 'supply', 'industry', 'struct', 'gov'];
 // 화면 아래 따로 그려 둔 패널(#co-filings 등)을 보여 주기만 하는 탭
 const KFA_PANEL_VIEWS = { filings: '#co-filings', supply: '#co-supply', industry: '#co-industry' };
+let KFA_PANEL_PENDING = {};
 const kfaShowPanels = (view) => {
     Object.entries(KFA_PANEL_VIEWS).forEach(([v, sel]) => {
         const el = document.querySelector(sel);
-        if (el) el.hidden = view ? v !== view : false;
+        if (el) el.hidden = v !== view;
     });
+    const run = KFA_PANEL_PENDING[view];
+    if (run) { delete KFA_PANEL_PENDING[view]; run(); }
 };
 // Views drawn by calculator-pecr.js from the PE/CR engine snapshot instead of
 // from view_presets card keys.
@@ -829,7 +838,16 @@ const kfaHistory = (pecr, key) => {
 const kfaFillSeries = (card, key, pecr) => {
     if (!card || !pecr || (card.series || []).length >= 2 || (card.quarterly || []).length >= 2) return card;
     const { annual, quarterly } = kfaHistory(pecr, key);
-    return (annual.length >= 2 || quarterly.length >= 2) ? { ...card, series: annual, quarterly } : card;
+    if (annual.length < 2 && quarterly.length < 2) return card;
+    const out = { ...card, series: annual, quarterly };
+    // 카드 값이 비어 있고 엔진 이력에 올해 값이 있으면 그 값을 쓴다 (예: 이자보상배율 -- 본문의 금융비용 기준)
+    const last = annual[annual.length - 1];
+    const fy = Number(pecr?.investor_metrics?.fiscal_year);
+    if ((card.value === null || card.value === undefined) && last && Number(last.year) === fy) {
+        out.value = last.value; out.reason = null;
+        out.note = key === 'interest_coverage' ? '이자비용이 재무제표 본문에 따로 없으면 금융비용(외환손실 포함)으로 나눠 낮게 나올 수 있습니다.' : '';
+    }
+    return out;
 };
 const KFA_TITLE_HIST = [
     [/^ROIC \(세후\)/, 'roic', 'pct'], [/^ROIC \(세전\)/, 'roic_pretax', 'pct'], [/^ROE \(듀퐁\)/, 'roe_dupont', 'pct'],
@@ -992,7 +1010,7 @@ const renderKfaResult = (out, data) => {
                             .filter((p) => Number.isFinite(p.value))
                             .map((p) => `${finEsc(p.label)} ${p.unit === 'percent' ? `${(p.value * 100).toFixed(1)}%` : finEsc(coNum(p.value, currency))}`)
                             .join(' · ')}</p>` : ''}
-                        <p class="fin-card-plain">${finEsc(meta.plain)}${card.reason ? ` (${finEsc(kfaReason(card.reason))})` : ''}</p>
+                        <p class="fin-card-plain">${finEsc(meta.plain)}${card.note ? ` ${finEsc(card.note)}` : ''}${card.reason ? ` (${finEsc(kfaReason(card.reason))})` : ''}</p>
                         ${hasSeries && open ? `<div class="co-kfa-chart">${finSeriesBlock(card.series, card.quarterly,
                             (v) => kfaFmt(key, v, currency))}</div>` : ''}
                     </div>`;
