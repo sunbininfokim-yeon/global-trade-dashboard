@@ -30,14 +30,14 @@
       title: '초크포인트 모니터',
       desc: '공식 발표 물량과 AIS 포착 추정량을 구분해 봅니다. 통로를 선택하면 물량·통항 여건·시뮬레이션을 확인할 수 있습니다.'
     },
-    shipping_scenarios: {
+    shipping_simulator: {
       eyebrow: 'SHOCK SIMULATOR',
-      title: '봉쇄 충격 시뮬레이터',
-      desc: '실효 봉쇄율과 지속일 조합별로 엔진이 사전 계산해 둔 선복량·백로그·억류 결과를 조회합니다. 브라우저에서 다시 계산하지 않습니다.'
+      title: '봉쇄 시뮬레이터',
+      desc: '해협을 고르고 봉쇄가 번지는 순서대로 봅니다. 선복 흡수·백로그 → 정기 서비스(TEU) → 다른 항로·역내 아시아로의 캐스케이딩. 모든 값은 엔진이 미리 계산했으며 브라우저에서 다시 계산하지 않습니다.'
     },
-    shipping_environment: {
+    shipping_netzero: {
       eyebrow: 'NET ZERO PATHWAY',
-      title: 'Net Zero 시나리오',
+      title: 'CII·Net Zero',
       desc: 'IMO 2050 넷제로 전략의 중간 관문인 CII 감축 일정(2026–2030)에 대응해 감속·개조가 유효 선복량을 얼마나 잠식하는지 봅니다. 2050년까지의 전체 경로가 아니라 현재 확정된 감축 계수 구간만 다룹니다.'
     },
     shipping_arctic: {
@@ -57,13 +57,14 @@
     }
   };
 
-  const VIEW_ORDER = [
-    ['shipping_fleet', '글로벌 선대'],
-    ['shipping_routes', '항로 운항 선복량'],
-    ['shipping_chokepoints', '초크포인트'],
-    ['shipping_arctic', '북극항로'],
-    ['shipping_carbon', '탄소금융'],
-    ['shipping_fueleu', 'FuelEU 풀링']
+  // Four groups by question: steady-state structure, what is happening now,
+  // what if a gate closes, what regulation costs. A group's first view is
+  // its landing page; the rest are sub-tabs.
+  const VIEW_GROUPS = [
+    { label: '선대·항로', views: [['shipping_fleet', '글로벌 선대'], ['shipping_routes', '항로 운항 선복량'], ['shipping_arctic', '북극항로']] },
+    { label: '초크포인트 모니터', views: [['shipping_chokepoints', '초크포인트 모니터']] },
+    { label: '봉쇄 시뮬레이터', views: [['shipping_simulator', '봉쇄 시뮬레이터']] },
+    { label: '탈탄소 규제 비용', views: [['shipping_carbon', 'EU ETS 탄소금융'], ['shipping_fueleu', 'FuelEU 풀링'], ['shipping_netzero', 'CII·Net Zero']] }
   ];
 
   const SHIP_TYPE_LABELS = {
@@ -532,9 +533,15 @@
 
   const pageShell = (target, body, data) => {
     const meta = VIEW_META[target];
-    const tabs = VIEW_ORDER.map(([id, label]) =>
-      `<button type="button" class="shipping-tab${id === target ? ' active' : ''}" data-shipping-view="${id}">${escapeHtml(label)}</button>`
+    const activeGroup = VIEW_GROUPS.find(group => group.views.some(([id]) => id === target)) || VIEW_GROUPS[0];
+    const tabs = VIEW_GROUPS.map(group =>
+      `<button type="button" class="shipping-tab${group === activeGroup ? ' active' : ''}" data-shipping-view="${group.views[0][0]}">${escapeHtml(group.label)}</button>`
     ).join('');
+    const subtabs = activeGroup.views.length > 1
+      ? `<nav class="shipping-subtabs" aria-label="${escapeHtml(activeGroup.label)} 세부 화면">${activeGroup.views.map(([id, label]) =>
+        `<button type="button" class="shipping-subtab${id === target ? ' active' : ''}" data-shipping-view="${id}" aria-current="${id === target ? 'page' : 'false'}">${escapeHtml(label)}</button>`
+      ).join('')}</nav>`
+      : '';
     const source = asArray(data.sources)[0];
     return `
       <div class="shipping-shell">
@@ -546,10 +553,11 @@
           </div>
           <div class="shipping-hero-meta">
             <span>${target === 'shipping_arctic' ? 'NSIDC 해빙 · CHNL 운항 기록' : target === 'shipping_carbon' ? '가상 고객·가상 가격 시나리오' : target === 'shipping_fueleu' ? 'Regulation (EU) 2023/1805 · 공개 자료' : `스냅샷 ${formatDate(data.generated_at)}`}</span>
-            ${source && !['shipping_chokepoints', 'shipping_carbon', 'shipping_fueleu', 'shipping_arctic'].includes(target) ? `<a class="shipping-source-link" href="${escapeHtml(source.url)}" target="_blank" rel="noopener">UNCTAD 원문 ↗</a>` : ''}
+            ${source && !['shipping_chokepoints', 'shipping_simulator', 'shipping_carbon', 'shipping_fueleu', 'shipping_arctic'].includes(target) ?`<a class="shipping-source-link" href="${escapeHtml(source.url)}" target="_blank" rel="noopener">UNCTAD 원문 ↗</a>` : ''}
           </div>
         </header>
         <nav class="shipping-tabs" aria-label="해운 데이터 화면">${tabs}</nav>
+        ${subtabs}
         <div class="shipping-content">${body}</div>
       </div>`;
   };
@@ -790,8 +798,7 @@
           <td style="text-align:right">${formatPct(row.share_pct, 1)}</td>
           <td>${badge('연간 관측', 'observed')}</td>
         </tr>`).join('')
-      ))}
-      <div id="shipping-fleet-environment" style="margin-top:32px"></div>`;
+      ))}`;
 
     root.innerHTML = pageShell('shipping_fleet', body, data);
 
@@ -852,7 +859,6 @@
     });
 
     bindPopovers(root);
-    renderEnvironmentInto(data, root.querySelector('#shipping-fleet-environment'));
   };
 
   const formatTeuRange = (min, max) => {
@@ -1967,7 +1973,13 @@
       const point = points.find(p => p.id === openId);
       const risk = point.risk_context || {};
       const hasOfficial = publishedOfficialRows(point.officialCargo).some(row => finite(row.value));
-      const tabs = [['official', '공식 물량'], ['ais', 'AIS 통항'], ['conditions', '통항 여건'], ['simulator', '시뮬레이션']];
+      const hasScenarios = data.ui.baseScenarios.some(item => item.chokepoint_id === point.id);
+      // The simulator is its own screen now; old /<id>/simulator links land there.
+      if (initialTab === 'simulator' && hasScenarios) {
+        openSimulatorFor(point.id);
+        return;
+      }
+      const tabs = [['official', '공식 물량'], ['ais', 'AIS 통항'], ['conditions', '통항 여건']];
       let activeTab = (initialTab && tabs.some(([key]) => key === initialTab)) ? initialTab : (hasOfficial ? 'official' : 'ais');
       shipSyncUrl('shipping_chokepoints', [openId, activeTab]);
 
@@ -1979,6 +1991,7 @@
             <div class="shipping-observed-type-controls" role="tablist" aria-label="초크포인트 상세 정보">
               ${tabs.map(([key, label]) => `<button type="button" id="shipping-detail-tab-${key}" data-choke-detail-tab="${key}" role="tab" aria-selected="${key === activeTab}" aria-controls="shipping-detail-pane-${key}">${label}</button>`).join('')}
             </div>
+            ${hasScenarios ? '<button type="button" class="shipping-secondary-control shipping-open-simulator" data-open-simulator>이 해협 봉쇄 시뮬레이션 →</button>' : ''}
             ${tabs.map(([key]) => `<div id="shipping-detail-pane-${key}" role="tabpanel" aria-labelledby="shipping-detail-tab-${key}"${key === activeTab ? '' : ' hidden'}></div>`).join('')}`)}
         </div>
         <details id="shipping-choke-appendix" style="margin-top:14px">
@@ -2012,27 +2025,9 @@
             ${renderTransitAssessment(point.officialCargo?.transit_assessment)}
             ${bypassThreatensPoint(point) ? '<p class="shipping-note">후티 위협·우회로 사건 기록은 ‘자료·방법 자세히’에서 출처와 검토일을 확인하세요.</p>' : ''}`;
         }
-        if (key === 'simulator') {
-          // Check again after the shared fetch: closing/changing the detail
-          // while the grid loads must not create charts on detached nodes.
-          // The Cape loop table is screen data; only the simulator below waits on the grid.
-          pane.innerHTML = `${renderCapeLoopPanel(data, point.id)}${renderCascadePanel(data, point.id)}<div data-shipping-simulator-mount><p class="shipping-note">시나리오 데이터를 불러오는 중…<span class="inline-spinner" aria-hidden="true"></span></p></div>`;
-          bindCascadeChart(pane, data, point.id);
-          const simulatorMount = pane.querySelector('[data-shipping-simulator-mount]');
-          try {
-            await loadScenarioGrid(data);
-            if (openId !== point.id || !detail.contains(pane) || !pane.isConnected) return;
-            if (activeTab !== key) { mounted.delete(key); return; }
-            await renderScenarioSimulatorInto(data, simulatorMount, point.id);
-          } catch (error) {
-            if (detail.contains(pane)) {
-              mounted.delete(key);
-              simulatorMount.innerHTML = '<p class="shipping-note">시나리오 데이터를 불러오지 못했습니다. 탭을 다시 선택해 재시도하세요.</p>';
-            }
-          }
-        }
       };
       detail.querySelectorAll('[data-choke-detail-tab]').forEach(button => button.addEventListener('click', () => showTab(button.dataset.chokeDetailTab)));
+      detail.querySelector('[data-open-simulator]')?.addEventListener('click', () => openSimulatorFor(point.id));
       let appendixMounted = false;
       detail.querySelector('#shipping-choke-appendix').addEventListener('toggle', event => {
         if (!event.target.open || appendixMounted || openId !== point.id) return;
@@ -2316,13 +2311,87 @@
     update();
   };
 
-  const renderScenarios = (data, root) => {
-    root.innerHTML = pageShell(
-      'shipping_scenarios',
-      '<div id="shipping-standalone-simulator"></div>',
-      data
-    );
-    renderScenarioSimulatorInto(data, root.querySelector('#shipping-standalone-simulator'));
+  // Set by a chokepoint detail's "봉쇄 시뮬레이션" link: the top-level router
+  // drops path segments, so the strait rides over in this instead.
+  let pendingSimulatorChokepoint = null;
+
+  const openSimulatorFor = chokepointId => {
+    pendingSimulatorChokepoint = chokepointId;
+    document.querySelector('.dropdown a[data-target="shipping_simulator"]')?.click();
+  };
+
+  // Causal order: what the closure absorbs, what it does to a liner service,
+  // and where the missing ships are pulled from.
+  const SIMULATOR_STEPS = [
+    ['absorb', '① 선복 흡수·백로그'],
+    ['service', '② 정기 서비스 (TEU)'],
+    ['cascade', '③ 캐스케이딩·역내 아시아']
+  ];
+
+  const renderSimulator = (data, root) => {
+    const withScenarios = new Set(data.ui.baseScenarios.map(item => item.chokepoint_id).filter(Boolean));
+    const points = data.ui.chokepoints.filter(point => withScenarios.has(point.id));
+    const segs = window.location.pathname.split('/').slice(2).filter(Boolean);
+    let chokepointId = [pendingSimulatorChokepoint, segs[0]].find(id => points.some(point => point.id === id)) || points[0]?.id;
+    pendingSimulatorChokepoint = null;
+    let step = SIMULATOR_STEPS.some(([key]) => key === segs[1]) ? segs[1] : 'absorb';
+
+    root.innerHTML = pageShell('shipping_simulator', `
+      <p class="shipping-panel-kicker shipping-sim-caption">해협</p>
+      <div class="shipping-observed-window-controls shipping-sim-row" role="group" aria-label="해협 선택">
+        ${points.map(point => `<button type="button" data-sim-chokepoint="${escapeHtml(point.id)}">${escapeHtml(point.name_ko || point.id)}</button>`).join('')}
+      </div>
+      <p class="shipping-panel-kicker shipping-sim-caption">봉쇄가 번지는 순서</p>
+      <div class="shipping-observed-type-controls shipping-sim-row" role="tablist" aria-label="시뮬레이션 단계">
+        ${SIMULATOR_STEPS.map(([key, label]) => `<button type="button" role="tab" data-sim-step="${key}">${escapeHtml(label)}</button>`).join('')}
+      </div>
+      <div class="shipping-sim-pane" data-sim-pane></div>`, data);
+
+    const pane = root.querySelector('[data-sim-pane]');
+    if (!points.length) {
+      pane.innerHTML = '<p class="shipping-empty">시나리오가 연결된 해협이 없습니다.</p>';
+      return;
+    }
+    const available = key => key === 'absorb'
+      || (key === 'service' ? capeLoopRows(data, chokepointId).length > 0 : cascadeApplies(data, chokepointId));
+
+    const draw = () => {
+      if (!available(step)) step = 'absorb';
+      root.querySelectorAll('[data-sim-chokepoint]').forEach(button =>
+        button.setAttribute('aria-pressed', String(button.dataset.simChokepoint === chokepointId)));
+      root.querySelectorAll('[data-sim-step]').forEach(button => {
+        const ok = available(button.dataset.simStep);
+        button.disabled = !ok;
+        button.title = ok ? '' : '이 해협에는 이 단계의 자료가 없습니다';
+        button.setAttribute('aria-selected', String(button.dataset.simStep === step));
+      });
+      const owned = activeCharts.filter(chart => chart.canvas && pane.contains(chart.canvas));
+      owned.forEach(chart => { try { chart.destroy(); } catch (_) { /* already gone */ } });
+      activeCharts = activeCharts.filter(chart => !owned.includes(chart));
+      if (step === 'absorb') {
+        // A fresh child per draw: a grid that resolves after the reader has
+        // moved on writes into a detached node, not the new step.
+        pane.innerHTML = '<div></div>';
+        renderScenarioSimulatorInto(data, pane.firstElementChild, chokepointId);
+      } else if (step === 'service') {
+        pane.innerHTML = renderCapeLoopPanel(data, chokepointId);
+      } else {
+        pane.innerHTML = renderCascadePanel(data, chokepointId);
+        bindCascadeChart(pane, data, chokepointId);
+      }
+      shipSyncUrl('shipping_simulator', [chokepointId, step], { replace: true });
+    };
+
+    root.querySelectorAll('[data-sim-chokepoint]').forEach(button => button.addEventListener('click', () => {
+      chokepointId = button.dataset.simChokepoint;
+      draw();
+    }));
+    root.querySelectorAll('[data-sim-step]').forEach(button => button.addEventListener('click', () => {
+      if (button.disabled) return;
+      step = button.dataset.simStep;
+      draw();
+    }));
+    draw();
   };
 
   const renderEnvironmentInto = (data, mount) => {
@@ -2437,8 +2506,8 @@
     draw();
   };
 
-  const renderEnvironment = (data, root) => {
-    root.innerHTML = pageShell('shipping_environment', '<div id="shipping-environment-standalone"></div>', data);
+  const renderNetZero = (data, root) => {
+    root.innerHTML = pageShell('shipping_netzero', '<div id="shipping-environment-standalone"></div>', data);
     renderEnvironmentInto(data, root.querySelector('#shipping-environment-standalone'));
   };
 
@@ -2482,8 +2551,8 @@
     shipping_fleet: renderFleet,
     shipping_routes: renderRoutes,
     shipping_chokepoints: renderChokepoints,
-    shipping_scenarios: renderScenarios,
-    shipping_environment: renderEnvironment,
+    shipping_simulator: renderSimulator,
+    shipping_netzero: renderNetZero,
     shipping_carbon: renderCarbon,
     shipping_fueleu: renderFuelEU,
     shipping_arctic: renderArctic

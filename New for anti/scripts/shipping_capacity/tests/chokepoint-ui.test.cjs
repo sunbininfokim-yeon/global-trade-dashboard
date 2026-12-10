@@ -11,7 +11,8 @@ const source = fs.readFileSync(path.join(assetRoot, 'shipping.js'), 'utf8');
 const snapshot = JSON.parse(fs.readFileSync(path.join(assetRoot, 'public/data/shipping_capacity_v1.json'), 'utf8'));
 let fetches = 0;
 const context = vm.createContext({
-  window: {},
+  // Views read the path segment for deep links (shipSyncUrl); a bare list URL.
+  window: { location: { pathname: '/shipping_chokepoints', search: '', hash: '' }, history: { replaceState() {}, pushState() {} } },
   document: { querySelector: () => null, addEventListener() {} },
   console,
   fetch() { fetches++; throw new Error('Unit render must not fetch a scenario grid or external data'); }
@@ -203,12 +204,31 @@ test('UI does not mutate the engine snapshot or send it to an AI service', () =>
   assert.equal(fetches, 0);
 });
 
-test('detail uses four separate panes and keeps research behind a native disclosure', () => {
-  assert.match(source, /\['official', '공식 물량'\].*\['ais', 'AIS 통항'\].*\['conditions', '통항 여건'\].*\['simulator', '시뮬레이션'\]/);
+test('detail keeps observation panes; the simulator is its own screen', () => {
+  assert.match(source, /const tabs = \[\['official', '공식 물량'\], \['ais', 'AIS 통항'\], \['conditions', '통항 여건'\]\];/);
   assert.match(source, /<details id="shipping-choke-appendix"/);
-  assert.match(source, /await loadScenarioGrid\(data\)/);
-  assert.match(source, /if \(activeTab !== key\)/);
-  assert.match(source, /!pane\.isConnected/);
+  // A link replaces the old simulator tab, and old /<id>/simulator URLs redirect.
+  assert.match(source, /data-open-simulator/);
+  assert.match(source, /initialTab === 'simulator' && hasScenarios/);
+  assert.match(source, /shipping_simulator: renderSimulator/);
+});
+
+test('simulator screen walks absorb -> service -> cascade and redraws into a fresh node', () => {
+  assert.match(source, /\['absorb', '① 선복 흡수·백로그'\],\s*\['service', '② 정기 서비스 \(TEU\)'\],\s*\['cascade', '③ 캐스케이딩·역내 아시아'\]/);
+  // A grid that resolves after the reader switched steps must not overwrite it.
+  assert.match(source, /pane\.innerHTML = '<div><\/div>';\s*renderScenarioSimulatorInto\(data, pane\.firstElementChild, chokepointId\)/);
+});
+
+test('shipping views are grouped into four questions with sub-tabs', () => {
+  const groups = source.match(/const VIEW_GROUPS = \[([\s\S]*?)\n  \];/)[1];
+  assert.deepEqual(
+    [...groups.matchAll(/label: '([^']+)'/g)].map(match => match[1]),
+    ['선대·항로', '초크포인트 모니터', '봉쇄 시뮬레이터', '탈탄소 규제 비용'],
+  );
+  for (const target of ['shipping_fleet', 'shipping_routes', 'shipping_arctic', 'shipping_chokepoints',
+    'shipping_simulator', 'shipping_carbon', 'shipping_fueleu', 'shipping_netzero']) {
+    assert.match(groups, new RegExp(`'${target}'`));
+  }
 });
 
 test('simulator inputs match the selected preset rather than using Hormuz 80% everywhere', () => {
