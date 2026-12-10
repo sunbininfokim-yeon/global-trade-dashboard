@@ -1,207 +1,341 @@
 {
  "notes": [
-  "Candidate feeds for scripts/commodity_reports, checked by tools/ops/feed_probe.py on an Actions runner. Guesses until a run says otherwise; a URL listed here is not an endorsement."
+  "Candidate feeds for scripts/commodity_reports, checked by tools/ops/feed_probe.py on an Actions runner. Guesses until a run says otherwise; a URL listed here is not an endorsement.",
+  "2026-12-10: replaced with the steel desk's candidates (associations, trade-remedy portals, Federal Register query, production smoke). Earlier lists are in git history."
  ],
  "targets": [
   {
-   "group": "sanctions",
-   "id": "ofac_recent_actions",
-   "url": "https://ofac.treasury.gov/recent-actions",
-   "variants": true,
+   "group": "steel_assoc",
+   "id": "eurofer_home",
+   "url": "https://www.eurofer.eu/",
+   "list_feeds": true,
+   "link_re": "(?:news|press|media|publication|statistic|report)[a-z0-9/_-]*",
    "link_text": true,
-   "link_re": "ofac\\.treasury\\.gov/recent-actions/\\d{8}",
-   "samples": 8
+   "samples": 6,
+   "variants": true
   },
   {
-   "group": "sanctions",
-   "id": "ofac_rss_guess",
-   "url": "https://ofac.treasury.gov/recent-actions/rss.xml",
-   "variants": true,
+   "group": "steel_assoc",
+   "id": "eurofer_feed_guess",
+   "url": "https://www.eurofer.eu/feed/",
    "show_body": 300
   },
   {
-   "group": "sanctions",
-   "id": "fr_bis",
-   "url": "https://www.federalregister.gov/api/v1/documents.json?per_page=5&order=newest&conditions[agencies][]=industry-and-security-bureau",
-   "show_body": 1200
-  },
-  {
-   "group": "sanctions",
-   "id": "fr_ofac",
-   "url": "https://www.federalregister.gov/api/v1/documents.json?per_page=5&order=newest&conditions[agencies][]=foreign-assets-control-office",
-   "show_body": 1200
-  },
-  {
-   "group": "sanctions",
-   "id": "bis_news",
-   "url": "https://www.bis.gov/news-updates",
-   "variants": true,
+   "group": "steel_assoc",
+   "id": "aisi_home",
+   "url": "https://www.steel.org/",
+   "list_feeds": true,
+   "link_re": "(?:news|press|media|publication|statistic|report)[a-z0-9/_-]*",
    "link_text": true,
-   "link_re": "bis\\.gov/(?:press-release|news-updates)/[a-z0-9-]+",
-   "samples": 8
+   "samples": 6,
+   "variants": true
   },
   {
-   "group": "sanctions",
-   "id": "eu_sanctions_news",
-   "url": "https://finance.ec.europa.eu/eu-and-world/sanctions-restrictive-measures_en",
-   "variants": true,
-   "link_text": true,
-   "link_re": "europa\\.eu/[^\\\"' ]*sanction[^\\\"' ]*",
-   "samples": 8
-  },
-  {
-   "group": "sanctions",
-   "id": "meti_export_control_en",
-   "url": "https://www.meti.go.jp/policy/anpo/englishpage.html",
-   "variants": true,
-   "link_text": true,
-   "link_re": "meti\\.go\\.jp/[^\\\"' ]+",
-   "samples": 10
-  },
-  {
-   "group": "prod",
-   "id": "reports_pager_oil_usa_p1",
-   "url": "https://global-trade-dashboard.sunbin-info-kim.workers.dev/api/commodity-reports?commodity=oil&country=USA&limit=2&offset=0",
-   "show_body": 500
-  },
-  {
-   "group": "prod",
-   "id": "reports_pager_oil_usa_p2",
-   "url": "https://global-trade-dashboard.sunbin-info-kim.workers.dev/api/commodity-reports?commodity=oil&country=USA&limit=2&offset=2",
-   "show_body": 500
-  },
-  {
-   "group": "prod",
-   "id": "reports_pager_corn_world",
-   "url": "https://global-trade-dashboard.sunbin-info-kim.workers.dev/api/commodity-reports?commodity=corn&limit=100",
+   "group": "steel_assoc",
+   "id": "aisi_feed_guess",
+   "url": "https://www.steel.org/feed/",
    "show_body": 300
   },
   {
-   "group": "prod",
-   "id": "reports_pager_index_html",
+   "group": "steel_assoc",
+   "id": "kosa_home",
+   "url": "https://www.kosa.or.kr/",
+   "list_feeds": true,
+   "link_re": "(?:news|press|media|publication|statistic|report)[a-z0-9/_-]*",
+   "link_text": true,
+   "samples": 6,
+   "variants": true
+  },
+  {
+   "group": "steel_assoc",
+   "id": "jisf_en",
+   "url": "https://www.jisf.or.jp/en/",
+   "list_feeds": true,
+   "link_re": "(?:news|press|media|publication|statistic|report)[a-z0-9/_-]*",
+   "link_text": true,
+   "samples": 6,
+   "variants": true
+  },
+  {
+   "group": "steel_assoc",
+   "id": "seaisi_home",
+   "url": "https://www.seaisi.org/",
+   "list_feeds": true,
+   "link_re": "(?:news|press|media|publication|statistic|report)[a-z0-9/_-]*",
+   "link_text": true,
+   "samples": 6,
+   "variants": true
+  },
+  {
+   "group": "steel_assoc",
+   "id": "cisa_home",
+   "url": "http://www.chinaisa.org.cn/",
+   "list_feeds": true,
+   "link_re": "(?:news|press|media|publication|statistic|report)[a-z0-9/_-]*",
+   "link_text": true,
+   "samples": 6,
+   "variants": true
+  },
+  {
+   "group": "steel_assoc",
+   "id": "worldstainless_home",
+   "url": "https://www.worldstainless.org/",
+   "list_feeds": true,
+   "link_re": "(?:news|press|media|publication|statistic|report)[a-z0-9/_-]*",
+   "link_text": true,
+   "samples": 6,
+   "variants": true
+  },
+  {
+   "group": "steel_assoc",
+   "id": "worldstainless_feed_guess",
+   "url": "https://www.worldstainless.org/feed/",
+   "show_body": 300
+  },
+  {
+   "group": "steel_assoc",
+   "id": "bir_home",
+   "url": "https://www.bir.org/",
+   "list_feeds": true,
+   "link_re": "(?:news|press|media|publication|statistic|report)[a-z0-9/_-]*",
+   "link_text": true,
+   "samples": 6,
+   "variants": true
+  },
+  {
+   "group": "steel_assoc",
+   "id": "acobrasil_home",
+   "url": "https://acobrasil.org.br/",
+   "list_feeds": true,
+   "link_re": "(?:news|press|media|publication|statistic|report)[a-z0-9/_-]*",
+   "link_text": true,
+   "samples": 6,
+   "variants": true
+  },
+  {
+   "group": "steel_assoc",
+   "id": "india_steel_ministry",
+   "url": "https://steel.gov.in/",
+   "list_feeds": true,
+   "link_re": "(?:news|press|media|publication|statistic|report)[a-z0-9/_-]*",
+   "link_text": true,
+   "samples": 6,
+   "variants": true
+  },
+  {
+   "group": "steel_assoc",
+   "id": "oecd_steel",
+   "url": "https://www.oecd.org/en/topics/steel.html",
+   "list_feeds": true,
+   "link_re": "(?:news|press|media|publication|statistic|report)[a-z0-9/_-]*",
+   "link_text": true,
+   "samples": 6,
+   "variants": true
+  },
+  {
+   "group": "steel_assoc",
+   "id": "worldsteel_feed",
+   "url": "https://worldsteel.org/feed/",
+   "show_body": 300
+  },
+  {
+   "group": "steel_remedy_portals",
+   "id": "us_ita_adcvd",
+   "url": "https://www.trade.gov/us-antidumping-and-countervailing-duties",
+   "variants": true,
+   "link_text": true,
+   "link_re": "(?:steel|acier|acero|aço|철강|反倾销)",
+   "samples": 4
+  },
+  {
+   "group": "steel_remedy_portals",
+   "id": "us_cbp_232",
+   "url": "https://www.cbp.gov/trade/programs-administration/entry-summary/232-tariffs-aluminum-and-steel",
+   "variants": true,
+   "link_text": true,
+   "link_re": "(?:steel|acier|acero|aço|철강|反倾销)",
+   "samples": 4
+  },
+  {
+   "group": "steel_remedy_portals",
+   "id": "us_usitc_remedy",
+   "url": "https://www.usitc.gov/trade_remedy",
+   "variants": true,
+   "link_text": true,
+   "link_re": "(?:steel|acier|acero|aço|철강|反倾销)",
+   "samples": 4
+  },
+  {
+   "group": "steel_remedy_portals",
+   "id": "eu_trade_defence",
+   "url": "https://policy.trade.ec.europa.eu/enforcement-and-protection/trade-defence_en",
+   "variants": true,
+   "link_text": true,
+   "link_re": "(?:steel|acier|acero|aço|철강|反倾销)",
+   "samples": 4
+  },
+  {
+   "group": "steel_remedy_portals",
+   "id": "eu_steel_safeguard",
+   "url": "https://policy.trade.ec.europa.eu/enforcement-and-protection/trade-defence/safeguards_en",
+   "variants": true,
+   "link_text": true,
+   "link_re": "(?:steel|acier|acero|aço|철강|反倾销)",
+   "samples": 4
+  },
+  {
+   "group": "steel_remedy_portals",
+   "id": "eu_cbam",
+   "url": "https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism_en",
+   "variants": true,
+   "link_text": true,
+   "link_re": "(?:steel|acier|acero|aço|철강|反倾销)",
+   "samples": 4
+  },
+  {
+   "group": "steel_remedy_portals",
+   "id": "kr_ktc",
+   "url": "https://www.ktc.go.kr/",
+   "variants": true,
+   "link_text": true,
+   "link_re": "(?:steel|acier|acero|aço|철강|反倾销)",
+   "samples": 4
+  },
+  {
+   "group": "steel_remedy_portals",
+   "id": "ca_cbsa_sima",
+   "url": "https://www.cbsa-asfc.gc.ca/sima-lmsi/menu-eng.html",
+   "variants": true,
+   "link_text": true,
+   "link_re": "(?:steel|acier|acero|aço|철강|反倾销)",
+   "samples": 4
+  },
+  {
+   "group": "steel_remedy_portals",
+   "id": "in_dgtr",
+   "url": "https://www.dgtr.gov.in/",
+   "variants": true,
+   "link_text": true,
+   "link_re": "(?:steel|acier|acero|aço|철강|反倾销)",
+   "samples": 4
+  },
+  {
+   "group": "steel_remedy_portals",
+   "id": "au_adc",
+   "url": "https://www.industry.gov.au/anti-dumping-commission",
+   "variants": true,
+   "link_text": true,
+   "link_re": "(?:steel|acier|acero|aço|철강|反倾销)",
+   "samples": 4
+  },
+  {
+   "group": "steel_remedy_portals",
+   "id": "uk_tra",
+   "url": "https://www.gov.uk/government/organisations/trade-remedies-authority",
+   "variants": true,
+   "link_text": true,
+   "link_re": "(?:steel|acier|acero|aço|철강|反倾销)",
+   "samples": 4
+  },
+  {
+   "group": "steel_remedy_portals",
+   "id": "mx_upci",
+   "url": "https://www.gob.mx/se/acciones-y-programas/unidad-de-practicas-comerciales-internacionales-upci",
+   "variants": true,
+   "link_text": true,
+   "link_re": "(?:steel|acier|acero|aço|철강|反倾销)",
+   "samples": 4
+  },
+  {
+   "group": "steel_remedy_portals",
+   "id": "br_decom",
+   "url": "https://www.gov.br/mdic/pt-br/assuntos/comercio-exterior/defesa-comercial",
+   "variants": true,
+   "link_text": true,
+   "link_re": "(?:steel|acier|acero|aço|철강|反倾销)",
+   "samples": 4
+  },
+  {
+   "group": "steel_remedy_portals",
+   "id": "tr_trade_remedies",
+   "url": "https://www.trade.gov.tr/trade-remedies",
+   "variants": true,
+   "link_text": true,
+   "link_re": "(?:steel|acier|acero|aço|철강|反倾销)",
+   "samples": 4
+  },
+  {
+   "group": "steel_remedy_portals",
+   "id": "vn_trav",
+   "url": "https://trav.gov.vn/",
+   "variants": true,
+   "link_text": true,
+   "link_re": "(?:steel|acier|acero|aço|철강|反倾销)",
+   "samples": 4
+  },
+  {
+   "group": "steel_remedy_portals",
+   "id": "wto_adp",
+   "url": "https://www.wto.org/english/tratop_e/adp_e/adp_e.htm",
+   "variants": true,
+   "link_text": true,
+   "link_re": "(?:steel|acier|acero|aço|철강|反倾销)",
+   "samples": 4
+  },
+  {
+   "group": "steel_fr",
+   "id": "fr_ita_steel_notices",
+   "url": "https://www.federalregister.gov/api/v1/documents.json?per_page=20&order=newest&conditions[agencies][]=international-trade-administration&conditions[type][]=NOTICE&conditions[term]=steel&fields[]=document_number&fields[]=publication_date&fields[]=title&fields[]=html_url",
+   "show_body": 4000
+  },
+  {
+   "group": "steel_fr",
+   "id": "fr_ita_stainless_notices",
+   "url": "https://www.federalregister.gov/api/v1/documents.json?per_page=20&order=newest&conditions[agencies][]=international-trade-administration&conditions[type][]=NOTICE&conditions[term]=stainless&fields[]=document_number&fields[]=publication_date&fields[]=title&fields[]=html_url",
+   "show_body": 1500
+  },
+  {
+   "group": "prod_steel",
+   "id": "prod_steel_js",
+   "url": "https://global-trade-dashboard.sunbin-info-kim.workers.dev/steel.js?v=1",
+   "show_body": 200
+  },
+  {
+   "group": "prod_steel",
+   "id": "prod_futures_hrc",
+   "url": "https://global-trade-dashboard.sunbin-info-kim.workers.dev/api/futures?commodity=steel_hrc",
+   "show_body": 600
+  },
+  {
+   "group": "prod_steel",
+   "id": "prod_futures_crc",
+   "url": "https://global-trade-dashboard.sunbin-info-kim.workers.dev/api/futures?commodity=steel_crc",
+   "show_body": 400
+  },
+  {
+   "group": "prod_steel",
+   "id": "prod_comtrade_crc",
+   "url": "https://global-trade-dashboard.sunbin-info-kim.workers.dev/api/comtrade?hs=7209",
+   "show_body": 400
+  },
+  {
+   "group": "prod_steel",
+   "id": "prod_comtrade_hrc",
+   "url": "https://global-trade-dashboard.sunbin-info-kim.workers.dev/api/comtrade?hs=720810,720825,720826,720827,720836,720837,720838,720839",
+   "show_body": 400
+  },
+  {
+   "group": "prod_steel",
+   "id": "prod_reports_steel",
+   "url": "https://global-trade-dashboard.sunbin-info-kim.workers.dev/api/commodity-reports?commodity=steel&limit=5",
+   "show_body": 1500
+  },
+  {
+   "group": "prod_steel",
+   "id": "prod_index_menu",
    "url": "https://global-trade-dashboard.sunbin-info-kim.workers.dev/",
-   "show_body": 0,
-   "link_re": "trade\\.js\\?v=[a-z0-9-]+",
-   "samples": 3
-  },
-  {
-   "group": "opec",
-   "id": "opec_home_links",
-   "url": "https://www.opec.org/",
-   "link_re": "opec\\.org/[a-zA-Z0-9/_.-]{6,}",
-   "samples": 60
-  },
-  {
-   "group": "opec",
-   "id": "opec_pdf_1",
-   "url": "https://www.opec.org/assets/assetdb/momr-september-2026.pdf",
-   "show_body": 200
-  },
-  {
-   "group": "opec",
-   "id": "opec_pdf_2",
-   "url": "https://www.opec.org/opec_web/static_files_project/media/downloads/publications/MOMR%20September%202026.pdf",
-   "show_body": 200
-  },
-  {
-   "group": "opec",
-   "id": "opec_pdf_3",
-   "url": "https://momr.opec.org/pdf-download/",
-   "show_body": 200
-  },
-  {
-   "group": "wp",
-   "id": "icsg_types",
-   "url": "https://icsg.org/wp-json/wp/v2/types",
-   "show_body": 1500
-  },
-  {
-   "group": "wp",
-   "id": "ilzsg_types",
-   "url": "https://www.ilzsg.org/wp-json/wp/v2/types",
-   "show_body": 1500
-  },
-  {
-   "group": "wp",
-   "id": "insg_types",
-   "url": "https://insg.org/index.php/wp-json/wp/v2/types",
-   "show_body": 1500
-  },
-  {
-   "group": "wp",
-   "id": "cobalt_types",
-   "url": "https://www.cobaltinstitute.org/wp-json/wp/v2/types",
-   "show_body": 1500
-  },
-  {
-   "group": "wp",
-   "id": "ico_types",
-   "url": "https://ico.org/wp-json/wp/v2/types",
-   "show_body": 1500
-  },
-  {
-   "group": "wp",
-   "id": "ita_types",
-   "url": "https://www.internationaltin.org/wp-json/wp/v2/types",
-   "show_body": 1500
-  },
-  {
-   "group": "wp",
-   "id": "icsg_press_pdf",
-   "url": "https://icsg.org/press-releases/",
-   "link_re": "(\\.pdf|/\\d{4}/\\d{2}/|press-release)",
+   "link_re": "data-target=\\\"steel[a-z_]*\\\"|steel\\.js\\?v=\\d+",
    "samples": 12
-  },
-  {
-   "group": "wp",
-   "id": "ilzsg_press",
-   "url": "https://www.ilzsg.org/press-releases/",
-   "link_re": "(\\.pdf|/\\d{4}/\\d{2}/|press)",
-   "samples": 12
-  },
-  {
-   "group": "wp",
-   "id": "insg_press",
-   "url": "https://insg.org/index.php/press-releases/",
-   "link_re": "(\\.pdf|/\\d{4}/\\d{2}/|press)",
-   "samples": 12
-  },
-  {
-   "group": "wp",
-   "id": "cobalt_news",
-   "url": "https://www.cobaltinstitute.org/news/",
-   "link_re": "cobaltinstitute\\.org/(news|press)[^\\\"' ]*",
-   "samples": 12
-  },
-  {
-   "group": "more",
-   "id": "esdm_press",
-   "url": "https://www.esdm.go.id/id/media-center/siaran-pers",
-   "link_re": "/id/media-center/(siaran-pers|arsip-berita)/[a-z0-9-]{12,}",
-   "samples": 8,
-   "list_feeds": true
-  },
-  {
-   "group": "more",
-   "id": "jodi_news",
-   "url": "https://www.jodidata.org/news-events/jodi-news.aspx",
-   "link_re": "jodidata\\.org/news[^\\\"' ]*",
-   "samples": 10
-  },
-  {
-   "group": "more",
-   "id": "bcr_links",
-   "url": "https://www.bcr.com.ar/es/mercados/investigacion-y-desarrollo/informativo-semanal",
-   "link_re": "/es/mercados/[a-z0-9/-]+/[a-z0-9-]{8,}",
-   "samples": 10,
-   "list_feeds": true
-  },
-  {
-   "group": "more",
-   "id": "irsg_news2",
-   "url": "https://www.rubberstudy.org/news",
-   "link_re": "rubberstudy\\.org/(news|press|nw|article)/[^\\\"' ]+",
-   "samples": 15
   }
  ]
 }
