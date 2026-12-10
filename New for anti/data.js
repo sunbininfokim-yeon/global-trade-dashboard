@@ -55,6 +55,18 @@
             id: "manganese", name_ko: "망간광·정광", exactAliasesOnly: true,
             aliases: ["manganese", "manganese ore", "manganese ores and concentrates", "망간광", "망간광·정광", "망간 정광", "2602", "260200"]
         },
+        // Steel products (2026-12-10). Exact aliases only: a bare "steel" in
+        // free text must not decide which product line a row belongs to.
+        "steel": { id: "steel", name_ko: "철강 (HS 72류 전체)", exactAliasesOnly: true, aliases: ["steel", "철강", "iron and steel", "72"] },
+        "steel_hrc": { id: "steel_hrc", name_ko: "열연강판 (코일)", exactAliasesOnly: true, aliases: ["hot-rolled coil", "hot rolled coil", "hrc", "열연", "열연강판", "열연코일"] },
+        "steel_crc": { id: "steel_crc", name_ko: "냉연강판", exactAliasesOnly: true, aliases: ["cold-rolled", "cold rolled coil", "crc", "냉연", "냉연강판", "7209"] },
+        "steel_coated": { id: "steel_coated", name_ko: "도금·컬러강판", exactAliasesOnly: true, aliases: ["coated steel", "galvanized steel", "도금강판", "아연도금강판", "컬러강판", "7210"] },
+        "steel_plate": { id: "steel_plate", name_ko: "후판", exactAliasesOnly: true, aliases: ["heavy plate", "steel plate", "후판"] },
+        "steel_long": { id: "steel_long", name_ko: "철근·선재·봉강", exactAliasesOnly: true, aliases: ["rebar", "wire rod", "철근", "선재", "봉강"] },
+        "steel_pipe": { id: "steel_pipe", name_ko: "강관", exactAliasesOnly: true, aliases: ["steel pipe", "steel tube", "강관"] },
+        "steel_stainless": { id: "steel_stainless", name_ko: "스테인리스 판재", exactAliasesOnly: true, aliases: ["stainless", "stainless steel", "스테인리스"] },
+        "steel_semi": { id: "steel_semi", name_ko: "반제품 (슬래브·빌릿)", exactAliasesOnly: true, aliases: ["slab", "billet", "semi-finished steel", "슬래브", "빌릿", "7207"] },
+        "steel_scrap": { id: "steel_scrap", name_ko: "철스크랩 (고철)", exactAliasesOnly: true, aliases: ["steel scrap", "ferrous scrap", "고철", "철스크랩", "7204"] },
         "gold": {
             id: "gold",
             name_ko: "금",
@@ -660,6 +672,32 @@
             colorScheme: { source: [161, 98, 7], target: [202, 138, 4] } },
         chromium: { hsCode: "2610,720241,720249", colorScheme: { source: [120, 113, 108], target: [168, 162, 158] } },
 
+        // Steel products (2026-12-10). Every line is steel by weight, so the
+        // steel screens may add tonnes across one product's HS lines (the
+        // unit-value card does); different products are never added together.
+        //  steel        HS 72 chapter as published -- iron and steel overall,
+        //               incl. pig iron, ferro-alloys and scrap. Not a sum of the
+        //               product rows below.
+        //  steel_hrc    7208 in coils only (720810, 720825-720839). Cut-length
+        //               plate is steel_plate; thin cut sheet (720840/53/54/90)
+        //               is left out rather than counted twice.
+        //  steel_plate  720851 (>10mm) + 720852 (4.75-10mm), not in coils.
+        //  steel_long   7213 wire rod + 7214 bars and rods (rebar = 721420).
+        //  steel_pipe   7304 seamless, 7305 large welded (>406.4mm), 7306 other.
+        //  steel_stainless  7219 + 7220 flat-rolled stainless (the traded bulk);
+        //               stainless semis and long products are left out.
+        steel: { hsCode: "72", colorScheme: { source: [148, 163, 184], target: [203, 213, 225] } },
+        steel_hrc: { hsCode: "720810,720825,720826,720827,720836,720837,720838,720839",
+            colorScheme: { source: [234, 88, 12], target: [251, 146, 60] } },
+        steel_crc: { hsCode: "7209", colorScheme: { source: [14, 165, 233], target: [125, 211, 252] } },
+        steel_coated: { hsCode: "7210", colorScheme: { source: [20, 184, 166], target: [94, 234, 212] } },
+        steel_plate: { hsCode: "720851,720852", colorScheme: { source: [99, 102, 241], target: [165, 180, 252] } },
+        steel_long: { hsCode: "7213,7214", colorScheme: { source: [168, 85, 247], target: [216, 180, 254] } },
+        steel_pipe: { hsCode: "7304,7305,7306", colorScheme: { source: [234, 179, 8], target: [253, 224, 71] } },
+        steel_stainless: { hsCode: "7219,7220", colorScheme: { source: [226, 232, 240], target: [148, 163, 184] } },
+        steel_semi: { hsCode: "7207", colorScheme: { source: [239, 68, 68], target: [252, 165, 165] } },
+        steel_scrap: { hsCode: "7204", colorScheme: { source: [132, 204, 22], target: [190, 242, 100] } },
+
         // Remaining industrial metals, and the platinum group as a precious
         // metal distinct from gold and silver.
         // 8001 (unwrought tin metal) misses the ore/concentrate stage (2609)
@@ -1264,6 +1302,68 @@
             topExporter: "남아프리카공화국",
             arcs: [],  // Lazy loaded from UN Comtrade API
             news: defaultNews("chromium")
+        },
+        // Steel products (2026-12-10). No invented totals, exporters or news:
+        // the panel fills from Comtrade, steel.js and the report pipeline.
+        steel: {
+            title: "철강: 종합 (HS 72류)",
+            desc: "철강 전체 수출입 · 수요·시황 보고서와 통상규제 소식",
+            hsNote: "HS 72류 전체(선철·합금철·고철 포함) · 아래 제품별 합계가 아님 · 신고·미러 자료 조회 범위 · 단가는 신고 금액÷순중량",
+            totalVolume: "—", topExporter: "—", observedOnly: true, arcs: [], news: {}
+        },
+        steel_hrc: {
+            title: "철강: 열연강판 (코일)",
+            desc: "열연코일 수출입 · 단가·조달 검색·통상규제",
+            hsNote: "HS 720810·720825~720839 코일만 · 절단 후판은 후판 메뉴 · 신고·미러 자료 조회 범위 · 단가는 신고 금액÷순중량",
+            totalVolume: "—", topExporter: "—", observedOnly: true, arcs: [], news: {}
+        },
+        steel_crc: {
+            title: "철강: 냉연강판",
+            desc: "냉연강판 수출입 · 단가·조달 검색·통상규제",
+            hsNote: "HS 7209 비합금 냉연(폭 600mm 이상) · 신고·미러 자료 조회 범위 · 단가는 신고 금액÷순중량",
+            totalVolume: "—", topExporter: "—", observedOnly: true, arcs: [], news: {}
+        },
+        steel_coated: {
+            title: "철강: 도금·컬러강판",
+            desc: "아연도금·석도·컬러강판 수출입",
+            hsNote: "HS 7210 도금·피복 강판(폭 600mm 이상) · 신고·미러 자료 조회 범위 · 단가는 신고 금액÷순중량",
+            totalVolume: "—", topExporter: "—", observedOnly: true, arcs: [], news: {}
+        },
+        steel_plate: {
+            title: "철강: 후판",
+            desc: "조선·건설용 후판 수출입",
+            hsNote: "HS 720851(10mm 초과)·720852(4.75~10mm) 비코일 · 신고·미러 자료 조회 범위 · 단가는 신고 금액÷순중량",
+            totalVolume: "—", topExporter: "—", observedOnly: true, arcs: [], news: {}
+        },
+        steel_long: {
+            title: "철강: 철근·선재·봉강",
+            desc: "철근(721420)·선재·봉강 수출입",
+            hsNote: "HS 7213 선재 + 7214 봉강(철근 포함) · 신고·미러 자료 조회 범위 · 단가는 신고 금액÷순중량",
+            totalVolume: "—", topExporter: "—", observedOnly: true, arcs: [], news: {}
+        },
+        steel_pipe: {
+            title: "철강: 강관",
+            desc: "유정관·송유관·구조관 수출입",
+            hsNote: "HS 7304 무계목 + 7305 대구경 용접 + 7306 기타 강관 · 신고·미러 자료 조회 범위 · 단가는 신고 금액÷순중량",
+            totalVolume: "—", topExporter: "—", observedOnly: true, arcs: [], news: {}
+        },
+        steel_stainless: {
+            title: "철강: 스테인리스 판재",
+            desc: "스테인리스 열연·냉연 판재 수출입",
+            hsNote: "HS 7219(폭 600mm 이상)·7220(600mm 미만) 스테인리스 평판 · 반제품·봉형강 제외 · 신고·미러 자료 조회 범위 · 단가는 신고 금액÷순중량",
+            totalVolume: "—", topExporter: "—", observedOnly: true, arcs: [], news: {}
+        },
+        steel_semi: {
+            title: "철강: 반제품 (슬래브·빌릿)",
+            desc: "슬래브·빌릿 등 반제품 수출입",
+            hsNote: "HS 7207 비합금 반제품 · 신고·미러 자료 조회 범위 · 단가는 신고 금액÷순중량",
+            totalVolume: "—", topExporter: "—", observedOnly: true, arcs: [], news: {}
+        },
+        steel_scrap: {
+            title: "철강: 철스크랩 (고철)",
+            desc: "전기로 원료 고철 수출입",
+            hsNote: "HS 7204 철스크랩·재용해용 잉곳 · 신고·미러 자료 조회 범위 · 단가는 신고 금액÷순중량",
+            totalVolume: "—", topExporter: "—", observedOnly: true, arcs: [], news: {}
         },
         tin: {
             title: "산업금속: 주석",

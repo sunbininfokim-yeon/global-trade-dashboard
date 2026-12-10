@@ -240,6 +240,7 @@ const focusTradeCountry = (countryName) => {
     window.GasStorage?.render(countryName);
     window.CoalPrices?.render(countryName);
     window.BiomassPks?.render(countryName);
+    window.SteelDesk?.render(countryName);
     renderCommodityReports(currentCommodity, countryName);
 
     // Stage 2 stats become the country's, not the world's. "글로벌 무역량
@@ -1394,6 +1395,7 @@ const renderTradeWorldPanel = (arcs) => {
     window.GrainBalance?.render();
     window.OilBalance?.render();
     window.FertilizerPrices?.render();
+    window.SteelDesk?.render();
 };
 
 const futuresCache = new Map();

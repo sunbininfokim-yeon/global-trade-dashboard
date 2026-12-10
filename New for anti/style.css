@@ -2043,6 +2043,18 @@ body.trade-map-mode .right-pane {
         max-width: calc(100% - 32px);
     }
 }
+/* Steel screens (2026-12-10): the unit-value table and the procurement
+   search need the full phone width, same layout as the ore screens above. */
+@media (max-width: 720px) {
+    body:has(.dd-col-steel a[data-target^="steel"].active) .split-layout { flex-direction: column; }
+    body:has(.dd-col-steel a[data-target^="steel"].active) .left-pane {
+        width: 100%; max-width: none; height: auto; min-height: 260px; flex: 0 1 58%;
+        border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    body:has(.dd-col-steel a[data-target^="steel"].active) .map-pane { width: 100%; height: auto; min-height: 220px; flex: 1 0 38%; }
+    body:has(.dd-col-steel a[data-target^="steel"].active) .trade-overlay { top: 12px; bottom: auto; }
+    body:has(.dd-col-steel a[data-target^="steel"].active) .map-source-note { max-width: calc(100% - 32px); }
+}
 .trade-focus-card { padding: 4px 0 12px; }
 .trade-focus-head {
     display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;

@@ -1881,3 +1881,54 @@ class StandingPagesTests(unittest.TestCase):
         tagger = CommodityTagger.from_config(cfg("commodities.json"))
         self.assertIn("soybean_meal", tagger.tag("Argentine soybean meal exports climb"))
         self.assertIn("potash", tagger.tag("Belarus potash shipments rise"))
+
+
+class SteelWindowTests(unittest.TestCase):
+    """Steel trading desk (2026-12-10): product windows and the 철강 종합 hub."""
+
+    def setUp(self):
+        self.tagger = CommodityTagger.from_config(cfg("commodities.json"))
+
+    def test_products_land_in_their_own_window(self):
+        cases = {
+            "Asian hot-rolled coil prices slip on weak demand": "steel_hrc",
+            "China cold-rolled exports climb in November": "steel_crc",
+            "Vietnam galvanized steel imports from China jump": "steel_coated",
+            "Korean shipyards' heavy plate demand lifts prices": "steel_plate",
+            "Turkey rebar export prices fall": "steel_long",
+            "US OCTG imports rise as rig count holds": "steel_pipe",
+            "Indonesia stainless steel exports hit record": "steel_stainless",
+            "Brazil slab and billet exports to the US": "steel_semi",
+            "Turkish ferrous scrap import prices firm": "steel_scrap",
+            "포스코, 후판 가격 인상": "steel_plate",
+            "중국산 열연 반덤핑 관세 부과": "steel_hrc",
+        }
+        for title, key in cases.items():
+            self.assertIn(key, self.tagger.tag(title), title)
+
+    def test_hub_needs_a_market_term_for_bare_steel(self):
+        self.assertIn("steel", self.tagger.tag("World crude steel production fell 2% in October"))
+        self.assertIn("steel", self.tagger.tag("EU steel imports quota cut under new safeguard"))
+        self.assertNotIn("steel", self.tagger.tag("Nerves of steel: a profile of the new governor"))
+
+    def test_ambiguous_words_stay_out(self):
+        self.assertNotIn("steel_hrc", self.tagger.tag("UN HRC session opens in Geneva"))
+        self.assertNotIn("steel_semi", self.tagger.tag("Aluminium billet premiums rise in Europe"))
+        self.assertNotIn("steel_semi", self.tagger.tag("Chip semis rally on AI demand"))
+
+    def test_existing_windows_keep_their_reports(self):
+        # Steel keys sit after every existing key, so the three-window cap
+        # never drops an existing window for a steel one.
+        hits = self.tagger.cap(self.tagger.tag(
+            "Iron ore and coking coal prices fall as China steel output slows"), 3)
+        self.assertIn("iron_ore", hits)
+        self.assertIn("met_coal", hits)
+        self.assertNotIn("oil", self.tagger.tag("August 2026 crude steel production"))
+
+    def test_steel_sources_scope_to_steel_windows(self):
+        steel = {k for k in cfg("commodities.json")["commodities"] if k == "steel" or k.startswith("steel_")}
+        self.assertEqual(len(steel), 10)
+        ids = {s["id"]: s for s in cfg("sources.json")["sources"]}
+        for sid in ("gn_steel_market", "gn_steel_products", "gn_steel_remedy", "gn_steel_korea"):
+            self.assertEqual(set(ids[sid]["commodity_scope"]), steel, sid)
+            self.assertEqual(ids[sid]["publisher_type"], "news", sid)

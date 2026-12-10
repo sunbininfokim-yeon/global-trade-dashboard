@@ -1,8 +1,8 @@
 {
   "schema_version": "shipping-capacity-v1",
   "artifact_type": "screen_snapshot",
-  "bundle_id": "cbd14029ae55c10e4ef3",
-  "generated_at": "2026-12-10T07:53:13.877046+00:00",
+  "bundle_id": "37d5c427101165fd5e3c",
+  "generated_at": "2026-12-10T13:16:32.496304+00:00",
   "artifact_manifest": {
     "screen": "shipping_capacity_v1.json",
     "scenario_grid": "shipping_capacity_scenario_grid_v1.json",
@@ -69,6 +69,7 @@
           "routes[].operational_profile.chokepoint_alternatives[]",
           "routes[].operational_profile.chokepoint_alternatives[].distance_evidence",
           "routes[].operational_profile.detour_comparison.options[]",
+          "routes[].operational_profile.detour_comparison.options[].weekly_service_loop",
           "arctic_route_reference"
         ],
         "primary_metrics": [
@@ -89,6 +90,8 @@
           "chokepoints_live.<id>.daily_averages",
           "chokepoints_live.<id>.metrics.<ship_type>",
           "chokepoints_live.<id>.metric_histories.<ship_type>.history[]",
+          "container_cascade.scenarios[].months[]",
+          "container_teu_conversion.dwt_per_teu",
           "official_cargo_monitor.chokepoints.<id>.reference_cards[]",
           "official_cargo_monitor.chokepoints.<id>.supplementary_reference_cards[]",
           "official_cargo_monitor.chokepoints.<id>.reported_series[]",
@@ -4071,7 +4074,7 @@
   },
   "market_signals": {
     "status": "source_registry_only_no_unlicensed_scraping",
-    "generated_at": "2026-12-10T07:53:15.767022+00:00",
+    "generated_at": "2026-12-10T13:16:34.351379+00:00",
     "signals": [
       {
         "id": "unctad_freight_rate_review",
@@ -20989,7 +20992,7 @@
         }
       },
       "multi_model_primary_metric": "all",
-      "fetched_at": "2026-12-10T07:53:13.877046+00:00",
+      "fetched_at": "2026-12-10T13:16:32.496304+00:00",
       "stale_days": 4,
       "is_stale": false,
       "fallback_used": false,
@@ -37999,7 +38002,7 @@
         }
       },
       "multi_model_primary_metric": "all",
-      "fetched_at": "2026-12-10T07:53:13.877046+00:00",
+      "fetched_at": "2026-12-10T13:16:32.496304+00:00",
       "stale_days": 4,
       "is_stale": false,
       "fallback_used": false,
@@ -55009,7 +55012,7 @@
         }
       },
       "multi_model_primary_metric": "all",
-      "fetched_at": "2026-12-10T07:53:13.877046+00:00",
+      "fetched_at": "2026-12-10T13:16:32.496304+00:00",
       "stale_days": 4,
       "is_stale": false,
       "fallback_used": false,
@@ -72019,7 +72022,7 @@
         }
       },
       "multi_model_primary_metric": "all",
-      "fetched_at": "2026-12-10T07:53:13.877046+00:00",
+      "fetched_at": "2026-12-10T13:16:32.496304+00:00",
       "stale_days": 4,
       "is_stale": false,
       "fallback_used": false,
@@ -89029,7 +89032,7 @@
         }
       },
       "multi_model_primary_metric": "tanker",
-      "fetched_at": "2026-12-10T07:53:13.877046+00:00",
+      "fetched_at": "2026-12-10T13:16:32.496304+00:00",
       "stale_days": 4,
       "is_stale": false,
       "fallback_used": false,
@@ -106039,7 +106042,7 @@
         }
       },
       "multi_model_primary_metric": "all",
-      "fetched_at": "2026-12-10T07:53:13.877046+00:00",
+      "fetched_at": "2026-12-10T13:16:32.496304+00:00",
       "stale_days": 4,
       "is_stale": false,
       "fallback_used": false,
@@ -123049,7 +123052,7 @@
         }
       },
       "multi_model_primary_metric": "all",
-      "fetched_at": "2026-12-10T07:53:13.877046+00:00",
+      "fetched_at": "2026-12-10T13:16:32.496304+00:00",
       "stale_days": 4,
       "is_stale": false,
       "fallback_used": false,
@@ -140059,7 +140062,7 @@
         }
       },
       "multi_model_primary_metric": "all",
-      "fetched_at": "2026-12-10T07:53:13.877046+00:00",
+      "fetched_at": "2026-12-10T13:16:32.496304+00:00",
       "stale_days": 4,
       "is_stale": false,
       "fallback_used": false,
@@ -157069,7 +157072,7 @@
         }
       },
       "multi_model_primary_metric": "all",
-      "fetched_at": "2026-12-10T07:53:13.877046+00:00",
+      "fetched_at": "2026-12-10T13:16:32.496304+00:00",
       "stale_days": 4,
       "is_stale": false,
       "fallback_used": false,
@@ -157598,6 +157601,25 @@
             "exposure_share": 0.95,
             "input_status": "route_config_distance_assumption",
             "distance_evidence": null,
+            "weekly_service_loop": {
+              "method_id": "weekly_liner_loop_ship_count_v1",
+              "service_frequency_days": 7.0,
+              "teu_per_ship_min": 18000.0,
+              "teu_per_ship_max": 24000.0,
+              "baseline_ships": 9,
+              "rerouted_ships": 12,
+              "additional_ships": 3,
+              "additional_nominal_teu_min": 54000.0,
+              "additional_nominal_teu_max": 72000.0,
+              "weekly_nominal_teu_min": 18000.0,
+              "weekly_nominal_teu_max": 24000.0,
+              "fixed_fleet_sailing_interval_days": 8.736383,
+              "fixed_fleet_weekly_capacity_retention": 0.801247,
+              "fixed_fleet_weekly_capacity_change_pct": -19.875312,
+              "fixed_fleet_weekly_teu_min": 14422.44389,
+              "fixed_fleet_weekly_teu_max": 19229.925187,
+              "warning_ko": "주간 정기 서비스 1개를 대표 선형으로 단순화한 선박 척수 계산입니다. TEU는 선형의 공칭 적재능력이며 실제 적재 화물·선사 배선·감속 운항은 반영하지 않습니다."
+            },
             "warning": "Distance/speed model assumption; not an observed schedule, port-call itinerary or carrier quotation."
           },
           {
@@ -157617,6 +157639,25 @@
             "exposure_share": 0.95,
             "input_status": "route_config_distance_assumption",
             "distance_evidence": null,
+            "weekly_service_loop": {
+              "method_id": "weekly_liner_loop_ship_count_v1",
+              "service_frequency_days": 7.0,
+              "teu_per_ship_min": 18000.0,
+              "teu_per_ship_max": 24000.0,
+              "baseline_ships": 9,
+              "rerouted_ships": 12,
+              "additional_ships": 3,
+              "additional_nominal_teu_min": 54000.0,
+              "additional_nominal_teu_max": 72000.0,
+              "weekly_nominal_teu_min": 18000.0,
+              "weekly_nominal_teu_max": 24000.0,
+              "fixed_fleet_sailing_interval_days": 8.736383,
+              "fixed_fleet_weekly_capacity_retention": 0.801247,
+              "fixed_fleet_weekly_capacity_change_pct": -19.875312,
+              "fixed_fleet_weekly_teu_min": 14422.44389,
+              "fixed_fleet_weekly_teu_max": 19229.925187,
+              "warning_ko": "주간 정기 서비스 1개를 대표 선형으로 단순화한 선박 척수 계산입니다. TEU는 선형의 공칭 적재능력이며 실제 적재 화물·선사 배선·감속 운항은 반영하지 않습니다."
+            },
             "warning": "Distance/speed model assumption; not an observed schedule, port-call itinerary or carrier quotation."
           },
           {
@@ -157642,10 +157683,10 @@
               "reroute_distance_nm": 11166.110652,
               "reroute_extra_nm": 569.202853,
               "reroute_traversed_passages": [
-                "gibraltar",
-                "sunda",
+                "babalmandab",
                 "suez",
-                "babalmandab"
+                "gibraltar",
+                "sunda"
               ],
               "baseline_distance_deviation_fraction": 0.009229,
               "reroute_extra_distance_deviation_nm": 0.797147,
@@ -157656,6 +157697,25 @@
                 "license": "Apache-2.0"
               },
               "warning_ko": "공개 해상네트워크 최단경로 추정치이며 실제 항해계획·선사 스케줄·항만 기항순서가 아닙니다."
+            },
+            "weekly_service_loop": {
+              "method_id": "weekly_liner_loop_ship_count_v1",
+              "service_frequency_days": 7.0,
+              "teu_per_ship_min": 18000.0,
+              "teu_per_ship_max": 24000.0,
+              "baseline_ships": 9,
+              "rerouted_ships": 10,
+              "additional_ships": 1,
+              "additional_nominal_teu_min": 18000.0,
+              "additional_nominal_teu_max": 24000.0,
+              "weekly_nominal_teu_min": 18000.0,
+              "weekly_nominal_teu_max": 24000.0,
+              "fixed_fleet_sailing_interval_days": 7.140523,
+              "fixed_fleet_weekly_capacity_retention": 0.98032,
+              "fixed_fleet_weekly_capacity_change_pct": -1.967963,
+              "fixed_fleet_weekly_teu_min": 17645.76659,
+              "fixed_fleet_weekly_teu_max": 23527.688787,
+              "warning_ko": "주간 정기 서비스 1개를 대표 선형으로 단순화한 선박 척수 계산입니다. TEU는 선형의 공칭 적재능력이며 실제 적재 화물·선사 배선·감속 운항은 반영하지 않습니다."
             },
             "warning": "Distance/speed model assumption; not an observed schedule, port-call itinerary or carrier quotation."
           }
@@ -157689,6 +157749,25 @@
               "required_dwt_with_detour": 7078338.311739,
               "additional_required_dwt": 1483484.077311,
               "additional_required_dwt_pct": 26.5152,
+              "weekly_service_loop": {
+                "method_id": "weekly_liner_loop_ship_count_v1",
+                "service_frequency_days": 7.0,
+                "teu_per_ship_min": 18000.0,
+                "teu_per_ship_max": 24000.0,
+                "baseline_ships": 9,
+                "rerouted_ships": 12,
+                "additional_ships": 3,
+                "additional_nominal_teu_min": 54000.0,
+                "additional_nominal_teu_max": 72000.0,
+                "weekly_nominal_teu_min": 18000.0,
+                "weekly_nominal_teu_max": 24000.0,
+                "fixed_fleet_sailing_interval_days": 8.736383,
+                "fixed_fleet_weekly_capacity_retention": 0.801247,
+                "fixed_fleet_weekly_capacity_change_pct": -19.875312,
+                "fixed_fleet_weekly_teu_min": 14422.44389,
+                "fixed_fleet_weekly_teu_max": 19229.925187,
+                "warning_ko": "주간 정기 서비스 1개를 대표 선형으로 단순화한 선박 척수 계산입니다. TEU는 선형의 공칭 적재능력이며 실제 적재 화물·선사 배선·감속 운항은 반영하지 않습니다."
+              },
               "warning_ko": "일반 운항 속도와 동일한 항만 체류 가정입니다. 운항표나 추가 대기 예측이 아닙니다."
             },
             {
@@ -157711,10 +157790,29 @@
               "required_dwt_with_detour": 5836450.212733,
               "additional_required_dwt": 241595.978305,
               "additional_required_dwt_pct": 4.3182,
+              "weekly_service_loop": {
+                "method_id": "weekly_liner_loop_ship_count_v1",
+                "service_frequency_days": 7.0,
+                "teu_per_ship_min": 18000.0,
+                "teu_per_ship_max": 24000.0,
+                "baseline_ships": 9,
+                "rerouted_ships": 10,
+                "additional_ships": 1,
+                "additional_nominal_teu_min": 18000.0,
+                "additional_nominal_teu_max": 24000.0,
+                "weekly_nominal_teu_min": 18000.0,
+                "weekly_nominal_teu_max": 24000.0,
+                "fixed_fleet_sailing_interval_days": 7.140523,
+                "fixed_fleet_weekly_capacity_retention": 0.98032,
+                "fixed_fleet_weekly_capacity_change_pct": -1.967963,
+                "fixed_fleet_weekly_teu_min": 17645.76659,
+                "fixed_fleet_weekly_teu_max": 23527.688787,
+                "warning_ko": "주간 정기 서비스 1개를 대표 선형으로 단순화한 선박 척수 계산입니다. TEU는 선형의 공칭 적재능력이며 실제 적재 화물·선사 배선·감속 운항은 반영하지 않습니다."
+              },
               "warning_ko": "통과 가능한 선박이라는 조건에서만 성립합니다. 선종·흘수별 통과 적격성이나 우회로 처리능력은 검증하지 않았습니다."
             }
           ],
-          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. 컨테이너 TEU·LNG 화물창 m³로 임의 환산하지 않습니다."
+          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. DWT를 컨테이너 TEU·LNG 화물창 m³로 환산하지 않습니다. 컨테이너 항로의 주간 서비스 척수·TEU는 대표 선형의 적재능력으로 따로 계산합니다."
         }
       },
       "baseline": {
@@ -158001,6 +158099,25 @@
             "exposure_share": 0.72,
             "input_status": "route_config_distance_assumption",
             "distance_evidence": null,
+            "weekly_service_loop": {
+              "method_id": "weekly_liner_loop_ship_count_v1",
+              "service_frequency_days": 7.0,
+              "teu_per_ship_min": 10000.0,
+              "teu_per_ship_max": 16000.0,
+              "baseline_ships": 8,
+              "rerouted_ships": 12,
+              "additional_ships": 4,
+              "additional_nominal_teu_min": 40000.0,
+              "additional_nominal_teu_max": 64000.0,
+              "weekly_nominal_teu_min": 10000.0,
+              "weekly_nominal_teu_max": 16000.0,
+              "fixed_fleet_sailing_interval_days": 9.887255,
+              "fixed_fleet_weekly_capacity_retention": 0.707982,
+              "fixed_fleet_weekly_capacity_change_pct": -29.201785,
+              "fixed_fleet_weekly_teu_min": 7079.821517,
+              "fixed_fleet_weekly_teu_max": 11327.714427,
+              "warning_ko": "주간 정기 서비스 1개를 대표 선형으로 단순화한 선박 척수 계산입니다. TEU는 선형의 공칭 적재능력이며 실제 적재 화물·선사 배선·감속 운항은 반영하지 않습니다."
+            },
             "warning": "Distance/speed model assumption; not an observed schedule, port-call itinerary or carrier quotation."
           }
         ],
@@ -158032,10 +158149,29 @@
               "required_dwt_with_detour": 4067313.626617,
               "additional_required_dwt": 950286.363817,
               "additional_required_dwt_pct": 30.4869,
+              "weekly_service_loop": {
+                "method_id": "weekly_liner_loop_ship_count_v1",
+                "service_frequency_days": 7.0,
+                "teu_per_ship_min": 10000.0,
+                "teu_per_ship_max": 16000.0,
+                "baseline_ships": 8,
+                "rerouted_ships": 12,
+                "additional_ships": 4,
+                "additional_nominal_teu_min": 40000.0,
+                "additional_nominal_teu_max": 64000.0,
+                "weekly_nominal_teu_min": 10000.0,
+                "weekly_nominal_teu_max": 16000.0,
+                "fixed_fleet_sailing_interval_days": 9.887255,
+                "fixed_fleet_weekly_capacity_retention": 0.707982,
+                "fixed_fleet_weekly_capacity_change_pct": -29.201785,
+                "fixed_fleet_weekly_teu_min": 7079.821517,
+                "fixed_fleet_weekly_teu_max": 11327.714427,
+                "warning_ko": "주간 정기 서비스 1개를 대표 선형으로 단순화한 선박 척수 계산입니다. TEU는 선형의 공칭 적재능력이며 실제 적재 화물·선사 배선·감속 운항은 반영하지 않습니다."
+              },
               "warning_ko": "대표 우회거리로 계산한 민감도입니다. 실제 우회 경로·흘수·항만 조건은 정해지지 않았습니다."
             }
           ],
-          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. 컨테이너 TEU·LNG 화물창 m³로 임의 환산하지 않습니다."
+          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. DWT를 컨테이너 TEU·LNG 화물창 m³로 환산하지 않습니다. 컨테이너 항로의 주간 서비스 척수·TEU는 대표 선형의 적재능력으로 따로 계산합니다."
         }
       },
       "baseline": {
@@ -158148,6 +158284,7 @@
             "exposure_share": 0.8,
             "input_status": "route_config_distance_assumption",
             "distance_evidence": null,
+            "weekly_service_loop": null,
             "warning": "Distance/speed model assumption; not an observed schedule, port-call itinerary or carrier quotation."
           }
         ],
@@ -158179,10 +158316,11 @@
               "required_dwt_with_detour": 11244431.680378,
               "additional_required_dwt": 3785023.610692,
               "additional_required_dwt_pct": 50.7416,
+              "weekly_service_loop": null,
               "warning_ko": "대표 우회거리로 계산한 민감도입니다. 실제 우회 경로·흘수·항만 조건은 정해지지 않았습니다."
             }
           ],
-          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. 컨테이너 TEU·LNG 화물창 m³로 임의 환산하지 않습니다."
+          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. DWT를 컨테이너 TEU·LNG 화물창 m³로 환산하지 않습니다. 컨테이너 항로의 주간 서비스 척수·TEU는 대표 선형의 적재능력으로 따로 계산합니다."
         }
       },
       "baseline": {
@@ -158295,6 +158433,7 @@
             "exposure_share": 1.0,
             "input_status": "route_config_distance_assumption",
             "distance_evidence": null,
+            "weekly_service_loop": null,
             "warning": "Distance/speed model assumption; not an observed schedule, port-call itinerary or carrier quotation."
           }
         ],
@@ -158324,10 +158463,11 @@
               "required_dwt_with_detour": null,
               "additional_required_dwt": null,
               "additional_required_dwt_pct": null,
+              "weekly_service_loop": null,
               "warning_ko": "대체 선적·송유관·운송 보류는 별도입니다. 우회거리·추가 DWT를 0으로 보지 않습니다."
             }
           ],
-          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. 컨테이너 TEU·LNG 화물창 m³로 임의 환산하지 않습니다."
+          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. DWT를 컨테이너 TEU·LNG 화물창 m³로 환산하지 않습니다. 컨테이너 항로의 주간 서비스 척수·TEU는 대표 선형의 적재능력으로 따로 계산합니다."
         }
       },
       "baseline": {
@@ -158440,6 +158580,7 @@
             "exposure_share": 1.0,
             "input_status": "route_config_distance_assumption",
             "distance_evidence": null,
+            "weekly_service_loop": null,
             "warning": "Distance/speed model assumption; not an observed schedule, port-call itinerary or carrier quotation."
           },
           {
@@ -158459,6 +158600,7 @@
             "exposure_share": 0.92,
             "input_status": "route_config_distance_assumption",
             "distance_evidence": null,
+            "weekly_service_loop": null,
             "warning": "Distance/speed model assumption; not an observed schedule, port-call itinerary or carrier quotation."
           }
         ],
@@ -158488,6 +158630,7 @@
               "required_dwt_with_detour": null,
               "additional_required_dwt": null,
               "additional_required_dwt_pct": null,
+              "weekly_service_loop": null,
               "warning_ko": "대체 선적·송유관·운송 보류는 별도입니다. 우회거리·추가 DWT를 0으로 보지 않습니다."
             },
             {
@@ -158512,10 +158655,11 @@
               "required_dwt_with_detour": 1136353.489571,
               "additional_required_dwt": 266695.206736,
               "additional_required_dwt_pct": 30.6667,
+              "weekly_service_loop": null,
               "warning_ko": "일반 운항 속도와 동일한 항만 체류 가정입니다. 운항표나 추가 대기 예측이 아닙니다."
             }
           ],
-          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. 컨테이너 TEU·LNG 화물창 m³로 임의 환산하지 않습니다."
+          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. DWT를 컨테이너 TEU·LNG 화물창 m³로 환산하지 않습니다. 컨테이너 항로의 주간 서비스 척수·TEU는 대표 선형의 적재능력으로 따로 계산합니다."
         }
       },
       "baseline": {
@@ -158628,6 +158772,7 @@
             "exposure_share": 1.0,
             "input_status": "route_config_distance_assumption",
             "distance_evidence": null,
+            "weekly_service_loop": null,
             "warning": "Distance/speed model assumption; not an observed schedule, port-call itinerary or carrier quotation."
           },
           {
@@ -158647,6 +158792,7 @@
             "exposure_share": 0.72,
             "input_status": "route_config_distance_assumption",
             "distance_evidence": null,
+            "weekly_service_loop": null,
             "warning": "Distance/speed model assumption; not an observed schedule, port-call itinerary or carrier quotation."
           },
           {
@@ -158666,6 +158812,7 @@
             "exposure_share": 0.72,
             "input_status": "route_config_distance_assumption",
             "distance_evidence": null,
+            "weekly_service_loop": null,
             "warning": "Distance/speed model assumption; not an observed schedule, port-call itinerary or carrier quotation."
           }
         ],
@@ -158695,6 +158842,7 @@
               "required_dwt_with_detour": null,
               "additional_required_dwt": null,
               "additional_required_dwt_pct": null,
+              "weekly_service_loop": null,
               "warning_ko": "대체 선적·송유관·운송 보류는 별도입니다. 우회거리·추가 DWT를 0으로 보지 않습니다. 페르시아만 안쪽 항에서 출발하는 선박은 희망봉으로 돌아 호르무즈를 피할 수 없습니다."
             },
             {
@@ -158720,10 +158868,11 @@
               "required_dwt_with_detour": 11222310.871722,
               "additional_required_dwt": 3398879.621569,
               "additional_required_dwt_pct": 43.4449,
+              "weekly_service_loop": null,
               "warning_ko": "일반 운항 속도와 동일한 항만 체류 가정입니다. 운항표나 추가 대기 예측이 아닙니다."
             }
           ],
-          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. 컨테이너 TEU·LNG 화물창 m³로 임의 환산하지 않습니다."
+          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. DWT를 컨테이너 TEU·LNG 화물창 m³로 환산하지 않습니다. 컨테이너 항로의 주간 서비스 척수·TEU는 대표 선형의 적재능력으로 따로 계산합니다."
         }
       },
       "baseline": {
@@ -158836,6 +158985,7 @@
             "exposure_share": 1.0,
             "input_status": "route_config_distance_assumption",
             "distance_evidence": null,
+            "weekly_service_loop": null,
             "warning": "Distance/speed model assumption; not an observed schedule, port-call itinerary or carrier quotation."
           },
           {
@@ -158861,8 +159011,8 @@
               "reroute_distance_nm": 6594.001844,
               "reroute_extra_nm": 625.010825,
               "reroute_traversed_passages": [
-                "sunda",
-                "ormuz"
+                "ormuz",
+                "sunda"
               ],
               "baseline_distance_deviation_fraction": 0.081694,
               "reroute_extra_distance_deviation_nm": 0.010825,
@@ -158874,6 +159024,7 @@
               },
               "warning_ko": "공개 해상네트워크 최단경로 추정치이며 실제 항해계획·선사 스케줄·항만 기항순서가 아닙니다."
             },
+            "weekly_service_loop": null,
             "warning": "Distance/speed model assumption; not an observed schedule, port-call itinerary or carrier quotation."
           }
         ],
@@ -158903,6 +159054,7 @@
               "required_dwt_with_detour": null,
               "additional_required_dwt": null,
               "additional_required_dwt_pct": null,
+              "weekly_service_loop": null,
               "warning_ko": "대체 선적·송유관·운송 보류는 별도입니다. 우회거리·추가 DWT를 0으로 보지 않습니다. 페르시아만 안쪽 항에서 출발하는 선박은 희망봉으로 돌아 호르무즈를 피할 수 없습니다."
             },
             {
@@ -158927,10 +159079,11 @@
               "required_dwt_with_detour": 78383872.191698,
               "additional_required_dwt": 5685541.839639,
               "additional_required_dwt_pct": 7.8207,
+              "weekly_service_loop": null,
               "warning_ko": "통과 가능한 선박이라는 조건에서만 성립합니다. 선종·흘수별 통과 적격성이나 우회로 처리능력은 검증하지 않았습니다."
             }
           ],
-          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. 컨테이너 TEU·LNG 화물창 m³로 임의 환산하지 않습니다."
+          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. DWT를 컨테이너 TEU·LNG 화물창 m³로 환산하지 않습니다. 컨테이너 항로의 주간 서비스 척수·TEU는 대표 선형의 적재능력으로 따로 계산합니다."
         }
       },
       "baseline": {
@@ -159034,7 +159187,7 @@
           "traffic_input_status": "observed_bilateral_sea_weight",
           "baseline_required_dwt": 19250929.3155,
           "options": [],
-          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. 컨테이너 TEU·LNG 화물창 m³로 임의 환산하지 않습니다."
+          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. DWT를 컨테이너 TEU·LNG 화물창 m³로 환산하지 않습니다. 컨테이너 항로의 주간 서비스 척수·TEU는 대표 선형의 적재능력으로 따로 계산합니다."
         }
       },
       "baseline": {
@@ -159328,6 +159481,25 @@
             "exposure_share": 0.95,
             "input_status": "route_config_distance_assumption",
             "distance_evidence": null,
+            "weekly_service_loop": {
+              "method_id": "weekly_liner_loop_ship_count_v1",
+              "service_frequency_days": 7.0,
+              "teu_per_ship_min": 15000.0,
+              "teu_per_ship_max": 24000.0,
+              "baseline_ships": 8,
+              "rerouted_ships": 10,
+              "additional_ships": 2,
+              "additional_nominal_teu_min": 30000.0,
+              "additional_nominal_teu_max": 48000.0,
+              "weekly_nominal_teu_min": 15000.0,
+              "weekly_nominal_teu_max": 24000.0,
+              "fixed_fleet_sailing_interval_days": 8.477941,
+              "fixed_fleet_weekly_capacity_retention": 0.825672,
+              "fixed_fleet_weekly_capacity_change_pct": -17.432784,
+              "fixed_fleet_weekly_teu_min": 12385.082394,
+              "fixed_fleet_weekly_teu_max": 19816.13183,
+              "warning_ko": "주간 정기 서비스 1개를 대표 선형으로 단순화한 선박 척수 계산입니다. TEU는 선형의 공칭 적재능력이며 실제 적재 화물·선사 배선·감속 운항은 반영하지 않습니다."
+            },
             "warning": "Distance/speed model assumption; not an observed schedule, port-call itinerary or carrier quotation."
           },
           {
@@ -159347,6 +159519,25 @@
             "exposure_share": 0.95,
             "input_status": "route_config_distance_assumption",
             "distance_evidence": null,
+            "weekly_service_loop": {
+              "method_id": "weekly_liner_loop_ship_count_v1",
+              "service_frequency_days": 7.0,
+              "teu_per_ship_min": 15000.0,
+              "teu_per_ship_max": 24000.0,
+              "baseline_ships": 8,
+              "rerouted_ships": 10,
+              "additional_ships": 2,
+              "additional_nominal_teu_min": 30000.0,
+              "additional_nominal_teu_max": 48000.0,
+              "weekly_nominal_teu_min": 15000.0,
+              "weekly_nominal_teu_max": 24000.0,
+              "fixed_fleet_sailing_interval_days": 8.477941,
+              "fixed_fleet_weekly_capacity_retention": 0.825672,
+              "fixed_fleet_weekly_capacity_change_pct": -17.432784,
+              "fixed_fleet_weekly_teu_min": 12385.082394,
+              "fixed_fleet_weekly_teu_max": 19816.13183,
+              "warning_ko": "주간 정기 서비스 1개를 대표 선형으로 단순화한 선박 척수 계산입니다. TEU는 선형의 공칭 적재능력이며 실제 적재 화물·선사 배선·감속 운항은 반영하지 않습니다."
+            },
             "warning": "Distance/speed model assumption; not an observed schedule, port-call itinerary or carrier quotation."
           },
           {
@@ -159372,9 +159563,9 @@
               "reroute_distance_nm": 8452.201375,
               "reroute_extra_nm": 569.202853,
               "reroute_traversed_passages": [
-                "sunda",
+                "babalmandab",
                 "suez",
-                "babalmandab"
+                "sunda"
               ],
               "baseline_distance_deviation_fraction": 0.072588,
               "reroute_extra_distance_deviation_nm": 0.797147,
@@ -159385,6 +159576,25 @@
                 "license": "Apache-2.0"
               },
               "warning_ko": "공개 해상네트워크 최단경로 추정치이며 실제 항해계획·선사 스케줄·항만 기항순서가 아닙니다."
+            },
+            "weekly_service_loop": {
+              "method_id": "weekly_liner_loop_ship_count_v1",
+              "service_frequency_days": 7.0,
+              "teu_per_ship_min": 15000.0,
+              "teu_per_ship_max": 24000.0,
+              "baseline_ships": 8,
+              "rerouted_ships": 8,
+              "additional_ships": 0,
+              "additional_nominal_teu_min": 0.0,
+              "additional_nominal_teu_max": 0.0,
+              "weekly_nominal_teu_min": 15000.0,
+              "weekly_nominal_teu_max": 24000.0,
+              "fixed_fleet_sailing_interval_days": 6.682598,
+              "fixed_fleet_weekly_capacity_retention": 1.0,
+              "fixed_fleet_weekly_capacity_change_pct": 0.0,
+              "fixed_fleet_weekly_teu_min": 15000.0,
+              "fixed_fleet_weekly_teu_max": 24000.0,
+              "warning_ko": "주간 정기 서비스 1개를 대표 선형으로 단순화한 선박 척수 계산입니다. TEU는 선형의 공칭 적재능력이며 실제 적재 화물·선사 배선·감속 운항은 반영하지 않습니다."
             },
             "warning": "Distance/speed model assumption; not an observed schedule, port-call itinerary or carrier quotation."
           }
@@ -159418,6 +159628,25 @@
               "required_dwt_with_detour": 3644458.551564,
               "additional_required_dwt": 887037.895026,
               "additional_required_dwt_pct": 32.1691,
+              "weekly_service_loop": {
+                "method_id": "weekly_liner_loop_ship_count_v1",
+                "service_frequency_days": 7.0,
+                "teu_per_ship_min": 15000.0,
+                "teu_per_ship_max": 24000.0,
+                "baseline_ships": 8,
+                "rerouted_ships": 10,
+                "additional_ships": 2,
+                "additional_nominal_teu_min": 30000.0,
+                "additional_nominal_teu_max": 48000.0,
+                "weekly_nominal_teu_min": 15000.0,
+                "weekly_nominal_teu_max": 24000.0,
+                "fixed_fleet_sailing_interval_days": 8.477941,
+                "fixed_fleet_weekly_capacity_retention": 0.825672,
+                "fixed_fleet_weekly_capacity_change_pct": -17.432784,
+                "fixed_fleet_weekly_teu_min": 12385.082394,
+                "fixed_fleet_weekly_teu_max": 19816.13183,
+                "warning_ko": "주간 정기 서비스 1개를 대표 선형으로 단순화한 선박 척수 계산입니다. TEU는 선형의 공칭 적재능력이며 실제 적재 화물·선사 배선·감속 운항은 반영하지 않습니다."
+              },
               "warning_ko": "일반 운항 속도와 동일한 항만 체류 가정입니다. 운항표나 추가 대기 예측이 아닙니다."
             },
             {
@@ -159440,10 +159669,29 @@
               "required_dwt_with_detour": 2901881.113728,
               "additional_required_dwt": 144460.45719,
               "additional_required_dwt_pct": 5.239,
+              "weekly_service_loop": {
+                "method_id": "weekly_liner_loop_ship_count_v1",
+                "service_frequency_days": 7.0,
+                "teu_per_ship_min": 15000.0,
+                "teu_per_ship_max": 24000.0,
+                "baseline_ships": 8,
+                "rerouted_ships": 8,
+                "additional_ships": 0,
+                "additional_nominal_teu_min": 0.0,
+                "additional_nominal_teu_max": 0.0,
+                "weekly_nominal_teu_min": 15000.0,
+                "weekly_nominal_teu_max": 24000.0,
+                "fixed_fleet_sailing_interval_days": 6.682598,
+                "fixed_fleet_weekly_capacity_retention": 1.0,
+                "fixed_fleet_weekly_capacity_change_pct": 0.0,
+                "fixed_fleet_weekly_teu_min": 15000.0,
+                "fixed_fleet_weekly_teu_max": 24000.0,
+                "warning_ko": "주간 정기 서비스 1개를 대표 선형으로 단순화한 선박 척수 계산입니다. TEU는 선형의 공칭 적재능력이며 실제 적재 화물·선사 배선·감속 운항은 반영하지 않습니다."
+              },
               "warning_ko": "통과 가능한 선박이라는 조건에서만 성립합니다. 선종·흘수별 통과 적격성이나 우회로 처리능력은 검증하지 않았습니다."
             }
           ],
-          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. 컨테이너 TEU·LNG 화물창 m³로 임의 환산하지 않습니다."
+          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. DWT를 컨테이너 TEU·LNG 화물창 m³로 환산하지 않습니다. 컨테이너 항로의 주간 서비스 척수·TEU는 대표 선형의 적재능력으로 따로 계산합니다."
         }
       },
       "baseline": {
@@ -159722,7 +159970,7 @@
           "traffic_input_status": "comtrade_manufactured_weight_extrapolation_proxy",
           "baseline_required_dwt": 3498064.766741,
           "options": [],
-          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. 컨테이너 TEU·LNG 화물창 m³로 임의 환산하지 않습니다."
+          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. DWT를 컨테이너 TEU·LNG 화물창 m³로 환산하지 않습니다. 컨테이너 항로의 주간 서비스 척수·TEU는 대표 선형의 적재능력으로 따로 계산합니다."
         }
       },
       "baseline": {
@@ -160003,7 +160251,7 @@
           "traffic_input_status": "comtrade_manufactured_weight_extrapolation_proxy",
           "baseline_required_dwt": 340743.726178,
           "options": [],
-          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. 컨테이너 TEU·LNG 화물창 m³로 임의 환산하지 않습니다."
+          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. DWT를 컨테이너 TEU·LNG 화물창 m³로 환산하지 않습니다. 컨테이너 항로의 주간 서비스 척수·TEU는 대표 선형의 적재능력으로 따로 계산합니다."
         }
       },
       "baseline": {
@@ -160107,7 +160355,7 @@
           "traffic_input_status": "observed_bilateral_weight_with_route_allocation_proxy",
           "baseline_required_dwt": 799639.476961,
           "options": [],
-          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. 컨테이너 TEU·LNG 화물창 m³로 임의 환산하지 않습니다."
+          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. DWT를 컨테이너 TEU·LNG 화물창 m³로 환산하지 않습니다. 컨테이너 항로의 주간 서비스 척수·TEU는 대표 선형의 적재능력으로 따로 계산합니다."
         }
       },
       "baseline": {
@@ -160211,7 +160459,7 @@
           "traffic_input_status": "observed_bilateral_weight_with_route_allocation_proxy",
           "baseline_required_dwt": 45033074.105441,
           "options": [],
-          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. 컨테이너 TEU·LNG 화물창 m³로 임의 환산하지 않습니다."
+          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. DWT를 컨테이너 TEU·LNG 화물창 m³로 환산하지 않습니다. 컨테이너 항로의 주간 서비스 척수·TEU는 대표 선형의 적재능력으로 따로 계산합니다."
         }
       },
       "baseline": {
@@ -160315,7 +160563,7 @@
           "traffic_input_status": "observed_bilateral_weight_with_route_allocation_proxy",
           "baseline_required_dwt": 56970826.674815,
           "options": [],
-          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. 컨테이너 TEU·LNG 화물창 m³로 임의 환산하지 않습니다."
+          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. DWT를 컨테이너 TEU·LNG 화물창 m³로 환산하지 않습니다. 컨테이너 항로의 주간 서비스 척수·TEU는 대표 선형의 적재능력으로 따로 계산합니다."
         }
       },
       "baseline": {
@@ -160419,7 +160667,7 @@
           "traffic_input_status": "observed_bilateral_weight_with_route_allocation_proxy",
           "baseline_required_dwt": 550295.718394,
           "options": [],
-          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. 컨테이너 TEU·LNG 화물창 m³로 임의 환산하지 않습니다."
+          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. DWT를 컨테이너 TEU·LNG 화물창 m³로 환산하지 않습니다. 컨테이너 항로의 주간 서비스 척수·TEU는 대표 선형의 적재능력으로 따로 계산합니다."
         }
       },
       "baseline": {
@@ -160523,7 +160771,7 @@
           "traffic_input_status": "observed_bilateral_weight_with_route_allocation_proxy",
           "baseline_required_dwt": 6447680.791044,
           "options": [],
-          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. 컨테이너 TEU·LNG 화물창 m³로 임의 환산하지 않습니다."
+          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. DWT를 컨테이너 TEU·LNG 화물창 m³로 환산하지 않습니다. 컨테이너 항로의 주간 서비스 척수·TEU는 대표 선형의 적재능력으로 따로 계산합니다."
         }
       },
       "baseline": {
@@ -160627,7 +160875,7 @@
           "traffic_input_status": "observed_bilateral_weight_with_route_allocation_proxy",
           "baseline_required_dwt": 9251016.499545,
           "options": [],
-          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. 컨테이너 TEU·LNG 화물창 m³로 임의 환산하지 않습니다."
+          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. DWT를 컨테이너 TEU·LNG 화물창 m³로 환산하지 않습니다. 컨테이너 항로의 주간 서비스 척수·TEU는 대표 선형의 적재능력으로 따로 계산합니다."
         }
       },
       "baseline": {
@@ -160731,7 +160979,7 @@
           "traffic_input_status": "observed_bilateral_weight_with_route_allocation_proxy",
           "baseline_required_dwt": 9316286.253283,
           "options": [],
-          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. 컨테이너 TEU·LNG 화물창 m³로 임의 환산하지 않습니다."
+          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. DWT를 컨테이너 TEU·LNG 화물창 m³로 환산하지 않습니다. 컨테이너 항로의 주간 서비스 척수·TEU는 대표 선형의 적재능력으로 따로 계산합니다."
         }
       },
       "baseline": {
@@ -160844,6 +161092,7 @@
             "exposure_share": 1.0,
             "input_status": "route_config_distance_assumption",
             "distance_evidence": null,
+            "weekly_service_loop": null,
             "warning": "Distance/speed model assumption; not an observed schedule, port-call itinerary or carrier quotation."
           }
         ],
@@ -160873,10 +161122,11 @@
               "required_dwt_with_detour": null,
               "additional_required_dwt": null,
               "additional_required_dwt_pct": null,
+              "weekly_service_loop": null,
               "warning_ko": "대체 선적·송유관·운송 보류는 별도입니다. 우회거리·추가 DWT를 0으로 보지 않습니다."
             }
           ],
-          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. 컨테이너 TEU·LNG 화물창 m³로 임의 환산하지 않습니다."
+          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. DWT를 컨테이너 TEU·LNG 화물창 m³로 환산하지 않습니다. 컨테이너 항로의 주간 서비스 척수·TEU는 대표 선형의 적재능력으로 따로 계산합니다."
         }
       },
       "baseline": {
@@ -160980,7 +161230,7 @@
           "traffic_input_status": "observed_bilateral_weight_with_route_allocation_proxy",
           "baseline_required_dwt": 1001352.869369,
           "options": [],
-          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. 컨테이너 TEU·LNG 화물창 m³로 임의 환산하지 않습니다."
+          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. DWT를 컨테이너 TEU·LNG 화물창 m³로 환산하지 않습니다. 컨테이너 항로의 주간 서비스 척수·TEU는 대표 선형의 적재능력으로 따로 계산합니다."
         }
       },
       "baseline": {
@@ -161093,6 +161343,7 @@
             "exposure_share": 1.0,
             "input_status": "route_config_distance_assumption",
             "distance_evidence": null,
+            "weekly_service_loop": null,
             "warning": "Distance/speed model assumption; not an observed schedule, port-call itinerary or carrier quotation."
           },
           {
@@ -161118,8 +161369,8 @@
               "reroute_distance_nm": 6594.001844,
               "reroute_extra_nm": 625.010825,
               "reroute_traversed_passages": [
-                "sunda",
-                "ormuz"
+                "ormuz",
+                "sunda"
               ],
               "baseline_distance_deviation_fraction": 0.081694,
               "reroute_extra_distance_deviation_nm": 0.010825,
@@ -161131,6 +161382,7 @@
               },
               "warning_ko": "공개 해상네트워크 최단경로 추정치이며 실제 항해계획·선사 스케줄·항만 기항순서가 아닙니다."
             },
+            "weekly_service_loop": null,
             "warning": "Distance/speed model assumption; not an observed schedule, port-call itinerary or carrier quotation."
           }
         ],
@@ -161160,6 +161412,7 @@
               "required_dwt_with_detour": null,
               "additional_required_dwt": null,
               "additional_required_dwt_pct": null,
+              "weekly_service_loop": null,
               "warning_ko": "대체 선적·송유관·운송 보류는 별도입니다. 우회거리·추가 DWT를 0으로 보지 않습니다. 페르시아만 안쪽 항에서 출발하는 선박은 희망봉으로 돌아 호르무즈를 피할 수 없습니다."
             },
             {
@@ -161184,10 +161437,11 @@
               "required_dwt_with_detour": 5669743.45219,
               "additional_required_dwt": 396994.03576,
               "additional_required_dwt_pct": 7.5292,
+              "weekly_service_loop": null,
               "warning_ko": "통과 가능한 선박이라는 조건에서만 성립합니다. 선종·흘수별 통과 적격성이나 우회로 처리능력은 검증하지 않았습니다."
             }
           ],
-          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. 컨테이너 TEU·LNG 화물창 m³로 임의 환산하지 않습니다."
+          "warning_ko": "영향받는 비중만 양방향으로 우회하고, 연간 화물·적재율·일반 속도·항만 체류일은 같다고 가정합니다. DWT는 운송 수요를 유지하는 데 필요한 모형상 배치량이며 실제 통항량·여유 선대가 아닙니다. 서로 다른 대안의 수치를 합하지 않습니다. DWT를 컨테이너 TEU·LNG 화물창 m³로 환산하지 않습니다. 컨테이너 항로의 주간 서비스 척수·TEU는 대표 선형의 적재능력으로 따로 계산합니다."
         }
       },
       "baseline": {
@@ -161241,6 +161495,639 @@
       }
     }
   ],
+  "container_teu_conversion": {
+    "method_id": "fleet_dwt_per_teu_ratio_v1",
+    "container_fleet_dwt": 388530831,
+    "container_fleet_dwt_as_of": "2026-01-01",
+    "container_fleet_teu": 34000000.0,
+    "container_fleet_teu_status": "estimate_anchor_unverified",
+    "dwt_per_teu": 11.427377,
+    "warning_ko": "세계 컨테이너 선대 DWT ÷ 선대 TEU로 환산한 참고값입니다. 화물 무게로 만든 DWT-equivalent를 바꾼 것이라 실제 투입 TEU보다 작게 나옵니다(컨테이너선은 무게보다 칸이 먼저 찹니다)."
+  },
+  "container_cascade": {
+    "method_id": "cape_detour_capacity_cascade_v1",
+    "status": "estimate_anchor_unverified",
+    "status_note_ko": "업계 공개 논평 수준의 대략값입니다. UNCTAD·BIMCO 원문으로 확인하지 못했습니다. 확인되면 이 파일의 숫자만 바꿉니다.",
+    "as_of": "2026-01-01",
+    "container_fleet_teu": 34000000.0,
+    "idle_fleet_teu": 270000.0,
+    "monthly_delivery_teu": 150000.0,
+    "demand_ramp_months": 2,
+    "affected_trades": [
+      {
+        "id": "asia_north_europe",
+        "name_ko": "아시아↔북유럽",
+        "deployed_teu": 3900000.0,
+        "detour_increase_pct": 26.5152,
+        "increase_basis": "engine_detour_comparison",
+        "engine_route_id": "asia_north_europe_container",
+        "assumption_note_ko": null,
+        "additional_teu": 1034092.8
+      },
+      {
+        "id": "asia_mediterranean",
+        "name_ko": "아시아↔지중해",
+        "deployed_teu": 2200000.0,
+        "detour_increase_pct": 32.1691,
+        "increase_basis": "engine_detour_comparison",
+        "engine_route_id": "asia_mediterranean_container",
+        "assumption_note_ko": null,
+        "additional_teu": 707720.2
+      },
+      {
+        "id": "other_suez_dependent",
+        "name_ko": "중동·인도↔유럽, 수에즈 경유 아시아↔미 동안 등",
+        "deployed_teu": 1000000.0,
+        "detour_increase_pct": 27.5,
+        "increase_basis": "config_assumption",
+        "engine_route_id": null,
+        "assumption_note_ko": "엔진에 대표 항로가 없어 아시아–유럽 두 항로의 중간값을 씁니다.",
+        "additional_teu": 275000.0
+      }
+    ],
+    "total_additional_teu": 2016813.0,
+    "total_additional_share_of_fleet_pct": 5.931803,
+    "donor_trades": [
+      {
+        "id": "transpacific",
+        "name_ko": "태평양 횡단",
+        "deployed_teu": 6000000
+      },
+      {
+        "id": "intra_asia",
+        "name_ko": "역내 아시아 (한·중·일·동남아)",
+        "deployed_teu": 5300000,
+        "is_local": true
+      },
+      {
+        "id": "other_trades",
+        "name_ko": "기타 항로 (대서양·남미·아프리카·오세아니아 등)",
+        "deployed_teu": 15330000.0,
+        "is_residual": true
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "mild",
+        "label_ko": "완만",
+        "description_ko": "일부 화물이 철도·항공·통과 재개로 빠져 우회 수요가 80%만 생기고, 신조선이 전부 완충에 쓰입니다.",
+        "demand_factor": 0.8,
+        "intra_asia_pull_weight": 1.0,
+        "delivery_buffer_share": 1.0,
+        "peak_month": 2,
+        "peak_pulled_teu": 1043450.4,
+        "peak_intra_asia_pulled_teu": 207671.315058,
+        "peak_intra_asia_capacity_change_pct": -3.918327,
+        "recovery_month": 9,
+        "months": [
+          {
+            "month": 0,
+            "demand_gap_teu": 0.0,
+            "idle_used_teu": 0.0,
+            "deliveries_used_teu": 0.0,
+            "pulled_from_other_trades_teu": 0.0,
+            "intra_asia_pulled_teu": 0.0,
+            "intra_asia_capacity_change_pct": -0.0
+          },
+          {
+            "month": 1,
+            "demand_gap_teu": 806725.2,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 150000.0,
+            "pulled_from_other_trades_teu": 386725.2,
+            "intra_asia_pulled_teu": 76967.463763,
+            "intra_asia_capacity_change_pct": -1.452216
+          },
+          {
+            "month": 2,
+            "demand_gap_teu": 1613450.4,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 300000.0,
+            "pulled_from_other_trades_teu": 1043450.4,
+            "intra_asia_pulled_teu": 207671.315058,
+            "intra_asia_capacity_change_pct": -3.918327
+          },
+          {
+            "month": 3,
+            "demand_gap_teu": 1613450.4,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 450000.0,
+            "pulled_from_other_trades_teu": 893450.4,
+            "intra_asia_pulled_teu": 177817.766429,
+            "intra_asia_capacity_change_pct": -3.355052
+          },
+          {
+            "month": 4,
+            "demand_gap_teu": 1613450.4,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 600000.0,
+            "pulled_from_other_trades_teu": 743450.4,
+            "intra_asia_pulled_teu": 147964.217799,
+            "intra_asia_capacity_change_pct": -2.791778
+          },
+          {
+            "month": 5,
+            "demand_gap_teu": 1613450.4,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 750000.0,
+            "pulled_from_other_trades_teu": 593450.4,
+            "intra_asia_pulled_teu": 118110.66917,
+            "intra_asia_capacity_change_pct": -2.228503
+          },
+          {
+            "month": 6,
+            "demand_gap_teu": 1613450.4,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 900000.0,
+            "pulled_from_other_trades_teu": 443450.4,
+            "intra_asia_pulled_teu": 88257.120541,
+            "intra_asia_capacity_change_pct": -1.665229
+          },
+          {
+            "month": 7,
+            "demand_gap_teu": 1613450.4,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1050000.0,
+            "pulled_from_other_trades_teu": 293450.4,
+            "intra_asia_pulled_teu": 58403.571911,
+            "intra_asia_capacity_change_pct": -1.101954
+          },
+          {
+            "month": 8,
+            "demand_gap_teu": 1613450.4,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1200000.0,
+            "pulled_from_other_trades_teu": 143450.4,
+            "intra_asia_pulled_teu": 28550.023282,
+            "intra_asia_capacity_change_pct": -0.53868
+          },
+          {
+            "month": 9,
+            "demand_gap_teu": 1613450.4,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1343450.4,
+            "pulled_from_other_trades_teu": 0.0,
+            "intra_asia_pulled_teu": 0.0,
+            "intra_asia_capacity_change_pct": -0.0
+          },
+          {
+            "month": 10,
+            "demand_gap_teu": 1613450.4,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1343450.4,
+            "pulled_from_other_trades_teu": 0.0,
+            "intra_asia_pulled_teu": 0.0,
+            "intra_asia_capacity_change_pct": -0.0
+          },
+          {
+            "month": 11,
+            "demand_gap_teu": 1613450.4,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1343450.4,
+            "pulled_from_other_trades_teu": 0.0,
+            "intra_asia_pulled_teu": 0.0,
+            "intra_asia_capacity_change_pct": -0.0
+          },
+          {
+            "month": 12,
+            "demand_gap_teu": 1613450.4,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1343450.4,
+            "pulled_from_other_trades_teu": 0.0,
+            "intra_asia_pulled_teu": 0.0,
+            "intra_asia_capacity_change_pct": -0.0
+          },
+          {
+            "month": 13,
+            "demand_gap_teu": 1613450.4,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1343450.4,
+            "pulled_from_other_trades_teu": 0.0,
+            "intra_asia_pulled_teu": 0.0,
+            "intra_asia_capacity_change_pct": -0.0
+          },
+          {
+            "month": 14,
+            "demand_gap_teu": 1613450.4,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1343450.4,
+            "pulled_from_other_trades_teu": 0.0,
+            "intra_asia_pulled_teu": 0.0,
+            "intra_asia_capacity_change_pct": -0.0
+          },
+          {
+            "month": 15,
+            "demand_gap_teu": 1613450.4,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1343450.4,
+            "pulled_from_other_trades_teu": 0.0,
+            "intra_asia_pulled_teu": 0.0,
+            "intra_asia_capacity_change_pct": -0.0
+          },
+          {
+            "month": 16,
+            "demand_gap_teu": 1613450.4,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1343450.4,
+            "pulled_from_other_trades_teu": 0.0,
+            "intra_asia_pulled_teu": 0.0,
+            "intra_asia_capacity_change_pct": -0.0
+          },
+          {
+            "month": 17,
+            "demand_gap_teu": 1613450.4,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1343450.4,
+            "pulled_from_other_trades_teu": 0.0,
+            "intra_asia_pulled_teu": 0.0,
+            "intra_asia_capacity_change_pct": -0.0
+          },
+          {
+            "month": 18,
+            "demand_gap_teu": 1613450.4,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1343450.4,
+            "pulled_from_other_trades_teu": 0.0,
+            "intra_asia_pulled_teu": 0.0,
+            "intra_asia_capacity_change_pct": -0.0
+          }
+        ]
+      },
+      {
+        "id": "base",
+        "label_ko": "기본",
+        "description_ko": "우회 수요가 전부 생기고, 다른 항로에서 투입 선복 비례로 차출합니다.",
+        "demand_factor": 1.0,
+        "intra_asia_pull_weight": 1.0,
+        "delivery_buffer_share": 1.0,
+        "peak_month": 2,
+        "peak_pulled_teu": 1446813.0,
+        "peak_intra_asia_pulled_teu": 287950.015021,
+        "peak_intra_asia_capacity_change_pct": -5.433019,
+        "recovery_month": 12,
+        "months": [
+          {
+            "month": 0,
+            "demand_gap_teu": 0.0,
+            "idle_used_teu": 0.0,
+            "deliveries_used_teu": 0.0,
+            "pulled_from_other_trades_teu": 0.0,
+            "intra_asia_pulled_teu": 0.0,
+            "intra_asia_capacity_change_pct": -0.0
+          },
+          {
+            "month": 1,
+            "demand_gap_teu": 1008406.5,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 150000.0,
+            "pulled_from_other_trades_teu": 588406.5,
+            "intra_asia_pulled_teu": 117106.813744,
+            "intra_asia_capacity_change_pct": -2.209563
+          },
+          {
+            "month": 2,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 300000.0,
+            "pulled_from_other_trades_teu": 1446813.0,
+            "intra_asia_pulled_teu": 287950.015021,
+            "intra_asia_capacity_change_pct": -5.433019
+          },
+          {
+            "month": 3,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 450000.0,
+            "pulled_from_other_trades_teu": 1296813.0,
+            "intra_asia_pulled_teu": 258096.466391,
+            "intra_asia_capacity_change_pct": -4.869745
+          },
+          {
+            "month": 4,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 600000.0,
+            "pulled_from_other_trades_teu": 1146813.0,
+            "intra_asia_pulled_teu": 228242.917762,
+            "intra_asia_capacity_change_pct": -4.30647
+          },
+          {
+            "month": 5,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 750000.0,
+            "pulled_from_other_trades_teu": 996813.0,
+            "intra_asia_pulled_teu": 198389.369133,
+            "intra_asia_capacity_change_pct": -3.743196
+          },
+          {
+            "month": 6,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 900000.0,
+            "pulled_from_other_trades_teu": 846813.0,
+            "intra_asia_pulled_teu": 168535.820503,
+            "intra_asia_capacity_change_pct": -3.179921
+          },
+          {
+            "month": 7,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1050000.0,
+            "pulled_from_other_trades_teu": 696813.0,
+            "intra_asia_pulled_teu": 138682.271874,
+            "intra_asia_capacity_change_pct": -2.616647
+          },
+          {
+            "month": 8,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1200000.0,
+            "pulled_from_other_trades_teu": 546813.0,
+            "intra_asia_pulled_teu": 108828.723244,
+            "intra_asia_capacity_change_pct": -2.053372
+          },
+          {
+            "month": 9,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1350000.0,
+            "pulled_from_other_trades_teu": 396813.0,
+            "intra_asia_pulled_teu": 78975.174615,
+            "intra_asia_capacity_change_pct": -1.490098
+          },
+          {
+            "month": 10,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1500000.0,
+            "pulled_from_other_trades_teu": 246813.0,
+            "intra_asia_pulled_teu": 49121.625986,
+            "intra_asia_capacity_change_pct": -0.926823
+          },
+          {
+            "month": 11,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1650000.0,
+            "pulled_from_other_trades_teu": 96813.0,
+            "intra_asia_pulled_teu": 19268.077356,
+            "intra_asia_capacity_change_pct": -0.363549
+          },
+          {
+            "month": 12,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1746813.0,
+            "pulled_from_other_trades_teu": 0.0,
+            "intra_asia_pulled_teu": 0.0,
+            "intra_asia_capacity_change_pct": -0.0
+          },
+          {
+            "month": 13,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1746813.0,
+            "pulled_from_other_trades_teu": 0.0,
+            "intra_asia_pulled_teu": 0.0,
+            "intra_asia_capacity_change_pct": -0.0
+          },
+          {
+            "month": 14,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1746813.0,
+            "pulled_from_other_trades_teu": 0.0,
+            "intra_asia_pulled_teu": 0.0,
+            "intra_asia_capacity_change_pct": -0.0
+          },
+          {
+            "month": 15,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1746813.0,
+            "pulled_from_other_trades_teu": 0.0,
+            "intra_asia_pulled_teu": 0.0,
+            "intra_asia_capacity_change_pct": -0.0
+          },
+          {
+            "month": 16,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1746813.0,
+            "pulled_from_other_trades_teu": 0.0,
+            "intra_asia_pulled_teu": 0.0,
+            "intra_asia_capacity_change_pct": -0.0
+          },
+          {
+            "month": 17,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1746813.0,
+            "pulled_from_other_trades_teu": 0.0,
+            "intra_asia_pulled_teu": 0.0,
+            "intra_asia_capacity_change_pct": -0.0
+          },
+          {
+            "month": 18,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1746813.0,
+            "pulled_from_other_trades_teu": 0.0,
+            "intra_asia_pulled_teu": 0.0,
+            "intra_asia_capacity_change_pct": -0.0
+          }
+        ]
+      },
+      {
+        "id": "stress",
+        "label_ko": "스트레스",
+        "description_ko": "선사가 수익성 높은 항로를 지키며 역내 아시아에서 1.5배 더 빼 가고, 신조선의 30%는 정상 수요 증가에 쓰입니다.",
+        "demand_factor": 1.0,
+        "intra_asia_pull_weight": 1.5,
+        "delivery_buffer_share": 0.7,
+        "peak_month": 2,
+        "peak_pulled_teu": 1536813.0,
+        "peak_intra_asia_pulled_teu": 417269.923156,
+        "peak_intra_asia_capacity_change_pct": -7.873017,
+        "recovery_month": 17,
+        "months": [
+          {
+            "month": 0,
+            "demand_gap_teu": 0.0,
+            "idle_used_teu": 0.0,
+            "deliveries_used_teu": 0.0,
+            "pulled_from_other_trades_teu": 0.0,
+            "intra_asia_pulled_teu": 0.0,
+            "intra_asia_capacity_change_pct": -0.0
+          },
+          {
+            "month": 1,
+            "demand_gap_teu": 1008406.5,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 105000.0,
+            "pulled_from_other_trades_teu": 633406.5,
+            "intra_asia_pulled_teu": 171980.248463,
+            "intra_asia_capacity_change_pct": -3.24491
+          },
+          {
+            "month": 2,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 210000.0,
+            "pulled_from_other_trades_teu": 1536813.0,
+            "intra_asia_pulled_teu": 417269.923156,
+            "intra_asia_capacity_change_pct": -7.873017
+          },
+          {
+            "month": 3,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 315000.0,
+            "pulled_from_other_trades_teu": 1431813.0,
+            "intra_asia_pulled_teu": 388760.701844,
+            "intra_asia_capacity_change_pct": -7.335108
+          },
+          {
+            "month": 4,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 420000.0,
+            "pulled_from_other_trades_teu": 1326813.0,
+            "intra_asia_pulled_teu": 360251.480533,
+            "intra_asia_capacity_change_pct": -6.797198
+          },
+          {
+            "month": 5,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 525000.0,
+            "pulled_from_other_trades_teu": 1221813.0,
+            "intra_asia_pulled_teu": 331742.259221,
+            "intra_asia_capacity_change_pct": -6.259288
+          },
+          {
+            "month": 6,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 630000.0,
+            "pulled_from_other_trades_teu": 1116813.0,
+            "intra_asia_pulled_teu": 303233.03791,
+            "intra_asia_capacity_change_pct": -5.721378
+          },
+          {
+            "month": 7,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 735000.0,
+            "pulled_from_other_trades_teu": 1011813.0,
+            "intra_asia_pulled_teu": 274723.816598,
+            "intra_asia_capacity_change_pct": -5.183468
+          },
+          {
+            "month": 8,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 840000.0,
+            "pulled_from_other_trades_teu": 906813.0,
+            "intra_asia_pulled_teu": 246214.595287,
+            "intra_asia_capacity_change_pct": -4.645558
+          },
+          {
+            "month": 9,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 945000.0,
+            "pulled_from_other_trades_teu": 801813.0,
+            "intra_asia_pulled_teu": 217705.373975,
+            "intra_asia_capacity_change_pct": -4.107649
+          },
+          {
+            "month": 10,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1050000.0,
+            "pulled_from_other_trades_teu": 696813.0,
+            "intra_asia_pulled_teu": 189196.152664,
+            "intra_asia_capacity_change_pct": -3.569739
+          },
+          {
+            "month": 11,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1155000.0,
+            "pulled_from_other_trades_teu": 591813.0,
+            "intra_asia_pulled_teu": 160686.931352,
+            "intra_asia_capacity_change_pct": -3.031829
+          },
+          {
+            "month": 12,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1260000.0,
+            "pulled_from_other_trades_teu": 486813.0,
+            "intra_asia_pulled_teu": 132177.710041,
+            "intra_asia_capacity_change_pct": -2.493919
+          },
+          {
+            "month": 13,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1365000.0,
+            "pulled_from_other_trades_teu": 381813.0,
+            "intra_asia_pulled_teu": 103668.48873,
+            "intra_asia_capacity_change_pct": -1.956009
+          },
+          {
+            "month": 14,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1470000.0,
+            "pulled_from_other_trades_teu": 276813.0,
+            "intra_asia_pulled_teu": 75159.267418,
+            "intra_asia_capacity_change_pct": -1.418099
+          },
+          {
+            "month": 15,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1575000.0,
+            "pulled_from_other_trades_teu": 171813.0,
+            "intra_asia_pulled_teu": 46650.046107,
+            "intra_asia_capacity_change_pct": -0.88019
+          },
+          {
+            "month": 16,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1680000.0,
+            "pulled_from_other_trades_teu": 66813.0,
+            "intra_asia_pulled_teu": 18140.824795,
+            "intra_asia_capacity_change_pct": -0.34228
+          },
+          {
+            "month": 17,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1746813.0,
+            "pulled_from_other_trades_teu": 0.0,
+            "intra_asia_pulled_teu": 0.0,
+            "intra_asia_capacity_change_pct": -0.0
+          },
+          {
+            "month": 18,
+            "demand_gap_teu": 2016813.0,
+            "idle_used_teu": 270000.0,
+            "deliveries_used_teu": 1746813.0,
+            "pulled_from_other_trades_teu": 0.0,
+            "intra_asia_pulled_teu": 0.0,
+            "intra_asia_capacity_change_pct": -0.0
+          }
+        ]
+      }
+    ],
+    "warning_ko": "수에즈·바브엘만데브가 모두 막혀 희망봉으로 도는 경우의 시나리오입니다. 항로별 투입 TEU·유휴선·인도량은 원문 미확인 추정 앵커이고, 차출 배분은 가정입니다. 예측이나 관측값이 아닙니다."
+  },
   "hormuz_annual_outlook": {
     "contract_version": "hormuz-annual-outlook-v1",
     "method_id": "single_eia_release_fixed_quarter_daily_rate_to_year_end",
@@ -163093,7 +163980,7 @@
   },
   "official_cargo_monitor": {
     "contract_version": "official-chokepoint-cargo-v1",
-    "generated_at": "2026-12-10T07:53:13.877046+00:00",
+    "generated_at": "2026-12-10T13:16:32.496304+00:00",
     "status": "available",
     "api_keys_required": [],
     "collection_policy": "keyless_reports_with_last_good_fallback_no_seed_no_daily_imputation",
@@ -163122,7 +164009,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163152,7 +164039,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163182,7 +164069,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163212,7 +164099,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163242,7 +164129,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163272,7 +164159,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163302,7 +164189,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163332,7 +164219,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163362,7 +164249,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163392,7 +164279,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163422,7 +164309,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163452,7 +164339,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163482,7 +164369,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163512,7 +164399,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163542,7 +164429,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163572,7 +164459,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163602,7 +164489,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163632,7 +164519,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163662,7 +164549,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163692,7 +164579,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163722,7 +164609,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163752,7 +164639,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163782,7 +164669,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163812,7 +164699,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163844,7 +164731,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163874,7 +164761,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163904,7 +164791,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163934,7 +164821,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163964,7 +164851,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -163994,7 +164881,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164024,7 +164911,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164054,7 +164941,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164084,7 +164971,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164114,7 +165001,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164144,7 +165031,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164174,7 +165061,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164204,7 +165091,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164234,7 +165121,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164264,7 +165151,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164294,7 +165181,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164324,7 +165211,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164354,7 +165241,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164384,7 +165271,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164414,7 +165301,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164444,7 +165331,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164474,7 +165361,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164504,7 +165391,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164534,7 +165421,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164566,7 +165453,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164596,7 +165483,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164626,7 +165513,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164656,7 +165543,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164686,7 +165573,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164716,7 +165603,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164746,7 +165633,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164776,7 +165663,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164806,7 +165693,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164836,7 +165723,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164866,7 +165753,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164896,7 +165783,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164926,7 +165813,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164956,7 +165843,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -164986,7 +165873,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -165016,7 +165903,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -165046,7 +165933,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -165076,7 +165963,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -165106,7 +165993,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -165136,7 +166023,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -165166,7 +166053,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -165196,7 +166083,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -165226,7 +166113,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -165256,7 +166143,7 @@
               "upstream_provider": "Vortexa with EIA analysis",
               "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
               "source_published_at": "2026-11-16",
-              "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+              "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
               "revision_status": "revisable_institution_estimate",
               "method_id": "official_table_unit_conversion_only",
               "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -165268,12 +166155,12 @@
           ]
         },
         "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
-        "last_attempt_at": "2026-12-10T07:53:13.877046+00:00",
+        "last_attempt_at": "2026-12-10T13:16:32.496304+00:00",
         "api_key_required": false,
         "source_published_at": "2026-11-16",
         "content_sha256": "997f445233fb1090cc9f2fca1c420c60960a4cd2bbb45bae36e95b043b38138c",
         "status": "fetched",
-        "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+        "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
         "error_code": null,
         "missing_optional_tables": []
       },
@@ -165305,10 +166192,10 @@
           }
         ],
         "source_url": "https://www.imo.org/en/mediacentre/hottopics/pages/middle-east-strait-of-hormuz.aspx",
-        "last_attempt_at": "2026-12-10T07:53:13.877046+00:00",
+        "last_attempt_at": "2026-12-10T13:16:32.496304+00:00",
         "api_key_required": false,
         "status": "fetched",
-        "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+        "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
         "error_code": null
       },
       "imo_red_sea": {
@@ -165345,10 +166232,10 @@
           }
         ],
         "source_url": "https://www.imo.org/en/mediacentre/hottopics/pages/red-sea.aspx",
-        "last_attempt_at": "2026-12-10T07:53:13.877046+00:00",
+        "last_attempt_at": "2026-12-10T13:16:32.496304+00:00",
         "api_key_required": false,
         "status": "fetched",
-        "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+        "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
         "error_code": null
       },
       "iea": {
@@ -165390,7 +166277,7 @@
         },
         "source_url": "https://www.iea.org/topics/the-middle-east-and-global-energy-markets",
         "api_key_required": false,
-        "last_attempt_at": "2026-12-10T07:53:13.877046+00:00",
+        "last_attempt_at": "2026-12-10T13:16:32.496304+00:00",
         "collection_policy": "official_topic_discovery_max_4_reports_explicit_cc_by_facts_only",
         "candidate_errors": [
           {
@@ -165433,7 +166320,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -165471,7 +166358,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -165509,7 +166396,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -165547,7 +166434,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -165624,7 +166511,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -165654,7 +166541,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -165684,7 +166571,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -165714,7 +166601,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -165744,7 +166631,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -165774,7 +166661,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -165804,7 +166691,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -165834,7 +166721,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -165864,7 +166751,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -165894,7 +166781,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -165924,7 +166811,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -165954,7 +166841,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -165984,7 +166871,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -166014,7 +166901,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -166044,7 +166931,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -166074,7 +166961,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -166104,7 +166991,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -166134,7 +167021,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -166164,7 +167051,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -166194,7 +167081,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -166224,7 +167111,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -166254,7 +167141,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -166284,7 +167171,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -166314,7 +167201,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -166619,7 +167506,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -166657,7 +167544,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -166695,7 +167582,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -166733,7 +167620,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -166774,7 +167661,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -166804,7 +167691,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -166834,7 +167721,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -166864,7 +167751,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -166894,7 +167781,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -166924,7 +167811,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -166954,7 +167841,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -166984,7 +167871,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -167014,7 +167901,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -167044,7 +167931,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -167074,7 +167961,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -167104,7 +167991,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -167134,7 +168021,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -167164,7 +168051,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -167194,7 +168081,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -167224,7 +168111,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -167254,7 +168141,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -167284,7 +168171,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -167314,7 +168201,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -167344,7 +168231,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -167374,7 +168261,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -167404,7 +168291,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -167434,7 +168321,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -167464,7 +168351,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -167719,7 +168606,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -167757,7 +168644,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -167795,7 +168682,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -167833,7 +168720,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -167870,7 +168757,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -167900,7 +168787,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -167930,7 +168817,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -167960,7 +168847,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -167990,7 +168877,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -168020,7 +168907,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -168050,7 +168937,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -168080,7 +168967,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -168110,7 +168997,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -168140,7 +169027,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -168170,7 +169057,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -168200,7 +169087,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -168230,7 +169117,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -168260,7 +169147,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -168290,7 +169177,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -168320,7 +169207,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -168350,7 +169237,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -168380,7 +169267,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -168410,7 +169297,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -168440,7 +169327,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -168470,7 +169357,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -168500,7 +169387,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -168530,7 +169417,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -168560,7 +169447,7 @@
             "upstream_provider": "Vortexa with EIA analysis",
             "source_url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
             "source_published_at": "2026-11-16",
-            "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+            "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
             "revision_status": "revisable_institution_estimate",
             "method_id": "official_table_unit_conversion_only",
             "reuse_status": "publisher_reuse_permitted_third_party_exceptions_apply",
@@ -168831,7 +169718,7 @@
   },
   "hormuz_reconstruction": {
     "contract_version": "hormuz-reconstruction-v1",
-    "generated_at": "2026-12-10T07:53:13.877046+00:00",
+    "generated_at": "2026-12-10T13:16:32.496304+00:00",
     "status": "available",
     "api_keys_required": [],
     "method_document": "New for anti/scripts/shipping_capacity/HORMUZ_UNOBSERVED_FLOW_RESEARCH.md",
@@ -170357,7 +171244,7 @@
         "reuse_status": "free_public_statistics_site_rights_reserved_individual_facts_cited",
         "attribution": "Source: JODI-Oil World Database (jodidata.org). Individual monthly figures cited; not a bulk redistribution.",
         "api_key_required": false,
-        "last_attempt_at": "2026-12-10T07:53:13.877046+00:00",
+        "last_attempt_at": "2026-12-10T13:16:32.496304+00:00",
         "data": {
           "observations": [
             {
@@ -170798,7 +171685,7 @@
           ]
         },
         "status": "fetched",
-        "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+        "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
         "error_code": null
       },
       "comtrade": {
@@ -170808,7 +171695,7 @@
         "reuse_status": "free_visualization_redissemination_policy_attribution",
         "attribution": "Source: UN Comtrade, United Nations Statistics Division; monthly HS 2709 imports, keyless public preview.",
         "api_key_required": false,
-        "last_attempt_at": "2026-12-10T07:53:13.877046+00:00",
+        "last_attempt_at": "2026-12-10T13:16:32.496304+00:00",
         "data": {
           "months": [
             "2026-06",
@@ -171208,11 +172095,23 @@
           ],
           "cell_errors": [
             {
+              "key": "JP:2026-08",
+              "error_code": "HTTPError"
+            },
+            {
               "key": "IN:2026-06",
               "error_code": "HTTPError"
             },
             {
+              "key": "IN:2026-09",
+              "error_code": "HTTPError"
+            },
+            {
               "key": "IN:2026-11",
+              "error_code": "HTTPError"
+            },
+            {
+              "key": "KR:2026-06",
               "error_code": "HTTPError"
             },
             {
@@ -171232,13 +172131,13 @@
               "error_code": "HTTPError"
             },
             {
-              "key": "CN:2026-11",
+              "key": "CN:2026-10",
               "error_code": "HTTPError"
             }
           ]
         },
         "status": "fetched",
-        "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+        "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
         "error_code": null
       },
       "sentinel1": {
@@ -171248,7 +172147,7 @@
         "reuse_status": "copernicus_sentinel_free_full_open_metadata_only",
         "attribution": "Contains modified Copernicus Sentinel data (metadata only), Copernicus Data Space Ecosystem STAC.",
         "api_key_required": false,
-        "last_attempt_at": "2026-12-10T07:53:13.877046+00:00",
+        "last_attempt_at": "2026-12-10T13:16:32.496304+00:00",
         "data": {
           "window_start": "2026-11-10",
           "window_end": "2026-12-09",
@@ -171478,14 +172377,14 @@
           ]
         },
         "status": "fetched",
-        "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+        "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
         "error_code": null
       }
     }
   },
   "hormuz_bypass_monitor": {
     "contract_version": "hormuz-bypass-v1",
-    "generated_at": "2026-12-10T07:53:13.877046+00:00",
+    "generated_at": "2026-12-10T13:16:32.496304+00:00",
     "status": "available",
     "api_keys_required": [],
     "route": {
@@ -172032,9 +172931,9 @@
         "source_url": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/Daily_Ports_Data/FeatureServer/0/query",
         "publisher": "IMF PortWatch (Daily Ports Data)",
         "api_key_required": false,
-        "last_attempt_at": "2026-12-10T07:53:13.877046+00:00",
+        "last_attempt_at": "2026-12-10T13:16:32.496304+00:00",
         "status": "fetched",
-        "retrieved_at": "2026-12-10T07:53:13.877046+00:00",
+        "retrieved_at": "2026-12-10T13:16:32.496304+00:00",
         "error_code": null,
         "summary": {
           "monthly": [
