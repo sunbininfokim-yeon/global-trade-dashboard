@@ -39,7 +39,7 @@ export function parseArgs(argv) {
   if (!Number.isInteger(args.sample) || args.sample < 10 || args.sample > 2000) throw Error('Invalid sample size');
   if (!Number.isInteger(args.maxCards) || args.maxCards < 0) throw Error('Invalid max cards');
   if (!args.since) {
-    const d = new Date(); d.setUTCFullYear(d.getUTCFullYear() - 3);
+    const d = new Date(); d.setUTCFullYear(d.getUTCFullYear() - 2);
     args.since = d.toISOString().slice(0, 10);
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(args.since)) throw Error('Invalid --since date');
@@ -96,8 +96,17 @@ export async function loadCards(db, maxCards = 0) {
   return maxCards ? cards.slice(0, maxCards) : cards;
 }
 
+// Vector scope (storage): every card from the last two years, and older cards
+// only when they carry a theme or a non-US link. The rest stay searchable by
+// theme/country/target/name filters without a vector.
+export function wantsVector(card, since) {
+  if (!card.text_hash) return false;
+  if (card.occurred_on && card.occurred_on >= since) return true;
+  return card.themes.length > 0 || card.foreign_entities.length > 0 || card.countries.some(c => c !== 'US');
+}
+
 export function measure(cards, since) {
-  const recent = cards.filter(c => c.occurred_on && c.occurred_on >= since);
+  const recent = cards.filter(c => wantsVector(c, since));
   const unique = list => new Set(list.map(c => c.text_hash).filter(Boolean)).size;
   const count = (list, fn) => list.reduce((acc, c) => { for (const k of [].concat(fn(c))) acc[k] = (acc[k] || 0) + 1; return acc; }, {});
   const vectors = unique(recent);
@@ -194,7 +203,7 @@ async function write(db, cards, since, key) {
     const batch = cards.slice(i, i + 500);
     await rpc('lobby_upsert_cards', { p_rows: batch.map(({ embed_text, ...card }) => card) });
     cardsWritten += batch.length;
-    const wanted = [...new Map(batch.filter(c => c.text_hash && c.occurred_on && c.occurred_on >= since)
+    const wanted = [...new Map(batch.filter(c => wantsVector(c, since))
       .map(c => [c.text_hash, c.embed_text])).entries()];
     if (!wanted.length) continue;
     const missing = new Set(await rpc('lobby_card_vectors_missing', { p_hashes: wanted.map(w => w[0]), p_model: MODEL, p_dims: DIMENSIONS }));

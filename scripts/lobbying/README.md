@@ -39,7 +39,8 @@ outside a plausible source year remain null with their original value preserved.
 Source access failures hold the cursor and keep prior rows. LDA next links and
 source redirects are restricted to official hosts before credentials are sent.
 LDA requires a query filter to fetch page 2 and later. Historical collection
-starts with the current filing year and works backward through 1999, the first
+starts with the current filing year and works backward through 2021 (issue-level
+agencies begin 2021-02-14; older years are out of scope to bound storage). The first
 year in the API's year filter. Refresh resumes within a posted-date window and
 overlaps recent dates on the next pass. Each stream reports the active query's
 count. An old unfiltered cursor is replaced only when a filtered batch commits,

@@ -23,7 +23,10 @@ from core import VERSION, country_code, digest, fara_record, fara_records, lda_r
 BULK = {'registrant': 'Registrants', 'principal': 'ForeignPrincipals',
         'person': 'ShortForms', 'document': 'RegistrantDocs'}
 LDA = 'https://lda.gov/api/v1/filings/'
-LDA_FIRST_FILING_YEAR = 1999  # Earliest value in the official filings API schema.
+# Before 2021-02-14 the API lists agencies only per filing, not per issue, so
+# "who lobbied where on what" cannot be answered; older years would cost ~0.35GB
+# per year of raw records. Collection starts at filing year 2021 (user, 2026-12-10).
+LDA_FIRST_FILING_YEAR = 2021
 LDA_CURSOR_VERSION = 2
 
 

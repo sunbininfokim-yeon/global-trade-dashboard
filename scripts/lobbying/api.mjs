@@ -72,7 +72,7 @@ export async function handleLobbying(request, env, read, rpc, embedQuery) {
       for (const name of ['year_from', 'year_to']) {
         if (!q.has(name)) continue;
         const year = Number(q.get(name));
-        if (!Number.isInteger(year) || year < 1999 || year > 2100) return json({error: 'Invalid ' + name}, 400);
+        if (!Number.isInteger(year) || year < 2000 || year > 2100) return json({error: 'Invalid ' + name}, 400);
         filters[name] = year;
       }
       if (q.has('policy_id') || q.has('policy_type')) {

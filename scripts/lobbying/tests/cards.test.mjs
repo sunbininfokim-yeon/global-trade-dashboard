@@ -70,7 +70,7 @@ test('measure counts unique recent texts and estimates storage', () => {
   const cards = [
     ldaCard(activity('Energy permitting', 'ENG', 'a'), record),
     ldaCard(activity('Energy permitting', 'ENG', 'b'), record),
-    ldaCard(activity('Old issue', 'TRD', 'c'), { ...record, source_date: '2001-01-01', filing_year: '2001' }),
+    ldaCard(activity('Old issue', 'TRD', 'c'), { ...record, source_date: '2021-03-01', filing_year: '2021', foreign_entities: [] }),
   ];
   const m = measure(cards, '2024-01-01');
   assert.equal(m.cards, 3);
@@ -130,4 +130,14 @@ test('vector upserts halve and retry after a statement timeout', async () => {
   assert.deepEqual(calls, [50, 25, 13, 12, 25, 13, 12]);
   const fatal = async () => { const e = Error('Database HTTP 400'); e.status = 400; throw e; };
   await assert.rejects(upsertVectors(fatal, [{}], async () => {}));
+});
+
+test('vector scope: recent cards, plus older themed or non-US cards only', async () => {
+  const { wantsVector } = await import('../embed_cards.mjs');
+  const old = { ...record, source_date: '2021-06-01', filing_year: '2021', foreign_entities: [] };
+  assert.equal(wantsVector(ldaCard(activity('Tax policy', 'TAX'), old), '2024-12-10'), false);
+  assert.equal(wantsVector(ldaCard(activity('LNG export permits', 'FUE'), old), '2024-12-10'), true);
+  assert.equal(wantsVector(ldaCard(activity('Tax policy', 'TAX'), { ...old, foreign_entities: [{ name: 'X', country: 'KR' }] }), '2024-12-10'), true);
+  assert.equal(wantsVector(ldaCard(activity('Tax policy', 'TAX'), { ...old, source_date: '2026-01-01' }), '2024-12-10'), true);
+  assert.equal(wantsVector(ldaCard(activity('  '), { ...old, source_date: '2026-01-01' }), '2024-12-10'), false);
 });
