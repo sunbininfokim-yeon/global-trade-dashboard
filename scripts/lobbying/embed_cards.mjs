@@ -14,6 +14,7 @@ import { ldaCard, faraCard, truncate, cosine, estimateBytes, MODEL, DIMENSIONS, 
 
 const PAGE = 1000;
 const EMBED_BATCH = 50;
+const VECTOR_BATCH = 100;
 
 export const QUERIES = {
   semiconductors: '반도체 보조금, 반도체 수출통제, 칩 제조 공장 관련 로비',
@@ -186,8 +187,12 @@ async function write(db, cards, since, key) {
     const todo = wanted.filter(w => missing.has(w[0]));
     if (!todo.length) continue;
     const vectors = (await embed(todo.map(w => w[1]), 'RETRIEVAL_DOCUMENT', DIMENSIONS, key)).map(v => truncate(v, DIMENSIONS));
-    await rpc('lobby_upsert_card_vectors', { p_rows: todo.map(([hash], j) => ({ text_hash: hash, model: MODEL, dims: DIMENSIONS, embedding: vectors[j] })) });
-    vectorsWritten += todo.length;
+    // HNSW inserts get slower as the graph grows; small calls stay under the 8s statement timeout.
+    for (let k = 0; k < todo.length; k += VECTOR_BATCH) {
+      const rows = todo.slice(k, k + VECTOR_BATCH).map(([hash], j) => ({ text_hash: hash, model: MODEL, dims: DIMENSIONS, embedding: vectors[k + j] }));
+      await rpc('lobby_upsert_card_vectors', { p_rows: rows });
+      vectorsWritten += rows.length;
+    }
   }
   return { cards_written: cardsWritten, vectors_written: vectorsWritten };
 }

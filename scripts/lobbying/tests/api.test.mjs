@@ -50,3 +50,25 @@ test('structured search validates filters before embedding and passes the same G
   assert.equal(result.status, 200);
   assert.equal(embedded, true);
 });
+
+test('activity cards validate filters before embedding and send a 768-dim prefix', async () => {
+  let embedded = false;
+  const embed = async () => { embedded = true; return Array.from({length: 1536}, (_, i) => (i < 768 ? 1 : 5)); };
+  for (const bad of ['theme=steel', 'country=kr', 'year_from=1800', 'policy_type=bill&policy_id=x%29']) {
+    const res = await handleLobbying(request('cards?mode=semantic&q=x&' + bad), {}, null, () => { throw Error('DB called'); }, embed);
+    assert.equal(res.status, 400);
+  }
+  assert.equal(embedded, false);
+  let args;
+  const res = await handleLobbying(request('cards?mode=semantic&q=%EB%B0%98%EB%8F%84%EC%B2%B4&theme=semiconductors&country=KR'), {}, null,
+    async (_env, name, a) => { assert.equal(name, 'lobby_card_search'); args = a; return {items: []}; }, embed);
+  assert.equal(res.status, 200);
+  const vector = JSON.parse(args.p_embedding);
+  assert.equal(vector.length, 768);
+  assert.ok(Math.abs(Math.hypot(...vector) - 1) < 1e-9);
+  assert.deepEqual({theme: args.p_filters.theme, country: args.p_filters.country, q: args.p_filters.q}, {theme: 'semiconductors', country: 'KR', q: undefined});
+  const keyword = await handleLobbying(request('cards?q=coupang'), {}, null, async (_env, _n, a) => { args = a; return {items: []}; });
+  assert.equal(keyword.status, 200);
+  assert.equal(args.p_filters.q, 'coupang');
+  assert.equal(args.p_embedding, null);
+});

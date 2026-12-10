@@ -8,7 +8,8 @@
 | 부분 | 담당 | 위치 |
 |---|---|---|
 | 카드 변환·임베딩 계산 | Claude | `scripts/lobbying/cards.mjs`, `embed_cards.mjs`, `.github/workflows/lobbying_vectors.yml` |
-| Supabase 테이블·함수·인덱스 | **Codex** | 아래 계약 (마이그레이션) |
+| Supabase 카드·벡터 테이블·함수 | Claude (2026-12-10 사용자 지시로 적용) | `supabase/migrations/20261210120301_lobbying_activity_cards.sql` |
+| 기존 수집 실패(텍스트 대기열·claim)·원문 축소 | **Codex** | 아래 Codex 프롬프트 |
 | 검색 API·화면 | Claude | `scripts/lobbying/api.mjs`, `New for anti/policy-lobbying/` |
 
 계산은 GitHub Actions(`AI_STUDIO_API_KEY`)에서 하고, 결과는 Supabase에만 저장한다.
@@ -32,13 +33,28 @@ Cloudflare에는 새 저장소(Vectorize·R2)를 쓰지 않는다. 워커는 검
 벡터에는 **무엇을(설명문)**만 넣는다. 누가·어디에는 필터 컬럼이다.
 실측(2026-12-10, LDA 40,191블록): 설명문 기준 고유 30,390개, 의뢰인·기관까지 넣으면 39,647개로 거의 안 줄었다.
 
+## 분리 원칙
+
+- 미국 정책 검색(`policy_search_*`, 발의·기존 법안·행정명령·규정)과 인도네시아 테이블과 **섞지 않는다**.
+  로비 카드는 `lobby_cards`·`lobby_text_vectors`·`lobby_card_search` 만 쓰고, 다른 테이블에 트리거를 걸지 않는다.
+- 법안과의 연결은 지금은 **명시적 ID 링크**(`lobby_policy_links`, confirmed)만: 카드마다 `policy_links` 로 붙고,
+  `policy_type`+`policy_id` 필터로 "이 법안을 언급한 로비"를 찾는다.
+- 나중의 의미 연결(로비 내용 ↔ 법안 요약)은 같은 모델이므로 가능하다: 법안 1536 벡터의 앞 768을 잘라 정규화하면
+  같은 공간이 된다. 그때도 결과는 별도 "후보" 테이블에 두고 확정 링크와 구분한다.
+
+## 실측 결과 (2026-12-10 Actions)
+
+- `measure`: 카드 41,455 (LDA 41,418 · FARA 37), 최근 3년 고유 문장 31,433, 768 halfvec 예상 heap 50MB + HNSW 55MB
+- `sample` (400문장, 한국어 주제 질의, 3072 대비 상위10 겹침): 1536 0.9–1.0 · **768 0.9–1.0** · 256 0.6–0.9
+  → 768 확정. 키워드 주제 일치율 768은 5개 주제 모두 1.0.
+
 ## 용량 기준
 
 - 모델 `gemini-embedding-001`, **768차원, halfvec** (벡터당 약 1.5KB; 현 미국 정책은 1536 float32 = 6KB)
 - 벡터는 **최근 3년** 활동만 (`--since`). 전 기간 카드에는 주제 라벨만 저장해 주제 검색은 1999년까지 된다.
 - `sample` 모드가 같은 표본을 3072/1536/768/256으로 잘라 상위 10개 겹침을 보고한다. 768 품질은 이 결과로 확정한다.
 
-## Supabase 계약 (Codex 마이그레이션)
+## Supabase 계약 (적용됨: 20261210120301)
 
 `embed_cards.mjs --mode write` 가 부르는 함수. 모두 service_role 전용, 8초 statement timeout 안에서 끝나야 한다.
 
@@ -102,19 +118,13 @@ lobby_upsert_card_vectors(p_rows jsonb) returns integer           -- [{text_hash
 ## Codex 시작 프롬프트 (사용자가 Codex에 붙여 넣기)
 
 ```
-LOBBYING-VECTORS-20261210 Supabase 작업을 맡아 줘.
-1. 최신 main에서 codex/lobbying-vectors-schema-<날짜> 브랜치를 만든다.
-   (PR #1318 이 아직 미병합이면 claude/dreamy-bardeen-de9g17 의 docs/ops/lobbying-vectors.md 를 읽는다.)
-2. docs/ops/lobbying-vectors.md 의 "Supabase 계약"대로 마이그레이션 1개를 만든다:
-   lobby_cards, lobby_text_vectors(halfvec(768), HNSW halfvec_cosine_ops),
-   lobby_upsert_cards / lobby_card_vectors_missing / lobby_upsert_card_vectors (service_role 전용),
-   그리고 필터(themes·countries·actor/intermediary 이름·targets·연도·source)+선택적 쿼리 벡터 검색 함수 lobby_card_search.
-   모든 RPC는 authenticator 8초 statement_timeout 안에서 끝나야 한다 — EXPLAIN ANALYZE 로 확인.
-3. 같은 PR 또는 별도 PR로 기존 실패 두 건을 고친다 (2026-12-09 실측):
+LOBBYING-VECTORS 후속 Supabase 정리를 맡아 줘. 카드·벡터 스키마(20261210120301)는 Claude가 이미 적용했다 — 건드리지 말 것.
+1. 최신 main에서 codex/lobbying-db-cleanup-<날짜> 브랜치를 만든다. 모든 RPC는 authenticator 8초 statement_timeout 안 — EXPLAIN ANALYZE 로 확인.
+2. 기존 실패 두 건을 고친다 (2026-12-09 실측):
    - collect(text): 텍스트 대기열 조회 10초. 정렬(last_text_attempt asc nulls first, source_date desc nulls last)에 맞는 부분 인덱스 필요.
    - structure(fara/lda): lobby_claim_structure 가 lobby_records 순차 스캔(2.5초+). 재개 작업 우선 → 새 문서는 부분 인덱스로 고르는 두 단계로.
-4. 원문 대신 요약+링크 원칙: lobby_records.raw_payload·pages·body_text, lobby_record_versions 전체 사본 축소 계획을 제안(삭제는 사용자 확인 후).
-5. 미국 정책 policy_search_passages(1536 float32, 1.68GB)를 768 halfvec 으로 줄이는 안은 상위10 겹침 비교 결과와 함께 제안만 한다.
-6. 운영 DB 적용·병합은 사용자 확인 후. 끝나면 ./tools/ops/handoff.sh codex "요약".
+3. 원문 대신 요약+링크 원칙: lobby_records.raw_payload·pages·body_text, lobby_record_versions 전체 사본 축소 계획을 제안(삭제는 사용자 확인 후).
+4. 미국 정책 policy_search_passages(1536 float32, 1.68GB)를 768 halfvec 으로 줄이는 안은 상위10 겹침 비교 결과와 함께 제안만 한다.
+5. 운영 DB 적용·병합은 사용자 확인 후. 끝나면 ./tools/ops/handoff.sh codex "요약".
 Claude 담당(건드리지 말 것): scripts/lobbying/cards.mjs, embed_cards.mjs, .github/workflows/**, Worker, UI.
 ```
