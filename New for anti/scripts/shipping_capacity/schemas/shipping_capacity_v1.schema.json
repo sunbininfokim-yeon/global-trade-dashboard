@@ -200,6 +200,47 @@
         }
       }
     },
+    "container_teu_conversion": {
+      "type": "object",
+      "required": ["method_id", "container_fleet_dwt", "container_fleet_teu", "container_fleet_teu_status", "dwt_per_teu", "warning_ko"],
+      "properties": {
+        "method_id": {"const": "fleet_dwt_per_teu_ratio_v1"},
+        "container_fleet_dwt": {"type": "number", "exclusiveMinimum": 0},
+        "container_fleet_teu": {"type": "number", "exclusiveMinimum": 0},
+        "dwt_per_teu": {"type": "number", "minimum": 5, "maximum": 20}
+      }
+    },
+    "container_cascade": {
+      "type": "object",
+      "required": ["method_id", "status", "as_of", "container_fleet_teu", "affected_trades", "total_additional_teu", "total_additional_share_of_fleet_pct", "donor_trades", "scenarios", "warning_ko"],
+      "properties": {
+        "method_id": {"const": "cape_detour_capacity_cascade_v1"},
+        "affected_trades": {
+          "type": "array", "minItems": 1,
+          "items": {"type": "object", "required": ["id", "name_ko", "deployed_teu", "detour_increase_pct", "increase_basis", "additional_teu"],
+            "properties": {"increase_basis": {"enum": ["engine_detour_comparison", "config_assumption"]}, "additional_teu": {"type": "number", "minimum": 0}}}
+        },
+        "donor_trades": {
+          "type": "array", "minItems": 1,
+          "items": {"type": "object", "required": ["id", "name_ko", "deployed_teu"], "properties": {"deployed_teu": {"type": "number", "exclusiveMinimum": 0}}}
+        },
+        "scenarios": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "label_ko", "description_ko", "peak_month", "peak_pulled_teu", "peak_intra_asia_pulled_teu", "peak_intra_asia_capacity_change_pct", "recovery_month", "months"],
+            "properties": {
+              "recovery_month": {"type": ["integer", "null"]},
+              "peak_intra_asia_capacity_change_pct": {"type": "number", "maximum": 0},
+              "months": {
+                "type": "array", "minItems": 2,
+                "items": {"type": "object", "required": ["month", "demand_gap_teu", "idle_used_teu", "deliveries_used_teu", "pulled_from_other_trades_teu", "intra_asia_pulled_teu", "intra_asia_capacity_change_pct"]}
+              }
+            }
+          }
+        }
+      }
+    },
     "hormuz_annual_outlook": {
       "type": "object",
       "required": ["contract_version", "method_id", "status", "publisher", "source_url", "source_status", "source_published_at", "as_of", "cards", "warning_ko"],
