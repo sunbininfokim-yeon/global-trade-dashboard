@@ -11,7 +11,8 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 
-from balance_sources import EU_SIGNAL_MARKETS, GAS_NET, REGIONS, SOURCES, coal_heat_contents, load_inputs
+from balance_sources import (EU_SIGNAL_MARKETS, GAS_NET, REGIONS, SOURCES, STEO_PAGE, coal_heat_contents, load_inputs,
+                             steo_outlook)
 from build import write_atomic
 from sources import month_index, month_name
 
@@ -24,6 +25,7 @@ GAS_BTU_PER_CF = 1037
 GAS_PJ_PER_BCF = GAS_BTU_PER_CF * 1e9 * 1055.05585262 / 1e15 * GAS_NET
 # Reported power-plant coal series whose scope is the national power sector (power_fuel_burn_v1).
 REPORTED_COAL_SCOPE = ("USA", "JPN", "EU27")
+STEO_SERIES_USED = ("gas_bcfd", "lng_export_bcfd", "lng_import_bcfd", "power_coal_mmst")
 ROOT = Path(__file__).resolve().parents[2]
 OBSERVED_WINTERS = 15
 OBSERVED_MIN_WINTERS = 8
@@ -297,7 +299,7 @@ def gas_forecast(gas, weather, nino, archived, issue, periods, as_of):
                    for case in ("forecast", *cold) if reference is not None and case in structural}
         outlook = shifted.get("forecast") if forecast_verified else reference
         rows.append({
-            "period": period, "actual_pj": actual, "normal_pj": reference,
+            "period": period, "actual_pj": actual, "normal_pj": reference, "seasonal_pj": baseline,
             "forecast_pj": actual if actual is not None else outlook,
             "noaa_pj": shifted.get("forecast"), "cold10_pj": shifted.get("cold10"), "cold20_pj": shifted.get("cold20"),
             "normal_hdd": hdd(normal[period[-2:]]) * days(period),
@@ -396,6 +398,69 @@ def coal_demand(power, burn, code, periods, heat_content):
     return summary
 
 
+SHORT_TON_T = 0.90718474
+
+
+def apply_official(gas, power, steo, periods, heat_content, as_of):
+    """Adopt EIA's Short-Term Energy Outlook for the US: gas consumption, LNG trade and
+    electric-power coal. The other weather cases keep the model's temperature effect, added to
+    the official level; the model's own outlook stays alongside for comparison."""
+    series = (steo or {}).get("series", {})
+    released = (steo or {}).get("released")
+    if not released or released > as_of or not all(period in series.get(key, {}) for key in STEO_SERIES_USED
+                                                   for period in periods):
+        return None
+    for row in gas["months"]:
+        period = row["period"]
+        to_pj = days(period) * GAS_PJ_PER_BCF
+        official = series["gas_bcfd"][period] * to_pj
+        model = row["forecast_pj"]
+        row["model_pj"] = model
+        if row["actual_pj"] is None:
+            row["forecast_pj"] = official
+            for case in ("normal", "noaa", "cold10", "cold20"):
+                if row.get(case + "_pj") is not None:
+                    row[case + "_pj"] = max(0, official + (row[case + "_pj"] - model))
+        row["lng_export_pj"] = series["lng_export_bcfd"][period] * to_pj
+        row["lng_import_pj"] = series["lng_import_bcfd"][period] * to_pj
+    gas["official"] = {"label": "EIA 단기에너지전망(STEO)", "url": STEO_PAGE, "released": released,
+                       "model_pj": sum(row["model_pj"] for row in gas["months"])}
+    if heat_content:
+        for row in power["months"]:
+            tonnes = series["power_coal_mmst"][row["period"]] * SHORT_TON_T
+            row.update(coal_demand_mt=tonnes, coal_demand_pj=tonnes * heat_content["gj_per_t"])
+        estimate = sum(row["coal_input_pj"] for row in power["months"])
+        official = sum(row["coal_demand_pj"] for row in power["months"])
+        previous = power.get("coal_demand", {})
+        power["coal_demand"] = {"basis": "official", "label": "EIA 단기에너지전망(STEO) 전력 부문",
+                                "url": STEO_PAGE, "released": released,
+                                "implied_efficiency": COAL_POWER_EFFICIENCY * estimate / official if official else None,
+                                **({"reference": previous["reported"]} if previous.get("reported") else {})}
+    return released
+
+
+def lng_need(gas):
+    """LNG each weather case calls for in a net LNG importer: the usual same-month imports plus
+    the gap between that case's demand and the usual same-month demand. Pipeline contracts and
+    domestic output are held at their usual level, so the swing lands on LNG (in Europe it can
+    also come out of storage first)."""
+    rows = gas["months"]
+    imports = sum(row.get("lng_import_pj") or 0 for row in rows)
+    exports = sum(row.get("lng_export_pj") or 0 for row in rows)
+    if imports <= exports:
+        return False
+    for row in rows:
+        need = {}
+        for case in SCENARIOS:
+            demand = row.get(case + "_pj")
+            if row["actual_pj"] is not None:
+                need[case] = row.get("lng_import_pj")
+            elif demand is not None and row.get("seasonal_pj") is not None and row.get("lng_import_pj") is not None:
+                need[case] = max(0, row["lng_import_pj"] + demand - row["seasonal_pj"])
+        row["lng_need_pj"] = need
+    return True
+
+
 def annual_point(series, target, method):
     recent = sorted(year for year in series if year < target)[-5:]
     if not recent:
@@ -429,7 +494,7 @@ def annual_outlook(flows, year):
     }
 
 
-def build_balance(inputs, archive, korea, as_of, coal_heat=None, burn=None):
+def build_balance(inputs, archive, korea, as_of, coal_heat=None, burn=None, steo=None):
     annual, gas, power, temperatures, household, nino = inputs
     year = int(as_of[:4]) - (int(as_of[5:7]) <= 2)
     issue = f"{year}-11"
@@ -459,11 +524,12 @@ def build_balance(inputs, archive, korea, as_of, coal_heat=None, burn=None):
                 row["coal_input_mt"] = row["coal_input_pj"] / heat_content["gj_per_t"]
             power_outlook["coal_heat"] = {**heat_content, "gj_per_t": round(heat_content["gj_per_t"], 2)}
         power_outlook["coal_demand"] = coal_demand(power_outlook, burn, code, periods, heat_content)
-        regions[code] = {
-            "label": label, "annual": national, "gas": gas_forecast(gas_region, monthly_temperatures(temperatures[code]),
-                                                                    nino, archive[code], issue, periods, this_month),
-            "power": power_outlook, "heat": heat,
-        }
+        gas_outlook = gas_forecast(gas_region, monthly_temperatures(temperatures[code]),
+                                   nino, archive[code], issue, periods, this_month)
+        if code == "USA":
+            apply_official(gas_outlook, power_outlook, steo, periods, heat_content, as_of)
+        gas_outlook["lng_importer"] = lng_need(gas_outlook)
+        regions[code] = {"label": label, "annual": national, "gas": gas_outlook, "power": power_outlook, "heat": heat}
     return {
         "schema_version": "energy_balance_outlook_v1", "as_of": as_of, "periods": periods,
         "scenarios": list(SCENARIOS),
@@ -494,7 +560,8 @@ def main():
     if not any(archive.values()):
         raise ValueError("No released November NOAA NMME market summaries")
     inputs = load_inputs(args.cache, args.as_of, args.workers)
-    write_atomic(args.output, build_balance(inputs, archive, korea, as_of, coal_heat_contents(args.cache), burn))
+    write_atomic(args.output, build_balance(inputs, archive, korea, as_of, coal_heat_contents(args.cache), burn,
+                                            steo_outlook(args.cache)))
 
 
 if __name__ == "__main__":

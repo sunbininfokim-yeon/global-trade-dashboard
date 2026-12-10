@@ -30,6 +30,7 @@ EU_API = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/"
 EIA_API = "https://www.eia.gov/international/data/csv/"
 NASA_DAILY = "https://power.larc.nasa.gov/api/temporal/daily/point"
 SOURCES = {
+    "steo": ("EIA 단기에너지전망(STEO) 월별 표", "https://www.eia.gov/outlooks/steo/"),
     "iea": ("IEA Global Energy and Climate Model 2026", "https://www.iea.org/files/cb7f1712-aad9-41c8-b80f-dcd37219cb72/GlobalEnergyandClimateModelDocumentation2026.pdf#page=29"),
     "eurostat": ("Eurostat 에너지밸런스 방법론", "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Energy_balance_-_new_methodology"),
     "annual_eu": ("Eurostat 연간 에너지밸런스", "https://ec.europa.eu/eurostat/databrowser/view/nrg_bal_c/default/table?lang=en"),
@@ -282,4 +283,42 @@ def coal_heat_contents(cache):
         if mass[year] > 0 and 5 < heat[year] / mass[year] < 32:
             result["EU27"] = {"gj_per_t": heat[year] / mass[year], "year": year, "basis": "eurostat"}
             break
+    return result
+
+
+STEO_WORKBOOK = "https://www.eia.gov/outlooks/steo/xls/STEO_m.xlsx"
+STEO_PAGE = "https://www.eia.gov/outlooks/steo/"
+STEO_SERIES = {"gas_bcfd": ("5atab", "NGTCPUS"), "lng_export_bcfd": ("5atab", "NGEXPUS_LNG"),
+               "lng_import_bcfd": ("5atab", "NGIMPUS_LNG"), "power_coal_mmst": ("6tab", "CLEPCON_TON")}
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def steo_outlook(cache):
+    """EIA Short-Term Energy Outlook monthly table: US gas consumption and LNG trade (bcf/d)
+    and electric-power coal consumption (million short tons per month), with its release date."""
+    from openpyxl import load_workbook
+
+    book = load_workbook(refresh_file(cache, "steo_m.xlsx", STEO_WORKBOOK), read_only=True, data_only=True)
+    released = None
+    for row in book["Dates"].iter_rows(values_only=True):
+        if row and str(row[0] or "").startswith("Modeling and analysis completion") and hasattr(row[3], "date"):
+            released = row[3].date().isoformat()
+    result = {"released": released, "series": {}}
+    sheets = {}
+    for key, (sheet, code) in STEO_SERIES.items():
+        if sheet not in sheets:
+            sheets[sheet] = list(book[sheet].iter_rows(values_only=True))
+        rows = sheets[sheet]
+        header = next(index for index, row in enumerate(rows) if row and row[2] in MONTHS)
+        columns, year = {}, None
+        for index, (stamp, month) in enumerate(zip(rows[header - 1], rows[header])):
+            if isinstance(stamp, (int, float)) and stamp:
+                year = int(stamp)
+            if year and month in MONTHS:
+                columns[index] = f"{year:04}-{MONTHS.index(month) + 1:02}"
+        line = next((row for row in rows if row and str(row[0] or "").strip() == code), None)
+        if line is None:
+            raise ValueError(f"STEO series {code} missing from {sheet}")
+        result["series"][key] = {period: float(line[index]) for index, period in columns.items()
+                                 if isinstance(line[index], (int, float))}
     return result

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from balance_outlook import GAS_PJ_PER_BCF, coal_demand, hdd, market_method, monthly_temperatures, return_period_cold
+from balance_outlook import GAS_PJ_PER_BCF, apply_official, coal_demand, lng_need, hdd, market_method, monthly_temperatures, return_period_cold
 from balance_sources import eurostat_series
 from build import month_index, month_name, predict, preferred
 from global_outlook import comparison_history, total_period
@@ -235,3 +235,44 @@ class OutlookTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OfficialAndLngTest(unittest.TestCase):
+    def gas(self):
+        return {"months": [{"period": "2027-01", "actual_pj": None, "forecast_pj": 100.0, "normal_pj": 100.0,
+                            "seasonal_pj": 90.0, "cold10_pj": 120.0, "cold20_pj": 125.0, "noaa_pj": 95.0,
+                            "lng_import_pj": 50.0, "lng_export_pj": 0.0}]}
+
+    def test_lng_need_follows_demand_gap_from_usual(self):
+        gas = self.gas()
+        self.assertTrue(lng_need(gas))
+        need = gas["months"][0]["lng_need_pj"]
+        self.assertAlmostEqual(need["normal"], 60.0)
+        self.assertAlmostEqual(need["cold20"], 85.0)
+
+    def test_exporter_gets_no_lng_need(self):
+        gas = self.gas()
+        gas["months"][0].update(lng_import_pj=1.0, lng_export_pj=40.0)
+        self.assertFalse(lng_need(gas))
+        self.assertNotIn("lng_need_pj", gas["months"][0])
+
+    def test_official_level_keeps_model_weather_effect(self):
+        gas, power = self.gas(), {"months": [{"period": "2027-01", "coal_input_pj": 600.0}], "coal_demand": {}}
+        steo = {"released": "2026-12-03", "series": {"gas_bcfd": {"2027-01": 4.0}, "lng_export_bcfd": {"2027-01": 1.0},
+                                                       "lng_import_bcfd": {"2027-01": 0.0},
+                                                       "power_coal_mmst": {"2027-01": 10.0}}}
+        self.assertEqual(apply_official(gas, power, steo, ["2027-01"], {"gj_per_t": 20.0}, "2026-12-10"), "2026-12-03")
+        row = gas["months"][0]
+        official = 4.0 * 31 * GAS_PJ_PER_BCF
+        self.assertAlmostEqual(row["forecast_pj"], official)
+        self.assertAlmostEqual(row["cold10_pj"], official + 20.0)
+        self.assertEqual(row["model_pj"], 100.0)
+        self.assertEqual(power["coal_demand"]["basis"], "official")
+        self.assertAlmostEqual(power["months"][0]["coal_demand_mt"], 9.0718474)
+
+    def test_official_ignored_when_released_after_as_of_or_incomplete(self):
+        steo = {"released": "2026-12-03", "series": {"gas_bcfd": {"2027-01": 4.0}}}
+        self.assertIsNone(apply_official(self.gas(), {"months": []}, steo, ["2027-01"], None, "2026-12-10"))
+        steo["series"] = {key: {"2027-01": 1.0} for key in ("gas_bcfd", "lng_export_bcfd", "lng_import_bcfd", "power_coal_mmst")}
+        self.assertIsNone(apply_official(self.gas(), {"months": []}, steo, ["2027-01"], None, "2026-12-01"))
+

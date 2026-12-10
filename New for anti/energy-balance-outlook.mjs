@@ -48,6 +48,21 @@ function scaled(value, unit) {
     return Number.isFinite(value) ? unit.convert(value) : value;
 }
 
+// LNG a scenario calls for (net importers), or the official/baseline LNG trade otherwise.
+function lngNeed(row, scenario) {
+    return row.lng_need_pj ? row.lng_need_pj[scenario] : null;
+}
+
+function lngTotal(item, scenario) {
+    if (!item.gas.lng_importer) return null;
+    const values = item.gas.months.map(row => lngNeed(row, scenario));
+    return values.every(Number.isFinite) ? values.reduce((a, b) => a + b, 0) : null;
+}
+
+function lngMt(pj, conversion) {
+    return Number.isFinite(pj) ? pj / conversion.lng_ncv_gj_t : null;
+}
+
 function total(rows, key) {
     const values = rows.map(row => row[key]);
     return values.every(Number.isFinite) ? values.reduce((sum, value) => sum + value, 0) : null;
@@ -251,12 +266,16 @@ function coalNote(region) {
     const demand = region.power.coal_demand || {};
     const heat = region.power.coal_heat;
     const tonnes = heat ? ` 톤 환산은 ${heat.basis === 'eurostat' ? 'Eurostat 발전·열병합 석탄 투입' : 'EIA 석탄 소비(원료탄 제외)'}의 ${heat.year}년 실적에서 구한 톤당 ${fmt(heat.gj_per_t, ' GJ')}(저위)입니다.` : '';
+    const lng = region.gas.official ? '' : ' LNG 수출입 기준은 최근 3년 동월 실적 평균입니다.';
+    const reference = demand.reference;
+    if (demand.basis === 'official') {
+        return `석탄 수요는 ${demand.label} ${demand.released}판 공식 전망(숏톤을 미터톤으로 환산)입니다. 같은 발전량·석탄 비중이면 효율 ${fmt(demand.implied_efficiency * 100, '%')}에 해당합니다.${reference ? ` 참고: ${reference.scope} 공표 실적(${reference.actual_through}까지)으로 만든 이 모형의 전망은 ${fmt(reference.mt, ' 백만 톤')}입니다.` : ''}${tonnes}${lng}`;
+    }
     if (demand.basis === 'reported') {
         const info = demand.reported;
-        return `석탄 수요는 ${info.scope} 공표 실적(${info.actual_through}까지)으로 만든 발전연료 전망입니다. 같은 발전량·석탄 비중이면 효율 ${fmt(demand.implied_efficiency * 100, '%')}에 해당합니다.${tonnes} LNG 수출입은 각각 동월 실적 기반 기준선입니다.`;
+        return `석탄 수요는 ${info.scope} 공표 실적(${info.actual_through}까지)으로 만든 발전연료 전망입니다. 같은 발전량·석탄 비중이면 효율 ${fmt(demand.implied_efficiency * 100, '%')}에 해당합니다.${tonnes}${lng}`;
     }
-    const reference = demand.reference;
-    return `석탄 수요는 Ember 발전 실적 ${region.power.actual_through}까지의 발전량·석탄 비중에 효율 36%를 적용한 추정입니다.${tonnes}${reference ? ` 참고: ${reference.scope}만 집계한 공표 실적 기반 전망은 ${fmt(reference.mt, ' 백만 톤')}이며, 민자 발전소가 빠져 있어 수요로 쓰지 않습니다.` : ''} LNG 수출입은 각각 동월 실적 기반 기준선입니다.`;
+    return `석탄 수요는 Ember 발전 실적 ${region.power.actual_through}까지의 발전량·석탄 비중에 효율 36%를 적용한 추정입니다.${tonnes}${reference ? ` 참고: ${reference.scope}만 집계한 공표 실적 기반 전망은 ${fmt(reference.mt, ' 백만 톤')}이며, 민자 발전소가 빠져 있어 수요로 쓰지 않습니다.` : ''}${lng}`;
 }
 
 function coalScenario(region) {
@@ -266,7 +285,7 @@ function coalScenario(region) {
     const generation = total(region.power.months, 'electricity_pj');
     const baseShare = base * efficiency / generation;
     return details('발전용 석탄 · 발전량·석탄 비중·효율 변경',
-        note(`겨울 기준 · 전체 발전 ${fmt(generation, ' PJ(전력)')} · 석탄 발전 비중 ${fmt(baseShare * 100, '%')} · 기준 효율 ${fmt(efficiency * 100, '%')}${region.power.coal_demand?.implied_efficiency ? ' (공표 실적에서 역산)' : ''}`),
+        note(`겨울 기준 · 전체 발전 ${fmt(generation, ' PJ(전력)')} · 석탄 발전 비중 ${fmt(baseShare * 100, '%')} · 기준 효율 ${fmt(efficiency * 100, '%')}${region.power.coal_demand?.implied_efficiency ? (region.power.coal_demand.basis === 'official' ? ' (공식 전망에서 역산)' : ' (공표 실적에서 역산)') : ''}`),
         ...controls([
             ['activity', '총발전량 변화 (%)', -100, null, 0],
             ['share', '석탄 발전 비중 (%)', 0, 100, +(baseShare * 100).toFixed(5)],
@@ -286,15 +305,18 @@ function marketPanel(region, scenario, payload, inventory, state, unit) {
         const coal = region.power.months[index];
         return [
             row.period, fmt(scaled(row[scenarioKey], unit), unit.short), fmt(scaled(row.normal_pj, unit), unit.short),
-            fmt(row.projected_hdd, ' 도일'), fmt(scaled(row.lng_import_pj, unit), unit.short),
-            fmt(scaled(row.lng_export_pj, unit), unit.short),
+            fmt(row.projected_hdd, ' 도일'),
+            gas.lng_importer ? fmt(lngMt(lngNeed(row, scenario()), payload.conversion), ' 백만 톤') : fmt(lngMt(row.lng_import_pj, payload.conversion), ' 백만 톤'),
+            fmt(lngMt(row.lng_export_pj, payload.conversion), ' 백만 톤'),
             Number.isFinite(coal.coal_demand_mt) ? `${fmt(coal.coal_demand_mt, ' 백만 톤')} · ${fmt(coal.coal_demand_pj, ' PJ')}` : fmt(coal.coal_demand_pj ?? coal.coal_input_pj, ' PJ'),
         ];
     });
     const readout = [
         el('h4', `${region.label} · 12~2월 월별 전망`, 'section-title'),
         note(`가스 ${labels[gas.demand_scope]} · ${gas.actual_from}~${gas.actual_through} ${gas.actual_months}개월 · ${labels[gas.method]}${gas.weather_verified ? '' : ' · 계절예보 보정 미채택'}`),
-        table(['월', `가스 수요 (${unit.label})`, '평년 기준', 'NOAA 난방도일', 'LNG 수입 기준', 'LNG 수출 기준', '발전용 석탄 수요'], rows),
+        table(['월', `가스 수요 (${unit.label})`, '평년 기준', 'NOAA 난방도일', gas.lng_importer ? 'LNG 필요량' : 'LNG 수입', 'LNG 수출', '발전용 석탄 수요'], rows),
+        ...(gas.official ? [note(`가스 수요·LNG 수출입은 ${gas.official.label} ${gas.official.released}판 공식 전망입니다. 다른 기온 조건은 공식 전망에 이 모형의 기온 효과를 더했습니다. 이 모형 자체 전망은 겨울 합계 ${fmt(scaled(gas.official.model_pj, unit), unit.short)}입니다.`)] : []),
+        ...(gas.lng_importer ? [note('LNG 필요량은 최근 3년 동월 LNG 수입에, 선택한 조건의 가스 수요가 최근 3년 동월 수요보다 많거나 적은 만큼을 더한 값입니다. 배관 수입·자국 생산은 평소 수준으로 두었습니다. EU는 늘어난 수요를 재고 인출로 먼저 채울 수 있습니다.')] : []),
         note(coalNote(region)),
     ];
     const checks = [
@@ -389,24 +411,31 @@ export function mountBalance(panel, payload) {
         const show = value => fmt(scaled(value, unit));
         const change = (value, normal) => Number.isFinite(value) && Number.isFinite(normal)
             ? signed.format(unit.convert(value - normal)) : '자료 없음';
-        const coalBasis = item => item.power.coal_demand?.basis === 'reported' ? '발전소 공표 실적 기반' : '발전량 × 석탄 비중 추정';
+        const coalBasis = item => ({official: 'EIA 공식 전망', reported: '발전소 공표 실적 기반'})[item.power.coal_demand?.basis] || '발전량 × 석탄 비중 추정';
+        const gasBasis = item => item.gas.official ? 'EIA 공식 전망' : item.gas.weather_verified ? '모형 · NOAA 예보 기온' : '모형 · 평년 기온';
+        const lngCell = (item, scenario) => item.gas.lng_importer ? fmt(lngMt(lngTotal(item, scenario), payload.conversion), ' 백만 톤')
+            : `수출 ${fmt(lngMt(total(item.gas.months, 'lng_export_pj'), payload.conversion), ' 백만 톤')}`;
+        const lngSum = scenario => {
+            const values = entries.filter(([, item]) => item.gas.lng_importer).map(([, item]) => lngTotal(item, scenario));
+            return values.every(Number.isFinite) ? values.reduce((a, b) => a + b, 0) : null;
+        };
 
         // 1. Conclusion: the adopted outlook for gas and power coal.
         const gasTotal = sum('forecast_pj'), gasNormal = sum('normal_pj'), coalTotal = sum('coal_demand_mt', 'power');
         const headline = Number.isFinite(gasTotal) && Number.isFinite(gasNormal)
-            ? `5개 시장 겨울 가스 수요는 ${fmt(scaled(gasTotal, unit), unit.short)}로 평년 기온일 때보다 ${fmt(Math.abs(unit.convert(gasTotal - gasNormal)), unit.short)} ${gasTotal < gasNormal ? '적고' : '많고'}, 발전용 석탄 수요는 ${fmt(coalTotal, ' 백만 톤')}입니다.`
+            ? `5개 시장 겨울 가스 수요는 ${fmt(scaled(gasTotal, unit), unit.short)}로 평년 기온일 때보다 ${fmt(Math.abs(unit.convert(gasTotal - gasNormal)), unit.short)} ${gasTotal < gasNormal ? '적습니다' : '많습니다'}. 수입국 LNG 필요량은 ${fmt(lngMt(lngSum('forecast'), payload.conversion), ' 백만 톤')}, 발전용 석탄 수요는 ${fmt(coalTotal, ' 백만 톤')}입니다.`
             : '일부 시장 자료가 없어 합계를 내지 않았습니다.';
         const conclusionRows = entries.map(([id, item]) => {
             const gas = total(item.gas.months, 'forecast_pj');
-            return [marketButton(id, item), show(gas), change(gas, total(item.gas.months, 'normal_pj')),
-                item.gas.weather_verified ? 'NOAA 예보 기온' : '평년 기온',
-                fmt(total(item.power.months, 'coal_demand_mt'), ' 백만 톤'), coalBasis(item)];
+            return [marketButton(id, item), show(gas), change(gas, total(item.gas.months, 'normal_pj')), gasBasis(item),
+                lngCell(item, 'forecast'), fmt(total(item.power.months, 'coal_demand_mt'), ' 백만 톤'), coalBasis(item)];
         });
-        conclusionRows.push(['5개 시장 합계', show(gasTotal), change(gasTotal, gasNormal), '—', fmt(coalTotal, ' 백만 톤'), '—']);
+        conclusionRows.push(['5개 시장 합계', show(gasTotal), change(gasTotal, gasNormal), '—',
+            `수입국 ${fmt(lngMt(lngSum('forecast'), payload.conversion), ' 백만 톤')}`, fmt(coalTotal, ' 백만 톤'), '—']);
         const lead = el('p', headline);
         lead.style.cssText = 'font-weight:600;margin-block:6px';
         conclusion.replaceChildren(lead,
-            table(['시장', `가스 수요 (${unit.label})`, '평년 기온 대비', '적용 기온', '발전용 석탄 수요', '석탄 근거'], conclusionRows),
+            table(['시장', `가스 수요 (${unit.label})`, '평년 기온 대비', '가스 근거', 'LNG 필요량', '발전용 석탄 수요', '석탄 근거'], conclusionRows),
             note(`${unit.label === 'bcf' ? 'bcf는 EIA 미국 평균 열량 1,037 Btu/cf로 환산했습니다. ' : unit.label === 'PJ' ? '' : 'LNG 환산은 49.2 GJ/톤이며 배관 가스·자국 생산분도 LNG로 바꿔 센 값입니다. '}석탄은 기온 시나리오와 관계없이 같은 값입니다. 중국 가스 소비는 공급으로 계산한 내수입니다.`));
 
         // 2. Weather scenarios to choose from.
@@ -434,8 +463,17 @@ export function mountBalance(panel, payload) {
             return [`${id === chosen ? '▶ ' : ''}${labels[id]}`, ...values.map(show), show(all), change(all, gasNormal)];
         });
         const unverified = entries.filter(([, item]) => !item.gas.cold_warm_verified).map(([, item]) => item.label);
+        const importers = entries.filter(([, item]) => item.gas.lng_importer);
+        const lngRows = scenarioIds.map(id => {
+            const all = lngSum(id), normal = lngSum('normal');
+            return [`${id === chosen ? '▶ ' : ''}${labels[id]}`,
+                ...importers.map(([, item]) => fmt(lngMt(lngTotal(item, id), payload.conversion))),
+                fmt(lngMt(all, payload.conversion)),
+                Number.isFinite(all) && Number.isFinite(normal) ? signed.format(lngMt(all - normal, payload.conversion)) : '자료 없음'];
+        });
         byScenario.replaceChildren(
             table([`가스 수요 · ${unit.label}`, ...entries.map(([, item]) => item.label), '합계', '평년 대비'], scenarioRows),
+            table(['LNG 필요량 · 백만 톤', ...importers.map(([, item]) => item.label), '수입국 합계', '평년 대비'], lngRows),
             note(`발전용 석탄 수요(${fmt(coalTotal, ' 백만 톤')})는 모든 시나리오에서 같습니다.${unverified.length ? ` ${unverified.join('·')}은 기온 효과가 검증되지 않아 시나리오 간 차이가 민감도 수준입니다.` : ''}`));
         market.replaceChildren(...marketPanel(payload.regions[region.value], () => chosen, payload, inventories[inventoryIds[region.value]], planner[region.value], unit));
     }
