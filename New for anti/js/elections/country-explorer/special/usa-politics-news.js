@@ -1,4 +1,5 @@
 import { escapeHtml, personLinkHtml } from '../../ui.js';
+import { ukOfficeTitleKo } from './uk-office-titles.js?v=1';
 
 const PAGE_SIZE = 15;
 const GROUPS = {
@@ -497,7 +498,8 @@ const renderRelatedPeople = (root, data, institution) => {
                         .map((account) => socialAccountHtml(account)).join('');
                     return `<li>${usaPoliticsNewsButton(row.label, { person: id, stream: pickStream(id) })}${profiles}
                         <span>${roles.map(({ role, source_url, as_of }) => {
-                            const text = escapeHtml(as_of ? `${role} · ${as_of} 기준` : role);
+                            const shown = data.country === 'GBR' ? ukOfficeTitleKo(role) : role;
+                            const text = escapeHtml(as_of ? `${shown} · ${as_of} 기준` : shown);
                             const url = safeUrl(source_url);
                             return url ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${text} ↗</a>` : text;
                         }).join(' / ')}</span></li>`;

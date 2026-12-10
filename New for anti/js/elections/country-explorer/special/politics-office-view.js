@@ -1,3 +1,5 @@
+import { ukOfficeTitleKo } from './uk-office-titles.js?v=1';
+
 // The briefing snapshot supplies the current names. Keep the board's non-office data.
 const seats = (data, source) => data.office_rosters?.[source]?.offices || [];
 
@@ -54,11 +56,12 @@ export const politicsOfficeView = (country, data) => {
     const roleLabels = { 1267: '총리', 1313: '제1국무장관·내각부 장관', 34: '재무장관',
         1245: '외무·영연방·개발장관', 74: '내무장관', 691: '국방장관' };
     const ministers = government.map((row) => ({
-        id: row.id, name_en: row.name, portfolio_ko: roleLabels[row.id] || row.role, official_url: row.source_url,
+        id: row.id, name_en: row.name, portfolio_ko: roleLabels[row.id] || ukOfficeTitleKo(row.role),
+        office_en: row.role, official_url: row.source_url,
     }));
     const leaders = Object.values(data.people_directory || {}).flatMap((person) =>
         person.roles.filter(({ group }) => group === 'commons' || group === 'lords')
-            .map(({ role, source_url }) => ({ name_en: person.name, office_ko: role, official_url: source_url })));
+            .map(({ role, source_url }) => ({ name_en: person.name, office_ko: ukOfficeTitleKo(role), office_en: role, official_url: source_url })));
     const primeMinister = government.find((row) => row.id === 1267);
     const oldPersonnel = country.personnel;
     const core = government.length ? ministers.filter((row) => roleLabels[row.id])
