@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 
 from balance_sources import (EU_SIGNAL_MARKETS, GAS_NET, OFFICIAL_ANNUAL_COAL, REGIONS, SOURCES, STEO_PAGE,
-                             coal_heat_contents, load_inputs, steo_outlook)
+                             coal_heat_contents, load_inputs, splice, steo_outlook)
 from build import write_atomic
 from sources import month_index, month_name
 
@@ -436,6 +436,23 @@ def power_forecast(power, periods, as_of):
             "last_winter_input_pj": last_same}
 
 
+def calibrate_coal(power, coal_output, burnt_mt, heat_content, months=12):
+    """Scale the Ember-based coal estimate to the coal the power stations actually burnt: the
+    ratio of reported tonnes to estimated tonnes over the latest months both cover. It absorbs
+    the fleet's real efficiency and the coal's real heat content."""
+    overlap = sorted(set(coal_output) & set(burnt_mt))[-months:]
+    if len(overlap) < months:
+        return
+    estimated = sum(coal_output[period] / COAL_POWER_EFFICIENCY / heat_content["gj_per_t"] for period in overlap)
+    factor = sum(burnt_mt[period] for period in overlap) / estimated
+    for row in power["months"]:
+        row["coal_demand_mt"] = row["coal_input_mt"] * factor
+        row["coal_demand_pj"] = row["coal_input_pj"] * factor
+    power["coal_demand"] = {"basis": "calibrated", "factor": round(factor, 4), "source": "india_monthly",
+                            "window": [overlap[0], overlap[-1]], "burnt_mt": round(sum(burnt_mt[p] for p in overlap), 1),
+                            "implied_efficiency": round(COAL_POWER_EFFICIENCY / factor, 4)}
+
+
 def power_weather(power, total, weather, nino, archived, issue, periods):
     """Coal demand per weather case: total generation follows degree days with the same fit and
     replay as gas; the generation change is met at the month's coal share and the basis's
@@ -690,6 +707,7 @@ def build_balance(inputs, archive, korea, as_of, coal_heat=None, burn=None, steo
             heat = {"kind": "korea", "home_gas_pj": sum(row["values"]["forecast"] for row in sector["gas_heat"]["scenarios"]) * GAS_NET,
                     "nonmetal_coal_kt": sum(row["values"]["forecast"] for row in sector["coal"]["scenarios"]),
                     "actual_through": sector["gas_heat"]["actual_through"]}
+        long_series = extras.get("long_power", {}).get(code, {})
         power_outlook = power_forecast(power_region, periods, this_month)
         heat_content = (coal_heat or {}).get(code)
         if power_outlook:
@@ -698,6 +716,9 @@ def build_balance(inputs, archive, korea, as_of, coal_heat=None, burn=None, steo
                     row["coal_input_mt"] = row["coal_input_pj"] / heat_content["gj_per_t"]
                 power_outlook["coal_heat"] = {**heat_content, "gj_per_t": round(heat_content["gj_per_t"], 2)}
             power_outlook["coal_demand"] = coal_demand(power_outlook, burn, code, periods, heat_content)
+            burnt = long_series.get("coal_mt")
+            if burnt and heat_content and power_outlook["coal_demand"]["basis"] == "estimate":
+                calibrate_coal(power_outlook, power_region.get("coal", {}), burnt, heat_content)
         if not power_outlook:
             power_outlook = official_coal(code, periods, heat_content)
         gas_outlook = gas_forecast(gas_region, monthly_temperatures(temperatures[code]),
@@ -713,9 +734,14 @@ def build_balance(inputs, archive, korea, as_of, coal_heat=None, burn=None, steo
         if code == "USA" and gas_outlook and power_outlook:
             apply_official(gas_outlook, power_outlook, steo, periods, heat_content, as_of)
         if power_outlook and "weather" not in power_outlook:
-            power_outlook["weather"] = power_weather(power_outlook, power_region.get("total"),
+            weather_total, lengthened = power_region.get("total"), None
+            if long_series.get("total") and weather_total:
+                weather_total, lengthened = splice(weather_total, long_series["total"])
+            power_outlook["weather"] = power_weather(power_outlook, weather_total,
                                                      monthly_temperatures(temperatures[code]), nino,
                                                      archive.get(code, {}), issue, periods)
+            if lengthened:
+                power_outlook["weather"]["lengthened"] = {**lengthened, "source": "india_monthly" if code == "IND" else "eppo"}
         if gas_outlook:
             gas_outlook["lng_importer"] = lng_need(gas_outlook)
         if code in CORE_MARKETS and not (gas_outlook and power_outlook):

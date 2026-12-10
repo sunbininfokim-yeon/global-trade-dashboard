@@ -364,6 +364,33 @@ class AsiaGapsTest(unittest.TestCase):
         self.assertIsNone(official_coal("VNM", ["2026-12"], {"gj_per_t": 20.0}))
 
 
+class LongPowerTest(unittest.TestCase):
+    def test_splice_fills_missing_months_at_overlap_ratio(self):
+        from balance_sources import splice
+        primary = {f"2020-{m:02}": 2.0 for m in range(1, 13)} | {f"2021-{m:02}": 2.0 for m in range(1, 13)}
+        secondary = {f"2019-{m:02}": 1.0 for m in range(1, 13)} | {p: 1.0 for p in primary}
+        merged, meta = splice(primary, secondary)
+        self.assertEqual(merged["2019-05"], 2.0)
+        self.assertEqual(merged["2020-05"], 2.0)
+        self.assertEqual((meta["from"], meta["added"], meta["overlap"]), ("2019-01", 12, 24))
+        self.assertEqual(splice(primary, {"2019-01": 1.0}), (primary, None))
+
+    def test_calibrate_coal_matches_reported_burn(self):
+        from balance_outlook import COAL_POWER_EFFICIENCY, calibrate_coal
+        heat = {"gj_per_t": 20.0}
+        output = {f"2025-{m:02}": 72.0 for m in range(1, 13)}  # PJ of coal-fired electricity
+        estimated_mt = 72.0 / COAL_POWER_EFFICIENCY / 20.0  # 10 Mt a month
+        burnt = {p: estimated_mt * 1.2 for p in output}
+        power = {"months": [{"coal_input_mt": 10.0, "coal_input_pj": 200.0}], "coal_demand": {"basis": "estimate"}}
+        calibrate_coal(power, output, burnt, heat)
+        self.assertAlmostEqual(power["months"][0]["coal_demand_mt"], 12.0)
+        self.assertAlmostEqual(power["coal_demand"]["factor"], 1.2)
+        self.assertEqual(power["coal_demand"]["window"], ["2025-01", "2025-12"])
+        short = {"months": [{"coal_input_mt": 1.0, "coal_input_pj": 1.0}], "coal_demand": {"basis": "estimate"}}
+        calibrate_coal(short, output, {"2025-01": 1.0}, heat)
+        self.assertEqual(short["coal_demand"]["basis"], "estimate")
+
+
 class PowerWeatherTest(unittest.TestCase):
     def test_generation_rise_is_met_at_coal_share(self):
         rng = np.random.default_rng(2)
