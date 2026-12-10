@@ -531,6 +531,13 @@ LINKS.update({
     "borsa_mib": ("보르사 이탈리아나 FTSE MIB", "https://www.borsaitaliana.it/borsa/indici/indici-in-continua/dettaglio.html?indexCode=FTSEMIB&lang=en"),
     "pl_debt": ("폴란드 재무부 국가부채·국채", "https://www.gov.pl/web/finance/public-debt"),
     "nbp_rates": ("폴란드 중앙은행(NBP) 환율 고시", "https://nbp.pl/en/statistic-and-financial-reporting/rates/"),
+    # Sovereign ratings: no agency publishes a free feed, so each debt office's own ratings table.
+    "aft_ratings": ("프랑스 국채청(AFT) 국가신용등급", "https://www.aft.gouv.fr/en/frances-credit-ratings"),
+    "dfa_ratings": ("독일 재정청(Finanzagentur) 국가신용등급", "https://www.deutsche-finanzagentur.de/en/federal-funding/government-as-issuer/ratings"),
+    "tesoro_ratings": ("스페인 국고청 국가신용등급", "https://www.tesoro.es/en/deuda-publica/calificacion-crediticia"),
+    "riks_ratings": ("스웨덴 국채청(Riksgälden) 국가신용등급", "https://www.riksgalden.se/en/our-operations/central-government-borrowing/sweden-as-an-issuer/rating/"),
+    "pl_ratings": ("폴란드 재무부 발표(신용등급 결정 포함)", "https://www.gov.pl/web/finance/news"),
+    "msci_poland": ("MSCI Poland 지수", "https://www.msci.com/indexes/index/961600/msci-poland-index"),
 })
 
 _ECB_MP = "ecb:[Mm]onetary policy|press conference|[Ii]nterest rates|[Ii]nflation|[Ee]conomic [Bb]ulletin|[Oo]utlook"
@@ -572,9 +579,11 @@ _EURO_CARDS = {
 }
 _EU_COUNTRY = {   # iso: (en name, ko name, headline mark, extra sources by card ("*" = every card), equity card, en index)
     "FRA": ("France", "프랑스", r"France|French|Paris|CAC|OAT|Banque de France|프랑스|佛|파리",
-            {"*": ("link:insee",), "deposit_facility": ("link:bdf",), "bond_10y": ("link:bdf",)}, "cac40", "CAC 40"),
+            {"*": ("link:insee",), "deposit_facility": ("link:bdf",), "bond_10y": ("link:bdf",),
+             "sovereign_ratings": ("link:aft_ratings",)}, "cac40", "CAC 40"),
     "DEU": ("Germany", "독일", r"German|Germany|Berlin|Bundesbank|\bBunds?\b|DAX|독일|獨|베를린|분데스",
-            {"*": ("link:destatis",), "bond_10y": ("buba_auct:Federal (bonds|notes)|Bund",)}, "dax40", "DAX"),
+            {"*": ("link:destatis",), "bond_10y": ("buba_auct:Federal (bonds|notes)|Bund",),
+             "sovereign_ratings": ("link:dfa_ratings",)}, "dax40", "DAX"),
     "ITA": ("Italy", "이탈리아", r"Ital|Rome|Banca d'Italia|BTP|FTSE MIB|Meloni|이탈리아|伊|로마",
             {"*": (), "deposit_facility": ("bdi:[Ee]conomic [Bb]ulletin|[Ss]peech|[Gg]overnor",),
              "sovereign_debt": ("bdi:[Pp]ublic finance|[Dd]ebt",), "hh_loans_yoy": ("bdi:[Bb]anks and money|[Ll]oans|[Cc]redit",),
@@ -589,7 +598,8 @@ _EU_COUNTRY = {   # iso: (en name, ko name, headline mark, extra sources by card
     "ESP": ("Spain", "스페인", r"Spain|Spanish|Madrid|Banco de España|IBEX|Sánchez|스페인|西|마드리드",
             {"*": ("link:ine_es",), "deposit_facility": ("bde:[Ee]conomic [Bb]ulletin|[Pp]rojections|[Gg]overnor|[Ff]inancial [Ss]tability",),
              "hh_loans_yoy": ("bde_stat:[Ll]oan|[Cc]redit|[Ii]nterest rate",), "sovereign_debt": ("bde_stat:[Dd]ebt|[Pp]ublic",),
-             "house_price_yoy": ("bde_stat:[Hh]ous|[Rr]eal estate",)}, "ibex35", "IBEX 35"),
+             "house_price_yoy": ("bde_stat:[Hh]ous|[Rr]eal estate",),
+             "sovereign_ratings": ("link:tesoro_ratings",)}, "ibex35", "IBEX 35"),
 }
 _NONEURO = {   # Sweden and Poland: own central bank and currency; Eurostat still harmonises their HICP, jobs and output
     "SWE": ("Sweden", "스웨덴", r"Swed|Stockholm|Riksbank|krona|kronor|OMX|스웨덴|瑞典|스톡홀름|릭스방크|크로나",
@@ -598,7 +608,8 @@ _NONEURO = {   # Sweden and Poland: own central bank and currency; Eurostat stil
             {"gdp_qoq": "scb:BNP", "gdp_yoy": "scb:BNP", "unemployment": "scb:[Aa]rbetslös|[Ss]ysselsätt|AKU",
              "ip_yoy": "scb:[Ii]ndustri|[Pp]roduktion", "hicp_yoy": "scb:KPI|[Ii]nflation", "core_hicp_yoy": "scb:KPI|[Ii]nflation",
              "house_price_yoy": "scb:[Bb]ostad|[Ff]astighetspris", "current_account": "scb:[Bb]ytesbalans|[Hh]andel|[Ee]xport",
-             "household_credit_gdp": "riks:[Ff]inancial [Ss]tability|[Hh]ousehold", "private_credit_gdp": "riks:[Ff]inancial [Ss]tability"}),
+             "household_credit_gdp": "riks:[Ff]inancial [Ss]tability|[Hh]ousehold", "private_credit_gdp": "riks:[Ff]inancial [Ss]tability",
+             "sovereign_ratings": "link:riks_ratings"}),
     "POL": ("Poland", "폴란드", r"Poland|Polish|Warsaw|\bNBP\b|zloty|złoty|WIG|폴란드|波蘭|바르샤바|즐로티",
             "nbp_ref_rate", ("link:nbp",), ("usdpln", "eurpln"), "msci_poland", "Poland WIG",
             {"gdp_qoq": "gus:[Gg]ross domestic product|GDP", "gdp_yoy": "gus:[Gg]ross domestic product|GDP",
@@ -606,7 +617,8 @@ _NONEURO = {   # Sweden and Poland: own central bank and currency; Eurostat stil
              "hicp_yoy": "gus:[Cc]onsumer price|[Pp]rice indices", "core_hicp_yoy": "gus:[Cc]onsumer price",
              "house_price_yoy": "gus:[Dd]welling|[Hh]ous", "esi": "gus:[Bb]usiness tendency|[Cc]onsumer tendency",
              "bond_10y": "link:pl_debt", "spread_vs_bund": "link:pl_debt", "sovereign_debt": ("link:pl_debt",),
-             "household_credit_gdp": "link:nbp", "private_credit_gdp": "link:nbp", "_fx": "link:nbp_rates"}),
+             "household_credit_gdp": "link:nbp", "private_credit_gdp": "link:nbp", "_fx": "link:nbp_rates",
+             "sovereign_ratings": "link:pl_ratings", "_eq": "link:msci_poland"}),
 }
 EU_MARKS: dict[str, re.Pattern] = {}
 EU_CARDS: dict[str, dict] = {}
@@ -640,7 +652,7 @@ for _iso, (_en, _ko, _mark, _rate, _cb, _fx, _eq, _idx, _stat) in _NONEURO.items
         _m[c] = _entry("credit", "household debt lending", "가계부채 대출", _en, _ko, _as_tuple(_stat.get(c)))
     for c in _fx:
         _m[c] = _entry("fx", "currency exchange rate", "환율", _en, _ko, _cb[:1] + _as_tuple(_stat.get("_fx")))
-    _m[_eq] = (_m["gdp_qoq"][0][:0], f"{_idx} stocks", f"{_ko} 증시", _EU_NEED["equity"])
+    _m[_eq] = (_as_tuple(_stat.get("_eq")), f"{_idx} stocks", f"{_ko} 증시", _EU_NEED["equity"])
     EU_CARDS[_iso] = _m
 
 _SNB = ("snb_mopo:[Mm]onetary policy assessment|[Qq]uarterly [Bb]ulletin", "snb:[Mm]onetary|[Ii]nterest|[Pp]olicy rate", "link:snb_mopo_page")
