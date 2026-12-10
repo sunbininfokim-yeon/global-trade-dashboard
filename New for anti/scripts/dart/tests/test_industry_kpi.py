@@ -66,5 +66,43 @@ def test_profile_from_ksic_or_from_filing():
     assert profile("64992", {"backlog_years": 2.75})["id"] == "order_based"  # 지주회사: 공시 표로
     assert profile("64992", {"utilization": {"headline": 0.9}})["id"] == "manufacturing"
     k = industry_kpis(DOC, "3111", revenue=29933215227000.0)
-    assert k["fiscal_year"] == 2025 and k["core"][:3] == ["backlog", "backlog_years", "utilization"]
+    assert k["fiscal_year"] == 2025 and k["core"][:3] == ["backlog", "backlog_years", "book_to_bill"]
     assert k["backlog_years"] == round(73246707e6 / 29933215227000.0, 2)
+
+
+PRICES = HEAD + (
+    "<TITLE>2. 주요 제품 및 서비스</TITLE><P>나. 주요 제품 등의 가격변동 추이</P><P>(단위 : 원/배럴)</P>" + T([
+        ["구분", "제51기(2025년)", "제50기(2024년)", "제49기(2023년)"],
+        ["정유부문", "휘발유", "118,876", "128,087", "130,361"],
+        ["경유", "130,479", "136,209", "144,374"],
+    ]) + "<P>다. 주요 제품 등의 매출</P>" + T([["품목", "2025년", "2024년"], ["휘발유", "9,000", "8,000"]])
+    + "<TITLE>3. 원재료 및 생산설비</TITLE><P>평균 원유도입가격은 다음과 같습니다.</P>" + T([
+        ["품목", "2025년", "2024년", "2023년"],
+        ["원유(단위:$/배럴)", "70.38", "81.42", "85.02"],
+    ]) + "<P>나. 생산능력</P>" + T([["품목", "2025년", "2024년", "2023년"], ["정제", "669", "669", "669"]])
+    + "<TITLE>4. 매출 및 수주상황</TITLE>")
+
+
+def test_price_trends_only_price_tables_and_units():
+    from dart_kfa.industry_kpi import price_trends
+    p = price_trends(PRICES)
+    assert [x["name"] for x in p["products"]] == ["휘발유", "경유"]  # 매출 표는 빠진다
+    assert p["products"][0]["unit"] == "원/배럴" and p["products"][0]["group"] == "정유부문"
+    assert [x["name"] for x in p["materials"]] == ["원유"] and p["materials"][0]["unit"] == "$/배럴"  # 생산능력 표는 빠진다
+    assert p["gap_pp"] > 0  # 제품값이 원유값보다 덜 떨어졌다
+
+
+def test_ship_price_spec_cell_goes_to_name():
+    from dart_kfa.industry_kpi import price_trends
+    doc = HEAD + "<TITLE>2. 주요 제품</TITLE><P>가격변동추이 (단위 : 백만$)</P>" + T([
+        ["품 목", "2025년", "2024년", "2023년"],
+        ["CRUDE OIL TANKER", "320,000 DWT", "128.0", "129.0", "128.0"],
+    ]) + "<TITLE>3. 원재료</TITLE>"
+    x = price_trends(doc)["products"][0]
+    assert x["values"] == {"2025": 128.0, "2024": 129.0, "2023": 128.0} and "320,000 DWT" in x["name"]
+
+
+def test_new_orders_book_to_bill():
+    k = industry_kpis(DOC, "3111", revenue=26280030e6)
+    assert k["backlog"]["new_orders"] == 23728318e6 and k["book_to_bill"] == round(23728318 / 26280030, 2)
+    assert "contract_assets" in k["core"]

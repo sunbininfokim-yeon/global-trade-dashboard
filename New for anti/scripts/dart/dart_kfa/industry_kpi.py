@@ -16,7 +16,7 @@ import re
 
 from .supply_chain import _text, fiscal_year_of, rd_costs
 
-VERSION = 1
+VERSION = 2  # 2: 제품·원재료 가격 추이, 신규수주
 
 _UNITS = {"원": 1, "천원": 1e3, "백만원": 1e6, "십억원": 1e9, "억원": 1e8}
 _FX_UNITS = {"천달러": ("USD", 1e3), "백만달러": ("USD", 1e6), "천US$": ("USD", 1e3), "백만US$": ("USD", 1e6),
@@ -125,6 +125,7 @@ def order_backlog(doc: str) -> dict | None:
     currency = None
     scope = []
     seen = set()
+    new_orders, new_found = 0.0, 0
     for rows, before, unit in _tables(body):
         head = " ".join(" ".join(r) for r in rows[:3])
         if not re.search(r"수주\s*잔고|계약\s*잔액|잔여\s*수주|수주\s*잔액", head):
@@ -137,11 +138,18 @@ def order_backlog(doc: str) -> dict | None:
         if currency and cur != currency:
             continue
         currency = cur
+        # 금액 칸 이름 순서 (기초계약잔액 · 신규계약액 · 기납품액 · 수주잔고): 합계 줄의 마지막 숫자들과 짝을 맞춘다
+        names = [c for c in rows[0] if re.search(r"기초|신규|기납품|수주\s*총액|잔고|잔액|도급액|완성공사", c)]
         data = [r for r in rows[1:] if _nums(r) and not re.search(r"수주\s*잔고|계약\s*잔액", " ".join(r))]
         totals = [r for r in data if _TOTAL.match(_label(r).replace(" ", "")) or re.search(r"합\s*계", _label(r))]
         if totals:
             v = _nums(totals[-1])[-1]
             parts = [r for r in data if r not in totals]
+            amounts = _nums(totals[-1])[-len(names):] if names else []
+            ni = next((i for i, c in enumerate(names) if "신규" in c), None)
+            if ni is not None and len(amounts) == len(names):
+                new_orders += amounts[ni] * k
+                new_found += 1
         else:
             parts = data
             v = sum(_nums(r)[-1] for r in parts)
@@ -160,6 +168,7 @@ def order_backlog(doc: str) -> dict | None:
     if re.search(r"비공개|공시하지\s*않|기재를?\s*생략|기재하지\s*않", _text(body)[:20000]):
         note = "일부 계약(방산·비밀유지 등)은 공시에서 빠져 있어 실제 수주잔고보다 작을 수 있음"
     return {"value": total, "currency": currency, "tables": found, "note": note,
+            "new_orders": new_orders if new_found == found else None,
             "basis": "수주상황 표 합계" + (f" ({found}개 표 합산, 회사 간 거래 미제거)" if found > 1 else ""),
             "segments": segments[:8]}
 
@@ -192,6 +201,7 @@ def utilization(doc: str) -> dict | None:
             prev = [c for c in r[first_q:ri] if c.strip()]
             lab = " ".join(c for c in r[:first_q] if c.strip()).strip()
             lab = re.sub(r"\s*주\d\)|\(\*\d+\)", "", lab)
+            lab = re.sub(r"\s*(?:천|백만|만)?\s*(?:배럴|톤|㎥|M/H|MH|BHP|장|개|대)\s*$", "", lab).strip()
             out.append({"name": re.sub(r"\s+", " ", lab)[:40] or "(이름 없음)", "rate": rate / 100,
                         "capacity": prev[-2] if len(prev) >= 2 else None, "actual": prev[-1] if prev else None})
         if out:
@@ -269,29 +279,146 @@ def inventory(doc: str) -> dict | None:
     return None
 
 
+# --------------------------------------------------------------------------- 제품·원재료 가격 추이
+# II-2 '주요 제품 등의 가격변동추이'와 II-3 '주요 원재료 등의 가격변동추이'. 단위가 품목마다 달라(원/배럴, $/배럴,
+# 천원/톤) 가격끼리 빼지 않고, 품목별 전년 대비 변화율의 중앙값을 제품·원재료 각각 낸다.
+_PERIOD = re.compile(r"제\s*\d+\s*(?:\(\S+\)\s*)?기|\d{4}\s*년|당기|전기|전전기")
+_PRICE_NUM = re.compile(r"[-−]?\d[\d,]*(?:\.\d+)?")
+
+
+def _price(cell: str):
+    c = (cell or "").strip()
+    if c in _DASH or not re.search(r"\d", c):
+        return None
+    m = _PRICE_NUM.search(c.replace("\\", ""))
+    return float(m.group(0).replace(",", "").replace("−", "-")) if m else None
+
+
+def _median(xs):
+    xs = sorted(x for x in xs if x is not None)
+    if not xs:
+        return None
+    m = len(xs) // 2
+    return xs[m] if len(xs) % 2 else (xs[m - 1] + xs[m]) / 2
+
+
+def _price_tables(body: str, fy: int | None, limit: int = 12) -> list[dict]:
+    """'가격' 소제목 바로 뒤의 표만 (사이에 단위 표만 있으면 이어 본다). 매출·생산능력 표는 소제목이 달라 빠진다."""
+    items: list[dict] = []
+    seen = set()
+    active = False
+    t_unit = ""
+    last = 0
+    for m in re.finditer(r"<TABLE[^>]*>(.*?)</TABLE>", body, re.S | re.I):
+        between = _text(body[last:m.start()]).strip()
+        last = m.end()
+        rows = _rows(m.group(1))
+        units = re.findall(r"단위\s*[:：]?\s*([^)\]]{1,20})", between + " " + " ".join(" ".join(r) for r in rows[:1]))
+        rest = re.sub(r"\(?\s*단위\s*[:：]?[^)\]]*[)\]]?", "", between).strip()
+        if len(rest) > 2:  # 단위 말고 다른 글(새 소제목·문단)이 있으면 가격 표인지 다시 정한다
+            tail = between[-160:]
+            after = tail[tail.rfind("가격") + 2:] if "가격" in tail else ""
+            active = "가격" in tail and not re.search(r"변동\s*원인|매출|생산\s*능력|생산\s*실적|가동|설비", after)
+            t_unit = units[-1].strip() if units else ""
+        elif units:
+            t_unit = units[-1].strip()
+        if not active:
+            continue
+        head_i = next((i for i, r in enumerate(rows[:3]) if sum(bool(_PERIOD.search(c)) for c in r) >= 2), None)
+        if head_i is None:
+            continue
+        if re.search(r"생산\s*능력|가동|매출액|비율", " ".join(rows[head_i])):
+            continue
+        periods = [c for c in rows[head_i] if _PERIOD.search(c)]
+        years = []
+        for i, c in enumerate(periods):
+            y = re.search(r"(\d{4})", c)
+            years.append(int(y.group(1)) if y else (fy - i if fy else None))
+        if None in years or len(years) < 2:
+            continue
+        n = len(years)
+        group = None
+        for r in rows[head_i + 1:]:
+            # 값 칸 = 오른쪽부터 n 개의 숫자(또는 '-') 칸. 그 뒤의 글자 칸(주요 매입처)은 버리고, 앞의 규격 칸(320,000 DWT)은 이름에 붙인다
+            idx = [i for i, c in enumerate(r) if _price(c) is not None or c.strip() in ("-", "—")]
+            if len([i for i in idx if _price(r[i]) is not None]) < 2 or len(idx) < n:
+                continue
+            vcols = idx[-n:]
+            if vcols != list(range(vcols[0], vcols[0] + n)):
+                continue
+            vals = [_price(r[i]) for i in vcols]
+            labs = [c.strip() for c in r[:vcols[0]] if c.strip()]
+            unit = next((c for c in labs if re.fullmatch(r"\(?\s*(?:천|백만|십억)?\s*(?:원|USD|US\$|U\$|\$|RMB|엔|달러)?\s*(?:/\s*[^\s()]{1,8})?\s*\)?", c)
+                         and re.search(r"/|원|USD|\$|달러", c)), None)
+            labs = [c for c in labs if c != unit]
+            if len(labs) > 1 and re.search(r"(부문|사업|구분)$", re.sub(r"\s+", "", labs[0])):
+                group = labs[0]
+                labs = labs[1:]
+            name = re.sub(r"\s+", " ", " ".join(labs)).strip()
+            cell_unit = re.sub(r"[\d,.\s\\−-]", "", r[vcols[0]])
+            inline = re.search(r"\((?:단위\s*[:：]\s*)?([^)]*/[^)]*)\)", name)
+            if not unit and inline:
+                unit = inline.group(1)
+            if not unit and cell_unit:
+                unit = cell_unit if re.search(r"원|\$|USD", cell_unit) else re.sub(r"^(천|백만)?", lambda mm: (mm.group(1) or "") + (t_unit if t_unit in ("원", "USD", "$") else ""), cell_unit, count=1)
+            unit = unit or t_unit
+            name = re.sub(r"\((?:단위\s*[:：]\s*)?[^)]*/[^)]*\)", "", name).strip()
+            if not name or re.search(r"합\s*계|평균|^\*|^※", name):
+                continue
+            series = {str(y): v for y, v in zip(years, vals) if v is not None}
+            if len(series) < 2:
+                continue
+            key = (name, tuple(sorted(series.items())))
+            if key in seen:
+                continue
+            seen.add(key)
+            ys = sorted(series)
+            yoy = (series[ys[-1]] / series[ys[-2]] - 1) if len(ys) >= 2 and series[ys[-2]] else None
+            if yoy is not None and not (-0.9 < yoy < 3):  # 칸이 어긋난 줄
+                continue
+            items.append({"name": name[:30], "group": group, "unit": unit, "values": series,
+                          "yoy": round(yoy, 4) if yoy is not None else None})
+            if len(items) >= limit:
+                return items
+    return items
+
+
+def price_trends(doc: str) -> dict | None:
+    fy = fiscal_year_of(doc)
+    prod = _price_tables(_section(doc, r"주요\s*제품"), fy)
+    raw = _price_tables(_section(doc, r"원재료"), fy)
+    if not prod and not raw:
+        return None
+    p, r = _median([x["yoy"] for x in prod]), _median([x["yoy"] for x in raw])
+    return {"products": prod, "materials": raw, "products_yoy": p, "materials_yoy": r,
+            "gap_pp": round((p - r) * 100, 1) if p is not None and r is not None else None}
+
+
 # --------------------------------------------------------------------------- 업종 → 핵심 지표
 # (id, 이름, KSIC 앞자리들, 핵심 지표 순서, 지표 이름 바꾸기)
 PROFILES = [
-    ("shipbuilding", "조선", ("3111", "3112"), ("backlog", "backlog_years", "utilization", "inventory"),
-     {"utilization": "야드 가동률 (작업시간 기준)", "backlog_years": "수주잔고 ÷ 매출 (일감 몇 년치)"}),
-    ("construction", "건설", ("41", "42"), ("backlog", "backlog_years", "inventory"),
+    ("shipbuilding", "조선", ("3111", "3112"), ("backlog", "backlog_years", "book_to_bill", "contract_assets", "utilization", "prices", "inventory"),
+     {"utilization": "야드 가동률 (작업시간 기준)", "backlog_years": "수주잔고 ÷ 매출 (일감 몇 년치)", "prices": "신조선가·후판 가격"}),
+    ("construction", "건설", ("41", "42"), ("backlog", "backlog_years", "book_to_bill", "contract_assets", "inventory"),
      {"inventory": "재고자산 (용지·미완성주택 등)"}),
-    ("order_machinery", "방산·기계·철도", ("25", "29", "313", "319"), ("backlog", "backlog_years", "utilization", "inventory", "rd"), {}),
-    ("semiconductor", "반도체·전자", ("26",), ("inventory", "utilization", "rd"), {}),
+    ("order_machinery", "방산·기계·철도", ("25", "29", "313", "319"), ("backlog", "backlog_years", "book_to_bill", "contract_assets", "utilization", "inventory", "rd"), {}),
+    ("semiconductor", "반도체·전자", ("26",), ("inventory", "utilization", "prices", "rd"), {}),
     ("pharma", "제약·바이오", ("21",), ("rd", "inventory"), {}),
     ("auto", "자동차·부품", ("30",), ("utilization", "inventory", "rd"), {}),
-    ("electric", "전기장비·배터리", ("28",), ("utilization", "inventory", "rd", "backlog"), {}),
-    ("materials", "소재 (화학·철강·시멘트)", ("20", "22", "23", "24"), ("utilization", "inventory", "rd"), {}),
+    ("electric", "전기장비·배터리", ("28",), ("utilization", "prices", "inventory", "rd", "backlog"), {}),
+    ("refining", "정유", ("192",), ("prices", "utilization", "inventory"), {"prices": "제품·원유 가격"}),
+    ("materials", "소재 (화학·철강·시멘트)", ("20", "22", "23", "24"), ("prices", "utilization", "inventory", "rd"), {}),
     ("retail", "유통·도소매", ("45", "46", "47"), ("inventory",), {"inventory": "재고자산 (회전일수)"}),
     ("transport", "해운·운송", ("49", "50", "51", "52"), ("utilization", "backlog"), {"utilization": "선박·설비 가동률"}),
     ("software", "소프트웨어·인터넷", ("58", "62", "63"), ("rd", "backlog"), {}),
 ]
 _DERIVED = {
-    "order_based": ("수주산업 (공시 표로 판단)", ("backlog", "backlog_years", "utilization", "inventory", "rd")),
-    "manufacturing": ("제조업 (공시 표로 판단)", ("utilization", "inventory", "rd", "backlog")),
-    "general": ("일반", ("inventory", "rd", "backlog", "utilization")),
+    "order_based": ("수주산업 (공시 표로 판단)", ("backlog", "backlog_years", "book_to_bill", "contract_assets", "utilization", "prices", "inventory", "rd")),
+    "manufacturing": ("제조업 (공시 표로 판단)", ("utilization", "prices", "inventory", "rd", "backlog")),
+    "general": ("일반", ("inventory", "prices", "rd", "backlog", "utilization")),
 }
 LABELS = {"backlog": "수주잔고", "backlog_years": "수주잔고 ÷ 매출 (년)", "utilization": "가동률",
+          "book_to_bill": "신규수주 ÷ 매출", "contract_assets": "미청구공사(계약자산) ÷ 매출", "prices": "제품·원재료 가격",
           "inventory": "재고자산", "rd": "연구개발비"}
 
 
@@ -315,7 +442,8 @@ def profile(induty: str | None, found: dict) -> dict:
 def industry_kpis(doc: str, induty: str | None = None, revenue: float | None = None) -> dict:
     """사업보고서 원문 하나에서 산업 핵심 지표를 모은다. revenue: 연결 매출(원), 수주잔고 ÷ 매출에 쓴다."""
     out: dict = {"version": VERSION, "fiscal_year": fiscal_year_of(doc)}
-    for key, fn in (("backlog", order_backlog), ("utilization", utilization), ("inventory", inventory), ("rd", rd_costs)):
+    for key, fn in (("backlog", order_backlog), ("utilization", utilization), ("inventory", inventory), ("rd", rd_costs),
+                    ("prices", price_trends)):
         try:
             v = fn(doc)
         except Exception:  # noqa: BLE001 -- 표 하나가 이상해도 나머지 지표는 남긴다
@@ -325,7 +453,10 @@ def industry_kpis(doc: str, induty: str | None = None, revenue: float | None = N
     b = out.get("backlog")
     if b and b.get("currency") == "KRW" and revenue and revenue > 0:
         out["backlog_years"] = round(b["value"] / revenue, 2)
+        if b.get("new_orders"):
+            out["book_to_bill"] = round(b["new_orders"] / revenue, 2)
     p = profile(induty, out)
     out["profile"] = {k: p[k] for k in ("id", "name", "labels", "from")}
-    out["core"] = [k for k in p["order"] if k in out]
+    # contract_assets 는 엔진 스냅샷(계약자산 ÷ 매출) 값이라 화면이 채운다: 자리만 둔다
+    out["core"] = [k for k in p["order"] if k in out or k == "contract_assets"]
     return out

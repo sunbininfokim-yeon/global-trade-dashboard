@@ -960,8 +960,32 @@ const kfaPriceFill = (out, data) => {
 const kfaPct = (v, d = 1) => (Number.isFinite(v) ? `${(v * 100).toFixed(d)}%` : '—');
 const kfaYearsLine = (obj, fmt) => Object.entries(obj || {}).sort(([a], [b]) => a.localeCompare(b))
     .map(([y, v]) => `${finEsc(y)} ${finEsc(fmt(v))}`).join(' → ');
-const kfaIndustryCard = (k, d) => {
+const kfaSigned = (v) => (Number.isFinite(v) ? `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v * 100).toFixed(1)}%` : '—');
+const kfaIndustryCard = (k, d, pecr) => {
     const lab = (d.profile?.labels || {})[k];
+    if (k === 'book_to_bill' && Number.isFinite(d.book_to_bill)) {
+        return { title: lab || '신규수주 ÷ 매출', value: `${d.book_to_bill.toFixed(2)}배`,
+            parts: `올해 신규수주 ${finEsc(coNum(d.backlog.new_orders))} ÷ 연결 매출 ${finEsc(coNum(d.revenue))}`,
+            plain: '1보다 크면 새로 딴 일이 매출로 소진한 일보다 많아 수주잔고가 늘고, 작으면 줄고 있다는 뜻.' };
+    }
+    if (k === 'contract_assets') {
+        const c = pecr?.pe_cr?.cards || {};
+        const a = c.contract_assets_to_sales?.value;
+        const l = c.contract_liabilities_to_sales?.value;
+        if (!Number.isFinite(a)) return null;
+        return { title: lab || '미청구공사(계약자산) ÷ 매출', value: kfaPct(a),
+            parts: Number.isFinite(l) ? `계약부채(선수금·초과청구) ÷ 매출 ${kfaPct(l)}` : '',
+            plain: '공사는 했지만 아직 청구하지 못한 돈. 매출에 비해 크거나 빠르게 늘면 나중에 손실로 바뀔 위험이 있다. 선수금(계약부채)이 더 크면 현금 사정은 유리.' };
+    }
+    if (k === 'prices' && d.prices) {
+        const p = d.prices;
+        const item = (x) => `${finEsc(x.name)} ${kfaSigned(x.yoy)}`;
+        const gap = p.gap_pp;
+        return { title: lab || '제품·원재료 가격', value: `제품 ${kfaSigned(p.products_yoy)} · 원재료 ${kfaSigned(p.materials_yoy)}`,
+            sub: Number.isFinite(gap) ? `가격 차 ${gap > 0 ? '+' : gap < 0 ? '−' : ''}${Math.abs(gap).toFixed(1)}%p — ${gap > 0 ? '제품값이 원재료값보다 덜 떨어지거나 더 올라 마진에 유리' : gap < 0 ? '원재료값이 제품값보다 덜 떨어지거나 더 올라 마진에 불리' : '같은 방향'}` : '',
+            parts: [...(p.products || []).slice(0, 4).map(item), ...(p.materials || []).slice(0, 3).map((x) => `원재료 ${item(x)}`)].join(' · '),
+            plain: '사업보고서의 제품·원재료 가격변동추이 표. 품목마다 단위가 달라 가격을 빼지 않고 전년 대비 변화율의 중앙값을 비교했다.' };
+    }
     const cur = d.backlog?.currency || 'KRW';
     if (k === 'backlog' && d.backlog) {
         const b = d.backlog;
@@ -1006,8 +1030,8 @@ const kfaIndustryCard = (k, d) => {
     }
     return null;
 };
-const kfaIndustryHtml = (d) => {
-    const cards = (d.core || []).map((k) => kfaIndustryCard(k, d)).filter(Boolean);
+const kfaIndustryHtml = (d, pecr) => {
+    const cards = (d.core || []).map((k) => kfaIndustryCard(k, d, pecr)).filter(Boolean);
     if (!cards.length) return '';
     return `
         <section class="fin-block fin-block-wide kfa-industry">
@@ -1053,7 +1077,7 @@ const renderKfaResult = (out, data) => {
 
         ${data.meta?.listed === false ? '' : '<section class="fin-block fin-block-wide kfa-price" data-kfa-price></section>'}
 
-        ${KFA_VIEW === 'basic' && data.industry ? kfaIndustryHtml(data.industry) : ''}
+        ${KFA_VIEW === 'basic' && data.industry ? kfaIndustryHtml(data.industry, data.pecr) : ''}
 
         ${data.financial_profile ? `
         <div class="fin-block fin-block-wide fin-sector-note">
