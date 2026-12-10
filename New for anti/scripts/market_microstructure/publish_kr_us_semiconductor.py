@@ -144,7 +144,9 @@ def run(directory: Path, model: dict, now: pd.Timestamp, prev: dict | None, with
         if now < ny.session_close(d) or (d.strftime("%Y-%m-%d") in rows and rows[d.strftime("%Y-%m-%d")]["kind"] == "live"):
             continue
         key = d.strftime("%Y-%m-%d")
-        if key in rows:
+        # A replay that came back empty (a source returned no usable bar at the
+        # time, 2026-12-07..09) is recomputed; anything with numbers stands.
+        if key in rows and rows[key].get("p"):
             continue
         when = kr.session_close(d) + pd.Timedelta(minutes=30)
         res = eng.infer(model, directory, d, when, True)
@@ -156,7 +158,7 @@ def run(directory: Path, model: dict, now: pd.Timestamp, prev: dict | None, with
             and kr.session_close(today_kst) <= now < ny.session_open(today_kst):
         key = today_kst.strftime("%Y-%m-%d")
         # The first live issue of the day stands; a backup run only re-reads it.
-        if not (key in rows and rows[key]["kind"] == "live"):
+        if not (key in rows and rows[key]["kind"] == "live" and rows[key].get("p")):
             res = eng.infer(model, directory, today_kst, now, False)
             rows[key] = {"date": key, "kind": "live", "as_of": res["as_of"], "p": probs(res)}
         live = rows[key]

@@ -2033,6 +2033,9 @@ window.TwDirection = {
 // forecast, validation table and recent forecast-vs-actual are drawn. The
 // pick is remembered per viewer (localStorage, best effort).
 let MS_XM_TARGET = null;
+// 한국 미국 방향성 예측: which direction is shown (per viewer, best effort).
+let MS_USKR_DIR = (() => { try { return localStorage.getItem('ms_uskr_dir') === 'us_kr' ? 'us_kr' : 'kr_us'; } catch (_) { return 'kr_us'; } })();
+let MS_TW_DATA = null;  // 미국 → 대만 (TwDirection), fetched when the us_kr side first opens
 const MS_XM_ORDER = ['kospi', 'samsung', 'hynix', 'mu', 'sndk'];
 const msXmStored = () => { try { return localStorage.getItem('ms_xm_target'); } catch (_) { return null; } };
 const msXmStore = (v) => { try { localStorage.setItem('ms_xm_target', v); } catch (_) { /* private mode */ } };
@@ -2052,13 +2055,13 @@ const msXmHitLine = (best, live, label) => {
     </div>`;
 };
 
-const msXmarketSection = (D) => {
+const msXmarketSection = (D, only) => {
     const U = D.ussk && D.ussk.schema_version === 'us-semis-to-kr-v1' ? D.ussk : null;
     const A = D.asus && D.asus.schema_version === 'asia-semis-to-us-memory-v1' ? D.asus : null;
     const eng = {};
     if (U && U.validation) Object.keys(U.validation).forEach((k) => { eng[k] = { doc: U, v: U.validation[k].long || {}, dir: 'to_kr' }; });
     if (A && A.validation) Object.keys(A.validation).forEach((k) => { eng[k] = { doc: A, v: A.validation[k] || {}, dir: 'to_us' }; });
-    const targets = MS_XM_ORDER.filter((k) => eng[k]);
+    const targets = MS_XM_ORDER.filter((k) => eng[k] && (!only || eng[k].dir === only));
     if (!targets.length) return '';
     const stored = msXmStored();
     const t = targets.includes(MS_XM_TARGET) ? MS_XM_TARGET : targets.includes(stored) ? stored : targets[0];
@@ -2130,13 +2133,25 @@ const msUsKr = (D) => {
     });
 
     const observed = msUskrShowObserved();
-    return `
-    <h2 class="ms-predict-h">한국 → 미국 · 오늘 밤 미국 반도체 방향</h2>
-    <div class="ms-flow">${msFlowRow('🇰🇷 한국 장 마감', '15:30 KST', '🇺🇸 그날 밤 미국 장', '시가 방향 · 미국 개장 전 확정')}</div>
+    const toggle = `<div class="co-struct-toggle ms-uskr-dir">
+        <button class="mm-view-btn ${MS_USKR_DIR === 'kr_us' ? 'on' : ''}" data-ms-uskr-dir="kr_us">🇰🇷🇹🇼 한국·대만 → 🇺🇸 미국</button>
+        <button class="mm-view-btn ${MS_USKR_DIR === 'us_kr' ? 'on' : ''}" data-ms-uskr-dir="us_kr">🇺🇸 미국 → 🇰🇷🇹🇼 한국·대만</button>
+    </div>`;
+    const krUs = `
+    <h2 class="ms-predict-h">한국·대만 → 미국 · 오늘 밤 미국 반도체 방향</h2>
+    <div class="ms-flow">${msFlowRow('🇰🇷🇹🇼 아시아 장 마감', '14:30~17:00 KST', '🇺🇸 그날 밤 미국 장', '시가·종가 방향 · 미국 개장 전 확정')}</div>
+    ${msXmarketSection(D, 'to_us')}
     ${msKrUsSection(D)}
+    ${msKrUsHistorySection(D)}`;
+    const usKr = `
+    ${msUsToKrBlock(D)}
+    ${msXmarketSection(D, 'to_kr')}
     ${msDirectionHistorySection(D)}
-    ${msXmarketSection(D)}
-    ${msKrUsHistorySection(D)}
+    ${MS_TW_DATA === null ? `<p class="fin-note">미국 → 대만 예측을 불러오는 중…</p>`
+        : MS_TW_DATA ? msTwSection(MS_TW_DATA) : ''}`;
+    return `
+    ${toggle}
+    ${MS_USKR_DIR === 'us_kr' ? usKr : krUs}
     ${observed ? `
     <h2 class="ms-predict-h">참고 · 현재 관찰되는 연결 (시험 자료)</h2>
     <section class="fin-block fin-block-wide">
@@ -3785,8 +3800,18 @@ const msCrypto = (D) => {
     </section>`;
 };
 
+// The host element is shared with the other finance views (e.g. 기업 재무
+// 계산기). Anything that paints after an await or a timer -- the first data
+// load, the crypto tab's live refresh -- must first check that this render
+// still owns it, or it draws 시장 미시구조 over whatever view the user moved to
+// (reported 2026-12-10: the calculator jumped to the 가상자산 tab).
+let MS_RENDER_SEQ = 0;
 const renderMicrostructure = async (host) => {
-    host.innerHTML = `<div class="fin-wrap"><p class="fin-loading">시장 미시구조 자료를 받는 중…</p></div>`;
+    const seq = String(++MS_RENDER_SEQ);
+    host.dataset.msSeq = seq;
+    const alive = () => host.isConnected && host.dataset.msSeq === seq && !!host.querySelector('[data-ms-root]')
+        && MS_RENDER_SEQ === Number(seq);
+    host.innerHTML = `<div class="fin-wrap" data-ms-root><p class="fin-loading">시장 미시구조 자료를 받는 중…</p></div>`;
     // /fin_derivatives/<tab> picks the tab (shared links, back/forward). A bare
     // /fin_derivatives keeps whatever tab is set (msOpenTab from the home card).
     const seg = (window.location.pathname.split('/')[2] || '').trim();
@@ -3806,6 +3831,7 @@ const renderMicrostructure = async (host) => {
         MS_HIST = {};
         hk.forEach((k, i) => { MS_HIST[k] = hgot[i]; });
     }
+    if (!alive()) return;  // the user left while the files were loading
     const D = MS_DATA;
     if (!Object.values(D).some(Boolean)) {
         host.innerHTML = finPlaceholder('시장 미시구조', '수급 불균형 · 가격대별 체결 · 해외-국내 선행',
@@ -3881,7 +3907,7 @@ const renderMicrostructure = async (host) => {
     const paint = () => {
         const tab = MS_TABS.find((x) => x.id === MS_TAB) || MS_TABS[0];
         host.innerHTML = `
-        <div class="fin-wrap">
+        <div class="fin-wrap" data-ms-root>
             <div class="fin-head">
                 <h1>시장 미시구조</h1>
                 <p class="fin-head-en">Market Microstructure</p>
@@ -3937,6 +3963,15 @@ const renderMicrostructure = async (host) => {
         });
         on('[data-ms-nps-view]', (b) => { MS_NPS_VIEW = b.dataset.msNpsView || 'path'; paint(); });
         on('[data-ms-xm]', (b) => { MS_XM_TARGET = b.dataset.msXm; msXmStore(MS_XM_TARGET); paint(); });
+        on('[data-ms-uskr-dir]', (b) => {
+            MS_USKR_DIR = b.dataset.msUskrDir === 'us_kr' ? 'us_kr' : 'kr_us';
+            try { localStorage.setItem('ms_uskr_dir', MS_USKR_DIR); } catch (_) { /* private mode */ }
+            paint();
+        });
+        if (MS_TAB === 'uskr' && MS_USKR_DIR === 'us_kr' && MS_TW_DATA === null && window.TwDirection) {
+            window.TwDirection.load().then((d) => { MS_TW_DATA = d || false; if (alive() && MS_TAB === 'uskr') paint(); })
+                .catch(() => { MS_TW_DATA = false; });
+        }
         on('[data-ms-ticker]', (b) => { MS_TICKER = b.dataset.msTicker || null; MS_TAB = 'levels'; syncUrl(true); paint(); });
         on('[data-ms-credit]', () => { MS_CREDIT_ON = !MS_CREDIT_ON; paint(); });
         on('[data-ms-hold]', () => { MS_HOLD_ON = !MS_HOLD_ON; paint(); });
@@ -3972,10 +4007,11 @@ const renderMicrostructure = async (host) => {
         msWireMultiCharts(host);
         msWirePlcHover(host);
         if (MS_TAB === 'crypto') {
-            msCrFetchLive(paint);
+            const repaintIfShown = () => { if (alive()) paint(); };
+            msCrFetchLive(repaintIfShown);
             // Refresh the live strip while this tab stays on screen.
             clearTimeout(window.__msCrTimer);
-            window.__msCrTimer = setTimeout(() => { if (MS_TAB === 'crypto' && host.isConnected) msCrFetchLive(paint); }, 60000);
+            window.__msCrTimer = setTimeout(() => { if (MS_TAB === 'crypto' && alive()) msCrFetchLive(repaintIfShown); }, 60000);
         }
     };
     paint();

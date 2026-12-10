@@ -179,6 +179,8 @@ export default {
         ctx.waitUntil(warmComtradeCache(env));
         // The hourly tick also checks the 한국은행 금통위 calendar (see bokPolicyTick).
         ctx.waitUntil(bokPolicyTick(env, event.scheduledTime));
+        // ...and starts the semiconductor forecast workflows on time (semisForecastTick).
+        ctx.waitUntil(semisForecastTick(env, event.scheduledTime));
     }
 };
 
@@ -234,6 +236,48 @@ async function bokPolicyTick(env, scheduledTime) {
         body: JSON.stringify({ ref: 'main' }),
     });
     console.log(`bok dispatch (${why}): HTTP ${res.status}${res.ok ? '' : ' ' + (await res.text()).slice(0, 200)}`);
+}
+
+
+// === 반도체 교차시장 예측 트리거 ==============================================
+//
+// 세 workflow 는 정해진 시간 창 안에서만 그날 예측을 낸다(창 밖이면 채점만).
+// GitHub 자체 cron 은 2026-12-09~10 에 07:30 KST 예약이 19:36 에, 16:10 예약이
+// 다음 날 01:45 에 도는 식으로 창을 통째로 놓쳤다. 매시 정각 tick 이 KST 시각을
+// 보고 직접 workflow_dispatch 한다. 두 번째 시각은 재시도이고, 이미 그날 예측이
+// 있으면 workflow 가 처음 낸 값을 그대로 둔다. 평일(KST)에만 부른다.
+//   07·08시  semis_xmarket_daily (engine=to_kr): 미국 → 삼성·하이닉스·코스피, 09:00 개장 전
+//   16·17시  kr_us_semiconductor_daily: 한국 → 미국 반도체(#1121), 15:30 마감 뒤
+//   18·19시  semis_xmarket_daily (engine=to_us): 아시아 → 마이크론·샌디스크, 홍콩 17:00 마감 뒤
+const SEMIS_DISPATCH = {
+    7: { wf: 'semis_xmarket_daily.yml', inputs: { engine: 'to_kr' } },
+    8: { wf: 'semis_xmarket_daily.yml', inputs: { engine: 'to_kr' } },
+    16: { wf: 'kr_us_semiconductor_daily.yml' },
+    17: { wf: 'kr_us_semiconductor_daily.yml' },
+    18: { wf: 'semis_xmarket_daily.yml', inputs: { engine: 'to_us' } },
+    19: { wf: 'semis_xmarket_daily.yml', inputs: { engine: 'to_us' } },
+};
+
+async function semisForecastTick(env, scheduledTime) {
+    const kst = new Date((scheduledTime || Date.now()) + 9 * 3600 * 1000);
+    const job = SEMIS_DISPATCH[kst.getUTCHours()];
+    const dow = kst.getUTCDay();
+    if (!job || dow === 0 || dow === 6) return;
+    if (!env.GH_DISPATCH_TOKEN) {
+        console.log(`semis dispatch skipped (${job.wf}): GH_DISPATCH_TOKEN is not set`);
+        return;
+    }
+    const res = await fetch(`https://api.github.com/repos/sunbininfokim-yeon/global-trade-dashboard/actions/workflows/${job.wf}/dispatches`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${env.GH_DISPATCH_TOKEN}`,
+            'Accept': 'application/vnd.github+json',
+            'X-GitHub-Api-Version': '2022-11-28',
+            'User-Agent': 'global-trade-dashboard-worker',
+        },
+        body: JSON.stringify({ ref: 'main', ...(job.inputs ? { inputs: job.inputs } : {}) }),
+    });
+    console.log(`semis dispatch ${job.wf} ${JSON.stringify(job.inputs || {})}: HTTP ${res.status}${res.ok ? '' : ' ' + (await res.text()).slice(0, 200)}`);
 }
 
 
