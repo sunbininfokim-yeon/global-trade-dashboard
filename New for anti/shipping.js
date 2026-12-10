@@ -133,8 +133,11 @@
     return `${formatNumber(number)} DWT`;
   };
 
-  // Engine-published container_teu_conversion.dwt_per_teu, set when data loads.
+  // Engine-published container_teu_conversion factors, set when data loads:
+  // vessel deadweight per slot (for DWT figures) and cargo weight per loaded
+  // box (for AIS cargo tonnes). Two different quantities, both from the engine.
   let containerDwtPerTeu = null;
+  let containerCargoTonnesPerTeu = null;
   const formatTeuShort = teu => {
     if (teu >= 1e6) return `${(teu / 1e6).toFixed(1)}M TEU`;
     if (teu >= 1e3) return `${(teu / 1e3).toFixed(0)}K TEU`;
@@ -655,8 +658,10 @@
       return { ...point, live, display, metricKey, metric, shortfall, remaining, officialCargo, reconstruction, bypass, annualOutlook };
     });
 
-    const ratio = payload.container_teu_conversion?.dwt_per_teu;
-    containerDwtPerTeu = finite(ratio) && ratio > 0 ? Number(ratio) : null;
+    const conversion = payload.container_teu_conversion || {};
+    const positive = value => (finite(value) && value > 0 ? Number(value) : null);
+    containerDwtPerTeu = positive(conversion.dwt_per_teu);
+    containerCargoTonnesPerTeu = positive(conversion.cargo_tonnes_per_teu);
 
     return {
       ...payload,
@@ -1216,12 +1221,10 @@
     ['lng', 'LNG', LNG_COLOR]
   ];
 
-  // No chokepoint here publishes a real TEU count (the project otherwise
-  // refuses to invent one — see route_alternatives.py and the grid's
-  // container_teu_rule). This single rough average-cargo-weight conversion
-  // is an explicit, user-requested exception, so it must stay visibly
-  // labeled as a conversion rather than blend in as an observed figure.
-  const CONTAINER_TONNES_PER_TEU = 10;
+  // No chokepoint publishes a real TEU count, so the container tile turns AIS
+  // cargo tonnes into boxes with the engine's container_teu_conversion
+  // .cargo_tonnes_per_teu (cargo weight per loaded box - not dwt_per_teu,
+  // which is vessel deadweight per slot). It stays labelled as a conversion.
   const formatTeu = value => {
     if (!finite(value)) return '—';
     const number = Number(value);
@@ -1229,7 +1232,6 @@
     if (number >= 1e3) return `${(number / 1e3).toFixed(1)}K TEU`;
     return `${formatNumber(number)} TEU`;
   };
-  const formatTeuPerDay = tonnesValue => finite(tonnesValue) ? `${formatTeu(Number(tonnesValue) / CONTAINER_TONNES_PER_TEU)}/일` : '—';
 
   // Hormuz/Suez/Bab el-Mandeb only: the three straits with a published
   // commodity monitor. Container has no official figure, so it rides along
@@ -1252,12 +1254,21 @@
     const containerHistory = asArray(point.live?.metric_histories?.container?.history)
       .filter(row => finite(row?.value));
     if (containerMetric && containerHistory.length > 1) {
-      tiles.push({
-        key: 'container', label: '컨테이너', color: SHIP_TYPE_COLORS.container,
+      const perTeu = containerCargoTonnesPerTeu;
+      const tonnes = containerMetric.current_7d_mean_estimated_trade_tonnes;
+      // Older snapshots without the engine factor fall back to tonnes.
+      tiles.push(perTeu ? {
+        key: 'container', label: '컨테이너', color: SHIP_TYPE_COLORS.container, unit: 'teu',
         badgeLabel: '환산 추정',
-        value: formatTeuPerDay(containerMetric.current_7d_mean_estimated_trade_tonnes),
-        note: `AIS 추정 화물중량 ÷ 평균 ${CONTAINER_TONNES_PER_TEU}t/TEU 환산 · 실측 TEU 아님`,
-        points: containerHistory.slice(-90).map(row => Number(row.value) / CONTAINER_TONNES_PER_TEU)
+        value: finite(tonnes) ? `${formatTeu(Number(tonnes) / perTeu)}/일` : '—',
+        note: `AIS 추정 화물중량 ÷ 평균 ${formatNumber(perTeu, 1)}t/TEU 환산 · 실측 TEU 아님`,
+        points: containerHistory.slice(-90).map(row => Number(row.value) / perTeu)
+      } : {
+        key: 'container', label: '컨테이너', color: SHIP_TYPE_COLORS.container, unit: 'tonnes',
+        badgeLabel: '추정',
+        value: `${formatTonnes(tonnes)}/일`,
+        note: 'AIS 포착 추정 화물중량 · 최근 7일 평균',
+        points: containerHistory.slice(-90).map(row => Number(row.value))
       });
     }
     return tiles;
@@ -1304,7 +1315,7 @@
               callbacks: {
                 title: () => '',
                 label: context => finite(context.parsed.y)
-                  ? (tile.key === 'container' ? formatTeu(context.parsed.y) : formatOfficialValue(context.parsed.y, tile.key === 'lng' ? 'billion_cubic_feet_per_day' : 'barrels_per_day'))
+                  ? (tile.key === 'container' ? (tile.unit === 'teu' ? formatTeu(context.parsed.y) : `${formatTonnes(context.parsed.y)}/일`) : formatOfficialValue(context.parsed.y, tile.key === 'lng' ? 'billion_cubic_feet_per_day' : 'barrels_per_day'))
                   : '자료 없음'
               }
             }

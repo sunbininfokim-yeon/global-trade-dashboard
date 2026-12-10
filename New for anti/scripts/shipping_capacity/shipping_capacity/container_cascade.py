@@ -40,6 +40,10 @@ def container_teu_conversion(fleet: dict[str, Any], config: dict[str, Any]) -> d
         "container_fleet_teu": teu,
         "container_fleet_teu_status": config["status"],
         "dwt_per_teu": _positive(dwt, "container fleet dwt") / teu,
+        # A different quantity: cargo weight per loaded box, for turning AIS
+        # cargo tonnes into boxes. dwt_per_teu is vessel deadweight per slot.
+        "cargo_tonnes_per_teu": _positive(config["cargo_tonnes_per_teu"], "cargo_tonnes_per_teu"),
+        "cargo_tonnes_per_teu_note_ko": config["cargo_tonnes_per_teu_note_ko"],
         "warning_ko": (
             "세계 컨테이너 선대 DWT ÷ 선대 TEU로 환산한 참고값입니다. 화물 무게로 만든 "
             "DWT-equivalent를 바꾼 것이라 실제 투입 TEU보다 작게 나옵니다(컨테이너선은 무게보다 칸이 먼저 찹니다)."

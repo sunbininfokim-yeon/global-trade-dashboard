@@ -30,8 +30,12 @@ ROUTES = [route("asia_north_europe_container", 26.5), route("asia_mediterranean_
 class ContainerTeuConversionTests(unittest.TestCase):
     def test_ratio_is_fleet_dwt_over_fleet_teu(self) -> None:
         fleet = {"as_of": "2026-01-01", "fleet_by_type": [{"ship_type": "container", "dwt": 340_000_000}]}
-        result = container_teu_conversion(fleet, {"container_fleet_teu": 34_000_000, "status": "x"})
+        result = container_teu_conversion(fleet, {
+            "container_fleet_teu": 34_000_000, "status": "x",
+            "cargo_tonnes_per_teu": 10, "cargo_tonnes_per_teu_note_ko": "n",
+        })
         self.assertAlmostEqual(result["dwt_per_teu"], 10.0)
+        self.assertEqual(result["cargo_tonnes_per_teu"], 10)
         self.assertIn("작게", result["warning_ko"])
 
 
