@@ -30,7 +30,20 @@ REGIONS = {
     "MYS": ("말레이시아", "MY", "MY", WEATHER_ONLY["MYS"]),
     "BGD": ("방글라데시", "BG", "BD", WEATHER_ONLY["BGD"]),
     "PAK": ("파키스탄", "PK", "PK", WEATHER_ONLY["PAK"]),
+    "SGP": ("싱가포르", "SN", "SG", WEATHER_ONLY["SGP"]),
+    "LKA": ("스리랑카", "CE", "LK", WEATHER_ONLY["LKA"]),
 }
+# Official annual power-sector coal where no monthly generation mix exists. Indonesia: the
+# ESDM 2026 Domestic Market Obligation ring-fences 154 Mt for PLN's coal plants (with IPPs).
+# Months of a year without an announced figure run at the latest announced year's rate.
+OFFICIAL_ANNUAL_COAL = {
+    "IDN": {"label": "인도네시아 에너지광물자원부(ESDM) 국내공급의무 중 PLN 석탄발전소 배정량",
+            "url": "https://en.antaranews.com/news/422309/govt-steps-up-oversight-on-domestic-coal-quotas",
+            "released": "2026-07-11", "annual_mt": {"2026": 154.0}},
+}
+PPAC_GAS = "https://ppac.gov.in/AjaxController/getGasConsumption"
+PPAC_PAGE = "https://ppac.gov.in/natural-gas/consumption"
+PPAC_ROWS = {"Total Consumption": "demand", "LNG import": "lng_import"}
 EU_PARTNERS = frozenset("AT BE BG HR CY CZ DK EE FI FR DE EL HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE".split())
 EU_SIGNAL_MARKETS = ("DEU", "FRA", "ITA", "ESP", "NLD")
 GAS_NET = 0.90
@@ -40,6 +53,8 @@ EU_API = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/"
 EIA_API = "https://www.eia.gov/international/data/csv/"
 NASA_DAILY = "https://power.larc.nasa.gov/api/temporal/daily/point"
 SOURCES = {
+    "ppac": ("인도 석유계획분석국(PPAC) 월별 가스 소비", "https://ppac.gov.in/natural-gas/consumption"),
+    "esdm": ("인도네시아 ESDM 2026 석탄 DMO 배정(Antara 보도)", "https://en.antaranews.com/news/422309/govt-steps-up-oversight-on-domestic-coal-quotas"),
     "steo": ("EIA 단기에너지전망(STEO) 월별 표", "https://www.eia.gov/outlooks/steo/"),
     "iea": ("IEA Global Energy and Climate Model 2026", "https://www.iea.org/files/cb7f1712-aad9-41c8-b80f-dcd37219cb72/GlobalEnergyandClimateModelDocumentation2026.pdf#page=29"),
     "eurostat": ("Eurostat 에너지밸런스 방법론", "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Energy_balance_-_new_methodology"),
@@ -249,7 +264,19 @@ def load_inputs(cache, as_of, workers):
             anomaly = observation(values[-1])
             if anomaly is not None and abs(anomaly) < 10:
                 nino[f"{int(year):04}-{int(month):02}"] = anomaly
-    return annual, gas, ember_power(paths["ember"]), weather, household, nino
+    extras = {}
+    try:
+        ppac = ppac_gas(cache, as_of)
+    except (requests.RequestException, ValueError) as error:
+        print(f"PPAC skipped: {error}")
+        ppac = None
+    if ppac and gas.get("IND"):
+        meta = {}
+        for flow in ("demand", "lng_import"):
+            if gas["IND"].get(flow) and ppac.get(flow):
+                gas["IND"][flow], meta[flow] = extend_with(gas["IND"][flow], ppac[flow])
+        extras["IND"] = {"source": "ppac", "flows": meta}
+    return annual, gas, ember_power(paths["ember"]), weather, household, nino, extras
 
 
 # Thermal coal (non-metallurgical) as reported, used only to turn PJ of power-plant coal into tonnes.
@@ -332,3 +359,51 @@ def steo_outlook(cache):
         result["series"][key] = {period: float(line[index]) for index, period in columns.items()
                                  if isinstance(line[index], (int, float))}
     return result
+
+
+def ppac_gas(cache, as_of):
+    """India's monthly gas consumption and LNG imports (MMSCM) from PPAC, fiscal years April-March
+    from 2021-22. Each year is cached; the current and previous years are refetched."""
+    import re
+    months = ("april", "may", "june", "july", "august", "september", "october", "november", "december",
+              "january", "february", "march")
+    first = 2021
+    last = as_of.year if as_of.month >= 4 else as_of.year - 1
+    result = {flow: {} for flow in PPAC_ROWS.values()}
+    for year in range(first, last + 1):
+        fiscal = f"{year}-{year + 1}"
+        path = cache / f"ppac_{fiscal}.json"
+        if not path.exists() or year >= last - 1:
+            cache.mkdir(parents=True, exist_ok=True)
+            response = requests.post(PPAC_GAS, data={"financialYear": fiscal, "reportBy": 4, "pageId": 138},
+                                     headers={"X-Requested-With": "XMLHttpRequest", "User-Agent": "Mozilla/5.0"},
+                                     timeout=60)
+            response.raise_for_status()
+            path.write_text(response.text, encoding="utf-8")
+        rows = json.loads(path.read_text(encoding="utf-8")).get("result") or {}
+        for row in (rows.values() if isinstance(rows, dict) else rows):
+            title = re.sub(r"<[^>]+>", "", row.get("title", "")).strip()
+            flow = next((value for key, value in PPAC_ROWS.items() if title.startswith(key)), None)
+            if not flow:
+                continue
+            for index, month in enumerate(months):
+                value = observation(row.get(month))
+                if value is not None and value > 0:
+                    calendar_year = year if index < 9 else year + 1
+                    result[flow][f"{calendar_year}-{(index + 3) % 12 + 1:02}"] = value
+    return result
+
+
+def extend_with(series, extra, minimum=12):
+    """Append months of `extra` after the end of `series`, scaled by the median ratio over the
+    months both report (unit conversion learnt from the overlap, not assumed)."""
+    overlap = sorted(set(series) & set(extra))
+    if len(overlap) < minimum:
+        return series, None
+    ratios = sorted(series[period] / extra[period] for period in overlap if extra[period] > 0)
+    ratio = ratios[len(ratios) // 2]
+    end = max(series)
+    added = {period: value * ratio for period, value in extra.items() if period > end}
+    return {**series, **added}, {"ratio": ratio, "overlap": len(overlap), "from": min(added) if added else None,
+                                 "through": max(added) if added else None}
+
