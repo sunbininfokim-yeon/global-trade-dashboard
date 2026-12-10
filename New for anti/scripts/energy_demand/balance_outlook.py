@@ -22,6 +22,8 @@ LNG_NCV_GJ_T = 49.2
 # page so bcf for other markets reads as a 1,037 Btu/cf equivalent, not their own pipeline spec.
 GAS_BTU_PER_CF = 1037
 GAS_PJ_PER_BCF = GAS_BTU_PER_CF * 1e9 * 1055.05585262 / 1e15 * GAS_NET
+# Reported power-plant coal series whose scope is the national power sector (power_fuel_burn_v1).
+REPORTED_COAL_SCOPE = ("USA", "JPN", "EU27")
 ROOT = Path(__file__).resolve().parents[2]
 OBSERVED_WINTERS = 15
 OBSERVED_MIN_WINTERS = 8
@@ -354,6 +356,46 @@ def power_forecast(power, periods, issue, as_of):
             "last_winter_input_pj": last_same}
 
 
+def coal_demand(power, burn, code, periods, heat_content):
+    """Winter power coal demand: the reported power-plant burn outlook where the reporting scope
+    is the national power sector, otherwise the Ember-based estimate.
+
+    Korea's monthly report covers KEPCO and its generating subsidiaries only; private coal
+    plants are missing, so it is shown as a reference instead of the demand."""
+    estimate = [row["coal_input_pj"] for row in power["months"]]
+    market = (burn or {}).get("markets", {}).get(code, {})
+    fuel = market.get("fuels", {}).get("coal")
+    rows = {row["period"]: row for row in (fuel or {}).get("months", [])}
+    usable = bool(fuel and burn.get("periods") == periods and all(period in rows for period in periods)
+                  and (fuel["unit"] == "PJ" or heat_content))
+
+    def converted(value):
+        if fuel["unit"] == "PJ":
+            return value, value / heat_content["gj_per_t"] if heat_content else None
+        return value * heat_content["gj_per_t"] / 1e6, value / 1e6
+
+    reported = [converted(rows[period]["point"]) for period in periods] if usable else None
+    adopt = bool(reported) and code in REPORTED_COAL_SCOPE
+    for index, row in enumerate(power["months"]):
+        pj, mt = reported[index] if adopt else (estimate[index], row.get("coal_input_mt"))
+        row.update(coal_demand_pj=pj, coal_demand_mt=mt)
+        if adopt:
+            source = rows[periods[index]]
+            low, high = (converted(source[key])[0] if source.get(key) is not None else None for key in ("lo", "hi"))
+            row.update(coal_demand_lo_pj=low, coal_demand_hi_pj=high)
+    summary = {"basis": "reported" if adopt else "estimate"}
+    if reported:
+        info = {"label": fuel["label"], "scope": market.get("scope"), "source": market.get("source"),
+                "actual_through": fuel["actual_through"], "method": fuel["months"][0]["method"],
+                "pj": sum(value[0] for value in reported),
+                "mt": sum(value[1] for value in reported) if all(value[1] is not None for value in reported) else None}
+        summary["reported" if adopt else "reference"] = info
+        if adopt and info["pj"] > 0:
+            # Same generation and coal share, so the reported burn implies the fleet's efficiency.
+            summary["implied_efficiency"] = COAL_POWER_EFFICIENCY * sum(estimate) / info["pj"]
+    return summary
+
+
 def annual_point(series, target, method):
     recent = sorted(year for year in series if year < target)[-5:]
     if not recent:
@@ -387,7 +429,7 @@ def annual_outlook(flows, year):
     }
 
 
-def build_balance(inputs, archive, korea, as_of, coal_heat=None):
+def build_balance(inputs, archive, korea, as_of, coal_heat=None, burn=None):
     annual, gas, power, temperatures, household, nino = inputs
     year = int(as_of[:4]) - (int(as_of[5:7]) <= 2)
     issue = f"{year}-11"
@@ -416,6 +458,7 @@ def build_balance(inputs, archive, korea, as_of, coal_heat=None):
             for row in power_outlook["months"]:
                 row["coal_input_mt"] = row["coal_input_pj"] / heat_content["gj_per_t"]
             power_outlook["coal_heat"] = {**heat_content, "gj_per_t": round(heat_content["gj_per_t"], 2)}
+        power_outlook["coal_demand"] = coal_demand(power_outlook, burn, code, periods, heat_content)
         regions[code] = {
             "label": label, "annual": national, "gas": gas_forecast(gas_region, monthly_temperatures(temperatures[code]),
                                                                     nino, archive[code], issue, periods, this_month),
@@ -443,11 +486,15 @@ def main():
     as_of = str(args.as_of)
     korea_file = ROOT / "public/data/energy_heat_outlook_v1.json"
     korea = json.loads(korea_file.read_text()) if korea_file.exists() else None
+    burn_file = ROOT / "public/data/power_fuel_burn_v1.json"
+    burn = json.loads(burn_file.read_text()) if burn_file.exists() else None
+    if burn and burn.get("as_of", "") > as_of:
+        burn = None
     archive = archive_issues(args.weather_cache, as_of)
     if not any(archive.values()):
         raise ValueError("No released November NOAA NMME market summaries")
     inputs = load_inputs(args.cache, args.as_of, args.workers)
-    write_atomic(args.output, build_balance(inputs, archive, korea, as_of, coal_heat_contents(args.cache)))
+    write_atomic(args.output, build_balance(inputs, archive, korea, as_of, coal_heat_contents(args.cache), burn))
 
 
 if __name__ == "__main__":

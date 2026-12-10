@@ -120,8 +120,8 @@ jobs:
           echo "cached NMME issues: $(find "$RUNNER_TEMP"/energy-demand/nmme -name '*.json' | wc -l)"
 
       # Order matters: heat -> balance reads energy_heat_outlook_v1.json and the NMME
-      # market summaries global_outlook leaves in its cache; fuel_burn -> europe_supply
-      # reads power_fuel_burn_v1.json.
+      # market summaries global_outlook leaves in its cache; fuel_burn -> balance and
+      # europe_supply read power_fuel_burn_v1.json (balance takes US, Japan, EU coal from it).
       - name: Korean generation and city-gas outlook
         id: korea
         if: env.MONTHLY == 'true'
@@ -152,6 +152,11 @@ jobs:
           if month not in issues:
               raise SystemExit(f'NOAA NMME issue {month} not in the outlook yet')
           PY
+      - name: Reported power-plant fuel burn
+        id: burn
+        if: env.MONTHLY == 'true'
+        continue-on-error: true
+        run: python "$SCRIPTS/fuel_burn.py" --cache "$RUNNER_TEMP/energy-demand/burn"
       - name: Winter coal and LNG balance
         id: balance
         # Needs every November issue global_outlook writes; the script also refuses a gap.
@@ -163,11 +168,6 @@ jobs:
         if: env.MONTHLY == 'true'
         continue-on-error: true
         run: python "$SCRIPTS/thermal_power.py" --cache "$RUNNER_TEMP/energy-demand/thermal"
-      - name: Reported power-plant fuel burn
-        id: burn
-        if: env.MONTHLY == 'true'
-        continue-on-error: true
-        run: python "$SCRIPTS/fuel_burn.py" --cache "$RUNNER_TEMP/energy-demand/burn"
       - name: Hourly cold and low-wind dispatch
         id: dispatch
         if: env.MONTHLY == 'true'

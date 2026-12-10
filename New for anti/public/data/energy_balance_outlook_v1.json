@@ -458,7 +458,7 @@
             "actual_pj": null,
             "normal_pj": 241.48162152558487,
             "forecast_pj": 241.48162152558487,
-            "noaa_pj": 229.63435849843827,
+            "noaa_pj": 229.63435849843822,
             "cold10_pj": 249.376336494602,
             "cold20_pj": 250.5360121397683,
             "normal_hdd": 473.26947169811314,
@@ -621,7 +621,9 @@
             "coal_share": 0.3177328663689233,
             "coal_input_pj": 164.81333333333336,
             "observed_output": false,
-            "coal_input_mt": 6.88066790708155
+            "coal_input_mt": 6.88066790708155,
+            "coal_demand_pj": 164.81333333333336,
+            "coal_demand_mt": 6.88066790708155
           },
           {
             "period": "2027-01",
@@ -629,7 +631,9 @@
             "coal_share": 0.2982901673731319,
             "coal_input_pj": 159.74333333333334,
             "observed_output": false,
-            "coal_input_mt": 6.669004289925352
+            "coal_input_mt": 6.669004289925352,
+            "coal_demand_pj": 159.74333333333334,
+            "coal_demand_mt": 6.669004289925352
           },
           {
             "period": "2027-02",
@@ -637,7 +641,9 @@
             "coal_share": 0.2797990604873279,
             "coal_input_pj": 130.1277571014191,
             "observed_output": false,
-            "coal_input_mt": 5.432605869922969
+            "coal_input_mt": 5.432605869922969,
+            "coal_demand_pj": 130.1277571014191,
+            "coal_demand_mt": 5.432605869922969
           }
         ],
         "efficiency": 0.36,
@@ -647,6 +653,22 @@
           "gj_per_t": 23.95,
           "year": "2025",
           "basis": "eia"
+        },
+        "coal_demand": {
+          "basis": "estimate",
+          "reference": {
+            "label": "발전용 유연탄",
+            "scope": "한전 및 발전자회사",
+            "source": {
+              "label": "에너지경제연구원 에너지통계월보",
+              "url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=2582&seq=1",
+              "released_at": "2026-11-23"
+            },
+            "actual_through": "2026-09",
+            "method": "seasonal",
+            "pj": 383.41398384856484,
+            "mt": 16.006862068965518
+          }
         }
       },
       "heat": {
@@ -1059,8 +1081,8 @@
             "period": "2026-12",
             "actual_pj": null,
             "normal_pj": 312.40657521786164,
-            "forecast_pj": 298.3292906351483,
-            "noaa_pj": 298.3292906351483,
+            "forecast_pj": 298.3292906351484,
+            "noaa_pj": 298.3292906351484,
             "cold10_pj": 324.4340607585788,
             "cold20_pj": 324.828227072203,
             "normal_hdd": 428.5378666666667,
@@ -1090,11 +1112,11 @@
           {
             "period": "2027-02",
             "actual_pj": null,
-            "normal_pj": 312.4564768723226,
-            "forecast_pj": 299.1471511434652,
-            "noaa_pj": 299.1471511434652,
-            "cold10_pj": 323.32020907749745,
-            "cold20_pj": 323.6762302639967,
+            "normal_pj": 312.45647687232264,
+            "forecast_pj": 299.1471511434651,
+            "noaa_pj": 299.1471511434651,
+            "cold10_pj": 323.3202090774975,
+            "cold20_pj": 323.67623026399673,
             "normal_hdd": 436.63239622641504,
             "projected_hdd": 394.9730584905661,
             "air_c": 1.488,
@@ -1255,7 +1277,11 @@
             "coal_share": 0.3168928606341034,
             "coal_input_pj": 259.33666666666664,
             "observed_output": false,
-            "coal_input_mt": 11.672040564584469
+            "coal_input_mt": 11.672040564584469,
+            "coal_demand_pj": 219.32667398430652,
+            "coal_demand_mt": 9.871299220987721,
+            "coal_demand_lo_pj": 201.45824301376325,
+            "coal_demand_hi_pj": 225.1141936367689
           },
           {
             "period": "2027-01",
@@ -1263,7 +1289,11 @@
             "coal_share": 0.3123717603365468,
             "coal_input_pj": 272.5100000000001,
             "observed_output": false,
-            "coal_input_mt": 12.264936598198924
+            "coal_input_mt": 12.264936598198924,
+            "coal_demand_pj": 230.1981770555662,
+            "coal_demand_mt": 10.36059611246372,
+            "coal_demand_lo_pj": 212.3297460850229,
+            "coal_demand_hi_pj": 235.9856967080286
           },
           {
             "period": "2027-02",
@@ -1271,7 +1301,11 @@
             "coal_share": 0.31161147384145427,
             "coal_input_pj": 244.71597624654845,
             "observed_output": false,
-            "coal_input_mt": 11.01400291082995
+            "coal_input_mt": 11.01400291082995,
+            "coal_demand_pj": 206.29238897553452,
+            "coal_demand_mt": 9.28466137564097,
+            "coal_demand_lo_pj": 188.42395800499122,
+            "coal_demand_hi_pj": 212.07990862799693
           }
         ],
         "efficiency": 0.36,
@@ -1281,6 +1315,27 @@
           "gj_per_t": 22.22,
           "year": "2025",
           "basis": "eia"
+        },
+        "coal_demand": {
+          "basis": "reported",
+          "reported": {
+            "label": "발전용 석탄",
+            "scope": "일본 전기사업자 화력발전소 · 석탄 수분 포함 중량",
+            "source": {
+              "label": "일본 자원에너지청 전력조사 표 4",
+              "url": "https://www.enecho.meti.go.jp/statistics/electric_power/ep002/results.html",
+              "mirror": {
+                "label": "Queria 공개 정리본",
+                "url": "https://queria.io/datasets/queria/enecho"
+              },
+              "released_at": "2026-11-30"
+            },
+            "actual_through": "2026-08",
+            "method": "seasonal",
+            "pj": 655.8172400154073,
+            "mt": 29.516556709092413
+          },
+          "implied_efficiency": 0.42628118687790156
         }
       },
       "heat": null
@@ -1622,11 +1677,11 @@
           },
           "outlook": {
             "year": "2027",
-            "value": 16407.701874578284,
+            "value": 16407.701874577917,
             "method": "trend",
             "years_ahead": 2,
             "backtest_years": 10,
-            "mae_pj": 647.1473448984415,
+            "mae_pj": 647.1473448984395,
             "persistence_mae_pj": 1696.8728673996104
           }
         }
@@ -1857,7 +1912,9 @@
             "coal_share": 0.6175799235947723,
             "coal_input_pj": 5513.113333333335,
             "observed_output": false,
-            "coal_input_mt": 265.9736365052367
+            "coal_input_mt": 265.9736365052367,
+            "coal_demand_pj": 5513.113333333335,
+            "coal_demand_mt": 265.9736365052367
           },
           {
             "period": "2027-01",
@@ -1865,7 +1922,9 @@
             "coal_share": 0.6160973988199119,
             "coal_input_pj": 5090.6033333333335,
             "observed_output": false,
-            "coal_input_mt": 245.5901409437764
+            "coal_input_mt": 245.5901409437764,
+            "coal_demand_pj": 5090.6033333333335,
+            "coal_demand_mt": 245.5901409437764
           },
           {
             "period": "2027-02",
@@ -1873,7 +1932,9 @@
             "coal_share": 0.5909963668733375,
             "coal_input_pj": 4515.839310436736,
             "observed_output": false,
-            "coal_input_mt": 217.8613300053374
+            "coal_input_mt": 217.8613300053374,
+            "coal_demand_pj": 4515.839310436736,
+            "coal_demand_mt": 217.8613300053374
           }
         ],
         "efficiency": 0.36,
@@ -1883,6 +1944,9 @@
           "gj_per_t": 20.73,
           "year": "2025",
           "basis": "eia"
+        },
+        "coal_demand": {
+          "basis": "estimate"
         }
       },
       "heat": null
@@ -2045,11 +2109,11 @@
           },
           "outlook": {
             "year": "2027",
-            "value": 6452.380073044747,
+            "value": 6452.380073044671,
             "method": "trend",
             "years_ahead": 3,
             "backtest_years": 10,
-            "mae_pj": 1165.9826517785705,
+            "mae_pj": 1165.982651778634,
             "persistence_mae_pj": 2750.7502266602087
           }
         },
@@ -2220,11 +2284,11 @@
           },
           "outlook": {
             "year": "2027",
-            "value": 34135.50214438504,
+            "value": 34135.50214438485,
             "method": "trend",
             "years_ahead": 2,
             "backtest_years": 10,
-            "mae_pj": 1126.4997694565202,
+            "mae_pj": 1126.4997694565568,
             "persistence_mae_pj": 1388.1730158926246
           }
         }
@@ -2285,11 +2349,11 @@
           {
             "period": "2026-12",
             "actual_pj": null,
-            "normal_pj": 3443.451146895846,
-            "forecast_pj": 3443.451146895846,
-            "noaa_pj": 3381.5836512148494,
-            "cold10_pj": 3620.633870992077,
-            "cold20_pj": 3641.7570068161153,
+            "normal_pj": 3443.4511468958453,
+            "forecast_pj": 3443.4511468958453,
+            "noaa_pj": 3381.58365121485,
+            "cold10_pj": 3620.6338709920765,
+            "cold20_pj": 3641.757006816115,
             "normal_hdd": 346.0038666666667,
             "projected_hdd": 330.64785333333333,
             "air_c": 0.514,
@@ -2482,7 +2546,11 @@
             "coal_share": 0.1682157301907794,
             "coal_input_pj": 620.12,
             "observed_output": false,
-            "coal_input_mt": 29.674710753681435
+            "coal_input_mt": 29.674710753681435,
+            "coal_demand_pj": 701.1330411296253,
+            "coal_demand_mt": 33.55144197150658,
+            "coal_demand_lo_pj": 612.0658854613528,
+            "coal_demand_hi_pj": 789.1182106446397
           },
           {
             "period": "2027-01",
@@ -2490,7 +2558,11 @@
             "coal_share": 0.19298387614933446,
             "coal_input_pj": 770.9133333333336,
             "observed_output": false,
-            "coal_input_mt": 36.89065049155498
+            "coal_input_mt": 36.89065049155498,
+            "coal_demand_pj": 749.720684265652,
+            "coal_demand_mt": 35.87651495135675,
+            "coal_demand_lo_pj": 660.6535285973794,
+            "coal_demand_hi_pj": 837.7058537806664
           },
           {
             "period": "2027-02",
@@ -2498,7 +2570,11 @@
             "coal_share": 0.1589947502010676,
             "coal_input_pj": 535.0212453319423,
             "observed_output": false,
-            "coal_input_mt": 25.602465171740665
+            "coal_input_mt": 25.602465171740665,
+            "coal_demand_pj": 586.254075908986,
+            "coal_demand_mt": 28.054118768570532,
+            "coal_demand_lo_pj": 497.1869202407134,
+            "coal_demand_hi_pj": 674.2392454240004
           }
         ],
         "efficiency": 0.36,
@@ -2508,6 +2584,22 @@
           "gj_per_t": 20.9,
           "year": "2024",
           "basis": "eia"
+        },
+        "coal_demand": {
+          "basis": "reported",
+          "reported": {
+            "label": "발전 부문 석탄",
+            "scope": "미국 EIA 전력 부문 · 저위발열량 환산",
+            "source": {
+              "label": "미국 EIA 월간 에너지 리뷰 2.6",
+              "url": "https://www.eia.gov/totalenergy/data/browser/index.php?tbl=T02.06"
+            },
+            "actual_through": "2026-08",
+            "method": "last_year",
+            "pj": 2037.1078013042634,
+            "mt": 97.48207569143386
+          },
+          "implied_efficiency": 0.34037454860050176
         }
       },
       "heat": null
@@ -2702,11 +2794,11 @@
           },
           "outlook": {
             "year": "2027",
-            "value": 2905.8617779998126,
+            "value": 2905.86177800016,
             "method": "trend",
             "years_ahead": 2,
             "backtest_years": 10,
-            "mae_pj": 883.8953292999629,
+            "mae_pj": 883.895329299969,
             "persistence_mae_pj": 1147.5862786999999
           }
         },
@@ -2964,7 +3056,7 @@
             "actual_pj": null,
             "normal_pj": 1559.894556447956,
             "forecast_pj": 1559.894556447956,
-            "noaa_pj": 1457.493585454792,
+            "noaa_pj": 1457.4935854547925,
             "cold10_pj": 1679.0590768677416,
             "cold20_pj": 1714.405850154421,
             "normal_hdd": 435.8617333333333,
@@ -3159,7 +3251,11 @@
             "coal_share": 0.10628713632614259,
             "coal_input_pj": 253.4133333333334,
             "observed_output": false,
-            "coal_input_mt": 22.494579178799388
+            "coal_input_mt": 22.494579178799388,
+            "coal_demand_pj": 232.4764696552008,
+            "coal_demand_mt": 20.636089999999996,
+            "coal_demand_lo_pj": 133.8648165615837,
+            "coal_demand_hi_pj": 233.55906258025814
           },
           {
             "period": "2027-01",
@@ -3167,7 +3263,11 @@
             "coal_share": 0.10903361015968344,
             "coal_input_pj": 278.85999999999996,
             "observed_output": false,
-            "coal_input_mt": 24.75338715326737
+            "coal_input_mt": 24.75338715326737,
+            "coal_demand_pj": 248.18316867714378,
+            "coal_demand_mt": 22.0303165,
+            "coal_demand_lo_pj": 149.5715155835267,
+            "coal_demand_hi_pj": 249.26576160220114
           },
           {
             "period": "2027-02",
@@ -3175,7 +3275,11 @@
             "coal_share": 0.11004544792896537,
             "coal_input_pj": 246.6698946203684,
             "observed_output": false,
-            "coal_input_mt": 21.895988670277717
+            "coal_input_mt": 21.895988670277717,
+            "coal_demand_pj": 230.41325561811664,
+            "coal_demand_mt": 20.452946,
+            "coal_demand_lo_pj": 131.80160252449957,
+            "coal_demand_hi_pj": 231.49584854317402
           }
         ],
         "efficiency": 0.36,
@@ -3185,6 +3289,26 @@
           "gj_per_t": 11.27,
           "year": "2024",
           "basis": "eurostat"
+        },
+        "coal_demand": {
+          "basis": "reported",
+          "reported": {
+            "label": "경탄·갈탄 인도량",
+            "scope": "EU 27개국 · 주사업 전력·열 생산자 · 석탄 인도량과 가스 전환 투입",
+            "source": {
+              "label": "Eurostat 월별 고체연료",
+              "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_cb_sffm/default/table?lang=en",
+              "additional": {
+                "label": "Eurostat 월별 가스",
+                "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_cb_gasm/default/table?lang=en"
+              }
+            },
+            "actual_through": "2026-07",
+            "method": "seasonal",
+            "pj": 711.0728939504612,
+            "mt": 63.1193525
+          },
+          "implied_efficiency": 0.39436120325923835
         }
       },
       "heat": {
