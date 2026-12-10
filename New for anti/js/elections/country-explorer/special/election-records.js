@@ -81,7 +81,7 @@ const compositionBlock = (comp) => {
 
 const governmentLine = (gov) => (gov?.parties?.length
     ? [gov.parties.join(' · '), gov.seats != null ? `${num(gov.seats)}석` : null, gov.majority_line ? `과반 ${num(gov.majority_line)}` : null,
-        gov.formed ? `${day(gov.formed)} 출범` : null].filter(Boolean).join(' · ')
+        gov.formed ? `${day(gov.formed)} 출범` : null, gov.status_ko || null].filter(Boolean).join(' · ')
     : null);
 
 const COVERAGE_KO = { complete: '수집 완료', partial: '일부 수집', not_collected: '수집 전' };

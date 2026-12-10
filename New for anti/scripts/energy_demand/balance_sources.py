@@ -239,3 +239,47 @@ def load_inputs(cache, as_of, workers):
             if anomaly is not None and abs(anomaly) < 10:
                 nino[f"{int(year):04}-{int(month):02}"] = anomaly
     return annual, gas, ember_power(paths["ember"]), weather, household, nino
+
+
+# Thermal coal (non-metallurgical) as reported, used only to turn PJ of power-plant coal into tonnes.
+EU_POWER_COAL = ("TI_EHG_MAPE_E", "TI_EHG_MAPCHP_E")
+
+
+def coal_heat_contents(cache):
+    """Net GJ per tonne of power-plant coal, from each market's own reported tonnes and energy.
+
+    EIA gives country consumption in both 1000 t and TJ (gross); metallurgical coal is taken out
+    because it does not reach power plants. Eurostat gives EU-27 main-activity power and CHP input
+    in thousand tonnes and TJ (net). The latest year with both is used."""
+    codes = {region[1]: key for key, region in REGIONS.items() if region[1]}
+    rows = {}
+    with (cache / "eia_coal").open(encoding="utf-8-sig", newline="") as stream:
+        for row in csv.DictReader(stream):
+            code = codes.get(row["FIPSCODE"])
+            if (code and row["ACTIVITY"] == "consumption" and row["UNIT"] in ("TJ", "MT")
+                    and row["PRODUCT"] in ("coal", "metallurgical coal")):
+                value = observation(row["DATAVALUE_UNROUNDED"])
+                if value is not None:
+                    rows[(code, row["DATE"][-4:], row["PRODUCT"], row["UNIT"])] = value
+    result = {}
+    for code in codes.values():
+        years = sorted({year for key, year, *_ in rows if key == code}, reverse=True)
+        for year in years:
+            parts = [rows.get((code, year, product, unit)) for product in ("coal", "metallurgical coal") for unit in ("TJ", "MT")]
+            if None in parts or parts[1] - parts[3] <= 0:
+                continue
+            gross = (parts[0] - parts[2]) / (parts[1] - parts[3])
+            if 8 < gross < 32:
+                result[code] = {"gj_per_t": gross * COAL_NET, "year": year, "basis": "eia"}
+                break
+    params = {"geo": "EU27_2020", "siec": "C0000X0350-0370"}
+    tonnes = json.loads(refresh_file(cache, "eu_power_coal_t", EU_API + "nrg_cb_sff", {**params, "unit": "THS_T"}).read_text())
+    energy = json.loads(refresh_file(cache, "eu_power_coal_tj", EU_API + "nrg_bal_c", {**params, "unit": "TJ"}).read_text())
+    mass = combine_series(*(eurostat_series(tonnes, nrg_bal=flow) for flow in EU_POWER_COAL))
+    heat = combine_series(*(eurostat_series(energy, nrg_bal=flow) for flow in EU_POWER_COAL))
+    common = sorted(mass.keys() & heat.keys(), reverse=True)
+    for year in common:
+        if mass[year] > 0 and 5 < heat[year] / mass[year] < 32:
+            result["EU27"] = {"gj_per_t": heat[year] / mass[year], "year": year, "basis": "eurostat"}
+            break
+    return result
