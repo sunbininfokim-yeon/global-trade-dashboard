@@ -200,3 +200,77 @@ def relations(doc: str, idx, self_corp: str) -> dict:
         out[side] = sorted(seen.values(), key=lambda x: (-(x["share"] or 0), x["name"]))[:25]
         out["external"][side] = sorted(ext.values(), key=lambda x: (-(x["share"] or 0), x["name"]))[:15]
     return out
+
+
+# --------------------------------------------------------------------------- 연구개발비 (사업의 내용)
+# 재무제표 본문에 연구개발비 줄이 없는 회사가 대부분이다 (삼성전자도 주석·사업의 내용에만). 사업보고서
+# 'II. 사업의 내용 > 연구개발활동'의 [연구개발비용] 표는 서식이 정해져 있어 3개년이 같이 나온다:
+#   과목 | 제57기 | 제56기 | 제55기 / 연구개발비용 총계 / (정부보조금) / 연구개발비용 계 / 매출액 대비 비율
+# 공급망과 같은 문서에서 읽으므로 호출이 늘지 않는다.
+_UNIT = {"원": 1, "천원": 1e3, "백만원": 1e6, "십억원": 1e9, "억원": 1e8}
+_RD_ROWS = (r"^연구개발비용?\s*계$", r"^연구개발비용?\s*합\s*계$", r"^연구개발비용?\s*총\s*계$", r"^합\s*계$", r"^계$", r"^연구개발비용?$")
+
+
+def _cell_num(s: str):
+    s = s.replace(",", "").replace(" ", "").replace("△", "-").replace("(", "-").replace(")", "")
+    m = re.fullmatch(r"-?\d+(?:\.\d+)?", s)
+    return float(s) if m else None
+
+
+def fiscal_year_of(doc: str) -> int | None:
+    t = re.search(r'AUNIT="PERIODTO"\s+AUNITVALUE="(\d{4})\d{4}"', doc or "")
+    if t:
+        return int(t.group(1))
+    m = re.search(r"(\d{4})\s*년\s*\d{1,2}\s*월\s*\d{1,2}\s*일\s*(?:<[^>]+>|\s)*까지", doc or "")
+    return int(m.group(1)) if m else None
+
+
+def rd_costs(doc: str) -> dict | None:
+    """-> {'values': {year: 원}, 'ratio': {year: 매출 대비 비율(0~1)}, 'unit': '백만원', 'row': '연구개발비용 계'}."""
+    # 문서 전체에서 찾는다 (이 서식의 표는 사업의 내용에만 있다; 목차 구분이 깨진 문서도 있어 범위를 좁히지 않는다)
+    body = doc or ""
+    fy = fiscal_year_of(doc)
+    for m in re.finditer(r"<TABLE[^>]*>(.*?)</TABLE>", body, re.S | re.I):
+        table = m.group(1)
+        rows = [[_text(c) for c in re.findall(r"<T[DHEU][^>]*>(.*?)</T[DHEU]>", tr, re.S | re.I)]
+                for tr in re.findall(r"<TR[^>]*>(.*?)</TR>", table, re.S | re.I)]
+        rows = [r for r in rows if r and any(r)]
+        if len(rows) < 2 or not any("연구개발" in c for r in rows for c in r[:1]) and "연구개발" not in _text(body[max(0, m.start() - 2500):m.start()]):
+            continue
+        head = rows[0]
+        periods = [c for c in head[1:] if re.fullmatch(r"제\s*\d+\s*기.*|\d{4}\s*년?.*", c)]
+        if not periods:
+            continue
+        years = []
+        for i, c in enumerate(periods):
+            y = re.match(r"(\d{4})", c)
+            years.append(int(y.group(1)) if y else (fy - i if fy else None))
+        if None in years:
+            continue
+        labels = {re.sub(r"\s+", " ", re.sub(r"\(\*\d*\)|\*\d*|주\d\)", "", r[0])).strip(): r for r in rows[1:]}
+        pick = None
+        for pat in _RD_ROWS:
+            pick = next((lab for lab in labels if re.match(pat, lab)), None)
+            if pick and (pat not in (r"^합\s*계$", r"^계$") or any("연구개발" in lab for lab in labels) or "연구개발비" in _text(table)):
+                break
+            pick = None
+        if not pick:
+            continue
+        vals = [_cell_num(c) for c in labels[pick][1:1 + len(years)]]
+        if not any(v is not None for v in vals):
+            continue
+        around = _text(body[max(0, m.start() - 2500):m.start()])[-300:] + " " + _text(table)[:200]
+        u = re.search(r"단위\s*[:：]?\s*(백만원|십억원|억원|천원|원)", around)
+        scale = _UNIT[u.group(1)] if u else 1
+        out = {"values": {}, "ratio": {}, "unit": u.group(1) if u else "원", "row": pick}
+        for y, v in zip(years, vals):
+            if v is not None:
+                out["values"][str(y)] = v * scale
+        ratio = next((lab for lab in labels if "매출" in lab and ("비율" in lab or "대비" in lab)), None)
+        if ratio:
+            for y, c in zip(years, labels[ratio][1:]):
+                v = _cell_num(c.replace("%", ""))
+                if v is not None:
+                    out["ratio"][str(y)] = v / 100
+        return out
+    return None

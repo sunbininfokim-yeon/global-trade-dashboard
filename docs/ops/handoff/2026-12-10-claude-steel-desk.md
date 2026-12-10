@@ -52,3 +52,34 @@
 4. 월별 국가 카드: `scripts/commodity_trade` 월별 파이프라인(`priority_universe.py`, `hs_match.py`, `trade-monthly.js MONTHLY_ID`)에 철강 품목 미등록 — 호출 상한 협의 후 별도 PR.
 5. 워커 연간 선행 캐시 목록(HS 캐시 TTL 표)에 철강 HS 미등록 (망간 선례와 같이 요청 시 캐시). 기간 승격 조건에 영향 주지 않으려고 일부러 뺐다.
 6. 무료 가격 보강 후보: FRED 생산자물가(WPU1017 철강 제품, WPU1012 고철) 월간 — 수집 스크립트 + 정적 JSON 필요.
+
+---
+
+# 2차 (같은 날, 브랜치 `claude/steel-desk-2`) — 세계 통상규제 표·도착가 계산기·협회 보고서·국가별 조강 생산
+
+사용자 요청: "5번 세계통상표, 도착가 계산기, 공식협회보고서 추가" + "수출국 통관 단가뿐 아니라 조강생산량 국가별로" + 슬래브·빌릿 명칭 질문(→ 메뉴 「반제품 (슬래브·빌릿)」).
+
+## 검증 수단 — feed probe (Actions)
+
+이 세션은 외부 호스트가 막혀 있어 `tools/ops/feed_probe_targets.json`을 철강 대상으로 바꿔 `claude/**` 푸시로 Actions에서 돌렸다 (로그는 `gh api .../actions/jobs/<id>/logs`로 읽힌다). 결과:
+- 운영 스모크(1차 배포): steel.js 서빙, `/api/futures?commodity=steel_hrc` = HRC=F $1,468/숏톤, 냉연 사유 문구, Comtrade 냉연 1,476행·열연 5,123행(2025) 정상.
+- 피드 확인: AISI `steel.org/feed/`(RSS), worldstainless `worldstainless.org/feed/`(RSS), 영국 TRA `.atom`. EUROFER·JISF·SEAISI·인도 철강부는 목록 페이지만(추후 html_list), KOSA·CISA는 JS 렌더라 불가, OECD Cloudflare 차단.
+- 통상규제 조회처 200: EU 무역방어·세이프가드·CBAM, 한국 무역위, 캐나다 CBSA, 영국 TRA, 호주 ATRC, 베트남 TRAV, WTO. 실패(링크 제외): trade.gov ITA(captcha), CBP 232(404), USITC(403), 인도 DGTR, 멕시코, 브라질, 튀르키예.
+
+## 새 수집기 + 워크플로 `Steel desk data` (`.github/workflows/steel_data.yml`)
+- 매주 화 06:17 UTC + 수동 + `claude/steel-*` 푸시(스크립트 변경 시, 그 브랜치에 데이터 커밋). `deploy.yml` workflow_run 목록에 추가.
+- `scripts/steel_remedies/build.mjs` → `public/data/steel_trade_measures_v1.json`: Federal Register ITA 공고(steel·stainless·tubular, 2024-01-01~) 제목에서 품목·원산지·AD/CVD·단계 파싱 → 품목×국가×관세 사건별 최신 공고. **세율은 싣지 않음**. 첫 실행 1,463건 → 372건. `portals.json` = probe 통과 조회처 + 제도 3개(232조·EU 세이프가드·CBAM, 수치 없이 설명+원문).
+- `scripts/steel_output/build.py` → `public/data/steel_output_v1.json`: worldsteel 월간 발표(최근 13개월) 지역 표·상위 10개국 표 발표값 그대로, (e) 추정 표시. 픽스처 = 2026년 10월 실제 본문.
+
+## 화면 (steel.js v2)
+세계 화면 카드 순서: 통관 단가 → 순위 → 조달·판로 검색(AD/CVD 표시를 공고 표 기준으로) → **도착가 계산기** → **국가별 조강 생산** → **세계 통상규제 표** → 확인된 반덤핑 세율·통상규제 소식 → 수요·시황 보고서.
+도착가: FOB(노선 통관 단가 자동, 없으면 원산지 평균) + 운임·보험·기본관세·AD/CVD·추가관세·부대비용, 과세가격 미국 FOB/그 외 CIF, 원화 환산. 관세율·운임은 사용자 입력(자료 없음).
+
+## 테스트
+- `tests/comtrade/*.test.mjs` + `tests/steel/*.test.mjs`: 86+ pass · `scripts/steel_output/test_build.py` 6 OK · commodity_reports 136 OK.
+
+## TODO
+1. EUROFER·JISF·SEAISI·인도 철강부 목록 페이지를 html_list 소스로 (probe의 link_re로 기사 링크 패턴 확인 후).
+2. 한국 무역위원회 판정 목록 수집(사이트 200 확인, 목록 구조 probe 필요) → 세계 통상규제 표에 한국 사건 추가. EU는 집행위 trade-defence 뉴스 목록으로 같은 방식.
+3. 운임 자료(벌크선 운임 지수) 연결 시 도착가 계산기 운임 기본값.
+4. 국가 화면 월별 수출입(월별 파이프라인 등록, 호출 상한 협의).

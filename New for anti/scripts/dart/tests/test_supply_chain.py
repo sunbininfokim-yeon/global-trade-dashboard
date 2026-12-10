@@ -63,3 +63,20 @@ def test_external_counterparties_with_country():
     assert ext_s["Adaro"]["country"] == "인도네시아"
     # 일반어·나라 이름은 거래처가 아니다
     assert not any(n in ext_s for n in ("인도네시아", "LNG"))
+
+
+RD = """<P>사업연도 2025년 01월 01일 부터 2025년 12월 31일 까지</P>
+<P>나. 연구개발활동의 개요 및 연구개발비용</P><TABLE><TR><TD>[연구개발비용]</TD><TD>(단위 : 백만원, %)</TD></TR></TABLE>
+<TABLE><THEAD><TR><TH>과 목</TH><TH>제57기</TH><TH>제56기</TH><TH>제55기</TH></TR></THEAD>
+<TBODY><TR><TD>연구개발비용 총계</TD><TD>37,754,815</TD><TD>35,021,531</TD><TD>28,352,769</TD></TR>
+<TR><TD>(정부보조금)</TD><TD>△14,423</TD><TD>△23,389</TD><TD>△13,045</TD></TR>
+<TR><TD>연구개발비용 계</TD><TD>37,740,392</TD><TD>34,998,142</TD><TD>28,339,724</TD></TR>
+<TR><TD>연구개발비 / 매출액 비율</TD><TD>11.3%</TD><TD>11.6%</TD><TD>10.9%</TD></TR></TBODY></TABLE>"""
+
+
+def test_rd_costs_table():
+    from dart_kfa.supply_chain import rd_costs
+    r = rd_costs(RD)
+    assert r["row"] == "연구개발비용 계" and r["unit"] == "백만원"
+    assert r["values"] == {"2025": 37740392e6, "2024": 34998142e6, "2023": 28339724e6}
+    assert abs(r["ratio"]["2025"] - 0.113) < 1e-9
