@@ -1,7 +1,7 @@
 {
   "schema_version": "europe_supply_v1",
-  "as_of": "2026-12-10",
-  "observed_as_of": "2026-12-10",
+  "as_of": "2026-12-11",
+  "observed_as_of": "2026-12-11",
   "period": "2027-01",
   "markets": {
     "EU27": {
@@ -45,17 +45,17 @@
       },
       "gie": {
         "sendout": {
-          "period": "2026-12-07",
-          "gwh_day": 4543.3,
+          "period": "2026-12-08",
+          "gwh_day": 4573.9,
           "quality": "E",
-          "week_average": 4479.89,
+          "week_average": 4467.53,
           "days": 7
         },
         "withdrawal": {
-          "period": "2026-12-07",
-          "gwh_day": 7848.9,
+          "period": "2026-12-08",
+          "gwh_day": 7611.3,
           "quality": "E",
-          "week_average": 7199.29,
+          "week_average": 7367.51,
           "days": 7
         }
       },
@@ -108,54 +108,87 @@
           "net_imports": 2314.753
         }
       },
-      "power": {
-        "from": "2026-12-03",
-        "through": "2026-12-09",
-        "net_twh": 1.0704,
-        "neighbors": [
+      "atc": {
+        "period": "2026-12-10",
+        "slots": 96,
+        "borders": [
           {
-            "label": "Austria",
-            "net_twh": -0.0391
+            "from": "AT",
+            "average_mw": 1412.8,
+            "minimum_mw": 66.0,
+            "energy_gwh": 33.906,
+            "positive_slots": 96,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
           },
           {
-            "label": "Belgium",
-            "net_twh": 0.0898
+            "from": "BE",
+            "average_mw": 1219.6,
+            "minimum_mw": 310.0,
+            "energy_gwh": 29.271,
+            "positive_slots": 96,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
           },
           {
-            "label": "Czech Republic",
-            "net_twh": -0.2162
+            "from": "CZ",
+            "average_mw": 1037.9,
+            "minimum_mw": -107.0,
+            "energy_gwh": 24.979,
+            "positive_slots": 88,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
           },
           {
-            "label": "Denmark",
-            "net_twh": 0.2812
+            "from": "FR",
+            "average_mw": 1779.0,
+            "minimum_mw": -86.0,
+            "energy_gwh": 42.717,
+            "positive_slots": 95,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
           },
           {
-            "label": "France",
-            "net_twh": 0.3943
+            "from": "NL",
+            "average_mw": 968.9,
+            "minimum_mw": -387.0,
+            "energy_gwh": 23.568,
+            "positive_slots": 92,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
           },
           {
-            "label": "Luxembourg",
-            "net_twh": -0.0791
-          },
-          {
-            "label": "Netherlands",
-            "net_twh": 0.507
-          },
-          {
-            "label": "Norway",
-            "net_twh": 0.1796
-          },
-          {
-            "label": "Poland",
-            "net_twh": -0.2953
-          },
-          {
-            "label": "Sweden",
-            "net_twh": 0.0099
-          },
-          {
-            "label": "Switzerland",
-            "net_twh": 0.2382
+            "from": "PL",
+            "average_mw": 631.6,
+            "minimum_mw": -1551.0,
+            "energy_gwh": 18.842,
+            "positive_slots": 72,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
           }
         ]
       },
@@ -168,164 +201,80 @@
           "available": 0.0
         },
         "flow_status": "Provisional",
-        "observed_days": 7
-      },
-      "atc_initial": {
-        "period": "2026-12-09",
-        "slots": 96,
-        "borders": [
-          {
-            "from": "AT",
-            "average_mw": 3106.2,
-            "minimum_mw": 1871.0,
-            "energy_gwh": 74.548,
-            "positive_slots": 96
-          },
-          {
-            "from": "BE",
-            "average_mw": 0.0,
-            "minimum_mw": 0.0,
-            "energy_gwh": 0.0,
-            "positive_slots": 0
-          },
-          {
-            "from": "CZ",
-            "average_mw": 2222.8,
-            "minimum_mw": 0.0,
-            "energy_gwh": 53.347,
-            "positive_slots": 87
-          },
-          {
-            "from": "FR",
-            "average_mw": 2793.0,
-            "minimum_mw": 0.0,
-            "energy_gwh": 67.031,
-            "positive_slots": 67
-          },
-          {
-            "from": "NL",
-            "average_mw": 0.0,
-            "minimum_mw": 0.0,
-            "energy_gwh": 0.0,
-            "positive_slots": 0
-          },
-          {
-            "from": "PL",
-            "average_mw": 841.8,
-            "minimum_mw": 0.0,
-            "energy_gwh": 20.204,
-            "positive_slots": 64
-          }
-        ]
+        "observed_days": 6
       },
       "pipe": {
         "label": "Dornum / NETRA (OGE)",
-        "period": "2026-12-09",
+        "period": "2026-12-10",
         "gwh_day": {
-          "physical": 747.1001346,
+          "physical": 281.7688475,
           "technical": 416.592,
-          "available": 38.545008
+          "available": 43.9896
         },
         "flow_status": "Provisional",
         "observed_days": 7
       },
-      "atc": {
-        "period": "2026-12-09",
+      "atc_initial": {
+        "period": "2026-12-10",
         "slots": 96,
         "borders": [
           {
             "from": "AT",
-            "average_mw": 1738.1,
-            "minimum_mw": 389.0,
-            "energy_gwh": 41.714,
-            "positive_slots": 96,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
+            "average_mw": 1789.6,
+            "minimum_mw": 0.0,
+            "energy_gwh": 42.95,
+            "positive_slots": 95
           },
           {
             "from": "BE",
-            "average_mw": -466.2,
-            "minimum_mw": -1836.0,
-            "energy_gwh": 4.849,
-            "positive_slots": 15,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
+            "average_mw": 637.5,
+            "minimum_mw": 0.0,
+            "energy_gwh": 15.3,
+            "positive_slots": 53
           },
           {
             "from": "CZ",
-            "average_mw": 930.6,
-            "minimum_mw": -12.0,
-            "energy_gwh": 22.357,
-            "positive_slots": 83,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
+            "average_mw": 1332.9,
+            "minimum_mw": 0.0,
+            "energy_gwh": 31.989,
+            "positive_slots": 67
           },
           {
             "from": "FR",
-            "average_mw": 2792.6,
-            "minimum_mw": -178.0,
-            "energy_gwh": 67.871,
-            "positive_slots": 72,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
+            "average_mw": 2159.9,
+            "minimum_mw": 0.0,
+            "energy_gwh": 51.837,
+            "positive_slots": 58
           },
           {
             "from": "NL",
-            "average_mw": -632.6,
-            "minimum_mw": -2313.0,
-            "energy_gwh": 4.457,
-            "positive_slots": 24,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
+            "average_mw": 240.4,
+            "minimum_mw": 0.0,
+            "energy_gwh": 5.769,
+            "positive_slots": 18
           },
           {
             "from": "PL",
-            "average_mw": 824.0,
-            "minimum_mw": -268.0,
-            "energy_gwh": 20.913,
-            "positive_slots": 76,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
+            "average_mw": 1123.9,
+            "minimum_mw": 0.0,
+            "energy_gwh": 26.974,
+            "positive_slots": 71
           }
         ]
       },
       "gie": {
         "sendout": {
-          "period": "2026-12-07",
-          "gwh_day": 441.1,
+          "period": "2026-12-08",
+          "gwh_day": 420.6,
           "quality": "C",
-          "week_average": 441.57,
+          "week_average": 436.21,
           "days": 7
         },
         "withdrawal": {
-          "period": "2026-12-07",
-          "gwh_day": 2040.6,
+          "period": "2026-12-08",
+          "gwh_day": 1624.3,
           "quality": "E",
-          "week_average": 1612.57,
+          "week_average": 1661.6,
           "days": 7
         }
       },
@@ -378,108 +327,15 @@
           "net_imports": 124.791
         }
       },
-      "power": {
-        "from": "2026-12-03",
-        "through": "2026-12-09",
-        "net_twh": 0.0826,
-        "neighbors": [
-          {
-            "label": "Czech Republic",
-            "net_twh": -0.16
-          },
-          {
-            "label": "Germany",
-            "net_twh": 0.2953
-          },
-          {
-            "label": "Lithuania",
-            "net_twh": 0.0306
-          },
-          {
-            "label": "Slovakia",
-            "net_twh": -0.1312
-          },
-          {
-            "label": "Sweden",
-            "net_twh": 0.0636
-          },
-          {
-            "label": "Ukraine",
-            "net_twh": -0.0156
-          }
-        ]
-      },
-      "storage": {
-        "label": "GIM Kawerna",
-        "period": "2026-12-09",
-        "gwh_day": {
-          "physical": 0.0,
-          "technical": 307.56,
-          "available": 307.56
-        },
-        "flow_status": "Provisional",
-        "observed_days": 7
-      },
-      "atc_initial": {
-        "period": "2026-12-09",
-        "slots": 96,
-        "borders": [
-          {
-            "from": "CZ",
-            "average_mw": 156.9,
-            "minimum_mw": 0.0,
-            "energy_gwh": 3.764,
-            "positive_slots": 19
-          },
-          {
-            "from": "DE",
-            "average_mw": 0.0,
-            "minimum_mw": 0.0,
-            "energy_gwh": 0.0,
-            "positive_slots": 0
-          },
-          {
-            "from": "SK",
-            "average_mw": 324.8,
-            "minimum_mw": 0.0,
-            "energy_gwh": 7.794,
-            "positive_slots": 25
-          }
-        ]
-      },
-      "pipe": {
-        "label": "Faxe",
-        "period": "2026-12-09",
-        "gwh_day": {
-          "physical": 273.064667,
-          "technical": 321.864,
-          "available": 0.007296
-        },
-        "flow_status": "Provisional",
-        "observed_days": 7
-      },
       "atc": {
-        "period": "2026-12-09",
+        "period": "2026-12-10",
         "slots": 96,
         "borders": [
           {
             "from": "CZ",
-            "average_mw": 57.9,
-            "minimum_mw": -590.0,
-            "energy_gwh": 3.151,
-            "positive_slots": 36,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
-          },
-          {
-            "from": "DE",
-            "average_mw": -700.5,
-            "minimum_mw": -2995.0,
-            "energy_gwh": 0.154,
+            "average_mw": -88.3,
+            "minimum_mw": -346.0,
+            "energy_gwh": 0.134,
             "positive_slots": 11,
             "stages": [
               "B",
@@ -489,11 +345,24 @@
             ]
           },
           {
+            "from": "DE",
+            "average_mw": -180.1,
+            "minimum_mw": -635.0,
+            "energy_gwh": 0.312,
+            "positive_slots": 30,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
+          },
+          {
             "from": "SK",
-            "average_mw": 276.8,
-            "minimum_mw": -273.0,
-            "energy_gwh": 7.442,
-            "positive_slots": 48,
+            "average_mw": 120.1,
+            "minimum_mw": -194.0,
+            "energy_gwh": 3.901,
+            "positive_slots": 39,
             "stages": [
               "B",
               "C",
@@ -503,19 +372,68 @@
           }
         ]
       },
+      "storage": {
+        "label": "GIM Kawerna",
+        "period": "2026-12-10",
+        "gwh_day": {
+          "physical": 0.0,
+          "technical": 307.56,
+          "available": 307.56
+        },
+        "flow_status": "Provisional",
+        "observed_days": 7
+      },
+      "pipe": {
+        "label": "Faxe",
+        "period": "2026-12-10",
+        "gwh_day": {
+          "physical": 115.10698,
+          "technical": 321.864,
+          "available": 0.007296
+        },
+        "flow_status": "Provisional",
+        "observed_days": 7
+      },
+      "atc_initial": {
+        "period": "2026-12-10",
+        "slots": 96,
+        "borders": [
+          {
+            "from": "CZ",
+            "average_mw": 2.8,
+            "minimum_mw": 0.0,
+            "energy_gwh": 0.067,
+            "positive_slots": 4
+          },
+          {
+            "from": "DE",
+            "average_mw": 0.0,
+            "minimum_mw": 0.0,
+            "energy_gwh": 0.001,
+            "positive_slots": 1
+          },
+          {
+            "from": "SK",
+            "average_mw": 15.1,
+            "minimum_mw": 0.0,
+            "energy_gwh": 0.361,
+            "positive_slots": 8
+          }
+        ]
+      },
       "gie": {
         "sendout": {
-          "period": "2026-12-07",
+          "period": "2026-12-08",
           "gwh_day": 253.9,
           "quality": "C",
           "week_average": 188.44,
           "days": 7
         },
         "withdrawal": {
-          "period": "2026-12-07",
-          "gwh_day": 215.1,
+          "period": "2026-12-08",
+          "gwh_day": 167.0,
           "quality": "C",
-          "week_average": 275.14,
+          "week_average": 254.29,
           "days": 7
         }
       },
@@ -601,30 +519,35 @@
           "net_imports": 971.505
         }
       },
-      "power": {
-        "from": "2026-12-03",
-        "through": "2026-12-09",
-        "net_twh": -0.7103,
-        "neighbors": [
+      "atc": {
+        "period": "2026-12-10",
+        "slots": 96,
+        "borders": [
           {
-            "label": "Belgium",
-            "net_twh": -0.2477
+            "from": "BE",
+            "average_mw": 1359.0,
+            "minimum_mw": -172.0,
+            "energy_gwh": 32.686,
+            "positive_slots": 92,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
           },
           {
-            "label": "Denmark",
-            "net_twh": -0.0602
-          },
-          {
-            "label": "Germany",
-            "net_twh": -0.507
-          },
-          {
-            "label": "Norway",
-            "net_twh": 0.0356
-          },
-          {
-            "label": "United Kingdom",
-            "net_twh": 0.0691
+            "from": "DE",
+            "average_mw": 402.4,
+            "minimum_mw": -389.0,
+            "energy_gwh": 9.883,
+            "positive_slots": 88,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
           }
         ]
       },
@@ -637,27 +560,7 @@
           "available": 477.363624
         },
         "flow_status": "Provisional",
-        "observed_days": 7
-      },
-      "atc_initial": {
-        "period": "2026-12-09",
-        "slots": 96,
-        "borders": [
-          {
-            "from": "BE",
-            "average_mw": 843.7,
-            "minimum_mw": 0.0,
-            "energy_gwh": 20.248,
-            "positive_slots": 58
-          },
-          {
-            "from": "DE",
-            "average_mw": 4.0,
-            "minimum_mw": 0.0,
-            "energy_gwh": 0.095,
-            "positive_slots": 2
-          }
-        ]
+        "observed_days": 6
       },
       "pipe": {
         "label": "Emden (EPT1) (GTS)",
@@ -665,56 +568,44 @@
         "gwh_day": {
           "physical": 7.450418,
           "technical": 878.4,
-          "available": 970.642032
+          "available": 969.227952
         },
         "flow_status": "Provisional",
-        "observed_days": 7
+        "observed_days": 6
       },
-      "atc": {
-        "period": "2026-12-09",
+      "atc_initial": {
+        "period": "2026-12-10",
         "slots": 96,
         "borders": [
           {
             "from": "BE",
-            "average_mw": 2418.6,
-            "minimum_mw": -168.0,
-            "energy_gwh": 58.284,
-            "positive_slots": 88,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
+            "average_mw": 674.6,
+            "minimum_mw": 0.0,
+            "energy_gwh": 16.189,
+            "positive_slots": 34
           },
           {
             "from": "DE",
-            "average_mw": 767.7,
-            "minimum_mw": -1165.0,
-            "energy_gwh": 19.834,
-            "positive_slots": 87,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
+            "average_mw": 17.5,
+            "minimum_mw": 0.0,
+            "energy_gwh": 0.419,
+            "positive_slots": 7
           }
         ]
       },
       "gie": {
         "sendout": {
-          "period": "2026-12-07",
-          "gwh_day": 745.6,
+          "period": "2026-12-08",
+          "gwh_day": 746.3,
           "quality": "C",
-          "week_average": 705.33,
+          "week_average": 711.79,
           "days": 7
         },
         "withdrawal": {
-          "period": "2026-12-07",
-          "gwh_day": 809.6,
+          "period": "2026-12-08",
+          "gwh_day": 829.9,
           "quality": "E",
-          "week_average": 713.34,
+          "week_average": 713.54,
           "days": 7
         }
       },
@@ -842,35 +733,35 @@
           "net_imports": 0.0
         }
       },
-      "atc": {
-        "period": "2026-12-09",
+      "atc_initial": {
+        "period": "2026-12-10",
         "slots": 96,
         "borders": [
           {
             "from": "HU",
-            "average_mw": 545.8,
-            "minimum_mw": -1.0,
-            "energy_gwh": 13.099,
-            "positive_slots": 95,
+            "average_mw": 57.6,
+            "minimum_mw": 0.0,
+            "energy_gwh": 1.383,
+            "positive_slots": 38
+          }
+        ]
+      },
+      "atc": {
+        "period": "2026-12-10",
+        "slots": 96,
+        "borders": [
+          {
+            "from": "HU",
+            "average_mw": -27.7,
+            "minimum_mw": -866.0,
+            "energy_gwh": 2.196,
+            "positive_slots": 59,
             "stages": [
               "B",
               "C",
               "D",
               "E"
             ]
-          }
-        ]
-      },
-      "atc_initial": {
-        "period": "2026-12-09",
-        "slots": 96,
-        "borders": [
-          {
-            "from": "HU",
-            "average_mw": 1009.3,
-            "minimum_mw": 0.0,
-            "energy_gwh": 24.222,
-            "positive_slots": 84
           }
         ]
       },
@@ -1008,84 +899,84 @@
           "net_imports": 177.2
         }
       },
-      "atc": {
-        "period": "2026-12-09",
+      "atc_initial": {
+        "period": "2026-12-10",
         "slots": 96,
         "borders": [
           {
             "from": "DE",
-            "average_mw": -379.1,
-            "minimum_mw": -2015.0,
-            "energy_gwh": 1.109,
-            "positive_slots": 21,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
+            "average_mw": 0.1,
+            "minimum_mw": 0.0,
+            "energy_gwh": 0.002,
+            "positive_slots": 1
           },
           {
             "from": "FR",
-            "average_mw": 1807.2,
-            "minimum_mw": -131.0,
-            "energy_gwh": 43.502,
-            "positive_slots": 88,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
+            "average_mw": 1166.3,
+            "minimum_mw": 0.0,
+            "energy_gwh": 27.99,
+            "positive_slots": 55
           },
           {
             "from": "NL",
-            "average_mw": -234.0,
-            "minimum_mw": -1847.0,
-            "energy_gwh": 4.174,
-            "positive_slots": 45,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
+            "average_mw": 626.3,
+            "minimum_mw": 0.0,
+            "energy_gwh": 15.031,
+            "positive_slots": 48
           }
         ]
       },
-      "atc_initial": {
-        "period": "2026-12-09",
+      "atc": {
+        "period": "2026-12-10",
         "slots": 96,
         "borders": [
           {
             "from": "DE",
-            "average_mw": 0.0,
-            "minimum_mw": 0.0,
-            "energy_gwh": 0.0,
-            "positive_slots": 0
+            "average_mw": -21.9,
+            "minimum_mw": -841.0,
+            "energy_gwh": 1.481,
+            "positive_slots": 40,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
           },
           {
             "from": "FR",
-            "average_mw": 584.6,
-            "minimum_mw": 0.0,
-            "energy_gwh": 14.03,
-            "positive_slots": 45
+            "average_mw": 1352.0,
+            "minimum_mw": -65.0,
+            "energy_gwh": 32.475,
+            "positive_slots": 94,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
           },
           {
             "from": "NL",
-            "average_mw": 0.0,
-            "minimum_mw": 0.0,
-            "energy_gwh": 0.0,
-            "positive_slots": 0
+            "average_mw": 753.1,
+            "minimum_mw": -2039.0,
+            "energy_gwh": 22.099,
+            "positive_slots": 80,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
           }
         ]
       },
       "gie": {
         "sendout": {
-          "period": "2026-12-07",
-          "gwh_day": 676.8,
+          "period": "2026-12-08",
+          "gwh_day": 679.8,
           "quality": "C",
-          "week_average": 499.84,
+          "week_average": 546.74,
           "days": 7
         }
       }
@@ -1211,45 +1102,30 @@
           "net_imports": 184.0
         }
       },
-      "power": {
-        "from": "2026-12-03",
-        "through": "2026-12-09",
-        "net_twh": -0.4395,
-        "neighbors": [
-          {
-            "label": "France",
-            "net_twh": -0.2141
-          },
-          {
-            "label": "Portugal",
-            "net_twh": -0.2254
-          }
-        ]
-      },
       "pipe": {
         "label": "Almería",
-        "period": "2026-12-08",
+        "period": "2026-12-09",
         "gwh_day": {
-          "physical": 258.697989,
+          "physical": 254.392925,
           "technical": 362.058648,
-          "available": 36.799084
+          "available": 36.6032
         },
         "flow_status": "Confirmed",
         "observed_days": 5
       },
       "gie": {
         "sendout": {
-          "period": "2026-12-07",
-          "gwh_day": 857.8,
+          "period": "2026-12-08",
+          "gwh_day": 917.7,
           "quality": "C",
-          "week_average": 962.56,
+          "week_average": 954.03,
           "days": 7
         },
         "withdrawal": {
-          "period": "2026-12-07",
-          "gwh_day": 21.7,
-          "quality": "E",
-          "week_average": 114.37,
+          "period": "2026-12-08",
+          "gwh_day": 163.0,
+          "quality": "C",
+          "week_average": 160.84,
           "days": 7
         }
       },
@@ -1299,75 +1175,75 @@
           "net_imports": 205.0
         }
       },
-      "atc": {
-        "period": "2026-12-09",
+      "atc_initial": {
+        "period": "2026-12-10",
         "slots": 96,
         "borders": [
           {
             "from": "CZ",
-            "average_mw": -31.5,
-            "minimum_mw": -317.0,
-            "energy_gwh": 0.301,
-            "positive_slots": 22,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
+            "average_mw": 2.8,
+            "minimum_mw": 0.0,
+            "energy_gwh": 0.066,
+            "positive_slots": 4
           },
           {
             "from": "HU",
-            "average_mw": 646.8,
-            "minimum_mw": -28.0,
-            "energy_gwh": 15.576,
-            "positive_slots": 83,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
+            "average_mw": 41.9,
+            "minimum_mw": 0.0,
+            "energy_gwh": 1.007,
+            "positive_slots": 8
           },
           {
             "from": "PL",
-            "average_mw": 166.4,
-            "minimum_mw": -395.0,
-            "energy_gwh": 5.698,
-            "positive_slots": 70,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
+            "average_mw": 8.9,
+            "minimum_mw": 0.0,
+            "energy_gwh": 0.214,
+            "positive_slots": 11
           }
         ]
       },
-      "atc_initial": {
-        "period": "2026-12-09",
+      "atc": {
+        "period": "2026-12-10",
         "slots": 96,
         "borders": [
           {
             "from": "CZ",
-            "average_mw": 0.0,
-            "minimum_mw": 0.0,
-            "energy_gwh": 0.0,
-            "positive_slots": 0
+            "average_mw": -49.1,
+            "minimum_mw": -153.0,
+            "energy_gwh": 0.223,
+            "positive_slots": 20,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
           },
           {
             "from": "HU",
-            "average_mw": 4.6,
-            "minimum_mw": 0.0,
-            "energy_gwh": 0.112,
-            "positive_slots": 5
+            "average_mw": 624.3,
+            "minimum_mw": -24.0,
+            "energy_gwh": 15.005,
+            "positive_slots": 90,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
           },
           {
             "from": "PL",
-            "average_mw": 0.0,
-            "minimum_mw": 0.0,
-            "energy_gwh": 0.0,
-            "positive_slots": 0
+            "average_mw": -23.4,
+            "minimum_mw": -476.0,
+            "energy_gwh": 0.547,
+            "positive_slots": 36,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
           }
         ]
       },
@@ -1418,75 +1294,75 @@
           "net_imports": 0.193
         }
       },
-      "atc": {
-        "period": "2026-12-09",
+      "atc_initial": {
+        "period": "2026-12-10",
         "slots": 96,
         "borders": [
           {
             "from": "AT",
-            "average_mw": 370.8,
-            "minimum_mw": -14.0,
-            "energy_gwh": 8.925,
-            "positive_slots": 82,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
+            "average_mw": 0.1,
+            "minimum_mw": 0.0,
+            "energy_gwh": 0.001,
+            "positive_slots": 1
           },
           {
             "from": "HR",
-            "average_mw": 832.4,
-            "minimum_mw": 418.0,
-            "energy_gwh": 19.977,
-            "positive_slots": 96,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
+            "average_mw": 1289.1,
+            "minimum_mw": 0.0,
+            "energy_gwh": 30.939,
+            "positive_slots": 95
           },
           {
             "from": "HU",
-            "average_mw": 636.9,
-            "minimum_mw": 144.0,
-            "energy_gwh": 15.287,
-            "positive_slots": 96,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
+            "average_mw": 396.1,
+            "minimum_mw": 0.0,
+            "energy_gwh": 9.506,
+            "positive_slots": 62
           }
         ]
       },
-      "atc_initial": {
-        "period": "2026-12-09",
+      "atc": {
+        "period": "2026-12-10",
         "slots": 96,
         "borders": [
           {
             "from": "AT",
-            "average_mw": 52.5,
-            "minimum_mw": 0.0,
-            "energy_gwh": 1.261,
-            "positive_slots": 16
+            "average_mw": -9.4,
+            "minimum_mw": -111.0,
+            "energy_gwh": 0.541,
+            "positive_slots": 20,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
           },
           {
             "from": "HR",
-            "average_mw": 1903.0,
-            "minimum_mw": 0.0,
-            "energy_gwh": 45.671,
-            "positive_slots": 93
+            "average_mw": 900.4,
+            "minimum_mw": 79.0,
+            "energy_gwh": 21.609,
+            "positive_slots": 96,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
           },
           {
             "from": "HU",
-            "average_mw": 0.0,
-            "minimum_mw": 0.0,
-            "energy_gwh": 0.0,
-            "positive_slots": 0
+            "average_mw": 458.5,
+            "minimum_mw": 24.0,
+            "energy_gwh": 11.004,
+            "positive_slots": 96,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
           }
         ]
       },
@@ -1592,16 +1468,50 @@
           "net_imports": 204.425
         }
       },
-      "atc": {
-        "period": "2026-12-09",
+      "atc_initial": {
+        "period": "2026-12-10",
         "slots": 96,
         "borders": [
           {
             "from": "CZ",
-            "average_mw": -609.0,
-            "minimum_mw": -1640.0,
-            "energy_gwh": 0.944,
-            "positive_slots": 15,
+            "average_mw": 31.8,
+            "minimum_mw": 0.0,
+            "energy_gwh": 0.764,
+            "positive_slots": 35
+          },
+          {
+            "from": "DE",
+            "average_mw": 0.0,
+            "minimum_mw": 0.0,
+            "energy_gwh": 0.0,
+            "positive_slots": 0
+          },
+          {
+            "from": "HU",
+            "average_mw": 66.6,
+            "minimum_mw": 0.0,
+            "energy_gwh": 1.598,
+            "positive_slots": 44
+          },
+          {
+            "from": "SI",
+            "average_mw": 128.6,
+            "minimum_mw": 0.0,
+            "energy_gwh": 3.087,
+            "positive_slots": 50
+          }
+        ]
+      },
+      "atc": {
+        "period": "2026-12-10",
+        "slots": 96,
+        "borders": [
+          {
+            "from": "CZ",
+            "average_mw": -107.6,
+            "minimum_mw": -1309.0,
+            "energy_gwh": 2.195,
+            "positive_slots": 48,
             "stages": [
               "B",
               "C",
@@ -1611,10 +1521,10 @@
           },
           {
             "from": "DE",
-            "average_mw": -1389.4,
-            "minimum_mw": -3168.0,
-            "energy_gwh": 0.0,
-            "positive_slots": 0,
+            "average_mw": -501.7,
+            "minimum_mw": -2088.0,
+            "energy_gwh": 0.073,
+            "positive_slots": 11,
             "stages": [
               "B",
               "C",
@@ -1624,10 +1534,10 @@
           },
           {
             "from": "HU",
-            "average_mw": 665.3,
-            "minimum_mw": -103.0,
-            "energy_gwh": 16.077,
-            "positive_slots": 90,
+            "average_mw": 477.5,
+            "minimum_mw": -1299.0,
+            "energy_gwh": 15.259,
+            "positive_slots": 58,
             "stages": [
               "B",
               "C",
@@ -1637,9 +1547,9 @@
           },
           {
             "from": "SI",
-            "average_mw": 1092.4,
-            "minimum_mw": 204.0,
-            "energy_gwh": 26.217,
+            "average_mw": 1069.1,
+            "minimum_mw": 188.0,
+            "energy_gwh": 25.66,
             "positive_slots": 96,
             "stages": [
               "B",
@@ -1647,40 +1557,6 @@
               "D",
               "E"
             ]
-          }
-        ]
-      },
-      "atc_initial": {
-        "period": "2026-12-09",
-        "slots": 96,
-        "borders": [
-          {
-            "from": "CZ",
-            "average_mw": 0.0,
-            "minimum_mw": 0.0,
-            "energy_gwh": 0.0,
-            "positive_slots": 0
-          },
-          {
-            "from": "DE",
-            "average_mw": 0.0,
-            "minimum_mw": 0.0,
-            "energy_gwh": 0.0,
-            "positive_slots": 0
-          },
-          {
-            "from": "HU",
-            "average_mw": 0.0,
-            "minimum_mw": 0.0,
-            "energy_gwh": 0.0,
-            "positive_slots": 0
-          },
-          {
-            "from": "SI",
-            "average_mw": 6.7,
-            "minimum_mw": 0.0,
-            "energy_gwh": 0.161,
-            "positive_slots": 4
           }
         ]
       },
@@ -1734,41 +1610,6 @@
           "net_imports": 170.22
         }
       },
-      "power": {
-        "from": "2026-12-03",
-        "through": "2026-12-09",
-        "net_twh": -0.4653,
-        "neighbors": [
-          {
-            "label": "Austria",
-            "net_twh": -0.0097
-          },
-          {
-            "label": "France",
-            "net_twh": 0.0846
-          },
-          {
-            "label": "Greece",
-            "net_twh": -0.0393
-          },
-          {
-            "label": "Malta",
-            "net_twh": -0.0199
-          },
-          {
-            "label": "Montenegro",
-            "net_twh": -0.0942
-          },
-          {
-            "label": "Slovenia",
-            "net_twh": -0.0777
-          },
-          {
-            "label": "Switzerland",
-            "net_twh": -0.3091
-          }
-        ]
-      },
       "pipe": {
         "label": "Mazara del Vallo",
         "period": "2026-12-09",
@@ -1778,21 +1619,21 @@
           "available": 545.936162
         },
         "flow_status": "Provisional",
-        "observed_days": 7
+        "observed_days": 6
       },
       "gie": {
         "sendout": {
-          "period": "2026-12-07",
-          "gwh_day": 597.3,
-          "quality": "E",
-          "week_average": 615.67,
+          "period": "2026-12-08",
+          "gwh_day": 685.7,
+          "quality": "C",
+          "week_average": 632.93,
           "days": 7
         },
         "withdrawal": {
-          "period": "2026-12-07",
-          "gwh_day": 1017.1,
+          "period": "2026-12-08",
+          "gwh_day": 1018.5,
           "quality": "C",
-          "week_average": 1011.71,
+          "week_average": 1011.31,
           "days": 7
         }
       },
@@ -1841,74 +1682,16 @@
           "net_imports": 155.0
         }
       },
-      "atc": {
-        "period": "2026-12-09",
-        "slots": 96,
-        "borders": [
-          {
-            "from": "AT",
-            "average_mw": 289.9,
-            "minimum_mw": -89.0,
-            "energy_gwh": 7.35,
-            "positive_slots": 72,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
-          },
-          {
-            "from": "DE",
-            "average_mw": -739.8,
-            "minimum_mw": -2697.0,
-            "energy_gwh": 0.195,
-            "positive_slots": 8,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
-          },
-          {
-            "from": "PL",
-            "average_mw": 182.4,
-            "minimum_mw": -442.0,
-            "energy_gwh": 6.25,
-            "positive_slots": 76,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
-          },
-          {
-            "from": "SK",
-            "average_mw": 565.2,
-            "minimum_mw": -47.0,
-            "energy_gwh": 13.768,
-            "positive_slots": 76,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
-          }
-        ]
-      },
       "atc_initial": {
-        "period": "2026-12-09",
+        "period": "2026-12-10",
         "slots": 96,
         "borders": [
           {
             "from": "AT",
-            "average_mw": 4.9,
+            "average_mw": 1.8,
             "minimum_mw": 0.0,
-            "energy_gwh": 0.117,
-            "positive_slots": 3
+            "energy_gwh": 0.044,
+            "positive_slots": 2
           },
           {
             "from": "DE",
@@ -1919,26 +1702,84 @@
           },
           {
             "from": "PL",
-            "average_mw": 39.4,
+            "average_mw": 5.9,
             "minimum_mw": 0.0,
-            "energy_gwh": 0.945,
-            "positive_slots": 32
+            "energy_gwh": 0.142,
+            "positive_slots": 13
           },
           {
             "from": "SK",
-            "average_mw": 99.7,
+            "average_mw": 11.0,
             "minimum_mw": 0.0,
-            "energy_gwh": 2.393,
-            "positive_slots": 32
+            "energy_gwh": 0.263,
+            "positive_slots": 13
+          }
+        ]
+      },
+      "atc": {
+        "period": "2026-12-10",
+        "slots": 96,
+        "borders": [
+          {
+            "from": "AT",
+            "average_mw": 173.2,
+            "minimum_mw": -65.0,
+            "energy_gwh": 4.337,
+            "positive_slots": 75,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
+          },
+          {
+            "from": "DE",
+            "average_mw": -132.9,
+            "minimum_mw": -825.0,
+            "energy_gwh": 0.619,
+            "positive_slots": 36,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
+          },
+          {
+            "from": "PL",
+            "average_mw": -52.7,
+            "minimum_mw": -1126.0,
+            "energy_gwh": 2.64,
+            "positive_slots": 51,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
+          },
+          {
+            "from": "SK",
+            "average_mw": 484.4,
+            "minimum_mw": -38.0,
+            "energy_gwh": 11.658,
+            "positive_slots": 89,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
           }
         ]
       },
       "gie": {
         "withdrawal": {
-          "period": "2026-12-07",
-          "gwh_day": 419.7,
+          "period": "2026-12-08",
+          "gwh_day": 419.1,
           "quality": "C",
-          "week_average": 381.07,
+          "week_average": 393.41,
           "days": 7
         }
       },
@@ -1992,55 +1833,55 @@
           "net_imports": 11.0
         }
       },
-      "atc": {
-        "period": "2026-12-09",
+      "atc_initial": {
+        "period": "2026-12-10",
         "slots": 96,
         "borders": [
           {
             "from": "HU",
-            "average_mw": 828.2,
-            "minimum_mw": 206.0,
-            "energy_gwh": 19.876,
-            "positive_slots": 96,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
+            "average_mw": 154.9,
+            "minimum_mw": 0.0,
+            "energy_gwh": 3.717,
+            "positive_slots": 36
           },
           {
             "from": "SI",
-            "average_mw": 943.2,
-            "minimum_mw": 234.0,
-            "energy_gwh": 22.637,
-            "positive_slots": 96,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
+            "average_mw": 282.9,
+            "minimum_mw": 0.0,
+            "energy_gwh": 6.79,
+            "positive_slots": 67
           }
         ]
       },
-      "atc_initial": {
-        "period": "2026-12-09",
+      "atc": {
+        "period": "2026-12-10",
         "slots": 96,
         "borders": [
           {
             "from": "HU",
-            "average_mw": 0.0,
-            "minimum_mw": 0.0,
-            "energy_gwh": 0.0,
-            "positive_slots": 0
+            "average_mw": 576.2,
+            "minimum_mw": 35.0,
+            "energy_gwh": 13.828,
+            "positive_slots": 96,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
           },
           {
             "from": "SI",
-            "average_mw": 1297.1,
-            "minimum_mw": 0.0,
-            "energy_gwh": 31.131,
-            "positive_slots": 87
+            "average_mw": 776.6,
+            "minimum_mw": 195.0,
+            "energy_gwh": 18.639,
+            "positive_slots": 96,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
           }
         ]
       },
@@ -2116,7 +1957,7 @@
       },
       "gie": {
         "sendout": {
-          "period": "2026-12-07",
+          "period": "2026-12-08",
           "gwh_day": 172.8,
           "quality": "E",
           "week_average": 172.8,
@@ -2164,34 +2005,35 @@
           "net_imports": 550.574
         }
       },
-      "power": {
-        "from": "2026-12-03",
-        "through": "2026-12-09",
-        "net_twh": -0.2928,
-        "neighbors": [
+      "atc": {
+        "period": "2026-12-10",
+        "slots": 96,
+        "borders": [
           {
-            "label": "Belgium",
-            "net_twh": -0.0355
+            "from": "BE",
+            "average_mw": 1030.4,
+            "minimum_mw": 83.0,
+            "energy_gwh": 24.73,
+            "positive_slots": 96,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
           },
           {
-            "label": "Germany",
-            "net_twh": -0.3943
-          },
-          {
-            "label": "Italy",
-            "net_twh": -0.0846
-          },
-          {
-            "label": "Spain",
-            "net_twh": 0.2141
-          },
-          {
-            "label": "Switzerland",
-            "net_twh": -0.1688
-          },
-          {
-            "label": "United Kingdom",
-            "net_twh": 0.1764
+            "from": "DE",
+            "average_mw": 5.4,
+            "minimum_mw": -1353.0,
+            "energy_gwh": 5.2,
+            "positive_slots": 51,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
           }
         ]
       },
@@ -2204,84 +2046,52 @@
           "available": 2e-06
         },
         "flow_status": "Provisional",
-        "observed_days": 7
-      },
-      "atc_initial": {
-        "period": "2026-12-09",
-        "slots": 96,
-        "borders": [
-          {
-            "from": "BE",
-            "average_mw": 0.0,
-            "minimum_mw": 0.0,
-            "energy_gwh": 0.0,
-            "positive_slots": 0
-          },
-          {
-            "from": "DE",
-            "average_mw": 0.0,
-            "minimum_mw": 0.0,
-            "energy_gwh": 0.0,
-            "positive_slots": 0
-          }
-        ]
+        "observed_days": 6
       },
       "pipe": {
         "label": "Dunkerque",
-        "period": "2026-12-08",
+        "period": "2026-12-09",
         "gwh_day": {
-          "physical": 533.041111,
+          "physical": 539.166389,
           "technical": 568.521843,
           "available": 288.357843
         },
         "flow_status": "Provisional",
         "observed_days": 6
       },
-      "atc": {
-        "period": "2026-12-09",
+      "atc_initial": {
+        "period": "2026-12-10",
         "slots": 96,
         "borders": [
           {
             "from": "BE",
-            "average_mw": -1363.3,
-            "minimum_mw": -3273.0,
-            "energy_gwh": 0.019,
-            "positive_slots": 2,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
+            "average_mw": 54.4,
+            "minimum_mw": 0.0,
+            "energy_gwh": 1.306,
+            "positive_slots": 22
           },
           {
             "from": "DE",
-            "average_mw": -983.8,
-            "minimum_mw": -2299.0,
-            "energy_gwh": 0.0,
-            "positive_slots": 0,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
+            "average_mw": 0.1,
+            "minimum_mw": 0.0,
+            "energy_gwh": 0.002,
+            "positive_slots": 1
           }
         ]
       },
       "gie": {
         "sendout": {
-          "period": "2026-12-07",
-          "gwh_day": 482.2,
+          "period": "2026-12-08",
+          "gwh_day": 356.0,
           "quality": "C",
-          "week_average": 544.06,
+          "week_average": 479.67,
           "days": 7
         },
         "withdrawal": {
-          "period": "2026-12-07",
-          "gwh_day": 1512.6,
+          "period": "2026-12-08",
+          "gwh_day": 1451.0,
           "quality": "C",
-          "week_average": 1287.06,
+          "week_average": 1314.83,
           "days": 7
         }
       },
@@ -2377,115 +2187,115 @@
           "net_imports": 3.615
         }
       },
-      "atc": {
-        "period": "2026-12-09",
+      "atc_initial": {
+        "period": "2026-12-10",
         "slots": 96,
         "borders": [
           {
             "from": "AT",
-            "average_mw": -31.7,
-            "minimum_mw": -375.0,
-            "energy_gwh": 0.31,
-            "positive_slots": 22,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
+            "average_mw": 0.1,
+            "minimum_mw": 0.0,
+            "energy_gwh": 0.001,
+            "positive_slots": 1
           },
           {
             "from": "HR",
-            "average_mw": 108.2,
-            "minimum_mw": -483.0,
-            "energy_gwh": 3.959,
-            "positive_slots": 61,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
+            "average_mw": 2.0,
+            "minimum_mw": 0.0,
+            "energy_gwh": 0.049,
+            "positive_slots": 5
           },
           {
             "from": "RO",
-            "average_mw": 165.1,
-            "minimum_mw": -1330.0,
-            "energy_gwh": 7.639,
-            "positive_slots": 69,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
+            "average_mw": 57.2,
+            "minimum_mw": 0.0,
+            "energy_gwh": 1.374,
+            "positive_slots": 55
           },
           {
             "from": "SI",
-            "average_mw": 41.4,
-            "minimum_mw": -75.0,
-            "energy_gwh": 1.268,
-            "positive_slots": 35,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
+            "average_mw": 1.6,
+            "minimum_mw": 0.0,
+            "energy_gwh": 0.037,
+            "positive_slots": 4
           },
           {
             "from": "SK",
-            "average_mw": 503.4,
-            "minimum_mw": -26.0,
-            "energy_gwh": 12.097,
-            "positive_slots": 89,
-            "stages": [
-              "B",
-              "C",
-              "D",
-              "E"
-            ]
+            "average_mw": 20.1,
+            "minimum_mw": 0.0,
+            "energy_gwh": 0.481,
+            "positive_slots": 30
           }
         ]
       },
-      "atc_initial": {
-        "period": "2026-12-09",
+      "atc": {
+        "period": "2026-12-10",
         "slots": 96,
         "borders": [
           {
             "from": "AT",
-            "average_mw": 2.2,
-            "minimum_mw": 0.0,
-            "energy_gwh": 0.052,
-            "positive_slots": 3
+            "average_mw": -101.8,
+            "minimum_mw": -264.0,
+            "energy_gwh": 0.059,
+            "positive_slots": 11,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
           },
           {
             "from": "HR",
-            "average_mw": 4.1,
-            "minimum_mw": 0.0,
-            "energy_gwh": 0.098,
-            "positive_slots": 5
+            "average_mw": -26.5,
+            "minimum_mw": -181.0,
+            "energy_gwh": 0.522,
+            "positive_slots": 36,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
           },
           {
             "from": "RO",
-            "average_mw": 178.8,
-            "minimum_mw": 0.0,
-            "energy_gwh": 4.291,
-            "positive_slots": 35
+            "average_mw": 38.6,
+            "minimum_mw": -65.0,
+            "energy_gwh": 1.336,
+            "positive_slots": 36,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
           },
           {
             "from": "SI",
-            "average_mw": 3.3,
-            "minimum_mw": 0.0,
-            "energy_gwh": 0.079,
-            "positive_slots": 5
+            "average_mw": -40.2,
+            "minimum_mw": -218.0,
+            "energy_gwh": 0.435,
+            "positive_slots": 36,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
           },
           {
             "from": "SK",
-            "average_mw": 185.7,
-            "minimum_mw": 0.0,
-            "energy_gwh": 4.456,
-            "positive_slots": 53
+            "average_mw": -23.0,
+            "minimum_mw": -181.0,
+            "energy_gwh": 0.581,
+            "positive_slots": 36,
+            "stages": [
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
           }
         ]
       },
