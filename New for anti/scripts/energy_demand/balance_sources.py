@@ -53,6 +53,9 @@ EU_API = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/"
 EIA_API = "https://www.eia.gov/international/data/csv/"
 NASA_DAILY = "https://power.larc.nasa.gov/api/temporal/daily/point"
 SOURCES = {
+    "india_monthly": ("인도 전력당국(CEA) 발전소 석탄 소비 · 전력망 운영사(Grid-India) 월별 전력 수요 (R. Andrew, CICERO 정리본)",
+                      "https://robbieandrew.github.io/india/"),
+    "eppo": ("태국 에너지정책청(EPPO) 월별 연료별 발전량 표 5.2-2", "https://www.eppo.go.th/index.php/en/en-energystatistics/electricity-statistic"),
     "ppac": ("인도 석유계획분석국(PPAC) 월별 가스 소비", "https://ppac.gov.in/natural-gas/consumption"),
     "esdm": ("인도네시아 ESDM 2026 석탄 DMO 배정(Antara 보도)", "https://en.antaranews.com/news/422309/govt-steps-up-oversight-on-domestic-coal-quotas"),
     "steo": ("EIA 단기에너지전망(STEO) 월별 표", "https://www.eia.gov/outlooks/steo/"),
@@ -276,6 +279,7 @@ def load_inputs(cache, as_of, workers):
             if gas["IND"].get(flow) and ppac.get(flow):
                 gas["IND"][flow], meta[flow] = extend_with(gas["IND"][flow], ppac[flow])
         extras["IND"] = {"source": "ppac", "flows": meta}
+    extras["long_power"] = long_power(cache)
     return annual, gas, ember_power(paths["ember"]), weather, household, nino, extras
 
 
@@ -406,4 +410,92 @@ def extend_with(series, extra, minimum=12):
     added = {period: value * ratio for period, value in extra.items() if period > end}
     return {**series, **added}, {"ratio": ratio, "overlap": len(overlap), "from": min(added) if added else None,
                                  "through": max(added) if added else None}
+
+
+
+
+INDIA_MONTHLY = "https://robbieandrew.github.io/india/data/India_monthly_data.csv"
+EPPO_PAGE = "https://www.eppo.go.th/data-energy-statistic/energy-statistic/electric-energy-stat/%e0%b9%84%e0%b8%9f%e0%b8%9f%e0%b9%89%e0%b8%b2-2/"
+EPPO_TABLES = ("T05_02_02-1", "T05_02_02")  # monthly generation by fuel: 1986 onward, and the latest years
+EPPO_MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
+FRESH_SECONDS = 20 * 3600
+
+
+def fresh_download(cache, name, url):
+    path = cache / name
+    if not path.exists() or time.time() - path.stat().st_mtime > FRESH_SECONDS:
+        cache.mkdir(parents=True, exist_ok=True)
+        response = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=120)
+        response.raise_for_status()
+        path.write_bytes(response.content)
+    return path
+
+
+def india_monthly(cache):
+    """Grid-India monthly energy met (GWh, from 2012-04) and CEA coal consumed at all utility
+    power stations (million tonnes, from 2014-04)."""
+    rows = csv.DictReader(fresh_download(cache, "india_monthly.csv", INDIA_MONTHLY).open(encoding="utf-8"))
+    total, coal = {}, {}
+    for row in rows:
+        period = f"{row['yyyymm'][:4]}-{row['yyyymm'][4:6]}"
+        demand, burn = observation(row.get("ELY.GEN.POS.DEM")), observation(row.get("COL.HRD.CON.PWR.ALL"))
+        if demand and demand > 0:
+            total[period] = demand / 1000 * TWH_TO_PJ
+        if burn and burn > 0:
+            coal[period] = burn
+    return {"total": total, "coal_mt": coal}
+
+
+def eppo_generation(cache):
+    """Thailand's monthly total generation (GWh -> PJ), EGAT system, from EPPO table 5.2-2."""
+    import re
+    import xlrd
+    page = fresh_download(cache, "eppo_electricity.html", EPPO_PAGE).read_text(encoding="utf-8", errors="ignore")
+    total = {}
+    for table in EPPO_TABLES:
+        links = re.findall(r'href="(https?://[^"]*/%s\.xls)"' % re.escape(table), page)
+        if not links:
+            raise ValueError(f"EPPO table {table} not linked")
+        sheet = xlrd.open_workbook(fresh_download(cache, f"eppo_{table}.xls", links[-1])).sheet_by_index(0)
+        year, percent = None, False
+        for index in range(sheet.nrows):
+            cells = [cell.value for cell in sheet.row(index)]
+            text = [str(value).strip().upper() for value in cells]
+            if any("PERCENT" in value or value == "%" for value in text):
+                percent = True
+            label = next((value for value in text[:2] if value), "")
+            if re.fullmatch(r"(19|20)\d\d(\.0)?", text[0]):
+                year, percent = int(float(text[0])), False
+            month = next((EPPO_MONTHS.index(value[:3]) + 1 for value in text[:2] if value[:3] in EPPO_MONTHS), None)
+            if year is None or month is None or percent:
+                continue
+            value = observation(cells[-1])
+            if value and value > 100 and value != 100.0:
+                total[f"{year}-{month:02}"] = value / 1000 * TWH_TO_PJ
+    return {"total": total}
+
+
+def long_power(cache):
+    """National monthly series longer than Ember's, for markets whose Ember monthly mix starts
+    2017-2019: they lengthen the weather replay; India's CEA coal burn calibrates coal tonnes."""
+    result = {}
+    for code, loader in (("IND", india_monthly), ("THA", eppo_generation)):
+        try:
+            result[code] = loader(cache)
+        except (requests.RequestException, ValueError, OSError) as error:
+            print(f"{code} long power series skipped: {error}")
+    return result
+
+
+def splice(primary, secondary, minimum=24):
+    """`primary` with the months it lacks filled from `secondary`, scaled by the median ratio
+    over the months both report."""
+    overlap = sorted(set(primary) & set(secondary))
+    if len(overlap) < minimum:
+        return primary, None
+    ratios = sorted(primary[period] / secondary[period] for period in overlap if secondary[period] > 0)
+    ratio = ratios[len(ratios) // 2]
+    added = {period: value * ratio for period, value in secondary.items() if period not in primary}
+    return {**primary, **added}, {"ratio": round(ratio, 4), "overlap": len(overlap),
+                                  "from": min({**primary, **added}), "added": len(added)}
 

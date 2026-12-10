@@ -270,6 +270,9 @@ function coalNote(region) {
     const tonnes = heat ? ` 톤 환산은 ${heat.basis === 'eurostat' ? 'Eurostat 발전·열병합 석탄 투입' : 'EIA 석탄 소비(원료탄 제외)'}의 ${heat.year}년 실적에서 구한 톤당 ${fmt(heat.gj_per_t, ' GJ')}(저위)입니다.` : '';
     const lng = !region.gas || region.gas.official || region.gas.demand_scope === 'power' ? '' : ' LNG 수출입 기준은 최근 3년 동월 실적 평균입니다.';
     const reference = demand.reference;
+    if (demand.basis === 'calibrated') {
+        return `석탄 수요는 Ember 발전량·석탄 비중으로 낸 추정을, 인도 전력당국(CEA)이 집계한 발전소 실제 석탄 소비(${demand.window[0]}~${demand.window[1]} ${fmt(demand.burnt_mt, ' 백만 톤')})에 맞춰 ${demand.factor.toFixed(2)}배로 보정한 값입니다. 효율 36%·EIA 열량 가정보다 실제 석탄 투입이 많다는 뜻입니다(인도 석탄은 열량이 낮음).${tonnes}${lng}`;
+    }
     if (demand.basis === 'official' && demand.annual_mt) {
         const years = Object.entries(demand.annual_mt).map(([year, value]) => `${year}년 ${fmt(value, ' 백만 톤')}`).join(' · ');
         return `석탄 수요는 ${demand.label}(${years}, ${demand.released} 발표)을 달력 일수로 나눈 공식 수치입니다.${demand.carried?.length ? ` 배정량이 아직 없는 해의 달은 ${demand.carried.join('·')}년 배정량 기준입니다.` : ''} 월별 발전원 실적이 없어 발전량·석탄 비중으로 나누지 않습니다.${tonnes}${lng}`;
@@ -292,7 +295,7 @@ function coalScenario(region) {
     const generation = total(region.power.months, 'electricity_pj');
     const baseShare = base * efficiency / generation;
     return details('발전용 석탄 · 발전량·석탄 비중·효율 변경',
-        note(`3개월 기준 · 전체 발전 ${fmt(generation, ' PJ(전력)')} · 석탄 발전 비중 ${fmt(baseShare * 100, '%')} · 기준 효율 ${fmt(efficiency * 100, '%')}${region.power.coal_demand?.implied_efficiency ? (region.power.coal_demand.basis === 'official' ? ' (공식 전망에서 역산)' : ' (공표 실적에서 역산)') : ''}`),
+        note(`3개월 기준 · 전체 발전 ${fmt(generation, ' PJ(전력)')} · 석탄 발전 비중 ${fmt(baseShare * 100, '%')} · 기준 효율 ${fmt(efficiency * 100, '%')}${region.power.coal_demand?.implied_efficiency ? (({official: ' (공식 전망에서 역산)', calibrated: ' (실제 석탄 소비에서 역산)'})[region.power.coal_demand.basis] || ' (공표 실적에서 역산)') : ''}`),
         ...controls([
             ['activity', '총발전량 변화 (%)', -100, null, 0],
             ['share', '석탄 발전 비중 (%)', 0, 100, +(baseShare * 100).toFixed(5)],
@@ -328,9 +331,11 @@ function powerWeatherNote(weather) {
     if (weather.method === 'official') return '석탄 시나리오: 공식 연간 수치를 나눈 값이라 기온 조건별로 바꾸지 않습니다.';
     const score = weather.verified?.weather;
     const replay = score ? ` 관측 기온 재현 ${score.winters}개 해 · 기준 MAE ${fmt(score.baseline_mae_pj, ' PJ')} → ${fmt(score.candidate_mae_pj, ' PJ')}.` : '';
+    const long = weather.lengthened;
+    const lengthened = long ? ` 재현에는 Ember 발전 실적 앞뒤를 ${long.source === 'eppo' ? '태국 에너지정책청(EPPO) 월별 발전량' : '인도 전력망 운영사(Grid-India) 월별 전력 수요'}${long.source === 'eppo' ? '으' : ''}로 이어 ${long.from}부터의 실적을 썼습니다(겹친 ${long.overlap}개월 비율로 맞춤).` : '';
     return weather.cold_warm_verified
-        ? `석탄 시나리오: 총발전량이 기온(${labels[weather.method]})을 따른다는 재현 검증을 통과했습니다. 기온 조건으로 늘거나 준 발전량은 그 달 석탄 비중만큼 석탄이 채운다고 보고 효율로 나눴습니다.${replay}`
-        : `석탄 시나리오: 총발전량의 기온 효과가 재현 검증을 통과하지 못해(월별 발전 실적이 짧거나 효과가 작음) 조건별 석탄 값은 검증되지 않은 민감도입니다. 늘거나 준 발전량은 그 달 석탄 비중만큼 석탄이 채운다고 봅니다.${replay}`;
+        ? `석탄 시나리오: 총발전량이 기온을 따른다는 재현 검증을 통과했습니다(${labels[weather.method]}). 기온 조건으로 늘거나 준 발전량은 그 달 석탄 비중만큼 석탄이 채운다고 보고 효율로 나눴습니다.${replay}${lengthened}`
+        : `석탄 시나리오: 총발전량의 기온 효과가 재현 검증을 통과하지 못해(${long ? '긴 실적으로도 효과가 작음' : '월별 발전 실적이 짧거나 효과가 작음'}) 조건별 석탄 값은 검증되지 않은 민감도입니다. 늘거나 준 발전량은 그 달 석탄 비중만큼 석탄이 채운다고 봅니다.${replay}${lengthened}`;
 }
 
 function marketPanel(region, scenario, payload, inventory, state, unit) {
@@ -465,7 +470,7 @@ export function mountBalance(panel, payload) {
         const show = value => fmt(scaled(value, unit));
         const change = (value, normal) => Number.isFinite(value) && Number.isFinite(normal)
             ? signed.format(unit.convert(value - normal)) : '자료 없음';
-        const coalBasis = item => !item.power ? '—' : item.power.coal_demand?.annual_mt ? '정부 공식 배정량' : ({official: 'EIA 공식 전망', reported: '발전소 공표 실적 기반'})[item.power.coal_demand?.basis] || '발전량 × 석탄 비중 추정';
+        const coalBasis = item => !item.power ? '—' : item.power.coal_demand?.annual_mt ? '정부 공식 배정량' : item.power.coal_demand?.basis === 'calibrated' ? '추정 · 실제 소비로 보정' : ({official: 'EIA 공식 전망', reported: '발전소 공표 실적 기반'})[item.power.coal_demand?.basis] || '발전량 × 석탄 비중 추정';
         const gasBasis = item => !item.gas ? '자료 없음' : item.gas.demand_scope === 'power' ? '발전용만 추정(합계 제외)' : item.gas.official ? 'EIA 공식 전망' : item.gas.weather_verified ? '모형 · NOAA 예보 기온' : '모형 · 평년 기온';
         const lngCell = (item, scenario) => !item.gas ? '—' : !Number.isFinite(total(item.gas.months, 'lng_export_pj')) && !item.gas.lng_importer ? '자료 없음' : item.gas.lng_importer ? fmt(lngMt(lngTotal(item, scenario), payload.conversion), ' 백만 톤')
             : `수출 ${fmt(lngMt(total(item.gas.months, 'lng_export_pj'), payload.conversion), ' 백만 톤')}`;
