@@ -16,6 +16,7 @@ REPORTS = {
     "cheese": ("dywdairyproductssales", "2993", "SEFJ02", "치즈 및 관련 제품", "USD_per_lb", "미국 40lb 블록 체더"),
     "butter": ("dywdairyproductssales", "2993", "SS10011", "버터", "USD_per_lb", "미국 Grade AA 벌크 가염버터"),
 }
+STALE_DAYS = 12  # weekly cadence plus the publication lag
 THRESHOLD = 2.0  # Editorial wholesale move, not a calibrated CPI threshold.
 DATE = r"\d{1,2}/\d{1,2}/\d{4}"
 PRICE = r"[+-]?\d+\.\d+"
@@ -41,7 +42,10 @@ def section(text, start, end):
 
 
 def posted(text):
-    hits = re.findall(r"\b[A-Z][a-z]{2,8}\s+\d{1,2},\s+\d{4}", text, re.ASCII)
+    # The beef summary's layout text glues the date to the title ("SummaryDec 07, 2026"),
+    # so a word boundary never matched there: anchor on the month names instead.
+    hits = re.findall(r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]{0,6}\s+\d{1,2},\s+\d{4}",
+                      text, re.ASCII)
     if not hits:
         raise ValueError("missing USDA publication date")
     month, tail = hits[0].split(maxsplit=1)
@@ -170,7 +174,9 @@ def build_weekly(contrib, today, load=download):
         try:
             obs = read_report(key, downloads[url].result())
             end, pub = (date.fromisoformat(obs[k]) for k in ("reference_date", "published_on"))
-            if not pub <= today or not 0 <= (today - end).days <= 10:
+            # Weekly reports land 2-5 days after the week ends, so the copy still online the
+            # morning before the next release is up to ~12 days old (cheese/butter on 12/09: 11).
+            if not pub <= today or not 0 <= (today - end).days <= STALE_DAYS:
                 raise ValueError("future or stale report")
         except (ValueError, OSError, ImportError) as exc:
             return {**row, "status": "unavailable", "diagnostic": type(exc).__name__}

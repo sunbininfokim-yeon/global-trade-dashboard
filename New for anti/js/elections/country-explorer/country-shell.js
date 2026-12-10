@@ -2,13 +2,13 @@ import { countryEvents, readableSpectrum, screenStatus } from '../data/selectors
 import { escapeHtml, formatDate, personLinkHtml, stateLabel } from '../ui.js';
 import { usaSections } from './special/usa.js?v=3';
 import { mountUsaElectionResults, usaElectionResults } from './special/usa-election-results.js?v=5';
-import { usaLegislature } from './special/usa-legislature.js?v=19';
+import { usaLegislature } from './special/usa-legislature.js?v=21';
 import {
     mountUsaPoliticsNews, mountUsaPoliticsRelated, relatedUsaPoliticsHtml, politicsInstitution, hasPoliticsFeed, franceOfficeCards,
     usaPoliticsNewsPlaceholder, usaPoliticsPersonSlot, usaPoliticsInstitutionSlot,
-} from './special/usa-politics-news.js?v=17';
-import { usaExecutive } from './special/usa-executive.js?v=15';
-import { politicsOfficeView } from './special/politics-office-view.js?v=2';
+} from './special/usa-politics-news.js?v=18';
+import { usaExecutive } from './special/usa-executive.js?v=16';
+import { politicsOfficeView } from './special/politics-office-view.js?v=3';
 import { usaExecutivePanels } from './special/usa-governors.js';
 import { chinaSections } from './special/china.js';
 import { cnMapLegendHtml } from './special/chn-leaders.js';
@@ -23,7 +23,7 @@ import { jpnFactions } from './special/jpn-factions.js';
 import { jpnSubnational } from './special/jpn-subnational.js';
 import { iranSections } from './special/iran.js';
 import { raceProgressContent } from './special/race-progress.js?v=2';
-import { electionRecordsHtml } from './special/election-records.js?v=2';
+import { electionRecordsHtml } from './special/election-records.js?v=3';
 import { israelAnalysisPlaceholder, mountIsraelAnalysis } from './special/israel-analysis.js?v=4';
 import { mountTaiwanPolitics, taiwanPoliticsHtml, taiwanPoliticsOverview } from './special/taiwan-politics.js';
 
@@ -158,7 +158,7 @@ const executiveContent = (country) => {
         : '';
     return `
         <div class="elections-card-grid">${core.map((row) => `<article class="elections-card"><div class="elections-card-label">${escapeHtml(row.office_ko || row.portfolio_ko || '직책')}</div><div class="elections-card-value">${personLabel(row)}</div>${politicsActions(row)}</article>`).join('')}</div>
-        ${cabinet.length ? `<details class="elections-disclosure elections-cabinet-list"><summary>국무위원 ${cabinet.length}명 보기</summary><div class="elections-disclosure-rows">${cabinet.map((row) => `<div><span>${escapeHtml(row.portfolio_ko || '직책')}</span><strong>${personLabel(row)}${politicsActions(row)}</strong></div>`).join('')}</div></details>` : ''}
+        ${cabinet.length ? `<details class="elections-disclosure elections-cabinet-list"><summary>국무위원 ${cabinet.length}명 보기</summary><div class="elections-disclosure-rows">${cabinet.map((row) => `<div><span${row.office_en ? ` title="${escapeHtml(row.office_en)}"` : ''}>${escapeHtml(row.portfolio_ko || '직책')}</span><strong>${personLabel(row)}${politicsActions(row)}</strong></div>`).join('')}</div></details>` : ''}
         ${sourceLabels.length ? `<p class="elections-panel-note">공개 명부: ${escapeHtml(sourceLabels.join(' / '))}</p>` : ''}
         ${coverageNotice ? `<p class="elections-panel-note">${escapeHtml(coverageNotice)}</p>` : ''}
         ${(executive.source_conflicts_excluded || []).length ? `<p class="elections-panel-note">공개 명부 충돌로 이번 행에서는 보류: ${escapeHtml(executive.source_conflicts_excluded.join(', '))}</p>` : ''}
@@ -181,7 +181,7 @@ const legislatureContent = (country) => {
     const leaders = legislature.chamber_leadership || legislature.floor_leadership || [];
     return `
         ${cards ? `<div class="elections-card-grid">${cards}</div>` : ''}
-        ${leaders.length ? `<details class="elections-disclosure"><summary>의장단·원내지도부 보기</summary><div class="elections-disclosure-rows">${leaders.map((row) => `<div><span>${escapeHtml(row.office_ko || row.office || row.title || row.chamber || '직책')}</span><strong>${personLabel(row)}${country.iso3 === 'GBR' ? usaPoliticsPersonSlot(row.name_en || row.name) : ''}</strong></div>`).join('')}</div></details>` : ''}
+        ${leaders.length ? `<details class="elections-disclosure"><summary>의장단·원내지도부 보기</summary><div class="elections-disclosure-rows">${leaders.map((row) => `<div><span${row.office_en ? ` title="${escapeHtml(row.office_en)}"` : ''}>${escapeHtml(row.office_ko || row.office || row.title || row.chamber || '직책')}</span><strong>${personLabel(row)}${country.iso3 === 'GBR' ? usaPoliticsPersonSlot(row.name_en || row.name) : ''}</strong></div>`).join('')}</div></details>` : ''}
         ${!cards && !leaders.length ? '<p class="elections-muted">확보된 공개 의회 요약이 없습니다.</p>' : ''}
     `;
 };

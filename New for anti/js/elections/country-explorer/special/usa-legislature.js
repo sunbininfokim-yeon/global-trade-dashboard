@@ -1,6 +1,7 @@
 import { bioguideUrl, escapeHtml, personLinkHtml } from '../../ui.js';
 import { hemicycle, seatLegend } from './hemicycle.js';
-import { usaPoliticsPersonSlot } from './usa-politics-news.js?v=17';
+import { usaPoliticsPersonSlot } from './usa-politics-news.js?v=18';
+import { usaElect120Html } from './usa-elect-120.js?v=1';
 
 const PARTY = {
     GOP: { ko: '공화당', color: '#dc2626' },
@@ -362,6 +363,7 @@ export const usaLegislature = (country, chamber, { today = dateInWashington() } 
                 ${allies.length ? `<p class="elections-panel-note">${allies.map((id) => nameHtml('', id, people)).join(' · ')} · 무소속이며 ${sourceLink(partyKo(caucusing.party_abbr) + ' 의원총회에 참여', caucusing.source_url)}</p>` : ''}
             </section>
         </div>
+        ${usaElect120Html(congress.elect_120, chamber, today)}
         <div class="elections-chamber-quadrants" style="margin-top:10px">
             <section class="elections-quadrant" aria-label="상임위">
                 <h4 class="section-title">상임위</h4>

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from balance_outlook import hdd, monthly_temperatures
+from balance_outlook import hdd, market_method, monthly_temperatures, return_period_cold
 from balance_sources import eurostat_series
 from build import month_index, month_name, predict, preferred
 from global_outlook import comparison_history, total_period
@@ -126,6 +126,30 @@ class OutlookTest(unittest.TestCase):
         self.assertEqual(eurostat_series(payload, partner="FR"), {"2026-01": 3})
         self.assertEqual(eurostat_series(payload, partner="EXT_EU27_2020"), {})
 
+    def test_cold_return_periods_match_record_quantiles(self):
+        rng = np.random.default_rng(3)
+        temperatures = {}
+        for year in range(1990, 2021):
+            shift = rng.normal(0, 1.5)
+            for month in (1, 2, 12):
+                period = f"{year}-{month:02}"
+                temperatures[period] = np.full(31 if month != 2 else 28, 2.0 + shift)
+        climate = {month: np.full(31, 2.0) for month in ("01", "02", "12")}
+        anomalies, summary = return_period_cold(temperatures, climate, 2026)
+        self.assertEqual(summary["winters"], 30)
+        self.assertLess(anomalies["cold20"], anomalies["cold10"])
+        self.assertLess(anomalies["cold10"], 0)
+        self.assertGreater(summary["cold20"]["winter_hdd"], summary["cold10"]["winter_hdd"])
+
+    def test_market_method_needs_eight_winters_and_lets_enso_beat_seasonal(self):
+        def winters(count, seasonal, hdd, enso):
+            return [(str(2010 + i), 100.0, {"seasonal": 100 + seasonal, "hdd": 100 + hdd, "hdd_enso": 100 + enso})
+                    for i in range(count)]
+        self.assertEqual(market_method(winters(7, 20, 1, 1))[0], "seasonal")
+        self.assertEqual(market_method(winters(8, 20, 5, 5))[0], "hdd")
+        self.assertEqual(market_method(winters(8, 20, 20, 5))[0], "hdd_enso")
+        self.assertEqual(market_method(winters(8, 20, 5, 4.9))[0], "hdd")
+
     def test_balance_snapshot_covers_five_nonoverlapping_markets(self):
         path = Path(__file__).resolve().parents[2] / "public/data/energy_balance_outlook_v1.json"
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -141,6 +165,9 @@ class OutlookTest(unittest.TestCase):
                 self.assertGreaterEqual(row["lng_import_pj"], 0)
                 if not gas["weather_verified"] and row["actual_pj"] is None:
                     self.assertEqual(row["forecast_pj"], row["normal_pj"])
+                if row["actual_pj"] is None and row["cold20_pj"] is not None:
+                    self.assertGreaterEqual(row["cold20_pj"], row["cold10_pj"])
+                    self.assertGreaterEqual(row["cold10_pj"], row["normal_pj"])
             for row in region["power"]["months"]:
                 self.assertTrue(0 <= row["coal_share"] <= 1)
                 self.assertAlmostEqual(row["coal_input_pj"] * region["power"]["efficiency"],

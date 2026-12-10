@@ -1,7 +1,7 @@
 const number = new Intl.NumberFormat('ko-KR', {maximumFractionDigits: 1});
 const signed = new Intl.NumberFormat('ko-KR', {maximumFractionDigits: 1, signDisplay: 'exceptZero'});
 const labels = {
-    forecast: '계절 전망', normal: '평년', cold: '한랭 · −2°C', warm: '온난 · +2°C',
+    forecast: '채택 전망', normal: '평년 기온', noaa: 'NOAA 예보 기온', cold10: '10년에 한 번 한랭', cold20: '20년에 한 번 한랭',
     seasonal: '최근 3년 동월 기준', hdd: '난방도일 반영', hdd_enso: '난방도일·Niño 3.4 반영',
     observed: '관측 내수', calculated: '공급으로 산출한 내수', previous: '최근 실적 유지',
     mean: '최근 3년 평균', trend: '최근 5년 추세',
@@ -268,16 +268,28 @@ function marketPanel(region, scenario, payload, inventory, state) {
         table(['월', '가스 수요', '평년 기준', 'NOAA 난방도일', 'LNG 수입 기준', 'LNG 수출 기준', '발전용 석탄 투입 추정'], rows),
         note(`석탄은 Ember 발전 실적 ${region.power.actual_through}까지와 저위발열량 기준 효율 36%를 적용했습니다. LNG 수출입은 각각 동월 실적 기반 기준선입니다.`),
     ];
-    const validation = Object.entries(gas.verified).filter(([, score]) => score).map(([key, score]) =>
-        [key === 'weather' ? '난방도일 추가' : 'Niño 3.4 추가', `${score.from}~${score.through} · ${score.winters}개 겨울`,
+    const checks = [
+        ['관측 기온 · 난방도일 추가', gas.verified.observed?.weather],
+        ['관측 기온 · Niño 3.4 추가', gas.verified.observed?.enso],
+        [`NOAA 11월 예보 · ${labels[gas.method]}`, gas.verified.noaa],
+    ];
+    const validation = checks.filter(([, score]) => score).map(([label, score]) =>
+        [label, `${score.from}~${score.through} · ${score.winters}개 겨울`,
             fmt(score.baseline_mae_pj, ' PJ'), fmt(score.candidate_mae_pj, ' PJ')]);
-    if (['cold', 'warm'].includes(scenario()) && !gas.cold_warm_verified) {
-        readout.push(note('한랭·온난의 수요 차이는 검증 기준을 충족하지 않은 기온 민감도입니다.'));
+    const selected = scenario();
+    if (['noaa', 'cold10', 'cold20'].includes(selected) && !gas.cold_warm_verified) {
+        readout.push(note('이 시장은 관측 기온 재현에서 난방도일 모형이 최근 3년 동월 기준을 넘지 못했습니다. 기온 조건별 값은 검증되지 않은 민감도입니다.'));
+    } else if (selected === 'noaa' && !gas.weather_verified) {
+        readout.push(note('NOAA 11월 예보를 넣은 과거 재현이 기준을 넘지 못해, 채택 전망에는 평년 기온을 썼습니다.'));
+    }
+    const cold = gas.cold_return;
+    if (cold && ['cold10', 'cold20'].includes(selected)) {
+        readout.push(note(`${labels[selected]}: 1991~2020년 ${cold.winters}개 겨울의 12~2월 난방도일 ${selected === 'cold10' ? '상위 10%' : '상위 5%'} 수준(${fmt(cold[selected].winter_hdd, ' 도일')}, 평년 ${fmt(cold.normal_hdd, ' 도일')})입니다. 평년보다 겨울 내내 ${fmt(-cold[selected].anomaly_c, '°C')} 낮은 기온에 해당합니다.`));
     }
     if (validation.length) {
-        readout.push(details('과거 11월 예보 재현 검증',
-            table(['변수', '겨울 시작 연도', '기준 MAE', '추가 후 MAE'], validation),
-            note(`일별 온도 ${gas.temperature_history.from}~${gas.temperature_history.through} · 시장별 5개 지점의 동일 가중 평균 · 평년 1991~2020년. 한랭·온난은 기온 ±2°C 민감도입니다. 운영 예보 검증은 겨울 합계로 했습니다.`)));
+        readout.push(details('과거 겨울 재현 검증',
+            table(['검증', '겨울 시작 연도', '기준 MAE', '추가 후 MAE'], validation),
+            note(`관측 기온 재현은 각 겨울 직전 11월까지 공개된 실적만으로 학습하고 실제 관측 기온을 넣어 최근 15개 겨울 중 학습 자료가 3년 이상인 겨울을 맞혀 봅니다. 8개 겨울 이상에서 오차가 5% 넘게 줄어든 모형을 시장마다 따로 채택합니다. NOAA 예보 재현은 채택 모형에 당시 11월 예보를 넣어 5개 겨울 이상에서 같은 기준을 넘을 때만 채택 전망에 씁니다. 일별 온도 ${gas.temperature_history.from}~${gas.temperature_history.through} · 시장별 5개 지점 동일 가중 · 평년 1991~2020년.`)));
     }
     const flows = Object.entries(gas.latest_flows).map(([key, row]) =>
         [units[key], row.period, fmt(row.value, ' PJ')]);
@@ -292,7 +304,7 @@ export function mountBalance(panel, payload) {
     let inventories = {};
     const entries = Object.entries(payload.regions);
     const [regionLabel, region] = select('국가·시장', entries.map(([id, item]) => [id, item.label]), 'JPN');
-    const [scenarioLabel, scenario] = select('수요 조건', ['forecast', 'normal', 'cold', 'warm'].map(id => [id, labels[id]]), 'forecast');
+    const [scenarioLabel, scenario] = select('수요 조건', (payload.scenarios || ['forecast', 'noaa', 'normal', 'cold10', 'cold20']).map(id => [id, labels[id]]), 'forecast');
     const options = el('div');
     options.style.cssText = 'display:flex;gap:14px;flex-wrap:wrap;margin-block:8px';
     options.append(regionLabel, scenarioLabel);
