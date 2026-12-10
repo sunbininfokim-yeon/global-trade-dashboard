@@ -86,7 +86,7 @@
 
 ---
 
-# 3차 (브랜치 `claude/steel-desk-3`) — 남은 기능
+# 3차 (브랜치 `claude/steel-desk-4`) — 남은 기능
 
 - **EU 통상규제**: feed probe가 EU 집행위 통상총국 뉴스 페이지에서 공식 RSS(`node/2/rss_en`, 30건)를 찾았다 → 소스 `eu_dg_trade_news` (철강 창 한정). EU 반덤핑·세이프가드 결정이 품목 창과 통상규제 소식으로 들어온다 (예: 2026-11-16 냉연 반덤핑 → steel_crc).
 - **EUROFER**: RSS 없음 → `html_list` 2개 (보도자료, 간행물: 분기 Economic and steel market outlook). 링크 문구가 'Learn More'/'Access'라 제목은 URL 슬러그. 시리즈 `EUROFER_OUTLOOK`.
