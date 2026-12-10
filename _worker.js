@@ -3838,6 +3838,11 @@ const FUTURES = {
     // the closest free proxy, labelled as one rather than passed off as an
     // iron-ore price.
     iron_ore:  { symbol: "HRC=F", unit: "톤",        exchange: "COMEX", proxy: "철광석 대신 열연코일(HRC) 선물 프록시" },
+    // Steel screens (2026-12-10). CME's U.S. Midwest HRC contract is the one
+    // free steel quote: USD per short ton, U.S. domestic delivery -- not an
+    // Asian or export price, which the card note says.
+    steel_hrc: { symbol: "HRC=F", unit: "숏톤(907kg)", exchange: "CME", proxy: "미국 중서부 내수 열연코일 선물 · 아시아·수출 가격 아님" },
+    steel:     { symbol: "HRC=F", unit: "숏톤(907kg)", exchange: "CME", proxy: "철강 대표 시세로 미국 중서부 열연코일 선물 표시 · 아시아·수출 가격 아님" },
 };
 
 // No free real-time source. Named so the panel can say which and why, rather
@@ -3853,6 +3858,16 @@ const FUTURES_UNPRICED = {
     rare_earths: "유동성 있는 선물 계약이 없습니다 (Benchmark Mineral 등 유료 평가가)",
     manganese: "거래되는 선물 계약이 없습니다",
     chromium: "거래되는 선물 계약이 없습니다",
+    // Steel products other than HRC: the reference prices are paid
+    // assessments, and SHFE/DCE quotes have no free feed this Worker can use.
+    steel_crc: "무료로 확인 가능한 냉연 선물가가 없습니다 (Platts·Fastmarkets·Mysteel 유료 평가가) · 아래 통관 단가 참고",
+    steel_coated: "무료로 확인 가능한 도금강판 선물가가 없습니다 (유료 평가가) · 아래 통관 단가 참고",
+    steel_plate: "후판 선물 계약이 없습니다 (유료 평가가) · 아래 통관 단가 참고",
+    steel_long: "철근 선물(상하이선물거래소·LME)은 무료 시세가 없습니다 · 아래 통관 단가 참고",
+    steel_pipe: "강관은 규격별 장외 거래라 선물 계약이 없습니다 · 아래 통관 단가 참고",
+    steel_stainless: "스테인리스 선물(상하이선물거래소)은 무료 시세가 없습니다 · 아래 통관 단가 참고",
+    steel_semi: "빌릿·슬래브 선물은 무료 시세가 없습니다 · 아래 통관 단가 참고",
+    steel_scrap: "고철 선물(CME HMS·Busheling, LME)은 무료 시세가 없습니다 · 아래 통관 단가 참고",
     thermal_coal: "무료로 확인 가능한 실시간 선물가가 없습니다 (장외 지수 가격)",
     met_coal: "무료로 확인 가능한 실시간 선물가가 없습니다 (장외 지수 가격)",
     biomass: "거래되는 선물 계약이 없습니다 (목재펠릿·PKS 모두 Argus 등 유료 평가가)",

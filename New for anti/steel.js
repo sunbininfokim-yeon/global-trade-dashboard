@@ -1,0 +1,377 @@
+/* Steel desk: the cards a steel trading house needs on the steel screens
+ * (원자재 › 철강, 2026-12-10).
+ *
+ * Four cards, all built from data the dashboard already has -- nothing here
+ * is a price assessment or a hand-typed figure:
+ *
+ *  1. 통관 단가     USD per tonne = declared customs value ÷ net weight, per
+ *                  exporter, from the same Comtrade routes the map draws
+ *                  (data.js fetchComtradeArcs). Values mix FOB (exporter
+ *                  reports) and CIF (importer mirrors), grades are not
+ *                  separated, so it is a level, not a quote -- the card says so.
+ *  2. 조달·판로 검색  pick a country and a quantity: who sold this product into
+ *                  it and at what unit value (구매처), or where it sold to and
+ *                  at what unit value (판로). Third-country deals are just a
+ *                  different country in the same box.
+ *  3. 통상규제       US anti-dumping cases from the curated catalogue the tariff
+ *                  simulator uses (policy-simulator/antidumping-catalog.mjs --
+ *                  official notices only), plus the trade-remedy headlines the
+ *                  report pipeline filed under this product.
+ *  4. 수요·시황 보고서 official reports and news the pipeline filed under the
+ *                  product and under 철강 종합 (worldsteel, demand, output).
+ *
+ * Different products are never added together, and a product's tonnes are
+ * added across its own HS lines only (all of them are steel by weight).
+ */
+(() => {
+    const KEYS = ['steel', 'steel_hrc', 'steel_crc', 'steel_coated', 'steel_plate', 'steel_long',
+        'steel_pipe', 'steel_stainless', 'steel_semi', 'steel_scrap'];
+    const isSteel = (key) => KEYS.includes(key);
+    // HS 72 as a whole mixes pig iron, ferro-alloys and scrap: one USD/t over
+    // all of it would mean nothing, so the hub skips the unit-value cards.
+    const hasUnitValue = (key) => isSteel(key) && key !== 'steel';
+
+    // Curated US AD cases (policy-simulator catalogue) that cover a product.
+    // The catalogue's scope text decides what is in a case, not this map; the
+    // map only says which case to show on which screen.
+    const AD_CASES = {
+        steel: ['A-580-883', 'A-580-897'],
+        steel_hrc: ['A-580-883'],
+        steel_plate: ['A-580-883'],
+        steel_pipe: ['A-580-897'],
+    };
+    const AD_IMPORTER = 'USA';
+    const AD_EXPORTER = 'South Korea';
+    const CATALOG_URL = '/policy-simulator/antidumping-catalog.mjs';
+    const SIMULATOR_URL = '/policy/us/simulator';
+
+    // Trade-remedy wording in the languages the steel feeds publish in.
+    const REMEDY_RE = /anti-?dumping|countervailing|safeguard|section\s*232|tariff[- ]rate quota|import quota|quotas?\b|\bCBAM\b|carbon border|trade remed|\bduty\b|\bduties\b|tariffs?\b|반덤핑|상계관세|세이프가드|긴급수입제한|관세|쿼터|할당|탄소국경|反倾销|反补贴|保障措施|关税|反ダンピング|セーフガード/i;
+
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const num = (v, digits = 0) => (typeof v === 'number' && Number.isFinite(v)
+        ? v.toLocaleString('ko-KR', { maximumFractionDigits: digits, minimumFractionDigits: digits }) : '—');
+    const usdM = (usd) => (usd >= 1e9 ? `$${num(usd / 1e9, 1)}B` : `$${num(usd / 1e6, usd >= 1e8 ? 0 : 1)}M`);
+    const tonnes = (t) => (t >= 1e6 ? `${num(t / 1e6, 2)}백만 t` : t >= 1e3 ? `${num(t / 1e3, 0)}천 t` : `${num(t, 0)} t`);
+    const ko = (name) => (typeof resolveCountry === 'function' ? resolveCountry(name)?.label : null) || name;
+
+    // ---- pure helpers (tested in tests/comtrade/steel.test.mjs) ----------
+
+    /** A route's tonnes, summed over the product's own HS lines; null when any
+     *  line left its weight blank (a partial weight is never a total). */
+    function routeTonnes(arc) {
+        if (!arc || arc.weightPartial) return null;
+        const kg = Object.values(arc.weightByHs || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+        return kg > 0 ? kg / 1000 : null;
+    }
+
+    /** name -> totals for one side of the routes. Unit value only counts the
+     *  routes that carry a weight, in both the dollars and the tonnes. */
+    function aggregate(arcs, side) {
+        const out = new Map();
+        for (const a of arcs || []) {
+            const name = side === 'source' ? a.sourceName : a.targetName;
+            if (!name) continue;
+            const row = out.get(name) || { name, usd: 0, usdWeighed: 0, t: 0, routes: 0 };
+            const t = routeTonnes(a);
+            row.usd += a.usdValue || 0;
+            row.routes += 1;
+            if (t) { row.t += t; row.usdWeighed += a.usdValue || 0; }
+            out.set(name, row);
+        }
+        for (const row of out.values()) row.unit = row.t > 0 ? row.usdWeighed / row.t : null;
+        return [...out.values()];
+    }
+
+    function worldUnit(arcs) {
+        let usd = 0, t = 0;
+        for (const a of arcs || []) {
+            const w = routeTonnes(a);
+            if (w) { usd += a.usdValue || 0; t += w; }
+        }
+        return t > 0 ? { usd, t, unit: usd / t } : null;
+    }
+
+    /** Suppliers into `importer`, cheapest unit value first. */
+    function rankSuppliers(arcs, importer, { qty = 0, minT = 0 } = {}) {
+        const rows = aggregate((arcs || []).filter((a) => a.targetName === importer), 'source')
+            .filter((r) => r.unit && r.t >= minT)
+            .sort((a, b) => a.unit - b.unit || b.t - a.t);
+        return rows.map((r, i) => ({ ...r, rank: i + 1, estimate: qty > 0 ? qty * r.unit : null }));
+    }
+
+    /** Markets for `exporter`, best realised unit value first. */
+    function rankMarkets(arcs, exporter, { qty = 0, minT = 0 } = {}) {
+        const rows = aggregate((arcs || []).filter((a) => a.sourceName === exporter), 'target')
+            .filter((r) => r.unit && r.t >= minT)
+            .sort((a, b) => b.unit - a.unit || b.t - a.t);
+        return rows.map((r, i) => ({ ...r, rank: i + 1, estimate: qty > 0 ? qty * r.unit : null }));
+    }
+
+    /** The catalogue case's current deposit (latest final with an effective
+     *  date) and anything newer that is only preliminary. */
+    function caseStatus(caseRow) {
+        const segs = caseRow?.segments || [];
+        const finals = segs.filter((s) => s.stage === 'final' && s.cash_deposit_effective)
+            .sort((a, b) => String(b.cash_deposit_effective).localeCompare(String(a.cash_deposit_effective)));
+        const current = finals[0] || null;
+        const pending = segs.filter((s) => s.stage === 'preliminary'
+            && (!current || String(s.por_end) > String(current.por_end)));
+        return { current, pending };
+    }
+
+    const isRemedy = (item) => REMEDY_RE.test(`${item?.title?.original || ''} ${item?.title?.ko || ''}`);
+
+    // ---- data -----------------------------------------------------------
+
+    let catalogPending;
+    const loadCatalog = () => (catalogPending ||= import(CATALOG_URL)
+        .then((m) => m.AD_CATALOG || null)
+        .catch(() => { catalogPending = null; return null; }));
+
+    const reportCache = new Map();
+    function loadReports(key) {
+        if (!reportCache.has(key)) {
+            reportCache.set(key, fetch(`/api/commodity-reports?commodity=${encodeURIComponent(key)}&limit=60`)
+                .then((r) => (r.ok ? r.json() : null))
+                .then((doc) => (Array.isArray(doc?.items) ? doc.items : []))
+                .catch(() => { reportCache.delete(key); return []; }));
+        }
+        return reportCache.get(key);
+    }
+
+    // ---- styles -----------------------------------------------------------
+
+    if (typeof document !== 'undefined' && !document.querySelector('style[data-steel-style]')) {
+        const css = document.createElement('style');
+        css.dataset.steelStyle = '1';
+        css.textContent = `
+            [data-steel-desk] { display: grid; gap: 10px; margin: 10px 0; overflow-wrap: anywhere; }
+            [data-steel-desk] .st-card { border: 1px solid #334155; border-radius: 8px; background: #111827; padding: 10px; color: #e2e8f0; font-size: 12px; }
+            [data-steel-desk] .st-card > summary { cursor: pointer; color: #bae6fd; font-weight: 700; font-size: 13px; }
+            [data-steel-desk] .st-head { color: #bae6fd; font-weight: 700; font-size: 13px; margin: 0 0 6px; }
+            [data-steel-desk] .st-note { color: #94a3b8; font-size: 11px; line-height: 1.45; margin: 4px 0; }
+            [data-steel-desk] .st-line { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-top: 1px solid rgba(255,255,255,.06); }
+            [data-steel-desk] .st-line b { color: #f8fafc; }
+            [data-steel-desk] .st-big { font-size: 18px; font-weight: 700; color: #f8fafc; }
+            [data-steel-desk] form { display: grid; gap: 6px; margin-top: 6px; }
+            [data-steel-desk] .st-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+            [data-steel-desk] label { display: grid; gap: 2px; color: #cbd5e1; font-size: 11px; }
+            [data-steel-desk] input, [data-steel-desk] select { width: 100%; box-sizing: border-box; background: #0b1220; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px; padding: 5px 6px; font-size: 12px; }
+            [data-steel-desk] .st-modes { display: flex; gap: 10px; flex-wrap: wrap; border: 0; padding: 0; margin: 0; }
+            [data-steel-desk] .st-modes label { display: inline-flex; gap: 4px; align-items: center; font-size: 12px; }
+            [data-steel-desk] .st-modes input { width: auto; }
+            [data-steel-desk] button[type=submit] { background: #0369a1; color: #fff; border: 0; border-radius: 6px; padding: 7px; font-weight: 700; cursor: pointer; }
+            [data-steel-desk] table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 11.5px; }
+            [data-steel-desk] th, [data-steel-desk] td { padding: 4px 3px; text-align: right; border-top: 1px solid rgba(255,255,255,.06); }
+            [data-steel-desk] th:nth-child(2), [data-steel-desk] td:nth-child(2) { text-align: left; }
+            [data-steel-desk] th { color: #94a3b8; font-weight: 600; }
+            [data-steel-desk] tr.st-best td { color: #86efac; font-weight: 700; }
+            [data-steel-desk] .st-flag { display: inline-block; margin-left: 4px; padding: 0 4px; border-radius: 4px; background: #7c2d12; color: #fed7aa; font-size: 10px; font-weight: 700; }
+            [data-steel-desk] .st-case { border-top: 1px solid rgba(255,255,255,.08); padding-top: 6px; margin-top: 6px; }
+            [data-steel-desk] a { color: #7dd3fc; }
+            [data-steel-desk] ul.st-reports { list-style: none; margin: 0; padding: 0; }
+            [data-steel-desk] .st-tablewrap { overflow-x: auto; }`;
+        document.head.appendChild(css);
+    }
+
+    // ---- cards ------------------------------------------------------------
+
+    function unitCard(key, arcs, focus) {
+        const world = worldUnit(arcs);
+        if (!world) {
+            return `<div class="st-card"><p class="st-head">통관 단가 (USD/t)</p>
+                <p class="st-note">이 품목의 노선에 순중량 신고가 없어 단가를 계산하지 않았습니다.</p></div>`;
+        }
+        const side = focus ? null : 'source';
+        let rows;
+        let title;
+        if (focus) {
+            const out = aggregate(arcs.filter((a) => a.sourceName === focus), 'target').filter((r) => r.unit);
+            const inn = aggregate(arcs.filter((a) => a.targetName === focus), 'source').filter((r) => r.unit);
+            const line = (r) => `<div class="st-line"><span>${esc(ko(r.name))} <span class="st-note">${tonnes(r.t)}</span></span><span><b>$${num(r.unit)}</b>/t</span></div>`;
+            const top = (list) => list.sort((a, b) => b.t - a.t).slice(0, 5).map(line).join('');
+            return `<div class="st-card"><p class="st-head">${esc(ko(focus))} 통관 단가 (USD/t)</p>
+                ${out.length ? `<p class="st-note">수출 상대국별 · 물량 상위 5</p>${top(out)}` : ''}
+                ${inn.length ? `<p class="st-note">수입 공급국별 · 물량 상위 5</p>${top(inn)}` : ''}
+                ${out.length || inn.length ? '' : '<p class="st-note">이 나라 노선에는 순중량 신고가 없습니다.</p>'}
+                <p class="st-note">세계 평균 $${num(world.unit)}/t · 신고 금액 ÷ 순중량 · 수출국 신고(FOB)와 수입국 신고(CIF)가 섞이고 강종·규격 차이를 반영하지 않습니다.</p></div>`;
+        }
+        rows = aggregate(arcs, side).filter((r) => r.unit).sort((a, b) => b.t - a.t).slice(0, 8);
+        title = '주요 수출국 통관 단가 (USD/t)';
+        return `<div class="st-card"><p class="st-head">${title}</p>
+            <div class="st-line"><span>세계 평균 <span class="st-note">${tonnes(world.t)} · ${usdM(world.usd)}</span></span><span class="st-big">$${num(world.unit)}<span class="st-note">/t</span></span></div>
+            ${rows.map((r) => `<div class="st-line"><span>${esc(ko(r.name))} <span class="st-note">${tonnes(r.t)}</span></span><span><b>$${num(r.unit)}</b>/t <span class="st-note">${r.unit >= world.unit ? '+' : ''}${num((r.unit / world.unit - 1) * 100, 0)}%</span></span></div>`).join('')}
+            <p class="st-note">신고 금액 ÷ 순중량, 같은 연도 노선만. 수출국 신고(FOB)와 수입국 신고(CIF)가 섞이고 강종·규격·두께 차이를 반영하지 않아 오퍼 가격이 아닙니다. 국가 간 수준 비교와 추세 확인용입니다.</p></div>`;
+    }
+
+    function searchCard(key, arcs) {
+        const names = [...new Set(arcs.flatMap((a) => [a.sourceName, a.targetName]))]
+            .sort((a, b) => ko(a).localeCompare(ko(b), 'ko'));
+        const dflt = names.includes('South Korea') ? 'South Korea' : names[0];
+        const opts = names.map((n) => `<option value="${esc(n)}"${n === dflt ? ' selected' : ''}>${esc(ko(n))}</option>`).join('');
+        return `<details class="st-card" open data-steel-search>
+            <summary>조달·판로 빠른 검색</summary>
+            <form>
+                <fieldset class="st-modes">
+                    <label><input type="radio" name="st-mode" value="buy" checked> 구매처 찾기 (이 나라로 들여오기)</label>
+                    <label><input type="radio" name="st-mode" value="sell"> 판로 찾기 (이 나라에서 내보내기)</label>
+                </fieldset>
+                <div class="st-row">
+                    <label>기준국 <select name="country">${opts}</select></label>
+                    <label>물량 (t) <input name="qty" type="number" min="0" step="100" value="10000"></label>
+                </div>
+                <div class="st-row">
+                    <label>최소 거래 실적 (t) <input name="min" type="number" min="0" step="100" value="1000"></label>
+                    <label>표시 개수 <select name="top"><option>5</option><option selected>10</option><option>20</option></select></label>
+                </div>
+                <button type="submit">검색</button>
+            </form>
+            <div data-steel-result></div>
+            <p class="st-note">삼국간 거래는 기준국을 도착국(구매처 찾기)이나 출발국(판로 찾기)으로 바꾸면 됩니다. 단가는 해당 노선의 통관 단가이고 운임·관세·품질 차이는 넣지 않았습니다.</p>
+        </details>`;
+    }
+
+    function resultHtml(key, arcs, form) {
+        const mode = form.querySelector('input[name=st-mode]:checked')?.value || 'buy';
+        const f = form.elements;
+        const country = f.namedItem('country').value;
+        const qty = Math.max(0, Number(f.namedItem('qty').value) || 0);
+        const minT = Math.max(0, Number(f.namedItem('min').value) || 0);
+        const top = Number(f.namedItem('top').value) || 10;
+        const rows = (mode === 'buy' ? rankSuppliers : rankMarkets)(arcs, country, { qty, minT }).slice(0, top);
+        if (!rows.length) {
+            return `<p class="st-note">${esc(ko(country))}${mode === 'buy' ? '로 들어온' : '에서 나간'} 노선 중 최소 실적 ${num(minT)} t 이상이고 순중량이 신고된 것이 없습니다. 최소 실적을 낮춰 보세요.</p>`;
+        }
+        const flagged = (name) => {
+            const exporter = mode === 'buy' ? name : country;
+            const importer = mode === 'buy' ? country : name;
+            return (AD_CASES[key] || []).length && exporter === AD_EXPORTER && importer === AD_IMPORTER
+                ? '<span class="st-flag" title="미국 반덤핑 명령 대상 품목 · 아래 통상규제 카드 참고">AD</span>' : '';
+        };
+        const best = mode === 'buy' ? '최저 단가' : '최고 단가';
+        return `<p class="st-note">${esc(ko(country))} ${mode === 'buy' ? '구매처' : '판로'} · ${best} 순 · 초록 = 1위</p>
+            <div class="st-tablewrap"><table>
+                <thead><tr><th>#</th><th>${mode === 'buy' ? '공급국' : '도착국'}</th><th>실적</th><th>단가</th><th>${qty ? `${num(qty)} t 환산` : '금액'}</th></tr></thead>
+                <tbody>${rows.map((r) => `<tr class="${r.rank === 1 ? 'st-best' : ''}">
+                    <td>${r.rank}</td><td>${esc(ko(r.name))}${flagged(r.name)}</td><td>${tonnes(r.t)}</td>
+                    <td>$${num(r.unit)}</td><td>${r.estimate != null ? usdM(r.estimate) : usdM(r.usd)}</td></tr>`).join('')}</tbody>
+            </table></div>`;
+    }
+
+    function wireSearch(slot, key, arcs) {
+        const form = slot.querySelector('[data-steel-search] form');
+        const out = slot.querySelector('[data-steel-result]');
+        if (!form || !out) return;
+        const run = () => { out.innerHTML = resultHtml(key, arcs, form); };
+        form.addEventListener('submit', (e) => { e.preventDefault(); run(); });
+        form.addEventListener('change', run);
+        run();
+    }
+
+    async function remedyCard(key) {
+        const ids = AD_CASES[key] || [];
+        const [catalog, items, hub] = await Promise.all([
+            ids.length ? loadCatalog() : Promise.resolve(null),
+            loadReports(key),
+            key === 'steel' ? Promise.resolve([]) : loadReports('steel'),
+        ]);
+        const cases = (catalog?.cases || []).filter((c) => ids.includes(c.case_id));
+        const caseHtml = cases.map((c) => {
+            const { current, pending } = caseStatus(c);
+            const names = Object.fromEntries((c.companies || []).map((co) => [co.id, co.name]));
+            const doc = (id) => catalog.documents?.[id];
+            const rates = (seg, n = 4) => (seg?.rates || []).slice(0, n)
+                .map((r) => `${esc(names[r.company_id] || r.company_id)} ${esc(r.deposit_rate_pct ?? r.margin_pct)}%`).join(' · ');
+            const link = (seg) => (doc(seg.document_id)?.url ? ` <a href="${esc(doc(seg.document_id).url)}" target="_blank" rel="noopener noreferrer">공고</a>` : '');
+            return `<div class="st-case">
+                <div><b>미국 반덤핑 ${esc(c.case_id)}</b> · ${esc(c.product)} · 한국산 · 명령 ${esc(c.order_date)}</div>
+                ${current ? `<div class="st-note">현재 예치 (${esc(current.cash_deposit_effective)} 발효, 조사기간 ${esc(current.por_start)}~${esc(current.por_end)}): ${rates(current)}${(current.rates || []).length > 4 ? ` 외 ${current.rates.length - 4}곳` : ''}${link(current)}</div>` : ''}
+                ${pending.map((p) => `<div class="st-note">예비결과 (예치 미적용, 조사기간 ${esc(p.por_start)}~${esc(p.por_end)}): ${rates(p)}${link(p)}</div>`).join('')}
+            </div>`;
+        }).join('');
+        const seen = new Set();
+        const news = [...items, ...hub].filter((it) => isRemedy(it) && !seen.has(it.url || it.id) && seen.add(it.url || it.id))
+            .sort((a, b) => String(b.published_at || '').localeCompare(String(a.published_at || '')))
+            .slice(0, 6);
+        const row = typeof reportRowHtml === 'function' ? reportRowHtml
+            : (it) => `<li><a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">${esc(it.title?.ko || it.title?.original)}</a></li>`;
+        return `<div class="st-card"><p class="st-head">통상규제 (반덤핑·세이프가드·232조·CBAM)</p>
+            ${caseHtml || (ids.length ? '<p class="st-note">반덤핑 카탈로그를 불러오지 못했습니다.</p>' : '<p class="st-note">이 품목은 확인된 공식 공고 카탈로그(미국 반덤핑)에 아직 사건이 없습니다.</p>')}
+            ${cases.length ? `<p class="st-note">${esc(catalog.coverage_note || '')} <a href="${SIMULATOR_URL}">관세 시뮬레이터 › 반덤핑</a>에서 회사별로 계산할 수 있습니다. 232조·상계관세는 포함하지 않은 세율입니다.</p>` : ''}
+            <p class="st-head" style="margin-top:8px">통상규제 소식</p>
+            ${news.length ? `<ul class="st-reports">${news.map(row).join('')}</ul>` : '<p class="st-note">최근 수집된 통상규제 소식이 없습니다.</p>'}
+            <p class="st-note">기관 보고서·뉴스 수집기가 이 품목과 철강 종합에 붙인 항목 중 반덤핑·세이프가드·관세·쿼터·CBAM을 언급한 제목만 모았습니다.</p></div>`;
+    }
+
+    async function reportsCard(key) {
+        const [items, hub] = await Promise.all([loadReports(key), key === 'steel' ? Promise.resolve([]) : loadReports('steel')]);
+        const seen = new Set();
+        const all = [...items, ...hub].filter((it) => !isRemedy(it) && !seen.has(it.url || it.id) && seen.add(it.url || it.id));
+        const official = all.filter((it) => it.publisher_type !== 'news')
+            .sort((a, b) => (b.importance || 0) - (a.importance || 0)).slice(0, 5);
+        const news = all.filter((it) => it.publisher_type === 'news')
+            .sort((a, b) => String(b.published_at || '').localeCompare(String(a.published_at || ''))).slice(0, 5);
+        const row = typeof reportRowHtml === 'function' ? reportRowHtml
+            : (it) => `<li><a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">${esc(it.title?.ko || it.title?.original)}</a></li>`;
+        if (!official.length && !news.length) {
+            return `<div class="st-card"><p class="st-head">철강 수요·시황 보고서</p><p class="st-note">아직 수집된 보고서가 없습니다. 보고서 수집기는 4시간마다 갱신됩니다.</p></div>`;
+        }
+        return `<div class="st-card"><p class="st-head">철강 수요·시황 보고서</p>
+            ${official.length ? `<p class="st-note">기관 보고서 (중요도 순)</p><ul class="st-reports">${official.map(row).join('')}</ul>` : ''}
+            ${news.length ? `<p class="st-note">시황 뉴스 (최신순)</p><ul class="st-reports">${news.map(row).join('')}</ul>` : ''}
+            <p class="st-note">세계철강협회 조강 생산·단기 수요 전망과 철강 수요·생산 뉴스. 국가를 누르면 오른쪽 기관 보고서 패널에 그 나라 보고서가 뜹니다.</p></div>`;
+    }
+
+    // ---- mount ------------------------------------------------------------
+
+    let generation = 0;
+    async function render(countryName = null) {
+        const token = ++generation;
+        const key = typeof currentCommodity !== 'undefined' ? currentCommodity : null;
+        const host = typeof document !== 'undefined' ? document.getElementById('news-content') : null;
+        if (!host) return;
+        host.querySelectorAll('[data-steel-desk]').forEach((el) => el.remove());
+        if (!isSteel(key)) return;
+        const arcs = window.TradeData?.[key]?.arcs || [];
+        const priced = hasUnitValue(key) && arcs.length;
+
+        // Two slots: the unit value sits right under the futures card (it is
+        // the price the futures card does not have); the tools go after the
+        // exporter/importer ranking, which stays where every map screen has it.
+        if (priced) {
+            const price = document.createElement('div');
+            price.dataset.steelDesk = 'price';
+            price.innerHTML = unitCard(key, arcs, countryName);
+            const anchor = countryName ? null : host.querySelector('#futures-slot');
+            if (anchor) anchor.after(price); else host.appendChild(price);
+        }
+        // World view only: on a country the right-hand reports panel already
+        // carries that country's reports, and the remedy card is per product.
+        if (countryName) return;
+        const slot = document.createElement('div');
+        slot.dataset.steelDesk = 'tools';
+        slot.innerHTML = (priced ? searchCard(key, arcs) : '')
+            + '<div data-steel-async><p class="st-note">통상규제·보고서를 불러오는 중…</p></div>';
+        host.appendChild(slot);
+        if (priced) wireSearch(slot, key, arcs);
+
+        const parts = await Promise.all([remedyCard(key), reportsCard(key)]).catch(() => []);
+        if (token !== generation || !slot.isConnected || currentCommodity !== key) return;
+        const box = slot.querySelector('[data-steel-async]');
+        if (box) box.outerHTML = parts.join('') || '<p class="st-note">통상규제·보고서를 불러오지 못했습니다.</p>';
+        slot.querySelectorAll('.rpt-more').forEach((btn) => btn.addEventListener('click', () => {
+            const p = btn.previousElementSibling;
+            const open = btn.getAttribute('aria-expanded') === 'true';
+            p?.classList.toggle('is-clamped', open);
+            btn.setAttribute('aria-expanded', String(!open));
+            btn.textContent = open ? '요약 더보기' : '접기';
+        }));
+    }
+
+    window.SteelDesk = {
+        render,
+        isSteel,
+        _internal: { KEYS, routeTonnes, aggregate, worldUnit, rankSuppliers, rankMarkets, caseStatus, isRemedy, AD_CASES },
+    };
+})();
