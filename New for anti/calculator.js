@@ -986,10 +986,30 @@ const kfaIndustryCard = (k, d, pecr) => {
         const unit = String(v.unit || '').split(/[,，]/)[0].replace(/^.*-/, '').trim();
         const n = (x) => `${Math.round(x).toLocaleString('ko-KR')}${unit ? ` ${unit}` : ''}`;
         return { title: lab || '물량 (판매·생산)', value: n(v.series[y]),
-            sub: `${y}년${yoy !== null ? ` · 전년 대비 ${kfaSigned(yoy)}` : ''} · ${v.basis === '판매량' ? '판매량' : '생산실적'}: ${v.name}`,
+            sub: `${y}년${yoy !== null ? ` · 전년 대비 ${kfaSigned(yoy)}` : ''} · ${v.basis === '생산능력' ? '생산능력 (생산실적은 공시하지 않음)' : `${v.basis}${v.name && v.name !== v.basis ? `: ${v.name}` : ''}`}`,
             parts: [kfaYearsLine(v.series, (x) => Math.round(x).toLocaleString('ko-KR')),
                 ...(v.items || []).slice(0, 4).map((x) => { const xs = Object.keys(x.series).sort(); return `${finEsc(x.name)} ${Math.round(x.series[xs[xs.length - 1]]).toLocaleString('ko-KR')}`; })].join(' · '),
             plain: '사업보고서의 판매량(있으면) 또는 생산실적 표. 매출이 값(가격) 때문에 늘었는지 양(물량) 때문에 늘었는지 가르는 숫자.' };
+    }
+    if (k === 'sales_mix') {
+        const m = d.sales_mix;
+        if (m?.items?.length) {
+            const top = m.items[0];
+            return { title: lab || '주력 품목 매출', value: `${finEsc(top.name)} ${kfaPct(top.share)}`,
+                sub: `${m.year}년 매출실적 표 ${coNum(m.total)}${Number.isFinite(top.yoy) ? ` · 주력 품목 전년 대비 ${kfaSigned(top.yoy)}` : m.partial_year ? ' · 누적 기간이라 증가율 생략' : ''}`,
+                parts: m.items.slice(1, 6).filter((x) => x.share >= 0.005).map((x) => `${finEsc(x.name)} ${kfaPct(x.share)}${Number.isFinite(x.yoy) ? ` (${kfaSigned(x.yoy)})` : ''}`).join(' · '),
+                plain: '사업보고서 매출실적 표의 품목별 매출. 무엇으로 벌고 무엇이 자라는지 (수출·내수로 쪼갠 줄은 품목으로 다시 묶음).' };
+        }
+        // 매출실적 표에 품목이 없으면(현대모비스: 국내·해외만) 연결 주석의 영업부문으로
+        const seg = (pecr?.segments?.breakdowns || []).find((b) => b.kind === 'segment');
+        const rows = (seg?.rows || []).filter((r) => Number.isFinite(r.share) && r.share > 0.001);
+        if (rows.length < 2) return null;
+        rows.sort((a, b) => b.share - a.share);
+        const one = (r) => `${finEsc(r.label)} ${kfaPct(r.share)}${Number.isFinite(r.margin) ? ` · 이익률 ${kfaPct(r.margin)}` : ''}${Number.isFinite(r.revenue_yoy) ? ` (매출 ${kfaSigned(r.revenue_yoy)})` : ''}`;
+        return { title: lab || '사업부문 매출', value: `${finEsc(rows[0].label)} ${kfaPct(rows[0].share)}`,
+            sub: Number.isFinite(rows[0].margin) ? `이익률 ${kfaPct(rows[0].margin)}` : '연결 주석의 영업부문',
+            parts: rows.slice(1, 5).map(one).join(' · '),
+            plain: '연결 주석의 영업부문별 매출과 영업이익률. 매출이 작아도 이익률이 높은 부문(예: A/S 부품)이 이익을 끌고 가는지 본다.' };
     }
     if (k === 'export_share' && d.export_share?.share) {
         const x = d.export_share;
@@ -1052,7 +1072,13 @@ const kfaIndustryCard = (k, d, pecr) => {
         const gap = spread ? p.gap_pp : null;
         return { title: lab || '제품·원재료 가격', value: `제품 ${kfaSigned(p.products_yoy)} · 원재료 ${kfaSigned(p.materials_yoy)}`,
             sub: Number.isFinite(gap) ? `가격 차 ${gap >= 0.05 ? '+' : gap <= -0.05 ? '−' : ''}${Math.abs(gap).toFixed(1)}%p — ${gap > 0 ? '제품값이 원재료값보다 덜 떨어지거나 더 올라 마진에 유리' : gap < 0 ? '원재료값이 제품값보다 덜 떨어지거나 더 올라 마진에 불리' : '같은 방향'}` : '',
-            parts: [...(p.products || []).slice(0, 4).map(item), ...(p.materials || []).slice(0, 3).map((x) => `원재료 ${item(x)}`)].join(' · '),
+            // 사업부문이 여럿인 표(한국전력)는 대표값이 첫 부문이다: 그 사실과 나머지 부문을 따로 적는다
+            parts: [p.products_basis ? `대표값 = ${finEsc(p.products_basis)}${p.materials_basis ? ` vs ${finEsc(p.materials_basis)}` : ''}` : '',
+                ...['products', 'materials'].flatMap((side) => (p.by_group?.[side] || [])
+                    .filter((g) => g.group !== p[`${side}_basis`] && Number.isFinite(g.yoy))
+                    .map((g) => `${side === 'materials' ? '원재료 ' : ''}${finEsc(g.group.replace(/\s+/g, ' '))} ${kfaSigned(g.yoy)}`)),
+                ...(p.products_basis ? [] : [...(p.products || []).slice(0, 4).map(item), ...(p.materials || []).slice(0, 3).map((x) => `원재료 ${item(x)}`)])]
+                .filter(Boolean).join(' · '),
             plain: '사업보고서의 제품·원재료 가격변동추이 표. 품목마다 단위가 달라 가격을 빼지 않고 전년 대비 변화율의 중앙값을 비교했다.' };
     }
     const cur = d.backlog?.currency || 'KRW';

@@ -206,3 +206,57 @@ def test_backlog_defense_opening_closing_only():  # KAI: 보안상 기초·기�
         ]) + "<TITLE>5. 위험관리</TITLE>"
     b = order_backlog(doc)
     assert b["value"] == 273437e8 and b["note"]
+
+
+# ---- v5: 주력 품목 매출·가로형 생산표·부문별 가격 대표값
+def test_sales_mix_regroups_channels_and_skips_trailing_total():  # 기아 모양: 품목 내수/수출/합계, 끝에 전체 합계 내수/수출
+    from dart_kfa.industry_kpi import sales_mix
+    doc = HEAD + "<TITLE>4. 매출 및 수주상황</TITLE><P>(2) 별도 기준 매출현황 (단위 : 백만원)</P>" + T([
+        ["매출 유형", "품목", "2025년", "2024년", "2023년"],
+        ["제품", "승용", "내수", "100", "90", "80"], ["수출", "300", "210", "200"], ["합계", "400", "300", "280"],
+        ["RV", "내수", "200", "200", "200"], ["수출", "400", "300", "300"], ["합계", "600", "500", "500"],
+        ["합계", "내수", "300", "290", "280"], ["수출", "700", "510", "500"],
+    ]) + "<TITLE>5. 위험관리</TITLE>"
+    m = sales_mix(doc)
+    assert [x["name"] for x in m["items"]] == ["RV", "승용"] and m["total"] == 1000e6
+    assert m["items"][0]["share"] == 0.6 and m["items"][1]["yoy"] == round(400 / 300 - 1, 4)
+
+
+def test_sales_mix_drops_share_columns_and_type_only_rows():  # 삼성바이오로직스 모양
+    from dart_kfa.industry_kpi import sales_mix
+    doc = HEAD + "<TITLE>4. 매출 및 수주상황</TITLE><P>가. 매출 실적 (1) 유형별 매출실적</P><TABLE><TR><TD>(단위 : 억원)</TD></TR></TABLE>" + T([
+        ["사업부문", "매출유형", "품목", "2025년도", "2024년도", "2023년도"],
+        ["금액", "비중", "금액", "비중", "금액", "비중"],
+        ["CDMO", "제품 등", "항체의약품", "43,583", "95.6%", "33,804", "96.7%", "26,554", "90.4%"],
+        ["서비스", "기타", "1,987", "4.4%", "1,167", "3.3%", "2,834", "9.6%"],
+        ["합 계", "45,570", "100.0%", "34,971", "100.0%", "29,388", "100.0%"],
+    ]) + "<TITLE>5. 위험관리</TITLE>"
+    m = sales_mix(doc)
+    assert m["items"][0]["name"] == "항체의약품" and m["items"][0]["share"] == round(43583 / 45570, 4)
+    assert m["items"][0]["yoy"] == round(43583 / 33804 - 1, 4) and m["total"] == 45570e8
+
+
+def test_transposed_production_table():  # 생산능력/생산실적/가동률이 줄
+    from dart_kfa.industry_kpi import volume
+    doc = HEAD + "<TITLE>3. 원재료 및 생산설비</TITLE><P>가동률을 산출합니다. (단위 : 배치)</P>" + T([
+        ["구 분", "2025년도(제15기)", "2024년도(제14기)", "2023년도(제13기)"],
+        ["생산능력", "1,034", "833", "733"], ["생산실적", "733", "626", "523"], ["가동률", "70.9%", "75.2%", "71.4%"],
+    ]) + "<TITLE>4. 매출 및 수주상황</TITLE>"
+    v = volume(doc)
+    assert v["series"] == {"2025": 733.0, "2024": 626.0, "2023": 523.0} and v["unit"] == "배치"
+    u = utilization(doc)
+    assert abs(u["headline"] - 0.709) < 1e-9
+
+
+def test_price_headline_uses_first_segment():  # 한국전력: 소매 판매단가 vs 자회사 도매가
+    from dart_kfa.industry_kpi import price_trends
+    doc = HEAD + "<TITLE>2. 주요 제품 및 서비스</TITLE><P>다. 주요 제품 등의 가격변동추이 (단위 : 원/kWh)</P>" + T([
+        ["매출구분", "품 목", "회사", "제65기(2025)", "제64기(2024)", "제63기(2023)"],
+        ["전기판매매출", "주 택 용", "한국전력공사", "110", "100", "90"],
+        ["산 업 용", "120", "100", "90"],
+        ["원자력발전 매출", "원자력", "한국수력원자력(주)", "50", "100", "90"],
+        ["화력발전매출", "화 력", "남동발전", "60", "100", "90"],
+    ]) + "<TITLE>3. 원재료 및 생산설비</TITLE>"
+    p = price_trends(doc)
+    assert p["products_basis"] == "전기판매매출" and abs(p["products_yoy"] - 0.15) < 1e-9
+    assert {g["group"] for g in p["by_group"]["products"]} == {"전기판매매출", "원자력발전 매출", "화력발전매출"}
