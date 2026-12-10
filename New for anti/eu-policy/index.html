@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EU 품목별 규제 · ChokeMonitor</title>
+  <link rel="stylesheet" href="/site-nav.css?v=1">
+  <link rel="stylesheet" href="/eu-policy/eu.css?v=1">
+  <script src="/auth-config.js?v=1"></script>
+  <script defer src="/site-nav.js?v=2"></script>
+  <script defer src="/eu-policy/products.js?v=1"></script>
+  <script defer src="/eu-policy/regulations.js?v=1"></script>
+  <script defer src="/eu-policy/eu.js?v=1"></script>
+</head>
+<body>
+  <header data-site-nav class="site-nav-fallback"><a href="/">ChokeMonitor</a></header>
+  <main>
+    <header class="page-head">
+      <p class="crumb">정책 › 유럽연합 · beta</p>
+      <h1>EU 품목별 규제</h1>
+      <p class="intro">규제나 상품을 골라 EU 적용 여부, 예상 부담액과 준비 서류를 확인합니다.</p>
+      <p class="asof">검토 기준 <time datetime="2026-12-01">2026.12.01</time> · 2026년 EU 통관·시장 출시 기준</p>
+    </header>
+    <noscript><p>품목 선택과 기준 확인 기능을 사용하려면 JavaScript를 켜세요.</p></noscript>
+    <section class="regulation-picker" aria-labelledby="browse-title">
+      <h2 id="browse-title">규제로 찾기</h2>
+      <div id="regulation-options" role="group" aria-label="규제 선택">
+        <button type="button" data-rule="" aria-pressed="true">전체</button>
+        <button type="button" data-rule="cbam" aria-pressed="false">CBAM</button>
+        <button type="button" data-rule="reach" aria-pressed="false">REACH</button>
+        <button type="button" data-rule="clp" aria-pressed="false">CLP</button>
+        <button type="button" data-rule="cpr" aria-pressed="false">건설제품</button>
+        <button type="button" data-rule="sanctions" aria-pressed="false">대러 석탄 제재</button>
+        <button type="button" data-rule="sap" aria-pressed="false">SAP 반덤핑</button>
+        <button type="button" data-rule="ppwr" aria-pressed="false">포장재</button>
+        <button type="button" data-rule="pellets" aria-pressed="false">펠릿 유실</button>
+        <button type="button" data-rule="customs" aria-pressed="false">EU 통관</button>
+        <button type="button" data-rule="silica" aria-pressed="false">실리카 분진</button>
+        <button type="button" data-rule="ets" aria-pressed="false">해운 EU ETS</button>
+        <button type="button" data-rule="mrv" aria-pressed="false">해운 MRV</button>
+        <button type="button" data-rule="fueleu" aria-pressed="false">FuelEU Maritime</button>
+      </div>
+      <div id="related-products" role="group" aria-label="관련 상품·서비스" hidden></div>
+    </section>
+    <section class="case-library" aria-labelledby="case-title">
+      <div>
+        <h2 id="case-title">거래 예시로 검토하기</h2>
+        <p id="case-help">가상의 거래와 입력값을 불러옵니다.</p>
+      </div>
+      <div>
+        <label class="sr-only" for="case-select">거래 예시</label>
+        <select id="case-select" aria-describedby="case-help">
+          <option value="">거래 예시 선택</option>
+          <option value="coal">유연탄을 EU에 직접 수입</option>
+          <option value="kiln">석유코크스를 소성로에 사용하고 시멘트 수출</option>
+          <option value="cement">포틀랜드 시멘트 수출 · 배출량 비교</option>
+          <option value="concrete">레미콘 완제품 거래 · Cr(VI) 시험값 확인</option>
+          <option value="pce">콘크리트용 고성능 감수제 거래</option>
+          <option value="sap">한국산 SAP 수출 · 상업송장에 따른 관세 비교</option>
+          <option value="shipping">벌크선 EU 기항 · 해운 EU ETS 비용</option>
+        </select>
+      </div>
+    </section>
+    <h2 class="product-title">상품·서비스로 찾기</h2>
+    <nav class="modes" aria-label="품목군">
+      <a href="#fuel">석탄·연료</a>
+      <a href="#cement">클링커·시멘트</a>
+      <a href="#concrete">레미콘·모르타르</a>
+      <a href="#chemicals">가소제·SAP</a>
+      <a href="#minerals">모래·골재</a>
+      <a href="#shipping">해운</a>
+      <a href="#metals">비철금속</a>
+    </nav>
+    <section class="workspace" aria-label="품목별 규제 검토">
+      <div class="picker">
+        <label for="product-select">품목 선택</label>
+        <select id="product-select"></select>
+        <div id="fuel-route" hidden>
+          <label for="route-select">거래 형태</label>
+          <select id="route-select">
+            <option value="import">연료 자체를 EU에 수입</option>
+            <option value="kiln">국내 소성로 연료로 사용 후 시멘트 EU 수출</option>
+          </select>
+        </div>
+        <p id="group-context"></p>
+        <div id="coal-origin-field" class="transaction-field" hidden>
+          <label for="coal-origin">석탄 원산지·선적 경로</label>
+          <select id="coal-origin">
+            <option value="">정보 미확정</option>
+            <option value="russia">러시아 원산</option>
+            <option value="transit">비러시아 원산 · 러시아 선적 또는 경유</option>
+            <option value="other">비러시아 원산 · 러시아 선적·경유 없음</option>
+          </select>
+        </div>
+        <div id="packaging-field" class="transaction-field">
+          <label for="packaging">EU에 공급하는 제품의 포장</label>
+          <select id="packaging">
+            <option value="">정보 미확정</option>
+            <option value="packed">판매·운송 포장 있음</option>
+            <option value="bulk">벌크 · 판매·운송 포장 없음</option>
+          </select>
+        </div>
+        <div id="shipping-fields" class="transaction-field" hidden>
+          <label for="ship-route">항로</label>
+          <select id="ship-route">
+            <option value="extra">EU–비EU 항만</option>
+            <option value="intra">EU–EU 항만</option>
+            <option value="port">EU 항만 내 활동</option>
+            <option value="outside">EU 및 해당 규제 적용 항만에 기항 없음</option>
+          </select>
+          <label for="ship-gt">선박 총톤수 (GT)</label>
+          <input id="ship-gt" type="number" min="1" step="1" inputmode="numeric" placeholder="예: 10000">
+        </div>
+      </div>
+      <div id="results">
+        <article aria-labelledby="product-name">
+          <div class="meta"><b id="product-code"></b></div>
+          <h2 id="product-name"></h2>
+          <p id="case-note" role="status" hidden></p>
+          <section class="regulations" aria-labelledby="regulations-title">
+            <h3 id="regulations-title">규제별 적용 여부</h3>
+            <p class="regulations-scope">표시된 거래와 조항을 기준으로 판단합니다. ‘해당’은 규제 범위에 든다는 뜻입니다. 품목코드·용도·원산지·포장 등 사실관계가 남아 있으면 ‘조건 확인’으로 표시합니다.</p>
+            <dl id="regulation-list"></dl>
+          </section>
+          <section class="measure" id="mass-check" hidden>
+            <h3>2026년 CBAM 중량 면제 확인</h3>
+            <label for="mass">같은 수입자의 연간 대상 순중량 (t)</label>
+            <input id="mass" type="number" min="0" step="any" inputmode="decimal" placeholder="예: 50.5" aria-describedby="mass-help">
+            <p id="mass-help">대상 시멘트·철강·알루미늄·비료의 모든 적용 대상 원산지 물량을 합산합니다. 각 제품의 순중량을 기준으로 합니다.</p>
+            <output id="mass-result" for="mass" aria-live="polite"></output>
+          </section>
+          <details class="measure" id="cbam-estimate" hidden>
+            <summary>CBAM 인증서 부담 비교 · 2026년 한 선적분</summary>
+            <p>위에서 입력한 수입자 연간 합계가 50 t를 초과할 때만 적용합니다. 역외 탄소가격 공제 전 추정치입니다.</p>
+            <div class="form-row">
+              <label>이 선적의 순중량 (t)
+                <input id="shipment-mass" type="number" min="0" step="any" inputmode="decimal">
+              </label>
+              <label>EU 수입 분기 · 인증서당 가격
+                <select id="import-quarter">
+                  <option value="">분기 선택</option>
+                  <option value="q1">1분기 · €75.36</option>
+                  <option value="q2">2분기 · €75.28</option>
+                  <option value="q3">3분기 · €82.32</option>
+                  <option value="q4">4분기 · 2027년 1월 4일 발표 예정</option>
+                </select>
+              </label>
+            </div>
+            <div class="form-row">
+              <fieldset>
+                <legend>기준안</legend>
+                <label><span class="sr-only">기준안 </span>내재배출 강도 (tCO₂e/t)
+                  <input id="base-emissions" type="number" min="0" step="any" inputmode="decimal">
+                </label>
+                <label><span class="sr-only">기준안 </span>제품 톤당 무상할당 조정값 (tCO₂e/t)
+                  <input id="base-allocation" type="number" min="0" step="any" inputmode="decimal">
+                </label>
+              </fieldset>
+              <fieldset>
+                <legend>비교안 <small>선택 입력</small></legend>
+                <label><span class="sr-only">비교안 </span>내재배출 강도 (tCO₂e/t)
+                  <input id="comparison-emissions" type="number" min="0" step="any" inputmode="decimal">
+                </label>
+                <label><span class="sr-only">비교안 </span>제품 톤당 무상할당 조정값 (tCO₂e/t)
+                  <input id="comparison-allocation" type="number" min="0" step="any" inputmode="decimal">
+                </label>
+              </fieldset>
+            </div>
+            <p>두 값은 적용 규정에 따라 산정된 제품 톤당 수치를 입력하세요. 인증서 수량은 내재배출 강도에서 무상할당 조정값을 뺀 값에 순중량을 곱해 구하며, 최저값은 0입니다. 분기별 가격은 EU 집행위 공표값입니다.</p>
+            <div class="estimate-links">
+              <a href="https://eur-lex.europa.eu/eli/reg_impl/2025/2620/oj/eng" target="_blank" rel="noreferrer">무상할당 조정 규정 ↗</a>
+              <a href="https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism/price-cbam-certificates_en" target="_blank" rel="noreferrer">EU 집행위 분기별 가격 ↗</a>
+            </div>
+            <div id="cbam-estimate-result" role="status"></div>
+          </details>
+          <section class="measure" id="chromium-check" hidden>
+            <h3>REACH 수용성 6가 크롬 확인</h3>
+            <label for="chromium">수화 후 수용성 Cr(VI) 시험값 (mg/kg)</label>
+            <input id="chromium" type="number" min="0" step="any" inputmode="decimal" placeholder="예: 2.1" aria-describedby="chromium-help">
+            <p id="chromium-help">혼합물 전체 중량이 아닌 건조 시멘트 총중량 기준 시험값을 입력합니다. 환원제를 쓴 포장 제품은 포장일·보관조건·보관기간을 표시합니다. 피부 접촉 가능성이 없는 통제된 폐쇄·완전 자동화 공정의 예외는 별도 검토합니다.</p>
+            <output id="chromium-result" for="chromium" aria-live="polite"></output>
+          </section>
+          <section class="measure" id="sap-duty" hidden>
+            <h3>한국산 대상 SAP의 EU 반덤핑관세 예시</h3>
+            <label for="sap-producer">제조사와 송장 조건</label>
+            <select id="sap-producer">
+              <option value="">제조사와 송장 조건 선택</option>
+              <option value="c766">LG Chem Ltd. · 규정 제1조 제3항의 유효 송장 있음</option>
+              <option value="c999">기타 제조사 또는 LG Chem Ltd. 유효 송장 없음</option>
+            </select>
+            <label for="sap-price">EU 국경 인도가격 (관세 전, EUR)</label>
+            <input id="sap-price" type="number" min="0" step="any" inputmode="decimal" placeholder="예: 100000" aria-describedby="sap-help">
+            <p id="sap-help">한국산이며 규정 제1조의 제품 범위에 드는 물량만 입력합니다. 조회일의 TARIC에서 적용 세율을 확인하세요.</p>
+            <output id="sap-result" for="sap-producer sap-price" aria-live="polite"></output>
+          </section>
+          <section class="measure" id="ets-estimate" hidden>
+            <h3>해운 EU ETS 배출권 비용 · 2026년</h3>
+            <p id="ets-help">먼저 항로와 선박 GT를 확인합니다. 2026년에는 적용 범위 내 배출량의 100%를 이행합니다. 항해와 EU 항만 내 배출량은 각각 입력해 계산하세요.</p>
+            <div class="form-row">
+              <label for="ship-emissions">선택 항해·활동 배출량 (tCO₂e)
+                <input id="ship-emissions" type="number" min="0" step="any" inputmode="decimal" aria-describedby="ets-help">
+              </label>
+              <label for="allowance-price">배출권 매입 가정가 (EUR/EUA)
+                <input id="allowance-price" type="number" min="0" step="any" inputmode="decimal">
+              </label>
+            </div>
+            <output id="ets-result" for="ship-route ship-gt ship-emissions allowance-price" aria-live="polite"></output>
+          </section>
+          <section class="measure" id="customs-estimate" hidden>
+            <h3>일반 수입관세 예시 · 종가세</h3>
+            <p class="regulations-scope">신고일·원산지·전체 CN 코드로 TARIC에서 확인한 종가세율을 입력하세요. 정액·복합관세, 반덤핑관세, CBAM과 수입 VAT는 각 항목의 기준으로 확인합니다.</p>
+            <div class="form-row">
+              <label for="customs-value">과세가격 (EUR)
+                <input id="customs-value" type="number" min="0" step="any" inputmode="decimal">
+              </label>
+              <label for="customs-rate">확인한 종가세율 (%)
+                <input id="customs-rate" type="number" min="0" step="any" inputmode="decimal">
+              </label>
+            </div>
+            <output id="customs-result" for="customs-value customs-rate" aria-live="polite"></output>
+          </section>
+          <h3>거래 전 확보할 자료</h3>
+          <ul id="checklist"></ul>
+          <footer id="sources" aria-label="공식 근거"></footer>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
