@@ -109,6 +109,16 @@ def main():
     for cfg in ALL:
         target = override or current_season(cfg)
         r = predict_one(cfg, target, oni)
+        held = None
+        if override is None and r and "error" in r:
+            # After the rollover the new season has no observed weather yet.
+            # Hold the season just finished on screen, marked "previous
+            # season" (DATA_LAYOUT season_status), rather than dropping it.
+            prev = predict_one(cfg, target - 1, oni)
+            if prev and "error" not in prev:
+                log(f"{cfg.key}: {r['error']} -- holding season {target - 1}")
+                held = {"season": target, "reason": r["error"]}
+                r, target = prev, target - 1
         if r and str(r.get("error", "")).startswith("features unavailable"):
             # The target season has not been observed yet (the winter-spring
             # crop rolls over in November, before its weather exists). Keep
@@ -127,6 +137,12 @@ def main():
             "label": r["label"],
             "label_ko": r["label_ko"],
             "unit": r["unit"],
+            "season": target,
+            "season_status": "previous_season" if held else "in_season",
+            **({"status_note_ko": (
+                    f"직전 시즌({target}) 최종 예측 · {held['season']} 시즌은 "
+                    f"예측에 필요한 기상이 아직 모이지 않음"),
+                "next_season": held} if held else {}),
             "point": round(r["point"], 1),
             "range_68": [round(r["range_68"][0], 1),
                          round(r["range_68"][1], 1)],

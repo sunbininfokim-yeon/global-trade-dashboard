@@ -89,6 +89,16 @@ def main():
     for cfg in ALL:
         season = override or current_season(cfg)
         r = predict_one(cfg, season, oni)
+        held = None
+        if override is None and r is not None and "error" in r:
+            # After SEASON_ROLLOVER the new season has no observed weather (or
+            # not yet the features this model needs). Keep the season just
+            # finished on screen, marked as such, instead of dropping the
+            # region: a blank map in December read as a broken pipeline.
+            prev = predict_one(cfg, season - 1, oni)
+            if prev is not None and "error" not in prev:
+                held = {"season": season, "reason": r["error"]}
+                r, season = prev, season - 1
         if r is None:
             skipped.append((cfg.key, "no trained model"))
             continue
@@ -116,6 +126,13 @@ def main():
             # skill numbers.
             "presentation": ("weather-driven forecast" if r["beats_trend"]
                              else "trend extrapolation"),
+            # DATA_LAYOUT: "previous_season" = the last forecast of the season
+            # just finished, held until the next season can be forecast.
+            "season_status": "previous_season" if held else "in_season",
+            **({"status_note_ko": (
+                    f"직전 시즌({season}) 최종 예측 · {held['season']} 시즌은 "
+                    f"예측에 필요한 기상이 아직 모이지 않음"),
+                "next_season": held} if held else {}),
             "enso": {"state": label, "oni_growing_season": value},
             "skill": {
                 "method": ("forward chaining, trend refit inside each fold, "
@@ -145,6 +162,8 @@ def main():
             },
         }
         flag = "" if r["beats_trend"] else "  [trend extrapolation]"
+        if held:
+            flag += f"  [previous season {season}; {held['reason']}]"
         log(f"{cfg.key:24} {r['point']:11,.0f} {r['unit']:>8} "
             f"({r['weather_effect_pct']:+.1f}% weather){flag}")
 
