@@ -991,13 +991,43 @@ const kfaIndustryCard = (k, d, pecr) => {
                 ...(v.items || []).slice(0, 4).map((x) => { const xs = Object.keys(x.series).sort(); return `${finEsc(x.name)} ${Math.round(x.series[xs[xs.length - 1]]).toLocaleString('ko-KR')}`; })].join(' · '),
             plain: '사업보고서의 판매량(있으면) 또는 생산실적 표. 매출이 값(가격) 때문에 늘었는지 양(물량) 때문에 늘었는지 가르는 숫자.' };
     }
+    if (k === 'fleet' && d.fleet) {
+        const f = d.fleet;
+        return { title: lab || '선대 규모', value: `${Math.round(f.current).toLocaleString('ko-KR')} ${finEsc(f.unit)}`,
+            sub: f.prior ? `전기 ${Math.round(f.prior).toLocaleString('ko-KR')} ${finEsc(f.unit)} · ${kfaSigned(f.change)}` : '',
+            parts: `“${finEsc(f.quote)}”`,
+            plain: '감사보고서·사업보고서 본문의 선대(운항능력) 문장. 선복을 늘리는지 줄이는지가 해운사의 다음 몇 년 물량을 정한다.' };
+    }
+    if (k === 'lease_commitments' && d.lease_commitments?.items?.length) {
+        const it = d.lease_commitments.items;
+        const top = it[0];
+        return { title: lab || '운용리스 약정 (향후 리스료)', value: `${finEsc(top.asset)} ${coNum(top.value, top.currency)}`,
+            sub: Number.isFinite(top.within_1y) ? `그중 1년 안에 낼 몫 ${coNum(top.within_1y, top.currency)}` : '',
+            parts: it.slice(1).map((x) => `${finEsc(x.asset)} ${coNum(x.value, x.currency)}`).join(' · '),
+            plain: '앞으로 내야 할 최소리스료(해운은 용선료). 빌린 배·컨테이너에 묶인 고정비라 운임이 빠지면 이익을 먼저 깎는다.' };
+    }
+    if (k === 'entities' && d.entities?.length) {
+        // 중간지주(한화에어로스페이스): 연결 수주잔고를 회사별로. 상장 자회사는 이름을 누르면 그 회사 화면으로
+        const es = [...d.entities].sort((a, b) => (b.is_self - a.is_self) || b.value - a.value);
+        const me = es.find((e) => e.is_self);
+        const tot = es.reduce((a, e) => a + e.value, 0);
+        const nm = (e) => finEsc(e.name.replace(/㈜|\(주\)/g, '').replace(/\s*및\s.*$/, '').trim());
+        const one = (e) => `${e.corp_code ? `<button type="button" class="kfa-ent-link" data-open-corp="${finEsc(e.corp_code)}">${nm(e)}</button>` : nm(e)} `
+            + `${finEsc(coNum(e.value))} (${kfaPct(e.value / tot)})${Number.isFinite(e.backlog_years) ? ` · ${e.backlog_years.toFixed(1)}년치` : ''}`;
+        return { title: lab || '회사별로 보기 (중간지주)', value: me ? `본체 ${coNum(me.value)}` : coNum(tot),
+            sub: me ? `수주잔고의 ${kfaPct(me.value / tot)}${Number.isFinite(me.backlog_years) ? ` · 본체 매출 ${coNum(me.revenue)} 대비 ${me.backlog_years.toFixed(1)}년치` : ''}` : '',
+            parts: es.filter((e) => e !== me).map(one).join(' · '),
+            plain: '연결 수주잔고를 공시 표의 회사별 줄로 나눴다. 본체 매출은 연결 매출에서 상장 자회사 매출을 뺀 값(회사 간 거래는 못 뺌). 자회사 이름을 누르면 그 회사의 산업 카드로 간다.' };
+    }
     if (k === 'sales_mix') {
         const m = d.sales_mix;
         if (m?.items?.length) {
+            const tag = (x) => (x.entity ? ` [${finEsc(x.entity.replace(/㈜|\(주\)/g, '').replace(/\s*및\s.*$/, '').trim())}]` : '');
+            const self = m.items.filter((x) => !x.entity).reduce((a, x) => a + x.share, 0);
             const top = m.items[0];
-            return { title: lab || '주력 품목 매출', value: `${finEsc(top.name)} ${kfaPct(top.share)}`,
-                sub: `${m.year}년 매출실적 표 ${coNum(m.total)}${Number.isFinite(top.yoy) ? ` · 주력 품목 전년 대비 ${kfaSigned(top.yoy)}` : m.partial_year ? ' · 누적 기간이라 증가율 생략' : ''}`,
-                parts: m.items.slice(1, 6).filter((x) => x.share >= 0.005).map((x) => `${finEsc(x.name)} ${kfaPct(x.share)}${Number.isFinite(x.yoy) ? ` (${kfaSigned(x.yoy)})` : ''}`).join(' · '),
+            return { title: lab || '주력 품목 매출', value: `${finEsc(top.name)}${tag(top)} ${kfaPct(top.share)}`,
+                sub: `${m.items.some((x) => x.entity) ? `자회사 몫 빼면 본체 사업 ${kfaPct(self)} · ` : ''}${m.year}년 매출실적 표 ${coNum(m.total)}${Number.isFinite(top.yoy) ? ` · 주력 품목 전년 대비 ${kfaSigned(top.yoy)}` : m.partial_year ? ' · 누적 기간이라 증가율 생략' : ''}`,
+                parts: m.items.slice(1, 6).filter((x) => x.share >= 0.005).map((x) => `${finEsc(x.name)}${tag(x)} ${kfaPct(x.share)}${Number.isFinite(x.yoy) ? ` (${kfaSigned(x.yoy)})` : ''}`).join(' · '),
                 plain: '사업보고서 매출실적 표의 품목별 매출. 무엇으로 벌고 무엇이 자라는지 (수출·내수로 쪼갠 줄은 품목으로 다시 묶음).' };
         }
         // 매출실적 표에 품목이 없으면(현대모비스: 국내·해외만) 연결 주석의 영업부문으로
@@ -1059,7 +1089,7 @@ const kfaIndustryCard = (k, d, pecr) => {
     if (k === 'inventory_allowance' && d.inventory_allowance) {
         const a = d.inventory_allowance;
         return { title: lab || '재고 평가충당금', value: kfaPct(a.ratio),
-            sub: `평가 전 ${coNum(a.gross)} 중 ${coNum(a.allowance)}`,
+            sub: `평가 전 ${coNum(a.gross)} 중 ${coNum(a.allowance)}${a.basis ? ` · ${finEsc(a.basis)}` : ''}`,
             parts: (a.by_account || []).slice(0, 4).map((x) => `${finEsc(x.name)} ${kfaPct(x.ratio)}`).join(' · '),
             plain: '팔아도 장부값을 못 받을 것으로 보고 미리 깎아 둔 재고 비율 (저가법). 업황이 꺾이면 먼저 오르고, 회복하면 환입으로 이익이 된다.' };
     }
@@ -1073,11 +1103,14 @@ const kfaIndustryCard = (k, d, pecr) => {
         return { title: lab || '제품·원재료 가격', value: `제품 ${kfaSigned(p.products_yoy)} · 원재료 ${kfaSigned(p.materials_yoy)}`,
             sub: Number.isFinite(gap) ? `가격 차 ${gap >= 0.05 ? '+' : gap <= -0.05 ? '−' : ''}${Math.abs(gap).toFixed(1)}%p — ${gap > 0 ? '제품값이 원재료값보다 덜 떨어지거나 더 올라 마진에 유리' : gap < 0 ? '원재료값이 제품값보다 덜 떨어지거나 더 올라 마진에 불리' : '같은 방향'}` : '',
             // 사업부문이 여럿인 표(한국전력)는 대표값이 첫 부문이다: 그 사실과 나머지 부문을 따로 적는다
-            parts: [p.products_basis ? `대표값 = ${finEsc(p.products_basis)}${p.materials_basis ? ` vs ${finEsc(p.materials_basis)}` : ''}` : '',
+            parts: [p.weighting ? `매출 가중 (${p.weighting.n}/${p.weighting.of}개 품목, 단순 중앙값 ${kfaSigned(p.products_yoy_median)}): `
+                    + p.weighting.weights.slice().sort((a, b) => b.share - a.share).slice(0, 4)
+                        .map((w) => `${finEsc(w.name.replace(/\s+/g, ''))} ${kfaPct(w.share)}·${kfaSigned(w.yoy)}`).join(' ') : '',
+                p.products_basis ? `대표값 = ${finEsc(p.products_basis)}${p.materials_basis ? ` vs ${finEsc(p.materials_basis)}` : ''}` : '',
                 ...['products', 'materials'].flatMap((side) => (p.by_group?.[side] || [])
                     .filter((g) => g.group !== p[`${side}_basis`] && Number.isFinite(g.yoy))
                     .map((g) => `${side === 'materials' ? '원재료 ' : ''}${finEsc(g.group.replace(/\s+/g, ' '))} ${kfaSigned(g.yoy)}`)),
-                ...(p.products_basis ? [] : [...(p.products || []).slice(0, 4).map(item), ...(p.materials || []).slice(0, 3).map((x) => `원재료 ${item(x)}`)])]
+                ...(p.products_basis || p.weighting ? [] : [...(p.products || []).slice(0, 4).map(item), ...(p.materials || []).slice(0, 3).map((x) => `원재료 ${item(x)}`)])]
                 .filter(Boolean).join(' · '),
             plain: '사업보고서의 제품·원재료 가격변동추이 표. 품목마다 단위가 달라 가격을 빼지 않고 전년 대비 변화율의 중앙값을 비교했다.' };
     }
@@ -1131,7 +1164,7 @@ const kfaIndustryHtml = (d, pecr) => {
     return `
         <section class="fin-block fin-block-wide kfa-industry">
             <h2>산업 핵심 · ${finEsc(d.profile?.name || '')}</h2>
-            <p class="kfa-industry-meta">${d.report && d.report !== '사업보고서' ? `${finEsc(d.report)} 표 기준 (사업보고서 원문을 DART가 주지 않아 최신 정기보고서로 대신함)` : `${finEsc(d.fiscal_year || '')} 사업보고서 표 기준`} · 구분: ${finEsc(d.profile?.from || '')}</p>
+            <p class="kfa-industry-meta">${d.report && /감사보고서/.test(d.report) ? `${finEsc(d.report)} 주석 기준 (비상장 · 사업보고서 없음)` : d.report && d.report !== '사업보고서' ? `${finEsc(d.report)} 표 기준 (사업보고서 원문을 DART가 주지 않아 최신 정기보고서로 대신함)` : `${finEsc(d.fiscal_year || '')} 사업보고서 표 기준`} · 구분: ${finEsc(d.profile?.from || '')}</p>
             <div class="fin-cards co-kfa-cards">
                 ${cards.map((c) => `
                 <div class="fin-card co-kfa-card">
@@ -1226,6 +1259,10 @@ const renderKfaResult = (out, data) => {
     if (KFA_PECR_VIEWS.has(KFA_VIEW)) pecrBind(out, data);
     kfaPriceFill(out, data);
 
+    out.querySelectorAll('[data-open-corp]').forEach((b) => b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        window.finOpenCompany?.({ corp_code: b.dataset.openCorp });
+    }));
     out.querySelectorAll('[data-kfa-view]').forEach((b) => b.addEventListener('click', () => {
         if (b.dataset.kfaView === KFA_VIEW) return;
         KFA_VIEW = b.dataset.kfaView;
@@ -1294,7 +1331,8 @@ const loadKfaCompany = async (out, inst, code, corpCode = null) => {
         // 사업보고서·XBRL 이 없는 비상장사: 엔진이 최신 감사보고서 본문 재무제표로 만든 스냅샷
         const snap = await pecrLoad(corpCode).catch(() => null);
         if (snap?.audit_only && typeof auditOnlyHtml === 'function') {
-            out.innerHTML = auditOnlyHtml(snap, inst);
+            // 비상장 외감사(고려해운)도 감사보고서 주석에서 읽히는 산업 지표가 있으면 붙인다
+            out.innerHTML = auditOnlyHtml(snap, inst) + (snap.industry_kpi ? kfaIndustryHtml(snap.industry_kpi, snap) : '');
             return;
         }
         if (!snap) pecrRequest({ corp: corpCode });

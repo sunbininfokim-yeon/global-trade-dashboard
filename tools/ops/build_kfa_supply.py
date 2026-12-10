@@ -32,7 +32,7 @@ sys.path.insert(0, str(ROOT / 'New for anti' / 'scripts' / 'dart'))
 sys.path.insert(0, str(ROOT / 'tools' / 'ops'))
 from build_kfa_pecr_snapshots import API, Dart, BudgetExhausted  # noqa: E402
 from dart_kfa.supply_chain import PARSER, name_index, relations  # noqa: E402
-from dart_kfa.industry_kpi import VERSION as KPI_VERSION, industry_kpis  # noqa: E402
+from dart_kfa.industry_kpi import _norm_co, VERSION as KPI_VERSION, industry_kpis  # noqa: E402
 
 OUT = ROOT / 'New for anti' / 'public' / 'data' / 'kfa_pecr' / 'supply_v1.json'
 IND_DIR = OUT.parent / 'industry'  # 회사별 산업 핵심 지표 (수주잔고·가동률·재고·연구개발비)
@@ -126,6 +126,59 @@ def latest_periodic(dart: Dart, corp: str, today: dt.date) -> dict | None:
     return {'receipt': x['rcept_no'], 'date': x['rcept_dt'], 'report': re.sub(r'\s+', ' ', x['report_nm']).strip()}
 
 
+_NAMES: dict | None = None
+
+
+def _listed_by_name() -> dict:
+    """정규화한 회사명 → corp_code (공급망 기록에 오른 상장사). 중간지주의 자회사 줄을 그 회사 파일에 잇는다."""
+    global _NAMES
+    if _NAMES is None:
+        try:
+            comp = json.loads(OUT.read_text(encoding='utf-8')).get('companies', {})
+        except (OSError, ValueError):
+            comp = {}
+        _NAMES = {}
+        for c, x in comp.items():
+            n = _norm_co(x.get('name') or '')
+            if n:
+                _NAMES.setdefault(n, c)
+    return _NAMES
+
+
+def _snap_revenue(corp: str) -> float | None:
+    try:
+        snap = json.loads((OUT.parent / f'{corp}_v1.json').read_text(encoding='utf-8'))
+        return ((snap.get('valuation_bases') or {}).get('fy') or {}).get('revenue')
+    except (OSError, ValueError):
+        return None
+
+
+def link_entities(k: dict, revenue: float | None) -> None:
+    """회사별 수주잔고에 상장 자회사 corp_code·자기 매출·잔고 햇수를 붙이고, 본체는 연결 매출에서 상장 자회사 매출을 뺀 값으로."""
+    ents = k.get('entities')
+    if not ents:
+        return
+    names = _listed_by_name()
+    subs_rev = 0.0
+    for e in ents:
+        if e.get('is_self'):
+            continue
+        c = names.get(_norm_co(e['name']))
+        if not c:
+            continue
+        e['corp_code'] = c
+        r = _snap_revenue(c)
+        if r and r > 0:
+            e['revenue'] = r
+            e['backlog_years'] = round(e['value'] / r, 2)
+            subs_rev += r
+    me = next((e for e in ents if e.get('is_self')), None)
+    if me and revenue and subs_rev and revenue - subs_rev > 0:
+        me['revenue'] = revenue - subs_rev
+        me['revenue_basis'] = '연결 매출 − 상장 자회사 매출 (회사 간 거래 미제거)'
+        me['backlog_years'] = round(me['value'] / me['revenue'], 2)
+
+
 def write_kpis(corp: str, filing: dict, doc: str, induty: str | None) -> None:
     """산업 핵심 지표를 회사별 파일로. 매출(수주잔고 ÷ 매출)은 엔진 스냅샷의 연결 매출을 쓴다."""
     revenue = None
@@ -136,6 +189,7 @@ def write_kpis(corp: str, filing: dict, doc: str, induty: str | None) -> None:
     except (OSError, ValueError):
         pass
     k = industry_kpis(doc, induty, revenue)
+    link_entities(k, revenue)
     if not any(x in k for x in ('backlog', 'utilization', 'inventory', 'rd')):
         return
     IND_DIR.mkdir(exist_ok=True)

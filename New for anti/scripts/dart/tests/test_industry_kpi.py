@@ -260,3 +260,49 @@ def test_price_headline_uses_first_segment():  # 한국전력: 소매 판매단�
     p = price_trends(doc)
     assert p["products_basis"] == "전기판매매출" and abs(p["products_yoy"] - 0.15) < 1e-9
     assert {g["group"] for g in p["by_group"]["products"]} == {"전기판매매출", "원자력발전 매출", "화력발전매출"}
+
+
+# ---- v6: 중간지주 회사별 수주잔고, 자동차 가격 매출 가중
+def test_backlog_entities_split_by_company():  # 한화에어로스페이스 모양: 해당회사 칸, 이어지는 줄은 회사 칸 없음
+    from dart_kfa.industry_kpi import backlog_entities
+    doc = "<COMPANY-NAME AREGCIK=\"1\">한화에어로스페이스(주)</COMPANY-NAME><TITLE>4. 매출 및 수주상황</TITLE><P>나. 수주상황 (단위 : 백만원)</P>" + T([
+        ["해당회사", "사업", "품목", "수주총액", "기납품액", "수주잔고"],
+        ["한화에어로스페이스㈜및 해외 종속회사", "항공", "상세", "-", "44,747,710", "-", "13,946,620", "-", "30,801,090"],
+        ["방산", "상세", "-", "52,614,515", "-", "17,716,814", "-", "34,897,701"],
+        ["한화오션㈜ 및 종속회사", "해양", "상세", "-", "43,728,837", "-", "12,022,281", "-", "31,706,556"],
+        ["합 계", "-", "141,091,062", "-", "43,685,715", "-", "97,405,347"],
+    ]) + "<TITLE>5. 위험관리</TITLE>"
+    es = backlog_entities(doc)
+    assert [round(e["value"] / 1e12, 2) for e in es] == [65.7, 31.71]
+    assert es[0]["is_self"] and not es[1]["is_self"] and es[0]["businesses"] == ["항공", "방산"]
+
+
+def test_weighted_price_by_model_and_channel():
+    from dart_kfa.industry_kpi import _weighted_price
+    p = {"products": [{"name": "승 용", "channel": "dom", "yoy": 0.10}, {"name": "R V", "channel": "dom", "yoy": 0.0},
+                      {"name": "R V", "channel": "exp", "yoy": 0.20}], "products_basis": None}
+    mix = {"year": "2025", "items": [
+        {"name": "RV", "series": {"2025": 400.0}, "by_channel": {"dom": {"2025": 100.0}, "exp": {"2025": 300.0}}},
+        {"name": "승용", "series": {"2025": 100.0}, "by_channel": {"dom": {"2025": 100.0}}}]}
+    w = _weighted_price(p, mix)
+    assert w["n"] == 3 and abs(w["yoy"] - (100 * 0.10 + 100 * 0 + 300 * 0.20) / 500) < 1e-9
+
+
+# ---- v7: 감사보고서 주석 (비상장 외감사: 고려해운 모양)
+def test_audit_notes_fleet_lease_lcm():
+    from dart_kfa.industry_kpi import fleet, inventory_lcm, lease_commitments
+    doc = ("<P>당기말과 전기말 현재 당사가 보유한 선박의 운항능력은 각각 152,790 TEU 및 156,031 TEU입니다.</P>"
+           "<P>향후 지급할 최소리스료는 다음과 같습니다.</P>" + T([
+               ["(단위: 천원, USD)"], ["연도", "선박", "컨테이너", "차량운반구"],
+               ["2026년", "USD 147,652,840", "USD 45,703,026", "323,461"],
+               ["합 계", "USD 668,123,689", "USD 106,343,448", "665,183"]])
+           + "<P>5. 재고자산의 평가 (단위: 천원)</P>" + T([
+               ["구 분", "취득원가", "저가법 평가액"], ["당기말", "전기말", "당기말", "전기말"],
+               ["저장품(*)", "53,537,968", "60,858,336", "51,039,897", "59,599,975"]]))
+    f = fleet(doc)
+    assert f["current"] == 152790 and f["prior"] == 156031 and f["unit"] == "TEU"
+    ls = lease_commitments(doc)["items"]
+    assert ls[0] == {"asset": "선박", "value": 668123689.0, "currency": "USD", "within_1y": 147652840.0}
+    assert ls[2]["currency"] == "KRW" and ls[2]["value"] == 665183e3
+    l = inventory_lcm(doc)
+    assert l["allowance"] == (53537968 - 51039897) * 1e3 and l["items"] == ["저장품"]

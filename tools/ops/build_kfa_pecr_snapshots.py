@@ -1212,7 +1212,21 @@ def build_audit_only(dart: Dart, corp: str, today: dt.date) -> dict | None:
             # 지분 구조: 감사보고서 주석의 주요 주주현황과 특수관계자(지배·종속·관계회사)
             'owners': {'receipt': audit['receipt'], 'shareholders': audit_shareholders(doc, info.get('corp_name') or ''),
                        **audit_related(doc)},
+            'industry_kpi': audit_industry_kpi(doc, info.get('induty_code'), fs['current'].get('revenue'), audit),
             'source': '최신 감사보고서 본문 재무제표 (OpenDART document.xml). 사업보고서를 내지 않는 회사라 XBRL·주석 기반 지표는 없습니다.'}
+
+
+def audit_industry_kpi(doc: str, induty: str | None, revenue: float | None, audit: dict) -> dict | None:
+    """감사보고서 주석에서 읽히는 산업 지표 (선대·용선 약정·저가법·공사손실 등). 사업의 내용 표는 없다."""
+    from dart_kfa.industry_kpi import industry_kpis
+    try:
+        k = industry_kpis(doc, induty, revenue)
+    except Exception:  # noqa: BLE001 -- 재무 요약은 지표 없이도 그린다
+        return None
+    if not [c for c in k.get('core', []) if c in k]:
+        return None
+    return {**k, 'schema': 'kfa_industry_kpi/1', 'receipt': audit.get('receipt'),
+            'report': f"{'연결' if audit.get('consolidated') else ''}감사보고서 ({audit.get('fiscal')})", 'induty': induty, 'revenue': revenue}
 
 
 def slim(snap: dict) -> dict:

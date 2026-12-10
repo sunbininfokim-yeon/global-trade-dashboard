@@ -16,7 +16,7 @@ import re
 
 from .supply_chain import _text, fiscal_year_of, rd_costs
 
-VERSION = 5  # 5: 주력 품목 매출·생산능력, 가격 대표값은 첫 사업부문. 4: 물량·수출 비중, 업종 프로필 확장. 3: 2: 가격 추이·신규수주, 3: 주석(추정총계약원가 변경·공사손실충당부채·재고 평가충당금)
+VERSION = 7  # 7: 감사보고서 주석(선대·용선 약정·저가법). 6: 회사별(중간지주) 수주, 자동차 가격 매출 가중. 5: 주력 품목 매출·생산능력, 가격 대표값은 첫 사업부문. 4: 물량·수출 비중, 업종 프로필 확장. 3: 2: 가격 추이·신규수주, 3: 주석(추정총계약원가 변경·공사손실충당부채·재고 평가충당금)
 
 _UNITS = {"원": 1, "천원": 1e3, "백만원": 1e6, "십억원": 1e9, "억원": 1e8}
 _FX_UNITS = {"천달러": ("USD", 1e3), "백만달러": ("USD", 1e6), "천US$": ("USD", 1e3), "백만US$": ("USD", 1e6),
@@ -418,7 +418,9 @@ def sales_mix(doc: str) -> dict | None:
                     total = vals
                 prev = None  # 합계 뒤에 이어지는 '수출' 줄은 어느 품목에도 붙이지 않는다 (기아·현대차)
                 continue
+            chan = None
             if flat and re.fullmatch(_CHANNEL, flat[-1]):
+                chan = "exp" if re.match(r"수출|해외|직수출", flat[-1]) else "dom"
                 labs, flat = labs[:-1], flat[:-1]
             names = [l for l, f in zip(labs, flat) if not re.fullmatch(_TYPE, f)]
             if len(names) >= 2:
@@ -434,6 +436,9 @@ def sales_mix(doc: str) -> dict | None:
             for y, v in zip(ys, vals):
                 if v is not None:
                     acc[key]["series"][str(y)] = acc[key]["series"].get(str(y), 0.0) + v * k
+                    if chan:
+                        bc = acc[key].setdefault("by_channel", {}).setdefault(chan, {})
+                        bc[str(y)] = bc.get(str(y), 0.0) + v * k
         items = [acc[x] for x in order if acc[x]["series"]]
         if len(items) < 2:
             continue
@@ -572,6 +577,8 @@ def _price_tables(body: str, fy: int | None, limit: int = 12) -> list[dict]:
             continue
         n = len(years)
         group = None
+        channel = None
+        last_group = None
         for r in rows[head_i + 1:]:
             # 값 칸 = 오른쪽부터 n 개의 숫자(또는 '-') 칸. 그 뒤의 글자 칸(주요 매입처)은 버리고, 앞의 규격 칸(320,000 DWT)은 이름에 붙인다
             idx = [i for i, c in enumerate(r) if _price(c) is not None or c.strip() in ("-", "—")]
@@ -599,6 +606,14 @@ def _price_tables(body: str, fy: int | None, limit: int = 12) -> list[dict]:
             name = re.sub(r"\((?:단위\s*[:：]\s*)?[^)]*/[^)]*\)", "", name).strip()
             if not name or re.search(r"합\s*계|평균|^\*|^※", name):
                 continue
+            # '국내 승용 / RV / 해외 승용 / RV' 처럼 시장 구분이 앞 줄에만 적힌 표: 아래 줄이 물려받는다
+            ch = re.match(r"(국\s*내|내\s*수|해\s*외|수\s*출)\s*(?:완\s*성\s*차)?\s*", name)
+            if ch and len(name) > ch.end():
+                channel = "dom" if re.match(r"국|내", ch.group(1)) else "exp"
+                name = name[ch.end():].strip()
+            elif group != last_group:
+                channel = None
+            last_group = group
             series = {str(y): v for y, v in zip(years, vals) if v is not None}
             if len(series) < 2:
                 continue
@@ -610,7 +625,7 @@ def _price_tables(body: str, fy: int | None, limit: int = 12) -> list[dict]:
             yoy = (series[ys[-1]] / series[ys[-2]] - 1) if len(ys) >= 2 and series[ys[-2]] else None
             if yoy is not None and not (-0.9 < yoy < 3):  # 칸이 어긋난 줄
                 continue
-            items.append({"name": name[:30], "group": group, "unit": unit, "values": series,
+            items.append({"name": name[:30], "group": group, "channel": channel, "unit": unit, "values": series,
                           "yoy": round(yoy, 4) if yoy is not None else None})
             if len(items) >= limit:
                 return items
@@ -798,17 +813,18 @@ PROFILES = [
     ("materials", "소재 (화학·철강·시멘트)", ("20", "22", "23", "24"), ("prices", "utilization", "inventory", "inventory_allowance", "rd"), {}),
     ("retail", "유통·도소매", ("45", "46", "47"), ("inventory",), {"inventory": "재고자산 (회전일수)"}),
     ("airline", "항공", ("511", "512"), ("volume", "prices", "inventory"), {"volume": "수송 실적 (여객 인km)", "prices": "운임·유가"}),
-    ("shipping", "해운", ("501", "502"), ("utilization", "prices", "volume"), {"utilization": "선복 가동률", "prices": "운임·연료유 가격"}),
+    ("shipping", "해운", ("501", "502"), ("fleet", "utilization", "prices", "volume", "lease_commitments", "inventory_allowance"),
+     {"utilization": "선복 가동률", "prices": "운임·연료유 가격", "lease_commitments": "용선 약정 (향후 리스료)", "inventory_allowance": "저장품(연료유) 평가손실"}),
     ("transport", "운송", ("49", "52"), ("utilization", "volume", "backlog"), {}),
     ("software", "소프트웨어·인터넷", ("58", "62", "63"), ("rd", "backlog", "overseas"), {}),
 ]
 _DERIVED = {
     "order_based": ("수주산업 (공시 표로 판단)", ("backlog", "backlog_years", "book_to_bill", "estimates", "contract_assets", "loss_provision", "utilization", "prices", "export_share", "inventory", "inventory_allowance", "rd")),
     "manufacturing": ("제조업 (공시 표로 판단)", ("utilization", "volume", "prices", "export_share", "sales_mix", "inventory", "inventory_allowance", "rd", "backlog")),
-    "general": ("일반", ("sales_mix", "inventory", "prices", "volume", "rd", "backlog", "utilization")),
+    "general": ("일반", ("sales_mix", "fleet", "lease_commitments", "inventory_allowance", "inventory", "prices", "volume", "rd", "backlog", "utilization")),
 }
 LABELS = {"backlog": "수주잔고", "backlog_years": "수주잔고 ÷ 매출 (년)", "utilization": "가동률",
-          "volume": "물량 (판매·생산)", "sales_mix": "주력 품목 매출", "export_share": "수출 비중", "overseas": "해외 매출 비중",
+          "volume": "물량 (판매·생산)", "sales_mix": "주력 품목 매출", "fleet": "선대 규모", "lease_commitments": "운용리스 약정 (향후 리스료)", "export_share": "수출 비중", "overseas": "해외 매출 비중",
           "estimates": "원가 추정 변경 효과", "loss_provision": "공사손실충당부채", "inventory_allowance": "재고 평가충당금",
           "book_to_bill": "신규수주 ÷ 매출", "contract_assets": "미청구공사(계약자산) ÷ 매출", "prices": "제품·원재료 가격",
           "inventory": "재고자산", "rd": "연구개발비"}
@@ -831,18 +847,177 @@ def profile(induty: str | None, found: dict) -> dict:
             "from": ("업종코드 " + code + " (지주·기타)" if code else "업종코드 없음") + " → 공시 표"}
 
 
+# --------------------------------------------------------------------------- 감사보고서 주석 (비상장 외감사도 읽힌다)
+def fleet(doc: str) -> dict | None:
+    """선대 규모 문장: '…보유한 선박의 운항능력은 각각 152,790 TEU 및 156,031 TEU' (당기, 전기)."""
+    t = _text(doc or "")
+    for m in re.finditer(r"(운항\s*능력|선복\s*량|선대\s*규모|선복\s*규모)[^.。]{0,60}?([\d,]+(?:\.\d+)?)\s*(TEU|DWT|척|GT)"
+                         r"(?:\s*(?:및|,|과|와)\s*([\d,]+(?:\.\d+)?)\s*(?:TEU|DWT|척|GT))?", t):
+        cur, prv = _num(m.group(2)), _num(m.group(4)) if m.group(4) else None
+        if cur:
+            return {"what": re.sub(r"\s+", "", m.group(1)), "unit": m.group(3), "current": cur, "prior": prv,
+                    "change": round(cur / prv - 1, 4) if prv else None, "quote": t[max(0, m.start() - 40):m.end()][-160:].strip()}
+    return None
+
+
+def lease_commitments(doc: str) -> dict | None:
+    """운용리스(용선) 향후 최소리스료 합계, 자산별 (선박·컨테이너…). 셀에 'USD 668,123,…' 처럼 통화가 붙어 있으면 그 통화."""
+    for rows, ctx, k in _doc_tables(doc, lambda f: re.search(r"합\s*계", f) is not None,
+                                    lambda c: re.search(r"최소\s*리스료", c[-250:]) is not None, limit=3):
+        head = next((r for r in rows[:3] if len(r) >= 2 and all(_num(c) is None for c in r[1:])), None)
+        tot = next((r for r in rows if r and re.search(r"합\s*계", r[0])), None)
+        if not head or not tot or len(head) < 2:
+            continue
+        cols = []
+        for name, cell in zip(head[1:], tot[1:]):
+            v = _num(re.sub(r"[A-Za-z$\s]", "", cell))
+            if v is None:
+                continue
+            cur = "USD" if re.search(r"USD|\$", cell) else "KRW"
+            cols.append({"asset": re.sub(r"\s+", "", name), "value": v * (1 if cur == "USD" else k), "currency": cur})
+        near = next((r for r in rows[1:] if r and re.search(r"1\s*년\s*이내|\d{4}\s*년$", r[0].strip())), None)
+        if cols:
+            if near:
+                for c, cell in zip(cols, near[1:]):
+                    v = _num(re.sub(r"[A-Za-z$\s]", "", cell))
+                    c["within_1y"] = v * (1 if c["currency"] == "USD" else k) if v is not None else None
+            return {"items": cols}
+    return None
+
+
+def inventory_lcm(doc: str) -> dict | None:
+    """일반기업회계기준 감사보고서의 '저가법 평가' 표: 취득원가 vs 저가법 평가액 (해운의 저장품 = 연료유)."""
+    for rows, ctx, k in _doc_tables(doc, lambda f: re.search(r"취득\s*원가", f) and re.search(r"저가법|평가\s*액", f), limit=2):
+        data = [r for r in rows if len(_nums(r)) >= 4]
+        if not data:
+            continue
+        gross = sum(_nums(r)[0] for r in data) * k
+        net = sum(_nums(r)[2] for r in data) * k
+        if gross > 0 and net <= gross:
+            return {"gross": gross, "net": net, "allowance": gross - net, "ratio": round((gross - net) / gross, 4),
+                    "items": [re.sub(r"\(\*\d*\)|\s+", "", _label(r) or "") for r in data][:5]}
+    return None
+
+
+# --------------------------------------------------------------------------- 회사별(중간지주) 보기
+def _norm_co(s: str) -> str:
+    s = re.sub(r"\(주\)|㈜|주식회사|\(\*\d*\)", "", s or "")
+    s = re.split(r"\s*및\s*|\s*외\s*\d*\s*개", s)[0]
+    return re.sub(r"\s+", "", s).lower()
+
+
+def filer_name(doc: str) -> str | None:
+    m = re.search(r"<COMPANY-NAME[^>]*>([^<]+)", doc or "")
+    return m.group(1).strip() if m else None
+
+
+def backlog_entities(doc: str) -> list[dict] | None:
+    """수주상황 표에 '해당회사' 칸이 있으면 회사별 수주잔고 (한화에어로스페이스: 본체·한화시스템·한화오션·쎄트렉아이).
+    연결 숫자 하나로는 중간지주가 무엇을 직접 하는지 안 보인다."""
+    body = _section(doc, r"매출\s*및\s*수주|수주\s*상황")
+    m = re.search(r"수\s*주\s*(?:상황|현황)", body or "")
+    body = body[m.start():] if m else (body or "")
+    me = _norm_co(filer_name(doc) or "")
+    for rows, before, unit in _tables(body):
+        if not rows or not re.search(r"해당\s*회사|회사\s*명|법인\s*명|지배\s*회사|종속\s*회사", " ".join(rows[0][:2])):
+            continue
+        if not re.search(r"잔고|잔액|수주\s*잔", " ".join(" ".join(r) for r in rows[:2])):
+            continue
+        _, k = _scale(unit)
+        data = [r for r in rows[1:] if _nums(r) and not re.search(r"합\s*계|총\s*계", " ".join(r[:2]))]
+        if not data:
+            continue
+        full = max(len(r) for r in data)
+        ents: list[dict] = []
+        for r in data:
+            if len(r) == full:
+                ents.append({"name": re.sub(r"\s+", " ", r[0]).strip(), "value": 0.0, "businesses": []})
+                biz = r[1] if len(r) > 1 else ""
+            elif ents:
+                biz = r[0]
+            else:
+                continue
+            ents[-1]["value"] += (_nums(r)[-1] or 0) * k
+            b = re.sub(r"\s+", "", biz)
+            if b and _num(biz) is None and b not in ents[-1]["businesses"]:
+                ents[-1]["businesses"].append(b)
+        if len(ents) < 2:
+            continue
+        for e in ents:
+            e["is_self"] = bool(me) and _norm_co(e["name"]) == me
+        return ents
+    return None
+
+
+def _weighted_price(p: dict, mix: dict) -> dict | None:
+    """가격 줄을 같은 품목·시장의 매출로 가중 (자동차: 승용·RV·상용 × 내수·수출). 절반 넘게 짝이 맞을 때만."""
+    if not p or not mix or not p.get("products"):
+        return None
+    basis = p.get("products_basis")
+    rows = [x for x in p["products"] if x.get("yoy") is not None and (basis is None or x.get("group") in (None, basis))]
+    y = mix.get("year")
+    pairs = []
+    for x in rows:
+        nm = re.sub(r"\s+", "", x["name"]).lower()
+        it = next((m for m in mix["items"] if (mn := re.sub(r"\s+", "", m["name"]).lower()) and (mn == nm or mn in nm or nm in mn)), None)
+        if not it:
+            continue
+        ch = x.get("channel")
+        w = (it.get("by_channel") or {}).get(ch, {}).get(y) if ch and it.get("by_channel") else it["series"].get(y)
+        if w and w > 0:
+            pairs.append((x, w))
+    if len(pairs) < 2 or len(pairs) * 2 < len(rows):
+        return None
+    tw = sum(w for _, w in pairs)
+    return {"yoy": round(sum(x["yoy"] * w for x, w in pairs) / tw, 4), "n": len(pairs), "of": len(rows),
+            "weights": [{"name": (("내수 " if x.get("channel") == "dom" else "수출 " if x.get("channel") == "exp" else "") + x["name"]),
+                         "share": round(w / tw, 4), "yoy": x["yoy"]} for x, w in pairs]}
+
+
 def industry_kpis(doc: str, induty: str | None = None, revenue: float | None = None) -> dict:
     """사업보고서 원문 하나에서 산업 핵심 지표를 모은다. revenue: 연결 매출(원), 수주잔고 ÷ 매출에 쓴다."""
     out: dict = {"version": VERSION, "fiscal_year": fiscal_year_of(doc)}
     for key, fn in (("backlog", order_backlog), ("utilization", utilization), ("inventory", inventory), ("rd", rd_costs),
                     ("prices", price_trends), ("estimates", contract_estimates), ("loss_provision", loss_provision),
-                    ("inventory_allowance", inventory_allowance), ("volume", volume), ("export_share", export_share), ("sales_mix", sales_mix)):
+                    ("inventory_allowance", inventory_allowance), ("volume", volume), ("export_share", export_share), ("sales_mix", sales_mix),
+                    ("fleet", fleet), ("lease_commitments", lease_commitments)):
         try:
             v = fn(doc)
         except Exception:  # noqa: BLE001 -- 표 하나가 이상해도 나머지 지표는 남긴다
             v = None
         if v:
             out[key] = v
+    if "inventory_allowance" not in out:
+        try:
+            lcm = inventory_lcm(doc)
+        except Exception:  # noqa: BLE001
+            lcm = None
+        if lcm:
+            out["inventory_allowance"] = {"gross": lcm["gross"], "allowance": lcm["allowance"], "ratio": lcm["ratio"],
+                                          "by_account": [], "basis": "저가법 평가 (" + ", ".join(lcm["items"]) + ")"}
+    try:
+        ents = backlog_entities(doc)
+    except Exception:  # noqa: BLE001
+        ents = None
+    if ents:
+        out["entities"] = ents
+        # 매출 품목의 사업부문이 자회사에만 있으면 그 자회사 표시 (한화에어로스페이스 '해양' = 한화오션)
+        for it in (out.get("sales_mix") or {}).get("items", []):
+            g = re.sub(r"\s+", "", it.get("group") or "")
+            own = [e for e in ents if g and g in e["businesses"]]
+            if own and not any(e["is_self"] for e in own):
+                it["entity"] = max(own, key=lambda e: e["value"])["name"]
+    try:
+        w = _weighted_price(out.get("prices"), out.get("sales_mix"))
+    except Exception:  # noqa: BLE001
+        w = None
+    if w:
+        pr = out["prices"]
+        pr["products_yoy_median"] = pr["products_yoy"]
+        pr["products_yoy"] = w["yoy"]
+        pr["weighting"] = w
+        if pr.get("materials_yoy") is not None:
+            pr["gap_pp"] = round((w["yoy"] - pr["materials_yoy"]) * 100, 1)
     b = out.get("backlog")
     if b and b.get("currency") == "KRW" and revenue and revenue > 0:
         out["backlog_years"] = round(b["value"] / revenue, 2)
@@ -853,4 +1028,6 @@ def industry_kpis(doc: str, induty: str | None = None, revenue: float | None = N
     # contract_assets 는 엔진 스냅샷(계약자산 ÷ 매출) 값이라 화면이 채운다: 자리만 둔다
     # contract_assets·overseas 는 엔진 스냅샷(계약자산, 지역별 매출) 값이라 화면이 채운다: 자리만 둔다
     out["core"] = [k for k in p["order"] if k in out or k in ("contract_assets", "overseas", "sales_mix")]
+    if ents and any(not e["is_self"] for e in ents) and any(e["is_self"] for e in ents):
+        out["core"].insert(0, "entities")  # 중간지주: 회사별로 먼저 본다
     return out
