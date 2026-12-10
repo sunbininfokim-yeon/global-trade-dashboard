@@ -50,6 +50,11 @@
       title: 'FuelEU 풀링',
       desc: 'EU 기항 선박의 연료 온실가스 집약도 규제(FuelEU Maritime)입니다. 한도보다 깨끗한 선박은 잉여를, 못 미치는 선박은 부족을 갖고 풀링으로 거래합니다. 규칙, 풀 가격 추이, 선종·연료별 수급 구조, 선박별 판정을 한 화면에 모았습니다.'
     },
+    shipping_regcost: {
+      eyebrow: 'COMPLIANCE COST',
+      title: '규제 비용 한눈에',
+      desc: 'EU에 기항하는 항차 하나에는 EU ETS 배출권과 FuelEU 부족분이 함께 붙습니다. 연료량·연료·항차 범위를 넣으면 두 비용을 합쳐 보여 주고, 같은 항차가 연도별 규정 강화로 얼마나 비싸지는지 비교합니다.'
+    },
     shipping_carbon: {
       eyebrow: 'CARBON FINANCE',
       title: '해운 탄소금융',
@@ -64,7 +69,7 @@
     { label: '선대·항로', views: [['shipping_fleet', '글로벌 선대'], ['shipping_routes', '항로 운항 선복량'], ['shipping_arctic', '북극항로']] },
     { label: '초크포인트 모니터', views: [['shipping_chokepoints', '초크포인트 모니터']] },
     { label: '봉쇄 시뮬레이터', views: [['shipping_simulator', '봉쇄 시뮬레이터']] },
-    { label: '탈탄소 규제 비용', views: [['shipping_carbon', 'EU ETS 탄소금융'], ['shipping_fueleu', 'FuelEU 풀링'], ['shipping_netzero', 'CII·Net Zero']] }
+    { label: '탈탄소 규제 비용', views: [['shipping_regcost', '규제 비용 한눈에'], ['shipping_carbon', 'EU ETS 탄소금융'], ['shipping_fueleu', 'FuelEU 풀링'], ['shipping_netzero', 'CII·Net Zero']] }
   ];
 
   const SHIP_TYPE_LABELS = {
@@ -552,8 +557,8 @@
             <p class="shipping-hero-desc">${escapeHtml(meta.desc)}</p>
           </div>
           <div class="shipping-hero-meta">
-            <span>${target === 'shipping_arctic' ? 'NSIDC 해빙 · CHNL 운항 기록' : target === 'shipping_carbon' ? '가상 고객·가상 가격 시나리오' : target === 'shipping_fueleu' ? 'Regulation (EU) 2023/1805 · 공개 자료' : `스냅샷 ${formatDate(data.generated_at)}`}</span>
-            ${source && !['shipping_chokepoints', 'shipping_simulator', 'shipping_carbon', 'shipping_fueleu', 'shipping_arctic'].includes(target) ?`<a class="shipping-source-link" href="${escapeHtml(source.url)}" target="_blank" rel="noopener">UNCTAD 원문 ↗</a>` : ''}
+            <span>${target === 'shipping_arctic' ? 'NSIDC 해빙 · CHNL 운항 기록' : target === 'shipping_carbon' ? '가상 고객·가상 가격 시나리오' : target === 'shipping_fueleu' ? 'Regulation (EU) 2023/1805 · 공개 자료' : target === 'shipping_regcost' ? 'EU ETS·FuelEU 규정 · 가정 가격' : `스냅샷 ${formatDate(data.generated_at)}`}</span>
+            ${source && !['shipping_chokepoints', 'shipping_simulator', 'shipping_regcost', 'shipping_carbon', 'shipping_fueleu', 'shipping_arctic'].includes(target) ?`<a class="shipping-source-link" href="${escapeHtml(source.url)}" target="_blank" rel="noopener">UNCTAD 원문 ↗</a>` : ''}
           </div>
         </header>
         <nav class="shipping-tabs" aria-label="해운 데이터 화면">${tabs}</nav>
@@ -2527,6 +2532,14 @@
     else slot.innerHTML = '<div class="shipping-error"><strong>북극항로 모듈을 불러오지 못했습니다.</strong></div>';
   };
 
+  // The calculator lives in shipping-regcost.js; this only frames it.
+  const renderRegCost = (data, root) => {
+    root.innerHTML = pageShell('shipping_regcost', '<div id="shipping-regcost-standalone"></div>', data);
+    const slot = root.querySelector('#shipping-regcost-standalone');
+    if (window.ShippingRegCost) window.ShippingRegCost.render(slot);
+    else slot.innerHTML = '<div class="shipping-error"><strong>규제 비용 모듈을 불러오지 못했습니다.</strong></div>';
+  };
+
   const renderFuelEU = (data, root) => {
     root.innerHTML = pageShell('shipping_fueleu', '<div id="shipping-fueleu-standalone"></div>', data);
     const slot = root.querySelector('#shipping-fueleu-standalone');
@@ -2553,6 +2566,7 @@
     shipping_chokepoints: renderChokepoints,
     shipping_simulator: renderSimulator,
     shipping_netzero: renderNetZero,
+    shipping_regcost: renderRegCost,
     shipping_carbon: renderCarbon,
     shipping_fueleu: renderFuelEU,
     shipping_arctic: renderArctic

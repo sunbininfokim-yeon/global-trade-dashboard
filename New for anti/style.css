@@ -2294,6 +2294,29 @@ body.trade-map-mode .right-pane {
 .shipping-sim-pane { margin-top: 16px; }
 .shipping-open-simulator { margin-top: 12px; }
 
+/* 규제 비용 한눈에: inputs in one responsive row, labels above fields. */
+.regcost-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+.regcost-form label { display: flex; flex-direction: column; gap: 6px; color: #94a3b8; font-size: 11px; }
+.regcost-form input,
+.regcost-form select {
+    font: inherit;
+    font-size: 13px;
+    color: #f1f5f9;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 8px;
+    padding: 8px 10px;
+    min-width: 0;
+}
+.regcost-form input:focus-visible,
+.regcost-form select:focus-visible { outline: 2px solid rgba(56, 189, 248, 0.6); outline-offset: 1px; }
+.shipping-table tr.is-selected td { background: rgba(56, 189, 248, 0.08); }
+
 .shipping-content {
     max-width: 1500px;
     margin: 0 auto;

@@ -226,7 +226,7 @@ test('shipping views are grouped into four questions with sub-tabs', () => {
     ['선대·항로', '초크포인트 모니터', '봉쇄 시뮬레이터', '탈탄소 규제 비용'],
   );
   for (const target of ['shipping_fleet', 'shipping_routes', 'shipping_arctic', 'shipping_chokepoints',
-    'shipping_simulator', 'shipping_carbon', 'shipping_fueleu', 'shipping_netzero']) {
+    'shipping_simulator', 'shipping_regcost', 'shipping_carbon', 'shipping_fueleu', 'shipping_netzero']) {
     assert.match(groups, new RegExp(`'${target}'`));
   }
 });
