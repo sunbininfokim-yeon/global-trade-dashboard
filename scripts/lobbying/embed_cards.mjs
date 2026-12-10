@@ -14,7 +14,7 @@ import { ldaCard, faraCard, truncate, cosine, estimateBytes, MODEL, DIMENSIONS, 
 
 const PAGE = 1000;
 const EMBED_BATCH = 50;
-const VECTOR_BATCH = 100;
+const VECTOR_BATCH = 50;
 
 export const QUERIES = {
   semiconductors: '반도체 보조금, 반도체 수출통제, 칩 제조 공장 관련 로비',
@@ -170,6 +170,20 @@ export function compareDims(sample, docVectors, queryVectors, dimsList = [1536, 
 const describe = c => ({ source: c.source, actor: c.actor_name, countries: c.countries, via: c.intermediary,
   targets: c.targets.slice(0, 4), year: c.filing_year, themes: c.themes, abstract: c.abstract.slice(0, 220), link: c.source_url });
 
+// HNSW inserts slow down as the graph grows and can hit the 8s statement
+// timeout. A timed-out call is rolled back, so halve the batch and retry.
+export async function upsertVectors(rpc, rows, wait = ms => new Promise(r => setTimeout(r, ms))) {
+  try {
+    await rpc('lobby_upsert_card_vectors', { p_rows: rows });
+    return rows.length;
+  } catch (error) {
+    if (error.status !== 500 || rows.length <= 5) throw error;
+    await wait(2000);
+    const half = Math.ceil(rows.length / 2);
+    return (await upsertVectors(rpc, rows.slice(0, half), wait)) + (await upsertVectors(rpc, rows.slice(half), wait));
+  }
+}
+
 async function write(db, cards, since, key) {
   const rpc = (name, args) => db('rpc/' + name, args).catch(error => {
     if (error.status === 404) throw Error(`Supabase function ${name} is not deployed; see docs/ops/lobbying-vectors.md`);
@@ -187,12 +201,8 @@ async function write(db, cards, since, key) {
     const todo = wanted.filter(w => missing.has(w[0]));
     if (!todo.length) continue;
     const vectors = (await embed(todo.map(w => w[1]), 'RETRIEVAL_DOCUMENT', DIMENSIONS, key)).map(v => truncate(v, DIMENSIONS));
-    // HNSW inserts get slower as the graph grows; small calls stay under the 8s statement timeout.
-    for (let k = 0; k < todo.length; k += VECTOR_BATCH) {
-      const rows = todo.slice(k, k + VECTOR_BATCH).map(([hash], j) => ({ text_hash: hash, model: MODEL, dims: DIMENSIONS, embedding: vectors[k + j] }));
-      await rpc('lobby_upsert_card_vectors', { p_rows: rows });
-      vectorsWritten += rows.length;
-    }
+    const rows = todo.map(([hash], j) => ({ text_hash: hash, model: MODEL, dims: DIMENSIONS, embedding: vectors[j] }));
+    for (let k = 0; k < rows.length; k += VECTOR_BATCH) vectorsWritten += await upsertVectors(rpc, rows.slice(k, k + VECTOR_BATCH));
   }
   return { cards_written: cardsWritten, vectors_written: vectorsWritten };
 }
