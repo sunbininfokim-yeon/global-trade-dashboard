@@ -65,3 +65,9 @@ test('query asks ITA notices only, newest first', () => {
     assert.equal(u.searchParams.get('page'), '2');
     assert.equal(u.searchParams.get('order'), 'newest');
 });
+
+test('results with a partial rescission stay results; worded determinations classify', () => {
+    assert.equal(parseTitle('Certain Hot-Rolled Steel Flat Products From the Republic of Korea: Preliminary Results and Rescission, In Part, of Antidumping Duty Administrative Review; 2024-2025').stage.id, 'review_preliminary');
+    assert.equal(parseTitle('Certain Cold-Rolled Steel Flat Products From the Republic of Korea: Rescission of Antidumping Duty Administrative Review; 2024-2025').stage.id, 'rescission');
+    assert.equal(parseTitle('Certain Non-Refillable Steel Cylinders From India: Final Affirmative Countervailing Duty Determination').stage.id, 'investigation_final');
+});

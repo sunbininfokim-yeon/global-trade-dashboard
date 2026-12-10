@@ -75,7 +75,11 @@ export function productKey(product) {
     return 'steel';
 }
 
+// Results first: "Preliminary Results and Rescission, In Part" is a results
+// notice that also drops some companies, not a rescinded review.
 const STAGES = [
+    [/preliminary results/i, 'review_preliminary', '연례재심 예비결과'],
+    [/final results/i, 'review_final', '연례재심 최종결과'],
     [/rescission/i, 'rescission', '재심 철회'],
     [/revocation|revoked/i, 'revocation', '명령 철회'],
     [/continuation/i, 'continuation', '일몰재심 후 존속'],
@@ -84,11 +88,9 @@ const STAGES = [
     [/scope ruling|scope inquir/i, 'scope', '범위 판정'],
     [/changed circumstances/i, 'changed_circumstances', '사정변경재심'],
     [/new shipper/i, 'new_shipper', '신규수출자 재심'],
-    [/preliminary results/i, 'review_preliminary', '연례재심 예비결과'],
-    [/final results/i, 'review_final', '연례재심 최종결과'],
     [/initiation of (?:less[- ]than[- ]fair[- ]value|countervailing duty) investigations?/i, 'investigation_initiation', '신규 조사 개시'],
-    [/preliminary (?:affirmative |negative )?determination/i, 'investigation_preliminary', '조사 예비판정'],
-    [/final (?:affirmative |negative )?determination/i, 'investigation_final', '조사 최종판정'],
+    [/preliminary (?:affirmative |negative )?(?:[a-z-]+ ){0,3}determination/i, 'investigation_preliminary', '조사 예비판정'],
+    [/final (?:affirmative |negative )?(?:[a-z-]+ ){0,3}determination/i, 'investigation_final', '조사 최종판정'],
     [/(?:antidumping|countervailing)(?: and countervailing)? duty orders?\b(?!.*review)/i, 'order', '부과 명령'],
 ];
 export function stageOf(action) {

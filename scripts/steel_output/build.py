@@ -133,8 +133,11 @@ def build(n: int) -> Dict:
             continue
         if raw is None:
             continue
+        text = visible_text(raw)
+        if "Table 1." not in text:
+            continue  # the month's page exists before its release is posted
         try:
-            rel = parse_release(visible_text(raw))
+            rel = parse_release(text)
         except ValueError as e:
             errors.append({"url": url, "error": str(e)})
             continue
