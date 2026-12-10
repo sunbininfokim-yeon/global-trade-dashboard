@@ -32,8 +32,10 @@ sys.path.insert(0, str(ROOT / 'New for anti' / 'scripts' / 'dart'))
 sys.path.insert(0, str(ROOT / 'tools' / 'ops'))
 from build_kfa_pecr_snapshots import API, Dart, BudgetExhausted  # noqa: E402
 from dart_kfa.supply_chain import PARSER, name_index, relations  # noqa: E402
+from dart_kfa.industry_kpi import _norm_co, VERSION as KPI_VERSION, industry_kpis  # noqa: E402
 
 OUT = ROOT / 'New for anti' / 'public' / 'data' / 'kfa_pecr' / 'supply_v1.json'
+IND_DIR = OUT.parent / 'industry'  # 회사별 산업 핵심 지표 (수주잔고·가동률·재고·연구개발비)
 LOOKBACK_DAYS = 455
 # OpenDART 이용 규정: 키당 하루 20,000건, 짧은 시간에 몰아 부르면 일시 차단. 같은 키를 매일 도는 다른
 # 작업도 쓰므로 이 작업은 문서 사이 0.6초 이상 쉬고(분당 100건 이하) 하루 상한(--max-docs)을 둔다.
@@ -112,6 +114,94 @@ KSIC2 = {
 }
 
 
+def latest_periodic(dart: Dart, corp: str, today: dt.date) -> dict | None:
+    """사업보고서 원문을 DART 가 주지 않을 때(014, 한화에어로스페이스·현대제철 등 50곳) 쓸 최신 정기보고서
+    (분기·반기·사업). 사업의 내용·주석 서식이 같아 같은 엔진으로 읽힌다."""
+    r = dart.get('list.json', corp_code=corp, bgn_de=(today - dt.timedelta(days=LOOKBACK_DAYS)).strftime('%Y%m%d'),
+                 end_de=today.strftime('%Y%m%d'), pblntf_ty='A', page_count=100)
+    reps = [x for x in r.get('list') or [] if re.search(r'사업보고서|반기보고서|분기보고서', x.get('report_nm') or '')]
+    if not reps:
+        return None
+    x = max(reps, key=lambda x: x['rcept_no'])
+    return {'receipt': x['rcept_no'], 'date': x['rcept_dt'], 'report': re.sub(r'\s+', ' ', x['report_nm']).strip()}
+
+
+_NAMES: dict | None = None
+
+
+def _listed_by_name() -> dict:
+    """정규화한 회사명 → corp_code (공급망 기록에 오른 상장사). 중간지주의 자회사 줄을 그 회사 파일에 잇는다."""
+    global _NAMES
+    if _NAMES is None:
+        try:
+            comp = json.loads(OUT.read_text(encoding='utf-8')).get('companies', {})
+        except (OSError, ValueError):
+            comp = {}
+        _NAMES = {}
+        for c, x in comp.items():
+            n = _norm_co(x.get('name') or '')
+            if n:
+                _NAMES.setdefault(n, c)
+    return _NAMES
+
+
+def _snap_revenue(corp: str) -> float | None:
+    try:
+        snap = json.loads((OUT.parent / f'{corp}_v1.json').read_text(encoding='utf-8'))
+        return ((snap.get('valuation_bases') or {}).get('fy') or {}).get('revenue')
+    except (OSError, ValueError):
+        return None
+
+
+def link_entities(k: dict, revenue: float | None) -> None:
+    """회사별 수주잔고에 상장 자회사 corp_code·자기 매출·잔고 햇수를 붙이고, 본체는 연결 매출에서 상장 자회사 매출을 뺀 값으로."""
+    ents = k.get('entities')
+    if not ents:
+        return
+    names = _listed_by_name()
+    subs_rev = 0.0
+    for e in ents:
+        if e.get('is_self'):
+            continue
+        c = names.get(_norm_co(e['name']))
+        if not c:
+            continue
+        e['corp_code'] = c
+        r = _snap_revenue(c)
+        if r and r > 0:
+            e['revenue'] = r
+            e['backlog_years'] = round(e['value'] / r, 2)
+            subs_rev += r
+    me = next((e for e in ents if e.get('is_self')), None)
+    if me and revenue and subs_rev and revenue - subs_rev > 0:
+        me['revenue'] = revenue - subs_rev
+        me['revenue_basis'] = '연결 매출 − 상장 자회사 매출 (회사 간 거래 미제거)'
+        me['backlog_years'] = round(me['value'] / me['revenue'], 2)
+
+
+def write_kpis(corp: str, filing: dict, doc: str, induty: str | None) -> None:
+    """산업 핵심 지표를 회사별 파일로. 매출(수주잔고 ÷ 매출)은 엔진 스냅샷의 연결 매출을 쓴다."""
+    revenue = None
+    try:
+        snap = json.loads((OUT.parent / f'{corp}_v1.json').read_text(encoding='utf-8'))
+        revenue = ((snap.get('valuation_bases') or {}).get('fy') or {}).get('revenue')
+        induty = induty or snap.get('induty_code')
+    except (OSError, ValueError):
+        pass
+    k = industry_kpis(doc, induty, revenue)
+    link_entities(k, revenue)
+    if not any(x in k for x in ('backlog', 'utilization', 'inventory', 'rd')):
+        return
+    IND_DIR.mkdir(exist_ok=True)
+    (IND_DIR / f'{corp}_v1.json').write_text(json.dumps({
+        'schema': 'kfa_industry_kpi/1', 'corp_code': corp, 'receipt': filing.get('receipt'), 'filed': filing.get('date'),
+        'report': filing.get('report') or '사업보고서',
+        'induty': induty, 'revenue': revenue, **k,
+        'source': '사업보고서 II-3 원재료 및 생산설비(가동률) · II-4 매출 및 수주상황(수주잔고) · II-6 연구개발활동(연구개발비용) · '
+                  'III-8 기타 재무에 관한 사항(재고자산 현황)',
+    }, ensure_ascii=False, separators=(',', ':')) + '\n')
+
+
 def induty_of(dart: Dart, corp: str, prev: dict) -> str | None:
     """업종코드: 지난 기록 → 엔진 스냅샷 → OpenDART company.json (한 번 읽으면 기록에 남는다)."""
     if prev.get('induty'):
@@ -181,7 +271,8 @@ def main() -> int:
     newest_first = sorted(filings.items(), key=lambda kv: kv[1]['date'], reverse=True)
     todo = [c for c, f in sorted(newest_first, key=lambda kv: kv[0] not in big)
             if (not only or c in only) and ((prev.get(c) or {}).get('receipt') != f['receipt']
-                                               or (prev.get(c) or {}).get('parser') != PARSER)]
+                                               or (prev.get(c) or {}).get('parser') != PARSER
+                                               or (prev.get(c) or {}).get('kpi') != KPI_VERSION)]
     print(f'{len(filings)} annual reports, {len(todo)} to read')
     companies = dict(prev)
     done = 0
@@ -206,10 +297,16 @@ def main() -> int:
             done += 1
             ind = induty_of(dart, corp, prev.get(corp) or {})
             if not doc:
-                companies[corp] = {**f, 'customers': [], 'suppliers': [], 'status': 'no_document', 'parser': PARSER, 'induty': ind}
+                alt = latest_periodic(dart, corp, today)
+                adoc = main_doc(key, alt['receipt']) if alt and alt['receipt'] != f['receipt'] else None
+                if adoc:
+                    write_kpis(corp, {**f, **alt}, adoc, ind)
+                companies[corp] = {**f, 'customers': [], 'suppliers': [], 'status': 'no_document', 'parser': PARSER, 'induty': ind,
+                                   'kpi': KPI_VERSION if adoc else None}
                 continue
             rel = relations(doc, idx, corp)
-            companies[corp] = {**f, **rel, 'parser': PARSER, 'induty': ind}
+            companies[corp] = {**f, **rel, 'parser': PARSER, 'induty': ind, 'kpi': KPI_VERSION}
+            write_kpis(corp, f, doc, ind)
             if done % 50 == 0:
                 save()
                 print(f'  {done}/{len(todo)}', flush=True)
