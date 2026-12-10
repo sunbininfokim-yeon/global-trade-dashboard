@@ -218,6 +218,9 @@ def _cell_num(s: str):
 
 
 def fiscal_year_of(doc: str) -> int | None:
+    t = re.search(r'AUNIT="PERIODTO"\s+AUNITVALUE="(\d{4})\d{4}"', doc or "")
+    if t:
+        return int(t.group(1))
     m = re.search(r"(\d{4})\s*년\s*\d{1,2}\s*월\s*\d{1,2}\s*일\s*(?:<[^>]+>|\s)*까지", doc or "")
     return int(m.group(1)) if m else None
 
@@ -244,7 +247,7 @@ def rd_costs(doc: str) -> dict | None:
             years.append(int(y.group(1)) if y else (fy - i if fy else None))
         if None in years:
             continue
-        labels = {re.sub(r"\s+", " ", r[0]).strip(): r for r in rows[1:]}
+        labels = {re.sub(r"\s+", " ", re.sub(r"\(\*\d*\)|\*\d*|주\d\)", "", r[0])).strip(): r for r in rows[1:]}
         pick = None
         for pat in _RD_ROWS:
             pick = next((lab for lab in labels if re.match(pat, lab)), None)

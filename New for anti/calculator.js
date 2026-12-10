@@ -302,7 +302,6 @@ const renderCompanyCalc = async (host) => {
         host.querySelector('#co-filings')?.replaceChildren();
         host.querySelector('#co-supply')?.replaceChildren();
         kfaShowPanels(it.sec_entity ? 'filings' : KFA_PANEL_VIEWS[KFA_VIEW] ? KFA_VIEW : 'none');
-        await KFA_RD_READY;
         await loadCompany(out, it);
     };
 };
@@ -826,16 +825,12 @@ const KFA_Q_FIELD = {
     liquidity_coverage_1y: (p) => (p.short_term_debt ? p.cash / p.short_term_debt : null),
 };
 const kfaQuarterOf = (end) => { const m = /^(\d{4})-(\d{2})/.exec(end || ''); return m ? `${m[1]}Q${Math.ceil(Number(m[2]) / 3)}` : null; };
-// 연구개발비 3개년: 재무제표 본문에 줄이 없는 회사가 많아 사업보고서 '연구개발비용' 표에서 읽은 값 (rd_v1.json,
-// 매일 06:03 공급망 수집이 같은 문서에서 채운다)
-let KFA_RD = {};
-const KFA_RD_READY = (typeof loadFirstJson === 'function' && typeof finDataPaths === 'function'
-    ? loadFirstJson(finDataPaths('kfa_pecr/rd_v1.json'), { cache: 'default' })
-    : fetch('/public/data/kfa_pecr/rd_v1.json').then((r) => (r.ok ? r.json() : null)))
-    .then((j) => { KFA_RD = (j && j.companies) || {}; }).catch(() => {});
+// 연구개발비 3개년: 재무제표 본문에 줄이 없는 회사가 많아 사업보고서 '연구개발비용' 표에서 읽은 값
+// (kfa_pecr/industry/<corp>_v1.json 의 rd -- 회사를 열 때 loadKfaCompany 가 채운다)
+const KFA_RD = {};
 const kfaHistory = (pecr, key) => {
     const im = pecr?.investor_metrics || {};
-    const rdDoc = key === 'rd_expense' && !(im.history || {}).rd_expense && KFA_RD[pecr?.corp_code]?.values;
+    const rdDoc = key === 'rd_expense' && !(im.history || {}).rd_expense && KFA_RD[pecr?.corp_code];
     const h = rdDoc || (im.history || {})[key]
         || (key === 'z_double_prime' && Object.fromEntries(Object.entries(im.distress?.z_double_prime?.history || {}).map(([y, v]) => [y, v?.z])));
     const annual = Object.entries(h || {}).filter(([, v]) => Number.isFinite(v)).map(([year, value]) => ({ year, value }));
@@ -959,6 +954,78 @@ const kfaPriceFill = (out, data) => {
     });
 };
 
+// ---------------------------------------------------------------- 산업 핵심 지표
+// 사업보고서 표에서 읽은 수주잔고·가동률·재고자산·연구개발비 (scripts/dart/dart_kfa/industry_kpi.py).
+// 어느 것을 '핵심'으로 앞에 둘지는 업종(KSIC)이 정하고, 지주회사처럼 업종이 사업을 말해 주지 않으면 공시에 있는 표로 정한다.
+const kfaPct = (v, d = 1) => (Number.isFinite(v) ? `${(v * 100).toFixed(d)}%` : '—');
+const kfaYearsLine = (obj, fmt) => Object.entries(obj || {}).sort(([a], [b]) => a.localeCompare(b))
+    .map(([y, v]) => `${finEsc(y)} ${finEsc(fmt(v))}`).join(' → ');
+const kfaIndustryCard = (k, d) => {
+    const lab = (d.profile?.labels || {})[k];
+    const cur = d.backlog?.currency || 'KRW';
+    if (k === 'backlog' && d.backlog) {
+        const b = d.backlog;
+        return { title: lab || '수주잔고', value: coNum(b.value, cur),
+            parts: (b.segments || []).slice(0, 5).map((x) => `${finEsc(x.name.replace(/\s+/g, ''))} ${finEsc(coNum(x.value, cur))}`).join(' · '),
+            plain: `아직 매출로 잡히지 않은 계약 금액. ${b.basis}.${b.note ? ` ${b.note}.` : ''}` };
+    }
+    if (k === 'backlog_years' && Number.isFinite(d.backlog_years)) {
+        return { title: lab || '수주잔고 ÷ 매출', value: `${d.backlog_years.toFixed(1)}년치`,
+            parts: d.revenue ? `수주잔고 ${finEsc(coNum(d.backlog.value))} ÷ 연결 매출 ${finEsc(coNum(d.revenue))}` : '',
+            plain: '지금 매출 속도로 남은 일감을 다 하는 데 걸리는 햇수. 길수록 앞으로 몇 년 매출이 이미 계약돼 있다는 뜻.' };
+    }
+    if (k === 'utilization' && d.utilization) {
+        const u = d.utilization;
+        return { title: lab || '가동률', value: kfaPct(u.headline), sub: u.headline_row,
+            parts: (u.rows || []).filter((r) => r.name !== u.headline_row).slice(0, 5)
+                .map((r) => `${finEsc(r.name.replace(/\s+/g, ' ').slice(0, 22))} ${kfaPct(r.rate)}`).join(' · '),
+            plain: '생산능력(가동 가능 시간·수량) 대비 실제 생산. 100%를 넘으면 잔업·특근으로 능력보다 더 돌렸다는 뜻.' };
+    }
+    if (k === 'inventory' && d.inventory) {
+        const iv = d.inventory;
+        const ys = Object.keys(iv.total || {}).sort();
+        const y = ys[ys.length - 1];
+        const days = iv.days || {};
+        const prevY = Object.keys(days).sort().slice(-2, -1)[0];
+        const tot = (iv.total || {})[y];
+        const mix = Object.entries(iv.mix || {}).slice(0, 4)
+            .map(([a, v]) => `${finEsc(a)} ${tot ? kfaPct(v / tot, 0) : finEsc(coNum(v))}`).join(' · ');
+        return { title: lab || '재고자산', value: coNum(tot, iv.currency || 'KRW'),
+            sub: `${y}년 말 · 총자산의 ${kfaPct((iv.share_of_assets || {})[y])}`,
+            parts: `${Number.isFinite(days[y]) ? `회전일수 ${days[y].toFixed(0)}일` : ''}${prevY && Number.isFinite(days[prevY]) ? ` (전년 ${days[prevY].toFixed(0)}일)` : ''}${mix ? ` · ${mix}` : ''}`,
+            plain: `재고가 팔리기까지 평균 며칠 걸리는지(365 ÷ 재고자산회전율). 3년 합계: ${kfaYearsLine(iv.total, (v) => coNum(v))}` };
+    }
+    if (k === 'rd' && d.rd?.values) {
+        const ys = Object.keys(d.rd.values).sort();
+        const y = ys[ys.length - 1];
+        const ratio = (d.rd.ratio || {})[y];
+        return { title: lab || '연구개발비', value: coNum(d.rd.values[y]),
+            sub: `${y}년${Number.isFinite(ratio) ? ` · 매출 대비 ${kfaPct(ratio)}` : ''}`,
+            parts: kfaYearsLine(d.rd.values, (v) => coNum(v)),
+            plain: '사업보고서 연구개발비용 표 (정부보조금 차감 전, 자산화한 개발비 포함).' };
+    }
+    return null;
+};
+const kfaIndustryHtml = (d) => {
+    const cards = (d.core || []).map((k) => kfaIndustryCard(k, d)).filter(Boolean);
+    if (!cards.length) return '';
+    return `
+        <section class="fin-block fin-block-wide kfa-industry">
+            <h2>산업 핵심 · ${finEsc(d.profile?.name || '')}</h2>
+            <p class="kfa-industry-meta">${finEsc(d.fiscal_year || '')} 사업보고서 표 기준 · 구분: ${finEsc(d.profile?.from || '')}</p>
+            <div class="fin-cards co-kfa-cards">
+                ${cards.map((c) => `
+                <div class="fin-card co-kfa-card">
+                    <span class="fin-card-title">${finEsc(c.title)}</span>
+                    <span class="fin-card-value">${finEsc(c.value)}</span>
+                    ${c.sub ? `<p class="fin-card-parts">${finEsc(c.sub)}</p>` : ''}
+                    ${c.parts ? `<p class="fin-card-parts">${c.parts}</p>` : ''}
+                    <p class="fin-card-plain">${finEsc(c.plain)}</p>
+                </div>`).join('')}
+            </div>
+        </section>`;
+};
+
 let KFA_VIEW = 'basic';
 let KFA_OPEN_CARD = null;
 
@@ -985,6 +1052,8 @@ const renderKfaResult = (out, data) => {
         </div>
 
         ${data.meta?.listed === false ? '' : '<section class="fin-block fin-block-wide kfa-price" data-kfa-price></section>'}
+
+        ${KFA_VIEW === 'basic' && data.industry ? kfaIndustryHtml(data.industry) : ''}
 
         ${data.financial_profile ? `
         <div class="fin-block fin-block-wide fin-sector-note">
@@ -1133,7 +1202,11 @@ const loadKfaCompany = async (out, inst, code, corpCode = null) => {
     // gets the tabs, which say so. A financial filer gets a CR tab only when
     // its snapshot has something to show there (funding maturities).
     const corp = data.meta?.corp_code || corpCode;
-    data.pecr = await pecrLoad(corp).catch(() => null);
+    [data.pecr, data.industry] = await Promise.all([
+        pecrLoad(corp).catch(() => null),
+        corp ? loadFirstJson(finDataPaths(`kfa_pecr/industry/${corp}_v1.json`), { cache: 'default' }).catch(() => null) : null,
+    ]);
+    if (data.industry?.rd?.values && corp) KFA_RD[corp] = data.industry.rd.values;
     if (!data.pecr && corp) pecrRequest({ corp });     // no snapshot yet: queue an engine build
     const financial = !!data.entity_policy?.is_financial_entity || data.pecr?.pe_cr?.industry === 'financial';
     const basic = (data.view_presets?.views || {}).basic || { cards: [], models: [] };
