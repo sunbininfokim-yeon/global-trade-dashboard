@@ -90,3 +90,19 @@ test('EU TRON ongoing list: steel cases only, duty from case number, case-view l
     assert.equal(tronDuty('AS700', 'Initial Investigation'), 'CVD');
     assert.equal(tronDuty('SAFE014', 'Safeguard'), 'SG');
 });
+
+test('EU review cases are reviews, tinplate is coated, erga omnes is all origins, duplicates fold', async () => {
+    const { tronCases, productKey } = await import('../../scripts/steel_remedies/build.mjs');
+    assert.equal(productKey('Tinplate'), 'steel_coated');
+    const d = Date.UTC(2026, 8, 29);
+    const cases = tronCases([
+        { id: 1, caseNumber: 'R870', shortName: 'Stainless steel cold-rolled products (SSCR)', initDate: d, caseCountries: [{ countryName: 'India' }], caseType: 'Interim Review' },
+        { id: 2, caseNumber: 'R871', shortName: 'Stainless steel cold-rolled products (SSCR)', initDate: d, caseCountries: [{ countryName: 'India' }], caseType: 'Interim Review' },
+        { id: 3, caseNumber: 'SAFE014', shortName: 'Grain-oriented flat-rolled products of silicon-electrical steel', initDate: d, caseCountries: [{ countryName: 'Erga Omnes' }], caseType: 'Safeguard' },
+        { id: 4, caseNumber: 'R872', shortName: 'Ductile pipes', initDate: d, caseCountries: [{ countryName: 'India' }], caseType: 'Refund Investigation' },
+    ]);
+    assert.equal(cases.length, 3);
+    assert.equal(cases.find((c) => c.product_en.startsWith('Stainless')).duty, 'REVIEW');
+    assert.equal(cases.find((c) => c.duty === 'SG').country, '전 원산지');
+    assert.equal(cases.find((c) => c.product_en === 'Ductile pipes').latest.stage, 'refund');
+});

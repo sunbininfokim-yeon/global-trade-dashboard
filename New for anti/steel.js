@@ -311,7 +311,7 @@
         // the row's tooltip there and only gets its own column on the hub.
         const hub = key === 'steel';
         const day = (d) => `${d.slice(2, 4)}.${d.slice(5, 7)}.${d.slice(8, 10)}`;
-        const row = (c) => `<tr title="${esc(c.product_en)}"><td class="st-wrap">${esc(ko(c.country))}</td>${hub ? `<td class="st-wrap">${esc(c.product_en)}</td>` : ''}<td>${c.jurisdiction === 'EU' ? 'EU' : '미국'} ${esc(c.duty)}</td>
+        const row = (c) => `<tr title="${esc(c.product_en)}"><td class="st-wrap">${esc(ko(c.country))}</td>${hub ? `<td class="st-wrap">${esc(c.product_en)}</td>` : ''}<td>${c.jurisdiction === 'EU' ? 'EU' : '미국'} ${c.duty === 'REVIEW' ? '재심' : esc(c.duty)}</td>
             <td class="st-wrap">${esc(c.latest.stage_ko)}</td><td><a href="${esc(c.latest.url)}" target="_blank" rel="noopener noreferrer">${day(c.latest.date)}</a></td></tr>`;
         const table = (list) => `<div class="st-tablewrap"><table class="st-dense"><thead><tr><th class="st-wrap">원산지</th>${hub ? '<th class="st-wrap">품목</th>' : ''}<th>조치</th><th class="st-wrap">최근 단계</th><th>공고일</th></tr></thead>
             <tbody>${list.map(row).join('')}</tbody></table></div>`;

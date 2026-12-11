@@ -64,7 +64,7 @@ const PRODUCT = [
     [/stainless/i, 'steel_stainless'],
     [/hot[- ]rolled/i, 'steel_hrc'],
     [/cold[- ]rolled/i, 'steel_crc'],
-    [/corrosion[- ]resistant|galvani[sz]ed|tin mill|coated|prepainted|pre-painted/i, 'steel_coated'],
+    [/corrosion[- ]resistant|galvani[sz]ed|tin ?mill|tin ?plate|coated|prepainted|pre-painted/i, 'steel_coated'],
     [/plate/i, 'steel_plate'],
     [/rebar|reinforcing bar|wire rod|steel bars?\b|steel rod/i, 'steel_long'],
     [/slab|billet|semi-finished/i, 'steel_semi'],
@@ -163,15 +163,19 @@ const TRON_TYPE = [
     [/initial/i, 'investigation_initiation', '신규 조사'],
     [/expiry/i, 'sunset', '일몰재심'],
     [/interim/i, 'interim_review', '중간재심'],
-    [/accelerated|new exporter/i, 'new_shipper', '신속·신규수출자 재심'],
+    [/accelerated|new export/i, 'new_shipper', '신속·신규수출자 재심'],
+    [/refund/i, 'refund', '관세 환급 조사'],
     [/circumvention/i, 'circumvention', '우회 조사'],
     [/absorption/i, 'absorption', '관세흡수 조사'],
     [/safeguard/i, 'safeguard', '세이프가드 조사'],
 ];
+// AD/AS/SAFE case numbers say the instrument; a review (R…) of an existing
+// measure does not, so it is shown as a review rather than guessed.
 export function tronDuty(caseNumber, caseType) {
     if (/^AS|anti-subsidy/i.test(`${caseNumber} ${caseType}`)) return 'CVD';
     if (/^SAFE|safeguard/i.test(`${caseNumber} ${caseType}`)) return 'SG';
-    return 'AD';
+    if (/^AD/i.test(String(caseNumber))) return 'AD';
+    return 'REVIEW';
 }
 export function tronCases(list) {
     const out = [];
@@ -183,7 +187,10 @@ export function tronCases(list) {
         const countries = (c.caseCountries || []).map((x) => countryName(String(x.countryName || ''))).filter(Boolean);
         const notice = { date, stage: id, stage_ko: `${ko} 진행 중`, title: `${c.caseNumber} ${name} (${c.caseType})`,
             document_number: String(c.caseNumber), url: `https://tron.trade.ec.europa.eu/investigations/case-view?caseId=${c.id}` };
-        for (const country of countries.length ? countries : ['(전체)']) {
+        for (const raw of countries.length ? countries : ['Erga Omnes']) {
+            const country = /erga omnes/i.test(raw) ? '전 원산지' : raw;
+            const dup = out.find((o) => o.product_en === name && o.country === country && o.latest.date === date && o.latest.stage === id);
+            if (dup) continue;
             out.push({ jurisdiction: 'EU', product_en: name, key: productKey(name), country, duty: tronDuty(c.caseNumber, c.caseType),
                 notices: [notice], latest: notice, notice_count: 1, in_force: true });
         }
