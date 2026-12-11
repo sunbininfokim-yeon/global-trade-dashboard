@@ -6,52 +6,14 @@
  "targets": [
   {
    "group": "engine",
-   "id": "ktc_gomenu37",
+   "id": "ktc_gomenu",
    "url": "https://www.ktc.go.kr/main.do",
-   "render_js": "goMenu(37)",
-   "link_re": "(?:javascript:[^\\\"']+|[^\\\"' ]*\\.do\\?[^\\\"' ]*)",
    "render": true,
-   "link_text": true,
-   "samples": 25,
-   "context": [
-    "반덤핑",
-    "판정",
-    "철강",
-    "강판",
-    "강관",
-    "개시"
-   ],
-   "context_width": 220
-  },
-  {
-   "group": "engine",
-   "id": "ktc_gomenu128",
-   "url": "https://www.ktc.go.kr/main.do",
-   "render_js": "goMenu(128)",
-   "link_re": "(?:javascript:[^\\\"']+|[^\\\"' ]*\\.do\\?[^\\\"' ]*)",
-   "render": true,
-   "link_text": true,
-   "samples": 25,
-   "context": [
-    "반덤핑",
-    "판정",
-    "철강",
-    "강판",
-    "강관",
-    "개시"
-   ],
-   "context_width": 220
-  },
-  {
-   "group": "engine",
-   "id": "ktc_gomenu_src",
-   "url": "https://www.ktc.go.kr/main.do",
-   "render_js": "(()=>{const p=document.createElement('pre');p.textContent='GOMENU '+String(window.goMenu);document.body.prepend(p);})()",
+   "render_js": "(()=>{const p=document.createElement('pre');p.textContent='GOMENU '+String(window.goMenu)+' FNMENU '+String(window.fn_goMenu||'');document.body.prepend(p);})()",
    "context": [
     "GOMENU"
    ],
-   "context_width": 500,
-   "render": true
+   "context_width": 900
   }
  ]
 }

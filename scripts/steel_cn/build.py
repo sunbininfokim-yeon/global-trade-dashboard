@@ -39,7 +39,7 @@ EMPTY = "params=" + urllib.parse.quote(urllib.parse.quote("{}"))
 
 def post(endpoint: str) -> Dict:
     req = urllib.request.Request(API + endpoint, data=EMPTY.encode(), method="POST", headers={
-        "User-Agent": UA, "Accept": "application/json",
+        "User-Agent": UA, "Accept": "application/json, text/javascript, */*; q=0.01",
         "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "X-Requested-With": "XMLHttpRequest"})
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.loads(r.read().decode("utf-8"))

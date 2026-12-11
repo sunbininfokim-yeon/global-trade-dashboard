@@ -294,7 +294,7 @@ def rendered(url: str, link_re: Optional[str], samples: int = 6, link_text: bool
             calls: List[str] = []
             page.on("request", lambda r: calls.append(f"{r.method} {r.url}" + (f" body={r.post_data[:160]}" if r.post_data else ""))
                     if r.resource_type in ("xhr", "fetch") else None)
-            resp = page.goto(url, wait_until="domcontentloaded", timeout=45000)
+            resp = page.goto(url, wait_until="domcontentloaded", timeout=90000)
             page.wait_for_timeout(8000)
             if js:
                 # A menu reached only through a JS call (KTC's goMenu(37)).
