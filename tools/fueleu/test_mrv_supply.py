@@ -89,3 +89,21 @@ class SizeFilter(unittest.TestCase):
         self.assertIn(mid, kept)
         self.assertEqual(dropped, {"Other ship types (Offshore)": 1, "General cargo ship": 1})
         self.assertEqual(len(m.size_filter([big, small, off], 2024, {})[0]), 3)
+
+
+class FuelPerSeaDay(unittest.TestCase):
+    def test_quantiles_over_ships_and_short_sea_time_excluded(self):
+        rows = [{"ship_type": "Container ship", "fuel": tpd * 300, "hours": 300 * 24} for tpd in (20, 40, 60, 80, 100)]
+        rows.append({"ship_type": "Container ship", "fuel": 5000, "hours": 200})  # mostly in port: dropped
+        rows.append({"ship_type": "Oil tanker", "fuel": 9000, "hours": 5000})      # other type: ignored
+        out = m.fuel_per_sea_day(rows)
+        self.assertEqual(list(out), ["Container ship"])
+        c = out["Container ship"]
+        self.assertEqual(c["ships"], 5)
+        self.assertAlmostEqual(c["p50"], 60)
+        self.assertAlmostEqual(c["p25"], 40)
+        self.assertAlmostEqual(c["p90"], 92)  # linear between 80 and 100
+        self.assertEqual(c["unit"], "t_fuel_per_sea_day")
+
+    def test_no_eligible_ships_publishes_nothing(self):
+        self.assertEqual(m.fuel_per_sea_day([{"ship_type": "Container ship", "fuel": 0, "hours": 5000}]), {})

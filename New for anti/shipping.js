@@ -968,6 +968,80 @@
     });
   };
 
+  // Step ④: the detour's extra bunker fuel (engine, EMSA MRV burn rates) priced
+  // with the regulation-cost calculator. The engine decides the fuel and the EU
+  // scope; this only multiplies by the reader's EUA price.
+  const fuelCostRows = (data, chokepointId) => capeLoopRows(data, chokepointId).filter(({ option }) => option.detour_fuel);
+  const FUEL_COST_YEARS = [2025, 2026, 2030, 2035];
+  const formatEur = value => finite(value) ? `€${formatNumber(value)}` : '—';
+  const formatEurRange = (low, high) => {
+    if (!finite(low) || !finite(high)) return '—';
+    const m = value => `€${formatNumber(value / 1e6, value >= 1e7 ? 0 : 1)}M`;
+    return high >= 1e6 ? `${m(low)}–${m(high)}` : `${formatEur(low)}–${formatEur(high)}`;
+  };
+  const formatTonneRange = (low, high) => `${formatNumber(low)}–${formatNumber(high)}t`;
+
+  const renderFuelCostInto = (data, mount, chokepointId) => {
+    const rows = fuelCostRows(data, chokepointId);
+    const regcost = window.ShippingRegCost;
+    const fueleu = window.ShippingFuelEU?.engine;
+    if (!rows.length) {
+      mount.innerHTML = '<p class="shipping-empty">EMSA MRV 연료 분포가 아직 수집되지 않았습니다.</p>';
+      return;
+    }
+    if (!regcost?.engine || !fueleu) {
+      mount.innerHTML = '<div class="shipping-error"><strong>규제 비용 계산 모듈을 불러오지 못했습니다.</strong></div>';
+      return;
+    }
+    const profile = data.container_fuel_profile;
+    mount.innerHTML = '<p class="shipping-empty">풀링 가격을 불러오는 중…</p>';
+    regcost.loadMarket().catch(() => null).then(market => {
+      if (!mount.isConnected) return;
+      const top = market?.prices?.latest_topbar;
+      const poolPrice = finite(top?.value_eur_per_tco2e) ? top.value_eur_per_tco2e : null;
+      mount.innerHTML = panel('DETOUR FUEL & CARBON', '우회로 더 태우는 연료와 규제 비용', `
+        <form class="regcost-form" data-fuelcost-form>
+          <label>보고연도<select name="year">${FUEL_COST_YEARS.map(y => `<option value="${y}"${y === 2026 ? ' selected' : ''}>${y}</option>`).join('')}</select></label>
+          <label>EUA 가격 (€/t, 가정값)<input name="eua" type="number" min="0" step="1" value="${regcost.DEFAULT_EUA_EUR}"></label>
+          <label>FuelEU 풀링 가격 (€/tCO2e)<input name="pool" type="number" min="0" step="1" value="${poolPrice ?? ''}"></label>
+        </form>
+        <div data-fuelcost-result></div>
+        <p class="shipping-note">추가 연료 = 왕복 추가 해상일 × 컨테이너선 하루 연료(EMSA MRV ${escapeHtml(String(profile?.reporting_year ?? '—'))}년, ${formatNumber(profile?.ships)}척 분포의 중앙값~대형선 분위). 연료는 HFO로 두고, 비용은 「규제 비용 한눈에」 계산기와 같은 식(EU ETS + FuelEU)입니다. EU를 오가는 항차는 배출의 50%만 대상이고, EU에 기항하지 않는 항로는 규제 비용이 없습니다. 벙커 연료비 자체는 포함하지 않습니다. ${escapeHtml(rows[0].option.detour_fuel.warning_ko || '')}</p>`,
+        badge('모델 추정', 'estimated', 'MRV 연료 분포 × 우회 일수, 가격은 가정값'));
+      const form = mount.querySelector('[data-fuelcost-form]');
+      const result = mount.querySelector('[data-fuelcost-result]');
+      const update = () => {
+        const f = new FormData(form);
+        const base = { year: Number(f.get('year')), fuel: 'hfo', euaPrice: Number(f.get('eua')), poolPrice: Number(f.get('pool')) };
+        const cost = (fuel, tonnes) => fuel.eu_regulation_scope && tonnes > 0
+          ? regcost.engine.voyageCost(fueleu, { ...base, tonnes, scope: fuel.eu_regulation_scope }).total_eur
+          : null;
+        try {
+          result.innerHTML = table(
+            ['항로·선형', { label: '추가 해상일 (왕복)', align: 'right' }, { label: '추가 연료 (항차)', align: 'right' }, { label: '규제 비용 (항차)', align: 'right' }, { label: '주 1회 루프 연간', align: 'right' }],
+            rows.map(({ route, option }) => {
+              const fuel = option.detour_fuel;
+              const regulated = !!fuel.eu_regulation_scope;
+              const voyage = [cost(fuel, fuel.extra_fuel_t_round_trip_low), cost(fuel, fuel.extra_fuel_t_round_trip_high)];
+              const year = [cost(fuel, fuel.extra_fuel_t_weekly_loop_year_low), cost(fuel, fuel.extra_fuel_t_weekly_loop_year_high)];
+              return `<tr>
+                <td style="font-weight:500;color:#f1f5f9">${escapeHtml(route.name_ko || route.id)}<br><small style="color:#64748b">${escapeHtml(route.vessel_class_ko || '—')} · ${escapeHtml(option.label_ko || '')}</small></td>
+                <td style="text-align:right">+${formatNumber(fuel.extra_sea_days_round_trip, 1)}일</td>
+                <td style="text-align:right">${formatTonneRange(fuel.extra_fuel_t_round_trip_low, fuel.extra_fuel_t_round_trip_high)}<br><small style="color:#64748b">하루 ${formatNumber(fuel.fuel_per_sea_day_low)}–${formatNumber(fuel.fuel_per_sea_day_high)}t (p50–${escapeHtml(fuel.size_proxy_quantile)})</small></td>
+                <td style="text-align:right;font-weight:600">${regulated ? formatEurRange(...voyage) : '<span style="color:#64748b">EU 규제 대상 아님</span>'}<br><small style="color:#64748b">${regulated ? (fuel.eu_regulation_scope === 'extra_eu' ? 'EU 출·입항 (50%)' : 'EU 역내 (100%)') : ''}</small></td>
+                <td style="text-align:right">${formatTonneRange(fuel.extra_fuel_t_weekly_loop_year_low, fuel.extra_fuel_t_weekly_loop_year_high)}<br><small style="color:#fbbf24">${regulated ? formatEurRange(...year) : ''}</small></td>
+              </tr>`;
+            }).join('')
+          );
+        } catch (error) {
+          result.innerHTML = `<p class="shipping-empty">${escapeHtml(error.message)}</p>`;
+        }
+      };
+      form.addEventListener('input', update);
+      update();
+    });
+  };
+
   const renderRoutes = (data, root) => {
     const contractTabs = asArray(data.ui_delivery_contract?.views?.route_service?.tabs);
     const tabs = contractTabs.length ? contractTabs : ['all', 'container', 'dry_bulk', 'tanker'];
@@ -2349,7 +2423,8 @@
   const SIMULATOR_STEPS = [
     ['absorb', '① 선복 흡수·백로그'],
     ['service', '② 정기 서비스 (TEU)'],
-    ['cascade', '③ 캐스케이딩·역내 아시아']
+    ['cascade', '③ 캐스케이딩·역내 아시아'],
+    ['fuel', '④ 연료·탄소 비용']
   ];
 
   const renderSimulator = (data, root) => {
@@ -2376,8 +2451,15 @@
       pane.innerHTML = '<p class="shipping-empty">시나리오가 연결된 해협이 없습니다.</p>';
       return;
     }
-    const available = key => key === 'absorb'
-      || (key === 'service' ? capeLoopRows(data, chokepointId).length > 0 : cascadeApplies(data, chokepointId));
+    const available = key => ({
+      absorb: () => true,
+      service: () => capeLoopRows(data, chokepointId).length > 0,
+      cascade: () => cascadeApplies(data, chokepointId),
+      fuel: () => fuelCostRows(data, chokepointId).length > 0
+    })[key]();
+    const unavailableTitle = key => key === 'fuel' && capeLoopRows(data, chokepointId).length
+      ? 'EMSA MRV 연료 분포 수집 후 표시됩니다 (자료 대기)'
+      : '이 해협에는 이 단계의 자료가 없습니다';
 
     const draw = () => {
       if (!available(step)) step = 'absorb';
@@ -2386,7 +2468,7 @@
       root.querySelectorAll('[data-sim-step]').forEach(button => {
         const ok = available(button.dataset.simStep);
         button.disabled = !ok;
-        button.title = ok ? '' : '이 해협에는 이 단계의 자료가 없습니다';
+        button.title = ok ? '' : unavailableTitle(button.dataset.simStep);
         button.setAttribute('aria-selected', String(button.dataset.simStep === step));
       });
       const owned = activeCharts.filter(chart => chart.canvas && pane.contains(chart.canvas));
@@ -2399,9 +2481,12 @@
         renderScenarioSimulatorInto(data, pane.firstElementChild, chokepointId);
       } else if (step === 'service') {
         pane.innerHTML = renderCapeLoopPanel(data, chokepointId);
-      } else {
+      } else if (step === 'cascade') {
         pane.innerHTML = renderCascadePanel(data, chokepointId);
         bindCascadeChart(pane, data, chokepointId);
+      } else {
+        pane.innerHTML = '<div></div>';
+        renderFuelCostInto(data, pane.firstElementChild, chokepointId);
       }
       shipSyncUrl('shipping_simulator', [chokepointId, step], { replace: true });
     };
