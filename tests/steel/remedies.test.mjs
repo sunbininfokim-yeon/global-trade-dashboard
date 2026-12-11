@@ -106,3 +106,32 @@ test('EU review cases are reviews, tinplate is coated, erga omnes is all origins
     assert.equal(cases.find((c) => c.duty === 'SG').country, '전 원산지');
     assert.equal(cases.find((c) => c.product_en === 'Ductile pipes').latest.stage, 'refund');
 });
+
+test('KTC rendered rows: steel only, countries from 조사건명, product key', async () => {
+    const { ktcCases, countriesOf } = await import('../../scripts/steel_remedies/ktc.mjs');
+    // Rows as KTC's 무역구제조사 진행 table rendered on 2026-12-11.
+    const rows = [
+        ['중국, 미국, 말레이시아산 아크릴산 2-에틸헥실', '구제23-2026-10호', '아크릴산 2-에틸헥실', '2026.11.05', '조사실행'],
+        ['중국산 무계목강관의 덤핑사실 및 국내산업피해 유무 조사', '구제 23-2026-9호', '무계목강관', '2026.10.08', '조사실행'],
+        ['대만, 태국, 아랍에미리트연합산 PET 필름 종료재심사(2차)', '구제23-2026-7호', 'PET 필름', '2026.08.26', '조사실행'],
+        ['중국산 석도강판의 덤핑사실 및 국내산업피해 유무', '구제23-2026-5호', '석도강판', '2026.07.10', '조사실행'],
+    ];
+    const cases = ktcCases(rows, 'ongoing');
+    assert.equal(cases.length, 2);
+    assert.deepEqual(cases.map((c) => [c.country, c.key, c.jurisdiction]), [['China', 'steel_pipe', 'KR'], ['China', 'steel_coated', 'KR']]);
+    assert.equal(cases[0].latest.date, '2026-10-08');
+    assert.equal(cases[0].latest.stage_ko, '조사 진행 중');
+    assert.deepEqual(countriesOf('대만, 태국, 아랍에미리트연합산 PET 필름 종료재심사(2차)'), ['Taiwan', 'Thailand', 'UAE']);
+});
+
+test('a week KTC fails keeps the previous Korean rows', async () => {
+    const { build } = await import('../../scripts/steel_remedies/build.mjs');
+    const fr = { results: [{ document_number: '2026-09999', publication_date: '2026-09-01', title: 'Certain Cold-Rolled Steel Flat Products From Brazil: Continuation of Antidumping Duty Order' }], total_pages: 1 };
+    const fetchImpl = async (url) => new Response(JSON.stringify(String(url).includes('tron') ? [] : fr));
+    const previous = { cases: [{ jurisdiction: 'KR', country: 'China', key: 'steel_pipe', duty: 'AD', latest: { date: '2026-10-08' } }], kr_source: { name: 'KTC' } };
+    const doc = await build({ fetchImpl, previous, ktc: null });
+    assert.equal(doc.kr_source.carried_over, true);
+    assert.equal(doc.cases.filter((c) => c.jurisdiction === 'KR').length, 1);
+    const fresh = await build({ fetchImpl, previous, ktc: { cases: [], log: [{ menu: 'ongoing', error: 'x' }] } });
+    assert.equal(fresh.kr_source.carried_over, true);
+});

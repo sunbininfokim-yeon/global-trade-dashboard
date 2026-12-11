@@ -220,7 +220,7 @@ async function fetchAll(term, from, fetchImpl, maxPages) {
     return rows;
 }
 
-export async function build({ from = '2023-01-01', fetchImpl = fetch, now = () => new Date().toISOString(), maxPages = 15 } = {}) {
+export async function build({ from = '2023-01-01', fetchImpl = fetch, now = () => new Date().toISOString(), maxPages = 15, ktc = null, previous = null } = {}) {
     const seen = new Map();
     for (const term of TERMS) {
         for (const d of await fetchAll(term, from, fetchImpl, maxPages)) seen.set(d.document_number, d);
@@ -229,6 +229,15 @@ export async function build({ from = '2023-01-01', fetchImpl = fetch, now = () =
     const cases = buildCases([...seen.values()]).map((c) => ({ jurisdiction: 'US', ...c }));
     let eu = [], euError = null;
     try { eu = await fetchTron(fetchImpl); } catch (e) { euError = String(e.message || e).slice(0, 200); }
+    // Korea (KTC) comes from ktc.mjs's browser run; a week it fails keeps the
+    // last snapshot's Korean rows rather than dropping them from the table.
+    let kr = ktc?.cases?.length ? ktc.cases : null;
+    let krSource = { name: ktc?.source?.name || '무역위원회 무역구제조사', url: ktc?.source?.url || 'https://www.ktc.go.kr/main.do', log: ktc?.log || null };
+    if (!kr) {
+        kr = (previous?.cases || []).filter((c) => c.jurisdiction === 'KR');
+        krSource = { ...(previous?.kr_source || krSource), carried_over: true };
+    }
+    krSource.case_count = kr.length;
     return {
         schema_version: 1,
         generated_at: now(),
@@ -240,7 +249,8 @@ export async function build({ from = '2023-01-01', fetchImpl = fetch, now = () =
         notice_count: seen.size,
         case_count: cases.length + eu.length,
         eu_source: { name: 'EU TRON (DG TRADE trade defence investigations, ongoing)', api: TRON_API, case_count: eu.length, error: euError },
-        cases: [...cases, ...eu],
+        kr_source: krSource,
+        cases: [...cases, ...eu, ...kr],
         portals: portals.portals,
         measures: portals.measures,
     };
@@ -250,7 +260,8 @@ async function main() {
     const args = process.argv.slice(2);
     const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
     const out = opt('--out', OUT);
-    const doc = await build({ from: opt('--from', '2023-01-01') });
+    const read = async (path) => { try { return JSON.parse(await readFile(path, 'utf8')); } catch { return null; } };
+    const doc = await build({ from: opt('--from', '2023-01-01'), ktc: opt('--ktc') ? await read(opt('--ktc')) : null, previous: await read(out) });
     if (!doc.case_count) throw new Error('No steel cases parsed -- refusing to overwrite the snapshot');
     await writeFile(`${out}.tmp`, JSON.stringify(doc, null, 1) + '\n');
     await rename(`${out}.tmp`, out);

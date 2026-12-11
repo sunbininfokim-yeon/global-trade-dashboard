@@ -44,10 +44,18 @@ jobs:
           python -m unittest scripts/steel_output/test_build.py -v
           python -m unittest scripts/steel_cn/test_build.py -v
           node --test tests/steel/*.test.mjs
-      - name: Federal Register steel AD/CVD notices
+      # Korea Trade Commission: menus are JS form posts, so a real browser
+      # (the runner's preinstalled Chrome) clicks through and reads the tables.
+      - name: KTC investigations (browser)
+        id: ktc
+        continue-on-error: true
+        run: |
+          npm install --no-save --no-audit --no-fund playwright-core@1.49.1
+          node scripts/steel_remedies/ktc.mjs --out "$RUNNER_TEMP/ktc.json"
+      - name: Federal Register + EU TRON + KTC -> steel trade measures
         id: remedies
         continue-on-error: true
-        run: node scripts/steel_remedies/build.mjs --from 2024-01-01
+        run: node scripts/steel_remedies/build.mjs --from 2024-01-01 --ktc "$RUNNER_TEMP/ktc.json"
       - name: worldsteel crude steel production
         id: output
         continue-on-error: true

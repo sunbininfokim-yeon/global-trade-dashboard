@@ -311,7 +311,7 @@
         // the row's tooltip there and only gets its own column on the hub.
         const hub = key === 'steel';
         const day = (d) => `${d.slice(2, 4)}.${d.slice(5, 7)}.${d.slice(8, 10)}`;
-        const row = (c) => `<tr title="${esc(c.product_en)}"><td class="st-wrap">${esc(ko(c.country))}</td>${hub ? `<td class="st-wrap">${esc(c.product_en)}</td>` : ''}<td>${c.jurisdiction === 'EU' ? 'EU' : '미국'} ${c.duty === 'REVIEW' ? '재심' : esc(c.duty)}</td>
+        const row = (c) => `<tr title="${esc(c.product_en)}"><td class="st-wrap">${esc(ko(c.country))}</td>${hub ? `<td class="st-wrap">${esc(c.product_en)}</td>` : ''}<td>${({ EU: 'EU', KR: '한국' })[c.jurisdiction] || '미국'} ${c.duty === 'REVIEW' ? '재심' : esc(c.duty)}</td>
             <td class="st-wrap">${esc(c.latest.stage_ko)}</td><td><a href="${esc(c.latest.url)}" target="_blank" rel="noopener noreferrer">${day(c.latest.date)}</a></td></tr>`;
         const table = (list) => `<div class="st-tablewrap"><table class="st-dense"><thead><tr><th class="st-wrap">원산지</th>${hub ? '<th class="st-wrap">품목</th>' : ''}<th>조치</th><th class="st-wrap">최근 단계</th><th>공고일</th></tr></thead>
             <tbody>${list.map(row).join('')}</tbody></table></div>`;
@@ -322,7 +322,7 @@
         const measures = (doc.measures || []).filter((m) => (m.keys || []).includes(key));
         const portals = doc.portals || [];
         return `<div class="st-card"><p class="st-head">세계 통상규제 표</p>
-            <p class="st-note">미국 상무부 반덤핑(AD)·상계관세(CVD) — Federal Register 공고 ${num(doc.notice_count)}건에서 정리${doc.eu_source?.case_count ? ` · EU 진행 중 조사 ${doc.eu_source.case_count}건 (TRON, SG = 세이프가드)` : ''} · ${esc(String(doc.generated_at || '').slice(0, 10))} 기준</p>
+            <p class="st-note">미국 상무부 반덤핑(AD)·상계관세(CVD) — Federal Register 공고 ${num(doc.notice_count)}건에서 정리${doc.eu_source?.case_count ? ` · EU 진행 중 조사 ${doc.eu_source.case_count}건 (TRON, SG = 세이프가드)` : ''}${doc.kr_source?.case_count ? ` · 한국 무역위원회 ${doc.kr_source.case_count}건` : ''} · ${esc(String(doc.generated_at || '').slice(0, 10))} 기준</p>
             ${active.length ? `<p class="st-note">진행·부과 중 ${active.length}건${revoked ? ` (철회 ${revoked}건 제외)` : ''} · 원산지별: ${top}</p>
                 ${table(active.slice(0, 10))}
                 ${active.length > 10 ? `<details><summary class="st-note" style="cursor:pointer">나머지 ${active.length - 10}건 보기</summary>${table(active.slice(10))}</details>` : ''}`
