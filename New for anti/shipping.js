@@ -2174,6 +2174,124 @@
       ${finite(summary.remaining_types_share_pct) ? `<small class="shipping-note">기타·미분류 ${formatPct(summary.remaining_types_share_pct, 1)}</small>` : '<small class="shipping-note">선종 비중 미산출 · 구성 자료 불충분</small>'}
     </div>`;
   };
+  // ------------------------------------------------ global chokepoint cargo
+  // global_trade_mix.yml: which economies' container cargo and goods pass each
+  // chokepoint (30 economies, Comtrade x searoute). Loaded when the tab opens.
+  const GLOBAL_MIX_URL = '/public/data/global_trade_mix_v1.json';
+  const GLOBAL_LANES_URL = '/public/data/global_lanes_v1.json';
+  const lazyJson = url => {
+    let promise = null;
+    return () => {
+      promise = promise || fetch(url, { cache: 'no-cache' })
+        .then(response => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); })
+        .catch(error => { promise = null; throw error; });
+      return promise;
+    };
+  };
+  const loadGlobalMix = lazyJson(GLOBAL_MIX_URL);
+  const loadGlobalLanes = lazyJson(GLOBAL_LANES_URL);
+  // Whole world, Atlantic on the left: the Americas' east coast near -80, the
+  // US west coast wraps to 242.
+  const GMAP = { W: 960, H: 450, lon0: -100, lon1: 260, lat0: -52, lat1: 70 };
+  const gX = lon => (lon - GMAP.lon0) / (GMAP.lon1 - GMAP.lon0) * GMAP.W;
+  const gY = lat => (GMAP.lat1 - lat) / (GMAP.lat1 - GMAP.lat0) * GMAP.H;
+  const gWrap = lon => { let l = lon; while (l < GMAP.lon0) l += 360; while (l >= GMAP.lon1) l -= 360; return l; };
+  const gLand = geo => asArray(geo?.features).filter(f => f.id !== 'ATA').map(feature => {
+    // Unwrap each ring so it is continuous, then draw it at whichever 360-degree
+    // offsets overlap the view (the US shows on both edges: East Coast left,
+    // West Coast and Alaska right); the SVG clips the rest.
+    const ring = r => {
+      const pts = [];
+      r.forEach(([lo, la], i) => {
+        let l = lo;
+        if (i) { const prev = pts[i - 1][0]; while (l - prev > 180) l -= 360; while (l - prev < -180) l += 360; }
+        pts.push([l, la]);
+      });
+      const lo = Math.min(...pts.map(p => p[0])), hi = Math.max(...pts.map(p => p[0]));
+      return [-360, 0, 360].filter(off => hi + off >= GMAP.lon0 && lo + off <= GMAP.lon1)
+        .map(off => 'M' + pts.map(([l, la]) => `${gX(l + off).toFixed(1)},${gY(la).toFixed(1)}`).join('L') + 'Z').join('');
+    };
+    const g = feature.geometry || {};
+    return g.type === 'Polygon' ? g.coordinates.map(ring).join('')
+      : g.type === 'MultiPolygon' ? g.coordinates.map(p => p.map(ring).join('')).join('') : '';
+  }).join('');
+  const gPath = path => {
+    // Lanes are continuous in longitude; shift the whole lane so it starts on the map.
+    const shift = gWrap(path[0][0]) - path[0][0];
+    return 'M' + path.map(([lo, la]) => `${gX(lo + shift).toFixed(1)},${gY(la).toFixed(1)}`).join('L');
+  };
+  const chapterRow = (c, names) => Array.isArray(c)
+    ? { hs2: c[0], name_ko: names[c[0]] || `HS ${c[0]}`, usd: c[1], share: c[2] }
+    : { hs2: c.hs2, name_ko: c.name_ko, usd: c.usd, share: c.share_of_container_core };
+
+  const renderGlobalCargoInto = (pane, point) => {
+    pane.innerHTML = '<p class="shipping-empty">30개 경제권 교역 자료를 불러오는 중…</p>';
+    Promise.all([loadGlobalMix(), loadGlobalLanes(), loadWorldGeo().catch(() => null)]).then(([mix, lanes, geo]) => {
+      if (!pane.isConnected) return;
+      const corridor = asArray(mix.corridors).find(c => c.id === point.id);
+      if (!corridor) {
+        pane.innerHTML = `<p class="shipping-empty">${escapeHtml(point.name_ko)}은(는) 글로벌 컨테이너 분석(30개 경제권, 주요 해협 8곳) 범위 밖입니다.</p>`;
+        return;
+      }
+      const names = mix.chapter_names_ko || {};
+      const country = iso3 => asArray(mix.countries).find(c => c.iso3 === iso3)?.name_ko || iso3;
+      const nodeName = node => {
+        const port = asArray(lanes.ports).find(p => p.node === node);
+        return port && port.node !== port.iso3 ? `${country(port.iso3)}·${port.port_ko}` : country(port?.iso3 || node);
+      };
+      const byNodes = new Map(asArray(lanes.lanes).map(l => [`${l.a}|${l.b}`, l]));
+      const laneOf = (a, b) => byNodes.get(`${a}|${b}`) || byNodes.get(`${b}|${a}`);
+      // Undirected node-pair flows through this chokepoint, from the engine's legs.
+      const flows = new Map();
+      asArray(mix.pairs).forEach(p => {
+        const annual = p.container_core_usd_annualized ?? p.container_core_usd;
+        asArray(p.legs).forEach(leg => {
+          const lane = laneOf(leg.a, leg.b);
+          if (!lane || !asArray(lane.corridors).includes(point.id)) return;
+          const key = [leg.a, leg.b].sort().join('|');
+          const row = flows.get(key) || { lane, usd: 0, top: {} };
+          row.usd += annual * leg.share;
+          const first = asArray(p.top_container_chapters)[0];
+          if (first) { const c = chapterRow(first, names); row.top[c.hs2] = (row.top[c.hs2] || 0) + annual * leg.share; }
+          flows.set(key, row);
+        });
+      });
+      const ranked = [...flows.values()].sort((a, b) => b.usd - a.usd).slice(0, 25);
+      const max = Math.max(1, ...ranked.map(f => f.usd));
+      const lines = ranked.map(f => {
+        const top = Object.entries(f.top).sort((a, b) => b[1] - a[1])[0]?.[0];
+        return `<path d="${gPath(f.lane.path)}" fill="none" stroke="${mixColor(top)}" stroke-width="${(1 + 7 * Math.sqrt(f.usd / max)).toFixed(1)}" stroke-linecap="round" opacity="0.7">
+          <title>${escapeHtml(`${nodeName(f.lane.a)} ↔ ${nodeName(f.lane.b)} · ${formatUsdShort(f.usd)}/년 · 해로 ${formatNumber(f.lane.distance_nm)}nm`)}</title></path>`;
+      }).join('');
+      const [cx, cy] = [gX(gWrap(point.coordinates?.[0] ?? 0)), gY(point.coordinates?.[1] ?? 0)];
+      const closure = asArray(mix.closures).find(c => c.id === point.id);
+      const splitNote = Object.entries(mix.node_splits || {}).filter(([, v]) => v.basis === 'config_default').map(([iso3]) => country(iso3));
+      pane.innerHTML = `
+        <div class="shipping-kpi-grid">
+          ${kpi('지나는 컨테이너 화물 (연)', formatUsdShort(corridor.container_core_usd), `30개 경제권 교역의 ${formatPct((corridor.share_of_intra_asia || 0) * 100, 0)}`)}
+          ${kpi('적재 컨테이너 (연, 추정)', finite(corridor.container_core_teu_est) ? formatTeuShort(corridor.container_core_teu_est) : '—', `국가 쌍 구간 ${formatNumber(corridor.pairs)}개`)}
+        </div>
+        <div style="margin:10px 0">${asArray(corridor.top_chapters).map(c => `<span class="shipping-chip"><i class="mix-dot" style="background:${mixColor(c.hs2)}"></i>${escapeHtml(c.name_ko)} ${formatPct(c.share * 100, 0)}</span>`).join(' ')}</div>
+        <div class="cascade-map-wrap"><svg viewBox="0 0 ${GMAP.W} ${GMAP.H}" class="cascade-map-svg" role="img" aria-label="${escapeHtml(point.name_ko)}을 지나는 컨테이너 화물 흐름">
+          <rect width="${GMAP.W}" height="${GMAP.H}" fill="#0b1220" />
+          <path d="${gLand(geo)}" fill="#1e293b" stroke="#334155" stroke-width="0.4" />
+          ${lines}
+          <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="9" fill="none" stroke="#f87171" stroke-width="2" />
+          <text x="${(cx + 12).toFixed(1)}" y="${(cy - 8).toFixed(1)}" class="cascade-lane-label is-closed">${escapeHtml(point.name_ko)}</text>
+        </svg></div>
+        <div class="mix-legend"><span>선 색 = 1위 품목, 굵기 = 연간 화물액 (상위 ${ranked.length}개 구간)</span></div>
+        ${table(['주요 국가 쌍', { label: '연간 화물액', align: 'right' }],
+          asArray(corridor.top_pairs).map(p => `<tr><td>${escapeHtml(country(p.origin))} → ${escapeHtml(country(p.destination))}</td><td style="text-align:right;font-weight:600">${formatUsdShort(p.container_core_usd)}</td></tr>`).join(''))}
+        ${closure ? `<div class="shipping-callout" style="margin-top:14px"><strong>${escapeHtml(point.name_ko)}이 막히면:</strong>
+          ${closure.affected_usd ? `연 ${formatUsdShort(closure.affected_usd)}${finite(closure.affected_teu) ? ` (약 ${formatTeuShort(closure.affected_teu)})` : ''}의 화물이 ${escapeHtml(closure.via_ko || '우회')} 경로로 평균 +${formatNumber(closure.avg_extra_nm)}해리(편도 약 +${formatNumber(closure.avg_extra_days, 1)}일)를 더 갑니다.${finite(closure.extra_capacity_teu) ? ` 같은 화물을 실으려면 선복 약 ${formatTeuShort(closure.extra_capacity_teu)}가 더 필요합니다.` : ''}` : ''}
+          ${closure.stranded_usd ? ` 우회로가 없는 화물(항만이 해협 안쪽)은 연 ${formatUsdShort(closure.stranded_usd)}입니다.` : ''}</div>` : ''}
+        <p class="shipping-note">${escapeHtml(mix.boundary_ko || '')}${splitNote.length ? ` 지금 ${escapeHtml(splitNote.join(', '))}의 항만 배분은 가정값입니다.` : ''} Comtrade ${formatDate(mix.generated_at)} 수집. 30개 경제권 밖(아프리카 대부분, 중남미 일부 등)의 화물은 포함하지 않습니다.</p>`;
+    }).catch(() => {
+      if (!pane.isConnected) return;
+      pane.innerHTML = '<p class="shipping-empty">글로벌 컨테이너 화물 자료가 아직 없습니다 (매주 목요일 갱신).</p>';
+    });
+  };
+
   const renderChokepoints = (data, root, showAll = false) => {
     destroyCharts();
     const allPoints = data.ui.chokepoints;
@@ -2304,7 +2422,7 @@
         return;
       }
       // Official and AIS volumes share one tab; old /official and /ais links land on it.
-      const tabs = [['volume', '물동량'], ['conditions', '통항 여건']];
+      const tabs = [['volume', '물동량'], ['cargo', '컨테이너 화물'], ['conditions', '통항 여건']];
       const requestedTab = ['official', 'ais'].includes(initialTab) ? 'volume' : initialTab;
       let activeTab = (requestedTab && tabs.some(([key]) => key === requestedTab)) ? requestedTab : 'volume';
       shipSyncUrl('shipping_chokepoints', [openId, activeTab]);
@@ -2351,6 +2469,7 @@
           if (hasOfficial) renderCompactOfficialCargo(point, pane.querySelector('[data-volume-official]'));
           bindObservedTypeComparison(pane, point);
         }
+        if (key === 'cargo') renderGlobalCargoInto(pane, point);
         if (key === 'conditions') {
           pane.innerHTML = `
             <p class="shipping-note"><strong>${escapeHtml(risk.primary_constraint_label_ko || '주요 제약')}:</strong> ${escapeHtml(risk.mechanism_ko || '제약 설명 없음')}</p>
