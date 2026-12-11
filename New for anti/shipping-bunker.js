@@ -187,6 +187,24 @@
     `<section class="shipping-panel"><div class="shipping-panel-heading"><div><p class="shipping-panel-kicker">${esc(kicker)}</p><h2>${esc(title)}</h2></div>${extra}</div>${body}</section>`;
   const badge = (text, title) => `<span class="shipping-badge estimated" title="${esc(title)}">${esc(text)}</span>`;
 
+  // 빈 칸·음수·범위 밖 입력을 조용히 0 으로 계산하지 않고, 무엇을 고쳐야 하는지 알려 준다
+  // 받침 유무로 조사를 고른다 (가격을 / 비중은 / 수량을 / 값을)
+  const josa = (word, withBatchim, without) => {
+    const c = word.charCodeAt(word.length - 1) - 0xac00;
+    return word + (c >= 0 && c <= 11171 && c % 28 !== 0 ? withBatchim : without);
+  };
+  const readNumber = (el, label, { min = 0, max = Infinity, positive = false } = {}) => {
+    const raw = String(el.value ?? '').trim();
+    const v = Number(raw);
+    if (raw === '' || !Number.isFinite(v)) return { error: `${josa(label, '을', '를')} 입력하세요.` };
+    if (positive ? v <= 0 : v < min) return { error: `${josa(label, '은', '는')} ${positive ? '0보다 커야' : `${min} 이상이어야`} 합니다.` };
+    if (v > max) return { error: `${josa(label, '은', '는')} ${max} 이하여야 합니다.` };
+    return { value: v };
+  };
+  const firstError = fields => Object.values(fields).find(f => f.error)?.error;
+  const valuesOf = fields => Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, f.value]));
+  const inputError = msg => `<p class="shipping-empty bunker-input-error">${esc(msg)}</p>`;
+
   const cache = {};
   const load = url => {
     cache[url] = cache[url] || fetch(url, { cache: 'no-cache' })
@@ -238,8 +256,9 @@
     let regUsd = 0, regNote = 'EU 무관 항차';
     if (input.scope !== 'none' && rc && fe) {
       const year = 2026;
-      const a = rc.voyageCost(fe, { year, fuel: 'hfo', tonnes: v.vlsfoT, scope: input.scope, euaPrice: input.eua, poolPrice: poolPrice ?? 0 });
-      const b = v.mgoT > 0 ? rc.voyageCost(fe, { year, fuel: 'mdo_mgo', tonnes: v.mgoT, scope: input.scope, euaPrice: input.eua, poolPrice: poolPrice ?? 0 }) : { total_eur: 0, ets: { cost_eur: 0 }, fueleu: { cost_eur: 0 } };
+      const none = { total_eur: 0, ets: { cost_eur: 0 }, fueleu: { cost_eur: 0 } };
+      const a = v.vlsfoT > 0 ? rc.voyageCost(fe, { year, fuel: 'hfo', tonnes: v.vlsfoT, scope: input.scope, euaPrice: input.eua, poolPrice: poolPrice ?? 0 }) : none;
+      const b = v.mgoT > 0 ? rc.voyageCost(fe, { year, fuel: 'mdo_mgo', tonnes: v.mgoT, scope: input.scope, euaPrice: input.eua, poolPrice: poolPrice ?? 0 }) : none;
       const eur = a.total_eur + b.total_eur;
       regUsd = eur * input.fx;
       regNote = `ETS €${num(a.ets.cost_eur + b.ets.cost_eur)} + FuelEU €${num(a.fueleu.cost_eur + b.fueleu.cost_eur)} (2026년 기준)`;
@@ -345,11 +364,20 @@
         out.innerHTML = '<p class="shipping-empty">이 선종의 MRV 하루 소비량이 아직 없습니다. "가정값 바꾸기"에서 해상 하루 소비량을 입력하세요.</p>';
         return;
       }
+      const eu = form.scope.value !== 'none';
+      const fields = {
+        eca: readNumber(form.eca, 'ECA 구간 비중', { max: 100 }),
+        vlsfo: readNumber(form.vlsfo, 'VLSFO 가격'),
+        mgo: readNumber(form.mgo, 'MGO 가격'),
+        eua: eu ? readNumber(form.eua, 'EUA 가격') : { value: 0 },
+        fx: eu ? readNumber(form.fx, 'EUR/USD 환율', { positive: true }) : { value: 1 }
+      };
+      const bad = firstError(fields);
+      if (bad) { form.querySelector('.bunker-adv').open = true; out.innerHTML = inputError(bad); return; }
       // 입력한 소비량은 항로 기준 속도에서의 값으로 보고 현재 속도로 조정
       const input = {
         shipLabel: `${SIZE_Q.find(([k]) => k === form.size.value)[1].split(' ')[0]} ${SHIP_TYPE_KO[route.shipType]}`,
-        speed, burnAtSpeed: burnAtSpeed(burn, route.refSpeed, speed), eca: Number(form.eca.value), vlsfo: Number(form.vlsfo.value),
-        mgo: Number(form.mgo.value), scope: form.scope.value, eua: Number(form.eua.value), fx: Number(form.fx.value)
+        speed, burnAtSpeed: burnAtSpeed(burn, route.refSpeed, speed), scope: form.scope.value, ...valuesOf(fields)
       };
       try { out.innerHTML = costResult(input, route, perDay, poolPrice); }
       catch (e) { out.innerHTML = `<p class="shipping-empty">${esc(e.message)}</p>`; }
@@ -436,9 +464,13 @@
 
     const f = mount.querySelector('[data-asia-fuel]');
     const update = () => {
-      const speed = +f.speed.value, price = +f.vlsfo.value;
+      const speed = +f.speed.value;
       const sizeLabel = SIZE_Q.find(([k]) => k === f.size.value)[1].split(' ')[0];
       f.speedOut.value = `${num(speed, 1)}노트`;
+      const priceField = readNumber(f.vlsfo, 'VLSFO 가격');
+      const headlineEl = mount.querySelector('[data-asia-headline]');
+      if (priceField.error) { headlineEl.innerHTML = inputError(priceField.error); return; }
+      const price = priceField.value;
       const burn = burnAtSpeed(perDay[f.size.value], INTRA_REF_SPEED, speed);
       const leg = (a, b) => {
         const nm = seaDistanceNm(a, b);
@@ -508,12 +540,25 @@
   const fmtDt = d => d ? new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Singapore', dateStyle: 'medium', timeStyle: 'short' }).format(d) : '—';
 
   const tradeResult = f => {
-    const qty = +f.qty.value, buy = +f.buy.value, sell = +f.sell.value;
-    const etaLocal = f.eta.value;
-    const eta = new Date(`${etaLocal}:00+08:00`);
+    const fields = {
+      qty: readNumber(f.qty, '수량', { positive: true }),
+      buy: readNumber(f.buy, '공급자에게 사는 값', { positive: true }),
+      sell: readNumber(f.sell, '선주에게 파는 값', { positive: true }),
+      limit: readNumber(f.limit, '신용 한도'),
+      exposure: readNumber(f.exposure, '이미 받을 돈'),
+      sq: readNumber(f.sq, '품질 클레임 기간', { positive: true }),
+      sp: readNumber(f.sp, '지불 기일'),
+      st: readNumber(f.st, '수량 허용오차', { max: 100 }),
+      avg: readNumber(f.avg, '실제 월평균', { positive: true })
+    };
+    const bad = firstError(fields);
+    if (bad) return inputError(bad);
+    const eta = new Date(`${f.eta.value}:00+08:00`);
+    if (!f.eta.value || Number.isNaN(eta.getTime())) return inputError('싱가포르 도착 예정 시각을 입력하세요.');
+    const { qty, buy, sell } = valuesOf(fields);
     const sellValue = qty * sell;
-    const credit = creditCheck(+f.exposure.value, sellValue, +f.limit.value);
-    const ours = { ...SUPPLIER_GTC, quality_notice_days: +f.sq.value, payment_days: +f.sp.value, qty_tolerance_pct: +f.st.value };
+    const credit = creditCheck(fields.exposure.value, sellValue, fields.limit.value);
+    const ours = { ...SUPPLIER_GTC, quality_notice_days: fields.sq.value, payment_days: fields.sp.value, qty_tolerance_pct: fields.st.value };
     const mism = termMismatches(SUPPLIER_GTC, ours);
     const ready = noticeDeadline(eta, 72, { tz: 'Asia/Singapore' });
     const final = noticeDeadline(eta, 48, { tz: 'Asia/Singapore' });
@@ -524,7 +569,7 @@
     // 계약 시점의 월평균 예상치(REF_AVG)에서 공급가 = 입력한 매수가가 되도록 프리미엄을 정한다.
     // 매수 스왑(고정 REF_AVG 지불, 월평균 수취)이 공급가 변동을 상쇄해 마진을 고정한다.
     const premium = buy - REF_AVG;
-    const avg = +f.avg.value;
+    const avg = fields.avg.value;
     const buyFloating = avg + premium;
     const unhedged = dealPnl({ qtyT: qty, buyPrice: buyFloating, sellPrice: sell });
     const hedged = f.hedge.value === 'buy'
