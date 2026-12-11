@@ -34,6 +34,7 @@ SOURCES = {
     "cisa": "중국강철공업협회 가격지수·조강",
     "jisf": "일본철강연맹 월간 생산",
     "aco_brasil": "브라질 Aço Brasil 월간 통계",
+    "worldstainless": "세계스테인리스협회 분기 생산",
 }
 
 
@@ -45,7 +46,7 @@ def _load(path: Path) -> Optional[Dict]:
 
 
 def judge(outcomes: Dict[str, str], measures: Optional[Dict], output: Optional[Dict], cn: Optional[Dict],
-          assoc: Optional[Dict] = None) -> Dict[str, Optional[str]]:
+          assoc: Optional[Dict] = None, stainless: Optional[Dict] = None) -> Dict[str, Optional[str]]:
     """source -> None when this run produced data for it, else the reason."""
     out: Dict[str, Optional[str]] = {}
     rem_ok = outcomes.get("remedies") == "success" and measures is not None
@@ -69,6 +70,9 @@ def judge(outcomes: Dict[str, str], measures: Optional[Dict], output: Optional[D
             out[sid] = f"assoc step {outcomes.get('assoc')}"
         else:
             out[sid] = errs.get(sid) if sid in errs else (None if assoc else "assoc file missing")
+    out["worldstainless"] = None if outcomes.get("stainless") == "success" and stainless and not stainless.get("errors") \
+        else ((stainless or {}).get("errors") and str(stainless["errors"][0].get("error"))[:160]) \
+        or f"stainless step {outcomes.get('stainless')}"
     return out
 
 
@@ -105,7 +109,8 @@ def main() -> int:
     a = ap.parse_args()
     outcomes = dict(kv.split("=", 1) for kv in a.outcomes.split(",") if "=" in kv)
     failures = judge(outcomes, _load(DATA / "steel_trade_measures_v1.json"), _load(DATA / "steel_output_v1.json"),
-                     _load(DATA / "steel_cn_v1.json"), _load(DATA / "steel_assoc_v1.json"))
+                     _load(DATA / "steel_cn_v1.json"), _load(DATA / "steel_assoc_v1.json"),
+                     _load(DATA / "steel_stainless_v1.json"))
     doc = update(_load(Path(a.out)), failures, datetime.now(timezone.utc))
     Path(a.out).write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n")
     for sid, v in doc["sources"].items():

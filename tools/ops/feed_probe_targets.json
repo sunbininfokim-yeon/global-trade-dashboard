@@ -5,54 +5,24 @@
  ],
  "targets": [
   {
-   "group": "assoc_stats",
-   "id": "jisf_production",
-   "url": "https://www.jisf.or.jp/en/statistics/production/index.html",
-   "link_re": "[^\\\"' ]+\\.(?:xlsx?|csv|pdf|html)",
-   "link_text": true,
-   "samples": 25,
+   "group": "stainless",
+   "id": "worldstainless_feed_body",
+   "url": "https://worldstainless.org/feed/",
+   "show_body": 2500
+  },
+  {
+   "group": "stainless",
+   "id": "worldstainless_release_guess",
+   "url": "https://worldstainless.org/media/press-releases/stainless-steel-melt-shop-production-increases-by-4-2-in-the-first-nine-months-of-2026/",
    "context": [
-    "Crude",
-    "crude steel",
     "thousand",
-    "tons"
+    "Europe",
+    "China",
+    "Total",
+    "Q3",
+    "Region"
    ],
-   "context_width": 500
-  },
-  {
-   "group": "assoc_stats",
-   "id": "jisf_production_ts",
-   "url": "https://www.jisf.or.jp/en/statistics/production/TimeSeries.html",
-   "link_re": "[^\\\"' ]+\\.(?:xlsx?|csv|pdf)",
-   "link_text": true,
-   "samples": 25,
-   "context": [
-    "Crude",
-    "Hot",
-    "thousand"
-   ],
-   "context_width": 500
-  },
-  {
-   "group": "assoc_stats",
-   "id": "acobrasil_stats",
-   "url": "https://www.acobrasil.org.br/site/estatistica-mensal/",
-   "link_re": "[^\\\"' ]+\\.(?:pdf|xlsx?)",
-   "link_text": true,
-   "samples": 10,
-   "context": [
-    "Aço Bruto",
-    "aço bruto",
-    "Produção",
-    "consumo aparente"
-   ],
-   "context_width": 400
-  },
-  {
-   "group": "assoc_stats",
-   "id": "acobrasil_xls",
-   "url": "https://www.acobrasil.org.br/site/wp-content/uploads/2026/11/Performance-Mensal_2026.10.xls",
-   "show_body": 200
+   "context_width": 900
   }
  ]
 }
