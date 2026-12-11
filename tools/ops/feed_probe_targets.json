@@ -5,48 +5,44 @@
  ],
  "targets": [
   {
-   "group": "cisa_cols",
-   "id": "cisa_17b6a9a2",
-   "url": "https://www.chinaisa.org.cn/gxportal/xfpt/portal/getIndexArticleList",
-   "post": "params=%257B%2522columnId%2522%253A%252217b6a9a214c94ccc28e56d4d1a2dbb5acef3e73da431ddc0a849a4dcfc487d04%2522%252C%2522pattern%2522%253A%2522yyyy-MM-dd%2522%257D",
-   "show_body": 1800
+   "group": "cisa_price",
+   "id": "cisa_8items_article",
+   "url": "https://www.chinaisa.org.cn/gxportal/xfgl/portal/content.html?articleId=76cb5039b709c0e6468babc7e392c5426e08d68a12f824eadc7ecf261ef3bc74&columnId=17b6a9a214c94ccc28e56d4d1a2dbb5acef3e73da431ddc0a849a4dcfc487d04",
+   "render": true,
+   "context": [
+    "螺纹钢",
+    "热轧",
+    "元/吨",
+    "价格指数",
+    "冷轧"
+   ],
+   "context_width": 700
   },
   {
-   "group": "cisa_cols",
-   "id": "cisa_1b4316d9",
-   "url": "https://www.chinaisa.org.cn/gxportal/xfpt/portal/getIndexArticleList",
-   "post": "params=%257B%2522columnId%2522%253A%25221b4316d9238e09c735365896c8e4f677a3234e8363e5622ae6e79a5900a76f56%2522%252C%2522pattern%2522%253A%2522yyyy-MM-dd%2522%257D",
-   "show_body": 1800
-  },
-  {
-   "group": "cisa_cols",
-   "id": "cisa_a83c48fa",
-   "url": "https://www.chinaisa.org.cn/gxportal/xfpt/portal/getIndexArticleList",
-   "post": "params=%257B%2522columnId%2522%253A%2522a83c48faeb34065fd9b33d3c84957a152675141458aedc0ec454b760c9fcad65%2522%252C%2522pattern%2522%253A%2522yyyy-MM-dd%2522%257D",
-   "show_body": 1800
-  },
-  {
-   "group": "cisa_cols",
-   "id": "cisa_268f86fd",
-   "url": "https://www.chinaisa.org.cn/gxportal/xfpt/portal/getIndexArticleList",
-   "post": "params=%257B%2522columnId%2522%253A%2522268f86fdf61ac8614f09db38a2d0295253043b03e092c7ff48ab94290296125c%2522%252C%2522pattern%2522%253A%2522yyyy-MM-dd%2522%257D",
-   "show_body": 1800
-  },
-  {
-   "group": "ktc",
-   "id": "ktc_press_click",
+   "group": "ktc_detail",
+   "id": "ktc_press_tinplate",
    "url": "https://www.ktc.go.kr/main.do",
    "render": true,
-   "render_js": "[...document.querySelectorAll('a')].find(a => a.textContent.replace(/\\s+/g,'') === '보도자료').click()",
-   "link_re": "(?:javascript:[^\\\"']+|[^\\\"' ]*View\\.do\\?[^\\\"' ]*)",
-   "link_text": true,
-   "samples": 30,
+   "render_js": "[...document.querySelectorAll('a')].find(a => a.textContent.includes('석도강판 덤핑조사 예비판정')).click()",
    "context": [
-    "판정",
+    "%",
+    "덤핑률",
     "덤핑방지관세",
-    "%"
+    "잠정"
    ],
-   "context_width": 300
+   "context_width": 400
+  },
+  {
+   "group": "ktc_detail",
+   "id": "ktc_press_hbeam",
+   "url": "https://www.ktc.go.kr/main.do",
+   "render": true,
+   "render_js": "[...document.querySelectorAll('a')].find(a => a.textContent.includes('H형강, 봉강 덤핑조사 판정')).click()",
+   "context": [
+    "%",
+    "덤핑률"
+   ],
+   "context_width": 400
   }
  ]
 }
