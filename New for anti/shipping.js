@@ -971,7 +971,7 @@
         <p class="shipping-note">${escapeHtml(cascade.status_note_ko || '')} ${escapeHtml(cascade.warning_ko || '')}</p>
       </details>
       <p class="shipping-note">우회하면 같은 화물을 실어 나르는 데 배가 더 필요합니다. 그 부족분을 <strong>유휴선 → 새로 인도되는 배 → 다른 항로에서 빼 온 배</strong> 순서로 메웁니다. 다른 항로에서는 투입 선복에 비례해 빼 오고, 스트레스 시나리오만 역내 아시아에서 더 많이 빼 옵니다. 역내 항로는 대형선이 빠지면 중소형선이 연쇄 이동해 피더 용선료·역내 운임이 함께 오르기 쉽습니다. 지도의 선 굵기는 항로에 투입된 선복(TEU)이고 경로는 대표 항만 사이 바닷길입니다.</p>`,
-      badge('시나리오 추정', 'estimated', '원문 미확인 앵커 + 배분 가정'));
+      badge('시나리오 추정', 'estimated', '일부 원문 확인 앵커 + 배분 가정'));
   };
 
   // ------------------------------------------------------------ cascade map
@@ -3229,7 +3229,7 @@
           </div>
           <p class="shipping-note">대형선이 우회 항로로 빠지면 역내 항로의 선복이 줄어든다는 모델 시나리오입니다. 위 관측의 기항 감소와 같은 단위(TEU 선복 vs 기항 횟수)가 아니므로 방향과 시차만 비교하세요. 시나리오별 곡선은 봉쇄 시뮬레이터 ③단계에 있습니다.</p>
           <button type="button" class="shipping-secondary-control shipping-open-simulator" data-open-simulator="suez">수에즈 봉쇄 시뮬레이션 →</button>`,
-          badge('시나리오 추정', 'estimated', '원문 미확인 앵커 + 배분 가정')) : ''}`;
+          badge('시나리오 추정', 'estimated', '일부 원문 확인 앵커 + 배분 가정')) : ''}`;
 
       mount.querySelector('[data-open-simulator]')?.addEventListener('click', event => openSimulatorFor(event.currentTarget.dataset.openSimulator));
       renderTradeMixInto(mount.querySelector('[data-trade-mix]'), monitor, data);

@@ -1,7 +1,7 @@
 {
   "as_of": "2026-01-01",
-  "status": "estimate_anchor_unverified",
-  "status_note_ko": "업계 공개 논평 수준의 대략값입니다. UNCTAD·BIMCO 원문으로 확인하지 못했습니다. 확인되면 이 파일의 숫자만 바꿉니다.",
+  "status": "estimate_anchor_partially_verified",
+  "status_note_ko": "앵커 일부는 원문으로 확인했습니다(2026-12-11, verify_anchors.py): 세계 선대 3,400만 TEU(BIMCO), 역내 아시아 260만 TEU(Alphaliner, 5.3M에서 수정), 유휴선 규모. 태평양 횡단 600만 TEU와 월 신조선 인도 15만 TEU는 아직 원문 미확인 추정입니다.",
   "container_fleet_teu": 34000000,
   "cargo_tonnes_per_teu": 10,
   "cargo_tonnes_per_teu_note_ko": "적재 컨테이너 1TEU당 평균 화물 무게 가정입니다. 항로·품목별로 약 7~14t으로 달라 대략값입니다.",
@@ -32,7 +32,7 @@
   ],
   "donor_trades": [
     {"id": "transpacific", "name_ko": "태평양 횡단", "deployed_teu": 6000000},
-    {"id": "intra_asia", "name_ko": "역내 아시아 (한·중·일·동남아)", "deployed_teu": 5300000, "is_local": true}
+    {"id": "intra_asia", "name_ko": "역내 아시아 (한·중·일·동남아)", "deployed_teu": 2600000, "is_local": true, "source_ko": "Alphaliner 2025-08-15 조사: 국내 운송 제외 국제 역내 아시아 서비스 2,584,148 TEU(전년 대비 +6.2%). The Loadstar 보도, CI 원문 확인(verify_anchors.py). 이전 값 5.3M은 원문 미확인 추정이었음."}
   ],
   "residual_donor": {"id": "other_trades", "name_ko": "기타 항로 (대서양·남미·아프리카·오세아니아 등)"},
   "scenarios": [
