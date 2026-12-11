@@ -19,7 +19,10 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "intra_asia_trade_mix_v1"
+      "enum": [
+        "intra_asia_trade_mix_v1",
+        "global_trade_mix_v1"
+      ]
     },
     "generated_at": {
       "type": "string",
@@ -126,31 +129,62 @@
             "type": "array",
             "maxItems": 8,
             "items": {
-              "type": "object",
-              "required": [
-                "hs2",
-                "name_ko",
-                "usd",
-                "share_of_container_core",
-                "kg"
-              ],
-              "properties": {
-                "hs2": {
-                  "type": "string",
-                  "pattern": "^[0-9]{2}$"
-                },
-                "usd": {
-                  "type": "number",
-                  "minimum": 0
-                },
-                "kg": {
-                  "type": [
-                    "number",
-                    "null"
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "hs2",
+                    "name_ko",
+                    "usd",
+                    "share_of_container_core",
+                    "kg"
                   ],
-                  "minimum": 0
+                  "properties": {
+                    "hs2": {
+                      "type": "string",
+                      "pattern": "^[0-9]{2}$"
+                    },
+                    "usd": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "kg": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  }
+                },
+                {
+                  "type": "array",
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "prefixItems": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9]{2}$"
+                    },
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  ]
                 }
-              }
+              ]
             }
           },
           "monthly_container_core_usd_m": {
@@ -189,11 +223,11 @@
               "properties": {
                 "a": {
                   "type": "string",
-                  "pattern": "^[A-Z]{3}(_[NS])?$"
+                  "pattern": "^[A-Z]{3}(_[NSEW])?$"
                 },
                 "b": {
                   "type": "string",
-                  "pattern": "^[A-Z]{3}(_[NS])?$"
+                  "pattern": "^[A-Z]{3}(_[NSEW])?$"
                 },
                 "share": {
                   "type": "number",

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
-from shipping_capacity.intra_asia_lanes import corridors_crossed, simplify
+from shipping_capacity.intra_asia_lanes import corridors_crossed, simplify, unwrap
 
 ROOT = Path(__file__).resolve().parents[1]
 LANES = json.loads((ROOT.parents[1] / "public" / "data" / "intra_asia_lanes_v1.json").read_text())
@@ -53,6 +53,14 @@ class GeometryTests(unittest.TestCase):
     def test_simplify_keeps_ends_and_drops_collinear_points(self):
         self.assertEqual(simplify([[0, 0], [1, 0.01], [2, 0], [3, 0]]), [[0, 0], [3, 0]])
         self.assertEqual(len(simplify([[0, 0], [1, 2], [2, 0]])), 3)
+
+    def test_a_pacific_crossing_is_not_drawn_round_the_globe(self):
+        africa = [{"id": "cape", "bboxes": [[15.0, -38.5, 26.0, -33.8]]}]
+        # Savannah -> Panama -> Pacific in searoute's continuous longitudes (past -180),
+        # then the pinned Melbourne endpoint at +144.9.
+        path = [[-81.1, 32.1], [-79.6, 9.0], [-150.0, -20.0], [-215.1, -37.9], [144.9, -37.85]]
+        self.assertEqual(corridors_crossed(path, africa), [])
+        self.assertEqual(unwrap([[179.0, 0.0], [-179.0, 0.0]]), [[179.0, 0.0], [181.0, 0.0]])
 
     def test_long_segment_through_a_box_is_detected(self):
         corridors = [{"id": "box", "bboxes": [[4.9, -1, 5.1, 1]]}]
