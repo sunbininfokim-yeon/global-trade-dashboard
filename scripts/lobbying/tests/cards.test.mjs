@@ -177,4 +177,31 @@ test('incremental: loads only activities of changed records', async () => {
   assert.ok(paths[0].startsWith('lobby_records?select=record_id') && paths[0].includes('updated_at=gte.2026-12-10T06:00:00.000Z'));
   assert.ok(paths[1].includes('record_id=in.("lda:x")'));
   assert.ok(paths.some(p => p.startsWith('lobby_current_units?')), 'FARA is always read whole');
+test('parent companies: US subsidiaries get the parent country', async () => {
+  const { parentOf } = await import('../parents.mjs');
+  const cases = {
+    'SAMSUNG ELECTRONICS AMERICA, INC.': 'KR', 'SK AMERICAS, INC.': 'KR', 'LG ENERGY SOLUTIONS, LTD.': 'KR',
+    'HANWHA Q CELLS AMERICA INC.': 'KR', 'COUPANG, INC.': 'KR', 'HD HYUNDAI ELECTRIC CO. LTD.': 'KR',
+    'DAERYOOK & AJU LLC (ON BEHALF OF POSCO INTERNATIONAL CORPORATION)': 'KR',
+    'TOYOTA MOTOR NORTH AMERICA, INC.': 'JP', 'TSMC ARIZONA': 'TW', 'GENENTECH, INC.': 'CH',
+    'TIBER CREEK GROUP OBO SIEMENS HEALTHINEERS': 'DE', 'ABB, INC.': 'CH', 'AVANGRID, INC.': 'ES',
+  };
+  for (const [name, country] of Object.entries(cases)) assert.equal(parentOf(name)?.country, country, name);
+  for (const name of ['UNIVERSITY OF ROCHESTER', 'CJ LAKE, LLC (ON BEHALF OF COUNTY OF ALAMEDA)', 'ABBOTT LABORATORIES',
+    'ABBVIE INC.', 'SK HART MANAGEMENT, LLC', 'TIKTOK USDS JOINT VENTURE LLC', 'TWENTY-SIX DEFENSE FKA ELBIT SYSTEMS OF AMERICA',
+    'HARD ROCK JAPAN K.K.', 'CITY OF CHARLOTTE', 'INTEL CORPORATION'])
+    assert.equal(parentOf(name), null, name);
+});
+
+test('parent companies: card country, actor country and entity provenance', () => {
+  const us = { ...record, client_name: 'SAMSUNG ELECTRONICS AMERICA, INC.', foreign_entities: [] };
+  const card = ldaCard(activity('CHIPS Act incentives'), us);
+  assert.equal(card.actor_country, 'KR');
+  assert.deepEqual(card.countries, ['US', 'KR']);
+  assert.deepEqual(card.foreign_entities, [{ name: 'Samsung', country: 'KR', via: 'parent' }]);
+  // already disclosed as a foreign entity: no duplicate
+  const disclosed = ldaCard(activity('x'), { ...us, foreign_entities: [{ name: 'SAMSUNG ELECTRONICS CO', country: 'KR' }] });
+  assert.equal(disclosed.foreign_entities.length, 1);
+  // unmapped client keeps the filed country
+  assert.equal(ldaCard(activity('x'), { ...record, client_name: 'INTEL CORPORATION', foreign_entities: [] }).actor_country, 'US');
 });

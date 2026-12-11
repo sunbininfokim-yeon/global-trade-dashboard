@@ -1,0 +1,128 @@
+// Foreign parent companies of LDA clients that file through a US subsidiary
+// (Samsung Electronics America -> KR). LDA records those as US clients, so
+// country filters missed them. Curated from client names seen in the cards
+// (2026-12-11); patterns are matched against the client name, including
+// "<firm> on behalf of <client>" forms. Keep patterns anchored: the first draft
+// also caught Rochester (Roche), CJ Lake (CJ), Abbott (ABB) and SK Hart (SK).
+//
+// [pattern, parent, ISO2]
+const P = [
+  // Korea
+  [/\bSAMSUNG\b/, 'Samsung', 'KR'],
+  [/^SK AMERICAS\b|\bSK (HYNIX|INNOVATION|ON|BATTERY|SILTRON|E&S|TELECOM|ECOPLANT|CHEMICALS)\b/, 'SK Group', 'KR'],
+  [/^LG\b|\bLG (ELECTRONICS|ENERGY SOLUTIONS?|CHEM|DISPLAY)\b/, 'LG Group', 'KR'],
+  [/\bHD HYUNDAI\b/, 'HD Hyundai', 'KR'],
+  [/\bHYUNDAI\b/, 'Hyundai Motor Group', 'KR'],
+  [/^KIA\b/, 'Hyundai Motor Group', 'KR'],
+  [/\bHANWHA\b/, 'Hanwha', 'KR'],
+  [/\bPOSCO\b/, 'POSCO', 'KR'],
+  [/\bCOUPANG\b/, 'Coupang', 'KR'],  // US-listed, operates in Korea
+  [/\bDOOSAN\b/, 'Doosan', 'KR'],
+  [/\bKOREA ZINC\b/, 'Korea Zinc', 'KR'],
+  [/^CJ AMERICA\b/, 'CJ Group', 'KR'],
+  [/\bCELLTRION\b/, 'Celltrion', 'KR'],
+  [/^KOREA INTERNATIONAL TRADE ASSOCIATION\b/, 'Korea International Trade Association', 'KR'],
+  // Japan
+  [/\bTOYOTA\b/, 'Toyota', 'JP'],
+  [/\bHONDA\b/, 'Honda', 'JP'],
+  [/^NISSAN\b/, 'Nissan', 'JP'],
+  [/^MAZDA\b/, 'Mazda', 'JP'],
+  [/\bSUBARU\b/, 'Subaru', 'JP'],
+  [/^SONY\b/, 'Sony', 'JP'],
+  [/^HITACHI\b/, 'Hitachi', 'JP'],
+  [/^TOSHIBA\b/, 'Toshiba', 'JP'],
+  [/^MITSUBISHI\b/, 'Mitsubishi', 'JP'],
+  [/\bSOFTBANK\b/, 'SoftBank Group', 'JP'],
+  [/^NIPPON STEEL\b/, 'Nippon Steel', 'JP'],
+  [/^NIPPON YUSEN\b/, 'NYK Line', 'JP'],
+  [/^DENSO\b/, 'Denso', 'JP'],
+  [/\bTAKEDA\b/, 'Takeda', 'JP'],
+  [/^FUJIFILM\b/, 'Fujifilm', 'JP'],
+  [/^KYOCERA\b/, 'Kyocera', 'JP'],
+  [/^CANON\b/, 'Canon', 'JP'],
+  [/^NTT\b/, 'NTT', 'JP'],
+  [/^RAKUTEN\b/, 'Rakuten', 'JP'],
+  [/^SUMITOMO\b/, 'Sumitomo', 'JP'],
+  [/^YAMAHA\b/, 'Yamaha', 'JP'],
+  [/^JAPAN TOBACCO\b/, 'Japan Tobacco', 'JP'],
+  [/^7-ELEVEN\b/, 'Seven & i Holdings', 'JP'],
+  [/^BRIDGESTONE\b/, 'Bridgestone', 'JP'],
+  [/^(JAPAN AUTO|FEDERATION OF ELECTRIC POWER CO|NIPPON KEIZAI DANTAI)/, 'Japanese industry association', 'JP'],
+  // Greater China
+  [/\bTSMC\b|^TAIWAN SEMICONDUCTOR\b/, 'TSMC', 'TW'],
+  [/^ALIBABA\b/, 'Alibaba', 'CN'],
+  [/^TENCENT\b/, 'Tencent', 'CN'],
+  [/^LENOVO\b/, 'Lenovo', 'CN'],
+  [/^DJI\b/, 'DJI', 'CN'],
+  [/^BYD\b/, 'BYD', 'CN'],
+  [/^BYTEDANCE\b|^TIKTOK INC\b/, 'ByteDance', 'CN'],  // not the TikTok USDS joint venture
+  // Europe
+  [/^SIEMENS\b|\bO\/?B\/?O SIEMENS\b|\bOBO SIEMENS\b/, 'Siemens', 'DE'],
+  [/^BASF\b/, 'BASF', 'DE'],
+  [/^BAYER\b/, 'Bayer', 'DE'],
+  [/^BMW\b/, 'BMW', 'DE'],
+  [/^MERCEDES\b/, 'Mercedes-Benz', 'DE'],
+  [/^DAIMLER TRUCK/, 'Daimler Truck', 'DE'],
+  [/^VOLKSWAGEN\b/, 'Volkswagen', 'DE'],
+  [/^ROBERT BOSCH\b/, 'Bosch', 'DE'],
+  [/^SAP AMERICA\b/, 'SAP', 'DE'],
+  [/^PHILIPS\b/, 'Philips', 'NL'],
+  [/^ASML\b/, 'ASML', 'NL'],
+  [/^STELLANTIS\b/, 'Stellantis', 'NL'],
+  [/^HEINEKEN\b/, 'Heineken', 'NL'],
+  [/^AIRBUS\b/, 'Airbus', 'FR'],
+  [/^SANOFI\b/, 'Sanofi', 'FR'],
+  [/^THALES\b/, 'Thales', 'FR'],
+  [/^MICHELIN\b/, 'Michelin', 'FR'],
+  [/^SCHNEIDER ELECTRIC\b/, 'Schneider Electric', 'FR'],
+  [/^TOTALENERGIES\b/, 'TotalEnergies', 'FR'],
+  [/^NOVARTIS\b|ON BEHALF OF NOVARTIS\b/, 'Novartis', 'CH'],
+  [/\bGENENTECH\b|^ROCHE DIAGNOSTICS\b|HOFFMANN-LA ROCHE\b/, 'Roche', 'CH'],
+  [/^NESTLE\b/, 'Nestle', 'CH'],
+  [/^GLENCORE\b/, 'Glencore', 'CH'],
+  [/^ABB[ ,]/, 'ABB', 'CH'],
+  [/^ASTRAZENECA\b/, 'AstraZeneca', 'GB'],
+  [/^GLAXOSMITHKLINE\b|^GSK\b/, 'GSK', 'GB'],
+  [/^BAE SYSTEMS\b/, 'BAE Systems', 'GB'],
+  [/^ROLLS-ROYCE\b/, 'Rolls-Royce', 'GB'],
+  [/^UNILEVER\b/, 'Unilever', 'GB'],
+  [/^DIAGEO\b/, 'Diageo', 'GB'],
+  [/^SHELL (USA|OIL)\b/, 'Shell', 'GB'],
+  [/^BP AMERICA\b/, 'BP', 'GB'],
+  [/^RIO TINTO\b/, 'Rio Tinto', 'GB'],
+  [/^ANGLO AMERICAN\b/, 'Anglo American', 'GB'],
+  [/^NOVO NORDISK\b/, 'Novo Nordisk', 'DK'],
+  [/^ORSTED\b/, 'Orsted', 'DK'],
+  [/^VESTAS\b/, 'Vestas', 'DK'],
+  [/^EQUINOR\b/, 'Equinor', 'NO'],
+  [/^NOKIA\b/, 'Nokia', 'FI'],
+  [/^ERICSSON\b/, 'Ericsson', 'SE'],
+  [/^VOLVO\b/, 'Volvo', 'SE'],
+  [/^SAAB\b/, 'Saab', 'SE'],
+  [/^SPOTIFY\b/, 'Spotify', 'SE'],
+  [/\bAVANGRID\b/, 'Iberdrola', 'ES'],
+  [/^ARCELORMITTAL\b|ON BEHALF OF ARCELORMITTAL\b/, 'ArcelorMittal', 'LU'],
+  [/^ANHEUSER-BUSCH\b/, 'AB InBev', 'BE'],
+  [/^LEONARDO\b/, 'Leonardo', 'IT'],
+  // Americas, Middle East, South Asia
+  [/^ENBRIDGE\b/, 'Enbridge', 'CA'],
+  [/^TC ENERGY\b|^TRANSCANADA\b/, 'TC Energy', 'CA'],
+  [/^TECK\b/, 'Teck Resources', 'CA'],
+  [/^NUTRIEN\b/, 'Nutrien', 'CA'],
+  [/^EMBRAER\b/, 'Embraer', 'BR'],
+  [/^CEMEX\b/, 'Cemex', 'MX'],
+  [/^TEVA\b/, 'Teva', 'IL'],
+  [/^ELBIT\b/, 'Elbit Systems', 'IL'],
+  [/^TATA\b/, 'Tata Group', 'IN'],
+  [/^INFOSYS\b/, 'Infosys', 'IN'],
+  [/\bRELIANCE INDUSTRIES\b/, 'Reliance Industries', 'IN'],
+  [/^ADANI\b/, 'Adani Group', 'IN'],
+  [/^EMIRATES AIRLINE\b/, 'Emirates', 'AE'],
+];
+
+export function parentOf(clientName) {
+  const name = String(clientName || '').toUpperCase().replace(/\s+/g, ' ').trim();
+  if (!name) return null;
+  for (const [re, parent, country] of P) if (re.test(name)) return { name: parent, country };
+  return null;
+}
