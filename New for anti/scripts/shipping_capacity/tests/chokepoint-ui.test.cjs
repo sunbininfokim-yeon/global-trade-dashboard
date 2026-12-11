@@ -255,3 +255,10 @@ test('intra-Asia monitor reads its own artifact and keeps the model beside, not 
   assert.match(source, /첫 수집 대기/);
   assert.match(source, /entry\.status === 'stale_fallback'/);
 });
+
+test('trade mix (slow, Comtrade) is labelled against the fast PortWatch trend, never as current', () => {
+  assert.match(source, /const TRADE_MIX_URL = '\/public\/data\/intra_asia_trade_mix_v1\.json'/);
+  assert.match(source, /아래 상품 구성은 수개월 전 신고값입니다/);
+  assert.match(source, /mirror_destination_imports_cif' \? '도착국 수입 신고\(미러\)'/);
+  assert.match(source, /formatPeriod\(p\.period_from\)/);
+});
