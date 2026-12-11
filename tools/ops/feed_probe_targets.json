@@ -5,77 +5,97 @@
  ],
  "targets": [
   {
-   "group": "render",
-   "id": "ktc_main_r",
-   "url": "https://www.ktc.go.kr/main.do",
-   "link_re": "[^\\\"' ]*\\.do\\?[^\\\"' ]*",
-   "render": true,
-   "link_text": true,
-   "samples": 25
+   "group": "api",
+   "id": "tron_list_ongoing",
+   "url": "https://tron.trade.ec.europa.eu/investigations/api/eucase/list/ongoing",
+   "show_body": 3000
+  },
+  {
+   "group": "api",
+   "id": "tron_list_inforce",
+   "url": "https://tron.trade.ec.europa.eu/investigations/api/eucase/list/inforce",
+   "show_body": 1500
+  },
+  {
+   "group": "api",
+   "id": "tron_list_measures",
+   "url": "https://tron.trade.ec.europa.eu/investigations/api/eucase/list/measures-in-force",
+   "show_body": 1500
+  },
+  {
+   "group": "api",
+   "id": "tron_case_2928",
+   "url": "https://tron.trade.ec.europa.eu/investigations/api/eucase/2928",
+   "show_body": 2500
+  },
+  {
+   "group": "api",
+   "id": "cisa_news",
+   "url": "https://www.chinaisa.org.cn/gxportal/xfpt/portal/getIndexNewsArticleList",
+   "post": "params=%257B%257D",
+   "show_body": 2500
+  },
+  {
+   "group": "api",
+   "id": "cisa_column_1",
+   "url": "https://www.chinaisa.org.cn/gxportal/xfpt/portal/getIndexArticleList",
+   "post": "params=%257B%2522columnId%2522%253A%252258af05dfb6b4300151760176d2aad0a04c275aaadbb1315039263f021f920dcd%2522%252C%2522pattern%2522%253A%2522yyyy-MM-dd%2522%257D",
+   "show_body": 2000
+  },
+  {
+   "group": "api",
+   "id": "cisa_column_2",
+   "url": "https://www.chinaisa.org.cn/gxportal/xfpt/portal/getIndexArticleList",
+   "post": "params=%257B%2522columnId%2522%253A%2522a873c2e67b26b4a2d8313da769f6e106abc9a1ff04b7f1a50674dfa47cf91a7b%2522%252C%2522pattern%2522%253A%2522yyyy-MM-dd%2522%257D",
+   "show_body": 2000
+  },
+  {
+   "group": "api",
+   "id": "cisa_crude_steel",
+   "url": "https://www.chinaisa.org.cn/gxportal/xfpt/portal/crudeSteelEcharts",
+   "post": "params=%257B%257D",
+   "show_body": 4000
+  },
+  {
+   "group": "api",
+   "id": "cisa_price_index",
+   "url": "https://www.chinaisa.org.cn/gxportal/xfpt/portal/enterprisePriceEcharts",
+   "post": "params=%257B%257D",
+   "show_body": 4000
   },
   {
    "group": "render",
-   "id": "ktc_notice_r",
+   "id": "ktc_notice_ctx",
    "url": "https://www.ktc.go.kr/noticeList.do?bbsId=313&menuId=23",
-   "link_re": "[^\\\"' ]*View\\.do\\?[^\\\"' ]*",
    "render": true,
+   "link_re": "(?:javascript:[^\\\"']+|onclick=\\\"[^\\\"]+\\\")",
+   "samples": 15,
    "link_text": true,
-   "samples": 25
-  },
-  {
-   "group": "render",
-   "id": "eu_tron_ongoing_r",
-   "url": "https://tron.trade.ec.europa.eu/investigations/ongoing",
-   "link_re": "[^\\\"' ]*case-?view[^\\\"' ]*",
    "context": [
-    "steel",
-    "Steel"
+    "반덤핑",
+    "덤핑",
+    "판정",
+    "개시",
+    "철강"
    ],
-   "context_width": 300,
-   "render": true,
-   "link_text": true,
-   "samples": 25
+   "context_width": 250
   },
   {
    "group": "render",
-   "id": "eu_tron_measures_r",
-   "url": "https://tron.trade.ec.europa.eu/investigations/measures-in-force",
-   "link_re": "[^\\\"' ]*case-?view[^\\\"' ]*",
+   "id": "ktc_kg21000",
+   "url": "https://www.ktc.go.kr/pageLink.do?link=/contents/KG21000&menuId=31",
+   "render": true,
+   "link_re": "[^\\\"' ]*\\.do\\?[^\\\"' ]*",
+   "samples": 15,
+   "link_text": true,
    "context": [
-    "steel",
-    "Steel"
+    "반덤핑",
+    "판정",
+    "철강",
+    "강판",
+    "강관"
    ],
-   "context_width": 300,
-   "render": true,
-   "link_text": true,
-   "samples": 25
-  },
-  {
-   "group": "render",
-   "id": "kosa_r",
-   "url": "https://www.kosa.or.kr/",
-   "link_re": "[^\\\"' ]*(?:board|bbs|news|notice|stat|View|view)[^\\\"' ]*",
-   "render": true,
-   "link_text": true,
-   "samples": 25
-  },
-  {
-   "group": "render",
-   "id": "cisa_r",
-   "url": "http://www.chinaisa.org.cn/",
-   "link_re": "[^\\\"' ]*(?:article|content|detail|news|list)[^\\\"' ]*",
-   "render": true,
-   "link_text": true,
-   "samples": 25
-  },
-  {
-   "group": "render",
-   "id": "seaisi_news_r",
-   "url": "https://www.seaisi.org/news-rooms",
-   "link_re": "[^\\\"' ]*(?:news-room|news-detail|newsroom)/[^\\\"' ]+",
-   "render": true,
-   "link_text": true,
-   "samples": 25
+   "context_width": 250
   }
  ]
 }

@@ -72,8 +72,14 @@ _TYPE_RE = re.compile(r"type=[\"'](application/(?:rss|atom|rdf)\+xml|text/xml|ap
 _FEEDISH_RE = re.compile(r"(?:/rss(?:[./?_-]|$)|/feed/?$|/feeds?/|\.rss$|\.atom$|rss\.xml|atom\.xml|format=feed)", re.I)
 
 
-def _get(url: str, headers: Dict[str, str]) -> Dict[str, Any]:
-    req = urllib.request.Request(url, headers=headers, method="GET")
+def _get(url: str, headers: Dict[str, str], post: Optional[str] = None) -> Dict[str, Any]:
+    # `post`: a form body for the JSON endpoints a rendered page calls
+    # (render's xhr list). Still read-only -- these are the page's own queries.
+    if post is not None:
+        headers = {**headers, "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+                   "X-Requested-With": "XMLHttpRequest"}
+    req = urllib.request.Request(url, headers=headers, method="POST" if post is not None else "GET",
+                                 data=post.encode() if post is not None else None)
     try:
         with urllib.request.urlopen(req, timeout=TIMEOUT, context=ssl.create_default_context()) as resp:
             body = resp.read(12_000_000)
@@ -338,7 +344,7 @@ def probe(target: Dict[str, Any]) -> Dict[str, Any]:
     link_re = target.get("link_re")
     samples = int(target.get("samples", 4))
     show_body = int(target.get("show_body", 0))
-    raw: Dict[str, Dict[str, Any]] = {"pipeline": _get(url, PIPELINE_HEADERS)}
+    raw: Dict[str, Dict[str, Any]] = {"pipeline": _get(url, PIPELINE_HEADERS, target.get("post"))}
     blocked = not raw["pipeline"].get("status") or raw["pipeline"]["status"] >= 400
     if target.get("variants") or blocked:
         raw["browser"] = _get(url, BROWSER_HEADERS)
