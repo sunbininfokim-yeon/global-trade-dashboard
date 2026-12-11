@@ -33,6 +33,7 @@ LANES_PATH = ROOT.parents[1] / "public" / "data" / "intra_asia_lanes_v1.json"
 MONITOR_PATH = ROOT.parents[1] / "public" / "data" / "intra_asia_shipping_v1.json"
 # Same laden-box weight the engine's cascade uses, so TEU here and there agree.
 CASCADE_CONFIG_PATH = ROOT / "config" / "container_cascade.json"
+SNAPSHOT_PATH = ROOT.parents[1] / "public" / "data" / "shipping_capacity_v1.json"
 TOP_CORRIDOR_CHAPTERS = 5
 TOP_CORRIDOR_PAIRS = 5
 SCHEMA_VERSION = "intra_asia_trade_mix_v1"
@@ -449,6 +450,66 @@ def refresh_densities(
     return out, errors
 
 
+CLOSURE_SPEED_KN = 16.0  # service speed of intra-Asia feeders/regional ships
+CLOSURE_LOAD_FACTOR = 0.8  # laden share of slots on the round voyage
+
+
+def corridor_closures(pairs: list[dict[str, Any]], lanes: dict[str, Any] | None, deployed_teu: float | None) -> list[dict[str, Any]]:
+    """If a corridor with a configured detour closes: cargo affected and ships needed.
+
+    Each leg crossing it takes its lane's detour. Extra capacity on the water =
+    sum(annual laden TEU x extra sea days) / 365 / load factor: the slots tied
+    up by the longer voyages, comparable with the cascade's deployed intra-Asia
+    TEU. Legs whose port is inside the corridor have no detour and are counted
+    as stranded instead.
+    """
+
+    if not lanes:
+        return []
+    by_nodes = {frozenset((lane["a"], lane["b"])): lane for lane in lanes.get("lanes", [])}
+    value = lambda p: p.get("container_core_usd_annualized", p["container_core_usd"])
+    out = []
+    for corridor in lanes.get("corridors", []):
+        detour = corridor.get("closure_detour")
+        if not detour:
+            continue
+        usd = teu = stranded_usd = teu_days = nm_weighted = 0.0
+        teu_known = True
+        for p in pairs:
+            for leg in p.get("legs", []):
+                lane = by_nodes.get(frozenset((leg["a"], leg["b"])))
+                d = ((lane or {}).get("closure_detours") or {}).get(corridor["id"])
+                if not d:
+                    continue
+                leg_usd = value(p) * leg["share"]
+                if d.get("no_alternative"):
+                    stranded_usd += leg_usd
+                    continue
+                usd += leg_usd
+                nm_weighted += leg_usd * d["extra_nm"]
+                leg_teu = p.get("container_core_teu_est_annualized")
+                if leg_teu is None:
+                    teu_known = False
+                    continue
+                teu += leg_teu * leg["share"]
+                teu_days += leg_teu * leg["share"] * d["extra_nm"] / (CLOSURE_SPEED_KN * 24)
+        extra_capacity = teu_days / 365 / CLOSURE_LOAD_FACTOR if teu_known else None
+        out.append({
+            "id": corridor["id"],
+            "name_ko": corridor["name_ko"],
+            "via_ko": detour.get("via_ko"),
+            "affected_usd": round(usd),
+            "affected_teu": round(teu) if teu_known else None,
+            "stranded_usd": round(stranded_usd),
+            "avg_extra_nm": round(nm_weighted / usd) if usd else None,
+            "avg_extra_days": round(nm_weighted / usd / (CLOSURE_SPEED_KN * 24), 2) if usd else None,
+            "extra_capacity_teu": round(extra_capacity) if extra_capacity is not None else None,
+            "share_of_intra_asia_deployed_pct": round(extra_capacity / deployed_teu * 100, 2) if extra_capacity is not None and deployed_teu else None,
+            "assumptions": {"speed_kn": CLOSURE_SPEED_KN, "load_factor": CLOSURE_LOAD_FACTOR, "intra_asia_deployed_teu": deployed_teu},
+        })
+    return out
+
+
 def collect(
     config: dict[str, Any],
     previous: dict[str, Any] | None,
@@ -457,6 +518,7 @@ def collect(
     lanes: dict[str, Any] | None = None,
     monitor: dict[str, Any] | None = None,
     tonnes_per_teu: float | None = None,
+    deployed_teu: float | None = None,
     today: date | None = None,
     now: datetime | None = None,
     sleep: Callable[[float], None] = time.sleep,
@@ -569,6 +631,7 @@ def collect(
         "tonnes_per_teu": tonnes_per_teu,
         "pairs": pairs,
         "corridors": corridor_exposure(pairs, lanes),
+        "closures": corridor_closures(pairs, lanes, deployed_teu),
         "errors": errors,
     }
 
@@ -596,7 +659,13 @@ def main(argv: list[str] | None = None) -> int:
         monitor = None  # China split falls back to the configured default
     tonnes_per_teu = json.loads(CASCADE_CONFIG_PATH.read_text(encoding="utf-8")).get("cargo_tonnes_per_teu")
     try:
-        payload = collect(config, previous, client=ComtradeClient(key), lanes=lanes, monitor=monitor, tonnes_per_teu=tonnes_per_teu)
+        cascade = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8")).get("container_cascade") or {}
+        deployed_teu = next((d.get("deployed_teu") for d in cascade.get("donor_trades", []) if d.get("is_local")), None)
+    except (OSError, ValueError):
+        deployed_teu = None
+    try:
+        payload = collect(config, previous, client=ComtradeClient(key), lanes=lanes, monitor=monitor,
+                          tonnes_per_teu=tonnes_per_teu, deployed_teu=deployed_teu)
     except RuntimeError as exc:
         print(f"::error::{exc}", file=sys.stderr)
         return 1

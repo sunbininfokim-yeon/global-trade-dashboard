@@ -48,6 +48,10 @@ jobs:
               # intra_asia_monitor.yml: '23 19 * * *' (every day)
               ("New for anti/public/data/intra_asia_shipping_v1.json",
                19, 23, tuple(range(7))),
+              # intra_asia_trade_mix.yml: '41 20 * * 2' (Tue UTC). Comtrade can
+              # take ~30 min, inside the 1h runtime buffer.
+              ("New for anti/public/data/intra_asia_trade_mix_v1.json",
+               20, 41, (1,)),
               # sst_refresh.yml: '18 18 * * 5' (Fri UTC). The region series
               # sat untouched for weeks once because nothing ran it.
               ("New for anti/public/data/sst_regions_v1.json",

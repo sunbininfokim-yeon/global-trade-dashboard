@@ -12,7 +12,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 import urllib.error
 
 from shipping_capacity.intra_asia_trade_mix import (
-    china_split, collect, corridor_exposure, fetch_with_retry, pair_legs, pooled_density, tidy, value_density,
+    china_split, collect, corridor_closures, corridor_exposure, fetch_with_retry, pair_legs, pooled_density, tidy, value_density,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -245,6 +245,30 @@ class DensityTests(unittest.TestCase):
         calls = Counting.annual_calls
         run(client=Counting(), previous=first)
         self.assertEqual(Counting.annual_calls, calls)
+
+
+class ClosureTests(unittest.TestCase):
+    LANES = {"corridors": [{"id": "taiwan_strait", "name_ko": "대만해협", "closure_detour": {"via_ko": "대만 동쪽", "waypoint": [122.6, 22.8]}},
+                           {"id": "malacca", "name_ko": "말라카"}],
+             "lanes": [{"a": "CHN_N", "b": "VNM", "corridors": ["taiwan_strait"], "closure_detours": {"taiwan_strait": {"no_alternative": False, "extra_nm": 384}}},
+                       {"a": "CHN_S", "b": "VNM", "corridors": [], "closure_detours": {}},
+                       {"a": "KOR", "b": "TWN", "corridors": ["taiwan_strait"], "closure_detours": {"taiwan_strait": {"no_alternative": True}}}]}
+
+    def test_detoured_legs_need_extra_slots_and_inside_ports_are_stranded(self):
+        pairs = [
+            {"origin": "CHN", "destination": "VNM", "container_core_usd": 100, "container_core_teu_est_annualized": 365_000,
+             "legs": [{"a": "CHN_N", "b": "VNM", "share": 0.8}, {"a": "CHN_S", "b": "VNM", "share": 0.2}]},
+            {"origin": "KOR", "destination": "TWN", "container_core_usd": 50, "container_core_teu_est_annualized": 1000,
+             "legs": [{"a": "KOR", "b": "TWN", "share": 1.0}]},
+        ]
+        [closure] = corridor_closures(pairs, self.LANES, deployed_teu=5_000_000)
+        # 292,000 TEU a year x 1 extra day (384 nm at 16 kn) / 365 / 0.8 = 1,000 TEU of slots.
+        self.assertEqual((closure["affected_usd"], closure["affected_teu"], closure["stranded_usd"]), (80, 292_000, 50))
+        self.assertEqual((closure["avg_extra_days"], closure["extra_capacity_teu"]), (1.0, 1000))
+        self.assertEqual(closure["share_of_intra_asia_deployed_pct"], 0.02)
+
+    def test_only_corridors_with_a_detour_get_a_closure(self):
+        self.assertEqual([c["id"] for c in corridor_closures([], self.LANES, None)], ["taiwan_strait"])
 
 
 class RetryTests(unittest.TestCase):

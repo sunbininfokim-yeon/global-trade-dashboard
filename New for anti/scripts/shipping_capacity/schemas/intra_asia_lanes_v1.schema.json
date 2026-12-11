@@ -74,7 +74,8 @@
           "distance_nm",
           "corridors",
           "path",
-          "overland"
+          "overland",
+          "closure_detours"
         ],
         "properties": {
           "distance_nm": {
@@ -96,6 +97,21 @@
           },
           "overland": {
             "type": "boolean"
+          },
+          "closure_detours": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "no_alternative"
+              ],
+              "properties": {
+                "extra_nm": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            }
           }
         }
       }
