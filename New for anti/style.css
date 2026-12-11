@@ -8003,3 +8003,19 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 
 /* 역내 아시아 › 무엇이 실리나: HS chapter chips */
 .shipping-chip { display: inline-block; margin: 2px 4px 2px 0; padding: 2px 8px; border-radius: 999px; background: rgba(56, 189, 248, 0.10); border: 1px solid rgba(56, 189, 248, 0.25); color: #cbd5e1; font-size: 12px; white-space: nowrap; }
+
+/* 역내 아시아 › 흐름 지도 */
+.mix-map-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; margin: 14px 0 18px; align-items: start; }
+.mix-map-svg { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid #1e293b; }
+.mix-map-svg .mix-country:hover { fill: #164e63; }
+.mix-map-svg path[data-mix-dest]:hover { opacity: 1; }
+.mix-port-label { fill: #cbd5e1; font-size: 11px; paint-order: stroke; stroke: #0b1220; stroke-width: 3px; }
+.mix-port-label.is-active { fill: #f8fafc; font-weight: 600; }
+.mix-corridor-label { fill: #94a3b8; font-size: 9.5px; paint-order: stroke; stroke: #0b1220; stroke-width: 2.5px; }
+.mix-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; color: #94a3b8; font-size: 12px; }
+.mix-legend i, .mix-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.mix-pair-title { margin: 0 0 10px; font-size: 16px; color: #f1f5f9; }
+.mix-pair-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mix-pair-chart { height: 200px; margin: 10px 0; }
+.shipping-table tr.is-selected td { background: rgba(56, 189, 248, 0.07); }
+@media (max-width: 900px) { .mix-map-grid { grid-template-columns: minmax(0, 1fr); } }

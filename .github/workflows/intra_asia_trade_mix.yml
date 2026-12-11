@@ -18,6 +18,10 @@ on:
       - 'New for anti/scripts/shipping_capacity/config/intra_asia_trade_mix.json'
       - 'New for anti/scripts/shipping_capacity/schemas/intra_asia_trade_mix_v1.schema.json'
       - 'New for anti/scripts/shipping_capacity/tests/test_intra_asia_trade_mix.py'
+      - 'New for anti/scripts/shipping_capacity/shipping_capacity/intra_asia_lanes.py'
+      - 'New for anti/scripts/shipping_capacity/config/intra_asia_lanes.json'
+      - 'New for anti/public/data/intra_asia_lanes_v1.json'
+      - 'New for anti/scripts/shipping_capacity/tests/test_intra_asia_lanes.py'
       - '.github/workflows/intra_asia_trade_mix.yml'
 
 concurrency:
@@ -44,7 +48,7 @@ jobs:
         run: python -m pip install 'jsonschema>=4.21,<5'
 
       - name: Unit tests
-        run: python -m unittest tests.test_intra_asia_trade_mix -v
+        run: python -m unittest tests.test_intra_asia_trade_mix tests.test_intra_asia_lanes -v
 
       - name: Collect from UN Comtrade
         if: github.event_name != 'pull_request'

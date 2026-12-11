@@ -50,8 +50,16 @@ class FakeComtrade:
         return rows
 
 
-def run(client=None, previous=None, config=SMALL):
-    return collect(config, previous, client=client or FakeComtrade(), today=TODAY,
+LANES = {
+    "corridors": [{"id": "south_china_sea", "name_ko": "남중국해", "strait_monitor_id": None}, {"id": "taiwan_strait", "name_ko": "대만해협", "strait_monitor_id": "taiwan_strait"}],
+    "lanes": [{"a": "KOR", "b": "VNM", "corridors": ["taiwan_strait", "south_china_sea"]},
+              {"a": "KOR", "b": "TWN", "corridors": ["taiwan_strait"]},
+              {"a": "TWN", "b": "VNM", "corridors": ["south_china_sea"]}],
+}
+
+
+def run(client=None, previous=None, config=SMALL, lanes=LANES):
+    return collect(config, previous, client=client or FakeComtrade(), lanes=lanes, today=TODAY,
                    now=datetime(2026, 12, 11, tzinfo=timezone.utc), sleep=lambda s: None)
 
 
@@ -104,6 +112,22 @@ class CollectTests(unittest.TestCase):
         self.assertEqual((kor_vnm["status"], kor_vnm["basis"]), ("fresh", "mirror_destination_imports_cif"))
         with self.assertRaises(RuntimeError):
             run(client=FakeComtrade(fail={"410", "704"}))
+
+    def test_monthly_series_covers_every_reported_month(self):
+        kor_vnm = pair(run(), "KOR", "VNM")
+        monthly = kor_vnm["monthly_container_core_usd_m"]
+        self.assertEqual(monthly[0][0], "202412")  # whole lookback, not just the 12-month window
+        self.assertEqual(monthly[-1], ["202608", 3500.0])  # 85 + 39; the fuels chapter is not container
+
+    def test_corridor_exposure_sums_pairs_whose_lane_crosses_it(self):
+        out = run()
+        taiwan = next(c for c in out["corridors"] if c["id"] == "taiwan_strait")
+        crossing = [p for p in out["pairs"] if {p["origin"], p["destination"]} in ({"KOR", "VNM"}, {"KOR", "TWN"})]
+        self.assertEqual(taiwan["pairs"], len(crossing))
+        self.assertEqual(taiwan["container_core_usd"], sum(p["container_core_usd"] for p in crossing))
+        self.assertEqual(taiwan["top_chapters"][0]["hs2"], "85")
+        self.assertEqual(taiwan["strait_monitor_id"], "taiwan_strait")
+        self.assertEqual(run(lanes=None)["corridors"], [])
 
     def test_calls_stay_within_twelve_periods(self):
         client = FakeComtrade()

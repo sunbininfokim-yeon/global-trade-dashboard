@@ -262,3 +262,11 @@ test('trade mix (slow, Comtrade) is labelled against the fast PortWatch trend, n
   assert.match(source, /mirror_destination_imports_cif' \? '도착국 수입 신고\(미러\)'/);
   assert.match(source, /formatPeriod\(p\.period_from\)/);
 });
+
+test('flow map draws engine lanes and corridor exposure; the browser only picks and draws', () => {
+  assert.match(source, /const LANES_URL = '\/public\/data\/intra_asia_lanes_v1\.json'/);
+  // Lane geometry comes from the file (reversed for direction), never computed here.
+  assert.match(source, /l\.a === p\.origin \? l\.path : \[\.\.\.l\.path\]\.reverse\(\)/);
+  assert.match(source, /const corridors = asArray\(mix\.corridors\)/);
+  assert.match(source, /monthly_container_core_usd_m/);
+});
