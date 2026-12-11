@@ -1673,8 +1673,6 @@ const msLevelsTab = (D) => {
     const L = kl.latest || {};
 
     return `
-    ${msUsToKrBlock(D)}
-    ${msFactorSection(D, 'foreign_stock_flow')}
     <section class="fin-block fin-block-wide">
         <h2>가격대별 누적 수급 <span class="ms-q">${finEsc(src.quality || '')}</span></h2>
         <p class="fin-lead">
@@ -1843,8 +1841,8 @@ const msFlowRow = (from, fromSub, to, toSub) => `
             <span class="ms-flow-arrow">→</span>
             <span class="ms-flow-node">${to}<small>${toSub}</small></span>
         </div>`;
-// 미국 → 한국 sits on top of 가격대별 체결; 한국 → 미국 is its own tab
-// (user decision 2026-11-26).
+// 미국 → 한국 lives only in 한국 미국 방향성 예측 (user decision 2026-12-11:
+// taken off the top of 가격대별 체결).
 const msUsToKrBlock = (D) => `
     <h2 class="ms-predict-h">미국 → 한국 · 오늘 한국 장 방향</h2>
     <div class="ms-flow">${msFlowRow('🇺🇸 미국 장 마감', '06:00 KST', '🇰🇷 다음 한국 장', '시가·종가 방향 · 08:30 전 확정')}</div>
