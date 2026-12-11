@@ -74,7 +74,8 @@
     { label: '선대·항로', views: [['shipping_fleet', '글로벌 선대'], ['shipping_routes', '항로 운항 선복량'], ['shipping_arctic', '북극항로']] },
     { label: '초크포인트 모니터', views: [['shipping_chokepoints', '초크포인트 모니터'], ['shipping_intra_asia', '역내 아시아']] },
     { label: '봉쇄 시뮬레이터', views: [['shipping_simulator', '봉쇄 시뮬레이터']] },
-    { label: '탈탄소 규제 비용', views: [['shipping_regcost', '규제 비용 한눈에'], ['shipping_carbon', 'EU ETS 탄소금융'], ['shipping_fueleu', 'FuelEU 풀링'], ['shipping_netzero', 'CII·Net Zero']] }
+    { label: '탈탄소 규제 비용', views: [['shipping_regcost', '규제 비용 한눈에'], ['shipping_carbon', 'EU ETS 탄소금융'], ['shipping_fueleu', 'FuelEU 풀링'], ['shipping_netzero', 'CII·Net Zero']] },
+    { label: '벙커(선박유)', views: [['shipping_bunker', '항차 연료비·우회'], ['shipping_bunker_trade', '트레이드 흐름'], ['shipping_bunker_market', '벙커 시장 데이터']] }
   ];
 
   const SHIP_TYPE_LABELS = {
@@ -3298,6 +3299,14 @@
     else slot.innerHTML = '<div class="shipping-error"><strong>FuelEU 모듈을 불러오지 못했습니다.</strong></div>';
   };
 
+  // The bunker views live in shipping-bunker.js; this only frames them.
+  const renderBunker = target => (data, root) => {
+    root.innerHTML = pageShell(target, '<div id="shipping-bunker-standalone"></div>', data);
+    const slot = root.querySelector('#shipping-bunker-standalone');
+    if (window.ShippingBunker) window.ShippingBunker.render(slot, target);
+    else slot.innerHTML = '<div class="shipping-error"><strong>벙커 모듈을 불러오지 못했습니다.</strong></div>';
+  };
+
   // --------------------------------------------------------------- lifecycle
 
   const bindTabs = (root) => {
@@ -3321,7 +3330,10 @@
     shipping_regcost: renderRegCost,
     shipping_carbon: renderCarbon,
     shipping_fueleu: renderFuelEU,
-    shipping_arctic: renderArctic
+    shipping_arctic: renderArctic,
+    shipping_bunker: renderBunker('shipping_bunker'),
+    shipping_bunker_trade: renderBunker('shipping_bunker_trade'),
+    shipping_bunker_market: renderBunker('shipping_bunker_market')
   };
 
   const render = async (target, host) => {

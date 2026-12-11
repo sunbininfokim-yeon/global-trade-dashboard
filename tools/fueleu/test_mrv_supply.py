@@ -95,9 +95,11 @@ class FuelPerSeaDay(unittest.TestCase):
     def test_quantiles_over_ships_and_short_sea_time_excluded(self):
         rows = [{"ship_type": "Container ship", "fuel": tpd * 300, "hours": 300 * 24} for tpd in (20, 40, 60, 80, 100)]
         rows.append({"ship_type": "Container ship", "fuel": 5000, "hours": 200})  # mostly in port: dropped
-        rows.append({"ship_type": "Oil tanker", "fuel": 9000, "hours": 5000})      # other type: ignored
+        rows.append({"ship_type": "Oil tanker", "fuel": 9000, "hours": 5000})      # its own group
+        rows.append({"ship_type": "Ro-pax ship", "fuel": 9000, "hours": 5000})     # not listed: ignored
         out = m.fuel_per_sea_day(rows)
-        self.assertEqual(list(out), ["Container ship"])
+        self.assertEqual(list(out), ["Container ship", "Oil tanker"])
+        self.assertAlmostEqual(out["Oil tanker"]["p50"], 9000 / (5000 / 24))
         c = out["Container ship"]
         self.assertEqual(c["ships"], 5)
         self.assertAlmostEqual(c["p50"], 60)
