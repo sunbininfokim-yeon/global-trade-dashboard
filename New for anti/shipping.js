@@ -2718,17 +2718,18 @@
     const selectable = new Set(countries.map(c => c.iso3));
     const lane = (a, b) => asArray(lanes?.lanes).find(l => (l.a === a && l.b === b) || (l.a === b && l.b === a));
     const rows = pairs.filter(p => p.origin === origin);
-    const max = Math.max(1, ...rows.map(p => p.container_core_usd));
+    const annual = p => p.container_core_usd_annualized ?? p.container_core_usd;
+    const max = Math.max(1, ...rows.map(annual));
     const flows = rows.map(p => {
       const l = lane(p.origin, p.destination);
       if (!l) return '';
       const path = l.a === p.origin ? l.path : [...l.path].reverse();
       const top = asArray(p.top_container_chapters)[0];
-      const width = 1.2 + 7 * Math.sqrt(p.container_core_usd / max);
+      const width = 1.2 + 7 * Math.sqrt(annual(p) / max);
       const active = p.destination === dest;
       return `<path d="M${path.map(mixPoint).join('L')}" fill="none" stroke="${mixColor(top?.hs2)}" stroke-width="${width.toFixed(1)}"
         stroke-linecap="round" stroke-linejoin="round" opacity="${active ? 0.95 : 0.45}" data-mix-dest="${escapeHtml(p.destination)}" style="cursor:pointer">
-        <title>${escapeHtml(`${name(p.origin)} → ${name(p.destination)} · ${formatUsdShort(p.container_core_usd)} (12개월) · 1위 ${top?.name_ko || '—'} · 해로 ${formatNumber(l.distance_nm)}nm`)}</title></path>`;
+        <title>${escapeHtml(`${name(p.origin)} → ${name(p.destination)} · ${formatUsdShort(p.container_core_usd)} (${p.months_reported}개월${p.months_reported < 12 ? `, 연환산 ${formatUsdShort(annual(p))}` : ''}) · 1위 ${top?.name_ko || '—'} · 해로 ${formatNumber(l.distance_nm)}nm`)}</title></path>`;
     }).join('');
     const corridors = asArray(lanes?.corridors).map(c => asArray(c.bboxes).map(([w, s, e, n], i) => `
       <rect x="${mixX(w).toFixed(1)}" y="${mixY(n).toFixed(1)}" width="${(mixX(e) - mixX(w)).toFixed(1)}" height="${(mixY(s) - mixY(n)).toFixed(1)}"
@@ -2761,7 +2762,7 @@
     return `
       <h3 class="mix-pair-title">${escapeHtml(name(p.origin))} → ${escapeHtml(name(p.destination))}</h3>
       <div class="shipping-kpi-grid mix-pair-kpis">
-        ${kpi('컨테이너 화물 (12개월)', formatUsdShort(p.container_core_usd), `${formatPeriod(p.period_from)}–${formatPeriod(p.period_to)}${p.months_reported < windowMonths ? ` · ${formatNumber(p.months_reported)}개월` : ''}`)}
+        ${kpi(`컨테이너 화물 (${formatNumber(p.months_reported)}개월)`, formatUsdShort(p.container_core_usd), `${formatPeriod(p.period_from)}–${formatPeriod(p.period_to)}${p.months_reported < windowMonths ? ` · 연환산 ${formatUsdShort(p.container_core_usd_annualized)}` : ''}`)}
         ${kpi('전체 교역 중 컨테이너', formatPct((p.class_share?.container_core || 0) * 100, 0), p.basis === 'mirror_destination_imports_cif' ? '도착국 수입 신고(미러)' : '출발국 수출 신고')}
       </div>
       <div class="shipping-chart-wrap mix-pair-chart"><canvas id="shipping-mix-pair-chart" role="img" aria-label="월별 컨테이너 화물액"></canvas></div>
@@ -2787,7 +2788,7 @@
           <td style="text-align:right">${observed ? `<span class="${ratioTone(ratio)}" style="font-weight:600">${ratioPct(ratio)}</span><br><small style="color:#64748b">${escapeHtml(observed.latest_date || '')} PortWatch</small>` : '<small style="color:#64748b">관측 지점 없음</small>'}</td>
         </tr>`;
       }).join('')
-    )}<p class="shipping-note">국가마다 대표 항만 하나(부산·상하이·도쿄·가오슝 등)에서 바닷길을 계산해, 그 길이 지나는 회랑에 국가 쌍의 컨테이너 화물을 더했습니다. 한 흐름이 여러 회랑을 지나므로 비중 합은 100%를 넘습니다. 중국은 상하이 기준이라 화남(선전·광저우)발 화물의 대만해협 노출은 과대평가됩니다. 오른쪽은 같은 해협의 실제 통항 관측입니다 — 회랑이 막히거나 줄면 왼쪽 화물이 우회·지연 대상입니다.</p>`,
+    )}<p class="shipping-note">국가마다 대표 항만 하나(부산·상하이·도쿄·가오슝 등)에서 바닷길을 계산해, 그 길이 지나는 회랑에 국가 쌍의 컨테이너 화물을 더했습니다. 한 흐름이 여러 회랑을 지나므로 비중 합은 100%를 넘습니다. 신고가 12개월에 못 미치는 쌍은 연환산해 더했습니다. 중국은 상하이 기준이라 화남(선전·광저우)발 화물의 대만해협 노출은 과대평가됩니다. 오른쪽은 같은 해협의 실제 통항 관측입니다 — 회랑이 막히거나 줄면 왼쪽 화물이 우회·지연 대상입니다.</p>`,
       badge('관측 + 계산', 'estimated', 'Comtrade 국가 쌍 × searoute 바닷길'));
   };
 
@@ -2803,7 +2804,8 @@
       let origin = origins.some(c => c.iso3 === 'KOR') ? 'KOR' : origins[0].iso3;
       let dest = null;
       const draw = () => {
-        const rows = pairs.filter(p => p.origin === origin).sort((a, b) => b.container_core_usd - a.container_core_usd);
+        const annual = p => p.container_core_usd_annualized ?? p.container_core_usd;
+        const rows = pairs.filter(p => p.origin === origin).sort((a, b) => annual(b) - annual(a));
         if (!rows.some(p => p.destination === dest)) dest = rows[0]?.destination || null;
         const selected = rows.find(p => p.destination === dest);
         const group = asArray(monitor?.port_groups).find(g => g.id === MIX_PORT_GROUP[origin]);
@@ -2820,10 +2822,10 @@
             <div class="mix-pair">${renderPairDetail(selected, name, windowMonths)}</div>
           </div>` : ''}
           ${table(
-            ['도착국', { label: '컨테이너 화물 (12개월)', align: 'right' }, '주요 품목 (컨테이너 화물 중 비중)', { label: '기간·근거', align: 'right' }],
+            ['도착국', { label: '컨테이너 화물 (최근 신고 12개월)', align: 'right' }, '주요 품목 (컨테이너 화물 중 비중)', { label: '기간·근거', align: 'right' }],
             rows.map(p => `<tr data-mix-dest="${escapeHtml(p.destination)}" style="cursor:pointer"${p.destination === dest ? ' class="is-selected"' : ''}>
               <td style="font-weight:500;color:#f1f5f9">${escapeHtml(name(p.destination))}${p.status === 'stale_fallback' ? ` ${badge('이전 자료', 'neutral')}` : ''}<br><small style="color:#64748b">전체 교역 중 ${formatPct((p.class_share?.container_core || 0) * 100, 0)}</small></td>
-              <td style="text-align:right;font-weight:600">${formatUsdShort(p.container_core_usd)}</td>
+              <td style="text-align:right;font-weight:600">${formatUsdShort(p.container_core_usd)}${p.months_reported < windowMonths ? `<br><small style="color:#fbbf24;font-weight:400">${formatNumber(p.months_reported)}개월치 · 연환산 ${formatUsdShort(annual(p))}</small>` : ''}</td>
               <td>${asArray(p.top_container_chapters).slice(0, 4).map(c => `<span class="shipping-chip" title="HS ${escapeHtml(c.hs2)}">${escapeHtml(c.name_ko)} ${formatPct((c.share_of_container_core || 0) * 100, 0)}</span>`).join(' ')}</td>
               <td style="text-align:right">${formatPeriod(p.period_from)}–${formatPeriod(p.period_to)}<br><small style="color:#64748b">${p.basis === 'mirror_destination_imports_cif' ? '도착국 수입 신고(미러)' : '출발국 수출 신고'}${p.months_reported < windowMonths ? ` · ${formatNumber(p.months_reported)}개월` : ''}</small></td>
             </tr>`).join('')

@@ -67,7 +67,7 @@ class HubPortClient:
             raise RuntimeError(f"PortWatch ports API error: {payload['error']}")
         return payload
 
-    def resolve_port(self, iso3: str, needle: str) -> tuple[str, str]:
+    def resolve_port(self, iso3: str, needle: str, *, allow_many: bool = False) -> Any:
         if not SAFE_ISO3.match(iso3) or not SAFE_NAME.match(needle):
             raise ValueError(f"unsafe port lookup: {iso3!r} {needle!r}")
         payload = self._query({
@@ -80,6 +80,8 @@ class HubPortClient:
             for feature in payload.get("features", [])
             if isinstance(row := feature.get("attributes"), dict) and SAFE_PORT_ID.match(str(row.get("portid", "")))
         }
+        if allow_many:
+            return sorted(matches)
         if len(matches) != 1:
             raise RuntimeError(f"PortWatch port name {needle!r} in {iso3} matched {len(matches)} ports: {sorted(matches)[:5]}")
         return next(iter(matches))
@@ -194,6 +196,17 @@ def build_entry(base: dict[str, Any], rows: list[dict[str, Any]], fields: dict[s
     }
 
 
+def sum_port_series(series: list[list[dict[str, Any]]]) -> list[dict[str, Any]]:
+    """Per-date sums over several ports, on dates every port reported (no false dips)."""
+
+    by_port = [{day: row for row in rows if (day := _iso_date(row.get("date")))} for rows in series]
+    common = set.intersection(*(set(days) for days in by_port)) if by_port else set()
+    return [
+        {"date": day, **{field: sum(_number(port[day].get(field)) or 0.0 for port in by_port) for field in PORT_FIELDS.values()}}
+        for day in sorted(common)
+    ]
+
+
 def resolve_strait_id(client: PortWatchClient, strait: dict[str, Any]) -> tuple[str, str | None]:
     if strait.get("portwatch_id"):
         return strait["portwatch_id"], None
@@ -269,10 +282,26 @@ def collect(
     for hub in config.get("hub_ports", []) if hub_client is not None else []:
         base = {"id": hub["id"], "name_ko": hub["name_ko"], "iso3": hub["iso3"]}
         try:
-            portwatch_id, portname = _retry(lambda: hub_client.resolve_port(hub["iso3"], hub["portname_contains"]), sleep=sleep)
-            rows = _retry(lambda: hub_client.fetch_port_series(portwatch_id, record_count=history), sleep=sleep)
-            hub_ports.append(build_entry({**base, "portwatch_id": portwatch_id, "portname": portname},
-                                         rows, PORT_FIELDS, PORT_HEADLINE, fetched_at))
+            if hub.get("combine"):
+                # One hub, several PortWatch ports (Shanghai + Yangshan; Shenzhen's
+                # Yantian/Shekou/Chiwan): every match of every pattern, summed.
+                found: dict[str, str] = {}
+                for needle in hub["portname_contains"]:
+                    for pid, pname in _retry(lambda: hub_client.resolve_port(hub["iso3"], needle, allow_many=True), sleep=sleep):
+                        found[pid] = pname
+                if not found:
+                    raise RuntimeError(f"no PortWatch port matched {hub['portname_contains']} in {hub['iso3']}")
+                ports = sorted(found.items())
+                rows = sum_port_series([
+                    _retry(lambda: hub_client.fetch_port_series(pid, record_count=history), sleep=sleep) for pid, _ in ports
+                ])
+            else:
+                ports = [_retry(lambda: hub_client.resolve_port(hub["iso3"], hub["portname_contains"]), sleep=sleep)]
+                rows = _retry(lambda: hub_client.fetch_port_series(ports[0][0], record_count=history), sleep=sleep)
+            hub_ports.append(build_entry(
+                {**base, "portwatch_id": "+".join(pid for pid, _ in ports), "portname": " + ".join(name for _, name in ports)},
+                rows, PORT_FIELDS, PORT_HEADLINE, fetched_at,
+            ))
             fresh += 1
         except Exception as exc:
             entry = fallback("hub_ports", base, exc)

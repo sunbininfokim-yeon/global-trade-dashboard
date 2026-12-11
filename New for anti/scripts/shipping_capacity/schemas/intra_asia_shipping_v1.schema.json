@@ -121,7 +121,7 @@
               },
               "portwatch_id": {
                 "type": "string",
-                "pattern": "^port[0-9]+$"
+                "pattern": "^port[0-9]+(\\+port[0-9]+)*$"
               },
               "headline_metric": {
                 "const": "container_port_calls"
