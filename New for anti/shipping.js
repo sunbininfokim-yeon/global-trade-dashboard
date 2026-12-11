@@ -2648,6 +2648,16 @@
   };
   const ratioPct = ratio => finite(ratio) ? `${ratio >= 1 ? '+' : ''}${((ratio - 1) * 100).toFixed(1)}%` : '—';
   const ratioTone = ratio => !finite(ratio) ? '' : ratio < 0.95 ? 'negative-text' : ratio > 1.05 ? 'positive-text' : '';
+  // Engine verdict on the latest 7-day YoY against the past year's weekly YoYs.
+  const anomalyBadge = entry => {
+    const a = entry?.anomaly;
+    if (!a) return '';
+    const range = `지난 1년 주간 전년 대비의 평소 범위(중앙값 ${formatNumber(a.median_yoy_pct, 1)}%, 표준편차 상당 ±${formatNumber(a.robust_sd_pct, 1)}%p) 밖 · z ${formatNumber(a.z, 1)}`;
+    if (a.flag === 'unusual_low') return badge('이상 신호 ↓', 'alert', `최근 7일 전년 대비 ${formatNumber(a.latest_yoy_pct, 1)}% — ${range}`);
+    if (a.flag === 'unusual_high') return badge('이상 신호 ↑', 'alert', `최근 7일 전년 대비 ${formatNumber(a.latest_yoy_pct, 1)}% — ${range}`);
+    if (a.flag === 'holiday_affected') return badge('설 연휴 영향', 'estimated', '이번 주나 비교하는 전년 같은 주가 설 연휴 기간이라 전년 대비가 왜곡됩니다');
+    return '';
+  };
   const staleBadge = entry => entry.status === 'stale_fallback'
     ? ` ${badge('이전 자료', 'neutral', `이번 수집 실패 · ${entry.fetched_at ? formatDate(entry.fetched_at) : ''} 수집분`)}` : '';
 
@@ -2907,7 +2917,7 @@
         <div class="shipping-kpi-grid">
           ${groups.map(entry => kpi(
             `${entry.name_ko} 컨테이너 기항`,
-            `${formatNumber(calls(entry)?.current_7d_mean, 0)}회/일`,
+            `${formatNumber(calls(entry)?.current_7d_mean, 0)}회/일 ${anomalyBadge(entry)}`,
             `전년 대비 ${ratioPct(calls(entry)?.ratio_yoy)} · 직전 4주 대비 ${ratioPct(calls(entry)?.ratio_vs_prior_28d)}`
           )).join('')}
         </div>
@@ -2920,14 +2930,14 @@
               return `<tr>
                 <td style="font-weight:500;color:#f1f5f9">${escapeHtml(entry.name_ko)}${staleBadge(entry)}<br><small style="color:#64748b">${escapeHtml(asArray(entry.iso3_codes).join(' · '))}</small></td>
                 <td style="text-align:right">${formatNumber(m.container_port_calls?.current_7d_mean, 0)}회/일</td>
-                <td style="text-align:right;font-weight:600" class="${ratioTone(m.container_port_calls?.ratio_yoy)}">${ratioPct(m.container_port_calls?.ratio_yoy)}</td>
+                <td style="text-align:right;font-weight:600" class="${ratioTone(m.container_port_calls?.ratio_yoy)}">${ratioPct(m.container_port_calls?.ratio_yoy)}<br>${anomalyBadge(entry)}</td>
                 <td style="text-align:right" class="${ratioTone(m.container_port_calls?.ratio_vs_prior_28d)}">${ratioPct(m.container_port_calls?.ratio_vs_prior_28d)}</td>
                 <td style="text-align:right">${formatNumber((m.container_import_t?.current_7d_mean || 0) / 1000, 0)}천t · ${formatNumber((m.container_export_t?.current_7d_mean || 0) / 1000, 0)}천t<br><small style="color:#64748b">수출 전년 대비 ${ratioPct(m.container_export_t?.ratio_yoy)}</small></td>
                 <td style="text-align:right">${escapeHtml(entry.latest_date || '—')}</td>
               </tr>`;
             }).join('')
           )}
-          <p class="shipping-note">주간 합계를 52주 전 같은 주와 비교합니다(PortWatch는 보통 1주가량 늦게 갱신). 수입·수출 톤은 PortWatch가 선박 흘수로 추정한 값입니다.</p>`,
+          <p class="shipping-note">주간 합계를 52주 전 같은 주와 비교합니다(PortWatch는 보통 1주가량 늦게 갱신). 음영은 설 연휴 영향 주간(올해나 비교하는 전년 주가 설 전 1주~후 3주)입니다. <strong>이상 신호</strong>는 최근 7일 전년 대비가 지난 1년 주간 전년 대비의 평소 범위(중앙값 ± 2배 변동폭, 설 주간 제외)를 벗어날 때만 붙습니다 — 배지가 없으면 큰 숫자라도 평소 변동 안입니다. 수입·수출 톤은 PortWatch가 선박 흘수로 추정한 값입니다.</p>`,
           badge('관측', 'observed', 'IMF PortWatch AIS 기반'))}
         <div data-trade-mix></div>
         ${hubs.length ? panel('HUB PORTS', '주요 허브 항만 컨테이너 기항', `${table(
@@ -2937,7 +2947,7 @@
             return `<tr>
               <td style="font-weight:500;color:#f1f5f9">${escapeHtml(entry.name_ko)}${staleBadge(entry)}<br><small style="color:#64748b">${escapeHtml(entry.portname || '')} · ${escapeHtml(entry.iso3 || '')}</small></td>
               <td style="text-align:right">${formatNumber(m.container_port_calls?.current_7d_mean, 1)}회/일</td>
-              <td style="text-align:right;font-weight:600" class="${ratioTone(m.container_port_calls?.ratio_yoy)}">${ratioPct(m.container_port_calls?.ratio_yoy)}</td>
+              <td style="text-align:right;font-weight:600" class="${ratioTone(m.container_port_calls?.ratio_yoy)}">${ratioPct(m.container_port_calls?.ratio_yoy)}<br>${anomalyBadge(entry)}</td>
               <td style="text-align:right" class="${ratioTone(m.container_port_calls?.ratio_vs_prior_28d)}">${ratioPct(m.container_port_calls?.ratio_vs_prior_28d)}</td>
               <td style="text-align:right" class="${ratioTone(m.container_export_t?.ratio_yoy)}">${ratioPct(m.container_export_t?.ratio_yoy)}</td>
               <td style="text-align:right">${escapeHtml(entry.latest_date || '—')}</td>
@@ -2953,7 +2963,7 @@
               <td style="font-weight:500;color:#f1f5f9">${escapeHtml(entry.name_ko)}${staleBadge(entry)}<br><small style="color:#64748b">${escapeHtml(entry.portname || entry.portwatch_id || '')}</small></td>
               <td style="text-align:right">${formatNumber(m.transits?.current_7d_mean, 0)}척/일</td>
               <td style="text-align:right">${formatDWT(m.container_capacity_dwt?.current_7d_mean)}</td>
-              <td style="text-align:right;font-weight:600" class="${ratioTone(m.container_capacity_dwt?.ratio_yoy)}">${ratioPct(m.container_capacity_dwt?.ratio_yoy)}</td>
+              <td style="text-align:right;font-weight:600" class="${ratioTone(m.container_capacity_dwt?.ratio_yoy)}">${ratioPct(m.container_capacity_dwt?.ratio_yoy)}<br>${anomalyBadge(entry)}</td>
               <td style="text-align:right" class="${ratioTone(m.container_capacity_dwt?.ratio_vs_prior_28d)}">${ratioPct(m.container_capacity_dwt?.ratio_vs_prior_28d)}</td>
               <td style="text-align:right">${escapeHtml(entry.latest_date || '—')}</td>
             </tr>`;
@@ -2974,8 +2984,24 @@
       if (!weeks.length) return;
       const options = lineChartOptions(value => formatPct(value, 1), { formatTick: value => `${formatNumber(value, 0)}%` });
       options.scales.y.beginAtZero = false;
+      const lnyWeeks = new Set(asArray(groups[0]?.weekly).filter(row => row.lny).map(row => row.week_start));
+      const shadeHolidays = {
+        id: 'shadeLunarNewYear',
+        beforeDatasetsDraw(chart) {
+          const { ctx, chartArea, scales: { x } } = chart;
+          ctx.save();
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.10)';
+          weeks.forEach((week, i) => {
+            if (!lnyWeeks.has(week)) return;
+            const half = (x.getPixelForValue(1) - x.getPixelForValue(0)) / 2;
+            ctx.fillRect(x.getPixelForValue(i) - half, chartArea.top, half * 2, chartArea.bottom - chartArea.top);
+          });
+          ctx.restore();
+        }
+      };
       createChart(mount, 'shipping-intra-asia-chart', {
         type: 'line',
+        plugins: [shadeHolidays],
         data: {
           labels: weeks.map(week => week.slice(2)),
           datasets: groups.map((entry, index) => {

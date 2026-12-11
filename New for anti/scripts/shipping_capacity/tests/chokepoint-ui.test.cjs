@@ -273,3 +273,9 @@ test('flow map draws engine lanes and corridor exposure; the browser only picks 
   assert.match(source, /const corridors = asArray\(mix\.corridors\)/);
   assert.match(source, /monthly_container_core_usd_m/);
 });
+
+test('anomaly badge and Lunar New Year shading come from the engine flags', () => {
+  assert.match(source, /a\.flag === 'unusual_low'/);
+  assert.match(source, /a\.flag === 'holiday_affected'/);
+  assert.match(source, /filter\(row => row\.lny\)/);
+});

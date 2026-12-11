@@ -229,7 +229,32 @@
                   "number",
                   "null"
                 ]
+              },
+              "lny": {
+                "type": "boolean"
               }
+            }
+          }
+        },
+        "anomaly": {
+          "type": "object",
+          "required": [
+            "latest_yoy_pct",
+            "baseline_weeks",
+            "median_yoy_pct",
+            "robust_sd_pct",
+            "z",
+            "flag"
+          ],
+          "properties": {
+            "flag": {
+              "enum": [
+                "normal",
+                "unusual_low",
+                "unusual_high",
+                "holiday_affected",
+                "insufficient"
+              ]
             }
           }
         }
