@@ -1,0 +1,461 @@
+{
+  "schema_version": "global_trade_mix_v1",
+  "source": {
+    "name": "UN Comtrade (monthly, HS 2-digit, AG2)",
+    "url": "https://comtradeplus.un.org/"
+  },
+  "window_months": 12,
+  "lookback_months": 12,
+  "countries": [
+    {
+      "iso3": "KOR",
+      "m49": "410",
+      "name_ko": "한국",
+      "region": "asia",
+      "reports": true
+    },
+    {
+      "iso3": "CHN",
+      "m49": "156",
+      "name_ko": "중국",
+      "region": "asia",
+      "reports": true
+    },
+    {
+      "iso3": "JPN",
+      "m49": "392",
+      "name_ko": "일본",
+      "region": "asia",
+      "reports": true
+    },
+    {
+      "iso3": "TWN",
+      "m49": "490",
+      "name_ko": "대만",
+      "region": "asia",
+      "reports": false
+    },
+    {
+      "iso3": "HKG",
+      "m49": "344",
+      "name_ko": "홍콩",
+      "region": "asia",
+      "reports": true
+    },
+    {
+      "iso3": "SGP",
+      "m49": "702",
+      "name_ko": "싱가포르",
+      "region": "asia",
+      "reports": true
+    },
+    {
+      "iso3": "MYS",
+      "m49": "458",
+      "name_ko": "말레이시아",
+      "region": "asia",
+      "reports": true
+    },
+    {
+      "iso3": "IDN",
+      "m49": "360",
+      "name_ko": "인도네시아",
+      "region": "asia",
+      "reports": true
+    },
+    {
+      "iso3": "THA",
+      "m49": "764",
+      "name_ko": "태국",
+      "region": "asia",
+      "reports": true
+    },
+    {
+      "iso3": "VNM",
+      "m49": "704",
+      "name_ko": "베트남",
+      "region": "asia",
+      "reports": true
+    },
+    {
+      "iso3": "PHL",
+      "m49": "608",
+      "name_ko": "필리핀",
+      "region": "asia",
+      "reports": true
+    },
+    {
+      "iso3": "IND",
+      "m49": "699",
+      "name_ko": "인도",
+      "region": "south_asia",
+      "reports": true
+    },
+    {
+      "iso3": "ARE",
+      "m49": "784",
+      "name_ko": "아랍에미리트",
+      "region": "middle_east",
+      "reports": true
+    },
+    {
+      "iso3": "SAU",
+      "m49": "682",
+      "name_ko": "사우디아라비아",
+      "region": "middle_east",
+      "reports": true
+    },
+    {
+      "iso3": "TUR",
+      "m49": "792",
+      "name_ko": "튀르키예",
+      "region": "europe",
+      "reports": true
+    },
+    {
+      "iso3": "EGY",
+      "m49": "818",
+      "name_ko": "이집트",
+      "region": "africa",
+      "reports": true
+    },
+    {
+      "iso3": "NLD",
+      "m49": "528",
+      "name_ko": "네덜란드",
+      "region": "europe",
+      "reports": true
+    },
+    {
+      "iso3": "BEL",
+      "m49": "56",
+      "name_ko": "벨기에",
+      "region": "europe",
+      "reports": true
+    },
+    {
+      "iso3": "DEU",
+      "m49": "276",
+      "name_ko": "독일",
+      "region": "europe",
+      "reports": true
+    },
+    {
+      "iso3": "GBR",
+      "m49": "826",
+      "name_ko": "영국",
+      "region": "europe",
+      "reports": true
+    },
+    {
+      "iso3": "FRA",
+      "m49": "251",
+      "name_ko": "프랑스",
+      "region": "europe",
+      "reports": true
+    },
+    {
+      "iso3": "ITA",
+      "m49": "380",
+      "name_ko": "이탈리아",
+      "region": "europe",
+      "reports": true
+    },
+    {
+      "iso3": "ESP",
+      "m49": "724",
+      "name_ko": "스페인",
+      "region": "europe",
+      "reports": true
+    },
+    {
+      "iso3": "USA",
+      "m49": "842",
+      "name_ko": "미국",
+      "region": "americas",
+      "reports": true
+    },
+    {
+      "iso3": "CAN",
+      "m49": "124",
+      "name_ko": "캐나다",
+      "region": "americas",
+      "reports": true
+    },
+    {
+      "iso3": "MEX",
+      "m49": "484",
+      "name_ko": "멕시코",
+      "region": "americas",
+      "reports": true
+    },
+    {
+      "iso3": "BRA",
+      "m49": "76",
+      "name_ko": "브라질",
+      "region": "americas",
+      "reports": true
+    },
+    {
+      "iso3": "CHL",
+      "m49": "152",
+      "name_ko": "칠레",
+      "region": "americas",
+      "reports": true
+    },
+    {
+      "iso3": "ZAF",
+      "m49": "710",
+      "name_ko": "남아프리카공화국",
+      "region": "africa",
+      "reports": true
+    },
+    {
+      "iso3": "AUS",
+      "m49": "36",
+      "name_ko": "호주",
+      "region": "oceania",
+      "reports": true
+    }
+  ],
+  "chapter_classes": {
+    "container_core": [
+      "03",
+      "04",
+      "08",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "29",
+      "30",
+      "32",
+      "33",
+      "34",
+      "35",
+      "38",
+      "39",
+      "40",
+      "42",
+      "48",
+      "49",
+      "52",
+      "54",
+      "55",
+      "56",
+      "58",
+      "59",
+      "60",
+      "61",
+      "62",
+      "63",
+      "64",
+      "65",
+      "69",
+      "70",
+      "73",
+      "76",
+      "82",
+      "83",
+      "84",
+      "85",
+      "87",
+      "90",
+      "91",
+      "94",
+      "95",
+      "96"
+    ],
+    "mixed": [
+      "02",
+      "07",
+      "09",
+      "11",
+      "15",
+      "23",
+      "24",
+      "28",
+      "37",
+      "41",
+      "44",
+      "47",
+      "72",
+      "74",
+      "75",
+      "78",
+      "79",
+      "80",
+      "81",
+      "86",
+      "88",
+      "89",
+      "93"
+    ],
+    "bulk_liquid": [
+      "01",
+      "05",
+      "06",
+      "10",
+      "12",
+      "13",
+      "14",
+      "25",
+      "26",
+      "27",
+      "31",
+      "36",
+      "43",
+      "45",
+      "46",
+      "50",
+      "51",
+      "53",
+      "57",
+      "66",
+      "67",
+      "68",
+      "71",
+      "92",
+      "97",
+      "99"
+    ]
+  },
+  "chapter_names_ko": {
+    "03": "수산물",
+    "04": "유제품",
+    "07": "채소",
+    "08": "과일·견과",
+    "09": "커피·차·향신료",
+    "15": "동식물성 유지",
+    "16": "육·어류 조제품",
+    "17": "당류",
+    "18": "코코아",
+    "19": "곡물 조제품",
+    "20": "채소·과일 조제품",
+    "21": "기타 조제 식료품",
+    "22": "음료·주류",
+    "23": "사료",
+    "24": "담배",
+    "28": "무기화학품",
+    "29": "유기화학품",
+    "30": "의약품",
+    "32": "염료·도료",
+    "33": "화장품·향료",
+    "34": "비누·세제",
+    "35": "단백질·접착제",
+    "37": "사진·영화용 재료",
+    "38": "기타 화학제품",
+    "39": "플라스틱",
+    "40": "고무",
+    "41": "원피·가죽",
+    "42": "가죽제품·가방",
+    "44": "목재",
+    "47": "펄프",
+    "48": "종이",
+    "49": "인쇄물",
+    "52": "면",
+    "54": "인조 필라멘트",
+    "55": "인조 스테이플 섬유",
+    "56": "부직포·끈",
+    "58": "특수 직물",
+    "59": "산업용 직물",
+    "60": "편물",
+    "61": "의류(편직)",
+    "62": "의류(비편직)",
+    "63": "기타 섬유제품",
+    "64": "신발",
+    "65": "모자",
+    "69": "도자기",
+    "70": "유리",
+    "72": "철강",
+    "73": "철강제품",
+    "74": "구리",
+    "75": "니켈",
+    "76": "알루미늄",
+    "78": "납",
+    "79": "아연",
+    "80": "주석",
+    "81": "기타 비금속",
+    "82": "공구",
+    "83": "금속 잡제품",
+    "84": "기계·컴퓨터",
+    "85": "전기·전자기기",
+    "86": "철도차량",
+    "87": "자동차·부품",
+    "88": "항공기",
+    "89": "선박",
+    "90": "광학·정밀기기",
+    "91": "시계",
+    "93": "무기",
+    "94": "가구·조명",
+    "95": "완구·운동용품",
+    "96": "잡제품"
+  },
+  "node_splits": {
+    "CHN": {
+      "nodes": {
+        "CHN_N": [
+          "shanghai",
+          "ningbo",
+          "qingdao"
+        ],
+        "CHN_S": [
+          "shenzhen",
+          "guangzhou"
+        ]
+      },
+      "default": {
+        "CHN_N": 0.65,
+        "CHN_S": 0.35
+      },
+      "partner_overrides": {
+        "HKG": {
+          "CHN_S": 1.0
+        }
+      }
+    },
+    "USA": {
+      "nodes": {
+        "USA_W": [],
+        "USA_E": []
+      },
+      "default": {
+        "USA_W": 0.45,
+        "USA_E": 0.55
+      },
+      "default_note_ko": "미국 허브 항만 관측이 아직 없어 가정값을 씁니다: 아시아·오세아니아 교역은 서해안, 유럽·중동·인도·아프리카 교역은 동해안 위주.",
+      "region_overrides": {
+        "asia": {
+          "USA_W": 0.65,
+          "USA_E": 0.35
+        },
+        "oceania": {
+          "USA_W": 0.7,
+          "USA_E": 0.3
+        },
+        "europe": {
+          "USA_E": 1.0
+        },
+        "middle_east": {
+          "USA_E": 0.9,
+          "USA_W": 0.1
+        },
+        "south_asia": {
+          "USA_E": 0.7,
+          "USA_W": 0.3
+        },
+        "africa": {
+          "USA_E": 0.9,
+          "USA_W": 0.1
+        }
+      }
+    }
+  },
+  "boundary_ko": "UN Comtrade 월간 신고값으로 30개 경제권 사이의 컨테이너 화물을 봅니다. 국가 쌍마다 출발국 수출 신고와 도착국 수입 신고(미러) 중 더 최근 것을 쓰고 12개월이 안 되면 연환산합니다. 중국은 화북·화남(허브 항만 기항 비율), 미국은 서해안·동해안(상대 지역별 가정값)으로 나눕니다. 이웃 나라끼리의 육로 교역(미·캐나다·멕시코, 서유럽 인접국, 홍콩·화남)은 해상 회랑에서 뺍니다. 상품 구성은 구조이고 '지금'은 초크포인트 통항 관측으로 봅니다.",
+  "top_chapters": 5,
+  "monthly_series": false,
+  "compact_chapters": true
+}

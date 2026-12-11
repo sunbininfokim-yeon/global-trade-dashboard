@@ -52,6 +52,21 @@ def simplify(points: list[list[float]], tolerance: float = SIMPLIFY_DEG) -> list
     return simplify(points[: index + 1], tolerance)[:-1] + simplify(points[index:], tolerance)
 
 
+def unwrap(points: list[list[float]]) -> list[list[float]]:
+    """Keep longitude continuous (no 360-degree jumps) so a Pacific crossing is
+    not interpolated the long way round the globe."""
+
+    out = [list(points[0])]
+    for lon, lat in points[1:]:
+        prev = out[-1][0]
+        while lon - prev > 180:
+            lon -= 360
+        while lon - prev < -180:
+            lon += 360
+        out.append([lon, lat])
+    return out
+
+
 def densify(points: list[list[float]], step: float = DENSIFY_DEG) -> list[list[float]]:
     out = [points[0]]
     for a, b in zip(points, points[1:]):
@@ -64,7 +79,8 @@ def corridors_crossed(path: list[list[float]], corridors: list[dict[str, Any]]) 
     """Corridor ids whose box the (densified) path enters, in path order."""
 
     order: dict[str, int] = {}
-    for i, (lon, lat) in enumerate(densify(path)):
+    for i, (lon, lat) in enumerate(densify(unwrap(path))):
+        lon = (lon + 180.0) % 360.0 - 180.0  # searoute runs past 180 on Pacific crossings
         for corridor in corridors:
             if any(w <= lon <= e and s <= lat <= n for w, s, e, n in corridor["bboxes"]):
                 order.setdefault(corridor["id"], i)
@@ -72,7 +88,7 @@ def corridors_crossed(path: list[list[float]], corridors: list[dict[str, Any]]) 
 
 
 def closure_detours(a: dict[str, Any], b: dict[str, Any], distance: int, crossed: list[str],
-                    corridors: list[dict[str, Any]], route: Any) -> dict[str, Any]:
+                    corridors: list[dict[str, Any]], route: Any, extra: dict[str, Any] | None = None) -> dict[str, Any]:
     """If a crossed corridor closes: the path via its detour waypoint, if that avoids it.
 
     A port inside the corridor (Port Klang in Malacca) has no detour that
@@ -84,7 +100,17 @@ def closure_detours(a: dict[str, Any], b: dict[str, Any], distance: int, crossed
         detour = corridor.get("closure_detour")
         if not detour or corridor["id"] not in crossed:
             continue
-        legs = [route(a["coordinates"], detour["waypoint"], units="naut"), route(detour["waypoint"], b["coordinates"], units="naut")]
+        extra = extra or {}
+        if detour.get("no_alternative"):
+            out[corridor["id"]] = {"no_alternative": True}
+            continue
+        if detour.get("restrictions"):
+            # A searoute passage (suez, panama, malacca, babalmandab, gibraltar):
+            # route around it with it closed, rather than through a waypoint.
+            closed = sorted(set(extra.get("restrictions", ["northwest"])) | set(detour["restrictions"]))
+            legs = [route(a["coordinates"], b["coordinates"], units="naut", **{**extra, "restrictions": closed})]
+        else:
+            legs = [route(a["coordinates"], detour["waypoint"], units="naut", **extra), route(detour["waypoint"], b["coordinates"], units="naut", **extra)]
         path = [list(a["coordinates"])] + [[float(x), float(y)] for leg in legs for x, y in leg["geometry"]["coordinates"]] + [list(b["coordinates"])]
         if corridor["id"] in corridors_crossed(path, corridors):
             out[corridor["id"]] = {"no_alternative": True}
@@ -96,15 +122,19 @@ def closure_detours(a: dict[str, Any], b: dict[str, Any], distance: int, crossed
 
 def build(config: dict[str, Any], route: Any) -> dict[str, Any]:
     ports = config["ports"]
+    extra = {"restrictions": config["searoute_restrictions"]} if config.get("searoute_restrictions") else {}
     overland_pairs = {frozenset((o["a"], o["b"])) for o in config.get("overland", [])}
     lanes = []
     for a, b in combinations(ports, 2):
         overland = frozenset((a["node"], b["node"])) in overland_pairs
-        feature = route(a["coordinates"], b["coordinates"], units="naut")
+        feature = route(a["coordinates"], b["coordinates"], units="naut", **extra)
         raw = [[float(x), float(y)] for x, y in feature["geometry"]["coordinates"]]
         # Pin the ends to the configured ports (searoute snaps to its network).
-        raw = [list(a["coordinates"])] + raw + [list(b["coordinates"])]
-        path = [[round(x, 2), round(y, 2)] for x, y in simplify(raw)]
+        raw = unwrap([list(a["coordinates"])] + raw + [list(b["coordinates"])])
+        # Global lanes are drawn at world scale: a coarser tolerance and 1-decimal
+        # coordinates keep 500 lanes small.
+        tolerance, digits = config.get("simplify_deg", SIMPLIFY_DEG), config.get("coordinate_digits", 2)
+        path = [[round(x, digits), round(y, digits)] for x, y in simplify(raw, tolerance)]
         crossed = [] if overland else corridors_crossed(raw, config["corridors"])
         distance = round(float(feature["properties"]["length"]))
         lanes.append({
@@ -114,11 +144,11 @@ def build(config: dict[str, Any], route: Any) -> dict[str, Any]:
             "overland": overland,
             # Overland trade is not on any sea corridor.
             "corridors": crossed,
-            "closure_detours": closure_detours(a, b, distance, crossed, config["corridors"], route),
+            "closure_detours": closure_detours(a, b, distance, crossed, config["corridors"], route, extra),
             "path": path,
         })
     return {
-        "schema_version": SCHEMA_VERSION,
+        "schema_version": config.get("schema_version", SCHEMA_VERSION),
         "method": "searoute shortest sea path between representative ports; Douglas-Peucker simplified",
         "ports": ports,
         "corridors": config["corridors"],
@@ -130,10 +160,11 @@ def build(config: dict[str, Any], route: Any) -> dict[str, Any]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--output", type=Path, default=OUTPUT_PATH)
+    parser.add_argument("--config", type=Path, default=CONFIG_PATH)  # global lanes use their own
     args = parser.parse_args(argv)
     import searoute  # only needed to regenerate
 
-    payload = build(json.loads(CONFIG_PATH.read_text(encoding="utf-8")), searoute.searoute)
+    payload = build(json.loads(args.config.read_text(encoding="utf-8")), searoute.searoute)
     args.output.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"wrote {args.output}: {len(payload['lanes'])} lanes")
     return 0

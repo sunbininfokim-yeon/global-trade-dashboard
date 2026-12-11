@@ -11,7 +11,10 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "intra_asia_lanes_v1"
+      "enum": [
+        "intra_asia_lanes_v1",
+        "global_lanes_v1"
+      ]
     },
     "ports": {
       "type": "array",
@@ -33,7 +36,7 @@
           },
           "node": {
             "type": "string",
-            "pattern": "^[A-Z]{3}(_[NS])?$"
+            "pattern": "^[A-Z]{3}(_[NSEW])?$"
           }
         }
       }
@@ -123,8 +126,9 @@
       "prefixItems": [
         {
           "type": "number",
-          "minimum": -180,
-          "maximum": 180
+          "minimum": -540,
+          "maximum": 540,
+          "description": "longitude, unwrapped along a lane (Pacific crossings run past +/-180)"
         },
         {
           "type": "number",

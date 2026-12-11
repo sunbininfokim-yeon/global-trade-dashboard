@@ -1,0 +1,101 @@
+name: Global trade mix
+
+# 해운 › 초크포인트: which countries' container cargo, which goods and how many
+# TEU pass each chokepoint (UN Comtrade HS-2, 30 economies). The intra-Asia
+# collector with the global config and lanes. Weekly on Thursday so it does
+# not share a day's Comtrade budget with intra_asia_trade_mix.yml (Tuesday)
+# or commodity_trade_refresh.yml; about 60 calls a run plus ~30 once a year
+# for value densities. Writes only global_trade_mix_v1.json; a failed reporter
+# keeps its previous pairs and a total failure commits nothing.
+
+on:
+  schedule:
+    # Fridays 06:13 KST (Thu 21:13 UTC).
+    - cron: '13 21 * * 4'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'New for anti/scripts/shipping_capacity/config/global_trade_mix.json'
+      - 'New for anti/scripts/shipping_capacity/config/global_lanes.json'
+      - 'New for anti/public/data/global_lanes_v1.json'
+      - '.github/workflows/global_trade_mix.yml'
+
+concurrency:
+  group: global-trade-mix-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: New for anti/scripts/shipping_capacity
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install validation dependency
+        run: python -m pip install 'jsonschema>=4.21,<5'
+
+      - name: Unit tests
+        run: python -m unittest tests.test_intra_asia_trade_mix tests.test_intra_asia_lanes tests.test_global_lanes -v
+
+      - name: Validate global lanes
+        run: |
+          python - <<'PY'
+          import json
+          from jsonschema import Draft202012Validator
+          Draft202012Validator(json.load(open("schemas/intra_asia_lanes_v1.schema.json"))).validate(
+              json.load(open("../../public/data/global_lanes_v1.json")))
+          print("global_lanes_v1 valid")
+          PY
+
+      - name: Collect from UN Comtrade
+        if: github.event_name != 'pull_request'
+        env:
+          COMTRADE_API_KEY: ${{ secrets.COMTRADE_API_KEY }}
+        run: >-
+          python -m shipping_capacity.intra_asia_trade_mix
+          --config config/global_trade_mix.json
+          --lanes ../../public/data/global_lanes_v1.json
+          --monitor ../../public/data/intra_asia_shipping_v1.json
+          --output ../../public/data/global_trade_mix_v1.json
+
+      - name: Validate against schema
+        if: github.event_name != 'pull_request'
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          from jsonschema import Draft202012Validator, FormatChecker
+          path = pathlib.Path("../../public/data/global_trade_mix_v1.json")
+          if not path.exists():
+              print("no global trade mix yet (key missing?) - nothing to validate")
+              raise SystemExit(0)
+          data = json.loads(path.read_text())
+          Draft202012Validator(json.load(open("schemas/intra_asia_trade_mix_v1.schema.json")), format_checker=FormatChecker()).validate(data)
+          print("global_trade_mix_v1 valid:", data["status"], len(data["pairs"]), "pairs; splits", data.get("node_splits"))
+          for c in data["corridors"]:
+              print(f"  {c['id']:<15} ${c['container_core_usd']/1e9:>7.0f}B  TEU={c['container_core_teu_est']}  pairs={c['pairs']}")
+          PY
+
+      - name: Commit refreshed global trade mix
+        if: github.event_name != 'pull_request'
+        working-directory: .
+        run: |
+          [ -f "New for anti/public/data/global_trade_mix_v1.json" ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "New for anti/public/data/global_trade_mix_v1.json"
+          git commit -m "chore: refresh global trade mix" || exit 0
+          for i in 1 2 3; do
+            git push && exit 0
+            echo "push rejected, rebasing onto latest main and retrying ($i/3)"
+            git pull --rebase --autostash
+          done
+          git push

@@ -12,7 +12,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 import urllib.error
 
 from shipping_capacity.intra_asia_trade_mix import (
-    china_split, collect, corridor_closures, corridor_exposure, fetch_with_retry, pair_legs, pooled_density, tidy, value_density,
+    china_split, collect, compact_chapters, corridor_closures, corridor_exposure, expand_chapters, fetch_with_retry, node_shares, pair_legs, pooled_density, tidy, value_density,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -271,6 +271,26 @@ class ClosureTests(unittest.TestCase):
         self.assertEqual([c["id"] for c in corridor_closures([], self.LANES, None)], ["taiwan_strait"])
 
 
+class CompactTests(unittest.TestCase):
+    def test_compact_chapters_round_trip(self):
+        pair = {"origin": "KOR", "destination": "VNM", "top_container_chapters": [
+            {"hs2": "85", "name_ko": "전기·전자기기", "usd": 10, "share_of_container_core": 0.5, "kg": None}]}
+        compact = compact_chapters([pair])[0]
+        self.assertEqual(compact["top_container_chapters"], [["85", 10, 0.5, None]])
+        self.assertEqual(expand_chapters(compact, {"85": "전기·전자기기"}), pair)
+
+    def test_compact_config_keeps_corridors_computed_and_names_once(self):
+        out = run(config={**SMALL, "compact_chapters": True})
+        Draft202012Validator(SCHEMA, format_checker=FormatChecker()).validate(out)
+        self.assertIsInstance(pair(out, "KOR", "VNM")["top_container_chapters"][0], list)
+        self.assertEqual(out["chapter_names_ko"]["85"], "전기·전자기기")
+        taiwan = next(c for c in out["corridors"] if c["id"] == "taiwan_strait")
+        self.assertEqual(taiwan["top_chapters"][0]["hs2"], "85")
+        # A compact previous file still serves as fallback.
+        again = run(config={**SMALL, "compact_chapters": True}, client=FakeComtrade(fail={"410"}), previous=out)
+        Draft202012Validator(SCHEMA, format_checker=FormatChecker()).validate(again)
+
+
 class RetryTests(unittest.TestCase):
     def _client(self, errors):
         class Flaky:
@@ -311,11 +331,20 @@ class ChinaSplitTests(unittest.TestCase):
         self.assertEqual(split["basis"]["imports"], "config_default")
 
     def test_legs_fan_out_china_and_send_hong_kong_south(self):
-        split = china_split(CONFIG, self.MONITOR)
-        overrides = CONFIG["china_split"]["partner_overrides"]
-        self.assertEqual(pair_legs("CHN", "VNM", split, overrides), [{"a": "CHN_N", "b": "VNM", "share": 0.8}, {"a": "CHN_S", "b": "VNM", "share": 0.2}])
-        self.assertEqual(pair_legs("KOR", "CHN", split, overrides), [{"a": "KOR", "b": "CHN_N", "share": 0.8}, {"a": "KOR", "b": "CHN_S", "share": 0.2}])
-        self.assertEqual(pair_legs("HKG", "CHN", split, overrides), [{"a": "HKG", "b": "CHN_S", "share": 1.0}])
+        shares = node_shares(CONFIG, self.MONITOR)
+        self.assertEqual(pair_legs("CHN", "VNM", shares), [{"a": "CHN_N", "b": "VNM", "share": 0.8}, {"a": "CHN_S", "b": "VNM", "share": 0.2}])
+        self.assertEqual(pair_legs("KOR", "CHN", shares), [{"a": "KOR", "b": "CHN_N", "share": 0.8}, {"a": "KOR", "b": "CHN_S", "share": 0.2}])
+        self.assertEqual(pair_legs("HKG", "CHN", shares), [{"a": "HKG", "b": "CHN_S", "share": 1.0}])
+
+    def test_region_overrides_pick_the_coast_by_partner_region(self):
+        config = {"node_splits": {"USA": {"nodes": {"USA_W": [], "USA_E": []}, "default": {"USA_W": 0.45, "USA_E": 0.55},
+                                          "region_overrides": {"europe": {"USA_E": 1.0}, "asia": {"USA_W": 0.65, "USA_E": 0.35}}}}}
+        shares = node_shares(config, None)
+        self.assertEqual(shares["USA"]["basis"], "config_default")
+        regions = {"DEU": "europe", "KOR": "asia", "BRA": "americas"}
+        self.assertEqual(pair_legs("DEU", "USA", shares, regions), [{"a": "DEU", "b": "USA_E", "share": 1.0}])
+        self.assertEqual([leg["b"] for leg in pair_legs("KOR", "USA", shares, regions)], ["USA_W", "USA_E"])
+        self.assertEqual(pair_legs("BRA", "USA", shares, regions)[0], {"a": "BRA", "b": "USA_W", "share": 0.45})
 
     def test_corridor_counts_only_legs_that_cross_it(self):
         lanes = {"corridors": [{"id": "taiwan_strait", "name_ko": "대만해협"}],

@@ -204,6 +204,8 @@ def pair_mix(
     names: dict[str, str],
     window: int,
     density: dict[str, float] | None = None,
+    top_chapters: int = TOP_CHAPTERS,
+    monthly: bool = True,
 ) -> dict[str, Any] | None:
     """Trailing ``window`` reported months for one pair, container-class mix."""
 
@@ -262,10 +264,11 @@ def pair_mix(
         "container_core_t_est_annualized": round(core_t * window / len(reported)) if core_t is not None else None,
         "class_share": {key: round(value / total, 4) for key, value in by_class.items()},
         # Every reported month in the lookback (not just the window), $M.
+        # (empty when the config turns the series off: the global view has 30x more pairs)
         "monthly_container_core_usd_m": [
             [period, round(sum(c["usd"] for ch, c in months[period].items() if classes.get(ch) == "container_core") / 1e6, 1)]
             for period in every
-        ],
+        ] if monthly else [],
         "top_container_chapters": [
             {
                 "hs2": chapter,
@@ -275,37 +278,84 @@ def pair_mix(
                 # Weight only when every month in the window reported it.
                 "kg": round(agg["kg"]) if agg["kg_months"] == len(reported) else None,
             }
-            for chapter, agg in ranked[:TOP_CHAPTERS]
+            for chapter, agg in ranked[:top_chapters]
         ],
     }
 
 
-def china_split(config: dict[str, Any], monitor: dict[str, Any] | None) -> dict[str, Any]:
-    """North (CHN_N) share of China's container trade.
+def compact_chapters(pairs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Top chapters as [hs2, usd, share, kg] rows (names live once, top level)."""
 
-    From the hubs' year-average container port calls in the port monitor
-    (Shanghai, Ningbo, Qingdao vs Shenzhen, Guangzhou). Port calls, not
-    PortWatch's draught-based tonnes: on real data the tonnes put Shenzhen's
-    imports at 1/25 of its exports and the import split at 96% north, while
-    calls give about 72% north, close to published TEU throughput (about 2/3).
-    The same share serves both directions; the configured default applies only
-    where hubs are missing.
+    return [{**p, "top_container_chapters": [[c["hs2"], c["usd"], c["share_of_container_core"], c["kg"]]
+                                              for c in p.get("top_container_chapters", [])]} for p in pairs]
+
+
+def expand_chapters(pair: dict[str, Any], names: dict[str, str]) -> dict[str, Any]:
+    """Read either form of top chapters back as dicts (a compact previous file)."""
+
+    rows = pair.get("top_container_chapters", [])
+    if rows and isinstance(rows[0], list):
+        pair = {**pair, "top_container_chapters": [
+            {"hs2": h, "name_ko": names.get(h, f"HS {h}"), "usd": u, "share_of_container_core": sh, "kg": kg} for h, u, sh, kg in rows]}
+    return pair
+
+
+def split_specs(config: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Countries drawn as more than one port node, from config["node_splits"].
+
+    The intra-Asia config predates node_splits and carries china_split
+    (CHN_N / CHN_S); it is read as the same thing.
     """
 
-    spec = config.get("china_split", {})
+    if "node_splits" in config:
+        return config["node_splits"]
+    legacy = config.get("china_split")
+    if not legacy:
+        return {}
+    north = legacy.get("default_north_share", 0.65)
+    return {"CHN": {"nodes": legacy.get("node_hubs", {}), "default": {"CHN_N": north, "CHN_S": round(1 - north, 4)},
+                    "partner_overrides": legacy.get("partner_overrides", {})}}
+
+
+def node_shares(config: dict[str, Any], monitor: dict[str, Any] | None) -> dict[str, dict[str, Any]]:
+    """Each split country's share per node.
+
+    From the hubs' year-average container port calls in the port monitor
+    (Shanghai, Ningbo, Qingdao vs Shenzhen, Guangzhou for China). Port calls,
+    not PortWatch's draught-based tonnes: on real data the tonnes put
+    Shenzhen's imports at 1/25 of its exports and the import split at 96%
+    north, while calls give about 72% north, close to published TEU
+    throughput (about 2/3). The configured default applies where a node has
+    no hub data (all US nodes until a US hub monitor exists).
+    """
+
     hubs = {h.get("id"): h for h in (monitor or {}).get("hub_ports", []) if isinstance(h, dict)}
-    totals = {}
-    for node, ids in spec.get("node_hubs", {}).items():
-        metrics = [((hubs.get(i) or {}).get("metrics") or {}).get("container_port_calls") or {} for i in ids]
-        totals[node] = sum(m.get("trailing_365d_mean") or 0.0 for m in metrics)
-    north, south = totals.get("CHN_N", 0.0), totals.get("CHN_S", 0.0)
-    if north > 0 and south > 0:
-        share, basis = round(north / (north + south), 4), "portwatch_hub_port_calls_365d"
-    else:
-        share, basis = spec.get("default_north_share", 0.65), "config_default"
+    out = {}
+    for iso3, spec in split_specs(config).items():
+        totals = {}
+        for node, ids in (spec.get("nodes") or {}).items():
+            metrics = [((hubs.get(i) or {}).get("metrics") or {}).get("container_port_calls") or {} for i in ids]
+            totals[node] = sum(m.get("trailing_365d_mean") or 0.0 for m in metrics)
+        observed = sum(totals.values())
+        if totals and all(v > 0 for v in totals.values()):
+            shares, basis = {n: round(v / observed, 4) for n, v in totals.items()}, "portwatch_hub_port_calls_365d"
+        else:
+            shares, basis = dict(spec.get("default") or {}), "config_default"
+        out[iso3] = {"shares": shares, "basis": basis, "partner_overrides": spec.get("partner_overrides", {}),
+                     "region_overrides": spec.get("region_overrides", {})}
+    return out
+
+
+def china_split(config: dict[str, Any], monitor: dict[str, Any] | None) -> dict[str, Any]:
+    """The intra-Asia screen's view of China's split (north share, both directions)."""
+
+    spec = split_specs(config).get("CHN", {})
+    chn = node_shares(config, monitor).get("CHN")
+    north = chn["shares"].get("CHN_N", 0.0) if chn else 0.0
+    basis = chn["basis"] if chn else "config_default"
     return {
-        "node_hubs": spec.get("node_hubs", {}),
-        "north_share": {"exports": share, "imports": share},
+        "node_hubs": spec.get("nodes", {}),
+        "north_share": {"exports": north, "imports": north},
         "basis": {"exports": basis, "imports": basis},
     }
 
@@ -326,21 +376,29 @@ def trade_totals(pairs: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def pair_legs(origin: str, dest: str, split: dict[str, Any], overrides: dict[str, dict[str, float]]) -> list[dict[str, Any]]:
-    """Node-level legs for a country pair; China fans out to CHN_N / CHN_S."""
+def pair_legs(origin: str, dest: str, shares: dict[str, dict[str, Any]], regions: dict[str, str] | None = None) -> list[dict[str, Any]]:
+    """Node-level legs for a country pair; split countries fan out to their nodes.
 
-    def nodes(iso3: str, partner: str, direction: str) -> list[tuple[str, float]]:
-        if iso3 != "CHN":
+    A split country's shares can depend on the partner: a named partner
+    (Hong Kong goes to south China) or the partner's region (US trade with
+    Asia leans to the West Coast, with Europe to the East Coast).
+    """
+
+    regions = regions or {}
+
+    def nodes(iso3: str, partner: str) -> list[tuple[str, float]]:
+        spec = shares.get(iso3)
+        if not spec:
             return [(iso3, 1.0)]
-        if partner in overrides:
-            return [(node, share) for node, share in overrides[partner].items() if share > 0]
-        north = split["north_share"][direction]
-        return [("CHN_N", north), ("CHN_S", 1.0 - north)]
+        chosen = (spec["partner_overrides"].get(partner)
+                  or spec["region_overrides"].get(regions.get(partner, ""))
+                  or spec["shares"])
+        return [(node, share) for node, share in chosen.items() if share > 0]
 
     return [
         {"a": a, "b": b, "share": round(sa * sb, 4)}
-        for a, sa in nodes(origin, dest, "exports")
-        for b, sb in nodes(dest, origin, "imports")
+        for a, sa in nodes(origin, dest)
+        for b, sb in nodes(dest, origin)
         if sa * sb > 0
     ]
 
@@ -577,7 +635,8 @@ def collect(
         except Exception as exc:  # one reporter's outage must not erase the rest
             errors.append({"id": reporter["iso3"], "error": str(exc)[:300]})
 
-    old_pairs = {(p.get("origin"), p.get("destination")): p for p in (previous or {}).get("pairs", []) if isinstance(p, dict)}
+    old_pairs = {(p.get("origin"), p.get("destination")): expand_chapters(p, names)
+                 for p in (previous or {}).get("pairs", []) if isinstance(p, dict)}
     pairs = []
     for origin in countries:
         for dest in countries:
@@ -591,7 +650,9 @@ def collect(
             candidates = [
                 (mix, basis)
                 for source, basis in ((exports, "origin_exports_fob"), (imports, "mirror_destination_imports_cif"))
-                if key in source and (mix := pair_mix(source[key], classes, names, window, density_for(origin["iso3"]))) is not None
+                if key in source and (mix := pair_mix(source[key], classes, names, window, density_for(origin["iso3"]),
+                                                      int(config.get("top_chapters", TOP_CHAPTERS)),
+                                                      bool(config.get("monthly_series", True)))) is not None
             ]
             mix, basis = max(
                 candidates,
@@ -612,13 +673,14 @@ def collect(
     if not fetched_reporters:
         raise RuntimeError(f"no Comtrade reporter could be fetched; previous file kept: {errors}")
     split = china_split(config, monitor)
-    overrides = config.get("china_split", {}).get("partner_overrides", {})
+    shares = node_shares(config, monitor)
+    regions = {c["iso3"]: c.get("region", "") for c in countries}
     for p in pairs:
-        p["legs"] = pair_legs(p["origin"], p["destination"], split, overrides)
+        p["legs"] = pair_legs(p["origin"], p["destination"], shares, regions)
         tonnes = p.get("container_core_t_est_annualized")
         p["container_core_teu_est_annualized"] = round(tonnes / tonnes_per_teu) if tonnes is not None and tonnes_per_teu else None
     return {
-        "schema_version": SCHEMA_VERSION,
+        "schema_version": config.get("schema_version", SCHEMA_VERSION),
         "generated_at": (now or datetime.now(timezone.utc)).isoformat(),
         "status": "fetched" if not errors else "partial_with_fallback",
         "source": config.get("source", {}),
@@ -628,8 +690,10 @@ def collect(
         "countries": [{"iso3": c["iso3"], "name_ko": c["name_ko"], "reports_to_comtrade": bool(c.get("reports"))} for c in countries],
         "totals": trade_totals(pairs),
         "china_split": split,
+        "node_splits": {iso3: {"shares": v["shares"], "basis": v["basis"]} for iso3, v in shares.items()},
         "tonnes_per_teu": tonnes_per_teu,
-        "pairs": pairs,
+        "pairs": compact_chapters(pairs) if config.get("compact_chapters") else pairs,
+        **({"chapter_names_ko": names} if config.get("compact_chapters") else {}),
         "corridors": corridor_exposure(pairs, lanes),
         "closures": corridor_closures(pairs, lanes, deployed_teu),
         "errors": errors,
@@ -639,22 +703,26 @@ def collect(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--output", type=Path, default=OUTPUT_PATH)
+    # The same collector serves the global view with its own config and lanes.
+    parser.add_argument("--config", type=Path, default=CONFIG_PATH)
+    parser.add_argument("--lanes", type=Path, default=LANES_PATH)
+    parser.add_argument("--monitor", type=Path, default=MONITOR_PATH)
     args = parser.parse_args(argv)
     key = os.environ.get("COMTRADE_API_KEY") or os.environ.get("COMTRADE_SUBSCRIPTION_KEY")
     if not key:
         print("::notice::COMTRADE_API_KEY not configured; trade mix not refreshed (previous file kept)")
         return 0
-    config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    config = json.loads(args.config.read_text(encoding="utf-8"))
     try:
         previous = json.loads(args.output.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         previous = None
     try:
-        lanes = json.loads(LANES_PATH.read_text(encoding="utf-8"))
+        lanes = json.loads(args.lanes.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         lanes = None  # corridor exposure is optional; pairs still publish
     try:
-        monitor = json.loads(MONITOR_PATH.read_text(encoding="utf-8"))
+        monitor = json.loads(args.monitor.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         monitor = None  # China split falls back to the configured default
     tonnes_per_teu = json.loads(CASCADE_CONFIG_PATH.read_text(encoding="utf-8")).get("cargo_tonnes_per_teu")
