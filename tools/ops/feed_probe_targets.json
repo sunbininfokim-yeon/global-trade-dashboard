@@ -6,20 +6,23 @@
  "targets": [
   {
    "group": "stainless",
-   "id": "worldstainless_feed",
+   "id": "worldstainless_feed_body",
    "url": "https://worldstainless.org/feed/",
-   "show_body": 0,
-   "link_re": "https://worldstainless\\.org/[a-z0-9/_-]*(?:production|melt)[a-z0-9/_-]*",
-   "samples": 10,
-   "link_text": true
+   "show_body": 2500
   },
   {
    "group": "stainless",
-   "id": "worldstainless_prod_list",
-   "url": "https://worldstainless.org/media/press-releases/?tag=stainless-steel-production",
-   "link_re": "https://worldstainless\\.org/[a-z0-9/_-]*(?:production|melt)[a-z0-9/_-]*",
-   "samples": 12,
-   "link_text": true
+   "id": "worldstainless_release_guess",
+   "url": "https://worldstainless.org/media/press-releases/stainless-steel-melt-shop-production-increases-by-4-2-in-the-first-nine-months-of-2026/",
+   "context": [
+    "thousand",
+    "Europe",
+    "China",
+    "Total",
+    "Q3",
+    "Region"
+   ],
+   "context_width": 900
   }
  ]
 }
