@@ -59,14 +59,17 @@ class FakeStraits:
 class FakeHubs:
     PORTS = {("KOR", "Busan"): [("port1188", "Busan")], ("CHN", "Shanghai"): [("port1", "Shanghai"), ("port2", "Shanghai Waigaoqiao")]}
 
-    def resolve_port(self, iso3, needle):
+    def resolve_port(self, iso3, needle, allow_many=False):
         matches = self.PORTS.get((iso3, needle), [])
+        if allow_many:
+            return matches
         if len(matches) != 1:
             raise RuntimeError(f"matched {len(matches)}")
         return matches[0]
 
     def fetch_port_series(self, portid, record_count=730):
-        return port_rows(recent=50.0)
+        rows = port_rows(recent=50.0)
+        return rows[:-1] if portid == "port2" else rows  # one port is a day behind
 
 
 CONFIG = {
@@ -130,6 +133,17 @@ class CollectTests(unittest.TestCase):
         self.assertAlmostEqual(out["hub_ports"][0]["metrics"]["container_port_calls"]["ratio_yoy"], 0.5)
         # "Shanghai" matched two ports: an error, not a guess.
         self.assertIn("shanghai", [e["id"] for e in out["errors"]])
+
+    def test_combined_hub_sums_every_matching_port_on_common_dates(self):
+        config = {**CONFIG, "hub_ports": [{"id": "shanghai", "name_ko": "상하이", "iso3": "CHN", "portname_contains": ["Shanghai"], "combine": True}]}
+        out = collect(config, None, port_client=FakePorts(), strait_client=FakeStraits(), hub_client=FakeHubs(), now=NOW, sleep=lambda s: None)
+        hub = out["hub_ports"][0]
+        self.assertEqual((hub["portwatch_id"], hub["portname"]), ("port1+port2", "Shanghai + Shanghai Waigaoqiao"))
+        calls = hub["metrics"]["container_port_calls"]
+        # The last day only one port reported: dropped, so the latest date is the day before.
+        self.assertEqual(calls["latest_date"], (END - timedelta(days=1)).isoformat())
+        self.assertAlmostEqual(calls["year_ago_7d_mean"], 200.0)
+        Draft202012Validator(SCHEMA, format_checker=FormatChecker()).validate(out)
 
     def test_ambiguous_strait_name_is_an_error(self):
         out = run(straits=FakeStraits(names={"Taiwan": [("chokepoint11", "Taiwan Strait"), ("chokepoint99", "Taiwan Bank")]}))

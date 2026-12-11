@@ -124,10 +124,33 @@ class CollectTests(unittest.TestCase):
         taiwan = next(c for c in out["corridors"] if c["id"] == "taiwan_strait")
         crossing = [p for p in out["pairs"] if {p["origin"], p["destination"]} in ({"KOR", "VNM"}, {"KOR", "TWN"})]
         self.assertEqual(taiwan["pairs"], len(crossing))
-        self.assertEqual(taiwan["container_core_usd"], sum(p["container_core_usd"] for p in crossing))
+        self.assertEqual(taiwan["container_core_usd"], sum(p["container_core_usd_annualized"] for p in crossing))
         self.assertEqual(taiwan["top_chapters"][0]["hs2"], "85")
         self.assertEqual(taiwan["strait_monitor_id"], "taiwan_strait")
         self.assertEqual(run(lanes=None)["corridors"], [])
+
+    def test_fresher_mirror_beats_a_stale_origin_declaration(self):
+        class StaleOrigin(FakeComtrade):
+            def fetch(self, *, reporter, partners, flow, periods):
+                rows = super().fetch(reporter=reporter, partners=partners, flow=flow, periods=periods)
+                if reporter == "704" and flow == "X":  # Vietnam's own exports stop in Dec 2024
+                    rows += [row("704", "410", "X", "202412", "85", 9e9)]
+                return rows
+        out = run(client=StaleOrigin())
+        vnm_kor = pair(out, "VNM", "KOR")
+        self.assertEqual((vnm_kor["basis"], vnm_kor["period_to"]), ("mirror_destination_imports_cif", "202608"))
+
+    def test_short_coverage_is_annualized_for_corridors(self):
+        class OneMonth(FakeComtrade):
+            def fetch(self, *, reporter, partners, flow, periods):
+                rows = super().fetch(reporter=reporter, partners=partners, flow=flow, periods=periods)
+                return [r for r in rows if not (r["reporterCode"] == 410 and r["partnerCode"] == 490 and r["flowCode"] == "X") or r["period"] == 202608]
+        out = run(client=OneMonth())
+        kor_twn = pair(out, "KOR", "TWN")
+        self.assertEqual(kor_twn["months_reported"], 1)
+        self.assertEqual(kor_twn["container_core_usd_annualized"], kor_twn["container_core_usd"] * 12)
+        taiwan = next(c for c in out["corridors"] if c["id"] == "taiwan_strait")
+        self.assertIn(kor_twn["container_core_usd_annualized"], [p["container_core_usd"] for p in taiwan["top_pairs"]])
 
     def test_calls_stay_within_twelve_periods(self):
         client = FakeComtrade()

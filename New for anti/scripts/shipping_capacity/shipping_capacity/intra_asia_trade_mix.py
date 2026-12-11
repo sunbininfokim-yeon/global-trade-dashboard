@@ -148,6 +148,9 @@ def pair_mix(
         "months_reported": len(reported),
         "total_usd": round(total),
         "container_core_usd": round(core),
+        # Comparable across pairs with short coverage (China's monthly series
+        # stops early): scaled to the window. Corridor sums use this.
+        "container_core_usd_annualized": round(core * window / len(reported)),
         "class_share": {key: round(value / total, 4) for key, value in by_class.items()},
         # Every reported month in the lookback (not just the window), $M.
         "monthly_container_core_usd_m": [
@@ -180,16 +183,19 @@ def corridor_exposure(pairs: list[dict[str, Any]], lanes: dict[str, Any] | None)
     crossed: dict[frozenset[str], list[str]] = {
         frozenset((lane["a"], lane["b"])): lane["corridors"] for lane in lanes.get("lanes", [])
     }
-    total = sum(p["container_core_usd"] for p in pairs)
+    value = lambda p: p.get("container_core_usd_annualized", p["container_core_usd"])
+    total = sum(value(p) for p in pairs)
     out = []
     for corridor in lanes.get("corridors", []):
         members = [p for p in pairs if corridor["id"] in crossed.get(frozenset((p["origin"], p["destination"])), [])]
-        usd = sum(p["container_core_usd"] for p in members)
+        usd = sum(value(p) for p in members)
         chapters: dict[str, dict[str, Any]] = {}
         for p in members:
             for c in p.get("top_container_chapters", []):
                 agg = chapters.setdefault(c["hs2"], {"hs2": c["hs2"], "name_ko": c["name_ko"], "usd": 0})
-                agg["usd"] += c["usd"]
+                agg["usd"] += c["usd"] * value(p) / p["container_core_usd"] if p["container_core_usd"] else 0
+        for agg in chapters.values():
+            agg["usd"] = round(agg["usd"])
         listed = sum(c["usd"] for c in chapters.values())
         out.append({
             "id": corridor["id"],
@@ -203,8 +209,8 @@ def corridor_exposure(pairs: list[dict[str, Any]], lanes: dict[str, Any] | None)
                 for c in sorted(chapters.values(), key=lambda c: c["usd"], reverse=True)[:TOP_CORRIDOR_CHAPTERS]
             ] if listed else [],
             "top_pairs": [
-                {"origin": p["origin"], "destination": p["destination"], "container_core_usd": p["container_core_usd"]}
-                for p in sorted(members, key=lambda p: p["container_core_usd"], reverse=True)[:TOP_CORRIDOR_PAIRS]
+                {"origin": p["origin"], "destination": p["destination"], "container_core_usd": value(p)}
+                for p in sorted(members, key=value, reverse=True)[:TOP_CORRIDOR_PAIRS]
             ],
         })
     return out
@@ -262,11 +268,20 @@ def collect(
             if origin is dest:
                 continue
             key = (origin["m49"], dest["m49"])
-            mix, basis = None, None
-            if key in exports:
-                mix, basis = pair_mix(exports[key], classes, names, window), "origin_exports_fob"
-            if mix is None and key in imports:
-                mix, basis = pair_mix(imports[key], classes, names, window), "mirror_destination_imports_cif"
+            # Freshest source wins: the origin's exports or the destination's
+            # imports, whichever reaches a later month (then more months, then
+            # the origin's own declaration). China's exports stop in 2024 while
+            # its partners' imports from China run on.
+            candidates = [
+                (mix, basis)
+                for source, basis in ((exports, "origin_exports_fob"), (imports, "mirror_destination_imports_cif"))
+                if key in source and (mix := pair_mix(source[key], classes, names, window)) is not None
+            ]
+            mix, basis = max(
+                candidates,
+                key=lambda c: (c[0]["period_to"], c[0]["months_reported"], c[1] == "origin_exports_fob"),
+                default=(None, None),
+            )
             base = {"origin": origin["iso3"], "destination": dest["iso3"]}
             if mix is not None:
                 pairs.append({**base, "status": "fresh", "basis": basis, **mix})
