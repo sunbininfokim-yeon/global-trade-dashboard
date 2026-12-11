@@ -290,7 +290,9 @@ def collect(
                 found: dict[str, str] = {}
                 for needle in hub["portname_contains"]:
                     for pid, pname in _retry(lambda: hub_client.resolve_port(hub["iso3"], needle, allow_many=True), sleep=sleep):
-                        found[pid] = pname
+                        # Non-container terminals that share a hub's name (e.g. "Guangzhou Nansha LNG Terminal").
+                        if not any(word.lower() in str(pname).lower() for word in hub.get("portname_excludes", [])):
+                            found[pid] = pname
                 if not found:
                     raise RuntimeError(f"no PortWatch port matched {hub['portname_contains']} in {hub['iso3']}")
                 ports = sorted(found.items())

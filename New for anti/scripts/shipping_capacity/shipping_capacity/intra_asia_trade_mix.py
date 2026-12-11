@@ -19,6 +19,7 @@ import json
 import os
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
@@ -38,6 +39,26 @@ SCHEMA_VERSION = "intra_asia_trade_mix_v1"
 API_URL = "https://comtradeapi.un.org/data/v1/get/C/M/HS"
 TOP_CHAPTERS = 8
 CALL_SPACING_SECONDS = 1.5
+RETRY_WAITS_SECONDS = (10, 30)  # transient errors: rate limit, 5xx, timeouts
+
+
+def _transient(exc: Exception) -> bool:
+    if isinstance(exc, urllib.error.HTTPError):
+        return exc.code == 429 or exc.code >= 500
+    return isinstance(exc, (urllib.error.URLError, TimeoutError, ConnectionError))
+
+
+def fetch_with_retry(client: Any, sleep: Callable[[float], None], **kwargs: Any) -> list[dict[str, Any]]:
+    """One Comtrade call, retried on transient errors only (a bad request fails at once)."""
+
+    for wait in (*RETRY_WAITS_SECONDS, None):
+        try:
+            return client.fetch(**kwargs)
+        except Exception as exc:
+            if wait is None or not _transient(exc):
+                raise
+            sleep(wait)
+    raise AssertionError("unreachable")
 
 
 def month_list(end: date, count: int) -> list[str]:
@@ -54,7 +75,7 @@ def month_list(end: date, count: int) -> list[str]:
 
 
 class ComtradeClient:
-    def __init__(self, api_key: str, timeout_seconds: int = 120) -> None:
+    def __init__(self, api_key: str, timeout_seconds: int = 90) -> None:
         self.api_key = api_key
         self.timeout_seconds = timeout_seconds
 
@@ -191,30 +212,33 @@ def pair_mix(
 
 
 def china_split(config: dict[str, Any], monitor: dict[str, Any] | None) -> dict[str, Any]:
-    """North (CHN_N) share of China's container trade, by direction.
+    """North (CHN_N) share of China's container trade.
 
-    From the PortWatch hub tonnes the port monitor already publishes (a year's
-    average of estimated container exports / imports at Shanghai, Ningbo,
-    Qingdao vs Shenzhen, Guangzhou); the configured default only where those
-    hubs are missing.
+    From the hubs' year-average container port calls in the port monitor
+    (Shanghai, Ningbo, Qingdao vs Shenzhen, Guangzhou). Port calls, not
+    PortWatch's draught-based tonnes: on real data the tonnes put Shenzhen's
+    imports at 1/25 of its exports and the import split at 96% north, while
+    calls give about 72% north, close to published TEU throughput (about 2/3).
+    The same share serves both directions; the configured default applies only
+    where hubs are missing.
     """
 
     spec = config.get("china_split", {})
     hubs = {h.get("id"): h for h in (monitor or {}).get("hub_ports", []) if isinstance(h, dict)}
-    out: dict[str, Any] = {"node_hubs": spec.get("node_hubs", {}), "north_share": {}, "basis": {}}
-    for direction, metric in (("exports", "container_export_t"), ("imports", "container_import_t")):
-        totals = {}
-        for node, ids in spec.get("node_hubs", {}).items():
-            values = [((hubs.get(i) or {}).get("metrics") or {}).get(metric, {}) or {} for i in ids]
-            totals[node] = sum(v.get("trailing_365d_mean") or 0.0 for v in values)
-        north, south = totals.get("CHN_N", 0.0), totals.get("CHN_S", 0.0)
-        if north > 0 and south > 0:
-            out["north_share"][direction] = round(north / (north + south), 4)
-            out["basis"][direction] = "portwatch_hub_tonnes_365d"
-        else:
-            out["north_share"][direction] = spec.get("default_north_share", 0.65)
-            out["basis"][direction] = "config_default"
-    return out
+    totals = {}
+    for node, ids in spec.get("node_hubs", {}).items():
+        metrics = [((hubs.get(i) or {}).get("metrics") or {}).get("container_port_calls") or {} for i in ids]
+        totals[node] = sum(m.get("trailing_365d_mean") or 0.0 for m in metrics)
+    north, south = totals.get("CHN_N", 0.0), totals.get("CHN_S", 0.0)
+    if north > 0 and south > 0:
+        share, basis = round(north / (north + south), 4), "portwatch_hub_port_calls_365d"
+    else:
+        share, basis = spec.get("default_north_share", 0.65), "config_default"
+    return {
+        "node_hubs": spec.get("node_hubs", {}),
+        "north_share": {"exports": share, "imports": share},
+        "basis": {"exports": basis, "imports": basis},
+    }
 
 
 def trade_totals(pairs: list[dict[str, Any]]) -> dict[str, Any]:
@@ -225,7 +249,9 @@ def trade_totals(pairs: list[dict[str, Any]]) -> dict[str, Any]:
     weighed = [p for p in pairs if p.get("container_core_teu_est_annualized") is not None]
     return {
         "container_core_usd": round(usd),
-        "teu_est": round(sum(p["container_core_teu_est_annualized"] for p in weighed)),
+        # null, not 0, when no pair has weight: Comtrade's HS-2 aggregates carry
+        # no netWgt, and "0 TEU" would read as a measurement.
+        "teu_est": round(sum(p["container_core_teu_est_annualized"] for p in weighed)) if weighed else None,
         # Share of the value whose pairs carry a TEU estimate (the TEU total covers only those).
         "teu_value_coverage": round(sum(value(p) for p in weighed) / usd, 4) if usd else None,
     }
@@ -348,7 +374,7 @@ def collect(
                     if not first:
                         sleep(CALL_SPACING_SECONDS)
                     first = False
-                    rows = client.fetch(reporter=reporter["m49"], partners=partners, flow=flow, periods=chunk)
+                    rows = fetch_with_retry(client, sleep, reporter=reporter["m49"], partners=partners, flow=flow, periods=chunk)
                     for (partner, period), chapters in tidy(rows, reporter=reporter["m49"], flow=flow).items():
                         if partner not in by_m49:
                             continue
