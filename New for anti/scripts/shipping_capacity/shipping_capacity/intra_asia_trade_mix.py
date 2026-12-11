@@ -37,6 +37,11 @@ TOP_CORRIDOR_CHAPTERS = 5
 TOP_CORRIDOR_PAIRS = 5
 SCHEMA_VERSION = "intra_asia_trade_mix_v1"
 API_URL = "https://comtradeapi.un.org/data/v1/get/C/M/HS"
+ANNUAL_URL = "https://comtradeapi.un.org/data/v1/get/C/A/HS"
+# HS-2 aggregates carry no weight, so tonnes come from each reporter's own
+# HS-6 annual world exports: $/kg per chapter. Refreshed at most yearly.
+DENSITY_MAX_AGE_DAYS = 365
+DENSITY_MIN_WEIGHED_SHARE = 0.5
 TOP_CHAPTERS = 8
 CALL_SPACING_SECONDS = 1.5
 RETRY_WAITS_SECONDS = (10, 30)  # transient errors: rate limit, 5xx, timeouts
@@ -48,12 +53,13 @@ def _transient(exc: Exception) -> bool:
     return isinstance(exc, (urllib.error.URLError, TimeoutError, ConnectionError))
 
 
-def fetch_with_retry(client: Any, sleep: Callable[[float], None], **kwargs: Any) -> list[dict[str, Any]]:
+def fetch_with_retry(client: Any, sleep: Callable[[float], None], method: str = "fetch", **kwargs: Any) -> list[dict[str, Any]]:
     """One Comtrade call, retried on transient errors only (a bad request fails at once)."""
 
+    call = getattr(client, method)
     for wait in (*RETRY_WAITS_SECONDS, None):
         try:
-            return client.fetch(**kwargs)
+            return call(**kwargs)
         except Exception as exc:
             if wait is None or not _transient(exc):
                 raise
@@ -79,6 +85,25 @@ class ComtradeClient:
         self.api_key = api_key
         self.timeout_seconds = timeout_seconds
 
+    def _get(self, url: str, params: dict[str, str]) -> list[dict[str, Any]]:
+        request = urllib.request.Request(
+            url + "?" + urllib.parse.urlencode(params),
+            headers={"Ocp-Apim-Subscription-Key": self.api_key, "User-Agent": "global-trade-dashboard/1.0", "Accept": "application/json"},
+        )
+        with urllib.request.urlopen(request, timeout=self.timeout_seconds) as response:
+            body = json.load(response)
+        if not isinstance(body, dict) or body.get("error") or not isinstance(body.get("data"), list):
+            raise RuntimeError(f"Comtrade error: {str(body.get('error') if isinstance(body, dict) else body)[:200]}")
+        if body.get("mayBeTruncated"):
+            raise RuntimeError("Comtrade response may be truncated")
+        return body["data"]
+
+    def fetch_annual_hs6_exports(self, *, reporter: str, year: int) -> list[dict[str, Any]]:
+        return self._get(ANNUAL_URL, {
+            "reporterCode": reporter, "partnerCode": "0", "period": str(year), "cmdCode": "AG6", "flowCode": "X",
+            "partner2Code": "0", "customsCode": "C00", "motCode": "0", "includeDesc": "false",
+        })
+
     def fetch(self, *, reporter: str, partners: list[str], flow: str, periods: list[str]) -> list[dict[str, Any]]:
         params = {
             "reporterCode": reporter,
@@ -91,17 +116,7 @@ class ComtradeClient:
             "motCode": "0",
             "includeDesc": "false",
         }
-        request = urllib.request.Request(
-            API_URL + "?" + urllib.parse.urlencode(params),
-            headers={"Ocp-Apim-Subscription-Key": self.api_key, "User-Agent": "global-trade-dashboard/1.0", "Accept": "application/json"},
-        )
-        with urllib.request.urlopen(request, timeout=self.timeout_seconds) as response:
-            body = json.load(response)
-        if not isinstance(body, dict) or body.get("error") or not isinstance(body.get("data"), list):
-            raise RuntimeError(f"Comtrade error: {str(body.get('error') if isinstance(body, dict) else body)[:200]}")
-        if body.get("mayBeTruncated"):
-            raise RuntimeError("Comtrade response may be truncated")
-        return body["data"]
+        return self._get(API_URL, params)
 
 
 def _value(row: dict[str, Any], field: str) -> float | None:
@@ -135,11 +150,55 @@ def tidy(rows: list[dict[str, Any]], *, reporter: str, flow: str) -> dict[tuple[
     return out
 
 
+def value_density(rows: list[dict[str, Any]], reporter: str) -> dict[str, float]:
+    """$/kg per HS chapter from HS-6 rows that declare both value and weight.
+
+    A chapter counts only if rows with weight cover at least half its value.
+    """
+
+    usd: dict[str, float] = {}
+    weighed: dict[str, list[float]] = {}
+    for row in rows:
+        code = str(row.get("cmdCode") or "")
+        if str(row.get("reporterCode")) != reporter or len(code) != 6 or not code.isdigit():
+            continue
+        value, kg = _value(row, "primaryValue"), _value(row, "netWgt")
+        if not value:
+            continue
+        chapter = code[:2]
+        usd[chapter] = usd.get(chapter, 0.0) + value
+        if kg:
+            cell = weighed.setdefault(chapter, [0.0, 0.0])
+            cell[0] += value
+            cell[1] += kg
+    return {
+        chapter: round(v / kg, 4)
+        for chapter, (v, kg) in sorted(weighed.items())
+        if usd[chapter] and v / usd[chapter] >= DENSITY_MIN_WEIGHED_SHARE and kg > 0
+    }
+
+
+def pooled_density(by_reporter: dict[str, dict[str, Any]]) -> dict[str, float]:
+    """Median $/kg per chapter across reporters (for Taiwan and missing chapters)."""
+
+    chapters: dict[str, list[float]] = {}
+    for entry in by_reporter.values():
+        for chapter, value in (entry.get("usd_per_kg") or {}).items():
+            chapters.setdefault(chapter, []).append(value)
+    out = {}
+    for chapter, values in sorted(chapters.items()):
+        values.sort()
+        mid = len(values) // 2
+        out[chapter] = round(values[mid] if len(values) % 2 else (values[mid - 1] + values[mid]) / 2, 4)
+    return out
+
+
 def pair_mix(
     months: dict[str, dict[str, dict[str, float]]],
     classes: dict[str, str],
     names: dict[str, str],
     window: int,
+    density: dict[str, float] | None = None,
 ) -> dict[str, Any] | None:
     """Trailing ``window`` reported months for one pair, container-class mix."""
 
@@ -155,8 +214,10 @@ def pair_mix(
             if cell.get("kg") is not None:
                 agg["kg"] += cell["kg"]
                 agg["kg_months"] += 1
-    # Container-core tonnes: weight where declared, scaled up by value to the
-    # chapters/months without it; only if at least half the value has weight.
+    # Container-core tonnes: declared weight where a cell has it, else value /
+    # the origin's $/kg for that chapter; scaled up by value to what neither
+    # covers, and only if at least half the value is covered.
+    density = density or {}
     core_usd = core_usd_weighed = core_kg = 0.0
     for period in reported:
         for chapter, cell in months[period].items():
@@ -166,6 +227,9 @@ def pair_mix(
             if cell.get("kg") is not None:
                 core_usd_weighed += cell["usd"]
                 core_kg += cell["kg"]
+            elif density.get(chapter):
+                core_usd_weighed += cell["usd"]
+                core_kg += cell["usd"] / density[chapter]
     coverage = core_usd_weighed / core_usd if core_usd else 0.0
     core_t = core_kg / 1000 * core_usd / core_usd_weighed if coverage >= 0.5 else None
     by_class = {"container_core": 0.0, "mixed": 0.0, "bulk_liquid": 0.0}
@@ -337,6 +401,50 @@ def corridor_exposure(pairs: list[dict[str, Any]], lanes: dict[str, Any] | None)
     return out
 
 
+def refresh_densities(
+    countries: list[dict[str, Any]],
+    previous: dict[str, Any] | None,
+    client: Any,
+    today: date,
+    sleep: Callable[[float], None],
+) -> tuple[dict[str, dict[str, Any]], list[dict[str, str]]]:
+    """Per reporter $/kg by chapter, reusing last year's unless older than a year.
+
+    Tries last year, then the year before (annual data lands late). A failure
+    keeps the previous densities and never fails the run: tonnes are optional.
+    """
+
+    old = ((previous or {}).get("value_density") or {}).get("by_reporter") or {}
+    out: dict[str, dict[str, Any]] = {}
+    errors: list[dict[str, str]] = []
+    for country in (c for c in countries if c.get("reports")):
+        prior = old.get(country["iso3"])
+        try:
+            fresh_enough = prior and (today - date.fromisoformat(prior["fetched_on"])).days < DENSITY_MAX_AGE_DAYS
+        except (KeyError, TypeError, ValueError):
+            fresh_enough = False
+        if fresh_enough:
+            out[country["iso3"]] = prior
+            continue
+        try:
+            for year in (today.year - 1, today.year - 2):
+                sleep(CALL_SPACING_SECONDS)
+                density = value_density(
+                    fetch_with_retry(client, sleep, method="fetch_annual_hs6_exports", reporter=country["m49"], year=year),
+                    country["m49"],
+                )
+                if density:
+                    out[country["iso3"]] = {"year": year, "fetched_on": today.isoformat(), "usd_per_kg": density}
+                    break
+            else:
+                raise RuntimeError("no HS-6 weights in the last two years")
+        except Exception as exc:
+            errors.append({"id": country["iso3"], "error": str(exc)[:200]})
+            if prior:
+                out[country["iso3"]] = prior
+    return out, errors
+
+
 def collect(
     config: dict[str, Any],
     previous: dict[str, Any] | None,
@@ -364,6 +472,9 @@ def collect(
     exports: dict[tuple[str, str], dict[str, dict]] = {}   # (origin, dest) -> {period: chapters}
     imports: dict[tuple[str, str], dict[str, dict]] = {}   # (origin, dest) as seen by dest
     errors: list[dict[str, str]] = []
+    densities, density_errors = refresh_densities(countries, previous, client, today, sleep)
+    pooled = pooled_density(densities)
+    density_for = lambda iso3: {**pooled, **(densities.get(iso3, {}).get("usd_per_kg") or {})}
     fetched_reporters: set[str] = set()
     first = True
     for reporter in (c for c in countries if c.get("reports")):
@@ -398,7 +509,7 @@ def collect(
             candidates = [
                 (mix, basis)
                 for source, basis in ((exports, "origin_exports_fob"), (imports, "mirror_destination_imports_cif"))
-                if key in source and (mix := pair_mix(source[key], classes, names, window)) is not None
+                if key in source and (mix := pair_mix(source[key], classes, names, window, density_for(origin["iso3"]))) is not None
             ]
             mix, basis = max(
                 candidates,
@@ -431,6 +542,7 @@ def collect(
         "source": config.get("source", {}),
         "boundary_ko": config.get("boundary_ko"),
         "window_months": window,
+        "value_density": {"by_reporter": densities, "pooled_usd_per_kg": pooled, "errors": density_errors},
         "countries": [{"iso3": c["iso3"], "name_ko": c["name_ko"], "reports_to_comtrade": bool(c.get("reports"))} for c in countries],
         "totals": trade_totals(pairs),
         "china_split": split,
