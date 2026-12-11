@@ -110,3 +110,13 @@
   - **한국 무역위원회**: 메뉴가 `goMenu(id)` → menuMap → 폼 POST라 URL 없음 → `scripts/steel_remedies/ktc.mjs`가 Actions의 Chrome(playwright-core, channel chrome)으로 「무역구제조사 진행」「종결」 클릭 → 표가 뜰 때까지 대기 → 표 영역 안 페이지 번호로 최대 6쪽. 첫 성공 실행: 진행 15행(철강 5), 종결 30행(철강 7). 실패한 주는 이전 스냅샷의 KR 행 유지.
   - 화면: 통상규제 표에 미국/EU/한국 표기, 「중국 철강 지표」 카드(CSPI 수준·전월·전년, 2년 추이, 중점기업 조강 전년비).
 - **불가**: 한국철강협회·SEAISI는 렌더해도 빈 페이지(요청 기록에 데이터 API 없음).
+
+---
+
+# 5·6차 (2026-12-11) — 실패 알림 · 중국 주간 가격표 · 무역위 판정 단계 · 월별 국가 수출입 · 일본/브라질 협회
+
+- **실패 알림** `scripts/steel_health/check.py` → `steel_health_v1.json`: 소스 7개(us_fr, eu_tron, kr_ktc, worldsteel, cisa, jisf, aco_brasil) 마지막 성공일. 14일 초과 → 이슈 "[steel-data] 철강 데스크 수집 중단 소스" 생성/코멘트, 회복 시 자동 종료(main에서만). 화면 카드 하단에 수집일.
+- **CISA 주간 품목 가격**: 가격 분류(columnId 17b6a9…)의 「八个品种价格及指数」「主要市场价格」은 PNG 표뿐 → 숫자 OCR 안 함, 원본 이미지·날짜·원문 링크만(`weekly_prices`). 본문 API `viewArticleById`(POST).
+- **무역위 판정 단계**: 보도자료 상세에도 세율 없음(첨부 HWP/PDF). 홈 보도자료·입법예고 제목 → `decisionNotices()` → 사건 이력(`attachNotices`). 표 행 툴팁에 이력.
+- **월별 국가 수출입**: priority_universe에 철강 9품목(HS 한 줄씩, `bilateral: False`). Preview는 보고국×월×방향 1요청에 모든 HS → 호출 불변. 캐시 키(HS 목록 digest)가 바뀌어 기존 월도 한 번 다시 받음(일일 상한 안에서 며칠). 데이터는 `Monthly commodity trade update` PR(사람 검토) 병합 후 화면에.
+- **일본·브라질** `scripts/steel_assoc/build.py` → `steel_assoc_v1.json`: JISF `production_monthly.xls`(최신 월만, 이력은 우리가 누적 24개월), Aço Brasil `Performance-Mensal_YYYY.MM.xls`(2013~ 월별, 13개월 보관). xlrd 2.0.1. 픽스처는 2026-10 실제 행.

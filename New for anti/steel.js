@@ -422,7 +422,7 @@
                 return `<div class="st-line"><span>${label}</span><span><b>${num(last.value, 0)}</b> ${unit} · 전년 ${pct(yoy)} ${spark(pts.map((p) => p.value))}</span></div>`;
             };
             br = `<p class="st-note" style="margin-top:8px"><b>브라질</b> · ${ym(doc.brazil.month)} · <a href="${esc(doc.brazil.url)}" target="_blank" rel="noopener noreferrer">Aço Brasil</a></p>
-                ${line('production.crude_steel', '조강 생산')}${line('production.flat', '판재 생산')}${line('production.long', '봉형강 생산')}${line('production.slabs', '슬래브 생산')}
+                ${line('production.crude_steel', '조강 생산')}${line('production.flat', '판재 생산')}${line('production.long', '봉형강 생산')}${line('production.slabs', '판매용 슬래브 생산')}
                 ${line('exports.total_kt', '수출 물량')}${line('exports.total_usd_m', '수출 금액', '백만 달러')}${line('imports.total_kt', '수입 물량')}`;
         }
         const fresh = await freshness(['jisf', 'aco_brasil']);
