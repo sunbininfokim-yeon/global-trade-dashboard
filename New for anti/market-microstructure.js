@@ -169,6 +169,10 @@ const msDirHistChart = (rows, ticker, head) => {
         const a = ((r.actual || {})[ticker] || {})[key];
         return { t: r.target, kind: r.kind, p: Number.isFinite(p) ? p : null, a: Number.isFinite(a) ? a : null };
     }).filter((x) => x.p !== null);
+    return msHistSvg(pts, `${MS_HIST_NAME[ticker]} ${head === 'opening_up' ? '시가' : '종가'} 예측과 실제`);
+};
+// pts: [{ t: 'YYYY-MM-DD', kind: 'live'|'replay', p: up-probability, a: actual return (fraction) | null }]
+const msHistSvg = (pts, aria) => {
     if (!pts.length) return '<p class="ms-dir-note">자료 없음</p>';
     const W = 560, H = 170, L = 34, R = 40, T = 10, B = 22, iw = W - L - R, ih = H - T - B, mid = T + ih / 2;
     const amax = Math.max(0.01, ...pts.map((x) => Math.abs(x.a || 0)));
@@ -178,7 +182,7 @@ const msDirHistChart = (rows, ticker, head) => {
     const x = (i) => L + step * (i + 0.5);
     const bars = pts.map((d, i) => {
         const y = yP(d.p);
-        return `<rect x="${(x(i) - bw / 2).toFixed(1)}" y="${Math.min(y, mid).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0.5, Math.abs(y - mid)).toFixed(1)}" fill="var(--ms-hist-pred)" opacity="${d.kind === 'live' ? 0.95 : 0.7}"><title>${msDayLabel(d.t)} 예측 상승 ${msPct0(d.p)}${d.kind === 'live' ? ' (08:30 전 기록)' : ' (재현 · 같은 엔진, 늦게 계산)'}${d.a === null ? '' : ` · 실제 ${(d.a * 100).toFixed(2)}%`}</title></rect>`;
+        return `<rect x="${(x(i) - bw / 2).toFixed(1)}" y="${Math.min(y, mid).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0.5, Math.abs(y - mid)).toFixed(1)}" fill="var(--ms-hist-pred)" opacity="${d.kind === 'live' ? 0.95 : 0.7}"><title>${msDayLabel(d.t)} 예측 상승 ${msPct0(d.p)}${d.kind === 'live' ? ' (개장 전 기록)' : ' (재현 · 같은 엔진, 늦게 계산)'}${d.a === null ? '' : ` · 실제 ${(d.a * 100).toFixed(2)}%`}</title></rect>`;
     }).join('');
     const withA = pts.map((d, i) => ({ ...d, i })).filter((d) => d.a !== null);
     const line = withA.map((d, k) => `${k ? 'L' : 'M'}${x(d.i).toFixed(1)},${yA(d.a).toFixed(1)}`).join('');
@@ -187,7 +191,7 @@ const msDirHistChart = (rows, ticker, head) => {
     const xl = pts.map((d, i) => (i % labelEvery === 0 || i === pts.length - 1)
         ? `<text x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="middle">${d.t.slice(5).replace('-', '/')}</text>` : '').join('');
     const pct = (v) => `${v > 0 ? '+' : ''}${(v * 100).toFixed(1)}%`;
-    return `<svg class="ms-hist-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${MS_HIST_NAME[ticker]} ${head === 'opening_up' ? '시가' : '종가'} 예측과 실제">
+    return `<svg class="ms-hist-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${finEsc(aria)}">
         <line x1="${L}" x2="${W - R}" y1="${mid}" y2="${mid}" class="ms-hist-zero"/>
         <text x="${L - 4}" y="${T + 8}" text-anchor="end" class="ms-hist-pred-t">100%</text>
         <text x="${L - 4}" y="${mid + 3}" text-anchor="end">50%</text>
@@ -210,6 +214,69 @@ const msDirHistScore = (rows, ticker, head, src = 'v1', model = null) => {
         o[1] += 1; if ((p > 0.5) === (a > 0)) o[0] += 1;
     });
     return out;
+};
+// Same chart for the other engines' history files. `get(row, key, head)`
+// returns { p, a } with a as a fraction; rows without p are skipped.
+const msCumScore = (pts) => {
+    const out = { live: [0, 0], replay: [0, 0] };
+    pts.forEach((d) => {
+        if (d.p === null || d.a === null || d.a === 0 || Math.round(d.p * 100) === 50) return;
+        const o = out[d.kind === 'live' ? 'live' : 'replay'];
+        o[1] += 1; if ((d.p > 0.5) === (d.a > 0)) o[0] += 1;
+    });
+    return out;
+};
+const msCumCards = (rows, keys, names, get, suffix = '') => keys.map((k) => ['opening', 'closing'].map((head) => {
+    const pts = rows.map((r) => {
+        const { p, a } = get(r, k, head);
+        return { t: r.date, kind: r.kind === 'live' ? 'live' : 'replay',
+            p: Number.isFinite(p) ? p : null, a: Number.isFinite(a) ? a : null };
+    }).filter((x) => x.p !== null);
+    if (!pts.length) return '';
+    const s = msCumScore(pts);
+    const fmt = ([h, n]) => (n ? `${h}/${n} (${msPct0(h / n)})` : '—');
+    const title = `${names[k] || k}${suffix} · ${head === 'opening' ? '시작(시가)' : '마감(종가)'}`;
+    return `<div class="ms-dir-card ms-hist-card">
+        <div class="ms-dir-head"><span class="ms-dir-title">${finEsc(title)}</span></div>
+        ${msHistSvg(pts, `${title} 예측과 실제`)}
+        <div class="ms-hist-score">누적 적중 <b>${fmt([s.live[0] + s.replay[0], s.live[1] + s.replay[1]])}</b> · 그중 개장 전 기록 ${fmt(s.live)} · 재현 ${fmt(s.replay)}</div>
+    </div>`;
+}).join('')).join('');
+const msCumLegend = `<p class="fin-lead"><span class="ms-hist-key is-pred"></span>파랑 막대 = 상승 확률(가운데 50%, 위로 갈수록 상승 쪽) · <span class="ms-hist-key is-act"></span>빨강 선 = 실제 등락률(전일 종가 대비). 둘이 0선의 같은 쪽이면 방향을 맞힌 날입니다. 옅은 막대는 같은 동결 엔진을 늦게 돌린 <b>재현</b>(사전 예측 아님)이고, 누적 적중에는 포함하되 따로도 셉니다. 보합과 50% 예측은 뺍니다.</p>`;
+const msKrUsCumSection = (D) => {
+    const H = D.krush && D.krush.schema_version === 'kr-us-semiconductor-history-v1' ? D.krush : null;
+    const A = D.asus && D.asus.schema_version === 'asia-semis-to-us-memory-v1' ? D.asus : null;
+    const hr = ((H && H.rows) || []).filter((r) => r.p && Object.keys(r.p).length);
+    const ar = ((A && A.rows) || []).filter((r) => r.p);
+    if (!hr.length && !ar.length) return '';
+    const g1 = hr.length ? msCumCards(hr, ['mu', 'sox', 'nvda', 'amd', 'avgo'], H.names_ko || {},
+        (r, k, h) => ({ p: ((r.p || {})[k] || {})[h], a: (((r.actual || {})[k]) || {})[h === 'opening' ? 'open' : 'close'] })) : '';
+    const g2 = ar.length ? msCumCards(ar, ['mu', 'sndk'], A.names_ko || {}, (r, k, h) => {
+        const a = (((r.actual || {})[k]) || {})[h === 'opening' ? 'open_pct' : 'close_pct'];
+        return { p: ((r.p || {})[k] || {})[`${h}_up`], a: Number.isFinite(a) ? a / 100 : null };
+    }) : '';
+    const span = (rows) => (rows.length ? `${msDayLabel(rows[0].date)} ~ ${msDayLabel(rows[rows.length - 1].date)}` : '');
+    return `
+    <section class="fin-block fin-block-wide">
+        <div class="ms-dir-section-head"><h2>예측 vs 실제 · 누적 (미국)</h2><span class="ms-dir-badge is-muted">연구용 · 매매 신호 아님</span></div>
+        ${msCumLegend}
+        ${g1 ? `<h3 class="fin-sub">한국 → 미국 반도체 · 16:10 KST 발표 · ${finEsc(span(hr))} · ${hr.length}일</h3><div class="ms-hist-grid">${g1}</div>` : ''}
+        ${g2 ? `<h3 class="fin-sub">아시아 4개 시장 → 마이크론·샌디스크 · 18:00 KST 발표 · ${finEsc(span(ar))} · ${ar.length}일</h3><div class="ms-hist-grid">${g2}</div>` : ''}
+        <p class="fin-note">두 모델은 입력이 달라 같은 마이크론이라도 확률이 다를 수 있고, 서로 더하거나 평균하지 않습니다. 실제 = 미국 장 시가·종가(전 거래일 종가 대비).</p>
+    </section>`;
+};
+const msTwCumSection = (D) => {
+    const H = D && D.twh && D.twh.schema_version === 'tw-direction-history-v1' ? D.twh : null;
+    const rows = ((H && H.rows) || []).filter((r) => r.p && !((r.actual || {}).status));
+    if (!rows.length) return '';
+    const g = msCumCards(rows, MS_TW_ORDER, H.names_ko || {},
+        (r, k, h) => ({ p: ((r.p || {})[k] || {})[h], a: (((r.actual || {})[k]) || {})[h === 'opening' ? 'open' : 'close'] }));
+    return `
+    <section class="fin-block fin-block-wide">
+        <div class="ms-dir-section-head"><h2>예측 vs 실제 · 누적 (대만)</h2><span class="ms-dir-badge is-muted">${msDayLabel(rows[0].date)} ~ ${msDayLabel(rows[rows.length - 1].date)} · ${rows.length}일</span></div>
+        ${msCumLegend}
+        <div class="ms-hist-grid">${g}</div>
+    </section>`;
 };
 const msDirectionHistorySection = (D) => {
     const h = D.directionHistory;
@@ -1913,6 +1980,7 @@ const msKrUsHistorySection = (D) => {
 // tw_direction_history_v1.json), nothing shared with the Korean cards. A replay
 // is labelled 과거 재생 · 사전 예측 아님, and a past target is shown with its
 // actual move, never as today's forecast.
+const MS_TW_ORDER = ['tsmc', 'twii', 'mediatek', 'honhai'];
 const msTwSection = (D) => {
     const T = D.tw && D.tw.schema_version === 'tw-direction-display-v1' ? D.tw : null;
     const H = D.twh && D.twh.schema_version === 'tw-direction-history-v1' ? D.twh : null;
@@ -1942,7 +2010,7 @@ const msTwSection = (D) => {
             </div>`;
     };
     const cards = (L && L.cards) || [];
-    const mains = cards.filter((c) => c.main);
+    const mains = cards.slice().sort((a, b) => MS_TW_ORDER.indexOf(a.key) - MS_TW_ORDER.indexOf(b.key));
     const inp = (L && L.inputs && L.inputs.twii) || null;
     const head = L ? `${msDayLabel(L.target_date)} 대만장 · 미국 ${msDayLabel(L.us_source_date)} 마감 · 대만 ${msDayLabel(L.tw_source_date)} 종가 기준` : '';
     const rows = (H && H.rows) || [];
@@ -1952,8 +2020,8 @@ const msTwSection = (D) => {
         const o = x.opening || {}, c = x.closing || {};
         return o.n || c.n ? `${o.n ? `${Math.round((o.hit / o.n) * 100)}% <small>${o.hit}/${o.n}</small>` : '—'} · ${c.n ? `${Math.round((c.hit / c.n) * 100)}% <small>${c.hit}/${c.n}</small>` : '—'}` : '—';
     });
-    // Only the two published targets; the other engine outputs stay in the JSON.
-    const order = ['twii', 'tsmc'];
+    // TSMC first; 미디어텍·훙하이 beat 「늘 상승」 in the same walk-forward check.
+    const order = MS_TW_ORDER;
     const settled = rows.filter((r) => r.p && r.actual && !r.actual.status);
     const span = settled.length ? [settled[0].date, settled[settled.length - 1].date] : [];
     const liveN = settled.filter((r) => r.kind === 'live').length;
@@ -1981,7 +2049,7 @@ const msTwSection = (D) => {
     <h2 class="ms-predict-h">미국 → 대만 · 다음 대만 장 방향</h2>
     <div class="ms-flow">${msFlowRow('🇺🇸 미국 장 마감', '06:00 KST', '🇹🇼 다음 대만 장', '시가·종가 방향 · 10:00 KST 개장 전 확정')}</div>
     <section class="fin-block fin-block-wide">
-        <div class="ms-dir-section-head"><h2>가권지수·TSMC 다음 거래일 방향</h2><span class="ms-dir-badge ${badge[1]}">${badge[0]}</span></div>
+        <div class="ms-dir-section-head"><h2>TSMC·가권지수·미디어텍·훙하이 다음 거래일 방향</h2><span class="ms-dir-badge ${badge[1]}">${badge[0]}</span></div>
         <p class="fin-lead">미국 전일 장(필라델피아 반도체·S&amp;P 500·엔비디아·TSMC ADR)과 TSMC ADR 프리미엄, 그리고 대만 전일 등락으로 다음 대만 장 시가·종가가 전 거래일 종가보다 오를지 봅니다. 한국판(시장 미시구조 탭)과는 다른 모델이고 서로 더하지 않습니다. 매매 신호가 아닙니다.</p>
         ${nx ? `<p class="fin-note ms-warn"><b>다음 전망 · ${finEsc(msDayLabel(nx.target_date))} 대만장</b> — ${finEsc(nx.note_ko || '')}</p>` : ''}
         ${L ? `<p class="fin-note">${finEsc(head)}</p>` : ''}
@@ -2034,8 +2102,9 @@ window.TwDirection = {
 // pick is remembered per viewer (localStorage, best effort).
 let MS_XM_TARGET = null;
 // 한국 미국 방향성 예측: which direction is shown (per viewer, best effort).
-let MS_USKR_DIR = (() => { try { return localStorage.getItem('ms_uskr_dir') === 'us_kr' ? 'us_kr' : 'kr_us'; } catch (_) { return 'kr_us'; } })();
-let MS_TW_DATA = null;  // 미국 → 대만 (TwDirection), fetched when the us_kr side first opens
+const MS_USKR_DIRS = ['kr_us', 'us_kr', 'us_tw'];
+let MS_USKR_DIR = (() => { try { const v = localStorage.getItem('ms_uskr_dir'); return MS_USKR_DIRS.includes(v) ? v : 'kr_us'; } catch (_) { return 'kr_us'; } })();
+let MS_TW_DATA = null;  // 미국 → 대만 (TwDirection), fetched when the us_tw side first opens
 const MS_XM_ORDER = ['kospi', 'samsung', 'hynix', 'mu', 'sndk'];
 const msXmStored = () => { try { return localStorage.getItem('ms_xm_target'); } catch (_) { return null; } };
 const msXmStore = (v) => { try { localStorage.setItem('ms_xm_target', v); } catch (_) { /* private mode */ } };
@@ -2135,23 +2204,25 @@ const msUsKr = (D) => {
     const observed = msUskrShowObserved();
     const toggle = `<div class="co-struct-toggle ms-uskr-dir">
         <button class="mm-view-btn ${MS_USKR_DIR === 'kr_us' ? 'on' : ''}" data-ms-uskr-dir="kr_us">🇰🇷🇹🇼 한국·대만 → 🇺🇸 미국</button>
-        <button class="mm-view-btn ${MS_USKR_DIR === 'us_kr' ? 'on' : ''}" data-ms-uskr-dir="us_kr">🇺🇸 미국 → 🇰🇷🇹🇼 한국·대만</button>
+        <button class="mm-view-btn ${MS_USKR_DIR === 'us_kr' ? 'on' : ''}" data-ms-uskr-dir="us_kr">🇺🇸 미국 → 🇰🇷 한국</button>
+        <button class="mm-view-btn ${MS_USKR_DIR === 'us_tw' ? 'on' : ''}" data-ms-uskr-dir="us_tw">🇺🇸 미국 → 🇹🇼 대만</button>
     </div>`;
     const krUs = `
     <h2 class="ms-predict-h">한국·대만 → 미국 · 오늘 밤 미국 반도체 방향</h2>
     <div class="ms-flow">${msFlowRow('🇰🇷🇹🇼 아시아 장 마감', '14:30~17:00 KST', '🇺🇸 그날 밤 미국 장', '시가·종가 방향 · 미국 개장 전 확정')}</div>
     ${msXmarketSection(D, 'to_us')}
     ${msKrUsSection(D)}
+    ${msKrUsCumSection(D)}
     ${msKrUsHistorySection(D)}`;
     const usKr = `
     ${msUsToKrBlock(D)}
     ${msXmarketSection(D, 'to_kr')}
-    ${msDirectionHistorySection(D)}
-    ${MS_TW_DATA === null ? `<p class="fin-note">미국 → 대만 예측을 불러오는 중…</p>`
-        : MS_TW_DATA ? msTwSection(MS_TW_DATA) : ''}`;
+    ${msDirectionHistorySection(D)}`;
+    const usTw = MS_TW_DATA === null ? `<p class="fin-note">미국 → 대만 예측을 불러오는 중…</p>`
+        : MS_TW_DATA ? `${msTwSection(MS_TW_DATA)}${msTwCumSection(MS_TW_DATA)}` : `<p class="fin-note">${msMissing('미국 → 대만 예측 파일을 불러오지 못했어요')}</p>`;
     return `
     ${toggle}
-    ${MS_USKR_DIR === 'us_kr' ? usKr : krUs}
+    ${MS_USKR_DIR === 'us_kr' ? usKr : MS_USKR_DIR === 'us_tw' ? usTw : krUs}
     ${observed ? `
     <h2 class="ms-predict-h">참고 · 현재 관찰되는 연결 (시험 자료)</h2>
     <section class="fin-block fin-block-wide">
@@ -3964,11 +4035,11 @@ const renderMicrostructure = async (host) => {
         on('[data-ms-nps-view]', (b) => { MS_NPS_VIEW = b.dataset.msNpsView || 'path'; paint(); });
         on('[data-ms-xm]', (b) => { MS_XM_TARGET = b.dataset.msXm; msXmStore(MS_XM_TARGET); paint(); });
         on('[data-ms-uskr-dir]', (b) => {
-            MS_USKR_DIR = b.dataset.msUskrDir === 'us_kr' ? 'us_kr' : 'kr_us';
+            MS_USKR_DIR = MS_USKR_DIRS.includes(b.dataset.msUskrDir) ? b.dataset.msUskrDir : 'kr_us';
             try { localStorage.setItem('ms_uskr_dir', MS_USKR_DIR); } catch (_) { /* private mode */ }
             paint();
         });
-        if (MS_TAB === 'uskr' && MS_USKR_DIR === 'us_kr' && MS_TW_DATA === null && window.TwDirection) {
+        if (MS_TAB === 'uskr' && MS_USKR_DIR === 'us_tw' && MS_TW_DATA === null && window.TwDirection) {
             window.TwDirection.load().then((d) => { MS_TW_DATA = d || false; if (alive() && MS_TAB === 'uskr') paint(); })
                 .catch(() => { MS_TW_DATA = false; });
         }
