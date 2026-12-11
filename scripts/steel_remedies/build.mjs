@@ -247,7 +247,7 @@ export async function build({ from = '2023-01-01', fetchImpl = fetch, now = () =
             note_ko: '미국 상무부 ITA의 철강 반덤핑·상계관세 공고 제목·일자·원문 링크입니다. 세율은 공고마다 업체별로 달라 이 표에 싣지 않습니다.',
         },
         notice_count: seen.size,
-        case_count: cases.length + eu.length,
+        case_count: cases.length + eu.length + kr.length,
         eu_source: { name: 'EU TRON (DG TRADE trade defence investigations, ongoing)', api: TRON_API, case_count: eu.length, error: euError },
         kr_source: krSource,
         cases: [...cases, ...eu, ...kr],

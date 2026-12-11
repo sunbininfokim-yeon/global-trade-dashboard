@@ -35,10 +35,10 @@ export function countriesOf(title) {
 const KEY_RULES = [
     [/강관|파이프|튜브/, 'steel_pipe'],
     [/스테인리스|스테인레스|STS/, 'steel_stainless'],
-    [/석도|아연도금|도금|컬러강판|칼라강판/, 'steel_coated'],
-    [/열연/, 'steel_hrc'],
-    [/냉연/, 'steel_crc'],
+    [/석도|아연|도금|컬러강판|칼라강판|표면처리/, 'steel_coated'],
     [/후판/, 'steel_plate'],
+    [/열연|열간압연/, 'steel_hrc'],
+    [/냉연|냉간압연/, 'steel_crc'],
     [/철근|선재|봉강/, 'steel_long'],
     [/빌릿|슬래브/, 'steel_semi'],
     [/스크랩/, 'steel_scrap'],
@@ -63,8 +63,15 @@ export function ktcCases(rows, menu = 'ongoing', listUrl = HOME) {
         const date = start.replace(/\./g, '-');
         const notice = { date, stage, stage_ko: stageKo, title: `${title} (${number})`, document_number: number, url: listUrl };
         for (const country of countriesOf(title).length ? countriesOf(title) : ['(미상)']) {
-            out.push({ jurisdiction: 'KR', product_en: product || title, key: ktcKey(text), country, duty: 'AD',
-                notices: [notice], latest: notice, notice_count: 1, in_force: menu === 'ongoing' || /부과|긍정/.test(status || '') });
+            // 조사품명 is sometimes just '철강'; the case title names the product.
+            const name = !product || product === '철강'
+                ? title.replace(/^.+?산\s*/, '').replace(/(?:의|에 대한)?\s*(?:덤핑사실|덤핑방지관세).*$/, '').trim() || title
+                : product;
+            out.push({ jurisdiction: 'KR', product_en: name, key: ktcKey(text), country, duty: 'AD',
+                notices: [notice], latest: notice, notice_count: 1,
+                // Closed cases stay listed with their stage (조사종결): the list does
+                // not say whether duties followed, the linked page does.
+                in_force: true, closed: menu === 'closed' });
         }
     }
     return out;

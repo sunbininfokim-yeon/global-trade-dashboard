@@ -135,3 +135,15 @@ test('a week KTC fails keeps the previous Korean rows', async () => {
     const fresh = await build({ fetchImpl, previous, ktc: { cases: [], log: [{ menu: 'ongoing', error: 'x' }] } });
     assert.equal(fresh.kr_source.carried_over, true);
 });
+
+test('KTC: generic 철강 product takes its name from the title; formal terms classify', async () => {
+    const { ktcCases, ktcKey } = await import('../../scripts/steel_remedies/ktc.mjs');
+    const [c] = ktcCases([['중국산 아연 및 아연합금 표면처리 냉간압연 제품의 덤핑사실 및 국내산업피해 유무 조사', '구제23-2025-9호', '철강', '2025.11.28', '조사실행']]);
+    assert.equal(c.product_en, '아연 및 아연합금 표면처리 냉간압연 제품');
+    assert.equal(c.key, 'steel_coated');
+    assert.equal(ktcKey('탄소강 및 그 밖의 합금강 열간압연 후판'), 'steel_plate');
+    assert.equal(ktcKey('열간압연 강판'), 'steel_hrc');
+    const [closed] = ktcCases([['중국산 스테인리스스틸 후판', '구제23-2024-3호', '스테인리스스틸 후판', '2024.09.06', '조사종결']], 'closed');
+    assert.equal(closed.in_force, true);
+    assert.equal(closed.closed, true);
+});

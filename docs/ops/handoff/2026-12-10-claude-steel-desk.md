@@ -95,3 +95,18 @@
   - SEAISI 뉴스룸: 목록에 페이지 번호만. 인도 철강부: 링크 문구가 PIB 주소 그 자체. JISF: 통계 표 페이지. 한국철강협회·CISA: JS 렌더.
   - 도착가 계산기 운임 기본값: 무료 공개 벌크 운임 지수 자료가 저장소에 없음.
   - 국가 화면 월별 수출입: 월별 수집기(`scripts/commodity_trade`)는 Codex 담당 → TASKS `STEEL-MONTHLY-20261210` 요청 행.
+
+---
+
+# 4차 (2026-12-11, 같은 브랜치) — 도착가 축소 · JS 렌더 사이트 수집 엔진
+
+사용자: "도착가 계산기는 줄이자 / 자바스크립트로 되어 있는 거는 못 해? 엔진 만들어서 돌리면 되잖아".
+
+- **도착가 계산기 축소**: 관세 합계 1칸(기본+AD/CVD+232), 보험 칸 제거(부대비용에 포함), 3열 입력, 결과 1줄 + 접은 계산 내역. 약 700px → 230px.
+- **엔진 = feed_probe 렌더 모드 + 전용 수집기**
+  - `tools/ops/feed_probe.py`: 렌더 시 페이지의 XHR/fetch 호출 기록, `render_js`(렌더 후 JS 실행·클릭), `post`(폼 POST) 옵션. 이걸로 각 사이트의 내부 API/동작을 찾는다.
+  - **EU TRON**: 페이지가 부르는 `investigations/api/eucase/list/ongoing` JSON → `steel_remedies/build.mjs` `tronCases()` (진행 중 철강 조사, R번호=재심, SAFE=SG). in-force 목록 API는 없음.
+  - **CISA**: `getIndexArticleList`(POST, JSON 속 HTML) → 보고서 수집기 html_list 확장(`post`, `json_field`, `title_attr`, `keep_query`) + 소스 3개. 홈 차트 `enterprisePriceEcharts`(CSPI)·`crudeSteelEcharts` → `scripts/steel_cn/build.py` → `steel_cn_v1.json` (Accept에 `*/*` 없으면 406). 조강 차트는 단위가 응답에 없어 전년비만 표시.
+  - **한국 무역위원회**: 메뉴가 `goMenu(id)` → menuMap → 폼 POST라 URL 없음 → `scripts/steel_remedies/ktc.mjs`가 Actions의 Chrome(playwright-core, channel chrome)으로 「무역구제조사 진행」「종결」 클릭 → 표가 뜰 때까지 대기 → 표 영역 안 페이지 번호로 최대 6쪽. 첫 성공 실행: 진행 15행(철강 5), 종결 30행(철강 7). 실패한 주는 이전 스냅샷의 KR 행 유지.
+  - 화면: 통상규제 표에 미국/EU/한국 표기, 「중국 철강 지표」 카드(CSPI 수준·전월·전년, 2년 추이, 중점기업 조강 전년비).
+- **불가**: 한국철강협회·SEAISI는 렌더해도 빈 페이지(요청 기록에 데이터 API 없음).
