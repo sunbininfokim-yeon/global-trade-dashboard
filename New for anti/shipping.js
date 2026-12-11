@@ -64,6 +64,21 @@
       eyebrow: 'CARBON FINANCE',
       title: '해운 탄소금융',
       desc: '같은 해운사의 EU ETS 배출권 조달 부족량을 금융사의 고정가격 공급·선물 헤지와 연결합니다. 가격손익이 상쇄돼도 증거금과 실물 인수대금이 고객 수금보다 먼저 나가면 추가 자금이 필요하다는 점을 날짜별로 보여 줍니다. 가상 고객·가상 가격의 교육용 시나리오입니다.'
+    },
+    shipping_bunker: {
+      eyebrow: 'BUNKER COST',
+      title: '항차 연료비·우회',
+      desc: '배 한 척이 항차 하나에 연료(벙커)를 얼마나 쓰고 얼마를 내는지 봅니다. 원양 항로는 항로·배 크기·속도로, 역내 아시아는 허브 항만 사이 구간과 루프로 계산합니다. 하루 소비량은 EMSA MRV 공개 데이터, 연료 가격은 가정값입니다.'
+    },
+    shipping_bunker_trade: {
+      eyebrow: 'BUNKER TRADING',
+      title: '트레이드 흐름',
+      desc: '벙커 트레이더가 공급자에게서 사서 선주에게 파는 거래 한 건을 계약부터 결제까지 따라갑니다. 신용 한도, 인도 통지 마감, 클레임 기한, 약관 불일치, 스왑 헤지가 어떻게 맞물리는지 보여 주는 가상 데모입니다.'
+    },
+    shipping_bunker_market: {
+      eyebrow: 'BUNKER MARKET',
+      title: '벙커 시장 데이터',
+      desc: 'EU 항구를 오가는 선박이 선종별로 연료를 얼마나 쓰는지 EMSA MRV 공개 보고로 봅니다. 연료량은 에너지를 VLSFO 발열량으로 환산한 값입니다.'
     }
   };
 
@@ -74,7 +89,8 @@
     { label: '선대·항로', views: [['shipping_fleet', '글로벌 선대'], ['shipping_routes', '항로 운항 선복량'], ['shipping_arctic', '북극항로']] },
     { label: '초크포인트 모니터', views: [['shipping_chokepoints', '초크포인트 모니터'], ['shipping_intra_asia', '역내 아시아']] },
     { label: '봉쇄 시뮬레이터', views: [['shipping_simulator', '봉쇄 시뮬레이터']] },
-    { label: '탈탄소 규제 비용', views: [['shipping_regcost', '규제 비용 한눈에'], ['shipping_carbon', 'EU ETS 탄소금융'], ['shipping_fueleu', 'FuelEU 풀링'], ['shipping_netzero', 'CII·Net Zero']] }
+    { label: '탈탄소 규제 비용', views: [['shipping_regcost', '규제 비용 한눈에'], ['shipping_carbon', 'EU ETS 탄소금융'], ['shipping_fueleu', 'FuelEU 풀링'], ['shipping_netzero', 'CII·Net Zero']] },
+    { label: '벙커(선박유)', views: [['shipping_bunker', '항차 연료비·우회'], ['shipping_bunker_trade', '트레이드 흐름'], ['shipping_bunker_market', '벙커 시장 데이터']] }
   ];
 
   const SHIP_TYPE_LABELS = {
@@ -565,8 +581,8 @@
             <p class="shipping-hero-desc">${escapeHtml(meta.desc)}</p>
           </div>
           <div class="shipping-hero-meta">
-            <span>${target === 'shipping_arctic' ? 'NSIDC 해빙 · CHNL 운항 기록' : target === 'shipping_carbon' ? '가상 고객·가상 가격 시나리오' : target === 'shipping_fueleu' ? 'Regulation (EU) 2023/1805 · 공개 자료' : target === 'shipping_regcost' ? 'EU ETS·FuelEU 규정 · 가정 가격' : target === 'shipping_intra_asia' ? 'IMF PortWatch 항만·해협 관측' : `스냅샷 ${formatDate(data.generated_at)}`}</span>
-            ${source && !['shipping_chokepoints', 'shipping_intra_asia', 'shipping_simulator', 'shipping_regcost', 'shipping_carbon', 'shipping_fueleu', 'shipping_arctic'].includes(target) ?`<a class="shipping-source-link" href="${escapeHtml(source.url)}" target="_blank" rel="noopener">UNCTAD 원문 ↗</a>` : ''}
+            <span>${target === 'shipping_arctic' ? 'NSIDC 해빙 · CHNL 운항 기록' : target === 'shipping_carbon' ? '가상 고객·가상 가격 시나리오' : target === 'shipping_fueleu' ? 'Regulation (EU) 2023/1805 · 공개 자료' : target === 'shipping_regcost' ? 'EU ETS·FuelEU 규정 · 가정 가격' : target === 'shipping_intra_asia' ? 'IMF PortWatch 항만·해협 관측' : target === 'shipping_bunker' ? 'EMSA MRV · 가정 가격' : target === 'shipping_bunker_trade' ? '가상 거래 · 공개 약관 예시' : target === 'shipping_bunker_market' ? 'EMSA MRV 공개 보고' : `스냅샷 ${formatDate(data.generated_at)}`}</span>
+            ${source && !['shipping_chokepoints', 'shipping_intra_asia', 'shipping_simulator', 'shipping_regcost', 'shipping_carbon', 'shipping_fueleu', 'shipping_arctic', 'shipping_bunker', 'shipping_bunker_trade', 'shipping_bunker_market'].includes(target) ?`<a class="shipping-source-link" href="${escapeHtml(source.url)}" target="_blank" rel="noopener">UNCTAD 원문 ↗</a>` : ''}
           </div>
         </header>
         <nav class="shipping-tabs" aria-label="해운 데이터 화면">${tabs}</nav>
@@ -3271,8 +3287,11 @@
   };
 
   const renderIntraAsia = (data, root) => {
-    root.innerHTML = pageShell('shipping_intra_asia', '<div data-intra-asia></div>', data);
+    root.innerHTML = pageShell('shipping_intra_asia', '<div data-intra-asia></div><div data-intra-asia-fuel style="margin-top:18px"></div>', data);
     renderIntraAsiaInto(data, root.querySelector('[data-intra-asia]'));
+    // 이 항로들에서 배가 쓰는 연료 — shipping-bunker.js 가 그린다
+    const fuel = root.querySelector('[data-intra-asia-fuel]');
+    if (window.ShippingBunker?.renderIntraAsiaPanel) window.ShippingBunker.renderIntraAsiaPanel(fuel);
   };
 
   // The Northern Sea Route view lives in shipping-arctic.js; this only frames it.
@@ -3298,6 +3317,14 @@
     else slot.innerHTML = '<div class="shipping-error"><strong>FuelEU 모듈을 불러오지 못했습니다.</strong></div>';
   };
 
+  // The bunker views live in shipping-bunker.js; this only frames them.
+  const renderBunker = target => (data, root) => {
+    root.innerHTML = pageShell(target, '<div id="shipping-bunker-standalone"></div>', data);
+    const slot = root.querySelector('#shipping-bunker-standalone');
+    if (window.ShippingBunker) window.ShippingBunker.render(slot, target);
+    else slot.innerHTML = '<div class="shipping-error"><strong>벙커 모듈을 불러오지 못했습니다.</strong></div>';
+  };
+
   // --------------------------------------------------------------- lifecycle
 
   const bindTabs = (root) => {
@@ -3321,7 +3348,10 @@
     shipping_regcost: renderRegCost,
     shipping_carbon: renderCarbon,
     shipping_fueleu: renderFuelEU,
-    shipping_arctic: renderArctic
+    shipping_arctic: renderArctic,
+    shipping_bunker: renderBunker('shipping_bunker'),
+    shipping_bunker_trade: renderBunker('shipping_bunker_trade'),
+    shipping_bunker_market: renderBunker('shipping_bunker_market')
   };
 
   const render = async (target, host) => {
