@@ -1,0 +1,32 @@
+name: Container anchor verification
+
+# 해운 › 봉쇄 시뮬레이터 › ③ 캐스케이딩: checks the cascade's anchor values
+# (fleet, idle, deliveries, deployed capacity by trade) against the public
+# pages listed in config/container_anchor_sources.json. Manual, read-only: it
+# prints the report and uploads it as an artifact, and never commits -- an
+# anchor change is a reviewed edit to container_cascade.json.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: New for anti/scripts/shipping_capacity
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify anchors against their sources
+        run: python verify_anchors.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anchor-verification
+          path: New for anti/scripts/shipping_capacity/generated/anchor_verification.json
