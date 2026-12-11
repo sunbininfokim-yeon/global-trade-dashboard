@@ -204,9 +204,9 @@ test('UI does not mutate the engine snapshot or send it to an AI service', () =>
   assert.equal(fetches, 0);
 });
 
-test('detail keeps observation in two tabs; the simulator is its own screen', () => {
+test('detail keeps observation in three tabs; the simulator is its own screen', () => {
   // Official and AIS volumes share one tab; old /official and /ais links still land on it.
-  assert.match(source, /const tabs = \[\['volume', '물동량'\], \['conditions', '통항 여건'\]\];/);
+  assert.match(source, /const tabs = \[\['volume', '물동량'\], \['cargo', '컨테이너 화물'\], \['conditions', '통항 여건'\]\];/);
   assert.match(source, /\['official', 'ais'\]\.includes\(initialTab\) \? 'volume'/);
   assert.match(source, /<details id="shipping-choke-appendix"/);
   // A link replaces the old simulator tab, and old /<id>/simulator URLs redirect.
@@ -225,11 +225,11 @@ test('simulator screen walks absorb -> service -> cascade -> fuel and redraws in
   assert.match(source, /pane\.innerHTML = '<div><\/div>';\s*renderScenarioSimulatorInto\(data, pane\.firstElementChild, chokepointId\)/);
 });
 
-test('shipping views are grouped into four questions with sub-tabs', () => {
+test('shipping views are grouped into question tabs with sub-tabs', () => {
   const groups = source.match(/const VIEW_GROUPS = \[([\s\S]*?)\n  \];/)[1];
   assert.deepEqual(
     [...groups.matchAll(/label: '([^']+)'/g)].map(match => match[1]),
-    ['선대·항로', '초크포인트 모니터', '봉쇄 시뮬레이터', '탈탄소 규제 비용'],
+    ['선대·항로', '초크포인트 모니터', '봉쇄 시뮬레이터', '탈탄소 규제 비용', '벙커(선박유)'],
   );
   for (const target of ['shipping_fleet', 'shipping_routes', 'shipping_arctic', 'shipping_chokepoints', 'shipping_intra_asia',
     'shipping_simulator', 'shipping_regcost', 'shipping_carbon', 'shipping_fueleu', 'shipping_netzero']) {
@@ -297,4 +297,12 @@ test('cascade step: map with month slider, sources bar from engine pulled_by_don
   assert.match(source, /bindCascadeMap\(pane, data\)/);
   assert.match(source, /row\.pulled_by_donor_teu/);
   assert.match(source, /data-cascade-month/);
+});
+
+test('chokepoint detail: container cargo tab from the global trade mix, loaded on open', () => {
+  assert.match(source, /\['volume', '물동량'\], \['cargo', '컨테이너 화물'\], \['conditions', '통항 여건'\]/);
+  assert.match(source, /if \(key === 'cargo'\) renderGlobalCargoInto\(pane, point\)/);
+  assert.match(source, /const GLOBAL_MIX_URL = '\/public\/data\/global_trade_mix_v1\.json'/);
+  // Flows come from the engine's legs and lanes; the browser only sums what crosses.
+  assert.match(source, /asArray\(lane\.corridors\)\.includes\(point\.id\)/);
 });
