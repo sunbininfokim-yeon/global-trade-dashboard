@@ -7,13 +7,13 @@ sys.path.insert(0, str(Path(__file__).parent))
 import check  # noqa: E402
 
 NOW = datetime(2026, 12, 15, 6, 30, tzinfo=timezone.utc)
-OK = {"remedies": "success", "output": "success", "cn": "success", "ktc": "success", "assoc": "success"}
+OK = {"remedies": "success", "output": "success", "cn": "success", "ktc": "success", "assoc": "success", "stainless": "success"}
 MEASURES = {"notice_count": 1463, "eu_source": {"error": None}, "kr_source": {"case_count": 12}}
 
 
 class HealthTests(unittest.TestCase):
     def test_all_ok(self):
-        f = check.judge(OK, MEASURES, {"errors": []}, {"errors": []}, {"errors": []})
+        f = check.judge(OK, MEASURES, {"errors": []}, {"errors": []}, {"errors": []}, {"errors": []})
         self.assertTrue(all(v is None for v in f.values()), f)
         doc = check.update(None, f, NOW)
         self.assertEqual(doc["stale"], [])
@@ -26,7 +26,7 @@ class HealthTests(unittest.TestCase):
     def test_stale_after_14_days_keeps_last_success(self):
         old = (NOW - timedelta(days=15)).isoformat(timespec="seconds")
         prev = {"sources": {k: {"last_success": old} for k in check.SOURCES}}
-        f = check.judge({**OK, "cn": "failure"}, MEASURES, {"errors": []}, {"errors": [{"error": "HTTP 406"}]}, {"errors": []})
+        f = check.judge({**OK, "cn": "failure"}, MEASURES, {"errors": []}, {"errors": [{"error": "HTTP 406"}]}, {"errors": []}, {"errors": []})
         doc = check.update(prev, f, NOW)
         self.assertEqual(doc["stale"], ["cisa"])
         self.assertEqual(doc["sources"]["cisa"]["last_success"], old)
@@ -51,6 +51,13 @@ class AssocHealthTests(unittest.TestCase):
                         {"errors": [{"source": "aco_brasil", "error": "layout changed"}]})
         self.assertIsNone(f["jisf"])
         self.assertEqual(f["aco_brasil"], "layout changed")
+
+    def test_stainless_error_reported(self):
+        f = check.judge({**OK, "stainless": "failure"}, MEASURES, {"errors": []}, {"errors": []}, {"errors": []},
+                        {"errors": [{"source": "worldstainless", "error": "ValueError: Asia row not found"}]})
+        self.assertIn("Asia row", f["worldstainless"])
+        self.assertIsNone(check.judge(OK, MEASURES, {"errors": []}, {"errors": []}, {"errors": []},
+                                      {"errors": []})["worldstainless"])
 
 
 if __name__ == "__main__":

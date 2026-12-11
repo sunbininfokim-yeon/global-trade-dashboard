@@ -20,6 +20,7 @@ on:
       - scripts/steel_cn/**
       - scripts/steel_health/**
       - scripts/steel_assoc/**
+      - scripts/steel_stainless/**
       - .github/workflows/steel_data.yml
 
 concurrency:
@@ -48,6 +49,7 @@ jobs:
           python -m unittest scripts/steel_cn/test_build.py -v
           python -m unittest scripts/steel_health/test_check.py -v
           python -m unittest scripts/steel_assoc/test_build.py -v
+          python -m unittest scripts/steel_stainless/test_build.py -v
           node --test tests/steel/*.test.mjs
       # Korea Trade Commission: menus are JS form posts, so a real browser
       # (the runner's preinstalled Chrome) clicks through and reads the tables.
@@ -76,17 +78,22 @@ jobs:
         run: |
           pip install --quiet xlrd==2.0.1
           python scripts/steel_assoc/build.py
+      # Quarterly stainless melt shop production by region (RSS -> newest release table).
+      - name: worldstainless stainless production
+        id: stainless
+        continue-on-error: true
+        run: python scripts/steel_stainless/build.py
       - name: Source health
         if: always()
         run: >
           python scripts/steel_health/check.py
-          --outcomes "remedies=${{ steps.remedies.outcome }},output=${{ steps.output.outcome }},cn=${{ steps.cn.outcome }},ktc=${{ steps.ktc.outcome }},assoc=${{ steps.assoc.outcome }}"
+          --outcomes "remedies=${{ steps.remedies.outcome }},output=${{ steps.output.outcome }},cn=${{ steps.cn.outcome }},ktc=${{ steps.ktc.outcome }},assoc=${{ steps.assoc.outcome }},stainless=${{ steps.stainless.outcome }}"
           --issue-file "$RUNNER_TEMP/steel_issue.md"
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in steel_trade_measures_v1.json steel_output_v1.json steel_cn_v1.json steel_assoc_v1.json steel_health_v1.json; do
+          for f in steel_trade_measures_v1.json steel_output_v1.json steel_cn_v1.json steel_assoc_v1.json steel_stainless_v1.json steel_health_v1.json; do
             if [ -f "New for anti/public/data/$f" ]; then git add "New for anti/public/data/$f"; fi
           done
           git commit -m "chore: refresh steel desk data" || exit 0

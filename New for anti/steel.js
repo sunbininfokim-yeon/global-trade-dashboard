@@ -153,6 +153,7 @@
     const loadCn = () => loadJson('steel_cn_v1.json');
     const loadHealth = () => loadJson('steel_health_v1.json');
     const loadAssoc = () => loadJson('steel_assoc_v1.json');
+    const loadStainless = () => loadJson('steel_stainless_v1.json');
 
     /** "수집 12/15" per source, orange when the collector has gone stale. */
     async function freshness(ids) {
@@ -459,6 +460,28 @@
             <p class="st-note">각 협회 월간 엑셀 값 그대로입니다. 일본 비율은 협회가 낸 전월·전년 대비 지수에서 100을 뺀 값, 브라질 전년비는 같은 달 값끼리 비교했습니다.</p>${fresh}</div>`;
     }
 
+    /** worldstainless quarterly melt shop production by region (stainless screen only). */
+    const SS_REGION = { Asia: '아시아', China: '└ 중국', EU: 'EU', USA: 'USA', Others: '기타', Total: '세계 합계' };
+    const ssPeriod = (p) => String(p || '').replace(/^Q(\d)-Q(\d) (\d{4})$/, '$3년 $1~$2분기').replace(/^Q(\d) (\d{4})$/, '$2년 $1분기');
+    async function stainlessCard() {
+        const doc = await loadStainless();
+        const rel = doc?.releases?.[0];
+        if (!rel?.rows?.length) return '';
+        const pct = (v) => (v == null ? '—' : `<span style="color:${v >= 0 ? '#86efac' : '#fca5a5'}">${v > 0 ? '+' : ''}${num(v, 1)}%</span>`);
+        const q = rel.quarter, ytd = rel.ytd !== rel.quarter ? rel.ytd : null;
+        const hist = (doc.releases || []).slice().reverse();
+        const rows = rel.rows.map((r) => {
+            const trend = hist.map((h) => h.rows?.find((x) => x.region === r.region)?.kt?.[h.quarter]).filter((v) => v != null);
+            const total = r.region === 'Total';
+            return `<tr${total ? ' style="font-weight:600"' : ''}><td class="st-wrap" style="text-align:left">${esc(SS_REGION[r.region] || r.region)}</td>
+                <td>${num(r.kt[q], 0)}</td><td>${pct(r.yoy_pct[q])}</td>${ytd ? `<td>${num(r.kt[ytd], 0)}</td><td>${pct(r.yoy_pct[ytd])}</td>` : ''}${hist.length > 1 ? `<td>${spark(trend)}</td>` : ''}</tr>`;
+        }).join('');
+        const fresh = await freshness(['worldstainless']);
+        return `<div class="st-card"><p class="st-head">스테인리스 조강 생산 · ${esc(ssPeriod(q))}</p>
+            <div class="st-tablewrap"><table class="st-dense"><thead><tr><th class="st-wrap">지역</th><th>${esc(ssPeriod(q).replace(/^\d{4}년 /, ''))}</th><th>전년비</th>${ytd ? `<th>누적</th><th>누적비</th>` : ''}${hist.length > 1 ? '<th>추이</th>' : ''}</tr></thead><tbody>${rows}</tbody></table></div>
+            <p class="st-note">단위 천 t · 제강(멜트숍) 기준 · 누적 = ${esc(ssPeriod(ytd || q))}${rel.others_note ? ` · 기타 = ${esc(rel.others_note.split(/,\s*/).map((c) => ko(c)).join(', '))}` : ''} · 세계스테인리스협회 분기 발표 표 그대로${rel.published ? ` (${esc(rel.published)} 발표)` : ''} · <a href="${esc(rel.url || doc.source?.feed || '')}" target="_blank" rel="noopener noreferrer">발표 원문</a></p>${fresh}</div>`;
+    }
+
     async function outputCard() {
         const doc = await loadOutput();
         const rel = doc?.releases?.[0];
@@ -659,7 +682,7 @@
 
         // Crude steel by country is an industry-wide number: 철강 종합 only
         // (2026-12-11, user). Product screens lead with their unit value.
-        const parts = await Promise.all([key === 'steel' ? outputCard() : '', cnCard(key), assocCard(key), worldRemedyCard(key), remedyCard(key), reportsCard(key)]).catch(() => []);
+        const parts = await Promise.all([key === 'steel' ? outputCard() : '', key === 'steel_stainless' ? stainlessCard() : '', cnCard(key), assocCard(key), worldRemedyCard(key), remedyCard(key), reportsCard(key)]).catch(() => []);
         if (token !== generation || !slot.isConnected || currentCommodity !== key) return;
         const box = slot.querySelector('[data-steel-async]');
         if (box) box.outerHTML = parts.join('') || '<p class="st-note">통상규제·보고서를 불러오지 못했습니다.</p>';
