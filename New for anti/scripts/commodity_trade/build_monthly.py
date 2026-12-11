@@ -49,6 +49,9 @@ MINERAL_IDS = {
     "graphite", "tungsten", "antimony", "lithium", "rare_earths",
     "gallium", "germanium",
     "nickel_mattes", "nickel_unwrought",
+    # Steel products (monthly World totals only; see priority_universe).
+    "steel_hrc", "steel_crc", "steel_coated", "steel_plate", "steel_long",
+    "steel_pipe", "steel_stainless", "steel_semi", "steel_scrap",
 }
 
 def trailing_window(months_sorted: list[str], n: int = 12) -> list[str]:

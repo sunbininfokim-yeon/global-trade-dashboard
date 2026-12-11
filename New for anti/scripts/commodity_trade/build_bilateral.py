@@ -217,7 +217,7 @@ def main(argv=None):
     reporters = list(PRIORITY_REPORTERS) if args.reporters == 'all' else args.reporters.split(',')
     if any(r not in PRIORITY_REPORTERS for r in reporters):
         p.error('unknown reporter; use ISO3')
-    hs_codes = sorted({m['hs'] for m in PRIORITY_COMMODITIES.values()} | {'2604', '2607', '2608', '7403'}) if args.hs == 'all' else args.hs.split(',')
+    hs_codes = sorted({m['hs'] for m in PRIORITY_COMMODITIES.values() if m.get('bilateral', True)} | {'2604', '2607', '2608', '7403'}) if args.hs == 'all' else args.hs.split(',')
     periods = months_back(args.end_period, args.months) if args.frequency == 'M' else [period_key(args.end_period, 'A')]
     jobs = plan_jobs(reporters, hs_codes, periods, source=args.source, frequency=args.frequency,
                      hs_version=args.hs_version, partners=args.partners.split(',') if args.partners else None)
