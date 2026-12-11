@@ -215,7 +215,9 @@
             [data-steel-desk] .st-tablewrap { overflow-x: auto; }
             [data-steel-desk] td, [data-steel-desk] th { white-space: nowrap; }
             [data-steel-desk] td.st-wrap, [data-steel-desk] th.st-wrap { white-space: normal; text-align: left; }
-            [data-steel-desk] table.st-dense { font-size: 11px; }
+            [data-steel-desk] table.st-dense { font-size: 10.5px; table-layout: auto; }
+            [data-steel-desk] .st-card { max-width: 100%; box-sizing: border-box; min-width: 0; }
+            [data-steel-desk] { min-width: 0; max-width: 100%; }
             [data-steel-desk] table.st-dense td, [data-steel-desk] table.st-dense th { padding: 4px 2px; }`;
         document.head.appendChild(css);
     }
@@ -328,7 +330,7 @@
         const hub = key === 'steel';
         const day = (d) => `${d.slice(2, 4)}.${d.slice(5, 7)}.${d.slice(8, 10)}`;
         const history = (c) => [c.product_en, ...(c.notices || []).map((n) => `${n.date} ${n.stage_ko}`)].join('\n');
-        const row = (c) => `<tr title="${esc(history(c))}"><td class="st-wrap">${esc(ko(c.country))}</td>${hub ? `<td class="st-wrap">${esc(c.product_en)}</td>` : ''}<td>${({ EU: 'EU', KR: '한국' })[c.jurisdiction] || '미국'} ${c.duty === 'REVIEW' ? '재심' : esc(c.duty)}</td>
+        const row = (c) => `<tr title="${esc(history(c))}"><td class="st-wrap">${esc(ko(c.country))}</td>${hub ? `<td class="st-wrap">${esc(c.product_en)}</td>` : ''}<td>${({ EU: 'EU', KR: '한국' })[c.jurisdiction] || 'USA'} ${c.duty === 'REVIEW' ? '재심' : esc(c.duty)}</td>
             <td class="st-wrap">${esc(c.latest.stage_ko)}</td><td><a href="${esc(c.latest.url)}" target="_blank" rel="noopener noreferrer">${day(c.latest.date)}</a></td></tr>`;
         const table = (list) => `<div class="st-tablewrap"><table class="st-dense"><thead><tr><th class="st-wrap">원산지</th>${hub ? '<th class="st-wrap">품목</th>' : ''}<th>조치</th><th class="st-wrap">최근 단계</th><th>공고일</th></tr></thead>
             <tbody>${list.map(row).join('')}</tbody></table></div>`;
@@ -357,7 +359,7 @@
     function spark(values, wide = false) {
         const v = values.filter((x) => typeof x === 'number');
         if (v.length < 3) return '';
-        const w = wide ? 300 : 44, h = wide ? 40 : 16, lo = Math.min(...v), hi = Math.max(...v), span = hi - lo || 1;
+        const w = wide ? 300 : 36, h = wide ? 40 : 16, lo = Math.min(...v), hi = Math.max(...v), span = hi - lo || 1;
         const pts = v.map((x, i) => `${(i / (v.length - 1) * w).toFixed(1)},${(h - 2 - (x - lo) / span * (h - 4)).toFixed(1)}`).join(' ');
         return `<svg viewBox="0 0 ${w} ${h}" width="${wide ? '100%' : w}" height="${h}" preserveAspectRatio="none" aria-hidden="true" style="vertical-align:middle;display:${wide ? 'block' : 'inline'}"><polyline points="${pts}" fill="none" stroke="#7dd3fc" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>`;
     }
@@ -599,27 +601,36 @@
         const arcs = window.TradeData?.[key]?.arcs || [];
         const priced = hasUnitValue(key) && arcs.length;
 
-        // Two slots: the unit value sits right under the futures card (it is
-        // the price the futures card does not have); the tools go after the
-        // exporter/importer ranking, which stays where every map screen has it.
+        // Layout (2026-12-11, user order): futures → unit value → crude steel
+        // by country → China → Japan/Brazil → trade remedies, reports → the
+        // exporter/importer ranking → procurement search → landed-cost
+        // calculator last. The cards above the ranking go in an "upper" slot
+        // right under the futures card; the tools go after the ranking.
+        let anchor = countryName ? null : host.querySelector('#futures-slot');
         if (priced) {
             const price = document.createElement('div');
             price.dataset.steelDesk = 'price';
             price.innerHTML = unitCard(key, arcs, countryName);
-            const anchor = countryName ? null : host.querySelector('#futures-slot');
             if (anchor) anchor.after(price); else host.appendChild(price);
+            anchor = anchor ? price : null;
         }
         // World view only: on a country the right-hand reports panel already
         // carries that country's reports, and the remedy card is per product.
         if (countryName) return;
         const slot = document.createElement('div');
-        slot.dataset.steelDesk = 'tools';
-        slot.innerHTML = (priced ? searchCard(key, arcs) + landedCard(key, arcs) : '')
-            + '<div data-steel-async><p class="st-note">통상규제·보고서를 불러오는 중…</p></div>';
-        host.appendChild(slot);
-        if (priced) { wireSearch(slot, key, arcs); wireLanded(slot, key, arcs); }
+        slot.dataset.steelDesk = 'upper';
+        slot.innerHTML = '<div data-steel-async><p class="st-note">조강·통상규제·보고서를 불러오는 중…</p></div>';
+        if (anchor) anchor.after(slot); else host.prepend(slot);
+        if (priced) {
+            const tools = document.createElement('div');
+            tools.dataset.steelDesk = 'tools';
+            tools.innerHTML = searchCard(key, arcs) + landedCard(key, arcs);
+            host.appendChild(tools);
+            wireSearch(tools, key, arcs);
+            wireLanded(tools, key, arcs);
+        }
 
-        const parts = await Promise.all([cnCard(), outputCard(), assocCard(), worldRemedyCard(key), remedyCard(key), reportsCard(key)]).catch(() => []);
+        const parts = await Promise.all([outputCard(), cnCard(), assocCard(), worldRemedyCard(key), remedyCard(key), reportsCard(key)]).catch(() => []);
         if (token !== generation || !slot.isConnected || currentCommodity !== key) return;
         const box = slot.querySelector('[data-steel-async]');
         if (box) box.outerHTML = parts.join('') || '<p class="st-note">통상규제·보고서를 불러오지 못했습니다.</p>';
