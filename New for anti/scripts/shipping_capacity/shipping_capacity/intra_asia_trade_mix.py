@@ -360,14 +360,23 @@ def china_split(config: dict[str, Any], monitor: dict[str, Any] | None) -> dict[
     }
 
 
-def trade_totals(pairs: list[dict[str, Any]]) -> dict[str, Any]:
+def sea_share(pair: dict[str, Any], by_nodes: dict[frozenset, dict[str, Any]]) -> float:
+    """Share of a pair's value on sea legs (a leg with no lane counts as sea)."""
+
+    legs = pair.get("legs") or [{"a": pair["origin"], "b": pair["destination"], "share": 1.0}]
+    return sum(leg["share"] for leg in legs if not (by_nodes.get(frozenset((leg["a"], leg["b"]))) or {}).get("overland"))
+
+
+def trade_totals(pairs: list[dict[str, Any]], lanes: dict[str, Any] | None = None) -> dict[str, Any]:
     """All pairs, annualized: container value and the laden TEU where weight allows."""
 
     value = lambda p: p.get("container_core_usd_annualized", p["container_core_usd"])
     usd = sum(value(p) for p in pairs)
     weighed = [p for p in pairs if p.get("container_core_teu_est_annualized") is not None]
+    by_nodes = {frozenset((lane["a"], lane["b"])): lane for lane in (lanes or {}).get("lanes", [])}
     return {
         "container_core_usd": round(usd),
+        "sea_container_core_usd": round(sum(value(p) * sea_share(p, by_nodes) for p in pairs)),
         # null, not 0, when no pair has weight: Comtrade's HS-2 aggregates carry
         # no netWgt, and "0 TEU" would read as a measurement.
         "teu_est": round(sum(p["container_core_teu_est_annualized"] for p in weighed)) if weighed else None,
@@ -416,7 +425,9 @@ def corridor_exposure(pairs: list[dict[str, Any]], lanes: dict[str, Any] | None)
         return []
     by_nodes = {frozenset((lane["a"], lane["b"])): lane for lane in lanes.get("lanes", [])}
     value = lambda p: p.get("container_core_usd_annualized", p["container_core_usd"])
-    total = sum(value(p) for p in pairs)
+    # Shares are of seaborne trade: overland legs (Mexico/Canada-US, Hong Kong-
+    # south China, EU neighbours) would otherwise swell the denominator.
+    total = sum(value(p) * sea_share(p, by_nodes) for p in pairs)
     out = []
     for corridor in lanes.get("corridors", []):
         usd = teu = 0.0
@@ -688,7 +699,7 @@ def collect(
         "window_months": window,
         "value_density": {"by_reporter": densities, "pooled_usd_per_kg": pooled, "outliers_replaced": density_outliers, "errors": density_errors},
         "countries": [{"iso3": c["iso3"], "name_ko": c["name_ko"], "reports_to_comtrade": bool(c.get("reports"))} for c in countries],
-        "totals": trade_totals(pairs),
+        "totals": trade_totals(pairs, lanes),
         "china_split": split,
         "node_splits": {iso3: {"shares": v["shares"], "basis": v["basis"]} for iso3, v in shares.items()},
         "tonnes_per_teu": tonnes_per_teu,

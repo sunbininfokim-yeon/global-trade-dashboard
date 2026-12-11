@@ -2268,7 +2268,7 @@
       const splitNote = Object.entries(mix.node_splits || {}).filter(([, v]) => v.basis === 'config_default').map(([iso3]) => country(iso3));
       pane.innerHTML = `
         <div class="shipping-kpi-grid">
-          ${kpi('지나는 컨테이너 화물 (연)', formatUsdShort(corridor.container_core_usd), `30개 경제권 교역의 ${formatPct((corridor.share_of_intra_asia || 0) * 100, 0)}`)}
+          ${kpi('지나는 컨테이너 화물 (연)', formatUsdShort(corridor.container_core_usd), `30개 경제권 해상 교역의 ${formatPct((corridor.share_of_intra_asia || 0) * 100, 0)}`)}
           ${kpi('적재 컨테이너 (연, 추정)', finite(corridor.container_core_teu_est) ? formatTeuShort(corridor.container_core_teu_est) : '—', `국가 쌍 구간 ${formatNumber(corridor.pairs)}개`)}
         </div>
         <div style="margin:10px 0">${asArray(corridor.top_chapters).map(c => `<span class="shipping-chip"><i class="mix-dot" style="background:${mixColor(c.hs2)}"></i>${escapeHtml(c.name_ko)} ${formatPct(c.share * 100, 0)}</span>`).join(' ')}</div>
@@ -2284,7 +2284,7 @@
           asArray(corridor.top_pairs).map(p => `<tr><td>${escapeHtml(country(p.origin))} → ${escapeHtml(country(p.destination))}</td><td style="text-align:right;font-weight:600">${formatUsdShort(p.container_core_usd)}</td></tr>`).join(''))}
         ${closure ? `<div class="shipping-callout" style="margin-top:14px"><strong>${escapeHtml(point.name_ko)}이 막히면:</strong>
           ${closure.affected_usd ? `연 ${formatUsdShort(closure.affected_usd)}${finite(closure.affected_teu) ? ` (약 ${formatTeuShort(closure.affected_teu)})` : ''}의 화물이 ${escapeHtml(closure.via_ko || '우회')} 경로로 평균 +${formatNumber(closure.avg_extra_nm)}해리(편도 약 +${formatNumber(closure.avg_extra_days, 1)}일)를 더 갑니다.${finite(closure.extra_capacity_teu) ? ` 같은 화물을 실으려면 선복 약 ${formatTeuShort(closure.extra_capacity_teu)}가 더 필요합니다.` : ''}` : ''}
-          ${closure.stranded_usd ? ` 우회로가 없는 화물(항만이 해협 안쪽)은 연 ${formatUsdShort(closure.stranded_usd)}입니다.` : ''}</div>` : ''}
+          ${closure.stranded_usd ? ` 우회로가 없는 화물(항만이 해협 안쪽)은 연 ${formatUsdShort(closure.stranded_usd)}입니다.${point.id === 'malacca' ? ' 말레이시아를 해협 안쪽 포트클랑 하나로 대표해 계산한 값이라, 해협 밖 탄중펠레파스·동해안 항만으로 돌릴 수 있는 화물만큼 과대평가돼 있습니다.' : ''}` : ''}</div>` : ''}
         <p class="shipping-note">${escapeHtml(mix.boundary_ko || '')}${splitNote.length ? ` 지금 ${escapeHtml(splitNote.join(', '))}의 항만 배분은 가정값입니다.` : ''} Comtrade ${formatDate(mix.generated_at)} 수집. 30개 경제권 밖(아프리카 대부분, 중남미 일부 등)의 화물은 포함하지 않습니다.</p>`;
     }).catch(() => {
       if (!pane.isConnected) return;

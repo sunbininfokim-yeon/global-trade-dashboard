@@ -358,7 +358,8 @@ class ChinaSplitTests(unittest.TestCase):
         ]
         taiwan = corridor_exposure(pairs, lanes)[0]
         self.assertEqual((taiwan["container_core_usd"], taiwan["container_core_teu_est"], taiwan["pairs"]), (80, 40, 1))
-        self.assertAlmostEqual(taiwan["share_of_intra_asia"], 80 / 600, places=4)
+        # Hong Kong <-> south China is overland: out of the denominator too.
+        self.assertAlmostEqual(taiwan["share_of_intra_asia"], 80 / 100, places=4)
 
 
 if __name__ == "__main__":
