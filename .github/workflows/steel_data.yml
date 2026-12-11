@@ -19,6 +19,7 @@ on:
       - scripts/steel_output/**
       - scripts/steel_cn/**
       - scripts/steel_health/**
+      - scripts/steel_assoc/**
       - .github/workflows/steel_data.yml
 
 concurrency:
@@ -68,6 +69,11 @@ jobs:
         continue-on-error: true
         run: python scripts/steel_cn/build.py
       # Per-source last success; a source quiet for 14 days opens an issue below.
+      - name: Association workbooks — structure dump (temporary)
+        continue-on-error: true
+        run: |
+          pip install --quiet xlrd==2.0.1
+          python scripts/steel_assoc/build.py --dump
       - name: Source health
         if: always()
         run: >
