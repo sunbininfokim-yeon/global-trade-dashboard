@@ -374,7 +374,31 @@
     }
 
     /** CISA homepage charts: CSPI level/MoM/YoY, key-mill crude steel YoY only. */
-    async function cnCard() {
+    // Which association figures belong on which product screen (2026-12-11,
+    // user: "필요한 것만"). 철강 종합 shows everything.
+    // CISA's weekly 8-item table covers rebar, wire rod, angles, plate, HRC,
+    // CRC, galvanized and seamless pipe -- not stainless, semis or scrap.
+    const CN_KEYS = new Set(['steel_hrc', 'steel_crc', 'steel_coated', 'steel_plate', 'steel_long', 'steel_pipe']);
+    const JP_ROWS = {
+        steel_hrc: ['hr_wide_strip'], steel_crc: ['cr_wide_strip'], steel_coated: ['galvanized', 'tinplate'],
+        steel_plate: ['heavy_plate'], steel_long: ['bars_light'], steel_pipe: ['welded_pipe', 'seamless_pipe'],
+        steel_scrap: ['eaf'],
+    };
+    const BR_LINES = {
+        steel_hrc: ['production.flat', 'imports.flat'], steel_crc: ['production.flat', 'imports.flat'],
+        steel_coated: ['production.flat', 'imports.flat'], steel_plate: ['production.flat', 'imports.flat'],
+        steel_long: ['production.long', 'imports.long'], steel_semi: ['production.slabs', 'exports.slabs'],
+    };
+    const BR_LABEL = {
+        'production.crude_steel': ['조강 생산'], 'production.flat': ['판재 생산'], 'production.long': ['봉형강 생산'],
+        'production.slabs': ['판매용 슬래브 생산'], 'exports.slabs': ['슬래브 수출'], 'exports.total_kt': ['수출 물량'],
+        'exports.total_usd_m': ['수출 금액', '백만 달러'], 'imports.total_kt': ['수입 물량'], 'imports.flat': ['판재 수입'],
+        'imports.long': ['봉형강 수입'],
+    };
+    const BR_ALL = ['production.crude_steel', 'production.flat', 'production.long', 'production.slabs', 'exports.total_kt', 'exports.total_usd_m', 'imports.total_kt'];
+
+    async function cnCard(key = 'steel') {
+        if (key !== 'steel' && !CN_KEYS.has(key)) return '';
         const doc = await loadCn();
         const p = doc?.cspi;
         if (!p) return '';
@@ -383,7 +407,8 @@
         const mom = prev ? (last.value / prev.value - 1) * 100 : null;
         const pct = (v) => (v == null ? '—' : `<span style="color:${v >= 0 ? '#86efac' : '#fca5a5'}">${v > 0 ? '+' : ''}${num(v, 1)}%</span>`);
         const ym = (m) => `${m.slice(0, 4)}년 ${Number(m.slice(5, 7))}월`;
-        const crude = doc.key_crude_steel?.latest;
+        // Key-mill crude steel is industry-wide: 철강 종합 only.
+        const crude = key === 'steel' ? doc.key_crude_steel?.latest : null;
         const fresh = await freshness(['cisa']);
         return `<div class="st-card"><p class="st-head">중국 철강 지표 (중국강철공업협회)</p>
             <div class="st-line"><span>철강재 종합가격지수 CSPI <span class="st-note">${ym(last.month)}</span></span><span><span class="st-big">${num(last.value, 2)}</span> 전월 ${pct(mom)} · 전년 ${pct(last.yoy_pct)}</span></div>
@@ -397,20 +422,21 @@
     }
 
     /** Japan (JISF) and Brazil (Aço Brasil) monthly workbooks, as published. */
-    async function assocCard() {
+    async function assocCard(key = 'steel') {
         const doc = await loadAssoc();
         if (!doc?.japan && !doc?.brazil) return '';
+        const hub = key === 'steel';
         const pct = (v) => (v == null ? '—' : `<span style="color:${v >= 0 ? '#86efac' : '#fca5a5'}">${v > 0 ? '+' : ''}${num(v, 1)}%</span>`);
         const ym = (m) => `${m.slice(0, 4)}년 ${Number(m.slice(5, 7))}월`;
         let jp = '';
         if (doc.japan?.latest) {
             const L = doc.japan.latest;
-            const order = ['crude_steel', 'eaf', 'heavy_plate', 'hr_wide_strip', 'cr_wide_strip', 'galvanized', 'tinplate', 'welded_pipe', 'seamless_pipe', 'h_beams', 'bars_light'];
+            const order = hub ? ['crude_steel', 'eaf', 'heavy_plate', 'hr_wide_strip', 'cr_wide_strip', 'galvanized', 'tinplate', 'welded_pipe', 'seamless_pipe', 'h_beams', 'bars_light'] : (JP_ROWS[key] || []);
             const rows = order.filter((k) => L.rows[k]).map((k) => {
                 const r = L.rows[k];
                 return `<tr><td class="st-wrap">${esc(r.label_ko)}</td><td>${num(r.kt, 0)}</td><td>${pct(r.mom_pct)}</td><td>${pct(r.yoy_pct)}</td><td>${pct(r.ytd_yoy_pct)}</td></tr>`;
             }).join('');
-            jp = `<p class="st-note" style="margin-top:4px"><b>일본</b> · ${ym(L.month)} · 천 t · <a href="${esc(doc.japan.url)}" target="_blank" rel="noopener noreferrer">일본철강연맹</a></p>
+            if (rows) jp = `<p class="st-note" style="margin-top:4px"><b>일본</b> · ${ym(L.month)} · 천 t · <a href="${esc(doc.japan.url)}" target="_blank" rel="noopener noreferrer">일본철강연맹</a></p>
                 <div class="st-tablewrap"><table class="st-dense"><thead><tr><th class="st-wrap">품목</th><th>생산</th><th>전월비</th><th>전년비</th><th>누적비</th></tr></thead><tbody>${rows}</tbody></table></div>`;
         }
         let br = '';
@@ -423,12 +449,13 @@
                 const yoy = year?.value ? (last.value / year.value - 1) * 100 : null;
                 return `<div class="st-line"><span>${label}</span><span><b>${num(last.value, 0)}</b> ${unit} · 전년 ${pct(yoy)} ${spark(pts.map((p) => p.value))}</span></div>`;
             };
-            br = `<p class="st-note" style="margin-top:8px"><b>브라질</b> · ${ym(doc.brazil.month)} · <a href="${esc(doc.brazil.url)}" target="_blank" rel="noopener noreferrer">Aço Brasil</a></p>
-                ${line('production.crude_steel', '조강 생산')}${line('production.flat', '판재 생산')}${line('production.long', '봉형강 생산')}${line('production.slabs', '판매용 슬래브 생산')}
-                ${line('exports.total_kt', '수출 물량')}${line('exports.total_usd_m', '수출 금액', '백만 달러')}${line('imports.total_kt', '수입 물량')}`;
+            const lines = (hub ? BR_ALL : (BR_LINES[key] || [])).map((k) => line(k, ...(BR_LABEL[k] || [k]))).join('');
+            if (lines) br = `<p class="st-note" style="margin-top:8px"><b>브라질</b> · ${ym(doc.brazil.month)} · <a href="${esc(doc.brazil.url)}" target="_blank" rel="noopener noreferrer">Aço Brasil</a></p>${lines}`;
         }
-        const fresh = await freshness(['jisf', 'aco_brasil']);
-        return `<div class="st-card"><p class="st-head">일본·브라질 철강 통계 (협회 월간)</p>${jp}${br}
+        if (!jp && !br) return '';
+        const fresh = await freshness([...(jp ? ['jisf'] : []), ...(br ? ['aco_brasil'] : [])]);
+        const title = jp && br ? '일본·브라질 철강 통계' : jp ? '일본 철강 통계' : '브라질 철강 통계';
+        return `<div class="st-card"><p class="st-head">${title} (협회 월간)</p>${jp}${br}
             <p class="st-note">각 협회 월간 엑셀 값 그대로입니다. 일본 비율은 협회가 낸 전월·전년 대비 지수에서 100을 뺀 값, 브라질 전년비는 같은 달 값끼리 비교했습니다.</p>${fresh}</div>`;
     }
 
@@ -632,7 +659,7 @@
 
         // Crude steel by country is an industry-wide number: 철강 종합 only
         // (2026-12-11, user). Product screens lead with their unit value.
-        const parts = await Promise.all([key === 'steel' ? outputCard() : '', cnCard(), assocCard(), worldRemedyCard(key), remedyCard(key), reportsCard(key)]).catch(() => []);
+        const parts = await Promise.all([key === 'steel' ? outputCard() : '', cnCard(key), assocCard(key), worldRemedyCard(key), remedyCard(key), reportsCard(key)]).catch(() => []);
         if (token !== generation || !slot.isConnected || currentCommodity !== key) return;
         const box = slot.querySelector('[data-steel-async]');
         if (box) box.outerHTML = parts.join('') || '<p class="st-note">통상규제·보고서를 불러오지 못했습니다.</p>';
