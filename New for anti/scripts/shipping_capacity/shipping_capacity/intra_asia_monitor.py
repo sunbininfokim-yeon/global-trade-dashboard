@@ -19,11 +19,13 @@ import json
 import re
 import sys
 import time
+import urllib.parse
+import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from shipping_capacity.portwatch import PortWatchClient, PortWatchPortClient, _iso_date
+from shipping_capacity.portwatch import PORTWATCH_PORTS_QUERY_URL, PortWatchClient, PortWatchPortClient, _iso_date
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = ROOT / "config" / "intra_asia_monitor.json"
@@ -42,8 +44,61 @@ STRAIT_FIELDS = {
 # The headline metric each entry's weekly year-on-year line is drawn from.
 PORT_HEADLINE = "container_port_calls"
 STRAIT_HEADLINE = "container_capacity_dwt"
-WEEKS_KEPT = 104
-SAFE_NAME = re.compile(r"^[A-Za-z][A-Za-z ]{1,40}$")
+WEEKS_KEPT = 52  # what the screen charts; YoY is computed before trimming
+SAFE_NAME = re.compile(r"^[A-Za-z][A-Za-z \-]{1,40}$")
+SAFE_ISO3 = re.compile(r"^[A-Z]{3}$")
+SAFE_PORT_ID = re.compile(r"^port[0-9]+$")
+
+
+class HubPortClient:
+    """Single-port series from the PortWatch ports layer (the country client sums)."""
+
+    def __init__(self, timeout_seconds: int = 30) -> None:
+        self.timeout_seconds = timeout_seconds
+
+    def _query(self, params: dict[str, str]) -> dict[str, Any]:
+        request = urllib.request.Request(
+            PORTWATCH_PORTS_QUERY_URL + "?" + urllib.parse.urlencode({**params, "returnGeometry": "false", "f": "json"}),
+            headers={"User-Agent": "global-trade-dashboard/1.0"},
+        )
+        with urllib.request.urlopen(request, timeout=self.timeout_seconds) as response:
+            payload = json.load(response)
+        if "error" in payload:
+            raise RuntimeError(f"PortWatch ports API error: {payload['error']}")
+        return payload
+
+    def resolve_port(self, iso3: str, needle: str) -> tuple[str, str]:
+        if not SAFE_ISO3.match(iso3) or not SAFE_NAME.match(needle):
+            raise ValueError(f"unsafe port lookup: {iso3!r} {needle!r}")
+        payload = self._query({
+            "where": f"ISO3='{iso3}' AND portname LIKE '%{needle}%'",
+            "outFields": "portid,portname",
+            "returnDistinctValues": "true",
+        })
+        matches = {
+            (row.get("portid"), row.get("portname"))
+            for feature in payload.get("features", [])
+            if isinstance(row := feature.get("attributes"), dict) and SAFE_PORT_ID.match(str(row.get("portid", "")))
+        }
+        if len(matches) != 1:
+            raise RuntimeError(f"PortWatch port name {needle!r} in {iso3} matched {len(matches)} ports: {sorted(matches)[:5]}")
+        return next(iter(matches))
+
+    def fetch_port_series(self, portid: str, record_count: int = 730) -> list[dict[str, Any]]:
+        if not SAFE_PORT_ID.match(portid):
+            raise ValueError(f"unexpected PortWatch port id {portid!r}")
+        payload = self._query({
+            "where": f"portid='{portid}'",
+            "outFields": "date,portid,portname," + ",".join(PORT_FIELDS.values()),
+            "orderByFields": "date DESC",
+            "resultRecordCount": str(min(1000, record_count)),
+        })
+        rows = [feature["attributes"] for feature in payload.get("features", []) if isinstance(feature.get("attributes"), dict)]
+        if any(row.get("portid") != portid for row in rows):
+            raise RuntimeError("PortWatch returned rows for a different port")
+        if not rows:
+            raise RuntimeError("PortWatch returned no port observations")
+        return rows[::-1]
 
 
 def _number(value: Any) -> float | None:
@@ -135,7 +190,7 @@ def build_entry(base: dict[str, Any], rows: list[dict[str, Any]], fields: dict[s
         "latest_date": metrics[headline]["latest_date"],
         "headline_metric": headline,
         "metrics": metrics,
-        "weekly": weekly_series(days, list(fields), headline),
+        "weekly": weekly_series(days, [headline], headline),
     }
 
 
@@ -178,6 +233,7 @@ def collect(
     *,
     port_client: Any,
     strait_client: Any,
+    hub_client: Any = None,
     now: datetime | None = None,
     sleep: Callable[[float], None] = time.sleep,
 ) -> dict[str, Any]:
@@ -185,7 +241,7 @@ def collect(
     history = int(config.get("history_days", 730))
     old = {
         (kind, entry.get("id")): entry
-        for kind in ("port_groups", "straits")
+        for kind in ("port_groups", "hub_ports", "straits")
         for entry in (previous or {}).get(kind, [])
         if isinstance(entry, dict)
     }
@@ -208,6 +264,20 @@ def collect(
             entry = fallback("port_groups", base, exc)
             if entry:
                 port_groups.append(entry)
+
+    hub_ports = []
+    for hub in config.get("hub_ports", []) if hub_client is not None else []:
+        base = {"id": hub["id"], "name_ko": hub["name_ko"], "iso3": hub["iso3"]}
+        try:
+            portwatch_id, portname = _retry(lambda: hub_client.resolve_port(hub["iso3"], hub["portname_contains"]), sleep=sleep)
+            rows = _retry(lambda: hub_client.fetch_port_series(portwatch_id, record_count=history), sleep=sleep)
+            hub_ports.append(build_entry({**base, "portwatch_id": portwatch_id, "portname": portname},
+                                         rows, PORT_FIELDS, PORT_HEADLINE, fetched_at))
+            fresh += 1
+        except Exception as exc:
+            entry = fallback("hub_ports", base, exc)
+            if entry:
+                hub_ports.append(entry)
 
     straits = []
     for strait in config.get("straits", []):
@@ -234,6 +304,7 @@ def collect(
         "source": config.get("source", {}),
         "boundary_ko": config.get("boundary_ko"),
         "port_groups": port_groups,
+        "hub_ports": hub_ports,
         "straits": straits,
         "errors": errors,
     }
@@ -249,13 +320,14 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError):
         previous = None
     try:
-        payload = collect(config, previous, port_client=PortWatchPortClient(), strait_client=PortWatchClient())
+        payload = collect(config, previous, port_client=PortWatchPortClient(), strait_client=PortWatchClient(),
+                          hub_client=HubPortClient())
     except RuntimeError as exc:
         print(f"::error::{exc}", file=sys.stderr)
         return 1
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    print(f"wrote {args.output} ({payload['status']}; {len(payload['port_groups'])} port groups, {len(payload['straits'])} straits)")
+    print(f"wrote {args.output} ({payload['status']}; {len(payload['port_groups'])} port groups, {len(payload['hub_ports'])} hub ports, {len(payload['straits'])} straits)")
     for error in payload["errors"]:
         print(f"::warning::{error['id']}: {error['error']}")
     return 0

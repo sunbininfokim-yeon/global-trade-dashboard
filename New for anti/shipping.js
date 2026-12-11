@@ -2657,6 +2657,7 @@
       if (!mount.isConnected) return;
       const groups = asArray(monitor.port_groups);
       const straits = asArray(monitor.straits);
+      const hubs = asArray(monitor.hub_ports);
       const cascade = data.container_cascade;
       const base = asArray(cascade?.scenarios).find(row => row.id === 'base');
       const local = asArray(cascade?.donor_trades).find(row => row.is_local);
@@ -2688,6 +2689,21 @@
           )}
           <p class="shipping-note">주간 합계를 52주 전 같은 주와 비교합니다(PortWatch는 보통 1주가량 늦게 갱신). 수입·수출 톤은 PortWatch가 선박 흘수로 추정한 값입니다.</p>`,
           badge('관측', 'observed', 'IMF PortWatch AIS 기반'))}
+        ${hubs.length ? panel('HUB PORTS', '주요 허브 항만 컨테이너 기항', `${table(
+          ['항만', { label: '최근 7일 기항', align: 'right' }, { label: '전년 대비', align: 'right' }, { label: '직전 4주 대비', align: 'right' }, { label: '수출 톤 전년 대비', align: 'right' }, { label: '기준일', align: 'right' }],
+          hubs.map(entry => {
+            const m = entry.metrics || {};
+            return `<tr>
+              <td style="font-weight:500;color:#f1f5f9">${escapeHtml(entry.name_ko)}${staleBadge(entry)}<br><small style="color:#64748b">${escapeHtml(entry.portname || '')} · ${escapeHtml(entry.iso3 || '')}</small></td>
+              <td style="text-align:right">${formatNumber(m.container_port_calls?.current_7d_mean, 1)}회/일</td>
+              <td style="text-align:right;font-weight:600" class="${ratioTone(m.container_port_calls?.ratio_yoy)}">${ratioPct(m.container_port_calls?.ratio_yoy)}</td>
+              <td style="text-align:right" class="${ratioTone(m.container_port_calls?.ratio_vs_prior_28d)}">${ratioPct(m.container_port_calls?.ratio_vs_prior_28d)}</td>
+              <td style="text-align:right" class="${ratioTone(m.container_export_t?.ratio_yoy)}">${ratioPct(m.container_export_t?.ratio_yoy)}</td>
+              <td style="text-align:right">${escapeHtml(entry.latest_date || '—')}</td>
+            </tr>`;
+          }).join('')
+        )}<p class="shipping-note">국가 합계에 묻히는 환적 허브의 변화를 따로 봅니다. 허브의 기항이 국가 전체보다 먼저 줄거나 늘면 병목·환적 이동의 신호일 수 있습니다. 항만 이름이 PortWatch에서 하나로 확인되지 않으면 추측하지 않고 표에서 뺍니다.</p>`,
+          badge('관측', 'observed', 'IMF PortWatch AIS 기반')) : ''}
         ${straits.length ? panel('REGIONAL STRAITS', '역내 해협 통항', table(
           ['해협', { label: '통항 (7일 평균)', align: 'right' }, { label: '컨테이너선 선복 (일평균)', align: 'right' }, { label: '선복 전년 대비', align: 'right' }, { label: '직전 4주 대비', align: 'right' }, { label: '기준일', align: 'right' }],
           straits.map(entry => {
