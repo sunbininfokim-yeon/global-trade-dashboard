@@ -28,6 +28,9 @@ from typing import Any, Callable
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = ROOT / "config" / "intra_asia_trade_mix.json"
 OUTPUT_PATH = ROOT.parents[1] / "public" / "data" / "intra_asia_trade_mix_v1.json"
+LANES_PATH = ROOT.parents[1] / "public" / "data" / "intra_asia_lanes_v1.json"
+TOP_CORRIDOR_CHAPTERS = 5
+TOP_CORRIDOR_PAIRS = 5
 SCHEMA_VERSION = "intra_asia_trade_mix_v1"
 API_URL = "https://comtradeapi.un.org/data/v1/get/C/M/HS"
 TOP_CHAPTERS = 8
@@ -115,7 +118,8 @@ def pair_mix(
 ) -> dict[str, Any] | None:
     """Trailing ``window`` reported months for one pair, container-class mix."""
 
-    reported = sorted(months)[-window:]
+    every = sorted(months)
+    reported = every[-window:]
     if not reported:
         return None
     totals: dict[str, dict[str, float]] = {}
@@ -145,6 +149,11 @@ def pair_mix(
         "total_usd": round(total),
         "container_core_usd": round(core),
         "class_share": {key: round(value / total, 4) for key, value in by_class.items()},
+        # Every reported month in the lookback (not just the window), $M.
+        "monthly_container_core_usd_m": [
+            [period, round(sum(c["usd"] for ch, c in months[period].items() if classes.get(ch) == "container_core") / 1e6, 1)]
+            for period in every
+        ],
         "top_container_chapters": [
             {
                 "hs2": chapter,
@@ -159,11 +168,54 @@ def pair_mix(
     }
 
 
+def corridor_exposure(pairs: list[dict[str, Any]], lanes: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """Container trade over each corridor: sum of the pairs whose lane crosses it.
+
+    Chapter totals add each pair's top chapters only, so a corridor's chapter
+    shares are of what those top lists cover (the bulk of container value).
+    """
+
+    if not lanes:
+        return []
+    crossed: dict[frozenset[str], list[str]] = {
+        frozenset((lane["a"], lane["b"])): lane["corridors"] for lane in lanes.get("lanes", [])
+    }
+    total = sum(p["container_core_usd"] for p in pairs)
+    out = []
+    for corridor in lanes.get("corridors", []):
+        members = [p for p in pairs if corridor["id"] in crossed.get(frozenset((p["origin"], p["destination"])), [])]
+        usd = sum(p["container_core_usd"] for p in members)
+        chapters: dict[str, dict[str, Any]] = {}
+        for p in members:
+            for c in p.get("top_container_chapters", []):
+                agg = chapters.setdefault(c["hs2"], {"hs2": c["hs2"], "name_ko": c["name_ko"], "usd": 0})
+                agg["usd"] += c["usd"]
+        listed = sum(c["usd"] for c in chapters.values())
+        out.append({
+            "id": corridor["id"],
+            "name_ko": corridor["name_ko"],
+            "strait_monitor_id": corridor.get("strait_monitor_id"),
+            "pairs": len(members),
+            "container_core_usd": usd,
+            "share_of_intra_asia": round(usd / total, 4) if total else None,
+            "top_chapters": [
+                {**c, "share": round(c["usd"] / listed, 4)}
+                for c in sorted(chapters.values(), key=lambda c: c["usd"], reverse=True)[:TOP_CORRIDOR_CHAPTERS]
+            ] if listed else [],
+            "top_pairs": [
+                {"origin": p["origin"], "destination": p["destination"], "container_core_usd": p["container_core_usd"]}
+                for p in sorted(members, key=lambda p: p["container_core_usd"], reverse=True)[:TOP_CORRIDOR_PAIRS]
+            ],
+        })
+    return out
+
+
 def collect(
     config: dict[str, Any],
     previous: dict[str, Any] | None,
     *,
     client: Any,
+    lanes: dict[str, Any] | None = None,
     today: date | None = None,
     now: datetime | None = None,
     sleep: Callable[[float], None] = time.sleep,
@@ -237,6 +289,7 @@ def collect(
         "window_months": window,
         "countries": [{"iso3": c["iso3"], "name_ko": c["name_ko"], "reports_to_comtrade": bool(c.get("reports"))} for c in countries],
         "pairs": pairs,
+        "corridors": corridor_exposure(pairs, lanes),
         "errors": errors,
     }
 
@@ -255,7 +308,11 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError):
         previous = None
     try:
-        payload = collect(config, previous, client=ComtradeClient(key))
+        lanes = json.loads(LANES_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        lanes = None  # corridor exposure is optional; pairs still publish
+    try:
+        payload = collect(config, previous, client=ComtradeClient(key), lanes=lanes)
     except RuntimeError as exc:
         print(f"::error::{exc}", file=sys.stderr)
         return 1

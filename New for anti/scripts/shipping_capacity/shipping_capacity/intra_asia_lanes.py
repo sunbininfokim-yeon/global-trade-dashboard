@@ -1,0 +1,112 @@
+"""Sea lanes between intra-Asian representative ports, and the corridors each crosses.
+
+Geography only, so it is generated once and checked in
+(``public/data/intra_asia_lanes_v1.json``), not fetched nightly:
+
+    python -m shipping_capacity.intra_asia_lanes   # needs `searoute`
+
+Each economy is one representative container port, so a lane is the typical
+path, not every port pair (Shenzhen -> Vietnam does not cross the Taiwan Strait
+while Shanghai -> Vietnam does). The trade-mix collector sums country-pair
+container trade over these lanes into corridor exposure.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from itertools import combinations
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG_PATH = ROOT / "config" / "intra_asia_lanes.json"
+OUTPUT_PATH = ROOT.parents[1] / "public" / "data" / "intra_asia_lanes_v1.json"
+SCHEMA_VERSION = "intra_asia_lanes_v1"
+SIMPLIFY_DEG = 0.12
+DENSIFY_DEG = 0.2
+
+
+def _perpendicular(p: list[float], a: list[float], b: list[float]) -> float:
+    (x, y), (x1, y1), (x2, y2) = p, a, b
+    dx, dy = x2 - x1, y2 - y1
+    if dx == dy == 0:
+        return math.hypot(x - x1, y - y1)
+    t = max(0.0, min(1.0, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(x - (x1 + t * dx), y - (y1 + t * dy))
+
+
+def simplify(points: list[list[float]], tolerance: float = SIMPLIFY_DEG) -> list[list[float]]:
+    """Douglas-Peucker in degrees; keeps both ends."""
+
+    if len(points) < 3:
+        return points
+    index, worst = 0, 0.0
+    for i in range(1, len(points) - 1):
+        distance = _perpendicular(points[i], points[0], points[-1])
+        if distance > worst:
+            index, worst = i, distance
+    if worst <= tolerance:
+        return [points[0], points[-1]]
+    return simplify(points[: index + 1], tolerance)[:-1] + simplify(points[index:], tolerance)
+
+
+def densify(points: list[list[float]], step: float = DENSIFY_DEG) -> list[list[float]]:
+    out = [points[0]]
+    for a, b in zip(points, points[1:]):
+        n = max(1, math.ceil(math.hypot(b[0] - a[0], b[1] - a[1]) / step))
+        out += [[a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n] for k in range(1, n + 1)]
+    return out
+
+
+def corridors_crossed(path: list[list[float]], corridors: list[dict[str, Any]]) -> list[str]:
+    """Corridor ids whose box the (densified) path enters, in path order."""
+
+    order: dict[str, int] = {}
+    for i, (lon, lat) in enumerate(densify(path)):
+        for corridor in corridors:
+            if any(w <= lon <= e and s <= lat <= n for w, s, e, n in corridor["bboxes"]):
+                order.setdefault(corridor["id"], i)
+    return sorted(order, key=order.get)
+
+
+def build(config: dict[str, Any], route: Any) -> dict[str, Any]:
+    ports = config["ports"]
+    lanes = []
+    for a, b in combinations(ports, 2):
+        feature = route(a["coordinates"], b["coordinates"], units="naut")
+        raw = [[float(x), float(y)] for x, y in feature["geometry"]["coordinates"]]
+        # Pin the ends to the configured ports (searoute snaps to its network).
+        raw = [list(a["coordinates"])] + raw + [list(b["coordinates"])]
+        path = [[round(x, 2), round(y, 2)] for x, y in simplify(raw)]
+        lanes.append({
+            "a": a["iso3"],
+            "b": b["iso3"],
+            "distance_nm": round(float(feature["properties"]["length"])),
+            "corridors": corridors_crossed(raw, config["corridors"]),
+            "path": path,
+        })
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "method": "searoute shortest sea path between representative ports; Douglas-Peucker simplified",
+        "ports": ports,
+        "corridors": config["corridors"],
+        "lanes": lanes,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--output", type=Path, default=OUTPUT_PATH)
+    args = parser.parse_args(argv)
+    import searoute  # only needed to regenerate
+
+    payload = build(json.loads(CONFIG_PATH.read_text(encoding="utf-8")), searoute.searoute)
+    args.output.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    print(f"wrote {args.output}: {len(payload['lanes'])} lanes")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

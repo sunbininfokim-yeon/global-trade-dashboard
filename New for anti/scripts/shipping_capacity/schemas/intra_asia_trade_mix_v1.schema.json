@@ -2,40 +2,232 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Intra-Asia container trade mix v1",
   "type": "object",
-  "required": ["schema_version", "generated_at", "status", "source", "boundary_ko", "window_months", "countries", "pairs", "errors"],
+  "required": [
+    "schema_version",
+    "generated_at",
+    "status",
+    "source",
+    "boundary_ko",
+    "window_months",
+    "countries",
+    "pairs",
+    "corridors",
+    "errors"
+  ],
   "properties": {
-    "schema_version": {"const": "intra_asia_trade_mix_v1"},
-    "generated_at": {"type": "string", "format": "date-time"},
-    "status": {"enum": ["fetched", "partial_with_fallback"]},
-    "window_months": {"type": "integer", "minimum": 1, "maximum": 24},
-    "countries": {"type": "array", "minItems": 2, "items": {
-      "type": "object", "required": ["iso3", "name_ko", "reports_to_comtrade"],
-      "properties": {"iso3": {"type": "string", "pattern": "^[A-Z]{3}$"}}
-    }},
-    "pairs": {"type": "array", "items": {
-      "type": "object",
-      "required": ["origin", "destination", "status", "basis", "period_from", "period_to", "months_reported", "total_usd", "container_core_usd", "class_share", "top_container_chapters"],
-      "properties": {
-        "origin": {"type": "string", "pattern": "^[A-Z]{3}$"},
-        "destination": {"type": "string", "pattern": "^[A-Z]{3}$"},
-        "status": {"enum": ["fresh", "stale_fallback"]},
-        "basis": {"enum": ["origin_exports_fob", "mirror_destination_imports_cif"]},
-        "period_from": {"type": "string", "pattern": "^[0-9]{6}$"},
-        "period_to": {"type": "string", "pattern": "^[0-9]{6}$"},
-        "months_reported": {"type": "integer", "minimum": 1},
-        "total_usd": {"type": "number", "exclusiveMinimum": 0},
-        "container_core_usd": {"type": "number", "minimum": 0},
-        "class_share": {"type": "object", "required": ["container_core", "mixed", "bulk_liquid"]},
-        "top_container_chapters": {"type": "array", "maxItems": 8, "items": {
-          "type": "object", "required": ["hs2", "name_ko", "usd", "share_of_container_core", "kg"],
-          "properties": {
-            "hs2": {"type": "string", "pattern": "^[0-9]{2}$"},
-            "usd": {"type": "number", "minimum": 0},
-            "kg": {"type": ["number", "null"], "minimum": 0}
+    "schema_version": {
+      "const": "intra_asia_trade_mix_v1"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "enum": [
+        "fetched",
+        "partial_with_fallback"
+      ]
+    },
+    "window_months": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 24
+    },
+    "countries": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "iso3",
+          "name_ko",
+          "reports_to_comtrade"
+        ],
+        "properties": {
+          "iso3": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
           }
-        }}
+        }
       }
-    }},
-    "errors": {"type": "array", "items": {"type": "object", "required": ["id", "error"]}}
+    },
+    "pairs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "origin",
+          "destination",
+          "status",
+          "basis",
+          "period_from",
+          "period_to",
+          "months_reported",
+          "total_usd",
+          "container_core_usd",
+          "class_share",
+          "top_container_chapters",
+          "monthly_container_core_usd_m"
+        ],
+        "properties": {
+          "origin": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "destination": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "status": {
+            "enum": [
+              "fresh",
+              "stale_fallback"
+            ]
+          },
+          "basis": {
+            "enum": [
+              "origin_exports_fob",
+              "mirror_destination_imports_cif"
+            ]
+          },
+          "period_from": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$"
+          },
+          "period_to": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$"
+          },
+          "months_reported": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "total_usd": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "container_core_usd": {
+            "type": "number",
+            "minimum": 0
+          },
+          "class_share": {
+            "type": "object",
+            "required": [
+              "container_core",
+              "mixed",
+              "bulk_liquid"
+            ]
+          },
+          "top_container_chapters": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "required": [
+                "hs2",
+                "name_ko",
+                "usd",
+                "share_of_container_core",
+                "kg"
+              ],
+              "properties": {
+                "hs2": {
+                  "type": "string",
+                  "pattern": "^[0-9]{2}$"
+                },
+                "usd": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "kg": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "monthly_container_core_usd_m": {
+            "type": "array",
+            "maxItems": 36,
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9]{6}$"
+                },
+                {
+                  "type": "number",
+                  "minimum": 0
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        }
+      }
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "error"
+        ]
+      }
+    },
+    "corridors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name_ko",
+          "strait_monitor_id",
+          "pairs",
+          "container_core_usd",
+          "share_of_intra_asia",
+          "top_chapters",
+          "top_pairs"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z_]+$"
+          },
+          "strait_monitor_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "container_core_usd": {
+            "type": "number",
+            "minimum": 0
+          },
+          "share_of_intra_asia": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "top_chapters": {
+            "type": "array",
+            "maxItems": 5
+          },
+          "top_pairs": {
+            "type": "array",
+            "maxItems": 5
+          }
+        }
+      }
+    }
   }
 }
