@@ -266,7 +266,10 @@ test('trade mix (slow, Comtrade) is labelled against the fast PortWatch trend, n
 test('flow map draws engine lanes and corridor exposure; the browser only picks and draws', () => {
   assert.match(source, /const LANES_URL = '\/public\/data\/intra_asia_lanes_v1\.json'/);
   // Lane geometry comes from the file (reversed for direction), never computed here.
-  assert.match(source, /l\.a === p\.origin \? l\.path : \[\.\.\.l\.path\]\.reverse\(\)/);
+  assert.match(source, /l\.a === leg\.a \? l\.path : \[\.\.\.l\.path\]\.reverse\(\)/);
+  // China's north/south split and the TEU estimate come from the engine (legs, totals), not the browser.
+  assert.match(source, /const legs = p => asArray\(p\.legs\)/);
+  assert.match(source, /mix\.totals \|\| \{\}/);
   assert.match(source, /const corridors = asArray\(mix\.corridors\)/);
   assert.match(source, /monthly_container_core_usd_m/);
 });
