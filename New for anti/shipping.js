@@ -50,6 +50,11 @@
       title: 'FuelEU 풀링',
       desc: 'EU 기항 선박의 연료 온실가스 집약도 규제(FuelEU Maritime)입니다. 한도보다 깨끗한 선박은 잉여를, 못 미치는 선박은 부족을 갖고 풀링으로 거래합니다. 규칙, 풀 가격 추이, 선종·연료별 수급 구조, 선박별 판정을 한 화면에 모았습니다.'
     },
+    shipping_regcost: {
+      eyebrow: 'COMPLIANCE COST',
+      title: '규제 비용 한눈에',
+      desc: 'EU에 기항하는 항차 하나에는 EU ETS 배출권과 FuelEU 부족분이 함께 붙습니다. 연료량·연료·항차 범위를 넣으면 두 비용을 합쳐 보여 주고, 같은 항차가 연도별 규정 강화로 얼마나 비싸지는지 비교합니다.'
+    },
     shipping_carbon: {
       eyebrow: 'CARBON FINANCE',
       title: '해운 탄소금융',
@@ -64,7 +69,7 @@
     { label: '선대·항로', views: [['shipping_fleet', '글로벌 선대'], ['shipping_routes', '항로 운항 선복량'], ['shipping_arctic', '북극항로']] },
     { label: '초크포인트 모니터', views: [['shipping_chokepoints', '초크포인트 모니터']] },
     { label: '봉쇄 시뮬레이터', views: [['shipping_simulator', '봉쇄 시뮬레이터']] },
-    { label: '탈탄소 규제 비용', views: [['shipping_carbon', 'EU ETS 탄소금융'], ['shipping_fueleu', 'FuelEU 풀링'], ['shipping_netzero', 'CII·Net Zero']] }
+    { label: '탈탄소 규제 비용', views: [['shipping_regcost', '규제 비용 한눈에'], ['shipping_carbon', 'EU ETS 탄소금융'], ['shipping_fueleu', 'FuelEU 풀링'], ['shipping_netzero', 'CII·Net Zero']] }
   ];
 
   const SHIP_TYPE_LABELS = {
@@ -128,8 +133,11 @@
     return `${formatNumber(number)} DWT`;
   };
 
-  // Engine-published container_teu_conversion.dwt_per_teu, set when data loads.
+  // Engine-published container_teu_conversion factors, set when data loads:
+  // vessel deadweight per slot (for DWT figures) and cargo weight per loaded
+  // box (for AIS cargo tonnes). Two different quantities, both from the engine.
   let containerDwtPerTeu = null;
+  let containerCargoTonnesPerTeu = null;
   const formatTeuShort = teu => {
     if (teu >= 1e6) return `${(teu / 1e6).toFixed(1)}M TEU`;
     if (teu >= 1e3) return `${(teu / 1e3).toFixed(0)}K TEU`;
@@ -459,7 +467,7 @@
         ${series.length
           ? '<div class="shipping-chart-wrap" style="grid-column:1 / -1"><canvas id="shipping-observed-type-chart"></canvas></div>'
           : '<div class="shipping-callout warning" style="grid-column:1 / -1"><strong>선종별 일별 이력이 아직 발행되지 않았습니다.</strong> 아래 7일·28일 평균만 공개되어 있으며, 평균값을 연결해 일별 그래프를 만들지 않습니다.</div>'}
-        <p class="shipping-note" style="grid-column:1 / -1;margin-top:4px">${escapeHtml(coverage)}<br>AIS 포착 기반 추정량(톤) · 원유 배럴이나 봉쇄율이 아닙니다. 품목별 발표값은 ‘공식 물량’ 탭에서 확인하세요.${anyPrior ? ' 점선은 전년 관측자료가 있는 구간만 표시합니다.' : ' 전년 이력 없음.'}</p>
+        <p class="shipping-note" style="grid-column:1 / -1;margin-top:4px">${escapeHtml(coverage)}<br>AIS 포착 기반 추정량(톤) · 원유 배럴이나 봉쇄율이 아닙니다. 품목별 발표값은 같은 탭 위쪽의 공식 발표 물량을 보세요.${anyPrior ? ' 점선은 전년 관측자료가 있는 구간만 표시합니다.' : ' 전년 이력 없음.'}</p>
         <div class="shipping-observed-value">
           <span>${metricKey === 'all' ? '전체 선종 최근 7일 일평균' : `${escapeHtml(SHIP_TYPE_LABELS[metricKey] || metricKey)} 최근 7일 일평균`}</span>
           <strong>${formatTonnes(recent)}/일</strong>
@@ -552,8 +560,8 @@
             <p class="shipping-hero-desc">${escapeHtml(meta.desc)}</p>
           </div>
           <div class="shipping-hero-meta">
-            <span>${target === 'shipping_arctic' ? 'NSIDC 해빙 · CHNL 운항 기록' : target === 'shipping_carbon' ? '가상 고객·가상 가격 시나리오' : target === 'shipping_fueleu' ? 'Regulation (EU) 2023/1805 · 공개 자료' : `스냅샷 ${formatDate(data.generated_at)}`}</span>
-            ${source && !['shipping_chokepoints', 'shipping_simulator', 'shipping_carbon', 'shipping_fueleu', 'shipping_arctic'].includes(target) ?`<a class="shipping-source-link" href="${escapeHtml(source.url)}" target="_blank" rel="noopener">UNCTAD 원문 ↗</a>` : ''}
+            <span>${target === 'shipping_arctic' ? 'NSIDC 해빙 · CHNL 운항 기록' : target === 'shipping_carbon' ? '가상 고객·가상 가격 시나리오' : target === 'shipping_fueleu' ? 'Regulation (EU) 2023/1805 · 공개 자료' : target === 'shipping_regcost' ? 'EU ETS·FuelEU 규정 · 가정 가격' : `스냅샷 ${formatDate(data.generated_at)}`}</span>
+            ${source && !['shipping_chokepoints', 'shipping_simulator', 'shipping_regcost', 'shipping_carbon', 'shipping_fueleu', 'shipping_arctic'].includes(target) ?`<a class="shipping-source-link" href="${escapeHtml(source.url)}" target="_blank" rel="noopener">UNCTAD 원문 ↗</a>` : ''}
           </div>
         </header>
         <nav class="shipping-tabs" aria-label="해운 데이터 화면">${tabs}</nav>
@@ -650,8 +658,10 @@
       return { ...point, live, display, metricKey, metric, shortfall, remaining, officialCargo, reconstruction, bypass, annualOutlook };
     });
 
-    const ratio = payload.container_teu_conversion?.dwt_per_teu;
-    containerDwtPerTeu = finite(ratio) && ratio > 0 ? Number(ratio) : null;
+    const conversion = payload.container_teu_conversion || {};
+    const positive = value => (finite(value) && value > 0 ? Number(value) : null);
+    containerDwtPerTeu = positive(conversion.dwt_per_teu);
+    containerCargoTonnesPerTeu = positive(conversion.cargo_tonnes_per_teu);
 
     return {
       ...payload,
@@ -1211,12 +1221,10 @@
     ['lng', 'LNG', LNG_COLOR]
   ];
 
-  // No chokepoint here publishes a real TEU count (the project otherwise
-  // refuses to invent one — see route_alternatives.py and the grid's
-  // container_teu_rule). This single rough average-cargo-weight conversion
-  // is an explicit, user-requested exception, so it must stay visibly
-  // labeled as a conversion rather than blend in as an observed figure.
-  const CONTAINER_TONNES_PER_TEU = 10;
+  // No chokepoint publishes a real TEU count, so the container tile turns AIS
+  // cargo tonnes into boxes with the engine's container_teu_conversion
+  // .cargo_tonnes_per_teu (cargo weight per loaded box - not dwt_per_teu,
+  // which is vessel deadweight per slot). It stays labelled as a conversion.
   const formatTeu = value => {
     if (!finite(value)) return '—';
     const number = Number(value);
@@ -1224,7 +1232,6 @@
     if (number >= 1e3) return `${(number / 1e3).toFixed(1)}K TEU`;
     return `${formatNumber(number)} TEU`;
   };
-  const formatTeuPerDay = tonnesValue => finite(tonnesValue) ? `${formatTeu(Number(tonnesValue) / CONTAINER_TONNES_PER_TEU)}/일` : '—';
 
   // Hormuz/Suez/Bab el-Mandeb only: the three straits with a published
   // commodity monitor. Container has no official figure, so it rides along
@@ -1247,12 +1254,21 @@
     const containerHistory = asArray(point.live?.metric_histories?.container?.history)
       .filter(row => finite(row?.value));
     if (containerMetric && containerHistory.length > 1) {
-      tiles.push({
-        key: 'container', label: '컨테이너', color: SHIP_TYPE_COLORS.container,
+      const perTeu = containerCargoTonnesPerTeu;
+      const tonnes = containerMetric.current_7d_mean_estimated_trade_tonnes;
+      // Older snapshots without the engine factor fall back to tonnes.
+      tiles.push(perTeu ? {
+        key: 'container', label: '컨테이너', color: SHIP_TYPE_COLORS.container, unit: 'teu',
         badgeLabel: '환산 추정',
-        value: formatTeuPerDay(containerMetric.current_7d_mean_estimated_trade_tonnes),
-        note: `AIS 추정 화물중량 ÷ 평균 ${CONTAINER_TONNES_PER_TEU}t/TEU 환산 · 실측 TEU 아님`,
-        points: containerHistory.slice(-90).map(row => Number(row.value) / CONTAINER_TONNES_PER_TEU)
+        value: finite(tonnes) ? `${formatTeu(Number(tonnes) / perTeu)}/일` : '—',
+        note: `AIS 추정 화물중량 ÷ 평균 ${formatNumber(perTeu, 1)}t/TEU 환산 · 실측 TEU 아님`,
+        points: containerHistory.slice(-90).map(row => Number(row.value) / perTeu)
+      } : {
+        key: 'container', label: '컨테이너', color: SHIP_TYPE_COLORS.container, unit: 'tonnes',
+        badgeLabel: '추정',
+        value: `${formatTonnes(tonnes)}/일`,
+        note: 'AIS 포착 추정 화물중량 · 최근 7일 평균',
+        points: containerHistory.slice(-90).map(row => Number(row.value))
       });
     }
     return tiles;
@@ -1299,7 +1315,7 @@
               callbacks: {
                 title: () => '',
                 label: context => finite(context.parsed.y)
-                  ? (tile.key === 'container' ? formatTeu(context.parsed.y) : formatOfficialValue(context.parsed.y, tile.key === 'lng' ? 'billion_cubic_feet_per_day' : 'barrels_per_day'))
+                  ? (tile.key === 'container' ? (tile.unit === 'teu' ? formatTeu(context.parsed.y) : `${formatTonnes(context.parsed.y)}/일`) : formatOfficialValue(context.parsed.y, tile.key === 'lng' ? 'billion_cubic_feet_per_day' : 'barrels_per_day'))
                   : '자료 없음'
               }
             }
@@ -1348,7 +1364,7 @@
     const categories = [...OIL_SERIES.map(([key, label]) => [key, label]), ['lng', 'LNG']]
       .filter(([key]) => rows.some(row => row.cargo_category === key && finite(row.value)));
     if (!categories.length) {
-      mount.innerHTML = '<p class="shipping-note">연결된 공식 품목별 물량이 없습니다. AIS 통항 탭의 선종별 추정량을 참고하세요.</p>';
+      mount.innerHTML = '<p class="shipping-note">연결된 공식 품목별 물량이 없습니다. 아래 AIS 통항 추정량을 참고하세요.</p>';
       return;
     }
     let category = categories[0][0];
@@ -1979,8 +1995,10 @@
         openSimulatorFor(point.id);
         return;
       }
-      const tabs = [['official', '공식 물량'], ['ais', 'AIS 통항'], ['conditions', '통항 여건']];
-      let activeTab = (initialTab && tabs.some(([key]) => key === initialTab)) ? initialTab : (hasOfficial ? 'official' : 'ais');
+      // Official and AIS volumes share one tab; old /official and /ais links land on it.
+      const tabs = [['volume', '물동량'], ['conditions', '통항 여건']];
+      const requestedTab = ['official', 'ais'].includes(initialTab) ? 'volume' : initialTab;
+      let activeTab = (requestedTab && tabs.some(([key]) => key === requestedTab)) ? requestedTab : 'volume';
       shipSyncUrl('shipping_chokepoints', [openId, activeTab]);
 
       detail.innerHTML = `
@@ -2013,10 +2031,16 @@
         }
         mounted.add(key);
         const pane = detail.querySelector(`#shipping-detail-pane-${key}`);
-        if (key === 'official') renderCompactOfficialCargo(point, pane);
-        if (key === 'ais') {
-          pane.innerHTML = `${trendOf(point).official_vs_ais?.status === 'ais_undercount_likely'
-            ? '<p class="shipping-note"><strong>AIS 포착 커버리지 주의:</strong> 공식 발표와 괴리가 큽니다. 이 감소율을 실제 석유 감소율로 해석하지 마세요.</p>' : ''}${renderObservedTypeComparison(point)}`;
+        if (key === 'volume') {
+          // Published period averages first (where they exist), then the daily
+          // AIS estimate -- two kinds of number, kept in separate sections.
+          pane.innerHTML = `
+            ${hasOfficial ? '<p class="shipping-panel-kicker">공식 발표 물량 · 기관 기간 평균</p><div data-volume-official></div>' : ''}
+            <p class="shipping-panel-kicker"${hasOfficial ? ' style="margin-top:26px"' : ''}>AIS 통항 · 선종별 추정 화물중량 (일별)</p>
+            ${trendOf(point).official_vs_ais?.status === 'ais_undercount_likely'
+              ? '<p class="shipping-note"><strong>AIS 포착 커버리지 주의:</strong> 공식 발표와 괴리가 큽니다. 이 감소율을 실제 석유 감소율로 해석하지 마세요.</p>' : ''}
+            ${renderObservedTypeComparison(point)}`;
+          if (hasOfficial) renderCompactOfficialCargo(point, pane.querySelector('[data-volume-official]'));
           bindObservedTypeComparison(pane, point);
         }
         if (key === 'conditions') {
@@ -2527,6 +2551,14 @@
     else slot.innerHTML = '<div class="shipping-error"><strong>북극항로 모듈을 불러오지 못했습니다.</strong></div>';
   };
 
+  // The calculator lives in shipping-regcost.js; this only frames it.
+  const renderRegCost = (data, root) => {
+    root.innerHTML = pageShell('shipping_regcost', '<div id="shipping-regcost-standalone"></div>', data);
+    const slot = root.querySelector('#shipping-regcost-standalone');
+    if (window.ShippingRegCost) window.ShippingRegCost.render(slot);
+    else slot.innerHTML = '<div class="shipping-error"><strong>규제 비용 모듈을 불러오지 못했습니다.</strong></div>';
+  };
+
   const renderFuelEU = (data, root) => {
     root.innerHTML = pageShell('shipping_fueleu', '<div id="shipping-fueleu-standalone"></div>', data);
     const slot = root.querySelector('#shipping-fueleu-standalone');
@@ -2553,6 +2585,7 @@
     shipping_chokepoints: renderChokepoints,
     shipping_simulator: renderSimulator,
     shipping_netzero: renderNetZero,
+    shipping_regcost: renderRegCost,
     shipping_carbon: renderCarbon,
     shipping_fueleu: renderFuelEU,
     shipping_arctic: renderArctic

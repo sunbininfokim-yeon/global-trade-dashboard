@@ -47,7 +47,7 @@ class ShippingUiContractTests(unittest.TestCase):
         for target in (
             "shipping_fleet", "shipping_routes", "shipping_arctic",
             "shipping_chokepoints", "shipping_simulator",
-            "shipping_carbon", "shipping_fueleu", "shipping_netzero",
+            "shipping_regcost", "shipping_carbon", "shipping_fueleu", "shipping_netzero",
         ):
             self.assertIn(f'data-target="{target}"', source)
         for head in ("선대·항로", "초크포인트", "탈탄소 규제 비용"):
