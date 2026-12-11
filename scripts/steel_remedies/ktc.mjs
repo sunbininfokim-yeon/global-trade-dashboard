@@ -70,36 +70,41 @@ export function ktcCases(rows, menu = 'ongoing', listUrl = HOME) {
     return out;
 }
 
+const TABLE_JS = `[...document.querySelectorAll('table')].find((x) => /조사개시일/.test(x.textContent) && /조사품명/.test(x.textContent))`;
+
 async function readMenu(page, label) {
     await page.goto(HOME, { waitUntil: 'domcontentloaded', timeout: 90000 });
     await page.waitForTimeout(3000);
-    await Promise.all([
-        page.waitForLoadState('domcontentloaded').catch(() => {}),
-        page.evaluate((t) => [...document.querySelectorAll('a')].find((a) => a.textContent.replace(/\s+/g, '') === t)?.click(), label),
-    ]);
-    await page.waitForTimeout(6000);
+    // goMenu() submits a form: wait for the new page's table, not for the click.
+    await page.evaluate((t) => [...document.querySelectorAll('a')].find((a) => a.textContent.replace(/\s+/g, '') === t)?.click(), label);
+    await page.waitForFunction(`!!(${TABLE_JS}) && (${TABLE_JS}).querySelectorAll('tbody tr').length > 0`, null, { timeout: 60000 });
+    await page.waitForTimeout(1500);
+    const readRows = () => page.evaluate((js) => {
+        const t = eval(js);
+        return t ? [...t.querySelectorAll('tbody tr')].map((tr) => [...tr.querySelectorAll('td')].map((td) => td.innerText)) : [];
+    }, TABLE_JS);
     const all = [];
-    // The anti-dumping table is the first one whose header names 조사개시일;
-    // its pager links are walked until a page adds no new row.
+    // Pager links sit somewhere in the table's section; walk them until a page
+    // adds no new row.
     for (let p = 1; p <= 6; p++) {
-        const rows = await page.evaluate(() => {
-            const t = [...document.querySelectorAll('table')].find((x) => /조사개시일/.test(x.textContent) && /조사품명/.test(x.textContent));
-            return t ? [...t.querySelectorAll('tbody tr')].map((tr) => [...tr.querySelectorAll('td')].map((td) => td.innerText)) : [];
-        });
-        const fresh = rows.filter((r) => !all.some((a) => a[1] === r[1]));
+        const rows = await readRows();
+        const fresh = rows.filter((r) => r.length >= 4 && !all.some((a) => a[1] === r[1]));
         if (!fresh.length) break;
         all.push(...fresh);
-        const moved = await page.evaluate((n) => {
-            const t = [...document.querySelectorAll('table')].find((x) => /조사개시일/.test(x.textContent) && /조사품명/.test(x.textContent));
-            let el = t?.nextElementSibling;
-            for (let i = 0; el && i < 4; i++, el = el.nextElementSibling) {
-                const a = [...el.querySelectorAll('a')].find((x) => x.textContent.trim() === String(n));
+        const firstBefore = rows[0]?.[1];
+        const moved = await page.evaluate(({ js, n }) => {
+            const t = eval(js);
+            for (let box = t?.parentElement; box && box !== document.body; box = box.parentElement) {
+                const a = [...box.querySelectorAll('a, button')].find((x) => x.textContent.trim() === String(n) && !t.contains(x));
                 if (a) { a.click(); return true; }
+                if (box.querySelectorAll('table').length > 1) break; // left this list's section
             }
             return false;
-        }, p + 1);
+        }, { js: TABLE_JS, n: p + 1 });
         if (!moved) break;
-        await page.waitForTimeout(4000);
+        await page.waitForFunction(({ js, before }) => { const t = eval(js); return t && t.querySelector('tbody tr td:nth-child(2)')?.innerText !== before; },
+            { js: TABLE_JS, before: firstBefore }, { timeout: 30000 }).catch(() => {});
+        await page.waitForTimeout(1500);
     }
     return { rows: all, url: page.url() };
 }
