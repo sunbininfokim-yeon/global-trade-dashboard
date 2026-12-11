@@ -5,54 +5,21 @@
  ],
  "targets": [
   {
-   "group": "assoc_stats",
-   "id": "jisf_production",
-   "url": "https://www.jisf.or.jp/en/statistics/production/index.html",
-   "link_re": "[^\\\"' ]+\\.(?:xlsx?|csv|pdf|html)",
-   "link_text": true,
-   "samples": 25,
-   "context": [
-    "Crude",
-    "crude steel",
-    "thousand",
-    "tons"
-   ],
-   "context_width": 500
-  },
-  {
-   "group": "assoc_stats",
-   "id": "jisf_production_ts",
-   "url": "https://www.jisf.or.jp/en/statistics/production/TimeSeries.html",
-   "link_re": "[^\\\"' ]+\\.(?:xlsx?|csv|pdf)",
-   "link_text": true,
-   "samples": 25,
-   "context": [
-    "Crude",
-    "Hot",
-    "thousand"
-   ],
-   "context_width": 500
-  },
-  {
-   "group": "assoc_stats",
-   "id": "acobrasil_stats",
-   "url": "https://www.acobrasil.org.br/site/estatistica-mensal/",
-   "link_re": "[^\\\"' ]+\\.(?:pdf|xlsx?)",
-   "link_text": true,
+   "group": "stainless",
+   "id": "worldstainless_feed",
+   "url": "https://worldstainless.org/feed/",
+   "show_body": 0,
+   "link_re": "https://worldstainless\\.org/[a-z0-9/_-]*(?:production|melt)[a-z0-9/_-]*",
    "samples": 10,
-   "context": [
-    "Aço Bruto",
-    "aço bruto",
-    "Produção",
-    "consumo aparente"
-   ],
-   "context_width": 400
+   "link_text": true
   },
   {
-   "group": "assoc_stats",
-   "id": "acobrasil_xls",
-   "url": "https://www.acobrasil.org.br/site/wp-content/uploads/2026/11/Performance-Mensal_2026.10.xls",
-   "show_body": 200
+   "group": "stainless",
+   "id": "worldstainless_prod_list",
+   "url": "https://worldstainless.org/media/press-releases/?tag=stainless-steel-production",
+   "link_re": "https://worldstainless\\.org/[a-z0-9/_-]*(?:production|melt)[a-z0-9/_-]*",
+   "samples": 12,
+   "link_text": true
   }
  ]
 }
