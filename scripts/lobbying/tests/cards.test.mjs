@@ -141,3 +141,40 @@ test('vector scope: recent cards, plus older themed or non-US cards only', async
   assert.equal(wantsVector(ldaCard(activity('Tax policy', 'TAX'), { ...old, source_date: '2026-01-01' }), '2024-12-10'), true);
   assert.equal(wantsVector(ldaCard(activity('  '), { ...old, source_date: '2026-01-01' }), '2024-12-10'), false);
 });
+
+test('incremental: write defaults to auto cursor, sample must read everything', () => {
+  assert.equal(parseArgs(['--mode', 'write']).changed, 'auto');
+  assert.equal(parseArgs([]).changed, 'full');
+  assert.equal(parseArgs(['--mode', 'write', '--changed', '2026-12-01T00:00:00Z']).changed, '2026-12-01T00:00:00Z');
+  assert.throws(() => parseArgs(['--mode', 'write', '--changed', 'soon']));
+  assert.throws(() => parseArgs(['--mode', 'sample', '--changed', 'auto']));
+});
+
+test('incremental: cursor is the newest LDA card minus six hours', async () => {
+  const { changedCursor } = await import('../embed_cards.mjs');
+  const seen = [];
+  const db = async path => { seen.push(path); return [{ updated_at: '2026-12-10T12:00:00Z' }]; };
+  assert.equal(await changedCursor(db, 'auto', Date.parse('2026-12-11T00:00:00Z')), '2026-12-10T06:00:00.000Z');
+  assert.match(seen[0], /^lobby_cards\?select=updated_at&source=eq\.lda&order=updated_at\.desc&limit=1$/);
+  assert.equal(await changedCursor(async () => [], 'auto'), null); // no cards yet: full read
+  assert.equal(await changedCursor(db, 'full'), null);
+  assert.equal(await changedCursor(db, '2026-12-01T00:00:00Z'), '2026-12-01T00:00:00.000Z');
+});
+
+test('incremental: loads only activities of changed records', async () => {
+  const { loadCards, inList } = await import('../embed_cards.mjs');
+  assert.equal(inList(['lda:a', 'x"y']), 'in.("lda:a","x\\"y")');
+  const paths = [];
+  const db = async path => {
+    paths.push(decodeURIComponent(path));
+    const table = path.split('?')[0];
+    if (table === 'lobby_records') return [{ record_id: 'lda:x' }];
+    if (table === 'lobby_activities') return [{ ...activity('Semiconductor export controls'), lobby_records: record }];
+    return [];
+  };
+  const cards = await loadCards(db, 0, '2026-12-10T06:00:00.000Z');
+  assert.equal(cards.filter(c => c.source === 'lda').length, 1);
+  assert.ok(paths[0].startsWith('lobby_records?select=record_id') && paths[0].includes('updated_at=gte.2026-12-10T06:00:00.000Z'));
+  assert.ok(paths[1].includes('record_id=in.("lda:x")'));
+  assert.ok(paths.some(p => p.startsWith('lobby_current_units?')), 'FARA is always read whole');
+});
