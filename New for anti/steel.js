@@ -151,6 +151,21 @@
     const loadMeasures = () => loadJson('steel_trade_measures_v1.json');
     const loadOutput = () => loadJson('steel_output_v1.json');
     const loadCn = () => loadJson('steel_cn_v1.json');
+    const loadHealth = () => loadJson('steel_health_v1.json');
+
+    /** "수집 12/15" per source, orange when the collector has gone stale. */
+    async function freshness(ids) {
+        const h = await loadHealth();
+        const parts = ids.map((id) => {
+            const v = h?.sources?.[id];
+            if (!v) return '';
+            const day = v.last_success ? `${Number(v.last_success.slice(5, 7))}/${Number(v.last_success.slice(8, 10))}` : '없음';
+            const short = v.label.replace(/\s*\(.*\)$/, '');
+            return v.stale ? `<span style="color:#fdba74" title="${esc(v.last_error || '')}">${esc(short)} 마지막 수집 ${day} · 수집 중단</span>`
+                : `${esc(short)} ${day}`;
+        }).filter(Boolean);
+        return parts.length ? `<p class="st-note">수집: ${parts.join(' · ')}</p>` : '';
+    }
 
     /** US AD/CVD cases (Federal Register) for a product; the hub sees them all. */
     function casesFor(doc, key, { inForce = true } = {}) {
@@ -311,7 +326,8 @@
         // the row's tooltip there and only gets its own column on the hub.
         const hub = key === 'steel';
         const day = (d) => `${d.slice(2, 4)}.${d.slice(5, 7)}.${d.slice(8, 10)}`;
-        const row = (c) => `<tr title="${esc(c.product_en)}"><td class="st-wrap">${esc(ko(c.country))}</td>${hub ? `<td class="st-wrap">${esc(c.product_en)}</td>` : ''}<td>${({ EU: 'EU', KR: '한국' })[c.jurisdiction] || '미국'} ${c.duty === 'REVIEW' ? '재심' : esc(c.duty)}</td>
+        const history = (c) => [c.product_en, ...(c.notices || []).map((n) => `${n.date} ${n.stage_ko}`)].join('\n');
+        const row = (c) => `<tr title="${esc(history(c))}"><td class="st-wrap">${esc(ko(c.country))}</td>${hub ? `<td class="st-wrap">${esc(c.product_en)}</td>` : ''}<td>${({ EU: 'EU', KR: '한국' })[c.jurisdiction] || '미국'} ${c.duty === 'REVIEW' ? '재심' : esc(c.duty)}</td>
             <td class="st-wrap">${esc(c.latest.stage_ko)}</td><td><a href="${esc(c.latest.url)}" target="_blank" rel="noopener noreferrer">${day(c.latest.date)}</a></td></tr>`;
         const table = (list) => `<div class="st-tablewrap"><table class="st-dense"><thead><tr><th class="st-wrap">원산지</th>${hub ? '<th class="st-wrap">품목</th>' : ''}<th>조치</th><th class="st-wrap">최근 단계</th><th>공고일</th></tr></thead>
             <tbody>${list.map(row).join('')}</tbody></table></div>`;
@@ -321,7 +337,8 @@
             .map(([c, n]) => `${esc(ko(c))} ${n}`).join(' · ');
         const measures = (doc.measures || []).filter((m) => (m.keys || []).includes(key));
         const portals = doc.portals || [];
-        return `<div class="st-card"><p class="st-head">세계 통상규제 표</p>
+        const fresh = await freshness(['us_fr', 'eu_tron', 'kr_ktc']);
+        return `<div class="st-card"><p class="st-head">세계 통상규제 표</p>${fresh}
             <p class="st-note">미국 상무부 반덤핑(AD)·상계관세(CVD) — Federal Register 공고 ${num(doc.notice_count)}건에서 정리${doc.eu_source?.case_count ? ` · EU 진행 중 조사 ${doc.eu_source.case_count}건 (TRON, SG = 세이프가드)` : ''}${doc.kr_source?.case_count ? ` · 한국 무역위원회 ${doc.kr_source.case_count}건` : ''} · ${esc(String(doc.generated_at || '').slice(0, 10))} 기준</p>
             ${active.length ? `<p class="st-note">진행·부과 중 ${active.length}건${revoked ? ` (철회 ${revoked}건 제외)` : ''} · 원산지별: ${top}</p>
                 ${table(active.slice(0, 10))}
@@ -364,11 +381,16 @@
         const pct = (v) => (v == null ? '—' : `<span style="color:${v >= 0 ? '#86efac' : '#fca5a5'}">${v > 0 ? '+' : ''}${num(v, 1)}%</span>`);
         const ym = (m) => `${m.slice(0, 4)}년 ${Number(m.slice(5, 7))}월`;
         const crude = doc.key_crude_steel?.latest;
+        const fresh = await freshness(['cisa']);
         return `<div class="st-card"><p class="st-head">중국 철강 지표 (중국강철공업협회)</p>
             <div class="st-line"><span>철강재 종합가격지수 CSPI <span class="st-note">${ym(last.month)}</span></span><span><span class="st-big">${num(last.value, 2)}</span> 전월 ${pct(mom)} · 전년 ${pct(last.yoy_pct)}</span></div>
             ${spark(pts.map((x) => x.value), true)}
+            ${(doc.weekly_prices || []).length ? `<details style="margin:6px 0"><summary class="st-note" style="cursor:pointer;color:#bae6fd">이번 주 품목별 가격표 (협회 원본 이미지)</summary>
+                ${doc.weekly_prices.map((w) => `<p class="st-note" style="margin-top:6px"><b>${esc(w.label_ko)}</b> · ${esc(w.date)} · <a href="${esc(w.article_url)}" target="_blank" rel="noopener noreferrer">원문</a></p>
+                    <a href="${esc(w.image_url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(w.image_url)}" alt="${esc(w.title)}" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:auto;border-radius:6px;background:#fff"></a>`).join('')}
+                <p class="st-note">철근·선재·열연·냉연·후판·도금 등 품목별 중국 내수 가격(위안/t)과 지수입니다. 협회가 표를 이미지로만 공개해 숫자를 옮기지 않고 원본을 그대로 보여 줍니다.</p></details>` : ''}
             ${crude ? `<div class="st-line"><span>중점 통계기업 조강 <span class="st-note">${ym(crude.month)}</span></span><span>전년 같은 달 대비 ${pct(crude.yoy_pct)}</span></div>` : ''}
-            <p class="st-note">CSPI = 중국 국내 철강재 가격지수(1994년 4월=100), 최근 ${pts.length}개월. 중국 내수 가격 흐름이라 수출 오퍼와는 다릅니다. 조강은 협회 차트의 단위가 응답에 없어 증감률만 표시합니다. <a href="${esc(doc.source?.url || '')}" target="_blank" rel="noopener noreferrer">협회 홈페이지</a></p></div>`;
+            <p class="st-note">CSPI = 중국 국내 철강재 가격지수(1994년 4월=100), 최근 ${pts.length}개월. 중국 내수 가격 흐름이라 수출 오퍼와는 다릅니다. 조강은 협회 차트의 단위가 응답에 없어 증감률만 표시합니다. <a href="${esc(doc.source?.url || '')}" target="_blank" rel="noopener noreferrer">협회 홈페이지</a></p>${fresh}</div>`;
     }
 
     async function outputCard() {
@@ -376,6 +398,7 @@
         const rel = doc?.releases?.[0];
         if (!rel) return '<div class="st-card"><p class="st-head">국가별 조강 생산</p><p class="st-note">세계철강협회 월간 생산 자료를 아직 받지 못했습니다 (수집기 주 1회 갱신).</p></div>';
         const series = outputSeries(doc);
+        const fresh = await freshness(['worldsteel']);
         const [y, m] = rel.month.split('-');
         const pct = (v) => (v == null ? '—' : `<span style="color:${v >= 0 ? '#86efac' : '#fca5a5'}">${v > 0 ? '+' : ''}${num(v, 1)}%</span>`);
         const rows = rel.countries.map((c, i) => `<tr><td>${i + 1}</td><td style="text-align:left">${esc(ko(c.name))}${c.estimated ? '<span class="st-note">*</span>' : ''}</td>
@@ -385,7 +408,7 @@
             ${rel.world ? `<div class="st-line"><span>세계 (${rel.world.countries}개국)</span><span><b>${num(rel.world.mt, 1)} Mt</b> ${pct(rel.world.yoy_pct)} <span class="st-note">1~${Number(m)}월 ${num(rel.world.ytd_mt, 1)} Mt ${pct(rel.world.ytd_yoy_pct)}</span></span></div>` : ''}
             <div class="st-tablewrap"><table class="st-dense"><thead><tr><th>#</th><th class="st-wrap">국가</th><th>${Number(m)}월</th><th>전년비</th><th>누적</th><th>누적비</th><th>추이</th></tr></thead><tbody>${rows}</tbody></table></div>
             ${regions ? `<p class="st-note">지역별 (Mt): ${regions}</p>` : ''}
-            <p class="st-note">단위 Mt(백만 t) · 누적 = 1~${Number(m)}월 · * 세계철강협회 추정 · 세계철강협회 월간 발표의 상위 10개국 표 그대로 · 순위는 연초 누적 기준 · 추이는 최근 ${doc.releases.length}개월 중 상위 10위에 든 달만 · <a href="${esc(rel.url)}" target="_blank" rel="noopener noreferrer">발표 원문</a></p></div>`;
+            <p class="st-note">단위 Mt(백만 t) · 누적 = 1~${Number(m)}월 · * 세계철강협회 추정 · 세계철강협회 월간 발표의 상위 10개국 표 그대로 · 순위는 연초 누적 기준 · 추이는 최근 ${doc.releases.length}개월 중 상위 10위에 든 달만 · <a href="${esc(rel.url)}" target="_blank" rel="noopener noreferrer">발표 원문</a></p>${fresh}</div>`;
     }
 
     async function remedyCard(key) {

@@ -18,6 +18,7 @@ on:
       - scripts/steel_remedies/**
       - scripts/steel_output/**
       - scripts/steel_cn/**
+      - scripts/steel_health/**
       - .github/workflows/steel_data.yml
 
 concurrency:
@@ -26,6 +27,7 @@ concurrency:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   steel-data:
@@ -43,6 +45,7 @@ jobs:
         run: |
           python -m unittest scripts/steel_output/test_build.py -v
           python -m unittest scripts/steel_cn/test_build.py -v
+          python -m unittest scripts/steel_health/test_check.py -v
           node --test tests/steel/*.test.mjs
       # Korea Trade Commission: menus are JS form posts, so a real browser
       # (the runner's preinstalled Chrome) clicks through and reads the tables.
@@ -64,11 +67,18 @@ jobs:
         id: cn
         continue-on-error: true
         run: python scripts/steel_cn/build.py
+      # Per-source last success; a source quiet for 14 days opens an issue below.
+      - name: Source health
+        if: always()
+        run: >
+          python scripts/steel_health/check.py
+          --outcomes "remedies=${{ steps.remedies.outcome }},output=${{ steps.output.outcome }},cn=${{ steps.cn.outcome }},ktc=${{ steps.ktc.outcome }}"
+          --issue-file "$RUNNER_TEMP/steel_issue.md"
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in steel_trade_measures_v1.json steel_output_v1.json steel_cn_v1.json; do
+          for f in steel_trade_measures_v1.json steel_output_v1.json steel_cn_v1.json steel_health_v1.json; do
             if [ -f "New for anti/public/data/$f" ]; then git add "New for anti/public/data/$f"; fi
           done
           git commit -m "chore: refresh steel desk data" || exit 0
@@ -80,3 +90,16 @@ jobs:
       - name: Fail if both collectors failed
         if: steps.remedies.outcome == 'failure' && steps.output.outcome == 'failure' && steps.cn.outcome == 'failure'
         run: exit 1
+      - name: Alert issue (open / update / close)
+        if: always() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="[steel-data] 철강 데스크 수집 중단 소스"
+          num=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+          if [ -s "$RUNNER_TEMP/steel_issue.md" ]; then
+            if [ -n "$num" ]; then gh issue comment "$num" --body-file "$RUNNER_TEMP/steel_issue.md";
+            else gh issue create --title "$title" --body-file "$RUNNER_TEMP/steel_issue.md"; fi
+          elif [ -n "$num" ]; then
+            gh issue close "$num" --comment "모든 철강 데스크 소스가 다시 수집됐습니다 (자동 종료)."
+          fi

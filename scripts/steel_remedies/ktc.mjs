@@ -13,7 +13,7 @@ import { pathToFileURL } from 'node:url';
 const HOME = 'https://www.ktc.go.kr/main.do';
 const MENUS = [['무역구제조사진행', 'ongoing'], ['무역구제조사종결', 'closed']];
 
-const STEEL = /강관|강판|형강|봉강|선재|철근|스테인리스|스테인레스|강재|철강|석도|아연도금|냉연|열연|후판|빌릿|슬래브|강선|와이어로프|스크랩|철\s?스크랩|STS/;
+const STEEL = /강관|강판|형강|봉강|선재|철근|스테인리스|스테인레스|강재|철강|석도|아연도금|냉연|열연|냉간압연|열간압연|표면처리|후판|빌릿|슬래브|강선|와이어로프|스크랩|철\s?스크랩|STS/;
 const NOT_STEEL = /동관|알루미늄|구리|폴리|수지|필름|섬유/;
 
 // Korean country names in 조사건명 -> the dashboard's names (data.js M49_MAP).
@@ -77,6 +77,59 @@ export function ktcCases(rows, menu = 'ongoing', listUrl = HOME) {
     return out;
 }
 
+// ---- decision timeline from the homepage lists ---------------------------
+// The homepage carries 보도자료 (KTC's 예비·최종판정 announcements) and
+// 입법예고 (재정경제부's duty rules) as plain title + date rows. The rates
+// themselves sit in attached HWP/PDF files, so the timeline is stages only.
+const DECISION = [
+    [/잠정덤핑방지관세/, 'provisional_duty', '잠정관세 부과 예고'],
+    [/덤핑방지관세\s*부과에\s*관한\s*규칙|부과에 관한 규칙/, 'duty_rule', '관세 부과 규칙 입법예고'],
+    [/덤핑방지관세가\s*부과된다|관세\s*부과\s*확정/, 'duty_imposed', '덤핑방지관세 부과'],
+    [/예비판정/, 'preliminary', '예비판정'],
+    [/최종판정/, 'final', '최종판정'],
+    [/판정/, 'determination', '판정'],
+    [/조사\s*개시/, 'initiation', '조사 개시'],
+];
+const norm = (t) => String(t).replace(/에이치\s*\(H\)/g, 'H').replace(/아연도금냉연|아연\s*및\s*아연합금\s*표면처리\s*냉간압연\s*제품/g, '아연도금냉연')
+    .replace(/[\s·「」『』()（）,]/g, '');
+
+/** Homepage rows [{text, date}] -> steel decision notices. */
+export function decisionNotices(rows) {
+    const out = [];
+    for (const r of rows || []) {
+        const text = String(r.text || '').replace(/\s+/g, ' ').trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date || '') || !STEEL.test(text)) continue;
+        const hit = DECISION.find(([re]) => re.test(text));
+        if (!hit) continue;
+        out.push({ date: r.date, stage: hit[1], stage_ko: hit[2], title: text, document_number: `ktc-home-${r.date}-${out.length}`, url: HOME });
+    }
+    return out;
+}
+
+/** Put each notice on the KR cases whose product it names; newest becomes latest. */
+export function attachNotices(cases, notices) {
+    for (const c of cases) {
+        const key = norm(c.product_en);
+        const mine = notices.filter((n) => key && norm(n.title).includes(key));
+        if (!mine.length) continue;
+        const all = [...c.notices, ...mine.filter((n) => !c.notices.some((x) => x.title === n.title))]
+            .sort((a, b) => b.date.localeCompare(a.date));
+        c.notices = all.slice(0, 6);
+        c.notice_count = all.length;
+        c.latest = all[0];
+    }
+    return cases;
+}
+
+async function homeRows(page) {
+    await page.goto(HOME, { waitUntil: 'domcontentloaded', timeout: 90000 });
+    await page.waitForTimeout(3000);
+    return page.evaluate(() => [...document.querySelectorAll('li')].map((li) => {
+        const m = li.innerText.match(/(\d{4}-\d{2}-\d{2})\s*$/);
+        return m ? { text: li.innerText.replace(m[1], '').trim(), date: m[1] } : null;
+    }).filter(Boolean));
+}
+
 const TABLE_JS = `[...document.querySelectorAll('table')].find((x) => /조사개시일/.test(x.textContent) && /조사품명/.test(x.textContent))`;
 
 async function readMenu(page, label) {
@@ -121,7 +174,14 @@ export async function collect() {
     const browser = await chromium.launch({ channel: 'chrome', headless: true });
     const page = await browser.newPage();
     const cases = [], log = [];
+    let notices = [];
     try {
+        try {
+            notices = decisionNotices(await homeRows(page));
+            log.push({ menu: 'home_notices', steel: notices.length });
+        } catch (e) {
+            log.push({ menu: 'home_notices', error: String(e.message || e).slice(0, 200) });
+        }
         for (const [label, menu] of MENUS) {
             try {
                 const { rows, url } = await readMenu(page, label);
@@ -135,7 +195,8 @@ export async function collect() {
     } finally {
         await browser.close();
     }
-    return { source: { name: '무역위원회 무역구제조사 진행·종결 (브라우저로 렌더링한 목록)', url: HOME }, log, cases };
+    attachNotices(cases, notices);
+    return { source: { name: '무역위원회 무역구제조사 진행·종결 (브라우저로 렌더링한 목록)', url: HOME }, log, cases, notices };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
