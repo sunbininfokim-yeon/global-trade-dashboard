@@ -215,8 +215,12 @@ test('detail keeps observation in two tabs; the simulator is its own screen', ()
   assert.match(source, /shipping_simulator: renderSimulator/);
 });
 
-test('simulator screen walks absorb -> service -> cascade and redraws into a fresh node', () => {
-  assert.match(source, /\['absorb', '① 선복 흡수·백로그'\],\s*\['service', '② 정기 서비스 \(TEU\)'\],\s*\['cascade', '③ 캐스케이딩·역내 아시아'\]/);
+test('simulator screen walks absorb -> service -> cascade -> fuel and redraws into a fresh node', () => {
+  assert.match(source, /\['absorb', '① 선복 흡수·백로그'\],\s*\['service', '② 정기 서비스 \(TEU\)'\],\s*\['cascade', '③ 캐스케이딩·역내 아시아'\],\s*\['fuel', '④ 연료·탄소 비용'\]/);
+  // Step ④ prices the engine's detour fuel; it never computes fuel itself.
+  assert.match(source, /pane\.innerHTML = '<div><\/div>';\s*renderFuelCostInto\(data, pane\.firstElementChild, chokepointId\)/);
+  assert.match(source, /option\.detour_fuel/);
+  assert.match(source, /scope: fuel\.eu_regulation_scope/);
   // A grid that resolves after the reader switched steps must not overwrite it.
   assert.match(source, /pane\.innerHTML = '<div><\/div>';\s*renderScenarioSimulatorInto\(data, pane\.firstElementChild, chokepointId\)/);
 });

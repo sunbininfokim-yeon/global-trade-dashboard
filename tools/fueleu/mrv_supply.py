@@ -210,6 +210,39 @@ def aggregate(rows, years=(2025, 2030, 2035)):
             "unestimated": dict(unest), "skipped": skipped, "years": list(years)}
 
 
+MIN_SEA_HOURS = 1000  # below ~6 weeks at sea a year, the per-day figure is mostly port time
+FUEL_PER_DAY_TYPES = ("Container ship",)
+
+
+def _quantile(sorted_vals, p):
+    pos = p * (len(sorted_vals) - 1)
+    low = int(pos)
+    high = min(low + 1, len(sorted_vals) - 1)
+    return sorted_vals[low] + (sorted_vals[high] - sorted_vals[low]) * (pos - low)
+
+
+def fuel_per_sea_day(rows, ship_types=FUEL_PER_DAY_TYPES):
+    """Fuel burnt per day at sea by ship type, as quantiles over ships.
+
+    MRV has one total fuel and hours at sea per ship-year but no size, so a
+    caller picks a quantile as a size-class proxy (the largest box ships burn
+    the most per day). Total fuel includes port time, so this reads slightly
+    above pure sea burn.
+    """
+    out = {}
+    for ship_type in ship_types:
+        vals = sorted(
+            r["fuel"] / (r["hours"] / 24)
+            for r in rows
+            if r.get("ship_type") == ship_type and r.get("fuel") and (r.get("hours") or 0) >= MIN_SEA_HOURS
+        )
+        if not vals:
+            continue
+        out[ship_type] = {"ships": len(vals), "unit": "t_fuel_per_sea_day", "min_sea_hours": MIN_SEA_HOURS,
+                          **{f"p{int(p * 100)}": round(_quantile(vals, p), 3) for p in (0.25, 0.5, 0.75, 0.9)}}
+    return out
+
+
 def read_workbook(raw, year):
     from openpyxl import load_workbook
     book = load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
@@ -270,7 +303,8 @@ def main():
             baseline = {t: sum(1 for r in rows if r.get("ship_type") == t) for t in COUNT_MATCHED_TYPES}
         rows, dropped = size_filter(rows, year, baseline)
         agg = aggregate(rows)
-        agg["size_filter"] = {"dropped": dropped, "baseline_counts": baseline if year >= MRV_SIZE_CHANGE_YEAR else {},
+        agg["fuel_per_sea_day"] = fuel_per_sea_day(rows)
+        agg["size_filter"] ={"dropped": dropped, "baseline_counts": baseline if year >= MRV_SIZE_CHANGE_YEAR else {},
                               "method": "offshore_out_of_scope_and_general_cargo_count_matched_to_2024"}
         result = {"schema": "fueleu_mrv_supply_estimate_v1", "reporting_year": year, "source_url": url,
                   "source_version": version, "sha256": hashlib.sha256(raw).hexdigest(),

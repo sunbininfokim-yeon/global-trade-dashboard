@@ -49,7 +49,9 @@ def supply():
             "total": slim(d["total"]), "total_with_bio_assumption": slim(d["total_with_bio_assumption"]),
             "size_filter": d.get("size_filter"), "by_propulsion": {k: slim(v) for k, v in d["by_propulsion"].items()},
             "by_ship_type": {k: slim(v) for k, v in list(d["by_ship_type"].items())[:16]},
-            "unestimated": d["unestimated"], "skipped": d["skipped"]}
+            "unestimated": d["unestimated"], "skipped": d["skipped"],
+            # Read by the shipping engine to price a detour's extra sea days.
+            "fuel_per_sea_day": d.get("fuel_per_sea_day")}
     return out
 
 

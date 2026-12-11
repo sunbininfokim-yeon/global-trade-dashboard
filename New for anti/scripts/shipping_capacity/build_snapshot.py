@@ -17,6 +17,7 @@ from shipping_capacity.behavior_sensitivity import behavior_paths_for_scenario
 from shipping_capacity.comtrade_routes import apply_route_flows
 from shipping_capacity.container import WorldBankContainerClient
 from shipping_capacity.container_cascade import build_container_cascade, container_teu_conversion
+from shipping_capacity.container_fuel import detour_fuel, load_container_fuel_profile
 from shipping_capacity.lng_fleet import load_lng_fleet_context
 from shipping_capacity.market_signals import load_market_signal_registry
 from shipping_capacity.environment import (
@@ -675,6 +676,7 @@ def build_ui_delivery_contract() -> dict[str, Any]:
                     "routes[].operational_profile.chokepoint_alternatives[].distance_evidence",
                     "routes[].operational_profile.detour_comparison.options[]",
                     "routes[].operational_profile.detour_comparison.options[].weekly_service_loop",
+                    "routes[].operational_profile.detour_comparison.options[].detour_fuel",
                     "arctic_route_reference",
                 ],
                 "primary_metrics": [
@@ -894,6 +896,9 @@ def build_snapshot(
     )
     fleet = load_json(config_dir / "fleet_baseline.json")
     cascade_config = load_json(config_dir / "container_cascade.json")
+    container_fuel_profile = load_container_fuel_profile(
+        Path(__file__).resolve().parents[2] / "public" / "data" / "fueleu_market_v1.json"
+    )
     chokepoints = load_json(config_dir / "chokepoints.json")
     routes = load_json(config_dir / "routes.json")
     reroute_receivers_path = config_dir / "reroute_receivers.json"
@@ -1187,6 +1192,8 @@ def build_snapshot(
         operational_profile["detour_comparison"] = service_detour_comparison(
             operational_profile, baseline, route["input_status"],
         )
+        for option in operational_profile["detour_comparison"]["options"]:
+            option["detour_fuel"] = detour_fuel(route, option, container_fuel_profile)
         route_outputs.append(
             {
                 "id": route["id"],
@@ -1437,6 +1444,7 @@ def build_snapshot(
             "routes": route_outputs,
             "container_teu_conversion": container_teu_conversion(fleet, cascade_config),
             "container_cascade": build_container_cascade(route_outputs, cascade_config),
+            "container_fuel_profile": container_fuel_profile,
             "scenarios": scenarios,
             "scenario_summary": scenario_summary,
             "ui_scenario_grid": ui_scenario_grid,

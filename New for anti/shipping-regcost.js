@@ -168,5 +168,5 @@
     });
   };
 
-  window.ShippingRegCost = { render, engine };
+  window.ShippingRegCost = { render, engine, loadMarket, DEFAULT_EUA_EUR };
 })();
