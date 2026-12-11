@@ -16,6 +16,8 @@ on:
       - 'tools/fueleu/**'
       - 'tests/fueleu/**'
       - 'New for anti/shipping-fueleu.js'
+      - 'New for anti/shipping-bunker.js'
+      - 'tests/shipping-bunker/**'
       - '.github/workflows/fueleu_market_refresh.yml'
 
 permissions:
@@ -39,6 +41,7 @@ jobs:
       - run: pip install --quiet pytest
       - run: python -m pytest -q tools/fueleu
       - run: node --test tests/fueleu/*.test.mjs
+      - run: node --test tests/shipping-bunker/*.test.mjs
 
   update:
     needs: validate

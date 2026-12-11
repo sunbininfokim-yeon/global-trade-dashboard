@@ -225,11 +225,11 @@ test('simulator screen walks absorb -> service -> cascade -> fuel and redraws in
   assert.match(source, /pane\.innerHTML = '<div><\/div>';\s*renderScenarioSimulatorInto\(data, pane\.firstElementChild, chokepointId\)/);
 });
 
-test('shipping views are grouped into four questions with sub-tabs', () => {
+test('shipping views are grouped into question tabs with sub-tabs', () => {
   const groups = source.match(/const VIEW_GROUPS = \[([\s\S]*?)\n  \];/)[1];
   assert.deepEqual(
     [...groups.matchAll(/label: '([^']+)'/g)].map(match => match[1]),
-    ['선대·항로', '초크포인트 모니터', '봉쇄 시뮬레이터', '탈탄소 규제 비용'],
+    ['선대·항로', '초크포인트 모니터', '봉쇄 시뮬레이터', '탈탄소 규제 비용', '벙커(선박유)'],
   );
   for (const target of ['shipping_fleet', 'shipping_routes', 'shipping_arctic', 'shipping_chokepoints', 'shipping_intra_asia',
     'shipping_simulator', 'shipping_regcost', 'shipping_carbon', 'shipping_fueleu', 'shipping_netzero']) {

@@ -211,7 +211,8 @@ def aggregate(rows, years=(2025, 2030, 2035)):
 
 
 MIN_SEA_HOURS = 1000  # below ~6 weeks at sea a year, the per-day figure is mostly port time
-FUEL_PER_DAY_TYPES = ("Container ship",)
+# 벙커 페이지(해운 › 벙커)가 선종별 하루 연료 소비 기본값으로 쓴다
+FUEL_PER_DAY_TYPES = ("Container ship", "Bulk carrier", "Oil tanker", "Chemical tanker", "LNG carrier")
 
 
 def _quantile(sorted_vals, p):

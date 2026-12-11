@@ -61,7 +61,8 @@ Cloudflare에는 새 저장소(Vectorize·R2)를 쓰지 않는다. 워커는 검
 
 - 컴퓨트 Micro: shared_buffers 224MB. 미국 정책 HNSW(684MB)가 캐시를 차지해 로비 의미 검색이
   캐시가 비면 3~4초, 차 있으면 0.1초. 필터 검색은 0.06초.
-- 대응: 미국 정책 벡터를 768 halfvec으로 축소(재계산 없음, 1.68GB→약 0.45GB) 또는 컴퓨트 상향(비용, 사용자 결정).
+- 대응: 미국 정책 벡터를 768 halfvec으로 축소 — **완료 (2026-12-11, PR #1361)**: 테이블 878→250MB, 벡터 인덱스 804→183MB.
+  9.4만 행 HNSW 하나는 Micro 에서 못 만들어 부분 인덱스 6개 + `policy_search_nearest()`. 콜드 2~6s, 웜 0.06~0.3s.
 - 참고: 대시보드의 "Storage Size 18GB/100GB"는 Postgres가 아니라 Storage 버킷이고 대부분 `idn-collector-state`(22GB, 1,486개).
 - `sample` 모드가 같은 표본을 3072/1536/768/256으로 잘라 상위 10개 겹침을 보고한다. 768 품질은 이 결과로 확정한다.
 
@@ -124,7 +125,12 @@ lobby_upsert_card_vectors(p_rows jsonb) returns integer           -- [{text_hash
 1. 이 PR 병합 → Actions › *Lobbying activity cards and vectors* › `measure` (Gemini·쓰기 없음)
 2. `sample` 로 768 품질 확인
 3. Codex 마이그레이션 적용 → `write`
-4. 이후 정기 실행·증분 커서(현재는 매 실행 전체 카드를 읽음)와 검색 API·화면
+4. 매일 18:47 UTC 정기 `write` (증분, 2026-12-12~): 가장 최근 LDA 카드의 `updated_at` 에서 6시간을
+   뺀 시각 이후 바뀐 `lobby_records` 만 읽고 그 활동만 카드로 만든다. FARA 는 수십 건이라 매번 전체.
+   수동 실행 `changed=full` 이면 전체 재작성, ISO 시각을 넣으면 그 시각부터.
+   인덱스: `lobby_records(source, updated_at, record_id)`, `lobby_cards(source, updated_at desc)`
+   (`20261212010000_lobbying_cards_incremental.sql`, 적용 완료).
+   한계: 수정 신고에서 사라진 활동의 옛 카드는 지우지 않는다 (카드 id = 활동 id).
 
 ## Codex 시작 프롬프트 (사용자가 Codex에 붙여 넣기)
 
@@ -135,7 +141,7 @@ LOBBYING-VECTORS 후속 Supabase 정리를 맡아 줘. 카드·벡터 스키마(
    - collect(text): 텍스트 대기열 조회 10초. 정렬(last_text_attempt asc nulls first, source_date desc nulls last)에 맞는 부분 인덱스 필요.
    - structure(fara/lda): lobby_claim_structure 가 lobby_records 순차 스캔(2.5초+). 재개 작업 우선 → 새 문서는 부분 인덱스로 고르는 두 단계로.
 3. 원문 대신 요약+링크 원칙: lobby_records.raw_payload·pages·body_text, lobby_record_versions 전체 사본 축소 계획을 제안(삭제는 사용자 확인 후).
-4. 미국 정책 policy_search_passages(1536 float32, 1.68GB)를 768 halfvec 으로 줄이는 안은 상위10 겹침 비교 결과와 함께 제안만 한다.
+4. (완료) 미국 정책 policy_search_passages 768 halfvec 축소는 Claude 가 적용했다 (PR #1361). 손대지 말 것.
 5. 운영 DB 적용·병합은 사용자 확인 후. 끝나면 ./tools/ops/handoff.sh codex "요약".
 Claude 담당(건드리지 말 것): scripts/lobbying/cards.mjs, embed_cards.mjs, .github/workflows/**, Worker, UI.
 ```

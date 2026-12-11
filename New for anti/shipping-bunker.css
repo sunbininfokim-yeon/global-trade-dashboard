@@ -1,0 +1,81 @@
+/* 해운 › 벙커(선박유). 색은 style.css 의 해운 패널(어두운 배경)에 맞춘다. */
+.bunker-flow {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    counter-reset: bunker-step;
+}
+.bunker-flow li {
+    counter-increment: bunker-step;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: rgba(15, 23, 42, 0.6);
+}
+.bunker-flow li::before {
+    content: counter(bunker-step);
+    display: inline-block;
+    min-width: 20px;
+    margin-right: 6px;
+    color: #7dd3fc;
+    font-weight: 700;
+}
+.bunker-flow li strong { color: #f1f5f9; font-size: 13px; }
+.bunker-flow li span { display: block; color: #94a3b8; font-size: 11px; margin-top: 2px; }
+.bunker-flow li p { margin: 6px 0 0; color: #cbd5e1; font-size: 12px; line-height: 1.45; }
+.bunker-flow li.ok { border-color: rgba(52, 211, 153, 0.45); }
+.bunker-flow li.warn { border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.07); }
+
+.bunker-warn { margin: 0; padding-left: 18px; color: #fcd34d; font-size: 13px; line-height: 1.5; }
+.bunker-warn li + li { margin-top: 8px; }
+.bunker-warn strong { color: #fde68a; }
+.bunker-warn small { color: #cbd5e1; }
+
+.bunker-bars { display: flex; flex-direction: column; gap: 8px; }
+.bunker-bar-row {
+    display: grid;
+    grid-template-columns: 110px 1fr 70px;
+    grid-template-rows: auto auto;
+    column-gap: 10px;
+    align-items: center;
+    font-size: 12px;
+    color: #cbd5e1;
+}
+.bunker-bar-row > small { grid-column: 2 / 4; color: #94a3b8; font-size: 11px; }
+.bunker-bar-row > strong { text-align: right; color: #f1f5f9; }
+.bunker-bar { height: 10px; background: rgba(148, 163, 184, 0.12); border-radius: 5px; overflow: hidden; }
+.bunker-bar i { display: block; height: 100%; background: #38bdf8; border-radius: 5px; }
+@media (max-width: 560px) {
+    .bunker-bar-row { grid-template-columns: 80px 1fr 60px; }
+}
+
+.bunker-link { color: #7dd3fc; }
+.bunker-link:hover { color: #bae6fd; }
+#shipping-bunker-standalone .shipping-table small { color: #94a3b8; font-size: 11px; font-weight: 400; }
+
+.bunker-headline {
+    margin: 4px 0 14px;
+    padding: 12px 14px;
+    border-left: 3px solid #38bdf8;
+    background: rgba(56, 189, 248, 0.07);
+    border-radius: 0 8px 8px 0;
+    color: #e2e8f0;
+    font-size: 15px;
+    line-height: 1.6;
+}
+.bunker-headline b { color: #fff; }
+.bunker-main-inputs { margin-bottom: 10px; }
+.bunker-main-inputs output { color: #e2e8f0; font-weight: 600; font-size: 12px; }
+.bunker-main-inputs input[type=range] { padding: 0; accent-color: #38bdf8; background: transparent; border: 0; }
+.bunker-adv { margin: 0 0 14px; }
+.bunker-adv > summary { cursor: pointer; color: #7dd3fc; font-size: 12px; margin-bottom: 10px; }
+.bunker-mode { margin-bottom: 12px; }
+.bunker-subhead { margin: 18px 0 8px; font-size: 14px; color: #e2e8f0; }
+.bunker-asia-map { width: 100%; max-width: 680px; display: block; margin: 0 auto; background: rgba(15, 23, 42, 0.5); border-radius: 10px; }
+.bunker-trade-form { margin-top: 16px; }
+.bunker-trade-form > summary { cursor: pointer; color: #7dd3fc; font-size: 13px; margin-bottom: 10px; }
+.bunker-trade-form fieldset { border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 10px; padding: 10px 12px 2px; margin: 0 0 10px; }
+.bunker-trade-form legend { color: #94a3b8; font-size: 11px; padding: 0 4px; }
