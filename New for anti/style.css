@@ -8019,3 +8019,9 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .mix-pair-chart { height: 200px; margin: 10px 0; }
 .shipping-table tr.is-selected td { background: rgba(56, 189, 248, 0.07); }
 @media (max-width: 900px) { .mix-map-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ms-chip-wrap: 시장 미시구조 toggle rows wrap instead of squeezing each button
+   until its label stacks one letter per line (phone width, 2026-12-11). */
+[data-ms-root] .co-struct-toggle { flex-wrap: wrap; }
+[data-ms-root] .co-struct-toggle .mm-view-btn { white-space: nowrap; flex: 0 0 auto; }
+[data-ms-root] .mm-legend-note { flex-wrap: wrap; white-space: nowrap; row-gap: 4px; }
