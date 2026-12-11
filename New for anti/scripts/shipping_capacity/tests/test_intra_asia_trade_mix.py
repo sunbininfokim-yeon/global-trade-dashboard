@@ -9,7 +9,9 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-from shipping_capacity.intra_asia_trade_mix import china_split, collect, corridor_exposure, pair_legs, tidy
+import urllib.error
+
+from shipping_capacity.intra_asia_trade_mix import china_split, collect, corridor_exposure, fetch_with_retry, pair_legs, tidy
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / "config" / "intra_asia_trade_mix.json").read_text())
@@ -173,6 +175,31 @@ class CollectTests(unittest.TestCase):
 
 def hub(hub_id, calls, import_t=1.0):
     return {"id": hub_id, "metrics": {"container_port_calls": {"trailing_365d_mean": calls}, "container_import_t": {"trailing_365d_mean": import_t}}}
+
+
+class RetryTests(unittest.TestCase):
+    def _client(self, errors):
+        class Flaky:
+            calls = 0
+            def fetch(self, **kwargs):
+                Flaky.calls += 1
+                if errors:
+                    raise errors.pop(0)
+                return ["ok"]
+        return Flaky()
+
+    def test_rate_limit_is_retried(self):
+        waits = []
+        client = self._client([urllib.error.HTTPError("u", 429, "Too Many", {}, None), TimeoutError()])
+        self.assertEqual(fetch_with_retry(client, waits.append, reporter="410"), ["ok"])
+        self.assertEqual(waits, [10, 30])
+
+    def test_bad_request_fails_at_once(self):
+        waits = []
+        client = self._client([urllib.error.HTTPError("u", 400, "Bad", {}, None)])
+        with self.assertRaises(urllib.error.HTTPError):
+            fetch_with_retry(client, waits.append, reporter="410")
+        self.assertEqual(waits, [])
 
 
 class ChinaSplitTests(unittest.TestCase):

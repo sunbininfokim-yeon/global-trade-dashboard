@@ -19,6 +19,7 @@ import json
 import os
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
@@ -38,6 +39,26 @@ SCHEMA_VERSION = "intra_asia_trade_mix_v1"
 API_URL = "https://comtradeapi.un.org/data/v1/get/C/M/HS"
 TOP_CHAPTERS = 8
 CALL_SPACING_SECONDS = 1.5
+RETRY_WAITS_SECONDS = (10, 30)  # transient errors: rate limit, 5xx, timeouts
+
+
+def _transient(exc: Exception) -> bool:
+    if isinstance(exc, urllib.error.HTTPError):
+        return exc.code == 429 or exc.code >= 500
+    return isinstance(exc, (urllib.error.URLError, TimeoutError, ConnectionError))
+
+
+def fetch_with_retry(client: Any, sleep: Callable[[float], None], **kwargs: Any) -> list[dict[str, Any]]:
+    """One Comtrade call, retried on transient errors only (a bad request fails at once)."""
+
+    for wait in (*RETRY_WAITS_SECONDS, None):
+        try:
+            return client.fetch(**kwargs)
+        except Exception as exc:
+            if wait is None or not _transient(exc):
+                raise
+            sleep(wait)
+    raise AssertionError("unreachable")
 
 
 def month_list(end: date, count: int) -> list[str]:
@@ -54,7 +75,7 @@ def month_list(end: date, count: int) -> list[str]:
 
 
 class ComtradeClient:
-    def __init__(self, api_key: str, timeout_seconds: int = 120) -> None:
+    def __init__(self, api_key: str, timeout_seconds: int = 90) -> None:
         self.api_key = api_key
         self.timeout_seconds = timeout_seconds
 
@@ -351,7 +372,7 @@ def collect(
                     if not first:
                         sleep(CALL_SPACING_SECONDS)
                     first = False
-                    rows = client.fetch(reporter=reporter["m49"], partners=partners, flow=flow, periods=chunk)
+                    rows = fetch_with_retry(client, sleep, reporter=reporter["m49"], partners=partners, flow=flow, periods=chunk)
                     for (partner, period), chapters in tidy(rows, reporter=reporter["m49"], flow=flow).items():
                         if partner not in by_m49:
                             continue
