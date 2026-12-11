@@ -191,30 +191,33 @@ def pair_mix(
 
 
 def china_split(config: dict[str, Any], monitor: dict[str, Any] | None) -> dict[str, Any]:
-    """North (CHN_N) share of China's container trade, by direction.
+    """North (CHN_N) share of China's container trade.
 
-    From the PortWatch hub tonnes the port monitor already publishes (a year's
-    average of estimated container exports / imports at Shanghai, Ningbo,
-    Qingdao vs Shenzhen, Guangzhou); the configured default only where those
-    hubs are missing.
+    From the hubs' year-average container port calls in the port monitor
+    (Shanghai, Ningbo, Qingdao vs Shenzhen, Guangzhou). Port calls, not
+    PortWatch's draught-based tonnes: on real data the tonnes put Shenzhen's
+    imports at 1/25 of its exports and the import split at 96% north, while
+    calls give about 72% north, close to published TEU throughput (about 2/3).
+    The same share serves both directions; the configured default applies only
+    where hubs are missing.
     """
 
     spec = config.get("china_split", {})
     hubs = {h.get("id"): h for h in (monitor or {}).get("hub_ports", []) if isinstance(h, dict)}
-    out: dict[str, Any] = {"node_hubs": spec.get("node_hubs", {}), "north_share": {}, "basis": {}}
-    for direction, metric in (("exports", "container_export_t"), ("imports", "container_import_t")):
-        totals = {}
-        for node, ids in spec.get("node_hubs", {}).items():
-            values = [((hubs.get(i) or {}).get("metrics") or {}).get(metric, {}) or {} for i in ids]
-            totals[node] = sum(v.get("trailing_365d_mean") or 0.0 for v in values)
-        north, south = totals.get("CHN_N", 0.0), totals.get("CHN_S", 0.0)
-        if north > 0 and south > 0:
-            out["north_share"][direction] = round(north / (north + south), 4)
-            out["basis"][direction] = "portwatch_hub_tonnes_365d"
-        else:
-            out["north_share"][direction] = spec.get("default_north_share", 0.65)
-            out["basis"][direction] = "config_default"
-    return out
+    totals = {}
+    for node, ids in spec.get("node_hubs", {}).items():
+        metrics = [((hubs.get(i) or {}).get("metrics") or {}).get("container_port_calls") or {} for i in ids]
+        totals[node] = sum(m.get("trailing_365d_mean") or 0.0 for m in metrics)
+    north, south = totals.get("CHN_N", 0.0), totals.get("CHN_S", 0.0)
+    if north > 0 and south > 0:
+        share, basis = round(north / (north + south), 4), "portwatch_hub_port_calls_365d"
+    else:
+        share, basis = spec.get("default_north_share", 0.65), "config_default"
+    return {
+        "node_hubs": spec.get("node_hubs", {}),
+        "north_share": {"exports": share, "imports": share},
+        "basis": {"exports": basis, "imports": basis},
+    }
 
 
 def trade_totals(pairs: list[dict[str, Any]]) -> dict[str, Any]:

@@ -2784,7 +2784,7 @@
     const share = split?.north_share;
     if (!share) return '—';
     const basis = Object.values(split.basis || {}).includes('config_default') ? ', 일부 가정값' : '';
-    return `수출 화북 ${formatPct(share.exports * 100, 0)} · 수입 화북 ${formatPct(share.imports * 100, 0)}${basis}`;
+    return `화북·화동 ${formatPct(share.exports * 100, 0)} : 화남 ${formatPct((1 - share.exports) * 100, 0)}${basis}`;
   };
 
   const renderCorridorPanel = (mix, monitor, name, data) => {
@@ -2815,7 +2815,7 @@
           <td style="text-align:right">${observed ? `<span class="${ratioTone(ratio)}" style="font-weight:600">${ratioPct(ratio)}</span><br><small style="color:#64748b">${escapeHtml(observed.latest_date || '')} PortWatch</small>` : '<small style="color:#64748b">관측 지점 없음</small>'}</td>
         </tr>`;
       }).join('')
-    )}<p class="shipping-note">국가마다 대표 항만 하나(부산·상하이·도쿄·가오슝 등)에서 바닷길을 계산해, 그 길이 지나는 회랑에 국가 쌍의 컨테이너 화물을 더했습니다. 한 흐름이 여러 회랑을 지나므로 비중 합은 100%를 넘습니다. 신고가 12개월에 못 미치는 쌍은 연환산해 더했습니다. 중국은 화북·화동(상하이)과 화남(선전) 두 항만으로 나눠, PortWatch 허브 항만의 1년 평균 수출·수입 톤 비율(${escapeHtml(chinaSplitText(mix.china_split))})로 물량을 배분했고, 홍콩↔화남은 육로·하천이라 뺐습니다. TEU는 신고 무게 ÷ 적재 컨테이너 1TEU당 ${formatNumber(mix.tonnes_per_teu)}t(캐스케이딩 모델과 같은 가정)으로 환산한 연간 적재 물량입니다. 오른쪽은 같은 해협의 실제 통항 관측입니다 — 회랑이 막히거나 줄면 왼쪽 화물이 우회·지연 대상입니다.</p>`,
+    )}<p class="shipping-note">국가마다 대표 항만 하나(부산·상하이·도쿄·가오슝 등)에서 바닷길을 계산해, 그 길이 지나는 회랑에 국가 쌍의 컨테이너 화물을 더했습니다. 한 흐름이 여러 회랑을 지나므로 비중 합은 100%를 넘습니다. 신고가 12개월에 못 미치는 쌍은 연환산해 더했습니다. 중국은 화북·화동(상하이)과 화남(선전) 두 항만으로 나눠, PortWatch 허브 항만(상하이·닝보·칭다오 : 선전·광저우)의 1년 평균 컨테이너 기항 비율(${escapeHtml(chinaSplitText(mix.china_split))})로 물량을 배분했고, 홍콩↔화남은 육로·하천이라 뺐습니다. TEU는 신고 무게 ÷ 적재 컨테이너 1TEU당 ${formatNumber(mix.tonnes_per_teu)}t(캐스케이딩 모델과 같은 가정)으로 환산한 연간 적재 물량입니다. 오른쪽은 같은 해협의 실제 통항 관측입니다 — 회랑이 막히거나 줄면 왼쪽 화물이 우회·지연 대상입니다.</p>`,
       badge('관측 + 계산', 'estimated', 'Comtrade 국가 쌍 × searoute 바닷길'));
   };
 

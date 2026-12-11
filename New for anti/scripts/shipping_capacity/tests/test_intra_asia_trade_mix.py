@@ -171,17 +171,18 @@ class CollectTests(unittest.TestCase):
         self.assertEqual(len(client.calls), 2 * 2 * 2)  # 2 reporters x 2 flows x 2 chunks
 
 
-def hub(hub_id, exports, imports):
-    return {"id": hub_id, "metrics": {"container_export_t": {"trailing_365d_mean": exports}, "container_import_t": {"trailing_365d_mean": imports}}}
+def hub(hub_id, calls, import_t=1.0):
+    return {"id": hub_id, "metrics": {"container_port_calls": {"trailing_365d_mean": calls}, "container_import_t": {"trailing_365d_mean": import_t}}}
 
 
 class ChinaSplitTests(unittest.TestCase):
-    MONITOR = {"hub_ports": [hub("shanghai", 60, 50), hub("ningbo", 20, 10), hub("shenzhen", 20, 40)]}
+    # Shenzhen's tonnes are skewed (tiny imports); calls are what the split reads.
+    MONITOR = {"hub_ports": [hub("shanghai", 50, 700), hub("ningbo", 30, 600), hub("shenzhen", 20, 30)]}
 
-    def test_share_comes_from_hub_tonnes_by_direction(self):
+    def test_share_comes_from_hub_port_calls(self):
         split = china_split(CONFIG, self.MONITOR)
-        self.assertEqual(split["north_share"], {"exports": 0.8, "imports": 0.6})
-        self.assertEqual(split["basis"]["exports"], "portwatch_hub_tonnes_365d")
+        self.assertEqual(split["north_share"], {"exports": 0.8, "imports": 0.8})
+        self.assertEqual(split["basis"]["exports"], "portwatch_hub_port_calls_365d")
 
     def test_missing_hubs_fall_back_to_the_configured_default(self):
         split = china_split(CONFIG, None)
@@ -192,7 +193,7 @@ class ChinaSplitTests(unittest.TestCase):
         split = china_split(CONFIG, self.MONITOR)
         overrides = CONFIG["china_split"]["partner_overrides"]
         self.assertEqual(pair_legs("CHN", "VNM", split, overrides), [{"a": "CHN_N", "b": "VNM", "share": 0.8}, {"a": "CHN_S", "b": "VNM", "share": 0.2}])
-        self.assertEqual(pair_legs("KOR", "CHN", split, overrides), [{"a": "KOR", "b": "CHN_N", "share": 0.6}, {"a": "KOR", "b": "CHN_S", "share": 0.4}])
+        self.assertEqual(pair_legs("KOR", "CHN", split, overrides), [{"a": "KOR", "b": "CHN_N", "share": 0.8}, {"a": "KOR", "b": "CHN_S", "share": 0.2}])
         self.assertEqual(pair_legs("HKG", "CHN", split, overrides), [{"a": "HKG", "b": "CHN_S", "share": 1.0}])
 
     def test_corridor_counts_only_legs_that_cross_it(self):

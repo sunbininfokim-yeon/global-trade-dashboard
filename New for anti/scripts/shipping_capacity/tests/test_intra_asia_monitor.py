@@ -57,7 +57,8 @@ class FakeStraits:
 
 
 class FakeHubs:
-    PORTS = {("KOR", "Busan"): [("port1188", "Busan")], ("CHN", "Shanghai"): [("port1", "Shanghai"), ("port2", "Shanghai Waigaoqiao")]}
+    PORTS = {("KOR", "Busan"): [("port1188", "Busan")], ("CHN", "Shanghai"): [("port1", "Shanghai"), ("port2", "Shanghai Waigaoqiao")],
+             ("CHN", "Nansha"): [("port7", "Guangzhou Nansha LNG Terminal")], ("CHN", "Guangzhou"): [("port8", "Guangzhou (Huangpu)")]}
 
     def resolve_port(self, iso3, needle, allow_many=False):
         matches = self.PORTS.get((iso3, needle), [])
@@ -144,6 +145,12 @@ class CollectTests(unittest.TestCase):
         self.assertEqual(calls["latest_date"], (END - timedelta(days=1)).isoformat())
         self.assertAlmostEqual(calls["year_ago_7d_mean"], 200.0)
         Draft202012Validator(SCHEMA, format_checker=FormatChecker()).validate(out)
+
+    def test_combined_hub_skips_excluded_terminals(self):
+        config = {**CONFIG, "hub_ports": [{"id": "guangzhou", "name_ko": "광저우", "iso3": "CHN", "portname_contains": ["Guangzhou", "Nansha"],
+                                           "combine": True, "portname_excludes": ["LNG"]}]}
+        out = collect(config, None, port_client=FakePorts(), strait_client=FakeStraits(), hub_client=FakeHubs(), now=NOW, sleep=lambda s: None)
+        self.assertEqual(out["hub_ports"][0]["portname"], "Guangzhou (Huangpu)")
 
     def test_ambiguous_strait_name_is_an_error(self):
         out = run(straits=FakeStraits(names={"Taiwan": [("chokepoint11", "Taiwan Strait"), ("chokepoint99", "Taiwan Bank")]}))
