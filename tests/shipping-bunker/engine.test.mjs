@@ -92,3 +92,20 @@ test('스왑이 월평균 연동 공급가 변동을 상쇄해 계약 시점 마
   assert.equal(hedged.total, qty * (sell - buyAtRef));  // 12,000 고정
   assert.equal(b.swapSettlement('sell', 575, 600, 1000), -25000);
 });
+
+test('역내 아시아 근사 항해거리: 대권거리 × 1.1, 공개 항해거리와 대략 맞는다', () => {
+  close(b.seaDistanceNm('busan', 'shanghai'), b.greatCircleNm(b.HUB_COORDS.busan, b.HUB_COORDS.shanghai) * 1.1, 'factor');
+  const near = (a, c, lo, hi) => { const d = b.seaDistanceNm(a, c); assert.ok(d >= lo && d <= hi, `${a}-${c} ${d}`); };
+  near('busan', 'shanghai', 430, 560);          // 공개 항해거리 약 470 nm
+  near('shanghai', 'singapore', 2000, 2450);    // 약 2,200 nm
+  near('hong_kong', 'singapore', 1300, 1650);   // 약 1,450 nm
+  close(b.seaDistanceNm('busan', 'shanghai'), b.seaDistanceNm('shanghai', 'busan'), 'symmetric');
+  assert.throws(() => b.seaDistanceNm('busan', 'atlantis'));
+});
+
+test('루프 거리는 마지막 항에서 첫 항으로 돌아오는 구간까지 더한다', () => {
+  const loop = ['busan', 'shanghai', 'hong_kong', 'singapore'];
+  const legs = b.seaDistanceNm('busan', 'shanghai') + b.seaDistanceNm('shanghai', 'hong_kong')
+    + b.seaDistanceNm('hong_kong', 'singapore') + b.seaDistanceNm('singapore', 'busan');
+  close(b.loopDistanceNm(loop), legs, 'loop');
+});

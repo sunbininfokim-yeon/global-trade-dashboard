@@ -125,7 +125,30 @@
     return { physical, hedge: hedgePnl, total: round2(physical + hedgePnl) };
   };
 
+  // 역내 아시아 허브 항만 좌표 (공개 지도 기준 대략 위치, 소수 둘째 자리)
+  const HUB_COORDS = {
+    busan: [35.10, 129.04], shanghai: [30.62, 122.07], ningbo: [29.93, 121.88], qingdao: [36.02, 120.25],
+    shenzhen: [22.50, 113.88], guangzhou: [22.70, 113.65], hong_kong: [22.33, 114.12], singapore: [1.26, 103.82],
+    port_klang: [3.00, 101.37], tanjung_pelepas: [1.36, 103.55], kaohsiung: [22.60, 120.28], tokyo: [35.60, 139.80],
+    cai_mep: [10.53, 107.03], laem_chabang: [13.08, 100.88]
+  };
+  // 대권거리는 육지를 돌아가는 실제 항로보다 짧다. 역내 아시아 항로의 우회 계수로 1.1 을 쓴다 (근사: 부산–상하이·상하이–싱가포르는 공개 항해거리와 5% 안, 부산–도쿄처럼 해협을 돌아가는 구간은 15% 가까이 짧게 나옴).
+  const SEA_ROUTE_FACTOR = 1.1;
+  const greatCircleNm = ([lat1, lon1], [lat2, lon2]) => {
+    const r = Math.PI / 180;
+    const dLat = (lat2 - lat1) * r, dLon = (lon2 - lon1) * r;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(dLon / 2) ** 2;
+    return 2 * 3440.065 * Math.asin(Math.sqrt(h));
+  };
+  const seaDistanceNm = (a, b) => {
+    if (!HUB_COORDS[a] || !HUB_COORDS[b]) throw new Error(`알 수 없는 항만: ${a}, ${b}`);
+    return greatCircleNm(HUB_COORDS[a], HUB_COORDS[b]) * SEA_ROUTE_FACTOR;
+  };
+  /** 기항 순서대로 도는 루프(마지막 항에서 첫 항으로 돌아옴)의 총거리. */
+  const loopDistanceNm = ports => ports.reduce((sum, p, i) => sum + seaDistanceNm(p, ports[(i + 1) % ports.length]), 0);
+
   const engine = {
+    HUB_COORDS, SEA_ROUTE_FACTOR, greatCircleNm, seaDistanceNm, loopDistanceNm,
     burnAtSpeed, voyageFuel, detourExtra, bunkerPortCost, noticeDeadline, claimDeadlines, termMismatches,
     overdueInterest, cancellationClaim, creditCheck, swapSettlement, dealPnl, addMonths
   };
@@ -141,6 +164,8 @@
   const EURUSD_DEFAULT = 1.1;
   const VLSFO_MJ_PER_T = 41_000; // MRV 에너지(MJ) → 연료 톤 환산 근사
 
+  // 유럽을 오가는 항로만 EU ETS·FuelEU 대상 (역외↔EU 50%)
+  const ROUTE_EU_SCOPE = id => (/europe|rotterdam|mediterranean/.test(id) ? 'extra_eu' : 'none');
   const ROUTE_SHIP_TYPE = id =>
     /container/.test(id) ? 'Container ship' : /lng/.test(id) ? 'LNG carrier' : /crude/.test(id) ? 'Oil tanker' : 'Bulk carrier';
   const SHIP_TYPE_KO = {
@@ -181,17 +206,24 @@
   const costForm = (routes, perDay) => {
     const routeOpts = routes.map(r => `<option value="${esc(r.id)}">${esc(r.label_ko)}</option>`).join('');
     return `
-    <form class="regcost-form" data-bunker-cost>
-      <label>항로<select name="route">${routeOpts}</select></label>
-      <label>선박 크기 (MRV 분위수)<select name="size">${SIZE_Q.map(([k, l]) => `<option value="${k}"${k === 'p75' ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
-      <label>운항 속도 (노트)<input name="speed" type="number" min="8" max="24" step="0.5"></label>
-      <label>해상 하루 소비량 (t/일)<input name="burn" type="number" min="1" step="1" placeholder="MRV 값 없음 — 직접 입력"></label>
-      <label>ECA 구간 비중 (%)<input name="eca" type="number" min="0" max="100" step="1" value="5"></label>
-      <label>VLSFO 가격 ($/t, 가정값)<input name="vlsfo" type="number" min="0" step="5" value="${PRICE_DEFAULTS.vlsfo}"></label>
-      <label>MGO 가격 ($/t, 가정값)<input name="mgo" type="number" min="0" step="5" value="${PRICE_DEFAULTS.mgo}"></label>
-      <label>EU 기항<select name="scope"><option value="none">EU 무관</option><option value="extra_eu" selected>역외↔EU (50%)</option><option value="intra_eu">EU 역내 (100%)</option></select></label>
-      <label>EUA 가격 (€/t, 가정값)<input name="eua" type="number" min="0" step="1" value="${window.ShippingRegCost?.DEFAULT_EUA_EUR ?? 80}"></label>
-      <label>EUR/USD (가정값)<input name="fx" type="number" min="0.5" step="0.01" value="${EURUSD_DEFAULT}"></label>
+    <form data-bunker-cost>
+      <div class="regcost-form bunker-main-inputs">
+        <label>항로<select name="route">${routeOpts}</select></label>
+        <label>배 크기<select name="size">${SIZE_Q.map(([k, l]) => `<option value="${k}"${k === 'p75' ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+        <label>속도 <output name="speedOut"></output><input name="speed" type="range" min="10" max="22" step="0.5"></label>
+      </div>
+      <details class="bunker-adv"><summary>가정값 바꾸기 — 연료 가격·하루 소비량·ECA·EU 규제</summary>
+        <div class="regcost-form">
+          <label>해상 하루 소비량 (t/일, 기준 속도)<input name="burn" type="number" min="1" step="1" placeholder="MRV 값 없음 — 직접 입력"></label>
+          <label>ECA 구간 비중 (%)<input name="eca" type="number" min="0" max="100" step="1" value="5"></label>
+          <label>VLSFO 가격 ($/t)<input name="vlsfo" type="number" min="0" step="5" value="${PRICE_DEFAULTS.vlsfo}"></label>
+          <label>MGO 가격 ($/t)<input name="mgo" type="number" min="0" step="5" value="${PRICE_DEFAULTS.mgo}"></label>
+          <label>EU 기항<select name="scope"><option value="none">EU 무관</option><option value="extra_eu" selected>역외↔EU (50%)</option><option value="intra_eu">EU 역내 (100%)</option></select></label>
+          <label>EUA 가격 (€/t)<input name="eua" type="number" min="0" step="1" value="${window.ShippingRegCost?.DEFAULT_EUA_EUR ?? 80}"></label>
+          <label>EUR/USD<input name="fx" type="number" min="0.5" step="0.01" value="${EURUSD_DEFAULT}"></label>
+        </div>
+        <p class="shipping-note">가격·EUA·환율은 모두 가정값입니다 (유료 시세는 싣지 않음).</p>
+      </details>
     </form>`;
   };
 
@@ -229,6 +261,8 @@
     }).join('');
 
     return `
+      <p class="bunker-headline">${esc(input.shipLabel)} 한 척이 <b>${esc(route.label_ko)}</b> 구간을 <b>${num(input.speed, 1)}노트</b>로 편도 운항하면
+        <b>${num(v.totalDays, 0)}일</b> 동안 연료 <b>${num(v.fuelT)}톤</b>을 씁니다. 연료비는 <b>${musd(v.costUsd)}</b>, 하루 <b>${usd(v.costPerDayUsd)}</b>꼴${regUsd > 0 ? `이고, EU 규제비용을 더하면 <b>${musd(total)}</b>` : ''}입니다.</p>
       <div class="shipping-kpi-grid">
         ${kpi('편도 항차 총비용', musd(total), '연료비 + EU 규제비용', true)}
         ${kpi('연료비', musd(v.costUsd), `VLSFO ${num(v.vlsfoT)} t · MGO ${num(v.mgoT)} t`)}
@@ -256,7 +290,7 @@
     const top = market?.prices?.latest_topbar;
     const poolPrice = Number.isFinite(top?.value_eur_per_tco2e) ? top.value_eur_per_tco2e : null;
     const routes = (cap.routes || []).map(r => ({
-      id: r.id, label_ko: r.name_ko || r.label_ko || r.id, distance: r.model_inputs?.distance_nm_one_way, refSpeed: r.model_inputs?.speed_knots,
+      id: r.id, label_ko: r.name_ko || r.label_ko || r.id, euScope: ROUTE_EU_SCOPE(r.id), distance: r.model_inputs?.distance_nm_one_way, refSpeed: r.model_inputs?.speed_knots,
       portDaysRoundTrip: r.model_inputs?.port_days_round_trip ?? 4, shipType: ROUTE_SHIP_TYPE(r.id),
       detours: ((r.operational_profile?.detour_comparison?.options) || [])
         .filter(o => o.additional_nm_one_way > 0)
@@ -265,9 +299,23 @@
     if (!routes.length) throw new Error('항로 데이터가 비어 있습니다');
 
     mount.innerHTML = `
-      ${panel('VOYAGE BUNKER COST', '항차 하나에 연료비가 얼마나 드나', `${costForm(routes, perDay)}<p class="shipping-note" data-bunker-basis></p><div data-bunker-result></div>`,
+      <nav class="shipping-subtabs bunker-mode" aria-label="항로 종류">
+        <button type="button" class="shipping-subtab active" data-bunker-mode="ocean" aria-current="page">원양 항로</button>
+        <button type="button" class="shipping-subtab" data-bunker-mode="asia" aria-current="false">역내 아시아</button>
+      </nav>
+      <div data-bunker-pane="asia" hidden></div>
+      <div data-bunker-pane="ocean">
+      ${panel('VOYAGE BUNKER COST', '배 한 척이 항차 하나에 연료를 얼마나 쓰나', `${costForm(routes, perDay)}<p class="shipping-note" data-bunker-basis></p><div data-bunker-result></div>`,
         badge('계산기', '연료 가격·EUA 는 가정값, 소비량은 EMSA MRV 공개 데이터'))}
-      <p class="shipping-note">해상 하루 소비량은 EMSA MRV ${esc(supply?.year ?? '')}년 보고서(EU 기항 선박의 연간 연료 ÷ 해상 시간)의 선종별 분위수입니다. MRV 에는 선박 크기가 없어 분위수를 크기 대용으로 씁니다. 그 값은 항로의 기준 속도에서의 소비로 보고, 속도를 바꾸면 세제곱 근사로 조정합니다.</p>`;
+      <p class="shipping-note">해상 하루 소비량은 EMSA MRV ${esc(supply?.year ?? '')}년 보고서(EU 기항 선박의 연간 연료 ÷ 해상 시간)의 선종별 분위수입니다. MRV 에는 선박 크기가 없어 분위수를 크기 대용으로 씁니다. 그 값은 항로의 기준 속도에서의 소비로 보고, 속도를 바꾸면 세제곱 근사로 조정합니다.</p>
+      </div>`;
+    let asiaDone = false;
+    mount.querySelectorAll('[data-bunker-mode]').forEach(btn => btn.addEventListener('click', () => {
+      const mode = btn.dataset.bunkerMode;
+      mount.querySelectorAll('[data-bunker-mode]').forEach(b => { const on = b === btn; b.classList.toggle('active', on); b.setAttribute('aria-current', on ? 'page' : 'false'); });
+      mount.querySelectorAll('[data-bunker-pane]').forEach(p => { p.hidden = p.dataset.bunkerPane !== mode; });
+      if (mode === 'asia' && !asiaDone) { asiaDone = true; renderIntraAsiaFuel(mount.querySelector('[data-bunker-pane="asia"]')); }
+    }));
     const form = mount.querySelector('[data-bunker-cost]');
     const basis = mount.querySelector('[data-bunker-basis]');
     const out = mount.querySelector('[data-bunker-result]');
@@ -280,7 +328,7 @@
     };
     const syncPreset = (force) => {
       const route = routes.find(r => r.id === form.route.value);
-      if (force || !form.speed.value) form.speed.value = route.refSpeed;
+      if (force) { form.speed.value = route.refSpeed; form.scope.value = route.euScope; }
       const preset = presetBurn(route);
       if (force || String(lastPreset) === form.burn.value || !form.burn.value) form.burn.value = preset ?? '';
       lastPreset = preset;
@@ -291,9 +339,15 @@
     const update = () => {
       const route = routes.find(r => r.id === form.route.value);
       const speed = Number(form.speed.value), burn = Number(form.burn.value);
-      if (!(burn > 0)) { out.innerHTML = '<p class="shipping-empty">해상 하루 소비량을 입력하세요.</p>'; return; }
+      form.speedOut.value = `${num(speed, 1)}노트 (기준 ${num(route.refSpeed, 1)})`;
+      if (!(burn > 0)) {
+        form.querySelector('.bunker-adv').open = true;
+        out.innerHTML = '<p class="shipping-empty">이 선종의 MRV 하루 소비량이 아직 없습니다. "가정값 바꾸기"에서 해상 하루 소비량을 입력하세요.</p>';
+        return;
+      }
       // 입력한 소비량은 항로 기준 속도에서의 값으로 보고 현재 속도로 조정
       const input = {
+        shipLabel: `${SIZE_Q.find(([k]) => k === form.size.value)[1].split(' ')[0]} ${SHIP_TYPE_KO[route.shipType]}`,
         speed, burnAtSpeed: burnAtSpeed(burn, route.refSpeed, speed), eca: Number(form.eca.value), vlsfo: Number(form.vlsfo.value),
         mgo: Number(form.mgo.value), scope: form.scope.value, eua: Number(form.eua.value), fx: Number(form.fx.value)
       };
@@ -307,6 +361,119 @@
     update();
   };
 
+  // ---------------------------------------------------------- 1b. 역내 아시아 연료
+
+  const INTRA_ASIA_URL = '/public/data/intra_asia_shipping_v1.json';
+  const HUB_KO = {
+    busan: '부산', shanghai: '상하이', ningbo: '닝보', qingdao: '칭다오', shenzhen: '선전', guangzhou: '광저우', hong_kong: '홍콩',
+    singapore: '싱가포르', port_klang: '포트클랑', tanjung_pelepas: '탄중펠레파스', kaohsiung: '가오슝', tokyo: '도쿄', cai_mep: '까이멥', laem_chabang: '램차방'
+  };
+  // 대표 구간 (편도). 컨테이너 역내 서비스가 흔히 잇는 허브 쌍.
+  const INTRA_LANES = [
+    ['busan', 'shanghai'], ['qingdao', 'busan'], ['busan', 'tokyo'], ['shanghai', 'hong_kong'], ['kaohsiung', 'hong_kong'],
+    ['hong_kong', 'singapore'], ['shenzhen', 'singapore'], ['shanghai', 'singapore'], ['busan', 'singapore'],
+    ['singapore', 'port_klang'], ['singapore', 'laem_chabang'], ['hong_kong', 'cai_mep']
+  ];
+  const DEFAULT_LOOP = ['busan', 'shanghai', 'hong_kong', 'singapore'];
+  // 지도에 이름을 붙일 허브 (가까운 항만끼리 이름이 겹치지 않게 대표만). 나머지는 표·직접 고르기에서 쓴다.
+  const MAP_HUBS = ['busan', 'shanghai', 'qingdao', 'tokyo', 'hong_kong', 'kaohsiung', 'singapore', 'port_klang', 'laem_chabang', 'cai_mep'];
+  const INTRA_REF_SPEED = 15; // 역내 피더선 기준 속도 (가정)
+
+  const asiaMap = (hubs, lanes, loop, calls) => {
+    const W = 760, H = 500, lon0 = 99, lon1 = 142, lat0 = 0, lat1 = 38;
+    const X = lon => 40 + (lon - lon0) / (lon1 - lon0) * (W - 80);
+    const Y = lat => 30 + (lat1 - lat) / (lat1 - lat0) * (H - 60);
+    const maxFuel = Math.max(...lanes.map(l => l.fuelT), 1);
+    const maxCalls = Math.max(...Object.values(calls).filter(Number.isFinite), 1);
+    const inLoop = (a, b) => loop.some((p, i) => { const q = loop[(i + 1) % loop.length]; return (p === a && q === b) || (p === b && q === a); });
+    const line = l => {
+      const [la, lo] = HUB_COORDS[l.a], [lb, lob] = HUB_COORDS[l.b];
+      const w = 1.5 + 7 * l.fuelT / maxFuel;
+      return `<line x1="${X(lo).toFixed(1)}" y1="${Y(la).toFixed(1)}" x2="${X(lob).toFixed(1)}" y2="${Y(lb).toFixed(1)}" stroke="${inLoop(l.a, l.b) ? '#fbbf24' : '#38bdf8'}" stroke-opacity="${inLoop(l.a, l.b) ? 0.9 : 0.45}" stroke-width="${w.toFixed(1)}" stroke-linecap="round"><title>${esc(`${HUB_KO[l.a]} ↔ ${HUB_KO[l.b]}: ${num(l.nm)} nm, 편도 연료 ${num(l.fuelT)} t`)}</title></line>`;
+    };
+    const dot = id => {
+      const [la, lo] = HUB_COORDS[id];
+      const c = calls[id];
+      const r = 4 + (Number.isFinite(c) ? 8 * Math.sqrt(c / maxCalls) : 0);
+      const left = ['singapore', 'port_klang', 'laem_chabang', 'qingdao'].includes(id);
+      return `<g><circle cx="${X(lo).toFixed(1)}" cy="${Y(la).toFixed(1)}" r="${r.toFixed(1)}" fill="#0f172a" stroke="#e2e8f0" stroke-width="1.5"><title>${esc(`${HUB_KO[id]}${Number.isFinite(c) ? ` · 컨테이너선 하루 ${num(c, 0)}척 기항 (최근 7일 평균)` : ''}`)}</title></circle>
+        <text x="${(X(lo) + (left ? -r - 4 : r + 4)).toFixed(1)}" y="${(Y(la) + 4).toFixed(1)}" text-anchor="${left ? 'end' : 'start'}" font-size="13" fill="#e2e8f0">${esc(HUB_KO[id])}</text></g>`;
+    };
+    return `<svg class="bunker-asia-map" viewBox="0 0 ${W} ${H}" role="img" aria-label="역내 아시아 허브 항만과 구간별 연료 소비">
+      ${lanes.map(line).join('')}${hubs.map(dot).join('')}
+      <text x="${W - 20}" y="${H - 12}" text-anchor="end" font-size="11" fill="#94a3b8">개략도 · 선 굵기 = 편도 연료 · 노란 선 = 예시 루프 · 원 크기 = 하루 기항 척수</text>
+    </svg>`;
+  };
+
+  const renderIntraAsiaFuel = async (mount, { compact = false } = {}) => {
+    mount.innerHTML = '<p class="shipping-empty">역내 아시아 허브와 MRV 데이터를 불러오는 중…</p>';
+    const [market, monitor] = await Promise.all([load(FUELEU_URL), load(INTRA_ASIA_URL).catch(() => null)]);
+    const perDay = latestSupply(market)?.fuel_per_sea_day?.['Container ship'];
+    if (!perDay) throw new Error('컨테이너선 MRV 하루 소비량이 없습니다');
+    const calls = {};
+    (monitor?.hub_ports || []).forEach(h => { calls[h.id] = h.metrics?.container_port_calls?.current_7d_mean; });
+    const hubs = Object.keys(HUB_COORDS);
+    const hubOpts = sel => hubs.map(h => `<option value="${h}"${h === sel ? ' selected' : ''}>${esc(HUB_KO[h])}</option>`).join('');
+
+    mount.innerHTML = panel('INTRA-ASIA BUNKER', '역내 아시아 항로에서 배가 쓰는 연료', `
+      <form data-asia-fuel>
+        <div class="regcost-form bunker-main-inputs">
+          <label>배 크기<select name="size">${SIZE_Q.map(([k, l]) => `<option value="${k}"${k === 'p25' ? ' selected' : ''}>${esc(l)}${k === 'p25' ? ' · 피더' : ''}</option>`).join('')}</select></label>
+          <label>속도 <output name="speedOut"></output><input name="speed" type="range" min="10" max="20" step="0.5" value="${INTRA_REF_SPEED}"></label>
+          <label>VLSFO 가격 ($/t, 가정값)<input name="vlsfo" type="number" min="0" step="5" value="${PRICE_DEFAULTS.vlsfo}"></label>
+        </div>
+      </form>
+      <p class="bunker-headline" data-asia-headline></p>
+      <div data-asia-map></div>
+      <div class="shipping-kpi-grid" data-asia-kpis style="margin-top:12px"></div>
+      <h3 class="bunker-subhead">구간별 편도 연료</h3>
+      <div class="shipping-table-wrap"><table class="shipping-table compact-table"><thead><tr><th>구간</th><th style="text-align:right">거리 (근사)</th><th style="text-align:right">해상 일수</th><th style="text-align:right">연료</th><th style="text-align:right">연료비</th></tr></thead><tbody data-asia-rows></tbody></table></div>
+      <h3 class="bunker-subhead">직접 고르기</h3>
+      <div class="regcost-form"><label>출발<select data-asia-from>${hubOpts('busan')}</select></label><label>도착<select data-asia-to>${hubOpts('singapore')}</select></label></div>
+      <p class="bunker-headline" data-asia-pick></p>
+      <p class="shipping-note">거리는 항만 좌표의 대권거리 × ${SEA_ROUTE_FACTOR} 근사라 실제 항로와 ±15% 정도 다를 수 있습니다. 하루 소비량은 EMSA MRV 컨테이너선 분위수(EU 기항 선박 기준)를 ${INTRA_REF_SPEED}노트 기준으로 보고 속도의 세제곱으로 조정했습니다. 원 크기는 IMF PortWatch 기항 척수(해운 › 역내 아시아와 같은 관측값)입니다. 정박 중 연료는 빼고 해상 항해만 계산했습니다.</p>`,
+      badge('추정', 'MRV 분위수 × 근사 거리, 가격은 가정값'));
+
+    const f = mount.querySelector('[data-asia-fuel]');
+    const update = () => {
+      const speed = +f.speed.value, price = +f.vlsfo.value;
+      const sizeLabel = SIZE_Q.find(([k]) => k === f.size.value)[1].split(' ')[0];
+      f.speedOut.value = `${num(speed, 1)}노트`;
+      const burn = burnAtSpeed(perDay[f.size.value], INTRA_REF_SPEED, speed);
+      const leg = (a, b) => {
+        const nm = seaDistanceNm(a, b);
+        const days = nm / (speed * 24);
+        return { a, b, nm, days, fuelT: days * burn, cost: days * burn * price };
+      };
+      const lanes = INTRA_LANES.map(([a, b]) => leg(a, b));
+      const loopLegs = DEFAULT_LOOP.map((p, i) => leg(p, DEFAULT_LOOP[(i + 1) % DEFAULT_LOOP.length]));
+      const loop = loopLegs.reduce((t, l) => ({ nm: t.nm + l.nm, days: t.days + l.days, fuelT: t.fuelT + l.fuelT, cost: t.cost + l.cost }), { nm: 0, days: 0, fuelT: 0, cost: 0 });
+      const loopName = DEFAULT_LOOP.concat(DEFAULT_LOOP[0]).map(p => HUB_KO[p]).join('→');
+
+      mount.querySelector('[data-asia-headline]').innerHTML =
+        `${esc(sizeLabel)} 컨테이너선이 <b>${esc(loopName)}</b> 루프(약 ${num(loop.nm)} nm)를 <b>${num(speed, 1)}노트</b>로 한 바퀴 돌면 해상 <b>${num(loop.days, 1)}일</b>, 연료 <b>${num(loop.fuelT)}톤</b>, 연료비 <b>${usd(loop.cost)}</b>입니다.`;
+      const onMap = l => MAP_HUBS.includes(l.a) && MAP_HUBS.includes(l.b);
+      mount.querySelector('[data-asia-map]').innerHTML = asiaMap(MAP_HUBS, lanes.filter(onMap).concat(loopLegs.filter(l => !INTRA_LANES.some(([a, b]) => (a === l.a && b === l.b) || (a === l.b && b === l.a)))), DEFAULT_LOOP, calls);
+      mount.querySelector('[data-asia-kpis]').innerHTML = [
+        kpi('해상 하루 소비', `${num(burn, 1)} t`, `MRV ${sizeLabel} · ${num(speed, 1)}노트`, true),
+        kpi('하루 연료비', usd(burn * price), `VLSFO $${num(price)}/t 가정`),
+        kpi('루프 한 바퀴', `${num(loop.fuelT)} t`, `${num(loop.days, 1)}일 · ${usd(loop.cost)}`),
+        kpi('주 1회 서비스 1년', musd(loop.cost * 52), '같은 루프를 매주 한 번 돌 때 연료비')
+      ].join('');
+      mount.querySelector('[data-asia-rows]').innerHTML = lanes.sort((x, y) => x.nm - y.nm).map(l => `<tr><td>${esc(HUB_KO[l.a])} → ${esc(HUB_KO[l.b])}</td>
+        <td style="text-align:right">${num(l.nm)} nm</td><td style="text-align:right">${num(l.days, 1)}일</td>
+        <td style="text-align:right">${num(l.fuelT)} t</td><td style="text-align:right;font-weight:600">${usd(l.cost)}</td></tr>`).join('');
+      const a = mount.querySelector('[data-asia-from]').value, b = mount.querySelector('[data-asia-to]').value;
+      const pick = mount.querySelector('[data-asia-pick]');
+      if (a === b) { pick.textContent = '출발과 도착을 다르게 고르세요.'; return; }
+      const p = leg(a, b);
+      pick.innerHTML = `<b>${esc(HUB_KO[a])} → ${esc(HUB_KO[b])}</b>: 약 ${num(p.nm)} nm, 해상 ${num(p.days, 1)}일, 연료 <b>${num(p.fuelT)}톤</b>, 연료비 <b>${usd(p.cost)}</b>`;
+    };
+    mount.addEventListener('input', update);
+    mount.addEventListener('change', update);
+    update();
+  };
+
   // ---------------------------------------------------------- 2. 트레이드 흐름 데모
 
   // Fratelli Cosulich GT&C (Edition January 2026) 의 수치. 데모의 공급자 약관으로 쓴다.
@@ -315,19 +482,28 @@
     payment_days: 30, late_interest_pct_per_30d: 2, cancellation_fee_usd_mt: 6, liability_cap_usd: 500_000 };
 
   const tradeForm = () => `
-    <form class="regcost-form" data-bunker-trade>
-      <label>수량 (t, VLSFO)<input name="qty" type="number" min="100" step="100" value="1500"></label>
-      <label>매수가 — 공급자 ($/t, 월평균 575 기준)<input name="buy" type="number" min="0" step="1" value="552"></label>
-      <label>매도가 — 선주 ($/t)<input name="sell" type="number" min="0" step="1" value="560"></label>
-      <label>싱가포르 ETA (현지)<input name="eta" type="datetime-local" value="2026-12-21T08:00"></label>
-      <label>선주 신용 한도 ($)<input name="limit" type="number" min="0" step="50000" value="1500000"></label>
-      <label>선주 기존 미수 ($)<input name="exposure" type="number" min="0" step="50000" value="600000"></label>
-      <label>선주에게 준 품질 클레임 기간 (일)<input name="sq" type="number" min="1" step="1" value="14"></label>
-      <label>선주 지불 기일 (일)<input name="sp" type="number" min="0" step="1" value="30"></label>
-      <label>선주 수량 허용오차 (±%)<input name="st" type="number" min="0" step="0.5" value="5"></label>
-      <label>인도 월 실제 월평균 ($/t, 계약 시 예상 575)<input name="avg" type="number" min="0" step="1" value="600"></label>
-      <label>스왑 헤지<select name="hedge"><option value="buy" selected>매수 스왑 @$575</option><option value="none">헤지 안 함</option></select></label>
-    </form>`;
+    <details class="bunker-trade-form" open><summary>조건 바꿔 보기</summary>
+    <form data-bunker-trade>
+      <fieldset><legend>거래</legend><div class="regcost-form">
+        <label>수량 (t, VLSFO)<input name="qty" type="number" min="100" step="100" value="1500"></label>
+        <label>공급자에게 사는 값 ($/t)<input name="buy" type="number" min="0" step="1" value="552"></label>
+        <label>선주에게 파는 값 ($/t)<input name="sell" type="number" min="0" step="1" value="560"></label>
+        <label>싱가포르 도착 예정 (현지)<input name="eta" type="datetime-local" value="2026-12-21T08:00"></label>
+      </div></fieldset>
+      <fieldset><legend>선주 신용</legend><div class="regcost-form">
+        <label>신용 한도 ($)<input name="limit" type="number" min="0" step="50000" value="1500000"></label>
+        <label>이미 받을 돈 ($)<input name="exposure" type="number" min="0" step="50000" value="600000"></label>
+      </div></fieldset>
+      <fieldset><legend>선주에게 준 약관 (공급자 약관: 클레임 7일·지불 30일·오차 ±5%)</legend><div class="regcost-form">
+        <label>품질 클레임 기간 (일)<input name="sq" type="number" min="1" step="1" value="14"></label>
+        <label>지불 기일 (일)<input name="sp" type="number" min="0" step="1" value="30"></label>
+        <label>수량 허용오차 (±%)<input name="st" type="number" min="0" step="0.5" value="5"></label>
+      </div></fieldset>
+      <fieldset><legend>가격 변동과 헤지 (공급가 = 인도 월 지수 월평균 + 프리미엄, 계약 때 월평균 예상 $575)</legend><div class="regcost-form">
+        <label>실제 월평균 ($/t)<input name="avg" type="number" min="0" step="1" value="600"></label>
+        <label>스왑 헤지<select name="hedge"><option value="buy" selected>매수 스왑 @$575</option><option value="none">헤지 안 함</option></select></label>
+      </div></fieldset>
+    </form></details>`;
 
   const fmtDt = d => d ? new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Singapore', dateStyle: 'medium', timeStyle: 'short' }).format(d) : '—';
 
@@ -367,7 +543,16 @@
       ['청구·결제', '리스크', `선주 결제 기일 ${fmtDt(sellDl.paymentDue)} · 공급자 지급 ${fmtDt(buyDl.paymentDue)}`]
     ];
 
-    return `
+    const verdict = [
+      credit.ok ? null : '선주 신용 한도 초과(리스크 승인 필요)',
+      mism.length ? `약관 불일치 ${mism.length}건(우리가 떠안는 위험)` : null,
+      f.hedge.value === 'buy' ? null : '헤지 없음(공급가 변동에 노출)'
+    ].filter(Boolean);
+    const headline = `<p class="bunker-headline">VLSFO <b>${num(qty)}톤</b>을 $${num(buy)}에 사서 $${num(sell)}에 팔면 계약 때 마진은 <b>${usd(qty * (sell - buy))}</b>입니다.
+      월평균이 $${num(avg)}${avg === REF_AVG ? '로 예상대로면' : `로 ${avg > REF_AVG ? '오르면' : '내리면'}`} 헤지 없이는 <b>${usd(unhedged.total)}</b>, ${f.hedge.value === 'buy' ? `스왑을 걸어 두면 <b>${usd(hedged.total)}</b>` : '스왑이 없어 그대로'}입니다.
+      ${verdict.length ? `확인할 점: ${esc(verdict.join(' · '))}.` : '신용·약관·헤지 모두 문제없습니다.'}</p>`;
+
+    return `${headline}
       <ol class="bunker-flow">${steps.map(([t, who, d, st]) => `<li class="${st || ''}"><strong>${esc(t)}</strong><span>${esc(who)}</span><p>${esc(d)}</p></li>`).join('')}</ol>
       <div class="shipping-kpi-grid" style="margin-top:16px">
         ${kpi('계약 시점 마진', usd(qty * (sell - buy)), `${num(qty)} t × $${num(sell - buy)} (월평균 $${REF_AVG} 가정)`, true)}
@@ -392,7 +577,7 @@
 
   const renderTrade = mount => {
     mount.innerHTML = `
-      ${panel('TRADE FLOW DEMO', '벙커 트레이더의 거래 한 건', `<p class="shipping-note">선주 선박이 싱가포르에서 VLSFO 를 받는다. 트레이더는 공급자에게서 사서(공급자 약관) 선주에게 판다(자사 약관). 값을 바꿔 신용·약관·헤지가 어떻게 반응하는지 보세요.</p>${tradeForm()}<div data-bunker-trade-result></div>`,
+      ${panel('TRADE FLOW DEMO', '벙커 트레이더의 거래 한 건', `<p class="shipping-note">선주의 배가 싱가포르에서 VLSFO 를 받습니다. 트레이더는 공급자에게서 사서(공급자 약관) 선주에게 팝니다(우리 약관). 아래 "조건 바꿔 보기"에서 값을 바꾸면 신용·약관·헤지가 바로 반응합니다.</p><div data-bunker-trade-result></div>${tradeForm()}`,
         badge('데모', '가상 회사·가상 가격, 약관 수치는 공개 약관 예시'))}`;
     const f = mount.querySelector('[data-bunker-trade]');
     const out = mount.querySelector('[data-bunker-trade-result]');
@@ -456,5 +641,11 @@
     });
   };
 
-  window.ShippingBunker = { render, engine };
+  // 해운 › 역내 아시아 화면 아래에 붙이는 연료 패널
+  const renderIntraAsiaPanel = mount => renderIntraAsiaFuel(mount).catch(e => {
+    console.error('Intra-Asia bunker panel failed:', e);
+    mount.innerHTML = '';
+  });
+
+  window.ShippingBunker = { render, renderIntraAsiaPanel, engine };
 })();
