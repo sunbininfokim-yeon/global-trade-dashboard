@@ -30,6 +30,11 @@
       title: '초크포인트 모니터',
       desc: '공식 발표 물량과 AIS 포착 추정량을 구분해 봅니다. 통로를 선택하면 물량·통항 여건·시뮬레이션을 확인할 수 있습니다.'
     },
+    shipping_intra_asia: {
+      eyebrow: 'INTRA-ASIA MONITOR',
+      title: '역내 아시아',
+      desc: '한국·중국·일본·대만·동남아의 컨테이너 기항과 역내 해협 통항을 전년 대비로 봅니다. 원양 항로에서 선박이 빠질 때 로컬 해운이 실제로 줄어드는지 확인하는 관측 화면이며, 봉쇄 시뮬레이터의 캐스케이딩 모델 예상과 나란히 둡니다.'
+    },
     shipping_simulator: {
       eyebrow: 'SHOCK SIMULATOR',
       title: '봉쇄 시뮬레이터',
@@ -67,7 +72,7 @@
   // its landing page; the rest are sub-tabs.
   const VIEW_GROUPS = [
     { label: '선대·항로', views: [['shipping_fleet', '글로벌 선대'], ['shipping_routes', '항로 운항 선복량'], ['shipping_arctic', '북극항로']] },
-    { label: '초크포인트 모니터', views: [['shipping_chokepoints', '초크포인트 모니터']] },
+    { label: '초크포인트 모니터', views: [['shipping_chokepoints', '초크포인트 모니터'], ['shipping_intra_asia', '역내 아시아']] },
     { label: '봉쇄 시뮬레이터', views: [['shipping_simulator', '봉쇄 시뮬레이터']] },
     { label: '탈탄소 규제 비용', views: [['shipping_regcost', '규제 비용 한눈에'], ['shipping_carbon', 'EU ETS 탄소금융'], ['shipping_fueleu', 'FuelEU 풀링'], ['shipping_netzero', 'CII·Net Zero']] }
   ];
@@ -560,8 +565,8 @@
             <p class="shipping-hero-desc">${escapeHtml(meta.desc)}</p>
           </div>
           <div class="shipping-hero-meta">
-            <span>${target === 'shipping_arctic' ? 'NSIDC 해빙 · CHNL 운항 기록' : target === 'shipping_carbon' ? '가상 고객·가상 가격 시나리오' : target === 'shipping_fueleu' ? 'Regulation (EU) 2023/1805 · 공개 자료' : target === 'shipping_regcost' ? 'EU ETS·FuelEU 규정 · 가정 가격' : `스냅샷 ${formatDate(data.generated_at)}`}</span>
-            ${source && !['shipping_chokepoints', 'shipping_simulator', 'shipping_regcost', 'shipping_carbon', 'shipping_fueleu', 'shipping_arctic'].includes(target) ?`<a class="shipping-source-link" href="${escapeHtml(source.url)}" target="_blank" rel="noopener">UNCTAD 원문 ↗</a>` : ''}
+            <span>${target === 'shipping_arctic' ? 'NSIDC 해빙 · CHNL 운항 기록' : target === 'shipping_carbon' ? '가상 고객·가상 가격 시나리오' : target === 'shipping_fueleu' ? 'Regulation (EU) 2023/1805 · 공개 자료' : target === 'shipping_regcost' ? 'EU ETS·FuelEU 규정 · 가정 가격' : target === 'shipping_intra_asia' ? 'IMF PortWatch 항만·해협 관측' : `스냅샷 ${formatDate(data.generated_at)}`}</span>
+            ${source && !['shipping_chokepoints', 'shipping_intra_asia', 'shipping_simulator', 'shipping_regcost', 'shipping_carbon', 'shipping_fueleu', 'shipping_arctic'].includes(target) ?`<a class="shipping-source-link" href="${escapeHtml(source.url)}" target="_blank" rel="noopener">UNCTAD 원문 ↗</a>` : ''}
           </div>
         </header>
         <nav class="shipping-tabs" aria-label="해운 데이터 화면">${tabs}</nav>
@@ -2628,6 +2633,111 @@
     else slot.innerHTML = '<div class="shipping-error"><strong>탄소금융 모듈을 불러오지 못했습니다.</strong></div>';
   };
 
+  // ------------------------------------------------------- intra-Asia monitor
+  // Separate artifact (intra_asia_monitor.yml): PortWatch port calls and strait
+  // transits for KR/CN/JP/TW/SEA. Observation only; the cascade model's
+  // expectation sits beside it for comparison, never blended in.
+  const INTRA_ASIA_URL = '/public/data/intra_asia_shipping_v1.json';
+  const INTRA_ASIA_COLORS = ['#38bdf8', '#f87171', '#fbbf24', '#a78bfa', '#34d399'];
+  let intraAsiaPromise = null;
+  const loadIntraAsia = () => {
+    intraAsiaPromise = intraAsiaPromise || fetch(INTRA_ASIA_URL, { cache: 'no-cache' })
+      .then(response => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); })
+      .catch(error => { intraAsiaPromise = null; throw error; });
+    return intraAsiaPromise;
+  };
+  const ratioPct = ratio => finite(ratio) ? `${ratio >= 1 ? '+' : ''}${((ratio - 1) * 100).toFixed(1)}%` : '—';
+  const ratioTone = ratio => !finite(ratio) ? '' : ratio < 0.95 ? 'negative-text' : ratio > 1.05 ? 'positive-text' : '';
+  const staleBadge = entry => entry.status === 'stale_fallback'
+    ? ` ${badge('이전 자료', 'neutral', `이번 수집 실패 · ${entry.fetched_at ? formatDate(entry.fetched_at) : ''} 수집분`)}` : '';
+
+  const renderIntraAsiaInto = (data, mount) => {
+    mount.innerHTML = '<p class="shipping-empty">역내 아시아 관측을 불러오는 중…</p>';
+    loadIntraAsia().then(monitor => {
+      if (!mount.isConnected) return;
+      const groups = asArray(monitor.port_groups);
+      const straits = asArray(monitor.straits);
+      const cascade = data.container_cascade;
+      const base = asArray(cascade?.scenarios).find(row => row.id === 'base');
+      const local = asArray(cascade?.donor_trades).find(row => row.is_local);
+      const calls = entry => entry.metrics?.container_port_calls;
+      mount.innerHTML = `
+        <div class="shipping-callout"><strong>관측값입니다.</strong> ${escapeHtml(monitor.boundary_ko || '')}${monitor.status === 'partial_with_fallback' ? ` 이번 수집에서 ${asArray(monitor.errors).length}개 계열을 받지 못해 이전 자료를 유지하거나 제외했습니다.` : ''}</div>
+        <div class="shipping-kpi-grid">
+          ${groups.map(entry => kpi(
+            `${entry.name_ko} 컨테이너 기항`,
+            `${formatNumber(calls(entry)?.current_7d_mean, 0)}회/일`,
+            `전년 대비 ${ratioPct(calls(entry)?.ratio_yoy)} · 직전 4주 대비 ${ratioPct(calls(entry)?.ratio_vs_prior_28d)}`
+          )).join('')}
+        </div>
+        ${panel('PORT CALLS · YEAR ON YEAR', '컨테이너 기항 전년 대비 (주간)', `
+          <div class="shipping-chart-wrap"><canvas id="shipping-intra-asia-chart" role="img" aria-label="국가별 주간 컨테이너 기항 전년 대비 변화"></canvas></div>
+          ${table(
+            ['국가·지역', { label: '최근 7일 기항', align: 'right' }, { label: '전년 대비', align: 'right' }, { label: '직전 4주 대비', align: 'right' }, { label: '수입·수출 (추정, 일평균)', align: 'right' }, { label: '기준일', align: 'right' }],
+            groups.map(entry => {
+              const m = entry.metrics || {};
+              return `<tr>
+                <td style="font-weight:500;color:#f1f5f9">${escapeHtml(entry.name_ko)}${staleBadge(entry)}<br><small style="color:#64748b">${escapeHtml(asArray(entry.iso3_codes).join(' · '))}</small></td>
+                <td style="text-align:right">${formatNumber(m.container_port_calls?.current_7d_mean, 0)}회/일</td>
+                <td style="text-align:right;font-weight:600" class="${ratioTone(m.container_port_calls?.ratio_yoy)}">${ratioPct(m.container_port_calls?.ratio_yoy)}</td>
+                <td style="text-align:right" class="${ratioTone(m.container_port_calls?.ratio_vs_prior_28d)}">${ratioPct(m.container_port_calls?.ratio_vs_prior_28d)}</td>
+                <td style="text-align:right">${formatNumber((m.container_import_t?.current_7d_mean || 0) / 1000, 0)}천t · ${formatNumber((m.container_export_t?.current_7d_mean || 0) / 1000, 0)}천t<br><small style="color:#64748b">수출 전년 대비 ${ratioPct(m.container_export_t?.ratio_yoy)}</small></td>
+                <td style="text-align:right">${escapeHtml(entry.latest_date || '—')}</td>
+              </tr>`;
+            }).join('')
+          )}
+          <p class="shipping-note">주간 합계를 52주 전 같은 주와 비교합니다(PortWatch는 보통 1주가량 늦게 갱신). 수입·수출 톤은 PortWatch가 선박 흘수로 추정한 값입니다.</p>`,
+          badge('관측', 'observed', 'IMF PortWatch AIS 기반'))}
+        ${straits.length ? panel('REGIONAL STRAITS', '역내 해협 통항', table(
+          ['해협', { label: '통항 (7일 평균)', align: 'right' }, { label: '컨테이너선 선복 (일평균)', align: 'right' }, { label: '선복 전년 대비', align: 'right' }, { label: '직전 4주 대비', align: 'right' }, { label: '기준일', align: 'right' }],
+          straits.map(entry => {
+            const m = entry.metrics || {};
+            return `<tr>
+              <td style="font-weight:500;color:#f1f5f9">${escapeHtml(entry.name_ko)}${staleBadge(entry)}<br><small style="color:#64748b">${escapeHtml(entry.portname || entry.portwatch_id || '')}</small></td>
+              <td style="text-align:right">${formatNumber(m.transits?.current_7d_mean, 0)}척/일</td>
+              <td style="text-align:right">${formatDWT(m.container_capacity_dwt?.current_7d_mean)}</td>
+              <td style="text-align:right;font-weight:600" class="${ratioTone(m.container_capacity_dwt?.ratio_yoy)}">${ratioPct(m.container_capacity_dwt?.ratio_yoy)}</td>
+              <td style="text-align:right" class="${ratioTone(m.container_capacity_dwt?.ratio_vs_prior_28d)}">${ratioPct(m.container_capacity_dwt?.ratio_vs_prior_28d)}</td>
+              <td style="text-align:right">${escapeHtml(entry.latest_date || '—')}</td>
+            </tr>`;
+          }).join('')
+        ), badge('관측', 'observed', 'IMF PortWatch AIS 기반')) : ''}
+        ${base ? panel('MODEL VS OBSERVATION', '봉쇄 시 모델이 예상하는 역내 아시아', `
+          <div class="shipping-kpi-grid">
+            ${kpi('역내 아시아 투입 선복', formatTeuShort(local?.deployed_teu), '캐스케이딩 모델 기준선')}
+            ${kpi('홍해 봉쇄 시 정점 감소 (기본)', formatPct(base.peak_intra_asia_capacity_change_pct, 1), `${formatNumber(base.peak_month)}개월 차 · ${base.recovery_month === null ? '복구 시점 범위 밖' : `${formatNumber(base.recovery_month)}개월 후 복구`}`)}
+          </div>
+          <p class="shipping-note">대형선이 우회 항로로 빠지면 역내 항로의 선복이 줄어든다는 모델 시나리오입니다. 위 관측의 기항 감소와 같은 단위(TEU 선복 vs 기항 횟수)가 아니므로 방향과 시차만 비교하세요. 시나리오별 곡선은 봉쇄 시뮬레이터 ③단계에 있습니다.</p>
+          <button type="button" class="shipping-secondary-control shipping-open-simulator" data-open-simulator="suez">수에즈 봉쇄 시뮬레이션 →</button>`,
+          badge('시나리오 추정', 'estimated', '원문 미확인 앵커 + 배분 가정')) : ''}`;
+
+      mount.querySelector('[data-open-simulator]')?.addEventListener('click', event => openSimulatorFor(event.currentTarget.dataset.openSimulator));
+      const weeks = asArray(groups[0]?.weekly).slice(-52).map(row => row.week_start);
+      if (!weeks.length) return;
+      const options = lineChartOptions(value => formatPct(value, 1), { formatTick: value => `${formatNumber(value, 0)}%` });
+      options.scales.y.beginAtZero = false;
+      createChart(mount, 'shipping-intra-asia-chart', {
+        type: 'line',
+        data: {
+          labels: weeks.map(week => week.slice(2)),
+          datasets: groups.map((entry, index) => {
+            const byWeek = new Map(asArray(entry.weekly).map(row => [row.week_start, row.headline_yoy_pct]));
+            return solidLine(entry.name_ko, weeks.map(week => byWeek.get(week) ?? null), INTRA_ASIA_COLORS[index % INTRA_ASIA_COLORS.length]);
+          })
+        },
+        options
+      });
+    }).catch(() => {
+      if (!mount.isConnected) return;
+      mount.innerHTML = '<p class="shipping-empty">역내 아시아 관측 자료가 아직 없습니다 (첫 수집 대기). 매일 04:23 KST에 IMF PortWatch에서 갱신됩니다.</p>';
+    });
+  };
+
+  const renderIntraAsia = (data, root) => {
+    root.innerHTML = pageShell('shipping_intra_asia', '<div data-intra-asia></div>', data);
+    renderIntraAsiaInto(data, root.querySelector('[data-intra-asia]'));
+  };
+
   // The Northern Sea Route view lives in shipping-arctic.js; this only frames it.
   const renderArctic = (data, root) => {
     root.innerHTML = pageShell('shipping_arctic', '<div id="shipping-arctic-standalone"></div>', data);
@@ -2669,6 +2779,7 @@
     shipping_routes: renderRoutes,
     shipping_chokepoints: renderChokepoints,
     shipping_simulator: renderSimulator,
+    shipping_intra_asia: renderIntraAsia,
     shipping_netzero: renderNetZero,
     shipping_regcost: renderRegCost,
     shipping_carbon: renderCarbon,

@@ -1,0 +1,265 @@
+"""Intra-Asia (KR/CN/JP/TW/SEA) local shipping monitor from IMF PortWatch.
+
+A separate artifact from the nightly capacity snapshot: this collector writes
+only ``intra_asia_shipping_v1.json`` and never touches the engine's files, so
+an upstream outage here cannot break the existing dashboard data.
+
+Per port group (country sums): container port calls and estimated container
+import/export tonnes. Per regional strait: transits and container-ship
+capacity. Both are observations, not TEU capacity or freight rates.
+
+Fail-closed: a group or strait that cannot be fetched keeps its previous entry
+(marked ``stale_fallback``); if nothing at all was fetched, nothing is written.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import time
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Callable
+
+from shipping_capacity.portwatch import PortWatchClient, PortWatchPortClient, _iso_date
+
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG_PATH = ROOT / "config" / "intra_asia_monitor.json"
+OUTPUT_PATH = ROOT.parents[1] / "public" / "data" / "intra_asia_shipping_v1.json"
+SCHEMA_VERSION = "intra_asia_shipping_v1"
+
+PORT_FIELDS = {
+    "container_port_calls": "portcalls_container",
+    "container_import_t": "import_container",
+    "container_export_t": "export_container",
+}
+STRAIT_FIELDS = {
+    "transits": "n_total",
+    "container_capacity_dwt": "capacity_container",
+}
+# The headline metric each entry's weekly year-on-year line is drawn from.
+PORT_HEADLINE = "container_port_calls"
+STRAIT_HEADLINE = "container_capacity_dwt"
+WEEKS_KEPT = 104
+SAFE_NAME = re.compile(r"^[A-Za-z][A-Za-z ]{1,40}$")
+
+
+def _number(value: Any) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    value = float(value)
+    return value if value == value and value not in (float("inf"), float("-inf")) else None
+
+
+def daily_series(rows: list[dict[str, Any]], fields: dict[str, str]) -> dict[str, dict[str, float]]:
+    """{iso date: {metric: value}}, one entry per date, metrics renamed."""
+
+    out: dict[str, dict[str, float]] = {}
+    for row in rows:
+        day = _iso_date(row.get("date"))
+        if day is None:
+            continue
+        values = {metric: _number(row.get(source)) for metric, source in fields.items()}
+        out[day] = {metric: value for metric, value in values.items() if value is not None}
+    return dict(sorted(out.items()))
+
+
+def _window_mean(days: dict[str, dict[str, float]], metric: str, end: date, length: int) -> float | None:
+    values = [
+        days[key][metric]
+        for offset in range(length)
+        if (key := (end - timedelta(days=offset)).isoformat()) in days and metric in days[key]
+    ]
+    # A window counts only when most of its days were observed.
+    return sum(values) / len(values) if len(values) >= max(1, int(length * 0.7)) else None
+
+
+def _ratio(current: float | None, base: float | None) -> float | None:
+    return current / base if current is not None and base not in (None, 0) else None
+
+
+def summarize_metric(days: dict[str, dict[str, float]], metric: str) -> dict[str, Any] | None:
+    observed = [key for key, values in days.items() if metric in values]
+    if not observed:
+        return None
+    latest = date.fromisoformat(observed[-1])
+    current = _window_mean(days, metric, latest, 7)
+    prior = _window_mean(days, metric, latest - timedelta(days=7), 28)
+    # 364 days back lands on the same weekday, so weekly patterns line up.
+    last_year = _window_mean(days, metric, latest - timedelta(days=364), 7)
+    if current is None:
+        return None
+    return {
+        "latest_date": latest.isoformat(),
+        "current_7d_mean": current,
+        "prior_28d_mean": prior,
+        "ratio_vs_prior_28d": _ratio(current, prior),
+        "year_ago_7d_mean": last_year,
+        "ratio_yoy": _ratio(current, last_year),
+    }
+
+
+def weekly_series(days: dict[str, dict[str, float]], metrics: list[str], headline: str) -> list[dict[str, Any]]:
+    """Monday-start weekly sums over complete (7-day) weeks, with headline YoY."""
+
+    weeks: dict[str, dict[str, Any]] = {}
+    for key, values in days.items():
+        day = date.fromisoformat(key)
+        start = (day - timedelta(days=day.weekday())).isoformat()
+        week = weeks.setdefault(start, {"week_start": start, "days": 0, **{m: 0.0 for m in metrics}})
+        week["days"] += 1
+        for metric in metrics:
+            week[metric] += values.get(metric, 0.0)
+    complete = {key: week for key, week in sorted(weeks.items()) if week["days"] == 7}
+    for key, week in complete.items():
+        year_ago = complete.get((date.fromisoformat(key) - timedelta(weeks=52)).isoformat())
+        base = year_ago[headline] if year_ago else None
+        week["headline_yoy_pct"] = round((week[headline] / base - 1) * 100, 2) if base else None
+        del week["days"]
+        for metric in metrics:
+            week[metric] = round(week[metric], 1)
+    return list(complete.values())[-WEEKS_KEPT:]
+
+
+def build_entry(base: dict[str, Any], rows: list[dict[str, Any]], fields: dict[str, str], headline: str, fetched_at: str) -> dict[str, Any]:
+    days = daily_series(rows, fields)
+    metrics = {metric: summarize_metric(days, metric) for metric in fields}
+    if metrics.get(headline) is None:
+        raise RuntimeError("insufficient recent observations for the headline metric")
+    return {
+        **base,
+        "status": "fresh",
+        "fetched_at": fetched_at,
+        "latest_date": metrics[headline]["latest_date"],
+        "headline_metric": headline,
+        "metrics": metrics,
+        "weekly": weekly_series(days, list(fields), headline),
+    }
+
+
+def resolve_strait_id(client: PortWatchClient, strait: dict[str, Any]) -> tuple[str, str | None]:
+    if strait.get("portwatch_id"):
+        return strait["portwatch_id"], None
+    needle = str(strait.get("portname_contains") or "")
+    if not SAFE_NAME.match(needle):
+        raise ValueError(f"unsafe portname pattern: {needle!r}")
+    payload = client._fetch_page({
+        "where": f"portname LIKE '%{needle}%'",
+        "outFields": "portid,portname",
+        "returnDistinctValues": "true",
+        "returnGeometry": "false",
+    })
+    matches = {
+        (row.get("portid"), row.get("portname"))
+        for feature in payload.get("features", [])
+        if isinstance(row := feature.get("attributes"), dict) and str(row.get("portid", "")).startswith("chokepoint")
+    }
+    if len(matches) != 1:
+        raise RuntimeError(f"PortWatch strait name {needle!r} matched {len(matches)} chokepoints: {sorted(matches)}")
+    return next(iter(matches))
+
+
+def _retry(call: Callable[[], Any], attempts: int = 3, sleep: Callable[[float], None] = time.sleep) -> Any:
+    for attempt in range(attempts):
+        try:
+            return call()
+        except Exception:
+            if attempt == attempts - 1:
+                raise
+            sleep(2 ** attempt)
+    raise AssertionError("unreachable")
+
+
+def collect(
+    config: dict[str, Any],
+    previous: dict[str, Any] | None,
+    *,
+    port_client: Any,
+    strait_client: Any,
+    now: datetime | None = None,
+    sleep: Callable[[float], None] = time.sleep,
+) -> dict[str, Any]:
+    fetched_at = (now or datetime.now(timezone.utc)).isoformat()
+    history = int(config.get("history_days", 730))
+    old = {
+        (kind, entry.get("id")): entry
+        for kind in ("port_groups", "straits")
+        for entry in (previous or {}).get(kind, [])
+        if isinstance(entry, dict)
+    }
+    errors: list[dict[str, str]] = []
+    fresh = 0
+
+    def fallback(kind: str, base: dict[str, Any], exc: Exception) -> dict[str, Any] | None:
+        errors.append({"id": base["id"], "error": str(exc)[:300]})
+        prior = old.get((kind, base["id"]))
+        return {**prior, "status": "stale_fallback"} if prior else None
+
+    port_groups = []
+    for group in config.get("port_groups", []):
+        base = {"id": group["id"], "name_ko": group["name_ko"], "iso3_codes": list(group["iso3_codes"])}
+        try:
+            rows = _retry(lambda: port_client.fetch_country_group_series(base["iso3_codes"], record_count=min(1000, history)), sleep=sleep)
+            port_groups.append(build_entry(base, rows, PORT_FIELDS, PORT_HEADLINE, fetched_at))
+            fresh += 1
+        except Exception as exc:  # one country's outage must not erase the rest
+            entry = fallback("port_groups", base, exc)
+            if entry:
+                port_groups.append(entry)
+
+    straits = []
+    for strait in config.get("straits", []):
+        base = {"id": strait["id"], "name_ko": strait["name_ko"]}
+        try:
+            portwatch_id, portname = resolve_strait_id(strait_client, strait)
+            rows = strait_client.fetch_series(portwatch_id, record_count=history)
+            straits.append(build_entry(
+                {**base, "portwatch_id": portwatch_id, "portname": portname or (rows[-1].get("portname") if rows else None)},
+                rows, STRAIT_FIELDS, STRAIT_HEADLINE, fetched_at,
+            ))
+            fresh += 1
+        except Exception as exc:
+            entry = fallback("straits", base, exc)
+            if entry:
+                straits.append(entry)
+
+    if fresh == 0:
+        raise RuntimeError(f"no intra-Asia series could be fetched; previous file kept: {errors}")
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "generated_at": fetched_at,
+        "status": "fetched" if not errors else "partial_with_fallback",
+        "source": config.get("source", {}),
+        "boundary_ko": config.get("boundary_ko"),
+        "port_groups": port_groups,
+        "straits": straits,
+        "errors": errors,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--output", type=Path, default=OUTPUT_PATH)
+    args = parser.parse_args(argv)
+    config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    try:
+        previous = json.loads(args.output.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        previous = None
+    try:
+        payload = collect(config, previous, port_client=PortWatchPortClient(), strait_client=PortWatchClient())
+    except RuntimeError as exc:
+        print(f"::error::{exc}", file=sys.stderr)
+        return 1
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    print(f"wrote {args.output} ({payload['status']}; {len(payload['port_groups'])} port groups, {len(payload['straits'])} straits)")
+    for error in payload["errors"]:
+        print(f"::warning::{error['id']}: {error['error']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,126 @@
+"""Intra-Asia monitor: summaries, weekly YoY, and fail-closed fallback."""
+
+from __future__ import annotations
+
+import json
+import unittest
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+from jsonschema import Draft202012Validator, FormatChecker
+
+from shipping_capacity.intra_asia_monitor import collect, summarize_metric, daily_series, weekly_series, PORT_FIELDS
+
+SCHEMA = json.loads((Path(__file__).resolve().parents[1] / "schemas" / "intra_asia_shipping_v1.schema.json").read_text())
+END = date(2026, 12, 6)  # a Sunday, so the last week is complete
+NOW = datetime(2026, 12, 8, tzinfo=timezone.utc)
+
+
+def port_rows(days=730, level=100.0, recent=None):
+    rows = []
+    for offset in range(days):
+        day = END - timedelta(days=offset)
+        calls = recent if recent is not None and offset < 7 else level
+        epoch_ms = int(datetime(day.year, day.month, day.day, tzinfo=timezone.utc).timestamp() * 1000)
+        rows.append({"date": epoch_ms, "portcalls_container": calls, "import_container": calls * 1000, "export_container": calls * 900})
+    return rows[::-1]
+
+
+def strait_rows(portid, days=730):
+    return [{"date": (END - timedelta(days=o)).isoformat(), "portid": portid, "portname": "Taiwan Strait",
+             "n_total": 200.0, "capacity_container": 5e6} for o in range(days)][::-1]
+
+
+class FakePorts:
+    def __init__(self, fail=()):
+        self.fail = set(fail)
+
+    def fetch_country_group_series(self, codes, record_count=730):
+        if set(codes) & self.fail:
+            raise RuntimeError("HTTP 503")
+        return port_rows(recent=80.0 if codes == ["KOR"] else None)
+
+
+class FakeStraits:
+    def __init__(self, names=None, fail=False):
+        self.names = names or {"Taiwan": [("chokepoint11", "Taiwan Strait")]}
+        self.fail = fail
+
+    def _fetch_page(self, params):
+        needle = params["where"].split("%")[1]
+        return {"features": [{"attributes": {"portid": i, "portname": n}} for i, n in self.names.get(needle, [])]}
+
+    def fetch_series(self, portwatch_id, record_count=730):
+        if self.fail:
+            raise RuntimeError("timeout")
+        return strait_rows(portwatch_id)
+
+
+CONFIG = {
+    "history_days": 730,
+    "source": {"name": "PortWatch"},
+    "boundary_ko": "관측",
+    "port_groups": [
+        {"id": "korea", "name_ko": "한국", "iso3_codes": ["KOR"]},
+        {"id": "japan", "name_ko": "일본", "iso3_codes": ["JPN"]},
+    ],
+    "straits": [
+        {"id": "malacca", "name_ko": "말라카", "portwatch_id": "chokepoint5"},
+        {"id": "taiwan_strait", "name_ko": "대만", "portname_contains": "Taiwan"},
+        {"id": "korea_strait", "name_ko": "대한", "portname_contains": "Korea"},
+    ],
+}
+
+
+def run(**kwargs):
+    return collect(CONFIG, kwargs.pop("previous", None), port_client=kwargs.pop("ports", FakePorts()),
+                   strait_client=kwargs.pop("straits", FakeStraits()), now=NOW, sleep=lambda s: None)
+
+
+class SummaryTests(unittest.TestCase):
+    def test_recent_drop_shows_against_prior_month_and_last_year(self):
+        days = daily_series(port_rows(recent=80.0), PORT_FIELDS)
+        summary = summarize_metric(days, "container_port_calls")
+        self.assertEqual(summary["latest_date"], END.isoformat())
+        self.assertAlmostEqual(summary["ratio_vs_prior_28d"], 0.8)
+        self.assertAlmostEqual(summary["ratio_yoy"], 0.8)
+
+    def test_weekly_keeps_complete_weeks_and_yoy(self):
+        days = daily_series(port_rows(recent=80.0), PORT_FIELDS)
+        weeks = weekly_series(days, list(PORT_FIELDS), "container_port_calls")
+        self.assertLessEqual(len(weeks), 104)
+        self.assertEqual(weeks[-1]["week_start"], (END - timedelta(days=6)).isoformat())
+        self.assertAlmostEqual(weeks[-1]["container_port_calls"], 560.0)
+        self.assertAlmostEqual(weeks[-1]["headline_yoy_pct"], -20.0)
+        self.assertIsNone(weeks[0]["headline_yoy_pct"])  # nothing a year before the first week
+
+
+class CollectTests(unittest.TestCase):
+    def test_full_fetch_is_schema_valid(self):
+        out = run()
+        Draft202012Validator(SCHEMA, format_checker=FormatChecker()).validate(out)
+        # Korea Strait name has no match in the fake: dropped with an error, not guessed.
+        self.assertEqual(out["status"], "partial_with_fallback")
+        self.assertEqual([s["id"] for s in out["straits"]], ["malacca", "taiwan_strait"])
+        self.assertEqual(out["straits"][1]["portwatch_id"], "chokepoint11")
+        self.assertEqual(out["errors"][0]["id"], "korea_strait")
+
+    def test_ambiguous_strait_name_is_an_error(self):
+        out = run(straits=FakeStraits(names={"Taiwan": [("chokepoint11", "Taiwan Strait"), ("chokepoint99", "Taiwan Bank")]}))
+        self.assertNotIn("taiwan_strait", [s["id"] for s in out["straits"]])
+
+    def test_failed_group_keeps_previous_entry_as_stale(self):
+        previous = run()
+        out = run(ports=FakePorts(fail={"JPN"}), previous=previous)
+        japan = next(g for g in out["port_groups"] if g["id"] == "japan")
+        self.assertEqual(japan["status"], "stale_fallback")
+        self.assertEqual(japan["weekly"], next(g for g in previous["port_groups"] if g["id"] == "japan")["weekly"])
+        Draft202012Validator(SCHEMA, format_checker=FormatChecker()).validate(out)
+
+    def test_total_outage_writes_nothing(self):
+        with self.assertRaises(RuntimeError):
+            run(ports=FakePorts(fail={"KOR", "JPN"}), straits=FakeStraits(fail=True))
+
+
+if __name__ == "__main__":
+    unittest.main()

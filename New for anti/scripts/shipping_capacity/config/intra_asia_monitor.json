@@ -1,0 +1,23 @@
+{
+  "status": "configured_public_portwatch_observations",
+  "source": {
+    "name": "IMF PortWatch (Daily Ports Data, Daily Chokepoints Data)",
+    "url": "https://portwatch.imf.org/"
+  },
+  "history_days": 730,
+  "port_groups": [
+    {"id": "korea", "name_ko": "한국", "iso3_codes": ["KOR"]},
+    {"id": "china", "name_ko": "중국·홍콩", "iso3_codes": ["CHN", "HKG"]},
+    {"id": "japan", "name_ko": "일본", "iso3_codes": ["JPN"]},
+    {"id": "taiwan", "name_ko": "대만", "iso3_codes": ["TWN"]},
+    {"id": "southeast_asia", "name_ko": "동남아 6개국", "iso3_codes": ["SGP", "MYS", "IDN", "THA", "VNM", "PHL"]}
+  ],
+  "straits": [
+    {"id": "malacca", "name_ko": "말라카 해협", "portwatch_id": "chokepoint5"},
+    {"id": "taiwan_strait", "name_ko": "대만 해협", "portname_contains": "Taiwan"},
+    {"id": "korea_strait", "name_ko": "대한 해협", "portname_contains": "Korea"},
+    {"id": "lombok", "name_ko": "롬복 해협", "portname_contains": "Lombok"},
+    {"id": "sunda", "name_ko": "순다 해협", "portname_contains": "Sunda"}
+  ],
+  "boundary_ko": "PortWatch가 AIS로 추정한 항만 기항·통항 관측입니다. 선복(TEU)이나 운임이 아니고, 항만 대기열·체선도 포함하지 않습니다. 설 연휴처럼 해마다 날짜가 바뀌는 휴일은 전년 대비 비교를 흔듭니다."
+}
