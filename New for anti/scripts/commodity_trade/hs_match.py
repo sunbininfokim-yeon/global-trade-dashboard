@@ -38,6 +38,15 @@ PRODUCT_ALIASES: dict[str, str] = {
     "uranium": "uranium",
     "uranium_ore": "uranium_ore",
     "manganese": "manganese",
+    "steel_hrc": "steel_hrc",
+    "steel_crc": "steel_crc",
+    "steel_coated": "steel_coated",
+    "steel_plate": "steel_plate",
+    "steel_long": "steel_long",
+    "steel_pipe": "steel_pipe",
+    "steel_stainless": "steel_stainless",
+    "steel_semi": "steel_semi",
+    "steel_scrap": "steel_scrap",
     "wheat": "wheat",
     "corn": "corn",
     "soybeans": "soybeans",
@@ -73,6 +82,15 @@ COMMODITY_HS_STEMS: dict[str, list[str]] = {
     "palm_oil": ["1511"],
     "sugar": ["1701"],
     "cotton": ["5201"],
+    "steel_hrc": ["7208"],
+    "steel_crc": ["7209"],
+    "steel_coated": ["7210"],
+    "steel_plate": ["720851"],
+    "steel_long": ["7214"],
+    "steel_pipe": ["7306"],
+    "steel_stainless": ["7219"],
+    "steel_semi": ["7207"],
+    "steel_scrap": ["7204"],
     "soybean_meal": ["2304"],
     "barley": ["1003"],
 }
@@ -135,7 +153,7 @@ def resolve_commodity_id(raw: str) -> Optional[str]:
                 rel = hs_relation(stem, hs)
                 # A broader parent can include thorium/enriched uranium or
                 # other ores. Never infer the narrow new products from it.
-                relations = ("same", "parent") if cid in {"uranium", "uranium_ore", "manganese"} else ("same", "parent", "child")
+                relations = ("same", "parent") if cid in {"uranium", "uranium_ore", "manganese"} or cid.startswith("steel_") else ("same", "parent", "child")
                 if rel.relation in relations:
                     return cid
     return None

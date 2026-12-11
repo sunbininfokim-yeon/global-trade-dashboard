@@ -14,7 +14,7 @@ def history_gaps(months):
 
 
 def product_health(coverage):
-    expected_hs = sorted({m['hs'] for m in PRIORITY_COMMODITIES.values()} | {'2604', '2607', '2608', '7403'})
+    expected_hs = sorted({m['hs'] for m in PRIORITY_COMMODITIES.values() if m.get('bilateral', True)} | {'2604', '2607', '2608', '7403'})
     result = []
     for iso, country in coverage.get('countries', {}).items():
         worlds = country.get('world_total_series', [])

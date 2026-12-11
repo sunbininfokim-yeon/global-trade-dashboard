@@ -59,6 +59,19 @@ PRIORITY_COMMODITIES: dict[str, dict[str, str]] = {
     "graphite": {"hs": "2504", "sector": "minerals", "scope_ko": "HS2504 천연 흑연"},
     "tungsten": {"hs": "2611", "sector": "minerals", "scope_ko": "HS2611 텅스텐광·정광"},
     "antimony": {"hs": "2617", "sector": "minerals", "scope_ko": "HS2617 안티몬광·정광"},
+    # Steel products (2026-12-11, steel desk). Monthly World totals ride the
+    # same one-request-per-reporter/month/flow Preview call (no extra calls);
+    # bilateral=False keeps them out of the per-HS partner queue, which would
+    # otherwise grow by a quarter and slow every existing commodity's refresh.
+    "steel_hrc": {"hs": "7208", "sector": "minerals", "scope_ko": "HS7208 열연 평판압연(비코일 후판 포함, 폭 600mm 이상)", "bilateral": False},
+    "steel_crc": {"hs": "7209", "sector": "minerals", "scope_ko": "HS7209 냉연 평판압연(비합금, 폭 600mm 이상)", "bilateral": False},
+    "steel_coated": {"hs": "7210", "sector": "minerals", "scope_ko": "HS7210 도금·피복 평판압연(폭 600mm 이상)", "bilateral": False},
+    "steel_plate": {"hs": "720851", "sector": "minerals", "scope_ko": "HS720851 후판(비코일, 두께 10mm 초과)", "bilateral": False},
+    "steel_long": {"hs": "7214", "sector": "minerals", "scope_ko": "HS7214 봉강·철근(선재 7213 제외)", "bilateral": False},
+    "steel_pipe": {"hs": "7306", "sector": "minerals", "scope_ko": "HS7306 기타 강관(용접강관 등, 무계목 7304·대구경 7305 제외)", "bilateral": False},
+    "steel_stainless": {"hs": "7219", "sector": "minerals", "scope_ko": "HS7219 스테인리스 평판압연(폭 600mm 이상)", "bilateral": False},
+    "steel_semi": {"hs": "7207", "sector": "minerals", "scope_ko": "HS7207 비합금 반제품(슬래브·빌릿)", "bilateral": False},
+    "steel_scrap": {"hs": "7204", "sector": "minerals", "scope_ko": "HS7204 철스크랩", "bilateral": False},
     "wheat": {"hs": "1001", "sector": "agri_trade", "scope_ko": "HS1001 밀·메슬린"},
     "barley": {"hs": "1003", "sector": "agri_trade", "scope_ko": "HS1003 보리"},
     "corn": {"hs": "1005", "sector": "agri_trade", "scope_ko": "HS1005 옥수수"},

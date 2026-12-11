@@ -45,13 +45,34 @@
         soybeans: 'soybeans',
         sugar: 'sugar',
         palm_oil: 'palm_oil',
+        steel_hrc: 'steel_hrc',
+        steel_crc: 'steel_crc',
+        steel_coated: 'steel_coated',
+        steel_plate: 'steel_plate',
+        steel_long: 'steel_long',
+        steel_pipe: 'steel_pipe',
+        steel_stainless: 'steel_stainless',
+        steel_semi: 'steel_semi',
+        steel_scrap: 'steel_scrap',
     };
 
     // Narrow product scopes cannot borrow a broader parent or a related alloy.
-    const PRODUCT_HS = { manganese: '2602', uranium: '284410', uranium_ore: '261210' };
+    const PRODUCT_HS = { manganese: '2602', uranium: '284410', uranium_ore: '261210',
+        // Steel (2026-12-11): monthly World totals on one HS line each; no partners.
+        steel_hrc: '7208', steel_crc: '7209', steel_coated: '7210', steel_plate: '720851', steel_long: '7214', steel_pipe: '7306', steel_stainless: '7219', steel_semi: '7207', steel_scrap: '7204' };
     const inProductScope = (cid, hs) => !PRODUCT_HS[cid]
         || String(hs || '').startsWith(PRODUCT_HS[cid]);
     const PRODUCT_NOTES = {
+        steel_hrc: '월별은 HS7208 전체(비코일 후판 포함) · 지도의 코일 기준(720810·720825~39)보다 넓습니다.',
+        steel_crc: '월별 HS7209 비합금 냉연(폭 600mm 이상).',
+        steel_coated: '월별 HS7210 도금·피복 평판(폭 600mm 이상).',
+        steel_plate: '월별은 HS720851(두께 10mm 초과)만 · 4.75~10mm(720852)는 빠집니다.',
+        steel_long: '월별은 HS7214 봉강·철근만 · 선재(7213)는 빠집니다.',
+        steel_pipe: '월별은 HS7306 기타 강관만 · 무계목(7304)·대구경 용접(7305)은 빠집니다.',
+        steel_stainless: '월별은 HS7219(폭 600mm 이상)만 · 7220은 빠집니다.',
+        steel_semi: '월별 HS7207 비합금 반제품.',
+        steel_scrap: '월별 HS7204 철스크랩.',
+
         manganese: 'HS2602 망간광·정광만 표시 · 페로망간 제외 · 신고 중량을 망간 함유량으로 환산하지 않습니다.',
         uranium: 'HS284410 천연우라늄·화합물만 표시 · 농축우라늄·핵연료 제외 · 신고 중량을 우라늄 함유량(tU)으로 환산하지 않습니다.',
         uranium_ore: 'HS261210 우라늄광·정광만 표시 · 토륨광·천연우라늄 화합물과 합산하지 않으며 중량을 우라늄 함유량(tU)으로 환산하지 않습니다.',

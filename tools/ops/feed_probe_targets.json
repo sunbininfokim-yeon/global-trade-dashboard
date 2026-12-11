@@ -5,30 +5,54 @@
  ],
  "targets": [
   {
-   "group": "cisa_price",
-   "id": "cisa_view_8items",
-   "url": "https://www.chinaisa.org.cn/gxportal/xfpt/portal/viewArticleById",
-   "post": "params=%257B%2522articleId%2522%253A%252276cb5039b709c0e6468babc7e392c5426e08d68a12f824eadc7ecf261ef3bc74%2522%252C%2522columnId%2522%253A%252217b6a9a214c94ccc28e56d4d1a2dbb5acef3e73da431ddc0a849a4dcfc487d04%2522%257D",
-   "show_body": 6000
-  },
-  {
-   "group": "cisa_price",
-   "id": "cisa_view_mainmarket",
-   "url": "https://www.chinaisa.org.cn/gxportal/xfpt/portal/viewArticleById",
-   "post": "params=%257B%2522articleId%2522%253A%25222b8c6c8b9db4fdaa068964290fffb68aee0f896b3f12c873b37cae3405949e11%2522%252C%2522columnId%2522%253A%252217b6a9a214c94ccc28e56d4d1a2dbb5acef3e73da431ddc0a849a4dcfc487d04%2522%257D",
-   "show_body": 4000
-  },
-  {
-   "group": "ktc_detail",
-   "id": "ktc_press_tinplate",
-   "url": "https://www.ktc.go.kr/main.do",
-   "render": true,
-   "render_js": "[...document.querySelectorAll('a')].find(a => a.textContent.includes('석도강판 덤핑조사 예비판정')).click()",
+   "group": "assoc_stats",
+   "id": "jisf_production",
+   "url": "https://www.jisf.or.jp/en/statistics/production/index.html",
+   "link_re": "[^\\\"' ]+\\.(?:xlsx?|csv|pdf|html)",
+   "link_text": true,
+   "samples": 25,
    "context": [
-    "%",
-    "덤핑률"
+    "Crude",
+    "crude steel",
+    "thousand",
+    "tons"
+   ],
+   "context_width": 500
+  },
+  {
+   "group": "assoc_stats",
+   "id": "jisf_production_ts",
+   "url": "https://www.jisf.or.jp/en/statistics/production/TimeSeries.html",
+   "link_re": "[^\\\"' ]+\\.(?:xlsx?|csv|pdf)",
+   "link_text": true,
+   "samples": 25,
+   "context": [
+    "Crude",
+    "Hot",
+    "thousand"
+   ],
+   "context_width": 500
+  },
+  {
+   "group": "assoc_stats",
+   "id": "acobrasil_stats",
+   "url": "https://www.acobrasil.org.br/site/estatistica-mensal/",
+   "link_re": "[^\\\"' ]+\\.(?:pdf|xlsx?)",
+   "link_text": true,
+   "samples": 10,
+   "context": [
+    "Aço Bruto",
+    "aço bruto",
+    "Produção",
+    "consumo aparente"
    ],
    "context_width": 400
+  },
+  {
+   "group": "assoc_stats",
+   "id": "acobrasil_xls",
+   "url": "https://www.acobrasil.org.br/site/wp-content/uploads/2026/11/Performance-Mensal_2026.10.xls",
+   "show_body": 200
   }
  ]
 }
