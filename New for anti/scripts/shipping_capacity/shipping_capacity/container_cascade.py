@@ -90,6 +90,8 @@ def _scenario_path(
             "pulled_from_other_trades_teu": pulled,
             "intra_asia_pulled_teu": local_pulled,
             "intra_asia_capacity_change_pct": -local_pulled / local["deployed_teu"] * 100.0,
+            # Every donor's share of the pull, for the cascade map (sums to pulled).
+            "pulled_by_donor_teu": {donor["id"]: pulled * value / weight_total for donor, value in weighted},
         })
     peak = max(months, key=lambda row: row["pulled_from_other_trades_teu"])
     recovered = next(
