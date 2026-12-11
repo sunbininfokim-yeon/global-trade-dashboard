@@ -1673,7 +1673,6 @@ const msLevelsTab = (D) => {
     const L = kl.latest || {};
 
     return `
-    ${msFactorSection(D, 'foreign_stock_flow')}
     <section class="fin-block fin-block-wide">
         <h2>가격대별 누적 수급 <span class="ms-q">${finEsc(src.quality || '')}</span></h2>
         <p class="fin-lead">
