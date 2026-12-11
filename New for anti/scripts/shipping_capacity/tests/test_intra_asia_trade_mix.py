@@ -162,6 +162,14 @@ class CollectTests(unittest.TestCase):
         self.assertEqual(kor_vnm["container_core_t_est_annualized"], 24)
         self.assertEqual(kor_vnm["container_core_teu_est_annualized"], 2)
 
+    def test_no_weight_anywhere_gives_no_teu_total(self):
+        class NoWeight(FakeComtrade):
+            def fetch(self, **kwargs):
+                return [{**r, "netWgt": 0} for r in super().fetch(**kwargs)]
+        totals = run(client=NoWeight(), tonnes_per_teu=10)["totals"]
+        self.assertIsNone(totals["teu_est"])
+        self.assertEqual(totals["teu_value_coverage"], 0)
+
     def test_zero_weight_means_not_reported(self):
         cells = tidy([row("410", "704", "X", "202601", "85", 5.0, kg=0)], reporter="410", flow="X")
         self.assertIsNone(cells[("704", "202601")]["85"]["kg"])

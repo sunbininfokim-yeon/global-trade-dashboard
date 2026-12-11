@@ -249,7 +249,9 @@ def trade_totals(pairs: list[dict[str, Any]]) -> dict[str, Any]:
     weighed = [p for p in pairs if p.get("container_core_teu_est_annualized") is not None]
     return {
         "container_core_usd": round(usd),
-        "teu_est": round(sum(p["container_core_teu_est_annualized"] for p in weighed)),
+        # null, not 0, when no pair has weight: Comtrade's HS-2 aggregates carry
+        # no netWgt, and "0 TEU" would read as a measurement.
+        "teu_est": round(sum(p["container_core_teu_est_annualized"] for p in weighed)) if weighed else None,
         # Share of the value whose pairs carry a TEU estimate (the TEU total covers only those).
         "teu_value_coverage": round(sum(value(p) for p in weighed) / usd, 4) if usd else None,
     }
