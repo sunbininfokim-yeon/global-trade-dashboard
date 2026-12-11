@@ -2651,6 +2651,65 @@
   const staleBadge = entry => entry.status === 'stale_fallback'
     ? ` ${badge('이전 자료', 'neutral', `이번 수집 실패 · ${entry.fetched_at ? formatDate(entry.fetched_at) : ''} 수집분`)}` : '';
 
+  // "What moves in the boxes": Comtrade HS-2 mix per country pair (slow,
+  // structural) shown under the origin's current PortWatch export trend (fast).
+  const TRADE_MIX_URL = '/public/data/intra_asia_trade_mix_v1.json';
+  const MIX_PORT_GROUP = { KOR: 'korea', CHN: 'china', HKG: 'china', JPN: 'japan', TWN: 'taiwan', SGP: 'southeast_asia', MYS: 'southeast_asia', IDN: 'southeast_asia', THA: 'southeast_asia', VNM: 'southeast_asia', PHL: 'southeast_asia' };
+  let tradeMixPromise = null;
+  const loadTradeMix = () => {
+    tradeMixPromise = tradeMixPromise || fetch(TRADE_MIX_URL, { cache: 'no-cache' })
+      .then(response => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); })
+      .catch(error => { tradeMixPromise = null; throw error; });
+    return tradeMixPromise;
+  };
+  const formatUsdShort = value => {
+    if (!finite(value)) return '—';
+    const n = Number(value);
+    return n >= 1e9 ? `$${formatNumber(n / 1e9, 1)}B` : n >= 1e6 ? `$${formatNumber(n / 1e6, 0)}M` : `$${formatNumber(n)}`;
+  };
+  const formatPeriod = period => /^\d{6}$/.test(period || '') ? `${period.slice(0, 4)}.${period.slice(4)}` : '—';
+
+  const renderTradeMixInto = (mount, monitor) => {
+    loadTradeMix().then(mix => {
+      if (!mount.isConnected) return;
+      const countries = asArray(mix.countries);
+      const pairs = asArray(mix.pairs);
+      const origins = countries.filter(c => pairs.some(p => p.origin === c.iso3));
+      if (!origins.length) { mount.innerHTML = ''; return; }
+      const name = iso3 => countries.find(c => c.iso3 === iso3)?.name_ko || iso3;
+      let origin = origins.some(c => c.iso3 === 'KOR') ? 'KOR' : origins[0].iso3;
+      const draw = () => {
+        const rows = pairs.filter(p => p.origin === origin).sort((a, b) => b.container_core_usd - a.container_core_usd);
+        const group = asArray(monitor?.port_groups).find(g => g.id === MIX_PORT_GROUP[origin]);
+        const exportsNow = group?.metrics?.container_export_t;
+        mount.innerHTML = panel('WHAT MOVES IN THE BOXES', '무엇이 실리나 — 국가 쌍별 컨테이너 상품', `
+          <div class="shipping-observed-window-controls shipping-sim-row" role="group" aria-label="출발국 선택">
+            ${origins.map(c => `<button type="button" data-mix-origin="${escapeHtml(c.iso3)}" aria-pressed="${c.iso3 === origin}">${escapeHtml(c.name_ko)}</button>`).join('')}
+          </div>
+          ${group ? `<div class="shipping-callout"><strong>지금 (PortWatch, ${escapeHtml(group.latest_date || '—')} 기준):</strong> ${escapeHtml(group.name_ko)} 컨테이너 수출 톤 전년 대비 <span class="${ratioTone(exportsNow?.ratio_yoy)}">${ratioPct(exportsNow?.ratio_yoy)}</span>, 직전 4주 대비 <span class="${ratioTone(exportsNow?.ratio_vs_prior_28d)}">${ratioPct(exportsNow?.ratio_vs_prior_28d)}</span>.${group.id === 'southeast_asia' ? ' 동남아는 6개국 합계입니다.' : ''} 아래 상품 구성은 수개월 전 신고값입니다.</div>` : ''}
+          ${table(
+            ['도착국', { label: '컨테이너 화물 (12개월)', align: 'right' }, '주요 품목 (컨테이너 화물 중 비중)', { label: '기간·근거', align: 'right' }],
+            rows.map(p => `<tr>
+              <td style="font-weight:500;color:#f1f5f9">${escapeHtml(name(p.destination))}${p.status === 'stale_fallback' ? ` ${badge('이전 자료', 'neutral')}` : ''}<br><small style="color:#64748b">전체 교역 중 ${formatPct((p.class_share?.container_core || 0) * 100, 0)}</small></td>
+              <td style="text-align:right;font-weight:600">${formatUsdShort(p.container_core_usd)}</td>
+              <td>${asArray(p.top_container_chapters).slice(0, 4).map(c => `<span class="shipping-chip" title="HS ${escapeHtml(c.hs2)}">${escapeHtml(c.name_ko)} ${formatPct((c.share_of_container_core || 0) * 100, 0)}</span>`).join(' ')}</td>
+              <td style="text-align:right">${formatPeriod(p.period_from)}–${formatPeriod(p.period_to)}<br><small style="color:#64748b">${p.basis === 'mirror_destination_imports_cif' ? '도착국 수입 신고(미러)' : '출발국 수출 신고'}${p.months_reported < (mix.window_months || 12) ? ` · ${formatNumber(p.months_reported)}개월` : ''}</small></td>
+            </tr>`).join('')
+          )}
+          <p class="shipping-note">${escapeHtml(mix.boundary_ko || '')} 컨테이너 화물은 HS 2단위 장 중 주로 컨테이너로 운송되는 공산품·소비재·식품만 더했고, 원유·석탄·광석·곡물 같은 벌크는 뺐습니다.</p>`,
+          badge('공식 통계', 'observed', `UN Comtrade · ${formatDate(mix.generated_at)} 수집`));
+        mount.querySelectorAll('[data-mix-origin]').forEach(button => button.addEventListener('click', () => {
+          origin = button.dataset.mixOrigin;
+          draw();
+        }));
+      };
+      draw();
+    }).catch(() => {
+      if (!mount.isConnected) return;
+      mount.innerHTML = '<p class="shipping-empty">국가 쌍별 상품 구성(UN Comtrade)은 아직 수집 전입니다. 매주 수요일 갱신됩니다.</p>';
+    });
+  };
+
   const renderIntraAsiaInto = (data, mount) => {
     mount.innerHTML = '<p class="shipping-empty">역내 아시아 관측을 불러오는 중…</p>';
     loadIntraAsia().then(monitor => {
@@ -2689,6 +2748,7 @@
           )}
           <p class="shipping-note">주간 합계를 52주 전 같은 주와 비교합니다(PortWatch는 보통 1주가량 늦게 갱신). 수입·수출 톤은 PortWatch가 선박 흘수로 추정한 값입니다.</p>`,
           badge('관측', 'observed', 'IMF PortWatch AIS 기반'))}
+        <div data-trade-mix></div>
         ${hubs.length ? panel('HUB PORTS', '주요 허브 항만 컨테이너 기항', `${table(
           ['항만', { label: '최근 7일 기항', align: 'right' }, { label: '전년 대비', align: 'right' }, { label: '직전 4주 대비', align: 'right' }, { label: '수출 톤 전년 대비', align: 'right' }, { label: '기준일', align: 'right' }],
           hubs.map(entry => {
@@ -2728,6 +2788,7 @@
           badge('시나리오 추정', 'estimated', '원문 미확인 앵커 + 배분 가정')) : ''}`;
 
       mount.querySelector('[data-open-simulator]')?.addEventListener('click', event => openSimulatorFor(event.currentTarget.dataset.openSimulator));
+      renderTradeMixInto(mount.querySelector('[data-trade-mix]'), monitor);
       const weeks = asArray(groups[0]?.weekly).slice(-52).map(row => row.week_start);
       if (!weeks.length) return;
       const options = lineChartOptions(value => formatPct(value, 1), { formatTick: value => `${formatNumber(value, 0)}%` });

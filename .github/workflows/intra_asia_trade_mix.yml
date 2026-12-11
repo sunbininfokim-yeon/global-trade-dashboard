@@ -1,0 +1,88 @@
+name: Intra-Asia trade mix
+
+# 해운 › 초크포인트 모니터 › 역내 아시아 — "무엇이 실리나" (UN Comtrade HS-2 by
+# country pair). Weekly: Comtrade fills in 2-6 months late and the mix moves
+# slowly, and the key's daily call budget is shared with
+# commodity_trade_refresh.yml (this run uses about 40 calls). Writes only
+# intra_asia_trade_mix_v1.json; a failed reporter keeps its previous pairs and
+# a total failure commits nothing.
+
+on:
+  schedule:
+    # Wednesdays 05:41 KST (Tue 20:41 UTC).
+    - cron: '41 20 * * 2'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'New for anti/scripts/shipping_capacity/shipping_capacity/intra_asia_trade_mix.py'
+      - 'New for anti/scripts/shipping_capacity/config/intra_asia_trade_mix.json'
+      - 'New for anti/scripts/shipping_capacity/schemas/intra_asia_trade_mix_v1.schema.json'
+      - 'New for anti/scripts/shipping_capacity/tests/test_intra_asia_trade_mix.py'
+      - '.github/workflows/intra_asia_trade_mix.yml'
+
+concurrency:
+  group: intra-asia-trade-mix-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: New for anti/scripts/shipping_capacity
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install validation dependency
+        run: python -m pip install 'jsonschema>=4.21,<5'
+
+      - name: Unit tests
+        run: python -m unittest tests.test_intra_asia_trade_mix -v
+
+      - name: Collect from UN Comtrade
+        if: github.event_name != 'pull_request'
+        env:
+          COMTRADE_API_KEY: ${{ secrets.COMTRADE_API_KEY }}
+        run: python -m shipping_capacity.intra_asia_trade_mix
+
+      - name: Validate against schema
+        if: github.event_name != 'pull_request'
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          from jsonschema import Draft202012Validator, FormatChecker
+          path = pathlib.Path("../../public/data/intra_asia_trade_mix_v1.json")
+          if not path.exists():
+              print("no trade mix file yet (key missing?) - nothing to validate")
+              raise SystemExit(0)
+          schema = json.load(open("schemas/intra_asia_trade_mix_v1.schema.json"))
+          data = json.loads(path.read_text())
+          Draft202012Validator(schema, format_checker=FormatChecker()).validate(data)
+          bases = {}
+          for p in data["pairs"]:
+              bases[p["basis"]] = bases.get(p["basis"], 0) + 1
+          print("intra_asia_trade_mix_v1 valid:", data["status"], len(data["pairs"]), "pairs", bases)
+          PY
+
+      - name: Commit refreshed trade mix
+        if: github.event_name != 'pull_request'
+        working-directory: .
+        run: |
+          [ -f "New for anti/public/data/intra_asia_trade_mix_v1.json" ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "New for anti/public/data/intra_asia_trade_mix_v1.json"
+          git commit -m "chore: refresh intra-Asia trade mix" || exit 0
+          for i in 1 2 3; do
+            git push && exit 0
+            echo "push rejected, rebasing onto latest main and retrying ($i/3)"
+            git pull --rebase --autostash
+          done
+          git push
