@@ -4,7 +4,7 @@ const TEXT={pending:'본문 수집 대기',extracted:'본문 확보',ocr_require
 const STATUS={pending:'대기',running:'실행 중',partial:'수집 진행 중',complete_pass:'목록 한 차례 순회 완료',source_unavailable:'원천 접근 실패'};
 export async function prepare(){
   if(!document.querySelector('link[data-lobbying-css]')){
-    const link=document.createElement('link'); link.rel='stylesheet';link.href='/policy-lobbying/style.css?v=2';link.dataset.lobbyingCss='';document.head.append(link);
+    const link=document.createElement('link'); link.rel='stylesheet';link.href='/policy-lobbying/style.css?v=3';link.dataset.lobbyingCss='';document.head.append(link);
   }
 }
 export function markup(){return '<section class="lobbying" data-lobbying><p role="status">로비·사안 자료를 불러오는 중입니다.</p></section>';}
@@ -30,6 +30,11 @@ export function mount(root,{id,navigate}={}){
   const show=async()=>{
     controller?.abort();controller=new AbortController();
     try{
+      if(id==='cards'){
+        const {mountCards}=await import('./cards.mjs?v=1');
+        if(active)childCleanup=mountCards(root,navigate);
+        return;
+      }
       if(id==='explore'){
         const {mountExplorer}=await import('./explore.mjs');
         if(active)childCleanup=mountExplorer(root,navigate);
@@ -37,6 +42,7 @@ export function mount(root,{id,navigate}={}){
       }
       if(id){const body=await get(id.startsWith('case:')?'cases/'+encodeURIComponent(id.slice(5)):'records/'+encodeURIComponent(id));if(active)root.innerHTML=id.startsWith('case:')?caseMarkup(body):detailMarkup(body);return;}
       root.innerHTML=`<h2>로비·사안</h2><p class="lobby-note">전 국가·전 산업을 수집합니다. 아래 조건은 조회 필터이며 주제 태그는 자동 분류입니다. 등록기관 관계 국가가 문서별 활동 국가를 뜻하지는 않습니다.</p>
+        <button type="button" data-cards>주제 × 국가·기업 × 기관 검색</button>
         <button type="button" data-explore>국가·의뢰인·접촉 대상별 관계 탐색</button>
         <details><summary>전체 수집 진행 상황</summary><div data-coverage></div></details>
         <div class="lobby-cases" data-cases></div>
@@ -63,6 +69,7 @@ export function mount(root,{id,navigate}={}){
     }catch(error){if(active&&error.name!=='AbortError')target.textContent=error.message;}
   };
   const click=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-cards'))navigate('lobbying','cards');
     if(b.hasAttribute('data-explore'))navigate('lobbying','explore');
     if(b.hasAttribute('data-home'))navigate('lobbying');
     if(b.dataset.record)navigate('lobbying',b.dataset.record);
