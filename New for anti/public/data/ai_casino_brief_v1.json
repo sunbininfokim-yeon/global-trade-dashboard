@@ -7,9 +7,9 @@
     "beginner": {
       "title_ko": "초심자 — 직관 비율",
       "bullets_ko": [
-        "오늘 코스피 현금 거래 중, 레버·인버스 ETF 거래는 대략 28.3% 수준",
-        "ETF 시장 안에서는 레버·인버스가 약 35.6%",
-        "‘한 종목’ 레버(삼전·하닉)만 보면 코스피 거래의 약 2.41% — 나머지는 지수/섹터 레버",
+        "레버·인버스 ETF가 코스피 현금 거래의 상당 부분을 차지할 수 있음",
+        "ETF 중 레버·인버스 비중이 큼",
+        "단일종목 레버는 소수, 대부분은 지수형",
         "하닉: 현물 거래 100원이면 레버 ETF가 약 9원 같이 움직임(당일 기준)",
         "삼전: 현물 100원 대비 레버 ETF 약 4원",
         "레버리지 2배 ETF를 100만 원어치 사면, 하이닉스가 1% 움직일 때 그 상품은 대략 2%를 목표로 합니다. 그래서 ‘지갑의 100만 원’이 시장에서는 ‘약 200만 원짜리 베팅’처럼 움직입니다. 우리가 쓰는 노셔널(AUM×2)이 그 의미입니다.",
@@ -22,15 +22,15 @@
       "fields": {
         "trading_share": {
           "as_of": "2026-12-10",
-          "kospi_cash_tv_jo": 14.62,
-          "kosdaq_cash_tv_jo": 7.53,
-          "all_etf_tv_jo": 11.62,
-          "levered_inverse_etf_tv_jo": 4.14,
-          "single_stock_letf_tv_jo": 0.35,
-          "lev_of_all_etf_pct": 35.6,
-          "lev_of_kospi_pct": 28.3,
-          "lev_of_kospi_kosdaq_pct": 18.7,
-          "single_stock_of_kospi_pct": 2.41,
+          "kospi_cash_tv_jo": null,
+          "kosdaq_cash_tv_jo": null,
+          "all_etf_tv_jo": null,
+          "levered_inverse_etf_tv_jo": null,
+          "single_stock_letf_tv_jo": null,
+          "lev_of_all_etf_pct": null,
+          "lev_of_kospi_pct": null,
+          "lev_of_kospi_kosdaq_pct": null,
+          "single_stock_of_kospi_pct": null,
           "stock_letf_over_spot": [
             {
               "ticker": "000660",
@@ -197,8 +197,8 @@
             "hk_notional_usd_bn": null,
             "hk_over_spot_adv": null,
             "hk_notional_missing_reason_ko": "운용사 기준일 AUM 또는 당일 목표 배율 미공개 (가변 배율 구간)",
-            "hk_tv_over_kr_cash_tv": 0.08707547157406663,
-            "hk_tv_as_of": "2026-12-09",
+            "hk_tv_over_kr_cash_tv": 0.0742943591521233,
+            "hk_tv_as_of": "2026-12-10",
             "crypto_oi_usd_bn": 0.0,
             "crypto_oi_over_spot_adv": 0.0,
             "note_ko": "규모 비교용. 스왑→한국 기관 헷지 경로 가능 (YouTube wag reverse / 유튜브 하닉 레버 역산 계열)."
@@ -270,16 +270,16 @@
           },
           "hk_tv_over_kr_cash_tv_by_underlying": {
             "000660": {
-              "as_of": "2026-12-09",
-              "ratio": 0.08707547157406663,
+              "as_of": "2026-12-10",
+              "ratio": 0.0742943591521233,
               "tickers": [
                 "7709.HK"
               ],
               "excluded_other_date": []
             },
             "005930": {
-              "as_of": "2026-12-09",
-              "ratio": 0.01156003020559919,
+              "as_of": "2026-12-10",
+              "ratio": 0.011908670989855628,
               "tickers": [
                 "7747.HK"
               ],
@@ -313,12 +313,12 @@
               "aum_usd": null,
               "aum_as_of": null,
               "notional_exposure_usd": null,
-              "trading_value_usd": 179354052.05620086,
+              "trading_value_usd": 238089755.06256524,
               "trading_value_coverage_complete": true,
               "valued_listing_count": 1,
               "expected_listing_count": 1,
-              "tv_over_kr_cash_tv": 0.08707547157406663,
-              "observed_on": "2026-12-09",
+              "tv_over_kr_cash_tv": 0.0742943591521233,
+              "observed_on": "2026-12-10",
               "stale": false,
               "data_age_calendar_days": 0,
               "kr_spot_impact": "indirect_swap",
@@ -339,12 +339,12 @@
               "aum_usd": null,
               "aum_as_of": null,
               "notional_exposure_usd": null,
-              "trading_value_usd": 18804205.684535,
+              "trading_value_usd": 42615748.52526008,
               "trading_value_coverage_complete": true,
               "valued_listing_count": 1,
               "expected_listing_count": 1,
-              "tv_over_kr_cash_tv": 0.01156003020559919,
-              "observed_on": "2026-12-09",
+              "tv_over_kr_cash_tv": 0.011908670989855628,
+              "observed_on": "2026-12-10",
               "stale": false,
               "data_age_calendar_days": 0,
               "kr_spot_impact": "indirect_swap",
@@ -365,12 +365,12 @@
               "aum_usd": null,
               "aum_as_of": null,
               "notional_exposure_usd": null,
-              "trading_value_usd": 3466056.433562399,
+              "trading_value_usd": 5251736.711149722,
               "trading_value_coverage_complete": false,
               "valued_listing_count": 1,
               "expected_listing_count": 2,
               "tv_over_kr_cash_tv": null,
-              "observed_on": "2026-12-09",
+              "observed_on": "2026-12-10",
               "stale": false,
               "data_age_calendar_days": 0,
               "kr_spot_impact": "indirect_swap",
@@ -429,13 +429,13 @@
                 "aum": 16772744192.0,
                 "currency": "USD",
                 "nav": 30.596,
-                "previous_close": 36.05,
-                "volume": 336513502,
-                "average_volume": 171128507,
+                "previous_close": 30.56,
+                "volume": 173594564,
+                "average_volume": 175714860,
                 "last_bar": {
-                  "close": 30.559999465942383,
-                  "volume": 342476300.0,
-                  "as_of": "2026-12-10"
+                  "close": 33.86000061035156,
+                  "volume": 173594564.0,
+                  "as_of": "2026-12-11"
                 },
                 "source": "Yahoo Finance (yfinance)",
                 "quality": "observed"
@@ -461,13 +461,13 @@
                 "aum": 820744768.0,
                 "currency": "USD",
                 "nav": 55.055,
-                "previous_close": 47.62,
-                "volume": 109678720,
-                "average_volume": 90086339,
+                "previous_close": 54.81,
+                "volume": 73857929,
+                "average_volume": 90834696,
                 "last_bar": {
-                  "close": 54.810001373291016,
-                  "volume": 111037300.0,
-                  "as_of": "2026-12-10"
+                  "close": 49.128501892089844,
+                  "volume": 73859408.0,
+                  "as_of": "2026-12-11"
                 },
                 "source": "Yahoo Finance (yfinance)",
                 "quality": "observed"
@@ -493,13 +493,13 @@
                 "aum": 880055616.0,
                 "currency": "USD",
                 "nav": 6.725,
-                "previous_close": 7.99,
-                "volume": 42606306,
-                "average_volume": 40667073,
+                "previous_close": 6.76,
+                "volume": 24393623,
+                "average_volume": 41100696,
                 "last_bar": {
-                  "close": 6.760000228881836,
-                  "volume": 43442800.0,
-                  "as_of": "2026-12-10"
+                  "close": 6.748499870300293,
+                  "volume": 24393623.0,
+                  "as_of": "2026-12-11"
                 },
                 "source": "Yahoo Finance (yfinance)",
                 "quality": "observed"
@@ -525,13 +525,13 @@
                 "aum": 3418277632.0,
                 "currency": "USD",
                 "nav": 78.199,
-                "previous_close": 91.9784,
-                "volume": 2793148,
-                "average_volume": 928304,
+                "previous_close": 78.01,
+                "volume": 648162,
+                "average_volume": 967287,
                 "last_bar": {
-                  "close": 78.01000213623047,
-                  "volume": 2807100.0,
-                  "as_of": "2026-12-10"
+                  "close": 81.55000305175781,
+                  "volume": 648163.0,
+                  "as_of": "2026-12-11"
                 },
                 "source": "Yahoo Finance (yfinance)",
                 "quality": "observed"
@@ -557,13 +557,13 @@
                 "aum": 70287336.0,
                 "currency": "USD",
                 "nav": 86.16,
-                "previous_close": 76.64,
-                "volume": 952655,
-                "average_volume": 494898,
+                "previous_close": 86.27,
+                "volume": 169292,
+                "average_volume": 502719,
                 "last_bar": {
-                  "close": 86.2699966430664,
-                  "volume": 956500.0,
-                  "as_of": "2026-12-10"
+                  "close": 83.05000305175781,
+                  "volume": 169292.0,
+                  "as_of": "2026-12-11"
                 },
                 "source": "Yahoo Finance (yfinance)",
                 "quality": "observed"
@@ -589,13 +589,13 @@
                 "aum": 30842462208.0,
                 "currency": "USD",
                 "nav": 44.3061,
-                "previous_close": 49.12,
-                "volume": 152493759,
-                "average_volume": 79566169,
+                "previous_close": 44.38,
+                "volume": 52470268,
+                "average_volume": 81230422,
                 "last_bar": {
-                  "close": 44.380001068115234,
-                  "volume": 153918000.0,
-                  "as_of": "2026-12-10"
+                  "close": 46.5,
+                  "volume": 52545172.0,
+                  "as_of": "2026-12-11"
                 },
                 "source": "Yahoo Finance (yfinance)",
                 "quality": "observed"
@@ -621,13 +621,13 @@
                 "aum": 1318052480.0,
                 "currency": "USD",
                 "nav": 49.2471,
-                "previous_close": 44.85,
-                "volume": 77507007,
-                "average_volume": 55681126,
+                "previous_close": 49.2,
+                "volume": 42006329,
+                "average_volume": 56141565,
                 "last_bar": {
-                  "close": 49.20000076293945,
-                  "volume": 78420700.0,
-                  "as_of": "2026-12-10"
+                  "close": 46.810298919677734,
+                  "volume": 42006329.0,
+                  "as_of": "2026-12-11"
                 },
                 "source": "Yahoo Finance (yfinance)",
                 "quality": "observed"
@@ -828,15 +828,15 @@
   },
   "trading_share": {
     "as_of": "2026-12-10",
-    "kospi_cash_tv_jo": 14.62,
-    "kosdaq_cash_tv_jo": 7.53,
-    "all_etf_tv_jo": 11.62,
-    "levered_inverse_etf_tv_jo": 4.14,
-    "single_stock_letf_tv_jo": 0.35,
-    "lev_of_all_etf_pct": 35.6,
-    "lev_of_kospi_pct": 28.3,
-    "lev_of_kospi_kosdaq_pct": 18.7,
-    "single_stock_of_kospi_pct": 2.41,
+    "kospi_cash_tv_jo": null,
+    "kosdaq_cash_tv_jo": null,
+    "all_etf_tv_jo": null,
+    "levered_inverse_etf_tv_jo": null,
+    "single_stock_letf_tv_jo": null,
+    "lev_of_all_etf_pct": null,
+    "lev_of_kospi_pct": null,
+    "lev_of_kospi_kosdaq_pct": null,
+    "single_stock_of_kospi_pct": null,
     "stock_letf_over_spot": [
       {
         "ticker": "000660",
@@ -1019,7 +1019,7 @@
       "id": "foreign_vs_retail",
       "title_en": "Foreign vs retail",
       "title_ko": "외인 vs 개인",
-      "stat": "foreign -0.47조 · retail -0.5조",
+      "stat": "foreign -1.97조 · retail 1.54조",
       "detail_ko": "scope=covered_underlyings_spot · quality=estimated",
       "paper_note": "who absorbs the other side of leverage flows"
     },
@@ -1106,18 +1106,18 @@
     "source": "KRX OpenAPI etp/etf_bydd_trd names 레버리지|인버스 basDd=20261210"
   },
   "foreign_vs_retail": {
-    "foreign_net_krw": -472565073100,
-    "retail_net_krw": -495629265100,
-    "institution_net_krw": 112565168300,
+    "foreign_net_krw": -1965871759900,
+    "retail_net_krw": 1540035952700,
+    "institution_net_krw": -469282041600,
     "scope": "covered_underlyings_spot",
     "quality": "estimated",
     "source": "Naver dealTrendInfos (share nets × close)"
   },
   "flows_kospi_market": {
     "scope": "kospi_cash",
-    "foreign_net_krw": -2668800000000.0,
-    "retail_net_krw": 2313700000000.0,
-    "institution_net_krw": -520500000000.0,
+    "foreign_net_krw": -2664700000000.0,
+    "retail_net_krw": 2309300000000.0,
+    "institution_net_krw": -520300000000.0,
     "source": "https://m.stock.naver.com/api/index/KOSPI/trend",
     "quality": "observed",
     "date_raw": "26.12.11",
@@ -4277,8 +4277,8 @@
     "carried_at": "2026-12-10"
   },
   "letf_category_share": {
-    "kospi_cash_tv_krw": 14619124998070.0,
-    "kospi_cash_tv_jo": 14.62,
+    "kospi_cash_tv_krw": 15232938846519.0,
+    "kospi_cash_tv_jo": 15.23,
     "levered_inverse_tv_krw": 4136688000000.0,
     "levered_inverse_tv_jo": 4.14,
     "long_tv_krw": 2319690000000.0,
@@ -4295,7 +4295,7 @@
         "trading_value_jo": 3.316,
         "aum_proxy_krw": 100486000000.0,
         "share_of_lev_tv_pct": 80.16,
-        "share_of_kospi_tv_pct": 22.681
+        "share_of_kospi_tv_pct": 21.767
       },
       "overseas": {
         "n_products": 25,
@@ -4303,7 +4303,7 @@
         "trading_value_jo": 0.013,
         "aum_proxy_krw": 14002000000.0,
         "share_of_lev_tv_pct": 0.32,
-        "share_of_kospi_tv_pct": 0.089
+        "share_of_kospi_tv_pct": 0.086
       },
       "sector": {
         "n_products": 8,
@@ -4311,7 +4311,7 @@
         "trading_value_jo": 0.456,
         "aum_proxy_krw": 21583000000.0,
         "share_of_lev_tv_pct": 11.02,
-        "share_of_kospi_tv_pct": 3.119
+        "share_of_kospi_tv_pct": 2.994
       },
       "single_stock": {
         "n_products": 16,
@@ -4319,7 +4319,7 @@
         "trading_value_jo": 0.352,
         "aum_proxy_krw": 26304000000.0,
         "share_of_lev_tv_pct": 8.51,
-        "share_of_kospi_tv_pct": 2.407
+        "share_of_kospi_tv_pct": 2.31
       }
     },
     "by_direction": {
@@ -4329,7 +4329,7 @@
         "trading_value_jo": 0.548,
         "aum_proxy_krw": 13454000000.0,
         "share_of_lev_tv_pct": 13.26,
-        "share_of_kospi_tv_pct": 3.751
+        "share_of_kospi_tv_pct": 3.6
       },
       "inverse": {
         "n_products": 30,
@@ -4337,7 +4337,7 @@
         "trading_value_jo": 1.163,
         "aum_proxy_krw": 16916000000.0,
         "share_of_lev_tv_pct": 28.11,
-        "share_of_kospi_tv_pct": 7.955
+        "share_of_kospi_tv_pct": 7.634
       },
       "inverse_2x": {
         "n_products": 2,
@@ -4345,7 +4345,7 @@
         "trading_value_jo": 0.106,
         "aum_proxy_krw": 1484000000.0,
         "share_of_lev_tv_pct": 2.56,
-        "share_of_kospi_tv_pct": 0.723
+        "share_of_kospi_tv_pct": 0.694
       },
       "long": {
         "n_products": 62,
@@ -4353,7 +4353,7 @@
         "trading_value_jo": 2.32,
         "aum_proxy_krw": 130521000000.0,
         "share_of_lev_tv_pct": 56.08,
-        "share_of_kospi_tv_pct": 15.868
+        "share_of_kospi_tv_pct": 15.228
       }
     },
     "top_products_by_tv": [
@@ -4558,15 +4558,15 @@
       "long_aum_share": 0.9391,
       "inverse_aum_share": 0.0609,
       "inverse_tv_share": 0.3514,
-      "retail_net_krw": -443058220000,
-      "foreign_net_krw": -520576132000,
+      "retail_net_krw": 419719412000,
+      "foreign_net_krw": -1018877308000,
       "external_vs_spot": {
         "hk_notional_usd": null,
         "crypto_oi_usd": 0.0,
         "hk_over_spot_adv": null,
         "hk_notional_missing_reason_ko": "운용사 기준일 AUM 또는 당일 목표 배율 미공개 (가변 배율 구간)",
-        "hk_tv_over_kr_cash_tv": 0.08707547157406663,
-        "hk_tv_as_of": "2026-12-09",
+        "hk_tv_over_kr_cash_tv": 0.0742943591521233,
+        "hk_tv_as_of": "2026-12-10",
         "hk_tv_tickers": [
           "7709.HK"
         ],
@@ -4587,15 +4587,15 @@
       "long_aum_share": 0.9866,
       "inverse_aum_share": 0.0134,
       "inverse_tv_share": 0.0512,
-      "retail_net_krw": -52571045100,
-      "foreign_net_krw": 48011058900,
+      "retail_net_krw": 1120316540700,
+      "foreign_net_krw": -946994451900,
       "external_vs_spot": {
         "hk_notional_usd": null,
         "crypto_oi_usd": 0.0,
         "hk_over_spot_adv": null,
         "hk_notional_missing_reason_ko": "운용사 기준일 AUM 또는 당일 목표 배율 미공개 (가변 배율 구간)",
-        "hk_tv_over_kr_cash_tv": 0.01156003020559919,
-        "hk_tv_as_of": "2026-12-09",
+        "hk_tv_over_kr_cash_tv": 0.011908670989855628,
+        "hk_tv_as_of": "2026-12-10",
         "hk_tv_tickers": [
           "7747.HK"
         ],
@@ -4700,8 +4700,8 @@
       "hk_notional_usd_bn": null,
       "hk_over_spot_adv": null,
       "hk_notional_missing_reason_ko": "운용사 기준일 AUM 또는 당일 목표 배율 미공개 (가변 배율 구간)",
-      "hk_tv_over_kr_cash_tv": 0.08707547157406663,
-      "hk_tv_as_of": "2026-12-09",
+      "hk_tv_over_kr_cash_tv": 0.0742943591521233,
+      "hk_tv_as_of": "2026-12-10",
       "crypto_oi_usd_bn": 0.0,
       "crypto_oi_over_spot_adv": 0.0,
       "note_ko": "규모 비교용. 스왑→한국 기관 헷지 경로 가능 (YouTube wag reverse / 유튜브 하닉 레버 역산 계열)."
@@ -5082,8 +5082,8 @@
       "aum_as_of": null,
       "aum_observed": false,
       "notional_exposure_usd": null,
-      "trading_value_usd": 179354052.06,
-      "tv_over_kr_cash_tv": 0.08707547157406663,
+      "trading_value_usd": 238089755.06,
+      "tv_over_kr_cash_tv": 0.0742943591521233,
       "kr_spot_impact": "indirect_swap",
       "note_ko": "HK CSOP swap — 유연 L. KR 현물 리밸런싱과 합산 금지.",
       "rank": null,
@@ -5103,8 +5103,8 @@
       "aum_as_of": null,
       "aum_observed": false,
       "notional_exposure_usd": null,
-      "trading_value_usd": 18804205.68,
-      "tv_over_kr_cash_tv": 0.01156003020559919,
+      "trading_value_usd": 42615748.53,
+      "tv_over_kr_cash_tv": 0.011908670989855628,
       "kr_spot_impact": "indirect_swap",
       "note_ko": "HK CSOP swap — 유연 L. KR 현물 리밸런싱과 합산 금지.",
       "rank": null,
@@ -5124,7 +5124,7 @@
       "aum_as_of": null,
       "aum_observed": false,
       "notional_exposure_usd": null,
-      "trading_value_usd": 3466056.43,
+      "trading_value_usd": 5251736.71,
       "tv_over_kr_cash_tv": null,
       "kr_spot_impact": "indirect_swap",
       "note_ko": "HK CSOP swap — 유연 L. KR 현물 리밸런싱과 합산 금지.",
