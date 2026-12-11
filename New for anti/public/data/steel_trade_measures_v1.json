@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-11T04:19:55.548Z",
+ "generated_at": "2026-12-11T04:25:33.984Z",
  "source": {
   "name": "Federal Register (U.S. Department of Commerce, International Trade Administration)",
   "api": "https://www.federalregister.gov/api/v1/documents.json",
@@ -13,12 +13,30 @@
   "note_ko": "미국 상무부 ITA의 철강 반덤핑·상계관세 공고 제목·일자·원문 링크입니다. 세율은 공고마다 업체별로 달라 이 표에 싣지 않습니다."
  },
  "notice_count": 1463,
- "case_count": 401,
+ "case_count": 400,
  "eu_source": {
   "name": "EU TRON (DG TRADE trade defence investigations, ongoing)",
   "api": "https://tron.trade.ec.europa.eu/investigations/api/eucase/list/ongoing",
-  "case_count": 29,
+  "case_count": 28,
   "error": null
+ },
+ "kr_source": {
+  "name": "무역위원회 무역구제조사 진행·종결 (브라우저로 렌더링한 목록)",
+  "url": "https://www.ktc.go.kr/main.do",
+  "log": [
+   {
+    "menu": "ongoing",
+    "rows": 0,
+    "steel": 0
+   },
+   {
+    "menu": "closed",
+    "rows": 5,
+    "steel": 0
+   }
+  ],
+  "carried_over": true,
+  "case_count": 0
  },
  "cases": [
   {
@@ -13742,7 +13760,7 @@
    "product_en": "Wire rod",
    "key": "steel_long",
    "country": "China",
-   "duty": "AD",
+   "duty": "REVIEW",
    "notices": [
     {
      "date": "2026-10-11",
@@ -13769,7 +13787,7 @@
    "product_en": "Stainless steel cold-rolled products (SSCR)",
    "key": "steel_stainless",
    "country": "India",
-   "duty": "AD",
+   "duty": "REVIEW",
    "notices": [
     {
      "date": "2026-09-29",
@@ -13793,37 +13811,10 @@
   },
   {
    "jurisdiction": "EU",
-   "product_en": "Stainless steel cold-rolled products (SSCR)",
-   "key": "steel_stainless",
-   "country": "India",
-   "duty": "AD",
-   "notices": [
-    {
-     "date": "2026-09-29",
-     "stage": "interim_review",
-     "stage_ko": "중간재심 진행 중",
-     "title": "R874 Stainless steel cold-rolled products (SSCR) (Partial interim review)",
-     "document_number": "R874",
-     "url": "https://tron.trade.ec.europa.eu/investigations/case-view?caseId=2909"
-    }
-   ],
-   "latest": {
-    "date": "2026-09-29",
-    "stage": "interim_review",
-    "stage_ko": "중간재심 진행 중",
-    "title": "R874 Stainless steel cold-rolled products (SSCR) (Partial interim review)",
-    "document_number": "R874",
-    "url": "https://tron.trade.ec.europa.eu/investigations/case-view?caseId=2909"
-   },
-   "notice_count": 1,
-   "in_force": true
-  },
-  {
-   "jurisdiction": "EU",
    "product_en": "Stainless steel cold-rolled flat products",
    "key": "steel_stainless",
    "country": "India",
-   "duty": "AD",
+   "duty": "REVIEW",
    "notices": [
     {
      "date": "2026-09-29",
@@ -13850,7 +13841,7 @@
    "product_en": "Stainless steel cold-rolled flat products",
    "key": "steel_stainless",
    "country": "Indonesia",
-   "duty": "AD",
+   "duty": "REVIEW",
    "notices": [
     {
      "date": "2026-09-29",
@@ -13958,7 +13949,7 @@
    "product_en": "Stainless steel cold-rolled flat products",
    "key": "steel_stainless",
    "country": "China",
-   "duty": "AD",
+   "duty": "REVIEW",
    "notices": [
     {
      "date": "2026-09-14",
@@ -13985,7 +13976,7 @@
    "product_en": "Stainless steel cold-rolled flat products",
    "key": "steel_stainless",
    "country": "Taiwan",
-   "duty": "AD",
+   "duty": "REVIEW",
    "notices": [
     {
      "date": "2026-09-14",
@@ -14012,7 +14003,7 @@
    "product_en": "Stainless steel cold-rolled flat products",
    "key": "steel_stainless",
    "country": "India",
-   "duty": "AD",
+   "duty": "REVIEW",
    "notices": [
     {
      "date": "2026-09-14",
@@ -14039,7 +14030,7 @@
    "product_en": "Stainless steel cold-rolled flat products",
    "key": "steel_stainless",
    "country": "Indonesia",
-   "duty": "AD",
+   "duty": "REVIEW",
    "notices": [
     {
      "date": "2026-09-14",
@@ -14066,7 +14057,7 @@
    "product_en": "PSC wires and strands (certain pre-and post-stressing wires and wire strands of non-alloy steel)",
    "key": "steel",
    "country": "China",
-   "duty": "AD",
+   "duty": "REVIEW",
    "notices": [
     {
      "date": "2026-08-31",
@@ -14093,7 +14084,7 @@
    "product_en": "Hot-rolled flat steel products of iron, non-alloy (certain)",
    "key": "steel_hrc",
    "country": "Turkey",
-   "duty": "AD",
+   "duty": "REVIEW",
    "notices": [
     {
      "date": "2026-07-05",
@@ -14201,7 +14192,7 @@
    "product_en": "Welded tubes and pipes of iron or non-alloy steel",
    "key": "steel_pipe",
    "country": "Belarus",
-   "duty": "AD",
+   "duty": "REVIEW",
    "notices": [
     {
      "date": "2026-04-16",
@@ -14228,7 +14219,7 @@
    "product_en": "Welded tubes and pipes of iron or non-alloy steel",
    "key": "steel_pipe",
    "country": "China",
-   "duty": "AD",
+   "duty": "REVIEW",
    "notices": [
     {
      "date": "2026-04-16",
@@ -14255,7 +14246,7 @@
    "product_en": "Welded tubes and pipes of iron or non-alloy steel",
    "key": "steel_pipe",
    "country": "Russia",
-   "duty": "AD",
+   "duty": "REVIEW",
    "notices": [
     {
      "date": "2026-04-16",
@@ -14281,7 +14272,7 @@
    "jurisdiction": "EU",
    "product_en": "Grain-oriented flat-rolled products of silicon-electrical steel",
    "key": "steel",
-   "country": "Erga Omnes",
+   "country": "전 원산지",
    "duty": "SG",
    "notices": [
     {
@@ -14309,12 +14300,12 @@
    "product_en": "Ductile pipes (tubes and pipes of ductile cast iron)",
    "key": "steel_pipe",
    "country": "India",
-   "duty": "AD",
+   "duty": "REVIEW",
    "notices": [
     {
      "date": "2026-03-09",
-     "stage": "other",
-     "stage_ko": "Refund Investigation 진행 중",
+     "stage": "refund",
+     "stage_ko": "관세 환급 조사 진행 중",
      "title": "RF75/41-46-47-52 Ductile pipes (tubes and pipes of ductile cast iron) (Refund Investigation)",
      "document_number": "RF75/41-46-47-52",
      "url": "https://tron.trade.ec.europa.eu/investigations/case-view?caseId=2839"
@@ -14322,8 +14313,8 @@
    ],
    "latest": {
     "date": "2026-03-09",
-    "stage": "other",
-    "stage_ko": "Refund Investigation 진행 중",
+    "stage": "refund",
+    "stage_ko": "관세 환급 조사 진행 중",
     "title": "RF75/41-46-47-52 Ductile pipes (tubes and pipes of ductile cast iron) (Refund Investigation)",
     "document_number": "RF75/41-46-47-52",
     "url": "https://tron.trade.ec.europa.eu/investigations/case-view?caseId=2839"
@@ -14334,14 +14325,14 @@
   {
    "jurisdiction": "EU",
    "product_en": "Tinplate",
-   "key": "steel_plate",
+   "key": "steel_coated",
    "country": "China",
-   "duty": "AD",
+   "duty": "REVIEW",
    "notices": [
     {
      "date": "2026-02-25",
-     "stage": "other",
-     "stage_ko": "New Exporting producer treatment Review 진행 중",
+     "stage": "new_shipper",
+     "stage_ko": "신속·신규수출자 재심 진행 중",
      "title": "NEPT24-02 Tinplate (New Exporting producer treatment Review)",
      "document_number": "NEPT24-02",
      "url": "https://tron.trade.ec.europa.eu/investigations/case-view?caseId=2858"
@@ -14349,8 +14340,8 @@
    ],
    "latest": {
     "date": "2026-02-25",
-    "stage": "other",
-    "stage_ko": "New Exporting producer treatment Review 진행 중",
+    "stage": "new_shipper",
+    "stage_ko": "신속·신규수출자 재심 진행 중",
     "title": "NEPT24-02 Tinplate (New Exporting producer treatment Review)",
     "document_number": "NEPT24-02",
     "url": "https://tron.trade.ec.europa.eu/investigations/case-view?caseId=2858"
@@ -14363,7 +14354,7 @@
    "product_en": "Stainless steel hot-rolled flat products",
    "key": "steel_stainless",
    "country": "Indonesia",
-   "duty": "AD",
+   "duty": "REVIEW",
    "notices": [
     {
      "date": "2025-10-02",
@@ -14390,7 +14381,7 @@
    "product_en": "Stainless steel hot-rolled flat products",
    "key": "steel_stainless",
    "country": "China",
-   "duty": "AD",
+   "duty": "REVIEW",
    "notices": [
     {
      "date": "2025-10-02",
@@ -14417,7 +14408,7 @@
    "product_en": "Stainless steel hot-rolled flat products",
    "key": "steel_stainless",
    "country": "Taiwan",
-   "duty": "AD",
+   "duty": "REVIEW",
    "notices": [
     {
      "date": "2025-10-02",
@@ -14444,12 +14435,12 @@
    "product_en": "Cast iron articles (certain)",
    "key": "steel",
    "country": "China",
-   "duty": "AD",
+   "duty": "REVIEW",
    "notices": [
     {
      "date": "2025-09-22",
-     "stage": "other",
-     "stage_ko": "New Exporting producer treatment Review 진행 중",
+     "stage": "new_shipper",
+     "stage_ko": "신속·신규수출자 재심 진행 중",
      "title": "NEPT26-01 Cast iron articles (certain) (New Exporting producer treatment Review)",
      "document_number": "NEPT26-01",
      "url": "https://tron.trade.ec.europa.eu/investigations/case-view?caseId=2838"
@@ -14457,8 +14448,8 @@
    ],
    "latest": {
     "date": "2025-09-22",
-    "stage": "other",
-    "stage_ko": "New Exporting producer treatment Review 진행 중",
+    "stage": "new_shipper",
+    "stage_ko": "신속·신규수출자 재심 진행 중",
     "title": "NEPT26-01 Cast iron articles (certain) (New Exporting producer treatment Review)",
     "document_number": "NEPT26-01",
     "url": "https://tron.trade.ec.europa.eu/investigations/case-view?caseId=2838"
@@ -14471,12 +14462,12 @@
    "product_en": "Stainless steel cold-rolled products",
    "key": "steel_stainless",
    "country": "India",
-   "duty": "AD",
+   "duty": "REVIEW",
    "notices": [
     {
      "date": "2024-03-03",
-     "stage": "other",
-     "stage_ko": "Refund Investigation 진행 중",
+     "stage": "refund",
+     "stage_ko": "관세 환급 조사 진행 중",
      "title": "RF86-01 Stainless steel cold-rolled products (Refund Investigation)",
      "document_number": "RF86-01",
      "url": "https://tron.trade.ec.europa.eu/investigations/case-view?caseId=2719"
@@ -14484,8 +14475,8 @@
    ],
    "latest": {
     "date": "2024-03-03",
-    "stage": "other",
-    "stage_ko": "Refund Investigation 진행 중",
+    "stage": "refund",
+    "stage_ko": "관세 환급 조사 진행 중",
     "title": "RF86-01 Stainless steel cold-rolled products (Refund Investigation)",
     "document_number": "RF86-01",
     "url": "https://tron.trade.ec.europa.eu/investigations/case-view?caseId=2719"
@@ -14498,12 +14489,12 @@
    "product_en": "Stainless steel cold-rolled products",
    "key": "steel_stainless",
    "country": "Indonesia",
-   "duty": "AD",
+   "duty": "REVIEW",
    "notices": [
     {
      "date": "2024-03-03",
-     "stage": "other",
-     "stage_ko": "Refund Investigation 진행 중",
+     "stage": "refund",
+     "stage_ko": "관세 환급 조사 진행 중",
      "title": "RF86-01 Stainless steel cold-rolled products (Refund Investigation)",
      "document_number": "RF86-01",
      "url": "https://tron.trade.ec.europa.eu/investigations/case-view?caseId=2719"
@@ -14511,8 +14502,8 @@
    ],
    "latest": {
     "date": "2024-03-03",
-    "stage": "other",
-    "stage_ko": "Refund Investigation 진행 중",
+    "stage": "refund",
+    "stage_ko": "관세 환급 조사 진행 중",
     "title": "RF86-01 Stainless steel cold-rolled products (Refund Investigation)",
     "document_number": "RF86-01",
     "url": "https://tron.trade.ec.europa.eu/investigations/case-view?caseId=2719"
