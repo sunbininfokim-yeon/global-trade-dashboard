@@ -2776,11 +2776,12 @@
   // Hong Kong, Shenzhen and Kaohsiung crowd together: those two labels go left
   // (Hong Kong below, Shenzhen above) so they clear Taiwan's.
   const MIX_LABEL_OFFSET = { HKG: [-8, 13], CHN_S: [-8, -6] };
-  const renderMixMap = ({ geo, lanes, pairs, origin, dest, countries }) => {
+  const renderMixMap = ({ geo, lanes, pairs, origin, dest, countries, direction = 'out' }) => {
+    const partnerOf = p => direction === 'in' ? p.origin : p.destination;
     const name = iso3 => countries.find(c => c.iso3 === iso3)?.name_ko || iso3;
     const selectable = new Set(countries.map(c => c.iso3));
     const lane = (a, b) => asArray(lanes?.lanes).find(l => (l.a === a && l.b === b) || (l.a === b && l.b === a));
-    const rows = pairs.filter(p => p.origin === origin);
+    const rows = pairs.filter(p => (direction === 'in' ? p.destination : p.origin) === origin);
     const annual = p => p.container_core_usd_annualized ?? p.container_core_usd;
     const max = Math.max(1, ...rows.map(annual));
     // One path per engine leg: China pairs fan out to its north/south ports by
@@ -2792,10 +2793,10 @@
       const path = l.a === leg.a ? l.path : [...l.path].reverse();
       const top = asArray(p.top_container_chapters)[0];
       const width = 1.2 + 7 * Math.sqrt(annual(p) * leg.share / max);
-      const active = p.destination === dest;
+      const active = partnerOf(p) === dest;
       const split = leg.share < 1 ? ` · 이 경로 ${formatPct(leg.share * 100, 0)}` : '';
       return `<path d="M${path.map(mixPoint).join('L')}" fill="none" stroke="${mixColor(top?.hs2)}" stroke-width="${width.toFixed(1)}"${l.overland ? ' stroke-dasharray="2 4"' : ''}
-        stroke-linecap="round" stroke-linejoin="round" opacity="${active ? 0.95 : 0.45}" data-mix-dest="${escapeHtml(p.destination)}" style="cursor:pointer">
+        stroke-linecap="round" stroke-linejoin="round" opacity="${active ? 0.95 : 0.45}" data-mix-dest="${escapeHtml(partnerOf(p))}" style="cursor:pointer">
         <title>${escapeHtml(`${name(p.origin)} → ${name(p.destination)} · ${formatUsdShort(p.container_core_usd)} (${p.months_reported}개월${p.months_reported < 12 ? `, 연환산 ${formatUsdShort(annual(p))}` : ''}) · 1위 ${top?.name_ko || '—'}${split} · ${l.overland ? '육로·하천' : `해로 ${formatNumber(l.distance_nm)}nm`}`)}</title></path>`;
     }).join('')).join('');
     const corridors = asArray(lanes?.corridors).map(c => asArray(c.bboxes).map(([w, s, e, n], i) => `
@@ -2814,7 +2815,7 @@
     const legend = [['85', '전기·전자'], ['84', '기계·컴퓨터'], ['39', '플라스틱'], ['87', '자동차·부품'], ['', '기타']]
       .map(([hs, label]) => `<span><i style="background:${hs ? mixColor(hs) : MIX_OTHER_COLOR}"></i>${label}</span>`).join('');
     return `
-      <svg viewBox="0 0 ${MIX_MAP.W} ${MIX_MAP.H}" class="mix-map-svg" role="img" aria-label="${escapeHtml(name(origin))}에서 나가는 컨테이너 화물 흐름">
+      <svg viewBox="0 0 ${MIX_MAP.W} ${MIX_MAP.H}" class="mix-map-svg" role="img" aria-label="${escapeHtml(name(origin))}${direction === 'in' ? '으로 들어오는' : '에서 나가는'} 컨테이너 화물 흐름">
         <rect width="${MIX_MAP.W}" height="${MIX_MAP.H}" fill="#0b1220" />
         ${mixLandPaths(geo, selectable, origin)}
         ${corridors}
@@ -2837,6 +2838,7 @@
       ${asArray(p.legs).length > 1 || asArray(p.legs).some(leg => /CHN_[NS]/.test(leg.a + leg.b)) ? `<p class="shipping-note">중국 구간: ${asArray(p.legs).map(leg => `${escapeHtml(/CHN_N/.test(leg.a + leg.b) ? '화북·화동(상하이)' : '화남(선전)')} ${formatPct(leg.share * 100, 0)}`).join(' · ')}${asArray(p.legs).some(leg => leg.a === 'HKG' || leg.b === 'HKG') ? ' — 홍콩↔화남은 육로·하천이라 해상 회랑에 넣지 않습니다.' : ''}</p>` : ''}
       <div class="shipping-chart-wrap mix-pair-chart"><canvas id="shipping-mix-pair-chart" role="img" aria-label="월별 컨테이너 화물액"></canvas></div>
       <div>${asArray(p.top_container_chapters).map(c => `<span class="shipping-chip" title="HS ${escapeHtml(c.hs2)}"><i class="mix-dot" style="background:${mixColor(c.hs2)}"></i>${escapeHtml(c.name_ko)} ${formatPct((c.share_of_container_core || 0) * 100, 0)}</span>`).join('')}</div>
+      ${['HKG', 'SGP'].includes(p.origin) ? `<p class="shipping-note"><strong>재수출 주의:</strong> ${escapeHtml(name(p.origin))} 수출의 상당 부분은 다른 나라에서 들여와 다시 내보내는 재수출이라, 실제 원산지는 중국·말레이시아 등 다른 나라일 수 있습니다.</p>` : ''}
       <p class="shipping-note">월별 컨테이너 화물액(백만 달러, Comtrade 신고 기준)입니다. 가장 최근 달은 ${formatPeriod(p.period_to)}이고, 그 뒤의 흐름은 위 PortWatch 관측으로 봅니다.</p>`;
   };
 
@@ -2876,7 +2878,16 @@
         </tr>`;
       }).join('')
     )}<p class="shipping-note">국가마다 대표 항만 하나(부산·상하이·도쿄·가오슝 등)에서 바닷길을 계산해, 그 길이 지나는 회랑에 국가 쌍의 컨테이너 화물을 더했습니다. 한 흐름이 여러 회랑을 지나므로 비중 합은 100%를 넘습니다. 신고가 12개월에 못 미치는 쌍은 연환산해 더했습니다. 중국은 화북·화동(상하이)과 화남(선전) 두 항만으로 나눠, PortWatch 허브 항만(상하이·닝보·칭다오 : 선전·광저우)의 1년 평균 컨테이너 기항 비율(${escapeHtml(chinaSplitText(mix.china_split))})로 물량을 배분했고, 홍콩↔화남은 육로·하천이라 뺐습니다. TEU는 품목별 금액을 출발국의 HS 6단위 연간 수출 신고에서 구한 품목 단가($/kg)로 무게로 바꾼 뒤(대만은 다른 나라 중앙값), 적재 컨테이너 1TEU당 ${formatNumber(mix.tonnes_per_teu)}t(캐스케이딩 모델과 같은 가정)으로 나눈 연간 적재 물량입니다. 오른쪽은 같은 해협의 실제 통항 관측입니다 — 회랑이 막히거나 줄면 왼쪽 화물이 우회·지연 대상입니다.</p>`,
-      badge('관측 + 계산', 'estimated', 'Comtrade 국가 쌍 × searoute 바닷길'));
+      badge('관측 + 계산', 'estimated', 'Comtrade 국가 쌍 × searoute 바닷길'))
+      + asArray(mix.closures).map(c => panel('CORRIDOR CLOSURE', `${c.name_ko}이 막히면 — ${c.via_ko || '우회'}`, `
+        <div class="shipping-kpi-grid">
+          ${kpi('우회해야 하는 컨테이너 화물 (연)', formatUsdShort(c.affected_usd), finite(c.affected_teu) ? `적재 약 ${formatTeuShort(c.affected_teu)}` : '')}
+          ${kpi('평균 추가 항해', `+${formatNumber(c.avg_extra_nm)}nm`, `편도 약 +${formatNumber(c.avg_extra_days, 1)}일 (${formatNumber(c.assumptions?.speed_kn)}노트)`)}
+          ${kpi('더 필요한 선복', finite(c.extra_capacity_teu) ? formatTeuShort(c.extra_capacity_teu) : '—', finite(c.share_of_intra_asia_deployed_pct) ? `역내 아시아 투입 선복의 ${formatPct(c.share_of_intra_asia_deployed_pct, 1)}` : '')}
+          ${c.stranded_usd ? kpi('우회로 없음', formatUsdShort(c.stranded_usd), '항만이 회랑 안에 있음') : ''}
+        </div>
+        <p class="shipping-note">이 회랑을 지나는 국가 쌍 구간마다 ${escapeHtml(c.via_ko || '우회')} 경로(searoute)로 다시 계산했습니다. 더 필요한 선복 = 연간 적재 TEU × 늘어난 항해일 ÷ 365 ÷ 적재율 ${formatPct((c.assumptions?.load_factor || 0) * 100, 0)} — 같은 화물을 같은 주기로 실으려면 바다 위에 더 있어야 하는 컨테이너 칸 수입니다. 항만 혼잡·보험·운임 변화와 화물이 다른 항로·항만으로 옮겨 가는 효과는 넣지 않았습니다. 대만해협은 우회 거리가 짧아(대만 동쪽으로 수백 해리) 선복 부족 자체는 작게 나옵니다 — 실제 봉쇄의 큰 비용은 대만 항만 접근, 보험·전쟁 위험 할증, 공급망 중단에서 나옵니다.</p>`,
+        badge('시나리오 추정', 'estimated', 'Comtrade 국가 쌍 × searoute 우회로 × 가정 속도·적재율'))).join('');
   };
 
   const renderTradeMixInto = (mount, monitor, data) => {
@@ -2890,11 +2901,13 @@
       const windowMonths = mix.window_months || 12;
       let origin = origins.some(c => c.iso3 === 'KOR') ? 'KOR' : origins[0].iso3;
       let dest = null;
+      let direction = 'out';
+      const partnerOf = p => direction === 'in' ? p.origin : p.destination;
       const draw = () => {
         const annual = p => p.container_core_usd_annualized ?? p.container_core_usd;
-        const rows = pairs.filter(p => p.origin === origin).sort((a, b) => annual(b) - annual(a));
-        if (!rows.some(p => p.destination === dest)) dest = rows[0]?.destination || null;
-        const selected = rows.find(p => p.destination === dest);
+        const rows = pairs.filter(p => (direction === 'in' ? p.destination : p.origin) === origin).sort((a, b) => annual(b) - annual(a));
+        if (!rows.some(p => partnerOf(p) === dest)) dest = rows[0] ? partnerOf(rows[0]) : null;
+        const selected = rows.find(p => partnerOf(p) === dest);
         const group = asArray(monitor?.port_groups).find(g => g.id === MIX_PORT_GROUP[origin]);
         const exportsNow = group?.metrics?.container_export_t;
         const old = mount.querySelector('#shipping-mix-pair-chart');
@@ -2903,15 +2916,19 @@
           <div class="shipping-observed-window-controls shipping-sim-row" role="group" aria-label="출발국 선택">
             ${origins.map(c => `<button type="button" data-mix-origin="${escapeHtml(c.iso3)}" aria-pressed="${c.iso3 === origin}">${escapeHtml(c.name_ko)}</button>`).join('')}
           </div>
+          <div class="shipping-observed-type-controls shipping-sim-row" role="group" aria-label="흐름 방향">
+            <button type="button" data-mix-direction="out" aria-pressed="${direction === 'out'}">나가는 화물 (수출)</button>
+            <button type="button" data-mix-direction="in" aria-pressed="${direction === 'in'}">들어오는 화물 (수입)</button>
+          </div>
           ${group ? `<div class="shipping-callout"><strong>지금 (PortWatch, ${escapeHtml(group.latest_date || '—')} 기준):</strong> ${escapeHtml(group.name_ko)} 컨테이너 수출 톤 전년 대비 <span class="${ratioTone(exportsNow?.ratio_yoy)}">${ratioPct(exportsNow?.ratio_yoy)}</span>, 직전 4주 대비 <span class="${ratioTone(exportsNow?.ratio_vs_prior_28d)}">${ratioPct(exportsNow?.ratio_vs_prior_28d)}</span>.${group.id === 'southeast_asia' ? ' 동남아는 6개국 합계입니다.' : ''} 아래 상품 구성은 수개월 전 신고값입니다.</div>` : ''}
           ${lanes ? `<div class="mix-map-grid">
-            <div class="mix-map">${renderMixMap({ geo, lanes, pairs, origin, dest, countries })}</div>
+            <div class="mix-map">${renderMixMap({ geo, lanes, pairs, origin, dest, countries, direction })}</div>
             <div class="mix-pair">${renderPairDetail(selected, name, windowMonths)}</div>
           </div>` : ''}
           ${table(
-            ['도착국', { label: '컨테이너 화물 (최근 신고 12개월)', align: 'right' }, '주요 품목 (컨테이너 화물 중 비중)', { label: '기간·근거', align: 'right' }],
-            rows.map(p => `<tr data-mix-dest="${escapeHtml(p.destination)}" style="cursor:pointer"${p.destination === dest ? ' class="is-selected"' : ''}>
-              <td style="font-weight:500;color:#f1f5f9">${escapeHtml(name(p.destination))}${p.status === 'stale_fallback' ? ` ${badge('이전 자료', 'neutral')}` : ''}<br><small style="color:#64748b">전체 교역 중 ${formatPct((p.class_share?.container_core || 0) * 100, 0)}</small></td>
+            [direction === 'in' ? '출발국' : '도착국', { label: '컨테이너 화물 (최근 신고 12개월)', align: 'right' }, '주요 품목 (컨테이너 화물 중 비중)', { label: '기간·근거', align: 'right' }],
+            rows.map(p => `<tr data-mix-dest="${escapeHtml(partnerOf(p))}" style="cursor:pointer"${partnerOf(p) === dest ? ' class="is-selected"' : ''}>
+              <td style="font-weight:500;color:#f1f5f9">${escapeHtml(name(partnerOf(p)))}${p.status === 'stale_fallback' ? ` ${badge('이전 자료', 'neutral')}` : ''}<br><small style="color:#64748b">전체 교역 중 ${formatPct((p.class_share?.container_core || 0) * 100, 0)}</small></td>
               <td style="text-align:right;font-weight:600">${formatUsdShort(p.container_core_usd)}${p.months_reported < windowMonths ? `<br><small style="color:#fbbf24;font-weight:400">${formatNumber(p.months_reported)}개월치 · 연환산 ${formatUsdShort(annual(p))}</small>` : ''}</td>
               <td>${asArray(p.top_container_chapters).slice(0, 4).map(c => `<span class="shipping-chip" title="HS ${escapeHtml(c.hs2)}">${escapeHtml(c.name_ko)} ${formatPct((c.share_of_container_core || 0) * 100, 0)}</span>`).join(' ')}</td>
               <td style="text-align:right">${formatPeriod(p.period_from)}–${formatPeriod(p.period_to)}<br><small style="color:#64748b">${p.basis === 'mirror_destination_imports_cif' ? '도착국 수입 신고(미러)' : '출발국 수출 신고'}${p.months_reported < windowMonths ? ` · ${formatNumber(p.months_reported)}개월` : ''}</small></td>
@@ -2937,6 +2954,11 @@
           const next = el.dataset.mixOrigin || el.dataset.mixCountry;
           if (!origins.some(c => c.iso3 === next)) return;
           origin = next;
+          draw();
+        }));
+        mount.querySelectorAll('[data-mix-direction]').forEach(el => el.addEventListener('click', () => {
+          direction = el.dataset.mixDirection;
+          dest = null;
           draw();
         }));
         mount.querySelectorAll('[data-mix-dest]').forEach(el => el.addEventListener('click', () => {
