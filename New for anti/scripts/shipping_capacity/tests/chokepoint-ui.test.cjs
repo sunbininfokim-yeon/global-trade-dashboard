@@ -279,3 +279,9 @@ test('anomaly badge and Lunar New Year shading come from the engine flags', () =
   assert.match(source, /a\.flag === 'holiday_affected'/);
   assert.match(source, /filter\(row => row\.lny\)/);
 });
+
+test('cascade step overlays the 2024 Red Sea backtest from its own artifact', () => {
+  assert.match(source, /const BACKTEST_URL = '\/public\/data\/intra_asia_backtest_v1\.json'/);
+  assert.match(source, /attachBacktest\(pane\)/);
+  assert.match(source, /head\.model_comparison/);
+});
