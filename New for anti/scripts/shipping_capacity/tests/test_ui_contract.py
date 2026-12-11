@@ -46,7 +46,7 @@ class ShippingUiContractTests(unittest.TestCase):
         source = self.index_html_source
         for target in (
             "shipping_fleet", "shipping_routes", "shipping_arctic",
-            "shipping_chokepoints", "shipping_simulator",
+            "shipping_chokepoints", "shipping_intra_asia", "shipping_simulator",
             "shipping_regcost", "shipping_carbon", "shipping_fueleu", "shipping_netzero",
         ):
             self.assertIn(f'data-target="{target}"', source)

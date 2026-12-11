@@ -231,7 +231,7 @@ test('shipping views are grouped into four questions with sub-tabs', () => {
     [...groups.matchAll(/label: '([^']+)'/g)].map(match => match[1]),
     ['선대·항로', '초크포인트 모니터', '봉쇄 시뮬레이터', '탈탄소 규제 비용'],
   );
-  for (const target of ['shipping_fleet', 'shipping_routes', 'shipping_arctic', 'shipping_chokepoints',
+  for (const target of ['shipping_fleet', 'shipping_routes', 'shipping_arctic', 'shipping_chokepoints', 'shipping_intra_asia',
     'shipping_simulator', 'shipping_regcost', 'shipping_carbon', 'shipping_fueleu', 'shipping_netzero']) {
     assert.match(groups, new RegExp(`'${target}'`));
   }
@@ -246,4 +246,12 @@ test('simulator inputs match the selected preset rather than using Hormuz 80% ev
     assert.equal(controls.closure, Math.round(preset.closure_fraction * 100));
     assert.equal(controls.duration, preset.duration_days);
   }
+});
+
+test('intra-Asia monitor reads its own artifact and keeps the model beside, not inside, it', () => {
+  assert.match(source, /const INTRA_ASIA_URL = '\/public\/data\/intra_asia_shipping_v1\.json'/);
+  assert.match(source, /shipping_intra_asia: renderIntraAsia/);
+  // A missing file (before the first collection) is a waiting state, not an error page.
+  assert.match(source, /첫 수집 대기/);
+  assert.match(source, /entry\.status === 'stale_fallback'/);
 });
