@@ -630,7 +630,9 @@
             wireLanded(tools, key, arcs);
         }
 
-        const parts = await Promise.all([outputCard(), cnCard(), assocCard(), worldRemedyCard(key), remedyCard(key), reportsCard(key)]).catch(() => []);
+        // Crude steel by country is an industry-wide number: 철강 종합 only
+        // (2026-12-11, user). Product screens lead with their unit value.
+        const parts = await Promise.all([key === 'steel' ? outputCard() : '', cnCard(), assocCard(), worldRemedyCard(key), remedyCard(key), reportsCard(key)]).catch(() => []);
         if (token !== generation || !slot.isConnected || currentCommodity !== key) return;
         const box = slot.querySelector('[data-steel-async]');
         if (box) box.outerHTML = parts.join('') || '<p class="st-note">통상규제·보고서를 불러오지 못했습니다.</p>';
