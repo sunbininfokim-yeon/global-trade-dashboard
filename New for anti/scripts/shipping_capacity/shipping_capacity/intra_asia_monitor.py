@@ -44,6 +44,13 @@ STRAIT_FIELDS = {
 # The headline metric each entry's weekly year-on-year line is drawn from.
 PORT_HEADLINE = "container_port_calls"
 STRAIT_HEADLINE = "container_capacity_dwt"
+# Lunar New Year: factories and ports in CN/HK/TW/KR/VN/SG slow for weeks, on
+# a date that moves by up to a month, so a week near it this year or last year
+# compares unlike with unlike.
+LUNAR_NEW_YEAR = ("2023-01-22", "2024-02-10", "2025-01-29", "2026-02-17", "2027-02-06", "2028-01-26", "2029-02-13", "2030-02-03")
+LNY_WINDOW_DAYS = (-7, 21)
+ANOMALY_Z = 2.0
+ANOMALY_MIN_WEEKS = 20
 WEEKS_KEPT = 52  # what the screen charts; YoY is computed before trimming
 SAFE_NAME = re.compile(r"^[A-Za-z][A-Za-z \-]{1,40}$")
 SAFE_ISO3 = re.compile(r"^[A-Z]{3}$")
@@ -160,6 +167,53 @@ def summarize_metric(days: dict[str, dict[str, float]], metric: str) -> dict[str
     }
 
 
+def near_lunar_new_year(day: date) -> bool:
+    before, after = LNY_WINDOW_DAYS
+    return any(before <= (day - date.fromisoformat(lny)).days <= after for lny in LUNAR_NEW_YEAR)
+
+
+def holiday_affected(week_start: str) -> bool:
+    """The week, or the week 52 weeks earlier it is compared with, touches LNY."""
+
+    start = date.fromisoformat(week_start)
+    return any(near_lunar_new_year(start + timedelta(days=d) - timedelta(weeks=lag)) for lag in (0, 52) for d in range(7))
+
+
+def _median(values: list[float]) -> float:
+    ordered = sorted(values)
+    mid = len(ordered) // 2
+    return ordered[mid] if len(ordered) % 2 else (ordered[mid - 1] + ordered[mid]) / 2
+
+
+def anomaly(weekly: list[dict[str, Any]], latest_ratio_yoy: float | None, latest_date: str) -> dict[str, Any]:
+    """Is the latest 7-day YoY outside the past year's normal weekly YoY range?
+
+    Robust z: (latest - median) / (1.4826 x MAD) over the weekly YoYs, holiday
+    weeks and the latest four weeks left out of the baseline. Near Lunar New
+    Year the flag says so instead of judging.
+    """
+
+    latest = (latest_ratio_yoy - 1) * 100 if latest_ratio_yoy is not None else None
+    cutoff = (date.fromisoformat(latest_date) - timedelta(weeks=4)).isoformat()
+    base = [w["headline_yoy_pct"] for w in weekly if w.get("headline_yoy_pct") is not None and not w.get("lny") and w["week_start"] < cutoff]
+    out = {"latest_yoy_pct": round(latest, 2) if latest is not None else None, "baseline_weeks": len(base),
+           "median_yoy_pct": None, "robust_sd_pct": None, "z": None, "flag": "insufficient"}
+    if latest is None or len(base) < ANOMALY_MIN_WEEKS:
+        return out
+    median = _median(base)
+    sd = 1.4826 * _median([abs(v - median) for v in base])
+    z = (latest - median) / sd if sd > 0 else None
+    latest_start = date.fromisoformat(latest_date) - timedelta(days=6)
+    if any(near_lunar_new_year(latest_start + timedelta(days=d) - timedelta(weeks=lag)) for lag in (0, 52) for d in range(7)):
+        flag = "holiday_affected"
+    elif z is None:
+        flag = "insufficient"
+    else:
+        flag = "unusual_low" if z <= -ANOMALY_Z else "unusual_high" if z >= ANOMALY_Z else "normal"
+    out.update({"median_yoy_pct": round(median, 2), "robust_sd_pct": round(sd, 2), "z": round(z, 2) if z is not None else None, "flag": flag})
+    return out
+
+
 def weekly_series(days: dict[str, dict[str, float]], metrics: list[str], headline: str) -> list[dict[str, Any]]:
     """Monday-start weekly sums over complete (7-day) weeks, with headline YoY."""
 
@@ -176,6 +230,7 @@ def weekly_series(days: dict[str, dict[str, float]], metrics: list[str], headlin
         year_ago = complete.get((date.fromisoformat(key) - timedelta(weeks=52)).isoformat())
         base = year_ago[headline] if year_ago else None
         week["headline_yoy_pct"] = round((week[headline] / base - 1) * 100, 2) if base else None
+        week["lny"] = holiday_affected(key)
         del week["days"]
         for metric in metrics:
             week[metric] = round(week[metric], 1)
@@ -187,6 +242,7 @@ def build_entry(base: dict[str, Any], rows: list[dict[str, Any]], fields: dict[s
     metrics = {metric: summarize_metric(days, metric) for metric in fields}
     if metrics.get(headline) is None:
         raise RuntimeError("insufficient recent observations for the headline metric")
+    weekly = weekly_series(days, [headline], headline)
     return {
         **base,
         "status": "fresh",
@@ -194,7 +250,8 @@ def build_entry(base: dict[str, Any], rows: list[dict[str, Any]], fields: dict[s
         "latest_date": metrics[headline]["latest_date"],
         "headline_metric": headline,
         "metrics": metrics,
-        "weekly": weekly_series(days, [headline], headline),
+        "anomaly": anomaly(weekly, metrics[headline]["ratio_yoy"], metrics[headline]["latest_date"]),
+        "weekly": weekly,
     }
 
 

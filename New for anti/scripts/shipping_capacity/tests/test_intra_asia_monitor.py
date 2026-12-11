@@ -9,7 +9,9 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-from shipping_capacity.intra_asia_monitor import collect, summarize_metric, daily_series, weekly_series, PORT_FIELDS
+from shipping_capacity.intra_asia_monitor import (
+    PORT_FIELDS, anomaly, collect, daily_series, holiday_affected, summarize_metric, weekly_series,
+)
 
 SCHEMA = json.loads((Path(__file__).resolve().parents[1] / "schemas" / "intra_asia_shipping_v1.schema.json").read_text())
 END = date(2026, 12, 6)  # a Sunday, so the last week is complete
@@ -115,6 +117,38 @@ class SummaryTests(unittest.TestCase):
         self.assertAlmostEqual(weeks[-1]["headline_yoy_pct"], -20.0)
         # Trimmed after YoY: even the oldest kept week has its year-ago base.
         self.assertIsNotNone(weeks[0]["headline_yoy_pct"])
+
+
+def weeks(values, start=date(2025, 6, 2)):
+    return [{"week_start": (start + timedelta(weeks=i)).isoformat(), "headline_yoy_pct": v, "lny": False} for i, v in enumerate(values)]
+
+
+class HolidayAndAnomalyTests(unittest.TestCase):
+    def test_lunar_new_year_marks_this_and_next_years_comparison_week(self):
+        self.assertTrue(holiday_affected("2026-02-16"))   # LNY 2026-02-17
+        self.assertTrue(holiday_affected("2027-02-15"))   # compared with the LNY week a year earlier
+        self.assertFalse(holiday_affected("2026-06-01"))
+
+    def test_normal_week_is_not_flagged(self):
+        base = weeks([(-1) ** i * 2.0 for i in range(30)])  # weekly YoY swings +/-2%
+        result = anomaly(base, 1.01, "2026-06-28")
+        self.assertEqual(result["flag"], "normal")
+        self.assertEqual(result["baseline_weeks"], 30)
+
+    def test_drop_beyond_normal_range_is_flagged(self):
+        base = weeks([(-1) ** i * 2.0 for i in range(30)])
+        result = anomaly(base, 0.85, "2026-06-28")   # -15% against a +/-2% habit
+        self.assertEqual(result["flag"], "unusual_low")
+        self.assertLess(result["z"], -2)
+
+    def test_holiday_weeks_neither_judge_nor_set_the_baseline(self):
+        base = weeks([(-1) ** i * 2.0 for i in range(30)])
+        base[0]["lny"], base[0]["headline_yoy_pct"] = True, -60.0
+        self.assertEqual(anomaly(base, 0.85, "2026-06-28")["baseline_weeks"], 29)
+        self.assertEqual(anomaly(base, 0.85, "2026-02-20")["flag"], "holiday_affected")
+
+    def test_short_history_is_insufficient(self):
+        self.assertEqual(anomaly(weeks([1.0] * 5), 0.5, "2026-06-28")["flag"], "insufficient")
 
 
 class CollectTests(unittest.TestCase):
