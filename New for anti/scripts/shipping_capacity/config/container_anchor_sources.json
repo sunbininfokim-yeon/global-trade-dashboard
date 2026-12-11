@@ -1,0 +1,58 @@
+{
+  "note": "Candidate public sources for the liner-capacity cascade anchors in container_cascade.json. found via web search (2026-12-11); verify_anchors.py fetches each page in CI and checks that the quoted figure is really there. Most are trade-press reports citing Alphaliner/BIMCO, whose own data is paywalled; definitions differ (e.g. what counts as intra-Asia), so a mismatch is a question, not an automatic change.",
+  "anchors": [
+    {
+      "id": "container_fleet_teu",
+      "name_ko": "세계 컨테이너 선대",
+      "current": 34000000,
+      "candidates": [
+        {"publisher": "Safety4Sea (BIMCO)", "url": "https://safety4sea.com/bimco-container-fleet-capacity-on-track-to-reach-record-34-million-teu/", "figure": 34000000, "patterns": ["34 million TEU", "34m TEU", "34 million teu"]},
+        {"publisher": "The Loadstar (Alphaliner)", "url": "https://theloadstar.com/asia-and-africa-soak-up-new-shipping-capacity-as-us-trades-tread-water/", "figure": 33200000, "patterns": ["33.2m", "33.2 million"]},
+        {"publisher": "gCaptain (BIMCO)", "url": "https://gcaptain.com/global-containership-fleet-set-to-hit-record-34-million-teu/", "figure": 34000000, "patterns": ["34 million TEU", "34 million teu"]}
+      ]
+    },
+    {
+      "id": "idle_fleet_teu",
+      "name_ko": "유휴 선대 (상업적 유휴)",
+      "current": 270000,
+      "candidates": [
+        {"publisher": "Global Maritime Hub (Alphaliner, end-2025)", "url": "https://globalmaritimehub.com/2026-starts-with-container-fleet-utilisation-strong-as-vessel-idling-stays-below-1.html", "figure": 212327, "patterns": ["212,327", "212 327"]},
+        {"publisher": "Supply Chain Brain (Alphaliner)", "url": "https://www.supplychainbrain.com/logistics/all-logistics/article/15851705/idle-container-ship-capacity-falls-by-a-third", "figure": null, "patterns": ["teu", "TEU"]}
+      ]
+    },
+    {
+      "id": "monthly_delivery_teu",
+      "name_ko": "신조선 인도 (월)",
+      "current": 150000,
+      "candidates": [
+        {"publisher": "MarineLink (BIMCO, 2026-27 deliveries)", "url": "https://www.marinelink.com/news/markets-container-shipping-return-normal-540585", "figure": 183333, "figure_note": "4.4m TEU over 2026-2027 / 24 months", "patterns": ["4.4m", "4.4 million"]},
+        {"publisher": "Container News (BIMCO)", "url": "https://container-news.com/container-ship-fleet-set-to-grow-9-in-2027-as-supply-pressure-mounts/", "figure": null, "patterns": ["deliver", "TEU"]}
+      ]
+    },
+    {
+      "id": "donor:transpacific",
+      "name_ko": "태평양 횡단 투입 선복",
+      "current": 6000000,
+      "candidates": [
+        {"publisher": "The Loadstar (Alphaliner)", "url": "https://theloadstar.com/secondary-trades-suffer-as-carriers-continue-to-chase-the-big-bucks", "figure": 5200000, "patterns": ["5.2m", "5.2 million"]}
+      ]
+    },
+    {
+      "id": "donor:intra_asia",
+      "name_ko": "역내 아시아 투입 선복",
+      "current": 5300000,
+      "candidates": [
+        {"publisher": "The Loadstar (Alphaliner)", "url": "https://theloadstar.com/maersk-overtakes-cosco-to-top-intra-asia-capacity-rankings/", "figure": 2600000, "patterns": ["2.6m", "2.6 million"]}
+      ]
+    },
+    {
+      "id": "affected:asia_europe_total",
+      "name_ko": "아시아–유럽(북유럽+지중해) 투입 선복",
+      "current": 6100000,
+      "current_note": "asia_north_europe 3.9M + asia_mediterranean 2.2M",
+      "candidates": [
+        {"publisher": "The Loadstar (Alphaliner)", "url": "https://theloadstar.com/red-sea-crisis-has-driven-most-new-capacity-into-extended-asia-europe-trades/", "figure": 7800000, "patterns": ["7.8m", "7.8 million"]}
+      ]
+    }
+  ]
+}
