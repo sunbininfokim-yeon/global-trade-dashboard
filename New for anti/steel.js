@@ -179,6 +179,7 @@
             [data-steel-desk] .st-big { font-size: 18px; font-weight: 700; color: #f8fafc; }
             [data-steel-desk] form { display: grid; gap: 6px; margin-top: 6px; }
             [data-steel-desk] .st-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+            [data-steel-desk] .st-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
             [data-steel-desk] label { display: grid; gap: 2px; color: #cbd5e1; font-size: 11px; }
             [data-steel-desk] input, [data-steel-desk] select { width: 100%; box-sizing: border-box; background: #0b1220; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px; padding: 5px 6px; font-size: 12px; }
             [data-steel-desk] .st-modes { display: flex; gap: 10px; flex-wrap: wrap; border: 0; padding: 0; margin: 0; }
@@ -456,23 +457,20 @@
         const opt = (list, sel) => list.map((n) => `<option value="${esc(n)}"${n === sel ? ' selected' : ''}>${esc(ko(n))}</option>`).join('');
         const origin = exporters.find((n) => n !== 'South Korea') || exporters[0];
         const dest = all.includes('South Korea') ? 'South Korea' : all[0];
-        const field = (name, label, value = '', step = 'any') => `<label>${label} <input name="${name}" type="number" min="0" step="${step}" value="${value}"></label>`;
+        const field = (name, label, value = '', step = 'any', title = '') => `<label${title ? ` title="${esc(title)}"` : ''}>${label} <input name="${name}" type="number" min="0" step="${step}" value="${value}"></label>`;
+        // Compact (2026-12-11, user: "도착가 계산기는 줄이자"): one duty box for
+        // MFN + AD/CVD + 232, no insurance box, breakdown folded.
         return `<details class="st-card" data-steel-landed>
-            <summary>도착가 계산기 (톤당·총액)</summary>
+            <summary>도착가 계산기</summary>
             <form>
                 <div class="st-row">
                     <label>원산지 <select name="origin">${opt(exporters, origin)}</select></label>
                     <label>도착지 <select name="dest">${opt(all, dest)}</select></label>
                 </div>
-                <div class="st-row">${field('qty', '물량 (t)', 10000, 100)}${field('fob', 'FOB 단가 (USD/t)')}</div>
-                <p class="st-note" data-steel-fob-note></p>
-                <div class="st-row">${field('freight', '해상운임 (USD/t)', 0)}${field('ins', '보험료 (% of CFR)', 0)}</div>
-                <div class="st-row">${field('mfn', '기본관세 (%)', 0)}${field('remedy', '반덤핑·상계 (%)', 0)}</div>
-                <div class="st-row">${field('extra', '추가관세 (232조 등, %)', 0)}${field('other', '하역·통관 부대비용 (USD/t)', 0)}</div>
-                <div class="st-row">${field('fx', '환율 (원/달러, 선택)')}<span></span></div>
+                <div class="st-row3">${field('qty', '물량 t', 10000, 100)}${field('fob', 'FOB $/t', '', 'any', '그 노선의 통관 단가로 자동 입력 (없으면 원산지 수출 평균)')}${field('freight', '운임 $/t', 0)}</div>
+                <div class="st-row3">${field('duty', '관세 합계 %', 0, 'any', '기본관세 + 반덤핑·상계 + 232조 등 추가관세')}${field('other', '부대비용 $/t', 0, 'any', '보험·하역·통관 등')}${field('fx', '원/달러', '')}</div>
             </form>
             <div data-steel-landed-out></div>
-            <p class="st-note">FOB는 그 노선의 통관 단가로 미리 채웁니다 (없으면 원산지 수출 평균). 운임·관세율·반덤핑률은 계약·HS 세번·업체별로 달라 직접 넣으세요 — 위 통상규제 카드의 공고 세율을 참고할 수 있습니다. 과세가격은 미국 FOB, 그 밖은 CIF 기준으로 계산합니다.</p>
         </details>`;
     }
 
@@ -481,26 +479,25 @@
         if (!box) return;
         const form = box.querySelector('form');
         const out = box.querySelector('[data-steel-landed-out]');
-        const note = box.querySelector('[data-steel-fob-note]');
         const f = form.elements;
         const val = (n) => Math.max(0, Number(f.namedItem(n).value) || 0);
+        let fobBasis = '';
         const prefill = () => {
             const s = suggestedFob(arcs, f.namedItem('origin').value, f.namedItem('dest').value);
             f.namedItem('fob').value = s ? Math.round(s.value) : '';
-            note.textContent = s ? (s.basis === 'route' ? '이 노선의 통관 단가로 채웠습니다.' : '이 노선 단가가 없어 원산지 수출 평균으로 채웠습니다.') : '원산지 단가가 없습니다. 직접 넣으세요.';
+            fobBasis = s ? (s.basis === 'route' ? '노선 통관 단가' : '원산지 수출 평균') : '';
         };
-        const line = (label, usd, strong) => `<div class="st-line"><span>${label}</span><span>${strong ? '<b>' : ''}$${num(usd, 1)}${strong ? '</b>' : ''}/t</span></div>`;
         const run = () => {
             const dest = f.namedItem('dest').value;
-            const r = landedCost({ fob: val('fob'), freight: val('freight'), insurancePct: val('ins'), mfnPct: val('mfn'),
-                remedyPct: val('remedy'), extraPct: val('extra'), other: val('other'), destination: dest });
+            const fob = val('fob');
+            if (!fob) { out.innerHTML = '<p class="st-note">FOB 단가를 넣으면 계산합니다.</p>'; return; }
+            const r = landedCost({ fob, freight: val('freight'), mfnPct: val('duty'), other: val('other'), destination: dest });
             const qty = val('qty'), fx = val('fx');
-            if (!val('fob')) { out.innerHTML = '<p class="st-note">FOB 단가를 넣으면 계산합니다.</p>'; return; }
-            out.innerHTML = `${line('FOB', val('fob'))}${line('+ 운임 = CFR', r.cfr)}${line('+ 보험 = CIF', r.cif)}
-                ${line(`기본관세 (과세가격 ${dutyBasis(dest)} $${num(r.base, 1)})`, r.mfn)}${line('반덤핑·상계', r.remedy)}${line('추가관세', r.extra)}${line('부대비용', r.other)}
-                <div class="st-line"><span>도착가</span><span class="st-big">$${num(r.landed, 1)}<span class="st-note">/t</span></span></div>
-                ${qty ? `<div class="st-line"><span>${num(qty)} t 총액</span><span><b>${usdM(r.landed * qty)}</b>${fx ? ` <span class="st-note">≈ ${num(r.landed * qty * fx / 1e8, 1)}억 원</span>` : ''}</span></div>` : ''}
-                ${fx ? `<div class="st-line"><span>톤당 원화</span><span>${num(r.landed * fx)}원/t</span></div>` : ''}`;
+            const total = qty ? ` · ${num(qty)} t <b>${usdM(r.landed * qty)}</b>${fx ? ` ≈ ${num(r.landed * qty * fx / 1e8, 1)}억 원` : ''}` : '';
+            out.innerHTML = `<div class="st-line"><span>도착가</span><span><span class="st-big">$${num(r.landed, 1)}</span><span class="st-note">/t</span>${total}</span></div>
+                <details><summary class="st-note" style="cursor:pointer">계산 내역</summary>
+                    <p class="st-note">FOB $${num(fob, 1)}${fobBasis ? ` (${fobBasis})` : ''} + 운임 = CFR $${num(r.cfr, 1)} · 관세 ${num(val('duty'), 1)}% × 과세가격(${dutyBasis(dest)}) $${num(r.base, 1)} = $${num(r.mfn, 1)} · 부대비용 $${num(r.other, 1)}${fx ? ` · 톤당 ${num(r.landed * fx)}원` : ''}<br>
+                    과세가격은 미국 FOB, 그 밖은 CIF 기준. 관세율·운임은 계약·세번·업체별로 달라 직접 넣으세요 (통상규제 표 참고).</p></details>`;
         };
         f.namedItem('origin').addEventListener('change', () => { prefill(); run(); });
         f.namedItem('dest').addEventListener('change', () => { prefill(); run(); });
