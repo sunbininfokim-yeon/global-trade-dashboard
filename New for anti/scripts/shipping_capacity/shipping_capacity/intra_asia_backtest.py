@@ -57,6 +57,11 @@ STRAITS = [
     {"id": "malacca", "name_ko": "말라카 해협", "portwatch_id": "chokepoint5"},
 ]
 RECOVERED_WITHIN_PCT = 1.0
+# Control: container port calls in the Americas, off the Red Sea detour. The
+# drift-only method read the 2023 rebound from China's 2022 lockdowns (+9% YoY
+# before the event) as trend; the gap to a control nets that and any
+# PortWatch-wide change out (difference in differences).
+CONTROL = {"id": "americas", "name_ko": "미주 (대조군)", "iso3_codes": ["USA", "CAN", "MEX", "BRA", "CHL", "COL", "PER", "ARG"]}
 
 
 def month_index(month: str) -> int:
@@ -129,14 +134,27 @@ def monthly_from_daily(rows: list[dict[str, Any]], field: str) -> dict[str, floa
     return out
 
 
-def excess_path(monthly: dict[str, float]) -> dict[str, Any]:
-    """YoY by month, the pre-event drift, and YoY minus drift from the start month."""
-
-    yoy = {}
+def yoy_by_month(monthly: dict[str, float]) -> dict[str, float]:
+    out = {}
     for month in months_between(month_name(month_index(FIRST_MONTH) + 12), LAST_MONTH):
         prior = monthly.get(month_name(month_index(month) - 12))
         if month in monthly and prior:
-            yoy[month] = (monthly[month] / prior - 1) * 100
+            out[month] = (monthly[month] / prior - 1) * 100
+    return out
+
+
+def excess_path(monthly: dict[str, float], control: dict[str, float] | None = None) -> dict[str, Any]:
+    """YoY by month, the pre-event drift, and YoY minus drift from the start month.
+
+    With a control, YoY is first taken relative to the control's YoY in the
+    same month, so the drift and the excess are of the gap (difference in
+    differences).
+    """
+
+    yoy = yoy_by_month(monthly)
+    if control is not None:
+        control_yoy = yoy_by_month(control)
+        yoy = {m: v - control_yoy[m] for m, v in yoy.items() if m in control_yoy}
     base = [yoy[m] for m in BASELINE_MONTHS if m in yoy]
     if len(base) < 3:
         raise RuntimeError(f"pre-event baseline has {len(base)} of {len(BASELINE_MONTHS)} months")
@@ -181,6 +199,11 @@ def build(port_client: Any, strait_client: Any, groups: list[dict[str, Any]], sc
           now: datetime | None = None) -> dict[str, Any]:
     first_year, last_year = int(FIRST_MONTH[:4]), int(LAST_MONTH[:4])
     series, errors = [], []
+    try:
+        control = port_client.fetch_monthly(CONTROL["iso3_codes"], first_year, last_year)
+    except Exception as exc:
+        control = None
+        errors.append({"id": CONTROL["id"], "error": str(exc)[:300]})
     total: dict[str, float] = {}
     for group in groups:
         try:
@@ -212,10 +235,20 @@ def build(port_client: Any, strait_client: Any, groups: list[dict[str, Any]], sc
     if not series:
         raise RuntimeError(f"no backtest series could be built: {errors}")
     headline = None
+    drift_only = None
     if total:
-        headline = {"id": "intra_asia_total", "name_ko": "역내 아시아 컨테이너 기항 합계", "kind": "port_calls", **excess_path(total)}
-        headline["summary"] = summarize(headline["path"])
-        headline["model_comparison"] = compare(headline["path"], scenarios)
+        # Headline: difference in differences against the control when it came
+        # in; the drift-only reading stays alongside for transparency.
+        drift_only = {"method": "drift_only", **excess_path(total)}
+        drift_only["summary"] = summarize(drift_only["path"])
+        drift_only["model_comparison"] = compare(drift_only["path"], scenarios)
+        if control:
+            headline = {"id": "intra_asia_total", "name_ko": "역내 아시아 컨테이너 기항 합계", "kind": "port_calls",
+                        "method": "difference_in_differences", "control": CONTROL, **excess_path(total, control)}
+            headline["summary"] = summarize(headline["path"])
+            headline["model_comparison"] = compare(headline["path"], scenarios)
+        else:
+            headline = {"id": "intra_asia_total", "name_ko": "역내 아시아 컨테이너 기항 합계", "kind": "port_calls", "control": None, **drift_only}
     for entry in series:
         entry["summary"] = summarize(entry["path"])
     return {
@@ -223,9 +256,12 @@ def build(port_client: Any, strait_client: Any, groups: list[dict[str, Any]], sc
         "generated_at": (now or datetime.now(timezone.utc)).isoformat(),
         "event": EVENT,
         "baseline_months": BASELINE_MONTHS,
-        "method_ko": ("월별 전년 대비 변화에서 사건 직전(2023년 7~11월) 평균 전년 대비를 뺀 값을 사건 영향으로 봅니다. "
-                      "기항 횟수는 TEU 선복이 아니고, 2024년에는 수요(선적 앞당기기, 중국+1)도 움직였으므로 방향·깊이·시점을 보는 검증입니다."),
+        "method_ko": ("역내 아시아의 월별 전년 대비 변화를 같은 달 미주(홍해 우회와 무관한 대조군)의 전년 대비와 비교하고, "
+                      "그 차이에서 사건 직전(2023년 7~11월) 평균 차이를 뺀 값을 사건 영향으로 봅니다(이중차분). "
+                      "2022년 중국 봉쇄로 낮아진 기준(2023년 전년 대비 +9%)이나 PortWatch 전체의 집계 변화가 상쇄됩니다. "
+                      "기항 횟수는 TEU 선복이 아니고 2024년 수요 변화(선적 앞당기기, 중국+1)는 지역마다 다를 수 있어, 방향·깊이·시점을 보는 검증입니다."),
         "headline": headline,
+        "drift_only": drift_only,
         "series": series,
         "errors": errors,
     }
