@@ -10,6 +10,9 @@
     "boundary_ko",
     "window_months",
     "countries",
+    "totals",
+    "china_split",
+    "tonnes_per_teu",
     "pairs",
     "corridors",
     "errors"
@@ -67,7 +70,8 @@
           "container_core_usd",
           "class_share",
           "top_container_chapters",
-          "monthly_container_core_usd_m"
+          "monthly_container_core_usd_m",
+          "legs"
         ],
         "properties": {
           "origin": {
@@ -171,6 +175,52 @@
           "container_core_usd_annualized": {
             "type": "number",
             "minimum": 0
+          },
+          "legs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "a",
+                "b",
+                "share"
+              ],
+              "properties": {
+                "a": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}(_[NS])?$"
+                },
+                "b": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}(_[NS])?$"
+                },
+                "share": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          },
+          "weight_coverage": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "container_core_t_est_annualized": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "container_core_teu_est_annualized": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
           }
         }
       }
@@ -197,7 +247,8 @@
           "container_core_usd",
           "share_of_intra_asia",
           "top_chapters",
-          "top_pairs"
+          "top_pairs",
+          "container_core_teu_est"
         ],
         "properties": {
           "id": {
@@ -229,9 +280,62 @@
           "top_pairs": {
             "type": "array",
             "maxItems": 5
+          },
+          "container_core_teu_est": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
           }
         }
       }
+    },
+    "china_split": {
+      "type": "object",
+      "required": [
+        "node_hubs",
+        "north_share",
+        "basis"
+      ],
+      "properties": {
+        "north_share": {
+          "type": "object",
+          "required": [
+            "exports",
+            "imports"
+          ],
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "basis": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "portwatch_hub_tonnes_365d",
+              "config_default"
+            ]
+          }
+        }
+      }
+    },
+    "tonnes_per_teu": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "totals": {
+      "type": "object",
+      "required": [
+        "container_core_usd",
+        "teu_est",
+        "teu_value_coverage"
+      ]
     }
   }
 }

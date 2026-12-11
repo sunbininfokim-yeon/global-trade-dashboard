@@ -26,18 +26,24 @@ class LaneFileTests(unittest.TestCase):
         Draft202012Validator(SCHEMA).validate(LANES)
         self.assertEqual(LANES["ports"], CONFIG["ports"])
         self.assertEqual(LANES["corridors"], CONFIG["corridors"])
-        expected = {frozenset(p) for p in combinations([p["iso3"] for p in CONFIG["ports"]], 2)}
+        expected = {frozenset(p) for p in combinations([p["node"] for p in CONFIG["ports"]], 2)}
         self.assertEqual({frozenset((l["a"], l["b"])) for l in LANES["lanes"]}, expected)
 
     def test_lanes_start_and_end_at_the_configured_ports(self):
-        ports = {p["iso3"]: p["coordinates"] for p in CONFIG["ports"]}
+        ports = {p["node"]: p["coordinates"] for p in CONFIG["ports"]}
         for l in LANES["lanes"]:
             self.assertEqual(l["path"][0], ports[l["a"]])
             self.assertEqual(l["path"][-1], ports[l["b"]])
 
     def test_known_geography(self):
         self.assertIn("korea_strait", lane("KOR", "JPN")["corridors"])
-        self.assertIn("malacca", lane("CHN", "MYS")["corridors"])  # Shanghai -> Port Klang
+        self.assertIn("malacca", lane("CHN_N", "MYS")["corridors"])  # Shanghai -> Port Klang
+        # South China sails straight into the South China Sea; only the north crosses the Taiwan Strait.
+        self.assertIn("taiwan_strait", lane("CHN_N", "VNM")["corridors"])
+        self.assertNotIn("taiwan_strait", lane("CHN_S", "VNM")["corridors"])
+        # Hong Kong <-> south China is overland/river: on no sea corridor.
+        hk = lane("HKG", "CHN_S")
+        self.assertEqual((hk["overland"], hk["corridors"]), (True, []))
         # Gulf of Thailand lanes run east of the peninsula, not through Malacca.
         self.assertNotIn("malacca", lane("SGP", "THA")["corridors"])
         self.assertNotIn("malacca", lane("IDN", "THA")["corridors"])

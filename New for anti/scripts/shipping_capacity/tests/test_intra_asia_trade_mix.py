@@ -9,7 +9,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-from shipping_capacity.intra_asia_trade_mix import collect, tidy
+from shipping_capacity.intra_asia_trade_mix import china_split, collect, corridor_exposure, pair_legs, tidy
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / "config" / "intra_asia_trade_mix.json").read_text())
@@ -58,8 +58,8 @@ LANES = {
 }
 
 
-def run(client=None, previous=None, config=SMALL, lanes=LANES):
-    return collect(config, previous, client=client or FakeComtrade(), lanes=lanes, today=TODAY,
+def run(client=None, previous=None, config=SMALL, lanes=LANES, monitor=None, tonnes_per_teu=None):
+    return collect(config, previous, client=client or FakeComtrade(), lanes=lanes, monitor=monitor, tonnes_per_teu=tonnes_per_teu, today=TODAY,
                    now=datetime(2026, 12, 11, tzinfo=timezone.utc), sleep=lambda s: None)
 
 
@@ -152,11 +152,62 @@ class CollectTests(unittest.TestCase):
         taiwan = next(c for c in out["corridors"] if c["id"] == "taiwan_strait")
         self.assertIn(kor_twn["container_core_usd_annualized"], [p["container_core_usd"] for p in taiwan["top_pairs"]])
 
+    def test_teu_estimate_from_declared_weight(self):
+        out = run(tonnes_per_teu=10)
+        kor_vnm = pair(out, "KOR", "VNM")
+        # 85 and 39 carry 1,000 kg each a month: 2 t x 12 months = 24 t -> 2.4 TEU, rounded.
+        self.assertEqual(kor_vnm["weight_coverage"], 1.0)
+        self.assertEqual(kor_vnm["container_core_t_est_annualized"], 24)
+        self.assertEqual(kor_vnm["container_core_teu_est_annualized"], 2)
+
+    def test_zero_weight_means_not_reported(self):
+        cells = tidy([row("410", "704", "X", "202601", "85", 5.0, kg=0)], reporter="410", flow="X")
+        self.assertIsNone(cells[("704", "202601")]["85"]["kg"])
+
     def test_calls_stay_within_twelve_periods(self):
         client = FakeComtrade()
         run(client=client)
         self.assertTrue(all(n <= 12 for _, _, n in client.calls))
         self.assertEqual(len(client.calls), 2 * 2 * 2)  # 2 reporters x 2 flows x 2 chunks
+
+
+def hub(hub_id, exports, imports):
+    return {"id": hub_id, "metrics": {"container_export_t": {"trailing_365d_mean": exports}, "container_import_t": {"trailing_365d_mean": imports}}}
+
+
+class ChinaSplitTests(unittest.TestCase):
+    MONITOR = {"hub_ports": [hub("shanghai", 60, 50), hub("ningbo", 20, 10), hub("shenzhen", 20, 40)]}
+
+    def test_share_comes_from_hub_tonnes_by_direction(self):
+        split = china_split(CONFIG, self.MONITOR)
+        self.assertEqual(split["north_share"], {"exports": 0.8, "imports": 0.6})
+        self.assertEqual(split["basis"]["exports"], "portwatch_hub_tonnes_365d")
+
+    def test_missing_hubs_fall_back_to_the_configured_default(self):
+        split = china_split(CONFIG, None)
+        self.assertEqual(split["north_share"]["exports"], CONFIG["china_split"]["default_north_share"])
+        self.assertEqual(split["basis"]["imports"], "config_default")
+
+    def test_legs_fan_out_china_and_send_hong_kong_south(self):
+        split = china_split(CONFIG, self.MONITOR)
+        overrides = CONFIG["china_split"]["partner_overrides"]
+        self.assertEqual(pair_legs("CHN", "VNM", split, overrides), [{"a": "CHN_N", "b": "VNM", "share": 0.8}, {"a": "CHN_S", "b": "VNM", "share": 0.2}])
+        self.assertEqual(pair_legs("KOR", "CHN", split, overrides), [{"a": "KOR", "b": "CHN_N", "share": 0.6}, {"a": "KOR", "b": "CHN_S", "share": 0.4}])
+        self.assertEqual(pair_legs("HKG", "CHN", split, overrides), [{"a": "HKG", "b": "CHN_S", "share": 1.0}])
+
+    def test_corridor_counts_only_legs_that_cross_it(self):
+        lanes = {"corridors": [{"id": "taiwan_strait", "name_ko": "대만해협"}],
+                 "lanes": [{"a": "CHN_N", "b": "VNM", "corridors": ["taiwan_strait"]}, {"a": "CHN_S", "b": "VNM", "corridors": []},
+                           {"a": "HKG", "b": "CHN_S", "corridors": [], "overland": True}]}
+        pairs = [
+            {"origin": "CHN", "destination": "VNM", "container_core_usd": 100, "container_core_teu_est_annualized": 50,
+             "legs": [{"a": "CHN_N", "b": "VNM", "share": 0.8}, {"a": "CHN_S", "b": "VNM", "share": 0.2}], "top_container_chapters": []},
+            {"origin": "HKG", "destination": "CHN", "container_core_usd": 500, "container_core_teu_est_annualized": 10,
+             "legs": [{"a": "HKG", "b": "CHN_S", "share": 1.0}], "top_container_chapters": []},
+        ]
+        taiwan = corridor_exposure(pairs, lanes)[0]
+        self.assertEqual((taiwan["container_core_usd"], taiwan["container_core_teu_est"], taiwan["pairs"]), (80, 40, 1))
+        self.assertAlmostEqual(taiwan["share_of_intra_asia"], 80 / 600, places=4)
 
 
 if __name__ == "__main__":

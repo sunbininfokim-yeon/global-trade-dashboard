@@ -73,18 +73,22 @@ def corridors_crossed(path: list[list[float]], corridors: list[dict[str, Any]]) 
 
 def build(config: dict[str, Any], route: Any) -> dict[str, Any]:
     ports = config["ports"]
+    overland_pairs = {frozenset((o["a"], o["b"])) for o in config.get("overland", [])}
     lanes = []
     for a, b in combinations(ports, 2):
+        overland = frozenset((a["node"], b["node"])) in overland_pairs
         feature = route(a["coordinates"], b["coordinates"], units="naut")
         raw = [[float(x), float(y)] for x, y in feature["geometry"]["coordinates"]]
         # Pin the ends to the configured ports (searoute snaps to its network).
         raw = [list(a["coordinates"])] + raw + [list(b["coordinates"])]
         path = [[round(x, 2), round(y, 2)] for x, y in simplify(raw)]
         lanes.append({
-            "a": a["iso3"],
-            "b": b["iso3"],
+            "a": a["node"],
+            "b": b["node"],
             "distance_nm": round(float(feature["properties"]["length"])),
-            "corridors": corridors_crossed(raw, config["corridors"]),
+            "overland": overland,
+            # Overland trade is not on any sea corridor.
+            "corridors": [] if overland else corridors_crossed(raw, config["corridors"]),
             "path": path,
         })
     return {
@@ -92,6 +96,7 @@ def build(config: dict[str, Any], route: Any) -> dict[str, Any]:
         "method": "searoute shortest sea path between representative ports; Douglas-Peucker simplified",
         "ports": ports,
         "corridors": config["corridors"],
+        "overland": config.get("overland", []),
         "lanes": lanes,
     }
 

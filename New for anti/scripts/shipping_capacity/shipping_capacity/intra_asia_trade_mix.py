@@ -29,6 +29,9 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = ROOT / "config" / "intra_asia_trade_mix.json"
 OUTPUT_PATH = ROOT.parents[1] / "public" / "data" / "intra_asia_trade_mix_v1.json"
 LANES_PATH = ROOT.parents[1] / "public" / "data" / "intra_asia_lanes_v1.json"
+MONITOR_PATH = ROOT.parents[1] / "public" / "data" / "intra_asia_shipping_v1.json"
+# Same laden-box weight the engine's cascade uses, so TEU here and there agree.
+CASCADE_CONFIG_PATH = ROOT / "config" / "container_cascade.json"
 TOP_CORRIDOR_CHAPTERS = 5
 TOP_CORRIDOR_PAIRS = 5
 SCHEMA_VERSION = "intra_asia_trade_mix_v1"
@@ -106,7 +109,8 @@ def tidy(rows: list[dict[str, Any]], *, reporter: str, flow: str) -> dict[tuple[
         if usd is None:
             continue
         cell = out.setdefault((str(row.get("partnerCode")), str(row.get("period"))), {})
-        cell[chapter] = {"usd": usd, "kg": _value(row, "netWgt")}
+        kg = _value(row, "netWgt")
+        cell[chapter] = {"usd": usd, "kg": kg if kg else None}  # 0 kg = not reported
     return out
 
 
@@ -130,6 +134,19 @@ def pair_mix(
             if cell.get("kg") is not None:
                 agg["kg"] += cell["kg"]
                 agg["kg_months"] += 1
+    # Container-core tonnes: weight where declared, scaled up by value to the
+    # chapters/months without it; only if at least half the value has weight.
+    core_usd = core_usd_weighed = core_kg = 0.0
+    for period in reported:
+        for chapter, cell in months[period].items():
+            if classes.get(chapter) != "container_core":
+                continue
+            core_usd += cell["usd"]
+            if cell.get("kg") is not None:
+                core_usd_weighed += cell["usd"]
+                core_kg += cell["kg"]
+    coverage = core_usd_weighed / core_usd if core_usd else 0.0
+    core_t = core_kg / 1000 * core_usd / core_usd_weighed if coverage >= 0.5 else None
     by_class = {"container_core": 0.0, "mixed": 0.0, "bulk_liquid": 0.0}
     for chapter, agg in totals.items():
         by_class[classes.get(chapter, "mixed")] += agg["usd"]
@@ -151,6 +168,8 @@ def pair_mix(
         # Comparable across pairs with short coverage (China's monthly series
         # stops early): scaled to the window. Corridor sums use this.
         "container_core_usd_annualized": round(core * window / len(reported)),
+        "weight_coverage": round(coverage, 4),
+        "container_core_t_est_annualized": round(core_t * window / len(reported)) if core_t is not None else None,
         "class_share": {key: round(value / total, 4) for key, value in by_class.items()},
         # Every reported month in the lookback (not just the window), $M.
         "monthly_container_core_usd_m": [
@@ -171,29 +190,103 @@ def pair_mix(
     }
 
 
-def corridor_exposure(pairs: list[dict[str, Any]], lanes: dict[str, Any] | None) -> list[dict[str, Any]]:
-    """Container trade over each corridor: sum of the pairs whose lane crosses it.
+def china_split(config: dict[str, Any], monitor: dict[str, Any] | None) -> dict[str, Any]:
+    """North (CHN_N) share of China's container trade, by direction.
 
-    Chapter totals add each pair's top chapters only, so a corridor's chapter
-    shares are of what those top lists cover (the bulk of container value).
+    From the PortWatch hub tonnes the port monitor already publishes (a year's
+    average of estimated container exports / imports at Shanghai, Ningbo,
+    Qingdao vs Shenzhen, Guangzhou); the configured default only where those
+    hubs are missing.
+    """
+
+    spec = config.get("china_split", {})
+    hubs = {h.get("id"): h for h in (monitor or {}).get("hub_ports", []) if isinstance(h, dict)}
+    out: dict[str, Any] = {"node_hubs": spec.get("node_hubs", {}), "north_share": {}, "basis": {}}
+    for direction, metric in (("exports", "container_export_t"), ("imports", "container_import_t")):
+        totals = {}
+        for node, ids in spec.get("node_hubs", {}).items():
+            values = [((hubs.get(i) or {}).get("metrics") or {}).get(metric, {}) or {} for i in ids]
+            totals[node] = sum(v.get("trailing_365d_mean") or 0.0 for v in values)
+        north, south = totals.get("CHN_N", 0.0), totals.get("CHN_S", 0.0)
+        if north > 0 and south > 0:
+            out["north_share"][direction] = round(north / (north + south), 4)
+            out["basis"][direction] = "portwatch_hub_tonnes_365d"
+        else:
+            out["north_share"][direction] = spec.get("default_north_share", 0.65)
+            out["basis"][direction] = "config_default"
+    return out
+
+
+def trade_totals(pairs: list[dict[str, Any]]) -> dict[str, Any]:
+    """All pairs, annualized: container value and the laden TEU where weight allows."""
+
+    value = lambda p: p.get("container_core_usd_annualized", p["container_core_usd"])
+    usd = sum(value(p) for p in pairs)
+    weighed = [p for p in pairs if p.get("container_core_teu_est_annualized") is not None]
+    return {
+        "container_core_usd": round(usd),
+        "teu_est": round(sum(p["container_core_teu_est_annualized"] for p in weighed)),
+        # Share of the value whose pairs carry a TEU estimate (the TEU total covers only those).
+        "teu_value_coverage": round(sum(value(p) for p in weighed) / usd, 4) if usd else None,
+    }
+
+
+def pair_legs(origin: str, dest: str, split: dict[str, Any], overrides: dict[str, dict[str, float]]) -> list[dict[str, Any]]:
+    """Node-level legs for a country pair; China fans out to CHN_N / CHN_S."""
+
+    def nodes(iso3: str, partner: str, direction: str) -> list[tuple[str, float]]:
+        if iso3 != "CHN":
+            return [(iso3, 1.0)]
+        if partner in overrides:
+            return [(node, share) for node, share in overrides[partner].items() if share > 0]
+        north = split["north_share"][direction]
+        return [("CHN_N", north), ("CHN_S", 1.0 - north)]
+
+    return [
+        {"a": a, "b": b, "share": round(sa * sb, 4)}
+        for a, sa in nodes(origin, dest, "exports")
+        for b, sb in nodes(dest, origin, "imports")
+        if sa * sb > 0
+    ]
+
+
+def corridor_exposure(pairs: list[dict[str, Any]], lanes: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """Container trade over each corridor: each pair's legs whose lane crosses it.
+
+    A pair with China splits across its CHN_N / CHN_S legs by share; overland
+    legs (Hong Kong <-> south China) cross nothing. Chapter totals add each
+    pair's top chapters only, so a corridor's chapter shares are of what those
+    top lists cover (the bulk of container value).
     """
 
     if not lanes:
         return []
-    crossed: dict[frozenset[str], list[str]] = {
-        frozenset((lane["a"], lane["b"])): lane["corridors"] for lane in lanes.get("lanes", [])
-    }
+    by_nodes = {frozenset((lane["a"], lane["b"])): lane for lane in lanes.get("lanes", [])}
     value = lambda p: p.get("container_core_usd_annualized", p["container_core_usd"])
     total = sum(value(p) for p in pairs)
     out = []
     for corridor in lanes.get("corridors", []):
-        members = [p for p in pairs if corridor["id"] in crossed.get(frozenset((p["origin"], p["destination"])), [])]
-        usd = sum(value(p) for p in members)
+        usd = teu = 0.0
+        teu_known = True
         chapters: dict[str, dict[str, Any]] = {}
-        for p in members:
+        contributions: list[tuple[float, dict[str, Any]]] = []
+        for p in pairs:
+            share = sum(
+                leg["share"] for leg in p.get("legs", [])
+                if corridor["id"] in (by_nodes.get(frozenset((leg["a"], leg["b"]))) or {}).get("corridors", [])
+            )
+            if share <= 0:
+                continue
+            usd += value(p) * share
+            if p.get("container_core_teu_est_annualized") is None:
+                teu_known = False
+            else:
+                teu += p["container_core_teu_est_annualized"] * share
+            contributions.append((value(p) * share, p))
+            scale = value(p) * share / p["container_core_usd"] if p["container_core_usd"] else 0
             for c in p.get("top_container_chapters", []):
-                agg = chapters.setdefault(c["hs2"], {"hs2": c["hs2"], "name_ko": c["name_ko"], "usd": 0})
-                agg["usd"] += c["usd"] * value(p) / p["container_core_usd"] if p["container_core_usd"] else 0
+                agg = chapters.setdefault(c["hs2"], {"hs2": c["hs2"], "name_ko": c["name_ko"], "usd": 0.0})
+                agg["usd"] += c["usd"] * scale
         for agg in chapters.values():
             agg["usd"] = round(agg["usd"])
         listed = sum(c["usd"] for c in chapters.values())
@@ -201,16 +294,18 @@ def corridor_exposure(pairs: list[dict[str, Any]], lanes: dict[str, Any] | None)
             "id": corridor["id"],
             "name_ko": corridor["name_ko"],
             "strait_monitor_id": corridor.get("strait_monitor_id"),
-            "pairs": len(members),
-            "container_core_usd": usd,
+            "pairs": len(contributions),
+            "container_core_usd": round(usd),
             "share_of_intra_asia": round(usd / total, 4) if total else None,
+            # Laden TEU a year, estimated; null if any contributing pair lacks weight.
+            "container_core_teu_est": round(teu) if teu_known and contributions else None,
             "top_chapters": [
                 {**c, "share": round(c["usd"] / listed, 4)}
                 for c in sorted(chapters.values(), key=lambda c: c["usd"], reverse=True)[:TOP_CORRIDOR_CHAPTERS]
             ] if listed else [],
             "top_pairs": [
-                {"origin": p["origin"], "destination": p["destination"], "container_core_usd": value(p)}
-                for p in sorted(members, key=value, reverse=True)[:TOP_CORRIDOR_PAIRS]
+                {"origin": p["origin"], "destination": p["destination"], "container_core_usd": round(v)}
+                for v, p in sorted(contributions, key=lambda item: item[0], reverse=True)[:TOP_CORRIDOR_PAIRS]
             ],
         })
     return out
@@ -222,6 +317,8 @@ def collect(
     *,
     client: Any,
     lanes: dict[str, Any] | None = None,
+    monitor: dict[str, Any] | None = None,
+    tonnes_per_teu: float | None = None,
     today: date | None = None,
     now: datetime | None = None,
     sleep: Callable[[float], None] = time.sleep,
@@ -295,6 +392,12 @@ def collect(
 
     if not fetched_reporters:
         raise RuntimeError(f"no Comtrade reporter could be fetched; previous file kept: {errors}")
+    split = china_split(config, monitor)
+    overrides = config.get("china_split", {}).get("partner_overrides", {})
+    for p in pairs:
+        p["legs"] = pair_legs(p["origin"], p["destination"], split, overrides)
+        tonnes = p.get("container_core_t_est_annualized")
+        p["container_core_teu_est_annualized"] = round(tonnes / tonnes_per_teu) if tonnes is not None and tonnes_per_teu else None
     return {
         "schema_version": SCHEMA_VERSION,
         "generated_at": (now or datetime.now(timezone.utc)).isoformat(),
@@ -303,6 +406,9 @@ def collect(
         "boundary_ko": config.get("boundary_ko"),
         "window_months": window,
         "countries": [{"iso3": c["iso3"], "name_ko": c["name_ko"], "reports_to_comtrade": bool(c.get("reports"))} for c in countries],
+        "totals": trade_totals(pairs),
+        "china_split": split,
+        "tonnes_per_teu": tonnes_per_teu,
         "pairs": pairs,
         "corridors": corridor_exposure(pairs, lanes),
         "errors": errors,
@@ -327,7 +433,12 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError):
         lanes = None  # corridor exposure is optional; pairs still publish
     try:
-        payload = collect(config, previous, client=ComtradeClient(key), lanes=lanes)
+        monitor = json.loads(MONITOR_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        monitor = None  # China split falls back to the configured default
+    tonnes_per_teu = json.loads(CASCADE_CONFIG_PATH.read_text(encoding="utf-8")).get("cargo_tonnes_per_teu")
+    try:
+        payload = collect(config, previous, client=ComtradeClient(key), lanes=lanes, monitor=monitor, tonnes_per_teu=tonnes_per_teu)
     except RuntimeError as exc:
         print(f"::error::{exc}", file=sys.stderr)
         return 1

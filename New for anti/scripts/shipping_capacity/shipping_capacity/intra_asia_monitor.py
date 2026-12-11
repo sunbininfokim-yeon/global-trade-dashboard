@@ -149,6 +149,8 @@ def summarize_metric(days: dict[str, dict[str, float]], metric: str) -> dict[str
     if current is None:
         return None
     return {
+        # A year's average: steadier than 7 days for shares between hubs.
+        "trailing_365d_mean": _window_mean(days, metric, latest, 364),
         "latest_date": latest.isoformat(),
         "current_7d_mean": current,
         "prior_28d_mean": prior,
