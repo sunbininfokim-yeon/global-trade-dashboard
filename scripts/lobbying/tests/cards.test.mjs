@@ -177,6 +177,8 @@ test('incremental: loads only activities of changed records', async () => {
   assert.ok(paths[0].startsWith('lobby_records?select=record_id') && paths[0].includes('updated_at=gte.2026-12-10T06:00:00.000Z'));
   assert.ok(paths[1].includes('record_id=in.("lda:x")'));
   assert.ok(paths.some(p => p.startsWith('lobby_current_units?')), 'FARA is always read whole');
+});
+
 test('parent companies: US subsidiaries get the parent country', async () => {
   const { parentOf } = await import('../parents.mjs');
   const cases = {
