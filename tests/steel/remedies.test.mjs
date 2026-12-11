@@ -71,3 +71,22 @@ test('results with a partial rescission stay results; worded determinations clas
     assert.equal(parseTitle('Certain Cold-Rolled Steel Flat Products From the Republic of Korea: Rescission of Antidumping Duty Administrative Review; 2024-2025').stage.id, 'rescission');
     assert.equal(parseTitle('Certain Non-Refillable Steel Cylinders From India: Final Affirmative Countervailing Duty Determination').stage.id, 'investigation_final');
 });
+
+test('EU TRON ongoing list: steel cases only, duty from case number, case-view link', async () => {
+    const { tronCases, tronDuty } = await import('../../scripts/steel_remedies/build.mjs');
+    const list = [
+        { id: 2928, caseNumber: 'AD769', shortName: 'Trimethylolpropane ', initDate: Date.UTC(2026, 10, 30), caseCountries: [{ countryName: "People's Republic of China" }], caseType: 'Initial Investigation' },
+        { id: 2950, caseNumber: 'AD770', shortName: 'Hot-rolled flat products of iron, non-alloy or other alloy steel', initDate: Date.UTC(2026, 10, 1), caseCountries: [{ countryName: 'Viet Nam' }, { countryName: 'Japan' }], caseType: 'Initial Investigation' },
+        { id: 2951, caseNumber: 'R890', shortName: 'Seamless pipes and tubes of iron or steel', initDate: Date.UTC(2026, 8, 1), caseCountries: [{ countryName: "People's Republic of China" }], caseType: 'Expiry Review' },
+        { id: 2952, caseNumber: 'R891', shortName: 'Aluminium converter foil', initDate: Date.UTC(2026, 8, 1), caseCountries: [], caseType: 'Expiry Review' },
+    ];
+    const cases = tronCases(list);
+    assert.equal(cases.length, 3);
+    assert.deepEqual([...new Set(cases.map((c) => c.key))].sort(), ['steel_hrc', 'steel_pipe']);
+    const vn = cases.find((c) => c.country === 'Vietnam');
+    assert.equal(vn.jurisdiction, 'EU');
+    assert.equal(vn.latest.url, 'https://tron.trade.ec.europa.eu/investigations/case-view?caseId=2950');
+    assert.equal(cases.find((c) => c.key === 'steel_pipe').latest.stage, 'sunset');
+    assert.equal(tronDuty('AS700', 'Initial Investigation'), 'CVD');
+    assert.equal(tronDuty('SAFE014', 'Safeguard'), 'SG');
+});

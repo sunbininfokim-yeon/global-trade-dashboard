@@ -152,6 +152,51 @@ export function buildCases(notices) {
     return out.sort((a, b) => b.latest.date.localeCompare(a.latest.date));
 }
 
+// ---- EU: TRON (DG TRADE trade defence investigations) --------------------
+// The TRON page renders from this JSON endpoint (found by feed_probe's render
+// mode, 2026-12-11). Ongoing investigations only -- TRON has no public JSON
+// for measures in force.
+export const TRON_API = 'https://tron.trade.ec.europa.eu/investigations/api/eucase/list/ongoing';
+const TRON_STEEL = /steel|stainless|iron|tube|pipe|wire rod|rebar|reinforcing|plate|coil|hot[- ]rolled|cold[- ]rolled|galvani|tinplate|tin mill|organic coated|seamless|welded|billet|slab|scrap|sections?\b|beams?\b|fittings/i;
+const TRON_NOT_STEEL = /alumin|copper|glass|plastic|paper|polyester|fibre|fiber|yarn/i;
+const TRON_TYPE = [
+    [/initial/i, 'investigation_initiation', '신규 조사'],
+    [/expiry/i, 'sunset', '일몰재심'],
+    [/interim/i, 'interim_review', '중간재심'],
+    [/accelerated|new exporter/i, 'new_shipper', '신속·신규수출자 재심'],
+    [/circumvention/i, 'circumvention', '우회 조사'],
+    [/absorption/i, 'absorption', '관세흡수 조사'],
+    [/safeguard/i, 'safeguard', '세이프가드 조사'],
+];
+export function tronDuty(caseNumber, caseType) {
+    if (/^AS|anti-subsidy/i.test(`${caseNumber} ${caseType}`)) return 'CVD';
+    if (/^SAFE|safeguard/i.test(`${caseNumber} ${caseType}`)) return 'SG';
+    return 'AD';
+}
+export function tronCases(list) {
+    const out = [];
+    for (const c of Array.isArray(list) ? list : []) {
+        const name = String(c?.shortName || '').trim();
+        if (!name || !TRON_STEEL.test(name) || TRON_NOT_STEEL.test(name) || !Number.isFinite(c.initDate)) continue;
+        const [, id, ko] = TRON_TYPE.find(([re]) => re.test(c.caseType || '')) || [null, 'other', String(c.caseType || '기타')];
+        const date = new Date(c.initDate).toISOString().slice(0, 10);
+        const countries = (c.caseCountries || []).map((x) => countryName(String(x.countryName || ''))).filter(Boolean);
+        const notice = { date, stage: id, stage_ko: `${ko} 진행 중`, title: `${c.caseNumber} ${name} (${c.caseType})`,
+            document_number: String(c.caseNumber), url: `https://tron.trade.ec.europa.eu/investigations/case-view?caseId=${c.id}` };
+        for (const country of countries.length ? countries : ['(전체)']) {
+            out.push({ jurisdiction: 'EU', product_en: name, key: productKey(name), country, duty: tronDuty(c.caseNumber, c.caseType),
+                notices: [notice], latest: notice, notice_count: 1, in_force: true });
+        }
+    }
+    return out.sort((a, b) => b.latest.date.localeCompare(a.latest.date));
+}
+
+async function fetchTron(fetchImpl) {
+    const res = await fetchImpl(TRON_API, { headers: { Accept: 'application/json', 'User-Agent': 'ChokeMonitor-SteelRemedies/1.0' }, signal: AbortSignal.timeout(30000) });
+    if (!res.ok) throw new Error(`TRON HTTP ${res.status}`);
+    return tronCases(await res.json());
+}
+
 async function fetchAll(term, from, fetchImpl, maxPages) {
     const rows = [];
     for (let page = 1; page <= maxPages; page++) {
@@ -174,7 +219,9 @@ export async function build({ from = '2023-01-01', fetchImpl = fetch, now = () =
         for (const d of await fetchAll(term, from, fetchImpl, maxPages)) seen.set(d.document_number, d);
     }
     const portals = JSON.parse(await readFile(PORTALS, 'utf8'));
-    const cases = buildCases([...seen.values()]);
+    const cases = buildCases([...seen.values()]).map((c) => ({ jurisdiction: 'US', ...c }));
+    let eu = [], euError = null;
+    try { eu = await fetchTron(fetchImpl); } catch (e) { euError = String(e.message || e).slice(0, 200); }
     return {
         schema_version: 1,
         generated_at: now(),
@@ -184,8 +231,9 @@ export async function build({ from = '2023-01-01', fetchImpl = fetch, now = () =
             note_ko: '미국 상무부 ITA의 철강 반덤핑·상계관세 공고 제목·일자·원문 링크입니다. 세율은 공고마다 업체별로 달라 이 표에 싣지 않습니다.',
         },
         notice_count: seen.size,
-        case_count: cases.length,
-        cases,
+        case_count: cases.length + eu.length,
+        eu_source: { name: 'EU TRON (DG TRADE trade defence investigations, ongoing)', api: TRON_API, case_count: eu.length, error: euError },
+        cases: [...cases, ...eu],
         portals: portals.portals,
         measures: portals.measures,
     };

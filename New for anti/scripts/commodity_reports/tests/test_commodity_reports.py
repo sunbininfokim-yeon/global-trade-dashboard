@@ -1957,3 +1957,37 @@ class SteelOfficialSourceTests(unittest.TestCase):
     def test_eu_cold_rolled_notice_lands_on_crc(self):
         tagger = CommodityTagger.from_config(cfg("commodities.json"))
         self.assertIn("steel_crc", tagger.tag("Commission imposes anti-dumping duties on certain cold-rolled flat steel products"))
+
+
+class CisaPostListTests(unittest.TestCase):
+    """CISA: POST list endpoint, JSON-wrapped HTML, title attribute, query-keyed links."""
+
+    BODY = ("<li><a href='content.html?articleId=a23706cb7e39dd95835b2331ae8f0b6a5a016df3f24a9724e2ccd47973353e15&columnId=58af05dfb6b4300151760176d2aad0a04c275aaadbb1315039263f021f920dcd' "
+            "target='_blank' title='2026年11月中旬重点统计钢铁企业粗钢日产'>2026年11月中旬重点统计钢...</a><span>2026-12-11</span></li>"
+            "<li><a href='content.html?articleId=eae25ebe804645b4f8437a8bbd394985f416f135145fc9d44ffd9826ba2d5e7a&columnId=58af05dfb6b4300151760176d2aad0a04c275aaadbb1315039263f021f920dcd' "
+            "target='_blank' title='2026年钢铁工业能源统计工作会暨碳排放统计工作会在厦门召开'>2026年钢铁工业能源统计工作会暨碳排放统计工作会在厦门召开</a><span>2026-12-09</span></li>")
+
+    def test_parse(self):
+        from commodity_reports.feeds import parse_html_list
+        src = next(s for s in cfg("sources.json")["sources"] if s["id"] == "cn_cisa_news")
+        self.assertTrue(src["post"].startswith("params=%257B"))
+        rows = parse_html_list(self.BODY, src)
+        self.assertEqual(len(rows), 2, "articles differ only by query string")
+        self.assertEqual(rows[0].title, "2026年11月中旬重点统计钢铁企业粗钢日产")
+        self.assertTrue(rows[0].url.startswith("https://www.chinaisa.org.cn/gxportal/xfgl/portal/content.html?articleId=a2370"))
+        self.assertTrue(rows[0].published_at.startswith("2026-12-11"))
+
+    def test_json_field_unwrap(self):
+        from unittest import mock
+        from commodity_reports import feeds
+        src = next(s for s in cfg("sources.json")["sources"] if s["id"] == "cn_cisa_stats")
+        payload = json.dumps({"articleListHtml": self.BODY})
+        with mock.patch.object(feeds, "fetch_post_text", return_value=payload) as post:
+            res = feeds.fetch_source(src, user_agent="t", timeout=5, max_items=10)
+        self.assertTrue(res["ok"], res)
+        self.assertEqual(res["count"], 2)
+        self.assertEqual(post.call_args.args[1], src["post"])
+
+    def test_crude_steel_headline_tags_steel(self):
+        tagger = CommodityTagger.from_config(cfg("commodities.json"))
+        self.assertIn("steel", tagger.tag("2026年11月中旬重点统计钢铁企业粗钢日产"))

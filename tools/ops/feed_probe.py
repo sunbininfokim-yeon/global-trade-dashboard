@@ -275,7 +275,8 @@ def script_endpoints(url: str, html: str) -> List[str]:
 
 
 def rendered(url: str, link_re: Optional[str], samples: int = 6, link_text: bool = False,
-             context: Optional[List[str]] = None, context_width: int = 200) -> Dict[str, Any]:
+             context: Optional[List[str]] = None, context_width: int = 200,
+             js: Optional[str] = None) -> Dict[str, Any]:
     """Load the page in the runner's installed Chrome (runs the page's JS).
 
     Also lists the XHR/fetch calls the page made: a JS-rendered list usually
@@ -295,6 +296,13 @@ def rendered(url: str, link_re: Optional[str], samples: int = 6, link_text: bool
                     if r.resource_type in ("xhr", "fetch") else None)
             resp = page.goto(url, wait_until="domcontentloaded", timeout=45000)
             page.wait_for_timeout(8000)
+            if js:
+                # A menu reached only through a JS call (KTC's goMenu(37)).
+                try:
+                    page.evaluate(js)
+                except Exception:  # noqa: BLE001 -- navigation tears down the context
+                    pass
+                page.wait_for_timeout(8000)
             html = page.content()
             status = resp.status if resp else None
             # A challenge page that resolves reloads itself; take the final state.
@@ -363,7 +371,7 @@ def probe(target: Dict[str, Any]) -> Dict[str, Any]:
     if target.get("gnews_resolve"):
         report["gnews"] = gnews_resolve_check(raw["pipeline"].get("body") or b"", int(target["gnews_resolve"]))
     if target.get("render"):
-        report["render"] = rendered(url, link_re, samples, bool(target.get("link_text")), target.get("context"), int(target.get("context_width", 200)))
+        report["render"] = rendered(url, link_re, samples, bool(target.get("link_text")), target.get("context"), int(target.get("context_width", 200)), target.get("render_js"))
     # Feed discovery from the first variant that got a readable page.
     for key, res in raw.items():
         d = report[key]

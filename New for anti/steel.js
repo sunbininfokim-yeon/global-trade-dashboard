@@ -150,6 +150,7 @@
     };
     const loadMeasures = () => loadJson('steel_trade_measures_v1.json');
     const loadOutput = () => loadJson('steel_output_v1.json');
+    const loadCn = () => loadJson('steel_cn_v1.json');
 
     /** US AD/CVD cases (Federal Register) for a product; the hub sees them all. */
     function casesFor(doc, key, { inForce = true } = {}) {
@@ -159,7 +160,7 @@
     /** Duty types in force on exporter -> USA for this product, e.g. "AD/CVD". */
     function usDutyOn(doc, key, exporter) {
         const duties = new Set();
-        for (const c of casesFor(doc, key)) if (c.country === exporter) c.duty.split('/').forEach((d) => duties.add(d));
+        for (const c of casesFor(doc, key)) if (c.country === exporter && (c.jurisdiction || 'US') === 'US') c.duty.split('/').forEach((d) => duties.add(d));
         return [...duties].sort().join('/');
     }
 
@@ -310,9 +311,9 @@
         // the row's tooltip there and only gets its own column on the hub.
         const hub = key === 'steel';
         const day = (d) => `${d.slice(2, 4)}.${d.slice(5, 7)}.${d.slice(8, 10)}`;
-        const row = (c) => `<tr title="${esc(c.product_en)}"><td class="st-wrap">${esc(ko(c.country))}</td>${hub ? `<td class="st-wrap">${esc(c.product_en)}</td>` : ''}<td>${esc(c.duty)}</td>
+        const row = (c) => `<tr title="${esc(c.product_en)}"><td class="st-wrap">${esc(ko(c.country))}</td>${hub ? `<td class="st-wrap">${esc(c.product_en)}</td>` : ''}<td>${c.jurisdiction === 'EU' ? 'EU' : '미국'} ${esc(c.duty)}</td>
             <td class="st-wrap">${esc(c.latest.stage_ko)}</td><td><a href="${esc(c.latest.url)}" target="_blank" rel="noopener noreferrer">${day(c.latest.date)}</a></td></tr>`;
-        const table = (list) => `<div class="st-tablewrap"><table class="st-dense"><thead><tr><th class="st-wrap">원산지</th>${hub ? '<th class="st-wrap">품목</th>' : ''}<th>관세</th><th class="st-wrap">최근 단계</th><th>공고일</th></tr></thead>
+        const table = (list) => `<div class="st-tablewrap"><table class="st-dense"><thead><tr><th class="st-wrap">원산지</th>${hub ? '<th class="st-wrap">품목</th>' : ''}<th>조치</th><th class="st-wrap">최근 단계</th><th>공고일</th></tr></thead>
             <tbody>${list.map(row).join('')}</tbody></table></div>`;
         const byCountry = {};
         for (const c of active) byCountry[c.country] = (byCountry[c.country] || 0) + 1;
@@ -321,7 +322,7 @@
         const measures = (doc.measures || []).filter((m) => (m.keys || []).includes(key));
         const portals = doc.portals || [];
         return `<div class="st-card"><p class="st-head">세계 통상규제 표</p>
-            <p class="st-note">미국 상무부 반덤핑(AD)·상계관세(CVD) — Federal Register 공고 ${num(doc.notice_count)}건에서 정리 · ${esc(String(doc.generated_at || '').slice(0, 10))} 기준</p>
+            <p class="st-note">미국 상무부 반덤핑(AD)·상계관세(CVD) — Federal Register 공고 ${num(doc.notice_count)}건에서 정리${doc.eu_source?.case_count ? ` · EU 진행 중 조사 ${doc.eu_source.case_count}건 (TRON, SG = 세이프가드)` : ''} · ${esc(String(doc.generated_at || '').slice(0, 10))} 기준</p>
             ${active.length ? `<p class="st-note">진행·부과 중 ${active.length}건${revoked ? ` (철회 ${revoked}건 제외)` : ''} · 원산지별: ${top}</p>
                 ${table(active.slice(0, 10))}
                 ${active.length > 10 ? `<details><summary class="st-note" style="cursor:pointer">나머지 ${active.length - 10}건 보기</summary>${table(active.slice(10))}</details>` : ''}`
@@ -335,12 +336,12 @@
             </details></div>`;
     }
 
-    function spark(values) {
+    function spark(values, wide = false) {
         const v = values.filter((x) => typeof x === 'number');
         if (v.length < 3) return '';
-        const w = 44, h = 16, lo = Math.min(...v), hi = Math.max(...v), span = hi - lo || 1;
+        const w = wide ? 300 : 44, h = wide ? 40 : 16, lo = Math.min(...v), hi = Math.max(...v), span = hi - lo || 1;
         const pts = v.map((x, i) => `${(i / (v.length - 1) * w).toFixed(1)},${(h - 2 - (x - lo) / span * (h - 4)).toFixed(1)}`).join(' ');
-        return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" style="vertical-align:middle"><polyline points="${pts}" fill="none" stroke="#7dd3fc" stroke-width="1.3"/></svg>`;
+        return `<svg viewBox="0 0 ${w} ${h}" width="${wide ? '100%' : w}" height="${h}" preserveAspectRatio="none" aria-hidden="true" style="vertical-align:middle;display:${wide ? 'block' : 'inline'}"><polyline points="${pts}" fill="none" stroke="#7dd3fc" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>`;
     }
 
     /** name -> monthly Mt oldest first, from every release that lists the country. */
@@ -350,6 +351,24 @@
             for (const c of rel.countries || []) (out[c.name] ||= []).push(c.mt);
         }
         return out;
+    }
+
+    /** CISA homepage charts: CSPI level/MoM/YoY, key-mill crude steel YoY only. */
+    async function cnCard() {
+        const doc = await loadCn();
+        const p = doc?.cspi;
+        if (!p) return '';
+        const pts = p.points || [];
+        const last = p.latest, prev = pts[pts.length - 2];
+        const mom = prev ? (last.value / prev.value - 1) * 100 : null;
+        const pct = (v) => (v == null ? '—' : `<span style="color:${v >= 0 ? '#86efac' : '#fca5a5'}">${v > 0 ? '+' : ''}${num(v, 1)}%</span>`);
+        const ym = (m) => `${m.slice(0, 4)}년 ${Number(m.slice(5, 7))}월`;
+        const crude = doc.key_crude_steel?.latest;
+        return `<div class="st-card"><p class="st-head">중국 철강 지표 (중국강철공업협회)</p>
+            <div class="st-line"><span>철강재 종합가격지수 CSPI <span class="st-note">${ym(last.month)}</span></span><span><span class="st-big">${num(last.value, 2)}</span> 전월 ${pct(mom)} · 전년 ${pct(last.yoy_pct)}</span></div>
+            ${spark(pts.map((x) => x.value), true)}
+            ${crude ? `<div class="st-line"><span>중점 통계기업 조강 <span class="st-note">${ym(crude.month)}</span></span><span>전년 같은 달 대비 ${pct(crude.yoy_pct)}</span></div>` : ''}
+            <p class="st-note">CSPI = 중국 국내 철강재 가격지수(1994년 4월=100), 최근 ${pts.length}개월. 중국 내수 가격 흐름이라 수출 오퍼와는 다릅니다. 조강은 협회 차트의 단위가 응답에 없어 증감률만 표시합니다. <a href="${esc(doc.source?.url || '')}" target="_blank" rel="noopener noreferrer">협회 홈페이지</a></p></div>`;
     }
 
     async function outputCard() {
@@ -540,7 +559,7 @@
         host.appendChild(slot);
         if (priced) { wireSearch(slot, key, arcs); wireLanded(slot, key, arcs); }
 
-        const parts = await Promise.all([outputCard(), worldRemedyCard(key), remedyCard(key), reportsCard(key)]).catch(() => []);
+        const parts = await Promise.all([cnCard(), outputCard(), worldRemedyCard(key), remedyCard(key), reportsCard(key)]).catch(() => []);
         if (token !== generation || !slot.isConnected || currentCommodity !== key) return;
         const box = slot.querySelector('[data-steel-async]');
         if (box) box.outerHTML = parts.join('') || '<p class="st-note">통상규제·보고서를 불러오지 못했습니다.</p>';
