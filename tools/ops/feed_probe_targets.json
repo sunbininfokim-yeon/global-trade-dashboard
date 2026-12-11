@@ -6,17 +6,17 @@
  "targets": [
   {
    "group": "cisa_price",
-   "id": "cisa_8items_article",
-   "url": "https://www.chinaisa.org.cn/gxportal/xfgl/portal/content.html?articleId=76cb5039b709c0e6468babc7e392c5426e08d68a12f824eadc7ecf261ef3bc74&columnId=17b6a9a214c94ccc28e56d4d1a2dbb5acef3e73da431ddc0a849a4dcfc487d04",
-   "render": true,
-   "context": [
-    "螺纹钢",
-    "热轧",
-    "元/吨",
-    "价格指数",
-    "冷轧"
-   ],
-   "context_width": 700
+   "id": "cisa_view_8items",
+   "url": "https://www.chinaisa.org.cn/gxportal/xfpt/portal/viewArticleById",
+   "post": "params=%257B%2522articleId%2522%253A%252276cb5039b709c0e6468babc7e392c5426e08d68a12f824eadc7ecf261ef3bc74%2522%252C%2522columnId%2522%253A%252217b6a9a214c94ccc28e56d4d1a2dbb5acef3e73da431ddc0a849a4dcfc487d04%2522%257D",
+   "show_body": 6000
+  },
+  {
+   "group": "cisa_price",
+   "id": "cisa_view_mainmarket",
+   "url": "https://www.chinaisa.org.cn/gxportal/xfpt/portal/viewArticleById",
+   "post": "params=%257B%2522articleId%2522%253A%25222b8c6c8b9db4fdaa068964290fffb68aee0f896b3f12c873b37cae3405949e11%2522%252C%2522columnId%2522%253A%252217b6a9a214c94ccc28e56d4d1a2dbb5acef3e73da431ddc0a849a4dcfc487d04%2522%257D",
+   "show_body": 4000
   },
   {
    "group": "ktc_detail",
@@ -24,20 +24,6 @@
    "url": "https://www.ktc.go.kr/main.do",
    "render": true,
    "render_js": "[...document.querySelectorAll('a')].find(a => a.textContent.includes('석도강판 덤핑조사 예비판정')).click()",
-   "context": [
-    "%",
-    "덤핑률",
-    "덤핑방지관세",
-    "잠정"
-   ],
-   "context_width": 400
-  },
-  {
-   "group": "ktc_detail",
-   "id": "ktc_press_hbeam",
-   "url": "https://www.ktc.go.kr/main.do",
-   "render": true,
-   "render_js": "[...document.querySelectorAll('a')].find(a => a.textContent.includes('H형강, 봉강 덤핑조사 판정')).click()",
    "context": [
     "%",
     "덤핑률"
