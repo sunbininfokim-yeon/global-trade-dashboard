@@ -2772,7 +2772,7 @@
       <div class="shipping-kpi-grid mix-pair-kpis">
         ${kpi(`컨테이너 화물 (${formatNumber(p.months_reported)}개월)`, formatUsdShort(p.container_core_usd), `${formatPeriod(p.period_from)}–${formatPeriod(p.period_to)}${p.months_reported < windowMonths ? ` · 연환산 ${formatUsdShort(p.container_core_usd_annualized)}` : ''}`)}
         ${kpi('전체 교역 중 컨테이너', formatPct((p.class_share?.container_core || 0) * 100, 0), p.basis === 'mirror_destination_imports_cif' ? '도착국 수입 신고(미러)' : '출발국 수출 신고')}
-        ${kpi('적재 컨테이너 (연, 추정)', finite(p.container_core_teu_est_annualized) ? `${formatTeuShort(p.container_core_teu_est_annualized)}` : '—', finite(p.container_core_t_est_annualized) ? `${formatNumber(p.container_core_t_est_annualized / 1e6, 1)}백만t · 무게 신고 ${formatPct((p.weight_coverage || 0) * 100, 0)}` : '무게 신고 부족')}
+        ${kpi('적재 컨테이너 (연, 추정)', finite(p.container_core_teu_est_annualized) ? `${formatTeuShort(p.container_core_teu_est_annualized)}` : '—', finite(p.container_core_t_est_annualized) ? `${formatNumber(p.container_core_t_est_annualized / 1e6, 1)}백만t · 무게 환산 ${formatPct((p.weight_coverage || 0) * 100, 0)}` : '무게 환산 불가')}
       </div>
       ${asArray(p.legs).length > 1 || asArray(p.legs).some(leg => /CHN_[NS]/.test(leg.a + leg.b)) ? `<p class="shipping-note">중국 구간: ${asArray(p.legs).map(leg => `${escapeHtml(/CHN_N/.test(leg.a + leg.b) ? '화북·화동(상하이)' : '화남(선전)')} ${formatPct(leg.share * 100, 0)}`).join(' · ')}${asArray(p.legs).some(leg => leg.a === 'HKG' || leg.b === 'HKG') ? ' — 홍콩↔화남은 육로·하천이라 해상 회랑에 넣지 않습니다.' : ''}</p>` : ''}
       <div class="shipping-chart-wrap mix-pair-chart"><canvas id="shipping-mix-pair-chart" role="img" aria-label="월별 컨테이너 화물액"></canvas></div>
@@ -2796,7 +2796,7 @@
     return panel('CORRIDOR EXPOSURE', '회랑 노출도 — 어느 바닷길에 무엇이 걸려 있나', `
       <div class="shipping-kpi-grid">
         ${kpi('11개국 역내 컨테이너 교역 (연)', formatUsdShort(totals.container_core_usd), 'Comtrade · 연환산')}
-        ${kpi('적재 컨테이너 (연, 추정)', finite(totals.teu_est) ? formatTeuShort(totals.teu_est) : '—', finite(totals.teu_value_coverage) ? `무게 신고가 있는 쌍 기준 (금액의 ${formatPct(totals.teu_value_coverage * 100, 0)})` : '')}
+        ${kpi('적재 컨테이너 (연, 추정)', finite(totals.teu_est) ? formatTeuShort(totals.teu_est) : '—', finite(totals.teu_value_coverage) ? `무게를 환산한 쌍 기준 (금액의 ${formatPct(totals.teu_value_coverage * 100, 0)})` : '')}
         ${local ? kpi('모델: 역내 아시아 투입 선복', formatTeuShort(local.deployed_teu), '캐스케이딩 모델 기준선 · 선박 적재 칸 수') : ''}
       </div>
       <p class="shipping-note">왼쪽 두 값은 1년간 실제로 실린 화물(흐름)이고, 오른쪽은 그 항로에 배치된 선박의 적재 칸 수(재고)입니다. 한 칸이 1년에 여러 번 화물을 싣기 때문에 흐름이 선복보다 몇 배 큽니다. 환적 화물은 국가 간 교역 통계에 잡히지 않아 실제 항만 처리량보다 작습니다.</p>
@@ -2808,14 +2808,14 @@
         return `<tr>
           <td style="font-weight:500;color:#f1f5f9">${escapeHtml(c.name_ko)}<br><small style="color:#64748b">국가 쌍 ${formatNumber(c.pairs)}개</small></td>
           <td style="text-align:right;font-weight:600">${formatUsdShort(c.container_core_usd)}</td>
-          <td style="text-align:right">${finite(c.container_core_teu_est) ? formatTeuShort(c.container_core_teu_est) : '<small style="color:#64748b">무게 신고 부족</small>'}</td>
+          <td style="text-align:right">${finite(c.container_core_teu_est) ? formatTeuShort(c.container_core_teu_est) : '<small style="color:#64748b">무게 환산 불가</small>'}</td>
           <td style="text-align:right">${formatPct((c.share_of_intra_asia || 0) * 100, 0)}</td>
           <td>${asArray(c.top_chapters).slice(0, 3).map(ch => `<span class="shipping-chip">${escapeHtml(ch.name_ko)} ${formatPct(ch.share * 100, 0)}</span>`).join(' ')}</td>
           <td><small>${asArray(c.top_pairs).slice(0, 3).map(p => `${escapeHtml(name(p.origin))}→${escapeHtml(name(p.destination))}`).join('<br>')}</small></td>
           <td style="text-align:right">${observed ? `<span class="${ratioTone(ratio)}" style="font-weight:600">${ratioPct(ratio)}</span><br><small style="color:#64748b">${escapeHtml(observed.latest_date || '')} PortWatch</small>` : '<small style="color:#64748b">관측 지점 없음</small>'}</td>
         </tr>`;
       }).join('')
-    )}<p class="shipping-note">국가마다 대표 항만 하나(부산·상하이·도쿄·가오슝 등)에서 바닷길을 계산해, 그 길이 지나는 회랑에 국가 쌍의 컨테이너 화물을 더했습니다. 한 흐름이 여러 회랑을 지나므로 비중 합은 100%를 넘습니다. 신고가 12개월에 못 미치는 쌍은 연환산해 더했습니다. 중국은 화북·화동(상하이)과 화남(선전) 두 항만으로 나눠, PortWatch 허브 항만(상하이·닝보·칭다오 : 선전·광저우)의 1년 평균 컨테이너 기항 비율(${escapeHtml(chinaSplitText(mix.china_split))})로 물량을 배분했고, 홍콩↔화남은 육로·하천이라 뺐습니다. TEU는 신고 무게 ÷ 적재 컨테이너 1TEU당 ${formatNumber(mix.tonnes_per_teu)}t(캐스케이딩 모델과 같은 가정)으로 환산한 연간 적재 물량입니다. 오른쪽은 같은 해협의 실제 통항 관측입니다 — 회랑이 막히거나 줄면 왼쪽 화물이 우회·지연 대상입니다.</p>`,
+    )}<p class="shipping-note">국가마다 대표 항만 하나(부산·상하이·도쿄·가오슝 등)에서 바닷길을 계산해, 그 길이 지나는 회랑에 국가 쌍의 컨테이너 화물을 더했습니다. 한 흐름이 여러 회랑을 지나므로 비중 합은 100%를 넘습니다. 신고가 12개월에 못 미치는 쌍은 연환산해 더했습니다. 중국은 화북·화동(상하이)과 화남(선전) 두 항만으로 나눠, PortWatch 허브 항만(상하이·닝보·칭다오 : 선전·광저우)의 1년 평균 컨테이너 기항 비율(${escapeHtml(chinaSplitText(mix.china_split))})로 물량을 배분했고, 홍콩↔화남은 육로·하천이라 뺐습니다. TEU는 품목별 금액을 출발국의 HS 6단위 연간 수출 신고에서 구한 품목 단가($/kg)로 무게로 바꾼 뒤(대만은 다른 나라 중앙값), 적재 컨테이너 1TEU당 ${formatNumber(mix.tonnes_per_teu)}t(캐스케이딩 모델과 같은 가정)으로 나눈 연간 적재 물량입니다. 오른쪽은 같은 해협의 실제 통항 관측입니다 — 회랑이 막히거나 줄면 왼쪽 화물이 우회·지연 대상입니다.</p>`,
       badge('관측 + 계산', 'estimated', 'Comtrade 국가 쌍 × searoute 바닷길'));
   };
 

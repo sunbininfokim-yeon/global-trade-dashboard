@@ -11,7 +11,9 @@ from jsonschema import Draft202012Validator, FormatChecker
 
 import urllib.error
 
-from shipping_capacity.intra_asia_trade_mix import china_split, collect, corridor_exposure, fetch_with_retry, pair_legs, tidy
+from shipping_capacity.intra_asia_trade_mix import (
+    china_split, collect, corridor_exposure, fetch_with_retry, pair_legs, pooled_density, tidy, value_density,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / "config" / "intra_asia_trade_mix.json").read_text())
@@ -183,6 +185,51 @@ class CollectTests(unittest.TestCase):
 
 def hub(hub_id, calls, import_t=1.0):
     return {"id": hub_id, "metrics": {"container_port_calls": {"trailing_365d_mean": calls}, "container_import_t": {"trailing_365d_mean": import_t}}}
+
+
+def hs6(reporter, code, usd, kg):
+    return {"reporterCode": int(reporter), "cmdCode": code, "primaryValue": usd, "netWgt": kg}
+
+
+class DensityTests(unittest.TestCase):
+    def test_density_per_chapter_from_weighed_hs6_rows(self):
+        rows = [hs6("410", "854231", 900.0, 1.0), hs6("410", "850440", 100.0, 9.0),  # 85: $1000 / 10 kg
+                hs6("410", "390110", 50.0, 0), hs6("410", "390120", 50.0, 25.0),        # 39: half weighed -> 50 / 25
+                hs6("410", "610910", 90.0, 0), hs6("410", "610990", 10.0, 1.0),        # 61: 10% weighed -> dropped
+                hs6("156", "854231", 1.0, 1.0)]                                       # other reporter ignored
+        self.assertEqual(value_density(rows, "410"), {"39": 2.0, "85": 100.0})
+
+    def test_pooled_is_the_median_across_reporters(self):
+        pooled = pooled_density({"KOR": {"usd_per_kg": {"85": 100.0}}, "JPN": {"usd_per_kg": {"85": 50.0, "39": 2.0}}, "CHN": {"usd_per_kg": {"85": 10.0}}})
+        self.assertEqual(pooled, {"39": 2.0, "85": 50.0})
+
+    def test_teu_from_density_when_aggregates_carry_no_weight(self):
+        class Densities(FakeComtrade):
+            def fetch(self, **kwargs):
+                return [{**r, "netWgt": 0} for r in super().fetch(**kwargs)]
+
+            def fetch_annual_hs6_exports(self, *, reporter, year):
+                return [hs6(reporter, "850000", 3e9, 3e7), hs6(reporter, "390000", 5e8, 5e8)]  # $100/kg, $1/kg
+
+        out = run(client=Densities(), tonnes_per_teu=10)
+        kor_vnm = pair(out, "KOR", "VNM")
+        # Monthly 85 $3e9 / 100 = 3e7 kg, 39 $5e8 / 1 = 5e8 kg -> 530,000 t a month, 6.36 Mt a year.
+        self.assertEqual(kor_vnm["container_core_t_est_annualized"], 6_360_000)
+        self.assertEqual(kor_vnm["container_core_teu_est_annualized"], 636_000)
+        self.assertEqual(out["value_density"]["by_reporter"]["KOR"]["year"], TODAY.year - 1)
+        # Taiwan never reports: its pairs use the pooled (median) densities.
+        self.assertIsNotNone(pair(out, "TWN", "KOR")["container_core_teu_est_annualized"])
+
+    def test_densities_younger_than_a_year_are_reused_without_a_call(self):
+        class Counting(FakeComtrade):
+            annual_calls = 0
+            def fetch_annual_hs6_exports(self, *, reporter, year):
+                Counting.annual_calls += 1
+                return [hs6(reporter, "850000", 1.0, 1.0)]
+        first = run(client=Counting())
+        calls = Counting.annual_calls
+        run(client=Counting(), previous=first)
+        self.assertEqual(Counting.annual_calls, calls)
 
 
 class RetryTests(unittest.TestCase):
