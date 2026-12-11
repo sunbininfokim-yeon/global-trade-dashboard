@@ -940,6 +940,7 @@
         </tr>`).join('')
       )}
       <div class="shipping-chart-wrap" style="margin-top:18px"><canvas id="shipping-cascade-chart" role="img" aria-label="시나리오별 역내 아시아 선복 변화"></canvas></div>
+      <div data-cascade-backtest></div>
       ${table(
         ['시나리오', { label: '다른 항로 차출 (정점)', align: 'right' }, { label: '역내 아시아 선복 (정점)', align: 'right' }, { label: '원상복구', align: 'right' }],
         scenarios.map((row, index) => `<tr>
@@ -971,6 +972,52 @@
       },
       options
     });
+  };
+
+  // 2024 Red Sea backtest (intra_asia_backtest.yml): the observed intra-Asia
+  // path, drift removed, drawn over the scenarios. Absent file = no overlay.
+  const BACKTEST_URL = '/public/data/intra_asia_backtest_v1.json';
+  let backtestPromise = null;
+  const loadBacktest = () => {
+    backtestPromise = backtestPromise || fetch(BACKTEST_URL, { cache: 'no-cache' })
+      .then(response => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); })
+      .catch(error => { backtestPromise = null; throw error; });
+    return backtestPromise;
+  };
+
+  const attachBacktest = pane => {
+    const slot = pane.querySelector('[data-cascade-backtest]');
+    if (!slot) return;
+    loadBacktest().then(backtest => {
+      const head = backtest?.headline;
+      if (!head || !slot.isConnected) return;
+      const chart = typeof Chart !== 'undefined' ? Chart.getChart(pane.querySelector('#shipping-cascade-chart')) : null;
+      if (chart) {
+        const byMonth = new Map(asArray(head.path).map(p => [p.month_after, p.excess_pct]));
+        chart.data.datasets.push({
+          ...dashedLine('2024 실제 (관측)', chart.data.labels.map((_, i) => byMonth.get(i) ?? null), '#f472b6'),
+          pointRadius: 2
+        });
+        chart.update();
+      }
+      const s = head.summary || {};
+      const best = [...asArray(head.model_comparison)].filter(c => finite(c.rmse_pct_points)).sort((a, b) => a.rmse_pct_points - b.rmse_pct_points)[0];
+      slot.innerHTML = `
+        <div class="shipping-callout"><strong>2024 홍해 사태와 비교:</strong>
+          역내 아시아 컨테이너 기항(사건 전 추세 ${formatNumber(head.baseline_drift_pct, 1)}%를 뺀 변화)은
+          ${finite(s.trough_pct) ? `${formatNumber(s.trough_month_after)}개월 차에 ${formatPct(s.trough_pct, 1)}까지` : '뚜렷한 저점 없이'}
+          ${s.recovered_month_after === null || s.recovered_month_after === undefined ? '움직였고 비교 기간 안에 ±1%p로 돌아오지 않았습니다' : `움직였다가 ${formatNumber(s.recovered_month_after)}개월 차에 ±1%p 안으로 돌아왔습니다`}.
+          ${best ? `모델 시나리오 중에는 <strong>${escapeHtml(best.label_ko || best.scenario_id)}</strong>이 가장 가깝습니다(첫 12개월 오차 ${formatNumber(best.rmse_pct_points, 1)}%p).` : ''}
+        </div>
+        ${table(['시나리오', { label: '모델 정점', align: 'right' }, { label: '모델 복구', align: 'right' }, { label: '관측과의 오차 (12개월)', align: 'right' }],
+          asArray(head.model_comparison).map(c => `<tr${best && c.scenario_id === best.scenario_id ? ' class="is-selected"' : ''}>
+            <td>${escapeHtml(c.label_ko || c.scenario_id)}</td>
+            <td style="text-align:right">${formatPct(c.peak_pct, 1)} · ${formatNumber(c.peak_month_after)}개월 차</td>
+            <td style="text-align:right">${c.recovery_month_after === null ? '범위 밖' : `${formatNumber(c.recovery_month_after)}개월 후`}</td>
+            <td style="text-align:right;font-weight:600">${finite(c.rmse_pct_points) ? `${formatNumber(c.rmse_pct_points, 1)}%p` : '—'}</td>
+          </tr>`).join(''))}
+        <p class="shipping-note">${escapeHtml(backtest.method_ko || '')} ${escapeHtml(backtest.event?.note_ko || '')} 분홍 점선이 실제 관측입니다(0개월 = ${escapeHtml(backtest.event?.start_month || '')}). 12개월 뒤부터는 전년 대비의 기준 자체가 사건 기간이라 비교하지 않습니다.</p>`;
+    }).catch(() => { /* no backtest yet: the scenarios stand alone */ });
   };
 
   // Step ④: the detour's extra bunker fuel (engine, EMSA MRV burn rates) priced
@@ -2489,6 +2536,7 @@
       } else if (step === 'cascade') {
         pane.innerHTML = renderCascadePanel(data, chokepointId);
         bindCascadeChart(pane, data, chokepointId);
+        attachBacktest(pane);
       } else {
         pane.innerHTML = '<div></div>';
         renderFuelCostInto(data, pane.firstElementChild, chokepointId);

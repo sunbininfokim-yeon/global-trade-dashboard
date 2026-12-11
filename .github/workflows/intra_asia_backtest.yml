@@ -1,0 +1,52 @@
+name: Intra-Asia Red Sea backtest
+
+# 해운 › 봉쇄 시뮬레이터 › ③ 캐스케이딩: the model's intra-Asia path next to
+# what PortWatch saw after the December 2023 Red Sea diversions. Historical,
+# so manual only: rerun when the cascade model or the method changes. Writes
+# only intra_asia_backtest_v1.json; any failure commits nothing.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'New for anti/scripts/shipping_capacity/shipping_capacity/intra_asia_backtest.py'
+      - 'New for anti/scripts/shipping_capacity/tests/test_intra_asia_backtest.py'
+      - '.github/workflows/intra_asia_backtest.yml'
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: New for anti/scripts/shipping_capacity
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Unit tests
+        run: python -m unittest tests.test_intra_asia_backtest -v
+
+      - name: Build backtest from IMF PortWatch
+        if: github.event_name != 'pull_request'
+        run: python -m shipping_capacity.intra_asia_backtest
+
+      - name: Commit backtest
+        if: github.event_name != 'pull_request'
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "New for anti/public/data/intra_asia_backtest_v1.json"
+          git commit -m "chore: refresh intra-Asia Red Sea backtest" || exit 0
+          for i in 1 2 3; do
+            git push && exit 0
+            echo "push rejected, rebasing onto latest main and retrying ($i/3)"
+            git pull --rebase --autostash
+          done
+          git push
