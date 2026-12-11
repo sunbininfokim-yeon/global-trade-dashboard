@@ -47,6 +47,7 @@ jobs:
           python -m unittest scripts/steel_output/test_build.py -v
           python -m unittest scripts/steel_cn/test_build.py -v
           python -m unittest scripts/steel_health/test_check.py -v
+          python -m unittest scripts/steel_assoc/test_build.py -v
           node --test tests/steel/*.test.mjs
       # Korea Trade Commission: menus are JS form posts, so a real browser
       # (the runner's preinstalled Chrome) clicks through and reads the tables.
@@ -69,22 +70,23 @@ jobs:
         continue-on-error: true
         run: python scripts/steel_cn/build.py
       # Per-source last success; a source quiet for 14 days opens an issue below.
-      - name: Association workbooks — structure dump (temporary)
+      - name: Japan (JISF) and Brazil (Aço Brasil) monthly workbooks
+        id: assoc
         continue-on-error: true
         run: |
           pip install --quiet xlrd==2.0.1
-          python scripts/steel_assoc/build.py --dump
+          python scripts/steel_assoc/build.py
       - name: Source health
         if: always()
         run: >
           python scripts/steel_health/check.py
-          --outcomes "remedies=${{ steps.remedies.outcome }},output=${{ steps.output.outcome }},cn=${{ steps.cn.outcome }},ktc=${{ steps.ktc.outcome }}"
+          --outcomes "remedies=${{ steps.remedies.outcome }},output=${{ steps.output.outcome }},cn=${{ steps.cn.outcome }},ktc=${{ steps.ktc.outcome }},assoc=${{ steps.assoc.outcome }}"
           --issue-file "$RUNNER_TEMP/steel_issue.md"
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in steel_trade_measures_v1.json steel_output_v1.json steel_cn_v1.json steel_health_v1.json; do
+          for f in steel_trade_measures_v1.json steel_output_v1.json steel_cn_v1.json steel_assoc_v1.json steel_health_v1.json; do
             if [ -f "New for anti/public/data/$f" ]; then git add "New for anti/public/data/$f"; fi
           done
           git commit -m "chore: refresh steel desk data" || exit 0

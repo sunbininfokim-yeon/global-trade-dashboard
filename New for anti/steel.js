@@ -152,6 +152,7 @@
     const loadOutput = () => loadJson('steel_output_v1.json');
     const loadCn = () => loadJson('steel_cn_v1.json');
     const loadHealth = () => loadJson('steel_health_v1.json');
+    const loadAssoc = () => loadJson('steel_assoc_v1.json');
 
     /** "수집 12/15" per source, orange when the collector has gone stale. */
     async function freshness(ids) {
@@ -393,6 +394,42 @@
             <p class="st-note">CSPI = 중국 국내 철강재 가격지수(1994년 4월=100), 최근 ${pts.length}개월. 중국 내수 가격 흐름이라 수출 오퍼와는 다릅니다. 조강은 협회 차트의 단위가 응답에 없어 증감률만 표시합니다. <a href="${esc(doc.source?.url || '')}" target="_blank" rel="noopener noreferrer">협회 홈페이지</a></p>${fresh}</div>`;
     }
 
+    /** Japan (JISF) and Brazil (Aço Brasil) monthly workbooks, as published. */
+    async function assocCard() {
+        const doc = await loadAssoc();
+        if (!doc?.japan && !doc?.brazil) return '';
+        const pct = (v) => (v == null ? '—' : `<span style="color:${v >= 0 ? '#86efac' : '#fca5a5'}">${v > 0 ? '+' : ''}${num(v, 1)}%</span>`);
+        const ym = (m) => `${m.slice(0, 4)}년 ${Number(m.slice(5, 7))}월`;
+        let jp = '';
+        if (doc.japan?.latest) {
+            const L = doc.japan.latest;
+            const order = ['crude_steel', 'eaf', 'heavy_plate', 'hr_wide_strip', 'cr_wide_strip', 'galvanized', 'tinplate', 'welded_pipe', 'seamless_pipe', 'h_beams', 'bars_light'];
+            const rows = order.filter((k) => L.rows[k]).map((k) => {
+                const r = L.rows[k];
+                return `<tr><td class="st-wrap">${esc(r.label_ko)}</td><td>${num(r.kt, 0)}</td><td>${pct(r.mom_pct)}</td><td>${pct(r.yoy_pct)}</td><td>${pct(r.ytd_yoy_pct)}</td></tr>`;
+            }).join('');
+            jp = `<p class="st-note" style="margin-top:4px"><b>일본</b> · ${ym(L.month)} · 천 t · <a href="${esc(doc.japan.url)}" target="_blank" rel="noopener noreferrer">일본철강연맹</a></p>
+                <div class="st-tablewrap"><table class="st-dense"><thead><tr><th class="st-wrap">품목</th><th>생산</th><th>전월비</th><th>전년비</th><th>누적비</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+        }
+        let br = '';
+        if (doc.brazil?.series) {
+            const S = doc.brazil.series;
+            const line = (key, label, unit = '천 t') => {
+                const pts = S[key];
+                if (!pts?.length) return '';
+                const last = pts[pts.length - 1], year = pts.find((p) => p.month === `${Number(last.month.slice(0, 4)) - 1}${last.month.slice(4)}`);
+                const yoy = year?.value ? (last.value / year.value - 1) * 100 : null;
+                return `<div class="st-line"><span>${label}</span><span><b>${num(last.value, 0)}</b> ${unit} · 전년 ${pct(yoy)} ${spark(pts.map((p) => p.value))}</span></div>`;
+            };
+            br = `<p class="st-note" style="margin-top:8px"><b>브라질</b> · ${ym(doc.brazil.month)} · <a href="${esc(doc.brazil.url)}" target="_blank" rel="noopener noreferrer">Aço Brasil</a></p>
+                ${line('production.crude_steel', '조강 생산')}${line('production.flat', '판재 생산')}${line('production.long', '봉형강 생산')}${line('production.slabs', '슬래브 생산')}
+                ${line('exports.total_kt', '수출 물량')}${line('exports.total_usd_m', '수출 금액', '백만 달러')}${line('imports.total_kt', '수입 물량')}`;
+        }
+        const fresh = await freshness(['jisf', 'aco_brasil']);
+        return `<div class="st-card"><p class="st-head">일본·브라질 철강 통계 (협회 월간)</p>${jp}${br}
+            <p class="st-note">각 협회 월간 엑셀 값 그대로입니다. 일본 비율은 협회가 낸 전월·전년 대비 지수에서 100을 뺀 값, 브라질 전년비는 같은 달 값끼리 비교했습니다.</p>${fresh}</div>`;
+    }
+
     async function outputCard() {
         const doc = await loadOutput();
         const rel = doc?.releases?.[0];
@@ -582,7 +619,7 @@
         host.appendChild(slot);
         if (priced) { wireSearch(slot, key, arcs); wireLanded(slot, key, arcs); }
 
-        const parts = await Promise.all([cnCard(), outputCard(), worldRemedyCard(key), remedyCard(key), reportsCard(key)]).catch(() => []);
+        const parts = await Promise.all([cnCard(), outputCard(), assocCard(), worldRemedyCard(key), remedyCard(key), reportsCard(key)]).catch(() => []);
         if (token !== generation || !slot.isConnected || currentCommodity !== key) return;
         const box = slot.querySelector('[data-steel-async]');
         if (box) box.outerHTML = parts.join('') || '<p class="st-note">통상규제·보고서를 불러오지 못했습니다.</p>';
