@@ -326,7 +326,8 @@
         // the row's tooltip there and only gets its own column on the hub.
         const hub = key === 'steel';
         const day = (d) => `${d.slice(2, 4)}.${d.slice(5, 7)}.${d.slice(8, 10)}`;
-        const row = (c) => `<tr title="${esc(c.product_en)}"><td class="st-wrap">${esc(ko(c.country))}</td>${hub ? `<td class="st-wrap">${esc(c.product_en)}</td>` : ''}<td>${({ EU: 'EU', KR: '한국' })[c.jurisdiction] || '미국'} ${c.duty === 'REVIEW' ? '재심' : esc(c.duty)}</td>
+        const history = (c) => [c.product_en, ...(c.notices || []).map((n) => `${n.date} ${n.stage_ko}`)].join('\n');
+        const row = (c) => `<tr title="${esc(history(c))}"><td class="st-wrap">${esc(ko(c.country))}</td>${hub ? `<td class="st-wrap">${esc(c.product_en)}</td>` : ''}<td>${({ EU: 'EU', KR: '한국' })[c.jurisdiction] || '미국'} ${c.duty === 'REVIEW' ? '재심' : esc(c.duty)}</td>
             <td class="st-wrap">${esc(c.latest.stage_ko)}</td><td><a href="${esc(c.latest.url)}" target="_blank" rel="noopener noreferrer">${day(c.latest.date)}</a></td></tr>`;
         const table = (list) => `<div class="st-tablewrap"><table class="st-dense"><thead><tr><th class="st-wrap">원산지</th>${hub ? '<th class="st-wrap">품목</th>' : ''}<th>조치</th><th class="st-wrap">최근 단계</th><th>공고일</th></tr></thead>
             <tbody>${list.map(row).join('')}</tbody></table></div>`;
@@ -384,6 +385,10 @@
         return `<div class="st-card"><p class="st-head">중국 철강 지표 (중국강철공업협회)</p>
             <div class="st-line"><span>철강재 종합가격지수 CSPI <span class="st-note">${ym(last.month)}</span></span><span><span class="st-big">${num(last.value, 2)}</span> 전월 ${pct(mom)} · 전년 ${pct(last.yoy_pct)}</span></div>
             ${spark(pts.map((x) => x.value), true)}
+            ${(doc.weekly_prices || []).length ? `<details style="margin:6px 0"><summary class="st-note" style="cursor:pointer;color:#bae6fd">이번 주 품목별 가격표 (협회 원본 이미지)</summary>
+                ${doc.weekly_prices.map((w) => `<p class="st-note" style="margin-top:6px"><b>${esc(w.label_ko)}</b> · ${esc(w.date)} · <a href="${esc(w.article_url)}" target="_blank" rel="noopener noreferrer">원문</a></p>
+                    <a href="${esc(w.image_url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(w.image_url)}" alt="${esc(w.title)}" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:auto;border-radius:6px;background:#fff"></a>`).join('')}
+                <p class="st-note">철근·선재·열연·냉연·후판·도금 등 품목별 중국 내수 가격(위안/t)과 지수입니다. 협회가 표를 이미지로만 공개해 숫자를 옮기지 않고 원본을 그대로 보여 줍니다.</p></details>` : ''}
             ${crude ? `<div class="st-line"><span>중점 통계기업 조강 <span class="st-note">${ym(crude.month)}</span></span><span>전년 같은 달 대비 ${pct(crude.yoy_pct)}</span></div>` : ''}
             <p class="st-note">CSPI = 중국 국내 철강재 가격지수(1994년 4월=100), 최근 ${pts.length}개월. 중국 내수 가격 흐름이라 수출 오퍼와는 다릅니다. 조강은 협회 차트의 단위가 응답에 없어 증감률만 표시합니다. <a href="${esc(doc.source?.url || '')}" target="_blank" rel="noopener noreferrer">협회 홈페이지</a></p>${fresh}</div>`;
     }

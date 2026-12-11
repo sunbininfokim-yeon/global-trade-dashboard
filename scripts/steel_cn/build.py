@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -37,8 +38,12 @@ UA = "ChokeMonitor-SteelCN/1.0 (+research; public homepage charts only)"
 EMPTY = "params=" + urllib.parse.quote(urllib.parse.quote("{}"))
 
 
-def post(endpoint: str) -> Dict:
-    req = urllib.request.Request(API + endpoint, data=EMPTY.encode(), method="POST", headers={
+def enc(obj: Dict) -> str:
+    return "params=" + urllib.parse.quote(urllib.parse.quote(json.dumps(obj, separators=(",", ":"), ensure_ascii=False)))
+
+
+def post(endpoint: str, body: str = EMPTY) -> Dict:
+    req = urllib.request.Request(API + endpoint, data=body.encode(), method="POST", headers={
         "User-Agent": UA, "Accept": "application/json, text/javascript, */*; q=0.01",
         "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "X-Requested-With": "XMLHttpRequest"})
     with urllib.request.urlopen(req, timeout=30) as r:
@@ -61,6 +66,32 @@ def series(doc: Dict) -> Dict:
     return {"points": points, "latest": points[-1]}
 
 
+# 钢材价格指数 column: weekly 「国内市场八个品种价格及指数」 and 「主要市场价格」.
+# Both are published as one PNG table (no numbers in the HTML), so the screen
+# shows CISA's own image with its date and link -- never OCR'd prices.
+PRICE_COLUMN = "17b6a9a214c94ccc28e56d4d1a2dbb5acef3e73da431ddc0a849a4dcfc487d04"
+PRICE_KINDS = (("eight_items", "八个品种价格及指数", "국내 시장 8개 품목 가격·지수"), ("main_markets", "主要市场价格", "주요 시장 가격"))
+LIST_ROW = re.compile(r"href='(content\.html\?articleId=([0-9a-f]{32,})&columnId=[0-9a-f]+)'[^>]*title='([^']+)'[^>]*>.*?<span>(\d{4}-\d{2}-\d{2})</span>", re.S)
+IMG = re.compile(r'<img[^>]+src=\\?"(https://www\.chinaisa\.org\.cn/gxportalFile/[^"\\]+\.(?:png|jpe?g|gif))', re.I)
+
+
+def price_items(list_html: str) -> List[Dict]:
+    """The newest article of each kind in the price column's list HTML."""
+    out, seen = [], set()
+    for href, aid, title, day in LIST_ROW.findall(list_html):
+        for kind, marker, label in PRICE_KINDS:
+            if marker in title and kind not in seen:
+                seen.add(kind)
+                out.append({"kind": kind, "label_ko": label, "title": title.strip(), "date": day, "article_id": aid,
+                            "article_url": "https://www.chinaisa.org.cn/gxportal/xfgl/portal/" + href})
+    return out
+
+
+def image_of(article_html: str) -> Optional[str]:
+    m = IMG.search(article_html)
+    return m.group(1) if m else None
+
+
 def build() -> Dict:
     out: Dict = {"schema_version": 1, "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                  "source": {"name": "China Iron and Steel Association (中国钢铁工业协会) homepage charts", "url": HOME,
@@ -71,6 +102,16 @@ def build() -> Dict:
             out[key] = series(post(endpoint))
         except Exception as e:  # keep the other chart
             out["errors"].append({"endpoint": endpoint, "error": str(e)[:200]})
+    try:
+        items = price_items(post("getIndexArticleList", enc({"columnId": PRICE_COLUMN, "pattern": "yyyy-MM-dd"}))["articleListHtml"])
+        for it in items:
+            art = post("viewArticleById", enc({"articleId": it["article_id"], "columnId": PRICE_COLUMN}))
+            it["image_url"] = image_of(art.get("article_content") or "")
+        out["weekly_prices"] = [it for it in items if it.get("image_url")]
+        if not out["weekly_prices"]:
+            out["errors"].append({"endpoint": "weekly_prices", "error": "no price table image found"})
+    except Exception as e:
+        out["errors"].append({"endpoint": "weekly_prices", "error": str(e)[:200]})
     return out
 
 

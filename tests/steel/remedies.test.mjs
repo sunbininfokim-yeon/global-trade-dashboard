@@ -147,3 +147,31 @@ test('KTC: generic 철강 product takes its name from the title; formal terms cl
     assert.equal(closed.in_force, true);
     assert.equal(closed.closed, true);
 });
+
+test('KTC homepage notices become the steel case decision timeline', async () => {
+    const { ktcCases, decisionNotices, attachNotices } = await import('../../scripts/steel_remedies/ktc.mjs');
+    // Homepage rows as rendered on 2026-12-11.
+    const notices = decisionNotices([
+        { text: '무역위, 중국산 폴리염화비닐 서스펜션 수지, 석도강판 덤핑조사 예비판정', date: '2026-11-27' },
+        { text: '무역위, 중국산 아연도금냉연, 옵셋인쇄판 덤핑조사 최종판정', date: '2026-10-26' },
+        { text: '중국산 H형강, 봉강 덤핑조사 판정', date: '2026-09-18' },
+        { text: '「중국산 아연 및 아연합금 표면처리 냉간압연 제품에 대한 덤핑방지관세 부과에 관한 규칙」 제정안 입법예고(재정경제부 공고 제2026-290호)', date: '2026-12-07' },
+        { text: '「중국산 봉강에 대한 잠정덤핑방지관세 부과」제정안 행정예고(재정경제부공고 제2026-270호)', date: '2026-11-13' },
+        { text: '「중국산 에이치(H) 형강에 대한 덤핑방지관세 부과에 관한 규칙」 제정안 입법예고(재정경제부 공고 제2026-268호)', date: '2026-11-06' },
+        { text: '(재정경제부) 태국산 이음매 없는 동관에 덤핑방지관세가 부과된다', date: '2026-08-24' },
+        { text: '무역구제 및 국내 산업피해 대응에 앞장선 유공자 포상', date: '2026-12-03' },
+    ]);
+    assert.equal(notices.length, 6, 'copper tube and the award notice are not steel decisions');
+    const cases = attachNotices(ktcCases([
+        ['중국산 석도강판의 덤핑사실 및 국내산업피해 유무', '구제23-2026-5호', '석도강판', '2026.07.10', '조사실행'],
+        ['중국산 아연 및 아연합금 표면처리 냉간압연 제품의 덤핑사실 및 국내산업피해 유무 조사', '구제23-2025-9호', '철강', '2025.11.28', '조사실행'],
+        ['중국산 에이치(H) 형강', '구제23-2025-12호', 'H형강', '2025.12.01', '조사실행'],
+        ['중국산 봉강', '구제23-2026-2호', '봉강', '2026.05.07', '조사실행'],
+    ]), notices);
+    const by = Object.fromEntries(cases.map((c) => [c.product_en, c]));
+    assert.equal(by['석도강판'].latest.stage_ko, '예비판정');
+    assert.equal(by['아연 및 아연합금 표면처리 냉간압연 제품'].latest.stage_ko, '관세 부과 규칙 입법예고');
+    assert.equal(by['아연 및 아연합금 표면처리 냉간압연 제품'].notice_count, 3);
+    assert.equal(by['H형강'].latest.date, '2026-11-06');
+    assert.equal(by['봉강'].latest.stage_ko, '잠정관세 부과 예고');
+});
