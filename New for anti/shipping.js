@@ -1004,7 +1004,9 @@
       const best = [...asArray(head.model_comparison)].filter(c => finite(c.rmse_pct_points)).sort((a, b) => a.rmse_pct_points - b.rmse_pct_points)[0];
       slot.innerHTML = `
         <div class="shipping-callout"><strong>2024 홍해 사태와 비교:</strong>
-          역내 아시아 컨테이너 기항(사건 전 추세 ${formatNumber(head.baseline_drift_pct, 1)}%를 뺀 변화)은
+          ${head.method === 'difference_in_differences'
+            ? `역내 아시아 컨테이너 기항을 ${escapeHtml(head.control?.name_ko || '대조군')}과 같은 달끼리 비교한 차이(사건 전 평균 차이 ${formatNumber(head.baseline_drift_pct, 1)}%p를 뺀 값)는`
+            : `역내 아시아 컨테이너 기항(사건 전 추세 ${formatNumber(head.baseline_drift_pct, 1)}%를 뺀 변화)은`}
           ${finite(s.trough_pct) ? `${formatNumber(s.trough_month_after)}개월 차에 ${formatPct(s.trough_pct, 1)}까지` : '뚜렷한 저점 없이'}
           ${s.recovered_month_after === null || s.recovered_month_after === undefined ? '움직였고 비교 기간 안에 ±1%p로 돌아오지 않았습니다' : `움직였다가 ${formatNumber(s.recovered_month_after)}개월 차에 ±1%p 안으로 돌아왔습니다`}.
           ${best ? `모델 시나리오 중에는 <strong>${escapeHtml(best.label_ko || best.scenario_id)}</strong>이 가장 가깝습니다(첫 12개월 오차 ${formatNumber(best.rmse_pct_points, 1)}%p).` : ''}

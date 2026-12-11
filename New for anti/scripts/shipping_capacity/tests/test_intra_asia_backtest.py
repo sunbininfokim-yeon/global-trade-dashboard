@@ -52,6 +52,19 @@ class PathTests(unittest.TestCase):
             excess_path(monthly)
 
 
+class ControlTests(unittest.TestCase):
+    def test_a_shared_rebound_cancels_against_the_control(self):
+        # Both regions rebound +9% in 2023 off a weak 2022 (lockdown base); only Asia has the dip.
+        rebound = {m: (1.09 if m.startswith("2023") else 1.0) for m in months_between("2022-07", "2025-06")}
+        asia = {m: v * rebound[m] for m, v in synthetic().items()}
+        control = {m: 1000.0 * (1.02 ** ((month_index(m) - month_index("2022-07")) / 12)) * rebound[m] for m in rebound}
+        drift_only = summarize(excess_path(asia)["path"])
+        did = summarize(excess_path(asia, control)["path"])
+        self.assertLess(drift_only["trough_pct"], -12)      # the rebound's end reads as a collapse
+        self.assertAlmostEqual(did["trough_pct"], -6.0, delta=0.5)  # the dip, netted
+        self.assertEqual(did["trough_month_after"], 2)
+
+
 class DailyTests(unittest.TestCase):
     def test_only_complete_months_count(self):
         rows = [{"date": (date(2024, 1, 1) + timedelta(days=i)).isoformat(), "capacity_container": 1.0} for i in range(31 + 10)]
@@ -65,6 +78,8 @@ class FakePorts:
     def fetch_monthly(self, codes, first_year, last_year):
         if set(codes) & self.fail:
             raise RuntimeError("HTTP 400")
+        if "USA" in codes:  # the control: same 2% growth, no Red Sea dip
+            return {m: 1000.0 * (1.02 ** ((month_index(m) - month_index("2022-07")) / 12)) for m in months_between("2022-07", "2025-06")}
         return synthetic(100.0 * len(codes))
 
 
@@ -90,9 +105,16 @@ GROUPS = [{"id": "korea", "name_ko": "한국", "iso3_codes": ["KOR"]}, {"id": "j
 class BuildTests(unittest.TestCase):
     def test_headline_total_and_strait_series(self):
         out = build(FakePorts(), FakeStraits(), GROUPS, SCENARIOS)
+        self.assertEqual(out["headline"]["method"], "difference_in_differences")
+        self.assertEqual(out["drift_only"]["method"], "drift_only")
         self.assertEqual(out["headline"]["summary"]["trough_month_after"], 2)
         self.assertEqual(min(out["headline"]["model_comparison"], key=lambda c: c["rmse_pct_points"])["scenario_id"], "base")
         self.assertEqual([s["id"] for s in out["series"]], ["korea", "japan", "taiwan_strait", "korea_strait", "malacca"])
+
+    def test_without_the_control_the_headline_falls_back_to_drift_only(self):
+        out = build(FakePorts(fail={"USA"}), FakeStraits(), GROUPS, SCENARIOS)
+        self.assertEqual(out["headline"]["method"], "drift_only")
+        self.assertIn("americas", [e["id"] for e in out["errors"]])
 
     def test_a_missing_group_drops_the_total_rather_than_mislabel_it(self):
         out = build(FakePorts(fail={"JPN"}), FakeStraits(), GROUPS, SCENARIOS)
