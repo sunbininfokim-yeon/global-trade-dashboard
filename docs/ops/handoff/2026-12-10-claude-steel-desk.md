@@ -120,3 +120,12 @@
 - **무역위 판정 단계**: 보도자료 상세에도 세율 없음(첨부 HWP/PDF). 홈 보도자료·입법예고 제목 → `decisionNotices()` → 사건 이력(`attachNotices`). 표 행 툴팁에 이력.
 - **월별 국가 수출입**: priority_universe에 철강 9품목(HS 한 줄씩, `bilateral: False`). Preview는 보고국×월×방향 1요청에 모든 HS → 호출 불변. 캐시 키(HS 목록 digest)가 바뀌어 기존 월도 한 번 다시 받음(일일 상한 안에서 며칠). 데이터는 `Monthly commodity trade update` PR(사람 검토) 병합 후 화면에.
 - **일본·브라질** `scripts/steel_assoc/build.py` → `steel_assoc_v1.json`: JISF `production_monthly.xls`(최신 월만, 이력은 우리가 누적 24개월), Aço Brasil `Performance-Mensal_YYYY.MM.xls`(2013~ 월별, 13개월 보관). xlrd 2.0.1. 픽스처는 2026-10 실제 행.
+
+---
+
+# 7차 (2026-12-11, `claude/steel-stainless`) — 세계스테인리스협회 분기 생산
+
+- `scripts/steel_stainless/build.py` → `steel_stainless_v1.json`: worldstainless RSS(`/feed/`)에서 제목에 "melt shop production"이 든 최신 보도자료 → 본문의 지역 표(Asia, China, EU, USA, Others, Total · 천 t · 분기/누적 · 전년비) 그대로. 1분기 발표처럼 열이 2개인 형식도 처리. 이전 분기는 기존 출력에서 이어 붙여 최대 8분기.
+- 워크플로 단계 `stainless`, 소스 상태 `worldstainless`(14일) 추가 → 소스 8개.
+- 화면: 스테인리스 판재 화면에만 「스테인리스 조강 생산」 카드(통관 단가 바로 아래). 추이 스파크라인은 분기 2개 이상 쌓이면 표시.
+- 첫 실행: Q3 2026, 세계 16,815천 t(+2.9%), 누적 49,766천 t(+4.2%).
