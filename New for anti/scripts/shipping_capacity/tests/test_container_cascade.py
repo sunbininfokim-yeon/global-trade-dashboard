@@ -89,6 +89,13 @@ class ContainerCascadeTests(unittest.TestCase):
         share = local["deployed_teu"] / sum(row["deployed_teu"] for row in donors)
         self.assertAlmostEqual(base["peak_intra_asia_pulled_teu"], base["peak_pulled_teu"] * share)
 
+    def test_pull_by_donor_adds_up_and_matches_the_local_share(self) -> None:
+        for month in self.by_id["stress"]["months"]:
+            by_donor = month["pulled_by_donor_teu"]
+            self.assertAlmostEqual(sum(by_donor.values()), month["pulled_from_other_trades_teu"])
+            self.assertAlmostEqual(by_donor["intra_asia"], month["intra_asia_pulled_teu"])
+        self.assertEqual(set(self.by_id["base"]["months"][2]["pulled_by_donor_teu"]), {"transpacific", "intra_asia", "other_trades"})
+
     def test_bad_anchors_fail_loudly(self) -> None:
         oversized = copy.deepcopy(CONFIG)
         oversized["donor_trades"][0]["deployed_teu"] = CONFIG["container_fleet_teu"]

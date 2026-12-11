@@ -923,26 +923,22 @@
     const cascade = data.container_cascade;
     const scenarios = asArray(cascade.scenarios);
     const local = asArray(cascade.donor_trades).find(row => row.is_local);
-    return panel('LINER CAPACITY CASCADE', '정기선 선복은 어디서 빠지나 (캐스케이딩 시나리오)', `
-      <div class="shipping-kpi-grid">
-        ${kpi('우회로 더 필요한 선복', formatTeuShort(cascade.total_additional_teu), `세계 선대 ${formatPct(cascade.total_additional_share_of_fleet_pct, 1)}`)}
-        ${kpi('유휴선 즉시 투입', formatTeuShort(cascade.idle_fleet_teu), '추정 앵커')}
-        ${kpi('신조선 인도 (월)', formatTeuShort(cascade.monthly_delivery_teu), '차출분을 대체하는 속도')}
-        ${kpi('역내 아시아 투입', formatTeuShort(local?.deployed_teu), '로컬 해운 기준선')}
+    return panel('LINER CAPACITY CASCADE', '정기선 선복은 어디서 빠지나', `
+      <p class="cascade-headline" data-cascade-headline></p>
+      <div class="cascade-controls">
+        <div class="shipping-observed-window-controls" role="group" aria-label="시나리오">
+          ${scenarios.map((row, i) => `<button type="button" data-cascade-scenario="${escapeHtml(row.id)}" aria-pressed="${row.id === 'base'}"><span class="shipping-color-dot" style="background:${CASCADE_COLORS[i % CASCADE_COLORS.length]}"></span>${escapeHtml(row.label_ko)}</button>`).join('')}
+        </div>
+        <div class="cascade-time">
+          <button type="button" class="shipping-secondary-control" data-cascade-play aria-label="재생">▶</button>
+          <input type="range" min="0" max="${asArray(scenarios[0]?.months).length - 1}" value="2" step="1" data-cascade-month aria-label="봉쇄 후 개월">
+          <strong data-cascade-month-label></strong>
+        </div>
       </div>
+      <div class="cascade-map-wrap" data-cascade-map><p class="shipping-empty">지도를 불러오는 중…</p></div>
+      <div class="cascade-sources" data-cascade-sources></div>
       ${table(
-        ['영향 항로', { label: '투입 선복', align: 'right' }, { label: '우회 시 필요 증가', align: 'right' }, { label: '추가 필요', align: 'right' }],
-        asArray(cascade.affected_trades).map(row => `<tr>
-          <td>${escapeHtml(row.name_ko)}${row.assumption_note_ko ? `<br><small style="color:#64748b">${escapeHtml(row.assumption_note_ko)}</small>` : ''}</td>
-          <td style="text-align:right">${formatTeuShort(row.deployed_teu)}</td>
-          <td style="text-align:right">+${formatNumber(row.detour_increase_pct, 1)}%<br><small style="color:#64748b">${row.increase_basis === 'engine_detour_comparison' ? '엔진 우회 계산' : '가정'}</small></td>
-          <td style="text-align:right;font-weight:600">${formatTeuShort(row.additional_teu)}</td>
-        </tr>`).join('')
-      )}
-      <div class="shipping-chart-wrap" style="margin-top:18px"><canvas id="shipping-cascade-chart" role="img" aria-label="시나리오별 역내 아시아 선복 변화"></canvas></div>
-      <div data-cascade-backtest></div>
-      ${table(
-        ['시나리오', { label: '다른 항로 차출 (정점)', align: 'right' }, { label: '역내 아시아 선복 (정점)', align: 'right' }, { label: '원상복구', align: 'right' }],
+        ['시나리오', { label: '다른 항로에서 빼 온 선복 (정점)', align: 'right' }, { label: '역내 아시아 선복 (정점)', align: 'right' }, { label: '원상복구', align: 'right' }],
         scenarios.map((row, index) => `<tr>
           <td><span class="shipping-color-dot" style="background:${CASCADE_COLORS[index % CASCADE_COLORS.length]}"></span>${escapeHtml(row.label_ko)}<br><small style="color:#64748b">${escapeHtml(row.description_ko)}</small></td>
           <td style="text-align:right">${formatTeuShort(row.peak_pulled_teu)}<br><small style="color:#64748b">${formatNumber(row.peak_month)}개월 차</small></td>
@@ -950,8 +946,192 @@
           <td style="text-align:right">${row.recovery_month === null ? `${formatNumber(asArray(row.months).length - 1)}개월 넘음` : `${formatNumber(row.recovery_month)}개월 후`}</td>
         </tr>`).join('')
       )}
-      <p class="shipping-note">우회 수요는 유휴선 → 신조선 인도 → 다른 항로 차출 순서로 메웁니다. 차출은 항로별 투입 선복에 비례하고, 스트레스 시나리오만 역내 아시아에 가중치를 둡니다. 역내 항로는 대형선이 빠지면 중소형선이 연쇄 이동해 피더 용선료·역내 운임이 함께 오르기 쉽습니다. ${escapeHtml(cascade.status_note_ko || '')} ${escapeHtml(cascade.warning_ko || '')}</p>`,
+      <details class="cascade-details">
+        <summary>역내 아시아 선복 추이와 2024 홍해 사태 검증</summary>
+        <div class="shipping-chart-wrap" style="margin-top:12px"><canvas id="shipping-cascade-chart" role="img" aria-label="시나리오별 역내 아시아 선복 변화"></canvas></div>
+        <div data-cascade-backtest></div>
+      </details>
+      <details class="cascade-details">
+        <summary>계산 근거 — 우회로 더 필요한 선복과 앵커 값</summary>
+        <div class="shipping-kpi-grid" style="margin-top:12px">
+          ${kpi('우회로 더 필요한 선복', formatTeuShort(cascade.total_additional_teu), `세계 선대 ${formatPct(cascade.total_additional_share_of_fleet_pct, 1)}`)}
+          ${kpi('유휴선 즉시 투입', formatTeuShort(cascade.idle_fleet_teu), '추정 앵커')}
+          ${kpi('신조선 인도 (월)', formatTeuShort(cascade.monthly_delivery_teu), '차출분을 대체하는 속도')}
+          ${kpi('역내 아시아 투입', formatTeuShort(local?.deployed_teu), '로컬 해운 기준선')}
+        </div>
+        ${table(
+          ['영향 항로', { label: '투입 선복', align: 'right' }, { label: '우회 시 필요 증가', align: 'right' }, { label: '추가 필요', align: 'right' }],
+          asArray(cascade.affected_trades).map(row => `<tr>
+            <td>${escapeHtml(row.name_ko)}${row.assumption_note_ko ? `<br><small style="color:#64748b">${escapeHtml(row.assumption_note_ko)}</small>` : ''}</td>
+            <td style="text-align:right">${formatTeuShort(row.deployed_teu)}</td>
+            <td style="text-align:right">+${formatNumber(row.detour_increase_pct, 1)}%<br><small style="color:#64748b">${row.increase_basis === 'engine_detour_comparison' ? '엔진 우회 계산' : '가정'}</small></td>
+            <td style="text-align:right;font-weight:600">${formatTeuShort(row.additional_teu)}</td>
+          </tr>`).join('')
+        )}
+        <p class="shipping-note">${escapeHtml(cascade.status_note_ko || '')} ${escapeHtml(cascade.warning_ko || '')}</p>
+      </details>
+      <p class="shipping-note">우회하면 같은 화물을 실어 나르는 데 배가 더 필요합니다. 그 부족분을 <strong>유휴선 → 새로 인도되는 배 → 다른 항로에서 빼 온 배</strong> 순서로 메웁니다. 다른 항로에서는 투입 선복에 비례해 빼 오고, 스트레스 시나리오만 역내 아시아에서 더 많이 빼 옵니다. 역내 항로는 대형선이 빠지면 중소형선이 연쇄 이동해 피더 용선료·역내 운임이 함께 오르기 쉽습니다. 지도의 선 굵기는 항로에 투입된 선복(TEU)이고 경로는 대표 항만 사이 바닷길입니다.</p>`,
       badge('시나리오 추정', 'estimated', '원문 미확인 앵커 + 배분 가정'));
+  };
+
+  // ------------------------------------------------------------ cascade map
+  const CASCADE_LANES_URL = '/public/data/cascade_lanes_v1.json';
+  let cascadeLanesPromise = null;
+  const loadCascadeLanes = () => {
+    cascadeLanesPromise = cascadeLanesPromise || fetch(CASCADE_LANES_URL, { cache: 'no-cache' })
+      .then(response => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); })
+      .catch(error => { cascadeLanesPromise = null; throw error; });
+    return cascadeLanesPromise;
+  };
+  // Pacific-centred: Europe on the left, the US west coast at 240E on the right.
+  const CMAP = { W: 960, H: 430, lon0: -25, lon1: 250, lat0: -45, lat1: 66 };
+  const cX = lon => (lon - CMAP.lon0) / (CMAP.lon1 - CMAP.lon0) * CMAP.W;
+  const cY = lat => (CMAP.lat1 - lat) / (CMAP.lat1 - CMAP.lat0) * CMAP.H;
+  const cShift = lon => lon < -30 ? lon + 360 : lon;
+  const cPt = ([lon, lat]) => `${cX(lon).toFixed(1)},${cY(lat).toFixed(1)}`;
+  const CASCADE_SOURCE_COLORS = { idle: '#94a3b8', deliveries: '#34d399', transpacific: '#a78bfa', intra_asia: '#fbbf24', other_trades: '#f472b6' };
+  const cascadeWidth = teu => 1.2 + 9 * Math.sqrt(Math.max(0, teu) / 6e6);
+
+  const cascadeLand = geo => asArray(geo?.features).filter(f => f.id !== 'ATA').map(feature => {
+    const ring = r => {
+      const pts = r.map(([lo, la]) => [cShift(lo), la]);
+      if (!pts.some(([lo, la]) => lo > CMAP.lon0 - 20 && lo < CMAP.lon1 + 20 && la > CMAP.lat0 - 20)) return '';
+      return 'M' + pts.map(cPt).join('L') + 'Z';
+    };
+    const g = feature.geometry || {};
+    return g.type === 'Polygon' ? g.coordinates.map(ring).join('')
+      : g.type === 'MultiPolygon' ? g.coordinates.map(p => p.map(ring).join('')).join('') : '';
+  }).join('');
+
+  const renderCascadeMap = ({ cascade, lanes, landPath, scenario, month }) => {
+    const row = asArray(scenario.months)[month] || {};
+    const peakGap = Math.max(1, ...asArray(scenario.months).map(m => m.demand_gap_teu));
+    const ramp = row.demand_gap_teu / peakGap;
+    const closed = month > 0;
+    const affected = Object.fromEntries(asArray(cascade.affected_trades).map(t => [t.id, t]));
+    const donors = Object.fromEntries(asArray(cascade.donor_trades).map(d => [d.id, d]));
+    const pulled = row.pulled_by_donor_teu || {};
+    const remaining = id => (donors[id]?.deployed_teu || 0) - (pulled[id] || 0);
+    const changePct = id => donors[id]?.deployed_teu ? -(pulled[id] || 0) / donors[id].deployed_teu * 100 : 0;
+    const intraLanes = asArray(lanes.lanes).filter(l => l.role === 'donor:intra_asia');
+    const label = (l, text, cls = '', color = '') => {
+      const p = l.path[Math.floor(l.path.length / 2)];
+      return `<text x="${cX(p[0]).toFixed(1)}" y="${(cY(p[1]) - 8).toFixed(1)}" class="cascade-lane-label ${cls}"${color ? ` style="fill:${color}"` : ''}>${escapeHtml(text)}</text>`;
+    };
+    const paths = asArray(lanes.lanes).map(l => {
+      const d = 'M' + l.path.map(cPt).join('L');
+      const trade = l.id.replace(/_(suez|cape)$/, '');
+      if (l.role === 'affected_normal') {
+        const teu = affected[trade]?.deployed_teu || 0;
+        return closed
+          ? `<path d="${d}" fill="none" stroke="#f87171" stroke-width="1.6" stroke-dasharray="5 5" opacity="0.8"><title>${escapeHtml(`${affected[trade]?.name_ko || trade} 수에즈 경유 — 봉쇄`)}</title></path>`
+          : `<path d="${d}" fill="none" stroke="#38bdf8" stroke-width="${cascadeWidth(teu).toFixed(1)}" opacity="0.85"><title>${escapeHtml(`${affected[trade]?.name_ko || trade} 수에즈 경유 ${formatTeuShort(teu)}`)}</title></path>`;
+      }
+      if (l.role === 'affected_detour') {
+        if (!closed) return '';
+        const t = affected[trade] || {};
+        const teu = (t.deployed_teu || 0) + (t.additional_teu || 0) * ramp;
+        return `<path d="${d}" fill="none" stroke="#38bdf8" stroke-width="${cascadeWidth(teu).toFixed(1)}" opacity="0.9"><title>${escapeHtml(`${t.name_ko || trade} 희망봉 우회 ${formatTeuShort(teu)} (추가 ${formatTeuShort((t.additional_teu || 0) * ramp)})`)}</title></path>`;
+      }
+      if (l.role === 'donor:transpacific') {
+        const teu = remaining('transpacific');
+        return `<path d="${d}" fill="none" stroke="${CASCADE_SOURCE_COLORS.transpacific}" stroke-width="${cascadeWidth(teu).toFixed(1)}" opacity="0.85"><title>${escapeHtml(`태평양 횡단 ${formatTeuShort(teu)} (${formatPct(changePct('transpacific'), 1)})`)}</title></path>`
+          + label(l, `태평양 ${formatPct(changePct('transpacific'), 1)}`, '', CASCADE_SOURCE_COLORS.transpacific);
+      }
+      if (l.role === 'donor:intra_asia') {
+        const teu = remaining('intra_asia') / Math.max(1, intraLanes.length);
+        return `<path d="${d}" fill="none" stroke="${CASCADE_SOURCE_COLORS.intra_asia}" stroke-width="${cascadeWidth(teu * 2).toFixed(1)}" opacity="0.85"><title>${escapeHtml(`역내 아시아 (대표 항로) ${formatPct(changePct('intra_asia'), 1)}`)}</title></path>`;
+      }
+      return '';
+    }).join('');
+    const cape = asArray(lanes.lanes).find(l => l.id === 'asia_north_europe_cape');
+    const intraLabel = intraLanes[1];
+    const ports = asArray(lanes.ports).map(p => `<circle cx="${cX(cShift(p.coordinates[0])).toFixed(1)}" cy="${cY(p.coordinates[1]).toFixed(1)}" r="3" fill="#e2e8f0"><title>${escapeHtml(p.name_ko)}</title></circle>`).join('');
+    const suezX = cX(32.5), suezY = cY(30);
+    return `<svg viewBox="0 0 ${CMAP.W} ${CMAP.H}" class="cascade-map-svg" role="img" aria-label="봉쇄 ${month}개월 차 선복 이동">
+      <rect width="${CMAP.W}" height="${CMAP.H}" fill="#0b1220" />
+      <path d="${landPath}" fill="#1e293b" stroke="#334155" stroke-width="0.5" />
+      ${paths}${ports}
+      ${closed ? `<g><circle cx="${suezX.toFixed(1)}" cy="${suezY.toFixed(1)}" r="9" fill="none" stroke="#f87171" stroke-width="2" /><text x="${(suezX + 12).toFixed(1)}" y="${(suezY - 8).toFixed(1)}" class="cascade-lane-label is-closed">수에즈 봉쇄</text></g>` : ''}
+      ${closed && cape ? label(cape, `희망봉 우회 +${formatTeuShort(asArray(cascade.affected_trades).reduce((s, t) => s + (t.additional_teu || 0), 0) * ramp)}`, 'is-detour') : ''}
+      ${intraLabel ? label(intraLabel, `역내 ${formatPct(changePct('intra_asia'), 1)}`, '', CASCADE_SOURCE_COLORS.intra_asia) : ''}
+      <text x="${(CMAP.W - 10).toFixed(1)}" y="${(CMAP.H - 12).toFixed(1)}" text-anchor="end" class="cascade-lane-label" style="fill:${CASCADE_SOURCE_COLORS.other_trades}">기타 항로(대서양·남미·아프리카 등) ${formatPct(changePct('other_trades'), 1)}</text>
+    </svg>`;
+  };
+
+  const renderCascadeSources = (scenario, month) => {
+    const row = asArray(scenario.months)[month] || {};
+    const pulled = row.pulled_by_donor_teu || {};
+    const parts = [
+      ['idle', '유휴선', row.idle_used_teu],
+      ['deliveries', '새로 인도된 배', row.deliveries_used_teu],
+      ['transpacific', '태평양 항로에서', pulled.transpacific],
+      ['intra_asia', '역내 아시아에서', pulled.intra_asia],
+      ['other_trades', '기타 항로에서', pulled.other_trades]
+    ].filter(([, , v]) => finite(v) && v > 0);
+    const total = row.demand_gap_teu || 0;
+    if (!total) return '<p class="shipping-note">0개월 차: 아직 우회가 시작되지 않았습니다.</p>';
+    return `<div class="cascade-bar" role="img" aria-label="부족분을 메운 출처">${parts.map(([key, name, v]) =>
+      `<span style="width:${(v / total * 100).toFixed(2)}%;background:${CASCADE_SOURCE_COLORS[key]}" title="${escapeHtml(`${name} ${formatTeuShort(v)}`)}"></span>`).join('')}</div>
+      <div class="mix-legend">${parts.map(([key, name, v]) => `<span><i style="background:${CASCADE_SOURCE_COLORS[key]}"></i>${escapeHtml(name)} ${formatTeuShort(v)} (${formatPct(v / total * 100, 0)})</span>`).join('')}</div>`;
+  };
+
+  const cascadeHeadline = (cascade, scenario, month) => {
+    const row = asArray(scenario.months)[month] || {};
+    const local = asArray(cascade.donor_trades).find(d => d.is_local);
+    const recovery = scenario.recovery_month === null ? '비교 기간 안에 회복되지 않습니다' : `${formatNumber(scenario.recovery_month)}개월 뒤 원상 복구됩니다`;
+    return `<strong>${escapeHtml(scenario.label_ko)} 시나리오, 봉쇄 ${formatNumber(month)}개월 차:</strong>
+      우회로 선복 ${formatTeuShort(row.demand_gap_teu)}가 더 필요하고, 그중 ${formatTeuShort(row.pulled_from_other_trades_teu)}를 다른 항로에서 빼 옵니다.
+      역내 아시아 선복은 ${formatPct(row.intra_asia_capacity_change_pct, 1)} (${formatTeuShort(local?.deployed_teu)} 중 ${formatTeuShort(row.intra_asia_pulled_teu)}).
+      정점은 ${formatNumber(scenario.peak_month)}개월 차 ${formatPct(scenario.peak_intra_asia_capacity_change_pct, 1)}이고, ${recovery}.`;
+  };
+
+  const bindCascadeMap = (pane, data) => {
+    const mapSlot = pane.querySelector('[data-cascade-map]');
+    if (!mapSlot) return;
+    const cascade = data.container_cascade;
+    const scenarios = asArray(cascade.scenarios);
+    let scenario = scenarios.find(s => s.id === 'base') || scenarios[0];
+    const slider = pane.querySelector('[data-cascade-month]');
+    const playButton = pane.querySelector('[data-cascade-play]');
+    let timer = null;
+    let land = '';
+    let lanes = null;
+    const draw = () => {
+      if (!mapSlot.isConnected) { clearInterval(timer); return; }
+      const month = Number(slider.value);
+      pane.querySelector('[data-cascade-month-label]').textContent = `${month}개월 차`;
+      pane.querySelector('[data-cascade-headline]').innerHTML = cascadeHeadline(cascade, scenario, month);
+      pane.querySelector('[data-cascade-sources]').innerHTML = renderCascadeSources(scenario, month);
+      pane.querySelectorAll('[data-cascade-scenario]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cascadeScenario === scenario.id)));
+      if (lanes) mapSlot.innerHTML = renderCascadeMap({ cascade, lanes, landPath: land, scenario, month });
+    };
+    const stop = () => { clearInterval(timer); timer = null; playButton.textContent = '▶'; playButton.setAttribute('aria-label', '재생'); };
+    playButton.addEventListener('click', () => {
+      if (timer) { stop(); return; }
+      if (Number(slider.value) >= Number(slider.max)) slider.value = '0';
+      playButton.textContent = '❚❚';
+      playButton.setAttribute('aria-label', '멈춤');
+      timer = setInterval(() => {
+        if (!mapSlot.isConnected) { stop(); return; }
+        if (Number(slider.value) >= Number(slider.max)) { stop(); return; }
+        slider.value = String(Number(slider.value) + 1);
+        draw();
+      }, 700);
+    });
+    slider.addEventListener('input', () => { stop(); draw(); });
+    pane.querySelectorAll('[data-cascade-scenario]').forEach(b => b.addEventListener('click', () => {
+      scenario = scenarios.find(s => s.id === b.dataset.cascadeScenario) || scenario;
+      draw();
+    }));
+    draw();
+    Promise.all([loadCascadeLanes(), loadWorldGeo().catch(() => null)]).then(([lanesData, geo]) => {
+      lanes = lanesData;
+      land = cascadeLand(geo);
+      draw();
+    }).catch(() => {
+      if (mapSlot.isConnected) mapSlot.innerHTML = '<p class="shipping-empty">항로 지도 자료를 불러오지 못했습니다. 아래 막대와 표는 그대로 볼 수 있습니다.</p>';
+    });
   };
 
   const bindCascadeChart = (root, data, chokepointId) => {
@@ -2538,6 +2718,7 @@
       } else if (step === 'cascade') {
         pane.innerHTML = renderCascadePanel(data, chokepointId);
         bindCascadeChart(pane, data, chokepointId);
+        bindCascadeMap(pane, data);
         attachBacktest(pane);
       } else {
         pane.innerHTML = '<div></div>';

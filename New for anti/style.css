@@ -8026,3 +8026,21 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 [data-ms-root] .co-struct-toggle .mm-view-btn { white-space: nowrap; flex: 0 0 auto; }
 [data-ms-root] .mm-legend-note { flex-wrap: wrap; white-space: nowrap; row-gap: 4px; }
 .shipping-badge.alert { color: #fca5a5; background: rgba(248, 113, 113, 0.14); border: 1px solid rgba(248, 113, 113, 0.40); }
+
+/* 봉쇄 시뮬레이터 ③ 캐스케이딩 지도 */
+.cascade-headline { margin: 4px 0 14px; color: #e2e8f0; line-height: 1.65; font-size: 15px; }
+.cascade-controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 12px; }
+.cascade-time { display: flex; align-items: center; gap: 10px; flex: 1 1 260px; }
+.cascade-time input[type="range"] { flex: 1; accent-color: #38bdf8; min-width: 140px; }
+.cascade-time strong { color: #f1f5f9; min-width: 64px; }
+.cascade-map-wrap { border: 1px solid #1e293b; border-radius: 10px; overflow: hidden; }
+.cascade-map-svg { width: 100%; height: auto; display: block; }
+.cascade-lane-label { fill: #cbd5e1; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #0b1220; stroke-width: 3px; }
+.cascade-lane-label.is-donor { fill: #fcd34d; }
+.cascade-lane-label.is-detour { fill: #7dd3fc; }
+.cascade-lane-label.is-closed { fill: #fca5a5; }
+.cascade-sources { margin: 14px 0 18px; }
+.cascade-bar { display: flex; height: 16px; border-radius: 6px; overflow: hidden; background: #111827; }
+.cascade-bar span { display: block; height: 100%; }
+.cascade-details { margin: 12px 0; border: 1px solid #1e293b; border-radius: 10px; padding: 10px 14px; }
+.cascade-details summary { cursor: pointer; color: #cbd5e1; font-weight: 600; }

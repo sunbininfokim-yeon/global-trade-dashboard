@@ -291,3 +291,10 @@ test('trade mix map: outbound/inbound toggle, re-export note, closure panel from
   assert.match(source, /\['HKG', 'SGP'\]\.includes\(p\.origin\)/);
   assert.match(source, /asArray\(mix\.closures\)/);
 });
+
+test('cascade step: map with month slider, sources bar from engine pulled_by_donor_teu', () => {
+  assert.match(source, /const CASCADE_LANES_URL = '\/public\/data\/cascade_lanes_v1\.json'/);
+  assert.match(source, /bindCascadeMap\(pane, data\)/);
+  assert.match(source, /row\.pulled_by_donor_teu/);
+  assert.match(source, /data-cascade-month/);
+});

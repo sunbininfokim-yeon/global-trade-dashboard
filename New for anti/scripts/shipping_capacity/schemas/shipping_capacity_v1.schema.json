@@ -245,7 +245,7 @@
               "peak_intra_asia_capacity_change_pct": {"type": "number", "maximum": 0},
               "months": {
                 "type": "array", "minItems": 2,
-                "items": {"type": "object", "required": ["month", "demand_gap_teu", "idle_used_teu", "deliveries_used_teu", "pulled_from_other_trades_teu", "intra_asia_pulled_teu", "intra_asia_capacity_change_pct"]}
+                "items": {"type": "object", "required": ["month", "demand_gap_teu", "idle_used_teu", "deliveries_used_teu", "pulled_from_other_trades_teu", "intra_asia_pulled_teu", "intra_asia_capacity_change_pct", "pulled_by_donor_teu"], "properties": {"pulled_by_donor_teu": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}}}}
               }
             }
           }
