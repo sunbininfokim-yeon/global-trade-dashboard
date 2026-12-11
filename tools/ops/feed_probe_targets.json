@@ -6,14 +6,22 @@
  "targets": [
   {
    "group": "engine",
-   "id": "ktc_gomenu",
+   "id": "ktc_ongoing_click",
    "url": "https://www.ktc.go.kr/main.do",
    "render": true,
-   "render_js": "(()=>{const p=document.createElement('pre');p.textContent='GOMENU '+String(window.goMenu)+' FNMENU '+String(window.fn_goMenu||'');document.body.prepend(p);})()",
+   "render_js": "[...document.querySelectorAll('a')].find(a => a.textContent.replace(/\\s+/g,'') === '무역구제조사진행').click()",
+   "link_re": "(?:javascript:[^\\\"']+|[^\\\"' ]*\\.do\\?[^\\\"' ]*)",
+   "link_text": true,
+   "samples": 40,
    "context": [
-    "GOMENU"
+    "철강",
+    "강판",
+    "강관",
+    "반덤핑",
+    "조사개시",
+    "품목"
    ],
-   "context_width": 900
+   "context_width": 600
   }
  ]
 }
