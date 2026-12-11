@@ -8,8 +8,10 @@
 // when client/agency were included), so identical quarterly text shares one
 // vector.
 import { createHash } from 'node:crypto';
+import { parentOf } from './parents.mjs';
 
-export const CARD_VERSION = 'lobby-card-v1';
+// v2 (2026-12-11): foreign parent of US-subsidiary clients (parents.mjs).
+export const CARD_VERSION = 'lobby-card-v2';
 export const MODEL = 'gemini-embedding-001';
 export const DIMENSIONS = 768;
 export const ABSTRACT_CHARS = 600;
@@ -59,14 +61,18 @@ export function ldaCard(activity, record) {
   const targets = (Array.isArray(activity.government_entities) ? activity.government_entities : [])
     .map(e => clean(e?.name)).filter(Boolean);
   const year = Number(record.filing_year);
+  const filed = (record.country_codes || [])[0] || null;
+  const parent = parentOf(record.client_name);
+  if (parent && parent.country !== filed && !foreign.some(e => e.country === parent.country))
+    foreign.push({ name: parent.name, country: parent.country, via: 'parent' });
   return finish({
     card_id: activity.activity_id, source: 'lda', record_id: activity.record_id,
     source_url: record.source_url, occurred_on: record.source_date || null,
     filing_year: Number.isInteger(year) ? year : null,
     actor_name: clean(record.client_name) || null, actor_kind: 'client',
-    actor_country: (record.country_codes || [])[0] || null,
+    actor_country: parent?.country || filed,
     foreign_entities: foreign,
-    countries: [...new Set([(record.country_codes || [])[0], ...foreign.map(e => e.country)].filter(Boolean))],
+    countries: [...new Set([filed, ...foreign.map(e => e.country)].filter(Boolean))],
     intermediary: clean(record.registrant_name) || null,
     targets, target_branches: [], issue_code: activity.issue_code || null,
     summary_ko: null, review_status: 'source_structured',
