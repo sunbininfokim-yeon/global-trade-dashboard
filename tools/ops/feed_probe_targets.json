@@ -5,97 +5,60 @@
  ],
  "targets": [
   {
-   "group": "api",
-   "id": "tron_list_ongoing",
-   "url": "https://tron.trade.ec.europa.eu/investigations/api/eucase/list/ongoing",
-   "show_body": 3000
-  },
-  {
-   "group": "api",
-   "id": "tron_list_inforce",
-   "url": "https://tron.trade.ec.europa.eu/investigations/api/eucase/list/inforce",
-   "show_body": 1500
-  },
-  {
-   "group": "api",
-   "id": "tron_list_measures",
-   "url": "https://tron.trade.ec.europa.eu/investigations/api/eucase/list/measures-in-force",
-   "show_body": 1500
-  },
-  {
-   "group": "api",
-   "id": "tron_case_2928",
-   "url": "https://tron.trade.ec.europa.eu/investigations/api/eucase/2928",
-   "show_body": 2500
-  },
-  {
-   "group": "api",
-   "id": "cisa_news",
-   "url": "https://www.chinaisa.org.cn/gxportal/xfpt/portal/getIndexNewsArticleList",
-   "post": "params=%257B%257D",
-   "show_body": 2500
-  },
-  {
-   "group": "api",
-   "id": "cisa_column_1",
-   "url": "https://www.chinaisa.org.cn/gxportal/xfpt/portal/getIndexArticleList",
-   "post": "params=%257B%2522columnId%2522%253A%252258af05dfb6b4300151760176d2aad0a04c275aaadbb1315039263f021f920dcd%2522%252C%2522pattern%2522%253A%2522yyyy-MM-dd%2522%257D",
-   "show_body": 2000
-  },
-  {
-   "group": "api",
-   "id": "cisa_column_2",
-   "url": "https://www.chinaisa.org.cn/gxportal/xfpt/portal/getIndexArticleList",
-   "post": "params=%257B%2522columnId%2522%253A%2522a873c2e67b26b4a2d8313da769f6e106abc9a1ff04b7f1a50674dfa47cf91a7b%2522%252C%2522pattern%2522%253A%2522yyyy-MM-dd%2522%257D",
-   "show_body": 2000
-  },
-  {
-   "group": "api",
-   "id": "cisa_crude_steel",
-   "url": "https://www.chinaisa.org.cn/gxportal/xfpt/portal/crudeSteelEcharts",
-   "post": "params=%257B%257D",
-   "show_body": 4000
-  },
-  {
-   "group": "api",
-   "id": "cisa_price_index",
-   "url": "https://www.chinaisa.org.cn/gxportal/xfpt/portal/enterprisePriceEcharts",
-   "post": "params=%257B%257D",
-   "show_body": 4000
-  },
-  {
-   "group": "render",
-   "id": "ktc_notice_ctx",
-   "url": "https://www.ktc.go.kr/noticeList.do?bbsId=313&menuId=23",
+   "group": "ctx",
+   "id": "cisa_home_charts",
+   "url": "https://www.chinaisa.org.cn/gxportal/xfgl/portal/index.html",
    "render": true,
-   "link_re": "(?:javascript:[^\\\"']+|onclick=\\\"[^\\\"]+\\\")",
-   "samples": 15,
-   "link_text": true,
    "context": [
-    "반덤핑",
-    "덤핑",
-    "판정",
-    "개시",
-    "철강"
+    "粗钢",
+    "价格指数",
+    "万吨",
+    "CSPI"
    ],
-   "context_width": 250
+   "context_width": 160,
+   "link_re": "list\\.html\\?columnId=[0-9a-f]+",
+   "samples": 30,
+   "link_text": true
   },
   {
-   "group": "render",
-   "id": "ktc_kg21000",
-   "url": "https://www.ktc.go.kr/pageLink.do?link=/contents/KG21000&menuId=31",
+   "group": "ctx",
+   "id": "cisa_js",
+   "url": "https://www.chinaisa.org.cn/gxportal/xfgl/portal/js/index.js",
+   "context": [
+    "crudeSteelEcharts",
+    "enterprisePriceEcharts",
+    "columnId",
+    "name:",
+    "text:"
+   ],
+   "context_width": 220
+  },
+  {
+   "group": "ctx",
+   "id": "ktc_main_gomenu",
+   "url": "https://www.ktc.go.kr/main.do",
+   "context": [
+    "function goMenu",
+    "goMenu = ",
+    "menuId"
+   ],
+   "context_width": 400
+  },
+  {
+   "group": "ctx",
+   "id": "ktc_menu37",
+   "url": "https://www.ktc.go.kr/goMenu.do?menuId=37",
    "render": true,
-   "link_re": "[^\\\"' ]*\\.do\\?[^\\\"' ]*",
-   "samples": 15,
+   "link_re": "[^\\\"' ]*(?:View|view|Detail|detail)[^\\\"' ]*",
+   "samples": 20,
    "link_text": true,
    "context": [
     "반덤핑",
     "판정",
     "철강",
-    "강판",
-    "강관"
+    "강판"
    ],
-   "context_width": 250
+   "context_width": 200
   }
  ]
 }
