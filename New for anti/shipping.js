@@ -3446,7 +3446,18 @@
 
   // --------------------------------------------------------------- lifecycle
 
+  // 좁은 화면에서 탭 줄은 가로로 스크롤된다. 열려 있는 탭이 화면 밖에 있으면 보이는 자리로 옮긴다.
+  const revealActiveTabs = (root) => {
+    root.querySelectorAll('.shipping-tabs, .shipping-subtabs').forEach(bar => {
+      const active = bar.querySelector('.active');
+      if (!active || bar.scrollWidth <= bar.clientWidth) return;
+      const offset = active.getBoundingClientRect().left - bar.getBoundingClientRect().left;
+      bar.scrollLeft += offset - (bar.clientWidth - active.offsetWidth) / 2;
+    });
+  };
+
   const bindTabs = (root) => {
+    revealActiveTabs(root);
     root.querySelectorAll('[data-shipping-view]').forEach(button => {
       if (button.dataset.shippingViewBound === 'true') return;
       button.dataset.shippingViewBound = 'true';
