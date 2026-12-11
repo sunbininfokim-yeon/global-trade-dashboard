@@ -220,6 +220,21 @@ class DensityTests(unittest.TestCase):
         # Taiwan never reports: its pairs use the pooled (median) densities.
         self.assertIsNotNone(pair(out, "TWN", "KOR")["container_core_teu_est_annualized"])
 
+    def test_a_unit_error_density_is_replaced_by_the_median(self):
+        class Skewed(FakeComtrade):
+            def fetch(self, **kwargs):
+                return [{**r, "netWgt": 0} for r in super().fetch(**kwargs)]
+
+            def fetch_annual_hs6_exports(self, *, reporter, year):
+                per_kg = 0.001 if reporter == "410" else 100.0  # Korea's 85 is a unit error
+                return [hs6(reporter, "850000", 1e6 * per_kg, 1e6)]
+
+        out = run(client=Skewed(), tonnes_per_teu=10)
+        self.assertEqual(out["value_density"]["outliers_replaced"][0]["reporter"], "KOR")
+        kor_vnm = pair(out, "KOR", "VNM")
+        # 85 at the median $100/kg: $3e9 / 100 = 30,000 t a month (plastics has no density -> scaled up by value).
+        self.assertLess(kor_vnm["container_core_t_est_annualized"], 1_000_000)
+
     def test_densities_younger_than_a_year_are_reused_without_a_call(self):
         class Counting(FakeComtrade):
             annual_calls = 0

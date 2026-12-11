@@ -42,6 +42,10 @@ ANNUAL_URL = "https://comtradeapi.un.org/data/v1/get/C/A/HS"
 # HS-6 annual world exports: $/kg per chapter. Refreshed at most yearly.
 DENSITY_MAX_AGE_DAYS = 365
 DENSITY_MIN_WEIGHED_SHARE = 0.5
+# A reporter's $/kg more than this many times off the cross-reporter median is a
+# unit error, not a price (China's HS 22 came out at $0.0036/kg against a
+# median of $1.36, which made beverages 58% of all tonnes): use the median.
+DENSITY_OUTLIER_FACTOR = 8.0
 TOP_CHAPTERS = 8
 CALL_SPACING_SECONDS = 1.5
 RETRY_WAITS_SECONDS = (10, 30)  # transient errors: rate limit, 5xx, timeouts
@@ -474,7 +478,23 @@ def collect(
     errors: list[dict[str, str]] = []
     densities, density_errors = refresh_densities(countries, previous, client, today, sleep)
     pooled = pooled_density(densities)
-    density_for = lambda iso3: {**pooled, **(densities.get(iso3, {}).get("usd_per_kg") or {})}
+    density_outliers: list[dict[str, Any]] = []
+
+    def density_for(iso3: str) -> dict[str, float]:
+        own = densities.get(iso3, {}).get("usd_per_kg") or {}
+        merged = dict(pooled)
+        for chapter, value in own.items():
+            median = pooled.get(chapter)
+            if median and not (median / DENSITY_OUTLIER_FACTOR <= value <= median * DENSITY_OUTLIER_FACTOR):
+                continue  # unit error: keep the median
+            merged[chapter] = value
+        return merged
+
+    for iso3, entry in densities.items():
+        for chapter, value in (entry.get("usd_per_kg") or {}).items():
+            median = pooled.get(chapter)
+            if median and not (median / DENSITY_OUTLIER_FACTOR <= value <= median * DENSITY_OUTLIER_FACTOR):
+                density_outliers.append({"reporter": iso3, "hs2": chapter, "usd_per_kg": value, "median_usd_per_kg": median})
     fetched_reporters: set[str] = set()
     first = True
     for reporter in (c for c in countries if c.get("reports")):
@@ -542,7 +562,7 @@ def collect(
         "source": config.get("source", {}),
         "boundary_ko": config.get("boundary_ko"),
         "window_months": window,
-        "value_density": {"by_reporter": densities, "pooled_usd_per_kg": pooled, "errors": density_errors},
+        "value_density": {"by_reporter": densities, "pooled_usd_per_kg": pooled, "outliers_replaced": density_outliers, "errors": density_errors},
         "countries": [{"iso3": c["iso3"], "name_ko": c["name_ko"], "reports_to_comtrade": bool(c.get("reports"))} for c in countries],
         "totals": trade_totals(pairs),
         "china_split": split,
