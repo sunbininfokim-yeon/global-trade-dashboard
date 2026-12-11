@@ -6,6 +6,11 @@
 //   --mode write    upsert cards and missing vectors through the Supabase
 //                   contract in docs/ops/lobbying-vectors.md (Codex migration).
 //
+//   --changed auto  (default for write) only LDA records updated since the
+//                   newest LDA card, minus a 6h overlap; FARA is always read whole
+//                   (tens of rows). --changed full reads everything; an ISO
+//                   timestamp sets the cursor by hand.
+//
 // Report: <out>/report.json and report.md (also the Actions step summary).
 import { mkdirSync, writeFileSync, appendFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -25,7 +30,7 @@ export const QUERIES = {
 };
 
 export function parseArgs(argv) {
-  const args = { mode: 'measure', since: null, sample: 300, maxCards: 0, out: 'lobbying-vectors-report' };
+  const args = { mode: 'measure', since: null, sample: 300, maxCards: 0, changed: null, out: 'lobbying-vectors-report' };
   for (let i = 0; i < argv.length; i += 2) {
     const [key, value] = [argv[i], argv[i + 1]];
     if (key === '--mode') args.mode = value;
@@ -33,11 +38,15 @@ export function parseArgs(argv) {
     else if (key === '--sample') args.sample = Number(value);
     else if (key === '--max-cards') args.maxCards = Number(value);
     else if (key === '--out') args.out = value;
+    else if (key === '--changed') args.changed = value;
     else throw Error('Unknown argument ' + key);
   }
   if (!['measure', 'sample', 'write'].includes(args.mode)) throw Error('Invalid mode');
   if (!Number.isInteger(args.sample) || args.sample < 10 || args.sample > 2000) throw Error('Invalid sample size');
   if (!Number.isInteger(args.maxCards) || args.maxCards < 0) throw Error('Invalid max cards');
+  if (!args.changed) args.changed = args.mode === 'write' ? 'auto' : 'full';
+  if (args.changed !== 'auto' && args.changed !== 'full' && Number.isNaN(Date.parse(args.changed))) throw Error('Invalid --changed');
+  if (args.mode === 'sample' && args.changed !== 'full') throw Error('sample mode reads every card');
   if (!args.since) {
     const d = new Date(); d.setUTCFullYear(d.getUTCFullYear() - 2);
     args.since = d.toISOString().slice(0, 10);
@@ -77,15 +86,45 @@ async function* pages(db, table, key, select, filters = {}) {
   }
 }
 
-export async function loadCards(db, maxCards = 0) {
+const OVERLAP_MS = 6 * 3600 * 1000;
+const RECORD_CHUNK = 100;
+const LDA_SELECT = 'activity_id,record_id,description,issue_code,government_entities,' +
+  'lobby_records(client_name,registrant_name,source_date,source_url,country_codes,' +
+  'filing_year:raw_payload->>filing_year,foreign_entities:raw_payload->foreign_entities)';
+
+// Cursor for incremental runs: cards are written after their records, so a
+// record updated after the newest LDA card has not been carded yet.
+export async function changedCursor(db, changed, now = Date.now()) {
+  if (changed === 'full') return null;
+  if (changed !== 'auto') return new Date(changed).toISOString();
+  const rows = await db('lobby_cards?' + new URLSearchParams({ select: 'updated_at', source: 'eq.lda', order: 'updated_at.desc', limit: '1' }));
+  if (!rows.length) return null;
+  return new Date(Math.min(Date.parse(rows[0].updated_at), now) - OVERLAP_MS).toISOString();
+}
+
+// PostgREST in.(...) list; ids are quoted because they contain ':'.
+export function inList(ids) {
+  return 'in.(' + ids.map(id => '"' + String(id).replace(/["\\]/g, '\\$&') + '"').join(',') + ')';
+}
+
+export async function loadCards(db, maxCards = 0, changedSince = null) {
   const cards = [];
   const full = () => maxCards && cards.length >= maxCards;
-  const ldaSelect = 'activity_id,record_id,description,issue_code,government_entities,' +
-    'lobby_records(client_name,registrant_name,source_date,source_url,country_codes,' +
-    'filing_year:raw_payload->>filing_year,foreign_entities:raw_payload->foreign_entities)';
-  for await (const rows of pages(db, 'lobby_activities', 'activity_id', ldaSelect)) {
-    for (const row of rows) if (row.lobby_records) cards.push(ldaCard(row, row.lobby_records));
-    if (full()) break;
+  if (changedSince) {
+    const filters = { source: 'eq.lda', updated_at: 'gte.' + changedSince };
+    outer: for await (const records of pages(db, 'lobby_records', 'record_id', 'record_id', filters)) {
+      for (let i = 0; i < records.length; i += RECORD_CHUNK) {
+        const ids = records.slice(i, i + RECORD_CHUNK).map(r => r.record_id);
+        for await (const rows of pages(db, 'lobby_activities', 'activity_id', LDA_SELECT, { record_id: inList(ids) }))
+          for (const row of rows) if (row.lobby_records) cards.push(ldaCard(row, row.lobby_records));
+        if (full()) break outer;
+      }
+    }
+  } else {
+    for await (const rows of pages(db, 'lobby_activities', 'activity_id', LDA_SELECT)) {
+      for (const row of rows) if (row.lobby_records) cards.push(ldaCard(row, row.lobby_records));
+      if (full()) break;
+    }
   }
   const faraSelect = 'unit_id,record_id,grain,occurred_on,principal_country,principal_kind,recipient_branches,' +
     'review_status,detail,source,source_url,registrant_name,source_date';
@@ -218,7 +257,7 @@ async function write(db, cards, since, key) {
 
 function markdown(report) {
   const m = report.measure;
-  const lines = [`## Lobbying activity cards (${report.mode})`, '',
+  const lines = [`## Lobbying activity cards (${report.mode}${report.changed_since ? ', LDA changed since ' + report.changed_since : ''})`, '',
     `- cards: ${m.cards} (${Object.entries(m.by_source).map(([k, v]) => `${k} ${v}`).join(', ')})`,
     `- unique embed texts: all ${m.unique_texts_all}, since ${m.since}: ${m.unique_texts_recent} of ${m.cards_recent} cards`,
     `- estimated ${m.estimated_storage_mb.dims}-dim halfvec: heap ${m.estimated_storage_mb.heap} MB + HNSW ${m.estimated_storage_mb.hnsw} MB`,
@@ -238,8 +277,9 @@ export async function main(argv = process.argv.slice(2)) {
   const key = process.env.GEMINI_API_KEY;
   if (args.mode !== 'measure' && !key) throw Error('Missing Gemini credentials');
   const db = database();
-  const cards = await loadCards(db, args.maxCards);
-  const report = { generated_at: new Date().toISOString(), mode: args.mode, measure: measure(cards, args.since) };
+  const changedSince = await changedCursor(db, args.changed);
+  const cards = await loadCards(db, args.maxCards, changedSince);
+  const report = { generated_at: new Date().toISOString(), mode: args.mode, changed_since: changedSince, measure: measure(cards, args.since) };
   if (args.mode === 'sample') {
     const sample = pickSample(cards.filter(c => c.occurred_on >= args.since), args.sample);
     const docs = (await embed(sample.map(c => c.embed_text), 'RETRIEVAL_DOCUMENT', null, key)).map(v => truncate(v, v.length));
