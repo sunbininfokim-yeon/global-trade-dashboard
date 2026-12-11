@@ -56,6 +56,19 @@ class FakeStraits:
         return strait_rows(portwatch_id)
 
 
+class FakeHubs:
+    PORTS = {("KOR", "Busan"): [("port1188", "Busan")], ("CHN", "Shanghai"): [("port1", "Shanghai"), ("port2", "Shanghai Waigaoqiao")]}
+
+    def resolve_port(self, iso3, needle):
+        matches = self.PORTS.get((iso3, needle), [])
+        if len(matches) != 1:
+            raise RuntimeError(f"matched {len(matches)}")
+        return matches[0]
+
+    def fetch_port_series(self, portid, record_count=730):
+        return port_rows(recent=50.0)
+
+
 CONFIG = {
     "history_days": 730,
     "source": {"name": "PortWatch"},
@@ -63,6 +76,10 @@ CONFIG = {
     "port_groups": [
         {"id": "korea", "name_ko": "한국", "iso3_codes": ["KOR"]},
         {"id": "japan", "name_ko": "일본", "iso3_codes": ["JPN"]},
+    ],
+    "hub_ports": [
+        {"id": "busan", "name_ko": "부산", "iso3": "KOR", "portname_contains": "Busan"},
+        {"id": "shanghai", "name_ko": "상하이", "iso3": "CHN", "portname_contains": "Shanghai"},
     ],
     "straits": [
         {"id": "malacca", "name_ko": "말라카", "portwatch_id": "chokepoint5"},
@@ -74,7 +91,7 @@ CONFIG = {
 
 def run(**kwargs):
     return collect(CONFIG, kwargs.pop("previous", None), port_client=kwargs.pop("ports", FakePorts()),
-                   strait_client=kwargs.pop("straits", FakeStraits()), now=NOW, sleep=lambda s: None)
+                   strait_client=kwargs.pop("straits", FakeStraits()), hub_client=kwargs.pop("hubs", FakeHubs()), now=NOW, sleep=lambda s: None)
 
 
 class SummaryTests(unittest.TestCase):
@@ -88,11 +105,12 @@ class SummaryTests(unittest.TestCase):
     def test_weekly_keeps_complete_weeks_and_yoy(self):
         days = daily_series(port_rows(recent=80.0), PORT_FIELDS)
         weeks = weekly_series(days, list(PORT_FIELDS), "container_port_calls")
-        self.assertLessEqual(len(weeks), 104)
+        self.assertEqual(len(weeks), 52)
         self.assertEqual(weeks[-1]["week_start"], (END - timedelta(days=6)).isoformat())
         self.assertAlmostEqual(weeks[-1]["container_port_calls"], 560.0)
         self.assertAlmostEqual(weeks[-1]["headline_yoy_pct"], -20.0)
-        self.assertIsNone(weeks[0]["headline_yoy_pct"])  # nothing a year before the first week
+        # Trimmed after YoY: even the oldest kept week has its year-ago base.
+        self.assertIsNotNone(weeks[0]["headline_yoy_pct"])
 
 
 class CollectTests(unittest.TestCase):
@@ -103,7 +121,15 @@ class CollectTests(unittest.TestCase):
         self.assertEqual(out["status"], "partial_with_fallback")
         self.assertEqual([s["id"] for s in out["straits"]], ["malacca", "taiwan_strait"])
         self.assertEqual(out["straits"][1]["portwatch_id"], "chokepoint11")
-        self.assertEqual(out["errors"][0]["id"], "korea_strait")
+        self.assertIn("korea_strait", [e["id"] for e in out["errors"]])
+
+    def test_hub_port_resolves_to_exactly_one_port(self):
+        out = run()
+        self.assertEqual([h["id"] for h in out["hub_ports"]], ["busan"])
+        self.assertEqual(out["hub_ports"][0]["portwatch_id"], "port1188")
+        self.assertAlmostEqual(out["hub_ports"][0]["metrics"]["container_port_calls"]["ratio_yoy"], 0.5)
+        # "Shanghai" matched two ports: an error, not a guess.
+        self.assertIn("shanghai", [e["id"] for e in out["errors"]])
 
     def test_ambiguous_strait_name_is_an_error(self):
         out = run(straits=FakeStraits(names={"Taiwan": [("chokepoint11", "Taiwan Strait"), ("chokepoint99", "Taiwan Bank")]}))
@@ -119,7 +145,7 @@ class CollectTests(unittest.TestCase):
 
     def test_total_outage_writes_nothing(self):
         with self.assertRaises(RuntimeError):
-            run(ports=FakePorts(fail={"KOR", "JPN"}), straits=FakeStraits(fail=True))
+            run(ports=FakePorts(fail={"KOR", "JPN"}), straits=FakeStraits(fail=True), hubs=type("NoHubs", (FakeHubs,), {"PORTS": {}})())
 
 
 if __name__ == "__main__":

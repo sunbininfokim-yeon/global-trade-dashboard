@@ -2,57 +2,237 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Intra-Asia shipping monitor v1",
   "type": "object",
-  "required": ["schema_version", "generated_at", "status", "source", "boundary_ko", "port_groups", "straits", "errors"],
+  "required": [
+    "schema_version",
+    "generated_at",
+    "status",
+    "source",
+    "boundary_ko",
+    "port_groups",
+    "hub_ports",
+    "straits",
+    "errors"
+  ],
   "properties": {
-    "schema_version": {"const": "intra_asia_shipping_v1"},
-    "generated_at": {"type": "string", "format": "date-time"},
-    "status": {"enum": ["fetched", "partial_with_fallback"]},
-    "port_groups": {"type": "array", "items": {"allOf": [{"$ref": "#/$defs/entry"}, {
-      "required": ["iso3_codes"],
-      "properties": {
-        "iso3_codes": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[A-Z]{3}$"}},
-        "headline_metric": {"const": "container_port_calls"},
-        "metrics": {"required": ["container_port_calls", "container_import_t", "container_export_t"]}
+    "schema_version": {
+      "const": "intra_asia_shipping_v1"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "enum": [
+        "fetched",
+        "partial_with_fallback"
+      ]
+    },
+    "port_groups": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/entry"
+          },
+          {
+            "required": [
+              "iso3_codes"
+            ],
+            "properties": {
+              "iso3_codes": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                }
+              },
+              "headline_metric": {
+                "const": "container_port_calls"
+              },
+              "metrics": {
+                "required": [
+                  "container_port_calls",
+                  "container_import_t",
+                  "container_export_t"
+                ]
+              }
+            }
+          }
+        ]
       }
-    }]}},
-    "straits": {"type": "array", "items": {"allOf": [{"$ref": "#/$defs/entry"}, {
-      "required": ["portwatch_id"],
-      "properties": {
-        "portwatch_id": {"type": "string", "pattern": "^chokepoint[0-9]+$"},
-        "headline_metric": {"const": "container_capacity_dwt"},
-        "metrics": {"required": ["transits", "container_capacity_dwt"]}
+    },
+    "straits": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/entry"
+          },
+          {
+            "required": [
+              "portwatch_id"
+            ],
+            "properties": {
+              "portwatch_id": {
+                "type": "string",
+                "pattern": "^chokepoint[0-9]+$"
+              },
+              "headline_metric": {
+                "const": "container_capacity_dwt"
+              },
+              "metrics": {
+                "required": [
+                  "transits",
+                  "container_capacity_dwt"
+                ]
+              }
+            }
+          }
+        ]
       }
-    }]}},
-    "errors": {"type": "array", "items": {"type": "object", "required": ["id", "error"]}}
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "error"
+        ]
+      }
+    },
+    "hub_ports": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/entry"
+          },
+          {
+            "required": [
+              "iso3",
+              "portwatch_id"
+            ],
+            "properties": {
+              "iso3": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "portwatch_id": {
+                "type": "string",
+                "pattern": "^port[0-9]+$"
+              },
+              "headline_metric": {
+                "const": "container_port_calls"
+              },
+              "metrics": {
+                "required": [
+                  "container_port_calls",
+                  "container_import_t",
+                  "container_export_t"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
   },
   "$defs": {
-    "ratio": {"type": ["number", "null"], "minimum": 0},
+    "ratio": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
     "summary": {
-      "type": ["object", "null"],
-      "required": ["latest_date", "current_7d_mean", "prior_28d_mean", "ratio_vs_prior_28d", "year_ago_7d_mean", "ratio_yoy"],
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "latest_date",
+        "current_7d_mean",
+        "prior_28d_mean",
+        "ratio_vs_prior_28d",
+        "year_ago_7d_mean",
+        "ratio_yoy"
+      ],
       "properties": {
-        "latest_date": {"type": "string", "format": "date"},
-        "current_7d_mean": {"type": "number", "minimum": 0},
-        "ratio_vs_prior_28d": {"$ref": "#/$defs/ratio"},
-        "ratio_yoy": {"$ref": "#/$defs/ratio"}
+        "latest_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "current_7d_mean": {
+          "type": "number",
+          "minimum": 0
+        },
+        "ratio_vs_prior_28d": {
+          "$ref": "#/$defs/ratio"
+        },
+        "ratio_yoy": {
+          "$ref": "#/$defs/ratio"
+        }
       }
     },
     "entry": {
       "type": "object",
-      "required": ["id", "name_ko", "status", "fetched_at", "latest_date", "headline_metric", "metrics", "weekly"],
+      "required": [
+        "id",
+        "name_ko",
+        "status",
+        "fetched_at",
+        "latest_date",
+        "headline_metric",
+        "metrics",
+        "weekly"
+      ],
       "properties": {
-        "id": {"type": "string", "pattern": "^[a-z_]+$"},
-        "status": {"enum": ["fresh", "stale_fallback"]},
-        "latest_date": {"type": "string", "format": "date"},
-        "metrics": {"type": "object", "additionalProperties": {"$ref": "#/$defs/summary"}},
-        "weekly": {"type": "array", "maxItems": 104, "items": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z_]+$"
+        },
+        "status": {
+          "enum": [
+            "fresh",
+            "stale_fallback"
+          ]
+        },
+        "latest_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "metrics": {
           "type": "object",
-          "required": ["week_start", "headline_yoy_pct"],
-          "properties": {
-            "week_start": {"type": "string", "format": "date"},
-            "headline_yoy_pct": {"type": ["number", "null"]}
+          "additionalProperties": {
+            "$ref": "#/$defs/summary"
           }
-        }}
+        },
+        "weekly": {
+          "type": "array",
+          "maxItems": 104,
+          "items": {
+            "type": "object",
+            "required": [
+              "week_start",
+              "headline_yoy_pct"
+            ],
+            "properties": {
+              "week_start": {
+                "type": "string",
+                "format": "date"
+              },
+              "headline_yoy_pct": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
       }
     }
   }
