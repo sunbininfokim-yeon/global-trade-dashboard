@@ -71,6 +71,29 @@ def corridors_crossed(path: list[list[float]], corridors: list[dict[str, Any]]) 
     return sorted(order, key=order.get)
 
 
+def closure_detours(a: dict[str, Any], b: dict[str, Any], distance: int, crossed: list[str],
+                    corridors: list[dict[str, Any]], route: Any) -> dict[str, Any]:
+    """If a crossed corridor closes: the path via its detour waypoint, if that avoids it.
+
+    A port inside the corridor (Port Klang in Malacca) has no detour that
+    avoids it; such a lane is marked no_alternative rather than given a route.
+    """
+
+    out: dict[str, Any] = {}
+    for corridor in corridors:
+        detour = corridor.get("closure_detour")
+        if not detour or corridor["id"] not in crossed:
+            continue
+        legs = [route(a["coordinates"], detour["waypoint"], units="naut"), route(detour["waypoint"], b["coordinates"], units="naut")]
+        path = [list(a["coordinates"])] + [[float(x), float(y)] for leg in legs for x, y in leg["geometry"]["coordinates"]] + [list(b["coordinates"])]
+        if corridor["id"] in corridors_crossed(path, corridors):
+            out[corridor["id"]] = {"no_alternative": True}
+            continue
+        length = round(sum(float(leg["properties"]["length"]) for leg in legs))
+        out[corridor["id"]] = {"no_alternative": False, "distance_nm": length, "extra_nm": max(0, length - distance)}
+    return out
+
+
 def build(config: dict[str, Any], route: Any) -> dict[str, Any]:
     ports = config["ports"]
     overland_pairs = {frozenset((o["a"], o["b"])) for o in config.get("overland", [])}
@@ -82,13 +105,16 @@ def build(config: dict[str, Any], route: Any) -> dict[str, Any]:
         # Pin the ends to the configured ports (searoute snaps to its network).
         raw = [list(a["coordinates"])] + raw + [list(b["coordinates"])]
         path = [[round(x, 2), round(y, 2)] for x, y in simplify(raw)]
+        crossed = [] if overland else corridors_crossed(raw, config["corridors"])
+        distance = round(float(feature["properties"]["length"]))
         lanes.append({
             "a": a["node"],
             "b": b["node"],
-            "distance_nm": round(float(feature["properties"]["length"])),
+            "distance_nm": distance,
             "overland": overland,
             # Overland trade is not on any sea corridor.
-            "corridors": [] if overland else corridors_crossed(raw, config["corridors"]),
+            "corridors": crossed,
+            "closure_detours": closure_detours(a, b, distance, crossed, config["corridors"], route),
             "path": path,
         })
     return {

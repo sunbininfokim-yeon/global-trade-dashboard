@@ -285,3 +285,9 @@ test('cascade step overlays the 2024 Red Sea backtest from its own artifact', ()
   assert.match(source, /attachBacktest\(pane\)/);
   assert.match(source, /head\.model_comparison/);
 });
+
+test('trade mix map: outbound/inbound toggle, re-export note, closure panel from engine', () => {
+  assert.match(source, /data-mix-direction="in"/);
+  assert.match(source, /\['HKG', 'SGP'\]\.includes\(p\.origin\)/);
+  assert.match(source, /asArray\(mix\.closures\)/);
+});
