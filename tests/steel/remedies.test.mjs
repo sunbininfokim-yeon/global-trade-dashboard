@@ -71,3 +71,79 @@ test('results with a partial rescission stay results; worded determinations clas
     assert.equal(parseTitle('Certain Cold-Rolled Steel Flat Products From the Republic of Korea: Rescission of Antidumping Duty Administrative Review; 2024-2025').stage.id, 'rescission');
     assert.equal(parseTitle('Certain Non-Refillable Steel Cylinders From India: Final Affirmative Countervailing Duty Determination').stage.id, 'investigation_final');
 });
+
+test('EU TRON ongoing list: steel cases only, duty from case number, case-view link', async () => {
+    const { tronCases, tronDuty } = await import('../../scripts/steel_remedies/build.mjs');
+    const list = [
+        { id: 2928, caseNumber: 'AD769', shortName: 'Trimethylolpropane ', initDate: Date.UTC(2026, 10, 30), caseCountries: [{ countryName: "People's Republic of China" }], caseType: 'Initial Investigation' },
+        { id: 2950, caseNumber: 'AD770', shortName: 'Hot-rolled flat products of iron, non-alloy or other alloy steel', initDate: Date.UTC(2026, 10, 1), caseCountries: [{ countryName: 'Viet Nam' }, { countryName: 'Japan' }], caseType: 'Initial Investigation' },
+        { id: 2951, caseNumber: 'R890', shortName: 'Seamless pipes and tubes of iron or steel', initDate: Date.UTC(2026, 8, 1), caseCountries: [{ countryName: "People's Republic of China" }], caseType: 'Expiry Review' },
+        { id: 2952, caseNumber: 'R891', shortName: 'Aluminium converter foil', initDate: Date.UTC(2026, 8, 1), caseCountries: [], caseType: 'Expiry Review' },
+    ];
+    const cases = tronCases(list);
+    assert.equal(cases.length, 3);
+    assert.deepEqual([...new Set(cases.map((c) => c.key))].sort(), ['steel_hrc', 'steel_pipe']);
+    const vn = cases.find((c) => c.country === 'Vietnam');
+    assert.equal(vn.jurisdiction, 'EU');
+    assert.equal(vn.latest.url, 'https://tron.trade.ec.europa.eu/investigations/case-view?caseId=2950');
+    assert.equal(cases.find((c) => c.key === 'steel_pipe').latest.stage, 'sunset');
+    assert.equal(tronDuty('AS700', 'Initial Investigation'), 'CVD');
+    assert.equal(tronDuty('SAFE014', 'Safeguard'), 'SG');
+});
+
+test('EU review cases are reviews, tinplate is coated, erga omnes is all origins, duplicates fold', async () => {
+    const { tronCases, productKey } = await import('../../scripts/steel_remedies/build.mjs');
+    assert.equal(productKey('Tinplate'), 'steel_coated');
+    const d = Date.UTC(2026, 8, 29);
+    const cases = tronCases([
+        { id: 1, caseNumber: 'R870', shortName: 'Stainless steel cold-rolled products (SSCR)', initDate: d, caseCountries: [{ countryName: 'India' }], caseType: 'Interim Review' },
+        { id: 2, caseNumber: 'R871', shortName: 'Stainless steel cold-rolled products (SSCR)', initDate: d, caseCountries: [{ countryName: 'India' }], caseType: 'Interim Review' },
+        { id: 3, caseNumber: 'SAFE014', shortName: 'Grain-oriented flat-rolled products of silicon-electrical steel', initDate: d, caseCountries: [{ countryName: 'Erga Omnes' }], caseType: 'Safeguard' },
+        { id: 4, caseNumber: 'R872', shortName: 'Ductile pipes', initDate: d, caseCountries: [{ countryName: 'India' }], caseType: 'Refund Investigation' },
+    ]);
+    assert.equal(cases.length, 3);
+    assert.equal(cases.find((c) => c.product_en.startsWith('Stainless')).duty, 'REVIEW');
+    assert.equal(cases.find((c) => c.duty === 'SG').country, '전 원산지');
+    assert.equal(cases.find((c) => c.product_en === 'Ductile pipes').latest.stage, 'refund');
+});
+
+test('KTC rendered rows: steel only, countries from 조사건명, product key', async () => {
+    const { ktcCases, countriesOf } = await import('../../scripts/steel_remedies/ktc.mjs');
+    // Rows as KTC's 무역구제조사 진행 table rendered on 2026-12-11.
+    const rows = [
+        ['중국, 미국, 말레이시아산 아크릴산 2-에틸헥실', '구제23-2026-10호', '아크릴산 2-에틸헥실', '2026.11.05', '조사실행'],
+        ['중국산 무계목강관의 덤핑사실 및 국내산업피해 유무 조사', '구제 23-2026-9호', '무계목강관', '2026.10.08', '조사실행'],
+        ['대만, 태국, 아랍에미리트연합산 PET 필름 종료재심사(2차)', '구제23-2026-7호', 'PET 필름', '2026.08.26', '조사실행'],
+        ['중국산 석도강판의 덤핑사실 및 국내산업피해 유무', '구제23-2026-5호', '석도강판', '2026.07.10', '조사실행'],
+    ];
+    const cases = ktcCases(rows, 'ongoing');
+    assert.equal(cases.length, 2);
+    assert.deepEqual(cases.map((c) => [c.country, c.key, c.jurisdiction]), [['China', 'steel_pipe', 'KR'], ['China', 'steel_coated', 'KR']]);
+    assert.equal(cases[0].latest.date, '2026-10-08');
+    assert.equal(cases[0].latest.stage_ko, '조사 진행 중');
+    assert.deepEqual(countriesOf('대만, 태국, 아랍에미리트연합산 PET 필름 종료재심사(2차)'), ['Taiwan', 'Thailand', 'UAE']);
+});
+
+test('a week KTC fails keeps the previous Korean rows', async () => {
+    const { build } = await import('../../scripts/steel_remedies/build.mjs');
+    const fr = { results: [{ document_number: '2026-09999', publication_date: '2026-09-01', title: 'Certain Cold-Rolled Steel Flat Products From Brazil: Continuation of Antidumping Duty Order' }], total_pages: 1 };
+    const fetchImpl = async (url) => new Response(JSON.stringify(String(url).includes('tron') ? [] : fr));
+    const previous = { cases: [{ jurisdiction: 'KR', country: 'China', key: 'steel_pipe', duty: 'AD', latest: { date: '2026-10-08' } }], kr_source: { name: 'KTC' } };
+    const doc = await build({ fetchImpl, previous, ktc: null });
+    assert.equal(doc.kr_source.carried_over, true);
+    assert.equal(doc.cases.filter((c) => c.jurisdiction === 'KR').length, 1);
+    const fresh = await build({ fetchImpl, previous, ktc: { cases: [], log: [{ menu: 'ongoing', error: 'x' }] } });
+    assert.equal(fresh.kr_source.carried_over, true);
+});
+
+test('KTC: generic 철강 product takes its name from the title; formal terms classify', async () => {
+    const { ktcCases, ktcKey } = await import('../../scripts/steel_remedies/ktc.mjs');
+    const [c] = ktcCases([['중국산 아연 및 아연합금 표면처리 냉간압연 제품의 덤핑사실 및 국내산업피해 유무 조사', '구제23-2025-9호', '철강', '2025.11.28', '조사실행']]);
+    assert.equal(c.product_en, '아연 및 아연합금 표면처리 냉간압연 제품');
+    assert.equal(c.key, 'steel_coated');
+    assert.equal(ktcKey('탄소강 및 그 밖의 합금강 열간압연 후판'), 'steel_plate');
+    assert.equal(ktcKey('열간압연 강판'), 'steel_hrc');
+    const [closed] = ktcCases([['중국산 스테인리스스틸 후판', '구제23-2024-3호', '스테인리스스틸 후판', '2024.09.06', '조사종결']], 'closed');
+    assert.equal(closed.in_force, true);
+    assert.equal(closed.closed, true);
+});

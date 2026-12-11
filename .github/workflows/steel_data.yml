@@ -17,6 +17,7 @@ on:
     paths:
       - scripts/steel_remedies/**
       - scripts/steel_output/**
+      - scripts/steel_cn/**
       - .github/workflows/steel_data.yml
 
 concurrency:
@@ -41,20 +42,33 @@ jobs:
       - name: Tests
         run: |
           python -m unittest scripts/steel_output/test_build.py -v
+          python -m unittest scripts/steel_cn/test_build.py -v
           node --test tests/steel/*.test.mjs
-      - name: Federal Register steel AD/CVD notices
+      # Korea Trade Commission: menus are JS form posts, so a real browser
+      # (the runner's preinstalled Chrome) clicks through and reads the tables.
+      - name: KTC investigations (browser)
+        id: ktc
+        continue-on-error: true
+        run: |
+          npm install --no-save --no-audit --no-fund playwright-core@1.49.1
+          node scripts/steel_remedies/ktc.mjs --out "$RUNNER_TEMP/ktc.json"
+      - name: Federal Register + EU TRON + KTC -> steel trade measures
         id: remedies
         continue-on-error: true
-        run: node scripts/steel_remedies/build.mjs --from 2024-01-01
+        run: node scripts/steel_remedies/build.mjs --from 2024-01-01 --ktc "$RUNNER_TEMP/ktc.json"
       - name: worldsteel crude steel production
         id: output
         continue-on-error: true
         run: python scripts/steel_output/build.py --months 13
+      - name: CISA homepage charts (China steel price index, key-mill crude steel)
+        id: cn
+        continue-on-error: true
+        run: python scripts/steel_cn/build.py
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in steel_trade_measures_v1.json steel_output_v1.json; do
+          for f in steel_trade_measures_v1.json steel_output_v1.json steel_cn_v1.json; do
             if [ -f "New for anti/public/data/$f" ]; then git add "New for anti/public/data/$f"; fi
           done
           git commit -m "chore: refresh steel desk data" || exit 0
@@ -64,5 +78,5 @@ jobs:
           done
           git push
       - name: Fail if both collectors failed
-        if: steps.remedies.outcome == 'failure' && steps.output.outcome == 'failure'
+        if: steps.remedies.outcome == 'failure' && steps.output.outcome == 'failure' && steps.cn.outcome == 'failure'
         run: exit 1

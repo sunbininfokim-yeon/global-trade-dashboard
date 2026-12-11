@@ -72,8 +72,14 @@ _TYPE_RE = re.compile(r"type=[\"'](application/(?:rss|atom|rdf)\+xml|text/xml|ap
 _FEEDISH_RE = re.compile(r"(?:/rss(?:[./?_-]|$)|/feed/?$|/feeds?/|\.rss$|\.atom$|rss\.xml|atom\.xml|format=feed)", re.I)
 
 
-def _get(url: str, headers: Dict[str, str]) -> Dict[str, Any]:
-    req = urllib.request.Request(url, headers=headers, method="GET")
+def _get(url: str, headers: Dict[str, str], post: Optional[str] = None) -> Dict[str, Any]:
+    # `post`: a form body for the JSON endpoints a rendered page calls
+    # (render's xhr list). Still read-only -- these are the page's own queries.
+    if post is not None:
+        headers = {**headers, "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+                   "X-Requested-With": "XMLHttpRequest"}
+    req = urllib.request.Request(url, headers=headers, method="POST" if post is not None else "GET",
+                                 data=post.encode() if post is not None else None)
     try:
         with urllib.request.urlopen(req, timeout=TIMEOUT, context=ssl.create_default_context()) as resp:
             body = resp.read(12_000_000)
@@ -268,8 +274,15 @@ def script_endpoints(url: str, html: str) -> List[str]:
     return found[:40]
 
 
-def rendered(url: str, link_re: Optional[str]) -> Dict[str, Any]:
-    """Load the page in the runner's installed Chrome (runs the page's JS)."""
+def rendered(url: str, link_re: Optional[str], samples: int = 6, link_text: bool = False,
+             context: Optional[List[str]] = None, context_width: int = 200,
+             js: Optional[str] = None) -> Dict[str, Any]:
+    """Load the page in the runner's installed Chrome (runs the page's JS).
+
+    Also lists the XHR/fetch calls the page made: a JS-rendered list usually
+    reads a JSON or HTML-fragment endpoint, which a collector can call
+    directly instead of driving a browser every run.
+    """
     try:
         from playwright.sync_api import sync_playwright  # type: ignore
     except ImportError:
@@ -278,13 +291,24 @@ def rendered(url: str, link_re: Optional[str]) -> Dict[str, Any]:
         with sync_playwright() as pw:
             browser = pw.chromium.launch(channel="chrome", headless=True)
             page = browser.new_page()
-            resp = page.goto(url, wait_until="domcontentloaded", timeout=45000)
+            calls: List[str] = []
+            page.on("request", lambda r: calls.append(f"{r.method} {r.url}" + (f" body={r.post_data[:160]}" if r.post_data else ""))
+                    if r.resource_type in ("xhr", "fetch") else None)
+            resp = page.goto(url, wait_until="domcontentloaded", timeout=90000)
             page.wait_for_timeout(8000)
+            if js:
+                # A menu reached only through a JS call (KTC's goMenu(37)).
+                try:
+                    page.evaluate(js)
+                except Exception:  # noqa: BLE001 -- navigation tears down the context
+                    pass
+                page.wait_for_timeout(8000)
             html = page.content()
             status = resp.status if resp else None
             # A challenge page that resolves reloads itself; take the final state.
             out = describe({"status": status, "body": html.encode("utf-8"), "final": page.url, "url": url},
-                           link_re, samples=6)
+                           link_re, samples, link_text=link_text, context=context, context_width=context_width)
+            out["xhr"] = calls[:25]
             browser.close()
             return out
     except Exception as exc:  # noqa: BLE001
@@ -328,7 +352,7 @@ def probe(target: Dict[str, Any]) -> Dict[str, Any]:
     link_re = target.get("link_re")
     samples = int(target.get("samples", 4))
     show_body = int(target.get("show_body", 0))
-    raw: Dict[str, Dict[str, Any]] = {"pipeline": _get(url, PIPELINE_HEADERS)}
+    raw: Dict[str, Dict[str, Any]] = {"pipeline": _get(url, PIPELINE_HEADERS, target.get("post"))}
     blocked = not raw["pipeline"].get("status") or raw["pipeline"]["status"] >= 400
     if target.get("variants") or blocked:
         raw["browser"] = _get(url, BROWSER_HEADERS)
@@ -347,7 +371,7 @@ def probe(target: Dict[str, Any]) -> Dict[str, Any]:
     if target.get("gnews_resolve"):
         report["gnews"] = gnews_resolve_check(raw["pipeline"].get("body") or b"", int(target["gnews_resolve"]))
     if target.get("render"):
-        report["render"] = rendered(url, link_re)
+        report["render"] = rendered(url, link_re, samples, bool(target.get("link_text")), target.get("context"), int(target.get("context_width", 200)), target.get("render_js"))
     # Feed discovery from the first variant that got a readable page.
     for key, res in raw.items():
         d = report[key]
@@ -404,6 +428,8 @@ def line(r: Dict[str, Any]) -> str:
         out.append(f"  impersonate: {fmt(r['impersonate'])}")
     if "render" in r:
         out.append(f"  render: {fmt(r['render'])}")
+        for call in r["render"].get("xhr") or []:
+            out.append(f"      xhr {call}")
     if r.get("endpoints"):
         out.append(f"  endpoints: {r['endpoints']}")
     for d in r.get("discovered", []):

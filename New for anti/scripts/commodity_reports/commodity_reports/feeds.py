@@ -183,6 +183,16 @@ def _fetch_text_once(url: str, *, user_agent: str, timeout: float, browser: bool
     return raw.decode("utf-8", errors="replace")
 
 
+def fetch_post_text(url: str, body: str, *, user_agent: str, timeout: float = 22.0) -> str:
+    """A form POST -- the list endpoints a JS-rendered page calls (CISA's
+    getIndexArticleList), found by tools/ops/feed_probe.py's render mode."""
+    req = urllib.request.Request(url, data=body.encode("utf-8"), method="POST", headers={
+        "User-Agent": user_agent, "Accept": "application/json, text/html, */*",
+        "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "X-Requested-With": "XMLHttpRequest"})
+    with urllib.request.urlopen(req, timeout=timeout, context=ssl.create_default_context()) as resp:
+        return resp.read().decode("utf-8", errors="replace")
+
+
 def clip(text: str, limit: int = SUMMARY_CHARS) -> str:
     """Trim to `limit` on a word boundary, marking that there is more.
 
@@ -394,6 +404,11 @@ def parse_html_list(body: str, source: Dict[str, Any]) -> List[RawReport]:
     # A date the URL itself carries (OFAC: /recent-actions/20260930), with
     # groups year, month, day.
     url_date = re.compile(cfg["date_from_url_re"]) if cfg.get("date_from_url_re") else None
+    # Lists that cut the visible headline ("...") but keep it whole in the
+    # anchor's title attribute (CISA).
+    title_attr = bool(cfg.get("title_attr"))
+    # Articles told apart only by their query string (content.html?articleId=).
+    keep_query = bool(cfg.get("keep_query"))
 
     def anchors():
         # The anchor's text is whatever sits before its </a>. Card layouts
@@ -408,13 +423,17 @@ def parse_html_list(body: str, source: Dict[str, Any]) -> List[RawReport]:
                 tail = body[end:end + date_window]
                 nxt = tail.find("<a ", 4)
                 tail = tail[:nxt] if nxt != -1 else tail
-            yield m.group(1), inner, tail
+            attr = ""
+            if title_attr:
+                ta = re.search(r"title=[\"']([^\"']+)[\"']", m.group(0))
+                attr = unescape(ta.group(1)) if ta else ""
+            yield m.group(1), attr or inner, tail
 
     items: List[RawReport] = []
     seen = set()
     for href, inner, tail in anchors():
         full = urljoin(base, href)
-        key = full.split("?", 1)[0].rstrip("/").lower()
+        key = (full if keep_query else full.split("?", 1)[0]).rstrip("/").lower()
         if key in seen:
             continue
         title = strip_html(inner)
@@ -967,8 +986,14 @@ def fetch_source(
         return {"source_id": sid, "ok": True, "items": items, "count": len(items), "error": None,
                 **({"note": f"{len(errors)} of {len(federal_register_urls(source))} queries failed"} if errors else {})}
     try:
-        body = fetch_text(source["url"], user_agent=user_agent, timeout=timeout,
-                          browser=source.get("headers") == "browser")
+        if source.get("post") is not None:
+            body = fetch_post_text(source["url"], source["post"], user_agent=user_agent, timeout=timeout)
+        else:
+            body = fetch_text(source["url"], user_agent=user_agent, timeout=timeout,
+                              browser=source.get("headers") == "browser")
+        if source.get("json_field"):
+            # The endpoint answers JSON whose one field is the list's HTML.
+            body = str(json.loads(body).get(source["json_field"]) or "")
     except Exception as exc:  # noqa: BLE001 -- one dead publisher must not fail the build
         return {"source_id": sid, "ok": False, "items": [], "count": 0,
                 "error": f"{type(exc).__name__}: {exc}"}

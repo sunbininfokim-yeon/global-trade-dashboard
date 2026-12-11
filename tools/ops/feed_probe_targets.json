@@ -1,32 +1,27 @@
 {
  "notes": [
   "Candidate feeds for scripts/commodity_reports, checked by tools/ops/feed_probe.py on an Actions runner. Guesses until a run says otherwise; a URL listed here is not an endorsement.",
-  "2026-12-10: replaced with the steel desk's candidates (associations, trade-remedy portals, Federal Register query, production smoke). Earlier lists are in git history."
+  "2026-12-11: JS-rendered list pages (KTC, EU TRON, KOSA, CISA, SEAISI) rendered in Chrome, with the XHR/fetch calls they make."
  ],
  "targets": [
   {
-   "group": "steel_output",
-   "id": "worldsteel_oct2026_release",
-   "url": "https://worldsteel.org/media/press-releases/2026/october-2026-crude-steel-production/",
+   "group": "engine",
+   "id": "ktc_ongoing_click",
+   "url": "https://www.ktc.go.kr/main.do",
+   "render": true,
+   "render_js": "[...document.querySelectorAll('a')].find(a => a.textContent.replace(/\\s+/g,'') === '무역구제조사진행').click()",
+   "link_re": "(?:javascript:[^\\\"']+|[^\\\"' ]*\\.do\\?[^\\\"' ]*)",
+   "link_text": true,
+   "samples": 40,
    "context": [
-    "produced",
-    "<table",
-    "Top 10",
-    "Mt in October",
-    "South Korea",
-    "Iran"
+    "철강",
+    "강판",
+    "강관",
+    "반덤핑",
+    "조사개시",
+    "품목"
    ],
-   "context_width": 700
-  },
-  {
-   "group": "steel_output",
-   "id": "worldsteel_sep2026_release",
-   "url": "https://worldsteel.org/media/press-releases/2026/september-2026-crude-steel-production/",
-   "context": [
-    "<table",
-    "</table>"
-   ],
-   "context_width": 3000
+   "context_width": 600
   }
  ]
 }
