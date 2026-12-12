@@ -1,5 +1,5 @@
 # Installed from New for anti/scripts/election_watch/ops/us_politics_news_refresh.yml
-# (PR #1259 / #1280 handoff). Refreshes the USA, UK and France politics briefings.
+# (PR #1259 / #1280 handoff). Refreshes the USA, UK, France and China politics briefings.
 name: Refresh US politics news
 
 on:
@@ -27,9 +27,10 @@ jobs:
       - name: Validate and refresh
         working-directory: New for anti/scripts/election_watch
         run: |
+          python3 -m pip install opencc-python-reimplemented==0.1.7
           python3 -m unittest discover -s tests -p 'test*politics*.py' -v
           refreshed=0
-          for country in usa gbr fra; do
+          for country in usa gbr fra chn; do
             if python3 "refresh_${country}_politics_news.py"; then
               refreshed=1
             else
@@ -41,7 +42,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- 'New for anti/public/data/usa_politics_news_v1.json' 'New for anti/public/data/gbr_politics_news_v1.json' 'New for anti/public/data/fra_politics_news_v1.json'
+          git add -- 'New for anti/public/data/usa_politics_news_v1.json' 'New for anti/public/data/gbr_politics_news_v1.json' 'New for anti/public/data/fra_politics_news_v1.json' 'New for anti/public/data/chn_politics_news_v1.json'
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'chore: refresh country politics briefings'
           bash "$GITHUB_WORKSPACE/tools/ops/git_push_retry.sh"
