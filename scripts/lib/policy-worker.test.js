@@ -95,6 +95,37 @@ test('철강 관련 규제 검색은 문서 색인과 임베딩 없이도 포고
     ['regulation', '2026-15961'],
   ]);
 });
+test('해운 규제 검색은 연료·배출수·항만 요금을 찾고 선박유 검색은 연료 문서만 반환한다', async () => {
+  const regulations = [
+    {
+      regulation_id: '2010-2534',
+      title: 'Control of Emissions From New Marine Compression-Ignition Engines at or Above 30 Liters per Cylinder',
+      abstract: 'EPA adopted emissions standards for marine diesel engines and sulfur requirements for marine fuel.',
+    },
+    { regulation_id: '2024-02926', title: 'Demurrage and Detention Billing Requirements' },
+    { regulation_id: '2024-22013', title: 'Vessel Incidental Discharge National Standards of Performance' },
+  ];
+  const w = worker(async url => {
+    const u = new URL(url);
+    const filter = u.searchParams.get('and') || '';
+    if (!u.pathname.endsWith('/regulations') || !filter) return Response.json([]);
+    const matches = [...filter.matchAll(/(title|abstract)\.ilike\."\*([^"]+)\*"/g)];
+    return Response.json(regulations.filter(row => matches.some(([, field, value]) =>
+      String(row[field] || '').toLowerCase().includes(value.replaceAll('*', ' ')))));
+  });
+  for (const [query, expected] of [
+    ['해운 관련 규제', ['2010-2534', '2024-02926', '2024-22013']],
+    ['선박유', ['2010-2534']],
+    ['벙커유 규제', ['2010-2534']],
+    ['선박 배출수 규제', ['2024-22013']],
+    ['체선료 규제', ['2024-02926']],
+  ]) {
+    const response = await w.fetch(new Request('https://test/api/us/search?q=' + encodeURIComponent(query)), env, {});
+    assert.equal(response.status, 200, query);
+    const body = await response.json();
+    assert.deepEqual(body.items.map(item => item.id).sort(), expected, query);
+  }
+});
 test('no lexical evidence during provider outage reports unavailable rather than a false empty result',async()=>{
  const w=worker(async()=>Response.json([]));
  const r=await w.fetch(new Request('https://test/api/us/search?q=unknown'),env,{});
