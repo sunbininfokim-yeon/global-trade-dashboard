@@ -6,8 +6,9 @@ import { usaLegislature } from './special/usa-legislature.js?v=21';
 import {
     mountUsaPoliticsNews, mountUsaPoliticsRelated, relatedUsaPoliticsHtml, politicsInstitution, hasPoliticsFeed, franceOfficeCards,
     usaPoliticsNewsPlaceholder, usaPoliticsPersonSlot, usaPoliticsInstitutionSlot,
-} from './special/usa-politics-news.js?v=18';
+} from './special/usa-politics-news.js?v=19-jpn';
 import { usaExecutive } from './special/usa-executive.js?v=16';
+import { japanOfficeView } from './special/jpn-politics-view.js';
 import { politicsOfficeView } from './special/politics-office-view.js?v=3';
 import { usaExecutivePanels } from './special/usa-governors.js';
 import { chinaSections } from './special/china.js';
@@ -17,9 +18,9 @@ import { regionCardHtml } from './special/region-leaders.js?v=2';
 import { isDivided, dividedAuthorityHtml, dividedAuthorityKeys, dividedOverviewCards, campTabs, campHtml, controlMapSummaryHtml } from './special/divided-authority.js?v=2';
 import { chnParty, chnMilitary, chnStateCouncil } from './special/chn-org.js';
 import { jpnSections } from './special/jpn.js';
-import { jpnExecutive } from './special/jpn-executive.js';
-import { jpnLegislature } from './special/jpn-legislature.js';
-import { jpnFactions } from './special/jpn-factions.js';
+import { jpnExecutive } from './special/jpn-executive.js?v=1';
+import { jpnLegislature } from './special/jpn-legislature.js?v=1';
+import { jpnFactions } from './special/jpn-factions.js?v=1';
 import { jpnSubnational } from './special/jpn-subnational.js';
 import { iranSections } from './special/iran.js';
 import { raceProgressContent } from './special/race-progress.js?v=2';
@@ -373,6 +374,8 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
                             }) : '';
                             officeView.innerHTML = (summary || '') + cards;
                         }
+                    } else if (country.iso3 === 'JPN') {
+                        officeView.innerHTML = sectionContent(japanOfficeView(country, data), key, status);
                     } else {
                         officeView.innerHTML = sectionContent(politicsOfficeView(country, data), key, status);
                     }

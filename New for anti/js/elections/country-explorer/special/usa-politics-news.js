@@ -31,6 +31,14 @@ const FRANCE_GROUPS = {
     government: ['premiership', 'ministers'], parliament: ['assembly', 'senate'], party_leadership: ['parties'],
 };
 const COUNTRY_FEEDS = {
+    JPN: {
+        schema: 'jpn_politics_news_v1',
+        institutions: { government: '총리관저·내각', parliament: '일본 국회', party_leadership: '주요 정당' },
+        streams: { policy: STREAMS.policy, reports: STREAMS.reports, news: STREAMS.news },
+        groups: { agencies: '정부·공공기관', congress: '국회' },
+        sections: { executive: 'government', legislature: 'parliament', factions: 'party_leadership' },
+        personScopes: { government: ['cabinet', 'advisers', 'boj'], parliament: ['shugiin', 'sangiin'], party_leadership: ['parties'] },
+    },
     USA: {
         schema: 'usa_politics_news_v1', institutions: INSTITUTIONS, streams: STREAMS, groups: GROUPS,
         sections: { executive: 'white_house', senate: 'senate', house: 'house' },
@@ -409,7 +417,7 @@ const PEOPLE_BY_INSTITUTION = {
     party_leadership: ['parties', 'shadow'],
 };
 const nameKey = (name) => String(name || '').replace(/^(?:Rep|Sen)\.\s+/i, '')
-    .normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().match(/[a-z0-9]+/g)?.join(' ') || '';
+    .normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().match(/[\p{L}\p{N}]+/gu)?.join(' ') || '';
 
 export const usaPoliticsPersonSlot = (name) => name ? (
     `<span class="usa-politics-person-slot" data-usa-news-person-name="${escapeHtml(name)}"></span>`
@@ -523,7 +531,15 @@ export const relatedUsaPoliticsHtml = (institution, country = 'USA') => `<sectio
         ${usaPoliticsNewsButton('언론 기사 보기', { stream: 'news', institution })}
         ${COUNTRY_FEEDS[country].streams.social ? usaPoliticsNewsButton('소셜 게시물 보기', { stream: 'social', institution }) : ''}
     </div>
-    ${institution === 'white_house' ? `<div class="usa-politics-agency-links">
+    ${country === 'JPN' && institution === 'government' ? `<div class="usa-politics-agency-links">
+        ${usaPoliticsNewsButton('일본은행 정책·발언', { stream: 'policy', institution: 'boj' })}
+        ${usaPoliticsNewsButton('일본은행 관련 기사', { institution: 'boj' })}
+        ${usaPoliticsNewsButton('국가안전보장국 관련 기사', { institution: 'nss' })}
+        ${usaPoliticsNewsButton('국가정보국 관련 기사', { institution: 'intelligence' })}
+    </div>` : country === 'JPN' && institution === 'parliament' ? `<div class="usa-politics-agency-links">
+        ${usaPoliticsNewsButton('중의원 회의록', { stream: 'policy', institution: 'shugiin' })}
+        ${usaPoliticsNewsButton('참의원 회의록', { stream: 'policy', institution: 'sangiin' })}
+    </div>` : institution === 'white_house' ? `<div class="usa-politics-agency-links">
         ${usaPoliticsNewsButton('재무부 공식 발표', { stream: 'policy', institution: 'treasury' })}
         ${usaPoliticsNewsButton('국무부 공식 발표', { stream: 'policy', institution: 'state_department' })}
         ${usaPoliticsNewsButton('국방부 공식 발표', { stream: 'policy', institution: 'defense' })}

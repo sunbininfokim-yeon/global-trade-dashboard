@@ -1,3 +1,4 @@
+import { jpnPartyLeadershipHtml } from './jpn-politics-view.js';
 import { escapeHtml } from '../../ui.js';
 import { noteLine } from './org-chart.js';
 import { jpnPartyKo } from './jpn.js';
@@ -80,7 +81,7 @@ export const jpnFactions = (country) => {
 
     const counted = list.filter((faction) => Number.isFinite(faction.n_approx_latest)).length;
 
-    return `
+    return `${jpnPartyLeadershipHtml(country.japan_briefing)}
         <div class="elections-card-grid">
             <article class="elections-card"><div class="elections-card-label">대상 정당</div><div class="elections-card-value">${escapeHtml(jpnPartyKo(factions.party_abbr))}</div></article>
             <article class="elections-card"><div class="elections-card-label">추적 중인 그룹</div><div class="elections-card-value">${list.length}곳</div><div class="elections-event-meta">${escapeHtml(`인원 추정 있는 곳 ${counted}곳`)}</div></article>

@@ -2,6 +2,8 @@ import { escapeHtml, formatDate, stateLabel } from '../../ui.js';
 import { countryEvents } from '../../data/selectors.js';
 import { hemicycle, seatLegend, seatingOrder } from './hemicycle.js';
 import { chamberSwitch } from './chamber-switch.js';
+import { jpnFactionHtml, jpnLdpMembersHtml } from './jpn-politics-view.js';
+import { usaPoliticsNewsButton, usaPoliticsPersonSlot } from './usa-politics-news.js?v=19-jpn';
 import { jpnColorScale, jpnPartyKo, jpnPartyLabel, jpnPerson } from './jpn.js';
 
 // 국회 화면. 미국 의회 화면과 같은 4분면 + 정당 카드 구조이고, 원만 중의원/참의원으로
@@ -26,10 +28,11 @@ const total = (entries) => entries.reduce((sum, [, seats]) => sum + seats, 0);
 const groupsFor = (entries, color) => seatingOrder(entries)
     .map(([abbr, seats]) => ({ label: jpnPartyKo(abbr), count: seats, color: color(abbr) }));
 
-const leadershipPanel = (rows, color) => (rows.length
+const leadershipPanel = (rows, color, data) => (rows.length
     ? `<div class="elections-disclosure-rows elections-leader-rows">${rows.map((row) => `<div>
             <span>${escapeHtml(row.office_ko || row.office || '직책')}</span>
             <strong><i class="elections-party-dot" style="background:${color(row.party_abbr)}"></i>${escapeHtml([jpnPerson(row) || '불명', row.party_abbr ? jpnPartyLabel(row.party_abbr) : ''].filter(Boolean).join(' · '))}</strong>
+            ${jpnFactionHtml(row, data)}${data ? usaPoliticsPersonSlot(row.name_ja) : ''}
             ${row.note ? `<em class="elections-person-mark">${escapeHtml(row.note)}</em>` : ''}
         </div>`).join('')}</div>`
     : '<p class="elections-muted">공개된 의장단 명부가 없습니다.</p>');
@@ -37,7 +40,7 @@ const leadershipPanel = (rows, color) => (rows.length
 // 과반선은 공개 회파표 합계에서 계산한다. 참의원처럼 합계가 정수(定数)에 못 미치는
 // 원이 있어서, 어느 수를 기준으로 잡은 것인지 항상 같이 적는다 -- 모자란 의석을
 // 임의로 채워 과반선을 "고쳐" 놓으면 그게 틀린 숫자가 된다.
-const majorityPanel = (chamber, entries, rulingAbbr, declaredSeats) => {
+const majorityPanel = (chamber, entries, rulingAbbr, declaredSeats, liveOfficers) => {
     const seats = total(entries);
     if (!seats) return '<p class="elections-muted">공개 의석 집계가 없습니다.</p>';
     const line = Math.floor(seats / 2) + 1;
@@ -54,7 +57,7 @@ const majorityPanel = (chamber, entries, rulingAbbr, declaredSeats) => {
                 gap === null ? '' : `<div class="elections-event-meta">${escapeHtml(gap >= 0 ? `과반 +${gap}석` : `과반까지 ${-gap}석`)}</div>`}</article>
         </div>
         <p class="elections-panel-note">연립 상대 회파를 데이터가 따로 표시하지 않아 연립 합계는 내지 않습니다. 위 수치는 ${escapeHtml(jpnPartyKo(rulingAbbr))} 단독 의석입니다.</p>
-        <p class="elections-panel-note">${escapeHtml(chamber.ko)} 상임위원회 명부는 아직 수집 대상이 아닙니다(위원회·위원장·위원 명부 미확보).</p>`;
+        ${liveOfficers ? '' : `<p class="elections-panel-note">${escapeHtml(chamber.ko)} 상임위원회 위원장은 공개 명부 확인 후 표시합니다.</p>`}`;
 };
 
 const schedulePanel = (country, chamber) => {
@@ -121,7 +124,9 @@ const chamberPanel = (country, chamber, legislature) => {
     const color = jpnColorScale();
     const entries = seatEntries(legislature[chamber.seatKey]);
     const groups = groupsFor(entries, color);
+    const data = country.japan_briefing;
     const leadership = (legislature.chamber_leadership || []).filter((row) => row.chamber === chamber.leadershipKey);
+    const presiding = leadership.filter((row) => /(?:의장|부의장)$/.test(row.office_ko || ''));
     const rulingAbbr = country.ruling_party?.abbr;
     const seatsTotal = total(entries);
     const declared = chamber.key === 'shugiin' ? legislature.shugiin_members : null;
@@ -135,7 +140,8 @@ const chamberPanel = (country, chamber, legislature) => {
         <div class="elections-chamber-quadrants">
             <section class="elections-quadrant">
                 <p class="section-title">의장 · 부의장</p>
-                ${leadershipPanel(leadership, color)}
+                ${leadershipPanel(presiding.length ? presiding : leadership, color, data)}
+                ${data ? usaPoliticsNewsButton('이 원의 관련 기사', { institution: chamber.key }) : ''}
             </section>
             <section class="elections-quadrant">
                 <p class="section-title">의석 분포</p>
@@ -144,13 +150,16 @@ const chamberPanel = (country, chamber, legislature) => {
             </section>
             <section class="elections-quadrant">
                 <p class="section-title">과반 · 상임위</p>
-                ${majorityPanel(chamber, entries, rulingAbbr, declared)}
+                ${majorityPanel(chamber, entries, rulingAbbr, declared, Boolean(data))}
+                ${data && leadership.length > presiding.length ? `<details class="elections-disclosure">
+                    <summary>상임위 등 위원장</summary>${leadershipPanel(leadership.filter((row) => !presiding.includes(row)), color, data)}</details>` : ''}
             </section>
             <section class="elections-quadrant">
                 <p class="section-title">선거 일정</p>
                 ${schedulePanel(country, chamber)}
             </section>
         </div>
+        ${jpnLdpMembersHtml(chamber.key, data)}
         <div class="elections-party-card-grid">
             ${cardAbbrs.map(([abbr, seats]) => partyCard(abbr, seats, {
         seatsTotal, leadership, color, factions: factionSummary(country.factions, abbr),
