@@ -360,6 +360,16 @@ class ChinaSplitTests(unittest.TestCase):
         self.assertEqual(pair_legs("DEU", "USA", shares, regions), [{"a": "DEU", "b": "USA_E", "share": 1.0}])
         self.assertEqual(pair_legs("BRA", "USA", shares, regions)[0], {"a": "BRA", "b": "USA_W", "share": 0.4})
 
+    def test_tonnes_metric_sums_imports_and_exports(self):
+        config = {"node_splits": {"USA": {**self.US_SPLIT["node_splits"]["USA"], "metric": "container_tonnes"}}}
+        tonnes = lambda i, imp, exp: {"id": i, "metrics": {"container_port_calls": {"trailing_365d_mean": 1.0},
+                                                          "container_import_t": {"trailing_365d_mean": imp},
+                                                          "container_export_t": {"trailing_365d_mean": exp}}}
+        usa = node_shares(config, {"hub_ports": [tonnes("la", 300, 100), tonnes("oak", 50, 50), tonnes("nyc", 300, 200)]})["USA"]
+        self.assertEqual((usa["shares"], usa["basis"]), ({"USA_W": 0.5, "USA_E": 0.5}, "portwatch_hub_container_tonnes_365d"))
+        with self.assertRaises(ValueError):
+            node_shares({"node_splits": {"USA": {**config["node_splits"]["USA"], "metric": "teu"}}}, {"hub_ports": []})
+
     def test_a_missing_hub_falls_back_to_the_default_split(self):
         # Oakland missing would shrink the West Coast: the default is used instead of a biased observation.
         shares = node_shares(self.US_SPLIT, {"hub_ports": [hub("la", 30), hub("nyc", 60)]})

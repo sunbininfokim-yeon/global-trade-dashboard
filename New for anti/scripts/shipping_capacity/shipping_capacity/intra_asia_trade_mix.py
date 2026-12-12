@@ -320,7 +320,8 @@ def split_specs(config: dict[str, Any]) -> dict[str, dict[str, Any]]:
 def node_shares(config: dict[str, Any], monitor: dict[str, Any] | None) -> dict[str, dict[str, Any]]:
     """Each split country's share per node.
 
-    From the hubs' year-average container port calls in the port monitor
+    From the hubs' year-average container port calls (or tonnes, per the
+    split's "metric") in the port monitor
     (Shanghai, Ningbo, Qingdao vs Shenzhen, Guangzhou for China). Port calls,
     not PortWatch's draught-based tonnes: on real data the tonnes put
     Shenzhen's imports at 1/25 of its exports and the import split at 96%
@@ -339,22 +340,45 @@ def node_shares(config: dict[str, Any], monitor: dict[str, Any] | None) -> dict[
     hubs = {h.get("id"): h for h in (monitor or {}).get("hub_ports", []) if isinstance(h, dict)}
     out = {}
     for iso3, spec in split_specs(config).items():
+        metric = spec.get("metric", "container_port_calls")
         totals, complete = {}, True
         for node, ids in (spec.get("nodes") or {}).items():
-            means = [(((hubs.get(i) or {}).get("metrics") or {}).get("container_port_calls") or {}).get("trailing_365d_mean") for i in ids]
+            means = [hub_mean(hubs.get(i), metric) for i in ids]
             complete = complete and bool(ids) and all(isinstance(v, (int, float)) and v > 0 for v in means)
             totals[node] = sum(v for v in means if isinstance(v, (int, float)))
         observed = sum(totals.values())
         default = dict(spec.get("default") or {})
         regions = spec.get("region_overrides", {})
         if totals and complete and all(v > 0 for v in totals.values()):
-            shares, basis = {n: round(v / observed, 4) for n, v in totals.items()}, "portwatch_hub_port_calls_365d"
+            shares, basis = {n: round(v / observed, 4) for n, v in totals.items()}, SPLIT_BASIS[metric]
             regions = {region: tilt(shares, default, override) for region, override in regions.items()}
         else:
             shares, basis = default, "config_default"
         out[iso3] = {"shares": shares, "basis": basis, "partner_overrides": spec.get("partner_overrides", {}),
                      "region_overrides": regions}
     return out
+
+
+SPLIT_BASIS = {"container_port_calls": "portwatch_hub_port_calls_365d", "container_tonnes": "portwatch_hub_container_tonnes_365d"}
+
+
+def hub_mean(hub: dict[str, Any] | None, metric: str) -> float | None:
+    """A hub's year-average for the split metric.
+
+    container_tonnes is PortWatch's draught-based import + export tonnes.
+    Calls understate ports served by the largest ships (US West Coast: 35%
+    of the eight US hubs' calls but about 48% of their tonnes, close to
+    published TEU); tonnes are skewed where draught readings are (Shenzhen),
+    so each split picks its metric in config.
+    """
+
+    metrics = (hub or {}).get("metrics") or {}
+    if metric == "container_tonnes":
+        parts = [(metrics.get(k) or {}).get("trailing_365d_mean") for k in ("container_import_t", "container_export_t")]
+        return sum(parts) if all(isinstance(v, (int, float)) for v in parts) else None
+    if metric not in SPLIT_BASIS:
+        raise ValueError(f"unknown node split metric {metric!r}")
+    return (metrics.get(metric) or {}).get("trailing_365d_mean")
 
 
 def tilt(observed: dict[str, float], default: dict[str, float], override: dict[str, float]) -> dict[str, float]:
