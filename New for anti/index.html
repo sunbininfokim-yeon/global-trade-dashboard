@@ -80,7 +80,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
     <!-- Custom Styles -->
-    <link rel="stylesheet" href="style.css?v=ecb-people-5-pecr4-fh2-tw-gov10-xm1-pol1-cpi1-e120-st1-ship9-ind2-mschip">
+    <link rel="stylesheet" href="style.css?v=ecb-people-5-pecr4-fh2-tw-gov10-xm1-pol1-cpi1-e120-st1-ship10-ind2-mschip">
     <link rel="stylesheet" href="export-controls.css?v=4">
     <link rel="stylesheet" href="energy-outlook.css?v=1">
     <link rel="stylesheet" href="shipping-carbon.css?v=1">
@@ -229,7 +229,8 @@
                 <div class="menu-item" data-nav-default="shipping_global">
                     <span class="menu-parent" role="button" tabindex="0" aria-label="해운 화면 열기">해운</span>
                     <!-- 2026-12-12: 글로벌 컨테이너 흐름을 중심으로 재정렬 — 컨테이너 흐름 /
-                         초크포인트(모니터·봉쇄) / 선대·항로 / 규제 비용 / 벙커.
+                         초크포인트(모니터·봉쇄) / 선대·항로 / 규제 비용 / 벙커 / 트레이딩(가상 데모).
+                         북극항로는 선대·항로에 두고, 컨테이너 흐름의 주요 항로 토글에서도 연다.
                          화면 안 탭도 같은 묶음을 따른다(shipping.js VIEW_GROUPS). -->
                     <div class="dropdown dropdown-grouped">
                         <span class="dd-head">컨테이너 흐름</span>
@@ -244,13 +245,14 @@
                         <a href="#" data-target="shipping_arctic">북극항로</a>
                         <span class="dd-head">탈탄소 규제 비용</span>
                         <a href="#" data-target="shipping_regcost">규제 비용 한눈에</a>
-                        <a href="#" data-target="shipping_carbon">EU ETS 탄소금융</a>
                         <a href="#" data-target="shipping_fueleu">FuelEU 풀링</a>
                         <a href="#" data-target="shipping_netzero">CII·Net Zero</a>
                         <span class="dd-head">벙커(선박유)</span>
                         <a href="#" data-target="shipping_bunker">항차 연료비·우회</a>
-                        <a href="#" data-target="shipping_bunker_trade">트레이드 흐름</a>
                         <a href="#" data-target="shipping_bunker_market">벙커 시장 데이터</a>
+                        <span class="dd-head">트레이딩 (데모)</span>
+                        <a href="#" data-target="shipping_carbon">EU ETS 탄소금융</a>
+                        <a href="#" data-target="shipping_bunker_trade">벙커 트레이드</a>
                     </div>
                 </div>
                 <div class="menu-item" data-nav-default="politics">
@@ -519,9 +521,9 @@
     <script src="shipping-carbon.js?v=1"></script>
     <script src="shipping-fueleu.js?v=3"></script>
     <script src="shipping-regcost.js?v=2"></script>
-    <script src="shipping-bunker.js?v=2"></script>
+    <script src="shipping-bunker.js?v=3"></script>
     <script src="shipping-arctic.js?v=2"></script>
-    <script src="shipping.js?v=56"></script>
+    <script src="shipping.js?v=57"></script>
     <!-- Signup/login. Loaded before every feature module so Auth.currentUser()
          and window.auth-container are ready by the time app.js's other
          renderers run. -->
