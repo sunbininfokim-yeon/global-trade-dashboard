@@ -314,8 +314,11 @@ test('global container flow page reads the engine output and does not invent tra
   // Observed transits are shown next to the model, never folded into it.
   assert.match(page, /observed_check/);
   assert.doesNotMatch(page, /transship\w*_share|환적 비중 \$\{/);
-  // A lane off one edge of the world map is drawn again one world-width over.
-  assert.match(page, /\[0, -360, 360\]/);
+  // Every shape is drawn one world-width either side, so a lane off one edge
+  // (or a drag) wraps round; the default view is all routes, not one country.
+  assert.match(source, /const GF_COPIES = \[-360, 0, 360\]/);
+  assert.match(page, /let origin = ALL;/);
+  assert.match(page, /bindPan/);
   // Ocean trade lanes come from the engine, each direction separately.
   assert.match(page, /mix\.trade_lanes\?\.flows/);
   assert.match(page, /반대 방향/);
