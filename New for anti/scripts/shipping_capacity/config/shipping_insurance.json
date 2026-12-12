@@ -1,0 +1,18 @@
+{
+  "_comment": "해운보험 데이터 수집 설정. JWC Listed Areas 공개 회람에서 해역 키워드를 찾아 초크포인트와 잇는다. 키워드 매칭은 근거 발췌와 함께 남기며 사람이 확인한다. 요율(AWRP %)은 공개 공식 데이터가 없어 여기서 수집하지 않는다.",
+  "jwc": {
+    "page_url": "https://lmalloyds.com/specialist-areas/underwriting/listed-areas/",
+    "source_name": "LMA/IUA Joint War Committee Listed Areas"
+  },
+  "areas": [
+    {"id": "gulf_hormuz", "name_ko": "페르시아만·오만만 (호르무즈)", "corridors": ["hormuz"], "keywords": ["Persian or Arabian Gulf", "Persian Gulf", "Arabian Gulf", "Gulf of Oman", "Iran"]},
+    {"id": "red_sea", "name_ko": "홍해·아덴만 (바브엘만데브)", "corridors": ["bab_el_mandeb", "suez"], "keywords": ["Red Sea", "Gulf of Aden", "Yemen", "Eritrea"]},
+    {"id": "egypt", "name_ko": "이집트 (수에즈)", "corridors": ["suez"], "keywords": ["Egypt"]},
+    {"id": "black_sea", "name_ko": "흑해·아조프해", "corridors": [], "keywords": ["Black Sea", "Sea of Azov", "Ukraine", "Russia"]},
+    {"id": "east_med", "name_ko": "동지중해 (이스라엘·레바논)", "corridors": [], "keywords": ["Israel", "Lebanon"]},
+    {"id": "somalia_indian_ocean", "name_ko": "소말리아·인도양", "corridors": [], "keywords": ["Somalia", "Indian Ocean"]},
+    {"id": "gulf_of_guinea", "name_ko": "기니만", "corridors": [], "keywords": ["Gulf of Guinea", "Nigeria", "Benin", "Togo"]},
+    {"id": "taiwan", "name_ko": "대만", "corridors": ["taiwan_strait"], "keywords": ["Taiwan"]},
+    {"id": "venezuela", "name_ko": "베네수엘라", "corridors": [], "keywords": ["Venezuela"]}
+  ]
+}
