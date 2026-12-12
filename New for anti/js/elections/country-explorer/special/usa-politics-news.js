@@ -36,6 +36,14 @@ const CHINA_INSTITUTIONS = {
     ccp: '중국공산당', state_council: '국무원', npc: '전국인민대표대회', cmc: '중앙군사위원회·군부',
 };
 const COUNTRY_FEEDS = {
+    JPN: {
+        schema: 'jpn_politics_news_v1',
+        institutions: { government: '총리관저·내각', parliament: '일본 국회', party_leadership: '주요 정당' },
+        streams: { policy: STREAMS.policy, reports: STREAMS.reports, news: STREAMS.news },
+        groups: { agencies: '정부·공공기관', congress: '국회' },
+        sections: { executive: 'government', legislature: 'parliament', factions: 'party_leadership' },
+        personScopes: { government: ['cabinet', 'advisers', 'boj'], parliament: ['shugiin', 'sangiin'], party_leadership: ['parties'] },
+    },
     CHN: {
         schema: 'chn_politics_news_v1', institutions: CHINA_INSTITUTIONS,
         streams: { policy: STREAMS.policy, reports: STREAMS.reports, news: STREAMS.news },
@@ -263,7 +271,8 @@ export const usaPoliticsItemHtml = (row, { person_labels, topic_labels, report_c
         ? (pressUrl ? `<a href="${pressUrl}" title="${escapeHtml(row.press_basis || '매체 분류 근거')}"
               target="_blank" rel="noopener noreferrer">${escapeHtml(pressLabel)} ↗</a>` : escapeHtml(pressLabel))
         : '';
-    const meta = [escapeHtml(row.publisher), pressBadge, escapeHtml(KINDS[row.kind] || ''),
+    const foreign = { USA: '미국', CHN: '중국', RUS: '러시아' }[row.press_country];
+    const meta = [escapeHtml(row.publisher), foreign ? `해외 보완 · ${foreign}` : '', pressBadge, escapeHtml(KINDS[row.kind] || ''),
         escapeHtml(row.document_date || dateLabel(row.published_at))].filter(Boolean);
     const countries = (row.countries || []).map((key) => escapeHtml(report_country_labels[key] || key));
     return `<article class="elections-event">
@@ -315,8 +324,10 @@ const render = (root, data, initial) => {
         </div>
         ${data.country === 'USA' ? fedButtons : ''}
         <p class="elections-panel-note">${escapeHtml(status)}</p>
-        <p class="elections-panel-note" data-press-note hidden>${data.country === 'CHN'
-            ? '대만 매체의 친국민당·친민진당 표시는 공개 연구에 근거한 매체의 편집 성향입니다.'
+        <p class="elections-panel-note" data-press-note hidden>${data.country === 'JPN'
+            ? '일본 언론을 우선 수집합니다. 국내 기사로 채워지지 않은 경우 미국·중국·러시아 매체를 보완합니다.'
+            : data.country === 'CHN'
+                ? '대만 매체의 친국민당·친민진당 표시는 공개 연구에 근거한 매체의 편집 성향입니다.'
             : '매체 표기는 공개 평가의 대상과 범위를 따릅니다. 기사별 정치 입장은 별도로 판단합니다.'}</p>
         <div class="usa-politics-news-filters">
             <label>검색<input name="query" type="search" placeholder="${settings.fed === false ? '인물, 제목, 기관' : '인물, 제목, 연준'}"></label>
@@ -541,7 +552,15 @@ export const relatedUsaPoliticsHtml = (institution, country = 'USA') => `<sectio
         ${usaPoliticsNewsButton('언론 기사 보기', { stream: 'news', institution })}
         ${COUNTRY_FEEDS[country].streams.social ? usaPoliticsNewsButton('소셜 게시물 보기', { stream: 'social', institution }) : ''}
     </div>
-    ${country === 'CHN' && institution === 'ccp' ? `<div class="usa-politics-agency-links">
+    ${country === 'JPN' && institution === 'government' ? `<div class="usa-politics-agency-links">
+        ${usaPoliticsNewsButton('일본은행 정책·발언', { stream: 'policy', institution: 'boj' })}
+        ${usaPoliticsNewsButton('일본은행 관련 기사', { institution: 'boj' })}
+        ${usaPoliticsNewsButton('국가안전보장국 관련 기사', { institution: 'nss' })}
+        ${usaPoliticsNewsButton('국가정보국 관련 기사', { institution: 'intelligence' })}
+    </div>` : country === 'JPN' && institution === 'parliament' ? `<div class="usa-politics-agency-links">
+        ${usaPoliticsNewsButton('중의원 회의록', { stream: 'policy', institution: 'shugiin' })}
+        ${usaPoliticsNewsButton('참의원 회의록', { stream: 'policy', institution: 'sangiin' })}
+    </div>` : country === 'CHN' && institution === 'ccp' ? `<div class="usa-politics-agency-links">
         ${usaPoliticsNewsButton('중앙판공청 관련 기사', { institution: 'ccp-general-office' })}
         ${usaPoliticsNewsButton('중앙조직부 관련 기사', { institution: 'ccp-organization' })}
         ${usaPoliticsNewsButton('부처 당조·당위 전체 기사', { institution: 'ccp-party-groups' })}
