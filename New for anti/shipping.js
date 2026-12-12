@@ -2282,11 +2282,23 @@
       const [cx, cy] = [gX(gWrap(point.coordinates?.[0] ?? 0)), gY(point.coordinates?.[1] ?? 0)];
       const closure = asArray(mix.closures).find(c => c.id === point.id);
       const splitNote = Object.entries(mix.node_splits || {}).filter(([, v]) => v.basis === 'config_default').map(([iso3]) => country(iso3));
+      // Shortest-route model vs PortWatch's observed container transits (last 365 days),
+      // read against the ratio on undisturbed corridors.
+      const observed = asArray(mix.observed_check?.corridors).find(r => r.id === point.id);
+      const observedNote = !observed ? '' : (() => {
+        const v = observed.vs_baseline;
+        const head = '<strong>실제 통항과 대조:</strong> ';
+        const tail = ` <small style="color:#64748b">PortWatch 최근 1년 컨테이너 통항(추정 톤) ÷ 모델, 최단 항로대로 다니는 말라카·파나마·지브롤터의 평소 비율(${formatNumber(mix.observed_check.baseline_ratio, 2)})로 나눈 값.</small>`;
+        if (v < 0.67) return `<div class="shipping-callout">${head}지금 이 해협을 실제로 지나는 컨테이너 화물은 최단 항로 기준 모델의 <strong>약 ${formatPct(v * 100, 0)}</strong> 수준입니다. 나머지는 다른 길로 돌아가고 있는 것으로 보입니다. 아래 금액·품목은 '최단 항로라면 지날 화물'로 읽으세요.${tail}</div>`;
+        if (v > 1.5) return `<div class="shipping-callout">${head}실제 통항이 최단 항로 기준 모델의 <strong>약 ${formatNumber(v, 1)}배</strong>입니다. 다른 해협을 피해 돌아온 화물이 몰려 있습니다. 아래 금액은 평소 이 길을 쓰는 화물만입니다.${tail}</div>`;
+        return `<p class="shipping-note">${head}실제 통항이 모델과 평소 수준으로 맞습니다(평소 대비 ${formatNumber(v, 2)}).${tail}</p>`;
+      })();
       pane.innerHTML = `
         <div class="shipping-kpi-grid">
           ${kpi('지나는 컨테이너 화물 (연)', formatUsdShort(corridor.container_core_usd), `30개 경제권 해상 교역의 ${formatPct((corridor.share_of_intra_asia || 0) * 100, 0)}`)}
           ${kpi('적재 컨테이너 (연, 추정)', finite(corridor.container_core_teu_est) ? formatTeuShort(corridor.container_core_teu_est) : '—', `국가 쌍 구간 ${formatNumber(corridor.pairs)}개`)}
         </div>
+        ${observedNote}
         <div style="margin:10px 0">${asArray(corridor.top_chapters).map(c => `<span class="shipping-chip"><i class="mix-dot" style="background:${mixColor(c.hs2)}"></i>${escapeHtml(c.name_ko)} ${formatPct(c.share * 100, 0)}</span>`).join(' ')}</div>
         <div class="cascade-map-wrap"><svg viewBox="0 0 ${GMAP.W} ${GMAP.H}" class="cascade-map-svg" role="img" aria-label="${escapeHtml(point.name_ko)}을 지나는 컨테이너 화물 흐름">
           <rect width="${GMAP.W}" height="${GMAP.H}" fill="#0b1220" />
