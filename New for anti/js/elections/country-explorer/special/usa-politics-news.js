@@ -11,6 +11,8 @@ const GROUPS = {
 const STREAMS = { policy: '공식 발표·발언', reports: '주요 보고서', news: '언론 기사', social: '소셜 게시물' };
 const PRESS_PERSPECTIVES = {
     left: '진보 성향', center_left: '중도진보 성향', center: '중도 성향', center_right: '중도보수 성향', right: '보수 성향',
+    taiwan_pan_blue: '친국민당 성향 · 범람', taiwan_pan_green: '친민진당 성향 · 범록',
+    party_media: '중국 당 기관지', state_media: '중국 국영 매체', hong_kong_media: '홍콩 매체',
     public: '공영방송', business: '경제 전문지', wire: '통신사', unrated: '성향 근거 미등록',
 };
 const INSTITUTIONS = {
@@ -30,6 +32,9 @@ const FRANCE_GROUPS = {
     elysee: ['presidency', 'elysee_staff'], matignon: ['premiership', 'matignon_staff'],
     government: ['premiership', 'ministers'], parliament: ['assembly', 'senate'], party_leadership: ['parties'],
 };
+const CHINA_INSTITUTIONS = {
+    ccp: '중국공산당', state_council: '국무원', npc: '전국인민대표대회', cmc: '중앙군사위원회·군부',
+};
 const COUNTRY_FEEDS = {
     JPN: {
         schema: 'jpn_politics_news_v1',
@@ -38,6 +43,14 @@ const COUNTRY_FEEDS = {
         groups: { agencies: '정부·공공기관', congress: '국회' },
         sections: { executive: 'government', legislature: 'parliament', factions: 'party_leadership' },
         personScopes: { government: ['cabinet', 'advisers', 'boj'], parliament: ['shugiin', 'sangiin'], party_leadership: ['parties'] },
+    },
+    CHN: {
+        schema: 'chn_politics_news_v1', institutions: CHINA_INSTITUTIONS,
+        streams: { policy: STREAMS.policy, reports: STREAMS.reports, news: STREAMS.news },
+        groups: { agencies: '공식 기관', congress: '전국인민대표대회' },
+        sections: { party: 'ccp', state_council: 'state_council', military: 'cmc' },
+        personScopes: { ccp: ['party', 'party_secretaries'], state_council: ['council', 'ministers', 'party_secretaries', 'bank', 'npc'], cmc: ['military'] },
+        fed: false,
     },
     USA: {
         schema: 'usa_politics_news_v1', institutions: INSTITUTIONS, streams: STREAMS, groups: GROUPS,
@@ -208,7 +221,9 @@ const personOptions = ({ person_labels, person_groups, people_directory, office_
 const safeUrl = (url) => {
     try {
         const parsed = new URL(url);
-        return parsed.protocol === 'https:' ? escapeHtml(parsed.href) : '';
+        const npcHttp = parsed.protocol === 'http:' && parsed.hostname === 'www.npc.gov.cn'
+            && !parsed.port && !parsed.username && !parsed.password;
+        return parsed.protocol === 'https:' || npcHttp ? escapeHtml(parsed.href) : '';
     } catch {
         return '';
     }
@@ -311,18 +326,21 @@ const render = (root, data, initial) => {
         <p class="elections-panel-note">${escapeHtml(status)}</p>
         <p class="elections-panel-note" data-press-note hidden>${data.country === 'JPN'
             ? '일본 언론을 우선 수집합니다. 국내 기사로 채워지지 않은 경우 미국·중국·러시아 매체를 보완합니다.'
+            : data.country === 'CHN'
+                ? '대만 매체의 친국민당·친민진당 표시는 공개 연구에 근거한 매체의 편집 성향입니다.'
             : '매체 표기는 공개 평가의 대상과 범위를 따릅니다. 기사별 정치 입장은 별도로 판단합니다.'}</p>
         <div class="usa-politics-news-filters">
-            <label>검색<input name="query" type="search" placeholder="인물, 제목, 연준"></label>
+            <label>검색<input name="query" type="search" placeholder="${settings.fed === false ? '인물, 제목, 기관' : '인물, 제목, 연준'}"></label>
             <label>기관<select name="institution"></select></label>
             <label data-stream-filter="policy">출처<select name="group">${optionList(settings.groups, '전체 출처')}</select></label>
             <label data-people-filter>인물<select name="person">${personOptions(data)}</select></label>
             <label>주제<select name="topic">${optionList(data.topic_labels, '전체 주제')}</select></label>
-            <label data-stream-filter="news">매체 성향·유형<select name="perspective">${optionList(PRESS_PERSPECTIVES, '전체 매체')}</select></label>
+            <label data-stream-filter="news">매체 성향·유형<select name="perspective">${optionList(Object.fromEntries(Object.entries(PRESS_PERSPECTIVES).filter(([key]) =>
+                data.items.some((row) => streamOf(row) === 'news' && (row.press_perspective || 'unrated') === key))), '전체 매체')}</select></label>
             <label data-stream-filter="news">보도 유형<select name="genre">${optionList(GENRES, '전체 유형')}</select></label>
             ${data.report_country_labels ? `<label data-stream-filter="reports">대상 국가<select name="country">${optionList(data.report_country_labels, '전체 대상 국가')}</select></label>` : ''}
         </div>
-        ${data.country === 'USA' ? '' : `<div class="usa-politics-fed-aside"><span>참고 · 미국</span>${fedButtons}</div>`}
+        ${data.country === 'USA' || settings.fed === false ? '' : `<div class="usa-politics-fed-aside"><span>참고 · 미국</span>${fedButtons}</div>`}
         <div data-news-institution-info></div>
         <div data-news-social-accounts></div>
         <div data-news-sources></div>
@@ -488,7 +506,7 @@ const renderRelatedPeople = (root, data, institution) => {
     const target = root.querySelector('[data-usa-politics-directory]');
     if (!target || !related.length) return;
     const rosterNames = { government: '정부 내각', security_adviser: '국가안보보좌관', shadow: '그림자 내각', us_cabinet: '내각',
-        ...FRANCE_INSTITUTIONS, us_executive: '대통령실', us_white_house_staff: '백악관 수석 보좌진·특사', us_house: '하원 지도부', us_senate: '상원 지도부' };
+        ...FRANCE_INSTITUTIONS, ...CHINA_INSTITUTIONS, us_executive: '대통령실', us_white_house_staff: '백악관 수석 보좌진·특사', us_house: '하원 지도부', us_senate: '상원 지도부' };
     const rosterStatus = { stale: '이전 명부', unavailable: '명부 미확인', ended: '회기 종료·신임 명부 미확인',
         reference: '검증 명부' };
     const missingRosters = Object.entries(data.office_rosters || {})
@@ -542,6 +560,15 @@ export const relatedUsaPoliticsHtml = (institution, country = 'USA') => `<sectio
     </div>` : country === 'JPN' && institution === 'parliament' ? `<div class="usa-politics-agency-links">
         ${usaPoliticsNewsButton('중의원 회의록', { stream: 'policy', institution: 'shugiin' })}
         ${usaPoliticsNewsButton('참의원 회의록', { stream: 'policy', institution: 'sangiin' })}
+    </div>` : country === 'CHN' && institution === 'ccp' ? `<div class="usa-politics-agency-links">
+        ${usaPoliticsNewsButton('중앙판공청 관련 기사', { institution: 'ccp-general-office' })}
+        ${usaPoliticsNewsButton('중앙조직부 관련 기사', { institution: 'ccp-organization' })}
+        ${usaPoliticsNewsButton('부처 당조·당위 전체 기사', { institution: 'ccp-party-groups' })}
+        ${usaPoliticsNewsButton('중앙기율검사위원회 공식 공고', { stream: 'policy', institution: 'ccp-discipline' })}
+    </div>` : country === 'CHN' && institution === 'state_council' ? `<div class="usa-politics-agency-links">
+        ${usaPoliticsNewsButton('전인대 공식 발표·임면', { stream: 'policy', institution: 'npc' })}
+        ${usaPoliticsNewsButton('인민은행 공식 발표', { stream: 'policy', institution: 'pbc' })}
+        ${usaPoliticsNewsButton('인민은행 관련 기사', { stream: 'news', institution: 'pbc' })}
     </div>` : institution === 'white_house' ? `<div class="usa-politics-agency-links">
         ${usaPoliticsNewsButton('재무부 공식 발표', { stream: 'policy', institution: 'treasury' })}
         ${usaPoliticsNewsButton('국무부 공식 발표', { stream: 'policy', institution: 'state_department' })}
