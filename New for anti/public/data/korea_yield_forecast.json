@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T06:49:10.023634+00:00",
+  "generated_at": "2026-12-12T09:58:37.634226+00:00",
   "season": 2027,
   "country": "South Korea",
   "source_note": "Yields: Statistics Korea (KOSIS DT_1ET0221, milled rice 92.9%), production over area across each region's provinces. Weather: NASA POWER daily, area-weighted across each region's growing points, ET0 by FAO-56 Penman-Monteith. ENSO: NOAA CPC ONI.",
@@ -55,7 +55,7 @@
         "guide": "No guide file: RDA crop-weather findings for Korean paddy rice (cool injury at booting, ripening sunshine, typhoons at heading); features fixed before training.",
         "caveat": "Nearly 40% of Korea's rice; the south-west coast takes most typhoons.",
         "non_weather_drivers": "Korean rice yields rose with Tongil-type and then japonica breeding into the 1990s and have been flat since; the government's push for quality over quantity (fewer high-yield varieties, less nitrogen) holds them there. The trend is taken out before reading weather.",
-        "weather_through": "2026-12-04",
+        "weather_through": "2026-12-07",
         "critical_window_observed": 0.0,
         "season_complete": false
       }
@@ -96,8 +96,8 @@
       },
       "skill": {
         "method": "forward chaining, trend refit inside each fold, scored on the most recent folds",
-        "skill_vs_trend_only": 0.239,
-        "weather_skill": 0.239,
+        "skill_vs_trend_only": 0.234,
+        "weather_skill": 0.234,
         "weather_driven": true,
         "non_weather_features": [],
         "beats_trend": false,
@@ -110,7 +110,7 @@
         "guide": "No guide file: RDA crop-weather findings for Korean paddy rice (cool injury at booting, ripening sunshine, typhoons at heading); features fixed before training.",
         "caveat": "",
         "non_weather_drivers": "Korean rice yields rose with Tongil-type and then japonica breeding into the 1990s and have been flat since; the government's push for quality over quantity (fewer high-yield varieties, less nitrogen) holds them there. The trend is taken out before reading weather.",
-        "weather_through": "2026-12-04",
+        "weather_through": "2026-12-07",
         "critical_window_observed": 0.0,
         "season_complete": false
       }
@@ -151,8 +151,8 @@
       },
       "skill": {
         "method": "forward chaining, trend refit inside each fold, scored on the most recent folds",
-        "skill_vs_trend_only": 0.185,
-        "weather_skill": 0.185,
+        "skill_vs_trend_only": 0.175,
+        "weather_skill": 0.175,
         "weather_driven": true,
         "non_weather_features": [],
         "beats_trend": true,
@@ -165,7 +165,7 @@
         "guide": "No guide file: RDA crop-weather findings for Korean paddy rice (cool injury at booting, ripening sunshine, typhoons at heading); features fixed before training.",
         "caveat": "Cheorwon and the inland north get the earliest cool spells.",
         "non_weather_drivers": "Korean rice yields rose with Tongil-type and then japonica breeding into the 1990s and have been flat since; the government's push for quality over quantity (fewer high-yield varieties, less nitrogen) holds them there. The trend is taken out before reading weather.",
-        "weather_through": "2026-12-04",
+        "weather_through": "2026-12-07",
         "critical_window_observed": 0.0,
         "season_complete": false
       }
@@ -186,7 +186,7 @@
       ],
       "trend": 5348.8,
       "weather_effect_pct": 0.0,
-      "model_weather_effect_pct": 0.37,
+      "model_weather_effect_pct": 0.36,
       "point_basis": "trend",
       "features_filled": [
         "rs_aug_sep",
@@ -206,8 +206,8 @@
       },
       "skill": {
         "method": "forward chaining, trend refit inside each fold, scored on the most recent folds",
-        "skill_vs_trend_only": -0.096,
-        "weather_skill": -0.096,
+        "skill_vs_trend_only": -0.098,
+        "weather_skill": -0.098,
         "weather_driven": false,
         "non_weather_features": [],
         "beats_trend": false,
@@ -220,7 +220,7 @@
         "guide": "No guide file: RDA crop-weather findings for Korean paddy rice (cool injury at booting, ripening sunshine, typhoons at heading); features fixed before training.",
         "caveat": "",
         "non_weather_drivers": "Korean rice yields rose with Tongil-type and then japonica breeding into the 1990s and have been flat since; the government's push for quality over quantity (fewer high-yield varieties, less nitrogen) holds them there. The trend is taken out before reading weather.",
-        "weather_through": "2026-12-04",
+        "weather_through": "2026-12-07",
         "critical_window_observed": 0.0,
         "season_complete": false
       }
@@ -1421,8 +1421,8 @@
           {
             "feature": "rs_aug_sep",
             "label_ko": "8~9월 일사량 (등숙기)",
-            "corr": 0.38,
-            "pct_per_sd": 1.8,
+            "corr": 0.37,
+            "pct_per_sd": 1.7,
             "n": 43
           },
           {
@@ -1542,7 +1542,7 @@
                 "unit": "MJ/m²",
                 "normal": 15.8,
                 "z": -2.1,
-                "push_pct": -3.8
+                "push_pct": -3.5
               },
               {
                 "feature": "rain_days_aug_sep",
@@ -1575,7 +1575,7 @@
                 "unit": "MJ/m²",
                 "normal": 15.8,
                 "z": -1.0,
-                "push_pct": -1.8
+                "push_pct": -1.7
               }
             ]
           },
@@ -1590,7 +1590,7 @@
                 "unit": "MJ/m²",
                 "normal": 15.8,
                 "z": 1.6,
-                "push_pct": 2.9
+                "push_pct": 2.7
               },
               {
                 "feature": "rain_days_aug_sep",
@@ -1609,7 +1609,7 @@
           "yield_kg_10a": 544.9,
           "trend_kg_10a": 555.8,
           "gap_pct": -2.0,
-          "weather_effect_pct": -1.8,
+          "weather_effect_pct": -1.3,
           "standouts": [
             {
               "feature": "rain_days_aug_sep",
@@ -1621,6 +1621,15 @@
               "push_pct": 1.5
             },
             {
+              "feature": "rs_aug_sep",
+              "label_ko": "8~9월 일사량 (등숙기)",
+              "value": 17.0,
+              "unit": "MJ/m²",
+              "normal": 15.8,
+              "z": 0.9,
+              "push_pct": 1.5
+            },
+            {
               "feature": "tmean_jun",
               "label_ko": "6월 평균기온 (모내기 뒤)",
               "value": 21.6,
@@ -1628,21 +1637,12 @@
               "normal": 20.8,
               "z": 1.2,
               "push_pct": 0.8
-            },
-            {
-              "feature": "rs_aug_sep",
-              "label_ko": "8~9월 일사량 (등숙기)",
-              "value": 16.2,
-              "unit": "MJ/m²",
-              "normal": 15.8,
-              "z": 0.3,
-              "push_pct": 0.6
             }
           ]
         },
         "model": {
           "beats_trend": false,
-          "skill_vs_trend": 0.23881253959166082,
+          "skill_vs_trend": 0.23435088246937819,
           "features": [
             "rs_aug_sep",
             "cool_days_jul_aug",
@@ -2041,7 +2041,7 @@
                 "value": 16.2,
                 "unit": "MJ/m²",
                 "normal": 15.4,
-                "z": 0.6,
+                "z": 0.5,
                 "push_pct": 1.1
               },
               {
@@ -2123,7 +2123,7 @@
                 "unit": "MJ/m²",
                 "normal": 15.4,
                 "z": -0.2,
-                "push_pct": -0.4
+                "push_pct": -0.5
               }
             ]
           },
@@ -2157,7 +2157,7 @@
           "yield_kg_10a": 512.4,
           "trend_kg_10a": 515.4,
           "gap_pct": -0.6,
-          "weather_effect_pct": 0.7,
+          "weather_effect_pct": 1.1,
           "standouts": [
             {
               "feature": "rain_days_aug_sep",
@@ -2169,6 +2169,15 @@
               "push_pct": 2.5
             },
             {
+              "feature": "rs_aug_sep",
+              "label_ko": "8~9월 일사량 (등숙기)",
+              "value": 16.7,
+              "unit": "MJ/m²",
+              "normal": 15.4,
+              "z": 0.9,
+              "push_pct": 1.9
+            },
+            {
               "feature": "tmean_aug",
               "label_ko": "8월 평균기온 (출수기)",
               "value": 25.6,
@@ -2176,21 +2185,12 @@
               "normal": 24.3,
               "z": 1.2,
               "push_pct": -0.9
-            },
-            {
-              "feature": "rs_aug_sep",
-              "label_ko": "8~9월 일사량 (등숙기)",
-              "value": 15.8,
-              "unit": "MJ/m²",
-              "normal": 15.4,
-              "z": 0.3,
-              "push_pct": 0.5
             }
           ]
         },
         "model": {
           "beats_trend": true,
-          "skill_vs_trend": 0.18536052276353587,
+          "skill_vs_trend": 0.17539016409135455,
           "features": [
             "rs_aug_sep",
             "cool_days_jul_aug",
@@ -2705,7 +2705,7 @@
           "yield_kg_10a": 530.1,
           "trend_kg_10a": 533.4,
           "gap_pct": -0.6,
-          "weather_effect_pct": 1.4,
+          "weather_effect_pct": 1.5,
           "standouts": [
             {
               "feature": "heat_days_33_aug",
@@ -2738,7 +2738,7 @@
         },
         "model": {
           "beats_trend": false,
-          "skill_vs_trend": -0.09550314004876492,
+          "skill_vs_trend": -0.09832021236056399,
           "features": [
             "rs_aug_sep",
             "cool_days_jul_aug",
@@ -3059,11 +3059,11 @@
               {
                 "feature": "rs_aug_sep",
                 "label_ko": "8~9월 일사량 (등숙기)",
-                "value": 17.3,
+                "value": 18.2,
                 "unit": "MJ/m²",
                 "normal": 16.1,
-                "z": 0.9,
-                "push_pct": 2.4
+                "z": 1.5,
+                "push_pct": 3.7
               },
               {
                 "feature": "oni_season",
@@ -3087,8 +3087,8 @@
             {
               "feature": "rs_aug_sep",
               "label_ko": "8~9월 일사량 (등숙기)",
-              "corr": 0.51,
-              "pct_per_sd": 2.7,
+              "corr": 0.49,
+              "pct_per_sd": 2.5,
               "n": 31
             },
             {
@@ -3118,7 +3118,7 @@
                   "unit": "MJ/m²",
                   "normal": 16.1,
                   "z": -1.4,
-                  "push_pct": -3.7
+                  "push_pct": -3.4
                 },
                 {
                   "feature": "rain_days_aug_sep",
@@ -3175,7 +3175,7 @@
                   "unit": "MJ/m²",
                   "normal": 16.1,
                   "z": -0.9,
-                  "push_pct": -2.3
+                  "push_pct": -2.1
                 }
               ]
             }
@@ -3488,6 +3488,15 @@
             "gap_pct": 0.3,
             "standouts": [
               {
+                "feature": "rs_aug_sep",
+                "label_ko": "8~9월 일사량 (등숙기)",
+                "value": 17.4,
+                "unit": "MJ/m²",
+                "normal": 16.0,
+                "z": 0.9,
+                "push_pct": 2.5
+              },
+              {
                 "feature": "oni_season",
                 "label_ko": "엘니뇨 지수 (5~9월 ONI)",
                 "value": 1.6,
@@ -3495,15 +3504,6 @@
                 "normal": 0.0,
                 "z": 2.5,
                 "push_pct": 2.5
-              },
-              {
-                "feature": "wind_max_aug_sep",
-                "label_ko": "8~9월 최대 풍속 (태풍)",
-                "value": 4.4,
-                "unit": "m/s",
-                "normal": 6.2,
-                "z": -0.9,
-                "push_pct": 1.5
               }
             ]
           },
@@ -3512,7 +3512,7 @@
               "feature": "rs_aug_sep",
               "label_ko": "8~9월 일사량 (등숙기)",
               "corr": 0.53,
-              "pct_per_sd": 2.7,
+              "pct_per_sd": 2.6,
               "n": 31
             },
             {
@@ -3549,7 +3549,7 @@
                   "unit": "MJ/m²",
                   "normal": 16.0,
                   "z": -1.8,
-                  "push_pct": -4.9
+                  "push_pct": -4.7
                 },
                 {
                   "feature": "rain_days_aug_sep",
@@ -3597,7 +3597,7 @@
                   "unit": "MJ/m²",
                   "normal": 16.0,
                   "z": -1.9,
-                  "push_pct": -5.1
+                  "push_pct": -4.9
                 },
                 {
                   "feature": "rain_days_aug_sep",
@@ -3666,17 +3666,17 @@
               "n": 31
             },
             {
-              "feature": "rs_aug_sep",
-              "label_ko": "8~9월 일사량 (등숙기)",
-              "corr": 0.35,
-              "pct_per_sd": 1.9,
-              "n": 31
-            },
-            {
               "feature": "wind_max_aug_sep",
               "label_ko": "8~9월 최대 풍속 (태풍)",
               "corr": -0.34,
               "pct_per_sd": -1.8,
+              "n": 31
+            },
+            {
+              "feature": "rs_aug_sep",
+              "label_ko": "8~9월 일사량 (등숙기)",
+              "corr": 0.33,
+              "pct_per_sd": 1.8,
               "n": 31
             }
           ],
@@ -3926,13 +3926,13 @@
                 "push_pct": 1.6
               },
               {
-                "feature": "oni_season",
-                "label_ko": "엘니뇨 지수 (5~9월 ONI)",
-                "value": 1.6,
-                "unit": "",
-                "normal": 0.0,
-                "z": 2.5,
-                "push_pct": 1.5
+                "feature": "rs_aug_sep",
+                "label_ko": "8~9월 일사량 (등숙기)",
+                "value": 17.4,
+                "unit": "MJ/m²",
+                "normal": 16.0,
+                "z": 0.9,
+                "push_pct": 1.6
               }
             ]
           },
@@ -3947,8 +3947,8 @@
             {
               "feature": "rs_aug_sep",
               "label_ko": "8~9월 일사량 (등숙기)",
-              "corr": 0.43,
-              "pct_per_sd": 1.8,
+              "corr": 0.41,
+              "pct_per_sd": 1.7,
               "n": 31
             },
             {
@@ -3978,7 +3978,7 @@
                   "unit": "MJ/m²",
                   "normal": 16.0,
                   "z": -1.8,
-                  "push_pct": -3.2
+                  "push_pct": -3.1
                 },
                 {
                   "feature": "rain_days_aug_sep",
@@ -4035,7 +4035,7 @@
                   "unit": "MJ/m²",
                   "normal": 16.0,
                   "z": -1.9,
-                  "push_pct": -3.4
+                  "push_pct": -3.2
                 }
               ]
             }
@@ -4214,13 +4214,13 @@
                 "push_pct": 3.8
               },
               {
-                "feature": "heat_days_33_aug",
-                "label_ko": "8월 폭염일 (33℃ 이상)",
-                "value": 3.0,
-                "unit": "일",
-                "normal": 0.5,
-                "z": 1.8,
-                "push_pct": 2.0
+                "feature": "rs_aug_sep",
+                "label_ko": "8~9월 일사량 (등숙기)",
+                "value": 17.1,
+                "unit": "MJ/m²",
+                "normal": 15.8,
+                "z": 0.9,
+                "push_pct": 2.8
               }
             ]
           },
@@ -4229,7 +4229,7 @@
               "feature": "rs_aug_sep",
               "label_ko": "8~9월 일사량 (등숙기)",
               "corr": 0.61,
-              "pct_per_sd": 3.1,
+              "pct_per_sd": 3.2,
               "n": 31
             },
             {
@@ -4275,7 +4275,7 @@
                   "unit": "MJ/m²",
                   "normal": 15.8,
                   "z": -1.0,
-                  "push_pct": -3.2
+                  "push_pct": -3.4
                 }
               ]
             },
@@ -4314,7 +4314,7 @@
                   "unit": "MJ/m²",
                   "normal": 15.8,
                   "z": -0.9,
-                  "push_pct": -2.7
+                  "push_pct": -2.8
                 },
                 {
                   "feature": "wind_max_aug_sep",
@@ -4514,8 +4514,8 @@
             {
               "feature": "rs_aug_sep",
               "label_ko": "8~9월 일사량 (등숙기)",
-              "corr": 0.59,
-              "pct_per_sd": 4.0,
+              "corr": 0.6,
+              "pct_per_sd": 4.1,
               "n": 31
             },
             {
@@ -4552,7 +4552,7 @@
                   "unit": "MJ/m²",
                   "normal": 14.8,
                   "z": -2.2,
-                  "push_pct": -8.8
+                  "push_pct": -9.0
                 },
                 {
                   "feature": "rain_days_aug_sep",
@@ -4600,7 +4600,7 @@
                   "unit": "MJ/m²",
                   "normal": 14.8,
                   "z": -2.3,
-                  "push_pct": -9.2
+                  "push_pct": -9.4
                 },
                 {
                   "feature": "rain_days_aug_sep",
@@ -4786,13 +4786,13 @@
                 "push_pct": 4.7
               },
               {
-                "feature": "heat_days_33_aug",
-                "label_ko": "8월 폭염일 (33℃ 이상)",
-                "value": 5.0,
-                "unit": "일",
-                "normal": 1.1,
-                "z": 1.7,
-                "push_pct": 3.0
+                "feature": "rs_aug_sep",
+                "label_ko": "8~9월 일사량 (등숙기)",
+                "value": 16.4,
+                "unit": "MJ/m²",
+                "normal": 15.0,
+                "z": 0.9,
+                "push_pct": 3.7
               }
             ]
           },
@@ -4801,7 +4801,7 @@
               "feature": "rs_aug_sep",
               "label_ko": "8~9월 일사량 (등숙기)",
               "corr": 0.63,
-              "pct_per_sd": 3.8,
+              "pct_per_sd": 3.9,
               "n": 31
             },
             {
@@ -4847,7 +4847,7 @@
                   "unit": "MJ/m²",
                   "normal": 15.0,
                   "z": -1.4,
-                  "push_pct": -5.4
+                  "push_pct": -5.6
                 }
               ]
             },
@@ -4862,7 +4862,7 @@
                   "unit": "MJ/m²",
                   "normal": 15.0,
                   "z": -1.6,
-                  "push_pct": -6.0
+                  "push_pct": -6.1
                 },
                 {
                   "feature": "rain_days_aug_sep",
@@ -4886,7 +4886,7 @@
                   "unit": "MJ/m²",
                   "normal": 15.0,
                   "z": -1.4,
-                  "push_pct": -5.4
+                  "push_pct": -5.5
                 },
                 {
                   "feature": "rain_days_aug_sep",
@@ -4922,6 +4922,15 @@
             "gap_pct": -1.7,
             "standouts": [
               {
+                "feature": "rs_aug_sep",
+                "label_ko": "8~9월 일사량 (등숙기)",
+                "value": 16.9,
+                "unit": "MJ/m²",
+                "normal": 15.3,
+                "z": 1.2,
+                "push_pct": 4.0
+              },
+              {
                 "feature": "oni_season",
                 "label_ko": "엘니뇨 지수 (5~9월 ONI)",
                 "value": 1.6,
@@ -4929,15 +4938,6 @@
                 "normal": 0.0,
                 "z": 2.5,
                 "push_pct": 3.6
-              },
-              {
-                "feature": "rain_days_aug_sep",
-                "label_ko": "8~9월 비 온 날 (5mm 이상)",
-                "value": 12.0,
-                "unit": "일",
-                "normal": 15.7,
-                "z": -0.7,
-                "push_pct": 2.4
               }
             ]
           },
@@ -4952,8 +4952,8 @@
             {
               "feature": "rs_aug_sep",
               "label_ko": "8~9월 일사량 (등숙기)",
-              "corr": 0.66,
-              "pct_per_sd": 3.5,
+              "corr": 0.64,
+              "pct_per_sd": 3.4,
               "n": 31
             },
             {
@@ -4983,7 +4983,7 @@
                   "unit": "MJ/m²",
                   "normal": 15.3,
                   "z": -1.6,
-                  "push_pct": -5.6
+                  "push_pct": -5.4
                 },
                 {
                   "feature": "rain_days_aug_sep",
@@ -5040,7 +5040,7 @@
                   "unit": "MJ/m²",
                   "normal": 15.3,
                   "z": -1.6,
-                  "push_pct": -5.7
+                  "push_pct": -5.5
                 }
               ]
             }
@@ -5360,29 +5360,29 @@
                 "push_pct": 3.3
               },
               {
-                "feature": "heat_days_33_aug",
-                "label_ko": "8월 폭염일 (33℃ 이상)",
-                "value": 8.0,
-                "unit": "일",
-                "normal": 2.0,
-                "z": 1.7,
-                "push_pct": 2.3
+                "feature": "rs_aug_sep",
+                "label_ko": "8~9월 일사량 (등숙기)",
+                "value": 16.9,
+                "unit": "MJ/m²",
+                "normal": 15.3,
+                "z": 1.2,
+                "push_pct": 2.9
               }
             ]
           },
           "drivers": [
             {
-              "feature": "rs_aug_sep",
-              "label_ko": "8~9월 일사량 (등숙기)",
-              "corr": 0.48,
-              "pct_per_sd": 2.6,
-              "n": 31
-            },
-            {
               "feature": "rain_days_aug_sep",
               "label_ko": "8~9월 비 온 날 (5mm 이상)",
               "corr": -0.48,
               "pct_per_sd": -2.6,
+              "n": 31
+            },
+            {
+              "feature": "rs_aug_sep",
+              "label_ko": "8~9월 일사량 (등숙기)",
+              "corr": 0.47,
+              "pct_per_sd": 2.5,
               "n": 31
             },
             {
@@ -5412,7 +5412,7 @@
                   "unit": "MJ/m²",
                   "normal": 15.3,
                   "z": -1.6,
-                  "push_pct": -4.2
+                  "push_pct": -4.0
                 },
                 {
                   "feature": "cool_days_jul_aug",
@@ -5460,7 +5460,7 @@
                   "unit": "MJ/m²",
                   "normal": 15.3,
                   "z": -1.8,
-                  "push_pct": -4.6
+                  "push_pct": -4.4
                 },
                 {
                   "feature": "rain_days_aug_sep",
