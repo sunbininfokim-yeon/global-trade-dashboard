@@ -34,6 +34,13 @@ test('energy and other policy aliases are conservative and preserve natural-lang
  assert.deepEqual(single('천연가스 수출을 제한하는 법').aliases,['천연가스 수출을 제한하는 법']);
  assert.equal(annotate({title:'Vegetable oil and political power'},parse('원유, 전력')).matched_condition_count,0);
 });
+test('steel aliases match official titles and combine with the tariff condition',()=>{
+ const {single,lexicalRank}=require('./policy-search-terms');
+ const proclamation={title:'Further Adjusting the Tariff Regimes for Imports of Aluminum, Steel, and Copper Into the United States'};
+ for(const query of ['철강','강철','steel'])assert.equal(lexicalRank(proclamation,single(query)),3);
+ assert.equal(annotate(proclamation,parse('철강, 관세')).matched_condition_count,2);
+ assert.equal(lexicalRank({title:'Import tariffs on iron ore'},single('철강')),0);
+});
 test('same window, distant mentions and cited context are different evidence strengths',()=>{
  const terms=parse('니켈, 수출통제, 배터리');
  const together=annotate({title:'Policy',evidence_parts:[{field:'body',text:'Export controls for nickel used in batteries.'}]},terms);

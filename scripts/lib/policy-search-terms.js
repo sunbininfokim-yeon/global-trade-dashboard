@@ -19,6 +19,7 @@ const GROUPS = [
   ['풍력', 'wind energy', 'wind power'], ['수소', 'hydrogen'], ['석탄', 'coal'],
   ['시추', 'drilling'], ['정유', 'oil refining', 'petroleum refining'],
   ['탄소포집', '탄소 포집', 'carbon capture'], ['온실가스', '온실 가스', 'greenhouse gas', 'greenhouse gases'],
+  ['철강', '강철', 'steel'],
   ['구리', 'copper'], ['알루미늄', 'aluminum', 'aluminium'],
   ['농업', 'agriculture', 'agricultural'], ['보건의료', '보건 의료', 'health care', 'healthcare'],
   ['해운', 'maritime shipping', 'ocean shipping'], ['보조금', 'subsidy', 'subsidies'],
