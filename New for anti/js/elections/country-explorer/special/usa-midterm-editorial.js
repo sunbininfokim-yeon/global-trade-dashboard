@@ -1,4 +1,5 @@
 import { escapeHtml, personLinkHtml } from '../../ui.js';
+import { usaPoliticsFocusSlot } from './usa-politics-news.js?v=19';
 
 const SOURCE_TYPE = { pre: '선거 전 평가', post: '선거 후 보도·분석', official: '공식 발표' };
 const OFFICES = { house: '연방하원', senate: '연방상원', governor: '주지사' };
@@ -45,6 +46,7 @@ function raceCard(entry, watch, states) {
         <p>${escapeHtml(entry.reason_ko)}</p>
         ${sourceList(entry.source_ids, watch.sources)}
         ${raceButton(entry)}
+        ${usaPoliticsFocusSlot(entry.race_id)}
     </li>`;
 }
 

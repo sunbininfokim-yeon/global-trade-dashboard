@@ -1,5 +1,6 @@
 import { escapeHtml, personLinkHtml } from '../../ui.js';
 import { seatLegend } from './hemicycle.js';
+import { usaPoliticsFocusSlot } from './usa-politics-news.js?v=19';
 
 const PARTIES = {
     DEM: { label: '민주당', color: '#2563eb' },
@@ -120,6 +121,7 @@ const partyCard = (id, states, leaders, groups, today) => {
         <details class="elections-disclosure"><summary>현직 주지사 ${current.length}명</summary>${stateList(current)}</details>
         <p class="elections-party-card-label">주요 협회 당직자</p>
         ${leadershipRows(politicians)}
+        ${usaPoliticsFocusSlot({ DEM: 'governors-dga', GOP: 'governors-rga' }[id])}
         <p class="elections-party-card-label">공개 협의체 명단</p>
         ${groupList(groups, current)}
         <details class="elections-disclosure"><summary>2026년 선거 승자 ${incoming.length}명</summary>

@@ -1,5 +1,6 @@
 import { escapeHtml, personLinkHtml } from '../../ui.js';
-import { loadMidtermEditorial, midtermEditorialHtml, mountMidtermEditorialFilters } from './usa-midterm-editorial.js?v=2';
+import { loadMidtermEditorial, midtermEditorialHtml, mountMidtermEditorialFilters } from './usa-midterm-editorial.js?v=3';
+import { mountUsaPoliticsFocus } from './usa-politics-news.js?v=19';
 import { normalizeParty } from '../../data/usa-election-context.js?v=2';
 
 const PARTIES = { DEM: 'DEM', GOP: 'GOP', IND: '무소속', NPP: '정당 선호 없음', LIB: 'LIB', GRN: 'GRN' };
@@ -204,6 +205,7 @@ export async function mountMidtermAnalysis(root, select, governors, calls) {
         : '<p class="elections-muted">주별 심층 분석을 불러오지 못했습니다.</p>';
     nationwide.innerHTML = midtermEditorialHtml(editorial, governors) + summary;
     mountMidtermEditorialFilters(nationwide);
+    mountUsaPoliticsFocus(nationwide);
     nationwide.addEventListener('click', (event) => {
         const button = event.target.closest('[data-midterm-select]');
         if (!button) return;

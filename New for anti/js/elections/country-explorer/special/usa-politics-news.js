@@ -1,5 +1,6 @@
 import { escapeHtml, personLinkHtml } from '../../ui.js';
 import { ukOfficeTitleKo } from './uk-office-titles.js?v=1';
+import { matchesUsaPoliticsFocus, usaPoliticsFocusLabels } from './usa-politics-focus.js';
 
 const PAGE_SIZE = 15;
 const GROUPS = {
@@ -154,7 +155,7 @@ const matchesSearch = (row, query, people) => {
 };
 
 export const filterUsaPolitics = (items, {
-    stream, institution, group, person, topic, genre, country, perspective, query, personLabels = {},
+    stream, institution, group, person, topic, genre, country, perspective, query, focus, personLabels = {},
 } = {}) => items.filter((row) => (
     (!stream || streamOf(row) === stream)
     && (!institution || matchesInstitution(row, institution))
@@ -164,6 +165,7 @@ export const filterUsaPolitics = (items, {
     && (!genre || row.kind === genre)
     && (!perspective || (row.press_perspective || 'unrated') === perspective)
     && (!query || matchesSearch(row, query, personLabels))
+    && (!focus || matchesUsaPoliticsFocus(row, focus))
     && (!country || row.countries?.includes(country))
 ));
 
@@ -303,6 +305,7 @@ const render = (root, data, initial) => {
         <p class="elections-panel-note" data-press-note hidden>매체 표기는 공개 평가의 대상과 범위를 따릅니다. 기사별 정치 입장은 별도로 판단합니다.</p>
         <div class="usa-politics-news-filters">
             <label>검색<input name="query" type="search" placeholder="인물, 제목, 연준"></label>
+            ${data.country === 'USA' ? `<label data-stream-filter="news">의회·선거 관심 주제<select name="focus">${optionList(usaPoliticsFocusLabels, '전체')}</select></label>` : ''}
             <label>기관<select name="institution"></select></label>
             <label data-stream-filter="policy">출처<select name="group">${optionList(settings.groups, '전체 출처')}</select></label>
             <label data-people-filter>인물<select name="person">${personOptions(data)}</select></label>
@@ -327,8 +330,9 @@ const render = (root, data, initial) => {
     const more = root.querySelector('[data-news-more]');
     const institutionFilter = root.querySelector('[name="institution"]');
     const personFilter = root.querySelector('[data-people-filter]');
-    for (const filter of ['person', 'topic']) {
-        root.querySelector(`[name="${filter}"]`).value = initial[filter] || '';
+    for (const filter of ['person', 'topic', 'focus']) {
+        const input = root.querySelector(`[name="${filter}"]`);
+        if (input) input.value = initial[filter] || '';
     }
     let visible = PAGE_SIZE;
     const update = () => {
@@ -394,11 +398,41 @@ const ensureStyle = () => {
     document.head.append(css);
 };
 
-export const usaPoliticsNewsButton = (label, { stream = 'news', person = '', topic = '', institution = '' } = {}) => (
+export const usaPoliticsNewsButton = (label, { stream = 'news', person = '', topic = '', institution = '', focus = '' } = {}) => (
     `<button class="elections-button" type="button" data-election-action="usa-politics-news"
         data-news-stream="${escapeHtml(stream)}" data-news-person="${escapeHtml(person)}"
-        data-news-topic="${escapeHtml(topic)}" data-news-institution="${escapeHtml(institution)}">${escapeHtml(label)}</button>`
+        data-news-topic="${escapeHtml(topic)}" data-news-institution="${escapeHtml(institution)}"
+        data-news-focus="${escapeHtml(focus)}">${escapeHtml(label)}</button>`
 );
+
+export const usaPoliticsFocusSlot = (focus) => Object.hasOwn(usaPoliticsFocusLabels, focus)
+    ? `<div class="usa-politics-focus" data-usa-politics-focus="${escapeHtml(focus)}">
+        ${usaPoliticsNewsButton(`${usaPoliticsFocusLabels[focus]} 기사`, { focus })}
+        <div data-usa-politics-focus-preview role="status"></div>
+    </div>` : '';
+
+export const mountUsaPoliticsFocus = async (root) => {
+    const slots = [...(root?.querySelectorAll('[data-usa-politics-focus]') || [])];
+    if (!slots.length) return;
+    try {
+        const data = await load('USA');
+        for (const slot of slots) {
+            if (!slot.isConnected) continue;
+            const focus = slot.dataset.usaPoliticsFocus;
+            const rows = filterUsaPolitics(data.items, { stream: 'news', focus }).slice(0, 2);
+            const preview = slot.querySelector('[data-usa-politics-focus-preview]');
+            preview.innerHTML = rows.map((row) => {
+                const url = safeUrl(row.url);
+                return url ? `<p class="elections-panel-note"><a href="${url}" target="_blank" rel="noopener noreferrer">${escapeHtml(row.title_ko || row.title)} ↗</a>
+                    · ${escapeHtml(row.publisher)} · ${escapeHtml(dateLabel(row.published_at))}</p>` : '';
+            }).filter(Boolean).join('') || `<p class="elections-panel-note">최근 ${escapeHtml(data.window_days || 30)}일 수집 기사 없음</p>`;
+        }
+    } catch {
+        slots.forEach((slot) => {
+            if (slot.isConnected) slot.querySelector('[data-usa-politics-focus-preview]').textContent = '기사를 불러오지 못했습니다.';
+        });
+    }
+};
 
 const PEOPLE_BY_INSTITUTION = {
     white_house: ['executive', 'cabinet', 'advisors', 'envoys', 'counterparts', 'central_bank'],
