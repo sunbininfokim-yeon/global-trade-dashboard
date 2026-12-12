@@ -147,7 +147,39 @@
   /** 기항 순서대로 도는 루프(마지막 항에서 첫 항으로 돌아옴)의 총거리. */
   const loopDistanceNm = ports => ports.reduce((sum, p, i) => sum + seaDistanceNm(p, ports[(i + 1) % ports.length]), 0);
 
+  /**
+   * 봉쇄 캐스케이드의 연료 환산.
+   * trades: 우회 영향 항로 [{ id, name_ko, additional_teu, intensityLow, intensityHigh, seaShare }]
+   *   intensity = TEU 선복 1개가 해상에서 하루 태우는 연료 (t/TEU/일) = 선박 하루 소비 ÷ 선박 TEU
+   * month: 캐스케이드 한 달 { demand_gap_teu, idle_used_teu, deliveries_used_teu, pulled_by_donor_teu, intra_asia_capacity_change_pct }
+   * 그 달에 메운 선복(demand_gap)을 항로별 추가 선복 비중대로 나눠 연료로 바꾼다.
+   */
+  const DAYS_PER_MONTH = 30.4;
+  const cascadeFuel = ({ trades, totalAdditionalTeu, month }) => {
+    const gap = month.demand_gap_teu || 0;
+    const rows = trades.map(t => {
+      const teu = totalAdditionalTeu > 0 ? gap * t.additional_teu / totalAdditionalTeu : 0;
+      const k = teu * DAYS_PER_MONTH * t.seaShare;
+      return { id: t.id, name_ko: t.name_ko, teu, fuelLow: k * t.intensityLow, fuelHigh: k * t.intensityHigh };
+    });
+    const fuelLow = rows.reduce((s, r) => s + r.fuelLow, 0);
+    const fuelHigh = rows.reduce((s, r) => s + r.fuelHigh, 0);
+    // 유휴선·신조선이 메운 몫은 원래 연료를 쓰지 않던 배 → 세계 전체로도 순증.
+    // 다른 항로에서 빼 온 몫은 그 항로에서 쓰던 연료가 옮겨 온 것.
+    const fresh = (month.idle_used_teu || 0) + (month.deliveries_used_teu || 0);
+    const freshShare = gap > 0 ? Math.min(1, fresh / gap) : 0;
+    const donors = month.pulled_by_donor_teu || {};
+    return {
+      gapTeu: gap, rows, fuelLow, fuelHigh, freshShare,
+      netNewLow: fuelLow * freshShare, netNewHigh: fuelHigh * freshShare,
+      movedLow: fuelLow * (1 - freshShare), movedHigh: fuelHigh * (1 - freshShare),
+      intraAsiaPulledTeu: donors.intra_asia || 0,
+      intraAsiaChangePct: month.intra_asia_capacity_change_pct || 0
+    };
+  };
+
   const engine = {
+    cascadeFuel, DAYS_PER_MONTH,
     HUB_COORDS, SEA_ROUTE_FACTOR, greatCircleNm, seaDistanceNm, loopDistanceNm,
     burnAtSpeed, voyageFuel, detourExtra, bunkerPortCost, noticeDeadline, claimDeadlines, termMismatches,
     overdueInterest, cancellationClaim, creditCheck, swapSettlement, dealPnl, addMonths
@@ -180,12 +212,30 @@
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = (v, d = 0) => Number.isFinite(v) ? Number(v).toLocaleString('ko-KR', { maximumFractionDigits: d, minimumFractionDigits: d }) : '—';
   const usd = (v, d = 0) => Number.isFinite(v) ? `${v < 0 ? '−' : ''}$${num(Math.abs(v), d)}` : '—';
-  const musd = v => Number.isFinite(v) ? `$${num(v / 1e6, 2)}M` : '—';
+  const musd = v => Number.isFinite(v) ? `$${num(v / 1e6, Math.abs(v) >= 1e7 ? 0 : 2)}M` : '—';
   const kpi = (label, value, note = '', featured = false) =>
     `<article class="shipping-kpi${featured ? ' featured' : ''}"><span class="shipping-kpi-label">${esc(label)}</span><strong>${value}</strong><small>${esc(note)}</small></article>`;
   const panel = (kicker, title, body, extra = '') =>
     `<section class="shipping-panel"><div class="shipping-panel-heading"><div><p class="shipping-panel-kicker">${esc(kicker)}</p><h2>${esc(title)}</h2></div>${extra}</div>${body}</section>`;
   const badge = (text, title) => `<span class="shipping-badge estimated" title="${esc(title)}">${esc(text)}</span>`;
+
+  // 빈 칸·음수·범위 밖 입력을 조용히 0 으로 계산하지 않고, 무엇을 고쳐야 하는지 알려 준다
+  // 받침 유무로 조사를 고른다 (가격을 / 비중은 / 수량을 / 값을)
+  const josa = (word, withBatchim, without) => {
+    const c = word.charCodeAt(word.length - 1) - 0xac00;
+    return word + (c >= 0 && c <= 11171 && c % 28 !== 0 ? withBatchim : without);
+  };
+  const readNumber = (el, label, { min = 0, max = Infinity, positive = false } = {}) => {
+    const raw = String(el.value ?? '').trim();
+    const v = Number(raw);
+    if (raw === '' || !Number.isFinite(v)) return { error: `${josa(label, '을', '를')} 입력하세요.` };
+    if (positive ? v <= 0 : v < min) return { error: `${josa(label, '은', '는')} ${positive ? '0보다 커야' : `${min} 이상이어야`} 합니다.` };
+    if (v > max) return { error: `${josa(label, '은', '는')} ${max} 이하여야 합니다.` };
+    return { value: v };
+  };
+  const firstError = fields => Object.values(fields).find(f => f.error)?.error;
+  const valuesOf = fields => Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, f.value]));
+  const inputError = msg => `<p class="shipping-empty bunker-input-error">${esc(msg)}</p>`;
 
   const cache = {};
   const load = url => {
@@ -238,8 +288,9 @@
     let regUsd = 0, regNote = 'EU 무관 항차';
     if (input.scope !== 'none' && rc && fe) {
       const year = 2026;
-      const a = rc.voyageCost(fe, { year, fuel: 'hfo', tonnes: v.vlsfoT, scope: input.scope, euaPrice: input.eua, poolPrice: poolPrice ?? 0 });
-      const b = v.mgoT > 0 ? rc.voyageCost(fe, { year, fuel: 'mdo_mgo', tonnes: v.mgoT, scope: input.scope, euaPrice: input.eua, poolPrice: poolPrice ?? 0 }) : { total_eur: 0, ets: { cost_eur: 0 }, fueleu: { cost_eur: 0 } };
+      const none = { total_eur: 0, ets: { cost_eur: 0 }, fueleu: { cost_eur: 0 } };
+      const a = v.vlsfoT > 0 ? rc.voyageCost(fe, { year, fuel: 'hfo', tonnes: v.vlsfoT, scope: input.scope, euaPrice: input.eua, poolPrice: poolPrice ?? 0 }) : none;
+      const b = v.mgoT > 0 ? rc.voyageCost(fe, { year, fuel: 'mdo_mgo', tonnes: v.mgoT, scope: input.scope, euaPrice: input.eua, poolPrice: poolPrice ?? 0 }) : none;
       const eur = a.total_eur + b.total_eur;
       regUsd = eur * input.fx;
       regNote = `ETS €${num(a.ets.cost_eur + b.ets.cost_eur)} + FuelEU €${num(a.fueleu.cost_eur + b.fueleu.cost_eur)} (2026년 기준)`;
@@ -345,11 +396,20 @@
         out.innerHTML = '<p class="shipping-empty">이 선종의 MRV 하루 소비량이 아직 없습니다. "가정값 바꾸기"에서 해상 하루 소비량을 입력하세요.</p>';
         return;
       }
+      const eu = form.scope.value !== 'none';
+      const fields = {
+        eca: readNumber(form.eca, 'ECA 구간 비중', { max: 100 }),
+        vlsfo: readNumber(form.vlsfo, 'VLSFO 가격'),
+        mgo: readNumber(form.mgo, 'MGO 가격'),
+        eua: eu ? readNumber(form.eua, 'EUA 가격') : { value: 0 },
+        fx: eu ? readNumber(form.fx, 'EUR/USD 환율', { positive: true }) : { value: 1 }
+      };
+      const bad = firstError(fields);
+      if (bad) { form.querySelector('.bunker-adv').open = true; out.innerHTML = inputError(bad); return; }
       // 입력한 소비량은 항로 기준 속도에서의 값으로 보고 현재 속도로 조정
       const input = {
         shipLabel: `${SIZE_Q.find(([k]) => k === form.size.value)[1].split(' ')[0]} ${SHIP_TYPE_KO[route.shipType]}`,
-        speed, burnAtSpeed: burnAtSpeed(burn, route.refSpeed, speed), eca: Number(form.eca.value), vlsfo: Number(form.vlsfo.value),
-        mgo: Number(form.mgo.value), scope: form.scope.value, eua: Number(form.eua.value), fx: Number(form.fx.value)
+        speed, burnAtSpeed: burnAtSpeed(burn, route.refSpeed, speed), scope: form.scope.value, ...valuesOf(fields)
       };
       try { out.innerHTML = costResult(input, route, perDay, poolPrice); }
       catch (e) { out.innerHTML = `<p class="shipping-empty">${esc(e.message)}</p>`; }
@@ -436,9 +496,13 @@
 
     const f = mount.querySelector('[data-asia-fuel]');
     const update = () => {
-      const speed = +f.speed.value, price = +f.vlsfo.value;
+      const speed = +f.speed.value;
       const sizeLabel = SIZE_Q.find(([k]) => k === f.size.value)[1].split(' ')[0];
       f.speedOut.value = `${num(speed, 1)}노트`;
+      const priceField = readNumber(f.vlsfo, 'VLSFO 가격');
+      const headlineEl = mount.querySelector('[data-asia-headline]');
+      if (priceField.error) { headlineEl.innerHTML = inputError(priceField.error); return; }
+      const price = priceField.value;
       const burn = burnAtSpeed(perDay[f.size.value], INTRA_REF_SPEED, speed);
       const leg = (a, b) => {
         const nm = seaDistanceNm(a, b);
@@ -508,12 +572,25 @@
   const fmtDt = d => d ? new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Singapore', dateStyle: 'medium', timeStyle: 'short' }).format(d) : '—';
 
   const tradeResult = f => {
-    const qty = +f.qty.value, buy = +f.buy.value, sell = +f.sell.value;
-    const etaLocal = f.eta.value;
-    const eta = new Date(`${etaLocal}:00+08:00`);
+    const fields = {
+      qty: readNumber(f.qty, '수량', { positive: true }),
+      buy: readNumber(f.buy, '공급자에게 사는 값', { positive: true }),
+      sell: readNumber(f.sell, '선주에게 파는 값', { positive: true }),
+      limit: readNumber(f.limit, '신용 한도'),
+      exposure: readNumber(f.exposure, '이미 받을 돈'),
+      sq: readNumber(f.sq, '품질 클레임 기간', { positive: true }),
+      sp: readNumber(f.sp, '지불 기일'),
+      st: readNumber(f.st, '수량 허용오차', { max: 100 }),
+      avg: readNumber(f.avg, '실제 월평균', { positive: true })
+    };
+    const bad = firstError(fields);
+    if (bad) return inputError(bad);
+    const eta = new Date(`${f.eta.value}:00+08:00`);
+    if (!f.eta.value || Number.isNaN(eta.getTime())) return inputError('싱가포르 도착 예정 시각을 입력하세요.');
+    const { qty, buy, sell } = valuesOf(fields);
     const sellValue = qty * sell;
-    const credit = creditCheck(+f.exposure.value, sellValue, +f.limit.value);
-    const ours = { ...SUPPLIER_GTC, quality_notice_days: +f.sq.value, payment_days: +f.sp.value, qty_tolerance_pct: +f.st.value };
+    const credit = creditCheck(fields.exposure.value, sellValue, fields.limit.value);
+    const ours = { ...SUPPLIER_GTC, quality_notice_days: fields.sq.value, payment_days: fields.sp.value, qty_tolerance_pct: fields.st.value };
     const mism = termMismatches(SUPPLIER_GTC, ours);
     const ready = noticeDeadline(eta, 72, { tz: 'Asia/Singapore' });
     const final = noticeDeadline(eta, 48, { tz: 'Asia/Singapore' });
@@ -524,7 +601,7 @@
     // 계약 시점의 월평균 예상치(REF_AVG)에서 공급가 = 입력한 매수가가 되도록 프리미엄을 정한다.
     // 매수 스왑(고정 REF_AVG 지불, 월평균 수취)이 공급가 변동을 상쇄해 마진을 고정한다.
     const premium = buy - REF_AVG;
-    const avg = +f.avg.value;
+    const avg = fields.avg.value;
     const buyFloating = avg + premium;
     const unhedged = dealPnl({ qtyT: qty, buyPrice: buyFloating, sellPrice: sell });
     const hedged = f.hedge.value === 'buy'
@@ -630,9 +707,143 @@
       <p class="shipping-note">싱가포르 MPA 월간 벙커 판매량과 로테르담 분기 판매량은 다음 단계에서 추가할 예정입니다.</p>`;
   };
 
+  // ---------------------------------------------------------- 4. 봉쇄 시 연료 수요 (시뮬레이터 컨테이너 흐름 → 연료)
+
+  const CASCADE_SCN_COLOR = { mild: '#94a3b8', base: '#38bdf8', stress: '#fbbf24' };
+
+  /** 엔진 데이터에서 영향 항로별 연료 강도를 만든다. 대표 항로가 없는 항로는 나머지 평균을 쓴다. */
+  const cascadeTrades = cap => {
+    const cascade = cap.container_cascade;
+    const routeById = Object.fromEntries((cap.routes || []).map(r => [r.id, r]));
+    const known = [];
+    const rows = (cascade.affected_trades || []).map(t => {
+      const r = routeById[t.engine_route_id];
+      const opt = (r?.operational_profile?.detour_comparison?.options || []).find(o => o.id === 'cape_good_hope');
+      const fuel = opt?.detour_fuel, loop = opt?.weekly_service_loop;
+      if (!fuel || !loop) return { ...t, derived: false };
+      const teu = (loop.teu_per_ship_min + loop.teu_per_ship_max) / 2;
+      const row = {
+        ...t, derived: true, shipTeu: teu, burnLow: fuel.fuel_per_sea_day_low, burnHigh: fuel.fuel_per_sea_day_high,
+        intensityLow: fuel.fuel_per_sea_day_low / teu, intensityHigh: fuel.fuel_per_sea_day_high / teu,
+        seaShare: 1 - (r.model_inputs?.port_days_round_trip ?? 0) / opt.cycle_days_round_trip,
+        euScope: fuel.eu_regulation_scope
+      };
+      known.push(row);
+      return row;
+    });
+    const avg = key => known.reduce((s, r) => s + r[key], 0) / Math.max(1, known.length);
+    return rows.map(r => r.derived ? r : {
+      ...r, intensityLow: avg('intensityLow'), intensityHigh: avg('intensityHigh'), seaShare: avg('seaShare'), euScope: 'extra_eu'
+    });
+  };
+
+  const fuelBars = (series, selected, color) => {
+    const W = 720, H = 180, pad = 28, n = series.length;
+    const max = Math.max(...series.map(x => x.high), 1);
+    const bw = (W - pad * 2) / n;
+    const y = v => H - 24 - (v / max) * (H - 44);
+    return `<svg class="bunker-cascade-bars" viewBox="0 0 ${W} ${H}" role="img" aria-label="봉쇄 후 개월별 추가 연료">
+      ${series.map((x, i) => {
+        const cx = pad + i * bw;
+        const on = i === selected;
+        return `<g><rect x="${(cx + bw * 0.15).toFixed(1)}" y="${y(x.high).toFixed(1)}" width="${(bw * 0.7).toFixed(1)}" height="${(y(0) - y(x.high)).toFixed(1)}" fill="${color}" fill-opacity="${on ? 0.35 : 0.15}" rx="2"/>
+          <rect x="${(cx + bw * 0.15).toFixed(1)}" y="${y(x.low).toFixed(1)}" width="${(bw * 0.7).toFixed(1)}" height="${(y(0) - y(x.low)).toFixed(1)}" fill="${color}" fill-opacity="${on ? 1 : 0.55}" rx="2"><title>${esc(`${i}개월 차: 월 ${num(x.low / 1e4, 1)}만–${num(x.high / 1e4, 1)}만 t`)}</title></rect>
+          ${i % 3 === 0 || on ? `<text x="${(cx + bw / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="${on ? '#f1f5f9' : '#94a3b8'}">${i}</text>` : ''}</g>`;
+      }).join('')}
+      <text x="${pad}" y="14" font-size="11" fill="#94a3b8">월 추가 연료 (진한 막대 = 하한, 옅은 막대 = 상한) · 가로축 = 봉쇄 후 개월</text>
+    </svg>`;
+  };
+
+  const renderCascadeFuel = async mount => {
+    mount.innerHTML = '<p class="shipping-empty">봉쇄 캐스케이드 데이터를 불러오는 중…</p>';
+    const [cap, market] = await Promise.all([load(ROUTES_URL), load(FUELEU_URL).catch(() => null)]);
+    const cascade = cap.container_cascade;
+    if (!cascade?.scenarios?.length) throw new Error('컨테이너 캐스케이드 데이터가 없습니다');
+    const trades = cascadeTrades(cap);
+    const top = market?.prices?.latest_topbar;
+    const poolPrice = Number.isFinite(top?.value_eur_per_tco2e) ? top.value_eur_per_tco2e : 0;
+    const scenarios = cascade.scenarios;
+    const months = scenarios[0].months.length - 1;
+
+    mount.innerHTML = panel('BLOCKADE → BUNKER DEMAND', '홍해(수에즈)가 막히면 연료 수요는 어떻게 바뀌나', `
+      <form data-cascade-fuel>
+        <div class="bunker-scn" role="group" aria-label="시나리오">${scenarios.map(sc => `<button type="button" data-scn="${esc(sc.id)}" aria-pressed="${sc.id === 'base'}"><span class="shipping-color-dot" style="background:${CASCADE_SCN_COLOR[sc.id] || '#38bdf8'}"></span>${esc(sc.label_ko)}</button>`).join('')}</div>
+        <div class="regcost-form bunker-main-inputs">
+          <label>봉쇄 후 <output name="monthOut"></output><input name="month" type="range" min="0" max="${months}" step="1" value="3"></label>
+          <label>VLSFO 가격 ($/t, 가정값)<input name="vlsfo" type="number" min="0" step="5" value="${PRICE_DEFAULTS.vlsfo}"></label>
+          <label>EUA 가격 (€/t, 가정값)<input name="eua" type="number" min="0" step="1" value="${window.ShippingRegCost?.DEFAULT_EUA_EUR ?? 80}"></label>
+        </div>
+      </form>
+      <p class="bunker-headline" data-cf-headline></p>
+      <div class="shipping-kpi-grid" data-cf-kpis></div>
+      <div data-cf-bars style="margin-top:14px"></div>
+      <h3 class="bunker-subhead">늘어난 연료는 순증인가, 옮겨 온 것인가</h3>
+      <div class="bunker-split" data-cf-split></div>
+      <h3 class="bunker-subhead">항로별 추가 연료 (선택한 달)</h3>
+      <div class="shipping-table-wrap"><table class="shipping-table compact-table"><thead><tr><th>항로</th><th style="text-align:right">더 투입한 선복</th><th style="text-align:right">월 추가 연료</th><th style="text-align:right">월 추가 연료비</th></tr></thead><tbody data-cf-rows></tbody></table></div>
+      <p class="shipping-note">선복·시나리오·월별 흐름은 해운 › 봉쇄 시뮬레이터의 컨테이너 흐름(캐스케이딩) 모델 값을 그대로 씁니다. 연료는 "그 달 더 투입된 선복 × TEU당 해상 하루 연료 × 30.4일 × 해상 비중"입니다. TEU당 연료 = EMSA MRV 컨테이너선 하루 소비(중앙값~상위 10%) ÷ 그 항로 대표 선형 TEU(주간 서비스 루프 가정)이고, 대표 항로가 없는 항로는 두 아시아–유럽 항로 평균을 씁니다. 역내 아시아 벙커 수요는 빠진 선복 비율만큼 준다고 가정했습니다. 가격·EUA 는 가정값입니다.</p>`,
+      badge('모델 추정', '시뮬레이터 캐스케이드 × MRV 연료 강도, 가격은 가정값'));
+
+    const f = mount.querySelector('[data-cascade-fuel]');
+    let scn = 'base';
+    const rc = window.ShippingRegCost?.engine, fe = window.ShippingFuelEU?.engine;
+    const update = () => {
+      const sc = scenarios.find(x => x.id === scn) || scenarios[0];
+      const m = +f.month.value;
+      f.monthOut.value = `${m}개월 차`;
+      const price = readNumber(f.vlsfo, 'VLSFO 가격'), eua = readNumber(f.eua, 'EUA 가격');
+      const headline = mount.querySelector('[data-cf-headline]');
+      if (price.error || eua.error) { headline.innerHTML = inputError(price.error || eua.error); return; }
+      const r = cascadeFuel({ trades, totalAdditionalTeu: cascade.total_additional_teu, month: sc.months[m] });
+      const p = price.value;
+      // EU ETS·FuelEU: 우회 항로가 모두 유럽 기항이라 역외↔EU 50% 로 본다 (2026년 규정)
+      const regPerT = rc && fe ? rc.voyageCost(fe, { year: 2026, fuel: 'hfo', tonnes: 1000, scope: 'extra_eu', euaPrice: eua.value, poolPrice }).total_eur / 1000 : 0;
+      const man = v => num(v / 1e4, v < 1e5 ? 1 : 0);
+      const kt = v => `${man(v)}만 t`;
+      const rng = (lo, hi, fmt) => fmt === kt ? `${man(lo)}만–${man(hi)}만 t` : `${fmt(lo)}–${fmt(hi)}`;
+
+      headline.innerHTML = m === 0
+        ? '봉쇄 전(0개월 차)입니다. 슬라이더를 오른쪽으로 옮겨 보세요.'
+        : `<b>${esc(sc.label_ko)}</b> 시나리오 <b>${m}개월 차</b>: 아시아–유럽 배들이 희망봉으로 돌면서 <b>${num(r.gapTeu / 1e6, 2)}M TEU</b>를 더 투입해야 하고, 그 배들이 매달 연료 <b>${rng(r.fuelLow, r.fuelHigh, kt)}</b>(약 <b>${rng(r.fuelLow * p, r.fuelHigh * p, musd)}</b>)을 더 태웁니다.
+           ${r.intraAsiaPulledTeu >= 500
+             ? `이 선복을 메우려 역내 아시아에서 <b>${num(r.intraAsiaPulledTeu / 1e4, 1)}만 TEU</b>를 빼 와 역내 선복이 <b>${num(Math.abs(r.intraAsiaChangePct), 1)}%</b> 줄고, 역내 아시아 벙커 수요도 그만큼 줄어든다고 볼 수 있습니다.`
+             : '이 시점에는 신조선 인도가 차출분을 메워 역내 아시아 선복이 원래 수준으로 돌아왔습니다.'}`;
+
+      mount.querySelector('[data-cf-kpis]').innerHTML = [
+        kpi('월 추가 연료', rng(r.fuelLow, r.fuelHigh, kt), `연 환산 ${rng(r.fuelLow * 12, r.fuelHigh * 12, v => `${num(v / 1e6, 1)}M t`)}`, true),
+        kpi('월 추가 연료비', rng(r.fuelLow * p, r.fuelHigh * p, musd), `VLSFO $${num(p)}/t 가정`),
+        kpi('월 EU 규제비용 추가', rng(r.fuelLow * regPerT * 1.1, r.fuelHigh * regPerT * 1.1, musd), `ETS+FuelEU, 역외↔EU 50% · 2026 · 환율 1.1 가정`),
+        kpi('역내 아시아 선복', r.intraAsiaPulledTeu >= 500 ? `−${num(Math.abs(r.intraAsiaChangePct), 1)}%` : '원상 복구', r.intraAsiaPulledTeu >= 500 ? `${num(r.intraAsiaPulledTeu / 1e4, 1)}만 TEU 차출 → 역내 벙커 수요 비슷한 비율 감소` : '신조선 인도로 차출분 대체')
+      ].join('');
+
+      const series = sc.months.map(mo => { const x = cascadeFuel({ trades, totalAdditionalTeu: cascade.total_additional_teu, month: mo }); return { low: x.fuelLow, high: x.fuelHigh }; });
+      mount.querySelector('[data-cf-bars]').innerHTML = fuelBars(series, m, CASCADE_SCN_COLOR[sc.id] || '#38bdf8');
+
+      const fresh = r.freshShare * 100;
+      mount.querySelector('[data-cf-split]').innerHTML = r.gapTeu > 0 ? `
+        <div class="bunker-split-bar"><i style="width:${fresh.toFixed(1)}%"></i><b style="width:${(100 - fresh).toFixed(1)}%"></b></div>
+        <div class="bunker-split-legend">
+          <span><i class="dot fresh"></i>세계 전체 순증 ${num(fresh, 0)}% — 유휴선·신조선이 메운 몫, 월 ${rng(r.netNewLow, r.netNewHigh, kt)}</span>
+          <span><i class="dot moved"></i>다른 항로에서 옮겨 온 몫 ${num(100 - fresh, 0)}% — 태평양·역내 아시아·기타 항로에서 빼 온 배, 월 ${rng(r.movedLow, r.movedHigh, kt)}</span>
+        </div>
+        <p class="shipping-note">옮겨 온 몫은 그 배가 원래 항로에서 쓰던 연료가 우회 항로로 이동한 것이라, 세계 벙커 판매량을 늘리지 않고 <b>어느 항구에서 넣느냐</b>를 바꿉니다. 봉쇄가 길어질수록 유휴선이 바닥나 이 비중이 커집니다.</p>` : '<p class="shipping-empty">봉쇄 전이라 추가 투입이 없습니다.</p>';
+
+      mount.querySelector('[data-cf-rows]').innerHTML = r.rows.map(x => `<tr><td>${esc(x.name_ko)}</td>
+        <td style="text-align:right">${num(x.teu / 1e4, 1)}만 TEU</td><td style="text-align:right">${rng(x.fuelLow, x.fuelHigh, kt)}</td>
+        <td style="text-align:right;font-weight:600">${rng(x.fuelLow * p, x.fuelHigh * p, musd)}</td></tr>`).join('');
+    };
+    f.addEventListener('input', update);
+    f.querySelectorAll('[data-scn]').forEach(btn => btn.addEventListener('click', () => {
+      scn = btn.dataset.scn;
+      f.querySelectorAll('[data-scn]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      update();
+    }));
+    update();
+  };
+
   // ---------------------------------------------------------- 진입점
 
-  const VIEWS = { shipping_bunker: renderCost, shipping_bunker_trade: renderTrade, shipping_bunker_market: renderMarket };
+  const VIEWS = { shipping_bunker: renderCost, shipping_bunker_cascade: renderCascadeFuel, shipping_bunker_trade: renderTrade, shipping_bunker_market: renderMarket };
 
   const render = (mount, view = 'shipping_bunker') => {
     Promise.resolve((VIEWS[view] || renderCost)(mount)).catch(e => {

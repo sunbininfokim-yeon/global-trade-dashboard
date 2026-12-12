@@ -75,6 +75,11 @@
       title: '항차 연료비·우회',
       desc: '배 한 척이 항차 하나에 연료(벙커)를 얼마나 쓰고 얼마를 내는지 봅니다. 원양 항로는 항로·배 크기·속도로, 역내 아시아는 허브 항만 사이 구간과 루프로 계산합니다. 하루 소비량은 EMSA MRV 공개 데이터, 연료 가격은 가정값입니다.'
     },
+    shipping_bunker_cascade: {
+      eyebrow: 'BLOCKADE BUNKER DEMAND',
+      title: '봉쇄 시 연료 수요',
+      desc: '봉쇄 시뮬레이터의 컨테이너 흐름(홍해 봉쇄 → 희망봉 우회 → 다른 항로·역내 아시아에서 선복 차출)을 연료로 바꿔 봅니다. 우회로 매달 연료를 얼마나 더 태우는지, 그것이 세계 전체 순증인지 다른 항로에서 옮겨 온 것인지, 역내 아시아 벙커 수요가 얼마나 줄어드는지 시나리오·개월별로 보여 줍니다.'
+    },
     shipping_bunker_trade: {
       eyebrow: 'BUNKER TRADING',
       title: '트레이드 흐름',
@@ -96,7 +101,7 @@
     { label: '초크포인트', views: [['shipping_chokepoints', '초크포인트 모니터'], ['shipping_simulator', '봉쇄 시뮬레이터']] },
     { label: '선대·항로', views: [['shipping_fleet', '글로벌 선대'], ['shipping_routes', '항로 운항 선복량'], ['shipping_arctic', '북극항로']] },
     { label: '탈탄소 규제 비용', views: [['shipping_regcost', '규제 비용 한눈에'], ['shipping_carbon', 'EU ETS 탄소금융'], ['shipping_fueleu', 'FuelEU 풀링'], ['shipping_netzero', 'CII·Net Zero']] },
-    { label: '벙커(선박유)', views: [['shipping_bunker', '항차 연료비·우회'], ['shipping_bunker_trade', '트레이드 흐름'], ['shipping_bunker_market', '벙커 시장 데이터']] }
+    { label: '벙커(선박유)', views: [['shipping_bunker', '항차 연료비·우회'], ['shipping_bunker_cascade', '봉쇄 시 연료 수요'], ['shipping_bunker_trade', '트레이드 흐름'], ['shipping_bunker_market', '벙커 시장 데이터']] }
   ];
 
   const SHIP_TYPE_LABELS = {
@@ -587,8 +592,8 @@
             <p class="shipping-hero-desc">${escapeHtml(meta.desc)}</p>
           </div>
           <div class="shipping-hero-meta">
-            <span>${target === 'shipping_arctic' ? 'NSIDC 해빙 · CHNL 운항 기록' : target === 'shipping_carbon' ? '가상 고객·가상 가격 시나리오' : target === 'shipping_fueleu' ? 'Regulation (EU) 2023/1805 · 공개 자료' : target === 'shipping_regcost' ? 'EU ETS·FuelEU 규정 · 가정 가격' : target === 'shipping_intra_asia' ? 'IMF PortWatch 항만·해협 관측' : target === 'shipping_global' ? 'UN Comtrade · searoute · IMF PortWatch' : target === 'shipping_bunker' ? 'EMSA MRV · 가정 가격' : target === 'shipping_bunker_trade' ? '가상 거래 · 공개 약관 예시' : target === 'shipping_bunker_market' ? 'EMSA MRV 공개 보고' : `스냅샷 ${formatDate(data.generated_at)}`}</span>
-            ${source && !['shipping_chokepoints', 'shipping_global', 'shipping_intra_asia', 'shipping_simulator', 'shipping_regcost', 'shipping_carbon', 'shipping_fueleu', 'shipping_arctic', 'shipping_bunker', 'shipping_bunker_trade', 'shipping_bunker_market'].includes(target) ?`<a class="shipping-source-link" href="${escapeHtml(source.url)}" target="_blank" rel="noopener">UNCTAD 원문 ↗</a>` : ''}
+            <span>${target === 'shipping_arctic' ? 'NSIDC 해빙 · CHNL 운항 기록' : target === 'shipping_carbon' ? '가상 고객·가상 가격 시나리오' : target === 'shipping_fueleu' ? 'Regulation (EU) 2023/1805 · 공개 자료' : target === 'shipping_regcost' ? 'EU ETS·FuelEU 규정 · 가정 가격' : target === 'shipping_intra_asia' ? 'IMF PortWatch 항만·해협 관측' : target === 'shipping_global' ? 'UN Comtrade · searoute · IMF PortWatch' : target === 'shipping_bunker' ? 'EMSA MRV · 가정 가격' : target === 'shipping_bunker_cascade' ? '시뮬레이터 캐스케이드 · EMSA MRV' : target === 'shipping_bunker_trade' ? '가상 거래 · 공개 약관 예시' : target === 'shipping_bunker_market' ? 'EMSA MRV 공개 보고' : `스냅샷 ${formatDate(data.generated_at)}`}</span>
+            ${source && !['shipping_chokepoints', 'shipping_global', 'shipping_intra_asia', 'shipping_simulator', 'shipping_regcost', 'shipping_carbon', 'shipping_fueleu', 'shipping_arctic', 'shipping_bunker', 'shipping_bunker_cascade', 'shipping_bunker_trade', 'shipping_bunker_market'].includes(target) ?`<a class="shipping-source-link" href="${escapeHtml(source.url)}" target="_blank" rel="noopener">UNCTAD 원문 ↗</a>` : ''}
           </div>
         </header>
         <nav class="shipping-tabs" aria-label="해운 데이터 화면">${tabs}</nav>
@@ -959,6 +964,7 @@
       </div>
       <div class="cascade-map-wrap" data-cascade-map><p class="shipping-empty">지도를 불러오는 중…</p></div>
       <div class="cascade-sources" data-cascade-sources></div>
+      <p class="shipping-note"><button type="button" class="shipping-link-button" data-shipping-view="shipping_bunker_cascade">이 흐름으로 연료(벙커) 수요가 어떻게 바뀌는지 보기 →</button></p>
       ${table(
         ['시나리오', { label: '다른 항로에서 빼 온 선복 (정점)', align: 'right' }, { label: '역내 아시아 선복 (정점)', align: 'right' }, { label: '원상복구', align: 'right' }],
         scenarios.map((row, index) => `<tr>
@@ -2871,6 +2877,7 @@
         pane.innerHTML = renderCapeLoopPanel(data, chokepointId);
       } else if (step === 'cascade') {
         pane.innerHTML = renderCascadePanel(data, chokepointId);
+        bindTabs(pane); // '연료(벙커) 수요 보기' 링크
         bindCascadeChart(pane, data, chokepointId);
         bindCascadeMap(pane, data);
         attachBacktest(pane);
@@ -3875,7 +3882,18 @@
 
   // --------------------------------------------------------------- lifecycle
 
+  // 좁은 화면에서 탭 줄은 가로로 스크롤된다. 열려 있는 탭이 화면 밖에 있으면 보이는 자리로 옮긴다.
+  const revealActiveTabs = (root) => {
+    root.querySelectorAll('.shipping-tabs, .shipping-subtabs').forEach(bar => {
+      const active = bar.querySelector('.active');
+      if (!active || bar.scrollWidth <= bar.clientWidth) return;
+      const offset = active.getBoundingClientRect().left - bar.getBoundingClientRect().left;
+      bar.scrollLeft += offset - (bar.clientWidth - active.offsetWidth) / 2;
+    });
+  };
+
   const bindTabs = (root) => {
+    revealActiveTabs(root);
     root.querySelectorAll('[data-shipping-view]').forEach(button => {
       if (button.dataset.shippingViewBound === 'true') return;
       button.dataset.shippingViewBound = 'true';
@@ -3899,6 +3917,7 @@
     shipping_fueleu: renderFuelEU,
     shipping_arctic: renderArctic,
     shipping_bunker: renderBunker('shipping_bunker'),
+    shipping_bunker_cascade: renderBunker('shipping_bunker_cascade'),
     shipping_bunker_trade: renderBunker('shipping_bunker_trade'),
     shipping_bunker_market: renderBunker('shipping_bunker_market')
   };
