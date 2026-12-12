@@ -47,6 +47,8 @@ DENSITY_MIN_WEIGHED_SHARE = 0.5
 # unit error, not a price (China's HS 22 came out at $0.0036/kg against a
 # median of $1.36, which made beverages 58% of all tonnes): use the median.
 DENSITY_OUTLIER_FACTOR = 8.0
+# Partners whose imports give a mirror density (one call, so a few large ones).
+DENSITY_MIRROR_REPORTERS = 8
 TOP_CHAPTERS = 8
 CALL_SPACING_SECONDS = 1.5
 RETRY_WAITS_SECONDS = (10, 30)  # transient errors: rate limit, 5xx, timeouts
@@ -109,6 +111,12 @@ class ComtradeClient:
             "partner2Code": "0", "customsCode": "C00", "motCode": "0", "includeDesc": "false",
         })
 
+    def fetch_annual_hs6_imports_from(self, *, reporters: list[str], partner: str, year: int) -> list[dict[str, Any]]:
+        return self._get(ANNUAL_URL, {
+            "reporterCode": ",".join(reporters), "partnerCode": partner, "period": str(year), "cmdCode": "AG6", "flowCode": "M",
+            "partner2Code": "0", "customsCode": "C00", "motCode": "0", "includeDesc": "false",
+        })
+
     def fetch(self, *, reporter: str, partners: list[str], flow: str, periods: list[str]) -> list[dict[str, Any]]:
         params = {
             "reporterCode": reporter,
@@ -155,17 +163,18 @@ def tidy(rows: list[dict[str, Any]], *, reporter: str, flow: str) -> dict[tuple[
     return out
 
 
-def value_density(rows: list[dict[str, Any]], reporter: str) -> dict[str, float]:
+def value_density(rows: list[dict[str, Any]], reporter: str, field: str = "reporterCode") -> dict[str, float]:
     """$/kg per HS chapter from HS-6 rows that declare both value and weight.
 
     A chapter counts only if rows with weight cover at least half its value.
+    ``field="partnerCode"`` reads partners' imports from ``reporter`` (mirror).
     """
 
     usd: dict[str, float] = {}
     weighed: dict[str, list[float]] = {}
     for row in rows:
         code = str(row.get("cmdCode") or "")
-        if str(row.get("reporterCode")) != reporter or len(code) != 6 or not code.isdigit():
+        if str(row.get(field)) != reporter or len(code) != 6 or not code.isdigit():
             continue
         value, kg = _value(row, "primaryValue"), _value(row, "netWgt")
         if not value:
@@ -527,16 +536,20 @@ def refresh_densities(
     today: date,
     sleep: Callable[[float], None],
 ) -> tuple[dict[str, dict[str, Any]], list[dict[str, str]]]:
-    """Per reporter $/kg by chapter, reusing last year's unless older than a year.
+    """Per country $/kg by chapter, reusing last year's unless older than a year.
 
-    Tries last year, then the year before (annual data lands late). A failure
-    keeps the previous densities and never fails the run: tonnes are optional.
+    Tries last year, then the year before (annual data lands late). A country
+    with no HS-6 weights of its own (Vietnam and the UAE stopped filing
+    annual HS-6; Taiwan never reports) gets a mirror density: its partners'
+    imports from it (CIF, so a few percent above FOB). A failure keeps the
+    previous densities and never fails the run: tonnes are optional.
     """
 
     old = ((previous or {}).get("value_density") or {}).get("by_reporter") or {}
     out: dict[str, dict[str, Any]] = {}
     errors: list[dict[str, str]] = []
-    for country in (c for c in countries if c.get("reports")):
+    mirror_pool = [c["m49"] for c in countries if c.get("reports")]
+    for country in countries:
         prior = old.get(country["iso3"])
         try:
             fresh_enough = prior and (today - date.fromisoformat(prior["fetched_on"])).days < DENSITY_MAX_AGE_DAYS
@@ -546,17 +559,22 @@ def refresh_densities(
             out[country["iso3"]] = prior
             continue
         try:
-            for year in (today.year - 1, today.year - 2):
+            attempts = [("reporter_exports", year) for year in (today.year - 1, today.year - 2)] if country.get("reports") else []
+            attempts += [("mirror_partner_imports", year) for year in (today.year - 1, today.year - 2)]
+            reporters = [m for m in mirror_pool if m != country["m49"]][:DENSITY_MIRROR_REPORTERS]
+            for basis, year in attempts:
                 sleep(CALL_SPACING_SECONDS)
-                density = value_density(
-                    fetch_with_retry(client, sleep, method="fetch_annual_hs6_exports", reporter=country["m49"], year=year),
-                    country["m49"],
-                )
+                if basis == "reporter_exports":
+                    rows = fetch_with_retry(client, sleep, method="fetch_annual_hs6_exports", reporter=country["m49"], year=year)
+                    density = value_density(rows, country["m49"])
+                else:
+                    rows = fetch_with_retry(client, sleep, method="fetch_annual_hs6_imports_from", reporters=reporters, partner=country["m49"], year=year)
+                    density = value_density(rows, country["m49"], field="partnerCode")
                 if density:
-                    out[country["iso3"]] = {"year": year, "fetched_on": today.isoformat(), "usd_per_kg": density}
+                    out[country["iso3"]] = {"year": year, "fetched_on": today.isoformat(), "usd_per_kg": density, "basis": basis}
                     break
             else:
-                raise RuntimeError("no HS-6 weights in the last two years")
+                raise RuntimeError("no HS-6 weights in the last two years, own or mirrored")
         except Exception as exc:
             errors.append({"id": country["iso3"], "error": str(exc)[:200]})
             if prior:
@@ -588,6 +606,7 @@ def corridor_closures(pairs: list[dict[str, Any]], lanes: dict[str, Any] | None,
         if not detour:
             continue
         usd = teu = stranded_usd = teu_days = nm_weighted = 0.0
+        exit_usd = exit_nm = exit_teu_days = 0.0
         teu_known = True
         for p in pairs:
             for leg in p.get("legs", []):
@@ -598,6 +617,11 @@ def corridor_closures(pairs: list[dict[str, Any]], lanes: dict[str, Any] | None,
                 leg_usd = value(p) * leg["share"]
                 if d.get("no_alternative"):
                     stranded_usd += leg_usd
+                    # The milder case (only the far end shut): out the open end instead.
+                    if exit_ := d.get("inside_exit"):
+                        exit_usd += leg_usd
+                        exit_nm += leg_usd * exit_["extra_nm"]
+                        exit_teu_days += (p.get("container_core_teu_est_annualized") or 0) * leg["share"] * exit_["extra_nm"] / (CLOSURE_SPEED_KN * 24)
                     continue
                 usd += leg_usd
                 nm_weighted += leg_usd * d["extra_nm"]
@@ -608,6 +632,16 @@ def corridor_closures(pairs: list[dict[str, Any]], lanes: dict[str, Any] | None,
                 teu += leg_teu * leg["share"]
                 teu_days += leg_teu * leg["share"] * d["extra_nm"] / (CLOSURE_SPEED_KN * 24)
         extra_capacity = teu_days / 365 / CLOSURE_LOAD_FACTOR if teu_known else None
+        exit_cfg = detour.get("inside_exit")
+        partial = {
+            "scenario_ko": exit_cfg.get("scenario_ko"),
+            "via_ko": exit_cfg.get("via_ko"),
+            "rerouted_usd": round(exit_usd),
+            "avg_extra_nm": round(exit_nm / exit_usd) if exit_usd else None,
+            "still_stranded_usd": round(stranded_usd - exit_usd),
+            # On top of the full closure's detours: the far end is shut in both cases.
+            "extra_capacity_teu": round((teu_days + exit_teu_days) / 365 / CLOSURE_LOAD_FACTOR) if teu_known else None,
+        } if exit_cfg else None
         out.append({
             "id": corridor["id"],
             "name_ko": corridor["name_ko"],
@@ -620,6 +654,7 @@ def corridor_closures(pairs: list[dict[str, Any]], lanes: dict[str, Any] | None,
             "extra_capacity_teu": round(extra_capacity) if extra_capacity is not None else None,
             "share_of_intra_asia_deployed_pct": round(extra_capacity / deployed_teu * 100, 2) if extra_capacity is not None and deployed_teu else None,
             "assumptions": {"speed_kn": CLOSURE_SPEED_KN, "load_factor": CLOSURE_LOAD_FACTOR, "intra_asia_deployed_teu": deployed_teu},
+            **({"far_end_only": partial} if partial else {}),
         })
     return out
 
@@ -653,7 +688,8 @@ def collect(
     imports: dict[tuple[str, str], dict[str, dict]] = {}   # (origin, dest) as seen by dest
     errors: list[dict[str, str]] = []
     densities, density_errors = refresh_densities(countries, previous, client, today, sleep)
-    pooled = pooled_density(densities)
+    # The median is of reporters' own exports; mirrored (CIF) densities don't vote.
+    pooled = pooled_density({k: v for k, v in densities.items() if v.get("basis", "reporter_exports") == "reporter_exports"})
     density_outliers: list[dict[str, Any]] = []
 
     def density_for(iso3: str) -> dict[str, float]:

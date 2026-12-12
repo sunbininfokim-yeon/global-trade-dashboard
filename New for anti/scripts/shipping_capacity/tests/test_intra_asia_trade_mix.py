@@ -220,6 +220,31 @@ class DensityTests(unittest.TestCase):
         # Taiwan never reports: its pairs use the pooled (median) densities.
         self.assertIsNotNone(pair(out, "TWN", "KOR")["container_core_teu_est_annualized"])
 
+    def test_countries_without_own_weights_get_a_mirror_density(self):
+        class Mirror(FakeComtrade):
+            mirror_calls = []
+            def fetch(self, **kwargs):
+                return [{**r, "netWgt": 0} for r in super().fetch(**kwargs)]
+
+            def fetch_annual_hs6_exports(self, *, reporter, year):
+                return [] if reporter == "704" else [hs6(reporter, "850000", 3e9, 3e7)]  # Vietnam files no HS-6
+
+            def fetch_annual_hs6_imports_from(self, *, reporters, partner, year):
+                Mirror.mirror_calls.append((partner, tuple(reporters)))
+                # Two partners' imports from it: $40/kg overall; Vietnam itself is not asked.
+                return [{"reporterCode": int(r), "partnerCode": int(partner), "cmdCode": "850000", "primaryValue": 2e9, "netWgt": 5e7}
+                        for r in reporters[:2]]
+
+        out = run(client=Mirror(), tonnes_per_teu=10)
+        by = out["value_density"]["by_reporter"]
+        self.assertEqual((by["VNM"]["basis"], by["VNM"]["usd_per_kg"]), ("mirror_partner_imports", {"85": 40.0}))
+        self.assertEqual(by["KOR"]["basis"], "reporter_exports")
+        self.assertIn("TWN", by)  # never reports: mirrored too
+        self.assertNotIn("704", dict(Mirror.mirror_calls)["704"])
+        # Mirrored densities don't move the median of reporters' own.
+        self.assertEqual(out["value_density"]["pooled_usd_per_kg"]["85"], 100.0)
+        self.assertEqual(out["value_density"]["errors"], [])
+
     def test_a_unit_error_density_is_replaced_by_the_median(self):
         class Skewed(FakeComtrade):
             def fetch(self, **kwargs):
@@ -253,6 +278,24 @@ class ClosureTests(unittest.TestCase):
              "lanes": [{"a": "CHN_N", "b": "VNM", "corridors": ["taiwan_strait"], "closure_detours": {"taiwan_strait": {"no_alternative": False, "extra_nm": 384}}},
                        {"a": "CHN_S", "b": "VNM", "corridors": [], "closure_detours": {}},
                        {"a": "KOR", "b": "TWN", "corridors": ["taiwan_strait"], "closure_detours": {"taiwan_strait": {"no_alternative": True}}}]}
+
+    def test_far_end_only_closure_lets_inside_ports_out_the_open_end(self):
+        lanes = {"corridors": [{"id": "malacca", "name_ko": "말라카", "closure_detour": {
+                     "via_ko": "순다", "restrictions": ["malacca"],
+                     "inside_exit": {"waypoint": [95.0, 6.5], "via_ko": "북쪽 출구", "scenario_ko": "남쪽만"}}}],
+                 "lanes": [{"a": "CHN_N", "b": "MYS_W", "corridors": ["malacca"],
+                            "closure_detours": {"malacca": {"no_alternative": True, "inside_exit": {"distance_nm": 4138, "extra_nm": 1684}}}},
+                           {"a": "MYS_W", "b": "NLD", "corridors": ["malacca"], "closure_detours": {"malacca": {"no_alternative": True}}}]}
+        pairs = [{"origin": "CHN", "destination": "MYS", "container_core_usd": 300, "container_core_teu_est_annualized": 365_000,
+                  "legs": [{"a": "CHN_N", "b": "MYS_W", "share": 1.0}]},
+                 {"origin": "MYS", "destination": "NLD", "container_core_usd": 100, "container_core_teu_est_annualized": 0,
+                  "legs": [{"a": "MYS_W", "b": "NLD", "share": 1.0}]}]
+        malacca = corridor_closures(pairs, lanes, None)[0]
+        self.assertEqual(malacca["stranded_usd"], 400)  # full closure: both inside
+        part = malacca["far_end_only"]
+        self.assertEqual((part["rerouted_usd"], part["avg_extra_nm"], part["still_stranded_usd"]), (300, 1684, 100))
+        # 365,000 TEU x 1684 nm / (16 kn x 24) days / 365 / 0.8
+        self.assertEqual(part["extra_capacity_teu"], round(365_000 * 1684 / 384 / 365 / 0.8))
 
     def test_detoured_legs_need_extra_slots_and_inside_ports_are_stranded(self):
         pairs = [

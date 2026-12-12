@@ -87,6 +87,28 @@ def corridors_crossed(path: list[list[float]], corridors: list[dict[str, Any]]) 
     return sorted(order, key=order.get)
 
 
+def inside_exit(a: dict[str, Any], b: dict[str, Any], corridor: dict[str, Any], route: Any, extra: dict[str, Any]) -> dict[str, Any]:
+    """A milder closure for a port inside the corridor: only the far end shut.
+
+    With ``closure_detour.inside_exit`` (Malacca: the Singapore Strait end
+    closed, the Andaman end open), the inside port sails out the open end to
+    the exit waypoint, then on with the passage restricted. Returns
+    {"inside_exit": {...}} or nothing (no exit configured, or both ends inside).
+    """
+
+    exit_ = (corridor.get("closure_detour") or {}).get("inside_exit")
+    inside = [p for p in (a, b) if corridors_crossed([p["coordinates"], p["coordinates"]], [corridor])]
+    if not exit_ or len(inside) != 1:
+        return {}
+    port, other = (a, b) if inside[0] is a else (b, a)
+    closed = sorted(set(extra.get("restrictions", ["northwest"])) | set(corridor["closure_detour"].get("restrictions", [])))
+    legs = [route(port["coordinates"], exit_["waypoint"], units="naut", **extra),
+            route(exit_["waypoint"], other["coordinates"], units="naut", **{**extra, "restrictions": closed})]
+    length = round(sum(float(leg["properties"]["length"]) for leg in legs))
+    direct = round(float(route(a["coordinates"], b["coordinates"], units="naut", **extra)["properties"]["length"]))
+    return {"inside_exit": {"distance_nm": length, "extra_nm": max(0, length - direct)}}
+
+
 def closure_detours(a: dict[str, Any], b: dict[str, Any], distance: int, crossed: list[str],
                     corridors: list[dict[str, Any]], route: Any, extra: dict[str, Any] | None = None) -> dict[str, Any]:
     """If a crossed corridor closes: the path via its detour waypoint, if that avoids it.
@@ -113,7 +135,7 @@ def closure_detours(a: dict[str, Any], b: dict[str, Any], distance: int, crossed
             legs = [route(a["coordinates"], detour["waypoint"], units="naut", **extra), route(detour["waypoint"], b["coordinates"], units="naut", **extra)]
         path = [list(a["coordinates"])] + [[float(x), float(y)] for leg in legs for x, y in leg["geometry"]["coordinates"]] + [list(b["coordinates"])]
         if corridor["id"] in corridors_crossed(path, corridors):
-            out[corridor["id"]] = {"no_alternative": True}
+            out[corridor["id"]] = {"no_alternative": True, **inside_exit(a, b, corridor, route, extra)}
             continue
         length = round(sum(float(leg["properties"]["length"]) for leg in legs))
         out[corridor["id"]] = {"no_alternative": False, "distance_nm": length, "extra_nm": max(0, length - distance)}
