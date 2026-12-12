@@ -53,6 +53,14 @@
       "url": "https://www.12371.cn/",
       "path": "^/20\\d{2}/\\d{2}/\\d{2}/ARTI",
       "titles": "公报|决议|条例|决定|讲话全文|重要讲话|通知|意见"
+    },
+    {
+      "id": "central-documents",
+      "label": "신화사 · 중앙 공식 문건",
+      "institution": "ccp",
+      "url": "https://www.news.cn/politics/zywj/index.htm",
+      "path": "/20\\d{6}/|/20\\d{2}/\\d{2}/\\d{2}/",
+      "titles": "公报|决议|条例|决定|讲话全文|答记者问|通知|意见"
     }
   ],
   "outlets": {
@@ -149,5 +157,88 @@
       "date": "2026-11-24",
       "url": "https://www.ccdi.gov.cn/toutiaon/202611/t20261124_524167.html"
     }
-  ]
+  ],
+  "party_scopes": {
+    "ccp-politburo": {
+      "label": "중앙정치국",
+      "pattern": "中央政治局|中共政治局|\\b(?:chinese |ccp |communist party )?politburo\\b"
+    },
+    "ccp-standing": {
+      "label": "정치국 상무위원회",
+      "pattern": "政治局常务委员会|政治局常委|\\bpolitburo standing committee\\b"
+    },
+    "ccp-secretariat": {
+      "label": "중앙서기처",
+      "pattern": "中央书记处",
+      "holder_path": "politburo_standing_committee.rank_order",
+      "title": "中央书记处第一书记",
+      "holder_role": "중앙서기처 제1서기"
+    },
+    "ccp-general-office": {
+      "label": "중앙판공청",
+      "pattern": "中共中央办公厅|中央办公厅|中办主任|\\bgeneral office of the (?:cpc|ccp) central committee\\b",
+      "holder_path": "central_departments.general_office.director",
+      "title": "(?:中共中央办公厅|中央办公厅|中办)主任"
+    },
+    "ccp-organization": {
+      "label": "중앙조직부",
+      "pattern": "中共中央组织部|中央组织部|中组部|\\b(?:cpc|ccp) (?:central )?organi[sz]ation department\\b",
+      "holder_path": "central_departments.organization_department.minister",
+      "title": "(?:中央组织部|中组部)部长"
+    },
+    "ccp-propaganda": {
+      "label": "중앙선전부",
+      "pattern": "中共中央宣传部|中央宣传部|中宣部",
+      "holder_path": "central_departments.propaganda_department.minister",
+      "title": "(?:中央宣传部|中宣部)部长"
+    },
+    "ccp-united-front": {
+      "label": "중앙통일전선공작부",
+      "pattern": "中央统战部|中央统一战线工作部",
+      "holder_path": "central_departments.united_front_work_department.minister",
+      "title": "(?:中央统战部|中央统一战线工作部)部长"
+    },
+    "ccp-legal-affairs": {
+      "label": "중앙정법위원회",
+      "pattern": "中央政法委(?:员会)?",
+      "holder_path": "central_departments.political_and_legal_affairs.secretary",
+      "title": "中央政法委(?:员会)?书记"
+    },
+    "ccp-discipline": {
+      "label": "중앙기율검사위원회",
+      "pattern": "中央纪委|中央纪律检查委员会|中纪委",
+      "holder_path": "politburo_standing_committee.rank_order",
+      "title": "(?:中央纪委|中纪委|中央纪律检查委员会)书记",
+      "holder_role": "중기위 서기"
+    },
+    "ccp-foreign-affairs": {
+      "label": "중앙외사공작위원회 판공실",
+      "pattern": "中央外事工作委员会办公室|中央外办",
+      "holder_path": "politburo.active",
+      "title": "(?:中央外事工作委员会办公室|中央外办)主任",
+      "holder_role": "중앙외사판공실"
+    },
+    "ccp-policy-research": {
+      "label": "중앙정책연구실",
+      "pattern": "中央政策研究室",
+      "holder_path": "central_departments.policy_research_office.director",
+      "title": "中央政策研究室主任"
+    },
+    "ccp-finance-office": {
+      "label": "중앙재경위원회 판공실",
+      "pattern": "中央财经委员会办公室|中央财办|中财办",
+      "holder_path": "central_departments.cfeac_office.director",
+      "title": "(?:中央财经委员会办公室|中央财办|中财办)主任"
+    },
+    "ccp-military-civil": {
+      "label": "중앙군민융합발전위원회 판공실",
+      "pattern": "中央军民融合发展委员会办公室|中央军民融合办",
+      "holder_path": "central_departments.mcf_office.director",
+      "title": "(?:中央军民融合发展委员会办公室|中央军民融合办)主任"
+    },
+    "ccp-party-groups": {
+      "label": "부처 당조·당위 전체",
+      "pattern": "党组(?:书记|成员|会议|扩大会议)|党委(?:书记|会议|扩大会议)|\\bparty leadership group\\b"
+    }
+  }
 }

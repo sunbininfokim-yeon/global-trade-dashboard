@@ -1,7 +1,7 @@
 import { escapeHtml } from '../../ui.js';
 import { orgBox, orgGrid, rowList, disclosure, noteLine, expandableGrid } from './org-chart.js';
 import { personName, personLine, isFallen, statusKo } from './china.js';
-import { usaPoliticsNewsButton } from './usa-politics-news.js?v=19';
+import { usaPoliticsNewsButton, usaPoliticsPersonSlot } from './usa-politics-news.js?v=20';
 import { chnLeadersToggle } from './chn-leaders.js';
 
 // 중국 우측 대시보드의 세 화면 -- 공산당 / 군부 / 국무원. 셋 다 미국 행정부 화면과
@@ -108,6 +108,7 @@ const pscBoxes = (standing) => (standing.rank_order || []).map((row, index) => o
     title: shortTitle(row.role_ko || row.title_ko, row.title_ko),
     person: personWithStatus(row),
     strike: isFallen(row),
+    action: usaPoliticsPersonSlot(row.name_ko || row.name_zh),
 }));
 
 // 정치국은 상무위 7인을 포함한다. 같은 사람을 두 단에 두 번 그리면 인원이 부풀려
@@ -143,13 +144,14 @@ const politburoRoster = (politburo, standing) => {
         <span>${escapeHtml(row.role_ko || row.title_ko || mark)}</span>
         <strong class="${isFallen(row) ? 'elections-fallen' : ''}">${escapeHtml(personWithStatus(row) || '불명')}</strong>
         <em class="elections-person-mark">${escapeHtml(mark)}</em>
+        ${usaPoliticsPersonSlot(row.name_ko || row.name_zh)}
     </div>`);
 };
 
 // 골격의 match_ko 키워드로 leadership 안의 사람을 찾는다. 파일이 직접 사람을 들고
 // 있으면(name_ko/name_en) 그쪽이 우선이고, 아무것도 못 찾으면 '명단 수집 예정' --
 // 공석이라는 뜻이 아니다.
-const partyPostBoxes = (leadership) => {
+const partyPostBoxes = (leadership, institutions) => {
     const partyState = leadership.party_state || {};
     const organs = leadership.security_organs || {};
     const pool = [
@@ -165,12 +167,17 @@ const partyPostBoxes = (leadership) => {
             }),
         ...Object.values(organs).filter((value) => value && typeof value === 'object' && (value.name_ko || value.name_en)),
     ];
+    const scopes = new Map(Object.entries(institutions || {})
+        .filter(([, entry]) => entry.group === 'party').map(([key, entry]) => [entry.label, key]));
     return PARTY_POSTS.map((post) => {
         const supplied = post.name_ko || post.name_en ? post : null;
         const match = supplied || pool.find((row) => (post.match_ko || [])
             .some((needle) => String(row.role_ko || row.title_ko || '').includes(needle)));
+        const institution = scopes.get(post.ko);
         return orgBox({
             ko: post.ko,
+            action: (institution ? usaPoliticsNewsButton('이 당직 관련 기사', { institution }) : '')
+                + usaPoliticsPersonSlot(match?.name_ko || match?.name_zh),
             en: post.en,
             title: post.head_title_ko || match?.title_ko,
             person: personWithStatus(match),
@@ -239,7 +246,9 @@ const constituentDepartmentBox = (dept) => {
     const showSecretaryName = secretaryNamed && secretary.same_as_minister !== true;
     return orgBox({
         ko: dept.title_ko,
-        action: usaPoliticsNewsButton('관련 기사', { institution: dept.id }),
+        action: usaPoliticsNewsButton('부처 관련 기사', { institution: dept.id })
+            + (secretary?.organ !== 'not_applicable'
+                ? usaPoliticsNewsButton('당조·당위 관련 기사', { institution: `${dept.id}-secretary` }) : ''),
         en: dept.title_en || dept.title_zh || '',
         title: minister?.title_ko || '',
         person: vacant ? personName(minister) : personWithStatus(minister),
@@ -426,10 +435,12 @@ export const chnParty = (country) => {
 
     return chnLeadersToggle(`
         <p class="section-title">1 · 정치국 상무위원회 ${standing.n ? `${standing.n}인` : ''}</p>
+        ${usaPoliticsNewsButton('상무위원회 관련 기사', { institution: 'ccp-standing' })}
         ${orgGrid(pscBoxes(standing))}
         ${noteLine(standing.source ? `서열은 공식 발표 순서입니다 · 출처 ${standing.source}` : '서열은 공식 발표 순서입니다.')}
 
         <p class="section-title">2 · 중앙정치국 ${politburo.active_n_approx ? `현원 약 ${politburo.active_n_approx}인` : ''}</p>
+        ${usaPoliticsNewsButton('중앙정치국 관련 기사', { institution: 'ccp-politburo' })}
         ${nonPsc.length ? expandableGrid({
         boxes: nonPsc.slice(0, POLITBURO_HEADLINE).map(politburoBox),
         hint: `명부 순서 앞 ${Math.min(POLITBURO_HEADLINE, nonPsc.length)}인 · 박스를 누르면 정치국 전원 ${roster.length}인`,
@@ -441,7 +452,7 @@ export const chnParty = (country) => {
         ${noteLine(politburo.note_ko)}
 
         <p class="section-title">3 · 공산당 주요 직위</p>
-        ${orgGrid(partyPostBoxes(leadership))}
+        ${orgGrid(partyPostBoxes(leadership, country.china_politics_feed?.executive_institutions))}
         ${noteLine('사람이 비어 있는 칸은 명단 미수집이며, 그 자리가 공석이라는 뜻이 아닙니다.')}
 
         ${disclosure(`당·군 실각·조사 ${fallenRows.length}인 · 전체`, fallenRows)}

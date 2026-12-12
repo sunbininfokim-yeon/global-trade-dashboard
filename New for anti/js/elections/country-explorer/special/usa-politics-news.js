@@ -41,7 +41,7 @@ const COUNTRY_FEEDS = {
         streams: { policy: STREAMS.policy, reports: STREAMS.reports, news: STREAMS.news },
         groups: { agencies: '공식 기관', congress: '전국인민대표대회' },
         sections: { party: 'ccp', state_council: 'state_council', military: 'cmc' },
-        personScopes: { ccp: ['party'], state_council: ['council', 'ministers', 'bank', 'npc'], cmc: ['military'] },
+        personScopes: { ccp: ['party', 'party_secretaries'], state_council: ['council', 'ministers', 'party_secretaries', 'bank', 'npc'], cmc: ['military'] },
         fed: false,
     },
     USA: {
@@ -427,7 +427,7 @@ const PEOPLE_BY_INSTITUTION = {
     party_leadership: ['parties', 'shadow'],
 };
 const nameKey = (name) => String(name || '').replace(/^(?:Rep|Sen)\.\s+/i, '')
-    .normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().match(/[a-z0-9]+/g)?.join(' ') || '';
+    .normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().match(/[\p{L}\p{N}]+/gu)?.join(' ') || '';
 
 export const usaPoliticsPersonSlot = (name) => name ? (
     `<span class="usa-politics-person-slot" data-usa-news-person-name="${escapeHtml(name)}"></span>`
@@ -541,7 +541,12 @@ export const relatedUsaPoliticsHtml = (institution, country = 'USA') => `<sectio
         ${usaPoliticsNewsButton('언론 기사 보기', { stream: 'news', institution })}
         ${COUNTRY_FEEDS[country].streams.social ? usaPoliticsNewsButton('소셜 게시물 보기', { stream: 'social', institution }) : ''}
     </div>
-    ${country === 'CHN' && institution === 'state_council' ? `<div class="usa-politics-agency-links">
+    ${country === 'CHN' && institution === 'ccp' ? `<div class="usa-politics-agency-links">
+        ${usaPoliticsNewsButton('중앙판공청 관련 기사', { institution: 'ccp-general-office' })}
+        ${usaPoliticsNewsButton('중앙조직부 관련 기사', { institution: 'ccp-organization' })}
+        ${usaPoliticsNewsButton('부처 당조·당위 전체 기사', { institution: 'ccp-party-groups' })}
+        ${usaPoliticsNewsButton('중앙기율검사위원회 공식 공고', { stream: 'policy', institution: 'ccp-discipline' })}
+    </div>` : country === 'CHN' && institution === 'state_council' ? `<div class="usa-politics-agency-links">
         ${usaPoliticsNewsButton('전인대 공식 발표·임면', { stream: 'policy', institution: 'npc' })}
         ${usaPoliticsNewsButton('인민은행 공식 발표', { stream: 'policy', institution: 'pbc' })}
         ${usaPoliticsNewsButton('인민은행 관련 기사', { stream: 'news', institution: 'pbc' })}

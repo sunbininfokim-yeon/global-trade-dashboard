@@ -29,7 +29,7 @@ DATE = re.compile(r"(20\d{2})[-/]?(\d{2})[-/]?(\d{2})")
 PAN_BASIS = "대만의 범람(국민당 계열)·범록(민진당 계열) 편집 성향에 대한 매체 단위 연구"
 PAN_SOURCE = "https://www.tandfonline.com/doi/full/10.1080/17512786.2022.2110928"
 TOPICS = {
-    "domestic": ("중국 국내 정치", r"政治局|全会|人大|国务院|反腐|纪委|任免|处分|党纪|politburo"),
+    "domestic": ("중국 국내 정치", r"政治局|全会|人大|国务院|反腐|纪委|任免|处分|党纪|党组|党委|politburo"),
     "finance": ("경제·재정·통화", r"财政|预算|央行|人民银行|金融|货币|利率|债务|经济|通膨|inflation|monetary|stimulus"),
     "security": ("외교·안보", r"外交|国防|军委|解放军|台海|台湾|南海|制裁|安全|taiwan|defen[cs]e|military"),
     "trade": ("통상·산업", r"贸易|关税|商务部|出口|稀土|供应链|产业|半导体|trade|tariff|semiconductor"),
@@ -42,6 +42,7 @@ INSTITUTIONS = {
     "ccdi": ("중앙기율검사위원회", r"中央纪委|中央纪律检查委员会|中央纪委国家监委", "https://www.ccdi.gov.cn/"),
 }
 GROUPS = {"party": "공산당 지도부", "council": "국무원 지도부", "ministers": "국무원 부처장",
+          "party_secretaries": "부처 당조·당위 서기",
           "npc": "전인대 지도부", "military": "중앙군사위원회", "bank": "인민은행 지도부"}
 OFFICE_DOCUMENT = re.compile(r"^(?:中华人民共和国主席令|全国人民代表大会常务委员会(?:决定)?任免(?:名单)?|国务院任免国家工作人员)")
 FORMER = re.compile(r"(?:前(?:任)?|原|卸任|时任|前中国|former\s+|ex[- ])$", re.I)
@@ -151,6 +152,18 @@ def press_plan(outlets):
             "q": f"({query}) site:{domain} when:{WINDOW_DAYS}d", "hl": hl, "gl": country, "ceid": ceid,
         })
         yield {"id": f"press-{domain}", "label": entry["label"], "url": url, "domain": domain}
+        if entry.get("english"):
+            party_query = 'China (Politburo OR "Party secretary" OR "party leadership group")'
+        elif entry.get("mainland"):
+            party_query = '中央政治局 OR 中央组织部 OR 中共中央办公厅 OR 党组书记 OR 党组会议 OR 党委书记'
+        else:
+            party_query = '中共政治局 OR 中組部 OR 中共中央辦公廳 OR 黨組書記 OR 黨組會議 OR 中國黨委書記'
+        party_url = "https://news.google.com/rss/search?" + urlencode({
+            "q": f"({party_query}) site:{domain} when:{WINDOW_DAYS}d", "hl": hl, "gl": country, "ceid": ceid,
+        })
+        yield {"id": f"press-party-{domain}", "label": f"{entry['label']} · 당 지도부", "url": party_url, "domain": domain,
+               "publisher": entry["label"], "require_party": True}
+
 
 
 def press_records(source, reader):
@@ -167,7 +180,7 @@ def press_records(source, reader):
         if title and published:
             title = title.removesuffix(" - " + (attribution.text or "").strip()).strip()
             if title not in {"详情页", "詳情頁", "首頁", "首页", "Home", ""}:
-                yield title, url, published, source["label"], domain
+                yield title, url, published, source.get("publisher", source["label"]), domain
 
 
 def seat(person, key, role, group, scope, title="", source_url=None):
@@ -182,11 +195,34 @@ def seat(person, key, role, group, scope, title="", source_url=None):
             "since": person.get("since")}
 
 
+def party_holder(party, scope):
+    value = party
+    for key in scope["holder_path"].split("."):
+        value = value.get(key, {})
+    if "holder_role" in scope:
+        return next((row for row in value if scope["holder_role"] in row.get("role_ko", "")), {})
+    return value or {}
+
+
+def department_party_scopes(departments):
+    return {
+        f"{dept['id']}-secretary": {
+            "label": f"{dept['title_ko']} 당조·당위",
+            "pattern": rf"{re.escape(dept['title_zh'])}(?:召开|举行)?(?:党组|党委)",
+            "title": rf"{re.escape(dept['title_zh'])}(?:党组|党委)书记",
+            "parent": dept["id"],
+        }
+        for dept in departments
+        if (dept.get("party_group_secretary") or {}).get("organ") != "not_applicable"
+    }
+
+
 def office_reference(board, config):
     country = next(row for row in board["countries"] if row["iso3"] == "CHN")
     leaders = country["leadership"]
     party = leaders["party_state"]
     council = party["state_council"]
+    party_scopes = {**config.get("party_scopes", {}), **department_party_scopes(council["constituent_departments"])}
     offices = [
         seat(party["general_secretary"], "ccp-chief", "총서기", "party", "ccp", "中共中央总书记|中共总书记"),
         seat(council["premier"], "premier", "국무원 총리", "council", "state_council", "国务院总理"),
@@ -197,9 +233,10 @@ def office_reference(board, config):
         for person in council[key]:
             if person.get("name_zh"):
                 offices.append(seat(person, key + "-" + person.get("name_zh", ""), label, "council", "state_council"))
-    for key, office in party["central_departments"].items():
-        if isinstance(office, dict) and office.get("director"):
-            offices.append(seat(office["director"], key, office["title_ko"] + " 책임자", "party", "ccp"))
+    for key, scope in party_scopes.items():
+        if "holder_path" in scope:
+            holder = party_holder(party, scope)
+            offices.append(seat(holder, key, holder.get("title_ko") or scope["label"], "party", key, scope["title"]))
     for person in leaders["cmc"]["active_core"]:
         offices.append(seat(person, "cmc-" + person.get("name_zh", ""), person["title_ko"], "military", "cmc"))
     for item in config["additional_offices"]:
@@ -215,9 +252,10 @@ def office_reference(board, config):
         if row:
             offices.append(row)
         party_secretary = department.get("party_group_secretary") or {}
-        suffix = "党委书记" if party_secretary.get("organ") == "party_committee" else "党组书记"
-        offices.append(seat(party_secretary, key + "-secretary", department["title_ko"] + " " + party_secretary.get("title_ko", "당서기"),
-                            group, key, name + suffix))
+        party_key = f"{key}-secretary"
+        if party_key in party_scopes:
+            offices.append(seat(party_secretary, party_key, department["title_ko"] + " " + party_secretary.get("title_ko", "당서기"),
+                                "party_secretaries", party_key, party_scopes[party_key]["title"]))
         templates[title] = {"office_id": key, "institution": key, "role": department["title_ko"] + " 기관장",
                             "group": group, "title": title}
     former = []
@@ -312,14 +350,13 @@ def match_people(title, day, people, affiliations):
         for row in terms:
             if not row["title_pattern"] or not is_in_term(row, day):
                 continue
-            for alias in row["title_pattern"].split("|"):
-                for hit in re.finditer(re.escape(simplified(alias)), text):
-                    if FORMER.search(text[:hit.start()]):
-                        continue
-                    if any(old["office_id"] == row["office_id"] and not is_in_term(old, day)
-                           for other in named if other != pid for old in affiliations[other]):
-                        continue
-                    candidates[alias].add(pid)
+            for hit in re.finditer(row["title_pattern"], text):
+                if FORMER.search(text[:hit.start()]):
+                    continue
+                if any(old["office_id"] == row["office_id"] and not is_in_term(old, day)
+                       for other in named if other != pid for old in affiliations[other]):
+                    continue
+                candidates[hit[0]].add(pid)
     for alias, ids in candidates.items():
         if len(ids) == 1:
             pid = next(iter(ids))
@@ -327,14 +364,18 @@ def match_people(title, day, people, affiliations):
     return list(named.values())
 
 
-def item(record, source, people, affiliations, outlets, departments):
+def item(record, source, people, affiliations, outlets, departments, party_scopes=None):
     title, url, published, publisher, domain = record
     text = simplified(title)
     day = published.astimezone(BEIJING).date().isoformat()
     matched = match_people(title, day, people, affiliations)
     direct = source.get("institution")
+    party_scopes = party_scopes or {}
     explicit = {key for key, (_, pattern, _) in INSTITUTIONS.items()
                 if any(not FORMER.search(text[:hit.start()]) for hit in re.finditer(pattern, text))}
+    explicit.update(key for key, scope in party_scopes.items() if any(
+        not FORMER.search(text[:hit.start()]) for hit in re.finditer(scope["pattern"], text)
+    ))
     for dept in departments:
         if any(not FORMER.search(text[:hit.start()]) for hit in re.finditer(re.escape(dept["title_zh"]), text)):
             explicit.add(dept["id"])
@@ -342,7 +383,16 @@ def item(record, source, people, affiliations, outlets, departments):
         for office in affiliations[person["id"]]:
             if office["until"] and office["until"] <= day and not is_in_term(office, day):
                 explicit.difference_update(office["institutions"])
-    scopes = set(office_scopes(matched, affiliations, day)) | explicit
+    # A name-only match supports the person's timeline. A specific party body
+    # requires wording from the headline so that concurrent offices stay distinct.
+    current = set(office_scopes(matched, affiliations, day))
+    scopes = current.difference(party_scopes) | explicit
+    if scopes.intersection(party_scopes) or direct == "ccdi":
+        scopes.add("ccp")
+    if any(party_scopes.get(key, {}).get("parent") for key in scopes):
+        scopes.add("ccp-party-groups")
+    if direct == "ccdi":
+        scopes.add("ccp-discipline")
     if direct:
         scopes.add(direct)
     if scopes.intersection(department["id"] for department in departments if department["id"] != "pbc"):
@@ -373,6 +423,7 @@ def item(record, source, people, affiliations, outlets, departments):
 
 def refresh(config, board, previous, now, reader=fetch, reports=()):
     reference, templates, as_of, departments, former = office_reference(board, config)
+    party_scopes = {**config.get("party_scopes", {}), **department_party_scopes(departments)}
     sources = [*config["sources"], *press_plan(config["outlets"])]
     old_status = {row["id"]: row for row in previous.get("sources", [])}
     old_items = previous.get("items", []) + previous.get("major_reports", [])
@@ -396,22 +447,29 @@ def refresh(config, board, previous, now, reader=fetch, reports=()):
          if row[2].astimezone(BEIJING).date().isoformat() > as_of], templates, reader
     )
     all_events = {tuple(sorted(row.items())): row for row in [*previous.get("office_events", []), *events]}
+    previous_terms = [
+        {**row, "institutions": [row["office_id"]], "group": "party_secretaries"}
+        if row["office_id"] in party_scopes and party_scopes[row["office_id"]].get("parent") else row
+        for row in previous.get("office_terms", [])
+    ]
     prior = {(row["office_id"], row["person_id"], row.get("since")): row
-             for row in [*former, *previous.get("office_terms", [])]}
+             for row in [*former, *previous_terms]}
     history = office_history(reference, templates, as_of, all_events.values(), prior.values())
     people, affiliations = directory(history), person_terms(history)
     statuses, items = [], {}
     for source, records, error in collected:
         key = source["id"]
         group = "media" if "domain" in source else "congress" if key == "npc" else "agencies"
-        rows = [item(record, source, people, affiliations, config["outlets"], departments) for record in records]
+        rows = [item(record, source, people, affiliations, config["outlets"], departments, party_scopes) for record in records]
         seen_ids = {row["id"] for row in rows}
         # Older links remain visible within the window, even if a source retracts or stops listing one.
         for old in old_items:
             if key not in old.get("source_ids", ()) or utc(old["published_at"]) < cutoff or old["id"] in seen_ids:
                 continue
             record = (old["title"], old["url"], utc(old["published_at"]), old["publisher"], old.get("publisher_domain", ""))
-            rows.append(item(record, source, people, affiliations, config["outlets"], departments))
+            rows.append(item(record, source, people, affiliations, config["outlets"], departments, party_scopes))
+        if source.get("require_party"):
+            rows = [row for row in rows if row["institutions"] and set(row["institutions"]).intersection(party_scopes)]
         status = "stale" if error and rows else "unavailable" if error else "ok"
         statuses.append({"id": key, "label": source["label"], "feed_url": source["url"], "group": group, "status": status,
                          "last_success_at": old_status.get(key, {}).get("last_success_at") if error else now.isoformat(),
@@ -426,13 +484,14 @@ def refresh(config, board, previous, now, reader=fetch, reports=()):
     catalog = {key: {"label": label, "official_url": url} for key, (label, _, url) in INSTITUTIONS.items()}
     catalog.update({dept["id"]: {"label": dept["title_ko"], "official_url": (dept.get("minister") or {}).get("official_url")}
                     for dept in departments})
+    catalog.update({key: {"label": scope["label"], "group": "party"} for key, scope in party_scopes.items()})
     configured = {source["id"]: source for source in config["sources"]}
     for notice in config.get("verified_notices", []):
         moment = article_date(notice["date"])
         if cutoff <= moment <= now:
             source = configured[notice["source"]]
             record = (notice["title"], notice["url"], moment, host(notice["url"]), "")
-            row = item(record, source, people, affiliations, config["outlets"], departments)
+            row = item(record, source, people, affiliations, config["outlets"], departments, party_scopes)
             items.setdefault(row["id"], row)
     ordered = latest(items.values())
     major_reports = latest([*(row for row in ordered if row["stream"] == "reports"),

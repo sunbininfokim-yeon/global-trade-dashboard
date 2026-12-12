@@ -1,5 +1,6 @@
 // Apply only office changes from explicit appointment notices to the existing organization chart.
 export const chinaOfficeView = (country, briefing) => {
+    country = { ...country, china_politics_feed: briefing };
     const council = country.leadership?.party_state?.state_council;
     if (!council?.constituent_departments || !briefing.office_events?.length) return country;
     const affected = new Set(briefing.office_events.map(({ title }) => title));

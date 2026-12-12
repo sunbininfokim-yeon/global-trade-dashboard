@@ -1,7 +1,9 @@
 import unittest
 from datetime import datetime, timezone
 
-from refresh_chn_politics_news import appointment_events, directory, item, match_people, office_history, person_terms, seat
+from refresh_chn_politics_news import (
+    appointment_events, department_party_scopes, directory, item, match_people, office_history, person_terms, seat,
+)
 
 
 class ChinaPoliticsTests(unittest.TestCase):
@@ -38,6 +40,29 @@ class ChinaPoliticsTests(unittest.TestCase):
         docs = [("全国人民代表大会常务委员会任免名单", self.url, self.day, "전인대", "")]
         content = "<p>决定接受调查。任命李某为工业和信息化部副部长。</p>"
         self.assertEqual(appointment_events(docs, self.templates, lambda _: content.encode()), ([], []))
+
+
+    def test_department_party_secretary_is_separate_from_minister(self):
+        dept = {"id": "miit", "title_zh": "工业和信息化部", "title_ko": "공업정보화부"}
+        scopes = department_party_scopes([dept])
+        key = "miit-secretary"
+        term = seat({"name_zh": "王某甲", "since": "2026-12-01"}, key,
+                    "당조서기", "party_secretaries", key, scopes[key]["title"])
+        history = office_history([self.old, term], self.templates, "2026-12-02", [])
+        people, affiliations = directory(history), person_terms(history)
+        source = {"id": "press-test", "domain": "udn.com"}
+        ratings = {"udn.com": {"perspective": "taiwan_pan_blue"}}
+
+        def classify(title):
+            return item((title, self.url, self.day, "聯合報", "udn.com"), source,
+                        people, affiliations, ratings, [dept], scopes)
+
+        row = classify("工業和信息化部黨組書記主持會議")
+        self.assertIn(key, row["institutions"])
+        self.assertIn("ccp-party-groups", row["institutions"])
+        self.assertEqual([person["id"] for person in row["people"]], ["王某甲"])
+        self.assertNotIn(key, classify("工業和信息化部部長李樂成出席會議")["institutions"])
+        self.assertNotIn(key, classify("王某甲出席會議")["institutions"])
 
 
 if __name__ == "__main__":
