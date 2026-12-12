@@ -12,6 +12,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 import urllib.error
 
 from shipping_capacity.intra_asia_trade_mix import (
+    observed_check,
     china_split, collect, compact_chapters, corridor_closures, corridor_exposure, expand_chapters, fetch_with_retry, node_shares, pair_legs, pooled_density, tidy, value_density,
 )
 
@@ -270,6 +271,30 @@ class DensityTests(unittest.TestCase):
         calls = Counting.annual_calls
         run(client=Counting(), previous=first)
         self.assertEqual(Counting.annual_calls, calls)
+
+
+class ObservedCheckTests(unittest.TestCase):
+    @staticmethod
+    def live(tonnes_per_day, days=365):
+        return {"metric_histories": {"container": {"history": [{"date": f"d{i}", "value": tonnes_per_day} for i in range(days)]}}}
+
+    def test_ratio_is_read_against_undisturbed_corridors(self):
+        corridors = [{"id": "malacca", "container_core_teu_est": 1000}, {"id": "panama", "container_core_teu_est": 1000},
+                     {"id": "gibraltar", "container_core_teu_est": 1000}, {"id": "bab_el_mandeb", "container_core_teu_est": 1000},
+                     {"id": "hormuz", "container_core_teu_est": 1000}]
+        # Model: 1000 TEU x 10 t = 10,000 t a year. Baselines observe 1.5x, 2x, 2.5x; Bab el-Mandeb 0.2x.
+        live = {"malacca": self.live(15000 / 365), "panama": self.live(20000 / 365), "gibraltar": self.live(25000 / 365),
+                "bab_el_mandeb": self.live(2000 / 365), "hormuz": self.live(1.0, days=100)}
+        check = observed_check(corridors, live, 10, {"baseline_corridors": ["malacca", "panama", "gibraltar"]})
+        self.assertEqual(check["baseline_ratio"], 2.0)
+        rows = {r["id"]: r for r in check["corridors"]}
+        self.assertEqual((rows["bab_el_mandeb"]["ratio"], rows["bab_el_mandeb"]["vs_baseline"]), (0.2, 0.1))
+        self.assertNotIn("hormuz", rows)  # 100 days is not a year
+
+    def test_nothing_without_observations_or_config(self):
+        corridors = [{"id": "malacca", "container_core_teu_est": 1000}]
+        self.assertIsNone(observed_check(corridors, None, 10, {"baseline_corridors": ["malacca"]}))
+        self.assertIsNone(observed_check(corridors, {"malacca": self.live(1.0)}, 10, None))
 
 
 class ClosureTests(unittest.TestCase):

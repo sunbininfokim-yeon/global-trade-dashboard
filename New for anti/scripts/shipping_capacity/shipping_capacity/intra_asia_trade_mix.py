@@ -659,6 +659,49 @@ def corridor_closures(pairs: list[dict[str, Any]], lanes: dict[str, Any] | None,
     return out
 
 
+OBSERVED_MIN_DAYS = 300  # of the last 365: a shorter record is not a year
+
+
+def observed_check(corridors: list[dict[str, Any]], chokepoints_live: dict[str, Any] | None,
+                   tonnes_per_teu: float | None, spec: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Each corridor's modelled cargo against PortWatch's observed container transits.
+
+    The model routes every leg by the shortest sea route; ships may not (the
+    Red Sea diversion round the Cape). Observed = PortWatch's estimated
+    container trade tonnes over the last 365 days at the chokepoint, which
+    also carries trade outside the 30 economies and transshipment, so it
+    normally exceeds the model. The ratio is therefore read against its usual
+    level: the median over baseline corridors where routing is undisturbed.
+    ``vs_baseline`` near 1 = the model's routing holds; well below = cargo is
+    going round; well above = diverted cargo arriving.
+    """
+
+    if not spec or not chokepoints_live or not tonnes_per_teu:
+        return None
+    rows = []
+    for corridor in corridors:
+        live = chokepoints_live.get(corridor["id"]) or {}
+        history = (((live.get("metric_histories") or {}).get("container") or {}).get("history")) or []
+        values = [x.get("value") for x in history[-365:] if isinstance(x.get("value"), (int, float))]
+        teu = corridor.get("container_core_teu_est")
+        if len(values) < OBSERVED_MIN_DAYS or not teu:
+            continue
+        observed = sum(values) / len(values) * 365
+        model = teu * tonnes_per_teu
+        rows.append({"id": corridor["id"], "observed_container_t": round(observed), "model_container_t": round(model),
+                     "ratio": round(observed / model, 3), "days": len(values), "latest_date": history[-1].get("date")})
+    baseline_ids = spec.get("baseline_corridors", [])
+    ratios = sorted(r["ratio"] for r in rows if r["id"] in baseline_ids)
+    if not ratios:
+        return None
+    mid = len(ratios) // 2
+    baseline = ratios[mid] if len(ratios) % 2 else (ratios[mid - 1] + ratios[mid]) / 2
+    for r in rows:
+        r["vs_baseline"] = round(r["ratio"] / baseline, 3)
+    return {"baseline_corridors": baseline_ids, "baseline_ratio": round(baseline, 3), "window_days": 365,
+            "source": "PortWatch chokepoint capacity_container (estimated trade tonnes)", "corridors": rows}
+
+
 def collect(
     config: dict[str, Any],
     previous: dict[str, Any] | None,
@@ -668,6 +711,7 @@ def collect(
     monitor: dict[str, Any] | None = None,
     tonnes_per_teu: float | None = None,
     deployed_teu: float | None = None,
+    chokepoints_live: dict[str, Any] | None = None,
     today: date | None = None,
     now: datetime | None = None,
     sleep: Callable[[float], None] = time.sleep,
@@ -786,8 +830,9 @@ def collect(
         "tonnes_per_teu": tonnes_per_teu,
         "pairs": compact_chapters(pairs) if config.get("compact_chapters") else pairs,
         **({"chapter_names_ko": names} if config.get("compact_chapters") else {}),
-        "corridors": corridor_exposure(pairs, lanes),
+        "corridors": (corridors := corridor_exposure(pairs, lanes)),
         "closures": corridor_closures(pairs, lanes, deployed_teu),
+        **({"observed_check": check} if (check := observed_check(corridors, chokepoints_live, tonnes_per_teu, config.get("observed_check"))) else {}),
         "errors": errors,
     }
 
@@ -819,13 +864,15 @@ def main(argv: list[str] | None = None) -> int:
         monitor = None  # China split falls back to the configured default
     tonnes_per_teu = json.loads(CASCADE_CONFIG_PATH.read_text(encoding="utf-8")).get("cargo_tonnes_per_teu")
     try:
-        cascade = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8")).get("container_cascade") or {}
+        snapshot = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
+        cascade = snapshot.get("container_cascade") or {}
         deployed_teu = next((d.get("deployed_teu") for d in cascade.get("donor_trades", []) if d.get("is_local")), None)
+        chokepoints_live = snapshot.get("chokepoints_live")
     except (OSError, ValueError):
-        deployed_teu = None
+        deployed_teu = chokepoints_live = None
     try:
         payload = collect(config, previous, client=ComtradeClient(key), lanes=lanes, monitor=monitor,
-                          tonnes_per_teu=tonnes_per_teu, deployed_teu=deployed_teu)
+                          tonnes_per_teu=tonnes_per_teu, deployed_teu=deployed_teu, chokepoints_live=chokepoints_live)
     except RuntimeError as exc:
         print(f"::error::{exc}", file=sys.stderr)
         return 1
