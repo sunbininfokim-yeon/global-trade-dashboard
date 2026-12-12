@@ -2,7 +2,7 @@ import { countryEvents, readableSpectrum, screenStatus } from '../data/selectors
 import { escapeHtml, formatDate, personLinkHtml, stateLabel } from '../ui.js';
 import { usaSections } from './special/usa.js?v=3';
 import { mountUsaElectionResults, usaElectionResults } from './special/usa-election-results.js?v=6';
-import { usaLegislature } from './special/usa-legislature.js?v=22';
+import { usaLegislature } from './special/usa-legislature.js?v=23';
 import {
     mountUsaPoliticsNews, mountUsaPoliticsRelated, relatedUsaPoliticsHtml, politicsInstitution, hasPoliticsFeed, franceOfficeCards,
     usaPoliticsNewsPlaceholder, usaPoliticsPersonSlot, usaPoliticsInstitutionSlot, mountUsaPoliticsFocus,

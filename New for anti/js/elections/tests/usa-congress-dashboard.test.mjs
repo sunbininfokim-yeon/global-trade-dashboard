@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import { usaLegislature } from '../country-explorer/special/usa-legislature.js';
@@ -62,6 +63,22 @@ test('Senate voting groups do not count as documented affiliations', () => {
     assert.match(html, /Voting segment · 1명[\s\S]*공개 계파·연대 미확인 · 1명/);
     assert.match(html, /상원 일정/);
     assert.doesNotMatch(html, /Group A|예산기한/);
+});
+
+test('120th House GOP caucus appointments render with sources alongside the 119th rosters', () => {
+    const snapshot = structuredClone(country);
+    const rosters = JSON.parse(readFileSync(new URL('../../../public/data/usa_congress_dashboard_v1.json', import.meta.url)));
+    snapshot.us_congress_dashboard.rosters = rosters;
+    const appointments = rosters.chambers.house.incoming_factions.GOP.flatMap((group) => group.leaders);
+    assert.ok(appointments.every((row) => rosters.people[row.bioguide_id] && row.source_url.startsWith('https://')));
+    assert.equal(appointments.find((row) => row.bioguide_id === 'M001228')?.district_120, 'UT-03');
+    const html = usaLegislature(snapshot, 'house');
+    assert.match(html, /계파 분류 · 119대[\s\S]*120대 코커스 인선[\s\S]*전체 회원 명단 미확인/);
+    assert.match(html, /하원 프리덤 코커스 · 지도부·이사회 2명 확인/);
+    assert.match(html, /공화당 연구위원회 · 지도부·작업반 5명 확인/);
+    assert.match(html, /서부 지역 코커스 · 지역·정책 연대 지도부 2명 확인/);
+    assert.match(html, /UT-03[\s\S]*Celeste Maloy/);
+    assert.doesNotMatch(usaLegislature(snapshot, 'senate'), /120대 코커스 인선/);
 });
 
 test('Senate official snapshot displays officers, independents and verified meetings within the term', () => {
