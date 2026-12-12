@@ -1,4 +1,4 @@
-import { renderCountryShell } from './country-shell.js?v=37';
+import { renderCountryShell } from './country-shell.js?v=39';
 import { loadIsraelElectionAnalysis } from '../data/israel-service.js?v=2';
 import { renderWorldElectionMap } from './world-map.js';
 import { renderCountryMap } from './country-map.js?v=12';
@@ -13,7 +13,7 @@ import { loadUsaElectionRatings } from '../data/rating-service.js';
 import { nationalMonitoringStates, renderUsaElectionNational } from './special/usa-election-national.js?v=15';
 import { loadCongressionalDistricts, prefetchCongressionalDistricts } from '../data/geo-service.js?v=2';
 import { applyEopChart } from './special/usa-executive.js';
-import { applyCnPartyChart } from './special/chn-org.js';
+import { applyCnPartyChart } from './special/chn-org.js?v=2';
 import { loadCnPartyChart, loadCnLeaders } from '../data/chn-service.js';
 import { focusCnRegion } from './special/chn-leaders.js';
 import { loadPersonnel } from '../data/personnel-service.js';
