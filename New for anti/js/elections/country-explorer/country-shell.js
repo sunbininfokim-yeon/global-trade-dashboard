@@ -6,8 +6,9 @@ import { usaLegislature } from './special/usa-legislature.js?v=21';
 import {
     mountUsaPoliticsNews, mountUsaPoliticsRelated, relatedUsaPoliticsHtml, politicsInstitution, hasPoliticsFeed, franceOfficeCards,
     usaPoliticsNewsPlaceholder, usaPoliticsPersonSlot, usaPoliticsInstitutionSlot,
-} from './special/usa-politics-news.js?v=18';
+} from './special/usa-politics-news.js?v=19';
 import { usaExecutive } from './special/usa-executive.js?v=16';
+import { chinaOfficeView } from './special/chn-office-view.js';
 import { politicsOfficeView } from './special/politics-office-view.js?v=3';
 import { usaExecutivePanels } from './special/usa-governors.js';
 import { chinaSections } from './special/china.js';
@@ -15,7 +16,7 @@ import { cnMapLegendHtml } from './special/chn-leaders.js';
 import { personnelCategories, personnelPartHtml, OFFICE_LABELS } from './special/personnel-roster.js?v=2';
 import { regionCardHtml } from './special/region-leaders.js?v=2';
 import { isDivided, dividedAuthorityHtml, dividedAuthorityKeys, dividedOverviewCards, campTabs, campHtml, controlMapSummaryHtml } from './special/divided-authority.js?v=2';
-import { chnParty, chnMilitary, chnStateCouncil } from './special/chn-org.js';
+import { chnParty, chnMilitary, chnStateCouncil } from './special/chn-org.js?v=1';
 import { jpnSections } from './special/jpn.js';
 import { jpnExecutive } from './special/jpn-executive.js';
 import { jpnLegislature } from './special/jpn-legislature.js';
@@ -373,6 +374,8 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
                             }) : '';
                             officeView.innerHTML = (summary || '') + cards;
                         }
+                    } else if (country.iso3 === 'CHN') {
+                        officeView.innerHTML = sectionContent(chinaOfficeView(country, data), key, status);
                     } else {
                         officeView.innerHTML = sectionContent(politicsOfficeView(country, data), key, status);
                     }

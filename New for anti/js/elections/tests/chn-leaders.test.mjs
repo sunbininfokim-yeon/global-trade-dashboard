@@ -4,6 +4,14 @@ import { readFileSync } from 'node:fs';
 import { chnLeadersToggle, provincesHtml, enterprisesHtml, centralEvidenceHtml, evidence } from '../country-explorer/special/chn-leaders.js';
 
 const data = JSON.parse(readFileSync(new URL('../../../public/data/elections_cn_leaders_v1.json', import.meta.url)));
+const statusFixture = {
+    ...data,
+    government_heads: data.government_heads.map((head) => {
+        if (head.region_ko === '장시') return { region_ko: '장시', status: 'vacant' };
+        if (head.region_ko === '푸젠') return { ...head, status: 'secretary_concurrent' };
+        return head;
+    }),
+};
 
 test('toggle keeps the central chart and adds provinces and enterprises', () => {
     const html = chnLeadersToggle('<p>CENTRAL</p>', data);
@@ -27,7 +35,7 @@ test('every province gets its own collapsible card, plus XPCC', () => {
 });
 
 test('acting, vacant and concurrent heads are labelled, not shown as elected', () => {
-    const html = provincesHtml(data);
+    const html = provincesHtml(statusFixture);
     const card = (region) => html.split('<details').find((part) => part.includes(`data-region="${region}"`));
     assert.match(card('장시'), /수반 공석/);
     assert.match(card('푸젠'), /서기 겸임/);
@@ -69,12 +77,15 @@ test('every province in the file maps to a real admin1 shape', () => {
 });
 
 test('map colour follows head status first, then a 2026 secretary change', () => {
-    assert.equal(cnRegionKind(data, '장시'), 'vacant');
+    assert.equal(cnRegionKind(statusFixture, '장시'), 'vacant');
     assert.equal(cnRegionKind(data, '허베이'), 'acting');
-    assert.equal(cnRegionKind(data, '푸젠'), 'secretary_concurrent');
+    assert.equal(cnRegionKind(statusFixture, '푸젠'), 'secretary_concurrent');
     assert.equal(cnRegionKind(data, '베이징'), null);
     assert.equal(cnRegionColor(data, 'CN-BJ'), null);
-    assert.ok(cnRegionColor(data, 'CN-JX'));
+    assert.ok(cnRegionColor(statusFixture, 'CN-JX'));
+    assert.equal(cnRegionKind(data, '장시'), 'acting');
+    assert.equal(cnRegionKind(data, '푸젠'), 'acting');
+    assert.equal(cnRegionKind(data, '상하이'), 'changed');
     assert.equal(cnRegionColor(data, 'CN-X01~'), null, 'Paracel shape is not a province');
     assert.match(cnMapLegendHtml(data), /수반 대리/);
     assert.equal(cnMapLegendHtml(null), '');
