@@ -326,24 +326,45 @@ def node_shares(config: dict[str, Any], monitor: dict[str, Any] | None) -> dict[
     Shenzhen's imports at 1/25 of its exports and the import split at 96%
     north, while calls give about 72% north, close to published TEU
     throughput (about 2/3). The configured default applies where a node has
-    no hub data (all US nodes until a US hub monitor exists).
+    no hub data, and wherever any one listed hub is missing: a node that
+    lost one of its hubs would otherwise look smaller than it is.
+
+    Region overrides are written against the default (US trade with Asia
+    leans West: 0.65 vs a 0.45 default). On observed shares they become a
+    tilt: each node's observed share times override / default, renormalized,
+    so the observation moves every region and a one-sided override (Europe
+    all East Coast) stays one-sided.
     """
 
     hubs = {h.get("id"): h for h in (monitor or {}).get("hub_ports", []) if isinstance(h, dict)}
     out = {}
     for iso3, spec in split_specs(config).items():
-        totals = {}
+        totals, complete = {}, True
         for node, ids in (spec.get("nodes") or {}).items():
-            metrics = [((hubs.get(i) or {}).get("metrics") or {}).get("container_port_calls") or {} for i in ids]
-            totals[node] = sum(m.get("trailing_365d_mean") or 0.0 for m in metrics)
+            means = [(((hubs.get(i) or {}).get("metrics") or {}).get("container_port_calls") or {}).get("trailing_365d_mean") for i in ids]
+            complete = complete and bool(ids) and all(isinstance(v, (int, float)) and v > 0 for v in means)
+            totals[node] = sum(v for v in means if isinstance(v, (int, float)))
         observed = sum(totals.values())
-        if totals and all(v > 0 for v in totals.values()):
+        default = dict(spec.get("default") or {})
+        regions = spec.get("region_overrides", {})
+        if totals and complete and all(v > 0 for v in totals.values()):
             shares, basis = {n: round(v / observed, 4) for n, v in totals.items()}, "portwatch_hub_port_calls_365d"
+            regions = {region: tilt(shares, default, override) for region, override in regions.items()}
         else:
-            shares, basis = dict(spec.get("default") or {}), "config_default"
+            shares, basis = default, "config_default"
         out[iso3] = {"shares": shares, "basis": basis, "partner_overrides": spec.get("partner_overrides", {}),
-                     "region_overrides": spec.get("region_overrides", {})}
+                     "region_overrides": regions}
     return out
+
+
+def tilt(observed: dict[str, float], default: dict[str, float], override: dict[str, float]) -> dict[str, float]:
+    """A region override re-expressed as a tilt on observed node shares."""
+
+    if not all(default.get(node, 0) > 0 for node in override):
+        return dict(override)  # nothing to scale against: keep it absolute
+    weights = {node: observed.get(node, 0.0) * override.get(node, 0.0) / default[node] for node in observed}
+    total = sum(weights.values())
+    return {node: round(w / total, 4) for node, w in weights.items()} if total > 0 else dict(override)
 
 
 def china_split(config: dict[str, Any], monitor: dict[str, Any] | None) -> dict[str, Any]:
