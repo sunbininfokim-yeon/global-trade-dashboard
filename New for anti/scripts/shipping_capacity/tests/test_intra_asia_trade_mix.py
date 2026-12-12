@@ -12,6 +12,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 import urllib.error
 
 from shipping_capacity.intra_asia_trade_mix import (
+    trade_lanes,
     observed_check,
     china_split, collect, compact_chapters, corridor_closures, corridor_exposure, expand_chapters, fetch_with_retry, node_shares, pair_legs, pooled_density, tidy, value_density,
 )
@@ -295,6 +296,31 @@ class ObservedCheckTests(unittest.TestCase):
         corridors = [{"id": "malacca", "container_core_teu_est": 1000}]
         self.assertIsNone(observed_check(corridors, None, 10, {"baseline_corridors": ["malacca"]}))
         self.assertIsNone(observed_check(corridors, {"malacca": self.live(1.0)}, 10, None))
+
+
+class TradeLaneTests(unittest.TestCase):
+    GROUPS = [{"id": "east_asia", "name_ko": "동아시아", "members": ["CHN"]}, {"id": "europe", "name_ko": "유럽", "members": ["DEU"]},
+              {"id": "north_america", "name_ko": "북미", "members": ["USA", "MEX"]}]
+    LANES = {"lanes": [{"a": "CHN", "b": "DEU", "corridors": ["suez"]}, {"a": "MEX", "b": "USA", "corridors": [], "overland": True}]}
+
+    def test_each_direction_separately_and_sea_only(self):
+        pairs = [{"origin": "CHN", "destination": "DEU", "container_core_usd": 300, "container_core_teu_est_annualized": 30,
+                  "legs": [{"a": "CHN", "b": "DEU", "share": 1.0}]},
+                 {"origin": "DEU", "destination": "CHN", "container_core_usd": 100, "container_core_teu_est_annualized": 10,
+                  "legs": [{"a": "CHN", "b": "DEU", "share": 1.0}]},
+                 {"origin": "MEX", "destination": "USA", "container_core_usd": 500, "container_core_teu_est_annualized": 50,
+                  "legs": [{"a": "MEX", "b": "USA", "share": 1.0}]}]
+        out = trade_lanes(pairs, self.LANES, self.GROUPS)
+        flows = {(f["from"], f["to"]): f for f in out["flows"]}
+        self.assertEqual((flows[("east_asia", "europe")]["sea_usd"], flows[("europe", "east_asia")]["sea_usd"]), (300, 100))
+        self.assertEqual(flows[("east_asia", "europe")]["sea_teu"], 30)
+        # Mexico -> US is overland: in the total, not on the sea lane.
+        na = flows[("north_america", "north_america")]
+        self.assertEqual((na["usd"], na["sea_usd"]), (500, 0))
+        self.assertEqual(flows[("east_asia", "europe")]["top_pairs"], [{"origin": "CHN", "destination": "DEU", "sea_usd": 300}])
+
+    def test_no_groups_no_lanes(self):
+        self.assertIsNone(trade_lanes([], self.LANES, None))
 
 
 class ClosureTests(unittest.TestCase):

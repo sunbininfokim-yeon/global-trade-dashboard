@@ -439,6 +439,47 @@ def trade_totals(pairs: list[dict[str, Any]], lanes: dict[str, Any] | None = Non
     }
 
 
+def trade_lanes(pairs: list[dict[str, Any]], lanes: dict[str, Any] | None, groups: list[dict[str, Any]] | None) -> dict[str, Any] | None:
+    """Sea container trade between region groups, each direction separately.
+
+    The ocean trade lanes (Asia-Europe, transpacific, transatlantic) that the
+    chokepoint view misses when they cross no strait. Values and TEU are the
+    seaborne part only (overland legs out), so Mexico-US barely registers.
+    Directions differ a lot (Asia ships far more to Europe than back); the
+    gap in TEU is roughly what moves back as empty containers.
+    """
+
+    if not groups:
+        return None
+    group_of = {iso3: g["id"] for g in groups for iso3 in g.get("members", [])}
+    by_nodes = {frozenset((lane["a"], lane["b"])): lane for lane in (lanes or {}).get("lanes", [])}
+    value = lambda p: p.get("container_core_usd_annualized", p["container_core_usd"])
+    cells: dict[tuple[str, str], dict[str, Any]] = {}
+    for p in pairs:
+        a, b = group_of.get(p["origin"]), group_of.get(p["destination"])
+        if not a or not b:
+            continue
+        sea = sea_share(p, by_nodes)
+        cell = cells.setdefault((a, b), {"from": a, "to": b, "usd": 0.0, "sea_usd": 0.0, "sea_teu": 0.0, "teu_known": True, "pairs": []})
+        cell["usd"] += value(p)
+        cell["sea_usd"] += value(p) * sea
+        teu = p.get("container_core_teu_est_annualized")
+        if teu is None:
+            cell["teu_known"] = False
+        else:
+            cell["sea_teu"] += teu * sea
+        cell["pairs"].append((value(p) * sea, p["origin"], p["destination"]))
+    out = []
+    for cell in cells.values():
+        top = sorted(cell.pop("pairs"), reverse=True)[:3]
+        known = cell.pop("teu_known")
+        out.append({**cell, "usd": round(cell["usd"]), "sea_usd": round(cell["sea_usd"]),
+                    "sea_teu": round(cell["sea_teu"]) if known else None,
+                    "top_pairs": [{"origin": o, "destination": d, "sea_usd": round(v)} for v, o, d in top if v > 0]})
+    out.sort(key=lambda c: -c["sea_usd"])
+    return {"groups": [{"id": g["id"], "name_ko": g["name_ko"], "members": g.get("members", [])} for g in groups], "flows": out}
+
+
 def pair_legs(origin: str, dest: str, shares: dict[str, dict[str, Any]], regions: dict[str, str] | None = None) -> list[dict[str, Any]]:
     """Node-level legs for a country pair; split countries fan out to their nodes.
 
@@ -823,7 +864,9 @@ def collect(
         "boundary_ko": config.get("boundary_ko"),
         "window_months": window,
         "value_density": {"by_reporter": densities, "pooled_usd_per_kg": pooled, "outliers_replaced": density_outliers, "errors": density_errors},
-        "countries": [{"iso3": c["iso3"], "name_ko": c["name_ko"], "reports_to_comtrade": bool(c.get("reports"))} for c in countries],
+        "countries": [{"iso3": c["iso3"], "name_ko": c["name_ko"], "reports_to_comtrade": bool(c.get("reports")),
+                       **({"lane_group": g} if (g := next((x["id"] for x in config.get("trade_lane_groups", []) if c["iso3"] in x.get("members", [])), None)) else {})}
+                      for c in countries],
         "totals": trade_totals(pairs, lanes),
         "china_split": split,
         "node_splits": {iso3: {"shares": v["shares"], "basis": v["basis"]} for iso3, v in shares.items()},
@@ -832,6 +875,7 @@ def collect(
         **({"chapter_names_ko": names} if config.get("compact_chapters") else {}),
         "corridors": (corridors := corridor_exposure(pairs, lanes)),
         "closures": corridor_closures(pairs, lanes, deployed_teu),
+        **({"trade_lanes": tl} if (tl := trade_lanes(pairs, lanes, config.get("trade_lane_groups"))) else {}),
         **({"observed_check": check} if (check := observed_check(corridors, chokepoints_live, tonnes_per_teu, config.get("observed_check"))) else {}),
         "errors": errors,
     }
