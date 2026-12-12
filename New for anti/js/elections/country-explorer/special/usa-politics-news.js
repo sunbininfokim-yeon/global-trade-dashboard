@@ -256,7 +256,8 @@ export const usaPoliticsItemHtml = (row, { person_labels, topic_labels, report_c
         ? (pressUrl ? `<a href="${pressUrl}" title="${escapeHtml(row.press_basis || '매체 분류 근거')}"
               target="_blank" rel="noopener noreferrer">${escapeHtml(pressLabel)} ↗</a>` : escapeHtml(pressLabel))
         : '';
-    const meta = [escapeHtml(row.publisher), pressBadge, escapeHtml(KINDS[row.kind] || ''),
+    const foreign = { USA: '미국', CHN: '중국', RUS: '러시아' }[row.press_country];
+    const meta = [escapeHtml(row.publisher), foreign ? `해외 보완 · ${foreign}` : '', pressBadge, escapeHtml(KINDS[row.kind] || ''),
         escapeHtml(row.document_date || dateLabel(row.published_at))].filter(Boolean);
     const countries = (row.countries || []).map((key) => escapeHtml(report_country_labels[key] || key));
     return `<article class="elections-event">
@@ -308,7 +309,9 @@ const render = (root, data, initial) => {
         </div>
         ${data.country === 'USA' ? fedButtons : ''}
         <p class="elections-panel-note">${escapeHtml(status)}</p>
-        <p class="elections-panel-note" data-press-note hidden>매체 표기는 공개 평가의 대상과 범위를 따릅니다. 기사별 정치 입장은 별도로 판단합니다.</p>
+        <p class="elections-panel-note" data-press-note hidden>${data.country === 'JPN'
+            ? '일본 언론을 우선 수집합니다. 국내 기사로 채워지지 않은 경우 미국·중국·러시아 매체를 보완합니다.'
+            : '매체 표기는 공개 평가의 대상과 범위를 따릅니다. 기사별 정치 입장은 별도로 판단합니다.'}</p>
         <div class="usa-politics-news-filters">
             <label>검색<input name="query" type="search" placeholder="인물, 제목, 연준"></label>
             <label>기관<select name="institution"></select></label>

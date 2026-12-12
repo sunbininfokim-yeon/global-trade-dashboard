@@ -1,7 +1,7 @@
 import unittest
 
 from politics_office_terms import person_terms, reconcile_terms
-from refresh_jpn_politics_news import affiliations, directory, faction_index, key, parse_cas, html, seat, stamp
+from refresh_jpn_politics_news import affiliations, directory, domestic_first, faction_index, key, parse_cas, html, seat, stamp
 
 
 class JapanPoliticsTests(unittest.TestCase):
@@ -36,6 +36,23 @@ class JapanPoliticsTests(unittest.TestCase):
     def test_official_date_validation(self):
         self.assertEqual(stamp("令和８年１２月１１日").isoformat(), "2026-12-10T15:00:00+00:00")
         self.assertIsNone(stamp("令和8年2月30日"))
+
+
+    def test_domestic_reports_win_and_foreign_gaps_are_limited(self):
+        def article(key_, title, country, date, institution):
+            return {"id": key_, "title": title, "press_country": country, "published_at": f"{date}T09:00:00+00:00",
+                    "stream": "news", "institutions": [institution], "people": [], "topics": []}
+
+        rows = [
+            article("jp", "日銀の金利発表", "JPN", "2026-12-11", "boj"),
+            article("ap", "Bank of Japan announces rate decision", "USA", "2026-12-11", "boj"),
+            article("caixin", "日本財政政策", "CHN", "2026-12-11", "mof"),
+            article("russia-duplicate", "Япония обсуждает бюджет", "RUS", "2026-12-10", "mof"),
+            article("russia", "Такая позиция: Япония и стратегические отношения", "RUS", "2026-12-10", "mofa"),
+            article("off-topic", "US military spending", "USA", "2026-12-11", "mod"),
+            article("outside-list", "Japan's defence policy", "GBR", "2026-12-11", "mod"),
+        ]
+        self.assertEqual({row["id"] for row in domestic_first(rows)}, {"jp", "caixin", "russia"})
 
 
 if __name__ == "__main__":

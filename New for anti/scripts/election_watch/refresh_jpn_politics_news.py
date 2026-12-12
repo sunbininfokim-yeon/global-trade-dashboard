@@ -323,21 +323,73 @@ def faction_index(config, factions):
     return result
 
 
-def media_sources(outlets, rosters):
+def media_sources(outlets, foreign_outlets, rosters):
     key_names = [row["name"].replace(" ", "") for group in ("cabinet", "advisers", "boj")
                  for row in rosters[group]["offices"] if row["office_id"] in {"kantei", "cas", "mof", "mofa", "mod", "governor", "国家安全保障局長", "国家情報局長"}]
+    query = "国会 OR 首相 OR 官房長官 OR 日銀 OR 衆院 OR 参院 OR 自民党"
+    if key_names:
+        query += " OR " + " OR ".join(key_names)
     for domain, (label, perspective) in outlets.items():
-        english = domain == "reuters.com"
-        query = 'Japan (Takaichi OR parliament OR "Bank of Japan" OR cabinet OR BOJ)' if english else (
-            "(国会 OR 首相 OR 官房長官 OR 日銀 OR 衆院 OR 参院 OR 自民党 OR " + " OR ".join(key_names) + ")")
-        portfolios = 'Japan (finance minister OR foreign minister OR defence minister)' if english else (
-            '財務相 OR 財務省 OR 外相 OR 外務省 OR 防衛相 OR 官房長官 OR 農水相 OR 経産相 OR 国交相')
-        for kind, terms in (("politics", query), ("portfolios", portfolios),
-                            ("fed", 'Japan (Fed OR FOMC OR "Federal Reserve")' if english else "FRB OR FOMC OR 米連邦準備制度")):
-            params = {"q": f"({terms}) site:{domain} when:30d", "hl": "en-US" if english else "ja",
-                      "gl": "US" if english else "JP", "ceid": "US:en" if english else "JP:ja"}
-            yield {"id": f"press-{kind}-{domain}", "label": label, "perspective": perspective, "domain": domain,
-                   "format": "rss", "url": "https://news.google.com/rss/search?" + urlencode(params), "fed": kind == "fed"}
+        for kind, terms in (
+            ("politics", query),
+            ("portfolios", "財務相 OR 財務省 OR 外相 OR 外務省 OR 防衛相 OR 官房長官 OR 農水相 OR 経産相 OR 国交相"),
+            ("fed", "FRB OR FOMC OR 米連邦準備制度"),
+        ):
+            yield press_source(f"press-{kind}-{domain}", domain, label, perspective, "JPN",
+                               ("ja", "JP", "JP:ja"), terms, kind == "fed")
+    for domain, outlet in foreign_outlets.items():
+        if outlet["country"] in {"USA", "CHN", "RUS"}:
+            yield press_source(f"press-foreign-{domain}", domain, outlet["label"], outlet["perspective"],
+                               outlet["country"], outlet["locale"], outlet["query"], False)
+
+
+def press_source(id_, domain, label, perspective, country, locale, query, fed):
+    hl, gl, ceid = locale
+    params = {"q": f"({query}) site:{domain} when:{WINDOW_DAYS}d", "hl": hl, "gl": gl, "ceid": ceid}
+    return {"id": id_, "label": label, "perspective": perspective, "domain": domain, "press_country": country,
+            "format": "rss", "url": "https://news.google.com/rss/search?" + urlencode(params), "fed": fed}
+
+
+JAPAN_IN_HEADLINE = re.compile(r"japan(?:ese|['’]s)?|takaichi|日本|高市|япон|такаити", re.I)
+FOREIGN_TOPICS = {
+    "domestic": r"cabinet|parliament|election|内阁|议会|选举|правительств|парламент|выбор",
+    "finance": r"bank of japan|budget|yen|monetary|央行|预算|日元|利率|бюджет|банк японии|иен",
+    "security": r"defen[cs]e|military|diplomac|defence|defense|spying|外交|防卫|军事|安全|оборон|дипломат|военн",
+    "trade": r"trade|tariff|semiconduct|贸易|关税|半导体|торгов|пошлин",
+}
+BROAD_SCOPES = {"government", "parliament", "party_leadership"}
+
+
+def coverage_keys(row):
+    offices = {("institution", value) for value in row["institutions"] if value not in BROAD_SCOPES}
+    people = {("person", person["id"]) for person in row["people"]}
+    return offices | people | {("topic", topic["topic"]) for topic in row["topics"]}
+
+
+def domestic_first(rows):
+    """Use at most one overseas article per coverage area across a three-day window."""
+    domestic = defaultdict(set)
+    candidates, selected = [], []
+    for row in rows:
+        if row["stream"] != "news":
+            selected.append(row)
+            continue
+        country = row.get("press_country")
+        if country == "JPN":
+            domestic[local_day(utc(row["published_at"]))].update(coverage_keys(row))
+            selected.append(row)
+        elif country in {"USA", "CHN", "RUS"} and JAPAN_IN_HEADLINE.search(row["title"]):
+            candidates.append(row)
+    fallback = defaultdict(set)
+    for row in latest(candidates):
+        moment = utc(row["published_at"])
+        window = [local_day(moment + timedelta(days=days)) for days in (-1, 0, 1)]
+        keys = coverage_keys(row)
+        if not keys or any(keys.intersection(domestic[day] | fallback[day]) for day in window):
+            continue
+        fallback[window[1]].update(keys)
+        selected.append(row)
+    return latest(selected)
 
 
 def records(source, now, reader):
@@ -493,7 +545,13 @@ def item(record, source, people, terms):
                   {"topic": slug, "evidence": list(dict.fromkeys(re.findall(pattern, title)))}
                   for slug, (_, pattern) in TOPICS.items() if re.search(pattern, title)]}
     if press:
-        result.update(publisher_domain=source["domain"], press_perspective=source["perspective"])
+        press_country = source["press_country"]
+        result.update(publisher_domain=source["domain"], press_perspective=source["perspective"],
+                      press_country=press_country)
+        if press_country != "JPN":
+            row_topics = {row["topic"] for row in result["topics"]}
+            result["topics"].extend({"topic": topic, "evidence": [hit[0]]} for topic, pattern in FOREIGN_TOPICS.items()
+                                    if topic not in row_topics and (hit := re.search(pattern, title, re.I)))
         refs = {"asahi.com": "https://academic.oup.com/ssjj/article-abstract/10/1/59/1616275",
                 "yomiuri.co.jp": "https://academic.oup.com/ssjj/article-abstract/10/1/59/1616275",
                 "sankei.com": "https://www.sgi-network.org/docs/2024/country/SGI2024_Japan.pdf#page=12"}
@@ -509,7 +567,7 @@ def refresh(config, factions, previous, now, reader=fetch):
     people = directory(terms, diet, labels)
     index = person_terms(terms)
     cutoff = now - timedelta(days=WINDOW_DAYS)
-    source_list = [*config["sources"], *media_sources(config["outlets"], rosters)]
+    source_list = [*config["sources"], *media_sources(config["outlets"], config.get("foreign_outlets", {}), rosters)]
     old_status = {row["id"]: row for row in previous.get("sources", [])}
     previous_rows = previous.get("items", []) + previous.get("major_reports", [])
 
@@ -554,7 +612,7 @@ def refresh(config, factions, previous, now, reader=fetch):
         moment = stamp(date)
         if cutoff <= moment <= now:
             label, perspective = config["outlets"][domain]
-            source = {"id": "press-verified", "label": label, "domain": domain, "perspective": perspective, "format": "rss"}
+            source = {"id": "press-verified", "label": label, "domain": domain, "perspective": perspective, "format": "rss", "press_country": "JPN"}
             row = item((title, url, moment, ""), source, people, index)
             results.setdefault(row["id"], row)
     catalog = {slug: {"label": label} for _, label, slug in config["cabinet"]}
@@ -564,7 +622,11 @@ def refresh(config, factions, previous, now, reader=fetch):
         ("government", "총리관저·내각"), ("parliament", "일본 국회"), ("shugiin", "중의원"), ("sangiin", "참의원"),
         ("party_leadership", "주요 정당"), ("boj", "일본은행"), ("nss", "국가안전보장국"), ("intelligence", "국가정보국")]})
     catalog["federal_reserve"] = FED_INSTITUTION
-    rows = latest(results.values())
+    rows = domestic_first(results.values())
+    for status in statuses:
+        if status["id"].startswith("press-foreign-"):
+            status["candidate_count"] = status["item_count"]
+            status["item_count"] = sum(status["id"] in row["source_ids"] for row in rows)
     return {"schema": SCHEMA, "country": "JPN", "updated_at": now.isoformat(), "window_days": WINDOW_DAYS,
             "topic_labels": {slug: label for slug, (label, _) in TOPICS.items()}, "executive_institutions": catalog,
             "sources": statuses, "items": [row for row in rows if row["stream"] != "reports"],
