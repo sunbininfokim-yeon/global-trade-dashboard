@@ -16,7 +16,7 @@ on:
     inputs:
       max_docs:
         description: 'Documents to read this run'
-        default: '1000'
+        default: '1400'
 
 permissions:
   contents: read
@@ -39,7 +39,7 @@ jobs:
       - name: Read annual reports' customers and suppliers
         env:
           DART_API_KEY: ${{ secrets.DART_API }}
-          MAX_DOCS: ${{ github.event.inputs.max_docs || '1000' }}
+          MAX_DOCS: ${{ github.event.inputs.max_docs || '1400' }}
         run: |
           set -euo pipefail
           python -u tools/ops/build_kfa_supply.py --cache "$RUNNER_TEMP/dart" --pause 2 --workers 6 --max-calls 1500 --max-docs "$MAX_DOCS" --max-minutes 100
