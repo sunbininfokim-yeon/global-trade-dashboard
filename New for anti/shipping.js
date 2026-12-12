@@ -30,6 +30,11 @@
       title: '초크포인트 모니터',
       desc: '공식 발표 물량과 AIS 포착 추정량을 구분해 봅니다. 통로를 선택하면 물량·통항 여건·시뮬레이션을 확인할 수 있습니다.'
     },
+    shipping_global: {
+      eyebrow: 'GLOBAL CONTAINER FLOWS',
+      title: '글로벌 컨테이너 흐름',
+      desc: '30개 경제권의 컨테이너 화물이 어디서 어디로, 무엇이, 어느 해협을 지나 움직이는지 봅니다. UN Comtrade 국가 쌍 교역을 대표 항만 사이 최단 바닷길에 얹은 구조이고, 지금 실제로 그 해협을 지나는지는 PortWatch 통항 관측과 나란히 비교합니다.'
+    },
     shipping_intra_asia: {
       eyebrow: 'INTRA-ASIA MONITOR',
       title: '역내 아시아',
@@ -82,13 +87,14 @@
     }
   };
 
-  // Four groups by question: steady-state structure, what is happening now,
-  // what if a gate closes, what regulation costs. A group's first view is
-  // its landing page; the rest are sub-tabs.
+  // Groups by question, container flows first: where the boxes go (global,
+  // intra-Asia), what happens at the gates (monitor, then what if one closes),
+  // the fleet and routes behind it, then regulation and fuel costs. A group's
+  // first view is its landing page; the rest are sub-tabs.
   const VIEW_GROUPS = [
+    { label: '컨테이너 흐름', views: [['shipping_global', '글로벌 컨테이너 흐름'], ['shipping_intra_asia', '역내 아시아']] },
+    { label: '초크포인트', views: [['shipping_chokepoints', '초크포인트 모니터'], ['shipping_simulator', '봉쇄 시뮬레이터']] },
     { label: '선대·항로', views: [['shipping_fleet', '글로벌 선대'], ['shipping_routes', '항로 운항 선복량'], ['shipping_arctic', '북극항로']] },
-    { label: '초크포인트 모니터', views: [['shipping_chokepoints', '초크포인트 모니터'], ['shipping_intra_asia', '역내 아시아']] },
-    { label: '봉쇄 시뮬레이터', views: [['shipping_simulator', '봉쇄 시뮬레이터']] },
     { label: '탈탄소 규제 비용', views: [['shipping_regcost', '규제 비용 한눈에'], ['shipping_carbon', 'EU ETS 탄소금융'], ['shipping_fueleu', 'FuelEU 풀링'], ['shipping_netzero', 'CII·Net Zero']] },
     { label: '벙커(선박유)', views: [['shipping_bunker', '항차 연료비·우회'], ['shipping_bunker_trade', '트레이드 흐름'], ['shipping_bunker_market', '벙커 시장 데이터']] }
   ];
@@ -581,8 +587,8 @@
             <p class="shipping-hero-desc">${escapeHtml(meta.desc)}</p>
           </div>
           <div class="shipping-hero-meta">
-            <span>${target === 'shipping_arctic' ? 'NSIDC 해빙 · CHNL 운항 기록' : target === 'shipping_carbon' ? '가상 고객·가상 가격 시나리오' : target === 'shipping_fueleu' ? 'Regulation (EU) 2023/1805 · 공개 자료' : target === 'shipping_regcost' ? 'EU ETS·FuelEU 규정 · 가정 가격' : target === 'shipping_intra_asia' ? 'IMF PortWatch 항만·해협 관측' : target === 'shipping_bunker' ? 'EMSA MRV · 가정 가격' : target === 'shipping_bunker_trade' ? '가상 거래 · 공개 약관 예시' : target === 'shipping_bunker_market' ? 'EMSA MRV 공개 보고' : `스냅샷 ${formatDate(data.generated_at)}`}</span>
-            ${source && !['shipping_chokepoints', 'shipping_intra_asia', 'shipping_simulator', 'shipping_regcost', 'shipping_carbon', 'shipping_fueleu', 'shipping_arctic', 'shipping_bunker', 'shipping_bunker_trade', 'shipping_bunker_market'].includes(target) ?`<a class="shipping-source-link" href="${escapeHtml(source.url)}" target="_blank" rel="noopener">UNCTAD 원문 ↗</a>` : ''}
+            <span>${target === 'shipping_arctic' ? 'NSIDC 해빙 · CHNL 운항 기록' : target === 'shipping_carbon' ? '가상 고객·가상 가격 시나리오' : target === 'shipping_fueleu' ? 'Regulation (EU) 2023/1805 · 공개 자료' : target === 'shipping_regcost' ? 'EU ETS·FuelEU 규정 · 가정 가격' : target === 'shipping_intra_asia' ? 'IMF PortWatch 항만·해협 관측' : target === 'shipping_global' ? 'UN Comtrade · searoute · IMF PortWatch' : target === 'shipping_bunker' ? 'EMSA MRV · 가정 가격' : target === 'shipping_bunker_trade' ? '가상 거래 · 공개 약관 예시' : target === 'shipping_bunker_market' ? 'EMSA MRV 공개 보고' : `스냅샷 ${formatDate(data.generated_at)}`}</span>
+            ${source && !['shipping_chokepoints', 'shipping_global', 'shipping_intra_asia', 'shipping_simulator', 'shipping_regcost', 'shipping_carbon', 'shipping_fueleu', 'shipping_arctic', 'shipping_bunker', 'shipping_bunker_trade', 'shipping_bunker_market'].includes(target) ?`<a class="shipping-source-link" href="${escapeHtml(source.url)}" target="_blank" rel="noopener">UNCTAD 원문 ↗</a>` : ''}
           </div>
         </header>
         <nav class="shipping-tabs" aria-label="해운 데이터 화면">${tabs}</nav>
@@ -3302,6 +3308,216 @@
     });
   };
 
+  // ------------------------------------------------- global container flows
+  // The same engine output as the chokepoint cargo tab (global_trade_mix +
+  // global_lanes), read by country: pick an economy, see where its container
+  // cargo goes (or comes from), what it is and which corridors it crosses.
+  // Flows are drawn origin -> destination on the shortest sea route between
+  // one representative port per economy; ships may route otherwise (the
+  // observed check says where) and transshipment at hubs is not modelled.
+  const GFLOW_HUBS = { SGP: 'singapore', MYS_S: 'tanjung_pelepas', MYS_W: 'port_klang', KOR: 'busan', TWN: 'kaohsiung', HKG: 'hong_kong' };
+  const GFLOW_LABEL_NUDGE = { HKG: [-6, 12, 'end'], CHN_S: [-6, -4, 'end'], MYS_W: [-6, -3, 'end'], SGP: [6, 10, 'start'], NLD: [-6, -4, 'end'], BEL: [-6, 9, 'end'] };
+
+  const gflowPath = (path, dx) => {
+    const shift = gWrap(path[0][0]) - path[0][0] + dx;
+    return 'M' + path.map(([lo, la]) => `${gX(lo + shift).toFixed(1)},${gY(la).toFixed(1)}`).join('L');
+  };
+
+  const gflowLand = (geo, selectable, origin) => asArray(geo?.features).filter(f => f.id !== 'ATA').map(feature => {
+    const ring = r => {
+      const xs = r.map(([lo]) => gWrap(lo));
+      if (Math.max(...xs) - Math.min(...xs) > 180) return '';  // straddles the seam
+      return 'M' + r.map(([lo, la]) => `${gX(gWrap(lo)).toFixed(1)},${gY(la).toFixed(1)}`).join('L') + 'Z';
+    };
+    const g = feature.geometry || {};
+    const d = g.type === 'Polygon' ? g.coordinates.map(ring).join('')
+      : g.type === 'MultiPolygon' ? g.coordinates.map(p => p.map(ring).join('')).join('') : '';
+    if (!d) return '';
+    const iso3 = String(feature.id || '');
+    const pickable = selectable.has(iso3);
+    const fill = iso3 === origin ? '#0c4a6e' : pickable ? '#1e293b' : '#111827';
+    return `<path d="${d}" fill="${fill}" stroke="#334155" stroke-width="0.4"${pickable ? ` data-gflow-country="${escapeHtml(iso3)}" class="mix-country" style="cursor:pointer"` : ''} />`;
+  }).join('');
+
+  const renderGlobalFlowsInto = mount => {
+    mount.innerHTML = '<p class="shipping-empty">30개 경제권 교역 자료를 불러오는 중…</p>';
+    Promise.all([loadGlobalMix(), loadGlobalLanes(), loadWorldGeo().catch(() => null), loadIntraAsia().catch(() => null)]).then(([mix, lanes, geo, monitor]) => {
+      if (!mount.isConnected) return;
+      const countries = asArray(mix.countries);
+      const pairs = asArray(mix.pairs);
+      const names = mix.chapter_names_ko || {};
+      const name = iso3 => countries.find(c => c.iso3 === iso3)?.name_ko || iso3;
+      const portOf = node => asArray(lanes.ports).find(p => p.node === node);
+      const nodeName = node => { const p = portOf(node); return p && p.node !== p.iso3 ? `${name(p.iso3)}·${p.port_ko}` : name(p?.iso3 || node); };
+      const byNodes = new Map(asArray(lanes.lanes).map(l => [`${l.a}|${l.b}`, l]));
+      const laneOf = (a, b) => byNodes.get(`${a}|${b}`) || byNodes.get(`${b}|${a}`);
+      const corridorName = id => asArray(mix.corridors).find(c => c.id === id)?.name_ko || asArray(lanes.corridors).find(c => c.id === id)?.name_ko || id;
+      const observed = id => asArray(mix.observed_check?.corridors).find(r => r.id === id);
+      const annual = p => p.container_core_usd_annualized ?? p.container_core_usd;
+      const top = p => asArray(p.top_container_chapters).map(c => chapterRow(c, names));
+      const selectable = new Set(countries.map(c => c.iso3));
+      const sorted = [...countries].sort((a, b) => a.name_ko.localeCompare(b.name_ko, 'ko'));
+      let origin = selectable.has('KOR') ? 'KOR' : countries[0]?.iso3;
+      let direction = 'out';
+      let dest = null;
+      const partnerOf = p => direction === 'in' ? p.origin : p.destination;
+      const totals = mix.totals || {};
+
+      const corridorsOf = p => {
+        const out = new Map();
+        asArray(p.legs).forEach(leg => asArray(laneOf(leg.a, leg.b)?.corridors).forEach(id => out.set(id, (out.get(id) || 0) + leg.share)));
+        return out;
+      };
+
+      const mapSvg = rows => {
+        const max = Math.max(1, ...rows.map(annual));
+        const flows = rows.flatMap(p => asArray(p.legs).map(leg => {
+          const lane = laneOf(leg.a, leg.b);
+          if (!lane || !asArray(lane.path).length) return '';
+          const path = lane.a === leg.a ? lane.path : [...lane.path].reverse();
+          const first = top(p)[0];
+          const width = 0.8 + 6 * Math.sqrt(annual(p) * leg.share / max);
+          const active = partnerOf(p) === dest;
+          // Once at its own place and one world-width either side: a lane that runs
+          // off one edge (Korea -> Savannah via Panama) comes back in at the other.
+          return [0, -360, 360].map(dx => `<path d="${gflowPath(path, dx)}" fill="none" stroke="${mixColor(first?.hs2)}" stroke-width="${width.toFixed(1)}"${lane.overland ? ' stroke-dasharray="2 4"' : ''}
+            stroke-linecap="round" stroke-linejoin="round" opacity="${active ? 0.95 : 0.4}" data-gflow-dest="${escapeHtml(partnerOf(p))}" style="cursor:pointer">
+            <title>${escapeHtml(`${name(p.origin)} → ${name(p.destination)} · 연 ${formatUsdShort(annual(p))}${leg.share < 1 ? ` · 이 경로 ${formatPct(leg.share * 100, 0)}` : ''} · ${lane.overland ? '육로·하천' : `해로 ${formatNumber(lane.distance_nm)}nm`}`)}</title></path>`).join('');
+        })).join('');
+        const boxes = asArray(lanes.corridors).map(c => asArray(c.bboxes).map(([w, s, e, n], i) => {
+          const [x0, x1] = [gX(gWrap(w)), gX(gWrap(e))];
+          if (x1 < x0) return '';
+          return `<rect x="${x0.toFixed(1)}" y="${gY(n).toFixed(1)}" width="${(x1 - x0).toFixed(1)}" height="${(gY(s) - gY(n)).toFixed(1)}" fill="none" stroke="#64748b" stroke-dasharray="2 2" stroke-width="0.6" opacity="0.7"><title>${escapeHtml(c.name_ko)}</title></rect>`;
+        }).join('')).join('');
+        const involved = new Set(rows.flatMap(p => asArray(p.legs).flatMap(l => [l.a, l.b])));
+        const ports = asArray(lanes.ports).map(p => {
+          const [cx, cy] = [gX(gWrap(p.coordinates[0])), gY(p.coordinates[1])];
+          const role = p.iso3 === origin ? 'origin' : p.iso3 === dest ? 'dest' : '';
+          const hub = GFLOW_HUBS[p.node];
+          const [dx, dy, anchor] = GFLOW_LABEL_NUDGE[p.node] || (cx > GMAP.W - 140 ? [-7, -6, 'end'] : [6, 4, 'start']);
+          const label = role ? `<text x="${(cx + dx).toFixed(1)}" y="${(cy + dy).toFixed(1)}" text-anchor="${anchor}" class="mix-port-label${role ? ' is-active' : ''}">${escapeHtml(nodeName(p.node))}</text>` : '';
+          return `<g data-gflow-country="${escapeHtml(p.iso3)}" style="cursor:pointer">
+            ${hub ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="7" fill="none" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="2 1.5" />` : ''}
+            <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${role ? 4.5 : involved.has(p.node) ? 3 : 2}" fill="${role === 'origin' ? '#38bdf8' : role === 'dest' ? '#fbbf24' : '#e2e8f0'}" stroke="#0b1220" stroke-width="1" />
+            ${label}<title>${escapeHtml(`${nodeName(p.node)}${hub ? ' · 환적 허브' : ''} — 클릭하면 이 나라의 흐름`)}</title></g>`;
+        }).join('');
+        const legend = [['85', '전기·전자'], ['84', '기계·컴퓨터'], ['39', '플라스틱'], ['87', '자동차·부품'], ['', '기타']]
+          .map(([hs, label]) => `<span><i style="background:${hs ? mixColor(hs) : MIX_OTHER_COLOR}"></i>${label}</span>`).join('');
+        return `<div class="cascade-map-wrap"><svg viewBox="0 0 ${GMAP.W} ${GMAP.H}" class="cascade-map-svg gflow-map-svg" role="img" aria-label="${escapeHtml(name(origin))}${direction === 'in' ? '으로 들어오는' : '에서 나가는'} 컨테이너 화물 흐름">
+            <rect width="${GMAP.W}" height="${GMAP.H}" fill="#0b1220" />
+            ${gflowLand(geo, selectable, origin)}
+            ${boxes}
+            ${flows}
+            ${ports}
+          </svg></div>
+          <div class="mix-legend"><span>선 색 = 1위 품목:</span>${legend}</div>
+          <div class="mix-legend"><span>굵기 = 연간 컨테이너 화물액</span><span>점선 상자 = 해협·회랑</span><span><i style="background:transparent;border:1px dashed #a78bfa;border-radius:50%"></i>환적 허브</span></div>`;
+      };
+
+      const detail = p => {
+        if (!p) return '<p class="shipping-empty">흐름이나 표의 행을 고르면 그 국가 쌍이 나옵니다.</p>';
+        const crossed = [...corridorsOf(p).entries()].sort((a, b) => b[1] - a[1]);
+        const diverted = crossed.filter(([id]) => (observed(id)?.vs_baseline ?? 1) < 0.67);
+        const legs = asArray(p.legs).filter(l => !laneOf(l.a, l.b)?.overland);
+        const distance = legs.length ? legs.reduce((s, l) => s + (laneOf(l.a, l.b)?.distance_nm || 0) * l.share, 0) / legs.reduce((s, l) => s + l.share, 0) : null;
+        return `
+          <h3 class="mix-pair-title">${escapeHtml(name(p.origin))} → ${escapeHtml(name(p.destination))}</h3>
+          <div class="shipping-kpi-grid mix-pair-kpis">
+            ${kpi('컨테이너 화물 (연)', formatUsdShort(annual(p)), `${formatPeriod(p.period_from)}–${formatPeriod(p.period_to)}${p.months_reported < (mix.window_months || 12) ? ` · ${formatNumber(p.months_reported)}개월치 연환산` : ''}`)}
+            ${kpi('적재 컨테이너 (연, 추정)', finite(p.container_core_teu_est_annualized) ? formatTeuShort(p.container_core_teu_est_annualized) : '—', p.basis === 'mirror_destination_imports_cif' ? '도착국 수입 신고(미러)' : '출발국 수출 신고')}
+            ${kpi('바닷길', distance ? `${formatNumber(distance)}nm` : '육로 위주', distance ? `편도 약 ${formatNumber(distance / (16 * 24), 1)}일 (16노트)` : '인접국·국내 구간')}
+          </div>
+          <div>${top(p).map(c => `<span class="shipping-chip" title="HS ${escapeHtml(c.hs2)}"><i class="mix-dot" style="background:${mixColor(c.hs2)}"></i>${escapeHtml(c.name_ko)} ${formatPct((c.share || 0) * 100, 0)}</span>`).join('')}</div>
+          <p class="shipping-note"><strong>지나는 해협·회랑:</strong> ${crossed.length ? crossed.map(([id, share]) => `${escapeHtml(corridorName(id))}${share < 0.999 ? ` (${formatPct(share * 100, 0)})` : ''}`).join(' · ') : '없음'}${asArray(p.legs).length > 1 ? ` — ${asArray(p.legs).map(l => `${escapeHtml(nodeName(l.a))}→${escapeHtml(nodeName(l.b))} ${formatPct(l.share * 100, 0)}`).join(', ')}` : ''}</p>
+          ${diverted.length ? `<div class="shipping-callout"><strong>지금 실제 통항:</strong> ${diverted.map(([id]) => `${escapeHtml(corridorName(id))} 최단 항로 기준의 약 ${formatPct(observed(id).vs_baseline * 100, 0)}`).join(' · ')}만 지나고 있습니다. 이 화물의 상당 부분은 다른 길(희망봉 등)로 돌고 있을 수 있습니다.</div>` : ''}
+          ${['HKG', 'SGP'].includes(p.origin) ? `<p class="shipping-note"><strong>재수출 주의:</strong> ${escapeHtml(name(p.origin))} 수출의 상당 부분은 재수출이라 실제 원산지가 다를 수 있습니다.</p>` : ''}`;
+      };
+
+      const hubPanel = () => {
+        const hubs = Object.entries(GFLOW_HUBS).map(([node, id]) => ({ node, entry: asArray(monitor?.hub_ports).find(h => h.id === id) })).filter(h => h.entry);
+        if (!hubs.length) return '';
+        return panel('TRANSSHIPMENT HUBS', '환적 허브 — 지도에 그리지 않은 경유지', `
+          <p class="shipping-note" style="margin-top:0">위 흐름은 출발국에서 도착국으로 바로 가는 것으로 그렸습니다. 실제로는 많은 화물이 아래 허브에서 큰 배와 작은 배 사이를 갈아탑니다. 무료 공개 자료로는 허브 처리량 중 환적이 얼마인지 믿을 만하게 나눌 수 없어서(항만 관측 톤과 무역 통계의 비율이 한국 1.3배·일본 1.7배로, 환적이 훨씬 많은 부산 쪽이 오히려 낮게 나옵니다) 비율을 추정하지 않고 관측 기항만 보여 줍니다.</p>
+          ${table(['허브', { label: '1년 평균 컨테이너 기항', align: 'right' }, { label: '최근 7일', align: 'right' }, { label: '전년 대비', align: 'right' }],
+            hubs.map(({ node, entry }) => {
+              const calls = entry.metrics?.container_port_calls || {};
+              return `<tr><td style="font-weight:500;color:#f1f5f9">${escapeHtml(entry.name_ko)}<br><small style="color:#64748b">${escapeHtml(name(entry.iso3))}${node === 'MYS_W' ? ' · 말라카 해협 안' : ''}</small></td>
+                <td style="text-align:right">${formatNumber(calls.trailing_365d_mean, 1)}회/일</td>
+                <td style="text-align:right">${formatNumber(calls.current_7d_mean, 1)}회/일</td>
+                <td style="text-align:right" class="${ratioTone(calls.ratio_yoy)}">${ratioPct(calls.ratio_yoy)}</td></tr>`;
+            }).join(''))}`,
+          badge('관측', 'observed', 'IMF PortWatch AIS 기반'));
+      };
+
+      const corridorPanel = () => panel('CORRIDORS', '해협·회랑별 — 최단 항로 기준과 지금 실제 통항', `
+        ${table(['해협·회랑', { label: '지나는 컨테이너 화물 (연)', align: 'right' }, { label: '해상 교역 대비', align: 'right' }, { label: '적재 TEU (연, 추정)', align: 'right' }, { label: '지금 실제 통항', align: 'right' }],
+          asArray(mix.corridors).slice().sort((a, b) => b.container_core_usd - a.container_core_usd).map(c => {
+            const o = observed(c.id);
+            const v = o?.vs_baseline;
+            const off = o && (v < 0.67 || v > 1.5);
+            return `<tr><td style="font-weight:500;color:#f1f5f9">${escapeHtml(c.name_ko)}</td>
+              <td style="text-align:right;font-weight:600">${formatUsdShort(c.container_core_usd)}</td>
+              <td style="text-align:right">${formatPct((c.share_of_intra_asia || 0) * 100, 0)}</td>
+              <td style="text-align:right">${finite(c.container_core_teu_est) ? formatTeuShort(c.container_core_teu_est) : '—'}</td>
+              <td style="text-align:right">${o ? `<span style="font-weight:600;color:${off ? '#fbbf24' : '#cbd5e1'}">${v < 0.67 ? `기준의 ${formatPct(v * 100, 0)} · 우회 중` : v > 1.5 ? `기준의 ${formatNumber(v, 1)}배 · 우회 화물 유입` : `평소 수준 (${formatNumber(v, 2)})`}</span>` : '<small style="color:#64748b">관측 없음</small>'}</td></tr>`;
+          }).join(''))}
+        <p class="shipping-note">왼쪽 세 칸은 모든 화물이 최단 바닷길로 간다고 볼 때의 값입니다. 오른쪽은 PortWatch가 관측한 최근 1년 컨테이너 통항을 모델과 비교해, 최단 항로대로 다니는 ${escapeHtml(asArray(mix.observed_check?.baseline_corridors).map(corridorName).join('·'))}의 평소 비율로 나눈 값입니다. 실제 항로는 상황마다 달라지므로 모델을 관측에 맞춰 고치지 않고 나란히 보여 줍니다. 해협을 고른 상세(초크포인트 모니터 → 컨테이너 화물 탭)에는 국가 쌍 흐름과 봉쇄 시 우회가 있습니다.</p>`,
+        badge('관측 + 계산', 'estimated', 'Comtrade 국가 쌍 × searoute · PortWatch 해협 통항'));
+
+      const draw = () => {
+        const rows = pairs.filter(p => (direction === 'in' ? p.destination : p.origin) === origin).sort((a, b) => annual(b) - annual(a));
+        if (!rows.some(p => partnerOf(p) === dest)) dest = rows[0] ? partnerOf(rows[0]) : null;
+        const selected = rows.find(p => partnerOf(p) === dest);
+        const total = rows.reduce((s, p) => s + annual(p), 0);
+        mount.innerHTML = `
+          <div class="shipping-kpi-grid">
+            ${kpi('30개 경제권 컨테이너 교역 (연)', formatUsdShort(totals.container_core_usd), 'UN Comtrade · 연환산')}
+            ${kpi('그중 바다로 가는 몫', finite(totals.sea_container_core_usd) && totals.container_core_usd ? formatPct(totals.sea_container_core_usd / totals.container_core_usd * 100, 0) : '—', '인접국 육로(미·멕시코 등) 제외')}
+            ${kpi('적재 컨테이너 (연, 추정)', finite(totals.teu_est) ? formatTeuShort(totals.teu_est) : '—', `1TEU당 ${formatNumber(mix.tonnes_per_teu)}t 가정`)}
+          </div>
+          ${panel('WHERE THE BOXES GO', '어디서 어디로 무엇을 — 나라를 누르세요', `
+            <div class="shipping-sim-row">
+              <label>나라 <select class="shipping-select" data-gflow-origin>${sorted.map(c => `<option value="${escapeHtml(c.iso3)}"${c.iso3 === origin ? ' selected' : ''}>${escapeHtml(c.name_ko)}</option>`).join('')}</select></label>
+            </div>
+            <div class="shipping-observed-type-controls shipping-sim-row" role="group" aria-label="흐름 방향">
+              <button type="button" data-gflow-direction="out" aria-pressed="${direction === 'out'}">나가는 화물 (수출)</button>
+              <button type="button" data-gflow-direction="in" aria-pressed="${direction === 'in'}">들어오는 화물 (수입)</button>
+            </div>
+            ${mapSvg(rows)}
+            <div class="mix-map-grid">
+              <div class="mix-pair">${detail(selected)}</div>
+              <div>${table([direction === 'in' ? '출발국' : '도착국', { label: '컨테이너 화물 (연)', align: 'right' }, { label: '비중', align: 'right' }, '1위 품목'],
+                rows.slice(0, 15).map(p => `<tr data-gflow-dest="${escapeHtml(partnerOf(p))}" style="cursor:pointer"${partnerOf(p) === dest ? ' class="is-selected"' : ''}>
+                  <td style="font-weight:500;color:#f1f5f9">${escapeHtml(name(partnerOf(p)))}</td>
+                  <td style="text-align:right;font-weight:600">${formatUsdShort(annual(p))}</td>
+                  <td style="text-align:right">${total ? formatPct(annual(p) / total * 100, 0) : '—'}</td>
+                  <td><small>${escapeHtml(top(p)[0]?.name_ko || '—')}</small></td></tr>`).join(''))}
+                ${rows.length > 15 ? `<p class="shipping-note">상위 15곳 · 30개 경제권 중 ${formatNumber(rows.length)}곳과 교역</p>` : ''}</div>
+            </div>
+            <p class="shipping-note">${escapeHtml(mix.boundary_ko || '')} 나라마다 대표 항만 하나(중국·미국·말레이시아는 둘)에서 바다 최단 경로로 이었습니다. 실제 선사 노선·기항 순서가 아니라 국가 쌍 교역이 지나는 바닷길입니다.</p>`,
+            badge('공식 통계 + 계산', 'estimated', `UN Comtrade · ${formatDate(mix.generated_at)} 수집`))}
+          ${corridorPanel()}
+          ${hubPanel()}`;
+        mount.querySelector('[data-gflow-origin]')?.addEventListener('change', e => { origin = e.target.value; dest = null; draw(); });
+        mount.querySelectorAll('[data-gflow-country]').forEach(el => el.addEventListener('click', () => {
+          if (!selectable.has(el.dataset.gflowCountry)) return;
+          origin = el.dataset.gflowCountry; dest = null; draw();
+        }));
+        mount.querySelectorAll('[data-gflow-direction]').forEach(el => el.addEventListener('click', () => { direction = el.dataset.gflowDirection; dest = null; draw(); }));
+        mount.querySelectorAll('[data-gflow-dest]').forEach(el => el.addEventListener('click', () => { dest = el.dataset.gflowDest; draw(); }));
+      };
+      draw();
+    }).catch(() => {
+      if (!mount.isConnected) return;
+      mount.innerHTML = '<p class="shipping-empty">글로벌 컨테이너 화물 자료가 아직 없습니다 (매주 목요일 갱신).</p>';
+    });
+  };
+
+  const renderGlobalFlows = (data, root) => {
+    root.innerHTML = pageShell('shipping_global', '<div data-global-flows></div>', data);
+    renderGlobalFlowsInto(root.querySelector('[data-global-flows]'));
+  };
+
   const renderIntraAsiaInto = (data, mount) => {
     mount.innerHTML = '<p class="shipping-empty">역내 아시아 관측을 불러오는 중…</p>';
     loadIntraAsia().then(monitor => {
@@ -3477,6 +3693,7 @@
     shipping_chokepoints: renderChokepoints,
     shipping_simulator: renderSimulator,
     shipping_intra_asia: renderIntraAsia,
+    shipping_global: renderGlobalFlows,
     shipping_netzero: renderNetZero,
     shipping_regcost: renderRegCost,
     shipping_carbon: renderCarbon,
