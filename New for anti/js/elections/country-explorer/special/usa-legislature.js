@@ -1,6 +1,6 @@
 import { bioguideUrl, escapeHtml, personLinkHtml } from '../../ui.js';
 import { hemicycle, seatLegend } from './hemicycle.js';
-import { usaPoliticsPersonSlot } from './usa-politics-news.js?v=18';
+import { usaPoliticsFocusSlot, usaPoliticsPersonSlot } from './usa-politics-news.js?v=19';
 import { usaElect120Html } from './usa-elect-120.js?v=1';
 
 const PARTY = {
@@ -164,7 +164,8 @@ const incomingHtml = (incoming, people, today) => {
         return row.decision_date && row.decision_date < today ? { ...row, status_ko: '결과 확인 대기' } : row;
     });
     return `<details class="elections-disclosure">
-        <summary>120대 지도부 선출 · 후보 (${escapeHtml(incoming.as_of)} 기준)</summary>
+        <summary>120대 지도부 (${escapeHtml(incoming.as_of)} 기준)</summary>
+        ${(incoming.notes_ko || []).map((note) => `<p class="elections-panel-note">${escapeHtml(note)}</p>`).join('')}
         ${leadersHtml(rows, people)}
         <p class="elections-panel-note">${(incoming.sources || []).map((source) => sourceLink(source.title, source.url)).join(' · ')}</p>
     </details>`;
@@ -250,7 +251,8 @@ const factionRows = (groups, members, people, chamber) => {
         const votingProfile = group.kind === 'voting_profile';
         const partial = ['named_cochairs', 'named_participants'].includes(group.kind);
         return rosterDetails(group.name_ko, list, caption,
-            links.length ? `<p class="elections-panel-note">${links.map((url) => sourceLink(votingProfile ? 'Voteview 원자료' : '명단 원문', url)).join(' · ')}</p>` : '',
+            (links.length ? `<p class="elections-panel-note">${links.map((url) => sourceLink(votingProfile ? 'Voteview 원자료' : '명단 원문', url)).join(' · ')}</p>` : '')
+            + (chamber === 'house' ? usaPoliticsFocusSlot(`house-${group.id}`) : ''),
             partial);
     });
     const unclassified = members.filter((row) => !assigned.has(row.bioguideId))
@@ -353,6 +355,15 @@ export const usaLegislature = (country, chamber, { today = dateInWashington() } 
                 </details>` : ''}
                 ${senateCurrent?.leadership_url ? `<p class="elections-panel-note">${sourceLink('상원 공식 지도부 명단', senateCurrent.leadership_url)} · 확인 ${escapeHtml(senateCurrent.checked_on)}</p>` : ''}
                 ${incomingHtml(chamberData?.incoming, people, today)}
+                ${chamberData?.caucus_leadership?.length ? `<details class="elections-disclosure">
+                    <summary>120대 하원 코커스 지도부</summary>
+                    ${leadersHtml(chamberData.caucus_leadership, people)}
+                </details>` : ''}
+                ${chamber === 'senate' ? `<details class="elections-disclosure">
+                    <summary>상원 지도부 관련 기사</summary>
+                    ${usaPoliticsFocusSlot('senate-dem-leadership')}
+                    ${usaPoliticsFocusSlot('senate-gop-leadership')}
+                </details>` : ''}
             </section>
             <section class="elections-quadrant" aria-label="의석 분포">
                 <h4 class="section-title">의석 분포</h4>

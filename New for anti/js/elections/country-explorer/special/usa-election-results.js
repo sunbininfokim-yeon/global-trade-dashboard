@@ -1,7 +1,8 @@
 import { escapeHtml, formatDate, personLinkHtml } from '../../ui.js';
 import { seatLegend } from './hemicycle.js';
 import { outcomeWithCertification, publishedFederalSeats } from '../../data/election-overview.js?v=7';
-import { mountMidtermAnalysis } from './usa-midterm-analysis.js?v=3';
+import { mountMidtermAnalysis } from './usa-midterm-analysis.js?v=4';
+import { usaPoliticsFocusSlot } from './usa-politics-news.js?v=19';
 import { callLine, recountLine } from './usa-race-result.js';
 
 const PARTIES = {
@@ -172,6 +173,13 @@ export const usaElectionResults = (data, governors, calls) => {
             <div class="usa-results-offices">${updates.map((row) => federalRow(row, stateNames.get(row.race_id.split(':')[1]))).join('')}</div>
         </section>` : ''}
         <div data-midterm-national></div>
+        <section class="usa-results-state">
+            <h4 class="section-title">2028년 잠룡과 주요 선거</h4>
+            <p class="elections-panel-note">알렉산드리아 오카시오코르테스(AOC)는 12월 8일 뉴욕 연방상원 출마를 발표했습니다.
+                ${link('AP 발표 보도', 'https://apnews.com/article/0f3eb6e13ac03d44ccf60da3d29a751c')}</p>
+            ${usaPoliticsFocusSlot('ny-senate-2028')}
+            ${usaPoliticsFocusSlot('president-2028')}
+        </section>
         ${initial ? `<section class="usa-results-state" aria-labelledby="usa-results-state-title">
             <h4 id="usa-results-state-title" class="section-title">주별 선출직 결과</h4>
             <p class="elections-panel-note">${covered}개 주 · 행정부·위원회 ${offices.length}석 · 승자 확인 ${confirmed}석 · ${link('전국 주 선출직 선거 범위', data.sources.scope)}</p>

@@ -1,15 +1,15 @@
 import { countryEvents, readableSpectrum, screenStatus } from '../data/selectors.js';
 import { escapeHtml, formatDate, personLinkHtml, stateLabel } from '../ui.js';
 import { usaSections } from './special/usa.js?v=3';
-import { mountUsaElectionResults, usaElectionResults } from './special/usa-election-results.js?v=5';
-import { usaLegislature } from './special/usa-legislature.js?v=21';
+import { mountUsaElectionResults, usaElectionResults } from './special/usa-election-results.js?v=6';
+import { usaLegislature } from './special/usa-legislature.js?v=22';
 import {
     mountUsaPoliticsNews, mountUsaPoliticsRelated, relatedUsaPoliticsHtml, politicsInstitution, hasPoliticsFeed, franceOfficeCards,
-    usaPoliticsNewsPlaceholder, usaPoliticsPersonSlot, usaPoliticsInstitutionSlot,
-} from './special/usa-politics-news.js?v=18';
+    usaPoliticsNewsPlaceholder, usaPoliticsPersonSlot, usaPoliticsInstitutionSlot, mountUsaPoliticsFocus,
+} from './special/usa-politics-news.js?v=19';
 import { usaExecutive } from './special/usa-executive.js?v=16';
 import { politicsOfficeView } from './special/politics-office-view.js?v=3';
-import { usaExecutivePanels } from './special/usa-governors.js';
+import { usaExecutivePanels } from './special/usa-governors.js?v=2';
 import { chinaSections } from './special/china.js';
 import { cnMapLegendHtml } from './special/chn-leaders.js';
 import { personnelCategories, personnelPartHtml, OFFICE_LABELS } from './special/personnel-roster.js?v=2';
@@ -348,11 +348,11 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
             onAction: (action, dataset) => {
                 if (action === 'policy-committee') host?.openPolicyCommittee?.(dataset.chamber, dataset.committeeName);
                 if (action === 'policy-committees') host?.openPolicyCommittee?.();
-                if (action === 'usa-politics-news' && relatedInstitution) {
-                    const { newsPerson, newsTopic, newsStream, newsInstitution } = dataset;
+                if (action === 'usa-politics-news' && (relatedInstitution || usaResults)) {
+                    const { newsPerson, newsTopic, newsStream, newsInstitution, newsFocus } = dataset;
                     openSection('politics_news', {
-                        institution: newsInstitution || (newsPerson || newsTopic ? '' : relatedInstitution),
-                        stream: newsStream, person: newsPerson, topic: newsTopic,
+                        institution: newsInstitution || (newsPerson || newsTopic || newsFocus ? '' : relatedInstitution),
+                        stream: newsStream, person: newsPerson, topic: newsTopic, focus: newsFocus,
                     });
                 }
             },
@@ -363,6 +363,7 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
         if (relatedInstitution) {
             const modalRoot = host?.roots?.modal;
             const officeView = modalRoot?.querySelector('[data-politics-office-view]');
+            if (country.iso3 === 'USA') mountUsaPoliticsFocus(officeView);
             mountUsaPoliticsRelated(modalRoot?.querySelector('[data-usa-politics-related]'), relatedInstitution, country.iso3, (data) => {
                 if (officeView?.isConnected && data.office_rosters) {
                     if (country.iso3 === 'FRA') {
@@ -375,6 +376,7 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
                         }
                     } else {
                         officeView.innerHTML = sectionContent(politicsOfficeView(country, data), key, status);
+                        if (country.iso3 === 'USA') mountUsaPoliticsFocus(officeView);
                     }
                 }
             });
@@ -382,6 +384,7 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
         if (usaResults) {
             mountUsaElectionResults(host?.roots?.modal?.querySelector('[data-usa-election-results]'),
                 country.us_election_results_dashboard, country.us_governor_dashboard, country.us_race_calls);
+            mountUsaPoliticsFocus(host?.roots?.modal?.querySelector('[data-usa-election-results]'));
         }
         if (country.iso3 === 'ISR' && key === 'election_analysis') {
             mountIsraelAnalysis(host?.roots?.modal?.querySelector('[data-israel-analysis]'), country.israel_analysis);

@@ -33,7 +33,10 @@ test('editorial entries point to published results or an official profile and ci
 
 test('the editorial list renders source phases and only links an existing election for eligible people', () => {
     const html = midtermEditorialHtml(watch, governors);
-    assert.match(html, /주목 지역구 15곳/);
+    assert.ok(html.includes(`주목 지역구 ${watch.districts.length}곳`));
+    assert.match(html, /data-news-focus="USA:MN:house:01"/);
+    assert.match(html, /data-news-focus="USA:NE:house:02"/);
+    assert.match(html, /data-news-focus="USA:NC:house:09"/);
     assert.match(html, /주목 의원·당선인 10명/);
     assert.match(html, /주목 연방상원 선거 12곳/);
     assert.match(html, /주목 주지사 선거 11곳/);
