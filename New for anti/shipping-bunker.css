@@ -80,3 +80,18 @@
 .bunker-trade-form fieldset { border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 10px; padding: 10px 12px 2px; margin: 0 0 10px; }
 .bunker-trade-form legend { color: #94a3b8; font-size: 11px; padding: 0 4px; }
 .bunker-input-error { color: #fcd34d; border: 1px dashed rgba(245, 158, 11, 0.45); border-radius: 8px; padding: 10px 12px; }
+
+.bunker-scn { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.bunker-scn button { font: inherit; font-size: 12px; color: #cbd5e1; background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.bunker-scn button[aria-pressed="true"] { color: #f1f5f9; border-color: #38bdf8; background: rgba(56, 189, 248, 0.12); }
+.bunker-cascade-bars { width: 100%; max-width: 760px; display: block; margin: 0 auto; }
+.bunker-split-bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: rgba(148, 163, 184, 0.12); }
+.bunker-split-bar i { background: #34d399; }
+.bunker-split-bar b { background: #a78bfa; }
+.bunker-split-legend { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; font-size: 12px; color: #cbd5e1; }
+.bunker-split-legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.bunker-split-legend .dot.fresh { background: #34d399; }
+.bunker-split-legend .dot.moved { background: #a78bfa; }
+/* 시뮬레이터 컨테이너 흐름 → 벙커 화면 링크 */
+.shipping-link-button { font: inherit; font-size: 13px; color: #7dd3fc; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.shipping-link-button:hover { color: #bae6fd; }
