@@ -3,9 +3,10 @@ name: KFA supply chain daily (06:03 KST)
 # 공급망 (tools/ops/build_kfa_supply.py): 상장사 사업보고서 'II. 사업의 내용'의 주요
 # 매출처·매입처를 DART 고유번호 목록과 맞춰 supply_v1.json 에 쌓는다. 이미 읽은 접수번호는
 # 다시 받지 않으므로 사업보고서 시즌(3~4월) 뒤로는 한 주에 수십 건이다.
-# OpenDART 규정 (키당 하루 20,000건, 몰아 부르면 일시 차단): 문서 사이 2초, 한 번에 최대
-# 600건(+업종을 모르는 회사의 company.json 1건씩). 매일 06:03 KST. 하루 합계: 일일 스냅샷 14,000 +
-# 계열사(일요일 3,000) + 이 작업 최대 1,200 = 18,200 < 20,000.
+# OpenDART 규정 (키당 하루 20,000건, 과도한 접속은 제한): 호출 시작 간격은 2초(분당 30건)로 두고, 응답을
+# 기다리는 동안만 6건까지 겹친다 (원문 1건에 약 28초가 걸려 한 건씩이면 100분에 190곳뿐이었다).
+# 하루 합계 상한: 일일 스냅샷 14,000 + 계열사(일요일) 3,000 + 주가 수준 약 100 + 이 작업 1,500 = 18,600.
+# 남는 1,400 은 요청 스냅샷(한 번에 최대 600) 몫. 매일 06:03 KST 예약 (GitHub 사정으로 늦게 시작하기도 한다).
 # 같이: 비상장사 이름 검색 조각(build_dart_name_shards.py, corpCode.xml 한 번).
 
 on:
@@ -15,7 +16,7 @@ on:
     inputs:
       max_docs:
         description: 'Documents to read this run'
-        default: '600'
+        default: '1400'
 
 permissions:
   contents: read
@@ -38,10 +39,10 @@ jobs:
       - name: Read annual reports' customers and suppliers
         env:
           DART_API_KEY: ${{ secrets.DART_API }}
-          MAX_DOCS: ${{ github.event.inputs.max_docs || '600' }}
+          MAX_DOCS: ${{ github.event.inputs.max_docs || '1400' }}
         run: |
           set -euo pipefail
-          python -u tools/ops/build_kfa_supply.py --cache "$RUNNER_TEMP/dart" --pause 2 --max-docs "$MAX_DOCS" --max-minutes 100
+          python -u tools/ops/build_kfa_supply.py --cache "$RUNNER_TEMP/dart" --pause 2 --workers 6 --max-calls 1500 --max-docs "$MAX_DOCS" --max-minutes 100
           python -u tools/ops/build_dart_name_shards.py
       - name: Refuse to publish a key
         run: |

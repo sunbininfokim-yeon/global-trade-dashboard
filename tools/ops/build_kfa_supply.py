@@ -21,10 +21,13 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 import urllib.parse
 import urllib.request
 import zipfile
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -76,26 +79,78 @@ def annual_filings(dart: Dart, today: dt.date) -> dict[str, dict]:
     return best
 
 
-def main_doc(key: str, receipt: str) -> str | None:
+class DownloadFailed(RuntimeError):
+    """네트워크 오류·점검 등 일시적 실패. '원문 없음'과 다르다: 기록을 건드리지 않고 다음 회차에 다시 읽는다."""
+
+
+class Pacer:
+    """모든 스레드가 함께 쓰는 호출 시작 간격. 동시에 기다리는 건수가 늘어도 호출 빈도는 그대로다."""
+
+    def __init__(self, interval: float):
+        self.interval, self._next, self._lock = interval, 0.0, threading.Lock()
+
+    def wait(self):
+        with self._lock:
+            now = time.monotonic()
+            at = max(now, self._next)
+            self._next = at + self.interval
+        time.sleep(max(0.0, at - now))
+
+
+def main_doc(key: str, receipt: str, pacer: Pacer | None = None, spend=None) -> str | None:
+    """본문 XML. DART 에 원문이 없으면 None, 일시적 실패는 DownloadFailed, 한도 초과는 BudgetExhausted."""
     q = urllib.parse.urlencode({'crtfc_key': key, 'rcept_no': receipt})
+    why = ''
     for attempt in range(3):
+        if pacer:
+            pacer.wait()
+        if spend:
+            spend()  # 재시도도 하루 한도에 든다
         try:
             req = urllib.request.Request(f'{API}/document.xml?{q}', headers={'User-Agent': 'global-trade-dashboard/1.0'})
             with urllib.request.urlopen(req, timeout=120) as res:
                 data = res.read()
         except Exception as exc:  # noqa: BLE001
-            print(f'  retry document {receipt}: {str(exc).replace(key, "<key>")}', file=sys.stderr)
+            why = str(exc).replace(key, '<key>')
+            print(f'  retry document {receipt}: {why}', file=sys.stderr)
             time.sleep(3 * (attempt + 1))
             continue
         if data[:2] != b'PK':
-            if b'020' in data[:200]:
+            m = re.search(rb'<status>\s*(\d{3})', data[:600])
+            status = m.group(1).decode() if m else ''
+            if status == '020':
                 raise BudgetExhausted('OpenDART 020')
-            return None
+            if status in ('013', '014'):  # 조회된 데이터 없음 · 파일 없음
+                return None
+            raise DownloadFailed(f'{receipt}: OpenDART status {status or "unknown"}')
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             names = z.namelist()
             main = f'{receipt}.xml' if f'{receipt}.xml' in names else max(names, key=lambda n: z.getinfo(n).file_size)
             return z.read(main).decode('utf-8', errors='ignore')
-    return None
+    raise DownloadFailed(f'{receipt}: {why}')
+
+
+def fetch_ahead(items: list, fetch, workers: int, keep_going):
+    """items 를 차례로 (item, 결과 또는 예외) 로 낸다. 앞서 받아 두는 건 workers 건까지만 (원문이 건당 수~수십 MB)."""
+    it = iter(items)
+    with ThreadPoolExecutor(workers) as pool:
+        queue: deque = deque()
+
+        def fill():
+            while len(queue) < workers and keep_going():
+                x = next(it, None)
+                if x is None:
+                    return
+                queue.append((x, pool.submit(fetch, x)))
+        fill()
+        while queue:
+            x, fut = queue.popleft()
+            try:
+                res = fut.result()
+            except Exception as exc:  # noqa: BLE001 -- 부른 쪽이 종류별로 처리한다
+                res = exc
+            fill()
+            yield x, res
 
 
 # KSIC 중분류(앞 두 자리) 이름 -- 통계청 표준산업분류 코드표 (산업별 묶음에 쓴다)
@@ -252,7 +307,9 @@ def main() -> int:
     ap.add_argument('--cache', type=Path, default=Path(os.environ.get('TMPDIR', '/tmp')) / 'kfa_pecr_cache')
     ap.add_argument('--max-minutes', type=float, default=None)
     ap.add_argument('--max-docs', type=int, default=300, help='documents per run (daily budget share)')
-    ap.add_argument('--pause', type=float, default=DOC_PAUSE, help='seconds between documents (at least 0.6)')
+    ap.add_argument('--max-calls', type=int, default=None, help='every OpenDART call of this run, retries included')
+    ap.add_argument('--pause', type=float, default=DOC_PAUSE, help='seconds between document requests, all workers together (at least 0.6)')
+    ap.add_argument('--workers', type=int, default=1, help='documents waited for at once; does not raise the request rate')
     ap.add_argument('--only', default='', help='comma-separated corp_codes (test)')
     args = ap.parse_args()
     key = os.environ.get('DART_API_KEY', '').strip()
@@ -261,7 +318,7 @@ def main() -> int:
         return 2
     today = dt.date.today()
     deadline = time.monotonic() + args.max_minutes * 60 if args.max_minutes else None
-    dart = Dart(key, args.cache)
+    dart = Dart(key, args.cache, args.max_calls)
     prev = json.loads(OUT.read_text()).get('companies', {}) if OUT.exists() else {}
     idx = name_index(corp_list(dart))
     filings = annual_filings(dart, today)
@@ -286,35 +343,55 @@ def main() -> int:
             'companies': dict(sorted(companies.items())),
         }, ensure_ascii=False, separators=(',', ':')) + '\n')
 
+    pacer = Pacer(max(DOC_PAUSE, args.pause))
+    failed = streak = 0
+    stop = False
+
+    def keep_going():
+        return not stop and not (deadline and time.monotonic() > deadline)
+
+    def fetch(corp):
+        return main_doc(key, filings[corp]['receipt'], pacer, dart._spend)
+
+    batch = todo[:args.max_docs] if args.max_docs else todo
     try:
-        for corp in todo:
-            if (deadline and time.monotonic() > deadline) or (args.max_docs and done >= args.max_docs):
-                break
+        for corp, doc in fetch_ahead(batch, fetch, max(1, args.workers), keep_going):
             f = filings[corp]
-            t0 = time.monotonic()
-            doc = main_doc(key, f['receipt'])
-            time.sleep(max(0.0, max(DOC_PAUSE, args.pause) - (time.monotonic() - t0)) + 0.1)
-            done += 1
-            ind = induty_of(dart, corp, prev.get(corp) or {})
-            if not doc:
-                alt = latest_periodic(dart, corp, today)
-                adoc = main_doc(key, alt['receipt']) if alt and alt['receipt'] != f['receipt'] else None
-                if adoc:
-                    write_kpis(corp, {**f, **alt}, adoc, ind)
-                companies[corp] = {**f, 'customers': [], 'suppliers': [], 'status': 'no_document', 'parser': PARSER, 'induty': ind,
-                                   'kpi': KPI_VERSION if adoc else None}
+            try:
+                if isinstance(doc, Exception):
+                    raise doc
+                ind = induty_of(dart, corp, prev.get(corp) or {})
+                if doc:
+                    companies[corp] = {**f, **relations(doc, idx, corp), 'parser': PARSER, 'induty': ind, 'kpi': KPI_VERSION}
+                    write_kpis(corp, f, doc, ind)
+                else:
+                    alt = latest_periodic(dart, corp, today)
+                    adoc = main_doc(key, alt['receipt'], pacer, dart._spend) if alt and alt['receipt'] != f['receipt'] else None
+                    if adoc:
+                        write_kpis(corp, {**f, **alt}, adoc, ind)
+                    # 원문이 없다는 것도 확인한 결과다: 버전을 남겨 매일 다시 묻지 않는다
+                    companies[corp] = {**f, 'customers': [], 'suppliers': [], 'status': 'no_document', 'parser': PARSER,
+                                       'induty': ind, 'kpi': KPI_VERSION}
+            except BudgetExhausted:
+                stop = True
+                raise
+            except RuntimeError as exc:  # DownloadFailed, 또는 company.json·list.json 이 거듭 실패
+                failed, streak = failed + 1, streak + 1
+                print(f'  skip {corp}: {exc}', file=sys.stderr)
+                if streak >= 5:
+                    stop = True  # DART 쪽 장애: 계속 두드리지 않는다
+                    print('stopped: 5 companies failed in a row', file=sys.stderr)
                 continue
-            rel = relations(doc, idx, corp)
-            companies[corp] = {**f, **rel, 'parser': PARSER, 'induty': ind, 'kpi': KPI_VERSION}
-            write_kpis(corp, f, doc, ind)
+            streak = 0
+            done += 1
             if done % 50 == 0:
                 save()
-                print(f'  {done}/{len(todo)}', flush=True)
+                print(f'  {done}/{len(todo)} ({dart.calls} calls)', flush=True)
     except BudgetExhausted as exc:
         print(f'stopped: {exc}', file=sys.stderr)
     save()
     links = sum(len(c.get('customers') or []) + len(c.get('suppliers') or []) for c in companies.values())
-    print(f'read {done}, companies {len(companies)}, named links {links}')
+    print(f'read {done}, failed {failed}, left {len(todo) - done}, calls {dart.calls}, companies {len(companies)}, named links {links}')
     return 0
 
 
