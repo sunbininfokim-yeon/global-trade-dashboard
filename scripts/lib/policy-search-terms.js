@@ -19,9 +19,16 @@ const GROUPS = [
   ['풍력', 'wind energy', 'wind power'], ['수소', 'hydrogen'], ['석탄', 'coal'],
   ['시추', 'drilling'], ['정유', 'oil refining', 'petroleum refining'],
   ['탄소포집', '탄소 포집', 'carbon capture'], ['온실가스', '온실 가스', 'greenhouse gas', 'greenhouse gases'],
+  ['철강', '강철', 'steel'],
   ['구리', 'copper'], ['알루미늄', 'aluminum', 'aluminium'],
   ['농업', 'agriculture', 'agricultural'], ['보건의료', '보건 의료', 'health care', 'healthcare'],
-  ['해운', 'maritime shipping', 'ocean shipping'], ['보조금', 'subsidy', 'subsidies'],
+  ['해운', '해상운송', '해상 운송', 'maritime shipping', 'ocean shipping', 'maritime transportation', 'ocean transportation'],
+  ['선박유', '벙커유', '선박연료', '선박 연료', 'marine fuel', 'marine fuels', 'bunker fuel', 'bunker fuels', 'marine gas oil', 'marine diesel oil'],
+  ['선박배출가스', '선박 배출가스', 'vessel emissions', 'ship emissions', 'marine engine emissions', 'marine diesel engines'],
+  ['선박배출수', '선박 배출수', 'vessel incidental discharge', 'vessel incidental discharges', 'ballast water discharge'],
+  ['체선료', '체화료', '디머리지', 'demurrage'],
+  ['컨테이너 반납 지연료', '디텐션', 'container detention', 'detention billing', 'demurrage and detention'],
+  ['보조금', 'subsidy', 'subsidies'],
   ['경제제재', '경제 제재', 'economic sanction', 'economic sanctions'],
   // Policy topics stay distinct; ambiguous abbreviations are not aliases.
   ['금융', 'finance', 'financial'], ['금융시장', '금융 시장', 'financial market', 'financial markets'],
@@ -74,6 +81,8 @@ const GROUPS = [
   ['희토류', 'rare earth', 'rare earths'], ['핵심광물', '핵심 광물', 'critical mineral', 'critical minerals'],
   ['암호화폐', 'cryptocurrency', 'cryptocurrencies', 'crypto', 'digital asset', 'digital assets', 'digital commodity', 'digital commodities'],
 ];
+const REGULATION_TOPICS = new Set(['철강', '해운', '선박유', '선박배출가스', '선박배출수', '체선료', '컨테이너 반납 지연료']);
+const MARITIME_REGULATION_ALIASES = ['marine fuel', 'marine diesel engines', 'vessel incidental discharge', 'vessel incidental discharges', 'demurrage'];
 const normalize = value => String(value || '').normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim();
 function parse(query) {
   if (!/[,，]/u.test(query)) return null;
@@ -157,7 +166,11 @@ function rank(items,terms,limit){
 function single(query) {
   // PostgREST syntax and LIKE wildcards must never become user operators.
   const label=normalize(query).replace(/[^\p{L}\p{N}\s-]/gu,' ').replace(/\s+/g,' ').trim();
-  return {label,aliases:GROUPS.find(g=>g.includes(label))||[label]};
+  const topic=label.replace(/\s*(?:관련\s*)?규제$/u,'');
+  const group=GROUPS.find(g=>g.includes(label))
+    || GROUPS.find(g=>REGULATION_TOPICS.has(g[0]) && g.includes(topic));
+  if(group?.[0]==='해운' && topic!==label) return {label,aliases:[...group,...MARITIME_REGULATION_ALIASES]};
+  return {label,aliases:group||[label]};
 }
 function lexicalRank(item,term) {
   const title=plain(item.title),summary=plain(item.summary);
