@@ -2288,7 +2288,7 @@
       const observedNote = !observed ? '' : (() => {
         const v = observed.vs_baseline;
         const head = '<strong>실제 통항과 대조:</strong> ';
-        const tail = ` <small style="color:#64748b">PortWatch 최근 1년 컨테이너 통항(추정 톤) ÷ 모델, 최단 항로대로 다니는 말라카·파나마·지브롤터의 평소 비율(${formatNumber(mix.observed_check.baseline_ratio, 2)})로 나눈 값.</small>`;
+        const tail = ` <small style="color:#64748b">PortWatch 최근 1년 컨테이너 통항(추정 톤) ÷ 모델, 최단 항로대로 다니는 ${escapeHtml(asArray(mix.observed_check.baseline_corridors).map(id => asArray(mix.corridors).find(c => c.id === id)?.name_ko || id).join('·'))}의 평소 비율(${formatNumber(mix.observed_check.baseline_ratio, 2)})로 나눈 값.</small>`;
         if (v < 0.67) return `<div class="shipping-callout">${head}지금 이 해협을 실제로 지나는 컨테이너 화물은 최단 항로 기준 모델의 <strong>약 ${formatPct(v * 100, 0)}</strong> 수준입니다. 나머지는 다른 길로 돌아가고 있는 것으로 보입니다. 아래 금액·품목은 '최단 항로라면 지날 화물'로 읽으세요.${tail}</div>`;
         if (v > 1.5) return `<div class="shipping-callout">${head}실제 통항이 최단 항로 기준 모델의 <strong>약 ${formatNumber(v, 1)}배</strong>입니다. 다른 해협을 피해 돌아온 화물이 몰려 있습니다. 아래 금액은 평소 이 길을 쓰는 화물만입니다.${tail}</div>`;
         return `<p class="shipping-note">${head}실제 통항이 모델과 평소 수준으로 맞습니다(평소 대비 ${formatNumber(v, 2)}).${tail}</p>`;
