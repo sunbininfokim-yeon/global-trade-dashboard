@@ -3363,6 +3363,14 @@
       const partnerOf = p => direction === 'in' ? p.origin : p.destination;
       const totals = mix.totals || {};
 
+      const groupOf = iso3 => countries.find(c => c.iso3 === iso3)?.lane_group;
+      const groups = asArray(mix.trade_lanes?.groups);
+      const groupName = id => groups.find(g => g.id === id)?.name_ko || id;
+      const pairOf = (o, d) => pairs.find(p => p.origin === o && p.destination === d);
+      // "A가 B보다 2.3배" for two one-way flows; null when either side is missing.
+      const lopsided = (x, y) => x > 0 && y > 0 ? (x >= y ? x / y : -(y / x)) : null;
+      const bar = (value, max, color) => `<span class="gflow-bar"><i style="width:${max ? Math.max(2, value / max * 100).toFixed(1) : 0}%;background:${color}"></i></span>`;
+
       const corridorsOf = p => {
         const out = new Map();
         asArray(p.legs).forEach(leg => asArray(laneOf(leg.a, leg.b)?.corridors).forEach(id => out.set(id, (out.get(id) || 0) + leg.share)));
@@ -3420,12 +3428,17 @@
         const diverted = crossed.filter(([id]) => (observed(id)?.vs_baseline ?? 1) < 0.67);
         const legs = asArray(p.legs).filter(l => !laneOf(l.a, l.b)?.overland);
         const distance = legs.length ? legs.reduce((s, l) => s + (laneOf(l.a, l.b)?.distance_nm || 0) * l.share, 0) / legs.reduce((s, l) => s + l.share, 0) : null;
+        const back = pairOf(p.destination, p.origin);
+        const ratio = back ? lopsided(annual(p), annual(back)) : null;
+        const teuRatio = back ? lopsided(p.container_core_teu_est_annualized, back.container_core_teu_est_annualized) : null;
         return `
           <h3 class="mix-pair-title">${escapeHtml(name(p.origin))} → ${escapeHtml(name(p.destination))}</h3>
           <div class="shipping-kpi-grid mix-pair-kpis">
             ${kpi('컨테이너 화물 (연)', formatUsdShort(annual(p)), `${formatPeriod(p.period_from)}–${formatPeriod(p.period_to)}${p.months_reported < (mix.window_months || 12) ? ` · ${formatNumber(p.months_reported)}개월치 연환산` : ''}`)}
             ${kpi('적재 컨테이너 (연, 추정)', finite(p.container_core_teu_est_annualized) ? formatTeuShort(p.container_core_teu_est_annualized) : '—', p.basis === 'mirror_destination_imports_cif' ? '도착국 수입 신고(미러)' : '출발국 수출 신고')}
             ${kpi('바닷길', distance ? `${formatNumber(distance)}nm` : '육로 위주', distance ? `편도 약 ${formatNumber(distance / (16 * 24), 1)}일 (16노트)` : '인접국·국내 구간')}
+            ${kpi(`반대 방향 (${name(p.destination)}→${name(p.origin)})`, back ? formatUsdShort(annual(back)) : '—',
+              ratio === null ? '30개 경제권 자료에 없음' : `${Math.abs(ratio) < 1.15 ? '양방향이 비슷' : `${ratio > 0 ? '이 방향' : '반대 방향'}이 금액 ${formatNumber(Math.abs(ratio), 1)}배`}${teuRatio !== null && Math.abs(teuRatio) >= 1.15 ? ` · TEU ${formatNumber(Math.abs(teuRatio), 1)}배` : ''}`)}
           </div>
           <div>${top(p).map(c => `<span class="shipping-chip" title="HS ${escapeHtml(c.hs2)}"><i class="mix-dot" style="background:${mixColor(c.hs2)}"></i>${escapeHtml(c.name_ko)} ${formatPct((c.share || 0) * 100, 0)}</span>`).join('')}</div>
           <p class="shipping-note"><strong>지나는 해협·회랑:</strong> ${crossed.length ? crossed.map(([id, share]) => `${escapeHtml(corridorName(id))}${share < 0.999 ? ` (${formatPct(share * 100, 0)})` : ''}`).join(' · ') : '없음'}${asArray(p.legs).length > 1 ? ` — ${asArray(p.legs).map(l => `${escapeHtml(nodeName(l.a))}→${escapeHtml(nodeName(l.b))} ${formatPct(l.share * 100, 0)}`).join(', ')}` : ''}</p>
@@ -3447,6 +3460,62 @@
                 <td style="text-align:right" class="${ratioTone(calls.ratio_yoy)}">${ratioPct(calls.ratio_yoy)}</td></tr>`;
             }).join(''))}`,
           badge('관측', 'observed', 'IMF PortWatch AIS 기반'));
+      };
+
+      const regionTable = () => {
+        if (!groups.length) return '';
+        const own = groupOf(origin);
+        const rows = groups.map(g => {
+          const out = pairs.filter(p => p.origin === origin && groupOf(p.destination) === g.id).reduce((s, p) => s + annual(p), 0);
+          const inn = pairs.filter(p => p.destination === origin && groupOf(p.origin) === g.id).reduce((s, p) => s + annual(p), 0);
+          return { g, out, inn };
+        }).filter(r => r.out || r.inn).sort((a, b) => (b.out + b.inn) - (a.out + a.inn));
+        const max = Math.max(1, ...rows.flatMap(r => [r.out, r.inn]));
+        return `<h3 class="mix-pair-title" style="margin-top:18px">${escapeHtml(name(origin))} ↔ 지역별 — 나가는 화물과 들어오는 화물</h3>
+          ${table(['상대 지역', `${name(origin)} → 지역`, `지역 → ${name(origin)}`, { label: '방향 차이', align: 'right' }],
+            rows.map(({ g, out, inn }) => {
+              const r = lopsided(out, inn);
+              return `<tr><td style="font-weight:500;color:#f1f5f9">${escapeHtml(g.name_ko)}${g.id === own ? ' <small style="color:#64748b">(역내)</small>' : ''}</td>
+                <td>${bar(out, max, '#38bdf8')} ${formatUsdShort(out)}</td>
+                <td>${bar(inn, max, '#fbbf24')} ${formatUsdShort(inn)}</td>
+                <td style="text-align:right">${r === null ? '—' : Math.abs(r) < 1.15 ? '비슷' : `${r > 0 ? '나가는 쪽' : '들어오는 쪽'} ${formatNumber(Math.abs(r), 1)}배`}</td></tr>`;
+            }).join(''))}
+          <p class="shipping-note">육로 포함 컨테이너 화물(연환산, 벌크 제외)입니다. 30개 경제권 상대 교역만 들어 있습니다.</p>`;
+      };
+
+      const lanePanel = () => {
+        const flows = asArray(mix.trade_lanes?.flows);
+        if (!flows.length) return '';
+        const cell = (a, b) => flows.find(f => f.from === a && f.to === b) || { sea_usd: 0, sea_teu: 0, top_pairs: [] };
+        const seen = new Set();
+        const rows = [];
+        flows.forEach(f => {
+          const key = [f.from, f.to].sort().join('|');
+          if (f.from === f.to || seen.has(key)) return;
+          seen.add(key);
+          // Heavier direction first: the headhaul that sets how many ships the lane needs.
+          const [x, y] = cell(f.from, f.to).sea_usd >= cell(f.to, f.from).sea_usd ? [f.from, f.to] : [f.to, f.from];
+          rows.push({ x, y, go: cell(x, y), back: cell(y, x) });
+        });
+        rows.sort((a, b) => (b.go.sea_usd + b.back.sea_usd) - (a.go.sea_usd + a.back.sea_usd));
+        const top = rows.filter(r => r.go.sea_usd + r.back.sea_usd > 0).slice(0, 10);
+        const max = Math.max(1, ...top.flatMap(r => [r.go.sea_usd, r.back.sea_usd]));
+        const intra = flows.filter(f => f.from === f.to && f.sea_usd > 0);
+        const pairsText = c => asArray(c.top_pairs).slice(0, 2).map(p => `${escapeHtml(name(p.origin))}→${escapeHtml(name(p.destination))}`).join(', ');
+        return panel('OCEAN TRADE LANES', '대양 항로권 — 지역 사이, 방향별', `
+          <p class="shipping-note" style="margin-top:0">해협을 지나지 않는 태평양·대서양 횡단도 포함한 지역 간 해상 컨테이너 화물입니다. 같은 항로권도 방향에 따라 물량이 크게 다릅니다. 많이 가는 쪽(위 줄)이 필요한 선박 수를 정하고, 적게 오는 쪽은 그 차이만큼 빈 컨테이너를 싣고 돌아갑니다.</p>
+          ${table(['항로권 (많이 가는 쪽 → 적게 오는 쪽)', '해상 컨테이너 화물 (연)', { label: '적재 TEU (연, 추정)', align: 'right' }, { label: '방향 차이 (TEU)', align: 'right' }, '주요 국가 쌍'],
+            top.map(({ x, y, go, back }) => {
+              const r = lopsided(go.sea_teu, back.sea_teu);
+              return `<tr><td style="font-weight:500;color:#f1f5f9">${escapeHtml(groupName(x))} → ${escapeHtml(groupName(y))}<br><small style="color:#64748b">${escapeHtml(groupName(y))} → ${escapeHtml(groupName(x))}</small></td>
+                <td>${bar(go.sea_usd, max, '#38bdf8')} ${formatUsdShort(go.sea_usd)}<br>${bar(back.sea_usd, max, '#fbbf24')} ${formatUsdShort(back.sea_usd)}</td>
+                <td style="text-align:right">${finite(go.sea_teu) ? formatTeuShort(go.sea_teu) : '—'}<br>${finite(back.sea_teu) ? formatTeuShort(back.sea_teu) : '—'}</td>
+                <td style="text-align:right;font-weight:600">${r === null ? '—' : Math.abs(r) < 1.15 ? '비슷' : `${formatNumber(Math.abs(r), 1)}배`}</td>
+                <td><small>${pairsText(go)}<br>${pairsText(back)}</small></td></tr>`;
+            }).join(''))}
+          ${intra.length ? `<p class="shipping-note"><strong>지역 안 해상 교역:</strong> ${intra.map(f => `${escapeHtml(groupName(f.from))} ${formatUsdShort(f.sea_usd)}`).join(' · ')}</p>` : ''}
+          <p class="shipping-note">컨테이너로 가는 공산품·소비재·식품만입니다(철광석·석탄·원유·곡물 같은 벌크는 빠져 있어 자원 수출국 쪽이 작게 보입니다). 육로 구간(미·멕시코·캐나다, 유럽 인접국, 홍콩↔화남)은 뺀 해상분만입니다. 북미는 미국·캐나다·멕시코, 중남미는 브라질·칠레만 들어 있어 실제 항로권보다 작습니다.</p>`,
+          badge('공식 통계 + 계산', 'estimated', 'Comtrade 국가 쌍 × searoute'));
       };
 
       const corridorPanel = () => panel('CORRIDORS', '해협·회랑별 — 최단 항로 기준과 지금 실제 통항', `
@@ -3494,8 +3563,10 @@
                   <td><small>${escapeHtml(top(p)[0]?.name_ko || '—')}</small></td></tr>`).join(''))}
                 ${rows.length > 15 ? `<p class="shipping-note">상위 15곳 · 30개 경제권 중 ${formatNumber(rows.length)}곳과 교역</p>` : ''}</div>
             </div>
+            ${regionTable()}
             <p class="shipping-note">${escapeHtml(mix.boundary_ko || '')} 나라마다 대표 항만 하나(중국·미국·말레이시아는 둘)에서 바다 최단 경로로 이었습니다. 실제 선사 노선·기항 순서가 아니라 국가 쌍 교역이 지나는 바닷길입니다.</p>`,
             badge('공식 통계 + 계산', 'estimated', `UN Comtrade · ${formatDate(mix.generated_at)} 수집`))}
+          ${lanePanel()}
           ${corridorPanel()}
           ${hubPanel()}`;
         mount.querySelector('[data-gflow-origin]')?.addEventListener('change', e => { origin = e.target.value; dest = null; draw(); });

@@ -316,4 +316,7 @@ test('global container flow page reads the engine output and does not invent tra
   assert.doesNotMatch(page, /transship\w*_share|환적 비중 \$\{/);
   // A lane off one edge of the world map is drawn again one world-width over.
   assert.match(page, /\[0, -360, 360\]/);
+  // Ocean trade lanes come from the engine, each direction separately.
+  assert.match(page, /mix\.trade_lanes\?\.flows/);
+  assert.match(page, /반대 방향/);
 });
