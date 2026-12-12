@@ -200,16 +200,18 @@ test('context does not assert current funding beyond its review window or CR dea
   const extended={...context,review_valid_until:afterDeadline.toISOString().slice(0,10)};
   assert.equal(contextState(extended,afterDeadline),'needs_review');
   assert.match(renderContext(extended,afterDeadline),/현재 효력·후속 법률은 재확인이 필요/);
-  const decemberFixture={...context,reviewed_on:'2026-12-08',review_valid_until:'2026-12-10'};
-  assert.equal(contextState(decemberFixture,new Date('2026-12-11T04:59:59Z')),'reviewed');
-  assert.equal(contextState(decemberFixture,new Date('2026-12-11T05:00:00Z')),'needs_review');
+  assert.equal(contextState(context,new Date('2026-12-12T04:59:59Z')),'reviewed');
+  assert.equal(contextState(context,new Date('2026-12-12T05:00:00Z')),'needs_review');
 });
 
 test('resolved CR conditions and dated negotiation positions have separate labels', () => {
   const html=renderContext(context,new Date(`${context.reviewed_on}T12:00:00Z`));
   assert.match(html,/CR에서 일단 조치한 사항/);
   assert.match(html,/협상 진행과 공개 제안/);
-  assert.match(html,/실무안 마련 보도/);
+  assert.match(html,/양원 통과/);
+  assert.match(html,/상원 82–14/);
+  assert.match(html,/대통령 서명과 기관별 업무 중단 여부는 아직 확인되지 않았습니다/);
+  assert.equal(context.funding.general_deadline,'2026-12-11');
   assert.match(html,/이란전 자금 제한/);
   assert.match(html,/기관별 삭감 제안/);
   assert.match(html,/임시예산 기간 전체 금액은 미집계/);
