@@ -1,0 +1,62 @@
+import unittest
+
+from shipping_capacity import shipping_insurance as si
+
+PAGE = """<html><body><h1>Listed Areas</h1>
+<p>JWLA-032 superseded.</p>
+<p>The current circular is JWLA-033, issued 3 June 2026.</p>
+<a href="/media/JWLA-033.pdf">JWLA-033</a> <a href="/media/JWLA-032.pdf">old</a>
+<script>var x = "Taiwan";</script></body></html>"""
+PDF_LIKE_TEXT = "Listed areas: Persian or Arabian Gulf and adjacent waters; Red Sea; Ukraine and Russia (Black Sea)."
+CFG = {"jwc": {"page_url": "https://example.test/listed-areas/", "source_name": "JWC"},
+       "areas": [
+           {"id": "gulf_hormuz", "name_ko": "만", "corridors": ["hormuz"], "keywords": ["Persian or Arabian Gulf"]},
+           {"id": "red_sea", "name_ko": "홍해", "corridors": ["bab_el_mandeb", "suez"], "keywords": ["Red Sea"]},
+           {"id": "taiwan", "name_ko": "대만", "corridors": ["taiwan_strait"], "keywords": ["Taiwan"]}]}
+TRADE_MIX = {"generated_at": "t", "corridors": [
+    {"id": "suez", "name_ko": "수에즈", "container_core_usd": 2e12, "container_core_teu_est": 1, "top_chapters": []},
+    {"id": "taiwan_strait", "name_ko": "대만", "container_core_usd": 3e12, "container_core_teu_est": 1, "top_chapters": []}],
+    "closures": [{"id": "suez", "via_ko": "희망봉", "avg_extra_nm": 3690, "avg_extra_days": 9.6}],
+    "observed_check": {"corridors": [{"id": "suez", "vs_baseline": 0.25, "latest_date": "2026-12-06"}]}}
+
+
+class ParseTest(unittest.TestCase):
+    def test_latest_circular_date_and_pdf(self):
+        p = si.parse_jwc_page(PAGE, CFG["jwc"]["page_url"])
+        self.assertEqual(p["circular"], "JWLA-033")
+        self.assertEqual(p["circular_date"], "2026-06-03")
+        self.assertEqual(p["latest_pdf_url"], "https://example.test/media/JWLA-033.pdf")
+        self.assertNotIn("Taiwan", p["page_text"])  # scripts stripped
+
+    def test_area_match_has_excerpt(self):
+        areas = {a["id"]: a for a in si.match_areas(PDF_LIKE_TEXT, CFG["areas"])}
+        self.assertTrue(areas["red_sea"]["listed"])
+        self.assertIn("Red Sea", areas["red_sea"]["excerpt"])
+        self.assertFalse(areas["taiwan"]["listed"])
+
+
+class BuildTest(unittest.TestCase):
+    def fetcher(self, url):
+        return PAGE.encode() if url.endswith("/") else b"%PDF broken"
+
+    def test_build_links_corridors(self):
+        out = si.build(CFG, TRADE_MIX, None, self.fetcher)
+        self.assertEqual(out["status"], "ok")
+        suez = next(c for c in out["corridors"] if c["id"] == "suez")
+        self.assertEqual(suez["detour_extra_nm"], 3690)
+        self.assertEqual(suez["observed_vs_baseline"], 0.25)
+        tw = next(c for c in out["corridors"] if c["id"] == "taiwan_strait")
+        self.assertEqual(tw["jwc_listed_areas"], [])
+
+    def test_failed_fetch_keeps_previous_as_stale(self):
+        def boom(url):
+            raise OSError("blocked")
+        prev = {"jwc": {"status": "ok", "circular": "JWLA-033", "areas": []}}
+        out = si.build(CFG, TRADE_MIX, prev, boom)
+        self.assertEqual(out["jwc"]["status"], "stale")
+        self.assertEqual(out["status"], "partial")
+        self.assertIsNone(si.build(CFG, TRADE_MIX, None, boom))
+
+
+if __name__ == "__main__":
+    unittest.main()
