@@ -1,10 +1,12 @@
+import {cardsLeaf, COUNTRIES, INDUSTRIES} from './browse.mjs';
+
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TOPICS={supply_chain:'공급망',mining:'광산·핵심광물',agriculture:'농산물',semiconductors:'반도체',data_centers:'데이터센터',steel:'철강'};
 const TEXT={pending:'본문 수집 대기',extracted:'본문 확보',ocr_required:'OCR 필요',source_unavailable:'본문 미확보',not_applicable:'등록 정보'};
 const STATUS={pending:'대기',running:'실행 중',partial:'수집 진행 중',complete_pass:'목록 한 차례 순회 완료',source_unavailable:'원천 접근 실패'};
 export async function prepare(){
   if(!document.querySelector('link[data-lobbying-css]')){
-    const link=document.createElement('link'); link.rel='stylesheet';link.href='/policy-lobbying/style.css?v=3';link.dataset.lobbyingCss='';document.head.append(link);
+    const link=document.createElement('link'); link.rel='stylesheet';link.href='/policy-lobbying/style.css?v=4';link.dataset.lobbyingCss='';document.head.append(link);
   }
 }
 export function markup(){return '<section class="lobbying" data-lobbying><p role="status">로비·사안 자료를 불러오는 중입니다.</p></section>';}
@@ -30,9 +32,9 @@ export function mount(root,{id,navigate}={}){
   const show=async()=>{
     controller?.abort();controller=new AbortController();
     try{
-      if(id==='cards'){
-        const {mountCards}=await import('./cards.mjs?v=1');
-        if(active)childCleanup=mountCards(root,navigate);
+      if(id==='cards' || id?.startsWith('cards:')){
+        const {mountCards}=await import('./cards.mjs?v=2');
+        if(active)childCleanup=mountCards(root,navigate,new URLSearchParams(id.slice(6)));
         return;
       }
       if(id==='fara-principals'){
@@ -46,13 +48,31 @@ export function mount(root,{id,navigate}={}){
         return;
       }
       if(id){const body=await get(id.startsWith('case:')?'cases/'+encodeURIComponent(id.slice(5)):'records/'+encodeURIComponent(id));if(active)root.innerHTML=id.startsWith('case:')?caseMarkup(body):detailMarkup(body);return;}
-      root.innerHTML=`<h2>로비·사안</h2><p class="lobby-note">전 국가·전 산업을 수집합니다. 아래 조건은 조회 필터이며 주제 태그는 자동 분류입니다. 등록기관 관계 국가가 문서별 활동 국가를 뜻하지는 않습니다.</p>
-        <button type="button" data-cards>주제 × 국가·기업 × 기관 검색</button>
+      const tile = (label, filters) => {
+        const leaf = cardsLeaf(filters);
+        return `<a class="lobby-browse-tile" data-lobby-leaf="${esc(leaf)}"
+          href="/policy/us/lobbying/${encodeURIComponent(leaf)}">${esc(label)}<span aria-hidden="true">›</span></a>`;
+      };
+      root.innerHTML=`<h2>로비·사안</h2>
+        <form class="lobby-search-primary" data-activity-search>
+          <input name="q" type="search" aria-label="로비 활동 검색" placeholder="기업·정책·법안 검색" maxlength="300">
+          <select name="mode" aria-label="검색 방식"><option value="semantic">의미 검색</option><option value="keyword">단어 검색</option></select>
+          <button>검색</button>
+        </form>
+        <section class="lobby-browse-section"><h3>산업별 로비</h3>
+          <div class="lobby-browse-grid">${INDUSTRIES.map(([label,filters])=>tile(label,filters)).join('')}</div>
+        </section>
+        <section class="lobby-browse-section"><h3>국가별 로비</h3>
+          <div class="lobby-browse-grid">${Object.entries(COUNTRIES).map(([code,label])=>tile(label,{country:code})).join('')}</div>
+        </section>
+        <div class="lobby-browse-tools">
+        <button type="button" data-cards>전체 활동 보기</button>
         <button type="button" data-fara-principals>FARA 국가별 외국 의뢰인</button>
         <button type="button" data-explore>국가·의뢰인·접촉 대상별 관계 탐색</button>
+        </div>
         <details><summary>전체 수집 진행 상황</summary><div data-coverage></div></details>
         <div class="lobby-cases" data-cases></div>
-        <form data-filters><input name="q" type="search" placeholder="기업·정책 원문 검색" aria-label="기업·정책 검색">
+        <h3>신고서 검색</h3><form data-filters><input name="q" type="search" placeholder="기업·정책 원문 검색" aria-label="기업·정책 검색">
         <select name="source" aria-label="출처"><option value="">모든 출처</option><option value="fara">FARA</option><option value="lda">LDA</option></select>
         <select name="country" aria-label="국가"><option value="">모든 국가</option><option value="KR">한국</option><option value="JP">일본</option><option value="CN">중국 본토</option><option value="TW">대만</option><option value="HK">홍콩</option><option value="US">미국</option></select>
         <select name="topic" aria-label="산업"><option value="">모든 산업·주제</option>${Object.entries(TOPICS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><button>검색</button></form>
@@ -74,7 +94,12 @@ export function mount(root,{id,navigate}={}){
       target.innerHTML=rowsMarkup(data.items);root.querySelector('[data-page="prev"]').disabled=offset===0;root.querySelector('[data-page="next"]').disabled=!data.has_more;root.querySelector('[data-page-label]').textContent=String(Math.floor(offset/25)+1);
     }catch(error){if(active&&error.name!=='AbortError')target.textContent=error.message;}
   };
-  const click=e=>{const b=e.target.closest('button');if(!b)return;
+  const click=e=>{
+    const link=e.target.closest('a[data-lobby-leaf]');
+    if(link && e.button===0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey){
+      e.preventDefault();navigate('lobbying',link.dataset.lobbyLeaf);return;
+    }
+    const b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-cards'))navigate('lobbying','cards');
     if(b.hasAttribute('data-fara-principals'))navigate('lobbying','fara-principals');
     if(b.hasAttribute('data-explore'))navigate('lobbying','explore');
@@ -84,7 +109,15 @@ export function mount(root,{id,navigate}={}){
     if(b.dataset.policy)navigate('bill',b.dataset.policy);
     if(b.dataset.page){offset=Math.max(0,offset+(b.dataset.page==='next'?25:-25));void loadList();}
   };
-  const submit=e=>{if(e.target.matches('[data-filters]')){e.preventDefault();offset=0;void loadList();}};
+  const submit=e=>{
+    if(e.target.matches('[data-activity-search]')){
+      e.preventDefault();
+      const form=new FormData(e.target), q=String(form.get('q') || '').trim();
+      navigate('lobbying',cardsLeaf(q ? {q,mode:form.get('mode')} : {}));
+    }else if(e.target.matches('[data-filters]')){
+      e.preventDefault();offset=0;void loadList();
+    }
+  };
   root.addEventListener('click',click);root.addEventListener('submit',submit);void show();
   return()=>{active=false;childCleanup?.();controller?.abort();listController?.abort();root.removeEventListener('click',click);root.removeEventListener('submit',submit);};
 }

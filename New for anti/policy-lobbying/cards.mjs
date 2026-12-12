@@ -6,9 +6,8 @@
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = value => { try { const u = new URL(value); return u.protocol === 'https:' ? u.href : ''; } catch { return ''; } };
 
-export const THEMES = {semiconductors:'반도체', critical_minerals:'핵심광물', energy:'에너지', data_centers:'데이터센터', automotive:'자동차'};
-const COUNTRIES = {KR:'한국', JP:'일본', CN:'중국', TW:'대만', US:'미국', DE:'독일', FR:'프랑스', GB:'영국', NL:'네덜란드', CH:'스위스',
-  SE:'스웨덴', DK:'덴마크', IT:'이탈리아', ES:'스페인', CA:'캐나다', MX:'멕시코', BR:'브라질', IN:'인도', IL:'이스라엘', SA:'사우디', AE:'UAE', QA:'카타르'};
+import { COUNTRIES, THEMES } from './browse.mjs';
+export { THEMES } from './browse.mjs';
 const countryLabel = code => COUNTRIES[code] ? `${COUNTRIES[code]} (${code})` : code;
 const options = (labels, all) => `<option value="">${all}</option>` + Object.entries(labels).map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('');
 const PAGE = 25;
@@ -41,9 +40,9 @@ function facetMarkup(title, items, attr, label = v => v) {
     `<button type="button" class="lobby-chip" data-${attr}="${esc(f.value)}">${esc(label(f.value))} <small>${Number(f.count).toLocaleString()}</small></button>`).join('')}</div>`;
 }
 
-export function mountCards(root, navigate) {
+export function mountCards(root, navigate, initialFilters = new URLSearchParams()) {
   let active = true, controller = null, offset = 0;
-  root.innerHTML = `<button type="button" data-documents>← 신고 검색</button><h2>주제 × 국가·기업 × 기관</h2>
+  root.innerHTML = `<button type="button" data-documents>← 로비 탐색</button><h2 data-cards-title>로비 활동</h2>
     <p class="lobby-note">LDA 이슈 묶음과 FARA 활동을 한 장씩 카드로 묶었습니다(LDA는 2021년 신고분부터). 미국 자회사로 신고한 외국 기업은 모회사 국가로도 잡힙니다.
       금액은 이슈별로 나누지 않으며, 법안은 신고서에 명시된 경우에만 연결합니다.</p>
     <form data-cards-form>
@@ -59,6 +58,13 @@ export function mountCards(root, navigate) {
     <div data-cards-results role="status"></div>
     <div class="lobby-pages"><button type="button" data-cards-page="prev" disabled>이전</button><span data-cards-page-label></span><button type="button" data-cards-page="next" disabled>다음</button></div>`;
   const form = root.querySelector('[data-cards-form]');
+  const country = initialFilters.get('country');
+  const theme = initialFilters.get('theme');
+  const term = (initialFilters.get('q') || '').slice(0, 300);
+  if (Object.hasOwn(COUNTRIES, country)) form.elements.country.value = country;
+  if (Object.hasOwn(THEMES, theme)) form.elements.theme.value = theme;
+  if (initialFilters.get('mode') === 'keyword') form.elements.mode.value = 'keyword';
+  form.elements.q.value = term;
 
   const load = async () => {
     controller?.abort(); controller = new AbortController();
@@ -66,6 +72,8 @@ export function mountCards(root, navigate) {
     for (const [k, v] of [...query]) if (!v) query.delete(k);
     if (!query.get('q')) query.delete('mode');
     query.set('offset', String(offset));
+    const scope = [THEMES[query.get('theme')], COUNTRIES[query.get('country')], query.get('q')].filter(Boolean);
+    root.querySelector('[data-cards-title]').textContent = scope.length ? scope.join(' · ') + ' 로비 활동' : '로비 활동';
     const target = form.elements.target.value;
     root.querySelector('[data-cards-active]').innerHTML = target
       ? `<p>접촉 기관: <button type="button" class="lobby-chip" data-clear-target>${esc(target)} ✕</button></p>` : '';

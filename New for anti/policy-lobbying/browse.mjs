@@ -1,0 +1,25 @@
+export const THEMES = {
+  semiconductors: '반도체', critical_minerals: '핵심광물', energy: '에너지',
+  data_centers: '데이터센터', automotive: '자동차',
+};
+
+export const COUNTRIES = {
+  KR:'한국', JP:'일본', CN:'중국', TW:'대만', HK:'홍콩', US:'미국', DE:'독일', FR:'프랑스', GB:'영국', NL:'네덜란드',
+  CH:'스위스', SE:'스웨덴', DK:'덴마크', IT:'이탈리아', ES:'스페인', CA:'캐나다', MX:'멕시코', BR:'브라질',
+  IN:'인도', IL:'이스라엘', SA:'사우디아라비아', AE:'아랍에미리트', QA:'카타르',
+};
+
+export const INDUSTRIES = [
+  ['반도체', {theme:'semiconductors'}],
+  ['광업·핵심광물', {theme:'critical_minerals'}],
+  ['농산물', {mode:'keyword', q:'농산물'}],
+  ['데이터센터', {theme:'data_centers'}],
+  ['철강', {mode:'keyword', q:'철강'}],
+  ['에너지', {theme:'energy'}],
+  ['자동차', {theme:'automotive'}],
+];
+
+export const cardsLeaf = filters => {
+  const query = new URLSearchParams(filters);
+  return query.size ? 'cards:' + query : 'cards';
+};
