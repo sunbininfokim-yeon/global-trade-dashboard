@@ -1,5 +1,7 @@
 import { escapeHtml } from '../../ui.js';
 import { card, orgBox, orgGrid, noteLine } from './org-chart.js';
+import { jpnFactionHtml } from './jpn-politics-view.js';
+import { usaPoliticsNewsButton, usaPoliticsPersonSlot } from './usa-politics-news.js?v=19-jpn';
 import { chamberKo, jpnPartyLabel, jpnPerson } from './jpn.js';
 
 // 일본 내각 화면. 미국 행정부 화면과 같은 박스 격자를 쓰지만 단 구성이 다르다 --
@@ -60,13 +62,18 @@ export const jpnExecutive = (country) => {
     const legislature = country.legislature_live || {};
     const rulingAbbr = country.ruling_party?.abbr;
 
-    const coreCards = core.map((row) => card(row.office_ko || '직책', personText(row), '', row.official_url)).join('');
+    const data = country.japan_briefing;
+    const actions = (row) => data ? jpnFactionHtml(row, data) + usaPoliticsPersonSlot(row.name_ja)
+        + (row.institution ? usaPoliticsNewsButton('기관 관련 기사', { institution: row.institution }) : '') : '';
+    const coreCards = core.map((row) => card(row.office_ko || '직책', personText(row),
+        row.chamber ? chamberKo(row.chamber) : '', row.official_url, actions(row))).join('');
     const cabinetBoxes = cabinet.map((row) => orgBox({
         ko: row.portfolio_ko || '직책',
         title: row.chamber ? chamberKo(row.chamber) : '',
         person: personText(row),
         personUrl: row.official_url || null,
         note: row.note_ko,
+        action: actions(row),
     }));
 
     // 참의원 합계는 공개 회파표를 더한 값이라 정수(定数)와 어긋날 수 있다. 어긋난
@@ -84,6 +91,10 @@ export const jpnExecutive = (country) => {
         ${cabinet.length ? orgGrid(cabinetBoxes) : '<p class="elections-muted">확보된 국무대신 명부가 없습니다.</p>'}
         ${cabinet.length ? `<p class="elections-panel-note">소속 원 구성: ${escapeHtml(cabinetChamberSplit(cabinet))}. 박스의 윗줄은 소속 원입니다.</p>` : ''}
 
+        ${live.advisers?.length ? `<details class="elections-disclosure"><summary>관방·총리 보좌진</summary>
+            ${orgGrid(live.advisers.map((row) => orgBox({ ko: row.office_ko, person: personText(row),
+                personUrl: row.official_url, action: actions(row) })))}
+        </details>` : ''}
         <p class="section-title">3 · 내각의 의회 기반</p>
         <div class="elections-card-grid">
             ${chamberBase('중의원', legislature.shugiin_by_party_abbr, rulingAbbr, rulingAbbr ? `${jpnPartyLabel(rulingAbbr)} 단독` : '')
