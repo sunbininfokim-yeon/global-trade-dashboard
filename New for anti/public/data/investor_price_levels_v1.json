@@ -1,7 +1,7 @@
 {
   "schema_version": "investor-price-levels-v1",
   "as_of": "2026-12-12",
-  "fetched_at": "2026-12-12T03:07:00.297662+00:00",
+  "fetched_at": "2026-12-12T06:29:16.697974+00:00",
   "market": "KOSPI",
   "data_policy_ko": "공개 실측 수량·가격 기반. 개별주 원화 금액은 수량×종가 추정값. 코스피 시장 순매수 금액은 출처 거래대금. demo/시드/합성 금지. 실패=missing.",
   "universe": "kospi_marcap_top10_plus_high_vol_in_top100",
@@ -53,7 +53,7 @@
         }
       ],
       "quality": "observed",
-      "source": "Naver 증권 시가총액 순위 (m.stock.naver.com marketValue) Marcap (live)"
+      "source": "FinanceDataReader StockListing(KOSPI) Marcap (live)"
     },
     "high_vol_in_marcap_top": {
       "pairs": [
@@ -135,7 +135,7 @@
           "ticker": "180640",
           "label_ko": "한진칼",
           "realized_vol_ann": 1.1905,
-          "marcap_rank_in_pool": 49,
+          "marcap_rank_in_pool": 50,
           "pool": 100
         },
         {
@@ -143,7 +143,7 @@
           "ticker": "062040",
           "label_ko": "산일전기",
           "realized_vol_ann": 1.15,
-          "marcap_rank_in_pool": 98,
+          "marcap_rank_in_pool": 100,
           "pool": 100
         },
         {
@@ -204,7 +204,7 @@
     "step": 250.0,
     "method_ko": "실측 코스피 종가(KS11) 레벨(심리적 step)에 실측 시장 개인·외인·기관 순매수(억원)를 귀속.",
     "flow_source": "naver",
-    "fetched_at": "2026-12-12T03:07:00.297498+00:00",
+    "fetched_at": "2026-12-12T06:29:16.697865+00:00",
     "flow_date_end": "2026-12-11",
     "carried_forward_days": 0,
     "fetch_note_ko": null,
