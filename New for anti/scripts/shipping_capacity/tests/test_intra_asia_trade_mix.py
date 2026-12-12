@@ -318,7 +318,7 @@ class RetryTests(unittest.TestCase):
 
 class ChinaSplitTests(unittest.TestCase):
     # Shenzhen's tonnes are skewed (tiny imports); calls are what the split reads.
-    MONITOR = {"hub_ports": [hub("shanghai", 50, 700), hub("ningbo", 30, 600), hub("shenzhen", 20, 30)]}
+    MONITOR = {"hub_ports": [hub("shanghai", 40, 700), hub("ningbo", 30, 600), hub("qingdao", 10, 200), hub("shenzhen", 15, 30), hub("guangzhou", 5, 10)]}
 
     def test_share_comes_from_hub_port_calls(self):
         split = china_split(CONFIG, self.MONITOR)
@@ -345,6 +345,36 @@ class ChinaSplitTests(unittest.TestCase):
         self.assertEqual(pair_legs("DEU", "USA", shares, regions), [{"a": "DEU", "b": "USA_E", "share": 1.0}])
         self.assertEqual([leg["b"] for leg in pair_legs("KOR", "USA", shares, regions)], ["USA_W", "USA_E"])
         self.assertEqual(pair_legs("BRA", "USA", shares, regions)[0], {"a": "BRA", "b": "USA_W", "share": 0.45})
+
+    US_SPLIT = {"node_splits": {"USA": {"nodes": {"USA_W": ["la", "oak"], "USA_E": ["nyc"]}, "default": {"USA_W": 0.45, "USA_E": 0.55},
+                                        "region_overrides": {"europe": {"USA_E": 1.0}, "asia": {"USA_W": 0.65, "USA_E": 0.35}}}}}
+
+    def test_observed_split_tilts_region_overrides(self):
+        shares = node_shares(self.US_SPLIT, {"hub_ports": [hub("la", 30), hub("oak", 10), hub("nyc", 60)]})
+        usa = shares["USA"]
+        self.assertEqual((usa["shares"], usa["basis"]), ({"USA_W": 0.4, "USA_E": 0.6}, "portwatch_hub_port_calls_365d"))
+        # Asia leans West on top of the observation (0.4 * 0.65/0.45 vs 0.6 * 0.35/0.55), Europe stays all East.
+        self.assertEqual(usa["region_overrides"]["asia"], {"USA_W": 0.6021, "USA_E": 0.3979})
+        self.assertEqual(usa["region_overrides"]["europe"], {"USA_W": 0.0, "USA_E": 1.0})
+        regions = {"DEU": "europe", "KOR": "asia", "BRA": "americas"}
+        self.assertEqual(pair_legs("DEU", "USA", shares, regions), [{"a": "DEU", "b": "USA_E", "share": 1.0}])
+        self.assertEqual(pair_legs("BRA", "USA", shares, regions)[0], {"a": "BRA", "b": "USA_W", "share": 0.4})
+
+    def test_tonnes_metric_sums_imports_and_exports(self):
+        config = {"node_splits": {"USA": {**self.US_SPLIT["node_splits"]["USA"], "metric": "container_tonnes"}}}
+        tonnes = lambda i, imp, exp: {"id": i, "metrics": {"container_port_calls": {"trailing_365d_mean": 1.0},
+                                                          "container_import_t": {"trailing_365d_mean": imp},
+                                                          "container_export_t": {"trailing_365d_mean": exp}}}
+        usa = node_shares(config, {"hub_ports": [tonnes("la", 300, 100), tonnes("oak", 50, 50), tonnes("nyc", 300, 200)]})["USA"]
+        self.assertEqual((usa["shares"], usa["basis"]), ({"USA_W": 0.5, "USA_E": 0.5}, "portwatch_hub_container_tonnes_365d"))
+        with self.assertRaises(ValueError):
+            node_shares({"node_splits": {"USA": {**config["node_splits"]["USA"], "metric": "teu"}}}, {"hub_ports": []})
+
+    def test_a_missing_hub_falls_back_to_the_default_split(self):
+        # Oakland missing would shrink the West Coast: the default is used instead of a biased observation.
+        shares = node_shares(self.US_SPLIT, {"hub_ports": [hub("la", 30), hub("nyc", 60)]})
+        self.assertEqual(shares["USA"]["basis"], "config_default")
+        self.assertEqual(shares["USA"]["region_overrides"]["asia"], {"USA_W": 0.65, "USA_E": 0.35})
 
     def test_corridor_counts_only_legs_that_cross_it(self):
         lanes = {"corridors": [{"id": "taiwan_strait", "name_ko": "대만해협"}],

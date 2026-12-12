@@ -340,6 +340,8 @@ def collect(
     hub_ports = []
     for hub in config.get("hub_ports", []) if hub_client is not None else []:
         base = {"id": hub["id"], "name_ko": hub["name_ko"], "iso3": hub["iso3"]}
+        if hub.get("scope"):  # "node_split": collected for the global split only, not listed on the screen
+            base["scope"] = hub["scope"]
         try:
             if hub.get("combine"):
                 # One hub, several PortWatch ports (Shanghai + Yangshan; Shenzhen's
