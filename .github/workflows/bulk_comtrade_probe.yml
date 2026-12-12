@@ -1,0 +1,42 @@
+name: Bulk Comtrade probe
+
+# One-off feasibility probe for bulk (dry bulk / tanker) flows, 2026-12.
+# Runs on push to its own review branch only; ~20 Comtrade calls; commits the
+# result back to that branch. Remove once the bulk design is decided.
+
+on:
+  push:
+    branches: ['claude/shipping-bulk-review']
+    paths:
+      - 'tools/ops/bulk_comtrade_probe.py'
+      - '.github/workflows/bulk_comtrade_probe.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bulk-comtrade-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Probe Comtrade
+        env:
+          COMTRADE_API_KEY: ${{ secrets.COMTRADE_API_KEY }}
+        run: python3 tools/ops/bulk_comtrade_probe.py
+      - name: Commit result
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add "New for anti/scripts/shipping_capacity/generated/bulk_probe"
+          git diff --cached --quiet && exit 0
+          git commit -m "data: bulk Comtrade probe result"
+          git push origin HEAD:${{ github.ref_name }}
