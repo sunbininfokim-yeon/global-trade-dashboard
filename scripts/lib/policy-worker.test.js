@@ -72,6 +72,29 @@ test('single Korean topics use documented English aliases and include historical
  const r=await w.fetch(new Request('https://test/api/us/search?q='+encodeURIComponent('암호화폐')),env,{});
  const data=await r.json();assert.equal(r.status,200);assert.ok(data.items.some(x=>x.type==='public_law'));assert.ok(data.items.some(x=>x.type==='bill'));
 });
+test('철강 관련 규제 검색은 문서 색인과 임베딩 없이도 포고문과 공고를 반환한다', async () => {
+  const regulations = [
+    { regulation_id: '2026-11314', title: 'Proclamation 11032 — Further Adjusting the Tariff Regimes for Imports of Aluminum, Steel, and Copper Into the United States' },
+    { regulation_id: '2026-15961', title: 'Request for Public Comments on the Proposed Implementation of Duties on Additional Aluminum, Steel, and Copper Derivative Articles Under Section 232' },
+  ];
+  const w = worker(async url => {
+    const u = new URL(url);
+    const filter = u.searchParams.get('and') || '';
+    if (u.pathname.endsWith('/regulations') && filter.includes('title.ilike."*steel*"')) {
+      return Response.json(regulations);
+    }
+    return Response.json([]);
+  });
+  const query = encodeURIComponent('철강 관련 규제');
+  const response = await w.fetch(new Request('https://test/api/us/search?q=' + query), env, {});
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.semantic_available, false);
+  assert.deepEqual(body.items.map(item => [item.type, item.id]).sort(), [
+    ['regulation', '2026-11314'],
+    ['regulation', '2026-15961'],
+  ]);
+});
 test('no lexical evidence during provider outage reports unavailable rather than a false empty result',async()=>{
  const w=worker(async()=>Response.json([]));
  const r=await w.fetch(new Request('https://test/api/us/search?q=unknown'),env,{});

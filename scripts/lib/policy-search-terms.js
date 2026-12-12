@@ -158,7 +158,8 @@ function rank(items,terms,limit){
 function single(query) {
   // PostgREST syntax and LIKE wildcards must never become user operators.
   const label=normalize(query).replace(/[^\p{L}\p{N}\s-]/gu,' ').replace(/\s+/g,' ').trim();
-  return {label,aliases:GROUPS.find(g=>g.includes(label))||[label]};
+  const concept=label.replace(/^(철강|강철)\s*(?:관련\s*)?규제$/u,'$1');
+  return {label,aliases:GROUPS.find(g=>g.includes(concept))||[label]};
 }
 function lexicalRank(item,term) {
   const title=plain(item.title),summary=plain(item.summary);
