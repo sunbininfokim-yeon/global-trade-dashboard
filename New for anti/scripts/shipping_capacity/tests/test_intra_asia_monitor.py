@@ -186,6 +186,13 @@ class CollectTests(unittest.TestCase):
         out = collect(config, None, port_client=FakePorts(), strait_client=FakeStraits(), hub_client=FakeHubs(), now=NOW, sleep=lambda s: None)
         self.assertEqual(out["hub_ports"][0]["portname"], "Guangzhou (Huangpu)")
 
+    def test_split_only_hub_carries_its_scope(self):
+        config = {**CONFIG, "hub_ports": [{"id": "shanghai", "name_ko": "상하이", "iso3": "CHN", "portname_contains": ["Shanghai"],
+                                           "combine": True, "scope": "node_split"}]}
+        out = collect(config, None, port_client=FakePorts(), strait_client=FakeStraits(), hub_client=FakeHubs(), now=NOW, sleep=lambda s: None)
+        self.assertEqual(out["hub_ports"][0]["scope"], "node_split")
+        Draft202012Validator(SCHEMA, format_checker=FormatChecker()).validate(out)
+
     def test_ambiguous_strait_name_is_an_error(self):
         out = run(straits=FakeStraits(names={"Taiwan": [("chokepoint11", "Taiwan Strait"), ("chokepoint99", "Taiwan Bank")]}))
         self.assertNotIn("taiwan_strait", [s["id"] for s in out["straits"]])

@@ -123,6 +123,11 @@
                 "type": "string",
                 "pattern": "^port[0-9]+(\\+port[0-9]+)*$"
               },
+              "scope": {
+                "enum": [
+                  "node_split"
+                ]
+              },
               "headline_metric": {
                 "const": "container_port_calls"
               },

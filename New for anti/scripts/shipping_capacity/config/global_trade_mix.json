@@ -419,14 +419,25 @@
     },
     "USA": {
       "nodes": {
-        "USA_W": [],
-        "USA_E": []
+        "USA_W": [
+          "us_la_long_beach",
+          "us_oakland",
+          "us_seattle_tacoma"
+        ],
+        "USA_E": [
+          "us_new_york",
+          "us_savannah",
+          "us_charleston",
+          "us_norfolk",
+          "us_houston"
+        ]
       },
+      "metric": "container_tonnes",
       "default": {
         "USA_W": 0.45,
         "USA_E": 0.55
       },
-      "default_note_ko": "미국 허브 항만 관측이 아직 없어 가정값을 씁니다: 아시아·오세아니아 교역은 서해안, 유럽·중동·인도·아프리카 교역은 동해안 위주.",
+      "default_note_ko": "서해안(LA·롱비치, 오클랜드, 시애틀·터코마)과 동해안·걸프(뉴욕·뉴저지, 서배너, 찰스턴, 노퍽, 휴스턴) 허브의 연평균 컨테이너 수출입 톤으로 나눕니다(기항 횟수는 초대형선이 드는 서해안을 작게 잡음). 지역별 기울기(아시아는 서해안, 유럽은 동해안)는 그 관측값 위에 얹습니다. 허브 관측이 하나라도 비면 가정값(서 45 : 동 55)을 씁니다.",
       "region_overrides": {
         "asia": {
           "USA_W": 0.65,
@@ -452,10 +463,112 @@
           "USA_W": 0.1
         }
       }
+    },
+    "MYS": {
+      "nodes": {
+        "MYS_W": [
+          "port_klang"
+        ],
+        "MYS_S": [
+          "tanjung_pelepas"
+        ]
+      },
+      "default": {
+        "MYS_W": 0.75,
+        "MYS_S": 0.25
+      },
+      "default_note_ko": "포트클랑(말라카 해협 안)과 탄중펠레파스(해협 밖, 싱가포르 맞은편)의 연평균 컨테이너 기항으로 나눕니다. 탄중펠레파스는 환적 비중이 커서 말레이시아 자체 교역 몫이 다소 과대일 수 있습니다."
     }
   },
   "boundary_ko": "UN Comtrade 월간 신고값으로 30개 경제권 사이의 컨테이너 화물을 봅니다. 국가 쌍마다 출발국 수출 신고와 도착국 수입 신고(미러) 중 더 최근 것을 쓰고 12개월이 안 되면 연환산합니다. 중국은 화북·화남(허브 항만 기항 비율), 미국은 서해안·동해안(상대 지역별 가정값)으로 나눕니다. 이웃 나라끼리의 육로 교역(미·캐나다·멕시코, 서유럽 인접국, 홍콩·화남)은 해상 회랑에서 뺍니다. 상품 구성은 구조이고 '지금'은 초크포인트 통항 관측으로 봅니다.",
   "top_chapters": 5,
   "monthly_series": false,
-  "compact_chapters": true
+  "compact_chapters": true,
+  "observed_check": {
+    "baseline_corridors": [
+      "malacca",
+      "panama"
+    ],
+    "note_ko": "말라카·파나마는 홍해 우회와 무관하게 최단 항로대로 다니는 해협이라 관측/모델 비율의 평소 수준으로 씁니다. 지브롤터는 아시아–북유럽 화물이 희망봉으로 돌면 함께 빠지므로 기준에서 뺍니다."
+  },
+  "trade_lane_groups": [
+    {
+      "id": "east_asia",
+      "name_ko": "동아시아·동남아",
+      "members": [
+        "KOR",
+        "CHN",
+        "JPN",
+        "TWN",
+        "HKG",
+        "SGP",
+        "MYS",
+        "IDN",
+        "THA",
+        "VNM",
+        "PHL"
+      ]
+    },
+    {
+      "id": "south_asia",
+      "name_ko": "남아시아",
+      "members": [
+        "IND"
+      ]
+    },
+    {
+      "id": "middle_east",
+      "name_ko": "중동",
+      "members": [
+        "ARE",
+        "SAU"
+      ]
+    },
+    {
+      "id": "europe",
+      "name_ko": "유럽",
+      "members": [
+        "TUR",
+        "NLD",
+        "BEL",
+        "DEU",
+        "GBR",
+        "FRA",
+        "ITA",
+        "ESP"
+      ]
+    },
+    {
+      "id": "north_america",
+      "name_ko": "북미",
+      "members": [
+        "USA",
+        "CAN",
+        "MEX"
+      ]
+    },
+    {
+      "id": "latin_america",
+      "name_ko": "중남미",
+      "members": [
+        "BRA",
+        "CHL"
+      ]
+    },
+    {
+      "id": "africa",
+      "name_ko": "아프리카",
+      "members": [
+        "EGY",
+        "ZAF"
+      ]
+    },
+    {
+      "id": "oceania",
+      "name_ko": "오세아니아",
+      "members": [
+        "AUS"
+      ]
+    }
+  ]
 }

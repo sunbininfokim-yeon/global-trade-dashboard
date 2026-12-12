@@ -12,6 +12,8 @@ from jsonschema import Draft202012Validator, FormatChecker
 import urllib.error
 
 from shipping_capacity.intra_asia_trade_mix import (
+    trade_lanes,
+    observed_check,
     china_split, collect, compact_chapters, corridor_closures, corridor_exposure, expand_chapters, fetch_with_retry, node_shares, pair_legs, pooled_density, tidy, value_density,
 )
 
@@ -220,6 +222,31 @@ class DensityTests(unittest.TestCase):
         # Taiwan never reports: its pairs use the pooled (median) densities.
         self.assertIsNotNone(pair(out, "TWN", "KOR")["container_core_teu_est_annualized"])
 
+    def test_countries_without_own_weights_get_a_mirror_density(self):
+        class Mirror(FakeComtrade):
+            mirror_calls = []
+            def fetch(self, **kwargs):
+                return [{**r, "netWgt": 0} for r in super().fetch(**kwargs)]
+
+            def fetch_annual_hs6_exports(self, *, reporter, year):
+                return [] if reporter == "704" else [hs6(reporter, "850000", 3e9, 3e7)]  # Vietnam files no HS-6
+
+            def fetch_annual_hs6_imports_from(self, *, reporters, partner, year):
+                Mirror.mirror_calls.append((partner, tuple(reporters)))
+                # Two partners' imports from it: $40/kg overall; Vietnam itself is not asked.
+                return [{"reporterCode": int(r), "partnerCode": int(partner), "cmdCode": "850000", "primaryValue": 2e9, "netWgt": 5e7}
+                        for r in reporters[:2]]
+
+        out = run(client=Mirror(), tonnes_per_teu=10)
+        by = out["value_density"]["by_reporter"]
+        self.assertEqual((by["VNM"]["basis"], by["VNM"]["usd_per_kg"]), ("mirror_partner_imports", {"85": 40.0}))
+        self.assertEqual(by["KOR"]["basis"], "reporter_exports")
+        self.assertIn("TWN", by)  # never reports: mirrored too
+        self.assertNotIn("704", dict(Mirror.mirror_calls)["704"])
+        # Mirrored densities don't move the median of reporters' own.
+        self.assertEqual(out["value_density"]["pooled_usd_per_kg"]["85"], 100.0)
+        self.assertEqual(out["value_density"]["errors"], [])
+
     def test_a_unit_error_density_is_replaced_by_the_median(self):
         class Skewed(FakeComtrade):
             def fetch(self, **kwargs):
@@ -247,12 +274,79 @@ class DensityTests(unittest.TestCase):
         self.assertEqual(Counting.annual_calls, calls)
 
 
+class ObservedCheckTests(unittest.TestCase):
+    @staticmethod
+    def live(tonnes_per_day, days=365):
+        return {"metric_histories": {"container": {"history": [{"date": f"d{i}", "value": tonnes_per_day} for i in range(days)]}}}
+
+    def test_ratio_is_read_against_undisturbed_corridors(self):
+        corridors = [{"id": "malacca", "container_core_teu_est": 1000}, {"id": "panama", "container_core_teu_est": 1000},
+                     {"id": "gibraltar", "container_core_teu_est": 1000}, {"id": "bab_el_mandeb", "container_core_teu_est": 1000},
+                     {"id": "hormuz", "container_core_teu_est": 1000}]
+        # Model: 1000 TEU x 10 t = 10,000 t a year. Baselines observe 1.5x, 2x, 2.5x; Bab el-Mandeb 0.2x.
+        live = {"malacca": self.live(15000 / 365), "panama": self.live(20000 / 365), "gibraltar": self.live(25000 / 365),
+                "bab_el_mandeb": self.live(2000 / 365), "hormuz": self.live(1.0, days=100)}
+        check = observed_check(corridors, live, 10, {"baseline_corridors": ["malacca", "panama", "gibraltar"]})
+        self.assertEqual(check["baseline_ratio"], 2.0)
+        rows = {r["id"]: r for r in check["corridors"]}
+        self.assertEqual((rows["bab_el_mandeb"]["ratio"], rows["bab_el_mandeb"]["vs_baseline"]), (0.2, 0.1))
+        self.assertNotIn("hormuz", rows)  # 100 days is not a year
+
+    def test_nothing_without_observations_or_config(self):
+        corridors = [{"id": "malacca", "container_core_teu_est": 1000}]
+        self.assertIsNone(observed_check(corridors, None, 10, {"baseline_corridors": ["malacca"]}))
+        self.assertIsNone(observed_check(corridors, {"malacca": self.live(1.0)}, 10, None))
+
+
+class TradeLaneTests(unittest.TestCase):
+    GROUPS = [{"id": "east_asia", "name_ko": "동아시아", "members": ["CHN"]}, {"id": "europe", "name_ko": "유럽", "members": ["DEU"]},
+              {"id": "north_america", "name_ko": "북미", "members": ["USA", "MEX"]}]
+    LANES = {"lanes": [{"a": "CHN", "b": "DEU", "corridors": ["suez"]}, {"a": "MEX", "b": "USA", "corridors": [], "overland": True}]}
+
+    def test_each_direction_separately_and_sea_only(self):
+        pairs = [{"origin": "CHN", "destination": "DEU", "container_core_usd": 300, "container_core_teu_est_annualized": 30,
+                  "legs": [{"a": "CHN", "b": "DEU", "share": 1.0}]},
+                 {"origin": "DEU", "destination": "CHN", "container_core_usd": 100, "container_core_teu_est_annualized": 10,
+                  "legs": [{"a": "CHN", "b": "DEU", "share": 1.0}]},
+                 {"origin": "MEX", "destination": "USA", "container_core_usd": 500, "container_core_teu_est_annualized": 50,
+                  "legs": [{"a": "MEX", "b": "USA", "share": 1.0}]}]
+        out = trade_lanes(pairs, self.LANES, self.GROUPS)
+        flows = {(f["from"], f["to"]): f for f in out["flows"]}
+        self.assertEqual((flows[("east_asia", "europe")]["sea_usd"], flows[("europe", "east_asia")]["sea_usd"]), (300, 100))
+        self.assertEqual(flows[("east_asia", "europe")]["sea_teu"], 30)
+        # Mexico -> US is overland: in the total, not on the sea lane.
+        na = flows[("north_america", "north_america")]
+        self.assertEqual((na["usd"], na["sea_usd"]), (500, 0))
+        self.assertEqual(flows[("east_asia", "europe")]["top_pairs"], [{"origin": "CHN", "destination": "DEU", "sea_usd": 300}])
+
+    def test_no_groups_no_lanes(self):
+        self.assertIsNone(trade_lanes([], self.LANES, None))
+
+
 class ClosureTests(unittest.TestCase):
     LANES = {"corridors": [{"id": "taiwan_strait", "name_ko": "대만해협", "closure_detour": {"via_ko": "대만 동쪽", "waypoint": [122.6, 22.8]}},
                            {"id": "malacca", "name_ko": "말라카"}],
              "lanes": [{"a": "CHN_N", "b": "VNM", "corridors": ["taiwan_strait"], "closure_detours": {"taiwan_strait": {"no_alternative": False, "extra_nm": 384}}},
                        {"a": "CHN_S", "b": "VNM", "corridors": [], "closure_detours": {}},
                        {"a": "KOR", "b": "TWN", "corridors": ["taiwan_strait"], "closure_detours": {"taiwan_strait": {"no_alternative": True}}}]}
+
+    def test_far_end_only_closure_lets_inside_ports_out_the_open_end(self):
+        lanes = {"corridors": [{"id": "malacca", "name_ko": "말라카", "closure_detour": {
+                     "via_ko": "순다", "restrictions": ["malacca"],
+                     "inside_exit": {"waypoint": [95.0, 6.5], "via_ko": "북쪽 출구", "scenario_ko": "남쪽만"}}}],
+                 "lanes": [{"a": "CHN_N", "b": "MYS_W", "corridors": ["malacca"],
+                            "closure_detours": {"malacca": {"no_alternative": True, "inside_exit": {"distance_nm": 4138, "extra_nm": 1684}}}},
+                           {"a": "MYS_W", "b": "NLD", "corridors": ["malacca"], "closure_detours": {"malacca": {"no_alternative": True}}}]}
+        pairs = [{"origin": "CHN", "destination": "MYS", "container_core_usd": 300, "container_core_teu_est_annualized": 365_000,
+                  "legs": [{"a": "CHN_N", "b": "MYS_W", "share": 1.0}]},
+                 {"origin": "MYS", "destination": "NLD", "container_core_usd": 100, "container_core_teu_est_annualized": 0,
+                  "legs": [{"a": "MYS_W", "b": "NLD", "share": 1.0}]}]
+        malacca = corridor_closures(pairs, lanes, None)[0]
+        self.assertEqual(malacca["stranded_usd"], 400)  # full closure: both inside
+        part = malacca["far_end_only"]
+        self.assertEqual((part["rerouted_usd"], part["avg_extra_nm"], part["still_stranded_usd"]), (300, 1684, 100))
+        # 365,000 TEU x 1684 nm / (16 kn x 24) days / 365 / 0.8
+        self.assertEqual(part["extra_capacity_teu"], round(365_000 * 1684 / 384 / 365 / 0.8))
 
     def test_detoured_legs_need_extra_slots_and_inside_ports_are_stranded(self):
         pairs = [
@@ -318,7 +412,7 @@ class RetryTests(unittest.TestCase):
 
 class ChinaSplitTests(unittest.TestCase):
     # Shenzhen's tonnes are skewed (tiny imports); calls are what the split reads.
-    MONITOR = {"hub_ports": [hub("shanghai", 50, 700), hub("ningbo", 30, 600), hub("shenzhen", 20, 30)]}
+    MONITOR = {"hub_ports": [hub("shanghai", 40, 700), hub("ningbo", 30, 600), hub("qingdao", 10, 200), hub("shenzhen", 15, 30), hub("guangzhou", 5, 10)]}
 
     def test_share_comes_from_hub_port_calls(self):
         split = china_split(CONFIG, self.MONITOR)
@@ -345,6 +439,36 @@ class ChinaSplitTests(unittest.TestCase):
         self.assertEqual(pair_legs("DEU", "USA", shares, regions), [{"a": "DEU", "b": "USA_E", "share": 1.0}])
         self.assertEqual([leg["b"] for leg in pair_legs("KOR", "USA", shares, regions)], ["USA_W", "USA_E"])
         self.assertEqual(pair_legs("BRA", "USA", shares, regions)[0], {"a": "BRA", "b": "USA_W", "share": 0.45})
+
+    US_SPLIT = {"node_splits": {"USA": {"nodes": {"USA_W": ["la", "oak"], "USA_E": ["nyc"]}, "default": {"USA_W": 0.45, "USA_E": 0.55},
+                                        "region_overrides": {"europe": {"USA_E": 1.0}, "asia": {"USA_W": 0.65, "USA_E": 0.35}}}}}
+
+    def test_observed_split_tilts_region_overrides(self):
+        shares = node_shares(self.US_SPLIT, {"hub_ports": [hub("la", 30), hub("oak", 10), hub("nyc", 60)]})
+        usa = shares["USA"]
+        self.assertEqual((usa["shares"], usa["basis"]), ({"USA_W": 0.4, "USA_E": 0.6}, "portwatch_hub_port_calls_365d"))
+        # Asia leans West on top of the observation (0.4 * 0.65/0.45 vs 0.6 * 0.35/0.55), Europe stays all East.
+        self.assertEqual(usa["region_overrides"]["asia"], {"USA_W": 0.6021, "USA_E": 0.3979})
+        self.assertEqual(usa["region_overrides"]["europe"], {"USA_W": 0.0, "USA_E": 1.0})
+        regions = {"DEU": "europe", "KOR": "asia", "BRA": "americas"}
+        self.assertEqual(pair_legs("DEU", "USA", shares, regions), [{"a": "DEU", "b": "USA_E", "share": 1.0}])
+        self.assertEqual(pair_legs("BRA", "USA", shares, regions)[0], {"a": "BRA", "b": "USA_W", "share": 0.4})
+
+    def test_tonnes_metric_sums_imports_and_exports(self):
+        config = {"node_splits": {"USA": {**self.US_SPLIT["node_splits"]["USA"], "metric": "container_tonnes"}}}
+        tonnes = lambda i, imp, exp: {"id": i, "metrics": {"container_port_calls": {"trailing_365d_mean": 1.0},
+                                                          "container_import_t": {"trailing_365d_mean": imp},
+                                                          "container_export_t": {"trailing_365d_mean": exp}}}
+        usa = node_shares(config, {"hub_ports": [tonnes("la", 300, 100), tonnes("oak", 50, 50), tonnes("nyc", 300, 200)]})["USA"]
+        self.assertEqual((usa["shares"], usa["basis"]), ({"USA_W": 0.5, "USA_E": 0.5}, "portwatch_hub_container_tonnes_365d"))
+        with self.assertRaises(ValueError):
+            node_shares({"node_splits": {"USA": {**config["node_splits"]["USA"], "metric": "teu"}}}, {"hub_ports": []})
+
+    def test_a_missing_hub_falls_back_to_the_default_split(self):
+        # Oakland missing would shrink the West Coast: the default is used instead of a biased observation.
+        shares = node_shares(self.US_SPLIT, {"hub_ports": [hub("la", 30), hub("nyc", 60)]})
+        self.assertEqual(shares["USA"]["basis"], "config_default")
+        self.assertEqual(shares["USA"]["region_overrides"]["asia"], {"USA_W": 0.65, "USA_E": 0.35})
 
     def test_corridor_counts_only_legs_that_cross_it(self):
         lanes = {"corridors": [{"id": "taiwan_strait", "name_ko": "대만해협"}],

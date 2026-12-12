@@ -1,6 +1,6 @@
 {
   "schema_version": "global_lanes_v1",
-  "note": "Global sea lanes for the chokepoint cargo view: one representative container port per node (China and the US are two each). Corridor ids are the chokepoint monitor's (config/chokepoints.json) so the screens join. Geography only; regenerate with `python -m shipping_capacity.intra_asia_lanes --config config/global_lanes.json --output ../../public/data/global_lanes_v1.json`.",
+  "note": "Global sea lanes for the chokepoint cargo view: one representative container port per node (China, the US and Malaysia are two each). Corridor ids are the chokepoint monitor's (config/chokepoints.json) so the screens join. Geography only; regenerate with `python -m shipping_capacity.intra_asia_lanes --config config/global_lanes.json --output ../../public/data/global_lanes_v1.json`.",
   "searoute_restrictions": [
     "northwest",
     "northeast"
@@ -70,12 +70,21 @@
       ]
     },
     {
-      "node": "MYS",
+      "node": "MYS_W",
       "iso3": "MYS",
       "port_ko": "포트클랑",
       "coordinates": [
         101.36,
         3.0
+      ]
+    },
+    {
+      "node": "MYS_S",
+      "iso3": "MYS",
+      "port_ko": "탄중펠레파스",
+      "coordinates": [
+        103.55,
+        1.36
       ]
     },
     {
@@ -375,7 +384,15 @@
         "via_ko": "순다·롬복 해협 우회",
         "restrictions": [
           "malacca"
-        ]
+        ],
+        "inside_exit": {
+          "waypoint": [
+            95.0,
+            6.5
+          ],
+          "via_ko": "북쪽 입구(안다만해)로 나가 수마트라 서쪽·순다해협으로 우회",
+          "scenario_ko": "남쪽 입구(싱가포르 해협 쪽)만 막히고 북쪽 입구는 열려 있을 때"
+        }
       }
     },
     {
@@ -530,6 +547,11 @@
       "a": "NLD",
       "b": "FRA",
       "note_ko": "인접권."
+    },
+    {
+      "a": "MYS_W",
+      "b": "MYS_S",
+      "note_ko": "국내."
     }
   ],
   "simplify_deg": 0.6,

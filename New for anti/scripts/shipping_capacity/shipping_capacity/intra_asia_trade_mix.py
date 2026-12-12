@@ -47,6 +47,8 @@ DENSITY_MIN_WEIGHED_SHARE = 0.5
 # unit error, not a price (China's HS 22 came out at $0.0036/kg against a
 # median of $1.36, which made beverages 58% of all tonnes): use the median.
 DENSITY_OUTLIER_FACTOR = 8.0
+# Partners whose imports give a mirror density (one call, so a few large ones).
+DENSITY_MIRROR_REPORTERS = 8
 TOP_CHAPTERS = 8
 CALL_SPACING_SECONDS = 1.5
 RETRY_WAITS_SECONDS = (10, 30)  # transient errors: rate limit, 5xx, timeouts
@@ -109,6 +111,12 @@ class ComtradeClient:
             "partner2Code": "0", "customsCode": "C00", "motCode": "0", "includeDesc": "false",
         })
 
+    def fetch_annual_hs6_imports_from(self, *, reporters: list[str], partner: str, year: int) -> list[dict[str, Any]]:
+        return self._get(ANNUAL_URL, {
+            "reporterCode": ",".join(reporters), "partnerCode": partner, "period": str(year), "cmdCode": "AG6", "flowCode": "M",
+            "partner2Code": "0", "customsCode": "C00", "motCode": "0", "includeDesc": "false",
+        })
+
     def fetch(self, *, reporter: str, partners: list[str], flow: str, periods: list[str]) -> list[dict[str, Any]]:
         params = {
             "reporterCode": reporter,
@@ -155,17 +163,18 @@ def tidy(rows: list[dict[str, Any]], *, reporter: str, flow: str) -> dict[tuple[
     return out
 
 
-def value_density(rows: list[dict[str, Any]], reporter: str) -> dict[str, float]:
+def value_density(rows: list[dict[str, Any]], reporter: str, field: str = "reporterCode") -> dict[str, float]:
     """$/kg per HS chapter from HS-6 rows that declare both value and weight.
 
     A chapter counts only if rows with weight cover at least half its value.
+    ``field="partnerCode"`` reads partners' imports from ``reporter`` (mirror).
     """
 
     usd: dict[str, float] = {}
     weighed: dict[str, list[float]] = {}
     for row in rows:
         code = str(row.get("cmdCode") or "")
-        if str(row.get("reporterCode")) != reporter or len(code) != 6 or not code.isdigit():
+        if str(row.get(field)) != reporter or len(code) != 6 or not code.isdigit():
             continue
         value, kg = _value(row, "primaryValue"), _value(row, "netWgt")
         if not value:
@@ -320,30 +329,75 @@ def split_specs(config: dict[str, Any]) -> dict[str, dict[str, Any]]:
 def node_shares(config: dict[str, Any], monitor: dict[str, Any] | None) -> dict[str, dict[str, Any]]:
     """Each split country's share per node.
 
-    From the hubs' year-average container port calls in the port monitor
+    From the hubs' year-average container port calls (or tonnes, per the
+    split's "metric") in the port monitor
     (Shanghai, Ningbo, Qingdao vs Shenzhen, Guangzhou for China). Port calls,
     not PortWatch's draught-based tonnes: on real data the tonnes put
     Shenzhen's imports at 1/25 of its exports and the import split at 96%
     north, while calls give about 72% north, close to published TEU
     throughput (about 2/3). The configured default applies where a node has
-    no hub data (all US nodes until a US hub monitor exists).
+    no hub data, and wherever any one listed hub is missing: a node that
+    lost one of its hubs would otherwise look smaller than it is.
+
+    Region overrides are written against the default (US trade with Asia
+    leans West: 0.65 vs a 0.45 default). On observed shares they become a
+    tilt: each node's observed share times override / default, renormalized,
+    so the observation moves every region and a one-sided override (Europe
+    all East Coast) stays one-sided.
     """
 
     hubs = {h.get("id"): h for h in (monitor or {}).get("hub_ports", []) if isinstance(h, dict)}
     out = {}
     for iso3, spec in split_specs(config).items():
-        totals = {}
+        metric = spec.get("metric", "container_port_calls")
+        totals, complete = {}, True
         for node, ids in (spec.get("nodes") or {}).items():
-            metrics = [((hubs.get(i) or {}).get("metrics") or {}).get("container_port_calls") or {} for i in ids]
-            totals[node] = sum(m.get("trailing_365d_mean") or 0.0 for m in metrics)
+            means = [hub_mean(hubs.get(i), metric) for i in ids]
+            complete = complete and bool(ids) and all(isinstance(v, (int, float)) and v > 0 for v in means)
+            totals[node] = sum(v for v in means if isinstance(v, (int, float)))
         observed = sum(totals.values())
-        if totals and all(v > 0 for v in totals.values()):
-            shares, basis = {n: round(v / observed, 4) for n, v in totals.items()}, "portwatch_hub_port_calls_365d"
+        default = dict(spec.get("default") or {})
+        regions = spec.get("region_overrides", {})
+        if totals and complete and all(v > 0 for v in totals.values()):
+            shares, basis = {n: round(v / observed, 4) for n, v in totals.items()}, SPLIT_BASIS[metric]
+            regions = {region: tilt(shares, default, override) for region, override in regions.items()}
         else:
-            shares, basis = dict(spec.get("default") or {}), "config_default"
+            shares, basis = default, "config_default"
         out[iso3] = {"shares": shares, "basis": basis, "partner_overrides": spec.get("partner_overrides", {}),
-                     "region_overrides": spec.get("region_overrides", {})}
+                     "region_overrides": regions}
     return out
+
+
+SPLIT_BASIS = {"container_port_calls": "portwatch_hub_port_calls_365d", "container_tonnes": "portwatch_hub_container_tonnes_365d"}
+
+
+def hub_mean(hub: dict[str, Any] | None, metric: str) -> float | None:
+    """A hub's year-average for the split metric.
+
+    container_tonnes is PortWatch's draught-based import + export tonnes.
+    Calls understate ports served by the largest ships (US West Coast: 35%
+    of the eight US hubs' calls but about 48% of their tonnes, close to
+    published TEU); tonnes are skewed where draught readings are (Shenzhen),
+    so each split picks its metric in config.
+    """
+
+    metrics = (hub or {}).get("metrics") or {}
+    if metric == "container_tonnes":
+        parts = [(metrics.get(k) or {}).get("trailing_365d_mean") for k in ("container_import_t", "container_export_t")]
+        return sum(parts) if all(isinstance(v, (int, float)) for v in parts) else None
+    if metric not in SPLIT_BASIS:
+        raise ValueError(f"unknown node split metric {metric!r}")
+    return (metrics.get(metric) or {}).get("trailing_365d_mean")
+
+
+def tilt(observed: dict[str, float], default: dict[str, float], override: dict[str, float]) -> dict[str, float]:
+    """A region override re-expressed as a tilt on observed node shares."""
+
+    if not all(default.get(node, 0) > 0 for node in override):
+        return dict(override)  # nothing to scale against: keep it absolute
+    weights = {node: observed.get(node, 0.0) * override.get(node, 0.0) / default[node] for node in observed}
+    total = sum(weights.values())
+    return {node: round(w / total, 4) for node, w in weights.items()} if total > 0 else dict(override)
 
 
 def china_split(config: dict[str, Any], monitor: dict[str, Any] | None) -> dict[str, Any]:
@@ -383,6 +437,47 @@ def trade_totals(pairs: list[dict[str, Any]], lanes: dict[str, Any] | None = Non
         # Share of the value whose pairs carry a TEU estimate (the TEU total covers only those).
         "teu_value_coverage": round(sum(value(p) for p in weighed) / usd, 4) if usd else None,
     }
+
+
+def trade_lanes(pairs: list[dict[str, Any]], lanes: dict[str, Any] | None, groups: list[dict[str, Any]] | None) -> dict[str, Any] | None:
+    """Sea container trade between region groups, each direction separately.
+
+    The ocean trade lanes (Asia-Europe, transpacific, transatlantic) that the
+    chokepoint view misses when they cross no strait. Values and TEU are the
+    seaborne part only (overland legs out), so Mexico-US barely registers.
+    Directions differ a lot (Asia ships far more to Europe than back); the
+    gap in TEU is roughly what moves back as empty containers.
+    """
+
+    if not groups:
+        return None
+    group_of = {iso3: g["id"] for g in groups for iso3 in g.get("members", [])}
+    by_nodes = {frozenset((lane["a"], lane["b"])): lane for lane in (lanes or {}).get("lanes", [])}
+    value = lambda p: p.get("container_core_usd_annualized", p["container_core_usd"])
+    cells: dict[tuple[str, str], dict[str, Any]] = {}
+    for p in pairs:
+        a, b = group_of.get(p["origin"]), group_of.get(p["destination"])
+        if not a or not b:
+            continue
+        sea = sea_share(p, by_nodes)
+        cell = cells.setdefault((a, b), {"from": a, "to": b, "usd": 0.0, "sea_usd": 0.0, "sea_teu": 0.0, "teu_known": True, "pairs": []})
+        cell["usd"] += value(p)
+        cell["sea_usd"] += value(p) * sea
+        teu = p.get("container_core_teu_est_annualized")
+        if teu is None:
+            cell["teu_known"] = False
+        else:
+            cell["sea_teu"] += teu * sea
+        cell["pairs"].append((value(p) * sea, p["origin"], p["destination"]))
+    out = []
+    for cell in cells.values():
+        top = sorted(cell.pop("pairs"), reverse=True)[:3]
+        known = cell.pop("teu_known")
+        out.append({**cell, "usd": round(cell["usd"]), "sea_usd": round(cell["sea_usd"]),
+                    "sea_teu": round(cell["sea_teu"]) if known else None,
+                    "top_pairs": [{"origin": o, "destination": d, "sea_usd": round(v)} for v, o, d in top if v > 0]})
+    out.sort(key=lambda c: -c["sea_usd"])
+    return {"groups": [{"id": g["id"], "name_ko": g["name_ko"], "members": g.get("members", [])} for g in groups], "flows": out}
 
 
 def pair_legs(origin: str, dest: str, shares: dict[str, dict[str, Any]], regions: dict[str, str] | None = None) -> list[dict[str, Any]]:
@@ -482,16 +577,20 @@ def refresh_densities(
     today: date,
     sleep: Callable[[float], None],
 ) -> tuple[dict[str, dict[str, Any]], list[dict[str, str]]]:
-    """Per reporter $/kg by chapter, reusing last year's unless older than a year.
+    """Per country $/kg by chapter, reusing last year's unless older than a year.
 
-    Tries last year, then the year before (annual data lands late). A failure
-    keeps the previous densities and never fails the run: tonnes are optional.
+    Tries last year, then the year before (annual data lands late). A country
+    with no HS-6 weights of its own (Vietnam and the UAE stopped filing
+    annual HS-6; Taiwan never reports) gets a mirror density: its partners'
+    imports from it (CIF, so a few percent above FOB). A failure keeps the
+    previous densities and never fails the run: tonnes are optional.
     """
 
     old = ((previous or {}).get("value_density") or {}).get("by_reporter") or {}
     out: dict[str, dict[str, Any]] = {}
     errors: list[dict[str, str]] = []
-    for country in (c for c in countries if c.get("reports")):
+    mirror_pool = [c["m49"] for c in countries if c.get("reports")]
+    for country in countries:
         prior = old.get(country["iso3"])
         try:
             fresh_enough = prior and (today - date.fromisoformat(prior["fetched_on"])).days < DENSITY_MAX_AGE_DAYS
@@ -501,17 +600,22 @@ def refresh_densities(
             out[country["iso3"]] = prior
             continue
         try:
-            for year in (today.year - 1, today.year - 2):
+            attempts = [("reporter_exports", year) for year in (today.year - 1, today.year - 2)] if country.get("reports") else []
+            attempts += [("mirror_partner_imports", year) for year in (today.year - 1, today.year - 2)]
+            reporters = [m for m in mirror_pool if m != country["m49"]][:DENSITY_MIRROR_REPORTERS]
+            for basis, year in attempts:
                 sleep(CALL_SPACING_SECONDS)
-                density = value_density(
-                    fetch_with_retry(client, sleep, method="fetch_annual_hs6_exports", reporter=country["m49"], year=year),
-                    country["m49"],
-                )
+                if basis == "reporter_exports":
+                    rows = fetch_with_retry(client, sleep, method="fetch_annual_hs6_exports", reporter=country["m49"], year=year)
+                    density = value_density(rows, country["m49"])
+                else:
+                    rows = fetch_with_retry(client, sleep, method="fetch_annual_hs6_imports_from", reporters=reporters, partner=country["m49"], year=year)
+                    density = value_density(rows, country["m49"], field="partnerCode")
                 if density:
-                    out[country["iso3"]] = {"year": year, "fetched_on": today.isoformat(), "usd_per_kg": density}
+                    out[country["iso3"]] = {"year": year, "fetched_on": today.isoformat(), "usd_per_kg": density, "basis": basis}
                     break
             else:
-                raise RuntimeError("no HS-6 weights in the last two years")
+                raise RuntimeError("no HS-6 weights in the last two years, own or mirrored")
         except Exception as exc:
             errors.append({"id": country["iso3"], "error": str(exc)[:200]})
             if prior:
@@ -543,6 +647,7 @@ def corridor_closures(pairs: list[dict[str, Any]], lanes: dict[str, Any] | None,
         if not detour:
             continue
         usd = teu = stranded_usd = teu_days = nm_weighted = 0.0
+        exit_usd = exit_nm = exit_teu_days = 0.0
         teu_known = True
         for p in pairs:
             for leg in p.get("legs", []):
@@ -553,6 +658,11 @@ def corridor_closures(pairs: list[dict[str, Any]], lanes: dict[str, Any] | None,
                 leg_usd = value(p) * leg["share"]
                 if d.get("no_alternative"):
                     stranded_usd += leg_usd
+                    # The milder case (only the far end shut): out the open end instead.
+                    if exit_ := d.get("inside_exit"):
+                        exit_usd += leg_usd
+                        exit_nm += leg_usd * exit_["extra_nm"]
+                        exit_teu_days += (p.get("container_core_teu_est_annualized") or 0) * leg["share"] * exit_["extra_nm"] / (CLOSURE_SPEED_KN * 24)
                     continue
                 usd += leg_usd
                 nm_weighted += leg_usd * d["extra_nm"]
@@ -563,6 +673,16 @@ def corridor_closures(pairs: list[dict[str, Any]], lanes: dict[str, Any] | None,
                 teu += leg_teu * leg["share"]
                 teu_days += leg_teu * leg["share"] * d["extra_nm"] / (CLOSURE_SPEED_KN * 24)
         extra_capacity = teu_days / 365 / CLOSURE_LOAD_FACTOR if teu_known else None
+        exit_cfg = detour.get("inside_exit")
+        partial = {
+            "scenario_ko": exit_cfg.get("scenario_ko"),
+            "via_ko": exit_cfg.get("via_ko"),
+            "rerouted_usd": round(exit_usd),
+            "avg_extra_nm": round(exit_nm / exit_usd) if exit_usd else None,
+            "still_stranded_usd": round(stranded_usd - exit_usd),
+            # On top of the full closure's detours: the far end is shut in both cases.
+            "extra_capacity_teu": round((teu_days + exit_teu_days) / 365 / CLOSURE_LOAD_FACTOR) if teu_known else None,
+        } if exit_cfg else None
         out.append({
             "id": corridor["id"],
             "name_ko": corridor["name_ko"],
@@ -575,8 +695,52 @@ def corridor_closures(pairs: list[dict[str, Any]], lanes: dict[str, Any] | None,
             "extra_capacity_teu": round(extra_capacity) if extra_capacity is not None else None,
             "share_of_intra_asia_deployed_pct": round(extra_capacity / deployed_teu * 100, 2) if extra_capacity is not None and deployed_teu else None,
             "assumptions": {"speed_kn": CLOSURE_SPEED_KN, "load_factor": CLOSURE_LOAD_FACTOR, "intra_asia_deployed_teu": deployed_teu},
+            **({"far_end_only": partial} if partial else {}),
         })
     return out
+
+
+OBSERVED_MIN_DAYS = 300  # of the last 365: a shorter record is not a year
+
+
+def observed_check(corridors: list[dict[str, Any]], chokepoints_live: dict[str, Any] | None,
+                   tonnes_per_teu: float | None, spec: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Each corridor's modelled cargo against PortWatch's observed container transits.
+
+    The model routes every leg by the shortest sea route; ships may not (the
+    Red Sea diversion round the Cape). Observed = PortWatch's estimated
+    container trade tonnes over the last 365 days at the chokepoint, which
+    also carries trade outside the 30 economies and transshipment, so it
+    normally exceeds the model. The ratio is therefore read against its usual
+    level: the median over baseline corridors where routing is undisturbed.
+    ``vs_baseline`` near 1 = the model's routing holds; well below = cargo is
+    going round; well above = diverted cargo arriving.
+    """
+
+    if not spec or not chokepoints_live or not tonnes_per_teu:
+        return None
+    rows = []
+    for corridor in corridors:
+        live = chokepoints_live.get(corridor["id"]) or {}
+        history = (((live.get("metric_histories") or {}).get("container") or {}).get("history")) or []
+        values = [x.get("value") for x in history[-365:] if isinstance(x.get("value"), (int, float))]
+        teu = corridor.get("container_core_teu_est")
+        if len(values) < OBSERVED_MIN_DAYS or not teu:
+            continue
+        observed = sum(values) / len(values) * 365
+        model = teu * tonnes_per_teu
+        rows.append({"id": corridor["id"], "observed_container_t": round(observed), "model_container_t": round(model),
+                     "ratio": round(observed / model, 3), "days": len(values), "latest_date": history[-1].get("date")})
+    baseline_ids = spec.get("baseline_corridors", [])
+    ratios = sorted(r["ratio"] for r in rows if r["id"] in baseline_ids)
+    if not ratios:
+        return None
+    mid = len(ratios) // 2
+    baseline = ratios[mid] if len(ratios) % 2 else (ratios[mid - 1] + ratios[mid]) / 2
+    for r in rows:
+        r["vs_baseline"] = round(r["ratio"] / baseline, 3)
+    return {"baseline_corridors": baseline_ids, "baseline_ratio": round(baseline, 3), "window_days": 365,
+            "source": "PortWatch chokepoint capacity_container (estimated trade tonnes)", "corridors": rows}
 
 
 def collect(
@@ -588,6 +752,7 @@ def collect(
     monitor: dict[str, Any] | None = None,
     tonnes_per_teu: float | None = None,
     deployed_teu: float | None = None,
+    chokepoints_live: dict[str, Any] | None = None,
     today: date | None = None,
     now: datetime | None = None,
     sleep: Callable[[float], None] = time.sleep,
@@ -608,7 +773,8 @@ def collect(
     imports: dict[tuple[str, str], dict[str, dict]] = {}   # (origin, dest) as seen by dest
     errors: list[dict[str, str]] = []
     densities, density_errors = refresh_densities(countries, previous, client, today, sleep)
-    pooled = pooled_density(densities)
+    # The median is of reporters' own exports; mirrored (CIF) densities don't vote.
+    pooled = pooled_density({k: v for k, v in densities.items() if v.get("basis", "reporter_exports") == "reporter_exports"})
     density_outliers: list[dict[str, Any]] = []
 
     def density_for(iso3: str) -> dict[str, float]:
@@ -698,15 +864,19 @@ def collect(
         "boundary_ko": config.get("boundary_ko"),
         "window_months": window,
         "value_density": {"by_reporter": densities, "pooled_usd_per_kg": pooled, "outliers_replaced": density_outliers, "errors": density_errors},
-        "countries": [{"iso3": c["iso3"], "name_ko": c["name_ko"], "reports_to_comtrade": bool(c.get("reports"))} for c in countries],
+        "countries": [{"iso3": c["iso3"], "name_ko": c["name_ko"], "reports_to_comtrade": bool(c.get("reports")),
+                       **({"lane_group": g} if (g := next((x["id"] for x in config.get("trade_lane_groups", []) if c["iso3"] in x.get("members", [])), None)) else {})}
+                      for c in countries],
         "totals": trade_totals(pairs, lanes),
         "china_split": split,
         "node_splits": {iso3: {"shares": v["shares"], "basis": v["basis"]} for iso3, v in shares.items()},
         "tonnes_per_teu": tonnes_per_teu,
         "pairs": compact_chapters(pairs) if config.get("compact_chapters") else pairs,
         **({"chapter_names_ko": names} if config.get("compact_chapters") else {}),
-        "corridors": corridor_exposure(pairs, lanes),
+        "corridors": (corridors := corridor_exposure(pairs, lanes)),
         "closures": corridor_closures(pairs, lanes, deployed_teu),
+        **({"trade_lanes": tl} if (tl := trade_lanes(pairs, lanes, config.get("trade_lane_groups"))) else {}),
+        **({"observed_check": check} if (check := observed_check(corridors, chokepoints_live, tonnes_per_teu, config.get("observed_check"))) else {}),
         "errors": errors,
     }
 
@@ -738,13 +908,15 @@ def main(argv: list[str] | None = None) -> int:
         monitor = None  # China split falls back to the configured default
     tonnes_per_teu = json.loads(CASCADE_CONFIG_PATH.read_text(encoding="utf-8")).get("cargo_tonnes_per_teu")
     try:
-        cascade = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8")).get("container_cascade") or {}
+        snapshot = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
+        cascade = snapshot.get("container_cascade") or {}
         deployed_teu = next((d.get("deployed_teu") for d in cascade.get("donor_trades", []) if d.get("is_local")), None)
+        chokepoints_live = snapshot.get("chokepoints_live")
     except (OSError, ValueError):
-        deployed_teu = None
+        deployed_teu = chokepoints_live = None
     try:
         payload = collect(config, previous, client=ComtradeClient(key), lanes=lanes, monitor=monitor,
-                          tonnes_per_teu=tonnes_per_teu, deployed_teu=deployed_teu)
+                          tonnes_per_teu=tonnes_per_teu, deployed_teu=deployed_teu, chokepoints_live=chokepoints_live)
     except RuntimeError as exc:
         print(f"::error::{exc}", file=sys.stderr)
         return 1

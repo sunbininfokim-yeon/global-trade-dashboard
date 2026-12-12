@@ -8006,6 +8006,11 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 
 /* 역내 아시아 › 흐름 지도 */
 .mix-map-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; margin: 14px 0 18px; align-items: start; }
+.gflow-map-svg { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.gflow-map-svg:active { cursor: grabbing; }
+.gflow-map-svg [data-gflow-country], .gflow-map-svg [data-gflow-pick] { cursor: pointer; }
+.gflow-bar { display: inline-block; width: 64px; height: 6px; background: #1e293b; border-radius: 3px; vertical-align: middle; margin-right: 4px; overflow: hidden; }
+.gflow-bar i { display: block; height: 100%; border-radius: 3px; }
 .mix-map-svg { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid #1e293b; }
 .mix-map-svg .mix-country:hover { fill: #164e63; }
 .mix-map-svg path[data-mix-dest]:hover { opacity: 1; }

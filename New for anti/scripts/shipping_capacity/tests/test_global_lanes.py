@@ -33,6 +33,18 @@ class GlobalLaneTests(unittest.TestCase):
         self.assertEqual(lane("CHN_N", "USA_E")["corridors"], ["panama"])
         self.assertEqual(lane("JPN", "USA_W")["corridors"], [])
 
+    def test_malaysia_is_split_at_the_strait(self):
+        # Port Klang is inside Malacca (no detour); Tanjung Pelepas is outside it.
+        self.assertTrue(lane("MYS_W", "NLD")["closure_detours"]["malacca"]["no_alternative"])
+        self.assertFalse(lane("MYS_S", "NLD")["closure_detours"]["malacca"]["no_alternative"])
+        self.assertNotIn("malacca", lane("MYS_S", "CHN_N")["corridors"])
+        self.assertTrue(lane("MYS_W", "MYS_S")["overland"])
+
+    def test_klang_can_leave_by_the_north_end_if_only_the_south_is_shut(self):
+        to_china = lane("CHN_N", "MYS_W")["closure_detours"]["malacca"]["inside_exit"]
+        self.assertGreater(to_china["extra_nm"], 1000)  # round Sumatra
+        self.assertEqual(lane("MYS_W", "NLD")["closure_detours"]["malacca"]["inside_exit"]["extra_nm"], 0)  # already exits north
+
     def test_a_pacific_crossing_does_not_cross_africa(self):
         # Was ['panama', 'cape_good_hope'] when the pinned endpoint broke longitude continuity.
         self.assertEqual(lane("USA_E", "AUS")["corridors"], ["panama"])
