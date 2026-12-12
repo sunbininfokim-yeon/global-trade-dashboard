@@ -35,6 +35,11 @@ export function mount(root,{id,navigate}={}){
         if(active)childCleanup=mountCards(root,navigate);
         return;
       }
+      if(id==='fara-principals'){
+        const {mountFaraPrincipals}=await import('./fara-principals.mjs');
+        if(active)childCleanup=mountFaraPrincipals(root,navigate);
+        return;
+      }
       if(id==='explore'){
         const {mountExplorer}=await import('./explore.mjs');
         if(active)childCleanup=mountExplorer(root,navigate);
@@ -43,6 +48,7 @@ export function mount(root,{id,navigate}={}){
       if(id){const body=await get(id.startsWith('case:')?'cases/'+encodeURIComponent(id.slice(5)):'records/'+encodeURIComponent(id));if(active)root.innerHTML=id.startsWith('case:')?caseMarkup(body):detailMarkup(body);return;}
       root.innerHTML=`<h2>로비·사안</h2><p class="lobby-note">전 국가·전 산업을 수집합니다. 아래 조건은 조회 필터이며 주제 태그는 자동 분류입니다. 등록기관 관계 국가가 문서별 활동 국가를 뜻하지는 않습니다.</p>
         <button type="button" data-cards>주제 × 국가·기업 × 기관 검색</button>
+        <button type="button" data-fara-principals>FARA 국가별 외국 의뢰인</button>
         <button type="button" data-explore>국가·의뢰인·접촉 대상별 관계 탐색</button>
         <details><summary>전체 수집 진행 상황</summary><div data-coverage></div></details>
         <div class="lobby-cases" data-cases></div>
@@ -70,6 +76,7 @@ export function mount(root,{id,navigate}={}){
   };
   const click=e=>{const b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-cards'))navigate('lobbying','cards');
+    if(b.hasAttribute('data-fara-principals'))navigate('lobbying','fara-principals');
     if(b.hasAttribute('data-explore'))navigate('lobbying','explore');
     if(b.hasAttribute('data-home'))navigate('lobbying');
     if(b.dataset.record)navigate('lobbying',b.dataset.record);

@@ -15,6 +15,18 @@ export async function handleLobbying(request, env, read, rpc, embedQuery) {
   const url = new URL(request.url), q = url.searchParams;
   const path = url.pathname.replace(/^\/api\/us\/lobbying\/?/, '').replace(/\/$/,'');
   try {
+    if (path === 'fara/principals') {
+      const country = (q.get('country') || '').trim();
+      const principalType = (q.get('principal_type') || '').trim();
+      const term = (q.get('q') || '').trim();
+      if (country.length > 120 || term.length > 120) return json({error:'검색 조건은 120자 이내로 입력해 주세요.'},400);
+      if (principalType && !['diplomatic','government','civil_society','business','unknown'].includes(principalType)) {
+        return json({error:'Invalid principal type'},400);
+      }
+      const filters = { country, principal_type:principalType, q:term,
+        limit:Math.max(1,bounded(q.get('limit'),25,50)), offset:bounded(q.get('offset'),0,100000) };
+      return json(await rpc(env,'lobby_fara_principal_directory',{p_filters:filters}));
+    }
     if (path === 'explore') {
       const filters = {};
       const choices = {

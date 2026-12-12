@@ -72,3 +72,20 @@ test('activity cards validate filters before embedding and send a 768-dim prefix
   assert.equal(args.p_filters.q, 'coupang');
   assert.equal(args.p_embedding, null);
 });
+
+test('FARA directory accepts source country labels and bounds filters before calling the RPC', async () => {
+  const invalid = await handleLobbying(request('fara/principals?principal_type=invalid'), {}, null,
+    async () => { throw new Error('Invalid filter reached the database'); });
+  assert.equal(invalid.status, 400);
+
+  const params = new URLSearchParams({country:'KOREA, SOUTH', principal_type:'diplomatic', q:'  embassy  ', limit:'500', offset:'-1'});
+  const response = await handleLobbying(request('fara/principals?' + params), {}, null, async (_env, name, args) => {
+    assert.equal(name, 'lobby_fara_principal_directory');
+    assert.deepEqual(args.p_filters, {
+      country:'KOREA, SOUTH', principal_type:'diplomatic', q:'embassy', limit:50, offset:0,
+    });
+    return {items:[], count_unit:'registration'};
+  });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).count_unit, 'registration');
+});
