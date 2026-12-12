@@ -2,9 +2,9 @@
   "schema_version": "us-kr-transmission-v1",
   "as_of": "2026-12-12",
   "model_version": "uskr-scenario-2026-08",
-  "headline": "high:upside",
-  "headline_ko": "높음 · 상방",
-  "why_ko": "하방 heat는 공개 옵션의 풋 우위 조건 또는 큰 음의 프리마켓 갭 등 실제로 충족된 규칙을 한국 반도체·대형주 링크(Tier A/B)에 가중한 값이다. 근거: SMH P/C거래량=2.0066 P/C OI=3.9287 프리마켓갭=None 공매증감%=12.195 [풋/콜 거래량비 ≥1.1 그리고 (당일 수익률 ≤-2% 또는 풋/콜 OI ≥1.0)] · QQQ P/C거래량=1.2731 P/C OI=1.6507 프리마켓갭=None 공매증감%=4.701 [풋/콜 거래량비 ≥1.1 그리고 (당일 수익률 ≤-2% 또는 풋/콜 OI ≥1.0)] · 전이: SMH→000660(heat 1.0312, etf_beta), SMH→005930(heat 0.9788, discovered_corr)",
+  "headline": "high:downside",
+  "headline_ko": "높음 · 하방",
+  "why_ko": "하방 heat는 공개 옵션의 풋 우위 조건 또는 큰 음의 프리마켓 갭 등 실제로 충족된 규칙을 한국 반도체·대형주 링크(Tier A/B)에 가중한 값이다. 근거: SMH P/C거래량=2.0066 P/C OI=3.9287 프리마켓갭=None 공매증감%=12.195 [풋/콜 거래량비 ≥1.1 그리고 (당일 수익률 ≤-2% 또는 풋/콜 OI ≥1.0)] · QQQ P/C거래량=1.2731 P/C OI=1.6507 프리마켓갭=None 공매증감%=4.701 [풋/콜 거래량비 ≥1.1 그리고 (당일 수익률 ≤-2% 또는 풋/콜 OI ≥1.0)] · 전이: SMH→000660(heat 1.0312, etf_beta), SMH→005930(heat 0.9788, discovered_corr), QQQ→005930(heat 0.8305, discovered_corr), QQQ→000660(heat 0.8305, discovered_corr)",
   "meaning_ko": {
     "headline": "오늘 US 레짐×KR 링크 heat의 최강 채널 요약. 투자 권유 아님.",
     "channels": "채널별 heat 합. 카드 클릭 시 drivers·US 옵션/숏 실측값 표를 열 것.",
@@ -54,8 +54,8 @@
   ],
   "channels": {
     "downside": {
-      "level": "watch",
-      "heat": 2.01,
+      "level": "high",
+      "heat": 3.671,
       "kr_tickers": [
         "000660",
         "005930"
@@ -75,6 +75,26 @@
           "us": "SMH",
           "kr": "005930",
           "heat": 0.9788,
+          "edge_type": "discovered_corr",
+          "tier": "B",
+          "regimes": [
+            "downside_put_bid"
+          ]
+        },
+        {
+          "us": "QQQ",
+          "kr": "005930",
+          "heat": 0.8305,
+          "edge_type": "discovered_corr",
+          "tier": "B",
+          "regimes": [
+            "downside_put_bid"
+          ]
+        },
+        {
+          "us": "QQQ",
+          "kr": "000660",
+          "heat": 0.8305,
           "edge_type": "discovered_corr",
           "tier": "B",
           "regimes": [
@@ -212,6 +232,38 @@
       "us_stress_level": "watch"
     },
     {
+      "edge_id": "disc_qqq_005930",
+      "us": "QQQ",
+      "kr": "005930",
+      "edge_type": "discovered_corr",
+      "tier": "B",
+      "quality": "estimated",
+      "channel": "downside",
+      "weight": 0.522,
+      "us_score": 1.591,
+      "heat": 0.8305,
+      "us_regimes": [
+        "downside_put_bid"
+      ],
+      "us_stress_level": "watch"
+    },
+    {
+      "edge_id": "disc_qqq_000660",
+      "us": "QQQ",
+      "kr": "000660",
+      "edge_type": "discovered_corr",
+      "tier": "B",
+      "quality": "estimated",
+      "channel": "downside",
+      "weight": 0.522,
+      "us_score": 1.591,
+      "heat": 0.8305,
+      "us_regimes": [
+        "downside_put_bid"
+      ],
+      "us_stress_level": "watch"
+    },
+    {
       "edge_id": "disc_amd_005930",
       "us": "AMD",
       "kr": "005930",
@@ -276,7 +328,7 @@
       "us_stress_level": "watch"
     }
   ],
-  "tier_b_edges_fired": 2,
+  "tier_b_edges_fired": 4,
   "kospi_open30m_prior": {
     "kr": "000660",
     "proxy": "US close ±2% buckets (options history not used)",
@@ -289,8 +341,8 @@
           "median": -0.028551,
           "p10": -0.069392,
           "p90": 0.010739,
-          "frac_neg": 0.8,
-          "frac_pos": 0.2
+          "frac_neg": 0.7867,
+          "frac_pos": 0.2133
         },
         "overnight_us_up": {
           "label": "us_up",
@@ -299,8 +351,8 @@
           "median": 0.030928,
           "p10": -0.0067,
           "p90": 0.086583,
-          "frac_neg": 0.2211,
-          "frac_pos": 0.7789
+          "frac_neg": 0.2105,
+          "frac_pos": 0.7895
         },
         "overnight_baseline": {
           "label": "all",
@@ -309,8 +361,8 @@
           "median": 0.001121,
           "p10": -0.044847,
           "p90": 0.055823,
-          "frac_neg": 0.4839,
-          "frac_pos": 0.5161
+          "frac_neg": 0.4718,
+          "frac_pos": 0.5282
         },
         "open30m_us_down": {
           "label": "us_down",
@@ -341,8 +393,8 @@
           "median": -0.030683,
           "p10": -0.070431,
           "p90": 0.005212,
-          "frac_neg": 0.8625,
-          "frac_pos": 0.1375
+          "frac_neg": 0.85,
+          "frac_pos": 0.15
         },
         "overnight_us_up": {
           "label": "us_up",
@@ -351,8 +403,8 @@
           "median": 0.030426,
           "p10": -0.014815,
           "p90": 0.076797,
-          "frac_neg": 0.2252,
-          "frac_pos": 0.7748
+          "frac_neg": 0.2162,
+          "frac_pos": 0.7838
         },
         "overnight_baseline": {
           "label": "all",
@@ -361,8 +413,8 @@
           "median": 0.001121,
           "p10": -0.044847,
           "p90": 0.055823,
-          "frac_neg": 0.4839,
-          "frac_pos": 0.5161
+          "frac_neg": 0.4718,
+          "frac_pos": 0.5282
         },
         "open30m_us_down": {
           "label": "us_down",
@@ -413,8 +465,8 @@
           "median": 0.001121,
           "p10": -0.044847,
           "p90": 0.055823,
-          "frac_neg": 0.4839,
-          "frac_pos": 0.5161
+          "frac_neg": 0.4718,
+          "frac_pos": 0.5282
         },
         "open30m_us_down": {
           "label": "us_down",
@@ -448,7 +500,7 @@
         "AMZN"
       ],
       "mean_of_means": -0.029154,
-      "hit_rate_mean": 0.8212,
+      "hit_rate_mean": 0.8161,
       "note_ko": "하방=익일 KR open R<0 비율 평균; 상방=R>0 비율 평균"
     },
     "upside_summary": {
@@ -461,7 +513,7 @@
         "AMZN"
       ],
       "mean_of_means": 0.03333,
-      "hit_rate_mean": 0.7396,
+      "hit_rate_mean": 0.7478,
       "note_ko": "하방=익일 KR open R<0 비율 평균; 상방=R>0 비율 평균"
     },
     "vol_up": {
@@ -474,8 +526,8 @@
           "median": 0.001346,
           "p10": -0.045368,
           "p90": 0.05565,
-          "frac_neg": 0.4802,
-          "frac_pos": 0.5198
+          "frac_neg": 0.4683,
+          "frac_pos": 0.5317
         },
         "vix_up": {
           "label": "vix_up",
