@@ -210,7 +210,7 @@ test('resolved CR conditions and dated negotiation positions have separate label
   assert.match(html,/협상 진행과 공개 제안/);
   assert.match(html,/양원 통과/);
   assert.match(html,/상원 82–14/);
-  assert.match(html,/대통령 서명과 실제 운영 공지는 미확인/);
+  assert.match(html,/대통령 서명과 기관별 업무 중단 여부는 아직 확인되지 않았습니다/);
   assert.equal(context.funding.general_deadline,'2026-12-11');
   assert.match(html,/이란전 자금 제한/);
   assert.match(html,/기관별 삭감 제안/);
