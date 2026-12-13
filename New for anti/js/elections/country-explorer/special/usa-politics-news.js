@@ -489,7 +489,8 @@ const renderRelatedPeople = (root, data, institution) => {
     const pickStream = (id) => policyMatches.has(id) ? 'policy' : 'news';
 
     const related = directory.filter(([, person]) => person.roles.some(({ group }) => scopes.includes(group)));
-    const byName = new Map(related.flatMap(([id, person]) => person.names.map((name) => [nameKey(name), [id, person]])));
+    const slotPeople = data.country === 'GBR' && ['commons', 'lords'].includes(institution) ? directory : related;
+    const byName = new Map(slotPeople.flatMap(([id, person]) => person.names.map((name) => [nameKey(name), [id, person]])));
     root.closest('.elections-modal-body')?.querySelectorAll('[data-usa-news-person-name]').forEach((slot) => {
         const match = byName.get(nameKey(slot.dataset.usaNewsPersonName));
         if (!match) return;
