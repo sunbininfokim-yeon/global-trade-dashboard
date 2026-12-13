@@ -6,8 +6,9 @@ import { usaLegislature } from './special/usa-legislature.js?v=22';
 import {
     mountUsaPoliticsNews, mountUsaPoliticsRelated, relatedUsaPoliticsHtml, politicsInstitution, hasPoliticsFeed, franceOfficeCards,
     usaPoliticsNewsPlaceholder, usaPoliticsPersonSlot, usaPoliticsInstitutionSlot,
-} from './special/usa-politics-news.js?v=21';
+} from './special/usa-politics-news.js?v=ukr1';
 import { usaExecutive } from './special/usa-executive.js?v=17';
+import { ukraineOfficeCards, ukraineSections } from './special/ukr-politics-view.js?v=2';
 import { japanOfficeView } from './special/jpn-politics-view.js?v=1';
 import { chinaOfficeView } from './special/chn-office-view.js?v=2';
 import { politicsOfficeView } from './special/politics-office-view.js?v=3';
@@ -45,6 +46,7 @@ const baseSectionsFor = (iso3) => iso3 === 'USA' ? usaSections
     // 중국은 경쟁 선거가 없어 같은 race_progress 자리에 당 전체회의 일정을 싣는다
     // -- 탭 이름부터 '선거'가 아니다 (사용자 지시 2026-10-22).
     : iso3 === 'CHN' ? [...chinaSections, ['공산당 회의', 'race_progress']]
+    : iso3 === 'UKR' ? ukraineSections
     : iso3 === 'IRN' ? [...iranSections, RACE_PROGRESS_TAB]
     : genericSections;
 
@@ -83,7 +85,7 @@ const personnelPart = (country, section) => {
 const ELECTIONS_TAB = ['선거', 'elections'];
 const withElections = (country, tabs) => {
     const rest = tabs.filter(([, key]) => key !== 'calendar');
-    if (country.iso3 === 'CHN') return rest;
+    if (['CHN', 'UKR'].includes(country.iso3)) return rest;
     const at = rest.findIndex(([, key]) => key === 'subnational_map');
     rest.splice(at >= 0 ? at + 1 : 0, 0, ELECTIONS_TAB);
     return rest;
@@ -233,6 +235,7 @@ const specialContent = (country, section) => {
     if (hasPoliticsNews(country) && section === 'politics_news') return usaPoliticsNewsPlaceholder();
     if (country.iso3 === 'ISR' && section === 'election_analysis') return israelAnalysisPlaceholder();
     if (country.iso3 === 'TWN' && section === 'political_analysis') return taiwanPoliticsHtml(country.taiwan_politics);
+    if (country.iso3 === 'UKR' && politicsInstitution(country.iso3, section)) return '<p class="elections-muted">공개 인물·기관 자료를 연결하는 중입니다.</p>';
     if (section === 'power_structure' && isDivided(country)) return dividedAuthorityHtml(country);
     if (section.startsWith('camp_')) return campHtml(country, section);
     if (section === 'subnational_map' && isDivided(country)) return controlMapSummaryHtml(country);
@@ -375,6 +378,8 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
                             }) : '';
                             officeView.innerHTML = (summary || '') + cards;
                         }
+                    } else if (country.iso3 === 'UKR') {
+                        officeView.innerHTML = ukraineOfficeCards(data, relatedInstitution);
                     } else if (country.iso3 === 'JPN') {
                         officeView.innerHTML = sectionContent(japanOfficeView(country, data), key, status);
                     } else if (country.iso3 === 'CHN') {

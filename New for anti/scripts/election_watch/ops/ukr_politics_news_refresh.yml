@@ -1,0 +1,39 @@
+# Release owner installs this template under .github/workflows/.
+name: Refresh Ukraine politics news
+
+on:
+  schedule:
+    - cron: '53 */2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ukr-politics-news-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate and refresh Ukraine briefing
+        working-directory: New for anti/scripts/election_watch
+        run: |
+          python3 -m pip install beautifulsoup4==4.13.5
+          python3 -m unittest discover -s tests -p 'test_ukr*.py'
+          python3 refresh_ukr_politics_news.py
+      - name: Publish Ukraine snapshot
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- 'New for anti/public/data/ukr_politics_news_v1.json'
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'chore: refresh Ukraine politics briefing'
+          bash "$GITHUB_WORKSPACE/tools/ops/git_push_retry.sh"

@@ -251,6 +251,13 @@ def generic_country_manifest(country: dict[str, Any]) -> dict[str, Any]:
 
 
 def apply_country_contracts(manifest: dict[str, dict[str, Any]]) -> None:
+    ukraine = manifest.get("UKR")
+    if ukraine and (PUBLIC / "ukr_politics_news_v1.json").exists():
+        ukraine["screens"].update({
+            key: screen("ready", ["/public/data/ukr_politics_news_v1.json"])
+            for key in ("military", "intelligence", "executive", "legislature", "factions", "presidential_watch", "politics_news")
+        })
+
     usa = manifest.get("USA")
     if usa:
         usa["screens"].update(
