@@ -30,7 +30,13 @@ BILATERAL = re.compile(
 )
 DIPLOMATIC_VERB = re.compile(r"\b(?:hold|sign|reach|agrees?|agree|launch|announce|meet|meetings?|deal|agreement|relations|trade|defen[cs]e|negotiat\w+)\b", re.I)
 PRESIDENTIAL_TARGET = re.compile(r"\bTrump\b.{0,48}\b(?:tells?|told|urges?|warns?)\b", re.I)
-REGIONAL_CONTEXT = re.compile(r"policy|strategy|initiative|affairs|dialogue|summit|cooperation|ministerial|diploma|security|partnership", re.I)
+REGIONAL_CONTEXT = re.compile(
+    r"policy|strategy|initiative|affairs|dialogue|summit|cooperation|ministerial|diploma|security|partnership|treaty", re.I
+)
+SPACE_POLICY = re.compile(
+    r"\b(?:outer space|space (?:security|diplomacy|policy|strategy|governance)|artemis accords|space treaty)\b", re.I
+)
+POLAR_POLICY = re.compile(r"\b(?:arctic|antarctic(?:a)?)\s+(?:council|policy|security|strategy|treaty)\b", re.I)
 
 
 def alias_index(rows):
@@ -50,25 +56,42 @@ GEOGRAPHY = re.compile(
         for alias in sorted(ALIASES, key=len, reverse=True)
     ) + r")(?!\w)", re.I,
 )
-REGION_RULE = re.compile(r"(?<!\w)(?:" + "|".join(re.escape(x) for x in sorted(REGIONS, key=len, reverse=True)) + r"|C5\+1)(?!\w)", re.I)
-REGION_BY_CASEFOLD = {key.casefold(): key for key in REGIONS}
-REGION_BY_CASEFOLD["c5+1"] = "Central Asia"
+REGION_ALIASES = {**{key: key for key in REGIONS}, **CATALOG["region_aliases"]}
+REGION_NAMES = {name: key for name, key in REGION_ALIASES.items() if key not in {"Russia", "Space"}}
+REGION_RULE = re.compile(
+    r"(?<!\w)(?:" + "|".join(re.escape(name) for name in sorted(REGION_NAMES, key=len, reverse=True)) + r")(?!\w)", re.I,
+)
+REGION_BY_CASEFOLD = {name.casefold(): key for name, key in REGION_NAMES.items()}
 
 
 def parents(region):
+    region = REGION_ALIASES.get(region, region)
     while region:
         yield region
         region = CATALOG["parents"].get(region)
 
 
+def counterpart_regions(code):
+    geography = set(parents(COUNTRIES[code][1]))
+    for region, members in CATALOG["policy_regions"].items():
+        if code in members:
+            geography.update(parents(region))
+    if "Northern Africa" in geography:
+        geography.add("MENA")
+    return geography
+
+
 def policy_geography(title, excerpt="", *, topics=(), institutions=()):
     if not ({tag["topic"] for tag in topics} & TOPICS or set(institutions) & FOREIGN_OFFICES
-            or LOWER_POLICY.search(title) or PRESIDENTIAL_TARGET.search(title)):
+            or LOWER_POLICY.search(title) or PRESIDENTIAL_TARGET.search(title)
+            or SPACE_POLICY.search(title) or POLAR_POLICY.search(title)):
         return None
     evidence = {}
     other_regions = {}
     policy_regions = set()
     for field, text in (("headline", title), ("source_summary", excerpt[:1600])):
+        if SPACE_POLICY.search(text):
+            policy_regions.add("Space")
         for match in GEOGRAPHY.finditer(text):
             value = match[0]
             code = ALIASES.get(value) or ALIASES.get(value.casefold())
@@ -90,12 +113,11 @@ def policy_geography(title, excerpt="", *, topics=(), institutions=()):
             before = text[max(0, match.start() - 105):match.start()]
             if ROUTE.search(before):
                 other_regions[key] = {"region": key, "role": "route_or_market", "basis": field, "term": match[0]}
-            elif match[0] == "C5+1" or REGIONAL_CONTEXT.search(context):
+            elif match[0].casefold() in {"c5+1", "mena"} or REGIONAL_CONTEXT.search(context) or POLAR_POLICY.search(context):
                 policy_regions.update(parents(key))
     for code, match in evidence.items():
         if match["role"] == "counterpart":
-            policy_regions.update(parents(COUNTRIES[code][1]))
-            policy_regions.update(region for region, members in CATALOG["policy_regions"].items() if code in members)
+            policy_regions.update(counterpart_regions(code))
     if not evidence and not policy_regions and not other_regions:
         return None
     return {"countries": list(evidence.values()), "policy_regions": sorted(policy_regions), "related_regions": list(other_regions.values())}
@@ -113,22 +135,35 @@ def topics_with_geography(topics, geography, institutions):
 
 def report_geography(row):
     targets = [code for code in row.get("countries", []) if code in COUNTRIES]
-    if not targets:
+    title = row.get("title", "")
+    headline_geo = policy_geography(title)
+    domains = set(headline_geo["policy_regions"]) & {"Arctic", "Antarctic", "Space"} if headline_geo else set()
+    if not targets and not domains:
         return None
     return {
         "countries": [{"code": code, "role": "counterpart", "basis": "report_catalog",
                        "term": COUNTRIES[code][0]} for code in targets],
-        "policy_regions": sorted({parent for code in targets for parent in parents(COUNTRIES[code][1])}
-                                 | {region for region, members in CATALOG["policy_regions"].items()
-                                    if any(code in members for code in targets)}),
+        "policy_regions": sorted({region for code in targets for region in counterpart_regions(code)} | domains),
         "related_regions": [],
     }
+
+
+def current_geography(geography):
+    regions = {parent for key in geography["policy_regions"] for parent in parents(key)}
+    for match in geography["countries"]:
+        if match["role"] == "counterpart" and match["code"] in COUNTRIES:
+            regions.update(counterpart_regions(match["code"]))
+    return {**geography, "policy_regions": sorted(regions),
+            "related_regions": [{**entry, "region": REGION_ALIASES.get(entry["region"], entry["region"])}
+                                for entry in geography["related_regions"]]}
 
 
 def publish_geography(payload):
     items = []
     for row in payload["items"]:
-        if not row.get("foreign_policy"):
+        if row.get("foreign_policy"):
+            row = {**row, "foreign_policy": current_geography(row["foreign_policy"])}
+        else:
             geography = policy_geography(row["title"], topics=row["topics"], institutions=row["institutions"])
             if geography:
                 row = {**row, "foreign_policy": geography,
@@ -138,5 +173,5 @@ def publish_geography(payload):
                for row in payload.get("major_reports", [])]
     return {**payload, "items": items, "major_reports": reports, "foreign_policy_labels": {
         "countries": {code: values[0] for code, values in COUNTRIES.items()}, "regions": REGIONS,
-        "parents": CATALOG["parents"],
+        "parents": CATALOG["parents"], "browse_regions": CATALOG["browse_regions"],
     }}

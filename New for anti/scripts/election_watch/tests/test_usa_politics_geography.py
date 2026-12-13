@@ -4,7 +4,7 @@ import unittest
 
 from politics_office_terms import is_in_term, reconcile_terms
 from usa_politics_deputies import seat, state_seats, treasury_seats, ustr_seats
-from usa_politics_geography import policy_geography, report_geography
+from usa_politics_geography import policy_geography, publish_geography, report_geography
 
 
 class UsaPoliticsGeographyTest(unittest.TestCase):
@@ -31,6 +31,39 @@ class UsaPoliticsGeographyTest(unittest.TestCase):
         self.assertEqual({row["code"] for row in result["countries"]}, {"FRA", "TKM"})
         self.assertIn("Europe", result["policy_regions"])
         self.assertIn("Central Asia", result["policy_regions"])
+
+    def test_country_membership_supports_overlapping_policy_regions(self):
+        for target, expected in (
+            ("Russia", {"Russia", "Eastern Europe", "Europe"}),
+            ("Japan", {"Northeast Asia", "Asia"}),
+            ("Morocco", {"Northern Africa", "Africa", "MENA"}),
+            ("Qatar", {"Middle East", "MENA"}),
+            ("Cuba", {"Caribbean", "Latin America"}),
+        ):
+            with self.subTest(target=target):
+                regions = policy_geography(f"Secretary meets with {target} officials", institutions=["state_department"])
+                self.assertTrue(expected.issubset(regions["policy_regions"]))
+
+    def test_polar_regions_and_outer_space_require_policy_evidence(self):
+        for title, region in (
+            ("US and allies announce a joint Arctic strategy", "Arctic"),
+            ("The Antarctic Treaty reaches its anniversary", "Antarctic"),
+            ("Bilateral dialogue on outer space security", "Space"),
+        ):
+            with self.subTest(title=title):
+                self.assertIn(region, policy_geography(title)["policy_regions"])
+                self.assertIn(region, report_geography({"title": title})["policy_regions"])
+        self.assertIsNone(policy_geography("Commerce opens new office space", institutions=["commerce"]))
+
+    def test_catalog_controls_exist_without_items_and_preserve_related_regions(self):
+        source = {"countries": [{"code": "JPN", "role": "counterpart", "basis": "source_summary", "term": "Japan"}],
+                  "policy_regions": ["East Asia"],
+                  "related_regions": [{"region": "Europe", "role": "route_or_market"}]}
+        payload = publish_geography({"items": [{"foreign_policy": source}]})
+        self.assertIn("Northeast Asia", payload["items"][0]["foreign_policy"]["policy_regions"])
+        self.assertNotIn("Europe", payload["items"][0]["foreign_policy"]["policy_regions"])
+        self.assertEqual(payload["items"][0]["foreign_policy"]["related_regions"], source["related_regions"])
+        self.assertIn("Antarctic", payload["foreign_policy_labels"]["browse_regions"])
 
     def test_official_us_deputy_change_closes_prior_person(self):
         old = seat("state_department", "국무부 부장관", "Prior Officer", "https://example.gov/prior")

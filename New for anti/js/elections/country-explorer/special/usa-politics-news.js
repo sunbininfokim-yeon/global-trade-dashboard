@@ -1,5 +1,5 @@
 import { escapeHtml, personLinkHtml } from '../../ui.js';
-import { foreignPlaceButton, relatedForeignPlacesHtml, renderUsaForeignPolicy } from './usa-foreign-policy.js?v=1';
+import { foreignPlaceButton, relatedForeignPlacesHtml, renderUsaForeignPolicy } from './usa-foreign-policy.js?v=2';
 import { ukOfficeTitleKo } from './uk-office-titles.js?v=1';
 
 const PAGE_SIZE = 15;

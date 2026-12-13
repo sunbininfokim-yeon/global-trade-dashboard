@@ -60,8 +60,10 @@ export const renderUsaForeignPolicy = (root, data, initial, itemHtml, streamOf) 
     const countries = places(rows.flatMap(({ foreign_policy }) => foreign_policy.countries
         .filter(({ role }) => role === 'counterpart').map(({ code }) => code)),
     (code) => countryName(labels, code), 'country');
-    const regions = places(rows.flatMap(({ foreign_policy }) => foreign_policy.policy_regions),
-        (key) => regionName(labels, key), 'region');
+    const featuredRegions = new Set(labels.browse_regions || []);
+    const regions = [...featuredRegions].map((key) => foreignPlaceButton(regionName(labels, key), 'region', key)).join('')
+        + places(rows.flatMap(({ foreign_policy }) => foreign_policy.policy_regions)
+            .filter((key) => !featuredRegions.has(key)), (key) => regionName(labels, key), 'region');
     root.innerHTML = `<div class="usa-foreign-places" aria-label="정책 권역"><span>정책 권역</span>${regions}</div>
         <div class="usa-foreign-places" aria-label="상대·대상국"><span>상대·대상국</span>${countries}</div>
         <details class="elections-disclosure usa-foreign-related" data-foreign-related>
