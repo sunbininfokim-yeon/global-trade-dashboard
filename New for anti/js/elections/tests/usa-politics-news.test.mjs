@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { applyEopChart, usaExecutive } from '../country-explorer/special/usa-executive.js';
 import { filterUsaPolitics, orderForPerson, politicsInstitution, relatedUsaPoliticsHtml, franceOfficeCards, socialAccountHtml, usaPoliticsItemHtml } from '../country-explorer/special/usa-politics-news.js';
 import { usaPoliticsFocusSlot } from '../country-explorer/special/usa-politics-news.js';
+import { foreignPolicyMatches, relatedForeignPlacesHtml } from '../country-explorer/special/usa-foreign-policy.js';
+import { politicsOfficeView } from '../country-explorer/special/politics-office-view.js';
 
 test('interest filters use headline evidence and compose with the news stream', () => {
     const item = (title, stream = 'news') => ({ title, stream });
@@ -27,8 +29,6 @@ test('NY Senate and executive contests can find different headlines about the sa
     assert.deepEqual(filterUsaPolitics(articles, { focus: 'ny-senate-2028' }), [senate]);
     assert.deepEqual(filterUsaPolitics(articles, { focus: 'president-2028' }), [whiteHouse]);
 });
-import { politicsOfficeView } from '../country-explorer/special/politics-office-view.js';
-
 const entries = [
     { id: 'release', stream: 'policy', group: 'white_house', institutions: ['white_house'], kind: 'briefing',
         people: [], topics: [{ topic: 'religion' }] },
@@ -254,4 +254,38 @@ test('headline matches lead and body-only mentions are labelled and listed last'
     const html = usaPoliticsItemHtml({ ...rows[0], title: 'Story', url: 'https://example.com/a', publisher: 'P', topics: [] },
         { person_labels: { pm: 'Andy Burnham' }, topic_labels: {} });
     assert.match(html, /usa-politics-weak-match">Andy Burnham · 본문 언급/);
+});
+
+
+test('US place drilldown separates a meeting counterpart from an existing market and route', () => {
+    const geography = {
+        countries: [{ code: 'TKM', role: 'counterpart' }, { code: 'CHN', role: 'route_or_market' },
+            { code: 'RUS', role: 'mentioned' }],
+        policy_regions: ['Central Asia', 'Asia'],
+        related_regions: [{ region: 'Europe', role: 'route_or_market' }],
+    };
+    const matches = (kind, value) => foreignPolicyMatches(geography, { kind, value });
+    assert.equal(matches('region', 'Central Asia'), true);
+    assert.equal(matches('region', 'Europe'), false);
+    assert.equal(matches('related-region', 'Europe'), true);
+    assert.equal(matches('country', 'CHN'), false);
+    assert.equal(matches('related-country', 'CHN'), true);
+    assert.equal(matches('country', 'TKM'), true);
+    const labels = { countries: { TKM: '투르크메니스탄', CHN: '중국', RUS: '러시아' }, regions: { Europe: '유럽' } };
+    const related = relatedForeignPlacesHtml([{ foreign_policy: geography }], labels);
+    assert.match(related, /data-foreign-kind="related-region" data-foreign-value="Europe"/);
+    assert.match(related, /자료 속 언급/);
+    assert.doesNotMatch(related, /투르크메니스탄/);
+});
+
+test('US article tags open the foreign policy view while related tags stay collapsed', () => {
+    const row = { title: 'Foreign Affairs', topics: [], people: [], url: 'https://example.com',
+        foreign_policy: { countries: [{ code: 'TKM', role: 'counterpart' }, { code: 'CHN', role: 'route_or_market' }],
+            policy_regions: [], related_regions: [] } };
+    const labels = { country: 'USA', topic_labels: {}, person_labels: {},
+        foreign_policy_labels: { countries: { TKM: '투르크메니스탄', CHN: '중국' }, regions: {} } };
+    const html = usaPoliticsItemHtml(row, labels);
+    assert.match(html, /data-election-action="usa-foreign-policy"/);
+    assert.match(html, /<details class="usa-politics-news-evidence">\s*<summary>관련 국가·지역<\/summary>/);
+    assert.doesNotMatch(usaPoliticsItemHtml(row, { ...labels, country: 'FRA' }), /data-policy-geography/);
 });

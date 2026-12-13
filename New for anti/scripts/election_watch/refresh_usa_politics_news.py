@@ -27,6 +27,7 @@ from usa_politics_executive import (
     executive_matcher, federal_register_entries, load_catalog, register_sources, verified_releases,
 )
 from usa_politics_people import GROUP_LABELS, build_directory, build_matcher, load_roster_inputs, watch_sources
+from usa_politics_geography import policy_geography, publish_geography, topics_with_geography
 from usa_politics_live_offices import sync_usa_offices
 from usa_politics_topics import PEOPLE, TOPIC_LABELS, classify, institutions_for, people_for
 
@@ -297,6 +298,8 @@ def normalize(entry, source, publishers, now, match_people, match_executive, aff
         for person in people:
             if person["id"] == attributed:
                 person["match"] = "issuer"
+    geography = policy_geography(title, context, topics=topics, institutions=institutions)
+    topics = topics_with_geography(topics, geography, institutions)
     if group == "media":
         is_fed = references_fed(f"{title} {context}")
         if is_fed and "federal_reserve" not in institutions:
@@ -346,6 +349,8 @@ def normalize(entry, source, publishers, now, match_people, match_executive, aff
         row["document_date"] = publication_date
     if entry.get("body_state"):
         row["body_state"] = entry.get("body_state")
+    if geography:
+        row["foreign_policy"] = geography
     return row
 
 
@@ -397,6 +402,8 @@ def merge_item(existing, row):
     for field in ("source_ids", "institutions"):
         existing[field] = list(dict.fromkeys(existing[field] + row[field]))
     existing["people"] = merge_people(existing["people"], row["people"])
+    if "foreign_policy" in row and "foreign_policy" not in existing:
+        existing["foreign_policy"] = row["foreign_policy"]
 
 
 def merge_people(previous, latest):
@@ -461,10 +468,16 @@ def departed_holders(directory, terms):
     return {row["person_id"] for row in terms if row.get("until") and row["person_id"] not in directory}
 
 
+VERIFIED_FEEDS = {
+    "verified-executive-releases": ("부처·백악관 공식 원문", "agencies"),
+    "verified-foreign-press": ("대외 정책 관련 언론 원문", "media"),
+}
+
+
 def with_executive_index(payload, config, catalog, directory, now, releases=()):
     match = executive_matcher(catalog)
     prior = {row["id"]: row for row in payload["sources"]}
-    sources = [dict(status) for status in payload["sources"] if status["id"] != "verified-executive-releases"]
+    sources = [dict(status) for status in payload["sources"] if status["id"] not in VERIFIED_FEEDS]
     lookup = {s["id"]: s for s in [*config["sources"], *register_sources(catalog)]}
     for source_id, source in lookup.items():
         if source_id not in prior:
@@ -492,7 +505,7 @@ def with_executive_index(payload, config, catalog, directory, now, releases=()):
                 if (row.get("person"), row.get("institution")) not in expired_accounts]
     items = {}
     for row in payload["items"]:
-        source_ids = [key for key in row["source_ids"] if key != "verified-executive-releases"]
+        source_ids = [key for key in row["source_ids"] if key not in VERIFIED_FEEDS]
         if not source_ids:
             continue
         published = utc(row["published_at"])
@@ -512,17 +525,17 @@ def with_executive_index(payload, config, catalog, directory, now, releases=()):
             scopes = match(row["title"], [*scopes, *office_scopes(people_at_date, affiliations, day)])
         items[row["id"]] = {**row, "source_ids": source_ids, "people": people_at_date, "institutions": scopes}
 
-    release_matches = set()
-    verified_scopes = set()
+    verified_rows = {key: {} for key in VERIFIED_FEEDS}
     people = build_matcher(directory)
     for release in releases:
         scopes = [key for key in release["institutions"] if key in catalog]
         if not scopes:
             continue
         url = release["url"]
+        source_id = "verified-foreign-press" if release.get("stream") == "news" else "verified-executive-releases"
         source = {
-            "id": "verified-executive-releases", "group": "agencies", "url": url,
-            "label": "·".join(catalog[key]["label"] for key in scopes),
+            "id": source_id, "group": VERIFIED_FEEDS[source_id][1], "url": url,
+            "label": release.get("publisher") or "·".join(catalog[key]["label"] for key in scopes),
             "kind": release["kind"], "institutions": scopes,
         }
         entry = ET.Element("item")
@@ -534,18 +547,27 @@ def with_executive_index(payload, config, catalog, directory, now, releases=()):
         row = normalize(entry, source, config["media_publishers"], now, people, match)
         if row is None:
             continue
+        if release.get("foreign_policy"):
+            row["foreign_policy"] = release["foreign_policy"]
+        if release.get("title_ko"):
+            row["title_ko"] = release["title_ko"]
         if row["id"] in items:
-            merge_item(items[row["id"]], row)
+            prior_item = items[row["id"]]
+            merge_item(prior_item, row)
+            if release.get("foreign_policy"):
+                prior_item.update(url=row["url"], foreign_policy=row["foreign_policy"])
         else:
             items[row["id"]] = row
-        release_matches.add(row["id"])
-        verified_scopes.update(scopes)
+        verified_rows[source_id][row["id"]] = scopes
 
-    if release_matches:
+    for source_id, records in verified_rows.items():
+        if not records:
+            continue
+        label, group = VERIFIED_FEEDS[source_id]
         sources.append({
-            "id": "verified-executive-releases", "label": "부처·백악관 공식 원문",
-            "group": "agencies", "status": "verified", "feed_url": None, "last_success_at": None,
-            "item_count": len(release_matches), "institutions": sorted(verified_scopes),
+            "id": source_id, "label": label, "group": group, "status": "verified",
+            "feed_url": None, "last_success_at": None, "item_count": len(records),
+            "institutions": sorted({scope for scopes in records.values() for scope in scopes}),
         })
     return {
         **payload, "executive_institutions": catalog, "social_accounts": accounts,
@@ -697,6 +719,7 @@ def main():
                         help="Match existing headlines with the current public rosters without fetching feeds")
     parser.add_argument("--reindex-executive", action="store_true",
                         help="Publish institution links and verified releases without fetching feeds")
+    parser.add_argument("--refresh-offices", action="store_true", help="Read live offices while reindexing an existing snapshot")
     parser.add_argument("--reindex-reports", action="store_true",
                         help="Publish curated major reports without fetching feeds")
     args = parser.parse_args()
@@ -713,10 +736,12 @@ def main():
         parser.error("Reindexing requires an existing snapshot")
     day = now.astimezone(ZoneInfo("America/New_York")).date().isoformat()
     usa, congress, people_config = load_roster_inputs()
-    if reindex:
+    if reindex and not args.refresh_offices:
         rosters, terms = previous.get("office_rosters", {}), previous.get("office_terms", [])
     else:
         rosters, terms = sync_usa_offices(previous, fetch, catalog, day, usa, congress, people_config)
+    if reindex and args.refresh_offices:
+        previous = {**previous, "office_rosters": rosters, "office_terms": terms}
     active_offices = [row for roster in rosters.values() for row in roster["offices"]]
     directory = build_directory(usa, congress, people_config, day, official=active_offices, catalog=catalog,
                                 senate_ended=rosters.get("us_senate", {}).get("status") == "ended")
@@ -728,7 +753,7 @@ def main():
         else:
             payload = refresh(config, previous, now, directory=directory, catalog=catalog, releases=releases,
                               office_rosters=rosters, office_terms=terms)
-        payload = with_major_reports(payload, now)
+        payload = publish_geography(with_major_reports(payload, now))
     except (RuntimeError, ValueError) as error:
         parser.exit(1, f"{error}\n")
     write_snapshot(args.output, press_snapshot(payload))
