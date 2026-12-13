@@ -65,7 +65,7 @@ test('Senate voting groups do not count as documented affiliations', () => {
     assert.doesNotMatch(html, /Group A|예산기한/);
 });
 
-test('120th House GOP caucus appointments render with sources alongside the 119th rosters', () => {
+test('both parties show sourced 120th House caucus appointments below their 119th rosters', () => {
     const snapshot = structuredClone(country);
     const rosters = JSON.parse(readFileSync(new URL('../../../public/data/usa_congress_dashboard_v1.json', import.meta.url)));
     snapshot.us_congress_dashboard.rosters = rosters;
@@ -73,7 +73,16 @@ test('120th House GOP caucus appointments render with sources alongside the 119t
     assert.ok(appointments.every((row) => rosters.people[row.bioguide_id] && row.source_url.startsWith('https://')));
     assert.equal(appointments.find((row) => row.bioguide_id === 'M001228')?.district_120, 'UT-03');
     const html = usaLegislature(snapshot, 'house');
-    assert.match(html, /계파 분류 · 119대[\s\S]*120대 코커스 인선[\s\S]*전체 회원 명단 미확인/);
+    for (const label of ['민주당', '공화당']) {
+        const card = html.split(`${label}</h3>`)[1].split('</article>')[0];
+        assert.match(card, /계파 분류 · 119대[\s\S]*120대 코커스 인선[\s\S]*전체 회원 명단과 별도/);
+    }
+    assert.match(html, /의회 진보 코커스 · 지도부 1명 확인/);
+    assert.match(html, /뉴민주연대 · 지도부 10명 확인/);
+    assert.match(html, /블루독 연대 · 지도부 3명 확인/);
+    assert.match(html, /WA-10[^<]*[\s\S]{0,900}Marilyn Strickland/);
+    assert.match(html, /WA-08[^<]*[\s\S]{0,900}Kim Schrier/);
+    assert.match(html, /href="https:\/\/2026mdmanual\.msa\.maryland\.gov\/[^"]+"[^>]*>Adrian Boafo</);
     assert.match(html, /하원 프리덤 코커스 · 지도부·이사회 2명 확인/);
     assert.match(html, /공화당 연구위원회 · 지도부·작업반 5명 확인/);
     assert.match(html, /서부 지역 코커스 · 지역·정책 연대 지도부 2명 확인/);

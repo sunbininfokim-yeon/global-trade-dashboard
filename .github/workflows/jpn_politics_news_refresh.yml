@@ -1,0 +1,38 @@
+name: Refresh Japan politics news
+
+on:
+  schedule:
+    - cron: '19 1,7,13,19 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: jpn-politics-news-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate and refresh
+        working-directory: New for anti/scripts/election_watch
+        run: |
+          python3 -m pip install beautifulsoup4==4.13.5
+          python3 -m unittest discover -s tests -p 'test_jpn_briefing.py'
+          python3 refresh_jpn_politics_news.py
+      - name: Publish Japan snapshot
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- 'New for anti/public/data/jpn_politics_news_v1.json'
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'chore: refresh Japan politics briefing'
+          bash "$GITHUB_WORKSPACE/tools/ops/git_push_retry.sh"
