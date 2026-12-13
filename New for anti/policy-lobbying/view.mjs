@@ -1,4 +1,4 @@
-import {cardsLeaf, COUNTRIES, INDUSTRIES} from './browse.mjs';
+import {cardsLeaf, COUNTRIES, INDUSTRIES, OTHER_ISSUES} from './browse.mjs';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TOPICS={supply_chain:'공급망',mining:'광산·핵심광물',agriculture:'농산물',semiconductors:'반도체',data_centers:'데이터센터',steel:'철강'};
@@ -64,6 +64,9 @@ export function mount(root,{id,navigate}={}){
         </section>
         <section class="lobby-browse-section"><h3>국가별 로비</h3>
           <div class="lobby-browse-grid">${Object.entries(COUNTRIES).map(([code,label])=>tile(label,{country:code})).join('')}</div>
+        </section>
+        <section class="lobby-browse-section"><h3>기타 사안</h3>
+          <div class="lobby-browse-grid">${OTHER_ISSUES.map(([label,filters])=>tile(label,filters)).join('')}</div>
         </section>
         <div class="lobby-browse-tools">
         <button type="button" data-cards>전체 활동 보기</button>

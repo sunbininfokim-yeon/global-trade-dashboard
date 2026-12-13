@@ -23,6 +23,17 @@ export const INDUSTRIES = [
   ['조선', {mode:'keyword', q:'shipbuilding OR shipbuilder OR shipbuilders OR shipyard OR shipyards OR "ship construction" OR "ship repair" OR "naval shipbuilding" OR "vessel construction"'}],
 ];
 
+export const OTHER_ISSUES = [
+  ['쿠팡', {mode:'keyword', q:'Coupang'}],
+  ['이란', {mode:'keyword', q:'Iran OR Iranian OR "Islamic Republic of Iran"'}],
+  ['팔레스타인', {mode:'keyword', q:'Palestine OR Palestinian OR Palestinians OR Gaza OR "West Bank"'}],
+  ['우크라이나–러시아', {mode:'keyword', q:'Ukraine Russia OR "war in Ukraine" OR "Russian invasion of Ukraine" OR "Ukraine war" OR Ukrainian Russian'}],
+];
+
+export function keywordPresetLabel(term) {
+  return [...INDUSTRIES, ...OTHER_ISSUES].find(([, filters]) => filters.q && filters.q === term)?.[0];
+}
+
 export const cardsLeaf = filters => {
   const query = new URLSearchParams(filters);
   return query.size ? 'cards:' + query : 'cards';

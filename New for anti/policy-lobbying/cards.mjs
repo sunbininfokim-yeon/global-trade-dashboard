@@ -6,7 +6,7 @@
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = value => { try { const u = new URL(value); return u.protocol === 'https:' ? u.href : ''; } catch { return ''; } };
 
-import { COUNTRIES, INDUSTRIES, THEMES } from './browse.mjs';
+import { COUNTRIES, THEMES, keywordPresetLabel } from './browse.mjs';
 export { THEMES } from './browse.mjs';
 const countryLabel = code => COUNTRIES[code] ? `${COUNTRIES[code]} (${code})` : code;
 const options = (labels, all) => `<option value="">${all}</option>` + Object.entries(labels).map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('');
@@ -73,10 +73,8 @@ export function mountCards(root, navigate, initialFilters = new URLSearchParams(
     if (!query.get('q')) query.delete('mode');
     query.set('offset', String(offset));
     const term = query.get('q');
-    const industry = query.get('mode') === 'keyword'
-      ? INDUSTRIES.find(([, filters]) => filters.q && filters.q === term)?.[0]
-      : null;
-    const scope = [THEMES[query.get('theme')], COUNTRIES[query.get('country')], industry || term].filter(Boolean);
+    const label = query.get('mode') === 'keyword' ? keywordPresetLabel(term) : null;
+    const scope = [THEMES[query.get('theme')], COUNTRIES[query.get('country')], label || term].filter(Boolean);
     root.querySelector('[data-cards-title]').textContent = scope.length ? scope.join(' · ') + ' 로비 활동' : '로비 활동';
     const target = form.elements.target.value;
     root.querySelector('[data-cards-active]').innerHTML = target
