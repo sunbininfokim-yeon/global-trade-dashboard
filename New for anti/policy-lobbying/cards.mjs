@@ -1,3 +1,4 @@
+import { compareLeaf } from './compare.mjs';
 // 주제 × 국가·기업 × 기관 검색 (LDA+FARA activity cards, /api/us/lobbying/cards).
 // One card = one LDA issue block or one FARA activity: who (country) -> via
 // (registrant) -> where (agencies) -> what -> when, with the official filing.
@@ -54,7 +55,7 @@ export function mountCards(root, navigate, initialFilters = new URLSearchParams(
       <select name="year_from" aria-label="시작 연도"><option value="">전체 연도</option>${[2026, 2025, 2024, 2023, 2022, 2021].map(y => `<option value="${y}">${y}년부터</option>`).join('')}</select>
       <input type="hidden" name="target"><button>조회</button>
     </form>
-    <div data-cards-active></div><div data-cards-facets class="lobby-facets"></div>
+    <div data-cards-active></div><div data-compare-options></div><div data-cards-facets class="lobby-facets"></div>
     <div data-cards-results role="status"></div>
     <div class="lobby-pages"><button type="button" data-cards-page="prev" disabled>이전</button><span data-cards-page-label></span><button type="button" data-cards-page="next" disabled>다음</button></div>`;
   const form = root.querySelector('[data-cards-form]');
@@ -80,6 +81,8 @@ export function mountCards(root, navigate, initialFilters = new URLSearchParams(
     root.querySelector('[data-cards-active]').innerHTML = target
       ? `<p>접촉 기관: <button type="button" class="lobby-chip" data-clear-target>${esc(target)} ✕</button></p>` : '';
     const results = root.querySelector('[data-cards-results]');
+    const compareOptions = root.querySelector('[data-compare-options]');
+    compareOptions.innerHTML = '';
     results.textContent = '조회 중입니다.';
     for (const b of root.querySelectorAll('[data-cards-page]')) b.disabled = true;
     try {
@@ -92,6 +95,18 @@ export function mountCards(root, navigate, initialFilters = new URLSearchParams(
         facetMarkup('접촉 기관', data.targets, 'target') +
         facetMarkup('기업·의뢰인', data.actors, 'actor') +
         facetMarkup('주제', data.themes, 'theme', t => THEMES[t] || t);
+      const policies = new Map();
+      for (const item of data.items || []) {
+        for (const policy of item.policy_links || []) {
+          const leaf = compareLeaf(policy.type,policy.id);
+          if (!policies.has(leaf)) policies.set(leaf,policy.reference || policy.id);
+        }
+      }
+      if (policies.size) {
+        compareOptions.innerHTML = '<h3>입장 비교</h3><div class="lobby-browse-tools">'
+          + [...policies].slice(0,8).map(([leaf,label]) =>
+            `<button type="button" data-compare-leaf="${esc(leaf)}">${esc(label)}</button>`).join('') + '</div>';
+      }
       const total = Number(data.total || 0);
       results.innerHTML = `<p>활동 카드 ${total.toLocaleString()}장${data.semantic ? ' · 의미 유사도순' : ' · 최신순'}</p>` +
         ((data.items || []).length ? data.items.map(cardMarkup).join('') : '<p>조건에 맞는 활동이 없습니다. 주제·국가 조건을 줄여 보세요.</p>');
@@ -107,6 +122,7 @@ export function mountCards(root, navigate, initialFilters = new URLSearchParams(
   const click = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-documents')) navigate('lobbying');
+    else if (b.dataset.compareLeaf) navigate('lobbying',b.dataset.compareLeaf);
     else if (b.dataset.record) navigate('lobbying', b.dataset.record);
     else if (b.dataset.policy) navigate('bill', b.dataset.policy);
     else if (b.dataset.target !== undefined) setAndLoad('target', b.dataset.target);

@@ -34,3 +34,10 @@
   .lobbying .lobby-search-primary input {grid-column:1 / -1}
   .lobby-browse-grid {grid-template-columns:repeat(auto-fill,minmax(123px,1fr))}
 }
+
+.lobby-position-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-top:16px}
+.lobby-position-group {min-width:0;padding:12px;border:1px solid #7776;border-radius:8px;background:var(--bg-secondary,#242a34)}
+.lobby-position-group h3 {margin:0 0 10px}
+.lobby-position-group h3 small {display:inline;margin-left:4px}
+.lobby-position-group blockquote {margin:10px 0;padding-left:10px;border-left:2px solid #83b9ff}
+.lobbying [data-compare-pages][hidden] {display:none}

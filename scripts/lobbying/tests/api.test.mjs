@@ -89,3 +89,41 @@ test('FARA directory accepts source country labels and bounds filters before cal
   assert.equal(response.status, 200);
   assert.equal((await response.json()).count_unit, 'registration');
 });
+
+test('positions endpoint requires a confirmed policy identity and returns bounded evidence rows', async () => {
+  const invalid = await handleLobbying(request('positions?policy_type=title&policy_id=119-hr-1'), {}, null,
+    async () => { throw new Error('Invalid policy reached the database'); });
+  assert.equal(invalid.status,400);
+  const res = await handleLobbying(request('positions?policy_type=bill&policy_id=119-hr-1&source=lda&limit=1'), {}, null,
+    async (_env,name,args) => {
+      assert.equal(name,'lobby_policy_position_evidence');
+      assert.deepEqual(args,{p_type:'bill',p_id:'119-hr-1',p_source:'lda',p_offset:0,p_limit:1});
+      const evidence = {source:'lda',client_name:'Example Inc.',starts_at_beginning:true,before:'Support ',raw_reference:'H.R. 1',after:'.'};
+      return {evidence:[evidence,evidence]};
+    });
+  const body = await res.json();
+  assert.equal(res.status,200);
+  assert.equal(body.has_more,true);
+  assert.equal(body.items.length,1);
+  assert.equal(body.items[0].statement,'Support H.R. 1');
+  assert.equal(body.items[0].position,'support');
+  assert.equal(body.items[0].before,undefined);
+});
+
+test('stance stays unconfirmed for attribution, negation, narrower targets, and missing evidence', async () => {
+  const {positionFromEvidence}=await import('../positions.mjs');
+  const example={source:'lda',client_name:'Example Inc.',starts_at_beginning:true,raw_reference:'H.R. 1',after:'.'};
+  for (const evidence of [
+    {before:'Discussed opposition to '},
+    {before:'Congressional groups support '},
+    {before:'We do not support '},
+    {before:'Support ',after:' Section 2'},
+    {before:'Support ',after:' only if the exemptions remain.'},
+    {before:'Support ',starts_at_beginning:false},
+    {before:null,after:null},
+    {before:'We support ',source:'fara'},
+  ]) assert.equal(positionFromEvidence({...example,...evidence}).position,'unconfirmed',JSON.stringify(evidence));
+  assert.equal(positionFromEvidence({...example,before:'Example Inc. opposes ',source:'fara'}).position,'oppose');
+  assert.equal(positionFromEvidence({...example,before:'Request amendments to '}).position,'amend');
+  assert.equal(positionFromEvidence({...example,before:'Delay implementation of '}).position,'delay');
+});

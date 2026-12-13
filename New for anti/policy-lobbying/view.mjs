@@ -1,3 +1,4 @@
+import {compareLeaf, mountComparison} from './compare.mjs';
 import {cardsLeaf, COUNTRIES, INDUSTRIES, OTHER_ISSUES} from './browse.mjs';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -6,7 +7,7 @@ const TEXT={pending:'본문 수집 대기',extracted:'본문 확보',ocr_require
 const STATUS={pending:'대기',running:'실행 중',partial:'수집 진행 중',complete_pass:'목록 한 차례 순회 완료',source_unavailable:'원천 접근 실패'};
 export async function prepare(){
   if(!document.querySelector('link[data-lobbying-css]')){
-    const link=document.createElement('link'); link.rel='stylesheet';link.href='/policy-lobbying/style.css?v=4';link.dataset.lobbyingCss='';document.head.append(link);
+    const link=document.createElement('link'); link.rel='stylesheet';link.href='/policy-lobbying/style.css?v=5';link.dataset.lobbyingCss='';document.head.append(link);
   }
 }
 export function markup(){return '<section class="lobbying" data-lobbying><p role="status">로비·사안 자료를 불러오는 중입니다.</p></section>';}
@@ -32,8 +33,12 @@ export function mount(root,{id,navigate}={}){
   const show=async()=>{
     controller?.abort();controller=new AbortController();
     try{
+      if(id==='compare' || id?.startsWith('compare:')){
+        if(active)childCleanup=mountComparison(root,navigate,new URLSearchParams(id.slice(8)));
+        return;
+      }
       if(id==='cards' || id?.startsWith('cards:')){
-        const {mountCards}=await import('./cards.mjs?v=2');
+        const {mountCards}=await import('./cards.mjs?v=3');
         if(active)childCleanup=mountCards(root,navigate,new URLSearchParams(id.slice(6)));
         return;
       }
@@ -70,6 +75,7 @@ export function mount(root,{id,navigate}={}){
         </section>
         <div class="lobby-browse-tools">
         <button type="button" data-cards>전체 활동 보기</button>
+        <button type="button" data-compare>입장 비교</button>
         <button type="button" data-fara-principals>FARA 국가별 외국 의뢰인</button>
         <button type="button" data-explore>국가·의뢰인·접촉 대상별 관계 탐색</button>
         </div>
@@ -103,6 +109,7 @@ export function mount(root,{id,navigate}={}){
       e.preventDefault();navigate('lobbying',link.dataset.lobbyLeaf);return;
     }
     const b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-compare'))navigate('lobbying','compare');
     if(b.hasAttribute('data-cards'))navigate('lobbying','cards');
     if(b.hasAttribute('data-fara-principals'))navigate('lobbying','fara-principals');
     if(b.hasAttribute('data-explore'))navigate('lobbying','explore');
@@ -130,8 +137,14 @@ export function mountPolicyLinks(root,type,id,navigate){
   root.innerHTML='<h3>관련 로비 공시</h3><p role="status">연결 자료 조회 중입니다.</p>';
   fetch('/api/us/lobbying/records?'+new URLSearchParams({policy_type:type,policy_id:id}),{signal:controller.signal})
     .then(async r=>{const data=await r.json();if(!r.ok)throw new Error();return data;})
-    .then(data=>{root.innerHTML='<h3>관련 로비 공시</h3>'+rowsMarkup(data.items);})
+    .then(data=>{root.innerHTML='<h3>관련 로비 공시</h3>'+(data.items.length?'<button type="button" data-compare-policy>이 정책의 입장 비교</button>':'')+rowsMarkup(data.items);})
     .catch(e=>{if(e.name!=='AbortError')root.innerHTML='<h3>관련 로비 공시</h3><p>연결 자료를 불러오지 못했습니다.</p>';});
-  const click=e=>{const b=e.target.closest('[data-record]');if(b)navigate('lobbying',b.dataset.record);};root.addEventListener('click',click);
+  const click=e=>{
+    if(e.target.closest('[data-compare-policy]'))navigate('lobbying',compareLeaf(type,id));
+    else {
+      const b=e.target.closest('[data-record]');
+      if(b)navigate('lobbying',b.dataset.record);
+    }
+  };root.addEventListener('click',click);
   return()=>{controller.abort();root.removeEventListener('click',click);};
 }
