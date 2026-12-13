@@ -11,7 +11,7 @@
     "no_client_data_file_creation": true,
     "errors": [],
     "warnings": [
-      "world map has neutral/no-spectrum countries: ARM, AZE, BIH, CHE, CPV, DZA, EGY, ESP, GEO, GRC, HTI, HUN, IRQ, KWT, LBN, LBY, MAR, NZL, PAN, PRT, PSE, QAT, YEM"
+      "world map has neutral/no-spectrum countries: ARM, AZE, BIH, CHE, CPV, DZA, EGY, ESP, GEO, GRC, HTI, HUN, IRQ, KWT, LBN, LBY, MAR, NZL, PAN, PRT, PSE, QAT, UKR, YEM"
     ]
   },
   "assets": {
@@ -63,10 +63,11 @@
         "map_spectrum:PRT",
         "map_spectrum:PSE",
         "map_spectrum:QAT",
+        "map_spectrum:UKR",
         "map_spectrum:YEM"
       ],
       "political_color_country_count": 31,
-      "tracked_country_count": 54
+      "tracked_country_count": 55
     },
     "home_calendar": {
       "status": "ready",
@@ -83,7 +84,7 @@
     }
   },
   "coverage": {
-    "tracked_countries": 54,
+    "tracked_countries": 55,
     "countries_with_spectrum": 31,
     "countries_with_admin1_geometry": 26,
     "missing_spectrum": [
@@ -109,6 +110,7 @@
       "PRT",
       "PSE",
       "QAT",
+      "UKR",
       "YEM"
     ],
     "missing_admin1_geometry": [
@@ -139,12 +141,13 @@
       "POL",
       "PRT",
       "PSE",
-      "QAT"
+      "QAT",
+      "UKR"
     ],
     "screen_counts": {
-      "ready": 152,
-      "partial": 44,
-      "disabled": 298
+      "ready": 159,
+      "partial": 45,
+      "disabled": 303
     }
   },
   "countries": {
@@ -6188,6 +6191,141 @@
             "country_specific_power_dataset"
           ],
           "display_mode": "country_specific_geopolitical_exception"
+        }
+      }
+    },
+    "UKR": {
+      "iso3": "UKR",
+      "name_ko": "우크라이나",
+      "priority_tier": 2,
+      "detail_profile": {
+        "id": "tier2_national_core",
+        "max_depth": "national_plus_selected_major_subnational_summary",
+        "allow": [
+          "head_of_government_or_state",
+          "national_legislature_party_composition",
+          "ruling_opposition_ratio",
+          "major_election_calendar",
+          "selected_major_subnational_summary"
+        ],
+        "exclude": [
+          "subnational_legislator_rosters",
+          "basic_local_government_officials",
+          "municipal_councillor_rosters",
+          "committee_member_rosters_by_default"
+        ]
+      },
+      "screens": {
+        "overview": {
+          "status": "partial",
+          "paths": [
+            "countries[UKR].head",
+            "countries[UKR].parties_tracked"
+          ],
+          "missing": [
+            "head"
+          ]
+        },
+        "calendar": {
+          "status": "disabled",
+          "paths": [
+            "countries[UKR].events"
+          ],
+          "missing": [
+            "events"
+          ]
+        },
+        "subnational_map": {
+          "status": "disabled",
+          "paths": [
+            "/public/data/admin1/UKR.json",
+            "countries[UKR].subnational_live"
+          ],
+          "missing": [
+            "admin1_geometry",
+            "political_overlay"
+          ],
+          "map_asset_exists": false,
+          "political_overlay_exists": false
+        },
+        "executive": {
+          "status": "ready",
+          "paths": [
+            "/public/data/ukr_politics_news_v1.json"
+          ],
+          "missing": []
+        },
+        "legislature": {
+          "status": "ready",
+          "paths": [
+            "/public/data/ukr_politics_news_v1.json"
+          ],
+          "missing": []
+        },
+        "legislature_detail": {
+          "status": "disabled",
+          "paths": [
+            "countries[UKR].legislature_live"
+          ],
+          "missing": [
+            "outside_tier_scope"
+          ]
+        },
+        "factions": {
+          "status": "ready",
+          "paths": [
+            "/public/data/ukr_politics_news_v1.json"
+          ],
+          "missing": []
+        },
+        "race_progress": {
+          "status": "disabled",
+          "paths": [
+            "countries[UKR].race_progress"
+          ],
+          "missing": [
+            "active_race_progress"
+          ]
+        },
+        "power_structure": {
+          "status": "disabled",
+          "paths": [
+            "countries[UKR].leadership",
+            "countries[UKR].power",
+            "countries[UKR].emirates"
+          ],
+          "missing": [
+            "country_specific_power_dataset"
+          ],
+          "display_mode": "country_specific_geopolitical_exception"
+        },
+        "military": {
+          "status": "ready",
+          "paths": [
+            "/public/data/ukr_politics_news_v1.json"
+          ],
+          "missing": []
+        },
+        "intelligence": {
+          "status": "ready",
+          "paths": [
+            "/public/data/ukr_politics_news_v1.json"
+          ],
+          "missing": []
+        },
+        "presidential_watch": {
+          "status": "ready",
+          "paths": [
+            "/public/data/ukr_politics_news_v1.json"
+          ],
+          "missing": []
+        },
+        "politics_news": {
+          "status": "ready",
+          "paths": [
+            "/public/data/ukr_politics_news_v1.json"
+          ],
+          "missing": []
         }
       }
     }

@@ -36,6 +36,18 @@ const CHINA_INSTITUTIONS = {
     ccp: '중국공산당', state_council: '국무원', npc: '전국인민대표대회', cmc: '중앙군사위원회·군부',
 };
 const COUNTRY_FEEDS = {
+    UKR: {
+        schema: 'ukr_politics_news_v1',
+        institutions: { presidency: '대통령실', defence: '국방·군 지휘부', intelligence: '정보·보안기관',
+            parliament: '최고라다', opposition: '주요 야당', presidential: '대권 동향' },
+        streams: { policy: STREAMS.policy, reports: STREAMS.reports, news: STREAMS.news, social: '공식 X 계정' },
+        groups: { agencies: '공식 기관', congress: '최고라다', parties: '정당 발표' },
+        sections: { military: 'defence', intelligence: 'intelligence', executive: 'presidency',
+            legislature: 'parliament', factions: 'opposition', presidential_watch: 'presidential' },
+        personScopes: { presidency: ['executive'], defence: ['military'], intelligence: ['intelligence'],
+            parliament: ['opposition'], opposition: ['opposition'], presidential: ['presidential'] },
+        fed: false,
+    },
     JPN: {
         schema: 'jpn_politics_news_v1',
         institutions: { government: '총리관저·내각', parliament: '일본 국회', party_leadership: '주요 정당' },
@@ -239,7 +251,7 @@ export const socialAccountHtml = ({ platform, handle }, label = '') => {
 
 const socialAccountsHtml = (data, institution, person) => {
     const accounts = (data.social_accounts || []).filter((account) => (
-        (!person || account.person === person) && (!institution || account.institution === institution
+        (!person || account.person === person) && (!institution || account.institution === institution || account.parent_institutions?.includes(institution)
             || (institution === 'white_house' && data.executive_institutions?.[account.institution])
             || (institution === 'congress' && ['house', 'senate'].includes(account.institution)))
     ));
@@ -309,7 +321,7 @@ const render = (root, data, initial) => {
     const updated = dateLabel(data.updated_at);
     const isOld = Date.now() - Date.parse(data.updated_at) > 86400000;
     const partial = data.sources.some((source) => ['stale', 'unavailable'].includes(source.status));
-    const pending = data.sources.some((source) => source.status === 'not_checked');
+    const pending = data.sources.some((source) => source.status === 'not_checked' && !source.optional);
     const status = [updated ? `수집 ${updated} KST` : '', isOld ? '24시간 이상 지난 스냅샷' : '',
         partial ? '일부 출처의 최신 자료 확인 필요' : '',
         pending ? '일부 출처의 자동 수집 미확인' : ''].filter(Boolean).join(' · ');
@@ -371,6 +383,12 @@ const render = (root, data, initial) => {
         root.querySelector('[data-news-sources]').innerHTML = reports ? '' : sourcesHtml(data, stream, values.institution);
         root.querySelector('[data-news-social-accounts]').innerHTML = stream === 'social'
             ? socialAccountsHtml(data, values.institution, values.person) : '';
+        if (stream === 'social' && data.country === 'UKR') {
+            count.textContent = '';
+            items.innerHTML = '<p class="elections-panel-note">공식 계정의 게시물은 X에서 확인할 수 있습니다.</p>';
+            more.hidden = true;
+            return;
+        }
         const matched = filterUsaPolitics(reports ? data.major_reports || [] : data.items, { ...values, stream, personLabels: data.person_labels });
         const scoped = data.country !== 'USA' && !values.institution && !values.query ? matched.filter((row) => !fedOnly(row)) : matched;
         const filtered = orderForPerson(scoped, values.person);
@@ -550,7 +568,7 @@ export const relatedUsaPoliticsHtml = (institution, country = 'USA') => `<sectio
     </div>
     <div class="usa-politics-agency-links">
         ${usaPoliticsNewsButton('언론 기사 보기', { stream: 'news', institution })}
-        ${COUNTRY_FEEDS[country].streams.social ? usaPoliticsNewsButton('소셜 게시물 보기', { stream: 'social', institution }) : ''}
+        ${COUNTRY_FEEDS[country].streams.social ? usaPoliticsNewsButton(COUNTRY_FEEDS[country].streams.social + ' 보기', { stream: 'social', institution }) : ''}
     </div>
     ${country === 'JPN' && institution === 'government' ? `<div class="usa-politics-agency-links">
         ${usaPoliticsNewsButton('일본은행 정책·발언', { stream: 'policy', institution: 'boj' })}
@@ -635,9 +653,14 @@ export const mountUsaPoliticsRelated = async (root, institution, country = 'USA'
         renderRelatedPeople(root, data, institution);
         if (['white_house', 'government'].includes(institution)) mountExecutiveInstitutions(root, data);
     } catch {
-        if (root.isConnected) root.querySelectorAll('[data-news-preview]').forEach((slot) => {
+        if (!root.isConnected) return;
+        root.querySelectorAll('[data-news-preview]').forEach((slot) => {
             slot.textContent = '피드를 불러오지 못했습니다.';
         });
+        if (country === 'UKR') {
+            const officeView = root.parentElement?.querySelector('[data-politics-office-view]');
+            if (officeView) officeView.textContent = '공개 인물·기관 자료를 불러오지 못했습니다.';
+        }
     }
 };
 
