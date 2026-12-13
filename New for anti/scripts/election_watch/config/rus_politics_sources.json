@@ -1,0 +1,446 @@
+{
+  "sources": [
+    {
+      "id": "kremlin",
+      "label": "크렘린 대통령실",
+      "institution": "kremlin",
+      "url": "https://kremlin.ru/events/president/news",
+      "path": "/events/president/news/\\d+",
+      "format": "html"
+    },
+    {
+      "id": "government",
+      "label": "러시아 정부",
+      "institution": "government",
+      "url": "https://government.ru/news/",
+      "path": "/news/\\d+",
+      "format": "html"
+    },
+    {
+      "id": "duma",
+      "label": "국가두마",
+      "institution": "duma",
+      "url": "https://duma.gov.ru/news/",
+      "path": "/news/\\d+",
+      "format": "html"
+    },
+    {
+      "id": "council",
+      "label": "연방평의회",
+      "institution": "federation_council",
+      "url": "https://council.gov.ru/events/news/",
+      "path": "/events/news/\\d+",
+      "format": "html"
+    },
+    {
+      "id": "laws",
+      "label": "러시아 전자관보",
+      "institution": "gazette",
+      "url": "https://publication.pravo.gov.ru/documents?periodType=week",
+      "path": "/document/\\d+",
+      "format": "html"
+    },
+    {
+      "id": "mfa",
+      "label": "러시아 외무부",
+      "institution": "mfa",
+      "url": "https://mid.ru/ru/foreign_policy/news/",
+      "path": "/foreign_policy/news/\\d+",
+      "format": "html"
+    },
+    {
+      "id": "party-ur",
+      "label": "통합러시아 · 공식 발표",
+      "institution": "party_ur",
+      "url": "https://er.ru/activity/news",
+      "path": "/activity/news/[^/]+",
+      "format": "html"
+    },
+    {
+      "id": "mod",
+      "label": "러시아 국방부 · 공개 정책",
+      "institution": "mod",
+      "url": "https://mil.ru/",
+      "path": "/(?:news|news_page)/",
+      "format": "html"
+    },
+    {
+      "id": "scrf",
+      "label": "러시아 안전보장회의",
+      "institution": "scrf",
+      "url": "https://www.scrf.gov.ru/news/",
+      "path": "/news/\\d+",
+      "format": "html"
+    },
+    {
+      "id": "svr",
+      "label": "러시아 대외정보국",
+      "institution": "svr",
+      "url": "https://svr.gov.ru/smi/",
+      "path": "/smi/.+\\.htm",
+      "format": "html"
+    },
+    {
+      "id": "cbr-press",
+      "label": "러시아 중앙은행 · 통화정책",
+      "institution": "cbr",
+      "url": "https://www.cbr.ru/rss/RssPress",
+      "format": "rss"
+    },
+    {
+      "id": "cbr-remarks",
+      "label": "러시아 중앙은행 · 인터뷰·발언",
+      "institution": "cbr",
+      "url": "https://www.cbr.ru/rss/eventrss",
+      "format": "rss"
+    },
+    {
+      "id": "fed",
+      "label": "미 연준 · 통화정책",
+      "institution": "federal_reserve",
+      "url": "https://www.federalreserve.gov/feeds/press_monetary.xml",
+      "format": "rss"
+    },
+    {
+      "id": "fed-remarks",
+      "label": "미 연준 · 연설·증언",
+      "institution": "federal_reserve",
+      "url": "https://www.federalreserve.gov/feeds/speeches_and_testimony.xml",
+      "format": "rss"
+    }
+  ],
+  "reference": [
+    [
+      "president",
+      "대통령",
+      "kremlin",
+      "executive",
+      "Владимир Путин",
+      "블라디미르 푸틴",
+      "Vladimir Putin",
+      "https://en.kremlin.ru/",
+      null
+    ],
+    [
+      "prime-minister",
+      "총리",
+      "government",
+      "cabinet",
+      "Михаил Мишустин",
+      "미하일 미슈스틴",
+      "Mikhail Mishustin",
+      "https://government.ru/persons/",
+      null
+    ],
+    [
+      "foreign-minister",
+      "외무장관",
+      "mfa",
+      "cabinet",
+      "Сергей Лавров",
+      "세르게이 라브로프",
+      "Sergey Lavrov",
+      "https://www.mid.ru/en/",
+      null
+    ],
+    [
+      "finance-minister",
+      "재무장관",
+      "minfin",
+      "cabinet",
+      "Антон Силуанов",
+      "안톤 실루아노프",
+      "Anton Siluanov",
+      "https://interfax.com/newsroom/top-stories/119765/",
+      null
+    ],
+    [
+      "defence-minister",
+      "국방장관",
+      "mod",
+      "military",
+      "Андрей Белоусов",
+      "안드레이 벨로우소프",
+      "Andrei Belousov",
+      "https://www.tassphoto.com/en/feature/588746/-------/page/1/SL/nw_russia",
+      "2026-12-02"
+    ],
+    [
+      "chief-general-staff",
+      "총참모장",
+      "general_staff",
+      "military",
+      "Валерий Герасимов",
+      "발레리 게라시모프",
+      "Valery Gerasimov",
+      "https://apnews.com/article/693b65b84ecc5608107fc0de20ac6197",
+      "2026-12-09"
+    ],
+    [
+      "security-secretary",
+      "안전보장회의 서기",
+      "scrf",
+      "intelligence",
+      "Сергей Шойгу",
+      "세르게이 쇼이구",
+      "Sergei Shoigu",
+      "https://www.interfax.ru/russia/1134099",
+      "2026-12-08"
+    ],
+    [
+      "security-deputy",
+      "안전보장회의 부의장",
+      "scrf",
+      "intelligence",
+      "Дмитрий Медведев",
+      "드미트리 메드베데프",
+      "Dmitry Medvedev",
+      "https://ebs.publicnow.com/view/C270738AC392CC007CF09A818AEFBFFA91ACA2F7",
+      null
+    ],
+    [
+      "fsb-director",
+      "연방보안국(FSB) 국장",
+      "fsb",
+      "intelligence",
+      "Александр Бортников",
+      "알렉산드르 보르트니코프",
+      "Alexander Bortnikov",
+      "https://ebs.publicnow.com/view/C270738AC392CC007CF09A818AEFBFFA91ACA2F7",
+      null
+    ],
+    [
+      "svr-director",
+      "대외정보국(SVR) 국장",
+      "svr",
+      "intelligence",
+      "Сергей Нарышкин",
+      "세르게이 나리시킨",
+      "Sergey Naryshkin",
+      "https://www.rbc.ru/politics/09/12/2026/6b1979e54dd5af00c045c354",
+      "2026-12-09"
+    ],
+    [
+      "cbr-chair",
+      "러시아 중앙은행 총재",
+      "cbr",
+      "bank",
+      "Эльвира Набиуллина",
+      "엘비라 나비울리나",
+      "Elvira Nabiullina",
+      "https://cbr.ru/about_br/bankstructute/",
+      null
+    ],
+    [
+      "cbr-deputy",
+      "러시아 중앙은행 부총재",
+      "cbr",
+      "bank",
+      "Алексей Заботкин",
+      "알렉세이 자보트킨",
+      "Alexey Zabotkin",
+      "https://cbr.ru/press/event/?id=32828",
+      "2026-09-11"
+    ],
+    [
+      "duma-chair",
+      "국가두마 의장",
+      "duma",
+      "duma",
+      "Вячеслав Володин",
+      "뱌체슬라프 볼로딘",
+      "Vyacheslav Volodin",
+      "https://duma.gov.ru/news/64155/",
+      "2026-09-30"
+    ],
+    [
+      "council-chair",
+      "연방평의회 의장",
+      "federation_council",
+      "council",
+      "Валентина Матвиенко",
+      "발렌티나 마트비옌코",
+      "Valentina Matviyenko",
+      "https://ebs.publicnow.com/view/C270738AC392CC007CF09A818AEFBFFA91ACA2F7",
+      null
+    ],
+    [
+      "ur-chair",
+      "통합러시아 대표",
+      "party_ur",
+      "parties",
+      "Дмитрий Медведев",
+      "드미트리 메드베데프",
+      "Dmitry Medvedev",
+      "https://er.ru/person/MedvedevDA",
+      null
+    ],
+    [
+      "navy-commander",
+      "해군 총사령관",
+      "mod",
+      "military",
+      "Александр Моисеев",
+      "알렉산드르 모이세예프",
+      "Alexander Moiseyev",
+      "https://www.tassphoto.com/ru/feature/589509/xvi---------/page/1",
+      "2026-12-10"
+    ],
+    [
+      "deputy-pm-first",
+      "제1부총리",
+      "government",
+      "cabinet",
+      "Денис Мантуров",
+      "데니스 만투로프",
+      "Denis Manturov",
+      "https://interfax.com/newsroom/top-stories/119765/",
+      "2026-10-30"
+    ],
+    [
+      "deputy-pm-energy",
+      "에너지 담당 부총리",
+      "government",
+      "cabinet",
+      "Александр Новак",
+      "알렉산드르 노바크",
+      "Alexander Novak",
+      "https://interfax.com/newsroom/top-stories/119765/",
+      "2026-10-30"
+    ],
+    [
+      "chief-of-staff",
+      "대통령실 비서실장",
+      "kremlin",
+      "executive",
+      "Антон Вайно",
+      "안톤 바이노",
+      "Anton Vaino",
+      "https://ebs.publicnow.com/view/C270738AC392CC007CF09A818AEFBFFA91ACA2F7",
+      null
+    ]
+  ],
+  "outlets": {
+    "tass.ru": [
+      "타스",
+      "state_media"
+    ],
+    "ria.ru": [
+      "리아 노보스티",
+      "state_media"
+    ],
+    "interfax.ru": [
+      "인테르팍스",
+      "russian_domestic"
+    ],
+    "rbc.ru": [
+      "RBC",
+      "russian_domestic"
+    ],
+    "kommersant.ru": [
+      "코메르산트",
+      "russian_domestic"
+    ],
+    "meduza.io": [
+      "메두자",
+      "russian_exile"
+    ],
+    "novayagazeta.eu": [
+      "노바야 가제타 유럽",
+      "russian_exile"
+    ],
+    "reuters.com": [
+      "Reuters",
+      "wire"
+    ],
+    "apnews.com": [
+      "AP",
+      "wire"
+    ]
+  },
+  "role_patterns": {
+    "president": "президент(?:а|ом)? (?:рф|россии|российской федерации)|russian president",
+    "prime-minister": "председател[ья] правительства (?:рф|россии|российской федерации)|премьер-министр россии|russian prime minister",
+    "defence-minister": "министр(?:а|ом)? обороны (?:рф|россии|российской федерации)|глава минобороны рф|russian defen[cs]e minister",
+    "foreign-minister": "министр(?:а)? иностранных дел (?:рф|россии)|глава мид рф|russian foreign minister",
+    "finance-minister": "министр(?:а)? финансов (?:рф|россии)|russian finance minister",
+    "chief-general-staff": "начальник(?:а)? генерального штаба (?:вс рф|вооруженных сил россии)|russia(?:n|'s) chief of the general staff",
+    "security-secretary": "секретар[ья] (?:совета безопасности|совбеза) (?:рф|россии)",
+    "fsb-director": "директор(?:а)? (?:фсб|федеральной службы безопасности)|глава фсб",
+    "svr-director": "директор(?:а)? (?:свр|службы внешней разведки)|глава свр",
+    "cbr-chair": "председател[ья] банка россии|глава банка россии|russian central bank governor",
+    "duma-chair": "председател[ья] (?:госдумы|государственной думы)|duma speaker",
+    "council-chair": "председател[ья] совета федерации"
+  },
+  "reports": [
+    [
+      "budget-2027",
+      "2026-11-30",
+      "러시아 2027년 연방예산법 · 2028~2029년 계획",
+      "О федеральном бюджете на 2027 год и на плановый период 2028 и 2029 годов",
+      "https://base.garant.ru/415371681/",
+      "러시아 연방 · 법령 전문",
+      [
+        "minfin",
+        "duma",
+        "federation_council"
+      ],
+      [
+        "finance",
+        "defence_budget"
+      ]
+    ],
+    [
+      "budget-sipri",
+      "2026-10-14",
+      "SIPRI · 러시아 2027~2029년 예산안의 군사비",
+      "Military spending in Russia’s draft federal budget for 2027 to 2029",
+      "https://www.sipri.org/commentary/topical-backgrounder/2026/military-spending-russias-draft-federal-budget-2027-2029",
+      "SIPRI · 연구기관 분석",
+      [
+        "mod",
+        "minfin"
+      ],
+      [
+        "defence_budget"
+      ]
+    ],
+    [
+      "doctrine-2021",
+      "2021-07-02",
+      "러시아 국가안보전략 · 대통령령 400호",
+      "О Стратегии национальной безопасности Российской Федерации",
+      "https://www.consultant.ru/document/cons_doc_LAW_389271/",
+      "러시아 대통령령 · 법령 전문",
+      [
+        "kremlin",
+        "scrf"
+      ],
+      [
+        "doctrine"
+      ]
+    ]
+  ],
+  "verified_official": [
+    [
+      "kremlin",
+      "Итоги года с Владимиром Путиным · официальное видео Кремля",
+      "https://rutube.ru/video/e89318305d6d951d2d1572fa3e07e334/",
+      "2026-12-10"
+    ]
+  ],
+  "verified_press": [
+    [
+      "rbc.ru",
+      "В Службе внешней разведки подвели итоги 2026 года · Сергей Нарышкин",
+      "https://www.rbc.ru/politics/09/12/2026/6b1979e54dd5af00c045c354",
+      "2026-12-09"
+    ],
+    [
+      "interfax.ru",
+      "Сергей Шойгу о российско-китайском сотрудничестве в сфере безопасности",
+      "https://www.interfax.ru/russia/1134211",
+      "2026-12-08"
+    ]
+  ]
+}

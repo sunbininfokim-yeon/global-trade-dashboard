@@ -12,6 +12,7 @@ const STREAMS = { policy: '공식 발표·발언', reports: '주요 보고서', 
 const PRESS_PERSPECTIVES = {
     left: '진보 성향', center_left: '중도진보 성향', center: '중도 성향', center_right: '중도보수 성향', right: '보수 성향',
     taiwan_pan_blue: '친국민당 성향 · 범람', taiwan_pan_green: '친민진당 성향 · 범록',
+    russian_domestic: '러시아 국내 매체', russian_exile: '러시아어 국외 매체',
     party_media: '중국 당 기관지', state_media: '중국 국영 매체', hong_kong_media: '홍콩 매체',
     public: '공영방송', business: '경제 전문지', wire: '통신사', unrated: '성향 근거 미등록',
 };
@@ -35,7 +36,20 @@ const FRANCE_GROUPS = {
 const CHINA_INSTITUTIONS = {
     ccp: '중국공산당', state_council: '국무원', npc: '전국인민대표대회', cmc: '중앙군사위원회·군부',
 };
+const RUSSIA_INSTITUTIONS = {
+    government: '대통령실·정부', kremlin: '크렘린 대통령실', parliament: '러시아 연방의회',
+    party_leadership: '러시아 정당 지도부', military_security: '군부·안보',
+};
 const COUNTRY_FEEDS = {
+    RUS: {
+        schema: 'rus_politics_news_v1', institutions: RUSSIA_INSTITUTIONS,
+        streams: { policy: STREAMS.policy, reports: STREAMS.reports, news: STREAMS.news },
+        groups: { agencies: '정부·공공기관', congress: '연방의회' },
+        sections: { executive: 'government', office_president: 'kremlin', office_pm: 'government',
+            legislature: 'parliament', factions: 'party_leadership', military: 'military_security' },
+        personScopes: { government: ['executive', 'cabinet', 'bank'], kremlin: ['executive'],
+            parliament: ['duma', 'council'], party_leadership: ['parties'], military_security: ['military', 'intelligence'] },
+    },
     JPN: {
         schema: 'jpn_politics_news_v1',
         institutions: { government: '총리관저·내각', parliament: '일본 국회', party_leadership: '주요 정당' },
@@ -265,7 +279,8 @@ export const usaPoliticsItemHtml = (row, { person_labels, topic_labels, report_c
     const evidence = [...personEvidence, ...topicEvidence].join('');
     const original = row.kind === 'official_video' ? '공식 영상 보기'
         : url.startsWith('https://news.google.com/') ? '기사 링크 · Google News 경유' : '원문';
-    const pressLabel = PRESS_PERSPECTIVES[row.press_perspective || 'unrated'];
+    const pressLabel = row.press_perspective === 'state_media' && row.publisher_domain?.endsWith('.ru')
+        ? '러시아 국영 매체' : PRESS_PERSPECTIVES[row.press_perspective || 'unrated'];
     const pressUrl = safeUrl(row.press_source_url);
     const pressBadge = streamOf(row) === 'news'
         ? (pressUrl ? `<a href="${pressUrl}" title="${escapeHtml(row.press_basis || '매체 분류 근거')}"
@@ -552,7 +567,20 @@ export const relatedUsaPoliticsHtml = (institution, country = 'USA') => `<sectio
         ${usaPoliticsNewsButton('언론 기사 보기', { stream: 'news', institution })}
         ${COUNTRY_FEEDS[country].streams.social ? usaPoliticsNewsButton('소셜 게시물 보기', { stream: 'social', institution }) : ''}
     </div>
-    ${country === 'JPN' && institution === 'government' ? `<div class="usa-politics-agency-links">
+    ${country === 'RUS' && institution === 'military_security' ? `<div class="usa-politics-agency-links">
+        ${usaPoliticsNewsButton('국방부·총참모부 · 공개 인사·조직', { institution: 'military_security', topic: 'military_offices' })}
+        ${usaPoliticsNewsButton('국방예산·방산 보고서', { stream: 'reports', institution: 'military_security', topic: 'defence_budget' })}
+        ${usaPoliticsNewsButton('안전보장회의', { institution: 'scrf' })}
+        ${usaPoliticsNewsButton('연방보안국(FSB)', { institution: 'fsb' })}
+        ${usaPoliticsNewsButton('대외정보국(SVR)', { institution: 'svr' })}
+    </div>` : country === 'RUS' && institution === 'parliament' ? `<div class="usa-politics-agency-links">
+        ${usaPoliticsNewsButton('국가두마 발표', { stream: 'policy', institution: 'duma' })}
+        ${usaPoliticsNewsButton('연방평의회 발표', { stream: 'policy', institution: 'federation_council' })}
+    </div>` : country === 'RUS' && institution === 'government' ? `<div class="usa-politics-agency-links">
+        ${usaPoliticsNewsButton('전자관보', { stream: 'policy', institution: 'gazette' })}
+        ${usaPoliticsNewsButton('러시아 중앙은행 공식 발표', { stream: 'policy', institution: 'cbr' })}
+        ${usaPoliticsNewsButton('러시아 중앙은행 관련 기사', { institution: 'cbr' })}
+    </div>` : country === 'JPN' && institution === 'government' ? `<div class="usa-politics-agency-links">
         ${usaPoliticsNewsButton('일본은행 정책·발언', { stream: 'policy', institution: 'boj' })}
         ${usaPoliticsNewsButton('일본은행 관련 기사', { institution: 'boj' })}
         ${usaPoliticsNewsButton('국가안전보장국 관련 기사', { institution: 'nss' })}
