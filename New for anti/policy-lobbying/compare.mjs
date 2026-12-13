@@ -22,12 +22,30 @@ function sourceLink(value) {
   return '';
 }
 
-function evidenceMarkup(row) {
+const branches = {legislative:'의회',executive:'행정부',judicial:'사법부',state_local:'주·지방정부',media:'언론'};
+
+function partyMarkup(row) {
+  const recipients = (row.recipients || []).map(person =>
+    [...new Set([person.name,person.role,person.department,person.organization,branches[person.branch]].filter(Boolean))].join(' · '));
+  const subject = [row.issue_code,row.issue].filter(Boolean).join(' · ');
+  return `<dl class="lobby-position-fields">
+    <dt>개별 로비스트</dt><dd>${escape((row.lobbyists || []).join(', ') || '미확인')}</dd>
+    <dt>${row.party_scope === 'lda_issue_block' ? '신고된 접촉 기관' : '접촉 대상'}</dt>
+    <dd>${recipients.length ? `<ul>${recipients.map(person=>`<li>${escape(person)}</li>`).join('')}</ul>` : '미확인'}</dd>
+    <dt>쟁점</dt><dd>${escape(subject || '미확인')}</dd>
+    <dt>관련 정책</dt><dd>${escape(row.raw_reference || '미확인')}</dd>
+  </dl>
+  ${row.party_scope === 'lda_issue_block' ? '<p class="lobby-note">같은 신고 이슈에 기재된 로비스트와 기관입니다. 개별 면담 상대는 확인되지 않습니다.</p>' : ''}`;
+}
+
+function evidenceMarkup(row, policyType, policyId) {
   const location = row.location?.page ? 'PDF ' + row.location.page + '쪽'
     : row.location?.json_path ? '신고 이슈 묶음' : '신고서';
   return `<article>
     <strong>${escape(row.client_name || '의뢰인 미확인')}</strong>
     <p class="lobby-card-meta">${escape((row.source || '').toUpperCase())} · ${escape(row.source_date || '신고일 미확인')}${row.registrant_name ? ' · 대리 ' + escape(row.registrant_name) : ''}</p>
+    ${partyMarkup(row)}
+    ${policyType === 'bill' || policyType === 'executive_order' ? `<button type="button" data-compare-policy="${escape(policyId)}" data-compare-view="${policyType === 'bill' ? 'bill' : 'eo'}">관련 ${types[policyType]} 보기</button>` : ''}
     ${row.statement ? `<blockquote class="lobby-text">${escape(row.statement)}</blockquote>` : ''}
     ${row.excerpt ? `<details><summary>원문 문맥 · ${escape(location)}</summary><blockquote class="lobby-text">${escape(row.excerpt)}</blockquote></details>`
       : `<p class="lobby-note">확인된 정책 표기 ${escape(row.raw_reference)} · 연결 지점의 본문 미확보</p>`}
@@ -83,7 +101,7 @@ export function mountComparison(root, navigate, initial = new URLSearchParams())
         const rows = data.items.filter(row => row.position === key);
         return rows.length ? [`<section class="lobby-position-group" data-position="${key}">
           <h3>${label} <small>${rows.length}건</small></h3>
-          ${rows.map(evidenceMarkup).join('')}</section>`] : [];
+          ${rows.map(row=>evidenceMarkup(row,type,id)).join('')}</section>`] : [];
       });
       results.innerHTML = panels.length
         ? '<div class="lobby-position-grid">' + panels.join('') + '</div>'
@@ -114,6 +132,7 @@ export function mountComparison(root, navigate, initial = new URLSearchParams())
     const button = event.target.closest('button');
     if (!button) return;
     if (button.hasAttribute('data-compare-back')) navigate('lobbying');
+    if (button.dataset.comparePolicy) navigate(button.dataset.compareView,button.dataset.comparePolicy);
     if (button.dataset.compareRecord) navigate('lobbying',button.dataset.compareRecord);
     if (button.dataset.comparePage) {
       offset = Math.max(0,offset + (button.dataset.comparePage === 'next' ? pageSize : -pageSize));
