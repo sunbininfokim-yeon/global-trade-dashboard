@@ -20,6 +20,7 @@ export const INDUSTRIES = [
   ['철강', {mode:'keyword', q:'철강'}],
   ['에너지', {theme:'energy'}],
   ['자동차', {theme:'automotive'}],
+  ['조선', {mode:'keyword', q:'shipbuilding OR shipbuilder OR shipbuilders OR shipyard OR shipyards OR "ship construction" OR "ship repair" OR "naval shipbuilding" OR "vessel construction"'}],
 ];
 
 export const cardsLeaf = filters => {
