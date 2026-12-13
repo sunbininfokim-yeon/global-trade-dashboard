@@ -1,6 +1,6 @@
 import { escapeHtml, personLinkHtml } from '../../ui.js';
 import { seatLegend } from './hemicycle.js';
-import { usaPoliticsFocusSlot } from './usa-politics-news.js?v=19';
+import { usaPoliticsFocusSlot } from './usa-politics-news.js?v=22';
 
 const PARTIES = {
     DEM: { label: '민주당', color: '#2563eb' },
