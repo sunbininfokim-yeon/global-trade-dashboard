@@ -8,7 +8,7 @@ import {
     usaPoliticsNewsPlaceholder, usaPoliticsPersonSlot, usaPoliticsInstitutionSlot,
 } from './special/usa-politics-news.js?v=ukr1';
 import { usaExecutive } from './special/usa-executive.js?v=17';
-import { ukraineOfficeCards, ukraineSections } from './special/ukr-politics-view.js?v=1';
+import { ukraineOfficeCards, ukraineSections } from './special/ukr-politics-view.js?v=2';
 import { japanOfficeView } from './special/jpn-politics-view.js?v=1';
 import { chinaOfficeView } from './special/chn-office-view.js?v=2';
 import { politicsOfficeView } from './special/politics-office-view.js?v=3';

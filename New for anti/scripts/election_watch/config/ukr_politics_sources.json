@@ -81,6 +81,11 @@
       "대권 동향",
       "https://www.ratinggroup.ua/en/news/socpol-nov2026",
       ""
+    ],
+    "land_forces": [
+      "육군 지휘부",
+      "https://landforces.mil.gov.ua/en/about/leadership/commander-in-chief/",
+      "ground forces commander|commander of (?:the )?(?:ukrainian )?(?:ground|land) forces|командувач\\w* сухопутних військ"
     ]
   },
   "people": {
@@ -106,7 +111,8 @@
       "Khmara",
       "Хмара",
       "Хмарою",
-      "Хмару"
+      "Хмару",
+      "Євгенія Леонідовича Хмару"
     ],
     "drapatyi": [
       "미하일로 드라파티",
@@ -116,7 +122,9 @@
       "Drapatyi",
       "Драпатий",
       "Драпатого",
-      "Драпатим"
+      "Драпатим",
+      "Михайла Васильовича Драпатого",
+      "Драпатий Михайло Васильович"
     ],
     "skibiuk": [
       "이호르 스키비우크",
@@ -125,7 +133,9 @@
       "Ігор Скибюк",
       "Skibiuk",
       "Скибюк",
-      "Скибюка"
+      "Скибюка",
+      "Ігоря Анатолійовича Скибюка",
+      "Скибюк Ігор Анатолійович"
     ],
     "ivashchenko": [
       "올레흐 이바셴코",
@@ -134,7 +144,8 @@
       "Ivashchenko",
       "Іващенко",
       "Іващенка",
-      "Іващенком"
+      "Іващенком",
+      "Олега Івановича Іващенка"
     ],
     "poklad": [
       "올렉산드르 포클라드",
@@ -145,7 +156,8 @@
       "Поклад",
       "Поклада",
       "Покладом",
-      "Poklad Oleksandr"
+      "Poklad Oleksandr",
+      "Олександра Валентиновича Поклада"
     ],
     "poroshenko": [
       "페트로 포로셴코",
@@ -207,7 +219,8 @@
       "Олександр Сирський",
       "Syrskyi",
       "Сирський",
-      "Сирського"
+      "Сирського",
+      "Олександра Станіславовича Сирського"
     ],
     "gerasymov": [
       "아르투르 헤라시모우",
@@ -216,6 +229,22 @@
       "Герасимов Артур Володимирович",
       "Артур Герасимов",
       "Артура Герасимова"
+    ],
+    "zaiets": [
+      "스뱌토슬라우 자예츠",
+      "Sviatoslav Zaiets",
+      "Sviatoslav Zaits",
+      "Svyatoslav Zaits",
+      "Святослав Заєць",
+      "Заєць Святослав Анатолійович",
+      "Святослава Анатолійовича Заїця",
+      "Святослава Заїця"
+    ],
+    "hnatov": [
+      "안드리 흐나토우",
+      "Andrii Hnatov",
+      "Андрій Гнатов",
+      "Андрія Гнатова"
     ]
   },
   "roster_as_of": "2026-12-13",
@@ -246,7 +275,7 @@
       "url": "https://mod.gov.ua/en/about-us/mod-leadership",
       "parser": "mod",
       "title": "(?:Acting )?Minister of Defence of Ukraine",
-      "since": "2026-07-20"
+      "since": "2026-08-19"
     },
     {
       "id": "commander",
@@ -260,7 +289,8 @@
       "url": "https://mod.gov.ua/en/about-us/mod-leadership",
       "since": "2026-07-22",
       "parser": "mod_profile",
-      "title": "Commander-in-Chief of the AFU"
+      "title": "Commander-in-Chief of the AFU",
+      "appointment_url": "https://president.gov.ua/documents/6302026-60465"
     },
     {
       "id": "general-staff-chief",
@@ -277,6 +307,20 @@
       "appointment_url": "https://president.gov.ua/documents/6312026-60469"
     },
     {
+      "id": "land-forces-chief",
+      "role": "육군 사령관",
+      "group": "military",
+      "institution": "land_forces",
+      "role_pattern": "ground forces commander|commander of (?:the )?(?:ukrainian )?(?:ground|land) forces|командувач\\w* сухопутних військ",
+      "holders": [
+        "zaiets"
+      ],
+      "since": "2026-09-02",
+      "parser": "branch",
+      "url": "https://landforces.mil.gov.ua/en/about/leadership/commander-in-chief/",
+      "appointment_url": "https://www.president.gov.ua/documents/8532026-61381"
+    },
+    {
       "id": "hur-chief",
       "role": "국방정보국장",
       "group": "intelligence",
@@ -287,7 +331,9 @@
       ],
       "url": "https://gur.gov.ua/en/content/chief.html",
       "parser": "heading",
-      "selector": "h1"
+      "selector": "h1",
+      "since": "2026-01-02",
+      "appointment_url": "https://www.president.gov.ua/documents/72026-57885"
     },
     {
       "id": "sbu-chief",
@@ -299,7 +345,8 @@
         "poklad"
       ],
       "url": "https://ssu.gov.ua/en/kerivnycztvo",
-      "parser": "sbu"
+      "parser": "sbu",
+      "acting": true
     },
     {
       "id": "es-floor",
@@ -379,6 +426,18 @@
       "president",
       "poroshenko",
       "2019-05-20"
+    ],
+    [
+      "general-staff-chief",
+      "hnatov",
+      "2026-07-22",
+      "2025-03-16"
+    ],
+    [
+      "defence-minister",
+      "khmara",
+      "2026-08-19",
+      "2026-07-20"
     ]
   ],
   "poll": {
@@ -596,5 +655,47 @@
       "«Євросолідарність» вимагає повернути проєкт Держбюджету на доопрацювання",
       "https://eurosolidarity.org/2026/12/10/cze-ne-byudzhet-krayiny-yaka-voyuye-yevrosolidarnist-vymagaye-povernuty-proyekt-derzhbyudzhetu-uryadu-na-doopraczyuvannya/"
     ]
-  ]
+  ],
+  "appointment_titles": {
+    "commander": {
+      "decree": "Головнокомандувачем Збройних Сил України",
+      "serving": "Головнокомандувача Збройних Сил України",
+      "register": "Головнокомандувач[ае]м? Збройних Сил України",
+      "mod": "Commander-in-Chief of (?:the )?(?:Armed Forces of Ukraine|AFU)",
+      "acting": "Головнокомандувача Збройних Сил України"
+    },
+    "general-staff-chief": {
+      "decree": "начальником Генерального штабу Збройних Сил України",
+      "serving": "начальника Генерального штабу Збройних Сил України",
+      "register": "начальник(?:ом|а) Генерального штабу Збройних Сил України",
+      "mod": "Chief of the General Staff of (?:the )?(?:Armed Forces of Ukraine|AFU)",
+      "acting": "начальника Генерального штабу Збройних Сил України"
+    },
+    "land-forces-chief": {
+      "decree": "командувачем Сухопутних військ Збройних Сил України",
+      "serving": "командувача Сухопутних військ Збройних Сил України",
+      "register": "командувач(?:ем|а) Сухопутних військ Збройних Сил України",
+      "mod": "Commander of (?:the )?(?:Ukrainian )?(?:Ground|Land) Forces(?: of (?:the )?Armed Forces of Ukraine)?",
+      "acting": "командувача Сухопутних військ Збройних Сил України"
+    },
+    "defence-minister": {
+      "decree": "Міністром оборони України",
+      "serving": "Міністра оборони України",
+      "register": "Міністр(?:ом|а) оборони України",
+      "mod": "Minister of Defence of Ukraine",
+      "acting": "Міністра оборони України"
+    },
+    "hur-chief": {
+      "decree": "начальником Головного управління розвідки Міністерства оборони України",
+      "serving": "начальника Головного управління розвідки Міністерства оборони України",
+      "register": "начальник(?:ом|а) Головного управління розвідки Міністерства оборони України",
+      "acting": "начальника Головного управління розвідки Міністерства оборони України"
+    },
+    "sbu-chief": {
+      "decree": "Головою Служби безпеки України",
+      "serving": "Голови Служби безпеки України",
+      "register": "Голов(?:ою|и) Служби безпеки України",
+      "acting": "Голови Служби безпеки України"
+    }
+  }
 }

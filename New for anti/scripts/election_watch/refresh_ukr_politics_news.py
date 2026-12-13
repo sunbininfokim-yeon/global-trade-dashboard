@@ -2,7 +2,7 @@
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -15,6 +15,7 @@ from bs4 import BeautifulSoup
 
 from politics_office_terms import has_current_title, is_in_term, person_terms, reconcile_terms
 from refresh_usa_politics_news import WINDOW_DAYS, body_text, clean_url, feed_entries, fetch, host, latest, utc, write_snapshot
+from ukr_politics_appointments import collect_appointments
 
 ROOT = Path(__file__).resolve().parent
 SCHEMA = "ukr_politics_news_v1"
@@ -22,7 +23,7 @@ OUTPUT = ROOT.parents[1] / f"public/data/{SCHEMA}.json"
 KYIV = ZoneInfo("Europe/Kyiv")
 ERRORS = (OSError, ValueError, ParseError)
 PARENTS = {
-    "mod": ("defence",), "afu": ("defence",), "general_staff": ("defence",),
+    "mod": ("defence",), "afu": ("defence",), "general_staff": ("defence",), "land_forces": ("defence",),
     "hur": ("intelligence",), "sbu": ("intelligence",), "committee": ("parliament",),
     "european_solidarity": ("opposition", "parliament"), "batkivshchyna": ("opposition", "parliament"),
     "holos": ("opposition", "parliament"),
@@ -120,6 +121,10 @@ def roster_names(office, reader):
             identity_line = heading.find_next(["h2", "h3", "strong"])
             if identity_line:
                 rows = [(identity_line.get_text(" ", strip=True), url)]
+    elif parser == "branch":
+        heading = page.find("h1", string=re.compile(r"^Commander of the Land Forces$"))
+        deputy = heading.find_next("h2") if heading else None
+        rows = [(deputy.get_text(" ", strip=True), url)] if deputy else []
     elif parser == "sbu":
         rows = []
         for tag in page.find_all(string=re.compile(r"^\s*(?:Acting )?Head of the SSU\s*$", re.I)):
@@ -151,7 +156,8 @@ def build_seat(config, office, slot, pid, name, url, evidence, verified):
             "names": list(dict.fromkeys([name, label, *aliases])), "role": office["role"], "group": office["group"],
             "institutions": [office["institution"]], "role_pattern": office["role_pattern"],
             "source_url": clean_url(url), "evidence_date": evidence,
-            "since": office.get("since") if pid in office["holders"] else None, "verified": verified}
+            "since": office.get("since") if pid in office["holders"] else None, "verified": verified,
+            "acting": office.get("acting", False)}
 
 
 def roster(config, office, old, day, reader):
@@ -167,7 +173,8 @@ def roster(config, office, old, day, reader):
     try:
         names = roster_names(office, reader)
     except ERRORS:
-        return {**old, "status": "stale", "offices": old.get("offices", baseline), "checked_at": day,
+        retained = [{"acting": office.get("acting", False), **row} for row in old.get("offices", baseline)]
+        return {**old, "status": "stale", "offices": retained, "checked_at": day,
                 "last_verified": old.get("last_verified", evidence)}
     prior = {row["person_id"]: row["office_id"] for row in old.get("offices", baseline)}
     holders = [(identity(config, name), name, url) for name, url in names]
@@ -187,11 +194,12 @@ def seed_terms(config):
             proof = office.get("reference_urls", {}).get(pid) or office.get("appointment_url") or office["url"]
             seat = build_seat(config, office, slot, pid, aliases[0], proof, config["roster_as_of"], False)
             result.append({**seat, "source": office["id"], "baseline": True, "until": None})
-    for office_id, pid, until in config["past_terms"]:
+    for office_id, pid, until, *metadata in config["past_terms"]:
         office = by_office[office_id]
         _, aliases = person_data(config, pid)
         seat = build_seat(config, office, office_id, pid, aliases[0], office["url"], config["roster_as_of"], False)
-        result.append({**seat, "source": office_id, "baseline": True, "until": until})
+        result.append({**seat, "source": office_id, "baseline": True, "until": until,
+                       "since": metadata[0] if metadata else None})
     return result
 
 
@@ -267,11 +275,11 @@ def item(record, source, config, index):
     institution = source.get("institution")
     is_policy = source["stream"] == "policy"
     track_politics = any(row["id"] in watch for row in people) or bool(scopes.intersection(
-        {"presidency", "parliament", "opposition", "european_solidarity", "batkivshchyna", "holos", "mod", "sbu", "hur", "afu", "general_staff", "committee"}))
+        {"presidency", "parliament", "opposition", "european_solidarity", "batkivshchyna", "holos", "mod", "sbu", "hur", "afu", "general_staff", "land_forces", "committee"}))
     if "domestic" in keys and not (track_politics or is_policy):
         keys.remove("domestic")
         topics = [tag for tag in topics if tag["topic"] != "domestic"]
-    security_scopes = {"mod", "afu", "general_staff", "hur", "sbu", "committee"}
+    security_scopes = {"mod", "afu", "general_staff", "land_forces", "hur", "sbu", "committee"}
     if not (keys & {"security", "defence_policy", "intelligence", "oversight", "domestic"}
             or ("finance" in keys and (track_politics or ({"parliament"} | security_scopes).intersection(scopes | {institution})))):
         return None
@@ -365,8 +373,83 @@ def report_items(config):
                "topics": [{"topic": key, "evidence": []} for key in keys]}
 
 
+APPOINTMENT_AUTHORITY = {"mod-confirmation": 0, "mod": 1, "army": 1, "decree": 2}
+
+
+def appointment_key(row):
+    return row["effective_on"], APPOINTMENT_AUTHORITY[row["source"]], row["number"], row["published_on"]
+
+
+def update_appointments(config, previous, rosters, terms, events, day):
+    """Apply dated transitions in order, preserving accepted evidence across retries."""
+    offices = {office["id"]: office for office in config["offices"]}
+    events = {(row["office"], row["url"], row["action"], row["effective_on"]): row
+              for row in [*previous.get("office_appointments", []), *events] }
+    changes = sorted((row for row in events.values() if row["office"] in offices), key=appointment_key)
+    formal_days = {(row["office"], row["effective_on"]) for row in changes if row["source"] == "decree"}
+    old_rosters = previous.get("office_rosters", {})
+    for key in config.get("appointment_titles", {}):
+        office = offices[key]
+        observed = rosters[key]
+        prior = old_rosters.get(key, {})
+        current = prior.get("offices", []) if "offices" in prior else [row for row in terms
+                   if row["source"] == key and is_in_term(row, day)]
+        occupant = current[0] if current else None
+        accepted = prior.get("appointment")
+        updated = False
+        last_verified = prior.get("last_verified") or (occupant or {}).get("evidence_date", "")
+        for event in changes:
+            if event["office"] != key or max(event["effective_on"], event["published_on"]) > day:
+                continue
+            if event["source"] != "decree" and (key, event["effective_on"]) in formal_days:
+                continue
+            if accepted and appointment_key(event) <= appointment_key(accepted):
+                continue
+            pid = identity(config, event["name"])
+            same_holder = occupant and occupant["person_id"] == pid
+            anchor = ((occupant or {}).get("since") or last_verified) if event["source"] == "decree" else last_verified
+            if not same_holder and not accepted and event["published_on"] < anchor:
+                continue
+            if event["source"] == "mod-confirmation" and accepted and accepted["source"] == "decree":
+                if same_holder or observed["status"] != "ok" or not any(row["person_id"] == pid for row in observed["offices"]):
+                    continue
+            if event["action"] == "dismiss" and not same_holder:
+                continue
+            if (same_holder and event["action"] == "acting" and not occupant.get("acting")
+                    and event["effective_on"] <= (occupant.get("since") or last_verified)):
+                continue
+            accepted = {**event, "role": office["role"], "institution": office["institution"]}
+            updated = True
+            active = []
+            if event["action"] != "dismiss":
+                name = occupant["name"] if same_holder else event["name"]
+                seat = build_seat(config, office, key, pid, name, event["url"], event["published_on"], True)
+                # Official introductions can confirm a start already dated by the appointment itself.
+                seat["since"] = (occupant.get("since") or event["effective_on"]) if same_holder else event["effective_on"]
+                seat["acting"] = event["action"] == "acting"
+                seat["evidence_kind"] = event["source"]
+                active.append(seat)
+            applied = {"status": "ok" if active else "ended", "offices": active, "complete": True,
+                       "effective_on": event["effective_on"]}
+            terms = reconcile_terms(terms, {key: applied}, day)
+            occupant = active[0] if active else None
+        if not accepted:
+            continue
+        observed_ids = {row["person_id"] for row in observed["offices"]}
+        conflict = prior.get("appointment_conflict", False)
+        if observed["status"] == "ok":
+            conflict = observed_ids != ({occupant["person_id"]} if occupant else set())
+        if updated or prior.get("appointment"):
+            rosters[key] = {"status": "ok" if occupant else "ended", "offices": [occupant] if occupant else [],
+                            "complete": True, "checked_at": day, "appointment": accepted,
+                            "last_verified": day if observed["status"] == "ok" and not conflict else max(last_verified, accepted["published_on"]),
+                            "appointment_conflict": conflict}
+    return terms, changes
+
+
 def refresh(config, previous, now, reader=fetch):
     day = local_day(now)
+    events, appointment_sources = collect_appointments(config, previous, date.fromisoformat(day), reader)
     old_rosters = previous.get("office_rosters", {})
     with ThreadPoolExecutor(max_workers=8) as pool:
         rosters = dict(zip((office["id"] for office in config["offices"]), pool.map(
@@ -375,9 +458,11 @@ def refresh(config, previous, now, reader=fetch):
     existing = previous.get("office_terms")
     if existing is not None:
         historical = {(row["office_id"], row["person_id"], row.get("until")) for row in existing}
-        seeds = [*existing, *(row for row in seeds if row.get("until")
-                              and (row["office_id"], row["person_id"], row["until"]) not in historical)]
-    terms = reconcile_terms(seeds, rosters, day)
+        existing_sources = {row["source"] for row in existing}
+        seeds = [*existing, *(row for row in seeds if row["source"] not in existing_sources
+                              or (row.get("until") and (row["office_id"], row["person_id"], row["until"]) not in historical))]
+    terms, changes = update_appointments(config, previous, rosters, seeds, events, day)
+    terms = reconcile_terms(terms, rosters, day)
     index = person_terms(terms)
     people = directory(config, terms, day)
     cutoff = now - timedelta(days=WINDOW_DAYS)
@@ -424,15 +509,15 @@ def refresh(config, previous, now, reader=fetch):
                          "last_success_at": now.isoformat() if status == "ok" else old_status.get(sid, {}).get("last_success_at"),
                          "item_count": len(collected), "institutions": [institution, *PARENTS.get(institution, ())] if institution else []})
     by_source = {source["id"]: source for source in config["sources"]}
-    for sid, date, title, url in config.get("verified_releases", []):
-        moment = utc(date) if len(date) != 10 else datetime.fromisoformat(date).replace(tzinfo=KYIV)
+    for sid, published, title, url in config.get("verified_releases", []):
+        moment = utc(published) if len(published) != 10 else datetime.fromisoformat(published).replace(tzinfo=KYIV)
         source = by_source[sid]
         if not (moment and cutoff <= moment <= now and clean_url(url) and host(url) == host(source["url"])):
             continue
         row = item((title, url, moment), source, config, index)
         if row:
-            if len(date) == 10:
-                row["document_date"] = date
+            if len(published) == 10:
+                row["document_date"] = published
             # The authoritative permalink wins over an indexed copy.
             duplicates = [key for key, other in results.items()
                           if other["title"].casefold() == title.casefold() and sid in other["source_ids"]]
@@ -442,17 +527,22 @@ def refresh(config, previous, now, reader=fetch):
             statuses.append({"id": sid + "-verified", "label": source["label"].split(" · ")[0] + " · 원문",
                              "status": "verified", "stream": source["stream"], "feed_url": url,
                              "item_count": 1, "last_success_at": None, "institutions": row["institutions"]})
-    if not any(row["status"] == "ok" and row["stream"] == "policy" for row in statuses):
+    policy_is_fresh = any(row["status"] == "ok" and row["stream"] == "policy" for row in statuses)
+    leadership_is_fresh = (any(source["status"] in {"ok", "partial"} for source in appointment_sources.values())
+                           or any(row["status"] == "ok" and not row.get("appointment") for row in rosters.values()))
+    if not policy_is_fresh and not (previous.get("updated_at") and leadership_is_fresh):
         raise RuntimeError("No fresh Ukrainian institutional source could be read")
     institutions = {key: {"label": label, "official_url": url} for key, (label, url, _) in config["institutions"].items()}
     social = [{"platform": "x", "handle": handle, "institution": scope, "parent_institutions": PARENTS.get(scope, ()),
                "source_url": url} for scope, handle, url in config["social"]]
     labels = {seat["person_id"]: seat["label"] for seat in terms}
     labels.update({pid: info["label"] for pid, info in people.items()})
-    return {"schema": SCHEMA, "country": "UKR", "updated_at": now.isoformat(), "window_days": WINDOW_DAYS,
+    return {"schema": SCHEMA, "country": "UKR", "updated_at": now.isoformat() if policy_is_fresh else previous["updated_at"],
+            "leadership_checked_at": now.isoformat(), "window_days": WINDOW_DAYS,
             "topic_labels": {key: label for key, (label, _) in TOPICS.items()}, "executive_institutions": institutions,
             "person_groups": config["groups"], "person_labels": labels, "people_directory": people,
-            "office_rosters": rosters, "office_terms": terms, "presidential_watch": config["poll"], "social_accounts": social,
+            "office_rosters": rosters, "office_terms": terms, "office_appointments": changes,
+            "appointment_sources": appointment_sources, "presidential_watch": config["poll"], "social_accounts": social,
             "sources": statuses, "items": latest(results.values()), "major_reports": latest(report_items(config))}
 
 

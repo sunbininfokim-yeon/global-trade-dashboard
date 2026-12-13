@@ -3,7 +3,7 @@ name: Refresh Ukraine politics news
 
 on:
   schedule:
-    - cron: '53 */6 * * *'
+    - cron: '53 */2 * * *'
   workflow_dispatch:
 
 permissions:
@@ -27,7 +27,7 @@ jobs:
         working-directory: New for anti/scripts/election_watch
         run: |
           python3 -m pip install beautifulsoup4==4.13.5
-          python3 -m unittest discover -s tests -p 'test_ukr_briefing.py'
+          python3 -m unittest discover -s tests -p 'test_ukr*.py'
           python3 refresh_ukr_politics_news.py
       - name: Publish Ukraine snapshot
         run: |
