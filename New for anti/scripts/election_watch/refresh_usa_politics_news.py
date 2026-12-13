@@ -27,7 +27,7 @@ from usa_politics_executive import (
     executive_matcher, federal_register_entries, load_catalog, register_sources, verified_releases,
 )
 from usa_politics_people import GROUP_LABELS, build_directory, build_matcher, load_roster_inputs, watch_sources
-from usa_politics_geography import policy_geography, publish_geography, topics_with_geography
+from usa_politics_geography import current_geography, policy_geography, publish_geography, topics_with_geography
 from usa_politics_live_offices import sync_usa_offices
 from usa_politics_topics import PEOPLE, TOPIC_LABELS, classify, institutions_for, people_for
 
@@ -37,6 +37,7 @@ REPORTS_CONFIG = ROOT / "config/usa_politics_major_reports.json"
 SCHEMA = "usa_politics_news_v1"
 OUTPUT = ROOT.parents[1] / f"public/data/{SCHEMA}.json"
 WINDOW_DAYS = 30
+FOREIGN_POLICY_WINDOW_DAYS = 60
 PER_SOURCE_LIMIT = 30
 MAX_BYTES = 8_000_000
 OFFICIAL_ACTIONS = {
@@ -211,7 +212,7 @@ def truth_original(entry, archive_url):
     return f"https://truthsocial.com/@realDonaldTrump/posts/{post_id}"
 
 
-def normalize(entry, source, publishers, now, match_people, match_executive, affiliations=None):
+def normalize(entry, source, publishers, now, match_people, match_executive, affiliations=None, *, window_days=WINDOW_DAYS):
     title = body_text(entry, "title")
     link = next((node for node in entry.findall("{*}link") if node.get("rel", "alternate") == "alternate"), None)
     if not title or link is None:
@@ -270,10 +271,10 @@ def normalize(entry, source, publishers, now, match_people, match_executive, aff
         if not match or not utc(match[1]):
             return None
         publication_date = match[1]
-        if utc(publication_date) < now - timedelta(days=WINDOW_DAYS):
+        if utc(publication_date) < now - timedelta(days=window_days):
             return None
         excerpt = ""
-    if published < now - timedelta(days=WINDOW_DAYS):
+    if published < now - timedelta(days=window_days):
         return None
 
     context = (excerpt or content)[:1600]
@@ -544,7 +545,8 @@ def with_executive_index(payload, config, catalog, directory, now, releases=()):
             "description": release.get("description") or "",
         }.items():
             ET.SubElement(entry, key).text = value
-        row = normalize(entry, source, config["media_publishers"], now, people, match)
+        window_days = FOREIGN_POLICY_WINDOW_DAYS if release.get("foreign_policy") else WINDOW_DAYS
+        row = normalize(entry, source, config["media_publishers"], now, people, match, window_days=window_days)
         if row is None:
             continue
         if release.get("foreign_policy"):
@@ -665,6 +667,31 @@ def refresh(config, previous, now, reader=fetch, *, directory=None, catalog=None
     return with_executive_index(payload, config, catalog, directory, now, releases) if catalog else payload
 
 
+def with_foreign_policy_archive(payload, previous, now, *, keep_previous_releases=False):
+    current_cutoff = now - timedelta(days=WINDOW_DAYS)
+    archive_cutoff = now - timedelta(days=FOREIGN_POLICY_WINDOW_DAYS)
+    current_items = []
+    current_ids = set()
+    archived = {}
+
+    def document_time(row):
+        return utc(row.get("document_date") or row["published_at"])
+
+    for row in payload["items"]:
+        if not row.get("foreign_policy") or document_time(row) >= current_cutoff:
+            current_items.append(row)
+            current_ids.add(row["id"])
+    retained = [row for row in [*previous.get("foreign_policy_archive", []), *previous.get("items", [])]
+                if keep_previous_releases or set(row["source_ids"]) - VERIFIED_FEEDS.keys()]
+    for row in [*retained, *payload["items"]]:
+        if (row["id"] not in current_ids and row.get("foreign_policy")
+                and row.get("stream") in {"policy", "news"}
+                and archive_cutoff <= document_time(row) <= now):
+            archived[row["id"]] = {**row, "foreign_policy": current_geography(row["foreign_policy"])}
+    return {**payload, "items": current_items, "foreign_policy_archive": latest(archived.values()),
+            "foreign_policy_window_days": FOREIGN_POLICY_WINDOW_DAYS}
+
+
 def with_major_reports(payload, now):
     catalog = json.loads(REPORTS_CONFIG.read_text(encoding="utf-8"))
     publishers = catalog["publishers"]
@@ -756,7 +783,8 @@ def main():
         payload = publish_geography(with_major_reports(payload, now))
     except (RuntimeError, ValueError) as error:
         parser.exit(1, f"{error}\n")
-    write_snapshot(args.output, press_snapshot(payload))
+    write_snapshot(args.output, with_foreign_policy_archive(
+        press_snapshot(payload), previous, now, keep_previous_releases=args.reindex_reports))
     if args.reindex_reports:
         print(f"Published {len(payload['major_reports'])} major reports → {args.output}")
         return
