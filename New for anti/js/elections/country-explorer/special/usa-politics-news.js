@@ -1,4 +1,5 @@
 import { escapeHtml, personLinkHtml } from '../../ui.js';
+import { foreignPlaceButton, relatedForeignPlacesHtml, renderUsaForeignPolicy } from './usa-foreign-policy.js?v=1';
 import { ukOfficeTitleKo } from './uk-office-titles.js?v=1';
 
 const PAGE_SIZE = 15;
@@ -256,24 +257,21 @@ const socialAccountsHtml = (data, institution, person) => {
 };
 
 const GEOGRAPHY_BASIS = { headline: '제목 국가 분류', source_summary: '발행처 요약 국가 분류', verified: '공식 원문 확인', report_catalog: '보고서 대상국' };
-const GEOGRAPHY_ROLES = { counterpart: '상대·대상국', route_or_market: '시장·경유', mentioned: '언급' };
-
-const foreignPolicyHtml = (policy, labels) => {
+const foreignPolicyHtml = (policy, labels, showRelated) => {
     if (!policy || !labels) return '';
-    const country = ({ code }) => labels.countries[code] || code;
-    const narrowRegions = policy.policy_regions.filter((region) => !policy.policy_regions.some((child) => labels.parents?.[child] === region));
-    const regions = narrowRegions.map((key) => labels.regions[key] || key);
-    const related = policy.related_regions.map(({ region }) => labels.regions[region] || region);
-    const parts = Object.entries(GEOGRAPHY_ROLES).map(([role, label]) => {
-        const names = policy.countries.filter((entry) => entry.role === role).map(country);
-        if (role === 'route_or_market') names.push(...related);
-        return names.length ? `${label} ${names.slice(0, 7).join(', ')}` : '';
-    });
-    if (regions.length) parts.unshift(`정책 권역 ${regions.join(', ')}`);
-    return parts.some(Boolean) ? `<div class="elections-event-meta" data-policy-geography>${parts.filter(Boolean).map(escapeHtml).join(' · ')}</div>` : '';
+    const regions = policy.policy_regions.filter((region) => !policy.policy_regions.some((child) => labels.parents?.[child] === region));
+    const regionButtons = regions.map((key) => foreignPlaceButton(labels.regions[key] || key, 'region', key)).join('');
+    const counterpartButtons = policy.countries.filter(({ role }) => role === 'counterpart').map(({ code }) =>
+        foreignPlaceButton(labels.countries[code] || code, 'country', code)).join('');
+    const hasRelated = policy.related_regions.length || policy.countries.some(({ role }) => role !== 'counterpart');
+    return `<div class="elections-event-meta" data-policy-geography>
+        ${regionButtons ? `<div class="usa-foreign-places"><span>정책 권역</span>${regionButtons}</div>` : ''}
+        ${counterpartButtons ? `<div class="usa-foreign-places"><span>상대·대상국</span>${counterpartButtons}</div>` : ''}
+        ${showRelated && hasRelated ? `<details class="usa-politics-news-evidence">
+            <summary>관련 국가·지역</summary>${relatedForeignPlacesHtml([{ foreign_policy: policy }], labels)}</details>` : ''}</div>`;
 };
 
-export const usaPoliticsItemHtml = (row, { person_labels, topic_labels, report_country_labels = {}, foreign_policy_labels }) => {
+export const usaPoliticsItemHtml = (row, { person_labels, topic_labels, report_country_labels = {}, foreign_policy_labels, country }, { showRelated = true } = {}) => {
     const url = safeUrl(row.url);
     const title = escapeHtml(row.title_ko || row.title);
     const labels = row.topics.map(({ topic }) => escapeHtml(topic_labels[topic] || topic));
@@ -305,7 +303,7 @@ export const usaPoliticsItemHtml = (row, { person_labels, topic_labels, report_c
         <div class="elections-event-title">${url
             ? `<a href="${url}" target="_blank" rel="noopener noreferrer" title="${original}">${title} ↗</a>` : title}</div>
         <div class="elections-event-meta">${[...labels.map((label, i) => i ? label : `<strong>${label}</strong>`), ...people, ...countries].join(' · ')}</div>
-        ${foreignPolicyHtml(row.foreign_policy, foreign_policy_labels)}
+        ${country === 'USA' ? foreignPolicyHtml(row.foreign_policy, foreign_policy_labels, showRelated) : ''}
         ${evidence ? `<details class="usa-politics-news-evidence"><summary>분류 근거</summary><ul>${evidence}</ul></details>` : ''}
     </article>`;
 };
@@ -340,7 +338,7 @@ const render = (root, data, initial) => {
         partial ? '일부 출처의 최신 자료 확인 필요' : '',
         pending ? '일부 출처의 자동 수집 미확인' : ''].filter(Boolean).join(' · ');
     let stream = Object.hasOwn(settings.streams, initial.stream) ? initial.stream : 'policy';
-    const geography = data.foreign_policy_labels;
+    const geography = data.country === 'USA' ? data.foreign_policy_labels : null;
     const geographyRows = geography ? [...data.items, ...(data.major_reports || [])] : [];
     const counterpartCodes = new Set(geographyRows.flatMap((row) => (row.foreign_policy?.countries || [])
         .filter(({ role }) => role === 'counterpart').map(({ code }) => code)));
@@ -456,7 +454,7 @@ const ensureStyle = () => {
     const css = document.createElement('link');
     css.id = 'usa-politics-news-css';
     css.rel = 'stylesheet';
-    css.href = new URL('./usa-politics-news.css?v=9', import.meta.url).href;
+    css.href = new URL('./usa-politics-news.css?v=10', import.meta.url).href;
     document.head.append(css);
 };
 
@@ -694,18 +692,23 @@ export const mountUsaPoliticsRelated = async (root, institution, country = 'USA'
     }
 };
 
-export const mountUsaPoliticsNews = async (root, initial = {}, country = 'USA') => {
+export const mountUsaPoliticsNews = async (root, initial = {}, country = 'USA', view) => {
     if (!root) return;
     ensureStyle();
     try {
         const data = await load(country);
-        if (root.isConnected) render(root, data, initial);
+        if (!root.isConnected) return;
+        if (country === 'USA' && view === 'foreign_policy') {
+            renderUsaForeignPolicy(root, data, initial, usaPoliticsItemHtml, streamOf);
+        } else {
+            render(root, data, initial);
+        }
     } catch {
         if (!root.isConnected) return;
         root.innerHTML = '<p role="status" class="elections-muted">뉴스 피드를 불러오지 못했습니다.</p><button type="button" class="elections-button">다시 시도</button>';
         root.querySelector('button').addEventListener('click', () => {
             root.innerHTML = '<p role="status" class="elections-muted">정치 뉴스 피드를 불러오는 중입니다.</p>';
-            mountUsaPoliticsNews(root, initial, country);
+            mountUsaPoliticsNews(root, initial, country, view);
         });
     }
 };

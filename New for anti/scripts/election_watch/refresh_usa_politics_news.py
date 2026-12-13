@@ -468,10 +468,16 @@ def departed_holders(directory, terms):
     return {row["person_id"] for row in terms if row.get("until") and row["person_id"] not in directory}
 
 
+VERIFIED_FEEDS = {
+    "verified-executive-releases": ("부처·백악관 공식 원문", "agencies"),
+    "verified-foreign-press": ("대외 정책 관련 언론 원문", "media"),
+}
+
+
 def with_executive_index(payload, config, catalog, directory, now, releases=()):
     match = executive_matcher(catalog)
     prior = {row["id"]: row for row in payload["sources"]}
-    sources = [dict(status) for status in payload["sources"] if status["id"] != "verified-executive-releases"]
+    sources = [dict(status) for status in payload["sources"] if status["id"] not in VERIFIED_FEEDS]
     lookup = {s["id"]: s for s in [*config["sources"], *register_sources(catalog)]}
     for source_id, source in lookup.items():
         if source_id not in prior:
@@ -499,7 +505,7 @@ def with_executive_index(payload, config, catalog, directory, now, releases=()):
                 if (row.get("person"), row.get("institution")) not in expired_accounts]
     items = {}
     for row in payload["items"]:
-        source_ids = [key for key in row["source_ids"] if key != "verified-executive-releases"]
+        source_ids = [key for key in row["source_ids"] if key not in VERIFIED_FEEDS]
         if not source_ids:
             continue
         published = utc(row["published_at"])
@@ -519,16 +525,16 @@ def with_executive_index(payload, config, catalog, directory, now, releases=()):
             scopes = match(row["title"], [*scopes, *office_scopes(people_at_date, affiliations, day)])
         items[row["id"]] = {**row, "source_ids": source_ids, "people": people_at_date, "institutions": scopes}
 
-    release_matches = set()
-    verified_scopes = set()
+    verified_rows = {key: {} for key in VERIFIED_FEEDS}
     people = build_matcher(directory)
     for release in releases:
         scopes = [key for key in release["institutions"] if key in catalog]
         if not scopes:
             continue
         url = release["url"]
+        source_id = "verified-foreign-press" if release.get("stream") == "news" else "verified-executive-releases"
         source = {
-            "id": "verified-executive-releases", "group": "agencies", "url": url,
+            "id": source_id, "group": VERIFIED_FEEDS[source_id][1], "url": url,
             "label": release.get("publisher") or "·".join(catalog[key]["label"] for key in scopes),
             "kind": release["kind"], "institutions": scopes,
         }
@@ -546,17 +552,22 @@ def with_executive_index(payload, config, catalog, directory, now, releases=()):
         if release.get("title_ko"):
             row["title_ko"] = release["title_ko"]
         if row["id"] in items:
-            merge_item(items[row["id"]], row)
+            prior_item = items[row["id"]]
+            merge_item(prior_item, row)
+            if release.get("foreign_policy"):
+                prior_item.update(url=row["url"], foreign_policy=row["foreign_policy"])
         else:
             items[row["id"]] = row
-        release_matches.add(row["id"])
-        verified_scopes.update(scopes)
+        verified_rows[source_id][row["id"]] = scopes
 
-    if release_matches:
+    for source_id, records in verified_rows.items():
+        if not records:
+            continue
+        label, group = VERIFIED_FEEDS[source_id]
         sources.append({
-            "id": "verified-executive-releases", "label": "부처·백악관 공식 원문",
-            "group": "agencies", "status": "verified", "feed_url": None, "last_success_at": None,
-            "item_count": len(release_matches), "institutions": sorted(verified_scopes),
+            "id": source_id, "label": label, "group": group, "status": "verified",
+            "feed_url": None, "last_success_at": None, "item_count": len(records),
+            "institutions": sorted({scope for scopes in records.values() for scope in scopes}),
         })
     return {
         **payload, "executive_institutions": catalog, "social_accounts": accounts,
