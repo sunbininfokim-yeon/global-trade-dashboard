@@ -22,6 +22,7 @@ export const INDUSTRIES = [
   ['전력', {mode:'keyword', q:'electricity OR "electric power" OR "power generation" OR "power grid" OR "electric grid" OR "power transmission" OR "transmission lines" OR "electric utilities"'}],
   ['신재생에너지', {mode:'keyword', q:'"renewable energy" OR renewables OR "solar energy" OR "solar power" OR "wind energy" OR "wind power" OR "offshore wind" OR geothermal OR hydropower OR biofuels OR "renewable hydrogen"'}],
   ['환경', {mode:'keyword', q:'"environmental regulation" OR "environmental protection" OR "clean air act" OR "clean water act" OR "air pollution" OR "water quality" OR "waste management" OR "hazardous waste" OR PFAS OR "environmental remediation"'}],
+  ['제약', {mode:'keyword', q:'pharmaceutical OR pharmaceuticals OR "prescription drugs" OR "drug pricing" OR "drug approval" OR "generic drug" OR "generic drugs" OR biosimilar OR biosimilars OR biologics'}],
   ['자동차', {theme:'automotive'}],
   ['조선', {mode:'keyword', q:'shipbuilding OR shipbuilder OR shipbuilders OR shipyard OR shipyards OR "ship construction" OR "ship repair" OR "naval shipbuilding" OR "vessel construction"'}],
 ];
