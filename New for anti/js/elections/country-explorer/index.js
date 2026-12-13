@@ -1,7 +1,7 @@
-import { renderCountryShell } from './country-shell.js?v=40';
+import { renderCountryShell } from './country-shell.js?v=41';
 import { loadIsraelElectionAnalysis } from '../data/israel-service.js?v=2';
 import { renderWorldElectionMap } from './world-map.js';
-import { renderCountryMap } from './country-map.js?v=12';
+import { renderCountryMap } from './country-map.js?v=13';
 import { renderUsaStateDashboard } from './usa-state-dashboard.js?v=17';
 import { renderUsaDistrictMap } from './usa-district-map.js?v=8';
 import { createModal } from '../modal.js?v=2';
@@ -17,6 +17,7 @@ import { applyCnPartyChart } from './special/chn-org.js?v=3';
 import { loadCnPartyChart, loadCnLeaders } from '../data/chn-service.js';
 import { focusCnRegion } from './special/chn-leaders.js';
 import { loadPersonnel } from '../data/personnel-service.js';
+import { loadRegionalExecutives } from './special/regional-executives.js';
 import { loadElectionRecords } from '../data/election-records-service.js';
 import { loadTaiwanPolitics } from '../data/taiwan-politics.js';
 
@@ -77,6 +78,7 @@ export const createCountryExplorer = ({ host, bundle, onCountryOpen, onBack, onR
             stopDisplayRefresh();
             const country = bundle.countries.get(iso3);
             if (!country) return;
+            shell = null;
             usaElectionMode = iso3 === 'USA' && electionMode;
             const seq = ++navSeq;
             const isStale = () => seq !== navSeq;
@@ -87,10 +89,13 @@ export const createCountryExplorer = ({ host, bundle, onCountryOpen, onBack, onR
             // EOP fetches first, which left the world map up (and a state click
             // landing on whatever country was under it) for the first second
             // after opening USA ("미국 들어가서 바로 주 누르면 클릭이 안돼").
-            const mapReady = renderCountryMap({ host, country, electionMode: usaElectionMode, isStale,
+            const regionalExecutives = country.regional_executives
+                ? Promise.resolve(country.regional_executives)
+                : loadRegionalExecutives(iso3);
+            const mapReady = renderCountryMap({ host, country, regionalExecutives, electionMode: usaElectionMode, isStale,
                 onStateOpen: (stateId) => this.showUsaState(stateId, { financeMode: usaElectionMode }),
                 onCampOpen: (campId) => shell?.openSection(`camp_${campId}`),
-                onAreaOpen: (feature, leaders) => shell?.openArea(feature, leaders),
+                onAreaOpen: (feature, leaders, region) => shell?.openArea(feature, leaders, region),
                 onRegionOpen: (region) => {
                     focusCnRegion(region);
                     shell?.openSection('party');
@@ -149,7 +154,9 @@ export const createCountryExplorer = ({ host, bundle, onCountryOpen, onBack, onR
                 country.personnel = personnel;
                 country.election_records = records;
             }
+            const regionalData = await regionalExecutives;
             if (isStale()) return;
+            if (regionalData) country.regional_executives = regionalData;
             if (iso3 === 'CHN') {
                 const [chart, leaders] = await Promise.all([loadCnPartyChart(), loadCnLeaders()]);
                 applyCnPartyChart(chart);

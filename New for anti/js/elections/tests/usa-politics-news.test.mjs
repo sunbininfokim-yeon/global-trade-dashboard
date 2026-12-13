@@ -59,7 +59,12 @@ test('the UK briefing opens Powell and Bank of England routes without mixing in 
     )));
     const uk = snapshot('gbr');
     const us = snapshot('usa');
-    assert.equal(politicsInstitution('GBR', 'office_pm'), 'government');
+    assert.equal(politicsInstitution('GBR', 'office_pm'), 'no10');
+    assert.equal(politicsInstitution('GBR', 'house'), 'commons');
+    assert.equal(politicsInstitution('GBR', 'senate'), 'lords');
+    const no10 = filterUsaPolitics(uk.items, { institution: 'no10', stream: 'policy' });
+    assert.ok(no10.length);
+    assert.ok(no10.every((row) => row.source_ids.includes('no10')));
     assert.equal(politicsInstitution('GBR', 'legislature'), 'parliament');
     assert.equal(politicsInstitution('GBR', 'factions'), 'party_leadership');
     assert.match(relatedUsaPoliticsHtml('government', 'GBR'), /data-news-institution="national_security"/);
@@ -183,6 +188,8 @@ test('the real executive roster exposes department and EOP institution actions a
 test('France links the president and prime minister cards and keeps gazette, releases and reporting filters distinct', () => {
     assert.equal(politicsInstitution('FRA', 'office_president'), 'elysee');
     assert.equal(politicsInstitution('FRA', 'office_pm'), 'matignon');
+    assert.equal(politicsInstitution('FRA', 'house'), 'assembly');
+    assert.equal(politicsInstitution('FRA', 'senate'), 'senate');
     assert.match(relatedUsaPoliticsHtml('parliament', 'FRA'), /data-news-institution="assembly"/);
     assert.match(relatedUsaPoliticsHtml('elysee', 'FRA'), /data-news-institution="jorf"/);
     const snapshot = {

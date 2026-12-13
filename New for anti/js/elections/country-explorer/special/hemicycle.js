@@ -48,9 +48,9 @@ export const hemicycle = (groups) => {
         </svg>`;
 };
 
-export const seatLegend = (groups) => `
+export const seatLegend = (groups, unit = '석') => `
     <div class="elections-seat-legend">
-        ${groups.map((group) => `<span class="elections-seat-legend-item"><i style="background:${group.color}"></i>${escapeHtml(`${group.label} ${group.count}석`)}</span>`).join('')}
+        ${groups.map((group) => `<span class="elections-seat-legend-item"><i style="background:${group.color}"></i>${escapeHtml(`${group.label} ${group.count}${unit}`)}</span>`).join('')}
     </div>`;
 
 // Minority left, majority right, everyone else between: the seating order the

@@ -49,7 +49,6 @@ export const politicsOfficeView = (country, data) => {
     const adviser = Object.values(data.people_directory || {}).find((person) =>
         person.roles.some(({ group, role }) => group === 'advisors' && role === '국가안보보좌관'));
     const adviserRole = adviser?.roles.find(({ role }) => role === '국가안보보좌관');
-    if (!government.length && !adviserRole) return country;
     const adviserCards = adviserRole ? [{
         name_en: adviser.name, name_ko: adviser.label, office_ko: adviserRole.role, official_url: adviserRole.source_url,
     }] : [];
@@ -59,8 +58,8 @@ export const politicsOfficeView = (country, data) => {
         id: row.id, name_en: row.name, portfolio_ko: roleLabels[row.id] || ukOfficeTitleKo(row.role),
         office_en: row.role, official_url: row.source_url,
     }));
-    const leaders = Object.values(data.people_directory || {}).flatMap((person) =>
-        person.roles.filter(({ group }) => group === 'commons' || group === 'lords')
+    const chamberLeaders = (chamber) => Object.values(data.people_directory || {}).flatMap((person) =>
+        person.roles.filter(({ group }) => group === chamber)
             .map(({ role, source_url }) => ({ name_en: person.name, office_ko: ukOfficeTitleKo(role), office_en: role, official_url: source_url })));
     const primeMinister = government.find((row) => row.id === 1267);
     const oldPersonnel = country.personnel;
@@ -80,7 +79,7 @@ export const politicsOfficeView = (country, data) => {
                     org: 'GOV.UK', as_of: adviserRoster.checked_at.slice(0, 10), url: adviserRoster.source_url,
                 }] : [])],
         },
-        legislature_live: leaders.length ? { ...country.legislature_live, chamber_leadership: leaders } : country.legislature_live,
+        politics_chamber_leaders: { house: chamberLeaders('commons'), senate: chamberLeaders('lords') },
         personnel: oldPersonnel && primeMinister ? {
             ...oldPersonnel,
             executive: {
