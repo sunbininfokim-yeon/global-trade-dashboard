@@ -11,6 +11,7 @@ CONFIG = ROOT / "config/usa_politics_people.json"
 GROUP_LABELS = {
     "executive": "백악관 지도부",
     "cabinet": "장관·내각급",
+    "deputies": "부장관·부대표",
     "advisors": "수석·특별 보좌진",
     "envoys": "미국 특사",
     "senate": "상원 원내지도부",
