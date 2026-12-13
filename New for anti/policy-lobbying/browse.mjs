@@ -12,6 +12,9 @@ export const COUNTRIES = {
 export const INDUSTRIES = [
   ['반도체', {theme:'semiconductors'}],
   ['광업·핵심광물', {theme:'critical_minerals'}],
+  ['희토류', {mode:'keyword', q:'"rare earth" OR "rare earths" OR neodymium OR dysprosium'}],
+  ['배터리', {mode:'keyword', q:'batteries OR "battery manufacturing" OR "battery storage" OR "battery recycling" OR "battery cells" OR "lithium ion"'}],
+  ['방산', {mode:'keyword', q:'"defense industrial base" OR "defense procurement" OR "defense production" OR "defense contractors" OR "defense contracting" OR "military equipment" OR "military procurement"'}],
   ['농산물', {mode:'keyword', q:'농산물'}],
   ['데이터센터', {theme:'data_centers'}],
   ['철강', {mode:'keyword', q:'철강'}],
