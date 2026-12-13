@@ -1,6 +1,9 @@
 {
   "country": "USA",
   "sources": [
+    {"id": "state-deputy-office", "label": "국무부 부장관 관련 보도", "group": "media", "kind": "news", "requires_institution": "state_department", "query": "\"Deputy Secretary of State\" when:14d"},
+    {"id": "defense-deputy-office", "label": "국방부 부장관 관련 보도", "group": "media", "kind": "news", "requires_institution": "defense", "query": "(\"Deputy Secretary of War\" OR \"Deputy Secretary of Defense\") when:14d"},
+    {"id": "commerce-deputy-office", "label": "상무부 부장관 관련 보도", "group": "media", "kind": "news", "requires_institution": "commerce", "query": "\"Deputy Secretary of Commerce\" when:14d"},
     {"id": "fed-monetary", "label": "미 연준 통화정책 발표", "group": "agencies", "kind": "agency_release", "institutions": ["federal_reserve"], "url": "https://www.federalreserve.gov/feeds/press_monetary.xml"},
     {"id": "fed-speeches", "label": "미 연준 연설·의회 증언", "group": "agencies", "kind": "remarks", "institutions": ["federal_reserve"], "url": "https://www.federalreserve.gov/feeds/speeches_and_testimony.xml"},
     {"id": "white-house-briefings", "institutions": ["white_house"], "label": "백악관 브리핑·성명", "group": "white_house", "kind": "briefing", "url": "https://www.whitehouse.gov/briefings-statements/feed/"},
