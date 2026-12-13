@@ -1004,6 +1004,42 @@
       "item_count": 0
     },
     {
+      "id": "state-deputy-office",
+      "label": "국무부 부장관 관련 보도",
+      "group": "media",
+      "feed_url": "https://news.google.com/rss/search?q=%22Deputy+Secretary+of+State%22+when%3A14d&hl=en-US&gl=US&ceid=US%3Aen",
+      "status": "not_checked",
+      "last_success_at": null,
+      "item_count": 0,
+      "institutions": [
+        "state_department"
+      ]
+    },
+    {
+      "id": "defense-deputy-office",
+      "label": "국방부 부장관 관련 보도",
+      "group": "media",
+      "feed_url": "https://news.google.com/rss/search?q=%28%22Deputy+Secretary+of+War%22+OR+%22Deputy+Secretary+of+Defense%22%29+when%3A14d&hl=en-US&gl=US&ceid=US%3Aen",
+      "status": "not_checked",
+      "last_success_at": null,
+      "item_count": 0,
+      "institutions": [
+        "defense"
+      ]
+    },
+    {
+      "id": "commerce-deputy-office",
+      "label": "상무부 부장관 관련 보도",
+      "group": "media",
+      "feed_url": "https://news.google.com/rss/search?q=%22Deputy+Secretary+of+Commerce%22+when%3A14d&hl=en-US&gl=US&ceid=US%3Aen",
+      "status": "not_checked",
+      "last_success_at": null,
+      "item_count": 0,
+      "institutions": [
+        "commerce"
+      ]
+    },
+    {
       "id": "verified-executive-releases",
       "label": "부처·백악관 공식 원문",
       "group": "agencies",
@@ -1014,14 +1050,26 @@
       "institutions": [
         "ceq",
         "commerce",
-        "dni",
         "energy",
         "eop",
         "epa",
         "justice",
         "labor",
         "omb",
+        "state_department",
         "ustr"
+      ]
+    },
+    {
+      "id": "verified-foreign-press",
+      "label": "대외 정책 관련 언론 원문",
+      "group": "media",
+      "status": "verified",
+      "feed_url": null,
+      "last_success_at": null,
+      "item_count": 1,
+      "institutions": [
+        "state_department"
       ]
     }
   ],
@@ -1154,7 +1202,22 @@
       "publisher_domain": "thehill.com",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "VNM",
+            "role": "counterpart",
+            "basis": "headline",
+            "term": "Vietnam"
+          }
+        ],
+        "policy_regions": [
+          "Asia",
+          "South-eastern Asia"
+        ],
+        "related_regions": []
+      }
     },
     {
       "id": "bdbb9ef8393247da0be9",
@@ -1667,7 +1730,19 @@
       "publisher_domain": "foxnews.com",
       "press_perspective": "right",
       "press_basis": "AllSides · 온라인 보도",
-      "press_source_url": "https://www.allsides.com/news-source/fox-news-media-bias"
+      "press_source_url": "https://www.allsides.com/news-source/fox-news-media-bias",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "IRN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Iran"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "eadd4599712d51bcd13b",
@@ -2453,7 +2528,30 @@
       "publisher_domain": "nytimes.com",
       "press_perspective": "center_left",
       "press_basis": "AllSides · 온라인 보도",
-      "press_source_url": "https://www.allsides.com/news-source/new-york-times"
+      "press_source_url": "https://www.allsides.com/news-source/new-york-times",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "IRN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Iran"
+          },
+          {
+            "code": "ISR",
+            "role": "counterpart",
+            "basis": "headline",
+            "term": "Israel"
+          }
+        ],
+        "policy_regions": [
+          "Asia",
+          "MENA",
+          "Middle East",
+          "Western Asia"
+        ],
+        "related_regions": []
+      }
     },
     {
       "id": "b700dd815c872c6948c8",
@@ -2888,7 +2986,22 @@
           ]
         }
       ],
-      "people": []
+      "people": [],
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "CHN",
+            "role": "counterpart",
+            "basis": "headline",
+            "term": "China"
+          }
+        ],
+        "policy_regions": [
+          "Asia",
+          "Northeast Asia"
+        ],
+        "related_regions": []
+      }
     },
     {
       "id": "0bb2777f242b7723e6a0",
@@ -2996,7 +3109,25 @@
       "publisher_domain": "foxnews.com",
       "press_perspective": "right",
       "press_basis": "AllSides · 온라인 보도",
-      "press_source_url": "https://www.allsides.com/news-source/fox-news-media-bias"
+      "press_source_url": "https://www.allsides.com/news-source/fox-news-media-bias",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "RUS",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Russia"
+          },
+          {
+            "code": "UKR",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Ukraine"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "c61c3e3b5f2e0b5f1011",
@@ -3023,7 +3154,19 @@
       "publisher_domain": "foxnews.com",
       "press_perspective": "right",
       "press_basis": "AllSides · 온라인 보도",
-      "press_source_url": "https://www.allsides.com/news-source/fox-news-media-bias"
+      "press_source_url": "https://www.allsides.com/news-source/fox-news-media-bias",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "IRN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Iran"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "95734b9029add10b8a87",
@@ -3192,7 +3335,19 @@
       "publisher_domain": "reuters.com",
       "press_perspective": "wire",
       "press_basis": "통신사",
-      "press_source_url": "https://www.reuters.com/about-us/"
+      "press_source_url": "https://www.reuters.com/about-us/",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "IRN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Iran"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "b792e430c9394bb81981",
@@ -4188,7 +4343,19 @@
       "publisher_domain": "aljazeera.com",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "UKR",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Ukraine"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "e57ba451db8c9b801f9f",
@@ -4897,6 +5064,7 @@
       "institutions": [
         "white_house",
         "eop",
+        "federal_reserve",
         "federal_reserve"
       ],
       "kind": "news",
@@ -5147,7 +5315,19 @@
           "id": "trump",
           "match": "author"
         }
-      ]
+      ],
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "RUS",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Russia"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "4722496ad1fb4d79005a",
@@ -6146,7 +6326,19 @@
       "publisher_domain": "reuters.com",
       "press_perspective": "wire",
       "press_basis": "통신사",
-      "press_source_url": "https://www.reuters.com/about-us/"
+      "press_source_url": "https://www.reuters.com/about-us/",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "IRN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Iran"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "c3203d1a329b856b94d0",
@@ -6341,7 +6533,19 @@
       "publisher_domain": "aljazeera.com",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "IRN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Iran"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "fd55f43e6bb5b25dfaf1",
@@ -8448,7 +8652,19 @@
       "publisher_domain": "theguardian.com",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "IRN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Iran"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "a4580a03f50bf864e6ee",
@@ -8739,7 +8955,19 @@
       "publisher_domain": "reuters.com",
       "press_perspective": "wire",
       "press_basis": "통신사",
-      "press_source_url": "https://www.reuters.com/about-us/"
+      "press_source_url": "https://www.reuters.com/about-us/",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "IRN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Iran"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "b4048cdf3b27e0e3faec",
@@ -10023,7 +10251,23 @@
       "publisher_domain": "thehill.com",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "RUS",
+            "role": "counterpart",
+            "basis": "headline",
+            "term": "Russia"
+          }
+        ],
+        "policy_regions": [
+          "Eastern Europe",
+          "Europe",
+          "Russia"
+        ],
+        "related_regions": []
+      }
     },
     {
       "id": "5aeb4d73fa85af82156b",
@@ -10797,6 +11041,7 @@
       "group": "media",
       "stream": "news",
       "institutions": [
+        "federal_reserve",
         "federal_reserve"
       ],
       "kind": "news",
@@ -10878,7 +11123,19 @@
       "publisher_domain": "abcnews.com",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "RUS",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Russia"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "6e185610b3b23303b3cc",
@@ -10948,7 +11205,31 @@
       "publisher_domain": "npr.org",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "UKR",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Ukraine"
+          },
+          {
+            "code": "IRN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Iran"
+          },
+          {
+            "code": "CHN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "China"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "2e4010647c2aa8ef5834",
@@ -11263,7 +11544,23 @@
       "publisher_domain": "abcnews.com",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "RUS",
+            "role": "counterpart",
+            "basis": "headline",
+            "term": "Russia"
+          }
+        ],
+        "policy_regions": [
+          "Eastern Europe",
+          "Europe",
+          "Russia"
+        ],
+        "related_regions": []
+      }
     },
     {
       "id": "8c0bf33e6f2ae2d32a05",
@@ -12182,7 +12479,19 @@
           "id": "trump",
           "match": "author"
         }
-      ]
+      ],
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "IRN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Iran"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "ee38cde843666caa53f9",
@@ -12229,6 +12538,7 @@
       "institutions": [
         "white_house",
         "eop",
+        "federal_reserve",
         "federal_reserve"
       ],
       "kind": "news",
@@ -12311,8 +12621,10 @@
       "kind": "news",
       "topics": [
         {
-          "topic": "unclassified",
-          "evidence": []
+          "topic": "security",
+          "evidence": [
+            "Cuba"
+          ]
         }
       ],
       "people": [
@@ -12324,7 +12636,23 @@
       "publisher_domain": "cbsnews.com",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "CUB",
+            "role": "counterpart",
+            "basis": "headline",
+            "term": "Cuba"
+          }
+        ],
+        "policy_regions": [
+          "Americas",
+          "Caribbean",
+          "Latin America"
+        ],
+        "related_regions": []
+      }
     },
     {
       "id": "49d1002b2b1790d55000",
@@ -12638,6 +12966,7 @@
       "group": "media",
       "stream": "news",
       "institutions": [
+        "federal_reserve",
         "federal_reserve"
       ],
       "kind": "news",
@@ -12860,7 +13189,23 @@
       "publisher_domain": "abcnews.com",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "RUS",
+            "role": "counterpart",
+            "basis": "headline",
+            "term": "Russia"
+          }
+        ],
+        "policy_regions": [
+          "Eastern Europe",
+          "Europe",
+          "Russia"
+        ],
+        "related_regions": []
+      }
     },
     {
       "id": "d34439efeaa542bcca3d",
@@ -12909,6 +13254,7 @@
       "group": "media",
       "stream": "news",
       "institutions": [
+        "federal_reserve",
         "federal_reserve"
       ],
       "kind": "news",
@@ -13557,7 +13903,19 @@
       "publisher_domain": "aljazeera.com",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "ISR",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Israel"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "9828e04815059ba3ece2",
@@ -15193,7 +15551,19 @@
       "publisher_domain": "reuters.com",
       "press_perspective": "wire",
       "press_basis": "통신사",
-      "press_source_url": "https://www.reuters.com/about-us/"
+      "press_source_url": "https://www.reuters.com/about-us/",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "UKR",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Ukraine"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "5d289fe81ab251e11865",
@@ -15577,7 +15947,19 @@
       "publisher_domain": "reuters.com",
       "press_perspective": "wire",
       "press_basis": "통신사",
-      "press_source_url": "https://www.reuters.com/about-us/"
+      "press_source_url": "https://www.reuters.com/about-us/",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "SAU",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Saudi"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "2afb76ff8d29ce3d34d3",
@@ -15753,7 +16135,24 @@
       "publisher_domain": "pbs.org",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "SAU",
+            "role": "counterpart",
+            "basis": "headline",
+            "term": "Saudi Arabia"
+          }
+        ],
+        "policy_regions": [
+          "Asia",
+          "MENA",
+          "Middle East",
+          "Western Asia"
+        ],
+        "related_regions": []
+      }
     },
     {
       "id": "1491977e699bb2b680b9",
@@ -16114,7 +16513,24 @@
       "publisher_domain": "thehill.com",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "SAU",
+            "role": "counterpart",
+            "basis": "headline",
+            "term": "Saudi"
+          }
+        ],
+        "policy_regions": [
+          "Asia",
+          "MENA",
+          "Middle East",
+          "Western Asia"
+        ],
+        "related_regions": []
+      }
     },
     {
       "id": "afbc14900293b2e474b9",
@@ -16184,7 +16600,19 @@
       "publisher_domain": "thehill.com",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "UKR",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Ukraine"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "92686984549c3f916795",
@@ -16259,7 +16687,19 @@
       "publisher_domain": "npr.org",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "UKR",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Ukraine"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "4b823a8a35b11c7b05b3",
@@ -16366,7 +16806,19 @@
       "publisher_domain": "thehill.com",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "IRN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Iran"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "758a309f3906e90815ff",
@@ -17330,7 +17782,19 @@
       "publisher_domain": "thehill.com",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "IRN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Iran"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "f9ed320e34d777325e90",
@@ -17720,7 +18184,19 @@
       "publisher_domain": "thehill.com",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "UKR",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Ukraine"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "c02518e6e223ba856ed7",
@@ -17794,7 +18270,19 @@
       "publisher_domain": "thehill.com",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "IRN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Iran"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "34806a2024d3c9eedefe",
@@ -17868,7 +18356,19 @@
       "publisher_domain": "reuters.com",
       "press_perspective": "wire",
       "press_basis": "통신사",
-      "press_source_url": "https://www.reuters.com/about-us/"
+      "press_source_url": "https://www.reuters.com/about-us/",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "UKR",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Ukraine"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "a3f79687382dfbccb254",
@@ -17964,7 +18464,19 @@
       "publisher_domain": "bbc.com",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "UKR",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Ukraine"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "5bb6f4ff7f84b131ef9f",
@@ -19091,6 +19603,7 @@
       "group": "media",
       "stream": "news",
       "institutions": [
+        "federal_reserve",
         "federal_reserve"
       ],
       "kind": "opinion",
@@ -19291,7 +19804,25 @@
           "evidence": []
         }
       ],
-      "people": []
+      "people": [],
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "DNK",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Denmark"
+          },
+          {
+            "code": "GRL",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Greenland"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "aad5736e8d6e6c4fbf42",
@@ -20437,6 +20968,7 @@
       "group": "media",
       "stream": "news",
       "institutions": [
+        "federal_reserve",
         "federal_reserve"
       ],
       "kind": "opinion",
@@ -22471,8 +23003,10 @@
       "kind": "news",
       "topics": [
         {
-          "topic": "unclassified",
-          "evidence": []
+          "topic": "security",
+          "evidence": [
+            "Cuban"
+          ]
         }
       ],
       "people": [
@@ -22484,7 +23018,23 @@
       "publisher_domain": "",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "CUB",
+            "role": "counterpart",
+            "basis": "headline",
+            "term": "Cuban"
+          }
+        ],
+        "policy_regions": [
+          "Americas",
+          "Caribbean",
+          "Latin America"
+        ],
+        "related_regions": []
+      }
     },
     {
       "id": "e5874464cf547046aefe",
@@ -22767,7 +23317,19 @@
           "id": "jd-vance",
           "match": "mention"
         }
-      ]
+      ],
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "IRN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Iran"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "3c84b05a45a5455e2116",
@@ -23151,8 +23713,10 @@
       "kind": "news",
       "topics": [
         {
-          "topic": "unclassified",
-          "evidence": []
+          "topic": "security",
+          "evidence": [
+            "Cuban"
+          ]
         }
       ],
       "people": [
@@ -23164,7 +23728,23 @@
       "publisher_domain": "",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "CUB",
+            "role": "counterpart",
+            "basis": "headline",
+            "term": "Cuban"
+          }
+        ],
+        "policy_regions": [
+          "Americas",
+          "Caribbean",
+          "Latin America"
+        ],
+        "related_regions": []
+      }
     },
     {
       "id": "3cf3aa72ae38bd33e5b3",
@@ -24090,7 +24670,19 @@
       "publisher_domain": "",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "UKR",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Ukraine"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "659dab12e4ca110dc5a8",
@@ -24217,7 +24809,19 @@
           ]
         }
       ],
-      "people": []
+      "people": [],
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "NOR",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Norway"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "46206e6933b6044c9283",
@@ -24549,7 +25153,25 @@
       "publisher_domain": "politico.eu",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "XEU",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "EU"
+          },
+          {
+            "code": "UKR",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Ukraine"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "35175083acff8cf7e823",
@@ -24780,7 +25402,19 @@
       "publisher_domain": "washingtonpost.com",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "RUS",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Russian"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "3a40ba23a3bf921d85a4",
@@ -25616,7 +26250,19 @@
         }
       ],
       "document_date": "2026-12-03",
-      "body_state": "verified"
+      "body_state": "verified",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "JPN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Japanese"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "cef6c6fc5646b13a875b",
@@ -25739,7 +26385,25 @@
       "publisher_domain": "",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "RUS",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Russia"
+          },
+          {
+            "code": "UKR",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Ukraine"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "510f6700eb0d004cef5a",
@@ -26388,7 +27052,19 @@
       "publisher_domain": "thehill.com",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "IRN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Iran"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "46880c63fea640a0313e",
@@ -26814,7 +27490,29 @@
       "publisher_domain": "abcnews.com",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "RUS",
+            "role": "counterpart",
+            "basis": "headline",
+            "term": "Russia"
+          },
+          {
+            "code": "UKR",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Ukraine"
+          }
+        ],
+        "policy_regions": [
+          "Eastern Europe",
+          "Europe",
+          "Russia"
+        ],
+        "related_regions": []
+      }
     },
     {
       "id": "ebebf1a9eb44b4edc1a2",
@@ -27203,7 +27901,19 @@
         }
       ],
       "people": [],
-      "document_date": "2026-12-03"
+      "document_date": "2026-12-03",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "IND",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "India"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "a7f248f91c8ae40ec45e",
@@ -27369,7 +28079,19 @@
         }
       ],
       "people": [],
-      "document_date": "2026-12-03"
+      "document_date": "2026-12-03",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "JPN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Japan"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "42786c87f3c6debf002b",
@@ -27424,7 +28146,19 @@
         }
       ],
       "people": [],
-      "document_date": "2026-12-03"
+      "document_date": "2026-12-03",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "TWN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Taiwan"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "2ea8432b8364f1509d3f",
@@ -27478,7 +28212,19 @@
         }
       ],
       "people": [],
-      "document_date": "2026-12-03"
+      "document_date": "2026-12-03",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "KHM",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Cambodia"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "04e3a4a6594468e0b0bb",
@@ -27507,7 +28253,19 @@
         }
       ],
       "people": [],
-      "document_date": "2026-12-03"
+      "document_date": "2026-12-03",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "CHN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "China"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "6ac629fa6e390341fc98",
@@ -28027,7 +28785,25 @@
         }
       ],
       "document_date": "2026-12-02",
-      "body_state": "verified"
+      "body_state": "verified",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "ARE",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "UAE"
+          },
+          {
+            "code": "PAK",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Pakistan"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "3394434ce9592bd91e61",
@@ -28068,7 +28844,19 @@
         }
       ],
       "document_date": "2026-12-02",
-      "body_state": "verified"
+      "body_state": "verified",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "IRN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Iranian"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "3927f7d959c704944ddb",
@@ -28687,7 +29475,19 @@
       "publisher_domain": "politico.com",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "UKR",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Ukraine"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "e8d3df36742caab8333e",
@@ -28923,7 +29723,19 @@
       "publisher_domain": "nypost.com",
       "press_perspective": "right",
       "press_basis": "AllSides · 온라인 보도",
-      "press_source_url": "https://www.allsides.com/news-source/new-york-post-news-media-bias"
+      "press_source_url": "https://www.allsides.com/news-source/new-york-post-news-media-bias",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "CHN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "China"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "35d20e5cc86af22a21f7",
@@ -29497,7 +30309,19 @@
       "publisher_domain": "politico.com",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "UKR",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Ukraine"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "81e7ab757011bc9230aa",
@@ -29932,7 +30756,24 @@
           "id": "pete-hegseth",
           "match": "mention"
         }
-      ]
+      ],
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "TUR",
+            "role": "counterpart",
+            "basis": "headline",
+            "term": "Turkish"
+          }
+        ],
+        "policy_regions": [
+          "Asia",
+          "MENA",
+          "Middle East",
+          "Western Asia"
+        ],
+        "related_regions": []
+      }
     },
     {
       "id": "e836dda82a2259a186b6",
@@ -30112,7 +30953,22 @@
         }
       ],
       "document_date": "2026-11-30",
-      "body_state": "verified"
+      "body_state": "verified",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "GBR",
+            "role": "counterpart",
+            "basis": "headline",
+            "term": "UK"
+          }
+        ],
+        "policy_regions": [
+          "Europe",
+          "Northern Europe"
+        ],
+        "related_regions": []
+      }
     },
     {
       "id": "6b529a392a4ced64683f",
@@ -30178,7 +31034,24 @@
           "id": "pete-hegseth",
           "match": "mention"
         }
-      ]
+      ],
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "TUR",
+            "role": "counterpart",
+            "basis": "headline",
+            "term": "Turkish"
+          }
+        ],
+        "policy_regions": [
+          "Asia",
+          "MENA",
+          "Middle East",
+          "Western Asia"
+        ],
+        "related_regions": []
+      }
     },
     {
       "id": "8213b80af6f9d7f0e484",
@@ -30724,7 +31597,19 @@
       "publisher_domain": "politico.eu",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "RUS",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Russia"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "fc4a60c9114a2b145f0f",
@@ -31514,7 +32399,19 @@
       "publisher_domain": "thehill.com",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "RUS",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Russia"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "663a31609e18229a9f3e",
@@ -31572,12 +32469,29 @@
       "kind": "readout",
       "topics": [
         {
-          "topic": "unclassified",
-          "evidence": []
+          "topic": "trade",
+          "evidence": [
+            "China"
+          ]
         }
       ],
       "people": [],
-      "document_date": "2026-11-25"
+      "document_date": "2026-11-25",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "CHN",
+            "role": "counterpart",
+            "basis": "headline",
+            "term": "China"
+          }
+        ],
+        "policy_regions": [
+          "Asia",
+          "Northeast Asia"
+        ],
+        "related_regions": []
+      }
     },
     {
       "id": "02656056513150768de4",
@@ -31604,7 +32518,23 @@
         }
       ],
       "people": [],
-      "document_date": "2026-11-25"
+      "document_date": "2026-11-25",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "BRA",
+            "role": "counterpart",
+            "basis": "headline",
+            "term": "Brazil"
+          }
+        ],
+        "policy_regions": [
+          "Americas",
+          "Latin America",
+          "South America"
+        ],
+        "related_regions": []
+      }
     },
     {
       "id": "62811a671b7debe6f899",
@@ -31686,7 +32616,19 @@
           ]
         }
       ],
-      "people": []
+      "people": [],
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "CHN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Chinese"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "e8dea5e8effb3063547a",
@@ -32037,6 +32979,87 @@
       "press_source_url": null
     },
     {
+      "id": "ff6f5751427c50fa2497",
+      "title": "U.S. Backs New Routes for Turkmen Gas Exports and Caspian Trade",
+      "url": "https://timesca.com/us-backs-new-energy-export-routes-for-turkmenistan/",
+      "published_at": "2026-11-24T00:00:00+00:00",
+      "source_ids": [
+        "verified-foreign-press"
+      ],
+      "publisher": "The Times of Central Asia",
+      "group": "media",
+      "stream": "news",
+      "institutions": [
+        "state_department",
+        "white_house"
+      ],
+      "kind": "news",
+      "topics": [
+        {
+          "topic": "unclassified",
+          "evidence": []
+        }
+      ],
+      "people": [
+        {
+          "id": "christopher-landau",
+          "match": "mention"
+        }
+      ],
+      "publisher_domain": "timesca.com",
+      "document_date": "2026-11-24",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "TKM",
+            "role": "counterpart",
+            "basis": "verified",
+            "term": "미 국무부 부장관과 투르크메니스탄 외교장관이 아슈하바트에서 회담"
+          },
+          {
+            "code": "CHN",
+            "role": "route_or_market",
+            "basis": "verified",
+            "term": "투르크메니스탄산 천연가스의 기존 주요 수출 시장"
+          },
+          {
+            "code": "AZE",
+            "role": "route_or_market",
+            "basis": "verified",
+            "term": "유럽으로 이어지는 가스관 구상의 연결·경유국"
+          },
+          {
+            "code": "GEO",
+            "role": "route_or_market",
+            "basis": "verified",
+            "term": "유럽으로 이어지는 가스관 구상의 연결·경유국"
+          },
+          {
+            "code": "TUR",
+            "role": "route_or_market",
+            "basis": "verified",
+            "term": "유럽으로 이어지는 가스관 구상의 연결·경유국"
+          }
+        ],
+        "policy_regions": [
+          "Asia",
+          "Central Asia"
+        ],
+        "related_regions": [
+          {
+            "region": "Europe",
+            "role": "route_or_market",
+            "basis": "verified",
+            "term": "가스관이 건설될 경우 가스가 도달할 잠재 시장"
+          }
+        ]
+      },
+      "title_ko": "미국·투르크메니스탄 에너지 협의와 카스피해 가스 수출 경로 구상",
+      "press_perspective": "unrated",
+      "press_basis": null,
+      "press_source_url": null
+    },
+    {
       "id": "a8983051016883df3717",
       "title": "Congressional Bills H.R. 1550, H.R. 4930, and H.R. 8552 Signed into Law",
       "url": "https://www.whitehouse.gov/briefings-statements/2026/11/congressional-bills-h-r-1550-h-r-4930-and-h-r-8552-signed-into-law/",
@@ -32159,7 +33182,19 @@
           "id": "rubio",
           "match": "mention"
         }
-      ]
+      ],
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "QAT",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Qatari"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "e16ce00f0a249d5b60da",
@@ -32227,7 +33262,19 @@
         }
       ],
       "document_date": "2026-11-23",
-      "body_state": "verified"
+      "body_state": "verified",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "IRN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Iranian"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "4818cdbe460b273076e3",
@@ -32271,7 +33318,19 @@
         }
       ],
       "document_date": "2026-11-23",
-      "body_state": "verified"
+      "body_state": "verified",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "IRN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Iran"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "ba6d03baad7193962a80",
@@ -32544,6 +33603,54 @@
       "press_source_url": null
     },
     {
+      "id": "2796a6596115fc35144f",
+      "title": "Meeting with the Deputy Secretary of State of the United States Held at the MFA of Turkmenistan",
+      "url": "https://turkmenistan.gov.tm/en/post/112435/meeting-deputy-secretary-state-united-states-held-mfa-turkmenistan",
+      "published_at": "2026-11-23T00:00:00+00:00",
+      "source_ids": [
+        "verified-executive-releases"
+      ],
+      "publisher": "투르크메니스탄 정부 · 외교부 발표",
+      "group": "agencies",
+      "stream": "policy",
+      "institutions": [
+        "state_department",
+        "white_house"
+      ],
+      "kind": "readout",
+      "topics": [
+        {
+          "topic": "security",
+          "evidence": [
+            "Turkmenistan"
+          ]
+        }
+      ],
+      "people": [
+        {
+          "id": "christopher-landau",
+          "match": "mention"
+        }
+      ],
+      "document_date": "2026-11-23",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "TKM",
+            "role": "counterpart",
+            "basis": "verified",
+            "term": "Christopher Landau and Rashid Meredov met at the Ministry of Foreign Affairs of Turkmenistan."
+          }
+        ],
+        "policy_regions": [
+          "Asia",
+          "Central Asia"
+        ],
+        "related_regions": []
+      },
+      "title_ko": "미국 국무부 부장관 랜도, 투르크메니스탄 외교장관과 에너지·운송 협력 논의"
+    },
+    {
       "id": "f36d8c68cb579bae062f",
       "title": "Jeffries faces growing pains with large majority and sprawling investigative agenda",
       "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxPdGZqeE9nbU1ES1hNUVk4YWlDX0JnYm04anFFYVZBdFNySnU3NVduUkNiamhJUUxZUlpMTzRnb05GOG82dnF3RHhxNFRnX0VhemRKRWp3YVRRNWc0QWVWU3dWbkE1V2pIam8zaGp1OFlBaFZEcUhkakRwQW9NYXZ6WmVmX0s2NV9BSHVDWtIBkgFBVV95cUxQS1EwY05zRl9HV0gzZDhHQW10Y2p2YlNfdjdkYmF4Z2VqUVlfcXl1RlVsODhTalNzWGNpOWlJeUo2eWI3VjJuNkU0eS1vRFpob01qeTl3Qndya0k0SVRES25VT1FzN2FnRXFPanJPVm9HcnY4bEhhYlJnOGpOeVFXcnI5cFFpZHpuVzl4Qnh4ZWRpUQ",
@@ -32608,7 +33715,19 @@
       "publisher_domain": "nbcnews.com",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "CHN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "China"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "b55464f785cc7f428700",
@@ -32677,7 +33796,19 @@
       "publisher_domain": "thehill.com",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "UKR",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Ukraine"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "adc89506a3fd8341d751",
@@ -33722,7 +34853,19 @@
         }
       ],
       "document_date": "2026-11-20",
-      "body_state": "verified"
+      "body_state": "verified",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "IRN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Iran"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "67f3539f30ea054d72b2",
@@ -34021,7 +35164,25 @@
       "publisher_domain": "axios.com",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "QAT",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Qatari"
+          },
+          {
+            "code": "IRN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Iran"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "81f8e539355d641a54f9",
@@ -34283,7 +35444,23 @@
           "id": "pete-hegseth",
           "match": "mention"
         }
-      ]
+      ],
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "ECU",
+            "role": "counterpart",
+            "basis": "headline",
+            "term": "Ecuadorian"
+          }
+        ],
+        "policy_regions": [
+          "Americas",
+          "Latin America",
+          "South America"
+        ],
+        "related_regions": []
+      }
     },
     {
       "id": "e5036c717b949018b127",
@@ -34425,7 +35602,25 @@
           "id": "trump",
           "match": "mention"
         }
-      ]
+      ],
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "RUS",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Russia"
+          },
+          {
+            "code": "CHN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "China"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "fd3eebbd9b4323c0cf52",
@@ -34499,7 +35694,22 @@
       "publisher_domain": "npr.org",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "UKR",
+            "role": "counterpart",
+            "basis": "headline",
+            "term": "Ukrainian"
+          }
+        ],
+        "policy_regions": [
+          "Eastern Europe",
+          "Europe"
+        ],
+        "related_regions": []
+      }
     },
     {
       "id": "ce557607820287a1c013",
@@ -34603,7 +35813,19 @@
       "publisher_domain": "washingtonpost.com",
       "press_perspective": "unrated",
       "press_basis": null,
-      "press_source_url": null
+      "press_source_url": null,
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "UKR",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Ukraine"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "1d0b215b0efab5f09fb1",
@@ -34870,7 +36092,19 @@
         }
       ],
       "document_date": "2026-11-18",
-      "body_state": "verified"
+      "body_state": "verified",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "IRN",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Iran"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "18a35add3581da1674b9",
@@ -35215,7 +36449,25 @@
       "publisher_domain": "reuters.com",
       "press_perspective": "wire",
       "press_basis": "통신사",
-      "press_source_url": "https://www.reuters.com/about-us/"
+      "press_source_url": "https://www.reuters.com/about-us/",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "DEU",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Berlin"
+          },
+          {
+            "code": "UKR",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Ukraine"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "14a33d07303ec8c851b9",
@@ -35473,7 +36725,19 @@
           "id": "trump",
           "match": "mention"
         }
-      ]
+      ],
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "THA",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Thailand"
+          }
+        ],
+        "policy_regions": [],
+        "related_regions": []
+      }
     },
     {
       "id": "1c8d3c7abbe73abafdb8",
@@ -36227,6 +37491,7 @@
       "institutions": [
         "white_house",
         "eop",
+        "federal_reserve",
         "federal_reserve"
       ],
       "kind": "news",
@@ -36580,8 +37845,10 @@
       "kind": "official_video",
       "topics": [
         {
-          "topic": "unclassified",
-          "evidence": []
+          "topic": "security",
+          "evidence": [
+            "Honduran"
+          ]
         }
       ],
       "people": [
@@ -36589,7 +37856,23 @@
           "id": "rubio",
           "match": "mention"
         }
-      ]
+      ],
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "HND",
+            "role": "counterpart",
+            "basis": "headline",
+            "term": "Honduran"
+          }
+        ],
+        "policy_regions": [
+          "Americas",
+          "Central America",
+          "Latin America"
+        ],
+        "related_regions": []
+      }
     },
     {
       "id": "47baa187e8f929a7c09d",
@@ -36633,7 +37916,29 @@
         }
       ],
       "document_date": "2026-11-13",
-      "body_state": "verified"
+      "body_state": "verified",
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "GTM",
+            "role": "counterpart",
+            "basis": "headline",
+            "term": "Guatemalan"
+          },
+          {
+            "code": "MEX",
+            "role": "mentioned",
+            "basis": "headline",
+            "term": "Mexican"
+          }
+        ],
+        "policy_regions": [
+          "Americas",
+          "Central America",
+          "Latin America"
+        ],
+        "related_regions": []
+      }
     },
     {
       "id": "f979142aba4547d9a9d9",
@@ -36735,37 +38040,12 @@
       "press_perspective": "unrated",
       "press_basis": null,
       "press_source_url": null
-    },
-    {
-      "id": "2e1609f4c59bd776ebba",
-      "title": "Personnel Vetting Trust Determinations",
-      "url": "https://www.odni.gov/wp-content/uploads/dlm_uploads/Report_on_Personnel_Vetting_Trust_Determinations.pdf",
-      "published_at": "2026-11-13T00:00:00+00:00",
-      "source_ids": [
-        "verified-executive-releases"
-      ],
-      "publisher": "국가정보국(ODNI)",
-      "group": "agencies",
-      "stream": "policy",
-      "institutions": [
-        "dni",
-        "white_house"
-      ],
-      "kind": "agency_report",
-      "topics": [
-        {
-          "topic": "unclassified",
-          "evidence": []
-        }
-      ],
-      "people": [],
-      "document_date": "2026-11-13"
     }
   ],
   "office_rosters": {
     "us_cabinet": {
       "status": "ok",
-      "checked_at": "2026-12-12",
+      "checked_at": "2026-12-13",
       "source_url": "https://www.whitehouse.gov/administration/cabinet/",
       "offices": [
         {
@@ -37087,7 +38367,7 @@
     },
     "us_executive": {
       "status": "ok",
-      "checked_at": "2026-12-12",
+      "checked_at": "2026-12-13",
       "source_url": "https://www.whitehouse.gov/administration/",
       "offices": [
         {
@@ -37120,7 +38400,7 @@
     },
     "us_house": {
       "status": "ok",
-      "checked_at": "2026-12-12",
+      "checked_at": "2026-12-13",
       "source_url": "https://clerk.house.gov/Members/ViewLeadership",
       "offices": [
         {
@@ -37252,7 +38532,7 @@
       ]
     },
     "us_senate": {
-      "status": "ok",
+      "status": "stale",
       "checked_at": "2026-12-12",
       "source_url": "https://www.senate.gov/senators/leadership.htm",
       "offices": [
@@ -37438,6 +38718,102 @@
         }
       ],
       "ends_before": "2027-01-03"
+    },
+    "us_deputy_state": {
+      "status": "ok",
+      "source_url": "https://history.state.gov/departmenthistory/people/principalofficers/deputy-secretary",
+      "checked_at": "2026-12-13",
+      "offices": [
+        {
+          "office_id": "deputy:state_department",
+          "person_id": "christopher-landau",
+          "name": "Christopher Landau",
+          "role": "국무부 부장관",
+          "group": "deputies",
+          "institutions": [
+            "state_department",
+            "white_house"
+          ],
+          "source_url": "https://history.state.gov/departmenthistory/people/landau-christopher",
+          "since": "2025-03-25"
+        }
+      ],
+      "complete": true
+    },
+    "us_deputy_treasury": {
+      "status": "ok",
+      "source_url": "https://home.treasury.gov/about/general-information/officials",
+      "checked_at": "2026-12-13",
+      "offices": [
+        {
+          "office_id": "deputy:treasury",
+          "person_id": "francis-brooke",
+          "name": "Francis Brooke",
+          "role": "재무부 부장관",
+          "group": "deputies",
+          "institutions": [
+            "treasury",
+            "white_house"
+          ],
+          "source_url": "https://home.treasury.gov/about/general-information/officials",
+          "status": "current"
+        }
+      ],
+      "complete": true
+    },
+    "us_deputy_defense": {
+      "status": "unavailable",
+      "source_url": "https://www.war.gov/About/Deputy-Secretary-of-War/",
+      "offices": []
+    },
+    "us_deputy_commerce": {
+      "status": "unavailable",
+      "source_url": "https://www.commerce.gov/about/leadership",
+      "offices": []
+    },
+    "us_deputy_ustr": {
+      "status": "ok",
+      "source_url": "https://ustr.gov/about/leadership/senior-leadership",
+      "checked_at": "2026-12-13",
+      "offices": [
+        {
+          "office_id": "deputy:ustr:western",
+          "person_id": "jeff-goettman",
+          "name": "Jeff Goettman",
+          "role": "미국무역대표부 부대표 · 유럽·미주 등",
+          "group": "deputies",
+          "institutions": [
+            "ustr",
+            "white_house"
+          ],
+          "source_url": "https://ustr.gov/about/leadership/ambassadors/ambassador-jeff-goettman"
+        },
+        {
+          "office_id": "deputy:ustr:other",
+          "person_id": "rick-switzer",
+          "name": "Rick Switzer",
+          "role": "미국무역대표부 부대표",
+          "group": "deputies",
+          "institutions": [
+            "ustr",
+            "white_house"
+          ],
+          "source_url": "https://ustr.gov/about/leadership/ambassadors/ambassador-rick-switzer"
+        },
+        {
+          "office_id": "deputy:ustr:wto",
+          "person_id": "joseph-barloon",
+          "name": "Joseph Barloon",
+          "role": "미국무역대표부 부대표 · WTO",
+          "group": "deputies",
+          "institutions": [
+            "ustr",
+            "white_house"
+          ],
+          "source_url": "https://ustr.gov/about/leadership/ambassadors/ambassador-joseph-barloon"
+        }
+      ],
+      "complete": true
     },
     "us_white_house_staff": {
       "status": "reference",
@@ -38207,6 +39583,222 @@
       "until": null
     },
     {
+      "office_id": "senate:president_pro_tempore",
+      "person_id": "chuck-grassley",
+      "name": "Chuck Grassley",
+      "role": "President Pro Tempore",
+      "group": "senate",
+      "institutions": [
+        "senate",
+        "congress"
+      ],
+      "source_url": "https://www.senate.gov/senators/leadership.htm",
+      "display_office": "president_pro_tempore",
+      "party_abbr": "GOP",
+      "state": "IA",
+      "source": "us_senate",
+      "since": null,
+      "until": null
+    },
+    {
+      "office_id": "senate:majority_leader",
+      "person_id": "john-thune",
+      "name": "John Thune",
+      "role": "Senate Majority Leader",
+      "group": "senate",
+      "institutions": [
+        "senate",
+        "congress"
+      ],
+      "source_url": "https://www.senate.gov/senators/leadership.htm",
+      "display_office": "majority_leader",
+      "party_abbr": "GOP",
+      "state": "SD",
+      "source": "us_senate",
+      "since": null,
+      "until": null
+    },
+    {
+      "office_id": "senate:majority_whip",
+      "person_id": "john-barrasso",
+      "name": "John Barrasso",
+      "role": "Majority Whip",
+      "group": "senate",
+      "institutions": [
+        "senate",
+        "congress"
+      ],
+      "source_url": "https://www.senate.gov/senators/leadership.htm",
+      "display_office": "majority_whip",
+      "party_abbr": "GOP",
+      "state": "WY",
+      "source": "us_senate",
+      "since": null,
+      "until": null
+    },
+    {
+      "office_id": "senate:conference_chair",
+      "person_id": "tom-cotton",
+      "name": "Tom Cotton",
+      "role": "Republican Conference Chair",
+      "group": "senate",
+      "institutions": [
+        "senate",
+        "congress"
+      ],
+      "source_url": "https://www.senate.gov/senators/leadership.htm",
+      "display_office": "conference_chair",
+      "party_abbr": "GOP",
+      "state": "AR",
+      "source": "us_senate",
+      "since": null,
+      "until": null
+    },
+    {
+      "office_id": "senate:republican_policy_chair",
+      "person_id": "shelley-moore-capito",
+      "name": "Shelley Moore Capito",
+      "role": "Republican Policy Committee Chair",
+      "group": "senate",
+      "institutions": [
+        "senate",
+        "congress"
+      ],
+      "source_url": "https://www.senate.gov/senators/leadership.htm",
+      "display_office": "republican_policy_chair",
+      "party_abbr": "GOP",
+      "state": "WV",
+      "source": "us_senate",
+      "since": null,
+      "until": null
+    },
+    {
+      "office_id": "senate:conference_vice_chair",
+      "person_id": "james-lankford",
+      "name": "James Lankford",
+      "role": "Vice Chair of the Republican Conference",
+      "group": "senate",
+      "institutions": [
+        "senate",
+        "congress"
+      ],
+      "source_url": "https://www.senate.gov/senators/leadership.htm",
+      "display_office": "conference_vice_chair",
+      "party_abbr": "GOP",
+      "state": "OK",
+      "source": "us_senate",
+      "since": null,
+      "until": null
+    },
+    {
+      "office_id": "senate:nrsc_chair",
+      "person_id": "tim-scott",
+      "name": "Tim Scott",
+      "role": "Republican Senatorial Committee Chair",
+      "group": "senate",
+      "institutions": [
+        "senate",
+        "congress"
+      ],
+      "source_url": "https://www.senate.gov/senators/leadership.htm",
+      "display_office": "nrsc_chair",
+      "party_abbr": "GOP",
+      "state": "SC",
+      "source": "us_senate",
+      "since": null,
+      "until": null
+    },
+    {
+      "office_id": "senate:minority_policy_chair",
+      "person_id": "amy-klobuchar",
+      "name": "Amy Klobuchar",
+      "role": "Chair of Steering & Policy Committee",
+      "group": "senate",
+      "institutions": [
+        "senate",
+        "congress"
+      ],
+      "source_url": "https://www.senate.gov/senators/leadership.htm",
+      "display_office": "minority_policy_chair",
+      "party_abbr": "DEM",
+      "state": "MN",
+      "source": "us_senate",
+      "since": null,
+      "until": null
+    },
+    {
+      "office_id": "senate:minority_communications_chair",
+      "person_id": "cory-booker",
+      "name": "Cory A. Booker",
+      "role": "Chair of Strategic Communications Committee",
+      "group": "senate",
+      "institutions": [
+        "senate",
+        "congress"
+      ],
+      "source_url": "https://www.senate.gov/senators/leadership.htm",
+      "display_office": "minority_communications_chair",
+      "party_abbr": "DEM",
+      "state": "NJ",
+      "source": "us_senate",
+      "since": null,
+      "until": null
+    },
+    {
+      "office_id": "senate:minority_conference_secretary",
+      "person_id": "tammy-baldwin",
+      "name": "Tammy Baldwin",
+      "role": "Democratic Conference Secretary",
+      "group": "senate",
+      "institutions": [
+        "senate",
+        "congress"
+      ],
+      "source_url": "https://www.senate.gov/senators/leadership.htm",
+      "display_office": "minority_conference_secretary",
+      "party_abbr": "DEM",
+      "state": "WI",
+      "source": "us_senate",
+      "since": null,
+      "until": null
+    },
+    {
+      "office_id": "senate:minority_leader",
+      "person_id": "chuck-schumer",
+      "name": "Charles E. Schumer",
+      "role": "Democratic Leader Chair of the Conference",
+      "group": "senate",
+      "institutions": [
+        "senate",
+        "congress"
+      ],
+      "source_url": "https://www.senate.gov/senators/leadership.htm",
+      "display_office": "minority_leader",
+      "party_abbr": "DEM",
+      "state": "NY",
+      "source": "us_senate",
+      "since": null,
+      "until": null
+    },
+    {
+      "office_id": "senate:minority_whip",
+      "person_id": "richard-durbin",
+      "name": "Richard J. Durbin",
+      "role": "Democratic Whip",
+      "group": "senate",
+      "institutions": [
+        "senate",
+        "congress"
+      ],
+      "source_url": "https://www.senate.gov/senators/leadership.htm",
+      "display_office": "minority_whip",
+      "party_abbr": "DEM",
+      "state": "IL",
+      "source": "us_senate",
+      "since": "2026-12-09",
+      "until": null
+    },
+    {
       "office_id": "cabinet:treasury",
       "person_id": "bessent",
       "name": "Scott Bessent",
@@ -38770,219 +40362,79 @@
       "until": null
     },
     {
-      "office_id": "senate:president_pro_tempore",
-      "person_id": "chuck-grassley",
-      "name": "Chuck Grassley",
-      "role": "President Pro Tempore",
-      "group": "senate",
+      "office_id": "deputy:state_department",
+      "person_id": "christopher-landau",
+      "name": "Christopher Landau",
+      "role": "국무부 부장관",
+      "group": "deputies",
       "institutions": [
-        "senate",
-        "congress"
+        "state_department",
+        "white_house"
       ],
-      "source_url": "https://www.senate.gov/senators/leadership.htm",
-      "display_office": "president_pro_tempore",
-      "party_abbr": "GOP",
-      "state": "IA",
-      "source": "us_senate",
+      "source_url": "https://history.state.gov/departmenthistory/people/landau-christopher",
+      "since": "2025-03-25",
+      "source": "us_deputy_state",
+      "until": null
+    },
+    {
+      "office_id": "deputy:treasury",
+      "person_id": "francis-brooke",
+      "name": "Francis Brooke",
+      "role": "재무부 부장관",
+      "group": "deputies",
+      "institutions": [
+        "treasury",
+        "white_house"
+      ],
+      "source_url": "https://home.treasury.gov/about/general-information/officials",
+      "status": "current",
+      "source": "us_deputy_treasury",
       "since": null,
       "until": null
     },
     {
-      "office_id": "senate:majority_leader",
-      "person_id": "john-thune",
-      "name": "John Thune",
-      "role": "Senate Majority Leader",
-      "group": "senate",
+      "office_id": "deputy:ustr:western",
+      "person_id": "jeff-goettman",
+      "name": "Jeff Goettman",
+      "role": "미국무역대표부 부대표 · 유럽·미주 등",
+      "group": "deputies",
       "institutions": [
-        "senate",
-        "congress"
+        "ustr",
+        "white_house"
       ],
-      "source_url": "https://www.senate.gov/senators/leadership.htm",
-      "display_office": "majority_leader",
-      "party_abbr": "GOP",
-      "state": "SD",
-      "source": "us_senate",
+      "source_url": "https://ustr.gov/about/leadership/ambassadors/ambassador-jeff-goettman",
+      "source": "us_deputy_ustr",
       "since": null,
       "until": null
     },
     {
-      "office_id": "senate:majority_whip",
-      "person_id": "john-barrasso",
-      "name": "John Barrasso",
-      "role": "Majority Whip",
-      "group": "senate",
+      "office_id": "deputy:ustr:other",
+      "person_id": "rick-switzer",
+      "name": "Rick Switzer",
+      "role": "미국무역대표부 부대표",
+      "group": "deputies",
       "institutions": [
-        "senate",
-        "congress"
+        "ustr",
+        "white_house"
       ],
-      "source_url": "https://www.senate.gov/senators/leadership.htm",
-      "display_office": "majority_whip",
-      "party_abbr": "GOP",
-      "state": "WY",
-      "source": "us_senate",
+      "source_url": "https://ustr.gov/about/leadership/ambassadors/ambassador-rick-switzer",
+      "source": "us_deputy_ustr",
       "since": null,
       "until": null
     },
     {
-      "office_id": "senate:conference_chair",
-      "person_id": "tom-cotton",
-      "name": "Tom Cotton",
-      "role": "Republican Conference Chair",
-      "group": "senate",
+      "office_id": "deputy:ustr:wto",
+      "person_id": "joseph-barloon",
+      "name": "Joseph Barloon",
+      "role": "미국무역대표부 부대표 · WTO",
+      "group": "deputies",
       "institutions": [
-        "senate",
-        "congress"
+        "ustr",
+        "white_house"
       ],
-      "source_url": "https://www.senate.gov/senators/leadership.htm",
-      "display_office": "conference_chair",
-      "party_abbr": "GOP",
-      "state": "AR",
-      "source": "us_senate",
+      "source_url": "https://ustr.gov/about/leadership/ambassadors/ambassador-joseph-barloon",
+      "source": "us_deputy_ustr",
       "since": null,
-      "until": null
-    },
-    {
-      "office_id": "senate:republican_policy_chair",
-      "person_id": "shelley-moore-capito",
-      "name": "Shelley Moore Capito",
-      "role": "Republican Policy Committee Chair",
-      "group": "senate",
-      "institutions": [
-        "senate",
-        "congress"
-      ],
-      "source_url": "https://www.senate.gov/senators/leadership.htm",
-      "display_office": "republican_policy_chair",
-      "party_abbr": "GOP",
-      "state": "WV",
-      "source": "us_senate",
-      "since": null,
-      "until": null
-    },
-    {
-      "office_id": "senate:conference_vice_chair",
-      "person_id": "james-lankford",
-      "name": "James Lankford",
-      "role": "Vice Chair of the Republican Conference",
-      "group": "senate",
-      "institutions": [
-        "senate",
-        "congress"
-      ],
-      "source_url": "https://www.senate.gov/senators/leadership.htm",
-      "display_office": "conference_vice_chair",
-      "party_abbr": "GOP",
-      "state": "OK",
-      "source": "us_senate",
-      "since": null,
-      "until": null
-    },
-    {
-      "office_id": "senate:nrsc_chair",
-      "person_id": "tim-scott",
-      "name": "Tim Scott",
-      "role": "Republican Senatorial Committee Chair",
-      "group": "senate",
-      "institutions": [
-        "senate",
-        "congress"
-      ],
-      "source_url": "https://www.senate.gov/senators/leadership.htm",
-      "display_office": "nrsc_chair",
-      "party_abbr": "GOP",
-      "state": "SC",
-      "source": "us_senate",
-      "since": null,
-      "until": null
-    },
-    {
-      "office_id": "senate:minority_policy_chair",
-      "person_id": "amy-klobuchar",
-      "name": "Amy Klobuchar",
-      "role": "Chair of Steering & Policy Committee",
-      "group": "senate",
-      "institutions": [
-        "senate",
-        "congress"
-      ],
-      "source_url": "https://www.senate.gov/senators/leadership.htm",
-      "display_office": "minority_policy_chair",
-      "party_abbr": "DEM",
-      "state": "MN",
-      "source": "us_senate",
-      "since": null,
-      "until": null
-    },
-    {
-      "office_id": "senate:minority_communications_chair",
-      "person_id": "cory-booker",
-      "name": "Cory A. Booker",
-      "role": "Chair of Strategic Communications Committee",
-      "group": "senate",
-      "institutions": [
-        "senate",
-        "congress"
-      ],
-      "source_url": "https://www.senate.gov/senators/leadership.htm",
-      "display_office": "minority_communications_chair",
-      "party_abbr": "DEM",
-      "state": "NJ",
-      "source": "us_senate",
-      "since": null,
-      "until": null
-    },
-    {
-      "office_id": "senate:minority_conference_secretary",
-      "person_id": "tammy-baldwin",
-      "name": "Tammy Baldwin",
-      "role": "Democratic Conference Secretary",
-      "group": "senate",
-      "institutions": [
-        "senate",
-        "congress"
-      ],
-      "source_url": "https://www.senate.gov/senators/leadership.htm",
-      "display_office": "minority_conference_secretary",
-      "party_abbr": "DEM",
-      "state": "WI",
-      "source": "us_senate",
-      "since": null,
-      "until": null
-    },
-    {
-      "office_id": "senate:minority_leader",
-      "person_id": "chuck-schumer",
-      "name": "Charles E. Schumer",
-      "role": "Democratic Leader Chair of the Conference",
-      "group": "senate",
-      "institutions": [
-        "senate",
-        "congress"
-      ],
-      "source_url": "https://www.senate.gov/senators/leadership.htm",
-      "display_office": "minority_leader",
-      "party_abbr": "DEM",
-      "state": "NY",
-      "source": "us_senate",
-      "since": null,
-      "until": null
-    },
-    {
-      "office_id": "senate:minority_whip",
-      "person_id": "richard-durbin",
-      "name": "Richard J. Durbin",
-      "role": "Democratic Whip",
-      "group": "senate",
-      "institutions": [
-        "senate",
-        "congress"
-      ],
-      "source_url": "https://www.senate.gov/senators/leadership.htm",
-      "display_office": "minority_whip",
-      "party_abbr": "DEM",
-      "state": "IL",
-      "source": "us_senate",
-      "since": "2026-12-09",
       "until": null
     },
     {
@@ -39741,6 +41193,11 @@
     "pete-aguilar": "Pete Aguilar",
     "ted-lieu": "Ted Lieu",
     "richard-durbin": "Richard J. Durbin",
+    "christopher-landau": "크리스토퍼 랜도",
+    "francis-brooke": "프랜시스 브룩",
+    "jeff-goettman": "제프 게트먼",
+    "rick-switzer": "릭 스위처",
+    "joseph-barloon": "조지프 벌룬",
     "susan-wiles": "Susan S. Wiles",
     "nick-luna": "Nick Luna",
     "kevin-hassett": "Kevin A. Hassett",
@@ -39813,6 +41270,7 @@
   "person_groups": {
     "executive": "백악관 지도부",
     "cabinet": "장관·내각급",
+    "deputies": "부장관·부대표",
     "advisors": "수석·특별 보좌진",
     "envoys": "미국 특사",
     "senate": "상원 원내지도부",
@@ -40844,6 +42302,89 @@
           "group": "senate",
           "role": "Democratic Whip",
           "source_url": "https://www.senate.gov/senators/leadership.htm",
+          "as_of": null
+        }
+      ]
+    },
+    "christopher-landau": {
+      "name": "Christopher Landau",
+      "label": "크리스토퍼 랜도",
+      "names": [
+        "Christopher Landau"
+      ],
+      "mentions": [
+        "Deputy Secretary Landau"
+      ],
+      "roles": [
+        {
+          "group": "deputies",
+          "role": "국무부 부장관",
+          "source_url": "https://history.state.gov/departmenthistory/people/landau-christopher",
+          "as_of": "2025-03-25"
+        }
+      ]
+    },
+    "francis-brooke": {
+      "name": "Francis Brooke",
+      "label": "프랜시스 브룩",
+      "names": [
+        "Francis Brooke"
+      ],
+      "mentions": [],
+      "roles": [
+        {
+          "group": "deputies",
+          "role": "재무부 부장관",
+          "source_url": "https://home.treasury.gov/about/general-information/officials",
+          "as_of": null
+        }
+      ]
+    },
+    "jeff-goettman": {
+      "name": "Jeff Goettman",
+      "label": "제프 게트먼",
+      "names": [
+        "Jeff Goettman",
+        "Jeffrey Goettman"
+      ],
+      "mentions": [],
+      "roles": [
+        {
+          "group": "deputies",
+          "role": "미국무역대표부 부대표 · 유럽·미주 등",
+          "source_url": "https://ustr.gov/about/leadership/ambassadors/ambassador-jeff-goettman",
+          "as_of": null
+        }
+      ]
+    },
+    "rick-switzer": {
+      "name": "Rick Switzer",
+      "label": "릭 스위처",
+      "names": [
+        "Rick Switzer"
+      ],
+      "mentions": [],
+      "roles": [
+        {
+          "group": "deputies",
+          "role": "미국무역대표부 부대표",
+          "source_url": "https://ustr.gov/about/leadership/ambassadors/ambassador-rick-switzer",
+          "as_of": null
+        }
+      ]
+    },
+    "joseph-barloon": {
+      "name": "Joseph Barloon",
+      "label": "조지프 벌룬",
+      "names": [
+        "Joseph Barloon"
+      ],
+      "mentions": [],
+      "roles": [
+        {
+          "group": "deputies",
+          "role": "미국무역대표부 부대표 · WTO",
+          "source_url": "https://ustr.gov/about/leadership/ambassadors/ambassador-joseph-barloon",
           "as_of": null
         }
       ]
@@ -42026,6 +43567,7 @@
       "terms": [
         "U.S. Department of State",
         "Secretary of State",
+        "Deputy Secretary of State",
         "State Department"
       ]
     },
@@ -42041,7 +43583,8 @@
         "U.S. Treasury",
         "Treasury Department",
         "Treasury Secretary",
-        "Secretary of the Treasury"
+        "Secretary of the Treasury",
+        "Deputy Secretary of the Treasury"
       ]
     },
     "defense": {
@@ -42060,6 +43603,8 @@
         "Secretary of Defense",
         "War Secretary",
         "Secretary of War",
+        "Deputy Secretary of War",
+        "Deputy Secretary of Defense",
         "Pentagon"
       ]
     },
@@ -42117,7 +43662,8 @@
       "terms": [
         "Department of Commerce",
         "Commerce Department",
-        "Commerce Secretary"
+        "Commerce Secretary",
+        "Deputy Secretary of Commerce"
       ]
     },
     "labor": {
@@ -42614,7 +44160,22 @@
           "topic": "trade",
           "evidence": []
         }
-      ]
+      ],
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "CHN",
+            "role": "counterpart",
+            "basis": "report_catalog",
+            "term": "중국"
+          }
+        ],
+        "policy_regions": [
+          "Asia",
+          "Northeast Asia"
+        ],
+        "related_regions": []
+      }
     },
     {
       "id": "cbo-budget-review-fy2026",
@@ -42670,7 +44231,46 @@
           "topic": "security",
           "evidence": []
         }
-      ]
+      ],
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "CHN",
+            "role": "counterpart",
+            "basis": "report_catalog",
+            "term": "중국"
+          },
+          {
+            "code": "RUS",
+            "role": "counterpart",
+            "basis": "report_catalog",
+            "term": "러시아"
+          },
+          {
+            "code": "IRN",
+            "role": "counterpart",
+            "basis": "report_catalog",
+            "term": "이란"
+          },
+          {
+            "code": "PRK",
+            "role": "counterpart",
+            "basis": "report_catalog",
+            "term": "북한"
+          }
+        ],
+        "policy_regions": [
+          "Asia",
+          "Eastern Europe",
+          "Europe",
+          "MENA",
+          "Middle East",
+          "Northeast Asia",
+          "Russia",
+          "Southern Asia"
+        ],
+        "related_regions": []
+      }
     },
     {
       "id": "prc-government-work-report-2026",
@@ -42698,7 +44298,22 @@
           "topic": "trade",
           "evidence": []
         }
-      ]
+      ],
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "CHN",
+            "role": "counterpart",
+            "basis": "report_catalog",
+            "term": "중국"
+          }
+        ],
+        "policy_regions": [
+          "Asia",
+          "Northeast Asia"
+        ],
+        "related_regions": []
+      }
     },
     {
       "id": "prc-five-year-plan-2026-2030",
@@ -42726,7 +44341,22 @@
           "topic": "trade",
           "evidence": []
         }
-      ]
+      ],
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "CHN",
+            "role": "counterpart",
+            "basis": "report_catalog",
+            "term": "중국"
+          }
+        ],
+        "policy_regions": [
+          "Asia",
+          "Northeast Asia"
+        ],
+        "related_regions": []
+      }
     },
     {
       "id": "cbo-long-term-outlook-2026",
@@ -42809,7 +44439,46 @@
           "topic": "security",
           "evidence": []
         }
-      ]
+      ],
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "CHN",
+            "role": "counterpart",
+            "basis": "report_catalog",
+            "term": "중국"
+          },
+          {
+            "code": "RUS",
+            "role": "counterpart",
+            "basis": "report_catalog",
+            "term": "러시아"
+          },
+          {
+            "code": "IRN",
+            "role": "counterpart",
+            "basis": "report_catalog",
+            "term": "이란"
+          },
+          {
+            "code": "PRK",
+            "role": "counterpart",
+            "basis": "report_catalog",
+            "term": "북한"
+          }
+        ],
+        "policy_regions": [
+          "Asia",
+          "Eastern Europe",
+          "Europe",
+          "MENA",
+          "Middle East",
+          "Northeast Asia",
+          "Russia",
+          "Southern Asia"
+        ],
+        "related_regions": []
+      }
     },
     {
       "id": "dod-china-military-power-2025",
@@ -42834,7 +44503,22 @@
           "topic": "security",
           "evidence": []
         }
-      ]
+      ],
+      "foreign_policy": {
+        "countries": [
+          {
+            "code": "CHN",
+            "role": "counterpart",
+            "basis": "report_catalog",
+            "term": "중국"
+          }
+        ],
+        "policy_regions": [
+          "Asia",
+          "Northeast Asia"
+        ],
+        "related_regions": []
+      }
     }
   ],
   "report_publishers": {
@@ -42888,5 +44572,337 @@
     "RUS": "러시아",
     "IRN": "이란",
     "PRK": "북한"
+  },
+  "foreign_policy_labels": {
+    "countries": {
+      "ABW": "Aruba",
+      "AFG": "Afghanistan",
+      "AGO": "앙골라",
+      "AIA": "Anguilla",
+      "ALA": "Åland Islands",
+      "ALB": "Albania",
+      "AND": "Andorra",
+      "ARE": "아랍에미리트",
+      "ARG": "아르헨티나",
+      "ARM": "Armenia",
+      "ASM": "American Samoa",
+      "ATF": "French Southern Territories",
+      "ATG": "Antigua and Barbuda",
+      "AUS": "호주",
+      "AUT": "Austria",
+      "AZE": "아제르바이잔",
+      "BDI": "Burundi",
+      "BEL": "Belgium",
+      "BEN": "Benin",
+      "BES": "Bonaire, Sint Eustatius and Saba",
+      "BFA": "부르키나파소",
+      "BGD": "방글라데시",
+      "BGR": "불가리아",
+      "BHR": "Bahrain",
+      "BHS": "Bahamas",
+      "BIH": "Bosnia and Herzegovina",
+      "BLM": "Saint Barthélemy",
+      "BLR": "Belarus",
+      "BLZ": "Belize",
+      "BMU": "Bermuda",
+      "BOL": "볼리비아",
+      "BRA": "브라질",
+      "BRB": "Barbados",
+      "BRN": "Brunei Darussalam",
+      "BTN": "Bhutan",
+      "BVT": "Bouvet Island",
+      "BWA": "보츠와나",
+      "CAF": "Central African Republic",
+      "CAN": "캐나다",
+      "CCK": "Cocos (Keeling) Islands",
+      "CHE": "스위스",
+      "CHL": "칠레",
+      "CHN": "중국",
+      "CIV": "코트디부아르",
+      "CMR": "카메룬",
+      "COD": "콩고민주공화국",
+      "COG": "콩고공화국",
+      "COK": "Cook Islands",
+      "COL": "콜롬비아",
+      "COM": "Comoros",
+      "CPV": "Cabo Verde",
+      "CRI": "Costa Rica",
+      "CUB": "쿠바",
+      "CUW": "Curaçao",
+      "CXR": "Christmas Island",
+      "CYM": "Cayman Islands",
+      "CYP": "Cyprus",
+      "CZE": "Czechia",
+      "DEU": "독일",
+      "DJI": "Djibouti",
+      "DMA": "Dominica",
+      "DNK": "Denmark",
+      "DOM": "Dominican Republic",
+      "DZA": "알제리",
+      "ECU": "에콰도르",
+      "EGY": "이집트",
+      "ERI": "Eritrea",
+      "ESH": "Western Sahara",
+      "ESP": "스페인",
+      "EST": "Estonia",
+      "ETH": "에티오피아",
+      "FIN": "핀란드",
+      "FJI": "Fiji",
+      "FLK": "Falkland Islands (Malvinas)",
+      "FRA": "프랑스",
+      "FRO": "Faroe Islands",
+      "FSM": "Micronesia (Federated States of)",
+      "GAB": "가봉",
+      "GBR": "영국",
+      "GEO": "조지아",
+      "GGY": "Guernsey",
+      "GHA": "가나",
+      "GIB": "Gibraltar",
+      "GIN": "기니",
+      "GLP": "Guadeloupe",
+      "GMB": "Gambia",
+      "GNB": "기니비사우",
+      "GNQ": "적도기니",
+      "GRC": "Greece",
+      "GRD": "Grenada",
+      "GRL": "Greenland",
+      "GTM": "과테말라",
+      "GUF": "French Guiana",
+      "GUM": "Guam",
+      "GUY": "가이아나",
+      "HKG": "China, Hong Kong Special Administrative Region",
+      "HMD": "Heard Island and McDonald Islands",
+      "HND": "온두라스",
+      "HRV": "Croatia",
+      "HTI": "Haiti",
+      "HUN": "헝가리",
+      "IDN": "인도네시아",
+      "IMN": "Isle of Man",
+      "IND": "인도",
+      "IOT": "British Indian Ocean Territory",
+      "IRL": "Ireland",
+      "IRN": "이란",
+      "IRQ": "이라크",
+      "ISL": "Iceland",
+      "ISR": "Israel",
+      "ITA": "이탈리아",
+      "JAM": "자메이카",
+      "JEY": "Jersey",
+      "JOR": "Jordan",
+      "JPN": "일본",
+      "KAZ": "카자흐스탄",
+      "KEN": "케냐",
+      "KGZ": "키르기스스탄",
+      "KHM": "캄보디아",
+      "KIR": "Kiribati",
+      "KNA": "Saint Kitts and Nevis",
+      "KOR": "한국",
+      "KWT": "쿠웨이트",
+      "LAO": "라오스",
+      "LBN": "Lebanon",
+      "LBR": "라이베리아",
+      "LBY": "리비아",
+      "LCA": "Saint Lucia",
+      "LIE": "Liechtenstein",
+      "LKA": "스리랑카",
+      "LSO": "Lesotho",
+      "LTU": "Lithuania",
+      "LUX": "Luxembourg",
+      "LVA": "Latvia",
+      "MAC": "China, Macao Special Administrative Region",
+      "MAF": "Saint Martin (French Part)",
+      "MAR": "모로코",
+      "MCO": "Monaco",
+      "MDA": "Republic of Moldova",
+      "MDG": "마다가스카르",
+      "MDV": "Maldives",
+      "MEX": "멕시코",
+      "MHL": "Marshall Islands",
+      "MKD": "North Macedonia",
+      "MLI": "말리",
+      "MLT": "Malta",
+      "MMR": "미얀마",
+      "MNE": "Montenegro",
+      "MNG": "몽골",
+      "MNP": "Northern Mariana Islands",
+      "MOZ": "모잠비크",
+      "MRT": "모리타니",
+      "MSR": "Montserrat",
+      "MTQ": "Martinique",
+      "MUS": "Mauritius",
+      "MWI": "말라위",
+      "MYS": "말레이시아",
+      "MYT": "Mayotte",
+      "NAM": "나미비아",
+      "NCL": "New Caledonia",
+      "NER": "니제르",
+      "NFK": "Norfolk Island",
+      "NGA": "나이지리아",
+      "NIC": "Nicaragua",
+      "NIU": "Niue",
+      "NLD": "네덜란드",
+      "NOR": "노르웨이",
+      "NPL": "Nepal",
+      "NRU": "Naoero",
+      "NZL": "뉴질랜드",
+      "OMN": "오만",
+      "PAK": "파키스탄",
+      "PAN": "Panama",
+      "PCN": "Pitcairn",
+      "PER": "페루",
+      "PHL": "필리핀",
+      "PLW": "Palau",
+      "PNG": "파푸아뉴기니",
+      "POL": "폴란드",
+      "PRI": "Puerto Rico",
+      "PRK": "북한",
+      "PRT": "Portugal",
+      "PRY": "파라과이",
+      "PSE": "State of Palestine",
+      "PYF": "French Polynesia",
+      "QAT": "카타르",
+      "REU": "Réunion",
+      "ROU": "루마니아",
+      "RUS": "러시아",
+      "RWA": "르완다",
+      "SAU": "사우디아라비아",
+      "SDN": "수단",
+      "SEN": "세네갈",
+      "SGP": "Singapore",
+      "SGS": "South Georgia and the South Sandwich Islands",
+      "SHN": "Saint Helena",
+      "SJM": "Svalbard and Jan Mayen Islands",
+      "SLB": "Solomon Islands",
+      "SLE": "시에라리온",
+      "SLV": "El Salvador",
+      "SMR": "San Marino",
+      "SOM": "Somalia",
+      "SPM": "Saint Pierre and Miquelon",
+      "SRB": "세르비아",
+      "SSD": "South Sudan",
+      "STP": "Sao Tome and Principe",
+      "SUR": "수리남",
+      "SVK": "Slovakia",
+      "SVN": "Slovenia",
+      "SWE": "스웨덴",
+      "SWZ": "Eswatini",
+      "SXM": "Sint Maarten (Dutch part)",
+      "SYC": "Seychelles",
+      "SYR": "Syrian Arab Republic",
+      "TCA": "Turks and Caicos Islands",
+      "TCD": "Chad",
+      "TGO": "Togo",
+      "THA": "태국",
+      "TJK": "타지키스탄",
+      "TKL": "Tokelau",
+      "TKM": "투르크메니스탄",
+      "TLS": "Timor-Leste",
+      "TON": "Tonga",
+      "TTO": "Trinidad and Tobago",
+      "TUN": "튀니지",
+      "TUR": "튀르키예",
+      "TUV": "Tuvalu",
+      "TWN": "대만",
+      "TZA": "탄자니아",
+      "UGA": "우간다",
+      "UKR": "우크라이나",
+      "UMI": "United States Minor Outlying Islands",
+      "URY": "우루과이",
+      "UZB": "우즈베키스탄",
+      "VAT": "Holy See",
+      "VCT": "Saint Vincent and the Grenadines",
+      "VEN": "베네수엘라",
+      "VGB": "British Virgin Islands",
+      "VIR": "United States Virgin Islands",
+      "VNM": "베트남",
+      "VUT": "Vanuatu",
+      "WLF": "Wallis and Futuna Islands",
+      "WSM": "Samoa",
+      "XEU": "유럽연합",
+      "XKX": "코소보",
+      "YEM": "Yemen",
+      "ZAF": "남아프리카공화국",
+      "ZMB": "잠비아",
+      "ZWE": "짐바브웨"
+    },
+    "regions": {
+      "Sub-Saharan Africa": "사하라 이남 아프리카",
+      "Northern Africa": "북아프리카",
+      "Eastern Africa": "동아프리카",
+      "Middle Africa": "중앙아프리카",
+      "Southern Africa": "남부 아프리카",
+      "Western Africa": "서아프리카",
+      "Central Asia": "중앙아시아",
+      "Northeast Asia": "동북아시아",
+      "South-eastern Asia": "동남아시아",
+      "Southern Asia": "남아시아",
+      "Western Asia": "서아시아",
+      "Eastern Europe": "동유럽",
+      "Northern Europe": "북유럽",
+      "Southern Europe": "남유럽",
+      "Western Europe": "서유럽",
+      "Caribbean": "카리브해",
+      "Central America": "중앙아메리카",
+      "South America": "남아메리카",
+      "Northern America": "북미",
+      "Oceania": "오세아니아",
+      "Europe": "유럽",
+      "Asia": "아시아",
+      "Africa": "아프리카",
+      "Americas": "아메리카",
+      "Middle East": "중동",
+      "Indo-Pacific": "인도·태평양",
+      "Latin America": "중남미",
+      "South Caucasus": "남캅카스",
+      "Russia": "러시아",
+      "MENA": "중동·북아프리카 (MENA)",
+      "Arctic": "북극",
+      "Antarctic": "남극",
+      "Space": "우주"
+    },
+    "parents": {
+      "Eastern Europe": "Europe",
+      "Northern Europe": "Europe",
+      "Southern Europe": "Europe",
+      "Western Europe": "Europe",
+      "Central Asia": "Asia",
+      "Northeast Asia": "Asia",
+      "South-eastern Asia": "Asia",
+      "Southern Asia": "Asia",
+      "Western Asia": "Asia",
+      "Caribbean": "Latin America",
+      "Central America": "Latin America",
+      "South America": "Latin America",
+      "Latin America": "Americas",
+      "Northern America": "Americas",
+      "Northern Africa": "Africa",
+      "Eastern Africa": "Sub-Saharan Africa",
+      "Middle Africa": "Sub-Saharan Africa",
+      "Southern Africa": "Sub-Saharan Africa",
+      "Western Africa": "Sub-Saharan Africa",
+      "Sub-Saharan Africa": "Africa",
+      "Middle East": "MENA",
+      "Russia": "Eastern Europe"
+    },
+    "browse_regions": [
+      "Northern America",
+      "Latin America",
+      "Western Europe",
+      "Eastern Europe",
+      "Russia",
+      "Central Asia",
+      "Northeast Asia",
+      "South-eastern Asia",
+      "Southern Asia",
+      "MENA",
+      "Northern Africa",
+      "Western Africa",
+      "Middle Africa",
+      "Eastern Africa",
+      "Southern Africa",
+      "Arctic",
+      "Antarctic",
+      "Space"
+    ]
   }
 }
