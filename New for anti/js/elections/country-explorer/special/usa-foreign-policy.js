@@ -9,14 +9,16 @@ const PAGE_SIZE = 5;
 
 const countryName = (labels, code) => labels.countries[code] || code;
 const regionName = (labels, key) => labels.regions[key] || key;
+const itemDate = (row) => row.document_date || row.published_at?.slice(0, 10) || '';
 
 export const foreignPlaceButton = (label, kind, value) => (
     `<button class="elections-button usa-foreign-place" type="button" data-election-action="usa-foreign-policy"
         data-foreign-kind="${escapeHtml(kind)}" data-foreign-value="${escapeHtml(value)}">${escapeHtml(label)}</button>`
 );
 
-export const foreignPolicyMatches = (policy, { kind, value } = {}) => {
+export const foreignPolicyMatches = (policy, { kind, value, region } = {}) => {
     if (!policy) return false;
+    if (region && !policy.policy_regions.includes(region)) return false;
     if (!value) return true;
     if (kind === 'country') return policy.countries.some(({ code, role }) => code === value && role === 'counterpart');
     if (kind === 'related-country') return policy.countries.some(({ code }) => code === value);
@@ -25,6 +27,14 @@ export const foreignPolicyMatches = (policy, { kind, value } = {}) => {
         return policy.policy_regions.includes(value) || policy.related_regions.some(({ region }) => region === value);
     }
     return false;
+};
+
+export const regionCountryCodes = (labels, region, rows) => {
+    const countries = labels.region_countries?.[region];
+    if (countries?.length) return countries;
+    return [...new Set(rows.filter(({ foreign_policy }) => foreign_policy.policy_regions.includes(region))
+        .flatMap(({ foreign_policy }) => foreign_policy.countries.filter(({ role }) => role === 'counterpart')
+            .map(({ code }) => code)))];
 };
 
 const places = (entries, name, kind) => [...new Set(entries)]
@@ -51,9 +61,12 @@ export const renderUsaForeignPolicy = (root, data, initial, itemHtml, streamOf) 
         root.innerHTML = '<p role="status" class="elections-muted">대외 정책 분류 자료를 준비 중입니다.</p>';
         return;
     }
+    const items = [...data.items, ...(data.foreign_policy_archive || [])]
+        .sort((left, right) => itemDate(right).localeCompare(itemDate(left))
+            || (right.published_at || '').localeCompare(left.published_at || ''));
     const groups = {
-        policy: data.items.filter((row) => streamOf(row) === 'policy' && row.foreign_policy),
-        news: data.items.filter((row) => streamOf(row) === 'news' && row.foreign_policy),
+        policy: items.filter((row) => streamOf(row) === 'policy' && row.foreign_policy),
+        news: items.filter((row) => streamOf(row) === 'news' && row.foreign_policy),
         reports: (data.major_reports || []).filter((row) => row.foreign_policy),
     };
     const rows = Object.values(groups).flat();
@@ -65,7 +78,13 @@ export const renderUsaForeignPolicy = (root, data, initial, itemHtml, streamOf) 
         + places(rows.flatMap(({ foreign_policy }) => foreign_policy.policy_regions)
             .filter((key) => !featuredRegions.has(key)), (key) => regionName(labels, key), 'region');
     root.innerHTML = `<div class="usa-foreign-places" aria-label="정책 권역"><span>정책 권역</span>${regions}</div>
-        <div class="usa-foreign-places" aria-label="상대·대상국"><span>상대·대상국</span>${countries}</div>
+        <div data-foreign-all-countries><div class="usa-foreign-places" aria-label="상대·대상국">
+            <span>상대·대상국</span>${countries}
+        </div></div>
+        <details class="elections-disclosure" data-foreign-region-countries hidden>
+            <summary data-foreign-region-summary></summary>
+            <div class="usa-foreign-places" data-foreign-region-members></div>
+        </details>
         <details class="elections-disclosure usa-foreign-related" data-foreign-related>
             <summary>관련 국가·지역 보기</summary>
             <div data-foreign-related-output></div>
@@ -74,20 +93,43 @@ export const renderUsaForeignPolicy = (root, data, initial, itemHtml, streamOf) 
             <p class="elections-panel-note" data-foreign-selection role="status" tabindex="-1"></p>
             <button class="elections-button" type="button" data-foreign-reset hidden>전체 보기</button>
         </div>
+        ${data.foreign_policy_window_days ? `<p class="elections-muted">공식 발표·발언과 언론 기사 · 최근 ${escapeHtml(data.foreign_policy_window_days)}일</p>` : ''}
         <div data-foreign-results></div>`;
     const related = root.querySelector('[data-foreign-related-output]');
+    const allCountries = root.querySelector('[data-foreign-all-countries]');
+    const regionCountries = root.querySelector('[data-foreign-region-countries]');
+    const regionSummary = root.querySelector('[data-foreign-region-summary]');
+    const regionMembers = root.querySelector('[data-foreign-region-members]');
     const results = root.querySelector('[data-foreign-results]');
     const selectionLabel = root.querySelector('[data-foreign-selection]');
     const reset = root.querySelector('[data-foreign-reset]');
     let selection = initial || {};
+    let displayedRegion;
     const visible = new Map();
 
     const refresh = () => {
-        const { kind, value } = selection;
+        const { kind, value, region } = selection;
+        const activeRegion = kind === 'region' ? value : region;
+        if (activeRegion !== displayedRegion) {
+            displayedRegion = activeRegion;
+            allCountries.hidden = Boolean(activeRegion);
+            regionCountries.hidden = !activeRegion;
+            regionCountries.open = Boolean(activeRegion);
+            if (activeRegion) {
+                const memberCodes = regionCountryCodes(labels, activeRegion, rows);
+                const memberLabel = labels.region_countries?.[activeRegion]?.length ? '소속 국가·지역' : '자료에 연결된 국가';
+                regionSummary.textContent = `${regionName(labels, activeRegion)} ${memberLabel} · ${memberCodes.length}곳`;
+                regionMembers.innerHTML = places(memberCodes, (code) => countryName(labels, code), 'country')
+                    || '<p class="elections-muted">표시할 국가·지역이 없습니다.</p>';
+            }
+        }
         const selected = Object.entries(groups).map(([stream, items]) =>
             [stream, items.filter((row) => foreignPolicyMatches(row.foreign_policy, selection))]);
         const name = kind?.endsWith('region') ? regionName(labels, value) : countryName(labels, value);
-        selectionLabel.textContent = value ? `${name} · ${kind?.startsWith('related-') ? '관련 자료' : '직접 연결 자료'}` : '전체 대외 정책';
+        const scope = region ? `${regionName(labels, region)} · ${name}` : name;
+        selectionLabel.textContent = value
+            ? `${scope} · ${kind?.startsWith('related-') ? '관련 자료' : '직접 연결 자료'}`
+            : '전체 대외 정책';
         reset.hidden = !value;
         related.innerHTML = relatedForeignPlacesHtml(selected.flatMap(([, items]) => items), labels);
         results.innerHTML = selected.map(([stream, items]) => {
@@ -99,8 +141,11 @@ export const renderUsaForeignPolicy = (root, data, initial, itemHtml, streamOf) 
                 ${pageEnd < items.length ? `<button class="elections-button" type="button" data-foreign-more="${stream}">${GROUPS[stream]} 더 보기</button>` : ''}
             </section>`;
         }).join('');
-        root.querySelectorAll('[data-foreign-kind]').forEach((button) => button.setAttribute('aria-pressed',
-            String(button.dataset.foreignKind === kind && button.dataset.foreignValue === value)));
+        root.querySelectorAll('[data-foreign-kind]').forEach((button) => {
+            const active = button.dataset.foreignKind === kind && button.dataset.foreignValue === value;
+            const activeParent = button.dataset.foreignKind === 'region' && button.dataset.foreignValue === region;
+            button.setAttribute('aria-pressed', String(active || activeParent));
+        });
     };
     root.addEventListener('click', (event) => {
         const place = event.target.closest('[data-foreign-kind]');
@@ -108,6 +153,7 @@ export const renderUsaForeignPolicy = (root, data, initial, itemHtml, streamOf) 
         if (place || event.target === reset) {
             event.stopPropagation();
             selection = place ? { kind: place.dataset.foreignKind, value: place.dataset.foreignValue } : {};
+            if (place && regionMembers.contains(place)) selection.region = displayedRegion;
             visible.clear();
             refresh();
             if (place && !place.isConnected) selectionLabel.focus({ preventScroll: true });
