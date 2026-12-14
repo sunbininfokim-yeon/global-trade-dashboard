@@ -20,8 +20,10 @@ from urllib.request import Request, urlopen
 from xml.etree import ElementTree as ET
 from zoneinfo import ZoneInfo
 
+from politics_article_crawl import public_response
 from politics_media import press_config, press_snapshot, references_fed
 from politics_office_terms import expired_office_scopes, independent_reference, is_in_term, office_scopes, person_terms
+from usa_foreign_government_meetings import refresh_meetings
 from usa_politics_agencies import treasury_entries
 from usa_politics_executive import (
     executive_matcher, federal_register_entries, load_catalog, register_sources, verified_releases,
@@ -739,6 +741,11 @@ def write_snapshot(output, payload):
             tmp_path.unlink(missing_ok=True)
 
 
+def collect_foreign_meetings(previous, config, now):
+    return refresh_meetings(previous, now, config["media_publishers"],
+                            official_reader=lambda url: public_response(url)[0], search_reader=fetch)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=OUTPUT)
@@ -749,6 +756,8 @@ def main():
     parser.add_argument("--refresh-offices", action="store_true", help="Read live offices while reindexing an existing snapshot")
     parser.add_argument("--reindex-reports", action="store_true",
                         help="Publish curated major reports without fetching feeds")
+    parser.add_argument("--refresh-meetings", action="store_true",
+                        help="Refresh only the foreign government meeting section of an existing snapshot")
     args = parser.parse_args()
     config = press_config(json.loads(CONFIG.read_text(encoding="utf-8")), "USA", "media_publishers")
     previous = json.loads(args.output.read_text(encoding="utf-8")) if args.output.exists() else {}
@@ -756,6 +765,13 @@ def main():
         parser.exit(1, f"Unexpected schema in {args.output}\n")
 
     now = datetime.now(timezone.utc)
+    if args.refresh_meetings:
+        if not previous:
+            parser.error("Refreshing meetings requires an existing snapshot")
+        meetings = collect_foreign_meetings(previous, config, now)
+        write_snapshot(args.output, {**previous, **meetings})
+        print(f"Published {len(meetings['foreign_government_meetings'])} foreign government meetings → {args.output}")
+        return
     catalog = load_catalog()
     releases = verified_releases()
     reindex = args.reindex_people or args.reindex_executive or args.reindex_reports
@@ -780,6 +796,7 @@ def main():
         else:
             payload = refresh(config, previous, now, directory=directory, catalog=catalog, releases=releases,
                               office_rosters=rosters, office_terms=terms)
+            payload.update(collect_foreign_meetings(previous, config, now))
         payload = publish_geography(with_major_reports(payload, now))
     except (RuntimeError, ValueError) as error:
         parser.exit(1, f"{error}\n")

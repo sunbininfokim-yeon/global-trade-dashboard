@@ -6,6 +6,11 @@ const GROUPS = {
     reports: '주요 보고서',
 };
 const PAGE_SIZE = 5;
+const MEETING_NAMES = {
+    security_council: '국가안보회의',
+    emergency_cabinet: '정부 긴급회의',
+    emergency_response: '국가 비상대응회의',
+};
 
 const countryName = (labels, code) => labels.countries[code] || code;
 const regionName = (labels, key) => labels.regions[key] || key;
@@ -28,6 +33,45 @@ export const foreignPolicyMatches = (policy, { kind, value, region } = {}) => {
     }
     return false;
 };
+
+export const foreignMeetingMatches = (meeting, { kind, value, region } = {}) => {
+    if (meeting.status === 'cancelled' || (region && !meeting.regions.includes(region))) return false;
+    if (!value) return true;
+    return kind?.endsWith('region') ? meeting.regions.includes(value) : meeting.country === value;
+};
+
+const meetingLink = (source) => {
+    try {
+        if (new URL(source.url).protocol !== 'https:') return '';
+    } catch {
+        return '';
+    }
+    return `<li><span>${source.stream === 'official' ? '공식' : '기사'}</span>
+        <a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">
+            ${escapeHtml(source.publisher)} · ${escapeHtml(source.title)}</a></li>`;
+};
+
+const meetingStatus = ({ status, sources }) => {
+    if (sources[0]?.stream !== 'official') return status === 'held' ? '개최 보도' : '소집 보도';
+    return status === 'held' ? '개최 확인' : '소집 발표';
+};
+
+const meetingSection = (meetings, labels, pageEnd) => meetings.length ? `
+    <section class="elections-detail-section usa-foreign-meetings" data-foreign-meetings>
+        <h4 class="section-title">상대국 주요 회의 · ${meetings.length}건</h4>
+        ${meetings.slice(0, pageEnd).map((meeting) => `
+            <article class="usa-foreign-meeting" data-foreign-meeting-country="${escapeHtml(meeting.country)}" data-meeting-urgent="${meeting.urgent}">
+                <div class="usa-foreign-meeting-header">
+                    ${meeting.urgent ? '<span class="usa-foreign-meeting-urgent">긴급</span>' : ''}
+                    <strong>${escapeHtml(countryName(labels, meeting.country))} · ${escapeHtml(MEETING_NAMES[meeting.kind])}</strong>
+                    ${meeting.incident === 'explosion' ? '<span>폭발 사고 대응</span>' : ''}
+                    <span>${meetingStatus(meeting)}</span>
+                    <time datetime="${escapeHtml(meeting.date)}">${escapeHtml(meeting.date)}</time>
+                </div>
+                <ul>${meeting.sources.map(meetingLink).join('')}</ul>
+            </article>`).join('')}
+        ${pageEnd < meetings.length ? '<button class="elections-button" type="button" data-foreign-more="meetings">주요 회의 더 보기</button>' : ''}
+    </section>` : '';
 
 export const regionCountryCodes = (labels, region, rows) => {
     const countries = labels.region_countries?.[region];
@@ -70,13 +114,19 @@ export const renderUsaForeignPolicy = (root, data, initial, itemHtml, streamOf) 
         reports: (data.major_reports || []).filter((row) => row.foreign_policy),
     };
     const rows = Object.values(groups).flat();
-    const countries = places(rows.flatMap(({ foreign_policy }) => foreign_policy.countries
-        .filter(({ role }) => role === 'counterpart').map(({ code }) => code)),
-    (code) => countryName(labels, code), 'country');
+    const meetings = (data.foreign_government_meetings || []).filter((meeting) => foreignMeetingMatches(meeting));
+    const countries = places([
+        ...rows.flatMap(({ foreign_policy }) => foreign_policy.countries
+            .filter(({ role }) => role === 'counterpart').map(({ code }) => code)),
+        ...meetings.map(({ country }) => country),
+    ], (code) => countryName(labels, code), 'country');
     const featuredRegions = new Set(labels.browse_regions || []);
+    const discoveredRegions = [
+        ...rows.flatMap(({ foreign_policy }) => foreign_policy.policy_regions),
+        ...meetings.flatMap((meeting) => meeting.regions),
+    ];
     const regions = [...featuredRegions].map((key) => foreignPlaceButton(regionName(labels, key), 'region', key)).join('')
-        + places(rows.flatMap(({ foreign_policy }) => foreign_policy.policy_regions)
-            .filter((key) => !featuredRegions.has(key)), (key) => regionName(labels, key), 'region');
+        + places(discoveredRegions.filter((key) => !featuredRegions.has(key)), (key) => regionName(labels, key), 'region');
     root.innerHTML = `<div class="usa-foreign-places" aria-label="정책 권역"><span>정책 권역</span>${regions}</div>
         <div data-foreign-all-countries><div class="usa-foreign-places" aria-label="상대·대상국">
             <span>상대·대상국</span>${countries}
@@ -132,7 +182,9 @@ export const renderUsaForeignPolicy = (root, data, initial, itemHtml, streamOf) 
             : '전체 대외 정책';
         reset.hidden = !value;
         related.innerHTML = relatedForeignPlacesHtml(selected.flatMap(([, items]) => items), labels);
-        results.innerHTML = selected.map(([stream, items]) => {
+        const selectedMeetings = meetings.filter((meeting) => foreignMeetingMatches(meeting, selection));
+        results.innerHTML = meetingSection(selectedMeetings, labels, visible.get('meetings') || PAGE_SIZE)
+            + selected.map(([stream, items]) => {
             const pageEnd = visible.get(stream) || PAGE_SIZE;
             return `<section class="elections-detail-section" data-foreign-stream="${stream}">
                 <h4 class="section-title">${GROUPS[stream]} · ${items.length}건</h4>
