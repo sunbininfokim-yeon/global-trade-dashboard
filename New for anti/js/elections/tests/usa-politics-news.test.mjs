@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { applyEopChart, usaExecutive } from '../country-explorer/special/usa-executive.js';
 import { filterUsaPolitics, orderForPerson, politicsInstitution, relatedUsaPoliticsHtml, franceOfficeCards, socialAccountHtml, usaPoliticsItemHtml } from '../country-explorer/special/usa-politics-news.js';
-import { foreignPolicyMatches, regionCountryCodes, relatedForeignPlacesHtml } from '../country-explorer/special/usa-foreign-policy.js';
+import { foreignMeetingMatches, foreignPolicyMatches, regionCountryCodes, relatedForeignPlacesHtml } from '../country-explorer/special/usa-foreign-policy.js';
 import { politicsOfficeView } from '../country-explorer/special/politics-office-view.js';
 
 const entries = [
@@ -283,4 +283,13 @@ test('a country selected inside a policy region keeps its region filter', () => 
         { foreign_policy: { countries: [{ code: 'ITA', role: 'counterpart' }, { code: 'CAN', role: 'mentioned' }],
             policy_regions: ['Space'] } },
     ]), ['ITA']);
+});
+
+test('foreign government meetings follow geographic filters and cancelled meetings leave the panel', () => {
+    const meeting = { country: 'SRB', status: 'held', regions: ['Southern Europe', 'Europe'] };
+    assert.equal(foreignMeetingMatches(meeting), true);
+    assert.equal(foreignMeetingMatches(meeting, { kind: 'country', value: 'SRB', region: 'Southern Europe' }), true);
+    assert.equal(foreignMeetingMatches(meeting, { kind: 'country', value: 'SRB', region: 'Central Asia' }), false);
+    assert.equal(foreignMeetingMatches(meeting, { kind: 'region', value: 'Western Europe' }), false);
+    assert.equal(foreignMeetingMatches({ ...meeting, status: 'cancelled' }), false);
 });

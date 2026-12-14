@@ -117,3 +117,27 @@
 .usa-foreign-places .usa-foreign-place { padding: 4px 8px; font-size: 12px; }
 .usa-foreign-place[aria-pressed="true"] { border-color: #38bdf8; background: #164e63; color: #fff; }
 .usa-foreign-related { margin-block: 12px; }
+
+.usa-foreign-meeting {
+    border-inline-start: 2px solid #38bdf8;
+    padding: 6px 10px;
+    margin-block: 8px;
+}
+.usa-foreign-meeting[data-meeting-urgent="true"] { border-inline-start-color: #fbbf24; }
+.usa-foreign-meeting-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+}
+.usa-foreign-meeting-header span, .usa-foreign-meeting-header time, .usa-foreign-meeting li span { font-size: 12px; }
+.usa-foreign-meeting-urgent {
+    padding: 1px 6px;
+    border: 1px solid #b45309;
+    border-radius: 4px;
+    background: #fef3c7;
+    color: #78350f;
+    font-weight: 650;
+}
+.usa-foreign-meeting ul { margin: 5px 0; padding-inline-start: 20px; }
+.usa-foreign-meeting li span { margin-inline-end: 6px; }
