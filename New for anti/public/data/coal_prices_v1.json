@@ -1,6 +1,6 @@
 {
  "schema_version": "coal_prices_v1",
- "generated_at": "2026-12-14T15:47:03+00:00",
+ "generated_at": "2026-12-15T20:24:11+00:00",
  "stale_after_days": {
   "hba": 24,
   "worldbank": 80
@@ -1209,10 +1209,7 @@
     "reason": "period_unreadable",
     "parser": 2
    }
-  },
-  "skipped": [
-   "2026kmesdm481k.pdf:period_unreadable"
-  ]
+  }
  },
  "worldbank": {
   "status": "ok",
@@ -2447,7 +2444,8 @@
       "source_url": "https://npp.gov.in/public-reports/cea/daily/fuel/13-12-2026/dailyCoal1-2026-12-13.pdf"
      }
     ],
-    "status": "ok"
+    "status": "error",
+    "error": "cea_total_inconsistent"
    },
    {
     "country": "CHN",
@@ -2659,7 +2657,8 @@
       "tonnes": 551204
      }
     ],
-    "status": "ok"
+    "status": "error",
+    "error": "unreachable"
    }
   ]
  }
