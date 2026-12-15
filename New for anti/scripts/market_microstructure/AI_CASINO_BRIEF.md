@@ -157,7 +157,7 @@ KR LETF AUM **1.668조** ($1.19bn) · 일거래 **0.259조** · 노셔널 $2.38b
 | 0195S0 | TIGER SK하이닉스단일종목레버리지 | 2.0 | 0.567 | 0.048 |
 | 0197X0 | SOL SK하이닉스선물단일종목인버스2X | -2.0 | 0.111 | 0.129 |
 
-HK notional unobserved (운용사 기준일 AUM 또는 당일 목표 배율 미공개 (가변 배율 구간)) · HK turnover 11.5% of KR cash turnover (observed) · crypto OI $0.0bn — 규모 비교용. 스왑→한국 기관 헷지 경로 가능 (YouTube wag reverse / 유튜브 하닉 레버 역산 계열).
+HK notional unobserved (운용사 기준일 AUM 또는 당일 목표 배율 미공개 (가변 배율 구간)) · HK turnover 8.83% of KR cash turnover (observed) · crypto OI $0.0bn — 규모 비교용. 스왑→한국 기관 헷지 경로 가능 (YouTube wag reverse / 유튜브 하닉 레버 역산 계열).
 
 ## Ranked leverage ETFs (click / open detail)
 
