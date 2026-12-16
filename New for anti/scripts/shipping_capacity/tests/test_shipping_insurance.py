@@ -52,6 +52,15 @@ class CountryTest(unittest.TestCase):
         self.assertFalse(rows["SOM"]["partial"])
 
 
+class PdfTest(unittest.TestCase):
+    def test_boundary_pages_skipped_and_date_found(self):
+        listing = "JWC Listed Areas Africa Benin Europe Belarus south of horizontal line at 52° 30' N JWLA-035 16th September 2026"
+        bounds = "Gulf of Guinea: Gabon 0°40'S, 8°42'E; Pakistan coastline at 25°19'N, 65°E; 10°48'N, 60°15'E"
+        self.assertNotIn("Gabon", si.listing_text([listing, bounds]))
+        self.assertIn("Belarus", si.listing_text([listing, bounds]))
+        self.assertEqual(si.date_near(listing, "JWLA-035"), "2026-09-16")
+
+
 class BuildTest(unittest.TestCase):
     def fetcher(self, url):
         return PAGE.encode() if url.endswith("/") else b"%PDF broken"

@@ -56,16 +56,35 @@ def html_to_text(raw: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(raw)).strip()
 
 
-def pdf_to_text(data: bytes) -> str | None:
+def pdf_pages(data: bytes) -> list[str] | None:
     try:
         from pypdf import PdfReader  # optional: installed in the workflow
     except ImportError:
         return None
     try:
         reader = PdfReader(io.BytesIO(data))
-        return re.sub(r"\s+", " ", " ".join((p.extract_text() or "") for p in reader.pages))
+        return [re.sub(r"\s+", " ", p.extract_text() or "") for p in reader.pages]
     except Exception:  # noqa: BLE001 - a broken PDF falls back to page text
         return None
+
+
+def listing_text(pages: list[str]) -> str:
+    """Pages that list areas, not the ones defining their boundaries.
+
+    The boundary pages are coordinate-dense ("Gabon 0°40'S", "Pakistan
+    coastline at 25°19'N") and name countries only as reference points.
+    A listing page may carry one or two coordinates (Belarus south of 52°30'N).
+    """
+    keep = [p for p in pages if p.count("°") < 5]
+    return " ".join(keep or pages)
+
+
+def date_near(text: str, circular: str | None) -> str | None:
+    for m in re.finditer(rf"{re.escape(circular or 'JWLA')}", text):
+        d = DATE_RE.search(text, m.end(), m.end() + 60)
+        if d:
+            return datetime.strptime(f"{d.group(1)} {d.group(2).title()} {d.group(3)}", "%d %B %Y").date().isoformat()
+    return None
 
 
 def parse_jwc_page(raw_html: str, base_url: str) -> dict[str, Any]:
@@ -167,14 +186,17 @@ def collect_jwc(cfg: dict[str, Any], fetcher: Callable[[str], bytes] = fetch) ->
     page_url = cfg["jwc"]["page_url"]
     page = parse_jwc_page(fetcher(page_url).decode("utf-8", "replace"), page_url)
     text, text_source = page.pop("page_text"), "page"
+    country_text = text
     if page["latest_pdf_url"]:
         try:
-            pdf_text = pdf_to_text(fetcher(page["latest_pdf_url"]))
+            pages = pdf_pages(fetcher(page["latest_pdf_url"]))
         except Exception as exc:  # noqa: BLE001
             print(f"JWC PDF fetch failed, using page text: {exc}", file=sys.stderr)
-            pdf_text = None
-        if pdf_text and len(pdf_text) > 200:
-            text, text_source = pdf_text, "pdf"
+            pages = None
+        if pages and len(" ".join(pages)) > 200:
+            text, text_source = " ".join(pages), "pdf"
+            country_text = listing_text(pages)
+            page["circular_date"] = page["circular_date"] or date_near(text, page["circular"])
     return {
         "status": "ok",
         "source_name": cfg["jwc"]["source_name"],
@@ -184,7 +206,7 @@ def collect_jwc(cfg: dict[str, Any], fetcher: Callable[[str], bytes] = fetch) ->
         "fetched_at": datetime.now(timezone.utc).isoformat(),
         "areas": [{**a, **({"sea_polygon": src["sea_polygon"], "polygon_approx": True} if src.get("sea_polygon") else {})}
                   for a, src in zip(match_areas(text, cfg["areas"]), cfg["areas"])],
-        "listed_countries": _countries(text, cfg, fetcher),
+        "listed_countries": _countries(country_text, cfg, fetcher),
         "note_ko": "JWC 지정 해역은 보험 계약상 추가 전쟁위험 보험료 협의 대상 해역이라는 뜻이며 요율 자체가 아니다. 키워드 매칭이므로 발췌문으로 확인할 것.",
     }
 
