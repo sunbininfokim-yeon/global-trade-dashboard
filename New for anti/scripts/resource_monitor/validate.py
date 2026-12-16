@@ -6,7 +6,8 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from regional import DETAILS, FURNACES, MENA, QUEUE, coverage
+from regional import (DETAILS, EXTRACTION, FURNACES, HISTORY_BASIS, JOINT_LINKS, MENA,
+                      QUEUE, REGIONS, SEA, coverage, in_scope)
 from build import DATA, METALS, MODULES, SOURCES, country_index, encode, generate, source
 
 CHECKS = {"ok", "near_border", "offshore_ok", "mismatch"}
@@ -69,21 +70,39 @@ def load_bundle(folder):
 
 
 def validate_regional(shards, manifest, audit):
-    require(manifest["regional_detail"] == {"mena": list(MENA)} and
+    require(manifest["regional_detail"] == {k: list(v) for k, v in REGIONS.items()} and
+            manifest["regional_types"]["southeast_asia"] == list(EXTRACTION) and
             manifest["expansion_order"] == QUEUE, "regional scope")
     unit_ids = set()
+    history = set()
+    joint = set()
+    sea = audit["southeast_asia"]
     for iso, items in shards.items():
         for f in items:
             fid = f["id"]
-            require(("detail" in f) == (iso in MENA), fid)
-            if iso not in MENA:
+            expected = in_scope(iso, f["facility_type"])
+            require(("detail" in f) == expected, fid)
+            if not expected:
                 continue
             key = fid.partition(":")[0].removeprefix("gem-")
             detail = f["detail"]
             require(DETAILS[key].keys() <= detail.keys(), fid)
+            if iso in SEA and key == "gcmt":
+                require({"district", "locality"} <= detail.keys(), fid)
+            for metric in f["metrics"]:
+                if metric["basis"] == HISTORY_BASIS:
+                    pair = (fid.split(":")[1], metric["year"])
+                    require(iso in SEA and key == "gcmt" and metric["kind"] == "production"
+                            and metric["unit"] == "Mt" and pair not in history, fid)
+                    history.add(pair)
             for project in detail.get("projects", []):
                 require(key == "goget" and re.fullmatch(r"L\d+", project["id"]) and
                         string(project["name"]) and fid != "gem-goget:" + project["id"], fid)
+                if iso in SEA and project["country_iso3"] != iso:
+                    pair = (project["id"], fid.split(":")[1])
+                    require(pair in JOINT_LINKS and JOINT_LINKS[pair][:2] == (project["country_iso3"], iso)
+                            and project["name"].endswith(JOINT_LINKS[pair][2]), fid)
+                    joint.add(pair)
             for unit in detail.get("units", []):
                 uid = unit["id"]
                 file_key = unit["source_key"]
@@ -92,7 +111,14 @@ def validate_regional(shards, manifest, audit):
                         SOURCES[file_key]["license"] == "CC BY 4.0" and
                         SOURCES[file_key]["release"] == f["source"]["release"], uid)
                 unit_ids.add(uid)
-    require(coverage(shards) == audit["mena"]["countries"], "MENA coverage")
+    for region, scope in REGIONS.items():
+        require(coverage(shards, scope) == audit[region]["countries"], region)
+    require(joint == {(r["project_id"], r["field_id"]) for r in sea["cross_border_links"]},
+            "joint project mismatch")
+    require(not history.intersection((r["id"], r["year"]) for r in sea["excluded_history"]),
+            "estimated output leaked into production history")
+    print("Southeast Asia", sum(c["facilities"] or 0 for c in sea["countries"].values()),
+          "facilities,", len(history), "reported annual observations")
     print("MENA", sum(len(shards.get(i, [])) for i in MENA), "facilities,", len(unit_ids), "furnaces")
 
 

@@ -162,3 +162,9 @@ GEM 공식 다운로드 양식으로 받은 XLSX 4종의 About 또는 README에�
 **Open hearth furnaces** · 10행
 
 `GEM plant ID`, `GEM unit ID`, `Unit name`, `GEM wiki page`, `Country/area`, `Unit status`, `Announced date`, `Construction date`, `Start date`, `Unit age`, `Pre-retirement announcement Date`, `Idled date`, `Retired date`, `Furnace manufacturer`, `Furnace model`, `Current capacity (ttpa)`, `Current size`, `Current size unit`
+
+## 동남아 보강에 사용한 원본 열 · 2026-12-16
+
+위 GOGET, GCMT, GIOMT의 동일한 SHA256 원본을 재사용했다. GOGET의 필드와 프로젝트는 Units (list of IDs)로 연결한다. 국가가 다른 두 쌍은 Block A-18의 L100000324152 → L100000317990, Gumusut-Kakap Geronggong-Jagus East의 L100000324254 → L100000313927이다. 프로젝트명에 두 국가가 명시되어 있으며 소유권 비율은 추정하지 않는다.
+
+GCMT의 Historic Production (2018-2025) 시트에는 제목과 달리 2017년 열도 있다. 실제 열 이름에서 연도를 읽고 각 연도마다 Coal Output (Annual, Mt), Coal Output (Annual, Mst), Output Accuracy 순서를 확인한다. 첫 번째 열이 숫자이고 해당 연도의 정확도가 Reported일 때만 원값을 사용한다. Estimated 4건과 수치가 빈 칸은 제외했다. 기본 시트의 Production (Mtpa)는 별개로 보존했다.

@@ -158,3 +158,75 @@ class RegionalTests(unittest.TestCase):
              "Units (list of IDs)": "L2"}
         with self.assertRaises(ValueError):
             link_projects([(2, r)], {"L2": {"country_iso3": "IRQ"}}, {"Egypt": "EGY"}, {})
+
+
+class SoutheastAsiaTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.files = load_bundle(DATA)
+        cls.audit = cls.files["audit/geo_check_report.json"]["southeast_asia"]
+        cls.countries = cls.audit["countries"]
+        cls.records = {f["id"]: f for iso in cls.countries for f in cls.files[f"countries/{iso}.json"]
+                       if f["facility_type"] != "steel_plant"}
+
+    def test_extraction_scope(self):
+        self.assertEqual(len(self.countries), 11)
+        self.assertEqual(self.countries["SGP"], {"status": "not_covered", "facilities": None})
+        self.assertEqual(self.countries["TLS"]["markers"], 0)
+        self.assertEqual(len(self.countries["TLS"]["missing_points"]), 2)
+        self.assertEqual(Counter(r["facility_type"] for r in self.records.values()),
+                         {"coal_mine": 628, "oil_gas_field": 250, "ore_mine": 46})
+        self.assertTrue(all("detail" not in f for iso in self.countries
+                            for f in self.files[f"countries/{iso}.json"] if f["facility_type"] == "steel_plant"))
+
+    def test_location_groups(self):
+        self.assertEqual(Counter(r["geo_check"] for r in self.records.values()),
+                         {"ok": 689, "offshore_ok": 171, "near_border": 13, "mismatch": 18, None: 33})
+        self.assertEqual(sum(r.get("distinct_points", 0) for r in self.countries.values()), 837)
+        for iso, data in self.countries.items():
+            for group in data.get("coincident_markers", []):
+                self.assertGreater(len(set(group["ids"])), 1)
+                for fid in group["ids"]:
+                    f = self.records[fid]
+                    self.assertEqual(f["country_iso3"], iso)
+                    self.assertIn(f["geo_check"], ("ok", "near_border", "offshore_ok"))
+                    self.assertEqual((f["location"]["lon"], f["location"]["lat"]),
+                                     (group["lon"], group["lat"]))
+
+    def test_explicit_joint_links_keep_field_country(self):
+        fields = [f for f in self.records.values() if f["facility_type"] == "oil_gas_field"]
+        links = [p for f in fields for p in f["detail"].get("projects", [])]
+        self.assertEqual((len(links), len({p["id"] for p in links})), (72, 34))
+        for uid, country in [("L100000317990", "THA"), ("L100000313927", "BRN")]:
+            r = self.records["gem-goget:" + uid]
+            self.assertEqual(r["country_iso3"], country)
+            self.assertEqual(r["detail"]["projects"][0]["country_iso3"], "MYS")
+        self.assertEqual(self.records["gem-goget:L100000317990"]["geo_check"], "mismatch")
+
+    def test_output_and_rate_are_distinct(self):
+        from regional import HISTORY_BASIS
+        sebuku = self.records["gem-gcmt:M0696"]
+        self.assertEqual(sebuku["detail"]["district"], "Kotabaru")
+        self.assertEqual({(m["unit"], m["value"]) for m in sebuku["metrics"] if m["year"] == 2020},
+                         {("Mt", 0.392), ("Mtpa", 1.62)})
+        reported = [(r["id"], m["year"]) for r in self.records.values() for m in r["metrics"]
+                    if m["basis"] == HISTORY_BASIS]
+        self.assertEqual((len(reported), len(set(reported))), (1081, 1081))
+        self.assertIn(("gem-gcmt:M0696", 2017), reported)
+        self.assertNotIn(("gem-gcmt:M4185", 2023), reported)
+        self.assertEqual(len(self.audit["excluded_history"]), 4)
+
+    def test_repeated_accuracy_headers(self):
+        from types import SimpleNamespace
+        from regional import reported_history
+        headers = ("GEM Mine ID", "Country", "Coal Output (Annual, Mt) 2025",
+                   "Coal Output (Annual, Mst) 2025", "Output Accuracy",
+                   "Coal Output (Annual, Mt) 2024", "Coal Output (Annual, Mst) 2024", "Output Accuracy")
+        row = ("M1", "Indonesia", 0, None, "Reported", 2, None, "Estimated")
+        args = ({"Indonesia": "IDN"}, {"M1": [{"Country / Area": "Indonesia"}]}, {"excluded_history": []})
+        self.assertEqual(list(reported_history(SimpleNamespace(values=[headers, row]), *args)),
+                         [("M1", 2025, 0)])
+        with self.assertRaises(ValueError):
+            list(reported_history(SimpleNamespace(values=[headers[:-1], row]), *args))
+        with self.assertRaises(ValueError):
+            list(reported_history(SimpleNamespace(values=[headers, row, row]), *args))

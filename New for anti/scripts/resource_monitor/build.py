@@ -8,7 +8,8 @@ from pathlib import Path
 
 from fetch_gem import CACHE, DATA, SOURCES, verify, workbook
 from geo import World
-from regional import MENA, QUEUE, add_detail, add_furnaces, coverage, link_projects
+from regional import (EXTRACTION, HISTORY, HISTORY_BASIS, QUEUE, REGIONS, add_detail, add_furnaces,
+                      coverage, link_projects, reported_history)
 
 BORDER_KM = 15
 MODULES = {
@@ -144,7 +145,9 @@ def oil_gas(book, audit, cross):
             if not fuel or not classification or "[not stated]" in basis:
                 basis = None
             add_metric(field, kind, r[q], r[unit], r["Data Year"], basis, audit)
-    link_projects(rows(book, "Project-level main data"), fields, cross, audit["mena"])
+    projects = list(rows(book, "Project-level main data"))
+    for region, scope in REGIONS.items():
+        link_projects(projects, fields, cross, audit[region], scope)
     return fields.values()
 
 
@@ -155,6 +158,10 @@ def coal(book, audit, cross):
             r["row"] = f"{tab}!{n}"
             r.setdefault("Status", "Closed")
             mines[r["GEM Mine ID"]].append(r)
+    sea = audit["southeast_asia"]
+    history = defaultdict(list)
+    for uid, year, value in reported_history(book[HISTORY], cross, mines, sea):
+        history[uid].append((year, value))
     priority = ["Operating", "Mothballed", "Proposed", "Shelved", "Cancelled", "Closed"]
     for uid, phases in mines.items():
         if len({cross[r["Country / Area"]] for r in phases}) != 1:
@@ -172,6 +179,12 @@ def coal(book, audit, cross):
             label = "Total Reserves (Proven and Probable, Mt)"
             add_metric(f, "reserves", r.get(label), "Mt", r.get("Year of Total Reserves Recorded"),
                        label + suffix, audit)
+        for year, value in history[uid]:
+            # Annual output and the main sheet's rate have different definitions.
+            if any(m["kind"] == "production" and m["unit"] == "Mtpa" and
+                   m["year"] == year and m["value"] != value for m in f["metrics"]):
+                sea["different_output_and_rate"].append(dict(id=uid, year=year))
+            add_metric(f, "production", value, "Mt", year, HISTORY_BASIS, audit)
         yield f
 
 
@@ -230,6 +243,8 @@ def generate(cache, cross):
                  coal_phases={}, incomplete_metrics=Counter(), near_border=[], shared=[],
                  map_exceptions=world.special, border_km=BORDER_KM)
     audit["mena"] = {"date_review": [], "self_references": []}
+    audit["southeast_asia"] = dict(self_references=[], cross_border_links=[],
+                                   excluded_history=[], different_output_and_rate=[])
     distances = []
     seen = set()
     for key, adapter in [("goget", oil_gas), ("gcmt", coal), ("giomt", ore), ("gist", steel)]:
@@ -264,12 +279,15 @@ def generate(cache, cross):
     audit["special_areas"] = {iso: [f["id"] for f in shards.get(iso, [])]
                               for iso in ("ESH", "PSE", "TWN", "XKX")}
     add_furnaces(cache, shards, cross, rows)
-    audit["mena"]["countries"] = coverage(shards)
+    for region, scope in REGIONS.items():
+        audit[region]["countries"] = coverage(shards, scope)
     index = country_index(shards, world.countries)
     manifest = dict(version=1, sources=SOURCES, modules={
         key: dict(facility_type=kind, commodities=products) for key, (kind, products) in MODULES.items()},
         deferred_metals=METALS, country_summary="deferred", review_required=bool(audit["mismatches"]),
-        regional_detail={"mena": list(MENA)}, expansion_order=QUEUE,
+        regional_detail={k: list(v) for k, v in REGIONS.items()}, expansion_order=QUEUE,
+        regional_types={"southeast_asia": list(EXTRACTION),
+                        "mena": [kind for kind, _ in MODULES.values()]},
         copyright="© Global Energy Monitor",
         license_url="https://creativecommons.org/licenses/by/4.0/",
         changes="Selected facility data, normalized status and ownership, assigned ISO3, rounded and checked coordinates.")
