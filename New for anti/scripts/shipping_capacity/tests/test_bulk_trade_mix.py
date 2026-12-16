@@ -132,6 +132,50 @@ class RuleTests(unittest.TestCase):
         self.assertTrue(b.raw_stale(None, CONFIG, today))
 
 
+class SizeMixTests(unittest.TestCase):
+    def test_smaller_observed_ships_move_part_down_one_size(self):
+        items = [{"seg": "coal", "a": "AUS_NEW", "b": "JPN", "sea_t": 750_000, "cls": "panamax"},
+                 {"seg": "coal", "a": "AUS_NEW", "b": "IND_E", "sea_t": 1_700_000, "cls": "capesize"}]
+        # Model: 10 Panamax + 10 Capesize voyages = 122.5k t/call. Observed 100k t/call.
+        report = b.calibrate_sizes(CONFIG, items, {("AUS_NEW", "dry_bulk"): {"t_per_call": 100_000, "calls": 500, "portwatch": ["x"]}})
+        row = report[0]
+        self.assertEqual(row["shift"], -1)
+        self.assertEqual(row["model_t_per_call_after"], 100_000)
+        self.assertEqual([c for c, _ in items[0]["parts"]], ["panamax", "supramax"])
+        self.assertEqual([c for c, _ in items[1]["parts"]], ["capesize", "panamax"])
+        self.assertAlmostEqual(sum(p for _, p in items[1]["parts"]), 1.0)
+
+    def test_port_dominated_by_other_cargo_is_left_alone(self):
+        items = [{"seg": "crude", "a": "KWT", "b": "CHN", "sea_t": 1_000_000, "cls": "vlcc"}]
+        report = b.calibrate_sizes(CONFIG, items, {("KWT", "tanker"): {"t_per_call": 60_000, "calls": 900, "tonnes": 54_000_000, "portwatch": ["x"]}})
+        self.assertEqual(report[0]["skipped"], "mixed_port")
+        self.assertEqual(items[0]["parts"], [("vlcc", 1.0)])
+
+    def test_thin_sample_and_reference_bias(self):
+        # Reference: model Capesize 170k vs observed 136k -> PortWatch reads 0.8 of the truth.
+        items = [{"seg": "iron_ore", "a": "AUS_PHE", "b": "CHN", "sea_t": 1_700_000, "cls": "capesize"},
+                 {"seg": "coal", "a": "AUS_NEW", "b": "JPN", "sea_t": 750_000, "cls": "panamax"},
+                 {"seg": "coal", "a": "COL", "b": "NLD", "sea_t": 1_000_000, "cls": "panamax"}]
+        obs = {("AUS_PHE", "dry_bulk"): {"t_per_call": 136_000, "calls": 500, "tonnes": 1_600_000, "portwatch": ["a"]},
+               ("AUS_NEW", "dry_bulk"): {"t_per_call": 60_000, "calls": 500, "tonnes": 700_000, "portwatch": ["b"]},
+               ("COL", "dry_bulk"): {"t_per_call": 40_000, "calls": 500, "tonnes": 100_000, "portwatch": ["c"]}}
+        report = {r["port"]: r for r in b.calibrate_sizes(CONFIG, items, obs)}
+        self.assertEqual(report["AUS_PHE"]["skipped"], "reference")
+        self.assertEqual(report["AUS_NEW"]["target_t_per_call"], 75_000)   # 60k / 0.8: Panamax already
+        self.assertEqual(report["AUS_NEW"]["shift"], 0)
+        self.assertEqual(report["COL"]["skipped"], "thin_sample")          # 1.0Mt modelled vs 0.1Mt seen
+
+    def test_port_cap_blocks_moving_up(self):
+        self.assertIsNone(b.neighbour_class(CONFIG, "aframax", 1, "crude", ("RUS_BAL", "IND_W")))
+        self.assertEqual(b.neighbour_class(CONFIG, "aframax", 1, "crude", ("SAU", "IND_W")), "suezmax")
+        self.assertIsNone(b.neighbour_class(CONFIG, "vlcc", 1, "crude", ("SAU", "CHN")))
+
+    def test_no_observation_keeps_one_class(self):
+        items = [{"seg": "lng", "a": "QAT", "b": "JPN", "sea_t": 1e6, "cls": "lng"}]
+        self.assertEqual(b.calibrate_sizes(CONFIG, items, {}), [])
+        self.assertEqual(items[0]["parts"], [("lng", 1.0)])
+
+
 class BuildTests(unittest.TestCase):
     def test_build_routes_counts_and_exposes_corridors(self):
         lanes = {"corridors": [{"id": "malacca", "name_ko": "말라카", "closure_detour": {"via_ko": "순다"}}],

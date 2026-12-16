@@ -3895,7 +3895,10 @@
       const portName = id => { const p = ports.get(id); return p ? `${name(p.iso3)}·${p.port_ko}` : id; };
       const laneByKey = new Map(asArray(lanes.lanes).map(l => [l.key, l]));
       const corridorName = id => asArray(lanes.corridors).find(c => c.id === id)?.name_ko || id;
-      const allPairs = asArray(mix.pairs);
+      // One row per (pair, size class): a pair's tonnage can be split between two
+      // sizes by the PortWatch calibration. t is that part's share of the pair.
+      const allPairs = asArray(mix.pairs).flatMap(p => asArray(p.mix).length
+        ? p.mix.map(m => ({ ...p, ...m, t: p.t * m.share, parent: p })) : [{ ...p, parent: p }]);
       const ALL = 'ALL';
       // Filters, outermost first.
       let type = 'all';    // all | dry_bulk | tanker | gas
@@ -4094,13 +4097,16 @@
       const pairDetail = row => {
         if (!row) return '<p class="shipping-empty">흐름이나 표의 행을 고르면 그 국가 쌍이 나옵니다.</p>';
         const [o, d] = direction === 'in' ? [row.key, origin] : [origin, row.key];
-        const cards = [...row.pairs].sort((x, y) => y.t - x.t).map(p => {
+        const parents = [...new Set(row.pairs.map(p => p.parent))];
+        const mixLine = p => asArray(p.mix).length > 1
+          ? `<br>선형 구성: ${p.mix.map(m => `<i class="mix-dot" style="background:${clsOf(m.class)?.color}"></i>${escapeHtml(clsOf(m.class)?.class_ko || m.class)} ${formatPct(m.share * 100, 0)}`).join(' · ')} <small style="color:#64748b">(선적항 PortWatch 기항당 적재량으로 보정)</small>` : '';
+        const cards = parents.sort((x, y) => y.t - x.t).map(p => {
           const lane = laneByKey.get(p.lane);
           return `<div class="shipping-note" style="border-left:3px solid ${clsOf(p.class)?.color || segOf(p.segment)?.color};padding-left:8px">
             <strong>${escapeHtml(segOf(p.segment)?.name_ko || p.segment)}</strong> 연 ${formatMt(p.t)} ${routeChip(p)}
             <small style="color:#94a3b8">${p.basis === 'mirror_imports' ? '도착국 수입 신고(미러)' : '출발국 수출 신고'} · ${escapeHtml(p.year)}년</small><br>
             ${p.sea_share !== undefined ? `해상 몫 ${formatPct(p.sea_share * 100, 0)} — ${escapeHtml(p.sea_note_ko || '')}<br>` : ''}
-            ${lane ? `<strong>${escapeHtml(clsOf(p.class)?.class_ko || '')}</strong> <small>${escapeHtml(clsOf(p.class)?.dwt_ko || '')}</small> · 연 ${formatNumber(p.voyages, 0)}항차 · 약 ${formatNumber(p.ships, 1)}척 · ${escapeHtml(portName(p.from_port))} → ${escapeHtml(portName(p.to_port))} ${formatNumber(p.distance_nm)}nm` : p.sea_share === 0 ? '바다로 가지 않음' : '해로 미계산'}
+            ${lane ? `<strong>${escapeHtml(clsOf(p.class)?.class_ko || '')}</strong> <small>${escapeHtml(clsOf(p.class)?.dwt_ko || '')}</small> · 연 ${formatNumber(p.voyages, 0)}항차 · 약 ${formatNumber(p.ships, 1)}척 · ${escapeHtml(portName(p.from_port))} → ${escapeHtml(portName(p.to_port))} ${formatNumber(p.distance_nm)}nm${mixLine(p)}` : p.sea_share === 0 ? '바다로 가지 않음' : '해로 미계산'}
           </div>${lane ? avoidsNote(lane) + corridorLine(lane, p.class) : ''}`;
         }).join('');
         const top = row.pairs.filter(p => p.lane).sort((x, y) => y.sea_t - x.sea_t)[0];
@@ -4211,6 +4217,25 @@
               <td style="text-align:right"><small>${obsCell(c.id)}</small></td></tr>`).join(''))}
           <p class="shipping-note">왼쪽은 모든 화물이 (그 선형이 지날 수 있는) 최단 바닷길로 간다고 볼 때의 값입니다. '배 더 필요'는 우회로 늘어난 왕복 일수만큼 같은 물량을 실으려면 추가로 필요한 배입니다. 오른쪽은 PortWatch가 관측한 최근 1년 벌크선·탱커 통항을 모델과 비교해 ${escapeHtml(asArray(mix.observed_check?.baseline_corridors).map(corridorName).join('·'))}의 평소 비율로 나눈 값입니다 — 비료·철강 같은 다른 벌크와 대상국 밖 교역이 섞여 있어 참고용입니다. ${escapeHtml(mix.observed_check?.note_ko || '')}</p>`,
           badge('관측 + 계산', 'estimated', 'Comtrade × searoute · PortWatch 해협 통항'));
+      };
+
+      const sizePanel = () => {
+        const rows = asArray(mix.size_calibration?.ports).filter(r => {
+          const fams = familiesNow();
+          return !fams || (r.kind === 'dry_bulk' ? fams.includes('dry') : fams.some(f => f === 'dirty' || f === 'clean'));
+        }).sort((a, b) => b.tonnes - a.tonnes);
+        if (!rows.length) return '';
+        return panel('OBSERVED SHIP SIZE', '선적 항구에서 관측한 배 크기로 선형을 섞음', `
+          ${table(['선적 항구', '선종', 'PortWatch 항구', { label: '기항 (1년)', align: 'right' }, { label: '관측 1회 적재량', align: 'right' }, { label: '대표 선형만 썼을 때', align: 'right' }, '조정'],
+            rows.map(r => `<tr><td style="font-weight:500;color:#f1f5f9">${escapeHtml(portName(r.port))}</td>
+              <td>${r.kind === 'dry_bulk' ? '벌크선' : '탱커'}</td>
+              <td><small>${escapeHtml(asArray(r.portwatch).join(', '))}</small></td>
+              <td style="text-align:right">${formatNumber(r.calls)}</td>
+              <td style="text-align:right;font-weight:600">${formatMt(r.observed_t_per_call)}${r.bias && Math.abs(r.bias - 1) > 0.01 && !r.reference ? `<br><small style="color:#64748b">편향 보정 ${formatMt(r.target_t_per_call)}</small>` : ''}</td>
+              <td style="text-align:right">${formatMt(r.model_t_per_call_before)}</td>
+              <td><small>${r.skipped === 'reference' ? `<strong>기준 항구</strong> — 관측 편향 ${formatNumber(r.bias, 2)}배를 여기서 잼` : r.skipped === 'thin_sample' ? `<span style="color:#94a3b8">관측 표본 부족 (모델 물량이 관측의 ${formatNumber(r.coverage, 1)}배) — 대표 선형 유지</span>` : r.skipped === 'mixed_port' ? `<span style="color:#94a3b8">다른 화물 위주 항구 — 대표 선형 유지</span>` : r.shift === 0 ? '맞음 (±5%)' : `물량 ${formatPct(r.share * 100, 0)}를 한 단계 ${r.shift < 0 ? '작은' : '큰'} 선형으로${r.share >= 1 ? ' (끝까지 옮겨도 차이 남음)' : ''}`}</small></td></tr>`).join(''))}
+          <p class="shipping-note">${escapeHtml(mix.size_calibration?.note_ko || '')} 1회 적재량 = 1년간 그 항구 벌크선(또는 탱커) 수출입 추정 톤 ÷ 기항 수. PortWatch는 AIS의 선박 DWT와 흘수로 적재량을 추정합니다. 항구 전체 평균이라 목적지별 차이(예: 일본행 파나막스·인도행 케이프)는 대표 선형 배정이 맡고, 보정은 그 항구의 모든 국가 쌍에 같은 비율로 들어갑니다.</p>`,
+          badge('관측 보정', 'observed', `IMF PortWatch 항구 일일 자료 · ${escapeHtml(mix.size_calibration?.since || '')}부터 1년`));
       };
 
       const rulesPanel = () => panel('ASSUMPTIONS', '바다로 가지 않는 몫, 항구 한계, 제외한 신고', `
@@ -4338,6 +4363,7 @@
             badge('공식 통계 + 계산', 'estimated', `UN Comtrade · ${formatDate(mix.generated_at)} 계산`))}
           ${classPanel()}
           ${routePanel()}
+          ${sizePanel()}
           ${corridorPanel()}
           ${rulesPanel()}`;
         drawMap();
