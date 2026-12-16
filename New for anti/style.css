@@ -7959,6 +7959,25 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .ms-xm-hit-v b { font-size: 20px; } .ms-xm-hit-v small { color: #94a3b8; margin-left: 4px; }
 .ms-xm-hit-s { color: #94a3b8; font-size: 13px; }
 @media (max-width: 640px) { .ms-xm-prob { grid-template-columns: 1fr; } .ms-xm-prob-v { grid-column: 1; } }
+/* 입력 그룹별(산업별) 성적 토글 */
+.ms-xg { margin: 10px 0 0; border-top: 1px solid rgba(148,163,184,.15); }
+.ms-xg > summary { cursor: pointer; font-size: 12.5px; color: #cbd5e1; padding: 8px 0; list-style: none; }
+.ms-xg > summary::before { content: '▸ '; color: #94a3b8; }
+.ms-xg[open] > summary::before { content: '▾ '; }
+.ms-xg > summary::-webkit-details-marker { display: none; }
+.ms-xg-wrap { margin: 8px 0 14px; overflow-x: auto; }
+.ms-xg-h { margin: 0 0 4px; font-size: 12px; font-weight: 620; color: #cbd5e1; }
+.ms-xg-h small { color: #8b95a7; font-weight: 400; margin-left: 4px; }
+.ms-xg-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.ms-xg-tbl th { text-align: right; color: #8b95a7; font-weight: 500; font-size: 11.5px; padding: 3px 8px; border-bottom: 1px solid rgba(148,163,184,.2); white-space: nowrap; }
+.ms-xg-tbl th:first-child, .ms-xg-tbl td.ms-xg-n { text-align: left; }
+.ms-xg-tbl td { text-align: right; padding: 4px 8px; border-bottom: 1px solid rgba(255,255,255,.04); color: #e2e8f0; white-space: nowrap; }
+.ms-xg-tbl td.ms-xg-n { white-space: normal; color: #cbd5e1; }
+.ms-xg-tbl tr.is-best td { background: rgba(122,162,247,.08); }
+.ms-xg-tag { display: inline-block; margin-left: 5px; padding: 0 6px; border-radius: 999px; background: rgba(122,162,247,.18); color: #9cc0ff; font-size: 10.5px; vertical-align: 1px; }
+.ms-xg-tbl td.is-sig { color: #7dcfb6; }
+.ms-xg-tbl td.is-weak { color: #8b95a7; }
+.ms-xg-tbl td small { color: #8b95a7; margin-left: 3px; }
 
 .sc-ext-box { margin: 10px 0; }
 .sc-ext-box p { margin: 6px 0; line-height: 1.9; }

@@ -2122,6 +2122,43 @@ const msXmHitLine = (best, live, label) => {
     </div>`;
 };
 
+// 입력 그룹별(산업별) 성적. 라벨은 문서 자신의 groups_ko 를 쓰고, 문서가 채점하지
+// 않은 그룹은 0 이 아니라 빈 칸으로 남긴다 -- 성적표에 그럴듯한 숫자가 들어가는
+// 것보다 빈 칸이 낫다. gain_vs_first 는 맨 윗줄 그룹 대비 Brier 감소폭이다 --
+// 적중률 차이가 아니다. 모델 선택이 Brier 기준이라, 적중률은 더 낮은데 채택되는
+// 그룹이 실제로 있다 (삼성 시가, 2026-12: memory_sndk).
+const msXmGroupTable = (v, groups, label) => {
+    if (!v) return '';
+    const hit = v.hit || {}, br = v.brier || {}, gain = v.gain_vs_first || {};
+    const keys = Object.keys(groups || {}).filter((g) => Number.isFinite(hit[g]) || Number.isFinite(br[g]));
+    if (!keys.length) return '';
+    const bestK = (v.best || {}).model;
+    const first = keys[0];
+    const body = keys.map((g) => {
+        const gv = gain[g] || {};
+        const sig = Number.isFinite(gv.p) ? (gv.p <= 0.05 ? 'is-sig' : 'is-weak') : '';
+        const delta = g === first ? '<small>기준</small>'
+            : Number.isFinite(gv.gain)
+                ? `${gv.gain >= 0 ? '−' : '+'}${Math.abs(gv.gain).toFixed(4)}${Number.isFinite(gv.p) ? ` <small>p=${gv.p.toFixed(3)}</small>` : ''}`
+                : '—';
+        return `<tr class="${g === bestK ? 'is-best' : ''}">
+            <td class="ms-xg-n">${finEsc(groups[g])}${g === bestK ? ' <span class="ms-xg-tag">채택</span>' : ''}</td>
+            <td>${Number.isFinite(hit[g]) ? `${(hit[g] * 100).toFixed(1)}%` : '—'}</td>
+            <td>${Number.isFinite(br[g]) ? br[g].toFixed(4) : '—'}</td>
+            <td class="${sig}">${delta}</td>
+        </tr>`;
+    }).join('');
+    const meta = [
+        v.n ? `${msNum(v.n)}일` : '',
+        v.start && v.end ? `${v.start}~${v.end}` : '',
+        Number.isFinite(v.base_rate) ? `실제 상승일 비중 ${(v.base_rate * 100).toFixed(1)}%` : '',
+    ].filter(Boolean).join(' · ');
+    return `<div class="ms-xg-wrap">
+        <h5 class="ms-xg-h">${finEsc(label)}${meta ? ` <small>${finEsc(meta)}</small>` : ''}</h5>
+        <table class="ms-xg-tbl"><thead><tr><th>입력 그룹</th><th>적중률</th><th>Brier</th><th>Brier 변화<br><small>맨 위 대비</small></th></tr></thead><tbody>${body}</tbody></table>
+    </div>`;
+};
+
 const msXmarketSection = (D, only) => {
     const U = D.ussk && D.ussk.schema_version === 'us-semis-to-kr-v1' ? D.ussk : null;
     const A = D.asus && D.asus.schema_version === 'asia-semis-to-us-memory-v1' ? D.asus : null;
@@ -2155,6 +2192,12 @@ const msXmarketSection = (D, only) => {
     };
     const chips = targets.map((k) => `<button class="mm-view-btn ${k === t ? 'on' : ''}" data-ms-xm="${k}">${finEsc(N[k] || k)}</button>`).join('');
     const when = toKr ? '한국 장' : '미국 장';
+    // Group scoreboards. The 샌디스크(sndk) block is scored over its own short window,
+    // so it gets its own toggle rather than extra rows in the long-history table.
+    const groups = E.doc.groups_ko || {};
+    const gBody = msXmGroupTable(E.v.opening, groups, '시가 방향') + msXmGroupTable(E.v.closing, groups, '종가 방향');
+    const sndkV = (toKr && U && U.validation && U.validation[t] ? U.validation[t].sndk : null) || null;
+    const sBody = sndkV ? msXmGroupTable(sndkV.opening, groups, '시가 방향') + msXmGroupTable(sndkV.closing, groups, '종가 방향') : '';
     return `
     <section class="fin-block fin-block-wide">
         <div class="ms-dir-section-head"><h2>예측 대상별 보기</h2><span class="ms-dir-badge is-muted">연구용 · 매매 신호 아님</span></div>
@@ -2165,6 +2208,12 @@ const msXmarketSection = (D, only) => {
         <h4 class="ms-sub-h">지금까지 얼마나 맞았나</h4>
         ${msXmHitLine((E.v.opening || {}).best, fs.opening, '시가 방향')}
         ${msXmHitLine((E.v.closing || {}).best, fs.closing, '종가 방향')}
+        ${gBody ? `<details class="ms-xg"><summary>산업별로 입력을 더하면 어떻게 달라지나</summary>
+            <p class="fin-note">아래로 내려갈수록 입력이 늘어납니다. Brier 는 확률이 실제와 얼마나 가까웠는지로, <b>낮을수록 좋습니다</b>. 「Brier 변화」는 맨 윗줄 그룹보다 얼마나 줄었는지(−가 개선)이고, p 가 0.05 이하면 표본 탓으로 보기 어려운 차이입니다. 「채택」은 <b>Brier 기준</b>으로 고른 그룹이라, 적중률이 더 낮은데 채택되기도 합니다.</p>
+            ${gBody}</details>` : ''}
+        ${sBody ? `<details class="ms-xg"><summary>샌디스크를 더한 효과 (표본 기간이 다름)</summary>
+            <p class="fin-note">샌디스크(SNDK)는 2026년에야 따로 거래되기 시작해, 위 표와 <b>표본 기간도 일수도 다릅니다</b>. 두 표의 적중률을 바로 견주지 마세요. 아직 표본이 쌓이는 중이라 차이가 뒤집힐 수 있습니다.</p>
+            ${sBody}</details>` : ''}
         <p class="fin-note">${finEsc((E.v.opening || {}).best ? `${(E.v.opening.best.years && Object.keys(E.v.opening.best.years)[0]) || ''}년부터` : '')} 분기마다 그 이전 자료로만 학습한 모델이 이후 날들을 맞힌 기록(정답 일수/전체 일수)이고, 「실시간」은 장이 열리기 전에 실제로 낸 예측의 결과입니다. 확률이 50% 이상이면 상승으로 봅니다. ${toKr ? '매일 07:30 KST' : '매일 18:00 KST'}에 갱신됩니다.</p>
     </section>`;
 };
