@@ -1,6 +1,6 @@
 {
  "schema": "gbr_personnel_v1",
- "as_of": "2026-12-10",
+ "as_of": "2026-12-13",
  "country": "GBR",
  "cutoff_ko": "행정부는 총리와 내각사무처 이사회 각료, 총리 수석개인비서와 부장, 사무차관, 국가안보 부보좌관까지다. 의회는 하원·상원 정당 의석이다. 지방은 스코틀랜드·웨일스·북아일랜드 수반과, 번햄 총리 취임 뒤 공식 페이지가 바뀐 그레이터맨체스터 시장만 넣었다. 12-10판: 내각 28개 직책, 하원의장단 4명, 제1야당 프런트벤치 27개 직책을 의회 Members API(2026-12-09 GitHub Actions 수집, source_fetch/ukfr-politics-1210)로 더했고 상원 의석을 갱신했다.",
  "not_in_this_file": [
@@ -403,25 +403,25 @@
     "official_url": "https://members.parliament.uk/member/467/career"
    },
    {
-    "role": "부의장(세입위원회 위원장·부위원장 중 하나)",
-    "name": "Caroline Nokes",
-    "member_id": 4048,
-    "official_url": "https://members.parliament.uk/member/4048/career"
+    "role": "수석부의장·세입위원회 위원장",
+    "name": "Ms Nusrat Ghani",
+    "member_id": 4460,
+    "official_url": "https://members.parliament.uk/member/4460/career"
    },
    {
-    "role": "부의장(세입위원회 위원장·부위원장 중 하나)",
+    "role": "제1부의장",
     "name": "Judith Cummins",
     "member_id": 4391,
     "official_url": "https://members.parliament.uk/member/4391/career"
    },
    {
-    "role": "부의장(세입위원회 위원장·부위원장 중 하나)",
-    "name": "Ms Nusrat Ghani",
-    "member_id": 4460,
-    "official_url": "https://members.parliament.uk/member/4460/career"
+    "role": "제2부의장",
+    "name": "Caroline Nokes",
+    "member_id": 4048,
+    "official_url": "https://members.parliament.uk/member/4048/career"
    }
   ],
-  "speaker_source_url": "https://members-api.parliament.uk/api/Posts/SpeakerAndDeputies/2026-12-09",
+  "speaker_source_url": "https://publications.parliament.uk/pa/cm/listgovt.htm",
   "opposition_frontbench": [
    {
     "role_local": "Leader of HM Official Opposition",
@@ -650,7 +650,70 @@
   ],
   "opposition_source_url": "https://members-api.parliament.uk/api/Posts/OppositionPosts",
   "seats_checked": "2026-12-09 Members API StateOfTheParties/1: 11-03 표와 같음(650석).",
-  "speaker_note_ko": "API(SpeakerAndDeputies)는 의장과 부의장 3명을 순서만 주고 세부 직함을 주지 않아 부의장 직함은 구분하지 않았다."
+  "speaker_note_ko": "2026–27 회기 하원 사무국이 의장과 세 부의장의 직책을 공표했다.",
+  "composition_as_of": "2026-12-09",
+  "leadership": [
+   {
+    "name": "Alan Campbell",
+    "role": "정부 하원 의사일정 책임자",
+    "source_url": "https://members.parliament.uk/government/cabinet",
+    "party": "Labour"
+   },
+   {
+    "name": "Anneliese Midgley",
+    "role": "정부 원내총무",
+    "source_url": "https://members.parliament.uk/government/department?departmentId=105",
+    "party": "Labour"
+   },
+   {
+    "name": "Mark Tami",
+    "role": "정부 부원내총무",
+    "source_url": "https://members.parliament.uk/government/department?departmentId=105",
+    "party": "Labour"
+   },
+   {
+    "name": "Kemi Badenoch",
+    "role": "공식 야당 대표",
+    "source_url": "https://members-api.parliament.uk/api/Posts/OppositionPosts",
+    "party": "Conservative"
+   },
+   {
+    "name": "Jesse Norman",
+    "role": "공식 야당 하원 의사일정 책임자",
+    "source_url": "https://members-api.parliament.uk/api/Posts/OppositionPosts",
+    "party": "Conservative"
+   },
+   {
+    "name": "Rebecca Harris",
+    "role": "공식 야당 원내총무",
+    "source_url": "https://members-api.parliament.uk/api/Posts/OppositionPosts",
+    "party": "Conservative"
+   },
+   {
+    "name": "Ed Davey",
+    "role": "당대표",
+    "source_url": "https://members.parliament.uk/member/188/career",
+    "party": "Liberal Democrat"
+   },
+   {
+    "name": "Dave Doogan",
+    "role": "웨스트민스터 원내대표",
+    "source_url": "https://www.snp.org/we-are-fighting-to-escape-from-a-westminster-economy-that-no-longer-works-for-anyone/",
+    "party": "Scottish National Party"
+   },
+   {
+    "name": "Nigel Farage",
+    "role": "당대표·하원의원",
+    "source_url": "https://reformparty.uk/news/nigel-farage-eu-surrender-speech",
+    "party": "Reform UK"
+   },
+   {
+    "name": "Ellie Chowns",
+    "role": "하원 원내대표",
+    "source_url": "https://greenparty.org.uk/2026/08/25/green-mp-ellie-chowns-urges-foreign-secretary-to-end-uk-complicity-in-war-crimes/",
+    "party": "Green Party"
+   }
+  ]
  },
  "house_of_lords": {
   "source_url": "https://members-api.parliament.uk/api/Parties/StateOfTheParties/2/2026-12-09",
@@ -706,7 +769,76 @@
     "seats": 1
    }
   ],
-  "seats_checked": "2026-12-09 수집. 11-03 대비 보수 247→244, 자민 79→77, 무소속(Non-affiliated) 44→45."
+  "seats_checked": "2026-12-09 수집. 11-03 대비 보수 247→244, 자민 79→77, 무소속(Non-affiliated) 44→45.",
+  "composition_as_of": "2026-12-09",
+  "presiding_officers": [
+   {
+    "name": "Michael Forsyth",
+    "role": "상원의장",
+    "source_url": "https://www.parliament.uk/about/faqs/house-of-lords-faqs/lords-members/"
+   },
+   {
+    "name": "Lord Ponsonby of Shulbrede",
+    "role": "상원 수석부의장",
+    "source_url": "https://www.parliament.uk/business/lords/whos-in-the-house-of-lords/members-and-their-roles/senior-deputy-speaker/"
+   }
+  ],
+  "leadership": [
+   {
+    "name": "Angela Smith",
+    "role": "정부 상원 원내대표",
+    "source_url": "https://www.parliament.uk/about/faqs/house-of-lords-faqs/lords-spokes/",
+    "party": "Labour"
+   },
+   {
+    "name": "Lord Collins of Highbury",
+    "role": "정부 상원 부원내대표",
+    "source_url": "https://www.parliament.uk/about/faqs/house-of-lords-faqs/lords-spokes/",
+    "party": "Labour"
+   },
+   {
+    "name": "Roy Kennedy",
+    "role": "정부 원내총무",
+    "source_url": "https://www.parliament.uk/about/faqs/house-of-lords-faqs/lords-spokes/",
+    "party": "Labour"
+   },
+   {
+    "name": "Nicholas True",
+    "role": "공식 야당 상원 원내대표",
+    "source_url": "https://www.parliament.uk/about/faqs/house-of-lords-faqs/lords-spokes/",
+    "party": "Conservative"
+   },
+   {
+    "name": "Earl Howe",
+    "role": "공식 야당 상원 부원내대표",
+    "source_url": "https://www.parliament.uk/about/faqs/house-of-lords-faqs/lords-spokes/",
+    "party": "Conservative"
+   },
+   {
+    "name": "Baroness Williams of Trafford",
+    "role": "공식 야당 원내총무",
+    "source_url": "https://www.parliament.uk/about/faqs/house-of-lords-faqs/lords-spokes/",
+    "party": "Conservative"
+   },
+   {
+    "name": "Lord Purvis of Tweed",
+    "role": "상원 원내대표",
+    "source_url": "https://www.parliament.uk/about/faqs/house-of-lords-faqs/lords-spokes/",
+    "party": "Liberal Democrat"
+   },
+   {
+    "name": "Lord Goddard of Stockport",
+    "role": "상원 원내총무",
+    "source_url": "https://www.parliament.uk/about/faqs/house-of-lords-faqs/lords-spokes/",
+    "party": "Liberal Democrat"
+   },
+   {
+    "name": "The Earl of Kinnoull",
+    "role": "크로스벤치 대표",
+    "source_url": "https://www.parliament.uk/about/faqs/house-of-lords-faqs/lords-spokes/",
+    "party": "Crossbench"
+   }
+  ]
  },
  "devolved": {
   "scotland": {
@@ -822,7 +954,7 @@
  "devolved_legislatures": {
   "scotland": {
    "source_url": "https://www.parliament.scot/-/media/files/spice/factsheets/msps/state-of-the-parties-session-7.pdf",
-   "as_of": "2026-10-19",
+   "as_of": "2026-12-02",
    "seats": 129,
    "majority": 65,
    "presiding_officer": {
@@ -849,7 +981,7 @@
     },
     {
      "name": "Reform UK",
-     "seats": 16
+     "seats": 15
     },
     {
      "name": "Scottish Green Party",
@@ -865,17 +997,78 @@
     },
     {
      "name": "Independent",
-     "seats": 1,
-     "note": "아만다 블랜드. 2026-10-19 개혁당에서 물러난 뒤."
+     "seats": 2,
+     "note": "아만다 블랜드와 그레이엄 심프슨. 각각 10월 19일, 12월 1일 개혁당에서 이탈."
     },
     {
      "name": "No Party Affiliation",
      "seats": 1
     }
+   ],
+   "presiding_officers": [
+    {
+     "name": "Kenneth Gibson",
+     "role": "의장",
+     "source_url": "https://www.parliament.scot/about/how-parliament-works/parliament-organisations-groups-and-people/presiding-officer-and-deputy-presiding-officers"
+    },
+    {
+     "name": "Clare Adamson",
+     "role": "부의장",
+     "source_url": "https://www.parliament.scot/about/how-parliament-works/parliament-organisations-groups-and-people/presiding-officer-and-deputy-presiding-officers"
+    },
+    {
+     "name": "Katy Clark",
+     "role": "부의장",
+     "source_url": "https://www.parliament.scot/about/how-parliament-works/parliament-organisations-groups-and-people/presiding-officer-and-deputy-presiding-officers"
+    }
+   ],
+   "leadership": [
+    {
+     "name": "John Swinney",
+     "role": "자치정부 수반·당대표",
+     "source_url": "https://www.parliament.scot/-/media/files/spice/factsheets/msps/current-party-leaders-and-spokespersons-session-7.pdf",
+     "party": "Scottish National Party"
+    },
+    {
+     "name": "Michael Marra",
+     "role": "당대표",
+     "source_url": "https://www.parliament.scot/-/media/files/spice/factsheets/msps/current-party-leaders-and-spokespersons-session-7.pdf",
+     "party": "Scottish Labour"
+    },
+    {
+     "name": "Malcolm Offord",
+     "role": "스코틀랜드 당대표",
+     "source_url": "https://www.parliament.scot/-/media/files/spice/factsheets/msps/current-party-leaders-and-spokespersons-session-7.pdf",
+     "party": "Reform UK"
+    },
+    {
+     "name": "Ross Greer",
+     "role": "공동대표",
+     "source_url": "https://www.parliament.scot/-/media/files/spice/factsheets/msps/current-party-leaders-and-spokespersons-session-7.pdf",
+     "party": "Scottish Green Party"
+    },
+    {
+     "name": "Gillian Mackay",
+     "role": "공동대표",
+     "source_url": "https://www.parliament.scot/-/media/files/spice/factsheets/msps/current-party-leaders-and-spokespersons-session-7.pdf",
+     "party": "Scottish Green Party"
+    },
+    {
+     "name": "Russell Findlay",
+     "role": "당대표",
+     "source_url": "https://www.parliament.scot/-/media/files/spice/factsheets/msps/current-party-leaders-and-spokespersons-session-7.pdf",
+     "party": "Scottish Conservative and Unionist Party"
+    },
+    {
+     "name": "Alex Cole-Hamilton",
+     "role": "당대표",
+     "source_url": "https://www.parliament.scot/-/media/files/spice/factsheets/msps/current-party-leaders-and-spokespersons-session-7.pdf",
+     "party": "Scottish Liberal Democrats"
+    }
    ]
   },
   "wales": {
-   "source_url": "https://senedd.wales/how-we-work/our-role/future-senedd-reform/senedd-election-and-member-changes-frequently-asked-questions/",
+   "source_url": "https://senedd.wales/how-we-work/our-role/future-senedd-reform/frequently-asked-questions/",
    "election": "2026-05-07",
    "seats": 96,
    "majority": 49,
@@ -912,6 +1105,44 @@
      "name": "Welsh Liberal Democrats",
      "seats": 1,
      "vote_share": 4.46
+    }
+   ],
+   "presiding_officers": [
+    {
+     "name": "Huw Irranca-Davies",
+     "role": "의장 (Llywydd)",
+     "source_url": "https://senedd.wales/senedd-now/news/new-llywydd-and-deputy-presiding-officer-elected/"
+    },
+    {
+     "name": "Kerry Ferguson",
+     "role": "부의장",
+     "source_url": "https://senedd.wales/senedd-now/news/new-llywydd-and-deputy-presiding-officer-elected/"
+    }
+   ],
+   "leadership": [
+    {
+     "name": "Rhun ap Iorwerth",
+     "role": "자치정부 수반·당대표",
+     "source_url": "https://senedd.wales/people/rhun-ap-iorwerth-ms/",
+     "party": "Plaid Cymru"
+    },
+    {
+     "name": "Dan Thomas",
+     "role": "원내대표",
+     "source_url": "https://research.senedd.wales/research-articles/a-first-phase-of-legislation-the-welsh-government-s-legislative-priorities/",
+     "party": "Reform UK"
+    },
+    {
+     "name": "Ken Skates",
+     "role": "원내대표",
+     "source_url": "https://research.senedd.wales/research-articles/a-first-phase-of-legislation-the-welsh-government-s-legislative-priorities/",
+     "party": "Welsh Labour"
+    },
+    {
+     "name": "Darren Millar",
+     "role": "원내대표",
+     "source_url": "https://research.senedd.wales/research-articles/a-first-phase-of-legislation-the-welsh-government-s-legislative-priorities/",
+     "party": "Welsh Conservatives"
     }
    ]
   },
@@ -952,7 +1183,105 @@
      "name": "People Before Profit Alliance",
      "seats": 1
     }
-   ]
+   ],
+   "as_of": "2026-12-13",
+   "presiding_officers": [
+    {
+     "name": "Edwin Poots",
+     "role": "의장",
+     "source_url": "https://www.niassembly.gov.uk/assembly-business/office-of-the-speaker/"
+    },
+    {
+     "name": "Carál Ní Chuilín",
+     "role": "수석부의장",
+     "source_url": "https://www.niassembly.gov.uk/assembly-business/office-of-the-speaker/"
+    },
+    {
+     "name": "John Blair",
+     "role": "부의장",
+     "source_url": "https://www.niassembly.gov.uk/assembly-business/office-of-the-speaker/"
+    },
+    {
+     "name": "Steve Aiken",
+     "role": "부의장",
+     "source_url": "https://www.niassembly.gov.uk/assembly-business/office-of-the-speaker/"
+    }
+   ],
+   "leadership": [
+    {
+     "name": "Michelle O’Neill",
+     "role": "자치정부 공동수반 (First Minister)",
+     "source_url": "https://www.executiveoffice-ni.gov.uk/articles/executive-office-ministers",
+     "party": "Sinn Féin"
+    },
+    {
+     "name": "Emma Little-Pengelly",
+     "role": "자치정부 공동수반 (deputy First Minister)",
+     "source_url": "https://www.executiveoffice-ni.gov.uk/articles/executive-office-ministers",
+     "party": "Democratic Unionist Party"
+    },
+    {
+     "name": "Sinéad Ennis",
+     "role": "의사운영위 대표",
+     "source_url": "https://www.niassembly.gov.uk/assembly-business/committees/2022-2027/business/",
+     "party": "Sinn Féin"
+    },
+    {
+     "name": "Philip McGuigan",
+     "role": "의사운영위 대표",
+     "source_url": "https://www.niassembly.gov.uk/assembly-business/committees/2022-2027/business/",
+     "party": "Sinn Féin"
+    },
+    {
+     "name": "David Brooks",
+     "role": "의사운영위 대표",
+     "source_url": "https://www.niassembly.gov.uk/assembly-business/committees/2022-2027/business/",
+     "party": "Democratic Unionist Party"
+    },
+    {
+     "name": "Trevor Clarke",
+     "role": "의사운영위 대표",
+     "source_url": "https://www.niassembly.gov.uk/assembly-business/committees/2022-2027/business/",
+     "party": "Democratic Unionist Party"
+    },
+    {
+     "name": "Paula Bradshaw",
+     "role": "의사운영위 대표",
+     "source_url": "https://www.niassembly.gov.uk/assembly-business/committees/2022-2027/business/",
+     "party": "Alliance Party"
+    },
+    {
+     "name": "Nuala McAllister",
+     "role": "의사운영위 대표",
+     "source_url": "https://www.niassembly.gov.uk/assembly-business/committees/2022-2027/business/",
+     "party": "Alliance Party"
+    },
+    {
+     "name": "Diana Armstrong",
+     "role": "의사운영위 대표",
+     "source_url": "https://www.niassembly.gov.uk/assembly-business/committees/2022-2027/business/",
+     "party": "Ulster Unionist Party"
+    },
+    {
+     "name": "John Stewart",
+     "role": "의사운영위 대표",
+     "source_url": "https://www.niassembly.gov.uk/assembly-business/committees/2022-2027/business/",
+     "party": "Ulster Unionist Party"
+    },
+    {
+     "name": "Patsy McGlone",
+     "role": "의사운영위 대표",
+     "source_url": "https://www.niassembly.gov.uk/assembly-business/committees/2022-2027/business/",
+     "party": "Social Democratic and Labour Party"
+    },
+    {
+     "name": "Colin McGrath",
+     "role": "의사운영위 대표",
+     "source_url": "https://www.niassembly.gov.uk/assembly-business/committees/2022-2027/business/",
+     "party": "Social Democratic and Labour Party"
+    }
+   ],
+   "power_sharing_source_url": "https://education.niassembly.gov.uk/post-16/assembly-executive"
   }
  }
 }

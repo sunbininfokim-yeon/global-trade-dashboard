@@ -18,13 +18,23 @@
 .lobby-card-meta button {padding:2px 8px;font-size:12px}
 .lobby-facets {display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:8px 0 14px}
 .lobby-facet h3 {font-size:13px;margin:0 0 6px;opacity:.8}
+.lobby-facets-box {margin:6px 0 14px}.lobby-facets-box>summary {font-size:13px;opacity:.85;padding:6px 0}
+@media(max-width:600px){
+  .lobbying table.lobby-fara-table {min-width:0;table-layout:auto}
+  .lobby-fara-table thead {display:none}
+  .lobby-fara-table tr {display:block;padding:10px 0;border-bottom:1px solid #7774}
+  .lobbying .lobby-fara-table td {display:flex;gap:10px;min-width:0;padding:3px 0;border:0}
+  .lobby-fara-table td::before {content:attr(data-label);flex:0 0 74px;opacity:.6;font-size:12px}
+  .lobby-fara-table td:first-child {font-weight:600}.lobby-fara-table td:first-child::before {content:none}
+  .lobby-fara-table td small {display:inline;margin:0 0 0 6px}
+}
 @media(max-width:600px){.lobbying{padding:10px}.lobbying form>*{flex:1 1 40%}.lobbying input{flex-basis:100%}.lobbying th,.lobbying td{padding:9px 6px}.lobbying table{table-layout:fixed;min-width:570px}.lobby-cases button{text-align:left;line-height:1.5;width:100%}}
 
 .lobbying .lobby-search-primary {display:grid;grid-template-columns:minmax(0,1fr) auto auto;margin:16px 0 28px}
 .lobbying .lobby-search-primary input {min-width:0}
 .lobby-browse-section {margin:0 0 25px}
 .lobby-browse-section h3 {margin:0 0 10px}
-.lobby-browse-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px}
+.lobby-browse-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .lobbying .lobby-browse-tile {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;padding:8px 12px;border:1px solid #7776;border-radius:8px;background:var(--bg-secondary,#242a34);color:inherit;text-decoration:none;box-sizing:border-box}
 .lobbying .lobby-browse-tile:hover,.lobbying .lobby-browse-tile:focus-visible {border-color:var(--link-color,#83b9ff);background:var(--bg-tertiary,#2e3946)}
 .lobby-browse-tile span {opacity:.75}
