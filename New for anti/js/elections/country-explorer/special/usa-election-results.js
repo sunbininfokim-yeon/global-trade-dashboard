@@ -1,8 +1,8 @@
 import { escapeHtml, formatDate, personLinkHtml } from '../../ui.js';
-import { seatLegend } from './hemicycle.js';
+import { seatLegend } from './hemicycle.js?v=3';
 import { outcomeWithCertification, publishedFederalSeats } from '../../data/election-overview.js?v=7';
 import { mountMidtermAnalysis } from './usa-midterm-analysis.js?v=4';
-import { usaPoliticsFocusSlot } from './usa-politics-news.js?v=usgeo8';
+import { usaPoliticsFocusSlot } from './usa-politics-news.js?v=usgeo9';
 import { callLine, recountLine } from './usa-race-result.js';
 
 const PARTIES = {

@@ -1,5 +1,5 @@
 import { escapeHtml } from '../../ui.js';
-import { card, disclosure, noteLine } from './org-chart.js';
+import { card, disclosure, noteLine } from './org-chart.js?v=4';
 
 // 지도 블록 옆에 상시로 붙는 47개 도도부현 요약. 미국의 주 대시보드에 해당하는
 // 자리지만, 일본 쪽은 지사 명부까지만 있고 현의회 의석은 매니페스트가
