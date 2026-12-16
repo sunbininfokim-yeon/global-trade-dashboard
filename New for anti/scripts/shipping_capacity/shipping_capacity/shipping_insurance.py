@@ -206,6 +206,7 @@ def collect_jwc(cfg: dict[str, Any], fetcher: Callable[[str], bytes] = fetch) ->
     page = parse_jwc_page(fetcher(page_url).decode("utf-8", "replace"), page_url)
     text, text_source = page.pop("page_text"), "page"
     country_text = text
+    definitions = ""
     if page["latest_pdf_url"]:
         try:
             pages = pdf_pages(fetcher(page["latest_pdf_url"]))
@@ -215,6 +216,7 @@ def collect_jwc(cfg: dict[str, Any], fetcher: Callable[[str], bytes] = fetch) ->
         if pages and len(" ".join(pages)) > 200:
             text, text_source = " ".join(pages), "pdf"
             country_text = listing_text(pages)
+            definitions = " ".join(p for p in pages if p.count("°") >= 5)
             page["circular_date"] = page["circular_date"] or date_near(text, page["circular"])
     return {
         "status": "ok",
@@ -223,11 +225,28 @@ def collect_jwc(cfg: dict[str, Any], fetcher: Callable[[str], bytes] = fetch) ->
         **page,
         "text_source": text_source,
         "fetched_at": datetime.now(timezone.utc).isoformat(),
-        "areas": [{**a, **({"sea_polygon": src["sea_polygon"], "polygon_approx": True} if src.get("sea_polygon") else {})}
-                  for a, src in zip(match_areas(text, cfg["areas"]), cfg["areas"])],
+        "areas": [{**a, **area_extras(src, definitions)} for a, src in zip(match_areas(text, cfg["areas"]), cfg["areas"])],
         "listed_countries": _countries(country_text, cfg, fetcher, text),
         "note_ko": "JWC 지정 해역은 보험 계약상 추가 전쟁위험 보험료 협의 대상 해역이라는 뜻이며 요율 자체가 아니다. 키워드 매칭이므로 발췌문으로 확인할 것.",
     }
+
+
+AREA_FIELDS = ("risk_types", "cover_tier", "cover_note_ko", "notes_ko", "notes_as_of", "countries_iso3", "sources")
+
+
+def area_extras(src: dict[str, Any], definitions: str) -> dict[str, Any]:
+    """Config text that travels with an area (editorial, dated), its map
+    outline, and the circular's own boundary wording for it when present."""
+    out = {k: src[k] for k in AREA_FIELDS if k in src}
+    if src.get("sea_polygon"):
+        out["sea_polygon"] = src["sea_polygon"]
+        out["polygon_basis"] = src.get("polygon_basis", "approx")
+    for kw in src.get("definition_keywords", []):
+        m = re.search(rf"\b{re.escape(kw)}\b", definitions, re.I)
+        if m:
+            out["definition_en"] = definitions[m.start():m.start() + 900].strip()
+            break
+    return out
 
 
 def _countries(text: str, cfg: dict[str, Any], fetcher: Callable[[str], bytes], full_text: str | None = None) -> list[dict[str, Any]] | None:

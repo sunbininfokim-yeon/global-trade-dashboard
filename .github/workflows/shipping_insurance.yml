@@ -48,7 +48,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           python -m shipping_capacity.shipping_insurance --output "$RUNNER_TEMP/shipping_insurance_v1.json" || true
-          [ -f "$RUNNER_TEMP/shipping_insurance_v1.json" ] && python -c "import json,sys; d=json.load(open(sys.argv[1])); j=d['jwc']; print(json.dumps({k:j.get(k) for k in ('circular','circular_date','latest_pdf_url','text_source','circulars_seen')}, indent=1)); [print(a['id'], a['listed'], '|', (a['excerpt'] or '')[:200]) for a in j['areas']]" "$RUNNER_TEMP/shipping_insurance_v1.json" || true
+          [ -f "$RUNNER_TEMP/shipping_insurance_v1.json" ] && python -c "import json,sys; d=json.load(open(sys.argv[1])); j=d['jwc']; [print(a['id'], 'DEF', a.get('definition_en','')[:900]) for a in j['areas']]; print(json.dumps({k:j.get(k) for k in ('circular','circular_date','latest_pdf_url','text_source','circulars_seen')}, indent=1)); [print(a['id'], a['listed'], '|', (a['excerpt'] or '')[:200]) for a in j['areas']]" "$RUNNER_TEMP/shipping_insurance_v1.json" || true
           [ -f "$RUNNER_TEMP/shipping_insurance_v1.json" ] && { echo "BEGIN_INSURANCE_JSON"; python -c "import json,sys; print(json.dumps(json.load(open(sys.argv[1])), ensure_ascii=False))" "$RUNNER_TEMP/shipping_insurance_v1.json"; echo "END_INSURANCE_JSON"; } || true
 
       - name: Collect
