@@ -1,6 +1,6 @@
 {
   "schema_version": "official-reports-v1",
-  "generated_at": "2026-12-15T19:36:13.169623+00:00",
+  "generated_at": "2026-12-16T09:13:13.564596+00:00",
   "model": {
     "name": "official_reports_learnable_v1",
     "description": "Official sources only (US/JP/CN/EU/UK public RSS·HTML). Domains: economy/finance/diplomacy/security/agriculture. Series catalog + label_history for collaborative learning. No Dropbox.",
@@ -15,12 +15,12 @@
     }
   },
   "stats": {
-    "sources_ok": 10,
-    "sources_failed": 0,
-    "raw_items": 166,
-    "scored": 166,
+    "sources_ok": 9,
+    "sources_failed": 1,
+    "raw_items": 160,
+    "scored": 160,
     "selected": 40,
-    "indicators": 16
+    "indicators": 12
   },
   "feed_status": [
     {
@@ -88,9 +88,9 @@
     },
     {
       "source_id": "us_usda_fas_newsroom",
-      "ok": true,
-      "count": 6,
-      "error": null,
+      "ok": false,
+      "count": 0,
+      "error": "HTTPError: HTTP Error 403: Forbidden",
       "mode": "live"
     }
   ],
@@ -260,62 +260,6 @@
       "published_at": "2026-12-06T23:50:00+00:00",
       "site_slot": "finance.policy",
       "significance": 2.306
-    },
-    {
-      "series_id": "JP_BOJ_POLICY",
-      "label_ko": "일본은행 정책·공표",
-      "country": "JPN",
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "title": "Bank of Japan's Transactions with the Government (Nov.)",
-      "url": "http://www.boj.or.jp/en/statistics/boj/other/tseifu/release/2026/seifu2611.pdf",
-      "published_at": "2026-12-06T23:50:00+00:00",
-      "site_slot": "finance.policy",
-      "significance": 2.306
-    },
-    {
-      "series_id": "JP_BOJ_POLICY",
-      "label_ko": "일본은행 정책·공표",
-      "country": "JPN",
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "title": "Market Operations by the Bank of Japan (Nov.)",
-      "url": "http://www.boj.or.jp/en/statistics/boj/fm/ope/m_release/2026/ope2611.xlsx",
-      "published_at": "2026-12-06T23:50:00+00:00",
-      "site_slot": "finance.policy",
-      "significance": 2.306
-    },
-    {
-      "series_id": "JP_BOJ_POLICY",
-      "label_ko": "일본은행 정책·공표",
-      "country": "JPN",
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "title": "Japanese Government Bonds Held by the Bank of Japan",
-      "url": "http://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261130.xlsx",
-      "published_at": "2026-12-02T08:00:00+00:00",
-      "site_slot": "finance.policy",
-      "significance": 2.306
-    },
-    {
-      "series_id": "JP_BOJ_POLICY",
-      "label_ko": "일본은행 정책·공표",
-      "country": "JPN",
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "title": "Collateral Accepted by the Bank of Japan (End of Nov.)",
-      "url": "http://www.boj.or.jp/en/statistics/boj/other/col/col2611.xlsx",
-      "published_at": "2026-12-02T08:00:00+00:00",
-      "site_slot": "finance.policy",
-      "significance": 2.306
     }
   ],
   "ticker_items": [
@@ -425,6 +369,41 @@
       "site_slot": "finance.policy"
     },
     {
+      "id": "c6783dd23a60377e",
+      "published_at": "2026-12-16T03:20:42+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/releases/2026/12/president-trumps-blockbuster-g20-summit-delivers-historic-trade-and-security-wins-for-america/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "diplomacy",
+        "security"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "President Trump’s Blockbuster G20 Summit Delivers Historic Trade and Security Wins for America",
+        "original_lang": "en",
+        "ko": "[USA·경제] President Trump’s Blockbuster G20 Summit Delivers Historic Trade and Security Wins for America"
+      },
+      "summary": "President Donald J. Trump hosted the world’s most powerful leaders on American soil for a G20 Summit unlike any before it: no climate extremism or anti-growth agendas, just a relentless focus on jobs, energy, trade, and innovation. In two days, President Trump locked in blockbust",
+      "scores": {
+        "significance": 3.059,
+        "final": 3.059
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
       "id": "45e683981d7c402d",
       "published_at": "2026-12-01T05:00:00+00:00",
       "source": {
@@ -451,42 +430,6 @@
       "scores": {
         "significance": 2.862,
         "final": 2.862
-      },
-      "rank_reasons": [
-        "domains:economy,finance,diplomacy"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "75956dead0361fdc",
-      "published_at": "2026-12-09T20:15:56+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bills-h-r-973-h-r-1190-h-r-2478-h-r-5235-h-r-9496-and-h-r-1155-signed-into-law/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy",
-        "diplomacy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Congressional Bills H.R. 973, H.R. 1190, H.R. 2478, H.R. 5235, H.R. 9496, and H.R. 1155 Signed into Law",
-        "original_lang": "en",
-        "ko": "[USA·금융] Congressional Bills H.R. 973, H.R. 1190, H.R. 2478, H.R. 5235, H.R. 9496, and H.R. 1155 Signed into Law"
-      },
-      "summary": "On Wednesday, December 9, 2026, the President signed into law: H.R. 973, the “Setting Consumer Standards for Lithium-Ion Batteries Act,” which requires the creation of consumer standards for lithium-ion batteries used in light electric vehicles, e-bikes, and e-mobility devices; H",
-      "scores": {
-        "significance": 2.852,
-        "final": 2.852
       },
       "rank_reasons": [
         "domains:economy,finance,diplomacy"
@@ -772,6 +715,111 @@
       "site_slot": "ticker"
     },
     {
+      "id": "cc1e83ce4d8f8515",
+      "published_at": "2026-12-15T23:17:19+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/releases/2026/12/defend-our-nation-protect-our-troops-and-secure-our-homeland-the-time-to-reauthorize-fisa-section-702-is-now/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Defend Our Nation, Protect our Troops, and Secure Our Homeland: The Time to Reauthorize FISA Section 702 Is Now",
+        "original_lang": "en",
+        "ko": "[USA·안보] Defend Our Nation, Protect our Troops, and Secure Our Homeland: The Time to Reauthorize FISA Section 702 Is Now"
+      },
+      "summary": "FISA Section 702 is a vital national security tool that has helped thwart terrorist plots, dismantle fentanyl trafficking, and protect American troops overseas. It has unequivocally saved thousands of lives and remains an indispensable tool to identify and disrupt threats before ",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "20e4b9543f1be264",
+      "published_at": "2026-12-15T20:07:44+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/briefings-statements/2026/12/first-lady-melania-trumps-fostering-the-future-togethers-g20-leaders-summit-features-private-sector-tech-companies-google-zoom-intel/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "diplomacy",
+        "economy",
+        "security"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "First Lady Melania Trump’s Fostering the Future Together’s G20 Leaders’ Summit Features Private Sector Tech Companies: Google, Zoom, Intel",
+        "original_lang": "en",
+        "ko": "[USA·외교] First Lady Melania Trump’s Fostering the Future Together’s G20 Leaders’ Summit Features Private Sector Tech Companies: Google, Zoom, Intel"
+      },
+      "summary": "First Lady Melania Trump’s Fostering the Future Together’s global coalition of 60 Member Nations reconvened for its second session at the G20 Leaders’ Summit in Miami today. Private-sector technology companies took the stage on day two, aligned with Mrs. Trump’s mission to empowe",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "55f5f91d529802f3",
+      "published_at": "2026-12-15T19:34:10+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/presidential-actions/2026/12/doral-declaration/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "diplomacy",
+        "economy",
+        "security"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Doral Declaration",
+        "original_lang": "en",
+        "ko": "[USA·외교] Doral Declaration"
+      },
+      "summary": "We, Leaders of the G20 who assembled in Miami, Florida, for a historic summit hosted by President Donald J. Trump in the 250th year of the United States’ independence, discussed ways to promote prosperity and development through regulatory modernization, energy abundance, innovat",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
       "id": "0a0c51830316c1c4",
       "published_at": "2026-12-14T20:57:45+00:00",
       "source": {
@@ -900,6 +948,41 @@
         "ko": "[USA·안보] Congressional Bill H.R. 1520 Signed into Law"
       },
       "summary": "On Saturday, December 12, 2026, the President signed into law: H.R. 1520, the “Further Continuing Appropriations, Legislative Branch, Military Construction and Veterans Affairs, and Extensions Act, 2027,” which provides full-year Fiscal Year 2027 appropriations for the legislativ",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "bfd312ff19bf81e6",
+      "published_at": "2026-12-11T22:34:00+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-strengthens-american-cybersecurity-in-the-era-of-super-intelligence/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Fact Sheet: President Donald J. Trump Strengthens American Cybersecurity in the Era of Super Intelligence",
+        "original_lang": "en",
+        "ko": "[USA·안보] Fact Sheet: President Donald J. Trump Strengthens American Cybersecurity in the Era of Super Intelligence"
+      },
+      "summary": "STRENGTHENING CRITICAL INFRASTRUCTURE: Today, President Donald J. Trump signed a National Security Presidential Memorandum (NSPM) to make Americans safer by enhancing ongoing efforts to strengthen U.S government and private-sector critical infrastructure systems. SECURING TECHNOL",
       "scores": {
         "significance": 2.438,
         "final": 2.438
@@ -1561,146 +1644,6 @@
         "original": "Monetary Base and the Bank of Japan's Transactions (Nov.)",
         "original_lang": "en",
         "ko": "[JPN·경제] Monetary Base and the Bank of Japan's Transactions (Nov.)"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.306,
-        "final": 2.306
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
-      "id": "e9186178b2d70033",
-      "published_at": "2026-12-06T23:50:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/statistics/boj/other/tseifu/release/2026/seifu2611.pdf",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": "JP_BOJ_POLICY",
-      "title": {
-        "original": "Bank of Japan's Transactions with the Government (Nov.)",
-        "original_lang": "en",
-        "ko": "[JPN·경제] Bank of Japan's Transactions with the Government (Nov.)"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.306,
-        "final": 2.306
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
-      "id": "e92b42bf6bb785d8",
-      "published_at": "2026-12-06T23:50:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/statistics/boj/fm/ope/m_release/2026/ope2611.xlsx",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": "JP_BOJ_POLICY",
-      "title": {
-        "original": "Market Operations by the Bank of Japan (Nov.)",
-        "original_lang": "en",
-        "ko": "[JPN·경제] Market Operations by the Bank of Japan (Nov.)"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.306,
-        "final": 2.306
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
-      "id": "c7506e3dbf88908f",
-      "published_at": "2026-12-02T08:00:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261130.xlsx",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": "JP_BOJ_POLICY",
-      "title": {
-        "original": "Japanese Government Bonds Held by the Bank of Japan",
-        "original_lang": "en",
-        "ko": "[JPN·경제] Japanese Government Bonds Held by the Bank of Japan"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.306,
-        "final": 2.306
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
-      "id": "01ae48488bceb3f2",
-      "published_at": "2026-12-02T08:00:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/statistics/boj/other/col/col2611.xlsx",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": "JP_BOJ_POLICY",
-      "title": {
-        "original": "Collateral Accepted by the Bank of Japan (End of Nov.)",
-        "original_lang": "en",
-        "ko": "[JPN·경제] Collateral Accepted by the Bank of Japan (End of Nov.)"
       },
       "summary": "",
       "scores": {
@@ -1826,47 +1769,6 @@
       ],
       "significance": 1.978,
       "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Bank of England announces the four animals that will feature on our next series of banknotes",
-      "url": "https://www.bankofengland.co.uk/news/2026/october/boe-announces-the-four-animals-that-will-feature-on-next-series-of-banknotes",
-      "country": "GBR",
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "significance": 1.978,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Minutes of the Board's discount rate meetings on August 17, September 9, and September 16, 2026",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261013a.htm",
-      "country": "USA",
-      "domains": [
-        "finance"
-      ],
-      "significance": 1.904,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261007a.htm",
-      "country": "USA",
-      "domains": [
-        "finance"
-      ],
-      "significance": 1.904,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Minutes of the Board's discount rate meetings on July 20 and July 29, 2026",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260825a.htm",
-      "country": "USA",
-      "domains": [
-        "finance"
-      ],
-      "significance": 1.904,
-      "suggest": "label promote|keep|drop + series_id later"
     }
   ],
   "items": [
@@ -1976,6 +1878,41 @@
       "site_slot": "finance.policy"
     },
     {
+      "id": "c6783dd23a60377e",
+      "published_at": "2026-12-16T03:20:42+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/releases/2026/12/president-trumps-blockbuster-g20-summit-delivers-historic-trade-and-security-wins-for-america/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "diplomacy",
+        "security"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "President Trump’s Blockbuster G20 Summit Delivers Historic Trade and Security Wins for America",
+        "original_lang": "en",
+        "ko": "[USA·경제] President Trump’s Blockbuster G20 Summit Delivers Historic Trade and Security Wins for America"
+      },
+      "summary": "President Donald J. Trump hosted the world’s most powerful leaders on American soil for a G20 Summit unlike any before it: no climate extremism or anti-growth agendas, just a relentless focus on jobs, energy, trade, and innovation. In two days, President Trump locked in blockbust",
+      "scores": {
+        "significance": 3.059,
+        "final": 3.059
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
       "id": "45e683981d7c402d",
       "published_at": "2026-12-01T05:00:00+00:00",
       "source": {
@@ -2002,42 +1939,6 @@
       "scores": {
         "significance": 2.862,
         "final": 2.862
-      },
-      "rank_reasons": [
-        "domains:economy,finance,diplomacy"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "75956dead0361fdc",
-      "published_at": "2026-12-09T20:15:56+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bills-h-r-973-h-r-1190-h-r-2478-h-r-5235-h-r-9496-and-h-r-1155-signed-into-law/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy",
-        "diplomacy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Congressional Bills H.R. 973, H.R. 1190, H.R. 2478, H.R. 5235, H.R. 9496, and H.R. 1155 Signed into Law",
-        "original_lang": "en",
-        "ko": "[USA·금융] Congressional Bills H.R. 973, H.R. 1190, H.R. 2478, H.R. 5235, H.R. 9496, and H.R. 1155 Signed into Law"
-      },
-      "summary": "On Wednesday, December 9, 2026, the President signed into law: H.R. 973, the “Setting Consumer Standards for Lithium-Ion Batteries Act,” which requires the creation of consumer standards for lithium-ion batteries used in light electric vehicles, e-bikes, and e-mobility devices; H",
-      "scores": {
-        "significance": 2.852,
-        "final": 2.852
       },
       "rank_reasons": [
         "domains:economy,finance,diplomacy"
@@ -2323,6 +2224,111 @@
       "site_slot": "ticker"
     },
     {
+      "id": "cc1e83ce4d8f8515",
+      "published_at": "2026-12-15T23:17:19+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/releases/2026/12/defend-our-nation-protect-our-troops-and-secure-our-homeland-the-time-to-reauthorize-fisa-section-702-is-now/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Defend Our Nation, Protect our Troops, and Secure Our Homeland: The Time to Reauthorize FISA Section 702 Is Now",
+        "original_lang": "en",
+        "ko": "[USA·안보] Defend Our Nation, Protect our Troops, and Secure Our Homeland: The Time to Reauthorize FISA Section 702 Is Now"
+      },
+      "summary": "FISA Section 702 is a vital national security tool that has helped thwart terrorist plots, dismantle fentanyl trafficking, and protect American troops overseas. It has unequivocally saved thousands of lives and remains an indispensable tool to identify and disrupt threats before ",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "20e4b9543f1be264",
+      "published_at": "2026-12-15T20:07:44+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/briefings-statements/2026/12/first-lady-melania-trumps-fostering-the-future-togethers-g20-leaders-summit-features-private-sector-tech-companies-google-zoom-intel/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "diplomacy",
+        "economy",
+        "security"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "First Lady Melania Trump’s Fostering the Future Together’s G20 Leaders’ Summit Features Private Sector Tech Companies: Google, Zoom, Intel",
+        "original_lang": "en",
+        "ko": "[USA·외교] First Lady Melania Trump’s Fostering the Future Together’s G20 Leaders’ Summit Features Private Sector Tech Companies: Google, Zoom, Intel"
+      },
+      "summary": "First Lady Melania Trump’s Fostering the Future Together’s global coalition of 60 Member Nations reconvened for its second session at the G20 Leaders’ Summit in Miami today. Private-sector technology companies took the stage on day two, aligned with Mrs. Trump’s mission to empowe",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "55f5f91d529802f3",
+      "published_at": "2026-12-15T19:34:10+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/presidential-actions/2026/12/doral-declaration/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "diplomacy",
+        "economy",
+        "security"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Doral Declaration",
+        "original_lang": "en",
+        "ko": "[USA·외교] Doral Declaration"
+      },
+      "summary": "We, Leaders of the G20 who assembled in Miami, Florida, for a historic summit hosted by President Donald J. Trump in the 250th year of the United States’ independence, discussed ways to promote prosperity and development through regulatory modernization, energy abundance, innovat",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
       "id": "0a0c51830316c1c4",
       "published_at": "2026-12-14T20:57:45+00:00",
       "source": {
@@ -2451,6 +2457,41 @@
         "ko": "[USA·안보] Congressional Bill H.R. 1520 Signed into Law"
       },
       "summary": "On Saturday, December 12, 2026, the President signed into law: H.R. 1520, the “Further Continuing Appropriations, Legislative Branch, Military Construction and Veterans Affairs, and Extensions Act, 2027,” which provides full-year Fiscal Year 2027 appropriations for the legislativ",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "bfd312ff19bf81e6",
+      "published_at": "2026-12-11T22:34:00+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-strengthens-american-cybersecurity-in-the-era-of-super-intelligence/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Fact Sheet: President Donald J. Trump Strengthens American Cybersecurity in the Era of Super Intelligence",
+        "original_lang": "en",
+        "ko": "[USA·안보] Fact Sheet: President Donald J. Trump Strengthens American Cybersecurity in the Era of Super Intelligence"
+      },
+      "summary": "STRENGTHENING CRITICAL INFRASTRUCTURE: Today, President Donald J. Trump signed a National Security Presidential Memorandum (NSPM) to make Americans safer by enhancing ongoing efforts to strengthen U.S government and private-sector critical infrastructure systems. SECURING TECHNOL",
       "scores": {
         "significance": 2.438,
         "final": 2.438
@@ -3112,146 +3153,6 @@
         "original": "Monetary Base and the Bank of Japan's Transactions (Nov.)",
         "original_lang": "en",
         "ko": "[JPN·경제] Monetary Base and the Bank of Japan's Transactions (Nov.)"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.306,
-        "final": 2.306
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
-      "id": "e9186178b2d70033",
-      "published_at": "2026-12-06T23:50:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/statistics/boj/other/tseifu/release/2026/seifu2611.pdf",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": "JP_BOJ_POLICY",
-      "title": {
-        "original": "Bank of Japan's Transactions with the Government (Nov.)",
-        "original_lang": "en",
-        "ko": "[JPN·경제] Bank of Japan's Transactions with the Government (Nov.)"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.306,
-        "final": 2.306
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
-      "id": "e92b42bf6bb785d8",
-      "published_at": "2026-12-06T23:50:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/statistics/boj/fm/ope/m_release/2026/ope2611.xlsx",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": "JP_BOJ_POLICY",
-      "title": {
-        "original": "Market Operations by the Bank of Japan (Nov.)",
-        "original_lang": "en",
-        "ko": "[JPN·경제] Market Operations by the Bank of Japan (Nov.)"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.306,
-        "final": 2.306
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
-      "id": "c7506e3dbf88908f",
-      "published_at": "2026-12-02T08:00:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261130.xlsx",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": "JP_BOJ_POLICY",
-      "title": {
-        "original": "Japanese Government Bonds Held by the Bank of Japan",
-        "original_lang": "en",
-        "ko": "[JPN·경제] Japanese Government Bonds Held by the Bank of Japan"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.306,
-        "final": 2.306
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
-      "id": "01ae48488bceb3f2",
-      "published_at": "2026-12-02T08:00:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/statistics/boj/other/col/col2611.xlsx",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": "JP_BOJ_POLICY",
-      "title": {
-        "original": "Collateral Accepted by the Bank of Japan (End of Nov.)",
-        "original_lang": "en",
-        "ko": "[JPN·경제] Collateral Accepted by the Bank of Japan (End of Nov.)"
       },
       "summary": "",
       "scores": {
