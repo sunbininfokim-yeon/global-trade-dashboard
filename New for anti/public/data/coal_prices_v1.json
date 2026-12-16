@@ -1,6 +1,6 @@
 {
  "schema_version": "coal_prices_v1",
- "generated_at": "2026-12-11T16:30:12+00:00",
+ "generated_at": "2026-12-15T20:24:11+00:00",
  "stale_after_days": {
   "hba": 24,
   "worldbank": 80
@@ -1202,6 +1202,10 @@
     "parser": 2
    },
    "https://jdih.esdm.go.id/dokumen/download?id=2026kmesdm459k.pdf": {
+    "reason": "period_unreadable",
+    "parser": 2
+   },
+   "https://jdih.esdm.go.id/dokumen/download?id=2026kmesdm481k.pdf": {
     "reason": "period_unreadable",
     "parser": 2
    }
@@ -2426,6 +2430,18 @@
       "tonnes": 26979800,
       "norm_pct": 40,
       "source_url": "https://npp.gov.in/public-reports/cea/daily/fuel/09-12-2026/dailyCoal1-2026-12-09.pdf"
+     },
+     {
+      "period": "2026-12-12",
+      "tonnes": 27251700,
+      "norm_pct": 40,
+      "source_url": "https://npp.gov.in/public-reports/cea/daily/fuel/12-12-2026/dailyCoal1-2026-12-12.pdf"
+     },
+     {
+      "period": "2026-12-13",
+      "tonnes": 27505800,
+      "norm_pct": 40,
+      "source_url": "https://npp.gov.in/public-reports/cea/daily/fuel/13-12-2026/dailyCoal1-2026-12-13.pdf"
      }
     ],
     "status": "error",
@@ -2641,7 +2657,8 @@
       "tonnes": 551204
      }
     ],
-    "status": "ok"
+    "status": "error",
+    "error": "unreachable"
    }
   ]
  }

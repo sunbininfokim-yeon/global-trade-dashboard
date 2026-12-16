@@ -272,10 +272,7 @@ def extract_pdf(data, cache):
 
 def text_sync(db, http, cache, count):
     def work(owner, state):
-        rows = db.request('lobby_records?'+urlencode({'select': 'record_id,source_url,raw_payload,payload_hash',
-                          'source': 'eq.fara', 'kind': 'eq.document',
-                          'source_url': 'like.https://efile.fara.gov/docs/*',
-                          'text_state': 'in.(pending,source_unavailable)', 'order': 'last_text_attempt.asc.nullsfirst,source_date.desc.nullslast', 'limit': str(count)}))
+        rows = db.rpc('lobby_next_fara_pdfs', p_limit=count)
         processed = 0
         failed = 0
         for row in rows:
