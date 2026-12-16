@@ -1,6 +1,6 @@
 {
   "schema_version": "ticker-v1",
-  "generated_at": "2026-12-16T08:01:13.975634+00:00",
+  "generated_at": "2026-12-16T18:54:22.188319+00:00",
   "model": {
     "name": "commodity_diplomacy_rss_v1",
     "description": "RSS multi-region ticker: regional priority (MENA/IN/TR/JP/CN/TW/RU + commodity specialists) over Western majors; politics admitted with diplomacy+trade bridge, elections, governance polls, cabinet reshuffles; horse-race national polls rejected; importance = country-tier × info-grade; main display language Korean.",
@@ -73,21 +73,21 @@
     "cabinet_reshuffle": true
   },
   "stats": {
-    "sources_ok": 33,
-    "sources_failed": 5,
-    "raw_items": 715,
-    "scored_items": 76,
+    "sources_ok": 34,
+    "sources_failed": 4,
+    "raw_items": 767,
+    "scored_items": 62,
     "selected_items": 24,
     "region_histogram": {
-      "china": 3,
-      "commodity_specialist": 8,
+      "commodity_specialist": 6,
+      "west": 2,
       "russia": 2,
-      "turkey": 2,
+      "china": 2,
       "japan": 2,
       "india": 2,
-      "mena": 2,
-      "west": 1,
-      "taiwan": 2
+      "mena": 4,
+      "taiwan": 2,
+      "turkey": 2
     },
     "min_importance": 0.35
   },
@@ -96,7 +96,7 @@
       "source_id": "aljazeera_en",
       "ok": true,
       "count": 25,
-      "elapsed_ms": 113,
+      "elapsed_ms": 290,
       "error": null,
       "mode": "live"
     },
@@ -104,7 +104,7 @@
       "source_id": "iran_intl",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 338,
+      "elapsed_ms": 399,
       "error": null,
       "mode": "live"
     },
@@ -112,7 +112,7 @@
       "source_id": "arab_news",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 65,
+      "elapsed_ms": 61,
       "error": "HTTPError: HTTP Error 403: Forbidden",
       "mode": "live"
     },
@@ -120,7 +120,7 @@
       "source_id": "tehran_times",
       "ok": true,
       "count": 30,
-      "elapsed_ms": 1450,
+      "elapsed_ms": 1157,
       "error": null,
       "mode": "live"
     },
@@ -128,15 +128,15 @@
       "source_id": "middle_east_eye",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 98,
+      "elapsed_ms": 58,
       "error": null,
       "mode": "live"
     },
     {
       "source_id": "aa_world",
       "ok": true,
-      "count": 18,
-      "elapsed_ms": 3425,
+      "count": 30,
+      "elapsed_ms": 2357,
       "error": null,
       "mode": "live"
     },
@@ -144,7 +144,7 @@
       "source_id": "daily_sabah",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 595,
+      "elapsed_ms": 604,
       "error": null,
       "mode": "live"
     },
@@ -152,7 +152,7 @@
       "source_id": "hurriyet_daily",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 680,
+      "elapsed_ms": 398,
       "error": null,
       "mode": "live"
     },
@@ -160,23 +160,23 @@
       "source_id": "the_hindu",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 68,
+      "elapsed_ms": 71,
       "error": null,
       "mode": "live"
     },
     {
       "source_id": "indian_express_world",
-      "ok": false,
-      "count": 0,
-      "elapsed_ms": 27,
-      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "ok": true,
+      "count": 40,
+      "elapsed_ms": 64,
+      "error": null,
       "mode": "live"
     },
     {
       "source_id": "et_commodities",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 524,
+      "elapsed_ms": 415,
       "error": null,
       "mode": "live"
     },
@@ -184,7 +184,7 @@
       "source_id": "business_standard_markets",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 105,
+      "elapsed_ms": 319,
       "error": null,
       "mode": "live"
     },
@@ -192,7 +192,7 @@
       "source_id": "ndtv_world",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 239,
+      "elapsed_ms": 152,
       "error": null,
       "mode": "live"
     },
@@ -200,7 +200,7 @@
       "source_id": "xinhua_world",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 510,
+      "elapsed_ms": 1295,
       "error": null,
       "mode": "live"
     },
@@ -208,7 +208,7 @@
       "source_id": "china_daily_world",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 537,
+      "elapsed_ms": 287,
       "error": "HTTPError: HTTP Error 404: Not Found",
       "mode": "live"
     },
@@ -216,7 +216,7 @@
       "source_id": "cgtn_world",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 520,
+      "elapsed_ms": 1009,
       "error": null,
       "mode": "live"
     },
@@ -224,7 +224,7 @@
       "source_id": "scmp",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 603,
+      "elapsed_ms": 398,
       "error": null,
       "mode": "live"
     },
@@ -232,7 +232,7 @@
       "source_id": "nhk_business",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 389,
+      "elapsed_ms": 609,
       "error": null,
       "mode": "live"
     },
@@ -240,7 +240,7 @@
       "source_id": "nhk_top",
       "ok": true,
       "count": 7,
-      "elapsed_ms": 55,
+      "elapsed_ms": 162,
       "error": null,
       "mode": "live"
     },
@@ -248,7 +248,7 @@
       "source_id": "japan_times",
       "ok": true,
       "count": 30,
-      "elapsed_ms": 256,
+      "elapsed_ms": 425,
       "error": null,
       "mode": "live"
     },
@@ -256,7 +256,7 @@
       "source_id": "nikkei_asia",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 90,
+      "elapsed_ms": 33,
       "error": null,
       "mode": "live"
     },
@@ -264,7 +264,7 @@
       "source_id": "cna",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 381,
+      "elapsed_ms": 153,
       "error": null,
       "mode": "live"
     },
@@ -272,7 +272,7 @@
       "source_id": "taipei_times",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 50,
+      "elapsed_ms": 49,
       "error": null,
       "mode": "live"
     },
@@ -280,7 +280,7 @@
       "source_id": "ltn",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 647,
+      "elapsed_ms": 39,
       "error": null,
       "mode": "live"
     },
@@ -288,7 +288,7 @@
       "source_id": "udn",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 85,
+      "elapsed_ms": 208,
       "error": null,
       "mode": "live"
     },
@@ -296,7 +296,7 @@
       "source_id": "tass_en",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 1051,
+      "elapsed_ms": 1119,
       "error": null,
       "mode": "live"
     },
@@ -304,7 +304,7 @@
       "source_id": "tass_ru",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 1284,
+      "elapsed_ms": 1068,
       "error": null,
       "mode": "live"
     },
@@ -312,7 +312,7 @@
       "source_id": "interfax_ru",
       "ok": true,
       "count": 25,
-      "elapsed_ms": 1115,
+      "elapsed_ms": 1276,
       "error": null,
       "mode": "live"
     },
@@ -320,7 +320,7 @@
       "source_id": "rt_ru",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 2558,
+      "elapsed_ms": 1830,
       "error": null,
       "mode": "live"
     },
@@ -328,7 +328,7 @@
       "source_id": "ship_and_bunker",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 537,
+      "elapsed_ms": 530,
       "error": "HTTPError: HTTP Error 404: Not Found",
       "mode": "live"
     },
@@ -336,7 +336,7 @@
       "source_id": "oilprice",
       "ok": true,
       "count": 15,
-      "elapsed_ms": 561,
+      "elapsed_ms": 363,
       "error": null,
       "mode": "live"
     },
@@ -344,7 +344,7 @@
       "source_id": "mining_com",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 127,
+      "elapsed_ms": 54,
       "error": "HTTPError: HTTP Error 403: Forbidden",
       "mode": "live"
     },
@@ -352,7 +352,7 @@
       "source_id": "world_grain",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 471,
+      "elapsed_ms": 847,
       "error": null,
       "mode": "live"
     },
@@ -360,7 +360,7 @@
       "source_id": "hellenic_shipping",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 133,
+      "elapsed_ms": 119,
       "error": null,
       "mode": "live"
     },
@@ -368,7 +368,7 @@
       "source_id": "seatrade",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 487,
+      "elapsed_ms": 640,
       "error": null,
       "mode": "live"
     },
@@ -376,7 +376,7 @@
       "source_id": "bbc_business",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 36,
+      "elapsed_ms": 376,
       "error": null,
       "mode": "live"
     },
@@ -384,7 +384,7 @@
       "source_id": "bloomberg_markets",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 465,
+      "elapsed_ms": 380,
       "error": null,
       "mode": "live"
     },
@@ -392,327 +392,378 @@
       "source_id": "ft_commodities",
       "ok": true,
       "count": 25,
-      "elapsed_ms": 353,
+      "elapsed_ms": 502,
       "error": null,
       "mode": "live"
     }
   ],
   "items": [
     {
-      "id": "05efda9f911c8064",
-      "published_at": "2026-12-16T07:01:00+00:00",
-      "source": {
-        "id": "scmp",
-        "name": "South China Morning Post",
-        "region": "china",
-        "slant": null
-      },
-      "url": "https://www.scmp.com/news/china/diplomacy/article/3378284/russian-fm-lavrov-hails-friendly-g20-dinner-conversations-us-officials",
-      "category": "cabinet_reshuffle",
-      "commodities": [],
-      "title": {
-        "original": "Russian FM Lavrov hails ‘friendly’ G20 dinner conversations with US officials",
-        "original_lang": "en",
-        "ko": "러시아 라브로프 외무장관, 미국 관리들과의 '우호적인' G20 만찬 대화에 대해 환영의 뜻을 표명"
-      },
-      "summary": "Russian Foreign Minister Sergey Lavrov, who mingled with senior American officials and prominent business figures at the Group of 20 (G20) leaders’ banquet, described his exchanges as “friendly conversations” on developing bilateral relations. Images released by Russian state med",
-      "scores": {
-        "commodity": 0,
-        "diplomacy": 2.0,
-        "election": 1.2,
-        "region_weight": 1.25,
-        "freshness": 0.973,
-        "importance": 4.555,
-        "final": 5.068
-      },
-      "rank_reasons": [
-        "region:china*1.25",
-        "category:cabinet_reshuffle",
-        "tier:A*1.00/g1",
-        "diplomacy:2",
-        "election:cabinet_reshuffle:1.2",
-        "cabinet_reshuffle"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "1",
-      "country_hint": "CHN",
-      "election_type": "cabinet_reshuffle"
-    },
-    {
-      "id": "9d5e2c00a1c1b7e9",
-      "published_at": "2026-12-16T05:45:00+00:00",
+      "id": "1e5cb102569fa4e4",
+      "published_at": "2026-12-16T10:20:00+00:00",
       "source": {
         "id": "oilprice",
         "name": "OilPrice.com",
         "region": "commodity_specialist",
         "slant": null
       },
-      "url": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Prices-Recover-After-Surprise-US-Crude-Inventory-Draw.html",
-      "category": "commodity",
-      "commodities": [
-        "oil"
-      ],
-      "title": {
-        "original": "Oil Prices Recover After Surprise U.S. Crude Inventory Draw",
-        "original_lang": "en",
-        "ko": "미국 원유 재고량 감소에 따른 깜짝 반등을 보인 유가"
-      },
-      "summary": "Crude oil prices today recouped some of their earlier losses following the American Petroleum Institute’s weekly inventory report that showed a draw of some 1.43 million barrels versus an expected build of 500,000 barrels for last week. As a result, at the time of writing, Brent ",
-      "scores": {
-        "commodity": 3.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.35,
-        "freshness": 0.939,
-        "importance": 3.569,
-        "final": 4.131
-      },
-      "rank_reasons": [
-        "region:commodity_specialist*1.35",
-        "category:commodity",
-        "tier:A*1.00/g1",
-        "commodity:oil:3",
-        "bridge:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "1",
-      "country_hint": "USA"
-    },
-    {
-      "id": "401ad5405e7752f9",
-      "published_at": "2026-12-15T19:00:00+00:00",
-      "source": {
-        "id": "oilprice",
-        "name": "OilPrice.com",
-        "region": "commodity_specialist",
-        "slant": null
-      },
-      "url": "https://oilprice.com/Energy/Energy-General/Russias-Fuel-Dominance-in-Tajikistan-Is-Beginning-to-Crack.html",
+      "url": "https://oilprice.com/Latest-Energy-News/World-News/1-Goldman-Sachs-Predicts-Global-Energy-Investment-Boom-After-Hormuz-Crisis.html",
       "category": "commodity_diplomacy",
       "commodities": [
-        "oil"
+        "oil",
+        "shipping"
       ],
       "title": {
-        "original": "Russia’s Fuel Dominance in Tajikistan Is Beginning to Crack",
+        "original": "Goldman Sachs Predicts Global Energy Investment Boom After Hormuz Crisis",
         "original_lang": "en",
-        "ko": "타지키스탄에서 러시아의 연료 지배력이 흔들리기 시작하다"
+        "ko": null
       },
-      "summary": "Tajikistan, one of Central Asia's most Russia-dependent economies, has sharply reduced its reliance on Russian fuel imports in recent months, turning to regional suppliers as the Kremlin's war against Ukraine exposes the risks of getting more than 90 percent of its petroleum from",
+      "summary": "Global energy investment in oil and gas supply and infrastructure is set to jump as both exporters and importers seek to mitigate supply risks following the Strait of Hormuz disruption, according to Goldman Sachs. As producers and buyers seek diversification of export outlets and",
       "scores": {
         "commodity": 2.0,
-        "diplomacy": 1.0,
+        "diplomacy": 2.0,
         "election": 0.0,
         "region_weight": 1.35,
-        "freshness": 0.697,
-        "importance": 2.844,
-        "final": 3.292
+        "freshness": 0.788,
+        "importance": 3.046,
+        "final": 3.525
       },
       "rank_reasons": [
         "region:commodity_specialist*1.35",
         "category:commodity_diplomacy",
-        "tier:A*1.00/g1",
-        "commodity:oil:2",
-        "diplomacy:1",
-        "bridge:1"
+        "tier:A*1.00/g2",
+        "commodity:oil:1",
+        "commodity:shipping:1",
+        "diplomacy:2",
+        "bridge:2"
       ],
-      "translation_status": "ok",
+      "translation_status": "failed",
       "country_tier": "A",
-      "info_grade": "1",
-      "country_hint": "RUS"
+      "info_grade": "2",
+      "country_hint": "USA"
     },
     {
-      "id": "5bdd2bf370ed25a6",
-      "published_at": "2026-12-15T16:14:00+00:00",
+      "id": "befe5f414f6ebe76",
+      "published_at": "2026-12-16T16:36:33+00:00",
       "source": {
-        "id": "oilprice",
-        "name": "OilPrice.com",
-        "region": "commodity_specialist",
+        "id": "ft_commodities",
+        "name": "FT Commodities",
+        "region": "west",
         "slant": null
       },
-      "url": "https://oilprice.com/Energy/Crude-Oil/Brent-Buckles-Under-the-Weight-of-2027-Oversupply-Fears.html",
+      "url": "https://www.ft.com/content/4cd7dc53-ae26-4334-bc1f-3c11f7c075c6?syn-25a6b1a6=1",
       "category": "commodity",
       "commodities": [
         "oil",
         "shipping"
       ],
       "title": {
-        "original": "Brent Buckles Under the Weight of 2027 Oversupply Fears",
+        "original": "Iran steps up attacks on tankers around Strait of Hormuz to squeeze oil trade",
         "original_lang": "en",
-        "ko": "2027년 공급 과잉 우려로 하락하는 브렌트유 가격"
+        "ko": null
       },
-      "summary": "Oil prices slide as fears of a 2027 supply glut overshadow Gulf tensions and production cuts. Iraq Wins the Volume Battle and Loses the Price War - Iraq, the world’s sixth-largest producer, has been at the forefront of the past months’ Hormuz transit drive, relying on a network o",
+      "summary": "Ships suffer one of the heaviest weeks of attacks since US and Israel launched the latest war",
       "scores": {
-        "commodity": 3.0,
-        "diplomacy": 0.0,
+        "commodity": 2.0,
+        "diplomacy": 1.0,
         "election": 0.0,
-        "region_weight": 1.35,
-        "freshness": 0.645,
-        "importance": 2.452,
-        "final": 2.838
+        "region_weight": 0.55,
+        "freshness": 0.938,
+        "importance": 3.003,
+        "final": 2.395
       },
       "rank_reasons": [
-        "region:commodity_specialist*1.35",
+        "region:west*0.55",
         "category:commodity",
         "tier:A*1.00/g1",
-        "commodity:oil:2",
+        "commodity:oil:1",
         "commodity:shipping:1",
-        "bridge:1"
+        "diplomacy:1"
       ],
-      "translation_status": "ok",
+      "translation_status": "failed",
       "country_tier": "A",
       "info_grade": "1",
       "country_hint": "USA"
     },
     {
-      "id": "3dbc75dd45711001",
-      "published_at": "2026-12-16T01:00:00+00:00",
+      "id": "e9fb3f842e1abc9e",
+      "published_at": "2026-12-16T13:30:00+00:00",
       "source": {
         "id": "oilprice",
         "name": "OilPrice.com",
         "region": "commodity_specialist",
         "slant": null
       },
-      "url": "https://oilprice.com/Energy/Energy-General/Soaring-LNG-Prices-Are-Forcing-South-Korea-to-Rethink-Its-Coal-Exit.html",
-      "category": "commodity",
-      "commodities": [
-        "gas",
-        "coal"
-      ],
-      "title": {
-        "original": "Soaring LNG Prices Are Forcing South Korea to Rethink Its Coal Exit",
-        "original_lang": "en",
-        "ko": "급등하는 LNG 가격으로 인해 한국이 석탄 사용 중단을 재고하게 되다"
-      },
-      "summary": "South Korea has emerged as one of the most striking examples of how the surge in LNG prices following the outbreak of the US-Iran war has reshaped Asia’s power markets. Having pledged to phase out coal-fired generation by 2040, Asia’s fourth-largest economy has spent much of 2026",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.35,
-        "freshness": 0.823,
-        "importance": 1.893,
-        "final": 2.191
-      },
-      "rank_reasons": [
-        "region:commodity_specialist*1.35",
-        "category:commodity",
-        "tier:A*1.00/g1",
-        "commodity:gas:1",
-        "commodity:coal:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "1",
-      "country_hint": "KOR"
-    },
-    {
-      "id": "26d9f8049089913a",
-      "published_at": "2026-12-15T16:30:00+00:00",
-      "source": {
-        "id": "oilprice",
-        "name": "OilPrice.com",
-        "region": "commodity_specialist",
-        "slant": null
-      },
-      "url": "https://oilprice.com/Latest-Energy-News/World-News/Chinas-Massive-Oil-Stock-Build-May-Not-Be-Sustainable.html",
+      "url": "https://oilprice.com/Latest-Energy-News/World-News/Rebounding-Gulf-Exports-Keep-Oil-Prices-Near-4-Month-Low.html",
       "category": "commodity",
       "commodities": [
         "oil"
       ],
       "title": {
-        "original": "China’s Massive Oil Stock Build May Not Be Sustainable",
+        "original": "Rebounding Gulf Exports Keep Oil Prices Near 4-Month Low",
         "original_lang": "en",
-        "ko": "중국의 대규모 석유 비축, 지속 가능하지 않을 수도"
+        "ko": null
       },
-      "summary": "China likely stashed as much as 2.24 million barrels per day (bpd) of crude oil in storage in November, the highest volume sent to storage in 11 months, but the massive stock build could prove unsustainable in the coming months. China’s refinery throughput averaged 14.35 million ",
+      "summary": "Recovering oil flows from the Persian Gulf are easing concerns about supply disruptions despite continued attacks against tankers, keeping oil prices near the four-month low hit earlier this week. As of European morning trade on Wednesday, the front-month Brent Crude futures were",
+      "scores": {
+        "commodity": 3.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.35,
+        "freshness": 0.861,
+        "importance": 1.714,
+        "final": 1.985
+      },
+      "rank_reasons": [
+        "region:commodity_specialist*1.35",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:oil:3",
+        "bridge:2"
+      ],
+      "translation_status": "failed",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "USA"
+    },
+    {
+      "id": "5ee8402d6578cbbb",
+      "published_at": "2026-12-16T11:30:00+00:00",
+      "source": {
+        "id": "oilprice",
+        "name": "OilPrice.com",
+        "region": "commodity_specialist",
+        "slant": null
+      },
+      "url": "https://oilprice.com/Latest-Energy-News/World-News/Asian-Coal-Prices-Hit-Three-Year-High-as-Chinas-Cold-Snap-Boosts-Demand.html",
+      "category": "commodity",
+      "commodities": [
+        "oil",
+        "gas",
+        "coal"
+      ],
+      "title": {
+        "original": "Asian Coal Prices Hit Three-Year High as China’s Cold Snap Boosts Demand",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": "Higher Chinese coal demand amid a cold snap has pushed Asia’s benchmark coal prices this week to the highest level in more than three years. Newcastle coal futures, the Asian regional benchmark, broke above $160 per ton, settling at $160.65 per ton on Tuesday, the highest price s",
+      "scores": {
+        "commodity": 3.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.35,
+        "freshness": 0.814,
+        "importance": 1.485,
+        "final": 1.719
+      },
+      "rank_reasons": [
+        "region:commodity_specialist*1.35",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:oil:1",
+        "commodity:gas:1",
+        "commodity:coal:1",
+        "bridge:1"
+      ],
+      "translation_status": "failed",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "CHN"
+    },
+    {
+      "id": "a8bf0af1d38f1c6d",
+      "published_at": "2026-12-16T17:09:51+00:00",
+      "source": {
+        "id": "tass_en",
+        "name": "TASS",
+        "region": "russia",
+        "slant": null
+      },
+      "url": "https://tass.com/economy/2236467",
+      "category": "commodity",
+      "commodities": [
+        "oil"
+      ],
+      "title": {
+        "original": "OPEC Secretary General does not expect global oil market surplus in 2027",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": "Haitham Al Ghais expects the demand for crude oil to grow",
+      "scores": {
+        "commodity": 2.0,
+        "diplomacy": 1.0,
+        "election": 0.0,
+        "region_weight": 1.25,
+        "freshness": 0.953,
+        "importance": 1.464,
+        "final": 1.628
+      },
+      "rank_reasons": [
+        "region:russia*1.25",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:oil:2",
+        "diplomacy:1"
+      ],
+      "translation_status": "failed",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "RUS"
+    },
+    {
+      "id": "6f618c19ac2fd2a3",
+      "published_at": "2026-12-16T12:30:00+00:00",
+      "source": {
+        "id": "oilprice",
+        "name": "OilPrice.com",
+        "region": "commodity_specialist",
+        "slant": null
+      },
+      "url": "https://oilprice.com/Latest-Energy-News/World-News/High-LNG-Prices-Keeps-Asia-Hooked-on-Coal.html",
+      "category": "commodity",
+      "commodities": [
+        "coal",
+        "gas"
+      ],
+      "title": {
+        "original": "High LNG Prices Keep Asia Hooked on Coal",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": "The spike in LNG prices following the Middle East conflict has prompted Asian countries to boost production and consumption of thermal coal this year, and the trend will likely continue as gas prices remain nearly double compared to last year’s levels. China’s coal production has",
+      "scores": {
+        "commodity": 3.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.35,
+        "freshness": 0.837,
+        "importance": 1.386,
+        "final": 1.605
+      },
+      "rank_reasons": [
+        "region:commodity_specialist*1.35",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:gas:1",
+        "commodity:coal:2"
+      ],
+      "translation_status": "failed",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "CHN"
+    },
+    {
+      "id": "18e9a2a3728df54b",
+      "published_at": "2026-12-16T17:08:23+00:00",
+      "source": {
+        "id": "bloomberg_markets",
+        "name": "Bloomberg Markets",
+        "region": "west",
+        "slant": null
+      },
+      "url": "https://www.bloomberg.com/news/articles/2026-12-16/qatar-seeks-older-lng-ships-to-boost-flows-through-hormuz",
+      "category": "commodity",
+      "commodities": [
+        "gas",
+        "shipping"
+      ],
+      "title": {
+        "original": "Qatar Seeks Older LNG Ships to Boost Flows Through Hormuz",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": "Qatar is looking to lease older liquefied natural gas tankers in a bid to keep exports flowing through the Strait of Hormuz, even as attacks persist on vessels exiting the Persian Gulf.",
+      "scores": {
+        "commodity": 3.0,
+        "diplomacy": 1.0,
+        "election": 0.0,
+        "region_weight": 0.55,
+        "freshness": 0.952,
+        "importance": 1.988,
+        "final": 1.586
+      },
+      "rank_reasons": [
+        "region:west*0.55",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:gas:2",
+        "commodity:shipping:1",
+        "diplomacy:1"
+      ],
+      "translation_status": "failed",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "USA"
+    },
+    {
+      "id": "0f9cbf26522cdd2b",
+      "published_at": "2026-12-16T18:00:47+00:00",
+      "source": {
+        "id": "hellenic_shipping",
+        "name": "Hellenic Shipping News",
+        "region": "commodity_specialist",
+        "slant": null
+      },
+      "url": "https://www.hellenicshippingnews.com/alfa-laval-secures-lng-cold-boxes-for-the-first-floating-lng-project-in-the-us/",
+      "category": "commodity",
+      "commodities": [
+        "gas"
+      ],
+      "title": {
+        "original": "Alfa Laval secures LNG cold boxes for the first floating LNG project in the US",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": "Alfa Laval has secured a contract from Black & Veatch to supply two cold boxes for Delfin FLNG 1, the first Floating Liquefied Natural Gas (FLNG) project in the United States. The project marks a major milestone for the global energy industry and strengthens Alfa Laval’s position",
       "scores": {
         "commodity": 2.0,
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.35,
-        "freshness": 0.65,
-        "importance": 1.722,
-        "final": 1.994
+        "freshness": 0.976,
+        "importance": 1.241,
+        "final": 1.436
       },
       "rank_reasons": [
         "region:commodity_specialist*1.35",
         "category:commodity",
-        "tier:A*1.00/g1",
-        "commodity:oil:2",
+        "tier:A*1.00/g3",
+        "commodity:gas:2",
         "bridge:1"
       ],
-      "translation_status": "ok",
+      "translation_status": "failed",
       "country_tier": "A",
-      "info_grade": "1",
-      "country_hint": "CHN"
+      "info_grade": "3",
+      "country_hint": "USA"
     },
     {
-      "id": "feb69596aacf012b",
-      "published_at": "2026-12-16T00:00:18+00:00",
+      "id": "5c34a3a320797b03",
+      "published_at": "2026-12-16T12:00:10+00:00",
       "source": {
         "id": "scmp",
         "name": "South China Morning Post",
         "region": "china",
         "slant": null
       },
-      "url": "https://www.scmp.com/week-asia/politics/article/3378182/why-indias-new-us-trade-deal-sparking-warnings-one-sided-bargain",
+      "url": "https://www.scmp.com/news/china/diplomacy/article/3378337/trump-and-xis-g20-body-language-warm-friendship-or-political-theatre",
       "category": "diplomacy",
       "commodities": [],
       "title": {
-        "original": "Why India’s new US trade deal is sparking warnings of a ‘one-sided’ bargain",
+        "original": "Trump and Xi’s G20 body language: warm friendship or political theatre?",
         "original_lang": "en",
-        "ko": "인도의 새로운 미국과의 무역 협정이 '일방적인' 거래라는 경고를 불러일으키는 이유"
+        "ko": null
       },
-      "summary": "An interim US-India pact at the G20 summit targeting US$500 billion in bilateral trade by 2030 could vault New Delhi past Asian supply-chain rivals, though unresolved tariff terms and market concessions leave its manufacturing ambitions hanging on the fine print. Few details of t",
-      "scores": {
-        "commodity": 0,
-        "diplomacy": 3.0,
-        "election": 0.0,
-        "region_weight": 1.25,
-        "freshness": 0.801,
-        "importance": 1.709,
-        "final": 1.902
-      },
-      "rank_reasons": [
-        "region:china*1.25",
-        "category:diplomacy",
-        "tier:A*1.00/g2",
-        "diplomacy:3",
-        "bridge:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "2",
-      "country_hint": "IND"
-    },
-    {
-      "id": "261fc3d5f12ac0e5",
-      "published_at": "2026-12-16T07:47:24+00:00",
-      "source": {
-        "id": "scmp",
-        "name": "South China Morning Post",
-        "region": "china",
-        "slant": null
-      },
-      "url": "https://www.scmp.com/plus/news/china/diplomacy/article/3378289/g20-doral-declaration",
-      "category": "diplomacy",
-      "commodities": [],
-      "title": {
-        "original": "G20 Doral Declaration",
-        "original_lang": "en",
-        "ko": "G20 도럴 선언"
-      },
-      "summary": "Group of 20 leaders adopted the “Doral Declaration” on Tuesday after a two-day summit hosted by US President Donald Trump in Miami. The leaders’ statement urged a “back-to-basics” focus on cutting regulatory red tape, ensuring energy abundance, supporting private-sector-led innov",
+      "summary": "From friendly pats on the arm during the G20 summit to walking into Monday’s Mar-a-Lago banquet side by side, the body language between Chinese President Xi Jinping and US President Donald Trump was a striking display of personal diplomacy. Despite persistent friction over tariff",
       "scores": {
         "commodity": 0,
         "diplomacy": 2.0,
         "election": 0.0,
         "region_weight": 1.25,
-        "freshness": 0.994,
-        "importance": 1.496,
-        "final": 1.664
+        "freshness": 0.826,
+        "importance": 1.243,
+        "final": 1.382
       },
       "rank_reasons": [
         "region:china*1.25",
@@ -721,81 +772,39 @@
         "diplomacy:2",
         "bridge:1"
       ],
-      "translation_status": "ok",
+      "translation_status": "failed",
       "country_tier": "A",
       "info_grade": "2",
-      "country_hint": "BRA"
+      "country_hint": "CHN"
     },
     {
-      "id": "11b2ee6aa2eb33ce",
-      "published_at": "2026-12-15T22:00:59+00:00",
-      "source": {
-        "id": "hellenic_shipping",
-        "name": "Hellenic Shipping News",
-        "region": "commodity_specialist",
-        "slant": null
-      },
-      "url": "https://www.hellenicshippingnews.com/newbuilding-orders-gain-momentum-across-shipping-sectors-amid-active-sp-market/",
-      "category": "commodity",
-      "commodities": [
-        "shipping",
-        "gas"
-      ],
-      "title": {
-        "original": "Newbuilding Orders Gain Momentum Across Shipping Sectors Amid Active S&P Market",
-        "original_lang": "en",
-        "ko": "활발한 S&P 시장 속에서 해운 부문 전반에 걸쳐 신조 선박 주문이 가속화되고 있습니다."
-      },
-      "summary": "Newbuilding orders expanded across major shipping segments, while secondhand sales remained active, reflecting sustained investment appetite and continued liquidity across dry bulk and tanker markets, alongside containership and LNG commitments. In its latest weekly report, shipb",
-      "scores": {
-        "commodity": 3.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.35,
-        "freshness": 0.758,
-        "importance": 1.255,
-        "final": 1.452
-      },
-      "rank_reasons": [
-        "region:commodity_specialist*1.35",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:gas:1",
-        "commodity:shipping:2"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "USA"
-    },
-    {
-      "id": "1fa2be8d12607827",
-      "published_at": "2026-12-16T07:30:00+00:00",
+      "id": "26ac8cee50cc037d",
+      "published_at": "2026-12-16T15:45:00+00:00",
       "source": {
         "id": "oilprice",
         "name": "OilPrice.com",
         "region": "commodity_specialist",
         "slant": null
       },
-      "url": "https://oilprice.com/Latest-Energy-News/World-News/Japans-Crude-Oil-Import-Prices-Soar-82-to-Record-High.html",
+      "url": "https://oilprice.com/Energy/Crude-Oil/US-Oil-Inventory-Rise-Falters.html",
       "category": "commodity",
       "commodities": [
         "oil"
       ],
       "title": {
-        "original": "Japan’s Crude Oil Import Prices Soar 82% to Record High",
+        "original": "US Oil Inventory Rise Falters",
         "original_lang": "en",
-        "ko": "일본의 원유 수입 가격, 82% 급등하며 사상 최고치 기록"
+        "ko": null
       },
-      "summary": "Japan paid a record amount in yen for its crude oil imports last month, with the average for the period at ¥125,120 per kilolitre, with a weakening of the national currency contributing to the oil import inflation. In volume terms, November crude imports added a modest 1% on the ",
+      "summary": "Crude oil inventories in the United States saw a decrease of 2.1 million barrels during the week ending December 11, according to new data from the U.S. Energy Information Administration (EIA) released on Wednesday. The decrease brings commercial stockpiles to 422.5 million barre",
       "scores": {
         "commodity": 2.0,
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.35,
-        "freshness": 0.986,
-        "importance": 1.254,
-        "final": 1.452
+        "freshness": 0.916,
+        "importance": 1.165,
+        "final": 1.349
       },
       "rank_reasons": [
         "region:commodity_specialist*1.35",
@@ -804,132 +813,10 @@
         "commodity:oil:2",
         "bridge:1"
       ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "JPN"
-    },
-    {
-      "id": "145c018187d8b247",
-      "published_at": "2026-12-15T21:58:31+00:00",
-      "source": {
-        "id": "oilprice",
-        "name": "OilPrice.com",
-        "region": "commodity_specialist",
-        "slant": null
-      },
-      "url": "https://oilprice.com/Latest-Energy-News/World-News/US-Crude-Oil-Inventories-Drop-Despite-Expected-Build.html",
-      "category": "commodity",
-      "commodities": [
-        "oil"
-      ],
-      "title": {
-        "original": "US Crude Oil Inventories Drop Despite Expected Build",
-        "original_lang": "en",
-        "ko": "예상된 증가에도 불구하고 하락한 미국 원유 재고"
-      },
-      "summary": "The American Petroleum Institute (API) estimated that crude oil inventories in the United States fell by 1.432 million barrels in the week ending December 11. In the week prior, US crude oil inventories rose 2.231 million barrels. Analysts had expected a 500,000-barrel build. Com",
-      "scores": {
-        "commodity": 3.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.35,
-        "freshness": 0.757,
-        "importance": 1.253,
-        "final": 1.45
-      },
-      "rank_reasons": [
-        "region:commodity_specialist*1.35",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:oil:3"
-      ],
-      "translation_status": "ok",
+      "translation_status": "failed",
       "country_tier": "A",
       "info_grade": "3",
       "country_hint": "USA"
-    },
-    {
-      "id": "65d1cde3e81dfe30",
-      "published_at": "2026-12-16T05:35:00+00:00",
-      "source": {
-        "id": "interfax_ru",
-        "name": "Interfax",
-        "region": "russia",
-        "slant": null
-      },
-      "url": "https://www.interfax.ru/business/1135926",
-      "category": "commodity",
-      "commodities": [
-        "oil"
-      ],
-      "title": {
-        "original": "Нефть Brent подорожала до $83,2 за баррель",
-        "original_lang": "ru",
-        "ko": "브렌트유 가격이 배럴당 83.2달러로 상승했습니다."
-      },
-      "summary": "Цены на нефть умеренно повышаются утром в среду после снижения до четырехмесячных минимумов накануне, участники рынка оценивают данные по запасам в США, продолжая следить за ситуацией на Ближнем Востоке.",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.25,
-        "freshness": 0.935,
-        "importance": 1.189,
-        "final": 1.323
-      },
-      "rank_reasons": [
-        "region:russia*1.25",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:oil:2",
-        "bridge:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "RUS"
-    },
-    {
-      "id": "b027650cd8e9cc42",
-      "published_at": "2026-12-16T07:27:45+00:00",
-      "source": {
-        "id": "aa_world",
-        "name": "Anadolu Agency",
-        "region": "turkey",
-        "slant": null
-      },
-      "url": "https://www.aa.com.tr/en/middle-east/tanker-catches-fire-after-striking-naval-mine-in-strait-of-hormuz-/4160841",
-      "category": "commodity",
-      "commodities": [
-        "shipping"
-      ],
-      "title": {
-        "original": "Tanker catches fire after striking naval mine in Strait of Hormuz",
-        "original_lang": "en",
-        "ko": "호르무즈 해협에서 기뢰에 부딪힌 유조선 화재 발생"
-      },
-      "summary": "Vessel entered ‘prohibited’ area east of strait with positioning systems disabled despite previous warnings, says Iranian army",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 1.0,
-        "election": 0.0,
-        "region_weight": 1.3,
-        "freshness": 0.985,
-        "importance": 1.089,
-        "final": 1.236
-      },
-      "rank_reasons": [
-        "region:turkey*1.30",
-        "category:commodity",
-        "tier:B*0.72/g3",
-        "commodity:shipping:2",
-        "diplomacy:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "B",
-      "info_grade": "3",
-      "country_hint": "TUR"
     },
     {
       "id": "e735bd03e3f62001",
@@ -946,7 +833,7 @@
       "title": {
         "original": "食料品の消費税減税 ねらいは カギを握る片山財務相に聞く",
         "original_lang": "ja",
-        "ko": "식료품 소비세 감세 목표는 열쇠를 쥔 가타야마 재무상에게 듣는다"
+        "ko": null
       },
       "summary": "暮らしに関わる食料品の消費税減税。カギを握る片山財務大臣が閣議決定後、NHKのインタビューに応じました。財源は確保できるのか。足元の財務省内に反対論はないのか。ニュースウオッチ9の広内キャスターが直撃しました。",
       "scores": {
@@ -965,91 +852,211 @@
         "election:cabinet_reshuffle:1.2",
         "cabinet_reshuffle"
       ],
-      "translation_status": "ok",
+      "translation_status": "failed",
       "country_tier": "A",
       "info_grade": "1",
       "country_hint": "JPN",
       "election_type": "cabinet_reshuffle"
     },
     {
-      "id": "722ea7fe2fb39605",
-      "published_at": "2026-12-16T07:39:50+00:00",
+      "id": "6d72979f8a1073a4",
+      "published_at": "2026-12-15T01:03:42+00:00",
       "source": {
-        "id": "tass_ru",
-        "name": "ТАСС",
+        "id": "indian_express_world",
+        "name": "Indian Express World",
+        "region": "india",
+        "slant": null
+      },
+      "url": "https://indianexpress.com/article/world/us-iran-israel-war-live-updates-trump-modi-trade-deal-tariffs-gulf-attack-strait-of-hormuz-shipping-oil-prices-today-11005832/",
+      "category": "commodity",
+      "commodities": [
+        "oil"
+      ],
+      "title": {
+        "original": "US-Iran War Live Updates: Iran defies US naval blockade, says it continues to sell crude oil",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": "US-Iran War Live Updates:",
+      "scores": {
+        "commodity": 2.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.3,
+        "freshness": 0.35,
+        "importance": 0.805,
+        "final": 0.914
+      },
+      "rank_reasons": [
+        "region:india*1.30",
+        "category:commodity",
+        "tier:A*1.00/g1",
+        "commodity:oil:2"
+      ],
+      "translation_status": "failed",
+      "country_tier": "A",
+      "info_grade": "1",
+      "country_hint": "IND"
+    },
+    {
+      "id": "f6e92098d37a38d3",
+      "published_at": "2026-12-16T18:46:36+00:00",
+      "source": {
+        "id": "rt_ru",
+        "name": "RT Russian",
         "region": "russia",
         "slant": null
       },
-      "url": "https://tass.ru/mezhdunarodnaya-panorama/28422499",
+      "url": "https://russiatoday.ru/russia/news/1724328-advokat-pogashenie-kredit-strahovka?utm_source=rss&utm_medium=rss&utm_campaign=RSS",
+      "category": "election",
+      "commodities": [],
+      "title": {
+        "original": "Адвокат: при досрочном погашении кредита заёмщик вправе вернуть часть страховки",
+        "original_lang": "ru",
+        "ko": null
+      },
+      "summary": "Председатель коллегии адвокатов Москвы Андрей Мисаров разъяснил, что при полном досрочном погашении потребительского кредита заёмщик имеет право вернуть часть страховой премии за оставшийся оплаченный период. Читать далее",
+      "scores": {
+        "commodity": 0,
+        "diplomacy": 0.0,
+        "election": 1.0,
+        "region_weight": 1.25,
+        "freshness": 0.997,
+        "importance": 0.769,
+        "final": 0.856
+      },
+      "rank_reasons": [
+        "region:russia*1.25",
+        "category:election",
+        "tier:A*1.00/g2",
+        "election:general:1"
+      ],
+      "translation_status": "failed",
+      "country_tier": "A",
+      "info_grade": "2",
+      "country_hint": "RUS",
+      "election_type": "general"
+    },
+    {
+      "id": "bdb4be5b6de96c23",
+      "published_at": "2026-12-14T15:22:21+00:00",
+      "source": {
+        "id": "indian_express_world",
+        "name": "Indian Express World",
+        "region": "india",
+        "slant": null
+      },
+      "url": "https://indianexpress.com/article/world/indian-crew-missing-injured-uae-vessel-msv-emirates-attack-strait-of-hormuz-oman-mea-11005599/",
       "category": "commodity",
       "commodities": [
-        "rice"
+        "shipping"
       ],
       "title": {
-        "original": "Пакистан призвал мировое сообщество усилить коллективную борьбу с терроризмом",
-        "original_lang": "ru",
-        "ko": "파키스탄, 국제사회에 테러와의 집단적 투쟁 강화 촉구"
+        "original": "2 Indian sailors missing, 3 injured after ship attacked in Hormuz",
+        "original_lang": "en",
+        "ko": null
       },
-      "summary": "МИД страны отметил, что террористические группировки, действующие извне и пользующиеся иностранной поддержкой, продолжают создавать серьезную угрозу исламской республике и стабильности в регионе",
+      "summary": "Iran War Strait of Hormuz",
       "scores": {
         "commodity": 1.0,
         "diplomacy": 1.0,
         "election": 0.0,
-        "region_weight": 1.25,
-        "freshness": 0.99,
-        "importance": 0.975,
-        "final": 1.084
+        "region_weight": 1.3,
+        "freshness": 0.35,
+        "importance": 0.717,
+        "final": 0.814
       },
       "rank_reasons": [
-        "region:russia*1.25",
+        "region:india*1.30",
         "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:rice:1",
+        "tier:A*1.00/g1",
+        "commodity:shipping:1",
         "diplomacy:1"
       ],
-      "translation_status": "ok",
+      "translation_status": "failed",
       "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "RUS"
+      "info_grade": "1",
+      "country_hint": "IND"
     },
     {
-      "id": "c60d7f4d9cca3029",
-      "published_at": "2026-12-16T07:04:48+00:00",
+      "id": "3a7d2af847ab7c6e",
+      "published_at": "2026-12-16T15:59:47+00:00",
       "source": {
-        "id": "ndtv_world",
-        "name": "NDTV World",
-        "region": "india",
+        "id": "tehran_times",
+        "name": "Tehran Times",
+        "region": "mena",
         "slant": null
       },
-      "url": "https://www.ndtv.com/world-news/india-eu-trade-deal-how-india-eu-trade-and-technology-council-is-driving-bigger-strategic-partnership-12471371#publisher=newsstand",
+      "url": "https://www.tehrantimes.com/news/533240/Some-G20-leaders-chose-not-to-stay-at-Trump-s-resort",
+      "category": "commodity",
+      "commodities": [
+        "gold"
+      ],
+      "title": {
+        "original": "Some G20 leaders chose not to stay at Trump’s resort",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": "A gold statue depicting US President Donald Trump with his fist raised following a 2024 assassination attempt greeted world leaders arriving at the Trump National Doral complex in Miami for this week’s G20 summit, Al Jazeera reported.",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 1.0,
+        "election": 0.0,
+        "region_weight": 1.4,
+        "freshness": 0.922,
+        "importance": 0.654,
+        "final": 0.771
+      },
+      "rank_reasons": [
+        "region:mena*1.40",
+        "category:commodity",
+        "tier:B*0.72/g3",
+        "commodity:gold:1",
+        "diplomacy:1"
+      ],
+      "translation_status": "failed",
+      "country_tier": "B",
+      "info_grade": "3",
+      "country_hint": "SAU"
+    },
+    {
+      "id": "4136466b3838ad77",
+      "published_at": "2026-12-16T09:27:16+00:00",
+      "source": {
+        "id": "scmp",
+        "name": "South China Morning Post",
+        "region": "china",
+        "slant": null
+      },
+      "url": "https://www.scmp.com/plus/news/china/diplomacy/article/3378323/xi-trump-agree-chip-cooperation-ai-risks-hang-over-g20-summit",
       "category": "diplomacy",
       "commodities": [],
       "title": {
-        "original": "How India-EU Trade And Technology Council Is Driving Bigger Strategic Partnership",
+        "original": "Xi, Trump agree chip cooperation as AI risks hang over G20 summit",
         "original_lang": "en",
-        "ko": "인도-EU 무역 및 기술 협의회가 더 큰 전략적 파트너십을 주도하는 방식"
+        "ko": null
       },
-      "summary": "India-EU trade deal is expected to significantly cut import duties on goods.",
+      "summary": "China and the United States agreed to cooperate in the chip sector “to achieve mutual benefit and win-win results”, Chinese state media reported after Presidents Xi Jinping and Donald Trump met for the fourth time this year. The US was willing to export more chips to China, Xinhu",
       "scores": {
         "commodity": 0,
         "diplomacy": 1.0,
         "election": 0.0,
-        "region_weight": 1.3,
-        "freshness": 0.974,
-        "importance": 0.853,
-        "final": 0.968
+        "region_weight": 1.25,
+        "freshness": 0.769,
+        "importance": 0.673,
+        "final": 0.749
       },
       "rank_reasons": [
-        "region:india*1.30",
+        "region:china*1.25",
         "category:diplomacy",
         "tier:A*1.00/g2",
         "diplomacy:1",
         "bridge:1"
       ],
-      "translation_status": "ok",
+      "translation_status": "failed",
       "country_tier": "A",
       "info_grade": "2",
-      "country_hint": "IND"
+      "country_hint": "USA"
     },
     {
       "id": "18077e208e84ce66",
@@ -1068,7 +1075,7 @@
       "title": {
         "original": "Sign First, Sail Later",
         "original_lang": "en",
-        "ko": "먼저 서명하고 나중에 항해하세요"
+        "ko": null
       },
       "summary": "TEHRAN — Major General Mohsen Rezaei has said the Strait of Hormuz will not reopen and no negotiations will begin until the United States accepts Iran's seven conditions in writing, warning that any American or Israeli attack launched from any base will be struck immediately and ",
       "scores": {
@@ -1076,9 +1083,9 @@
         "diplomacy": 1.0,
         "election": 0.0,
         "region_weight": 1.4,
-        "freshness": 0.665,
-        "importance": 0.654,
-        "final": 0.772
+        "freshness": 0.491,
+        "importance": 0.483,
+        "final": 0.57
       },
       "rank_reasons": [
         "region:mena*1.40",
@@ -1087,240 +1094,119 @@
         "commodity:shipping:1",
         "diplomacy:1"
       ],
-      "translation_status": "ok",
+      "translation_status": "failed",
       "country_tier": "A",
       "info_grade": "3",
       "country_hint": "USA"
     },
     {
-      "id": "7ea9450c72eba085",
-      "published_at": "2026-12-14T05:00:00+00:00",
+      "id": "11eea4edee4bf351",
+      "published_at": "2026-12-16T13:46:01+00:00",
       "source": {
-        "id": "ft_commodities",
-        "name": "FT Commodities",
-        "region": "west",
-        "slant": null
-      },
-      "url": "https://www.ft.com/video/dcf4d992-11e3-4658-8f48-8bc3cb91934d?syn-25a6b1a6=1",
-      "category": "commodity_diplomacy",
-      "commodities": [
-        "oil"
-      ],
-      "title": {
-        "original": "Pipeline Politics: Canada's oil and Trump's trade war | FT Film",
-        "original_lang": "en",
-        "ko": "송유관 정치: 캐나다의 석유와 트럼프의 무역 전쟁 | FT 영상"
-      },
-      "summary": "The FT's Canada correspondent Ilya Gridneff travels to the heart of Canada's oil sands to investigate the divisive politics of pipelines amid the country's trade war with the US",
-      "scores": {
-        "commodity": 1.0,
-        "diplomacy": 1.0,
-        "election": 0.0,
-        "region_weight": 0.55,
-        "freshness": 0.35,
-        "importance": 0.966,
-        "final": 0.77
-      },
-      "rank_reasons": [
-        "region:west*0.55",
-        "category:commodity_diplomacy",
-        "tier:A*1.00/g1",
-        "commodity:oil:1",
-        "diplomacy:1",
-        "bridge:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "1",
-      "country_hint": "USA"
-    },
-    {
-      "id": "90ba11e18caab9a7",
-      "published_at": "2026-12-16T06:55:11+00:00",
-      "source": {
-        "id": "aljazeera_en",
-        "name": "Al Jazeera",
-        "region": "mena",
-        "slant": null
-      },
-      "url": "https://www.aljazeera.com/news/2026/12/16/india-coal-mine-blast-death-toll-rises-to-18?traffic_source=rss",
-      "category": "commodity",
-      "commodities": [
-        "coal"
-      ],
-      "title": {
-        "original": "India coal mine blast death toll rises to 18",
-        "original_lang": "en",
-        "ko": "인도 탄광 폭발 사망자 수 18명으로 증가"
-      },
-      "summary": "Rescue efforts have been slowed by toxic gases, heat and debris, as hope fades for survivors.",
-      "scores": {
-        "commodity": 1.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.4,
-        "freshness": 0.97,
-        "importance": 0.536,
-        "final": 0.632
-      },
-      "rank_reasons": [
-        "region:mena*1.40",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:coal:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "IND"
-    },
-    {
-      "id": "ed1fb19b73f42e47",
-      "published_at": "2026-12-16T07:31:47+00:00",
-      "source": {
-        "id": "ltn",
-        "name": "Liberty Times",
+        "id": "cna",
+        "name": "CNA (Taiwan center wire)",
         "region": "taiwan",
-        "slant": "pan_green"
+        "slant": "center"
       },
-      "url": "https://news.ltn.com.tw/news/politics/breakingnews/5674584",
-      "category": "election",
-      "commodities": [],
-      "title": {
-        "original": "中國介選規模創新高！ 賴清德示警：選後仍反串炒作罷免",
-        "original_lang": "zh-TW",
-        "ko": "중국의 선거 개입 규모가 사상 최고치를 경신했다! 라이칭더 경고: 선거 후에도 여전히 반대 세력이 탄핵을 부추길 것"
-      },
-      "summary": "九合一地方選舉落幕，兼任民進黨主席的總統賴清德今（16日）示警，今年中國對台認知作戰與介選規模創下新高，不僅首度出現解放軍官媒介入台灣議題，更運用AI技術大量建立假帳號，針對不...…",
-      "scores": {
-        "commodity": 0,
-        "diplomacy": 0.0,
-        "election": 1.0,
-        "region_weight": 1.25,
-        "freshness": 0.987,
-        "importance": 0.522,
-        "final": 0.581
-      },
-      "rank_reasons": [
-        "region:taiwan*1.25",
-        "category:election",
-        "tier:A*1.00/g3",
-        "election:local:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "CHN",
-      "election_type": "local"
-    },
-    {
-      "id": "b53b58050dfbdaa0",
-      "published_at": "2026-12-16T02:59:32+00:00",
-      "source": {
-        "id": "ndtv_world",
-        "name": "NDTV World",
-        "region": "india",
-        "slant": null
-      },
-      "url": "https://www.ndtv.com/world-news/india-to-buy-most-of-its-coal-from-us-trumps-big-500-billion-trade-claim-12470218#publisher=newsstand",
-      "category": "commodity",
-      "commodities": [
-        "coal"
-      ],
-      "title": {
-        "original": "'India To Buy Most Of Its Coal From US': Trump's Big $500 Billion Trade Claim",
-        "original_lang": "en",
-        "ko": "'인도가 석탄의 대부분을 미국에서 구매할 것': 트럼프 대통령의 5천억 달러 규모의 대규모 무역 주장"
-      },
-      "summary": "Trump tied the coal purchases to two states he carried",
-      "scores": {
-        "commodity": 1.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.3,
-        "freshness": 0.87,
-        "importance": 0.48,
-        "final": 0.545
-      },
-      "rank_reasons": [
-        "region:india*1.30",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:coal:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "IND"
-    },
-    {
-      "id": "2612a617815c6abd",
-      "published_at": "2026-12-16T07:52:36+00:00",
-      "source": {
-        "id": "aa_world",
-        "name": "Anadolu Agency",
-        "region": "turkey",
-        "slant": null
-      },
-      "url": "https://www.aa.com.tr/en/middle-east/saudi-led-coalition-says-it-intercepted-houthi-cruise-missile-targeting-riyadh-region-/4160870",
-      "category": "commodity",
-      "commodities": [
-        "shipping"
-      ],
-      "title": {
-        "original": "Saudi-led coalition says it intercepted Houthi cruise missile targeting Riyadh region",
-        "original_lang": "en",
-        "ko": "사우디아라비아 주도 연합군, 리야드 지역을 겨냥한 후티족 순항미사일을 요격했다고 밝혀"
-      },
-      "summary": "Air defenses destroyed missile launched toward Saudi capital area, coalition says",
-      "scores": {
-        "commodity": 1.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.3,
-        "freshness": 0.996,
-        "importance": 0.396,
-        "final": 0.449
-      },
-      "rank_reasons": [
-        "region:turkey*1.30",
-        "category:commodity",
-        "tier:B*0.72/g3",
-        "commodity:shipping:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "B",
-      "info_grade": "3",
-      "country_hint": "TUR"
-    },
-    {
-      "id": "fa148758f2ee2226",
-      "published_at": "2026-12-16T07:42:00+00:00",
-      "source": {
-        "id": "ltn",
-        "name": "Liberty Times",
-        "region": "taiwan",
-        "slant": "pan_green"
-      },
-      "url": "https://ent.ltn.com.tw/news/breakingnews/5674606",
+      "url": "https://www.cna.com.tw/news/aipl/202612160357.aspx",
       "category": "commodity",
       "commodities": [
         "silver"
       ],
       "title": {
-        "original": "漫威迷準備開搶！《復仇者聯盟：末日崛起》獨家海報只在「末日博士典藏套票」",
+        "original": "Erebor銀行與國合會簽合作協議 助引進美國民間資本",
         "original_lang": "zh-TW",
-        "ko": "마블 팬 여러분, 준비하세요! 《어벤져스: 두omsday》 독점 포스터는 '둠스데이 박사 컬렉션 패키지'에서만 만나볼 수 있습니다."
+        "ko": null
       },
-      "summary": "漫威年度大片《復仇者聯盟：末日崛起》再掀搶票熱潮！威秀影城宣布新增場次開放售票，並同步推出「末日博士典藏套票」，最大亮點是附贈獨家末日博士特製海報，讓影迷除了搶先卡位大銀...…",
+      "summary": "（中央社記者楊堯茹台北16日電）國合會表示，與美國Erebor銀行簽署策略夥伴合作協議，盼協助國合會就特定發展計畫規劃引進美國民間資本，此夥伴關係旨在為各國提供有別於中國支持的基礎建設投資之替代方案，以降低各國的戰略依賴。",
       "scores": {
         "commodity": 1.0,
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.25,
-        "freshness": 0.991,
-        "importance": 0.394,
-        "final": 0.438
+        "freshness": 0.867,
+        "importance": 0.479,
+        "final": 0.532
+      },
+      "rank_reasons": [
+        "region:taiwan*1.25",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:silver:1"
+      ],
+      "translation_status": "failed",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "CHN"
+    },
+    {
+      "id": "40e357ea009ea229",
+      "published_at": "2026-12-16T11:16:00+00:00",
+      "source": {
+        "id": "daily_sabah",
+        "name": "Daily Sabah",
+        "region": "turkey",
+        "slant": null
+      },
+      "url": "https://www.dailysabah.com/world/asia-pacific/india-coal-mine-death-toll-hits-18-with-55-more-feared-trapped",
+      "category": "commodity",
+      "commodities": [
+        "coal"
+      ],
+      "title": {
+        "original": "India coal mine death toll hits 18 with 55 more feared trapped",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": "Up to 55 miners were still feared trapped Wednesday, days after a coal mine explosion in eastern India killed at least 18 workers. The blast ripped through the mine near Asansol ci...",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.3,
+        "freshness": 0.809,
+        "importance": 0.447,
+        "final": 0.507
+      },
+      "rank_reasons": [
+        "region:turkey*1.30",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:coal:1"
+      ],
+      "translation_status": "failed",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "IND"
+    },
+    {
+      "id": "66c412bcec228894",
+      "published_at": "2026-12-16T18:21:04+00:00",
+      "source": {
+        "id": "ltn",
+        "name": "Liberty Times",
+        "region": "taiwan",
+        "slant": "pan_green"
+      },
+      "url": "https://ec.ltn.com.tw/article/breakingnews/5675147",
+      "category": "commodity",
+      "commodities": [
+        "silver"
+      ],
+      "title": {
+        "original": "Fed高官示警AI融資風險 恐致市場崩跌及信貸緊縮",
+        "original_lang": "zh-TW",
+        "ko": null
+      },
+      "summary": "美國聯準會負責銀行監管業務的最高官員警告，推動人工智慧（AI）熱潮的不透明融資模式恐引發市場劇烈拋售與信貸緊縮。當前各國監管機關愈發擔憂相關風險可能危及金融穩定。 英國「金融時報」指出，聯...…",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.25,
+        "freshness": 0.985,
+        "importance": 0.391,
+        "final": 0.435
       },
       "rank_reasons": [
         "region:taiwan*1.25",
@@ -1328,7 +1214,7 @@
         "tier:B*0.72/g3",
         "commodity:silver:1"
       ],
-      "translation_status": "ok",
+      "translation_status": "failed",
       "country_tier": "B",
       "info_grade": "3",
       "country_hint": "TWN"
@@ -1350,7 +1236,7 @@
       "title": {
         "original": "石油元売りに新交付金案 原油の代替調達促す 経産省会合で",
         "original_lang": "ja",
-        "ko": "석유 정유사에 신규 보조금 안, 원유 대체 조달 촉구 경제산업성 회의에서"
+        "ko": null
       },
       "summary": "原油の調達先を多角化するため、石油元売り会社がホルムズ海峡をはじめリスクの高いルートを避けて調達する場合、会社に対して交付金を支給するという案が7日に開かれた経済産業省の会合で新たに示されました。",
       "scores": {
@@ -1368,10 +1254,130 @@
         "tier:A*1.00/g3",
         "commodity:oil:2"
       ],
-      "translation_status": "ok",
+      "translation_status": "failed",
       "country_tier": "A",
       "info_grade": "3",
       "country_hint": "JPN"
+    },
+    {
+      "id": "89a071ac2d1f5ed2",
+      "published_at": "2026-12-16T14:34:41+00:00",
+      "source": {
+        "id": "aljazeera_en",
+        "name": "Al Jazeera",
+        "region": "mena",
+        "slant": null
+      },
+      "url": "https://www.aljazeera.com/news/2026/12/16/why-has-australia-sold-half-of-its-gold-reserves?traffic_source=rss",
+      "category": "commodity",
+      "commodities": [
+        "gold"
+      ],
+      "title": {
+        "original": "Why has Australia sold half of its gold reserves?",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": "Central bank reallocates $4.67bn from gold sales to strengthen currency reserves.",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.4,
+        "freshness": 0.887,
+        "importance": 0.352,
+        "final": 0.416
+      },
+      "rank_reasons": [
+        "region:mena*1.40",
+        "category:commodity",
+        "tier:B*0.72/g3",
+        "commodity:gold:1"
+      ],
+      "translation_status": "failed",
+      "country_tier": "B",
+      "info_grade": "3",
+      "country_hint": "SAU"
+    },
+    {
+      "id": "64de91630568b3af",
+      "published_at": "2026-12-16T13:06:20+00:00",
+      "source": {
+        "id": "aljazeera_en",
+        "name": "Al Jazeera",
+        "region": "mena",
+        "slant": null
+      },
+      "url": "https://www.aljazeera.com/news/2026/12/16/killer-bread-how-aluminium-flakes-triggered-sliced-loaves-recall-in-us?traffic_source=rss",
+      "category": "commodity",
+      "commodities": [
+        "aluminum"
+      ],
+      "title": {
+        "original": "‘Killer bread’: How aluminium flakes triggered sliced loaves recall in US",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": "One of the largest US packaged bakery companies recalls multiple products after finding the metal fragments.",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.4,
+        "freshness": 0.851,
+        "importance": 0.338,
+        "final": 0.399
+      },
+      "rank_reasons": [
+        "region:mena*1.40",
+        "category:commodity",
+        "tier:B*0.72/g3",
+        "commodity:aluminum:1"
+      ],
+      "translation_status": "failed",
+      "country_tier": "B",
+      "info_grade": "3",
+      "country_hint": "SAU"
+    },
+    {
+      "id": "99c83ef3f746a40d",
+      "published_at": "2026-12-16T10:16:00+00:00",
+      "source": {
+        "id": "daily_sabah",
+        "name": "Daily Sabah",
+        "region": "turkey",
+        "slant": null
+      },
+      "url": "https://www.dailysabah.com/world/mid-east/saudis-parry-houthi-missile-while-iran-vows-to-break-us-blockade",
+      "category": "commodity",
+      "commodities": [
+        "shipping"
+      ],
+      "title": {
+        "original": "Saudis parry Houthi missile while Iran vows to break US blockade",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": "Saudi air defenses intercepted a cruise missile fired toward Riyadh by Yemen's Iran-backed Houthi rebels Wednesday, the Saudi-led coalition said, while a senior Iranian official sa...",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.3,
+        "freshness": 0.787,
+        "importance": 0.313,
+        "final": 0.355
+      },
+      "rank_reasons": [
+        "region:turkey*1.30",
+        "category:commodity",
+        "tier:B*0.72/g3",
+        "commodity:shipping:1"
+      ],
+      "translation_status": "failed",
+      "country_tier": "B",
+      "info_grade": "3",
+      "country_hint": "TUR"
     }
   ]
 }
