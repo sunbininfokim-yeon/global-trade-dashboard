@@ -8088,3 +8088,20 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .cascade-bar span { display: block; height: 100%; }
 .cascade-details { margin: 12px 0; border: 1px solid #1e293b; border-radius: 10px; padding: 10px 14px; }
 .cascade-details summary { cursor: pointer; color: #cbd5e1; font-weight: 600; }
+
+/* 해운 › 글로벌 컨테이너 흐름: 보험상 분쟁 지역을 누르면 그 자리에 뜨는 말풍선 */
+.gflow-map-wrap { position: relative; overflow: visible; } /* the SVG clips the map itself; the bubble may spill past the edge */
+.gflow-riskpop { position: absolute; z-index: 5; width: 340px; max-width: calc(100% - 16px); transform: translate(-50%, calc(-100% - 12px)); --ax: 50%; }
+.gflow-riskpop.is-below { transform: translate(-50%, 12px); }
+.gflow-riskpop .gflow-riskcard { margin: 0; background: #0f172a; border: 1px solid #475569; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55); font-size: 12px; max-height: 260px; overflow-y: auto; }
+.gflow-riskpop::after { content: ''; position: absolute; left: var(--ax); bottom: -7px; transform: translateX(-50%); border: 7px solid transparent; border-top-color: #475569; border-bottom: 0; }
+.gflow-riskpop.is-below::after { bottom: auto; top: -7px; border-top: 0; border-bottom: 7px solid #475569; }
+/* Too narrow for a bubble over the map: sit under it, same card. */
+.gflow-riskpop.is-docked { position: static; transform: none; width: auto; max-width: none; margin: 8px; }
+.gflow-riskpop.is-docked::after { display: none; }
+/* 지도 오른쪽 위: 전쟁위험 보험 단계 범례 */
+.gflow-tierkey { position: absolute; top: 8px; right: 8px; z-index: 4; background: rgba(15, 23, 42, 0.92); border: 1px solid #334155; border-radius: 8px; padding: 7px 10px; font-size: 11px; color: #cbd5e1; line-height: 1.55; pointer-events: none; }
+.gflow-tierkey strong { display: block; color: #f1f5f9; font-size: 11px; margin-bottom: 2px; }
+.gflow-tierkey i { display: inline-block; width: 10px; height: 10px; border: 1px solid; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.gflow-tierkey b { color: #f1f5f9; margin-right: 2px; }
+@media (max-width: 640px) { .gflow-tierkey { position: static; margin: 8px; pointer-events: auto; } }
