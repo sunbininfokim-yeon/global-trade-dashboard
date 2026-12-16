@@ -61,6 +61,19 @@ class CountryTest(unittest.TestCase):
         self.assertTrue(rows["TZA"]["partial"])
 
 
+class ScopeTest(unittest.TestCase):
+    def test_boundary_page_limits_and_partial_alias(self):
+        rows = [{"iso3": "RUS", "name_en": "Russia", "scope_en": "Russia", "partial": False},
+                {"iso3": "MOZ", "name_en": "Cabo Delgado", "scope_en": "Cabo Delgado", "partial": False},
+                {"iso3": "IRN", "name_en": "Iran", "scope_en": "Iran", "partial": False}]
+        full = "Europe Russia Middle East Iran ... Russia within the following areas: a. River Don"
+        out = {r["iso3"]: r for r in si.refine_scope(rows, full, {"partial_aliases": ["Cabo Delgado"]})}
+        self.assertTrue(out["RUS"]["partial"])
+        self.assertIn("River Don", out["RUS"]["scope_en"])
+        self.assertTrue(out["MOZ"]["partial"])
+        self.assertFalse(out["IRN"]["partial"])
+
+
 class PdfTest(unittest.TestCase):
     def test_boundary_pages_skipped_and_date_found(self):
         listing = "JWC Listed Areas Africa Benin Europe Belarus south of horizontal line at 52° 30' N JWLA-035 16th September 2026"

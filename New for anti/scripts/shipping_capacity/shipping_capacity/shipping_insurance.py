@@ -180,6 +180,22 @@ def match_countries(text: str, names: dict[str, str], cfg: dict[str, Any], areas
     return sorted(out.values(), key=lambda r: r["name_en"])
 
 
+def refine_scope(rows: list[dict[str, Any]], full_text: str, cfg: dict[str, Any]) -> list[dict[str, Any]]:
+    """The listing page names a country; the boundary pages may limit it
+    ("Russia within the following areas: ..."). A listing reached through a
+    sub-national alias (Cabo Delgado) is partial by definition."""
+    partial_aliases = set(cfg.get("partial_aliases", []))
+    for row in rows:
+        if row["name_en"] in partial_aliases:
+            row["partial"] = True
+        for m in re.finditer(rf"\b{re.escape(row['name_en'])}\b", full_text):
+            if PARTIAL_RE.search(full_text[m.end():m.end() + 80]):
+                row["partial"] = True
+                row["scope_en"] = full_text[m.start():m.end() + 220].strip()
+                break
+    return rows
+
+
 def country_names(url: str, fetcher: Callable[[str], bytes]) -> dict[str, str]:
     geo = json.loads(fetcher(url))
     return {str(f.get("id")): (f.get("properties") or {}).get("name", "") for f in geo.get("features", []) if f.get("id") not in (None, "-99", "ATA")}
@@ -209,12 +225,13 @@ def collect_jwc(cfg: dict[str, Any], fetcher: Callable[[str], bytes] = fetch) ->
         "fetched_at": datetime.now(timezone.utc).isoformat(),
         "areas": [{**a, **({"sea_polygon": src["sea_polygon"], "polygon_approx": True} if src.get("sea_polygon") else {})}
                   for a, src in zip(match_areas(text, cfg["areas"]), cfg["areas"])],
-        "listed_countries": _countries(country_text, cfg, fetcher),
+        "listed_countries": _countries(country_text, cfg, fetcher, text),
         "note_ko": "JWC 지정 해역은 보험 계약상 추가 전쟁위험 보험료 협의 대상 해역이라는 뜻이며 요율 자체가 아니다. 키워드 매칭이므로 발췌문으로 확인할 것.",
     }
 
 
-def _countries(text: str, cfg: dict[str, Any], fetcher: Callable[[str], bytes]) -> list[dict[str, Any]] | None:
+def _countries(text: str, cfg: dict[str, Any], fetcher: Callable[[str], bytes], full_text: str | None = None) -> list[dict[str, Any]] | None:
+    full_text = full_text or text
     ccfg = cfg.get("countries")
     if not ccfg:
         return None
@@ -223,7 +240,7 @@ def _countries(text: str, cfg: dict[str, Any], fetcher: Callable[[str], bytes]) 
     except Exception as exc:  # noqa: BLE001 - areas still ship without countries
         print(f"country names fetch failed: {exc}", file=sys.stderr)
         return None
-    return match_countries(text, names, ccfg, cfg["areas"])
+    return refine_scope(match_countries(text, names, ccfg, cfg["areas"]), full_text, ccfg)
 
 
 def corridor_exposure(trade_mix: dict[str, Any], areas: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
