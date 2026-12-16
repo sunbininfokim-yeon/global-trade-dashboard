@@ -76,13 +76,12 @@
     // step with PREOPEN_CRONS in _worker.js.
     // 23:05 UTC = 08:05 KST: last retry for 15007 that lands just before the
     // cutoff (2026-11-16 it arrived at 07:54-08:05, after the 07:05 retry).
-    // 21:40 UTC = 06:40 KST: semis_xmarket_daily engine=to_kr. 매시 tick 에
-    // 얹어 둔 dispatch 가 6일 동안(2026-12-10~16) 한 건도 안 나가서 전용 cron
-    // 으로 옮겼다. 발행 창이 21:00-00:00 UTC 세 시간뿐이라 창이 열리자마자 건다.
-    // 요일은 여기서 거르지 않는다 -- Cloudflare 가 요일 숫자 범위를 거부한다
-    // ("invalid cron string: 40 21 * * 0-4", code 10100, 2026-12-16 배포 실패).
-    // 주말은 scheduled() 가 KST 요일을 보고 거른다.
-    // SEMIS_CRONS 의 키와 글자까지 같아야 한다.
-    "crons": ["0 * * * *", "25 21 * * *", "40 21 * * *", "5 22 * * *", "5 23 * * *"]
+    // 22:05 / 23:05 UTC 두 슬롯은 semis_xmarket_daily engine=to_kr 도 같이 건다
+    // (_worker.js 의 SEMIS_CRONS). 그쪽 발행 창이 21:00-00:00 UTC 세 시간뿐인데
+    // GitHub 예약 실행은 이 저장소에서 11~21시간씩 늦는다. 전용 cron 을 더
+    // 두려 했으나 Workers Free 는 계정당 cron 5개가 상한이라(code 10072) 자리가
+    // 없어, 이미 창 안에서 뜨는 이 슬롯을 같이 쓴다. 아래 목록을 늘리기 전에
+    // 그 상한을 먼저 확인할 것.
+    "crons": ["0 * * * *", "25 21 * * *", "5 22 * * *", "5 23 * * *"]
   }
 }
