@@ -11,6 +11,7 @@ from urllib.parse import unquote
 from urllib.request import urlopen
 
 from openpyxl import load_workbook
+from check_usgs import check_catalog
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parents[1] / "public/data/resource_monitor"
@@ -46,10 +47,11 @@ def download(url):
 def public_file(src):
     # ICMM returns HTTP 403 to the default urllib client.
     return subprocess.check_output(["curl", "--fail", "--silent", "--show-error", "--location",
-                                    "--max-time", "120", "--proto", "=https", src["download"]])
+                                    "--retry", "2", "--max-time", "120", "--proto", "=https", src["download"]])
 
 
 def check_updates(public_cache=None):
+    check_catalog(SOURCES, public_file)
     changed = []
     for key, src in SOURCES.items():
         if key in ("world", "gist_iron", "gist_steel"):
@@ -78,11 +80,14 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--cache", type=Path, default=CACHE)
     p.add_argument("--check-updates", action="store_true")
+    p.add_argument("--check-usgs", action="store_true", help="Check the live NMIC release catalog only")
     p.add_argument("--public-only", action="store_true", help="Fetch public metal sources only")
     p.add_argument("--import-dir", type=Path)
     p.add_argument("--signed-urls-stdin", action="store_true",
                    help="Read a JSON object of temporary GEM download URLs from stdin.")
     args = p.parse_args()
+    if args.check_usgs:
+        return check_catalog(SOURCES, public_file)
     if args.check_updates:
         return check_updates()
     if HERE.parents[1] in args.cache.resolve().parents or args.cache.resolve() == HERE.parents[1]:

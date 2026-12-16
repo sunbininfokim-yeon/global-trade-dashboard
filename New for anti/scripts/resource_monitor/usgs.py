@@ -1,0 +1,210 @@
+"""USGS CC0 publications. Never distribute a country total among sites."""
+import csv
+import re
+from collections import Counter
+from io import StringIO
+
+from fetch_gem import SOURCES, verify
+from metals import PRODUCTS
+from regional import REGIONS
+
+COUNTRY = "Country (Short Form) or Locality"
+PRODUCT = "Level 2 (Commodity)"
+MYB = {k.title(): k for k in PRODUCTS}
+MYB.update({"Rare earths": "rare_earths", "Platinum-group metals": "platinum"})
+MCS = {k.upper(): v for k, v in MYB.items()}
+MCS.update({"BAUXITE AND ALUMINA": "bauxite", "GRAPHITE (NATURAL)": "graphite"})
+EXCLUDED = re.compile(r"S&P|spglobal|snl\.com|woodmac|wood mackenzie|rystad|enverus|openstreetmap|"
+                      r"tradedatamonitor|trade data monitor|globaltradetracker|global trade tracker|"
+                      r"fastmarkets|bloomberg|lseg\.com|refinitiv|crugroup|\.cru\.com|ihsmarkit", re.I)
+# Distinct USGS IDs may be subunits of the same ICMM group. Never collapse these rows.
+LINKS = {
+    "EGY0067": ("Sukari Gold Mine", "08850", "Sukari"),
+    "MAR0055": ("Bou-Azzer Mine", "07457", "Bou Azzer"),
+    "IDN0046": ("Sorowako Mine", "08824", "Sorowako"),
+    "IDN0047": ("Smelter in Sorowako", "08824", "Sorowako"),
+    "IDN0048": ("Batu Hijau Mine", "07983", "Batu Hijau"),
+    "IDN0049": ("Grasberg minerals district", "08280", "Grasberg"),
+    "IDN0058": ("Smelter in Pomalaa", "18181", "Pomalaa Smelter"),
+    "IDN0079": ("Martabe Mine", "08500", "Martabe"),
+    "IDN0083": ("Gosowong (Toguraci) Mine", "13480", "Gosowong"),
+    "IDN0086": ("Tujuh Bukit Mine", "08888", "Tujuh Bukit"),
+    "IDN0104": ("Mine in Pomalaa", "22370", "Pomalaa"),
+    "IDN0108": ("Kawasi Mine", "21992", "Kawasi"),
+    "IDN0110": ("Timah Nickel Mine", "19881", "Timah Nickel"),
+    "LAO0020": ("Sepon Mine", "08778", "Sepon"),
+    "MYS0031": ("Mine in Penjom", "08648", "Penjom"),
+    "PHL0032": ("Rio Tuba nickel mine", "21712", "Coral Bay Smelter"),
+    "PHL0033": ("Taganito Mine", "22553", "Taganito (Claver)"),
+    "PHL0034": ("Coral Bay nickel high-pressure acid-leach (HPAL) plant", "21712", "Coral Bay Smelter"),
+    "PHL0037": ("Didipio copper-gold mine", "08148", "Didipio"),
+    "PHL0044": ("Masbate gold mine", "13647", "Masbate"),
+    "PHL0145": ("Taganito nickel high-pressure acid-leach (HPAL) plant", "22553", "Taganito (Claver)"),
+    "PHL0146": ("Taganito nickel high-pressure acid-leach (HPAL) plant", "22553", "Taganito (Claver)"),
+}
+# Require an exact, unique statement in the reviewed release. No text proximity matching.
+# (USGS ID, commodity, facility name, operator/site scope, unit, basis, years in text, pattern)
+EVIDENCE = [
+    ("MAR0055", "cobalt", "Bou-Azzer Mine", "mine", "t", "Cobalt-nickel-gold ore (gross weight)",
+     [2024], r"CTT produced ([\d,]+) t of cobalt-nickel-gold ore \(gross weight\) at the Bou-Azzer Mine"),
+    ("MAR0056", "cobalt", "Guemassa polymetallic plant", "refinery", "t", "Cobalt metal",
+     [2024, 2023], r"Guemassa Metallurgical Complex to produce ([\d,]+) t of cobalt metal in 2024 compared with ([\d,]+) t in 2023"),
+    ("MYS0067", "rare_earths", "Lynas Advanced Materials Plant (LAMP)", "operator", "t",
+     "Lynas Malaysia / rare-earth oxide (REO) production", [2024, 2023],
+     r"Lynas Malaysia was the largest producer of separated rare earths outside of China\. In 2024, the company’s REO production decreased to ([\d,]+) t from ([\d,]+) t in 2023"),
+    ("EGY0067", "gold", "Sukari Gold Mine", "mine", "kg", "Mined gold", [2024],
+     r"Sukari gold mine, which produced ([\d,]+) kg in 2024"),
+    ("IDN0049", "copper", "Grasberg minerals district", "operator", "t", "PT–FI / copper output",
+     [2024, 2023], r"PT–FI’s copper output continued to increase to ([\d,]+) t in 2024 from ([\d,]+) t in 2023"),
+    ("IDN0049", "gold", "Grasberg minerals district", "operator", "t", "PT–FI / gold production",
+     [2024, 2023], r"PT–FI’s copper output[^\n]+?Gold production decreased to ([\d,]+) t in 2024 from ([\d,]+) t in 2023"),
+    ("PHL0037", "copper", "Didipio copper-gold mine", "operator", "t", "OGPI / mined copper (Cu content)",
+     [2024], r"operated the Didipio copper-gold mine[^\n]+?However mined copper \(Cu content\) decreased by 13% to ([\d,]+) t"),
+]
+
+
+def read(cache, key):
+    src = SOURCES[key]
+    raw = (cache / src["public_file"]).read_bytes()
+    verify(key, raw)
+    if src["license"] != "CC0-1.0":
+        raise ValueError(key + " licensing review required")
+    return raw.decode("cp1252" if key == "mcs" else "utf-8-sig")
+
+
+def table(cache, key):
+    return csv.DictReader(StringIO(read(cache, key)))
+
+
+def parse_value(raw):
+    if raw.strip() in {"-999", "NA", "W", "—", "XX", ""}:
+        return None
+    if not re.fullmatch(r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?", raw):
+        raise ValueError("Review numeric notation: " + raw)
+    value = raw.replace(",", "")
+    return float(value) if "." in value else int(value)
+
+
+def record(item, key, row, raw, unit, year, basis, estimated, counts, kind="production", note=""):
+    if EXCLUDED.search(note):
+        counts["excluded_source"] += 1
+        return
+    value = parse_value(raw)
+    if value is None:
+        counts["not_numeric"] += 1
+        return
+    dest = "source_estimates" if estimated else kind
+    item[dest].append(dict(value=value, unit=unit, year=int(year), basis=basis, source=key,
+                           row=row, kind=kind, estimated=estimated))
+    counts[dest] += 1
+
+
+def country_tables(cache, cross, data, counts):
+    for r in table(cache, "myb_production"):
+        product = MYB.get(r[PRODUCT])
+        if not product:
+            continue
+        iso = cross[r[COUNTRY]]
+        if iso not in data:
+            continue
+        if (r["Timeframe"], r["Data Type"]) != ("Annual", "Production") or r["Value Notes"] not in ("", "Estimated"):
+            raise ValueError(r["ObjectID"])
+        basis = " / ".join(r[c] for c in [PRODUCT, "Level 3 (Type)", "Level 4 (Phase)", "Level 5 (Form)",
+                                           "Descriptor", "Commodity Unit", "Other Notes"] if r[c])
+        note = " ".join(r[c] for c in ("Value Notes", "Other Notes", "Source 1", "Source 2"))
+        record(data[iso][product], "myb_production", r["ObjectID"], r["Value"], r["Unit"], r["Time Period"],
+               basis, bool(re.search("estimat", note, re.I)), counts, note=note)
+    for line, r in enumerate(table(cache, "mcs"), 2):
+        product = MCS.get(r["MCS chapter"])
+        if not product or not r["Section"].startswith("World ") or r["Statistics"] not in ("Production", "Reserves"):
+            continue
+        if r["Country"] in ("World total", "Other countries"):
+            continue
+        iso = cross[r["Country"]]
+        if iso not in data or (product == "bauxite" and not r["Statistics_detail"].startswith("Bauxite")):
+            continue
+        basis = " / ".join(x for x in (r["Commodity"], r["Statistics_detail"],
+                                        r["Other notes"].split(" -- ")[0], r["Notes"]) if x)
+        record(data[iso][product], "mcs", str(line), r["Value"], r["Unit"], r["Year"], basis,
+               "estimated" in r["Notes"].lower(), counts, r["Statistics"].lower(),
+               r["Notes"] + " " + r["Other notes"])
+
+
+def match_sites(cache, cross, data, shards, counts):
+    sites = {}
+    linked = set()
+    mapped = {f["id"][5:]: f["id"] for group in shards.values() for f in group if f["id"].startswith("usgs:")}
+    if mapped.keys() & LINKS.keys():
+        raise ValueError("duplicate facility across USGS and ICMM")
+    for r in table(cache, "myb_sites"):
+        product = MYB.get(r[PRODUCT])
+        if not product:
+            continue
+        iso = cross[r[COUNTRY]]
+        if iso not in data:
+            continue
+        if EXCLUDED.search(" ".join(r.values())):
+            counts["excluded_facility_source"] += 1
+            continue
+        uid = r["USGS Facility ID"]
+        name = r["Facility Name"]
+        if not uid.startswith(iso) or not name:
+            raise ValueError((iso, uid, name))
+        target = mapped.get(uid)
+        if uid in LINKS:
+            label, code, icmm_name = LINKS[uid]
+            target = "icmm:ICMM" + code
+            f, = [f for f in shards[iso] if f["id"] == target]
+            if name != label or f["name"] != icmm_name:
+                raise ValueError(uid)
+            linked.add(uid)
+            refs = f["detail"].setdefault("usgs_refs", [])
+            if uid not in refs:
+                refs.append(uid)
+        # These are individual table entries, not new map points or additions to index counts.
+        row = dict(id=uid, row=r["Global Entry"], name=name, source="myb_sites", linked_id=target,
+                   operator=r["Major Operating Company"] or None, location_text=r["Location Description"] or None,
+                   type=r["Feature Type"], status_raw=r["Facility Status"], product=r["Level 5 (Form)"] or None)
+        data[iso][product]["facility_refs"].append(row)
+        sites.setdefault((uid, product), []).append(row)
+    if linked != LINKS.keys():
+        raise ValueError("Missing USGS links: " + str(LINKS.keys() - linked))
+    counts["linked_ids"] = len(linked)
+    counts["new_points"] = len(mapped)
+    counts["facility_ids"] = len({uid for uid, _ in sites})
+    counts["facility_rows"] = sum(map(len, sites.values()))
+    lines = read(cache, "myb_reports").splitlines()
+    for uid, product, label, scope, unit, basis, years, pattern in EVIDENCE:
+        site, = sites[uid, product]
+        matches = [(n, m) for n, line in enumerate(lines, 1) if (m := re.search(pattern, line))]
+        if site["name"] != label or len(matches) != 1:
+            raise ValueError((uid, "recheck report"))
+        n, match = matches[0]
+        if len(match.groups()) != len(years) or EXCLUDED.search(lines[n-1]):
+            raise ValueError(uid)
+        site["production"] = [dict(year=year, value=parse_value(raw), unit=unit, scope=scope,
+                                   basis=basis, source="myb_reports", line=n)
+                              for year, raw in zip(years, match.groups())]
+        counts["site_observations"] += len(years)
+        if site["linked_id"]:
+            f, = [f for f in shards[uid[:3]] if f["id"] == site["linked_id"]]
+            for v in site["production"]:
+                f["metrics"].append(dict(kind="production", commodity=product, facility_id=uid,
+                    source_key="myb_reports", row="line:" + str(n),
+                    **{k: v[k] for k in ("year", "value", "unit", "basis", "scope")}))
+
+
+def summaries(cache, cross, shards, audit):
+    data = {iso: {c: dict(production=[], reserves=[], source_estimates=[], facility_refs=[])
+                  for c in PRODUCTS} for iso in sorted(set().union(*REGIONS.values()))}
+    counts = Counter()
+    country_tables(cache, cross, data, counts)
+    match_sites(cache, cross, data, shards, counts)
+    for products in data.values():
+        for item in products.values():
+            for field in ("production", "reserves", "source_estimates"):
+                item[field].sort(key=lambda r: (r["year"], r["source"], r["basis"]))
+            item["status"] = "ok" if any(item.values()) else "none_in_source"
+            item["production_status"] = "ok" if item["production"] else "none_in_source"
+    audit["usgs"] = dict(counts)
+    return data

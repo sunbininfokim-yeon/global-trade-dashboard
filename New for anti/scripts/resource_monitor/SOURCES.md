@@ -233,3 +233,35 @@ Zenodo 직접 다운로드가 HTTP 403을 반환했다. [공개 보관본](https
 세 수치 표의 공통 열은 id, facility_id, year, reporting_period, source_id, comment다. variables_descriptions.xlsx의 정의를 기준으로 한다. 저자들이 일부 결측을 보완한 자료다. 출처 또는 주석에 추정·대리값·계산·조정 표시가 있으면 그 행 전체를 보수적으로 제외한다. 품위만 추정한 경우도 제외한다. 원본에 기록된 연간 단위로만 사용하며 개별 기업 공시를 모두 재검증한 값은 아니다. 25개 연결 대상에서 이 기준으로 93행, 지원 품목이 아니거나 ICMM 품목과 연결되지 않는 36행을 제외했다. 판매량과 처리 투입량을 채굴량으로 바꾸지 않는다.
 
 다른 후보인 [Lithium Atlas](https://lithiumatlas.org/)는 S&P 자료를 사용해 제외했다. [말레이시아 Lynas 사례 자료](https://data.mendeley.com/datasets/pb5x28knbc/1)는 규제 관련 문서로 시설별 연간 생산량에 쓰지 않았다.
+
+## 미국 지질조사국 공개 자료 · 2026-12-16
+
+[2024 국제 광업 연감](https://doi.org/10.5066/P1KEQASH)과 [2026 광물 상품 요약](https://doi.org/10.5066/P1WKQ63T)의 ScienceBase Rights에서 아래 문구를 각각 확인했다. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 원본을 선별해 국가·품목을 연결하고, 추정치를 분리하고, 시설·좌표 ID를 교차 대조했다.
+
+> This work is marked with the Creative Commons Zero v1.0 Universal (CC0-1.0) public domain dedication
+
+[인도태평양 지리 자료](https://doi.org/10.5066/P13YRCDU)는 USGS 제작물의 [공개 이용 규정](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)을 확인하고 배포본의 INDOPAC_Mineral_Facilities.xml 사용 조건을 검토했다.
+
+> There are no use limitations for this data compilation.
+
+| 입력 | 원본 범위 | 읽은 필드 및 처리 |
+|---|---|---|
+| MYB 생산량 | 18,855행, 168개 국가·지역 표기, 사우디 210행 | ObjectID, Country (Short Form) or Locality, Level 2~5, Descriptor, Commodity Unit, Time Period, Timeframe, Data Type, Value, Unit, Value Notes, Other Notes, Source 1·2 |
+| MYB 시설 | 14,752행, 173개 표기, 사우디 149행 | Global Entry, USGS Facility ID, Country (Short Form) or Locality, Facility Name, Feature Type, Level 2·5, Facility Status, Major Operating Company, Location Description, First-Level Administrative Division Name, Data Source 1·2. 위경도 미제공 |
+| MYB 국가별 원문 | The Mineral Industry of 형식의 제목 151개 | 검토한 문장 패턴이 정확히 한 번 일치할 때만 실적 11건을 추출한다. 줄 번호·시설 ID·범위·단위·연도를 보존한다. 이집트·인도네시아·말레이시아·모로코·필리핀에 한정했다. |
+| MCS 2026 | 8,886행, World 표의 Country 117개 표기(집계 포함), 사우디 32행 | MCS chapter, Section, Commodity, Country, Statistics, Statistics_detail, Unit, Year, Value, Notes, Other notes. 국가별 생산량과 매장량만 사용한다. |
+| INDOPAC | 시설 레이어 1,573행, FeatureUID 1,269개, 19개 국가·지역, 사우디 없음 | FeatureUID, Country, FeatureNam, DsgAttr01, ADM1, OperateNam, Longitude, Latitude, LocConf, 출처 열. EPSG:4326, 2024년 3월 공개. 석유·가스 등 다른 레이어는 읽지 않는다. |
+
+자료에 표시된 추정값은 국가별 source_estimates에만 보존했다. 우리 측 계산이나 추정은 없다. 유료 DB 또는 OSM 관련 출처가 확인된 행은 제외했다. VNM028의 위치는 S&P 출처를 포함하고 VNM176은 품목별 위치가 달라 두 좌표 모두 제외했다. 미얀마 연감의 278개 희토류 ID에는 탱크 좌표나 대표 위치를 대입하지 않았다. [BGS 통계별 조건](https://www.bgs.ac.uk/mineralsuk/statistics/world-mineral-statistics/bgs-mineral-statistics-terms-and-conditions-ipr/)은 제3자 제공 시 원저작자 허가 확인을 요구하므로 제외했다.
+
+### 인용과 원본 확인값
+
+- National Minerals Information Center (NMIC), 2026, 2024 Minerals Yearbook, volume III, Area Reports — International: country reports, global production, and global mineral facilities: U.S. Geological Survey data release, https://doi.org/10.5066/P1KEQASH.
+- National Minerals Information Center, 2026, U.S. Geological Survey Mineral Commodity Summaries 2026 Data Release: U.S. Geological Survey data release, https://doi.org/10.5066/P1WKQ63T.
+- Trimmer, L.M., Neustaedter, E.R., Chung, J., DeCarlo, K., Moon, J.W., Fierro, E., Jafari, Z., Agyepong, L., Wolfe, E.R., Padilla, A.J., Freeman, P.A., Trippi, M.H., Dicken, C.L., Hammarstrom, J.M., Berina, J.P., and Foeppel, J., 2024, Compilation of Geospatial Data (GIS) for the Mineral Industries of Select Countries in the Indo-Pacific: U.S. Geological Survey data release, https://doi.org/10.5066/P13YRCDU.
+
+- [2024MYBv3_Production_table.csv](https://www.sciencebase.gov/catalog/file/get/6a8490171ba49b3133cd8055?f=__disk__dc%2Fde%2Fe2%2Fdcdee2cc3de8311e6245db9cb11b1d09459a8065) · 2026-08 · 4,285,468 bytes · 2026-12-16 · SHA256 `a7e8e80bbac49c40182e03055495340f1478d488a251d203deafd481ddb7ee27`
+- [2024MYBv3_Facilities_table.csv](https://www.sciencebase.gov/catalog/file/get/6a8490171ba49b3133cd8055?f=__disk__81%2F38%2Feb%2F8138ebd0356ad02efcda21627f8d94f7ef108ae7) · 2026-08 · 7,724,775 bytes · 2026-12-16 · SHA256 `2d6848d75544feca715843a47a031f593bd3310c1cff865deb967486b901f10b`
+- [2024MYBv3_Country_reports.txt](https://www.sciencebase.gov/catalog/file/get/6a8490171ba49b3133cd8055?f=__disk__d5%2F21%2Fce%2Fd521ce6637e21dbcab0699097a1637db8b4c8952) · 2026-08 · 1,659,312 bytes · 2026-12-16 · SHA256 `0d42d9cf9db1e920961237a7f20996f82ebf08d079fa52a852be04143f6d6fcd`
+- [MCS2026_Commodities_Data.csv](https://www.sciencebase.gov/catalog/file/get/696a75d5d4be0228872d3bf8?f=__disk__eb%2F4d%2Fd1%2Feb4dd129d4f08cfba010a8b11cbbd2d88bbefdcb) · 2026-02 · 3,189,010 bytes · 2026-12-16 · SHA256 `582a0aa231aea53d8a97dc8d1cd3dfa5f885cf3760353e3d029d7f0ae4fbaaf5`
+- [INDOPAC_GIS.gdb.zip](https://www.sciencebase.gov/catalog/file/get/65caa1aed34ef4b119cb3427?f=__disk__7e%2F39%2Fc4%2F7e39c456982e2fd5f0d58e3b806e2fcde3b0cc1b) · 2024-03 · 40,056,082 bytes · 2026-12-16 · SHA256 `1d7bccb8ab34340672f95cd12f43af2b38c2e386b5e0d80a49bcb4871ce48e7b`

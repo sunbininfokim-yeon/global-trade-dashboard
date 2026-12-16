@@ -6,7 +6,9 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from metals import TYPES, GA_IDS
+from metals import TYPES, GA_IDS, PRODUCTS
+from usgs import LINKS as USGS_LINKS
+from usgs_geo import POINTS
 from production import LINKS, UNVERIFIED, regional_metals
 from regional import (DETAILS, EXTRACTION, FURNACES, HISTORY_BASIS, JOINT_LINKS,
                       QUEUE, REGIONS, SEA, coverage, in_scope)
@@ -33,7 +35,16 @@ def validate_record(f, iso):
     fid = f["id"]
     key = fid.partition(":")[0].removeprefix("gem-")
     kind = f["facility_type"]
-    if kind in TYPES:
+    if key == "usgs":
+        uid = fid[5:]
+        detail = f["detail"]
+        require(uid in POINTS and uid.startswith(iso) and kind in ("metal_mine", "processing_plant")
+                and f["name"] == POINTS[uid][3] and f["status"] == "unknown" and f["geo_check"] is not None
+                and detail["usgs_refs"] == [uid] and detail["location_source_key"] == "indopac"
+                and detail["location_source_id"] == POINTS[uid][0] and string(f["operator"])
+                and SOURCES["indopac"]["license"] == "USGS public domain", fid)
+        key, products = "myb_sites", PRODUCTS
+    elif kind in TYPES:
         expected, products = TYPES[kind]
         require(key == expected and f["operator"] is None and
                 f["geo_check"] is not None and not f["shared_with"], fid)
@@ -58,7 +69,7 @@ def validate_record(f, iso):
     require(iso == f["country_iso3"] and string(f["name"]) and f["facility_type"] == kind, fid)
     require(isinstance(f["commodities"], list) and f["commodities"] and
             set(f["commodities"]) <= set(products) and len(set(f["commodities"])) == len(f["commodities"]), fid)
-    require(f["source"] == source(key) and f["source"]["license"] == "CC BY 4.0", fid)
+    require(f["source"] == source(key) and f["source"]["license"] == ("CC0-1.0" if key == "myb_sites" else "CC BY 4.0"), fid)
     require(isinstance(f["shared_with"], list) and iso not in f["shared_with"] and
             len(f["shared_with"]) == len(set(f["shared_with"])), fid)
     require(f["status"] in STATUSES, fid)
@@ -82,7 +93,14 @@ def validate_record(f, iso):
             require(number(val) and abs(val) <= bound and round(val, 5) == val, fid)
     require(isinstance(f["metrics"], list), fid)
     for m in f["metrics"]:
-        if kind in TYPES:
+        if kind in TYPES and m.get("source_key") == "myb_reports":
+            uid = m["facility_id"]
+            require(uid in f["detail"]["usgs_refs"] and uid.startswith(iso)
+                    and ((uid in POINTS and fid == "usgs:" + uid) or
+                         (uid in USGS_LINKS and fid == "icmm:ICMM" + USGS_LINKS[uid][1]))
+                    and m["commodity"] in f["commodities"]
+                    and m["scope"] in ("mine", "operator", "refinery") and m["kind"] == "production", fid)
+        elif kind in TYPES:
             target, expected_iso, _ = LINKS.get(m.get("facility_id"), (None, None, None))
             require(key == "icmm" and (fid, iso) == ("icmm:" + str(target), expected_iso)
                     and m.get("source_key") == "jasansky" and m.get("commodity") in f["commodities"]
@@ -156,18 +174,82 @@ def validate_regional(shards, manifest, audit):
           "facilities,", len(unit_ids), "furnaces")
 
 
+def validate_summary(data, records, audit):
+    require(data.keys() == set().union(*REGIONS.values()), "summary countries")
+    for key in ("myb_sites", "myb_reports", "myb_production", "mcs"):
+        require(SOURCES[key]["license"] == "CC0-1.0", key)
+    rows, sites, links, seen_metrics = set(), set(), set(), set()
+    counts = Counter()
+    for iso, products in data.items():
+        require(products.keys() == set(PRODUCTS), iso)
+        for product, entry in products.items():
+            fields = ("production", "reserves", "source_estimates", "facility_refs")
+            expected = "ok" if any(entry[k] for k in fields) else "none_in_source"
+            require(entry["production_status"] == ("ok" if entry["production"] else "none_in_source"),
+                    (iso, product, "production"))
+            require(entry["status"] == expected, (iso, product))
+            for field in ("production", "reserves", "source_estimates"):
+                for m in entry[field]:
+                    ident = (m["source"], m["row"])
+                    require(ident not in rows and m["source"] in ("myb_production", "mcs") and
+                            m["row"].isdigit() and number(m["value"]) and m["value"] >= 0
+                            and string(m["basis"]) and string(m["unit"]) and
+                            m["year"] in (range(2020, 2025) if m["source"] == "myb_production" else (2024, 2025))
+                            and m["estimated"] is (field == "source_estimates")
+                            and (m["kind"] == field or field == "source_estimates"), ident)
+                    rows.add(ident)
+                    counts[field] += 1
+            for ref in entry["facility_refs"]:
+                uid, target = ref["id"], ref["linked_id"]
+                ident = (ref["source"], ref["row"])
+                require(ident not in rows and ref["source"] == "myb_sites" and uid.startswith(iso)
+                        and string(ref["name"]) and "location" not in ref, ident)
+                rows.add(ident)
+                sites.add(uid)
+                counts["facility_rows"] += 1
+                if uid in USGS_LINKS:
+                    label, code, name = USGS_LINKS[uid]
+                    require(target == "icmm:ICMM" + code and records[target]["country_iso3"] == iso
+                            and records[target]["name"] == name and ref["name"] == label and
+                            uid in records[target]["detail"]["usgs_refs"], uid)
+                    links.add(uid)
+                elif uid in POINTS:
+                    require(target == "usgs:" + uid and records[target]["name"] == ref["name"]
+                            and product in records[target]["commodities"], uid)
+                else:
+                    require(target is None, uid)
+                for m in ref.get("production", []):
+                    require(number(m["value"]) and m["value"] >= 0 and string(m["basis"]) and
+                            string(m["unit"]) and m["source"] == "myb_reports" and
+                            m["year"] in (2023, 2024) and m["scope"] in ("operator", "mine", "refinery")
+                            and type(m["line"]) is int, uid)
+                    counts["site_observations"] += 1
+                    if target:
+                        expected_metric = dict(kind="production", commodity=product, facility_id=uid,
+                                               source_key="myb_reports", row="line:" + str(m["line"]),
+                                               **{k: m[k] for k in ("scope", "year", "value", "basis", "unit")})
+                        require(expected_metric in records[target]["metrics"], uid)
+                        seen_metrics.add((target, uid, product, m["year"]))
+    require(set(POINTS) <= sites and {k[5:] for k in records if k.startswith("usgs:")} == POINTS.keys(),
+            "USGS coordinate coverage")
+    counts.update(facility_ids=len(sites), linked_ids=len(links), new_points=len(POINTS))
+    require(links == USGS_LINKS.keys() and all(audit[k] == v for k, v in counts.items()), "USGS audit")
+    require(len(seen_metrics) == sum(m.get("source_key") == "myb_reports"
+            for f in records.values() for m in f["metrics"]), "unlinked USGS observations")
+    print("USGS", dict(counts))
+
+
 def validate(bundle):
     index = bundle["index.json"]
     cross = bundle["country_crosswalk.json"]
     audit = bundle["audit/geo_check_report.json"]
     manifest = bundle["manifest.json"]
     require(manifest["sources"] == SOURCES and manifest["deferred_metals"] == METALS, "manifest")
-    require(bundle["country_summary.json"] == {}, "P3 deferred")
     require(all(string(c) and re.fullmatch("[A-Z]{3}", i) and i in index for c, i in cross.items()),
             "invalid crosswalk")
     require(all(re.fullmatch("[A-Z]{3}", iso) and iso != "ATA" for iso in index), "invalid ISO3")
     shards = {Path(k).stem: v for k, v in bundle.items() if k.startswith("countries/")}
-    require(set(shards) == set(cross.values()) - {"FLK", "ISL", "EST"}, "crosswalk and shard countries differ")
+    require(set(shards) == set(cross.values()) - {"FLK", "ISL", "EST", "SOM", "BDI", "HRV", "LBN", "TGO", "CRI"}, "crosswalk and shard countries differ")
     records = {}
     for iso, items in shards.items():
         require(isinstance(items, list) and items, iso)
@@ -184,7 +266,9 @@ def validate(bundle):
     require(manifest["metal_regions"] == list(REGIONS) and
             audit["regional_metals"] == regional_metals(shards, refs), "regional metal coverage")
     reports = manifest["production_reports"]
-    metrics = [m for f in records.values() if f["facility_type"] in TYPES for m in f["metrics"]]
+    validate_summary(bundle["country_summary.json"], records, audit["usgs"])
+    metrics = [m for f in records.values() if f["facility_type"] in TYPES for m in f["metrics"]
+               if m["source_key"] == "jasansky"]
     require(SOURCES["jasansky"]["license"] == "CC BY 4.0" and
             {m["report_id"] for m in metrics} == reports.keys() and
             {m["facility_id"] for m in metrics} == LINKS.keys(), "production evidence")

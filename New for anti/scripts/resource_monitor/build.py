@@ -8,6 +8,8 @@ from pathlib import Path
 
 from fetch_gem import CACHE, DATA, SOURCES, verify, workbook
 from geo import World
+from usgs import summaries
+from usgs_geo import geocoded_sites
 from metals import TYPES, metal_index, mine_sites, refineries, refinery_references
 from production import attach_history, regional_metals
 from regional import (EXTRACTION, HISTORY, HISTORY_BASIS, QUEUE, REGIONS, add_detail, add_furnaces,
@@ -249,6 +251,7 @@ def all_records(cache, cross, audit):
             book.close()
     yield from mine_sites(cache, cross, audit["icmm"])
     yield from refineries(cache, cross)
+    yield from geocoded_sites(cache, cross)
 
 
 def generate(cache, cross):
@@ -296,22 +299,25 @@ def generate(cache, cross):
         audit[region]["countries"] = coverage(shards, scope)
     references = refinery_references(cache, cross)
     reports = attach_history(cache, cross, shards, audit)
+    summary = summaries(cache, cross, shards, audit)
     audit["regional_metals"] = regional_metals(shards, references)
     index = country_index(shards, world.countries, set(audit["icmm"]["mine_country_rows"]), references)
     manifest = dict(version=1, sources=SOURCES, modules={
         key: dict(facility_type=kind, commodities=products) for key, (kind, products) in MODULES.items()},
-        deferred_metals=METALS, country_summary="deferred", review_required=bool(audit["mismatches"]),
+        deferred_metals=METALS, country_summary=dict(regions=list(REGIONS), products=list(TYPES["metal_mine"][1])), review_required=bool(audit["mismatches"]),
         regional_detail={k: list(v) for k, v in REGIONS.items()}, expansion_order=QUEUE,
         regional_types={"southeast_asia": list(EXTRACTION),
                         "mena": [kind for kind, _ in MODULES.values()]},
         rare_earth_refinery_references=references, production_reports=reports,
         metal_regions=list(REGIONS),
+        usgs_sites=dict(source_key="myb_sites", location_source_key="indopac",
+                        facility_types=["metal_mine", "processing_plant"]),
         copyright="© Global Energy Monitor, ICMM, Commonwealth of Australia (Geoscience Australia), IEA, Jasansky et al.",
         license_url="https://creativecommons.org/licenses/by/4.0/",
-        changes="Selected facility data, normalized status and ownership, assigned ISO3, rounded and checked coordinates.")
+        changes="Selected facility data, normalized status and ownership, assigned ISO3, rounded and checked coordinates. USGS CC0 national series and facility references are linked separately.")
     for kind, (key, products) in TYPES.items():
         manifest["modules"][kind] = dict(facility_type=kind, commodities=list(products), source_key=key)
-    output = {"manifest.json": manifest, "index.json": index, "country_summary.json": {},
+    output = {"manifest.json": manifest, "index.json": index, "country_summary.json": summary,
               "country_crosswalk.json": cross, "audit/geo_check_report.json": audit}
     for iso, facilities in sorted(shards.items()):
         output[f"countries/{iso}.json"] = sorted(facilities, key=lambda r: r["id"])
