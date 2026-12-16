@@ -1,6 +1,6 @@
 import { escapeHtml, personLinkHtml } from '../../ui.js';
 import { hemicycle, seatLegend, seatingOrder } from './hemicycle.js?v=3';
-import { usaPoliticsPersonSlot } from './usa-politics-news.js?v=23';
+import { usaPoliticsPersonSlot } from './usa-politics-news.js?v=usgeo9';
 
 export const UK_DEVOLVED_CHAMBERS = {
     scotland: '스코틀랜드',

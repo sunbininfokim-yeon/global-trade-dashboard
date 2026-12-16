@@ -1,7 +1,7 @@
 import { escapeHtml } from '../../ui.js';
-import { orgBox, orgGrid, rowList, disclosure, noteLine, expandableGrid } from './org-chart.js';
+import { orgBox, orgGrid, rowList, disclosure, noteLine, expandableGrid } from './org-chart.js?v=4';
 import { personName, personLine, isFallen, statusKo } from './china.js';
-import { usaPoliticsNewsButton, usaPoliticsPersonSlot } from './usa-politics-news.js?v=21';
+import { usaPoliticsNewsButton, usaPoliticsPersonSlot } from './usa-politics-news.js?v=usgeo9';
 import { chnLeadersToggle } from './chn-leaders.js';
 
 // 중국 우측 대시보드의 세 화면 -- 공산당 / 군부 / 국무원. 셋 다 미국 행정부 화면과

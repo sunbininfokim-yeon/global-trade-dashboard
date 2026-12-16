@@ -1,6 +1,6 @@
 import { escapeHtml, personLinkHtml } from '../../ui.js';
-import { orgBox, orgGrid } from './org-chart.js';
-import { seatLegend } from './hemicycle.js?v=2';
+import { orgBox, orgGrid } from './org-chart.js?v=4';
+import { seatLegend } from './hemicycle.js?v=3';
 
 const COUNTRIES = new Set(['GBR', 'FRA']);
 const DATA_URL = '/public/data/elections_regional_executives_v1.json';

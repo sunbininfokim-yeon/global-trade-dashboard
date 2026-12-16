@@ -109,3 +109,22 @@ test('루프 거리는 마지막 항에서 첫 항으로 돌아오는 구간까�
     + b.seaDistanceNm('hong_kong', 'singapore') + b.seaDistanceNm('singapore', 'busan');
   close(b.loopDistanceNm(loop), legs, 'loop');
 });
+
+test('봉쇄 캐스케이드 연료: 그 달 메운 선복을 항로 비중대로 나눠 연료로, 유휴선·신조선 몫은 순증', () => {
+  const trades = [
+    { id: 'ne', name_ko: '아시아↔북유럽', additional_teu: 600, intensityLow: 0.002, intensityHigh: 0.005, seaShare: 0.9 },
+    { id: 'med', name_ko: '아시아↔지중해', additional_teu: 400, intensityLow: 0.003, intensityHigh: 0.006, seaShare: 0.8 }
+  ];
+  const month = { demand_gap_teu: 500, idle_used_teu: 100, deliveries_used_teu: 50, pulled_by_donor_teu: { intra_asia: 40 }, intra_asia_capacity_change_pct: -1.5 };
+  const r = b.cascadeFuel({ trades, totalAdditionalTeu: 1000, month });
+  close(r.rows[0].teu, 300, 'ne teu');
+  close(r.rows[0].fuelLow, 300 * 30.4 * 0.9 * 0.002, 'ne low');
+  close(r.rows[1].fuelHigh, 200 * 30.4 * 0.8 * 0.006, 'med high');
+  close(r.fuelLow, r.rows[0].fuelLow + r.rows[1].fuelLow, 'sum');
+  close(r.freshShare, 0.3, 'fresh share');
+  close(r.netNewHigh + r.movedHigh, r.fuelHigh, 'split adds up');
+  assert.equal(r.intraAsiaPulledTeu, 40);
+  assert.equal(r.intraAsiaChangePct, -1.5);
+  const zero = b.cascadeFuel({ trades, totalAdditionalTeu: 1000, month: { demand_gap_teu: 0 } });
+  assert.equal(zero.fuelHigh, 0); assert.equal(zero.freshShare, 0);
+});

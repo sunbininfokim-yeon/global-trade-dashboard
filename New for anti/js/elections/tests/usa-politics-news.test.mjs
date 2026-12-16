@@ -3,8 +3,32 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { applyEopChart, usaExecutive } from '../country-explorer/special/usa-executive.js';
 import { filterUsaPolitics, orderForPerson, politicsInstitution, relatedUsaPoliticsHtml, franceOfficeCards, socialAccountHtml, usaPoliticsItemHtml } from '../country-explorer/special/usa-politics-news.js';
+import { usaPoliticsFocusSlot } from '../country-explorer/special/usa-politics-news.js';
+import { foreignMeetingMatches, foreignPolicyMatches, regionCountryCodes, relatedForeignPlacesHtml } from '../country-explorer/special/usa-foreign-policy.js';
 import { politicsOfficeView } from '../country-explorer/special/politics-office-view.js';
 
+test('interest filters use headline evidence and compose with the news stream', () => {
+    const item = (title, stream = 'news') => ({ title, stream });
+    const caucusStory = item('Andrew Clyde elected chair of House Freedom Caucus');
+    const rows = [
+        caucusStory,
+        item('State Freedom Caucus in Idaho elects chair'),
+        { ...item('Congress debates government funding'), people: [{ id: 'andrew-clyde' }] },
+        item('House Freedom Caucus releases statement', 'policy'),
+    ];
+    assert.deepEqual(filterUsaPolitics(rows, { stream: 'news', focus: 'house-hfc' }), [caucusStory]);
+    assert.deepEqual(filterUsaPolitics(rows, { focus: 'toString' }), []);
+    assert.match(usaPoliticsFocusSlot('house-hfc'), /data-news-focus="house-hfc"/);
+    assert.equal(usaPoliticsFocusSlot('unknown'), '');
+});
+
+test('NY Senate and executive contests can find different headlines about the same person', () => {
+    const senate = { title: 'Ocasio-Cortez announces 2028 US Senate bid after Schumer’s retirement' };
+    const whiteHouse = { title: 'What AOC’s decision means for the 2028 presidential race' };
+    const articles = [senate, whiteHouse, { title: 'Schumer urges Congress to pass funding bill' }];
+    assert.deepEqual(filterUsaPolitics(articles, { focus: 'ny-senate-2028' }), [senate]);
+    assert.deepEqual(filterUsaPolitics(articles, { focus: 'president-2028' }), [whiteHouse]);
+});
 const entries = [
     { id: 'release', stream: 'policy', group: 'white_house', institutions: ['white_house'], kind: 'briefing',
         people: [], topics: [{ topic: 'religion' }] },
@@ -237,4 +261,65 @@ test('headline matches lead and body-only mentions are labelled and listed last'
     const html = usaPoliticsItemHtml({ ...rows[0], title: 'Story', url: 'https://example.com/a', publisher: 'P', topics: [] },
         { person_labels: { pm: 'Andy Burnham' }, topic_labels: {} });
     assert.match(html, /usa-politics-weak-match">Andy Burnham · 본문 언급/);
+});
+
+
+test('US place drilldown separates a meeting counterpart from an existing market and route', () => {
+    const geography = {
+        countries: [{ code: 'TKM', role: 'counterpart' }, { code: 'CHN', role: 'route_or_market' },
+            { code: 'RUS', role: 'mentioned' }],
+        policy_regions: ['Central Asia', 'Asia'],
+        related_regions: [{ region: 'Europe', role: 'route_or_market' }],
+    };
+    const matches = (kind, value) => foreignPolicyMatches(geography, { kind, value });
+    assert.equal(matches('region', 'Central Asia'), true);
+    assert.equal(matches('region', 'Europe'), false);
+    assert.equal(matches('related-region', 'Europe'), true);
+    assert.equal(matches('country', 'CHN'), false);
+    assert.equal(matches('related-country', 'CHN'), true);
+    assert.equal(matches('country', 'TKM'), true);
+    const labels = { countries: { TKM: '투르크메니스탄', CHN: '중국', RUS: '러시아' }, regions: { Europe: '유럽' } };
+    const related = relatedForeignPlacesHtml([{ foreign_policy: geography }], labels);
+    assert.match(related, /data-foreign-kind="related-region" data-foreign-value="Europe"/);
+    assert.match(related, /자료 속 언급/);
+    assert.doesNotMatch(related, /투르크메니스탄/);
+});
+
+test('US article tags open the foreign policy view while related tags stay collapsed', () => {
+    const row = { title: 'Foreign Affairs', topics: [], people: [], url: 'https://example.com',
+        foreign_policy: { countries: [{ code: 'TKM', role: 'counterpart' }, { code: 'CHN', role: 'route_or_market' }],
+            policy_regions: [], related_regions: [] } };
+    const labels = { country: 'USA', topic_labels: {}, person_labels: {},
+        foreign_policy_labels: { countries: { TKM: '투르크메니스탄', CHN: '중국' }, regions: {} } };
+    const html = usaPoliticsItemHtml(row, labels);
+    assert.match(html, /data-election-action="usa-foreign-policy"/);
+    assert.match(html, /<details class="usa-politics-news-evidence">\s*<summary>관련 국가·지역<\/summary>/);
+    assert.doesNotMatch(usaPoliticsItemHtml(row, { ...labels, country: 'FRA' }), /data-policy-geography/);
+});
+
+test('a country selected inside a policy region keeps its region filter', () => {
+    const arctic = {
+        countries: [{ code: 'CAN', role: 'counterpart' }],
+        policy_regions: ['Arctic', 'Northern America'],
+    };
+    const trade = { ...arctic, policy_regions: ['Northern America'] };
+    const selection = { kind: 'country', value: 'CAN', region: 'Arctic' };
+    assert.equal(foreignPolicyMatches(arctic, selection), true);
+    assert.equal(foreignPolicyMatches(trade, selection), false);
+    assert.deepEqual(regionCountryCodes({ region_countries: { Arctic: ['CAN', 'FIN'] } }, 'Arctic', [
+        { foreign_policy: arctic },
+    ]), ['CAN', 'FIN']);
+    assert.deepEqual(regionCountryCodes({ region_countries: { Space: [] } }, 'Space', [
+        { foreign_policy: { countries: [{ code: 'ITA', role: 'counterpart' }, { code: 'CAN', role: 'mentioned' }],
+            policy_regions: ['Space'] } },
+    ]), ['ITA']);
+});
+
+test('foreign government meetings follow geographic filters and cancelled meetings leave the panel', () => {
+    const meeting = { country: 'SRB', status: 'held', regions: ['Southern Europe', 'Europe'] };
+    assert.equal(foreignMeetingMatches(meeting), true);
+    assert.equal(foreignMeetingMatches(meeting, { kind: 'country', value: 'SRB', region: 'Southern Europe' }), true);
+    assert.equal(foreignMeetingMatches(meeting, { kind: 'country', value: 'SRB', region: 'Central Asia' }), false);
+    assert.equal(foreignMeetingMatches(meeting, { kind: 'region', value: 'Western Europe' }), false);
+    assert.equal(foreignMeetingMatches({ ...meeting, status: 'cancelled' }), false);
 });

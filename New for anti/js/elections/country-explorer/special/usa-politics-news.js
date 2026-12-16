@@ -1,5 +1,7 @@
 import { escapeHtml, personLinkHtml } from '../../ui.js';
+import { foreignPlaceButton, relatedForeignPlacesHtml, renderUsaForeignPolicy } from './usa-foreign-policy.js?v=4';
 import { ukOfficeTitleKo } from './uk-office-titles.js?v=1';
+import { matchesUsaPoliticsFocus, usaPoliticsFocusLabels } from './usa-politics-focus.js';
 
 const PAGE_SIZE = 15;
 const GROUPS = {
@@ -12,6 +14,7 @@ const STREAMS = { policy: '공식 발표·발언', reports: '주요 보고서', 
 const PRESS_PERSPECTIVES = {
     left: '진보 성향', center_left: '중도진보 성향', center: '중도 성향', center_right: '중도보수 성향', right: '보수 성향',
     taiwan_pan_blue: '친국민당 성향 · 범람', taiwan_pan_green: '친민진당 성향 · 범록',
+    russian_domestic: '러시아 국내 매체', russian_exile: '러시아어 국외 매체',
     party_media: '중국 당 기관지', state_media: '중국 국영 매체', hong_kong_media: '홍콩 매체',
     public: '공영방송', business: '경제 전문지', wire: '통신사', unrated: '성향 근거 미등록',
 };
@@ -36,7 +39,20 @@ const FRANCE_GROUPS = {
 const CHINA_INSTITUTIONS = {
     ccp: '중국공산당', state_council: '국무원', npc: '전국인민대표대회', cmc: '중앙군사위원회·군부',
 };
+const RUSSIA_INSTITUTIONS = {
+    government: '대통령실·정부', kremlin: '크렘린 대통령실', parliament: '러시아 연방의회',
+    party_leadership: '러시아 정당 지도부', military_security: '군부·안보',
+};
 const COUNTRY_FEEDS = {
+    RUS: {
+        schema: 'rus_politics_news_v1', institutions: RUSSIA_INSTITUTIONS,
+        streams: { policy: STREAMS.policy, reports: STREAMS.reports, news: STREAMS.news },
+        groups: { agencies: '정부·공공기관', congress: '연방의회' },
+        sections: { executive: 'government', office_president: 'kremlin', office_pm: 'government',
+            legislature: 'parliament', factions: 'party_leadership', military: 'military_security' },
+        personScopes: { government: ['executive', 'cabinet', 'bank'], kremlin: ['executive'],
+            parliament: ['duma', 'council'], party_leadership: ['parties'], military_security: ['military', 'intelligence'] },
+    },
     JPN: {
         schema: 'jpn_politics_news_v1',
         institutions: { government: '총리관저·내각', parliament: '일본 국회', party_leadership: '주요 정당' },
@@ -168,17 +184,20 @@ const matchesInstitution = (row, institution) => {
 
 const searchWords = (text) => String(text || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
     .split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-const matchesSearch = (row, query, people) => {
+const matchesSearch = (row, query, people, geography = {}) => {
     const terms = searchWords(query);
     if (!terms.length) return true;
     const names = row.people.map(({ id }) => people[id] || id);
     const fed = matchesInstitution(row, 'federal_reserve') ? 'Fed Federal Reserve FOMC Réserve fédérale 연준 미국 연방준비제도' : '';
-    const text = searchWords([row.title, row.title_ko, row.publisher, fed, ...names].join(' ')).join(' ');
+    const countries = (row.foreign_policy?.countries || []).map(({ code }) => geography.countries?.[code] || code);
+    const regions = (row.foreign_policy?.policy_regions || []).map((key) => geography.regions?.[key] || key);
+    const text = searchWords([row.title, row.title_ko, row.publisher, fed, ...names, ...countries, ...regions].join(' ')).join(' ');
     return terms.every((term) => text.includes(term));
 };
 
 export const filterUsaPolitics = (items, {
-    stream, institution, group, person, topic, genre, country, perspective, query, personLabels = {},
+    stream, institution, group, person, topic, genre, country, perspective, query, focus, policyRegion, counterpart,
+    personLabels = {}, foreignPolicyLabels = {},
 } = {}) => items.filter((row) => (
     (!stream || streamOf(row) === stream)
     && (!institution || matchesInstitution(row, institution))
@@ -187,7 +206,10 @@ export const filterUsaPolitics = (items, {
     && (!topic || row.topics.some((entry) => entry.topic === topic))
     && (!genre || row.kind === genre)
     && (!perspective || (row.press_perspective || 'unrated') === perspective)
-    && (!query || matchesSearch(row, query, personLabels))
+    && (!query || matchesSearch(row, query, personLabels, foreignPolicyLabels))
+    && (!focus || matchesUsaPoliticsFocus(row, focus))
+    && (!policyRegion || row.foreign_policy?.policy_regions.includes(policyRegion))
+    && (!counterpart || row.foreign_policy?.countries.some(({ code, role }) => code === counterpart && role === 'counterpart'))
     && (!country || row.countries?.includes(country))
 ));
 
@@ -253,7 +275,22 @@ const socialAccountsHtml = (data, institution, person) => {
     return `<div class="usa-politics-social-accounts">${links.join('')}</div>`;
 };
 
-export const usaPoliticsItemHtml = (row, { person_labels, topic_labels, report_country_labels = {} }) => {
+const GEOGRAPHY_BASIS = { headline: '제목 국가 분류', source_summary: '발행처 요약 국가 분류', verified: '공식 원문 확인', report_catalog: '보고서 대상국' };
+const foreignPolicyHtml = (policy, labels, showRelated) => {
+    if (!policy || !labels) return '';
+    const regions = policy.policy_regions.filter((region) => !policy.policy_regions.some((child) => labels.parents?.[child] === region));
+    const regionButtons = regions.map((key) => foreignPlaceButton(labels.regions[key] || key, 'region', key)).join('');
+    const counterpartButtons = policy.countries.filter(({ role }) => role === 'counterpart').map(({ code }) =>
+        foreignPlaceButton(labels.countries[code] || code, 'country', code)).join('');
+    const hasRelated = policy.related_regions.length || policy.countries.some(({ role }) => role !== 'counterpart');
+    return `<div class="elections-event-meta" data-policy-geography>
+        ${regionButtons ? `<div class="usa-foreign-places"><span>정책 권역</span>${regionButtons}</div>` : ''}
+        ${counterpartButtons ? `<div class="usa-foreign-places"><span>상대·대상국</span>${counterpartButtons}</div>` : ''}
+        ${showRelated && hasRelated ? `<details class="usa-politics-news-evidence">
+            <summary>관련 국가·지역</summary>${relatedForeignPlacesHtml([{ foreign_policy: policy }], labels)}</details>` : ''}</div>`;
+};
+
+export const usaPoliticsItemHtml = (row, { person_labels, topic_labels, report_country_labels = {}, foreign_policy_labels, country }, { showRelated = true } = {}) => {
     const url = safeUrl(row.url);
     const title = escapeHtml(row.title_ko || row.title);
     const labels = row.topics.map(({ topic }) => escapeHtml(topic_labels[topic] || topic));
@@ -265,10 +302,13 @@ export const usaPoliticsItemHtml = (row, { person_labels, topic_labels, report_c
     ));
     const personEvidence = row.people.filter(({ basis, term }) => MATCH_BASIS[basis] && term)
         .map(({ id, basis, term, match }) => `<li>${escapeHtml(person_labels[id] || id)} · ${MATCH_BASIS[basis]} · ${match === 'role' ? '직책' : '이름'} ${escapeHtml(term)}</li>`);
-    const evidence = [...personEvidence, ...topicEvidence].join('');
+    const geoEvidence = (row.foreign_policy?.countries || []).filter(({ role }) => role !== 'mentioned')
+        .map(({ term, basis }) => `<li>${escapeHtml(GEOGRAPHY_BASIS[basis] || '국가 분류')} · ${escapeHtml(term)}</li>`);
+    const evidence = [...personEvidence, ...topicEvidence, ...geoEvidence].join('');
     const original = row.kind === 'official_video' ? '공식 영상 보기'
         : url.startsWith('https://news.google.com/') ? '기사 링크 · Google News 경유' : '원문';
-    const pressLabel = PRESS_PERSPECTIVES[row.press_perspective || 'unrated'];
+    const pressLabel = row.press_perspective === 'state_media' && row.publisher_domain?.endsWith('.ru')
+        ? '러시아 국영 매체' : PRESS_PERSPECTIVES[row.press_perspective || 'unrated'];
     const pressUrl = safeUrl(row.press_source_url);
     const pressBadge = streamOf(row) === 'news'
         ? (pressUrl ? `<a href="${pressUrl}" title="${escapeHtml(row.press_basis || '매체 분류 근거')}"
@@ -283,6 +323,7 @@ export const usaPoliticsItemHtml = (row, { person_labels, topic_labels, report_c
         <div class="elections-event-title">${url
             ? `<a href="${url}" target="_blank" rel="noopener noreferrer" title="${original}">${title} ↗</a>` : title}</div>
         <div class="elections-event-meta">${[...labels.map((label, i) => i ? label : `<strong>${label}</strong>`), ...people, ...countries].join(' · ')}</div>
+        ${country === 'USA' ? foreignPolicyHtml(row.foreign_policy, foreign_policy_labels, showRelated) : ''}
         ${evidence ? `<details class="usa-politics-news-evidence"><summary>분류 근거</summary><ul>${evidence}</ul></details>` : ''}
     </article>`;
 };
@@ -317,6 +358,13 @@ const render = (root, data, initial) => {
         partial ? '일부 출처의 최신 자료 확인 필요' : '',
         pending ? '일부 출처의 자동 수집 미확인' : ''].filter(Boolean).join(' · ');
     let stream = Object.hasOwn(settings.streams, initial.stream) ? initial.stream : 'policy';
+    const geography = data.country === 'USA' ? data.foreign_policy_labels : null;
+    const geographyRows = geography ? [...data.items, ...(data.major_reports || [])] : [];
+    const counterpartCodes = new Set(geographyRows.flatMap((row) => (row.foreign_policy?.countries || [])
+        .filter(({ role }) => role === 'counterpart').map(({ code }) => code)));
+    const regionCodes = new Set(geographyRows.flatMap((row) => row.foreign_policy?.policy_regions || []));
+    const geoOptions = (labels, active, prompt) => optionList(Object.fromEntries(Object.entries(labels)
+        .filter(([key]) => active.has(key)).sort((a, b) => a[1].localeCompare(b[1], 'ko'))), prompt);
     const fedButtons = `<div class="usa-politics-agency-links">
             <button class="elections-button" type="button" data-fed-stream="news">미 연준 기사</button>
             <button class="elections-button" type="button" data-fed-stream="policy">미 연준 공식 발언·발표</button>
@@ -334,14 +382,19 @@ const render = (root, data, initial) => {
             : '매체 표기는 공개 평가의 대상과 범위를 따릅니다. 기사별 정치 입장은 별도로 판단합니다.'}</p>
         <div class="usa-politics-news-filters">
             <label>검색<input name="query" type="search" placeholder="${settings.fed === false ? '인물, 제목, 기관' : '인물, 제목, 연준'}"></label>
+            ${data.country === 'USA' ? `<label data-stream-filter="news">의회·선거 관심 주제<select name="focus">${optionList(usaPoliticsFocusLabels, '전체')}</select></label>` : ''}
             <label>기관<select name="institution"></select></label>
             <label data-stream-filter="policy">출처<select name="group">${optionList(settings.groups, '전체 출처')}</select></label>
             <label data-people-filter>인물<select name="person">${personOptions(data)}</select></label>
             <label>주제<select name="topic">${optionList(data.topic_labels, '전체 주제')}</select></label>
+            ${geography ? `<label data-stream-filter="policy news reports">상대·대상국<select name="counterpart">
+                ${geoOptions(geography.countries, counterpartCodes, '전체 상대국')}</select></label>
+                <label data-stream-filter="policy news reports">정책 권역<select name="policyRegion">
+                ${geoOptions(geography.regions, regionCodes, '전체 권역')}</select></label>` : ''}
             <label data-stream-filter="news">매체 성향·유형<select name="perspective">${optionList(Object.fromEntries(Object.entries(PRESS_PERSPECTIVES).filter(([key]) =>
                 data.items.some((row) => streamOf(row) === 'news' && (row.press_perspective || 'unrated') === key))), '전체 매체')}</select></label>
             <label data-stream-filter="news">보도 유형<select name="genre">${optionList(GENRES, '전체 유형')}</select></label>
-            ${data.report_country_labels ? `<label data-stream-filter="reports">대상 국가<select name="country">${optionList(data.report_country_labels, '전체 대상 국가')}</select></label>` : ''}
+            ${data.report_country_labels && !geography ? `<label data-stream-filter="reports">대상 국가<select name="country">${optionList(data.report_country_labels, '전체 대상 국가')}</select></label>` : ''}
         </div>
         ${data.country === 'USA' || settings.fed === false ? '' : `<div class="usa-politics-fed-aside"><span>참고 · 미국</span>${fedButtons}</div>`}
         <div data-news-institution-info></div>
@@ -359,8 +412,9 @@ const render = (root, data, initial) => {
     const more = root.querySelector('[data-news-more]');
     const institutionFilter = root.querySelector('[name="institution"]');
     const personFilter = root.querySelector('[data-people-filter]');
-    for (const filter of ['person', 'topic']) {
-        root.querySelector(`[name="${filter}"]`).value = initial[filter] || '';
+    for (const filter of ['person', 'topic', 'focus']) {
+        const input = root.querySelector(`[name="${filter}"]`);
+        if (input) input.value = initial[filter] || '';
     }
     let visible = PAGE_SIZE;
     const update = () => {
@@ -374,7 +428,7 @@ const render = (root, data, initial) => {
         root.querySelector('[data-news-sources]').innerHTML = reports ? '' : sourcesHtml(data, stream, values.institution);
         root.querySelector('[data-news-social-accounts]').innerHTML = stream === 'social'
             ? socialAccountsHtml(data, values.institution, values.person) : '';
-        const matched = filterUsaPolitics(reports ? data.major_reports || [] : data.items, { ...values, stream, personLabels: data.person_labels });
+        const matched = filterUsaPolitics(reports ? data.major_reports || [] : data.items, { ...values, stream, personLabels: data.person_labels, foreignPolicyLabels: geography });
         const scoped = data.country !== 'USA' && !values.institution && !values.query ? matched.filter((row) => !fedOnly(row)) : matched;
         const filtered = orderForPerson(scoped, values.person);
         items.innerHTML = filtered.slice(0, visible).map((row) => usaPoliticsItemHtml(row, data)).join('')
@@ -394,7 +448,7 @@ const render = (root, data, initial) => {
         root.querySelector('[data-press-note]').hidden = stream !== 'news';
         streamButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.newsStream === stream)));
         streamFilters.forEach((label) => {
-            label.hidden = label.dataset.streamFilter !== stream;
+            label.hidden = !label.dataset.streamFilter.split(' ').includes(stream);
             label.querySelector('select').disabled = label.hidden;
         });
         update();
@@ -422,18 +476,48 @@ const ensureStyle = () => {
     const css = document.createElement('link');
     css.id = 'usa-politics-news-css';
     css.rel = 'stylesheet';
-    css.href = new URL('./usa-politics-news.css?v=9', import.meta.url).href;
+    css.href = new URL('./usa-politics-news.css?v=11', import.meta.url).href;
     document.head.append(css);
 };
 
-export const usaPoliticsNewsButton = (label, { stream = 'news', person = '', topic = '', institution = '' } = {}) => (
+export const usaPoliticsNewsButton = (label, { stream = 'news', person = '', topic = '', institution = '', focus = '' } = {}) => (
     `<button class="elections-button" type="button" data-election-action="usa-politics-news"
         data-news-stream="${escapeHtml(stream)}" data-news-person="${escapeHtml(person)}"
-        data-news-topic="${escapeHtml(topic)}" data-news-institution="${escapeHtml(institution)}">${escapeHtml(label)}</button>`
+        data-news-topic="${escapeHtml(topic)}" data-news-institution="${escapeHtml(institution)}"
+        data-news-focus="${escapeHtml(focus)}">${escapeHtml(label)}</button>`
 );
 
+export const usaPoliticsFocusSlot = (focus) => Object.hasOwn(usaPoliticsFocusLabels, focus)
+    ? `<div class="usa-politics-focus" data-usa-politics-focus="${escapeHtml(focus)}">
+        ${usaPoliticsNewsButton(`${usaPoliticsFocusLabels[focus]} 기사`, { focus })}
+        <div data-usa-politics-focus-preview role="status"></div>
+    </div>` : '';
+
+export const mountUsaPoliticsFocus = async (root) => {
+    const slots = [...(root?.querySelectorAll('[data-usa-politics-focus]') || [])];
+    if (!slots.length) return;
+    try {
+        const data = await load('USA');
+        for (const slot of slots) {
+            if (!slot.isConnected) continue;
+            const focus = slot.dataset.usaPoliticsFocus;
+            const rows = filterUsaPolitics(data.items, { stream: 'news', focus }).slice(0, 2);
+            const preview = slot.querySelector('[data-usa-politics-focus-preview]');
+            preview.innerHTML = rows.map((row) => {
+                const url = safeUrl(row.url);
+                return url ? `<p class="elections-panel-note"><a href="${url}" target="_blank" rel="noopener noreferrer">${escapeHtml(row.title_ko || row.title)} ↗</a>
+                    · ${escapeHtml(row.publisher)} · ${escapeHtml(dateLabel(row.published_at))}</p>` : '';
+            }).filter(Boolean).join('') || `<p class="elections-panel-note">최근 ${escapeHtml(data.window_days || 30)}일 수집 기사 없음</p>`;
+        }
+    } catch {
+        slots.forEach((slot) => {
+            if (slot.isConnected) slot.querySelector('[data-usa-politics-focus-preview]').textContent = '기사를 불러오지 못했습니다.';
+        });
+    }
+};
+
 const PEOPLE_BY_INSTITUTION = {
-    white_house: ['executive', 'cabinet', 'advisors', 'envoys', 'counterparts', 'central_bank'],
+    white_house: ['executive', 'cabinet', 'deputies', 'advisors', 'envoys', 'counterparts', 'central_bank'],
     senate: ['senate', 'party'],
     house: ['house', 'party'],
     government: ['executive', 'cabinet', 'advisors', 'central_bank'],
@@ -469,6 +553,21 @@ const mountExecutiveInstitutions = (root, data) => {
         slot.innerHTML = usaPoliticsNewsButton(`${label} 공식 자료`, { stream: 'policy', institution: key });
         if (data.major_reports?.some((row) => row.institutions.includes(key))) {
             slot.insertAdjacentHTML('beforeend', usaPoliticsNewsButton('주요 보고서', { stream: 'reports', institution: key }));
+        }
+        for (const roster of Object.values(data.office_rosters || {})) {
+            for (const deputy of roster.offices.filter((entry) => entry.group === 'deputies' && entry.person_id && entry.institutions[0] === key)) {
+                const label = data.person_labels[deputy.person_id] || deputy.name;
+                slot.insertAdjacentHTML('beforeend', usaPoliticsNewsButton(`${deputy.role} ${label}`, {
+                    person: deputy.person_id, stream: data.items.some((item) => streamOf(item) === 'policy'
+                        && item.people.some(({ id }) => id === deputy.person_id)) ? 'policy' : 'news',
+                }));
+            }
+        }
+        const deputyReview = { state_department: 'us_deputy_state', treasury: 'us_deputy_treasury',
+            defense: 'us_deputy_defense', commerce: 'us_deputy_commerce', ustr: 'us_deputy_ustr' };
+        const deputyRoster = data.office_rosters?.[deputyReview[key]];
+        if (deputyRoster?.status === 'unavailable') {
+            slot.insertAdjacentHTML('beforeend', '<span class="usa-politics-no-news">부장관급 현직 명부 확인 대기</span>');
         }
         for (const account of data.social_accounts || []) {
             if (account.institution === key && !account.person) {
@@ -512,7 +611,8 @@ const renderRelatedPeople = (root, data, institution) => {
     const target = root.querySelector('[data-usa-politics-directory]');
     if (!target || !related.length) return;
     const rosterNames = { government: '정부 내각', security_adviser: '국가안보보좌관', shadow: '그림자 내각', us_cabinet: '내각',
-        ...FRANCE_INSTITUTIONS, ...CHINA_INSTITUTIONS, us_executive: '대통령실', us_white_house_staff: '백악관 수석 보좌진·특사', us_house: '하원 지도부', us_senate: '상원 지도부' };
+        ...FRANCE_INSTITUTIONS, ...CHINA_INSTITUTIONS, us_executive: '대통령실', us_deputy_state: '국무부 부장관',
+        us_deputy_treasury: '재무부 부장관', us_deputy_defense: '국방부 부장관', us_deputy_commerce: '상무부 부장관', us_deputy_ustr: '미국무역대표부 부대표', us_white_house_staff: '백악관 수석 보좌진·특사', us_house: '하원 지도부', us_senate: '상원 지도부' };
     const rosterStatus = { stale: '이전 명부', unavailable: '명부 미확인', ended: '회기 종료·신임 명부 미확인',
         reference: '검증 명부' };
     const missingRosters = Object.entries(data.office_rosters || {})
@@ -558,7 +658,20 @@ export const relatedUsaPoliticsHtml = (institution, country = 'USA') => `<sectio
         ${usaPoliticsNewsButton('언론 기사 보기', { stream: 'news', institution })}
         ${COUNTRY_FEEDS[country].streams.social ? usaPoliticsNewsButton('소셜 게시물 보기', { stream: 'social', institution }) : ''}
     </div>
-    ${country === 'JPN' && institution === 'government' ? `<div class="usa-politics-agency-links">
+    ${country === 'RUS' && institution === 'military_security' ? `<div class="usa-politics-agency-links">
+        ${usaPoliticsNewsButton('국방부·총참모부 · 공개 인사·조직', { institution: 'military_security', topic: 'military_offices' })}
+        ${usaPoliticsNewsButton('국방예산·방산 보고서', { stream: 'reports', institution: 'military_security', topic: 'defence_budget' })}
+        ${usaPoliticsNewsButton('안전보장회의', { institution: 'scrf' })}
+        ${usaPoliticsNewsButton('연방보안국(FSB)', { institution: 'fsb' })}
+        ${usaPoliticsNewsButton('대외정보국(SVR)', { institution: 'svr' })}
+    </div>` : country === 'RUS' && institution === 'parliament' ? `<div class="usa-politics-agency-links">
+        ${usaPoliticsNewsButton('국가두마 발표', { stream: 'policy', institution: 'duma' })}
+        ${usaPoliticsNewsButton('연방평의회 발표', { stream: 'policy', institution: 'federation_council' })}
+    </div>` : country === 'RUS' && institution === 'government' ? `<div class="usa-politics-agency-links">
+        ${usaPoliticsNewsButton('전자관보', { stream: 'policy', institution: 'gazette' })}
+        ${usaPoliticsNewsButton('러시아 중앙은행 공식 발표', { stream: 'policy', institution: 'cbr' })}
+        ${usaPoliticsNewsButton('러시아 중앙은행 관련 기사', { institution: 'cbr' })}
+    </div>` : country === 'JPN' && institution === 'government' ? `<div class="usa-politics-agency-links">
         ${usaPoliticsNewsButton('일본은행 정책·발언', { stream: 'policy', institution: 'boj' })}
         ${usaPoliticsNewsButton('일본은행 관련 기사', { institution: 'boj' })}
         ${usaPoliticsNewsButton('국가안전보장국 관련 기사', { institution: 'nss' })}
@@ -654,18 +767,23 @@ export const mountUsaPoliticsRelated = async (root, institution, country = 'USA'
     }
 };
 
-export const mountUsaPoliticsNews = async (root, initial = {}, country = 'USA') => {
+export const mountUsaPoliticsNews = async (root, initial = {}, country = 'USA', view) => {
     if (!root) return;
     ensureStyle();
     try {
         const data = await load(country);
-        if (root.isConnected) render(root, data, initial);
+        if (!root.isConnected) return;
+        if (country === 'USA' && view === 'foreign_policy') {
+            renderUsaForeignPolicy(root, data, initial, usaPoliticsItemHtml, streamOf);
+        } else {
+            render(root, data, initial);
+        }
     } catch {
         if (!root.isConnected) return;
         root.innerHTML = '<p role="status" class="elections-muted">뉴스 피드를 불러오지 못했습니다.</p><button type="button" class="elections-button">다시 시도</button>';
         root.querySelector('button').addEventListener('click', () => {
             root.innerHTML = '<p role="status" class="elections-muted">정치 뉴스 피드를 불러오는 중입니다.</p>';
-            mountUsaPoliticsNews(root, initial, country);
+            mountUsaPoliticsNews(root, initial, country, view);
         });
     }
 };
