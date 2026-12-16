@@ -2241,6 +2241,8 @@
     { tier: 3, name: '인수 제한·거절', color: '#e11d48', text: '선박의 국적·소유주·기항지에 따라 인수를 거절하거나 조건을 크게 강화합니다. 민간 보험 대신 정부가 뒷받침하는 보험 시설이 생기기도 합니다.' },
     { tier: 4, name: '자동 종료', color: '#7f1d1d', text: '강대국 사이 전쟁이나 핵무기 사용 시 전쟁위험 보험 자체가 자동으로 끝납니다. 지금 해당하는 해역은 없습니다.' }
   ];
+  // Korean names for JWC-listed countries outside the 30 economies.
+  const RISK_COUNTRY_KO = { IRN: '이란', IRQ: '이라크', KWT: '쿠웨이트', QAT: '카타르', BHR: '바레인', OMN: '오만', YEM: '예멘', ERI: '에리트레아', DJI: '지부티', SDN: '수단', SOM: '소말리아', UKR: '우크라이나', RUS: '러시아', BLR: '벨라루스', ISR: '이스라엘', LBN: '레바논', SYR: '시리아', NGA: '나이지리아', BEN: '베냉', TGO: '토고', VEN: '베네수엘라', GUY: '가이아나', LBY: '리비아', MOZ: '모잠비크', ARE: 'UAE', SAU: '사우디아라비아' };
   const coverTier = n => COVER_TIERS.find(t => t.tier === n) || COVER_TIERS[1];
   const riskAreaCard = (ins, area, iso3 = null, countryLabel = '') => {
     if (!area) return '';
@@ -3435,7 +3437,7 @@
       let showRisk = true;
       let riskPick = null; // { area, iso3 }
       const riskAreaOfCountry = iso3 => asArray(ins?.jwc?.areas).find(a => a.listed && asArray(a.countries_iso3).includes(iso3));
-      const riskCountries = new Map(asArray(ins?.jwc?.listed_countries).map(c => [c.iso3, { ...c, label: countries.find(x => x.iso3 === c.iso3)?.name_ko || c.name_en }]));
+      const riskCountries = new Map(asArray(ins?.jwc?.listed_countries).map(c => [c.iso3, { ...c, label: countries.find(x => x.iso3 === c.iso3)?.name_ko || RISK_COUNTRY_KO[c.iso3] || c.name_en }]));
       const riskSeas = asArray(ins?.jwc?.areas).filter(a => a.listed && asArray(a.sea_polygon).length > 2);
       const hasRisk = riskCountries.size || riskSeas.length;
       const annual = p => p.container_core_usd_annualized ?? p.container_core_usd;
@@ -3515,7 +3517,7 @@
           </svg></div>
           <div class="mix-legend"><span>선 색 = 1위 품목:</span>${legend}</div>
           <div class="mix-legend"><span>굵기 = 연간 컨테이너 화물액</span><span>점선 상자 = 해협·회랑${jwcListed.size ? ' </span><span><i style="background:rgba(248,113,113,.15);border:1px dashed #f87171;border-radius:50%"></i>전쟁위험 지정 해역(JWC)에 걸친 해협' : ''}</span><span><i style="background:transparent;border:1px dashed #a78bfa;border-radius:50%"></i>환적 허브</span><span>지도를 좌우로 끌면 돌아갑니다</span></div>
-          ${hasRisk ? `<div class="mix-legend"><button type="button" class="shipping-link-button" data-gflow-risk aria-pressed="${showRisk}">${showRisk ? '보험상 분쟁 지역 끄기' : '보험상 분쟁 지역 보기'}</button>${showRisk ? `<span><i style="background:#4c1d2a;border:1px solid #9f1239"></i>전쟁위험 지정 국가 ${formatNumber([...riskCountries.values()].filter(c => !c.partial).length)}곳</span><span><i style="background:#2a1c27;border:1px dashed #9f1239"></i>일부 지역만 ${formatNumber([...riskCountries.values()].filter(c => c.partial).length)}곳</span><span><i style="background:repeating-linear-gradient(45deg,rgba(248,113,113,.6) 0 2px,transparent 2px 5px);border:1px dashed #f87171"></i>지정 해역 (개략)</span><span>JWC ${escapeHtml(ins.jwc.circular || '')} · 지역을 누르면 지정 이유</span>` : ''}</div>` : ''}
+          ${hasRisk ? `<div class="mix-legend"><button type="button" class="shipping-link-button" data-gflow-risk aria-pressed="${showRisk}">${showRisk ? '보험상 분쟁 지역 끄기' : '보험상 분쟁 지역 보기'}</button>${showRisk ? `<span><i style="background:#4c1d2a;border:1px solid #9f1239"></i>전쟁위험 지정 국가 ${formatNumber([...riskCountries.values()].filter(c => !c.partial).length)}곳</span><span><i style="background:#2a1c27;border:1px dashed #9f1239"></i>일부 지역만 ${formatNumber([...riskCountries.values()].filter(c => c.partial).length)}곳</span><span><i style="background:repeating-linear-gradient(45deg,rgba(248,113,113,.6) 0 2px,transparent 2px 5px);border:1px dashed #f87171"></i>지정 해역 (회람 좌표)</span><span>JWC ${escapeHtml(ins.jwc.circular || '')} · 지역을 누르면 지정 이유</span>` : ''}</div>` : ''}
           ${showRisk && riskPick ? riskAreaCard(ins, riskPick.area, riskPick.iso3, riskPick.iso3 ? (riskCountries.get(riskPick.iso3)?.label || riskPick.iso3) : '') : ''}`;
       };
 
@@ -3754,7 +3756,7 @@
           <p class="shipping-note">1·2단계 구분은 JWC 회람 원문, 3단계 배정은 공개 보도를 바탕으로 한 편집 판단입니다. 지도에서 지역을 누르면 지정 이유가 나옵니다.</p>
           <details class="cascade-details"><summary>지정 해역 ${formatNumber(listedAreas.length)}곳과 회람 원문 발췌</summary>
             ${listedAreas.map(a => `<p class="shipping-note"><strong>${escapeHtml(a.name_ko)}</strong> <small style="color:#64748b">'${escapeHtml(a.matched_keyword || '')}'</small><br><small>…${escapeHtml(a.excerpt || '')}…</small></p>`).join('')}
-            ${asArray(ins.jwc.listed_countries).length ? `<p class="shipping-note"><strong>회람에 이름이 나온 국가 ${formatNumber(ins.jwc.listed_countries.length)}곳</strong> (지도에 붉게 표시): ${ins.jwc.listed_countries.map(c => `${escapeHtml(c.name_en)}${c.partial ? '<sup>*</sup>' : ''}`).join(', ')}<br><small style="color:#64748b">* 특정 해역·항만·해상시설만 지정된 것으로 보이는 곳. 회람 원문으로 확인.</small></p>` : ''}
+            ${asArray(ins.jwc.listed_countries).length ? `<p class="shipping-note"><strong>회람에 이름이 나온 국가 ${formatNumber(ins.jwc.listed_countries.length)}곳</strong> (지도에 붉게 표시): ${ins.jwc.listed_countries.map(c => `${escapeHtml(RISK_COUNTRY_KO[c.iso3] || c.name_en)}${c.partial ? '<sup>*</sup>' : ''}`).join(', ')}<br><small style="color:#64748b">* 특정 해역·항만·해상시설만 지정된 것으로 보이는 곳. 회람 원문으로 확인.</small></p>` : ''}
             ${unlisted.length ? `<p class="shipping-note">이번 회람에서 찾지 못한 해역: ${escapeHtml(unlisted.map(a => a.name_ko).join(', '))}</p>` : ''}
           </details>
           <p class="shipping-note">지정 여부는 회람 원문에서 해역·국가 이름을 찾아 판정했습니다(발췌로 확인). 지정은 '추가 보험료 협의 대상'이라는 뜻이고 요율이 아닙니다. 해협별 실제 전쟁위험 보험료율과 P&I 요율은 공개 공식 자료가 없어 넣지 않았습니다. 화물가액은 30개 경제권 컨테이너 교역이 최단 항로로 간다고 볼 때의 값입니다.</p>`,
