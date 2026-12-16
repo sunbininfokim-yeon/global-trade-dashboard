@@ -143,7 +143,7 @@
     .catch((err) => { budgetPromise = null; throw err; }));
 
   let lobbyingPromise = null;
-  const loadLobbying = () => (lobbyingPromise ||= import('/policy-lobbying/view.mjs?v=2')
+  const loadLobbying = () => (lobbyingPromise ||= import('/policy-lobbying/view.mjs?v=3')
     .then(async module => { await module.prepare(); return module; })
     .catch(err => { lobbyingPromise = null; throw err; }));
 

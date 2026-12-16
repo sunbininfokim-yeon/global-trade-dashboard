@@ -10,6 +10,7 @@ from election_watch.extract_usa_eop import (
     parse_administration_html, parse_cabinet_html,
 )
 from politics_office_terms import reconcile_terms
+from usa_politics_deputies import deputies
 from usa_politics_people import name_key, staff_office_id, white_house_staff
 
 HOUSE_URL = "https://clerk.house.gov/Members/ViewLeadership"
@@ -230,6 +231,7 @@ def sync_usa_offices(previous, reader, catalog, day, usa, congress, config):
     aliases = config["aliases"]
     cached = previous.get("office_rosters", {})
     rosters = load_live_offices(cached, reader, catalog, day)
+    rosters.update(deputies(cached, reader, day))
     rosters["us_senate"] = senate_reference(rosters["us_senate"], congress, day)
     rosters["us_white_house_staff"] = staff_reference(usa, cached.get("us_white_house_staff", {}), day)
 
