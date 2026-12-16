@@ -349,6 +349,25 @@ def class_for(config: dict[str, Any], seg: str, origin: str, dest: str, a_port: 
     return cls, route["id"] if route else None
 
 
+def tc_for(config: dict[str, Any], cls: str, origin: str, dest: str, a_port: str, b_port: str) -> str | None:
+    """The Baltic timecharter basket route (C14, P6_82, S8...) a pair's class-part belongs to.
+
+    Within the class's basket, named routes (by country/group) match first;
+    the rest go by Atlantic/Pacific basin direction (round voyage, fronthaul, backhaul)."""
+
+    baskets = {b["id"]: b for b in config.get("tc_baskets", [])}
+    basin = {p["id"]: p.get("basin") for p in config["ports"]}
+    for r in config.get("tc_routes", []):
+        if baskets.get(r["basket"], {}).get("class") != cls:
+            continue
+        if "from" in r:
+            if origin in _members(config, r["from"]) and dest in _members(config, r["to"]):
+                return r["id"]
+        elif basin.get(a_port) == r["from_basin"] and basin.get(b_port) == r["to_basin"]:
+            return r["id"]
+    return None
+
+
 def lane_for(lanes_by_key: dict[str, dict[str, Any]], a: str, b: str, vessel: dict[str, Any]) -> dict[str, Any] | None:
     """The lane this class actually takes: the shortest, or the variant that
     avoids a passage it cannot use laden (VLCC at Suez, Capesize at Panama)."""
@@ -669,8 +688,12 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
             t = sea_t * part
             voyages = t / vessel["cargo_t"]
             ship_years = voyages * round_trip_days(lane["distance_nm"], vessel["speed_kn"], port_days) / 365
-            mix.append({"class": cls, "share": round(part, 3), "sea_t": round(t), "lane": lane["key"], "distance_nm": lane["distance_nm"],
-                        "voyages": round(voyages, 1), "ships": round(ship_years, 2)})
+            part_row = {"class": cls, "share": round(part, 3), "sea_t": round(t), "lane": lane["key"], "distance_nm": lane["distance_nm"],
+                        "voyages": round(voyages, 1), "ships": round(ship_years, 2)}
+            tc = tc_for(config, cls, row["origin"], row["destination"], it["a"], it["b"])
+            if tc:
+                part_row["tc"] = tc
+            mix.append(part_row)
             tot["voyages"] += voyages
             tot["ship_years"] += ship_years
             ct = class_tot[cls]
@@ -746,6 +769,9 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
         "routes": config.get("routes", []),
         "routes_note_ko": config.get("routes_note_ko"),
         "route_picks": config.get("route_picks", []),
+        "tc_baskets": config.get("tc_baskets", []),
+        "tc_routes": config.get("tc_routes", []),
+        "tc_note_ko": config.get("tc_note_ko"),
         "size_calibration": {"source": (port_sizes or {}).get("source"), "since": (port_sizes or {}).get("since"), "ports": size_report,
                              "note_ko": ("국가 쌍마다 정한 대표 선형을, 선적 항구에서 PortWatch가 관측한 1회 평균 적재량(벌크선·탱커 기항당 톤)에 맞춰 "
                                          "한 단계 위·아래 선형과 섞었습니다. LNG선은 PortWatch에 따로 분류되지 않아 보정하지 않습니다. "

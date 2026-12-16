@@ -132,6 +132,26 @@ class RuleTests(unittest.TestCase):
         self.assertTrue(b.raw_stale(None, CONFIG, today))
 
 
+class TimecharterTests(unittest.TestCase):
+    def test_named_routes_then_basin_direction(self):
+        self.assertEqual(b.tc_for(CONFIG, "capesize", "BRA", "CHN", "BRA_TUB", "CHN"), "C14")
+        self.assertEqual(b.tc_for(CONFIG, "capesize", "AUS", "CHN", "AUS_PHE", "CHN"), "C10_14")
+        self.assertEqual(b.tc_for(CONFIG, "capesize", "CAN", "CHN", "CAN_E", "CHN"), "C9_14")
+        self.assertEqual(b.tc_for(CONFIG, "capesize", "BRA", "NLD", "BRA_TUB", "NLD"), "C8_14")
+        self.assertEqual(b.tc_for(CONFIG, "panamax", "ARG", "CHN", "ARG", "CHN"), "P6_82")
+        self.assertEqual(b.tc_for(CONFIG, "supramax", "IDN", "IND", "IDN_KAL", "IND_E"), "S8")
+        self.assertEqual(b.tc_for(CONFIG, "supramax", "IDN", "CHN", "IDN_KAL", "CHN"), "S10")
+        self.assertIsNone(b.tc_for(CONFIG, "vlcc", "SAU", "CHN", "SAU", "CHN"))
+        self.assertIsNone(b.tc_for(CONFIG, "handysize", "USA", "MEX", "USA_NOLA", "MEX"))
+
+    def test_every_tc_route_has_a_basket_and_a_rule(self):
+        baskets = {x["id"] for x in CONFIG["tc_baskets"]}
+        for r in CONFIG["tc_routes"]:
+            self.assertIn(r["basket"], baskets)
+            self.assertTrue(("from" in r and "to" in r) or ("from_basin" in r and "to_basin" in r), r["id"])
+        self.assertTrue(all(p.get("basin") in ("atl", "pac") for p in CONFIG["ports"]))
+
+
 class SizeMixTests(unittest.TestCase):
     def test_smaller_observed_ships_move_part_down_one_size(self):
         items = [{"seg": "coal", "a": "AUS_NEW", "b": "JPN", "sea_t": 750_000, "cls": "panamax"},
