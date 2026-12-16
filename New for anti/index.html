@@ -82,6 +82,7 @@
     <!-- Custom Styles -->
     <link rel="stylesheet" href="style.css?v=ecb-people-5-pecr4-fh2-tw-gov10-xm1-pol1-cpi1-e120-st1-ship13-ind2-mschip">
     <link rel="stylesheet" href="export-controls.css?v=4">
+    <link rel="stylesheet" href="resource-monitor.css?v=1">
     <link rel="stylesheet" href="energy-outlook.css?v=1">
     <link rel="stylesheet" href="shipping-carbon.css?v=1">
     <link rel="stylesheet" href="shipping-fueleu.css?v=2">
@@ -211,6 +212,7 @@
                             <span class="dd-head">모니터링</span>
                             <a href="#" data-target="export_controls">수출통제 모니터</a>
                             <a href="#" data-target="climate">작황 모니터</a>
+                            <a href="#" data-target="resource_monitor">자원 모니터</a>
                         </div>
                     </div>
                 </div>
@@ -360,6 +362,11 @@
                     <div id="export-controls-content" class="ec-panel"></div>
                 </div>
 
+                <!-- 자원 모니터 (resource-monitor.js) -->
+                <div class="panel-section hidden" id="resource-monitor-panel">
+                    <div id="resource-monitor-content" class="rm-panel"></div>
+                </div>
+
                 <!-- Election home only: a date-ordered world schedule. -->
                 <section class="panel-section hidden" id="elections-timeline-panel" aria-live="polite"></section>
 
@@ -405,6 +412,8 @@
                 <div id="climate-map-legend" class="climate-map-legend hidden"></div>
                 <!-- 수출통제 모니터 legend (export-controls.js) -->
                 <div id="export-controls-legend" class="climate-map-legend world-mini hidden"></div>
+                <!-- 자원 모니터 legend (resource-monitor.js) -->
+                <div id="resource-monitor-legend" class="climate-map-legend world-mini hidden"></div>
 
                 <!-- Trade map overlay: scale, flow toggle, interaction hint -->
                 <div id="trade-overlay" class="trade-overlay hidden">
@@ -562,6 +571,7 @@
     <script src="mypage.js?v=10"></script>
     <script src="tutorial.js?v=8"></script>
     <script src="export-controls.js?v=12"></script>
+    <script src="resource-monitor.js?v=1"></script>
     <script src="yield-analysis.js?v=2"></script>
     <script src="app.js?v=171"></script>
     <script src="gas-storage.js?v=14"></script>
