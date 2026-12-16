@@ -51,6 +51,9 @@ CONFIG_PATH = ROOT / "config" / "bulk_trade_mix.json"
 GLOBAL_LANES_CONFIG = ROOT / "config" / "global_lanes.json"
 RAW_PATH = ROOT / "generated" / "bulk_trade_raw.csv.gz"
 RAW_META_PATH = ROOT / "generated" / "bulk_trade_raw_meta.json"
+PORT_SIZES_PATH = ROOT / "generated" / "bulk_port_sizes.json"
+PORTWATCH_PORTS_URL = "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/Daily_Ports_Data/FeatureServer/0/query"
+PORT_FIELDS = ("portcalls_dry_bulk", "portcalls_tanker", "import_dry_bulk", "export_dry_bulk", "import_tanker", "export_tanker")
 LANES_PATH = DATA / "bulk_lanes_v1.json"
 OUTPUT_PATH = DATA / "bulk_trade_mix_v1.json"
 CAPACITY_PATH = DATA / "shipping_capacity_v1.json"
@@ -172,6 +175,41 @@ def raw_stale(meta: dict[str, Any] | None, config: dict[str, Any], today: date) 
         return True
     fetched = datetime.fromisoformat(meta["fetched_at"]).date()
     return (today - fetched).days > RAW_MAX_AGE_DAYS
+
+
+def fetch_port_sizes(config: dict[str, Any], today: date, sleep: Callable[[float], None] = time.sleep) -> dict[str, Any]:
+    """PortWatch Daily_Ports_Data summed per port over the last 365 days.
+
+    Cargo per call (import + export tonnes / calls, by ship type) is the size
+    of the ships that actually use a port: PortWatch estimates tonnes from each
+    call's AIS DWT and draught. One statistics query per batch of countries."""
+
+    iso3 = sorted({c["iso3"] for c in config["countries"]})
+    since = date.fromordinal(today.toordinal() - 365).isoformat()
+    ports: list[dict[str, Any]] = []
+    for i in range(0, len(iso3), 6):
+        batch = iso3[i:i + 6]
+        params = {
+            "where": "ISO3 IN (" + ",".join(f"'{c}'" for c in batch) + f") AND date >= DATE '{since}'",
+            "outStatistics": json.dumps([{"statisticType": "sum", "onStatisticField": f, "outStatisticFieldName": f} for f in PORT_FIELDS]),
+            "groupByFieldsForStatistics": "portid,portname,ISO3",
+            "returnGeometry": "false", "resultRecordCount": "2000", "f": "json"}
+        request = urllib.request.Request(PORTWATCH_PORTS_URL + "?" + urllib.parse.urlencode(params),
+                                         headers={"User-Agent": "global-trade-dashboard/1.0"})
+        sleep(1.0)
+        with urllib.request.urlopen(request, timeout=120) as response:
+            payload = json.load(response)
+        if "error" in payload:
+            raise RuntimeError(f"PortWatch ports API error: {payload['error']}")
+        for feature in payload.get("features", []):
+            a = feature["attributes"]
+            if (a.get("portcalls_dry_bulk") or 0) + (a.get("portcalls_tanker") or 0) < 50:
+                continue
+            ports.append({"portid": a.get("portid"), "portname": a.get("portname"), "iso3": a.get("ISO3"),
+                          **{f: round(a.get(f) or 0) for f in PORT_FIELDS}})
+    ports.sort(key=lambda p: (p["iso3"], -(p["export_dry_bulk"] + p["export_tanker"])))
+    return {"source": "IMF PortWatch Daily_Ports_Data (sum of daily values)", "since": since,
+            "fetched_on": today.isoformat(), "ports": ports}
 
 
 # --------------------------------------------------------------------- matrix
@@ -608,6 +646,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--fetch", action="store_true", help="always fetch from Comtrade")
     parser.add_argument("--fetch-if-stale", action="store_true", help="fetch when the raw cache is old or the spec changed")
     parser.add_argument("--lanes", action="store_true", help="route missing port pairs (needs searoute)")
+    parser.add_argument("--port-sizes-if-stale", action="store_true", help="refetch PortWatch port sizes when over 30 days old")
     parser.add_argument("--output", type=Path, default=OUTPUT_PATH)
     args = parser.parse_args(argv)
 
@@ -624,6 +663,15 @@ def main(argv: list[str] | None = None) -> int:
         write_raw(rows, fetch_spec(config, now.date()), client.calls, now)
         meta = _load(RAW_META_PATH)
         print(f"fetched {len(rows)} rows in {client.calls} calls", file=sys.stderr)
+    if args.port_sizes_if_stale:
+        sizes = _load(PORT_SIZES_PATH)
+        if not sizes or (now.date() - date.fromisoformat(sizes["fetched_on"])).days > RAW_MAX_AGE_DAYS:
+            try:
+                sizes = fetch_port_sizes(config, now.date())
+                PORT_SIZES_PATH.write_text(json.dumps(sizes, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
+                print(f"fetched PortWatch sizes for {len(sizes['ports'])} ports", file=sys.stderr)
+            except Exception as exc:  # noqa: BLE001 — keep the Comtrade build going
+                print(f"warning: PortWatch port sizes not refreshed: {exc!r}"[:400], file=sys.stderr)
     if not RAW_PATH.exists():
         print("no raw cache; run with --fetch", file=sys.stderr)
         return 1
