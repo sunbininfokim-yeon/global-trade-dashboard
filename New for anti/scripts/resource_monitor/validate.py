@@ -1,0 +1,131 @@
+"""Check the public bundle offline. Optionally compare with a fresh raw rebuild."""
+import argparse
+import json
+import math
+import re
+from collections import Counter
+from pathlib import Path
+
+from build import DATA, METALS, MODULES, SOURCES, country_index, encode, generate, source
+
+CHECKS = {"ok", "near_border", "offshore_ok", "mismatch"}
+STATUSES = {"operating", "development", "discovered", "shut_in", "closed", "unknown"}
+
+
+def require(ok, context):
+    if not ok:
+        raise ValueError(context)
+
+
+def string(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def number(value):
+    return type(value) in (float, int) and math.isfinite(value)
+
+
+def validate_record(f, iso):
+    fid = f["id"]
+    key = fid.partition(":")[0].removeprefix("gem-")
+    require(key in MODULES and re.fullmatch(r"gem-[a-z]+:[A-Z0-9]+", fid), fid)
+    kind, products = MODULES[key]
+    require(iso == f["country_iso3"] and string(f["name"]) and f["facility_type"] == kind, fid)
+    require(isinstance(f["commodities"], list) and f["commodities"] and
+            set(f["commodities"]) <= set(products) and len(set(f["commodities"])) == len(f["commodities"]), fid)
+    require(f["source"] == source(key) and f["source"]["license"] == "CC BY 4.0", fid)
+    require(isinstance(f["shared_with"], list) and iso not in f["shared_with"] and
+            len(f["shared_with"]) == len(set(f["shared_with"])), fid)
+    require(f["status"] in STATUSES, fid)
+    for attr in ("operator", "status_raw"):
+        require(f[attr] is None or string(f[attr]), fid)
+    require(f["owners"] is None or isinstance(f["owners"], list), fid)
+    for owner in f["owners"] or []:
+        pct = owner["share_pct"]
+        require(string(owner["name"]) and (pct is None or number(pct) and 0 <= pct <= 100), fid)
+    loc = f["location"]
+    require(loc["accuracy"] in ("unknown", "exact", "approximate") and
+            loc["setting"] in ("unknown", "onshore", "offshore"), fid)
+    if f["geo_check"] is None:
+        require(loc["lon"] is None and loc["lat"] is None, fid)
+    else:
+        require(f["geo_check"] in CHECKS, fid)
+        if f["geo_check"] == "offshore_ok":
+            require(loc["setting"] == "offshore", fid)
+        for axis, bound in [("lon", 180), ("lat", 90)]:
+            val = loc[axis]
+            require(number(val) and abs(val) <= bound and round(val, 5) == val, fid)
+    require(isinstance(f["metrics"], list), fid)
+    for m in f["metrics"]:
+        require(m["kind"] in ("production", "reserves", "capacity") and number(m["value"])
+                and string(m["basis"]) and string(m["unit"]) and type(m["year"]) == int
+                and 1800 <= m["year"] <= int(f["source"]["release"][:4]), (fid, m))
+
+
+def load_bundle(folder):
+    return {p.relative_to(folder).as_posix(): json.loads(p.read_bytes())
+            for p in sorted(folder.rglob("*.json"))}
+
+
+def validate(bundle):
+    index = bundle["index.json"]
+    cross = bundle["country_crosswalk.json"]
+    audit = bundle["audit/geo_check_report.json"]
+    manifest = bundle["manifest.json"]
+    require(manifest["sources"] == SOURCES and manifest["deferred_metals"] == METALS, "manifest")
+    require(bundle["country_summary.json"] == {}, "P3 deferred")
+    require(all(string(c) and re.fullmatch("[A-Z]{3}", i) and i in index for c, i in cross.items()),
+            "invalid crosswalk")
+    require(all(re.fullmatch("[A-Z]{3}", iso) and iso != "ATA" for iso in index), "invalid ISO3")
+    shards = {Path(k).stem: v for k, v in bundle.items() if k.startswith("countries/")}
+    require(set(shards) == set(cross.values()), "crosswalk and shard countries differ")
+    records = {}
+    for iso, items in shards.items():
+        require(isinstance(items, list) and items, iso)
+        for f in items:
+            validate_record(f, iso)
+            require(set(f["shared_with"]) <= index.keys(), f["id"])
+            require(f["id"] not in records, f["id"])
+            records[f["id"]] = f
+    require(index == country_index(shards, set(index)), "index count or coverage status")
+    counts = Counter(f["geo_check"] or "no_point" for f in records.values())
+    require(counts == audit["counts"], "audit counts")
+    require({r["id"] for r in audit["mismatches"]} ==
+            {k for k, f in records.items() if f["geo_check"] == "mismatch"}, "mismatch list")
+    require(manifest["review_required"] == bool(counts["mismatch"]), "review status")
+    require(set(audit["missing_points"]) ==
+            {k for k, f in records.items() if f["geo_check"] is None}, "missing coordinates")
+    print(len(index), "index countries,", len(shards), "shards,", len(records), "facilities")
+    print(dict(counts))
+    print(sum(len(f["metrics"]) for f in records.values()), "metrics, missing source: 0")
+    print("SAU", Counter(f["facility_type"] for f in shards["SAU"]),
+          Counter(f["operator"] for f in shards["SAU"] if f["operator"]).most_common(5))
+    return counts
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--data", type=Path, default=DATA)
+    p.add_argument("--cache", type=Path, help="rebuild and compare every output byte")
+    p.add_argument("--draft", action="store_true", help="report unresolved mismatches without release approval")
+    args = p.parse_args()
+    bundle = load_bundle(args.data)
+    counts = validate(bundle)
+    sizes = sorted([(len((args.data / k).read_bytes()), k) for k in bundle if k.startswith("countries/")],
+                   reverse=True)
+    print("index.json", (args.data / "index.json").stat().st_size, "bytes")
+    for size, name in sizes[:5]:
+        print(name, size, "bytes")
+    require(sizes[0][0] < 5_000_000, "oversize shard")
+    if args.cache:
+        expected = generate(args.cache, bundle["country_crosswalk.json"])
+        require(expected.keys() == bundle.keys(), "stale or missing files")
+        for name, obj in expected.items():
+            require((args.data / name).read_bytes() == encode(name, obj), name)
+        print("Verified against pinned workbooks and map. Missing crosswalk entries: 0")
+    if counts["mismatch"] and not args.draft:
+        raise SystemExit(f"{counts['mismatch']} unresolved mismatches, release blocked")
+
+
+if __name__ == "__main__":
+    main()

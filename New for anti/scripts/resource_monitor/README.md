@@ -1,0 +1,54 @@
+# 자원 모니터 정적 데이터
+
+GEM의 [공식 엑셀 4종](SOURCES.md)에서 16,860개 시설과 29,568개 지표를 추출한다.
+현재 결과는 **검토용**이다. 국가와 좌표가 일치하지 않는 202건은 검토가 끝날 때까지 지도에 표시하지 않는다.
+
+## 실행
+
+Python 3.9 이상에서 이 디렉터리를 기준으로 실행한다. 캐시와 가상환경은 앱 밖에 둔다.
+
+```sh
+python3 -m venv "$HOME/.venvs/resource-monitor"
+source "$HOME/.venvs/resource-monitor/bin/activate"
+python3 -m pip install -r requirements.txt
+python3 -B fetch_gem.py --check-updates
+python3 -B fetch_gem.py --import-dir "$HOME/Downloads"
+python3 -B build.py --draft
+python3 -B validate.py --draft --cache "$HOME/.cache/resource_monitor"
+python3 -B -m unittest discover -s tests -v
+```
+
+- 공개 릴리스 확인은 각 다운로드 페이지의 인용문에 있는 월과 V1 표기를 검사한다. 같은 달에 교체된 파일은 수집 시 해시로 확인한다. GEM 양식 신청과 동의는 자동화하지 않는다.
+- 신청 후 받은 네 통합문서를 원래 이름으로 지정 폴더에 둔다. GIST는 Plant-level data 파일을 사용한다. 승인받은 임시 URL이 있다면 가져오기 대신 `fetch_gem.py --signed-urls-stdin`에 모듈 키별 URL 객체를 표준입력으로 전달할 수 있다. 서명이나 신청자 정보는 저장하지 않는다.
+- 수집기는 앱과 동일한 지도를 받고 원본의 크기, SHA256과 통합문서 안의 라이선스를 확인한다. 캐시에는 goget.xlsx, gcmt.xlsx, giomt.xlsx, gist.xlsx, world.json이 필요하다. 원본이 바뀌면 중단한다. 새 릴리스의 시트·정의·라이선스를 확인하고 sources.json, SOURCES.md, 매핑 표, 테스트를 함께 검토한다.
+- 캐시 없이 `validate.py --draft`로 정적 결과만 검사할 수 있다. 캐시를 지정하면 원본을 재처리해 모든 파일을 바이트 단위로 대조한다. 캐시 위치 변경은 세 명령의 `--cache`로 지정한다.
+- `--draft`는 좌표 불일치 검토본만 허용한다. 일반 빌드 및 검증은 미해결 mismatch가 있으면 실패한다. 현재 예외 승인 목록은 없다. 검토 시 원본 ID와 판정 근거를 남기고 별도 변경으로 반영한다. 좌표를 수동으로 고치지 않는다.
+
+## 화면 연동
+
+`public/data/resource_monitor/` 아래의 JSON을 사용한다. 데이터와 이름은 일반 텍스트로 표시한다.
+
+- manifest.json의 sources에서 출처별 citation, 원본 페이지 url, 가공 내역 changes, 저작권과 라이선스 링크를 함께 표시한다. 출처별 기준월은 release다. 금속 4종은 deferred_metals에 상태만 두었다. country_summary.json은 P3까지 빈 객체다.
+- index.json은 `[ISO3][commodity] = {count, status}`다. 모든 단계의 고유 ID를 세며 좌표 없는 시설도 포함한다. oil과 gas를 동시에 선택하면 `oil.field_count`가 두 품목의 고유 개발 단위 수이고 `oil.both_count`가 양쪽에 속한 수다. 개별 유정 수나 가동 중인 시설 수로 읽지 않는다.
+- ok만 count가 있다. 같은 추적기에 주 국가 행이 있으나 품목이 없으면 none_in_source, 추적기에 해당 국가 행 자체가 없으면 not_covered로 두었다. 후자는 이 파일에서 관찰한 범위이며 조사 대상 여부를 단정하지 않는다. 두 경우 모두 count는 null이다. 자료 부재와 라이선스 미확인은 각각 no_public_data, license_pending을 쓴다.
+- 해당 국가에 ok가 하나라도 있을 때만 countries/ISO3.json 배열을 요청한다. 원본 국가가 주 키다. 공동 표기는 GOGET About의 Unit Name 규칙에 따라 shared_with에 보존하며 영유권이나 법적 공동개발 계약을 판정하지 않는다. 다른 국가 샤드에 복사하지 않는다.
+- 지도 마커는 geo_check가 ok, near_border, offshore_ok인 시설만 사용한다. null과 mismatch는 목록으로만 보여 준다. null 좌표를 숫자 0으로 변환하지 않는다. 지분이 없으면 share_pct는 null이다. 소유사와 운영사는 구별한다.
+- 사우디는 44개다. GOGET 29개(원유만 12, 가스만 6, 양쪽 11)의 운영사는 모두 Saudi Arabian Oil이다. 철광석 1개, 제철소 14개가 있다. 쿠웨이트 행 7개의 shared_with에 SAU가 들어간다.
+
+## 원본 처리 기준
+
+- GOGET은 Field-level의 Unit ID와 Fuel type을 쓴다. gas and condensate은 gas로 분류한다. 상위 프로젝트를 중복 등록하지 않는다. Quantity 원값과 Units, Fuel description, Reserves classification, Data Year를 사용한다. Data Year는 원본 기준에 따라 자료 연도가 없을 때 문서 연도일 수 있다. EUR, 원시 부존량과 확인 매장량은 서로 다른 개념이므로 반드시 basis를 표시한다.
+- GCMT는 같은 GEM Mine ID의 여러 사업 단계를 한 시설로 묶는다. 대표 행은 Operating, Mothballed, Proposed, Shelved, Cancelled, Closed 순이며 동률이면 시트의 첫 행이다. 폐쇄 시트는 시트명으로 Closed를 부여한다. 대표 행의 좌표·소유자·상태를 함께 사용한다. 여러 행의 상태는 phase_statuses와 audit의 coal_phases에 보존하고 각 행의 지표는 시트·행 번호별로 구분한다. 생산량은 Mtpa, 확인·추정 매장량(Proven and Probable)은 Mt다.
+- GIOMT는 연도별 실제 철광석 생산량, GIST는 연도·공정별 생산량을 사용한다. ttpa는 연간 천 미터톤이다. GIST는 여러 공정 상태가 섞이면 status_raw에 각 상태를 남기고 단일 시설 상태는 unknown으로 둔다. 상태 변환표는 build.py의 STATUS다.
+- 기준연도 또는 정의가 없는 생산량·매장량을 제외하고 연도가 명시되지 않은 설계·명목 용량도 제외한다. 수치 합산·환산이나 결측 보완은 하지 않는다. 지표의 출처는 소속 시설의 source다.
+
+## 좌표 검증
+
+국가명은 country_crosswalk.json의 정확한 문자열로만 연결한다. 신규 표기는 빌드 오류다.
+지도는 app.js가 쓰는 johan/world.geo.json의 countries.geo.json에서 ATA를 제외했다. 원본 좌표를 WGS84 [경도, 위도]로 읽어 소수점 다섯 자리까지 반올림한다.
+GOGET 618건과 GCMT 2건은 원본 좌표가 없다. GCMT의 범위 초과 1건과 형식 오류 3건은 원값을 audit에 보존한다. 이 624건은 location.lon, location.lat, geo_check가 null이다.
+
+1. Shapely로 점과 국가 다각형을 대조한다. 자국 안이면 ok, 명시적 해상이면 offshore_ok다. 타국 내부가 우선 검토 대상이며 거리가 가까워도 통과하지 않는다.
+2. 바깥 점은 해당 위도에서 경도 차에 cos(위도)를 적용한 국소 평면으로 모든 경계 선분까지의 최단 거리를 비교한다. 날짜변경선에서 경도 차를 감싼다. 장거리 값은 진단용 근사 거리다. 명시적 해상은 자국이 가장 가까워야 offshore_ok다. 해양 관할권 판단에는 쓸 수 없다.
+3. 해상으로 명시되지 않고 어느 국가에도 속하지 않으며 자국 폴리곤이 있는 144건 중 5/10/15/20/25/30km 이내는 각각 65/99/112/117/125/128건이다. 그중 제철소는 58건 중 55건이 15km 이내였다. 20km로 늘리면 전체에서 5건만 추가되어 검토용 경계 허용 거리는 **15km**로 정했다.
+4. audit/geo_check_report.json은 모든 불일치, 원본 위치 누락, 지도 예외와 공동 표기를 기록한다. XKX는 코소보의 관용 코드이며 이 지도의 CS-KM과 자동 연결하지 않는다. -99는 Northern Cyprus·Somaliland 두 도형이다. 지도에 동일 코드가 없는 BHR, BRB, GRD, HKG, SGP, XKX의 시설도 유지한다.

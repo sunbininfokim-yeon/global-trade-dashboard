@@ -1,0 +1,118 @@
+# 자원 모니터 입력 검증 · 2026-12-16
+
+GEM 공식 다운로드 양식으로 받은 XLSX 4종의 About 또는 README에서 **CC BY 4.0**을 각각 확인했다.
+[라이선스 전문](https://globalenergymonitor.org/creative-commons-license)에 따라 공개 화면에 아래 표기, 원본 링크, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)과 가공 내역을 함께 표시한다.
+원본 객체 주소에서 만료 서명은 제거했다. 새 다운로드는 각 절의 프로젝트 링크에서 신청한다.
+표의 개수는 헤더·빈 행 제외, 국가/지역은 주 국가 열의 고유 표기다. 사우디는 같은 열에서 Saudi Arabia와 일치하는 행이다.
+
+| 릴리스 | 시설 시트 | 행 | 고유 ID | 국가/지역 | SAU | 좌표 / 정확도 |
+|---|---|---:|---:|---:|---:|---|
+| GOGET 2026-03 | Field-level main data | 7,673 | 7,673 | 95 | 29 | Latitude, Longitude / Location accuracy |
+| GCMT 2026-08 | Non-closed mines + Closed mines | 7,144 | 6,914 | 70 | 0 | Latitude, Longitude / Location Accuracy |
+| GIOMT 2026-09 V1 | Main Data | 980 | 980 | 77 | 1 | Coordinates / Coordinate accuracy |
+| GIST 2026-12 V1 | Plant data | 1,293 | 1,293 | 91 | 14 | Coordinates / Coordinate accuracy |
+
+- GOGET의 359개 상위 프로젝트(61개국·지역, SAU 4행)는 별도 집계하지 않는다. 618개 단위의 좌표가 비어 있다. 사우디 29행은 모두 좌표가 있고 운영사는 Saudi Arabian Oil이다. 쿠웨이트 주 국가 7행이 이름에 사우디를 함께 적었다.
+- GCMT는 미폐쇄 5,390행(64개국·지역)과 폐쇄 1,754행(39개국·지역)이다. 폐쇄 시트에서 좌표 누락 2행, 형식·범위 오류 4행을 확인했다. 사우디 행이 없다는 사실만 확인할 수 있다.
+- GIST의 부속 철·철강 설비 및 소비량 파일은 시설 수나 지표에 쓰지 않는다. 제철소 파일의 생산 유형별 수치를 그대로 구분한다.
+- 릴리스는 원본이 밝힌 월까지 기록한다. 아래는 각 통합문서의 시설·지표 시트 전체 헤더다. 설명·변경 이력은 제외했다. GEM Wiki 본문, 지도용 대체 좌표, 유료 DB 및 OSM은 사용하지 않았다.
+
+## [Global Oil and Gas Extraction Tracker](https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker)
+
+**About** · 2026-03 · 2026-12-16 확인
+
+> Copyright © Global Energy Monitor. Global Oil and Gas Extraction Tracker, 2026 release. Distributed under a Creative Commons Attribution 4.0 International License.
+
+권장 표기 (다운로드 페이지)
+
+> Global Oil and Gas Extraction Tracker, Global Energy Monitor, March 2026 Release.
+
+[원본 객체](https://nyc3.digitaloceanspaces.com/data-release-hub/Oil-and-Gas-Program/GOGET-oil-and-gas-extraction/Official-data-download/2026-03/Global-Oil-and-Gas-Extraction-Tracker-March-2026.xlsx) · 5,393,993 bytes · SHA256 `10ed7bc007e47895c2f387449365c20d0a87679cb8c69be678d0cc60df4d1aa5`
+
+**Field-level main data** · 7,673행 · 27열
+
+`Unit ID`, `Unit Name`, `Unit name local script`, `Fuel type`, `Country/Area`, `Subnational unit`, `Production Type`, `Status`, `Status detail`, `Status year`, `Discovery year`, `FID Year`, `Production start year`, `Operator`, `Owner(s)`, `Parent(s)`, `Government unit ID`, `Wiki URL (project)`, `Wiki URL (field)`, `Name Other`, `Latitude`, `Longitude`, `Location accuracy`, `Onshore/Offshore`, `Field outline (WKT)`, `Basin`, `Block(s)`
+
+**Field-level production data** · 11,834행 · 9열
+
+`Unit ID`, `Unit Name`, `Country/Area`, `Fuel description`, `Quantity (original)`, `Units (original)`, `Quantity (converted)`, `Units (converted)`, `Data Year`
+
+**Field-level reserves data** · 7,060행 · 10열
+
+`Unit ID`, `Unit Name`, `Country/Area`, `Fuel description`, `Reserves classification`, `Quantity`, `Units`, `Quantity (converted)`, `Units (converted)`, `Data Year`
+
+**Project-level main data** · 359행 · 28열
+
+`Project ID`, `Project Name`, `Project local script`, `Fuel type`, `Country/Area`, `Subnational unit`, `Production Type`, `Status`, `Status detail`, `Status year`, `Discovery year`, `FID Year`, `Production start year`, `Operator`, `Owner(s)`, `Parent(s)`, `Government unit ID`, `Units (list of IDs)`, `Wiki URL (project)`, `Name Other`, `Latitude`, `Longitude`, `Location accuracy`, `Project location type`, `Onshore/Offshore`, `Project outline (WKT)`, `Basin`, `Block(s)`
+
+**Project-level reserves data** · 431행 · 8열
+
+`Project ID`, `Project Name`, `Country/Area`, `Fuel description`, `Reserves classification`, `Quantity (converted)`, `Units (converted)`, `Data source type`
+
+**Project-level production data** · 331행 · 7열
+
+`Project ID`, `Project Name`, `Country/Area`, `Fuel description`, `Quantity (converted)`, `Units (converted)`, `Data source type`
+
+## [Global Coal Mine Tracker](https://globalenergymonitor.org/projects/global-coal-mine-tracker)
+
+**README** · 2026-08 · 2026-12-16 확인
+
+> Copyright © Global Energy Monitor. Global Coal Mine Tracker, August 2026 release. Distributed under a Creative Commons Attribution 4.0 International License.
+
+권장 표기 (README)
+
+> Global Energy Monitor, Global Coal Mine Tracker, August 2026 release.
+
+[원본 객체](https://nyc3.digitaloceanspaces.com/data-release-hub/Coal-Program/GCMT-coal-mine/Official-data-download/2026-08/Global%20Coal%20Mine%20Tracker%2C%20August%202026.xlsx) · 3,085,251 bytes · SHA256 `9aa804479c4b76456678fa02f1b5b9af826e12fa57d98cbcade35f4ee0417d43`
+
+**Non-closed mines** · 5,390행 · 76열
+
+`GEM Mine ID`, `MSHA ID`, `Country / Area`, `Mine Name`, `Mine Name AKAs`, `Mine Name (Non-ENG)`, `Complex Name`, `GEM Wiki Page (ENG)`, `GEM Wiki Page (Non-ENG)`, `Status`, `Status Detail`, `Project Type`, `Project Phase`, `Owners`, `Owners GEM Entity ID`, `Owners (Non-ENG)`, `Parent Company`, `Company HQs`, `Capacity (Mtpa)`, `Production (Mtpa)`, `Year of Production`, `Coal Output (Annual, Mst)`, `Mine Type`, `Mining Method`, `Mine Size (Km2)`, `Mine Depth (m)`, `Depth Accuracy`, `Workforce Size`, `Workforce Accuracy`, `Coal Type`, `Coal Grade`, `Percentage of Met Coal`, `Percentage of Thermal Coal`, `Accuracy Rating`, `Reported Year of Percentage Split`, `Total Reserves (Proven and Probable, Mt)`, `Year of Total Reserves Recorded`, `Total Resource (Inferred, Indicated, Measured)`, `Reserve to Production Ratio (R/P)`, `Opening Year`, `Closing Year`, `Reported Life of Mine`, `Reported Year of Mine Life`, `Coalfield`, `Location`, `Prefecture, District`, `State, Province`, `Location (Non-ENG)`, `Subregion`, `Region`, `Latitude`, `Longitude`, `Location Accuracy`, `Primary Consumer, Destination`, `Primary Consumer, Destination Name`, `Primary Consumer, Destination GEM Wiki`, `Gas-level Rating`, `Gas-level Rating Appraisal Year`, `Reported Coal Mine Methane Emissions (thousand tonnes CH4)`, `Reported Coal Mine Methane Emissions (thousand tonnes CO2 equivalent)`, `Year of Reported Coal Mine Methane Emissions`, `Reference Type`, `Source ID`, `Has mine boundary and methane emissions sources data`, `Has associated plume data`, `Has associated CMM mitigation data`, `Measurement Based Emission Estimate (kt/year)`, `Emissions Calculation Detail`, `Measurements Methodology`, `GEM Coal Mine Methane Emissions Estimate (MCM/yr)`, `GEM Coal Mine Methane Emissions Estimate (M tonnes/yr)`, `Methane Gas Content (m^3/tonne)`, `Methane Emissions Factor`, `CMM Emissions (CO2e 20 years)`, `CMM Emissions (CO2e 100 years)`, `ISO Code`
+
+**Closed mines** · 1,754행 · 49열
+
+`GEM Mine ID`, `MSHA ID`, `Country / Area`, `Mine Name`, `Mine Name AKAs`, `Mine Name (Non-ENG)`, `Owners`, `Owners (Non-ENG)`, `Parent Company`, `Company HQs`, `Capacity (Mtpa)`, `Production (Mtpa)`, `Year of Production`, `Mine Type`, `Mining Method`, `Mine Size (Km2)`, `Mine Depth (m)`, `Depth Accuracy`, `Workforce Size`, `Workforce Accuracy`, `Coal Type`, `Coal Grade`, `Opening Year`, `Closing Year`, `Reason for Closure`, `Mine Site Status`, `Coalfield`, `Location`, `Prefecture, District`, `State, Province`, `Subregion`, `Region`, `Latitude`, `Longitude`, `Location Accuracy`, `Primary Consumer, Destination`, `Primary Consumer, Destination Name`, `Primary Consumer, Destination GEM Wiki`, `Reported Coal Mine Methane Emissions (thousand tonnes CH4)`, `Reported Coal Mine Methane Emissions (thousand tonnes CO2 equivalent)`, `Year of Reported Coal Mine Methane Emissions`, `Reference Type`, `Source ID`, `Has mine boundary and methane emissions sources data`, `Has associated plume data`, `Has associated CMM mitigation data`, `Measurement Based Emission Estimate (kt/year)`, `Emissions Calculation Detail`, `Measurements Methodology`
+
+**Historic Production (2018-2025)** · 3,708행 · 34열
+
+`GEM Mine ID`, `MSHA IDs`, `Country`, `Mine Name`, `Mine Name AKAs`, `Mine Name (Non-ENG)`, `Status`, `Coal Output (Annual, Mt) 2025`, `Coal Output (Annual, Mst) 2025`, `Output Accuracy`, `Coal Output (Annual, Mt) 2024`, `Coal Output (Annual, Mst) 2024`, `Output Accuracy`, `Coal Output (Annual, Mt) 2023`, `Coal Output (Annual, Mst) 2023`, `Output Accuracy`, `Coal Output (Annual, Mt) 2022`, `Coal Output (Annual, Mst) 2022`, `Output Accuracy`, `Coal Output (Annual, Mt) 2021`, `Coal Output (Annual, Mst) 2021`, `Output Accuracy`, `Coal Output (Annual, Mt) 2020`, `Coal Output (Annual, Mst) 2020`, `Output Accuracy`, `Coal Output (Annual, Mt) 2019`, `Coal Output (Annual, Mst) 2019`, `Output Accuracy`, `Coal Output (Annual, Mt) 2018`, `Coal Output (Annual, Mst) 2018`, `Output Accuracy`, `Coal Output (Annual, Mt) 2017`, `Coal Output (Annual, Mst) 2017`, `Output Accuracy`
+
+## [Global Iron Ore Mines Tracker](https://globalenergymonitor.org/projects/global-iron-ore-mines-tracker)
+
+**About** · 2026-09 · 2026-12-16 확인
+
+> Copyright © Global Energy Monitor. Global Iron Ore Mines Tracker, September 2026 (V1) release. Distributed under a Creative Commons Attribution 4.0 International License.
+
+권장 표기 (About)
+
+> Global Energy Monitor, Global Iron Ore Mines Tracker, September 2026 (V1) release.
+
+[원본 객체](https://nyc3.digitaloceanspaces.com/data-release-hub/Heavy-Industry-Program/GIOMT-iron-mine/Official-data-download/2026-09/Global%20Iron%20Ore%20Mines%20Tracker%20-%20September%202026%20-%20Standard%20Copy%20%28V1%29.xlsx) · 278,163 bytes · SHA256 `21ba8b4c69a42ec4ff7c19f590fa58db4037500daad8618381f6536ec5ff3c5e`
+
+**Main Data** · 980행 · 25열
+
+`GEM asset ID`, `Asset name (English)`, `Asset name (other language)`, `GEM wiki page`, `Coordinates`, `Coordinate accuracy`, `Municipality`, `Subnational unit`, `Country/area`, `Region`, `Production 2025 (ttpa)`, `Production 2024 (ttpa)`, `Production 2023 (ttpa)`, `Production 2022 (ttpa)`, `Design capacity (ttpa)`, `Total reserves (proven and probable, thousand metric tonnes)`, `Total resource (inferred, indicated and measured, thousand metric tonnes)`, `Operating status`, `Start date`, `Stop date`, `Owner (English)`, `Owner GEM Entity ID`, `Owner (other language)`, `Parent (English)`, `Parent GEM entity ID`
+
+## [Global Iron and Steel Tracker](https://globalenergymonitor.org/projects/global-iron-steel-tracker)
+
+**About** · 2026-12 · 2026-12-16 확인
+
+> Copyright © Global Energy Monitor. Global Iron and Steel Tracker, December 2026 (V1) release. Distributed under a Creative Commons Attribution 4.0 International License.
+
+권장 표기 (About)
+
+> Global Energy Monitor, Global Iron and Steel Tracker, December 2026 (V1) release.
+
+[원본 객체](https://nyc3.digitaloceanspaces.com/data-release-hub/Heavy-Industry-Program/GIST-iron-and-steel/Official-data-download/2026-12/Plant-level%20data%20-%20Global%20Iron%20and%20Steel%20Tracker%20-%20December%202026%20%28V1%29.xlsx) · 884,436 bytes · SHA256 `deac49f47df6756a28d58ee7ebe8aee28989e640d21a32deba6ad42e706af95b`
+
+**Plant data** · 1,293행 · 44열
+
+`GEM plant ID`, `Plant name (English)`, `Plant name (other language)`, `Other plant names (English)`, `Other plant names (other language)`, `Owner`, `Owner (other language)`, `Owner GEM entity ID`, `Owner PermID`, `SOE status`, `Parent (English)`, `Parent GEM entity ID`, `Parent PermID`, `Location address`, `Location address (other language)`, `Municipality`, `Subnational unit`, `Country/area`, `Region`, `Coordinates`, `Coordinate accuracy`, `GEM wiki page`, `Plant age`, `Announced date`, `Construction date`, `Start date`, `Pre-retirement announcement date`, `Idled date`, `Retired date`, `Ferronickel capacity (ttpa)`, `Sinter plant capacity (ttpa)`, `Coking plant capacity (ttpa)`, `Pelletizing plant capacity (ttpa)`, `Category steel product`, `Steel products`, `Steel sector end users`, `Workforce size`, `ISO 14001`, `ISO 50001`, `ResponsibleSteel certification`, `Main production equipment`, `Power source`, `Iron ore source`, `Met coal source`
+
+**Plant capacities and status** · 1,840행 · 16열
+
+`GEM plant ID`, `Plant name (English)`, `Plant name (other language)`, `Country/area`, `Main production equipment`, `Status`, `Start date`, `Nominal crude steel capacity (ttpa)`, `Nominal BOF steel capacity (ttpa)`, `Nominal EAF steel capacity (ttpa)`, `Nominal IF steel capacity (ttpa)`, `Other/unspecified steel capacity (ttpa)`, `Nominal iron capacity (ttpa)`, `Nominal BF capacity (ttpa)`, `Nominal DRI capacity (ttpa)`, `Other/unspecified iron capacity (ttpa)`
+
+**Plant production** · 1,393행 · 10열
+
+`GEM plant ID`, `Plant name (English)`, `Type of production`, `2019`, `2020`, `2021`, `2022`, `2023`, `2024`, `2025`
