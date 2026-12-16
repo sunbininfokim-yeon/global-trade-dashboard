@@ -233,7 +233,7 @@ def collect_jwc(cfg: dict[str, Any], fetcher: Callable[[str], bytes] = fetch) ->
     }
 
 
-AREA_FIELDS = ("risk_types", "cover_tier", "cover_note_ko", "notes_ko", "notes_as_of", "countries_iso3", "sources")
+AREA_FIELDS = ("risk_types", "cover_tier", "cover_note_ko", "background_ko", "listed_since", "notes_as_of", "countries_iso3", "sources")
 
 
 def area_extras(src: dict[str, Any], definitions: str) -> dict[str, Any]:
