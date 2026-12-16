@@ -1,5 +1,5 @@
 import { escapeHtml, personLinkHtml } from '../../ui.js';
-import { foreignPlaceButton, relatedForeignPlacesHtml, renderUsaForeignPolicy } from './usa-foreign-policy.js?v=2';
+import { foreignPlaceButton, relatedForeignPlacesHtml, renderUsaForeignPolicy } from './usa-foreign-policy.js?v=4';
 import { ukOfficeTitleKo } from './uk-office-titles.js?v=1';
 import { matchesUsaPoliticsFocus, usaPoliticsFocusLabels } from './usa-politics-focus.js';
 
@@ -458,7 +458,7 @@ const ensureStyle = () => {
     const css = document.createElement('link');
     css.id = 'usa-politics-news-css';
     css.rel = 'stylesheet';
-    css.href = new URL('./usa-politics-news.css?v=10', import.meta.url).href;
+    css.href = new URL('./usa-politics-news.css?v=11', import.meta.url).href;
     document.head.append(css);
 };
 

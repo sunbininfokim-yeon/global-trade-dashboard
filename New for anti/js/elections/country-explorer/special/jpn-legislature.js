@@ -3,7 +3,7 @@ import { countryEvents } from '../../data/selectors.js';
 import { hemicycle, seatLegend, seatingOrder } from './hemicycle.js';
 import { chamberSwitch } from './chamber-switch.js';
 import { jpnFactionHtml, jpnLdpMembersHtml } from './jpn-politics-view.js?v=1';
-import { usaPoliticsNewsButton, usaPoliticsPersonSlot } from './usa-politics-news.js?v=21';
+import { usaPoliticsNewsButton, usaPoliticsPersonSlot } from './usa-politics-news.js?v=usgeo6';
 import { jpnColorScale, jpnPartyKo, jpnPartyLabel, jpnPerson } from './jpn.js';
 
 // 국회 화면. 미국 의회 화면과 같은 4분면 + 정당 카드 구조이고, 원만 중의원/참의원으로

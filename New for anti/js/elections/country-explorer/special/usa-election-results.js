@@ -2,7 +2,7 @@ import { escapeHtml, formatDate, personLinkHtml } from '../../ui.js';
 import { seatLegend } from './hemicycle.js';
 import { outcomeWithCertification, publishedFederalSeats } from '../../data/election-overview.js?v=7';
 import { mountMidtermAnalysis } from './usa-midterm-analysis.js?v=4';
-import { usaPoliticsFocusSlot } from './usa-politics-news.js?v=22';
+import { usaPoliticsFocusSlot } from './usa-politics-news.js?v=usgeo6';
 import { callLine, recountLine } from './usa-race-result.js';
 
 const PARTIES = {

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { applyEopChart, usaExecutive } from '../country-explorer/special/usa-executive.js';
 import { filterUsaPolitics, orderForPerson, politicsInstitution, relatedUsaPoliticsHtml, franceOfficeCards, socialAccountHtml, usaPoliticsItemHtml } from '../country-explorer/special/usa-politics-news.js';
 import { usaPoliticsFocusSlot } from '../country-explorer/special/usa-politics-news.js';
-import { foreignPolicyMatches, relatedForeignPlacesHtml } from '../country-explorer/special/usa-foreign-policy.js';
+import { foreignMeetingMatches, foreignPolicyMatches, regionCountryCodes, relatedForeignPlacesHtml } from '../country-explorer/special/usa-foreign-policy.js';
 import { politicsOfficeView } from '../country-explorer/special/politics-office-view.js';
 
 test('interest filters use headline evidence and compose with the news stream', () => {
@@ -288,4 +288,31 @@ test('US article tags open the foreign policy view while related tags stay colla
     assert.match(html, /data-election-action="usa-foreign-policy"/);
     assert.match(html, /<details class="usa-politics-news-evidence">\s*<summary>관련 국가·지역<\/summary>/);
     assert.doesNotMatch(usaPoliticsItemHtml(row, { ...labels, country: 'FRA' }), /data-policy-geography/);
+});
+
+test('a country selected inside a policy region keeps its region filter', () => {
+    const arctic = {
+        countries: [{ code: 'CAN', role: 'counterpart' }],
+        policy_regions: ['Arctic', 'Northern America'],
+    };
+    const trade = { ...arctic, policy_regions: ['Northern America'] };
+    const selection = { kind: 'country', value: 'CAN', region: 'Arctic' };
+    assert.equal(foreignPolicyMatches(arctic, selection), true);
+    assert.equal(foreignPolicyMatches(trade, selection), false);
+    assert.deepEqual(regionCountryCodes({ region_countries: { Arctic: ['CAN', 'FIN'] } }, 'Arctic', [
+        { foreign_policy: arctic },
+    ]), ['CAN', 'FIN']);
+    assert.deepEqual(regionCountryCodes({ region_countries: { Space: [] } }, 'Space', [
+        { foreign_policy: { countries: [{ code: 'ITA', role: 'counterpart' }, { code: 'CAN', role: 'mentioned' }],
+            policy_regions: ['Space'] } },
+    ]), ['ITA']);
+});
+
+test('foreign government meetings follow geographic filters and cancelled meetings leave the panel', () => {
+    const meeting = { country: 'SRB', status: 'held', regions: ['Southern Europe', 'Europe'] };
+    assert.equal(foreignMeetingMatches(meeting), true);
+    assert.equal(foreignMeetingMatches(meeting, { kind: 'country', value: 'SRB', region: 'Southern Europe' }), true);
+    assert.equal(foreignMeetingMatches(meeting, { kind: 'country', value: 'SRB', region: 'Central Asia' }), false);
+    assert.equal(foreignMeetingMatches(meeting, { kind: 'region', value: 'Western Europe' }), false);
+    assert.equal(foreignMeetingMatches({ ...meeting, status: 'cancelled' }), false);
 });

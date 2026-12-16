@@ -36,7 +36,10 @@
   const rulePicker = document.querySelector('#regulation-options');
   const relatedProducts = document.querySelector('#related-products');
   const ruleProducts = {
-    cbam: [['cement', '2523 29 00'], ['metals', '7601'], ['metals', '7604'], ['minerals', '2505 10 00']],
+    cbam: [
+      ['steel', '7208'], ['steel', '7306'], ['steel', '7318'], ['steel', '7204'],
+      ['cement', '2523 29 00'], ['metals', '7601'], ['metals', '7604'], ['minerals', '2505 10 00'],
+    ],
     reach: [['cement', '2523 29 00'], ['chemicals', '3812 20'], ['chemicals', 'ex 3906 90 90 · TARIC 3906909017']],
     clp: [['chemicals', '3812 20'], ['minerals', '2505 10 00']],
     cpr: [['concrete', '3824 50 10'], ['minerals', '2505 90 00'], ['chemicals', '3824 40 00']],

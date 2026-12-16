@@ -171,7 +171,13 @@ def publish_geography(payload):
         items.append(row)
     reports = [{**row, "foreign_policy": geography} if (geography := report_geography(row)) else row
                for row in payload.get("major_reports", [])]
+    region_countries = {key: [] for key in REGIONS}
+    for code in COUNTRIES:
+        for region in counterpart_regions(code):
+            region_countries[region].append(code)
+    region_countries.update(CATALOG["region_country_overrides"])
     return {**payload, "items": items, "major_reports": reports, "foreign_policy_labels": {
         "countries": {code: values[0] for code, values in COUNTRIES.items()}, "regions": REGIONS,
         "parents": CATALOG["parents"], "browse_regions": CATALOG["browse_regions"],
+        "region_countries": region_countries,
     }}
