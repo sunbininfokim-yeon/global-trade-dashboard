@@ -176,6 +176,13 @@ export default {
             ctx.waitUntil(dispatchPreopenDirection(env, event.cron));
             return;
         }
+        // 전용 cron 으로 거는 반도체 예측 (SEMIS_CRONS 주석 참고). 매시 tick 에
+        // 얹어 둔 semisForecastTick 은 필요한 시각에 뜨지 않는 날이 있었다.
+        const cronJob = SEMIS_CRONS[event.cron];
+        if (cronJob) {
+            ctx.waitUntil(dispatchSemis(env, cronJob, event.cron));
+            return;
+        }
         ctx.waitUntil(warmComtradeCache(env));
         // The hourly tick also checks the 한국은행 금통위 calendar (see bokPolicyTick).
         ctx.waitUntil(bokPolicyTick(env, event.scheduledTime));
@@ -258,13 +265,34 @@ const SEMIS_DISPATCH = {
     19: { wf: 'semis_xmarket_daily.yml', inputs: { engine: 'to_us' } },
 };
 
+// to_kr 만 전용 cron 을 따로 쓴다. 매시 tick(`0 * * * *`)에 얹어 둔
+// semisForecastTick 은 2026-12-10 에 들어온 뒤 6일 동안 dispatch 를 한 건도
+// 내지 못했다. 같은 tick 의 warmComtradeCache 는 캐시가 차 있으니 돌긴 도는데,
+// 전용 cron 을 쓰는 dispatchPreopenDirection 은 매일(21:31~22:03) 성공하는 것과
+// 대비된다 -- 필요한 시각(22·23시 UTC)의 tick 이 떨어져 나가는 것으로 본다.
+// 그래서 제때 뜨는 쪽을 따라 전용 cron 을 준다.
+//   40 21 * * 0-4 = 06:40 KST 월~금. to_kr 발행 창은 미국 장 마감(겨울 21:00
+//   UTC)~한국 개장(00:00 UTC)의 3시간뿐이라, 창이 열린 직후에 걸어 Cloudflare
+//   cron 지연(관측상 0~38분)을 다 먹고도 창 안에 들어오게 한다.
+// to_us 는 발행 창이 08:00~14:30 UTC 로 넓어 늦게 도는 GitHub cron 으로도
+// 들어가므로 전용 cron 을 쓰지 않는다 (cron 슬롯을 아낀다).
+const SEMIS_CRONS = {
+    '40 21 * * 0-4': { wf: 'semis_xmarket_daily.yml', inputs: { engine: 'to_kr' } },
+};
+
+// 매시 tick 쪽은 그대로 남겨 둔다. 전용 cron 과 겹쳐도 workflow 가 그날 처음 낸
+// 예측을 그대로 두므로 무해하고, 전용 cron 이 빠지는 날의 보험이 된다.
 async function semisForecastTick(env, scheduledTime) {
     const kst = new Date((scheduledTime || Date.now()) + 9 * 3600 * 1000);
     const job = SEMIS_DISPATCH[kst.getUTCHours()];
     const dow = kst.getUTCDay();
     if (!job || dow === 0 || dow === 6) return;
+    await dispatchSemis(env, job, `hourly ${kst.getUTCHours()}시 KST`);
+}
+
+async function dispatchSemis(env, job, why) {
     if (!env.GH_DISPATCH_TOKEN) {
-        console.log(`semis dispatch skipped (${job.wf}): GH_DISPATCH_TOKEN is not set`);
+        console.log(`semis dispatch skipped (${why} ${job.wf}): GH_DISPATCH_TOKEN is not set`);
         return;
     }
     const res = await fetch(`https://api.github.com/repos/sunbininfokim-yeon/global-trade-dashboard/actions/workflows/${job.wf}/dispatches`, {
@@ -277,7 +305,7 @@ async function semisForecastTick(env, scheduledTime) {
         },
         body: JSON.stringify({ ref: 'main', ...(job.inputs ? { inputs: job.inputs } : {}) }),
     });
-    console.log(`semis dispatch ${job.wf} ${JSON.stringify(job.inputs || {})}: HTTP ${res.status}${res.ok ? '' : ' ' + (await res.text()).slice(0, 200)}`);
+    console.log(`semis dispatch (${why}) ${job.wf} ${JSON.stringify(job.inputs || {})}: HTTP ${res.status}${res.ok ? '' : ' ' + (await res.text()).slice(0, 200)}`);
 }
 
 

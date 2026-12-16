@@ -76,6 +76,10 @@
     // step with PREOPEN_CRONS in _worker.js.
     // 23:05 UTC = 08:05 KST: last retry for 15007 that lands just before the
     // cutoff (2026-11-16 it arrived at 07:54-08:05, after the 07:05 retry).
-    "crons": ["0 * * * *", "25 21 * * *", "5 22 * * *", "5 23 * * *"]
+    // 21:40 UTC = 06:40 KST (월~금): semis_xmarket_daily engine=to_kr. 매시 tick
+    // 에 얹어 둔 dispatch 가 6일 동안(2026-12-10~16) 한 건도 안 나가서 전용
+    // cron 으로 옮겼다. 발행 창이 21:00-00:00 UTC 세 시간뿐이라 창이 열리자마자
+    // 건다. SEMIS_CRONS 의 키와 글자까지 같아야 한다.
+    "crons": ["0 * * * *", "25 21 * * *", "40 21 * * 0-4", "5 22 * * *", "5 23 * * *"]
   }
 }
