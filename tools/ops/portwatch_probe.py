@@ -43,7 +43,6 @@ def per_port_checks() -> None:
 
 def main() -> None:
     per_port_checks()
-    return
     services = [s["name"] for s in get(ROOT).get("services", [])]
     print("SERVICES:", json.dumps(services, ensure_ascii=False))
     for name in services:
