@@ -51,6 +51,15 @@ class CountryTest(unittest.TestCase):
         self.assertTrue(rows["GUY"]["partial"])
         self.assertFalse(rows["SOM"]["partial"])
 
+    def test_partial_only_when_listing_is_limited(self):
+        text = "Russia within the following areas: a. River Don Iraq, including all Iraqi offshore oil terminals Mozambique and Tanzania enclosed by the following"
+        names = {"RUS": "Russia", "IRQ": "Iraq", "MOZ": "Mozambique"}
+        rows = {r["iso3"]: r for r in si.match_countries(text, names, {"aliases": {"Tanzania": "TZA"}}, CFG["areas"])}
+        self.assertTrue(rows["RUS"]["partial"])
+        self.assertFalse(rows["IRQ"]["partial"])
+        self.assertTrue(rows["MOZ"]["partial"])
+        self.assertTrue(rows["TZA"]["partial"])
+
 
 class PdfTest(unittest.TestCase):
     def test_boundary_pages_skipped_and_date_found(self):

@@ -140,7 +140,10 @@ def match_areas(text: str, areas: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
-QUALIFIER_RE = re.compile(r"\b(only|excluding|except|offshore|waters|ports?|terminals?|EEZ|territorial)\b", re.I)
+# A listing that limits the country to part of it starts right after the name:
+# "Russia within the following areas", "Belarus south of ...", "Guyana, but only ...".
+# "Iraq, including all Iraqi offshore oil terminals" adds to a whole listing.
+PARTIAL_RE = re.compile(r"^[\s,;:]*(?:and [A-Z][a-z]+ )?(but only|only|within|enclosed|excluding|but excluding|except|(?:south|north|east|west) of)\b", re.I)
 
 
 def match_countries(text: str, names: dict[str, str], cfg: dict[str, Any], areas: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -173,7 +176,7 @@ def match_countries(text: str, names: dict[str, str], cfg: dict[str, Any], areas
         row = out.setdefault(iso, {"iso3": iso, "name_en": label, "scope_en": scope, "partial": False})
         if len(scope) > len(row["scope_en"]):
             row["scope_en"] = scope
-        row["partial"] = row["partial"] or bool(QUALIFIER_RE.search(text[end:min(nxt, end + 220)]))
+        row["partial"] = row["partial"] or bool(PARTIAL_RE.search(text[end:end + 80]))
     return sorted(out.values(), key=lambda r: r["name_en"])
 
 
