@@ -7,7 +7,7 @@ const TEXT={pending:'본문 수집 대기',extracted:'본문 확보',ocr_require
 const STATUS={pending:'대기',running:'실행 중',partial:'수집 진행 중',complete_pass:'목록 한 차례 순회 완료',source_unavailable:'원천 접근 실패'};
 export async function prepare(){
   if(!document.querySelector('link[data-lobbying-css]')){
-    const link=document.createElement('link'); link.rel='stylesheet';link.href='/policy-lobbying/style.css?v=5';link.dataset.lobbyingCss='';document.head.append(link);
+    const link=document.createElement('link'); link.rel='stylesheet';link.href='/policy-lobbying/style.css?v=6';link.dataset.lobbyingCss='';document.head.append(link);
   }
 }
 export function markup(){return '<section class="lobbying" data-lobbying><p role="status">로비·사안 자료를 불러오는 중입니다.</p></section>';}
@@ -38,12 +38,12 @@ export function mount(root,{id,navigate}={}){
         return;
       }
       if(id==='cards' || id?.startsWith('cards:')){
-        const {mountCards}=await import('./cards.mjs?v=3');
+        const {mountCards}=await import('./cards.mjs?v=4');
         if(active)childCleanup=mountCards(root,navigate,new URLSearchParams(id.slice(6)));
         return;
       }
       if(id==='fara-principals'){
-        const {mountFaraPrincipals}=await import('./fara-principals.mjs');
+        const {mountFaraPrincipals}=await import('./fara-principals.mjs?v=2');
         if(active)childCleanup=mountFaraPrincipals(root,navigate);
         return;
       }

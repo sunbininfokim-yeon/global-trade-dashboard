@@ -1,4 +1,5 @@
 import { compareLeaf } from './compare.mjs';
+import { agencyLabel } from './agencies.mjs';
 // 주제 × 국가·기업 × 기관 검색 (LDA+FARA activity cards, /api/us/lobbying/cards).
 // One card = one LDA issue block or one FARA activity: who (country) -> via
 // (registrant) -> where (agencies) -> what -> when, with the official filing.
@@ -17,7 +18,7 @@ function cardMarkup(c) {
   const parent = (c.foreign_entities || []).find(e => e.via === 'parent');
   const others = (c.foreign_entities || []).filter(e => e.via !== 'parent' && e.name);
   const link = safeUrl(c.source_url);
-  const policies = (c.policy_links || []).map(l => l.type === 'bill'
+  const policies = [...new Map((c.policy_links || []).map(l => [l.type + ':' + l.id, l])).values()].map(l => l.type === 'bill'
     ? `<button type="button" data-policy="${esc(l.id)}">${esc(l.reference || l.id)}</button>`
     : `<span>${esc(l.reference || l.id)}</span>`).join(' ');
   return `<article class="lobby-card">
@@ -25,7 +26,7 @@ function cardMarkup(c) {
       ${c.actor_country ? `<span class="lobby-chip">${esc(countryLabel(c.actor_country))}</span>` : ''}
       ${parent ? `<small>모회사 ${esc(parent.name)} 기준 국가 (LDA 신고상 국가: ${esc((c.countries || []).filter(x => x !== parent.country).join(', ') || '미기재')})</small>` : ''}
       ${others.length ? `<small>신고된 해외 이해관계자: ${others.map(e => esc(e.name) + (e.country ? ` (${esc(e.country)})` : '')).join(' · ')}</small>` : ''}</p>
-    <p class="lobby-card-route">${c.intermediary && c.intermediary !== c.actor_name ? `대리 ${esc(c.intermediary)} → ` : ''}${(c.targets || []).length ? (c.targets || []).map(t => `<button type="button" class="lobby-chip" data-target="${esc(t)}">${esc(t)}</button>`).join(' ') : '<span class="lobby-note">접촉 기관 미기재</span>'}</p>
+    <p class="lobby-card-route">${c.intermediary && c.intermediary !== c.actor_name ? `대리 ${esc(c.intermediary)} → ` : ''}${(c.targets || []).length ? (c.targets || []).map(t => `<button type="button" class="lobby-chip" data-target="${esc(t)}" title="${esc(t)}">${esc(agencyLabel(t))}</button>`).join(' ') : '<span class="lobby-note">접촉 기관 미기재</span>'}</p>
     <p class="lobby-text">${esc(c.abstract)}</p>
     <p class="lobby-card-meta">${esc(c.source.toUpperCase())} · ${esc(c.occurred_on || '날짜 미확인')}${c.issue_code ? ' · ' + esc(c.issue_code) : ''}
       ${(c.themes || []).map(t => ` · ${esc(THEMES[t] || t)}`).join('')}${c.similarity != null ? ` · 유사도 ${Number(c.similarity).toFixed(2)}` : ''}
@@ -55,10 +56,11 @@ export function mountCards(root, navigate, initialFilters = new URLSearchParams(
       <select name="year_from" aria-label="시작 연도"><option value="">전체 연도</option>${[2026, 2025, 2024, 2023, 2022, 2021].map(y => `<option value="${y}">${y}년부터</option>`).join('')}</select>
       <input type="hidden" name="target"><button>조회</button>
     </form>
-    <div data-cards-active></div><div data-compare-options></div><div data-cards-facets class="lobby-facets"></div>
+    <div data-cards-active></div><div data-compare-options></div><details class="lobby-facets-box" data-facets-box><summary>결과 나눠 보기 · 국가 · 접촉 기관 · 기업 · 주제</summary><div data-cards-facets class="lobby-facets"></div></details>
     <div data-cards-results role="status"></div>
     <div class="lobby-pages"><button type="button" data-cards-page="prev" disabled>이전</button><span data-cards-page-label></span><button type="button" data-cards-page="next" disabled>다음</button></div>`;
   const form = root.querySelector('[data-cards-form]');
+  root.querySelector('[data-facets-box]').open = !matchMedia('(max-width: 600px)').matches;
   const country = initialFilters.get('country');
   const theme = initialFilters.get('theme');
   const term = (initialFilters.get('q') || '').slice(0, 300);
@@ -79,7 +81,7 @@ export function mountCards(root, navigate, initialFilters = new URLSearchParams(
     root.querySelector('[data-cards-title]').textContent = scope.length ? scope.join(' · ') + ' 로비 활동' : '로비 활동';
     const target = form.elements.target.value;
     root.querySelector('[data-cards-active]').innerHTML = target
-      ? `<p>접촉 기관: <button type="button" class="lobby-chip" data-clear-target>${esc(target)} ✕</button></p>` : '';
+      ? `<p>접촉 기관: <button type="button" class="lobby-chip" data-clear-target title="${esc(target)}">${esc(agencyLabel(target))} ✕</button></p>` : '';
     const results = root.querySelector('[data-cards-results]');
     const compareOptions = root.querySelector('[data-compare-options]');
     compareOptions.innerHTML = '';
@@ -92,7 +94,7 @@ export function mountCards(root, navigate, initialFilters = new URLSearchParams(
       if (!active) return;
       root.querySelector('[data-cards-facets]').innerHTML =
         facetMarkup('국가', data.countries, 'country', countryLabel) +
-        facetMarkup('접촉 기관', data.targets, 'target') +
+        facetMarkup('접촉 기관', data.targets, 'target', agencyLabel) +
         facetMarkup('기업·의뢰인', data.actors, 'actor') +
         facetMarkup('주제', data.themes, 'theme', t => THEMES[t] || t);
       const policies = new Map();
