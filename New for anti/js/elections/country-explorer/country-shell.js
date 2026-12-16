@@ -1,27 +1,30 @@
 import { countryEvents, readableSpectrum, screenStatus } from '../data/selectors.js';
 import { escapeHtml, formatDate, personLinkHtml, stateLabel } from '../ui.js';
-import { usaSections } from './special/usa.js?v=3';
-import { mountUsaElectionResults, usaElectionResults } from './special/usa-election-results.js?v=5';
-import { usaLegislature } from './special/usa-legislature.js?v=22';
+import { usaSections } from './special/usa.js?v=4';
+import { mountUsaElectionResults, usaElectionResults } from './special/usa-election-results.js?v=6';
+import { usaLegislature } from './special/usa-legislature.js?v=24';
 import {
     mountUsaPoliticsNews, mountUsaPoliticsRelated, relatedUsaPoliticsHtml, politicsInstitution, hasPoliticsFeed, franceOfficeCards,
-    usaPoliticsNewsPlaceholder, usaPoliticsPersonSlot, usaPoliticsInstitutionSlot,
-} from './special/usa-politics-news.js?v=21';
-import { usaExecutive } from './special/usa-executive.js?v=17';
-import { japanOfficeView } from './special/jpn-politics-view.js?v=1';
+    usaPoliticsNewsPlaceholder, usaPoliticsPersonSlot, usaPoliticsInstitutionSlot, mountUsaPoliticsFocus,
+} from './special/usa-politics-news.js?v=usgeo9';
+import { UK_DEVOLVED_CHAMBERS, ukDevolvedButton, ukDevolvedChamber, ukWestminsterChamber } from './special/uk-parliament.js?v=1';
+import { usaExecutive } from './special/usa-executive.js?v=usgeo9';
+import { japanOfficeView } from './special/jpn-politics-view.js?v=3';
 import { chinaOfficeView } from './special/chn-office-view.js?v=2';
-import { politicsOfficeView } from './special/politics-office-view.js?v=3';
-import { usaExecutivePanels } from './special/usa-governors.js';
+import { russianOfficeCards } from './special/rus-politics-view.js';
+import { politicsOfficeView } from './special/politics-office-view.js?v=5';
+import { usaExecutivePanels } from './special/usa-governors.js?v=2';
 import { chinaSections } from './special/china.js';
 import { cnMapLegendHtml } from './special/chn-leaders.js';
 import { personnelCategories, personnelPartHtml, OFFICE_LABELS } from './special/personnel-roster.js?v=2';
 import { regionCardHtml } from './special/region-leaders.js?v=2';
+import { regionalExecutivesHtml, regionalExecutiveLegend, regionalExecutiveAreaHtml } from './special/regional-executives.js';
 import { isDivided, dividedAuthorityHtml, dividedAuthorityKeys, dividedOverviewCards, campTabs, campHtml, controlMapSummaryHtml } from './special/divided-authority.js?v=2';
-import { chnParty, chnMilitary, chnStateCouncil } from './special/chn-org.js?v=3';
+import { chnParty, chnMilitary, chnStateCouncil } from './special/chn-org.js?v=4';
 import { jpnSections } from './special/jpn.js';
-import { jpnExecutive } from './special/jpn-executive.js?v=2';
-import { jpnLegislature } from './special/jpn-legislature.js?v=2';
-import { jpnFactions } from './special/jpn-factions.js?v=1';
+import { jpnExecutive } from './special/jpn-executive.js?v=3';
+import { jpnLegislature } from './special/jpn-legislature.js?v=3';
+import { jpnFactions } from './special/jpn-factions.js?v=2';
 import { jpnSubnational } from './special/jpn-subnational.js';
 import { iranSections } from './special/iran.js';
 import { raceProgressContent } from './special/race-progress.js?v=2';
@@ -30,21 +33,36 @@ import { israelAnalysisPlaceholder, mountIsraelAnalysis } from './special/israel
 import { mountTaiwanPolitics, taiwanPoliticsHtml, taiwanPoliticsOverview } from './special/taiwan-politics.js';
 
 const isUsaChamber = (country, section) => country.iso3 === 'USA' && ['house', 'senate'].includes(section);
+const CHAMBER_ROSTERS = {
+    GBR: { house: 'house_of_commons', senate: 'house_of_lords' },
+    FRA: { house: 'national_assembly', senate: 'senate' },
+};
+const chamberRosterKey = (country, section) => CHAMBER_ROSTERS[country.iso3]?.[section];
+const SYSTEM_LABEL = { GBR: '입헌군주제·의원내각제', FRA: '이원집정부제' };
 
 const RACE_PROGRESS_TAB = ['선거 진행 상황', 'race_progress'];
 const genericSections = [['지도', 'subnational_map'], ['행정부·정부', 'executive'], ['의회', 'legislature'], ['정당', 'factions'], ['일정', 'calendar'], RACE_PROGRESS_TAB];
 const POLITICS_NEWS_SECTION = ['뉴스·정책 브리핑', 'politics_news'];
+const EUROPE_SECTIONS = [
+    ['지도', 'subnational_map'], ['행정부', 'executive'], ['상원', 'senate'], ['하원', 'house'],
+    ['지방정부', 'local_gov'], ['정당', 'factions'], RACE_PROGRESS_TAB,
+];
+const DEVOLVED_TAB = ['자치의회', 'devolved_legislatures'];
+const UK_SECTIONS = EUROPE_SECTIONS.flatMap((tab) => tab[1] === 'local_gov' ? [DEVOLVED_TAB, tab] : [tab]);
 const hasPoliticsNews = (country) => hasPoliticsFeed(country.iso3);
 // USA already declares its own race_progress tab (선거 결과); China/Iran's
 // custom tab sets predate this screen, so it's appended here rather than
 // duplicated into their own files.
 const baseSectionsFor = (iso3) => iso3 === 'USA' ? usaSections
+    : iso3 === 'GBR' ? UK_SECTIONS
+    : iso3 === 'FRA' ? EUROPE_SECTIONS
     : iso3 === 'ISR' ? [['선거 분석', 'election_analysis'], ...genericSections]
     : iso3 === 'TWN' ? [['정치 분석', 'political_analysis'], ...genericSections]
     : iso3 === 'JPN' ? jpnSections
     // 중국은 경쟁 선거가 없어 같은 race_progress 자리에 당 전체회의 일정을 싣는다
     // -- 탭 이름부터 '선거'가 아니다 (사용자 지시 2026-10-22).
     : iso3 === 'CHN' ? [...chinaSections, ['공산당 회의', 'race_progress']]
+    : iso3 === 'RUS' ? [...genericSections, ['군부·안보', 'military']]
     : iso3 === 'IRN' ? [...iranSections, RACE_PROGRESS_TAB]
     : genericSections;
 
@@ -100,11 +118,12 @@ const baseTabsFor = (country) => {
         return [['지도', 'subnational_map'], ['권력 구조', 'power_structure'], ...campTabs(country), ['의회', 'legislature'], ['일정', 'calendar']];
     }
     const base = baseSectionsFor(country.iso3);
-    if (!country.personnel) return base;
+    if (!country.personnel && !CHAMBER_ROSTERS[country.iso3]) return base;
     const keys = new Set(base.map(([, key]) => key));
     const cats = new Set(personnelCategories(country.personnel).keys());
     const offices = OFFICE_ORDER
-        .filter((cat) => cats.has(cat) && personnelSectionOf(cat, keys) === officeKey(cat))
+        .filter((cat) => (cats.has(cat) || Boolean(politicsInstitution(country.iso3, officeKey(cat))))
+            && personnelSectionOf(cat, keys) === officeKey(cat))
         .map((cat) => [OFFICE_LABELS[cat], officeKey(cat)]);
     const tabs = [...base];
     const execAt = tabs.findIndex(([, key]) => key === 'executive');
@@ -188,6 +207,24 @@ const legislatureContent = (country) => {
     `;
 };
 
+const europeanChamber = (country, section) => {
+    const key = chamberRosterKey(country, section);
+    const roster = country.personnel?.[key];
+    const liveLeaders = country.politics_chamber_leaders?.[section];
+    const live = liveLeaders?.length ? legislatureContent({ ...country, legislature_live: {
+        chamber_leadership: liveLeaders,
+    } }) : '';
+    const westminster = country.iso3 === 'GBR' && ukWestminsterChamber(country.personnel, section);
+    if (westminster) {
+        return westminster + (roster.opposition_frontbench?.length ? personnelPartHtml({
+            as_of: country.personnel.as_of,
+            [key]: { opposition_frontbench: roster.opposition_frontbench, opposition_source_url: roster.opposition_source_url },
+        }, ['legislature']) : '');
+    }
+    if (!roster) return live || null;
+    return live + personnelPartHtml({ as_of: country.personnel.as_of, [key]: roster }, ['legislature']);
+};
+
 const overview = (country) => (isDivided(country) ? `
     <div class="elections-card-grid">
         ${dividedOverviewCards(country).map(([label, value]) => `<article class="elections-card"><div class="elections-card-label">${escapeHtml(label)}</div><div class="elections-card-value">${escapeHtml(value)}</div></article>`).join('')}
@@ -199,7 +236,7 @@ const baseOverview = (country) => `
         <article class="elections-card"><div class="elections-card-label">국가 수반</div><div class="elections-card-value">${escapeHtml(country.head?.name_ko || country.head?.name_en || '불명')}</div></article>
         <article class="elections-card"><div class="elections-card-label">집권 축</div><div class="elections-card-value">${escapeHtml(partyName(country.ruling_party))}</div></article>
         <article class="elections-card"><div class="elections-card-label">정치 지형</div><div class="elections-card-value">${escapeHtml(readableSpectrum(country.map_spectrum))}</div></article>
-        <article class="elections-card"><div class="elections-card-label">정치 제도</div><div class="elections-card-value">${escapeHtml(country.system || '불명')}</div></article>
+        <article class="elections-card"><div class="elections-card-label">정치 제도</div><div class="elections-card-value">${escapeHtml(SYSTEM_LABEL[country.iso3] || country.system || '불명')}</div></article>
     </div>`;
 
 const calendar = (country) => {
@@ -230,7 +267,7 @@ const sourceObject = (country, section) => {
 // military, USA's congress) have no generic equivalent, so they render from the
 // country's own module rather than through the shared flattener.
 const specialContent = (country, section) => {
-    if (hasPoliticsNews(country) && section === 'politics_news') return usaPoliticsNewsPlaceholder();
+    if ((section === 'politics_news' && hasPoliticsNews(country)) || (section === 'foreign_policy' && country.iso3 === 'USA')) return usaPoliticsNewsPlaceholder();
     if (country.iso3 === 'ISR' && section === 'election_analysis') return israelAnalysisPlaceholder();
     if (country.iso3 === 'TWN' && section === 'political_analysis') return taiwanPoliticsHtml(country.taiwan_politics);
     if (section === 'power_structure' && isDivided(country)) return dividedAuthorityHtml(country);
@@ -242,8 +279,18 @@ const specialContent = (country, section) => {
             : raceProgressContent(country);
     }
     if (section === 'elections') return electionsContent(country);
-    if (section.startsWith('office_') || section === 'local_gov') return personnelPart(country, section) || null;
+    if (section === DEVOLVED_TAB[1] && country.iso3 === 'GBR') return ukDevolvedChamber(country.personnel);
+    if (section === 'local_gov' && country.regional_executives) {
+        const devolvedLink = country.iso3 === 'GBR' && country.personnel?.devolved_legislatures
+            ? ukDevolvedButton(null, '자치의회 열기') : '';
+        return devolvedLink + regionalExecutivesHtml(country.regional_executives)
+            + personnelPartHtml(country.personnel, ['local'], new Set(['devolved', 'england_mayor']));
+    }
+    if (section === 'local_gov') return personnelPart(country, section) || null;
+    if (section.startsWith('office_')) return personnelPart(country, section) || null;
+    if (chamberRosterKey(country, section)) return europeanChamber(country, section);
     if (country.iso3 === 'CHN' && section === 'party') return chnParty(country);
+    if (country.iso3 === 'RUS' && section === 'military') return '<div data-rus-military></div>';
     if (country.iso3 === 'CHN' && section === 'military') return chnMilitary(country);
     if (country.iso3 === 'CHN' && section === 'state_council') return chnStateCouncil(country);
     if (isUsaChamber(country, section)) return usaLegislature(country, section);
@@ -265,6 +312,10 @@ const specialContent = (country, section) => {
 // screen the manifest already rates, and never invents content: it only
 // believes the renderer that just produced some.
 const effectiveStatus = (manifest, country, section) => {
+    if (section === 'local_gov' && country.regional_executives) return 'ready';
+    if (country.iso3 === 'GBR' && section === DEVOLVED_TAB[1]) {
+        return country.personnel?.devolved_legislatures ? 'ready' : 'disabled';
+    }
     if (isUsaChamber(country, section)) {
         return country.ui_ready?.congress?.summary ? 'ready' : 'disabled';
     }
@@ -275,7 +326,7 @@ const effectiveStatus = (manifest, country, section) => {
         if (!country.taiwan_politics) return 'disabled';
         return country.taiwan_politics.contest ? 'ready' : 'partial';
     }
-    const status = screenStatus(manifest, country.iso3, section);
+    const status = screenStatus(manifest, country.iso3, chamberRosterKey(country, section) ? 'legislature' : section);
     if (status !== 'disabled' || section === 'calendar') return status;
     return specialContent(country, section) || personnelPart(country, section) || politicsInstitution(country.iso3, section)
         ? 'partial' : status;
@@ -321,6 +372,7 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
     const tabs = sectionsFor(country);
     const hasMapBlock = tabs.some(([, key]) => key === MAP_SECTION);
     let active = null;
+    let activeDevolved;
 
     const screenFor = (key) => manifest?.countries?.[country.iso3]?.screens?.[key];
 
@@ -330,57 +382,79 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
         const status = effectiveStatus(manifest, country, key);
         const relatedInstitution = politicsInstitution(country.iso3, key);
         const usaResults = country.iso3 === 'USA' && key === 'race_progress';
-        const missing = usaResults ? [] : screenFor(key)?.missing || [];
+        const usaForeign = country.iso3 === 'USA' && key === 'foreign_policy';
+        const ukWestminster = country.iso3 === 'GBR' && Boolean(chamberRosterKey(country, key));
+        const missing = usaResults || ukWestminster ? [] : screenFor(chamberRosterKey(country, key) ? 'legislature' : key)?.missing || [];
+        const content = key === DEVOLVED_TAB[1] && activeDevolved
+            ? ukDevolvedChamber(country.personnel, activeDevolved) || sectionContent(country, key, status)
+            : sectionContent(country, key, status);
+        const related = relatedInstitution ? relatedUsaPoliticsHtml(relatedInstitution, country.iso3) : '';
+        const officeViewHtml = relatedInstitution ? `<div data-politics-office-view>${content}</div>` : content;
         active = key;
         markActive();
         onRoute?.({ screen: key });
         modal.open({
             title: label,
             subtitle: country.name_ko || country.iso3,
-            status: key === 'politics_news' ? '' : stateLabel(status),
-            body: relatedInstitution
-                ? relatedUsaPoliticsHtml(relatedInstitution, country.iso3)
-                    + `<div data-politics-office-view>${sectionContent(country, key, status)}</div>`
-                : sectionContent(country, key, status),
+            status: key === 'politics_news' || usaForeign ? '' : stateLabel(status),
+            body: ukWestminster ? officeViewHtml + related : related + officeViewHtml,
             footnote: missing.length ? `미확보: ${missing.join(', ')}` : '',
             onClose: () => { host?.roots?.modal?.classList.remove('israel-analysis-host'); active = null; markActive(); onRoute?.({ screen: null }); },
             // The 상임위 chips leave the election module entirely, so the jump
             // goes back out through the host adapter rather than this module
             // reaching into the legacy router itself.
             onAction: (action, dataset) => {
+                if (action === 'uk-devolved-chamber') openDevolved(dataset.ukChamber);
                 if (action === 'policy-committee') host?.openPolicyCommittee?.(dataset.chamber, dataset.committeeName);
                 if (action === 'policy-committees') host?.openPolicyCommittee?.();
-                if (action === 'usa-politics-news' && relatedInstitution) {
-                    const { newsPerson, newsTopic, newsStream, newsInstitution } = dataset;
+                if (action === 'usa-foreign-policy' && country.iso3 === 'USA') {
+                    openSection('foreign_policy', { kind: dataset.foreignKind, value: dataset.foreignValue });
+                }
+                if (action === 'usa-politics-news' && (relatedInstitution || usaResults)) {
+                    const { newsPerson, newsTopic, newsStream, newsInstitution, newsFocus } = dataset;
                     openSection('politics_news', {
-                        institution: newsInstitution || (newsPerson || newsTopic ? '' : relatedInstitution),
-                        stream: newsStream, person: newsPerson, topic: newsTopic,
+                        institution: newsInstitution || (newsPerson || newsTopic || newsFocus ? '' : relatedInstitution),
+                        stream: newsStream, person: newsPerson, topic: newsTopic, focus: newsFocus,
                     });
                 }
             },
         });
-        if (hasPoliticsNews(country) && key === 'politics_news') {
-            mountUsaPoliticsNews(host?.roots?.modal?.querySelector('[data-usa-politics-news]'), initialNewsFilters, country.iso3);
+        if (usaForeign || (hasPoliticsNews(country) && key === 'politics_news')) {
+            mountUsaPoliticsNews(host?.roots?.modal?.querySelector('[data-usa-politics-news]'), initialNewsFilters, country.iso3, key);
         }
         if (relatedInstitution) {
             const modalRoot = host?.roots?.modal;
             const officeView = modalRoot?.querySelector('[data-politics-office-view]');
+            if (country.iso3 === 'USA') mountUsaPoliticsFocus(officeView);
             mountUsaPoliticsRelated(modalRoot?.querySelector('[data-usa-politics-related]'), relatedInstitution, country.iso3, (data) => {
-                if (officeView?.isConnected && data.office_rosters) {
+                if (!ukWestminster && officeView?.isConnected && data.office_rosters) {
                     if (country.iso3 === 'FRA') {
                         const cards = franceOfficeCards(data, relatedInstitution);
                         if (cards) {
-                            const summary = key === 'legislature' ? legislatureContent({
-                                ...country, legislature_live: { ...country.legislature_live, floor_leadership: [], chamber_leadership: [] },
-                            }) : '';
-                            officeView.innerHTML = (summary || '') + cards;
+                            const rosterKey = chamberRosterKey(country, key);
+                            const roster = country.personnel?.[rosterKey];
+                            const snapshot = roster && {
+                                ...roster,
+                                speaker: undefined,
+                                groups: roster.groups?.map(({ leader, president, ...group }) => group),
+                            };
+                            officeView.innerHTML = cards + (snapshot ? personnelPartHtml({
+                                as_of: country.personnel.as_of, [rosterKey]: snapshot,
+                            }, ['legislature']) : '');
                         }
+                    } else if (country.iso3 === 'RUS') {
+                        const cards = russianOfficeCards(data, relatedInstitution);
+                        const summary = key === 'legislature' ? legislatureContent({
+                            ...country, legislature_live: { ...country.legislature_live, floor_leadership: [], chamber_leadership: [] },
+                        }) : '';
+                        if (cards) officeView.innerHTML = (summary || '') + cards;
                     } else if (country.iso3 === 'JPN') {
                         officeView.innerHTML = sectionContent(japanOfficeView(country, data), key, status);
                     } else if (country.iso3 === 'CHN') {
                         officeView.innerHTML = sectionContent(chinaOfficeView(country, data), key, status);
                     } else {
                         officeView.innerHTML = sectionContent(politicsOfficeView(country, data), key, status);
+                        if (country.iso3 === 'USA') mountUsaPoliticsFocus(officeView);
                     }
                 }
             });
@@ -388,6 +462,7 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
         if (usaResults) {
             mountUsaElectionResults(host?.roots?.modal?.querySelector('[data-usa-election-results]'),
                 country.us_election_results_dashboard, country.us_governor_dashboard, country.us_race_calls);
+            mountUsaPoliticsFocus(host?.roots?.modal?.querySelector('[data-usa-election-results]'));
         }
         if (country.iso3 === 'ISR' && key === 'election_analysis') {
             mountIsraelAnalysis(host?.roots?.modal?.querySelector('[data-israel-analysis]'), country.israel_analysis);
@@ -395,6 +470,12 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
         if (country.iso3 === 'TWN' && key === 'political_analysis') {
             mountTaiwanPolitics(host?.roots?.modal?.querySelector('[data-twn-politics]'), country.taiwan_politics?.legislature);
         }
+    };
+
+    const openDevolved = (region) => {
+        if (Object.hasOwn(UK_DEVOLVED_CHAMBERS, region)) activeDevolved = region;
+        openSection(DEVOLVED_TAB[1]);
+        host?.roots?.modal?.querySelector('[data-uk-chamber][aria-pressed="true"]')?.focus();
     };
 
     const markActive = () => {
@@ -417,13 +498,13 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
                 const status = effectiveStatus(manifest, country, key);
                 return `<button class="elections-block" type="button" data-election-tab="${key}" ${status === 'disabled' ? 'data-election-disabled="1"' : ''}>
                     <span class="elections-block-label">${escapeHtml(label)}</span>
-                    <span class="elections-block-state">${key === 'politics_news' ? '공개 피드' : escapeHtml(stateLabel(status))}</span>
+                    <span class="elections-block-state">${['politics_news', 'foreign_policy'].includes(key) ? '공개 피드' : escapeHtml(stateLabel(status))}</span>
                 </button>`;
             }).join('')}</div>
             ${country.iso3 === 'CHN' ? cnMapLegendHtml(country.cn_leaders) : ''}
             ${hasMapBlock ? `<section class="elections-detail-section">
                 <p class="section-title">지도 요약</p>
-                ${sectionContent(country, MAP_SECTION, mapStatus)}
+                ${regionalExecutiveLegend(country.regional_executives) || sectionContent(country, MAP_SECTION, mapStatus)}
             </section>` : ''}
         `;
         root.querySelector('[data-election-back]')?.addEventListener('click', () => {
@@ -447,20 +528,28 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
     draw();
     // The explorer needs this to reopen a screen named in the URL.
     // 지도에서 지역을 누르면: 그 지역 수장 카드 (인사 명단).
-    const openArea = (feature, leaders) => {
+    const openArea = (feature, leaders, region) => {
         const p = feature?.properties || {};
         active = null;
         markActive();
+        const devolvedLabel = country.iso3 === 'GBR' && country.personnel?.devolved_legislatures?.[region?.id]
+            ? UK_DEVOLVED_CHAMBERS[region.id] : null;
         modal.open({
             title: `${p.name_ko || p.name || p.code || '지역'}`,
             subtitle: [country.name_ko || country.iso3, p.type].filter(Boolean).join(' · '),
-            status: leaders?.length ? '지역 수장' : '명단 수집 전',
-            body: regionCardHtml(country, feature, leaders),
+            status: region || leaders?.length ? '지역 수장' : '지역 수장 자료 없음',
+            body: region ? regionalExecutiveAreaHtml(country.regional_executives, region)
+                + (devolvedLabel ? ukDevolvedButton(region.id, `${devolvedLabel} 자치의회 열기`) : '')
+                : regionCardHtml(country, feature, leaders),
+            onAction: (action, dataset) => {
+                if (action === 'uk-devolved-chamber') openDevolved(dataset.ukChamber);
+            },
         });
     };
     return {
         openSection(key) {
-            const section = country.iso3 === 'USA' && ['legislature', 'factions'].includes(key) ? 'house' : key;
+            const lowerChamber = key === 'legislature' && (CHAMBER_ROSTERS[country.iso3] || country.iso3 === 'USA');
+            const section = lowerChamber || (country.iso3 === 'USA' && key === 'factions') ? 'house' : key;
             if (tabs.some(([, tabKey]) => tabKey === section)) openSection(section);
         },
         openArea,

@@ -1,6 +1,6 @@
 {
   "schema_version": "official-reports-v1",
-  "generated_at": "2026-12-12T01:35:08.459259+00:00",
+  "generated_at": "2026-12-15T19:36:13.169623+00:00",
   "model": {
     "name": "official_reports_learnable_v1",
     "description": "Official sources only (US/JP/CN/EU/UK public RSS·HTML). Domains: economy/finance/diplomacy/security/agriculture. Series catalog + label_history for collaborative learning. No Dropbox.",
@@ -15,19 +15,19 @@
     }
   },
   "stats": {
-    "sources_ok": 9,
-    "sources_failed": 1,
-    "raw_items": 146,
-    "scored": 146,
+    "sources_ok": 10,
+    "sources_failed": 0,
+    "raw_items": 166,
+    "scored": 166,
     "selected": 40,
-    "indicators": 17
+    "indicators": 16
   },
   "feed_status": [
     {
       "source_id": "us_fed_all",
-      "ok": false,
-      "count": 0,
-      "error": "HTTPError: HTTP Error 404: Not Found",
+      "ok": true,
+      "count": 20,
+      "error": null,
       "mode": "live"
     },
     {
@@ -101,26 +101,28 @@
       "label_ko": "FOMC 성명·의사록",
       "country": "USA",
       "domains": [
-        "finance"
+        "finance",
+        "economy"
       ],
       "title": "Federal Reserve issues FOMC statement",
       "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
       "published_at": "2026-12-09T19:00:00+00:00",
       "site_slot": "finance.policy",
-      "significance": 2.842
+      "significance": 3.445
     },
     {
       "series_id": "US_FED_FOMC",
       "label_ko": "FOMC 성명·의사록",
       "country": "USA",
       "domains": [
-        "finance"
+        "finance",
+        "economy"
       ],
       "title": "Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting",
       "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209b.htm",
       "published_at": "2026-12-09T19:00:00+00:00",
       "site_slot": "finance.policy",
-      "significance": 2.842
+      "significance": 3.445
     },
     {
       "series_id": "US_FED_FOMC",
@@ -188,6 +190,34 @@
       "published_at": "2026-11-30T14:00:00+00:00",
       "site_slot": "ticker",
       "significance": 2.449
+    },
+    {
+      "series_id": "JP_BOJ_POLICY",
+      "label_ko": "일본은행 정책·공표",
+      "country": "JPN",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "title": "Japanese Government Bonds Held by the Bank of Japan",
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261210.xlsx",
+      "published_at": "2026-12-14T08:00:00+00:00",
+      "site_slot": "finance.policy",
+      "significance": 2.306
+    },
+    {
+      "series_id": "JP_BOJ_POLICY",
+      "label_ko": "일본은행 정책·공표",
+      "country": "JPN",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "title": "Bank of Japan Accounts (December 10)",
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261210.htm",
+      "published_at": "2026-12-14T01:00:00+00:00",
+      "site_slot": "finance.policy",
+      "significance": 2.306
     },
     {
       "series_id": "JP_BOJ_POLICY",
@@ -286,84 +316,113 @@
       "published_at": "2026-12-02T08:00:00+00:00",
       "site_slot": "finance.policy",
       "significance": 2.306
-    },
-    {
-      "series_id": "JP_BOJ_POLICY",
-      "label_ko": "일본은행 정책·공표",
-      "country": "JPN",
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "title": "Bank of Japan Accounts (November 30)",
-      "url": "http://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261130.htm",
-      "published_at": "2026-12-02T01:00:00+00:00",
-      "site_slot": "finance.policy",
-      "significance": 2.306
-    },
-    {
-      "series_id": "JP_BOJ_POLICY",
-      "label_ko": "일본은행 정책·공표",
-      "country": "JPN",
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "title": "Japanese Government Bonds Held by the Bank of Japan",
-      "url": "http://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261120.xlsx",
-      "published_at": "2026-11-25T08:00:00+00:00",
-      "site_slot": "finance.policy",
-      "significance": 2.306
-    },
-    {
-      "series_id": "JP_BOJ_POLICY",
-      "label_ko": "일본은행 정책·공표",
-      "country": "JPN",
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "title": "Bank of Japan Accounts (November 20)",
-      "url": "http://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261120.htm",
-      "published_at": "2026-11-25T01:00:00+00:00",
-      "site_slot": "finance.policy",
-      "significance": 2.306
     }
   ],
   "ticker_items": [
     {
-      "id": "e26f4bb4c3f411e3",
-      "published_at": "2026-11-25T05:00:00+00:00",
+      "id": "d544806c3fffda59",
+      "published_at": "2026-12-10T20:41:17+00:00",
       "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
         "slant": null
       },
-      "url": "http://www.boj.or.jp/en/research/research_data/cpi/index.htm",
+      "url": "https://www.whitehouse.gov/releases/2026/12/gas-prices-plunge-as-president-trumps-energy-dominance-agenda-delivers-relief/",
       "category": "official_report",
       "commodities": [],
       "domains": [
         "economy",
-        "finance"
+        "diplomacy",
+        "security"
       ],
       "series_id": null,
       "title": {
-        "original": "Indicators for Core CPI",
+        "original": "Gas Prices Plunge as President Trump’s Energy Dominance Agenda Delivers Real Relief",
         "original_lang": "en",
-        "ko": "[JPN·경제] Indicators for Core CPI"
+        "ko": "[USA·경제] Gas Prices Plunge as President Trump’s Energy Dominance Agenda Delivers Real Relief"
       },
-      "summary": "",
+      "summary": "nov-cpi",
       "scores": {
-        "significance": 3.591,
-        "final": 3.591
+        "significance": 3.473,
+        "final": 3.473
       },
       "rank_reasons": [
-        "domains:economy,finance"
+        "domains:economy,diplomacy,security"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": null
+    },
+    {
+      "id": "0306111af7c2ef3c",
+      "published_at": "2026-12-09T19:00:00+00:00",
+      "source": {
+        "id": "us_fed_all",
+        "name": "Federal Reserve",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "series_id": "US_FED_FOMC",
+      "title": {
+        "original": "Federal Reserve issues FOMC statement",
+        "original_lang": "en",
+        "ko": "[USA·금융] Federal Reserve issues FOMC statement"
+      },
+      "summary": "Federal Reserve issues FOMC statement",
+      "scores": {
+        "significance": 3.445,
+        "final": 3.445
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:US_FED_FOMC"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
+    {
+      "id": "fc9a848b4e24c554",
+      "published_at": "2026-12-09T19:00:00+00:00",
+      "source": {
+        "id": "us_fed_all",
+        "name": "Federal Reserve",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209b.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "series_id": "US_FED_FOMC",
+      "title": {
+        "original": "Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting",
+        "original_lang": "en",
+        "ko": "[USA·금융] Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting"
+      },
+      "summary": "Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting",
+      "scores": {
+        "significance": 3.445,
+        "final": 3.445
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:US_FED_FOMC"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
     },
     {
       "id": "45e683981d7c402d",
@@ -435,74 +494,6 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": null
-    },
-    {
-      "id": "ee576191a5d107e5",
-      "published_at": "2026-12-09T19:00:00+00:00",
-      "source": {
-        "id": "us_fed_monetary",
-        "name": "Federal Reserve",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance"
-      ],
-      "series_id": "US_FED_FOMC",
-      "title": {
-        "original": "Federal Reserve issues FOMC statement",
-        "original_lang": "en",
-        "ko": "[USA·금융] Federal Reserve issues FOMC statement"
-      },
-      "summary": "Federal Reserve issues FOMC statement",
-      "scores": {
-        "significance": 2.842,
-        "final": 2.842
-      },
-      "rank_reasons": [
-        "domains:finance",
-        "series:US_FED_FOMC"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
-      "id": "a8732ae0846c982a",
-      "published_at": "2026-12-09T19:00:00+00:00",
-      "source": {
-        "id": "us_fed_monetary",
-        "name": "Federal Reserve",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209b.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance"
-      ],
-      "series_id": "US_FED_FOMC",
-      "title": {
-        "original": "Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting",
-        "original_lang": "en",
-        "ko": "[USA·금융] Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting"
-      },
-      "summary": "Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting",
-      "scores": {
-        "significance": 2.842,
-        "final": 2.842
-      },
-      "rank_reasons": [
-        "domains:finance",
-        "series:US_FED_FOMC"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
     },
     {
       "id": "5dd5395e9531571d",
@@ -781,6 +772,146 @@
       "site_slot": "ticker"
     },
     {
+      "id": "0a0c51830316c1c4",
+      "published_at": "2026-12-14T20:57:45+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/releases/2026/12/memorandum-of-understanding-between-the-government-of-the-united-states-of-america-and-the-government-of-the-argentine-republic-regarding-the-technology-prosperity-deal/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "diplomacy",
+        "economy",
+        "security"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Memorandum of Understanding Between The Government of the United States of America and the Government of the Argentine Republic Regarding the Technology Prosperity Deal",
+        "original_lang": "en",
+        "ko": "[USA·외교] Memorandum of Understanding Between The Government of the United States of America and the Government of the Argentine Republic Regarding the Technology Prosperity Deal"
+      },
+      "summary": "The Government of the United States of America and the Government of the Argentine Republic (hereinafter referred to as the “Participants”), Expressing mutual interest in science and technology capabilities and standards to usher in the next Golden Age of Innovation to fortify fr",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "4cf47508ed30d7e9",
+      "published_at": "2026-12-14T18:57:13+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/releases/2026/12/president-trumps-strong-leadership-delivers-historic-red-tape-cuts-and-extraordinary-growth/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "diplomacy",
+        "security"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "President Trump’s Strong Leadership Delivers Historic Red Tape Cuts and Extraordinary Growth",
+        "original_lang": "en",
+        "ko": "[USA·경제] President Trump’s Strong Leadership Delivers Historic Red Tape Cuts and Extraordinary Growth"
+      },
+      "summary": "President Donald J. Trump’s strong leadership has slashed burdensome red tape, unleashing record-setting American growth. As a result, America’s strong economy is growing faster than any other nation, American businesses have a level playing field to compete, and the ingenuity an",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "16c95c866d035c82",
+      "published_at": "2026-12-13T21:43:23+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/briefings-statements/2026/12/presidential-message-on-the-390th-birthday-of-the-national-guard/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Presidential Message on the 390th Birthday of the National Guard",
+        "original_lang": "en",
+        "ko": "[USA·안보] Presidential Message on the 390th Birthday of the National Guard"
+      },
+      "summary": "For nearly four centuries, the men and women of the National Guard have embodied the courage, devotion, and unshakeable sense of duty that represent the very best of America’s Armed Forces. Today, as we celebrate the Guard’s 390th anniversary, we honor its proud legacy as America",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "61151174cb41d825",
+      "published_at": "2026-12-12T17:51:38+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-1520-signed-into-law/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Congressional Bill H.R. 1520 Signed into Law",
+        "original_lang": "en",
+        "ko": "[USA·안보] Congressional Bill H.R. 1520 Signed into Law"
+      },
+      "summary": "On Saturday, December 12, 2026, the President signed into law: H.R. 1520, the “Further Continuing Appropriations, Legislative Branch, Military Construction and Veterans Affairs, and Extensions Act, 2027,” which provides full-year Fiscal Year 2027 appropriations for the legislativ",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
       "id": "5e9b67026b985ba6",
       "published_at": "2026-12-11T21:36:10+00:00",
       "source": {
@@ -839,41 +970,6 @@
         "ko": "[USA·안보] President Trump Scores Major Wins for the American People in a Week of Bold Action"
       },
       "summary": "President Donald J. Trump has once again delivered for the American people, securing a series of major victories this week that put American citizens first, restore fairness, protect national security, and reverse years of failed policies. From ending discriminatory contracting s",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "d544806c3fffda59",
-      "published_at": "2026-12-10T20:41:17+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/12/gas-prices-plunge-as-president-trumps-energy-dominance-agenda-delivers-relief/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "diplomacy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Gas Prices Plunge as President Trump’s Energy Dominance Agenda Delivers Real Relief",
-        "original_lang": "en",
-        "ko": "[USA·경제] Gas Prices Plunge as President Trump’s Energy Dominance Agenda Delivers Real Relief"
-      },
-      "summary": "President Donald J. Trump’s America First economic agenda is delivering: lower prices, stronger growth, and real wage gains for Americans. New data shows consumer prices fell in November as energy costs tumbled — just as President Trump promised. Here’s what you need to know: The",
       "scores": {
         "significance": 2.438,
         "final": 2.438
@@ -988,6 +1084,391 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": null
+    },
+    {
+      "id": "68e31aa1ad8fb8fa",
+      "published_at": "2026-12-04T21:30:00+00:00",
+      "source": {
+        "id": "us_fed_all",
+        "name": "Federal Reserve",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/orders20261204a.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Federal Reserve Board announces approval of application by First Bancorp",
+        "original_lang": "en",
+        "ko": "[USA·경제] Federal Reserve Board announces approval of application by First Bancorp"
+      },
+      "summary": "Federal Reserve Board announces approval of application by First Bancorp",
+      "scores": {
+        "significance": 2.322,
+        "final": 2.322
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "4736ab9e086b1f45",
+      "published_at": "2026-11-24T19:00:00+00:00",
+      "source": {
+        "id": "us_fed_all",
+        "name": "Federal Reserve",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261124a.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Minutes of the Board's discount rate meetings on October 19 and October 28, 2026",
+        "original_lang": "en",
+        "ko": "[USA·경제] Minutes of the Board's discount rate meetings on October 19 and October 28, 2026"
+      },
+      "summary": "Minutes of the Board's discount rate meetings on October 19 and October 28, 2026",
+      "scores": {
+        "significance": 2.322,
+        "final": 2.322
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "1661c375a20558ab",
+      "published_at": "2026-11-20T21:15:00+00:00",
+      "source": {
+        "id": "us_fed_all",
+        "name": "Federal Reserve",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/other20261120b.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Federal Reserve announces College Fed Challenge winners",
+        "original_lang": "en",
+        "ko": "[USA·경제] Federal Reserve announces College Fed Challenge winners"
+      },
+      "summary": "Federal Reserve announces College Fed Challenge winners",
+      "scores": {
+        "significance": 2.322,
+        "final": 2.322
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "44f1394a78bd6e69",
+      "published_at": "2026-11-18T19:00:00+00:00",
+      "source": {
+        "id": "us_fed_all",
+        "name": "Federal Reserve",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261118a.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Minutes of the Federal Open Market Committee, October 27-28, 2026",
+        "original_lang": "en",
+        "ko": "[USA·경제] Minutes of the Federal Open Market Committee, October 27-28, 2026"
+      },
+      "summary": "Minutes of the Federal Open Market Committee, October 27-28, 2026",
+      "scores": {
+        "significance": 2.322,
+        "final": 2.322
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "fa08ebc4700e917c",
+      "published_at": "2026-11-12T18:30:00+00:00",
+      "source": {
+        "id": "us_fed_all",
+        "name": "Federal Reserve",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/other20261112a.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Federal Reserve Board announces pricing, effective January 1, 2027, for payment services the Federal Reserve Banks provide to banks and credit unions, and changes to streamline and adjust their check services",
+        "original_lang": "en",
+        "ko": "[USA·경제] Federal Reserve Board announces pricing, effective January 1, 2027, for payment services the Federal Reserve Banks provide to banks and credit unions, and changes to streamline and adjust their check services"
+      },
+      "summary": "Federal Reserve Board announces pricing, effective January 1, 2027, for payment services the Federal Reserve Banks provide to banks and credit unions, and changes to streamline and adjust their check services",
+      "scores": {
+        "significance": 2.322,
+        "final": 2.322
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "13c1c7e9c3bc418f",
+      "published_at": "2026-11-12T17:45:00+00:00",
+      "source": {
+        "id": "us_fed_all",
+        "name": "Federal Reserve",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
+        "original_lang": "en",
+        "ko": "[USA·경제] Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027"
+      },
+      "summary": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
+      "scores": {
+        "significance": 2.322,
+        "final": 2.322
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "55be9e531967800d",
+      "published_at": "2026-11-09T21:00:00+00:00",
+      "source": {
+        "id": "us_fed_all",
+        "name": "Federal Reserve",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/orders20261109a.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Federal Reserve Board announces approval of two applications by Mutual Federal Bancorp, MHC, and MFB Bancorp, Inc.",
+        "original_lang": "en",
+        "ko": "[USA·경제] Federal Reserve Board announces approval of two applications by Mutual Federal Bancorp, MHC, and MFB Bancorp, Inc."
+      },
+      "summary": "Federal Reserve Board announces approval of two applications by Mutual Federal Bancorp, MHC, and MFB Bancorp, Inc.",
+      "scores": {
+        "significance": 2.322,
+        "final": 2.322
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "478dcf6a142684c2",
+      "published_at": "2026-11-05T16:00:00+00:00",
+      "source": {
+        "id": "us_fed_all",
+        "name": "Federal Reserve",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/enforcement20261105a.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Federal Reserve Board announces termination of enforcement action with Allegiant United Holdings, LLC, Nano Financial Holdings, Inc., and Nano Banc",
+        "original_lang": "en",
+        "ko": "[USA·경제] Federal Reserve Board announces termination of enforcement action with Allegiant United Holdings, LLC, Nano Financial Holdings, Inc., and Nano Banc"
+      },
+      "summary": "Federal Reserve Board announces termination of enforcement action with Allegiant United Holdings, LLC, Nano Financial Holdings, Inc., and Nano Banc",
+      "scores": {
+        "significance": 2.322,
+        "final": 2.322
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "cae3689a5cb38239",
+      "published_at": "2026-10-29T20:30:00+00:00",
+      "source": {
+        "id": "us_fed_all",
+        "name": "Federal Reserve",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/orders20261029a.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Federal Reserve Board announces approval of application by The Bank of Nova Scotia",
+        "original_lang": "en",
+        "ko": "[USA·경제] Federal Reserve Board announces approval of application by The Bank of Nova Scotia"
+      },
+      "summary": "Federal Reserve Board announces approval of application by The Bank of Nova Scotia",
+      "scores": {
+        "significance": 2.322,
+        "final": 2.322
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "186b36de3955d28a",
+      "published_at": "2026-12-14T08:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261210.xlsx",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Japanese Government Bonds Held by the Bank of Japan",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Japanese Government Bonds Held by the Bank of Japan"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.306,
+        "final": 2.306
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
+    {
+      "id": "64e4a38153093e08",
+      "published_at": "2026-12-14T01:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261210.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Bank of Japan Accounts (December 10)",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Bank of Japan Accounts (December 10)"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.306,
+        "final": 2.306
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
     },
     {
       "id": "736005a2eefc03ec",
@@ -1233,522 +1714,128 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": "finance.policy"
-    },
-    {
-      "id": "b025d005a76ed2b4",
-      "published_at": "2026-12-02T01:00:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261130.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": "JP_BOJ_POLICY",
-      "title": {
-        "original": "Bank of Japan Accounts (November 30)",
-        "original_lang": "en",
-        "ko": "[JPN·경제] Bank of Japan Accounts (November 30)"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.306,
-        "final": 2.306
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
-      "id": "cca767699af93aac",
-      "published_at": "2026-11-25T08:00:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261120.xlsx",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": "JP_BOJ_POLICY",
-      "title": {
-        "original": "Japanese Government Bonds Held by the Bank of Japan",
-        "original_lang": "en",
-        "ko": "[JPN·경제] Japanese Government Bonds Held by the Bank of Japan"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.306,
-        "final": 2.306
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
-      "id": "93f3d140dad3d27b",
-      "published_at": "2026-11-25T01:00:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261120.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": "JP_BOJ_POLICY",
-      "title": {
-        "original": "Bank of Japan Accounts (November 20)",
-        "original_lang": "en",
-        "ko": "[JPN·경제] Bank of Japan Accounts (November 20)"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.306,
-        "final": 2.306
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
-      "id": "036226b34e54f159",
-      "published_at": "2026-11-25T10:00:00+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
-      "url": "https://www.bankofengland.co.uk/news/2026/november/regulators-implement-growth-friendly-securitisation-reforms",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Regulators implement growth-friendly securitisation reforms",
-        "original_lang": "en",
-        "ko": "[GBR·경제] Regulators implement growth-friendly securitisation reforms"
-      },
-      "summary": "The Prudential Regulation Authority and Financial Conduct Authority have today published revised rules designed to support securitisation’s contribution to economic growth.",
-      "scores": {
-        "significance": 2.024,
-        "final": 2.024
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "cd5ec716909abc1b",
-      "published_at": "2026-11-03T10:00:00+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
-      "url": "https://www.bankofengland.co.uk/news/2026/november/regulators-explore-credit-union-reforms-to-support-growth-innovation-and-better-outcomes-for-members",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Regulators explore credit union reforms to support growth, innovation and better outcomes for members",
-        "original_lang": "en",
-        "ko": "[GBR·경제] Regulators explore credit union reforms to support growth, innovation and better outcomes for members"
-      },
-      "summary": "Credit unions could benefit from several ideas put forward today by the Prudential Regulation Authority and Financial Conduct Authority aimed at helping the sector grow, innovate and meet the changing needs of their members.",
-      "scores": {
-        "significance": 2.024,
-        "final": 2.024
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "715677b83bfcf820",
-      "published_at": "2026-10-28T14:16:49+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
-      "url": "https://www.bankofengland.co.uk/letter/2026/mpc-remit-2026",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Remit for the Monetary Policy Committee - October 2026",
-        "original_lang": "en",
-        "ko": "[GBR·금융] Remit for the Monetary Policy Committee - October 2026"
-      },
-      "summary": "Letter from the Chancellor to the Governor",
-      "scores": {
-        "significance": 2.024,
-        "final": 2.024
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "10d00ea699f8e321",
-      "published_at": "2026-10-22T20:00:00+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
-      "url": "https://www.bankofengland.co.uk/news/2026/october/regulators-unveil-plans-to-simplify-senior-manager-and-certification-regime",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Regulators unveil plans to simplify Senior Manager and Certification Regime",
-        "original_lang": "en",
-        "ko": "[GBR·경제] Regulators unveil plans to simplify Senior Manager and Certification Regime"
-      },
-      "summary": "The number of financial services roles required to face enhanced checks from regulators will fall significantly under proposals that will support growth.",
-      "scores": {
-        "significance": 2.024,
-        "final": 2.024
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "2db987deca47c697",
-      "published_at": "2026-10-15T09:52:41+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
-      "url": "https://www.bankofengland.co.uk/news/2026/october/david-roberts-tsc-reappointment",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "David Roberts CV and questionnaire for the Treasury Select Committee",
-        "original_lang": "en",
-        "ko": "[GBR·금융] David Roberts CV and questionnaire for the Treasury Select Committee"
-      },
-      "summary": "Published for the Treasury Select Committee",
-      "scores": {
-        "significance": 2.024,
-        "final": 2.024
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "9147be65f8e6a359",
-      "published_at": "2026-10-29T14:00:00+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
-      "url": "https://www.bankofengland.co.uk/minutes/2026/september/court-minutes-17-september-2026",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Minutes of the Meeting of the Court of Directors held on 17 September 2026",
-        "original_lang": "en",
-        "ko": "[GBR·경제] Minutes of the Meeting of the Court of Directors held on 17 September 2026"
-      },
-      "summary": "The Bank's Court of Directors acts as a unitary board, setting the organisation's strategy and budget and taking key decisions on resourcing and appointments. Required to meet a minimum seven times per year, it has five executive members from the Bank and up to nine non-executive",
-      "scores": {
-        "significance": 1.978,
-        "final": 1.978
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "boost:1"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "b0dbe0931d42cf36",
-      "published_at": "2026-10-22T15:35:53+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
-      "url": "https://www.bankofengland.co.uk/minutes/2026/september/securities-lending-committee-meeting-september-2026",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Minutes of the Securities Lending Committee meeting – September 2026",
-        "original_lang": "en",
-        "ko": "[GBR·경제] Minutes of the Securities Lending Committee meeting – September 2026"
-      },
-      "summary": "The Securities Lending Committee is a forum for market participants and authorities to discuss the UK securities lending market.",
-      "scores": {
-        "significance": 1.978,
-        "final": 1.978
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "boost:1"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "7a7a5b531d410bda",
-      "published_at": "2026-10-16T11:00:00+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
-      "url": "https://www.bankofengland.co.uk/minutes/2026/july/banknote-advisory-minutes-15-july",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Banknote imagery advisory group minutes – 15 July 2026",
-        "original_lang": "en",
-        "ko": "[GBR·경제] Banknote imagery advisory group minutes – 15 July 2026"
-      },
-      "summary": "Meeting held 15 July 2026",
-      "scores": {
-        "significance": 1.978,
-        "final": 1.978
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "boost:1"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "118d96c8acbc989d",
-      "published_at": "2026-10-15T08:27:59+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
-      "url": "https://www.bankofengland.co.uk/minutes/2026/september/sonia-stakeholder-advisory-group-25-september-2026",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Minutes of the SONIA Stakeholder Advisory Group - 25 September 2026",
-        "original_lang": "en",
-        "ko": "[GBR·경제] Minutes of the SONIA Stakeholder Advisory Group - 25 September 2026"
-      },
-      "summary": "The SONIA Stakeholder Advisory Group supports the Bank’s administration of SONIA by providing advice and technical input to the Bank and the SONIA Oversight Committee",
-      "scores": {
-        "significance": 1.978,
-        "final": 1.978
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "boost:1"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "3092543a0b5febe0",
-      "published_at": "2026-10-13T15:04:27+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
-      "url": "https://www.bankofengland.co.uk/minutes/2026/september/money-markets-committee-minutes-september-2026",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Minutes of the Money Market Committee meeting – September 2026",
-        "original_lang": "en",
-        "ko": "[GBR·경제] Minutes of the Money Market Committee meeting – September 2026"
-      },
-      "summary": "The Money Markets Committee is a forum for market participants and authorities to discuss the UK unsecured deposits and funding market and securities lending and repo markets.",
-      "scores": {
-        "significance": 1.978,
-        "final": 1.978
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "boost:1"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "9795323d180c6a10",
-      "published_at": "2026-10-07T23:01:00+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
-      "url": "https://www.bankofengland.co.uk/news/2026/october/boe-announces-the-four-animals-that-will-feature-on-next-series-of-banknotes",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Bank of England announces the four animals that will feature on our next series of banknotes",
-        "original_lang": "en",
-        "ko": "[GBR·경제] Bank of England announces the four animals that will feature on our next series of banknotes"
-      },
-      "summary": "The Atlantic puffin, barn owl, buff-tailed bumblebee and European hedgehog will represent UK wildlife and feature as the central images on our next series of banknotes.",
-      "scores": {
-        "significance": 1.978,
-        "final": 1.978
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "boost:1"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
     }
   ],
   "pending_review": [
     {
-      "title": "Minutes of the Board's discount rate meetings on October 19 and October 28, 2026",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261124a.htm",
-      "country": "USA",
+      "title": "Regulators implement growth-friendly securitisation reforms",
+      "url": "https://www.bankofengland.co.uk/news/2026/november/regulators-implement-growth-friendly-securitisation-reforms",
+      "country": "GBR",
       "domains": [
+        "economy",
         "finance"
       ],
-      "significance": 1.904,
+      "significance": 2.024,
       "suggest": "label promote|keep|drop + series_id later"
     },
     {
-      "title": "Minutes of the Federal Open Market Committee, October 27-28, 2026",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261118a.htm",
-      "country": "USA",
+      "title": "Regulators explore credit union reforms to support growth, innovation and better outcomes for members",
+      "url": "https://www.bankofengland.co.uk/news/2026/november/regulators-explore-credit-union-reforms-to-support-growth-innovation-and-better-outcomes-for-members",
+      "country": "GBR",
       "domains": [
+        "economy",
         "finance"
       ],
-      "significance": 1.904,
+      "significance": 2.024,
       "suggest": "label promote|keep|drop + series_id later"
     },
     {
-      "title": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
-      "country": "USA",
+      "title": "Remit for the Monetary Policy Committee - October 2026",
+      "url": "https://www.bankofengland.co.uk/letter/2026/mpc-remit-2026",
+      "country": "GBR",
       "domains": [
+        "finance",
+        "economy"
+      ],
+      "significance": 2.024,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Regulators unveil plans to simplify Senior Manager and Certification Regime",
+      "url": "https://www.bankofengland.co.uk/news/2026/october/regulators-unveil-plans-to-simplify-senior-manager-and-certification-regime",
+      "country": "GBR",
+      "domains": [
+        "economy",
         "finance"
       ],
-      "significance": 1.904,
+      "significance": 2.024,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "David Roberts CV and questionnaire for the Treasury Select Committee",
+      "url": "https://www.bankofengland.co.uk/news/2026/october/david-roberts-tsc-reappointment",
+      "country": "GBR",
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "significance": 2.024,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the Meeting of the Court of Directors held on 17 September 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/september/court-minutes-17-september-2026",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the Securities Lending Committee meeting – September 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/september/securities-lending-committee-meeting-september-2026",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Banknote imagery advisory group minutes – 15 July 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/july/banknote-advisory-minutes-15-july",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the SONIA Stakeholder Advisory Group - 25 September 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/september/sonia-stakeholder-advisory-group-25-september-2026",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the Money Market Committee meeting – September 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/september/money-markets-committee-minutes-september-2026",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Bank of England announces the four animals that will feature on our next series of banknotes",
+      "url": "https://www.bankofengland.co.uk/news/2026/october/boe-announces-the-four-animals-that-will-feature-on-next-series-of-banknotes",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
       "suggest": "label promote|keep|drop + series_id later"
     },
     {
@@ -1780,110 +1867,113 @@
       ],
       "significance": 1.904,
       "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Minutes of the Federal Open Market Committee, July 28–29, 2026",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260819a.htm",
-      "country": "USA",
-      "domains": [
-        "finance"
-      ],
-      "significance": 1.904,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Minutes of the Board's discount rate meetings on June 8 and June 17, 2026",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260714a.htm",
-      "country": "USA",
-      "domains": [
-        "finance"
-      ],
-      "significance": 1.904,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Presidential Permit: Authorizing the General Service Administration to Construct, Maintain, And Operate the Douglas Commercial Land Port of Entry",
-      "url": "https://www.whitehouse.gov/presidential-actions/2026/12/presidential-permit-authorizing-the-general-service-administration-to-construct-maintain-and-operate-the-douglas-commercial-land-port-of-entry/",
-      "country": "USA",
-      "domains": [
-        "economy",
-        "diplomacy",
-        "security"
-      ],
-      "significance": 1.817,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Providing for the Closing of Executive Departments and Agencies of the Federal Government on December 24, 2026",
-      "url": "https://www.whitehouse.gov/presidential-actions/2026/12/providing-for-the-closing-of-executive-departments-and-agencies-of-the-federal-government-on-december-24-2026/",
-      "country": "USA",
-      "domains": [
-        "economy",
-        "diplomacy",
-        "security"
-      ],
-      "significance": 1.817,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "AMERICA’S GAME: President Trump Saved the Date for the Rivalry That Stands Above All Others",
-      "url": "https://www.whitehouse.gov/releases/2026/12/americas-game-president-trump-saved-the-date-for-the-rivalry-that-stands-above-all-others/",
-      "country": "USA",
-      "domains": [
-        "economy",
-        "diplomacy",
-        "security"
-      ],
-      "significance": 1.817,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Fact Sheet: President Donald J. Trump Protects Americans from Foreign Extremism Entering Our Country",
-      "url": "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-protects-americans-from-foreign-extremism-entering-our-country/",
-      "country": "USA",
-      "domains": [
-        "economy",
-        "diplomacy",
-        "security"
-      ],
-      "significance": 1.817,
-      "suggest": "label promote|keep|drop + series_id later"
     }
   ],
   "items": [
     {
-      "id": "e26f4bb4c3f411e3",
-      "published_at": "2026-11-25T05:00:00+00:00",
+      "id": "d544806c3fffda59",
+      "published_at": "2026-12-10T20:41:17+00:00",
       "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
         "slant": null
       },
-      "url": "http://www.boj.or.jp/en/research/research_data/cpi/index.htm",
+      "url": "https://www.whitehouse.gov/releases/2026/12/gas-prices-plunge-as-president-trumps-energy-dominance-agenda-delivers-relief/",
       "category": "official_report",
       "commodities": [],
       "domains": [
         "economy",
-        "finance"
+        "diplomacy",
+        "security"
       ],
       "series_id": null,
       "title": {
-        "original": "Indicators for Core CPI",
+        "original": "Gas Prices Plunge as President Trump’s Energy Dominance Agenda Delivers Real Relief",
         "original_lang": "en",
-        "ko": "[JPN·경제] Indicators for Core CPI"
+        "ko": "[USA·경제] Gas Prices Plunge as President Trump’s Energy Dominance Agenda Delivers Real Relief"
       },
-      "summary": "",
+      "summary": "nov-cpi",
       "scores": {
-        "significance": 3.591,
-        "final": 3.591
+        "significance": 3.473,
+        "final": 3.473
       },
       "rank_reasons": [
-        "domains:economy,finance"
+        "domains:economy,diplomacy,security"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": null
+    },
+    {
+      "id": "0306111af7c2ef3c",
+      "published_at": "2026-12-09T19:00:00+00:00",
+      "source": {
+        "id": "us_fed_all",
+        "name": "Federal Reserve",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "series_id": "US_FED_FOMC",
+      "title": {
+        "original": "Federal Reserve issues FOMC statement",
+        "original_lang": "en",
+        "ko": "[USA·금융] Federal Reserve issues FOMC statement"
+      },
+      "summary": "Federal Reserve issues FOMC statement",
+      "scores": {
+        "significance": 3.445,
+        "final": 3.445
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:US_FED_FOMC"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
+    {
+      "id": "fc9a848b4e24c554",
+      "published_at": "2026-12-09T19:00:00+00:00",
+      "source": {
+        "id": "us_fed_all",
+        "name": "Federal Reserve",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209b.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "series_id": "US_FED_FOMC",
+      "title": {
+        "original": "Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting",
+        "original_lang": "en",
+        "ko": "[USA·금융] Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting"
+      },
+      "summary": "Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting",
+      "scores": {
+        "significance": 3.445,
+        "final": 3.445
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:US_FED_FOMC"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
     },
     {
       "id": "45e683981d7c402d",
@@ -1955,74 +2045,6 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": null
-    },
-    {
-      "id": "ee576191a5d107e5",
-      "published_at": "2026-12-09T19:00:00+00:00",
-      "source": {
-        "id": "us_fed_monetary",
-        "name": "Federal Reserve",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance"
-      ],
-      "series_id": "US_FED_FOMC",
-      "title": {
-        "original": "Federal Reserve issues FOMC statement",
-        "original_lang": "en",
-        "ko": "[USA·금융] Federal Reserve issues FOMC statement"
-      },
-      "summary": "Federal Reserve issues FOMC statement",
-      "scores": {
-        "significance": 2.842,
-        "final": 2.842
-      },
-      "rank_reasons": [
-        "domains:finance",
-        "series:US_FED_FOMC"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
-      "id": "a8732ae0846c982a",
-      "published_at": "2026-12-09T19:00:00+00:00",
-      "source": {
-        "id": "us_fed_monetary",
-        "name": "Federal Reserve",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209b.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance"
-      ],
-      "series_id": "US_FED_FOMC",
-      "title": {
-        "original": "Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting",
-        "original_lang": "en",
-        "ko": "[USA·금융] Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting"
-      },
-      "summary": "Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting",
-      "scores": {
-        "significance": 2.842,
-        "final": 2.842
-      },
-      "rank_reasons": [
-        "domains:finance",
-        "series:US_FED_FOMC"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
     },
     {
       "id": "5dd5395e9531571d",
@@ -2301,6 +2323,146 @@
       "site_slot": "ticker"
     },
     {
+      "id": "0a0c51830316c1c4",
+      "published_at": "2026-12-14T20:57:45+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/releases/2026/12/memorandum-of-understanding-between-the-government-of-the-united-states-of-america-and-the-government-of-the-argentine-republic-regarding-the-technology-prosperity-deal/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "diplomacy",
+        "economy",
+        "security"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Memorandum of Understanding Between The Government of the United States of America and the Government of the Argentine Republic Regarding the Technology Prosperity Deal",
+        "original_lang": "en",
+        "ko": "[USA·외교] Memorandum of Understanding Between The Government of the United States of America and the Government of the Argentine Republic Regarding the Technology Prosperity Deal"
+      },
+      "summary": "The Government of the United States of America and the Government of the Argentine Republic (hereinafter referred to as the “Participants”), Expressing mutual interest in science and technology capabilities and standards to usher in the next Golden Age of Innovation to fortify fr",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "4cf47508ed30d7e9",
+      "published_at": "2026-12-14T18:57:13+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/releases/2026/12/president-trumps-strong-leadership-delivers-historic-red-tape-cuts-and-extraordinary-growth/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "diplomacy",
+        "security"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "President Trump’s Strong Leadership Delivers Historic Red Tape Cuts and Extraordinary Growth",
+        "original_lang": "en",
+        "ko": "[USA·경제] President Trump’s Strong Leadership Delivers Historic Red Tape Cuts and Extraordinary Growth"
+      },
+      "summary": "President Donald J. Trump’s strong leadership has slashed burdensome red tape, unleashing record-setting American growth. As a result, America’s strong economy is growing faster than any other nation, American businesses have a level playing field to compete, and the ingenuity an",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "16c95c866d035c82",
+      "published_at": "2026-12-13T21:43:23+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/briefings-statements/2026/12/presidential-message-on-the-390th-birthday-of-the-national-guard/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Presidential Message on the 390th Birthday of the National Guard",
+        "original_lang": "en",
+        "ko": "[USA·안보] Presidential Message on the 390th Birthday of the National Guard"
+      },
+      "summary": "For nearly four centuries, the men and women of the National Guard have embodied the courage, devotion, and unshakeable sense of duty that represent the very best of America’s Armed Forces. Today, as we celebrate the Guard’s 390th anniversary, we honor its proud legacy as America",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "61151174cb41d825",
+      "published_at": "2026-12-12T17:51:38+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-1520-signed-into-law/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Congressional Bill H.R. 1520 Signed into Law",
+        "original_lang": "en",
+        "ko": "[USA·안보] Congressional Bill H.R. 1520 Signed into Law"
+      },
+      "summary": "On Saturday, December 12, 2026, the President signed into law: H.R. 1520, the “Further Continuing Appropriations, Legislative Branch, Military Construction and Veterans Affairs, and Extensions Act, 2027,” which provides full-year Fiscal Year 2027 appropriations for the legislativ",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
       "id": "5e9b67026b985ba6",
       "published_at": "2026-12-11T21:36:10+00:00",
       "source": {
@@ -2359,41 +2521,6 @@
         "ko": "[USA·안보] President Trump Scores Major Wins for the American People in a Week of Bold Action"
       },
       "summary": "President Donald J. Trump has once again delivered for the American people, securing a series of major victories this week that put American citizens first, restore fairness, protect national security, and reverse years of failed policies. From ending discriminatory contracting s",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "d544806c3fffda59",
-      "published_at": "2026-12-10T20:41:17+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/12/gas-prices-plunge-as-president-trumps-energy-dominance-agenda-delivers-relief/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "diplomacy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Gas Prices Plunge as President Trump’s Energy Dominance Agenda Delivers Real Relief",
-        "original_lang": "en",
-        "ko": "[USA·경제] Gas Prices Plunge as President Trump’s Energy Dominance Agenda Delivers Real Relief"
-      },
-      "summary": "President Donald J. Trump’s America First economic agenda is delivering: lower prices, stronger growth, and real wage gains for Americans. New data shows consumer prices fell in November as energy costs tumbled — just as President Trump promised. Here’s what you need to know: The",
       "scores": {
         "significance": 2.438,
         "final": 2.438
@@ -2508,6 +2635,391 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": null
+    },
+    {
+      "id": "68e31aa1ad8fb8fa",
+      "published_at": "2026-12-04T21:30:00+00:00",
+      "source": {
+        "id": "us_fed_all",
+        "name": "Federal Reserve",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/orders20261204a.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Federal Reserve Board announces approval of application by First Bancorp",
+        "original_lang": "en",
+        "ko": "[USA·경제] Federal Reserve Board announces approval of application by First Bancorp"
+      },
+      "summary": "Federal Reserve Board announces approval of application by First Bancorp",
+      "scores": {
+        "significance": 2.322,
+        "final": 2.322
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "4736ab9e086b1f45",
+      "published_at": "2026-11-24T19:00:00+00:00",
+      "source": {
+        "id": "us_fed_all",
+        "name": "Federal Reserve",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261124a.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Minutes of the Board's discount rate meetings on October 19 and October 28, 2026",
+        "original_lang": "en",
+        "ko": "[USA·경제] Minutes of the Board's discount rate meetings on October 19 and October 28, 2026"
+      },
+      "summary": "Minutes of the Board's discount rate meetings on October 19 and October 28, 2026",
+      "scores": {
+        "significance": 2.322,
+        "final": 2.322
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "1661c375a20558ab",
+      "published_at": "2026-11-20T21:15:00+00:00",
+      "source": {
+        "id": "us_fed_all",
+        "name": "Federal Reserve",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/other20261120b.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Federal Reserve announces College Fed Challenge winners",
+        "original_lang": "en",
+        "ko": "[USA·경제] Federal Reserve announces College Fed Challenge winners"
+      },
+      "summary": "Federal Reserve announces College Fed Challenge winners",
+      "scores": {
+        "significance": 2.322,
+        "final": 2.322
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "44f1394a78bd6e69",
+      "published_at": "2026-11-18T19:00:00+00:00",
+      "source": {
+        "id": "us_fed_all",
+        "name": "Federal Reserve",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261118a.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Minutes of the Federal Open Market Committee, October 27-28, 2026",
+        "original_lang": "en",
+        "ko": "[USA·경제] Minutes of the Federal Open Market Committee, October 27-28, 2026"
+      },
+      "summary": "Minutes of the Federal Open Market Committee, October 27-28, 2026",
+      "scores": {
+        "significance": 2.322,
+        "final": 2.322
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "fa08ebc4700e917c",
+      "published_at": "2026-11-12T18:30:00+00:00",
+      "source": {
+        "id": "us_fed_all",
+        "name": "Federal Reserve",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/other20261112a.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Federal Reserve Board announces pricing, effective January 1, 2027, for payment services the Federal Reserve Banks provide to banks and credit unions, and changes to streamline and adjust their check services",
+        "original_lang": "en",
+        "ko": "[USA·경제] Federal Reserve Board announces pricing, effective January 1, 2027, for payment services the Federal Reserve Banks provide to banks and credit unions, and changes to streamline and adjust their check services"
+      },
+      "summary": "Federal Reserve Board announces pricing, effective January 1, 2027, for payment services the Federal Reserve Banks provide to banks and credit unions, and changes to streamline and adjust their check services",
+      "scores": {
+        "significance": 2.322,
+        "final": 2.322
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "13c1c7e9c3bc418f",
+      "published_at": "2026-11-12T17:45:00+00:00",
+      "source": {
+        "id": "us_fed_all",
+        "name": "Federal Reserve",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
+        "original_lang": "en",
+        "ko": "[USA·경제] Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027"
+      },
+      "summary": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
+      "scores": {
+        "significance": 2.322,
+        "final": 2.322
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "55be9e531967800d",
+      "published_at": "2026-11-09T21:00:00+00:00",
+      "source": {
+        "id": "us_fed_all",
+        "name": "Federal Reserve",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/orders20261109a.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Federal Reserve Board announces approval of two applications by Mutual Federal Bancorp, MHC, and MFB Bancorp, Inc.",
+        "original_lang": "en",
+        "ko": "[USA·경제] Federal Reserve Board announces approval of two applications by Mutual Federal Bancorp, MHC, and MFB Bancorp, Inc."
+      },
+      "summary": "Federal Reserve Board announces approval of two applications by Mutual Federal Bancorp, MHC, and MFB Bancorp, Inc.",
+      "scores": {
+        "significance": 2.322,
+        "final": 2.322
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "478dcf6a142684c2",
+      "published_at": "2026-11-05T16:00:00+00:00",
+      "source": {
+        "id": "us_fed_all",
+        "name": "Federal Reserve",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/enforcement20261105a.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Federal Reserve Board announces termination of enforcement action with Allegiant United Holdings, LLC, Nano Financial Holdings, Inc., and Nano Banc",
+        "original_lang": "en",
+        "ko": "[USA·경제] Federal Reserve Board announces termination of enforcement action with Allegiant United Holdings, LLC, Nano Financial Holdings, Inc., and Nano Banc"
+      },
+      "summary": "Federal Reserve Board announces termination of enforcement action with Allegiant United Holdings, LLC, Nano Financial Holdings, Inc., and Nano Banc",
+      "scores": {
+        "significance": 2.322,
+        "final": 2.322
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "cae3689a5cb38239",
+      "published_at": "2026-10-29T20:30:00+00:00",
+      "source": {
+        "id": "us_fed_all",
+        "name": "Federal Reserve",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/orders20261029a.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Federal Reserve Board announces approval of application by The Bank of Nova Scotia",
+        "original_lang": "en",
+        "ko": "[USA·경제] Federal Reserve Board announces approval of application by The Bank of Nova Scotia"
+      },
+      "summary": "Federal Reserve Board announces approval of application by The Bank of Nova Scotia",
+      "scores": {
+        "significance": 2.322,
+        "final": 2.322
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "186b36de3955d28a",
+      "published_at": "2026-12-14T08:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261210.xlsx",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Japanese Government Bonds Held by the Bank of Japan",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Japanese Government Bonds Held by the Bank of Japan"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.306,
+        "final": 2.306
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
+    {
+      "id": "64e4a38153093e08",
+      "published_at": "2026-12-14T01:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261210.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Bank of Japan Accounts (December 10)",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Bank of Japan Accounts (December 10)"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.306,
+        "final": 2.306
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
     },
     {
       "id": "736005a2eefc03ec",
@@ -2753,491 +3265,6 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": "finance.policy"
-    },
-    {
-      "id": "b025d005a76ed2b4",
-      "published_at": "2026-12-02T01:00:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261130.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": "JP_BOJ_POLICY",
-      "title": {
-        "original": "Bank of Japan Accounts (November 30)",
-        "original_lang": "en",
-        "ko": "[JPN·경제] Bank of Japan Accounts (November 30)"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.306,
-        "final": 2.306
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
-      "id": "cca767699af93aac",
-      "published_at": "2026-11-25T08:00:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261120.xlsx",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": "JP_BOJ_POLICY",
-      "title": {
-        "original": "Japanese Government Bonds Held by the Bank of Japan",
-        "original_lang": "en",
-        "ko": "[JPN·경제] Japanese Government Bonds Held by the Bank of Japan"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.306,
-        "final": 2.306
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
-      "id": "93f3d140dad3d27b",
-      "published_at": "2026-11-25T01:00:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261120.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": "JP_BOJ_POLICY",
-      "title": {
-        "original": "Bank of Japan Accounts (November 20)",
-        "original_lang": "en",
-        "ko": "[JPN·경제] Bank of Japan Accounts (November 20)"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.306,
-        "final": 2.306
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "finance.policy"
-    },
-    {
-      "id": "036226b34e54f159",
-      "published_at": "2026-11-25T10:00:00+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
-      "url": "https://www.bankofengland.co.uk/news/2026/november/regulators-implement-growth-friendly-securitisation-reforms",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Regulators implement growth-friendly securitisation reforms",
-        "original_lang": "en",
-        "ko": "[GBR·경제] Regulators implement growth-friendly securitisation reforms"
-      },
-      "summary": "The Prudential Regulation Authority and Financial Conduct Authority have today published revised rules designed to support securitisation’s contribution to economic growth.",
-      "scores": {
-        "significance": 2.024,
-        "final": 2.024
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "cd5ec716909abc1b",
-      "published_at": "2026-11-03T10:00:00+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
-      "url": "https://www.bankofengland.co.uk/news/2026/november/regulators-explore-credit-union-reforms-to-support-growth-innovation-and-better-outcomes-for-members",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Regulators explore credit union reforms to support growth, innovation and better outcomes for members",
-        "original_lang": "en",
-        "ko": "[GBR·경제] Regulators explore credit union reforms to support growth, innovation and better outcomes for members"
-      },
-      "summary": "Credit unions could benefit from several ideas put forward today by the Prudential Regulation Authority and Financial Conduct Authority aimed at helping the sector grow, innovate and meet the changing needs of their members.",
-      "scores": {
-        "significance": 2.024,
-        "final": 2.024
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "715677b83bfcf820",
-      "published_at": "2026-10-28T14:16:49+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
-      "url": "https://www.bankofengland.co.uk/letter/2026/mpc-remit-2026",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Remit for the Monetary Policy Committee - October 2026",
-        "original_lang": "en",
-        "ko": "[GBR·금융] Remit for the Monetary Policy Committee - October 2026"
-      },
-      "summary": "Letter from the Chancellor to the Governor",
-      "scores": {
-        "significance": 2.024,
-        "final": 2.024
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "10d00ea699f8e321",
-      "published_at": "2026-10-22T20:00:00+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
-      "url": "https://www.bankofengland.co.uk/news/2026/october/regulators-unveil-plans-to-simplify-senior-manager-and-certification-regime",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Regulators unveil plans to simplify Senior Manager and Certification Regime",
-        "original_lang": "en",
-        "ko": "[GBR·경제] Regulators unveil plans to simplify Senior Manager and Certification Regime"
-      },
-      "summary": "The number of financial services roles required to face enhanced checks from regulators will fall significantly under proposals that will support growth.",
-      "scores": {
-        "significance": 2.024,
-        "final": 2.024
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "2db987deca47c697",
-      "published_at": "2026-10-15T09:52:41+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
-      "url": "https://www.bankofengland.co.uk/news/2026/october/david-roberts-tsc-reappointment",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "David Roberts CV and questionnaire for the Treasury Select Committee",
-        "original_lang": "en",
-        "ko": "[GBR·금융] David Roberts CV and questionnaire for the Treasury Select Committee"
-      },
-      "summary": "Published for the Treasury Select Committee",
-      "scores": {
-        "significance": 2.024,
-        "final": 2.024
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "9147be65f8e6a359",
-      "published_at": "2026-10-29T14:00:00+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
-      "url": "https://www.bankofengland.co.uk/minutes/2026/september/court-minutes-17-september-2026",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Minutes of the Meeting of the Court of Directors held on 17 September 2026",
-        "original_lang": "en",
-        "ko": "[GBR·경제] Minutes of the Meeting of the Court of Directors held on 17 September 2026"
-      },
-      "summary": "The Bank's Court of Directors acts as a unitary board, setting the organisation's strategy and budget and taking key decisions on resourcing and appointments. Required to meet a minimum seven times per year, it has five executive members from the Bank and up to nine non-executive",
-      "scores": {
-        "significance": 1.978,
-        "final": 1.978
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "boost:1"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "b0dbe0931d42cf36",
-      "published_at": "2026-10-22T15:35:53+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
-      "url": "https://www.bankofengland.co.uk/minutes/2026/september/securities-lending-committee-meeting-september-2026",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Minutes of the Securities Lending Committee meeting – September 2026",
-        "original_lang": "en",
-        "ko": "[GBR·경제] Minutes of the Securities Lending Committee meeting – September 2026"
-      },
-      "summary": "The Securities Lending Committee is a forum for market participants and authorities to discuss the UK securities lending market.",
-      "scores": {
-        "significance": 1.978,
-        "final": 1.978
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "boost:1"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "7a7a5b531d410bda",
-      "published_at": "2026-10-16T11:00:00+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
-      "url": "https://www.bankofengland.co.uk/minutes/2026/july/banknote-advisory-minutes-15-july",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Banknote imagery advisory group minutes – 15 July 2026",
-        "original_lang": "en",
-        "ko": "[GBR·경제] Banknote imagery advisory group minutes – 15 July 2026"
-      },
-      "summary": "Meeting held 15 July 2026",
-      "scores": {
-        "significance": 1.978,
-        "final": 1.978
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "boost:1"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "118d96c8acbc989d",
-      "published_at": "2026-10-15T08:27:59+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
-      "url": "https://www.bankofengland.co.uk/minutes/2026/september/sonia-stakeholder-advisory-group-25-september-2026",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Minutes of the SONIA Stakeholder Advisory Group - 25 September 2026",
-        "original_lang": "en",
-        "ko": "[GBR·경제] Minutes of the SONIA Stakeholder Advisory Group - 25 September 2026"
-      },
-      "summary": "The SONIA Stakeholder Advisory Group supports the Bank’s administration of SONIA by providing advice and technical input to the Bank and the SONIA Oversight Committee",
-      "scores": {
-        "significance": 1.978,
-        "final": 1.978
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "boost:1"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "3092543a0b5febe0",
-      "published_at": "2026-10-13T15:04:27+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
-      "url": "https://www.bankofengland.co.uk/minutes/2026/september/money-markets-committee-minutes-september-2026",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Minutes of the Money Market Committee meeting – September 2026",
-        "original_lang": "en",
-        "ko": "[GBR·경제] Minutes of the Money Market Committee meeting – September 2026"
-      },
-      "summary": "The Money Markets Committee is a forum for market participants and authorities to discuss the UK unsecured deposits and funding market and securities lending and repo markets.",
-      "scores": {
-        "significance": 1.978,
-        "final": 1.978
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "boost:1"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "9795323d180c6a10",
-      "published_at": "2026-10-07T23:01:00+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
-      "url": "https://www.bankofengland.co.uk/news/2026/october/boe-announces-the-four-animals-that-will-feature-on-next-series-of-banknotes",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Bank of England announces the four animals that will feature on our next series of banknotes",
-        "original_lang": "en",
-        "ko": "[GBR·경제] Bank of England announces the four animals that will feature on our next series of banknotes"
-      },
-      "summary": "The Atlantic puffin, barn owl, buff-tailed bumblebee and European hedgehog will represent UK wildlife and feature as the central images on our next series of banknotes.",
-      "scores": {
-        "significance": 1.978,
-        "final": 1.978
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "boost:1"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
     }
   ]
 }

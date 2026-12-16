@@ -27,7 +27,7 @@ export const card = (label, value, note = '', url = null, action = '') => `
 // one (USA EOP's official_url); no other caller passes it yet.
 export const orgBox = ({
     abbr, ko, en, title, person, personUrl = null, note, strike = false, vacant = false,
-    commissar, commissarTitle, commissarStrike = false, former, action = '',
+    commissar, commissarTitle, commissarStrike = false, former, action = '', badgeHtml = '',
 }) => `
     <article class="elections-org-box">
         <div class="elections-org-box-ko">${escapeHtml(ko)}</div>
@@ -42,6 +42,7 @@ export const orgBox = ({
             ${escapeHtml(commissar)}
         </div>` : ''}
         ${former && former.length ? `<div class="elections-org-box-former">전임 <s>${escapeHtml(former.join(' · '))}</s></div>` : ''}
+        ${badgeHtml ? `<div class="elections-org-box-note">${badgeHtml}</div>` : ''}
         ${note ? `<div class="elections-org-box-note">${escapeHtml(note)}</div>` : ''}
         ${action ? `<div class="usa-politics-card-action">${action}</div>` : ''}
     </article>`;
