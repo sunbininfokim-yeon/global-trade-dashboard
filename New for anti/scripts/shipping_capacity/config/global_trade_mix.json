@@ -216,6 +216,90 @@
       "name_ko": "호주",
       "region": "oceania",
       "reports": true
+    },
+    {
+      "iso3": "COL",
+      "m49": "170",
+      "name_ko": "콜롬비아",
+      "region": "americas",
+      "reports": true
+    },
+    {
+      "iso3": "PER",
+      "m49": "604",
+      "name_ko": "페루",
+      "region": "americas",
+      "reports": true
+    },
+    {
+      "iso3": "ARG",
+      "m49": "32",
+      "name_ko": "아르헨티나",
+      "region": "americas",
+      "reports": true
+    },
+    {
+      "iso3": "ECU",
+      "m49": "218",
+      "name_ko": "에콰도르",
+      "region": "americas",
+      "reports": true
+    },
+    {
+      "iso3": "PAN",
+      "m49": "591",
+      "name_ko": "파나마",
+      "region": "americas",
+      "reports": false
+    },
+    {
+      "iso3": "DOM",
+      "m49": "214",
+      "name_ko": "도미니카공화국",
+      "region": "americas",
+      "reports": true
+    },
+    {
+      "iso3": "MAR",
+      "m49": "504",
+      "name_ko": "모로코",
+      "region": "africa",
+      "reports": true
+    },
+    {
+      "iso3": "NGA",
+      "m49": "566",
+      "name_ko": "나이지리아",
+      "region": "africa",
+      "reports": false
+    },
+    {
+      "iso3": "GHA",
+      "m49": "288",
+      "name_ko": "가나",
+      "region": "africa",
+      "reports": true
+    },
+    {
+      "iso3": "CIV",
+      "m49": "384",
+      "name_ko": "코트디부아르",
+      "region": "africa",
+      "reports": false
+    },
+    {
+      "iso3": "KEN",
+      "m49": "404",
+      "name_ko": "케냐",
+      "region": "africa",
+      "reports": true
+    },
+    {
+      "iso3": "DZA",
+      "m49": "12",
+      "name_ko": "알제리",
+      "region": "africa",
+      "reports": false
     }
   ],
   "chapter_classes": {
@@ -480,7 +564,7 @@
       "default_note_ko": "포트클랑(말라카 해협 안)과 탄중펠레파스(해협 밖, 싱가포르 맞은편)의 연평균 컨테이너 기항으로 나눕니다. 탄중펠레파스는 환적 비중이 커서 말레이시아 자체 교역 몫이 다소 과대일 수 있습니다."
     }
   },
-  "boundary_ko": "UN Comtrade 월간 신고값으로 30개 경제권 사이의 컨테이너 화물을 봅니다. 국가 쌍마다 출발국 수출 신고와 도착국 수입 신고(미러) 중 더 최근 것을 쓰고 12개월이 안 되면 연환산합니다. 중국은 화북·화남(허브 항만 기항 비율), 미국은 서해안·동해안(상대 지역별 가정값)으로 나눕니다. 이웃 나라끼리의 육로 교역(미·캐나다·멕시코, 서유럽 인접국, 홍콩·화남)은 해상 회랑에서 뺍니다. 상품 구성은 구조이고 '지금'은 초크포인트 통항 관측으로 봅니다.",
+  "boundary_ko": "UN Comtrade 월간 신고값으로 42개 경제권 사이의 컨테이너 화물을 봅니다. 국가 쌍마다 출발국 수출 신고와 도착국 수입 신고(미러) 중 더 최근 것을 쓰고 12개월이 안 되면 연환산합니다. Comtrade에 정기 신고하지 않는 나라(대만·파나마·나이지리아·코트디부아르·알제리)는 상대국 신고로만 잡혀, 그런 나라끼리의 교역은 빠집니다. 중국(화북·화남)·말레이시아(포트클랑·탄중펠레파스)·미국(서해안·동해안)은 PortWatch 허브 항만 관측으로 나눕니다. 이웃 나라끼리의 육로 교역(미·캐나다·멕시코, 서유럽 인접국, 남미 인접국, 홍콩·화남)은 해상 회랑에서 뺍니다. 상품 구성은 구조이고 '지금'은 초크포인트 통항 관측으로 봅니다.",
   "top_chapters": 5,
   "monthly_series": false,
   "compact_chapters": true,
@@ -552,7 +636,13 @@
       "name_ko": "중남미",
       "members": [
         "BRA",
-        "CHL"
+        "CHL",
+        "COL",
+        "PER",
+        "ARG",
+        "ECU",
+        "PAN",
+        "DOM"
       ]
     },
     {
@@ -560,7 +650,13 @@
       "name_ko": "아프리카",
       "members": [
         "EGY",
-        "ZAF"
+        "ZAF",
+        "MAR",
+        "NGA",
+        "GHA",
+        "CIV",
+        "KEN",
+        "DZA"
       ]
     },
     {

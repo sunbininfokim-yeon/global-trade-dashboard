@@ -8033,6 +8033,21 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .shipping-link-button:hover { text-decoration: underline; }
 .gflow-picks { flex-wrap: wrap; }
 .gflow-side .shipping-table { min-width: 0; }
+.gflow-port-count { font-size: 9.5px; fill: #e2e8f0; font-weight: 600; pointer-events: none; }
+.gflow-port-mark { cursor: pointer; }
+.cascade-map-wrap { position: relative; }
+.gflow-portbox { position: absolute; z-index: 3; min-width: 210px; max-width: min(320px, 92%); max-height: 92%; overflow-y: auto; padding: 10px 12px; background: #0f172a; border: 1px solid #334155; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.45); font-size: 12px; color: #cbd5e1; }
+.gflow-portbox-row { padding: 5px 0; border-top: 1px solid rgba(148,163,184,.13); }
+.gflow-portbox-row:first-of-type { border-top: 0; }
+.gflow-portbox-row strong { color: #f1f5f9; }
+.gflow-portbox-close { position: absolute; top: 4px; right: 6px; background: none; border: 0; color: #94a3b8; font-size: 16px; cursor: pointer; }
+.gflow-ports { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.gflow-ports-col h4 { margin: 0 0 6px; font-size: 13px; }
+.gflow-port { padding: 8px 0; border-top: 1px solid rgba(148, 163, 184, 0.13); display: grid; gap: 3px; font-size: 12px; }
+.gflow-port .gflow-bar { width: 48px; }
+@media (max-width: 600px) { .gflow-portbox { left: 2% !important; right: 2%; max-width: none; font-size: 11px; } }
+@media (max-width: 900px) { .gflow-ports { grid-template-columns: minmax(0, 1fr); } }
+.gflow-more summary { cursor: pointer; color: #38bdf8; font-size: 12px; margin: 8px 0; }
 .gflow-bar { display: inline-block; width: 64px; height: 6px; background: #1e293b; border-radius: 3px; vertical-align: middle; margin-right: 4px; overflow: hidden; }
 .gflow-bar i { display: block; height: 100%; border-radius: 3px; }
 .mix-map-svg { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid #1e293b; }

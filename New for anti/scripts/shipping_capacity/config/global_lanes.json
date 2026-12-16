@@ -1,6 +1,6 @@
 {
   "schema_version": "global_lanes_v1",
-  "note": "Global sea lanes for the chokepoint cargo view: one representative container port per node (China, the US and Malaysia are two each). Corridor ids are the chokepoint monitor's (config/chokepoints.json) so the screens join. Geography only; regenerate with `python -m shipping_capacity.intra_asia_lanes --config config/global_lanes.json --output ../../public/data/global_lanes_v1.json`.",
+  "note": "Global sea lanes for the chokepoint cargo view: one representative container port per node (China, the US and Malaysia are two each; 42 economies). Corridor ids are the chokepoint monitor's (config/chokepoints.json) so the screens join. Geography only; regenerate with `python -m shipping_capacity.intra_asia_lanes --config config/global_lanes.json --output ../../public/data/global_lanes_v1.json`.",
   "searoute_restrictions": [
     "northwest",
     "northeast"
@@ -302,6 +302,114 @@
         144.9,
         -37.85
       ]
+    },
+    {
+      "node": "COL",
+      "iso3": "COL",
+      "port_ko": "카르타헤나",
+      "coordinates": [
+        -75.53,
+        10.4
+      ]
+    },
+    {
+      "node": "PER",
+      "iso3": "PER",
+      "port_ko": "카야오",
+      "coordinates": [
+        -77.15,
+        -12.05
+      ]
+    },
+    {
+      "node": "ARG",
+      "iso3": "ARG",
+      "port_ko": "부에노스아이레스",
+      "coordinates": [
+        -58.36,
+        -34.6
+      ]
+    },
+    {
+      "node": "ECU",
+      "iso3": "ECU",
+      "port_ko": "과야킬",
+      "coordinates": [
+        -79.9,
+        -2.28
+      ]
+    },
+    {
+      "node": "PAN",
+      "iso3": "PAN",
+      "port_ko": "콜론(만사니요)",
+      "coordinates": [
+        -79.88,
+        9.36
+      ]
+    },
+    {
+      "node": "DOM",
+      "iso3": "DOM",
+      "port_ko": "카우세도",
+      "coordinates": [
+        -69.63,
+        18.42
+      ]
+    },
+    {
+      "node": "MAR",
+      "iso3": "MAR",
+      "port_ko": "카사블랑카",
+      "coordinates": [
+        -7.61,
+        33.61
+      ]
+    },
+    {
+      "node": "NGA",
+      "iso3": "NGA",
+      "port_ko": "라고스(아파파)",
+      "coordinates": [
+        3.37,
+        6.43
+      ]
+    },
+    {
+      "node": "GHA",
+      "iso3": "GHA",
+      "port_ko": "테마",
+      "coordinates": [
+        0.01,
+        5.63
+      ]
+    },
+    {
+      "node": "CIV",
+      "iso3": "CIV",
+      "port_ko": "아비장",
+      "coordinates": [
+        -4.02,
+        5.28
+      ]
+    },
+    {
+      "node": "KEN",
+      "iso3": "KEN",
+      "port_ko": "몸바사",
+      "coordinates": [
+        39.67,
+        -4.06
+      ]
+    },
+    {
+      "node": "DZA",
+      "iso3": "DZA",
+      "port_ko": "알제",
+      "coordinates": [
+        3.07,
+        36.78
+      ]
     }
   ],
   "corridors": [
@@ -552,6 +660,31 @@
       "a": "MYS_W",
       "b": "MYS_S",
       "note_ko": "국내."
+    },
+    {
+      "a": "ARG",
+      "b": "BRA",
+      "note_ko": "남미 인접국: 육로 비중이 큼."
+    },
+    {
+      "a": "ARG",
+      "b": "CHL",
+      "note_ko": "안데스 육로."
+    },
+    {
+      "a": "PER",
+      "b": "CHL",
+      "note_ko": "인접국 육로."
+    },
+    {
+      "a": "COL",
+      "b": "ECU",
+      "note_ko": "인접국 육로."
+    },
+    {
+      "a": "ECU",
+      "b": "PER",
+      "note_ko": "인접국 육로."
     }
   ],
   "simplify_deg": 0.6,
