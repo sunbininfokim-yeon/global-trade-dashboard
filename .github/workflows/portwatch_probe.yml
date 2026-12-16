@@ -1,0 +1,28 @@
+name: PortWatch probe
+
+# Prints IMF PortWatch's service list, fields and one sample row per port
+# layer (tools/ops/portwatch_probe.py). Claude Code sessions cannot reach
+# PortWatch, so this is where a new per-port view checks its fields first.
+# GETs only; writes nothing to the repo.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths:
+      - tools/ops/portwatch_probe.py
+      - .github/workflows/portwatch_probe.yml
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tools/ops/portwatch_probe.py
