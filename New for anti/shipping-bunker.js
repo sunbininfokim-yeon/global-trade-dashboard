@@ -737,20 +737,35 @@
     });
   };
 
-  const fuelBars = (series, selected, color) => {
-    const W = 720, H = 180, pad = 28, n = series.length;
-    const max = Math.max(...series.map(x => x.high), 1);
-    const bw = (W - pad * 2) / n;
-    const y = v => H - 24 - (v / max) * (H - 44);
-    return `<svg class="bunker-cascade-bars" viewBox="0 0 ${W} ${H}" role="img" aria-label="봉쇄 후 개월별 추가 연료">
-      ${series.map((x, i) => {
-        const cx = pad + i * bw;
-        const on = i === selected;
-        return `<g><rect x="${(cx + bw * 0.15).toFixed(1)}" y="${y(x.high).toFixed(1)}" width="${(bw * 0.7).toFixed(1)}" height="${(y(0) - y(x.high)).toFixed(1)}" fill="${color}" fill-opacity="${on ? 0.35 : 0.15}" rx="2"/>
-          <rect x="${(cx + bw * 0.15).toFixed(1)}" y="${y(x.low).toFixed(1)}" width="${(bw * 0.7).toFixed(1)}" height="${(y(0) - y(x.low)).toFixed(1)}" fill="${color}" fill-opacity="${on ? 1 : 0.55}" rx="2"><title>${esc(`${i}개월 차: 월 ${num(x.low / 1e4, 1)}만–${num(x.high / 1e4, 1)}만 t`)}</title></rect>
-          ${i % 3 === 0 || on ? `<text x="${(cx + bw / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="${on ? '#f1f5f9' : '#94a3b8'}">${i}</text>` : ''}</g>`;
-      }).join('')}
-      <text x="${pad}" y="14" font-size="11" fill="#94a3b8">월 추가 연료 (진한 막대 = 하한, 옅은 막대 = 상한) · 가로축 = 봉쇄 후 개월</text>
+  // 개월별 쌓은 막대: 순증(유휴선·신조선 몫) + 다른 항로에서 옮겨 온 몫 (상·하한의 중간값),
+  // 그 위에 역내 아시아 선복 변화(%)를 선으로. 시간이 지나며 무엇이 바뀌는지 한눈에 보이게 한다.
+  const fuelBars = (series, selected) => {
+    const W = 720, H = 230, left = 44, right = 44, top = 30, bottom = 26, n = series.length;
+    const max = Math.max(...series.map(x => x.fresh + x.moved), 1);
+    const minPct = Math.min(-1, ...series.map(x => x.intraPct));
+    const bw = (W - left - right) / n;
+    const y = v => top + (1 - v / max) * (H - top - bottom);
+    const yp = v => top + (v / minPct) * (H - top - bottom); // 0% 위, 최저 % 아래
+    const cx = i => left + i * bw + bw / 2;
+    const bars = series.map((x, i) => {
+      const on = i === selected, w = bw * 0.62, x0 = cx(i) - w / 2;
+      const yFresh = y(x.fresh), yAll = y(x.fresh + x.moved);
+      return `<g opacity="${on ? 1 : 0.7}"><rect x="${x0.toFixed(1)}" y="${yFresh.toFixed(1)}" width="${w.toFixed(1)}" height="${(y(0) - yFresh).toFixed(1)}" fill="#34d399" rx="2"/>
+        <rect x="${x0.toFixed(1)}" y="${yAll.toFixed(1)}" width="${w.toFixed(1)}" height="${(yFresh - yAll).toFixed(1)}" fill="#a78bfa" rx="2"/>
+        ${on ? `<rect x="${(x0 - 3).toFixed(1)}" y="${(yAll - 3).toFixed(1)}" width="${(w + 6).toFixed(1)}" height="${(y(0) - yAll + 3).toFixed(1)}" fill="none" stroke="#f1f5f9" stroke-width="1.5" rx="3"/>` : ''}
+        <title>${esc(`${i}개월 차: 월 약 ${num((x.fresh + x.moved) / 1e4, 1)}만 t (순증 ${num(x.fresh / 1e4, 1)}만 · 옮겨 옴 ${num(x.moved / 1e4, 1)}만) · 역내 아시아 선복 ${num(x.intraPct, 1)}%`)}</title></g>
+        ${i % 3 === 0 || on ? `<text x="${cx(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="${on ? '#f1f5f9' : '#94a3b8'}">${i}</text>` : ''}`;
+    }).join('');
+    const line = series.map((x, i) => `${i ? 'L' : 'M'}${cx(i).toFixed(1)} ${yp(x.intraPct).toFixed(1)}`).join(' ');
+    return `<svg class="bunker-cascade-bars" viewBox="0 0 ${W} ${H}" role="img" aria-label="봉쇄 후 개월별 추가 연료(순증·옮겨 온 몫)와 역내 아시아 선복 변화">
+      <text x="${left}" y="14" font-size="11" fill="#cbd5e1">월 추가 연료 <tspan fill="#34d399">■ 순증</tspan> <tspan fill="#a78bfa">■ 옮겨 온 몫</tspan> <tspan fill="#fbbf24">— 역내 아시아 선복(오른쪽 축)</tspan> <tspan fill="#94a3b8">· 가로축 = 봉쇄 후 개월</tspan></text>
+      <text x="${left - 6}" y="${(y(max) + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="#94a3b8">${num(max / 1e4, 0)}만 t</text>
+      <text x="${left - 6}" y="${(y(0) + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="#94a3b8">0</text>
+      <text x="${W - right + 6}" y="${(yp(0) + 4).toFixed(1)}" font-size="10" fill="#fbbf24">0%</text>
+      <text x="${W - right + 6}" y="${(yp(minPct) + 4).toFixed(1)}" font-size="10" fill="#fbbf24">${num(minPct, 1)}%</text>
+      ${bars}
+      <path d="${line}" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round"/>
+      ${series.map((x, i) => `<circle cx="${cx(i).toFixed(1)}" cy="${yp(x.intraPct).toFixed(1)}" r="${i === selected ? 4 : 2.2}" fill="#fbbf24"/>`).join('')}
     </svg>`;
   };
 
@@ -776,9 +791,9 @@
       </form>
       <p class="bunker-headline" data-cf-headline></p>
       <div class="shipping-kpi-grid" data-cf-kpis></div>
-      <div data-cf-bars style="margin-top:14px"></div>
       <h3 class="bunker-subhead">늘어난 연료는 순증인가, 옮겨 온 것인가</h3>
       <div class="bunker-split" data-cf-split></div>
+      <div data-cf-bars style="margin-top:14px"></div>
       <h3 class="bunker-subhead">항로별 추가 연료 (선택한 달)</h3>
       <div class="shipping-table-wrap"><table class="shipping-table compact-table"><thead><tr><th>항로</th><th style="text-align:right">더 투입한 선복</th><th style="text-align:right">월 추가 연료</th><th style="text-align:right">월 추가 연료비</th></tr></thead><tbody data-cf-rows></tbody></table></div>
       <p class="shipping-note">선복·시나리오·월별 흐름은 해운 › 봉쇄 시뮬레이터의 컨테이너 흐름(캐스케이딩) 모델 값을 그대로 씁니다. 연료는 "그 달 더 투입된 선복 × TEU당 해상 하루 연료 × 30.4일 × 해상 비중"입니다. TEU당 연료 = EMSA MRV 컨테이너선 하루 소비(중앙값~상위 10%) ÷ 그 항로 대표 선형 TEU(주간 서비스 루프 가정)이고, 대표 항로가 없는 항로는 두 아시아–유럽 항로 평균을 씁니다. 역내 아시아 벙커 수요는 빠진 선복 비율만큼 준다고 가정했습니다. 가격·EUA 는 가정값입니다.</p>`,
@@ -804,20 +819,23 @@
 
       headline.innerHTML = m === 0
         ? '봉쇄 전(0개월 차)입니다. 슬라이더를 오른쪽으로 옮겨 보세요.'
-        : `<b>${esc(sc.label_ko)}</b> 시나리오 <b>${m}개월 차</b>: 아시아–유럽 배들이 희망봉으로 돌면서 <b>${num(r.gapTeu / 1e6, 2)}M TEU</b>를 더 투입해야 하고, 그 배들이 매달 연료 <b>${rng(r.fuelLow, r.fuelHigh, kt)}</b>(약 <b>${rng(r.fuelLow * p, r.fuelHigh * p, musd)}</b>)을 더 태웁니다.
+        : `<b>${esc(sc.label_ko)}</b> 시나리오 <b>${m}개월 차</b>: 아시아–유럽 배들이 희망봉으로 돌면서 <b>${num(r.gapTeu / 1e6, 2)}M TEU</b>를 더 투입해야 하고, 그 배들이 매달 연료 <b>약 ${man((r.fuelLow + r.fuelHigh) / 2)}만 t</b>(${rng(r.fuelLow, r.fuelHigh, kt)}), 돈으로 <b>약 ${musd((r.fuelLow + r.fuelHigh) / 2 * p)}</b>를 더 씁니다. 그중 <b>${num(r.freshShare * 100, 0)}%</b>는 세계 전체로 늘어난 연료입니다.
            ${r.intraAsiaPulledTeu >= 500
              ? `이 선복을 메우려 역내 아시아에서 <b>${num(r.intraAsiaPulledTeu / 1e4, 1)}만 TEU</b>를 빼 와 역내 선복이 <b>${num(Math.abs(r.intraAsiaChangePct), 1)}%</b> 줄고, 역내 아시아 벙커 수요도 그만큼 줄어든다고 볼 수 있습니다.`
              : '이 시점에는 신조선 인도가 차출분을 메워 역내 아시아 선복이 원래 수준으로 돌아왔습니다.'}`;
 
       mount.querySelector('[data-cf-kpis]').innerHTML = [
-        kpi('월 추가 연료', rng(r.fuelLow, r.fuelHigh, kt), `연 환산 ${rng(r.fuelLow * 12, r.fuelHigh * 12, v => `${num(v / 1e6, 1)}M t`)}`, true),
-        kpi('월 추가 연료비', rng(r.fuelLow * p, r.fuelHigh * p, musd), `VLSFO $${num(p)}/t 가정`),
-        kpi('월 EU 규제비용 추가', rng(r.fuelLow * regPerT * 1.1, r.fuelHigh * regPerT * 1.1, musd), `ETS+FuelEU, 역외↔EU 50% · 2026 · 환율 1.1 가정`),
+        kpi('월 추가 연료 (중간값)', `약 ${man((r.fuelLow + r.fuelHigh) / 2)}만 t`, `범위 ${rng(r.fuelLow, r.fuelHigh, kt)} · 연 약 ${num((r.fuelLow + r.fuelHigh) * 6 / 1e6, 1)}M t`, true),
+        kpi('월 추가 연료비', `약 ${musd((r.fuelLow + r.fuelHigh) / 2 * p)}`, `범위 ${rng(r.fuelLow * p, r.fuelHigh * p, musd)} · VLSFO $${num(p)}/t 가정`),
+        kpi('월 EU 규제비용 추가', `약 ${musd((r.fuelLow + r.fuelHigh) / 2 * regPerT * 1.1)}`, `범위 ${rng(r.fuelLow * regPerT * 1.1, r.fuelHigh * regPerT * 1.1, musd)} · ETS+FuelEU, 역외↔EU 50%, 2026, 환율 1.1 가정`),
         kpi('역내 아시아 선복', r.intraAsiaPulledTeu >= 500 ? `−${num(Math.abs(r.intraAsiaChangePct), 1)}%` : '원상 복구', r.intraAsiaPulledTeu >= 500 ? `${num(r.intraAsiaPulledTeu / 1e4, 1)}만 TEU 차출 → 역내 벙커 수요 비슷한 비율 감소` : '신조선 인도로 차출분 대체')
       ].join('');
 
-      const series = sc.months.map(mo => { const x = cascadeFuel({ trades, totalAdditionalTeu: cascade.total_additional_teu, month: mo }); return { low: x.fuelLow, high: x.fuelHigh }; });
-      mount.querySelector('[data-cf-bars]').innerHTML = fuelBars(series, m, CASCADE_SCN_COLOR[sc.id] || '#38bdf8');
+      const series = sc.months.map(mo => {
+        const x = cascadeFuel({ trades, totalAdditionalTeu: cascade.total_additional_teu, month: mo });
+        return { fresh: (x.netNewLow + x.netNewHigh) / 2, moved: (x.movedLow + x.movedHigh) / 2, intraPct: x.intraAsiaChangePct };
+      });
+      mount.querySelector('[data-cf-bars]').innerHTML = fuelBars(series, m);
 
       const fresh = r.freshShare * 100;
       mount.querySelector('[data-cf-split]').innerHTML = r.gapTeu > 0 ? `
@@ -826,7 +844,7 @@
           <span><i class="dot fresh"></i>세계 전체 순증 ${num(fresh, 0)}% — 유휴선·신조선이 메운 몫, 월 ${rng(r.netNewLow, r.netNewHigh, kt)}</span>
           <span><i class="dot moved"></i>다른 항로에서 옮겨 온 몫 ${num(100 - fresh, 0)}% — 태평양·역내 아시아·기타 항로에서 빼 온 배, 월 ${rng(r.movedLow, r.movedHigh, kt)}</span>
         </div>
-        <p class="shipping-note">옮겨 온 몫은 그 배가 원래 항로에서 쓰던 연료가 우회 항로로 이동한 것이라, 세계 벙커 판매량을 늘리지 않고 <b>어느 항구에서 넣느냐</b>를 바꿉니다. 봉쇄가 길어질수록 유휴선이 바닥나 이 비중이 커집니다.</p>` : '<p class="shipping-empty">봉쇄 전이라 추가 투입이 없습니다.</p>';
+        <p class="shipping-note">옮겨 온 몫은 그 배가 원래 항로에서 쓰던 연료가 우회 항로로 이동한 것이라, 세계 벙커 판매량을 늘리지 않고 <b>어느 항구에서 넣느냐</b>를 바꿉니다. 봉쇄 초기에는 옮겨 온 몫이 크지만, 신조선 인도가 쌓이면서 빼 온 배가 원래 항로로 돌아가 순증 비중이 커집니다 (아래 막대의 초록 부분).</p>` : '<p class="shipping-empty">봉쇄 전이라 추가 투입이 없습니다.</p>';
 
       mount.querySelector('[data-cf-rows]').innerHTML = r.rows.map(x => `<tr><td>${esc(x.name_ko)}</td>
         <td style="text-align:right">${num(x.teu / 1e4, 1)}만 TEU</td><td style="text-align:right">${rng(x.fuelLow, x.fuelHigh, kt)}</td>
