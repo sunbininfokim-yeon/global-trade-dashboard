@@ -70,8 +70,8 @@ function productRegulations(product, review, { annualMass, kiln, origin, packagi
       extra: review.otherLabel === '가소화 완제품' ? review.other : '',
     },
     {
-      key: 'clp', title: 'CLP · 유해성 분류·표지', status: 'applies',
-      text: 'EU에서 판매하는 물질·혼합물은 시장 출시 전 유해성을 분류합니다. 분류 결과와 용도에 따라 표시·포장 요건과 REACH 안전보건자료(SDS) 제공 의무를 확인합니다.',
+      key: 'clp', title: 'CLP · 유해성 분류·표지', status: review.clpNote ? 'check' : 'applies',
+      text: review.clpNote || 'EU에서 판매하는 물질·혼합물은 시장 출시 전 유해성을 분류합니다. 분류 결과와 용도에 따라 표시·포장 요건과 REACH 안전보건자료(SDS) 제공 의무를 확인합니다.',
       source: regulationSources.clp,
     },
     {

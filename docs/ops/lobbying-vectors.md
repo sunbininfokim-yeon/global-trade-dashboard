@@ -132,16 +132,25 @@ lobby_upsert_card_vectors(p_rows jsonb) returns integer           -- [{text_hash
    (`20261212010000_lobbying_cards_incremental.sql`, 적용 완료).
    한계: 수정 신고에서 사라진 활동의 옛 카드는 지우지 않는다 (카드 id = 활동 id).
 
-## Codex 시작 프롬프트 (사용자가 Codex에 붙여 넣기)
+## Codex 시작 프롬프트 (사용자가 Codex에 붙여 넣기, 2026-12-12 갱신)
 
 ```
-LOBBYING-VECTORS 후속 Supabase 정리를 맡아 줘. 카드·벡터 스키마(20261210120301)는 Claude가 이미 적용했다 — 건드리지 말 것.
-1. 최신 main에서 codex/lobbying-db-cleanup-<날짜> 브랜치를 만든다. 모든 RPC는 authenticator 8초 statement_timeout 안 — EXPLAIN ANALYZE 로 확인.
-2. 기존 실패 두 건을 고친다 (2026-12-09 실측):
-   - collect(text): 텍스트 대기열 조회 10초. 정렬(last_text_attempt asc nulls first, source_date desc nulls last)에 맞는 부분 인덱스 필요.
-   - structure(fara/lda): lobby_claim_structure 가 lobby_records 순차 스캔(2.5초+). 재개 작업 우선 → 새 문서는 부분 인덱스로 고르는 두 단계로.
-3. 원문 대신 요약+링크 원칙: lobby_records.raw_payload·pages·body_text, lobby_record_versions 전체 사본 축소 계획을 제안(삭제는 사용자 확인 후).
-4. (완료) 미국 정책 policy_search_passages 768 halfvec 축소는 Claude 가 적용했다 (PR #1361). 손대지 말 것.
-5. 운영 DB 적용·병합은 사용자 확인 후. 끝나면 ./tools/ops/handoff.sh codex "요약".
-Claude 담당(건드리지 말 것): scripts/lobbying/cards.mjs, embed_cards.mjs, .github/workflows/**, Worker, UI.
+LOBBYING DB 정리를 맡아 줘. 먼저 docs/ops/lobbying-vectors.md, docs/ops/TASKS.md 의 LOBBYING-VECTORS-20261210 행, docs/ops/handoff/2026-12-11-claude.md 를 읽어.
+
+현재 상태 (Claude 완료, 건드리지 말 것):
+- 활동 카드·벡터: lobby_cards 51,504장, lobby_text_vectors 38,866개 (768 halfvec). 매일 18:47 UTC 증분 write (#1363).
+- 모회사 국가 매핑 카드 v2 (#1367), 검색 화면·API /api/us/lobbying/cards (#1368).
+- 미국 정책 policy_search_passages 768 halfvec + 부분 HNSW 6개 + policy_search_nearest() (#1361).
+- Claude 담당 파일: scripts/lobbying/{cards,embed_cards,parents,api}.mjs, .github/workflows/**, _worker.js, New for anti/**, lobby_cards·lobby_text_vectors·policy_search_* 함수.
+
+할 일:
+1. 최신 main 에서 codex/lobbying-db-cleanup-<날짜> 브랜치. 모든 RPC는 authenticator statement_timeout 8초 안 — 고친 뒤 EXPLAIN (ANALYZE, BUFFERS) 를 PR 에 붙일 것.
+2. 매 실행 실패 중인 두 잡 (lobbying_policy_refresh.yml, 2026-12-08~12 스케줄 6회 연속 실패, 둘 다 "Database HTTP 500" = 8초 타임아웃):
+   - collect (text): fara:text 스트림의 본문 대기열 조회(scripts/lobbying/sync.py, lobby_records?…order=last_text_attempt…). 정렬(last_text_attempt asc nulls first, source_date desc nulls last)과 같은 순서의 부분 인덱스, 또는 대기열 RPC.
+   - structure (fara): lobby_claim_structure 가 lobby_records 를 순차 스캔. 재개 작업 먼저 → 새 문서는 부분 인덱스로 고르는 두 단계로. (structure (lda) 는 현재 성공 — 같은 함수면 깨지지 않게.)
+   - 고친 뒤 Actions 에서 두 잡을 workflow_dispatch 로 한 번씩 돌려 성공 확인.
+3. 원문 대신 요약+링크 원칙: lobby_records.raw_payload·pages·body_text, lobby_record_versions 전체 사본을 줄이는 계획을 숫자(테이블별 용량, 지우면 줄어드는 양, 영향받는 함수·화면)와 함께 제안만. 삭제·컬럼 제거는 사용자 확인 후.
+   주의: embed_cards.mjs 가 raw_payload->>filing_year, raw_payload->foreign_entities 를 읽는다. 지우려면 먼저 별도 컬럼으로 옮기는 안을 내고 Claude 몫 코드 변경 목록을 적어 줘.
+4. Micro compute 라 DB 메모리(shared_buffers 224MB)가 빠듯하다. 새 인덱스는 필요한 것만, 크기를 PR 에 적을 것.
+5. 운영 DB 적용·PR 병합은 사용자 확인 후. 끝나면 ./tools/ops/handoff.sh codex "요약과 남은 TODO".
 ```

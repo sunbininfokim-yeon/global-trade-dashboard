@@ -229,7 +229,7 @@ test('shipping views are grouped into question tabs with sub-tabs', () => {
   const groups = source.match(/const VIEW_GROUPS = \[([\s\S]*?)\n  \];/)[1];
   assert.deepEqual(
     [...groups.matchAll(/label: '([^']+)'/g)].map(match => match[1]),
-    ['컨테이너 흐름', '초크포인트', '선대·항로', '탈탄소 규제 비용', '벙커(선박유)'],
+    ['컨테이너 흐름', '초크포인트', '선대·항로', '탈탄소 규제 비용', '벙커(선박유)', '트레이딩 (데모)'],
   );
   for (const target of ['shipping_global', 'shipping_fleet', 'shipping_routes', 'shipping_arctic', 'shipping_chokepoints', 'shipping_intra_asia',
     'shipping_simulator', 'shipping_regcost', 'shipping_carbon', 'shipping_fueleu', 'shipping_netzero']) {
@@ -319,6 +319,11 @@ test('global container flow page reads the engine output and does not invent tra
   assert.match(source, /const GF_COPIES = \[-360, 0, 360\]/);
   assert.match(page, /let origin = ALL;/);
   assert.match(page, /bindPan/);
+  // Major route toggles, the arctic one opening the Northern Sea Route module in place.
+  assert.match(source, /const ROUTE_PICKS = \[/);
+  assert.match(page, /window\.ShippingArctic\.render\(slot\)/);
+  // Voyage fuel reuses the bunker module's engine and price assumptions.
+  assert.match(page, /window\.ShippingBunker\?\.engine/);
   // Ocean trade lanes come from the engine, each direction separately.
   assert.match(page, /mix\.trade_lanes\?\.flows/);
   assert.match(page, /반대 방향/);

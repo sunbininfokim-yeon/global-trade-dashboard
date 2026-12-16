@@ -1,6 +1,6 @@
 {
   "schema_version": "climate-global-v1",
-  "generated_at": "2026-12-05T00:07:40.911490+00:00",
+  "generated_at": "2026-12-12T08:56:26.360364+00:00",
   "note": "ENSO·IOD·PDO 는 NOAA 원본에서 실시간 갱신됩니다 (build_climate_global.py). 도시 기온·대륙 편차 등 나머지 항목은 아직 seed 이며 갱신 예정입니다.",
   "enso": {
     "index": "Niño 3.4 ONI",
@@ -112,15 +112,11 @@
     "index": "Indian Ocean Dipole DMI (OISST)",
     "source": "NOAA OISST v2.1",
     "source_url": "https://psl.noaa.gov/data/gridded/data.noaa.oisst.v2.highres.html",
-    "latest": 0.89,
-    "as_of": "2026-10",
+    "latest": 0.42,
+    "as_of": "2026-11",
     "state_ko": "양성 (Positive)",
     "note_ko": "양의 IOD는 호주 밀·인니 팜유 쪽 가뭄, 동아프리카 다우와 연동되는 경우가 많음",
     "series": [
-      {
-        "label": "25-11",
-        "dmi": -0.58
-      },
       {
         "label": "25-12",
         "dmi": -0.27
@@ -163,13 +159,17 @@
       },
       {
         "label": "26-10",
-        "dmi": 0.89
+        "dmi": 0.9
+      },
+      {
+        "label": "26-11",
+        "dmi": 0.42
       }
     ],
     "history": {
       "since": 1982,
-      "rank": 19,
-      "rank_ko": "1982년 이후 538개월 중 19번째로 높음",
+      "rank": 77,
+      "rank_ko": "1982년 이후 539개월 중 77번째로 높음",
       "top_peaks": [
         {
           "label": "2019",
@@ -444,14 +444,10 @@
     "indices": {
       "nino3": {
         "label_ko": "NINO.3 (적도 동태평양)",
-        "latest": 4.4,
-        "as_of": "2026-10",
+        "latest": 4.6,
+        "as_of": "2026-11",
         "oisst_region": null,
         "series": [
-          {
-            "label": "25-11",
-            "value": -0.6
-          },
           {
             "label": "25-12",
             "value": -0.7
@@ -495,20 +491,20 @@
           {
             "label": "26-10",
             "value": 4.4
+          },
+          {
+            "label": "26-11",
+            "value": 4.6
           }
         ],
         "source_url": "https://ds.data.jma.go.jp/tcc/tcc/products/elnino/index/sstindex/base_period_9120/Nino_3/anomaly"
       },
       "nino12": {
         "label_ko": "NINO.1+2 (페루 연안)",
-        "latest": 5.7,
-        "as_of": "2026-10",
+        "latest": 6.2,
+        "as_of": "2026-11",
         "oisst_region": "nino12",
         "series": [
-          {
-            "label": "25-11",
-            "value": -0.4
-          },
           {
             "label": "25-12",
             "value": -0.4
@@ -552,20 +548,20 @@
           {
             "label": "26-10",
             "value": 5.7
+          },
+          {
+            "label": "26-11",
+            "value": 6.2
           }
         ],
         "source_url": "https://ds.data.jma.go.jp/tcc/tcc/products/elnino/index/sstindex/base_period_9120/Nino_1+2/anomaly"
       },
       "nino4": {
         "label_ko": "NINO.4 (적도 중태평양)",
-        "latest": 1.1,
-        "as_of": "2026-10",
+        "latest": 1.5,
+        "as_of": "2026-11",
         "oisst_region": null,
         "series": [
-          {
-            "label": "25-11",
-            "value": -0.7
-          },
           {
             "label": "25-12",
             "value": -0.3
@@ -609,20 +605,20 @@
           {
             "label": "26-10",
             "value": 1.1
+          },
+          {
+            "label": "26-11",
+            "value": 1.5
           }
         ],
         "source_url": "https://ds.data.jma.go.jp/tcc/tcc/products/elnino/index/sstindex/base_period_9120/Nino_4/anomaly"
       },
       "nino_west": {
         "label_ko": "NINO.WEST (서태평양)",
-        "latest": 0.2,
-        "as_of": "2026-10",
+        "latest": 0.5,
+        "as_of": "2026-11",
         "oisst_region": "west_pacific",
         "series": [
-          {
-            "label": "25-11",
-            "value": 0.4
-          },
           {
             "label": "25-12",
             "value": 0.6
@@ -666,20 +662,20 @@
           {
             "label": "26-10",
             "value": 0.2
+          },
+          {
+            "label": "26-11",
+            "value": 0.5
           }
         ],
         "source_url": "https://ds.data.jma.go.jp/tcc/tcc/products/elnino/index/sstindex/base_period_9120/Nino_West/anomaly"
       },
       "iobw": {
         "label_ko": "IOBW (인도양 전체)",
-        "latest": 0.56,
-        "as_of": "2026-10",
+        "latest": 0.46,
+        "as_of": "2026-11",
         "oisst_region": null,
         "series": [
-          {
-            "label": "25-11",
-            "value": -0.27
-          },
           {
             "label": "25-12",
             "value": -0.19
@@ -723,6 +719,10 @@
           {
             "label": "26-10",
             "value": 0.56
+          },
+          {
+            "label": "26-11",
+            "value": 0.46
           }
         ],
         "source_url": "https://ds.data.jma.go.jp/tcc/tcc/products/elnino/index/sstindex/sliding_30year_period/IOBW/deviation"

@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PROFILE = Path(__file__).with_name('funding_context_review.json')
 OUTPUT = ROOT / 'public/data/us_budget/funding_context_v1.json'
 HOSTS = {'www.govinfo.gov','www.whitehouse.gov','www.cbo.gov','www.crfb.org','www.steptoe.com',
-         'rollcall.com','appropriations.house.gov','democrats-appropriations.house.gov','www.duckworth.senate.gov','www.agriculture.senate.gov','www.epa.gov','www.bls.gov','www.investing.com'}
+         'rollcall.com','appropriations.house.gov','democrats-appropriations.house.gov','www.duckworth.senate.gov','www.agriculture.senate.gov','www.epa.gov','www.bls.gov','www.investing.com','clerk.house.gov','www.dailypress.senate.gov','www.senate.gov'}
 
 
 def check(condition):

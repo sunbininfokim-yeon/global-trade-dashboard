@@ -858,5 +858,6 @@
     mount.innerHTML = '';
   });
 
-  window.ShippingBunker = { render, renderIntraAsiaPanel, engine };
+  // PRICE_DEFAULTS: the global container flow page prices a lane's voyage with the same assumptions.
+  window.ShippingBunker = { render, renderIntraAsiaPanel, engine, PRICE_DEFAULTS };
 })();

@@ -1,6 +1,7 @@
 const euSources = {
   sandStandard: ['EU 관보 · 콘크리트용 골재 EN 12620', 'https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ%3AC%3A2017%3A435%3AFULL#page=67'],
   silicaDust: ['EU 작업장 결정질 실리카 분진', 'https://eur-lex.europa.eu/eli/dir/2017/2398/oj/eng'],
+  cbamSteel: ['EU 집행위 · 철강 CBAM 실무 지침', 'https://taxation-customs.ec.europa.eu/document/download/3eb64513-8255-4c71-875a-bd0a8c7ff772_en?filename=Guidance+No.+5d+-+Sector-specific+guidance+document+on+iron+and+steel.pdf'],
   cbamAluminium: ['CBAM 부속서 I·II · 알루미늄', 'https://eur-lex.europa.eu/eli/reg/2023/956/2025-10-20/eng'],
   maritimeEts: ['EU 집행위 · 해운 EU ETS 적용범위', 'https://climate.ec.europa.eu/areas-action/transport-decarbonisation/reducing-emissions-shipping-sector/faq-maritime-transport-eu-emissions-trading-system-ets_en'],
   maritimeMrv: ['EU 관보 · 해운 MRV 개정', 'https://eur-lex.europa.eu/eli/reg/2023/957/oj/eng'],
@@ -74,6 +75,19 @@ const metalReview = {
   reach: '금속 형태와 순도·합금 조성에 따라 수입 물질의 REACH 등록 범위와 CLP 분류를 확인합니다. 제품 성형 상태와 실제 EU 사용 용도를 확인합니다.',
   checklist: ['제련소·제조사, 비특혜 원산지, 전체 CN 코드, 순중량과 성분 성적서', '공급망 등록 범위와 SDS 해당 여부, 신고일의 관세·제재·무역구제 조치'],
   sources: ['cn', 'cbam', 'reach', 'taric'],
+};
+
+const steelReview = {
+  ...metalReview,
+  codeType: 'CN 호',
+  mass: true,
+  cbam: 'CBAM 부속서 I 대상 철강입니다. 2026년에는 부속서 II에 따라 직접 내재배출을 산정하며, 해당 전구물질의 내재배출도 산정 규칙에 따라 반영합니다. 비용 계산은 면제 원산지 등 별도 예외가 없는 EU 수입을 기준으로 합니다.',
+  reach: '제품 형태에 따라 REACH에서 물질·혼합물 또는 완제품으로 보는지 확인합니다. 그에 따라 성분별 등록, 제한 및 공급망 정보 제공 요건을 대조하세요.',
+  clpNote: '철강이 REACH상 완제품인지, 합금 등 물질·혼합물 형태로 공급되는지에 따라 CLP 분류·표지와 SDS 제공 여부를 확인합니다.',
+  otherLabel: '건설제품 규정',
+  other: '건설제품으로 유통하는 경우 제품·용도에 맞는 EU 조화 기술사양과 성능선언·CE 표시 경로를 확인합니다.',
+  checklist: [...metalReview.checklist, '생산 경로, 생산시설별 직접 내재배출과 해당 전구물질 자료, 제품 톤당 무상할당 조정값과 수입 분기'],
+  sources: [...metalReview.sources, 'cbamSteel', 'cbamAmendment', 'cbamEmissions', 'cbamDefaults'],
 };
 
 const aluminiumReview = {
@@ -182,6 +196,23 @@ const euProducts = {
     items: [
       { ...shippingReview, name: '건화물 벌크선 운항', code: '벌크선' },
       { ...shippingReview, name: '일반화물선 운항', code: '일반화물선', generalCargo: true },
+    ],
+  },
+  steel: {
+    context: '2026년 CBAM 부속서 I의 철강 대표 품목입니다. 철강 전 품목에 일괄 적용되는 규정은 아니므로 수입신고에 쓰는 전체 CN 코드로 대조하세요.',
+    items: [
+      { ...steelReview, name: '열연 평판제품 · 철·비합금강', code: '7208' },
+      { ...steelReview, name: '냉연 평판제품 · 철·비합금강', code: '7209' },
+      { ...steelReview, name: '클래드·도금·도포 평판제품 · 철·비합금강', code: '7210' },
+      { ...steelReview, name: '기타 철강제 관·중공 프로파일', code: '7306' },
+      { ...steelReview, name: '철강제 나사·볼트·너트 등', code: '7318' },
+      {
+        ...metalReview, name: '철강 스크랩·재용해용 스크랩 잉곳', code: '7204', codeType: 'CN 호',
+        cbam: 'CN 7204는 CBAM 부속서 I의 철강 범위에서 제외됩니다. 이 코드로 신고하는 물품에는 CBAM 인증서 부담이 없습니다.',
+        reach: '물품의 수입 상태와 폐기물 분류를 먼저 확인합니다. 폐기물에서 회수해 판매하는 물질은 REACH 의무와 면제 요건을 별도로 확인하세요.',
+        clpNote: '폐기물인지, 회수된 물질 또는 혼합물인지에 따라 CLP 적용 여부를 확인합니다.',
+        checklist: ['CN 7204 분류 근거와 물품 상태, 원산지·수입신고 자료', '폐기물로 분류되면 별도 반입·운송 요건 확인'],
+      },
     ],
   },
   metals: {
