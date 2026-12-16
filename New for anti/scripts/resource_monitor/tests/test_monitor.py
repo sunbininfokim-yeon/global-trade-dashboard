@@ -76,7 +76,7 @@ class SnapshotTests(unittest.TestCase):
 
     def test_bundle(self):
         self.assertEqual(validate(self.files)["mismatch"], 202)
-        self.assertEqual(len(self.files["country_crosswalk.json"]), 141)
+        self.assertEqual(len(self.files["country_crosswalk.json"]), 142)
 
     def test_saudi(self):
         facilities = self.files["countries/SAU.json"]
@@ -105,3 +105,56 @@ class SnapshotTests(unittest.TestCase):
                 validate_record(bad, "SAU")
         with self.assertRaises(ValueError):
             validate_record(dict(f, source={}), "SAU")
+
+
+class RegionalTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.files = load_bundle(DATA)
+        cls.region = cls.files["audit/geo_check_report.json"]["mena"]
+        cls.records = [f for iso in cls.region["countries"]
+                       for f in cls.files.get("countries/" + iso + ".json", [])]
+
+    def test_scope_and_map_exclusions(self):
+        countries = self.region["countries"]
+        self.assertEqual(len(countries), 18)
+        self.assertNotIn("SAU", countries)
+        self.assertTrue(all("detail" not in x for x in self.files["countries/SAU.json"]))
+        self.assertEqual(countries["LBN"], {"status": "not_covered", "facilities": None})
+        self.assertEqual(countries["BHR"]["markers"], 0)
+        self.assertEqual(len(self.records), 714)
+        self.assertEqual(sum(r.get("markers", 0) for r in countries.values()), 656)
+        self.assertEqual(sum(len(r.get("missing_points", [])) for r in countries.values()), 32)
+        self.assertEqual(sum(len(r.get("mismatches", [])) for r in countries.values()), 26)
+
+    def test_gist_unit_identity(self):
+        plants = [r for r in self.records if r["facility_type"] == "steel_plant"]
+        self.assertEqual(len(plants), 101)
+        units = [u for r in plants for u in r["detail"]["units"]]
+        self.assertEqual(len(units), 339)
+        self.assertEqual(len({u["id"] for u in units}), 339)
+        self.assertEqual(Counter(u["type"] for u in units),
+                         {"EAF": 165, "DRI": 122, "IF": 30, "BF": 11, "BOF": 11})
+        sample = next(r for r in plants if r["id"] == "gem-gist:P100000120444")
+        self.assertTrue(any(u["id"] == "U100000140982" and u["start_date"] == 1958
+                            and u["retired_date"] == 2021 for u in sample["detail"]["units"]))
+
+    def test_projects_are_not_facilities(self):
+        fields = [r for r in self.records if r["facility_type"] == "oil_gas_field"]
+        self.assertEqual(len(fields), 560)
+        projects = [p["id"] for f in fields for p in f["detail"].get("projects", [])]
+        self.assertEqual((len(projects), len(set(projects))), (86, 28))
+        self.assertEqual(len(self.region["self_references"]), 34)
+        self.assertFalse(any("projects" in f["detail"] for f in fields if f["name"].startswith("Belayim ")))
+
+    def test_no_date_invention(self):
+        mine = next(r for r in self.records if r["id"] == "gem-giomt:P100000128558")
+        self.assertIsNone(mine["detail"]["start_date"])
+        self.assertEqual(self.region["date_review"], [{"id": mine["id"], "start_date": "1905-07-09"}])
+
+    def test_foreign_project_rejected(self):
+        from regional import link_projects
+        r = {"Country/Area": "Egypt", "Project ID": "L1", "Project Name": "Test",
+             "Units (list of IDs)": "L2"}
+        with self.assertRaises(ValueError):
+            link_projects([(2, r)], {"L2": {"country_iso3": "IRQ"}}, {"Egypt": "EGY"}, {})

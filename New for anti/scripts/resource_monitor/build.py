@@ -8,6 +8,7 @@ from pathlib import Path
 
 from fetch_gem import CACHE, DATA, SOURCES, verify, workbook
 from geo import World
+from regional import MENA, QUEUE, add_detail, add_furnaces, coverage, link_projects
 
 BORDER_KM = 15
 MODULES = {
@@ -112,13 +113,15 @@ def facility(key, uid, name, country, row, raw, owner, audit, cross):
     fid = f"gem-{key}:{uid}"
     if not uid or not name:
         raise ValueError(fid)
-    return dict(id=fid, name=name, facility_type=kind,
+    record = dict(id=fid, name=name, facility_type=kind,
                 commodities=FUELS[row["Fuel type"]] if key == "goget" else products,
                 country_iso3=cross[country],
                 shared_with=shared(name, country, cross) if key == "goget" else [],
                 location=point(row, audit, fid), status=STATUS.get((raw or "").lower(), "unknown"),
                 status_raw=raw or None, operator=row.get("Operator") or None,
                 owners=owners(owner), metrics=[], source=source(key))
+    add_detail(record, key, row, audit)
+    return record
 
 
 def oil_gas(book, audit, cross):
@@ -141,6 +144,7 @@ def oil_gas(book, audit, cross):
             if not fuel or not classification or "[not stated]" in basis:
                 basis = None
             add_metric(field, kind, r[q], r[unit], r["Data Year"], basis, audit)
+    link_projects(rows(book, "Project-level main data"), fields, cross, audit["mena"])
     return fields.values()
 
 
@@ -225,6 +229,7 @@ def generate(cache, cross):
     audit = dict(counts=Counter(), invalid_coordinates=[], missing_points=[], mismatches=[],
                  coal_phases={}, incomplete_metrics=Counter(), near_border=[], shared=[],
                  map_exceptions=world.special, border_km=BORDER_KM)
+    audit["mena"] = {"date_review": [], "self_references": []}
     distances = []
     seen = set()
     for key, adapter in [("goget", oil_gas), ("gcmt", coal), ("giomt", ore), ("gist", steel)]:
@@ -258,10 +263,13 @@ def generate(cache, cross):
     audit["no_map_feature"] = {iso: len(shards[iso]) for iso in sorted(shards.keys() - world.countries)}
     audit["special_areas"] = {iso: [f["id"] for f in shards.get(iso, [])]
                               for iso in ("ESH", "PSE", "TWN", "XKX")}
+    add_furnaces(cache, shards, cross, rows)
+    audit["mena"]["countries"] = coverage(shards)
     index = country_index(shards, world.countries)
     manifest = dict(version=1, sources=SOURCES, modules={
         key: dict(facility_type=kind, commodities=products) for key, (kind, products) in MODULES.items()},
         deferred_metals=METALS, country_summary="deferred", review_required=bool(audit["mismatches"]),
+        regional_detail={"mena": list(MENA)}, expansion_order=QUEUE,
         copyright="© Global Energy Monitor",
         license_url="https://creativecommons.org/licenses/by/4.0/",
         changes="Selected facility data, normalized status and ownership, assigned ISO3, rounded and checked coordinates.")

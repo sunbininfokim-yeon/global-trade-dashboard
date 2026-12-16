@@ -45,7 +45,7 @@ def download(url):
 def check_updates():
     changed = []
     for key, src in SOURCES.items():
-        if key == "world":
+        if key in ("world", "gist_iron", "gist_steel"):
             continue
         page = download(src["url"]).decode()
         citation = re.search(r"<subtitle>([^<]+)</subtitle>", page, re.I)

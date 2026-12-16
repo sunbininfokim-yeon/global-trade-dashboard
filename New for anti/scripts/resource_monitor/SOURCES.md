@@ -14,7 +14,7 @@ GEM 공식 다운로드 양식으로 받은 XLSX 4종의 About 또는 README에�
 
 - GOGET의 359개 상위 프로젝트(61개국·지역, SAU 4행)는 별도 집계하지 않는다. 618개 단위의 좌표가 비어 있다. 사우디 29행은 모두 좌표가 있고 운영사는 Saudi Arabian Oil이다. 쿠웨이트 주 국가 7행이 이름에 사우디를 함께 적었다.
 - GCMT는 미폐쇄 5,390행(64개국·지역)과 폐쇄 1,754행(39개국·지역)이다. 폐쇄 시트에서 좌표 누락 2행, 형식·범위 오류 4행을 확인했다. 사우디 행이 없다는 사실만 확인할 수 있다.
-- GIST의 부속 철·철강 설비 및 소비량 파일은 시설 수나 지표에 쓰지 않는다. 제철소 파일의 생산 유형별 수치를 그대로 구분한다.
+- GIST 부속 설비 파일은 MENA의 제철소 상세에만 사용하며 시설 수나 지표에 합치지 않는다. 소비량 파일은 제외한다. 제철소 파일의 생산 유형별 수치를 그대로 구분한다.
 - 릴리스는 원본이 밝힌 월까지 기록한다. 아래는 각 통합문서의 시설·지표 시트 전체 헤더다. 설명·변경 이력은 제외했다. GEM Wiki 본문, 지도용 대체 좌표, 유료 DB 및 OSM은 사용하지 않았다.
 
 ## [Global Oil and Gas Extraction Tracker](https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker)
@@ -116,3 +116,49 @@ GEM 공식 다운로드 양식으로 받은 XLSX 4종의 About 또는 README에�
 **Plant production** · 1,393행 · 10열
 
 `GEM plant ID`, `Plant name (English)`, `Type of production`, `2019`, `2020`, `2021`, `2022`, `2023`, `2024`, `2025`
+
+## MENA 보강에 사용한 GIST 부속 원본
+
+2026-12-16에 [GIST 공식 다운로드](https://globalenergymonitor.org/projects/global-iron-steel-tracker)에서 받은 두 파일의 About에서 같은 문구와 권장 표기를 각각 확인했다.
+
+> Copyright © Global Energy Monitor. Global Iron and Steel Tracker, December 2026 (V1) release. Distributed under a Creative Commons Attribution 4.0 International License.
+
+> Global Energy Monitor, Global Iron and Steel Tracker, December 2026 (V1) release.
+
+두 파일 모두 설비 ID, 소속 제철소 ID, 국가·지역, 설비명, 상태, 가동 시작일, 은퇴일을 사용한다. 설비별 좌표와 위치 정확도 열은 없다. 원본 제철소 좌표를 설비 좌표로 복사하지 않는다. 설비 개수는 연간 생산량 또는 용량이 아니다.
+
+### Iron unit data · 2026-12 V1
+
+[원본 객체](https://nyc3.digitaloceanspaces.com/data-release-hub/Heavy-Industry-Program/GIST-iron-and-steel/Official-data-download/2026-12/Iron%20unit%20data%20-%20Global%20Iron%20and%20Steel%20Tracker%20-%20December%202026%20%28V1%29.xlsx) · 448,994 bytes · SHA256 `ed5e15140af7eff9326c44658c46e681e4af8f0faaf49df1b9afb8fe1a753b3b`
+
+설비 2,309행 · 국가·지역 72곳 · 사우디 10행(보강 제외). 고로 개수 이력(Blast furnace relinings)은 제외한다.
+
+**Blast furnaces** · 1,659행
+
+`GEM plant ID`, `GEM unit ID`, `Unit name`, `GEM wiki Page`, `Country/area`, `Unit status`, `Announced date`, `Construction date`, `Start date`, `Unit age (years)`, `Pre-retirement announcement date`, `Idled date`, `Retired date`, `Furnace manufacturer`, `Furnace model`, `Current capacity (ttpa)`, `Current size (m3)`, `CCS/CCUS`, `Most recent relining`
+
+**Direct reduced iron furnaces** · 650행
+
+`GEM plant ID`, `GEM unit ID`, `Unit name`, `GEM wiki page`, `Country/area`, `Unit status`, `Announced date`, `Construction date`, `Start date`, `Unit age`, `Pre-retirement announcement date`, `Idled date`, `Retired date`, `Furnace manufacturer`, `Furnace model`, `Furnace type`, `Current capacity (ttpa)`, `Furnace height`, `Furnace diameter`, `CCS/CCUS`, `Current or initial Reductant`, `Gas reductant`, `Current or initial hydrogen reductant color`, `Hydrogen reductant status`, `Future hydrogen reductant color`, `Hydrogen reductant conversion date`
+
+### Steel unit data · 2026-12 V1
+
+[원본 객체](https://nyc3.digitaloceanspaces.com/data-release-hub/Heavy-Industry-Program/GIST-iron-and-steel/Official-data-download/2026-12/Steel%20unit%20data%20-%20Global%20Iron%20and%20Steel%20Tracker%20-%20December%202026%20%28V1%29.xlsx) · 566,996 bytes · SHA256 `723fbab32588823a0bf1a0183b442a8fefbac71966738ff5f96762bc1c9fd85c`
+
+설비 3,554행 · 국가·지역 90곳 · 사우디 25행(보강 제외). 고로 개수 이력(Blast furnace relinings)은 제외한다.
+
+**Electric arc furnaces** · 1,406행
+
+`GEM plant ID`, `GEM unit ID`, `Unit name`, `GEM wiki page`, `Country/area`, `Unit status`, `Announced date`, `Construction date`, `Start date`, `Unit age`, `Pre-retirement announcement date`, `Idled date`, `Retired date`, `Furnace manufacturer`, `Furnace model`, `Current capacity (ttpa)`, `Current size (tonnes)`, `Scrap-based`, `% scrap`, `% DRI`, `% HBI`, `% sponge iron (unknown if DRI or HBI)`, `% basic/merchant pig iron`, `% granulated pig iron`, `% pig iron (unknown if basic/merchant or granulated)`, `% other iron`, `% known total`
+
+**Basic oxygen furnaces** · 1,533행
+
+`GEM plant ID`, `GEM unit ID`, `Unit name`, `GEM wiki page`, `Country/area`, `Unit status`, `Announced date`, `Construction date`, `Start date`, `Unit age`, `Pre-retirement announcement Date`, `Idled date`, `Retired date`, `Furnace manufacturer`, `Furnace model`, `Current capacity (ttpa)`, `Current size`, `Current size unit`
+
+**Induction furnaces** · 605행
+
+`GEM plant ID`, `GEM unit ID`, `Unit name`, `GEM wiki page`, `Country/area`, `Unit status`, `Announced date`, `Construction date`, `Start date`, `Unit age`, `Pre-retirement announcement date`, `Idled date`, `Retired date`, `Furnace manufacturer`, `Furnace model`, `Current capacity (ttpa)`, `Current size (tonnes)`, `Scrap-based`, `% scrap`, `% DRI`, `% HBI`, `% sponge iron (unknown if DRI or HBI)`, `% basic/merchant pig iron`, `% granulated pig iron`, `% pig iron (unknown if basic/merchant or granulated)`, `% other iron`, `% known total`
+
+**Open hearth furnaces** · 10행
+
+`GEM plant ID`, `GEM unit ID`, `Unit name`, `GEM wiki page`, `Country/area`, `Unit status`, `Announced date`, `Construction date`, `Start date`, `Unit age`, `Pre-retirement announcement Date`, `Idled date`, `Retired date`, `Furnace manufacturer`, `Furnace model`, `Current capacity (ttpa)`, `Current size`, `Current size unit`

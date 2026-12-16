@@ -6,6 +6,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
+from regional import DETAILS, FURNACES, MENA, QUEUE, coverage
 from build import DATA, METALS, MODULES, SOURCES, country_index, encode, generate, source
 
 CHECKS = {"ok", "near_border", "offshore_ok", "mismatch"}
@@ -67,6 +68,34 @@ def load_bundle(folder):
             for p in sorted(folder.rglob("*.json"))}
 
 
+def validate_regional(shards, manifest, audit):
+    require(manifest["regional_detail"] == {"mena": list(MENA)} and
+            manifest["expansion_order"] == QUEUE, "regional scope")
+    unit_ids = set()
+    for iso, items in shards.items():
+        for f in items:
+            fid = f["id"]
+            require(("detail" in f) == (iso in MENA), fid)
+            if iso not in MENA:
+                continue
+            key = fid.partition(":")[0].removeprefix("gem-")
+            detail = f["detail"]
+            require(DETAILS[key].keys() <= detail.keys(), fid)
+            for project in detail.get("projects", []):
+                require(key == "goget" and re.fullmatch(r"L\d+", project["id"]) and
+                        string(project["name"]) and fid != "gem-goget:" + project["id"], fid)
+            for unit in detail.get("units", []):
+                uid = unit["id"]
+                file_key = unit["source_key"]
+                require(key == "gist" and re.fullmatch(r"U\d+", uid) and uid not in unit_ids, fid)
+                require(unit["type"] in FURNACES[file_key].values() and
+                        SOURCES[file_key]["license"] == "CC BY 4.0" and
+                        SOURCES[file_key]["release"] == f["source"]["release"], uid)
+                unit_ids.add(uid)
+    require(coverage(shards) == audit["mena"]["countries"], "MENA coverage")
+    print("MENA", sum(len(shards.get(i, [])) for i in MENA), "facilities,", len(unit_ids), "furnaces")
+
+
 def validate(bundle):
     index = bundle["index.json"]
     cross = bundle["country_crosswalk.json"]
@@ -78,7 +107,7 @@ def validate(bundle):
             "invalid crosswalk")
     require(all(re.fullmatch("[A-Z]{3}", iso) and iso != "ATA" for iso in index), "invalid ISO3")
     shards = {Path(k).stem: v for k, v in bundle.items() if k.startswith("countries/")}
-    require(set(shards) == set(cross.values()), "crosswalk and shard countries differ")
+    require(set(shards) == set(cross.values()) - {"FLK"}, "crosswalk and shard countries differ")
     records = {}
     for iso, items in shards.items():
         require(isinstance(items, list) and items, iso)
@@ -87,6 +116,7 @@ def validate(bundle):
             require(set(f["shared_with"]) <= index.keys(), f["id"])
             require(f["id"] not in records, f["id"])
             records[f["id"]] = f
+    validate_regional(shards, manifest, audit)
     require(index == country_index(shards, set(index)), "index count or coverage status")
     counts = Counter(f["geo_check"] or "no_point" for f in records.values())
     require(counts == audit["counts"], "audit counts")
