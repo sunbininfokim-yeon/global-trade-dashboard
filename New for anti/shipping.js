@@ -2214,6 +2214,26 @@
   };
   const loadGlobalMix = lazyJson(GLOBAL_MIX_URL);
   const loadGlobalLanes = lazyJson(GLOBAL_LANES_URL);
+  // shipping_insurance.yml: JWC Listed Areas (public war-risk area circular)
+  // joined to the corridors above. Areas only -- premium rates are not public.
+  const loadInsurance = lazyJson('/public/data/shipping_insurance_v1.json');
+  const jwcAreasFor = (ins, id) => {
+    const ids = asArray(asArray(ins?.corridors).find(c => c.id === id)?.jwc_listed_areas);
+    return asArray(ins?.jwc?.areas).filter(a => ids.includes(a.id));
+  };
+  const jwcSource = ins => {
+    const j = ins?.jwc || {};
+    const when = j.circular_date ? formatDate(j.circular_date) : j.circular_month ? `${j.circular_month} 게시` : '';
+    return `${escapeHtml(j.circular || 'JWC')}${when ? ` (${escapeHtml(when)})` : ''}${j.latest_pdf_url ? ` · <a href="${escapeHtml(j.latest_pdf_url)}" target="_blank" rel="noopener">원문 PDF ↗</a>` : ''}${j.status === 'stale' ? ' · <span style="color:#fbbf24">최근 수집 실패, 이전 회람 기준</span>' : ''}`;
+  };
+  // One callout for the JWC listed areas a lane/route/chokepoint passes through.
+  const jwcNote = (ins, ids, corridorName) => {
+    const hits = new Map();
+    asArray(ids).forEach(id => jwcAreasFor(ins, id).forEach(a => hits.set(a.id, { area: a, ids: [...(hits.get(a.id)?.ids || []), id] })));
+    if (!hits.size) return '';
+    return `<div class="shipping-callout gflow-jwc"><strong>전쟁위험 지정 해역 통과 (JWC):</strong> ${[...hits.values()].map(({ area, ids: via }) => `${escapeHtml(area.name_ko)} <small style="color:#94a3b8">— ${escapeHtml(via.map(corridorName).join('·'))}</small>`).join(' · ')}<br>
+      <small style="color:#94a3b8">로이즈 시장 합동전쟁위원회가 지정한 해역입니다. 들어가는 배는 보통 보험사에 미리 알리고 추가 전쟁위험 보험료를 따로 협의합니다. 요율은 공개되지 않습니다. ${jwcSource(ins)}</small></div>`;
+  };
   // Whole world, Atlantic on the left: the Americas' east coast near -80, the
   // US west coast wraps to 242.
   const GMAP = { W: 960, H: 450, lon0: -100, lon1: 260, lat0: -52, lat1: 70 };
@@ -2250,7 +2270,7 @@
 
   const renderGlobalCargoInto = (pane, point) => {
     pane.innerHTML = '<p class="shipping-empty">30개 경제권 교역 자료를 불러오는 중…</p>';
-    Promise.all([loadGlobalMix(), loadGlobalLanes(), loadWorldGeo().catch(() => null)]).then(([mix, lanes, geo]) => {
+    Promise.all([loadGlobalMix(), loadGlobalLanes(), loadWorldGeo().catch(() => null), loadInsurance().catch(() => null)]).then(([mix, lanes, geo, ins]) => {
       if (!pane.isConnected) return;
       const corridor = asArray(mix.corridors).find(c => c.id === point.id);
       if (!corridor) {
@@ -2307,6 +2327,7 @@
           ${kpi('적재 컨테이너 (연, 추정)', finite(corridor.container_core_teu_est) ? formatTeuShort(corridor.container_core_teu_est) : '—', `국가 쌍 구간 ${formatNumber(corridor.pairs)}개`)}
         </div>
         ${observedNote}
+        ${jwcNote(ins, [point.id], id => asArray(mix.corridors).find(c => c.id === id)?.name_ko || id)}
         <div style="margin:10px 0">${asArray(corridor.top_chapters).map(c => `<span class="shipping-chip"><i class="mix-dot" style="background:${mixColor(c.hs2)}"></i>${escapeHtml(c.name_ko)} ${formatPct(c.share * 100, 0)}</span>`).join(' ')}</div>
         <div class="cascade-map-wrap"><svg viewBox="0 0 ${GMAP.W} ${GMAP.H}" class="cascade-map-svg" role="img" aria-label="${escapeHtml(point.name_ko)}을 지나는 컨테이너 화물 흐름">
           <rect width="${GMAP.W}" height="${GMAP.H}" fill="#0b1220" />
@@ -3358,7 +3379,7 @@
 
   const renderGlobalFlowsInto = mount => {
     mount.innerHTML = '<p class="shipping-empty">30개 경제권 교역 자료를 불러오는 중…</p>';
-    Promise.all([loadGlobalMix(), loadGlobalLanes(), loadWorldGeo().catch(() => null), loadIntraAsia().catch(() => null), loadFuelMarket().catch(() => null)]).then(([mix, lanes, geo, monitor, fuelMarket]) => {
+    Promise.all([loadGlobalMix(), loadGlobalLanes(), loadWorldGeo().catch(() => null), loadIntraAsia().catch(() => null), loadFuelMarket().catch(() => null), loadInsurance().catch(() => null)]).then(([mix, lanes, geo, monitor, fuelMarket, ins]) => {
       if (!mount.isConnected) return;
       const countries = asArray(mix.countries);
       const pairs = asArray(mix.pairs);
@@ -3370,6 +3391,8 @@
       const laneOf = (a, b) => byNodes.get(`${a}|${b}`) || byNodes.get(`${b}|${a}`);
       const corridorName = id => asArray(mix.corridors).find(c => c.id === id)?.name_ko || asArray(lanes.corridors).find(c => c.id === id)?.name_ko || id;
       const observed = id => asArray(mix.observed_check?.corridors).find(r => r.id === id);
+      const jwcListed = new Set(asArray(ins?.corridors).filter(c => asArray(c.jwc_listed_areas).length).map(c => c.id));
+      const jwc = ids => jwcNote(ins, ids, corridorName);
       const annual = p => p.container_core_usd_annualized ?? p.container_core_usd;
       const top = p => asArray(p.top_container_chapters).map(c => chapterRow(c, names));
       const selectable = new Set(countries.map(c => c.iso3));
@@ -3410,7 +3433,7 @@
         }).join('');
         const boxes = asArray(lanes.corridors).map(c => asArray(c.bboxes).map(([w, s, e, n]) => GF_COPIES.map(dx => {
           const x0 = gfX(gfWrap(w, lon0) + dx, lon0);
-          return `<rect x="${x0.toFixed(1)}" y="${gY(n).toFixed(1)}" width="${((e - w) / 360 * GMAP.W).toFixed(1)}" height="${(gY(s) - gY(n)).toFixed(1)}" fill="none" stroke="#64748b" stroke-dasharray="2 2" stroke-width="0.6" opacity="0.7"><title>${escapeHtml(c.name_ko)}</title></rect>`;
+          return `<rect x="${x0.toFixed(1)}" y="${gY(n).toFixed(1)}" width="${((e - w) / 360 * GMAP.W).toFixed(1)}" height="${(gY(s) - gY(n)).toFixed(1)}" fill="none" stroke="${jwcListed.has(c.id) ? '#f87171' : '#64748b'}" stroke-dasharray="2 2" stroke-width="${jwcListed.has(c.id) ? 1.2 : 0.6}" opacity="${jwcListed.has(c.id) ? 0.9 : 0.7}"><title>${escapeHtml(c.name_ko + (jwcListed.has(c.id) ? ' · 전쟁위험 지정 해역(JWC)에 걸침' : ''))}</title></rect>`;
         }).join('')).join('')).join('');
         // Labels only for the chosen lane's ends (or a route's four largest lanes): Europe crowds otherwise.
         const highlighted = new Set(segments.filter(s => s.label ?? s.active).flatMap(s => [s.lane.a, s.lane.b]));
@@ -3436,7 +3459,7 @@
             <g data-gflow-pan>${gflowLand(geo, selectable, origin, lon0)}${boxes}${flows}${ports}</g>
           </svg></div>
           <div class="mix-legend"><span>선 색 = 1위 품목:</span>${legend}</div>
-          <div class="mix-legend"><span>굵기 = 연간 컨테이너 화물액</span><span>점선 상자 = 해협·회랑</span><span><i style="background:transparent;border:1px dashed #a78bfa;border-radius:50%"></i>환적 허브</span><span>지도를 좌우로 끌면 돌아갑니다</span></div>`;
+          <div class="mix-legend"><span>굵기 = 연간 컨테이너 화물액</span><span>점선 상자 = 해협·회랑${jwcListed.size ? ' (<b style="color:#f87171">빨강</b> = 전쟁위험 지정 해역에 걸침)' : ''}</span><span><i style="background:transparent;border:1px dashed #a78bfa;border-radius:50%"></i>환적 허브</span><span>지도를 좌우로 끌면 돌아갑니다</span></div>`;
       };
 
       // All routes: every pair's sea legs summed per lane, each direction kept.
@@ -3482,6 +3505,7 @@
           <div class="mix-map-grid" style="margin:8px 0"><p class="shipping-note" style="margin:0"><strong>${escapeHtml(a)} → ${escapeHtml(b)}</strong><br>${list(true)}</p><p class="shipping-note" style="margin:0"><strong>${escapeHtml(b)} → ${escapeHtml(a)}</strong><br>${list(false)}</p></div>
           <p class="shipping-note"><strong>지나는 해협·회랑:</strong> ${crossed.length ? crossed.map(id => escapeHtml(corridorName(id))).join(' · ') : '없음 (열린 바다)'}</p>
           ${diverted.length ? `<div class="shipping-callout"><strong>지금 실제 통항:</strong> ${diverted.map(id => `${escapeHtml(corridorName(id))} 최단 항로 기준의 약 ${formatPct(observed(id).vs_baseline * 100, 0)}`).join(' · ')}만 지나고 있습니다. 이 항로 화물의 상당 부분은 다른 길로 돌고 있을 수 있습니다.</div>` : ''}
+          ${jwc(crossed)}
           ${fuelBlock(lane)}`;
       };
 
@@ -3543,6 +3567,7 @@
           <div>${top(p).map(c => `<span class="shipping-chip" title="HS ${escapeHtml(c.hs2)}"><i class="mix-dot" style="background:${mixColor(c.hs2)}"></i>${escapeHtml(c.name_ko)} ${formatPct((c.share || 0) * 100, 0)}</span>`).join('')}</div>
           <p class="shipping-note"><strong>지나는 해협·회랑:</strong> ${crossed.length ? crossed.map(([id, share]) => `${escapeHtml(corridorName(id))}${share < 0.999 ? ` (${formatPct(share * 100, 0)})` : ''}`).join(' · ') : '없음'}${asArray(p.legs).length > 1 ? ` — ${asArray(p.legs).map(l => `${escapeHtml(nodeName(l.a))}→${escapeHtml(nodeName(l.b))} ${formatPct(l.share * 100, 0)}`).join(', ')}` : ''}</p>
           ${diverted.length ? `<div class="shipping-callout"><strong>지금 실제 통항:</strong> ${diverted.map(([id]) => `${escapeHtml(corridorName(id))} 최단 항로 기준의 약 ${formatPct(observed(id).vs_baseline * 100, 0)}`).join(' · ')}만 지나고 있습니다. 이 화물의 상당 부분은 다른 길(희망봉 등)로 돌고 있을 수 있습니다.</div>` : ''}
+          ${jwc(crossed.map(([id]) => id))}
           ${['HKG', 'SGP'].includes(p.origin) ? `<p class="shipping-note"><strong>재수출 주의:</strong> ${escapeHtml(name(p.origin))} 수출의 상당 부분은 재수출이라 실제 원산지가 다를 수 있습니다.</p>` : ''}`;
       };
 
@@ -3633,6 +3658,42 @@
         <p class="shipping-note">왼쪽 세 칸은 모든 화물이 최단 바닷길로 간다고 볼 때의 값입니다. 오른쪽은 PortWatch가 관측한 최근 1년 컨테이너 통항을 모델과 비교해, 최단 항로대로 다니는 ${escapeHtml(asArray(mix.observed_check?.baseline_corridors).map(corridorName).join('·'))}의 평소 비율로 나눈 값입니다. 실제 항로는 상황마다 달라지므로 모델을 관측에 맞춰 고치지 않고 나란히 보여 줍니다. 해협을 고른 상세(초크포인트 모니터 → 컨테이너 화물 탭)에는 국가 쌍 흐름과 봉쇄 시 우회가 있습니다.</p>`,
         badge('관측 + 계산', 'estimated', 'Comtrade 국가 쌍 × searoute · PortWatch 해협 통항'));
 
+      // ---- war-risk insurance: JWC listed areas x corridor cargo, observed transits, detour.
+      const insurancePanel = () => {
+        if (!ins?.jwc) return '';
+        const rows = asArray(ins.corridors).slice().sort((a, b) => (asArray(b.jwc_listed_areas).length - asArray(a.jwc_listed_areas).length) || ((b.cargo_value_usd || 0) - (a.cargo_value_usd || 0)));
+        // Suez and Bab el-Mandeb carry largely the same Asia-Europe boxes: count the larger once.
+        const RED_SEA = ['suez', 'bab_el_mandeb'];
+        const listedRows = rows.filter(c => jwcListed.has(c.id));
+        const listedUsd = listedRows.filter(c => !RED_SEA.includes(c.id)).reduce((t, c) => t + (c.cargo_value_usd || 0), 0)
+          + Math.max(0, ...listedRows.filter(c => RED_SEA.includes(c.id)).map(c => c.cargo_value_usd || 0));
+        const areaName = id => asArray(ins.jwc.areas).find(a => a.id === id)?.name_ko || id;
+        const listedAreas = asArray(ins.jwc.areas).filter(a => a.listed);
+        const unlisted = asArray(ins.jwc.areas).filter(a => !a.listed);
+        return panel('MARINE WAR RISK', '해운보험 — 전쟁위험 지정 해역과 지나는 화물', `
+          <p class="shipping-note" style="margin-top:0">로이즈 시장 합동전쟁위원회(JWC)가 지정한 해역에 들어가는 배는 보통 보험사에 미리 알리고 추가 전쟁위험 보험료를 따로 냅니다. 그 해역에 걸친 해협을 지나는 컨테이너 화물가액(최단 항로 기준)과, 실제로 그 길을 피하고 있는지(PortWatch 통항), 피하면 얼마나 더 가는지를 나란히 놓았습니다.</p>
+          <div class="shipping-kpi-grid">
+            ${kpi('지정 해역', `${formatNumber(listedAreas.length)}곳`, jwcSource(ins).replace(/<[^>]+>/g, '').replace('원문 PDF ↗', '').trim())}
+            ${kpi('지정 해역을 지나는 화물 (연)', formatUsdShort(listedUsd), '최단 항로 기준 · 수에즈와 바브엘만데브는 같은 화물이라 한 번만')}
+          </div>
+          ${table(['해협·회랑', '전쟁위험 지정 해역', { label: '지나는 화물 (연)', align: 'right' }, { label: '지금 실제 통항', align: 'right' }, '피해 가면'],
+            rows.map(c => {
+              const areas = asArray(c.jwc_listed_areas);
+              const v = c.observed_vs_baseline;
+              return `<tr><td style="font-weight:500;color:#f1f5f9">${escapeHtml(c.name_ko)}</td>
+                <td>${areas.length ? `<span style="color:#f87171;font-weight:600">지정</span> <small>${escapeHtml(areas.map(areaName).join(', '))}</small>` : '<small style="color:#64748b">해당 없음</small>'}</td>
+                <td style="text-align:right;font-weight:600">${formatUsdShort(c.cargo_value_usd)}</td>
+                <td style="text-align:right">${finite(v) ? `<span style="color:${v < 0.67 || v > 1.5 ? '#fbbf24' : '#cbd5e1'}">${v < 0.67 ? `기준의 ${formatPct(v * 100, 0)} · 우회 중` : v > 1.5 ? `기준의 ${formatNumber(v, 1)}배 · 우회 화물 유입` : `평소 수준`}</span>` : '<small style="color:#64748b">관측 없음</small>'}</td>
+                <td>${finite(c.detour_extra_nm) && c.detour_extra_nm > 0 ? `${escapeHtml(c.detour_via_ko || '우회')} +${formatNumber(c.detour_extra_nm)}nm · +${formatNumber(c.detour_extra_days, 1)}일` : '<small style="color:#64748b">—</small>'}</td></tr>`;
+            }).join(''))}
+          <details class="cascade-details"><summary>지정 해역 ${formatNumber(listedAreas.length)}곳과 회람 원문 발췌</summary>
+            ${listedAreas.map(a => `<p class="shipping-note"><strong>${escapeHtml(a.name_ko)}</strong> <small style="color:#64748b">'${escapeHtml(a.matched_keyword || '')}'</small><br><small>…${escapeHtml(a.excerpt || '')}…</small></p>`).join('')}
+            ${unlisted.length ? `<p class="shipping-note">이번 회람에서 찾지 못한 해역: ${escapeHtml(unlisted.map(a => a.name_ko).join(', '))}</p>` : ''}
+          </details>
+          <p class="shipping-note">지정 여부는 회람 원문에서 해역·국가 이름을 찾아 판정했습니다(발췌로 확인). 지정은 '추가 보험료 협의 대상'이라는 뜻이고 요율이 아닙니다. 해협별 실제 전쟁위험 보험료율과 P&I 요율은 공개 공식 자료가 없어 넣지 않았습니다. 화물가액은 30개 경제권 컨테이너 교역이 최단 항로로 간다고 볼 때의 값입니다.</p>`,
+          badge('공개 회람 + 계산', 'estimated', `JWC ${ins.jwc.circular || ''} · 매주 토요일 확인`));
+      };
+
       // ---- one-ship voyage fuel on a lane: the bunker module's engine and price
       // assumptions, MRV daily burn of a large container ship (top quarter).
       const mrvBurn = (() => {
@@ -3715,6 +3776,7 @@
           <p class="shipping-note" style="margin-bottom:4px"><strong>${escapeHtml(r.bName)} → ${escapeHtml(r.aName)}</strong></p><div>${chips(d.backGoods)}</div>
           <p class="shipping-note"><strong>지나는 해협·회랑 (해상 화물 중 비중):</strong> ${d.corridors.length ? d.corridors.map(([id, share]) => `${escapeHtml(corridorName(id))} ${formatPct(share * 100, 0)}`).join(' · ') : '없음 (열린 바다)'}</p>
           ${diverted.length ? `<div class="shipping-callout"><strong>지금 실제 통항:</strong> ${diverted.map(([id]) => `${escapeHtml(corridorName(id))} 최단 항로 기준의 약 ${formatPct(observed(id).vs_baseline * 100, 0)}`).join(' · ')}만 지나고 있습니다. 이 항로 화물의 상당 부분은 다른 길로 돌고 있을 수 있습니다.</div>` : ''}
+          ${jwc(d.corridors.map(([id]) => id))}
           ${main ? `<p class="shipping-note" style="margin-bottom:4px">가장 큰 바닷길: ${escapeHtml(nodeName(main.a))} ↔ ${escapeHtml(nodeName(main.b))}</p>${fuelBlock(main)}` : ''}`;
       };
       const routeSide = r => {
@@ -3828,6 +3890,7 @@
             badge('공식 통계 + 계산', 'estimated', `UN Comtrade · ${formatDate(mix.generated_at)} 수집`))}
           ${lanePanel()}
           ${corridorPanel()}
+          ${insurancePanel()}
           ${hubPanel()}`;
         if (r?.arctic) {
           const slot = mount.querySelector('[data-gflow-arctic]');

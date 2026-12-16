@@ -89,12 +89,15 @@ def parse_jwc_page(raw_html: str, base_url: str) -> dict[str, Any]:
                 pdfs.append(url)
     jwla_pdfs = [u for u in pdfs if re.search(r"jwla", u, re.I)]
     latest_pdf = next((u for u in jwla_pdfs if latest is not None and re.search(rf"jwla[\W_]*0*{latest}\b", u, re.I)), None)
+    pdf = latest_pdf or (jwla_pdfs[0] if jwla_pdfs else None)
+    month = re.search(r"/uploads/(20\d\d)/(\d\d)/", pdf or "")
     return {
         "circular": f"JWLA-{latest:03d}" if latest is not None else None,
+        "circular_month": f"{month.group(1)}-{month.group(2)}" if month else None,
         "circular_number": latest,
         "circular_date": circular_date,
         "circulars_seen": [f"JWLA-{n:03d}" for n in numbers],
-        "latest_pdf_url": latest_pdf or (jwla_pdfs[0] if jwla_pdfs else None),
+        "latest_pdf_url": pdf,
         "page_text": text,
     }
 
