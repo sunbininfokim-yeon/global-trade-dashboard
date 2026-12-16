@@ -1,0 +1,592 @@
+"""Bulk cargo flows (dry bulk, tankers, LNG) between economies, on sea lanes.
+
+The container view (global_trade_mix) works in money: HS-2 chapters, value
+turned into tonnes and TEU. Bulk is reported in tonnes, per commodity, so this
+collector reads UN Comtrade annual net weight for a handful of HS 4/6 codes
+(iron ore, coal, grain, bauxite, crude, clean products, LNG) and puts each
+country pair on the shortest sea route between that commodity's
+representative ports.
+
+What it does to the numbers, in order (each step is visible in the output):
+
+1. A pair's tonnage is the larger of the exporter's report and the
+   importer's (mirror) report, per HS code. Where both report, the two agree
+   to within a few percent (feasibility probe, 2026-12), so mirrors fill the
+   countries that report nothing (Russia, Guinea, UAE, Iraq, Qatar...).
+2. Exports booked to a hidden partner ("areas n.e.s.", and Saudi Arabia's
+   ``490``) are not a destination; they are counted aside and the importers'
+   mirrors carry those flows instead. Counting both doubles crude and LNG.
+3. Pipelines, rail and rivers are not in the mode-of-transport field for most
+   reporters, so a small rule table takes them out (``sea_share``).
+4. Annual data only: 13 of the bulk economies publish no monthly figures.
+   "Now" comes from PortWatch's observed chokepoint transits.
+
+Run:
+    python -m shipping_capacity.bulk_trade_mix --fetch-if-stale   # Comtrade key
+    python -m shipping_capacity.bulk_trade_mix --lanes             # needs searoute
+    python -m shipping_capacity.bulk_trade_mix                     # build only
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import gzip
+import json
+import math
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections import defaultdict
+from datetime import date, datetime, timezone
+from pathlib import Path
+from typing import Any, Callable, Iterable
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT.parents[1] / "public" / "data"
+CONFIG_PATH = ROOT / "config" / "bulk_trade_mix.json"
+GLOBAL_LANES_CONFIG = ROOT / "config" / "global_lanes.json"
+RAW_PATH = ROOT / "generated" / "bulk_trade_raw.csv.gz"
+RAW_META_PATH = ROOT / "generated" / "bulk_trade_raw_meta.json"
+LANES_PATH = DATA / "bulk_lanes_v1.json"
+OUTPUT_PATH = DATA / "bulk_trade_mix_v1.json"
+CAPACITY_PATH = DATA / "shipping_capacity_v1.json"
+ANNUAL_URL = "https://comtradeapi.un.org/data/v1/get/C/A/HS"
+RAW_FIELDS = ["year", "hs", "reporter", "partner", "flow", "net_wgt_kg", "value_usd", "wgt_estimated"]
+RAW_MAX_AGE_DAYS = 30
+MIN_LANE_T = 200_000  # a pair below this a year is counted, not drawn or routed
+OBSERVED_MIN_DAYS = 300
+
+
+# --------------------------------------------------------------------- config
+
+def segments(config: dict[str, Any]) -> list[dict[str, Any]]:
+    return config["segments"]
+
+
+def hs_to_segment(config: dict[str, Any]) -> dict[str, str]:
+    return {hs: seg["id"] for seg in segments(config) for hs in seg["hs"]}
+
+
+def reporter_codes(config: dict[str, Any]) -> dict[str, str]:
+    """iso3 -> Comtrade reporter code, for every economy asked about."""
+
+    out = {c["iso3"]: c["m49"] for c in config["countries"] if c.get("reports", True)}
+    out.update(config.get("extra_reporters", {}))
+    return out
+
+
+def code_to_iso(config: dict[str, Any]) -> dict[str, str]:
+    out = {v: k for k, v in reporter_codes(config).items()}
+    out.update({c["m49"]: c["iso3"] for c in config["countries"]})
+    out.update(config.get("partner_code_alias", {}))
+    return out
+
+
+def years(config: dict[str, Any], today: date) -> list[str]:
+    return [str(today.year - k) for k in range(1, int(config.get("years_back", 2)) + 1)]
+
+
+def fetch_spec(config: dict[str, Any], today: date) -> dict[str, Any]:
+    return {"hs": sorted(hs_to_segment(config)), "reporters": sorted(reporter_codes(config).values(), key=int),
+            "years": years(config, today)}
+
+
+# ---------------------------------------------------------------------- fetch
+
+class ComtradeClient:
+    def __init__(self, api_key: str, timeout_seconds: int = 180) -> None:
+        self.api_key = api_key
+        self.timeout_seconds = timeout_seconds
+        self.calls = 0
+
+    def annual(self, *, hs: str, year: str, reporters: Iterable[str]) -> list[dict[str, Any]]:
+        params = {"reporterCode": ",".join(reporters), "period": year, "cmdCode": hs, "flowCode": "X,M",
+                  "partner2Code": "0", "customsCode": "C00", "motCode": "0", "includeDesc": "false"}
+        request = urllib.request.Request(ANNUAL_URL + "?" + urllib.parse.urlencode(params), headers={
+            "Ocp-Apim-Subscription-Key": self.api_key, "User-Agent": "global-trade-dashboard/1.0", "Accept": "application/json"})
+        self.calls += 1
+        with urllib.request.urlopen(request, timeout=self.timeout_seconds) as response:
+            body = json.load(response)
+        if not isinstance(body, dict) or body.get("error") or not isinstance(body.get("data"), list):
+            raise RuntimeError(f"Comtrade error: {str(body.get('error') if isinstance(body, dict) else body)[:200]}")
+        if body.get("mayBeTruncated"):
+            raise RuntimeError(f"Comtrade response may be truncated ({hs} {year})")
+        return body["data"]
+
+
+def _num(value: Any) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or value != value or value < 0:
+        return None
+    return float(value)
+
+
+def fetch(config: dict[str, Any], client: Any, today: date, sleep: Callable[[float], None] = time.sleep) -> list[dict[str, Any]]:
+    spec = fetch_spec(config, today)
+    rows: list[dict[str, Any]] = []
+    for year in spec["years"]:
+        for hs in spec["hs"]:
+            for attempt in range(4):
+                sleep(2.5)
+                try:
+                    data = client.annual(hs=hs, year=year, reporters=spec["reporters"])
+                    break
+                except urllib.error.HTTPError as exc:
+                    if exc.code not in (429, 500, 502, 503, 504) or attempt == 3:
+                        raise
+                    sleep(15 * (attempt + 1))
+            for r in data:
+                kg = _num(r.get("netWgt"))
+                if str(r.get("partnerCode")) == "0" or not kg:
+                    continue
+                rows.append({"year": year, "hs": hs, "reporter": str(r.get("reporterCode")), "partner": str(r.get("partnerCode")),
+                             "flow": r.get("flowCode"), "net_wgt_kg": round(kg), "value_usd": round(_num(r.get("primaryValue")) or 0),
+                             "wgt_estimated": int(bool(r.get("isNetWgtEstimated")))})
+    return rows
+
+
+def write_raw(rows: list[dict[str, Any]], spec: dict[str, Any], calls: int, now: datetime) -> None:
+    RAW_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(RAW_PATH, "wt", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=RAW_FIELDS)
+        writer.writeheader()
+        writer.writerows(rows)
+    RAW_META_PATH.write_text(json.dumps({**spec, "fetched_at": now.isoformat(timespec="seconds"), "rows": len(rows), "calls": calls},
+                                        ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def read_raw(path: Path = RAW_PATH) -> list[dict[str, Any]]:
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        return [{**r, "net_wgt_kg": float(r["net_wgt_kg"]), "value_usd": float(r["value_usd"] or 0),
+                 "wgt_estimated": int(r["wgt_estimated"])} for r in csv.DictReader(f)]
+
+
+def raw_stale(meta: dict[str, Any] | None, config: dict[str, Any], today: date) -> bool:
+    if not meta:
+        return True
+    spec = fetch_spec(config, today)
+    if any(meta.get(k) != v for k, v in spec.items()):
+        return True
+    fetched = datetime.fromisoformat(meta["fetched_at"]).date()
+    return (today - fetched).days > RAW_MAX_AGE_DAYS
+
+
+# --------------------------------------------------------------------- matrix
+
+def matrix(config: dict[str, Any], rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Country-pair tonnes per segment: max(exporter report, importer mirror) per HS code.
+
+    Returns {"pairs": {(seg, origin, dest): {...}}, "hidden": {(seg, reporter): t}}.
+    Origins/destinations are ISO3 for configured economies, ``m:<code>`` otherwise.
+    """
+
+    seg_of = hs_to_segment(config)
+    iso = code_to_iso(config)
+    hidden_codes = set(config.get("hidden_partner_codes", []))
+    hidden_by = {r: set(v) for r, v in config.get("hidden_by_reporter", {}).items()}
+    excluded = {(e["reporter"], e["segment"]) for e in config.get("excluded", [])}
+    name = lambda code: iso.get(code, f"m:{code}")
+
+    # Latest year each (reporter, hs, flow) reported.
+    latest: dict[tuple[str, str, str], str] = {}
+    for r in rows:
+        key = (r["reporter"], r["hs"], r["flow"])
+        latest[key] = max(latest.get(key, ""), r["year"])
+
+    x: dict[tuple[str, str, str], list] = defaultdict(lambda: [0.0, 0.0, ""])  # (hs, o, d) -> [t, usd, year]
+    m: dict[tuple[str, str, str], list] = defaultdict(lambda: [0.0, 0.0, ""])
+    hidden: dict[tuple[str, str], float] = defaultdict(float)
+    for r in rows:
+        if r["year"] != latest[(r["reporter"], r["hs"], r["flow"])]:
+            continue
+        seg = seg_of.get(r["hs"])
+        if not seg:
+            continue
+        reporter, partner = name(r["reporter"]), r["partner"]
+        t = r["net_wgt_kg"] / 1000.0
+        if r["flow"] == "X":
+            if (reporter, seg) in excluded:
+                continue
+            if partner in hidden_codes or partner in hidden_by.get(reporter, set()):
+                hidden[(seg, reporter)] += t
+                continue
+            cell = x[(r["hs"], reporter, name(partner))]
+        elif r["flow"] == "M":
+            if partner in hidden_codes:
+                continue
+            if (name(partner), seg) in excluded:
+                continue
+            cell = m[(r["hs"], name(partner), reporter)]
+        else:
+            continue
+        cell[0] += t
+        cell[1] += r["value_usd"]
+        cell[2] = r["year"]
+
+    pairs: dict[tuple[str, str, str], dict[str, Any]] = {}
+    for key in set(x) | set(m):
+        hs, origin, dest = key
+        if origin == dest:
+            continue
+        own, mirror = x.get(key, [0.0, 0.0, ""]), m.get(key, [0.0, 0.0, ""])
+        use = own if own[0] >= mirror[0] else mirror
+        if use[0] <= 0:
+            continue
+        cell = pairs.setdefault((seg_of[hs], origin, dest), {"t": 0.0, "usd": 0.0, "own_t": 0.0, "mirror_t": 0.0, "years": set()})
+        cell["t"] += use[0]
+        cell["usd"] += use[1]
+        cell["own_t" if use is own else "mirror_t"] += use[0]
+        cell["years"].add(use[2])
+    return {"pairs": pairs, "hidden": dict(hidden)}
+
+
+def sea_share(config: dict[str, Any], seg: str, origin: str, dest: str) -> tuple[float, str | None]:
+    for rule in config.get("sea_share", []):
+        if rule.get("segments") and seg not in rule["segments"]:
+            continue
+        if (rule["a"], rule["b"]) == (origin, dest) or (rule.get("both_ways") and (rule["b"], rule["a"]) == (origin, dest)):
+            return float(rule["share"]), rule.get("note_ko")
+    return 1.0, None
+
+
+def port_for(country: dict[str, Any] | None, seg: str, partner_group: str | None) -> str | None:
+    if not country:
+        return None
+    if partner_group and partner_group in (country.get("ports_by_dest_group") or {}):
+        return country["ports_by_dest_group"][partner_group]
+    return (country.get("ports") or {}).get(seg, country.get("port"))
+
+
+def lane_key(a: str, b: str, restrictions: Iterable[str] = ()) -> str:
+    """``A|B`` (sorted ports), plus ``#panama+suez`` for a variant that avoids passages."""
+
+    base = "|".join(sorted((a, b)))
+    extra = sorted(set(restrictions))
+    return base + ("#" + "+".join(extra) if extra else "")
+
+
+def vessel_for(segment: dict[str, Any], distance_nm: float | None) -> dict[str, Any]:
+    v = segment["vessel"]
+    if "short" in v and distance_nm is not None and distance_nm < v.get("long_from_nm", 0):
+        return v["short"]
+    return v["long"]
+
+
+def lane_for(lanes_by_key: dict[str, dict[str, Any]], a: str, b: str, segment: dict[str, Any]) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+    """The lane a segment's ship actually takes, and that ship.
+
+    The class follows the shortest route's distance; a class that cannot use a
+    passage it crosses (laden VLCC at Suez, Capesize at Panama) takes the
+    variant routed with that passage closed. Returns (lane, vessel)."""
+
+    base = lanes_by_key.get(lane_key(a, b))
+    if not base:
+        return None, None
+    vessel = vessel_for(segment, base["distance_nm"])
+    blocked = [r for r in vessel.get("restrictions", []) if r in base["corridors"]]
+    if not blocked:
+        return base, vessel
+    return lanes_by_key.get(lane_key(a, b, vessel.get("restrictions", []))), vessel
+
+
+def round_trip_days(distance_nm: float, speed_kn: float, port_days: float) -> float:
+    """Laden out, ballast back: bulk ships return empty, so a voyage is a round trip."""
+
+    return 2 * distance_nm / (speed_kn * 24) + port_days
+
+
+# ---------------------------------------------------------------------- lanes
+
+def corridors_config(config: dict[str, Any]) -> list[dict[str, Any]]:
+    base = json.loads(GLOBAL_LANES_CONFIG.read_text(encoding="utf-8"))["corridors"]
+    return base + config.get("lanes", {}).get("extra_corridors", [])
+
+
+def needed_lanes(config: dict[str, Any], mat: dict[str, Any]) -> set[tuple[str, str, str]]:
+    """(port a, port b, segment) for every pair worth drawing."""
+
+    countries = {c["iso3"]: c for c in config["countries"]}
+    out = set()
+    for (seg, origin, dest), cell in mat["pairs"].items():
+        o, d = countries.get(origin), countries.get(dest)
+        share, _ = sea_share(config, seg, origin, dest)
+        if not o or not d or share <= 0 or cell["t"] * share < MIN_LANE_T:
+            continue
+        a, b = port_for(o, seg, d["group"]), port_for(d, seg, o["group"])
+        if a and b and a != b:
+            out.add((a, b, seg))
+    return out
+
+
+def build_lanes(config: dict[str, Any], needed: set[tuple[str, str, str]], existing: dict[str, Any] | None, route: Any) -> dict[str, Any]:
+    """Route the port pairs (and passage-avoiding variants) not yet in ``existing``.
+
+    Geography only: a kept lane is reused while its ends still match the
+    configured port coordinates."""
+
+    from shipping_capacity.intra_asia_lanes import closure_detours, corridors_crossed, simplify, unwrap
+
+    ports = {p["id"]: p for p in config["ports"]}
+    corridors = corridors_config(config)
+    seg_by_id = {s["id"]: s for s in segments(config)}
+    lane_cfg = config.get("lanes", {})
+    base_restrictions = list(lane_cfg.get("searoute_restrictions", []))
+    digits = lane_cfg.get("coordinate_digits", 1)
+    snap = lambda pt: [round(pt[0], digits), round(pt[1], digits)]
+
+    def fresh(lane: dict[str, Any]) -> bool:
+        ends = {tuple(snap(lane["path"][0])), tuple(snap(lane["path"][-1]))}
+        return ends == {tuple(snap(ports[lane["a"]]["coordinates"])), tuple(snap(ports[lane["b"]]["coordinates"]))} if lane["a"] in ports and lane["b"] in ports else False
+
+    have = {l["key"]: l for l in (existing or {}).get("lanes", []) if l.get("key") and fresh(l)}
+    out: dict[str, dict[str, Any]] = {}
+
+    def get(a_id: str, b_id: str, extra_r: list[str]) -> dict[str, Any]:
+        key = lane_key(a_id, b_id, extra_r)
+        if key in out:
+            return out[key]
+        if key in have:
+            out[key] = have[key]
+            return out[key]
+        a, b = sorted((ports[a_id], ports[b_id]), key=lambda p: p["id"])
+        extra = {"restrictions": sorted(set(base_restrictions) | set(extra_r))}
+        feature = route(a["coordinates"], b["coordinates"], units="naut", **extra)
+        raw = unwrap([list(a["coordinates"])] + [[float(x), float(y)] for x, y in feature["geometry"]["coordinates"]] + [list(b["coordinates"])])
+        path = [[round(x, digits), round(y, digits)] for x, y in simplify(raw, lane_cfg.get("simplify_deg", 0.6))]
+        crossed = corridors_crossed(raw, corridors)
+        distance = round(float(feature["properties"]["length"]))
+        lane = {"key": key, "a": a["id"], "b": b["id"], "distance_nm": distance, "corridors": crossed,
+                "closure_detours": closure_detours(a, b, distance, crossed, corridors, route, extra), "path": path}
+        if extra_r:
+            lane["avoids"] = sorted(set(extra_r))
+        out[key] = lane
+        print(f"routed {key}: {distance}nm {crossed}", file=sys.stderr)
+        return lane
+
+    for a_id, b_id, seg in sorted(needed):
+        base = get(a_id, b_id, [])
+        vessel = vessel_for(seg_by_id[seg], base["distance_nm"])
+        if any(r in base["corridors"] for r in vessel.get("restrictions", [])):
+            get(a_id, b_id, vessel["restrictions"])
+    return {"schema_version": "bulk_lanes_v1",
+            "method": "searoute shortest sea path between commodity ports; Douglas-Peucker simplified; "
+                      "'#...' variants avoid passages a ship class cannot use laden",
+            "ports": config["ports"], "corridors": corridors,
+            "lanes": [out[k] for k in sorted(out)]}
+
+
+# ---------------------------------------------------------------------- build
+
+def portwatch_year(chokepoints_live: dict[str, Any] | None, corridor: str, metric: str) -> tuple[float | None, int, str | None]:
+    live = (chokepoints_live or {}).get(corridor) or {}
+    history = (((live.get("metric_histories") or {}).get(metric) or {}).get("history")) or []
+    values = [x.get("value") for x in history[-365:] if isinstance(x.get("value"), (int, float))]
+    if len(values) < OBSERVED_MIN_DAYS:
+        return None, len(values), None
+    return sum(values) / len(values) * 365, len(values), history[-1].get("date")
+
+
+def observed_check(config: dict[str, Any], corridor_rows: list[dict[str, Any]], chokepoints_live: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Model tonnes per corridor vs PortWatch's estimated dry-bulk / tanker transits, last 365 days.
+
+    PortWatch counts every ship of the type (fertiliser, steel, minor bulks...);
+    the model only the segments here, so the raw ratio sits above 1 and is read
+    against its median over undisturbed baseline corridors (as the container check).
+    """
+
+    spec = config.get("observed") or {}
+    out = {}
+    for metric, segs in (spec.get("portwatch_metric") or {}).items():
+        rows = []
+        for c in corridor_rows:
+            model = sum(c["segments"].get(s, {}).get("sea_t", 0) for s in segs)
+            observed, days, latest = portwatch_year(chokepoints_live, c["id"], metric)
+            if observed is None or model <= 0:
+                continue
+            rows.append({"id": c["id"], "observed_t": round(observed), "model_t": round(model), "ratio": round(observed / model, 3),
+                         "days": days, "latest_date": latest})
+        ratios = sorted(r["ratio"] for r in rows if r["id"] in spec.get("baseline_corridors", []))
+        if not ratios:
+            continue
+        mid = len(ratios) // 2
+        base = ratios[mid] if len(ratios) % 2 else (ratios[mid - 1] + ratios[mid]) / 2
+        for r in rows:
+            r["vs_baseline"] = round(r["ratio"] / base, 3)
+        out[metric] = {"segments": segs, "baseline_ratio": round(base, 3), "corridors": rows}
+    if not out:
+        return None
+    return {"baseline_corridors": spec.get("baseline_corridors", []), "window_days": 365, "note_ko": spec.get("note_ko"),
+            "source": "PortWatch chokepoint capacity_dry_bulk / capacity_tanker (estimated trade tonnes)", "metrics": out}
+
+
+def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, Any] | None,
+          chokepoints_live: dict[str, Any] | None, raw_meta: dict[str, Any] | None, now: datetime) -> dict[str, Any]:
+    mat = matrix(config, rows)
+    countries = {c["iso3"]: c for c in config["countries"]}
+    seg_by_id = {s["id"]: s for s in segments(config)}
+    lane_by_key = {l["key"]: l for l in (lanes or {}).get("lanes", [])}
+    corridor_meta = {c["id"]: c for c in (lanes or {}).get("corridors", [])}
+    port_days = float(config.get("port_days_per_round_trip", 5))
+
+    pairs_out: list[dict[str, Any]] = []
+    totals = {s["id"]: {"t": 0.0, "sea_t": 0.0, "drawn_t": 0.0, "own_t": 0.0, "mirror_t": 0.0, "other_t": 0.0, "small_t": 0.0, "unrouted_t": 0.0,
+                        "voyages": 0.0, "ship_years": 0.0, "hidden_t": 0.0} for s in segments(config)}
+    for (seg, reporter), t in mat["hidden"].items():
+        totals[seg]["hidden_t"] += t
+    corridor_acc: dict[str, dict[str, dict[str, float]]] = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))
+
+    for (seg, origin, dest), cell in sorted(mat["pairs"].items(), key=lambda kv: -kv[1]["t"]):
+        tot = totals[seg]
+        tot["t"] += cell["t"]
+        tot["own_t"] += cell["own_t"]
+        tot["mirror_t"] += cell["mirror_t"]
+        o, d = countries.get(origin), countries.get(dest)
+        if not o or not d:
+            tot["other_t"] += cell["t"]
+            continue
+        share, rule_note = sea_share(config, seg, origin, dest)
+        sea_t = cell["t"] * share
+        tot["sea_t"] += sea_t
+        row: dict[str, Any] = {"segment": seg, "origin": origin, "destination": dest, "t": round(cell["t"]),
+                               "basis": "origin_exports" if cell["own_t"] >= cell["mirror_t"] else "mirror_imports",
+                               "year": max(cell["years"]), "usd": round(cell["usd"])}
+        if share < 1:
+            row["sea_share"] = share
+            row["sea_note_ko"] = rule_note
+        if sea_t <= 0:
+            if cell["t"] >= MIN_LANE_T:
+                pairs_out.append(row)
+            continue
+        if sea_t < MIN_LANE_T:
+            tot["small_t"] += sea_t  # counted, not drawn or routed
+            continue
+        a, b = port_for(o, seg, d["group"]), port_for(d, seg, o["group"])
+        lane, vessel = lane_for(lane_by_key, a, b, seg_by_id[seg]) if a and b and a != b else (None, None)
+        if not lane:
+            tot["unrouted_t"] += sea_t
+            row["unrouted"] = True
+            pairs_out.append(row)
+            continue
+        voyages = sea_t / vessel["cargo_t"]
+        ship_years = voyages * round_trip_days(lane["distance_nm"], vessel["speed_kn"], port_days) / 365
+        row.update({"sea_t": round(sea_t), "from_port": a, "to_port": b, "lane": lane["key"], "distance_nm": lane["distance_nm"],
+                    "vessel": vessel["class_ko"], "voyages": round(voyages, 1), "ships": round(ship_years, 2)})
+        tot["drawn_t"] += sea_t
+        tot["voyages"] += voyages
+        tot["ship_years"] += ship_years
+        for cid in lane["corridors"]:
+            acc = corridor_acc[cid][seg]
+            acc["sea_t"] += sea_t
+            acc["pairs"] += 1
+            det = (lane.get("closure_detours") or {}).get(cid) or {}
+            if det.get("no_alternative"):
+                acc["stranded_t"] += sea_t
+            elif det.get("extra_nm") is not None:
+                acc["detour_t"] += sea_t
+                acc["detour_nm_t"] += det["extra_nm"] * sea_t
+                # Both legs of the round trip go round.
+                acc["extra_ship_years"] += voyages * (2 * det["extra_nm"] / (vessel["speed_kn"] * 24)) / 365
+        pairs_out.append(row)
+
+    corridor_rows = []
+    for cid, by_seg in corridor_acc.items():
+        meta = corridor_meta.get(cid, {})
+        segs = {}
+        for seg, acc in by_seg.items():
+            segs[seg] = {"sea_t": round(acc["sea_t"]), "pairs": int(acc["pairs"]), "stranded_t": round(acc["stranded_t"]),
+                         "detour_t": round(acc["detour_t"]),
+                         "avg_extra_nm": round(acc["detour_nm_t"] / acc["detour_t"]) if acc["detour_t"] else None,
+                         "extra_ships": round(acc["extra_ship_years"], 1)}
+        corridor_rows.append({"id": cid, "name_ko": meta.get("name_ko", cid), "via_ko": (meta.get("closure_detour") or {}).get("via_ko"),
+                              "sea_t": round(sum(s["sea_t"] for s in segs.values())), "segments": segs})
+    corridor_rows.sort(key=lambda c: -c["sea_t"])
+
+    seg_out = []
+    for s in segments(config):
+        tot = totals[s["id"]]
+        seg_out.append({**{k: s[k] for k in ("id", "name_ko", "group", "hs", "color", "vessel") if k in s},
+                        **({"note_ko": s["note_ko"]} if s.get("note_ko") else {}),
+                        "totals": {k: round(v, 1) if k in ("voyages", "ship_years") else round(v) for k, v in tot.items()}})
+
+    return {
+        "schema_version": config["schema_version"],
+        "generated_at": now.isoformat(timespec="seconds"),
+        "status": "built",
+        "source": config["source"],
+        "fetched_at": (raw_meta or {}).get("fetched_at"),
+        "years": (raw_meta or {}).get("years"),
+        "boundary_ko": ("UN Comtrade 연간 순중량(톤)으로 본 벌크 화물입니다. 국가 쌍마다 수출국 신고와 수입국 신고(미러) 중 큰 값을 "
+                        "HS 코드별로 쓰고, 상대국을 숨긴 수출(사우디 490, 호주·이라크 '기타 지역')은 따로 세어 미러로 채웁니다. "
+                        "파이프라인·철도·하천은 규칙표로 뺍니다. 연간 자료라 '지금'은 PortWatch 해협 통항으로 봅니다."),
+        "port_days_per_round_trip": port_days,
+        "vessel_restrictions_ko": config.get("vessel_restrictions_ko", {}),
+        "groups": config["groups"],
+        "countries": [{k: c[k] for k in ("iso3", "name_ko", "group") if k in c} | ({"note_ko": c["note_ko"]} if c.get("note_ko") else {})
+                      for c in config["countries"]],
+        "segments": seg_out,
+        "pairs": pairs_out,
+        "corridors": corridor_rows,
+        "observed_check": observed_check(config, corridor_rows, chokepoints_live),
+        "hidden_exports": [{"segment": seg, "reporter": rep, "t": round(t)} for (seg, rep), t in sorted(mat["hidden"].items(), key=lambda kv: -kv[1]) if t >= 100_000],
+        "sea_rules": config.get("sea_share", []),
+        "excluded": config.get("excluded", []),
+    }
+
+
+# ----------------------------------------------------------------------- main
+
+def _load(path: Path) -> dict[str, Any] | None:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError):
+        return None
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--config", type=Path, default=CONFIG_PATH)
+    parser.add_argument("--fetch", action="store_true", help="always fetch from Comtrade")
+    parser.add_argument("--fetch-if-stale", action="store_true", help="fetch when the raw cache is old or the spec changed")
+    parser.add_argument("--lanes", action="store_true", help="route missing port pairs (needs searoute)")
+    parser.add_argument("--output", type=Path, default=OUTPUT_PATH)
+    args = parser.parse_args(argv)
+
+    config = json.loads(args.config.read_text(encoding="utf-8"))
+    now = datetime.now(timezone.utc)
+    meta = _load(RAW_META_PATH)
+    if args.fetch or (args.fetch_if_stale and raw_stale(meta, config, now.date())):
+        key = os.environ.get("COMTRADE_API_KEY")
+        if not key:
+            print("COMTRADE_API_KEY missing", file=sys.stderr)
+            return 1
+        client = ComtradeClient(key)
+        rows = fetch(config, client, now.date())
+        write_raw(rows, fetch_spec(config, now.date()), client.calls, now)
+        meta = _load(RAW_META_PATH)
+        print(f"fetched {len(rows)} rows in {client.calls} calls", file=sys.stderr)
+    if not RAW_PATH.exists():
+        print("no raw cache; run with --fetch", file=sys.stderr)
+        return 1
+    rows = read_raw()
+    lanes = _load(LANES_PATH)
+    if args.lanes:
+        import searoute  # only needed to regenerate lanes
+
+        lanes = build_lanes(config, needed_lanes(config, matrix(config, rows)), lanes, searoute.searoute)
+        LANES_PATH.write_text(json.dumps(lanes, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        print(f"wrote {LANES_PATH.name}: {len(lanes['lanes'])} lanes", file=sys.stderr)
+    capacity = _load(CAPACITY_PATH) or {}
+    payload = build(config, rows, lanes, capacity.get("chokepoints_live"), meta, now)
+    args.output.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    missing = sum(s["totals"]["unrouted_t"] for s in payload["segments"])
+    print(f"wrote {args.output.name}: {len(payload['pairs'])} pairs; unrouted {missing / 1e6:.1f} Mt", file=sys.stderr)
+    if missing:
+        print("warning: some pairs have no lane; run with --lanes where searoute is installed", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
