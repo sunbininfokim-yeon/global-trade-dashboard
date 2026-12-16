@@ -1,7 +1,7 @@
 # 자원 모니터 정적 데이터
 
-[GEM 4종과 ICMM·호주 지질조사기관·IEA 자료](SOURCES.md)로 시설 19,250개와 지표 30,649개를 제공한다.
-현재 결과는 **검토용**이다. 국가와 좌표가 일치하지 않는 243건은 검토가 끝날 때까지 지도에 표시하지 않는다.
+[GEM 4종과 ICMM·호주 지질조사기관·IEA·Jasansky 외 자료](SOURCES.md)로 시설 19,282개와 지표 30,934개를 제공한다.
+현재 결과는 **검토용**이다. 국가와 좌표가 일치하지 않는 245건은 검토가 끝날 때까지 지도에 표시하지 않는다.
 
 ## 실행
 
@@ -20,9 +20,15 @@ python3 -B -m unittest discover -s tests -v
 
 - GEM 공개 릴리스 확인은 각 다운로드 페이지의 인용문에 있는 월과 V1 표기를 검사한다. 같은 달에 교체된 파일은 수집 시 해시로 확인한다. GEM 양식 신청과 동의는 자동화하지 않는다.
 - 신청 후 받은 여섯 통합문서를 원래 이름으로 지정 폴더에 둔다. GIST는 Plant-level data, Iron unit data, Steel unit data 파일을 사용한다. 승인받은 임시 URL이 있다면 가져오기 대신 `fetch_gem.py --signed-urls-stdin`에 모듈 키별 URL 객체를 표준입력으로 전달할 수 있다. 서명이나 신청자 정보는 저장하지 않는다.
-- 수집기는 앱과 동일한 지도를 받고 원본의 크기, SHA256과 통합문서 안의 라이선스를 확인한다. 캐시에는 goget.xlsx, gcmt.xlsx, giomt.xlsx, gist.xlsx, gist_iron.xlsx, gist_steel.xlsx, world.json과 icmm.xlsx, ga.csv, iea.pdf가 필요하다. 공개 금속 자료만 다시 받을 때는 `python3 -B fetch_gem.py --public-only`를 쓴다. 전체 수집에도 포함된다. 공개 파일은 고정 URL의 해시를 대조하며 다른 URL의 신규 판본을 자동 탐색하지 않는다. 원본이 바뀌면 중단한다. 새 릴리스의 시트·정의·라이선스를 확인하고 sources.json, SOURCES.md, 매핑 표, 테스트를 함께 검토한다.
+- 수집기는 앱과 동일한 지도를 받고 원본의 크기, SHA256과 통합문서 안의 라이선스를 확인한다. 캐시에는 goget.xlsx, gcmt.xlsx, giomt.xlsx, gist.xlsx, gist_iron.xlsx, gist_steel.xlsx, world.json과 icmm.xlsx, ga.csv, iea.pdf, mine.zip이 필요하다. 공개 금속 자료만 다시 받을 때는 `python3 -B fetch_gem.py --public-only`를 쓴다. 전체 수집에도 포함된다. 공개 파일은 고정 URL의 해시를 대조하며 다른 URL의 신규 판본을 자동 탐색하지 않는다. 원본이 바뀌면 중단한다. 새 릴리스의 시트·정의·라이선스를 확인하고 sources.json, SOURCES.md, 매핑 표, 테스트를 함께 검토한다.
 - 캐시 없이 `validate.py --draft`로 정적 결과만 검사할 수 있다. 캐시를 지정하면 원본을 재처리해 모든 파일을 바이트 단위로 대조한다. 캐시 위치 변경은 세 명령의 `--cache`로 지정한다.
 - `--draft`는 좌표 불일치 검토본만 허용한다. 일반 빌드 및 검증은 미해결 mismatch가 있으면 실패한다. 현재 예외 승인 목록은 없다. 검토 시 원본 ID와 판정 근거를 남기고 별도 변경으로 반영한다. 좌표를 수동으로 고치지 않는다.
+
+## 반복 갱신
+
+초기 캐시를 만든 뒤 `python3 -B refresh.py`를 실행한다. GEM 릴리스 표기와 공개 자료 4개의 해시를 확인하고 공개 자료를 캐시에 받는다. 기존 GEM 통합문서와 지도는 캐시에서 검증한다. 임시 디렉터리에서 빌드와 원본 재생성 대조를 수행하고 달라진 파일을 출력한다. `--write-draft`를 붙이면 검증을 통과한 변경분을 정적 JSON에 반영한다. 네트워크 없이 재현하려면 `--offline`을 사용한다.
+
+정기 실행과 배포는 설정하지 않았다. 고정 URL의 파일이 바뀌거나 GEM 릴리스가 변경되면 검토를 위해 중단한다. 다른 주소로 공개되는 후속 판본은 별도 확인이 필요하다. 같은 파일을 다시 받아도 원본에 없는 연도의 실적은 생기지 않는다. 일반 빌드의 위치 검토 조건은 그대로다.
 
 ## 화면 연동
 
@@ -40,7 +46,7 @@ python3 -B -m unittest discover -s tests -v
 - GOGET은 Field-level의 Unit ID와 Fuel type을 쓴다. gas and condensate은 gas로 분류한다. 상위 프로젝트를 중복 등록하지 않는다. Quantity 원값과 Units, Fuel description, Reserves classification, Data Year를 사용한다. Data Year는 원본 기준에 따라 자료 연도가 없을 때 문서 연도일 수 있다. EUR, 원시 부존량과 확인 매장량은 서로 다른 개념이므로 반드시 basis를 표시한다.
 - GCMT는 같은 GEM Mine ID의 여러 사업 단계를 한 시설로 묶는다. 대표 행은 Operating, Mothballed, Proposed, Shelved, Cancelled, Closed 순이며 동률이면 시트의 첫 행이다. 폐쇄 시트는 시트명으로 Closed를 부여한다. 대표 행의 좌표·소유자·상태를 함께 사용한다. 여러 행의 상태는 phase_statuses와 audit의 coal_phases에 보존하고 각 행의 지표는 시트·행 번호별로 구분한다. 생산량은 Mtpa, 확인·추정 매장량(Proven and Probable)은 Mt다.
 - GIOMT는 연도별 실제 철광석 생산량, GIST는 연도·공정별 생산량을 사용한다. ttpa는 연간 천 미터톤이다. GIST는 여러 공정 상태가 섞이면 status_raw에 각 상태를 남기고 단일 시설 상태는 unknown으로 둔다. 상태 변환표는 build.py의 STATUS다.
-- 기준연도 또는 정의가 없는 생산량·매장량을 제외하고 연도가 명시되지 않은 설계·명목 용량도 제외한다. 수치 합산·환산이나 결측 보완은 하지 않는다. 지표의 출처는 소속 시설의 source다.
+- 기준연도 또는 정의가 없는 생산량·매장량을 제외하고 연도가 명시되지 않은 설계·명목 용량도 제외한다. 수치 합산·환산이나 결측 보완은 하지 않는다. GEM 지표의 출처는 소속 시설의 source다. 금속 지표는 개별 source_key가 우선한다.
 
 ## 좌표 검증
 
@@ -50,7 +56,7 @@ GOGET 618건과 GCMT 2건은 원본 좌표가 없다. GCMT의 범위 초과 1건
 
 1. Shapely로 점과 국가 다각형을 대조한다. 자국 안이면 ok, 명시적 해상이면 offshore_ok다. 타국 내부가 우선 검토 대상이며 거리가 가까워도 통과하지 않는다.
 2. 바깥 점은 해당 위도에서 경도 차에 cos(위도)를 적용한 국소 평면으로 모든 경계 선분까지의 최단 거리를 비교한다. 날짜변경선에서 경도 차를 감싼다. 장거리 값은 진단용 근사 거리다. 명시적 해상은 자국이 가장 가까워야 offshore_ok다. 해양 관할권 판단에는 쓸 수 없다.
-3. 해상으로 명시되지 않고 어느 국가에도 속하지 않으며 자국 폴리곤이 있는 188건 중 5/10/15/20/25/30km 이내는 각각 79/117/131/139/148/152건이다. 그중 제철소는 58건 중 55건이 15km 이내였다. 20km로 늘리면 전체에서 8건만 추가되어 검토용 경계 허용 거리는 **15km**로 정했다.
+3. 해상으로 명시되지 않고 어느 국가에도 속하지 않으며 자국 폴리곤이 있는 194건 중 5/10/15/20/25/30km 이내는 각각 83/122/136/144/153/157건이다. 그중 제철소는 58건 중 55건이 15km 이내였다. 20km로 늘리면 전체에서 8건만 추가되어 검토용 경계 허용 거리는 **15km**로 정했다.
 4. audit/geo_check_report.json은 모든 불일치, 원본 위치 누락, 지도 예외와 공동 표기를 기록한다. XKX는 코소보의 관용 코드이며 이 지도의 CS-KM과 자동 연결하지 않는다. -99는 Northern Cyprus·Somaliland 두 도형이다. 지도에 동일 코드가 없는 BHR, BRB, GRD, HKG, SGP, XKX의 시설도 유지한다.
 
 ## 사우디 제외 MENA GEM 상세 · 2026-12-16
@@ -81,3 +87,10 @@ manifest의 regional_detail.southeast_asia는 11개 국가 코드, regional_type
 - index 금속 품목의 types는 시설 유형별 건수다. 복수 품목을 선택하면 ID로 중복을 제거한다. 미수록일 때 ICMM에 해당 국가의 광산 행이 있으면 none_in_source, 없으면 not_covered다. 이 상태는 수록한 시설에만 적용한다. 국가 파일이 없어도 `rare_earths.refinery_reference`가 참이면 manifest.rare_earth_refinery_references[ISO3]의 IEA 문헌 정보를 표시할 수 있다. 여기에는 마커를 부여하지 않는다.
 - 희토류 관련 16개 ID 중 광산 8곳, 제련소 2곳, 가공공장 1곳은 ICMM의 detail.rare_earth_role로 primary, secondary, other를 구분한다. Port Pirie와 Ust Kamenogorsk는 납이 주품목이고 기타 가공 품목에 란타넘족이 있는 `smelter`다. 한국 Korean Metals Plant는 `processing_plant`다. 복합 시설도 원본 ID로 한 번만 등록한다.
 - 호주 `refinery` 5곳의 계획 4건과 건설 중 1건은 **2026년 4월 자료 기준**이다. status_raw와 제품, 원료, 공정, 주 이름을 함께 확인한다. 현재 상업 가동을 의미하지 않는다.
+
+## MENA·동남아 금속 연간 시계열
+
+- 사우디 제외 MENA와 동남아에서 ICMM 제련소 31개와 가공공장 1개를 보강했다. Mine이 포함된 복합 시설은 광산으로 한 번만 센다. Smelter와 Refinery가 함께 있으면 smelter로 두고 detail.asset_type의 원문도 보존한다. Sorowako와 COR Industri Indonesia는 원본의 ferronickel 표기를 유지하고 별도 채굴·가공 자료에 니켈이 명시된 두 ID만 nickel에 추가했다.
+- `production.py`의 LINKS는 검토한 25개 시설 ID 쌍이다. 국가, 이름과 ICMM 명칭 또는 그룹명이 모두 맞아야 연결한다. PT Smelting, Rio Tuba, Taganito는 그룹명으로 확인했다. 그룹 안 한 시설의 실적을 그룹 전체의 생산량으로 읽지 않는다. `facility_id`는 실적을 보고한 원본 시설이다.
+- 금속의 위치 출처는 ICMM, 생산량 출처는 `manifest.sources[metric.source_key]`다. `manifest.production_reports[metric.report_id]`가 원본이 인용한 보고서명과 URL 목록이다. `row`는 표 이름과 행 ID다. 동일한 facility_id, commodity, basis, unit, reporting_period별로 원본 연도를 정렬한다. 연간 광석 생산량, 금속 함유량, 제련·가공 산출량을 혼합하지 않는다. 결측 연도와 기간 미상(null)을 보간하지 않는다. April-March와 July-June은 종료 연도 기준이다.
+- `audit/geo_check_report.json`의 regional_metals에 지역별 시설 유형, 위치 판정, 품목별 수록 연도와 생산 자료 유무가 있다. production_exclusions는 제외 사유별 원본 행 ID다. 자료가 없는 광종은 observations=null과 none_in_source로 둔다. 참고문헌만 있는 희토류 시설은 기존과 같이 처리한다.

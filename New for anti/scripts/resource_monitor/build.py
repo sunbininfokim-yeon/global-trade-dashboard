@@ -9,6 +9,7 @@ from pathlib import Path
 from fetch_gem import CACHE, DATA, SOURCES, verify, workbook
 from geo import World
 from metals import TYPES, metal_index, mine_sites, refineries, refinery_references
+from production import attach_history, regional_metals
 from regional import (EXTRACTION, HISTORY, HISTORY_BASIS, QUEUE, REGIONS, add_detail, add_furnaces,
                       coverage, link_projects, reported_history)
 
@@ -294,6 +295,8 @@ def generate(cache, cross):
     for region, scope in REGIONS.items():
         audit[region]["countries"] = coverage(shards, scope)
     references = refinery_references(cache, cross)
+    reports = attach_history(cache, cross, shards, audit)
+    audit["regional_metals"] = regional_metals(shards, references)
     index = country_index(shards, world.countries, set(audit["icmm"]["mine_country_rows"]), references)
     manifest = dict(version=1, sources=SOURCES, modules={
         key: dict(facility_type=kind, commodities=products) for key, (kind, products) in MODULES.items()},
@@ -301,8 +304,9 @@ def generate(cache, cross):
         regional_detail={k: list(v) for k, v in REGIONS.items()}, expansion_order=QUEUE,
         regional_types={"southeast_asia": list(EXTRACTION),
                         "mena": [kind for kind, _ in MODULES.values()]},
-        rare_earth_refinery_references=references,
-        copyright="© Global Energy Monitor, ICMM, Commonwealth of Australia (Geoscience Australia), IEA",
+        rare_earth_refinery_references=references, production_reports=reports,
+        metal_regions=list(REGIONS),
+        copyright="© Global Energy Monitor, ICMM, Commonwealth of Australia (Geoscience Australia), IEA, Jasansky et al.",
         license_url="https://creativecommons.org/licenses/by/4.0/",
         changes="Selected facility data, normalized status and ownership, assigned ISO3, rounded and checked coordinates.")
     for kind, (key, products) in TYPES.items():

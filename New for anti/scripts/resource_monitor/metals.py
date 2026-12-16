@@ -8,6 +8,7 @@ from pypdf import PdfReader
 from pyproj import Transformer
 
 from fetch_gem import SOURCES, verify
+from regional import MENA, SEA
 
 # Exact source labels only. Unsupported by-products remain in the raw fields.
 LABELS = {name: name for name in (
@@ -16,8 +17,8 @@ LABELS = {name: name for name in (
 LABELS.update({"REE": "rare_earths", "lanthanides": "rare_earths", "PGE/PGM": "platinum", "platinum group metals": "platinum",
                "palladium": "platinum", "chromite": "chromium", "aluminium": "aluminum"})
 PRODUCTS = tuple(sorted(set(LABELS.values())))
-TYPES = {"metal_mine": ("icmm", PRODUCTS), "processing_plant": ("icmm", ("rare_earths",)),
-         "smelter": ("icmm", ("rare_earths",)), "refinery": ("ga", ("rare_earths",))}
+TYPES = {"metal_mine": ("icmm", PRODUCTS), "processing_plant": ("icmm", PRODUCTS),
+         "smelter": ("icmm", PRODUCTS), "refinery": ("ga", ("rare_earths",))}
 GA_IDS = {"575722": "Eneabba-REE", "929571": "Kalgoorlie-REE", "929584": "Minhub-REE-HMS",
           "929587": "Nolans-REE", "929589": "Onslow-REE"}
 ICMM_COLUMNS = ("ICMMID", "Confidence Factor", "Mine Name", "Group Names", "Latitude", "Longitude",
@@ -47,12 +48,18 @@ def record(kind, uid, name, products, iso, lon, lat, details):
 
 
 def icmm_site(row, iso):
-    uid, confidence, name, _, lat, lon, asset, _, _, primary, secondary, other = row
+    uid, confidence, name, group_names, lat, lon, asset, _, _, primary, secondary, other = row
     roles = [v.strip() for v in asset.split(";")]
     labels = [v.strip() for group in (primary, secondary, other) if group for v in group.split(";")]
     products = list(dict.fromkeys(LABELS[v] for v in labels if v in LABELS))
     details = dict(asset_type=asset, confidence=confidence, primary=primary,
                    secondary=secondary, other=other)
+    regional = iso in MENA or iso in SEA
+    if regional:
+        details["group_names"] = [v.strip() for v in (group_names or "").split(";") if v.strip()]
+        # These two IDs also have explicit nickel ore or refined nickel observations.
+        if uid in {"ICMM08120", "ICMM08824"} and primary == "ferronickel":
+            products = ["nickel", *products]
     if "rare_earths" in products:
         details["rare_earth_role"] = ("primary" if primary == "REE" else
                                       "secondary" if secondary == "REE" else "other")
@@ -61,6 +68,11 @@ def icmm_site(row, iso):
         return None
     if "Mine" in roles and products:
         return record("metal_mine", uid, name, products, iso, lon, lat, details)
+    if regional and products:
+        if "Smelter" in roles:
+            return record("smelter", uid, name, products, iso, lon, lat, details)
+        if roles == ["Plant"]:
+            return record("processing_plant", uid, name, products, iso, lon, lat, details)
     if "Smelter" in roles and "rare_earths" in products:
         return record("smelter", uid, name, ["rare_earths"], iso, lon, lat, details)
     if primary == "REE" and roles == ["Plant"]:

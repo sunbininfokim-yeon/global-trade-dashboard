@@ -7,6 +7,7 @@ from collections import Counter
 from pathlib import Path
 
 from metals import TYPES, GA_IDS
+from production import LINKS, UNVERIFIED, regional_metals
 from regional import (DETAILS, EXTRACTION, FURNACES, HISTORY_BASIS, JOINT_LINKS,
                       QUEUE, REGIONS, SEA, coverage, in_scope)
 from build import DATA, METALS, MODULES, SOURCES, country_index, encode, generate, source
@@ -34,7 +35,7 @@ def validate_record(f, iso):
     kind = f["facility_type"]
     if kind in TYPES:
         expected, products = TYPES[kind]
-        require(key == expected and not f["metrics"] and f["operator"] is None and
+        require(key == expected and f["operator"] is None and
                 f["geo_check"] is not None and not f["shared_with"], fid)
         detail = f["detail"]
         if key == "icmm":
@@ -81,6 +82,14 @@ def validate_record(f, iso):
             require(number(val) and abs(val) <= bound and round(val, 5) == val, fid)
     require(isinstance(f["metrics"], list), fid)
     for m in f["metrics"]:
+        if kind in TYPES:
+            target, expected_iso, _ = LINKS.get(m.get("facility_id"), (None, None, None))
+            require(key == "icmm" and (fid, iso) == ("icmm:" + str(target), expected_iso)
+                    and m.get("source_key") == "jasansky" and m.get("commodity") in f["commodities"]
+                    and m["kind"] == "production" and m["unit"] == "t" and 2000 <= m["year"] <= 2021
+                    and m["reporting_period"] in (None, "July-June", "April-March")
+                    and re.fullmatch(r"(minerals|commodities|processing):[0-9]+", m["row"])
+                    and re.fullmatch(r"det_[0-9]+", m["report_id"]), (fid, m))
         require(m["kind"] in ("production", "reserves", "capacity") and number(m["value"])
                 and string(m["basis"]) and string(m["unit"]) and type(m["year"]) == int
                 and 1800 <= m["year"] <= int(f["source"]["release"][:4]), (fid, m))
@@ -172,6 +181,21 @@ def validate(bundle):
     require(set(refs) == {"EST", "FRA", "MYS", "USA", "VNM"} and all(
         ref["source_key"] == "iea" and ref["page"] == 30 and string(ref["owner"])
         and ref.keys() == {"source_key", "page", "owner", "name"} for ref in refs.values()), "IEA references")
+    require(manifest["metal_regions"] == list(REGIONS) and
+            audit["regional_metals"] == regional_metals(shards, refs), "regional metal coverage")
+    reports = manifest["production_reports"]
+    metrics = [m for f in records.values() if f["facility_type"] in TYPES for m in f["metrics"]]
+    require(SOURCES["jasansky"]["license"] == "CC BY 4.0" and
+            {m["report_id"] for m in metrics} == reports.keys() and
+            {m["facility_id"] for m in metrics} == LINKS.keys(), "production evidence")
+    for ref in reports.values():
+        require(string(ref["title"]) and not UNVERIFIED.search(ref["title"]) and ref["urls"]
+                and all(u.startswith(("https://", "http://")) and " " not in u for u in ref["urls"]),
+                "invalid report")
+    rows = {m["row"] for m in metrics}
+    require(len(rows) == len(metrics) and
+            all(rows.isdisjoint(ids) for ids in audit["production_exclusions"].values()), "history rows")
+    print("Metal history", len(metrics), "observations,", len(LINKS), "facilities")
     for kind, (key, products) in TYPES.items():
         require(manifest["modules"][kind] == dict(facility_type=kind, source_key=key,
                                                  commodities=list(products)), kind)

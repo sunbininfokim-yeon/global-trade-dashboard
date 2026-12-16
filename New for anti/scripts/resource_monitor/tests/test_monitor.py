@@ -77,8 +77,8 @@ class SnapshotTests(unittest.TestCase):
         cls.files = load_bundle(DATA)
 
     def test_bundle(self):
-        self.assertEqual(validate(self.files)["mismatch"], 243)
-        self.assertEqual(len(self.files["country_crosswalk.json"]), 173)
+        self.assertEqual(validate(self.files)["mismatch"], 245)
+        self.assertEqual(len(self.files["country_crosswalk.json"]), 176)
 
     def test_saudi(self):
         facilities = self.files["countries/SAU.json"]
@@ -249,10 +249,10 @@ class MetalsTests(unittest.TestCase):
         counts = Counter(c for f in mines for c in f["commodities"])
         self.assertEqual(set(counts), set(PRODUCTS))
         self.assertEqual((counts["copper"], counts["nickel"], counts["cobalt"], counts["lithium"]),
-                         (760, 240, 95, 41))
+                         (760, 241, 95, 41))
         self.assertEqual(Counter(f["geo_check"] for f in self.sites.values()),
-                         {"ok": 2330, "near_border": 19, "mismatch": 41})
-        self.assertTrue(all(f["status"] == "unknown" and not f["metrics"] for f in mines))
+                         {"ok": 2355, "near_border": 24, "mismatch": 43})
+        self.assertTrue(all(f["status"] == "unknown" for f in mines))
 
     def test_related_processing_not_dedicated(self):
         ree = [f for f in self.sites.values() if "rare_earths" in f["commodities"]]
@@ -292,3 +292,50 @@ class MetalsTests(unittest.TestCase):
         row[9] = "iron"
         self.assertIsNone(icmm_site(row, "AAA"))
         self.assertEqual(len(self.files["audit/geo_check_report.json"]["icmm"]["secondary_ree_excluded"]), 3)
+
+    def test_regional_coverage_and_unknowns(self):
+        regions = self.files["audit/geo_check_report.json"]["regional_metals"]
+        for key, mines, smelters, cobalt, nickel, values in [
+            ("mena", 28, 14, 1, 1, 33), ("southeast_asia", 150, 17, 6, 69, 252)
+        ]:
+            data = regions[key]
+            self.assertEqual(data["types"]["metal_mine"], mines)
+            self.assertEqual(data["types"]["smelter"], smelters)
+            items = data["products"]
+            self.assertEqual((items["cobalt"]["facilities"], items["nickel"]["facilities"]),
+                             (cobalt, nickel))
+            self.assertEqual(sum(len(self.sites[x]["metrics"]) for x in data["facilities_with_history"]),
+                             values)
+            for c in ("rare_earths", "lithium"):
+                self.assertIsNone(items[c]["facilities"])
+            for c in ("rare_earths", "lithium", "cobalt"):
+                self.assertEqual(items[c]["production_status"], "none_in_source")
+                self.assertIsNone(items[c]["observations"])
+        self.assertEqual(regions["southeast_asia"]["refinery_references"], ["MYS", "VNM"])
+
+    def test_ore_is_not_cobalt_output(self):
+        f = self.sites["icmm:ICMM22553"]
+        self.assertIn("cobalt", f["commodities"])
+        self.assertEqual(len(f["metrics"]), 11)
+        self.assertTrue(all(m["commodity"] == "nickel" and m["basis"] == "Ore mined / Nickel dominant ore"
+                            for m in f["metrics"]))
+        sample, = [m for m in f["metrics"] if m["year"] == 2019]
+        self.assertEqual((sample["value"], sample["unit"], sample["report_id"]), (9668802, "t", "det_1447"))
+
+    def test_metal_history_sources_and_periods(self):
+        sukari = self.sites["icmm:ICMM08850"]
+        sample, = [m for m in sukari["metrics"] if m["row"] == "commodities:8127"]
+        self.assertEqual((sample["year"], sample["value"], sample["commodity"]), (2018, 14.692, "gold"))
+        self.assertEqual(sample["source_key"], "jasansky")
+        self.assertIn(sample["report_id"], self.files["manifest.json"]["production_reports"])
+        fujairah = self.sites["icmm:ICMM08231"]
+        self.assertEqual({m["reporting_period"] for m in fujairah["metrics"]}, {"April-March"})
+        self.assertEqual(len(self.files["audit/geo_check_report.json"]
+                             ["production_exclusions"]["source_or_comment"]), 93)
+
+    def test_metal_history_rejects_wrong_source_and_site(self):
+        for k, v in [("source_key", "icmm"), ("facility_id", "COM01208.00"), ("commodity", "lithium")]:
+            f = copy.deepcopy(self.sites["icmm:ICMM08850"])
+            f["metrics"][0][k] = v
+            with self.assertRaises(ValueError):
+                validate_record(f, "EGY")

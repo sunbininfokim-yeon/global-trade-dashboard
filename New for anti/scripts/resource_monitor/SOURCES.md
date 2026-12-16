@@ -175,7 +175,7 @@ GCMT의 Historic Production (2018-2025) 시트에는 제목과 달리 2017년 �
 
 | 출처 | 원본 범위 | 채택 | 국가·지역 | 사우디 | 좌표·정확도 |
 |---|---|---|---|---|---|
-| ICMM 2026-11 | Dataset Version 2의 7,270행 | 광산 2,382, 제련소 2, 가공공장 1 | 원본 129, 채택 106 | 원본 14, 채택 11 | Latitude, Longitude · WGS84. Confidence Factor는 출처 신뢰도 |
+| ICMM 2026-11 | Dataset Version 2의 7,270행 | 광산 2,382, 제련소 33, 가공공장 2 | 원본 129, 채택 109 | 원본 14, 채택 11 | Latitude, Longitude · WGS84. Confidence Factor는 출처 신뢰도 |
 | Geoscience Australia 2026-04 | CSV 293행, ENO 293개 | 정제시설 5 | 호주 | 없음 | LONG_GDA94, LAT_GDA94 · 정확도 미제공 |
 | IEA 2026-04 | 30쪽 본문 | 5개국 소유사 참고 | 말레이시아·미국·베트남·프랑스·에스토니아 | 해당 문장에 없음 | 시설 ID와 좌표 없음 |
 
@@ -187,7 +187,7 @@ GCMT의 Historic Production (2018-2025) 시트에는 제목과 달리 2017년 �
 
 About의 Licence and citation과 How to cite를 확인했다. ICMM은 기초 자료별 조건도 참조하도록 안내한다. About은 WAPHA, GEM, Jasansky 등, Skarn Associates 및 협회·회원사 기여를 설명한다. ICMM의 내부 검증에 쓰인 S&P 전용 4,402개 자산은 공개판에서 제외됐다. 이 파이프라인은 공개판 Dataset Version 2만 읽고 상용 DB를 조회하거나 결합하지 않는다. ICMM이 파생 결과를 검증했다는 의미는 없다.
 
-필드는 ICMMID, Confidence Factor, Mine Name, Group Names, Latitude, Longitude, Asset Type, Country/region, Region, Primary Commodity, Secondary Commodity, Other Commodities다. 그룹 대표 좌표는 ICMM이 제공한 값을 사용한다. 원본 신뢰도 High 1,338건, Moderate 431건, Very Low 616건을 보존한다. 위치 검사를 통과해도 가동 상태나 정밀 위치가 입증되는 것은 아니다.
+필드는 ICMMID, Confidence Factor, Mine Name, Group Names, Latitude, Longitude, Asset Type, Country/region, Region, Primary Commodity, Secondary Commodity, Other Commodities다. 그룹 대표 좌표는 ICMM이 제공한 값을 사용한다. 원본 신뢰도 High 1,370건, Moderate 431건, Very Low 616건을 보존한다. 위치 검사를 통과해도 가동 상태나 정밀 위치가 입증되는 것은 아니다.
 
 [공개 파일](https://www.icmm.com/website/data/2026/global-mining-dataset-2.xlsx) · 767,755 bytes · 2026-12-16 · SHA256 `297d729142f046c654b93d51896921884998699ad1e8b5b5b1c74d011fc22384`
 
@@ -210,3 +210,26 @@ Geoscience Australia 카탈로그의 MD_LegalConstraints를 확인했다. DOI [1
 보고서 30쪽 바닥글과 본문의 정제시설 소유사·국가·명시적 명칭만 확인한다. 시설을 새로 만들거나 광산과 연결하지 않는다. 제3자 도표나 상용 데이터는 사용하지 않는다.
 
 [공개 파일](https://iea.blob.core.windows.net/assets/88d2b060-4c5b-46cc-8727-c60576cb937d/RareearthelementsPathwaystosecureanddiversifiedsupplychains.pdf) · 7,783,414 bytes · 2026-12-16 · SHA256 `17c0d0d7f6d1112e17a56738952d53cf2da80f605398d5cdc76df00a3d3577fd`
+
+## MENA·동남아 연간 광산 및 가공 자료 · 2026-12-16 확인
+
+[Zenodo 1.0.2](https://zenodo.org/records/7368443) · 2022-11-16. Zenodo 메타데이터의 라이선스 ID는 `cc-by-4.0`이다. [저자 논문](https://www.nature.com/articles/s41597-023-01965-y)의 Code availability 및 자료 설명도 확인했다.
+
+> Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+출처 표기 — Jasansky, S., Lieber, M., Giljum, S., & Maus, V. (2022). Open database on global coal and metal mine production (1.0.2). Zenodo. https://doi.org/10.5281/zenodo.7368443. CC BY 4.0.
+
+Zenodo 직접 다운로드가 HTTP 403을 반환했다. [공개 보관본](https://raw.githubusercontent.com/eliu043/cdp-critical-grounds/main/data/raw/open-mine-production/1.0.2/open_database_mining.zip)을 받아 Zenodo의 1.0.2 파일 크기 898,645바이트와 MD5 `45730f6a97beb53eb4ad5a7f51002523`을 대조했다. 수집일 2026-12-16, SHA256 `b6c0071be6b083157567622d29920b13b1873c368f06f870e4f1e420b3311599`. 이전 판본인 1.0.2로 고정했다. 1.0.3은 이번 추출에 쓰지 않았다. 원본 표를 선별해 ICMM ID에 연결하고 광종 및 단위 표기를 정리했다.
+
+| 원본 | 행 | 사용 열과 범위 |
+|---|---:|---|
+| facilities.gpkg | 2,413 | facility_id, facility_name, country. 원본 80개국, 사우디 3행. 하위 시설 포함. 지오메트리와 행정 경계 열은 읽지 않는다. |
+| minerals.csv | 12,292 | type이 Ore mined인 행의 material, value_tonnes |
+| commodities.csv | 9,426 | material, commodity, value_tonnes. 원료 내 금속 함유량 |
+| processing.csv | 3,979 | output, output_value_tonnes. 가공제품 산출량 |
+| material_ids.csv | 294 | material_id, material_name |
+| source_ids.csv | 2,483 | source_id, sources, source_urls. 채택한 출처 ID 83개 |
+
+세 수치 표의 공통 열은 id, facility_id, year, reporting_period, source_id, comment다. variables_descriptions.xlsx의 정의를 기준으로 한다. 저자들이 일부 결측을 보완한 자료다. 출처 또는 주석에 추정·대리값·계산·조정 표시가 있으면 그 행 전체를 보수적으로 제외한다. 품위만 추정한 경우도 제외한다. 원본에 기록된 연간 단위로만 사용하며 개별 기업 공시를 모두 재검증한 값은 아니다. 25개 연결 대상에서 이 기준으로 93행, 지원 품목이 아니거나 ICMM 품목과 연결되지 않는 36행을 제외했다. 판매량과 처리 투입량을 채굴량으로 바꾸지 않는다.
+
+다른 후보인 [Lithium Atlas](https://lithiumatlas.org/)는 S&P 자료를 사용해 제외했다. [말레이시아 Lynas 사례 자료](https://data.mendeley.com/datasets/pb5x28knbc/1)는 규제 관련 문서로 시설별 연간 생산량에 쓰지 않았다.

@@ -49,13 +49,16 @@ def public_file(src):
                                     "--max-time", "120", "--proto", "=https", src["download"]])
 
 
-def check_updates():
+def check_updates(public_cache=None):
     changed = []
     for key, src in SOURCES.items():
         if key in ("world", "gist_iron", "gist_steel"):
             continue
         if "public_file" in src:
-            verify(key, public_file(src))
+            raw = public_file(src)
+            verify(key, raw)
+            if public_cache is not None:
+                (public_cache / src["public_file"]).write_bytes(raw)
             print(key, "pinned public file verified")
             continue
         page = download(src["url"]).decode()
