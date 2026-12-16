@@ -1,6 +1,6 @@
 import { escapeHtml } from '../../ui.js';
 import { orgBox, orgGrid } from './org-chart.js';
-import { usaPoliticsNewsButton, usaPoliticsPersonSlot } from './usa-politics-news.js?v=22';
+import { usaPoliticsNewsButton, usaPoliticsPersonSlot } from './usa-politics-news.js?v=usgeo8';
 
 const SECTIONS = {
     government: ['executive', 'cabinet'],

@@ -1,4 +1,4 @@
-import { jpnPartyLeadershipHtml } from './jpn-politics-view.js?v=2';
+import { jpnPartyLeadershipHtml } from './jpn-politics-view.js?v=3';
 import { escapeHtml } from '../../ui.js';
 import { noteLine } from './org-chart.js';
 import { jpnPartyKo } from './jpn.js';

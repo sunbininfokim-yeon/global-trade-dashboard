@@ -1,18 +1,18 @@
 import { countryEvents, readableSpectrum, screenStatus } from '../data/selectors.js';
 import { escapeHtml, formatDate, personLinkHtml, stateLabel } from '../ui.js';
-import { usaSections } from './special/usa.js?v=3';
-import { mountUsaElectionResults, usaElectionResults } from './special/usa-election-results.js?v=5';
-import { usaLegislature } from './special/usa-legislature.js?v=23';
+import { usaSections } from './special/usa.js?v=4';
+import { mountUsaElectionResults, usaElectionResults } from './special/usa-election-results.js?v=6';
+import { usaLegislature } from './special/usa-legislature.js?v=24';
 import {
     mountUsaPoliticsNews, mountUsaPoliticsRelated, relatedUsaPoliticsHtml, politicsInstitution, hasPoliticsFeed, franceOfficeCards,
-    usaPoliticsNewsPlaceholder, usaPoliticsPersonSlot, usaPoliticsInstitutionSlot,
-} from './special/usa-politics-news.js?v=22';
-import { usaExecutive } from './special/usa-executive.js?v=18';
-import { japanOfficeView } from './special/jpn-politics-view.js?v=2';
+    usaPoliticsNewsPlaceholder, usaPoliticsPersonSlot, usaPoliticsInstitutionSlot, mountUsaPoliticsFocus,
+} from './special/usa-politics-news.js?v=usgeo8';
+import { usaExecutive } from './special/usa-executive.js?v=usgeo6';
+import { japanOfficeView } from './special/jpn-politics-view.js?v=3';
 import { chinaOfficeView } from './special/chn-office-view.js?v=2';
 import { russianOfficeCards } from './special/rus-politics-view.js';
 import { politicsOfficeView } from './special/politics-office-view.js?v=3';
-import { usaExecutivePanels } from './special/usa-governors.js';
+import { usaExecutivePanels } from './special/usa-governors.js?v=2';
 import { chinaSections } from './special/china.js';
 import { cnMapLegendHtml } from './special/chn-leaders.js';
 import { personnelCategories, personnelPartHtml, OFFICE_LABELS } from './special/personnel-roster.js?v=2';
@@ -232,7 +232,7 @@ const sourceObject = (country, section) => {
 // military, USA's congress) have no generic equivalent, so they render from the
 // country's own module rather than through the shared flattener.
 const specialContent = (country, section) => {
-    if (hasPoliticsNews(country) && section === 'politics_news') return usaPoliticsNewsPlaceholder();
+    if ((section === 'politics_news' && hasPoliticsNews(country)) || (section === 'foreign_policy' && country.iso3 === 'USA')) return usaPoliticsNewsPlaceholder();
     if (country.iso3 === 'ISR' && section === 'election_analysis') return israelAnalysisPlaceholder();
     if (country.iso3 === 'TWN' && section === 'political_analysis') return taiwanPoliticsHtml(country.taiwan_politics);
     if (section === 'power_structure' && isDivided(country)) return dividedAuthorityHtml(country);
@@ -333,6 +333,7 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
         const status = effectiveStatus(manifest, country, key);
         const relatedInstitution = politicsInstitution(country.iso3, key);
         const usaResults = country.iso3 === 'USA' && key === 'race_progress';
+        const usaForeign = country.iso3 === 'USA' && key === 'foreign_policy';
         const missing = usaResults ? [] : screenFor(key)?.missing || [];
         active = key;
         markActive();
@@ -340,7 +341,7 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
         modal.open({
             title: label,
             subtitle: country.name_ko || country.iso3,
-            status: key === 'politics_news' ? '' : stateLabel(status),
+            status: key === 'politics_news' || usaForeign ? '' : stateLabel(status),
             body: relatedInstitution
                 ? relatedUsaPoliticsHtml(relatedInstitution, country.iso3)
                     + `<div data-politics-office-view>${sectionContent(country, key, status)}</div>`
@@ -353,21 +354,25 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
             onAction: (action, dataset) => {
                 if (action === 'policy-committee') host?.openPolicyCommittee?.(dataset.chamber, dataset.committeeName);
                 if (action === 'policy-committees') host?.openPolicyCommittee?.();
-                if (action === 'usa-politics-news' && relatedInstitution) {
-                    const { newsPerson, newsTopic, newsStream, newsInstitution } = dataset;
+                if (action === 'usa-foreign-policy' && country.iso3 === 'USA') {
+                    openSection('foreign_policy', { kind: dataset.foreignKind, value: dataset.foreignValue });
+                }
+                if (action === 'usa-politics-news' && (relatedInstitution || usaResults)) {
+                    const { newsPerson, newsTopic, newsStream, newsInstitution, newsFocus } = dataset;
                     openSection('politics_news', {
-                        institution: newsInstitution || (newsPerson || newsTopic ? '' : relatedInstitution),
-                        stream: newsStream, person: newsPerson, topic: newsTopic,
+                        institution: newsInstitution || (newsPerson || newsTopic || newsFocus ? '' : relatedInstitution),
+                        stream: newsStream, person: newsPerson, topic: newsTopic, focus: newsFocus,
                     });
                 }
             },
         });
-        if (hasPoliticsNews(country) && key === 'politics_news') {
-            mountUsaPoliticsNews(host?.roots?.modal?.querySelector('[data-usa-politics-news]'), initialNewsFilters, country.iso3);
+        if (usaForeign || (hasPoliticsNews(country) && key === 'politics_news')) {
+            mountUsaPoliticsNews(host?.roots?.modal?.querySelector('[data-usa-politics-news]'), initialNewsFilters, country.iso3, key);
         }
         if (relatedInstitution) {
             const modalRoot = host?.roots?.modal;
             const officeView = modalRoot?.querySelector('[data-politics-office-view]');
+            if (country.iso3 === 'USA') mountUsaPoliticsFocus(officeView);
             mountUsaPoliticsRelated(modalRoot?.querySelector('[data-usa-politics-related]'), relatedInstitution, country.iso3, (data) => {
                 if (officeView?.isConnected && data.office_rosters) {
                     if (country.iso3 === 'FRA') {
@@ -390,6 +395,7 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
                         officeView.innerHTML = sectionContent(chinaOfficeView(country, data), key, status);
                     } else {
                         officeView.innerHTML = sectionContent(politicsOfficeView(country, data), key, status);
+                        if (country.iso3 === 'USA') mountUsaPoliticsFocus(officeView);
                     }
                 }
             });
@@ -397,6 +403,7 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
         if (usaResults) {
             mountUsaElectionResults(host?.roots?.modal?.querySelector('[data-usa-election-results]'),
                 country.us_election_results_dashboard, country.us_governor_dashboard, country.us_race_calls);
+            mountUsaPoliticsFocus(host?.roots?.modal?.querySelector('[data-usa-election-results]'));
         }
         if (country.iso3 === 'ISR' && key === 'election_analysis') {
             mountIsraelAnalysis(host?.roots?.modal?.querySelector('[data-israel-analysis]'), country.israel_analysis);
@@ -426,7 +433,7 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
                 const status = effectiveStatus(manifest, country, key);
                 return `<button class="elections-block" type="button" data-election-tab="${key}" ${status === 'disabled' ? 'data-election-disabled="1"' : ''}>
                     <span class="elections-block-label">${escapeHtml(label)}</span>
-                    <span class="elections-block-state">${key === 'politics_news' ? '공개 피드' : escapeHtml(stateLabel(status))}</span>
+                    <span class="elections-block-state">${['politics_news', 'foreign_policy'].includes(key) ? '공개 피드' : escapeHtml(stateLabel(status))}</span>
                 </button>`;
             }).join('')}</div>
             ${country.iso3 === 'CHN' ? cnMapLegendHtml(country.cn_leaders) : ''}
