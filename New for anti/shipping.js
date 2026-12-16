@@ -3514,15 +3514,20 @@
         }).join('');
         const legend = [['85', '전기·전자'], ['84', '기계·컴퓨터'], ['39', '플라스틱'], ['87', '자동차·부품'], ['', '기타']]
           .map(([hs, label]) => `<span><i style="background:${hs ? mixColor(hs) : MIX_OTHER_COLOR}"></i>${label}</span>`).join('');
-        return `<div class="cascade-map-wrap"><svg viewBox="0 0 ${GMAP.W} ${GMAP.H}" class="cascade-map-svg gflow-map-svg" role="img" aria-label="${escapeHtml(origin === ALL ? `${econ} 주요 컨테이너 항로` : `${name(origin)}${direction === 'in' ? '으로 들어오는' : '에서 나가는'} 컨테이너 화물 흐름`)}">
+        // The war-risk explanation sits on the map, pointing at where it was clicked.
+        const pop = showRisk && riskPick?.area ? (() => {
+          const x = gfX(gfWrap(riskPick.lon, lon0), lon0) / GMAP.W * 100;
+          const y = gY(riskPick.lat) / GMAP.H * 100;
+          return `<div class="gflow-riskpop${y < 45 ? ' is-below' : ''}" data-gflow-riskpop style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%">${riskAreaCard(ins, riskPick.area, riskPick.iso3, riskPick.iso3 ? (riskCountries.get(riskPick.iso3)?.label || riskPick.iso3) : '')}</div>`;
+        })() : '';
+        return `<div class="cascade-map-wrap gflow-map-wrap"><svg viewBox="0 0 ${GMAP.W} ${GMAP.H}" class="cascade-map-svg gflow-map-svg" role="img" aria-label="${escapeHtml(origin === ALL ? `${econ} 주요 컨테이너 항로` : `${name(origin)}${direction === 'in' ? '으로 들어오는' : '에서 나가는'} 컨테이너 화물 흐름`)}">
             <rect width="${GMAP.W}" height="${GMAP.H}" fill="#0b1220" />
             <defs><pattern id="gf-risk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f87171" fill-opacity="0.10" /><line x1="0" y1="0" x2="0" y2="6" stroke="#f87171" stroke-width="1.4" stroke-opacity="0.55" /></pattern></defs>
             <g data-gflow-pan>${showRisk ? riskSeas.map(a => GF_COPIES.map(dx => `<path d="${gflowPath(a.sea_polygon, dx, lon0)}Z" fill="url(#gf-risk-hatch)" stroke="${coverTier(a.cover_tier).color}" stroke-width="${a.cover_tier >= 3 ? 1.3 : 0.8}" stroke-dasharray="3 2" stroke-opacity="0.85" data-gflow-riskarea="${escapeHtml(a.id)}" style="cursor:pointer"><title>${escapeHtml(`전쟁위험 지정 해역 (JWC): ${a.name_ko}${a.polygon_basis === 'circular' ? ' — 회람 좌표 기준' : ' — 개략 경계'} · 눌러서 이유 보기`)}</title></path>`).join('')).join('') : ''}${gflowLand(geo, selectable, origin, lon0, showRisk ? riskCountries : null)}${boxes}${flows}${jwcRings}${ports}</g>
-          </svg></div>
+          </svg>${pop}</div>
           <div class="mix-legend"><span>선 색 = 1위 품목:</span>${legend}</div>
           <div class="mix-legend"><span>굵기 = 연간 컨테이너 화물액</span><span>점선 상자 = 해협·회랑${jwcListed.size ? ' </span><span><i style="background:rgba(248,113,113,.15);border:1px dashed #f87171;border-radius:50%"></i>전쟁위험 지정 해역(JWC)에 걸친 해협' : ''}</span><span><i style="background:transparent;border:1px dashed #a78bfa;border-radius:50%"></i>환적 허브</span><span>지도를 좌우로 끌면 돌아갑니다</span></div>
-          ${hasRisk ? `<div class="mix-legend"><button type="button" class="shipping-link-button" data-gflow-risk aria-pressed="${showRisk}">${showRisk ? '보험상 분쟁 지역 끄기' : '보험상 분쟁 지역 보기'}</button>${showRisk ? `<span><i style="background:#4c1d2a;border:1px solid #9f1239"></i>전쟁위험 지정 국가 ${formatNumber([...riskCountries.values()].filter(c => !c.partial).length)}곳</span><span><i style="background:#2a1c27;border:1px dashed #9f1239"></i>일부 지역만 ${formatNumber([...riskCountries.values()].filter(c => c.partial).length)}곳</span><span><i style="background:repeating-linear-gradient(45deg,rgba(248,113,113,.6) 0 2px,transparent 2px 5px);border:1px dashed #f87171"></i>지정 해역 (회람 좌표)</span><span>JWC ${escapeHtml(ins.jwc.circular || '')} · 지역을 누르면 지정 이유</span>` : ''}</div>` : ''}
-          ${showRisk && riskPick ? riskAreaCard(ins, riskPick.area, riskPick.iso3, riskPick.iso3 ? (riskCountries.get(riskPick.iso3)?.label || riskPick.iso3) : '') : ''}`;
+          ${hasRisk ? `<div class="mix-legend"><button type="button" class="shipping-link-button" data-gflow-risk aria-pressed="${showRisk}">${showRisk ? '보험상 분쟁 지역 끄기' : '보험상 분쟁 지역 보기'}</button>${showRisk ? `<span><i style="background:#4c1d2a;border:1px solid #9f1239"></i>전쟁위험 지정 국가 ${formatNumber([...riskCountries.values()].filter(c => !c.partial).length)}곳</span><span><i style="background:#2a1c27;border:1px dashed #9f1239"></i>일부 지역만 ${formatNumber([...riskCountries.values()].filter(c => c.partial).length)}곳</span><span><i style="background:repeating-linear-gradient(45deg,rgba(248,113,113,.6) 0 2px,transparent 2px 5px);border:1px dashed #f87171"></i>지정 해역 (회람 좌표)</span><span>JWC ${escapeHtml(ins.jwc.circular || '')} · 지역을 누르면 지정 이유</span>` : ''}</div>` : ''}`;
       };
 
       // All routes: every pair's sea legs summed per lane, each direction kept.
@@ -3907,17 +3912,38 @@
         el.innerHTML = mapSvg(segmentsFor());
         bindMap(el);
         el.querySelector('[data-gflow-risk]')?.addEventListener('click', () => { showRisk = !showRisk; drawMap(); });
-        el.querySelector('[data-gflow-riskclose]')?.addEventListener('click', () => { riskPick = null; drawMap(); });
-        el.querySelectorAll('[data-gflow-riskarea]').forEach(node => node.addEventListener('click', () => {
-          riskPick = { area: riskSeas.find(a => a.id === node.dataset.gflowRiskarea), iso3: null }; drawMap();
+        el.querySelector('[data-gflow-riskclose]')?.addEventListener('click', e => { e.stopPropagation(); riskPick = null; drawMap(); });
+        const popEl = el.querySelector('[data-gflow-riskpop]');
+        if (popEl) {
+          popEl.addEventListener('pointerdown', e => e.stopPropagation());
+          const wrap = popEl.parentElement.getBoundingClientRect();
+          if (wrap.width < 560) {
+            popEl.classList.add('is-docked');
+          } else {
+            const anchor = parseFloat(popEl.style.left) / 100 * wrap.width;
+            const half = popEl.offsetWidth / 2;
+            const left = Math.min(Math.max(anchor, half + 8), wrap.width - half - 8);
+            popEl.style.left = `${left}px`;
+            popEl.style.setProperty('--ax', `${(anchor - left + half).toFixed(0)}px`);
+          }
+        }
+        const svgEl = el.querySelector('.gflow-map-svg');
+        const lonLatAt = e => {
+          const ctm = svgEl?.getScreenCTM();
+          if (!ctm) return { lon: 0, lat: 0 };
+          const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+          return { lon: lon0 + pt.x / GMAP.W * 360, lat: GMAP.lat1 - pt.y / GMAP.H * (GMAP.lat1 - GMAP.lat0) };
+        };
+        el.querySelectorAll('[data-gflow-riskarea]').forEach(node => node.addEventListener('click', e => {
+          riskPick = { area: riskSeas.find(a => a.id === node.dataset.gflowRiskarea), iso3: null, ...lonLatAt(e) }; drawMap();
         }));
         // Listed countries that are not among the 30 economies: their click only explains.
         // Selectable ones keep their flow selection; the card shows after the redraw.
-        el.querySelectorAll('[data-gflow-riskcountry]').forEach(node => node.addEventListener('click', () => {
+        el.querySelectorAll('[data-gflow-riskcountry]').forEach(node => node.addEventListener('click', e => {
           const iso3 = node.dataset.gflowRiskcountry;
           const area = riskAreaOfCountry(iso3);
           if (!area) return;
-          riskPick = { area, iso3 };
+          riskPick = { area, iso3, ...lonLatAt(e) };
           if (!node.hasAttribute('data-gflow-country')) drawMap();
         }, true));
       };
