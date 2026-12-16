@@ -93,6 +93,13 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(vessel["class_ko"], "아프라막스")
         self.assertIs(lane, short)
 
+    def test_small_port_takes_the_smaller_class(self):
+        seg = next(s for s in CONFIG["segments"] if s["id"] == "crude")
+        base = {"key": "IND_W|RUS_BAL", "a": "IND_W", "b": "RUS_BAL", "distance_nm": 8000, "corridors": ["suez"]}
+        lane, vessel = b.lane_for({base["key"]: base}, "RUS_BAL", "IND_W", seg, {"RUS_BAL"})
+        self.assertEqual(vessel["class_ko"], "아프라막스")
+        self.assertIs(lane, base)  # an Aframax goes through Suez
+
     def test_round_trip_counts_the_ballast_leg(self):
         self.assertAlmostEqual(b.round_trip_days(3000, 12.5, 5), 2 * 3000 / 300 + 5)
 

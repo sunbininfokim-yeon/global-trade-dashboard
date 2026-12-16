@@ -268,14 +268,18 @@ def lane_key(a: str, b: str, restrictions: Iterable[str] = ()) -> str:
     return base + ("#" + "+".join(extra) if extra else "")
 
 
-def vessel_for(segment: dict[str, Any], distance_nm: float | None) -> dict[str, Any]:
+def vessel_for(segment: dict[str, Any], distance_nm: float | None, small_port: bool = False) -> dict[str, Any]:
+    """Long-haul class past ``long_from_nm``; the smaller class otherwise, or
+    whenever either end is a port big ships cannot reach (Baltic, Black Sea)."""
+
     v = segment["vessel"]
-    if "short" in v and distance_nm is not None and distance_nm < v.get("long_from_nm", 0):
+    if "short" in v and (small_port or (distance_nm is not None and distance_nm < v.get("long_from_nm", 0))):
         return v["short"]
     return v["long"]
 
 
-def lane_for(lanes_by_key: dict[str, dict[str, Any]], a: str, b: str, segment: dict[str, Any]) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+def lane_for(lanes_by_key: dict[str, dict[str, Any]], a: str, b: str, segment: dict[str, Any],
+             small_ports: set[str] = frozenset()) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
     """The lane a segment's ship actually takes, and that ship.
 
     The class follows the shortest route's distance; a class that cannot use a
@@ -285,7 +289,7 @@ def lane_for(lanes_by_key: dict[str, dict[str, Any]], a: str, b: str, segment: d
     base = lanes_by_key.get(lane_key(a, b))
     if not base:
         return None, None
-    vessel = vessel_for(segment, base["distance_nm"])
+    vessel = vessel_for(segment, base["distance_nm"], a in small_ports or b in small_ports)
     blocked = [r for r in vessel.get("restrictions", []) if r in base["corridors"]]
     if not blocked:
         return base, vessel
@@ -366,9 +370,10 @@ def build_lanes(config: dict[str, Any], needed: set[tuple[str, str, str]], exist
         print(f"routed {key}: {distance}nm {crossed}", file=sys.stderr)
         return lane
 
+    small = {p["id"] for p in config["ports"] if p.get("max_vessel") == "short"}
     for a_id, b_id, seg in sorted(needed):
         base = get(a_id, b_id, [])
-        vessel = vessel_for(seg_by_id[seg], base["distance_nm"])
+        vessel = vessel_for(seg_by_id[seg], base["distance_nm"], a_id in small or b_id in small)
         if any(r in base["corridors"] for r in vessel.get("restrictions", [])):
             get(a_id, b_id, vessel["restrictions"])
     return {"schema_version": "bulk_lanes_v1",
@@ -428,6 +433,7 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
     countries = {c["iso3"]: c for c in config["countries"]}
     seg_by_id = {s["id"]: s for s in segments(config)}
     lane_by_key = {l["key"]: l for l in (lanes or {}).get("lanes", [])}
+    small_ports = {p["id"] for p in config["ports"] if p.get("max_vessel") == "short"}
     corridor_meta = {c["id"]: c for c in (lanes or {}).get("corridors", [])}
     port_days = float(config.get("port_days_per_round_trip", 5))
 
@@ -464,7 +470,7 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
             tot["small_t"] += sea_t  # counted, not drawn or routed
             continue
         a, b = port_for(o, seg, d["group"]), port_for(d, seg, o["group"])
-        lane, vessel = lane_for(lane_by_key, a, b, seg_by_id[seg]) if a and b and a != b else (None, None)
+        lane, vessel = lane_for(lane_by_key, a, b, seg_by_id[seg], small_ports) if a and b and a != b else (None, None)
         if not lane:
             tot["unrouted_t"] += sea_t
             row["unrouted"] = True
