@@ -180,7 +180,11 @@ export default {
         // 얹어 둔 semisForecastTick 은 필요한 시각에 뜨지 않는 날이 있었다.
         const cronJob = SEMIS_CRONS[event.cron];
         if (cronJob) {
-            ctx.waitUntil(dispatchSemis(env, cronJob, event.cron));
+            // 주말은 여기서 거른다. cron 쪽 요일 자리는 `*` 여야 한다 (SEMIS_CRONS 주석).
+            const kstDow = new Date((event.scheduledTime || Date.now()) + 9 * 3600 * 1000).getUTCDay();
+            if (kstDow !== 0 && kstDow !== 6) {
+                ctx.waitUntil(dispatchSemis(env, cronJob, event.cron));
+            }
             return;
         }
         ctx.waitUntil(warmComtradeCache(env));
@@ -271,13 +275,16 @@ const SEMIS_DISPATCH = {
 // 전용 cron 을 쓰는 dispatchPreopenDirection 은 매일(21:31~22:03) 성공하는 것과
 // 대비된다 -- 필요한 시각(22·23시 UTC)의 tick 이 떨어져 나가는 것으로 본다.
 // 그래서 제때 뜨는 쪽을 따라 전용 cron 을 준다.
-//   40 21 * * 0-4 = 06:40 KST 월~금. to_kr 발행 창은 미국 장 마감(겨울 21:00
+//   40 21 * * * = 06:40 KST. 요일 자리는 반드시 `*` 다 -- Cloudflare 가 요일
+//   숫자 범위를 거부한다 ("invalid cron string: 40 21 * * 0-4", code 10100,
+//   2026-12-16 배포 실패). 주말은 scheduled() 가 KST 요일로 거른다.
+//   to_kr 발행 창은 미국 장 마감(겨울 21:00
 //   UTC)~한국 개장(00:00 UTC)의 3시간뿐이라, 창이 열린 직후에 걸어 Cloudflare
 //   cron 지연(관측상 0~38분)을 다 먹고도 창 안에 들어오게 한다.
 // to_us 는 발행 창이 08:00~14:30 UTC 로 넓어 늦게 도는 GitHub cron 으로도
 // 들어가므로 전용 cron 을 쓰지 않는다 (cron 슬롯을 아낀다).
 const SEMIS_CRONS = {
-    '40 21 * * 0-4': { wf: 'semis_xmarket_daily.yml', inputs: { engine: 'to_kr' } },
+    '40 21 * * *': { wf: 'semis_xmarket_daily.yml', inputs: { engine: 'to_kr' } },
 };
 
 // 매시 tick 쪽은 그대로 남겨 둔다. 전용 cron 과 겹쳐도 workflow 가 그날 처음 낸
