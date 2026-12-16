@@ -8,6 +8,7 @@ from pathlib import Path
 
 from fetch_gem import CACHE, DATA, SOURCES, verify, workbook
 from geo import World
+from metals import TYPES, metal_index, mine_sites, refineries, refinery_references
 from regional import (EXTRACTION, HISTORY, HISTORY_BASIS, QUEUE, REGIONS, add_detail, add_furnaces,
                       coverage, link_projects, reported_history)
 
@@ -18,7 +19,7 @@ MODULES = {
     "giomt": ("ore_mine", ["iron_ore"]),
     "gist": ("steel_plant", ["steel"]),
 }
-METALS = {k: "license_pending" for k in ("copper", "nickel", "lithium", "cobalt")}
+METALS = {}
 FUELS = {"oil and gas": ["oil", "gas"], "oil": ["oil"], "gas": ["gas"],
          "gas and condensate": ["gas"]}
 STATUS = {
@@ -219,7 +220,7 @@ def steel(book, audit, cross):
     return plants.values()
 
 
-def country_index(shards, countries):
+def country_index(shards, countries, covered, references):
     result = {iso: {} for iso in sorted(countries | shards.keys())}
     for key, (kind, products) in MODULES.items():
         for iso, item in result.items():
@@ -231,7 +232,22 @@ def country_index(shards, countries):
             if key == "goget" and facilities:
                 item["oil"]["field_count"] = len(facilities)
                 item["oil"]["both_count"] = sum(len(r["commodities"]) == 2 for r in facilities)
+    for iso, item in result.items():
+        metal_index(item, iso, shards.get(iso, []), covered)
+        if iso in references:
+            item["rare_earths"]["refinery_reference"] = True
     return result
+
+
+def all_records(cache, cross, audit):
+    for key, adapter in [("goget", oil_gas), ("gcmt", coal), ("giomt", ore), ("gist", steel)]:
+        book = workbook(key, cache)
+        try:
+            yield from adapter(book, audit, cross)
+        finally:
+            book.close()
+    yield from mine_sites(cache, cross, audit["icmm"])
+    yield from refineries(cache, cross)
 
 
 def generate(cache, cross):
@@ -247,32 +263,28 @@ def generate(cache, cross):
                                    excluded_history=[], different_output_and_rate=[])
     distances = []
     seen = set()
-    for key, adapter in [("goget", oil_gas), ("gcmt", coal), ("giomt", ore), ("gist", steel)]:
-        book = workbook(key, cache)
-        try:
-            for f in adapter(book, audit, cross):
-                fid, iso = f["id"], f["country_iso3"]
-                if fid in seen:
-                    raise ValueError(fid)
-                seen.add(fid)
-                loc = f["location"]
-                check, detail = world.check(iso, loc, BORDER_KM)
-                f["geo_check"] = check
-                audit["counts"][check or "no_point"] += 1
-                if check is None:
-                    audit["missing_points"].append(fid)
-                elif check == "mismatch":
-                    audit["mismatches"].append(dict(id=fid, country=iso, name=f["name"],
-                                                    lon=loc["lon"], lat=loc["lat"], **detail))
-                elif check == "near_border":
-                    audit["near_border"].append(dict(id=fid, **detail))
-                if check == "near_border" or detail.get("reason") == "outside_tolerance":
-                    distances.append(detail["own_km"])
-                if f["shared_with"]:
-                    audit["shared"].append(dict(id=fid, country=iso, shared_with=f["shared_with"]))
-                shards[iso].append(f)
-        finally:
-            book.close()
+    audit["icmm"] = {"secondary_ree_excluded": []}
+    for f in all_records(cache, cross, audit):
+        fid, iso = f["id"], f["country_iso3"]
+        if fid in seen:
+            raise ValueError(fid)
+        seen.add(fid)
+        loc = f["location"]
+        check, detail = world.check(iso, loc, BORDER_KM)
+        f["geo_check"] = check
+        audit["counts"][check or "no_point"] += 1
+        if check is None:
+            audit["missing_points"].append(fid)
+        elif check == "mismatch":
+            audit["mismatches"].append(dict(id=fid, country=iso, name=f["name"],
+                                            lon=loc["lon"], lat=loc["lat"], **detail))
+        elif check == "near_border":
+            audit["near_border"].append(dict(id=fid, **detail))
+        if check == "near_border" or detail.get("reason") == "outside_tolerance":
+            distances.append(detail["own_km"])
+        if f["shared_with"]:
+            audit["shared"].append(dict(id=fid, country=iso, shared_with=f["shared_with"]))
+        shards[iso].append(f)
     audit["within_km"] = {str(k): sum(d <= k for d in distances) for k in (5, 10, 15, 20, 25, 30)}
     audit["outside_nonoffshore"] = len(distances)
     audit["no_map_feature"] = {iso: len(shards[iso]) for iso in sorted(shards.keys() - world.countries)}
@@ -281,16 +293,20 @@ def generate(cache, cross):
     add_furnaces(cache, shards, cross, rows)
     for region, scope in REGIONS.items():
         audit[region]["countries"] = coverage(shards, scope)
-    index = country_index(shards, world.countries)
+    references = refinery_references(cache, cross)
+    index = country_index(shards, world.countries, set(audit["icmm"]["mine_country_rows"]), references)
     manifest = dict(version=1, sources=SOURCES, modules={
         key: dict(facility_type=kind, commodities=products) for key, (kind, products) in MODULES.items()},
         deferred_metals=METALS, country_summary="deferred", review_required=bool(audit["mismatches"]),
         regional_detail={k: list(v) for k, v in REGIONS.items()}, expansion_order=QUEUE,
         regional_types={"southeast_asia": list(EXTRACTION),
                         "mena": [kind for kind, _ in MODULES.values()]},
-        copyright="© Global Energy Monitor",
+        rare_earth_refinery_references=references,
+        copyright="© Global Energy Monitor, ICMM, Commonwealth of Australia (Geoscience Australia), IEA",
         license_url="https://creativecommons.org/licenses/by/4.0/",
         changes="Selected facility data, normalized status and ownership, assigned ISO3, rounded and checked coordinates.")
+    for kind, (key, products) in TYPES.items():
+        manifest["modules"][kind] = dict(facility_type=kind, commodities=list(products), source_key=key)
     output = {"manifest.json": manifest, "index.json": index, "country_summary.json": {},
               "country_crosswalk.json": cross, "audit/geo_check_report.json": audit}
     for iso, facilities in sorted(shards.items()):

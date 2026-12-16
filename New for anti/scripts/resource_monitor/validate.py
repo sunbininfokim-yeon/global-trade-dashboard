@@ -6,7 +6,8 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from regional import (DETAILS, EXTRACTION, FURNACES, HISTORY_BASIS, JOINT_LINKS, MENA,
+from metals import TYPES, GA_IDS
+from regional import (DETAILS, EXTRACTION, FURNACES, HISTORY_BASIS, JOINT_LINKS,
                       QUEUE, REGIONS, SEA, coverage, in_scope)
 from build import DATA, METALS, MODULES, SOURCES, country_index, encode, generate, source
 
@@ -30,8 +31,29 @@ def number(value):
 def validate_record(f, iso):
     fid = f["id"]
     key = fid.partition(":")[0].removeprefix("gem-")
-    require(key in MODULES and re.fullmatch(r"gem-[a-z]+:[A-Z0-9]+", fid), fid)
-    kind, products = MODULES[key]
+    kind = f["facility_type"]
+    if kind in TYPES:
+        expected, products = TYPES[kind]
+        require(key == expected and not f["metrics"] and f["operator"] is None and
+                f["geo_check"] is not None and not f["shared_with"], fid)
+        detail = f["detail"]
+        if key == "icmm":
+            role = {"metal_mine": "Mine", "processing_plant": "Plant", "smelter": "Smelter"}[kind]
+            require(re.fullmatch(r"icmm:ICMM[0-9]+", fid) and role in detail["asset_type"].split("; ")
+                    and detail["confidence"] in ("High", "Moderate", "Very Low")
+                    and f["location"]["accuracy"] == "approximate" and f["status"] == "unknown"
+                    and f["status_raw"] is None and f["owners"] is None, fid)
+            if "rare_earths" in f["commodities"]:
+                field = detail["rare_earth_role"]
+                require(field in ("primary", "secondary", "other"), fid)
+                require({"REE", "lanthanides"} & {v.strip() for v in detail[field].split(";")}, fid)
+        else:
+            require(iso == "AUS" and fid.startswith("ga:") and GA_IDS.get(fid[3:]) == f["name"]
+                    and detail["asset_type"] == "refinery" and f["status"] == "development"
+                    and f["status_raw"] in ("planned", "under construction"), fid)
+    else:
+        require(key in MODULES and re.fullmatch(r"gem-[a-z]+:[A-Z0-9]+", fid), fid)
+        kind, products = MODULES[key]
     require(iso == f["country_iso3"] and string(f["name"]) and f["facility_type"] == kind, fid)
     require(isinstance(f["commodities"], list) and f["commodities"] and
             set(f["commodities"]) <= set(products) and len(set(f["commodities"])) == len(f["commodities"]), fid)
@@ -80,6 +102,8 @@ def validate_regional(shards, manifest, audit):
     for iso, items in shards.items():
         for f in items:
             fid = f["id"]
+            if f["facility_type"] in TYPES:
+                continue
             expected = in_scope(iso, f["facility_type"])
             require(("detail" in f) == expected, fid)
             if not expected:
@@ -119,7 +143,8 @@ def validate_regional(shards, manifest, audit):
             "estimated output leaked into production history")
     print("Southeast Asia", sum(c["facilities"] or 0 for c in sea["countries"].values()),
           "facilities,", len(history), "reported annual observations")
-    print("MENA", sum(len(shards.get(i, [])) for i in MENA), "facilities,", len(unit_ids), "furnaces")
+    print("MENA", sum(c["facilities"] or 0 for c in audit["mena"]["countries"].values()),
+          "facilities,", len(unit_ids), "furnaces")
 
 
 def validate(bundle):
@@ -133,7 +158,7 @@ def validate(bundle):
             "invalid crosswalk")
     require(all(re.fullmatch("[A-Z]{3}", iso) and iso != "ATA" for iso in index), "invalid ISO3")
     shards = {Path(k).stem: v for k, v in bundle.items() if k.startswith("countries/")}
-    require(set(shards) == set(cross.values()) - {"FLK"}, "crosswalk and shard countries differ")
+    require(set(shards) == set(cross.values()) - {"FLK", "ISL", "EST"}, "crosswalk and shard countries differ")
     records = {}
     for iso, items in shards.items():
         require(isinstance(items, list) and items, iso)
@@ -143,7 +168,16 @@ def validate(bundle):
             require(f["id"] not in records, f["id"])
             records[f["id"]] = f
     validate_regional(shards, manifest, audit)
-    require(index == country_index(shards, set(index)), "index count or coverage status")
+    refs = manifest["rare_earth_refinery_references"]
+    require(set(refs) == {"EST", "FRA", "MYS", "USA", "VNM"} and all(
+        ref["source_key"] == "iea" and ref["page"] == 30 and string(ref["owner"])
+        and ref.keys() == {"source_key", "page", "owner", "name"} for ref in refs.values()), "IEA references")
+    for kind, (key, products) in TYPES.items():
+        require(manifest["modules"][kind] == dict(facility_type=kind, source_key=key,
+                                                 commodities=list(products)), kind)
+    covered = set(audit["icmm"]["mine_country_rows"])
+    require(covered <= set(cross.values()), "ICMM country coverage")
+    require(index == country_index(shards, set(index), covered, refs), "index count or coverage status")
     counts = Counter(f["geo_check"] or "no_point" for f in records.values())
     require(counts == audit["counts"], "audit counts")
     require({r["id"] for r in audit["mismatches"]} ==

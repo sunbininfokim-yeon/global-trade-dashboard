@@ -72,6 +72,42 @@
       "bytes": 256950,
       "sha256": "bc2356a26a2976f98e4aaf1b24c5693d5a4dc9b6178aeb952dbafbcd42c73bcd",
       "collected": "2026-12-16"
+    },
+    "icmm": {
+      "dataset": "ICMM Global Mining Dataset v2",
+      "release": "2026-11",
+      "url": "https://www.icmm.com/global-datasets/mining-metals-facilities",
+      "license": "CC BY 4.0",
+      "citation": "ICMM Global Mining Dataset Version 2 (November 2026), © ICMM 2026, licensed under CC BY 4.0.",
+      "download": "https://www.icmm.com/website/data/2026/global-mining-dataset-2.xlsx",
+      "bytes": 767755,
+      "sha256": "297d729142f046c654b93d51896921884998699ad1e8b5b5b1c74d011fc22384",
+      "collected": "2026-12-16",
+      "public_file": "icmm.xlsx"
+    },
+    "ga": {
+      "dataset": "Australian Mineral and Mining Processing Plants",
+      "release": "2026-04",
+      "url": "https://ecat.ga.gov.au/geonetwork/srv/api/records/c4ea24b9-5dda-439d-9645-c229b8910fbe",
+      "license": "CC BY 4.0",
+      "citation": "Australian Mineral and Mining Processing Plants dataset, April 2026. © Commonwealth of Australia (Geoscience Australia) 2026. https://doi.org/10.26186/151084. CC BY 4.0.",
+      "download": "https://d28rz98at9flks.cloudfront.net/151084/151084_00_0.csv",
+      "bytes": 69501,
+      "sha256": "731b5fd07a234b11305055db28d80908f25dde5112d14d0eef650a8826544973",
+      "collected": "2026-12-16",
+      "public_file": "ga.csv"
+    },
+    "iea": {
+      "dataset": "IEA Rare Earth Elements",
+      "release": "2026-04",
+      "url": "https://www.iea.org/reports/rare-earth-elements",
+      "license": "CC BY 4.0",
+      "citation": "IEA (2026), Rare Earth Elements, IEA, Paris, p. 30. https://www.iea.org/reports/rare-earth-elements. Licence: CC BY 4.0",
+      "download": "https://iea.blob.core.windows.net/assets/88d2b060-4c5b-46cc-8727-c60576cb937d/RareearthelementsPathwaystosecureanddiversifiedsupplychains.pdf",
+      "bytes": 7783414,
+      "sha256": "17c0d0d7f6d1112e17a56738952d53cf2da80f605398d5cdc76df00a3d3577fd",
+      "collected": "2026-12-16",
+      "public_file": "iea.pdf"
     }
   },
   "modules": {
@@ -99,14 +135,52 @@
       "commodities": [
         "steel"
       ]
+    },
+    "metal_mine": {
+      "facility_type": "metal_mine",
+      "commodities": [
+        "aluminum",
+        "bauxite",
+        "chromium",
+        "cobalt",
+        "copper",
+        "gold",
+        "graphite",
+        "lead",
+        "lithium",
+        "manganese",
+        "nickel",
+        "platinum",
+        "rare_earths",
+        "silver",
+        "tin",
+        "zinc"
+      ],
+      "source_key": "icmm"
+    },
+    "processing_plant": {
+      "facility_type": "processing_plant",
+      "commodities": [
+        "rare_earths"
+      ],
+      "source_key": "icmm"
+    },
+    "smelter": {
+      "facility_type": "smelter",
+      "commodities": [
+        "rare_earths"
+      ],
+      "source_key": "icmm"
+    },
+    "refinery": {
+      "facility_type": "refinery",
+      "commodities": [
+        "rare_earths"
+      ],
+      "source_key": "ga"
     }
   },
-  "deferred_metals": {
-    "copper": "license_pending",
-    "nickel": "license_pending",
-    "lithium": "license_pending",
-    "cobalt": "license_pending"
-  },
+  "deferred_metals": {},
   "country_summary": "deferred",
   "review_required": true,
   "regional_detail": {
@@ -165,7 +239,39 @@
       "steel_plant"
     ]
   },
-  "copyright": "© Global Energy Monitor",
+  "rare_earth_refinery_references": {
+    "MYS": {
+      "owner": "Lynas",
+      "name": null,
+      "source_key": "iea",
+      "page": 30
+    },
+    "USA": {
+      "owner": "MP Materials",
+      "name": null,
+      "source_key": "iea",
+      "page": 30
+    },
+    "VNM": {
+      "owner": "Viet Nam Rare Earth JSC (VTRE)",
+      "name": null,
+      "source_key": "iea",
+      "page": 30
+    },
+    "FRA": {
+      "owner": "Solvay",
+      "name": null,
+      "source_key": "iea",
+      "page": 30
+    },
+    "EST": {
+      "owner": "Neo Performance Materials",
+      "name": "Silmet",
+      "source_key": "iea",
+      "page": 30
+    }
+  },
+  "copyright": "© Global Energy Monitor, ICMM, Commonwealth of Australia (Geoscience Australia), IEA",
   "license_url": "https://creativecommons.org/licenses/by/4.0/",
   "changes": "Selected facility data, normalized status and ownership, assigned ISO3, rounded and checked coordinates."
 }

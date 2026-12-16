@@ -49,7 +49,7 @@ def clean(value):
 
 
 def in_scope(iso, kind):
-    return iso in MENA or (iso in SEA and kind in EXTRACTION)
+    return (iso in MENA and kind in (*EXTRACTION, "steel_plant")) or (iso in SEA and kind in EXTRACTION)
 
 
 def add_detail(record, key, row, audit):

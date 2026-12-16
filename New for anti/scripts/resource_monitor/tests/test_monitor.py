@@ -5,6 +5,8 @@ from collections import Counter
 from build import BORDER_KM, DATA, add_metric, facility, owners, point, shared
 from fetch_gem import verify
 from geo import World
+from regional import EXTRACTION
+from metals import PRODUCTS, icmm_site
 from validate import load_bundle, validate, validate_record
 
 
@@ -75,14 +77,14 @@ class SnapshotTests(unittest.TestCase):
         cls.files = load_bundle(DATA)
 
     def test_bundle(self):
-        self.assertEqual(validate(self.files)["mismatch"], 202)
-        self.assertEqual(len(self.files["country_crosswalk.json"]), 142)
+        self.assertEqual(validate(self.files)["mismatch"], 243)
+        self.assertEqual(len(self.files["country_crosswalk.json"]), 173)
 
     def test_saudi(self):
         facilities = self.files["countries/SAU.json"]
         fields = [f for f in facilities if f["facility_type"] == "oil_gas_field"]
         self.assertEqual(Counter(f["operator"] for f in fields), {"Saudi Arabian Oil": 29})
-        self.assertEqual(len(facilities), 44)
+        self.assertEqual(len(facilities), 55)
         self.assertEqual(sum(len(f["commodities"]) == 2 for f in fields), 11)
         index = self.files["index.json"]["SAU"]
         self.assertIsNone(index["coal"]["count"])
@@ -113,13 +115,14 @@ class RegionalTests(unittest.TestCase):
         cls.files = load_bundle(DATA)
         cls.region = cls.files["audit/geo_check_report.json"]["mena"]
         cls.records = [f for iso in cls.region["countries"]
-                       for f in cls.files.get("countries/" + iso + ".json", [])]
+                       for f in cls.files.get("countries/" + iso + ".json", []) if f["id"].startswith("gem-")]
 
     def test_scope_and_map_exclusions(self):
         countries = self.region["countries"]
         self.assertEqual(len(countries), 18)
         self.assertNotIn("SAU", countries)
-        self.assertTrue(all("detail" not in x for x in self.files["countries/SAU.json"]))
+        self.assertTrue(all("detail" not in x for x in self.files["countries/SAU.json"]
+                            if x["id"].startswith("gem-")))
         self.assertEqual(countries["LBN"], {"status": "not_covered", "facilities": None})
         self.assertEqual(countries["BHR"]["markers"], 0)
         self.assertEqual(len(self.records), 714)
@@ -167,7 +170,7 @@ class SoutheastAsiaTests(unittest.TestCase):
         cls.audit = cls.files["audit/geo_check_report.json"]["southeast_asia"]
         cls.countries = cls.audit["countries"]
         cls.records = {f["id"]: f for iso in cls.countries for f in cls.files[f"countries/{iso}.json"]
-                       if f["facility_type"] != "steel_plant"}
+                       if f["facility_type"] in EXTRACTION}
 
     def test_extraction_scope(self):
         self.assertEqual(len(self.countries), 11)
@@ -230,3 +233,62 @@ class SoutheastAsiaTests(unittest.TestCase):
             list(reported_history(SimpleNamespace(values=[headers[:-1], row]), *args))
         with self.assertRaises(ValueError):
             list(reported_history(SimpleNamespace(values=[headers, row, row]), *args))
+
+
+class MetalsTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.files = load_bundle(DATA)
+        cls.sites = {f["id"]: f for k, rows in cls.files.items() if k.startswith("countries/")
+                     for f in rows if not f["id"].startswith("gem-")}
+
+    def test_global_scope(self):
+        mines = [f for f in self.sites.values() if f["facility_type"] == "metal_mine"]
+        self.assertEqual(len(mines), 2382)
+        self.assertEqual(len({f["country_iso3"] for f in mines}), 106)
+        counts = Counter(c for f in mines for c in f["commodities"])
+        self.assertEqual(set(counts), set(PRODUCTS))
+        self.assertEqual((counts["copper"], counts["nickel"], counts["cobalt"], counts["lithium"]),
+                         (760, 240, 95, 41))
+        self.assertEqual(Counter(f["geo_check"] for f in self.sites.values()),
+                         {"ok": 2330, "near_border": 19, "mismatch": 41})
+        self.assertTrue(all(f["status"] == "unknown" and not f["metrics"] for f in mines))
+
+    def test_related_processing_not_dedicated(self):
+        ree = [f for f in self.sites.values() if "rare_earths" in f["commodities"]]
+        self.assertEqual(Counter(f["facility_type"] for f in ree),
+                         {"metal_mine": 8, "processing_plant": 1, "refinery": 5, "smelter": 2})
+        self.assertTrue(all(f["geo_check"] == "ok" for f in ree))
+        for uid in ("icmm:ICMM06424", "icmm:ICMM06886"):
+            site = self.sites[uid]
+            self.assertEqual(site["facility_type"], "smelter")
+            self.assertEqual(site["detail"]["primary"], "lead")
+            self.assertEqual(site["detail"]["rare_earth_role"], "other")
+            bad = copy.deepcopy(site)
+            bad["detail"]["rare_earth_role"] = "primary"
+            with self.assertRaises(ValueError):
+                validate_record(bad, site["country_iso3"])
+        self.assertEqual(self.sites["icmm:ICMM20714"]["facility_type"], "processing_plant")
+
+    def test_project_status_preserved(self):
+        refs = [f for f in self.sites.values() if f["facility_type"] == "refinery"]
+        self.assertEqual(Counter(f["status_raw"] for f in refs), {"planned": 4, "under construction": 1})
+        self.assertEqual(self.files["index.json"]["AUS"]["rare_earths"]["types"]["refinery"], 5)
+        self.assertTrue(all(f["status"] == "development" and not f["metrics"] for f in refs))
+
+    def test_reference_without_pin(self):
+        refs = self.files["manifest.json"]["rare_earth_refinery_references"]
+        self.assertEqual(refs["MYS"]["owner"], "Lynas")
+        for iso in ("MYS", "VNM", "EST", "FRA"):
+            item = self.files["index.json"][iso]["rare_earths"]
+            self.assertTrue(item["refinery_reference"])
+            self.assertIsNone(item["count"])
+            self.assertNotIn("location", refs[iso])
+
+    def test_multimetal_and_primary_iron_exclusion(self):
+        row = ["ICMM123", "High", "Site", None, 1, 2, "Mine", "Test", "Test", "copper", "nickel",
+               "nickel; bopper; chromite; chromium"]
+        self.assertEqual(icmm_site(row, "AAA")["commodities"], ["copper", "nickel", "chromium"])
+        row[9] = "iron"
+        self.assertIsNone(icmm_site(row, "AAA"))
+        self.assertEqual(len(self.files["audit/geo_check_report.json"]["icmm"]["secondary_ree_excluded"]), 3)

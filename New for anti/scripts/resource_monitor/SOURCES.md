@@ -168,3 +168,45 @@ GEM 공식 다운로드 양식으로 받은 XLSX 4종의 About 또는 README에�
 위 GOGET, GCMT, GIOMT의 동일한 SHA256 원본을 재사용했다. GOGET의 필드와 프로젝트는 Units (list of IDs)로 연결한다. 국가가 다른 두 쌍은 Block A-18의 L100000324152 → L100000317990, Gumusut-Kakap Geronggong-Jagus East의 L100000324254 → L100000313927이다. 프로젝트명에 두 국가가 명시되어 있으며 소유권 비율은 추정하지 않는다.
 
 GCMT의 Historic Production (2018-2025) 시트에는 제목과 달리 2017년 열도 있다. 실제 열 이름에서 연도를 읽고 각 연도마다 Coal Output (Annual, Mt), Coal Output (Annual, Mst), Output Accuracy 순서를 확인한다. 첫 번째 열이 숫자이고 해당 연도의 정확도가 Reported일 때만 원값을 사용한다. Estimated 4건과 수치가 빈 칸은 제외했다. 기본 시트의 Production (Mtpa)는 별개로 보존했다.
+
+## 금속 광산 및 희토류 가공 · 2026-12-16 확인
+
+아래 세 공개 파일은 각각 CC BY 4.0이다. 각 출처와 라이선스 링크, 선별·분류·국가 매핑·좌표 변환 및 검증 내역을 함께 표시한다. 원본은 앱 밖에서만 보관한다.
+
+| 출처 | 원본 범위 | 채택 | 국가·지역 | 사우디 | 좌표·정확도 |
+|---|---|---|---|---|---|
+| ICMM 2026-11 | Dataset Version 2의 7,270행 | 광산 2,382, 제련소 2, 가공공장 1 | 원본 129, 채택 106 | 원본 14, 채택 11 | Latitude, Longitude · WGS84. Confidence Factor는 출처 신뢰도 |
+| Geoscience Australia 2026-04 | CSV 293행, ENO 293개 | 정제시설 5 | 호주 | 없음 | LONG_GDA94, LAT_GDA94 · 정확도 미제공 |
+| IEA 2026-04 | 30쪽 본문 | 5개국 소유사 참고 | 말레이시아·미국·베트남·프랑스·에스토니아 | 해당 문장에 없음 | 시설 ID와 좌표 없음 |
+
+### [ICMM Global Mining Dataset v2](https://www.icmm.com/global-datasets/mining-metals-facilities)
+
+> This Dataset is published by ICMM under a Creative Commons Attribution 4.0 International Licence (CC BY 4.0).
+
+출처 표기 — ICMM Global Mining Dataset Version 2 (November 2026), © ICMM 2026, licensed under CC BY 4.0.
+
+About의 Licence and citation과 How to cite를 확인했다. ICMM은 기초 자료별 조건도 참조하도록 안내한다. About은 WAPHA, GEM, Jasansky 등, Skarn Associates 및 협회·회원사 기여를 설명한다. ICMM의 내부 검증에 쓰인 S&P 전용 4,402개 자산은 공개판에서 제외됐다. 이 파이프라인은 공개판 Dataset Version 2만 읽고 상용 DB를 조회하거나 결합하지 않는다. ICMM이 파생 결과를 검증했다는 의미는 없다.
+
+필드는 ICMMID, Confidence Factor, Mine Name, Group Names, Latitude, Longitude, Asset Type, Country/region, Region, Primary Commodity, Secondary Commodity, Other Commodities다. 그룹 대표 좌표는 ICMM이 제공한 값을 사용한다. 원본 신뢰도 High 1,338건, Moderate 431건, Very Low 616건을 보존한다. 위치 검사를 통과해도 가동 상태나 정밀 위치가 입증되는 것은 아니다.
+
+[공개 파일](https://www.icmm.com/website/data/2026/global-mining-dataset-2.xlsx) · 767,755 bytes · 2026-12-16 · SHA256 `297d729142f046c654b93d51896921884998699ad1e8b5b5b1c74d011fc22384`
+
+### [Australian Mineral and Mining Processing Plants](https://ecat.ga.gov.au/geonetwork/srv/api/records/c4ea24b9-5dda-439d-9645-c229b8910fbe)
+
+> Creative Commons Attribution 4.0 International Licence
+
+출처 표기 — Australian Mineral and Mining Processing Plants dataset, April 2026. © Commonwealth of Australia (Geoscience Australia) 2026. https://doi.org/10.26186/151084. CC BY 4.0.
+
+Geoscience Australia 카탈로그의 MD_LegalConstraints를 확인했다. DOI [10.26186/151084](https://doi.org/10.26186/151084). ENO, PLANT_NAME, PLANT_TYPE, OWNERS, PLANT_STATUS, STATE, LONG_GDA94, LAT_GDA94, FEEDSTOCK_SOURCE, COMMODITIES_PROCESSED, PROCESSING_TYPE, PROCESSING_PRODUCTS, REMARK, PLANT_LOCATION이 원본 열이다. GDA94(EPSG:4283)를 WGS84(EPSG:4326)로 변환했다. ENO 575722·929571·929584·929587·929589는 원문에서 refinery로 분류한다. Minhub는 정광이 제품이다. 제품 순도나 실제 생산량은 추론하지 않는다.
+
+[공개 파일](https://d28rz98at9flks.cloudfront.net/151084/151084_00_0.csv) · 69,501 bytes · 2026-12-16 · SHA256 `731b5fd07a234b11305055db28d80908f25dde5112d14d0eef650a8826544973`
+
+### [IEA Rare Earth Elements](https://www.iea.org/reports/rare-earth-elements)
+
+> IEA. CC BY 4.0.
+
+출처 표기 — IEA (2026), Rare Earth Elements, IEA, Paris, p. 30. https://www.iea.org/reports/rare-earth-elements. Licence: CC BY 4.0
+
+보고서 30쪽 바닥글과 본문의 정제시설 소유사·국가·명시적 명칭만 확인한다. 시설을 새로 만들거나 광산과 연결하지 않는다. 제3자 도표나 상용 데이터는 사용하지 않는다.
+
+[공개 파일](https://iea.blob.core.windows.net/assets/88d2b060-4c5b-46cc-8727-c60576cb937d/RareearthelementsPathwaystosecureanddiversifiedsupplychains.pdf) · 7,783,414 bytes · 2026-12-16 · SHA256 `17c0d0d7f6d1112e17a56738952d53cf2da80f605398d5cdc76df00a3d3577fd`

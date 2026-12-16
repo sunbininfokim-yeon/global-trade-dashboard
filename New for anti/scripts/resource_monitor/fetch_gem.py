@@ -1,10 +1,11 @@
-"""Check public releases and ingest authorized GEM downloads outside the app."""
+"""Fetch pinned public sources and ingest authorized GEM downloads outside the app."""
 import argparse
 import calendar
 import hashlib
 import json
 import re
 import sys
+import subprocess
 from pathlib import Path
 from urllib.parse import unquote
 from urllib.request import urlopen
@@ -42,10 +43,20 @@ def download(url):
         return r.read()
 
 
+def public_file(src):
+    # ICMM returns HTTP 403 to the default urllib client.
+    return subprocess.check_output(["curl", "--fail", "--silent", "--show-error", "--location",
+                                    "--max-time", "120", "--proto", "=https", src["download"]])
+
+
 def check_updates():
     changed = []
     for key, src in SOURCES.items():
         if key in ("world", "gist_iron", "gist_steel"):
+            continue
+        if "public_file" in src:
+            verify(key, public_file(src))
+            print(key, "pinned public file verified")
             continue
         page = download(src["url"]).decode()
         citation = re.search(r"<subtitle>([^<]+)</subtitle>", page, re.I)
@@ -64,6 +75,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--cache", type=Path, default=CACHE)
     p.add_argument("--check-updates", action="store_true")
+    p.add_argument("--public-only", action="store_true", help="Fetch public metal sources only")
     p.add_argument("--import-dir", type=Path)
     p.add_argument("--signed-urls-stdin", action="store_true",
                    help="Read a JSON object of temporary GEM download URLs from stdin.")
@@ -75,6 +87,14 @@ def main():
     args.cache.mkdir(parents=True, exist_ok=True)
     urls = json.load(sys.stdin) if args.signed_urls_stdin else {}
     for key, src in SOURCES.items():
+        if "public_file" in src:
+            content = public_file(src)
+            verify(key, content)
+            (args.cache / src["public_file"]).write_bytes(content)
+            print(key, "verified", src["sha256"])
+            continue
+        if args.public_only:
+            continue
         dest = args.cache / ("world.json" if key == "world" else key + ".xlsx")
         if key == "world":
             content = download(src["url"])
