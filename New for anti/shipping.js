@@ -3389,6 +3389,7 @@
     { id: 'arctic', label: '북극항로', arctic: true }
   ];
   const loadFuelMarket = lazyJson('/public/data/fueleu_market_v1.json');
+  const loadCountryPorts = lazyJson('/public/data/country_ports_v1.json');
   const GFLOW_LABEL_NUDGE = { HKG: [-6, 12, 'end'], CHN_S: [-6, -4, 'end'], MYS_W: [-6, -3, 'end'], SGP: [6, 10, 'start'], NLD: [-6, -4, 'end'], BEL: [-6, 9, 'end'] };
 
   // Pannable world frame [lon0, lon0 + 360): every shape is drawn at its own
@@ -3421,7 +3422,7 @@
 
   const renderGlobalFlowsInto = mount => {
     mount.innerHTML = '<p class="shipping-empty">경제권 간 교역 자료를 불러오는 중…</p>';
-    Promise.all([loadGlobalMix(), loadGlobalLanes(), loadWorldGeo().catch(() => null), loadIntraAsia().catch(() => null), loadFuelMarket().catch(() => null), loadInsurance().catch(() => null)]).then(([mix, lanes, geo, monitor, fuelMarket, ins]) => {
+    Promise.all([loadGlobalMix(), loadGlobalLanes(), loadWorldGeo().catch(() => null), loadIntraAsia().catch(() => null), loadFuelMarket().catch(() => null), loadInsurance().catch(() => null), loadCountryPorts().catch(() => null)]).then(([mix, lanes, geo, monitor, fuelMarket, ins, cports]) => {
       if (!mount.isConnected) return;
       const countries = asArray(mix.countries);
       const econ = `${countries.length}개 경제권`;
@@ -3452,6 +3453,7 @@
       let origin = ALL;
       let selLane = null;
       let route = null;
+      let portBox = null;  // open port cluster box (index), country view only
       let lon0 = GMAP.lon0;
       let direction = 'out';
       let dest = null;
@@ -3517,8 +3519,8 @@
         return `<div class="cascade-map-wrap"><svg viewBox="0 0 ${GMAP.W} ${GMAP.H}" class="cascade-map-svg gflow-map-svg" role="img" aria-label="${escapeHtml(origin === ALL ? `${econ} 주요 컨테이너 항로` : `${name(origin)}${direction === 'in' ? '으로 들어오는' : '에서 나가는'} 컨테이너 화물 흐름`)}">
             <rect width="${GMAP.W}" height="${GMAP.H}" fill="#0b1220" />
             <defs><pattern id="gf-risk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f87171" fill-opacity="0.10" /><line x1="0" y1="0" x2="0" y2="6" stroke="#f87171" stroke-width="1.4" stroke-opacity="0.55" /></pattern></defs>
-            <g data-gflow-pan>${showRisk ? riskSeas.map(a => GF_COPIES.map(dx => `<path d="${gflowPath(a.sea_polygon, dx, lon0)}Z" fill="url(#gf-risk-hatch)" stroke="${coverTier(a.cover_tier).color}" stroke-width="${a.cover_tier >= 3 ? 1.3 : 0.8}" stroke-dasharray="3 2" stroke-opacity="0.85" data-gflow-riskarea="${escapeHtml(a.id)}" style="cursor:pointer"><title>${escapeHtml(`전쟁위험 지정 해역 (JWC): ${a.name_ko}${a.polygon_basis === 'circular' ? ' — 회람 좌표 기준' : ' — 개략 경계'} · 눌러서 이유 보기`)}</title></path>`).join('')).join('') : ''}${gflowLand(geo, selectable, origin, lon0, showRisk ? riskCountries : null)}${boxes}${flows}${jwcRings}${ports}</g>
-          </svg></div>
+            <g data-gflow-pan>${showRisk ? riskSeas.map(a => GF_COPIES.map(dx => `<path d="${gflowPath(a.sea_polygon, dx, lon0)}Z" fill="url(#gf-risk-hatch)" stroke="${coverTier(a.cover_tier).color}" stroke-width="${a.cover_tier >= 3 ? 1.3 : 0.8}" stroke-dasharray="3 2" stroke-opacity="0.85" data-gflow-riskarea="${escapeHtml(a.id)}" style="cursor:pointer"><title>${escapeHtml(`전쟁위험 지정 해역 (JWC): ${a.name_ko}${a.polygon_basis === 'circular' ? ' — 회람 좌표 기준' : ' — 개략 경계'} · 눌러서 이유 보기`)}</title></path>`).join('')).join('') : ''}${gflowLand(geo, selectable, origin, lon0, showRisk ? riskCountries : null)}${boxes}${flows}${jwcRings}${ports}${portMarks()}</g>
+          </svg>${portBoxHtml()}</div>
           <div class="mix-legend"><span>선 색 = 1위 품목:</span>${legend}</div>
           <div class="mix-legend"><span>굵기 = 연간 컨테이너 화물액</span><span>점선 상자 = 해협·회랑${jwcListed.size ? ' </span><span><i style="background:rgba(248,113,113,.15);border:1px dashed #f87171;border-radius:50%"></i>전쟁위험 지정 해역(JWC)에 걸친 해협' : ''}</span><span><i style="background:transparent;border:1px dashed #a78bfa;border-radius:50%"></i>환적 허브</span><span>지도를 좌우로 끌면 돌아갑니다</span></div>
           ${hasRisk ? `<div class="mix-legend"><button type="button" class="shipping-link-button" data-gflow-risk aria-pressed="${showRisk}">${showRisk ? '보험상 분쟁 지역 끄기' : '보험상 분쟁 지역 보기'}</button>${showRisk ? `<span><i style="background:#4c1d2a;border:1px solid #9f1239"></i>전쟁위험 지정 국가 ${formatNumber([...riskCountries.values()].filter(c => !c.partial).length)}곳</span><span><i style="background:#2a1c27;border:1px dashed #9f1239"></i>일부 지역만 ${formatNumber([...riskCountries.values()].filter(c => c.partial).length)}곳</span><span><i style="background:repeating-linear-gradient(45deg,rgba(248,113,113,.6) 0 2px,transparent 2px 5px);border:1px dashed #f87171"></i>지정 해역 (회람 좌표)</span><span>JWC ${escapeHtml(ins.jwc.circular || '')} · 지역을 누르면 지정 이유</span>` : ''}</div>` : ''}
@@ -3595,6 +3597,7 @@
           start = null;
           if (!moved) return;
           lon0 = gfWrap(lon0 - dx / GMAP.W * 360, -180);
+          portBox = null;
           drawMap();
         };
         svg.addEventListener('pointerdown', e => {
@@ -3870,6 +3873,91 @@
           + '<p class="shipping-note">행을 누르면 그 나라 화면에서 해당 국가 쌍이 열립니다.</p>';
       };
 
+      // ---- representative ports of the chosen country, by cargo type (PortWatch).
+      const PORT_TYPES = [['container', '컨테이너', '#38bdf8'], ['dry_bulk', '건화물(벌크)', '#fbbf24'], ['tanker', '탱커(원유·가스·석유제품)', '#f472b6']];
+      const INDUSTRY_KO = [[/mineral/i, '광물·연료'], [/vegetable/i, '농산물·곡물'], [/animal/i, '축산·수산'], [/foodstuff/i, '식품'], [/chemical/i, '화학'],
+        [/plastic|rubber/i, '플라스틱·고무'], [/hide|leather|fur/i, '가죽'], [/wood/i, '목재·종이'], [/textile/i, '섬유'], [/footwear|headgear/i, '신발'],
+        [/stone|glass/i, '석재·유리'], [/metal/i, '금속'], [/machinery|electrical/i, '기계·전기'], [/transport/i, '운송장비'], [/misc/i, '기타 제품']];
+      const industryKo = s => INDUSTRY_KO.find(([re]) => re.test(s))?.[1] || s;
+      const ORDINAL = { '': 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10 };
+      // "Third largest import port & largest export port in the economy" -> 수입 3위 · 수출 1위 항만
+      const factKo = fact => {
+        const parts = String(fact).replace(/ in the economy\.?$/i, '').split(/\s*&\s*/).map(part => {
+          const m = part.trim().match(/^(?:(\w+)\s+)?largest\s+(import|export)\s+port$/i);
+          return m && ORDINAL[(m[1] || '').toLowerCase()] ? `${m[2].toLowerCase() === 'import' ? '수입' : '수출'} ${ORDINAL[(m[1] || '').toLowerCase()]}위` : null;
+        });
+        return parts.every(Boolean) ? `국내 해상 ${parts.join(' · ')} 항만` : fact;
+      };
+      const HUB_NAMES = /^(Singapore|Tanjung Pelepas|Port Klang|Busan|Kaohsiung|Hong Kong|Colombo|Tangier-Mediterranean|Algeciras|Gioia Tauro|Jebel Ali|Salalah|Piraeus|Balboa|Manzanillo|Colon|Caucedo|Freeport)$/;
+      const portsOf = iso3 => asArray(cports?.countries).find(c => c.iso3 === iso3);
+      // A country's ports sit within a few pixels of each other at world scale:
+      // ports closer than CLUSTER_PX on screen merge into one "항만 N" badge, and
+      // a click opens a box listing them. A port far enough away stands alone.
+      const CLUSTER_PX = 22;
+      const portClusters = () => {
+        if (origin === ALL || route) return [];
+        const c = portsOf(origin);
+        if (!c) return [];
+        const tonnes = p => Object.values(p.year || {}).reduce((s, y) => s + (y.import_t || 0) + (y.export_t || 0), 0);
+        const clusters = [];
+        asArray(c.ports).filter(p => asArray(p.coordinates).length === 2).sort((a, b) => tonnes(b) - tonnes(a)).forEach(p => {
+          const x = gfX(gfWrap(p.coordinates[0], lon0), lon0), y = gY(p.coordinates[1]);
+          const near = clusters.find(k => Math.hypot(k.x - x, k.y - y) < CLUSTER_PX);
+          if (near) near.ports.push(p); else clusters.push({ x, y, ports: [p] });
+        });
+        return clusters;
+      };
+      const typeOf = p => PORT_TYPES.find(([k]) => p.roles?.[0] === k) || PORT_TYPES[0];
+      const portMarks = () => portClusters().map((k, i) => GF_COPIES.map(dx => {
+        const x = k.x + dx / 360 * GMAP.W, y = k.y;
+        if (k.ports.length === 1) {
+          const p = k.ports[0];
+          return `<g class="gflow-port-mark" data-gflow-portbox="${i}"><rect x="${(x - 3.6).toFixed(1)}" y="${(y - 3.6).toFixed(1)}" width="7.2" height="7.2" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})" fill="${typeOf(p)[2]}" stroke="#0b1220" stroke-width="1" />
+            <title>${escapeHtml(`${p.name} — 눌러서 보기`)}</title></g>`;
+        }
+        return `<g class="gflow-port-mark" data-gflow-portbox="${i}"><rect x="${(x - 19).toFixed(1)}" y="${(y - 8).toFixed(1)}" width="38" height="16" rx="8" fill="#0b1220" stroke="#e2e8f0" stroke-width="1" />
+          <text x="${x.toFixed(1)}" y="${(y + 3.5).toFixed(1)}" text-anchor="middle" class="gflow-port-count">항만 ${k.ports.length}</text>
+          <title>${escapeHtml(`${k.ports.map(p => p.name).join(', ')} — 눌러서 보기`)}</title></g>`;
+      }).join('')).join('');
+      const portBoxHtml = () => {
+        const k = portBox === null ? null : portClusters()[portBox];
+        if (!k) return '';
+        const mt = v => !finite(v) ? '—' : v >= 1e8 ? `${formatNumber(v / 1e8, 1)}억t` : v >= 1e4 ? `${formatNumber(v / 1e4, 0)}만t` : v > 0 ? '1만t 미만' : '0';
+        // Beside the cluster horizontally, pinned near the top so it stays inside the (clipped) map frame.
+        const left = Math.min(Math.max(k.x / GMAP.W * 100 + 2, 2), 58);
+        return `<div class="gflow-portbox" style="left:${left.toFixed(1)}%;top:3%">
+          <button type="button" class="gflow-portbox-close" data-gflow-portbox-close aria-label="닫기">×</button>
+          ${k.ports.map(p => `<div class="gflow-portbox-row"><strong>${escapeHtml(p.name)}</strong>
+            ${asArray(p.roles).map(r => { const t = PORT_TYPES.find(([key]) => key === r); const y = p.year?.[r] || {};
+              return `<div><i style="color:${t[2]}">◆</i> ${escapeHtml(t[1].split('(')[0])} ${p.rank[r]}위 · 수입 ${mt(y.import_t)} · 수출 ${mt(y.export_t)}</div>`; }).join('')}
+          </div>`).join('')}
+        </div>`;
+      };
+      const portsPanel = () => {
+        const c = portsOf(origin);
+        if (!c) return '';
+        const mt = v => !finite(v) ? '—' : v >= 1e8 ? `${formatNumber(v / 1e8, 1)}억t` : v >= 1e4 ? `${formatNumber(v / 1e4, 0)}만t` : v > 0 ? '1만t 미만' : '0';
+        const col = ([key, label, color]) => {
+          const list = asArray(c.ports).filter(p => asArray(p.roles).includes(key)).sort((a, b) => a.rank[key] - b.rank[key]);
+          if (!list.length) return `<div class="gflow-ports-col"><h4 style="color:${color}">${label}</h4><p class="shipping-note">해당 선박 물동량이 거의 없습니다.</p></div>`;
+          return `<div class="gflow-ports-col"><h4 style="color:${color}">◆ ${label}</h4>${list.map(p => {
+            const y = p.year?.[key] || {};
+            const total = (y.import_t || 0) + (y.export_t || 0);
+            const hub = key === 'container' && HUB_NAMES.test(p.name);
+            return `<div class="gflow-port">
+              <strong>${p.rank[key]}. ${escapeHtml(p.name)}</strong>${hub ? ' <span class="shipping-badge neutral">환적 허브</span>' : ''}
+              <div><span class="gflow-bar"><i style="width:${total ? (y.import_t / total * 100).toFixed(0) : 0}%;background:#fbbf24"></i></span><small>수입 ${mt(y.import_t)} · 수출 ${mt(y.export_t)}</small></div>
+              <small style="color:#94a3b8">국내 ${label.split('(')[0]} 물동량의 ${formatPct((y.share_of_country || 0) * 100, 0)} · 하루 ${formatNumber((y.calls || 0) / 365, 1)}척 입항</small>
+              ${asArray(p.industries).length ? `<div>${asArray(p.industries).map(s => `<span class="shipping-chip">${escapeHtml(industryKo(s))}</span>`).join('')}</div>` : ''}
+              ${asArray(p.facts).length ? `<small style="color:#cbd5e1">${escapeHtml(asArray(p.facts).map(factKo).join(' / '))}</small>` : ''}
+            </div>`;
+          }).join('')}</div>`;
+        };
+        return `<h3 class="mix-pair-title" style="margin-top:18px">${escapeHtml(name(origin))}의 대표 항만 — 화물 종류별</h3>
+          <div class="gflow-ports">${PORT_TYPES.map(col).join('')}</div>
+          <p class="shipping-note">IMF PortWatch 최근 1년(~${escapeHtml(c.latest_date || '')}) 선박 흘수로 추정한 수입·수출 톤과 입항 척수입니다. 품목 칩은 그 항만 해상 교역의 상위 품목군(PortWatch 항만 등록부, 화물 종류 구분 없음)입니다. 환적 화물은 내렸다 다시 실어 수입과 수출에 모두 잡히므로 '환적 허브' 항만의 톤은 그 나라 교역보다 큽니다. 환적 비중은 공개 자료로 나눌 수 없어 추정하지 않고, 잘 알려진 환적 허브만 표시합니다.${c.status === 'stale_fallback' ? ' 이번 주 수집에 실패해 이전 자료입니다.' : ''}</p>`;
+      };
+
       const countryRows = () => pairs.filter(p => (direction === 'in' ? p.destination : p.origin) === origin).sort((a, b) => annual(b) - annual(a));
       const segmentsFor = () => {
         const r = route && routeOf(route);
@@ -3895,10 +3983,12 @@
         })).filter(Boolean);
       };
       const pick = key => { if (route) return; if (origin === ALL) selLane = key; else dest = key; draw(); };
-      const chooseCountry = iso3 => { if (!selectable.has(iso3)) return; origin = iso3; dest = null; route = null; draw(); };
+      const chooseCountry = iso3 => { if (!selectable.has(iso3)) return; origin = iso3; dest = null; route = null; portBox = null; draw(); };
       const bindMap = el => {
         el.querySelectorAll('[data-gflow-country]').forEach(x => x.addEventListener('click', () => chooseCountry(x.dataset.gflowCountry)));
         el.querySelectorAll('[data-gflow-pick]').forEach(x => x.addEventListener('click', () => pick(x.dataset.gflowPick)));
+        el.querySelectorAll('[data-gflow-portbox]').forEach(x => x.addEventListener('click', e => { e.stopPropagation(); portBox = Number(x.dataset.gflowPortbox); drawMap(); }));
+        el.querySelector('[data-gflow-portbox-close]')?.addEventListener('click', () => { portBox = null; drawMap(); });
         bindPan(el);
       };
       const drawMap = () => {
@@ -3978,6 +4068,7 @@
               <div class="mix-pair">${detailHtml}</div>
               <div class="gflow-side">${side}</div>
             </div>
+            ${origin === ALL || r ? '' : portsPanel()}
             ${origin === ALL || r ? '' : regionTable()}`}
             <p class="shipping-note">${escapeHtml(mix.boundary_ko || '')} 나라마다 대표 항만 하나(중국·미국·말레이시아는 둘)에서 바다 최단 경로로 이었습니다. 실제 선사 노선·기항 순서가 아니라 국가 쌍 교역이 지나는 바닷길이고, 같은 바닷길을 양방향이 함께 씁니다.</p>`,
             badge('공식 통계 + 계산', 'estimated', `UN Comtrade · ${formatDate(mix.generated_at)} 수집`))}

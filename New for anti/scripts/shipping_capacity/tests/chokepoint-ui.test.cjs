@@ -322,6 +322,12 @@ test('global container flow page reads the engine output and does not invent tra
   // Major route toggles, the arctic one opening the Northern Sea Route module in place.
   assert.match(source, /const ROUTE_PICKS = \[/);
   assert.match(page, /window\.ShippingArctic\.render\(slot\)/);
+  // A country's representative ports by cargo type, from the PortWatch collector.
+  assert.match(source, /lazyJson\('\/public\/data\/country_ports_v1\.json'\)/);
+  assert.match(page, /const portsPanel = \(\) =>/);
+  // Ports close together on screen merge into one clickable badge with a box.
+  assert.match(page, /const CLUSTER_PX = \d+/);
+  assert.match(page, /data-gflow-portbox-close/);
   // Voyage fuel reuses the bunker module's engine and price assumptions.
   assert.match(page, /window\.ShippingBunker\?\.engine/);
   // Ocean trade lanes come from the engine, each direction separately.
