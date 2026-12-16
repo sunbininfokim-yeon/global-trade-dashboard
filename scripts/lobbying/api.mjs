@@ -1,3 +1,4 @@
+import { positionFromEvidence } from './positions.mjs';
 import { cases } from './cases.mjs';
 import { THEMES, DIMENSIONS, truncate } from './cards.mjs';
 
@@ -15,6 +16,33 @@ export async function handleLobbying(request, env, read, rpc, embedQuery) {
   const url = new URL(request.url), q = url.searchParams;
   const path = url.pathname.replace(/^\/api\/us\/lobbying\/?/, '').replace(/\/$/,'');
   try {
+    if (path === 'fara/principals') {
+      const country = (q.get('country') || '').trim();
+      const principalType = (q.get('principal_type') || '').trim();
+      const term = (q.get('q') || '').trim();
+      if (country.length > 120 || term.length > 120) return json({error:'검색 조건은 120자 이내로 입력해 주세요.'},400);
+      if (principalType && !['diplomatic','government','civil_society','business','unknown'].includes(principalType)) {
+        return json({error:'Invalid principal type'},400);
+      }
+      const filters = { country, principal_type:principalType, q:term,
+        limit:Math.max(1,bounded(q.get('limit'),25,50)), offset:bounded(q.get('offset'),0,100000) };
+      return json(await rpc(env,'lobby_fara_principal_directory',{p_filters:filters}));
+    }
+    if (path === 'positions') {
+      const type = q.get('policy_type');
+      const id = q.get('policy_id');
+      const source = q.get('source') || '';
+      if (!TYPES.has(type) || !identity(id)) return json({error:'Invalid policy identity'},400);
+      if (source && !['lda','fara'].includes(source)) return json({error:'Invalid source'},400);
+      const limit = Math.max(1,bounded(q.get('limit'),25,50));
+      const offset = bounded(q.get('offset'),0,100000);
+      const result = await rpc(env,'lobby_policy_position_evidence',{
+        p_type:type, p_id:id, p_source:source, p_offset:offset, p_limit:limit,
+      });
+      return json({policy_type:type,policy_id:id,
+        items:result.evidence.slice(0,limit).map(positionFromEvidence),
+        offset,has_more:result.evidence.length>limit});
+    }
     if (path === 'explore') {
       const filters = {};
       const choices = {

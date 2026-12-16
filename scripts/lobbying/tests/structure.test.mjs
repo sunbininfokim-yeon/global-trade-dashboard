@@ -53,3 +53,15 @@ test('metadata and text revisions independently invalidate derived evidence', ()
   assert.notEqual(sourceVersion({payload_hash: 'a', body_sha256: 'b'}), sourceVersion({payload_hash: 'a', body_sha256: 'c'}));
   assert.notEqual(sourceVersion({payload_hash: 'a', body_sha256: 'b'}), sourceVersion({payload_hash: 'c', body_sha256: 'b'}));
 });
+
+test('FARA representatives need individual evidence in the same activity quote', () => {
+  const quote = 'Rachel Lee emailed Senator Smith about steel tariffs.';
+  const activity = {...unit(), quote, representatives: [
+    { name:'Rachel Lee', quote:'Rachel Lee emailed Senator Smith' },
+    { name:'Pat Davis', quote:'Pat Davis signed the filing' },
+    { name:'No evidence', quote:'Rachel Lee emailed Senator Smith' },
+    { name:'Smith', quote:'Rachel Lee emailed Senator Smith' },
+  ]};
+  const result = validateExtraction({units:[activity]}, {...passage,content:quote+' Pat Davis signed the filing.'});
+  assert.deepEqual(result[0].representatives,[{name:'Rachel Lee',quote:'Rachel Lee emailed Senator Smith'}]);
+});
