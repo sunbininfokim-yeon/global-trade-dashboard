@@ -380,7 +380,9 @@
     const yearSeries = (rows) => {
         const byBasis = new Map();
         for (const r of rows) {
-            const k = `${r.basis}||${r.unit}`;
+            // MCS appends "/ Estimated." to an estimate's definition; the flag
+            // stays on the point, the series is the same measure.
+            const k = `${String(r.basis).replace(/\s*\/\s*Estimated\.?\s*$/i, '')}||${r.unit}`;
             if (!byBasis.has(k)) byBasis.set(k, []);
             byBasis.get(k).push(r);
         }
@@ -422,7 +424,7 @@
                 ${series.map((s) => {
                     const last = s[s.length - 1];
                     return `<div class="rm-nat">
-                        <div class="rm-nat-head"><span>${esc(s[0].basis.split(' / ').slice(0, 3).join(' · '))}</span>
+                        <div class="rm-nat-head"><span>${esc(s[0].basis.replace(/\s*\/\s*Estimated\.?\s*$/i, '').split(' / ').slice(0, 3).join(' · '))}</span>
                             <span class="rm-nat-v">${fmt(last.value)} <em>${esc(last.unit)}</em> <small>${last.year}</small>${last.estimated ? ' <span class="rm-est">추정</span>' : ''}</span></div>
                         ${barsHtml(s)}
                         <div class="rm-small rm-dim">출처 ${[...new Set(s.map((p) => srcShort(p.source)))].map(esc).join(', ')} · ${s[0].year}–${last.year}${s.some((p) => p.estimated) ? ' · <span class="rm-est">빗금 막대 = 출처가 추정치로 표기한 값</span>' : ''}</div>
@@ -518,7 +520,7 @@
                 </div>
                 <ul class="rm-facs">${shown.slice(0, ui.listLimit).map(facilityRowHtml).join('')}</ul>
                 ${shown.length > ui.listLimit ? `<button type="button" class="rm-more" data-rm-more>더 보기 (${(shown.length - ui.listLimit).toLocaleString('ko-KR')}곳 남음)</button>` : ''}`
-                : `<p class="rm-small rm-dim">${shard === null ? '시설 목록을 불러오지 못했습니다.' : '이 품목으로 표시할 시설이 없습니다.'}</p>`}
+                : `<p class="rm-small rm-dim">${shard === null && Object.values(index?.[iso] || {}).some((e) => e?.status === 'ok') ? '시설 목록을 불러오지 못했습니다.' : '이 품목으로 표시할 시설이 없습니다.'}</p>`}
                 ${refs.length ? `<details class="rm-refs"><summary>USGS 연감 시설 목록 ${refs.length}건 (좌표 없음, 지도 미표시)</summary>
                     <ul>${refs.map((r) => `<li><b>${esc(r.name)}</b>${r.operator ? ` · ${esc(r.operator)}` : ''}${r.location_text ? ` · ${esc(r.location_text)}` : ''} <span class="rm-dim">${esc(r.status_raw || '')}</span></li>`).join('')}</ul></details>` : ''}
             </section>
@@ -641,7 +643,10 @@
             return;
         }
         redraw();
-        if (coverage(iso).status !== 'ok' && !index?.[iso]) {
+        // Shards exist only for countries with at least one 'ok' commodity
+        // (Lebanon, Singapore have index rows but no facilities at all).
+        const hasShard = Object.values(index?.[iso] || {}).some((e) => e?.status === 'ok');
+        if (!hasShard) {
             resolvedShards.set(iso, null);
             redraw();
             flyToCountry(iso);
