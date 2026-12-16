@@ -268,32 +268,59 @@ def lane_key(a: str, b: str, restrictions: Iterable[str] = ()) -> str:
     return base + ("#" + "+".join(extra) if extra else "")
 
 
-def vessel_for(segment: dict[str, Any], distance_nm: float | None, small_port: bool = False) -> dict[str, Any]:
-    """Long-haul class past ``long_from_nm``; the smaller class otherwise, or
-    whenever either end is a port big ships cannot reach (Baltic, Black Sea)."""
-
-    v = segment["vessel"]
-    if "short" in v and (small_port or (distance_nm is not None and distance_nm < v.get("long_from_nm", 0))):
-        return v["short"]
-    return v["long"]
+def classes(config: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    return {c["id"]: c for c in config["classes"]}
 
 
-def lane_for(lanes_by_key: dict[str, dict[str, Any]], a: str, b: str, segment: dict[str, Any],
-             small_ports: set[str] = frozenset()) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
-    """The lane a segment's ship actually takes, and that ship.
+def _members(config: dict[str, Any], items: Iterable[str]) -> set[str]:
+    """Country codes and group ids -> country codes."""
 
-    The class follows the shortest route's distance; a class that cannot use a
-    passage it crosses (laden VLCC at Suez, Capesize at Panama) takes the
-    variant routed with that passage closed. Returns (lane, vessel)."""
+    groups = {c["iso3"]: c["group"] for c in config["countries"]}
+    out = set()
+    for item in items:
+        out |= {iso for iso, g in groups.items() if g == item} if item not in groups else {item}
+    return out
+
+
+def route_for(config: dict[str, Any], seg: str, origin: str, dest: str) -> dict[str, Any] | None:
+    for route in config.get("routes", []):
+        if seg in route["segments"] and origin in _members(config, route["from"]) and dest in _members(config, route["to"]):
+            return route
+    return None
+
+
+def class_for(config: dict[str, Any], seg: str, origin: str, dest: str, a_port: str, b_port: str,
+              distance_nm: float | None) -> tuple[str, str | None]:
+    """Representative size class for a pair, and the Baltic-style route that set it.
+
+    Order: a named route's class, else the segment's distance rule; then
+    capped by either end's port limit (Baltic, Black Sea, Kalimantan...)."""
+
+    cls_by_id = classes(config)
+    segment = next(s for s in segments(config) if s["id"] == seg)
+    route = route_for(config, seg, origin, dest)
+    if route:
+        cls = route["class"]
+    else:
+        cls = next(c for floor, c in segment["class_rules"] if (distance_nm or 0) >= floor)
+    ports = {p["id"]: p for p in config["ports"]}
+    for port in (a_port, b_port):
+        cap = (ports.get(port, {}).get("class_caps") or {}).get(seg)
+        if cap and cls_by_id[cap]["rank"] < cls_by_id[cls]["rank"]:
+            cls = cap
+    return cls, route["id"] if route else None
+
+
+def lane_for(lanes_by_key: dict[str, dict[str, Any]], a: str, b: str, vessel: dict[str, Any]) -> dict[str, Any] | None:
+    """The lane this class actually takes: the shortest, or the variant that
+    avoids a passage it cannot use laden (VLCC at Suez, Capesize at Panama)."""
 
     base = lanes_by_key.get(lane_key(a, b))
     if not base:
-        return None, None
-    vessel = vessel_for(segment, base["distance_nm"], a in small_ports or b in small_ports)
-    blocked = [r for r in vessel.get("restrictions", []) if r in base["corridors"]]
-    if not blocked:
-        return base, vessel
-    return lanes_by_key.get(lane_key(a, b, vessel.get("restrictions", []))), vessel
+        return None
+    if not any(r in base["corridors"] for r in vessel.get("restrictions", [])):
+        return base
+    return lanes_by_key.get(lane_key(a, b, vessel["restrictions"]))
 
 
 def round_trip_days(distance_nm: float, speed_kn: float, port_days: float) -> float:
@@ -309,8 +336,8 @@ def corridors_config(config: dict[str, Any]) -> list[dict[str, Any]]:
     return base + config.get("lanes", {}).get("extra_corridors", [])
 
 
-def needed_lanes(config: dict[str, Any], mat: dict[str, Any]) -> set[tuple[str, str, str]]:
-    """(port a, port b, segment) for every pair worth drawing."""
+def needed_lanes(config: dict[str, Any], mat: dict[str, Any]) -> set[tuple[str, str, str, str, str]]:
+    """(port a, port b, segment, origin, destination) for every pair worth drawing."""
 
     countries = {c["iso3"]: c for c in config["countries"]}
     out = set()
@@ -321,11 +348,11 @@ def needed_lanes(config: dict[str, Any], mat: dict[str, Any]) -> set[tuple[str, 
             continue
         a, b = port_for(o, seg, d["group"]), port_for(d, seg, o["group"])
         if a and b and a != b:
-            out.add((a, b, seg))
+            out.add((a, b, seg, origin, dest))
     return out
 
 
-def build_lanes(config: dict[str, Any], needed: set[tuple[str, str, str]], existing: dict[str, Any] | None, route: Any) -> dict[str, Any]:
+def build_lanes(config: dict[str, Any], needed: set[tuple[str, str, str, str, str]], existing: dict[str, Any] | None, route: Any) -> dict[str, Any]:
     """Route the port pairs (and passage-avoiding variants) not yet in ``existing``.
 
     Geography only: a kept lane is reused while its ends still match the
@@ -335,7 +362,7 @@ def build_lanes(config: dict[str, Any], needed: set[tuple[str, str, str]], exist
 
     ports = {p["id"]: p for p in config["ports"]}
     corridors = corridors_config(config)
-    seg_by_id = {s["id"]: s for s in segments(config)}
+    cls_by_id = classes(config)
     lane_cfg = config.get("lanes", {})
     base_restrictions = list(lane_cfg.get("searoute_restrictions", []))
     digits = lane_cfg.get("coordinate_digits", 1)
@@ -370,10 +397,9 @@ def build_lanes(config: dict[str, Any], needed: set[tuple[str, str, str]], exist
         print(f"routed {key}: {distance}nm {crossed}", file=sys.stderr)
         return lane
 
-    small = {p["id"] for p in config["ports"] if p.get("max_vessel") == "short"}
-    for a_id, b_id, seg in sorted(needed):
+    for a_id, b_id, seg, origin, dest in sorted(needed):
         base = get(a_id, b_id, [])
-        vessel = vessel_for(seg_by_id[seg], base["distance_nm"], a_id in small or b_id in small)
+        vessel = cls_by_id[class_for(config, seg, origin, dest, a_id, b_id, base["distance_nm"])[0]]
         if any(r in base["corridors"] for r in vessel.get("restrictions", [])):
             get(a_id, b_id, vessel["restrictions"])
     return {"schema_version": "bulk_lanes_v1",
@@ -431,9 +457,8 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
           chokepoints_live: dict[str, Any] | None, raw_meta: dict[str, Any] | None, now: datetime) -> dict[str, Any]:
     mat = matrix(config, rows)
     countries = {c["iso3"]: c for c in config["countries"]}
-    seg_by_id = {s["id"]: s for s in segments(config)}
+    cls_by_id = classes(config)
     lane_by_key = {l["key"]: l for l in (lanes or {}).get("lanes", [])}
-    small_ports = {p["id"] for p in config["ports"] if p.get("max_vessel") == "short"}
     corridor_meta = {c["id"]: c for c in (lanes or {}).get("corridors", [])}
     port_days = float(config.get("port_days_per_round_trip", 5))
 
@@ -442,7 +467,9 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
                         "voyages": 0.0, "ship_years": 0.0, "hidden_t": 0.0} for s in segments(config)}
     for (seg, reporter), t in mat["hidden"].items():
         totals[seg]["hidden_t"] += t
-    corridor_acc: dict[str, dict[str, dict[str, float]]] = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))
+    class_tot: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+    # corridor -> (segment, class) -> sums; the screen filters cells by ship type, size and cargo.
+    corridor_acc: dict[str, dict[tuple[str, str], dict[str, float]]] = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))
 
     for (seg, origin, dest), cell in sorted(mat["pairs"].items(), key=lambda kv: -kv[1]["t"]):
         tot = totals[seg]
@@ -470,7 +497,12 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
             tot["small_t"] += sea_t  # counted, not drawn or routed
             continue
         a, b = port_for(o, seg, d["group"]), port_for(d, seg, o["group"])
-        lane, vessel = lane_for(lane_by_key, a, b, seg_by_id[seg], small_ports) if a and b and a != b else (None, None)
+        base = lane_by_key.get(lane_key(a, b)) if a and b and a != b else None
+        lane = vessel = None
+        if base:
+            cls, route = class_for(config, seg, origin, dest, a, b, base["distance_nm"])
+            vessel = cls_by_id[cls]
+            lane = lane_for(lane_by_key, a, b, vessel)
         if not lane:
             tot["unrouted_t"] += sea_t
             row["unrouted"] = True
@@ -479,12 +511,19 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
         voyages = sea_t / vessel["cargo_t"]
         ship_years = voyages * round_trip_days(lane["distance_nm"], vessel["speed_kn"], port_days) / 365
         row.update({"sea_t": round(sea_t), "from_port": a, "to_port": b, "lane": lane["key"], "distance_nm": lane["distance_nm"],
-                    "vessel": vessel["class_ko"], "voyages": round(voyages, 1), "ships": round(ship_years, 2)})
+                    "class": cls, "voyages": round(voyages, 1), "ships": round(ship_years, 2)})
+        if route:
+            row["route"] = route
         tot["drawn_t"] += sea_t
         tot["voyages"] += voyages
         tot["ship_years"] += ship_years
+        ct = class_tot[cls]
+        ct["sea_t"] += sea_t
+        ct["voyages"] += voyages
+        ct["ship_years"] += ship_years
+        ct[f"seg:{seg}"] += sea_t
         for cid in lane["corridors"]:
-            acc = corridor_acc[cid][seg]
+            acc = corridor_acc[cid][(seg, cls)]
             acc["sea_t"] += sea_t
             acc["pairs"] += 1
             det = (lane.get("closure_detours") or {}).get(cid) or {}
@@ -498,22 +537,29 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
         pairs_out.append(row)
 
     corridor_rows = []
-    for cid, by_seg in corridor_acc.items():
+    for cid, by_cell in corridor_acc.items():
         meta = corridor_meta.get(cid, {})
-        segs = {}
-        for seg, acc in by_seg.items():
-            segs[seg] = {"sea_t": round(acc["sea_t"]), "pairs": int(acc["pairs"]), "stranded_t": round(acc["stranded_t"]),
-                         "detour_t": round(acc["detour_t"]),
-                         "avg_extra_nm": round(acc["detour_nm_t"] / acc["detour_t"]) if acc["detour_t"] else None,
-                         "extra_ships": round(acc["extra_ship_years"], 1)}
+        cells, segs = [], defaultdict(float)
+        for (seg, cls), acc in sorted(by_cell.items(), key=lambda kv: -kv[1]["sea_t"]):
+            cells.append({"segment": seg, "class": cls, "sea_t": round(acc["sea_t"]), "stranded_t": round(acc["stranded_t"]),
+                          "detour_t": round(acc["detour_t"]), "detour_nm_t": round(acc["detour_nm_t"]),
+                          "extra_ships": round(acc["extra_ship_years"], 2)})
+            segs[seg] += acc["sea_t"]
         corridor_rows.append({"id": cid, "name_ko": meta.get("name_ko", cid), "via_ko": (meta.get("closure_detour") or {}).get("via_ko"),
-                              "sea_t": round(sum(s["sea_t"] for s in segs.values())), "segments": segs})
+                              "sea_t": round(sum(segs.values())), "segments": {k: {"sea_t": round(v)} for k, v in segs.items()}, "cells": cells})
     corridor_rows.sort(key=lambda c: -c["sea_t"])
+
+    class_out = []
+    for c in config["classes"]:
+        ct = class_tot.get(c["id"], {})
+        class_out.append({**c, "totals": {"sea_t": round(ct.get("sea_t", 0)), "voyages": round(ct.get("voyages", 0), 1),
+                                           "ship_years": round(ct.get("ship_years", 0), 1),
+                                           "by_segment": {k[4:]: round(v) for k, v in ct.items() if k.startswith("seg:")}}})
 
     seg_out = []
     for s in segments(config):
         tot = totals[s["id"]]
-        seg_out.append({**{k: s[k] for k in ("id", "name_ko", "group", "hs", "color", "vessel") if k in s},
+        seg_out.append({**{k: s[k] for k in ("id", "name_ko", "group", "hs", "color") if k in s},
                         **({"note_ko": s["note_ko"]} if s.get("note_ko") else {}),
                         "totals": {k: round(v, 1) if k in ("voyages", "ship_years") else round(v) for k, v in tot.items()}})
 
@@ -533,6 +579,11 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
         "countries": [{k: c[k] for k in ("iso3", "name_ko", "group") if k in c} | ({"note_ko": c["note_ko"]} if c.get("note_ko") else {})
                       for c in config["countries"]],
         "segments": seg_out,
+        "ship_types": config["ship_types"],
+        "classes": class_out,
+        "routes": config.get("routes", []),
+        "routes_note_ko": config.get("routes_note_ko"),
+        "route_picks": config.get("route_picks", []),
         "pairs": pairs_out,
         "corridors": corridor_rows,
         "observed_check": observed_check(config, corridor_rows, chokepoints_live),

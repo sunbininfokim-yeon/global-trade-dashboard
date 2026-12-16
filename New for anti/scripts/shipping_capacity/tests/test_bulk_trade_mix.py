@@ -81,24 +81,44 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(b.port_for(countries["RUS"], "coal", "south_asia"), "RUS_BAL")
         self.assertEqual(b.port_for(countries["RUS"], "grain", "africa"), "RUS_BLK")
 
-    def test_ship_class_avoids_passages_it_cannot_use(self):
-        seg = next(s for s in CONFIG["segments"] if s["id"] == "crude")
+    def test_named_routes_set_the_class(self):
+        self.assertEqual(b.class_for(CONFIG, "iron_ore", "BRA", "CHN", "BRA_TUB", "CHN", 11000), ("capesize", "c3"))
+        self.assertEqual(b.class_for(CONFIG, "crude", "SAU", "CHN", "SAU", "CHN", 5800), ("vlcc", "td3c"))
+        self.assertEqual(b.class_for(CONFIG, "crude", "USA", "NLD", "USA_G", "NLD", 5000), ("aframax", "td25"))
+        self.assertEqual(b.class_for(CONFIG, "products", "NLD", "USA", "NLD", "USA_G", 5000), ("mr", "tc2"))
+        self.assertEqual(b.class_for(CONFIG, "crude", "MEX", "USA", "MEX", "USA_G", 700), ("aframax", "latam_us_crude"))
+
+    def test_distance_rule_then_port_cap(self):
+        self.assertEqual(b.class_for(CONFIG, "crude", "BRA", "ESP", "BRA_SAN", "ESP", 4500)[0], "suezmax")
+        self.assertEqual(b.class_for(CONFIG, "products", "KOR", "USA", "KOR_ULS", "USA_G", 9000)[0], "lr2")
+        # Baltic: whatever the distance, Aframax at most.
+        self.assertEqual(b.class_for(CONFIG, "crude", "RUS", "IND", "RUS_BAL", "IND_W", 7500), ("aframax", None))
+        # A named route is still capped by the port (Kalimantan coal).
+        self.assertEqual(b.class_for(CONFIG, "coal", "IDN", "CHN", "IDN_KAL", "CHN", 2500), ("supramax", "idn_coal"))
+
+    def test_class_avoids_passages_it_cannot_use(self):
+        cls = b.classes(CONFIG)
         base = {"key": "A|B", "a": "A", "b": "B", "distance_nm": 6000, "corridors": ["suez"]}
         variant = {"key": "A|B#panama+suez", "a": "A", "b": "B", "distance_nm": 11000, "corridors": ["cape_good_hope"]}
-        lane, vessel = b.lane_for({base["key"]: base, variant["key"]: variant}, "B", "A", seg)
-        self.assertEqual(vessel["class_ko"], "VLCC")
-        self.assertIs(lane, variant)
-        short = {**base, "distance_nm": 2000}
-        lane, vessel = b.lane_for({"A|B": short}, "A", "B", seg)
-        self.assertEqual(vessel["class_ko"], "아프라막스")
-        self.assertIs(lane, short)
+        lanes = {base["key"]: base, variant["key"]: variant}
+        self.assertIs(b.lane_for(lanes, "B", "A", cls["vlcc"]), variant)
+        self.assertIs(b.lane_for(lanes, "A", "B", cls["aframax"]), base)
+        self.assertIs(b.lane_for(lanes, "A", "B", cls["suezmax"]), base)  # Suezmax fits Suez
 
-    def test_small_port_takes_the_smaller_class(self):
-        seg = next(s for s in CONFIG["segments"] if s["id"] == "crude")
-        base = {"key": "IND_W|RUS_BAL", "a": "IND_W", "b": "RUS_BAL", "distance_nm": 8000, "corridors": ["suez"]}
-        lane, vessel = b.lane_for({base["key"]: base}, "RUS_BAL", "IND_W", seg, {"RUS_BAL"})
-        self.assertEqual(vessel["class_ko"], "아프라막스")
-        self.assertIs(lane, base)  # an Aframax goes through Suez
+    def test_every_route_and_rule_names_a_real_class(self):
+        cls = b.classes(CONFIG)
+        segs = {s["id"] for s in CONFIG["segments"]}
+        for r in CONFIG["routes"]:
+            self.assertIn(r["class"], cls, r["id"])
+            self.assertTrue(set(r["segments"]) <= segs, r["id"])
+        for s in CONFIG["segments"]:
+            self.assertEqual(s["class_rules"][-1][0], 0, s["id"])
+            for _, c in s["class_rules"]:
+                self.assertIn(c, cls)
+        for p in CONFIG["ports"]:
+            for seg, c in (p.get("class_caps") or {}).items():
+                self.assertIn(seg, segs)
+                self.assertIn(c, cls)
 
     def test_round_trip_counts_the_ballast_leg(self):
         self.assertAlmostEqual(b.round_trip_days(3000, 12.5, 5), 2 * 3000 / 300 + 5)
@@ -127,10 +147,12 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(seg["drawn_t"], 1_700_000)
         self.assertAlmostEqual(seg["voyages"], 10.0)    # 170k t Capesize
         pair = next(p for p in out["pairs"] if p["origin"] == "AUS" and p["destination"] == "CHN")
-        self.assertEqual(pair["vessel"], "케이프사이즈")
-        malacca = next(c for c in out["corridors"] if c["id"] == "malacca")["segments"]["iron_ore"]
-        self.assertEqual(malacca["sea_t"], 1_700_000)
-        self.assertEqual(malacca["avg_extra_nm"], 400)
+        self.assertEqual((pair["class"], pair["route"]), ("capesize", "c5"))
+        cape = next(c for c in out["classes"] if c["id"] == "capesize")["totals"]
+        self.assertEqual(cape["by_segment"], {"iron_ore": 1_700_000})
+        cell = next(c for c in out["corridors"] if c["id"] == "malacca")["cells"][0]
+        self.assertEqual((cell["segment"], cell["class"], cell["sea_t"]), ("iron_ore", "capesize", 1_700_000))
+        self.assertEqual(cell["detour_nm_t"], 400 * 1_700_000)
 
 
 if __name__ == "__main__":
