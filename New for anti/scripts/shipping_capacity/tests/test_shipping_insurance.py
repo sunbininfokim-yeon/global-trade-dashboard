@@ -74,6 +74,13 @@ class ScopeTest(unittest.TestCase):
         self.assertFalse(out["IRN"]["partial"])
 
 
+class AliasTest(unittest.TestCase):
+    def test_area_keyword_that_is_an_alias_is_not_masked(self):
+        areas = [{"id": "moz", "keywords": ["Cabo Delgado"]}]
+        rows = si.match_countries("Africa Benin Cabo Delgado, waters as defined", {"BEN": "Benin"}, {"aliases": {"Cabo Delgado": "MOZ"}}, areas)
+        self.assertIn("MOZ", [r["iso3"] for r in rows])
+
+
 class PdfTest(unittest.TestCase):
     def test_boundary_pages_skipped_and_date_found(self):
         listing = "JWC Listed Areas Africa Benin Europe Belarus south of horizontal line at 52° 30' N JWLA-035 16th September 2026"

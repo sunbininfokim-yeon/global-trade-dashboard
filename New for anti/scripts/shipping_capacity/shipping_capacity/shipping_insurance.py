@@ -155,7 +155,9 @@ def match_countries(text: str, names: dict[str, str], cfg: dict[str, Any], areas
     limits a listing to waters, ports or offshore installations.
     """
     masked = text
-    for kw in sorted({k for a in areas for k in a["keywords"] if " " in k} | {"Gulf of Guinea", "Gulf of Oman", "Gulf of Aden"}, key=len, reverse=True):
+    aliases = set(cfg.get("aliases", {}))
+    sea_phrases = {k for a in areas for k in a["keywords"] if " " in k and k not in aliases} | {"Gulf of Guinea", "Gulf of Oman", "Gulf of Aden"}
+    for kw in sorted(sea_phrases, key=len, reverse=True):
         masked = re.sub(rf"\b{re.escape(kw)}\b", lambda m: "#" * len(m.group(0)), masked, flags=re.I)
     candidates = {n: iso for iso, n in names.items() if n}
     candidates.update(cfg.get("aliases", {}))
