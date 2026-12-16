@@ -1,5 +1,5 @@
 import { escapeHtml, personLinkHtml } from '../../ui.js';
-import { usaPoliticsNewsButton, usaPoliticsPersonSlot } from './usa-politics-news.js?v=usgeo6';
+import { usaPoliticsNewsButton, usaPoliticsPersonSlot } from './usa-politics-news.js?v=usgeo8';
 
 const seatRow = (row) => ({
     name_ja: row.name, person_id: row.person_id, office_ko: row.role, portfolio_ko: row.role,

@@ -6,10 +6,11 @@ import { usaLegislature } from './special/usa-legislature.js?v=24';
 import {
     mountUsaPoliticsNews, mountUsaPoliticsRelated, relatedUsaPoliticsHtml, politicsInstitution, hasPoliticsFeed, franceOfficeCards,
     usaPoliticsNewsPlaceholder, usaPoliticsPersonSlot, usaPoliticsInstitutionSlot, mountUsaPoliticsFocus,
-} from './special/usa-politics-news.js?v=usgeo6';
+} from './special/usa-politics-news.js?v=usgeo8';
 import { usaExecutive } from './special/usa-executive.js?v=usgeo6';
-import { japanOfficeView } from './special/jpn-politics-view.js?v=1';
+import { japanOfficeView } from './special/jpn-politics-view.js?v=3';
 import { chinaOfficeView } from './special/chn-office-view.js?v=2';
+import { russianOfficeCards } from './special/rus-politics-view.js';
 import { politicsOfficeView } from './special/politics-office-view.js?v=3';
 import { usaExecutivePanels } from './special/usa-governors.js?v=2';
 import { chinaSections } from './special/china.js';
@@ -17,11 +18,11 @@ import { cnMapLegendHtml } from './special/chn-leaders.js';
 import { personnelCategories, personnelPartHtml, OFFICE_LABELS } from './special/personnel-roster.js?v=2';
 import { regionCardHtml } from './special/region-leaders.js?v=2';
 import { isDivided, dividedAuthorityHtml, dividedAuthorityKeys, dividedOverviewCards, campTabs, campHtml, controlMapSummaryHtml } from './special/divided-authority.js?v=2';
-import { chnParty, chnMilitary, chnStateCouncil } from './special/chn-org.js?v=3';
+import { chnParty, chnMilitary, chnStateCouncil } from './special/chn-org.js?v=4';
 import { jpnSections } from './special/jpn.js';
-import { jpnExecutive } from './special/jpn-executive.js?v=2';
-import { jpnLegislature } from './special/jpn-legislature.js?v=2';
-import { jpnFactions } from './special/jpn-factions.js?v=1';
+import { jpnExecutive } from './special/jpn-executive.js?v=3';
+import { jpnLegislature } from './special/jpn-legislature.js?v=3';
+import { jpnFactions } from './special/jpn-factions.js?v=2';
 import { jpnSubnational } from './special/jpn-subnational.js';
 import { iranSections } from './special/iran.js';
 import { raceProgressContent } from './special/race-progress.js?v=2';
@@ -45,6 +46,7 @@ const baseSectionsFor = (iso3) => iso3 === 'USA' ? usaSections
     // 중국은 경쟁 선거가 없어 같은 race_progress 자리에 당 전체회의 일정을 싣는다
     // -- 탭 이름부터 '선거'가 아니다 (사용자 지시 2026-10-22).
     : iso3 === 'CHN' ? [...chinaSections, ['공산당 회의', 'race_progress']]
+    : iso3 === 'RUS' ? [...genericSections, ['군부·안보', 'military']]
     : iso3 === 'IRN' ? [...iranSections, RACE_PROGRESS_TAB]
     : genericSections;
 
@@ -244,6 +246,7 @@ const specialContent = (country, section) => {
     if (section === 'elections') return electionsContent(country);
     if (section.startsWith('office_') || section === 'local_gov') return personnelPart(country, section) || null;
     if (country.iso3 === 'CHN' && section === 'party') return chnParty(country);
+    if (country.iso3 === 'RUS' && section === 'military') return '<div data-rus-military></div>';
     if (country.iso3 === 'CHN' && section === 'military') return chnMilitary(country);
     if (country.iso3 === 'CHN' && section === 'state_council') return chnStateCouncil(country);
     if (isUsaChamber(country, section)) return usaLegislature(country, section);
@@ -380,6 +383,12 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
                             }) : '';
                             officeView.innerHTML = (summary || '') + cards;
                         }
+                    } else if (country.iso3 === 'RUS') {
+                        const cards = russianOfficeCards(data, relatedInstitution);
+                        const summary = key === 'legislature' ? legislatureContent({
+                            ...country, legislature_live: { ...country.legislature_live, floor_leadership: [], chamber_leadership: [] },
+                        }) : '';
+                        if (cards) officeView.innerHTML = (summary || '') + cards;
                     } else if (country.iso3 === 'JPN') {
                         officeView.innerHTML = sectionContent(japanOfficeView(country, data), key, status);
                     } else if (country.iso3 === 'CHN') {
