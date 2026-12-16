@@ -1,6 +1,6 @@
 import { escapeHtml, personLinkHtml } from '../../ui.js';
 import { loadMidtermEditorial, midtermEditorialHtml, mountMidtermEditorialFilters } from './usa-midterm-editorial.js?v=3';
-import { mountUsaPoliticsFocus } from './usa-politics-news.js?v=22';
+import { mountUsaPoliticsFocus } from './usa-politics-news.js?v=usgeo6';
 import { normalizeParty } from '../../data/usa-election-context.js?v=2';
 
 const PARTIES = { DEM: 'DEM', GOP: 'GOP', IND: '무소속', NPP: '정당 선호 없음', LIB: 'LIB', GRN: 'GRN' };

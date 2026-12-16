@@ -1,0 +1,75 @@
+{
+  "official_indexes": [
+    {
+      "id": "serbia-government",
+      "country": "SRB",
+      "label": "세르비아 정부",
+      "url": "https://www.srbija.gov.rs/sekcija/en/158/statements-of-government.php",
+      "article_path": "^/vest/en/[0-9]+/[^/]+$",
+      "title_tag": "h1",
+      "date_class": "article-date",
+      "lead_class": "article-text"
+    },
+    {
+      "id": "serbia-parliament",
+      "country": "SRB",
+      "label": "세르비아 의회",
+      "url": "https://www.parlament.gov.rs/aktivnosti/narodna-skup%C5%A1tina/predsednik.943.html?offset=0",
+      "article_path": "^/[^/]+[.][0-9]+[.]941[.]html$",
+      "title_tag": "h2",
+      "date_class": "posted",
+      "lead_class": "preamble"
+    }
+  ],
+  "official_feeds": [
+    {"id": "uk-cabinet-office", "country": "GBR", "label": "영국 내각부", "url": "https://www.gov.uk/government/organisations/cabinet-office.atom"},
+    {"id": "uk-prime-minister", "country": "GBR", "label": "영국 총리실", "url": "https://www.gov.uk/government/organisations/prime-ministers-office-no-10.atom"},
+    {"id": "fr-elysee", "country": "FRA", "label": "엘리제", "url": "https://www.elysee.fr/feed"},
+    {"id": "fr-government", "country": "FRA", "label": "프랑스 정부", "url": "https://www.info.gouv.fr/rss/actualites.xml"}
+  ],
+  "searches": [
+    {
+      "id": "international-security",
+      "query": "\"national security council meeting\" OR \"meeting of the national security council\" OR \"convenes national security council\" OR \"defence council meeting\" OR \"COBR meeting\" OR \"COBRA meeting\"",
+      "locale": "US:en"
+    },
+    {
+      "id": "international-emergency",
+      "query": "\"emergency cabinet meeting\" OR \"emergency government session\" OR \"extraordinary cabinet meeting\" OR \"cabinet crisis meeting\"",
+      "locale": "US:en"
+    },
+    {
+      "id": "serbian",
+      "query": "\"sednica Saveta za nacionalnu bezbednost\" OR \"sednicu Saveta za nacionalnu bezbednost\" OR \"vanredna sednica Vlade\" OR \"седница Савета за националну безбедност\"",
+      "locale": "RS:sr"
+    },
+    {
+      "id": "french",
+      "query": "\"conseil de défense\" OR \"réunion de crise à Matignon\" OR \"conseil des ministres extraordinaire\"",
+      "locale": "FR:fr"
+    },
+    {
+      "id": "japanese",
+      "query": "国家安全保障会議 OR 緊急閣議 OR 緊急関係閣僚会議",
+      "locale": "JP:ja"
+    }
+  ],
+  "additional_publishers": {
+    "rts.rs": "RTS",
+    "n1info.rs": "N1 Serbia",
+    "tanjug.rs": "Tanjug",
+    "france24.com": "France 24",
+    "nhk.or.jp": "NHK",
+    "news.web.nhk": "NHK"
+  },
+  "official_publishers": {
+    "srbija.gov.rs": {"country": "SRB", "label": "세르비아 정부"},
+    "parlament.gov.rs": {"country": "SRB", "label": "세르비아 의회"},
+    "gov.uk": {"country": "GBR", "label": "영국 정부"},
+    "elysee.fr": {"country": "FRA", "label": "엘리제"},
+    "info.gouv.fr": {"country": "FRA", "label": "프랑스 정부"},
+    "kantei.go.jp": {"country": "JPN", "label": "일본 총리관저"},
+    "president.gov.ua": {"country": "UKR", "label": "우크라이나 대통령실"},
+    "pm.gc.ca": {"country": "CAN", "label": "캐나다 총리실"}
+  }
+}

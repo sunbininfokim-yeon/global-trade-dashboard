@@ -1,7 +1,7 @@
 import { escapeHtml } from '../../ui.js';
 import { card, orgBox, orgGrid, noteLine } from './org-chart.js';
 import { jpnFactionHtml } from './jpn-politics-view.js?v=1';
-import { usaPoliticsNewsButton, usaPoliticsPersonSlot } from './usa-politics-news.js?v=21';
+import { usaPoliticsNewsButton, usaPoliticsPersonSlot } from './usa-politics-news.js?v=usgeo6';
 import { chamberKo, jpnPartyLabel, jpnPerson } from './jpn.js';
 
 // 일본 내각 화면. 미국 행정부 화면과 같은 박스 격자를 쓰지만 단 구성이 다르다 --

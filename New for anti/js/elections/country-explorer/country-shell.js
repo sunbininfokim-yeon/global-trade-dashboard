@@ -6,8 +6,8 @@ import { usaLegislature } from './special/usa-legislature.js?v=23';
 import {
     mountUsaPoliticsNews, mountUsaPoliticsRelated, relatedUsaPoliticsHtml, politicsInstitution, hasPoliticsFeed, franceOfficeCards,
     usaPoliticsNewsPlaceholder, usaPoliticsPersonSlot, usaPoliticsInstitutionSlot, mountUsaPoliticsFocus,
-} from './special/usa-politics-news.js?v=usgeo4';
-import { usaExecutive } from './special/usa-executive.js?v=usgeo3';
+} from './special/usa-politics-news.js?v=usgeo6';
+import { usaExecutive } from './special/usa-executive.js?v=usgeo6';
 import { japanOfficeView } from './special/jpn-politics-view.js?v=1';
 import { chinaOfficeView } from './special/chn-office-view.js?v=2';
 import { politicsOfficeView } from './special/politics-office-view.js?v=3';

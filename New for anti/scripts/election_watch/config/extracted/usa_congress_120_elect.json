@@ -1,7 +1,7 @@
 {
   "schema": "usa_congress_120_elect_v1",
   "as_of": "2026-12-02",
-  "generated_at": "2026-12-01T23:47:01+00:00",
+  "generated_at": "2026-12-14T15:05:22+00:00",
   "policy_ko": "120대 의회 당선자 집계. 119대 현직 명부와 별개 파일이며 현직 명부에 예측·판정을 쓰지 않는다. 'certified' 는 주 선거관리 기관의 인증 문서·공식 개표 URL 이 있는 의석만, 'ap_call' 은 AP 판정(공식 결과 아님)이다. 다수당 전망은 주 인증 의석만으로 과반이 되지 않는 한 '보도 기준'으로 표기한다.",
   "archival_note_ko": "2027-01-03 120대 의회 개원 후 현직 명부(usa_congress.json)는 congress.gov 120대 자료로 다시 만든다. 그 시점부터 이 파일은 선거 결과 기록(보관용)이다.",
   "sources": {
@@ -93,8 +93,9 @@
       },
       "incumbents_defeated_by_party": {
         "GOP": 35,
-        "DEM": 2,
-        "IND": 1
+        "DEM": 1,
+        "IND": 1,
+        "unknown": 1
       },
       "unresolved_seats": [
         {
@@ -113,7 +114,7 @@
             }
           ],
           "expected_resolution_date": "2026-12-12",
-          "stale": false
+          "stale": true
         },
         {
           "seat_id": "house:LA:6",
@@ -131,7 +132,7 @@
             }
           ],
           "expected_resolution_date": "2026-12-12",
-          "stale": false
+          "stale": true
         },
         {
           "seat_id": "house:MN:1",
@@ -144,7 +145,7 @@
           },
           "runoff_candidates": null,
           "expected_resolution_date": "2026-12-08",
-          "stale": false
+          "stale": true
         }
       ]
     },
@@ -343,6 +344,10 @@
         "deadline": "2026-11-25"
       },
       {
+        "state": "CA",
+        "deadline": "2026-12-11"
+      },
+      {
         "state": "CO",
         "deadline": "2026-11-30"
       },
@@ -367,6 +372,10 @@
         "deadline": "2026-11-24"
       },
       {
+        "state": "IL",
+        "deadline": "2026-12-04"
+      },
+      {
         "state": "IN",
         "deadline": "2026-11-24"
       },
@@ -383,12 +392,32 @@
         "deadline": "2026-11-17"
       },
       {
+        "state": "MA",
+        "deadline": "2026-12-02"
+      },
+      {
+        "state": "MD",
+        "deadline": "2026-12-03"
+      },
+      {
+        "state": "MO",
+        "deadline": "2026-12-08"
+      },
+      {
+        "state": "MS",
+        "deadline": "2026-12-03"
+      },
+      {
         "state": "MT",
         "deadline": "2026-11-30"
       },
       {
         "state": "NE",
         "deadline": "2026-11-30"
+      },
+      {
+        "state": "NJ",
+        "deadline": "2026-12-03"
       },
       {
         "state": "NM",
@@ -399,18 +428,50 @@
         "deadline": "2026-11-24"
       },
       {
+        "state": "NY",
+        "deadline": "2026-12-09"
+      },
+      {
+        "state": "OH",
+        "deadline": "2026-12-04"
+      },
+      {
+        "state": "OR",
+        "deadline": "2026-12-10"
+      },
+      {
+        "state": "TX",
+        "deadline": "2026-12-07"
+      },
+      {
         "state": "UT",
         "deadline": "2026-11-23"
       },
       {
+        "state": "VA",
+        "deadline": "2026-12-07"
+      },
+      {
+        "state": "WA",
+        "deadline": "2026-12-03"
+      },
+      {
         "state": "WI",
         "deadline": "2026-12-01"
+      },
+      {
+        "state": "WV",
+        "deadline": "2026-12-03"
       }
     ],
-    "stale_seats": [],
+    "stale_seats": [
+      "house:LA:5",
+      "house:LA:6",
+      "house:MN:1"
+    ],
     "feed_collected_at": "2026-12-01T23:43:01+00:00",
-    "feed_stale": false,
-    "checked_on": "2026-12-02"
+    "feed_stale": true,
+    "checked_on": "2026-12-14"
   },
   "seats": [
     {
@@ -2926,15 +2987,15 @@
       "party": "DEM",
       "incumbent_bioguide": null,
       "prior_party": "DEM",
-      "prior_member": "Gomez, Jimmy",
-      "prior_vacant": false,
+      "prior_member": "Jimmy Gomez",
+      "prior_vacant": true,
       "flipped": false,
       "incumbent_defeated": true,
       "defeated_incumbents": [
         {
           "name": "Jimmy Gomez",
-          "bioguide": "G000585",
-          "party": "DEM"
+          "bioguide": null,
+          "party": null
         }
       ],
       "redistricted": true,
@@ -8783,7 +8844,7 @@
       ],
       "leader": null,
       "expected_resolution_date": "2026-12-12",
-      "stale": false,
+      "stale": true,
       "note_ko": "정당 무관 본선(정글 프라이머리)에서 과반 없음 — 12/12 결선.",
       "top_candidates": [
         {
@@ -8842,7 +8903,7 @@
       ],
       "leader": null,
       "expected_resolution_date": "2026-12-12",
-      "stale": false,
+      "stale": true,
       "note_ko": "정당 무관 본선에서 과반 없음 — 12/12 결선.",
       "top_candidates": [
         {
@@ -10454,7 +10515,7 @@
         "votes": 163054
       },
       "expected_resolution_date": "2026-12-08",
-      "stale": false,
+      "stale": true,
       "note_ko": "주 개표위원회 11/19 인증 집계상 Johnson(DFL) 324표(0.1%p) 우세. Finstad 요청 재검표가 11/30 시작, 위원회 12/8 재소집. AP 미판정.",
       "top_candidates": [
         {
@@ -15490,7 +15551,7 @@
       "party": "GOP",
       "incumbent_bioguide": null,
       "prior_party": "GOP",
-      "prior_member": "Hern, Kevin",
+      "prior_member": "Tedford, Mark",
       "prior_vacant": false,
       "flipped": false,
       "incumbent_defeated": false,
@@ -23000,19 +23061,19 @@
     }
   ],
   "certification_checks": {
-    "checked_at": "2026-12-01T23:47:01+00:00",
+    "checked_at": "2026-12-14T15:05:22+00:00",
     "results": {
       "AK": {
         "url": "https://www.elections.alaska.gov/election-results/e/",
-        "http_status": null,
-        "mentions_official": null,
-        "error": "HTTPError: HTTP Error 405: Not Allowed"
+        "http_status": 200,
+        "mentions_official": true,
+        "error": null
       },
       "AZ": {
         "url": "https://azsos.gov/elections/election-information/2026-election-info",
-        "http_status": null,
-        "mentions_official": null,
-        "error": "HTTPError: HTTP Error 403: Forbidden"
+        "http_status": 200,
+        "mentions_official": true,
+        "error": null
       },
       "GA": {
         "url": "https://results.sos.ga.gov/results/public/georgia/elections/11032026GeneralAndSpecialElection",
@@ -23028,9 +23089,9 @@
       },
       "MI": {
         "url": "https://www.michigan.gov/sos/resources/news/2026/11/23/michigan-board-of-state-canvassers-certifies-record-breaking-2026-general-election",
-        "http_status": null,
-        "mentions_official": null,
-        "error": "HTTPError: HTTP Error 403: Forbidden"
+        "http_status": 200,
+        "mentions_official": true,
+        "error": null
       },
       "MN": {
         "url": "https://officialdocuments.sos.mn.gov/Document/Details/160996",
@@ -23046,9 +23107,9 @@
       },
       "ND": {
         "url": "https://www.sos.nd.gov/news/state-canvassing-board-certifies-2026-general-election-results",
-        "http_status": null,
-        "mentions_official": null,
-        "error": "HTTPError: HTTP Error 522: <none>"
+        "http_status": 200,
+        "mentions_official": true,
+        "error": null
       },
       "OK": {
         "url": "https://oklahoma.gov/elections/elections-results/election-results/2026-election-results/november-general-election.html",
@@ -23086,23 +23147,40 @@
     "ok": true,
     "errors": [],
     "warnings": [
+      "house:LA:5: stale (runoff, expected 2026-12-12)",
+      "house:LA:6: stale (runoff, expected 2026-12-12)",
+      "house:MN:1: stale (uncalled, expected 2026-12-08)",
       "AL: certification deadline 2026-11-25 passed, no certification URL in seed",
+      "CA: certification deadline 2026-12-11 passed, no certification URL in seed",
       "CO: certification deadline 2026-11-30 passed, no certification URL in seed",
       "CT: certification deadline 2026-11-25 passed, no certification URL in seed",
       "FL: certification deadline 2026-11-17 passed, no certification URL in seed",
       "HI: certification deadline 2026-11-23 passed, no certification URL in seed",
       "IA: certification deadline 2026-11-30 passed, no certification URL in seed",
       "ID: certification deadline 2026-11-24 passed, no certification URL in seed",
+      "IL: certification deadline 2026-12-04 passed, no certification URL in seed",
       "IN: certification deadline 2026-11-24 passed, no certification URL in seed",
       "KS: certification deadline 2026-12-01 passed, no certification URL in seed",
       "KY: certification deadline 2026-11-23 passed, no certification URL in seed",
       "LA: certification deadline 2026-11-17 passed, no certification URL in seed",
+      "MA: certification deadline 2026-12-02 passed, no certification URL in seed",
+      "MD: certification deadline 2026-12-03 passed, no certification URL in seed",
+      "MO: certification deadline 2026-12-08 passed, no certification URL in seed",
+      "MS: certification deadline 2026-12-03 passed, no certification URL in seed",
       "MT: certification deadline 2026-11-30 passed, no certification URL in seed",
       "NE: certification deadline 2026-11-30 passed, no certification URL in seed",
+      "NJ: certification deadline 2026-12-03 passed, no certification URL in seed",
       "NM: certification deadline 2026-11-24 passed, no certification URL in seed",
       "NV: certification deadline 2026-11-24 passed, no certification URL in seed",
+      "NY: certification deadline 2026-12-09 passed, no certification URL in seed",
+      "OH: certification deadline 2026-12-04 passed, no certification URL in seed",
+      "OR: certification deadline 2026-12-10 passed, no certification URL in seed",
+      "TX: certification deadline 2026-12-07 passed, no certification URL in seed",
       "UT: certification deadline 2026-11-23 passed, no certification URL in seed",
-      "WI: certification deadline 2026-12-01 passed, no certification URL in seed"
+      "VA: certification deadline 2026-12-07 passed, no certification URL in seed",
+      "WA: certification deadline 2026-12-03 passed, no certification URL in seed",
+      "WI: certification deadline 2026-12-01 passed, no certification URL in seed",
+      "WV: certification deadline 2026-12-03 passed, no certification URL in seed"
     ]
   }
 }
