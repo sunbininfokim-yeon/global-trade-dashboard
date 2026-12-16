@@ -121,6 +121,48 @@ def match_areas(text: str, areas: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
+QUALIFIER_RE = re.compile(r"\b(only|excluding|except|offshore|waters|ports?|terminals?|EEZ|territorial)\b", re.I)
+
+
+def match_countries(text: str, names: dict[str, str], cfg: dict[str, Any], areas: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Countries the circular names. names: ISO3 -> English name (world GeoJSON).
+
+    Sea-area phrases are masked first so "Gulf of Guinea" is not Guinea and
+    "Gulf of Oman" is not Oman. Longer names first ("South Sudan" before
+    "Sudan"). scope_en is the text up to the next matched name: JWC often
+    limits a listing to waters, ports or offshore installations.
+    """
+    masked = text
+    for kw in sorted({k for a in areas for k in a["keywords"] if " " in k} | {"Gulf of Guinea", "Gulf of Oman", "Gulf of Aden"}, key=len, reverse=True):
+        masked = re.sub(rf"\b{re.escape(kw)}\b", lambda m: "#" * len(m.group(0)), masked, flags=re.I)
+    candidates = {n: iso for iso, n in names.items() if n}
+    candidates.update(cfg.get("aliases", {}))
+    exclude = set(cfg.get("exclude_iso3", []))
+    hits = []
+    for label in sorted(candidates, key=len, reverse=True):
+        iso = candidates[label]
+        if iso in exclude:
+            continue
+        for m in re.finditer(rf"\b{re.escape(label)}\b", masked):
+            hits.append((m.start(), m.end(), iso, label))
+            masked = masked[:m.start()] + "#" * (m.end() - m.start()) + masked[m.end():]
+    hits.sort()
+    out: dict[str, dict[str, Any]] = {}
+    for i, (start, end, iso, label) in enumerate(hits):
+        nxt = hits[i + 1][0] if i + 1 < len(hits) else len(text)
+        scope = text[start:min(nxt, end + 220)].strip()
+        row = out.setdefault(iso, {"iso3": iso, "name_en": label, "scope_en": scope, "partial": False})
+        if len(scope) > len(row["scope_en"]):
+            row["scope_en"] = scope
+        row["partial"] = row["partial"] or bool(QUALIFIER_RE.search(text[end:min(nxt, end + 220)]))
+    return sorted(out.values(), key=lambda r: r["name_en"])
+
+
+def country_names(url: str, fetcher: Callable[[str], bytes]) -> dict[str, str]:
+    geo = json.loads(fetcher(url))
+    return {str(f.get("id")): (f.get("properties") or {}).get("name", "") for f in geo.get("features", []) if f.get("id") not in (None, "-99", "ATA")}
+
+
 def collect_jwc(cfg: dict[str, Any], fetcher: Callable[[str], bytes] = fetch) -> dict[str, Any]:
     page_url = cfg["jwc"]["page_url"]
     page = parse_jwc_page(fetcher(page_url).decode("utf-8", "replace"), page_url)
@@ -140,9 +182,23 @@ def collect_jwc(cfg: dict[str, Any], fetcher: Callable[[str], bytes] = fetch) ->
         **page,
         "text_source": text_source,
         "fetched_at": datetime.now(timezone.utc).isoformat(),
-        "areas": match_areas(text, cfg["areas"]),
+        "areas": [{**a, **({"sea_polygon": src["sea_polygon"], "polygon_approx": True} if src.get("sea_polygon") else {})}
+                  for a, src in zip(match_areas(text, cfg["areas"]), cfg["areas"])],
+        "listed_countries": _countries(text, cfg, fetcher),
         "note_ko": "JWC 지정 해역은 보험 계약상 추가 전쟁위험 보험료 협의 대상 해역이라는 뜻이며 요율 자체가 아니다. 키워드 매칭이므로 발췌문으로 확인할 것.",
     }
+
+
+def _countries(text: str, cfg: dict[str, Any], fetcher: Callable[[str], bytes]) -> list[dict[str, Any]] | None:
+    ccfg = cfg.get("countries")
+    if not ccfg:
+        return None
+    try:
+        names = country_names(ccfg["geojson_url"], fetcher)
+    except Exception as exc:  # noqa: BLE001 - areas still ship without countries
+        print(f"country names fetch failed: {exc}", file=sys.stderr)
+        return None
+    return match_countries(text, names, ccfg, cfg["areas"])
 
 
 def corridor_exposure(trade_mix: dict[str, Any], areas: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
@@ -213,6 +269,7 @@ def main(argv: list[str] | None = None) -> int:
     args.output.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n")
     j = out["jwc"]
     print(f"{out['status']}: {j.get('circular')} {j.get('circular_date')} ({j.get('text_source')}) errors={out['errors']}")
+    print("  countries:", ", ".join(f"{c['iso3']}{'*' if c['partial'] else ''}" for c in (j.get("listed_countries") or [])))
     for a in j["areas"]:
         print(f"  {'LISTED' if a['listed'] else '  -   '} {a['id']:<22} {a['matched_keyword'] or ''}")
     for c in out["corridors"]:

@@ -35,6 +35,23 @@ class ParseTest(unittest.TestCase):
         self.assertFalse(areas["taiwan"]["listed"])
 
 
+class CountryTest(unittest.TestCase):
+    def test_masks_sea_names_and_flags_partial(self):
+        text = ("Africa Benin Gulf of Guinea, waters as defined overleaf Nigeria Somalia Sudan South Sudan "
+                "Middle East Iran Oman Persian/Arabian Gulf, Gulf of Oman South America Guyana, but only calls to offshore installations "
+                "Venezuela London United Kingdom")
+        names = {"BEN": "Benin", "GIN": "Guinea", "NGA": "Nigeria", "SOM": "Somalia", "SDN": "Sudan", "SSD": "South Sudan",
+                 "IRN": "Iran", "OMN": "Oman", "GUY": "Guyana", "VEN": "Venezuela", "GBR": "United Kingdom"}
+        rows = {r["iso3"]: r for r in si.match_countries(text, names, {"exclude_iso3": ["GBR"]}, CFG["areas"])}
+        self.assertNotIn("GIN", rows)
+        self.assertNotIn("GBR", rows)
+        self.assertIn("SSD", rows)
+        self.assertIn("SDN", rows)
+        self.assertIn("OMN", rows)  # the country, not only "Gulf of Oman"
+        self.assertTrue(rows["GUY"]["partial"])
+        self.assertFalse(rows["SOM"]["partial"])
+
+
 class BuildTest(unittest.TestCase):
     def fetcher(self, url):
         return PAGE.encode() if url.endswith("/") else b"%PDF broken"

@@ -3371,7 +3371,7 @@
     return 'M' + path.map(([lo, la]) => `${gfX(lo + shift, lon0).toFixed(1)},${gY(la).toFixed(1)}`).join('L');
   };
 
-  const gflowLand = (geo, selectable, origin, lon0) => asArray(geo?.features).filter(f => f.id !== 'ATA').map(feature => {
+  const gflowLand = (geo, selectable, origin, lon0, risk = null) => asArray(geo?.features).filter(f => f.id !== 'ATA').map(feature => {
     const g = feature.geometry || {};
     const rings = (g.type === 'Polygon' ? g.coordinates : g.type === 'MultiPolygon' ? g.coordinates.flat() : [])
       // A ring that jumps across the antimeridian would smear over the map.
@@ -3380,8 +3380,10 @@
     const d = GF_COPIES.map(dx => rings.map(r => gflowPath(r, dx, lon0) + 'Z').join('')).join('');
     const iso3 = String(feature.id || '');
     const pickable = selectable.has(iso3);
-    const fill = iso3 === origin ? '#0c4a6e' : pickable ? '#1e293b' : '#111827';
-    return `<path d="${d}" fill="${fill}" stroke="#334155" stroke-width="0.4"${pickable ? ` data-gflow-country="${escapeHtml(iso3)}" class="mix-country"` : ''} />`;
+    const r = risk?.get(iso3);
+    const fill = iso3 === origin ? '#0c4a6e' : r ? (pickable ? '#4c1d2a' : '#3b1621') : pickable ? '#1e293b' : '#111827';
+    const tip = r ? `<title>${escapeHtml(`전쟁위험 지정 (JWC) · ${r.label}${r.partial ? ' — 일부 해역·항만만' : ''}\n${r.scope_en || ''}`)}</title>` : '';
+    return `<path d="${d}" fill="${fill}" stroke="${r ? '#9f1239' : '#334155'}" stroke-width="${r ? 0.7 : 0.4}"${pickable ? ` data-gflow-country="${escapeHtml(iso3)}" class="mix-country"` : ''}>${tip}</path>`;
   }).join('');
 
   const renderGlobalFlowsInto = mount => {
@@ -3400,6 +3402,12 @@
       const observed = id => asArray(mix.observed_check?.corridors).find(r => r.id === id);
       const jwcListed = new Set(asArray(ins?.corridors).filter(c => asArray(c.jwc_listed_areas).length).map(c => c.id));
       const jwc = ids => jwcNote(ins, ids, corridorName);
+      // War-risk overlay: countries the JWC circular names, and its sea areas
+      // drawn under the land (approximate outline; the land masks the coast).
+      let showRisk = true;
+      const riskCountries = new Map(asArray(ins?.jwc?.listed_countries).map(c => [c.iso3, { ...c, label: countries.find(x => x.iso3 === c.iso3)?.name_ko || c.name_en }]));
+      const riskSeas = asArray(ins?.jwc?.areas).filter(a => a.listed && asArray(a.sea_polygon).length > 2);
+      const hasRisk = riskCountries.size || riskSeas.length;
       const annual = p => p.container_core_usd_annualized ?? p.container_core_usd;
       const top = p => asArray(p.top_container_chapters).map(c => chapterRow(c, names));
       const selectable = new Set(countries.map(c => c.iso3));
@@ -3472,10 +3480,12 @@
           .map(([hs, label]) => `<span><i style="background:${hs ? mixColor(hs) : MIX_OTHER_COLOR}"></i>${label}</span>`).join('');
         return `<div class="cascade-map-wrap"><svg viewBox="0 0 ${GMAP.W} ${GMAP.H}" class="cascade-map-svg gflow-map-svg" role="img" aria-label="${escapeHtml(origin === ALL ? '30개 경제권 주요 컨테이너 항로' : `${name(origin)}${direction === 'in' ? '으로 들어오는' : '에서 나가는'} 컨테이너 화물 흐름`)}">
             <rect width="${GMAP.W}" height="${GMAP.H}" fill="#0b1220" />
-            <g data-gflow-pan>${gflowLand(geo, selectable, origin, lon0)}${boxes}${flows}${jwcRings}${ports}</g>
+            <defs><pattern id="gf-risk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f87171" fill-opacity="0.10" /><line x1="0" y1="0" x2="0" y2="6" stroke="#f87171" stroke-width="1.4" stroke-opacity="0.55" /></pattern></defs>
+            <g data-gflow-pan>${showRisk ? riskSeas.map(a => GF_COPIES.map(dx => `<path d="${gflowPath(a.sea_polygon, dx, lon0)}Z" fill="url(#gf-risk-hatch)" stroke="#f87171" stroke-width="0.8" stroke-dasharray="3 2" stroke-opacity="0.8"><title>${escapeHtml(`전쟁위험 지정 해역 (JWC): ${a.name_ko} — 개략 경계, 정확한 범위는 회람 원문`)}</title></path>`).join('')).join('') : ''}${gflowLand(geo, selectable, origin, lon0, showRisk ? riskCountries : null)}${boxes}${flows}${jwcRings}${ports}</g>
           </svg></div>
           <div class="mix-legend"><span>선 색 = 1위 품목:</span>${legend}</div>
-          <div class="mix-legend"><span>굵기 = 연간 컨테이너 화물액</span><span>점선 상자 = 해협·회랑${jwcListed.size ? ' </span><span><i style="background:rgba(248,113,113,.15);border:1px dashed #f87171;border-radius:50%"></i>전쟁위험 지정 해역(JWC)에 걸친 해협' : ''}</span><span><i style="background:transparent;border:1px dashed #a78bfa;border-radius:50%"></i>환적 허브</span><span>지도를 좌우로 끌면 돌아갑니다</span></div>`;
+          <div class="mix-legend"><span>굵기 = 연간 컨테이너 화물액</span><span>점선 상자 = 해협·회랑${jwcListed.size ? ' </span><span><i style="background:rgba(248,113,113,.15);border:1px dashed #f87171;border-radius:50%"></i>전쟁위험 지정 해역(JWC)에 걸친 해협' : ''}</span><span><i style="background:transparent;border:1px dashed #a78bfa;border-radius:50%"></i>환적 허브</span><span>지도를 좌우로 끌면 돌아갑니다</span></div>
+          ${hasRisk ? `<div class="mix-legend"><button type="button" class="shipping-link-button" data-gflow-risk aria-pressed="${showRisk}">${showRisk ? '보험상 분쟁 지역 끄기' : '보험상 분쟁 지역 보기'}</button>${showRisk ? `<span><i style="background:#4c1d2a;border:1px solid #9f1239"></i>전쟁위험 지정 국가 ${formatNumber(riskCountries.size)}곳</span><span><i style="background:repeating-linear-gradient(45deg,rgba(248,113,113,.6) 0 2px,transparent 2px 5px);border:1px dashed #f87171"></i>지정 해역 (개략)</span><span>JWC ${escapeHtml(ins.jwc.circular || '')} · 일부는 특정 해역·항만만 지정 (마우스를 올리면 범위)</span>` : ''}</div>` : ''}`;
       };
 
       // All routes: every pair's sea legs summed per lane, each direction kept.
@@ -3704,6 +3714,7 @@
             }).join(''))}
           <details class="cascade-details"><summary>지정 해역 ${formatNumber(listedAreas.length)}곳과 회람 원문 발췌</summary>
             ${listedAreas.map(a => `<p class="shipping-note"><strong>${escapeHtml(a.name_ko)}</strong> <small style="color:#64748b">'${escapeHtml(a.matched_keyword || '')}'</small><br><small>…${escapeHtml(a.excerpt || '')}…</small></p>`).join('')}
+            ${asArray(ins.jwc.listed_countries).length ? `<p class="shipping-note"><strong>회람에 이름이 나온 국가 ${formatNumber(ins.jwc.listed_countries.length)}곳</strong> (지도에 붉게 표시): ${ins.jwc.listed_countries.map(c => `${escapeHtml(c.name_en)}${c.partial ? '<sup>*</sup>' : ''}`).join(', ')}<br><small style="color:#64748b">* 특정 해역·항만·해상시설만 지정된 것으로 보이는 곳. 회람 원문으로 확인.</small></p>` : ''}
             ${unlisted.length ? `<p class="shipping-note">이번 회람에서 찾지 못한 해역: ${escapeHtml(unlisted.map(a => a.name_ko).join(', '))}</p>` : ''}
           </details>
           <p class="shipping-note">지정 여부는 회람 원문에서 해역·국가 이름을 찾아 판정했습니다(발췌로 확인). 지정은 '추가 보험료 협의 대상'이라는 뜻이고 요율이 아닙니다. 해협별 실제 전쟁위험 보험료율과 P&I 요율은 공개 공식 자료가 없어 넣지 않았습니다. 화물가액은 30개 경제권 컨테이너 교역이 최단 항로로 간다고 볼 때의 값입니다.</p>`,
@@ -3843,6 +3854,7 @@
         if (!el) return;
         el.innerHTML = mapSvg(segmentsFor());
         bindMap(el);
+        el.querySelector('[data-gflow-risk]')?.addEventListener('click', () => { showRisk = !showRisk; drawMap(); });
       };
 
       const draw = () => {

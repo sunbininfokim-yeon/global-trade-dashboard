@@ -5,14 +5,248 @@
     "source_name": "LMA/IUA Joint War Committee Listed Areas"
   },
   "areas": [
-    {"id": "gulf_hormuz", "name_ko": "페르시아만·오만만 (호르무즈)", "corridors": ["hormuz"], "keywords": ["Persian or Arabian Gulf", "Persian Gulf", "Arabian Gulf", "Gulf of Oman", "Iran"]},
-    {"id": "red_sea", "name_ko": "홍해·아덴만 (바브엘만데브)", "corridors": ["bab_el_mandeb", "suez"], "keywords": ["Red Sea", "Gulf of Aden", "Yemen", "Eritrea"]},
-    {"id": "egypt", "name_ko": "이집트 (수에즈)", "corridors": ["suez"], "keywords": ["Egypt"]},
-    {"id": "black_sea", "name_ko": "흑해·아조프해", "corridors": [], "keywords": ["Black Sea", "Sea of Azov", "Ukraine", "Russia"]},
-    {"id": "east_med", "name_ko": "동지중해 (이스라엘·레바논)", "corridors": [], "keywords": ["Israel", "Lebanon"]},
-    {"id": "somalia_indian_ocean", "name_ko": "소말리아·인도양", "corridors": [], "keywords": ["Somalia", "Indian Ocean"]},
-    {"id": "gulf_of_guinea", "name_ko": "기니만", "corridors": [], "keywords": ["Gulf of Guinea", "Nigeria", "Benin", "Togo"]},
-    {"id": "taiwan", "name_ko": "대만", "corridors": ["taiwan_strait"], "keywords": ["Taiwan"]},
-    {"id": "venezuela", "name_ko": "베네수엘라", "corridors": [], "keywords": ["Venezuela"]}
-  ]
+    {
+      "id": "gulf_hormuz",
+      "name_ko": "페르시아만·오만만 (호르무즈)",
+      "corridors": [
+        "hormuz"
+      ],
+      "keywords": [
+        "Persian or Arabian Gulf",
+        "Persian Gulf",
+        "Arabian Gulf",
+        "Gulf of Oman",
+        "Iran"
+      ],
+      "sea_polygon": [
+        [
+          47.5,
+          30.6
+        ],
+        [
+          50.5,
+          30.6
+        ],
+        [
+          57.5,
+          27.8
+        ],
+        [
+          62.0,
+          25.8
+        ],
+        [
+          62.0,
+          21.5
+        ],
+        [
+          58.5,
+          21.5
+        ],
+        [
+          55.0,
+          23.5
+        ],
+        [
+          50.5,
+          23.5
+        ],
+        [
+          47.5,
+          27.5
+        ]
+      ]
+    },
+    {
+      "id": "red_sea",
+      "name_ko": "홍해·아덴만 (바브엘만데브)",
+      "corridors": [
+        "bab_el_mandeb",
+        "suez"
+      ],
+      "keywords": [
+        "Red Sea",
+        "Gulf of Aden",
+        "Yemen",
+        "Eritrea"
+      ],
+      "sea_polygon": [
+        [
+          36.0,
+          19.5
+        ],
+        [
+          43.0,
+          19.5
+        ],
+        [
+          44.5,
+          13.6
+        ],
+        [
+          52.5,
+          14.2
+        ],
+        [
+          57.0,
+          12.5
+        ],
+        [
+          52.0,
+          10.3
+        ],
+        [
+          43.0,
+          10.8
+        ],
+        [
+          36.0,
+          19.5
+        ]
+      ]
+    },
+    {
+      "id": "egypt",
+      "name_ko": "이집트 (수에즈)",
+      "corridors": [
+        "suez"
+      ],
+      "keywords": [
+        "Egypt"
+      ]
+    },
+    {
+      "id": "black_sea",
+      "name_ko": "흑해·아조프해",
+      "corridors": [],
+      "keywords": [
+        "Black Sea",
+        "Sea of Azov",
+        "Ukraine",
+        "Russia"
+      ],
+      "sea_polygon": [
+        [
+          27.0,
+          40.4
+        ],
+        [
+          42.0,
+          40.4
+        ],
+        [
+          42.2,
+          47.6
+        ],
+        [
+          38.5,
+          47.6
+        ],
+        [
+          35.0,
+          46.2
+        ],
+        [
+          30.0,
+          46.8
+        ],
+        [
+          27.0,
+          44.0
+        ]
+      ]
+    },
+    {
+      "id": "east_med",
+      "name_ko": "동지중해 (이스라엘·레바논)",
+      "corridors": [],
+      "keywords": [
+        "Israel",
+        "Lebanon"
+      ]
+    },
+    {
+      "id": "somalia_indian_ocean",
+      "name_ko": "소말리아·인도양",
+      "corridors": [],
+      "keywords": [
+        "Somalia",
+        "Indian Ocean"
+      ]
+    },
+    {
+      "id": "gulf_of_guinea",
+      "name_ko": "기니만",
+      "corridors": [],
+      "keywords": [
+        "Gulf of Guinea",
+        "Nigeria",
+        "Benin",
+        "Togo"
+      ],
+      "sea_polygon": [
+        [
+          -3.5,
+          6.6
+        ],
+        [
+          4.5,
+          6.9
+        ],
+        [
+          10.0,
+          4.6
+        ],
+        [
+          10.0,
+          -0.5
+        ],
+        [
+          2.0,
+          -1.5
+        ],
+        [
+          -3.5,
+          2.0
+        ]
+      ]
+    },
+    {
+      "id": "taiwan",
+      "name_ko": "대만",
+      "corridors": [
+        "taiwan_strait"
+      ],
+      "keywords": [
+        "Taiwan"
+      ]
+    },
+    {
+      "id": "venezuela",
+      "name_ko": "베네수엘라",
+      "corridors": [],
+      "keywords": [
+        "Venezuela"
+      ]
+    }
+  ],
+  "countries": {
+    "geojson_url": "https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json",
+    "_comment": "회람 원문에서 국가명을 찾는다. 해역 이름(Gulf of Guinea, Gulf of Oman 등)은 먼저 가려서 국가로 잡히지 않게 한다. aliases 는 회람 표기 → ISO3.",
+    "aliases": {
+      "Cabo Delgado": "MOZ",
+      "UAE": "ARE",
+      "United Arab Emirates": "ARE",
+      "Russian Federation": "RUS",
+      "Russia": "RUS",
+      "Democratic Republic of the Congo": "COD",
+      "DRC": "COD",
+      "Palestine": "PSE",
+      "Gaza": "PSE"
+    },
+    "exclude_iso3": [
+      "GBR"
+    ]
+  },
+  "areas_polygon_note_ko": "sea_polygon 은 지도 표시용 개략 경계(육지 아래로 넉넉히 그리고 육지가 덮는다). 법적 경계는 회람 원문 좌표."
 }
