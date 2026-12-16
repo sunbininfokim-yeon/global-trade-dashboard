@@ -30,7 +30,9 @@ jobs:
       # Dry run of the country ports collector to an artifact (not the repo).
       - name: Country ports dry run
         working-directory: New for anti/scripts/shipping_capacity
-        run: python -m shipping_capacity.country_ports --output "$RUNNER_TEMP/country_ports_v1.json"
+        run: |
+          python -m shipping_capacity.country_ports --output "$RUNNER_TEMP/country_ports_v1.json"
+          echo "COUNTRY_PORTS_JSON_BEGIN"; cat "$RUNNER_TEMP/country_ports_v1.json"; echo; echo "COUNTRY_PORTS_JSON_END"
       - uses: actions/upload-artifact@v4
         with:
           name: country-ports
