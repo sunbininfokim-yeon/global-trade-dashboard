@@ -116,7 +116,7 @@
     "271019"
    ],
    "color": "#22d3ee",
-   "note_ko": "271012(휘발유·나프타)는 클린. 271019는 경유·등유(클린)와 중유(더티)가 한 코드에 섞여 있어 HS 6단위로는 나눌 수 없음 — 클린 위주로 표기.",
+   "note_ko": "271012(휘발유·나프타)는 클린. 271019는 경유·등유(클린)와 중유(더티)가 한 코드에 섞여 있어 HS 6단위로는 나눌 수 없음 — 클린 위주로 표기. MR급 상당수는 석유제품·화학제품을 함께 싣는 케미컬 겸용선(IMO 2/3급)이라 케미컬 탱커를 따로 나누지 않았습니다.",
    "class_rules": [
     [
      5000,
@@ -144,6 +144,26 @@
     [
      0,
      "lng"
+    ]
+   ]
+  },
+  {
+   "id": "lpg",
+   "name_ko": "LPG (프로판·부탄)",
+   "group": "gas",
+   "hs": [
+    "271112",
+    "271113"
+   ],
+   "color": "#f472b6",
+   "class_rules": [
+    [
+     3000,
+     "vlgc"
+    ],
+    [
+     0,
+     "mgc"
     ]
    ]
   }
@@ -321,6 +341,15 @@
    "both_ways": true,
    "share": 0,
    "note_ko": "알프스 철도"
+  },
+  {
+   "a": "USA",
+   "b": "MEX",
+   "segments": [
+    "lpg"
+   ],
+   "share": 0.5,
+   "note_ko": "멕시코행 LPG는 철도·트럭·파이프라인 몫이 커 해상을 절반으로 가정"
   }
  ],
  "groups": [
@@ -1572,7 +1601,7 @@
  "ship_types": [
   {
    "id": "dry_bulk",
-   "name_ko": "벌크선",
+   "name_ko": "Dry bulk · 벌크선",
    "segments": [
     "iron_ore",
     "coal",
@@ -1582,7 +1611,7 @@
   },
   {
    "id": "tanker",
-   "name_ko": "탱커",
+   "name_ko": "Wet bulk · 탱커",
    "subs": [
     {
      "id": "dirty",
@@ -1593,7 +1622,7 @@
     },
     {
      "id": "clean",
-     "name_ko": "클린 (석유제품)",
+     "name_ko": "클린 (석유제품·MR은 케미컬 겸용)",
      "segments": [
       "products"
      ]
@@ -1602,9 +1631,22 @@
   },
   {
    "id": "gas",
-   "name_ko": "가스선",
-   "segments": [
-    "lng"
+   "name_ko": "Gas · 가스선",
+   "subs": [
+    {
+     "id": "lng",
+     "name_ko": "LNG",
+     "segments": [
+      "lng"
+     ]
+    },
+    {
+     "id": "lpg",
+     "name_ko": "LPG",
+     "segments": [
+      "lpg"
+     ]
+    }
    ]
   }
  ],
@@ -1741,7 +1783,7 @@
   },
   {
    "id": "lng",
-   "family": "gas",
+   "family": "lng",
    "rank": 1,
    "class_ko": "LNG선",
    "dwt_ko": "17.4만㎥",
@@ -1750,6 +1792,32 @@
    "mrv_type": "LNG carrier",
    "mrv_pct": "p50",
    "color": "#a78bfa"
+  },
+  {
+   "id": "vlgc",
+   "family": "lpg",
+   "rank": 2,
+   "class_ko": "VLGC",
+   "dwt_ko": "8.4만㎥ · 화물 약 4.4만t",
+   "cargo_t": 44000,
+   "speed_kn": 16,
+   "mrv_type": "Oil tanker",
+   "mrv_pct": "p50",
+   "mrv_note_ko": "EMSA MRV에 LPG선 분류가 없어 유조선 중앙값으로 대신",
+   "color": "#db2777"
+  },
+  {
+   "id": "mgc",
+   "family": "lpg",
+   "rank": 1,
+   "class_ko": "MGC·중소형 LPG선",
+   "dwt_ko": "3.5~4만㎥ · 화물 약 2.2만t",
+   "cargo_t": 22000,
+   "speed_kn": 15,
+   "mrv_type": "Chemical tanker",
+   "mrv_pct": "p50",
+   "mrv_note_ko": "EMSA MRV에 LPG선 분류가 없어 케미컬 탱커 중앙값으로 대신",
+   "color": "#f9a8d4"
   }
  ],
  "routes": [
@@ -2320,9 +2388,116 @@
     "AUS"
    ],
    "class": "mr"
+  },
+  {
+   "id": "blng1",
+   "code": "BLNG1",
+   "name_ko": "호주 → 일본 LNG",
+   "segments": [
+    "lng"
+   ],
+   "from": [
+    "AUS"
+   ],
+   "to": [
+    "JPN",
+    "KOR",
+    "CHN",
+    "TWN"
+   ],
+   "class": "lng"
+  },
+  {
+   "id": "blng2",
+   "code": "BLNG2",
+   "name_ko": "미국 걸프 → 유럽 LNG",
+   "segments": [
+    "lng"
+   ],
+   "from": [
+    "USA"
+   ],
+   "to": [
+    "europe"
+   ],
+   "class": "lng"
+  },
+  {
+   "id": "blng3",
+   "code": "BLNG3",
+   "name_ko": "미국 걸프 → 일본·동북아 LNG",
+   "segments": [
+    "lng"
+   ],
+   "from": [
+    "USA"
+   ],
+   "to": [
+    "JPN",
+    "KOR",
+    "CHN",
+    "TWN"
+   ],
+   "class": "lng"
+  },
+  {
+   "id": "blpg1",
+   "code": "BLPG1",
+   "name_ko": "중동 걸프 → 일본·동북아 LPG",
+   "segments": [
+    "lpg"
+   ],
+   "from": [
+    "SAU",
+    "IRQ",
+    "ARE",
+    "KWT",
+    "QAT",
+    "OMN"
+   ],
+   "to": [
+    "JPN",
+    "KOR",
+    "CHN",
+    "TWN"
+   ],
+   "class": "vlgc"
+  },
+  {
+   "id": "blpg2",
+   "code": "BLPG2",
+   "name_ko": "미국 걸프 → 유럽 LPG",
+   "segments": [
+    "lpg"
+   ],
+   "from": [
+    "USA"
+   ],
+   "to": [
+    "europe"
+   ],
+   "class": "vlgc"
+  },
+  {
+   "id": "blpg3",
+   "code": "BLPG3",
+   "name_ko": "미국 걸프 → 일본·동북아 LPG (파나마 경유)",
+   "segments": [
+    "lpg"
+   ],
+   "from": [
+    "USA"
+   ],
+   "to": [
+    "JPN",
+    "KOR",
+    "CHN",
+    "TWN"
+   ],
+   "class": "vlgc"
   }
  ],
- "routes_note_ko": "크기는 국가 쌍마다 실제 선박 구성 자료가 없어 대표 선형 하나로 배정합니다. 코드(C3·C5·TD3C·TD20·TD25·TC2…)가 붙은 항로는 Baltic Exchange 운임지수가 그 구간을 그 선형으로 정의한 것을 따랐고, 나머지는 거리 규칙(예: 원유 5,000해리 이상 VLCC)과 항구 한계(발트해 아프라막스 등)로 정했습니다.",
+ "routes_note_ko": "크기는 국가 쌍마다 실제 선박 구성 자료가 없어 대표 선형 하나로 배정합니다. 코드(C3·C5·TD3C·TD20·TD25·TC2·BLNG·BLPG…)가 붙은 항로는 Baltic Exchange 운임지수가 그 구간을 그 선형으로 정의한 것을 따랐고, 나머지는 거리 규칙(예: 원유 5,000해리 이상 VLCC)과 항구 한계(발트해 아프라막스 등)로 정했습니다.",
  "route_picks": [
   {
    "id": "bra_chn",

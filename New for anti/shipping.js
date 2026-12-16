@@ -3874,7 +3874,7 @@
   const loadBulkMix = lazyJson('/public/data/bulk_trade_mix_v1.json');
   const loadBulkLanes = lazyJson('/public/data/bulk_lanes_v1.json');
   const formatMt = t => !finite(t) ? '—' : t >= 1e8 ? `${formatNumber(t / 1e8, 2)}억t` : t >= 1e6 ? `${formatNumber(t / 1e6, t >= 1e7 ? 0 : 1)}백만t` : `${formatNumber(t / 1e3, 0)}천t`;
-  const BULK_FAMILIES = { dry_bulk: ['dry'], tanker: ['dirty', 'clean'], gas: ['gas'] };
+  const BULK_FAMILIES = { dry_bulk: ['dry'], tanker: ['dirty', 'clean'], gas: ['lng', 'lpg'] };
 
   const renderBulkFlowsInto = mount => {
     mount.innerHTML = '<p class="shipping-empty">벌크 화물 자료를 불러오는 중…</p>';
@@ -3916,7 +3916,8 @@
       let colorBy = 'cargo'; // map line colour: cargo | class
       let scope = 'featured'; // nothing picked yet: featured (benchmark) lanes | all lanes
 
-      const familiesNow = () => type === 'all' ? null : type === 'tanker' && sub !== 'all' ? [sub] : BULK_FAMILIES[type];
+      const subsOf = id => shipTypes.find(t => t.id === id)?.subs;
+      const familiesNow = () => type === 'all' ? null : subsOf(type) && sub !== 'all' ? [sub] : BULK_FAMILIES[type];
       const classesNow = () => { const f = familiesNow(); return classes.filter(c => !f || f.includes(c.family)); };
       const segsNow = () => {
         if (type === 'all') return segs.map(s => s.id);
@@ -3958,7 +3959,7 @@
       const filterLabel = () => {
         const parts = [];
         if (type !== 'all') parts.push(shipTypes.find(x => x.id === type)?.name_ko);
-        if (type === 'tanker' && sub !== 'all') parts.push(shipTypes.find(x => x.id === 'tanker').subs.find(x => x.id === sub)?.name_ko);
+        if (subsOf(type) && sub !== 'all') parts.push(subsOf(type).find(x => x.id === sub)?.name_ko);
         if (cls !== 'all') parts.push(clsOf(cls)?.class_ko);
         if (cargo !== 'all') parts.push(segOf(cargo)?.name_ko);
         if (baltic) parts.push(`${routeOf(baltic)?.code ? `${routeOf(baltic).code} ` : ''}${routeOf(baltic)?.name_ko}`);
@@ -4005,8 +4006,8 @@
 
       // ---- map: each sea lane drawn on its searoute path, arrow = laden direction,
       // labels on the biggest lanes = main cargo · ship size · tonnes.
-      const CARGO_SHORT = { iron_ore: '철광석', coal: '석탄', grain: '곡물', bauxite: '보크사이트', crude: '원유', products: '석유제품', lng: 'LNG' };
-      const CLASS_SHORT = { capesize: '케이프', panamax: '파나막스', supramax: '수프라', handysize: '핸디', vlcc: 'VLCC', suezmax: '수에즈막스', aframax: '아프라', lr2: 'LR2', lr1: 'LR1', mr: 'MR', lng: 'LNG선' };
+      const CARGO_SHORT = { iron_ore: '철광석', coal: '석탄', grain: '곡물', bauxite: '보크사이트', crude: '원유', products: '석유제품', lng: 'LNG', lpg: 'LPG' };
+      const CLASS_SHORT = { capesize: '케이프', panamax: '파나막스', supramax: '수프라', handysize: '핸디', vlcc: 'VLCC', suezmax: '수에즈막스', aframax: '아프라', lr2: 'LR2', lr1: 'LR1', mr: 'MR', lng: 'LNG선', vlgc: 'VLGC', mgc: 'MGC' };
       const colorOf = sg => colorBy === 'class' ? clsOf(sg.cls)?.color : segOf(sg.seg)?.color;
       // Projected points of a lane copy, and the point/heading a fraction along it.
       const projected = (path, dx) => {
@@ -4137,7 +4138,7 @@
           .map(([id, d]) => ({ id, d, x: eng.detourExtra({ extraNm: d.extra_nm, speedKn: c.speed_kn, burnPerSeaDay: burn, priceUsd: prices.vlsfo }) }))
           .sort((a, b) => b.d.extra_nm - a.d.extra_nm).slice(0, 2);
         return `<div class="shipping-callout gflow-fuel"><strong>${escapeHtml(c.class_ko)} 한 척 만재 편도 연료</strong> <small style="color:#94a3b8">(${escapeHtml(c.dwt_ko || '')} · MRV ${escapeHtml(c.mrv_type)} ${escapeHtml(c.mrv_pct)} ${formatNumber(burn, 0)}t/일 · ${formatNumber(c.speed_kn, 1)}노트 · VLSFO $${formatNumber(prices.vlsfo)}/t 가정)</small><br>
-          ${formatNumber(lane.distance_nm)}nm · 약 ${formatNumber(v.seaDays, 1)}일 · 연료 ${formatNumber(v.fuelT, 0)}t · <strong>$${formatNumber(v.costUsd / 1e6, 2)}M</strong> <small style="color:#94a3b8">(한 번에 약 ${formatMt(c.cargo_t)} · 돌아올 땐 빈 배)</small>
+          ${c.mrv_note_ko ? `<small style="color:#94a3b8">${escapeHtml(c.mrv_note_ko)}</small><br>` : ''}${formatNumber(lane.distance_nm)}nm · 약 ${formatNumber(v.seaDays, 1)}일 · 연료 ${formatNumber(v.fuelT, 0)}t · <strong>$${formatNumber(v.costUsd / 1e6, 2)}M</strong> <small style="color:#94a3b8">(한 번에 약 ${formatMt(c.cargo_t)} · 돌아올 땐 빈 배)</small>
           ${detours.map(({ id, d, x }) => `<br>${escapeHtml(corridorName(id))} 막히면: +${formatNumber(d.extra_nm)}nm · +${formatNumber(x.days, 1)}일 · 연료 +${formatNumber(x.fuelT, 0)}t · <strong>+$${formatNumber(x.costUsd / 1e6, 2)}M</strong>`).join('')}
           <br><button type="button" class="shipping-link-button" data-gflow-goto="shipping_bunker">벙커 계산기에서 배 크기·속도·가격 바꿔 보기 →</button></div>`;
       };
@@ -4233,7 +4234,7 @@
       // ---- panels below the map
       const classPanel = () => {
         const typeRows = shipTypes.filter(t => type === 'all' || t.id === type).map(t => {
-          const groups = t.subs ? t.subs.filter(x => type !== 'tanker' || sub === 'all' || x.id === sub).map(x => ({ label: `${t.name_ko} · ${x.name_ko}`, fam: x.id, sub: x.id })) : [{ label: t.name_ko, fam: BULK_FAMILIES[t.id][0], sub: null }];
+          const groups = t.subs ? t.subs.filter(x => type !== t.id || sub === 'all' || x.id === sub).map(x => ({ label: `${t.name_ko} · ${x.name_ko}`, fam: x.id, sub: x.id })) : [{ label: t.name_ko, fam: BULK_FAMILIES[t.id][0], sub: null }];
           return groups.map(g => {
             const list = classes.filter(c => c.family === g.fam);
             const total = list.reduce((s, c) => s + (c.totals?.sea_t || 0), 0);
@@ -4469,7 +4470,6 @@
             + (pr.length ? '' : '<p class="shipping-empty">이 조건의 흐름이 없습니다.</p>');
         }
         const sum = k => rows.reduce((s, p) => s + (p[k] || 0), 0);
-        const tanker = shipTypes.find(t => t.id === 'tanker');
         const dry = shipTypes.find(t => t.id === 'dry_bulk');
         mount.innerHTML = `
           <div class="shipping-kpi-grid">
@@ -4480,7 +4480,7 @@
           ${panel('WHERE THE BULK GOES', `${pick ? picks.find(x => x.id === pick)?.label : origin === ALL ? (featuredOn() ? '대표 벌크 항로' : '주요 벌크 항로') : `${name(origin)}의 벌크 흐름`} — ${filterLabel()}`, `
             ${nothingPicked() ? row('보기', btn('bflow-scope', 'featured', scope === 'featured', '대표 항로') + btn('bflow-scope', 'all', scope === 'all', '전체 노선')) : ''}
             ${row('선종', [btn('bflow-type', 'all', type === 'all', '전체')].concat(shipTypes.map(t => btn('bflow-type', t.id, type === t.id, t.name_ko))).join(''))}
-            ${type === 'tanker' ? row('화물', [btn('bflow-sub', 'all', sub === 'all', '전체 탱커')].concat(tanker.subs.map(x => btn('bflow-sub', x.id, sub === x.id, x.name_ko))).join('')) : ''}
+            ${subsOf(type) ? row('화물', [btn('bflow-sub', 'all', sub === 'all', type === 'gas' ? '전체 가스선' : '전체 탱커')].concat(subsOf(type).map(x => btn('bflow-sub', x.id, sub === x.id, x.name_ko))).join('')) : ''}
             ${type === 'dry_bulk' ? row('화물', [btn('bflow-cargo', 'all', cargo === 'all', '전체 건화물')].concat(dry.segments.map(id => btn('bflow-cargo', id, cargo === id, segOf(id)?.name_ko, segOf(id)?.color))).join('')) : ''}
             ${row('크기', [btn('bflow-cls', 'all', cls === 'all', '전체')].concat(classesNow().map(c => btn('bflow-cls', c.id, cls === c.id, c.class_ko, c.color))).join(''))}
             ${row('주요 항로', [btn('bflow-route', '', !pick, '전체')].concat(picks.map(x => btn('bflow-route', x.id, pick === x.id, x.label))).join(''))}
