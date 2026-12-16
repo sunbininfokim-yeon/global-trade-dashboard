@@ -3,9 +3,32 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { applyEopChart, usaExecutive } from '../country-explorer/special/usa-executive.js';
 import { filterUsaPolitics, orderForPerson, politicsInstitution, relatedUsaPoliticsHtml, franceOfficeCards, socialAccountHtml, usaPoliticsItemHtml } from '../country-explorer/special/usa-politics-news.js';
+import { usaPoliticsFocusSlot } from '../country-explorer/special/usa-politics-news.js';
 import { foreignMeetingMatches, foreignPolicyMatches, regionCountryCodes, relatedForeignPlacesHtml } from '../country-explorer/special/usa-foreign-policy.js';
 import { politicsOfficeView } from '../country-explorer/special/politics-office-view.js';
 
+test('interest filters use headline evidence and compose with the news stream', () => {
+    const item = (title, stream = 'news') => ({ title, stream });
+    const caucusStory = item('Andrew Clyde elected chair of House Freedom Caucus');
+    const rows = [
+        caucusStory,
+        item('State Freedom Caucus in Idaho elects chair'),
+        { ...item('Congress debates government funding'), people: [{ id: 'andrew-clyde' }] },
+        item('House Freedom Caucus releases statement', 'policy'),
+    ];
+    assert.deepEqual(filterUsaPolitics(rows, { stream: 'news', focus: 'house-hfc' }), [caucusStory]);
+    assert.deepEqual(filterUsaPolitics(rows, { focus: 'toString' }), []);
+    assert.match(usaPoliticsFocusSlot('house-hfc'), /data-news-focus="house-hfc"/);
+    assert.equal(usaPoliticsFocusSlot('unknown'), '');
+});
+
+test('NY Senate and executive contests can find different headlines about the same person', () => {
+    const senate = { title: 'Ocasio-Cortez announces 2028 US Senate bid after Schumer’s retirement' };
+    const whiteHouse = { title: 'What AOC’s decision means for the 2028 presidential race' };
+    const articles = [senate, whiteHouse, { title: 'Schumer urges Congress to pass funding bill' }];
+    assert.deepEqual(filterUsaPolitics(articles, { focus: 'ny-senate-2028' }), [senate]);
+    assert.deepEqual(filterUsaPolitics(articles, { focus: 'president-2028' }), [whiteHouse]);
+});
 const entries = [
     { id: 'release', stream: 'policy', group: 'white_house', institutions: ['white_house'], kind: 'briefing',
         people: [], topics: [{ topic: 'religion' }] },
