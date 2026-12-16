@@ -1,0 +1,76 @@
+name: Country ports
+
+# 해운 › 컨테이너 흐름: each economy's top ports by cargo type (container, dry
+# bulk, tanker) from IMF PortWatch -- last year's tonnes and calls, the port
+# register's top trade sectors and share of national seaborne trade, and
+# PortWatch's one-line port fact. About three calls per economy. Writes only
+# country_ports_v1.json; a failed country keeps its previous entry and a total
+# failure commits nothing.
+
+on:
+  schedule:
+    # Mondays 05:37 KST (Sun 20:37 UTC).
+    - cron: '37 20 * * 0'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'New for anti/scripts/shipping_capacity/shipping_capacity/country_ports.py'
+      - '.github/workflows/country_ports.yml'
+
+concurrency:
+  group: country-ports-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: New for anti/scripts/shipping_capacity
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Unit tests
+        run: python -m unittest tests.test_country_ports -v
+
+      - name: Collect from IMF PortWatch
+        if: github.event_name != 'pull_request'
+        run: python -m shipping_capacity.country_ports
+
+      - name: Summary
+        if: github.event_name != 'pull_request'
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          path = pathlib.Path("../../public/data/country_ports_v1.json")
+          if not path.exists():
+              raise SystemExit("no country ports file")
+          data = json.loads(path.read_text())
+          print(data["status"], len(data["countries"]), "countries; errors", data["errors"])
+          for c in data["countries"]:
+              names = {t: [p["name"] for p in c["ports"] if t in p["roles"]] for t in ("container", "dry_bulk", "tanker")}
+              print(f"  {c['iso3']} {c.get('latest_date')} {names}")
+          PY
+
+      - name: Commit refreshed country ports
+        if: github.event_name != 'pull_request'
+        working-directory: .
+        run: |
+          [ -f "New for anti/public/data/country_ports_v1.json" ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "New for anti/public/data/country_ports_v1.json"
+          git commit -m "chore: refresh country ports" || exit 0
+          for i in 1 2 3; do
+            git push && exit 0
+            echo "push rejected, rebasing onto latest main and retrying ($i/3)"
+            git pull --rebase --autostash
+          done
+          git push
