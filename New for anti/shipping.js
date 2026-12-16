@@ -3435,6 +3435,15 @@
           const x0 = gfX(gfWrap(w, lon0) + dx, lon0);
           return `<rect x="${x0.toFixed(1)}" y="${gY(n).toFixed(1)}" width="${((e - w) / 360 * GMAP.W).toFixed(1)}" height="${(gY(s) - gY(n)).toFixed(1)}" fill="none" stroke="${jwcListed.has(c.id) ? '#f87171' : '#64748b'}" stroke-dasharray="2 2" stroke-width="${jwcListed.has(c.id) ? 1.2 : 0.6}" opacity="${jwcListed.has(c.id) ? 0.9 : 0.7}"><title>${escapeHtml(c.name_ko + (jwcListed.has(c.id) ? ' · 전쟁위험 지정 해역(JWC)에 걸침' : ''))}</title></rect>`;
         }).join('')).join('')).join('');
+        // Corridor boxes are under a degree wide: a ring marks the ones in a JWC listed area.
+        const jwcRings = asArray(lanes.corridors).filter(c => jwcListed.has(c.id) && asArray(c.bboxes).length).map(c => {
+          const [w, s, e, n] = c.bboxes[0];
+          const cy = gY((s + n) / 2);
+          return GF_COPIES.map(dx => {
+            const cx = gfX(gfWrap((w + e) / 2, lon0) + dx, lon0);
+            return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="11" fill="#f87171" fill-opacity="0.12" stroke="#f87171" stroke-width="1.6" stroke-dasharray="3 2" pointer-events="none" />`;
+          }).join('');
+        }).join('');
         // Labels only for the chosen lane's ends (or a route's four largest lanes): Europe crowds otherwise.
         const highlighted = new Set(segments.filter(s => s.label ?? s.active).flatMap(s => [s.lane.a, s.lane.b]));
         const involved = new Set(segments.flatMap(s => [s.lane.a, s.lane.b]));
@@ -3456,10 +3465,10 @@
           .map(([hs, label]) => `<span><i style="background:${hs ? mixColor(hs) : MIX_OTHER_COLOR}"></i>${label}</span>`).join('');
         return `<div class="cascade-map-wrap"><svg viewBox="0 0 ${GMAP.W} ${GMAP.H}" class="cascade-map-svg gflow-map-svg" role="img" aria-label="${escapeHtml(origin === ALL ? '30개 경제권 주요 컨테이너 항로' : `${name(origin)}${direction === 'in' ? '으로 들어오는' : '에서 나가는'} 컨테이너 화물 흐름`)}">
             <rect width="${GMAP.W}" height="${GMAP.H}" fill="#0b1220" />
-            <g data-gflow-pan>${gflowLand(geo, selectable, origin, lon0)}${boxes}${flows}${ports}</g>
+            <g data-gflow-pan>${gflowLand(geo, selectable, origin, lon0)}${boxes}${flows}${jwcRings}${ports}</g>
           </svg></div>
           <div class="mix-legend"><span>선 색 = 1위 품목:</span>${legend}</div>
-          <div class="mix-legend"><span>굵기 = 연간 컨테이너 화물액</span><span>점선 상자 = 해협·회랑${jwcListed.size ? ' (<b style="color:#f87171">빨강</b> = 전쟁위험 지정 해역에 걸침)' : ''}</span><span><i style="background:transparent;border:1px dashed #a78bfa;border-radius:50%"></i>환적 허브</span><span>지도를 좌우로 끌면 돌아갑니다</span></div>`;
+          <div class="mix-legend"><span>굵기 = 연간 컨테이너 화물액</span><span>점선 상자 = 해협·회랑${jwcListed.size ? ' </span><span><i style="background:rgba(248,113,113,.15);border:1px dashed #f87171;border-radius:50%"></i>전쟁위험 지정 해역(JWC)에 걸친 해협' : ''}</span><span><i style="background:transparent;border:1px dashed #a78bfa;border-radius:50%"></i>환적 허브</span><span>지도를 좌우로 끌면 돌아갑니다</span></div>`;
       };
 
       // All routes: every pair's sea legs summed per lane, each direction kept.
@@ -3673,7 +3682,7 @@
         return panel('MARINE WAR RISK', '해운보험 — 전쟁위험 지정 해역과 지나는 화물', `
           <p class="shipping-note" style="margin-top:0">로이즈 시장 합동전쟁위원회(JWC)가 지정한 해역에 들어가는 배는 보통 보험사에 미리 알리고 추가 전쟁위험 보험료를 따로 냅니다. 그 해역에 걸친 해협을 지나는 컨테이너 화물가액(최단 항로 기준)과, 실제로 그 길을 피하고 있는지(PortWatch 통항), 피하면 얼마나 더 가는지를 나란히 놓았습니다.</p>
           <div class="shipping-kpi-grid">
-            ${kpi('지정 해역', `${formatNumber(listedAreas.length)}곳`, jwcSource(ins).replace(/<[^>]+>/g, '').replace('원문 PDF ↗', '').trim())}
+            ${kpi('지정 해역', `${formatNumber(listedAreas.length)}곳`, jwcSource(ins).replace(/<[^>]+>/g, '').replace('원문 PDF ↗', '').replace(/[\s·]+$/, ''))}
             ${kpi('지정 해역을 지나는 화물 (연)', formatUsdShort(listedUsd), '최단 항로 기준 · 수에즈와 바브엘만데브는 같은 화물이라 한 번만')}
           </div>
           ${table(['해협·회랑', '전쟁위험 지정 해역', { label: '지나는 화물 (연)', align: 'right' }, { label: '지금 실제 통항', align: 'right' }, '피해 가면'],
