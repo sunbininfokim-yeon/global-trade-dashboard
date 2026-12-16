@@ -3453,6 +3453,7 @@
       let origin = ALL;
       let selLane = null;
       let route = null;
+      let portBox = null;  // open port cluster box (index), country view only
       let lon0 = GMAP.lon0;
       let direction = 'out';
       let dest = null;
@@ -3519,7 +3520,7 @@
             <rect width="${GMAP.W}" height="${GMAP.H}" fill="#0b1220" />
             <defs><pattern id="gf-risk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f87171" fill-opacity="0.10" /><line x1="0" y1="0" x2="0" y2="6" stroke="#f87171" stroke-width="1.4" stroke-opacity="0.55" /></pattern></defs>
             <g data-gflow-pan>${showRisk ? riskSeas.map(a => GF_COPIES.map(dx => `<path d="${gflowPath(a.sea_polygon, dx, lon0)}Z" fill="url(#gf-risk-hatch)" stroke="${coverTier(a.cover_tier).color}" stroke-width="${a.cover_tier >= 3 ? 1.3 : 0.8}" stroke-dasharray="3 2" stroke-opacity="0.85" data-gflow-riskarea="${escapeHtml(a.id)}" style="cursor:pointer"><title>${escapeHtml(`전쟁위험 지정 해역 (JWC): ${a.name_ko}${a.polygon_basis === 'circular' ? ' — 회람 좌표 기준' : ' — 개략 경계'} · 눌러서 이유 보기`)}</title></path>`).join('')).join('') : ''}${gflowLand(geo, selectable, origin, lon0, showRisk ? riskCountries : null)}${boxes}${flows}${jwcRings}${ports}${portMarks()}</g>
-          </svg></div>
+          </svg>${portBoxHtml()}</div>
           <div class="mix-legend"><span>선 색 = 1위 품목:</span>${legend}</div>
           <div class="mix-legend"><span>굵기 = 연간 컨테이너 화물액</span><span>점선 상자 = 해협·회랑${jwcListed.size ? ' </span><span><i style="background:rgba(248,113,113,.15);border:1px dashed #f87171;border-radius:50%"></i>전쟁위험 지정 해역(JWC)에 걸친 해협' : ''}</span><span><i style="background:transparent;border:1px dashed #a78bfa;border-radius:50%"></i>환적 허브</span><span>지도를 좌우로 끌면 돌아갑니다</span></div>
           ${hasRisk ? `<div class="mix-legend"><button type="button" class="shipping-link-button" data-gflow-risk aria-pressed="${showRisk}">${showRisk ? '보험상 분쟁 지역 끄기' : '보험상 분쟁 지역 보기'}</button>${showRisk ? `<span><i style="background:#4c1d2a;border:1px solid #9f1239"></i>전쟁위험 지정 국가 ${formatNumber([...riskCountries.values()].filter(c => !c.partial).length)}곳</span><span><i style="background:#2a1c27;border:1px dashed #9f1239"></i>일부 지역만 ${formatNumber([...riskCountries.values()].filter(c => c.partial).length)}곳</span><span><i style="background:repeating-linear-gradient(45deg,rgba(248,113,113,.6) 0 2px,transparent 2px 5px);border:1px dashed #f87171"></i>지정 해역 (회람 좌표)</span><span>JWC ${escapeHtml(ins.jwc.circular || '')} · 지역을 누르면 지정 이유</span>` : ''}</div>` : ''}
@@ -3596,6 +3597,7 @@
           start = null;
           if (!moved) return;
           lon0 = gfWrap(lon0 - dx / GMAP.W * 360, -180);
+          portBox = null;
           drawMap();
         };
         svg.addEventListener('pointerdown', e => {
@@ -3888,18 +3890,48 @@
       };
       const HUB_NAMES = /^(Singapore|Tanjung Pelepas|Port Klang|Busan|Kaohsiung|Hong Kong|Colombo|Tangier-Mediterranean|Algeciras|Gioia Tauro|Jebel Ali|Salalah|Piraeus|Balboa|Manzanillo|Colon|Caucedo|Freeport)$/;
       const portsOf = iso3 => asArray(cports?.countries).find(c => c.iso3 === iso3);
-      const portMarks = () => {
-        if (origin === ALL || route) return '';
+      // A country's ports sit within a few pixels of each other at world scale:
+      // ports closer than CLUSTER_PX on screen merge into one "항만 N" badge, and
+      // a click opens a box listing them. A port far enough away stands alone.
+      const CLUSTER_PX = 22;
+      const portClusters = () => {
+        if (origin === ALL || route) return [];
         const c = portsOf(origin);
-        if (!c) return '';
-        return asArray(c.ports).filter(p => asArray(p.coordinates).length === 2).map(p => {
-          const t = PORT_TYPES.find(([k]) => p.roles?.[0] === k) || PORT_TYPES[0];
-          return GF_COPIES.map(dx => {
-            const x = gfX(gfWrap(p.coordinates[0], lon0) + dx, lon0), y = gY(p.coordinates[1]);
-            return `<g class="gflow-port-mark"><rect x="${(x - 3.2).toFixed(1)}" y="${(y - 3.2).toFixed(1)}" width="6.4" height="6.4" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})" fill="${t[2]}" stroke="#0b1220" stroke-width="1" />
-              <title>${escapeHtml(`${p.name} — ${asArray(p.roles).map(r => PORT_TYPES.find(([k]) => k === r)?.[1]).join('·')} 대표 항만`)}</title></g>`;
-          }).join('');
-        }).join('');
+        if (!c) return [];
+        const tonnes = p => Object.values(p.year || {}).reduce((s, y) => s + (y.import_t || 0) + (y.export_t || 0), 0);
+        const clusters = [];
+        asArray(c.ports).filter(p => asArray(p.coordinates).length === 2).sort((a, b) => tonnes(b) - tonnes(a)).forEach(p => {
+          const x = gfX(gfWrap(p.coordinates[0], lon0), lon0), y = gY(p.coordinates[1]);
+          const near = clusters.find(k => Math.hypot(k.x - x, k.y - y) < CLUSTER_PX);
+          if (near) near.ports.push(p); else clusters.push({ x, y, ports: [p] });
+        });
+        return clusters;
+      };
+      const typeOf = p => PORT_TYPES.find(([k]) => p.roles?.[0] === k) || PORT_TYPES[0];
+      const portMarks = () => portClusters().map((k, i) => GF_COPIES.map(dx => {
+        const x = k.x + dx / 360 * GMAP.W, y = k.y;
+        if (k.ports.length === 1) {
+          const p = k.ports[0];
+          return `<g class="gflow-port-mark" data-gflow-portbox="${i}"><rect x="${(x - 3.6).toFixed(1)}" y="${(y - 3.6).toFixed(1)}" width="7.2" height="7.2" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})" fill="${typeOf(p)[2]}" stroke="#0b1220" stroke-width="1" />
+            <title>${escapeHtml(`${p.name} — 눌러서 보기`)}</title></g>`;
+        }
+        return `<g class="gflow-port-mark" data-gflow-portbox="${i}"><rect x="${(x - 19).toFixed(1)}" y="${(y - 8).toFixed(1)}" width="38" height="16" rx="8" fill="#0b1220" stroke="#e2e8f0" stroke-width="1" />
+          <text x="${x.toFixed(1)}" y="${(y + 3.5).toFixed(1)}" text-anchor="middle" class="gflow-port-count">항만 ${k.ports.length}</text>
+          <title>${escapeHtml(`${k.ports.map(p => p.name).join(', ')} — 눌러서 보기`)}</title></g>`;
+      }).join('')).join('');
+      const portBoxHtml = () => {
+        const k = portBox === null ? null : portClusters()[portBox];
+        if (!k) return '';
+        const mt = v => !finite(v) ? '—' : v >= 1e8 ? `${formatNumber(v / 1e8, 1)}억t` : v >= 1e4 ? `${formatNumber(v / 1e4, 0)}만t` : v > 0 ? '1만t 미만' : '0';
+        // Beside the cluster horizontally, pinned near the top so it stays inside the (clipped) map frame.
+        const left = Math.min(Math.max(k.x / GMAP.W * 100 + 2, 2), 58);
+        return `<div class="gflow-portbox" style="left:${left.toFixed(1)}%;top:3%">
+          <button type="button" class="gflow-portbox-close" data-gflow-portbox-close aria-label="닫기">×</button>
+          ${k.ports.map(p => `<div class="gflow-portbox-row"><strong>${escapeHtml(p.name)}</strong>
+            ${asArray(p.roles).map(r => { const t = PORT_TYPES.find(([key]) => key === r); const y = p.year?.[r] || {};
+              return `<div><i style="color:${t[2]}">◆</i> ${escapeHtml(t[1].split('(')[0])} ${p.rank[r]}위 · 수입 ${mt(y.import_t)} · 수출 ${mt(y.export_t)}</div>`; }).join('')}
+          </div>`).join('')}
+        </div>`;
       };
       const portsPanel = () => {
         const c = portsOf(origin);
@@ -3951,10 +3983,12 @@
         })).filter(Boolean);
       };
       const pick = key => { if (route) return; if (origin === ALL) selLane = key; else dest = key; draw(); };
-      const chooseCountry = iso3 => { if (!selectable.has(iso3)) return; origin = iso3; dest = null; route = null; draw(); };
+      const chooseCountry = iso3 => { if (!selectable.has(iso3)) return; origin = iso3; dest = null; route = null; portBox = null; draw(); };
       const bindMap = el => {
         el.querySelectorAll('[data-gflow-country]').forEach(x => x.addEventListener('click', () => chooseCountry(x.dataset.gflowCountry)));
         el.querySelectorAll('[data-gflow-pick]').forEach(x => x.addEventListener('click', () => pick(x.dataset.gflowPick)));
+        el.querySelectorAll('[data-gflow-portbox]').forEach(x => x.addEventListener('click', e => { e.stopPropagation(); portBox = Number(x.dataset.gflowPortbox); drawMap(); }));
+        el.querySelector('[data-gflow-portbox-close]')?.addEventListener('click', () => { portBox = null; drawMap(); });
         bindPan(el);
       };
       const drawMap = () => {
