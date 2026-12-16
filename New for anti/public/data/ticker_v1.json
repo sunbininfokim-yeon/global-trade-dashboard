@@ -1,6 +1,6 @@
 {
   "schema_version": "ticker-v1",
-  "generated_at": "2026-12-15T16:43:48.733207+00:00",
+  "generated_at": "2026-12-16T08:01:13.975634+00:00",
   "model": {
     "name": "commodity_diplomacy_rss_v1",
     "description": "RSS multi-region ticker: regional priority (MENA/IN/TR/JP/CN/TW/RU + commodity specialists) over Western majors; politics admitted with diplomacy+trade bridge, elections, governance polls, cabinet reshuffles; horse-race national polls rejected; importance = country-tier × info-grade; main display language Korean.",
@@ -73,20 +73,21 @@
     "cabinet_reshuffle": true
   },
   "stats": {
-    "sources_ok": 34,
-    "sources_failed": 4,
-    "raw_items": 762,
-    "scored_items": 80,
+    "sources_ok": 33,
+    "sources_failed": 5,
+    "raw_items": 715,
+    "scored_items": 76,
     "selected_items": 24,
     "region_histogram": {
-      "commodity_specialist": 12,
-      "west": 1,
-      "india": 2,
-      "china": 2,
+      "china": 3,
+      "commodity_specialist": 8,
       "russia": 2,
-      "japan": 2,
       "turkey": 2,
-      "mena": 1
+      "japan": 2,
+      "india": 2,
+      "mena": 2,
+      "west": 1,
+      "taiwan": 2
     },
     "min_importance": 0.35
   },
@@ -95,7 +96,7 @@
       "source_id": "aljazeera_en",
       "ok": true,
       "count": 25,
-      "elapsed_ms": 356,
+      "elapsed_ms": 113,
       "error": null,
       "mode": "live"
     },
@@ -103,7 +104,7 @@
       "source_id": "iran_intl",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 536,
+      "elapsed_ms": 338,
       "error": null,
       "mode": "live"
     },
@@ -111,7 +112,7 @@
       "source_id": "arab_news",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 42,
+      "elapsed_ms": 65,
       "error": "HTTPError: HTTP Error 403: Forbidden",
       "mode": "live"
     },
@@ -119,7 +120,7 @@
       "source_id": "tehran_times",
       "ok": true,
       "count": 30,
-      "elapsed_ms": 1145,
+      "elapsed_ms": 1450,
       "error": null,
       "mode": "live"
     },
@@ -127,15 +128,15 @@
       "source_id": "middle_east_eye",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 82,
+      "elapsed_ms": 98,
       "error": null,
       "mode": "live"
     },
     {
       "source_id": "aa_world",
       "ok": true,
-      "count": 25,
-      "elapsed_ms": 2160,
+      "count": 18,
+      "elapsed_ms": 3425,
       "error": null,
       "mode": "live"
     },
@@ -143,7 +144,7 @@
       "source_id": "daily_sabah",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 627,
+      "elapsed_ms": 595,
       "error": null,
       "mode": "live"
     },
@@ -151,7 +152,7 @@
       "source_id": "hurriyet_daily",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 413,
+      "elapsed_ms": 680,
       "error": null,
       "mode": "live"
     },
@@ -159,23 +160,23 @@
       "source_id": "the_hindu",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 55,
+      "elapsed_ms": 68,
       "error": null,
       "mode": "live"
     },
     {
       "source_id": "indian_express_world",
-      "ok": true,
-      "count": 40,
-      "elapsed_ms": 125,
-      "error": null,
+      "ok": false,
+      "count": 0,
+      "elapsed_ms": 27,
+      "error": "HTTPError: HTTP Error 403: Forbidden",
       "mode": "live"
     },
     {
       "source_id": "et_commodities",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 480,
+      "elapsed_ms": 524,
       "error": null,
       "mode": "live"
     },
@@ -183,7 +184,7 @@
       "source_id": "business_standard_markets",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 280,
+      "elapsed_ms": 105,
       "error": null,
       "mode": "live"
     },
@@ -191,7 +192,7 @@
       "source_id": "ndtv_world",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 343,
+      "elapsed_ms": 239,
       "error": null,
       "mode": "live"
     },
@@ -199,7 +200,7 @@
       "source_id": "xinhua_world",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 1722,
+      "elapsed_ms": 510,
       "error": null,
       "mode": "live"
     },
@@ -207,7 +208,7 @@
       "source_id": "china_daily_world",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 757,
+      "elapsed_ms": 537,
       "error": "HTTPError: HTTP Error 404: Not Found",
       "mode": "live"
     },
@@ -215,7 +216,7 @@
       "source_id": "cgtn_world",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 1093,
+      "elapsed_ms": 520,
       "error": null,
       "mode": "live"
     },
@@ -223,7 +224,7 @@
       "source_id": "scmp",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 543,
+      "elapsed_ms": 603,
       "error": null,
       "mode": "live"
     },
@@ -231,7 +232,7 @@
       "source_id": "nhk_business",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 423,
+      "elapsed_ms": 389,
       "error": null,
       "mode": "live"
     },
@@ -239,7 +240,7 @@
       "source_id": "nhk_top",
       "ok": true,
       "count": 7,
-      "elapsed_ms": 133,
+      "elapsed_ms": 55,
       "error": null,
       "mode": "live"
     },
@@ -247,7 +248,7 @@
       "source_id": "japan_times",
       "ok": true,
       "count": 30,
-      "elapsed_ms": 407,
+      "elapsed_ms": 256,
       "error": null,
       "mode": "live"
     },
@@ -255,7 +256,7 @@
       "source_id": "nikkei_asia",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 50,
+      "elapsed_ms": 90,
       "error": null,
       "mode": "live"
     },
@@ -263,7 +264,7 @@
       "source_id": "cna",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 134,
+      "elapsed_ms": 381,
       "error": null,
       "mode": "live"
     },
@@ -271,7 +272,7 @@
       "source_id": "taipei_times",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 666,
+      "elapsed_ms": 50,
       "error": null,
       "mode": "live"
     },
@@ -279,7 +280,7 @@
       "source_id": "ltn",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 224,
+      "elapsed_ms": 647,
       "error": null,
       "mode": "live"
     },
@@ -287,7 +288,7 @@
       "source_id": "udn",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 371,
+      "elapsed_ms": 85,
       "error": null,
       "mode": "live"
     },
@@ -295,7 +296,7 @@
       "source_id": "tass_en",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 1101,
+      "elapsed_ms": 1051,
       "error": null,
       "mode": "live"
     },
@@ -303,7 +304,7 @@
       "source_id": "tass_ru",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 1428,
+      "elapsed_ms": 1284,
       "error": null,
       "mode": "live"
     },
@@ -311,7 +312,7 @@
       "source_id": "interfax_ru",
       "ok": true,
       "count": 25,
-      "elapsed_ms": 1195,
+      "elapsed_ms": 1115,
       "error": null,
       "mode": "live"
     },
@@ -319,7 +320,7 @@
       "source_id": "rt_ru",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 2154,
+      "elapsed_ms": 2558,
       "error": null,
       "mode": "live"
     },
@@ -327,7 +328,7 @@
       "source_id": "ship_and_bunker",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 911,
+      "elapsed_ms": 537,
       "error": "HTTPError: HTTP Error 404: Not Found",
       "mode": "live"
     },
@@ -335,7 +336,7 @@
       "source_id": "oilprice",
       "ok": true,
       "count": 15,
-      "elapsed_ms": 542,
+      "elapsed_ms": 561,
       "error": null,
       "mode": "live"
     },
@@ -343,7 +344,7 @@
       "source_id": "mining_com",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 30,
+      "elapsed_ms": 127,
       "error": "HTTPError: HTTP Error 403: Forbidden",
       "mode": "live"
     },
@@ -351,7 +352,7 @@
       "source_id": "world_grain",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 240,
+      "elapsed_ms": 471,
       "error": null,
       "mode": "live"
     },
@@ -359,7 +360,7 @@
       "source_id": "hellenic_shipping",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 129,
+      "elapsed_ms": 133,
       "error": null,
       "mode": "live"
     },
@@ -367,7 +368,7 @@
       "source_id": "seatrade",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 559,
+      "elapsed_ms": 487,
       "error": null,
       "mode": "live"
     },
@@ -375,7 +376,7 @@
       "source_id": "bbc_business",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 373,
+      "elapsed_ms": 36,
       "error": null,
       "mode": "live"
     },
@@ -383,7 +384,7 @@
       "source_id": "bloomberg_markets",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 360,
+      "elapsed_ms": 465,
       "error": null,
       "mode": "live"
     },
@@ -391,55 +392,135 @@
       "source_id": "ft_commodities",
       "ok": true,
       "count": 25,
-      "elapsed_ms": 444,
+      "elapsed_ms": 353,
       "error": null,
       "mode": "live"
     }
   ],
   "items": [
     {
-      "id": "0b3a6e16a4cc0bd5",
-      "published_at": "2026-12-15T05:45:00+00:00",
+      "id": "05efda9f911c8064",
+      "published_at": "2026-12-16T07:01:00+00:00",
+      "source": {
+        "id": "scmp",
+        "name": "South China Morning Post",
+        "region": "china",
+        "slant": null
+      },
+      "url": "https://www.scmp.com/news/china/diplomacy/article/3378284/russian-fm-lavrov-hails-friendly-g20-dinner-conversations-us-officials",
+      "category": "cabinet_reshuffle",
+      "commodities": [],
+      "title": {
+        "original": "Russian FM Lavrov hails ‘friendly’ G20 dinner conversations with US officials",
+        "original_lang": "en",
+        "ko": "러시아 라브로프 외무장관, 미국 관리들과의 '우호적인' G20 만찬 대화에 대해 환영의 뜻을 표명"
+      },
+      "summary": "Russian Foreign Minister Sergey Lavrov, who mingled with senior American officials and prominent business figures at the Group of 20 (G20) leaders’ banquet, described his exchanges as “friendly conversations” on developing bilateral relations. Images released by Russian state med",
+      "scores": {
+        "commodity": 0,
+        "diplomacy": 2.0,
+        "election": 1.2,
+        "region_weight": 1.25,
+        "freshness": 0.973,
+        "importance": 4.555,
+        "final": 5.068
+      },
+      "rank_reasons": [
+        "region:china*1.25",
+        "category:cabinet_reshuffle",
+        "tier:A*1.00/g1",
+        "diplomacy:2",
+        "election:cabinet_reshuffle:1.2",
+        "cabinet_reshuffle"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "1",
+      "country_hint": "CHN",
+      "election_type": "cabinet_reshuffle"
+    },
+    {
+      "id": "9d5e2c00a1c1b7e9",
+      "published_at": "2026-12-16T05:45:00+00:00",
       "source": {
         "id": "oilprice",
         "name": "OilPrice.com",
         "region": "commodity_specialist",
         "slant": null
       },
-      "url": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Prices-Slide-as-Traders-Bet-on-a-Supply-Glut-Despite-Middle-East-Attacks.html",
-      "category": "commodity_diplomacy",
+      "url": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Prices-Recover-After-Surprise-US-Crude-Inventory-Draw.html",
+      "category": "commodity",
       "commodities": [
-        "oil",
-        "shipping"
+        "oil"
       ],
       "title": {
-        "original": "Oil Prices Slide as Traders Bet on a Supply Glut Despite Middle East Attacks",
+        "original": "Oil Prices Recover After Surprise U.S. Crude Inventory Draw",
         "original_lang": "en",
-        "ko": null
+        "ko": "미국 원유 재고량 감소에 따른 깜짝 반등을 보인 유가"
       },
-      "summary": "Crude oil prices moved lower on Monday, extending a weakness caused by predictions of oversupply from investment banks and other forecasting outlets, including the International Energy Agency. Houthi attacks on Saudi Arabia, which saw its production drop by 10% in November, appea",
+      "summary": "Crude oil prices today recouped some of their earlier losses following the American Petroleum Institute’s weekly inventory report that showed a draw of some 1.43 million barrels versus an expected build of 500,000 barrels for last week. As a result, at the time of writing, Brent ",
       "scores": {
-        "commodity": 5.0,
+        "commodity": 3.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.35,
+        "freshness": 0.939,
+        "importance": 3.569,
+        "final": 4.131
+      },
+      "rank_reasons": [
+        "region:commodity_specialist*1.35",
+        "category:commodity",
+        "tier:A*1.00/g1",
+        "commodity:oil:3",
+        "bridge:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "1",
+      "country_hint": "USA"
+    },
+    {
+      "id": "401ad5405e7752f9",
+      "published_at": "2026-12-15T19:00:00+00:00",
+      "source": {
+        "id": "oilprice",
+        "name": "OilPrice.com",
+        "region": "commodity_specialist",
+        "slant": null
+      },
+      "url": "https://oilprice.com/Energy/Energy-General/Russias-Fuel-Dominance-in-Tajikistan-Is-Beginning-to-Crack.html",
+      "category": "commodity_diplomacy",
+      "commodities": [
+        "oil"
+      ],
+      "title": {
+        "original": "Russia’s Fuel Dominance in Tajikistan Is Beginning to Crack",
+        "original_lang": "en",
+        "ko": "타지키스탄에서 러시아의 연료 지배력이 흔들리기 시작하다"
+      },
+      "summary": "Tajikistan, one of Central Asia's most Russia-dependent economies, has sharply reduced its reliance on Russian fuel imports in recent months, turning to regional suppliers as the Kremlin's war against Ukraine exposes the risks of getting more than 90 percent of its petroleum from",
+      "scores": {
+        "commodity": 2.0,
         "diplomacy": 1.0,
         "election": 0.0,
         "region_weight": 1.35,
-        "freshness": 0.737,
-        "importance": 4.154,
-        "final": 4.809
+        "freshness": 0.697,
+        "importance": 2.844,
+        "final": 3.292
       },
       "rank_reasons": [
         "region:commodity_specialist*1.35",
         "category:commodity_diplomacy",
-        "tier:A*1.00/g2",
-        "commodity:oil:3",
-        "commodity:shipping:2",
+        "tier:A*1.00/g1",
+        "commodity:oil:2",
         "diplomacy:1",
         "bridge:1"
       ],
-      "translation_status": "failed",
+      "translation_status": "ok",
       "country_tier": "A",
-      "info_grade": "2",
-      "country_hint": "USA"
+      "info_grade": "1",
+      "country_hint": "RUS"
     },
     {
       "id": "5bdd2bf370ed25a6",
@@ -459,7 +540,7 @@
       "title": {
         "original": "Brent Buckles Under the Weight of 2027 Oversupply Fears",
         "original_lang": "en",
-        "ko": null
+        "ko": "2027년 공급 과잉 우려로 하락하는 브렌트유 가격"
       },
       "summary": "Oil prices slide as fears of a 2027 supply glut overshadow Gulf tensions and production cuts. Iraq Wins the Volume Battle and Loses the Price War - Iraq, the world’s sixth-largest producer, has been at the forefront of the past months’ Hormuz transit drive, relying on a network o",
       "scores": {
@@ -467,9 +548,9 @@
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.35,
-        "freshness": 0.986,
-        "importance": 3.749,
-        "final": 4.339
+        "freshness": 0.645,
+        "importance": 2.452,
+        "final": 2.838
       },
       "rank_reasons": [
         "region:commodity_specialist*1.35",
@@ -479,52 +560,52 @@
         "commodity:shipping:1",
         "bridge:1"
       ],
-      "translation_status": "failed",
+      "translation_status": "ok",
       "country_tier": "A",
       "info_grade": "1",
       "country_hint": "USA"
     },
     {
-      "id": "cf6d0f16e917f338",
-      "published_at": "2026-12-15T14:30:00+00:00",
+      "id": "3dbc75dd45711001",
+      "published_at": "2026-12-16T01:00:00+00:00",
       "source": {
         "id": "oilprice",
         "name": "OilPrice.com",
         "region": "commodity_specialist",
         "slant": null
       },
-      "url": "https://oilprice.com/Latest-Energy-News/World-News/Chinas-Sinopec-Says-Global-Oil-Demand-Could-Peak-by-2030.html",
-      "category": "commodity_diplomacy",
+      "url": "https://oilprice.com/Energy/Energy-General/Soaring-LNG-Prices-Are-Forcing-South-Korea-to-Rethink-Its-Coal-Exit.html",
+      "category": "commodity",
       "commodities": [
-        "oil"
+        "gas",
+        "coal"
       ],
       "title": {
-        "original": "China’s Sinopec Says Global Oil Demand Could Peak by 2030",
+        "original": "Soaring LNG Prices Are Forcing South Korea to Rethink Its Coal Exit",
         "original_lang": "en",
-        "ko": null
+        "ko": "급등하는 LNG 가격으로 인해 한국이 석탄 사용 중단을 재고하게 되다"
       },
-      "summary": "Global oil demand could peak before 2030, at about 105.6 million barrels per day (bpd), China’s refining giant Sinopec said in its annual energy outlook. The world’s total primary energy consumption is set to peak around 2040, said Sinopec, officially known as China Petroleum & C",
+      "summary": "South Korea has emerged as one of the most striking examples of how the surge in LNG prices following the outbreak of the US-Iran war has reshaped Asia’s power markets. Having pledged to phase out coal-fired generation by 2040, Asia’s fourth-largest economy has spent much of 2026",
       "scores": {
         "commodity": 2.0,
-        "diplomacy": 1.0,
+        "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.35,
-        "freshness": 0.94,
-        "importance": 2.687,
-        "final": 3.11
+        "freshness": 0.823,
+        "importance": 1.893,
+        "final": 2.191
       },
       "rank_reasons": [
         "region:commodity_specialist*1.35",
-        "category:commodity_diplomacy",
-        "tier:A*1.00/g2",
-        "commodity:oil:2",
-        "diplomacy:1",
-        "bridge:1"
+        "category:commodity",
+        "tier:A*1.00/g1",
+        "commodity:gas:1",
+        "commodity:coal:1"
       ],
-      "translation_status": "failed",
+      "translation_status": "ok",
       "country_tier": "A",
-      "info_grade": "2",
-      "country_hint": "CHN"
+      "info_grade": "1",
+      "country_hint": "KOR"
     },
     {
       "id": "26d9f8049089913a",
@@ -543,7 +624,7 @@
       "title": {
         "original": "China’s Massive Oil Stock Build May Not Be Sustainable",
         "original_lang": "en",
-        "ko": null
+        "ko": "중국의 대규모 석유 비축, 지속 가능하지 않을 수도"
       },
       "summary": "China likely stashed as much as 2.24 million barrels per day (bpd) of crude oil in storage in November, the highest volume sent to storage in 11 months, but the massive stock build could prove unsustainable in the coming months. China’s refinery throughput averaged 14.35 million ",
       "scores": {
@@ -551,9 +632,9 @@
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.35,
-        "freshness": 0.994,
-        "importance": 2.634,
-        "final": 3.048
+        "freshness": 0.65,
+        "importance": 1.722,
+        "final": 1.994
       },
       "rank_reasons": [
         "region:commodity_specialist*1.35",
@@ -562,452 +643,76 @@
         "commodity:oil:2",
         "bridge:1"
       ],
-      "translation_status": "failed",
+      "translation_status": "ok",
       "country_tier": "A",
       "info_grade": "1",
       "country_hint": "CHN"
     },
     {
-      "id": "1ee0c076b91dbec7",
-      "published_at": "2026-12-15T11:00:23+00:00",
-      "source": {
-        "id": "hellenic_shipping",
-        "name": "Hellenic Shipping News",
-        "region": "commodity_specialist",
-        "slant": null
-      },
-      "url": "https://www.hellenicshippingnews.com/saudi-crude-oil-production-drops-in-november-opec-report-says/",
-      "category": "commodity_diplomacy",
-      "commodities": [
-        "oil"
-      ],
-      "title": {
-        "original": "Saudi crude oil production drops in November, OPEC report says",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "Saudi Arabia’s crude oil output in November dipped compared to the prior month, as the major exporter grappled with disruptions to supply flows out of the Middle East. The country told the OPEC producer group that it produced 9.30 million barrels per day of crude last month, vers",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 1.0,
-        "election": 0.0,
-        "region_weight": 1.35,
-        "freshness": 0.853,
-        "importance": 2.438,
-        "final": 2.822
-      },
-      "rank_reasons": [
-        "region:commodity_specialist*1.35",
-        "category:commodity_diplomacy",
-        "tier:A*1.00/g2",
-        "commodity:oil:2",
-        "diplomacy:1",
-        "bridge:1"
-      ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "2",
-      "country_hint": "USA"
-    },
-    {
-      "id": "082851d7266e473b",
-      "published_at": "2026-12-15T12:30:00+00:00",
-      "source": {
-        "id": "oilprice",
-        "name": "OilPrice.com",
-        "region": "commodity_specialist",
-        "slant": null
-      },
-      "url": "https://oilprice.com/Latest-Energy-News/World-News/China-Builds-Oil-Stocks-Again-as-Refining-Rates-Slide.html",
-      "category": "commodity",
-      "commodities": [
-        "oil"
-      ],
-      "title": {
-        "original": "China Builds Oil Stocks Again as Refining Rates Slide",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "China is back to building its oil stocks, likely sending more than 2 million barrels per day (bpd) of crude to commercial and strategic storage in November, as its crude oil imports surged to pre-war levels while refinery rates slumped by 3%. China’s refinery throughput averaged ",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.35,
-        "freshness": 0.889,
-        "importance": 2.357,
-        "final": 2.728
-      },
-      "rank_reasons": [
-        "region:commodity_specialist*1.35",
-        "category:commodity",
-        "tier:A*1.00/g1",
-        "commodity:oil:2",
-        "bridge:1"
-      ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "1",
-      "country_hint": "CHN"
-    },
-    {
-      "id": "6b53010280eebfcb",
-      "published_at": "2026-12-15T00:00:00+00:00",
-      "source": {
-        "id": "oilprice",
-        "name": "OilPrice.com",
-        "region": "commodity_specialist",
-        "slant": null
-      },
-      "url": "https://oilprice.com/Energy/Natural-Gas/Trinidad-Is-Feeding-Its-LNG-Plant-and-Starving-Its-Chemical-Industry.html",
-      "category": "commodity",
-      "commodities": [
-        "gas"
-      ],
-      "title": {
-        "original": "Trinidad Is Feeding Its LNG Plant and Starving Its Chemical Industry",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "Trinidad and Tobago no longer produces enough natural gas to run both its LNG export terminal and the ammonia and methanol plants on which its economy was built. Output has fallen to 2.4 billion cubic feet a day from a peak of 4.4 billion in 2014, according to the government's 20",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.35,
-        "freshness": 0.628,
-        "importance": 1.885,
-        "final": 2.182
-      },
-      "rank_reasons": [
-        "region:commodity_specialist*1.35",
-        "category:commodity",
-        "tier:A*1.00/g1",
-        "commodity:gas:2",
-        "bridge:2"
-      ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "1",
-      "country_hint": "USA"
-    },
-    {
-      "id": "66625eeda2e08178",
-      "published_at": "2026-12-15T15:30:00+00:00",
-      "source": {
-        "id": "oilprice",
-        "name": "OilPrice.com",
-        "region": "commodity_specialist",
-        "slant": null
-      },
-      "url": "https://oilprice.com/Latest-Energy-News/World-News/Qatar-Restarts-All-Undamaged-LNG-Production-Units.html",
-      "category": "commodity",
-      "commodities": [
-        "gas"
-      ],
-      "title": {
-        "original": "Qatar Restarts All Undamaged LNG Production Units",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "Qatar has resumed operations at all its LNG processing units that were not damaged in the March 2026 attacks, an analysis of satellite data by Bloomberg showed on Tuesday, in yet another sign that the world’s second-biggest LNG exporter before the Iran war is moving to ramp up sh",
-      "scores": {
-        "commodity": 1.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.35,
-        "freshness": 0.967,
-        "importance": 1.788,
-        "final": 2.07
-      },
-      "rank_reasons": [
-        "region:commodity_specialist*1.35",
-        "category:commodity",
-        "tier:A*1.00/g1",
-        "commodity:gas:1",
-        "bridge:2"
-      ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "1",
-      "country_hint": "USA"
-    },
-    {
-      "id": "bc0bbfb3a64dc684",
-      "published_at": "2026-12-15T11:00:00+00:00",
-      "source": {
-        "id": "oilprice",
-        "name": "OilPrice.com",
-        "region": "commodity_specialist",
-        "slant": null
-      },
-      "url": "https://oilprice.com/Latest-Energy-News/World-News/Second-Qatari-LNG-Tanker-Attacked-in-a-Week-as-Gulf-Shipping-Risks-Mount.html",
-      "category": "commodity",
-      "commodities": [
-        "shipping",
-        "gas"
-      ],
-      "title": {
-        "original": "Second Qatari LNG Tanker Attacked in a Week as Gulf Shipping Risks Mount",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "A Qatari LNG carrier has been damaged by an attack with an unidentified object while transiting the Strait of Hormuz, the tanker owner said on Tuesday, following the second attack on a Qatari LNG vessel in a week. The Al Kharsaah carrier, jointly owned by Qatar Gas Transport Comp",
-      "scores": {
-        "commodity": 3.0,
-        "diplomacy": 1.0,
-        "election": 0.0,
-        "region_weight": 1.35,
-        "freshness": 0.853,
-        "importance": 1.781,
-        "final": 2.062
-      },
-      "rank_reasons": [
-        "region:commodity_specialist*1.35",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:gas:1",
-        "commodity:shipping:2",
-        "diplomacy:1"
-      ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "USA"
-    },
-    {
-      "id": "f536c0d933a52380",
-      "published_at": "2026-12-15T11:00:29+00:00",
-      "source": {
-        "id": "hellenic_shipping",
-        "name": "Hellenic Shipping News",
-        "region": "commodity_specialist",
-        "slant": null
-      },
-      "url": "https://www.hellenicshippingnews.com/oil-holds-near-4-month-lows-as-supply-glut-fears-outweigh-middle-east-risks/",
-      "category": "commodity",
-      "commodities": [
-        "oil"
-      ],
-      "title": {
-        "original": "Oil holds near 4-month lows as supply glut fears outweigh Middle East risks",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "Oil prices hovered near four-month lows on Tuesday, as investors weighed persistent concerns over a global supply glut against continued attacks on tankers and energy infrastructure in the Middle East. As of 05:29 ET (10:29 GMT), benchmark Brent crude futures sank 1.6% to $83.40 ",
-      "scores": {
-        "commodity": 3.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.35,
-        "freshness": 0.853,
-        "importance": 1.7,
-        "final": 1.967
-      },
-      "rank_reasons": [
-        "region:commodity_specialist*1.35",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:oil:3",
-        "bridge:2"
-      ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "USA"
-    },
-    {
-      "id": "7bd526eb5723aace",
-      "published_at": "2026-12-15T14:14:25+00:00",
-      "source": {
-        "id": "bloomberg_markets",
-        "name": "Bloomberg Markets",
-        "region": "west",
-        "slant": null
-      },
-      "url": "https://www.bloomberg.com/news/articles/2026-12-15/mercuria-loses-case-over-baltic-exchange-iran-war-tanker-rates",
-      "category": "commodity",
-      "commodities": [
-        "oil",
-        "shipping"
-      ],
-      "title": {
-        "original": "Mercuria Loses Key Tanker Rates Ruling Despite Court Rebuke of Baltic CEO",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "Oil trader Mercuria Energy Group lost a pivotal legal battle over the world’s main tanker rate in the wake of the Iran war, even as a London judge rebuked senior executives at the benchmark’s publisher over their handling of a rate they knew to be out of touch with market reality",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 0.55,
-        "freshness": 0.933,
-        "importance": 2.147,
-        "final": 1.712
-      },
-      "rank_reasons": [
-        "region:west*0.55",
-        "category:commodity",
-        "tier:A*1.00/g1",
-        "commodity:oil:1",
-        "commodity:shipping:1"
-      ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "1",
-      "country_hint": "GBR"
-    },
-    {
-      "id": "6d72979f8a1073a4",
-      "published_at": "2026-12-15T01:03:42+00:00",
-      "source": {
-        "id": "indian_express_world",
-        "name": "Indian Express World",
-        "region": "india",
-        "slant": null
-      },
-      "url": "https://indianexpress.com/article/world/us-iran-israel-war-live-updates-trump-modi-trade-deal-tariffs-gulf-attack-strait-of-hormuz-shipping-oil-prices-today-11005832/",
-      "category": "commodity",
-      "commodities": [
-        "oil"
-      ],
-      "title": {
-        "original": "US-Iran War Live Updates: Iran defies US naval blockade, says it continues to sell crude oil",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "US-Iran War Live Updates:",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.3,
-        "freshness": 0.647,
-        "importance": 1.489,
-        "final": 1.69
-      },
-      "rank_reasons": [
-        "region:india*1.30",
-        "category:commodity",
-        "tier:A*1.00/g1",
-        "commodity:oil:2"
-      ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "1",
-      "country_hint": "IND"
-    },
-    {
-      "id": "afbbc340f9a9f28e",
-      "published_at": "2026-12-15T09:45:00+00:00",
-      "source": {
-        "id": "oilprice",
-        "name": "OilPrice.com",
-        "region": "commodity_specialist",
-        "slant": null
-      },
-      "url": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Tankers-Return-to-Hormuz-Transfer-Hubs-Despite-Mounting-Risks.html",
-      "category": "commodity",
-      "commodities": [
-        "oil",
-        "shipping"
-      ],
-      "title": {
-        "original": "Oil Tankers Return to Hormuz Transfer Hubs Despite Mounting Risks",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "Tankers that last week idled in the Arabian Sea following attacks near Fujairah have resumed their journeys to the shuttle pick-up spots offshore Oman and the UAE outside the Strait of Hormuz, shipping data monitored by Bloomberg showed on Tuesday. The return of at least four tan",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 1.0,
-        "election": 0.0,
-        "region_weight": 1.35,
-        "freshness": 0.824,
-        "importance": 1.265,
-        "final": 1.465
-      },
-      "rank_reasons": [
-        "region:commodity_specialist*1.35",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:oil:1",
-        "commodity:shipping:1",
-        "diplomacy:1"
-      ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "USA"
-    },
-    {
-      "id": "b6ab0307e486a4c1",
-      "published_at": "2026-12-15T11:00:37+00:00",
-      "source": {
-        "id": "hellenic_shipping",
-        "name": "Hellenic Shipping News",
-        "region": "commodity_specialist",
-        "slant": null
-      },
-      "url": "https://www.hellenicshippingnews.com/indonesian-supply-asian-demand-set-to-shape-thermal-coal-market/",
-      "category": "commodity",
-      "commodities": [
-        "coal"
-      ],
-      "title": {
-        "original": "Indonesian supply, Asian demand set to shape thermal coal market",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "Indonesian supply and increasingly price-sensitive demand from China and India are expected to influence Asia’s seaborne thermal coal prices in 2027, with the region’s two largest consumers relying more on domestic coal. The timing of approvals for Indonesia’s 2027 work plan and ",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.35,
-        "freshness": 0.853,
-        "importance": 1.229,
-        "final": 1.422
-      },
-      "rank_reasons": [
-        "region:commodity_specialist*1.35",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:coal:2",
-        "bridge:2"
-      ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "CHN"
-    },
-    {
-      "id": "a3c3ceb0cb2a9c76",
-      "published_at": "2026-12-15T09:30:10+00:00",
+      "id": "feb69596aacf012b",
+      "published_at": "2026-12-16T00:00:18+00:00",
       "source": {
         "id": "scmp",
         "name": "South China Morning Post",
         "region": "china",
         "slant": null
       },
-      "url": "https://www.scmp.com/week-asia/politics/article/3378164/hour-after-trumps-tariff-boast-singapores-wong-makes-his-asean-pitch",
+      "url": "https://www.scmp.com/week-asia/politics/article/3378182/why-indias-new-us-trade-deal-sparking-warnings-one-sided-bargain",
       "category": "diplomacy",
       "commodities": [],
       "title": {
-        "original": "An hour after Trump’s tariff boast, Singapore’s Wong makes his Asean pitch",
+        "original": "Why India’s new US trade deal is sparking warnings of a ‘one-sided’ bargain",
         "original_lang": "en",
-        "ko": null
+        "ko": "인도의 새로운 미국과의 무역 협정이 '일방적인' 거래라는 경고를 불러일으키는 이유"
       },
-      "summary": "Singapore’s Prime Minister Lawrence Wong has used the G20 summit in Miami to position the city state – and Southeast Asia – as a stable, open-trade counterweight even as new US tariffs threaten the region’s export-driven economies. Addressing world leaders in a plenary session on",
+      "summary": "An interim US-India pact at the G20 summit targeting US$500 billion in bilateral trade by 2030 could vault New Delhi past Asian supply-chain rivals, though unresolved tariff terms and market concessions leave its manufacturing ambitions hanging on the fine print. Few details of t",
+      "scores": {
+        "commodity": 0,
+        "diplomacy": 3.0,
+        "election": 0.0,
+        "region_weight": 1.25,
+        "freshness": 0.801,
+        "importance": 1.709,
+        "final": 1.902
+      },
+      "rank_reasons": [
+        "region:china*1.25",
+        "category:diplomacy",
+        "tier:A*1.00/g2",
+        "diplomacy:3",
+        "bridge:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "2",
+      "country_hint": "IND"
+    },
+    {
+      "id": "261fc3d5f12ac0e5",
+      "published_at": "2026-12-16T07:47:24+00:00",
+      "source": {
+        "id": "scmp",
+        "name": "South China Morning Post",
+        "region": "china",
+        "slant": null
+      },
+      "url": "https://www.scmp.com/plus/news/china/diplomacy/article/3378289/g20-doral-declaration",
+      "category": "diplomacy",
+      "commodities": [],
+      "title": {
+        "original": "G20 Doral Declaration",
+        "original_lang": "en",
+        "ko": "G20 도럴 선언"
+      },
+      "summary": "Group of 20 leaders adopted the “Doral Declaration” on Tuesday after a two-day summit hosted by US President Donald Trump in Miami. The leaders’ statement urged a “back-to-basics” focus on cutting regulatory red tape, ensuring energy abundance, supporting private-sector-led innov",
       "scores": {
         "commodity": 0,
         "diplomacy": 2.0,
         "election": 0.0,
         "region_weight": 1.25,
-        "freshness": 0.818,
-        "importance": 1.231,
-        "final": 1.37
+        "freshness": 0.994,
+        "importance": 1.496,
+        "final": 1.664
       },
       "rank_reasons": [
         "region:china*1.25",
@@ -1016,133 +721,215 @@
         "diplomacy:2",
         "bridge:1"
       ],
-      "translation_status": "failed",
+      "translation_status": "ok",
       "country_tier": "A",
       "info_grade": "2",
+      "country_hint": "BRA"
+    },
+    {
+      "id": "11b2ee6aa2eb33ce",
+      "published_at": "2026-12-15T22:00:59+00:00",
+      "source": {
+        "id": "hellenic_shipping",
+        "name": "Hellenic Shipping News",
+        "region": "commodity_specialist",
+        "slant": null
+      },
+      "url": "https://www.hellenicshippingnews.com/newbuilding-orders-gain-momentum-across-shipping-sectors-amid-active-sp-market/",
+      "category": "commodity",
+      "commodities": [
+        "shipping",
+        "gas"
+      ],
+      "title": {
+        "original": "Newbuilding Orders Gain Momentum Across Shipping Sectors Amid Active S&P Market",
+        "original_lang": "en",
+        "ko": "활발한 S&P 시장 속에서 해운 부문 전반에 걸쳐 신조 선박 주문이 가속화되고 있습니다."
+      },
+      "summary": "Newbuilding orders expanded across major shipping segments, while secondhand sales remained active, reflecting sustained investment appetite and continued liquidity across dry bulk and tanker markets, alongside containership and LNG commitments. In its latest weekly report, shipb",
+      "scores": {
+        "commodity": 3.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.35,
+        "freshness": 0.758,
+        "importance": 1.255,
+        "final": 1.452
+      },
+      "rank_reasons": [
+        "region:commodity_specialist*1.35",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:gas:1",
+        "commodity:shipping:2"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "3",
       "country_hint": "USA"
     },
     {
-      "id": "e5cf13adc2e4cf2b",
-      "published_at": "2026-12-15T16:25:10+00:00",
+      "id": "1fa2be8d12607827",
+      "published_at": "2026-12-16T07:30:00+00:00",
       "source": {
-        "id": "rt_ru",
-        "name": "RT Russian",
-        "region": "russia",
+        "id": "oilprice",
+        "name": "OilPrice.com",
+        "region": "commodity_specialist",
         "slant": null
       },
-      "url": "https://russiatoday.ru/business/news/1723848-neft-brent-snizhenie-tsen?utm_source=rss&utm_medium=rss&utm_campaign=RSS",
+      "url": "https://oilprice.com/Latest-Energy-News/World-News/Japans-Crude-Oil-Import-Prices-Soar-82-to-Record-High.html",
       "category": "commodity",
       "commodities": [
         "oil"
       ],
       "title": {
-        "original": "Цена нефти Brent опустилась ниже $83 за баррель впервые с начала августа",
-        "original_lang": "ru",
-        "ko": null
+        "original": "Japan’s Crude Oil Import Prices Soar 82% to Record High",
+        "original_lang": "en",
+        "ko": "일본의 원유 수입 가격, 82% 급등하며 사상 최고치 기록"
       },
-      "summary": "Мировые цены на нефть во вторник ускорили снижение, при этом стоимость нефти марки Brent впервые с 7 августа опустилась ниже $83 за баррель. Читать далее",
+      "summary": "Japan paid a record amount in yen for its crude oil imports last month, with the average for the period at ¥125,120 per kilolitre, with a weakening of the national currency contributing to the oil import inflation. In volume terms, November crude imports added a modest 1% on the ",
+      "scores": {
+        "commodity": 2.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.35,
+        "freshness": 0.986,
+        "importance": 1.254,
+        "final": 1.452
+      },
+      "rank_reasons": [
+        "region:commodity_specialist*1.35",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:oil:2",
+        "bridge:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "JPN"
+    },
+    {
+      "id": "145c018187d8b247",
+      "published_at": "2026-12-15T21:58:31+00:00",
+      "source": {
+        "id": "oilprice",
+        "name": "OilPrice.com",
+        "region": "commodity_specialist",
+        "slant": null
+      },
+      "url": "https://oilprice.com/Latest-Energy-News/World-News/US-Crude-Oil-Inventories-Drop-Despite-Expected-Build.html",
+      "category": "commodity",
+      "commodities": [
+        "oil"
+      ],
+      "title": {
+        "original": "US Crude Oil Inventories Drop Despite Expected Build",
+        "original_lang": "en",
+        "ko": "예상된 증가에도 불구하고 하락한 미국 원유 재고"
+      },
+      "summary": "The American Petroleum Institute (API) estimated that crude oil inventories in the United States fell by 1.432 million barrels in the week ending December 11. In the week prior, US crude oil inventories rose 2.231 million barrels. Analysts had expected a 500,000-barrel build. Com",
+      "scores": {
+        "commodity": 3.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.35,
+        "freshness": 0.757,
+        "importance": 1.253,
+        "final": 1.45
+      },
+      "rank_reasons": [
+        "region:commodity_specialist*1.35",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:oil:3"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "USA"
+    },
+    {
+      "id": "65d1cde3e81dfe30",
+      "published_at": "2026-12-16T05:35:00+00:00",
+      "source": {
+        "id": "interfax_ru",
+        "name": "Interfax",
+        "region": "russia",
+        "slant": null
+      },
+      "url": "https://www.interfax.ru/business/1135926",
+      "category": "commodity",
+      "commodities": [
+        "oil"
+      ],
+      "title": {
+        "original": "Нефть Brent подорожала до $83,2 за баррель",
+        "original_lang": "ru",
+        "ko": "브렌트유 가격이 배럴당 83.2달러로 상승했습니다."
+      },
+      "summary": "Цены на нефть умеренно повышаются утром в среду после снижения до четырехмесячных минимумов накануне, участники рынка оценивают данные по запасам в США, продолжая следить за ситуацией на Ближнем Востоке.",
       "scores": {
         "commodity": 2.0,
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.25,
-        "freshness": 0.992,
-        "importance": 1.095,
-        "final": 1.218
+        "freshness": 0.935,
+        "importance": 1.189,
+        "final": 1.323
       },
       "rank_reasons": [
         "region:russia*1.25",
         "category:commodity",
         "tier:A*1.00/g3",
-        "commodity:oil:2"
+        "commodity:oil:2",
+        "bridge:1"
       ],
-      "translation_status": "failed",
+      "translation_status": "ok",
       "country_tier": "A",
       "info_grade": "3",
       "country_hint": "RUS"
     },
     {
-      "id": "7e84f37c35ed0fd4",
-      "published_at": "2026-12-15T16:17:22+00:00",
+      "id": "b027650cd8e9cc42",
+      "published_at": "2026-12-16T07:27:45+00:00",
       "source": {
-        "id": "tass_en",
-        "name": "TASS",
-        "region": "russia",
+        "id": "aa_world",
+        "name": "Anadolu Agency",
+        "region": "turkey",
         "slant": null
       },
-      "url": "https://tass.com/politics/2235565",
-      "category": "commodity",
-      "commodities": [
-        "gold",
-        "silver"
-      ],
-      "title": {
-        "original": "Putin commends Russian swimmers for their performance at Aquatics championships in China",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "The Russian national team won three gold, nine silver and four bronze medals in various swimming competitions",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.25,
-        "freshness": 0.988,
-        "importance": 1.091,
-        "final": 1.213
-      },
-      "rank_reasons": [
-        "region:russia*1.25",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:gold:1",
-        "commodity:silver:1"
-      ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "CHN"
-    },
-    {
-      "id": "bdb4be5b6de96c23",
-      "published_at": "2026-12-14T15:22:21+00:00",
-      "source": {
-        "id": "indian_express_world",
-        "name": "Indian Express World",
-        "region": "india",
-        "slant": null
-      },
-      "url": "https://indianexpress.com/article/world/indian-crew-missing-injured-uae-vessel-msv-emirates-attack-strait-of-hormuz-oman-mea-11005599/",
+      "url": "https://www.aa.com.tr/en/middle-east/tanker-catches-fire-after-striking-naval-mine-in-strait-of-hormuz-/4160841",
       "category": "commodity",
       "commodities": [
         "shipping"
       ],
       "title": {
-        "original": "2 Indian sailors missing, 3 injured after ship attacked in Hormuz",
+        "original": "Tanker catches fire after striking naval mine in Strait of Hormuz",
         "original_lang": "en",
-        "ko": null
+        "ko": "호르무즈 해협에서 기뢰에 부딪힌 유조선 화재 발생"
       },
-      "summary": "Iran War Strait of Hormuz",
+      "summary": "Vessel entered ‘prohibited’ area east of strait with positioning systems disabled despite previous warnings, says Iranian army",
       "scores": {
-        "commodity": 1.0,
+        "commodity": 2.0,
         "diplomacy": 1.0,
         "election": 0.0,
         "region_weight": 1.3,
-        "freshness": 0.494,
-        "importance": 1.014,
-        "final": 1.151
+        "freshness": 0.985,
+        "importance": 1.089,
+        "final": 1.236
       },
       "rank_reasons": [
-        "region:india*1.30",
+        "region:turkey*1.30",
         "category:commodity",
-        "tier:A*1.00/g1",
-        "commodity:shipping:1",
+        "tier:B*0.72/g3",
+        "commodity:shipping:2",
         "diplomacy:1"
       ],
-      "translation_status": "failed",
-      "country_tier": "A",
-      "info_grade": "1",
-      "country_hint": "IND"
+      "translation_status": "ok",
+      "country_tier": "B",
+      "info_grade": "3",
+      "country_hint": "TUR"
     },
     {
       "id": "e735bd03e3f62001",
@@ -1159,7 +946,7 @@
       "title": {
         "original": "食料品の消費税減税 ねらいは カギを握る片山財務相に聞く",
         "original_lang": "ja",
-        "ko": null
+        "ko": "식료품 소비세 감세 목표는 열쇠를 쥔 가타야마 재무상에게 듣는다"
       },
       "summary": "暮らしに関わる食料品の消費税減税。カギを握る片山財務大臣が閣議決定後、NHKのインタビューに応じました。財源は確保できるのか。足元の財務省内に反対論はないのか。ニュースウオッチ9の広内キャスターが直撃しました。",
       "scores": {
@@ -1178,176 +965,373 @@
         "election:cabinet_reshuffle:1.2",
         "cabinet_reshuffle"
       ],
-      "translation_status": "failed",
+      "translation_status": "ok",
       "country_tier": "A",
       "info_grade": "1",
       "country_hint": "JPN",
       "election_type": "cabinet_reshuffle"
     },
     {
-      "id": "9af89a6a6fed6e4f",
-      "published_at": "2026-12-15T09:14:40+00:00",
+      "id": "722ea7fe2fb39605",
+      "published_at": "2026-12-16T07:39:50+00:00",
       "source": {
-        "id": "aa_world",
-        "name": "Anadolu Agency",
-        "region": "turkey",
+        "id": "tass_ru",
+        "name": "ТАСС",
+        "region": "russia",
         "slant": null
       },
-      "url": "https://www.aa.com.tr/en/middle-east/iran-says-2-oil-tankers-hit-sea-mines-catch-fire-near-strait-of-hormuz/4159561",
+      "url": "https://tass.ru/mezhdunarodnaya-panorama/28422499",
       "category": "commodity",
       "commodities": [
-        "oil",
-        "shipping"
+        "rice"
       ],
       "title": {
-        "original": "Iran says 2 oil tankers hit sea mines, catch fire near Strait of Hormuz",
-        "original_lang": "en",
-        "ko": null
+        "original": "Пакистан призвал мировое сообщество усилить коллективную борьбу с терроризмом",
+        "original_lang": "ru",
+        "ko": "파키스탄, 국제사회에 테러와의 집단적 투쟁 강화 촉구"
       },
-      "summary": "Incidents reported north of Oman’s Khasab port and east of strategic waterway, according to Revolutionary Guard",
+      "summary": "МИД страны отметил, что террористические группировки, действующие извне и пользующиеся иностранной поддержкой, продолжают создавать серьезную угрозу исламской республике и стабильности в регионе",
       "scores": {
-        "commodity": 2.0,
+        "commodity": 1.0,
+        "diplomacy": 1.0,
+        "election": 0.0,
+        "region_weight": 1.25,
+        "freshness": 0.99,
+        "importance": 0.975,
+        "final": 1.084
+      },
+      "rank_reasons": [
+        "region:russia*1.25",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:rice:1",
+        "diplomacy:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "RUS"
+    },
+    {
+      "id": "c60d7f4d9cca3029",
+      "published_at": "2026-12-16T07:04:48+00:00",
+      "source": {
+        "id": "ndtv_world",
+        "name": "NDTV World",
+        "region": "india",
+        "slant": null
+      },
+      "url": "https://www.ndtv.com/world-news/india-eu-trade-deal-how-india-eu-trade-and-technology-council-is-driving-bigger-strategic-partnership-12471371#publisher=newsstand",
+      "category": "diplomacy",
+      "commodities": [],
+      "title": {
+        "original": "How India-EU Trade And Technology Council Is Driving Bigger Strategic Partnership",
+        "original_lang": "en",
+        "ko": "인도-EU 무역 및 기술 협의회가 더 큰 전략적 파트너십을 주도하는 방식"
+      },
+      "summary": "India-EU trade deal is expected to significantly cut import duties on goods.",
+      "scores": {
+        "commodity": 0,
         "diplomacy": 1.0,
         "election": 0.0,
         "region_weight": 1.3,
-        "freshness": 0.812,
-        "importance": 0.898,
-        "final": 1.02
+        "freshness": 0.974,
+        "importance": 0.853,
+        "final": 0.968
       },
       "rank_reasons": [
-        "region:turkey*1.30",
+        "region:india*1.30",
+        "category:diplomacy",
+        "tier:A*1.00/g2",
+        "diplomacy:1",
+        "bridge:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "2",
+      "country_hint": "IND"
+    },
+    {
+      "id": "18077e208e84ce66",
+      "published_at": "2026-12-15T17:18:39+00:00",
+      "source": {
+        "id": "tehran_times",
+        "name": "Tehran Times",
+        "region": "mena",
+        "slant": null
+      },
+      "url": "https://www.tehrantimes.com/news/533208/Sign-First-Sail-Later",
+      "category": "commodity",
+      "commodities": [
+        "shipping"
+      ],
+      "title": {
+        "original": "Sign First, Sail Later",
+        "original_lang": "en",
+        "ko": "먼저 서명하고 나중에 항해하세요"
+      },
+      "summary": "TEHRAN — Major General Mohsen Rezaei has said the Strait of Hormuz will not reopen and no negotiations will begin until the United States accepts Iran's seven conditions in writing, warning that any American or Israeli attack launched from any base will be struck immediately and ",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 1.0,
+        "election": 0.0,
+        "region_weight": 1.4,
+        "freshness": 0.665,
+        "importance": 0.654,
+        "final": 0.772
+      },
+      "rank_reasons": [
+        "region:mena*1.40",
         "category:commodity",
-        "tier:B*0.72/g3",
-        "commodity:oil:1",
+        "tier:A*1.00/g3",
         "commodity:shipping:1",
         "diplomacy:1"
       ],
-      "translation_status": "failed",
-      "country_tier": "B",
-      "info_grade": "3",
-      "country_hint": "TUR"
-    },
-    {
-      "id": "11c12925de01d981",
-      "published_at": "2026-12-15T09:08:28+00:00",
-      "source": {
-        "id": "aa_world",
-        "name": "Anadolu Agency",
-        "region": "turkey",
-        "slant": null
-      },
-      "url": "https://www.aa.com.tr/en/middle-east/tanker-hit-by-unidentified-projectile-in-strait-of-hormuz-triggering-fire-ukmto/4159551",
-      "category": "commodity",
-      "commodities": [
-        "shipping"
-      ],
-      "title": {
-        "original": "Tanker hit by unidentified projectile in Strait of Hormuz, triggering fire: UKMTO",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "All crew members safe following incident 11 nautical miles west of Oman’s Khasab, UK maritime agency says",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 1.0,
-        "election": 0.0,
-        "region_weight": 1.3,
-        "freshness": 0.81,
-        "importance": 0.896,
-        "final": 1.017
-      },
-      "rank_reasons": [
-        "region:turkey*1.30",
-        "category:commodity",
-        "tier:B*0.72/g3",
-        "commodity:shipping:2",
-        "diplomacy:1"
-      ],
-      "translation_status": "failed",
-      "country_tier": "B",
-      "info_grade": "3",
-      "country_hint": "TUR"
-    },
-    {
-      "id": "1a5abbd5c7fe2282",
-      "published_at": "2026-12-15T09:00:32+00:00",
-      "source": {
-        "id": "scmp",
-        "name": "South China Morning Post",
-        "region": "china",
-        "slant": null
-      },
-      "url": "https://www.scmp.com/business/commodities/article/3378155/hong-kong-gold-exchange-enlists-ant-bank-macau-chairman-ahead-digital-platform-roll-out",
-      "category": "commodity",
-      "commodities": [
-        "gold"
-      ],
-      "title": {
-        "original": "Hong Kong Gold Exchange enlists Ant Bank Macau chairman ahead of digital platform roll-out",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "The Hong Kong Gold Exchange (HKGX) has added the chairman of Alibaba Group Holding-backed Ant Bank Macau to its board, as the bullion bourse prepares to launch a new digital trading platform amid the city’s gold hub push. Sun Ho, chairman of digital lender Ant Bank Macau, was amo",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.25,
-        "freshness": 0.807,
-        "importance": 0.891,
-        "final": 0.991
-      },
-      "rank_reasons": [
-        "region:china*1.25",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:gold:2"
-      ],
-      "translation_status": "failed",
+      "translation_status": "ok",
       "country_tier": "A",
       "info_grade": "3",
-      "country_hint": "CHN"
+      "country_hint": "USA"
     },
     {
-      "id": "4c8639aa95a21d3a",
-      "published_at": "2026-12-15T13:35:13+00:00",
+      "id": "7ea9450c72eba085",
+      "published_at": "2026-12-14T05:00:00+00:00",
+      "source": {
+        "id": "ft_commodities",
+        "name": "FT Commodities",
+        "region": "west",
+        "slant": null
+      },
+      "url": "https://www.ft.com/video/dcf4d992-11e3-4658-8f48-8bc3cb91934d?syn-25a6b1a6=1",
+      "category": "commodity_diplomacy",
+      "commodities": [
+        "oil"
+      ],
+      "title": {
+        "original": "Pipeline Politics: Canada's oil and Trump's trade war | FT Film",
+        "original_lang": "en",
+        "ko": "송유관 정치: 캐나다의 석유와 트럼프의 무역 전쟁 | FT 영상"
+      },
+      "summary": "The FT's Canada correspondent Ilya Gridneff travels to the heart of Canada's oil sands to investigate the divisive politics of pipelines amid the country's trade war with the US",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 1.0,
+        "election": 0.0,
+        "region_weight": 0.55,
+        "freshness": 0.35,
+        "importance": 0.966,
+        "final": 0.77
+      },
+      "rank_reasons": [
+        "region:west*0.55",
+        "category:commodity_diplomacy",
+        "tier:A*1.00/g1",
+        "commodity:oil:1",
+        "diplomacy:1",
+        "bridge:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "1",
+      "country_hint": "USA"
+    },
+    {
+      "id": "90ba11e18caab9a7",
+      "published_at": "2026-12-16T06:55:11+00:00",
       "source": {
         "id": "aljazeera_en",
         "name": "Al Jazeera",
         "region": "mena",
         "slant": null
       },
-      "url": "https://www.aljazeera.com/video/talk-to-al-jazeera/2026/12/15/opec-says-it-is-working-to-guarantee-stability-for-oil-producers-and-buyers?traffic_source=rss",
+      "url": "https://www.aljazeera.com/news/2026/12/16/india-coal-mine-blast-death-toll-rises-to-18?traffic_source=rss",
       "category": "commodity",
       "commodities": [
-        "oil"
+        "coal"
       ],
       "title": {
-        "original": "OPEC says it is working to guarantee stability for oil producers and buyers",
+        "original": "India coal mine blast death toll rises to 18",
         "original_lang": "en",
-        "ko": null
+        "ko": "인도 탄광 폭발 사망자 수 18명으로 증가"
       },
-      "summary": "The head of the oil production collective says it can help stabilise markets after a volatile year.",
+      "summary": "Rescue efforts have been slowed by toxic gases, heat and debris, as hope fades for survivors.",
       "scores": {
         "commodity": 1.0,
-        "diplomacy": 1.0,
+        "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.4,
-        "freshness": 0.917,
-        "importance": 0.649,
-        "final": 0.766
+        "freshness": 0.97,
+        "importance": 0.536,
+        "final": 0.632
       },
       "rank_reasons": [
         "region:mena*1.40",
         "category:commodity",
-        "tier:B*0.72/g3",
-        "commodity:oil:1",
-        "diplomacy:1"
+        "tier:A*1.00/g3",
+        "commodity:coal:1"
       ],
-      "translation_status": "failed",
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "IND"
+    },
+    {
+      "id": "ed1fb19b73f42e47",
+      "published_at": "2026-12-16T07:31:47+00:00",
+      "source": {
+        "id": "ltn",
+        "name": "Liberty Times",
+        "region": "taiwan",
+        "slant": "pan_green"
+      },
+      "url": "https://news.ltn.com.tw/news/politics/breakingnews/5674584",
+      "category": "election",
+      "commodities": [],
+      "title": {
+        "original": "中國介選規模創新高！ 賴清德示警：選後仍反串炒作罷免",
+        "original_lang": "zh-TW",
+        "ko": "중국의 선거 개입 규모가 사상 최고치를 경신했다! 라이칭더 경고: 선거 후에도 여전히 반대 세력이 탄핵을 부추길 것"
+      },
+      "summary": "九合一地方選舉落幕，兼任民進黨主席的總統賴清德今（16日）示警，今年中國對台認知作戰與介選規模創下新高，不僅首度出現解放軍官媒介入台灣議題，更運用AI技術大量建立假帳號，針對不...…",
+      "scores": {
+        "commodity": 0,
+        "diplomacy": 0.0,
+        "election": 1.0,
+        "region_weight": 1.25,
+        "freshness": 0.987,
+        "importance": 0.522,
+        "final": 0.581
+      },
+      "rank_reasons": [
+        "region:taiwan*1.25",
+        "category:election",
+        "tier:A*1.00/g3",
+        "election:local:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "CHN",
+      "election_type": "local"
+    },
+    {
+      "id": "b53b58050dfbdaa0",
+      "published_at": "2026-12-16T02:59:32+00:00",
+      "source": {
+        "id": "ndtv_world",
+        "name": "NDTV World",
+        "region": "india",
+        "slant": null
+      },
+      "url": "https://www.ndtv.com/world-news/india-to-buy-most-of-its-coal-from-us-trumps-big-500-billion-trade-claim-12470218#publisher=newsstand",
+      "category": "commodity",
+      "commodities": [
+        "coal"
+      ],
+      "title": {
+        "original": "'India To Buy Most Of Its Coal From US': Trump's Big $500 Billion Trade Claim",
+        "original_lang": "en",
+        "ko": "'인도가 석탄의 대부분을 미국에서 구매할 것': 트럼프 대통령의 5천억 달러 규모의 대규모 무역 주장"
+      },
+      "summary": "Trump tied the coal purchases to two states he carried",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.3,
+        "freshness": 0.87,
+        "importance": 0.48,
+        "final": 0.545
+      },
+      "rank_reasons": [
+        "region:india*1.30",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:coal:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "IND"
+    },
+    {
+      "id": "2612a617815c6abd",
+      "published_at": "2026-12-16T07:52:36+00:00",
+      "source": {
+        "id": "aa_world",
+        "name": "Anadolu Agency",
+        "region": "turkey",
+        "slant": null
+      },
+      "url": "https://www.aa.com.tr/en/middle-east/saudi-led-coalition-says-it-intercepted-houthi-cruise-missile-targeting-riyadh-region-/4160870",
+      "category": "commodity",
+      "commodities": [
+        "shipping"
+      ],
+      "title": {
+        "original": "Saudi-led coalition says it intercepted Houthi cruise missile targeting Riyadh region",
+        "original_lang": "en",
+        "ko": "사우디아라비아 주도 연합군, 리야드 지역을 겨냥한 후티족 순항미사일을 요격했다고 밝혀"
+      },
+      "summary": "Air defenses destroyed missile launched toward Saudi capital area, coalition says",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.3,
+        "freshness": 0.996,
+        "importance": 0.396,
+        "final": 0.449
+      },
+      "rank_reasons": [
+        "region:turkey*1.30",
+        "category:commodity",
+        "tier:B*0.72/g3",
+        "commodity:shipping:1"
+      ],
+      "translation_status": "ok",
       "country_tier": "B",
       "info_grade": "3",
-      "country_hint": "SAU"
+      "country_hint": "TUR"
+    },
+    {
+      "id": "fa148758f2ee2226",
+      "published_at": "2026-12-16T07:42:00+00:00",
+      "source": {
+        "id": "ltn",
+        "name": "Liberty Times",
+        "region": "taiwan",
+        "slant": "pan_green"
+      },
+      "url": "https://ent.ltn.com.tw/news/breakingnews/5674606",
+      "category": "commodity",
+      "commodities": [
+        "silver"
+      ],
+      "title": {
+        "original": "漫威迷準備開搶！《復仇者聯盟：末日崛起》獨家海報只在「末日博士典藏套票」",
+        "original_lang": "zh-TW",
+        "ko": "마블 팬 여러분, 준비하세요! 《어벤져스: 두omsday》 독점 포스터는 '둠스데이 박사 컬렉션 패키지'에서만 만나볼 수 있습니다."
+      },
+      "summary": "漫威年度大片《復仇者聯盟：末日崛起》再掀搶票熱潮！威秀影城宣布新增場次開放售票，並同步推出「末日博士典藏套票」，最大亮點是附贈獨家末日博士特製海報，讓影迷除了搶先卡位大銀...…",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.25,
+        "freshness": 0.991,
+        "importance": 0.394,
+        "final": 0.438
+      },
+      "rank_reasons": [
+        "region:taiwan*1.25",
+        "category:commodity",
+        "tier:B*0.72/g3",
+        "commodity:silver:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "B",
+      "info_grade": "3",
+      "country_hint": "TWN"
     },
     {
       "id": "a00278c44a19493a",
@@ -1366,7 +1350,7 @@
       "title": {
         "original": "石油元売りに新交付金案 原油の代替調達促す 経産省会合で",
         "original_lang": "ja",
-        "ko": null
+        "ko": "석유 정유사에 신규 보조금 안, 원유 대체 조달 촉구 경제산업성 회의에서"
       },
       "summary": "原油の調達先を多角化するため、石油元売り会社がホルムズ海峡をはじめリスクの高いルートを避けて調達する場合、会社に対して交付金を支給するという案が7日に開かれた経済産業省の会合で新たに示されました。",
       "scores": {
@@ -1384,7 +1368,7 @@
         "tier:A*1.00/g3",
         "commodity:oil:2"
       ],
-      "translation_status": "failed",
+      "translation_status": "ok",
       "country_tier": "A",
       "info_grade": "3",
       "country_hint": "JPN"
