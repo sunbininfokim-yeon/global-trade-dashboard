@@ -135,8 +135,8 @@ const OFFICES = {
 
 const leadersHtml = (rows, people) => rows.length
     ? `<div class="elections-disclosure-rows elections-leader-rows">${rows.map((row) => `<div>
-        <span>${escapeHtml(row.title)}${row.status_ko ? ` · ${escapeHtml(row.status_ko)}` : ''}${row.source_url ? ` · ${sourceLink('근거', row.source_url)}` : ''}</span>
-        <strong><i aria-hidden="true" class="elections-party-dot" style="background:${partyColor(row.party_abbr)}"></i>${nameHtml(row.name, row.bioguide_id, people)}${usaPoliticsPersonSlot(row.name)}</strong>
+        <span>${escapeHtml(row.title)}${row.status_ko ? ` · ${escapeHtml(row.status_ko)}` : ''}${row.source_url ? ` · ${sourceLink('근거', row.source_url)}` : ''}${row.district_source_url ? ` · ${sourceLink('지역구 확인', row.district_source_url)}` : ''}</span>
+        <strong><i aria-hidden="true" class="elections-party-dot" style="background:${partyColor(row.party_abbr)}"></i>${row.profile_url ? sourceLink(row.name, row.profile_url) : nameHtml(row.name, row.bioguide_id, people)}${usaPoliticsPersonSlot(row.name)}</strong>
     </div>`).join('')}</div>`
     : '<p class="elections-muted">공개된 지도부 명부가 없습니다.</p>';
 
@@ -264,7 +264,23 @@ const factionRows = (groups, members, people, chamber) => {
         ${details.length ? '<p class="elections-panel-note">한 의원이 여러 명단에 포함될 수 있습니다.</p>' : ''}`;
 };
 
-const partyCard = (abbr, { chamber, members, leaders, total, groups, people, swingSeats, term }) => {
+const incomingFactionRows = (roster, party, people) => {
+    const groups = roster?.[party];
+    if (!groups?.length) return '';
+    return `<p class="elections-party-card-label">${escapeHtml(roster.congress)}대 코커스 인선</p>
+        <p class="elections-panel-note">공식 발표·보도에서 확인한 인선 · 전체 회원 명단과 별도 · 확인 ${escapeHtml(roster.checked_on)}</p>
+        ${groups.map((group) => `<details class="elections-disclosure">
+            <summary>${escapeHtml(group.name_ko)} · ${escapeHtml(group.kind_ko)} ${group.leaders.length}명 확인</summary>
+            ${leadersHtml(group.leaders.map((row) => ({
+                ...row, party_abbr: party,
+                status_ko: [row.district_120, row.status_ko, row.announced_on || row.reported_on].filter(Boolean).join(' · '),
+            })), people)}
+            ${group.roster_url ? `<p class="elections-panel-note">${sourceLink(group.note_ko, group.roster_url)}</p>` : ''}
+            ${usaPoliticsFocusSlot(`house-${group.id}`)}
+        </details>`).join('')}`;
+};
+
+const partyCard = (abbr, { chamber, members, leaders, total, groups, incomingFactions, people, swingSeats, term }) => {
     const partyMembers = members.filter((row) => row.abbr === abbr);
     const states = new Map();
     for (const member of partyMembers) {
@@ -292,6 +308,7 @@ const partyCard = (abbr, { chamber, members, leaders, total, groups, people, swi
         ${leadersHtml(leaders.filter((row) => row.party_abbr === abbr || row.caucus_party_abbr === abbr), people)}
         <p class="elections-party-card-label">계파 분류${term ? ` · ${term}대` : ''}</p>
         ${factionRows(groups, partyMembers, people, chamber)}
+        ${incomingFactionRows(incomingFactions, abbr, people)}
     </article>`;
 };
 
@@ -355,10 +372,6 @@ export const usaLegislature = (country, chamber, { today = dateInWashington() } 
                 </details>` : ''}
                 ${senateCurrent?.leadership_url ? `<p class="elections-panel-note">${sourceLink('상원 공식 지도부 명단', senateCurrent.leadership_url)} · 확인 ${escapeHtml(senateCurrent.checked_on)}</p>` : ''}
                 ${incomingHtml(chamberData?.incoming, people, today)}
-                ${chamberData?.caucus_leadership?.length ? `<details class="elections-disclosure">
-                    <summary>120대 하원 코커스 지도부</summary>
-                    ${leadersHtml(chamberData.caucus_leadership, people)}
-                </details>` : ''}
                 ${chamber === 'senate' ? `<details class="elections-disclosure">
                     <summary>상원 지도부 관련 기사</summary>
                     ${usaPoliticsFocusSlot('senate-dem-leadership')}
@@ -390,6 +403,7 @@ export const usaLegislature = (country, chamber, { today = dateInWashington() } 
         <div class="elections-party-card-grid" style="grid-template-columns:minmax(0,1fr)">
             ${['DEM', 'GOP', 'IND'].filter((abbr) => abbr !== 'IND' || byParty?.IND > 0).map((abbr) => partyCard(abbr, {
                 chamber, members, leaders, total: byParty?.[abbr], people, groups: chamberData?.factions?.[abbr], term: rosters?.congress,
+                incomingFactions: chamberData?.incoming_factions,
                 swingSeats: (congress.swing_seats || []).filter((row) => row.chamber === chamber && row.party_abbr === abbr),
             })).join('')}
         </div>
