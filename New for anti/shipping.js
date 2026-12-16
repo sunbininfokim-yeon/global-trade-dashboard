@@ -3912,6 +3912,7 @@
       let dest = null;
       let selLane = null;
       let lon0 = GMAP.lon0;
+      let colorBy = 'cargo'; // map line colour: cargo | class
 
       const familiesNow = () => type === 'all' ? null : type === 'tanker' && sub !== 'all' ? [sub] : BULK_FAMILIES[type];
       const classesNow = () => { const f = familiesNow(); return classes.filter(c => !f || f.includes(c.family)); };
@@ -3984,21 +3985,78 @@
         return [...out.values()].sort((a, b) => b.t - a.t);
       };
 
-      // ---- map: line colour = size class.
+      // ---- map: each sea lane drawn on its searoute path, arrow = laden direction,
+      // labels on the biggest lanes = main cargo · ship size · tonnes.
+      const CARGO_SHORT = { iron_ore: '철광석', coal: '석탄', grain: '곡물', bauxite: '보크사이트', crude: '원유', products: '석유제품', lng: 'LNG' };
+      const CLASS_SHORT = { capesize: '케이프', panamax: '파나막스', supramax: '수프라', handysize: '핸디', vlcc: 'VLCC', suezmax: '수에즈막스', aframax: '아프라', lr2: 'LR2', lr1: 'LR1', mr: 'MR', lng: 'LNG선' };
+      const colorOf = sg => colorBy === 'class' ? clsOf(sg.cls)?.color : segOf(sg.seg)?.color;
+      // Projected points of a lane copy, and the point/heading a fraction along it.
+      const projected = (path, dx) => {
+        const shift = gfWrap(path[0][0], lon0) - path[0][0] + dx;
+        return path.map(([lo, la]) => [gfX(lo + shift, lon0), gY(la)]);
+      };
+      const along = (pts, frac) => {
+        const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
+        let goal = seg.reduce((s, v) => s + v, 0) * frac;
+        for (let i = 0; i < seg.length; i++) {
+          if (goal <= seg[i] || i === seg.length - 1) {
+            const k = seg[i] ? Math.min(1, goal / seg[i]) : 0;
+            const [x0, y0] = pts[i]; const [x1, y1] = pts[i + 1];
+            return { x: x0 + (x1 - x0) * k, y: y0 + (y1 - y0) * k, ang: Math.atan2(y1 - y0, x1 - x0) };
+          }
+          goal -= seg[i];
+        }
+        return { x: pts[0][0], y: pts[0][1], ang: 0 };
+      };
       const mapSvg = segments => {
         const max = Math.max(1, ...segments.map(s => s.t));
-        const flows = segments.map(sg => {
+        const ordered = [...segments].sort((a, b) => a.t - b.t); // big lanes on top
+        const flows = ordered.map(sg => {
           const path = sg.lane.a === sg.from ? sg.lane.path : [...sg.lane.path].reverse();
           const width = 0.8 + 6 * Math.sqrt(sg.t / max);
-          return GF_COPIES.map(dx => `<path d="${gflowPath(path, dx, lon0)}" fill="none" stroke="${clsOf(sg.cls)?.color || '#94a3b8'}" stroke-width="${width.toFixed(1)}"
-            stroke-linecap="round" stroke-linejoin="round" opacity="${sg.active ? 0.95 : 0.45}" data-bflow-pick="${escapeHtml(sg.key)}"><title>${escapeHtml(sg.title)}</title></path>`).join('');
+          const color = colorOf(sg) || '#94a3b8';
+          return GF_COPIES.map(dx => {
+            const pts = projected(path, dx);
+            if (pts.every(([x]) => x < 0) || pts.every(([x]) => x > GMAP.W)) return '';
+            const head = along(pts, 0.62);
+            const s = 3 + width * 0.7;
+            const arrow = pts.length > 1 && sg.t / max > 0.04
+              ? `<path d="M${(head.x + Math.cos(head.ang) * s).toFixed(1)},${(head.y + Math.sin(head.ang) * s).toFixed(1)} L${(head.x + Math.cos(head.ang + 2.5) * s).toFixed(1)},${(head.y + Math.sin(head.ang + 2.5) * s).toFixed(1)} L${(head.x + Math.cos(head.ang - 2.5) * s).toFixed(1)},${(head.y + Math.sin(head.ang - 2.5) * s).toFixed(1)}Z" fill="${color}" stroke="#0b1220" stroke-width="0.6" pointer-events="none" />` : '';
+            return `<path d="${gflowPath(path, dx, lon0)}" fill="none" stroke="${color}" stroke-width="${width.toFixed(1)}"
+              stroke-linecap="round" stroke-linejoin="round" opacity="${sg.active ? 0.95 : 0.55}" data-bflow-pick="${escapeHtml(sg.key)}"><title>${escapeHtml(sg.title)}</title></path>${arrow}`;
+          }).join('');
+        }).join('');
+        // Labels: biggest lanes first, skip any that would overlap one already placed.
+        const placed = [];
+        const labelCount = origin === ALL && !pick && !baltic ? 9 : 12;
+        const labels = [...segments].sort((a, b) => (b.active - a.active) || (b.t - a.t)).slice(0, labelCount).map(sg => {
+          const path = sg.lane.a === sg.from ? sg.lane.path : [...sg.lane.path].reverse();
+          const text = `${CARGO_SHORT[sg.seg] || ''}${sg.seg2 ? `+${CARGO_SHORT[sg.seg2] || ''}` : ''} · ${CLASS_SHORT[sg.cls] || ''} ${formatMt(sg.t)}`;
+          const w = text.length * 6.2 + 12;
+          const h = 15;
+          for (const frac of [0.45, 0.35, 0.55, 0.25, 0.7]) {
+            for (const dx of GF_COPIES) {
+              const pt = along(projected(path, dx), frac);
+              const box = { x: pt.x - w / 2, y: pt.y - h - 4, w, h };
+              if (box.x < 2 || box.x + w > GMAP.W - 2 || box.y < 2 || box.y + h > GMAP.H - 2) continue;
+              if (placed.some(o => box.x < o.x + o.w + 3 && box.x + w + 3 > o.x && box.y < o.y + o.h + 2 && box.y + h + 2 > o.y)) continue;
+              placed.push(box);
+              const color = colorOf(sg) || '#94a3b8';
+              return `<g class="bflow-label" data-bflow-pick="${escapeHtml(sg.key)}" style="cursor:pointer">
+                <line x1="${pt.x.toFixed(1)}" y1="${pt.y.toFixed(1)}" x2="${pt.x.toFixed(1)}" y2="${(box.y + h).toFixed(1)}" stroke="${color}" stroke-width="0.8" />
+                <rect x="${box.x.toFixed(1)}" y="${box.y.toFixed(1)}" width="${w.toFixed(1)}" height="${h}" rx="4" fill="#0b1220" fill-opacity="0.88" stroke="${color}" stroke-width="${sg.active ? 1.6 : 0.9}" />
+                <text x="${pt.x.toFixed(1)}" y="${(box.y + 10.8).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="600" fill="#f1f5f9">${escapeHtml(text)}</text>
+                <title>${escapeHtml(sg.title)}</title></g>`;
+            }
+          }
+          return '';
         }).join('');
         const boxes = asArray(lanes.corridors).map(c => asArray(c.bboxes).map(([w, s, e, n]) => GF_COPIES.map(dx => {
           const x0 = gfX(gfWrap(w, lon0) + dx, lon0);
           return `<rect x="${x0.toFixed(1)}" y="${gY(n).toFixed(1)}" width="${((e - w) / 360 * GMAP.W).toFixed(1)}" height="${(gY(s) - gY(n)).toFixed(1)}" fill="none" stroke="#64748b" stroke-dasharray="2 2" stroke-width="0.6" opacity="0.7"><title>${escapeHtml(c.name_ko)}</title></rect>`;
         }).join('')).join('')).join('');
         const used = new Set(segments.flatMap(s => [s.lane.a, s.lane.b]));
-        const lit = new Set(segments.filter(s => s.active || s.label).flatMap(s => [s.lane.a, s.lane.b]));
+        const lit = new Set(segments.filter(s => s.active).flatMap(s => [s.lane.a, s.lane.b]));
         const marks = [...used].map(id => ports.get(id)).filter(Boolean).map(p => {
           const cy = gY(p.coordinates[1]);
           const role = p.iso3 === origin ? 'origin' : p.iso3 === dest || lit.has(p.id) ? 'dest' : '';
@@ -4012,28 +4070,39 @@
               <title>${escapeHtml(`${portName(p.id)} — 클릭하면 이 나라의 흐름`)}</title></g>`;
           }).join('');
         }).join('');
-        const shown = new Set(segments.map(s => s.cls));
-        const legend = classesNow().filter(c => shown.has(c.id)).map(c => `<span><i style="background:${c.color}"></i>${escapeHtml(c.class_ko)}</span>`).join('');
-        return `<div class="cascade-map-wrap"><svg viewBox="0 0 ${GMAP.W} ${GMAP.H}" class="cascade-map-svg gflow-map-svg" role="img" aria-label="${escapeHtml(`${origin === ALL ? '주요 벌크 항로' : `${name(origin)}의 벌크 흐름`} — ${filterLabel()}`)}">
+        const legend = colorBy === 'class'
+          ? classesNow().filter(c => segments.some(s => s.cls === c.id)).map(c => `<span><i style="background:${c.color}"></i>${escapeHtml(c.class_ko)}</span>`).join('')
+          : segs.filter(x => segments.some(s => s.seg === x.id)).map(x => `<span><i style="background:${x.color}"></i>${escapeHtml(x.name_ko)}</span>`).join('');
+        return `<div class="shipping-observed-type-controls shipping-sim-row" role="group" aria-label="선 색 기준" style="margin-bottom:6px">
+            <small style="color:#94a3b8;min-width:52px">선 색</small>
+            <button type="button" data-bflow-color="cargo" aria-pressed="${colorBy === 'cargo'}">화물별</button>
+            <button type="button" data-bflow-color="class" aria-pressed="${colorBy === 'class'}">선형(크기)별</button>
+          </div>
+          <div class="cascade-map-wrap"><svg viewBox="0 0 ${GMAP.W} ${GMAP.H}" class="cascade-map-svg gflow-map-svg" role="img" aria-label="${escapeHtml(`${origin === ALL ? '주요 벌크 항로' : `${name(origin)}의 벌크 흐름`} — ${filterLabel()}`)}">
             <rect width="${GMAP.W}" height="${GMAP.H}" fill="#0b1220" />
-            <g data-gflow-pan>${gflowLand(geo, selectable, origin, lon0)}${boxes}${flows}${marks}</g>
+            <g data-gflow-pan>${gflowLand(geo, selectable, origin, lon0)}${boxes}${flows}${marks}${labels}</g>
           </svg></div>
-          <div class="mix-legend"><span>선 색 = 선형(크기):</span>${legend || '—'}</div>
-          <div class="mix-legend"><span>굵기 = 연간 해상 물동량(톤)</span><span>점선 상자 = 해협·회랑</span><span>지도를 좌우로 끌면 돌아갑니다</span></div>`;
+          <div class="mix-legend"><span>선 색 = ${colorBy === 'class' ? '선형(크기)' : '주 화물'}:</span>${legend || '—'}</div>
+          <div class="mix-legend"><span>선 = 항구 사이 실제 바닷길(searoute)</span><span>화살표 = 짐을 싣고 가는 방향</span><span>라벨 = 주 화물 · 주 선형 · 연간 물동량</span><span>굵기 = 물동량</span><span>점선 상자 = 해협</span><span>좌우로 끌면 돌아갑니다</span></div>`;
       };
+      // One segment per sea lane in view: summed both ways, drawn and labelled
+      // in its heavier (laden) direction.
       const segmentsFor = () => {
-        if (origin === ALL) {
-          return laneRows(drawn()).slice(0, 45).map((r, i) => ({
-            key: r.key, lane: r.lane, from: r.lane.a, t: r.t, cls: top1(r.cls), active: r.key === selLane, label: (pick || baltic) && i < 4,
-            title: `${portName(r.lane.a)} ↔ ${portName(r.lane.b)} · 연 ${formatMt(r.t)} · ${clsOf(top1(r.cls))?.class_ko} · 해로 ${formatNumber(r.lane.distance_nm)}nm`
-          }));
-        }
-        return countryRows().filter(p => p.lane).map(p => ({
-          key: partnerOf(p), lane: laneByKey.get(p.lane), from: p.from_port, t: p.sea_t, cls: p.class, active: partnerOf(p) === dest,
-          title: `${name(p.origin)} → ${name(p.destination)} · ${segOf(p.segment)?.name_ko} 연 ${formatMt(p.sea_t)} · ${clsOf(p.class)?.class_ko} · 해로 ${formatNumber(p.distance_nm)}nm`
-        }));
+        const rows = origin === ALL ? drawn() : countryRows().filter(p => p.lane && laneByKey.get(p.lane));
+        return laneRows(rows).slice(0, origin === ALL ? 45 : 60).map(r => {
+          const from = r.ab >= r.ba ? r.lane.a : r.lane.b;
+          const seg = top1(r.seg);
+          const cls = top1(r.cls);
+          // A second cargo worth naming on the label (a quarter of the lane or more).
+          const seg2 = Object.entries(r.seg).filter(([id, t]) => id !== seg && t >= r.t * 0.25).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+          const key = origin === ALL ? r.key : partnerOf(r.pairs[0].p);
+          const pairs = [...r.pairs].sort((x, y) => y.p.sea_t - x.p.sea_t).slice(0, 3).map(x => `${name(x.p.origin)}→${name(x.p.destination)} ${segOf(x.p.segment)?.name_ko} ${clsOf(x.p.class)?.class_ko} ${formatMt(x.p.sea_t)}`).join(' / ');
+          return {
+            key, lane: r.lane, from, t: r.t, seg, seg2, cls, active: origin === ALL ? r.key === selLane : key === dest,
+            title: `${portName(from)} → ${portName(from === r.lane.a ? r.lane.b : r.lane.a)} · 연 ${formatMt(r.t)} · 주 화물 ${segOf(seg)?.name_ko} · 주 선형 ${clsOf(cls)?.class_ko} · 해로 ${formatNumber(r.lane.distance_nm)}nm\n${pairs}`
+          };
+        });
       };
-
       // ---- shared detail bits
       const mrvBurn = c => {
         const years = Object.keys(fuelMarket?.supply || {}).sort();
@@ -4280,12 +4349,33 @@
       };
       const pickLane = key => { if (origin === ALL) selLane = key; else dest = key; draw(); };
       const chooseCountry = iso3 => { if (!selectable.has(iso3)) return; origin = iso3; pick = null; dest = null; draw(); };
+      // Turn the map so the selected flows sit in the middle (tonnage-weighted
+      // circular mean of their port longitudes); the default world view stays put.
+      let centredFor = null;
+      const autoCenter = segments => {
+        const view = `${origin}|${pick}|${baltic}`;
+        if (view === centredFor) return;
+        centredFor = view;
+        if (origin === ALL && !pick && !baltic) { lon0 = GMAP.lon0; return; }
+        let sx = 0, sy = 0;
+        segments.forEach(sg => [sg.lane.a, sg.lane.b].forEach(id => {
+          const p = ports.get(id);
+          if (!p) return;
+          const r = p.coordinates[0] * Math.PI / 180;
+          sx += Math.cos(r) * sg.t; sy += Math.sin(r) * sg.t;
+        }));
+        if (!sx && !sy) return;
+        lon0 = gfWrap(Math.atan2(sy, sx) * 180 / Math.PI - 180, -180);
+      };
       const drawMap = () => {
         const el = mount.querySelector('[data-bflow-map]');
         if (!el) return;
-        el.innerHTML = mapSvg(segmentsFor());
+        const segments = segmentsFor();
+        autoCenter(segments);
+        el.innerHTML = mapSvg(segments);
         el.querySelectorAll('[data-bflow-country]').forEach(x => x.addEventListener('click', () => chooseCountry(x.dataset.bflowCountry)));
         el.querySelectorAll('[data-bflow-pick]').forEach(x => x.addEventListener('click', () => pickLane(x.dataset.bflowPick)));
+        el.querySelectorAll('[data-bflow-color]').forEach(x => x.addEventListener('click', () => { colorBy = x.dataset.bflowColor; drawMap(); }));
         bindPan(el);
       };
       const btn = (attr, value, on, label, color) => `<button type="button" data-${attr}="${escapeHtml(value)}" aria-pressed="${on}">${color ? `<i class="mix-dot" style="background:${color}"></i>` : ''}${escapeHtml(label)}</button>`;
