@@ -19,6 +19,13 @@ on:
     # 2nd of each month 01:23 UTC = 10:23 KST (the local Codex check runs on the 1st).
     - cron: '23 1 2 * *'
   workflow_dispatch:
+  # A review branch can test this workflow before it reaches main, when it
+  # changes the watch itself (schedule/dispatch only work from main).
+  push:
+    branches: ['preview/**']
+    paths:
+      - tools/ops/resource_monitor_watch.py
+      - .github/workflows/resource_monitor_watch.yml
 
 permissions:
   contents: read

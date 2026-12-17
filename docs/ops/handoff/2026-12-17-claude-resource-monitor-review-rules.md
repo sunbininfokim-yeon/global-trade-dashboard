@@ -65,3 +65,16 @@ Natural Earth 1:10m 국가 경계(퍼블릭 도메인)로 245건을 다시 판�
 - 스케줄은 main에 들어간 뒤부터 돈다(GitHub 규칙). 로컬 Codex 월간 점검(1일 09:00 KST)과 겹치지 않게 2일로 둠.
 - 이 세션 망에서는 GEM·USGS·ICMM 등이 막혀 있어 실제 네트워크 점검은 첫 GitHub 실행에서 확인해야 한다(Zenodo 해시 대조와 오프라인 검증은 로컬 통과).
 - **재빌드 자동화는 보류:** 저장소가 공개라 GEM 원본 통합문서를 저장소에 두면 공개 재배포가 된다(CC BY 4.0상 허용이지만 GEM은 신청서로 배포). 사용자 결정 대기.
+
+## Codex에게 — 월간 점검 중복 정리 (사용자 지시 2026-12-17)
+사용자 결정:
+- **월간 원본 점검은 GitHub Actions(`resource_monitor_watch.yml`, 매월 2일) 하나로 한다.** 로컬 Codex의 매월 1일 09:00 KST `refresh.py` 점검과 같은 일을 하므로 중복이다.
+- **재빌드는 사용자가 직접 한다.** GEM 원본은 신청서로 받아 사용자 PC에서만 보관하고 저장소에 넣지 않는다(공개 저장소).
+
+Codex 할 일:
+1. 로컬 매월 1일 자동 점검을 **끈다**(또는 사용자가 재빌드할 때만 수동 실행). 끄기 전에 마지막 실행 결과가 있으면 인수인계에 남긴다.
+2. `New for anti/scripts/resource_monitor/README.md` "반복 갱신" 절의 "로컬 Codex에서 매월 1일 09:00 KST에 검토본을 점검한다. 서버 배포와 GitHub Actions 변경은 없다." 문장을 다음 취지로 고친다:
+   - 월간 점검은 GitHub Actions `Resource monitor source watch`가 매월 2일 수행하고 결과를 `resource-monitor-watch` 이슈로 남긴다(보고 전용).
+   - 갱신이 필요하다는 이슈가 오면 사용자가 GEM 신청서로 원본을 받아 `refresh.py --write-draft` → 검증 → PR.
+3. 점검 로직을 바꿀 때 `tools/ops/resource_monitor_watch.py`가 쓰는 함수 이름을 유지한다: `fetch_gem.SOURCES`, `fetch_gem.download`, `fetch_gem.public_file`, `fetch_gem.verify`, `check_usgs.check_catalog`, `validate.py --draft --data`. 바꾸면 Claude에 알릴 것(워크플로는 Claude 소유).
+4. 위 A~D(정밀 국경 재판정, 검토 결정 영구 보존, 관련국 필드, 좌표 뒤바뀜 후보)는 그대로 Codex 범위.
