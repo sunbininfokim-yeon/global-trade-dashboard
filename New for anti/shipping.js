@@ -3873,12 +3873,15 @@
   // route (C3, C5, TD3C...), else a distance rule, capped by port limits.
   const loadBulkMix = lazyJson('/public/data/bulk_trade_mix_v1.json');
   const loadBulkLanes = lazyJson('/public/data/bulk_lanes_v1.json');
+  const loadGasPrices = lazyJson('/public/data/gas_storage_v1.json');
+  // LNG carriers burn boil-off cargo: MRV energy (VLSFO-equivalent tonnes) back to LNG tonnes and MMBtu.
+  const LNG_FUEL = { vlsfoMjPerT: 41000, lngMjPerT: 48000, mmbtuPerT: 51.7, cargoT: 78300, natBogPerDay: 0.001 };
   const formatMt = t => !finite(t) ? '—' : t >= 1e8 ? `${formatNumber(t / 1e8, 2)}억t` : t >= 1e6 ? `${formatNumber(t / 1e6, t >= 1e7 ? 0 : 1)}백만t` : `${formatNumber(t / 1e3, 0)}천t`;
   const BULK_FAMILIES = { dry_bulk: ['dry'], tanker: ['dirty', 'clean'], gas: ['lng', 'lpg'] };
 
   const renderBulkFlowsInto = mount => {
     mount.innerHTML = '<p class="shipping-empty">벌크 화물 자료를 불러오는 중…</p>';
-    Promise.all([loadBulkMix(), loadBulkLanes(), loadWorldGeo().catch(() => null), loadFuelMarket().catch(() => null)]).then(([mix, lanes, geo, fuelMarket]) => {
+    Promise.all([loadBulkMix(), loadBulkLanes(), loadWorldGeo().catch(() => null), loadFuelMarket().catch(() => null), loadGasPrices().catch(() => null)]).then(([mix, lanes, geo, fuelMarket, gasPrices]) => {
       if (!mount.isConnected) return;
       const segs = asArray(mix.segments);
       const segOf = id => segs.find(s => s.id === id);
@@ -3914,6 +3917,9 @@
       let selLane = null;
       let lon0 = GMAP.lon0;
       let colorBy = 'cargo'; // map line colour: cargo | class
+      // LNG fuel price ($/MMBtu): US FOB proxy from Henry Hub (x1.15 + $2.5), editable on screen.
+      const hh = asArray(gasPrices?.benchmarks).find(x => x.id === 'henry_hub_spot')?.latest;
+      let lngPrice = finite(hh?.value) ? Math.round((hh.value * 1.15 + 2.5) * 100) / 100 : 8;
       let scope = 'featured'; // nothing picked yet: featured (benchmark) lanes | all lanes
 
       const subsOf = id => shipTypes.find(t => t.id === id)?.subs;
@@ -4140,7 +4146,20 @@
         return `<div class="shipping-callout gflow-fuel"><strong>${escapeHtml(c.class_ko)} 한 척 만재 편도 연료</strong> <small style="color:#94a3b8">(${escapeHtml(c.dwt_ko || '')} · MRV ${escapeHtml(c.mrv_type)} ${escapeHtml(c.mrv_pct)} ${formatNumber(burn, 0)}t/일 · ${formatNumber(c.speed_kn, 1)}노트 · VLSFO $${formatNumber(prices.vlsfo)}/t 가정)</small><br>
           ${c.mrv_note_ko ? `<small style="color:#94a3b8">${escapeHtml(c.mrv_note_ko)}</small><br>` : ''}${formatNumber(lane.distance_nm)}nm · 약 ${formatNumber(v.seaDays, 1)}일 · 연료 ${formatNumber(v.fuelT, 0)}t · <strong>$${formatNumber(v.costUsd / 1e6, 2)}M</strong> <small style="color:#94a3b8">(한 번에 약 ${formatMt(c.cargo_t)} · 돌아올 땐 빈 배)</small>
           ${detours.map(({ id, d, x }) => `<br>${escapeHtml(corridorName(id))} 막히면: +${formatNumber(d.extra_nm)}nm · +${formatNumber(x.days, 1)}일 · 연료 +${formatNumber(x.fuelT, 0)}t · <strong>+$${formatNumber(x.costUsd / 1e6, 2)}M</strong>`).join('')}
+          ${lngFuelLines(c, v, burn)}
           <br><button type="button" class="shipping-link-button" data-gflow-goto="shipping_bunker">벙커 계산기에서 배 크기·속도·가격 바꿔 보기 →</button></div>`;
+      };
+      // LNG carriers can burn their own cargo (boil-off): the same energy priced as LNG.
+      const lngFuelLines = (c, v, burn) => {
+        if (c.family === 'lpg') return '<br><small style="color:#94a3b8">LPG선은 대부분 중유를 땝니다. LPG 이중연료 VLGC는 일부 신조선뿐이라 위 VLSFO 계산을 씁니다.</small>';
+        if (c.family !== 'lng') return '';
+        const mj = v.fuelT * LNG_FUEL.vlsfoMjPerT;
+        const lngT = mj / LNG_FUEL.lngMjPerT;
+        const cost = lngT * LNG_FUEL.mmbtuPerT * lngPrice;
+        const needPerDay = burn * LNG_FUEL.vlsfoMjPerT / LNG_FUEL.lngMjPerT;
+        const bogPerDay = LNG_FUEL.cargoT * LNG_FUEL.natBogPerDay;
+        return `<br><strong>화물 LNG(증발가스)로 때면:</strong> LNG ${formatNumber(lngT, 0)}t ≈ ${formatNumber(lngT * LNG_FUEL.mmbtuPerT, 0)} MMBtu × $<input type="number" step="0.1" min="0" value="${lngPrice}" data-bflow-lngprice style="width:60px;background:#0b1220;color:#f1f5f9;border:1px solid #334155;border-radius:4px;padding:1px 4px">/MMBtu = <strong>$${formatNumber(cost / 1e6, 2)}M</strong>
+          <br><small style="color:#94a3b8">기본 가격 = 헨리허브 ${hh ? `$${formatNumber(hh.value, 2)} (${escapeHtml(hh.period)})` : '자료 없음'} × 1.15 + $2.5 (미국 FOB 근사). 도착지 가치(JKM·TTF)로 보려면 숫자를 바꾸세요. 하루 필요량 LNG 약 ${formatNumber(needPerDay, 0)}t vs 자연 증발(화물 ${formatNumber(LNG_FUEL.cargoT / 1000, 0)}천t × 0.1%/일) 약 ${formatNumber(bogPerDay, 0)}t — 증발가스로 추진을 ${bogPerDay >= needPerDay ? '대부분 감당' : `${formatPct(bogPerDay / needPerDay * 100, 0)}까지 감당`}. 에너지 환산: VLSFO 41 MJ/kg, LNG 48 MJ/kg, 51.7 MMBtu/t.</small>`;
       };
       const avoidsNote = lane => asArray(lane?.avoids).length
         ? `<p class="shipping-note"><strong>큰 배라 돌아가는 길:</strong> ${lane.avoids.map(r => `${escapeHtml(corridorName(r))} — ${escapeHtml(mix.vessel_restrictions_ko?.[r] || '통과 불가')}`).join(' · ')}</p>` : '';
@@ -4528,6 +4547,7 @@
           tc = el.dataset.bflowTc; baltic = null; pick = null; origin = ALL; cargo = 'all'; reset(); draw();
           mount.querySelector('[data-bflow-map]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }));
+        mount.querySelectorAll('[data-bflow-lngprice]').forEach(el => el.addEventListener('change', () => { const v = Number(el.value); if (Number.isFinite(v) && v >= 0) { lngPrice = v; draw(); } }));
         mount.querySelector('[data-bflow-tc-clear]')?.addEventListener('click', () => { tc = null; reset(); draw(); });
         mount.querySelector('[data-bflow-baltic-clear]')?.addEventListener('click', () => { baltic = null; reset(); draw(); });
         mount.querySelector('[data-bflow-origin]')?.addEventListener('change', e => { origin = e.target.value; pick = null; dest = null; draw(); });
