@@ -66,6 +66,9 @@ jobs:
       # A real render of the preview, kept as an artifact for review.
       - name: Screenshot the preview
         continue-on-error: true
+        # Live tickers keep the page busy, so --virtual-time-budget alone can
+        # hang headless Chrome (2026-12-17: 15+ min). Hard caps on both.
+        timeout-minutes: 5
         env:
           ALIAS: ${{ steps.upload.outputs.alias }}
         run: |
@@ -73,7 +76,7 @@ jobs:
           mkdir -p shots
           for spec in "resource_monitor:1440,900" "resource_monitor:390,844"; do
             path=${spec%%:*}; size=${spec#*:}
-            google-chrome --headless=new --no-sandbox --hide-scrollbars --window-size="$size" \
+            timeout 90 google-chrome --headless=new --no-sandbox --hide-scrollbars --window-size="$size" \
               --virtual-time-budget=20000 --screenshot="shots/${path}_${size/,/x}.png" "$url/$path" || true
           done
           ls -la shots
