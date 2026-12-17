@@ -26,14 +26,15 @@ const INSTITUTIONS = {
     senate: '연방 상원',
     house: '연방 하원',
 };
-const UK_INSTITUTIONS = { government: '총리실·정부', parliament: '영국 의회', commons: '하원', lords: '상원', party_leadership: '정당 지도부' };
+const UK_INSTITUTIONS = { government: '영국 정부·내각', no10: '다우닝가 10번지 총리실', parliament: '영국 의회', commons: '하원', lords: '상원', party_leadership: '정당 지도부' };
 const FRANCE_INSTITUTIONS = {
     elysee: '엘리제 대통령실', matignon: '마티뇽 총리실', government: '프랑스 정부·내각',
     parliament: '프랑스 의회', assembly: '프랑스 하원', senate: '프랑스 상원', party_leadership: '정당 지도부',
 };
 const FRANCE_GROUPS = {
     elysee: ['presidency', 'elysee_staff'], matignon: ['premiership', 'matignon_staff'],
-    government: ['premiership', 'ministers'], parliament: ['assembly', 'senate'], party_leadership: ['parties'],
+    government: ['ministers'], assembly: ['assembly'], senate: ['senate'],
+    parliament: ['assembly', 'senate'], party_leadership: ['parties'],
 };
 const CHINA_INSTITUTIONS = {
     ccp: '중국공산당', state_council: '국무원', npc: '전국인민대표대회', cmc: '중앙군사위원회·군부',
@@ -76,14 +77,15 @@ const COUNTRY_FEEDS = {
         schema: 'gbr_politics_news_v1', institutions: UK_INSTITUTIONS,
         streams: { policy: STREAMS.policy, reports: STREAMS.reports, news: STREAMS.news },
         groups: { agencies: '정부·공공기관', congress: '의회' },
-        sections: { executive: 'government', office_pm: 'government', legislature: 'parliament', factions: 'party_leadership' },
+        sections: { executive: 'government', office_pm: 'no10', house: 'commons', senate: 'lords',
+            legislature: 'parliament', factions: 'party_leadership' },
     },
     FRA: {
         schema: 'fra_politics_news_v1', institutions: FRANCE_INSTITUTIONS,
         streams: { policy: STREAMS.policy, reports: STREAMS.reports, news: STREAMS.news },
         groups: { agencies: '정부·공공기관', congress: '의회' }, personScopes: FRANCE_GROUPS,
         sections: { executive: 'government', office_president: 'elysee', office_pm: 'matignon',
-            legislature: 'parliament', factions: 'party_leadership' },
+            legislature: 'parliament', house: 'assembly', senate: 'senate', factions: 'party_leadership' },
     },
 };
 export const hasPoliticsFeed = (country) => Boolean(COUNTRY_FEEDS[country]);
@@ -168,6 +170,7 @@ const load = (country) => {
 
 const streamOf = (row) => row.stream || ({ media: 'news', social: 'social' }[row.group] || 'policy');
 const matchesInstitution = (row, institution) => {
+    if (institution === 'no10') return row.source_ids?.includes('no10') === true;
     const scopes = row.institutions || [
         ...(row.group === 'white_house' ? ['white_house'] : []),
         ...(row.group === 'congress' ? ['congress'] : []),
@@ -328,7 +331,7 @@ export const usaPoliticsItemHtml = (row, { person_labels, topic_labels, report_c
 const sourcesHtml = (data, stream, institution) => {
     const specific = data.executive_institutions?.[institution];
     const sources = data.sources.filter((source) => streamOf(source) === stream
-        && (!specific || source.institutions?.includes(institution)));
+        && (institution === 'no10' ? source.id === 'no10' : !specific || source.institutions?.includes(institution)));
     if (!sources.length) return '';
     return `<details class="elections-disclosure">
         <summary>수집 출처 ${sources.length}개</summary>
@@ -518,6 +521,8 @@ const PEOPLE_BY_INSTITUTION = {
     senate: ['senate', 'party'],
     house: ['house', 'party'],
     government: ['executive', 'cabinet', 'advisors', 'central_bank'],
+    no10: ['executive', 'advisors'],
+    commons: ['commons'], lords: ['lords'],
     parliament: ['commons', 'lords', 'parties', 'shadow'],
     party_leadership: ['parties', 'shadow'],
 };
@@ -583,7 +588,8 @@ const renderRelatedPeople = (root, data, institution) => {
     const pickStream = (id) => policyMatches.has(id) ? 'policy' : 'news';
 
     const related = directory.filter(([, person]) => person.roles.some(({ group }) => scopes.includes(group)));
-    const byName = new Map(related.flatMap(([id, person]) => person.names.map((name) => [nameKey(name), [id, person]])));
+    const slotPeople = data.country === 'GBR' && ['commons', 'lords'].includes(institution) ? directory : related;
+    const byName = new Map(slotPeople.flatMap(([id, person]) => person.names.map((name) => [nameKey(name), [id, person]])));
     root.closest('.elections-modal-body')?.querySelectorAll('[data-usa-news-person-name]').forEach((slot) => {
         const match = byName.get(nameKey(slot.dataset.usaNewsPersonName));
         if (!match) return;
@@ -697,11 +703,11 @@ export const relatedUsaPoliticsHtml = (institution, country = 'USA') => `<sectio
             ? usaPoliticsNewsButton('하원 공식 발표', { stream: 'policy', institution: 'assembly' })
                 + usaPoliticsNewsButton('상원 공식 발표', { stream: 'policy', institution: 'senate' })
             : usaPoliticsNewsButton('프랑스 관보', { stream: 'policy', institution: 'jorf' })}
-    </div>` : institution === 'government' ? `<div class="usa-politics-agency-links">
+    </div>` : ['government', 'no10'].includes(institution) ? `<div class="usa-politics-agency-links">
         ${usaPoliticsNewsButton('국가안보보좌관 관련 보도', { institution: 'national_security' })}
         ${usaPoliticsNewsButton('영란은행 공식 발표', { stream: 'policy', institution: 'bank_of_england' })}
         ${usaPoliticsNewsButton('영란은행 관련 보도', { institution: 'bank_of_england' })}
-    </div>` : institution === 'parliament' ? `<div class="usa-politics-agency-links">
+    </div>` : ['parliament', 'commons', 'lords'].includes(institution) ? `<div class="usa-politics-agency-links">
         ${usaPoliticsNewsButton('하원 관련 뉴스', { institution: 'commons' })}
         ${usaPoliticsNewsButton('상원 관련 뉴스', { institution: 'lords' })}
         ${usaPoliticsNewsButton('그림자 내각 관련 뉴스', { institution: 'shadow_cabinet' })}
@@ -712,11 +718,18 @@ export const relatedUsaPoliticsHtml = (institution, country = 'USA') => `<sectio
 
 export const franceOfficeCards = (data, institution) => {
     const groups = FRANCE_GROUPS[institution] || [];
-    const offices = Object.values(data.office_rosters || {}).flatMap((roster) => roster.offices);
-    const cards = groups.map((group) => {
-        const selected = offices.filter((office) => office.group === group && office.person_id);
+    const offices = Object.values(data.office_rosters || {}).flatMap((roster) => roster.offices || []);
+    const selectedGroups = groups.flatMap((group) => {
+        const members = offices.filter((office) => office.group === group && office.person_id);
+        if (group !== 'ministers') return [[data.person_groups[group], members]];
+        return [
+            ['장관', members.filter((office) => !office.role.includes('위임장관'))],
+            ['위임장관', members.filter((office) => office.role.includes('위임장관'))],
+        ];
+    });
+    const cards = selectedGroups.map(([title, selected]) => {
         if (!selected.length) return '';
-        return `<section class="elections-detail-section"><h4 class="section-title">${escapeHtml(data.person_groups[group])}</h4>
+        return `<section class="elections-detail-section"><h4 class="section-title">${escapeHtml(title)}</h4>
             <div class="elections-card-grid">${selected.map((office) => {
                 const url = safeUrl(office.source_url);
                 const name = escapeHtml(office.label || office.name);

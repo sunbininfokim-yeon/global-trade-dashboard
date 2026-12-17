@@ -1,6 +1,6 @@
 import { bioguideUrl, escapeHtml, personLinkHtml } from '../../ui.js';
-import { hemicycle, seatLegend } from './hemicycle.js';
-import { usaPoliticsFocusSlot, usaPoliticsPersonSlot } from './usa-politics-news.js?v=usgeo8';
+import { hemicycle, seatLegend } from './hemicycle.js?v=3';
+import { usaPoliticsFocusSlot, usaPoliticsPersonSlot } from './usa-politics-news.js?v=usgeo9';
 import { usaElect120Html } from './usa-elect-120.js?v=1';
 
 const PARTY = {

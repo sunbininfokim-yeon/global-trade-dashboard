@@ -1,5 +1,5 @@
 import { escapeHtml } from '../../ui.js';
-import { orgBox, orgGrid, expandableGrid } from './org-chart.js';
+import { orgBox, orgGrid, expandableGrid } from './org-chart.js?v=4';
 
 // 국가별 '인사 명단' 화면. 자료는 public/data/personnel/<ISO3>.json
 // (scripts/election_watch/build_personnel_public.py 가 config/*_personnel_*.json 에서 낸다).

@@ -1,5 +1,5 @@
 import { escapeHtml, personLinkHtml } from '../../ui.js';
-import { usaPoliticsFocusSlot } from './usa-politics-news.js?v=usgeo8';
+import { usaPoliticsFocusSlot } from './usa-politics-news.js?v=usgeo9';
 
 const SOURCE_TYPE = { pre: '선거 전 평가', post: '선거 후 보도·분석', official: '공식 발표' };
 const OFFICES = { house: '연방하원', senate: '연방상원', governor: '주지사' };

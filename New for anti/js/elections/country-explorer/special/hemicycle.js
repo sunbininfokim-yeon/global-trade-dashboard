@@ -9,7 +9,7 @@ import { escapeHtml } from '../../ui.js';
 // chamber draws the same picture: 중의원·참의원, 전인대, a state legislature.
 // The caller decides the seating order (the convention is 소수당 왼쪽,
 // 다수당 오른쪽, 공석은 그 경계) and the colours; this file only places dots.
-export const hemicycle = (groups) => {
+export const hemicycle = (groups, { dotRadius = 2.1 } = {}) => {
     const total = groups.reduce((sum, group) => sum + group.count, 0);
     if (!total) return '';
     const rowCount = total > 300 ? 12 : total > 120 ? 8 : 5;
@@ -38,7 +38,7 @@ export const hemicycle = (groups) => {
             const angle = Math.PI * (1 - seat.t);
             const x = (100 + seat.radius * Math.cos(angle)).toFixed(2);
             const y = (104 - seat.radius * Math.sin(angle)).toFixed(2);
-            dots.push(`<circle cx="${x}" cy="${y}" r="2.1" fill="${group.color}"${group.stroke ? ` stroke="${group.stroke}" stroke-width="0.7"` : ''}/>`);
+            dots.push(`<circle cx="${x}" cy="${y}" r="${dotRadius}" fill="${group.color}"${group.stroke ? ` stroke="${group.stroke}" stroke-width="0.7"` : ''}/>`);
         }
     });
     return `
@@ -48,9 +48,9 @@ export const hemicycle = (groups) => {
         </svg>`;
 };
 
-export const seatLegend = (groups) => `
+export const seatLegend = (groups, unit = '석') => `
     <div class="elections-seat-legend">
-        ${groups.map((group) => `<span class="elections-seat-legend-item"><i style="background:${group.color}"></i>${escapeHtml(`${group.label} ${group.count}석`)}</span>`).join('')}
+        ${groups.map((group) => `<span class="elections-seat-legend-item"><i style="background:${group.color}"></i>${escapeHtml(`${group.label} ${group.count}${unit}`)}</span>`).join('')}
     </div>`;
 
 // Minority left, majority right, everyone else between: the seating order the

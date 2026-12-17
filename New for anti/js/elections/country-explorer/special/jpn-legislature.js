@@ -1,9 +1,9 @@
 import { escapeHtml, formatDate, stateLabel } from '../../ui.js';
 import { countryEvents } from '../../data/selectors.js';
-import { hemicycle, seatLegend, seatingOrder } from './hemicycle.js';
+import { hemicycle, seatLegend, seatingOrder } from './hemicycle.js?v=3';
 import { chamberSwitch } from './chamber-switch.js';
 import { jpnFactionHtml, jpnLdpMembersHtml } from './jpn-politics-view.js?v=3';
-import { usaPoliticsNewsButton, usaPoliticsPersonSlot } from './usa-politics-news.js?v=usgeo8';
+import { usaPoliticsNewsButton, usaPoliticsPersonSlot } from './usa-politics-news.js?v=usgeo9';
 import { jpnColorScale, jpnPartyKo, jpnPartyLabel, jpnPerson } from './jpn.js';
 
 // 국회 화면. 미국 의회 화면과 같은 4분면 + 정당 카드 구조이고, 원만 중의원/참의원으로
