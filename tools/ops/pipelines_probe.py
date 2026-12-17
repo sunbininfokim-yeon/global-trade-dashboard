@@ -265,10 +265,138 @@ def probe_china() -> None:
     show("http://english.customs.gov.cn/statics/report/monthly.html", grep=r"href=\"[^\"]+\"")
 
 
+# ------------------------------------------------------------------ round 2
+
+def _geojson_summary(url: str) -> None:
+    try:
+        _, _, body = get(url, timeout=240)
+    except Exception as e:  # noqa: BLE001
+        print(f"[ERR] {url} :: {e}")
+        return
+    d = json.loads(body)
+    feats = d.get("features", [])
+    print(f"[ok] {url}: {len(body)/1e6:.1f} MB, {len(feats)} features")
+    gtypes = defaultdict(int)
+    props = defaultdict(int)
+    for f in feats:
+        gtypes[(f.get("geometry") or {}).get("type")] += 1
+        for k in (f.get("properties") or {}):
+            props[k] += 1
+    print("  geometry types:", dict(gtypes))
+    print("  properties:", sorted(props.items(), key=lambda kv: -kv[1])[:80])
+    for key in ("status", "Status", "tracker", "type", "fuel", "Fuel", "tracker-acro", "tracker-custom"):
+        vals = defaultdict(int)
+        for f in feats:
+            v = (f.get("properties") or {}).get(key)
+            if v is not None:
+                vals[str(v)[:40]] += 1
+        if vals:
+            print(f"  {key}:", sorted(vals.items(), key=lambda kv: -kv[1])[:15])
+    for f in feats[:2]:
+        print("  sample:", json.dumps(f.get("properties"), ensure_ascii=False)[:1500])
+    # sample by name
+    for f in feats:
+        pr = f.get("properties") or {}
+        name = " ".join(str(v) for v in pr.values() if isinstance(v, str))
+        if re.search(r"Power of Siberia|Druzhba|Yamal|TurkStream|Keystone|ESPO|Central Asia.China", name, re.I):
+            g = f.get("geometry") or {}
+            npts = len(json.dumps(g.get("coordinates")))
+            print("  named:", json.dumps(pr, ensure_ascii=False)[:600], "| geom chars", npts)
+
+
+def probe_gem2() -> None:
+    head("GEM round 2: map GeoJSON + tracker list + download-form bundle")
+    _geojson_summary("https://publicgemdata.nyc3.cdn.digitaloceanspaces.com/ggit/2026-03/ggit_map_2026-02-20.geojson")
+    body = show("https://api.github.com/repos/GlobalEnergyMonitor/maps/contents/trackers", grep=r'"name":\s*"[^"]+"')
+    for t in ("goit", "oil", "GOIT", "oil-pipelines", "goit-pipelines", "pipelines"):
+        show(f"https://globalenergymonitor.github.io/maps/trackers/{t}/config.js", grep=r"https?://[^\"' )]+")
+    show("https://api.globalenergymonitor.org/static/gem-download-form.bundle.js", grep=r"https?://[^\"'` )]+|/api/[A-Za-z0-9_/\-]+")
+
+
+def probe_entsog2() -> None:
+    head("ENTSOG round 2")
+    base = "https://transparency.entsog.eu/api/v1"
+    body = show(f"{base}/interconnections", {"limit": 2000}, n=0)
+    if body:
+        items = json.loads(body).get("interconnections", [])
+        cross = [i for i in items if i.get("fromCountryKey") and i.get("toCountryKey") and i.get("fromCountryKey") != i.get("toCountryKey")]
+        print(f"  interconnections={len(items)} cross-border={len(cross)}")
+        print("  sample:", json.dumps(items[0], ensure_ascii=False)[:1200])
+        pairs = defaultdict(int)
+        for i in cross:
+            pairs[(i.get("fromCountryKey"), i.get("toCountryKey"))] += 1
+        print("  country pairs:", sorted(pairs.items(), key=lambda kv: -kv[1])[:80])
+        ext = [i for i in cross if i.get("fromCountryKey") in ("RU", "NO", "DZ", "LY", "AZ", "TR", "BY", "UA", "MA", "TN") ]
+        print("  non-EU entry points:", sorted({(i.get("pointLabel"), i.get("fromCountryKey"), i.get("toCountryKey")) for i in ext})[:80])
+    body = show(f"{base}/operationalData", {"limit": 10000, "indicator": "Physical Flow", "periodType": "day",
+                                            "from": "2026-12-14", "to": "2026-12-14"}, n=0)
+    if body:
+        d = json.loads(body)
+        rows = d.get("operationalData", [])
+        print(f"  physical flow rows for 1 day: {len(rows)}; meta={d.get('meta', {}).get('total')}")
+        if rows:
+            print("  sample row:", json.dumps(rows[0], ensure_ascii=False)[:1200])
+            units = defaultdict(int)
+            for r in rows:
+                units[r.get("unit")] += 1
+            print("  units:", dict(units))
+            big = sorted(rows, key=lambda r: -(r.get("value") or 0))[:25]
+            for r in big:
+                print(f"   {r.get('pointLabel')[:40]:40} {r.get('directionKey'):6} {r.get('operatorLabel','')[:25]:25} {(r.get('value') or 0)/1e6:8.1f} GWh/d")
+    show(f"{base}/operationalData", {"limit": 3, "indicator": "Physical Flow", "periodType": "day",
+                                     "from": "2015-01-01", "to": "2015-01-01"}, n=300)
+
+
+def probe_gassco2() -> None:
+    head("Gassco UMM round 2")
+    show("https://umm.gassco.no/", n=3500)
+    for path in ("/realTimeFlow", "/realtime", "/flow", "/rest/realtimeflow", "/msg", "/atom", "/umm.xml", "/resources/js/"):
+        show("https://umm.gassco.no" + path, n=400)
+
+
+def probe_eia2() -> None:
+    head("EIA round 2")
+    show("https://api.eia.gov/v2/natural-gas/move/poe1/", {"api_key": "DEMO_KEY"}, n=1500)
+    show("https://api.eia.gov/v2/natural-gas/move/poe1/data/", {"api_key": "DEMO_KEY", "frequency": "annual", "data[0]": "value",
+         "start": "2025", "end": "2025", "length": 60}, n=3000)
+    show("https://api.eia.gov/v2/natural-gas/move/poe2/data/", {"api_key": "DEMO_KEY", "frequency": "annual", "data[0]": "value",
+         "start": "2025", "end": "2025", "length": 60}, n=3000)
+    show("https://api.eia.gov/v2/petroleum/move/", {"api_key": "DEMO_KEY"}, n=1500)
+    try:
+        import io
+        import zipfile
+        _, _, body = get("https://www.eia.gov/naturalgas/pipelines/EIA-StatetoStateCapacity.xlsx", timeout=180)
+        z = zipfile.ZipFile(io.BytesIO(body))
+        print("  xlsx members:", [n for n in z.namelist() if "sheet" in n][:10], len(body) / 1e6, "MB")
+        ss = z.read("xl/sharedStrings.xml").decode("utf-8", "replace")
+        print("  first strings:", re.findall(r"<t[^>]*>([^<]+)</t>", ss)[:60])
+    except Exception as e:  # noqa: BLE001
+        print("  xlsx ERR", e)
+
+
+def probe_cer2() -> None:
+    head("CER round 2")
+    for name in ("keystone", "trans-mountain", "enbridge-mainline", "westcoast", "ngtl", "tc-canadian-mainline", "foothills",
+                 "alliance", "norman-wells", "cochin", "express", "milk-river", "aurora"):
+        url = f"https://www.cer-rec.gc.ca/open/energy/throughput-capacity/{name}-throughput-and-capacity.csv"
+        body = show(url, n=0, limit=400_000)
+        if body:
+            lines = body.decode("utf-8", "replace").splitlines()
+            print("   ", lines[0][:300])
+            print("   ", lines[-1][:300], f"(lines≈{len(lines)})")
+    body = show("https://www.cer-rec.gc.ca/open/energy/pipeline-attributes.csv", n=0)
+    if body:
+        for ln in body.decode("utf-8", "replace").splitlines()[:8]:
+            print("   ", ln[:300])
+
+
+ROUND2 = {"gem2": probe_gem2, "entsog2": probe_entsog2, "gassco2": probe_gassco2, "eia2": probe_eia2, "cer2": probe_cer2}
+
+
 def main() -> int:
-    which = sys.argv[1:] or ["gem", "entsog", "gassco", "eia", "cer", "china", "comtrade"]
+    which = sys.argv[1:] or ["gem2", "entsog2", "gassco2", "eia2", "cer2"]
     fns = {"comtrade": probe_comtrade, "entsog": probe_entsog, "gassco": probe_gassco, "eia": probe_eia,
-           "cer": probe_cer, "gem": probe_gem, "china": probe_china}
+           "cer": probe_cer, "gem": probe_gem, "china": probe_china, **ROUND2}
     for w in which:
         try:
             fns[w]()
