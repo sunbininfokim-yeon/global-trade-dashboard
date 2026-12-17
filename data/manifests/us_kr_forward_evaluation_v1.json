@@ -1,19 +1,19 @@
 {
   "schema_version": "us-kr-forward-evaluation-v1",
   "status": "forward_records_scored",
-  "generated_at": "2026-12-16T19:47:02.934174+00:00",
+  "generated_at": "2026-12-17T16:16:51.776110+00:00",
   "start": "2026-11-06",
-  "end": "2026-12-17",
+  "end": "2026-12-18",
   "model_id": "115ddb42c8c8449b63c57c35fe7642d22f9af3f2fe84def467bebd30ed976d07",
   "comparison_id": "69b110020c932a1e21d82e0824415598a20917115c34994e9dff3589e07815ea",
-  "price_input_sha256": "3d2b04c1b5006692dda44c1dd06d03b0d8b6525cc26b4fc65d760ec4d1c582fb",
+  "price_input_sha256": "48fcb7a4671cd9da2954f21cf9e1ee5beb1333b0abf9a567e31a75d60ca2e495",
   "issuance": {
-    "expected_sessions_past_cutoff": 29,
+    "expected_sessions_past_cutoff": 30,
     "issued_sessions": 5,
-    "issuance_rate": 0.1724137931034483,
-    "matured_sessions": 29,
+    "issuance_rate": 0.16666666666666666,
+    "matured_sessions": 30,
     "unissued_reasons": {
-      "no_recorded_attempt": 13,
+      "no_recorded_attempt": 14,
       "no_valid_first_forecast": 11
     }
   },
@@ -6283,7 +6283,7 @@
     "model_id": "60cab8d3153ef34c097830c93726f8a0de8125b2faf34922e9fc50e00e137706",
     "basis": "immutable pre-open generation receipts; independent public availability not verified",
     "record_counts": {
-      "not_recorded": 17,
+      "not_recorded": 18,
       "available": 12
     },
     "all": {
@@ -6705,7 +6705,7 @@
   },
   "publication_verified": {
     "verified_sessions": 3,
-    "verified_publication_rate": 0.10344827586206896,
+    "verified_publication_rate": 0.1,
     "generated_without_verified_publication": 2,
     "all": {
       "005930": {
@@ -13580,6 +13580,15 @@
         "missing or invalid required source data"
       ],
       "reason": "no_valid_first_forecast"
+    },
+    {
+      "target_date": "2026-12-17",
+      "matured": true,
+      "issued": false,
+      "attempt_count": 0,
+      "tickers": {},
+      "US_price_first": "not_recorded",
+      "reason": "no_recorded_attempt"
     }
   ],
   "limitations": [
@@ -13595,7 +13604,7 @@
     "No auto selection, retraining, threshold tuning, trading costs or PnL"
   ],
   "outcome_collection": {
-    "snapshot": "data/observations/us_kr_direction/49888415854-1/outcome_prices.json",
+    "snapshot": "data/observations/us_kr_direction/50098514785-1/outcome_prices.json",
     "errors": []
   }
 }
