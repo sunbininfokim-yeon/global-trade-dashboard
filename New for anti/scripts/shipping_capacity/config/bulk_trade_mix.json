@@ -2501,35 +2501,23 @@
  "routes_note_ko": "크기는 국가 쌍마다 실제 선박 구성 자료가 없어 대표 선형 하나로 배정합니다. 코드(C3·C5·TD3C·TD20·TD25·TC2·BLNG·BLPG…)가 붙은 항로는 Baltic Exchange 운임지수가 그 구간을 그 선형으로 정의한 것을 따랐고, 나머지는 거리 규칙(예: 원유 5,000해리 이상 VLCC)과 항구 한계(발트해 아프라막스 등)로 정했습니다.",
  "route_picks": [
   {
-   "id": "bra_chn",
-   "label": "브라질 → 중국",
+   "id": "bra_ea",
+   "label": "브라질 → 동아시아 (중국·일본·한국·대만)",
    "from": [
     "BRA"
    ],
    "to": [
-    "CHN"
-   ]
-  },
-  {
-   "id": "aus_chn",
-   "label": "호주 → 중국",
-   "from": [
-    "AUS"
-   ],
-   "to": [
-    "CHN"
+    "east_asia"
    ]
   },
   {
    "id": "aus_nea",
-   "label": "호주 → 일본·한국·대만",
+   "label": "호주 → 동북아 (중국·일본·한국·대만)",
    "from": [
     "AUS"
    ],
    "to": [
-    "JPN",
-    "KOR",
-    "TWN"
+    "east_asia"
    ]
   },
   {
@@ -2564,13 +2552,14 @@
   },
   {
    "id": "idn_asia",
-   "label": "인도네시아 → 중국·인도",
+   "label": "인도네시아 → 아시아",
    "from": [
     "IDN"
    ],
    "to": [
-    "CHN",
-    "IND"
+    "east_asia",
+    "southeast_asia",
+    "south_asia"
    ]
   },
   {
