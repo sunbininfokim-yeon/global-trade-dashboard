@@ -1,0 +1,89 @@
+name: Preview Worker version
+
+# A reviewable URL for a branch before it reaches main. Pushing a branch named
+# preview/<name> uploads a new Worker *version* with a preview alias -- it is
+# never deployed, so production keeps serving whatever deploy.yml last shipped.
+#
+#   https://<name>-global-trade-dashboard.sunbin-info-kim.workers.dev
+#
+# The version shares production's bindings (KV API_CACHE, secrets, vars):
+# /api/* on the preview reads and writes the same cache. Cron triggers only
+# fire for the deployed version, not for previews.
+#
+# Only branches in this repository trigger it (pushes need write access), and
+# it never runs for pull_request events, so no fork code sees the token.
+
+on:
+  push:
+    branches: ['preview/**']
+
+concurrency:
+  group: preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    if: github.repository == 'sunbininfokim-yeon/global-trade-dashboard'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      # Same asset packing and file-count guard as deploy.yml.
+      - name: Pack bilateral trade parts and check the asset count
+        run: |
+          python3 tools/ops/pack_bilateral_parts.py
+          python3 tools/ops/count_assets.py
+      - name: Upload preview version
+        id: upload
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          alias=$(printf '%s' "${GITHUB_REF_NAME#preview/}" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9-' '-' | sed 's/--*/-/g; s/^-//; s/-$//' | cut -c1-40)
+          echo "alias=$alias" >> "$GITHUB_OUTPUT"
+          npx --yes wrangler@4 versions upload --preview-alias "$alias" --message "preview ${GITHUB_SHA::9} (${GITHUB_REF_NAME})" 2>&1 | tee upload.log
+      - name: Smoke-test the preview URL
+        env:
+          ALIAS: ${{ steps.upload.outputs.alias }}
+        run: |
+          url="https://${ALIAS}-global-trade-dashboard.sunbin-info-kim.workers.dev"
+          echo "### Preview" >> "$GITHUB_STEP_SUMMARY"
+          echo "$url" >> "$GITHUB_STEP_SUMMARY"
+          grep -Eo 'https://[^ ]*workers\.dev[^ ]*' upload.log | sort -u | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY" || true
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$url/" || true)
+            echo "attempt $i: HTTP $code"
+            [ "$code" = 200 ] && break
+            sleep 10
+          done
+          # Content checks: the page this branch is about, one data file, and
+          # that the Worker (/api/*) runs on the preview too.
+          for path in / /public/data/resource_monitor/index.json /public/data/resource_monitor/countries/SAU.json '/api/ticker?limit=1'; do
+            curl -s -o /dev/null -w "$path HTTP %{http_code} %{size_download}B\n" "$url$path"
+          done
+          printf 'resource_monitor menu link on preview: '; curl -s "$url/" | grep -c 'data-target="resource_monitor"' || true
+      # A real render of the preview, kept as an artifact for review.
+      - name: Screenshot the preview
+        continue-on-error: true
+        # Live tickers keep the page busy, so --virtual-time-budget alone can
+        # hang headless Chrome (2026-12-17: 15+ min). Hard caps on both.
+        timeout-minutes: 5
+        env:
+          ALIAS: ${{ steps.upload.outputs.alias }}
+        run: |
+          url="https://${ALIAS}-global-trade-dashboard.sunbin-info-kim.workers.dev"
+          mkdir -p shots
+          for spec in "resource_monitor:1440,900" "resource_monitor:390,844"; do
+            path=${spec%%:*}; size=${spec#*:}
+            timeout 90 google-chrome --headless=new --no-sandbox --hide-scrollbars --window-size="$size" \
+              --virtual-time-budget=20000 --screenshot="shots/${path}_${size/,/x}.png" "$url/$path" || true
+          done
+          ls -la shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preview-screenshots
+          path: shots/
+          if-no-files-found: ignore
+          retention-days: 7
