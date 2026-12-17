@@ -3365,7 +3365,7 @@
 
   const renderGlobalFlowsInto = mount => {
     mount.innerHTML = '<p class="shipping-empty">30개 경제권 교역 자료를 불러오는 중…</p>';
-    Promise.all([loadGlobalMix(), loadGlobalLanes(), loadWorldGeo().catch(() => null), loadIntraAsia().catch(() => null), loadFuelMarket().catch(() => null)]).then(([mix, lanes, geo, monitor, fuelMarket]) => {
+    Promise.all([loadGlobalMix(), loadGlobalLanes(), loadWorldGeo().catch(() => null), loadIntraAsia().catch(() => null), loadFuelMarket().catch(() => null), window.ShippingBunker?.pricesReady]).then(([mix, lanes, geo, monitor, fuelMarket]) => {
       if (!mount.isConnected) return;
       const countries = asArray(mix.countries);
       const pairs = asArray(mix.pairs);
@@ -3663,7 +3663,7 @@
             if (same) same.ids.push(row.id); else acc.push({ ...row, ids: [row.id] });
             return acc;
           }, []).slice(0, 2);
-        return `<div class="shipping-callout gflow-fuel"><strong>배 한 척 편도 연료</strong> <small style="color:#94a3b8">(대형 컨테이너선 MRV 상위 25% ${formatNumber(mrvBurn, 0)}t/일 · ${FUEL_SPEED_KN}노트 · VLSFO $${formatNumber(prices.vlsfo)}/t 가정)</small><br>
+        return `<div class="shipping-callout gflow-fuel"><strong>배 한 척 편도 연료</strong> <small style="color:#94a3b8">(대형 컨테이너선 MRV 상위 25% ${formatNumber(mrvBurn, 0)}t/일 · ${FUEL_SPEED_KN}노트 · VLSFO $${formatNumber(prices.vlsfo)}/t${prices.basis === 'brent' ? ` · 브렌트 $${formatNumber(prices.brent.value, 2)} 연동 추정` : ' 가정'})</small><br>
           ${formatNumber(lane.distance_nm)}nm · 약 ${formatNumber(v.seaDays, 1)}일 · 연료 ${formatNumber(v.fuelT, 0)}t · <strong>$${formatNumber(v.costUsd / 1e6, 2)}M</strong>
           ${detours.map(({ ids, d, diverted, x }) => `<br>${escapeHtml(ids.map(corridorName).join('·'))} 우회 시${diverted ? ' (지금 실제로 우회 중)' : ''}: +${formatNumber(d.extra_nm)}nm · +${formatNumber(x.days, 1)}일 · 연료 +${formatNumber(x.fuelT, 0)}t · <strong>+$${formatNumber(x.costUsd / 1e6, 2)}M</strong>`).join('')}
           <br><button type="button" class="shipping-link-button" data-gflow-goto="shipping_bunker">벙커 계산기에서 배 크기·속도·가격 바꿔 보기 →</button></div>`;
@@ -3881,7 +3881,7 @@
 
   const renderBulkFlowsInto = mount => {
     mount.innerHTML = '<p class="shipping-empty">벌크 화물 자료를 불러오는 중…</p>';
-    Promise.all([loadBulkMix(), loadBulkLanes(), loadWorldGeo().catch(() => null), loadFuelMarket().catch(() => null), loadGasPrices().catch(() => null)]).then(([mix, lanes, geo, fuelMarket, gasPrices]) => {
+    Promise.all([loadBulkMix(), loadBulkLanes(), loadWorldGeo().catch(() => null), loadFuelMarket().catch(() => null), loadGasPrices().catch(() => null), window.ShippingBunker?.pricesReady]).then(([mix, lanes, geo, fuelMarket, gasPrices]) => {
       if (!mount.isConnected) return;
       const segs = asArray(mix.segments);
       const segOf = id => segs.find(s => s.id === id);
@@ -4143,7 +4143,7 @@
         const detours = Object.entries(lane.closure_detours || {}).filter(([, d]) => !d.no_alternative && d.extra_nm > 100)
           .map(([id, d]) => ({ id, d, x: eng.detourExtra({ extraNm: d.extra_nm, speedKn: c.speed_kn, burnPerSeaDay: burn, priceUsd: prices.vlsfo }) }))
           .sort((a, b) => b.d.extra_nm - a.d.extra_nm).slice(0, 2);
-        return `<div class="shipping-callout gflow-fuel"><strong>${escapeHtml(c.class_ko)} 한 척 만재 편도 연료</strong> <small style="color:#94a3b8">(${escapeHtml(c.dwt_ko || '')} · MRV ${escapeHtml(c.mrv_type)} ${escapeHtml(c.mrv_pct)} ${formatNumber(burn, 0)}t/일 · ${formatNumber(c.speed_kn, 1)}노트 · VLSFO $${formatNumber(prices.vlsfo)}/t 가정)</small><br>
+        return `<div class="shipping-callout gflow-fuel"><strong>${escapeHtml(c.class_ko)} 한 척 만재 편도 연료</strong> <small style="color:#94a3b8">(${escapeHtml(c.dwt_ko || '')} · MRV ${escapeHtml(c.mrv_type)} ${escapeHtml(c.mrv_pct)} ${formatNumber(burn, 0)}t/일 · ${formatNumber(c.speed_kn, 1)}노트 · VLSFO $${formatNumber(prices.vlsfo)}/t${prices.basis === 'brent' ? ` · 브렌트 $${formatNumber(prices.brent.value, 2)} 연동 추정` : ' 가정'})</small><br>
           ${c.mrv_note_ko ? `<small style="color:#94a3b8">${escapeHtml(c.mrv_note_ko)}</small><br>` : ''}${formatNumber(lane.distance_nm)}nm · 약 ${formatNumber(v.seaDays, 1)}일 · 연료 ${formatNumber(v.fuelT, 0)}t · <strong>$${formatNumber(v.costUsd / 1e6, 2)}M</strong> <small style="color:#94a3b8">(한 번에 약 ${formatMt(c.cargo_t)} · 돌아올 땐 빈 배)</small>
           ${detours.map(({ id, d, x }) => `<br>${escapeHtml(corridorName(id))} 막히면: +${formatNumber(d.extra_nm)}nm · +${formatNumber(x.days, 1)}일 · 연료 +${formatNumber(x.fuelT, 0)}t · <strong>+$${formatNumber(x.costUsd / 1e6, 2)}M</strong>`).join('')}
           ${lngFuelLines(c, v, burn)}
