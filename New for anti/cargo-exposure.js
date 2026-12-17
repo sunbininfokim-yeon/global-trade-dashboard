@@ -222,7 +222,16 @@
   const corridorLanes = (model, corridorId, segId) =>
     [...(model.laneFlows[corridorId]?.[segId]?.values() || [])].sort((a, b) => b.q - a.q);
 
-  const api = { corridorLanes, insideCorridor, closureImpact, build, countryMatrix, corridorRanking, corridorTotals, SKIP_CORRIDORS, CONTAINER };
+  // Share of a country's own use: only for fuels with a national demand series
+  // (energy_balance_outlook: annual PJ). Cargo tonnes -> PJ by heat content.
+  const FUEL_OF = { lng: 'gas', coal: 'coal' };
+  const GJ_PER_T = { lng: 49.2, coal: 25 };   // LNG 순발열량, 수입 유연탄 평균 근사
+  const consumptionShare = ({ q, segId, days = 365, demandPj, gjPerT = GJ_PER_T[segId] }) => {
+    if (!FUEL_OF[segId] || !(demandPj > 0) || !(gjPerT > 0) || !(days > 0)) return null;
+    return (q * gjPerT / 1e6) / (demandPj * days / 365);
+  };
+
+  const api = { consumptionShare, FUEL_OF, GJ_PER_T, corridorLanes, insideCorridor, closureImpact, build, countryMatrix, corridorRanking, corridorTotals, SKIP_CORRIDORS, CONTAINER };
   if (typeof window !== 'undefined') window.CargoExposure = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

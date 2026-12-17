@@ -5065,14 +5065,28 @@
     }
     return exposureModelPromise;
   };
+  const loadEnergyBalance = lazyJson('/public/data/energy_balance_outlook_v1.json');
+  // 나라별 연간 수요(PJ): 최신 실적. 석탄·가스만 있다.
+  const demandPjOf = (balance, iso, fuel) => {
+    const series = balance?.regions?.[iso]?.annual?.[fuel]?.actual;
+    const last = Array.isArray(series) ? series[series.length - 1] : null;
+    return last && last.value > 0 ? { pj: last.value, year: last.period } : null;
+  };
   const IMPACT_DAYS = [7, 14, 28, 56, 90];
   const impactState = { days: 28, closure: 1, iso: 'KOR', layer: 't' };
 
   const renderImpactInto = (data, mount, chokepointId) => {
     mount.innerHTML = '<p class="shipping-empty">국가 쌍 교역 자료를 불러오는 중…</p>';
-    Promise.all([loadExposureModel(), loadWorldGeo().catch(() => null)]).then(([{ model, bulk, container }, geo]) => {
+    Promise.all([loadExposureModel(), loadWorldGeo().catch(() => null), loadEnergyBalance().catch(() => null)]).then(([{ model, bulk, container }, geo, balance]) => {
       if (!mount.isConnected) return;
       const engine = window.CargoExposure;
+      // 기간 차질량이 그 나라 그 연료 소비의 몇 %인가 (석탄·가스만)
+      const useShare = (iso, segId, q) => {
+        const fuel = engine.FUEL_OF[segId];
+        const d = fuel && demandPjOf(balance, iso, fuel);
+        const v = d ? engine.consumptionShare({ q, segId, days: impactState.days, demandPj: d.pj }) : null;
+        return v === null ? null : { share: v, fuel: fuel === 'gas' ? '가스' : '석탄', year: d.year };
+      };
       const via = asArray(bulk?.corridors).find(c => c.id === chokepointId)?.via_ko
         || asArray(container?.closures).find(c => c.id === chokepointId)?.via_ko || '';
       const point = asArray(data.ui?.chokepoints).find(p => p.id === chokepointId);
@@ -5153,25 +5167,34 @@
           if (!(val > 0)) return;
           const row = byCountry.get(i.iso3) || { iso3: i.iso3, name_ko: i.name_ko, total: 0, parts: [] };
           row.total += val;
-          row.parts.push({ seg: s.segment, val });
+          row.parts.push({ seg: s.segment, val, importShare: val / (i.total * r.factor), use: useShare(i.iso3, s.segment.id, val) });
           byCountry.set(i.iso3, row);
         }));
         const bars = [...byCountry.values()].sort((a, b) => b.total - a.total).slice(0, 10);
+        // 수입 대비: 막대에 든 품목들의 그 나라 기간 수입 합계 대비
+        bars.forEach(b => {
+          const imports = b.parts.reduce((a, p) => a + (model.flows.import[b.iso3]?.[p.seg.id]?.total || 0), 0) * r.factor;
+          b.importShare = imports > 0 ? b.total / imports : null;
+          b.uses = b.parts.filter(p => p.use && p.use.share >= 0.005);   // 0.5% 미만은 막대 옆에서 생략(툴팁에는 남음)
+        });
+        const shareTxt = p => `${escapeHtml(p.seg.name_ko)} ${fmtQ(p.val, barUnit)} · 수입의 ${pct(p.importShare)}${p.use ? ` · ${p.use.fuel} 소비의 ${pct(p.use.share)}` : ''}`;
         const maxBar = Math.max(1, ...bars.map(b => b.total));
         const barHtml = !bars.length ? '' : `
           <h3 class="expo-h">${useCut ? '수입이 끊기는 양' : '돌아오느라 늦어지는 수입'} · 상위 ${bars.length}개국 (${barUnit === 'usd' ? '컨테이너' : '벌크'}, ${period})</h3>
           <div class="impact-bars">${bars.map(b => `
             <div class="impact-bar-row${b.iso3 === impactState.iso ? ' is-mine' : ''}">
               <span class="impact-bar-name">${escapeHtml(b.name_ko)}</span>
-              <div class="impact-bar-track">${b.parts.sort((x, y) => y.val - x.val).map(p => `<i style="width:${(p.val / maxBar * 100).toFixed(2)}%;background:${p.seg.color}" title="${escapeHtml(`${p.seg.name_ko} ${fmtQ(p.val, barUnit)}`)}"></i>`).join('')}</div>
+              <div class="impact-bar-track">${b.parts.sort((x, y) => y.val - x.val).map(p => `<i style="width:${(p.val / maxBar * 100).toFixed(2)}%;background:${p.seg.color}" title="${shareTxt(p)}"></i>`).join('')}</div>
               <span class="impact-bar-val">${fmtQ(b.total, barUnit)}</span>
+              <span class="impact-bar-share">${b.importShare !== null ? `수입의 ${pct(b.importShare)}` : ''}${b.uses.map(p => `<em>${escapeHtml(p.use.fuel)} 소비 ${pct(p.use.share)}</em>`).join('')}</span>
             </div>`).join('')}</div>
+          <p class="shipping-note" style="margin:4px 0 0">수입의 % = 막대에 든 품목들의 그 나라 같은 기간 수입량 대비. 소비의 % = 석탄·가스만, 에너지 수급 전망의 나라별 연간 수요(${escapeHtml([...new Set(bars.flatMap(b => b.uses.map(p => p.use.year)))].join('·') || '최신')}년, PJ) 대비이고 LNG 49.2·석탄 25 GJ/t로 환산했습니다(${escapeHtml(Object.keys(balance?.regions || {}).length ? `${Object.keys(balance.regions).length}개 경제권` : '자료 없음')}). 원유·석유제품은 나라별 소비 자료가 아직 없어 수입 대비만 표시합니다. 막대에 마우스를 올리면 품목별로 나옵니다.</p>
           <div class="mix-legend">${barSegs.filter(s => bars.some(b => b.parts.some(p => p.seg.id === s.segment.id))).map(s => `<span><i style="background:${s.segment.color}"></i>${escapeHtml(s.segment.name_ko)}</span>`).join('')}</div>`;
 
         const mine = r.country.filter(x => x.cut_q > 0 || x.delayed_q > 0);
         const mineText = !mine.length ? `${escapeHtml(name(impactState.iso))}의 수입은 ${escapeHtml(cname)}을 거의 지나지 않습니다.`
           : mine.map(x => x.cut_q > 0
-            ? `<li><strong>${escapeHtml(x.segment.name_ko)}</strong> 수입의 ${pct(x.stranded_share)}가 끊김 → ${period} 동안 <strong style="color:#f87171">${fmtQ(x.cut_q, x.segment.unit)}</strong> 차질 (하루 ${x.segment.unit === 'usd' && x.per_day_cut < 1e6 ? '$1M 미만' : fmtQ(x.per_day_cut, x.segment.unit)}) <small style="color:#94a3b8">${x.partners.slice(0, 3).map(([iso]) => escapeHtml(name(iso))).join('·')}</small></li>`
+            ? `<li><strong>${escapeHtml(x.segment.name_ko)}</strong> 수입의 ${pct(x.stranded_share)}가 끊김${(u => u ? ` (${u.fuel} 소비의 ${pct(u.share)})` : '')(useShare(impactState.iso, x.segment.id, x.cut_q))} → ${period} 동안 <strong style="color:#f87171">${fmtQ(x.cut_q, x.segment.unit)}</strong> 차질 (하루 ${x.segment.unit === 'usd' && x.per_day_cut < 1e6 ? '$1M 미만' : fmtQ(x.per_day_cut, x.segment.unit)}) <small style="color:#94a3b8">${x.partners.slice(0, 3).map(([iso]) => escapeHtml(name(iso))).join('·')}</small></li>`
             : `<li><strong>${escapeHtml(x.segment.name_ko)}</strong> 수입의 ${pct(x.share)}가 돌아옴 → ${fmtQ(x.delayed_q, x.segment.unit)}이 ${finite(x.avg_extra_nm) ? `평균 +${formatNumber(x.avg_extra_nm)}해리` : '우회해'} 늦게 도착</li>`).join('');
         mount.innerHTML = `
           <div class="shipping-sim-row" style="flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px">

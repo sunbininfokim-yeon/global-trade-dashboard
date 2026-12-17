@@ -106,3 +106,10 @@ test('봉쇄 영향: 우회로 없는 몫은 끊기고 나머지는 지연, 기�
   assert.equal(p.delayed_q, 20 / 5 / 2);
   assert.equal(p.extra_days, 4000 / (13 * 24));
 });
+
+test('소비 대비: 석탄·LNG만, 발열량으로 PJ 환산해 기간 수요와 비교', () => {
+  // LNG 1백만t × 49.2 GJ/t = 49.2 PJ, 연 492 PJ 수요의 73일분(98.4 PJ) 대비 50%
+  assert.equal(E.consumptionShare({ q: 1e6, segId: 'lng', days: 73, demandPj: 492 }), 0.5);
+  assert.equal(E.consumptionShare({ q: 1e6, segId: 'crude', days: 73, demandPj: 492 }), null);
+  assert.equal(E.consumptionShare({ q: 1e6, segId: 'coal', days: 365, demandPj: 0 }), null);
+});

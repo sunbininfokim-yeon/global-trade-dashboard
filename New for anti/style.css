@@ -8124,9 +8124,15 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .impact-map-head { justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin: 14px 0 8px; }
 .impact-via { color: #fbbf24; font-size: 13px; }
 .impact-bars { display: grid; gap: 6px; margin: 6px 0 4px; }
-.impact-bar-row { display: grid; grid-template-columns: 96px 1fr 84px; align-items: center; gap: 8px; font-size: 13px; }
+.impact-bar-row { display: grid; grid-template-columns: 96px 1fr 84px 150px; align-items: center; gap: 8px; font-size: 13px; }
 .impact-bar-row.is-mine .impact-bar-name { color: #f8fafc; font-weight: 700; }
 .impact-bar-name { color: #cbd5e1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .impact-bar-track { display: flex; height: 16px; background: rgba(148,163,184,.12); border-radius: 4px; overflow: hidden; }
 .impact-bar-track i { display: block; height: 100%; }
 .impact-bar-val { text-align: right; font-weight: 600; color: #f8fafc; }
+.impact-bar-share { color: #94a3b8; font-size: 12px; display: flex; flex-wrap: wrap; gap: 2px 8px; }
+.impact-bar-share em { font-style: normal; color: #fbbf24; }
+@media (max-width: 640px) {
+  .impact-bar-row { grid-template-columns: 72px 1fr 70px; }
+  .impact-bar-share { grid-column: 2 / -1; }
+}
