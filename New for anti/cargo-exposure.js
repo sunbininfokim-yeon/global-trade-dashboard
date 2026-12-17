@@ -160,13 +160,47 @@
 
   // What crosses one corridor, by segment (each flow counted once, on the import side).
   const corridorTotals = (model, corridorId) => model.segments.map(s => {
-    let q = 0, stranded = 0;
+    let q = 0, stranded = 0, detour = 0, nmq = 0, nmBase = 0;
     Object.values(model.flows.import).forEach(segs => {
       const cell = segs[s.id]?.by[corridorId];
-      if (cell) { q += cell.q; stranded += cell.stranded; }
+      if (cell) { q += cell.q; stranded += cell.stranded; detour += cell.detour; nmq += cell.nmq; nmBase += cell.nmBase; }
     });
-    return { segment: s, q, stranded };
+    return { segment: s, q, stranded, detour, avg_extra_nm: nmBase > 0 ? nmq / nmBase : null };
   }).filter(r => r.q > 0);
+
+  // A closure of `days` at `closure` (0-1) of normal traffic. Annual flows are
+  // spread evenly over the year: no stocks, no seasonality, no pipelines that
+  // bypass the strait -- an upper bound on what stops arriving.
+  const closureImpact = (model, corridorId, { days = 28, closure = 1, iso = null, speedKn = { t: 13, usd: 16 } } = {}) => {
+    const f = Math.max(0, days) / 365 * Math.max(0, Math.min(1, closure));
+    const segments = corridorTotals(model, corridorId).map(t => {
+      const kn = speedKn[t.segment.unit] || 13;
+      const importers = corridorRanking(model, corridorId, t.segment.id, 'import')
+        .filter(r => !insideCorridor(model, r.iso3, corridorId));
+      const exporters = corridorRanking(model, corridorId, t.segment.id, 'export');
+      return {
+        segment: t.segment,
+        annual_q: t.q,
+        cut_q: t.stranded * f,
+        delayed_q: t.detour * f,
+        avg_extra_nm: t.avg_extra_nm,
+        extra_days: t.avg_extra_nm ? t.avg_extra_nm / (kn * 24) : null,
+        importers, exporters
+      };
+    });
+    const country = !iso ? [] : countryMatrix(model, iso, 'import')
+      .map(r => ({ row: r, cell: r.cells[corridorId] }))
+      .filter(x => x.cell)
+      .map(({ row, cell }) => ({
+        segment: row.segment, total: row.total, share: cell.share, stranded_share: cell.stranded_share,
+        cut_q: row.total * cell.stranded_share * f,
+        delayed_q: Math.max(0, cell.q - row.total * cell.stranded_share) * f,
+        per_day_cut: row.total * cell.stranded_share * Math.min(1, Math.max(0, closure)) / 365,
+        avg_extra_nm: cell.avg_extra_nm,
+        partners: cell.partners
+      }));
+    return { days, closure, factor: f, segments, country };
+  };
 
   // A country whose own ports sit inside the corridor (Gulf states for Hormuz):
   // nearly all its sea trade, in and out, crosses it with no way round. Ranking them first says
@@ -188,7 +222,7 @@
   const corridorLanes = (model, corridorId, segId) =>
     [...(model.laneFlows[corridorId]?.[segId]?.values() || [])].sort((a, b) => b.q - a.q);
 
-  const api = { corridorLanes, insideCorridor, build, countryMatrix, corridorRanking, corridorTotals, SKIP_CORRIDORS, CONTAINER };
+  const api = { corridorLanes, insideCorridor, closureImpact, build, countryMatrix, corridorRanking, corridorTotals, SKIP_CORRIDORS, CONTAINER };
   if (typeof window !== 'undefined') window.CargoExposure = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

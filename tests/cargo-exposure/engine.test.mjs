@@ -90,3 +90,19 @@ test('해협 안쪽 나라: 바다 교역 대부분이 우회로 없이 그 해�
   assert.equal(E.insideCorridor(model, 'KOR', 'hormuz'), false);   // 60/90, 미국산은 우회 가능
   assert.equal(E.insideCorridor(model, 'USA', 'panama'), false);   // 우회로가 있으면 안쪽이 아니다
 });
+
+test('봉쇄 영향: 우회로 없는 몫은 끊기고 나머지는 지연, 기간·강도에 비례', () => {
+  const r = E.closureImpact(model, 'hormuz', { days: 73, closure: 1, iso: 'KOR' });   // 73일 = 1/5년
+  const crude = r.segments.find(s => s.segment.id === 'crude');
+  assert.equal(crude.cut_q, 60 / 5);
+  assert.equal(crude.delayed_q, 0);
+  assert.deepEqual(crude.importers.map(i => i.iso3), ['KOR']);
+  const kor = r.country.find(x => x.segment.id === 'crude');
+  assert.equal(kor.cut_q, 12);
+  assert.equal(kor.per_day_cut, 60 / 365);
+  const half = E.closureImpact(model, 'panama', { days: 73, closure: 0.5, iso: 'KOR' });
+  const p = half.segments.find(s => s.segment.id === 'crude');
+  assert.equal(p.cut_q, 0);
+  assert.equal(p.delayed_q, 20 / 5 / 2);
+  assert.equal(p.extra_days, 4000 / (13 * 24));
+});

@@ -48,7 +48,7 @@
     shipping_simulator: {
       eyebrow: 'SHOCK SIMULATOR',
       title: '봉쇄 시뮬레이터',
-      desc: '해협을 고르고 봉쇄가 번지는 순서대로 봅니다. 선복 흡수·백로그 → 정기 서비스(TEU) → 다른 항로·역내 아시아로의 캐스케이딩. 모든 값은 엔진이 미리 계산했으며 브라우저에서 다시 계산하지 않습니다.'
+      desc: '해협을 고르고 봉쇄가 번지는 순서대로 봅니다. 선복 흡수·백로그 → 정기 서비스(TEU) → 다른 항로·역내 아시아로의 캐스케이딩. ①~④는 엔진이 미리 계산한 값이고, ⑤ 영향 화물·수입국은 해협 노출도와 같은 국가 쌍 교역에 봉쇄 기간·강도를 곱해 브라우저에서 바로 계산합니다.'
     },
     shipping_netzero: {
       eyebrow: 'NET ZERO PATHWAY',
@@ -2874,8 +2874,10 @@
   // drops path segments, so the strait rides over in this instead.
   let pendingSimulatorChokepoint = null;
 
-  const openSimulatorFor = chokepointId => {
+  let pendingSimulatorStep = null;
+  const openSimulatorFor = (chokepointId, step = null) => {
     pendingSimulatorChokepoint = chokepointId;
+    pendingSimulatorStep = step;
     document.querySelector('.dropdown a[data-target="shipping_simulator"]')?.click();
   };
 
@@ -2885,7 +2887,8 @@
     ['absorb', '① 선복 흡수·백로그'],
     ['service', '② 정기 서비스 (TEU)'],
     ['cascade', '③ 캐스케이딩·역내 아시아'],
-    ['fuel', '④ 연료·탄소 비용']
+    ['fuel', '④ 연료·탄소 비용'],
+    ['impact', '⑤ 영향 화물·수입국']
   ];
 
   const renderSimulator = (data, root) => {
@@ -2894,7 +2897,8 @@
     const segs = window.location.pathname.split('/').slice(2).filter(Boolean);
     let chokepointId = [pendingSimulatorChokepoint, segs[0]].find(id => points.some(point => point.id === id)) || points[0]?.id;
     pendingSimulatorChokepoint = null;
-    let step = SIMULATOR_STEPS.some(([key]) => key === segs[1]) ? segs[1] : 'absorb';
+    let step = [pendingSimulatorStep, segs[1]].find(key => SIMULATOR_STEPS.some(([k]) => k === key)) || 'absorb';
+    pendingSimulatorStep = null;
 
     root.innerHTML = pageShell('shipping_simulator', `
       <p class="shipping-panel-kicker shipping-sim-caption">해협</p>
@@ -2916,7 +2920,9 @@
       absorb: () => true,
       service: () => capeLoopRows(data, chokepointId).length > 0,
       cascade: () => cascadeApplies(data, chokepointId),
-      fuel: () => fuelCostRows(data, chokepointId).length > 0
+      fuel: () => fuelCostRows(data, chokepointId).length > 0,
+      // 국가 쌍 교역 모델에 있는 해협만 (희망봉·외레순 제외)
+      impact: () => !['cape_good_hope', 'oresund'].includes(chokepointId)
     })[key]();
     const unavailableTitle = key => key === 'fuel' && capeLoopRows(data, chokepointId).length
       ? 'EMSA MRV 연료 분포 수집 후 표시됩니다 (자료 대기)'
@@ -2948,6 +2954,9 @@
         bindCascadeChart(pane, data, chokepointId);
         bindCascadeMap(pane, data);
         attachBacktest(pane);
+      } else if (step === 'impact') {
+        pane.innerHTML = '<div></div>';
+        renderImpactInto(data, pane.firstElementChild, chokepointId);
       } else {
         pane.innerHTML = '<div></div>';
         renderFuelCostInto(data, pane.firstElementChild, chokepointId);
@@ -4887,14 +4896,8 @@
     const engine = window.CargoExposure;
     if (!engine) { mount.innerHTML = '<p class="shipping-empty">노출도 계산 모듈을 불러오지 못했습니다.</p>'; return; }
 
-    Promise.all([
-      loadBulkMix().catch(() => null), loadBulkLanes().catch(() => null),
-      loadGlobalMix().catch(() => null), loadGlobalLanes().catch(() => null),
-      loadWorldGeo().catch(() => null)
-    ]).then(([bulk, bulkLanes, container, containerLanes, geo]) => {
+    Promise.all([loadExposureModel(), loadWorldGeo().catch(() => null)]).then(([{ model, bulk }, geo]) => {
       if (!mount.isConnected) return;
-      if (!bulk && !container) { mount.innerHTML = '<p class="shipping-empty">벌크·컨테이너 교역 자료가 아직 없습니다.</p>'; return; }
-      const model = engine.build({ bulk, bulkLanes, container, containerLanes });
       const corridorName = id => model.corridors.find(c => c.id === id)?.name_ko || id;
       const fmtQ = (q, unit) => unit === 'usd' ? formatUsdShort(q) : formatMt(q);
       const points = asArray(data.ui?.chokepoints);
@@ -4953,7 +4956,7 @@
             <div style="margin-top:8px">${cell.partners.slice(0, 6).map(([iso, q]) => `<span class="shipping-chip">${escapeHtml(name(iso))} ${fmtQ(q, sel.segment.unit)}</span>`).join(' ')}</div>
             <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
               <button type="button" class="shipping-link-button" data-expo-goto="${escapeHtml(corrId)}|${escapeHtml(segId)}">${escapeHtml(corridorName(corrId))}을 지나는 다른 나라 보기 →</button>
-              ${simIds.has(corrId) ? `<button type="button" class="shipping-link-button" data-open-simulator="${escapeHtml(corrId)}">봉쇄 시뮬레이터 →</button>` : ''}
+              ${simIds.has(corrId) ? `<button type="button" class="shipping-link-button" data-open-simulator="${escapeHtml(corrId)}">봉쇄 시 영향 →</button>` : ''}
             </div>
           </div>`;
         return `
@@ -5036,12 +5039,106 @@
         }));
         mount.querySelectorAll('[data-expo-corridor]').forEach(b => b.addEventListener('click', () => { expoState.corridor = b.dataset.expoCorridor; expoState.seg = null; draw(); }));
         mount.querySelectorAll('[data-expo-seg]').forEach(b => b.addEventListener('click', () => { expoState.seg = b.dataset.expoSeg; draw(); }));
-        mount.querySelectorAll('[data-open-simulator]').forEach(b => b.addEventListener('click', () => openSimulatorFor(b.dataset.openSimulator)));
+        mount.querySelectorAll('[data-open-simulator]').forEach(b => b.addEventListener('click', () => openSimulatorFor(b.dataset.openSimulator, 'impact')));
       };
       draw();
     }).catch(error => {
       console.error('exposure failed', error);
       if (mount.isConnected) mount.innerHTML = '<p class="shipping-empty">해협 노출도를 계산하지 못했습니다.</p>';
+    });
+  };
+
+  // ⑤ 영향 화물·수입국 (봉쇄 시뮬레이터). 해협 노출도와 같은 모델에 봉쇄 기간과
+  // 강도만 곱한다: 우회로 없는 화물은 그만큼 끊기고, 나머지는 돌아가느라 늦는다.
+  let exposureModelPromise = null;
+  const loadExposureModel = () => {
+    if (!exposureModelPromise) {
+      exposureModelPromise = Promise.all([
+        loadBulkMix().catch(() => null), loadBulkLanes().catch(() => null),
+        loadGlobalMix().catch(() => null), loadGlobalLanes().catch(() => null)
+      ]).then(([bulk, bulkLanes, container, containerLanes]) => {
+        if (!window.CargoExposure) throw new Error('cargo-exposure.js 없음');
+        if (!bulk && !container) throw new Error('교역 자료 없음');
+        return { model: window.CargoExposure.build({ bulk, bulkLanes, container, containerLanes }), bulk, container };
+      });
+      exposureModelPromise.catch(() => { exposureModelPromise = null; });
+    }
+    return exposureModelPromise;
+  };
+  const IMPACT_DAYS = [7, 14, 28, 56, 90];
+  const impactState = { days: 28, closure: 1, iso: 'KOR' };
+
+  const renderImpactInto = (data, mount, chokepointId) => {
+    mount.innerHTML = '<p class="shipping-empty">국가 쌍 교역 자료를 불러오는 중…</p>';
+    loadExposureModel().then(({ model, bulk }) => {
+      if (!mount.isConnected) return;
+      const engine = window.CargoExposure;
+      const cname = model.corridors.find(c => c.id === chokepointId)?.name_ko;
+      if (!cname) { mount.innerHTML = '<p class="shipping-empty">이 해협은 국가 쌍 교역 모델에 없습니다.</p>'; return; }
+      const fmtQ = (q, unit) => unit === 'usd' ? formatUsdShort(q) : formatMt(q);
+      const name = iso => model.names[iso] || iso;
+      const pct = v => formatPct(v * 100, v > 0 && v < 0.01 ? 1 : 0);
+      const isos = Object.keys(model.flows.import).filter(iso => model.names[iso]).sort((a, b) => name(a).localeCompare(name(b), 'ko'));
+      if (!isos.includes(impactState.iso)) impactState.iso = isos.includes('KOR') ? 'KOR' : isos[0];
+
+      const draw = () => {
+        const r = engine.closureImpact(model, chokepointId, impactState);
+        const segs = r.segments.filter(s => s.annual_q >= EXPO_MIN[s.segment.unit] / 10);
+        const sumBy = (unit, key) => segs.filter(s => s.segment.unit === unit).reduce((a, s) => a + s[key], 0);
+        const cutT = sumBy('t', 'cut_q'), delT = sumBy('t', 'delayed_q');
+        const cutUsd = sumBy('usd', 'cut_q'), delUsd = sumBy('usd', 'delayed_q');
+        const anyCut = cutT > 0 || cutUsd > 0;
+        const period = `${impactState.days}일${impactState.closure < 1 ? ` · 통항 ${formatPct(impactState.closure * 100)} 차단` : ''}`;
+        const rows = segs.map(s => {
+          const imps = s.importers.filter(i => i.total >= EXPO_MIN[s.segment.unit] && i.share >= 0.01).slice(0, 3);
+          const exps = s.exporters.filter(i => i.total >= EXPO_MIN[s.segment.unit] && i.stranded_share > 0.5).slice(0, 2);
+          return `<tr>
+            <td><i class="mix-dot" style="background:${s.segment.color}"></i>${escapeHtml(s.segment.name_ko)}</td>
+            <td style="text-align:right;color:#94a3b8">${fmtQ(s.annual_q, s.segment.unit)}</td>
+            <td style="text-align:right;font-weight:600;color:${s.cut_q > 0 ? '#f87171' : '#64748b'}">${s.cut_q > 0 ? fmtQ(s.cut_q, s.segment.unit) : '—'}</td>
+            <td style="text-align:right">${s.delayed_q > 0 ? `${fmtQ(s.delayed_q, s.segment.unit)}${finite(s.extra_days) ? ` <small style="color:#94a3b8">+${formatNumber(s.extra_days, 1)}일</small>` : ''}` : '—'}</td>
+            <td style="color:#cbd5e1">${imps.map(i => `${escapeHtml(i.name_ko)} ${pct(i.share)}`).join(', ') || '—'}</td>
+            <td style="color:#94a3b8">${exps.map(i => escapeHtml(i.name_ko)).join(', ') || '—'}</td>
+          </tr>`;
+        }).join('');
+        const mine = r.country.filter(x => x.cut_q > 0 || x.delayed_q > 0);
+        const mineText = !mine.length ? `${escapeHtml(name(impactState.iso))}의 수입은 ${escapeHtml(cname)}을 거의 지나지 않습니다.`
+          : mine.map(x => x.cut_q > 0
+            ? `<li><strong>${escapeHtml(x.segment.name_ko)}</strong> 수입의 ${pct(x.stranded_share)}가 끊김 → ${period} 동안 <strong style="color:#f87171">${fmtQ(x.cut_q, x.segment.unit)}</strong> 차질 (하루 ${x.segment.unit === 'usd' && x.per_day_cut < 1e6 ? '$1M 미만' : fmtQ(x.per_day_cut, x.segment.unit)}) <small style="color:#94a3b8">${x.partners.slice(0, 3).map(([iso]) => escapeHtml(name(iso))).join('·')}</small></li>`
+            : `<li><strong>${escapeHtml(x.segment.name_ko)}</strong> 수입의 ${pct(x.share)}가 돌아옴 → ${fmtQ(x.delayed_q, x.segment.unit)}이 ${finite(x.avg_extra_nm) ? `평균 +${formatNumber(x.avg_extra_nm)}해리` : '우회해'} 늦게 도착</li>`).join('');
+        mount.innerHTML = `
+          <div class="shipping-sim-row" style="flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px">
+            <label class="shipping-panel-kicker">봉쇄 기간
+              <select class="shipping-select" data-impact-days>${IMPACT_DAYS.map(d => `<option value="${d}"${d === impactState.days ? ' selected' : ''}>${d}일</option>`).join('')}</select></label>
+            <label class="shipping-panel-kicker">강도
+              <select class="shipping-select" data-impact-closure>${[[1, '전면 봉쇄'], [0.5, '통항 절반']].map(([v, l]) => `<option value="${v}"${v === impactState.closure ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+            <label class="shipping-panel-kicker">나라
+              <select class="shipping-select" data-impact-iso>${isos.map(iso => `<option value="${iso}"${iso === impactState.iso ? ' selected' : ''}>${escapeHtml(name(iso))}</option>`).join('')}</select></label>
+          </div>
+          <div class="shipping-callout"><strong>${escapeHtml(name(impactState.iso))}</strong> · ${escapeHtml(cname)} ${period}
+            ${mine.length ? `<ul class="impact-list">${mineText}</ul>` : `<p style="margin:6px 0 0">${mineText}</p>`}</div>
+          <div class="shipping-kpi-grid" style="margin-top:12px">
+            ${kpi(`끊기는 벌크 (${period})`, cutT > 0 ? formatMt(cutT) : '없음', anyCut ? '우회로 없는 선적·도착분' : '이 해협은 바다로 돌아갈 길이 있습니다')}
+            ${kpi(`늦어지는 벌크 (${period})`, delT > 0 ? formatMt(delT) : '없음', '다른 바닷길로 우회')}
+            ${kpi(`컨테이너 화물 (${period})`, cutUsd + delUsd > 0 ? formatUsdShort(cutUsd + delUsd) : '없음', cutUsd > 0 ? `그중 끊김 ${formatUsdShort(cutUsd)}` : '모두 우회')}
+          </div>
+          ${table(['품목', { label: '연간 통과', align: 'right' }, { label: '끊김', align: 'right' }, { label: '우회·지연', align: 'right' }, '가장 크게 기대는 수입국', '막히는 수출국'], rows)}
+          <p class="shipping-note">연간 국가 쌍 교역(UN Comtrade ${escapeHtml(asArray(bulk?.years).join('·') || '')}, 컨테이너는 연환산)을 1년에 고르게 나눠 기간만큼 곱한 값입니다.
+            비축유·LNG 재고, 계절성, 해협을 피하는 파이프라인(사우디 동서 파이프라인, UAE 하브샨–푸자이라 등)은 넣지 않아 '끊김'은 상한입니다.
+            우회 일수는 벌크 13노트·컨테이너 16노트 편도 기준. 항만이 해협 안쪽인 나라는 수입국 순위에서 뺐고 수출국 칸에 나옵니다.
+            <button type="button" class="shipping-link-button" data-impact-expo>해협 노출도에서 나라별로 보기 →</button></p>`;
+        mount.querySelector('[data-impact-days]').addEventListener('change', e => { impactState.days = Number(e.target.value); draw(); });
+        mount.querySelector('[data-impact-closure]').addEventListener('change', e => { impactState.closure = Number(e.target.value); draw(); });
+        mount.querySelector('[data-impact-iso]').addEventListener('change', e => { impactState.iso = e.target.value; draw(); });
+        mount.querySelector('[data-impact-expo]').addEventListener('click', () => {
+          Object.assign(expoState, { mode: 'country', dir: 'import', iso: impactState.iso, cell: null });
+          document.querySelector('.dropdown a[data-target="shipping_exposure"]')?.click();
+        });
+      };
+      draw();
+    }).catch(error => {
+      console.error('impact failed', error);
+      if (mount.isConnected) mount.innerHTML = '<p class="shipping-empty">영향 화물을 계산하지 못했습니다.</p>';
     });
   };
 
