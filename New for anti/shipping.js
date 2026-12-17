@@ -5066,13 +5066,16 @@
     return exposureModelPromise;
   };
   const IMPACT_DAYS = [7, 14, 28, 56, 90];
-  const impactState = { days: 28, closure: 1, iso: 'KOR' };
+  const impactState = { days: 28, closure: 1, iso: 'KOR', layer: 't' };
 
   const renderImpactInto = (data, mount, chokepointId) => {
     mount.innerHTML = '<p class="shipping-empty">국가 쌍 교역 자료를 불러오는 중…</p>';
-    loadExposureModel().then(({ model, bulk }) => {
+    Promise.all([loadExposureModel(), loadWorldGeo().catch(() => null)]).then(([{ model, bulk, container }, geo]) => {
       if (!mount.isConnected) return;
       const engine = window.CargoExposure;
+      const via = asArray(bulk?.corridors).find(c => c.id === chokepointId)?.via_ko
+        || asArray(container?.closures).find(c => c.id === chokepointId)?.via_ko || '';
+      const point = asArray(data.ui?.chokepoints).find(p => p.id === chokepointId);
       const cname = model.corridors.find(c => c.id === chokepointId)?.name_ko;
       if (!cname) { mount.innerHTML = '<p class="shipping-empty">이 해협은 국가 쌍 교역 모델에 없습니다.</p>'; return; }
       const fmtQ = (q, unit) => unit === 'usd' ? formatUsdShort(q) : formatMt(q);
@@ -5101,6 +5104,70 @@
             <td style="color:#94a3b8">${exps.map(i => escapeHtml(i.name_ko)).join(', ') || '—'}</td>
           </tr>`;
         }).join('');
+        // 지도: 이 해협을 지나는 항로. 우회로 없는 항로는 빨간 실선, 돌아가는 항로는 주황 점선.
+        const layerUnit = impactState.layer === 'usd' && segs.some(s => s.segment.unit === 'usd') ? 'usd'
+          : segs.some(s => s.segment.unit === 't') ? 't' : 'usd';
+        const laneRows = new Map();
+        segs.filter(s => s.segment.unit === layerUnit).forEach(s => engine.corridorLanes(model, chokepointId, s.segment.id).forEach(l => {
+          const key = [l.lane.a, l.lane.b].sort().join('|') + (l.lane.key?.includes('#') ? l.lane.key.slice(l.lane.key.indexOf('#')) : '');
+          const row = laneRows.get(key) || { lane: l.lane, q: 0, top: {} };
+          row.q += l.q;
+          row.top[s.segment.id] = (row.top[s.segment.id] || 0) + l.q;
+          laneRows.set(key, row);
+        }));
+        const mapLanes = [...laneRows.values()].sort((a, b) => b.q - a.q).slice(0, 40);
+        const maxLane = Math.max(1, ...mapLanes.map(l => l.q));
+        const segName = id => model.segments.find(x => x.id === id)?.name_ko || id;
+        const [px, py] = point?.coordinates ? [gX(gWrap(point.coordinates[0])), gY(point.coordinates[1])] : [null, null];
+        const laneSvg = mapLanes.map(l => {
+          const cut = !!l.lane.closure_detours?.[chokepointId]?.no_alternative;
+          const top = Object.entries(l.top).sort((a, b) => b[1] - a[1])[0]?.[0];
+          return `<path d="${gPath(l.lane.path)}" fill="none" stroke="${cut ? '#ef4444' : '#f59e0b'}" stroke-width="${(0.8 + 6 * Math.sqrt(l.q / maxLane)).toFixed(1)}" stroke-linecap="round" ${cut ? '' : 'stroke-dasharray="6 5"'} opacity="${cut ? 0.8 : 0.7}">
+            <title>${escapeHtml(`${l.lane.a} ↔ ${l.lane.b} · ${segName(top)} 등 ${fmtQ(l.q, layerUnit)}/년 · ${cut ? '우회로 없음' : `우회 +${formatNumber(l.lane.closure_detours?.[chokepointId]?.extra_nm || 0)}해리`}`)}</title></path>`;
+        }).join('');
+        const mapHtml = !mapLanes.length ? '' : `
+          <div class="shipping-sim-row impact-map-head">
+            <div class="shipping-observed-type-controls" role="group" aria-label="지도 화물">
+              ${segs.some(s => s.segment.unit === 't') ? `<button type="button" data-impact-layer="t" aria-pressed="${layerUnit === 't'}">벌크 항로</button>` : ''}
+              ${segs.some(s => s.segment.unit === 'usd') ? `<button type="button" data-impact-layer="usd" aria-pressed="${layerUnit === 'usd'}">컨테이너 항로</button>` : ''}
+            </div>
+            ${via ? `<span class="impact-via">막히면: ${escapeHtml(via)}</span>` : ''}
+          </div>
+          <div class="cascade-map-wrap"><svg viewBox="0 0 ${GMAP.W} ${GMAP.H}" class="cascade-map-svg" role="img" aria-label="${escapeHtml(cname)} 봉쇄 시 영향 항로">
+            <rect width="${GMAP.W}" height="${GMAP.H}" fill="#0b1220" />
+            <path d="${gLand(geo)}" fill="#1e293b" stroke="#334155" stroke-width="0.4" />
+            ${laneSvg}
+            ${px !== null ? `<g transform="translate(${px.toFixed(1)},${py.toFixed(1)})"><circle r="11" fill="#0b1220" stroke="#f87171" stroke-width="2.5" /><path d="M-5,-5L5,5M5,-5L-5,5" stroke="#f87171" stroke-width="2.5" /></g>
+              <text x="${(px + 15).toFixed(1)}" y="${(py - 10).toFixed(1)}" class="cascade-lane-label is-closed">${escapeHtml(cname)} 봉쇄</text>` : ''}
+          </svg></div>
+          <div class="mix-legend"><span><i style="background:#ef4444"></i>끊기는 항로 (바다로 돌아갈 길 없음)</span><span><i style="background:#f59e0b"></i>돌아가는 항로 (점선, 원래 경로)</span><span>굵기 = 연간 물량, 상위 ${mapLanes.length}개</span></div>`;
+
+        // 막대: 수입국별 기간 차질. 끊기는 화물이 있으면 끊김, 없으면 우회·지연량으로.
+        const barUnit = layerUnit;
+        const barSegs = segs.filter(s => s.segment.unit === barUnit);
+        const useCut = barSegs.some(s => s.cut_q > 0);
+        const byCountry = new Map();
+        barSegs.forEach(s => s.importers.forEach(i => {
+          const cut = i.total * i.stranded_share * r.factor;
+          const val = useCut ? cut : Math.max(0, i.q * r.factor - cut);
+          if (!(val > 0)) return;
+          const row = byCountry.get(i.iso3) || { iso3: i.iso3, name_ko: i.name_ko, total: 0, parts: [] };
+          row.total += val;
+          row.parts.push({ seg: s.segment, val });
+          byCountry.set(i.iso3, row);
+        }));
+        const bars = [...byCountry.values()].sort((a, b) => b.total - a.total).slice(0, 10);
+        const maxBar = Math.max(1, ...bars.map(b => b.total));
+        const barHtml = !bars.length ? '' : `
+          <h3 class="expo-h">${useCut ? '수입이 끊기는 양' : '돌아오느라 늦어지는 수입'} · 상위 ${bars.length}개국 (${barUnit === 'usd' ? '컨테이너' : '벌크'}, ${period})</h3>
+          <div class="impact-bars">${bars.map(b => `
+            <div class="impact-bar-row${b.iso3 === impactState.iso ? ' is-mine' : ''}">
+              <span class="impact-bar-name">${escapeHtml(b.name_ko)}</span>
+              <div class="impact-bar-track">${b.parts.sort((x, y) => y.val - x.val).map(p => `<i style="width:${(p.val / maxBar * 100).toFixed(2)}%;background:${p.seg.color}" title="${escapeHtml(`${p.seg.name_ko} ${fmtQ(p.val, barUnit)}`)}"></i>`).join('')}</div>
+              <span class="impact-bar-val">${fmtQ(b.total, barUnit)}</span>
+            </div>`).join('')}</div>
+          <div class="mix-legend">${barSegs.filter(s => bars.some(b => b.parts.some(p => p.seg.id === s.segment.id))).map(s => `<span><i style="background:${s.segment.color}"></i>${escapeHtml(s.segment.name_ko)}</span>`).join('')}</div>`;
+
         const mine = r.country.filter(x => x.cut_q > 0 || x.delayed_q > 0);
         const mineText = !mine.length ? `${escapeHtml(name(impactState.iso))}의 수입은 ${escapeHtml(cname)}을 거의 지나지 않습니다.`
           : mine.map(x => x.cut_q > 0
@@ -5122,11 +5189,14 @@
             ${kpi(`늦어지는 벌크 (${period})`, delT > 0 ? formatMt(delT) : '없음', '다른 바닷길로 우회')}
             ${kpi(`컨테이너 화물 (${period})`, cutUsd + delUsd > 0 ? formatUsdShort(cutUsd + delUsd) : '없음', cutUsd > 0 ? `그중 끊김 ${formatUsdShort(cutUsd)}` : '모두 우회')}
           </div>
+          ${mapHtml}
+          ${barHtml}
           ${table(['품목', { label: '연간 통과', align: 'right' }, { label: '끊김', align: 'right' }, { label: '우회·지연', align: 'right' }, '가장 크게 기대는 수입국', '막히는 수출국'], rows)}
           <p class="shipping-note">연간 국가 쌍 교역(UN Comtrade ${escapeHtml(asArray(bulk?.years).join('·') || '')}, 컨테이너는 연환산)을 1년에 고르게 나눠 기간만큼 곱한 값입니다.
             비축유·LNG 재고, 계절성, 해협을 피하는 파이프라인(사우디 동서 파이프라인, UAE 하브샨–푸자이라 등)은 넣지 않아 '끊김'은 상한입니다.
             우회 일수는 벌크 13노트·컨테이너 16노트 편도 기준. 항만이 해협 안쪽인 나라는 수입국 순위에서 뺐고 수출국 칸에 나옵니다.
             <button type="button" class="shipping-link-button" data-impact-expo>해협 노출도에서 나라별로 보기 →</button></p>`;
+        mount.querySelectorAll('[data-impact-layer]').forEach(b => b.addEventListener('click', () => { impactState.layer = b.dataset.impactLayer; draw(); }));
         mount.querySelector('[data-impact-days]').addEventListener('change', e => { impactState.days = Number(e.target.value); draw(); });
         mount.querySelector('[data-impact-closure]').addEventListener('change', e => { impactState.closure = Number(e.target.value); draw(); });
         mount.querySelector('[data-impact-iso]').addEventListener('change', e => { impactState.iso = e.target.value; draw(); });
