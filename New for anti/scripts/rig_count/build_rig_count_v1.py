@@ -349,6 +349,9 @@ def canonicalize(name: str) -> str | None:
 # inside an otherwise-empty card.
 MIN_MONTHS = 12
 
+# Baker Hughes DrillFor label -> output key.
+DRILL_FOR = {"Oil": "oil", "Gas": "gas", "Miscellaneous": "misc"}
+
 
 def read_detail(path: Path, sheet: str, header_row: int, ncols: int) -> list[dict]:
     """Row dicts from a Monthly sheet's detail table, below the header noise."""
@@ -559,7 +562,34 @@ def build(raw_dir: Path) -> dict:
         for (c, p), v in sum_by(preferred_rows, country_key).items():
             by_country[c][p] = v
 
+    # Same rows, split by Baker Hughes' own DrillFor column (Oil / Gas /
+    # Miscellaneous). The newer-file-wins rule is applied per (country, month)
+    # as a whole: if the preferred export covers a country-month at all, every
+    # drill-for value for it comes from that export (a type it does not list is
+    # 0 that month), never a mix -- otherwise a month the newer file reports as
+    # oil-only would inherit a stale gas figure from the older file.
+    def split_key(row):
+        k = country_key(row)
+        d = DRILL_FOR.get(str(row.get("DrillFor") or "").strip())
+        return (k[0], k[1], d) if k and d else None
+
+    split: dict = defaultdict(dict)   # {country: {period: {kind: value}}}
+    for preferred_rows, fallback_rows in (
+        (nam_pref_rows, nam_fall_rows),
+        (international(ww_pref), international(ww_fall)),
+    ):
+        pref = sum_by(preferred_rows, split_key)
+        covered = {(c, p) for (c, p, _d) in pref}
+        for (c, p, d), v in sum_by(fallback_rows, split_key).items():
+            if (c, p) not in covered:
+                split[c].setdefault(p, {})[d] = v
+        for (c, p) in covered:
+            split[c][p] = {}
+        for (c, p, d), v in pref.items():
+            split[c][p][d] = v
+
     out_countries = {}
+    out_split = {}
     dropped_short = []
     for name, series in sorted(by_country.items()):
         points = densify(series)
@@ -567,6 +597,13 @@ def build(raw_dir: Path) -> dict:
             dropped_short.append((name, len(points)))
             continue
         out_countries[name] = points
+        kinds = {k: [round(split[name].get(pt["period"], {}).get(k, 0.0), 2) for pt in points]
+                 for k in ("oil", "gas", "misc")}
+        for i, pt in enumerate(points):
+            parts = sum(kinds[k][i] for k in kinds)
+            if abs(parts - pt["value"]) > 0.05:
+                raise SystemExit(f"{name} {pt['period']}: oil+gas+misc {parts} != total {pt['value']}")
+        out_split[name] = kinds
 
     global_points = [{"period": p, "value": round(global_series[p], 2)} for p in shared]
     return {
@@ -609,6 +646,11 @@ def build(raw_dir: Path) -> dict:
             "label -- see canonicalize() above. Serbia and Tanzania both differ from "
             "their plain-English name because of this (their basemap features are "
             "'Republic of Serbia' and 'United Republic of Tanzania').",
+            "by_country_drill_for splits each country's monthly count by Baker Hughes' "
+            "own DrillFor column: oil, gas, misc (Miscellaneous -- geothermal and other "
+            "non-oil/gas targets). The three arrays line up with by_country's periods "
+            "and add up to its value; the newer export wins a country-month as a whole. "
+            "Saudi Arabia's 2024 methodology break affects both oil and gas series.",
         ],
         "coverage": {
             "global_first": global_points[0]["period"] if global_points else None,
@@ -618,6 +660,9 @@ def build(raw_dir: Path) -> dict:
         },
         "global": global_points,
         "by_country": out_countries,
+        # Arrays aligned index-for-index with by_country[name] (same periods).
+        # oil + gas + misc == by_country value for every point (checked above).
+        "by_country_drill_for": out_split,
     }
 
 

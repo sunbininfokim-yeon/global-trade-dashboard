@@ -608,16 +608,23 @@ const renderRigCountCountry = async (countryName) => {
     // ever drifting instead of silently going blank.
     const entry = Object.entries(rig.by_country)
         .find(([name]) => resolveCountry(name)?.key === target.key);
-    const series = entry?.[1];
-    if (!series || series.length < 2) return;
+    const total = entry?.[1];
+    if (!total || total.length < 2) return;
+    // Oil view: the oil-directed rigs (Baker Hughes DrillFor = Oil), with gas
+    // and the total alongside. Falls back to the total when the split is
+    // missing (older JSON).
+    const split = rig.by_country_drill_for?.[entry[0]];
+    const series = split ? total.map((p, i) => ({ period: p.period, value: split.oil[i] })) : total;
     const last = series[series.length - 1];
+    const lastTotal = total[total.length - 1].value;
+    const lastGas = split ? split.gas[split.gas.length - 1] : null;
     const saudiNote = target.key === 'Saudi Arabia'
         && (rig.data_quality_notes || []).some((n) => n.includes('Saudi Arabia'));
     const chart = sparkChartHtml({
         points: series.map((p) => ({ label: p.period, value: p.value })),
         unit: '기',
         formatValue: (v) => v.toFixed(0),
-        ariaLabel: `${series.length}개월 ${target.label} Rig 수 추이`,
+        ariaLabel: `${series.length}개월 ${target.label} ${split ? '원유 ' : ''}Rig 수 추이`,
         shadeFromLabel: saudiNote ? '2024-01' : null,
         shadeSpanPoints: saudiNote ? 2 : undefined,
     });
@@ -626,9 +633,13 @@ const renderRigCountCountry = async (countryName) => {
             <p class="section-title" style="margin:0 0 6px;">${target.label} Rig 수 · Baker Hughes 월간</p>
             <div class="stock-item">
                 <div class="stock-row">
-                    <span class="nm">가동 리그 수</span>
+                    <span class="nm">${split ? '원유 리그' : '가동 리그 수'}</span>
                     <span class="vl">${last.value.toLocaleString()}<em>기</em></span>
                 </div>
+                ${split ? `<div class="stock-row" style="opacity:.8">
+                    <span class="nm">가스 리그 · 전체</span>
+                    <span class="vl">${lastGas.toLocaleString()}<em>기</em> · ${lastTotal.toLocaleString()}<em>기</em></span>
+                </div>` : ''}
                 ${chart}
             </div>
             <div class="stock-note">${last.period} 기준 · 출처 Baker Hughes${saudiNote
