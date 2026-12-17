@@ -56,10 +56,10 @@ EVENTS = [
         "note_ko": "2023-11 이후 상선 공격. 보험시장 전쟁위험 지정 해역(홍해·아덴만).",
     },
     {
-        "id": "hormuz_listed", "kind": "war", "name_ko": "호르무즈 (전쟁위험 지정 해역)",
+        "id": "hormuz_listed", "kind": "war", "name_ko": "호르무즈 (최근 1년 관측)",
         "corridors": ["hormuz"], "event": "recent", "baseline": ["2023-01-01", "2023-10-31"],
         "days_typical": 90, "jwc_area": "gulf_hormuz",
-        "note_ko": "2019년부터 지정 해역. 지정만으로는 통항이 크게 줄지 않는지 확인용.",
+        "note_ko": "보험시장 전쟁위험 지정 해역(2019년부터). 최근 1년 통항을 2023년 평온기와 비교한 값.",
     },
     {
         "id": "black_sea_war", "kind": "war", "name_ko": "흑해 전쟁 (보스포루스)",

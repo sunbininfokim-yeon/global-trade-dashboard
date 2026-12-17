@@ -113,3 +113,19 @@ test('소비 대비: 석탄·LNG만, 발열량으로 PJ 환산해 기간 수요�
   assert.equal(E.consumptionShare({ q: 1e6, segId: 'crude', days: 73, demandPj: 492 }), null);
   assert.equal(E.consumptionShare({ q: 1e6, segId: 'coal', days: 365, demandPj: 0 }), null);
 });
+
+test('사건: 여러 해협을 함께 막아도 한 항로는 한 번만, 선종별 강도', () => {
+  // 한 해협만 막을 때는 해협별 계산과 같다
+  const one = E.eventImpact(model, { corridors: ['hormuz'], days: 73, intensity: 1, iso: 'KOR' });
+  assert.equal(one.segments.find(s => s.segment.id === 'crude').cut_q, 12);
+  // 호르무즈+파나마: 사우디산은 끊기고 미국산은 우회, 미국산 우회분(파나마 경유 20)만 지연
+  const both = E.eventImpact(model, { corridors: ['hormuz', 'panama'], days: 73, intensity: 1, iso: 'KOR' });
+  const crude = both.segments.find(s => s.segment.id === 'crude');
+  assert.equal(crude.cut_q, 12);
+  assert.equal(crude.delayed_q, 4);
+  assert.equal(crude.avg_extra_nm, 4000);
+  // 강도는 화물별 함수로 줄 수 있다 (컨테이너 90% 감소, 벌크 50%)
+  const war = E.eventImpact(model, { corridors: ['suez'], days: 365, intensity: seg => (seg.unit === 'usd' ? 0.9 : 0.5) });
+  assert.equal(war.segments.find(s => s.segment.id === E.CONTAINER).delayed_q, 80 * 0.9);
+  assert.equal(war.lanes.length, 1);
+});
