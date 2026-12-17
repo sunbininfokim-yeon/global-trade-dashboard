@@ -1,0 +1,36 @@
+name: Pipelines probe
+
+# Feasibility probe for a pipeline (oil/gas) flow screen: GEM route data,
+# Comtrade HS 271121 pairs and motCode split, ENTSOG / Gassco / EIA / CER
+# endpoints. Prints only (tools/ops/pipelines_probe.py); commits nothing.
+
+on:
+  workflow_dispatch:
+    inputs:
+      sections:
+        description: "Space-separated sections (empty = all)"
+        default: ""
+  push:
+    branches: ['claude/pipelines-probe']
+    paths:
+      - 'tools/ops/pipelines_probe.py'
+      - '.github/workflows/pipelines_probe.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipelines-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe
+        env:
+          COMTRADE_API_KEY: ${{ secrets.COMTRADE_API_KEY }}
+          SECTIONS: ${{ inputs.sections }}
+        run: python3 tools/ops/pipelines_probe.py $SECTIONS
