@@ -92,7 +92,8 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(b.class_for(CONFIG, "crude", "BRA", "ESP", "BRA_SAN", "ESP", 4500)[0], "suezmax")
         self.assertEqual(b.class_for(CONFIG, "products", "KOR", "USA", "KOR_ULS", "USA_G", 9000)[0], "lr2")
         # Baltic: whatever the distance, Aframax at most.
-        self.assertEqual(b.class_for(CONFIG, "crude", "RUS", "IND", "RUS_BAL", "IND_W", 7500), ("aframax", None))
+        # named route says Suezmax; the Baltic port cap still brings it down to Aframax
+        self.assertEqual(b.class_for(CONFIG, "crude", "RUS", "IND", "RUS_BAL", "IND_W", 7500), ("aframax", "rus_ind_crude"))
         # A named route is still capped by the port (Kalimantan coal).
         self.assertEqual(b.class_for(CONFIG, "coal", "IDN", "CHN", "IDN_KAL", "CHN", 2500), ("supramax", "idn_coal"))
 
@@ -217,6 +218,25 @@ class BuildTests(unittest.TestCase):
         cell = next(c for c in out["corridors"] if c["id"] == "malacca")["cells"][0]
         self.assertEqual((cell["segment"], cell["class"], cell["sea_t"]), ("iron_ore", "capesize", 1_700_000))
         self.assertEqual(cell["detour_nm_t"], 400 * 1_700_000)
+
+
+class ClassMixTests(unittest.TestCase):
+    def test_route_class_mix_splits_qatar_lng(self):
+        items = [{"route": "qat_asia_lng", "cls": "qflex", "parts": [("qflex", 1.0)]},
+                 {"route": "qat_asia_lng", "cls": "lng", "parts": [("lng", 1.0)]},           # port cap moved it: keep
+                 {"route": "blng1", "cls": "lng", "parts": [("lng", 1.0)]}]                  # no mix on this route
+        b.apply_class_mix(CONFIG, items)
+        parts = dict(items[0]["parts"])
+        self.assertAlmostEqual(sum(parts.values()), 1.0)
+        self.assertEqual(set(parts), {"qmax", "qflex", "lng", "lng_steam"})
+        self.assertEqual(items[1]["parts"], [("lng", 1.0)])
+        self.assertEqual(items[2]["parts"], [("lng", 1.0)])
+
+    def test_every_class_mix_uses_real_classes(self):
+        ids = {c["id"] for c in CONFIG["classes"]}
+        for r in CONFIG["routes"]:
+            for cls in (r.get("class_mix") or {}):
+                self.assertIn(cls, ids, r["id"])
 
 
 if __name__ == "__main__":

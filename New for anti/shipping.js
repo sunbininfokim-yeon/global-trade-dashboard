@@ -4505,9 +4505,10 @@
         const lngT = mj / LNG_FUEL.lngMjPerT;
         const cost = lngT * LNG_FUEL.mmbtuPerT * lngPrice;
         const needPerDay = burn * LNG_FUEL.vlsfoMjPerT / LNG_FUEL.lngMjPerT;
-        const bogPerDay = LNG_FUEL.cargoT * LNG_FUEL.natBogPerDay;
+        const cargoT = c.cargo_t || LNG_FUEL.cargoT;   // 선형별 화물량(스팀 6.5만t ~ Q-Max 11.7만t)
+        const bogPerDay = cargoT * LNG_FUEL.natBogPerDay;
         return `<br><strong>화물 LNG(증발가스)로 때면:</strong> LNG ${formatNumber(lngT, 0)}t ≈ ${formatNumber(lngT * LNG_FUEL.mmbtuPerT, 0)} MMBtu × $<input type="number" step="0.1" min="0" value="${lngPrice}" data-bflow-lngprice style="width:60px;background:#0b1220;color:#f1f5f9;border:1px solid #334155;border-radius:4px;padding:1px 4px">/MMBtu = <strong>$${formatNumber(cost / 1e6, 2)}M</strong>
-          <br><small style="color:#94a3b8">기본 가격 = 헨리허브 ${hh ? `$${formatNumber(hh.value, 2)} (${escapeHtml(hh.period)})` : '자료 없음'} × 1.15 + $2.5 (미국 FOB 근사). 도착지 가치(JKM·TTF)로 보려면 숫자를 바꾸세요. 하루 필요량 LNG 약 ${formatNumber(needPerDay, 0)}t vs 자연 증발(화물 ${formatNumber(LNG_FUEL.cargoT / 1000, 0)}천t × 0.1%/일) 약 ${formatNumber(bogPerDay, 0)}t — 증발가스로 추진을 ${bogPerDay >= needPerDay ? '대부분 감당' : `${formatPct(bogPerDay / needPerDay * 100, 0)}까지 감당`}. 에너지 환산: VLSFO 41 MJ/kg, LNG 48 MJ/kg, 51.7 MMBtu/t.</small>`;
+          <br><small style="color:#94a3b8">기본 가격 = 헨리허브 ${hh ? `$${formatNumber(hh.value, 2)} (${escapeHtml(hh.period)})` : '자료 없음'} × 1.15 + $2.5 (미국 FOB 근사). 도착지 가치(JKM·TTF)로 보려면 숫자를 바꾸세요. 하루 필요량 LNG 약 ${formatNumber(needPerDay, 0)}t vs 자연 증발(화물 ${formatNumber(cargoT / 1000, 0)}천t × 0.1%/일) 약 ${formatNumber(bogPerDay, 0)}t — 증발가스로 추진을 ${bogPerDay >= needPerDay ? '대부분 감당' : `${formatPct(bogPerDay / needPerDay * 100, 0)}까지 감당`}. 에너지 환산: VLSFO 41 MJ/kg, LNG 48 MJ/kg, 51.7 MMBtu/t.</small>`;
       };
       const avoidsNote = lane => asArray(lane?.avoids).length
         ? `<p class="shipping-note"><strong>큰 배라 돌아가는 길:</strong> ${lane.avoids.map(r => `${escapeHtml(corridorName(r))} — ${escapeHtml(mix.vessel_restrictions_ko?.[r] || '통과 불가')}`).join(' · ')}</p>` : '';
@@ -4620,7 +4621,7 @@
         return panel('BY SHIP TYPE AND SIZE', '선종·크기별 — 어떤 배가 무엇을 얼마나', `
           ${table(['선형', { label: '해상 물동량 (연)', align: 'right' }, '주로 싣는 화물', { label: '항차 (연)', align: 'right' }, { label: '필요 선박', align: 'right' }, '통로 제약'], typeRows)}
           <p class="shipping-note">행을 누르면 그 선형만 지도에 남습니다. 필요 선박 = 항차 × (만재 편도 + 빈 배 귀항 + 하역 ${formatNumber(mix.port_days_per_round_trip)}일) ÷ 365 — 그 물량을 1년 내내 나르는 데 드는 배 수입니다(실제 선대가 아님).</p>
-          <p class="shipping-note">${escapeHtml(mix.routes_note_ko || '')}</p>
+          <p class="shipping-note">${escapeHtml(mix.routes_note_ko || '')}${mix.class_mix_note_ko ? ` 선형 배분: ${escapeHtml(mix.class_mix_note_ko)}` : ''} 운임지수 코드가 없는 항로는 지수에는 없지만 물동량이 큰 '주요 흐름'입니다.</p>
           ${segs.filter(s => s.note_ko).map(s => `<p class="shipping-note"><strong>${escapeHtml(s.name_ko)}:</strong> ${escapeHtml(s.note_ko)}</p>`).join('')}`,
           badge('공식 통계 + 대표 선형 배정', 'estimated', 'UN Comtrade 연간 순중량 · Baltic 지수 항로 정의'));
       };

@@ -349,6 +349,21 @@ def class_for(config: dict[str, Any], seg: str, origin: str, dest: str, a_port: 
     return cls, route["id"] if route else None
 
 
+def apply_class_mix(config: dict[str, Any], items: list[dict[str, Any]]) -> None:
+    """A named route can split its cargo over several sizes (Qatar LNG on Q-Max, Q-Flex and
+    conventional ships). Applies only where the route's own class was kept -- a port cap or
+    the PortWatch calibration that already moved the pair wins."""
+
+    routes = {r["id"]: r for r in config.get("routes", [])}
+    for it in items:
+        route = routes.get(it.get("route") or "")
+        mix = (route or {}).get("class_mix")
+        if not mix or it["cls"] != route["class"] or it.get("parts", [(it["cls"], 1.0)]) != [(it["cls"], 1.0)]:
+            continue
+        total = sum(mix.values())
+        it["parts"] = [(cls, share / total) for cls, share in mix.items() if share > 0]
+
+
 def tc_for(config: dict[str, Any], cls: str, origin: str, dest: str, a_port: str, b_port: str) -> str | None:
     """The Baltic timecharter basket route (C14, P6_82, S8...) a pair's class-part belongs to.
 
@@ -677,6 +692,7 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
         pairs_out.append(row)
 
     size_report = calibrate_sizes(config, items, observed_cargo_per_call(config, port_sizes))
+    apply_class_mix(config, items)
     for it in items:
         row, seg, sea_t, tot = it["row"], it["seg"], it["sea_t"], totals[it["seg"]]
         mix = []
@@ -768,6 +784,7 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
         "classes": class_out,
         "routes": config.get("routes", []),
         "routes_note_ko": config.get("routes_note_ko"),
+        "class_mix_note_ko": config.get("class_mix_note_ko"),
         "route_picks": config.get("route_picks", []),
         "tc_baskets": config.get("tc_baskets", []),
         "tc_routes": config.get("tc_routes", []),

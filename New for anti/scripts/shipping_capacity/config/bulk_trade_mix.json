@@ -1793,17 +1793,65 @@
    "size_short": "50k"
   },
   {
-   "id": "lng",
+   "id": "lng_steam",
    "family": "lng",
    "rank": 1,
-   "class_ko": "LNG선",
-   "dwt_ko": "17.4만㎥",
+   "class_ko": "구형 스팀 LNG선",
+   "dwt_ko": "12.5~15.5만㎥ · 스팀터빈",
+   "cargo_t": 65000,
+   "speed_kn": 18.5,
+   "mrv_type": "LNG carrier",
+   "mrv_pct": "p75",
+   "color": "#c4b5fd",
+   "size_short": "125~155k㎥",
+   "note_ko": "선대의 약 24%(척수). 장기계약 노선(말레이시아·인니·브루나이 → 일본·한국)에 많이 남아 있고 2030년까지 약 100척 해체 예상."
+  },
+  {
+   "id": "lng",
+   "family": "lng",
+   "rank": 2,
+   "class_ko": "LNG선 (표준 대형)",
+   "dwt_ko": "17~18만㎥ · 2행정·DFDE",
    "cargo_t": 75000,
    "speed_kn": 17,
    "mrv_type": "LNG carrier",
    "mrv_pct": "p50",
    "color": "#a78bfa",
    "size_short": "174k㎥"
+  },
+  {
+   "id": "qflex",
+   "family": "lng",
+   "rank": 3,
+   "class_ko": "Q-Flex",
+   "dwt_ko": "21~21.7만㎥",
+   "cargo_t": 94000,
+   "speed_kn": 19.5,
+   "mrv_type": "LNG carrier",
+   "mrv_pct": "p90",
+   "restrictions": [
+    "panama"
+   ],
+   "color": "#8b5cf6",
+   "size_short": "210k㎥",
+   "note_ko": "카타르 전용 대형선(나킬랏 31척). 파나마 신갑문보다 커서 통과 불가."
+  },
+  {
+   "id": "qmax",
+   "family": "lng",
+   "rank": 4,
+   "class_ko": "Q-Max",
+   "dwt_ko": "26.6만㎥",
+   "cargo_t": 117000,
+   "speed_kn": 19.5,
+   "mrv_type": "LNG carrier",
+   "mrv_pct": "p90",
+   "restrictions": [
+    "panama"
+   ],
+   "color": "#6d28d9",
+   "size_short": "266k㎥",
+   "note_ko": "세계 최대 LNG선(나킬랏 14척), 카타르 출항 장거리 노선."
   },
   {
    "id": "vlgc",
@@ -2509,6 +2557,480 @@
     "TWN"
    ],
    "class": "vlgc"
+  },
+  {
+   "id": "qat_asia_lng",
+   "name_ko": "카타르 → 아시아 LNG",
+   "segments": [
+    "lng"
+   ],
+   "from": [
+    "QAT"
+   ],
+   "to": [
+    "east_asia",
+    "south_asia",
+    "southeast_asia"
+   ],
+   "class": "qflex",
+   "class_mix": {
+    "qmax": 0.2,
+    "qflex": 0.4,
+    "lng": 0.2,
+    "lng_steam": 0.2
+   }
+  },
+  {
+   "id": "qat_eu_lng",
+   "name_ko": "카타르 → 유럽 LNG",
+   "segments": [
+    "lng"
+   ],
+   "from": [
+    "QAT"
+   ],
+   "to": [
+    "europe",
+    "TUR"
+   ],
+   "class": "qflex",
+   "class_mix": {
+    "qmax": 0.2,
+    "qflex": 0.4,
+    "lng": 0.2,
+    "lng_steam": 0.2
+   }
+  },
+  {
+   "id": "rus_eu_lng",
+   "name_ko": "러시아(야말) → 유럽 LNG",
+   "segments": [
+    "lng"
+   ],
+   "from": [
+    "RUS"
+   ],
+   "to": [
+    "europe"
+   ],
+   "class": "lng"
+  },
+  {
+   "id": "rus_asia_lng",
+   "name_ko": "러시아(사할린·야말) → 동아시아 LNG",
+   "segments": [
+    "lng"
+   ],
+   "from": [
+    "RUS"
+   ],
+   "to": [
+    "east_asia",
+    "south_asia"
+   ],
+   "class": "lng"
+  },
+  {
+   "id": "sea_nea_lng",
+   "name_ko": "말레이시아·인니 → 동북아 LNG",
+   "segments": [
+    "lng"
+   ],
+   "from": [
+    "MYS",
+    "IDN"
+   ],
+   "to": [
+    "JPN",
+    "KOR",
+    "CHN",
+    "TWN"
+   ],
+   "class": "lng",
+   "class_mix": {
+    "lng_steam": 0.5,
+    "lng": 0.5
+   }
+  },
+  {
+   "id": "rus_ind_crude",
+   "name_ko": "러시아 → 인도 원유",
+   "segments": [
+    "crude"
+   ],
+   "from": [
+    "RUS"
+   ],
+   "to": [
+    "IND"
+   ],
+   "class": "suezmax"
+  },
+  {
+   "id": "rus_chn_crude",
+   "name_ko": "러시아(코즈미노·발트) → 중국 원유",
+   "segments": [
+    "crude"
+   ],
+   "from": [
+    "RUS"
+   ],
+   "to": [
+    "CHN"
+   ],
+   "class": "aframax"
+  },
+  {
+   "id": "mys_chn_crude",
+   "name_ko": "말레이시아(환적 해역) → 중국 원유",
+   "segments": [
+    "crude"
+   ],
+   "from": [
+    "MYS"
+   ],
+   "to": [
+    "CHN"
+   ],
+   "class": "vlcc"
+  },
+  {
+   "id": "meg_sea_crude",
+   "name_ko": "중동 걸프 → 동남아 원유",
+   "segments": [
+    "crude"
+   ],
+   "from": [
+    "SAU",
+    "IRQ",
+    "ARE",
+    "KWT",
+    "QAT",
+    "OMN"
+   ],
+   "to": [
+    "southeast_asia"
+   ],
+   "class": "vlcc"
+  },
+  {
+   "id": "meg_eu_crude",
+   "name_ko": "중동 걸프 → 유럽 원유",
+   "segments": [
+    "crude"
+   ],
+   "from": [
+    "SAU",
+    "IRQ",
+    "ARE",
+    "KWT",
+    "QAT",
+    "OMN"
+   ],
+   "to": [
+    "europe",
+    "TUR"
+   ],
+   "class": "suezmax"
+  },
+  {
+   "id": "idn_sea_crude",
+   "name_ko": "인도네시아 → 동남아 원유",
+   "segments": [
+    "crude"
+   ],
+   "from": [
+    "IDN"
+   ],
+   "to": [
+    "southeast_asia"
+   ],
+   "class": "aframax"
+  },
+  {
+   "id": "rus_asia_coal",
+   "name_ko": "러시아 극동 → 동아시아·인도 석탄",
+   "segments": [
+    "coal"
+   ],
+   "from": [
+    "RUS"
+   ],
+   "to": [
+    "east_asia",
+    "IND"
+   ],
+   "class": "panamax"
+  },
+  {
+   "id": "rus_tur_coal",
+   "name_ko": "러시아(흑해) → 튀르키예 석탄",
+   "segments": [
+    "coal"
+   ],
+   "from": [
+    "RUS"
+   ],
+   "to": [
+    "TUR"
+   ],
+   "class": "supramax"
+  },
+  {
+   "id": "aus_sea_coal",
+   "name_ko": "호주 → 동남아 석탄",
+   "segments": [
+    "coal"
+   ],
+   "from": [
+    "AUS"
+   ],
+   "to": [
+    "southeast_asia"
+   ],
+   "class": "panamax"
+  },
+  {
+   "id": "usa_ind_coal",
+   "name_ko": "미국 → 인도 석탄",
+   "segments": [
+    "coal"
+   ],
+   "from": [
+    "USA"
+   ],
+   "to": [
+    "IND"
+   ],
+   "class": "panamax"
+  },
+  {
+   "id": "can_asia_coal",
+   "name_ko": "캐나다(웨스트쇼어) → 동아시아 석탄",
+   "segments": [
+    "coal"
+   ],
+   "from": [
+    "CAN"
+   ],
+   "to": [
+    "east_asia"
+   ],
+   "class": "capesize"
+  },
+  {
+   "id": "bra_asia_ore",
+   "name_ko": "브라질 → 일본·한국·동남아 철광석",
+   "segments": [
+    "iron_ore"
+   ],
+   "from": [
+    "BRA"
+   ],
+   "to": [
+    "JPN",
+    "KOR",
+    "TWN",
+    "southeast_asia"
+   ],
+   "class": "capesize"
+  },
+  {
+   "id": "afr_chn_ore",
+   "name_ko": "아프리카 → 중국 철광석",
+   "segments": [
+    "iron_ore"
+   ],
+   "from": [
+    "africa"
+   ],
+   "to": [
+    "CHN"
+   ],
+   "class": "capesize"
+  },
+  {
+   "id": "can_eu_ore",
+   "name_ko": "캐나다 → 유럽 철광석",
+   "segments": [
+    "iron_ore"
+   ],
+   "from": [
+    "CAN"
+   ],
+   "to": [
+    "europe"
+   ],
+   "class": "capesize"
+  },
+  {
+   "id": "latam_chn_ore",
+   "name_ko": "칠레·페루 → 중국 철광석",
+   "segments": [
+    "iron_ore"
+   ],
+   "from": [
+    "CHL",
+    "PER"
+   ],
+   "to": [
+    "CHN"
+   ],
+   "class": "capesize"
+  },
+  {
+   "id": "ind_chn_ore",
+   "name_ko": "인도 → 중국 철광석",
+   "segments": [
+    "iron_ore"
+   ],
+   "from": [
+    "IND"
+   ],
+   "to": [
+    "CHN"
+   ],
+   "class": "panamax"
+  },
+  {
+   "id": "aus_chn_bauxite",
+   "name_ko": "호주(웨이파) → 중국 보크사이트",
+   "segments": [
+    "bauxite"
+   ],
+   "from": [
+    "AUS"
+   ],
+   "to": [
+    "CHN"
+   ],
+   "class": "capesize"
+  },
+  {
+   "id": "eu_intra_products",
+   "name_ko": "유럽 역내 석유제품",
+   "segments": [
+    "products"
+   ],
+   "from": [
+    "europe"
+   ],
+   "to": [
+    "europe"
+   ],
+   "class": "mr"
+  },
+  {
+   "id": "rus_med_products",
+   "name_ko": "러시아 → 튀르키예·지중해 석유제품",
+   "segments": [
+    "products"
+   ],
+   "from": [
+    "RUS"
+   ],
+   "to": [
+    "TUR",
+    "ITA",
+    "ESP",
+    "FRA",
+    "EGY"
+   ],
+   "class": "mr"
+  },
+  {
+   "id": "ind_meg_products",
+   "name_ko": "인도 → 중동·동남아 석유제품",
+   "segments": [
+    "products"
+   ],
+   "from": [
+    "IND"
+   ],
+   "to": [
+    "middle_east",
+    "southeast_asia"
+   ],
+   "class": "lr1"
+  },
+  {
+   "id": "meg_ind_lpg",
+   "name_ko": "중동 걸프 → 인도 LPG",
+   "segments": [
+    "lpg"
+   ],
+   "from": [
+    "SAU",
+    "IRQ",
+    "ARE",
+    "KWT",
+    "QAT",
+    "OMN"
+   ],
+   "to": [
+    "IND"
+   ],
+   "class": "vlgc"
+  },
+  {
+   "id": "usa_sea_lpg",
+   "name_ko": "미국 걸프 → 동남아 LPG",
+   "segments": [
+    "lpg"
+   ],
+   "from": [
+    "USA"
+   ],
+   "to": [
+    "southeast_asia"
+   ],
+   "class": "vlgc"
+  },
+  {
+   "id": "ecsa_eu_grain",
+   "name_ko": "남미 동안 → 유럽·북아프리카 곡물",
+   "segments": [
+    "grain"
+   ],
+   "from": [
+    "BRA",
+    "ARG"
+   ],
+   "to": [
+    "europe",
+    "EGY",
+    "africa"
+   ],
+   "class": "panamax"
+  },
+  {
+   "id": "aus_sea_grain",
+   "name_ko": "호주 → 동남아 곡물",
+   "segments": [
+    "grain"
+   ],
+   "from": [
+    "AUS"
+   ],
+   "to": [
+    "southeast_asia"
+   ],
+   "class": "supramax"
+  },
+  {
+   "id": "na_eu_grain",
+   "name_ko": "미국·캐나다 → 유럽 곡물",
+   "segments": [
+    "grain"
+   ],
+   "from": [
+    "USA",
+    "CAN"
+   ],
+   "to": [
+    "europe"
+   ],
+   "class": "panamax"
   }
  ],
  "routes_note_ko": "크기는 국가 쌍마다 실제 선박 구성 자료가 없어 대표 선형 하나로 배정합니다. 코드(C3·C5·TD3C·TD20·TD25·TC2·BLNG·BLPG…)가 붙은 항로는 Baltic Exchange 운임지수가 그 구간을 그 선형으로 정의한 것을 따랐고, 나머지는 거리 규칙(예: 원유 5,000해리 이상 VLCC)과 항구 한계(발트해 아프라막스 등)로 정했습니다.",
@@ -2908,5 +3430,6 @@
    "to_basin": "pac"
   }
  ],
- "tc_note_ko": "Baltic Exchange 정기용선(TC) 바스켓의 구성 항로를 우리 모델의 국가 쌍 흐름에 대응시킨 것입니다. 운임($/일)은 Baltic Exchange 유료 자료라 싣지 않습니다. 같은 선형 안에서 구체 항로(C14·P6_82·S8…)를 먼저 맞추고, 나머지는 대서양·태평양 권역 방향(왕복·프런트홀·백홀)으로 묶었습니다."
+ "tc_note_ko": "Baltic Exchange 정기용선(TC) 바스켓의 구성 항로를 우리 모델의 국가 쌍 흐름에 대응시킨 것입니다. 운임($/일)은 Baltic Exchange 유료 자료라 싣지 않습니다. 같은 선형 안에서 구체 항로(C14·P6_82·S8…)를 먼저 맞추고, 나머지는 대서양·태평양 권역 방향(왕복·프런트홀·백홀)으로 묶었습니다.",
+ "class_mix_note_ko": "카타르 LNG는 Q-Max 20%·Q-Flex 40%·표준 20%·스팀 20%, 말레이시아·인니 → 동북아는 스팀·표준 반반으로 나눈 가정값(나킬랏 Q선 45척, 스팀선 선대의 약 24%)."
 }
