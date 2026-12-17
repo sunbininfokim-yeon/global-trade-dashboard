@@ -107,9 +107,43 @@ test('봉쇄 영향: 우회로 없는 몫은 끊기고 나머지는 지연, 기�
   assert.equal(p.extra_days, 4000 / (13 * 24));
 });
 
-test('소비 대비: 석탄·LNG만, 발열량으로 PJ 환산해 기간 수요와 비교', () => {
+test('소비 대비: 에너지는 발열량으로 PJ 환산해 기간 수요와 비교', () => {
   // LNG 1백만t × 49.2 GJ/t = 49.2 PJ, 연 492 PJ 수요의 73일분(98.4 PJ) 대비 50%
   assert.equal(E.consumptionShare({ q: 1e6, segId: 'lng', days: 73, demandPj: 492 }), 0.5);
-  assert.equal(E.consumptionShare({ q: 1e6, segId: 'crude', days: 73, demandPj: 492 }), null);
+  assert.equal(E.consumptionShare({ q: 1e6, segId: 'lpg', days: 73, demandPj: 492 }), null);   // LPG는 소비 자료 없음
   assert.equal(E.consumptionShare({ q: 1e6, segId: 'coal', days: 365, demandPj: 0 }), null);
+});
+
+test('사건: 여러 해협을 함께 막아도 한 항로는 한 번만, 선종별 강도', () => {
+  // 한 해협만 막을 때는 해협별 계산과 같다
+  const one = E.eventImpact(model, { corridors: ['hormuz'], days: 73, intensity: 1, iso: 'KOR' });
+  assert.equal(one.segments.find(s => s.segment.id === 'crude').cut_q, 12);
+  // 호르무즈+파나마: 사우디산은 끊기고 미국산은 우회, 미국산 우회분(파나마 경유 20)만 지연
+  const both = E.eventImpact(model, { corridors: ['hormuz', 'panama'], days: 73, intensity: 1, iso: 'KOR' });
+  const crude = both.segments.find(s => s.segment.id === 'crude');
+  assert.equal(crude.cut_q, 12);
+  assert.equal(crude.delayed_q, 4);
+  assert.equal(crude.avg_extra_nm, 4000);
+  // 강도는 화물별 함수로 줄 수 있다 (컨테이너 90% 감소, 벌크 50%)
+  const war = E.eventImpact(model, { corridors: ['suez'], days: 365, intensity: seg => (seg.unit === 'usd' ? 0.9 : 0.5) });
+  assert.equal(war.segments.find(s => s.segment.id === E.CONTAINER).delayed_q, 80 * 0.9);
+  assert.equal(war.lanes.length, 1);
+});
+
+test('항로 보기: 지나는 해협별 비중·우회로·선형', () => {
+  const r = E.routeView(model, { seg: 'crude', origin: 'USA', dest: 'KOR' });
+  assert.equal(r.total, 30);
+  const panama = r.corridors.find(c => c.id === 'panama');
+  assert.equal(panama.share, 20 / 30);
+  assert.equal(panama.stranded_share, 0);
+  assert.equal(panama.avg_extra_nm, 4000);
+  assert.equal(r.corridors.some(c => c.id === 'cape_good_hope'), false);
+});
+
+test('소비 대비: 석유는 열량, 곡물은 톤 그대로', () => {
+  // 원유 1백만t × 42.7 GJ/t = 42.7 PJ, 연 427 PJ의 36.5일분(42.7 PJ) → 100%
+  assert.equal(Math.round(E.consumptionShare({ q: 1e6, segId: 'crude', days: 36.5, demandPj: 427 }) * 1000) / 1000, 1);
+  assert.equal(E.consumptionShare({ q: 5e5, segId: 'grain', days: 365, demandT: 1e6 }), 0.5);
+  assert.equal(E.consumptionShare({ q: 5e5, segId: 'grain', days: 365, demandPj: 100 }), null);   // 곡물은 톤 자료만
+  assert.equal(E.consumptionShare({ q: 1, segId: 'lpg', days: 365, demandPj: 100 }), null);
 });

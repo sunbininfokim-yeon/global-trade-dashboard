@@ -61,6 +61,8 @@
     const corridors = new Map();
     // laneFlows[corridor][segment] = Map(laneKey -> { lane, q }), import side only so each flow counts once.
     const laneFlows = {};
+    // One row per sea leg (import side), for events that close several corridors at once.
+    const records = [];
     const keepLane = (seg, lane, key, q) => c => {
       const bySeg = laneFlows[c] || (laneFlows[c] = {});
       const lanes = bySeg[seg] || (bySeg[seg] = new Map());
@@ -88,6 +90,7 @@
             parts.forEach(m => {
               row.sea += num(m.sea_t);
               const lane = laneOf(m.lane);
+              if (dir === 'import' && lane && num(m.sea_t) > 0) records.push({ seg, origin: p.origin, dest: p.destination, q: num(m.sea_t), lane, key: lane.key, cls: m.class || p.class || null });
               addCorridors(row, lane, num(m.sea_t), partner, dir === 'import' && lane ? keepLane(seg, lane, lane.key, num(m.sea_t)) : null);
             });
           });
@@ -108,6 +111,7 @@
               const q = usd * num(leg.share);
               if (!lane || lane.overland) return;
               row.sea += q;
+              if (dir === 'import' && q > 0) records.push({ seg: CONTAINER, origin: p.origin, dest: p.destination, q, lane, key: `${lane.a}|${lane.b}` });
               addCorridors(row, lane, q, partner, dir === 'import' ? keepLane(CONTAINER, lane, `${lane.a}|${lane.b}`, q) : null);
             });
           });
@@ -115,7 +119,7 @@
       });
     }
 
-    return { flows, names, segments, corridors: [...corridors.values()], laneFlows };
+    return { flows, names, segments, corridors: [...corridors.values()], laneFlows, records };
   };
 
   // One country's exposure table: a row per segment, a cell per corridor.
@@ -222,16 +226,102 @@
   const corridorLanes = (model, corridorId, segId) =>
     [...(model.laneFlows[corridorId]?.[segId]?.values() || [])].sort((a, b) => b.q - a.q);
 
-  // Share of a country's own use: only for fuels with a national demand series
-  // (energy_balance_outlook: annual PJ). Cargo tonnes -> PJ by heat content.
-  const FUEL_OF = { lng: 'gas', coal: 'coal' };
-  const GJ_PER_T = { lng: 49.2, coal: 25 };   // LNG 순발열량, 수입 유연탄 평균 근사
-  const consumptionShare = ({ q, segId, days = 365, demandPj, gjPerT = GJ_PER_T[segId] }) => {
-    if (!FUEL_OF[segId] || !(demandPj > 0) || !(gjPerT > 0) || !(days > 0)) return null;
+  // An event that cuts traffic through one or more corridors at once (the Red Sea
+  // closes Bab el-Mandeb and Suez together). Each sea leg counts once however
+  // many of the corridors it crosses: cut off if any of them has no way round,
+  // otherwise rerouted by the longest of their detours. `intensity` is the share
+  // of normal traffic lost, a number or a function of the segment (war risk hits
+  // container lines harder than tankers).
+  const eventImpact = (model, { corridors = [], days = 28, intensity = 1, iso = null, speedKn = { t: 13, usd: 16 } } = {}) => {
+    const set = new Set(corridors.filter(c => !SKIP_CORRIDORS.has(c)));
+    const f = Math.max(0, days) / 365;
+    const share = seg => Math.max(0, Math.min(1, typeof intensity === 'function' ? intensity(seg) : intensity));
+    const bySeg = new Map();
+    const lanes = new Map();
+    const bump = (map, key, init) => map.get(key) || (map.set(key, init()), map.get(key));
+    arr(model.records).forEach(r => {
+      const hit = arr(r.lane.corridors).filter(c => set.has(c));
+      if (!hit.length) return;
+      const seg = model.segments.find(s => s.id === r.seg);
+      if (!seg) return;
+      const stranded = hit.some(c => r.lane.closure_detours?.[c]?.no_alternative);
+      const nm = stranded ? 0 : Math.max(0, ...hit.map(c => num(r.lane.closure_detours?.[c]?.extra_nm)));
+      const lost = r.q * share(seg) * f;
+      const row = bump(bySeg, seg.id, () => ({ segment: seg, annual_q: 0, cut_q: 0, delayed_q: 0, nmq: 0, nmBase: 0, imp: new Map(), exp: new Map() }));
+      row.annual_q += r.q;
+      if (stranded) row.cut_q += lost; else { row.delayed_q += lost; if (nm > 0) { row.nmq += lost * nm; row.nmBase += lost; } }
+      [['imp', r.dest], ['exp', r.origin]].forEach(([side, who]) => {
+        const c = bump(row[side], who, () => ({ q: 0, cut: 0, delayed: 0 }));
+        c.q += r.q;
+        if (stranded) c.cut += lost; else c.delayed += lost;
+      });
+      const l = bump(lanes, `${seg.unit}|${r.key}`, () => ({ lane: r.lane, unit: seg.unit, q: 0, cut: stranded, top: {} }));
+      l.q += r.q;
+      l.top[seg.id] = (l.top[seg.id] || 0) + r.q;
+    });
+    const people = (row, side, dir) => [...row[side].entries()].map(([iso3, c]) => {
+      const total = model.flows[dir]?.[iso3]?.[row.segment.id]?.total || 0;
+      return { iso3, name_ko: model.names[iso3] || iso3, total, q: c.q, cut: c.cut, delayed: c.delayed,
+        share: total > 0 ? c.q / total : 0,
+        inside: [...set].some(cid => insideCorridor(model, iso3, cid)) };
+    }).sort((a, b) => b.share - a.share || b.q - a.q);
+    const segments = [...bySeg.values()].map(row => {
+      const kn = speedKn[row.segment.unit] || 13;
+      const avg = row.nmBase > 0 ? row.nmq / row.nmBase : null;
+      return { segment: row.segment, annual_q: row.annual_q, cut_q: row.cut_q, delayed_q: row.delayed_q,
+        intensity: share(row.segment), avg_extra_nm: avg, extra_days: avg ? avg / (kn * 24) : null,
+        importers: people(row, 'imp', 'import').filter(p => !p.inside), exporters: people(row, 'exp', 'export') };
+    }).sort((a, b) => model.segments.indexOf(a.segment) - model.segments.indexOf(b.segment));
+    const country = !iso ? [] : segments.map(s => {
+      // the chosen country even when it sits inside the corridor (dropped from the ranking)
+      const me = s.importers.find(p => p.iso3 === iso) || people(bySeg.get(s.segment.id), 'imp', 'import').find(p => p.iso3 === iso);
+      if (!me) return null;
+      return { segment: s.segment, total: me.total, share: me.share, cut_q: me.cut, delayed_q: me.delayed,
+        cut_share: me.total > 0 ? me.cut / (me.total * f) : 0,
+        per_day_cut: days > 0 ? me.cut / days : 0, avg_extra_nm: s.avg_extra_nm };
+    }).filter(Boolean);
+    return { corridors: [...set], days, factor: f, segments, country, lanes: [...lanes.values()].sort((a, b) => b.q - a.q) };
+  };
+
+  // One route (cargo, origin, destination): its sea legs and, per corridor on the
+  // way, how much of the route's volume crosses it and what a closure does to it.
+  const routeView = (model, { seg, origin, dest }) => {
+    const legs = arr(model.records).filter(r => r.seg === seg && r.origin === origin && r.dest === dest);
+    const total = legs.reduce((a, r) => a + r.q, 0);
+    const byCorridor = new Map();
+    legs.forEach(r => arr(r.lane.corridors).forEach(c => {
+      if (SKIP_CORRIDORS.has(c)) return;
+      const d = r.lane.closure_detours?.[c];
+      const row = byCorridor.get(c) || { id: c, q: 0, stranded: 0, nmq: 0, nmBase: 0 };
+      row.q += r.q;
+      if (d?.no_alternative) row.stranded += r.q;
+      else if (num(d?.extra_nm) > 0) { row.nmq += r.q * d.extra_nm; row.nmBase += r.q; }
+      byCorridor.set(c, row);
+    }));
+    const classes = {};
+    legs.forEach(r => { if (r.cls) classes[r.cls] = (classes[r.cls] || 0) + r.q; });
+    return {
+      total, legs,
+      classes: Object.entries(classes).sort((a, b) => b[1] - a[1]).map(([cls, q]) => ({ cls, share: total > 0 ? q / total : 0 })),
+      corridors: [...byCorridor.values()].map(c => ({ id: c.id, q: c.q, share: total > 0 ? c.q / total : 0,
+        stranded_share: c.q > 0 ? c.stranded / c.q : 0, avg_extra_nm: c.nmBase > 0 ? c.nmq / c.nmBase : null }))
+        .sort((a, b) => b.q - a.q)
+    };
+  };
+
+  // Share of a country's own use. Energy is compared in PJ (cargo tonnes by heat
+  // content), grain directly in tonnes. LPG, iron ore and bauxite have no
+  // national consumption series, so they get none.
+  const FUEL_OF = { lng: 'gas', coal: 'coal', crude: 'oil', products: 'oil', grain: 'grain' };
+  const GJ_PER_T = { lng: 49.2, coal: 25, crude: 42.7, products: 43.0 };   // 순발열량 근사
+  const consumptionShare = ({ q, segId, days = 365, demandPj, demandT, gjPerT = GJ_PER_T[segId] }) => {
+    if (!FUEL_OF[segId] || !(days > 0)) return null;
+    if (FUEL_OF[segId] === 'grain') return demandT > 0 ? q / (demandT * days / 365) : null;
+    if (!(demandPj > 0) || !(gjPerT > 0)) return null;
     return (q * gjPerT / 1e6) / (demandPj * days / 365);
   };
 
-  const api = { consumptionShare, FUEL_OF, GJ_PER_T, corridorLanes, insideCorridor, closureImpact, build, countryMatrix, corridorRanking, corridorTotals, SKIP_CORRIDORS, CONTAINER };
+  const api = { routeView, eventImpact, consumptionShare, FUEL_OF, GJ_PER_T, corridorLanes, insideCorridor, closureImpact, build, countryMatrix, corridorRanking, corridorTotals, SKIP_CORRIDORS, CONTAINER };
   if (typeof window !== 'undefined') window.CargoExposure = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

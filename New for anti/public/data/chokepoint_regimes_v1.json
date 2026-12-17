@@ -1,0 +1,161 @@
+{
+ "schema_version": "chokepoint_regimes_v1",
+ "generated_at": "2026-12-17T15:47:02+00:00",
+ "source": {
+  "name": "IMF PortWatch Daily Chokepoints Data (capacity_* = estimated trade tonnes/day)",
+  "url": "https://portwatch.imf.org/"
+ },
+ "method_ko": "사건 기간 하루 평균 추정 교역톤 ÷ 직전 평온기 하루 평균, 선종별(컨테이너·건화물·탱커). 1.0이면 평소와 같음.",
+ "events": [
+  {
+   "id": "ever_given",
+   "kind": "closure",
+   "name_ko": "에버기븐 좌초 (수에즈 전면 중단)",
+   "corridors": [
+    {
+     "id": "suez",
+     "status": "ok",
+     "event_window": [
+      "2021-03-24",
+      "2021-03-28"
+     ],
+     "baseline_window": [
+      "2021-02-01",
+      "2021-03-15"
+     ],
+     "ratio": {
+      "container": 0.127,
+      "dry_bulk": 0.033,
+      "tanker": 0.123
+     }
+    }
+   ],
+   "days_typical": 6,
+   "note_ko": "2021-03-23 좌초, 03-29 부양. 운하가 물리적으로 막힌 기간."
+  },
+  {
+   "id": "panama_drought",
+   "kind": "restriction",
+   "name_ko": "파나마 가뭄 (통항·흘수 제한)",
+   "corridors": [
+    {
+     "id": "panama",
+     "status": "ok",
+     "event_window": [
+      "2023-11-01",
+      "2024-02-29"
+     ],
+     "baseline_window": [
+      "2022-01-01",
+      "2022-12-31"
+     ],
+     "ratio": {
+      "container": 0.858,
+      "dry_bulk": 0.271,
+      "tanker": 0.717
+     }
+    }
+   ],
+   "days_typical": 300,
+   "note_ko": "가툰호 수위 저하로 하루 통항 슬롯과 흘수를 줄인 기간(가장 심했던 2023-11~2024-02)."
+  },
+  {
+   "id": "red_sea",
+   "kind": "war",
+   "name_ko": "홍해 위기 (후티 공격, 전쟁위험 지정)",
+   "corridors": [
+    {
+     "id": "bab_el_mandeb",
+     "status": "ok",
+     "event_window": [
+      "2025-12-14",
+      "2026-12-13"
+     ],
+     "baseline_window": [
+      "2023-01-01",
+      "2023-10-31"
+     ],
+     "ratio": {
+      "container": 0.096,
+      "dry_bulk": 0.439,
+      "tanker": 0.449
+     }
+    },
+    {
+     "id": "suez",
+     "status": "ok",
+     "event_window": [
+      "2025-12-14",
+      "2026-12-13"
+     ],
+     "baseline_window": [
+      "2023-01-01",
+      "2023-10-31"
+     ],
+     "ratio": {
+      "container": 0.343,
+      "dry_bulk": 0.464,
+      "tanker": 0.557
+     }
+    }
+   ],
+   "days_typical": 365,
+   "jwc_area": "red_sea",
+   "note_ko": "2023-11 이후 상선 공격. 보험시장 전쟁위험 지정 해역(홍해·아덴만)."
+  },
+  {
+   "id": "hormuz_listed",
+   "kind": "war",
+   "name_ko": "호르무즈 (최근 1년 관측)",
+   "corridors": [
+    {
+     "id": "hormuz",
+     "status": "ok",
+     "event_window": [
+      "2025-12-14",
+      "2026-12-13"
+     ],
+     "baseline_window": [
+      "2023-01-01",
+      "2023-10-31"
+     ],
+     "ratio": {
+      "container": 0.166,
+      "dry_bulk": 0.266,
+      "tanker": 0.15
+     }
+    }
+   ],
+   "days_typical": 90,
+   "jwc_area": "gulf_hormuz",
+   "note_ko": "보험시장 전쟁위험 지정 해역(2019년부터). 최근 1년 통항을 2023년 평온기와 비교한 값."
+  },
+  {
+   "id": "black_sea_war",
+   "kind": "war",
+   "name_ko": "흑해 전쟁 (보스포루스)",
+   "corridors": [
+    {
+     "id": "bosporus",
+     "status": "ok",
+     "event_window": [
+      "2022-03-01",
+      "2022-07-31"
+     ],
+     "baseline_window": [
+      "2021-01-01",
+      "2021-12-31"
+     ],
+     "ratio": {
+      "container": 0.613,
+      "dry_bulk": 0.555,
+      "tanker": 0.93
+     }
+    }
+   ],
+   "days_typical": 150,
+   "jwc_area": "black_sea",
+   "note_ko": "2022-02 개전부터 곡물 협정(2022-08) 전까지."
+  }
+ ]
+}

@@ -1,0 +1,1021 @@
+{
+ "schema_version": "fuel_consumption_v1",
+ "generated_at": "2026-12-17T15:56:31+00:00",
+ "sources": {
+  "energy": {
+   "name": "Energy Institute Statistical Review of World Energy, via Our World in Data",
+   "url": "https://raw.githubusercontent.com/owid/energy-data/master/owid-energy-data.csv",
+   "unit": "PJ (primary energy, from TWh x 3.6)",
+   "latest_year": "2024"
+  },
+  "grain": {
+   "name": "USDA FAS PSD Online (wheat + corn + soybeans, domestic consumption)",
+   "url": "https://apps.fas.usda.gov/psdonline/downloads/psd_grains_pulses_csv.zip",
+   "unit": "t (marketing year)",
+   "status": "ok"
+  }
+ },
+ "source": {
+  "name": "Energy Institute Statistical Review of World Energy, via Our World in Data",
+  "url": "https://raw.githubusercontent.com/owid/energy-data/master/owid-energy-data.csv"
+ },
+ "unit": "PJ (primary energy, from TWh x 3.6); grain in t",
+ "fuels": [
+  "coal",
+  "gas",
+  "oil",
+  "grain"
+ ],
+ "latest_year": "2024",
+ "countries": {
+  "CHN": {
+   "coal": {
+    "year": "2024",
+    "pj": 92157.5
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 15638.1
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 32270.6
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 606000000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "JPN": {
+   "coal": {
+    "year": "2024",
+    "pj": 4530.8
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 3274.0
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 6418.4
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 25264000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "KOR": {
+   "coal": {
+    "year": "2024",
+    "pj": 2852.7
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 2291.4
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 5544.6
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 16805000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "TWN": {
+   "coal": {
+    "year": "2024",
+    "pj": 1427.4
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 1067.0
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 1612.5
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 8820000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "IDN": {
+   "coal": {
+    "year": "2024",
+    "pj": 4720.8
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 1701.8
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 3164.3
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 30315000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "MYS": {
+   "coal": {
+    "year": "2024",
+    "pj": 1082.4
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 1662.0
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 1799.6
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 6920000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "VNM": {
+   "coal": {
+    "year": "2024",
+    "pj": 2496.4
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 219.6
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 1400.3
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 27770000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "THA": {
+   "coal": {
+    "year": "2024",
+    "pj": 614.3
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 1736.1
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 2375.1
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 15090000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "PHL": {
+   "coal": {
+    "year": "2024",
+    "pj": 976.7
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 121.1
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 963.3
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 18416000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "SGP": {
+   "coal": {
+    "year": "2024",
+    "pj": 12.6
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 467.3
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 3292.6
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 273000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "IND": {
+   "coal": {
+    "year": "2024",
+    "pj": 22967.4
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 2530.1
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 10903.5
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 174414000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "BGD": {
+   "coal": {
+    "year": "2024",
+    "pj": 321.2
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 983.7
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 577.7
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 17745000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "PAK": {
+   "coal": {
+    "year": "2024",
+    "pj": 413.1
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 1333.9
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 826.9
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 43475000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "SAU": {
+   "coal": {
+    "year": "2024",
+    "pj": 6.2
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 4373.4
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 7374.4
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 10422000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "IRQ": {
+   "gas": {
+    "year": "2024",
+    "pj": 711.8
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 1924.2
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 10820000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "ARE": {
+   "coal": {
+    "year": "2024",
+    "pj": 110.0
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 2568.4
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 2291.7
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 2375000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "KWT": {
+   "coal": {
+    "year": "2024",
+    "pj": 3.9
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 887.2
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 997.4
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 575000,
+    "parts": [
+     "corn",
+     "wheat"
+    ]
+   }
+  },
+  "QAT": {
+   "coal": {
+    "year": "2024",
+    "pj": 0.5
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 1673.1
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 660.4
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 50000,
+    "parts": [
+     "corn"
+    ]
+   }
+  },
+  "OMN": {
+   "coal": {
+    "year": "2024",
+    "pj": 4.9
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 1140.2
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 444.6
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 1260000,
+    "parts": [
+     "corn",
+     "wheat"
+    ]
+   }
+  },
+  "TUR": {
+   "coal": {
+    "year": "2024",
+    "pj": 1799.1
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 1833.1
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 2369.9
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 33480000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "EGY": {
+   "coal": {
+    "year": "2024",
+    "pj": 68.8
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 2152.2
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 1584.4
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 45142000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "NLD": {
+   "coal": {
+    "year": "2024",
+    "pj": 173.4
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 941.2
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 1558.8
+   }
+  },
+  "BEL": {
+   "coal": {
+    "year": "2024",
+    "pj": 110.2
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 477.1
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 1176.3
+   }
+  },
+  "DEU": {
+   "coal": {
+    "year": "2024",
+    "pj": 1577.6
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 2828.6
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 4235.6
+   }
+  },
+  "FRA": {
+   "coal": {
+    "year": "2024",
+    "pj": 177.7
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 1150.9
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 2792.4
+   }
+  },
+  "GBR": {
+   "coal": {
+    "year": "2024",
+    "pj": 169.1
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 2226.9
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 2679.0
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 18745000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "ESP": {
+   "coal": {
+    "year": "2024",
+    "pj": 98.7
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 1021.1
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 2667.0
+   }
+  },
+  "ITA": {
+   "coal": {
+    "year": "2024",
+    "pj": 100.6
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 2121.3
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 2565.8
+   }
+  },
+  "POL": {
+   "coal": {
+    "year": "2024",
+    "pj": 1328.1
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 755.4
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 1418.3
+   }
+  },
+  "NOR": {
+   "coal": {
+    "year": "2024",
+    "pj": 31.7
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 121.3
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 387.4
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 1400000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "RUS": {
+   "coal": {
+    "year": "2024",
+    "pj": 3749.0
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 17172.8
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 7664.8
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 60490000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "UKR": {
+   "coal": {
+    "year": "2024",
+    "pj": 385.6
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 718.0
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 397.9
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 19650000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "KAZ": {
+   "coal": {
+    "year": "2024",
+    "pj": 1496.2
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 746.6
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 692.7
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 9780000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "MNG": {
+   "grain": {
+    "year": "2026/27",
+    "t": 570000,
+    "parts": [
+     "wheat"
+    ]
+   }
+  },
+  "GIN": {
+   "grain": {
+    "year": "2026/27",
+    "t": 1460000,
+    "parts": [
+     "corn",
+     "wheat"
+    ]
+   }
+  },
+  "ZAF": {
+   "coal": {
+    "year": "2024",
+    "pj": 3514.4
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 171.8
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 964.8
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 21020000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "NGA": {
+   "grain": {
+    "year": "2026/27",
+    "t": 18600000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "AGO": {
+   "grain": {
+    "year": "2026/27",
+    "t": 4900000,
+    "parts": [
+     "corn",
+     "wheat"
+    ]
+   }
+  },
+  "USA": {
+   "coal": {
+    "year": "2024",
+    "pj": 7904.3
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 32479.2
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 35816.2
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 438021000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "CAN": {
+   "coal": {
+    "year": "2024",
+    "pj": 292.1
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 4627.3
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 4353.1
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 26925000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "MEX": {
+   "coal": {
+    "year": "2024",
+    "pj": 282.4
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 3609.2
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 3602.4
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 66295000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "BRA": {
+   "coal": {
+    "year": "2024",
+    "pj": 532.1
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 1129.1
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 5139.8
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 186100000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "ARG": {
+   "coal": {
+    "year": "2024",
+    "pj": 35.8
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 1642.4
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 1220.5
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 74600000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "COL": {
+   "coal": {
+    "year": "2024",
+    "pj": 221.7
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 484.2
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 909.4
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 12930000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "PER": {
+   "coal": {
+    "year": "2024",
+    "pj": 25.4
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 407.2
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 541.1
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 9282000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "CHL": {
+   "coal": {
+    "year": "2024",
+    "pj": 130.6
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 255.3
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 857.5
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 6045000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  },
+  "AUS": {
+   "coal": {
+    "year": "2024",
+    "pj": 1522.8
+   },
+   "gas": {
+    "year": "2024",
+    "pj": 1331.7
+   },
+   "oil": {
+    "year": "2024",
+    "pj": 2233.7
+   },
+   "grain": {
+    "year": "2026/27",
+    "t": 10037000,
+    "parts": [
+     "corn",
+     "soybeans",
+     "wheat"
+    ]
+   }
+  }
+ },
+ "missing": {
+  "coal": [
+   "IRQ",
+   "MNG",
+   "GIN",
+   "NGA",
+   "AGO"
+  ],
+  "gas": [
+   "MNG",
+   "GIN",
+   "NGA",
+   "AGO"
+  ],
+  "oil": [
+   "MNG",
+   "GIN",
+   "NGA",
+   "AGO"
+  ],
+  "grain": [
+   "NLD",
+   "BEL",
+   "DEU",
+   "FRA",
+   "ESP",
+   "ITA",
+   "POL"
+  ]
+ },
+ "note_ko": "석탄·가스·석유는 Energy Institute 연간 1차 에너지 소비(OWID 재배포)를 PJ로, 곡물은 USDA PSD 밀·옥수수·대두 국내 소비(t). USDA는 EU를 한 덩어리로 집계해 EU 회원국 곡물은 없음. 에너지 수급 전망의 15개 경제권은 화면에서 그쪽 석탄·가스를 먼저 씁니다."
+}
