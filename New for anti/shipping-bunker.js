@@ -191,8 +191,31 @@
 
   const FUELEU_URL = '/public/data/fueleu_market_v1.json';
   const ROUTES_URL = '/public/data/shipping_capacity_v1.json';
-  // 가정값 (실제 시세 아님). 독자가 바꿔 넣는다.
-  const PRICE_DEFAULTS = { vlsfo: 560, mgo: 720, hsfo: 450 };
+  // 선박유 기본값 = 브렌트 연동 추정 (무료로 받을 수 있는 벙커 시세가 없어서). 독자가 바꿔 넣을 수 있다.
+  // 배율 = G20 VLSFO 연평균 ÷ 브렌트 연평균 (Ship & Bunker 연간 분석, 브렌트는 FRED/EIA):
+  //   2024 $626 ÷ $80.53 = 7.77, 2025 $535 ÷ $69.10 = 7.74, 2026(연중) $829 ÷ $96.44 = 8.60 → 평균 8.04.
+  //   더하는 스프레드($29~122/t)보다 곱하는 배율(7.7~8.6)이 덜 흔들려서 배율을 쓴다.
+  // MGO는 2025년 한 해만 확인(G20 MGO $754 ÷ $69.10 = 10.91). HSFO는 이전 가정의 VLSFO 대비 비율 0.80.
+  const BRENT_LINK = { vlsfo: 8.04, mgo: 10.91, hsfoPerVlsfo: 0.8 };
+  const PRICE_DEFAULTS = { vlsfo: 560, mgo: 720, hsfo: 450, basis: 'fallback', brent: null };
+  const round5 = x => Math.round(x / 5) * 5;
+  const pricesReady = (typeof fetch === 'function'
+    ? fetch('/public/data/oil_balance_v1.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null))
+    : Promise.resolve(null))
+    .then(d => {
+      const b = d?.brent_last;
+      if (!b || !Number.isFinite(Number(b.value))) return;
+      PRICE_DEFAULTS.vlsfo = round5(b.value * BRENT_LINK.vlsfo);
+      PRICE_DEFAULTS.mgo = round5(b.value * BRENT_LINK.mgo);
+      PRICE_DEFAULTS.hsfo = round5(PRICE_DEFAULTS.vlsfo * BRENT_LINK.hsfoPerVlsfo);
+      PRICE_DEFAULTS.basis = 'brent';
+      PRICE_DEFAULTS.brent = { value: Number(b.value), date: b.date };
+    })
+    .catch(() => {});
+  // Shown next to every price input: where the default came from.
+  const priceHint = () => PRICE_DEFAULTS.basis === 'brent'
+    ? `, 브렌트 $${PRICE_DEFAULTS.brent.value.toFixed(2)}(${PRICE_DEFAULTS.brent.date}) 연동 추정`
+    : ', 가정값';
   const EURUSD_DEFAULT = 1.1;
   const VLSFO_MJ_PER_T = 41_000; // MRV 에너지(MJ) → 연료 톤 환산 근사
 
@@ -266,8 +289,8 @@
         <div class="regcost-form">
           <label>해상 하루 소비량 (t/일, 기준 속도)<input name="burn" type="number" min="1" step="1" placeholder="MRV 값 없음 — 직접 입력"></label>
           <label>ECA 구간 비중 (%)<input name="eca" type="number" min="0" max="100" step="1" value="5"></label>
-          <label>VLSFO 가격 ($/t)<input name="vlsfo" type="number" min="0" step="5" value="${PRICE_DEFAULTS.vlsfo}"></label>
-          <label>MGO 가격 ($/t)<input name="mgo" type="number" min="0" step="5" value="${PRICE_DEFAULTS.mgo}"></label>
+          <label>VLSFO 가격 ($/t${priceHint()})<input name="vlsfo" type="number" min="0" step="5" value="${PRICE_DEFAULTS.vlsfo}"></label>
+          <label>MGO 가격 ($/t${priceHint()})<input name="mgo" type="number" min="0" step="5" value="${PRICE_DEFAULTS.mgo}"></label>
           <label>EU 기항<select name="scope"><option value="none">EU 무관</option><option value="extra_eu" selected>역외↔EU (50%)</option><option value="intra_eu">EU 역내 (100%)</option></select></label>
           <label>EUA 가격 (€/t)<input name="eua" type="number" min="0" step="1" value="${window.ShippingRegCost?.DEFAULT_EUA_EUR ?? 80}"></label>
           <label>EUR/USD<input name="fx" type="number" min="0.5" step="0.01" value="${EURUSD_DEFAULT}"></label>
@@ -480,7 +503,7 @@
         <div class="regcost-form bunker-main-inputs">
           <label>배 크기<select name="size">${SIZE_Q.map(([k, l]) => `<option value="${k}"${k === 'p25' ? ' selected' : ''}>${esc(l)}${k === 'p25' ? ' · 피더' : ''}</option>`).join('')}</select></label>
           <label>속도 <output name="speedOut"></output><input name="speed" type="range" min="10" max="20" step="0.5" value="${INTRA_REF_SPEED}"></label>
-          <label>VLSFO 가격 ($/t, 가정값)<input name="vlsfo" type="number" min="0" step="5" value="${PRICE_DEFAULTS.vlsfo}"></label>
+          <label>VLSFO 가격 ($/t${priceHint()})<input name="vlsfo" type="number" min="0" step="5" value="${PRICE_DEFAULTS.vlsfo}"></label>
         </div>
       </form>
       <p class="bunker-headline" data-asia-headline></p>
@@ -785,7 +808,7 @@
         <div class="bunker-scn" role="group" aria-label="시나리오">${scenarios.map(sc => `<button type="button" data-scn="${esc(sc.id)}" aria-pressed="${sc.id === 'base'}"><span class="shipping-color-dot" style="background:${CASCADE_SCN_COLOR[sc.id] || '#38bdf8'}"></span>${esc(sc.label_ko)}</button>`).join('')}</div>
         <div class="regcost-form bunker-main-inputs">
           <label>봉쇄 후 <output name="monthOut"></output><input name="month" type="range" min="0" max="${months}" step="1" value="3"></label>
-          <label>VLSFO 가격 ($/t, 가정값)<input name="vlsfo" type="number" min="0" step="5" value="${PRICE_DEFAULTS.vlsfo}"></label>
+          <label>VLSFO 가격 ($/t${priceHint()})<input name="vlsfo" type="number" min="0" step="5" value="${PRICE_DEFAULTS.vlsfo}"></label>
           <label>EUA 가격 (€/t, 가정값)<input name="eua" type="number" min="0" step="1" value="${window.ShippingRegCost?.DEFAULT_EUA_EUR ?? 80}"></label>
         </div>
       </form>
@@ -864,18 +887,18 @@
   const VIEWS = { shipping_bunker: renderCost, shipping_bunker_cascade: renderCascadeFuel, shipping_bunker_trade: renderTrade, shipping_bunker_market: renderMarket };
 
   const render = (mount, view = 'shipping_bunker') => {
-    Promise.resolve((VIEWS[view] || renderCost)(mount)).catch(e => {
+    pricesReady.then(() => (VIEWS[view] || renderCost)(mount)).catch(e => {
       console.error('Bunker view failed:', e);
       mount.innerHTML = `<div class="shipping-error"><strong>벙커 화면을 불러오지 못했습니다.</strong><p>${esc(e.message)}</p></div>`;
     });
   };
 
   // 해운 › 역내 아시아 화면 아래에 붙이는 연료 패널
-  const renderIntraAsiaPanel = mount => renderIntraAsiaFuel(mount).catch(e => {
+  const renderIntraAsiaPanel = mount => pricesReady.then(() => renderIntraAsiaFuel(mount)).catch(e => {
     console.error('Intra-Asia bunker panel failed:', e);
     mount.innerHTML = '';
   });
 
   // PRICE_DEFAULTS: the global container flow page prices a lane's voyage with the same assumptions.
-  window.ShippingBunker = { render, renderIntraAsiaPanel, engine, PRICE_DEFAULTS };
+  window.ShippingBunker = { render, renderIntraAsiaPanel, engine, PRICE_DEFAULTS, BRENT_LINK, pricesReady };
 })();

@@ -1,0 +1,2910 @@
+{
+ "schema_version": "bulk_trade_mix_v1",
+ "source": {
+  "name": "UN Comtrade (annual, HS 4/6-digit, net weight)",
+  "url": "https://comtradeplus.un.org/"
+ },
+ "years_back": 2,
+ "segments": [
+  {
+   "id": "iron_ore",
+   "name_ko": "철광석",
+   "group": "dry_bulk",
+   "hs": [
+    "2601"
+   ],
+   "color": "#f97316",
+   "class_rules": [
+    [
+     0,
+     "capesize"
+    ]
+   ]
+  },
+  {
+   "id": "coal",
+   "name_ko": "석탄",
+   "group": "dry_bulk",
+   "hs": [
+    "2701"
+   ],
+   "color": "#a8a29e",
+   "class_rules": [
+    [
+     6000,
+     "capesize"
+    ],
+    [
+     2000,
+     "panamax"
+    ],
+    [
+     0,
+     "supramax"
+    ]
+   ]
+  },
+  {
+   "id": "grain",
+   "name_ko": "곡물 (밀·옥수수·대두)",
+   "group": "dry_bulk",
+   "hs": [
+    "1001",
+    "1005",
+    "1201"
+   ],
+   "color": "#facc15",
+   "class_rules": [
+    [
+     4000,
+     "panamax"
+    ],
+    [
+     1000,
+     "supramax"
+    ],
+    [
+     0,
+     "handysize"
+    ]
+   ]
+  },
+  {
+   "id": "bauxite",
+   "name_ko": "보크사이트",
+   "group": "dry_bulk",
+   "hs": [
+    "2606"
+   ],
+   "color": "#b45309",
+   "class_rules": [
+    [
+     0,
+     "capesize"
+    ]
+   ]
+  },
+  {
+   "id": "crude",
+   "name_ko": "원유 (더티)",
+   "group": "tanker",
+   "hs": [
+    "2709"
+   ],
+   "color": "#ef4444",
+   "class_rules": [
+    [
+     5000,
+     "vlcc"
+    ],
+    [
+     2500,
+     "suezmax"
+    ],
+    [
+     0,
+     "aframax"
+    ]
+   ]
+  },
+  {
+   "id": "products",
+   "name_ko": "석유제품 (클린)",
+   "group": "tanker",
+   "hs": [
+    "271012",
+    "271019"
+   ],
+   "color": "#22d3ee",
+   "note_ko": "271012(휘발유·나프타)는 클린. 271019는 경유·등유(클린)와 중유(더티)가 한 코드에 섞여 있어 HS 6단위로는 나눌 수 없음 — 클린 위주로 표기. MR급 상당수는 석유제품·화학제품을 함께 싣는 케미컬 겸용선(IMO 2/3급)이라 케미컬 탱커를 따로 나누지 않았습니다.",
+   "class_rules": [
+    [
+     5000,
+     "lr2"
+    ],
+    [
+     2500,
+     "lr1"
+    ],
+    [
+     0,
+     "mr"
+    ]
+   ]
+  },
+  {
+   "id": "lng",
+   "name_ko": "LNG",
+   "group": "gas",
+   "hs": [
+    "271111"
+   ],
+   "color": "#a78bfa",
+   "class_rules": [
+    [
+     0,
+     "lng"
+    ]
+   ]
+  },
+  {
+   "id": "lpg",
+   "name_ko": "LPG (프로판·부탄)",
+   "group": "gas",
+   "hs": [
+    "271112",
+    "271113"
+   ],
+   "color": "#f472b6",
+   "class_rules": [
+    [
+     3000,
+     "vlgc"
+    ],
+    [
+     0,
+     "mgc"
+    ]
+   ]
+  }
+ ],
+ "port_days_per_round_trip": 5,
+ "draw_share": 0.9,
+ "observed": {
+  "baseline_corridors": [
+   "malacca",
+   "gibraltar"
+  ],
+  "portwatch_metric": {
+   "dry_bulk": [
+    "iron_ore",
+    "coal",
+    "grain",
+    "bauxite"
+   ],
+   "tanker": [
+    "crude",
+    "products"
+   ]
+  },
+  "note_ko": "PortWatch 탱커 분류에 LNG선이 들어가는지 확인되지 않아 LNG는 대조에서 뺍니다."
+ },
+ "hidden_partner_codes": [
+  "0",
+  "837",
+  "838",
+  "839",
+  "899"
+ ],
+ "hidden_by_reporter": {
+  "SAU": [
+   "490"
+  ]
+ },
+ "partner_code_alias": {
+  "490": "TWN"
+ },
+ "excluded": [
+  {
+   "reporter": "SAU",
+   "segment": "lng",
+   "flow": "X",
+   "note_ko": "사우디는 LNG 수출 설비가 없음 — 271111 수출 신고는 분류 오류로 보고 제외."
+  }
+ ],
+ "sea_share": [
+  {
+   "a": "CAN",
+   "b": "USA",
+   "both_ways": true,
+   "share": 0,
+   "note_ko": "국경 파이프라인·철도"
+  },
+  {
+   "a": "USA",
+   "b": "MEX",
+   "both_ways": true,
+   "segments": [
+    "iron_ore",
+    "coal",
+    "grain",
+    "bauxite"
+   ],
+   "share": 0,
+   "note_ko": "건화물은 철도·트럭 위주로 보고 해상에서 뺌 (보수적 가정)"
+  },
+  {
+   "a": "MNG",
+   "b": "CHN",
+   "share": 0,
+   "note_ko": "몽골 석탄은 국경 육로"
+  },
+  {
+   "a": "KAZ",
+   "b": "CHN",
+   "both_ways": true,
+   "share": 0,
+   "note_ko": "파이프라인·철도"
+  },
+  {
+   "a": "KAZ",
+   "b": "RUS",
+   "both_ways": true,
+   "share": 0,
+   "note_ko": "철도·파이프라인"
+  },
+  {
+   "a": "RUS",
+   "b": "CHN",
+   "segments": [
+    "crude"
+   ],
+   "share": 0.6,
+   "note_ko": "ESPO 파이프라인 직결 연 3,000만t + 카자흐 경유 1,000만t 은 해상에서 뺌 (가정: 해상 60%)"
+  },
+  {
+   "a": "RUS",
+   "b": "CHN",
+   "segments": [
+    "coal",
+    "iron_ore"
+   ],
+   "share": 0.5,
+   "note_ko": "국경 철도 몫을 뺌 (가정: 해상 50%)"
+  },
+  {
+   "a": "NLD",
+   "b": "BEL",
+   "both_ways": true,
+   "share": 0,
+   "note_ko": "인접국 하천·파이프라인"
+  },
+  {
+   "a": "NLD",
+   "b": "DEU",
+   "both_ways": true,
+   "share": 0,
+   "note_ko": "라인강 바지·파이프라인"
+  },
+  {
+   "a": "BEL",
+   "b": "DEU",
+   "both_ways": true,
+   "share": 0,
+   "note_ko": "인접국"
+  },
+  {
+   "a": "BEL",
+   "b": "FRA",
+   "both_ways": true,
+   "share": 0,
+   "note_ko": "인접국"
+  },
+  {
+   "a": "DEU",
+   "b": "FRA",
+   "both_ways": true,
+   "share": 0,
+   "note_ko": "인접국"
+  },
+  {
+   "a": "NLD",
+   "b": "FRA",
+   "both_ways": true,
+   "share": 0,
+   "note_ko": "인접국"
+  },
+  {
+   "a": "DEU",
+   "b": "POL",
+   "both_ways": true,
+   "share": 0,
+   "note_ko": "인접국"
+  },
+  {
+   "a": "FRA",
+   "b": "ESP",
+   "both_ways": true,
+   "share": 0,
+   "note_ko": "인접국"
+  },
+  {
+   "a": "FRA",
+   "b": "ITA",
+   "both_ways": true,
+   "share": 0,
+   "note_ko": "인접국"
+  },
+  {
+   "a": "DEU",
+   "b": "ITA",
+   "both_ways": true,
+   "share": 0,
+   "note_ko": "알프스 철도"
+  },
+  {
+   "a": "USA",
+   "b": "MEX",
+   "segments": [
+    "lpg"
+   ],
+   "share": 0.5,
+   "note_ko": "멕시코행 LPG는 철도·트럭·파이프라인 몫이 커 해상을 절반으로 가정"
+  }
+ ],
+ "groups": [
+  {
+   "id": "east_asia",
+   "name_ko": "동아시아"
+  },
+  {
+   "id": "southeast_asia",
+   "name_ko": "동남아"
+  },
+  {
+   "id": "south_asia",
+   "name_ko": "남아시아"
+  },
+  {
+   "id": "middle_east",
+   "name_ko": "중동"
+  },
+  {
+   "id": "europe",
+   "name_ko": "유럽"
+  },
+  {
+   "id": "black_sea",
+   "name_ko": "흑해·러시아"
+  },
+  {
+   "id": "africa",
+   "name_ko": "아프리카"
+  },
+  {
+   "id": "north_america",
+   "name_ko": "북미"
+  },
+  {
+   "id": "latin_america",
+   "name_ko": "중남미"
+  },
+  {
+   "id": "oceania",
+   "name_ko": "오세아니아"
+  }
+ ],
+ "countries": [
+  {
+   "iso3": "CHN",
+   "m49": "156",
+   "name_ko": "중국",
+   "group": "east_asia",
+   "port": "CHN"
+  },
+  {
+   "iso3": "JPN",
+   "m49": "392",
+   "name_ko": "일본",
+   "group": "east_asia",
+   "port": "JPN"
+  },
+  {
+   "iso3": "KOR",
+   "m49": "410",
+   "name_ko": "한국",
+   "group": "east_asia",
+   "port": "KOR",
+   "ports": {
+    "crude": "KOR_ULS",
+    "products": "KOR_ULS"
+   }
+  },
+  {
+   "iso3": "TWN",
+   "m49": "490",
+   "name_ko": "대만",
+   "group": "east_asia",
+   "port": "TWN",
+   "reports": false
+  },
+  {
+   "iso3": "IDN",
+   "m49": "360",
+   "name_ko": "인도네시아",
+   "group": "southeast_asia",
+   "port": "IDN_JKT",
+   "ports": {
+    "coal": "IDN_KAL",
+    "lng": "IDN_BON",
+    "crude": "IDN_BON"
+   }
+  },
+  {
+   "iso3": "MYS",
+   "m49": "458",
+   "name_ko": "말레이시아",
+   "group": "southeast_asia",
+   "port": "MYS",
+   "ports": {
+    "lng": "MYS_BIN"
+   }
+  },
+  {
+   "iso3": "VNM",
+   "m49": "704",
+   "name_ko": "베트남",
+   "group": "southeast_asia",
+   "port": "VNM"
+  },
+  {
+   "iso3": "THA",
+   "m49": "764",
+   "name_ko": "태국",
+   "group": "southeast_asia",
+   "port": "THA"
+  },
+  {
+   "iso3": "PHL",
+   "m49": "608",
+   "name_ko": "필리핀",
+   "group": "southeast_asia",
+   "port": "PHL"
+  },
+  {
+   "iso3": "SGP",
+   "m49": "702",
+   "name_ko": "싱가포르",
+   "group": "southeast_asia",
+   "port": "SGP"
+  },
+  {
+   "iso3": "IND",
+   "m49": "699",
+   "name_ko": "인도",
+   "group": "south_asia",
+   "port": "IND_E",
+   "ports": {
+    "crude": "IND_W",
+    "products": "IND_W",
+    "lng": "IND_W",
+    "lpg": "IND_W"
+   }
+  },
+  {
+   "iso3": "BGD",
+   "m49": "50",
+   "name_ko": "방글라데시",
+   "group": "south_asia",
+   "port": "BGD"
+  },
+  {
+   "iso3": "PAK",
+   "m49": "586",
+   "name_ko": "파키스탄",
+   "group": "south_asia",
+   "port": "PAK"
+  },
+  {
+   "iso3": "SAU",
+   "m49": "682",
+   "name_ko": "사우디아라비아",
+   "group": "middle_east",
+   "port": "SAU"
+  },
+  {
+   "iso3": "IRQ",
+   "m49": "368",
+   "name_ko": "이라크",
+   "group": "middle_east",
+   "port": "IRQ"
+  },
+  {
+   "iso3": "ARE",
+   "m49": "784",
+   "name_ko": "아랍에미리트",
+   "group": "middle_east",
+   "port": "ARE"
+  },
+  {
+   "iso3": "KWT",
+   "m49": "414",
+   "name_ko": "쿠웨이트",
+   "group": "middle_east",
+   "port": "KWT"
+  },
+  {
+   "iso3": "QAT",
+   "m49": "634",
+   "name_ko": "카타르",
+   "group": "middle_east",
+   "port": "QAT"
+  },
+  {
+   "iso3": "OMN",
+   "m49": "512",
+   "name_ko": "오만",
+   "group": "middle_east",
+   "port": "OMN"
+  },
+  {
+   "iso3": "TUR",
+   "m49": "792",
+   "name_ko": "튀르키예",
+   "group": "europe",
+   "port": "TUR"
+  },
+  {
+   "iso3": "EGY",
+   "m49": "818",
+   "name_ko": "이집트",
+   "group": "africa",
+   "port": "EGY"
+  },
+  {
+   "iso3": "NLD",
+   "m49": "528",
+   "name_ko": "네덜란드",
+   "group": "europe",
+   "port": "NLD"
+  },
+  {
+   "iso3": "BEL",
+   "m49": "56",
+   "name_ko": "벨기에",
+   "group": "europe",
+   "port": "BEL"
+  },
+  {
+   "iso3": "DEU",
+   "m49": "276",
+   "name_ko": "독일",
+   "group": "europe",
+   "port": "DEU"
+  },
+  {
+   "iso3": "FRA",
+   "m49": "251",
+   "name_ko": "프랑스",
+   "group": "europe",
+   "port": "FRA"
+  },
+  {
+   "iso3": "GBR",
+   "m49": "826",
+   "name_ko": "영국",
+   "group": "europe",
+   "port": "GBR"
+  },
+  {
+   "iso3": "ESP",
+   "m49": "724",
+   "name_ko": "스페인",
+   "group": "europe",
+   "port": "ESP"
+  },
+  {
+   "iso3": "ITA",
+   "m49": "380",
+   "name_ko": "이탈리아",
+   "group": "europe",
+   "port": "ITA"
+  },
+  {
+   "iso3": "POL",
+   "m49": "616",
+   "name_ko": "폴란드",
+   "group": "europe",
+   "port": "POL"
+  },
+  {
+   "iso3": "NOR",
+   "m49": "579",
+   "name_ko": "노르웨이",
+   "group": "europe",
+   "port": "NOR"
+  },
+  {
+   "iso3": "RUS",
+   "m49": "643",
+   "name_ko": "러시아",
+   "group": "black_sea",
+   "port": "RUS_BLK",
+   "ports": {
+    "coal": "RUS_BAL",
+    "crude": "RUS_BAL",
+    "products": "RUS_BAL",
+    "lng": "RUS_YAM"
+   },
+   "ports_by_dest_group": {
+    "east_asia": "RUS_PAC"
+   },
+   "note_ko": "목적지가 동아시아면 태평양(보스토치니·코즈미노), 그 밖은 석탄·원유·제품은 발트해, 곡물은 흑해(노보로시스크), LNG는 야말 — 사베타에서 무르만스크 환적지로 옮겨 싣는 구간부터 그림."
+  },
+  {
+   "iso3": "UKR",
+   "m49": "804",
+   "name_ko": "우크라이나",
+   "group": "black_sea",
+   "port": "UKR"
+  },
+  {
+   "iso3": "KAZ",
+   "m49": "398",
+   "name_ko": "카자흐스탄",
+   "group": "black_sea",
+   "port": "KAZ_CPC",
+   "note_ko": "해상 수출은 흑해 CPC 터미널(노보로시스크)로 나간다고 봄."
+  },
+  {
+   "iso3": "MNG",
+   "m49": "496",
+   "name_ko": "몽골",
+   "group": "east_asia",
+   "port": null
+  },
+  {
+   "iso3": "GIN",
+   "m49": "324",
+   "name_ko": "기니",
+   "group": "africa",
+   "port": "GIN"
+  },
+  {
+   "iso3": "ZAF",
+   "m49": "710",
+   "name_ko": "남아프리카공화국",
+   "group": "africa",
+   "port": "ZAF_RB",
+   "ports": {
+    "iron_ore": "ZAF_SAL"
+   }
+  },
+  {
+   "iso3": "NGA",
+   "m49": "566",
+   "name_ko": "나이지리아",
+   "group": "africa",
+   "port": "NGA"
+  },
+  {
+   "iso3": "AGO",
+   "m49": "24",
+   "name_ko": "앙골라",
+   "group": "africa",
+   "port": "AGO"
+  },
+  {
+   "iso3": "USA",
+   "m49": "842",
+   "name_ko": "미국",
+   "group": "north_america",
+   "port": "USA_G",
+   "ports": {
+    "coal": "USA_E",
+    "grain": "USA_NOLA"
+   }
+  },
+  {
+   "iso3": "CAN",
+   "m49": "124",
+   "name_ko": "캐나다",
+   "group": "north_america",
+   "port": "CAN_W",
+   "ports": {
+    "iron_ore": "CAN_E"
+   }
+  },
+  {
+   "iso3": "MEX",
+   "m49": "484",
+   "name_ko": "멕시코",
+   "group": "north_america",
+   "port": "MEX"
+  },
+  {
+   "iso3": "BRA",
+   "m49": "76",
+   "name_ko": "브라질",
+   "group": "latin_america",
+   "port": "BRA_SAN",
+   "ports": {
+    "iron_ore": "BRA_TUB"
+   }
+  },
+  {
+   "iso3": "ARG",
+   "m49": "32",
+   "name_ko": "아르헨티나",
+   "group": "latin_america",
+   "port": "ARG"
+  },
+  {
+   "iso3": "COL",
+   "m49": "170",
+   "name_ko": "콜롬비아",
+   "group": "latin_america",
+   "port": "COL"
+  },
+  {
+   "iso3": "PER",
+   "m49": "604",
+   "name_ko": "페루",
+   "group": "latin_america",
+   "port": "PER"
+  },
+  {
+   "iso3": "CHL",
+   "m49": "152",
+   "name_ko": "칠레",
+   "group": "latin_america",
+   "port": "CHL"
+  },
+  {
+   "iso3": "AUS",
+   "m49": "36",
+   "name_ko": "호주",
+   "group": "oceania",
+   "port": "AUS_NEW",
+   "ports": {
+    "iron_ore": "AUS_PHE",
+    "lng": "AUS_NWS",
+    "grain": "AUS_KWI",
+    "bauxite": "AUS_WEI"
+   }
+  }
+ ],
+ "extra_reporters": {
+  "DZA": "12",
+  "LBY": "434",
+  "MAR": "504",
+  "PAN": "591"
+ },
+ "ports": [
+  {
+   "id": "CHN",
+   "iso3": "CHN",
+   "port_ko": "닝보·저우산",
+   "coordinates": [
+    122.6,
+    30.0
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "JPN",
+   "iso3": "JPN",
+   "port_ko": "도쿄만(기미쓰)",
+   "coordinates": [
+    139.85,
+    35.3
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "KOR",
+   "iso3": "KOR",
+   "port_ko": "광양",
+   "coordinates": [
+    127.75,
+    34.85
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "KOR_ULS",
+   "iso3": "KOR",
+   "port_ko": "울산",
+   "coordinates": [
+    129.42,
+    35.45
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "TWN",
+   "iso3": "TWN",
+   "port_ko": "가오슝",
+   "coordinates": [
+    120.25,
+    22.55
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "IDN_JKT",
+   "iso3": "IDN",
+   "port_ko": "자카르타",
+   "coordinates": [
+    106.88,
+    -6.05
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "IDN_KAL",
+   "iso3": "IDN",
+   "port_ko": "칼리만탄(타보네오)",
+   "coordinates": [
+    114.6,
+    -4.0
+   ],
+   "class_caps": {
+    "coal": "panamax"
+   },
+   "class_caps_ko": "강 하구 바지선 환적 — 대형선 직접 접안 불가",
+   "portwatch": {
+    "dry_bulk": [
+     "Banjarmasin",
+     "Bunati",
+     "Samarinda",
+     "Balikpapan"
+    ]
+   },
+   "basin": "pac"
+  },
+  {
+   "id": "IDN_BON",
+   "iso3": "IDN",
+   "port_ko": "본탕",
+   "coordinates": [
+    117.55,
+    0.1
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "MYS",
+   "iso3": "MYS",
+   "port_ko": "포트클랑",
+   "coordinates": [
+    101.3,
+    2.95
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "MYS_BIN",
+   "iso3": "MYS",
+   "port_ko": "빈툴루",
+   "coordinates": [
+    113.0,
+    3.3
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "VNM",
+   "iso3": "VNM",
+   "port_ko": "꽝닌",
+   "coordinates": [
+    107.2,
+    20.75
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "THA",
+   "iso3": "THA",
+   "port_ko": "맙타풋",
+   "coordinates": [
+    101.15,
+    12.6
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "PHL",
+   "iso3": "PHL",
+   "port_ko": "바탕가스",
+   "coordinates": [
+    120.95,
+    13.7
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "SGP",
+   "iso3": "SGP",
+   "port_ko": "싱가포르",
+   "coordinates": [
+    103.75,
+    1.2
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "IND_E",
+   "iso3": "IND",
+   "port_ko": "파라딥",
+   "coordinates": [
+    86.75,
+    20.25
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "IND_W",
+   "iso3": "IND",
+   "port_ko": "잠나가르(시카)",
+   "coordinates": [
+    69.75,
+    22.6
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "BGD",
+   "iso3": "BGD",
+   "port_ko": "치타공",
+   "coordinates": [
+    91.75,
+    22.2
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "PAK",
+   "iso3": "PAK",
+   "port_ko": "카라치",
+   "coordinates": [
+    66.95,
+    24.75
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "SAU",
+   "iso3": "SAU",
+   "port_ko": "라스타누라",
+   "coordinates": [
+    50.2,
+    26.65
+   ],
+   "portwatch": {
+    "tanker": [
+     "Juaymah"
+    ]
+   },
+   "basin": "pac"
+  },
+  {
+   "id": "IRQ",
+   "iso3": "IRQ",
+   "port_ko": "바스라 원유터미널",
+   "coordinates": [
+    48.8,
+    29.65
+   ],
+   "portwatch": {
+    "tanker": [
+     "Basrah Oil Terminal"
+    ]
+   },
+   "basin": "pac"
+  },
+  {
+   "id": "ARE",
+   "iso3": "ARE",
+   "port_ko": "루와이스",
+   "coordinates": [
+    52.7,
+    24.2
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "KWT",
+   "iso3": "KWT",
+   "port_ko": "미나알아마디",
+   "coordinates": [
+    48.2,
+    29.05
+   ],
+   "portwatch": {
+    "tanker": [
+     "Mina Al Ahmadi"
+    ]
+   },
+   "basin": "pac"
+  },
+  {
+   "id": "QAT",
+   "iso3": "QAT",
+   "port_ko": "라스라판",
+   "coordinates": [
+    51.6,
+    25.95
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "OMN",
+   "iso3": "OMN",
+   "port_ko": "소하르·미나알파할",
+   "coordinates": [
+    57.0,
+    24.4
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "TUR",
+   "iso3": "TUR",
+   "port_ko": "이스켄데룬",
+   "coordinates": [
+    36.1,
+    36.65
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "EGY",
+   "iso3": "EGY",
+   "port_ko": "알렉산드리아",
+   "coordinates": [
+    29.85,
+    31.25
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "NLD",
+   "iso3": "NLD",
+   "port_ko": "로테르담",
+   "coordinates": [
+    4.0,
+    51.98
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "BEL",
+   "iso3": "BEL",
+   "port_ko": "앤트워프·제브뤼헤",
+   "coordinates": [
+    3.2,
+    51.35
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "DEU",
+   "iso3": "DEU",
+   "port_ko": "빌헬름스하펜·함부르크",
+   "coordinates": [
+    8.15,
+    53.65
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "FRA",
+   "iso3": "FRA",
+   "port_ko": "르아브르",
+   "coordinates": [
+    0.05,
+    49.5
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "GBR",
+   "iso3": "GBR",
+   "port_ko": "밀퍼드헤이븐",
+   "coordinates": [
+    -5.1,
+    51.68
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "ESP",
+   "iso3": "ESP",
+   "port_ko": "카르타헤나",
+   "coordinates": [
+    -0.98,
+    37.55
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "ITA",
+   "iso3": "ITA",
+   "port_ko": "제노바·아우구스타",
+   "coordinates": [
+    8.9,
+    44.38
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "POL",
+   "iso3": "POL",
+   "port_ko": "그단스크",
+   "coordinates": [
+    18.7,
+    54.42
+   ],
+   "class_caps": {
+    "coal": "panamax",
+    "crude": "aframax"
+   },
+   "class_caps_ko": "덴마크 해협 수심",
+   "basin": "atl"
+  },
+  {
+   "id": "NOR",
+   "iso3": "NOR",
+   "port_ko": "몽스타드",
+   "coordinates": [
+    4.9,
+    60.8
+   ],
+   "portwatch": {
+    "tanker": [
+     "Mongstad",
+     "Stura",
+     "Norway - Offshore Oil Terminal 4"
+    ]
+   },
+   "basin": "atl"
+  },
+  {
+   "id": "RUS_BLK",
+   "iso3": "RUS",
+   "port_ko": "노보로시스크",
+   "coordinates": [
+    37.8,
+    44.65
+   ],
+   "class_caps": {
+    "crude": "suezmax",
+    "products": "mr",
+    "grain": "supramax",
+    "coal": "panamax"
+   },
+   "class_caps_ko": "보스포루스 통과 한계",
+   "portwatch": {
+    "dry_bulk": [
+     "Novorossiysk"
+    ],
+    "tanker": [
+     "Novorossiysk"
+    ]
+   },
+   "basin": "atl"
+  },
+  {
+   "id": "RUS_BAL",
+   "iso3": "RUS",
+   "port_ko": "프리모르스크·우스트루가",
+   "coordinates": [
+    28.3,
+    59.7
+   ],
+   "class_caps": {
+    "crude": "aframax",
+    "products": "lr1",
+    "coal": "panamax"
+   },
+   "class_caps_ko": "덴마크 해협 수심",
+   "portwatch": {
+    "dry_bulk": [
+     "Ust-Luga"
+    ],
+    "tanker": [
+     "Primorsk"
+    ]
+   },
+   "basin": "atl"
+  },
+  {
+   "id": "RUS_PAC",
+   "iso3": "RUS",
+   "port_ko": "보스토치니·코즈미노",
+   "coordinates": [
+    133.0,
+    42.7
+   ],
+   "portwatch": {
+    "dry_bulk": [
+     "Vostochnyy",
+     "Vanino",
+     "Nakhodka"
+    ]
+   },
+   "basin": "pac"
+  },
+  {
+   "id": "RUS_YAM",
+   "iso3": "RUS",
+   "port_ko": "야말 LNG (무르만스크 환적지)",
+   "coordinates": [
+    33.7,
+    69.4
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "UKR",
+   "iso3": "UKR",
+   "port_ko": "오데사",
+   "coordinates": [
+    30.8,
+    46.45
+   ],
+   "class_caps": {
+    "grain": "supramax",
+    "iron_ore": "panamax"
+   },
+   "class_caps_ko": "보스포루스 통과 한계",
+   "basin": "atl"
+  },
+  {
+   "id": "KAZ_CPC",
+   "iso3": "KAZ",
+   "port_ko": "CPC 터미널(노보로시스크)",
+   "coordinates": [
+    37.65,
+    44.6
+   ],
+   "class_caps": {
+    "crude": "suezmax"
+   },
+   "class_caps_ko": "보스포루스 통과 한계",
+   "basin": "atl"
+  },
+  {
+   "id": "GIN",
+   "iso3": "GIN",
+   "port_ko": "캄사르",
+   "coordinates": [
+    -14.7,
+    10.6
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "ZAF_RB",
+   "iso3": "ZAF",
+   "port_ko": "리처즈베이",
+   "coordinates": [
+    32.1,
+    -28.82
+   ],
+   "portwatch": {
+    "dry_bulk": [
+     "Richards Bay"
+    ]
+   },
+   "basin": "pac"
+  },
+  {
+   "id": "ZAF_SAL",
+   "iso3": "ZAF",
+   "port_ko": "살다냐베이",
+   "coordinates": [
+    17.9,
+    -33.05
+   ],
+   "portwatch": {
+    "dry_bulk": [
+     "Saldanha Bay"
+    ]
+   },
+   "basin": "atl"
+  },
+  {
+   "id": "NGA",
+   "iso3": "NGA",
+   "port_ko": "보니",
+   "coordinates": [
+    7.05,
+    4.2
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "AGO",
+   "iso3": "AGO",
+   "port_ko": "루안다 해상",
+   "coordinates": [
+    13.1,
+    -8.75
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "USA_G",
+   "iso3": "USA",
+   "port_ko": "휴스턴·사빈패스",
+   "coordinates": [
+    -94.5,
+    29.3
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "USA_NOLA",
+   "iso3": "USA",
+   "port_ko": "뉴올리언스(미시시피강 하구)",
+   "coordinates": [
+    -89.35,
+    28.95
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "USA_E",
+   "iso3": "USA",
+   "port_ko": "햄프턴로즈·볼티모어",
+   "coordinates": [
+    -76.0,
+    36.95
+   ],
+   "portwatch": {
+    "dry_bulk": [
+     "Baltimore",
+     "Newport News",
+     "Norfolk"
+    ]
+   },
+   "basin": "atl"
+  },
+  {
+   "id": "CAN_W",
+   "iso3": "CAN",
+   "port_ko": "밴쿠버",
+   "coordinates": [
+    -123.3,
+    49.15
+   ],
+   "class_caps": {
+    "crude": "aframax"
+   },
+   "class_caps_ko": "밴쿠버 웨스트리지 터미널 — 아프라막스까지",
+   "basin": "pac"
+  },
+  {
+   "id": "CAN_E",
+   "iso3": "CAN",
+   "port_ko": "셉틸",
+   "coordinates": [
+    -66.4,
+    50.1
+   ],
+   "portwatch": {
+    "dry_bulk": [
+     "Sept Iles",
+     "Port Cartier"
+    ]
+   },
+   "basin": "atl"
+  },
+  {
+   "id": "MEX",
+   "iso3": "MEX",
+   "port_ko": "베라크루스",
+   "coordinates": [
+    -96.1,
+    19.25
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "BRA_SAN",
+   "iso3": "BRA",
+   "port_ko": "산투스",
+   "coordinates": [
+    -46.3,
+    -24.05
+   ],
+   "portwatch": {
+    "tanker": [
+     "Porto do Acu",
+     "Gebig"
+    ]
+   },
+   "basin": "atl"
+  },
+  {
+   "id": "BRA_TUB",
+   "iso3": "BRA",
+   "port_ko": "투바랑",
+   "coordinates": [
+    -40.2,
+    -20.3
+   ],
+   "portwatch": {
+    "dry_bulk": [
+     "Tubarao",
+     "Itaqui",
+     "Porto do Acu",
+     "Porto de Itaguai",
+     "Ponta Ubu"
+    ]
+   },
+   "basin": "atl"
+  },
+  {
+   "id": "ARG",
+   "iso3": "ARG",
+   "port_ko": "라플라타강 하구(로사리오 출항)",
+   "coordinates": [
+    -57.0,
+    -35.1
+   ],
+   "class_caps": {
+    "grain": "panamax",
+    "crude": "aframax"
+   },
+   "class_caps_ko": "파라나강 수심",
+   "basin": "atl"
+  },
+  {
+   "id": "COL",
+   "iso3": "COL",
+   "port_ko": "푸에르토볼리바르",
+   "coordinates": [
+    -71.95,
+    12.25
+   ],
+   "portwatch": {
+    "dry_bulk": [
+     "Puerto Bolivar",
+     "Puerto Nuevo"
+    ],
+    "tanker": [
+     "Covenas Offshore Term."
+    ]
+   },
+   "basin": "atl"
+  },
+  {
+   "id": "PER",
+   "iso3": "PER",
+   "port_ko": "카야오",
+   "coordinates": [
+    -77.2,
+    -12.05
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "CHL",
+   "iso3": "CHL",
+   "port_ko": "우아스코·킨테로",
+   "coordinates": [
+    -71.5,
+    -32.75
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "AUS_PHE",
+   "iso3": "AUS",
+   "port_ko": "포트헤들랜드",
+   "coordinates": [
+    118.6,
+    -20.25
+   ],
+   "portwatch": {
+    "dry_bulk": [
+     "Port Hedland",
+     "Port Walcott",
+     "Dampier"
+    ]
+   },
+   "basin": "pac"
+  },
+  {
+   "id": "AUS_NEW",
+   "iso3": "AUS",
+   "port_ko": "뉴캐슬·헤이포인트",
+   "coordinates": [
+    151.85,
+    -32.95
+   ],
+   "portwatch": {
+    "dry_bulk": [
+     "Newcastle",
+     "Hay Point",
+     "Gladstone",
+     "Abbot Point"
+    ]
+   },
+   "basin": "pac"
+  },
+  {
+   "id": "AUS_NWS",
+   "iso3": "AUS",
+   "port_ko": "카라사(노스웨스트셸프)",
+   "coordinates": [
+    116.75,
+    -20.55
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "AUS_KWI",
+   "iso3": "AUS",
+   "port_ko": "퀴나나",
+   "coordinates": [
+    115.7,
+    -32.2
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "AUS_WEI",
+   "iso3": "AUS",
+   "port_ko": "웨이파",
+   "coordinates": [
+    141.8,
+    -12.65
+   ],
+   "portwatch": {
+    "dry_bulk": [
+     "Weipa"
+    ]
+   },
+   "basin": "pac"
+  }
+ ],
+ "lanes": {
+  "searoute_restrictions": [
+   "northwest",
+   "northeast"
+  ],
+  "simplify_deg": 0.6,
+  "coordinate_digits": 1,
+  "extra_corridors": [
+   {
+    "id": "bosporus",
+    "name_ko": "보스포루스 해협",
+    "strait_monitor_id": "bosporus",
+    "bboxes": [
+     [
+      28.9,
+      40.95,
+      29.25,
+      41.3
+     ]
+    ],
+    "closure_detour": {
+     "via_ko": "우회로 없음 (흑해 항만)",
+     "no_alternative": true
+    }
+   }
+  ]
+ },
+ "ship_types": [
+  {
+   "id": "dry_bulk",
+   "name_ko": "Dry bulk · 벌크선",
+   "segments": [
+    "iron_ore",
+    "coal",
+    "grain",
+    "bauxite"
+   ]
+  },
+  {
+   "id": "tanker",
+   "name_ko": "Wet bulk · 탱커",
+   "subs": [
+    {
+     "id": "dirty",
+     "name_ko": "더티 (원유)",
+     "segments": [
+      "crude"
+     ]
+    },
+    {
+     "id": "clean",
+     "name_ko": "클린 (석유제품·MR은 케미컬 겸용)",
+     "segments": [
+      "products"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gas",
+   "name_ko": "Gas · 가스선",
+   "subs": [
+    {
+     "id": "lng",
+     "name_ko": "LNG",
+     "segments": [
+      "lng"
+     ]
+    },
+    {
+     "id": "lpg",
+     "name_ko": "LPG",
+     "segments": [
+      "lpg"
+     ]
+    }
+   ]
+  }
+ ],
+ "classes": [
+  {
+   "id": "capesize",
+   "family": "dry",
+   "rank": 4,
+   "class_ko": "케이프사이즈",
+   "dwt_ko": "15~20만 DWT",
+   "cargo_t": 170000,
+   "speed_kn": 12.5,
+   "mrv_type": "Bulk carrier",
+   "mrv_pct": "p90",
+   "restrictions": [
+    "panama"
+   ],
+   "color": "#ea580c"
+  },
+  {
+   "id": "panamax",
+   "family": "dry",
+   "rank": 3,
+   "class_ko": "파나막스·캄사르막스",
+   "dwt_ko": "7~8.5만 DWT",
+   "cargo_t": 75000,
+   "speed_kn": 12.5,
+   "mrv_type": "Bulk carrier",
+   "mrv_pct": "p75",
+   "color": "#f59e0b"
+  },
+  {
+   "id": "supramax",
+   "family": "dry",
+   "rank": 2,
+   "class_ko": "수프라·울트라막스",
+   "dwt_ko": "5~6.5만 DWT",
+   "cargo_t": 55000,
+   "speed_kn": 12.5,
+   "mrv_type": "Bulk carrier",
+   "mrv_pct": "p50",
+   "color": "#facc15"
+  },
+  {
+   "id": "handysize",
+   "family": "dry",
+   "rank": 1,
+   "class_ko": "핸디사이즈",
+   "dwt_ko": "2.5~4만 DWT",
+   "cargo_t": 33000,
+   "speed_kn": 12,
+   "mrv_type": "Bulk carrier",
+   "mrv_pct": "p25",
+   "color": "#fde68a"
+  },
+  {
+   "id": "vlcc",
+   "family": "dirty",
+   "rank": 3,
+   "class_ko": "VLCC",
+   "dwt_ko": "30만 DWT · 200만 배럴",
+   "cargo_t": 270000,
+   "speed_kn": 13,
+   "mrv_type": "Oil tanker",
+   "mrv_pct": "p90",
+   "restrictions": [
+    "panama",
+    "suez"
+   ],
+   "color": "#b91c1c"
+  },
+  {
+   "id": "suezmax",
+   "family": "dirty",
+   "rank": 2,
+   "class_ko": "수에즈막스",
+   "dwt_ko": "15만 DWT · 100만 배럴",
+   "cargo_t": 135000,
+   "speed_kn": 13,
+   "mrv_type": "Oil tanker",
+   "mrv_pct": "p75",
+   "restrictions": [
+    "panama"
+   ],
+   "color": "#ef4444"
+  },
+  {
+   "id": "aframax",
+   "family": "dirty",
+   "rank": 1,
+   "class_ko": "아프라막스",
+   "dwt_ko": "8~12만 DWT",
+   "cargo_t": 80000,
+   "speed_kn": 13,
+   "mrv_type": "Oil tanker",
+   "mrv_pct": "p50",
+   "color": "#fca5a5"
+  },
+  {
+   "id": "lr2",
+   "family": "clean",
+   "rank": 3,
+   "class_ko": "LR2",
+   "dwt_ko": "8~16만 DWT",
+   "cargo_t": 90000,
+   "speed_kn": 13,
+   "mrv_type": "Oil tanker",
+   "mrv_pct": "p25",
+   "color": "#0e7490"
+  },
+  {
+   "id": "lr1",
+   "family": "clean",
+   "rank": 2,
+   "class_ko": "LR1",
+   "dwt_ko": "5.5~8만 DWT",
+   "cargo_t": 55000,
+   "speed_kn": 13,
+   "mrv_type": "Chemical tanker",
+   "mrv_pct": "p75",
+   "color": "#22d3ee"
+  },
+  {
+   "id": "mr",
+   "family": "clean",
+   "rank": 1,
+   "class_ko": "MR",
+   "dwt_ko": "4~5.5만 DWT",
+   "cargo_t": 37000,
+   "speed_kn": 13,
+   "mrv_type": "Chemical tanker",
+   "mrv_pct": "p50",
+   "color": "#a5f3fc"
+  },
+  {
+   "id": "lng",
+   "family": "lng",
+   "rank": 1,
+   "class_ko": "LNG선",
+   "dwt_ko": "17.4만㎥",
+   "cargo_t": 75000,
+   "speed_kn": 17,
+   "mrv_type": "LNG carrier",
+   "mrv_pct": "p50",
+   "color": "#a78bfa"
+  },
+  {
+   "id": "vlgc",
+   "family": "lpg",
+   "rank": 2,
+   "class_ko": "VLGC",
+   "dwt_ko": "8.4만㎥ · 화물 약 4.4만t",
+   "cargo_t": 44000,
+   "speed_kn": 16,
+   "mrv_type": "Oil tanker",
+   "mrv_pct": "p50",
+   "mrv_note_ko": "EMSA MRV에 LPG선 분류가 없어 유조선 중앙값으로 대신",
+   "color": "#db2777"
+  },
+  {
+   "id": "mgc",
+   "family": "lpg",
+   "rank": 1,
+   "class_ko": "MGC·중소형 LPG선",
+   "dwt_ko": "3.5~4만㎥ · 화물 약 2.2만t",
+   "cargo_t": 22000,
+   "speed_kn": 15,
+   "mrv_type": "Chemical tanker",
+   "mrv_pct": "p50",
+   "mrv_note_ko": "EMSA MRV에 LPG선 분류가 없어 케미컬 탱커 중앙값으로 대신",
+   "color": "#f9a8d4"
+  }
+ ],
+ "routes": [
+  {
+   "id": "c5",
+   "code": "C5",
+   "name_ko": "서호주 → 중국 철광석",
+   "segments": [
+    "iron_ore"
+   ],
+   "from": [
+    "AUS"
+   ],
+   "to": [
+    "CHN"
+   ],
+   "class": "capesize"
+  },
+  {
+   "id": "c3",
+   "code": "C3",
+   "name_ko": "브라질(투바랑) → 중국 철광석",
+   "segments": [
+    "iron_ore"
+   ],
+   "from": [
+    "BRA"
+   ],
+   "to": [
+    "CHN"
+   ],
+   "class": "capesize"
+  },
+  {
+   "id": "aus_nea_ore",
+   "name_ko": "호주 → 일본·한국·대만 철광석",
+   "segments": [
+    "iron_ore"
+   ],
+   "from": [
+    "AUS"
+   ],
+   "to": [
+    "JPN",
+    "KOR",
+    "TWN"
+   ],
+   "class": "capesize"
+  },
+  {
+   "id": "bra_ore_west",
+   "name_ko": "브라질 → 유럽·중동 철광석",
+   "segments": [
+    "iron_ore"
+   ],
+   "from": [
+    "BRA"
+   ],
+   "to": [
+    "europe",
+    "middle_east"
+   ],
+   "class": "capesize"
+  },
+  {
+   "id": "gin_bauxite",
+   "name_ko": "기니 → 중국 보크사이트",
+   "segments": [
+    "bauxite"
+   ],
+   "from": [
+    "GIN"
+   ],
+   "to": [
+    "CHN"
+   ],
+   "class": "capesize"
+  },
+  {
+   "id": "aus_coal_nea",
+   "name_ko": "호주 → 동북아 석탄",
+   "segments": [
+    "coal"
+   ],
+   "from": [
+    "AUS"
+   ],
+   "to": [
+    "JPN",
+    "KOR",
+    "TWN",
+    "CHN"
+   ],
+   "class": "panamax"
+  },
+  {
+   "id": "aus_coal_ind",
+   "name_ko": "호주 → 인도 석탄",
+   "segments": [
+    "coal"
+   ],
+   "from": [
+    "AUS"
+   ],
+   "to": [
+    "IND"
+   ],
+   "class": "capesize"
+  },
+  {
+   "id": "idn_coal",
+   "name_ko": "인도네시아 → 아시아 석탄",
+   "segments": [
+    "coal"
+   ],
+   "from": [
+    "IDN"
+   ],
+   "to": [
+    "east_asia",
+    "southeast_asia",
+    "south_asia"
+   ],
+   "class": "supramax"
+  },
+  {
+   "id": "rbct_coal",
+   "name_ko": "남아공(리처즈베이) → 인도 석탄",
+   "segments": [
+    "coal"
+   ],
+   "from": [
+    "ZAF"
+   ],
+   "to": [
+    "IND",
+    "PAK"
+   ],
+   "class": "panamax"
+  },
+  {
+   "id": "col_coal",
+   "name_ko": "콜롬비아 → 유럽·지중해 석탄",
+   "segments": [
+    "coal"
+   ],
+   "from": [
+    "COL"
+   ],
+   "to": [
+    "europe"
+   ],
+   "class": "capesize"
+  },
+  {
+   "id": "ecsa_grain_asia",
+   "name_ko": "남미 동안 → 아시아 곡물",
+   "segments": [
+    "grain"
+   ],
+   "from": [
+    "BRA",
+    "ARG"
+   ],
+   "to": [
+    "east_asia",
+    "southeast_asia",
+    "south_asia"
+   ],
+   "class": "panamax"
+  },
+  {
+   "id": "usg_grain_asia",
+   "name_ko": "미국 걸프 → 아시아 곡물 (파나마 경유)",
+   "segments": [
+    "grain"
+   ],
+   "from": [
+    "USA"
+   ],
+   "to": [
+    "east_asia",
+    "southeast_asia"
+   ],
+   "class": "panamax"
+  },
+  {
+   "id": "us_grain_latam",
+   "name_ko": "미국 → 중남미 곡물",
+   "segments": [
+    "grain"
+   ],
+   "from": [
+    "USA",
+    "CAN"
+   ],
+   "to": [
+    "latin_america",
+    "MEX"
+   ],
+   "class": "supramax"
+  },
+  {
+   "id": "blacksea_grain",
+   "name_ko": "흑해 → 지중해·중동·북아프리카 밀",
+   "segments": [
+    "grain"
+   ],
+   "from": [
+    "RUS",
+    "UKR",
+    "KAZ"
+   ],
+   "to": [
+    "middle_east",
+    "africa",
+    "TUR",
+    "ITA",
+    "ESP"
+   ],
+   "class": "supramax"
+  },
+  {
+   "id": "td3c",
+   "code": "TD3C",
+   "name_ko": "중동 걸프 → 중국 원유",
+   "segments": [
+    "crude"
+   ],
+   "from": [
+    "SAU",
+    "IRQ",
+    "ARE",
+    "KWT",
+    "QAT",
+    "OMN"
+   ],
+   "to": [
+    "CHN"
+   ],
+   "class": "vlcc"
+  },
+  {
+   "id": "meg_nea_crude",
+   "name_ko": "중동 걸프 → 한국·일본·대만 원유",
+   "segments": [
+    "crude"
+   ],
+   "from": [
+    "SAU",
+    "IRQ",
+    "ARE",
+    "KWT",
+    "QAT",
+    "OMN"
+   ],
+   "to": [
+    "KOR",
+    "JPN",
+    "TWN"
+   ],
+   "class": "vlcc"
+  },
+  {
+   "id": "meg_ind_crude",
+   "name_ko": "중동 걸프 → 인도 원유",
+   "segments": [
+    "crude"
+   ],
+   "from": [
+    "SAU",
+    "IRQ",
+    "ARE",
+    "KWT",
+    "QAT",
+    "OMN"
+   ],
+   "to": [
+    "IND"
+   ],
+   "class": "vlcc"
+  },
+  {
+   "id": "td15",
+   "code": "TD15",
+   "name_ko": "서아프리카 → 중국 원유",
+   "segments": [
+    "crude"
+   ],
+   "from": [
+    "NGA",
+    "AGO"
+   ],
+   "to": [
+    "CHN",
+    "IND"
+   ],
+   "class": "vlcc"
+  },
+  {
+   "id": "td20",
+   "code": "TD20",
+   "name_ko": "서아프리카 → 유럽 원유",
+   "segments": [
+    "crude"
+   ],
+   "from": [
+    "NGA",
+    "AGO"
+   ],
+   "to": [
+    "europe"
+   ],
+   "class": "suezmax"
+  },
+  {
+   "id": "td22",
+   "code": "TD22",
+   "name_ko": "미국 걸프 → 중국 원유",
+   "segments": [
+    "crude"
+   ],
+   "from": [
+    "USA"
+   ],
+   "to": [
+    "CHN",
+    "KOR",
+    "IND",
+    "JPN",
+    "TWN"
+   ],
+   "class": "vlcc"
+  },
+  {
+   "id": "td25",
+   "code": "TD25",
+   "name_ko": "미국 걸프 → 유럽 원유",
+   "segments": [
+    "crude"
+   ],
+   "from": [
+    "USA"
+   ],
+   "to": [
+    "europe"
+   ],
+   "class": "aframax"
+  },
+  {
+   "id": "bra_crude_asia",
+   "name_ko": "브라질 → 중국 원유",
+   "segments": [
+    "crude"
+   ],
+   "from": [
+    "BRA"
+   ],
+   "to": [
+    "CHN",
+    "IND",
+    "SGP"
+   ],
+   "class": "vlcc"
+  },
+  {
+   "id": "td6",
+   "code": "TD6",
+   "name_ko": "흑해(CPC) → 지중해 원유",
+   "segments": [
+    "crude"
+   ],
+   "from": [
+    "KAZ",
+    "RUS"
+   ],
+   "to": [
+    "ITA",
+    "ESP",
+    "FRA",
+    "TUR",
+    "NLD",
+    "DEU",
+    "GBR"
+   ],
+   "class": "suezmax"
+  },
+  {
+   "id": "td17",
+   "code": "TD17",
+   "name_ko": "발트해 → 유럽 북부 원유",
+   "segments": [
+    "crude"
+   ],
+   "from": [
+    "RUS"
+   ],
+   "to": [
+    "NLD",
+    "DEU",
+    "POL",
+    "GBR",
+    "FRA"
+   ],
+   "class": "aframax"
+  },
+  {
+   "id": "td7",
+   "code": "TD7",
+   "name_ko": "북해 횡단 원유",
+   "segments": [
+    "crude"
+   ],
+   "from": [
+    "NOR",
+    "GBR"
+   ],
+   "to": [
+    "europe"
+   ],
+   "class": "aframax"
+  },
+  {
+   "id": "latam_us_crude",
+   "name_ko": "중남미 → 미국 원유",
+   "segments": [
+    "crude"
+   ],
+   "from": [
+    "MEX",
+    "COL",
+    "BRA",
+    "ARG",
+    "PER"
+   ],
+   "to": [
+    "USA"
+   ],
+   "class": "aframax"
+  },
+  {
+   "id": "tc1",
+   "code": "TC1",
+   "name_ko": "중동 걸프 → 일본·동북아 석유제품",
+   "segments": [
+    "products"
+   ],
+   "from": [
+    "SAU",
+    "IRQ",
+    "ARE",
+    "KWT",
+    "QAT",
+    "OMN",
+    "IND"
+   ],
+   "to": [
+    "JPN",
+    "KOR",
+    "TWN",
+    "CHN"
+   ],
+   "class": "lr2"
+  },
+  {
+   "id": "meg_eu_products",
+   "name_ko": "중동·인도 → 유럽 석유제품",
+   "segments": [
+    "products"
+   ],
+   "from": [
+    "SAU",
+    "IRQ",
+    "ARE",
+    "KWT",
+    "QAT",
+    "OMN",
+    "IND"
+   ],
+   "to": [
+    "europe"
+   ],
+   "class": "lr2"
+  },
+  {
+   "id": "tc2",
+   "code": "TC2",
+   "name_ko": "유럽(로테르담) → 미국 동안 석유제품",
+   "segments": [
+    "products"
+   ],
+   "from": [
+    "NLD",
+    "BEL",
+    "DEU",
+    "FRA",
+    "GBR",
+    "ESP",
+    "ITA"
+   ],
+   "to": [
+    "USA",
+    "CAN"
+   ],
+   "class": "mr"
+  },
+  {
+   "id": "tc14",
+   "code": "TC14",
+   "name_ko": "미국 걸프 → 유럽 석유제품",
+   "segments": [
+    "products"
+   ],
+   "from": [
+    "USA"
+   ],
+   "to": [
+    "europe"
+   ],
+   "class": "mr"
+  },
+  {
+   "id": "tc18",
+   "code": "TC18",
+   "name_ko": "미국 걸프 → 남미 석유제품",
+   "segments": [
+    "products"
+   ],
+   "from": [
+    "USA"
+   ],
+   "to": [
+    "latin_america"
+   ],
+   "class": "mr"
+  },
+  {
+   "id": "us_mex_products",
+   "name_ko": "미국 걸프 → 멕시코 석유제품",
+   "segments": [
+    "products"
+   ],
+   "from": [
+    "USA"
+   ],
+   "to": [
+    "MEX"
+   ],
+   "class": "mr"
+  },
+  {
+   "id": "asia_products",
+   "name_ko": "동아시아·싱가포르 역내 석유제품",
+   "segments": [
+    "products"
+   ],
+   "from": [
+    "KOR",
+    "JPN",
+    "CHN",
+    "TWN",
+    "SGP",
+    "MYS"
+   ],
+   "to": [
+    "east_asia",
+    "southeast_asia",
+    "AUS"
+   ],
+   "class": "mr"
+  },
+  {
+   "id": "blng1",
+   "code": "BLNG1",
+   "name_ko": "호주 → 일본 LNG",
+   "segments": [
+    "lng"
+   ],
+   "from": [
+    "AUS"
+   ],
+   "to": [
+    "JPN",
+    "KOR",
+    "CHN",
+    "TWN"
+   ],
+   "class": "lng"
+  },
+  {
+   "id": "blng2",
+   "code": "BLNG2",
+   "name_ko": "미국 걸프 → 유럽 LNG",
+   "segments": [
+    "lng"
+   ],
+   "from": [
+    "USA"
+   ],
+   "to": [
+    "europe"
+   ],
+   "class": "lng"
+  },
+  {
+   "id": "blng3",
+   "code": "BLNG3",
+   "name_ko": "미국 걸프 → 일본·동북아 LNG",
+   "segments": [
+    "lng"
+   ],
+   "from": [
+    "USA"
+   ],
+   "to": [
+    "JPN",
+    "KOR",
+    "CHN",
+    "TWN"
+   ],
+   "class": "lng"
+  },
+  {
+   "id": "blpg1",
+   "code": "BLPG1",
+   "name_ko": "중동 걸프 → 일본·동북아 LPG",
+   "segments": [
+    "lpg"
+   ],
+   "from": [
+    "SAU",
+    "IRQ",
+    "ARE",
+    "KWT",
+    "QAT",
+    "OMN"
+   ],
+   "to": [
+    "JPN",
+    "KOR",
+    "CHN",
+    "TWN"
+   ],
+   "class": "vlgc"
+  },
+  {
+   "id": "blpg2",
+   "code": "BLPG2",
+   "name_ko": "미국 걸프 → 유럽 LPG",
+   "segments": [
+    "lpg"
+   ],
+   "from": [
+    "USA"
+   ],
+   "to": [
+    "europe"
+   ],
+   "class": "vlgc"
+  },
+  {
+   "id": "blpg3",
+   "code": "BLPG3",
+   "name_ko": "미국 걸프 → 일본·동북아 LPG (파나마 경유)",
+   "segments": [
+    "lpg"
+   ],
+   "from": [
+    "USA"
+   ],
+   "to": [
+    "JPN",
+    "KOR",
+    "CHN",
+    "TWN"
+   ],
+   "class": "vlgc"
+  }
+ ],
+ "routes_note_ko": "크기는 국가 쌍마다 실제 선박 구성 자료가 없어 대표 선형 하나로 배정합니다. 코드(C3·C5·TD3C·TD20·TD25·TC2·BLNG·BLPG…)가 붙은 항로는 Baltic Exchange 운임지수가 그 구간을 그 선형으로 정의한 것을 따랐고, 나머지는 거리 규칙(예: 원유 5,000해리 이상 VLCC)과 항구 한계(발트해 아프라막스 등)로 정했습니다.",
+ "route_picks": [
+  {
+   "id": "bra_chn",
+   "label": "브라질 → 중국",
+   "from": [
+    "BRA"
+   ],
+   "to": [
+    "CHN"
+   ]
+  },
+  {
+   "id": "aus_chn",
+   "label": "호주 → 중국",
+   "from": [
+    "AUS"
+   ],
+   "to": [
+    "CHN"
+   ]
+  },
+  {
+   "id": "aus_nea",
+   "label": "호주 → 일본·한국·대만",
+   "from": [
+    "AUS"
+   ],
+   "to": [
+    "JPN",
+    "KOR",
+    "TWN"
+   ]
+  },
+  {
+   "id": "meg_ea",
+   "label": "중동 → 동아시아",
+   "from": [
+    "SAU",
+    "IRQ",
+    "ARE",
+    "KWT",
+    "QAT",
+    "OMN"
+   ],
+   "to": [
+    "east_asia"
+   ]
+  },
+  {
+   "id": "meg_ind",
+   "label": "중동 → 인도",
+   "from": [
+    "SAU",
+    "IRQ",
+    "ARE",
+    "KWT",
+    "QAT",
+    "OMN"
+   ],
+   "to": [
+    "IND"
+   ]
+  },
+  {
+   "id": "idn_asia",
+   "label": "인도네시아 → 중국·인도",
+   "from": [
+    "IDN"
+   ],
+   "to": [
+    "CHN",
+    "IND"
+   ]
+  },
+  {
+   "id": "waf",
+   "label": "서아프리카 → 유럽·아시아",
+   "from": [
+    "NGA",
+    "AGO",
+    "GIN"
+   ],
+   "to": [
+    "europe",
+    "east_asia",
+    "south_asia"
+   ]
+  },
+  {
+   "id": "us_eu",
+   "label": "미국 ↔ 유럽",
+   "from": [
+    "USA"
+   ],
+   "to": [
+    "europe"
+   ],
+   "both_ways": true
+  },
+  {
+   "id": "us_asia",
+   "label": "미국 → 동아시아",
+   "from": [
+    "USA"
+   ],
+   "to": [
+    "east_asia"
+   ]
+  },
+  {
+   "id": "blacksea",
+   "label": "흑해·러시아 → 지중해·중동",
+   "from": [
+    "RUS",
+    "UKR",
+    "KAZ"
+   ],
+   "to": [
+    "middle_east",
+    "africa",
+    "TUR",
+    "ITA",
+    "ESP",
+    "FRA"
+   ]
+  },
+  {
+   "id": "latam_na",
+   "label": "중남미 ↔ 북미",
+   "from": [
+    "latin_america",
+    "MEX"
+   ],
+   "to": [
+    "USA",
+    "CAN"
+   ],
+   "both_ways": true
+  },
+  {
+   "id": "latam_asia",
+   "label": "남미 → 아시아",
+   "from": [
+    "latin_america"
+   ],
+   "to": [
+    "east_asia",
+    "southeast_asia",
+    "south_asia"
+   ]
+  }
+ ],
+ "vessel_restrictions_ko": {
+  "panama": "흘수·폭이 파나마 신갑문(흘수 15.2m) 한계를 넘음",
+  "suez": "만재 흘수(약 22m)가 수에즈 운하 한계(20.1m)를 넘음 — SUMED 파이프라인 환적은 반영하지 않음"
+ },
+ "size_calibration_note_ko": "보정은 한 항구에서 직접 가득 싣는 대형 수출 터미널만 합니다. 곡물·석유제품(여러 항구에서 나눠 실음), 미국 걸프 원유·기니 보크사이트(작은 배로 실어 앞바다에서 큰 배로 옮겨 실음), 관측이 성긴 해상 터미널(나이지리아·앙골라·UAE)은 1회 적재량이 실제 배 크기보다 작게 나와 빼고 대표 선형만 씁니다.",
+ "size_reference": {
+  "dry_bulk": "AUS_PHE",
+  "tanker": "SAU"
+ },
+ "size_reference_ko": "PortWatch 적재량 추정의 치우침은 기준 항구(벌크선: 포트헤들랜드 — 사실상 케이프사이즈 전용, 탱커: 주아이마 — 사우디 원유 터미널)에서 모델 평균 ÷ 관측 평균으로 재서 다른 항구 관측값에 곱합니다.",
+ "tc_baskets": [
+  {
+   "id": "c5tc",
+   "class": "capesize",
+   "name_ko": "케이프사이즈 5TC (BCI 180k)",
+   "note_ko": "개별 C 항로는 2025-12-24 발표 종료, 이후 C5TC(180) 평균만 나옵니다."
+  },
+  {
+   "id": "p5tc",
+   "class": "panamax",
+   "name_ko": "파나막스 5TC (82k)",
+   "note_ko": "P4_82 정의는 공식 문서로 확인하지 못해 '태평양→대서양 백홀'로만 묶었습니다."
+  },
+  {
+   "id": "s10tc",
+   "class": "supramax",
+   "name_ko": "수프라막스 10TC (58k)",
+   "note_ko": "BDI의 수프라막스 성분은 2024-08부터 63.5k 울트라막스 S11TC로 바뀌었습니다. 아래는 그 항로들의 흐름 대응입니다."
+  },
+  {
+   "id": "hs7tc",
+   "class": "handysize",
+   "name_ko": "핸디사이즈 7TC (38k)",
+   "note_ko": "HS1~HS7 항로별 정의를 확인하지 못해 흐름을 대응시키지 않았습니다."
+  }
+ ],
+ "tc_routes": [
+  {
+   "id": "C14",
+   "basket": "c5tc",
+   "weight": 0.25,
+   "def_ko": "중국–브라질 왕복 (칭다오 → 브라질 → 중국·일본)",
+   "from": [
+    "BRA",
+    "ARG"
+   ],
+   "to": [
+    "east_asia",
+    "southeast_asia"
+   ]
+  },
+  {
+   "id": "C9_14",
+   "basket": "c5tc",
+   "weight": 0.125,
+   "def_ko": "유럽·지중해 인도 → 중국·일본 (프런트홀)",
+   "from_basin": "atl",
+   "to_basin": "pac"
+  },
+  {
+   "id": "C8_14",
+   "basket": "c5tc",
+   "weight": 0.25,
+   "def_ko": "지브롤터–함부르크 대서양 왕복",
+   "from_basin": "atl",
+   "to_basin": "atl"
+  },
+  {
+   "id": "C10_14",
+   "basket": "c5tc",
+   "weight": 0.25,
+   "def_ko": "중국·일본 태평양 왕복 (호주 철광석·석탄)",
+   "from_basin": "pac",
+   "to_basin": "pac"
+  },
+  {
+   "id": "C16",
+   "basket": "c5tc",
+   "weight": 0.125,
+   "def_ko": "백홀 (태평양 → 대서양)",
+   "from_basin": "pac",
+   "to_basin": "atl"
+  },
+  {
+   "id": "P6_82",
+   "basket": "p5tc",
+   "weight": 0.3,
+   "def_ko": "싱가포르 인도, 남미 동안 경유 왕복 (남미 곡물 → 아시아)",
+   "from": [
+    "BRA",
+    "ARG"
+   ],
+   "to": [
+    "east_asia",
+    "southeast_asia",
+    "south_asia"
+   ]
+  },
+  {
+   "id": "P2A_82",
+   "basket": "p5tc",
+   "weight": 0.1,
+   "def_ko": "스카우–지브롤터 → 대만·일본 (프런트홀)",
+   "from_basin": "atl",
+   "to_basin": "pac"
+  },
+  {
+   "id": "P1A_82",
+   "basket": "p5tc",
+   "weight": 0.25,
+   "def_ko": "스카우–지브롤터 대서양 왕복",
+   "from_basin": "atl",
+   "to_basin": "atl"
+  },
+  {
+   "id": "P3A_82",
+   "basket": "p5tc",
+   "weight": 0.25,
+   "def_ko": "홍콩–한국 태평양 왕복 (호주·인니·북미 서안)",
+   "from_basin": "pac",
+   "to_basin": "pac"
+  },
+  {
+   "id": "P4_82",
+   "basket": "p5tc",
+   "weight": 0.1,
+   "def_ko": "태평양 → 대서양 백홀 (정의 미확인)",
+   "from_basin": "pac",
+   "to_basin": "atl"
+  },
+  {
+   "id": "S8",
+   "basket": "s10tc",
+   "def_ko": "남중국 인도, 인도네시아 경유 → 인도 동안 (석탄)",
+   "from": [
+    "IDN"
+   ],
+   "to": [
+    "IND",
+    "BGD",
+    "PAK"
+   ]
+  },
+  {
+   "id": "S10",
+   "basket": "s10tc",
+   "def_ko": "남중국 인도, 인도네시아 경유 → 남중국 (석탄)",
+   "from": [
+    "IDN"
+   ],
+   "to": [
+    "east_asia",
+    "southeast_asia"
+   ]
+  },
+  {
+   "id": "S1C",
+   "basket": "s10tc",
+   "def_ko": "미국 걸프 → 중국·남일본",
+   "from": [
+    "USA"
+   ],
+   "to": [
+    "east_asia"
+   ]
+  },
+  {
+   "id": "S1B",
+   "basket": "s10tc",
+   "def_ko": "차나칼레(지중해·흑해) → 중국·한국",
+   "from": [
+    "TUR",
+    "EGY",
+    "ITA",
+    "ESP",
+    "FRA",
+    "RUS",
+    "UKR",
+    "KAZ"
+   ],
+   "to": [
+    "east_asia"
+   ]
+  },
+  {
+   "id": "S5",
+   "basket": "s10tc",
+   "def_ko": "서아프리카·남미 동안 → 북중국",
+   "from": [
+    "GIN",
+    "NGA",
+    "AGO",
+    "BRA",
+    "ARG"
+   ],
+   "to": [
+    "east_asia"
+   ]
+  },
+  {
+   "id": "S4A",
+   "basket": "s10tc",
+   "def_ko": "미국 걸프 → 스카우–파세로(유럽)",
+   "from": [
+    "USA"
+   ],
+   "to": [
+    "europe"
+   ]
+  },
+  {
+   "id": "S4B",
+   "basket": "s10tc",
+   "def_ko": "스카우–파세로(유럽) → 미국 걸프",
+   "from": [
+    "europe"
+   ],
+   "to": [
+    "USA"
+   ]
+  },
+  {
+   "id": "S9",
+   "basket": "s10tc",
+   "def_ko": "서아프리카·남미 동안 → 스카우–파세로(유럽)",
+   "from": [
+    "GIN",
+    "NGA",
+    "AGO",
+    "BRA",
+    "ARG"
+   ],
+   "to": [
+    "europe"
+   ]
+  },
+  {
+   "id": "S3",
+   "basket": "s10tc",
+   "def_ko": "북중국 → 서아프리카",
+   "from": [
+    "east_asia"
+   ],
+   "to": [
+    "africa"
+   ]
+  },
+  {
+   "id": "S2",
+   "basket": "s10tc",
+   "def_ko": "북중국 왕복 (호주·태평양)",
+   "from_basin": "pac",
+   "to_basin": "pac"
+  }
+ ],
+ "tc_note_ko": "Baltic Exchange 정기용선(TC) 바스켓의 구성 항로를 우리 모델의 국가 쌍 흐름에 대응시킨 것입니다. 운임($/일)은 Baltic Exchange 유료 자료라 싣지 않습니다. 같은 선형 안에서 구체 항로(C14·P6_82·S8…)를 먼저 맞추고, 나머지는 대서양·태평양 권역 방향(왕복·프런트홀·백홀)으로 묶었습니다."
+}
