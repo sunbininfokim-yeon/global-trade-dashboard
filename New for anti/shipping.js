@@ -4801,6 +4801,10 @@
       // 구조적으로 있는지(나라·항로 선택과 무관하게 이 선종·화물·크기 조합에 흐름이 있는지).
       // 없는 선택지는 흐리게가 아니라 아예 숨긴다 — 선종 → 화물 → 크기 → 항로 순으로 좁혀진다.
       const exists = over => tonnesWith({ origin: ALL, pick: null, baltic: null, tc: null, ...over }) > 0;
+      const tcShown = () => tcRoutes.filter(r => {
+        const c = tcBaskets.find(x => x.id === r.basket)?.class;
+        return (cls === 'all' || c === cls) && exists({ tc: r.id });
+      });
       const classesShown = () => classesNow().filter(c => exists({ cls: c.id }));
       const routesShown = () => routes.filter(r => asArray(r.segments).some(id => segsNow().includes(id)) && exists({ baltic: r.id }))
         .sort((a, b) => (b.code ? 1 : 0) - (a.code ? 1 : 0));
@@ -4858,13 +4862,19 @@
             ${row('선종', [btn('bflow-type', 'all', type === 'all', '전체')].concat(shipTypes.map(t => btn('bflow-type', t.id, type === t.id, t.name_ko))).join(''))}
             ${subsOf(type) ? row('화물', [btn('bflow-sub', 'all', sub === 'all', type === 'gas' ? '전체 가스선' : '전체 탱커')].concat(subsOf(type).map(x => btn('bflow-sub', x.id, sub === x.id, x.name_ko, null, none({ sub: x.id, cls: 'all' })))).join('')) : ''}
             ${type === 'dry_bulk' ? row('화물', [btn('bflow-cargo', 'all', cargo === 'all', '전체 건화물')].concat(dry.segments.map(id => btn('bflow-cargo', id, cargo === id, segOf(id)?.name_ko, segOf(id)?.color, none({ cargo: id })))).join('')) : ''}
-            ${type === 'all' ? '' : row('크기', [btn('bflow-cls', 'all', cls === 'all', '전체')].concat(classesShown().map(c => btn('bflow-cls', c.id, cls === c.id, c.class_ko, c.color, none({ cls: c.id })))).join(''))}
+            ${type === 'all' ? '' : row('크기', [btn('bflow-cls', 'all', cls === 'all', '전체')].concat(classesShown().map(c => btn('bflow-cls', c.id, cls === c.id, `${c.class_ko}${c.size_short ? ` ${c.size_short}` : ''}`, c.color, none({ cls: c.id })))).join(''))}
             ${type === 'all'
               ? row('주요 항로', [btn('bflow-route', '', !pick && !baltic, '전체')].concat(picks.map(x => btn('bflow-route', x.id, pick === x.id, x.label, null, none({ pick: x.id, origin: ALL, baltic: null })))).join(''))
-              // 선종을 고르면 그 선종의 대표 항로: 운임지수 코드(TD3C·TC1·BLNG3 …)가 있으면 코드부터.
-              : row('주요 항로', [btn('bflow-std', '', !baltic && !pick, '전체')].concat(routesShown()
-                .map(r => btn('bflow-std', r.id, baltic === r.id, `${r.code ? `${r.code} ` : ''}${r.name_ko}`, null, none({ baltic: r.id, pick: null, origin: ALL })))).join(''))}
-            ${tc ? `<p class="shipping-note">BDI TC 항로로 좁힘: <strong>${escapeHtml(tc)} ${escapeHtml(tcRoutes.find(r => r.id === tc)?.def_ko || '')}</strong> <button type="button" class="shipping-link-button" data-bflow-tc-clear>해제</button></p>` : ''}
+              // 선종을 고르면 그 선종의 기준으로: 건화물은 BDI 정기용선(TC) 바스켓 항로, 탱커·가스선은
+              // 운임지수 항로(TD·TC·BLNG·BLPG). 그 아래 지수에 없는 주요 흐름.
+              : (type === 'dry_bulk'
+                ? row('BDI TC 항로', [btn('bflow-tcpick', '', !tc, '전체')].concat(tcShown().map(r => btn('bflow-tcpick', r.id, tc === r.id,
+                    `${r.id.replace('_', '/')} ${String(r.def_ko || '').split(' (')[0]}`, clsOf(tcBaskets.find(x => x.id === r.basket)?.class)?.color, none({ tc: r.id, baltic: null, pick: null, origin: ALL })))).join(''))
+                : row('운임지수 항로', [btn('bflow-std', '', !baltic, '전체')].concat(routesShown().filter(r => r.code)
+                    .map(r => btn('bflow-std', r.id, baltic === r.id, `${r.code} ${r.name_ko}`, null, none({ baltic: r.id, pick: null, origin: ALL })))).join('')))
+              + (routesShown().some(r => !r.code || type === 'dry_bulk') ? row('주요 흐름', routesShown().filter(r => !r.code || type === 'dry_bulk')
+                    .map(r => btn('bflow-std', r.id, baltic === r.id, `${r.code ? `${r.code} ` : ''}${r.name_ko}`, null, none({ baltic: r.id, pick: null, origin: ALL }))).join('')) : '')}
+            ${tc && type !== 'dry_bulk' ? `<p class="shipping-note">BDI TC 항로로 좁힘: <strong>${escapeHtml(tc)} ${escapeHtml(tcRoutes.find(r => r.id === tc)?.def_ko || '')}</strong> <button type="button" class="shipping-link-button" data-bflow-tc-clear>해제</button></p>` : ''}
             ${baltic && type === 'all' ? `<p class="shipping-note">운임지수 항로로 좁힘: <strong>${escapeHtml(routeOf(baltic)?.code || '')} ${escapeHtml(routeOf(baltic)?.name_ko || '')}</strong> <button type="button" class="shipping-link-button" data-bflow-baltic-clear>해제</button></p>` : ''}
             <div class="shipping-sim-row">
               <label>나라별 <select class="shipping-select" data-bflow-origin>
@@ -4897,6 +4907,7 @@
           if (type === 'all') cls = 'all';
           if (cls !== 'all' && !classesShown().some(c => c.id === cls)) cls = 'all';
           if (baltic && type !== 'all' && !routesShown().some(r => r.id === baltic)) baltic = null;
+          if (tc && type !== 'all' && (type !== 'dry_bulk' || !tcShown().some(r => r.id === tc))) tc = null;
         };
         mount.querySelectorAll('[data-bflow-type]').forEach(el => el.addEventListener('click', () => { type = el.dataset.bflowType; sub = 'all'; cls = 'all'; cargo = 'all'; baltic = null; tc = null; if (type !== 'all') pick = null; reset(); draw(); }));
         mount.querySelectorAll('[data-bflow-sub]').forEach(el => el.addEventListener('click', () => { sub = el.dataset.bflowSub; baltic = null; reset(); draw(); }));
@@ -4904,6 +4915,7 @@
         mount.querySelectorAll('[data-bflow-cls]').forEach(el => el.addEventListener('click', () => { cls = el.dataset.bflowCls; baltic = null; reset(); draw(); }));
         mount.querySelectorAll('[data-bflow-route]').forEach(el => el.addEventListener('click', () => { pick = el.dataset.bflowRoute || null; origin = ALL; reset(); draw(); }));
         // 선종 안에서 대표 항로 고르기: 선종·화물은 그대로 두고 그 항로로만 좁힌다.
+        mount.querySelectorAll('[data-bflow-tcpick]').forEach(el => el.addEventListener('click', () => { tc = el.dataset.bflowTcpick || null; baltic = null; pick = null; origin = ALL; reset(); draw(); }));
         mount.querySelectorAll('[data-bflow-std]').forEach(el => el.addEventListener('click', () => { baltic = el.dataset.bflowStd || null; pick = null; tc = null; origin = ALL; reset(); draw(); }));
         mount.querySelectorAll('[data-bflow-class]').forEach(el => el.addEventListener('click', () => { type = el.dataset.bflowRowType; sub = el.dataset.bflowRowSub; cls = el.dataset.bflowClass; cargo = 'all'; baltic = null; reset(); draw(); }));
         mount.querySelectorAll('[data-bflow-baltic]').forEach(el => el.addEventListener('click', () => {
