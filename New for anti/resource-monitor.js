@@ -549,19 +549,46 @@
         return `<section class="rm-sec"><h4>국가 생산량 추이 <span class="rm-tag">국가 합계</span></h4>${body}</section>`;
     };
 
+    // Rig count split by Baker Hughes' DrillFor (rig_count_v1.json
+    // by_country_drill_for: oil / gas / misc arrays aligned with by_country).
+    const RIG_KINDS = { oil: ['원유', '#fbbf24'], gas: ['가스', '#38bdf8'], misc: ['기타', '#94a3b8'] };
     const rigHtml = (iso) => {
         if (ui.commodity !== 'oil_gas' && ui.commodity !== 'oil' && ui.commodity !== 'gas') return '';
         const label = ui.host?.isoLabel(iso);
         const series = rigCount?.by_country?.[label];
         if (!series?.length) return '';
-        const last = series[series.length - 1];
-        const tail = series.slice(-24).map((p) => ({ year: p.period, value: p.value }));
-        const max = Math.max(...tail.map((p) => p.value)) || 1;
-        const saudi = iso === 'SAU' ? ' · 2024년경 집계 방식 변경(Active→Operating)으로 단절 — 실제 시추 급증 아님' : '';
+        const split = rigCount?.by_country_drill_for?.[label];
+        const n = series.length;
+        const from = Math.max(0, n - 24);
+        const last = series[n - 1];
+        // Which drill-for series this commodity is about.
+        const kinds = !split ? [] : ui.commodity === 'oil' ? ['oil'] : ui.commodity === 'gas' ? ['gas']
+            : ['oil', 'gas', 'misc'].filter((k) => split[k].slice(from).some((v) => v > 0));
+        const val = (k, i) => (k ? split[k][i] : series[i].value);
+        const stackTotal = (i) => (kinds.length ? kinds.reduce((sum, k) => sum + split[k][i], 0) : series[i].value);
+        let max = 1;
+        for (let i = from; i < n; i += 1) max = Math.max(max, stackTotal(i));
+        const bars = [];
+        for (let i = from; i < n; i += 1) {
+            const segs = kinds.length
+                ? kinds.map((k) => `<span class="rm-bar-seg" style="height:${(split[k][i] / max * 100).toFixed(1)}%;background:${RIG_KINDS[k][1]}"></span>`).join('')
+                : `<span class="rm-bar-fill" style="height:${Math.max(3, Math.round(series[i].value / max * 100))}%"></span>`;
+            const tip = kinds.length
+                ? kinds.map((k) => `${RIG_KINDS[k][0]} ${fmt(split[k][i])}`).join(' · ') + (kinds.length > 1 ? ` · 합계 ${fmt(series[i].value)}` : '')
+                : `${fmt(series[i].value)}기`;
+            bars.push(`<div class="rm-bar rm-bar-stack" title="${esc(series[i].period)}: ${tip}">${segs}</div>`);
+        }
+        const head = kinds.length
+            ? kinds.map((k) => `<span class="rm-rig-k"><i style="background:${RIG_KINDS[k][1]}"></i>${RIG_KINDS[k][0]} <b>${fmt(split[k][n - 1])}</b></span>`).join('')
+                + (ui.commodity === 'oil_gas' ? `<span class="rm-rig-k rm-dim">합계 ${fmt(last.value)}</span>` : `<span class="rm-rig-k rm-dim">전체 ${fmt(last.value)}</span>`)
+            : `<span class="rm-rig-k">원유·가스 합 <b>${fmt(last.value)}</b></span>`;
+        const title = ui.commodity === 'oil' ? '원유 시추 리그' : ui.commodity === 'gas' ? '가스 시추 리그' : '시추 리그(원유·가스 구분)';
+        const saudi = iso === 'SAU' ? ' · 2024년경 집계 방식 변경(Active→Operating)으로 원유·가스 모두 단절 — 실제 시추 급증 아님' : '';
         return `<section class="rm-sec"><h4>시추 리그 수 <span class="rm-tag">국가 합계</span></h4>
-            <div class="rm-nat"><div class="rm-nat-head"><span>가동 리그(원유·가스 합)</span><span class="rm-nat-v">${fmt(last.value)} <em>기</em> <small>${esc(last.period)}</small></span></div>
-            <div class="rm-bars rm-bars-thin" role="img" aria-label="최근 24개월 리그 수">${tail.map((p) => `<div class="rm-bar" title="${esc(p.year)}: ${fmt(p.value)}기"><span class="rm-bar-fill" style="height:${Math.max(3, Math.round(p.value / max * 100))}%"></span></div>`).join('')}</div>
-            <div class="rm-small rm-dim">출처 Baker Hughes 월간 · 최근 24개월${saudi}</div></div></section>`;
+            <div class="rm-nat"><div class="rm-nat-head"><span>${title}</span><span class="rm-nat-v"><small>${esc(last.period)} · 기</small></span></div>
+            <div class="rm-rig-head">${head}</div>
+            <div class="rm-bars rm-bars-thin" role="img" aria-label="최근 24개월 리그 수">${bars.join('')}</div>
+            <div class="rm-small rm-dim">출처 Baker Hughes 월간(DrillFor 구분) · 최근 24개월${kinds.includes('misc') ? ' · 기타=지열 등' : ''}${saudi}</div></div></section>`;
     };
 
     const latestMetric = (f, kind) => {

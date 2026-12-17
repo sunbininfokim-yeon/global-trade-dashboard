@@ -45,7 +45,14 @@
 .rm-nat-v em, .rm-kv em, .rm-num em { font-style: normal; font-weight: 400; color: #94a3b8; font-size: 10.5px; }
 .rm-nat-v small { color: #64748b; font-weight: 400; }
 .rm-bars { display: flex; align-items: flex-end; gap: 3px; height: 54px; margin: 8px 0 4px; }
-.rm-bars-thin { height: 36px; gap: 1px; }
+.rm-bars-thin { height: 40px; gap: 1px; }
+.rm-bar.rm-bar-stack { flex-direction: column-reverse; justify-content: flex-start; }  /* oil at the bottom */
+.rm-bar-seg { width: 100%; display: block; }
+.rm-bar-stack .rm-bar-seg:last-child { border-radius: 2px 2px 0 0; }
+.rm-rig-head { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 11.5px; color: #cbd5e1; }
+.rm-rig-k { display: inline-flex; align-items: center; gap: 4px; }
+.rm-rig-k i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+.rm-rig-k b { color: #f1f5f9; font-variant-numeric: tabular-nums; }
 .rm-bar { flex: 1 1 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; }
 .rm-bar-fill { width: 100%; background: #38bdf8; border-radius: 2px 2px 0 0; }
 .rm-bar-y { font-size: 9px; color: #64748b; margin-top: 2px; }
