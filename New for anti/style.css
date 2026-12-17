@@ -8105,3 +8105,17 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .gflow-tierkey i { display: inline-block; width: 10px; height: 10px; border: 1px solid; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
 .gflow-tierkey b { color: #f1f5f9; margin-right: 2px; }
 @media (max-width: 640px) { .gflow-tierkey { position: static; margin: 8px; pointer-events: auto; } }
+
+/* 해운 › 해협 노출도 */
+.expo-matrix td.expo-cell { text-align: center; padding: 0; }
+.expo-matrix td.expo-cell button { all: unset; display: block; width: 100%; padding: 6px 4px; cursor: pointer; font-weight: 600; color: #f8fafc; }
+.expo-matrix td.expo-cell span { color: #475569; }
+.expo-matrix td.expo-cell.is-active { outline: 2px solid #f8fafc; outline-offset: -2px; }
+.expo-matrix th { white-space: nowrap; font-size: 12px; }
+.expo-detail { margin-top: 12px; }
+.expo-seg { cursor: pointer; border: 1px solid transparent; }
+.expo-seg.is-active { border-color: #f8fafc; }
+.expo-h { font-size: 15px; margin: 14px 0 6px; }
+.expo-bar { position: relative; min-width: 120px; height: 18px; background: rgba(148,163,184,.15); border-radius: 4px; overflow: hidden; }
+.expo-bar i { position: absolute; left: 0; top: 0; bottom: 0; opacity: .8; }
+.expo-bar span { position: relative; padding-left: 6px; font-size: 12px; line-height: 18px; font-weight: 600; }

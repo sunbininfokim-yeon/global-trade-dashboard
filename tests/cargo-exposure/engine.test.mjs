@@ -1,0 +1,92 @@
+// 해운 › 해협 노출도 엔진: 국가 쌍 교역을 해협별 비중으로 다시 묶는다.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const require = createRequire(import.meta.url);
+const E = require(path.join(here, '../../New for anti/cargo-exposure.js'));
+
+const bulk = {
+  countries: [{ iso3: 'KOR', name_ko: '한국' }, { iso3: 'SAU', name_ko: '사우디' }, { iso3: 'USA', name_ko: '미국' }, { iso3: 'CAN', name_ko: '캐나다' }],
+  segments: [{ id: 'crude', name_ko: '원유', color: '#000' }],
+  corridors: [{ id: 'hormuz', name_ko: '호르무즈' }, { id: 'panama', name_ko: '파나마' }, { id: 'cape_good_hope', name_ko: '희망봉' }],
+  pairs: [
+    { segment: 'crude', origin: 'SAU', destination: 'KOR', t: 60, sea_t: 60, mix: [{ sea_t: 60, lane: 'SAU|KOR' }] },
+    // 반대 방향 키로만 저장된 항로도 찾는다
+    { segment: 'crude', origin: 'USA', destination: 'KOR', t: 30, sea_t: 30, mix: [{ sea_t: 20, lane: 'USA|KOR' }, { sea_t: 10, lane: 'USA|KOR#panama' }] },
+    // 육로(파이프라인)는 분모에만 들어간다
+    { segment: 'crude', origin: 'CAN', destination: 'USA', t: 100, sea_t: null, mix: [] }
+  ]
+};
+const bulkLanes = { lanes: [
+  { key: 'KOR|SAU', a: 'KOR', b: 'SAU', corridors: ['hormuz'], closure_detours: { hormuz: { no_alternative: true } }, path: [] },
+  { key: 'USA|KOR', a: 'USA', b: 'KOR', corridors: ['panama'], closure_detours: { panama: { no_alternative: false, extra_nm: 4000 } }, path: [] },
+  { key: 'USA|KOR#panama', a: 'USA', b: 'KOR', corridors: ['cape_good_hope'], closure_detours: {}, path: [] }
+] };
+const container = {
+  countries: [{ iso3: 'KOR', name_ko: '한국' }, { iso3: 'DEU', name_ko: '독일' }],
+  corridors: [{ id: 'suez', name_ko: '수에즈' }],
+  pairs: [
+    { origin: 'KOR', destination: 'DEU', container_core_usd_annualized: 100, legs: [{ a: 'KOR', b: 'DEU', share: 0.8 }, { a: 'KOR', b: 'DEU_X', share: 0.2 }] }
+  ]
+};
+const containerLanes = { lanes: [
+  { a: 'DEU', b: 'KOR', corridors: ['suez'], closure_detours: { suez: { no_alternative: false, extra_nm: 3500 } }, path: [] },
+  { a: 'KOR', b: 'DEU_X', overland: true, corridors: ['suez'], closure_detours: {}, path: [] }
+] };
+
+const model = E.build({ bulk, bulkLanes, container, containerLanes });
+
+test('희망봉은 해협 목록에서 빠진다', () => {
+  assert.deepEqual(model.corridors.map(c => c.id), ['hormuz', 'panama', 'suez']);
+});
+
+test('수입 비중: 분모는 국가 쌍 전체, 반대 방향 항로 키도 찾는다', () => {
+  const crude = E.countryMatrix(model, 'KOR', 'import').find(r => r.segment.id === 'crude');
+  assert.equal(crude.total, 90);
+  assert.equal(crude.cells.hormuz.q, 60);
+  assert.equal(crude.cells.hormuz.share, 60 / 90);
+  assert.equal(crude.cells.hormuz.stranded_share, 60 / 90);
+  assert.equal(crude.cells.panama.q, 20);          // 파나마를 못 지나는 선형 몫(10)은 빠진다
+  assert.equal(crude.cells.panama.avg_extra_nm, 4000);
+  assert.equal(crude.cells.panama.stranded_share, 0);
+  assert.deepEqual(crude.cells.hormuz.partners, [['SAU', 60]]);
+});
+
+test('수출 쪽도 같은 국가 쌍으로 센다', () => {
+  const sau = E.countryMatrix(model, 'SAU', 'export')[0];
+  assert.equal(sau.cells.hormuz.share, 1);
+});
+
+test('육로만 있는 교역은 해협 칸이 없다', () => {
+  const usa = E.countryMatrix(model, 'USA', 'import').find(r => r.segment.id === 'crude');
+  assert.equal(usa.total, 100);
+  assert.deepEqual(usa.cells, {});
+});
+
+test('컨테이너: 육로 구간은 분자에서 빠지고 분모에는 남는다', () => {
+  const deu = E.countryMatrix(model, 'DEU', 'import').find(r => r.segment.id === E.CONTAINER);
+  assert.equal(deu.total, 100);
+  assert.equal(deu.cells.suez.q, 80);
+  assert.equal(deu.cells.suez.share, 0.8);
+});
+
+test('해협 순위와 합계, 항로 목록', () => {
+  const rank = E.corridorRanking(model, 'hormuz', 'crude', 'import');
+  assert.equal(rank[0].iso3, 'KOR');
+  assert.equal(E.corridorRanking(model, 'hormuz', 'crude', 'import', { minTotal: 100 }).length, 0);
+  const totals = E.corridorTotals(model, 'suez');
+  assert.deepEqual(totals.map(t => [t.segment.id, t.q]), [[E.CONTAINER, 80]]);
+  const lanes = E.corridorLanes(model, 'hormuz', 'crude');
+  assert.equal(lanes.length, 1);
+  assert.equal(lanes[0].q, 60);
+});
+
+test('해협 안쪽 나라: 바다 교역 대부분이 우회로 없이 그 해협을 지나면 따로 둔다', () => {
+  assert.equal(E.insideCorridor(model, 'SAU', 'hormuz'), true);
+  assert.equal(E.insideCorridor(model, 'KOR', 'hormuz'), false);   // 60/90, 미국산은 우회 가능
+  assert.equal(E.insideCorridor(model, 'USA', 'panama'), false);   // 우회로가 있으면 안쪽이 아니다
+});
