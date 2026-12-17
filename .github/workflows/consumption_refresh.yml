@@ -10,7 +10,7 @@ on:
     - cron: '23 5 15 * *'
   workflow_dispatch:
   push:
-    branches: ['claude/coal-consumption']
+    branches: [main]
     paths:
       - 'New for anti/scripts/shipping_capacity/shipping_capacity/fuel_consumption.py'
       - '.github/workflows/consumption_refresh.yml'

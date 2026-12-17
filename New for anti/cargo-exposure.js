@@ -262,7 +262,7 @@
     const people = (row, side, dir) => [...row[side].entries()].map(([iso3, c]) => {
       const total = model.flows[dir]?.[iso3]?.[row.segment.id]?.total || 0;
       return { iso3, name_ko: model.names[iso3] || iso3, total, q: c.q, cut: c.cut, delayed: c.delayed,
-        share: total > 0 ? c.q / total : 0, stranded_share: total > 0 && c.q > 0 ? (c.cut / (c.cut + c.delayed || 1)) * (c.q / total) : 0,
+        share: total > 0 ? c.q / total : 0,
         inside: [...set].some(cid => insideCorridor(model, iso3, cid)) };
     }).sort((a, b) => b.share - a.share || b.q - a.q);
     const segments = [...bySeg.values()].map(row => {

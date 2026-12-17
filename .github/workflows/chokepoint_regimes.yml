@@ -9,7 +9,7 @@ on:
     - cron: '41 3 * * 2'
   workflow_dispatch:
   push:
-    branches: ['claude/coal-consumption']
+    branches: [main]
     paths:
       - 'New for anti/scripts/shipping_capacity/shipping_capacity/chokepoint_regimes.py'
       - '.github/workflows/chokepoint_regimes.yml'
