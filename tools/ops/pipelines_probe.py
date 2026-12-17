@@ -390,11 +390,50 @@ def probe_cer2() -> None:
             print("   ", ln[:300])
 
 
-ROUND2 = {"gem2": probe_gem2, "entsog2": probe_entsog2, "gassco2": probe_gassco2, "eia2": probe_eia2, "cer2": probe_cer2}
+def probe_round3() -> None:
+    head("Round 3: GEM GeoJSON files")
+    for url in ["https://publicgemdata.nyc3.cdn.digitaloceanspaces.com/ggit/2025-11/ggit_map_2025-11-20.geojson",
+                "https://publicgemdata.nyc3.cdn.digitaloceanspaces.com/GOIT/2025-03/goit_2025-04-09.geojson"]:
+        _geojson_summary(url)
+    show("https://raw.githubusercontent.com/GlobalEnergyMonitor/maps/main/trackers/ggit/config.js", grep=r"https?://[^\"' )]+")
+    show("https://raw.githubusercontent.com/GlobalEnergyMonitor/maps/main/trackers/GOIT/config.js", grep=r"https?://[^\"' )]+")
+    show("https://api.github.com/repos/GlobalEnergyMonitor/maps", grep=r'"(?:license|spdx_id|name|pushed_at)":\s*[^,]+')
+    head("Round 3: ENTSOG physical flow, one day, paged")
+    base = "https://transparency.entsog.eu/api/v1/operationalData"
+    rows = []
+    for offset in range(0, 20000, 2000):
+        for attempt in range(5):
+            try:
+                _, _, body = get(base, {"limit": 2000, "offset": offset, "indicator": "Physical Flow", "periodType": "day",
+                                        "from": "2026-12-14", "to": "2026-12-14", "timezone": "CET"}, timeout=180)
+                break
+            except urllib.error.HTTPError as e:
+                print("  retry", offset, e.code)
+                time.sleep(20 * (attempt + 1))
+                body = None
+        if not body:
+            break
+        page = json.loads(body).get("operationalData", [])
+        rows += page
+        if len(page) < 2000:
+            break
+        time.sleep(3)
+    print(f"  rows={len(rows)}")
+    if rows:
+        print("  sample:", json.dumps(rows[0], ensure_ascii=False)[:900])
+        units = defaultdict(int)
+        for r in rows:
+            units[r.get("unit")] += 1
+        print("  units:", dict(units))
+        for r in sorted(rows, key=lambda r: -(r.get("value") or 0))[:30]:
+            print(f"   {str(r.get('pointLabel'))[:38]:38} {str(r.get('directionKey')):6} {str(r.get('operatorLabel'))[:22]:22} {(r.get('value') or 0)/1e6:8.1f} GWh/d  {r.get('lastUpdateDateTime')}")
+
+
+ROUND2 = {"gem2": probe_gem2, "entsog2": probe_entsog2, "gassco2": probe_gassco2, "eia2": probe_eia2, "cer2": probe_cer2, "r3": probe_round3}
 
 
 def main() -> int:
-    which = sys.argv[1:] or ["gem2", "entsog2", "gassco2", "eia2", "cer2"]
+    which = sys.argv[1:] or ["r3"]
     fns = {"comtrade": probe_comtrade, "entsog": probe_entsog, "gassco": probe_gassco, "eia": probe_eia,
            "cer": probe_cer, "gem": probe_gem, "china": probe_china, **ROUND2}
     for w in which:
