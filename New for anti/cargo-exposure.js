@@ -309,12 +309,15 @@
     };
   };
 
-  // Share of a country's own use: only for fuels with a national demand series
-  // (energy_balance_outlook: annual PJ). Cargo tonnes -> PJ by heat content.
-  const FUEL_OF = { lng: 'gas', coal: 'coal' };
-  const GJ_PER_T = { lng: 49.2, coal: 25 };   // LNG 순발열량, 수입 유연탄 평균 근사
-  const consumptionShare = ({ q, segId, days = 365, demandPj, gjPerT = GJ_PER_T[segId] }) => {
-    if (!FUEL_OF[segId] || !(demandPj > 0) || !(gjPerT > 0) || !(days > 0)) return null;
+  // Share of a country's own use. Energy is compared in PJ (cargo tonnes by heat
+  // content), grain directly in tonnes. LPG, iron ore and bauxite have no
+  // national consumption series, so they get none.
+  const FUEL_OF = { lng: 'gas', coal: 'coal', crude: 'oil', products: 'oil', grain: 'grain' };
+  const GJ_PER_T = { lng: 49.2, coal: 25, crude: 42.7, products: 43.0 };   // 순발열량 근사
+  const consumptionShare = ({ q, segId, days = 365, demandPj, demandT, gjPerT = GJ_PER_T[segId] }) => {
+    if (!FUEL_OF[segId] || !(days > 0)) return null;
+    if (FUEL_OF[segId] === 'grain') return demandT > 0 ? q / (demandT * days / 365) : null;
+    if (!(demandPj > 0) || !(gjPerT > 0)) return null;
     return (q * gjPerT / 1e6) / (demandPj * days / 365);
   };
 

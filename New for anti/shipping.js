@@ -5073,12 +5073,14 @@
   // 나라별 연간 수요(PJ). 에너지 수급 전망(15개 경제권, 더 최신)을 먼저 쓰고,
   // 없으면 Energy Institute 통계(OWID 재배포, fuel_consumption_v1)를 쓴다.
   const demandPjOf = (balance, consumption, iso, fuel) => {
-    const series = balance?.regions?.[iso]?.annual?.[fuel]?.actual;
+    const series = ['coal', 'gas'].includes(fuel) ? balance?.regions?.[iso]?.annual?.[fuel]?.actual : null;
     const last = Array.isArray(series) ? series[series.length - 1] : null;
     if (last && last.value > 0) return { pj: last.value, year: last.period, src: 'outlook' };
-    const ei = consumption?.countries?.[iso]?.[fuel];
-    return ei && ei.pj > 0 ? { pj: ei.pj, year: ei.year, src: 'ei' } : null;
+    const c = consumption?.countries?.[iso]?.[fuel];
+    if (c && c.t > 0) return { t: c.t, year: c.year, src: 'usda' };
+    return c && c.pj > 0 ? { pj: c.pj, year: c.year, src: 'ei' } : null;
   };
+  const FUEL_KO = { gas: '가스', coal: '석탄', oil: '석유', grain: '곡물' };
   // 시나리오 상태: 해협(cp)이 바뀌면 그 해협의 첫 시나리오로 다시 채운다.
   const impactState = { cp: null, preset: null, days: 14, mode: 1, corridors: [], iso: 'KOR', layer: 't', view: 'corridor', route: null };
 
@@ -5137,12 +5139,16 @@
       const useShare = (iso, segId, q) => {
         const fuel = engine.FUEL_OF[segId];
         const d = fuel && demandPjOf(balance, consumption, iso, fuel);
-        const v = d ? engine.consumptionShare({ q, segId, days: impactState.days, demandPj: d.pj }) : null;
+        const v = d ? engine.consumptionShare({ q, segId, days: impactState.days, demandPj: d.pj, demandT: d.t }) : null;
         if (v === null) return null;
-        // 연간 수입이 자국 소비보다 20% 넘게 많으면 중계 수입국(로테르담·앤트워프 등): 소비 대비가 뜻이 없다.
-        const annualImport = model.flows.import[iso]?.[segId]?.total || 0;
-        const transit = engine.consumptionShare({ q: annualImport, segId, days: 365, demandPj: d.pj }) > 1.2;
-        return { share: v, transit, fuel: fuel === 'gas' ? '가스' : '석탄', year: d.year, src: d.src };
+        // 연간 수입이 자국 소비보다 20% 넘게 많으면 중계·가공 수출국(로테르담 석탄, 싱가포르 정제 등): 소비 대비가 뜻이 없다.
+        // 석유는 원유+석유제품 수입을 합쳐 본다.
+        const sameFuel = Object.keys(engine.FUEL_OF).filter(k => engine.FUEL_OF[k] === fuel);
+        const annualImport = sameFuel.reduce((a, k) => a + (engine.consumptionShare({ q: model.flows.import[iso]?.[k]?.total || 0, segId: k, days: 365, demandPj: d.pj, demandT: d.t }) || 0), 0);
+        // 석유는 원유를 들여와 정제해 다시 내보내는 나라(한국·싱가포르 등)가 많아, 2배까지는 %를 보이되 '정제 수출 포함'을 붙인다.
+        const transit = annualImport > (fuel === 'oil' ? 2 : 1.2);
+        const refiner = fuel === 'oil' && !transit && annualImport > 1.2;
+        return { share: v, transit, refiner, fuel: FUEL_KO[fuel] || fuel, year: d.year, src: d.src };
       };
       const vias = () => impactState.corridors.map(id => asArray(bulk?.corridors).find(c => c.id === id)?.via_ko
         || asArray(container?.closures).find(c => c.id === id)?.via_ko).filter(Boolean);
@@ -5340,11 +5346,20 @@
         bars.forEach(b => {
           const imports = b.parts.reduce((a, q) => a + (model.flows.import[b.iso3]?.[q.seg.id]?.total || 0), 0) * r.factor;
           b.importShare = imports > 0 ? b.total / imports : null;
-          b.uses = b.parts.filter(q => q.use && (q.use.transit || q.use.share >= 0.005));   // 0.5% 미만은 막대 옆에서 생략(툴팁에는 남음)
+          // 같은 연료(원유+석유제품 → 석유)는 합쳐서 한 번만. 0.5% 미만은 막대 옆에서 생략(툴팁에는 남음)
+          const byFuel = new Map();
+          b.parts.filter(q => q.use).forEach(q => {
+            const u = byFuel.get(q.use.fuel) || { ...q.use, share: 0 };
+            u.share += q.use.share;
+            u.transit = u.transit || q.use.transit;
+            u.refiner = u.refiner || q.use.refiner;
+            byFuel.set(q.use.fuel, u);
+          });
+          b.uses = [...byFuel.values()].filter(u => u.transit || u.share >= 0.005).map(use => ({ use }));
         });
         const late = useCut ? '' : ' 지연';   // 우회 시나리오: 잃는 게 아니라 늦게 오는 몫
-        const useTxt = u => u.transit ? `${u.fuel} 중계 수입` : `${u.fuel} 소비 ${pct(u.share)}${late}`;
-        const shareTxt = q => `${escapeHtml(q.seg.name_ko)} ${fmtQ(q.val, barUnit)}${q.importShare !== null ? ` · 수입의 ${pct(q.importShare)}` : ''}${q.use ? ` · ${q.use.transit ? `${q.use.fuel} 중계 수입(수입이 소비보다 많음)` : `${q.use.fuel} 소비의 ${pct(q.use.share)}`}` : ''}`;
+        const useTxt = u => u.transit ? `${u.fuel} 중계·재수출` : `${u.fuel} 소비 ${pct(u.share)}${late}${u.refiner ? '*' : ''}`;
+        const shareTxt = q => `${escapeHtml(q.seg.name_ko)} ${fmtQ(q.val, barUnit)}${q.importShare !== null ? ` · 수입의 ${pct(q.importShare)}` : ''}${q.use ? ` · ${q.use.transit ? `${q.use.fuel} 중계·재수출(수입이 소비보다 많음)` : `${q.use.fuel} 소비의 ${pct(q.use.share)}${q.use.refiner ? ' (정제 수출분 포함)' : ''}`}` : ''}`;
         const maxBar = Math.max(1, ...bars.map(b => b.total));
         const barHtml = !bars.length ? '' : `
           <h3 class="expo-h">${useCut ? '수입이 끊기는 양' : '돌아오느라 늦어지는 수입'} · 상위 ${bars.length}개국 (${barUnit === 'usd' ? '컨테이너' : '벌크'}, ${period})</h3>
@@ -5355,14 +5370,14 @@
               <span class="impact-bar-val">${fmtQ(b.total, barUnit)}</span>
               <span class="impact-bar-share">${b.importShare !== null ? `수입의 ${pct(b.importShare)}${late}` : ''}${b.uses.map(q => `<em${q.use.transit ? ' class="is-transit"' : ''}>${escapeHtml(useTxt(q.use))}</em>`).join('')}</span>
             </div>`).join('')}</div>
-          <p class="shipping-note" style="margin:4px 0 0">수입의 % = 막대에 든 품목들의 그 나라 같은 기간 수입량 대비('지연'이 붙으면 잃는 양이 아니라 돌아오느라 늦게 도착하는 양). 소비의 % = 석탄·가스만, 그 나라 연간 소비 대비이고 LNG 49.2·석탄 25 GJ/t로 환산했습니다. 소비량은 에너지 수급 전망의 ${escapeHtml(`${Object.keys(balance?.regions || {}).length}개 경제권`)} 최신 실적을 먼저 쓰고, 나머지 나라 석탄은 Energy Institute 통계(${escapeHtml(consumption?.latest_year || '—')}년, Our World in Data 재배포)를 씁니다. 수입이 소비보다 20% 넘게 많은 나라(재수출하는 중계국)는 '중계 수입'으로 표시합니다. 원유·석유제품·LPG는 나라별 소비 자료가 아직 없어 수입 대비만 표시합니다. 막대에 마우스를 올리면 품목별로 나옵니다.</p>
+          <p class="shipping-note" style="margin:4px 0 0">수입의 % = 막대에 든 품목들의 그 나라 같은 기간 수입량 대비('지연'이 붙으면 잃는 양이 아니라 돌아오느라 늦게 도착하는 양). 소비의 % = 그 나라 연간 소비 대비. 석탄·가스·원유·석유제품은 열량(LNG 49.2·석탄 25·원유 42.7·석유제품 43 GJ/t)으로 환산해 1차 에너지 소비와 비교하고(원유·석유제품은 석유 소비 하나와 비교), 곡물은 밀·옥수수·대두 국내 소비(t)와 비교합니다. 소비량은 석탄·가스는 에너지 수급 전망(${escapeHtml(`${Object.keys(balance?.regions || {}).length}개 경제권`)})을 먼저 쓰고, 나머지는 Energy Institute 통계(${escapeHtml(consumption?.latest_year || '—')}년, Our World in Data 재배포), 곡물은 미국 농무부 PSD${consumption?.sources?.grain?.status === 'ok' || consumption?.sources?.grain?.status === 'previous' ? '' : '(아직 수집 전)'}입니다. USDA는 EU를 한 덩어리로 집계해 EU 회원국 곡물은 없습니다. 수입이 소비보다 20% 넘게 많은 나라(재수출)는 '중계·재수출'로 표시합니다. 석유는 원유를 정제해 수출하는 나라가 많아 2배까지는 %를 보이고 '*'(정제 수출분 포함, 국내 영향은 이보다 작음)을 붙입니다. LPG·철광석·보크사이트는 나라별 소비 자료가 없어 수입 대비만 표시합니다. 막대에 마우스를 올리면 품목별로 나옵니다.</p>
           <div class="mix-legend">${barSegs.filter(s => bars.some(b => b.parts.some(q => q.seg.id === s.segment.id))).map(s => `<span><i style="background:${s.segment.color}"></i>${escapeHtml(s.segment.name_ko)}</span>`).join('')}</div>`;
 
         const mine = r.country.filter(x => (x.cut_q > 0 && x.cut_share >= 0.001) || (x.delayed_q > 0 && x.share >= 0.001));
         const mineText = !mine.length ? `${escapeHtml(name(impactState.iso))}의 수입은 ${escapeHtml(where)}을 거의 지나지 않습니다.`
           : mine.map(x => x.cut_q > 0
-            ? `<li><strong>${escapeHtml(x.segment.name_ko)}</strong> 수입의 ${pct(x.cut_share)}가 끊김${(u => !u ? '' : u.transit ? ` (${u.fuel} 중계 수입국)` : ` (${u.fuel} 소비의 ${pct(u.share)})`)(useShare(impactState.iso, x.segment.id, x.cut_q))} → ${period} 동안 <strong style="color:#f87171">${fmtQ(x.cut_q, x.segment.unit)}</strong> 차질 (하루 ${x.segment.unit === 'usd' && x.per_day_cut < 1e6 ? '$1M 미만' : fmtQ(x.per_day_cut, x.segment.unit)})</li>`
-            : `<li><strong>${escapeHtml(x.segment.name_ko)}</strong> 수입의 ${pct(x.share)}가 이 길을 씀 → ${period} 동안 ${fmtQ(x.delayed_q, x.segment.unit)}이 ${finite(x.avg_extra_nm) ? `평균 +${formatNumber(x.avg_extra_nm)}해리` : '우회해'} 늦게 도착</li>`).join('');
+            ? `<li><strong>${escapeHtml(x.segment.name_ko)}</strong> 수입의 ${pct(x.cut_share)}가 끊김${(u => !u ? '' : u.transit ? ` (${u.fuel} 중계·재수출국)` : ` (${u.fuel} 소비의 ${pct(u.share)}${u.refiner ? ', 정제 수출분 포함' : ''})`)(useShare(impactState.iso, x.segment.id, x.cut_q))} → ${period} 동안 <strong style="color:#f87171">${fmtQ(x.cut_q, x.segment.unit)}</strong> 차질 (하루 ${x.segment.unit === 'usd' && x.per_day_cut < 1e6 ? '$1M 미만' : fmtQ(x.per_day_cut, x.segment.unit)})</li>`
+            : `<li><strong>${escapeHtml(x.segment.name_ko)}</strong> 수입의 ${pct(x.share)}가 이 길을 씀${(u => !u ? '' : u.transit ? ` (${u.fuel} 중계·재수출국)` : ` (${u.fuel} 소비의 ${pct(u.share)} 지연${u.refiner ? ', 정제 수출분 포함' : ''})`)(useShare(impactState.iso, x.segment.id, x.delayed_q))} → ${period} 동안 ${fmtQ(x.delayed_q, x.segment.unit)}이 ${finite(x.avg_extra_nm) ? `평균 +${formatNumber(x.avg_extra_nm)}해리(편도 +${formatNumber(x.avg_extra_nm / ((x.segment.unit === 'usd' ? 16 : 13) * 24), 1)}일)` : '우회해'} 늦게 도착</li>`).join('');
         const others = model.corridors.filter(c => c.id !== chokepointId);
         mount.innerHTML = `
           ${viewToggle()}

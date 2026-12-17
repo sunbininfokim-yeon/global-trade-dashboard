@@ -1,0 +1,58 @@
+name: National consumption
+
+# 해협 노출도·봉쇄 ⑤의 '소비 대비'용 나라별 소비량.
+# 석탄·가스·석유: Energy Institute (Our World in Data 재배포 CSV)
+# 곡물(밀·옥수수·대두): USDA FAS PSD — 매달 WASDE 뒤에 갱신되므로 매월 15일.
+# 받기 실패 시 이전 파일(곡물은 이전 값) 유지.
+
+on:
+  schedule:
+    - cron: '23 5 15 * *'
+  workflow_dispatch:
+  push:
+    branches: ['claude/coal-consumption']
+    paths:
+      - 'New for anti/scripts/shipping_capacity/shipping_capacity/fuel_consumption.py'
+      - '.github/workflows/consumption_refresh.yml'
+  pull_request:
+    paths:
+      - 'New for anti/scripts/shipping_capacity/shipping_capacity/fuel_consumption.py'
+      - 'New for anti/scripts/shipping_capacity/tests/test_fuel_consumption.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: consumption-refresh-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: New for anti/scripts/shipping_capacity
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Unit tests
+        run: python -m unittest tests.test_fuel_consumption -v
+      - name: Fetch and build
+        if: github.event_name != 'pull_request'
+        run: python -m shipping_capacity.fuel_consumption
+      - name: Commit
+        if: github.event_name != 'pull_request'
+        working-directory: .
+        run: |
+          f="New for anti/public/data/fuel_consumption_v1.json"
+          [ -e "$f" ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$f"
+          git diff --cached --quiet && exit 0
+          git commit -m "data: refresh national consumption"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1

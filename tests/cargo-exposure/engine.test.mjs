@@ -139,3 +139,11 @@ test('항로 보기: 지나는 해협별 비중·우회로·선형', () => {
   assert.equal(panama.avg_extra_nm, 4000);
   assert.equal(r.corridors.some(c => c.id === 'cape_good_hope'), false);
 });
+
+test('소비 대비: 석유는 열량, 곡물은 톤 그대로', () => {
+  // 원유 1백만t × 42.7 GJ/t = 42.7 PJ, 연 427 PJ의 36.5일분(42.7 PJ) → 100%
+  assert.equal(Math.round(E.consumptionShare({ q: 1e6, segId: 'crude', days: 36.5, demandPj: 427 }) * 1000) / 1000, 1);
+  assert.equal(E.consumptionShare({ q: 5e5, segId: 'grain', days: 365, demandT: 1e6 }), 0.5);
+  assert.equal(E.consumptionShare({ q: 5e5, segId: 'grain', days: 365, demandPj: 100 }), null);   // 곡물은 톤 자료만
+  assert.equal(E.consumptionShare({ q: 1, segId: 'lpg', days: 365, demandPj: 100 }), null);
+});
