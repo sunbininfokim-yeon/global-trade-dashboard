@@ -68,10 +68,19 @@
         ok: '국가 경계 안',
         near_border: '경계 근접(지도 경계가 거칠어 허용 거리 안)',
         offshore_ok: '해상(최근접국 일치)',
-        mismatch: '좌표 불일치 — 다른 나라 안에 떨어지거나 해상 최근접국이 다름. 검토 전까지 지도에서 제외',
-        missing: '좌표 없음 또는 비정상 — 지도에서 제외',
+        mismatch: '검토 필요 — 빌드의 좌표 검사에서 다른 나라와 걸림(좌표는 출처 원값 그대로)',
+        missing: '좌표 없음 — 출처에 위치가 없어 시설 점을 찍지 않음',
+    };
+    // Why a point sits in the human-review queue (audit/geo_check_report.json).
+    const REASON_KO = {
+        offshore_other: '해상 시설인데 가장 가까운 육지가 다른 나라',
+        inside_other: '좌표가 다른 나라 국경 안',
+        outside_tolerance: '국경에서 허용 거리(15km) 밖',
+        missing_feature: '지도에 이 나라 도형이 없음',
+        shared: '공동 개발·공동 소유',
     };
     const MAPPABLE = new Set(['ok', 'near_border', 'offshore_ok']);
+    const REVIEW_LINE = [251, 146, 60];
 
     const PAGE = 60;
 
@@ -80,7 +89,16 @@
     let summary = null;
     let rigCount = null;
     let basePromise = null;
+    let audit = null;
+    let capitals = {};
     const shards = new Map();
+    // Facilities that belong to another country but concern this one
+    // (shared fields, offshore fields nearer this coast, points inside this
+    // border): iso -> [{ id, owner, relation }]. Built from the audit file so
+    // a cross-border field opens from either country.
+    const related = new Map();
+    const auditById = new Map();
+    const relatedResolved = new Map();
 
     const ui = {
         host: null,
@@ -113,14 +131,35 @@
             fetchJson('manifest.json'),
             fetchJson('index.json'),
             fetchJson('country_summary.json').catch(() => ({})),
-        ]).then(([m, ix, cs]) => {
-            manifest = m; index = ix; summary = cs;
+            fetchJson('audit/geo_check_report.json').catch(() => null),
+            fetch('/public/data/reference/capitals_ne110m_v1.json', { cache: 'no-cache' })
+                .then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        ]).then(([m, ix, cs, au, caps]) => {
+            manifest = m; index = ix; summary = cs; audit = au; capitals = caps?.capitals || {};
+            buildRelations();
         }).catch((err) => {
             console.error('[ResourceMonitor] base data failed', err);
             basePromise = null;
             throw err;
         });
         return basePromise;
+    };
+
+    const buildRelations = () => {
+        related.clear();
+        auditById.clear();
+        const add = (iso, entry) => {
+            if (!iso || iso === entry.owner || iso === '-99') return;
+            if (!related.has(iso)) related.set(iso, []);
+            if (!related.get(iso).some((e) => e.id === entry.id)) related.get(iso).push(entry);
+        };
+        for (const m of audit?.mismatches || []) {
+            auditById.set(m.id, m);
+            add(m.map_id, { id: m.id, owner: m.country, relation: m.reason });
+        }
+        for (const sh of audit?.shared || []) {
+            for (const o of sh.shared_with || []) add(o, { id: sh.id, owner: sh.country, relation: 'shared' });
+        }
     };
 
     const loadShard = (iso) => {
@@ -168,6 +207,9 @@
     try { koRegion = new Intl.DisplayNames(['ko'], { type: 'region' }); } catch (_) { /* old browser */ }
     const nameOf = (iso) => {
         if (!iso) return '';
+        // Codes without an ISO 3166-1 alpha-2 that Intl can name.
+        const EXTRA = { XKX: '코소보', '-99': '' };
+        if (EXTRA[iso] != null) return EXTRA[iso] || iso;
         let intl = '';
         try { intl = ISO3_TO_2[iso] && koRegion ? koRegion.of(ISO3_TO_2[iso]) : ''; } catch (_) { intl = ''; }
         return intl || ui.host?.isoLabel(iso) || iso;
@@ -201,10 +243,22 @@
         return f.geo_check;
     };
     const isMappable = (f) => MAPPABLE.has(geoState(f));
+    const isReview = (f) => geoState(f) === 'mismatch';
+    // Drawn = has source coordinates. Review-queue points are drawn too, with
+    // an orange ring, so a cross-border field shows from both countries.
+    const isDrawable = (f) => isMappable(f) || isReview(f);
 
+    const ownAndRelated = (iso) => [...(resolvedShards.get(iso) || []), ...(relatedResolved.get(iso) || [])];
     const facilitiesFor = (iso) => {
-        const all = resolvedShards.get(iso) || [];
+        const all = ownAndRelated(iso);
         return ui.allInCountry ? all : all.filter((f) => matchesCommodity(f));
+    };
+    const findFacility = (id) => ownAndRelated(ui.iso).find((x) => x.id === id);
+    const passFilter = (f) => {
+        if (!ui.typeFilter) return true;
+        if (ui.typeFilter === '__review') return isReview(f) || !!f._via;
+        if (ui.typeFilter === '__nocoords') return !isDrawable(f);
+        return f.facility_type === ui.typeFilter;
     };
 
     // ---- world colour scale --------------------------------------------
@@ -281,9 +335,8 @@
             }),
         ];
         if (ui.iso) {
-            const pts = facilitiesFor(ui.iso)
-                .filter(isMappable)
-                .filter((f) => !ui.typeFilter || f.facility_type === ui.typeFilter);
+            const list = facilitiesFor(ui.iso);
+            const pts = list.filter(isDrawable).filter(passFilter);
             out.push(new h.ScatterplotLayer({
                 id: 'resource-monitor-facilities',
                 data: pts,
@@ -300,14 +353,39 @@
                     // district/cluster representative, not the pit or plant.
                     return f.location.accuracy === 'exact' ? [r, g, b, 225] : [r, g, b, 45];
                 },
-                getLineColor: (f) => (f.id === ui.facilityId ? [255, 255, 255, 255] : [...typeColor(f.facility_type), 255]),
-                getLineWidth: (f) => (f.id === ui.facilityId ? 2.5 : 1.2),
+                getLineColor: (f) => {
+                    if (f.id === ui.facilityId) return [255, 255, 255, 255];
+                    if (isReview(f)) return [...REVIEW_LINE, 255];
+                    return [...typeColor(f.facility_type), 255];
+                },
+                getLineWidth: (f) => (f.id === ui.facilityId ? 2.5 : isReview(f) ? 2.2 : 1.2),
                 updateTriggers: {
                     getRadius: [ui.facilityId, ui.hoverId],
                     getLineColor: [ui.facilityId],
                     getLineWidth: [ui.facilityId],
                 },
             }));
+            // One marker for "N facilities here have no coordinates", parked on
+            // the capital. It stands for the country's list, not a location.
+            const noCoords = list.filter((f) => !isDrawable(f));
+            const cap = capitals[ui.iso];
+            if (noCoords.length && cap) {
+                out.push(new h.ScatterplotLayer({
+                    id: 'resource-monitor-nocoords',
+                    data: [{ cap, n: noCoords.length }],
+                    pickable: true,
+                    stroked: true,
+                    filled: true,
+                    radiusUnits: 'pixels',
+                    lineWidthUnits: 'pixels',
+                    getPosition: (d) => [d.cap.lon, d.cap.lat],
+                    getRadius: ui.typeFilter === '__nocoords' ? 13 : 11,
+                    getFillColor: [100, 116, 139, 190],
+                    getLineColor: [241, 245, 249, 235],
+                    getLineWidth: 2,
+                    updateTriggers: { getRadius: [ui.typeFilter] },
+                }));
+            }
         }
         return out;
     };
@@ -346,6 +424,28 @@
         ? '<p class="rm-banner">검토용 미리보기 데이터입니다. 좌표 불일치 시설은 사람의 검토 전까지 지도에서 빠져 있고 목록에만 있습니다.</p>'
         : '');
 
+    // ---- panel: review queue ---------------------------------------------
+    // Everything a person still has to look at, kept apart from the data so
+    // it survives as regions are added: coordinate conflicts (by reason and
+    // country) and facilities with no coordinates.
+    const reviewQueueHtml = () => {
+        const mm = audit?.mismatches || [];
+        const noPts = audit?.missing_points || [];
+        if (!mm.length && !noPts.length) return '';
+        const byReason = {};
+        const byCountry = {};
+        for (const m of mm) {
+            byReason[m.reason] = (byReason[m.reason] || 0) + 1;
+            byCountry[m.country] = (byCountry[m.country] || 0) + 1;
+        }
+        const top = Object.entries(byCountry).sort((a, b) => b[1] - a[1]);
+        return `<details class="rm-review"><summary>사람 검토 대기 · 좌표 충돌 ${mm.length}건 · 좌표 없음 ${noPts.length}건</summary>
+            <p class="rm-small rm-dim">좌표 충돌 시설은 출처 좌표 그대로 주황 테두리로 그리고, 소유국과 관련국 어느 쪽을 눌러도 보입니다. 좌표 없는 시설은 각 나라 수도에 "좌표 없음" 표시 하나로 모읍니다.</p>
+            <div class="rm-kvs">${Object.entries(byReason).sort((a, b) => b[1] - a[1]).map(([r, n]) => `<div class="rm-kv"><span>${n}건</span><span>${esc(REASON_KO[r] || r)}</span></div>`).join('')}</div>
+            <div class="ec-filters rm-review-c">${top.map(([iso, n]) => `<button type="button" class="ec-filter" data-rm-iso="${iso}" data-rm-review="1">${esc(nameOf(iso))}<span>${n}</span></button>`).join('')}</div>
+        </details>`;
+    };
+
     // ---- panel: world ---------------------------------------------------
     const worldHtml = () => {
         const rows = Object.keys(index || {})
@@ -372,6 +472,7 @@
                     <span class="ec-name">${esc(nameOf(r.iso))}<span class="ec-iso">${r.iso}</span></span>
                     <span class="rm-count">${r.count.toLocaleString('ko-KR')}</span></button></li>`).join('')}
             </ol>
+            ${reviewQueueHtml()}
             <details class="rm-sources"><summary>출처·라이선스</summary>${citationHtml(sourceKeysForCommodity(ui.commodity))}
                 <p class="rm-small rm-dim">${esc(manifest?.copyright || '')} · <a href="${esc(manifest?.license_url || '')}" target="_blank" rel="noopener">CC BY 4.0</a> · 가공: ${esc(manifest?.changes || '')}</p></details>`;
     };
@@ -476,7 +577,9 @@
             <span class="rm-dot" style="--c:rgb(${typeColor(f.facility_type).join(',')})"></span>
             <span class="rm-fac-main"><span class="rm-fac-name">${esc(f.name)}</span>
                 <span class="rm-fac-sub">${esc(typeKo(f.facility_type))} · ${esc(STATUS_KO[f.status] || f.status)}${f.operator ? ` · ${esc(f.operator)}` : ''}${m ? ` · ${fmt(m.value)} ${esc(m.unit)} (${m.year})` : ''}</span></span>
-            ${MAPPABLE.has(geo) ? '' : `<span class="rm-badge" title="${esc(GEO_KO[geo])}">지도 제외</span>`}
+            ${f._via ? `<span class="rm-badge rm-badge-via" title="${esc(REASON_KO[f._via.relation] || '')}">${esc(nameOf(f._via.owner))} 시설</span>` : ''}
+            ${geo === 'mismatch' ? `<span class="rm-badge rm-badge-review" title="${esc(REASON_KO[auditById.get(f.id)?.reason] || GEO_KO.mismatch)}">검토 필요</span>` : ''}
+            ${geo === 'missing' ? `<span class="rm-badge" title="${esc(GEO_KO.missing)}">좌표 없음</span>` : ''}
         </button></li>`;
     };
 
@@ -489,17 +592,20 @@
                 <h3>${esc(nameOf(iso))} <span class="ec-iso">${iso}</span></h3>
             </div>
             ${filtersHtml()}`;
-        if (shard === undefined && cov.status === 'ok') {
+        if (shard === undefined && (cov.status === 'ok' || related.has(iso))) {
             return `${head}<p class="ec-empty">시설 목록을 불러오는 중…<span class="inline-spinner" aria-hidden="true"></span></p>`;
         }
-        const list = shard ? facilitiesFor(iso) : [];
-        const mappable = list.filter(isMappable);
-        const excluded = list.length - mappable.length;
+        const list = facilitiesFor(iso);
+        const drawn = list.filter(isDrawable);
+        const noCoords = list.filter((f) => !isDrawable(f));
+        const review = list.filter((f) => isReview(f) || f._via);
+        const via = list.filter((f) => f._via);
         const byType = {};
         for (const f of list) byType[f.facility_type] = (byType[f.facility_type] || 0) + 1;
         const shown = list
-            .filter((f) => !ui.typeFilter || f.facility_type === ui.typeFilter)
+            .filter(passFilter)
             .sort((a, b) => (STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status)) || a.name.localeCompare(b.name));
+        const cap = capitals[iso];
         const coverageLine = cov.status === 'ok' || ui.allInCountry
             ? ''
             : `<p class="rm-status rm-status-${cov.status}"><b>${esc(COMMODITY_KO[ui.commodity])}</b>: ${esc(COVERAGE_KO[cov.status] || cov.status)}</p>`;
@@ -513,14 +619,18 @@
             <section class="rm-sec">
                 <h4>시설 <span class="rm-tag rm-tag-fac">개별 시설</span></h4>
                 ${list.length ? `
-                <p class="rm-small">${list.length.toLocaleString('ko-KR')}곳 · 지도 표시 ${mappable.length.toLocaleString('ko-KR')} · 목록 전용 ${excluded.toLocaleString('ko-KR')}<span class="rm-dim"> (좌표 불일치·누락)</span></p>
+                <p class="rm-small">${list.length.toLocaleString('ko-KR')}곳 · 지도 표시 ${drawn.length.toLocaleString('ko-KR')}${noCoords.length ? ` · 좌표 없음 ${noCoords.length.toLocaleString('ko-KR')}` : ''}${via.length ? `<span class="rm-dim"> · 인접·공동 시설 ${via.length}곳 포함(소유국 기준 집계에는 없음)</span>` : ''}</p>
+                ${noCoords.length ? `<div class="rm-nocoords"><b>좌표 없는 시설 ${noCoords.length.toLocaleString('ko-KR')}곳</b> — 출처에 위치가 없어 시설 점을 찍지 않았습니다.${cap ? ` 지도에는 수도(${esc(cap.name)})에 회색 표시 하나로 모아 두었습니다. 실제 위치가 아닙니다.` : ''}
+                    <button type="button" class="rm-link" data-rm-type="__nocoords">목록 보기</button></div>` : ''}
                 <div class="ec-filters rm-types">
                     <button type="button" class="ec-filter${!ui.typeFilter ? ' is-on' : ''}" data-rm-type="">전체</button>
+                    ${review.length ? `<button type="button" class="ec-filter rm-filter-review${ui.typeFilter === '__review' ? ' is-on' : ''}" data-rm-type="__review">검토 필요·인접<span>${review.length}</span></button>` : ''}
+                    ${noCoords.length ? `<button type="button" class="ec-filter${ui.typeFilter === '__nocoords' ? ' is-on' : ''}" data-rm-type="__nocoords">좌표 없음<span>${noCoords.length}</span></button>` : ''}
                     ${Object.entries(byType).sort((a, b) => b[1] - a[1]).map(([t, n]) => `<button type="button" class="ec-filter${ui.typeFilter === t ? ' is-on' : ''}" data-rm-type="${t}"><i class="rm-dot" style="--c:rgb(${typeColor(t).join(',')})"></i>${esc(typeKo(t))}<span>${n}</span></button>`).join('')}
                 </div>
                 <ul class="rm-facs">${shown.slice(0, ui.listLimit).map(facilityRowHtml).join('')}</ul>
                 ${shown.length > ui.listLimit ? `<button type="button" class="rm-more" data-rm-more>더 보기 (${(shown.length - ui.listLimit).toLocaleString('ko-KR')}곳 남음)</button>` : ''}`
-                : `<p class="rm-small rm-dim">${shard === null && Object.values(index?.[iso] || {}).some((e) => e?.status === 'ok') ? '시설 목록을 불러오지 못했습니다.' : '이 품목으로 표시할 시설이 없습니다.'}</p>`}
+                : `<p class="rm-small rm-dim">${shard === null ? '시설 목록을 불러오지 못했습니다.' : '이 품목으로 표시할 시설이 없습니다.'}</p>`}
                 ${refs.length ? `<details class="rm-refs"><summary>USGS 연감 시설 목록 ${refs.length}건 (좌표 없음, 지도 미표시)</summary>
                     <ul>${refs.map((r) => `<li><b>${esc(r.name)}</b>${r.operator ? ` · ${esc(r.operator)}` : ''}${r.location_text ? ` · ${esc(r.location_text)}` : ''} <span class="rm-dim">${esc(r.status_raw || '')}</span></li>`).join('')}</ul></details>` : ''}
             </section>
@@ -562,10 +672,12 @@
                 <div class="rm-kv"><span>상태</span><span>${esc(STATUS_KO[f.status] || f.status)}${f.status_raw && f.status_raw !== f.status ? ` <span class="rm-dim">(${esc(f.status_raw)})</span>` : ''}</span></div>
                 <div class="rm-kv"><span>운영사</span><span>${f.operator ? esc(f.operator) : '<span class="rm-dim">출처에 없음</span>'}</span></div>
                 <div class="rm-kv"><span>소유</span><span>${f.owners?.length ? f.owners.map((o) => `${esc(o.name)}${o.share_pct != null ? ` ${fmt(o.share_pct)}%` : ''}`).join('<br>') : '<span class="rm-dim">출처에 없음</span>'}</span></div>
-                <div class="rm-kv"><span>위치</span><span>${MAPPABLE.has(geo)
+                ${f._via ? `<div class="rm-kv"><span>소유국</span><span>${esc(nameOf(f._via.owner))} <span class="rm-dim">— ${esc(nameOf(ui.iso))}과(와) ${esc(REASON_KO[f._via.relation] || '')}</span></span></div>` : ''}
+                <div class="rm-kv"><span>위치</span><span>${isDrawable(f)
                     ? `${fmt(f.location.lat)}, ${fmt(f.location.lon)} · ${f.location.accuracy === 'exact' ? '정확' : f.location.accuracy === 'approximate' ? '근사(대표점)' : '정확도 미상'}${f.location.setting === 'offshore' ? ' · 해상' : ''}`
                     : `<span class="rm-warn">${esc(GEO_KO[geo])}</span>`}</span></div>
-                ${MAPPABLE.has(geo) && geo !== 'ok' ? `<div class="rm-kv"><span>좌표 검사</span><span>${esc(GEO_KO[geo])}</span></div>` : ''}
+                ${geo === 'mismatch' ? `<div class="rm-kv"><span>검토 필요</span><span class="rm-review-t">${esc(REASON_KO[auditById.get(f.id)?.reason] || '')}${auditById.get(f.id)?.map_id ? ` · 관련국 ${esc(nameOf(auditById.get(f.id).map_id))}` : ''}<br><span class="rm-dim">좌표는 출처 원값입니다. 사람 검토 전까지 주황 테두리로 표시합니다.</span></span></div>` : ''}
+                ${geo === 'near_border' || geo === 'offshore_ok' ? `<div class="rm-kv"><span>좌표 검사</span><span>${esc(GEO_KO[geo])}</span></div>` : ''}
                 ${f.shared_with?.length ? `<div class="rm-kv"><span>공동 지역</span><span>${f.shared_with.map((x) => esc(nameOf(x))).join(', ')}</span></div>` : ''}
                 ${details.map(([k, v]) => `<div class="rm-kv"><span>${DETAIL_KO[k]}</span><span>${esc(v)}</span></div>`).join('')}
                 <h4>시설 실적 <span class="rm-tag rm-tag-fac">이 시설만 · 국가 합계 아님</span></h4>
@@ -592,7 +704,9 @@
             const present = new Set(facilitiesFor(ui.iso).map((f) => f.facility_type));
             el.innerHTML = `<div class="rm-leg">
                 ${[...present].map((t) => `<span><i class="rm-dot" style="--c:rgb(${typeColor(t).join(',')})"></i>${esc(typeKo(t))}</span>`).join('')}
-                <span><i class="rm-dot rm-dot-hollow"></i>속 빈 점 = 근사 위치</span></div>`;
+                <span><i class="rm-dot rm-dot-hollow"></i>속 빈 점 = 근사 위치</span>
+                ${facilitiesFor(ui.iso).some(isReview) ? '<span><i class="rm-dot rm-dot-review"></i>주황 테두리 = 검토 필요</span>' : ''}
+                ${facilitiesFor(ui.iso).some((f) => !isDrawable(f)) && capitals[ui.iso] ? '<span><i class="rm-dot rm-dot-nocoords"></i>회색 큰 점 = 좌표 없는 시설(수도에 임시 표시)</span>' : ''}</div>`;
         } else {
             el.innerHTML = `<div class="rm-leg"><b>${esc(COMMODITY_KO[ui.commodity])} 시설 수</b>
                 ${BINS.map((b, i) => `<span><i class="rm-sw" style="background:rgba(${SEQ[i].slice(0, 3).join(',')},.9)"></i>${b}${BINS[i + 1] ? `–${BINS[i + 1] - 1}` : '+'}</span>`).join('')}
@@ -608,7 +722,7 @@
         const scroll = ui.panel.scrollTop;
         let html;
         if (ui.iso && ui.facilityId) {
-            const f = (resolvedShards.get(ui.iso) || []).find((x) => x.id === ui.facilityId);
+            const f = findFacility(ui.facilityId);
             html = f ? facilityHtml(f) : countryHtml(ui.iso);
         } else if (ui.iso) {
             html = countryHtml(ui.iso);
@@ -628,6 +742,8 @@
 
     const flyToCountry = (iso) => {
         const pts = (resolvedShards.get(iso) || []).filter(isMappable);
+        // Fit the country (and its own mapped facilities); related fields of
+        // a neighbour stay in view only if they are close.
         const b = boundsOf(featureByIso(iso), pts.length ? pts : null);
         if (b) ui.host.fitBounds(b);
     };
@@ -646,19 +762,30 @@
         // Shards exist only for countries with at least one 'ok' commodity
         // (Lebanon, Singapore have index rows but no facilities at all).
         const hasShard = Object.values(index?.[iso] || {}).some((e) => e?.status === 'ok');
-        if (!hasShard) {
-            resolvedShards.set(iso, null);
+        const rel = related.get(iso) || [];
+        if (!hasShard && !rel.length) {
+            resolvedShards.set(iso, []);
             redraw();
             flyToCountry(iso);
             return;
         }
         flyToCountry(iso);
         const want = iso;
-        const [data] = await Promise.all([loadShard(iso), rigCount ? null : loadRigCount()]);
+        const owners = [...new Set(rel.map((r) => r.owner))];
+        const [data, ownerData] = await Promise.all([
+            hasShard ? loadShard(iso) : Promise.resolve([]),
+            Promise.all(owners.map(loadShard)),
+            rigCount ? null : loadRigCount(),
+        ]);
         // The user may have picked another country (or left the view) while
         // this shard was in flight -- drop it rather than paint it there.
         if (!ui.host.isActive() || ui.iso !== want) return;
         resolvedShards.set(iso, Array.isArray(data) ? data : null);
+        const byId = new Map();
+        for (const d of ownerData) for (const f of d || []) byId.set(f.id, f);
+        relatedResolved.set(iso, rel
+            .map((r) => byId.get(r.id) && { ...byId.get(r.id), _via: { owner: r.owner, relation: r.relation } })
+            .filter(Boolean));
         redraw();
         flyToCountry(iso);
     };
@@ -669,8 +796,8 @@
         renderLegend();
         ui.host.updateLayers(layers());
         if (id) {
-            const f = (resolvedShards.get(ui.iso) || []).find((x) => x.id === id);
-            if (f && isMappable(f)) ui.host.panTo(f.location.lon, f.location.lat);
+            const f = findFacility(id);
+            if (f && isDrawable(f)) ui.host.panTo(f.location.lon, f.location.lat);
         }
     };
 
@@ -691,7 +818,13 @@
             const g = GROUPS.find((x) => x.key === t.dataset.rmGroup);
             if (g && groupOf(ui.commodity) !== g.key) setCommodity(g.items[0][0]);
         } else if (t.dataset.rmCommodity) setCommodity(t.dataset.rmCommodity);
-        else if (t.dataset.rmIso) selectCountry(t.dataset.rmIso);
+        else if (t.dataset.rmIso) {
+            const review = t.hasAttribute('data-rm-review');
+            if (review) ui.allInCountry = true;
+            selectCountry(t.dataset.rmIso).then(() => {
+                if (review && ui.iso === t.dataset.rmIso) { ui.typeFilter = '__review'; redraw(); }
+            });
+        }
         else if (t.hasAttribute('data-rm-back')) selectCountry(null);
         else if (t.dataset.rmFac) selectFacility(t.dataset.rmFac);
         else if (t.hasAttribute('data-rm-close')) { ui.keepScroll = false; selectFacility(null); }
@@ -714,10 +847,18 @@
     };
 
     const isFacilityLayer = (info) => info?.layer?.id === 'resource-monitor-facilities';
+    const isNoCoordsLayer = (info) => info?.layer?.id === 'resource-monitor-nocoords';
 
     const onMapClick = (info) => {
         if (!info?.object) return;
         if (isFacilityLayer(info)) { selectFacility(info.object.id); return; }
+        if (isNoCoordsLayer(info)) {
+            ui.facilityId = null;
+            ui.typeFilter = '__nocoords';
+            ui.listLimit = PAGE;
+            redraw();
+            return;
+        }
         const iso = ui.host.resolveIso3(info.object);
         if (!iso || iso === ui.iso) return;
         selectCountry(iso);
@@ -728,6 +869,12 @@
         if (!info?.object) {
             h.hideTooltip();
             if (ui.hoverId) { ui.hoverId = null; h.updateLayers(layers()); }
+            return;
+        }
+        if (isNoCoordsLayer(info)) {
+            const d = info.object;
+            h.showTooltip(info, `<div class="tooltip-title">좌표 없는 시설 ${d.n}곳</div>
+                <div class="tooltip-stat"><span>수도(${esc(d.cap.name)})에 임시 표시</span><span>실제 위치 아님</span></div>`);
             return;
         }
         if (isFacilityLayer(info)) {
@@ -798,5 +945,7 @@
         setCommodity: (key) => setCommodity(key),
         state: () => ({ commodity: ui.commodity, iso: ui.iso, facilityId: ui.facilityId }),
         _isMappable: isMappable,
+        _isDrawable: isDrawable,
+        _related: () => related,
     };
 })();
