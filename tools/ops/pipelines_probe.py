@@ -429,11 +429,34 @@ def probe_round3() -> None:
             print(f"   {str(r.get('pointLabel'))[:38]:38} {str(r.get('directionKey')):6} {str(r.get('operatorLabel'))[:22]:22} {(r.get('value') or 0)/1e6:8.1f} GWh/d  {r.get('lastUpdateDateTime')}")
 
 
-ROUND2 = {"gem2": probe_gem2, "entsog2": probe_entsog2, "gassco2": probe_gassco2, "eia2": probe_eia2, "cer2": probe_cer2, "r3": probe_round3}
+def probe_round4() -> None:
+    head("Round 4: GEM public bucket listing")
+    for host in ("https://publicgemdata.nyc3.cdn.digitaloceanspaces.com/", "https://publicgemdata.nyc3.digitaloceanspaces.com/"):
+        for prefix in ("ggit/", "GOIT/", "latest/"):
+            show(host, {"prefix": prefix, "max-keys": 200}, grep=r"<Key>[^<]+</Key><LastModified>[^<]+</LastModified>(?:<ETag>[^<]+</ETag>)?<Size>\d+</Size>")
+    show("https://globalenergymonitor.github.io/maps/trackers/ggit/config.js", grep=r"https?://[^\"' )]+")
+    keys = []
+    try:
+        _, _, body = get("https://publicgemdata.nyc3.digitaloceanspaces.com/", {"prefix": "ggit/", "max-keys": 500})
+        keys = re.findall(r"<Key>([^<]+\.geojson)</Key>", body.decode())
+    except Exception as e:  # noqa: BLE001
+        print("list ERR", e)
+    for k in sorted(keys)[-1:]:
+        _geojson_summary("https://publicgemdata.nyc3.cdn.digitaloceanspaces.com/" + k)
+    try:
+        _, _, body = get("https://publicgemdata.nyc3.digitaloceanspaces.com/", {"prefix": "GOIT/", "max-keys": 500})
+        keys = re.findall(r"<Key>([^<]+\.geojson)</Key>", body.decode())
+        for k in sorted(keys)[-1:]:
+            _geojson_summary("https://publicgemdata.nyc3.cdn.digitaloceanspaces.com/" + k)
+    except Exception as e:  # noqa: BLE001
+        print("list ERR", e)
+
+
+ROUND2 = {"gem2": probe_gem2, "entsog2": probe_entsog2, "gassco2": probe_gassco2, "eia2": probe_eia2, "cer2": probe_cer2, "r3": probe_round3, "r4": probe_round4}
 
 
 def main() -> int:
-    which = sys.argv[1:] or ["r3"]
+    which = sys.argv[1:] or ["r4"]
     fns = {"comtrade": probe_comtrade, "entsog": probe_entsog, "gassco": probe_gassco, "eia": probe_eia,
            "cer": probe_cer, "gem": probe_gem, "china": probe_china, **ROUND2}
     for w in which:
