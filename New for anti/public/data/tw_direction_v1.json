@@ -1,6 +1,6 @@
 {
  "schema_version": "tw-direction-display-v1",
- "generated_at": "2026-12-16T17:48:42+00:00",
+ "generated_at": "2026-12-17T00:58:37+00:00",
  "model_id": "2c087bb987faa4bebd85ec5881f2c8acac5924d10eaa9141cf486660fb9153fd",
  "trained_through": "2026-09-30",
  "engine": "us_to_tw_preopen.py v1",
@@ -108,8 +108,9 @@
  },
  "next": {
   "target_date": "2026-12-17",
-  "status": "pending",
+  "status": "unavailable",
   "us_source_date": "2026-12-16",
-  "note_ko": "미국 2026-12-16 장 마감(06:00 KST 전후) 뒤 07:05 KST에 자동으로 나옵니다."
+  "note_ko": "입력 자료가 아직 완전하지 않아 다음 실행에서 다시 시도합니다.",
+  "reason": "ValueError: US bar for 2026-12-16 not in Yahoo yet (have 2026-12-15)"
  }
 }
