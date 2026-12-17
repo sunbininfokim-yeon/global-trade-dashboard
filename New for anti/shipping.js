@@ -4252,6 +4252,45 @@
         return !ps || inPick(p, ps);
       };
       const drawn = () => allPairs.filter(p => p.lane && laneByKey.get(p.lane) && keep(p));
+      // 같은 필터를 다른 값으로 바꿨을 때의 물동량 — 버튼을 흐리게 하고, 결과가 0일 때 풀어 볼 필터를 찾는 데 쓴다.
+      const stateNow = () => ({ type, sub, cls, cargo, pick, baltic, tc, origin, direction });
+      const tonnesWith = over => {
+        const st = { ...stateNow(), ...over };
+        const t = shipTypes.find(x => x.id === st.type);
+        const base = st.type === 'all' ? segs.map(x => x.id)
+          : t?.subs ? t.subs.filter(x => st.sub === 'all' || x.id === st.sub).flatMap(x => x.segments) : asArray(t?.segments);
+        const segIds = new Set(st.cargo === 'all' || st.type === 'all' ? base : base.filter(id => id === st.cargo));
+        const ps = st.pick && pickSets(st.pick);
+        let total = 0;
+        allPairs.forEach(p => {
+          if (!segIds.has(p.segment) || (st.cls !== 'all' && p.class !== st.cls) || (st.baltic && p.route !== st.baltic) || (st.tc && p.tc !== st.tc)) return;
+          if (st.origin !== ALL) { if ((st.direction === 'in' ? p.destination : p.origin) !== st.origin) return; }
+          else if (!(p.lane && laneByKey.get(p.lane)) || (ps && !inPick(p, ps))) return;
+          total += st.origin !== ALL ? p.t : (p.sea_t || 0);
+        });
+        return total;
+      };
+      // 결과가 0일 때: 필터를 하나씩 풀어 보고, 흐름이 생기는 것만 바로가기로.
+      const emptyHelp = () => {
+        if (tonnesWith({}) > 0) return '';
+        const tries = [
+          cls !== 'all' && [{ cls: 'all' }, `크기 전체로`],
+          cargo !== 'all' && [{ cargo: 'all', cls: 'all' }, `화물 전체로`],
+          sub !== 'all' && [{ sub: 'all', cls: 'all' }, `${type === 'gas' ? '가스선' : '탱커'} 전체로`],
+          type !== 'all' && [{ type: 'all', sub: 'all', cargo: 'all', cls: 'all' }, '선종 전체로'],
+          pick && [{ pick: null }, '주요 항로 해제'],
+          (baltic || tc) && [{ baltic: null, tc: null }, '운임지수 항로 해제'],
+          origin !== ALL && [{ direction: direction === 'in' ? 'out' : 'in' }, direction === 'in' ? '나가는 화물(수출)로' : '들어오는 화물(수입)로'],
+          origin !== ALL && [{ origin: ALL }, '나라 해제']
+        ].filter(Boolean).map(([over, label]) => ({ over, label, t: tonnesWith(over) })).filter(x => x.t > 0);
+        const why = origin !== ALL
+          ? `${escapeHtml(name(origin))}의 ${direction === 'in' ? '수입' : '수출'} 중 '${escapeHtml(filterLabel())}'에 해당하는 흐름이 없습니다.`
+          : `'${escapeHtml([pick && picks.find(x => x.id === pick)?.label, filterLabel()].filter(Boolean).join(' · '))}'에 해당하는 바닷길 흐름이 없습니다.`;
+        return `<div class="shipping-callout bflow-empty"><strong>${why}</strong>
+          ${cls !== 'all' && tonnesWith({ cls: 'all' }) > 0 ? ` 이 화물·항로는 ${escapeHtml(clsOf(cls)?.class_ko || '')}로 실어 나르지 않습니다.` : ''}
+          ${tries.length ? `<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">${tries.map((x, i) => `<button type="button" class="shipping-chip" data-bflow-relax="${i}">${escapeHtml(x.label)} · ${formatMt(x.t)}</button>`).join('')}</div>` : ''}</div>`
+          + `<script type="application/json" data-bflow-relax-data>${JSON.stringify(tries.map(x => x.over)).replace(/</g, '\\u003c')}</script>`;
+      };
       // Before any toggle is picked the map opens on the benchmark lanes (Baltic-index
       // routes and the named major flows); any pick shows every lane that matches it.
       const nothingPicked = () => origin === ALL && !pick && !baltic && !tc && type === 'all' && cls === 'all' && cargo === 'all';
@@ -4757,7 +4796,8 @@
         el.querySelectorAll('[data-bflow-color]').forEach(x => x.addEventListener('click', () => { colorBy = x.dataset.bflowColor; drawMap(); }));
         bindPan(el);
       };
-      const btn = (attr, value, on, label, color) => `<button type="button" data-${attr}="${escapeHtml(value)}" aria-pressed="${on}">${color ? `<i class="mix-dot" style="background:${color}"></i>` : ''}${escapeHtml(label)}</button>`;
+      const btn = (attr, value, on, label, color, empty = false) => `<button type="button" data-${attr}="${escapeHtml(value)}" aria-pressed="${on}"${empty ? ' class="is-empty" title="지금 고른 다른 조건에서는 이 흐름이 없습니다"' : ''}>${color ? `<i class="mix-dot" style="background:${color}"></i>` : ''}${escapeHtml(label)}</button>`;
+      const none = over => tonnesWith(over) <= 0;
       const row = (label, html) => `<div class="shipping-observed-type-controls shipping-sim-row gflow-picks" role="group" aria-label="${escapeHtml(label)}"><small style="color:#94a3b8;min-width:52px">${escapeHtml(label)}</small>${html}</div>`;
 
       const draw = () => {
@@ -4797,21 +4837,23 @@
               <td><small><i class="mix-dot" style="background:${clsOf(top1(r.cls))?.color}"></i>${escapeHtml(clsOf(top1(r.cls))?.class_ko || '육로·파이프라인')}</small></td></tr>`).join(''))
             + (pr.length ? '' : '<p class="shipping-empty">이 조건의 흐름이 없습니다.</p>');
         }
-        const sum = k => rows.reduce((s, p) => s + (p[k] || 0), 0);
+        // 나라를 고르면 카드도 그 나라의 수출·수입만 (지도 행이 아니라).
+        const kpiRows = origin === ALL ? rows : countryRows();
+        const sum = k => kpiRows.reduce((s, p) => s + (p[k] || 0), 0);
         const dry = shipTypes.find(t => t.id === 'dry_bulk');
         mount.innerHTML = `
           <div class="shipping-kpi-grid">
-            ${kpi(`${featuredOn() ? '대표 항로' : filterLabel()} — 해상 물동량 (연)`, formatMt(sum('sea_t')), `UN Comtrade ${escapeHtml(asArray(mix.years).join('·'))}년 중 최신 · 지도에 그린 국가 쌍`)}
+            ${kpi(`${origin !== ALL ? `${name(origin)} ${direction === 'in' ? '수입' : '수출'} · ` : ''}${featuredOn() ? '대표 항로' : filterLabel()} — 해상 물동량 (연)`, formatMt(sum('sea_t')), `UN Comtrade ${escapeHtml(asArray(mix.years).join('·'))}년 중 최신 · 지도에 그린 국가 쌍`)}
             ${kpi('항차 (연)', formatNumber(sum('voyages'), 0), '대표 선형 1척당 적재량 기준')}
             ${kpi('필요 선박', `약 ${formatNumber(sum('ships'), 0)}척`, '만재 편도 + 빈 배 귀항 + 하역')}
           </div>
           ${panel('WHERE THE BULK GOES', `${pick ? picks.find(x => x.id === pick)?.label : origin === ALL ? (featuredOn() ? '대표 벌크 항로' : '주요 벌크 항로') : `${name(origin)}의 벌크 흐름`} — ${filterLabel()}`, `
             ${nothingPicked() ? row('보기', btn('bflow-scope', 'featured', scope === 'featured', '대표 항로') + btn('bflow-scope', 'all', scope === 'all', '전체 노선')) : ''}
             ${row('선종', [btn('bflow-type', 'all', type === 'all', '전체')].concat(shipTypes.map(t => btn('bflow-type', t.id, type === t.id, t.name_ko))).join(''))}
-            ${subsOf(type) ? row('화물', [btn('bflow-sub', 'all', sub === 'all', type === 'gas' ? '전체 가스선' : '전체 탱커')].concat(subsOf(type).map(x => btn('bflow-sub', x.id, sub === x.id, x.name_ko))).join('')) : ''}
-            ${type === 'dry_bulk' ? row('화물', [btn('bflow-cargo', 'all', cargo === 'all', '전체 건화물')].concat(dry.segments.map(id => btn('bflow-cargo', id, cargo === id, segOf(id)?.name_ko, segOf(id)?.color))).join('')) : ''}
-            ${row('크기', [btn('bflow-cls', 'all', cls === 'all', '전체')].concat(classesNow().map(c => btn('bflow-cls', c.id, cls === c.id, c.class_ko, c.color))).join(''))}
-            ${row('주요 항로', [btn('bflow-route', '', !pick, '전체')].concat(picks.map(x => btn('bflow-route', x.id, pick === x.id, x.label))).join(''))}
+            ${subsOf(type) ? row('화물', [btn('bflow-sub', 'all', sub === 'all', type === 'gas' ? '전체 가스선' : '전체 탱커')].concat(subsOf(type).map(x => btn('bflow-sub', x.id, sub === x.id, x.name_ko, null, none({ sub: x.id, cls: 'all' })))).join('')) : ''}
+            ${type === 'dry_bulk' ? row('화물', [btn('bflow-cargo', 'all', cargo === 'all', '전체 건화물')].concat(dry.segments.map(id => btn('bflow-cargo', id, cargo === id, segOf(id)?.name_ko, segOf(id)?.color, none({ cargo: id })))).join('')) : ''}
+            ${row('크기', [btn('bflow-cls', 'all', cls === 'all', '전체')].concat(classesNow().map(c => btn('bflow-cls', c.id, cls === c.id, c.class_ko, c.color, none({ cls: c.id })))).join(''))}
+            ${row('주요 항로', [btn('bflow-route', '', !pick, '전체')].concat(picks.map(x => btn('bflow-route', x.id, pick === x.id, x.label, null, none({ pick: x.id, origin: ALL })))).join(''))}
             ${tc ? `<p class="shipping-note">BDI TC 항로로 좁힘: <strong>${escapeHtml(tc)} ${escapeHtml(tcRoutes.find(r => r.id === tc)?.def_ko || '')}</strong> <button type="button" class="shipping-link-button" data-bflow-tc-clear>해제</button></p>` : ''}
             ${baltic ? `<p class="shipping-note">운임지수 항로로 좁힘: <strong>${escapeHtml(routeOf(baltic)?.code || '')} ${escapeHtml(routeOf(baltic)?.name_ko || '')}</strong> <button type="button" class="shipping-link-button" data-bflow-baltic-clear>해제</button></p>` : ''}
             <div class="shipping-sim-row">
@@ -4825,6 +4867,7 @@
               <button type="button" data-bflow-direction="in" aria-pressed="${direction === 'in'}">들어오는 화물 (수입)</button>
             </div>`}
             ${featuredOn() ? `<p class="shipping-note" style="margin:4px 0">운임지수 구간과 주요 흐름(${formatNumber(routes.length)}개 정의)에 해당하는 노선만 그렸습니다 — 해상 물동량의 ${formatPct(rows.reduce((s, p) => s + p.sea_t, 0) / Math.max(1, drawn().reduce((s, p) => s + p.sea_t, 0)) * 100, 0)}. 선종·크기·화물·주요 항로·나라를 고르면 그 조건의 노선이 모두 나옵니다.</p>` : ''}
+            ${emptyHelp()}
             <div data-bflow-map></div>
             <div class="mix-map-grid">
               <div class="mix-pair">${detailHtml}</div>
@@ -4861,6 +4904,20 @@
         mount.querySelector('[data-bflow-baltic-clear]')?.addEventListener('click', () => { baltic = null; reset(); draw(); });
         mount.querySelector('[data-bflow-origin]')?.addEventListener('change', e => { origin = e.target.value; pick = null; dest = null; draw(); });
         mount.querySelectorAll('[data-bflow-direction]').forEach(el => el.addEventListener('click', () => { direction = el.dataset.bflowDirection; dest = null; draw(); }));
+        const relax = JSON.parse(mount.querySelector('[data-bflow-relax-data]')?.textContent || '[]');
+        mount.querySelectorAll('[data-bflow-relax]').forEach(el => el.addEventListener('click', () => {
+          const over = relax[Number(el.dataset.bflowRelax)] || {};
+          if ('type' in over) type = over.type;
+          if ('sub' in over) sub = over.sub;
+          if ('cargo' in over) cargo = over.cargo;
+          if ('cls' in over) cls = over.cls;
+          if ('pick' in over) pick = over.pick;
+          if ('baltic' in over) baltic = over.baltic;
+          if ('tc' in over) tc = over.tc;
+          if ('direction' in over) direction = over.direction;
+          if ('origin' in over) origin = over.origin;
+          reset(); draw();
+        }));
         mount.querySelectorAll('.gflow-side [data-bflow-pick]').forEach(el => el.addEventListener('click', () => pickLane(el.dataset.bflowPick)));
         mount.querySelectorAll('[data-bflow-pair]').forEach(el => el.addEventListener('click', () => {
           const [a, b] = el.dataset.bflowPair.split('|');
