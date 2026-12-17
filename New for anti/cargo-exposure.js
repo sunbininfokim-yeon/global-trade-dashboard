@@ -90,7 +90,7 @@
             parts.forEach(m => {
               row.sea += num(m.sea_t);
               const lane = laneOf(m.lane);
-              if (dir === 'import' && lane && num(m.sea_t) > 0) records.push({ seg, origin: p.origin, dest: p.destination, q: num(m.sea_t), lane, key: lane.key });
+              if (dir === 'import' && lane && num(m.sea_t) > 0) records.push({ seg, origin: p.origin, dest: p.destination, q: num(m.sea_t), lane, key: lane.key, cls: m.class || p.class || null });
               addCorridors(row, lane, num(m.sea_t), partner, dir === 'import' && lane ? keepLane(seg, lane, lane.key, num(m.sea_t)) : null);
             });
           });
@@ -283,6 +283,32 @@
     return { corridors: [...set], days, factor: f, segments, country, lanes: [...lanes.values()].sort((a, b) => b.q - a.q) };
   };
 
+  // One route (cargo, origin, destination): its sea legs and, per corridor on the
+  // way, how much of the route's volume crosses it and what a closure does to it.
+  const routeView = (model, { seg, origin, dest }) => {
+    const legs = arr(model.records).filter(r => r.seg === seg && r.origin === origin && r.dest === dest);
+    const total = legs.reduce((a, r) => a + r.q, 0);
+    const byCorridor = new Map();
+    legs.forEach(r => arr(r.lane.corridors).forEach(c => {
+      if (SKIP_CORRIDORS.has(c)) return;
+      const d = r.lane.closure_detours?.[c];
+      const row = byCorridor.get(c) || { id: c, q: 0, stranded: 0, nmq: 0, nmBase: 0 };
+      row.q += r.q;
+      if (d?.no_alternative) row.stranded += r.q;
+      else if (num(d?.extra_nm) > 0) { row.nmq += r.q * d.extra_nm; row.nmBase += r.q; }
+      byCorridor.set(c, row);
+    }));
+    const classes = {};
+    legs.forEach(r => { if (r.cls) classes[r.cls] = (classes[r.cls] || 0) + r.q; });
+    return {
+      total, legs,
+      classes: Object.entries(classes).sort((a, b) => b[1] - a[1]).map(([cls, q]) => ({ cls, share: total > 0 ? q / total : 0 })),
+      corridors: [...byCorridor.values()].map(c => ({ id: c.id, q: c.q, share: total > 0 ? c.q / total : 0,
+        stranded_share: c.q > 0 ? c.stranded / c.q : 0, avg_extra_nm: c.nmBase > 0 ? c.nmq / c.nmBase : null }))
+        .sort((a, b) => b.q - a.q)
+    };
+  };
+
   // Share of a country's own use: only for fuels with a national demand series
   // (energy_balance_outlook: annual PJ). Cargo tonnes -> PJ by heat content.
   const FUEL_OF = { lng: 'gas', coal: 'coal' };
@@ -292,7 +318,7 @@
     return (q * gjPerT / 1e6) / (demandPj * days / 365);
   };
 
-  const api = { eventImpact, consumptionShare, FUEL_OF, GJ_PER_T, corridorLanes, insideCorridor, closureImpact, build, countryMatrix, corridorRanking, corridorTotals, SKIP_CORRIDORS, CONTAINER };
+  const api = { routeView, eventImpact, consumptionShare, FUEL_OF, GJ_PER_T, corridorLanes, insideCorridor, closureImpact, build, countryMatrix, corridorRanking, corridorTotals, SKIP_CORRIDORS, CONTAINER };
   if (typeof window !== 'undefined') window.CargoExposure = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

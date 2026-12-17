@@ -2312,6 +2312,9 @@
     const shift = gWrap(path[0][0]) - path[0][0];
     return 'M' + path.map(([lo, la]) => `${gX(lo + shift).toFixed(1)},${gY(la).toFixed(1)}`).join('L');
   };
+  // 지도 틀(서경 100°~동경 260°) 밖으로 나가는 항로(미국 걸프·대서양 쪽)를 좌우 한 벌씩 더 그려 잇는다.
+  const gPathWrapped = (path, attrs, title = '') => [0, -GMAP.W, GMAP.W].map(dx =>
+    `<path d="${gPath(path)}"${dx ? ` transform="translate(${dx},0)"` : ''} ${attrs}>${title}</path>`).join('');
   const chapterRow = (c, names) => Array.isArray(c)
     ? { hs2: c[0], name_ko: names[c[0]] || `HS ${c[0]}`, usd: c[1], share: c[2] }
     : { hs2: c.hs2, name_ko: c.name_ko, usd: c.usd, share: c.share_of_container_core };
@@ -4991,7 +4994,7 @@
         const map = !lanes.length ? '' : `<div class="cascade-map-wrap" style="margin:10px 0"><svg viewBox="0 0 ${GMAP.W} ${GMAP.H}" class="cascade-map-svg" role="img" aria-label="${escapeHtml(corridorName(expoState.corridor))}을 지나는 ${escapeHtml(seg.name_ko)} 항로">
             <rect width="${GMAP.W}" height="${GMAP.H}" fill="#0b1220" />
             <path d="${gLand(geo)}" fill="#1e293b" stroke="#334155" stroke-width="0.4" />
-            ${lanes.map(l => `<path d="${gPath(l.lane.path)}" fill="none" stroke="${seg.color}" stroke-width="${(0.8 + 6 * Math.sqrt(l.q / maxQ)).toFixed(1)}" stroke-linecap="round" opacity="0.65"><title>${escapeHtml(`${l.lane.a} ↔ ${l.lane.b} · ${fmtQ(l.q, seg.unit)}/년`)}</title></path>`).join('')}
+            ${lanes.map(l => gPathWrapped(l.lane.path, `fill="none" stroke="${seg.color}" stroke-width="${(0.8 + 6 * Math.sqrt(l.q / maxQ)).toFixed(1)}" stroke-linecap="round" opacity="0.65"`, `<title>${escapeHtml(`${l.lane.a} ↔ ${l.lane.b} · ${fmtQ(l.q, seg.unit)}/년`)}</title>`)).join('')}
             ${cx !== null ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="9" fill="none" stroke="#f87171" stroke-width="2" /><text x="${(cx + 12).toFixed(1)}" y="${(cy - 8).toFixed(1)}" class="cascade-lane-label is-closed">${escapeHtml(corridorName(expoState.corridor))}</text>` : ''}
           </svg></div>`;
         const rowsHtml = ranking.slice(0, 15).map(r => `<tr>
@@ -5077,9 +5080,12 @@
     return ei && ei.pj > 0 ? { pj: ei.pj, year: ei.year, src: 'ei' } : null;
   };
   // 시나리오 상태: 해협(cp)이 바뀌면 그 해협의 첫 시나리오로 다시 채운다.
-  const impactState = { cp: null, preset: null, days: 14, mode: 1, corridors: [], iso: 'KOR', layer: 't' };
+  const impactState = { cp: null, preset: null, days: 14, mode: 1, corridors: [], iso: 'KOR', layer: 't', view: 'corridor', route: null };
 
   const loadRegimes = lazyJson('/public/data/chokepoint_regimes_v1.json');
+  // 시뮬레이터 해협 목록에 없는 해협의 위치(지도 핀·항로 순서용). 대만 해협 = bulk_lanes 의 bbox 중심.
+  const CP_FALLBACK = { taiwan_strait: { id: 'taiwan_strait', name_ko: '대만 해협', coordinates: [119.8, 24.25] } };
+  const cpPoint = (data, id) => asArray(data.ui?.chokepoints).find(x => x.id === id) || CP_FALLBACK[id] || null;
   const SHIP_OF_SEG = seg => seg.unit === 'usd' ? 'container' : seg.group === 'dry_bulk' ? 'dry_bulk' : 'tanker';
   const SHIP_KO = { container: '컨테이너선', dry_bulk: '건화물선', tanker: '탱커·가스선' };
   const KIND_KO = { closure: '전면 중단', restriction: '운영 제한', war: '전쟁 위험', assumed: '가정' };
@@ -5158,6 +5164,105 @@
           <small style="color:#94a3b8">IMF PortWatch 하루 추정 교역톤(선종별) 기준. 시나리오 강도 = 1 − 이 비율.</small></div>`;
       };
 
+      const viewToggle = () => `<div class="shipping-observed-type-controls shipping-sim-row" role="group" aria-label="보는 기준" style="margin-bottom:8px">
+          <button type="button" data-impact-view="corridor" aria-pressed="${impactState.view !== 'route'}">해협 기준</button>
+          <button type="button" data-impact-view="route" aria-pressed="${impactState.view === 'route'}">항로 기준</button></div>`;
+      const bindToggle = () => mount.querySelectorAll('[data-impact-view]').forEach(b => b.addEventListener('click', () => {
+        impactState.view = b.dataset.impactView;
+        (impactState.view === 'route' ? drawRoute : draw)();
+      }));
+      // ---- 항로 기준: 항로 하나를 고르면 지나는 해협마다 실제 사건 시나리오를 적용해 본다.
+      const ROUTE_PICKS = [
+        ['lpg', 'USA', 'JPN', '미국 → 일본 LPG'], ['lng', 'USA', 'KOR', '미국 → 한국 LNG'], ['grain', 'USA', 'CHN', '미국 → 중국 곡물'],
+        ['crude', 'SAU', 'KOR', '사우디 → 한국 원유'], ['lng', 'QAT', 'IND', '카타르 → 인도 LNG'], ['coal', 'AUS', 'NLD', '호주 → 네덜란드 석탄'],
+        [engine.CONTAINER, 'CHN', 'DEU', '중국 → 독일 컨테이너'], [engine.CONTAINER, 'KOR', 'USA', '한국 → 미국 컨테이너'],
+        ['grain', 'UKR', 'EGY', '우크라이나 → 이집트 곡물'], ['iron_ore', 'BRA', 'CHN', '브라질 → 중국 철광석']
+      ].filter(([seg, o, d]) => asArray(model.records).some(r => r.seg === seg && r.origin === o && r.dest === d));
+      if (!impactState.route) impactState.route = ROUTE_PICKS[0] ? ROUTE_PICKS[0].slice(0, 3) : null;
+      const CLASS_KO = Object.fromEntries(asArray(bulk?.classes).map(c => [c.id, c.class_ko]));
+      const drawRoute = () => {
+        const [seg, origin, dest] = impactState.route || [];
+        const segObj = model.segments.find(s => s.id === seg);
+        const recs = asArray(model.records).filter(r => r.seg === seg);
+        const origins = [...new Set(recs.map(r => r.origin))].sort((a, b) => name(a).localeCompare(name(b), 'ko'));
+        const dests = [...new Set(recs.filter(r => r.origin === origin).map(r => r.dest))].sort((a, b) => name(a).localeCompare(name(b), 'ko'));
+        const rv = segObj ? engine.routeView(model, { seg, origin, dest }) : null;
+        const ship = segObj ? SHIP_OF_SEG(segObj) : null;
+        // 해협을 항로 순서(출발 → 도착)로: 가장 큰 구간의 경로에서 해협 위치에 가장 가까운 점의 순번.
+        if (rv && rv.legs.length) {
+          const main = [...rv.legs].sort((a, b) => b.q - a.q)[0];
+          const path = asArray(main.lane.path);
+          const forward = String(main.lane.a).split('_')[0] === origin;
+          const at = id => {
+            const pt = cpPoint(data, id)?.coordinates;
+            if (!pt || !path.length) return 0;
+            let best = 0, bestD = Infinity;
+            path.forEach(([lon, lat], i) => { const dl = Math.abs(((lon - pt[0] + 540) % 360) - 180); const d = dl * dl + (lat - pt[1]) ** 2; if (d < bestD) { bestD = d; best = i; } });
+            return forward ? best : path.length - best;
+          };
+          rv.corridors.sort((a, b) => at(a.id) - at(b.id));
+        }
+        const rows = !rv ? '' : rv.corridors.map(c => {
+          const scen = impactPresets(c.id, regimes).map(q => {
+            const ratio = q.ratio?.[ship];
+            const loss = q.ratio ? Math.max(0, Math.min(1, 1 - (finite(ratio) ? ratio : 1))) : 1;
+            const hit = rv.total * c.share * loss * q.days / 365;
+            const stranded = c.stranded_share >= 0.5;
+            const kn = segObj.unit === 'usd' ? 16 : 13;
+            const effect = stranded
+              ? `<strong style="color:#f87171">${fmtQ(hit, segObj.unit)} 끊김</strong>`
+              : `${fmtQ(hit, segObj.unit)} 우회${finite(c.avg_extra_nm) ? ` · 편도 +${formatNumber(c.avg_extra_nm)}해리(+${formatNumber(c.avg_extra_nm / (kn * 24), 1)}일)` : ''}`;
+            return `<li><span class="impact-kind is-${q.kind}">${KIND_KO[q.kind]}</span> ${escapeHtml(q.name_ko)} · ${q.days}일 · ${escapeHtml(SHIP_KO[ship])} 통항 −${formatPct(loss * 100)} → ${effect}</li>`;
+          }).join('');
+          return `<div class="impact-route-cp">
+            <div><strong>${escapeHtml(corridorName(c.id))}</strong> <small style="color:#94a3b8">이 항로 물량의 ${pct(c.share)} 통과 · 막히면 ${c.stranded_share >= 0.5 ? '바다로 돌아갈 길 없음' : escapeHtml(asArray(bulk?.corridors).find(x => x.id === c.id)?.via_ko || asArray(container?.closures).find(x => x.id === c.id)?.via_ko || '우회')}</small></div>
+            <ul class="impact-list">${scen}</ul></div>`;
+        }).join('');
+        const lanes = !rv ? [] : [...new Map(rv.legs.map(r => [r.key, r])).values()];
+        const maxQ = Math.max(1, ...lanes.map(r => rv.legs.filter(x => x.key === r.key).reduce((a, x) => a + x.q, 0)));
+        const pins = !rv ? [] : rv.corridors.map(c => cpPoint(data, c.id)).filter(pt => pt?.coordinates);
+        const mapHtml = !lanes.length ? '' : `<div class="cascade-map-wrap" style="margin:10px 0"><svg viewBox="0 0 ${GMAP.W} ${GMAP.H}" class="cascade-map-svg" role="img" aria-label="항로 지도">
+            <rect width="${GMAP.W}" height="${GMAP.H}" fill="#0b1220" />
+            <path d="${gLand(geo)}" fill="#1e293b" stroke="#334155" stroke-width="0.4" />
+            ${lanes.map(r => { const q = rv.legs.filter(x => x.key === r.key).reduce((a, x) => a + x.q, 0); return gPathWrapped(r.lane.path, `fill="none" stroke="${segObj.color}" stroke-width="${(1.5 + 5 * Math.sqrt(q / maxQ)).toFixed(1)}" stroke-linecap="round" opacity="0.85"`, `<title>${escapeHtml(`${r.lane.a} ↔ ${r.lane.b}${r.cls ? ` · ${CLASS_KO[r.cls] || r.cls}` : ''} · ${fmtQ(q, segObj.unit)}/년`)}</title>`); }).join('')}
+            ${pins.map(pt => { const [px, py] = [gX(gWrap(pt.coordinates[0])), gY(pt.coordinates[1])]; return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="8" fill="none" stroke="#f87171" stroke-width="2" /><text x="${(px + 11).toFixed(1)}" y="${(py - 7).toFixed(1)}" class="cascade-lane-label is-closed">${escapeHtml(pt.name_ko || pt.id)}</text>`; }).join('')}
+          </svg></div>`;
+        mount.innerHTML = `
+          ${viewToggle()}
+          <div class="shipping-sim-row impact-route-picks" role="group" aria-label="대표 항로">
+            ${ROUTE_PICKS.map(([s1, o, d, label]) => `<button type="button" class="shipping-chip" data-route-pick="${s1}|${o}|${d}" aria-pressed="${s1 === seg && o === origin && d === dest}">${escapeHtml(label)}</button>`).join('')}
+          </div>
+          <div class="shipping-sim-row" style="flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0">
+            <label class="shipping-panel-kicker">화물
+              <select class="shipping-select" data-route-seg>${model.segments.map(s1 => `<option value="${s1.id}"${s1.id === seg ? ' selected' : ''}>${escapeHtml(s1.name_ko)}</option>`).join('')}</select></label>
+            <label class="shipping-panel-kicker">출발
+              <select class="shipping-select" data-route-origin>${origins.map(i => `<option value="${i}"${i === origin ? ' selected' : ''}>${escapeHtml(name(i))}</option>`).join('')}</select></label>
+            <label class="shipping-panel-kicker">도착
+              <select class="shipping-select" data-route-dest>${dests.map(i => `<option value="${i}"${i === dest ? ' selected' : ''}>${escapeHtml(name(i))}</option>`).join('')}</select></label>
+          </div>
+          ${!rv || !rv.total ? '<p class="shipping-empty">이 조합의 바닷길 교역이 모델에 없습니다.</p>' : `
+          <div class="shipping-callout"><strong>${escapeHtml(name(origin))} → ${escapeHtml(name(dest))} ${escapeHtml(segObj.name_ko)}</strong> 연 ${fmtQ(rv.total, segObj.unit)}
+            ${rv.classes.length ? ` · ${rv.classes.map(c => `${escapeHtml(CLASS_KO[c.cls] || c.cls)} ${pct(c.share)}`).join(', ')}` : ''}
+            · 지나는 해협 ${rv.corridors.length ? rv.corridors.map(c => escapeHtml(corridorName(c.id))).join(' · ') : '없음 (해협을 지나지 않음)'}</div>
+          ${mapHtml}
+          ${rows || '<p class="shipping-note">이 항로는 막힐 수 있는 해협을 지나지 않습니다.</p>'}
+          <p class="shipping-note">해협마다 그 해협의 실제 사건 기간·선종별 통항 감소(PortWatch 관측)를 이 항로 물량에 그대로 적용했습니다. 우회 일수는 ${segObj.unit === 'usd' ? '16' : '13'}노트 편도 기준입니다. 같은 사건이 여러 해협을 함께 막으면(홍해) 해협마다 따로 나오지만 실제로는 한 번만 겪습니다.</p>`}`;
+        bindToggle();
+        mount.querySelectorAll('[data-route-pick]').forEach(b => b.addEventListener('click', () => { impactState.route = b.dataset.routePick.split('|'); drawRoute(); }));
+        mount.querySelector('[data-route-seg]')?.addEventListener('change', e => {
+          const s1 = e.target.value;
+          const best = asArray(model.records).filter(r => r.seg === s1).sort((a, b) => b.q - a.q)[0];
+          impactState.route = best ? [s1, best.origin, best.dest] : [s1, null, null];
+          drawRoute();
+        });
+        mount.querySelector('[data-route-origin]')?.addEventListener('change', e => {
+          const o = e.target.value;
+          const best = asArray(model.records).filter(r => r.seg === seg && r.origin === o).sort((a, b) => b.q - a.q)[0];
+          impactState.route = [seg, o, best?.dest || null];
+          drawRoute();
+        });
+        mount.querySelector('[data-route-dest]')?.addEventListener('change', e => { impactState.route = [seg, origin, e.target.value]; drawRoute(); });
+      };
       const draw = () => {
         const p = preset();
         const r = engine.eventImpact(model, { corridors: impactState.corridors, days: impactState.days, intensity: intensityOf, iso: impactState.iso });
@@ -5190,12 +5295,12 @@
         const mapLanes = r.lanes.filter(l => l.unit === layerUnit).slice(0, 40);
         const maxLane = Math.max(1, ...mapLanes.map(l => l.q));
         const segName = id => model.segments.find(x => x.id === id)?.name_ko || id;
-        const pins = impactState.corridors.map(id => asArray(data.ui?.chokepoints).find(pt => pt.id === id)).filter(pt => pt?.coordinates);
+        const pins = impactState.corridors.map(id => cpPoint(data, id)).filter(pt => pt?.coordinates);
         const laneSvg = mapLanes.map(l => {
           const top = Object.entries(l.top).sort((a, b) => b[1] - a[1])[0]?.[0];
           const nm = Math.max(0, ...impactState.corridors.map(c => l.lane.closure_detours?.[c]?.extra_nm || 0));
-          return `<path d="${gPath(l.lane.path)}" fill="none" stroke="${l.cut ? '#ef4444' : '#f59e0b'}" stroke-width="${(0.8 + 6 * Math.sqrt(l.q / maxLane)).toFixed(1)}" stroke-linecap="round" ${l.cut ? '' : 'stroke-dasharray="6 5"'} opacity="${l.cut ? 0.8 : 0.7}">
-            <title>${escapeHtml(`${l.lane.a} ↔ ${l.lane.b} · ${segName(top)} 등 ${fmtQ(l.q, layerUnit)}/년 · ${l.cut ? '우회로 없음' : `우회 +${formatNumber(nm)}해리`}`)}</title></path>`;
+          return gPathWrapped(l.lane.path, `fill="none" stroke="${l.cut ? '#ef4444' : '#f59e0b'}" stroke-width="${(0.8 + 6 * Math.sqrt(l.q / maxLane)).toFixed(1)}" stroke-linecap="round" ${l.cut ? '' : 'stroke-dasharray="6 5"'} opacity="${l.cut ? 0.8 : 0.7}"`,
+            `<title>${escapeHtml(`${l.lane.a} ↔ ${l.lane.b} · ${segName(top)} 등 ${fmtQ(l.q, layerUnit)}/년 · ${l.cut ? '우회로 없음' : `우회 +${formatNumber(nm)}해리`}`)}</title>`);
         }).join('');
         const pinSvg = pins.map((pt, i) => {
           const [px, py] = [gX(gWrap(pt.coordinates[0])), gY(pt.coordinates[1])];
@@ -5260,6 +5365,7 @@
             : `<li><strong>${escapeHtml(x.segment.name_ko)}</strong> 수입의 ${pct(x.share)}가 이 길을 씀 → ${period} 동안 ${fmtQ(x.delayed_q, x.segment.unit)}이 ${finite(x.avg_extra_nm) ? `평균 +${formatNumber(x.avg_extra_nm)}해리` : '우회해'} 늦게 도착</li>`).join('');
         const others = model.corridors.filter(c => c.id !== chokepointId);
         mount.innerHTML = `
+          ${viewToggle()}
           <p class="shipping-panel-kicker shipping-sim-caption">시나리오</p>
           <div class="shipping-observed-type-controls shipping-sim-row impact-presets" role="group" aria-label="시나리오">
             ${presets.map(q => `<button type="button" data-impact-preset="${escapeHtml(q.id)}" aria-pressed="${q.id === impactState.preset}"><span class="impact-kind is-${q.kind}">${KIND_KO[q.kind]}</span> ${escapeHtml(q.name_ko)}</button>`).join('')}
@@ -5292,6 +5398,7 @@
             비축유·LNG 재고, 계절성, 해협을 피하는 파이프라인(사우디 동서 파이프라인, UAE 하브샨–푸자이라 등)은 넣지 않아 '끊김'은 상한입니다.
             우회 일수는 벌크 13노트·컨테이너 16노트 편도 기준. 항만이 해협 안쪽인 나라는 수입국 순위에서 뺐고 수출국 칸에 나옵니다.
             <button type="button" class="shipping-link-button" data-impact-expo>해협 노출도에서 나라별로 보기 →</button></p>`;
+        bindToggle();
         mount.querySelectorAll('[data-impact-preset]').forEach(b => b.addEventListener('click', () => {
           const q = presets.find(x => x.id === b.dataset.impactPreset);
           Object.assign(impactState, { preset: q.id, days: q.days, mode: q.ratio ? 'observed' : 1, corridors: [...q.corridors] });
@@ -5311,7 +5418,7 @@
           document.querySelector('.dropdown a[data-target="shipping_exposure"]')?.click();
         });
       };
-      draw();
+      (impactState.view === 'route' ? drawRoute : draw)();
     }).catch(error => {
       console.error('impact failed', error);
       if (mount.isConnected) mount.innerHTML = '<p class="shipping-empty">영향 화물을 계산하지 못했습니다.</p>';

@@ -129,3 +129,13 @@ test('사건: 여러 해협을 함께 막아도 한 항로는 한 번만, 선종
   assert.equal(war.segments.find(s => s.segment.id === E.CONTAINER).delayed_q, 80 * 0.9);
   assert.equal(war.lanes.length, 1);
 });
+
+test('항로 보기: 지나는 해협별 비중·우회로·선형', () => {
+  const r = E.routeView(model, { seg: 'crude', origin: 'USA', dest: 'KOR' });
+  assert.equal(r.total, 30);
+  const panama = r.corridors.find(c => c.id === 'panama');
+  assert.equal(panama.share, 20 / 30);
+  assert.equal(panama.stranded_share, 0);
+  assert.equal(panama.avg_extra_nm, 4000);
+  assert.equal(r.corridors.some(c => c.id === 'cape_good_hope'), false);
+});
