@@ -56,3 +56,12 @@ Natural Earth 1:10m 국가 경계(퍼블릭 도메인)로 245건을 다시 판�
 - GEM 석탄광 추적기 프로젝트 페이지: 2023년까지 연 2회 → 이후 연 1회. 유전·가스전·철광석·제철소의 공식 주기는 확인 못 함(미확인).
 - 라이선스: 다운로드 데이터는 CC BY 4.0(파일별 문구 Codex 확인, `SOURCES.md`). **상업 이용 포함 허용, 조건은 출처 표기·라이선스 링크·가공 내역 표시**(UI에 표시 중).
   GEM Wiki 본문은 CC BY-NC-SA라 사용 금지. 다운로드는 신청서 제출 후 임시 링크 방식 → 신청 절차 우회 자동화 금지.
+
+## 월간 자동 점검 (2026-12-17, claude)
+- `.github/workflows/resource_monitor_watch.yml` — 매월 2일 10:23 KST + 수동 실행. **점검·보고만**: 재빌드·커밋·배포 없음.
+- `tools/ops/resource_monitor_watch.py` — Codex 파이프라인의 검사를 원본별로 따로 돌려(첫 변경에서 멈추지 않게) 표로 보고:
+  GEM 4종 릴리스 페이지, USGS NMIC 카탈로그, 고정 공개 파일 해시(ICMM·GA·IEA·Zenodo·USGS), `validate.py --draft`, 검토 대기 건수. 단위 테스트 `tools/ops/tests/test_resource_monitor_watch.py`.
+- 결과는 라벨 `resource-monitor-watch` 이슈 하나로: 문제 있으면 열거나 댓글, 정상으로 돌아오면 댓글 후 닫음. Codex 단위 테스트 실패 시 실행도 실패 처리.
+- 스케줄은 main에 들어간 뒤부터 돈다(GitHub 규칙). 로컬 Codex 월간 점검(1일 09:00 KST)과 겹치지 않게 2일로 둠.
+- 이 세션 망에서는 GEM·USGS·ICMM 등이 막혀 있어 실제 네트워크 점검은 첫 GitHub 실행에서 확인해야 한다(Zenodo 해시 대조와 오프라인 검증은 로컬 통과).
+- **재빌드 자동화는 보류:** 저장소가 공개라 GEM 원본 통합문서를 저장소에 두면 공개 재배포가 된다(CC BY 4.0상 허용이지만 GEM은 신청서로 배포). 사용자 결정 대기.

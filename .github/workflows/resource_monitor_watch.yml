@@ -1,0 +1,89 @@
+name: Resource monitor source watch
+
+# 자원 모니터 원본 점검 (monthly). Report only: it never rebuilds, commits or
+# deploys. tools/ops/resource_monitor_watch.py checks each source the Codex
+# pipeline pins (GEM release pages, USGS NMIC catalog, ICMM/GA/IEA/Zenodo/USGS
+# file hashes) one by one, validates the published JSON, and lists the
+# human-review backlog. The result becomes a single GitHub issue labelled
+# resource-monitor-watch: opened or commented when something needs a person,
+# closed when everything is back to the pinned state.
+#
+# GEM workbooks come only through GEM's download form, so a rebuild stays
+# manual (scripts/resource_monitor/README.md, "반복 갱신").
+#
+# Nothing here commits to main, so deploy.yml does not chain it
+# (tools/ops/check_deploy_chain.py).
+
+on:
+  schedule:
+    # 2nd of each month 01:23 UTC = 10:23 KST (the local Codex check runs on the 1st).
+    - cron: '23 1 2 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: resource-monitor-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pipeline requirements
+        run: python -m pip install -r 'New for anti/scripts/resource_monitor/requirements.txt'
+      - name: Check sources and published data
+        id: watch
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python -B tools/ops/resource_monitor_watch.py --report watch.md --json watch.json --run-url "$RUN_URL"
+          echo "status=$(python -c 'import json;print(json.load(open("watch.json"))["status"])')" >> "$GITHUB_OUTPUT"
+          cat watch.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Pipeline unit tests
+        id: tests
+        continue-on-error: true
+        working-directory: New for anti/scripts/resource_monitor
+        run: python -B -m unittest discover -s tests
+      - name: Open, update or close the watch issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          STATUS: ${{ steps.watch.outputs.status }}
+          TESTS: ${{ steps.tests.outcome }}
+        run: |
+          set -euo pipefail
+          LABEL=resource-monitor-watch
+          if [ "$TESTS" != success ]; then
+            STATUS=error
+            printf '\n### 파이프라인 단위 테스트 실패\n실행 기록의 "Pipeline unit tests" 단계를 확인하세요.\n' >> watch.md
+          fi
+          gh api "repos/$REPO/labels" -f name="$LABEL" -f color=fb923c \
+            -f description='자원 모니터 원본 점검 (월간)' >/dev/null 2>&1 || true
+          open=$(gh api "repos/$REPO/issues?labels=$LABEL&state=open&per_page=1" --jq '.[0].number // empty')
+          if [ "$STATUS" = ok ]; then
+            if [ -n "$open" ]; then
+              gh api "repos/$REPO/issues/$open/comments" -F body=@watch.md >/dev/null
+              gh api -X PATCH "repos/$REPO/issues/$open" -f state=closed >/dev/null
+              echo "closed #$open"
+            else
+              echo "all clear, no issue"
+            fi
+            exit 0
+          fi
+          if [ -n "$open" ]; then
+            gh api "repos/$REPO/issues/$open/comments" -F body=@watch.md >/dev/null
+            echo "commented on #$open"
+          else
+            title="자원 모니터 원본 점검: $( [ "$STATUS" = attention ] && echo '갱신 검토 필요' || echo '확인 실패' ) ($(date -u +%Y-%m))"
+            gh api "repos/$REPO/issues" -f title="$title" -F body=@watch.md -f "labels[]=$LABEL" --jq '.html_url'
+          fi
+      - name: Fail the run when unit tests failed
+        if: steps.tests.outcome != 'success'
+        run: exit 1
