@@ -1,6 +1,6 @@
 {
  "schema_version": "sts_activity_v1",
- "generated_at": "2026-12-18T06:22:59+00:00",
+ "generated_at": "2026-12-18T16:59:59+00:00",
  "window": [
   "2025-12-01",
   "2026-11-30"
@@ -23,7 +23,10 @@
    "other_non_fishing"
   ]
  },
- "sanctions_match": null,
+ "sanctions_match": {
+  "vessels_with_mmsi": 2950,
+  "source": "OpenSanctions maritime (sanctioned vessels, MMSI)"
+ },
  "vessel_note_ko": "해역별로 12개월에 5번 이상 환적형 배회를 한 선박(최대 40척)과 제재 선박을 MMSI로 GFW 선박 신원 자료(AIS + 공개 선박 등록부)에서 역조회한 결과. 선종은 GFW 분류 모델·등록부 기준. 신호: 제재(OpenSanctions MMSI·IMO 일치), IMO 검증 숫자 불일치(가짜 번호 의심), 그림자 선대에 자주 쓰이는 국적, 최근 2년 안에 새 신원(AIS)으로 등장, 이름·국적 변경 이력. 신호는 의심 정황이지 위반 판정이 아니다.",
  "note_ko": "보도된 환적(STS) 해역 안에서 항구에서 15km 넘게 떨어져 2~240시간 배회한 비어선(유조선 포함, GFW에는 유조선 분류가 따로 없음)의 이벤트 수. 환적 자체가 아니라 환적처럼 보이는 행동을 센 대리 지표이고, GFW는 모든 이벤트를 '추정'으로 표시합니다. 비상업 이용 조건.",
  "hubs": [
@@ -35,20 +38,20 @@
     "2025-12": {
      "events": 90,
      "vessels": 52,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 4,
+     "sanctioned_vessels": 2
     },
     "2026-01": {
      "events": 107,
      "vessels": 54,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 7,
+     "sanctioned_vessels": 1
     },
     "2026-02": {
      "events": 171,
      "vessels": 66,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 2,
+     "sanctioned_vessels": 1
     },
     "2026-03": {
      "events": 77,
@@ -59,32 +62,32 @@
     "2026-04": {
      "events": 144,
      "vessels": 77,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 5,
+     "sanctioned_vessels": 3
     },
     "2026-05": {
      "events": 109,
      "vessels": 59,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 2,
+     "sanctioned_vessels": 2
     },
     "2026-06": {
      "events": 89,
      "vessels": 48,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 9,
+     "sanctioned_vessels": 5
     },
     "2026-07": {
      "events": 146,
      "vessels": 62,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 2,
+     "sanctioned_vessels": 1
     },
     "2026-08": {
      "events": 121,
      "vessels": 58,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 2,
+     "sanctioned_vessels": 1
     },
     "2026-09": {
      "events": 74,
@@ -95,14 +98,14 @@
     "2026-10": {
      "events": 95,
      "vessels": 50,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 2,
+     "sanctioned_vessels": 1
     },
     "2026-11": {
      "events": 75,
      "vessels": 40,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 1,
+     "sanctioned_vessels": 1
     }
    },
    "top_flags": [
@@ -160,6 +163,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "no_registry"
      ],
      "looked_up": "2026-12-18"
@@ -184,6 +188,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "new_identity",
       "no_registry"
      ],
@@ -233,6 +238,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "new_identity",
       "no_registry"
      ],
@@ -282,6 +288,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "no_registry"
      ],
      "looked_up": "2026-12-18"
@@ -330,6 +337,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "new_identity",
       "no_registry"
      ],
@@ -355,6 +363,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "no_registry"
      ],
      "looked_up": "2026-12-18"
@@ -378,7 +387,9 @@
      "identity_since": "2020-07-14",
      "registry_records": 1,
      "owners": [],
-     "signals": [],
+     "signals": [
+      "sanctioned"
+     ],
      "looked_up": "2026-12-18"
     },
     {
@@ -501,6 +512,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "new_identity",
       "no_registry"
      ],
@@ -548,6 +560,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "shadow_flag",
       "new_identity",
       "no_registry"
@@ -599,6 +612,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "shadow_flag",
       "new_identity",
       "no_registry"
@@ -697,6 +711,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "shadow_flag",
       "new_identity",
       "no_registry"
@@ -876,6 +891,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "shadow_flag",
       "new_identity",
       "no_registry"
@@ -999,6 +1015,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "shadow_flag",
       "new_identity",
       "no_registry"
@@ -1025,6 +1042,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "shadow_flag",
       "new_identity",
       "no_registry"
@@ -1076,6 +1094,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "new_identity",
       "no_registry"
      ],
@@ -1100,7 +1119,9 @@
      "identity_since": "2022-08-03",
      "registry_records": 1,
      "owners": [],
-     "signals": [],
+     "signals": [
+      "sanctioned"
+     ],
      "looked_up": "2026-12-18"
     },
     {
@@ -1123,9 +1144,145 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "shadow_flag",
       "new_identity",
       "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "613833000",
+     "name": "XING YUAN",
+     "flag": "CMR",
+     "events": 5,
+     "last": "2026-11-05",
+     "imo": "9408554",
+     "callsign": "TJMC822",
+     "vessel_class": "tanker",
+     "gt": 92984,
+     "names": [
+      "XING YUAN"
+     ],
+     "flags": [
+      "CMR"
+     ],
+     "identity_since": "2026-05-20",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "273295230",
+     "name": "VLADIMIR VINOGRADOV",
+     "flag": "RUS",
+     "events": 4,
+     "last": "2026-06-15",
+     "imo": "9842188",
+     "callsign": "UBTV8",
+     "vessel_class": "tanker",
+     "gt": 65141,
+     "names": [
+      "VLADIMIR VINOGRADOV"
+     ],
+     "flags": [
+      "RUS"
+     ],
+     "identity_since": "2021-07-02",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "273616040",
+     "name": "AKADEMIK GUBKIN",
+     "flag": "RUS",
+     "events": 3,
+     "last": "2026-06-18",
+     "imo": null,
+     "callsign": null,
+     "vessel_class": "tanker",
+     "gt": 35033,
+     "names": [],
+     "flags": [
+      "RUS"
+     ],
+     "identity_since": "2022-09-02",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "314001154",
+     "name": "YEHOPE",
+     "flag": "BRB",
+     "events": 1,
+     "last": "2026-06-22",
+     "imo": "9243320",
+     "callsign": "8PPX",
+     "vessel_class": "tanker",
+     "gt": 109587,
+     "names": [
+      "YEHOPE"
+     ],
+     "flags": [
+      "BRB"
+     ],
+     "identity_since": "2026-01-21",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "677049700",
+     "name": "ELENA",
+     "flag": "TZA",
+     "events": 1,
+     "last": "2026-04-29",
+     "imo": "8714683",
+     "callsign": "5IM597",
+     "vessel_class": "tanker",
+     "gt": 6030,
+     "names": [
+      "BSLE STAR",
+      "DIOMID",
+      "SALWA 05",
+      "ELENA"
+     ],
+     "flags": [
+      "SLE",
+      "RUS",
+      "MNG",
+      "TZA"
+     ],
+     "identity_since": "2024-06-06",
+     "registry_records": 1,
+     "owners": [
+      "VOSTOKMORSERVICE"
+     ],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "renamed_or_reflagged"
      ],
      "looked_up": "2026-12-18"
     }
@@ -1135,8 +1292,8 @@
     "frequent_vessels": 40,
     "events": 1300,
     "frequent_events": 538,
-    "sanctioned_vessels": 0,
-    "sanctioned_events": 0
+    "sanctioned_vessels": 7,
+    "sanctioned_events": 36
    },
    "raw_events": 1518
   },
@@ -1148,74 +1305,74 @@
     "2025-12": {
      "events": 1837,
      "vessels": 803,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 59,
+     "sanctioned_vessels": 24
     },
     "2026-01": {
      "events": 1725,
      "vessels": 793,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 90,
+     "sanctioned_vessels": 26
     },
     "2026-02": {
      "events": 1467,
      "vessels": 697,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 54,
+     "sanctioned_vessels": 30
     },
     "2026-03": {
      "events": 1831,
      "vessels": 783,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 37,
+     "sanctioned_vessels": 24
     },
     "2026-04": {
      "events": 1426,
      "vessels": 722,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 38,
+     "sanctioned_vessels": 26
     },
     "2026-05": {
      "events": 1579,
      "vessels": 759,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 46,
+     "sanctioned_vessels": 21
     },
     "2026-06": {
      "events": 1495,
      "vessels": 732,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 19,
+     "sanctioned_vessels": 16
     },
     "2026-07": {
      "events": 1642,
      "vessels": 765,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 23,
+     "sanctioned_vessels": 15
     },
     "2026-08": {
      "events": 1669,
      "vessels": 683,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 36,
+     "sanctioned_vessels": 15
     },
     "2026-09": {
      "events": 1843,
      "vessels": 681,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 25,
+     "sanctioned_vessels": 12
     },
     "2026-10": {
      "events": 1428,
      "vessels": 674,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 10,
+     "sanctioned_vessels": 6
     },
     "2026-11": {
      "events": 1196,
      "vessels": 606,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 19,
+     "sanctioned_vessels": 11
     }
    },
    "top_flags": [
@@ -1273,6 +1430,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "no_registry"
      ],
      "looked_up": "2026-12-18"
@@ -1812,6 +1970,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "shadow_flag",
       "new_identity",
       "no_registry"
@@ -2236,6 +2395,1027 @@
       "no_registry"
      ],
      "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "373336000",
+     "name": "YONGAN OCEAN",
+     "flag": "PAN",
+     "events": 16,
+     "last": "2026-11-24",
+     "imo": "9125152",
+     "callsign": "HP5662",
+     "vessel_class": "",
+     "gt": 3572,
+     "names": [
+      "FALDERNTOR",
+      "BALTIMAR ZEPHYR",
+      "CAC PROSPERITY",
+      "PANAGIA KANALA"
+     ],
+     "flags": [
+      "ATG",
+      "PAN",
+      "COK"
+     ],
+     "identity_since": "2016-09-01",
+     "registry_records": 1,
+     "owners": [
+      "SEA BROTHERS MARINE"
+     ],
+     "signals": [
+      "sanctioned",
+      "renamed_or_reflagged"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "620999538",
+     "name": "GLOBAL EAGLE",
+     "flag": "COM",
+     "events": 16,
+     "last": "2026-04-15",
+     "imo": "9422847",
+     "callsign": "D6A3537",
+     "vessel_class": "tanker",
+     "gt": 5256,
+     "names": [
+      "GLOBAL EAGLE"
+     ],
+     "flags": [
+      "COM"
+     ],
+     "identity_since": "2024-05-28",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "314001143",
+     "name": "STAR PIONE",
+     "flag": "BRB",
+     "events": 15,
+     "last": "2026-11-27",
+     "imo": null,
+     "callsign": null,
+     "vessel_class": "tanker",
+     "gt": 101723,
+     "names": [],
+     "flags": [
+      "BRB"
+     ],
+     "identity_since": "2025-06-07",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "314100000",
+     "name": "ZHEN ZHU",
+     "flag": "BRB",
+     "events": 14,
+     "last": "2026-05-28",
+     "imo": "9290359",
+     "callsign": "8POV",
+     "vessel_class": "tanker",
+     "gt": 139349,
+     "names": [
+      "ZHEN ZHU"
+     ],
+     "flags": [
+      "BRB"
+     ],
+     "identity_since": "2025-10-07",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "629009370",
+     "name": "FELIX",
+     "flag": "GMB",
+     "events": 14,
+     "last": "2026-05-31",
+     "imo": "9181194",
+     "callsign": "C5J382",
+     "vessel_class": "tanker",
+     "gt": 114546,
+     "names": [
+      "FELIX"
+     ],
+     "flags": [
+      "GMB"
+     ],
+     "identity_since": "2024-11-06",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "620999556",
+     "name": "HAUNCAYO",
+     "flag": "COM",
+     "events": 10,
+     "last": "2026-04-06",
+     "imo": "9180164",
+     "callsign": "D6A3556",
+     "vessel_class": "tanker",
+     "gt": 124898,
+     "names": [
+      "HAUNCAYO"
+     ],
+     "flags": [
+      "COM"
+     ],
+     "identity_since": "2025-03-31",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "613769400",
+     "name": "ATILA",
+     "flag": "CMR",
+     "events": 8,
+     "last": "2026-01-14",
+     "imo": "9262754",
+     "callsign": "TJM0033",
+     "vessel_class": "tanker",
+     "gt": 107195,
+     "names": [
+      "ATILA"
+     ],
+     "flags": [
+      "CMR"
+     ],
+     "identity_since": "2022-07-14",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "629009490",
+     "name": "KATSUYA",
+     "flag": "GMB",
+     "events": 8,
+     "last": "2026-10-26",
+     "imo": "9178068",
+     "callsign": "C5J502",
+     "vessel_class": "tanker",
+     "gt": 68366,
+     "names": [
+      "KATSUYA"
+     ],
+     "flags": [
+      "GMB"
+     ],
+     "identity_since": "2025-02-12",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352002323",
+     "name": "HANSIKA",
+     "flag": "PAN",
+     "events": 7,
+     "last": "2026-04-17",
+     "imo": "9326067",
+     "callsign": "3E2257",
+     "vessel_class": "tanker",
+     "gt": 107769,
+     "names": [
+      "HANSIKA"
+     ],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2023-02-02",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "374670000",
+     "name": "BRIGHT GOLD",
+     "flag": "PAN",
+     "events": 7,
+     "last": "2026-10-04",
+     "imo": "9171503",
+     "callsign": "3EEC9",
+     "vessel_class": "tanker",
+     "gt": 29289,
+     "names": [
+      "M/T CARLA MAERSK",
+      "BRIGHT GOLD"
+     ],
+     "flags": [
+      "DNK",
+      "PAN"
+     ],
+     "identity_since": "2016-03-16",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "renamed_or_reflagged"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "613464706",
+     "name": "KEXIN",
+     "flag": "CMR",
+     "events": 7,
+     "last": "2026-11-21",
+     "imo": "9265744",
+     "callsign": "TJ4HG",
+     "vessel_class": "tanker",
+     "gt": 97069,
+     "names": [
+      "KEXIN"
+     ],
+     "flags": [
+      "CMR"
+     ],
+     "identity_since": "2023-05-19",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "620999315",
+     "name": "MEDNA",
+     "flag": "COM",
+     "events": 7,
+     "last": "2026-07-10",
+     "imo": "9281683",
+     "callsign": "D6A3314",
+     "vessel_class": "tanker",
+     "gt": 121006,
+     "names": [
+      "MEDNA"
+     ],
+     "flags": [
+      "COM"
+     ],
+     "identity_since": "2024-02-14",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "620999909",
+     "name": "AVA 10",
+     "flag": "COM",
+     "events": 7,
+     "last": "2026-04-29",
+     "imo": "9247986",
+     "callsign": "D6A3908",
+     "vessel_class": "tanker",
+     "gt": 112653,
+     "names": [
+      "AVA 10"
+     ],
+     "flags": [
+      "COM"
+     ],
+     "identity_since": "2025-04-07",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352001069",
+     "name": "BIANCA JOYSEL",
+     "flag": "PAN",
+     "events": 6,
+     "last": "2026-09-17",
+     "imo": "9196632",
+     "callsign": "3E2106",
+     "vessel_class": "tanker",
+     "gt": 117859,
+     "names": [
+      "BIANCA JOYSEL"
+     ],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2021-12-22",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352005939",
+     "name": "AL SIDDEEQ",
+     "flag": "PAN",
+     "events": 6,
+     "last": "2026-05-07",
+     "imo": "9312509",
+     "callsign": "3E8448",
+     "vessel_class": "tanker",
+     "gt": 67501,
+     "names": [
+      "AL SIDDEEQ"
+     ],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2025-07-23",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "new_identity"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "577706000",
+     "name": "CRYSTAL",
+     "flag": "VUT",
+     "events": 6,
+     "last": "2026-11-14",
+     "imo": "9223887",
+     "callsign": "YJRP6",
+     "vessel_class": "tanker",
+     "gt": 105031,
+     "names": [
+      "CRYSTAL"
+     ],
+     "flags": [
+      "VUT"
+     ],
+     "identity_since": "2026-02-27",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "577708000",
+     "name": "QUANTUM HOPE",
+     "flag": "VUT",
+     "events": 6,
+     "last": "2026-10-11",
+     "imo": "9233650",
+     "callsign": "YJRQ4",
+     "vessel_class": "tanker",
+     "gt": 127514,
+     "names": [
+      "QUANTUM HOPE"
+     ],
+     "flags": [
+      "VUT"
+     ],
+     "identity_since": "2026-04-03",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "577710000",
+     "name": "TINA 5",
+     "flag": "VUT",
+     "events": 6,
+     "last": "2026-08-13",
+     "imo": "9237761",
+     "callsign": "YJRL8",
+     "vessel_class": "tanker",
+     "gt": 108170,
+     "names": [
+      "TINA 5"
+     ],
+     "flags": [
+      "VUT"
+     ],
+     "identity_since": "2026-03-25",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "268245201",
+     "name": "RIEVERIA I",
+     "flag": "SMR",
+     "events": 5,
+     "last": "2026-08-18",
+     "imo": "9286229",
+     "callsign": "T7BC7",
+     "vessel_class": "tanker",
+     "gt": 106727,
+     "names": [
+      "RIEVERIA I"
+     ],
+     "flags": [
+      "SMR"
+     ],
+     "identity_since": "2024-07-04",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "314857000",
+     "name": "GLOBAL HARVEST",
+     "flag": "BRB",
+     "events": 5,
+     "last": "2026-08-17",
+     "imo": "9290775",
+     "callsign": "8PAA6",
+     "vessel_class": "tanker",
+     "gt": 118172,
+     "names": [
+      "GLOBAL HARVEST"
+     ],
+     "flags": [
+      "BRB"
+     ],
+     "identity_since": "2024-04-21",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352005622",
+     "name": "THEA",
+     "flag": "PAN",
+     "events": 5,
+     "last": "2026-11-29",
+     "imo": null,
+     "callsign": null,
+     "vessel_class": "tanker",
+     "gt": 105414,
+     "names": [],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2025-05-29",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "538010982",
+     "name": "JAYA",
+     "flag": "MHL",
+     "events": 5,
+     "last": "2025-12-30",
+     "imo": "9410387",
+     "callsign": "V7A6410",
+     "vessel_class": "tanker",
+     "gt": 74970,
+     "names": [
+      "JAYA"
+     ],
+     "flags": [
+      "MHL"
+     ],
+     "identity_since": "2024-01-04",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "577715000",
+     "name": "NIRETA",
+     "flag": "VUT",
+     "events": 5,
+     "last": "2026-09-10",
+     "imo": "9237785",
+     "callsign": "YJRR9",
+     "vessel_class": "tanker",
+     "gt": 139549,
+     "names": [
+      "NIRETA"
+     ],
+     "flags": [
+      "VUT"
+     ],
+     "identity_since": "2026-04-20",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "613467106",
+     "name": "TULIP",
+     "flag": "CMR",
+     "events": 5,
+     "last": "2026-10-16",
+     "imo": "8912558",
+     "callsign": "TJM0150",
+     "vessel_class": "tanker",
+     "gt": 75968,
+     "names": [
+      "TULIP"
+     ],
+     "flags": [
+      "CMR"
+     ],
+     "identity_since": "2023-03-02",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "620999316",
+     "name": "URI",
+     "flag": "COM",
+     "events": 5,
+     "last": "2026-09-01",
+     "imo": "9248497",
+     "callsign": "D6A3315",
+     "vessel_class": "tanker",
+     "gt": 115342,
+     "names": [
+      "URI"
+     ],
+     "flags": [
+      "COM"
+     ],
+     "identity_since": "2024-01-31",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "667002478",
+     "name": "LUNA LUSTER",
+     "flag": "SLE",
+     "events": 5,
+     "last": "2026-04-16",
+     "imo": "9292187",
+     "callsign": "9LS2181",
+     "vessel_class": "tanker",
+     "gt": 119826,
+     "names": [
+      "LUNA LUSTER"
+     ],
+     "flags": [
+      "SLE"
+     ],
+     "identity_since": "2025-05-31",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "273611590",
+     "name": "VOSTOCHNY PROSPECT",
+     "flag": "RUS",
+     "events": 4,
+     "last": "2026-04-14",
+     "imo": "9866392",
+     "callsign": "UBEZ2",
+     "vessel_class": "tanker",
+     "gt": 21004,
+     "names": [
+      "VOSTOCHNY PROSPECT"
+     ],
+     "flags": [
+      "RUS"
+     ],
+     "identity_since": "2023-09-25",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "314001154",
+     "name": "YEHOPE",
+     "flag": "BRB",
+     "events": 4,
+     "last": "2026-06-10",
+     "imo": "9243320",
+     "callsign": "8PPX",
+     "vessel_class": "tanker",
+     "gt": 109587,
+     "names": [
+      "YEHOPE"
+     ],
+     "flags": [
+      "BRB"
+     ],
+     "identity_since": "2026-01-21",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352002009",
+     "name": "H.CONSTANCE",
+     "flag": "PAN",
+     "events": 4,
+     "last": "2026-09-14",
+     "imo": "9237773",
+     "callsign": "3E2177",
+     "vessel_class": "tanker",
+     "gt": 97113,
+     "names": [
+      "H.CONSTANCE"
+     ],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2022-10-09",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352005545",
+     "name": "REMIZ",
+     "flag": "PAN",
+     "events": 4,
+     "last": "2026-02-16",
+     "imo": "9223344",
+     "callsign": "3E8793",
+     "vessel_class": "tanker",
+     "gt": 61035,
+     "names": [
+      "REMIZ",
+      "REMIZE"
+     ],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2026-02-16",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "new_identity",
+      "renamed_or_reflagged"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352255000",
+     "name": "HH GLORY",
+     "flag": "PAN",
+     "events": 4,
+     "last": "2026-06-25",
+     "imo": "9534614",
+     "callsign": "3FCJ9",
+     "vessel_class": "tanker",
+     "gt": 47990,
+     "names": [
+      "HH GLORY"
+     ],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2012-01-01",
+     "registry_records": 1,
+     "owners": [
+      "S Y SHIPPING"
+     ],
+     "signals": [
+      "sanctioned"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "356336000",
+     "name": "BIG MAG",
+     "flag": "PAN",
+     "events": 4,
+     "last": "2026-11-13",
+     "imo": "9263215",
+     "callsign": "HORS",
+     "vessel_class": "tanker",
+     "gt": 159730,
+     "names": [
+      "BIG MAG"
+     ],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2012-01-07",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "457677000",
+     "name": "G SPRING",
+     "flag": "MNG",
+     "events": 4,
+     "last": "2026-06-09",
+     "imo": null,
+     "callsign": null,
+     "vessel_class": "tanker",
+     "gt": 874,
+     "names": [],
+     "flags": [
+      "MNG"
+     ],
+     "identity_since": "2014-02-18",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "477017500",
+     "name": "SALUTE LEGEND",
+     "flag": "HKG",
+     "events": 4,
+     "last": "2026-09-26",
+     "imo": null,
+     "callsign": null,
+     "vessel_class": "tanker",
+     "gt": 28238,
+     "names": [],
+     "flags": [
+      "HKG"
+     ],
+     "identity_since": "2015-01-26",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "477949100",
+     "name": "STAR FOREST",
+     "flag": "HKG",
+     "events": 4,
+     "last": "2026-02-02",
+     "imo": "9237632",
+     "callsign": "VRWB4",
+     "vessel_class": "tanker",
+     "gt": 106819,
+     "names": [
+      "STAR FOREST"
+     ],
+     "flags": [
+      "HKG"
+     ],
+     "identity_since": "2024-03-13",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "518999141",
+     "name": "MONIQUE",
+     "flag": "COK",
+     "events": 4,
+     "last": "2026-03-11",
+     "imo": null,
+     "callsign": null,
+     "vessel_class": "tanker",
+     "gt": 96075,
+     "names": [],
+     "flags": [
+      "COK"
+     ],
+     "identity_since": "2024-04-12",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "613699000",
+     "name": "VETER",
+     "flag": "CMR",
+     "events": 4,
+     "last": "2026-05-01",
+     "imo": "9233739",
+     "callsign": "TJMC657",
+     "vessel_class": "tanker",
+     "gt": 100192,
+     "names": [
+      "VETER"
+     ],
+     "flags": [
+      "CMR"
+     ],
+     "identity_since": "2021-11-16",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "626480000",
+     "name": "GAS ENDURANCE",
+     "flag": "GAB",
+     "events": 4,
+     "last": "2026-05-14",
+     "imo": "9181194",
+     "callsign": "C5J382",
+     "vessel_class": "tanker",
+     "gt": 107422,
+     "names": [
+      "MT.FELIX"
+     ],
+     "flags": [
+      "GAB"
+     ],
+     "identity_since": "2026-07-10",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "629009824",
+     "name": "TELA",
+     "flag": "GMB",
+     "events": 4,
+     "last": "2026-08-29",
+     "imo": "9189110",
+     "callsign": "C5J926",
+     "vessel_class": "tanker",
+     "gt": 20588,
+     "names": [
+      "TELA"
+     ],
+     "flags": [
+      "GMB"
+     ],
+     "identity_since": "2026-05-23",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "305049000",
+     "name": "VICTORY ARI",
+     "flag": "ATG",
+     "events": 3,
+     "last": "2026-08-30",
+     "imo": "9145645",
+     "callsign": "V2QR2",
+     "vessel_class": "cargo",
+     "gt": 12192,
+     "names": [
+      "VORUTA",
+      "SKADI"
+     ],
+     "flags": [
+      "LTU",
+      "ATG"
+     ],
+     "identity_since": "2016-06-09",
+     "registry_records": 1,
+     "owners": [
+      "SKADI SHIPPING LTD ABB"
+     ],
+     "signals": [
+      "sanctioned",
+      "renamed_or_reflagged"
+     ],
+     "looked_up": "2026-12-18"
     }
    ],
    "coverage": {
@@ -2243,8 +3423,8 @@
     "frequent_vessels": 40,
     "events": 19196,
     "frequent_events": 3354,
-    "sanctioned_vessels": 0,
-    "sanctioned_events": 0
+    "sanctioned_vessels": 116,
+    "sanctioned_events": 457
    },
    "raw_events": 24948
   },
@@ -2256,62 +3436,62 @@
     "2025-12": {
      "events": 174,
      "vessels": 85,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 1,
+     "sanctioned_vessels": 1
     },
     "2026-01": {
      "events": 211,
      "vessels": 88,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 2,
+     "sanctioned_vessels": 1
     },
     "2026-02": {
      "events": 272,
      "vessels": 111,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 1,
+     "sanctioned_vessels": 1
     },
     "2026-03": {
      "events": 224,
      "vessels": 114,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 1,
+     "sanctioned_vessels": 1
     },
     "2026-04": {
      "events": 203,
      "vessels": 103,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 2,
+     "sanctioned_vessels": 2
     },
     "2026-05": {
      "events": 209,
      "vessels": 106,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 3,
+     "sanctioned_vessels": 2
     },
     "2026-06": {
      "events": 234,
      "vessels": 132,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 4,
+     "sanctioned_vessels": 3
     },
     "2026-07": {
      "events": 452,
      "vessels": 206,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 1,
+     "sanctioned_vessels": 1
     },
     "2026-08": {
      "events": 516,
      "vessels": 219,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 4,
+     "sanctioned_vessels": 1
     },
     "2026-09": {
      "events": 272,
      "vessels": 141,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 2,
+     "sanctioned_vessels": 2
     },
     "2026-10": {
      "events": 270,
@@ -2627,6 +3807,7 @@
      "registry_records": 1,
      "owners": [],
      "signals": [
+      "sanctioned",
       "new_identity",
       "renamed_or_reflagged"
      ],
@@ -2656,6 +3837,7 @@
      "registry_records": 1,
      "owners": [],
      "signals": [
+      "sanctioned",
       "new_identity",
       "renamed_or_reflagged"
      ],
@@ -2800,6 +3982,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "new_identity",
       "no_registry"
      ],
@@ -2825,6 +4008,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "new_identity",
       "no_registry"
      ],
@@ -2850,6 +4034,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "new_identity",
       "no_registry"
      ],
@@ -3042,6 +4227,7 @@
      "registry_records": 1,
      "owners": [],
      "signals": [
+      "sanctioned",
       "new_identity"
      ],
      "looked_up": "2026-12-18"
@@ -3207,6 +4393,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "new_identity",
       "no_registry"
      ],
@@ -3342,6 +4529,316 @@
       "no_registry"
      ],
      "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "350179000",
+     "name": "DA LI",
+     "flag": "NIC",
+     "events": 4,
+     "last": "2026-08-21",
+     "imo": "9113379",
+     "callsign": "H7XL26",
+     "vessel_class": "tanker",
+     "gt": 14636,
+     "names": [
+      "DA LI"
+     ],
+     "flags": [
+      "NIC"
+     ],
+     "identity_since": "2026-05-16",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352255000",
+     "name": "HH GLORY",
+     "flag": "PAN",
+     "events": 3,
+     "last": "2026-07-23",
+     "imo": "9534614",
+     "callsign": "3FCJ9",
+     "vessel_class": "tanker",
+     "gt": 47990,
+     "names": [
+      "HH GLORY"
+     ],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2012-01-01",
+     "registry_records": 1,
+     "owners": [
+      "S Y SHIPPING"
+     ],
+     "signals": [
+      "sanctioned"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "511101849",
+     "name": "CESARIA",
+     "flag": "PLW",
+     "events": 3,
+     "last": "2026-01-07",
+     "imo": "9251602",
+     "callsign": "T8A5357",
+     "vessel_class": "tanker",
+     "gt": 114128,
+     "names": [
+      "CESARIA"
+     ],
+     "flags": [
+      "PLW"
+     ],
+     "identity_since": "2025-09-02",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "577706000",
+     "name": "CRYSTAL",
+     "flag": "VUT",
+     "events": 2,
+     "last": "2026-05-18",
+     "imo": "9223887",
+     "callsign": "YJRP6",
+     "vessel_class": "tanker",
+     "gt": 105031,
+     "names": [
+      "CRYSTAL"
+     ],
+     "flags": [
+      "VUT"
+     ],
+     "identity_since": "2026-02-27",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "620999556",
+     "name": "HAUNCAYO",
+     "flag": "COM",
+     "events": 2,
+     "last": "2026-05-19",
+     "imo": "9180164",
+     "callsign": "D6A3556",
+     "vessel_class": "tanker",
+     "gt": 124898,
+     "names": [
+      "HAUNCAYO"
+     ],
+     "flags": [
+      "COM"
+     ],
+     "identity_since": "2025-03-31",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "314100000",
+     "name": "ZHEN ZHU",
+     "flag": "BRB",
+     "events": 1,
+     "last": "2026-02-21",
+     "imo": "9290359",
+     "callsign": "8POV",
+     "vessel_class": "tanker",
+     "gt": 139349,
+     "names": [
+      "ZHEN ZHU"
+     ],
+     "flags": [
+      "BRB"
+     ],
+     "identity_since": "2025-10-07",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "314189000",
+     "name": "BANGUS",
+     "flag": "BRB",
+     "events": 1,
+     "last": "2026-04-30",
+     "imo": "8822636",
+     "callsign": "8PRX",
+     "vessel_class": "cargo",
+     "gt": 1990,
+     "names": [
+      "PLATO"
+     ],
+     "flags": [
+      "BRB"
+     ],
+     "identity_since": "2012-01-01",
+     "registry_records": 1,
+     "owners": [
+      "WILSON SHIPOWNING"
+     ],
+     "signals": [
+      "sanctioned",
+      "shadow_flag"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352002009",
+     "name": "H.CONSTANCE",
+     "flag": "PAN",
+     "events": 1,
+     "last": "2026-09-22",
+     "imo": "9237773",
+     "callsign": "3E2177",
+     "vessel_class": "tanker",
+     "gt": 97113,
+     "names": [
+      "H.CONSTANCE"
+     ],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2022-10-09",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "477227800",
+     "name": "MIGHTY NAVIGATOR",
+     "flag": "HKG",
+     "events": 1,
+     "last": "2026-06-30",
+     "imo": "9206396",
+     "callsign": "VRXQ6",
+     "vessel_class": "tanker",
+     "gt": 94152,
+     "names": [
+      "MIGHTY NAVIGATOR"
+     ],
+     "flags": [
+      "HKG"
+     ],
+     "identity_since": "2026-04-01",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "477401400",
+     "name": "MAGNOLIA",
+     "flag": "HKG",
+     "events": 1,
+     "last": "2026-04-22",
+     "imo": null,
+     "callsign": null,
+     "vessel_class": "tanker",
+     "gt": 114291,
+     "names": [],
+     "flags": [
+      "HKG"
+     ],
+     "identity_since": "2022-05-26",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "613464706",
+     "name": "KEXIN",
+     "flag": "CMR",
+     "events": 1,
+     "last": "2026-06-25",
+     "imo": "9265744",
+     "callsign": "TJ4HG",
+     "vessel_class": "tanker",
+     "gt": 97069,
+     "names": [
+      "KEXIN"
+     ],
+     "flags": [
+      "CMR"
+     ],
+     "identity_since": "2023-05-19",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "620800513",
+     "name": "SOGL",
+     "flag": "COM",
+     "events": 1,
+     "last": "2026-09-29",
+     "imo": "9208227",
+     "callsign": "D6A4513",
+     "vessel_class": "tanker",
+     "gt": 44039,
+     "names": [
+      "SOGL"
+     ],
+     "flags": [
+      "COM"
+     ],
+     "identity_since": "2026-07-03",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
     }
    ],
    "coverage": {
@@ -3349,8 +4846,8 @@
     "frequent_vessels": 40,
     "events": 3280,
     "frequent_events": 757,
-    "sanctioned_vessels": 0,
-    "sanctioned_events": 0
+    "sanctioned_vessels": 12,
+    "sanctioned_events": 21
    },
    "raw_events": 4085
   },
@@ -3362,14 +4859,14 @@
     "2025-12": {
      "events": 65,
      "vessels": 32,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 1,
+     "sanctioned_vessels": 1
     },
     "2026-01": {
      "events": 84,
      "vessels": 41,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 4,
+     "sanctioned_vessels": 2
     },
     "2026-02": {
      "events": 110,
@@ -3380,32 +4877,32 @@
     "2026-03": {
      "events": 90,
      "vessels": 46,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 2,
+     "sanctioned_vessels": 2
     },
     "2026-04": {
      "events": 103,
      "vessels": 43,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 2,
+     "sanctioned_vessels": 1
     },
     "2026-05": {
      "events": 91,
      "vessels": 44,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 2,
+     "sanctioned_vessels": 2
     },
     "2026-06": {
      "events": 148,
      "vessels": 41,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 6,
+     "sanctioned_vessels": 2
     },
     "2026-07": {
      "events": 104,
      "vessels": 43,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 2,
+     "sanctioned_vessels": 2
     },
     "2026-08": {
      "events": 183,
@@ -3416,8 +4913,8 @@
     "2026-09": {
      "events": 104,
      "vessels": 49,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 2,
+     "sanctioned_vessels": 2
     },
     "2026-10": {
      "events": 156,
@@ -3428,8 +4925,8 @@
     "2026-11": {
      "events": 99,
      "vessels": 62,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 1,
+     "sanctioned_vessels": 1
     }
    },
    "top_flags": [
@@ -3708,6 +5205,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "shadow_flag",
       "new_identity",
       "no_registry"
@@ -3833,6 +5331,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "shadow_flag",
       "new_identity",
       "no_registry"
@@ -3859,6 +5358,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "shadow_flag",
       "new_identity",
       "no_registry"
@@ -4030,6 +5530,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "shadow_flag",
       "new_identity",
       "no_registry"
@@ -4078,6 +5579,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "shadow_flag",
       "new_identity",
       "no_registry"
@@ -4175,6 +5677,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "shadow_flag",
       "new_identity",
       "no_registry"
@@ -4226,6 +5729,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "new_identity",
       "no_registry"
      ],
@@ -4337,6 +5841,7 @@
       "WORLDFAST INTERNATIONAL"
      ],
      "signals": [
+      "sanctioned",
       "shadow_flag",
       "renamed_or_reflagged"
      ],
@@ -4445,6 +5950,7 @@
       "SAULKRASTI NAVIGATION"
      ],
      "signals": [
+      "sanctioned",
       "shadow_flag",
       "renamed_or_reflagged"
      ],
@@ -4473,6 +5979,303 @@
      ],
      "signals": [],
      "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "620800006",
+     "name": "ALBARRAQ Z",
+     "flag": "COM",
+     "events": 5,
+     "last": "2026-09-07",
+     "imo": "9252943",
+     "callsign": "D6O4006",
+     "vessel_class": "tanker",
+     "gt": 75941,
+     "names": [
+      "ALBARRAQ Z"
+     ],
+     "flags": [
+      "COM"
+     ],
+     "identity_since": "2025-05-18",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352179000",
+     "name": "HORAE",
+     "flag": "PAN",
+     "events": 4,
+     "last": "2026-06-06",
+     "imo": "9413004",
+     "callsign": "3FUU",
+     "vessel_class": "tanker",
+     "gt": 55898,
+     "names": [
+      "HORAE",
+      "EAGLE SYDNEY",
+      "EAELE QYDNEY"
+     ],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2015-03-14",
+     "registry_records": 1,
+     "owners": [
+      "EAGLE SYDNEY KS"
+     ],
+     "signals": [
+      "sanctioned",
+      "renamed_or_reflagged"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "613414707",
+     "name": "SILVAR",
+     "flag": "CMR",
+     "events": 4,
+     "last": "2026-06-04",
+     "imo": "9291262",
+     "callsign": "TJMA37",
+     "vessel_class": "tanker",
+     "gt": 62919,
+     "names": [
+      "SILVAR"
+     ],
+     "flags": [
+      "CMR"
+     ],
+     "identity_since": "2026-02-07",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352002243",
+     "name": "ANIKA",
+     "flag": "PAN",
+     "events": 2,
+     "last": "2026-04-30",
+     "imo": "9417464",
+     "callsign": "3E2232",
+     "vessel_class": "tanker",
+     "gt": 87084,
+     "names": [
+      "ANIKA"
+     ],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2022-12-16",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352003155",
+     "name": "GLORIS",
+     "flag": "PAN",
+     "events": 1,
+     "last": "2026-09-19",
+     "imo": "9449510",
+     "callsign": "3E6032",
+     "vessel_class": "tanker",
+     "gt": 7411,
+     "names": [
+      "PAN GLORIS",
+      "GLORIS"
+     ],
+     "flags": [
+      "MHL",
+      "PAN",
+      "KOR"
+     ],
+     "identity_since": "2023-10-20",
+     "registry_records": 1,
+     "owners": [
+      "POS MARITIME PY"
+     ],
+     "signals": [
+      "sanctioned",
+      "renamed_or_reflagged"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352003307",
+     "name": "HARMONY",
+     "flag": "PAN",
+     "events": 1,
+     "last": "2026-07-16",
+     "imo": "9449522",
+     "callsign": "3E7470",
+     "vessel_class": "tanker",
+     "gt": 1753,
+     "names": [
+      "PAN HARMONY",
+      "HARMONY"
+     ],
+     "flags": [
+      "PAN",
+      "KOR"
+     ],
+     "identity_since": "2023-11-24",
+     "registry_records": 1,
+     "owners": [
+      "POS MARITIME ZX"
+     ],
+     "signals": [
+      "sanctioned",
+      "renamed_or_reflagged"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352003589",
+     "name": "PRIDE",
+     "flag": "PAN",
+     "events": 1,
+     "last": "2026-05-17",
+     "imo": "9487407",
+     "callsign": "3E5229",
+     "vessel_class": "cargo",
+     "gt": 4608,
+     "names": [
+      "PAN PRIDE",
+      "PRIDE"
+     ],
+     "flags": [
+      "PAN",
+      "KOR"
+     ],
+     "identity_since": "2024-02-17",
+     "registry_records": 1,
+     "owners": [
+      "POS MARITIME BZ"
+     ],
+     "signals": [
+      "sanctioned",
+      "renamed_or_reflagged"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "511101662",
+     "name": "ALAA",
+     "flag": "PLW",
+     "events": 1,
+     "last": "2026-01-04",
+     "imo": "9155341",
+     "callsign": "T8A5128",
+     "vessel_class": "tanker",
+     "gt": 15180,
+     "names": [
+      "ALAA"
+     ],
+     "flags": [
+      "PLW"
+     ],
+     "identity_since": "2025-02-20",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "613271440",
+     "name": "CAUVERI",
+     "flag": "CMR",
+     "events": 1,
+     "last": "2026-07-04",
+     "imo": "9282508",
+     "callsign": "TJMOK5",
+     "vessel_class": "tanker",
+     "gt": 54095,
+     "names": [
+      "CAUVERI"
+     ],
+     "flags": [
+      "CMR"
+     ],
+     "identity_since": "2025-12-26",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "621819076",
+     "name": "LA BALENA",
+     "flag": "DJI",
+     "events": 1,
+     "last": "2026-11-21",
+     "imo": "9256016",
+     "callsign": "J2GI",
+     "vessel_class": "tanker",
+     "gt": 97747,
+     "names": [
+      "B LUMINOSA"
+     ],
+     "flags": [
+      "DJI"
+     ],
+     "identity_since": "2021-06-06",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "667001798",
+     "name": "KARTHA",
+     "flag": "SLE",
+     "events": 1,
+     "last": "2026-03-19",
+     "imo": null,
+     "callsign": null,
+     "vessel_class": "tanker",
+     "gt": 48973,
+     "names": [],
+     "flags": [
+      "SLE"
+     ],
+     "identity_since": "2019-01-21",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
     }
    ],
    "coverage": {
@@ -4480,8 +6283,8 @@
     "frequent_vessels": 40,
     "events": 1340,
     "frequent_events": 702,
-    "sanctioned_vessels": 0,
-    "sanctioned_events": 0
+    "sanctioned_vessels": 11,
+    "sanctioned_events": 22
    },
    "raw_events": 2717
   },
@@ -5671,6 +7474,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "shadow_flag",
       "new_identity",
       "no_registry"
@@ -5720,74 +7524,74 @@
     "2025-12": {
      "events": 583,
      "vessels": 142,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 12,
+     "sanctioned_vessels": 7
     },
     "2026-01": {
      "events": 716,
      "vessels": 151,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 17,
+     "sanctioned_vessels": 10
     },
     "2026-02": {
      "events": 522,
      "vessels": 149,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 12,
+     "sanctioned_vessels": 7
     },
     "2026-03": {
      "events": 494,
      "vessels": 146,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 8,
+     "sanctioned_vessels": 5
     },
     "2026-04": {
      "events": 667,
      "vessels": 173,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 20,
+     "sanctioned_vessels": 8
     },
     "2026-05": {
      "events": 431,
      "vessels": 133,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 18,
+     "sanctioned_vessels": 8
     },
     "2026-06": {
      "events": 511,
      "vessels": 260,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 21,
+     "sanctioned_vessels": 10
     },
     "2026-07": {
      "events": 580,
      "vessels": 146,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 28,
+     "sanctioned_vessels": 5
     },
     "2026-08": {
      "events": 608,
      "vessels": 157,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 28,
+     "sanctioned_vessels": 6
     },
     "2026-09": {
      "events": 579,
      "vessels": 167,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 21,
+     "sanctioned_vessels": 5
     },
     "2026-10": {
      "events": 685,
      "vessels": 192,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 6,
+     "sanctioned_vessels": 3
     },
     "2026-11": {
      "events": 634,
      "vessels": 175,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 1,
+     "sanctioned_vessels": 1
     }
    },
    "top_flags": [
@@ -6368,6 +8172,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "new_identity",
       "no_registry"
      ],
@@ -6844,6 +8649,1038 @@
       "no_registry"
      ],
      "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "518999378",
+     "name": "DAKUSH",
+     "flag": "COK",
+     "events": 26,
+     "last": "2026-08-13",
+     "imo": null,
+     "callsign": null,
+     "vessel_class": "tanker",
+     "gt": 34859,
+     "names": [],
+     "flags": [
+      "COK"
+     ],
+     "identity_since": "2025-06-21",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "613490000",
+     "name": "SEA OPERA",
+     "flag": "CMR",
+     "events": 20,
+     "last": "2026-10-12",
+     "imo": "9000883",
+     "callsign": "TJMC902",
+     "vessel_class": "tanker",
+     "gt": 77987,
+     "names": [
+      "SEA OPERA"
+     ],
+     "flags": [
+      "CMR"
+     ],
+     "identity_since": "2022-03-16",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "613467106",
+     "name": "TULIP",
+     "flag": "CMR",
+     "events": 18,
+     "last": "2026-09-10",
+     "imo": "8912558",
+     "callsign": "TJM0150",
+     "vessel_class": "tanker",
+     "gt": 75968,
+     "names": [
+      "TULIP"
+     ],
+     "flags": [
+      "CMR"
+     ],
+     "identity_since": "2023-03-02",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352004496",
+     "name": "VOYAGER HAVEN",
+     "flag": "PAN",
+     "events": 11,
+     "last": "2026-05-10",
+     "imo": "9271896",
+     "callsign": "3E6786",
+     "vessel_class": "tanker",
+     "gt": 11548,
+     "names": [
+      "VOYAGER HAVEN"
+     ],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2024-09-17",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "538011855",
+     "name": "EDOR",
+     "flag": "MHL",
+     "events": 9,
+     "last": "2026-06-01",
+     "imo": "9259317",
+     "callsign": "V7A3569",
+     "vessel_class": "tanker",
+     "gt": 51964,
+     "names": [
+      "EDOR"
+     ],
+     "flags": [
+      "MHL"
+     ],
+     "identity_since": "2025-09-02",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "477965400",
+     "name": "PURDUE STELLAR",
+     "flag": "HKG",
+     "events": 8,
+     "last": "2026-06-24",
+     "imo": "9275658",
+     "callsign": "VRWD6",
+     "vessel_class": "tanker",
+     "gt": 40467,
+     "names": [
+      "PURDUE STELLAR"
+     ],
+     "flags": [
+      "HKG"
+     ],
+     "identity_since": "2024-04-24",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "511101444",
+     "name": "OCEAN RADIANCE",
+     "flag": "PLW",
+     "events": 8,
+     "last": "2026-04-25",
+     "imo": "9194969",
+     "callsign": "T8A4807",
+     "vessel_class": "tanker",
+     "gt": 71098,
+     "names": [
+      "OCEAN RADIANCE"
+     ],
+     "flags": [
+      "PLW"
+     ],
+     "identity_since": "2024-05-28",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "511101848",
+     "name": "MD 23",
+     "flag": "PLW",
+     "events": 7,
+     "last": "2026-04-07",
+     "imo": "9158240",
+     "callsign": "T8A5356",
+     "vessel_class": "tanker",
+     "gt": 8472,
+     "names": [
+      "MD 23"
+     ],
+     "flags": [
+      "PLW"
+     ],
+     "identity_since": "2025-09-01",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "629009846",
+     "name": "YONGTAI",
+     "flag": "GMB",
+     "events": 6,
+     "last": "2026-08-05",
+     "imo": "9231511",
+     "callsign": "C5J948",
+     "vessel_class": "tanker",
+     "gt": 58977,
+     "names": [
+      "YONGTAI"
+     ],
+     "flags": [
+      "GMB"
+     ],
+     "identity_since": "2026-05-27",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "511100317",
+     "name": "SEAMULL",
+     "flag": "PLW",
+     "events": 5,
+     "last": "2025-12-14",
+     "imo": "9204776",
+     "callsign": "T8A3433",
+     "vessel_class": "tanker",
+     "gt": 10383,
+     "names": [
+      "SEAMULL"
+     ],
+     "flags": [
+      "PLW"
+     ],
+     "identity_since": "2020-07-08",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "511101256",
+     "name": "AETHER SAIL",
+     "flag": "PLW",
+     "events": 5,
+     "last": "2026-05-03",
+     "imo": "9277371",
+     "callsign": "T8A4543",
+     "vessel_class": "tanker",
+     "gt": 9993,
+     "names": [
+      "TERNVAG",
+      "AETHER SAIL"
+     ],
+     "flags": [
+      "DNK",
+      "PLW"
+     ],
+     "identity_since": "2023-11-20",
+     "registry_records": 1,
+     "owners": [
+      "TERNTANK REDERI"
+     ],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "renamed_or_reflagged"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "511101460",
+     "name": "PARIMAL",
+     "flag": "PLW",
+     "events": 5,
+     "last": "2026-10-06",
+     "imo": "9308766",
+     "callsign": "T8A4829",
+     "vessel_class": "tanker",
+     "gt": 15110,
+     "names": [
+      "PARIMAL"
+     ],
+     "flags": [
+      "PLW"
+     ],
+     "identity_since": "2024-06-11",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "620800004",
+     "name": "LPGC SARAH",
+     "flag": "COM",
+     "events": 5,
+     "last": "2026-09-05",
+     "imo": null,
+     "callsign": null,
+     "vessel_class": "tanker",
+     "gt": 61958,
+     "names": [],
+     "flags": [
+      "COM"
+     ],
+     "identity_since": "2025-10-13",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "311002319",
+     "name": "GAS LUCKY",
+     "flag": "BHS",
+     "events": 4,
+     "last": "2026-08-05",
+     "imo": "9177557",
+     "callsign": "C6LP5",
+     "vessel_class": "tanker",
+     "gt": 62305,
+     "names": [
+      "GAS LUCKY"
+     ],
+     "flags": [
+      "BHS"
+     ],
+     "identity_since": "2026-06-26",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352002500",
+     "name": "MACKEREL",
+     "flag": "PAN",
+     "events": 4,
+     "last": "2026-09-14",
+     "imo": "9234628",
+     "callsign": "3E2653",
+     "vessel_class": "tanker",
+     "gt": 19361,
+     "names": [
+      "MACKEREL"
+     ],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2023-03-09",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "620800259",
+     "name": "AVON",
+     "flag": "COM",
+     "events": 4,
+     "last": "2026-03-26",
+     "imo": "9034705",
+     "callsign": "D6A4259",
+     "vessel_class": "tanker",
+     "gt": 18360,
+     "names": [
+      "AVON"
+     ],
+     "flags": [
+      "COM"
+     ],
+     "identity_since": "2025-11-18",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "305007400",
+     "name": "CICCIO",
+     "flag": "ATG",
+     "events": 3,
+     "last": "2026-07-19",
+     "imo": "9192442",
+     "callsign": "V2C2007",
+     "vessel_class": "cargo",
+     "gt": 40637,
+     "names": [
+      "CICCIO"
+     ],
+     "flags": [
+      "ATG"
+     ],
+     "identity_since": "2025-09-03",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352001366",
+     "name": "FOSHAN",
+     "flag": "PAN",
+     "events": 3,
+     "last": "2026-03-10",
+     "imo": "9404572",
+     "callsign": "3E2124",
+     "vessel_class": "tanker",
+     "gt": 5284,
+     "names": [
+      "FOSHAN"
+     ],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2022-04-19",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "511101749",
+     "name": "NEBULA DRIFT",
+     "flag": "PLW",
+     "events": 3,
+     "last": "2026-03-24",
+     "imo": "9233973",
+     "callsign": "T8A5231",
+     "vessel_class": "tanker",
+     "gt": 20722,
+     "names": [
+      "NEBULA DRIFT"
+     ],
+     "flags": [
+      "PLW"
+     ],
+     "identity_since": "2025-06-02",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "577277000",
+     "name": "LUMA",
+     "flag": "VUT",
+     "events": 3,
+     "last": "2026-02-26",
+     "imo": "8509832",
+     "callsign": "YJTX7",
+     "vessel_class": "cargo",
+     "gt": 18360,
+     "names": [
+      "C.PIONEER"
+     ],
+     "flags": [
+      "VUT"
+     ],
+     "identity_since": "2014-07-17",
+     "registry_records": 1,
+     "owners": [
+      "PIONER SHIPPING"
+     ],
+     "signals": [
+      "sanctioned"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "620999909",
+     "name": "AVA 10",
+     "flag": "COM",
+     "events": 3,
+     "last": "2026-01-18",
+     "imo": "9247986",
+     "callsign": "D6A3908",
+     "vessel_class": "tanker",
+     "gt": 112653,
+     "names": [
+      "AVA 10"
+     ],
+     "flags": [
+      "COM"
+     ],
+     "identity_since": "2025-04-07",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "268257103",
+     "name": "WHITE SHARK",
+     "flag": "SMR",
+     "events": 2,
+     "last": "2026-01-29",
+     "imo": "9155626",
+     "callsign": "T7DB9",
+     "vessel_class": "tanker",
+     "gt": 15194,
+     "names": [
+      "WHITE SHARK"
+     ],
+     "flags": [
+      "SMR"
+     ],
+     "identity_since": "2025-09-12",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "new_identity"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "305049000",
+     "name": "VICTORY ARI",
+     "flag": "ATG",
+     "events": 2,
+     "last": "2026-06-26",
+     "imo": "9145645",
+     "callsign": "V2QR2",
+     "vessel_class": "cargo",
+     "gt": 12192,
+     "names": [
+      "VORUTA",
+      "SKADI"
+     ],
+     "flags": [
+      "LTU",
+      "ATG"
+     ],
+     "identity_since": "2016-06-09",
+     "registry_records": 1,
+     "owners": [
+      "SKADI SHIPPING LTD ABB"
+     ],
+     "signals": [
+      "sanctioned",
+      "renamed_or_reflagged"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "305077000",
+     "name": "STAR MM",
+     "flag": "ATG",
+     "events": 2,
+     "last": "2026-02-13",
+     "imo": "9402031",
+     "callsign": "V2CQ2",
+     "vessel_class": "cargo",
+     "gt": 9611,
+     "names": [
+      "BBC QUEBEC",
+      "FESCO OLGA"
+     ],
+     "flags": [
+      "ATG",
+      "RUS"
+     ],
+     "identity_since": "2012-01-01",
+     "registry_records": 1,
+     "owners": [
+      "FICTION SCHIFFAHRTS UG"
+     ],
+     "signals": [
+      "sanctioned",
+      "renamed_or_reflagged"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "305697000",
+     "name": "LOTUS 6",
+     "flag": "ATG",
+     "events": 2,
+     "last": "2026-05-02",
+     "imo": "9504035",
+     "callsign": "V2FJ9",
+     "vessel_class": "cargo",
+     "gt": 10585,
+     "names": [
+      "WES CARINA"
+     ],
+     "flags": [
+      "ATG"
+     ],
+     "identity_since": "2012-01-01",
+     "registry_records": 1,
+     "owners": [
+      "WES CARINA SCHIFFAHRTS"
+     ],
+     "signals": [
+      "sanctioned"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "314231000",
+     "name": "NATSUMI",
+     "flag": "BRB",
+     "events": 2,
+     "last": "2026-06-24",
+     "imo": "9331244",
+     "callsign": "8PTM",
+     "vessel_class": "tanker",
+     "gt": 41621,
+     "names": [
+      "NATSUMI"
+     ],
+     "flags": [
+      "BRB"
+     ],
+     "identity_since": "2026-05-27",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352001694",
+     "name": "AQUILA II",
+     "flag": "PAN",
+     "events": 2,
+     "last": "2026-03-07",
+     "imo": "9281152",
+     "callsign": "3E2714",
+     "vessel_class": "tanker",
+     "gt": 62307,
+     "names": [
+      "AQUILA II"
+     ],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2022-07-26",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "314001124",
+     "name": "GREAT SAIL",
+     "flag": "BRB",
+     "events": 1,
+     "last": "2026-10-09",
+     "imo": "9177583",
+     "callsign": "8PZW3",
+     "vessel_class": "tanker",
+     "gt": 17883,
+     "names": [
+      "GREAT SAIL"
+     ],
+     "flags": [
+      "BRB"
+     ],
+     "identity_since": "2025-09-25",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "334931000",
+     "name": "ATHE NOVA",
+     "flag": "HND",
+     "events": 1,
+     "last": "2025-12-14",
+     "imo": "9188116",
+     "callsign": "HQZT4",
+     "vessel_class": "tanker",
+     "gt": 3861,
+     "names": [
+      "ATHE NOVA"
+     ],
+     "flags": [
+      "HND"
+     ],
+     "identity_since": "2024-05-31",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352001983",
+     "name": "ST.OSLO",
+     "flag": "PAN",
+     "events": 1,
+     "last": "2026-04-22",
+     "imo": "9177806",
+     "callsign": "3E2818",
+     "vessel_class": "tanker",
+     "gt": 68964,
+     "names": [
+      "ST.OSLO"
+     ],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2022-10-31",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352002974",
+     "name": "MILE",
+     "flag": "PAN",
+     "events": 1,
+     "last": "2026-01-15",
+     "imo": "8910897",
+     "callsign": "3E4726",
+     "vessel_class": "tanker",
+     "gt": 63909,
+     "names": [
+      "MILE"
+     ],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2023-08-04",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352002989",
+     "name": "GAS LAGOON",
+     "flag": "PAN",
+     "events": 1,
+     "last": "2026-04-19",
+     "imo": "9386304",
+     "callsign": "3E4737",
+     "vessel_class": "tanker",
+     "gt": 67098,
+     "names": [
+      "GAS LAGOON"
+     ],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2023-07-28",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352003203",
+     "name": "NEW FUSION",
+     "flag": "PAN",
+     "events": 1,
+     "last": "2026-05-07",
+     "imo": "9277723",
+     "callsign": "3E6068",
+     "vessel_class": "tanker",
+     "gt": 64442,
+     "names": [
+      "NEW FUSION"
+     ],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2023-11-02",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352004577",
+     "name": "GAS FATE",
+     "flag": "PAN",
+     "events": 1,
+     "last": "2026-01-12",
+     "imo": null,
+     "callsign": null,
+     "vessel_class": "tanker",
+     "gt": 12800,
+     "names": [],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2024-11-27",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352004730",
+     "name": "BITU",
+     "flag": "PAN",
+     "events": 1,
+     "last": "2026-07-19",
+     "imo": "9531765",
+     "callsign": "3E6982",
+     "vessel_class": "tanker",
+     "gt": 8907,
+     "names": [
+      "BITU"
+     ],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2024-10-30",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352005105",
+     "name": "PRINCE",
+     "flag": "PAN",
+     "events": 1,
+     "last": "2026-06-01",
+     "imo": "9548316",
+     "callsign": "3E8283",
+     "vessel_class": "cargo",
+     "gt": 20865,
+     "names": [
+      "PAN IVY",
+      "PRINCE"
+     ],
+     "flags": [
+      "MHL",
+      "KOR",
+      "PAN"
+     ],
+     "identity_since": "2025-01-15",
+     "registry_records": 1,
+     "owners": [
+      "POS MARITIME XY"
+     ],
+     "signals": [
+      "sanctioned",
+      "new_identity",
+      "renamed_or_reflagged"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "356762000",
+     "name": "SIMRAN",
+     "flag": "PAN",
+     "events": 1,
+     "last": "2026-05-07",
+     "imo": "9136644",
+     "callsign": "HO4359",
+     "vessel_class": "tanker",
+     "gt": 1043,
+     "names": [
+      "SIMRAN"
+     ],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2012-03-26",
+     "registry_records": 1,
+     "owners": [
+      "GREAT EASTERN INVESTMENTS"
+     ],
+     "signals": [
+      "sanctioned"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "373502000",
+     "name": "GLOBAL VIVIAN",
+     "flag": "PAN",
+     "events": 1,
+     "last": "2025-12-31",
+     "imo": "9002908",
+     "callsign": "HPLV",
+     "vessel_class": "tanker",
+     "gt": 47597,
+     "names": [
+      "FLANDERS HARMONY",
+      "OPEC ENERGY",
+      "GLOBAL VIVIAN"
+     ],
+     "flags": [
+      "BEL",
+      "PAN"
+     ],
+     "identity_since": "2014-08-16",
+     "registry_records": 1,
+     "owners": [
+      "NISSEN KAIUN SOUTHERN ROUTE"
+     ],
+     "signals": [
+      "sanctioned",
+      "renamed_or_reflagged"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "422144000",
+     "name": "YOUSEF",
+     "flag": "IRN",
+     "events": 1,
+     "last": "2026-06-01",
+     "imo": null,
+     "callsign": null,
+     "vessel_class": "other_non_fishing",
+     "gt": 584,
+     "names": [],
+     "flags": [
+      "IRN"
+     ],
+     "identity_since": "2012-01-06",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "477017500",
+     "name": "SALUTE LEGEND",
+     "flag": "HKG",
+     "events": 1,
+     "last": "2026-08-15",
+     "imo": null,
+     "callsign": null,
+     "vessel_class": "tanker",
+     "gt": 28238,
+     "names": [],
+     "flags": [
+      "HKG"
+     ],
+     "identity_since": "2015-01-26",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
     }
    ],
    "coverage": {
@@ -6851,8 +9688,8 @@
     "frequent_vessels": 40,
     "events": 7035,
     "frequent_events": 1971,
-    "sanctioned_vessels": 0,
-    "sanctioned_events": 0
+    "sanctioned_vessels": 49,
+    "sanctioned_events": 194
    },
    "raw_events": 7646
   },
@@ -7832,6 +10669,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "new_identity",
       "no_registry"
      ],
@@ -7986,14 +10824,14 @@
     "2026-06": {
      "events": 105,
      "vessels": 42,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 2,
+     "sanctioned_vessels": 1
     },
     "2026-07": {
      "events": 150,
      "vessels": 50,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 1,
+     "sanctioned_vessels": 1
     },
     "2026-08": {
      "events": 86,
@@ -9009,6 +11847,57 @@
       "renamed_or_reflagged"
      ],
      "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "305008400",
+     "name": "HOPE 1",
+     "flag": "ATG",
+     "events": 2,
+     "last": "2026-06-26",
+     "imo": "9514339",
+     "callsign": "V2C2008",
+     "vessel_class": "cargo",
+     "gt": 23135,
+     "names": [
+      "HOPE 1"
+     ],
+     "flags": [
+      "ATG"
+     ],
+     "identity_since": "2025-09-06",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "621819076",
+     "name": "LA BALENA",
+     "flag": "DJI",
+     "events": 1,
+     "last": "2026-07-24",
+     "imo": "9256016",
+     "callsign": "J2GI",
+     "vessel_class": "tanker",
+     "gt": 97747,
+     "names": [
+      "B LUMINOSA"
+     ],
+     "flags": [
+      "DJI"
+     ],
+     "identity_since": "2021-06-06",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag"
+     ],
+     "looked_up": "2026-12-18"
     }
    ],
    "coverage": {
@@ -9016,8 +11905,8 @@
     "frequent_vessels": 40,
     "events": 1172,
     "frequent_events": 762,
-    "sanctioned_vessels": 0,
-    "sanctioned_events": 0
+    "sanctioned_vessels": 2,
+    "sanctioned_events": 3
    },
    "raw_events": 17016
   },
@@ -9741,6 +12630,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "new_identity",
       "no_registry"
      ],
@@ -9865,6 +12755,7 @@
      "registry_records": 0,
      "owners": [],
      "signals": [
+      "sanctioned",
       "shadow_flag",
       "new_identity",
       "no_registry"
@@ -9914,74 +12805,74 @@
     "2025-12": {
      "events": 3315,
      "vessels": 1744,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 17,
+     "sanctioned_vessels": 10
     },
     "2026-01": {
      "events": 3351,
      "vessels": 1827,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 7,
+     "sanctioned_vessels": 5
     },
     "2026-02": {
      "events": 2559,
      "vessels": 1486,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 3,
+     "sanctioned_vessels": 2
     },
     "2026-03": {
      "events": 2691,
      "vessels": 1561,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 6,
+     "sanctioned_vessels": 5
     },
     "2026-04": {
      "events": 2544,
      "vessels": 1535,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 11,
+     "sanctioned_vessels": 7
     },
     "2026-05": {
      "events": 2768,
      "vessels": 1663,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 9,
+     "sanctioned_vessels": 6
     },
     "2026-06": {
      "events": 2695,
      "vessels": 1513,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 10,
+     "sanctioned_vessels": 6
     },
     "2026-07": {
      "events": 4616,
      "vessels": 2272,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 8,
+     "sanctioned_vessels": 5
     },
     "2026-08": {
      "events": 6724,
      "vessels": 2936,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 13,
+     "sanctioned_vessels": 6
     },
     "2026-09": {
      "events": 4461,
      "vessels": 1972,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 23,
+     "sanctioned_vessels": 4
     },
     "2026-10": {
      "events": 3968,
      "vessels": 2077,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 8,
+     "sanctioned_vessels": 4
     },
     "2026-11": {
      "events": 3612,
      "vessels": 1946,
-     "sanctioned_events": 0,
-     "sanctioned_vessels": 0
+     "sanctioned_events": 11,
+     "sanctioned_vessels": 6
     }
    },
    "top_flags": [
@@ -10931,7 +13822,9 @@
      "owners": [
       "ZHOUSHAN YONGXIANG SHIPPING"
      ],
-     "signals": [],
+     "signals": [
+      "sanctioned"
+     ],
      "looked_up": "2026-12-18"
     },
     {
@@ -11006,6 +13899,1044 @@
       "no_registry"
      ],
      "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "374670000",
+     "name": "BRIGHT GOLD",
+     "flag": "PAN",
+     "events": 7,
+     "last": "2026-07-28",
+     "imo": "9171503",
+     "callsign": "3EEC9",
+     "vessel_class": "tanker",
+     "gt": 29289,
+     "names": [
+      "M/T CARLA MAERSK",
+      "BRIGHT GOLD"
+     ],
+     "flags": [
+      "DNK",
+      "PAN"
+     ],
+     "identity_since": "2016-03-16",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "renamed_or_reflagged"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "477017500",
+     "name": "SALUTE LEGEND",
+     "flag": "HKG",
+     "events": 5,
+     "last": "2026-11-29",
+     "imo": null,
+     "callsign": null,
+     "vessel_class": "tanker",
+     "gt": 28238,
+     "names": [],
+     "flags": [
+      "HKG"
+     ],
+     "identity_since": "2015-01-26",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "613561602",
+     "name": "KING CHAIN",
+     "flag": "CMR",
+     "events": 5,
+     "last": "2026-08-09",
+     "imo": "9277761",
+     "callsign": "TJM23G",
+     "vessel_class": "tanker",
+     "gt": 59054,
+     "names": [
+      "KING CHAIN"
+     ],
+     "flags": [
+      "CMR"
+     ],
+     "identity_since": "2025-10-30",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "620999556",
+     "name": "HAUNCAYO",
+     "flag": "COM",
+     "events": 5,
+     "last": "2026-06-10",
+     "imo": "9180164",
+     "callsign": "D6A3556",
+     "vessel_class": "tanker",
+     "gt": 124898,
+     "names": [
+      "HAUNCAYO"
+     ],
+     "flags": [
+      "COM"
+     ],
+     "identity_since": "2025-03-31",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "305005400",
+     "name": "JADE",
+     "flag": "ATG",
+     "events": 4,
+     "last": "2026-04-26",
+     "imo": "9418999",
+     "callsign": "V2C2005",
+     "vessel_class": "cargo",
+     "gt": 13773,
+     "names": [
+      "JADE"
+     ],
+     "flags": [
+      "ATG"
+     ],
+     "identity_since": "2025-08-30",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352005129",
+     "name": "SHENTON WAY",
+     "flag": "PAN",
+     "events": 4,
+     "last": "2026-08-29",
+     "imo": "9146314",
+     "callsign": "3E8302",
+     "vessel_class": "cargo",
+     "gt": 31629,
+     "names": [
+      "SHENTON WAY"
+     ],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2025-01-16",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "613464706",
+     "name": "KEXIN",
+     "flag": "CMR",
+     "events": 4,
+     "last": "2026-11-10",
+     "imo": "9265744",
+     "callsign": "TJ4HG",
+     "vessel_class": "tanker",
+     "gt": 97069,
+     "names": [
+      "KEXIN"
+     ],
+     "flags": [
+      "CMR"
+     ],
+     "identity_since": "2023-05-19",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352179000",
+     "name": "HORAE",
+     "flag": "PAN",
+     "events": 3,
+     "last": "2026-04-07",
+     "imo": "9413004",
+     "callsign": "3FUU",
+     "vessel_class": "tanker",
+     "gt": 55898,
+     "names": [
+      "HORAE",
+      "EAGLE SYDNEY",
+      "EAELE QYDNEY"
+     ],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2015-03-14",
+     "registry_records": 1,
+     "owners": [
+      "EAGLE SYDNEY KS"
+     ],
+     "signals": [
+      "sanctioned",
+      "renamed_or_reflagged"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "445142000",
+     "name": "SP1",
+     "flag": "PRK",
+     "events": 3,
+     "last": "2026-10-26",
+     "imo": "8829555",
+     "callsign": "HMBW",
+     "vessel_class": "cargo",
+     "gt": 6558,
+     "names": [
+      "PO THONG GANG",
+      "SP",
+      "O RANG"
+     ],
+     "flags": [
+      "PRK"
+     ],
+     "identity_since": "2015-01-15",
+     "registry_records": 1,
+     "owners": [
+      "ORANG SHIPPING"
+     ],
+     "signals": [
+      "sanctioned",
+      "renamed_or_reflagged"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "613290000",
+     "name": "SHENZHEN",
+     "flag": "CMR",
+     "events": 3,
+     "last": "2026-05-16",
+     "imo": "9276561",
+     "callsign": "JMC784",
+     "vessel_class": "cargo_or_reefer",
+     "gt": 3280,
+     "names": [
+      "SHENZHEN"
+     ],
+     "flags": [
+      "CMR"
+     ],
+     "identity_since": "2025-12-02",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "620999948",
+     "name": "ETNA",
+     "flag": "COM",
+     "events": 3,
+     "last": "2025-12-16",
+     "imo": "9306548",
+     "callsign": "D6A3948",
+     "vessel_class": "tanker",
+     "gt": 62511,
+     "names": [
+      "ETNA"
+     ],
+     "flags": [
+      "COM"
+     ],
+     "identity_since": "2025-05-02",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "273391790",
+     "name": "SHTURMAN OVTSYN",
+     "flag": "RUS",
+     "events": 2,
+     "last": "2026-09-06",
+     "imo": "9752101",
+     "callsign": "UBEP3",
+     "vessel_class": "tanker",
+     "gt": 44354,
+     "names": [
+      "SHTURMAN OVTSYN"
+     ],
+     "flags": [
+      "RUS"
+     ],
+     "identity_since": "2016-12-05",
+     "registry_records": 1,
+     "owners": [
+      "AIZAR SHIPPING"
+     ],
+     "signals": [
+      "sanctioned"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "305003400",
+     "name": "PAYA LEBAR",
+     "flag": "ATG",
+     "events": 2,
+     "last": "2026-08-22",
+     "imo": "9134232",
+     "callsign": "V2C2003",
+     "vessel_class": "cargo",
+     "gt": 31105,
+     "names": [
+      "PAYA LEBAR"
+     ],
+     "flags": [
+      "ATG"
+     ],
+     "identity_since": "2025-07-15",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "305007400",
+     "name": "CICCIO",
+     "flag": "ATG",
+     "events": 2,
+     "last": "2026-01-27",
+     "imo": "9192442",
+     "callsign": "V2C2007",
+     "vessel_class": "cargo",
+     "gt": 40637,
+     "names": [
+      "CICCIO"
+     ],
+     "flags": [
+      "ATG"
+     ],
+     "identity_since": "2025-09-03",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "314001129",
+     "name": "YONGHENG OCEAN",
+     "flag": "BRB",
+     "events": 2,
+     "last": "2025-12-10",
+     "imo": "9234472",
+     "callsign": "8PZW8",
+     "vessel_class": "tanker",
+     "gt": 21680,
+     "names": [
+      "YONGHENG OCEAN"
+     ],
+     "flags": [
+      "BRB"
+     ],
+     "identity_since": "2025-07-04",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "314001143",
+     "name": "STAR PIONE",
+     "flag": "BRB",
+     "events": 2,
+     "last": "2026-08-11",
+     "imo": null,
+     "callsign": null,
+     "vessel_class": "tanker",
+     "gt": 101723,
+     "names": [],
+     "flags": [
+      "BRB"
+     ],
+     "identity_since": "2025-06-07",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352002989",
+     "name": "GAS LAGOON",
+     "flag": "PAN",
+     "events": 2,
+     "last": "2026-05-29",
+     "imo": "9386304",
+     "callsign": "3E4737",
+     "vessel_class": "tanker",
+     "gt": 67098,
+     "names": [
+      "GAS LAGOON"
+     ],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2023-07-28",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352003912",
+     "name": "QUANTUM STAR",
+     "flag": "PAN",
+     "events": 2,
+     "last": "2026-03-23",
+     "imo": "9225342",
+     "callsign": "3E5322",
+     "vessel_class": "tanker",
+     "gt": 44635,
+     "names": [
+      "QUANTUM STAR"
+     ],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2024-05-02",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "445150000",
+     "name": "HOE RYONG",
+     "flag": "PRK",
+     "events": 2,
+     "last": "2025-12-03",
+     "imo": "9041552",
+     "callsign": "HMBF",
+     "vessel_class": "cargo",
+     "gt": 499,
+     "names": [
+      "FU HAI NO.10",
+      "WANGJAESAN 2",
+      "HOE RYONG"
+     ],
+     "flags": [
+      "BLZ",
+      "PRK"
+     ],
+     "identity_since": "2015-01-04",
+     "registry_records": 1,
+     "owners": [
+      "HOERYONG SHIPPING"
+     ],
+     "signals": [
+      "sanctioned",
+      "renamed_or_reflagged"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "477226000",
+     "name": "AVA 6",
+     "flag": "HKG",
+     "events": 2,
+     "last": "2026-06-14",
+     "imo": null,
+     "callsign": null,
+     "vessel_class": "tanker",
+     "gt": 29211,
+     "names": [],
+     "flags": [
+      "HKG"
+     ],
+     "identity_since": "2012-01-08",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "477227800",
+     "name": "MIGHTY NAVIGATOR",
+     "flag": "HKG",
+     "events": 2,
+     "last": "2026-07-18",
+     "imo": "9206396",
+     "callsign": "VRXQ6",
+     "vessel_class": "tanker",
+     "gt": 94152,
+     "names": [
+      "MIGHTY NAVIGATOR"
+     ],
+     "flags": [
+      "HKG"
+     ],
+     "identity_since": "2026-04-01",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "621819076",
+     "name": "LA BALENA",
+     "flag": "DJI",
+     "events": 2,
+     "last": "2026-04-30",
+     "imo": "9256016",
+     "callsign": "J2GI",
+     "vessel_class": "tanker",
+     "gt": 97747,
+     "names": [
+      "B LUMINOSA"
+     ],
+     "flags": [
+      "DJI"
+     ],
+     "identity_since": "2021-06-06",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "750269000",
+     "name": "MOONBAY",
+     "flag": "GUY",
+     "events": 2,
+     "last": "2026-06-18",
+     "imo": "9230907",
+     "callsign": "8RCC2",
+     "vessel_class": "tanker",
+     "gt": 87114,
+     "names": [
+      "MOONBAY"
+     ],
+     "flags": [
+      "GUY"
+     ],
+     "identity_since": "2024-04-25",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "273312060",
+     "name": "SCF ENTERPRISE",
+     "flag": "RUS",
+     "events": 1,
+     "last": "2026-10-05",
+     "imo": null,
+     "callsign": null,
+     "vessel_class": "other_non_fishing",
+     "gt": 4992,
+     "names": [],
+     "flags": [
+      "RUS"
+     ],
+     "identity_since": "2012-01-01",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "273392990",
+     "name": "SHTURMAN SKURATOV",
+     "flag": "RUS",
+     "events": 1,
+     "last": "2026-09-13",
+     "imo": "9759915",
+     "callsign": "UBFP4",
+     "vessel_class": "tanker",
+     "gt": 44354,
+     "names": [
+      "SHTURMAN SKURATOV"
+     ],
+     "flags": [
+      "RUS"
+     ],
+     "identity_since": "2017-01-11",
+     "registry_records": 1,
+     "owners": [
+      "SHTURMAN SKURATOV"
+     ],
+     "signals": [
+      "sanctioned"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "273616040",
+     "name": "AKADEMIK GUBKIN",
+     "flag": "RUS",
+     "events": 1,
+     "last": "2026-04-02",
+     "imo": null,
+     "callsign": null,
+     "vessel_class": "tanker",
+     "gt": 35033,
+     "names": [],
+     "flags": [
+      "RUS"
+     ],
+     "identity_since": "2022-09-02",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "305008400",
+     "name": "HOPE 1",
+     "flag": "ATG",
+     "events": 1,
+     "last": "2025-12-17",
+     "imo": "9514339",
+     "callsign": "V2C2008",
+     "vessel_class": "cargo",
+     "gt": 23135,
+     "names": [
+      "HOPE 1"
+     ],
+     "flags": [
+      "ATG"
+     ],
+     "identity_since": "2025-09-06",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "314001124",
+     "name": "GREAT SAIL",
+     "flag": "BRB",
+     "events": 1,
+     "last": "2025-12-01",
+     "imo": "9177583",
+     "callsign": "8PZW3",
+     "vessel_class": "tanker",
+     "gt": 17883,
+     "names": [
+      "GREAT SAIL"
+     ],
+     "flags": [
+      "BRB"
+     ],
+     "identity_since": "2025-09-25",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "314857000",
+     "name": "GLOBAL HARVEST",
+     "flag": "BRB",
+     "events": 1,
+     "last": "2026-09-13",
+     "imo": "9290775",
+     "callsign": "8PAA6",
+     "vessel_class": "tanker",
+     "gt": 118172,
+     "names": [
+      "GLOBAL HARVEST"
+     ],
+     "flags": [
+      "BRB"
+     ],
+     "identity_since": "2024-04-21",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "352006683",
+     "name": "MIDAS",
+     "flag": "PAN",
+     "events": 1,
+     "last": "2026-05-12",
+     "imo": "9266841",
+     "callsign": "3E8015",
+     "vessel_class": "tanker",
+     "gt": 74323,
+     "names": [
+      "MIDAS"
+     ],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2026-04-20",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "370662000",
+     "name": "DESTINY",
+     "flag": "PAN",
+     "events": 1,
+     "last": "2025-12-27",
+     "imo": "9446726",
+     "callsign": "143",
+     "vessel_class": "cargo",
+     "gt": 30983,
+     "names": [
+      "PAK SECURITY SHIP"
+     ],
+     "flags": [
+      "PAN"
+     ],
+     "identity_since": "2020-02-22",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "445121000",
+     "name": "SINPHYONG5",
+     "flag": "PRK",
+     "events": 1,
+     "last": "2026-01-07",
+     "imo": "8865121",
+     "callsign": "HMYS8",
+     "vessel_class": "cargo",
+     "gt": 9003,
+     "names": [
+      "M/T WOO JEONG",
+      "SINPHYONG5",
+      "SIN PHYONG 5"
+     ],
+     "flags": [
+      "KOR",
+      "PRK"
+     ],
+     "identity_since": "2024-03-27",
+     "registry_records": 1,
+     "owners": [
+      "YOUNG SUNG GLOBAL"
+     ],
+     "signals": [
+      "sanctioned",
+      "renamed_or_reflagged"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "445127000",
+     "name": "JANG SU SAN",
+     "flag": "PRK",
+     "events": 1,
+     "last": "2026-11-23",
+     "imo": "9966491",
+     "callsign": "HMZJ",
+     "vessel_class": "cargo",
+     "gt": 6558,
+     "names": [
+      "JANG SU SAN"
+     ],
+     "flags": [
+      "PRK"
+     ],
+     "identity_since": "2022-04-14",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "445143000",
+     "name": "POM SAN 3",
+     "flag": "PRK",
+     "events": 1,
+     "last": "2026-11-22",
+     "imo": "8916293",
+     "callsign": "HMAA",
+     "vessel_class": "tanker",
+     "gt": null,
+     "names": [
+      "SAE BYOL",
+      "SIN PYONG 9",
+      "SIN PHOYNG 9",
+      "SIN PHYONG 9"
+     ],
+     "flags": [
+      "PRK"
+     ],
+     "identity_since": "2024-09-17",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "renamed_or_reflagged"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "457677000",
+     "name": "G SPRING",
+     "flag": "MNG",
+     "events": 1,
+     "last": "2026-05-16",
+     "imo": null,
+     "callsign": null,
+     "vessel_class": "tanker",
+     "gt": 874,
+     "names": [],
+     "flags": [
+      "MNG"
+     ],
+     "identity_since": "2014-02-18",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "477524600",
+     "name": "GALA ROSE",
+     "flag": "HKG",
+     "events": 1,
+     "last": "2026-02-03",
+     "imo": "9126015",
+     "callsign": "VROT2",
+     "vessel_class": "tanker",
+     "gt": 29289,
+     "names": [
+      "IVER EXPERT",
+      "GALA ROSE"
+     ],
+     "flags": [
+      "NLD",
+      "HKG"
+     ],
+     "identity_since": "2015-06-22",
+     "registry_records": 1,
+     "owners": [
+      "GRATEFUL EXPRESS INTERNATIONAL"
+     ],
+     "signals": [
+      "sanctioned",
+      "renamed_or_reflagged"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "511101444",
+     "name": "OCEAN RADIANCE",
+     "flag": "PLW",
+     "events": 1,
+     "last": "2026-06-13",
+     "imo": "9194969",
+     "callsign": "T8A4807",
+     "vessel_class": "tanker",
+     "gt": 71098,
+     "names": [
+      "OCEAN RADIANCE"
+     ],
+     "flags": [
+      "PLW"
+     ],
+     "identity_since": "2024-05-28",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "577697000",
+     "name": "FEADSHIP",
+     "flag": "VUT",
+     "events": 1,
+     "last": "2026-05-15",
+     "imo": "9322279",
+     "callsign": "YJRK9",
+     "vessel_class": "tanker",
+     "gt": 106780,
+     "names": [
+      "FEADSHIP"
+     ],
+     "flags": [
+      "VUT"
+     ],
+     "identity_since": "2026-02-08",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "577715000",
+     "name": "NIRETA",
+     "flag": "VUT",
+     "events": 1,
+     "last": "2026-06-10",
+     "imo": "9237785",
+     "callsign": "YJRR9",
+     "vessel_class": "tanker",
+     "gt": 139549,
+     "names": [
+      "NIRETA"
+     ],
+     "flags": [
+      "VUT"
+     ],
+     "identity_since": "2026-04-20",
+     "registry_records": 0,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "new_identity",
+      "no_registry"
+     ],
+     "looked_up": "2026-12-18"
+    },
+    {
+     "ssvid": "620999315",
+     "name": "MEDNA",
+     "flag": "COM",
+     "events": 1,
+     "last": "2026-11-20",
+     "imo": "9281683",
+     "callsign": "D6A3314",
+     "vessel_class": "tanker",
+     "gt": 121006,
+     "names": [
+      "MEDNA"
+     ],
+     "flags": [
+      "COM"
+     ],
+     "identity_since": "2024-02-14",
+     "registry_records": 1,
+     "owners": [],
+     "signals": [
+      "sanctioned",
+      "shadow_flag"
+     ],
+     "looked_up": "2026-12-18"
     }
    ],
    "coverage": {
@@ -11013,19 +14944,17 @@
     "frequent_vessels": 40,
     "events": 43392,
     "frequent_events": 1894,
-    "sanctioned_vessels": 0,
-    "sanctioned_events": 0
+    "sanctioned_vessels": 46,
+    "sanctioned_events": 126
    },
    "raw_events": 79498
   }
  ],
  "identity_lookups": {
-  "new": 14,
-  "cached": 378,
+  "new": 150,
+  "cached": 392,
   "rule_ko": "12개월에 5번 이상 머문 선박(해역당 최대 40척, 최소 상위 10척)과 제재 선박만 신원 조회, 180일 안에 조회한 배는 재사용"
  },
- "errors": [
-  "opensanctions maritime: URLError(OSError('Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)'))"
- ],
+ "errors": [],
  "debug": []
 }
