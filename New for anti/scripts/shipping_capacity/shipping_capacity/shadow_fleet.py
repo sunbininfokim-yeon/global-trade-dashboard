@@ -94,7 +94,15 @@ KSE_PATTERNS = {
     # 'Shadow tankers accounted for 70% of crude oil and 27% of oil products volumes'
     "crude_share": (r"[Ss]hadow (?:tankers|fleet) accounted for (\d+(?:\.\d+)?)% of crude oil and (\d+(?:\.\d+)?)% of oil products", (1, 2), ("crude_share", "products_share")),
     "share_alt": (r"volume share stood at (\d+(?:\.\d+)?)% for crude oil and (\d+(?:\.\d+)?)% for oil products", (1, 2), ("crude_share", "products_share")),
-    "exports_total": (r"seaborne exports of crude oil and oil products (?:increased|decreased|rose|fell|remained).{0,60}?(?:to|at) (?:almost |about |around )?(\d+(?:\.\d+)?) mb/d", (1,), ("exports_total_mbd",)),
+    "exports_total": (r"Russian seaborne (?:exports of crude oil and oil products|oil exports) (?:increased|decreased|rose|fell|remained|stood).{0,60}?(?:to|at) (?:almost |about |around )?(\d+(?:\.\d+)?) mb/d", (1,), ("exports_total_mbd",)),
+    # 2026-07 이후 형식: 원유·제품 합친 그림자 선대 수출량, EU 지정 선박, 유조선 수
+    "shadow_exports": (r"Shadow fleet exports (?:increased|decreased|rose|fell|remained)(?: broadly stable)?.{0,20}?(?:to|at) (\d+(?:\.\d+)?) mb/d", (1,), ("shadow_exports_mbd",)),
+    "eu_designated": (r"EU-designated fleet (?:increased|decreased|rose|fell|remained).{0,40}?accounting for (\d+)% of total exports and (\d+)% of shadow fleet volumes", (1, 2), ("eu_designated_share_total", "eu_designated_share_of_shadow")),
+    "tankers_new": (r"Russia used (\d[\d,]*) unique tankers to export oil, including (\d[\d,]*) \((\d+)%\) shadow (?:fleet tankers|ones), of which (\d[\d,]*) were EU-designated",
+                    (1, 2, 3, 4), ("tankers_total", "shadow_tankers", "shadow_tankers_pct", "eu_designated_tankers")),
+    "dest_new": (r"China and India remained the main destinations for both the shadow and EU-designated fleets in \w+ \d{4}, jointly accounting for (\d+)% and (\d+)%",
+                 (1, 2), ("dest_china_india_shadow_pct", "dest_china_india_eu_pct")),
+    "baltic_unknown": (r"while (\d+)% and (\d+)% had unknown destinations", (1,), ("baltic_unknown_shadow_pct",)),
     "exports_crude": (r"Crude oil\s+exports (?:increased|decreased|rose|fell|remained).{0,60}?to (?:almost |about |around )?(\d+(?:\.\d+)?) mb/d", (1,), ("exports_crude_mbd",)),
     "tankers": (r"(\d[\d,]*) unique tankers were used for exports of crude oil, of which (\d+)% belonged to the shadow fleet; (\d[\d,]*) unique tankers were used for exports\s+of oil products \((\d+)% shadow fleet\)",
                 (1, 2, 3, 4), ("crude_tankers", "crude_tankers_shadow_pct", "products_tankers", "products_tankers_shadow_pct")),
@@ -122,6 +130,12 @@ def parse_kse(text: str) -> dict[str, Any]:
                 out[name] = _num(m.group(g))
         start = max(0, flat.rfind("•", 0, m.start()))
         out["evidence"][key] = flat[start:m.end() + 40].strip(" •")[:400]
+    # 두 형식에 공통인 지표: 원유+제품 전체에서 그림자 선대가 실은 비중
+    total, crude = out.get("exports_total_mbd"), out.get("exports_crude_mbd")
+    if out.get("shadow_exports_mbd") and total:
+        out["shadow_share_total"] = round(out["shadow_exports_mbd"] / total * 100, 1)
+    elif total and crude and "crude_share" in out and "products_share" in out and total > crude:
+        out["shadow_share_total"] = round((crude * out["crude_share"] + (total - crude) * out["products_share"]) / total, 1)
     return out
 
 
@@ -249,7 +263,7 @@ def collect_kse(months: int, errors: list[str]) -> list[dict]:
             errors.append(f"kse pdf {item['month']}: {e!r}")
             continue
         row = {**item, **figures, "month": figures.get("data_month") or item["month"], "label": item["month"]}
-        if "crude_share" not in figures:   # layout changed: keep the summary so the patterns can be updated
+        if "crude_share" not in figures and "shadow_exports_mbd" not in figures:   # layout changed: keep the summary
             row["summary_excerpt"] = " ".join(text.split())[:3000]
         out.append(row)
     # one row per data month (a re-upload of the same edition keeps the newest)

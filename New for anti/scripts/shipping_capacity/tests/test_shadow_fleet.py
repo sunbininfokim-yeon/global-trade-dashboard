@@ -55,6 +55,32 @@ class KseTest(unittest.TestCase):
         self.assertTrue(picked[0]["url"].startswith("https://y/"))   # newest upload of the same edition
 
 
+NEW = """• In October 2026, Russian seaborne oil exports increased to 5.4 mb/d, which is +7.3% m-o-m but -6.2% y-o-y. Shadow fleet exports increased to 3.6 mb/d (+16.5% m-o-m), while exports by the EU-designated fleet increased by 13.8% m-o-m, accounting for 58% of total exports and 86% of shadow fleet volumes. • Russia used 285 unique tankers to export oil, including 184 (65%) shadow ones, of which 143 were EU-designated (50% of the total fleet). • China and India remained the main destinations for both the shadow and EU-designated fleets in October 2026, jointly accounting for 45% and 43% of exports, respectively. From Baltic Sea ports, India and China were also the leading destinations, accounting for 26% and 24% of exports, respectively, while 61% and 63% had unknown destinations."""
+JUNE = "• In June 2026, Russian seaborne exports of crude oil and oil products stood at 6.0 mb/d, which is +4.7% m-o-m. Shadow fleet exports remained broadly stable (-0.2% m-o-m), while exports by the EU-designated fleet increased by 5% m-o-m, accounting for 48% of total exports and 89% of shadow fleet volumes. • Russia used 325 unique tankers to export oil, including 176 (54%) shadow fleet tankers, of which 129 were EU-designated (40% of the total fleet)."
+
+
+class KseNewFormatTest(unittest.TestCase):
+    def test_october_2026_layout(self):
+        f = s.parse_kse(NEW)
+        self.assertEqual(f["data_month"], "2026-10")
+        self.assertEqual((f["exports_total_mbd"], f["shadow_exports_mbd"]), (5.4, 3.6))
+        self.assertEqual(f["shadow_share_total"], 66.7)
+        self.assertEqual((f["eu_designated_share_total"], f["eu_designated_share_of_shadow"]), (58, 86))
+        self.assertEqual((f["tankers_total"], f["shadow_tankers"], f["shadow_tankers_pct"], f["eu_designated_tankers"]), (285, 184, 65, 143))
+        self.assertEqual((f["dest_china_india_shadow_pct"], f["dest_china_india_eu_pct"]), (45, 43))
+        self.assertEqual(f["baltic_unknown_shadow_pct"], 61)
+
+    def test_june_2026_stood_at_and_no_shadow_volume(self):
+        f = s.parse_kse(JUNE)
+        self.assertEqual(f["exports_total_mbd"], 6.0)
+        self.assertNotIn("shadow_exports_mbd", f)
+        self.assertEqual(f["shadow_tankers_pct"], 54)
+
+    def test_old_layout_total_share(self):
+        f = s.parse_kse(TEXT)   # 3.9 crude at 70%, 1.9 products at 27%
+        self.assertEqual(f["shadow_share_total"], round((3.9 * 70 + 1.9 * 27) / 5.8, 1))
+
+
 class CreaTest(unittest.TestCase):
     def test_rows_by_commodity_and_destination(self):
         rows = [{"commodity": "crude_oil", "destination_iso2": "IN", "value_tonne": 1e6},
