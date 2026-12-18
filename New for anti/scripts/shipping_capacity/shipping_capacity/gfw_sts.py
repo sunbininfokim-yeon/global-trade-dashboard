@@ -1,11 +1,15 @@
 """Ship-to-ship transfer activity proxy from Global Fishing Watch (해운 › 그림자 선대).
 
-GFW's public events API has two event types that cover all vessel classes and
-mark what an STS transfer looks like from AIS: loitering (a vessel drifting at
-low speed for hours offshore) and AIS-off gaps (a vessel going dark). Counting
-them inside the reported STS areas, month by month, gives an activity index for
-those areas. GFW labels every event "apparent" -- an estimate, not a confirmed
-transfer -- and the API is for non-commercial use only.
+GFW's loitering events (a vessel drifting at low speed for hours) cover all
+vessel classes and are what an STS transfer looks like from AIS. Inside each
+reported STS area, month by month, this counts loitering that is offshore
+(over 15 km from a port, so port anchorages drop out), 2-240 hours long (moored
+storage units drop out) and by non-fishing ships (GFW has no 'tanker' class --
+tankers sit in other_non_fishing/cargo/bunker). Where an OpenSanctions maritime
+list can be fetched, events by sanctioned vessels (matched on MMSI) are counted
+too. GFW's AIS-off gaps dataset returned no events for these areas (it is built
+for fishing vessels), so it is not used. GFW labels every event "apparent" -- an
+estimate, not a confirmed transfer -- and the API is for non-commercial use only.
 
 Needs the GFW_API_TOKEN environment variable (a GitHub Actions secret). Without
 it the run is skipped and the previous file kept.
@@ -17,6 +21,8 @@ from __future__ import annotations
 
 import argparse
 import calendar
+import csv
+import io
 import json
 import os
 import sys
@@ -31,9 +37,12 @@ CONFIG_PATH = ROOT / "config" / "bulk_trade_mix.json"
 OUTPUT_PATH = ROOT.parents[1] / "public" / "data" / "sts_activity_v1.json"
 SCHEMA_VERSION = "sts_activity_v1"
 API = "https://gateway.api.globalfishingwatch.org/v3"
-DATASETS = {"loitering": "public-global-loitering-events:latest", "gaps": "public-global-gaps-events:latest"}
-# 정확한 지점이 보도된 해역은 반경 약 50km, '해역 일반'은 넓게.
+DATASET = "public-global-loitering-events:latest"
 HALF_DEG = {"default": 0.5, "east_med": 2.0, "west_africa": 2.0, "east_malaysia": 1.0}
+NON_FISHING = {"other_non_fishing", "cargo", "bunker", "carrier", "non_fishing"}
+MIN_PORT_KM, MIN_HOURS, MAX_HOURS = 15, 2, 240
+OS_MARITIME_INDEX = "https://data.opensanctions.org/datasets/latest/maritime/index.json"
+UA = {"User-Agent": "Chokemonitor/1.0 public-reference-collector"}
 
 
 def box(lon: float, lat: float, half: float) -> dict:
@@ -52,8 +61,7 @@ def month_span(months: int, today: date) -> tuple[str, str]:
 def call(path: str, token: str, body: dict | None = None, timeout: int = 120) -> tuple[int, Any]:
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(f"{API}{path}", data=data, method="POST" if body is not None else "GET",
-                                 headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json",
-                                          "User-Agent": "Chokemonitor/1.0 public-reference-collector"})
+                                 headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json", **UA})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return r.status, json.loads(r.read() or b"null")
@@ -63,76 +71,105 @@ def call(path: str, token: str, body: dict | None = None, timeout: int = 120) ->
         return 0, repr(e)
 
 
-def monthly_from_stats(resp: Any) -> dict[str, int]:
-    """Stats response -> {YYYY-MM: count}. Tolerates 'timeseries' as [{date, value}] buckets."""
-    out: dict[str, int] = {}
-    series = resp.get("timeseries") if isinstance(resp, dict) else None
-    for b in series or []:
-        d = str(b.get("date") or b.get("timestamp") or "")[:7]
-        v = b.get("value", b.get("count", b.get("numEvents")))
-        if d and isinstance(v, (int, float)):
-            out[d] = out.get(d, 0) + int(v)
-    return out
+def hours(e: dict) -> float:
+    try:
+        a = datetime.fromisoformat(str(e["start"])[:19])
+        b = datetime.fromisoformat(str(e["end"])[:19])
+        return (b - a).total_seconds() / 3600
+    except (KeyError, ValueError):
+        return 0.0
 
 
-def monthly_from_entries(entries: list[dict], tanker_only: bool) -> dict[str, int]:
-    out: dict[str, int] = {}
+def sts_like(e: dict) -> bool:
+    """Offshore, hours-to-days long, by a non-fishing ship."""
+    v = e.get("vessel") or {}
+    port_km = (e.get("distances") or {}).get("startDistanceFromPortKm")
+    return (str(v.get("type") or "").lower() in NON_FISHING and isinstance(port_km, (int, float)) and port_km > MIN_PORT_KM
+            and MIN_HOURS <= hours(e) <= MAX_HOURS)
+
+
+def summarize(entries: list[dict], sanctioned_mmsi: set[str]) -> dict[str, Any]:
+    monthly: dict[str, dict[str, Any]] = {}
+    flags: dict[str, int] = {}
     for e in entries:
-        vtype = str((e.get("vessel") or {}).get("type") or "").lower()
-        if tanker_only and vtype and "tanker" not in vtype:
+        if not sts_like(e):
             continue
-        d = str(e.get("start") or "")[:7]
-        if d:
-            out[d] = out.get(d, 0) + 1
-    return out
+        m = str(e.get("start"))[:7]
+        v = e.get("vessel") or {}
+        row = monthly.setdefault(m, {"events": 0, "vessels": set(), "sanctioned_events": 0, "sanctioned_vessels": set()})
+        row["events"] += 1
+        row["vessels"].add(v.get("ssvid"))
+        if str(v.get("ssvid") or "") in sanctioned_mmsi:
+            row["sanctioned_events"] += 1
+            row["sanctioned_vessels"].add(v.get("ssvid"))
+        flags[v.get("flag") or "?"] = flags.get(v.get("flag") or "?", 0) + 1
+    out = {m: {"events": r["events"], "vessels": len(r["vessels"]), "sanctioned_events": r["sanctioned_events"],
+               "sanctioned_vessels": len(r["sanctioned_vessels"])} for m, r in sorted(monthly.items())}
+    return {"monthly": out, "top_flags": sorted(flags.items(), key=lambda kv: -kv[1])[:8]}
 
 
-def count_area(token: str, dataset: str, geometry: dict, start: str, end: str, debug: list) -> dict[str, Any]:
-    """Monthly counts for one area and event type; tanker-only when the API accepts it."""
-    for tanker in (True, False):
-        body = {"datasets": [dataset], "startDate": start, "endDate": end, "timeseriesInterval": "MONTH", "geometry": geometry}
-        if tanker:
-            body["vesselTypes"] = ["TANKER"]
-        status, resp = call("/events/stats", token, body)
-        if len(debug) < 6:
-            debug.append({"path": "/events/stats", "tanker": tanker, "status": status, "sample": str(resp)[:600]})
-        if status == 200 and isinstance(resp, dict):
-            months = monthly_from_stats(resp)
-            if months or resp.get("numEvents") == 0:
-                return {"monthly": months, "total": resp.get("numEvents"), "vessels": resp.get("numVessels"), "tanker_only": tanker, "method": "stats"}
-    # fall back to paging the events themselves
-    entries, offset = [], 0
-    while offset is not None and offset < 5000:
-        body = {"datasets": [dataset], "startDate": start, "endDate": end, "geometry": geometry}
-        status, resp = call(f"/events?limit=500&offset={offset}", token, body)
-        if len(debug) < 10:
-            debug.append({"path": "/events", "status": status, "sample": str(resp)[:600]})
-        if status != 200 or not isinstance(resp, dict):
-            return {"error": f"{status}"}
+def fetch_area(token: str, geometry: dict, start: str, end: str, debug: list, max_events: int = 60000) -> list[dict] | str:
+    entries: list[dict] = []
+    offset: int | None = 0
+    while offset is not None and offset < max_events:
+        status, resp = call(f"/events?limit=1000&offset={offset}", token, {"datasets": [DATASET], "startDate": start, "endDate": end, "geometry": geometry})
+        if status not in (200, 201) or not isinstance(resp, dict):
+            if len(debug) < 6:
+                debug.append({"status": status, "sample": str(resp)[:400]})
+            return f"HTTP {status}"
         entries += resp.get("entries") or []
         offset = resp.get("nextOffset")
-    return {"monthly": monthly_from_entries(entries, True), "total": len(entries), "tanker_only": True, "method": "events"}
+    return entries
+
+
+def sanctioned_mmsi(errors: list[str]) -> set[str]:
+    """MMSI numbers of sanctioned vessels from the OpenSanctions maritime export (non-commercial use)."""
+    try:
+        with urllib.request.urlopen(urllib.request.Request(OS_MARITIME_INDEX, headers=UA), timeout=60) as r:
+            index = json.loads(r.read())
+        url = next(x["url"] for x in index.get("resources", []) if str(x.get("name", "")).endswith(".csv"))
+        with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=300) as r:
+            text = r.read().decode("utf-8", "replace")
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"opensanctions maritime: {e!r}")
+        return set()
+    out = set()
+    for row in csv.DictReader(io.StringIO(text)):
+        if (row.get("type") or "").upper() == "VESSEL" and (row.get("risk") or "").lower().startswith("sanction"):
+            for mmsi in (row.get("mmsi") or "").replace(";", " ").split():
+                if mmsi.isdigit():
+                    out.add(mmsi)
+    return out
 
 
 def build(config: dict, token: str, months: int, today: date) -> dict:
     start, end = month_span(months, today)
-    hubs, debug, errors = [], [], []
+    debug: list = []
+    errors: list[str] = []
+    sanctioned = sanctioned_mmsi(errors)
+    hubs = []
     for h in config.get("sts_hubs", []):
         lon, lat = h["coordinates"]
-        geometry = box(lon, lat, HALF_DEG.get(h["id"], HALF_DEG["default"]))
-        row = {"id": h["id"], "name_ko": h["name_ko"], "half_deg": HALF_DEG.get(h["id"], HALF_DEG["default"])}
-        for kind, dataset in DATASETS.items():
-            res = count_area(token, dataset, geometry, start, end, debug)
-            if "error" in res:
-                errors.append(f"{h['id']} {kind}: {res['error']}")
-            row[kind] = res
+        half = HALF_DEG.get(h["id"], HALF_DEG["default"])
+        entries = fetch_area(token, box(lon, lat, half), start, end, debug)
+        row = {"id": h["id"], "name_ko": h["name_ko"], "half_deg": half}
+        if isinstance(entries, str):
+            errors.append(f"{h['id']}: {entries}")
+            row["error"] = entries
+        else:
+            summary = summarize(entries, sanctioned)
+            # events that started before the window but overlap it are dropped from the months
+            summary["monthly"] = {m: v for m, v in summary["monthly"].items() if start[:7] <= m <= end[:7]}
+            row.update(summary, raw_events=len(entries))
         hubs.append(row)
     return {
         "schema_version": SCHEMA_VERSION,
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "window": [start, end],
-        "source": {"name": "Global Fishing Watch API v3 — loitering · AIS-off gap events", "url": "https://globalfishingwatch.org/our-apis/"},
-        "note_ko": "보도된 환적(STS) 해역 안에서 GFW가 잡은 배회(저속 장시간 체류)와 AIS 신호 끄기 건수. 환적 자체가 아니라 환적과 같은 모양의 행동을 센 대리 지표이고, GFW는 모든 이벤트를 '추정'으로 표시합니다. 비상업 이용 조건.",
+        "source": {"name": "Global Fishing Watch API v3 — loitering events", "url": "https://globalfishingwatch.org/our-apis/"},
+        "filters": {"min_port_km": MIN_PORT_KM, "hours": [MIN_HOURS, MAX_HOURS], "vessel_types": sorted(NON_FISHING)},
+        "sanctions_match": {"vessels_with_mmsi": len(sanctioned), "source": "OpenSanctions maritime (sanctioned vessels, MMSI)"} if sanctioned else None,
+        "note_ko": "보도된 환적(STS) 해역 안에서 항구에서 15km 넘게 떨어져 2~240시간 배회한 비어선(유조선 포함, GFW에는 유조선 분류가 따로 없음)의 이벤트 수. 환적 자체가 아니라 환적처럼 보이는 행동을 센 대리 지표이고, GFW는 모든 이벤트를 '추정'으로 표시합니다. 비상업 이용 조건.",
         "hubs": hubs,
         "errors": errors,
         "debug": debug,
@@ -149,14 +186,14 @@ def main(argv: list[str] | None = None) -> int:
         print("GFW_API_TOKEN not set: skipping, previous file kept", file=sys.stderr)
         return 0
     payload = build(json.loads(CONFIG_PATH.read_text(encoding="utf-8")), token, args.months, datetime.now(timezone.utc).date())
-    got = any(h.get(k, {}).get("monthly") for h in payload["hubs"] for k in DATASETS)
+    got = any(h.get("monthly") for h in payload["hubs"])
     if not got and args.output.exists():
         print("no counts this run, keeping previous file; debug:", json.dumps(payload["debug"])[:2000], file=sys.stderr)
         return 0
     args.output.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"wrote {args.output.name}: {len(payload['hubs'])} areas, errors {len(payload['errors'])}")
     for d in payload["debug"][:4]:
-        print("  debug", d["path"], d.get("status"), d.get("sample", "")[:200], file=sys.stderr)
+        print("  debug", d.get("status"), d.get("sample", "")[:200], file=sys.stderr)
     return 0
 
 

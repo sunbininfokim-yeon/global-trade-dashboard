@@ -1,0 +1,718 @@
+{
+ "schema_version": "sts_activity_v1",
+ "generated_at": "2026-12-18T04:13:03+00:00",
+ "window": [
+  "2025-12-01",
+  "2026-11-30"
+ ],
+ "source": {
+  "name": "Global Fishing Watch API v3 — loitering events",
+  "url": "https://globalfishingwatch.org/our-apis/"
+ },
+ "filters": {
+  "min_port_km": 15,
+  "hours": [
+   2,
+   240
+  ],
+  "vessel_types": [
+   "bunker",
+   "cargo",
+   "carrier",
+   "non_fishing",
+   "other_non_fishing"
+  ]
+ },
+ "sanctions_match": null,
+ "note_ko": "보도된 환적(STS) 해역 안에서 항구에서 15km 넘게 떨어져 2~240시간 배회한 비어선(유조선 포함, GFW에는 유조선 분류가 따로 없음)의 이벤트 수. 환적 자체가 아니라 환적처럼 보이는 행동을 센 대리 지표이고, GFW는 모든 이벤트를 '추정'으로 표시합니다. 비상업 이용 조건.",
+ "hubs": [
+  {
+   "id": "sohar",
+   "name_ko": "오만 소하르 앞바다",
+   "half_deg": 0.5,
+   "monthly": {
+    "2025-12": {
+     "events": 583,
+     "vessels": 143,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-01": {
+     "events": 718,
+     "vessels": 154,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-02": {
+     "events": 529,
+     "vessels": 150,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-03": {
+     "events": 503,
+     "vessels": 148,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-04": {
+     "events": 660,
+     "vessels": 174,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-05": {
+     "events": 430,
+     "vessels": 133,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-06": {
+     "events": 520,
+     "vessels": 261,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-07": {
+     "events": 585,
+     "vessels": 146,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-08": {
+     "events": 612,
+     "vessels": 159,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-09": {
+     "events": 588,
+     "vessels": 168,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-10": {
+     "events": 689,
+     "vessels": 193,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-11": {
+     "events": 634,
+     "vessels": 175,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    }
+   },
+   "top_flags": [
+    [
+     "COM",
+     971
+    ],
+    [
+     "PAN",
+     825
+    ],
+    [
+     "KWT",
+     410
+    ],
+    [
+     "MHL",
+     362
+    ],
+    [
+     "GMB",
+     337
+    ],
+    [
+     "PLW",
+     308
+    ],
+    [
+     "KNA",
+     286
+    ],
+    [
+     "LBR",
+     283
+    ]
+   ],
+   "raw_events": 7837
+  },
+  {
+   "id": "mumbai",
+   "name_ko": "뭄바이 앞바다",
+   "half_deg": 0.5,
+   "monthly": {
+    "2025-12": {
+     "events": 91,
+     "vessels": 42,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-01": {
+     "events": 79,
+     "vessels": 39,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-02": {
+     "events": 42,
+     "vessels": 27,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-03": {
+     "events": 135,
+     "vessels": 56,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-04": {
+     "events": 122,
+     "vessels": 45,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-05": {
+     "events": 147,
+     "vessels": 61,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-06": {
+     "events": 106,
+     "vessels": 42,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-07": {
+     "events": 151,
+     "vessels": 50,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-08": {
+     "events": 88,
+     "vessels": 36,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-09": {
+     "events": 74,
+     "vessels": 28,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-10": {
+     "events": 70,
+     "vessels": 38,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-11": {
+     "events": 79,
+     "vessels": 29,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    }
+   },
+   "top_flags": [
+    [
+     "IND",
+     877
+    ],
+    [
+     "MHL",
+     76
+    ],
+    [
+     "PAN",
+     68
+    ],
+    [
+     "VNM",
+     67
+    ],
+    [
+     "LBR",
+     48
+    ],
+    [
+     "SGP",
+     18
+    ],
+    [
+     "GRC",
+     9
+    ],
+    [
+     "PRT",
+     6
+    ]
+   ],
+   "raw_events": 18138
+  },
+  {
+   "id": "nakhodka",
+   "name_ko": "나홋카만",
+   "half_deg": 0.5,
+   "monthly": {
+    "2025-12": {
+     "events": 91,
+     "vessels": 53,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-01": {
+     "events": 108,
+     "vessels": 55,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-02": {
+     "events": 172,
+     "vessels": 66,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-03": {
+     "events": 77,
+     "vessels": 49,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-04": {
+     "events": 146,
+     "vessels": 78,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-05": {
+     "events": 111,
+     "vessels": 59,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-06": {
+     "events": 87,
+     "vessels": 48,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-07": {
+     "events": 148,
+     "vessels": 62,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-08": {
+     "events": 122,
+     "vessels": 58,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-09": {
+     "events": 78,
+     "vessels": 48,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-10": {
+     "events": 95,
+     "vessels": 50,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-11": {
+     "events": 75,
+     "vessels": 40,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    }
+   },
+   "top_flags": [
+    [
+     "PAN",
+     322
+    ],
+    [
+     "RUS",
+     258
+    ],
+    [
+     "CMR",
+     185
+    ],
+    [
+     "LBR",
+     102
+    ],
+    [
+     "SLE",
+     61
+    ],
+    [
+     "OMN",
+     57
+    ],
+    [
+     "HKG",
+     45
+    ],
+    [
+     "CHN",
+     43
+    ]
+   ],
+   "raw_events": 1639
+  },
+  {
+   "id": "east_med",
+   "name_ko": "동지중해 (해역 일반)",
+   "half_deg": 2.0,
+   "monthly": {
+    "2025-12": {
+     "events": 48,
+     "vessels": 27,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-01": {
+     "events": 69,
+     "vessels": 29,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-02": {
+     "events": 58,
+     "vessels": 32,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-03": {
+     "events": 91,
+     "vessels": 39,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-04": {
+     "events": 53,
+     "vessels": 23,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-05": {
+     "events": 34,
+     "vessels": 26,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-06": {
+     "events": 59,
+     "vessels": 31,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-07": {
+     "events": 57,
+     "vessels": 29,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-08": {
+     "events": 64,
+     "vessels": 37,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-09": {
+     "events": 52,
+     "vessels": 40,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-10": {
+     "events": 55,
+     "vessels": 35,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-11": {
+     "events": 52,
+     "vessels": 35,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    }
+   },
+   "top_flags": [
+    [
+     "LBR",
+     127
+    ],
+    [
+     "MHL",
+     105
+    ],
+    [
+     "MLT",
+     70
+    ],
+    [
+     "PAN",
+     67
+    ],
+    [
+     "ATG",
+     35
+    ],
+    [
+     "CMR",
+     35
+    ],
+    [
+     "BHS",
+     29
+    ],
+    [
+     "SGP",
+     27
+    ]
+   ],
+   "raw_events": 1138
+  },
+  {
+   "id": "west_africa",
+   "name_ko": "서아프리카 앞바다 (해역 일반)",
+   "half_deg": 2.0,
+   "monthly": {
+    "2025-12": {
+     "events": 127,
+     "vessels": 67,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-01": {
+     "events": 123,
+     "vessels": 59,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-02": {
+     "events": 122,
+     "vessels": 64,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-03": {
+     "events": 148,
+     "vessels": 59,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-04": {
+     "events": 134,
+     "vessels": 55,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-05": {
+     "events": 157,
+     "vessels": 57,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-06": {
+     "events": 154,
+     "vessels": 54,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-07": {
+     "events": 160,
+     "vessels": 75,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-08": {
+     "events": 171,
+     "vessels": 64,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-09": {
+     "events": 162,
+     "vessels": 69,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-10": {
+     "events": 197,
+     "vessels": 82,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-11": {
+     "events": 170,
+     "vessels": 62,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    }
+   },
+   "top_flags": [
+    [
+     "NGA",
+     584
+    ],
+    [
+     "LBR",
+     228
+    ],
+    [
+     "MHL",
+     164
+    ],
+    [
+     "PAN",
+     163
+    ],
+    [
+     "SGP",
+     160
+    ],
+    [
+     "MLT",
+     100
+    ],
+    [
+     "ITA",
+     47
+    ],
+    [
+     "HKG",
+     42
+    ]
+   ],
+   "raw_events": 3101
+  },
+  {
+   "id": "east_malaysia",
+   "name_ko": "말레이시아 동쪽 해역",
+   "half_deg": 1.0,
+   "monthly": {
+    "2025-12": {
+     "events": 1883,
+     "vessels": 821,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-01": {
+     "events": 1752,
+     "vessels": 823,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-02": {
+     "events": 1499,
+     "vessels": 726,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-03": {
+     "events": 1877,
+     "vessels": 819,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-04": {
+     "events": 1448,
+     "vessels": 738,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-05": {
+     "events": 1572,
+     "vessels": 782,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-06": {
+     "events": 1520,
+     "vessels": 758,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-07": {
+     "events": 1652,
+     "vessels": 780,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-08": {
+     "events": 1690,
+     "vessels": 702,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-09": {
+     "events": 1896,
+     "vessels": 702,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-10": {
+     "events": 1473,
+     "vessels": 703,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    },
+    "2026-11": {
+     "events": 1235,
+     "vessels": 624,
+     "sanctioned_events": 0,
+     "sanctioned_vessels": 0
+    }
+   },
+   "top_flags": [
+    [
+     "LBR",
+     2654
+    ],
+    [
+     "PAN",
+     2317
+    ],
+    [
+     "MYS",
+     1877
+    ],
+    [
+     "SGP",
+     1787
+    ],
+    [
+     "MHL",
+     1004
+    ],
+    [
+     "CHN",
+     855
+    ],
+    [
+     "MNG",
+     817
+    ],
+    [
+     "IDN",
+     618
+    ]
+   ],
+   "raw_events": 31455
+  }
+ ],
+ "errors": [
+  "opensanctions maritime: URLError(OSError('Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)'))"
+ ],
+ "debug": []
+}

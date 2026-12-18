@@ -1,4 +1,4 @@
-"""GFW STS activity proxy helpers (no network)."""
+"""GFW STS activity proxy (no network)."""
 
 from __future__ import annotations
 
@@ -10,6 +10,10 @@ from unittest import mock
 from shipping_capacity import gfw_sts as g
 
 
+def ev(start, end, vtype="other_non_fishing", port_km=40, ssvid="1", flag="CMR"):
+    return {"start": start, "end": end, "vessel": {"type": vtype, "ssvid": ssvid, "flag": flag}, "distances": {"startDistanceFromPortKm": port_km}}
+
+
 class GfwTest(unittest.TestCase):
     def test_box_and_window(self):
         poly = g.box(56.9, 24.6, 0.5)
@@ -18,31 +22,33 @@ class GfwTest(unittest.TestCase):
         self.assertEqual(g.month_span(12, date(2026, 12, 18)), ("2025-12-01", "2026-11-30"))
         self.assertEqual(g.month_span(3, date(2026, 1, 5)), ("2025-10-01", "2025-12-31"))
 
-    def test_stats_and_entries(self):
-        self.assertEqual(g.monthly_from_stats({"timeseries": [{"date": "2026-01-01", "value": 3}, {"date": "2026-01-15", "value": 2}, {"date": "2026-02-01", "value": 1}]}),
-                         {"2026-01": 5, "2026-02": 1})
-        entries = [{"start": "2026-03-02T00:00:00Z", "vessel": {"type": "tanker"}}, {"start": "2026-03-05T00:00:00Z", "vessel": {"type": "carrier"}},
-                   {"start": "2026-04-01T00:00:00Z", "vessel": {}}]
-        self.assertEqual(g.monthly_from_entries(entries, True), {"2026-03": 1, "2026-04": 1})
+    def test_sts_like_filters(self):
+        self.assertTrue(g.sts_like(ev("2026-10-01T00:00:00Z", "2026-10-02T12:00:00Z")))
+        self.assertFalse(g.sts_like(ev("2026-10-01T00:00:00Z", "2026-10-02T12:00:00Z", port_km=3)))       # port anchorage
+        self.assertFalse(g.sts_like(ev("2015-01-01T00:00:00Z", "2026-10-02T00:00:00Z")))                   # moored FPSO
+        self.assertFalse(g.sts_like(ev("2026-10-01T00:00:00Z", "2026-10-01T01:00:00Z")))                   # too short
+        self.assertFalse(g.sts_like(ev("2026-10-01T00:00:00Z", "2026-10-02T00:00:00Z", vtype="fishing")))
+
+    def test_summary_with_sanction_match(self):
+        entries = [ev("2026-10-01T00:00:00Z", "2026-10-02T00:00:00Z", ssvid="111"),
+                   ev("2026-10-05T00:00:00Z", "2026-10-06T00:00:00Z", ssvid="111"),
+                   ev("2026-10-07T00:00:00Z", "2026-10-08T00:00:00Z", ssvid="222", flag="PAN"),
+                   ev("2026-11-01T00:00:00Z", "2026-11-01T01:00:00Z", ssvid="333")]   # filtered out
+        out = g.summarize(entries, {"111"})
+        self.assertEqual(out["monthly"], {"2026-10": {"events": 3, "vessels": 2, "sanctioned_events": 2, "sanctioned_vessels": 1}})
+        self.assertEqual(out["top_flags"][0], ("CMR", 2))
+
+    def test_paging_and_error(self):
+        pages = [(201, {"entries": [ev("2026-10-01T00:00:00Z", "2026-10-02T00:00:00Z")], "nextOffset": 1000}),
+                 (201, {"entries": [ev("2026-10-03T00:00:00Z", "2026-10-04T00:00:00Z")], "nextOffset": None})]
+        with mock.patch.object(g, "call", side_effect=pages):
+            self.assertEqual(len(g.fetch_area("t", g.box(0, 0, 1), "a", "b", [])), 2)
+        with mock.patch.object(g, "call", return_value=(403, "error code: 1010")):
+            self.assertEqual(g.fetch_area("t", g.box(0, 0, 1), "a", "b", []), "HTTP 403")
 
     def test_no_token_skips(self):
         with mock.patch.dict(os.environ, {"GFW_API_TOKEN": ""}):
             self.assertEqual(g.main(["--output", "/nonexistent/x.json"]), 0)
-
-    def test_falls_back_to_all_vessels_then_events(self):
-        calls = []
-        def fake(path, token, body=None, timeout=120):
-            calls.append((path, (body or {}).get("vesselTypes")))
-            if path == "/events/stats" and body.get("vesselTypes"):
-                return 422, "vesselTypes not allowed"
-            if path == "/events/stats":
-                return 200, {"numEvents": 4, "timeseries": [{"date": "2026-05-01", "value": 4}]}
-            return 500, "x"
-        with mock.patch.object(g, "call", fake):
-            res = g.count_area("t", "ds", g.box(0, 0, 1), "2026-01-01", "2026-06-30", [])
-        self.assertEqual(res["monthly"], {"2026-05": 4})
-        self.assertFalse(res["tanker_only"])
-        self.assertEqual(calls[0], ("/events/stats", ["TANKER"]))
 
 
 if __name__ == "__main__":

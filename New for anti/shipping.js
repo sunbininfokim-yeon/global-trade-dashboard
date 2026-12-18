@@ -5666,17 +5666,22 @@
           ${cumChart ? `<h3 class="expo-h">누적 제재 선박 (2022년 이후, 프로그램별)</h3>${cumChart}<div class="mix-legend">${SF_PROGRAM.slice(0, 4).map(([, label, color]) => `<span><i style="background:${color}"></i>${escapeHtml(label)}</span>`).join('')}</div>` : ''}
           <p class="shipping-note">한 배가 여러 나라에 지정되면 제재 주체별 표에는 각각 세지만, 프로그램별 막대에는 한 번만 셉니다(러시아 → 이란 → 베네수엘라 → 북한 → 테러 순). 지정일은 제재 문서의 가장 이른 날짜. ${escapeHtml(sx.license_ko || '')}</p>`)}
         ${(() => {
-          const hubs = asArray(stsAct?.hubs).filter(h => h.loitering?.monthly || h.gaps?.monthly);
+          const hubs = asArray(stsAct?.hubs).filter(h => h.monthly && Object.keys(h.monthly).length);
           if (!hubs.length) return '';
           const [w0, w1] = asArray(stsAct.window);
           const ms = []; for (let d = new Date(`${w0}T00:00:00Z`); d <= new Date(`${w1}T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() + 1)) ms.push(d.toISOString().slice(0, 7));
-          const sum = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
-          return panel('GLOBAL FISHING WATCH', '환적 해역의 배회·AIS 끄기 (월별 건수, 대리 지표)', `
-            ${table(['해역', { label: '배회 (12개월)', align: 'right' }, '월별', { label: 'AIS 끄기 (12개월)', align: 'right' }, '월별'], hubs.map(h => `<tr>
-              <td>${escapeHtml(h.name_ko)}${h.loitering?.tanker_only === false ? ' <small style="color:#94a3b8">(전 선종)</small>' : ''}</td>
-              <td style="text-align:right">${formatNumber(sum(h.loitering?.monthly))}</td><td>${sfSpark(h.loitering?.monthly, ms, SF_COLORS.a)}</td>
-              <td style="text-align:right">${formatNumber(sum(h.gaps?.monthly))}</td><td>${sfSpark(h.gaps?.monthly, ms, SF_COLORS.b)}</td></tr>`).join(''))}
-            <p class="shipping-note">${escapeHtml(stsAct.note_ko || '')} 기간 ${escapeHtml(w0 || '')} ~ ${escapeHtml(w1 || '')}. 출처: <a href="${escapeHtml(stsAct.source?.url || '#')}" target="_blank" rel="noopener">Global Fishing Watch</a>.</p>`);
+          const series = (h, k) => Object.fromEntries(Object.entries(h.monthly).map(([m, v]) => [m, v[k] || 0]));
+          const sum = (h, k) => Object.values(h.monthly).reduce((a, v) => a + (v[k] || 0), 0);
+          const last = h => h.monthly[ms[ms.length - 1]] || {};
+          const withSanctions = !!stsAct.sanctions_match;
+          return panel('GLOBAL FISHING WATCH', '환적 해역의 환적형 배회 (월별, 대리 지표)', `
+            ${table(['해역', { label: '12개월', align: 'right' }, '월별', { label: `${ms[ms.length - 1] || ''} 선박`, align: 'right' }, ...(withSanctions ? [{ label: '제재 선박 건수', align: 'right' }] : []), '많은 국적'], hubs.map(h => `<tr>
+              <td>${escapeHtml(h.name_ko)}</td>
+              <td style="text-align:right">${formatNumber(sum(h, 'events'))}</td><td>${sfSpark(series(h, 'events'), ms, SF_COLORS.a)}</td>
+              <td style="text-align:right">${formatNumber(last(h).vessels || 0)}척</td>
+              ${withSanctions ? `<td style="text-align:right">${formatNumber(sum(h, 'sanctioned_events'))}</td>` : ''}
+              <td style="color:#94a3b8">${asArray(h.top_flags).slice(0, 3).map(([f, n]) => `${escapeHtml(f)} ${formatNumber(n)}`).join(' · ')}</td></tr>`).join(''))}
+            <p class="shipping-note">${escapeHtml(stsAct.note_ko || '')} 기간 ${escapeHtml(w0 || '')} ~ ${escapeHtml(w1 || '')}. 국적은 ISO 3자리 코드(COM 코모로, CMR 카메룬, SLE 시에라리온, GMB 감비아 등은 그림자 선대에 자주 쓰이는 편의치적국). ${withSanctions ? 'OpenSanctions 제재 선박과 MMSI로 맞춘 건수 포함. ' : ''}출처: <a href="${escapeHtml(stsAct.source?.url || '#')}" target="_blank" rel="noopener">Global Fishing Watch</a>.</p>`);
         })()}
         ${sts.length ? panel('STS', '보도된 선박 간 환적(STS) 해역', `<ul class="impact-list">${sts.map(h => `<li><strong>${escapeHtml(h.name_ko)}</strong> — ${escapeHtml(h.note_ko)}</li>`).join('')}</ul>
           <p class="shipping-note">지도에서 보려면 글로벌 화물 흐름 › 벌크 › 탱커에서 '러시아 → 인도 원유'나 '베네수엘라 → 아시아 원유'를 고르세요. <button type="button" class="shipping-link-button" data-sf-goto>글로벌 화물 흐름 (벌크) →</button></p>`) : ''}
