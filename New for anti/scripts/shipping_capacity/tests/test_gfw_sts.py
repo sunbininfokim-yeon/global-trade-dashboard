@@ -35,9 +35,24 @@ class GfwTest(unittest.TestCase):
                    ev("2026-10-07T00:00:00Z", "2026-10-08T00:00:00Z", ssvid="222", flag="PAN"),
                    ev("2026-11-01T00:00:00Z", "2026-11-01T01:00:00Z", ssvid="333")]   # filtered out
         out = g.summarize(entries, {"111"})
+        # quiet area: nobody reaches MIN_VISITS, so the top MIN_LOOKUPS are looked up anyway
         self.assertEqual([(v["ssvid"], v["events"]) for v in out["top_vessels"]], [("111", 2), ("222", 1)])
+        self.assertEqual(out["coverage"], {"vessels": 2, "frequent_vessels": 2, "events": 3, "frequent_events": 3, "sanctioned_vessels": 1, "sanctioned_events": 2})
+
         self.assertEqual(out["monthly"], {"2026-10": {"events": 3, "vessels": 2, "sanctioned_events": 2, "sanctioned_vessels": 1}})
         self.assertEqual(out["top_flags"][0], ("CMR", 2))
+
+    def test_frequent_visitors_and_cache(self):
+        entries = [ev(f"2026-10-{d:02d}T00:00:00Z", f"2026-10-{d:02d}T05:00:00Z", ssvid="9") for d in range(1, 7)] + \
+                  [ev("2026-10-01T00:00:00Z", "2026-10-01T05:00:00Z", ssvid="8")]
+        cfg = {"hotspots": [{"id": "a", "name_ko": "A", "coordinates": [0, 0], "gfw": {"half_deg": 1}}]}
+        prev = {"hubs": [{"top_vessels": [{"ssvid": "9", "imo": "9169782", "vessel_class": "tanker", "signals": ["sanctioned"], "looked_up": "2026-12-01"}]}]}
+        with mock.patch.object(g, "fetch_area", return_value=entries), mock.patch.object(g, "sanctioned_mmsi", return_value=set()), \
+                mock.patch.object(g, "vessel_identity", return_value={}) as look:
+            out = g.build(cfg, "t", 12, date(2026, 12, 18), prev)
+        v = out["hubs"][0]["top_vessels"]
+        self.assertEqual((v[0]["ssvid"], v[0]["vessel_class"], v[0]["signals"]), ("9", "tanker", []))   # delisted -> no flag
+        look.assert_called_once()   # only ship 8 (filled in by the MIN_LOOKUPS floor) is new
 
     def test_paging_and_error(self):
         pages = [(201, {"entries": [ev("2026-10-01T00:00:00Z", "2026-10-02T00:00:00Z")], "nextOffset": 1000}),
@@ -56,7 +71,7 @@ class GfwTest(unittest.TestCase):
             seen.append(geom["coordinates"][0][0])
             return [ev("2026-10-01T00:00:00Z", "2026-10-02T00:00:00Z")]
         with mock.patch.object(g, "fetch_area", side_effect=fake), mock.patch.object(g, "sanctioned_mmsi", return_value=set()), \
-                mock.patch.object(g, "vessel_identity", return_value={"vessel_class": "tanker"}):
+                mock.patch.object(g, "vessel_identity", return_value={"vessel_class": "tanker"}), mock.patch.object(g, "MIN_VISITS", 1):
             out = g.build(cfg, "t", 12, date(2026, 12, 18))
         self.assertEqual(seen, [[9.0, -1.0]])
         self.assertEqual([h["id"] for h in out["hubs"]], ["a"])

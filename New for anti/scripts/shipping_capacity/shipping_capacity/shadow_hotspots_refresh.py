@@ -1,4 +1,4 @@
-"""Weekly refresh of the shadow-fleet hotspot cards from new reports (해운 › 그림자 선대).
+"""Monthly refresh of the shadow-fleet hotspot cards from new reports (해운 › 그림자 선대).
 
 The curated file public/data/shadow_hotspots_v1.json is never touched. For each
 hotspot an LLM with web search (Grok via XAI_API_KEY, else Gemini via
@@ -212,7 +212,7 @@ def main(argv: list[str] | None = None) -> int:
         "schema_version": SCHEMA_VERSION,
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "provider": name,
-        "method_ko": "매주 LLM(웹 검색)이 해역별로 더 새로운 보고 수치를 찾고, 수집기가 인용 원문 페이지를 직접 열어 인용문과 숫자를 확인한 것만 싣습니다. 손으로 정리한 카드는 바꾸지 않습니다.",
+        "method_ko": "매달 한 번 LLM(웹 검색)이 해역별로 더 새로운 보고 수치를 찾고, 수집기가 인용 원문 페이지를 직접 열어 인용문과 숫자를 확인한 것만 싣습니다. 손으로 정리한 카드는 바꾸지 않습니다.",
         **result,
     }
     args.output.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

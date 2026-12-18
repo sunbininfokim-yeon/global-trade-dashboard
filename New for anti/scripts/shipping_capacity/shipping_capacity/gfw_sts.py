@@ -42,7 +42,10 @@ DATASET = "public-global-loitering-events:latest"
 NON_FISHING = {"other_non_fishing", "cargo", "bunker", "carrier", "non_fishing"}
 API_VESSEL_TYPES = ["OTHER_NON_FISHING", "CARGO", "BUNKER", "CARRIER", "NON_FISHING"]   # server-side filter, drops fishing fleets
 MIN_PORT_KM, MIN_HOURS, MAX_HOURS = 15, 2, 240
-TOP_VESSELS = 10
+TOP_VESSELS = 40          # identity look-ups per area: frequent visitors only
+MIN_VISITS = 5            # ...that loitered at least this often in the window
+MIN_LOOKUPS = 10          # quiet areas: still look up the top 10, however few visits
+IDENTITY_TTL_DAYS = 180   # reuse an earlier look-up this long (only new ships cost API calls)
 IDENTITY_DATASET = "public-global-vessel-identity:latest"
 # Flags the shadow-fleet trackers (KSE, Lloyd's List) keep finding on sanctions-evading tankers.
 SHADOW_FLAGS = {"COM", "CMR", "GAB", "SLE", "GMB", "COK", "BRB", "PLW", "TGO", "BEN", "DJI", "MWI", "GIN", "GNB", "TZA", "SWZ", "STP"}
@@ -116,8 +119,18 @@ def summarize(entries: list[dict], sanctioned_mmsi: set[str]) -> dict[str, Any]:
             sh["last"] = max(sh["last"], str(e.get("start"))[:10])
     out = {m: {"events": r["events"], "vessels": len(r["vessels"]), "sanctioned_events": r["sanctioned_events"],
                "sanctioned_vessels": len(r["sanctioned_vessels"])} for m, r in sorted(monthly.items())}
-    top = sorted(ships.values(), key=lambda x: (-x["events"], x["ssvid"]))
-    return {"monthly": out, "top_flags": sorted(flags.items(), key=lambda kv: -kv[1])[:8], "top_vessels": top[:TOP_VESSELS]}
+    ranked = sorted(ships.values(), key=lambda x: (-x["events"], x["ssvid"]))
+    frequent = [x for x in ranked if x["events"] >= MIN_VISITS][:TOP_VESSELS]
+    if len(frequent) < MIN_LOOKUPS:
+        frequent = ranked[:MIN_LOOKUPS]
+    total = sum(x["events"] for x in ranked)
+    sanctioned_ships = [x for x in ranked if x["ssvid"] in sanctioned_mmsi]
+    coverage = {"vessels": len(ranked), "frequent_vessels": len(frequent), "events": total,
+                "frequent_events": sum(x["events"] for x in frequent),
+                "sanctioned_vessels": len(sanctioned_ships), "sanctioned_events": sum(x["events"] for x in sanctioned_ships)}
+    # sanctioned ships are always looked up, however rarely they came
+    looked = frequent + [x for x in sanctioned_ships if x not in frequent][:TOP_VESSELS]
+    return {"monthly": out, "top_flags": sorted(flags.items(), key=lambda kv: -kv[1])[:8], "top_vessels": looked, "coverage": coverage}
 
 
 def month_windows(start: str, end: str) -> list[tuple[str, str]]:
@@ -230,11 +243,15 @@ def sanctioned_mmsi(errors: list[str]) -> set[str]:
     return out
 
 
-def build(config: dict, token: str, months: int, today: date) -> dict:
+def build(config: dict, token: str, months: int, today: date, previous: dict | None = None) -> dict:
     start, end = month_span(months, today)
     debug: list = []
     errors: list[str] = []
     sanctioned = sanctioned_mmsi(errors)
+    cutoff = date.fromordinal(today.toordinal() - IDENTITY_TTL_DAYS).isoformat()
+    cache = {v["ssvid"]: v for h in (previous or {}).get("hubs", []) for v in h.get("top_vessels", [])
+             if v.get("looked_up", "") >= cutoff and not v.get("lookup_error")}
+    lookups = 0
     hubs = []
     for h in config.get("hotspots", []):
         if not h.get("gfw"):   # arms routes etc.: loitering says nothing there
@@ -251,7 +268,17 @@ def build(config: dict, token: str, months: int, today: date) -> dict:
             # events that started before the window but overlap it are dropped from the months
             summary["monthly"] = {m: v for m, v in summary["monthly"].items() if start[:7] <= m <= end[:7]}
             for v in summary["top_vessels"]:
-                v.update(vessel_identity(token, v["ssvid"], end, sanctioned))
+                hit = cache.get(v["ssvid"])
+                if hit:
+                    v.update({k: hit[k] for k in hit if k not in ("events", "last", "name", "flag", "ssvid")})
+                    # sanctions lists change between runs; the identity does not
+                    sig = [x for x in v.get("signals", []) if x != "sanctioned"]
+                    if v["ssvid"] in sanctioned or (v.get("imo") and f"IMO{v['imo']}" in sanctioned):
+                        sig.insert(0, "sanctioned")
+                    v["signals"] = sig
+                else:
+                    v.update(vessel_identity(token, v["ssvid"], end, sanctioned), looked_up=today.isoformat())
+                    lookups += 1
             row.update(summary, raw_events=len(entries))
         hubs.append(row)
     return {
@@ -261,9 +288,11 @@ def build(config: dict, token: str, months: int, today: date) -> dict:
         "source": {"name": "Global Fishing Watch API v3 — loitering events", "url": "https://globalfishingwatch.org/our-apis/"},
         "filters": {"min_port_km": MIN_PORT_KM, "hours": [MIN_HOURS, MAX_HOURS], "vessel_types": sorted(NON_FISHING)},
         "sanctions_match": {"vessels_with_mmsi": len(sanctioned), "source": "OpenSanctions maritime (sanctioned vessels, MMSI)"} if sanctioned else None,
-        "vessel_note_ko": "해역별로 환적형 배회가 많았던 선박 10척을 MMSI로 GFW 선박 신원 자료(AIS + 공개 선박 등록부)에서 역조회한 결과. 선종은 GFW 분류 모델·등록부 기준. 신호: 제재(OpenSanctions MMSI·IMO 일치), IMO 검증 숫자 불일치(가짜 번호 의심), 그림자 선대에 자주 쓰이는 국적, 최근 2년 안에 새 신원(AIS)으로 등장, 이름·국적 변경 이력. 신호는 의심 정황이지 위반 판정이 아니다.",
+        "vessel_note_ko": f"해역별로 12개월에 {MIN_VISITS}번 이상 환적형 배회를 한 선박(최대 {TOP_VESSELS}척)과 제재 선박을 MMSI로 GFW 선박 신원 자료(AIS + 공개 선박 등록부)에서 역조회한 결과. 선종은 GFW 분류 모델·등록부 기준. 신호: 제재(OpenSanctions MMSI·IMO 일치), IMO 검증 숫자 불일치(가짜 번호 의심), 그림자 선대에 자주 쓰이는 국적, 최근 2년 안에 새 신원(AIS)으로 등장, 이름·국적 변경 이력. 신호는 의심 정황이지 위반 판정이 아니다.",
         "note_ko": "보도된 환적(STS) 해역 안에서 항구에서 15km 넘게 떨어져 2~240시간 배회한 비어선(유조선 포함, GFW에는 유조선 분류가 따로 없음)의 이벤트 수. 환적 자체가 아니라 환적처럼 보이는 행동을 센 대리 지표이고, GFW는 모든 이벤트를 '추정'으로 표시합니다. 비상업 이용 조건.",
         "hubs": hubs,
+        "identity_lookups": {"new": lookups, "cached": sum(len(h.get("top_vessels", [])) for h in hubs) - lookups,
+                             "rule_ko": f"12개월에 {MIN_VISITS}번 이상 머문 선박(해역당 최대 {TOP_VESSELS}척, 최소 상위 {MIN_LOOKUPS}척)과 제재 선박만 신원 조회, {IDENTITY_TTL_DAYS}일 안에 조회한 배는 재사용"},
         "errors": errors,
         "debug": debug,
     }
@@ -278,13 +307,14 @@ def main(argv: list[str] | None = None) -> int:
     if not token:
         print("GFW_API_TOKEN not set: skipping, previous file kept", file=sys.stderr)
         return 0
-    payload = build(json.loads(HOTSPOTS_PATH.read_text(encoding="utf-8")), token, args.months, datetime.now(timezone.utc).date())
+    previous = json.loads(args.output.read_text(encoding="utf-8")) if args.output.exists() else None
+    payload = build(json.loads(HOTSPOTS_PATH.read_text(encoding="utf-8")), token, args.months, datetime.now(timezone.utc).date(), previous)
     got = any(h.get("monthly") for h in payload["hubs"])
     if not got and args.output.exists():
         print("no counts this run, keeping previous file; debug:", json.dumps(payload["debug"])[:2000], file=sys.stderr)
         return 0
     args.output.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(f"wrote {args.output.name}: {len(payload['hubs'])} areas, errors {len(payload['errors'])}")
+    print(f"wrote {args.output.name}: {len(payload['hubs'])} areas, identity look-ups {payload['identity_lookups']}, errors {len(payload['errors'])}")
     for d in payload["debug"][:4]:
         print("  debug", d.get("status"), d.get("sample", "")[:200], file=sys.stderr)
     return 0

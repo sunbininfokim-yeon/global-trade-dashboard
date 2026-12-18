@@ -5650,15 +5650,24 @@
       const g = gfw[id];
       const vs = asArray(g?.top_vessels).filter(v => !v.lookup_error);
       if (!vs.length) return '';
-      return `<h3 class="expo-h">이 해역에서 환적형 배회가 많았던 선박 — 이름·MMSI로 역추적</h3>
-        ${table(['선박', 'IMO', '선종', { label: '총톤수', align: 'right' }, '국적 (이력)', { label: '배회', align: 'right' }, '의심 정황'], vs.map(v => `<tr>
+      const row = v => `<tr>
           <td>${escapeHtml(asArray(v.names).slice(-1)[0] || v.name || '')}${asArray(v.names).length > 1 ? `<br><small style="color:#94a3b8">이전: ${escapeHtml(asArray(v.names).slice(0, -1).join(', '))}</small>` : ''}<br><small style="color:#64748b">MMSI ${escapeHtml(v.ssvid)}</small></td>
           <td>${escapeHtml(v.imo || '—')}</td>
           <td>${v.vessel_class === 'tanker' ? '<b>유조선</b>' : escapeHtml(SF_CLASS_KO[v.vessel_class] || v.vessel_class || '—')}</td>
           <td style="text-align:right">${v.gt ? formatNumber(v.gt) : '—'}</td>
           <td>${escapeHtml(asArray(v.flags).join(' → ') || v.flag || '—')}</td>
           <td style="text-align:right">${formatNumber(v.events)}</td>
-          <td>${asArray(v.signals).filter(k => k !== 'no_registry').map(k => `<span class="impact-kind ${k === 'sanctioned' ? 'is-closure' : 'is-restriction'}">${escapeHtml(SF_SIGNAL_KO[k] || k)}</span>`).join(' ') || '—'}</td></tr>`).join(''))}
+          <td>${asArray(v.signals).filter(k => k !== 'no_registry').map(k => `<span class="impact-kind ${k === 'sanctioned' ? 'is-closure' : 'is-restriction'}">${escapeHtml(SF_SIGNAL_KO[k] || k)}</span>`).join(' ') || '—'}</td></tr>`;
+      const head = ['선박', 'IMO', '선종', { label: '총톤수', align: 'right' }, '국적 (이력)', { label: '배회', align: 'right' }, '의심 정황'];
+      const cov = g.coverage || {};
+      const tankers = vs.filter(v => v.vessel_class === 'tanker');
+      const tEv = tankers.reduce((a, v) => a + (v.events || 0), 0);
+      const flagged = vs.filter(v => asArray(v.signals).some(k => k !== 'no_registry'));
+      const SHOW = 12;
+      return `<h3 class="expo-h">자주 머문 선박 — 이름·MMSI로 역추적</h3>
+        ${cov.events ? `<p class="shipping-note" style="margin-top:0">12개월 동안 이 해역에서 머문 선박 <b>${formatNumber(cov.vessels)}척</b> 중 자주 온 <b>${formatNumber(vs.length)}척</b>을 조회 — 전체 배회의 <b>${formatPct((cov.frequent_events || 0) / cov.events * 100, 0)}</b>. 그중 유조선 ${formatNumber(tankers.length)}척(전체 배회의 ${formatPct(tEv / cov.events * 100, 0)}), 의심 정황이 하나라도 있는 배 ${formatNumber(flagged.length)}척.${stsAct?.sanctions_match ? ` 제재 선박은 조회 여부와 상관없이 모든 배를 대조: ${formatNumber(cov.sanctioned_vessels || 0)}척, 배회 ${formatNumber(cov.sanctioned_events || 0)}건.` : ''}</p>` : ''}
+        ${table(head, vs.slice(0, SHOW).map(row).join(''))}
+        ${vs.length > SHOW ? `<details class="sf-more"><summary>나머지 ${vs.length - SHOW}척 더 보기</summary>${table(head, vs.slice(SHOW).map(row).join(''))}</details>` : ''}
         <p class="shipping-note">${escapeHtml(stsAct?.vessel_note_ko || '')}</p>`;
     };
     const chips = (key, items) => `<div class="impact-route-picks" data-sf-filter="${key}">${items.map(([v, label], i) => `<button type="button" class="shipping-chip" data-v="${escapeHtml(v)}" aria-pressed="${i ? 'false' : 'true'}">${escapeHtml(label)}</button>`).join('')}</div>`;

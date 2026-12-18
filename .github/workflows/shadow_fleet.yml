@@ -54,14 +54,19 @@ jobs:
         env:
           GFW_API_TOKEN: ${{ secrets.GFW_API_TOKEN }}
         run: python -m shipping_capacity.gfw_sts --months 12
-      - name: Hotspot cards — newer reports (Grok via XAI_API_KEY, else Gemini via AI_STUDIO_API_KEY)
-        if: github.event_name != 'pull_request'
+      # LLM 검색은 한 달에 한 번: 매달 첫 월요일 정기 실행, 또는 수동 실행(workflow_dispatch). push 로는 돌지 않는다.
+      - name: Hotspot cards — newer reports, monthly (Grok via XAI_API_KEY, else Gemini via AI_STUDIO_API_KEY)
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
         continue-on-error: true
         env:
           XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
           AI_STUDIO_API_KEY: ${{ secrets.AI_STUDIO_API_KEY }}
           GROK_MODEL: ${{ vars.GROK_MODEL }}
-        run: python -m shipping_capacity.shadow_hotspots_refresh
+        run: |
+          if [ "${{ github.event_name }}" = schedule ] && [ "$(date -u +%d)" -gt 7 ]; then
+            echo "not the first Monday of the month: skipping LLM refresh"; exit 0
+          fi
+          python -m shipping_capacity.shadow_hotspots_refresh
       - name: Commit
         if: github.event_name != 'pull_request'
         working-directory: .
