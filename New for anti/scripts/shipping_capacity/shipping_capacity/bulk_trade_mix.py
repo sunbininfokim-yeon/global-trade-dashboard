@@ -351,14 +351,15 @@ def class_for(config: dict[str, Any], seg: str, origin: str, dest: str, a_port: 
 
 def apply_class_mix(config: dict[str, Any], items: list[dict[str, Any]]) -> None:
     """A named route can split its cargo over several sizes (Qatar LNG on Q-Max, Q-Flex and
-    conventional ships). Applies only where the route's own class was kept -- a port cap or
-    the PortWatch calibration that already moved the pair wins."""
+    conventional ships). A route mix is a sourced, route-specific split, so it overrides the
+    PortWatch per-port calibration (a port's average call mixes every cargo it handles);
+    a port cap still wins -- if the cap moved the route's class, the mix is not applied."""
 
     routes = {r["id"]: r for r in config.get("routes", [])}
     for it in items:
         route = routes.get(it.get("route") or "")
         mix = (route or {}).get("class_mix")
-        if not mix or it["cls"] != route["class"] or it.get("parts", [(it["cls"], 1.0)]) != [(it["cls"], 1.0)]:
+        if not mix or it["cls"] != route["class"]:
             continue
         total = sum(mix.values())
         it["parts"] = [(cls, share / total) for cls, share in mix.items() if share > 0]
@@ -785,6 +786,8 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
         "routes": config.get("routes", []),
         "routes_note_ko": config.get("routes_note_ko"),
         "class_mix_note_ko": config.get("class_mix_note_ko"),
+        "sts_hubs": config.get("sts_hubs", []),
+        "shadow_fleet": config.get("shadow_fleet"),
         "route_picks": config.get("route_picks", []),
         "tc_baskets": config.get("tc_baskets", []),
         "tc_routes": config.get("tc_routes", []),

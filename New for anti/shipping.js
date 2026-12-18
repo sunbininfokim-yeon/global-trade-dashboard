@@ -4428,6 +4428,15 @@
           const x0 = gfX(gfWrap(w, lon0) + dx, lon0);
           return `<rect x="${x0.toFixed(1)}" y="${gY(n).toFixed(1)}" width="${((e - w) / 360 * GMAP.W).toFixed(1)}" height="${(gY(s) - gY(n)).toFixed(1)}" fill="none" stroke="#64748b" stroke-dasharray="2 2" stroke-width="0.6" opacity="0.7"><title>${escapeHtml(c.name_ko)}</title></rect>`;
         }).join('')).join('')).join('');
+        // 그림자 선대 항로(러시아 원유 등)를 보거나 러시아·말레이시아 원유를 볼 때 보도된 환적 해역을 ◇로.
+        const showSts = (baltic && routeOf(baltic)?.sts) || (['RUS', 'MYS'].includes(origin) && ['all', 'tanker'].includes(type));
+        const sts = !showSts ? '' : asArray(mix.sts_hubs).map(h => GF_COPIES.map(dxl => {
+          const cx = gfX(gfWrap(h.coordinates[0], lon0) + dxl, lon0);
+          const cy = gY(h.coordinates[1]);
+          if (cx < -10 || cx > GMAP.W + 10) return '';
+          return `<g class="bflow-sts"><path d="M${cx.toFixed(1)},${(cy - 6).toFixed(1)} L${(cx + 6).toFixed(1)},${cy.toFixed(1)} L${cx.toFixed(1)},${(cy + 6).toFixed(1)} L${(cx - 6).toFixed(1)},${cy.toFixed(1)}Z" fill="#0b1220" stroke="#c084fc" stroke-width="1.6" />
+            <text x="${(cx + 8).toFixed(1)}" y="${(cy + 3).toFixed(1)}" font-size="9.5" fill="#d8b4fe">${escapeHtml(h.name_ko)}</text><title>${escapeHtml(`${h.name_ko} — ${h.note_ko}`)}</title></g>`;
+        }).join('')).join('');
         const used = new Set(segments.flatMap(s => [s.lane.a, s.lane.b]));
         const lit = new Set(segments.filter(s => s.active).flatMap(s => [s.lane.a, s.lane.b]));
         const marks = [...used].map(id => ports.get(id)).filter(Boolean).map(p => {
@@ -4453,7 +4462,7 @@
           </div>
           <div class="cascade-map-wrap"><svg viewBox="0 0 ${GMAP.W} ${GMAP.H}" class="cascade-map-svg gflow-map-svg" role="img" aria-label="${escapeHtml(`${origin === ALL ? '주요 벌크 항로' : `${name(origin)}의 벌크 흐름`} — ${filterLabel()}`)}">
             <rect width="${GMAP.W}" height="${GMAP.H}" fill="#0b1220" />
-            <g data-gflow-pan>${gflowLand(geo, selectable, origin, lon0)}${boxes}${flows}${marks}${labels}</g>
+            <g data-gflow-pan>${gflowLand(geo, selectable, origin, lon0)}${boxes}${flows}${marks}${sts}${labels}</g>
           </svg></div>
           <div class="mix-legend"><span>선 색 = ${colorBy === 'class' ? '선형(크기)' : '주 화물'}:</span>${legend || '—'}</div>
           <div class="mix-legend"><span>선 = 항구 사이 실제 바닷길(searoute)</span><span>화살표 = 짐을 싣고 가는 방향</span><span>라벨 = 주 화물 · 주 선형 · 연간 물동량</span><span>굵기 = 물동량</span><span>점선 상자 = 해협</span><span>좌우로 끌면 돌아갑니다</span></div>`;
@@ -4873,9 +4882,10 @@
                     `${r.id.replace('_', '/')} ${String(r.def_ko || '').split(' (')[0]}`, clsOf(tcBaskets.find(x => x.id === r.basket)?.class)?.color, none({ tc: r.id, baltic: null, pick: null, origin: ALL })))).join(''))
                 : row('운임지수 항로', [btn('bflow-std', '', !baltic, '전체')].concat(routesShown().filter(r => r.code)
                     .map(r => btn('bflow-std', r.id, baltic === r.id, `${r.code} ${r.name_ko}`, null, none({ baltic: r.id, pick: null, origin: ALL })))).join('')))
-              + (routesShown().some(r => !r.code || type === 'dry_bulk') ? row('주요 흐름', routesShown().filter(r => !r.code || type === 'dry_bulk')
+              + (routesShown().some(r => !r.code || type === 'dry_bulk') ? row('주요 흐름 (선형은 모델 가정)', routesShown().filter(r => !r.code || type === 'dry_bulk')
                     .map(r => btn('bflow-std', r.id, baltic === r.id, `${r.code ? `${r.code} ` : ''}${r.name_ko}`, null, none({ baltic: r.id, pick: null, origin: ALL }))).join('')) : '')}
             ${tc && type !== 'dry_bulk' ? `<p class="shipping-note">BDI TC 항로로 좁힘: <strong>${escapeHtml(tc)} ${escapeHtml(tcRoutes.find(r => r.id === tc)?.def_ko || '')}</strong> <button type="button" class="shipping-link-button" data-bflow-tc-clear>해제</button></p>` : ''}
+            ${baltic && routeOf(baltic)?.note_ko ? `<div class="shipping-callout bflow-route-note"><strong>${escapeHtml(routeOf(baltic).code ? `${routeOf(baltic).code} ` : '')}${escapeHtml(routeOf(baltic).name_ko)}</strong>${routeOf(baltic).sts ? ' <span class="impact-kind is-war">그림자 선대 · 환적(STS)</span>' : ''}<br>${escapeHtml(routeOf(baltic).note_ko)}${routeOf(baltic).sts ? `<br><small style="color:#94a3b8">지도의 ◇ 표시 = 보도된 환적 해역. 출처: ${asArray(mix.shadow_fleet?.sources).map(x => `<a href="${escapeHtml(x.url)}" target="_blank" rel="noopener">${escapeHtml(x.name)}</a>`).join(' · ')}</small>` : ''}</div>` : ''}
             ${baltic && type === 'all' ? `<p class="shipping-note">운임지수 항로로 좁힘: <strong>${escapeHtml(routeOf(baltic)?.code || '')} ${escapeHtml(routeOf(baltic)?.name_ko || '')}</strong> <button type="button" class="shipping-link-button" data-bflow-baltic-clear>해제</button></p>` : ''}
             <div class="shipping-sim-row">
               <label>나라별 <select class="shipping-select" data-bflow-origin>

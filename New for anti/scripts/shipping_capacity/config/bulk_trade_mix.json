@@ -2664,7 +2664,9 @@
    "to": [
     "IND"
    ],
-   "class": "suezmax"
+   "class": "suezmax",
+   "sts": true,
+   "note_ko": "러시아 원유는 2025년 1~3분기 수출의 44%를 제재 대상 유조선(그림자 선대)이 실었고(CREA), 인도는 위장 국적 선박 30척으로 540만t을 받아 그림자 선대 원유의 최대 도착국입니다. 공해상 선박 간 환적(STS)으로 화물 출처를 흐리는 일이 잦아, 무역 통계의 국가 쌍과 실제 항적이 다를 수 있습니다. 선형: 발트해·흑해 적재 항구 제한으로 주로 아프라막스(모델도 아프라막스), 흑해 일부는 수에즈막스, 중간에 VLCC로 옮겨 싣는 경우도 보도됩니다."
   },
   {
    "id": "rus_chn_crude",
@@ -2678,7 +2680,9 @@
    "to": [
     "CHN"
    ],
-   "class": "aframax"
+   "class": "aframax",
+   "sts": true,
+   "note_ko": "러시아 원유는 2025년 1~3분기 수출의 44%를 제재 대상 유조선(그림자 선대)이 실었고(CREA), 인도는 위장 국적 선박 30척으로 540만t을 받아 그림자 선대 원유의 최대 도착국입니다. 공해상 선박 간 환적(STS)으로 화물 출처를 흐리는 일이 잦아, 무역 통계의 국가 쌍과 실제 항적이 다를 수 있습니다. 극동(코즈미노·데카스트리) 원유는 아프라막스로 실어 나홋카만 등에서 환적한 사례가 보도됐습니다."
   },
   {
    "id": "mys_chn_crude",
@@ -2692,7 +2696,9 @@
    "to": [
     "CHN"
    ],
-   "class": "vlcc"
+   "class": "vlcc",
+   "sts": true,
+   "note_ko": "말레이시아 동쪽 해역은 이란·베네수엘라산 원유를 VLCC 간 환적으로 '말레이시아산'으로 바꿔 중국에 보내는 해역으로 알려져 있어, 통계상 말레이시아 → 중국 물량에는 다른 나라 원유가 섞여 있을 수 있습니다."
   },
   {
    "id": "meg_sea_crude",
@@ -2802,7 +2808,12 @@
    "to": [
     "IND"
    ],
-   "class": "panamax"
+   "class": "panamax",
+   "class_mix": {
+    "panamax": 0.6,
+    "capesize": 0.4
+   },
+   "note_ko": "인도 석탄 수입 전체 선형은 파나막스 46%·케이프사이즈 28%·포스트파나막스 9%·수프라막스 16%(2025년 1~9월, Banchero Costa·AXS Marine). 미국발만 따로 나눈 자료는 없어 파나막스 60·케이프 40으로 가정했습니다."
   },
   {
    "id": "can_asia_coal",
@@ -3431,5 +3442,78 @@
   }
  ],
  "tc_note_ko": "Baltic Exchange 정기용선(TC) 바스켓의 구성 항로를 우리 모델의 국가 쌍 흐름에 대응시킨 것입니다. 운임($/일)은 Baltic Exchange 유료 자료라 싣지 않습니다. 같은 선형 안에서 구체 항로(C14·P6_82·S8…)를 먼저 맞추고, 나머지는 대서양·태평양 권역 방향(왕복·프런트홀·백홀)으로 묶었습니다.",
- "class_mix_note_ko": "카타르 LNG는 Q-Max 20%·Q-Flex 40%·표준 20%·스팀 20%, 말레이시아·인니 → 동북아는 스팀·표준 반반으로 나눈 가정값(나킬랏 Q선 45척, 스팀선 선대의 약 24%)."
+ "class_mix_note_ko": "카타르 LNG는 Q-Max 20%·Q-Flex 40%·표준 20%·스팀 20%, 말레이시아·인니 → 동북아는 스팀·표준 반반으로 나눈 가정값(나킬랏 Q선 45척, 스팀선 선대의 약 24%).",
+ "sts_hubs": [
+  {
+   "id": "sohar",
+   "name_ko": "오만 소하르 앞바다",
+   "coordinates": [
+    56.9,
+    24.6
+   ],
+   "note_ko": "중동·아시아에서 손꼽히는 선박 간 환적(STS) 해역, 러시아산 원유 환적 보도"
+  },
+  {
+   "id": "mumbai",
+   "name_ko": "뭄바이 앞바다",
+   "coordinates": [
+    72.3,
+    18.9
+   ],
+   "note_ko": "2025-11 제재 선박 간 우랄 원유 환적 보도"
+  },
+  {
+   "id": "nakhodka",
+   "name_ko": "나홋카만",
+   "coordinates": [
+    132.9,
+    42.7
+   ],
+   "note_ko": "러시아 극동 소콜 원유 환적 사례"
+  },
+  {
+   "id": "east_med",
+   "name_ko": "동지중해 (해역 일반)",
+   "coordinates": [
+    25.5,
+    34.8
+   ],
+   "note_ko": "감시가 느슨한 공해상 환적 해역으로 보도(정확한 지점 아님)"
+  },
+  {
+   "id": "west_africa",
+   "name_ko": "서아프리카 앞바다 (해역 일반)",
+   "coordinates": [
+    1.8,
+    5.6
+   ],
+   "note_ko": "감시가 느슨한 공해상 환적 해역으로 보도(정확한 지점 아님)"
+  },
+  {
+   "id": "east_malaysia",
+   "name_ko": "말레이시아 동쪽 해역",
+   "coordinates": [
+    104.6,
+    1.9
+   ],
+   "note_ko": "VLCC 간 환적으로 원산지를 바꾸는 해역으로 알려짐"
+  }
+ ],
+ "shadow_fleet": {
+  "crude_share_sanctioned_tankers": 0.44,
+  "period": "2025-01~09",
+  "india_false_flag_t": 5400000,
+  "india_false_flag_vessels": 30,
+  "source_ko": "CREA (핀란드 에너지·청정대기 연구센터) 2025년 분석, 보도 인용",
+  "sources": [
+   {
+    "name": "Hellenic Shipping News — India tops Russian oil imports via 30 false-flagged tankers",
+    "url": "https://www.hellenicshippingnews.com/india-tops-russian-oil-imports-via-30-false-flagged-tankers-think-tank/"
+   },
+   {
+    "name": "Rigzone — Ship with Russia oil makes rare move offshore India",
+    "url": "https://www.rigzone.com/news/wire/ship_with_russia_oil_makes_rare_move_offshore_india-07-nov-2025-182268-article/"
+   }
+  ]
+ }
 }

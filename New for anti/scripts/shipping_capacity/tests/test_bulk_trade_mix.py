@@ -224,13 +224,15 @@ class ClassMixTests(unittest.TestCase):
     def test_route_class_mix_splits_qatar_lng(self):
         items = [{"route": "qat_asia_lng", "cls": "qflex", "parts": [("qflex", 1.0)]},
                  {"route": "qat_asia_lng", "cls": "lng", "parts": [("lng", 1.0)]},           # port cap moved it: keep
-                 {"route": "blng1", "cls": "lng", "parts": [("lng", 1.0)]}]                  # no mix on this route
+                 {"route": "blng1", "cls": "lng", "parts": [("lng", 1.0)]},                  # no mix on this route
+                 {"route": "usa_ind_coal", "cls": "panamax", "parts": [("supramax", 1.0)]}]  # calibrated down: route mix wins
         b.apply_class_mix(CONFIG, items)
         parts = dict(items[0]["parts"])
         self.assertAlmostEqual(sum(parts.values()), 1.0)
         self.assertEqual(set(parts), {"qmax", "qflex", "lng", "lng_steam"})
         self.assertEqual(items[1]["parts"], [("lng", 1.0)])
         self.assertEqual(items[2]["parts"], [("lng", 1.0)])
+        self.assertEqual(dict(items[3]["parts"]), {"panamax": 0.6, "capesize": 0.4})
 
     def test_every_class_mix_uses_real_classes(self):
         ids = {c["id"] for c in CONFIG["classes"]}
