@@ -77,8 +77,22 @@ class SnapshotTests(unittest.TestCase):
         cls.files = load_bundle(DATA)
 
     def test_bundle(self):
-        self.assertEqual(validate(self.files)["mismatch"], 245)
+        self.assertEqual(validate(self.files)["mismatch"], 95)
         self.assertEqual(len(self.files["country_crosswalk.json"]), 189)
+
+    def test_boundary_and_display_are_independent(self):
+        audit = self.files["audit/geo_check_report.json"]
+        self.assertEqual(audit["boundary_source"], "ne10m")
+        self.assertIn("BHR", audit["no_map_feature"])
+        self.assertEqual(audit["no_boundary_feature"], ["GUF"])
+        codes = {x.get("adm0_a3"): x["id"] for x in audit["boundary_exceptions"]}
+        self.assertEqual([codes[k] for k in ("KOS", "CYN", "SOL", "FRA", "NOR")],
+                         ["XKX", "NE:CYN", "NE:SOL", "FRA", "NOR"])
+        self.assertEqual(len(self.files["index.json"]), 182)
+        self.assertEqual(Counter(r["reason"] for r in audit["mismatches"]),
+                         {"offshore_other": 52, "inside_other": 29, "outside_tolerance": 14})
+        with self.assertRaises(ValueError):
+            verify("ne10m", b"changed")
 
     def test_saudi(self):
         facilities = self.files["countries/SAU.json"]
@@ -124,11 +138,11 @@ class RegionalTests(unittest.TestCase):
         self.assertTrue(all("detail" not in x for x in self.files["countries/SAU.json"]
                             if x["id"].startswith("gem-")))
         self.assertEqual(countries["LBN"], {"status": "not_covered", "facilities": None})
-        self.assertEqual(countries["BHR"]["markers"], 0)
+        self.assertEqual(countries["BHR"]["markers"], 3)
         self.assertEqual(len(self.records), 714)
-        self.assertEqual(sum(r.get("markers", 0) for r in countries.values()), 656)
+        self.assertEqual(sum(r.get("markers", 0) for r in countries.values()), 661)
         self.assertEqual(sum(len(r.get("missing_points", [])) for r in countries.values()), 32)
-        self.assertEqual(sum(len(r.get("mismatches", [])) for r in countries.values()), 26)
+        self.assertEqual(sum(len(r.get("mismatches", [])) for r in countries.values()), 21)
 
     def test_gist_unit_identity(self):
         plants = [r for r in self.records if r["facility_type"] == "steel_plant"]
@@ -184,8 +198,8 @@ class SoutheastAsiaTests(unittest.TestCase):
 
     def test_location_groups(self):
         self.assertEqual(Counter(r["geo_check"] for r in self.records.values()),
-                         {"ok": 689, "offshore_ok": 171, "near_border": 13, "mismatch": 18, None: 33})
-        self.assertEqual(sum(r.get("distinct_points", 0) for r in self.countries.values()), 837)
+                         {"ok": 702, "offshore_ok": 171, "near_border": 6, "mismatch": 12, None: 33})
+        self.assertEqual(sum(r.get("distinct_points", 0) for r in self.countries.values()), 843)
         for iso, data in self.countries.items():
             for group in data.get("coincident_markers", []):
                 self.assertGreater(len(set(group["ids"])), 1)
@@ -251,7 +265,7 @@ class MetalsTests(unittest.TestCase):
         self.assertEqual((counts["copper"], counts["nickel"], counts["cobalt"], counts["lithium"]),
                          (761, 242, 96, 41))
         self.assertEqual(Counter(f["geo_check"] for f in self.sites.values()),
-                         {"ok": 2364, "near_border": 25, "mismatch": 43})
+                         {"ok": 2402, "near_border": 17, "mismatch": 13})
         self.assertTrue(all(f["status"] == "unknown" for f in mines))
 
     def test_related_processing_not_dedicated(self):

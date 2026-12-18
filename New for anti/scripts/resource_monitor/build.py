@@ -7,7 +7,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from fetch_gem import CACHE, DATA, SOURCES, verify, workbook
-from geo import World
+from geo import World, boundaries
 from usgs import summaries
 from usgs_geo import geocoded_sites
 from metals import TYPES, metal_index, mine_sites, refineries, refinery_references
@@ -257,11 +257,13 @@ def all_records(cache, cross, audit):
 def generate(cache, cross):
     raw = (cache / "world.json").read_bytes()
     verify("world", raw)
-    world = World(json.loads(raw))
+    display = World(json.loads(raw))
+    world = boundaries(cache)
     shards = defaultdict(list)
     audit = dict(counts=Counter(), invalid_coordinates=[], missing_points=[], mismatches=[],
                  coal_phases={}, incomplete_metrics=Counter(), near_border=[], shared=[],
-                 map_exceptions=world.special, border_km=BORDER_KM)
+                 map_exceptions=display.special, boundary_exceptions=world.special,
+                 boundary_source='ne10m', border_km=BORDER_KM)
     audit["mena"] = {"date_review": [], "self_references": []}
     audit["southeast_asia"] = dict(self_references=[], cross_border_links=[],
                                    excluded_history=[], different_output_and_rate=[])
@@ -291,7 +293,8 @@ def generate(cache, cross):
         shards[iso].append(f)
     audit["within_km"] = {str(k): sum(d <= k for d in distances) for k in (5, 10, 15, 20, 25, 30)}
     audit["outside_nonoffshore"] = len(distances)
-    audit["no_map_feature"] = {iso: len(shards[iso]) for iso in sorted(shards.keys() - world.countries)}
+    audit["no_map_feature"] = {iso: len(shards[iso]) for iso in sorted(shards.keys() - display.countries)}
+    audit["no_boundary_feature"] = sorted(shards.keys() - world.countries)
     audit["special_areas"] = {iso: [f["id"] for f in shards.get(iso, [])]
                               for iso in ("ESH", "PSE", "TWN", "XKX")}
     add_furnaces(cache, shards, cross, rows)
@@ -301,7 +304,7 @@ def generate(cache, cross):
     reports = attach_history(cache, cross, shards, audit)
     summary = summaries(cache, cross, shards, audit)
     audit["regional_metals"] = regional_metals(shards, references)
-    index = country_index(shards, world.countries, set(audit["icmm"]["mine_country_rows"]), references)
+    index = country_index(shards, display.countries, set(audit["icmm"]["mine_country_rows"]), references)
     manifest = dict(version=1, sources=SOURCES, modules={
         key: dict(facility_type=kind, commodities=products) for key, (kind, products) in MODULES.items()},
         deferred_metals=METALS, country_summary=dict(regions=list(REGIONS), products=list(TYPES["metal_mine"][1])), review_required=bool(audit["mismatches"]),

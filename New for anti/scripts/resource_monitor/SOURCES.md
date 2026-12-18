@@ -265,3 +265,11 @@ Zenodo 직접 다운로드가 HTTP 403을 반환했다. [공개 보관본](https
 - [2024MYBv3_Country_reports.txt](https://www.sciencebase.gov/catalog/file/get/6a8490171ba49b3133cd8055?f=__disk__d5%2F21%2Fce%2Fd521ce6637e21dbcab0699097a1637db8b4c8952) · 2026-08 · 1,659,312 bytes · 2026-12-16 · SHA256 `0d42d9cf9db1e920961237a7f20996f82ebf08d079fa52a852be04143f6d6fcd`
 - [MCS2026_Commodities_Data.csv](https://www.sciencebase.gov/catalog/file/get/696a75d5d4be0228872d3bf8?f=__disk__eb%2F4d%2Fd1%2Feb4dd129d4f08cfba010a8b11cbbd2d88bbefdcb) · 2026-02 · 3,189,010 bytes · 2026-12-16 · SHA256 `582a0aa231aea53d8a97dc8d1cd3dfa5f885cf3760353e3d029d7f0ae4fbaaf5`
 - [INDOPAC_GIS.gdb.zip](https://www.sciencebase.gov/catalog/file/get/65caa1aed34ef4b119cb3427?f=__disk__7e%2F39%2Fc4%2F7e39c456982e2fd5f0d58e3b806e2fcde3b0cc1b) · 2024-03 · 40,056,082 bytes · 2026-12-16 · SHA256 `1d7bccb8ab34340672f95cd12f43af2b38c2e386b5e0d80a49bcb4871ce48e7b`
+
+## 위치 판정용 국경 · 2026-12-19
+
+[Natural Earth Admin 0 – Countries 1:10m](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/) v5.1.1, [고정 ZIP](https://naturalearth.s3.amazonaws.com/5.1.1/10m_cultural/ne_10m_admin_0_countries.zip), 4,930,492 bytes, SHA256 `ce1ac7036499a0edd641fbc093cd209a98f96a49d2eca8480aaacad35138a7f6`. [이용 조건](https://www.naturalearthdata.com/about/terms-of-use/)은 public domain이다. 표기 문구는 “Made with Natural Earth.”다.
+
+EPSG:4326의 258개 도형에서 남극을 제외한다. ADMIN, ADM0_A3, ISO_A3, SUBREGION과 경계 도형만 읽는다. 이집트 도형의 자체 교차는 Shapely make_valid로 판정 메모리 안에서만 처리한다. 사실상 통제 경계이며 영유권이나 해양 관할권을 판정할 수 없다. 시설 좌표와 화면 지도는 바꾸지 않는다.
+
+ISO_A3가 -99인 22건은 audit.boundary_exceptions에 남긴다. 프랑스와 노르웨이는 FRA, NOR, 코소보는 기존 관용 코드 XKX로 연결한다. 나머지는 NE: 뒤에 ADM0_A3를 붙여 보존한다. NE:SOL, NE:CYN, NE:ATC 등을 국가 코드로 해석하지 않는다. 국가 단위 판본에서 프랑스령 기아나(GUF)는 FRA에 포함된다. 해당 시설의 출처 국가는 그대로 유지하고 검토 대상으로 둔다.
