@@ -38,3 +38,10 @@
 4. 국가 연결은 ISO3 기준이며 `country_crosswalk.json`은 읽기 전용이다. 향후 `New for anti/scripts/pipelines/`와 `New for anti/public/data/pipelines/`만 사용한다. 스키마 확정 전에 Claude와 공유한다. 기존 자원 모니터·UI·워크플로 변경은 없고 병합·배포는 사용자 확정 후 진행한다.
 
 전용 브랜치 `codex/pipelines-p0-20261219` · 시작 main `22e79899a` · 인계 [#1423](https://github.com/sunbininfokim-yeon/global-trade-dashboard/pull/1423) 공통 규칙과 ㄱ, [#1419](https://github.com/sunbininfokim-yeon/global-trade-dashboard/pull/1419) 조사 및 인계.
+
+## 자원 모니터 정적 데이터와 지속 연동
+
+- 사용자 지시에 따라 자원 모니터의 석유·가스 지도 레이어로 유지한다. 매 갱신 전 최신 기준판의 국가 매핑·색인·출처 구조와 변경 내역을 대조하고, 연동 결과와 보류 사유를 같은 검토 과정에 남긴다.
+- 시작판에서 `validate.py --draft` 통과. `index.json`의 ISO3 중 18개는 `country_crosswalk.json` 값에 없다. 두 파일을 동일한 국가 목록으로 가정하지 않는다. 이름 매칭 실패나 코드 충돌은 검토로 보내고, 기존 시설 유무로 노선 유무를 판정하지 않는다.
+- 자료 수령 후 전용 빌드에서 출처·판·단위·정의·라이선스와 변경 이력을 기존 모니터 기준으로 검증한다. 노선과 시설의 ID·건수는 분리한다. 양쪽 정적 검증과 ISO3 연결 검사를 함께 수행하고 실패하면 새 결과 반영을 보류한다.
+- 기존 `refresh.py`는 자체 생성하지 않은 JSON을 검사하므로 기존 데이터 폴더에 쓰지 않는다. 실제 자동 갱신 연결은 스키마 공유 후 Claude 담당이며 이번 P0에서는 실행 연결이나 일정 변경이 없다.
