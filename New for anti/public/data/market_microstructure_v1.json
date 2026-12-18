@@ -1,6 +1,6 @@
 {
   "schema_version": "market-microstructure-v1",
-  "as_of": "2026-12-16",
+  "as_of": "2026-12-17",
   "disclaimer_ko": "공개 상품 AUM·거래대금 기반 추정. 증권사 고객 레버리지 공시가 아님. 투자 권유 아님.",
   "broker_leverage_disclosure": {
     "available": false,
@@ -19,9 +19,9 @@
   },
   "fx_usdkrw": 1400.0,
   "concentration": {
-    "conc_top2_samsung_hynix_pct": 44.7279,
-    "conc_top5_pct": 51.8637,
-    "conc_top10_pct": 58.9099,
+    "conc_top2_samsung_hynix_pct": 45.239,
+    "conc_top5_pct": 52.3741,
+    "conc_top10_pct": 59.4029,
     "top5_tickers": [
       "005930",
       "000660",
@@ -38,48 +38,48 @@
       "009150",
       "207940",
       "005380",
-      "068270",
-      "032830"
+      "032830",
+      "068270"
     ],
     "top5_mcap_krw": [
-      1017252477792000.0,
-      831195733368000.0,
-      118028803961300.0,
-      92742570594000.0,
-      84123000000000.0
+      1046483870832000.0,
+      865122089832000.0,
+      122361608457500.0,
+      95249126556000.0,
+      83889000000000.0
     ],
     "top10_mcap_krw": [
-      1017252477792000.0,
-      831195733368000.0,
-      118028803961300.0,
-      92742570594000.0,
-      84123000000000.0,
-      70660236416000.0,
-      67985331400000.0,
-      54122086872000.0,
-      49327452662500.0,
-      49100000000000.0
+      1046483870832000.0,
+      865122089832000.0,
+      122361608457500.0,
+      95249126556000.0,
+      83889000000000.0,
+      72901047296000.0,
+      68228136155000.0,
+      53918620380000.0,
+      52400000000000.0,
+      49559581851500.0
     ],
-    "universe_mcap_krw": 4132647095456760.0,
+    "universe_mcap_krw": 4225573435939778.0,
     "n_constituents_in_input": 30,
     "note_ko": "Conc_topN = Σ(시총 TopN) / KOSPI 전체시총 ×100. constituent 표는 Top30 보관이어도 분모는 전종목 합; Top10은 시총 정렬로 확정.",
     "quality": "observed",
-    "source": "KRX OpenAPI sto/stk_bydd_trd basDd=20261216"
+    "source": "KRX OpenAPI sto/stk_bydd_trd basDd=20261217"
   },
   "foreign_vs_retail": {
-    "foreign_net_krw": -565127682000,
-    "retail_net_krw": -279938424000,
-    "institution_net_krw": -35265666000,
+    "foreign_net_krw": -342860731000,
+    "retail_net_krw": -228378301000,
+    "institution_net_krw": 593670605000,
     "scope": "covered_underlyings_spot",
     "quality": "estimated",
     "source": "Naver dealTrendInfos (share nets × close)"
   },
   "market_levered_etf": {
-    "aum_krw": 16444118641898.0,
-    "aum_usd": 11745799029.93,
-    "single_stock_kr_aum_krw": 2601615151027.0,
+    "aum_krw": 17152511388547.0,
+    "aum_usd": 12251793848.96,
+    "single_stock_kr_aum_krw": 2777233554778.0,
     "quality": "observed",
-    "source": "KRX OpenAPI etp/etf_bydd_trd names 레버리지|인버스 basDd=20261216"
+    "source": "KRX OpenAPI etp/etf_bydd_trd names 레버리지|인버스 basDd=20261217"
   },
   "market_letf_derivatives_ratios": {
     "label_ko": "코스피·전시장 레버/곱버스·파생 비중",
@@ -219,16 +219,17 @@
       "single_stock_inverse": "stocks inv AUM·inv_tv_share (하닉/삼전 인버스2X).",
       "global": "global_leverage_stack us_proxy(SOXL/SOXS…) + hk + options (us_regime)."
     },
-    "quality": "observed",
+    "quality": "carried_forward",
     "source": "FinanceDataReader ETF/KR Amount(백만원) + KOSPI Amount(KRW) + Name classify",
-    "as_of": "2026-12-16"
+    "as_of": "2026-12-16",
+    "carried_at": "2026-12-17"
   },
   "global_leverage_stack": {
     "note_ko": "venue 분리: KR cash 회전율 식에 HK/US/crypto 합산 금지. 다만 Distortion·Spillover에서는 해외 롱/인버스 노셔널을 1급으로 표시 (스왑 상대 헷지 → 국내 압력).",
     "hedge_channel_ko": "홍콩/미국 레버 펀드·옵션 레짐 변화 → 스왑 상대(한국·글로벌 기관) 헷지 요청 → 국내 현물·선물·국내 LETF에 압력이 붙을 수 있음 (유튜브 wag-the-dog reverse 계열).",
-    "kr_single_stock_letf_notional_usd": 3716593072.9,
-    "kr_single_stock_long_notional_usd": 3549658180.25,
-    "kr_single_stock_inverse_notional_usd": 166934892.65,
+    "kr_single_stock_letf_notional_usd": 3967476506.83,
+    "kr_single_stock_long_notional_usd": 3822279332.27,
+    "kr_single_stock_inverse_notional_usd": 145197174.56,
     "hk_swap_letf_notional_usd": null,
     "hk_direction_split": {
       "long_notional_usd": 0.0,
@@ -259,7 +260,7 @@
     },
     "crypto_perp_oi_notional_usd": null,
     "crypto_perp_quote_volume_24h_usd": 0.0,
-    "global_stack_usd": 166084465768.9,
+    "global_stack_usd": 166335349202.83,
     "global_stack_unobserved_venues": [
       "hk",
       "crypto"
@@ -394,14 +395,14 @@
           "name": "Direxion Daily Semiconductor Bu",
           "aum": 16772744192.0,
           "currency": "USD",
-          "nav": 30.145,
-          "previous_close": 30.14,
-          "volume": 292041860,
-          "average_volume": 185093131,
+          "nav": 36.066,
+          "previous_close": 35.96,
+          "volume": 292582974,
+          "average_volume": 188908352,
           "last_bar": {
-            "close": 35.959999084472656,
-            "volume": 297192000.0,
-            "as_of": "2026-12-16"
+            "close": 45.099998474121094,
+            "volume": 292582974.0,
+            "as_of": "2026-12-17"
           },
           "source": "Yahoo Finance (yfinance)",
           "quality": "observed"
@@ -426,14 +427,14 @@
           "name": "Direxion Daily Semiconductor Be",
           "aum": 820744768.0,
           "currency": "USD",
-          "nav": 54.515,
-          "previous_close": 54.46,
-          "volume": 128205033,
-          "average_volume": 93090901,
+          "nav": 43.813,
+          "previous_close": 43.95,
+          "volume": 160314999,
+          "average_volume": 94342522,
           "last_bar": {
-            "close": 43.95000076293945,
-            "volume": 129967600.0,
-            "as_of": "2026-12-16"
+            "close": 32.290000915527344,
+            "volume": 160314999.0,
+            "as_of": "2026-12-17"
           },
           "source": "Yahoo Finance (yfinance)",
           "quality": "observed"
@@ -458,14 +459,14 @@
           "name": "Direxion Daily South Korea Bull",
           "aum": 880055616.0,
           "currency": "USD",
-          "nav": 5.671,
-          "previous_close": 5.64,
-          "volume": 55060116,
-          "average_volume": 42421809,
+          "nav": 6.266,
+          "previous_close": 6.25,
+          "volume": 61447019,
+          "average_volume": 43022953,
           "last_bar": {
-            "close": 6.25,
-            "volume": 56417700.0,
-            "as_of": "2026-12-16"
+            "close": 7.03000020980835,
+            "volume": 61447019.0,
+            "as_of": "2026-12-17"
           },
           "source": "Yahoo Finance (yfinance)",
           "quality": "observed"
@@ -490,14 +491,14 @@
           "name": "Direxion Daily Technology Bull ",
           "aum": 3418277632.0,
           "currency": "USD",
-          "nav": 74.544,
-          "previous_close": 74.65,
-          "volume": 2021310,
-          "average_volume": 999014,
+          "nav": 81.371,
+          "previous_close": 81.33,
+          "volume": 2923146,
+          "average_volume": 1024695,
           "last_bar": {
-            "close": 81.33000183105469,
-            "volume": 2034300.0,
-            "as_of": "2026-12-16"
+            "close": 94.9000015258789,
+            "volume": 2923146.0,
+            "as_of": "2026-12-17"
           },
           "source": "Yahoo Finance (yfinance)",
           "quality": "observed"
@@ -522,14 +523,14 @@
           "name": "Direxion Technology Bear 3X ETF",
           "aum": 70287336.0,
           "currency": "USD",
-          "nav": 89.958,
-          "previous_close": 89.83,
-          "volume": 869862,
-          "average_volume": 516853,
+          "nav": 81.741,
+          "previous_close": 81.89,
+          "volume": 712447,
+          "average_volume": 524492,
           "last_bar": {
-            "close": 81.88999938964844,
-            "volume": 872000.0,
-            "as_of": "2026-12-16"
+            "close": 68.01000213623047,
+            "volume": 712447.0,
+            "as_of": "2026-12-17"
           },
           "source": "Yahoo Finance (yfinance)",
           "quality": "observed"
@@ -554,14 +555,14 @@
           "name": "ProShares UltraPro QQQ",
           "aum": 30842462208.0,
           "currency": "USD",
-          "nav": 42.9214,
-          "previous_close": 42.94,
-          "volume": 82973159,
-          "average_volume": 83544723,
+          "nav": 45.5276,
+          "previous_close": 45.45,
+          "volume": 78824371,
+          "average_volume": 84207038,
           "last_bar": {
-            "close": 45.45000076293945,
-            "volume": 83663700.0,
-            "as_of": "2026-12-16"
+            "close": 51.5099983215332,
+            "volume": 78824371.0,
+            "as_of": "2026-12-17"
           },
           "source": "Yahoo Finance (yfinance)",
           "quality": "observed"
@@ -586,14 +587,14 @@
           "name": "ProShares UltraPro Short QQQ",
           "aum": 1318052480.0,
           "currency": "USD",
-          "nav": 50.6649,
-          "previous_close": 50.64,
-          "volume": 59708711,
-          "average_volume": 57137339,
+          "nav": 47.5986,
+          "previous_close": 47.66,
+          "volume": 62356186,
+          "average_volume": 57362263,
           "last_bar": {
-            "close": 47.65999984741211,
-            "volume": 60046900.0,
-            "as_of": "2026-12-16"
+            "close": 41.349998474121094,
+            "volume": 62356186.0,
+            "as_of": "2026-12-17"
           },
           "source": "Yahoo Finance (yfinance)",
           "quality": "observed"
@@ -612,46 +613,46 @@
       "ticker": "000660",
       "name": "SK하이닉스",
       "venue": "kr",
-      "adv_spot_krw": 4210435256958.0,
-      "spot_trading_value_krw": 4210435256958.0,
-      "free_float_mcap_krw": 598460928024960.0,
+      "adv_spot_krw": 3036048830000.0,
+      "spot_trading_value_krw": 3036048830000.0,
+      "free_float_mcap_krw": 622887904679040.0,
       "free_float_ratio_assumed": 0.72,
-      "market_cap_krw": 831195733368000.0,
-      "close": 1176000.0,
-      "day_return": 0.0182,
-      "letf_aum_sum_krw": 1640990941360.0,
-      "letf_aum_long_krw": 1540126368833.0,
-      "letf_aum_inverse_krw": 100864572527.0,
+      "market_cap_krw": 865122089832000.0,
+      "close": 1224000.0,
+      "day_return": 0.0408,
+      "letf_aum_sum_krw": 1767675177054.0,
+      "letf_aum_long_krw": 1681147685812.0,
+      "letf_aum_inverse_krw": 86527491242.0,
       "letf_aum_quality": "observed",
-      "letf_trading_value_krw": 395031726251.0,
-      "leverage_exposure_pct": 0.5484,
-      "letf_turnover_ratio": 0.0938,
-      "foreign_hold_ratio_pct": 49.04,
+      "letf_trading_value_krw": 221903935620.0,
+      "leverage_exposure_pct": 0.5676,
+      "letf_turnover_ratio": 0.0731,
+      "foreign_hold_ratio_pct": 49.07,
       "flows_krw": {
-        "foreign_net_krw": -349462512000,
-        "institution_net_krw": -161719992000,
-        "retail_net_krw": -375419184000
+        "foreign_net_krw": 50415336000,
+        "institution_net_krw": 253640952000,
+        "retail_net_krw": -288969264000
       },
       "flows_shares": {
-        "as_of": "20261216",
-        "foreign_net": -297162,
-        "institution_net": -137517,
-        "retail_net": -319234
+        "as_of": "20261217",
+        "foreign_net": 41189,
+        "institution_net": 207223,
+        "retail_net": -236086
       },
       "flow_tangle": {
-        "letf_vs_spot_turnover": 0.0938,
-        "long_aum_share": 0.9385,
-        "inverse_aum_share": 0.0615,
-        "long_tv_share": 0.483,
-        "inverse_tv_share": 0.517,
+        "letf_vs_spot_turnover": 0.0731,
+        "long_aum_share": 0.9511,
+        "inverse_aum_share": 0.0489,
+        "long_tv_share": 0.6412,
+        "inverse_tv_share": 0.3588,
         "retail_vs_foreign_net_krw": {
-          "retail": -375419184000,
-          "foreign": -349462512000,
-          "institution": -161719992000,
-          "retail_minus_foreign": -25956672000
+          "retail": -288969264000,
+          "foreign": 50415336000,
+          "institution": 253640952000,
+          "retail_minus_foreign": -339384600000
         },
-        "realized_ir_pct": 1.5931,
-        "realized_band": "low",
+        "realized_ir_pct": 5.2161,
+        "realized_band": "watch",
         "wag_the_dog_band": "mid",
         "wag_the_dog_thresholds_pct": {
           "low_lt_pct": 5.0,
@@ -665,43 +666,43 @@
       "scenarios": {
         "r_minus_5pct": {
           "R": -0.05,
-          "tr_total": -184272008641.40005,
-          "tr_abs_sum": 184272008641.40005,
-          "tr_long": -154012636883.30005,
-          "tr_inverse": -30259371758.100002,
+          "tr_total": -194073015953.80005,
+          "tr_abs_sum": 194073015953.80005,
+          "tr_long": -168114768581.20004,
+          "tr_inverse": -25958247372.600002,
           "ir_basis": "tr_abs_sum",
-          "ir_pct": 4.3766,
+          "ir_pct": 6.3923,
           "band": "watch"
         },
         "r_minus_10pct": {
           "R": -0.1,
-          "tr_total": -368544017282.8001,
-          "tr_abs_sum": 368544017282.8001,
-          "tr_long": -308025273766.6001,
-          "tr_inverse": -60518743516.200005,
+          "tr_total": -388146031907.6001,
+          "tr_abs_sum": 388146031907.6001,
+          "tr_long": -336229537162.4001,
+          "tr_inverse": -51916494745.200005,
           "ir_basis": "tr_abs_sum",
-          "ir_pct": 8.7531,
-          "band": "watch"
+          "ir_pct": 12.7846,
+          "band": "high"
         },
         "r_plus_5pct": {
           "R": 0.05,
-          "tr_total": 184272008641.40005,
-          "tr_abs_sum": 184272008641.40005,
-          "tr_long": 154012636883.30005,
-          "tr_inverse": 30259371758.100002,
+          "tr_total": 194073015953.80005,
+          "tr_abs_sum": 194073015953.80005,
+          "tr_long": 168114768581.20004,
+          "tr_inverse": 25958247372.600002,
           "ir_basis": "tr_abs_sum",
-          "ir_pct": 4.3766,
+          "ir_pct": 6.3923,
           "band": "watch"
         },
         "r_realized": {
-          "R": 0.0182,
-          "tr_total": 67075011145.4696,
-          "tr_abs_sum": 67075011145.4696,
-          "tr_long": 56060599825.521194,
-          "tr_inverse": 11014411319.9484,
+          "R": 0.0408,
+          "tr_total": 158363581018.30084,
+          "tr_abs_sum": 158363581018.30084,
+          "tr_long": 137181651162.25923,
+          "tr_inverse": 21181929856.041603,
           "ir_basis": "tr_total",
-          "ir_pct": 1.5931,
-          "band": "low"
+          "ir_pct": 5.2161,
+          "band": "watch"
         }
       },
       "products": [
@@ -709,10 +710,10 @@
           "ticker": "0193T0",
           "name": "KODEX SK하이닉스단일종목레버리지",
           "L": 2.0,
-          "aum": 908332739159.0,
+          "aum": 989947654976.0,
           "aum_source": "INVSTASST_NETASST_TOTAMT",
           "aum_quality": "observed",
-          "trading_value": 131671922929.0,
+          "trading_value": 96828967659.0,
           "beta": 1.0,
           "structure": "cash",
           "direction": "long"
@@ -721,10 +722,10 @@
           "ticker": "0195S0",
           "name": "TIGER SK하이닉스단일종목레버리지",
           "L": 2.0,
-          "aum": 566667324374.0,
+          "aum": 620643154488.0,
           "aum_source": "INVSTASST_NETASST_TOTAMT",
           "aum_quality": "observed",
-          "trading_value": 57256165546.0,
+          "trading_value": 44527282624.0,
           "beta": 1.0,
           "structure": "cash",
           "direction": "long"
@@ -733,10 +734,10 @@
           "ticker": "0194T0",
           "name": "ACE SK하이닉스단일종목레버리지",
           "L": 2.0,
-          "aum": 19859680721.0,
+          "aum": 21513681587.0,
           "aum_source": "INVSTASST_NETASST_TOTAMT",
           "aum_quality": "observed",
-          "trading_value": 175436710.0,
+          "trading_value": 256872290.0,
           "beta": 1.0,
           "structure": "cash",
           "direction": "long"
@@ -745,10 +746,10 @@
           "ticker": "0192L0",
           "name": "RISE SK하이닉스단일종목레버리지",
           "L": 2.0,
-          "aum": 15008810895.0,
+          "aum": 16128464540.0,
           "aum_source": "INVSTASST_NETASST_TOTAMT",
           "aum_quality": "observed",
-          "trading_value": 300010785.0,
+          "trading_value": 98485085.0,
           "beta": 1.0,
           "structure": "cash",
           "direction": "long"
@@ -757,10 +758,10 @@
           "ticker": "0197W0",
           "name": "SOL SK하이닉스단일종목레버리지",
           "L": 2.0,
-          "aum": 17776003377.0,
+          "aum": 19450475736.0,
           "aum_source": "INVSTASST_NETASST_TOTAMT",
           "aum_quality": "observed",
-          "trading_value": 1129101705.0,
+          "trading_value": 389676210.0,
           "beta": 1.0,
           "structure": "cash",
           "direction": "long"
@@ -769,10 +770,10 @@
           "ticker": "0194R0",
           "name": "KIWOOM SK하이닉스선물단일종목레버리지",
           "L": 2.0,
-          "aum": 3787653085.0,
+          "aum": 4082529939.0,
           "aum_source": "INVSTASST_NETASST_TOTAMT",
           "aum_quality": "observed",
-          "trading_value": 91043780.0,
+          "trading_value": 97210075.0,
           "beta": 1.0,
           "structure": "futures",
           "direction": "long"
@@ -781,10 +782,10 @@
           "ticker": "0198D0",
           "name": "1Q SK하이닉스선물단일종목레버리지",
           "L": 2.0,
-          "aum": 8694157222.0,
+          "aum": 9381724546.0,
           "aum_source": "INVSTASST_NETASST_TOTAMT",
           "aum_quality": "observed",
-          "trading_value": 185608110.0,
+          "trading_value": 89667695.0,
           "beta": 1.0,
           "structure": "futures",
           "direction": "long"
@@ -793,10 +794,10 @@
           "ticker": "0197X0",
           "name": "SOL SK하이닉스선물단일종목인버스2X",
           "L": -2.0,
-          "aum": 100864572527.0,
+          "aum": 86527491242.0,
           "aum_source": "INVSTASST_NETASST_TOTAMT",
           "aum_quality": "observed",
-          "trading_value": 204222436686.0,
+          "trading_value": 79615773982.0,
           "beta": 1.0,
           "structure": "futures",
           "direction": "inverse"
@@ -844,45 +845,45 @@
       "ticker": "005930",
       "name": "삼성전자",
       "venue": "kr",
-      "adv_spot_krw": 2809363548485.0,
-      "spot_trading_value_krw": 2809363548485.0,
-      "free_float_mcap_krw": 712076734454400.0,
+      "adv_spot_krw": 3130572104020.0,
+      "spot_trading_value_krw": 3130572104020.0,
+      "free_float_mcap_krw": 732538709582400.0,
       "free_float_ratio_assumed": 0.7,
-      "market_cap_krw": 1017252477792000.0,
-      "close": 174000.0,
-      "day_return": 0.0134,
-      "letf_aum_sum_krw": 960624209667.0,
-      "letf_aum_long_krw": 944634357340.0,
-      "letf_aum_inverse_krw": 15989852327.0,
+      "market_cap_krw": 1046483870832000.0,
+      "close": 179000.0,
+      "day_return": 0.0287,
+      "letf_aum_sum_krw": 1009558377724.0,
+      "letf_aum_long_krw": 994447846776.0,
+      "letf_aum_inverse_krw": 15110530948.0,
       "letf_aum_quality": "observed",
-      "letf_trading_value_krw": 63358783203.0,
-      "leverage_exposure_pct": 0.2698,
-      "letf_turnover_ratio": 0.0226,
-      "foreign_hold_ratio_pct": 45.64,
+      "letf_trading_value_krw": 62552266020.0,
+      "leverage_exposure_pct": 0.2756,
+      "letf_turnover_ratio": 0.02,
+      "foreign_hold_ratio_pct": 45.61,
       "flows_krw": {
-        "foreign_net_krw": -215665170000,
-        "institution_net_krw": 126454326000,
-        "retail_net_krw": 95480760000
+        "foreign_net_krw": -393276067000,
+        "institution_net_krw": 340029653000,
+        "retail_net_krw": 60590963000
       },
       "flows_shares": {
-        "as_of": "20261216",
-        "foreign_net": -1239455,
-        "institution_net": 726749,
-        "retail_net": 548740
+        "as_of": "20261217",
+        "foreign_net": -2197073,
+        "institution_net": 1899607,
+        "retail_net": 338497
       },
       "flow_tangle": {
-        "letf_vs_spot_turnover": 0.0226,
-        "long_aum_share": 0.9834,
-        "inverse_aum_share": 0.0166,
-        "long_tv_share": 0.9033,
-        "inverse_tv_share": 0.0967,
+        "letf_vs_spot_turnover": 0.02,
+        "long_aum_share": 0.985,
+        "inverse_aum_share": 0.015,
+        "long_tv_share": 0.9534,
+        "inverse_tv_share": 0.0466,
         "retail_vs_foreign_net_krw": {
-          "retail": 95480760000,
-          "foreign": -215665170000,
-          "institution": 126454326000,
-          "retail_minus_foreign": 311145930000
+          "retail": 60590963000,
+          "foreign": -393276067000,
+          "institution": 340029653000,
+          "retail_minus_foreign": 453867030000
         },
-        "realized_ir_pct": 0.9469,
+        "realized_ir_pct": 1.9065,
         "realized_band": "low",
         "wag_the_dog_band": "low",
         "wag_the_dog_thresholds_pct": {
@@ -897,42 +898,42 @@
       "scenarios": {
         "r_minus_5pct": {
           "R": -0.05,
-          "tr_total": -99260391432.1,
-          "tr_abs_sum": 99260391432.1,
-          "tr_long": -94463435734.0,
-          "tr_inverse": -4796955698.1,
+          "tr_total": -103977943962.0,
+          "tr_abs_sum": 103977943962.0,
+          "tr_long": -99444784677.6,
+          "tr_inverse": -4533159284.400001,
           "ir_basis": "tr_abs_sum",
-          "ir_pct": 3.5332,
+          "ir_pct": 3.3214,
           "band": "watch"
         },
         "r_minus_10pct": {
           "R": -0.1,
-          "tr_total": -198520782864.2,
-          "tr_abs_sum": 198520782864.2,
-          "tr_long": -188926871468.0,
-          "tr_inverse": -9593911396.2,
+          "tr_total": -207955887924.0,
+          "tr_abs_sum": 207955887924.0,
+          "tr_long": -198889569355.2,
+          "tr_inverse": -9066318568.800001,
           "ir_basis": "tr_abs_sum",
-          "ir_pct": 7.0664,
+          "ir_pct": 6.6427,
           "band": "watch"
         },
         "r_plus_5pct": {
           "R": 0.05,
-          "tr_total": 99260391432.1,
-          "tr_abs_sum": 99260391432.1,
-          "tr_long": 94463435734.0,
-          "tr_inverse": 4796955698.1,
+          "tr_total": 103977943962.0,
+          "tr_abs_sum": 103977943962.0,
+          "tr_long": 99444784677.6,
+          "tr_inverse": 4533159284.400001,
           "ir_basis": "tr_abs_sum",
-          "ir_pct": 3.5332,
+          "ir_pct": 3.3214,
           "band": "watch"
         },
         "r_realized": {
-          "R": 0.0134,
-          "tr_total": 26601784903.802803,
-          "tr_abs_sum": 26601784903.802803,
-          "tr_long": 25316200776.712,
-          "tr_inverse": 1285584127.0908,
+          "R": 0.0287,
+          "tr_total": 59683339834.187996,
+          "tr_abs_sum": 59683339834.187996,
+          "tr_long": 57081306404.9424,
+          "tr_inverse": 2602033429.2455997,
           "ir_basis": "tr_total",
-          "ir_pct": 0.9469,
+          "ir_pct": 1.9065,
           "band": "low"
         }
       },
@@ -941,10 +942,10 @@
           "ticker": "0193W0",
           "name": "KODEX 삼성전자단일종목레버리지",
           "L": 2.0,
-          "aum": 548010914654.0,
+          "aum": 585423839203.0,
           "aum_source": "INVSTASST_NETASST_TOTAMT",
           "aum_quality": "observed",
-          "trading_value": 33900206286.0,
+          "trading_value": 34484547188.0,
           "beta": 1.0,
           "structure": "cash",
           "direction": "long"
@@ -953,10 +954,10 @@
           "ticker": "0195R0",
           "name": "TIGER 삼성전자단일종목레버리지",
           "L": 2.0,
-          "aum": 355704350751.0,
+          "aum": 365823738315.0,
           "aum_source": "INVSTASST_NETASST_TOTAMT",
           "aum_quality": "observed",
-          "trading_value": 22821403695.0,
+          "trading_value": 24436106306.0,
           "beta": 1.0,
           "structure": "cash",
           "direction": "long"
@@ -965,10 +966,10 @@
           "ticker": "0194M0",
           "name": "ACE 삼성전자단일종목레버리지",
           "L": 2.0,
-          "aum": 16406651385.0,
+          "aum": 17329468665.0,
           "aum_source": "INVSTASST_NETASST_TOTAMT",
           "aum_quality": "observed",
-          "trading_value": 258323805.0,
+          "trading_value": 331839200.0,
           "beta": 1.0,
           "structure": "cash",
           "direction": "long"
@@ -977,10 +978,10 @@
           "ticker": "0192M0",
           "name": "RISE 삼성전자단일종목레버리지",
           "L": 2.0,
-          "aum": 10641897255.0,
+          "aum": 11230787262.0,
           "aum_source": "INVSTASST_NETASST_TOTAMT",
           "aum_quality": "observed",
-          "trading_value": 163967580.0,
+          "trading_value": 212796425.0,
           "beta": 1.0,
           "structure": "cash",
           "direction": "long"
@@ -989,10 +990,10 @@
           "ticker": "0193K0",
           "name": "PLUS 삼성전자단일종목레버리지",
           "L": 2.0,
-          "aum": 5439126526.0,
+          "aum": 5739080346.0,
           "aum_source": "INVSTASST_NETASST_TOTAMT",
           "aum_quality": "observed",
-          "trading_value": 16370140.0,
+          "trading_value": 64855520.0,
           "beta": 1.0,
           "structure": "cash",
           "direction": "long"
@@ -1001,10 +1002,10 @@
           "ticker": "0194N0",
           "name": "KIWOOM 삼성전자선물단일종목레버리지",
           "L": 2.0,
-          "aum": 2946075524.0,
+          "aum": 3108335032.0,
           "aum_source": "INVSTASST_NETASST_TOTAMT",
           "aum_quality": "observed",
-          "trading_value": 23309745.0,
+          "trading_value": 48962510.0,
           "beta": 1.0,
           "structure": "futures",
           "direction": "long"
@@ -1013,10 +1014,10 @@
           "ticker": "0198B0",
           "name": "1Q 삼성전자선물단일종목레버리지",
           "L": 2.0,
-          "aum": 5485341245.0,
+          "aum": 5792597953.0,
           "aum_source": "INVSTASST_NETASST_TOTAMT",
           "aum_quality": "observed",
-          "trading_value": 48255065.0,
+          "trading_value": 59916285.0,
           "beta": 1.0,
           "structure": "futures",
           "direction": "long"
@@ -1025,10 +1026,10 @@
           "ticker": "0193L0",
           "name": "PLUS 삼성전자선물단일종목인버스2X",
           "L": -2.0,
-          "aum": 15989852327.0,
+          "aum": 15110530948.0,
           "aum_source": "INVSTASST_NETASST_TOTAMT",
           "aum_quality": "observed",
-          "trading_value": 6126946887.0,
+          "trading_value": 2913242586.0,
           "beta": 1.0,
           "structure": "futures",
           "direction": "inverse"
@@ -1095,23 +1096,23 @@
     {
       "field": "levered_etf_aum_usd",
       "paper_anchor": 26000000000.0,
-      "model_value": 11745799029.93,
-      "delta_pct": -54.8238498848956,
+      "model_value": 12251793848.96,
+      "delta_pct": -52.877715965530214,
       "note": "KR levered ETF AUM only (paper Korea chart); FX for USD",
       "quality": "observed"
     },
     {
       "field": "leverage_exposure_pct_aum_over_ff",
       "paper_anchor": 2.1,
-      "model_value": 0.5305,
-      "delta_pct": -74.73602268071193,
+      "model_value": 0.5412,
+      "delta_pct": -74.22720587773287,
       "note": "paper-style: KR total levered ETF AUM / KOSPI free float (no |L|)",
       "quality": "estimated"
     },
     {
       "field": "leverage_exposure_pct_notional",
       "paper_anchor": null,
-      "model_value": 0.397,
+      "model_value": 0.4098,
       "delta_pct": null,
       "note": "brief §4.3: Σ AUM×|L|×β / free_float of covered underlyings (KR only)",
       "quality": "estimated"
@@ -1122,7 +1123,7 @@
     "watch_lt_pct": 10.0
   },
   "public_extras": {
-    "fetched_at": "2026-12-17T07:16:00.134770+00:00",
+    "fetched_at": "2026-12-18T00:33:26.920731+00:00",
     "deposit_credit": {
       "as_of": "2026-11-24",
       "unit_native": "억원",
@@ -4274,29 +4275,29 @@
         "https://freesis.kofia.or.kr/ (신용공여 잔고 추이 STATSCU0100000070)"
       ],
       "note_ko": "금투협 FreeSIS 공개 집계. 종목·증권사·계좌별 아님. UI 기본은 예탁금·신용거래융자·미수·반대매매만 표시. 예탁증권담보융자·대주·광의신용공여(융자+담보)는 원본 필드만 유지·기본 표 제외 (코스피 가격대 수급 설명력 낮음). 반대매매는 시장 전체 미수 대비 금액·비중만 공개.",
-      "carried_at": "2026-12-16"
+      "carried_at": "2026-12-17"
     },
     "kospi_investor_flows": {
       "scope": "kospi_cash",
       "unit_native": "억원",
       "latest": {
         "date_raw": "26.12.17",
-        "retail_net_eok": -3818.0,
-        "foreign_net_eok": -4770.0,
-        "institution_net_eok": 8375.0,
-        "retail_net_krw": -381800000000.0,
-        "foreign_net_krw": -477000000000.0,
-        "institution_net_krw": 837500000000.0
+        "retail_net_eok": -4618.0,
+        "foreign_net_eok": -4259.0,
+        "institution_net_eok": 8578.0,
+        "retail_net_krw": -461800000000.0,
+        "foreign_net_krw": -425900000000.0,
+        "institution_net_krw": 857800000000.0
       },
       "history": [
         {
           "date_raw": "26.12.17",
-          "retail_net_eok": -3818.0,
-          "foreign_net_eok": -4770.0,
-          "institution_net_eok": 8375.0,
-          "retail_net_krw": -381800000000.0,
-          "foreign_net_krw": -477000000000.0,
-          "institution_net_krw": 837500000000.0
+          "retail_net_eok": -4618.0,
+          "foreign_net_eok": -4259.0,
+          "institution_net_eok": 8578.0,
+          "retail_net_krw": -461800000000.0,
+          "foreign_net_krw": -425900000000.0,
+          "institution_net_krw": 857800000000.0
         },
         {
           "date_raw": "26.12.16",
@@ -4357,7 +4358,7 @@
       "source": "https://m.stock.naver.com/api/index/KOSPI/trend",
       "note_ko": "유가증권시장 주식 투자자별 순매수 (ETF·ETN 제외).",
       "fetch_note_ko": null,
-      "as_of": "2026-12-16"
+      "as_of": "2026-12-17"
     },
     "letf_category_share": {
       "kospi_cash_tv_krw": 8546926327754.0,
@@ -4611,10 +4612,11 @@
           "trading_value_jo": 0.000565
         }
       ],
-      "quality": "observed",
+      "quality": "carried_forward",
       "source": "FinanceDataReader ETF/KR Amount(백만원) + KOSPI Amount(KRW) + Name classify",
       "note_ko": "이름에 레버리지·인버스·곱버스가 든 상장 ETF의 당일 거래대금이다. 방향은 상품명 분류이며 투자자의 실제 순포지션이 아니다.",
-      "as_of": "2026-12-16"
+      "as_of": "2026-12-16",
+      "carried_at": "2026-12-17"
     },
     "short_interest": {
       "by_ticker": {},
@@ -4623,19 +4625,20 @@
       "note_ko": "공매도 잔고는 이 일일 공개 수집기에서 확인하지 못했다. 값을 추정하지 않는다."
     },
     "errors": [
-      "deposit_credit: ConnectTimeout: HTTPSConnectionPool(host='freesis.kofia.or.kr', port=443): Max retries exceeded with url: /meta/getMetaDataList.do (Caused by ConnectTimeoutError(<HTTPSConnection(host='freesis.kofia.or.kr', port=443) at 0x7f4742205e20>, 'Connection to freesis.kofia.or.kr timed out. (connect timeout=40)'))"
+      "deposit_credit: ConnectTimeout: HTTPSConnectionPool(host='freesis.kofia.or.kr', port=443): Max retries exceeded with url: /meta/getMetaDataList.do (Caused by ConnectTimeoutError(<HTTPSConnection(host='freesis.kofia.or.kr', port=443) at 0x7f42127dd880>, 'Connection to freesis.kofia.or.kr timed out. (connect timeout=40)'))",
+      "letf_category_share: RuntimeError: FDR listing returned non-positive turnover (KOSPI=0.0, levered/inverse ETF=1177175000000.0); treating LETF category data as unavailable"
     ],
     "excluded_ko": "증권사 고객 레버리지 비율(비공시) · 딜러 감마 장부"
   },
   "flows_kospi_market": {
     "scope": "kospi_cash",
-    "foreign_net_krw": -477000000000.0,
-    "retail_net_krw": -381800000000.0,
-    "institution_net_krw": 837500000000.0,
+    "foreign_net_krw": -425900000000.0,
+    "retail_net_krw": -461800000000.0,
+    "institution_net_krw": 857800000000.0,
     "source": "https://m.stock.naver.com/api/index/KOSPI/trend",
     "quality": "observed",
     "date_raw": "26.12.17",
-    "as_of": "2026-12-16"
+    "as_of": "2026-12-17"
   },
   "deposit_credit": {
     "as_of": "2026-11-24",
@@ -7788,7 +7791,7 @@
       "https://freesis.kofia.or.kr/ (신용공여 잔고 추이 STATSCU0100000070)"
     ],
     "note_ko": "금투협 FreeSIS 공개 집계. 종목·증권사·계좌별 아님. UI 기본은 예탁금·신용거래융자·미수·반대매매만 표시. 예탁증권담보융자·대주·광의신용공여(융자+담보)는 원본 필드만 유지·기본 표 제외 (코스피 가격대 수급 설명력 낮음). 반대매매는 시장 전체 미수 대비 금액·비중만 공개.",
-    "carried_at": "2026-12-16"
+    "carried_at": "2026-12-17"
   },
   "letf_category_share": {
     "kospi_cash_tv_krw": 8546926327754.0,
@@ -8042,10 +8045,11 @@
         "trading_value_jo": 0.000565
       }
     ],
-    "quality": "observed",
+    "quality": "carried_forward",
     "source": "FinanceDataReader ETF/KR Amount(백만원) + KOSPI Amount(KRW) + Name classify",
     "note_ko": "이름에 레버리지·인버스·곱버스가 든 상장 ETF의 당일 거래대금이다. 방향은 상품명 분류이며 투자자의 실제 순포지션이 아니다.",
-    "as_of": "2026-12-16"
+    "as_of": "2026-12-16",
+    "carried_at": "2026-12-17"
   },
   "short_interest_meta": {
     "by_ticker": {},

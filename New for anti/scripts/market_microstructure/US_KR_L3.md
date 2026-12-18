@@ -1,19 +1,19 @@
-# US→KR L3 pipeline — 2026-12-17
+# US→KR L3 pipeline — 2026-12-18
 
 Headline: `high:upside`
-Tier B edges fired: 3
+Tier B edges fired: 5
 Sources: cboe_vol_indices, finra_short, yahoo_spot_options_fallback
 
 ## Channels
-- downside: quiet heat=0.9375 kr=['005930']
-- upside: high heat=4.1429 kr=['000660', '005930']
+- downside: quiet heat=0.0 kr=[]
+- upside: high heat=9.0863 kr=['000660', '005930']
 - vol_up: quiet heat=0.0 kr=[]
 - vol_down: quiet heat=0.0 kr=[]
 
 ## Hit-rate (overnight open, any driver ≤−2%)
 - alert days: 104 / 249
-- frac_neg alert=0.7404 vs baseline=0.4659 (lift=0.2745)
-- mean alert R=-0.021262 baseline=0.005905
+- frac_neg alert=0.75 vs baseline=0.4779 (lift=0.2721)
+- mean alert R=-0.021262 baseline=0.005798
 
 ## Recalibration suggestions
 - downside_hit_rate_mean=0.8162
