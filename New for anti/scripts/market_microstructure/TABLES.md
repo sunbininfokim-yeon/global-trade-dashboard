@@ -93,9 +93,9 @@ venue 분리: KR cash 회전율 식에 HK/US/crypto 합산 금지. 다만 Distor
 
 | HK product | underlying | L | AUM USD | TV USD | impact |
 |------------|------------|--:|--------:|-------:|--------|
-| 7709.HK CSOP SK Hynix Daily Max (2x) | 000660 | None | None | 288697025.14341426 | indirect_swap |
-| 7747.HK CSOP Samsung Electronics Daily Max (2x) | 005930 | None | None | 15704535.627807086 | indirect_swap |
-| 7347.HK CSOP Samsung Electronics Daily Max (-2x) | 005930 | None | None | 7312705.746288286 | indirect_swap |
+| 7709.HK CSOP SK Hynix Daily Max (2x) | 000660 | None | None | 272684446.31365883 | indirect_swap |
+| 7747.HK CSOP Samsung Electronics Daily Max (2x) | 005930 | None | None | 17177851.17846895 | indirect_swap |
+| 7347.HK CSOP Samsung Electronics Daily Max (-2x) | 005930 | None | None | 6108135.033991202 | indirect_swap |
 
 | Crypto product | underlying | OI USD | 24h vol USD | funding | impact |
 |---------------|------------|-------:|------------:|--------:|--------|
@@ -140,9 +140,9 @@ venue 분리: KR cash 회전율 식에 HK/US/crypto 합산 금지. 다만 Distor
 
 | actor | net_krw | date | quality |
 |-------|--------:|------|---------|
-| foreign | -425900000000.0 | 26.12.17 | observed |
-| retail | -461800000000.0 | 26.12.17 | observed |
-| institution | 857800000000.0 | 26.12.17 | observed |
+| foreign | -296600000000.0 | 26.12.18 | observed |
+| retail | -198600000000.0 | 26.12.18 | observed |
+| institution | 423400000000.0 | 26.12.18 | observed |
 
 ## 9. Levered ETF TV by category
 
@@ -150,10 +150,10 @@ venue 분리: KR cash 회전율 식에 HK/US/crypto 합산 금지. 다만 Distor
 
 | category | n | TV 조 | % of lev TV | % of KOSPI TV |
 |----------|--:|------:|------------:|--------------:|
-| index | 53 | 3.187 | 80.67 | 37.284 |
-| overseas | 25 | 0.015 | 0.37 | 0.171 |
-| sector | 8 | 0.464 | 11.76 | 5.433 |
-| single_stock | 16 | 0.284 | 7.2 | 3.328 |
+| index | 53 | 3.709 | 79.22 | 48.747 |
+| overseas | 25 | 0.012 | 0.25 | 0.155 |
+| sector | 8 | 0.538 | 11.49 | 7.072 |
+| single_stock | 16 | 0.423 | 9.03 | 5.558 |
 
 ## 10. Short interest
 
