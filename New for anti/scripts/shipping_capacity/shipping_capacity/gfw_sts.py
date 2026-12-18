@@ -27,6 +27,7 @@ import json
 import os
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -41,6 +42,10 @@ DATASET = "public-global-loitering-events:latest"
 NON_FISHING = {"other_non_fishing", "cargo", "bunker", "carrier", "non_fishing"}
 API_VESSEL_TYPES = ["OTHER_NON_FISHING", "CARGO", "BUNKER", "CARRIER", "NON_FISHING"]   # server-side filter, drops fishing fleets
 MIN_PORT_KM, MIN_HOURS, MAX_HOURS = 15, 2, 240
+TOP_VESSELS = 10
+IDENTITY_DATASET = "public-global-vessel-identity:latest"
+# Flags the shadow-fleet trackers (KSE, Lloyd's List) keep finding on sanctions-evading tankers.
+SHADOW_FLAGS = {"COM", "CMR", "GAB", "SLE", "GMB", "COK", "BRB", "PLW", "TGO", "BEN", "DJI", "MWI", "GIN", "GNB", "TZA", "SWZ", "STP"}
 OS_MARITIME_INDEX = "https://data.opensanctions.org/datasets/latest/maritime/index.json"
 UA = {"User-Agent": "Chokemonitor/1.0 public-reference-collector"}
 
@@ -91,6 +96,7 @@ def sts_like(e: dict) -> bool:
 def summarize(entries: list[dict], sanctioned_mmsi: set[str]) -> dict[str, Any]:
     monthly: dict[str, dict[str, Any]] = {}
     flags: dict[str, int] = {}
+    ships: dict[str, dict[str, Any]] = {}
     for e in entries:
         if not sts_like(e):
             continue
@@ -103,9 +109,15 @@ def summarize(entries: list[dict], sanctioned_mmsi: set[str]) -> dict[str, Any]:
             row["sanctioned_events"] += 1
             row["sanctioned_vessels"].add(v.get("ssvid"))
         flags[v.get("flag") or "?"] = flags.get(v.get("flag") or "?", 0) + 1
+        ssvid = str(v.get("ssvid") or "")
+        if ssvid:
+            sh = ships.setdefault(ssvid, {"ssvid": ssvid, "name": v.get("name"), "flag": v.get("flag"), "events": 0, "last": ""})
+            sh["events"] += 1
+            sh["last"] = max(sh["last"], str(e.get("start"))[:10])
     out = {m: {"events": r["events"], "vessels": len(r["vessels"]), "sanctioned_events": r["sanctioned_events"],
                "sanctioned_vessels": len(r["sanctioned_vessels"])} for m, r in sorted(monthly.items())}
-    return {"monthly": out, "top_flags": sorted(flags.items(), key=lambda kv: -kv[1])[:8]}
+    top = sorted(ships.values(), key=lambda x: (-x["events"], x["ssvid"]))
+    return {"monthly": out, "top_flags": sorted(flags.items(), key=lambda kv: -kv[1])[:8], "top_vessels": top[:TOP_VESSELS]}
 
 
 def month_windows(start: str, end: str) -> list[tuple[str, str]]:
@@ -134,8 +146,68 @@ def fetch_area(token: str, geometry: dict, start: str, end: str, debug: list, ma
     return entries
 
 
+def imo_valid(imo: str) -> bool:
+    """IMO check digit: first six digits weighted 7..2, sum mod 10 = last digit."""
+    if not (imo.isdigit() and len(imo) == 7):
+        return False
+    return sum(int(d) * w for d, w in zip(imo[:6], range(7, 1, -1))) % 10 == int(imo[6])
+
+
+def _vals(info: dict, key: str) -> list[str]:
+    return [str(x.get("name") or x.get("value") or "") for x in (info.get(key) or [])]
+
+
+def vessel_identity(token: str, ssvid: str, window_end: str, sanctioned: set[str]) -> dict[str, Any]:
+    """Reverse-look a vessel up by MMSI in GFW's identity dataset (AIS + 40-odd public registries)."""
+    q = urllib.parse.urlencode([("query", ssvid), ("datasets[0]", IDENTITY_DATASET), ("includes[0]", "OWNERSHIP"), ("limit", "3")])
+    status, resp = call(f"/vessels/search?{q}", token)
+    if status != 200 or not isinstance(resp, dict):
+        return {"lookup_error": f"HTTP {status}"}
+    entries = [e for e in resp.get("entries") or [] if any(str(r.get("ssvid")) == ssvid for r in e.get("selfReportedInfo") or [])]
+    if not entries:
+        return {"lookup_error": "not found"}
+    e = entries[0]
+    reports = sorted([r for r in e.get("selfReportedInfo") or []], key=lambda r: str(r.get("transmissionDateFrom") or ""))
+    cur = [r for r in reports if str(r.get("ssvid")) == ssvid][-1]
+    combined = (e.get("combinedSourcesInfo") or [{}])[0]
+    registry = e.get("registryInfo") or []
+    classes = {c.upper() for c in _vals(combined, "vesselClassSc") + _vals(combined, "geartypes") + _vals(combined, "shiptypes")}
+    classes |= {str(st).upper() for r in registry for st in (r.get("shiptypes") or [])}
+    imo = str(cur.get("imo") or next((r.get("imo") for r in registry if r.get("imo")), "") or "")
+    names = list(dict.fromkeys(str(r.get("shipname") or "") for r in reports if r.get("shipname")))
+    flags = list(dict.fromkeys(str(r.get("flag") or "") for r in reports if r.get("flag")))
+    first = str(cur.get("transmissionDateFrom") or "")[:10]
+    gt = next((x.get("value") for x in combined.get("bestTonnageGt") or []), None)
+    out = {
+        "imo": imo or None,
+        "callsign": cur.get("callsign"),
+        "vessel_class": "tanker" if any("TANKER" in c for c in classes) else (sorted(classes)[0].lower() if classes else None),
+        "gt": round(gt) if isinstance(gt, (int, float)) else None,
+        "names": names[-4:],
+        "flags": flags[-4:],
+        "identity_since": first or None,
+        "registry_records": len(registry),
+        "owners": list(dict.fromkeys(str(o.get("name")) for o in e.get("registryOwners") or [] if o.get("name")))[:2],
+    }
+    signals = []
+    if ssvid in sanctioned or (imo and f"IMO{imo}" in sanctioned):
+        signals.append("sanctioned")
+    if (cur.get("flag") or "") in SHADOW_FLAGS:
+        signals.append("shadow_flag")
+    if first and first >= f"{int(window_end[:4]) - 2}{window_end[4:10]}":
+        signals.append("new_identity")
+    if len(names) > 1 or len(flags) > 1:
+        signals.append("renamed_or_reflagged")
+    if imo and not imo_valid(imo):
+        signals.append("invalid_imo")
+    if not registry:
+        signals.append("no_registry")
+    out["signals"] = signals
+    return out
+
+
 def sanctioned_mmsi(errors: list[str]) -> set[str]:
-    """MMSI numbers of sanctioned vessels from the OpenSanctions maritime export (non-commercial use)."""
+    """MMSI numbers (and 'IMO<n>' keys) of sanctioned vessels from the OpenSanctions maritime export (non-commercial use)."""
     try:
         with urllib.request.urlopen(urllib.request.Request(OS_MARITIME_INDEX, headers=UA), timeout=60) as r:
             index = json.loads(r.read())
@@ -151,6 +223,10 @@ def sanctioned_mmsi(errors: list[str]) -> set[str]:
             for mmsi in (row.get("mmsi") or "").replace(";", " ").split():
                 if mmsi.isdigit():
                     out.add(mmsi)
+            for imo in (row.get("imo") or "").replace(";", " ").split():
+                imo = imo.upper().removeprefix("IMO")
+                if imo.isdigit():
+                    out.add(f"IMO{imo}")
     return out
 
 
@@ -174,6 +250,8 @@ def build(config: dict, token: str, months: int, today: date) -> dict:
             summary = summarize(entries, sanctioned)
             # events that started before the window but overlap it are dropped from the months
             summary["monthly"] = {m: v for m, v in summary["monthly"].items() if start[:7] <= m <= end[:7]}
+            for v in summary["top_vessels"]:
+                v.update(vessel_identity(token, v["ssvid"], end, sanctioned))
             row.update(summary, raw_events=len(entries))
         hubs.append(row)
     return {
@@ -183,6 +261,7 @@ def build(config: dict, token: str, months: int, today: date) -> dict:
         "source": {"name": "Global Fishing Watch API v3 — loitering events", "url": "https://globalfishingwatch.org/our-apis/"},
         "filters": {"min_port_km": MIN_PORT_KM, "hours": [MIN_HOURS, MAX_HOURS], "vessel_types": sorted(NON_FISHING)},
         "sanctions_match": {"vessels_with_mmsi": len(sanctioned), "source": "OpenSanctions maritime (sanctioned vessels, MMSI)"} if sanctioned else None,
+        "vessel_note_ko": "해역별로 환적형 배회가 많았던 선박 10척을 MMSI로 GFW 선박 신원 자료(AIS + 공개 선박 등록부)에서 역조회한 결과. 선종은 GFW 분류 모델·등록부 기준. 신호: 제재(OpenSanctions MMSI·IMO 일치), IMO 검증 숫자 불일치(가짜 번호 의심), 그림자 선대에 자주 쓰이는 국적, 최근 2년 안에 새 신원(AIS)으로 등장, 이름·국적 변경 이력. 신호는 의심 정황이지 위반 판정이 아니다.",
         "note_ko": "보도된 환적(STS) 해역 안에서 항구에서 15km 넘게 떨어져 2~240시간 배회한 비어선(유조선 포함, GFW에는 유조선 분류가 따로 없음)의 이벤트 수. 환적 자체가 아니라 환적처럼 보이는 행동을 센 대리 지표이고, GFW는 모든 이벤트를 '추정'으로 표시합니다. 비상업 이용 조건.",
         "hubs": hubs,
         "errors": errors,

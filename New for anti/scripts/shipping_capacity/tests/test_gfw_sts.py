@@ -35,6 +35,7 @@ class GfwTest(unittest.TestCase):
                    ev("2026-10-07T00:00:00Z", "2026-10-08T00:00:00Z", ssvid="222", flag="PAN"),
                    ev("2026-11-01T00:00:00Z", "2026-11-01T01:00:00Z", ssvid="333")]   # filtered out
         out = g.summarize(entries, {"111"})
+        self.assertEqual([(v["ssvid"], v["events"]) for v in out["top_vessels"]], [("111", 2), ("222", 1)])
         self.assertEqual(out["monthly"], {"2026-10": {"events": 3, "vessels": 2, "sanctioned_events": 2, "sanctioned_vessels": 1}})
         self.assertEqual(out["top_flags"][0], ("CMR", 2))
 
@@ -54,11 +55,34 @@ class GfwTest(unittest.TestCase):
         def fake(token, geom, start, end, debug):
             seen.append(geom["coordinates"][0][0])
             return [ev("2026-10-01T00:00:00Z", "2026-10-02T00:00:00Z")]
-        with mock.patch.object(g, "fetch_area", side_effect=fake), mock.patch.object(g, "sanctioned_mmsi", return_value=set()):
+        with mock.patch.object(g, "fetch_area", side_effect=fake), mock.patch.object(g, "sanctioned_mmsi", return_value=set()), \
+                mock.patch.object(g, "vessel_identity", return_value={"vessel_class": "tanker"}):
             out = g.build(cfg, "t", 12, date(2026, 12, 18))
         self.assertEqual(seen, [[9.0, -1.0]])
         self.assertEqual([h["id"] for h in out["hubs"]], ["a"])
         self.assertEqual(out["hubs"][0]["monthly"]["2026-10"]["events"], 1)
+        self.assertEqual(out["hubs"][0]["top_vessels"][0]["vessel_class"], "tanker")
+
+    def test_imo_check_digit(self):
+        self.assertTrue(g.imo_valid("9169782"))
+        self.assertTrue(g.imo_valid("9074729"))
+        self.assertFalse(g.imo_valid("1062525"))
+        self.assertFalse(g.imo_valid("12345"))
+
+    def test_vessel_identity_signals(self):
+        resp = {"entries": [{
+            "registryInfo": [], "registryOwners": [],
+            "combinedSourcesInfo": [{"geartypes": [{"name": "TANKER"}], "shiptypes": [{"name": "OTHER_NON_FISHING"}], "bestTonnageGt": [{"value": 89018.9}]}],
+            "selfReportedInfo": [
+                {"ssvid": "111", "shipname": "OLD NAME", "flag": "PAN", "imo": "9169782", "transmissionDateFrom": "2019-01-01T00:00:00Z"},
+                {"ssvid": "620800114", "shipname": "ONYX 2", "flag": "COM", "imo": "9169782", "callsign": "D6A4114", "transmissionDateFrom": "2025-08-17T10:26:55Z"}]}]}
+        with mock.patch.object(g, "call", return_value=(200, resp)):
+            v = g.vessel_identity("t", "620800114", "2026-11-30", {"IMO9169782"})
+        self.assertEqual((v["imo"], v["vessel_class"], v["gt"]), ("9169782", "tanker", 89019))
+        self.assertEqual(v["names"], ["OLD NAME", "ONYX 2"])
+        self.assertEqual(set(v["signals"]), {"sanctioned", "shadow_flag", "new_identity", "renamed_or_reflagged", "no_registry"})
+        with mock.patch.object(g, "call", return_value=(200, {"entries": []})):
+            self.assertEqual(g.vessel_identity("t", "1", "2026-11-30", set()), {"lookup_error": "not found"})
 
     def test_hotspots_file_is_well_formed(self):
         import json
@@ -70,6 +94,10 @@ class GfwTest(unittest.TestCase):
             self.assertTrue(set(h["kinds"]) <= set(d["kinds"]) and h["status"] in d["status"] and set(h["origins"]) <= set(d["origins"]), h["id"])
             lon, lat = h["coordinates"]
             self.assertTrue(-180 <= lon <= 180 and -90 <= lat <= 90)
+            for f in h.get("flows", []):
+                for k in ("from", "to"):
+                    self.assertTrue(f[k] == "@" or f[k] in d["places"] or f[k] in ids, (h["id"], f[k]))
+                self.assertIn(f["basis"], d["flow_basis"])
 
     def test_no_token_skips(self):
         with mock.patch.dict(os.environ, {"GFW_API_TOKEN": ""}):
