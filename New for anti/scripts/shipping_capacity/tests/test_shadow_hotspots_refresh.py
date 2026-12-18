@@ -33,6 +33,10 @@ class RefreshTest(unittest.TestCase):
         self.assertEqual(out["updates"]["east_malaysia"]["sources"][0]["url"], "https://example.org/a")
         self.assertEqual(out["rejected"], [])
 
+    def test_redirect_link_is_replaced_by_final_url(self):
+        out = r.run(CURATED, lambda p: answer(), {}, fetch=lambda u: ("https://news.example.com/story", PAGE))
+        self.assertEqual(out["updates"]["east_malaysia"]["sources"][0]["url"], "https://news.example.com/story")
+
     def test_quote_not_on_page_is_rejected(self):
         out = r.run(CURATED, lambda p: answer(quote="UANI tracked 99 ship-to-ship transfers of Iranian oil in the EOPL"), {}, fetch=lambda u: PAGE)
         self.assertNotIn("east_malaysia", out["updates"])

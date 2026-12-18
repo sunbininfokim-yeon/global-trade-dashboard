@@ -119,23 +119,25 @@ def norm(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
-def page_text(url: str, timeout: int = 40) -> str:
+def page_text(url: str, timeout: int = 40) -> tuple[str, str]:
+    """(final URL after redirects, page text). Search-grounding links are redirects that expire."""
     with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
         raw = r.read(8_000_000)
         ctype = r.headers.get("content-type", "")
+        final = r.geturl() or url
     if raw[:4] == b"%PDF" or "pdf" in ctype:
         from pypdf import PdfReader
-        return "\n".join((p.extract_text() or "") for p in PdfReader(io.BytesIO(raw)).pages[:60])
+        return final, "\n".join((p.extract_text() or "") for p in PdfReader(io.BytesIO(raw)).pages[:60])
     s = raw.decode("utf-8", "replace")
     s = re.sub(r"(?is)<(script|style|noscript|svg)[^>]*>.*?</\1>", " ", s)
-    return re.sub(r"<[^>]+>", " ", s)
+    return final, re.sub(r"<[^>]+>", " ", s)
 
 
 def numbers(s: str) -> set[str]:
     return {n.replace(",", "") for n in re.findall(r"\d[\d,]*(?:\.\d+)?", s or "") if len(n.replace(",", "")) >= 2 or n.isdigit()}
 
 
-def verify(ans: dict, fetch: Callable[[str], str] = page_text) -> tuple[list[dict], str]:
+def verify(ans: dict, fetch: Callable[[str], Any] = page_text) -> tuple[list[dict], str]:
     """Sources whose quote is on the page; reason if none or the headline number is unsupported."""
     ok: list[dict] = []
     reasons = []
@@ -145,13 +147,15 @@ def verify(ans: dict, fetch: Callable[[str], str] = page_text) -> tuple[list[dic
             reasons.append(f"bad source {url[:60]}")
             continue
         try:
-            text = norm(fetch(url))
+            got = fetch(url)
+            final, text = got if isinstance(got, tuple) else (url, got)
+            text = norm(text)
         except Exception as e:  # noqa: BLE001
             reasons.append(f"fetch failed {url[:60]}: {type(e).__name__}")
             continue
         probe = quote[:160]
         if probe in text or all(chunk in text for chunk in re.split(r"[.;:]\s", probe) if len(chunk) > 15):
-            ok.append({k: s.get(k) for k in ("org", "title", "date", "url", "quote")})
+            ok.append({**{k: s.get(k) for k in ("org", "title", "date", "quote")}, "url": final if str(final).startswith("https://") else url})
         else:
             reasons.append(f"quote not on page {url[:60]}")
     if not ok:
@@ -163,7 +167,7 @@ def verify(ans: dict, fetch: Callable[[str], str] = page_text) -> tuple[list[dic
     return ok, ""
 
 
-def run(curated: dict, ask: Callable[[str], str], previous: dict, fetch: Callable[[str], str] = page_text, only: set[str] | None = None) -> dict:
+def run(curated: dict, ask: Callable[[str], str], previous: dict, fetch: Callable[[str], Any] = page_text, only: set[str] | None = None) -> dict:
     updates = dict(previous.get("updates") or {})
     rejected, errors = [], []
     for h in curated.get("hotspots") or []:
