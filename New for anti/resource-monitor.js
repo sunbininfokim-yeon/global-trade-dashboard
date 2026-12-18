@@ -610,8 +610,26 @@
             <div class="rm-small rm-dim">출처 Baker Hughes 월간(DrillFor 구분) · 최근 24개월${kinds.includes('misc') ? ' · 기타=지열 등' : ''}${saudi}</div></div></section>`;
     };
 
+    // Which commodity a facility metric is about: metal rows carry
+    // `commodity`; GEM oil/gas rows start their basis with "oil /" or "gas /";
+    // a single-commodity facility's rows are that commodity. Otherwise unknown
+    // (null) -- never guessed.
+    const metricCommodity = (m, f) => {
+        if (m.commodity) return m.commodity;
+        const head = String(m.basis || '').split('/')[0].trim().toLowerCase();
+        if (head === 'oil' || head === 'gas') return head;
+        return f.commodities?.length === 1 ? f.commodities[0] : null;
+    };
+    const metricFits = (m, f, key = ui.commodity) => {
+        if (ui.allInCountry) return true;
+        const c = metricCommodity(m, f);
+        if (key === 'oil_gas') return c === 'oil' || c === 'gas';
+        return c === key;
+    };
+    // Latest figure for the selected commodity only (a copper-gold mine listed
+    // under copper must not show its gold-ore tonnage).
     const latestMetric = (f, kind) => {
-        const ms = (f.metrics || []).filter((m) => m.kind === kind && Number.isFinite(m.value));
+        const ms = (f.metrics || []).filter((m) => m.kind === kind && Number.isFinite(m.value) && metricFits(m, f));
         if (!ms.length) return null;
         return ms.slice().sort((a, b) => (b.year || 0) - (a.year || 0))[0];
     };
@@ -731,7 +749,7 @@
                     ${metrics.map((m) => {
                         const est = /estimat/i.test(m.basis || '');
                         const rep = m.report_id && reports[m.report_id];
-                        return `<tr${est ? ' class="is-est"' : ''}><td>${esc(KIND_KO[m.kind] || m.kind)}</td><td>${esc(m.year ?? m.reporting_period ?? '')}</td>
+                        return `<tr${est ? ' class="is-est"' : ''}><td>${esc(KIND_KO[m.kind] || m.kind)}${metricCommodity(m, f) ? `<br><span class="rm-dim">${esc(COMMODITY_KO[metricCommodity(m, f)] || metricCommodity(m, f))}</span>` : ''}</td><td>${esc(m.year ?? m.reporting_period ?? '')}</td>
                             <td class="rm-num">${fmt(m.value)} <em>${esc(m.unit)}</em>${est ? ' <span class="rm-est">추정</span>' : ''}</td>
                             <td>${esc(m.basis)}${m.scope === 'operator' ? ' <span class="rm-dim">(운영사 범위)</span>' : ''}${rep ? ` · <a href="${esc(rep.urls?.[0] || '#')}" target="_blank" rel="noopener">${esc(rep.title)}</a>` : ''}${m.source_key ? ` <span class="rm-dim">[${esc(srcShort(m.source_key))}]</span>` : ''}</td></tr>`;
                     }).join('')}</tbody></table>
