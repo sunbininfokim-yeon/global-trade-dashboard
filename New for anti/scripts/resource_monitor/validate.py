@@ -11,8 +11,8 @@ from usgs import LINKS as USGS_LINKS
 from usgs_geo import POINTS
 from review_queue import QUEUE_PATH, review
 from production import LINKS, UNVERIFIED, regional_metals
-from regional import (DETAILS, EXTRACTION, FURNACES, HISTORY_BASIS, JOINT_LINKS,
-                      QUEUE, REGIONS, SEA, coverage, in_scope)
+from regional import (DETAILS, REGIONAL_TYPES, FURNACES, HISTORY_BASIS, JOINT_LINKS,
+                      QUEUE, REGIONS, HISTORIES, HISTORY_REGION, coverage, in_scope)
 from build import DATA, METALS, MODULES, SOURCES, country_index, encode, generate, source
 
 CHECKS = {"ok", "near_border", "offshore_ok", "mismatch"}
@@ -100,7 +100,7 @@ def validate_record(f, iso):
                     and ((uid in POINTS and fid == "usgs:" + uid) or
                          (uid in USGS_LINKS and fid == "icmm:ICMM" + USGS_LINKS[uid][1]))
                     and m["commodity"] in f["commodities"]
-                    and m["scope"] in ("mine", "operator", "refinery") and m["kind"] == "production", fid)
+                    and m["scope"] in ("mine", "operator", "refinery", "project") and m["kind"] == "production", fid)
         elif kind in TYPES:
             target, expected_iso, _ = LINKS.get(m.get("facility_id"), (None, None, None))
             require(key == "icmm" and (fid, iso) == ("icmm:" + str(target), expected_iso)
@@ -121,12 +121,11 @@ def load_bundle(folder):
 
 def validate_regional(shards, manifest, audit):
     require(manifest["regional_detail"] == {k: list(v) for k, v in REGIONS.items()} and
-            manifest["regional_types"]["southeast_asia"] == list(EXTRACTION) and
+            manifest["regional_types"] == REGIONAL_TYPES and
             manifest["expansion_order"] == QUEUE, "regional scope")
     unit_ids = set()
     history = set()
     joint = set()
-    sea = audit["southeast_asia"]
     for iso, items in shards.items():
         for f in items:
             fid = f["id"]
@@ -139,18 +138,18 @@ def validate_regional(shards, manifest, audit):
             key = fid.partition(":")[0].removeprefix("gem-")
             detail = f["detail"]
             require(DETAILS[key].keys() <= detail.keys(), fid)
-            if iso in SEA and key == "gcmt":
+            if iso in HISTORY_REGION and key == "gcmt":
                 require({"district", "locality"} <= detail.keys(), fid)
             for metric in f["metrics"]:
                 if metric["basis"] == HISTORY_BASIS:
                     pair = (fid.split(":")[1], metric["year"])
-                    require(iso in SEA and key == "gcmt" and metric["kind"] == "production"
+                    require(iso in HISTORY_REGION and key == "gcmt" and metric["kind"] == "production"
                             and metric["unit"] == "Mt" and pair not in history, fid)
                     history.add(pair)
             for project in detail.get("projects", []):
                 require(key == "goget" and re.fullmatch(r"L\d+", project["id"]) and
                         string(project["name"]) and fid != "gem-goget:" + project["id"], fid)
-                if iso in SEA and project["country_iso3"] != iso:
+                if iso in HISTORY_REGION and project["country_iso3"] != iso:
                     pair = (project["id"], fid.split(":")[1])
                     require(pair in JOINT_LINKS and JOINT_LINKS[pair][:2] == (project["country_iso3"], iso)
                             and project["name"].endswith(JOINT_LINKS[pair][2]), fid)
@@ -165,14 +164,13 @@ def validate_regional(shards, manifest, audit):
                 unit_ids.add(uid)
     for region, scope in REGIONS.items():
         require(coverage(shards, scope) == audit[region]["countries"], region)
-    require(joint == {(r["project_id"], r["field_id"]) for r in sea["cross_border_links"]},
+    require(joint == JOINT_LINKS.keys() == {(r["project_id"], r["field_id"]) for region in HISTORIES
+                      for r in audit[region]["cross_border_links"]},
             "joint project mismatch")
-    require(not history.intersection((r["id"], r["year"]) for r in sea["excluded_history"]),
+    require(not history.intersection((r["id"], r["year"]) for region in HISTORIES
+                                     for r in audit[region]["excluded_history"]),
             "estimated output leaked into production history")
-    print("Southeast Asia", sum(c["facilities"] or 0 for c in sea["countries"].values()),
-          "facilities,", len(history), "reported annual observations")
-    print("MENA", sum(c["facilities"] or 0 for c in audit["mena"]["countries"].values()),
-          "facilities,", len(unit_ids), "furnaces")
+    print("Regional GEM", len(history), "reported annual observations,", len(unit_ids), "furnaces")
 
 
 def validate_summary(data, records, audit):
@@ -222,7 +220,7 @@ def validate_summary(data, records, audit):
                 for m in ref.get("production", []):
                     require(number(m["value"]) and m["value"] >= 0 and string(m["basis"]) and
                             string(m["unit"]) and m["source"] == "myb_reports" and
-                            m["year"] in (2023, 2024) and m["scope"] in ("operator", "mine", "refinery")
+                            m["year"] in (2023, 2024) and m["scope"] in ("operator", "mine", "refinery", "project")
                             and type(m["line"]) is int, uid)
                     counts["site_observations"] += 1
                     if target:

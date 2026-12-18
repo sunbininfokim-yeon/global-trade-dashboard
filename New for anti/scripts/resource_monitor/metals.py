@@ -8,7 +8,7 @@ from pypdf import PdfReader
 from pyproj import Transformer
 
 from fetch_gem import SOURCES, verify
-from regional import MENA, SEA
+from regional import REGIONS
 
 # Exact source labels only. Unsupported by-products remain in the raw fields.
 LABELS = {name: name for name in (
@@ -54,7 +54,7 @@ def icmm_site(row, iso):
     products = list(dict.fromkeys(LABELS[v] for v in labels if v in LABELS))
     details = dict(asset_type=asset, confidence=confidence, primary=primary,
                    secondary=secondary, other=other)
-    regional = iso in MENA or iso in SEA
+    regional = any(iso in codes for codes in REGIONS.values())
     if regional:
         details["group_names"] = [v.strip() for v in (group_names or "").split(";") if v.strip()]
         # These two IDs also have explicit nickel ore or refined nickel observations.

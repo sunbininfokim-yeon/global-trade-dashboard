@@ -13,8 +13,8 @@ from usgs import summaries
 from usgs_geo import geocoded_sites
 from metals import TYPES, metal_index, mine_sites, refineries, refinery_references
 from production import attach_history, regional_metals
-from regional import (EXTRACTION, HISTORY, HISTORY_BASIS, QUEUE, REGIONS, add_detail, add_furnaces,
-                      coverage, link_projects, reported_history)
+from regional import (HISTORIES, HISTORY_REGION, HISTORY, HISTORY_BASIS, QUEUE, REGIONS,
+                      REGIONAL_TYPES, add_detail, add_furnaces, coverage, link_projects, reported_history)
 
 BORDER_KM = 15
 MODULES = {
@@ -163,10 +163,10 @@ def coal(book, audit, cross):
             r["row"] = f"{tab}!{n}"
             r.setdefault("Status", "Closed")
             mines[r["GEM Mine ID"]].append(r)
-    sea = audit["southeast_asia"]
     history = defaultdict(list)
-    for uid, year, value in reported_history(book[HISTORY], cross, mines, sea):
-        history[uid].append((year, value))
+    for region, scope in HISTORIES.items():
+        for uid, year, value in reported_history(book[HISTORY], cross, mines, audit[region], scope):
+            history[uid].append((year, value))
     priority = ["Operating", "Mothballed", "Proposed", "Shelved", "Cancelled", "Closed"]
     for uid, phases in mines.items():
         if len({cross[r["Country / Area"]] for r in phases}) != 1:
@@ -188,7 +188,7 @@ def coal(book, audit, cross):
             # Annual output and the main sheet's rate have different definitions.
             if any(m["kind"] == "production" and m["unit"] == "Mtpa" and
                    m["year"] == year and m["value"] != value for m in f["metrics"]):
-                sea["different_output_and_rate"].append(dict(id=uid, year=year))
+                audit[HISTORY_REGION[f["country_iso3"]]]["different_output_and_rate"].append(dict(id=uid, year=year))
             add_metric(f, "production", value, "Mt", year, HISTORY_BASIS, audit)
         yield f
 
@@ -266,8 +266,9 @@ def generate(cache, cross):
                  map_exceptions=display.special, boundary_exceptions=world.special,
                  boundary_source='ne10m', border_km=BORDER_KM)
     audit["mena"] = {"date_review": [], "self_references": []}
-    audit["southeast_asia"] = dict(self_references=[], cross_border_links=[],
-                                   excluded_history=[], different_output_and_rate=[])
+    for region in HISTORIES:
+        audit[region] = dict(self_references=[], cross_border_links=[],
+                             excluded_history=[], different_output_and_rate=[])
     distances = []
     seen = set()
     audit["icmm"] = {"secondary_ree_excluded": []}
@@ -316,8 +317,7 @@ def generate(cache, cross):
         key: dict(facility_type=kind, commodities=products) for key, (kind, products) in MODULES.items()},
         deferred_metals=METALS, country_summary=dict(regions=list(REGIONS), products=list(TYPES["metal_mine"][1])), review_required=bool(queue["pending"]),
         regional_detail={k: list(v) for k, v in REGIONS.items()}, expansion_order=QUEUE,
-        regional_types={"southeast_asia": list(EXTRACTION),
-                        "mena": [kind for kind, _ in MODULES.values()]},
+        regional_types=REGIONAL_TYPES,
         rare_earth_refinery_references=references, production_reports=reports,
         metal_regions=list(REGIONS),
         usgs_sites=dict(source_key="myb_sites", location_source_key="indopac",

@@ -265,7 +265,7 @@ class MetalsTests(unittest.TestCase):
         self.assertEqual((counts["copper"], counts["nickel"], counts["cobalt"], counts["lithium"]),
                          (761, 242, 96, 41))
         self.assertEqual(Counter(f["geo_check"] for f in self.sites.values()),
-                         {"ok": 2402, "near_border": 17, "mismatch": 13})
+                         {"ok": 2434, "near_border": 17, "mismatch": 13})
         self.assertTrue(all(f["status"] == "unknown" for f in mines))
 
     def test_related_processing_not_dedicated(self):
@@ -345,7 +345,7 @@ class MetalsTests(unittest.TestCase):
         fujairah = self.sites["icmm:ICMM08231"]
         self.assertEqual({m["reporting_period"] for m in fujairah["metrics"]}, {"April-March"})
         self.assertEqual(len(self.files["audit/geo_check_report.json"]
-                             ["production_exclusions"]["source_or_comment"]), 93)
+                             ["production_exclusions"]["source_or_comment"]), 768)
 
     def test_metal_history_rejects_wrong_source_and_site(self):
         for k, v in [("source_key", "icmm"), ("facility_id", "COM01208.00"), ("commodity", "lithium")]:
@@ -369,7 +369,7 @@ class USGSTests(unittest.TestCase):
         self.assertEqual(parse_value("1,286"), 1286)
         with self.assertRaises(ValueError):
             parse_value("12,3")
-        self.assertEqual(len(self.data), 29)
+        self.assertEqual(len(self.data), 76)
         self.assertNotIn("SAU", self.data)
         cobalt = self.data["IDN"]["cobalt"]
         self.assertFalse(any(m["year"] == 2025 for m in cobalt["production"]))

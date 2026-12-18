@@ -7,6 +7,7 @@ from io import StringIO
 from fetch_gem import SOURCES, verify
 from metals import PRODUCTS
 from regional import REGIONS
+from latin_america import YEARBOOK_LINKS
 
 COUNTRY = "Country (Short Form) or Locality"
 PRODUCT = "Level 2 (Commodity)"
@@ -19,6 +20,7 @@ EXCLUDED = re.compile(r"S&P|spglobal|snl\.com|woodmac|wood mackenzie|rystad|enve
                       r"fastmarkets|bloomberg|lseg\.com|refinitiv|crugroup|\.cru\.com|ihsmarkit", re.I)
 # Distinct USGS IDs may be subunits of the same ICMM group. Never collapse these rows.
 LINKS = {
+    **YEARBOOK_LINKS,
     "EGY0067": ("Sukari Gold Mine", "08850", "Sukari"),
     "MAR0055": ("Bou-Azzer Mine", "07457", "Bou Azzer"),
     "IDN0046": ("Sorowako Mine", "08824", "Sorowako"),
@@ -45,6 +47,9 @@ LINKS = {
 # Require an exact, unique statement in the reviewed release. No text proximity matching.
 # (USGS ID, commodity, facility name, operator/site scope, unit, basis, years in text, pattern)
 EVIDENCE = [
+    ("ARG0049", "lithium", "Salar del Cauchari-Olaroz Mine (Salar del Cauchari-Olaroz Project)",
+     "project", "t", "Salar del Cauchari-Olaroz project / Lithium carbonate", [2024],
+     r"In 2024, Argentina’s lithium carbonate production[^\n]+?Salar del Cauchari-Olaroz project in Jujuy Province\. The project,[^\n]+?by producing ([\d,]+) t of lithium carbonate"),
     ("MAR0055", "cobalt", "Bou-Azzer Mine", "mine", "t", "Cobalt-nickel-gold ore (gross weight)",
      [2024], r"CTT produced ([\d,]+) t of cobalt-nickel-gold ore \(gross weight\) at the Bou-Azzer Mine"),
     ("MAR0056", "cobalt", "Guemassa polymetallic plant", "refinery", "t", "Cobalt metal",

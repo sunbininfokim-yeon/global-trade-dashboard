@@ -14,7 +14,7 @@ GEM 공식 다운로드 양식으로 받은 XLSX 4종의 About 또는 README에�
 
 - GOGET의 359개 상위 프로젝트(61개국·지역, SAU 4행)는 별도 집계하지 않는다. 618개 단위의 좌표가 비어 있다. 사우디 29행은 모두 좌표가 있고 운영사는 Saudi Arabian Oil이다. 쿠웨이트 주 국가 7행이 이름에 사우디를 함께 적었다.
 - GCMT는 미폐쇄 5,390행(64개국·지역)과 폐쇄 1,754행(39개국·지역)이다. 폐쇄 시트에서 좌표 누락 2행, 형식·범위 오류 4행을 확인했다. 사우디 행이 없다는 사실만 확인할 수 있다.
-- GIST 부속 설비 파일은 MENA의 제철소 상세에만 사용하며 시설 수나 지표에 합치지 않는다. 소비량 파일은 제외한다. 제철소 파일의 생산 유형별 수치를 그대로 구분한다.
+- GIST 부속 설비 파일은 MENA·중남미·카리브해의 제철소 상세에만 사용하며 시설 수나 지표에 합치지 않는다. 소비량 파일은 제외한다. 제철소 파일의 생산 유형별 수치를 그대로 구분한다.
 - 릴리스는 원본이 밝힌 월까지 기록한다. 아래는 각 통합문서의 시설·지표 시트 전체 헤더다. 설명·변경 이력은 제외했다. GEM Wiki 본문, 지도용 대체 좌표, 유료 DB 및 OSM은 사용하지 않았다.
 
 ## [Global Oil and Gas Extraction Tracker](https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker)
@@ -248,7 +248,7 @@ Zenodo 직접 다운로드가 HTTP 403을 반환했다. [공개 보관본](https
 |---|---|---|
 | MYB 생산량 | 18,855행, 168개 국가·지역 표기, 사우디 210행 | ObjectID, Country (Short Form) or Locality, Level 2~5, Descriptor, Commodity Unit, Time Period, Timeframe, Data Type, Value, Unit, Value Notes, Other Notes, Source 1·2 |
 | MYB 시설 | 14,752행, 173개 표기, 사우디 149행 | Global Entry, USGS Facility ID, Country (Short Form) or Locality, Facility Name, Feature Type, Level 2·5, Facility Status, Major Operating Company, Location Description, First-Level Administrative Division Name, Data Source 1·2. 위경도 미제공 |
-| MYB 국가별 원문 | The Mineral Industry of 형식의 제목 151개 | 검토한 문장 패턴이 정확히 한 번 일치할 때만 실적 11건을 추출한다. 줄 번호·시설 ID·범위·단위·연도를 보존한다. 이집트·인도네시아·말레이시아·모로코·필리핀에 한정했다. |
+| MYB 국가별 원문 | The Mineral Industry of 형식의 제목 151개 | 검토한 문장 패턴이 정확히 한 번 일치할 때만 실적 12건을 추출한다. 줄 번호·시설 ID·범위·단위·연도를 보존한다. 아르헨티나·이집트·인도네시아·말레이시아·모로코·필리핀에 한정했다. |
 | MCS 2026 | 8,886행, World 표의 Country 117개 표기(집계 포함), 사우디 32행 | MCS chapter, Section, Commodity, Country, Statistics, Statistics_detail, Unit, Year, Value, Notes, Other notes. 국가별 생산량과 매장량만 사용한다. |
 | INDOPAC | 시설 레이어 1,573행, FeatureUID 1,269개, 19개 국가·지역, 사우디 없음 | FeatureUID, Country, FeatureNam, DsgAttr01, ADM1, OperateNam, Longitude, Latitude, LocConf, 출처 열. EPSG:4326, 2024년 3월 공개. 석유·가스 등 다른 레이어는 읽지 않는다. |
 
@@ -273,3 +273,12 @@ Zenodo 직접 다운로드가 HTTP 403을 반환했다. [공개 보관본](https
 EPSG:4326의 258개 도형에서 남극을 제외한다. ADMIN, ADM0_A3, ISO_A3, SUBREGION과 경계 도형만 읽는다. 이집트 도형의 자체 교차는 Shapely make_valid로 판정 메모리 안에서만 처리한다. 사실상 통제 경계이며 영유권이나 해양 관할권을 판정할 수 없다. 시설 좌표와 화면 지도는 바꾸지 않는다.
 
 ISO_A3가 -99인 22건은 audit.boundary_exceptions에 남긴다. 프랑스와 노르웨이는 FRA, NOR, 코소보는 기존 관용 코드 XKX로 연결한다. 나머지는 NE: 뒤에 ADM0_A3를 붙여 보존한다. NE:SOL, NE:CYN, NE:ATC 등을 국가 코드로 해석하지 않는다. 국가 단위 판본에서 프랑스령 기아나(GUF)는 FRA에 포함된다. 해당 시설의 출처 국가는 그대로 유지하고 검토 대상으로 둔다.
+
+## 중남미·카리브해 원본 대조 · 2026-12-19
+
+위에서 수집한 고정 파일을 재사용했다. 재수집일로 변경하지 않았다. URL·바이트·SHA256·수집일은 sources.json에 있다.
+
+- GOGET Project-level main data의 156, 190, 198행은 양국을 명시한 Kapok-Dorado, Loran-Manatee, Manakin-Cocuina 프로젝트다. 주 국가 VEN과 트리니다드토바고(TTO) 가스전의 하위 ID를 대조했다. 소유권이나 가스전의 주 국가를 바꾸지 않는다.
+- GCMT는 시트 이름과 연도 열의 범위가 다르다. 열에 명시된 연도를 따르고 Reported만 취한다. GIOMT와 GIST는 기존 MENA 상세 규칙을 사용한다. 설비 186기는 별도 제철소로 세지 않는다.
+- ICMM 제련소 26곳, 가공공장 6곳을 추가했다. 위에서 설명한 Jasansky 자료 중 2000~2020년 1,404건을 연결했다. 출처의 계산·추정 표기, 미검토 주석, 제3자 광석, 금 환산량 등은 제외했다. 중남미의 주석은 공란과 run-of-mine production만 허용한다. 쿠바 Moa Project(COM00828.00)의 니켈·코발트에는 캐나다 정제량을 사용한 근사치 주석이 있어 해당 연결을 제외했다. 미국 지질조사국의 국가별 추정치는 별도의 source_estimates에만 둔다.
+- USGS 2024 연감 시설 609행의 ID는 443개다. 이 중 146개 ID를 ICMM 137곳과 연결하고 297개 ID는 목록으로 유지했다. 광산군은 위치가 근사값이며 여러 하위 시설을 가질 수 있다. 불명확한 경우(예: 칠레 Los Bronces의 복수 후보)는 연결하지 않았다. 아르헨티나 ARG0049의 2024년 탄산리튬 25,400 t는 국가 보고서 158행에 명시된 프로젝트 생산량이다. 같은 해 국가 탄산리튬 69,515 t와 구별한다.
