@@ -2,7 +2,7 @@
 
 GFW's loitering events (a vessel drifting at low speed for hours) cover all
 vessel classes and are what an STS transfer looks like from AIS. Inside each
-reported STS area, month by month, this counts loitering that is offshore
+reported STS area (public/data/shadow_hotspots_v1.json, entries with 'gfw'), month by month, this counts loitering that is offshore
 (over 15 km from a port, so port anchorages drop out), 2-240 hours long (moored
 storage units drop out) and by non-fishing ships (GFW has no 'tanker' class --
 tankers sit in other_non_fishing/cargo/bunker). Where an OpenSanctions maritime
@@ -33,13 +33,13 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG_PATH = ROOT / "config" / "bulk_trade_mix.json"
+HOTSPOTS_PATH = ROOT.parents[1] / "public" / "data" / "shadow_hotspots_v1.json"
 OUTPUT_PATH = ROOT.parents[1] / "public" / "data" / "sts_activity_v1.json"
 SCHEMA_VERSION = "sts_activity_v1"
 API = "https://gateway.api.globalfishingwatch.org/v3"
 DATASET = "public-global-loitering-events:latest"
-HALF_DEG = {"default": 0.5, "east_med": 2.0, "west_africa": 2.0, "east_malaysia": 1.0}
 NON_FISHING = {"other_non_fishing", "cargo", "bunker", "carrier", "non_fishing"}
+API_VESSEL_TYPES = ["OTHER_NON_FISHING", "CARGO", "BUNKER", "CARRIER", "NON_FISHING"]   # server-side filter, drops fishing fleets
 MIN_PORT_KM, MIN_HOURS, MAX_HOURS = 15, 2, 240
 OS_MARITIME_INDEX = "https://data.opensanctions.org/datasets/latest/maritime/index.json"
 UA = {"User-Agent": "Chokemonitor/1.0 public-reference-collector"}
@@ -108,17 +108,29 @@ def summarize(entries: list[dict], sanctioned_mmsi: set[str]) -> dict[str, Any]:
     return {"monthly": out, "top_flags": sorted(flags.items(), key=lambda kv: -kv[1])[:8]}
 
 
-def fetch_area(token: str, geometry: dict, start: str, end: str, debug: list, max_events: int = 60000) -> list[dict] | str:
+def month_windows(start: str, end: str) -> list[tuple[str, str]]:
+    out = []
+    y, m = int(start[:4]), int(start[5:7])
+    while f"{y}-{m:02d}" <= end[:7]:
+        out.append((f"{y}-{m:02d}-01", f"{y}-{m:02d}-{calendar.monthrange(y, m)[1]:02d}"))
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    return out
+
+
+def fetch_area(token: str, geometry: dict, start: str, end: str, debug: list, max_per_month: int = 20000) -> list[dict] | str:
+    """Month by month (busy areas like the East China Sea exceed any single-query cap), non-fishing types only."""
     entries: list[dict] = []
-    offset: int | None = 0
-    while offset is not None and offset < max_events:
-        status, resp = call(f"/events?limit=1000&offset={offset}", token, {"datasets": [DATASET], "startDate": start, "endDate": end, "geometry": geometry})
-        if status not in (200, 201) or not isinstance(resp, dict):
-            if len(debug) < 6:
-                debug.append({"status": status, "sample": str(resp)[:400]})
-            return f"HTTP {status}"
-        entries += resp.get("entries") or []
-        offset = resp.get("nextOffset")
+    for a, b in month_windows(start, end):
+        offset: int | None = 0
+        while offset is not None and offset < max_per_month:
+            status, resp = call(f"/events?limit=1000&offset={offset}", token, {"datasets": [DATASET], "startDate": a, "endDate": b,
+                                                                              "geometry": geometry, "vesselTypes": API_VESSEL_TYPES})
+            if status not in (200, 201) or not isinstance(resp, dict):
+                if len(debug) < 6:
+                    debug.append({"status": status, "sample": str(resp)[:400]})
+                return f"HTTP {status}"
+            entries += resp.get("entries") or []
+            offset = resp.get("nextOffset")
     return entries
 
 
@@ -148,9 +160,11 @@ def build(config: dict, token: str, months: int, today: date) -> dict:
     errors: list[str] = []
     sanctioned = sanctioned_mmsi(errors)
     hubs = []
-    for h in config.get("sts_hubs", []):
+    for h in config.get("hotspots", []):
+        if not h.get("gfw"):   # arms routes etc.: loitering says nothing there
+            continue
         lon, lat = h["coordinates"]
-        half = HALF_DEG.get(h["id"], HALF_DEG["default"])
+        half = float(h["gfw"].get("half_deg", 0.5))
         entries = fetch_area(token, box(lon, lat, half), start, end, debug)
         row = {"id": h["id"], "name_ko": h["name_ko"], "half_deg": half}
         if isinstance(entries, str):
@@ -185,7 +199,7 @@ def main(argv: list[str] | None = None) -> int:
     if not token:
         print("GFW_API_TOKEN not set: skipping, previous file kept", file=sys.stderr)
         return 0
-    payload = build(json.loads(CONFIG_PATH.read_text(encoding="utf-8")), token, args.months, datetime.now(timezone.utc).date())
+    payload = build(json.loads(HOTSPOTS_PATH.read_text(encoding="utf-8")), token, args.months, datetime.now(timezone.utc).date())
     got = any(h.get("monthly") for h in payload["hubs"])
     if not got and args.output.exists():
         print("no counts this run, keeping previous file; debug:", json.dumps(payload["debug"])[:2000], file=sys.stderr)

@@ -42,9 +42,34 @@ class GfwTest(unittest.TestCase):
         pages = [(201, {"entries": [ev("2026-10-01T00:00:00Z", "2026-10-02T00:00:00Z")], "nextOffset": 1000}),
                  (201, {"entries": [ev("2026-10-03T00:00:00Z", "2026-10-04T00:00:00Z")], "nextOffset": None})]
         with mock.patch.object(g, "call", side_effect=pages):
-            self.assertEqual(len(g.fetch_area("t", g.box(0, 0, 1), "a", "b", [])), 2)
+            self.assertEqual(len(g.fetch_area("t", g.box(0, 0, 1), "2026-10-01", "2026-10-31", [])), 2)
+        self.assertEqual(g.month_windows("2025-12-01", "2026-02-28"), [("2025-12-01", "2025-12-31"), ("2026-01-01", "2026-01-31"), ("2026-02-01", "2026-02-28")])
         with mock.patch.object(g, "call", return_value=(403, "error code: 1010")):
-            self.assertEqual(g.fetch_area("t", g.box(0, 0, 1), "a", "b", []), "HTTP 403")
+            self.assertEqual(g.fetch_area("t", g.box(0, 0, 1), "2026-10-01", "2026-10-31", []), "HTTP 403")
+
+    def test_build_uses_hotspots_with_gfw_only(self):
+        cfg = {"hotspots": [{"id": "a", "name_ko": "A", "coordinates": [10, 0], "gfw": {"half_deg": 1.0}},
+                            {"id": "arms", "name_ko": "B", "coordinates": [0, 0]}]}
+        seen = []
+        def fake(token, geom, start, end, debug):
+            seen.append(geom["coordinates"][0][0])
+            return [ev("2026-10-01T00:00:00Z", "2026-10-02T00:00:00Z")]
+        with mock.patch.object(g, "fetch_area", side_effect=fake), mock.patch.object(g, "sanctioned_mmsi", return_value=set()):
+            out = g.build(cfg, "t", 12, date(2026, 12, 18))
+        self.assertEqual(seen, [[9.0, -1.0]])
+        self.assertEqual([h["id"] for h in out["hubs"]], ["a"])
+        self.assertEqual(out["hubs"][0]["monthly"]["2026-10"]["events"], 1)
+
+    def test_hotspots_file_is_well_formed(self):
+        import json
+        d = json.loads(g.HOTSPOTS_PATH.read_text(encoding="utf-8"))
+        ids = [h["id"] for h in d["hotspots"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        for h in d["hotspots"]:
+            self.assertTrue(h["sources"] and all(s["url"].startswith("https://") for s in h["sources"]), h["id"])
+            self.assertTrue(set(h["kinds"]) <= set(d["kinds"]) and h["status"] in d["status"] and set(h["origins"]) <= set(d["origins"]), h["id"])
+            lon, lat = h["coordinates"]
+            self.assertTrue(-180 <= lon <= 180 and -90 <= lat <= 90)
 
     def test_no_token_skips(self):
         with mock.patch.dict(os.environ, {"GFW_API_TOKEN": ""}):

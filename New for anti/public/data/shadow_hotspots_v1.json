@@ -1,0 +1,611 @@
+{
+ "schema_version": "shadow_hotspots_v1",
+ "updated": "2026-12-18",
+ "method_ko": "그림자 선대·제재 회피·무기 밀수를 다룬 연구기관 보고서와 기사에서 해역별로 보고된 수치를 손으로 옮겨 적은 자료. 숫자는 각 출처의 추정치이고 출처마다 기준이 다르다. 원문은 출처 링크로 확인할 수 있다. 수치는 검색으로 확인한 요약 기준이며, 이 화면을 만든 환경에서는 일부 원문 사이트에 접속하지 못해 원문 대조를 하지 못했다.",
+ "kinds": {
+  "oil_sts": "석유 환적",
+  "arms": "무기·군수품",
+  "smuggling": "기타 밀수"
+ },
+ "status": {
+  "active": "활발",
+  "shrinking": "감소",
+  "shifted": "다른 곳으로 이동",
+  "blocked": "봉쇄·중단",
+  "mixed": "제재 외 물량 섞임"
+ },
+ "origins": {
+  "RUS": "러시아",
+  "IRN": "이란",
+  "VEN": "베네수엘라",
+  "PRK": "북한"
+ },
+ "hotspots": [
+  {
+   "id": "nakhodka",
+   "name_ko": "나홋카 앞바다 (Nakhodka Light)",
+   "coordinates": [
+    132.9,
+    42.7
+   ],
+   "kinds": [
+    "oil_sts"
+   ],
+   "origins": [
+    "RUS"
+   ],
+   "cargo_ko": "원유 (ESPO·소콜)",
+   "flow_ko": "러시아 극동 → 중국·인도",
+   "headline_ko": "러시아 원유 STS의 39% (179회)",
+   "period": "2025 1분기 ~ 2026 2분기",
+   "detail_ko": "러시아 원유 STS 중 가장 큰 해역. 나홋카·말레이시아 EOPL·홍콩 앞바다 세 곳이 원유 STS의 62%. 같은 기간 STS에 처음 쓰인 유조선 799척 중 55%(438척)가 그림자 선대. STS는 러시아 해상 석유 수출의 약 15%를 거친다.",
+   "status": "active",
+   "caveat_ko": "KSE 보고서 안에서도 표마다 비중이 조금 다르게 나온다.",
+   "gfw": {
+    "half_deg": 0.5
+   },
+   "sources": [
+    {
+     "org": "KSE Institute",
+     "title": "Ship-to-Ship Operations with Russian Oil: Geography, Logistics, and Sanctions",
+     "date": "2026-09",
+     "url": "https://sanctions.kse.ua/en/ship-to-ship-operations-with-russian-oil-geography-logistics-and-sanctions"
+    }
+   ]
+  },
+  {
+   "id": "east_malaysia",
+   "name_ko": "말레이시아 동쪽 외항 (EOPL, 조호르 앞바다)",
+   "coordinates": [
+    104.6,
+    1.5
+   ],
+   "kinds": [
+    "oil_sts"
+   ],
+   "origins": [
+    "IRN",
+    "RUS",
+    "VEN"
+   ],
+   "cargo_ko": "원유·석유제품",
+   "flow_ko": "이란·러시아 → 중국",
+   "headline_ko": "이란 원유 STS 42회 (2026년 2월~5월 중순)",
+   "period": "2026",
+   "detail_ko": "이란 원유 환적의 중심지. 2026년 7월 한 달 EOPL STS 26회 중 12회가 이란 원유(UANI). 지난 3년 이란→중국 항해의 82%가 한 번 이상 STS를 거쳤고 대개 이곳이나 푸자이라(Vortexa). 러시아 원유·제품 STS 상위 3곳에도 든다(KSE). 2026-09 현장 조사 때 50척 넘게 묘박. 말레이시아는 사전 허가 없는 EEZ 내 STS를 금지하는 새 규정을 내놨다.",
+   "status": "active",
+   "caveat_ko": "UANI는 이란 제재를 주장하는 단체라 수치를 다른 자료와 대조하지 못했다. 2026-07-14 미국의 이란 봉쇄 재개 뒤 이란발 물량 자체가 크게 줄었다. 베네수엘라 원유도 봉쇄 전에는 이곳을 거쳐 중국으로 갔다.",
+   "gfw": {
+    "half_deg": 1.0
+   },
+   "sources": [
+    {
+     "org": "AP (UANI 인용)",
+     "title": "Malaysia says Iranian oil transfers near its waters exploit a maritime loophole",
+     "date": "2026-05-13",
+     "url": "https://www.courthousenews.com/malaysia-says-iranian-oil-transfers-near-its-waters-exploit-a-maritime-loophole/"
+    },
+    {
+     "org": "UANI",
+     "title": "July 2026 Iran Tanker Tracker",
+     "date": "2026-07",
+     "url": "https://www.unitedagainstnucleariran.com/analysis/july-2026-iran-tanker-tracker-offshore-oil-reserves-cushion-iran-as-us-reinstates-blockade"
+    },
+    {
+     "org": "PISM (Vortexa 인용)",
+     "title": "China and the Iranian and Russian shadow fleets",
+     "date": "2026-06-18",
+     "url": "https://pism.pl/publications/china-and-the-iranian-and-russian-shadow-fleets"
+    },
+    {
+     "org": "KSE Institute",
+     "title": "Ship-to-Ship Operations with Russian Oil: Geography, Logistics, and Sanctions",
+     "date": "2026-09",
+     "url": "https://sanctions.kse.ua/en/ship-to-ship-operations-with-russian-oil-geography-logistics-and-sanctions"
+    }
+   ]
+  },
+  {
+   "id": "hong_kong",
+   "name_ko": "홍콩 앞바다",
+   "coordinates": [
+    114.6,
+    21.9
+   ],
+   "kinds": [
+    "oil_sts"
+   ],
+   "origins": [
+    "RUS"
+   ],
+   "cargo_ko": "원유",
+   "flow_ko": "러시아 → 중국",
+   "headline_ko": "러시아 원유 STS 상위 3곳",
+   "period": "2025 1분기 ~ 2026 2분기",
+   "detail_ko": "나홋카·EOPL과 합쳐 러시아 원유 STS의 62%(KSE). 중국은 2025년 제재 대상 러시아산 원유를 하루 150만~200만 배럴 들였고 그림자 선대가 중국 원유 공급의 약 25%를 맡은 것으로 추정(Vortexa).",
+   "status": "active",
+   "caveat_ko": "",
+   "gfw": {
+    "half_deg": 0.5
+   },
+   "sources": [
+    {
+     "org": "KSE Institute",
+     "title": "Ship-to-Ship Operations with Russian Oil: Geography, Logistics, and Sanctions",
+     "date": "2026-09",
+     "url": "https://sanctions.kse.ua/en/ship-to-ship-operations-with-russian-oil-geography-logistics-and-sanctions"
+    },
+    {
+     "org": "PISM (Vortexa 인용)",
+     "title": "China and the Iranian and Russian shadow fleets",
+     "date": "2026-06-18",
+     "url": "https://pism.pl/publications/china-and-the-iranian-and-russian-shadow-fleets"
+    }
+   ]
+  },
+  {
+   "id": "suez",
+   "name_ko": "수에즈 운하 인근 (포트사이드 앞바다)",
+   "coordinates": [
+    32.4,
+    31.5
+   ],
+   "kinds": [
+    "oil_sts"
+   ],
+   "origins": [
+    "RUS"
+   ],
+   "cargo_ko": "석유제품 (경유·연료유)",
+   "flow_ko": "러시아 → 아시아·아프리카",
+   "headline_ko": "러시아 석유제품 STS 상위 3곳",
+   "period": "2025 1분기 ~ 2026 2분기",
+   "detail_ko": "수에즈 인근·키프로스 라이트·EOPL 세 곳이 러시아 석유제품 STS의 64%(KSE).",
+   "status": "active",
+   "caveat_ko": "",
+   "gfw": {
+    "half_deg": 0.5
+   },
+   "sources": [
+    {
+     "org": "KSE Institute",
+     "title": "Ship-to-Ship Operations with Russian Oil: Geography, Logistics, and Sanctions",
+     "date": "2026-09",
+     "url": "https://sanctions.kse.ua/en/ship-to-ship-operations-with-russian-oil-geography-logistics-and-sanctions"
+    }
+   ]
+  },
+  {
+   "id": "cyprus",
+   "name_ko": "키프로스 앞바다 (Cyprus Light)",
+   "coordinates": [
+    33.9,
+    34.6
+   ],
+   "kinds": [
+    "oil_sts"
+   ],
+   "origins": [
+    "RUS"
+   ],
+   "cargo_ko": "석유제품",
+   "flow_ko": "러시아 → 지중해·중동",
+   "headline_ko": "러시아 석유제품 STS 상위 3곳 — 2026년 들어 감소",
+   "period": "2025 1분기 ~ 2026 2분기",
+   "detail_ko": "수에즈·EOPL과 합쳐 제품 STS의 64%. KSE 표에서는 2026년 1분기부터 줄었다.",
+   "status": "shrinking",
+   "caveat_ko": "",
+   "gfw": {
+    "half_deg": 0.5
+   },
+   "sources": [
+    {
+     "org": "KSE Institute",
+     "title": "Ship-to-Ship Operations with Russian Oil: Geography, Logistics, and Sanctions",
+     "date": "2026-09",
+     "url": "https://sanctions.kse.ua/en/ship-to-ship-operations-with-russian-oil-geography-logistics-and-sanctions"
+    }
+   ]
+  },
+  {
+   "id": "greece",
+   "name_ko": "그리스 라코니아만·칼라마타 앞바다",
+   "coordinates": [
+    22.75,
+    36.6
+   ],
+   "kinds": [
+    "oil_sts"
+   ],
+   "origins": [
+    "RUS"
+   ],
+   "cargo_ko": "석유제품·원유",
+   "flow_ko": "러시아 → 지중해",
+   "headline_ko": "한때 유럽 최대 STS 해역 → 2024년 그리스 해군 훈련 구역 지정 뒤 분산",
+   "period": "2022 ~ 2026",
+   "detail_ko": "2024-05 그리스가 군사훈련 항행경보로 선박을 밀어내자 키오스·레스보스·림노스 등으로 옮겨 갔다. 2024-05 이후에도 라코니아만에서 99척이 STS(Kpler). 2026-05 Lloyd's List Intelligence는 그리스·몰타·지브롤터 묘박지 STS가 다시 늘었다고 했다(러시아 석유 인수 자체는 EU 제재 위반이 아님).",
+   "status": "shifted",
+   "caveat_ko": "2026년 라코니아만만 따로 센 수치는 찾지 못했다.",
+   "gfw": {
+    "half_deg": 0.5
+   },
+   "sources": [
+    {
+     "org": "Kpler",
+     "title": "Ship-to-ship transfers of Russian oil shifting from Greece to new hotspots",
+     "date": "2024-08-06",
+     "url": "https://www.kpler.com/zh-sg/blog/ship-to-ship-transfers-of-russian-oil-shifting-from-greece-to-new-hotspots"
+    },
+    {
+     "org": "Lloyd's List Intelligence",
+     "title": "Russia, Sanctions, and Ship-to-Ship Scenarios",
+     "date": "2026-05-06",
+     "url": "https://www.lloydslistintelligence.com/thought-leadership/blogs/russia-sanctions-and-ship-to-ship-scenarios"
+    }
+   ]
+  },
+  {
+   "id": "sohar",
+   "name_ko": "오만만 (소하르·푸자이라 앞바다)",
+   "coordinates": [
+    56.9,
+    24.6
+   ],
+   "kinds": [
+    "oil_sts"
+   ],
+   "origins": [
+    "RUS",
+    "IRN"
+   ],
+   "cargo_ko": "원유",
+   "flow_ko": "러시아 → 인도 / (2026) 걸프 산유국 우회 물량",
+   "headline_ko": "2026-10-04 하루 STS 19건 포착 (소하르 앞바다)",
+   "period": "2026",
+   "detail_ko": "러시아 원유를 인도행 배로 옮겨 싣는 해역(2026-03 소하르 동쪽 약 40해리에서 제재 유조선이 AIS를 끄고 환적, Windward). 2026년 호르무즈 위기 뒤에는 사우디 등 걸프 산유국 원유를 소하르·푸자이라에서 옮겨 싣는 정상 물량이 폭증해 9월 오만만 STS가 사상 최대(Kpler). 이란: 2026-07-14 미국 봉쇄 재개 뒤 봉쇄선을 넘어 오만만을 나간 이란 원유선 0척, 7-14 이후 선적 65건 중 하르그섬 출발 9건(UANI).",
+   "status": "mixed",
+   "caveat_ko": "2026년에는 이 해역 STS 대부분이 제재와 무관한 호르무즈 우회 물량이다 — 아래 GFW 배회 건수를 그림자 선대 규모로 읽으면 안 된다.",
+   "gfw": {
+    "half_deg": 0.5
+   },
+   "sources": [
+    {
+     "org": "Maritime Executive (Windward 인용)",
+     "title": "India-Bound Tanker Caught in STS Transfer of Russian Oil Off Oman",
+     "date": "2026-03",
+     "url": "https://maritime-executive.com/article/india-bound-tanker-caught-in-sts-transfer-of-russian-oil-off-oman"
+    },
+    {
+     "org": "Gulf News",
+     "title": "European satellite catches 19 shadow energy transfers off Oman coast in one day",
+     "date": "2026-10",
+     "url": "https://gulfnews.com/business/energy/eye-in-the-sky-european-satellite-catches-19-shadow-energy-transfers-off-oman-coast-in-one-day-1.500698428"
+    },
+    {
+     "org": "Al Jazeera",
+     "title": "Oman oil escape route: How ship-to-ship transfers work",
+     "date": "2026-09-18",
+     "url": "https://www.aljazeera.com/news/2026/9/18/oman-oil-escape-route-how-ship-to-ship-transfers-work-despite-big"
+    },
+    {
+     "org": "UANI",
+     "title": "Iran Shipping Update (December 2, 2026)",
+     "date": "2026-12-02",
+     "url": "https://www.unitedagainstnucleariran.com/analysis/iran-shipping-update-december-2-2026"
+    }
+   ]
+  },
+  {
+   "id": "kutch",
+   "name_ko": "인도 구자라트 쿠치만",
+   "coordinates": [
+    69.2,
+    22.55
+   ],
+   "kinds": [
+    "oil_sts"
+   ],
+   "origins": [
+    "RUS"
+   ],
+   "cargo_ko": "원유",
+   "flow_ko": "중동·러시아 → 인도 정유소",
+   "headline_ko": "2026-09 STS 화물 82건",
+   "period": "2026-09",
+   "detail_ko": "푸자이라·소하르가 포화되자 STS가 인도 서해안으로 번졌다(Reuters). 러시아 원유를 받는 인도 정유소(잠나가르·와디나르)가 이 만에 있다.",
+   "status": "mixed",
+   "caveat_ko": "82건 대부분은 호르무즈 우회 물량이고, 러시아·제재 물량만 따로 나온 수치는 없다. GFW 건수도 같은 이유로 그림자 선대 규모가 아니다.",
+   "gfw": {
+    "half_deg": 0.8
+   },
+   "sources": [
+    {
+     "org": "The National (Reuters 인용)",
+     "title": "Oil transfers off India's west coast surge as Gulf shipping congestion worsens",
+     "date": "2026-10-15",
+     "url": "https://www.thenationalnews.com/business/energy/2026/10/15/oil-transfers-off-indias-west-coast-surge-as-gulf-shipping-congestion-worsens/"
+    }
+   ]
+  },
+  {
+   "id": "mumbai",
+   "name_ko": "뭄바이 앞바다",
+   "coordinates": [
+    72.3,
+    18.9
+   ],
+   "kinds": [
+    "oil_sts"
+   ],
+   "origins": [
+    "RUS"
+   ],
+   "cargo_ko": "원유 (우랄)",
+   "flow_ko": "러시아 → 인도",
+   "headline_ko": "2025-11 러시아 원유선이 인도 앞바다에서 드문 환적",
+   "period": "2025-11",
+   "detail_ko": "러시아 원유를 실은 배가 인도 앞바다에서 환적한 드문 사례(Bloomberg·Rigzone). CREA는 2025년 1~9월 인도가 국적 위장 유조선 30척으로 러시아산 원유 540만 t을 들였다고 분석.",
+   "status": "active",
+   "caveat_ko": "개별 사례 보도로, 규모 수치는 없다.",
+   "gfw": {
+    "half_deg": 0.5
+   },
+   "sources": [
+    {
+     "org": "Rigzone (Bloomberg)",
+     "title": "Ship with Russia oil makes rare move offshore India",
+     "date": "2025-11-07",
+     "url": "https://www.rigzone.com/news/wire/ship_with_russia_oil_makes_rare_move_offshore_india-07-nov-2025-182268-article/"
+    },
+    {
+     "org": "Hellenic Shipping News (CREA 인용)",
+     "title": "India tops Russian oil imports via 30 false-flagged tankers",
+     "date": "2025",
+     "url": "https://www.hellenicshippingnews.com/india-tops-russian-oil-imports-via-30-false-flagged-tankers-think-tank/"
+    }
+   ]
+  },
+  {
+   "id": "west_africa",
+   "name_ko": "토고 로메 앞바다 (서아프리카)",
+   "coordinates": [
+    1.4,
+    5.9
+   ],
+   "kinds": [
+    "oil_sts",
+    "arms"
+   ],
+   "origins": [
+    "RUS"
+   ],
+   "cargo_ko": "경유 (환적) · 군수품 (하역)",
+   "flow_ko": "러시아 발트해 → 서아프리카·중남미 / 러시아 → 말리·부르키나파소",
+   "headline_ko": "2023: 러시아산 경유 4.25만 t 로메 앞 STS, 3월 로메행 경유 약 20만 t",
+   "period": "2023 · 2026",
+   "detail_ko": "2023년 프리모르스크산 경유를 로메 앞바다에서 옮겨 실어 대서양 너머로 보냈다(Reuters·Refinitiv). 2026년에는 제재 대상 화물선 미하일 브리트네프호가 러시아 해군 상륙함 호위를 받아 로메에 군 장비를 내렸고, 이 장비가 부르키나파소를 거쳐 말리로 갔다는 보도.",
+   "status": "mixed",
+   "caveat_ko": "로메 앞 연료 STS는 2023년 보도가 마지막이다. 2026년 활동은 군수품 하역 쪽이다.",
+   "gfw": {
+    "half_deg": 1.0
+   },
+   "sources": [
+    {
+     "org": "Marine Insight (Reuters·Refinitiv 인용)",
+     "title": "Russia Starts Using Ship-To-Ship Diesel Transfers For Transatlantic Export",
+     "date": "2023-04",
+     "url": "https://cyprusshippingnews.com/2023/04/07/russia-using-ship-to-ship-diesel-transfers-for-transatlantic-exports/"
+    },
+    {
+     "org": "Maritime Executive",
+     "title": "Sanctioned Russian Cargo Ships Delivering Military Equipment to West Africa",
+     "date": "2026",
+     "url": "https://maritime-executive.com/article/sanctioned-russian-cargo-ships-delivering-military-equipment-to-west-africa"
+    }
+   ]
+  },
+  {
+   "id": "venezuela",
+   "name_ko": "베네수엘라 앞바다·카리브해",
+   "coordinates": [
+    -64.8,
+    10.6
+   ],
+   "kinds": [
+    "oil_sts"
+   ],
+   "origins": [
+    "VEN"
+   ],
+   "cargo_ko": "중질 원유 (메레이)",
+   "flow_ko": "베네수엘라 → 중국 (봉쇄 전) → 2026 미국",
+   "headline_ko": "봉쇄 뒤 중국행 0 — 2026-11 수출 96.9만 b/d 중 미국행 45.4만",
+   "period": "2025-12 ~ 2026-11",
+   "detail_ko": "2025-12 미국의 유조선 봉쇄와 마두로 체포 뒤 그림자 선대가 흩어졌다. 미군이 카리브해·인도양에서 최소 6척을 나포했고, 일부 배는 이란·러시아 수송으로 옮겨 갔다. 2026년 수출은 거의 전부 미국으로 돌았고 PDVSA 제재는 형식상 남아 있지만 일반허가로 셰브론·렙솔 등이 영업한다.",
+   "status": "blocked",
+   "caveat_ko": "",
+   "gfw": {
+    "half_deg": 0.5
+   },
+   "sources": [
+    {
+     "org": "Wikipedia (종합)",
+     "title": "Venezuelan shadow fleet",
+     "date": "2026",
+     "url": "https://en.wikipedia.org/wiki/Venezuelan_shadow_fleet"
+    },
+    {
+     "org": "FinScans (선박 추적·PDVSA 문서 인용)",
+     "title": "Venezuela Oil Exports Slip to 969,000 b/d",
+     "date": "2026-12-12",
+     "url": "https://finscans.com/news/2026/12/12/venezuela-oil-exports-slip-to-969000-bd-despite-production"
+    }
+   ]
+  },
+  {
+   "id": "east_china_sea",
+   "name_ko": "동중국해·서해 공해 (북한)",
+   "coordinates": [
+    123.0,
+    31.0
+   ],
+   "kinds": [
+    "oil_sts",
+    "smuggling"
+   ],
+   "origins": [
+    "PRK"
+   ],
+   "cargo_ko": "정제유 반입 · 석탄·철광석·모래 반출",
+   "flow_ko": "중국·러시아 → 북한 / 북한 → 중국",
+   "headline_ko": "2025년 정제유 반입이 유엔 상한(연 50만 배럴)의 7배 넘음 · 석탄 수출 약 150만 t",
+   "period": "2025",
+   "detail_ko": "국정원 평가(국회 인용). 북한 선박이 AIS를 끄고 공해에서 유조선과 만나 기름을 옮겨 싣는 수법(2025-10 Hui Xin호와 최소 2차례, 미 국무부). 2026-04 뉴질랜드 P-8 초계기가 서해·동중국해에서 의심 환적을 포착.",
+   "status": "active",
+   "caveat_ko": "반입 경로에는 러시아 극동 항구에서 북한으로 바로 가는 항로도 섞여 있다. 이 상자는 세계에서 가장 붐비는 연안 항로라 GFW 배회 건수 대부분이 중국 연안 화물선이다 — 북한 환적 규모로 읽으면 안 된다.",
+   "gfw": {
+    "half_deg": 1.5
+   },
+   "sources": [
+    {
+     "org": "Korea Times (국정원·국회 인용)",
+     "title": "N. Korea exports 1.5 mil. tons of coal in 2025 despite sanctions",
+     "date": "2026-06-07",
+     "url": "https://www.koreatimes.co.kr/foreignaffairs/northkorea/20260607/n-korea-exports-15-mil-tons-of-coal-in-2025-despite-sanctions-lawmaker"
+    },
+    {
+     "org": "VOA (미 국무부 Rewards for Justice)",
+     "title": "PSA: North Korea Ship-to-Ship Transfers",
+     "date": "2026",
+     "url": "https://editorials.voa.gov/a/north-korea-ship-to-ship-transfers/8152512.html"
+    },
+    {
+     "org": "Al Jazeera",
+     "title": "New Zealand spy plane reports possible North Korea sanctions breach at sea",
+     "date": "2026-04-28",
+     "url": "https://www.aljazeera.com/news/2026/4/28/new-zealand-spy-plane-reports-possible-north-korea-sanctions-breach-at-sea"
+    },
+    {
+     "org": "MSMT (다국적제재모니터링팀)",
+     "title": "Unlawful Military Cooperation including Arms Transfers between North Korea and Russia (MSMT/2025/1)",
+     "date": "2025-05-29",
+     "url": "https://msmt.info/view/save/2025/05/29/1085cade-a4b1-4405-94c0-7c980c24fd21-Unlawful_Military_Cooperation_including_Arms_Transfers_between_North_Korea_and_Russia_(MSMT_2025_1).pdf"
+    }
+   ]
+  },
+  {
+   "id": "rajin_vostochny",
+   "name_ko": "나진 → 보스토치니·두나이 (북한 → 러시아)",
+   "coordinates": [
+    131.6,
+    42.4
+   ],
+   "kinds": [
+    "arms"
+   ],
+   "origins": [
+    "PRK",
+    "RUS"
+   ],
+   "cargo_ko": "포탄·탄약 (컨테이너)",
+   "flow_ko": "북한 나진 → 러시아 극동 → 철도로 전선",
+   "headline_ko": "컨테이너 약 3만 3천 개 (2023-08 ~ 2026-02)",
+   "period": "2023-08 ~ 2026-02",
+   "detail_ko": "한국 군 정보당국 추정. MSMT는 2023-08~2025-03 포탄 등 420만~580만 발로 추정. 러시아 선적 화물선 앙가라·마리아·마이아-1·레이디 R 4척이 운항(3척과 운항사 2곳은 여러 나라 제재). 2026년 관측된 항해는 1월(앙가라)·3월(레이디 R) 두 번뿐.",
+   "status": "shrinking",
+   "caveat_ko": "STS가 아니라 항구 간 직항. 1월 감소는 보스토치니 결빙 영향도 있다.",
+   "sources": [
+    {
+     "org": "Korea Times (한국 군 정보당국 인용)",
+     "title": "N. Korea ships 33,000 containers of weapons to Russia",
+     "date": "2026-03-01",
+     "url": "https://www.koreatimes.co.kr/foreignaffairs/northkorea/20260301/n-korea-ships-33000-containers-of-weapons-to-russia-seoul"
+    },
+    {
+     "org": "MSMT (다국적제재모니터링팀)",
+     "title": "Unlawful Military Cooperation including Arms Transfers between North Korea and Russia (MSMT/2025/1)",
+     "date": "2025-05-29",
+     "url": "https://msmt.info/view/save/2025/05/29/1085cade-a4b1-4405-94c0-7c980c24fd21-Unlawful_Military_Cooperation_including_Arms_Transfers_between_North_Korea_and_Russia_(MSMT_2025_1).pdf"
+    },
+    {
+     "org": "Maritime Executive",
+     "title": "North Korean shipments of shells to Russia tail off",
+     "date": "2026",
+     "url": "https://maritime-executive.com/article/north-korean-shipments-of-shells-to-russia-tail-off"
+    }
+   ]
+  },
+  {
+   "id": "caspian",
+   "name_ko": "카스피해 (아스트라한 ↔ 안잘리·아미라바드)",
+   "coordinates": [
+    50.5,
+    42.0
+   ],
+   "kinds": [
+    "arms"
+   ],
+   "origins": [
+    "RUS",
+    "IRN"
+   ],
+   "cargo_ko": "드론 부품·탄약·TNT (러→이) · 드론·포탄 (이→러, 2023~)",
+   "flow_ko": "러시아 ↔ 이란",
+   "headline_ko": "2026: 러시아 → 이란 드론 부품·탄약·TNT 수송",
+   "period": "2026",
+   "detail_ko": "NBC(유럽 정부 문서 인용) 2026-08 보도. 이란은 최근 전투에서 드론 전력의 약 60%를 잃은 것으로 알려졌다. 2026-03 이스라엘이 반다르안잘리를 타격, 2026-07 우크라이나 SBU가 카스피해의 이란 군수 화물선을 타격. 2026-11-07 미 중부사령부가 이란 무기 이동을 막는 '아이언 게이트' 태스크포스를 꾸렸다.",
+   "status": "active",
+   "caveat_ko": "익명 관리·미공개 문서 기반이고 규모 추정치는 공개되지 않았다. 러시아·이란은 부인.",
+   "sources": [
+    {
+     "org": "Kyiv Independent (NBC 인용)",
+     "title": "Russia supplying Iran with drone components, ammunition amid war with US",
+     "date": "2026-08-17",
+     "url": "https://kyivindependent.com/russia-supplying-iran-with-drone-components-ammunition-amid-war-with-us-nbc-reports/"
+    },
+    {
+     "org": "FDD Long War Journal",
+     "title": "Russia helps Iran sharpen its sword",
+     "date": "2026-08-19",
+     "url": "https://www.fdd.org/analysis/russia-helps-iran-sharpen-its-sword/"
+    }
+   ]
+  },
+  {
+   "id": "arabian_sea",
+   "name_ko": "아라비아해·아덴만 (이란 → 후티)",
+   "coordinates": [
+    58.0,
+    17.0
+   ],
+   "kinds": [
+    "arms"
+   ],
+   "origins": [
+    "IRN"
+   ],
+   "cargo_ko": "탄도·순항미사일 부품, 소형무기 (다우선)",
+   "flow_ko": "이란 → 예멘 후티",
+   "headline_ko": "2025-07 이란발 무기 750 t 차단 (예멘 국민저항군)",
+   "period": "2024 ~ 2025",
+   "detail_ko": "미 해군·해경이 아라비아해·오만만에서 무국적 다우선을 거듭 검색해 미사일 부품 등을 압수. 2025-07 예멘 측이 압수한 다우선에서 이란의 밀수 경로 정보가 나왔다(CENTCOM).",
+   "status": "active",
+   "caveat_ko": "2026년 압수 건은 찾지 못했다.",
+   "sources": [
+    {
+     "org": "USIP Iran Primer",
+     "title": "Houthi Explainer: Timeline of U.S. Seizures",
+     "date": "2025",
+     "url": "https://iranprimer.usip.org/node/9146"
+    },
+    {
+     "org": "CENTCOM (보도)",
+     "title": "750 tons of Iranian weapons bound for Houthis intercepted",
+     "date": "2025-07",
+     "url": "https://www.yahoo.com/news/750-tons-iranian-weapons-bound-170755345.html"
+    }
+   ]
+  }
+ ]
+}
