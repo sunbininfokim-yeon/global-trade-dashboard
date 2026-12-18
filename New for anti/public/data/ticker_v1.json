@@ -1,6 +1,6 @@
 {
   "schema_version": "ticker-v1",
-  "generated_at": "2026-12-18T17:41:23.921182+00:00",
+  "generated_at": "2026-12-18T21:54:14.151144+00:00",
   "model": {
     "name": "commodity_diplomacy_rss_v1",
     "description": "RSS multi-region ticker: regional priority (MENA/IN/TR/JP/CN/TW/RU + commodity specialists) over Western majors; politics admitted with diplomacy+trade bridge, elections, governance polls, cabinet reshuffles; horse-race national polls rejected; importance = country-tier × info-grade; main display language Korean.",
@@ -73,21 +73,20 @@
     "cabinet_reshuffle": true
   },
   "stats": {
-    "sources_ok": 33,
-    "sources_failed": 5,
-    "raw_items": 782,
-    "scored_items": 89,
+    "sources_ok": 34,
+    "sources_failed": 4,
+    "raw_items": 822,
+    "scored_items": 82,
     "selected_items": 24,
     "region_histogram": {
-      "commodity_specialist": 10,
+      "commodity_specialist": 9,
+      "russia": 4,
       "india": 2,
-      "mena": 2,
-      "russia": 2,
       "turkey": 2,
+      "mena": 3,
       "japan": 2,
       "west": 1,
-      "taiwan": 2,
-      "china": 1
+      "taiwan": 1
     },
     "min_importance": 0.35
   },
@@ -96,7 +95,7 @@
       "source_id": "aljazeera_en",
       "ok": true,
       "count": 25,
-      "elapsed_ms": 220,
+      "elapsed_ms": 199,
       "error": null,
       "mode": "live"
     },
@@ -104,7 +103,7 @@
       "source_id": "iran_intl",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 425,
+      "elapsed_ms": 285,
       "error": null,
       "mode": "live"
     },
@@ -112,7 +111,7 @@
       "source_id": "arab_news",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 77,
+      "elapsed_ms": 63,
       "error": "HTTPError: HTTP Error 403: Forbidden",
       "mode": "live"
     },
@@ -120,7 +119,7 @@
       "source_id": "tehran_times",
       "ok": true,
       "count": 30,
-      "elapsed_ms": 1512,
+      "elapsed_ms": 1158,
       "error": null,
       "mode": "live"
     },
@@ -128,7 +127,7 @@
       "source_id": "middle_east_eye",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 113,
+      "elapsed_ms": 90,
       "error": null,
       "mode": "live"
     },
@@ -136,7 +135,7 @@
       "source_id": "aa_world",
       "ok": true,
       "count": 30,
-      "elapsed_ms": 2539,
+      "elapsed_ms": 1993,
       "error": null,
       "mode": "live"
     },
@@ -144,7 +143,7 @@
       "source_id": "daily_sabah",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 760,
+      "elapsed_ms": 661,
       "error": null,
       "mode": "live"
     },
@@ -152,7 +151,7 @@
       "source_id": "hurriyet_daily",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 684,
+      "elapsed_ms": 1913,
       "error": null,
       "mode": "live"
     },
@@ -160,23 +159,23 @@
       "source_id": "the_hindu",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 59,
+      "elapsed_ms": 80,
       "error": null,
       "mode": "live"
     },
     {
       "source_id": "indian_express_world",
-      "ok": false,
-      "count": 0,
-      "elapsed_ms": 110,
-      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "ok": true,
+      "count": 40,
+      "elapsed_ms": 73,
+      "error": null,
       "mode": "live"
     },
     {
       "source_id": "et_commodities",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 540,
+      "elapsed_ms": 491,
       "error": null,
       "mode": "live"
     },
@@ -184,7 +183,7 @@
       "source_id": "business_standard_markets",
       "ok": true,
       "count": 35,
-      "elapsed_ms": 351,
+      "elapsed_ms": 331,
       "error": null,
       "mode": "live"
     },
@@ -192,7 +191,7 @@
       "source_id": "ndtv_world",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 432,
+      "elapsed_ms": 360,
       "error": null,
       "mode": "live"
     },
@@ -200,7 +199,7 @@
       "source_id": "xinhua_world",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 1068,
+      "elapsed_ms": 1091,
       "error": null,
       "mode": "live"
     },
@@ -208,7 +207,7 @@
       "source_id": "china_daily_world",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 490,
+      "elapsed_ms": 401,
       "error": "HTTPError: HTTP Error 404: Not Found",
       "mode": "live"
     },
@@ -216,7 +215,7 @@
       "source_id": "cgtn_world",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 403,
+      "elapsed_ms": 728,
       "error": null,
       "mode": "live"
     },
@@ -224,7 +223,7 @@
       "source_id": "scmp",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 599,
+      "elapsed_ms": 410,
       "error": null,
       "mode": "live"
     },
@@ -232,7 +231,7 @@
       "source_id": "nhk_business",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 451,
+      "elapsed_ms": 667,
       "error": null,
       "mode": "live"
     },
@@ -240,7 +239,7 @@
       "source_id": "nhk_top",
       "ok": true,
       "count": 7,
-      "elapsed_ms": 126,
+      "elapsed_ms": 266,
       "error": null,
       "mode": "live"
     },
@@ -248,7 +247,7 @@
       "source_id": "japan_times",
       "ok": true,
       "count": 30,
-      "elapsed_ms": 144,
+      "elapsed_ms": 440,
       "error": null,
       "mode": "live"
     },
@@ -256,7 +255,7 @@
       "source_id": "nikkei_asia",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 66,
+      "elapsed_ms": 36,
       "error": null,
       "mode": "live"
     },
@@ -264,7 +263,7 @@
       "source_id": "cna",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 132,
+      "elapsed_ms": 366,
       "error": null,
       "mode": "live"
     },
@@ -272,7 +271,7 @@
       "source_id": "taipei_times",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 110,
+      "elapsed_ms": 40,
       "error": null,
       "mode": "live"
     },
@@ -280,7 +279,7 @@
       "source_id": "ltn",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 75,
+      "elapsed_ms": 209,
       "error": null,
       "mode": "live"
     },
@@ -288,7 +287,7 @@
       "source_id": "udn",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 147,
+      "elapsed_ms": 187,
       "error": null,
       "mode": "live"
     },
@@ -296,7 +295,7 @@
       "source_id": "tass_en",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 1445,
+      "elapsed_ms": 972,
       "error": null,
       "mode": "live"
     },
@@ -304,7 +303,7 @@
       "source_id": "tass_ru",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 1400,
+      "elapsed_ms": 1013,
       "error": null,
       "mode": "live"
     },
@@ -312,7 +311,7 @@
       "source_id": "interfax_ru",
       "ok": true,
       "count": 25,
-      "elapsed_ms": 1745,
+      "elapsed_ms": 2112,
       "error": null,
       "mode": "live"
     },
@@ -320,7 +319,7 @@
       "source_id": "rt_ru",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 5200,
+      "elapsed_ms": 1891,
       "error": null,
       "mode": "live"
     },
@@ -328,7 +327,7 @@
       "source_id": "ship_and_bunker",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 201,
+      "elapsed_ms": 522,
       "error": "HTTPError: HTTP Error 404: Not Found",
       "mode": "live"
     },
@@ -336,7 +335,7 @@
       "source_id": "oilprice",
       "ok": true,
       "count": 15,
-      "elapsed_ms": 560,
+      "elapsed_ms": 529,
       "error": null,
       "mode": "live"
     },
@@ -344,7 +343,7 @@
       "source_id": "mining_com",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 168,
+      "elapsed_ms": 105,
       "error": "HTTPError: HTTP Error 403: Forbidden",
       "mode": "live"
     },
@@ -352,7 +351,7 @@
       "source_id": "world_grain",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 543,
+      "elapsed_ms": 429,
       "error": null,
       "mode": "live"
     },
@@ -360,7 +359,7 @@
       "source_id": "hellenic_shipping",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 142,
+      "elapsed_ms": 124,
       "error": null,
       "mode": "live"
     },
@@ -368,7 +367,7 @@
       "source_id": "seatrade",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 829,
+      "elapsed_ms": 700,
       "error": null,
       "mode": "live"
     },
@@ -376,7 +375,7 @@
       "source_id": "bbc_business",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 183,
+      "elapsed_ms": 172,
       "error": null,
       "mode": "live"
     },
@@ -384,7 +383,7 @@
       "source_id": "bloomberg_markets",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 429,
+      "elapsed_ms": 370,
       "error": null,
       "mode": "live"
     },
@@ -392,55 +391,12 @@
       "source_id": "ft_commodities",
       "ok": true,
       "count": 25,
-      "elapsed_ms": 598,
+      "elapsed_ms": 303,
       "error": null,
       "mode": "live"
     }
   ],
   "items": [
-    {
-      "id": "b630b9fc14c3fc12",
-      "published_at": "2026-12-18T08:30:00+00:00",
-      "source": {
-        "id": "oilprice",
-        "name": "OilPrice.com",
-        "region": "commodity_specialist",
-        "slant": null
-      },
-      "url": "https://oilprice.com/Latest-Energy-News/World-News/Goldman-Sachs-Warns-of-Prolonged-Pain-for-Oil-Shippers.html",
-      "category": "commodity",
-      "commodities": [
-        "oil",
-        "shipping"
-      ],
-      "title": {
-        "original": "Goldman Sachs Warns of Prolonged Pain for Oil Shippers",
-        "original_lang": "en",
-        "ko": "골드만삭스, 석유 운송업체에 장기적인 어려움이 있을 것이라고 경고"
-      },
-      "summary": "Freight costs for maritime transport will remain elevated until the war in the Middle East ends, Goldman Sachs has forecast, citing soaring tanker rates amid ship-to-ship transfers and attacks on vessels in the Persian Gulf. “Freight rates remain high because the Mideast conflict",
-      "scores": {
-        "commodity": 4.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.35,
-        "freshness": 0.775,
-        "importance": 3.836,
-        "final": 4.44
-      },
-      "rank_reasons": [
-        "region:commodity_specialist*1.35",
-        "category:commodity",
-        "tier:A*1.00/g1",
-        "commodity:oil:2",
-        "commodity:shipping:2",
-        "bridge:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "1",
-      "country_hint": "USA"
-    },
     {
       "id": "43425bba5700cbcf",
       "published_at": "2026-12-18T16:00:00+00:00",
@@ -459,7 +415,7 @@
       "title": {
         "original": "Iran’s Escalation Threatens to Send Oil Prices Even Higher",
         "original_lang": "en",
-        "ko": "이란 사태의 악화로 유가 추가 상승 위기"
+        "ko": null
       },
       "summary": "Brent rebounds to $90 as escalating Middle East supply risks threaten to outweigh weak Asian oil demand. ICE Brent is back at $90 per barrel, same level as it was last week, however recouping a $7-per-barrel mid-week drop. Iranian attacks on navigation in the Hormuz Strait have b",
       "scores": {
@@ -467,9 +423,9 @@
         "diplomacy": 1.0,
         "election": 0.0,
         "region_weight": 1.35,
-        "freshness": 0.954,
-        "importance": 3.611,
-        "final": 4.18
+        "freshness": 0.849,
+        "importance": 3.212,
+        "final": 3.718
       },
       "rank_reasons": [
         "region:commodity_specialist*1.35",
@@ -480,7 +436,7 @@
         "diplomacy:1",
         "bridge:1"
       ],
-      "translation_status": "ok",
+      "translation_status": "failed",
       "country_tier": "A",
       "info_grade": "2",
       "country_hint": "RUS"
@@ -503,7 +459,7 @@
       "title": {
         "original": "Oil Prices Surge Above $80 as Iran Strikes Eight Tankers",
         "original_lang": "en",
-        "ko": "이란이 유조선 8척을 공격하면서 유가가 80달러를 넘어 급등했습니다."
+        "ko": null
       },
       "summary": "Oil traders began the week considering whether more crude could reach China from the Western Hemisphere. By Thursday, a wave of tanker attacks had shifted attention back to the risks of moving oil out of the Middle East. The attacks helped lift prices as traders reassessed the co",
       "scores": {
@@ -511,9 +467,9 @@
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.35,
-        "freshness": 0.866,
-        "importance": 2.203,
-        "final": 2.55
+        "freshness": 0.77,
+        "importance": 1.959,
+        "final": 2.268
       },
       "rank_reasons": [
         "region:commodity_specialist*1.35",
@@ -523,53 +479,51 @@
         "commodity:shipping:1",
         "bridge:2"
       ],
-      "translation_status": "ok",
+      "translation_status": "failed",
       "country_tier": "A",
       "info_grade": "3",
       "country_hint": "CHN"
     },
     {
-      "id": "cec04e1cc75f15a4",
-      "published_at": "2026-12-18T11:00:24+00:00",
+      "id": "975035cf1406542a",
+      "published_at": "2026-12-18T18:04:00+00:00",
       "source": {
-        "id": "hellenic_shipping",
-        "name": "Hellenic Shipping News",
-        "region": "commodity_specialist",
+        "id": "interfax_ru",
+        "name": "Interfax",
+        "region": "russia",
         "slant": null
       },
-      "url": "https://www.hellenicshippingnews.com/oil-set-for-weekly-gain-above-5-as-tanker-attacks-heighten-supply-fears/",
-      "category": "commodity",
-      "commodities": [
-        "oil",
-        "shipping"
-      ],
+      "url": "https://www.interfax.ru/world/1137607",
+      "category": "diplomacy",
+      "commodities": [],
       "title": {
-        "original": "Oil set for weekly gain above 5% as tanker attacks heighten supply fears",
-        "original_lang": "en",
-        "ko": "유조선 공격으로 공급 차질 우려가 고조되면서 유가가 주간 5% 이상 상승할 전망"
+        "original": "Восемь стран призвали к прекращению огня на Черном море для экспорта зерна",
+        "original_lang": "ru",
+        "ko": null
       },
-      "summary": "Oil prices edged lower in Asian trading on Friday but remained on track for a weekly advance of more than 5%, as escalating attacks on merchant shipping across the Middle East heightened supply disruption concerns despite relatively resilient regional exports. As of 03:27 ET (08:",
+      "summary": "Экспорт зерна через Черное море необходимо восстановить как можно скорее, говорится в совместном заявлении по итогам переговоров в Берлине глав МИД ФРГ, Франции, Италии и Великобритании, Египта, Пакистана, Саудовской Аравии и Турции.\"Главы МИД призвали к немедленному прекращению ",
       "scores": {
-        "commodity": 4.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.35,
-        "freshness": 0.831,
-        "importance": 2.114,
-        "final": 2.446
+        "commodity": 0,
+        "diplomacy": 2.0,
+        "election": 1.0,
+        "region_weight": 1.25,
+        "freshness": 0.899,
+        "importance": 2.014,
+        "final": 2.24
       },
       "rank_reasons": [
-        "region:commodity_specialist*1.35",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:oil:3",
-        "commodity:shipping:1",
-        "bridge:2"
+        "region:russia*1.25",
+        "category:diplomacy",
+        "tier:A*1.00/g2",
+        "diplomacy:2",
+        "bridge:1",
+        "election:local:1"
       ],
-      "translation_status": "ok",
+      "translation_status": "failed",
       "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "USA"
+      "info_grade": "2",
+      "country_hint": "RUS",
+      "election_type": "local"
     },
     {
       "id": "931e94df18c9f33e",
@@ -588,7 +542,7 @@
       "title": {
         "original": "China and India Want Escape Clauses in 2027 Gulf Oil Contracts",
         "original_lang": "en",
-        "ko": "중국과 인도가 2027년 걸프 석유 계약에 탈퇴 조항을 원하고 있음"
+        "ko": null
       },
       "summary": "Chinese and Indian refiners demand flexibility and exemption clauses in the 2027 term contracts with the Middle Eastern producers following this year’s disruption to supplies amid the Iran war, industry sources have told Reuters. Just two weeks before the new year, refiners in th",
       "scores": {
@@ -596,9 +550,9 @@
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.35,
-        "freshness": 0.89,
-        "importance": 2.048,
-        "final": 2.37
+        "freshness": 0.792,
+        "importance": 1.821,
+        "final": 2.108
       },
       "rank_reasons": [
         "region:commodity_specialist*1.35",
@@ -606,10 +560,55 @@
         "tier:A*1.00/g1",
         "commodity:oil:2"
       ],
-      "translation_status": "ok",
+      "translation_status": "failed",
       "country_tier": "A",
       "info_grade": "1",
       "country_hint": "CHN"
+    },
+    {
+      "id": "221edec989f03e76",
+      "published_at": "2026-12-18T21:30:00+00:00",
+      "source": {
+        "id": "oilprice",
+        "name": "OilPrice.com",
+        "region": "commodity_specialist",
+        "slant": null
+      },
+      "url": "https://oilprice.com/Latest-Energy-News/World-News/Houthis-Claim-Attacks-on-Two-Saudi-Oil-Refineries.html",
+      "category": "commodity",
+      "commodities": [
+        "oil",
+        "gas",
+        "shipping"
+      ],
+      "title": {
+        "original": "Houthis Claim Attacks on Two Saudi Oil Refineries",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": "Yemen's Houthis claimed attacks on two Saudi oil refineries, two power stations, and a natural gas plant on Friday. Saudi Arabia has confirmed an attack on an electricity distribution station in Jazan, but has not reported damage to either refinery or the gas plant. The group tar",
+      "scores": {
+        "commodity": 3.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.35,
+        "freshness": 0.989,
+        "importance": 1.804,
+        "final": 2.088
+      },
+      "rank_reasons": [
+        "region:commodity_specialist*1.35",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:oil:1",
+        "commodity:gas:1",
+        "commodity:shipping:1",
+        "bridge:1"
+      ],
+      "translation_status": "failed",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "USA"
     },
     {
       "id": "e607d07500bef68c",
@@ -628,7 +627,7 @@
       "title": {
         "original": "Angola’s Oil Production Dips Below Government Target",
         "original_lang": "en",
-        "ko": "앙골라의 석유 생산량, 정부 목표치 하회"
+        "ko": null
       },
       "summary": "Angola’s crude oil production slipped in November to below 1 million barrels per day (bpd) and below the government’s expectations as one of Africa’s top oil producers still struggles to revive output two years after it left OPEC. Angola’s crude oil production averaged 978,645 bp",
       "scores": {
@@ -636,9 +635,9 @@
         "diplomacy": 1.0,
         "election": 0.0,
         "region_weight": 1.35,
-        "freshness": 0.941,
-        "importance": 1.965,
-        "final": 2.275
+        "freshness": 0.837,
+        "importance": 1.748,
+        "final": 2.023
       },
       "rank_reasons": [
         "region:commodity_specialist*1.35",
@@ -647,93 +646,184 @@
         "commodity:oil:3",
         "diplomacy:1"
       ],
-      "translation_status": "ok",
+      "translation_status": "failed",
       "country_tier": "A",
       "info_grade": "3",
       "country_hint": "USA"
     },
     {
-      "id": "bb3976cf78f24e1f",
-      "published_at": "2026-12-18T11:00:31+00:00",
+      "id": "0786fcf4532dd038",
+      "published_at": "2026-12-17T23:26:10+00:00",
+      "source": {
+        "id": "indian_express_world",
+        "name": "Indian Express World",
+        "region": "india",
+        "slant": null
+      },
+      "url": "https://indianexpress.com/article/world/us-iran-israel-war-live-updates-tehran-shot-down-us-drone-trump-qeshm-island-hormuz-shipping-india-oil-prices-11010654/",
+      "category": "commodity",
+      "commodities": [
+        "oil",
+        "shipping"
+      ],
+      "title": {
+        "original": "US-Iran War Live Updates: Iran’s IRGC warns tankers over unauthorised ship-to-ship oil transfers in Hormuz",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": "Iran War Strait of Hormuz",
+      "scores": {
+        "commodity": 2.0,
+        "diplomacy": 1.0,
+        "election": 0.0,
+        "region_weight": 1.3,
+        "freshness": 0.536,
+        "importance": 1.715,
+        "final": 1.946
+      },
+      "rank_reasons": [
+        "region:india*1.30",
+        "category:commodity",
+        "tier:A*1.00/g1",
+        "commodity:oil:1",
+        "commodity:shipping:1",
+        "diplomacy:1"
+      ],
+      "translation_status": "failed",
+      "country_tier": "A",
+      "info_grade": "1",
+      "country_hint": "IND"
+    },
+    {
+      "id": "a27e69a6f7661ae6",
+      "published_at": "2026-12-18T17:39:00+00:00",
+      "source": {
+        "id": "interfax_ru",
+        "name": "Interfax",
+        "region": "russia",
+        "slant": null
+      },
+      "url": "https://www.interfax.ru/business/1137604",
+      "category": "commodity",
+      "commodities": [
+        "oil",
+        "gas"
+      ],
+      "title": {
+        "original": "\"Узбекнефтегаз\", Condor Energies и SLB совместно изучат перспективные проекты в сфере газодобычи",
+        "original_lang": "ru",
+        "ko": null
+      },
+      "summary": "АО \"Узбекнефтегаз\", канадская компания Condor Energies Inc. и американская SLB (бывш. Schlumberger - ИФ) подписали предварительное соглашение о развитии перспективного трехстороннего сотрудничества, сообщает пресс-служба узбекской компании.\"Документ создает основу для взаимовыгод",
+      "scores": {
+        "commodity": 2.0,
+        "diplomacy": 0.0,
+        "election": 1.0,
+        "region_weight": 1.25,
+        "freshness": 0.889,
+        "importance": 1.578,
+        "final": 1.756
+      },
+      "rank_reasons": [
+        "region:russia*1.25",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:oil:1",
+        "commodity:gas:1",
+        "bridge:1",
+        "election:local:1"
+      ],
+      "translation_status": "failed",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "RUS",
+      "election_type": "local"
+    },
+    {
+      "id": "6b9c98ef354a2e52",
+      "published_at": "2026-12-18T18:00:57+00:00",
       "source": {
         "id": "hellenic_shipping",
         "name": "Hellenic Shipping News",
         "region": "commodity_specialist",
         "slant": null
       },
-      "url": "https://www.hellenicshippingnews.com/coal-scales-3-year-high-on-robust-demand/",
+      "url": "https://www.hellenicshippingnews.com/nord-gas-solutions-selected-to-supply-lng-cargo-handling-and-fuel-gas-supply-systems-for-a-new-12k-lng-bunkering-vessel/",
       "category": "commodity",
       "commodities": [
-        "gas",
-        "coal"
+        "oil",
+        "gas"
       ],
       "title": {
-        "original": "Coal Scales 3-Year High on Robust Demand",
+        "original": "Nord Gas Solutions selected to supply LNG Cargo Handling and Fuel Gas Supply systems for a new 12k LNG bunkering vessel",
         "original_lang": "en",
-        "ko": "견조한 수요에 힘입어 석탄 가격 3년 만에 최고치 기록"
+        "ko": null
       },
-      "summary": "Coal prices climbed above $160 per ton, reaching their highest levels in three years after the International Energy Agency projected that global consumption would hit another record in 2026. The outlook follows a war-related surge in natural gas prices, which has prompted several",
+      "summary": "Nord Gas Solutions has been selected to supply its Cargo Handling and Fuel Gas Supply systems for a new 12k LNG bunkering vessel (LNG BV) being built at Nantong CIMC Sinopacific Offshore & Engineering in China for a Chinese shipowner. The order was booked in Nord Gas Solutions or",
       "scores": {
         "commodity": 2.0,
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.35,
-        "freshness": 0.831,
-        "importance": 1.911,
-        "final": 2.212
+        "freshness": 0.898,
+        "importance": 1.444,
+        "final": 1.671
       },
       "rank_reasons": [
         "region:commodity_specialist*1.35",
         "category:commodity",
-        "tier:A*1.00/g1",
+        "tier:A*1.00/g3",
+        "commodity:oil:1",
         "commodity:gas:1",
-        "commodity:coal:1"
+        "bridge:3"
       ],
-      "translation_status": "ok",
+      "translation_status": "failed",
       "country_tier": "A",
-      "info_grade": "1",
-      "country_hint": "USA"
+      "info_grade": "3",
+      "country_hint": "CHN"
     },
     {
-      "id": "456864f8437711ca",
-      "published_at": "2026-12-18T17:28:16+00:00",
+      "id": "797f8424037adb67",
+      "published_at": "2026-12-18T19:56:45+00:00",
       "source": {
-        "id": "the_hindu",
-        "name": "The Hindu",
-        "region": "india",
+        "id": "aa_world",
+        "name": "Anadolu Agency",
+        "region": "turkey",
         "slant": null
       },
-      "url": "https://www.thehindu.com/news/national/singapore-flagged-oil-tanker-targeted-in-strait-of-hormuz-all-15-indian-seafarers-safe/article71830483.ece",
+      "url": "https://www.aa.com.tr/en/middle-east/oil-tanker-catches-fire-after-striking-naval-mine-east-of-strait-of-hormuz-iranian-navy/4164230",
       "category": "commodity",
       "commodities": [
-        "shipping"
+        "shipping",
+        "oil"
       ],
       "title": {
-        "original": "Singapore-flagged tanker carrying 15 Indians targeted in projectile attack in Strait of Hormuz; all crew safe",
+        "original": "Oil tanker catches fire after striking naval mine east of Strait of Hormuz: Iranian navy",
         "original_lang": "en",
-        "ko": "싱가포르 국적의 유조선이 호르무즈 해협에서 미사일 공격을 받았습니다. 유조선에는 인도인 15명이 탑승해 있었으며, 모든 승무원은 안전한 것으로 확인되었습니다."
+        "ko": null
       },
-      "summary": "The incident comes amid a series of attacks on commercial vessels transiting the strategically important waterway",
+      "summary": "Vessel entered restricted area after disabling identification equipment and ignoring warnings, navy says",
       "scores": {
-        "commodity": 2.0,
+        "commodity": 3.0,
         "diplomacy": 1.0,
         "election": 0.0,
         "region_weight": 1.3,
-        "freshness": 0.994,
-        "importance": 1.527,
-        "final": 1.733
+        "freshness": 0.947,
+        "importance": 1.424,
+        "final": 1.616
       },
       "rank_reasons": [
-        "region:india*1.30",
+        "region:turkey*1.30",
         "category:commodity",
-        "tier:A*1.00/g3",
+        "tier:B*0.72/g3",
+        "commodity:oil:1",
         "commodity:shipping:2",
         "diplomacy:1"
       ],
-      "translation_status": "ok",
-      "country_tier": "A",
+      "translation_status": "failed",
+      "country_tier": "B",
       "info_grade": "3",
-      "country_hint": "IND"
+      "country_hint": "TUR"
     },
     {
       "id": "6a69b147ea0a9421",
@@ -753,7 +843,7 @@
       "title": {
         "original": "IRGC Navy signals tougher response to vessels violating Strait of Hormuz regulations",
         "original_lang": "en",
-        "ko": "이란혁명수비대 해군, 호르무즈 해협 규정을 위반하는 선박에 대해 더 강력한 대응 예고"
+        "ko": null
       },
       "summary": "TEHRAN – The Islamic Revolution Guards Corps (IRGC) Navy has announced tighter intelligence monitoring of vessels involved in unauthorized ship-to-ship (STS) crude oil transfers, signaling a tougher approach toward ships violating Iran’s regulations in the Strait of Hormuz.",
       "scores": {
@@ -761,9 +851,9 @@
         "diplomacy": 1.0,
         "election": 0.0,
         "region_weight": 1.4,
-        "freshness": 0.962,
-        "importance": 1.446,
-        "final": 1.707
+        "freshness": 0.856,
+        "importance": 1.286,
+        "final": 1.518
       },
       "rank_reasons": [
         "region:mena*1.40",
@@ -773,95 +863,10 @@
         "commodity:shipping:1",
         "diplomacy:1"
       ],
-      "translation_status": "ok",
+      "translation_status": "failed",
       "country_tier": "B",
       "info_grade": "3",
       "country_hint": "SAU"
-    },
-    {
-      "id": "14ef00dfc919e724",
-      "published_at": "2026-12-18T15:48:45+00:00",
-      "source": {
-        "id": "tass_en",
-        "name": "TASS",
-        "region": "russia",
-        "slant": null
-      },
-      "url": "https://tass.com/politics/2238073",
-      "category": "commodity",
-      "commodities": [
-        "oil",
-        "gas"
-      ],
-      "title": {
-        "original": "Thailand interested in importing Russian LNG, companies in talks — Russian ambassador",
-        "original_lang": "en",
-        "ko": "태국, 러시아산 LNG 수입에 관심... 양국 기업 간 협상 진행 중 — 러시아 대사"
-      },
-      "summary": "According to Yevgeny Tomikhin, the kingdom previously purchased most of its energy resources, including oil and gas, from the Middle East",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 1.0,
-        "election": 0.0,
-        "region_weight": 1.25,
-        "freshness": 0.949,
-        "importance": 1.458,
-        "final": 1.622
-      },
-      "rank_reasons": [
-        "region:russia*1.25",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:oil:1",
-        "commodity:gas:1",
-        "diplomacy:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "RUS"
-    },
-    {
-      "id": "81003c0f826dbc70",
-      "published_at": "2026-12-18T11:30:00+00:00",
-      "source": {
-        "id": "oilprice",
-        "name": "OilPrice.com",
-        "region": "commodity_specialist",
-        "slant": null
-      },
-      "url": "https://oilprice.com/Latest-Energy-News/World-News/China-Bound-Tankers-Carrying-13-Million-Barrels-of-Venezuelan-Oil-Make-U-Turn.html",
-      "category": "commodity",
-      "commodities": [
-        "oil",
-        "shipping"
-      ],
-      "title": {
-        "original": "China-Bound Tankers Carrying 1.3 Million Barrels of Venezuelan Oil Make U-Turn",
-        "original_lang": "en",
-        "ko": "베네수엘라산 원유 130만 배럴을 실은 중국행 유조선, 항로 변경"
-      },
-      "summary": "Two tankers carrying Venezuelan crude that earlier this month were signaling arrivals in China are now bound for Malaysia and Singapore, tanker-tracking data monitored by Bloomberg show, in a sign that Chinese refiners may have to wait longer to eventually receive their first Ven",
-      "scores": {
-        "commodity": 3.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.35,
-        "freshness": 0.842,
-        "importance": 1.395,
-        "final": 1.614
-      },
-      "rank_reasons": [
-        "region:commodity_specialist*1.35",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:oil:2",
-        "commodity:shipping:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "CHN"
     },
     {
       "id": "18f337fe7747c94a",
@@ -880,7 +885,7 @@
       "title": {
         "original": "The Red Sea Could Become the Next Strait of Hormuz",
         "original_lang": "en",
-        "ko": "홍해가 다음 호르무즈 해협이 될 수 있다"
+        "ko": null
       },
       "summary": "The next major conflict over the Red Sea may be much closer than it appeared even a few weeks ago. Ethiopia is pushing for access to Eritrea's coast, and Eritrea is preparing its defense. Fighting has intensified in northern Ethiopia, Eritrea is reportedly mobilizing troops, and ",
       "scores": {
@@ -888,9 +893,9 @@
         "diplomacy": 1.0,
         "election": 0.0,
         "region_weight": 1.35,
-        "freshness": 0.866,
-        "importance": 1.33,
-        "final": 1.54
+        "freshness": 0.77,
+        "importance": 1.183,
+        "final": 1.369
       },
       "rank_reasons": [
         "region:commodity_specialist*1.35",
@@ -899,7 +904,7 @@
         "commodity:shipping:2",
         "diplomacy:1"
       ],
-      "translation_status": "ok",
+      "translation_status": "failed",
       "country_tier": "A",
       "info_grade": "3",
       "country_hint": "USA"
@@ -921,7 +926,7 @@
       "title": {
         "original": "Iran's Factories Lose Power as Gas Shortages Worsen",
         "original_lang": "en",
-        "ko": "가스 부족 사태가 악화되면서 이란의 공장들이 전력 공급을 받지 못하고 있다."
+        "ko": null
       },
       "summary": "Iran is keeping universities closed and cutting electricity to industrial parks for as many as three days a week as natural gas shortages worsen, with some of the production capacity lost during the war not expected to recover until 2028. Iran's National Iranian Gas Company warne",
       "scores": {
@@ -929,9 +934,9 @@
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.35,
-        "freshness": 0.995,
-        "importance": 1.144,
-        "final": 1.324
+        "freshness": 0.885,
+        "importance": 1.018,
+        "final": 1.178
       },
       "rank_reasons": [
         "region:commodity_specialist*1.35",
@@ -939,7 +944,7 @@
         "tier:A*1.00/g1",
         "commodity:gas:1"
       ],
-      "translation_status": "ok",
+      "translation_status": "failed",
       "country_tier": "A",
       "info_grade": "1",
       "country_hint": "USA"
@@ -959,7 +964,7 @@
       "title": {
         "original": "Rubio, Vance running on presidential ticket would be 'great': Trump",
         "original_lang": "en",
-        "ko": "트럼프, \"루비오와 밴스가 대통령 선거에 출마한다면 '훌륭할 것'\""
+        "ko": null
       },
       "summary": "U.S. President Donald Trump voiced support Thursday for a joint 2028 presidential ticket featuring Vice President JD Vance and Secretary of State Marco Rubio, though he stopped sho...",
       "scores": {
@@ -967,9 +972,9 @@
         "diplomacy": 0.0,
         "election": 1.2,
         "region_weight": 1.3,
-        "freshness": 0.567,
-        "importance": 1.14,
-        "final": 1.293
+        "freshness": 0.504,
+        "importance": 1.014,
+        "final": 1.15
       },
       "rank_reasons": [
         "region:turkey*1.30",
@@ -978,53 +983,213 @@
         "election:cabinet_reshuffle:1.2",
         "cabinet_reshuffle"
       ],
-      "translation_status": "ok",
+      "translation_status": "failed",
       "country_tier": "B",
       "info_grade": "1",
       "country_hint": "TUR",
       "election_type": "cabinet_reshuffle"
     },
     {
-      "id": "592f03e4bbaa83c7",
-      "published_at": "2026-12-18T17:36:01+00:00",
+      "id": "3056e230b39ecf74",
+      "published_at": "2026-12-18T16:30:00+00:00",
       "source": {
-        "id": "rt_ru",
-        "name": "RT Russian",
+        "id": "oilprice",
+        "name": "OilPrice.com",
+        "region": "commodity_specialist",
+        "slant": null
+      },
+      "url": "https://oilprice.com/Latest-Energy-News/World-News/Russias-Subsidies-for-Fuel-Producers-Double-to-Record-High.html",
+      "category": "commodity",
+      "commodities": [
+        "oil"
+      ],
+      "title": {
+        "original": "Russia’s Subsidies for Fuel Producers Double to Record High",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": "Russia is set to pay record-high annual subsidies to its fuel producers, more than double the 2025 expense, while its fuel production has been hit by incessant Ukrainian drone strikes. Russia has a so-called damper mechanism as a form of fuel subsidy. Under this mechanism in plac",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.35,
+        "freshness": 0.861,
+        "importance": 0.99,
+        "final": 1.146
+      },
+      "rank_reasons": [
+        "region:commodity_specialist*1.35",
+        "category:commodity",
+        "tier:A*1.00/g1",
+        "commodity:oil:1"
+      ],
+      "translation_status": "failed",
+      "country_tier": "A",
+      "info_grade": "1",
+      "country_hint": "RUS"
+    },
+    {
+      "id": "6cbaae4d5a6f221f",
+      "published_at": "2026-12-18T18:29:26+00:00",
+      "source": {
+        "id": "tass_en",
+        "name": "TASS",
         "region": "russia",
         "slant": null
       },
-      "url": "https://russiatoday.ru/nopolitics/news/1725514-horeograf-averbuh-trusova?utm_source=rss&utm_medium=rss&utm_campaign=RSS",
+      "url": "https://tass.com/world/2238145",
+      "category": "election",
+      "commodities": [],
+      "title": {
+        "original": "Vitali Neagu sworn in as Transnistria’s president",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": "Neagu became the fourth president of Transnistria after garnering 72.77% of votes at the presidential election",
+      "scores": {
+        "commodity": 0,
+        "diplomacy": 0.0,
+        "election": 1.0,
+        "region_weight": 1.25,
+        "freshness": 0.91,
+        "importance": 1.003,
+        "final": 1.116
+      },
+      "rank_reasons": [
+        "region:russia*1.25",
+        "category:election",
+        "tier:A*1.00/g1",
+        "election:presidential:1"
+      ],
+      "translation_status": "failed",
+      "country_tier": "A",
+      "info_grade": "1",
+      "country_hint": "RUS",
+      "election_type": "presidential"
+    },
+    {
+      "id": "e735bd03e3f62001",
+      "published_at": "2026-08-07T12:57:08+00:00",
+      "source": {
+        "id": "nhk_business",
+        "name": "NHK (Business)",
+        "region": "japan",
+        "slant": null
+      },
+      "url": "http://www3.nhk.or.jp/news/html/20260807/k10015199621000.html",
+      "category": "cabinet_reshuffle",
+      "commodities": [],
+      "title": {
+        "original": "食料品の消費税減税 ねらいは カギを握る片山財務相に聞く",
+        "original_lang": "ja",
+        "ko": null
+      },
+      "summary": "暮らしに関わる食料品の消費税減税。カギを握る片山財務大臣が閣議決定後、NHKのインタビューに応じました。財源は確保できるのか。足元の財務省内に反対論はないのか。ニュースウオッチ9の広内キャスターが直撃しました。",
+      "scores": {
+        "commodity": 0,
+        "diplomacy": 0.0,
+        "election": 1.2,
+        "region_weight": 1.25,
+        "freshness": 0.35,
+        "importance": 0.978,
+        "final": 1.088
+      },
+      "rank_reasons": [
+        "region:japan*1.25",
+        "category:cabinet_reshuffle",
+        "tier:A*1.00/g1",
+        "election:cabinet_reshuffle:1.2",
+        "cabinet_reshuffle"
+      ],
+      "translation_status": "failed",
+      "country_tier": "A",
+      "info_grade": "1",
+      "country_hint": "JPN",
+      "election_type": "cabinet_reshuffle"
+    },
+    {
+      "id": "d99d6b2e0eb4a9a3",
+      "published_at": "2026-12-18T17:25:27+00:00",
+      "source": {
+        "id": "tass_en",
+        "name": "TASS",
+        "region": "russia",
+        "slant": null
+      },
+      "url": "https://tass.com/economy/2238125",
       "category": "commodity",
       "commodities": [
-        "rice",
-        "gold"
+        "oil",
+        "gas"
       ],
       "title": {
-        "original": "Хореограф Авербух: Трусова начала путь к возвращению без громких обещаний",
-        "original_lang": "ru",
-        "ko": "안무가 아베르부흐: 트루소바는 거창한 약속 없이 복귀를 향한 여정을 시작했습니다."
+        "original": "Russneft to produce 5.7 mln tons of oil, 2 bln cubic meters of gas in 2026",
+        "original_lang": "en",
+        "ko": null
       },
-      "summary": "Хореограф и продюсер Илья Авербух предположил, что главным стимулом для возвращения фигуристки Александры Трусовой в большой спорт после родов стало стремление завоевать олимпийское золото. Читать далее",
+      "summary": "The company's targets for natural gas sales and utilization will be met in full",
       "scores": {
         "commodity": 2.0,
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.25,
-        "freshness": 0.998,
-        "importance": 1.102,
-        "final": 1.225
+        "freshness": 0.883,
+        "importance": 0.975,
+        "final": 1.085
       },
       "rank_reasons": [
         "region:russia*1.25",
         "category:commodity",
         "tier:A*1.00/g3",
-        "commodity:rice:1",
-        "commodity:gold:1"
+        "commodity:oil:1",
+        "commodity:gas:1"
       ],
-      "translation_status": "ok",
+      "translation_status": "failed",
       "country_tier": "A",
       "info_grade": "3",
       "country_hint": "RUS"
+    },
+    {
+      "id": "cec9faea0775c408",
+      "published_at": "2026-12-18T18:36:59+00:00",
+      "source": {
+        "id": "middle_east_eye",
+        "name": "Middle East Eye",
+        "region": "mena",
+        "slant": null
+      },
+      "url": "https://www.middleeasteye.net/live-blog/live-blog-update/us-issues-new-iran-related-sanctions-targeting-petroleum-and",
+      "category": "commodity",
+      "commodities": [
+        "oil"
+      ],
+      "title": {
+        "original": "US issues new Iran-related sanctions targeting petroleum and petrochemical products trade",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": "US issues new Iran-related sanctions targeting petroleum and petrochemical products trade The United States issued new Iran-related sanctions on Friday targeting Tehran's petroleum and petrochemical products trade, the State Department said. Sanctions are aimed at cutting off Ira",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 1.0,
+        "election": 0.0,
+        "region_weight": 1.4,
+        "freshness": 0.913,
+        "importance": 0.898,
+        "final": 1.06
+      },
+      "rank_reasons": [
+        "region:mena*1.40",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:oil:1",
+        "diplomacy:1"
+      ],
+      "translation_status": "failed",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "USA"
     },
     {
       "id": "3dacd35cf5052969",
@@ -1044,7 +1209,7 @@
       "title": {
         "original": "Gold, silver prices fall again amid fears of further Fed rate hikes",
         "original_lang": "en",
-        "ko": "연준의 추가 금리 인상 우려로 금, 은 가격이 다시 하락했습니다."
+        "ko": null
       },
       "summary": "At the time of writing, gold futures on Comex were trading at around $3,695 per ounce, while silver was hovering around $43 per ounce",
       "scores": {
@@ -1052,9 +1217,9 @@
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.3,
-        "freshness": 0.756,
-        "importance": 0.962,
-        "final": 1.092
+        "freshness": 0.673,
+        "importance": 0.856,
+        "final": 0.971
       },
       "rank_reasons": [
         "region:india*1.30",
@@ -1064,50 +1229,10 @@
         "commodity:silver:1",
         "bridge:1"
       ],
-      "translation_status": "ok",
+      "translation_status": "failed",
       "country_tier": "A",
       "info_grade": "3",
       "country_hint": "IND"
-    },
-    {
-      "id": "e735bd03e3f62001",
-      "published_at": "2026-08-07T12:57:08+00:00",
-      "source": {
-        "id": "nhk_business",
-        "name": "NHK (Business)",
-        "region": "japan",
-        "slant": null
-      },
-      "url": "http://www3.nhk.or.jp/news/html/20260807/k10015199621000.html",
-      "category": "cabinet_reshuffle",
-      "commodities": [],
-      "title": {
-        "original": "食料品の消費税減税 ねらいは カギを握る片山財務相に聞く",
-        "original_lang": "ja",
-        "ko": "식료품 소비세 감세 목표는 열쇠를 쥔 가타야마 재무상에게 듣는다"
-      },
-      "summary": "暮らしに関わる食料品の消費税減税。カギを握る片山財務大臣が閣議決定後、NHKのインタビューに応じました。財源は確保できるのか。足元の財務省内に反対論はないのか。ニュースウオッチ9の広内キャスターが直撃しました。",
-      "scores": {
-        "commodity": 0,
-        "diplomacy": 0.0,
-        "election": 1.2,
-        "region_weight": 1.25,
-        "freshness": 0.35,
-        "importance": 0.978,
-        "final": 1.088
-      },
-      "rank_reasons": [
-        "region:japan*1.25",
-        "category:cabinet_reshuffle",
-        "tier:A*1.00/g1",
-        "election:cabinet_reshuffle:1.2",
-        "cabinet_reshuffle"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "1",
-      "country_hint": "JPN",
-      "election_type": "cabinet_reshuffle"
     },
     {
       "id": "befe5f414f6ebe76",
@@ -1127,7 +1252,7 @@
       "title": {
         "original": "Iran steps up attacks on tankers around Strait of Hormuz to squeeze oil trade",
         "original_lang": "en",
-        "ko": "이란, 석유 거래를 압박하기 위해 호르무즈 해협 주변 유조선 공격 강화"
+        "ko": null
       },
       "summary": "Ships suffer one of the heaviest weeks of attacks since US and Israel launched the latest war",
       "scores": {
@@ -1147,7 +1272,7 @@
         "commodity:shipping:1",
         "diplomacy:1"
       ],
-      "translation_status": "ok",
+      "translation_status": "failed",
       "country_tier": "A",
       "info_grade": "1",
       "country_hint": "USA"
@@ -1169,7 +1294,7 @@
       "title": {
         "original": "Iran hits at least eight oil tankers in a day, sources say",
         "original_lang": "en",
-        "ko": "소식통에 따르면 이란이 하루에 최소 8척의 유조선을 공격했다고 합니다."
+        "ko": null
       },
       "summary": "The attacks mark the biggest number of strikes in a single day since the U.S.-Israeli war with Iran began in February.",
       "scores": {
@@ -1177,9 +1302,9 @@
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.25,
-        "freshness": 0.668,
-        "importance": 0.768,
-        "final": 0.855
+        "freshness": 0.594,
+        "importance": 0.683,
+        "final": 0.76
       },
       "rank_reasons": [
         "region:japan*1.25",
@@ -1187,51 +1312,50 @@
         "tier:A*1.00/g1",
         "commodity:oil:1"
       ],
-      "translation_status": "ok",
+      "translation_status": "failed",
       "country_tier": "A",
       "info_grade": "1",
       "country_hint": "JPN"
     },
     {
-      "id": "40ffc58761f7e133",
-      "published_at": "2026-12-18T13:57:00+00:00",
+      "id": "f80fb716427d6222",
+      "published_at": "2026-12-18T21:44:09+00:00",
       "source": {
-        "id": "daily_sabah",
-        "name": "Daily Sabah",
-        "region": "turkey",
-        "slant": null
+        "id": "ltn",
+        "name": "Liberty Times",
+        "region": "taiwan",
+        "slant": "pan_green"
       },
-      "url": "https://www.dailysabah.com/business/economy/irans-economy-is-under-siege-but-resisting-collapse",
+      "url": "https://ec.ltn.com.tw/article/breakingnews/5677397",
       "category": "commodity",
       "commodities": [
-        "oil"
+        "silver"
       ],
       "title": {
-        "original": "Iran's economy is under siege, but resisting collapse",
-        "original_lang": "en",
-        "ko": "이란 경제는 위기에 처해 있지만 붕괴는 피하고 있다"
+        "original": "輝達晶片走私盧特尼克甩鍋台灣 美議員批：哪裡生產都不應流向中國",
+        "original_lang": "zh-TW",
+        "ko": null
       },
-      "summary": "Iran has weathered some of the toughest sanctions in its history, nearly 10 months of conflict and a U.S. naval blockade that has all ​but choked off crude exports. But its economy...",
+      "summary": "首次上稿 12-18 22:13更新時間 12-19 05:44 美國商務部長盧特尼克17日針對先進晶片流入中國議題，在參議院銀行委員會公開聽證會上數度提到台灣，「我...…",
       "scores": {
         "commodity": 1.0,
-        "diplomacy": 1.0,
+        "diplomacy": 0.0,
         "election": 0.0,
-        "region_weight": 1.3,
-        "freshness": 0.902,
-        "importance": 0.639,
-        "final": 0.725
+        "region_weight": 1.25,
+        "freshness": 0.995,
+        "importance": 0.55,
+        "final": 0.611
       },
       "rank_reasons": [
-        "region:turkey*1.30",
+        "region:taiwan*1.25",
         "category:commodity",
-        "tier:B*0.72/g3",
-        "commodity:oil:1",
-        "diplomacy:1"
+        "tier:A*1.00/g3",
+        "commodity:silver:1"
       ],
-      "translation_status": "ok",
-      "country_tier": "B",
+      "translation_status": "failed",
+      "country_tier": "A",
       "info_grade": "3",
-      "country_hint": "TUR"
+      "country_hint": "CHN"
     },
     {
       "id": "ca816ea764a28f53",
@@ -1250,7 +1374,7 @@
       "title": {
         "original": "Houthis claim string of strikes on Saudi Arabia and Yemen",
         "original_lang": "en",
-        "ko": "후티 반군, 사우디아라비아와 예멘에 대한 일련의 공격 주장"
+        "ko": null
       },
       "summary": "Houthis claim string of strikes on Saudi Arabia and Yemen The Houthis have claimed five attacks on sites in Saudi Arabia and Yemen. The group's military spokesman, Yahya Saree, said in a statement that the attacks targeted Riyadh's \"oil refinery, distillation towers, and the nint",
       "scores": {
@@ -1258,9 +1382,9 @@
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.4,
-        "freshness": 0.934,
-        "importance": 0.484,
-        "final": 0.572
+        "freshness": 0.831,
+        "importance": 0.431,
+        "final": 0.508
       },
       "rank_reasons": [
         "region:mena*1.40",
@@ -1269,130 +1393,10 @@
         "commodity:oil:1",
         "bridge:1"
       ],
-      "translation_status": "ok",
+      "translation_status": "failed",
       "country_tier": "B",
       "info_grade": "3",
       "country_hint": "SAU"
-    },
-    {
-      "id": "f80fb716427d6222",
-      "published_at": "2026-12-18T14:13:09+00:00",
-      "source": {
-        "id": "ltn",
-        "name": "Liberty Times",
-        "region": "taiwan",
-        "slant": "pan_green"
-      },
-      "url": "https://ec.ltn.com.tw/article/breakingnews/5677397",
-      "category": "commodity",
-      "commodities": [
-        "silver"
-      ],
-      "title": {
-        "original": "輝達晶片走私盧特尼克甩鍋台灣 美議員批：哪裡生產都不應流向中國",
-        "original_lang": "zh-TW",
-        "ko": "엔비디아 칩 밀수 사건, 루트닉이 대만 탓으로 돌리자 미국 의원 비판: 어디서 생산하든 중국으로 유입돼서는 안 돼"
-      },
-      "summary": "美國商務部長盧特尼克17日針對先進晶片流入中國議題，在參議院銀行委員會公開聽證會上數度提到台灣，「我不了解為什麼我們一直談論（晶片）走私，這些全都在台灣製造，必須回到美國生產」...…",
-      "scores": {
-        "commodity": 1.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.25,
-        "freshness": 0.908,
-        "importance": 0.501,
-        "final": 0.558
-      },
-      "rank_reasons": [
-        "region:taiwan*1.25",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:silver:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "CHN"
-    },
-    {
-      "id": "f6ca90cfd290dba3",
-      "published_at": "2026-12-18T15:58:02+00:00",
-      "source": {
-        "id": "ltn",
-        "name": "Liberty Times",
-        "region": "taiwan",
-        "slant": "pan_green"
-      },
-      "url": "https://ec.ltn.com.tw/article/breakingnews/5677444",
-      "category": "commodity",
-      "commodities": [
-        "silver"
-      ],
-      "title": {
-        "original": "就是要查「客戶的客戶的客戶」 盧特尼克：輝達若沒做好KYC重罰",
-        "original_lang": "zh-TW",
-        "ko": "'고객의 고객의 고객'을 조사해야 한다. 루트닉: 엔비디아가 KYC를 제대로 하지 않으면 중징계"
-      },
-      "summary": "美國商務部長盧特尼克17日在參議院聽證會上說，如果美國政府發現輝達未能妥善審查客戶，將可能面臨重罰。輝達執行長黃仁勳3日在參院銀行委員會的公開聽證會上說，要晶片製造商掌握...…",
-      "scores": {
-        "commodity": 1.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.25,
-        "freshness": 0.954,
-        "importance": 0.379,
-        "final": 0.422
-      },
-      "rank_reasons": [
-        "region:taiwan*1.25",
-        "category:commodity",
-        "tier:B*0.72/g3",
-        "commodity:silver:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "B",
-      "info_grade": "3",
-      "country_hint": "TWN"
-    },
-    {
-      "id": "e5bfee3213abbab3",
-      "published_at": "2026-12-18T00:36:02+00:00",
-      "source": {
-        "id": "cgtn_world",
-        "name": "CGTN",
-        "region": "china",
-        "slant": null
-      },
-      "url": "https://newsus.cgtn.com/news/2026-12-18/Protesters-in-Yemen-s-Taiz-demand-an-end-to-Houthi-blockade-1SXZR7Db2Jq/p.html?UTM_Source=cgtn&UTM_Medium=rss&UTM_Campaign=World",
-      "category": "commodity",
-      "commodities": [
-        "shipping"
-      ],
-      "title": {
-        "original": "Protesters in Yemen’s Taiz demand an end to Houthi blockade",
-        "original_lang": "en",
-        "ko": "예멘 타이즈의 시위대, 후티 반군의 봉쇄 해제를 요구하다"
-      },
-      "summary": "Protesters in Yemen’s Taiz demand an end to Houthi blockade",
-      "scores": {
-        "commodity": 1.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.25,
-        "freshness": 0.622,
-        "importance": 0.343,
-        "final": 0.382
-      },
-      "rank_reasons": [
-        "region:china*1.25",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:shipping:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "CHN"
     }
   ]
 }
