@@ -11,9 +11,12 @@ from zipfile import ZipFile
 
 from metals import PRODUCTS, TYPES, pinned
 from regional import REGIONS
+from latin_america import HISTORY_LINKS
+from usgs import EXCLUDED
 
 # Source facility ID -> ICMM ID, ISO3 and exact source name. Never match by distance.
 LINKS = {
+    **HISTORY_LINKS,
     "COM00086.00": ("ICMM07969", "IDN", "Bakan"),
     "COM00104.00": ("ICMM07983", "IDN", "Batu Hijau"),
     "COM00192.00": ("ICMM21653", "PHL", "Cagdianao"),
@@ -42,8 +45,11 @@ LINKS = {
 }
 ROOT = "open_database_mining/data/"
 ORES = {"O.Al": "bauxite", "O.Au": "gold", "O.Ni": "nickel", "O.Cu": "copper"}
-METAL = {"Me.Au": "gold", "Me.Ag": "silver", "Me.Cu": "copper", "Me.Ni": "nickel"}
-OUTPUT = {"Copper rods": "copper", "Copper anode": "copper", "Copper cathode": "copper",
+METAL = {"Me.Co": "cobalt", "Me.Pb": "lead", "Me.Zn": "zinc", "Me.Sn": "tin",
+         "Me.Au": "gold", "Me.Ag": "silver", "Me.Cu": "copper", "Me.Ni": "nickel"}
+OUTPUT = {"Refined Zinc": "zinc", "Refined Gold": "gold", "Copper Cathode": "copper",
+          "Blister copper": "copper", "Copper Anode": "copper",
+          "Copper rods": "copper", "Copper anode": "copper", "Copper cathode": "copper",
           "Aluminium": "aluminum", "Refined gold": "gold", "Refined Silver": "silver",
           "Refined Nickel": "nickel"}
 UNVERIFIED = re.compile(r"estimat|proxy|calculat|adjust|partial year", re.I)
@@ -106,7 +112,12 @@ def attach_history(cache, cross, shards, audit):
                 site = sites[uid]
                 report = reports[row["source_id"]]
                 ref = table + ":" + row["id"]
-                if UNVERIFIED.search(report["sources"] + " " + row["comment"]):
+                # Latin America includes calculated totals, third-party ore, gold
+                # equivalents and proxies from Canadian refining of Cuban material.
+                if uid in HISTORY_LINKS and row["comment"].strip() not in ("", "run-of-mine production"):
+                    excluded["unreviewed_or_derived_history"].append(ref)
+                    continue
+                if EXCLUDED.search(str(report)) or UNVERIFIED.search(report["sources"] + " " + row["comment"]):
                     excluded["source_or_comment"].append(ref)
                     continue
                 product, basis = series(table, row, materials)

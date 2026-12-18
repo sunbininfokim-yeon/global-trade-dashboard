@@ -9,9 +9,10 @@ from pathlib import Path
 from metals import TYPES, GA_IDS, PRODUCTS
 from usgs import LINKS as USGS_LINKS
 from usgs_geo import POINTS
+from review_queue import QUEUE_PATH, review
 from production import LINKS, UNVERIFIED, regional_metals
-from regional import (DETAILS, EXTRACTION, FURNACES, HISTORY_BASIS, JOINT_LINKS,
-                      QUEUE, REGIONS, SEA, coverage, in_scope)
+from regional import (DETAILS, REGIONAL_TYPES, FURNACES, HISTORY_BASIS, JOINT_LINKS,
+                      QUEUE, REGIONS, HISTORIES, HISTORY_REGION, coverage, in_scope)
 from build import DATA, METALS, MODULES, SOURCES, country_index, encode, generate, source
 
 CHECKS = {"ok", "near_border", "offshore_ok", "mismatch"}
@@ -99,7 +100,7 @@ def validate_record(f, iso):
                     and ((uid in POINTS and fid == "usgs:" + uid) or
                          (uid in USGS_LINKS and fid == "icmm:ICMM" + USGS_LINKS[uid][1]))
                     and m["commodity"] in f["commodities"]
-                    and m["scope"] in ("mine", "operator", "refinery") and m["kind"] == "production", fid)
+                    and m["scope"] in ("mine", "operator", "refinery", "project") and m["kind"] == "production", fid)
         elif kind in TYPES:
             target, expected_iso, _ = LINKS.get(m.get("facility_id"), (None, None, None))
             require(key == "icmm" and (fid, iso) == ("icmm:" + str(target), expected_iso)
@@ -120,12 +121,11 @@ def load_bundle(folder):
 
 def validate_regional(shards, manifest, audit):
     require(manifest["regional_detail"] == {k: list(v) for k, v in REGIONS.items()} and
-            manifest["regional_types"]["southeast_asia"] == list(EXTRACTION) and
+            manifest["regional_types"] == REGIONAL_TYPES and
             manifest["expansion_order"] == QUEUE, "regional scope")
     unit_ids = set()
     history = set()
     joint = set()
-    sea = audit["southeast_asia"]
     for iso, items in shards.items():
         for f in items:
             fid = f["id"]
@@ -138,18 +138,18 @@ def validate_regional(shards, manifest, audit):
             key = fid.partition(":")[0].removeprefix("gem-")
             detail = f["detail"]
             require(DETAILS[key].keys() <= detail.keys(), fid)
-            if iso in SEA and key == "gcmt":
+            if iso in HISTORY_REGION and key == "gcmt":
                 require({"district", "locality"} <= detail.keys(), fid)
             for metric in f["metrics"]:
                 if metric["basis"] == HISTORY_BASIS:
                     pair = (fid.split(":")[1], metric["year"])
-                    require(iso in SEA and key == "gcmt" and metric["kind"] == "production"
+                    require(iso in HISTORY_REGION and key == "gcmt" and metric["kind"] == "production"
                             and metric["unit"] == "Mt" and pair not in history, fid)
                     history.add(pair)
             for project in detail.get("projects", []):
                 require(key == "goget" and re.fullmatch(r"L\d+", project["id"]) and
                         string(project["name"]) and fid != "gem-goget:" + project["id"], fid)
-                if iso in SEA and project["country_iso3"] != iso:
+                if iso in HISTORY_REGION and project["country_iso3"] != iso:
                     pair = (project["id"], fid.split(":")[1])
                     require(pair in JOINT_LINKS and JOINT_LINKS[pair][:2] == (project["country_iso3"], iso)
                             and project["name"].endswith(JOINT_LINKS[pair][2]), fid)
@@ -164,14 +164,13 @@ def validate_regional(shards, manifest, audit):
                 unit_ids.add(uid)
     for region, scope in REGIONS.items():
         require(coverage(shards, scope) == audit[region]["countries"], region)
-    require(joint == {(r["project_id"], r["field_id"]) for r in sea["cross_border_links"]},
+    require(joint == JOINT_LINKS.keys() == {(r["project_id"], r["field_id"]) for region in HISTORIES
+                      for r in audit[region]["cross_border_links"]},
             "joint project mismatch")
-    require(not history.intersection((r["id"], r["year"]) for r in sea["excluded_history"]),
+    require(not history.intersection((r["id"], r["year"]) for region in HISTORIES
+                                     for r in audit[region]["excluded_history"]),
             "estimated output leaked into production history")
-    print("Southeast Asia", sum(c["facilities"] or 0 for c in sea["countries"].values()),
-          "facilities,", len(history), "reported annual observations")
-    print("MENA", sum(c["facilities"] or 0 for c in audit["mena"]["countries"].values()),
-          "facilities,", len(unit_ids), "furnaces")
+    print("Regional GEM", len(history), "reported annual observations,", len(unit_ids), "furnaces")
 
 
 def validate_summary(data, records, audit):
@@ -221,7 +220,7 @@ def validate_summary(data, records, audit):
                 for m in ref.get("production", []):
                     require(number(m["value"]) and m["value"] >= 0 and string(m["basis"]) and
                             string(m["unit"]) and m["source"] == "myb_reports" and
-                            m["year"] in (2023, 2024) and m["scope"] in ("operator", "mine", "refinery")
+                            m["year"] in (2023, 2024) and m["scope"] in ("operator", "mine", "refinery", "project")
                             and type(m["line"]) is int, uid)
                     counts["site_observations"] += 1
                     if target:
@@ -290,7 +289,23 @@ def validate(bundle):
     require(counts == audit["counts"], "audit counts")
     require({r["id"] for r in audit["mismatches"]} ==
             {k for k, f in records.items() if f["geo_check"] == "mismatch"}, "mismatch list")
-    require(manifest["review_required"] == bool(counts["mismatch"]), "review status")
+    require(len(audit["mismatches"]) == counts["mismatch"] and
+            len(audit["missing_points"]) == counts["no_point"], "duplicate location rows")
+    require(audit["boundary_source"] == "ne10m" and all(
+        re.fullmatch("[A-Z]{3}", iso) and string(region)
+        for iso, region in audit["boundary_regions"].items()), "boundary codes")
+    for row in audit["mismatches"]:
+        f = records[row["id"]]
+        require(row["country"] == f["country_iso3"] and row["lon"] == f["location"]["lon"]
+                and row["lat"] == f["location"]["lat"] and string(row["map_id"])
+                and row["reason"] in {"offshore_other", "inside_other", "outside_tolerance", "missing_feature"},
+                "mismatch evidence")
+    require(all(v is None or type(v) is bool for v in audit["swap_checks"].values()), "swap evidence")
+    queue, related = review(records, audit)
+    require(bundle.get(QUEUE_PATH) == queue, "missing, duplicate or invalid review items")
+    require(all(f.get("related_iso3") == related[fid] for fid, f in records.items()), "related countries")
+    require(manifest["review_required"] is bool(queue["pending"]), "review status")
+    print("Location reviews:", len(queue["pending"]), "pending,", len(queue["decided"]), "decided")
     require(set(audit["missing_points"]) ==
             {k for k, f in records.items() if f["geo_check"] is None}, "missing coordinates")
     print(len(index), "index countries,", len(shards), "shards,", len(records), "facilities")
@@ -305,10 +320,10 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--data", type=Path, default=DATA)
     p.add_argument("--cache", type=Path, help="rebuild and compare every output byte")
-    p.add_argument("--draft", action="store_true", help="report unresolved mismatches without release approval")
+    p.add_argument("--draft", action="store_true", help="report pending location reviews without release approval")
     args = p.parse_args()
     bundle = load_bundle(args.data)
-    counts = validate(bundle)
+    validate(bundle)
     sizes = sorted([(len((args.data / k).read_bytes()), k) for k in bundle if k.startswith("countries/")],
                    reverse=True)
     print("index.json", (args.data / "index.json").stat().st_size, "bytes")
@@ -321,8 +336,8 @@ def main():
         for name, obj in expected.items():
             require((args.data / name).read_bytes() == encode(name, obj), name)
         print("Verified against pinned workbooks and map. Missing crosswalk entries: 0")
-    if counts["mismatch"] and not args.draft:
-        raise SystemExit(f"{counts['mismatch']} unresolved mismatches, release blocked")
+    if bundle["manifest.json"]["review_required"] and not args.draft:
+        raise SystemExit(f"{len(bundle[QUEUE_PATH]['pending'])} pending location reviews, release blocked")
 
 
 if __name__ == "__main__":

@@ -7,13 +7,14 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from fetch_gem import CACHE, DATA, SOURCES, verify, workbook
-from geo import World
+from geo import World, boundaries
+from review_queue import QUEUE_PATH, review, swap_checks
 from usgs import summaries
 from usgs_geo import geocoded_sites
 from metals import TYPES, metal_index, mine_sites, refineries, refinery_references
 from production import attach_history, regional_metals
-from regional import (EXTRACTION, HISTORY, HISTORY_BASIS, QUEUE, REGIONS, add_detail, add_furnaces,
-                      coverage, link_projects, reported_history)
+from regional import (HISTORIES, HISTORY_REGION, HISTORY, HISTORY_BASIS, QUEUE, REGIONS,
+                      REGIONAL_TYPES, add_detail, add_furnaces, coverage, link_projects, reported_history)
 
 BORDER_KM = 15
 MODULES = {
@@ -162,10 +163,10 @@ def coal(book, audit, cross):
             r["row"] = f"{tab}!{n}"
             r.setdefault("Status", "Closed")
             mines[r["GEM Mine ID"]].append(r)
-    sea = audit["southeast_asia"]
     history = defaultdict(list)
-    for uid, year, value in reported_history(book[HISTORY], cross, mines, sea):
-        history[uid].append((year, value))
+    for region, scope in HISTORIES.items():
+        for uid, year, value in reported_history(book[HISTORY], cross, mines, audit[region], scope):
+            history[uid].append((year, value))
     priority = ["Operating", "Mothballed", "Proposed", "Shelved", "Cancelled", "Closed"]
     for uid, phases in mines.items():
         if len({cross[r["Country / Area"]] for r in phases}) != 1:
@@ -187,7 +188,7 @@ def coal(book, audit, cross):
             # Annual output and the main sheet's rate have different definitions.
             if any(m["kind"] == "production" and m["unit"] == "Mtpa" and
                    m["year"] == year and m["value"] != value for m in f["metrics"]):
-                sea["different_output_and_rate"].append(dict(id=uid, year=year))
+                audit[HISTORY_REGION[f["country_iso3"]]]["different_output_and_rate"].append(dict(id=uid, year=year))
             add_metric(f, "production", value, "Mt", year, HISTORY_BASIS, audit)
         yield f
 
@@ -257,14 +258,17 @@ def all_records(cache, cross, audit):
 def generate(cache, cross):
     raw = (cache / "world.json").read_bytes()
     verify("world", raw)
-    world = World(json.loads(raw))
+    display = World(json.loads(raw))
+    world = boundaries(cache)
     shards = defaultdict(list)
     audit = dict(counts=Counter(), invalid_coordinates=[], missing_points=[], mismatches=[],
                  coal_phases={}, incomplete_metrics=Counter(), near_border=[], shared=[],
-                 map_exceptions=world.special, border_km=BORDER_KM)
+                 map_exceptions=display.special, boundary_exceptions=world.special,
+                 boundary_source='ne10m', border_km=BORDER_KM)
     audit["mena"] = {"date_review": [], "self_references": []}
-    audit["southeast_asia"] = dict(self_references=[], cross_border_links=[],
-                                   excluded_history=[], different_output_and_rate=[])
+    for region in HISTORIES:
+        audit[region] = dict(self_references=[], cross_border_links=[],
+                             excluded_history=[], different_output_and_rate=[])
     distances = []
     seen = set()
     audit["icmm"] = {"secondary_ree_excluded": []}
@@ -291,9 +295,16 @@ def generate(cache, cross):
         shards[iso].append(f)
     audit["within_km"] = {str(k): sum(d <= k for d in distances) for k in (5, 10, 15, 20, 25, 30)}
     audit["outside_nonoffshore"] = len(distances)
-    audit["no_map_feature"] = {iso: len(shards[iso]) for iso in sorted(shards.keys() - world.countries)}
+    audit["no_map_feature"] = {iso: len(shards[iso]) for iso in sorted(shards.keys() - display.countries)}
+    audit["no_boundary_feature"] = sorted(shards.keys() - world.countries)
     audit["special_areas"] = {iso: [f["id"] for f in shards.get(iso, [])]
                               for iso in ("ESH", "PSE", "TWN", "XKX")}
+    records = {r["id"]: r for items in shards.values() for r in items}
+    audit["boundary_regions"] = {i: world.regions[i] for i in sorted(world.countries)}
+    audit["swap_checks"] = swap_checks(audit["invalid_coordinates"], records, world)
+    queue, related = review(records, audit)
+    for fid, item in records.items():
+        item["related_iso3"] = related[fid]
     add_furnaces(cache, shards, cross, rows)
     for region, scope in REGIONS.items():
         audit[region]["countries"] = coverage(shards, scope)
@@ -301,13 +312,12 @@ def generate(cache, cross):
     reports = attach_history(cache, cross, shards, audit)
     summary = summaries(cache, cross, shards, audit)
     audit["regional_metals"] = regional_metals(shards, references)
-    index = country_index(shards, world.countries, set(audit["icmm"]["mine_country_rows"]), references)
+    index = country_index(shards, display.countries, set(audit["icmm"]["mine_country_rows"]), references)
     manifest = dict(version=1, sources=SOURCES, modules={
         key: dict(facility_type=kind, commodities=products) for key, (kind, products) in MODULES.items()},
-        deferred_metals=METALS, country_summary=dict(regions=list(REGIONS), products=list(TYPES["metal_mine"][1])), review_required=bool(audit["mismatches"]),
+        deferred_metals=METALS, country_summary=dict(regions=list(REGIONS), products=list(TYPES["metal_mine"][1])), review_required=bool(queue["pending"]),
         regional_detail={k: list(v) for k, v in REGIONS.items()}, expansion_order=QUEUE,
-        regional_types={"southeast_asia": list(EXTRACTION),
-                        "mena": [kind for kind, _ in MODULES.values()]},
+        regional_types=REGIONAL_TYPES,
         rare_earth_refinery_references=references, production_reports=reports,
         metal_regions=list(REGIONS),
         usgs_sites=dict(source_key="myb_sites", location_source_key="indopac",
@@ -317,7 +327,7 @@ def generate(cache, cross):
         changes="Selected facility data, normalized status and ownership, assigned ISO3, rounded and checked coordinates. USGS CC0 national series and facility references are linked separately.")
     for kind, (key, products) in TYPES.items():
         manifest["modules"][kind] = dict(facility_type=kind, commodities=list(products), source_key=key)
-    output = {"manifest.json": manifest, "index.json": index, "country_summary.json": summary,
+    output = {QUEUE_PATH: queue, "manifest.json": manifest, "index.json": index, "country_summary.json": summary,
               "country_crosswalk.json": cross, "audit/geo_check_report.json": audit}
     for iso, facilities in sorted(shards.items()):
         output[f"countries/{iso}.json"] = sorted(facilities, key=lambda r: r["id"])
@@ -334,14 +344,14 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--cache", type=Path, default=CACHE)
     p.add_argument("--output", type=Path, default=DATA)
-    p.add_argument("--draft", action="store_true", help="write review artifacts despite mismatches")
+    p.add_argument("--draft", action="store_true", help="write review artifacts with pending location reviews")
     args = p.parse_args()
     cross = json.loads((DATA / "country_crosswalk.json").read_text())
     files = generate(args.cache, cross)
     audit = files["audit/geo_check_report.json"]
     print(audit["counts"])
-    if audit["mismatches"] and not args.draft:
-        raise SystemExit("Unresolved mismatches. Use --draft for human review.")
+    if files["manifest.json"]["review_required"] and not args.draft:
+        raise SystemExit("Pending location reviews. Use --draft for human review.")
     for name, content in files.items():
         path = args.output / name
         path.parent.mkdir(parents=True, exist_ok=True)

@@ -190,6 +190,19 @@
       "collected": "2026-12-16",
       "public_file": "INDOPAC_GIS.gdb.zip",
       "catalog_id": "65caa1aed34ef4b119cb3427"
+    },
+    "ne10m": {
+      "dataset": "Natural Earth Admin 0 – Countries",
+      "release": "5.1.1",
+      "url": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/",
+      "license": "Public domain",
+      "license_url": "https://www.naturalearthdata.com/about/terms-of-use/",
+      "citation": "Made with Natural Earth.",
+      "public_file": "ne_10m_admin_0_countries.zip",
+      "download": "https://naturalearth.s3.amazonaws.com/5.1.1/10m_cultural/ne_10m_admin_0_countries.zip",
+      "bytes": 4930492,
+      "sha256": "ce1ac7036499a0edd641fbc093cd209a98f96a49d2eca8480aaacad35138a7f6",
+      "collected": "2026-12-19"
     }
   },
   "modules": {
@@ -296,7 +309,8 @@
   "country_summary": {
     "regions": [
       "mena",
-      "southeast_asia"
+      "southeast_asia",
+      "latin_america"
     ],
     "products": [
       "aluminum",
@@ -351,6 +365,55 @@
       "THA",
       "TLS",
       "VNM"
+    ],
+    "latin_america": [
+      "ABW",
+      "AIA",
+      "ARG",
+      "ATG",
+      "BHS",
+      "BLM",
+      "BLZ",
+      "BOL",
+      "BRA",
+      "BRB",
+      "CHL",
+      "COL",
+      "CRI",
+      "CUB",
+      "CUW",
+      "CYM",
+      "DMA",
+      "DOM",
+      "ECU",
+      "FLK",
+      "GRD",
+      "GTM",
+      "GUF",
+      "GUY",
+      "HND",
+      "HTI",
+      "JAM",
+      "KNA",
+      "LCA",
+      "MAF",
+      "MEX",
+      "MSR",
+      "NIC",
+      "PAN",
+      "PER",
+      "PRI",
+      "PRY",
+      "SLV",
+      "SUR",
+      "SXM",
+      "TCA",
+      "TTO",
+      "URY",
+      "VCT",
+      "VEN",
+      "VGB",
+      "VIR"
     ]
   },
   "expansion_order": [
@@ -362,12 +425,18 @@
     "cis_central_asia"
   ],
   "regional_types": {
+    "mena": [
+      "oil_gas_field",
+      "coal_mine",
+      "ore_mine",
+      "steel_plant"
+    ],
     "southeast_asia": [
       "oil_gas_field",
       "coal_mine",
       "ore_mine"
     ],
-    "mena": [
+    "latin_america": [
       "oil_gas_field",
       "coal_mine",
       "ore_mine",
@@ -413,6 +482,90 @@
         "http://www.centamin.com/production/sukari/statistical-overview"
       ]
     },
+    "det_1014": {
+      "title": "Southern Copper Corporation (2020) Annual Report 2019",
+      "urls": [
+        "https://www.sec.gov/ix?doc=/Archives/edgar/data/1001838/000155837020001781/scco-20191231x10k32f1e0.htm"
+      ]
+    },
+    "det_1035": {
+      "title": "Barrick Gold Corporation (2019) Annual Report 2018",
+      "urls": [
+        "https://barrick.q4cdn.com/788666289/files/annual-report/Barrick-Annual-Report-2018.pdf"
+      ]
+    },
+    "det_1036": {
+      "title": "Barrick Gold Corporation (2015) Annual Report 2014",
+      "urls": [
+        "https://barrick.q4cdn.com/788666289/files/doc_financials/annual/2014/Barrick-Annual-Report-2014.pdf"
+      ]
+    },
+    "det_1037": {
+      "title": "Barrick Gold Corporation (2014) Annual Report 2013",
+      "urls": [
+        "https://barrick.q4cdn.com/788666289/files/doc_financials/annual/2013/Barrick-Annual-Report-2013.pdf"
+      ]
+    },
+    "det_1041": {
+      "title": "Barrick Gold Corporation (2008) Annual Report 2007",
+      "urls": [
+        "https://barrick.q4cdn.com/788666289/files/doc_financials/annual/2007/Barrick-Annual-Report-2007.pdf"
+      ]
+    },
+    "det_1042": {
+      "title": "Barrick Gold Corporation (2007) Annual Report 2006",
+      "urls": [
+        "https://barrick.q4cdn.com/788666289/files/doc_financials/annual/2006/Barrick-Annual-Report-2006.pdf"
+      ]
+    },
+    "det_1043": {
+      "title": "Barrick Gold Corporation (2006) Annual Report 2005",
+      "urls": [
+        "https://barrick.q4cdn.com/788666289/files/doc_financials/annual/2005/Barrick-Annual-Report-2005.pdf"
+      ]
+    },
+    "det_1044": {
+      "title": "Barrick Gold Corporation (2004) Annual Report 2003",
+      "urls": [
+        "https://barrick.q4cdn.com/788666289/files/doc_financials/annual/2003/Barrick-Annual-Report-2003.pdf"
+      ]
+    },
+    "det_1045": {
+      "title": "Barrick Gold Corporation (2017) Annual Report 2016",
+      "urls": [
+        "https://barrick.q4cdn.com/788666289/files/doc_financials/annual/2016/Barrick-Annual-Report-2016.pdf"
+      ]
+    },
+    "det_1057": {
+      "title": "AngloGold Ashanti (2019) Integrated Annual Report 2018",
+      "urls": [
+        "http://www.aga-reports.com/18/download/AGA-IR18.pdf"
+      ]
+    },
+    "det_1059": {
+      "title": "AngloGold Ashanti (2014) Integrated Annual Report 2013",
+      "urls": [
+        "https://thevault.exchange/?get_group_doc=143/1502782132-2013Intergratedreport.pdf"
+      ]
+    },
+    "det_1060": {
+      "title": "AngloGold Ashanti (2009) Annual Financial Statements 2008",
+      "urls": [
+        "https://www.anglogoldashanti.com/archive/annualreports/AGA-annualfinancialstatements.zip"
+      ]
+    },
+    "det_1061": {
+      "title": "AngloGold Ashanti (2006) Annual Financial Statements 2005",
+      "urls": [
+        "https://www.anglogoldashanti.com/archive/annualreports/AGA-annualfinancialstatements.zip"
+      ]
+    },
+    "det_1062": {
+      "title": "AngloGold Ashanti (2003) Annual Report 2002",
+      "urls": [
+        "https://www.anglogoldashanti.com/wp-content/uploads/2018/10/AngloGold-Annual-Reports-1998-2003.zip"
+      ]
+    },
     "det_1065": {
       "title": "Rio Tinto (2019) Annual Report 2018",
       "urls": [
@@ -423,6 +576,12 @@
       "title": "Rio Tinto (2016) Annual Report 2015",
       "urls": [
         "https://www.riotinto.com/documents/RT_Annual_Report_2015.pdf"
+      ]
+    },
+    "det_1067": {
+      "title": "Rio Tinto (2019) Annual Report 2018",
+      "urls": [
+        "https://www.riotinto.com/invest/reports"
       ]
     },
     "det_1068": {
@@ -461,6 +620,78 @@
         "https://www.newcrest.com/sites/default/files/2019-10/181008_Newcrest%20Annual%20Report_1.pdf"
       ]
     },
+    "det_1103": {
+      "title": "Anglo American plc (2019) Integrated Annual Report 2018",
+      "urls": [
+        "https://www.angloamerican.com/~/media/Files/A/Anglo-American-Group/PLC/investors/annual-reporting/2019/aa-annual-report-2018.pdf"
+      ]
+    },
+    "det_1105": {
+      "title": "Anglo American plc (2017) Annual Report 2016",
+      "urls": [
+        "https://www.angloamerican.com/~/media/Files/A/Anglo-American-Group/PLC/investors/annual-reporting/2017/annual-report-2016-interactive-v2.pdf"
+      ]
+    },
+    "det_1106": {
+      "title": "Anglo American plc (2013) Annual Report 2012",
+      "urls": [
+        "https://www.angloamerican.com/~/media/Files/A/Anglo-American-Group/PLC/investors/annual-reporting/2013/annual-report2012.pdf"
+      ]
+    },
+    "det_1111": {
+      "title": "Anglo American plc (2011) Annual Report 2010",
+      "urls": [
+        "https://www.angloamerican.com/~/media/Files/A/Anglo-American-Group/PLC/investors/annual-reporting/2011/angloamerican-annual-report-2010.pdf"
+      ]
+    },
+    "det_1113": {
+      "title": "Anglo American plc (2009) Annual Report 2008",
+      "urls": [
+        "https://www.angloamerican.com/~/media/Files/A/Anglo-American-Group/PLC/investors/annual-reporting/2009/ar2008.pdf"
+      ]
+    },
+    "det_1114": {
+      "title": "Anglo American plc (2015) Annual Report 2014",
+      "urls": [
+        "https://www.angloamerican.com/~/media/Files/A/Anglo-American-Group/PLC/investors/annual-reporting/2015/aa-ar14-interactive-final.pdf"
+      ]
+    },
+    "det_1115": {
+      "title": "Anglo American plc (2021) Annual Report 2020",
+      "urls": [
+        "https://www.angloamerican.com/~/media/Files/A/Anglo-American-Group/PLC/investors/annual-reporting/2021/aa-annual-report-full-2020.pdf"
+      ]
+    },
+    "det_1116": {
+      "title": "Anglo American plc (2005) Annual Report 2004",
+      "urls": [
+        "https://www.angloamerican.com/~/media/Files/A/Anglo-American-Group/PLC/investors/annual-reporting/2005/annual-report-2004.pdf"
+      ]
+    },
+    "det_1140": {
+      "title": "BHP Billiton (2001) Quarterly Production Report - June 2001",
+      "urls": [
+        "https://www.bhp.com/-/media/bhp/documents/investors/news/prall.pdf?la=en"
+      ]
+    },
+    "det_1155": {
+      "title": "Goldcorp Inc. (2015) Annual Report 2014",
+      "urls": [
+        "https://www.extractiveshub.org/servefile/getFile/id/5311"
+      ]
+    },
+    "det_1157": {
+      "title": "Goldcorp Inc. (2009) Annual Report 2008",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/919239/000094523409000065/o54181exv99w2.htm"
+      ]
+    },
+    "det_1158": {
+      "title": "Goldcorp Inc. (2007) Annual Report 2006",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/919239/000094523407000193/o35525exv99w2.htm"
+      ]
+    },
     "det_1159": {
       "title": "Vale S.A. (2020) Annual Report 2019",
       "urls": [
@@ -485,6 +716,12 @@
         "http://www.vale.com/EN/investors/information-market/annual-reports/20f/20FDocs/20F_2013_i.pdf"
       ]
     },
+    "det_1166": {
+      "title": "Companhia Vale Do Rio Doce (2008) Annual Report 2007",
+      "urls": [
+        "http://www.vale.com/EN/investors/information-market/annual-reports/20f/20FDocs/20F_2007_i.pdf"
+      ]
+    },
     "det_1167": {
       "title": "Freeport-McMoRan Inc. (2020) Annual Form 10-K Report 2019",
       "urls": [
@@ -501,6 +738,78 @@
       "title": "Freeport-McMoRan Inc. (2009) Annual Form 10-K Report 2008",
       "urls": [
         "http://d1lge852tjjqow.cloudfront.net/CIK-0000831259/473b5bd8-5d21-4d2e-a40e-52c1d7e77298.pdf"
+      ]
+    },
+    "det_1171": {
+      "title": "Codelco (2019) Annual Report 2018",
+      "urls": [
+        "https://www.codelco.com/memoria2018/site/docs/20190408/20190408190123/codelco_annual_report_2018.pdf"
+      ]
+    },
+    "det_1174": {
+      "title": "Antofagasta Plc. (2016) Annual Report 2015",
+      "urls": [
+        "https://www.antofagasta.co.uk/media/3004/antofagasta_annual-report-2015.pdf"
+      ]
+    },
+    "det_1180": {
+      "title": "Xstrata plc. (2012) Annual Report 2011",
+      "urls": [
+        "https://www.glencore.com/dam/jcr:59c1399e-1052-4acb-9251-0942ada05e32/xta-ar2011-en.pdf"
+      ]
+    },
+    "det_1181": {
+      "title": "Xstrata plc. (2010) Annual Report 2009",
+      "urls": [
+        "http://www.annualreports.co.uk/HostedData/AnnualReportArchive/x/LSE_XTA_2009.pdf"
+      ]
+    },
+    "det_1182": {
+      "title": "Xstrata plc. (2008) Annual Report 2007",
+      "urls": [
+        "https://web.archive.org/web/20110525193928/http://www.xstrata.com/assets/pdf/xta-ar2007_en.pdf"
+      ]
+    },
+    "det_1270": {
+      "title": "Alcoa Corp. (2020) 10-K Annual Report 2019",
+      "urls": [
+        "https://investors.alcoa.com/~/media/Files/A/Alcoa-IR/documents/annual-reports-and-proxy-information/alcoa-annual-report-2019.pdf"
+      ]
+    },
+    "det_1271": {
+      "title": "Alcoa Inc. (2016) 10-K Annual Report 2015",
+      "urls": [
+        "https://www.annualreports.com/HostedData/AnnualReportArchive/a/NYSE_AA_2015.pdf"
+      ]
+    },
+    "det_1272": {
+      "title": "Alcoa Inc. (2014) 10-K Annual Report 2013",
+      "urls": [
+        "https://www.annualreports.com/HostedData/AnnualReportArchive/a/NYSE_AA_2013.pdf"
+      ]
+    },
+    "det_1277": {
+      "title": "Rusal Plc. (2020) Annual Report 2019",
+      "urls": [
+        "https://rusal.ru/upload/iblock/ee0/ee03f7d07bd7bcc5bf32dceb03fced32.pdf"
+      ]
+    },
+    "det_1284": {
+      "title": "Rusal Plc. (2018) Annual Report 2017",
+      "urls": [
+        "https://rusal.ru/upload/iblock/e95/e9506273c06e77737e36cdf8ca108cbe.pdf"
+      ]
+    },
+    "det_1291": {
+      "title": "Rusal Plc. (2010) Annual Report 2009",
+      "urls": [
+        "https://rusal.ru/upload/iblock/6a4/6a4ef4aea61f70031164066a1c3d7975.pdf"
+      ]
+    },
+    "det_1303": {
+      "title": "Rusal Plc. (2014) Annual Report 2013",
+      "urls": [
+        "https://rusal.ru/upload/iblock/97e/97ed52acc89ffbe8b9cf92198110e6a0.pdf"
       ]
     },
     "det_1307": {
@@ -521,6 +830,30 @@
         "https://www.sec.gov/Archives/edgar/data/1370431/000119312516666748/d220448d20f.htm"
       ]
     },
+    "det_1343": {
+      "title": "Compania de Minas Buenaventura S.A.A. (2014) Form 20-F Annual Report 2013",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1013131/000114420414026370/v376089_20f.htm"
+      ]
+    },
+    "det_1345": {
+      "title": "Compania de Minas Buenaventura S.A.A. (2012) Form 20-F Annual Report 2011",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1013131/000114420412024749/v310700_20f.htm"
+      ]
+    },
+    "det_1346": {
+      "title": "Compania de Minas Buenaventura S.A.A. (2004) Form 20-F Annual Report 2003",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1013131/000101313104000007/buenaventura.htm"
+      ]
+    },
+    "det_1384": {
+      "title": "Pan American Silver Corp. (2009) Annual Information Form For the Year Ended December 31, 2008",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/771992/000134100409000680/exhibit1-1.htm"
+      ]
+    },
     "det_1447": {
       "title": "Nickel Asia Corp. (2020) 2019 Annual and Sustainability Report",
       "urls": [
@@ -531,6 +864,48 @@
       "title": "Global Ferronickel Holdings Inc. (2018) FNI Prospectus",
       "urls": [
         "http://www.gfni.com.ph/wp-content/uploads/pdf/other-disclosures/Part%201%20-%20Prospectus%20Proper%20and%20Annexes%20A%20to%20B.pdf"
+      ]
+    },
+    "det_1466": {
+      "title": "Troy Resources Ltd. (2010) Quarterly Report for the three Months ended 30 June 2010",
+      "urls": [
+        "http://www.troyres.com.au/images/files/quarterly/June%20Quarterly%20Report%202010.pdf"
+      ]
+    },
+    "det_1477": {
+      "title": "Coeur Mining Inc. (2020) Form 10-K Annual Report 2019",
+      "urls": [
+        "https://www.coeur.com/_resources/pdfs/2019-Annual-Report.pdf"
+      ]
+    },
+    "det_1478": {
+      "title": "Coeur Mining Inc. (2017) Form 10-K Annual Report 2016",
+      "urls": [
+        "https://www.coeur.com/_resources/financials/2016_Annual_Report.PDF"
+      ]
+    },
+    "det_1479": {
+      "title": "Coeur D'Alene Mines Corporation (2011) Form 10-K Annual Report 2010",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/215466/000095012311020796/v58041e10vk.htm"
+      ]
+    },
+    "det_1480": {
+      "title": "Coeur D'Alene Mines Corporation (2008) Form 10-K Annual Report 2007",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/215466/000095013308000901/w50513e10vk.htm"
+      ]
+    },
+    "det_1481": {
+      "title": "Coeur D'Alene Mines Corporation (2005) Form 10-K Annual Report 2004",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/215466/000089706905000811/cmw1328.htm"
+      ]
+    },
+    "det_1482": {
+      "title": "Coeur D'Alene Mines Corporation (2003) Form 10-K Annual Report 2002",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/215466/000089706903000351/irm220.txt"
       ]
     },
     "det_1525": {
@@ -551,10 +926,46 @@
         "https://www.newmont.com/files/doc_financials/quarterly/2013/q4/NEM-Q4-FY-2013-Regional-Operating-Statistics_v001_k012q1.pdf"
       ]
     },
+    "det_1598": {
+      "title": "Southern Copper Corporation (2011) Annual Report 2010",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1001838/000110465911011083/a11-2140_110k.htm"
+      ]
+    },
+    "det_1613": {
+      "title": "Kinross Gold (2019) Annual Report 2018",
+      "urls": [
+        "https://s2.q4cdn.com/496390694/files/doc_financials/annual/2019/2018-Kinross-Annual-Report-Final.pdf"
+      ]
+    },
+    "det_1627": {
+      "title": "Alcoa Inc. (2013) 10-K Annual Report 2012",
+      "urls": [
+        "https://www.annualreports.com/HostedData/AnnualReportArchive/a/NYSE_AA_2012.pdf"
+      ]
+    },
+    "det_1631": {
+      "title": "Compania de Minas Buenaventura S.A.A. (2020) Form 20-F Annual Report 2019",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1013131/000110465920045603/tm206798d1_20f.htm"
+      ]
+    },
     "det_1633": {
       "title": "OceanaGold Corp. (2016) Annual Information Form For the Year Ended December 31, 2015",
       "urls": [
         "https://ogc.irmau.com/site/PDF/93cd14a0-3120-42c7-b25a-4289eb3f9a69/OceanaGoldAnnualInformationFormYearEndedDec312015"
+      ]
+    },
+    "det_1685": {
+      "title": "Anglo American plc (2007) Annual Report 2006",
+      "urls": [
+        "https://www.angloamerican.com/~/media/Files/A/Anglo-American-Group/PLC/investors/annual-reporting/2007/annual-report-2006.pdf"
+      ]
+    },
+    "det_1690": {
+      "title": "AngloGold Ashanti (2017) Integrated Annual Report 2018",
+      "urls": [
+        "http://www.aga-reports.com/18/download/AGA-IR18.pdf"
       ]
     },
     "det_1691": {
@@ -587,16 +998,70 @@
         "https://www.newmont.com/files/doc_financials/quarterly/2008/q4/RegionalOperatingStatistics2008update.pdf"
       ]
     },
+    "det_1701": {
+      "title": "Barrick Gold Corporation (2016) Annual Report 2015",
+      "urls": [
+        "https://barrick.q4cdn.com/788666289/files/doc_financials/annual/2015/Barrick-Annual-Report-2015.pdf"
+      ]
+    },
+    "det_1702": {
+      "title": "Goldcorp Inc. (2017) Annual Report 2016",
+      "urls": [
+        "https://www.newmont.com/files/doc_financials/mda/annual/2016-Annual-Report.pdf"
+      ]
+    },
     "det_1707": {
       "title": "Centamin (2019) Annual Report 2018",
       "urls": [
         "https://www.centamin.com/~/media/Files/C/Centamin/documents/reports/2019/01cSECURE_Smart_Centamin_AR18.pdf"
       ]
     },
+    "det_1739": {
+      "title": "Kinross Gold (2017) Annual Report 2016",
+      "urls": [
+        "https://s2.q4cdn.com/496390694/files/doc_financials/annual/2017/Kinross_AnnualReport2016.pdf"
+      ]
+    },
+    "det_1740": {
+      "title": "Kinross Gold (2015) Annual Report 2014",
+      "urls": [
+        "https://s2.q4cdn.com/496390694/files/doc_financials/annual/2014/kinross-2014-annual-report.pdf"
+      ]
+    },
+    "det_1741": {
+      "title": "Kinross Gold (2013) Annual Report 2012",
+      "urls": [
+        "https://s2.q4cdn.com/496390694/files/doc_financials/annual/2012/kinross-gold-annual-report-2012.pdf"
+      ]
+    },
+    "det_1742": {
+      "title": "Kinross Gold (2011) Annual Report 2010",
+      "urls": [
+        "https://s2.q4cdn.com/496390694/files/doc_financials/annual/2010/2010-annual-report.pdf"
+      ]
+    },
+    "det_1743": {
+      "title": "Kinross Gold (2008) Annual Report 2007",
+      "urls": [
+        "https://s2.q4cdn.com/496390694/files/doc_financials/annual/2007/2007-annual-report.pdf"
+      ]
+    },
+    "det_1744": {
+      "title": "Kinross Gold (2006) Annual Report 2005",
+      "urls": [
+        "https://s2.q4cdn.com/496390694/files/doc_financials/annual/2005/05-ar.pdf"
+      ]
+    },
     "det_1746": {
       "title": "MMG Limited (2017) Annual Report 2016",
       "urls": [
         "https://www.mmg.com/wp-content/uploads/attachments/MMG_Annual-Report2016.pdf"
+      ]
+    },
+    "det_1749": {
+      "title": "MMG Limited (2019) Annual Report 2018",
+      "urls": [
+        "https://www.mmg.com/wp-content/uploads/attachments/MMG1178_AR_2018_FA3_web-version.pdf"
       ]
     },
     "det_1750": {
@@ -629,6 +1094,90 @@
         "http://www.annualreports.com/HostedData/AnnualReportArchive/N/ASX_NCM_2007.pdf"
       ]
     },
+    "det_1775": {
+      "title": "Shandong Gold Mining Co., LTD. (2019) Annual Report 2018",
+      "urls": [
+        "http://en.sdhjgf.com.cn/upload/file/2019/04/28/ba82819612f9465a823259ee2bef4527.pdf"
+      ]
+    },
+    "det_1776": {
+      "title": "Rio Tinto (2016) Annual Report 2015",
+      "urls": [
+        "https://www.riotinto.com/invest/reports"
+      ]
+    },
+    "det_1777": {
+      "title": "Rio Tinto (2014) Annual Report 2013",
+      "urls": [
+        "https://www.riotinto.com/invest/reports"
+      ]
+    },
+    "det_1801": {
+      "title": "Southern Copper Corporation (2017) Annual Report 2016",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1001838/000104746917001143/a2231031z10-k.htm#dw46203_item_7._management_s_discussio__ite03668"
+      ]
+    },
+    "det_1802": {
+      "title": "Southern Copper Corporation (2014) Annual Report 2013",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1001838/000110465914014124/a13-26010_110k.htm"
+      ]
+    },
+    "det_1803": {
+      "title": "Southern Copper Corporation (2008) Annual Report 2007",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1001838/000110465908014154/a08-2675_110k.htm#Item7_ManagementsDiscussionAndAna_211722"
+      ]
+    },
+    "det_1807": {
+      "title": "Teck Resources Limited (2019) Interactive Analyst Center Operational-Details (Y)",
+      "urls": [
+        "http://apps.indigotools.com/IR/IAC/?Ticker=TCK%2FB&Exchange=TSX#"
+      ]
+    },
+    "det_1808": {
+      "title": "Teck Cominco Limited (2008) Annual Report 2007",
+      "urls": [
+        "https://www.teck.com/media/Investors-2007_Annual_Report_T5.1.1.pdf"
+      ]
+    },
+    "det_1809": {
+      "title": "Teck Cominco Limited (2005) Annual Report 2004",
+      "urls": [
+        "https://www.teck.com/media/Investors-2004_Annual_Report_T5.1.1.pdf"
+      ]
+    },
+    "det_1811": {
+      "title": "Teck Resources Limited (2010) Annual Report 2009",
+      "urls": [
+        "https://www.teck.com/media/Investors-Teck_2009_Annual_Report_T5.1.1.pdf"
+      ]
+    },
+    "det_1812": {
+      "title": "Teck Resources Limited (2009) Annual Report 2008",
+      "urls": [
+        "https://www.teck.com/media/Investors-Teck_2008_Annual_Report_T5.1.1.pdf"
+      ]
+    },
+    "det_1813": {
+      "title": "Goldcorp Inc. (2013) Annual Report 2012",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/919239/000119312513087527/d482369dex992.htm"
+      ]
+    },
+    "det_1814": {
+      "title": "Goldcorp Inc. (2011) Annual Report 2010",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/919239/000095012311031581/o68669exv99w2.htm"
+      ]
+    },
+    "det_1816": {
+      "title": "Goldcorp Inc. (2016) Annual Report 2015",
+      "urls": [
+        "https://s24.q4cdn.com/382246808/files/doc_financials/mda/annual/Annual-Report-SEDAR-1.pdf"
+      ]
+    },
     "det_1832": {
       "title": "Companhia Vale Do Rio Doce (2009) Annual Report 2008",
       "urls": [
@@ -639,6 +1188,300 @@
       "title": "Inco Limited (2006) Annual Report 2005",
       "urls": [
         "https://www.sec.gov/Archives/edgar/data/49996/000090956706000403/o30490e10vk.htm"
+      ]
+    },
+    "det_1835": {
+      "title": "Norsk Hydro (2020) Annual Report 2019",
+      "urls": [
+        "https://www.hydro.com/Document/Index?name=Annual%20report%202019%20web.pdf&id=506433"
+      ]
+    },
+    "det_1836": {
+      "title": "Norsk Hydro (2019) Annual Report 2018",
+      "urls": [
+        "https://www.hydro.com/Document/Index?name=2018%20Annual%20report.pdf&id=8525"
+      ]
+    },
+    "det_1837": {
+      "title": "Norsk Hydro (2018) Annual Report 2017",
+      "urls": [
+        "https://www.hydro.com/Document/Index?name=Hydro%20Annual%20Report%202017&id=3097"
+      ]
+    },
+    "det_1838": {
+      "title": "Norsk Hydro (2017) Annual Report 2016",
+      "urls": [
+        "https://www.hydro.com/Document/Index?name=Hydro%20Annual%20Report%202016.pdf&id=7363"
+      ]
+    },
+    "det_1839": {
+      "title": "Norsk Hydro (2016) Annual Report 2015",
+      "urls": [
+        "https://www.hydro.com/en-DE/investors/reports-and-presentations/quarterly-reports/previous-reports/"
+      ]
+    },
+    "det_1840": {
+      "title": "Norsk Hydro (2015) Annual Report 2014",
+      "urls": [
+        "https://www.hydro.com/en-DE/investors/reports-and-presentations/quarterly-reports/previous-reports/"
+      ]
+    },
+    "det_1841": {
+      "title": "Norsk Hydro (2014) Annual Report 2013",
+      "urls": [
+        "https://www.hydro.com/en-DE/investors/reports-and-presentations/quarterly-reports/previous-reports/"
+      ]
+    },
+    "det_1842": {
+      "title": "Norsk Hydro (2013) Annual Report 2012",
+      "urls": [
+        "https://www.hydro.com/en-DE/investors/reports-and-presentations/quarterly-reports/previous-reports/"
+      ]
+    },
+    "det_1843": {
+      "title": "Norsk Hydro (2012) Annual Report 2011",
+      "urls": [
+        "https://www.hydro.com/en-DE/investors/reports-and-presentations/quarterly-reports/previous-reports/"
+      ]
+    },
+    "det_1849": {
+      "title": "Lundin Mining Corp. (2020) Annual MD&A and Financial Statements 2019",
+      "urls": [
+        "https://www.lundinmining.com/site/assets/files/8020/lundin_mining_-_2019_ye.pdf"
+      ]
+    },
+    "det_1850": {
+      "title": "Lundin Mining Corp. (2018) Annual MD&A and Financial Statements 2017",
+      "urls": [
+        "https://www.lundinmining.com/site/assets/files/3725/2017ye.pdf"
+      ]
+    },
+    "det_1851": {
+      "title": "Lundin Mining Corp. (2016) Annual MD&A and Financial Statements 2015",
+      "urls": [
+        "https://www.lundinmining.com/site/assets/files/3752/2015ye.pdf"
+      ]
+    },
+    "det_1852": {
+      "title": "Phelps Dodge Corp. (2004) Annual Form 10-K Report 2003",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/78066/000095015304000475/p68822e10vk.htm#176"
+      ]
+    },
+    "det_1856": {
+      "title": "BHP Billiton (2013) Production Report for the year ended 30 June 2013",
+      "urls": [
+        "https://www.bhp.com/-/media/bhp/documents/investors/reports/2013/130717_bhpbillitonproductionreportfortheyearended30june2013.pdf?la=en"
+      ]
+    },
+    "det_1857": {
+      "title": "BHP Billiton (2011) Production Report for the year ended 30 June 2011",
+      "urls": [
+        "https://www.bhp.com/-/media/bhp/documents/investors/reports/2011/110720_bhp-billiton-production-report-for-the-year-ended-30-june-2011.pdf?la=en"
+      ]
+    },
+    "det_1858": {
+      "title": "BHP Billiton (2009) Quarterly Production Report - June 2009",
+      "urls": [
+        "https://www.bhp.com/-/media/bhp/documents/investors/reports/2009/2009q2productionreport.pdf?la=en"
+      ]
+    },
+    "det_1859": {
+      "title": "BHP Billiton (2007) Quarterly Production Report - June 2007",
+      "urls": [
+        "https://www.bhp.com/-/media/bhp/documents/investors/reports/2007/bhpbprodrptqe30jun07.pdf?la=en"
+      ]
+    },
+    "det_1860": {
+      "title": "BHP Billiton (2005) Quarterly Production Report - June 2005",
+      "urls": [
+        "https://www.bhp.com/-/media/bhp/documents/investors/reports/2005/050728-bhp-billiton-prod-rpt-qe-30-jun-05.pdf?la=en"
+      ]
+    },
+    "det_1861": {
+      "title": "BHP Billiton (2003) Quarterly Production Report - June 2003",
+      "urls": [
+        "https://www.bhp.com/-/media/bhp/documents/investors/reports/2003/nr2403productionreport24july2003.pdf?la=en"
+      ]
+    },
+    "det_1862": {
+      "title": "Capstone Mining Corp (2020) Financial Statements and MD&A 2019",
+      "urls": [
+        "https://s2.q4cdn.com/231101920/files/doc_financials/2019/q4/CS-2019-Q4-Financials-MDA.pdf"
+      ]
+    },
+    "det_1863": {
+      "title": "Capstone Mining Corp (2018) Financial Statements and MD&A 2017",
+      "urls": [
+        "https://s2.q4cdn.com/231101920/files/doc_financials/2017/q4/2017-12_CS_Financials-and-MDA.pdf"
+      ]
+    },
+    "det_1864": {
+      "title": "Capstone Mining Corp (2016) Financial Statements and MD&A 2015",
+      "urls": [
+        "https://s2.q4cdn.com/231101920/files/doc_financials/q42015/2015-12-CS-FS_MDA.pdf"
+      ]
+    },
+    "det_1865": {
+      "title": "South32 Limited (2019) Quarterly Report June 2019",
+      "urls": [
+        "https://www.south32.net/docs/default-source/all-financial-results/fy2019-quarterly-results/quarterly-report-june-2019.pdf?sfvrsn=1e5d5298_4"
+      ]
+    },
+    "det_1887": {
+      "title": "Capstone Mining Corp (2014) Financial Statements and MD&A 2013",
+      "urls": [
+        "https://s2.q4cdn.com/231101920/files/doc_financials/q4%202013/2013-Q4.pdf"
+      ]
+    },
+    "det_1888": {
+      "title": "Capstone Mining Corp (2012) Financial Statements and MD&A 2011",
+      "urls": [
+        "https://s2.q4cdn.com/231101920/files/doc_financials/q4%202011/2011-Q4.pdf"
+      ]
+    },
+    "det_1889": {
+      "title": "Capstone Mining Corp (2010) Financial Statements and MD&A 2009",
+      "urls": [
+        "https://s2.q4cdn.com/231101920/files/doc_financials/q4%202009/2009Q4FS.pdf"
+      ]
+    },
+    "det_1890": {
+      "title": "Capstone Mining Corp (2009) Financial Statements and MD&A 2008",
+      "urls": [
+        "https://s2.q4cdn.com/231101920/files/doc_financials/q4%202008/2008Q4FS.pdf"
+      ]
+    },
+    "det_1893": {
+      "title": "Antofagasta Plc. (2020) Q4 2019 Production Report",
+      "urls": [
+        "https://www.antofagasta.co.uk/media/3744/aplc19q4prodreport-vf.pdf"
+      ]
+    },
+    "det_1894": {
+      "title": "Antofagasta Plc. (2018) Q4 2017 Production Report",
+      "urls": [
+        "https://www.antofagasta.co.uk/media/3320/aplc17q4prodreport-final.pdf"
+      ]
+    },
+    "det_1895": {
+      "title": "Antofagasta Plc. (2014) Annual Report 2013",
+      "urls": [
+        "https://www.antofagasta.co.uk/media/2667/annual-report-2013.pdf"
+      ]
+    },
+    "det_1897": {
+      "title": "Antofagasta Plc. (2010) Annual Report 2009",
+      "urls": [
+        "https://www.antofagasta.co.uk/media/3020/ar-2009.pdf"
+      ]
+    },
+    "det_1898": {
+      "title": "Antofagasta Plc. (2008) Annual Report 2007",
+      "urls": [
+        "https://www.antofagasta.co.uk/media/3028/ar-2007.pdf"
+      ]
+    },
+    "det_1899": {
+      "title": "Antofagasta Plc. (2006) Annual Report 2005",
+      "urls": [
+        "https://www.antofagasta.co.uk/media/3030/ar-2005.pdf"
+      ]
+    },
+    "det_1900": {
+      "title": "Antofagasta Plc. (2004) Annual Report 2003",
+      "urls": [
+        "https://www.antofagasta.co.uk/media/3033/ar-2003.pdf"
+      ]
+    },
+    "det_1901": {
+      "title": "Antofagasta Plc. (2002) Annual Report 2001",
+      "urls": [
+        "https://www.antofagasta.co.uk/media/3035/ar-2001.pdf"
+      ]
+    },
+    "det_1911": {
+      "title": "Yamana Gold Inc. (2019) Annual Report 2018",
+      "urls": [
+        "https://s22.q4cdn.com/899716706/files/doc_financials/annual/2018/Yamana-AR18_FINAL-FOR-WEB-02-04-19.pdf"
+      ]
+    },
+    "det_1912": {
+      "title": "Yamana Gold Inc. (2017) Annual Report 2016",
+      "urls": [
+        "https://s22.q4cdn.com/899716706/files/doc_financials/annual/2016/2016-Yamana-AR-final-for-posting-05-04-17.pdf"
+      ]
+    },
+    "det_1913": {
+      "title": "Yamana Gold Inc. (2015) Annual Report 2014",
+      "urls": [
+        "https://s22.q4cdn.com/899716706/files/doc_financials/annual/2014/2014-Yamana-AR-27-03-15-final-lowres.pdf"
+      ]
+    },
+    "det_1914": {
+      "title": "Yamana Gold Inc. (2013) Annual Report 2012",
+      "urls": [
+        "https://s22.q4cdn.com/899716706/files/doc_financials/annual/2012-Yamana-AR-01-04-13-final-spreads_v001_p63n2n.pdf"
+      ]
+    },
+    "det_1915": {
+      "title": "Yamana Gold Inc. (2011) Annual Report 2010",
+      "urls": [
+        "https://s22.q4cdn.com/899716706/files/doc_financials/annual/2010-YAMANA-AR-24-03-11_final-spreads.pdf"
+      ]
+    },
+    "det_1916": {
+      "title": "Yamana Gold Inc. (2009) Annual Report 2008",
+      "urls": [
+        "https://s22.q4cdn.com/899716706/files/doc_financials/annual/YAM08-FF_mar31.pdf"
+      ]
+    },
+    "det_1917": {
+      "title": "Yamana Gold Inc. (2020) Annual Report 2019",
+      "urls": [
+        "https://s22.q4cdn.com/899716706/files/doc_financials/annual/2019/Yamana-AR19_FINAL-for-website_24-03-20.pdf"
+      ]
+    },
+    "det_1991": {
+      "title": "Alcoa Corp. (2019) 10-K Annual Report 2018",
+      "urls": [
+        "https://investors.alcoa.com/~/media/Files/A/Alcoa-IR/documents/annual-reports-and-proxy-information/annual-report-2018.pdf"
+      ]
+    },
+    "det_1992": {
+      "title": "Alcoa Corp. (2018) 10-K Annual Report 2017",
+      "urls": [
+        "https://investors.alcoa.com/~/media/Files/A/Alcoa-IR/documents/annual-reports-and-proxy-information/annual-report-2017.pdf"
+      ]
+    },
+    "det_1993": {
+      "title": "Alcoa Corp. (2017) 10-K Annual Report 2016",
+      "urls": [
+        "https://investors.alcoa.com/~/media/Files/A/Alcoa-IR/documents/annual-reports-and-proxy-information/annual-report-2016.pdf"
+      ]
+    },
+    "det_1994": {
+      "title": "Alcoa Inc. (2015) 10-K Annual Report 2014",
+      "urls": [
+        "https://www.annualreports.com/HostedData/AnnualReportArchive/a/NYSE_AA_2014.pdf"
+      ]
+    },
+    "det_1995": {
+      "title": "Alcoa Inc. (2012) 10-K Annual Report 2011",
+      "urls": [
+        "https://www.annualreports.com/HostedData/AnnualReportArchive/a/NYSE_AA_2011.pdf"
+      ]
+    },
+    "det_2007": {
+      "title": "Rusal Plc. (2016) Annual Report 2015",
+      "urls": [
+        "https://rusal.ru/upload/iblock/ed5/ed5d494937dab25efdcb703f7a307832.pdf"
+      ]
+    },
+    "det_2008": {
+      "title": "Rusal Plc. (2012) Annual Report 2011",
+      "urls": [
+        "https://rusal.ru/upload/iblock/3c2/3c232ff8e5dbac43468dcde4a3b38bc2.pdf"
       ]
     },
     "det_2013": {
@@ -701,10 +1544,82 @@
         "https://www.antam.com/en/reports/quarterly-reports"
       ]
     },
+    "det_2026": {
+      "title": "Compania de Minas Buenaventura S.A.A. (2018) Form 20-F Annual Report 2017",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1013131/000114420418023941/tv488578_20f.htm"
+      ]
+    },
+    "det_2027": {
+      "title": "Compania de Minas Buenaventura S.A.A. (2016) Form 20-F Annual Report 2015",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1013131/000114420416098224/v437647_20f.htm"
+      ]
+    },
+    "det_2028": {
+      "title": "Compania de Minas Buenaventura S.A.A. (2009) Form 20-F Annual Report 2008",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1013131/000114420409031285/v150975_20f.htm"
+      ]
+    },
+    "det_2030": {
+      "title": "Compania de Minas Buenaventura S.A.A. (2013) Form 20-F Annual Report 2012",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1013131/000114420413025112/v343000_20f.htm"
+      ]
+    },
     "det_2048": {
       "title": "OceanaGold Corp. (n.d.) Interactive Analyst Center Operational Results (Last Updated On: 8/4/2020)",
       "urls": [
         "https://apps.indigotools.com/IR/iac/?ticker=OGC&exchange=TSX#"
+      ]
+    },
+    "det_2127": {
+      "title": "Tahoe Resources Inc. (2018) Annual Information Form For the Year Ended December 31, 2017",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1510400/000151040018000003/a9912017aif.htm"
+      ]
+    },
+    "det_2128": {
+      "title": "Tahoe Resources Inc. (2017) Annual Information Form For the Year Ended December 31, 2016",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1510400/000106299317001299/exhibit99-1.htm"
+      ]
+    },
+    "det_2129": {
+      "title": "Sierra Metals Inc. (2020) Management’s Discussion and Analysis For the year ended December 31, 2019",
+      "urls": [
+        "https://s23.q4cdn.com/335191765/files/doc_financials/2019/q4/MDA_SMT_YE_2019_(Amended)_-_April_1_2019_Clean.pdf"
+      ]
+    },
+    "det_2130": {
+      "title": "Sierra Metals Inc. (2018) Management’s Discussion and Analysis For the year ended December 31, 2017",
+      "urls": [
+        "https://s23.q4cdn.com/335191765/files/doc_financials/quarterly/2017/q4/MDA-SMT-YE-2017-FINAL.pdf"
+      ]
+    },
+    "det_2131": {
+      "title": "Sierra Metals Inc. (2016) Management’s Discussion and Analysis For the year ended December 31, 2015",
+      "urls": [
+        "https://s23.q4cdn.com/335191765/files/doc_financials/quarterly/2015/q4/MDA-SMT-2015-YE-FINAL.pdf"
+      ]
+    },
+    "det_2132": {
+      "title": "Sierra Metals Inc. (2014) Management’s Discussion and Analysis For the year ended December 31, 2013",
+      "urls": [
+        "https://s23.q4cdn.com/335191765/files/doc_financials/quarterly/2013/q4/SMT_Q4_2013_MDA_FINAL.pdf"
+      ]
+    },
+    "det_2133": {
+      "title": "Dia Bras Exploration Inc. (2012) Management’s Discussion and Analysis For the year ended December 31, 2011",
+      "urls": [
+        "https://s23.q4cdn.com/335191765/files/doc_financials/quarterly/2011/q4/2011MDAYE.pdf"
+      ]
+    },
+    "det_2134": {
+      "title": "Dia Bras Exploration Inc. (2010) Management’s Discussion and Analysis For the year ended December 31, 2009",
+      "urls": [
+        "https://s23.q4cdn.com/335191765/files/doc_financials/quarterly/2009/q4/2009MDAYE.pdf"
       ]
     },
     "det_2234": {
@@ -723,6 +1638,78 @@
       "title": "Nickel Asia Corp. (2012) 2011 Annual Report",
       "urls": [
         "https://nickelasia.com/assets/documents/Annual-Report-2011.pdf"
+      ]
+    },
+    "det_2281": {
+      "title": "Troy Resources Ltd. (2016) Quarterly Report for the three Months ended 30 June 2016",
+      "urls": [
+        "http://www.troyres.com.au/images/Reports/Quarterly_Report_June_2016.pdf"
+      ]
+    },
+    "det_2282": {
+      "title": "Troy Resources Ltd. (2015) Quarterly Report for the three Months ended 30 June 2015",
+      "urls": [
+        "http://www.troyres.com.au/images/files/quarterly/150731_June_Quarterly_Final.pdf"
+      ]
+    },
+    "det_2283": {
+      "title": "Troy Resources Ltd. (2014) Quarterly Report for the three Months ended 30 June 2014",
+      "urls": [
+        "http://www.troyres.com.au/images/files/quarterly/2014_07_29_Troy_June_Quarterly.pdf"
+      ]
+    },
+    "det_2284": {
+      "title": "Troy Resources Ltd. (2013) Quarterly Report for the three Months ended 30 June 2013",
+      "urls": [
+        "http://www.troyres.com.au/images/files/quarterly/2013_06_TRY_Quarterly_Report.pdf"
+      ]
+    },
+    "det_2285": {
+      "title": "Troy Resources Ltd. (2012) Quarterly Report for the three Months ended 30 June 2012",
+      "urls": [
+        "http://www.troyres.com.au/images/files/quarterly/June%202012%20Quarterly%20Report%20FINAL.pdf"
+      ]
+    },
+    "det_2286": {
+      "title": "Troy Resources Ltd. (2011) Quarterly Report for the three Months ended 30 June 2011",
+      "urls": [
+        "http://www.troyres.com.au/images/files/quarterly/June%20Quarterly%20Report%2026072011.pdf"
+      ]
+    },
+    "det_2287": {
+      "title": "Troy Resources Ltd. (2009) Quarterly Report for the three Months ended 30 June 2009",
+      "urls": [
+        "http://www.troyres.com.au/images/files/quarterly/Final_30Jul09_-_June_2009_Quarterly_Report_30July09.pdf"
+      ]
+    },
+    "det_2288": {
+      "title": "Troy Resources Ltd. (2008) Quarterly Report for the three Months ended 30 June 2008",
+      "urls": [
+        "http://www.troyres.com.au/images/files/quarterly/Troy_Quarterly_Report_June_2008.pdf"
+      ]
+    },
+    "det_2291": {
+      "title": "Austral Gold Ltd. (2016) Annual Report 2016",
+      "urls": [
+        "https://www.australgold.com/wp-content/uploads/2020/07/AGD-Annual-Report-2016.pdf"
+      ]
+    },
+    "det_2292": {
+      "title": "Austral Gold Ltd. (2014) Annual Report 2014",
+      "urls": [
+        "https://www.australgold.com/wp-content/uploads/2020/07/AGD-Annual-Report-2014.pdf"
+      ]
+    },
+    "det_2312": {
+      "title": "Coeur Mining Inc. (2014) Form 10-K Annual Report 2013",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/215466/000021546614000042/cde-1231201310k.htm"
+      ]
+    },
+    "det_2313": {
+      "title": "Coeur D'Alene Mines Corporation (2010) Form 10-K Annual Report 2009",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/215466/000095012310017695/v55047e10vk.htm"
       ]
     },
     "det_2355": {
@@ -781,6 +1768,60 @@
         "http://www.medcoenergi.com/en/subpagelist/view/46"
       ]
     },
+    "det_2706": {
+      "title": "Barrick Gold Corporation (2002) Annual Report 2001",
+      "urls": [
+        "https://barrick.q4cdn.com/788666289/files/doc_financials/annual/2001/Barrick-Annual-Report-2001.pdf"
+      ]
+    },
+    "det_2708": {
+      "title": "Barrick Gold Corporation (2013) Annual Report 2012",
+      "urls": [
+        "https://barrick.q4cdn.com/788666289/files/doc_financials/annual/2012/Barrick-Annual-Report-2012.pdf"
+      ]
+    },
+    "det_2709": {
+      "title": "Barrick Gold Corporation (2012) Annual Report 2011",
+      "urls": [
+        "https://barrick.q4cdn.com/788666289/files/doc_financials/annual/2011/Barrick-Annual-Report-2011.pdf"
+      ]
+    },
+    "det_2710": {
+      "title": "Barrick Gold Corporation (2011) Annual Report 2010",
+      "urls": [
+        "https://barrick.q4cdn.com/788666289/files/doc_financials/annual/2010/Barrick-Annual-Report-2010.pdf"
+      ]
+    },
+    "det_2711": {
+      "title": "Barrick Gold Corporation (2010) Annual Report 2009",
+      "urls": [
+        "https://barrick.q4cdn.com/788666289/files/doc_financials/annual/2009/Barrick-Annual-Report-2009.pdf"
+      ]
+    },
+    "det_2712": {
+      "title": "Barrick Gold Corporation (2009) Annual Report 2008",
+      "urls": [
+        "https://barrick.q4cdn.com/788666289/files/doc_financials/annual/2008/Barrick-Annual-Report-2008.pdf"
+      ]
+    },
+    "det_2714": {
+      "title": "Aur Resources Inc. (2007) Annual Report 2006",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/vprr/0702/07024126.pdf"
+      ]
+    },
+    "det_2715": {
+      "title": "Aur Resources Inc. (2006) Annual Report 2005",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/vprr/0601/06013881.pdf"
+      ]
+    },
+    "det_2716": {
+      "title": "Aur Resources Inc. (2004) Annual Report 2003",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/vprr/0402/04024198.pdf"
+      ]
+    },
     "det_2723": {
       "title": "Newcrest Mining Limited (2002) Annual Report 2002",
       "urls": [
@@ -811,6 +1852,24 @@
         "http://www.annualreports.com/HostedData/AnnualReportArchive/N/ASX_NCM_2004.pdf"
       ]
     },
+    "det_2732": {
+      "title": "Fresnillo plc (2010) Annual Report 2009",
+      "urls": [
+        "http://www.fresnilloplc.com/media/4326/fresnillo-annual-report-2009.pdf"
+      ]
+    },
+    "det_2736": {
+      "title": "Glencore plc. (2018) Production Report for the 12 months ended 31 December 2017",
+      "urls": [
+        "https://www.glencore.com/dam/jcr:88d8679a-0eda-47c0-bb37-409415ddd33d/GLEN-2017-Q4-Production-Report-.pdf"
+      ]
+    },
+    "det_2737": {
+      "title": "Glencore plc. (2020) Full Year 2019 Production Report",
+      "urls": [
+        "https://www.glencore.com/dam:jcr/73ac9a15-0400-4b6a-a440-285ab245dece/GLEN_2019-Q4_ProductionReport.pdf"
+      ]
+    },
     "det_2739": {
       "title": "Freeport-McMoRan Inc. (2011) Annual Form 10-K Report 2010",
       "urls": [
@@ -833,6 +1892,78 @@
       "title": "Freeport-McMoRan Inc. (2004) Annual Form 10-K Report 2003",
       "urls": [
         "http://d1lge852tjjqow.cloudfront.net/CIK-0000831259/5d0ca201-8e70-403e-8fa6-03ddc32d10bb.pdf"
+      ]
+    },
+    "det_2748": {
+      "title": "Codelco (2017) Annual Report 2016",
+      "urls": [
+        "https://www.codelco.com/memoria2016/en/pdf/annual-report/annual-report-2016.pdf"
+      ]
+    },
+    "det_2749": {
+      "title": "Codelco (2015) Annual Report 2014",
+      "urls": [
+        "https://www.codelco.com/memoria2014/site/artic/20150309/asocfile/20150309130002/memoria_ingles_2014_final.pdf"
+      ]
+    },
+    "det_2750": {
+      "title": "Codelco (2013) Memoria Anual 2012",
+      "urls": [
+        "https://www.codelco.com/prontus_codelco/site/artic/20160311/asocfile/20160311173150/memoriacodelco2012_2.pdf"
+      ]
+    },
+    "det_2751": {
+      "title": "Codelco (2011) Memoria Anual 2010",
+      "urls": [
+        "https://www.codelco.com/prontus_codelco/site/artic/20160327/asocfile/20160327203832/memoria_002010.pdf"
+      ]
+    },
+    "det_2752": {
+      "title": "Codelco (2009) Memoria Anual 2008",
+      "urls": [
+        "https://www.codelco.com/prontus_codelco/site/artic/20160331/asocfile/20160331122002/memoriacodelco2008.pdf"
+      ]
+    },
+    "det_2753": {
+      "title": "Codelco (2007) Memoria Anual 2006",
+      "urls": [
+        "https://www.codelco.com/prontus_codelco/site/artic/20160403/asocfile/20160403210124/memoria2006.pdf"
+      ]
+    },
+    "det_2754": {
+      "title": "Codelco (2005) Memoria Anual 2004",
+      "urls": [
+        "https://www.codelco.com/prontus_codelco/site/artic/20160404/asocfile/20160404104028/memoria_codelco_2004.pdf"
+      ]
+    },
+    "det_2755": {
+      "title": "Codelco (2003) Memoria Anual 2002",
+      "urls": [
+        "https://www.codelco.com/prontus_codelco/site/artic/20160509/asocfile/20160509125431/memoria_2002.pdf"
+      ]
+    },
+    "det_2756": {
+      "title": "Codelco (2001) Memoria Anual 2000",
+      "urls": [
+        "https://www.codelco.com/prontus_codelco/site/artic/20160509/asocfile/20160509125232/memoria_00.pdf"
+      ]
+    },
+    "det_2757": {
+      "title": "Glencore plc. (2016) Production Report for the 12 months ended 31 December 2015",
+      "urls": [
+        "https://www.glencore.com/dam/jcr:1aa70281-e09f-44e9-8893-0da0c89bf282/GLEN-2015-Q4-Production-Report.pdf"
+      ]
+    },
+    "det_2758": {
+      "title": "GlencoreXstrata (2014) Production Report for the 12 months ended 31 December 2013",
+      "urls": [
+        "https://www.glencore.com/dam/jcr:1f6928b1-f58e-49f0-a23f-6ab72a43fbad/GLEN-2013-Q4-ProductionReport.pdf"
+      ]
+    },
+    "det_2761": {
+      "title": "Yamana Gold Inc. (2007) Annual Report 2006",
+      "urls": [
+        "https://s22.q4cdn.com/899716706/files/doc_financials/annual/Yamana-Annual-Report-2006-FINAL.pdf"
       ]
     },
     "det_2791": {
@@ -910,7 +2041,8 @@
   },
   "metal_regions": [
     "mena",
-    "southeast_asia"
+    "southeast_asia",
+    "latin_america"
   ],
   "usgs_sites": {
     "source_key": "myb_sites",

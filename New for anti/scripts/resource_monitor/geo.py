@@ -1,9 +1,43 @@
-"""Check the app's polygons without inferring jurisdiction or moving a point."""
+"""Check reference polygons without inferring jurisdiction or moving a point."""
 import math
 
 import numpy as np
 from shapely import Point, STRtree, get_parts, get_rings
 from shapely.geometry import shape
+from shapely import from_wkb, make_valid
+from pyogrio.raw import read
+from fetch_gem import SOURCES, verify
+
+
+def boundaries(cache):
+    path = cache / SOURCES["ne10m"]["public_file"]
+    verify("ne10m", path.read_bytes())
+    meta, _, geometries, columns = read(str(path), columns=[
+        "ADMIN", "ISO_A3", "ADM0_A3", "SUBREGION"])
+    if meta["crs"] != "EPSG:4326":
+        raise ValueError("Unexpected boundary CRS")
+    features, exceptions = [], []
+    for geom, values in zip(from_wkb(geometries), zip(*columns)):
+        r = dict(zip(meta["fields"], values))
+        if r["ADM0_A3"] == "ATA":
+            continue
+        code = r["ISO_A3"]
+        if code == "-99":
+            adm = r["ADM0_A3"]
+            code = {"FRA": "FRA", "NOR": "NOR", "KOS": "XKX"}.get(adm, "NE:" + adm)
+            exceptions.append(dict(id=code, name=r["ADMIN"], adm0_a3=adm, iso_a3="-99"))
+        if not geom.is_valid:
+            if code != "EGY":
+                raise ValueError(f"Invalid boundary: {code}")
+            geom = make_valid(geom)
+        features.append(dict(id=code, properties=dict(name=r["ADMIN"], region=r["SUBREGION"]),
+                             geometry=geom))
+    world = World(dict(features=features))
+    if len(set(world.ids)) != len(features):
+        raise ValueError("Repeated boundary ID")
+    world.special = exceptions + [x for x in world.special if x["id"] in {"ESH", "PSE", "TWN"}]
+    world.regions = {f["id"]: f["properties"]["region"] for f in features}
+    return world
 
 
 class World:
@@ -14,7 +48,7 @@ class World:
         self.countries = {i for i in self.ids if len(i) == 3 and i.isalpha()}
         self.special = [{"id": i, "name": n} for i, n in zip(self.ids, self.names)
                         if i not in self.countries or i in {"ESH", "PSE", "TWN"}]
-        polygons = [shape(f["geometry"]) for f in features]
+        polygons = [shape(g) if isinstance(g, dict) else g for g in (f["geometry"] for f in features)]
         self.tree = STRtree(polygons)
         # Keep the original straight lon/lat segments, including interior rings.
         edges = []
