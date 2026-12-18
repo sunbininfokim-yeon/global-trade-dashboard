@@ -243,11 +243,15 @@ def collect_kse(months: int, errors: list[str]) -> list[dict]:
     out = []
     for item in kse_pdfs(listings)[-months:]:
         try:
-            figures = parse_kse(pdf_text(fetch(item["url"], timeout=180)))
+            text = pdf_text(fetch(item["url"], timeout=180))
+            figures = parse_kse(text)
         except Exception as e:  # noqa: BLE001
             errors.append(f"kse pdf {item['month']}: {e!r}")
             continue
-        out.append({**item, **figures, "month": figures.get("data_month") or item["month"], "label": item["month"]})
+        row = {**item, **figures, "month": figures.get("data_month") or item["month"], "label": item["month"]}
+        if "crude_share" not in figures:   # layout changed: keep the summary so the patterns can be updated
+            row["summary_excerpt"] = " ".join(text.split())[:3000]
+        out.append(row)
     # one row per data month (a re-upload of the same edition keeps the newest)
     by = {r["month"]: r for r in sorted(out, key=lambda r: r.get("date") or "")}
     return [by[m] for m in sorted(by)]
