@@ -8155,3 +8155,33 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .bflow-empty { margin: 6px 0 10px; border-color: rgba(245,158,11,.45); }
 .bflow-route-note { margin: 6px 0 8px; font-size: 13px; }
 .bflow-route-note a { color: #93c5fd; }
+.sf-chart { width: 100%; height: auto; display: block; margin: 6px 0; }
+.sf-bars { display: grid; gap: 6px; margin: 6px 0 12px; }
+.sf-spark { width: 96px; height: 24px; display: block; }
+/* 그림자 선대 — 해역별 보고서 카드 */
+.sf-hot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; margin: 10px 0; }
+.sf-hot { background: rgba(15, 23, 42, .6); border: 1px solid #1e293b; border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #cbd5e1; min-width: 0; }
+.sf-hot[hidden] { display: none; }
+.sf-hot header { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; color: #f8fafc; font-size: 14px; }
+.sf-hot-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+.sf-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid #334155; color: #cbd5e1; }
+.sf-tag i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.sf-hot dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 6px 0; }
+.sf-hot dt { color: #94a3b8; font-size: 12px; }
+.sf-hot dd { margin: 0; }
+.sf-hot dd b { color: #f8fafc; }
+.sf-hot p { margin: 6px 0; line-height: 1.5; }
+.sf-hot-gfw { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 8px; background: rgba(14, 165, 233, .07); border-radius: 6px; font-size: 12px; }
+.sf-hot-caveat { color: #fcd34d; font-size: 12px; }
+.sf-hot-src { color: #94a3b8; font-size: 12px; overflow-wrap: anywhere; }
+.sf-hot-src a { color: #7dd3fc; }
+[data-sf-hot-empty][hidden] { display: none; }
+.sf-map .sf-map-mark { cursor: pointer; }
+.sf-map .sf-map-mark:focus { outline: none; }
+.sf-map .sf-map-mark:focus-visible circle:last-of-type { stroke: #f8fafc; stroke-width: 1; }
+.sf-map-label { font-size: 10px; fill: #e2e8f0; paint-order: stroke; stroke: #0b1220; stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.sf-map-label.is-strong { font-size: 12px; font-weight: 600; fill: #f8fafc; }
+.sf-pick { margin: 10px 0 18px; }
+.sf-pick .sf-hot { border-color: #475569; }
+.sf-hot-auto { margin: 6px 0; padding: 6px 8px; border-left: 3px solid #10b981; background: rgba(16, 185, 129, .07); font-size: 12px; }
+.sf-more summary { cursor: pointer; color: #7dd3fc; font-size: 13px; margin: 6px 0; }

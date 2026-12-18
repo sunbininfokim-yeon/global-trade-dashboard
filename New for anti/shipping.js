@@ -35,6 +35,11 @@
       title: '글로벌 화물 흐름',
       desc: '주요 경제권(현재 42곳)의 컨테이너와 벌크(철광석·석탄·곡물·보크사이트·원유·석유제품·LNG·LPG)가 어디서 어디로, 어느 해협을 지나 움직이는지 봅니다. UN Comtrade 국가 쌍 교역을 대표 항만 사이 최단 바닷길에 얹은 구조이고, 지금 실제로 그 해협을 지나는지는 PortWatch 통항 관측과 나란히 비교합니다.'
     },
+    shipping_shadow: {
+      eyebrow: 'SHADOW FLEET',
+      title: '그림자 선대',
+      desc: '제재를 피해 러시아·이란·베네수엘라 원유를 실어 나르는 유조선(그림자 선대)을 조사 기관들의 공개 자료로 수치화했습니다. KSE Institute 월간 트래커, CREA 러시아 화석연료 추적기, OpenSanctions 제재 선박 목록을 매주 모읍니다.'
+    },
     shipping_exposure: {
       eyebrow: 'CHOKEPOINT EXPOSURE',
       title: '해협 노출도',
@@ -103,7 +108,7 @@
   // first view is its landing page; the rest are sub-tabs.
   const VIEW_GROUPS = [
     { label: '화물 흐름', views: [['shipping_global', '글로벌 화물 흐름'], ['shipping_intra_asia', '역내 아시아']] },
-    { label: '초크포인트', views: [['shipping_chokepoints', '초크포인트 모니터'], ['shipping_exposure', '해협 노출도'], ['shipping_simulator', '봉쇄 시뮬레이터']] },
+    { label: '초크포인트', views: [['shipping_chokepoints', '초크포인트 모니터'], ['shipping_exposure', '해협 노출도'], ['shipping_simulator', '봉쇄 시뮬레이터'], ['shipping_shadow', '그림자 선대']] },
     { label: '선대·항로', views: [['shipping_fleet', '글로벌 선대'], ['shipping_routes', '항로 운항 선복량'], ['shipping_arctic', '북극항로']] },
     { label: '탈탄소 규제 비용', views: [['shipping_regcost', '규제 비용 한눈에'], ['shipping_fueleu', 'FuelEU 풀링'], ['shipping_netzero', 'CII·Net Zero']] },
     { label: '벙커(선박유)', views: [['shipping_bunker', '항차 연료비·우회'], ['shipping_bunker_cascade', '봉쇄 시 연료 수요'], ['shipping_bunker_market', '벙커 시장 데이터']] },
@@ -599,8 +604,8 @@
             <p class="shipping-hero-desc">${escapeHtml(meta.desc)}</p>
           </div>
           <div class="shipping-hero-meta">
-            <span>${target === 'shipping_arctic' ? 'NSIDC 해빙 · CHNL 운항 기록' : target === 'shipping_carbon' ? '가상 고객·가상 가격 시나리오' : target === 'shipping_fueleu' ? 'Regulation (EU) 2023/1805 · 공개 자료' : target === 'shipping_regcost' ? 'EU ETS·FuelEU 규정 · 가정 가격' : target === 'shipping_intra_asia' ? 'IMF PortWatch 항만·해협 관측' : target === 'shipping_global' ? 'UN Comtrade · searoute · IMF PortWatch' : target === 'shipping_exposure' ? 'UN Comtrade · searoute' : target === 'shipping_bunker' ? 'EMSA MRV · 가정 가격' : target === 'shipping_bunker_cascade' ? '시뮬레이터 캐스케이드 · EMSA MRV' : target === 'shipping_bunker_trade' ? '가상 거래 · 공개 약관 예시' : target === 'shipping_bunker_market' ? 'EMSA MRV 공개 보고' : `스냅샷 ${formatDate(data.generated_at)}`}</span>
-            ${source && !['shipping_chokepoints', 'shipping_global', 'shipping_exposure', 'shipping_intra_asia', 'shipping_simulator', 'shipping_regcost', 'shipping_carbon', 'shipping_fueleu', 'shipping_arctic', 'shipping_bunker', 'shipping_bunker_cascade', 'shipping_bunker_trade', 'shipping_bunker_market'].includes(target) ?`<a class="shipping-source-link" href="${escapeHtml(source.url)}" target="_blank" rel="noopener">UNCTAD 원문 ↗</a>` : ''}
+            <span>${target === 'shipping_arctic' ? 'NSIDC 해빙 · CHNL 운항 기록' : target === 'shipping_carbon' ? '가상 고객·가상 가격 시나리오' : target === 'shipping_fueleu' ? 'Regulation (EU) 2023/1805 · 공개 자료' : target === 'shipping_regcost' ? 'EU ETS·FuelEU 규정 · 가정 가격' : target === 'shipping_intra_asia' ? 'IMF PortWatch 항만·해협 관측' : target === 'shipping_global' ? 'UN Comtrade · searoute · IMF PortWatch' : target === 'shipping_exposure' ? 'UN Comtrade · searoute' : target === 'shipping_shadow' ? 'KSE · CREA · OpenSanctions' : target === 'shipping_bunker' ? 'EMSA MRV · 가정 가격' : target === 'shipping_bunker_cascade' ? '시뮬레이터 캐스케이드 · EMSA MRV' : target === 'shipping_bunker_trade' ? '가상 거래 · 공개 약관 예시' : target === 'shipping_bunker_market' ? 'EMSA MRV 공개 보고' : `스냅샷 ${formatDate(data.generated_at)}`}</span>
+            ${source && !['shipping_chokepoints', 'shipping_global', 'shipping_exposure', 'shipping_shadow', 'shipping_intra_asia', 'shipping_simulator', 'shipping_regcost', 'shipping_carbon', 'shipping_fueleu', 'shipping_arctic', 'shipping_bunker', 'shipping_bunker_cascade', 'shipping_bunker_trade', 'shipping_bunker_market'].includes(target) ?`<a class="shipping-source-link" href="${escapeHtml(source.url)}" target="_blank" rel="noopener">UNCTAD 원문 ↗</a>` : ''}
           </div>
         </header>
         <nav class="shipping-tabs" aria-label="해운 데이터 화면">${tabs}</nav>
@@ -4190,7 +4195,7 @@
 
   const renderBulkFlowsInto = mount => {
     mount.innerHTML = '<p class="shipping-empty">벌크 화물 자료를 불러오는 중…</p>';
-    Promise.all([loadBulkMix(), loadBulkLanes(), loadWorldGeo().catch(() => null), loadFuelMarket().catch(() => null), loadGasPrices().catch(() => null), window.ShippingBunker?.pricesReady]).then(([mix, lanes, geo, fuelMarket, gasPrices]) => {
+    Promise.all([loadBulkMix(), loadBulkLanes(), loadWorldGeo().catch(() => null), loadFuelMarket().catch(() => null), loadGasPrices().catch(() => null), window.ShippingBunker?.pricesReady, loadShadow().catch(() => null)]).then(([mix, lanes, geo, fuelMarket, gasPrices, , shadow]) => {
       if (!mount.isConnected) return;
       const segs = asArray(mix.segments);
       const segOf = id => segs.find(s => s.id === id);
@@ -4885,7 +4890,7 @@
               + (routesShown().some(r => !r.code || type === 'dry_bulk') ? row('주요 흐름 (선형은 모델 가정)', routesShown().filter(r => !r.code || type === 'dry_bulk')
                     .map(r => btn('bflow-std', r.id, baltic === r.id, `${r.code ? `${r.code} ` : ''}${r.name_ko}`, null, none({ baltic: r.id, pick: null, origin: ALL }))).join('')) : '')}
             ${tc && type !== 'dry_bulk' ? `<p class="shipping-note">BDI TC 항로로 좁힘: <strong>${escapeHtml(tc)} ${escapeHtml(tcRoutes.find(r => r.id === tc)?.def_ko || '')}</strong> <button type="button" class="shipping-link-button" data-bflow-tc-clear>해제</button></p>` : ''}
-            ${baltic && routeOf(baltic)?.note_ko ? `<div class="shipping-callout bflow-route-note"><strong>${escapeHtml(routeOf(baltic).code ? `${routeOf(baltic).code} ` : '')}${escapeHtml(routeOf(baltic).name_ko)}</strong>${routeOf(baltic).sts ? ' <span class="impact-kind is-war">그림자 선대 · 환적(STS)</span>' : ''}<br>${escapeHtml(routeOf(baltic).note_ko)}${routeOf(baltic).sts ? `<br><small style="color:#94a3b8">지도의 ◇ 표시 = 보도된 환적 해역. 출처: ${asArray(mix.shadow_fleet?.sources).map(x => `<a href="${escapeHtml(x.url)}" target="_blank" rel="noopener">${escapeHtml(x.name)}</a>`).join(' · ')}</small>` : ''}</div>` : ''}
+            ${baltic && routeOf(baltic)?.note_ko ? `<div class="shipping-callout bflow-route-note"><strong>${escapeHtml(routeOf(baltic).code ? `${routeOf(baltic).code} ` : '')}${escapeHtml(routeOf(baltic).name_ko)}</strong>${routeOf(baltic).sts ? ' <span class="impact-kind is-war">그림자 선대 · 환적(STS)</span>' : ''}<br>${escapeHtml(routeOf(baltic).note_ko)}${String(baltic).startsWith('rus_') && shadow ? (k => k ? `<br><strong>최신 KSE 트래커 (${escapeHtml(k.month)}):</strong> 러시아 원유·제품의 ${formatPct(k.shadow_share_total, 1)}를 그림자 선대가 실었고, 그 물량의 ${formatPct(k.eu_designated_share_of_shadow || 0, 0)}는 이미 EU 제재 지정 선박. <button type="button" class="shipping-link-button" data-shipping-view="shipping_shadow">그림자 선대 화면 →</button>` : '')([...asArray(shadow.kse?.months)].reverse().find(m => finite(m.shadow_share_total))) : ''}${routeOf(baltic).sts ? `<br><small style="color:#94a3b8">지도의 ◇ 표시 = 보도된 환적 해역. 출처: ${asArray(mix.shadow_fleet?.sources).map(x => `<a href="${escapeHtml(x.url)}" target="_blank" rel="noopener">${escapeHtml(x.name)}</a>`).join(' · ')}</small>` : ''}</div>` : ''}
             ${baltic && type === 'all' ? `<p class="shipping-note">운임지수 항로로 좁힘: <strong>${escapeHtml(routeOf(baltic)?.code || '')} ${escapeHtml(routeOf(baltic)?.name_ko || '')}</strong> <button type="button" class="shipping-link-button" data-bflow-baltic-clear>해제</button></p>` : ''}
             <div class="shipping-sim-row">
               <label>나라별 <select class="shipping-select" data-bflow-origin>
@@ -4926,6 +4931,7 @@
         mount.querySelectorAll('[data-bflow-cls]').forEach(el => el.addEventListener('click', () => { cls = el.dataset.bflowCls; baltic = null; reset(); draw(); }));
         mount.querySelectorAll('[data-bflow-route]').forEach(el => el.addEventListener('click', () => { pick = el.dataset.bflowRoute || null; origin = ALL; reset(); draw(); }));
         // 선종 안에서 대표 항로 고르기: 선종·화물은 그대로 두고 그 항로로만 좁힌다.
+        mount.querySelectorAll('.bflow-route-note [data-shipping-view]').forEach(el => el.addEventListener('click', () => document.querySelector(`.dropdown a[data-target="${el.dataset.shippingView}"]`)?.click()));
         mount.querySelectorAll('[data-bflow-tcpick]').forEach(el => el.addEventListener('click', () => { tc = el.dataset.bflowTcpick || null; baltic = null; pick = null; origin = ALL; reset(); draw(); }));
         mount.querySelectorAll('[data-bflow-std]').forEach(el => el.addEventListener('click', () => { baltic = el.dataset.bflowStd || null; pick = null; tc = null; origin = ALL; reset(); draw(); }));
         mount.querySelectorAll('[data-bflow-class]').forEach(el => el.addEventListener('click', () => { type = el.dataset.bflowRowType; sub = el.dataset.bflowRowSub; cls = el.dataset.bflowClass; cargo = 'all'; baltic = null; reset(); draw(); }));
@@ -5537,6 +5543,316 @@
     });
   };
 
+  // ------------------------------------------------------- 그림자 선대
+  // 그림자 선대를 조사하는 기관들의 공개 자료를 수치로(shadow_fleet_v1.json, 매주 Actions 갱신).
+  // 색: 검증한 4색(다크 표면 #0b1220에서 밝기·색약 대비 통과) + 기타 회색. 엔티티별 고정.
+  const SF_COLORS = { a: '#0ea5e9', b: '#d97706', c: '#8b5cf6', d: '#10b981', other: '#64748b' };
+  const SF_PROGRAM = [['russia', '러시아', SF_COLORS.a], ['iran', '이란', SF_COLORS.b], ['venezuela', '베네수엘라', SF_COLORS.c], ['north_korea', '북한', SF_COLORS.d], ['terrorism', '테러 지원', SF_COLORS.other], ['other', '기타', '#475569']];
+  const SF_DEST = [['IN', '인도', SF_COLORS.a], ['CN', '중국', SF_COLORS.b], ['TR', '튀르키예', SF_COLORS.c]];
+  const loadShadow = lazyJson('/public/data/shadow_fleet_v1.json');
+  const loadSts = lazyJson('/public/data/sts_activity_v1.json');
+  const loadHot = lazyJson('/public/data/shadow_hotspots_v1.json');
+  const loadHotAuto = lazyJson('/public/data/shadow_hotspots_auto_v1.json');
+  const SF_ORIGIN = { RUS: SF_COLORS.a, IRN: SF_COLORS.b, VEN: SF_COLORS.c, PRK: SF_COLORS.d };
+  const SF_STATUS_CLASS = { active: 'is-closure', mixed: 'is-restriction', shrinking: 'is-restriction' };
+  const SF_SIGNAL_KO = { sanctioned: '제재 선박', invalid_imo: 'IMO 번호 오류', shadow_flag: '그림자 선대 단골 국적', new_identity: '최근 2년 새 신원', renamed_or_reflagged: '이름·국적 변경', no_registry: '등록부 기록 없음' };
+  const SF_CLASS_KO = { cargo: '화물선', bunker: '급유선', carrier: '운반선', other_non_fishing: '기타 비어선', non_fishing: '비어선', passenger: '여객선', tug: '예인선', dive_vessel: '잠수지원선' };
+  const SF_FLOW_COLOR = { arms: '#f87171', laundering: '#a3e635', default: '#fbbf24' };
+  let sfHotCard = () => '';
+  let sfHotVessels = () => '';
+  // 해역 지도: 표시 = 해역(색 = 제재 대상국, 모양 = 종류), 선 = 출발 → 해역 → 도착(개략 경로).
+  const sfHotMap = (hot, geo, selected) => {
+    const spots = asArray(hot?.hotspots);
+    const places = hot?.places || {};
+    const lon0 = GMAP.lon0;
+    const xy = c => [gfX(gfWrap(c[0], lon0), lon0), gY(c[1])];
+    const pos = h => h.map_at || h.coordinates;
+    const at = (h, key) => key === '@' ? pos(h) : (places[key]?.coordinates || (k => k && pos(k))(spots.find(x => x.id === key)));
+    const nameAt = (h, key) => key === '@' ? h.name_ko : (places[key]?.name_ko || spots.find(x => x.id === key)?.name_ko || key);
+    const color = h => SF_FLOW_COLOR[h.kinds.includes('arms') && h.kinds.length === 1 ? 'arms' : h.kinds[0]] || SF_FLOW_COLOR.default;
+    const curve = (a, b) => {
+      const [x1, y1] = xy(a), [x2, y2] = xy(b);
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1;
+      const k = 0.18;
+      return `M${x1.toFixed(1)},${y1.toFixed(1)} Q${(mx - dy * k).toFixed(1)},${(my + dx * k).toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`;
+    };
+    const flowsOf = (h, on) => asArray(h.flows).map(f => {
+      const a = at(h, f.from), b = at(h, f.to);
+      if (!a || !b) return '';
+      const c = color(h);
+      const dash = f.basis === 'estimated' ? ' stroke-dasharray="5 4"' : f.basis === 'historical' ? ' stroke-dasharray="1.5 3"' : '';
+      const tip = `${nameAt(h, f.from)} → ${nameAt(h, f.to)} · ${f.cargo_ko} (${hot.flow_basis?.[f.basis] || f.basis})${f.note_ko ? ` · ${f.note_ko}` : ''}`;
+      return `<path d="${curve(a, b)}" fill="none" stroke="${c}" stroke-width="${on ? 2.2 : 0.8}" stroke-opacity="${on ? (f.basis === 'historical' ? 0.6 : 0.95) : 0.22}"${dash}${on ? ` marker-end="url(#sf-arrow-${c.slice(1)})"` : ''}><title>${escapeHtml(tip)}</title></path>`;
+    }).join('');
+    const sel = spots.find(h => h.id === selected);
+    const endLabels = sel ? [...new Set(asArray(sel.flows).flatMap(f => [f.from, f.to]).filter(k => k !== '@'))].map(k => {
+      const c = at(sel, k); if (!c) return '';
+      const [x, y] = xy(c);
+      const right = x < GMAP.W - 150;
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.5" fill="#e2e8f0" /><text x="${(x + (right ? 5 : -5)).toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="${right ? 'start' : 'end'}" class="sf-map-label">${escapeHtml(nameAt(sel, k))}</text>`;
+    }).join('') : '';
+    const shape = (h, x, y, r) => {
+      const k = h.kinds[0];
+      if (k === 'arms') return `<path d="M${x},${y - r * 1.25}L${x + r * 1.25},${y}L${x},${y + r * 1.25}L${x - r * 1.25},${y}Z"`;
+      if (k === 'laundering') return `<rect x="${x - r}" y="${y - r}" width="${r * 2}" height="${r * 2}" rx="1.5"`;
+      return `<circle cx="${x}" cy="${y}" r="${r}"`;
+    };
+    const marks = spots.map(h => {
+      const [x, y] = xy(pos(h)).map(v => +v.toFixed(1));
+      const on = h.id === selected;
+      const fill = SF_ORIGIN[h.origins[0]] || '#64748b';
+      const ring = h.origins[1] ? `<circle cx="${x}" cy="${y}" r="${on ? 11 : 8.5}" fill="none" stroke="${SF_ORIGIN[h.origins[1]] || '#64748b'}" stroke-width="1.5" />` : '';
+      return `<g data-sf-hot-pick="${escapeHtml(h.id)}" class="sf-map-mark" tabindex="0" role="button" aria-label="${escapeHtml(h.name_ko)}">${ring}${shape(h, x, y, on ? 7.5 : 5.5)} fill="${fill}" stroke="${on ? '#f8fafc' : '#0b1220'}" stroke-width="${on ? 2 : 1.5}" /><circle cx="${x}" cy="${y}" r="13" fill="transparent" /><title>${escapeHtml(`${h.name_ko}\n${h.headline_ko}\n눌러서 카드·흐름 보기`)}</title></g>`
+        + (on ? `<text x="${x}" y="${y - 14}" text-anchor="middle" class="sf-map-label is-strong">${escapeHtml(h.name_ko)}</text>` : '');
+    }).join('');
+    const colors = [...new Set(Object.values(SF_FLOW_COLOR))];
+    const legendOrigins = Object.entries(hot?.origins || {}).map(([k, l]) => `<span><i style="background:${SF_ORIGIN[k]}"></i>${escapeHtml(l)}</span>`).join('');
+    return `<div class="cascade-map-wrap"><svg viewBox="0 0 ${GMAP.W} ${GMAP.H}" class="cascade-map-svg sf-map" role="img" aria-label="그림자 선대·밀수 해역 지도">
+        <defs>${colors.map(c => `<marker id="sf-arrow-${c.slice(1)}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${c}" /></marker>`).join('')}</defs>
+        <rect width="${GMAP.W}" height="${GMAP.H}" fill="#0b1220" />
+        ${geo ? gflowLand(geo, new Set(), null, lon0) : ''}
+        ${spots.filter(h => h.id !== selected).map(h => flowsOf(h, false)).join('')}${sel ? flowsOf(sel, true) : ''}${marks}${endLabels}
+      </svg></div>
+      <div class="mix-legend">${legendOrigins}<span>● 석유 환적</span><span>◆ 무기·군수품</span><span>■ 정제 세탁</span><span>바깥 고리 = 두 번째 나라</span></div>
+      <div class="mix-legend"><span><i style="background:${SF_FLOW_COLOR.default}"></i>석유 흐름</span><span><i style="background:${SF_FLOW_COLOR.arms}"></i>무기</span><span><i style="background:${SF_FLOW_COLOR.laundering}"></i>정제 후 재수출</span><span>실선 보고됨 · 점선 추정 · 점점선 과거</span></div>
+      <p class="shipping-note">${sel ? '' : '해역 표시를 누르면 그 해역의 카드와 출발 → 해역 → 도착 흐름, 그곳에 자주 머문 선박의 역추적 결과가 아래에 나옵니다. '}선은 실제 항로가 아니라 출발·도착을 잇는 개략선입니다.</p>`;
+  };
+  // 해역별 보고서·기사 수치 카드 + 같은 해역의 GFW 배회 집계. 나라·종류 필터.
+  const sfHotspots = (hot, stsAct, auto = null, geo = null) => {
+    const spots = asArray(hot?.hotspots);
+    if (!spots.length) return '';
+    const gfw = Object.fromEntries(asArray(stsAct?.hubs).filter(h => h.monthly && Object.keys(h.monthly).length).map(h => [h.id, h]));
+    const [w0, w1] = asArray(stsAct?.window);
+    const ms = [];
+    if (w0 && w1) for (let d = new Date(`${w0}T00:00:00Z`); d <= new Date(`${w1}T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() + 1)) ms.push(d.toISOString().slice(0, 7));
+    const card = h => {
+      const g = gfw[h.id];
+      const ev = g ? Object.values(g.monthly).reduce((a, v) => a + (v.events || 0), 0) : 0;
+      const lastV = g ? (g.monthly[ms[ms.length - 1]] || {}).vessels || 0 : 0;
+      const sanc = g ? Object.values(g.monthly).reduce((a, v) => a + (v.sanctioned_events || 0), 0) : 0;
+      return `<article class="sf-hot" data-id="${escapeHtml(h.id)}" data-origins="${escapeHtml(h.origins.join(' '))}" data-kinds="${escapeHtml(h.kinds.join(' '))}">
+        <header><strong>${escapeHtml(h.name_ko)}</strong> <span class="impact-kind ${SF_STATUS_CLASS[h.status] || ''}">${escapeHtml(hot.status?.[h.status] || h.status)}</span></header>
+        <div class="sf-hot-tags">${h.origins.map(o => `<span class="sf-tag" style="border-color:${SF_ORIGIN[o] || '#64748b'}"><i style="background:${SF_ORIGIN[o] || '#64748b'}"></i>${escapeHtml(hot.origins?.[o] || o)}</span>`).join('')}${h.kinds.map(k => `<span class="sf-tag">${escapeHtml(hot.kinds?.[k] || k)}</span>`).join('')}</div>
+        <dl>
+          <dt>무엇을</dt><dd>${escapeHtml(h.cargo_ko)}</dd>
+          <dt>흐름</dt><dd>${escapeHtml(h.flow_ko)}</dd>
+          <dt>보고된 규모</dt><dd><b>${escapeHtml(h.headline_ko)}</b> <small>(${escapeHtml(h.period)})</small></dd>
+        </dl>
+        <p>${escapeHtml(h.detail_ko)}</p>
+        ${g ? `<div class="sf-hot-gfw">${sfSpark(Object.fromEntries(Object.entries(g.monthly).map(([m, v]) => [m, v.events || 0])), ms, SF_COLORS.a)}<span>GFW 환적형 배회 12개월 <b>${formatNumber(ev)}</b>건 · ${escapeHtml(ms[ms.length - 1] || '')} ${formatNumber(lastV)}척${stsAct.sanctions_match ? ` · 제재 선박 ${formatNumber(sanc)}건` : ''}${asArray(g.top_flags).length ? ` · 국적 ${asArray(g.top_flags).slice(0, 3).map(([f]) => escapeHtml(f)).join('·')}` : ''}</span></div>` : ''}
+        ${(u => u ? `<div class="sf-hot-auto"><b>최근 보도</b> <small>(자동 수집 · 원문 확인 ${escapeHtml(u.checked_at || '')})</small><br>${escapeHtml(u.headline_ko)} <small>(${escapeHtml(u.period || '')})</small>${u.detail_ko ? `<br>${escapeHtml(u.detail_ko)}` : ''}<br><small>${asArray(u.sources).map(x => `<a href="${escapeHtml(x.url)}" target="_blank" rel="noopener">${escapeHtml(x.org || x.title || '원문')}</a> ${escapeHtml(x.date || '')}`).join(' · ')}</small></div>` : '')(auto?.updates?.[h.id])}
+        ${h.caveat_ko ? `<p class="sf-hot-caveat">주의: ${escapeHtml(h.caveat_ko)}</p>` : ''}
+        <p class="sf-hot-src">출처: ${h.sources.map(x => `<a href="${escapeHtml(x.url)}" target="_blank" rel="noopener">${escapeHtml(x.org)}</a> <small>${escapeHtml(x.date)}</small>`).join(' · ')}</p>
+      </article>`;
+    };
+    sfHotCard = card;
+    sfHotVessels = id => {
+      const g = gfw[id];
+      const vs = asArray(g?.top_vessels).filter(v => !v.lookup_error);
+      if (!vs.length) return '';
+      const row = v => `<tr>
+          <td>${escapeHtml(asArray(v.names).slice(-1)[0] || v.name || '')}${asArray(v.names).length > 1 ? `<br><small style="color:#94a3b8">이전: ${escapeHtml(asArray(v.names).slice(0, -1).join(', '))}</small>` : ''}<br><small style="color:#64748b">MMSI ${escapeHtml(v.ssvid)}</small></td>
+          <td>${escapeHtml(v.imo || '—')}</td>
+          <td>${v.vessel_class === 'tanker' ? '<b>유조선</b>' : escapeHtml(SF_CLASS_KO[v.vessel_class] || v.vessel_class || '—')}</td>
+          <td style="text-align:right">${v.gt ? formatNumber(v.gt) : '—'}</td>
+          <td>${escapeHtml(asArray(v.flags).join(' → ') || v.flag || '—')}</td>
+          <td style="text-align:right">${formatNumber(v.events)}</td>
+          <td>${asArray(v.signals).filter(k => k !== 'no_registry').map(k => `<span class="impact-kind ${k === 'sanctioned' ? 'is-closure' : 'is-restriction'}">${escapeHtml(SF_SIGNAL_KO[k] || k)}</span>`).join(' ') || '—'}</td></tr>`;
+      const head = ['선박', 'IMO', '선종', { label: '총톤수', align: 'right' }, '국적 (이력)', { label: '배회', align: 'right' }, '의심 정황'];
+      const cov = g.coverage || {};
+      const tankers = vs.filter(v => v.vessel_class === 'tanker');
+      const tEv = tankers.reduce((a, v) => a + (v.events || 0), 0);
+      const flagged = vs.filter(v => asArray(v.signals).some(k => k !== 'no_registry'));
+      const SHOW = 12;
+      return `<h3 class="expo-h">자주 머문 선박 — 이름·MMSI로 역추적</h3>
+        ${cov.events ? `<p class="shipping-note" style="margin-top:0">12개월 동안 이 해역에서 머문 선박 <b>${formatNumber(cov.vessels)}척</b> 중 자주 온 <b>${formatNumber(vs.length)}척</b>을 조회 — 전체 배회의 <b>${formatPct((cov.frequent_events || 0) / cov.events * 100, 0)}</b>. 그중 유조선 ${formatNumber(tankers.length)}척(전체 배회의 ${formatPct(tEv / cov.events * 100, 0)}), 의심 정황이 하나라도 있는 배 ${formatNumber(flagged.length)}척.${stsAct?.sanctions_match ? ` 제재 선박은 조회 여부와 상관없이 모든 배를 대조: ${formatNumber(cov.sanctioned_vessels || 0)}척, 배회 ${formatNumber(cov.sanctioned_events || 0)}건.` : ''}</p>` : ''}
+        ${table(head, vs.slice(0, SHOW).map(row).join(''))}
+        ${vs.length > SHOW ? `<details class="sf-more"><summary>나머지 ${vs.length - SHOW}척 더 보기</summary>${table(head, vs.slice(SHOW).map(row).join(''))}</details>` : ''}
+        <p class="shipping-note">${escapeHtml(stsAct?.vessel_note_ko || '')}</p>`;
+    };
+    const chips = (key, items) => `<div class="impact-route-picks" data-sf-filter="${key}">${items.map(([v, label], i) => `<button type="button" class="shipping-chip" data-v="${escapeHtml(v)}" aria-pressed="${i ? 'false' : 'true'}">${escapeHtml(label)}</button>`).join('')}</div>`;
+    const count = o => spots.filter(h => h.origins.includes(o)).length;
+    return panel('보고서 · 기사', '해역별 그림자 선대·밀수 — 누구의 무엇이, 어디서 어디로', `
+      <div data-sf-map>${sfHotMap(hot, geo, null)}</div>
+      <div data-sf-pick></div>
+      <h3 class="expo-h">전체 해역 카드</h3>
+      ${chips('origin', [['', `전체 ${spots.length}`], ...Object.entries(hot.origins || {}).map(([k, l]) => [k, `${l} ${count(k)}`])])}
+      ${chips('kind', [['', '모든 종류'], ...Object.entries(hot.kinds || {})])}
+      <div class="sf-hot-grid">${spots.map(card).join('')}</div>
+      <p class="shipping-empty" data-sf-hot-empty hidden>이 조합으로 보고된 해역이 없습니다.</p>
+      <p class="shipping-note">${escapeHtml(hot.method_ko || '')} GFW 막대는 그 해역(상자)에서 항구 15km 밖·2~240시간 머문 비어선 건수로, 환적처럼 보이는 움직임을 센 대리 지표입니다(유조선 분류가 따로 없어 화물선 등이 섞임). 기간 ${escapeHtml(w0 || '')} ~ ${escapeHtml(w1 || '')}. 자료 정리 ${escapeHtml(hot.updated || '')}.
+      <button type="button" class="shipping-link-button" data-sf-goto>글로벌 화물 흐름 (벌크) 지도 →</button></p>`);
+  };
+  const sfHotBind = (mount, hot, geo) => {
+    const f = { origin: '', kind: '' };
+    const pick = id => {
+      const mapEl = mount.querySelector('[data-sf-map]');
+      const out = mount.querySelector('[data-sf-pick]');
+      const h = asArray(hot?.hotspots).find(x => x.id === id);
+      if (!mapEl || !out) return;
+      mapEl.innerHTML = sfHotMap(hot, geo, h ? id : null);
+      out.innerHTML = h ? `<div class="sf-pick">${sfHotCard(h)}${sfHotVessels(id)}</div>` : '';
+      bindMap();
+    };
+    const bindMap = () => mount.querySelectorAll('[data-sf-hot-pick]').forEach(el => {
+      el.addEventListener('click', () => { mount.dataset.sfSelected = el.dataset.sfHotPick === mount.dataset.sfSelected ? '' : el.dataset.sfHotPick; pick(mount.dataset.sfSelected || null); });
+      el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.dispatchEvent(new MouseEvent('click')); } });
+    });
+    bindMap();
+    mount.querySelectorAll('.sf-hot header strong').forEach(el => {
+      el.style.cursor = 'pointer';
+      el.title = '지도에서 보기';
+      el.addEventListener('click', () => {
+        const id = el.closest('.sf-hot')?.dataset.id;
+        if (!id) return;
+        mount.dataset.sfSelected = id; pick(id);
+        mount.querySelector('[data-sf-map]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+    const apply = () => {
+      let shown = 0;
+      mount.querySelectorAll('.sf-hot').forEach(el => {
+        const ok = (!f.origin || el.dataset.origins.split(' ').includes(f.origin)) && (!f.kind || el.dataset.kinds.split(' ').includes(f.kind));
+        el.hidden = !ok; shown += ok ? 1 : 0;
+      });
+      const empty = mount.querySelector('[data-sf-hot-empty]');
+      if (empty) empty.hidden = shown > 0;
+    };
+    mount.querySelectorAll('[data-sf-filter]').forEach(group => group.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-v]');
+      if (!btn) return;
+      f[group.dataset.sfFilter] = btn.dataset.v;
+      group.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      apply();
+    }));
+  };
+  // 월별 건수 미니 막대(12칸), 툴팁에 월·건수.
+  const sfSpark = (monthly, months, color) => {
+    const max = Math.max(1, ...months.map(m => monthly?.[m] || 0));
+    return `<svg viewBox="0 0 ${months.length * 8} 24" class="sf-spark" role="img">${months.map((m, i) => { const v = monthly?.[m] || 0; const h = Math.max(v ? 2 : 0, v / max * 22); return `<rect x="${i * 8 + 1}" y="${(24 - h).toFixed(1)}" width="6" height="${h.toFixed(1)}" rx="1" fill="${color}"><title>${m}: ${v}건</title></rect>`; }).join('')}</svg>`;
+  };
+
+  // 작은 SVG 선그래프: 한 축, 2px 선, 8px 점, 점마다 툴팁, 끝에 직접 라벨.
+  const sfLines = (months, series, { max = 100, unit = '%', h = 210 } = {}) => {
+    const W = 640, H = h, L = 46, R = 130, T = 14, B = 26;
+    const x = i => L + (months.length <= 1 ? 0 : i / (months.length - 1) * (W - L - R));
+    const y = v => T + (1 - v / max) * (H - T - B);
+    const ticks = [0, 0.25, 0.5, 0.75, 1].map(f => Math.round(max * f));
+    const grid = ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#1e293b" /><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="#94a3b8">${formatNumber(v)}${unit}</text>`).join('');
+    const xl = months.map((m, i) => (i % Math.ceil(months.length / 8) === 0 || i === months.length - 1) ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#94a3b8">${m.slice(2).replace('-', '.')}</text>` : '').join('');
+    const dense = months.length > 18;   // 점이 많으면 마지막 점만 표시(선만으로 추세)
+    const ends = [];
+    const lines = series.map(s => {
+      const pts = s.values.map((v, i) => finite(v) ? [x(i), y(v), v, months[i]] : null);
+      const segs = []; let cur = [];
+      pts.forEach(p => { if (p) cur.push(p); else if (cur.length) { segs.push(cur); cur = []; } });
+      if (cur.length) segs.push(cur);
+      const last = [...pts].reverse().find(Boolean);
+      if (last) ends.push({ y: last[1], x: last[0], text: `${s.label} ${formatNumber(last[2], 0)}${unit}` });
+      return segs.map(sg => `<path d="M${sg.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('L')}" fill="none" stroke="${s.color}" stroke-width="2" />`).join('')
+        + pts.filter(Boolean).filter(p => !dense || p === last).map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="${s.color}" stroke="#0b1220" stroke-width="2"><title>${escapeHtml(`${s.label} ${p[3]}: ${formatNumber(p[2], 1)}${unit}`)}</title></circle>`).join('')
+        + (dense ? pts.filter(Boolean).map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="6" fill="transparent"><title>${escapeHtml(`${s.label} ${p[3]}: ${formatNumber(p[2], 1)}${unit}`)}</title></circle>`).join('') : '');
+    }).join('');
+    // 끝 라벨: 위에서부터 14px 이상 띄워 겹치지 않게
+    ends.sort((a, b) => a.y - b.y);
+    ends.forEach((e, k) => { e.ly = k ? Math.max(e.y, ends[k - 1].ly + 14) : e.y; });
+    const labels = ends.map(e => `<text x="${(W - R + 10).toFixed(1)}" y="${(e.ly + 4).toFixed(1)}" font-size="11" fill="#e2e8f0">${escapeHtml(e.text)}</text>`).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" class="sf-chart" role="img">${grid}${xl}${lines}${labels}</svg>`;
+  };
+
+  // 누적 막대(월별): 2px 표면 간격, 막대마다 툴팁.
+  const sfStack = (rows, cats, { h = 220, fmt = v => formatMt(v) } = {}) => {
+    const W = 640, H = h, L = 48, R = 8, T = 10, B = 26;
+    const max = Math.max(1, ...rows.map(r => cats.reduce((a, [k]) => a + (r.v[k] || 0), 0)));
+    const bw = Math.max(6, (W - L - R) / rows.length - 6);
+    const y = v => (H - B) - v / max * (H - T - B);
+    const ticks = [0, max / 2, max].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#1e293b" /><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="#94a3b8">${escapeHtml(fmt(v))}</text>`).join('');
+    const bars = rows.map((r, i) => {
+      const x0 = L + i * ((W - L - R) / rows.length) + 3;
+      let acc = 0;
+      return cats.map(([k, label, color]) => {
+        const v = r.v[k] || 0;
+        if (!(v > 0)) return '';
+        const y1 = y(acc + v), y0 = y(acc);
+        acc += v;
+        return `<rect x="${x0.toFixed(1)}" y="${(y1 + 1).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, y0 - y1 - 2).toFixed(1)}" rx="2" fill="${color}"><title>${escapeHtml(`${r.label} ${label}: ${fmt(v)}`)}</title></rect>`;
+      }).join('') + ((i % Math.ceil(rows.length / 8) === 0 || i === rows.length - 1) ? `<text x="${(x0 + bw / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#94a3b8">${escapeHtml(r.label.slice(2).replace('-', '.'))}</text>` : '');
+    }).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" class="sf-chart" role="img">${ticks}${bars}</svg>`;
+  };
+
+  const renderShadowFleet = (data, root) => {
+    root.innerHTML = pageShell('shipping_shadow', '<div data-sf><p class="shipping-empty">그림자 선대 자료를 불러오는 중…</p></div>', data);
+    const mount = root.querySelector('[data-sf]');
+    Promise.all([loadShadow(), loadSts().catch(() => null), loadHot().catch(() => null), loadHotAuto().catch(() => null), loadWorldGeo().catch(() => null)]).then(([sf, stsAct, hot, hotAuto, geo]) => {
+      if (!mount.isConnected) return;
+      const kse = asArray(sf.kse?.months);
+      const latest = [...kse].reverse().find(m => finite(m.shadow_share_total)) || kse[kse.length - 1] || {};
+      const latestT = [...kse].reverse().find(m => finite(m.shadow_tankers_pct) || finite(m.crude_tankers_shadow_pct)) || {};
+      const pctTxt = v => finite(v) ? formatPct(v, v % 1 ? 1 : 0) : '—';
+      const months = kse.map(m => m.month);
+      // KSE 추세: 전체(원유+제품) 비중과, 옛 형식 달의 원유 비중
+      const kseChart = sfLines(months, [
+        { label: '전체', color: SF_COLORS.a, values: kse.map(m => m.shadow_share_total) },
+        { label: '원유', color: SF_COLORS.b, values: kse.map(m => m.crude_share) },
+        { label: '유조선', color: SF_COLORS.c, values: kse.map(m => m.shadow_tankers_pct ?? m.crude_tankers_shadow_pct) }
+      ]);
+      // CREA: 러시아 원유(해상) 도착국별
+      const crea = asArray(sf.crea?.months);
+      const creaRows = crea.map(m => {
+        const c = m.tonnes?.crude_oil || {};
+        const v = {};
+        let rest = 0;
+        Object.entries(c).forEach(([iso, t]) => { if (SF_DEST.some(([k]) => k === iso)) v[iso] = t; else rest += t; });
+        v.other = rest;
+        return { label: m.month, v };
+      });
+      const lastCrea = crea[crea.length - 1];
+      const creaTotal = r => Object.values(r?.v || {}).reduce((a, b) => a + b, 0);
+      const lastRow = creaRows[creaRows.length - 1];
+      // OpenSanctions: 프로그램별, 제재 주체별, 누적
+      const sx = sf.sanctions || {};
+      const prog = sx.by_program || {};
+      const maxProg = Math.max(1, ...Object.values(prog));
+      const auths = Object.entries(sx.by_authority || {}).sort((a, b) => Object.values(b[1]).reduce((x, y) => x + y, 0) - Object.values(a[1]).reduce((x, y) => x + y, 0));
+      const cum = asArray(sx.cumulative);
+      const cumChart = cum.length ? sfLines(cum.map(r => r.month), SF_PROGRAM.slice(0, 4).map(([k, label, color]) => ({ label, color, values: cum.map(r => r[k] ?? 0) })),
+        { max: Math.ceil(Math.max(...cum.map(r => r.russia || 0), 10) / 100) * 100, unit: '척' }) : '';
+      mount.innerHTML = `
+        <div class="shipping-kpi-grid">
+          ${kpi(`그림자 선대가 실은 러시아 원유·제품 (${latest.month || '—'})`, pctTxt(latest.shadow_share_total), latest.shadow_exports_mbd ? `하루 ${formatNumber(latest.shadow_exports_mbd, 1)}백만 배럴 / 전체 ${formatNumber(latest.exports_total_mbd, 1)}` : 'KSE 월간 트래커')}
+          ${kpi(`수출에 쓰인 유조선 중 그림자 (${latestT.month || '—'})`, pctTxt(latestT.shadow_tankers_pct ?? latestT.crude_tankers_shadow_pct), latestT.tankers_total ? `${formatNumber(latestT.tankers_total)}척 중 ${formatNumber(latestT.shadow_tankers)}척` : latestT.crude_tankers ? `원유 유조선 ${formatNumber(latestT.crude_tankers)}척 기준` : '')}
+          ${kpi('그림자 물량 중 EU 제재 지정 선박', pctTxt(latest.eu_designated_share_of_shadow), '이미 제재 목록에 오른 배가 실어 나른 몫')}
+          ${kpi('제재 대상 선박 (전 세계)', formatNumber(sx.vessels || 0), `러시아 ${formatNumber(prog.russia || 0)} · 이란 ${formatNumber(prog.iran || 0)} · 베네수엘라 ${formatNumber(prog.venezuela || 0)}`)}
+        </div>
+        ${panel('KSE INSTITUTE', '러시아 석유 수출에서 그림자 선대 비중 (월별)', `
+          ${kseChart}
+          <div class="mix-legend"><span><i style="background:${SF_COLORS.a}"></i>전체(원유+제품) 물량 중 그림자 선대</span><span><i style="background:${SF_COLORS.b}"></i>원유만 (2026년 5월까지 보고)</span><span><i style="background:${SF_COLORS.c}"></i>수출에 쓰인 유조선 중 그림자 선대</span></div>
+          ${latest.evidence ? `<p class="shipping-note">최신 보고서 원문: “${escapeHtml(Object.values(latest.evidence)[0] || '')}” <a href="${escapeHtml(latest.url || '#')}" target="_blank" rel="noopener">PDF ↗</a></p>` : ''}
+          <p class="shipping-note">${escapeHtml(sf.kse?.definition_ko || '')} KSE가 2026년 7월호부터 원유·제품을 합친 수치로 바꿔, 그 전 달은 원유·제품 비중과 물량으로 전체 비중을 다시 계산했습니다(원유 물량이 없는 달은 비움).</p>`)}
+        ${panel('CREA', '러시아 원유(해상) 도착국별 (월, 톤)', `
+          ${creaRows.length ? sfStack(creaRows, [...SF_DEST, ['other', '기타·미상', SF_COLORS.other]]) : '<p class="shipping-empty">CREA 자료가 아직 없습니다.</p>'}
+          <div class="mix-legend">${[...SF_DEST, ['other', '기타·미상', SF_COLORS.other]].map(([, label, color]) => `<span><i style="background:${color}"></i>${escapeHtml(label)}</span>`).join('')}</div>
+          ${lastRow ? `<p class="shipping-note">${escapeHtml(lastCrea.month)}: 인도 ${formatMt(lastRow.v.IN || 0)} (${formatPct((lastRow.v.IN || 0) / creaTotal(lastRow) * 100, 0)}) · 중국 ${formatMt(lastRow.v.CN || 0)} (${formatPct((lastRow.v.CN || 0) / creaTotal(lastRow) * 100, 0)}) · 합계 ${formatMt(creaTotal(lastRow))}. 파이프라인 원유는 뺐습니다. CREA는 선박 추적 자료(Kpler)로 도착지를 잡습니다.</p>` : ''}`)}
+        ${panel('OPENSANCTIONS', '제재 대상 선박 — 프로그램·제재 주체별', `
+          <div class="sf-bars">${SF_PROGRAM.filter(([k]) => prog[k]).map(([k, label, color]) => `<div class="impact-bar-row"><span class="impact-bar-name">${escapeHtml(label)}</span><div class="impact-bar-track"><i style="width:${(prog[k] / maxProg * 100).toFixed(1)}%;background:${color}" title="${escapeHtml(`${label} ${prog[k]}척`)}"></i></div><span class="impact-bar-val">${formatNumber(prog[k])}척</span></div>`).join('')}</div>
+          ${table(['제재 주체', ...SF_PROGRAM.slice(0, 5).map(([, l]) => ({ label: l, align: 'right' }))], auths.map(([a, d]) => `<tr><td>${escapeHtml({ US: '미국', EU: 'EU', UK: '영국', Canada: '캐나다', Australia: '호주', Switzerland: '스위스', UN: '유엔' }[a] || a)}</td>${SF_PROGRAM.slice(0, 5).map(([k]) => `<td style="text-align:right">${d[k] ? formatNumber(d[k]) : '—'}</td>`).join('')}</tr>`).join(''))}
+          ${cumChart ? `<h3 class="expo-h">누적 제재 선박 (2022년 이후, 프로그램별)</h3>${cumChart}<div class="mix-legend">${SF_PROGRAM.slice(0, 4).map(([, label, color]) => `<span><i style="background:${color}"></i>${escapeHtml(label)}</span>`).join('')}</div>` : ''}
+          <p class="shipping-note">한 배가 여러 나라에 지정되면 제재 주체별 표에는 각각 세지만, 프로그램별 막대에는 한 번만 셉니다(러시아 → 이란 → 베네수엘라 → 북한 → 테러 순). 지정일은 제재 문서의 가장 이른 날짜. ${escapeHtml(sx.license_ko || '')}</p>`)}
+        <div data-sf-hot></div>
+        <p class="shipping-note">출처: <a href="${escapeHtml(sf.kse?.url || '#')}" target="_blank" rel="noopener">KSE Institute</a> · <a href="${escapeHtml(sf.crea?.url || '#')}" target="_blank" rel="noopener">CREA Russia Fossil Tracker</a> · <a href="${escapeHtml(sx.url || '#')}" target="_blank" rel="noopener">OpenSanctions</a>. 매주 월요일 수집(${escapeHtml(formatDate(sf.generated_at))}). 이란·베네수엘라·북한은 월별 수치 자료가 없어, 위 해역 카드에 보고서·기사의 추정치를 모았습니다.${asArray(sf.errors).length ? ` 최근 수집 오류 ${asArray(sf.errors).length}건(이전 값 유지).` : ''}</p>`;
+      const hotMount = mount.querySelector('[data-sf-hot]');
+      if (hotMount) { hotMount.innerHTML = sfHotspots(hot, stsAct, hotAuto, geo); sfHotBind(hotMount, hot, geo); }
+      mount.querySelector('[data-sf-goto]')?.addEventListener('click', () => {
+        globalCargoMode = 'bulk';
+        document.querySelector('.dropdown a[data-target="shipping_global"]')?.click();
+      });
+    }).catch(error => {
+      console.error('shadow fleet failed', error);
+      if (mount.isConnected) mount.innerHTML = '<p class="shipping-empty">그림자 선대 자료가 아직 없습니다 (매주 월요일 갱신).</p>';
+    });
+  };
+
   // Container and bulk share the page: one toggle, a fresh mount per switch
   // (each renderer binds its own listeners once per mount).
   let globalCargoMode = 'container';
@@ -5745,6 +6061,7 @@
     shipping_intra_asia: renderIntraAsia,
     shipping_global: renderGlobalFlows,
     shipping_exposure: renderExposure,
+    shipping_shadow: renderShadowFleet,
     shipping_netzero: renderNetZero,
     shipping_regcost: renderRegCost,
     shipping_carbon: renderCarbon,

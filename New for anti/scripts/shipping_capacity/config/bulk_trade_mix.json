@@ -772,6 +772,29 @@
     "grain": "AUS_KWI",
     "bauxite": "AUS_WEI"
    }
+  },
+  {
+   "iso3": "VEN",
+   "m49": "862",
+   "name_ko": "베네수엘라",
+   "group": "latin_america",
+   "port": "VEN",
+   "note_ko": "PDVSA가 직접 신고하지 않아 상대국 신고(미러)로만 잡힘. 중국행 물량 대부분은 통계상 말레이시아 → 중국으로 나타남(환적).",
+   "reports": false
+  },
+  {
+   "iso3": "IRN",
+   "m49": "364",
+   "name_ko": "이란",
+   "group": "middle_east",
+   "port": "IRN",
+   "ports": {
+    "crude": "IRN_KHG",
+    "products": "IRN_KHG",
+    "lpg": "IRN_KHG"
+   },
+   "note_ko": "이란 원유 수출은 무역 통계에 거의 안 잡힘(중국 신고 0에 가까움). 상당량이 말레이시아 → 중국 원유로 나타남(환적).",
+   "reports": false
   }
  ],
  "extra_reporters": {
@@ -1569,6 +1592,36 @@
      "Weipa"
     ]
    },
+   "basin": "pac"
+  },
+  {
+   "id": "VEN",
+   "iso3": "VEN",
+   "port_ko": "호세 터미널",
+   "coordinates": [
+    -64.8,
+    10.15
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "IRN",
+   "iso3": "IRN",
+   "port_ko": "반다르아바스",
+   "coordinates": [
+    56.2,
+    27.1
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "IRN_KHG",
+   "iso3": "IRN",
+   "port_ko": "하르그섬",
+   "coordinates": [
+    50.3,
+    29.25
+   ],
    "basin": "pac"
   }
  ],
@@ -3042,6 +3095,52 @@
     "europe"
    ],
    "class": "panamax"
+  },
+  {
+   "id": "ven_us_crude",
+   "name_ko": "베네수엘라 → 미국 원유",
+   "segments": [
+    "crude"
+   ],
+   "from": [
+    "VEN"
+   ],
+   "to": [
+    "USA"
+   ],
+   "class": "aframax"
+  },
+  {
+   "id": "ven_asia_crude",
+   "name_ko": "베네수엘라 → 아시아 원유",
+   "segments": [
+    "crude"
+   ],
+   "from": [
+    "VEN"
+   ],
+   "to": [
+    "east_asia",
+    "south_asia",
+    "southeast_asia"
+   ],
+   "class": "vlcc",
+   "sts": true,
+   "note_ko": "베네수엘라 원유는 미국 제재로 중국행 물량 대부분이 공해상 환적(STS) 뒤 '말레이시아산' 등으로 신고되어, 여기 보이는 중국·인도행 물량은 공식 신고분뿐입니다. 그림자 선대(제재 유조선)가 주로 실어 나릅니다."
+  },
+  {
+   "id": "ven_eu_crude",
+   "name_ko": "베네수엘라 → 유럽 원유",
+   "segments": [
+    "crude"
+   ],
+   "from": [
+    "VEN"
+   ],
+   "to": [
+    "europe"
+   ],
+   "class": "suezmax"
   }
  ],
  "routes_note_ko": "크기는 국가 쌍마다 실제 선박 구성 자료가 없어 대표 선형 하나로 배정합니다. 코드(C3·C5·TD3C·TD20·TD25·TC2·BLNG·BLPG…)가 붙은 항로는 Baltic Exchange 운임지수가 그 구간을 그 선형으로 정의한 것을 따랐고, 나머지는 거리 규칙(예: 원유 5,000해리 이상 VLCC)과 항구 한계(발트해 아프라막스 등)로 정했습니다.",
