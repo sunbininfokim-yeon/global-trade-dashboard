@@ -91,6 +91,7 @@
     let basePromise = null;
     let audit = null;
     let capitals = {};
+    let energy = null;
     const shards = new Map();
     // Facilities that belong to another country but concern this one
     // (shared fields, offshore fields nearer this coast, points inside this
@@ -134,8 +135,13 @@
             fetchJson('audit/geo_check_report.json').catch(() => null),
             fetch('/public/data/reference/capitals_ne110m_v1.json', { cache: 'no-cache' })
                 .then((r) => (r.ok ? r.json() : null)).catch(() => null),
-        ]).then(([m, ix, cs, au, caps]) => {
+            // National oil/gas/coal production (EIA), built outside resource_monitor/
+            // (scripts/energy_production/). Optional: absent file = section says so.
+            fetch('/public/data/energy_production/national_v1.json', { cache: 'no-cache' })
+                .then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        ]).then(([m, ix, cs, au, caps, en]) => {
             manifest = m; index = ix; summary = cs; audit = au; capitals = caps?.capitals || {};
+            energy = en;
             buildRelations();
         }).catch((err) => {
             console.error('[ResourceMonitor] base data failed', err);
@@ -507,25 +513,38 @@
     const SOURCE_SHORT = {
         myb_production: 'USGS 광물연감 2024', myb_sites: 'USGS 광물연감 시설', myb_reports: 'USGS 광물연감 국가보고서',
         mcs: 'USGS 광물상품요약 2026', jasansky: 'Jasansky 외(2022) 광산 생산 DB', icmm: 'ICMM', ga: 'Geoscience Australia', indopac: 'USGS 인도태평양 시설',
+        eia_intl: 'EIA 국제 에너지 통계',
     };
+    // One country x commodity entry from the USGS summary and/or the EIA energy
+    // file, side by side (never summed: yearSeries keeps each basis/unit apart).
+    const nationalEntry = (iso, k) => {
+        const parts = [summary?.[iso]?.[k], energy?.countries?.[iso]?.[k]].filter(Boolean);
+        if (!parts.length) return null;
+        const pick = (f) => parts.flatMap((p) => p[f] || []);
+        return { production: pick('production'), source_estimates: pick('source_estimates'), reserves: pick('reserves') };
+    };
+    const NATIONAL_KEYS = { oil_gas: ['oil', 'gas'] };
+    const NAT_SPAN = 25;
     const srcShort = (k) => SOURCE_SHORT[k] || manifest?.sources?.[k]?.dataset || k;
 
     const nationalHtml = (iso) => {
-        const keys = ui.commodity === 'oil_gas' ? [] : [ui.commodity];
+        const keys = NATIONAL_KEYS[ui.commodity] || [ui.commodity];
         const blocks = [];
         for (const k of keys) {
-            const e = summary?.[iso]?.[k];
+            const e = nationalEntry(iso, k);
             if (!e) continue;
             const prod = e.production || [];
             const est = e.source_estimates || [];
             const res = e.reserves || [];
             if (!prod.length && !est.length && !res.length) continue;
-            const series = yearSeries([...prod, ...est]);
+            // Long EIA series (1980-) show the most recent NAT_SPAN years.
+            const series = yearSeries([...prod, ...est]).map((x) => x.slice(-NAT_SPAN));
+            const tag = keys.length > 1 ? `<b class="rm-nat-k">${esc(COMMODITY_KO[k] || k)}</b> ` : '';
             blocks.push(`
                 ${series.map((s) => {
                     const last = s[s.length - 1];
                     return `<div class="rm-nat">
-                        <div class="rm-nat-head"><span>${esc(s[0].basis.replace(/\s*\/\s*Estimated\.?\s*$/i, '').split(' / ').slice(0, 3).join(' · '))}</span>
+                        <div class="rm-nat-head"><span>${tag}${esc(s[0].basis.replace(/\s*\/\s*Estimated\.?\s*$/i, '').split(' / ').slice(0, 3).join(' · '))}</span>
                             <span class="rm-nat-v">${fmt(last.value)} <em>${esc(last.unit)}</em> <small>${last.year}</small>${last.estimated ? ' <span class="rm-est">추정</span>' : ''}</span></div>
                         ${barsHtml(s)}
                         <div class="rm-small rm-dim">출처 ${[...new Set(s.map((p) => srcShort(p.source)))].map(esc).join(', ')} · ${s[0].year}–${last.year}${s.some((p) => p.estimated) ? ' · <span class="rm-est">빗금 막대 = 출처가 추정치로 표기한 값</span>' : ''}</div>
@@ -539,7 +558,7 @@
             && Object.prototype.hasOwnProperty.call(summary || {}, iso);
         let body;
         if (blocks.length) body = blocks.join('');
-        else if (ui.commodity === 'oil_gas' || ui.commodity === 'coal' || ui.commodity === 'steel' || ui.commodity === 'iron_ore') {
+        else if (['oil_gas', 'oil', 'gas', 'coal', 'steel', 'iron_ore'].includes(ui.commodity)) {
             body = '<p class="rm-small rm-dim">이 품목의 국가 생산량 시계열은 아직 연결하지 않았습니다. 아래 시설 실적은 개별 시설 값이며 국가 합계가 아닙니다.</p>';
         } else if (covered) {
             body = '<p class="rm-small rm-dim">이 나라·품목의 국가 생산량 수치가 출처에 없습니다.</p>';
@@ -591,8 +610,26 @@
             <div class="rm-small rm-dim">출처 Baker Hughes 월간(DrillFor 구분) · 최근 24개월${kinds.includes('misc') ? ' · 기타=지열 등' : ''}${saudi}</div></div></section>`;
     };
 
+    // Which commodity a facility metric is about: metal rows carry
+    // `commodity`; GEM oil/gas rows start their basis with "oil /" or "gas /";
+    // a single-commodity facility's rows are that commodity. Otherwise unknown
+    // (null) -- never guessed.
+    const metricCommodity = (m, f) => {
+        if (m.commodity) return m.commodity;
+        const head = String(m.basis || '').split('/')[0].trim().toLowerCase();
+        if (head === 'oil' || head === 'gas') return head;
+        return f.commodities?.length === 1 ? f.commodities[0] : null;
+    };
+    const metricFits = (m, f, key = ui.commodity) => {
+        if (ui.allInCountry) return true;
+        const c = metricCommodity(m, f);
+        if (key === 'oil_gas') return c === 'oil' || c === 'gas';
+        return c === key;
+    };
+    // Latest figure for the selected commodity only (a copper-gold mine listed
+    // under copper must not show its gold-ore tonnage).
     const latestMetric = (f, kind) => {
-        const ms = (f.metrics || []).filter((m) => m.kind === kind && Number.isFinite(m.value));
+        const ms = (f.metrics || []).filter((m) => m.kind === kind && Number.isFinite(m.value) && metricFits(m, f));
         if (!ms.length) return null;
         return ms.slice().sort((a, b) => (b.year || 0) - (a.year || 0))[0];
     };
@@ -712,7 +749,7 @@
                     ${metrics.map((m) => {
                         const est = /estimat/i.test(m.basis || '');
                         const rep = m.report_id && reports[m.report_id];
-                        return `<tr${est ? ' class="is-est"' : ''}><td>${esc(KIND_KO[m.kind] || m.kind)}</td><td>${esc(m.year ?? m.reporting_period ?? '')}</td>
+                        return `<tr${est ? ' class="is-est"' : ''}><td>${esc(KIND_KO[m.kind] || m.kind)}${metricCommodity(m, f) ? `<br><span class="rm-dim">${esc(COMMODITY_KO[metricCommodity(m, f)] || metricCommodity(m, f))}</span>` : ''}</td><td>${esc(m.year ?? m.reporting_period ?? '')}</td>
                             <td class="rm-num">${fmt(m.value)} <em>${esc(m.unit)}</em>${est ? ' <span class="rm-est">추정</span>' : ''}</td>
                             <td>${esc(m.basis)}${m.scope === 'operator' ? ' <span class="rm-dim">(운영사 범위)</span>' : ''}${rep ? ` · <a href="${esc(rep.urls?.[0] || '#')}" target="_blank" rel="noopener">${esc(rep.title)}</a>` : ''}${m.source_key ? ` <span class="rm-dim">[${esc(srcShort(m.source_key))}]</span>` : ''}</td></tr>`;
                     }).join('')}</tbody></table>
