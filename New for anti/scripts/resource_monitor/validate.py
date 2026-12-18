@@ -9,6 +9,7 @@ from pathlib import Path
 from metals import TYPES, GA_IDS, PRODUCTS
 from usgs import LINKS as USGS_LINKS
 from usgs_geo import POINTS
+from review_queue import QUEUE_PATH, review
 from production import LINKS, UNVERIFIED, regional_metals
 from regional import (DETAILS, EXTRACTION, FURNACES, HISTORY_BASIS, JOINT_LINKS,
                       QUEUE, REGIONS, SEA, coverage, in_scope)
@@ -290,7 +291,23 @@ def validate(bundle):
     require(counts == audit["counts"], "audit counts")
     require({r["id"] for r in audit["mismatches"]} ==
             {k for k, f in records.items() if f["geo_check"] == "mismatch"}, "mismatch list")
-    require(manifest["review_required"] == bool(counts["mismatch"]), "review status")
+    require(len(audit["mismatches"]) == counts["mismatch"] and
+            len(audit["missing_points"]) == counts["no_point"], "duplicate location rows")
+    require(audit["boundary_source"] == "ne10m" and all(
+        re.fullmatch("[A-Z]{3}", iso) and string(region)
+        for iso, region in audit["boundary_regions"].items()), "boundary codes")
+    for row in audit["mismatches"]:
+        f = records[row["id"]]
+        require(row["country"] == f["country_iso3"] and row["lon"] == f["location"]["lon"]
+                and row["lat"] == f["location"]["lat"] and string(row["map_id"])
+                and row["reason"] in {"offshore_other", "inside_other", "outside_tolerance", "missing_feature"},
+                "mismatch evidence")
+    require(all(v is None or type(v) is bool for v in audit["swap_checks"].values()), "swap evidence")
+    queue, related = review(records, audit)
+    require(bundle.get(QUEUE_PATH) == queue, "missing, duplicate or invalid review items")
+    require(all(f.get("related_iso3") == related[fid] for fid, f in records.items()), "related countries")
+    require(manifest["review_required"] is bool(queue["pending"]), "review status")
+    print("Location reviews:", len(queue["pending"]), "pending,", len(queue["decided"]), "decided")
     require(set(audit["missing_points"]) ==
             {k for k, f in records.items() if f["geo_check"] is None}, "missing coordinates")
     print(len(index), "index countries,", len(shards), "shards,", len(records), "facilities")
@@ -305,10 +322,10 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--data", type=Path, default=DATA)
     p.add_argument("--cache", type=Path, help="rebuild and compare every output byte")
-    p.add_argument("--draft", action="store_true", help="report unresolved mismatches without release approval")
+    p.add_argument("--draft", action="store_true", help="report pending location reviews without release approval")
     args = p.parse_args()
     bundle = load_bundle(args.data)
-    counts = validate(bundle)
+    validate(bundle)
     sizes = sorted([(len((args.data / k).read_bytes()), k) for k in bundle if k.startswith("countries/")],
                    reverse=True)
     print("index.json", (args.data / "index.json").stat().st_size, "bytes")
@@ -321,8 +338,8 @@ def main():
         for name, obj in expected.items():
             require((args.data / name).read_bytes() == encode(name, obj), name)
         print("Verified against pinned workbooks and map. Missing crosswalk entries: 0")
-    if counts["mismatch"] and not args.draft:
-        raise SystemExit(f"{counts['mismatch']} unresolved mismatches, release blocked")
+    if bundle["manifest.json"]["review_required"] and not args.draft:
+        raise SystemExit(f"{len(bundle[QUEUE_PATH]['pending'])} pending location reviews, release blocked")
 
 
 if __name__ == "__main__":
