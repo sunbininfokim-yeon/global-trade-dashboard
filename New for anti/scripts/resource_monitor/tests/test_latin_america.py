@@ -23,12 +23,12 @@ class LatinAmericaTests(unittest.TestCase):
         self.assertTrue(set(LATAM).isdisjoint(MENA + SEA))
         self.assertEqual(len(set(LATAM)), 47)
         items = list(self.facilities.values())
-        self.assertEqual(len({f["country_iso3"] for f in items}), 22)
+        self.assertEqual(len({f["country_iso3"] for f in items}), 27)
         self.assertEqual(Counter(f["facility_type"] for f in items),
-                         dict(oil_gas_field=1224, coal_mine=52, ore_mine=89, steel_plant=58,
+                         dict(oil_gas_field=1224, coal_mine=52, ore_mine=89, steel_plant=58, oil_refinery=61,
                               metal_mine=545, smelter=26, processing_plant=6))
         self.assertEqual(Counter(f["geo_check"] for f in items),
-                         {"ok": 1608, "near_border": 5, "offshore_ok": 314, None: 60, "mismatch": 13})
+                         {"ok": 1668, "near_border": 6, "offshore_ok": 314, None: 60, "mismatch": 13})
         self.assertEqual(self.pending, {f["id"] for f in items if f["geo_check"] in (None, "mismatch")})
         self.assertTrue(all(f["location"]["lat"] is None for f in items if f["country_iso3"] == "GRD"))
         self.assertIsNone(self.audit["countries"]["HTI"]["facilities"])
@@ -50,7 +50,7 @@ class LatinAmericaTests(unittest.TestCase):
                           {"Venezuela": "VEN"}, {}, LATAM)
 
     def test_furnaces_and_annual_coal(self):
-        units = [u for f in self.facilities.values() for u in f["detail"].get("units", [])]
+        units = [u for f in self.facilities.values() for u in f.get("detail", {}).get("units", [])]
         self.assertEqual(Counter(r["type"] for r in units), dict(EAF=71, BF=42, BOF=37, DRI=36))
         self.assertEqual(len({r["id"] for r in units}), 186)
         history = {(k, m["year"]): m["value"] for k, f in self.facilities.items()
@@ -63,12 +63,12 @@ class LatinAmericaTests(unittest.TestCase):
         entries = [e for country in self.summary.values() for e in country.values()]
         self.assertEqual([sum(len(e[k]) for e in entries) for k in
                           ("production", "reserves", "source_estimates", "facility_refs")],
-                         [495, 32, 225, 609])
+                         [612, 40, 278, 609])
         self.assertEqual(sum(bool(any(e["production"] for e in c.values()))
-                             for c in self.summary.values()), 16)
+                             for c in self.summary.values()), 20)
         self.assertTrue(all(m["year"] <= 2024 and not m["estimated"]
                             for e in entries for m in e["production"]))
-        self.assertEqual(sum(m["year"] == 2025 for e in entries for m in e["source_estimates"]), 36)
+        self.assertEqual(sum(m["year"] == 2025 for e in entries for m in e["source_estimates"]), 45)
         for iso, key in (("BRA", "rare_earths"), ("CUB", "cobalt")):
             self.assertFalse(self.summary[iso][key]["production"])
             self.assertTrue(self.summary[iso][key]["source_estimates"])

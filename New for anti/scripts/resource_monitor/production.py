@@ -103,6 +103,21 @@ def attach_history(cache, cross, shards, audit):
         sites = link_sites(archive, cross, shards)
         materials = {r["material_id"]: r["material_name"] for r in read_rows(archive, "material_ids")}
         reports = {r["source_id"]: r for r in read_rows(archive, "source_ids")}
+        # Keep dated company statements verbatim. They do not prove current ownership.
+        for row in read_rows(archive, "ownership"):
+            uid = row["facility_id"]
+            if uid not in sites:
+                continue
+            ref = reports[row["source_id"]]
+            if (row["comment"] or not row["owners"] or EXCLUDED.search(str(ref) + str(row))
+                    or UNVERIFIED.search(ref["sources"]) or not ref["sources"]
+                    or not ref["source_urls"].startswith(("http://", "https://"))):
+                excluded["ownership_source"].append("ownership:" + row["id"])
+                continue
+            sites[uid]["detail"].setdefault("owner_history", []).append(dict(
+                year=int(row["year"]), owners_raw=row["owners"], operators_raw=row["operators"] or None,
+                source_key="jasansky", facility_id=uid, row="ownership:" + row["id"],
+                report_id=row["source_id"], title=ref["sources"], urls=ref["source_urls"]))
         for table in ("minerals", "commodities", "processing"):
             column = "output_value_tonnes" if table == "processing" else "value_tonnes"
             for row in read_rows(archive, table):

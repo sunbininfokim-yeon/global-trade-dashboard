@@ -78,7 +78,7 @@ class SnapshotTests(unittest.TestCase):
 
     def test_bundle(self):
         self.assertEqual(validate(self.files)["mismatch"], 95)
-        self.assertEqual(len(self.files["country_crosswalk.json"]), 189)
+        self.assertEqual(len(self.files["country_crosswalk.json"]), 236)
 
     def test_boundary_and_display_are_independent(self):
         audit = self.files["audit/geo_check_report.json"]
@@ -88,7 +88,7 @@ class SnapshotTests(unittest.TestCase):
         codes = {x.get("adm0_a3"): x["id"] for x in audit["boundary_exceptions"]}
         self.assertEqual([codes[k] for k in ("KOS", "CYN", "SOL", "FRA", "NOR")],
                          ["XKX", "NE:CYN", "NE:SOL", "FRA", "NOR"])
-        self.assertEqual(len(self.files["index.json"]), 182)
+        self.assertEqual(len(self.files["index.json"]), 183)
         self.assertEqual(Counter(r["reason"] for r in audit["mismatches"]),
                          {"offshore_other": 52, "inside_other": 29, "outside_tolerance": 14})
         with self.assertRaises(ValueError):
@@ -98,12 +98,12 @@ class SnapshotTests(unittest.TestCase):
         facilities = self.files["countries/SAU.json"]
         fields = [f for f in facilities if f["facility_type"] == "oil_gas_field"]
         self.assertEqual(Counter(f["operator"] for f in fields), {"Saudi Arabian Oil": 29})
-        self.assertEqual(len(facilities), 55)
+        self.assertEqual(len(facilities), 65)
         self.assertEqual(sum(len(f["commodities"]) == 2 for f in fields), 11)
         index = self.files["index.json"]["SAU"]
         self.assertIsNone(index["coal"]["count"])
         self.assertEqual((index["oil"]["field_count"], index["oil"]["both_count"]), (29, 11))
-        self.assertEqual((index["oil"]["count"], index["gas"]["count"]), (23, 17))
+        self.assertEqual((index["oil"]["count"], index["gas"]["count"]), (33, 17))
         self.assertFalse(any(f["geo_check"] in (None, "mismatch") for f in facilities))
         abqaiq = next(f for f in fields if f["id"] == "gem-goget:L100000314119")
         self.assertEqual(abqaiq["location"]["lon"], 49.7841)
@@ -254,7 +254,7 @@ class MetalsTests(unittest.TestCase):
     def setUpClass(cls):
         cls.files = load_bundle(DATA)
         cls.sites = {f["id"]: f for k, rows in cls.files.items() if k.startswith("countries/")
-                     for f in rows if not f["id"].startswith("gem-")}
+                     for f in rows if not f["id"].startswith(("gem-", "ct:"))}
 
     def test_global_scope(self):
         mines = [f for f in self.sites.values() if f["facility_type"] == "metal_mine"]
@@ -369,8 +369,8 @@ class USGSTests(unittest.TestCase):
         self.assertEqual(parse_value("1,286"), 1286)
         with self.assertRaises(ValueError):
             parse_value("12,3")
-        self.assertEqual(len(self.data), 76)
-        self.assertNotIn("SAU", self.data)
+        self.assertEqual(len(self.data), 77)
+        self.assertIn("SAU", self.data)
         cobalt = self.data["IDN"]["cobalt"]
         self.assertFalse(any(m["year"] == 2025 for m in cobalt["production"]))
         estimate, = [m for m in cobalt["source_estimates"] if m["year"] == 2025]

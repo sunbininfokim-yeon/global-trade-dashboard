@@ -12,16 +12,25 @@ from urllib.request import urlopen
 
 from openpyxl import load_workbook
 from check_usgs import check_catalog
+from extra_sources import watch_sources, anp_digest
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parents[1] / "public/data/resource_monitor"
 CACHE = Path.home() / ".cache/resource_monitor"
-SOURCES = json.loads((HERE / "sources.json").read_text())
+BUILD_SOURCES = json.loads((HERE / "sources.json").read_text())
+# The GitHub watch imports SOURCES. Keep external feeds out of the GEM build/cache.
+SOURCES = dict(BUILD_SOURCES)
+if (DATA.parent/"energy_production/national_v1.json").exists() and (DATA.parent/"wells/BRA/index.json").exists():
+    SOURCES.update(watch_sources(DATA.parent))
 LICENSE = "Distributed under a Creative Commons Attribution 4.0 International License."
 
 
 def verify(key, content):
     source = SOURCES[key]
+    if "content_sha256" in source:
+        if anp_digest(content) != source["content_sha256"]:
+            raise ValueError("ANP features changed. Review and rebuild wells/BRA")
+        return
     if len(content) != source["bytes"] or hashlib.sha256(content).hexdigest() != source["sha256"]:
         raise ValueError(f"{key}: unexpected bytes or SHA256, review release before import")
 
@@ -46,14 +55,14 @@ def download(url):
 
 def public_file(src):
     # ICMM returns HTTP 403 to the default urllib client.
-    return subprocess.check_output(["curl", "--fail", "--silent", "--show-error", "--location",
-                                    "--retry", "2", "--max-time", "120", "--proto", "=https", src["download"]])
+    return subprocess.check_output(["curl", "--fail", "--silent", "--show-error", "--location", "--compressed",
+                                    "--retry", "2", "--max-time", "300", "--proto", "=https", src["download"]])
 
 
 def check_updates(public_cache=None):
     check_catalog(SOURCES, public_file)
     changed = []
-    for key, src in SOURCES.items():
+    for key, src in BUILD_SOURCES.items():
         if key in ("world", "gist_iron", "gist_steel"):
             continue
         if "public_file" in src:
@@ -94,7 +103,7 @@ def main():
         p.error("Use a cache outside New for anti")
     args.cache.mkdir(parents=True, exist_ok=True)
     urls = json.load(sys.stdin) if args.signed_urls_stdin else {}
-    for key, src in SOURCES.items():
+    for key, src in BUILD_SOURCES.items():
         if "public_file" in src:
             content = public_file(src)
             verify(key, content)

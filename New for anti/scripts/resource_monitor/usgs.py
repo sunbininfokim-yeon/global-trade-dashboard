@@ -15,6 +15,10 @@ MYB = {k.title(): k for k in PRODUCTS}
 MYB.update({"Rare earths": "rare_earths", "Platinum-group metals": "platinum"})
 MCS = {k.upper(): v for k, v in MYB.items()}
 MCS.update({"BAUXITE AND ALUMINA": "bauxite", "GRAPHITE (NATURAL)": "graphite"})
+NATIONAL_PRODUCTS = (*PRODUCTS, "iron_ore", "steel")
+SCOPE = set().union(*REGIONS.values()) | {"SAU"}
+NATIONAL_MYB = {**MYB, "Iron ore": "iron_ore", "Raw steel": "steel"}
+NATIONAL_MCS = {**MCS, "IRON ORE": "iron_ore", "IRON AND STEEL": "steel"}
 EXCLUDED = re.compile(r"S&P|spglobal|snl\.com|woodmac|wood mackenzie|rystad|enverus|openstreetmap|"
                       r"tradedatamonitor|trade data monitor|globaltradetracker|global trade tracker|"
                       r"fastmarkets|bloomberg|lseg\.com|refinitiv|crugroup|\.cru\.com|ihsmarkit", re.I)
@@ -106,7 +110,7 @@ def record(item, key, row, raw, unit, year, basis, estimated, counts, kind="prod
 
 def country_tables(cache, cross, data, counts):
     for r in table(cache, "myb_production"):
-        product = MYB.get(r[PRODUCT])
+        product = NATIONAL_MYB.get(r[PRODUCT])
         if not product:
             continue
         iso = cross[r[COUNTRY]]
@@ -120,7 +124,9 @@ def country_tables(cache, cross, data, counts):
         record(data[iso][product], "myb_production", r["ObjectID"], r["Value"], r["Unit"], r["Time Period"],
                basis, bool(re.search("estimat", note, re.I)), counts, note=note)
     for line, r in enumerate(table(cache, "mcs"), 2):
-        product = MCS.get(r["MCS chapter"])
+        product = NATIONAL_MCS.get(r["MCS chapter"])
+        if product == "steel" and r["Statistics_detail"] not in ("Raw steel", "Raw steel: rounded"):
+            continue
         if not product or not r["Section"].startswith("World ") or r["Statistics"] not in ("Production", "Reserves"):
             continue
         if r["Country"] in ("World total", "Other countries"):
@@ -166,12 +172,21 @@ def match_sites(cache, cross, data, shards, counts):
             refs = f["detail"].setdefault("usgs_refs", [])
             if uid not in refs:
                 refs.append(uid)
+            company = r["Major Operating Company"].strip()
+            if company and company.lower() not in {"unknown", "na", "n/a", "—", "not available"}:
+                f["detail"].setdefault("operator_history", []).append(dict(
+                    year=2024, operator=company, source_key="myb_sites", facility_id=uid, row=r["Global Entry"]))
         # These are individual table entries, not new map points or additions to index counts.
         row = dict(id=uid, row=r["Global Entry"], name=name, source="myb_sites", linked_id=target,
                    operator=r["Major Operating Company"] or None, location_text=r["Location Description"] or None,
                    type=r["Feature Type"], status_raw=r["Facility Status"], product=r["Level 5 (Form)"] or None)
         data[iso][product]["facility_refs"].append(row)
         sites.setdefault((uid, product), []).append(row)
+    for group in shards.values():
+        for facility in group:
+            names = {r["operator"] for r in facility.get("detail", {}).get("operator_history", [])}
+            if len(names) == 1 and facility["operator"] is None:
+                facility["operator"] = next(iter(names)) + " (USGS 2024)"
     if linked != LINKS.keys():
         raise ValueError("Missing USGS links: " + str(LINKS.keys() - linked))
     counts["linked_ids"] = len(linked)
@@ -201,7 +216,7 @@ def match_sites(cache, cross, data, shards, counts):
 
 def summaries(cache, cross, shards, audit):
     data = {iso: {c: dict(production=[], reserves=[], source_estimates=[], facility_refs=[])
-                  for c in PRODUCTS} for iso in sorted(set().union(*REGIONS.values()))}
+                  for c in NATIONAL_PRODUCTS} for iso in sorted(SCOPE)}
     counts = Counter()
     country_tables(cache, cross, data, counts)
     match_sites(cache, cross, data, shards, counts)

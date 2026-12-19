@@ -89,7 +89,11 @@ def link_projects(records, fields, cross, audit, scope=MENA):
         country = cross[r["Country/Area"]]
         if country not in scope:
             continue
+        # A project's participants can differ from those of its component fields.
         project = {"id": r["Project ID"], "name": r["Project Name"]}
+        for column, key in (("Operator", "operator"), ("Owner(s)", "owners_raw"), ("Parent(s)", "parents_raw")):
+            value = (r.get(column) or "").strip()
+            project[key] = value if value.lower() not in ("", "unknown", "n/a") else None
         ids = [s.strip() for s in r["Units (list of IDs)"].split(",") if s.strip()]
         if project["id"] in ids:
             audit["self_references"].append(project["id"])

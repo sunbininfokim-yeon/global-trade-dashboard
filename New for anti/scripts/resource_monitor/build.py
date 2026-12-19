@@ -6,10 +6,10 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from fetch_gem import CACHE, DATA, SOURCES, verify, workbook
+from fetch_gem import BUILD_SOURCES, CACHE, DATA, SOURCES, verify, workbook
 from geo import World, boundaries
 from review_queue import QUEUE_PATH, review, swap_checks
-from usgs import summaries
+from usgs import summaries, NATIONAL_PRODUCTS, SCOPE
 from usgs_geo import geocoded_sites
 from metals import TYPES, metal_index, mine_sites, refineries, refinery_references
 from production import attach_history, regional_metals
@@ -127,6 +127,9 @@ def facility(key, uid, name, country, row, raw, owner, audit, cross):
                 status_raw=raw or None, operator=row.get("Operator") or None,
                 owners=owners(owner), metrics=[], source=source(key))
     add_detail(record, key, row, audit)
+    if key == "goget" and "detail" in record:
+        parent = (row.get("Parent(s)") or "").strip()
+        record["detail"]["parents_raw"] = parent if parent.lower() not in ("", "unknown", "n/a") else None
     return record
 
 
@@ -237,10 +240,37 @@ def country_index(shards, countries, covered, references):
                 item["oil"]["field_count"] = len(facilities)
                 item["oil"]["both_count"] = sum(len(r["commodities"]) == 2 for r in facilities)
     for iso, item in result.items():
+        if iso in SCOPE:
+            n = sum(f["facility_type"] == "oil_refinery" for f in shards.get(iso, []))
+            item["oil"]["refinery_count"] = n or None
+            item["oil"]["refinery_status"] = "ok" if n else "none_in_source"
+            if n:
+                item["oil"].update(count=(item["oil"]["count"] or 0) + n, status="ok")
         metal_index(item, iso, shards.get(iso, []), covered)
         if iso in references:
             item["rare_earths"]["refinery_reference"] = True
     return result
+
+
+def oil_refineries(cache, cross):
+    raw = (cache / SOURCES["ct"]["public_file"]).read_bytes()
+    verify("ct", raw)
+    for row in json.loads(raw):
+        iso = row["country"]
+        if iso not in SCOPE:
+            continue
+        loc = row["centroid"]
+        if (cross[iso] != iso or row["year"] != 2025 or row["sourceType"] != "point-source"
+                or row["subsector"] != "oil-and-gas-refining" or loc["srid"] != 4326
+                or row["capacityUnits"] != "BBL per day" or row["capacity"] < 0):
+            raise ValueError(row["id"])
+        yield dict(id="ct:" + str(row["id"]), name=row["name"], facility_type="oil_refinery",
+                   commodities=["oil"], country_iso3=iso, shared_with=[], status="unknown",
+                   status_raw=None, operator=None, owners=None, source=source("ct"),
+                   location=dict(lon=round(loc["longitude"], 5), lat=round(loc["latitude"], 5),
+                                 accuracy="unknown", setting="unknown"),
+                   metrics=[dict(kind="capacity", value=row["capacity"], unit=row["capacityUnits"],
+                                 year=row["year"], basis="Climate TRACE / refinery capacity input (may use earlier years)")])
 
 
 def all_records(cache, cross, audit):
@@ -250,6 +280,7 @@ def all_records(cache, cross, audit):
             yield from adapter(book, audit, cross)
         finally:
             book.close()
+    yield from oil_refineries(cache, cross)
     yield from mine_sites(cache, cross, audit["icmm"])
     yield from refineries(cache, cross)
     yield from geocoded_sites(cache, cross)
@@ -313,9 +344,9 @@ def generate(cache, cross):
     summary = summaries(cache, cross, shards, audit)
     audit["regional_metals"] = regional_metals(shards, references)
     index = country_index(shards, display.countries, set(audit["icmm"]["mine_country_rows"]), references)
-    manifest = dict(version=1, sources=SOURCES, modules={
+    manifest = dict(version=1, sources=BUILD_SOURCES, modules={
         key: dict(facility_type=kind, commodities=products) for key, (kind, products) in MODULES.items()},
-        deferred_metals=METALS, country_summary=dict(regions=list(REGIONS), products=list(TYPES["metal_mine"][1])), review_required=bool(queue["pending"]),
+        deferred_metals=METALS, country_summary=dict(regions=list(REGIONS), products=list(NATIONAL_PRODUCTS), additional_countries=["SAU"]), review_required=bool(queue["pending"]),
         regional_detail={k: list(v) for k, v in REGIONS.items()}, expansion_order=QUEUE,
         regional_types=REGIONAL_TYPES,
         rare_earth_refinery_references=references, production_reports=reports,
@@ -325,6 +356,7 @@ def generate(cache, cross):
         copyright="© Global Energy Monitor, ICMM, Commonwealth of Australia (Geoscience Australia), IEA, Jasansky et al.",
         license_url="https://creativecommons.org/licenses/by/4.0/",
         changes="Selected facility data, normalized status and ownership, assigned ISO3, rounded and checked coordinates. USGS CC0 national series and facility references are linked separately.")
+    manifest["modules"]["ct"] = dict(facility_type="oil_refinery", commodities=["oil"])
     for kind, (key, products) in TYPES.items():
         manifest["modules"][kind] = dict(facility_type=kind, commodities=list(products), source_key=key)
     output = {QUEUE_PATH: queue, "manifest.json": manifest, "index.json": index, "country_summary.json": summary,
