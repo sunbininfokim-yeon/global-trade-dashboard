@@ -122,19 +122,43 @@ manifest의 regional_detail.southeast_asia는 11개 국가 코드, regional_type
 
 ## 세 지역 보강과 월간 점검 · 2026-12-19
 
-기존 GitHub `Resource monitor source watch`가 매월 2일 10:23 KST에 실행된다. 이 변경이 main에 들어간 뒤부터 기존 자료와 정유소 API 1개, EIA 3개, 브라질 ANP 13개를 점검한다. GitHub 이슈로 원본 변경과 오류를 알린다. 정유소는 2025년, ANP 생산량은 2023년의 고정 URL이다. 다른 연도 파일을 자동 발견하지 않는다. WFS ZIP은 압축 시각과 DBF 갱신일이 매번 달라질 수 있어 실제 지형·속성·투영 파일의 내용 해시를 대조한다. 정적 검증 보고서에 리그 수 기준월과 두 달 이상 지난 경우 Baker Hughes 내보내기 파일 재확인 안내가 나온다. 리그 기준월만으로 이슈를 열지 않는다.
+기존 GitHub `Resource monitor source watch`가 매월 2일 10:23 KST에 실행된다. 이 변경이 main에 들어간 뒤부터 기존 자료와 정유소 API 1개, EIA 3개, [유정·월별 통계 추가 원본](#monthly-wells)을 점검한다. GitHub 이슈로 원본 변경과 오류를 알린다. 정유소는 2025년 고정 URL이다. ANP 생산량은 새 파일 링크도 감시한다. WFS ZIP은 압축 시각과 DBF 갱신일이 매번 달라질 수 있어 실제 지형·속성·투영 파일의 내용 해시를 대조한다. 정적 검증 보고서에 리그 수 기준월과 두 달 이상 지난 경우 Baker Hughes 내보내기 파일 재확인 안내가 나온다. 리그 기준월만으로 이슈를 열지 않는다.
 
 ```sh
-python3 -B refresh_external.py                  # EIA와 ANP 재수집 및 차이 점검
+python3 -B refresh_external.py                  # 연간·월별 외부 원본 재수집 및 차이 점검
 python3 -B refresh_external.py --write-draft    # 검토용 JSON 작성
 python3 -B refresh.py --offline --write-draft   # GEM·USGS·Climate TRACE 캐시 재빌드
 python3 -B validate.py --draft --cache "$HOME/.cache/resource_monitor"
 python3 -B -m unittest discover -s tests
 ```
 
-- EIA와 ANP는 원본을 임시 폴더에서 처리한다. ANP 좌표 검사는 기존 캐시의 Natural Earth 파일을 사용한다. 오프라인 실행은 `refresh_external.py --offline DIR`로 한다. DIR에는 EIA CSV 3개의 확장자를 .full로 바꾼 파일, wells.zip, prod23-01.zip부터 prod23-12.zip까지를 둔다. 변경 검토에는 해시와 이용 조건, 신규·누락 ID, 관측 감소, 추정 표시를 포함한다.
+- EIA와 ANP는 원본을 임시 폴더에서 처리한다. ANP 좌표 검사는 기존 캐시의 Natural Earth 파일을 사용한다. 오프라인 실행은 `refresh_external.py --offline DIR`로 한다. DIR에는 EIA CSV 3개의 확장자를 .full로 바꾼 파일, wells.zip, prod23-01.zip부터 prod23-12.zip까지와 아래 월별 입력을 둔다. 변경 검토에는 해시와 이용 조건, 신규·누락 ID, 관측 감소, 추정 표시를 포함한다.
 - `public/data/energy_production/national_v1.json`은 EIA의 연간 관측 5,424건을 보관한다. 2000년부터 2025년까지의 원유·가스·석탄을 각각 원단위로 쓴다. 출처별 결측 연도가 있다. AIA·BLM·CUW·MAF·SXM은 대응표에서 제외했다. 구 API 스크립트와 출력 경로가 같으므로 재현할 때는 CSV 빌더를 사용한다.
 - `index[iso].oil.count`에는 정유소가 포함된다. `oil.field_count`는 유전·가스전 고유 개수이고 `oil.refinery_count`는 정유소다. `oil_refinery`의 capacity는 모델 입력 용량이다. 가동 여부와 생산량으로 해석하지 않는다. 기준 연도에 이전 공시치가 쓰일 수 있다.
 - GOGET의 모회사 원문은 detail.parents_raw에 둔다. 프로젝트의 operator, owners_raw, parents_raw는 프로젝트에만 귀속한다. ICMM 시설의 detail.operator_history는 USGS 2024년 행을 가리킨다. 운영사 표기가 하나인 151곳만 출처 연도를 붙여 operator에 표시한다. detail.owner_history 88건은 86곳의 과거 소유 기록이다. 현재 지분으로 전용하지 않는다.
-- `public/data/wells/BRA/index.json`의 shards에 있는 16개 파일을 읽는다. id는 ANP의 고유 POCO에 anp:를 붙인다. 중복되는 CADASTRO는 참고값이다. 조회 시점에 PRODUZINDO로 표시되거나 2023년 월별 기록에 연결된 유정 중 확정 좌표만 제공한다. 상태는 기준 시점으로 필터링해야 한다. monthly[YYYY-MM] 배열에는 원본 CSV 레코드 번호, Óleo (bbl/dia), Gás Natural Total (Mm³/dia)이 순서대로 들어간다. 추정·합산·결측 보충은 하지 않는다.
+- `public/data/wells/BRA/index.json`의 shards에 있는 16개 파일을 읽는다. id는 ANP의 고유 POCO에 anp:를 붙인다. 중복되는 CADASTRO는 참고값이다. 조회 시점에 PRODUZINDO로 표시되거나 2023년 이후 월별 기록에 연결된 유정 중 확정 좌표만 제공한다. 상태는 기준 시점으로 필터링해야 한다. monthly[YYYY-MM] 배열에는 원본 CSV 레코드 번호, Óleo (bbl/dia), Gás Natural Total (Mm³/dia)이 순서대로 들어간다. 추정·합산·결측 보충은 하지 않는다.
 - 공개 JSON이 바뀌는 작업은 별도 검토가 필요하다. 스케줄은 다운로드 검증과 보고까지만 한다. API 키, 원본, 로컬 자동화를 추가하지 않는다.
+
+<a id="monthly-wells"></a>
+## 세 지역 월별 생산량과 유정 · 2026-12-19
+
+아래 경로는 `public/data/` 기준이다. 산유국과 유전, 개별 유정의 관측값은 서로 독립적이다. 건수는 레코드 수이고 생산량 합계는 계산하지 않는다.
+
+| 파일 | 조회 방법과 주의점 |
+|---|---|
+| `energy_production/monthly_v1.json` | countries[ISO3][YYYY-MM]에 EIA 원유 값, 원본 문자열, CSV 레코드 번호를 보관한다. 리스 콘덴세이트 포함 천 배럴/일이다. 월간 관측 19,610건. 일부 과거 월이 빠져 있다. 연간 파일과 합치지 않는다. |
+| `energy_production/BRA_states_v1.json` | series[bro 또는 brg].states[주 이름][MAR 또는 TERRA][YYYY-MM]에 ANP 생산량과 행 번호를 보관한다. 11개 주의 석유 m³와 천연가스 천 m³를 구분한다. 해상 유정 보고서가 나온 월로 제한한다. 2026년 11·12월 석유 CSV의 자리표시자 0은 사용하지 않았다. |
+| `wells/BRA/index.json` | 9,971곳 중 9,276곳의 volumes[YYYY-MM]은 CSV 레코드 번호, 원유 m³, 콘덴세이트 m³, 수반가스 천 m³, 비수반가스 천 m³ 순이다. volume_sources의 M은 해상, T는 육상이다. monthly는 2023년 일평균 전용이다. 같은 유정이라도 두 배열을 연속 차트에 섞지 않는다. |
+| `wells/SGC/index.json` | 콜롬비아 지질조사국의 2022년 기록이다. 국가별 shards에서 COL과 VEN을 구분한다. FID 기준 ID, UWI 별도. status_raw와 operator는 당시 기록이다. 제외 내역은 excluded에 있다. |
+| `wells/THA/index.json` | 태국 DMF의 광구·시추공명별 원본 도분초 좌표와 근거 행이다. 기준계 검증 전에는 map_ready=false다. 지도에 직접 표시하지 않는다. |
+| `wells/coverage_v1.json` | EIA 월간, 브라질 주별, ANP 목록, SGC 개수 및 페이지별 자료, 태국 파일의 URL·바이트·SHA256·수집일을 기록했다. ANP 유정별 입력은 BRA/index.json에 있다. |
+
+### 갱신
+
+```sh
+python3 -B refresh_external.py --monthly-only                  # 차이 확인
+python3 -B refresh_external.py --monthly-only --write-draft    # 검토용 파일 교체
+python3 -B -m unittest discover -s tests
+```
+
+전체 실행에서는 --monthly-only를 뺀다. --offline DIR로 재현할 때는 기존 원본에 wells/coverage_v1.json의 inputs 키와 같은 파일명(eiao, co0~co12, cn, thcsv, brindex, bro, brg)과 BRA/index.json의 inputs에 기록된 14개 추가 CSV를 사용한다. 원본은 앱 밖에 둔다. 기존 월간 GitHub 보고에 외부 자료 49개를 연결했다. 그중 이번 추가분은 33개다. ANP 목록 HTML은 2024년 이후 생산 CSV 링크 집합을 비교해 새 분기와 연도 추가를 알린다. 새 기준·단위·재사용 조건 확인 후 volumes.INPUTS를 갱신한다. 다른 출처는 고정 주소를 점검한다. 변경·누락은 자동 게시하지 않는다. 원본 축소나 과거 관측 누락은 재검토가 필요하다.

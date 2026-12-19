@@ -78,13 +78,13 @@ class EnrichmentTests(unittest.TestCase):
                 self.assertEqual(r["country_iso3"],"BRA")
                 self.assertIn(r["geo_check"], ("ok","near_border","offshore_ok"))
                 self.assertIsNone(r["owners"])
-                self.assertTrue(r["monthly"] or r["status_raw"]=="PRODUZINDO")
+                self.assertTrue(r["monthly"] or r["volumes"] or r["status_raw"]=="PRODUZINDO")
                 for month,(n,oil,gas) in r["monthly"].items():
                     self.assertRegex(month, r"^2023-(0[1-9]|1[0-2])$")
                     self.assertGreater(n,1)
                     self.assertTrue(all(x is None or math.isfinite(x) and x>=0 for x in (oil,gas)))
                     periods += 1
-        self.assertEqual((len(seen),periods),(9183,75716))
+        self.assertEqual((len(seen),periods),(9971,75716))
         self.assertEqual(number("1.507,1234"),1507.1234)
         self.assertEqual(number(",501"),0.501)
         self.assertIsNone(number(""))
@@ -92,7 +92,7 @@ class EnrichmentTests(unittest.TestCase):
             number("NA")
 
     def test_watch_inputs(self):
-        self.assertEqual(len(SOURCES.keys()-BUILD_SOURCES.keys()),16)
+        self.assertEqual(len(SOURCES.keys()-BUILD_SOURCES.keys()),49)
         self.assertIn("ct",BUILD_SOURCES)
         with self.assertRaises(ValueError):
             verify("eia_coal", b"truncated")

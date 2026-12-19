@@ -22,13 +22,15 @@ sys.path.insert(0, str(HERE.parent / "resource_monitor"))
 from fetch_gem import CACHE
 from geo import boundaries
 from extra_sources import anp_digest
+import volumes
 
 OUT = HERE.parents[1] / "public/data/wells/BRA"
 WFS = ("https://gishub.anp.gov.br/geoserver/BD_ANP/ows?service=WFS&version=1.0.0&request=GetFeature"
        "&typeName=BD_ANP%3APOCOS_SIRGAS&maxFeatures=40000&outputFormat=SHAPE-ZIP")
 BASE = ("https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/"
         "arquivos-producao-de-petroleo-e-gas-natural-por-poco/2023/producao-")
-FILES = {"wells.zip": WFS, **{f"prod23-{m:02}.zip": BASE+f"{m:02}.zip" for m in range(1,13)}}
+FILES = {**{k: volumes.PREFIX + rel for k,rel in volumes.INPUTS.items()},
+         "wells.zip": WFS, **{f"prod23-{m:02}.zip": BASE+f"{m:02}.zip" for m in range(1,13)}}
 FIELDS = "POCO CADASTRO OPERADOR CAMPO SITUACAO TERRA_MAR TIPO_COORD DATUM_HORI".split()
 
 
@@ -81,6 +83,7 @@ def build(folder, output, cache):
     audit = Counter()
     months = {f"2023-{m:02}":monthly(folder/f"prod23-{m:02}.zip",f"2023/{m:02}",audit)
               for m in range(1,13)}
+    reported, periods = volumes.load(folder, audit, number)
     world = boundaries(cache)
     meta, _, points, columns = read(str(folder/"wells.zip"), columns=FIELDS)
     if meta["crs"] != "EPSG:4674" or set(meta["fields"]) != set(FIELDS) or not 0 < len(points) < 40000:
@@ -106,7 +109,8 @@ def build(folder, output, cache):
                 audit["environment_conflict_months"] += 1
                 continue
             history[month] = [n,oil,gas]
-        if not history and row["SITUACAO"] != "PRODUZINDO":
+        monthly_volumes = reported.pop((key,area), {})
+        if not history and not monthly_volumes and row["SITUACAO"] != "PRODUZINDO":
             audit["outside_scope"] += 1
             continue
         lon, lat = convert.transform(pt.x,pt.y,errcheck=True)
@@ -117,13 +121,17 @@ def build(folder, output, cache):
         if status == "mismatch":
             audit["excluded_mismatch"] += 1
             continue
+        audit["volume_months"] += len(monthly_volumes)
+        audit["volume_wells"] += bool(monthly_volumes)
+        audit["with_multiple_volume_months"] += len(monthly_volumes)>1
         audit["matched_months"] += len(history)
         audit["with_history"] += bool(history)
         audit["producing"] += row["SITUACAO"] == "PRODUZINDO"
         shard = hashlib.sha256(key.encode()).hexdigest()[0]
         shards[shard].append(dict(id="anp:"+key, name=key, country_iso3="BRA", facility_type="well",
             registration=row["CADASTRO"], location=loc, geo_check=status, field=row["CAMPO"],
-            operator=row["OPERADOR"], owners=None, status_raw=row["SITUACAO"], monthly=history))
+            operator=row["OPERADOR"], owners=None, status_raw=row["SITUACAO"], monthly=history, volumes=monthly_volumes))
+    audit["excluded_volume_months"] = sum(len(r) for r in reported.values())
     audit["unmatched_well_months"] = sum(len(rr.keys()-seen) for rr in months.values())
     if not audit["matched_months"] or not audit["producing"] or len(shards)!=16:
         raise ValueError(audit)
@@ -138,7 +146,10 @@ def build(folder, output, cache):
         license_url="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm",
         inputs=inputs,counts=audit,shards={k:len(files[k]) for k in sorted(files)},
         crs="EPSG:4674 to EPSG:4326, definitive coordinates only",
-        scope="PRODUZINDO at snapshot or matched monthly report in 2023",
+        scope="PRODUZINDO at snapshot or matched 2023 daily rate or 2024+ monthly volume",
+        volume_sources=periods, volume_columns=["CSV record"]+volumes.COLUMNS,
+        volume_definition="Monthly volumes. ANP Mm³ means thousand cubic metres. T onshore, M offshore.",
+        volume_metadata=[volumes.PREFIX+"metadados-"+k+".docx" for k in ("terra","mar")],
         monthly_columns=["CSV record (Mar for offshore, Terra for onshore)", "Óleo (bbl/dia)",
                          "Gás Natural (Mm³/dia) Total"],
         monthly_key="YYYY-MM, corresponding prod23-MM.zip, no summation or gap filling")
@@ -159,6 +170,6 @@ if __name__ == "__main__":
         folder=a.offline or Path(tmp)
         if not a.offline:
             for file,url in FILES.items():
-                subprocess.run(["curl","-fsSL","--proto","=https","--max-time","180","--retry","2",
+                subprocess.run(["curl","-fsSL","--proto","=https","--max-time","420","--retry","2",
                                 url,"-o",str(folder/file)],check=True)
         build(folder,a.out,a.cache)

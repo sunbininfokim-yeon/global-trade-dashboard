@@ -39,6 +39,14 @@ def watch_sources(data):
         add(key, "ANP Brazil / "+file, file, info)
         if file == "wells.zip":
             extra[key]["content_sha256"] = info["content_sha256"]
+    manifest = data / "wells/coverage_v1.json"
+    if manifest.exists():
+        info = json.loads(manifest.read_bytes())
+        for key, src in info["inputs"].items():
+            title = info["sources"]["co" if key.startswith("c") else key]
+            add("monthly_"+key, title+" / "+key, key, src)
+            if "links" in src:
+                extra["monthly_"+key]["links"] = src["links"]
     return extra
 
 

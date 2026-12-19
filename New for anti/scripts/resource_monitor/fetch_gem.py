@@ -27,6 +27,15 @@ LICENSE = "Distributed under a Creative Commons Attribution 4.0 International Li
 
 def verify(key, content):
     source = SOURCES[key]
+    if "links" in source:
+        sys.path.insert(0, str(HERE.parent/"wells"))
+        try:
+            from volumes import catalog_links
+        finally:
+            sys.path.pop(0)
+        if catalog_links(content.decode("utf-8")) != source["links"]:
+            raise ValueError("ANP quarterly or annual volume link changed. Review volumes.INPUTS")
+        return
     if "content_sha256" in source:
         if anp_digest(content) != source["content_sha256"]:
             raise ValueError("ANP features changed. Review and rebuild wells/BRA")
