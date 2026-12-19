@@ -1,6 +1,6 @@
 {
   "schema_version": "liquidity-intel-v1",
-  "generated_at": "2026-12-19T05:04:51.607808+00:00",
+  "generated_at": "2026-12-19T11:58:38.670231+00:00",
   "model": {
     "name": "macro_liquidity_official_v1",
     "description": "QRA / Fed official liquidity + priority-reporter ARTICLES mined for liquidity indicators (FIMA, TGA, RRP, FX intervention…) — not reporter news fluff.",
@@ -142,13 +142,14 @@
       {
         "author": "양영빈",
         "articles_scanned": 8,
-        "articles_with_hits": 4,
+        "articles_with_hits": 5,
         "top_indicators": [
           {
             "id": "tga",
-            "score": 5.2,
+            "score": 7.8,
             "label_ko": "TGA 재무부 일반계정",
             "evidence": [
+              "다. 실상을 들여다보면 연말 대규모 세금 유입에 대비해 재무부 일반계정(TGA) 잔고 변동성을 부드럽게 하려는 지극히 교과서적인",
               "미 재무부 일반계정(TGA)은 정말 시장을 움직이는가? [이코노미21 양영빈] 최근 글로벌 금융시장에서는 미국 재무부가 연준에 예치한"
             ]
           },
@@ -171,12 +172,12 @@
           }
         ],
         "themes_ko": [
-          "TGA 재무부 일반계정 (점수 5.2)",
+          "TGA 재무부 일반계정 (점수 7.8)",
           "FOMC·금리 유동성 (점수 3.4)",
           "은행 지준·초과지준 (점수 2.3)"
         ],
         "hint_weights": {
-          "tga": 5.2,
+          "tga": 7.8,
           "policy": 3.4,
           "reserves": 2.3
         },
@@ -185,6 +186,24 @@
         ],
         "headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: TGA 재무부 일반계정 · 외 2개 테마",
         "per_article": [
+          {
+            "title": "미 재무부 125억 달러 국채 바이백, '유동성 살포' 아닌 '세수 급증 대비 현금 관리'",
+            "url": "http://www.economy21.co.kr/news/articleView.html?idxno=1017545",
+            "published": "2026-12-19 15:45",
+            "author": "양영빈",
+            "indicators": [
+              {
+                "id": "tga",
+                "label_ko": "TGA 재무부 일반계정",
+                "mentions": 2,
+                "hint": "tga",
+                "evidence": [
+                  "다. 실상을 들여다보면 연말 대규모 세금 유입에 대비해 재무부 일반계정(TGA) 잔고 변동성을 부드럽게 하려는 지극히 교과서적인",
+                  "포와는 거리가 멀다. 실상을 들여다보면 연말 대규모 세금 유입에 대비해 재무부 일반계정(TGA) 잔고 변동성을 부드럽게 하려는 지극히 교과서적인"
+                ]
+              }
+            ]
+          },
           {
             "title": "[연준와처] 워시 연준 의장, 매의 발톱을 드러내다",
             "url": "http://www.economy21.co.kr/news/articleView.html?idxno=1017514",
@@ -263,7 +282,7 @@
           "reporter_liquidity_primary": "tga",
           "reporter_liquidity_primary_ko": "TGA 재무부 일반계정",
           "reporter_liquidity_themes": [
-            "TGA 재무부 일반계정 (점수 5.2)",
+            "TGA 재무부 일반계정 (점수 7.8)",
             "FOMC·금리 유동성 (점수 3.4)",
             "은행 지준·초과지준 (점수 2.3)"
           ],
@@ -284,7 +303,7 @@
       "reporter_liquidity_primary": "tga",
       "reporter_liquidity_primary_ko": "TGA 재무부 일반계정",
       "reporter_liquidity_themes": [
-        "TGA 재무부 일반계정 (점수 5.2)",
+        "TGA 재무부 일반계정 (점수 7.8)",
         "FOMC·금리 유동성 (점수 3.4)",
         "은행 지준·초과지준 (점수 2.3)"
       ],
@@ -296,7 +315,7 @@
   },
   "ticker_items": [
     {
-      "id": "qra-806739863347",
+      "id": "qra-127476330245",
       "published_at": null,
       "source": {
         "id": "us_treasury",
@@ -329,7 +348,7 @@
       "event_type": "qra"
     },
     {
-      "id": "fed-822155337150",
+      "id": "fed-750493091288",
       "published_at": "Wed, 9 Dec 2026 19:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -360,7 +379,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-334415396274",
+      "id": "fed-334159593821",
       "published_at": "Wed, 9 Dec 2026 19:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -391,7 +410,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-553245665071",
+      "id": "fed-670392002870",
       "published_at": "Wed, 28 Oct 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -422,7 +441,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-734332611582",
+      "id": "fed-59352244897",
       "published_at": "Wed, 16 Sep 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -453,7 +472,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-982998023999",
+      "id": "fed-130006571416",
       "published_at": "Wed, 16 Sep 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -484,7 +503,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-12839651055",
+      "id": "fed-506589938464",
       "published_at": "Wed, 29 Jul 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -515,7 +534,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-367567496218",
+      "id": "fed-591343070427",
       "published_at": "Tue, 24 Nov 2026 19:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -546,7 +565,7 @@
       "event_type": "press"
     },
     {
-      "id": "fed-160734981661",
+      "id": "fed-562627547593",
       "published_at": "Tue, 13 Oct 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -577,7 +596,7 @@
       "event_type": "press"
     },
     {
-      "id": "fed-643728575114",
+      "id": "fed-9588861438",
       "published_at": "Tue, 25 Aug 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -608,7 +627,7 @@
       "event_type": "press"
     },
     {
-      "id": "fed-65831182482",
+      "id": "fed-334300373360",
       "published_at": "Tue, 14 Jul 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -639,7 +658,7 @@
       "event_type": "press"
     },
     {
-      "id": "liq-ind-522112219106",
+      "id": "liq-ind-410710441308",
       "published_at": null,
       "source": {
         "id": "reporter_liquidity",
@@ -647,7 +666,7 @@
         "region": "korea",
         "slant": null
       },
-      "url": "http://www.economy21.co.kr/news/articleView.html?idxno=1017514",
+      "url": "http://www.economy21.co.kr/news/articleView.html?idxno=1017545",
       "category": "liquidity_indicator",
       "commodities": [],
       "title": {
@@ -672,9 +691,10 @@
       "indicators": [
         {
           "id": "tga",
-          "score": 5.2,
+          "score": 7.8,
           "label_ko": "TGA 재무부 일반계정",
           "evidence": [
+            "다. 실상을 들여다보면 연말 대규모 세금 유입에 대비해 재무부 일반계정(TGA) 잔고 변동성을 부드럽게 하려는 지극히 교과서적인",
             "미 재무부 일반계정(TGA)은 정말 시장을 움직이는가? [이코노미21 양영빈] 최근 글로벌 금융시장에서는 미국 재무부가 연준에 예치한"
           ]
         },
