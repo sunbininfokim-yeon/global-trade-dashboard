@@ -8,7 +8,7 @@ from pathlib import Path
 
 from metals import TYPES, GA_IDS, PRODUCTS
 from usgs import LINKS as USGS_LINKS, NATIONAL_PRODUCTS, SCOPE
-from usgs_geo import POINTS
+from usgs_geo import POINTS, GIS_LINKS
 from review_queue import QUEUE_PATH, review
 from production import LINKS, UNVERIFIED, regional_metals
 from regional import (DETAILS, REGIONAL_TYPES, FURNACES, HISTORY_BASIS, JOINT_LINKS,
@@ -47,11 +47,12 @@ def validate_record(f, iso):
     elif key == "usgs":
         uid = fid[5:]
         detail = f["detail"]
+        location_key = "africa_gis" if uid in GIS_LINKS else "indopac"
         require(uid in POINTS and uid.startswith(iso) and kind in ("metal_mine", "processing_plant")
                 and f["name"] == POINTS[uid][3] and f["status"] == "unknown" and f["geo_check"] is not None
-                and detail["usgs_refs"] == [uid] and detail["location_source_key"] == "indopac"
+                and detail["usgs_refs"] == [uid] and detail["location_source_key"] == location_key
                 and detail["location_source_id"] == POINTS[uid][0] and string(f["operator"])
-                and SOURCES["indopac"]["license"] == "USGS public domain", fid)
+                and SOURCES[location_key]["license"] == "USGS public domain", fid)
         key, products = "myb_sites", PRODUCTS
     elif kind in TYPES:
         expected, products = TYPES[kind]
@@ -270,7 +271,7 @@ def validate(bundle):
             "invalid crosswalk")
     require(all(re.fullmatch("[A-Z]{3}", iso) and iso != "ATA" for iso in index), "invalid ISO3")
     shards = {Path(k).stem: v for k, v in bundle.items() if k.startswith("countries/")}
-    require(set(shards) == set(cross.values()) - {"FLK", "ISL", "EST", "SOM", "BDI", "HRV", "LBN", "TGO"}, "crosswalk and shard countries differ")
+    require(set(shards) == set(cross.values()) - {"FLK", "ISL", "EST", "SOM", "HRV", "LBN", "TGO"}, "crosswalk and shard countries differ")
     records = {}
     for iso, items in shards.items():
         require(isinstance(items, list) and items, iso)

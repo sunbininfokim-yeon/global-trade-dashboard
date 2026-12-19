@@ -228,7 +228,7 @@ def steel(book, audit, cross):
 
 
 def country_index(shards, countries, covered, references):
-    result = {iso: {} for iso in sorted(countries | shards.keys())}
+    result = {iso: {} for iso in sorted(countries | shards.keys() | SCOPE)}
     for key, (kind, products) in MODULES.items():
         for iso, item in result.items():
             facilities = [r for r in shards.get(iso, []) if r["facility_type"] == kind]
@@ -352,6 +352,7 @@ def generate(cache, cross):
         rare_earth_refinery_references=references, production_reports=reports,
         metal_regions=list(REGIONS),
         usgs_sites=dict(source_key="myb_sites", location_source_key="indopac",
+                        location_source_keys=["indopac", "africa_gis"],
                         facility_types=["metal_mine", "processing_plant"]),
         copyright="© Global Energy Monitor, ICMM, Commonwealth of Australia (Geoscience Australia), IEA, Jasansky et al.",
         license_url="https://creativecommons.org/licenses/by/4.0/",

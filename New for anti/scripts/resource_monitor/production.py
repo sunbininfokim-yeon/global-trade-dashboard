@@ -11,8 +11,11 @@ from zipfile import ZipFile
 
 from metals import PRODUCTS, TYPES, pinned
 from regional import REGIONS
-from latin_america import HISTORY_LINKS
+from latin_america import HISTORY_LINKS as LATIN_HISTORY
 from usgs import EXCLUDED
+from africa import HISTORY_LINKS as AFRICAN_HISTORY
+
+HISTORY_LINKS = {**LATIN_HISTORY, **AFRICAN_HISTORY}
 
 # Source facility ID -> ICMM ID, ISO3 and exact source name. Never match by distance.
 LINKS = {
@@ -127,7 +130,7 @@ def attach_history(cache, cross, shards, audit):
                 site = sites[uid]
                 report = reports[row["source_id"]]
                 ref = table + ":" + row["id"]
-                # Latin America includes calculated totals, third-party ore, gold
+                # Regional sources include calculated totals, third-party ore, gold
                 # equivalents and proxies from Canadian refining of Cuban material.
                 if uid in HISTORY_LINKS and row["comment"].strip() not in ("", "run-of-mine production"):
                     excluded["unreviewed_or_derived_history"].append(ref)

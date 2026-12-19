@@ -1,4 +1,5 @@
 """Watch the USGS National Minerals Information Center catalog, including replacement files."""
+import hashlib
 import json
 import re
 
@@ -17,26 +18,36 @@ def edition(title):
     return None
 
 
+GIS_REGIONS = {"indopac": "indo-pacific", "africa_gis": "africa"}
+
+
+def gis_title(key, title):
+    title = title.lower()
+    return key in GIS_REGIONS and GIS_REGIONS[key] in title and "geospatial" in title
+
+
 def discover(catalog, sources):
     items = catalog["items"]
     if catalog["total"] != len(items):
         raise ValueError("Incomplete USGS catalog")
     known = {x["id"]: x["title"] for x in items}
     changes = []
-    for key in ("mcs", "myb_production", "indopac"):
+    for key in ("mcs", "myb_production", *GIS_REGIONS):
         current_id = sources[key]["catalog_id"]
         if current_id not in known:
             raise ValueError(f"{key}: pinned USGS record disappeared")
         pinned = edition(known[current_id])
-        if key != "indopac" and (not pinned or pinned[0] != key or
-                                str(pinned[1]) not in sources[key]["public_file"]):
+        if key in GIS_REGIONS:
+            if not gis_title(key, known[current_id]):
+                raise ValueError(f"{key}: unknown geospatial release title")
+        elif not pinned or pinned[0] != key or str(pinned[1]) not in sources[key]["public_file"]:
             raise ValueError(f"{key}: unknown USGS release title")
         for uid, title in known.items():
             if uid == current_id:
                 continue
             candidate = edition(title)
             if ((pinned and candidate and candidate[0] == key and candidate[1] >= pinned[1])
-                    or (key == "indopac" and "indo-pacific" in title.lower() and "geospatial" in title.lower())):
+                    or gis_title(key, title)):
                 changes.append((title, BASE + "/item/" + uid))
     return changes
 
@@ -56,7 +67,10 @@ def check_catalog(sources, fetch):
         if uid not in records:
             records[uid] = get(BASE + "/item/" + uid + "?format=json")
         catalog = records[uid]
-        if catalog["id"] != uid or (key != "indopac" and "CC0-1.0" not in catalog.get("rights", "")):
+        rights = catalog.get("rights", "")
+        if key == "africa_gis" and hashlib.sha256(rights.encode()).hexdigest() != src["rights_sha256"]:
+            raise ValueError("Review changed Africa GIS rights")
+        if catalog["id"] != uid or (key not in GIS_REGIONS and "CC0-1.0" not in rights):
             raise ValueError(f"{key}: review USGS license and identity")
         matches = [r for r in catalog["files"] if r["name"] == src["public_file"]]
         if len(matches) != 1 or matches[0]["size"] != src["bytes"] or matches[0]["url"] != src["download"]:

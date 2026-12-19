@@ -11,14 +11,18 @@ SEA = tuple("BRN KHM IDN LAO MYS MMR PHL SGP THA TLS VNM".split())
 LATAM = tuple(("ABW AIA ARG ATG BHS BLM BLZ BOL BRA BRB CHL COL CRI CUB CUW CYM DMA DOM ECU FLK "
                "GRD GTM GUF GUY HND HTI JAM KNA LCA MAF MEX MSR NIC PAN PER PRI PRY SLV SUR SXM "
                "TCA TTO URY VCT VEN VGB VIR").split())
-REGIONS = {"mena": MENA, "southeast_asia": SEA, "latin_america": LATAM}
-STEEL_REGIONS = ("mena", "latin_america")
+# Natural Earth African subregions outside MENA, plus separately reported Réunion.
+AFRICA = tuple(("AGO BDI BEN BFA BWA CAF CIV CMR COD COG COM CPV DJI ERI ESH ETH GAB GHA GIN GMB GNB GNQ KEN LBR LSO MDG MLI MOZ MRT "
+                "MUS MWI NAM NER NGA REU RWA SDN SEN SHN SLE SOM SSD STP SWZ SYC TCD TGO TZA UGA ZAF ZMB ZWE").split())
+REGIONS = {"mena": MENA, "southeast_asia": SEA, "latin_america": LATAM, "africa": AFRICA}
+STEEL_REGIONS = ("mena", "latin_america", "africa")
 STEEL_SCOPE = {iso for name in STEEL_REGIONS for iso in REGIONS[name]}
-HISTORIES = {"southeast_asia": SEA, "latin_america": LATAM}
+HISTORIES = {"southeast_asia": SEA, "latin_america": LATAM, "africa": AFRICA}
 HISTORY_REGION = {iso: name for name, scope in HISTORIES.items() for iso in scope}
 EXTRACTION = ("oil_gas_field", "coal_mine", "ore_mine")
 # Only reviewed project-to-unit links explicitly naming both countries in GOGET.
 JOINT_LINKS = {
+    ("L100000313150", "L100000313151"): ("SEN", "MRT", "(Senegal, Mauritania)"),
     ("L100000320702", "L100000310909"): ("VEN", "TTO", "(Venezuela, Trinidad and Tobago)"),
     ("L100000320700", "L100000318398"): ("VEN", "TTO", "(Venezuela, Trinidad and Tobago)"),
     ("L100000320698", "L100000318397"): ("VEN", "TTO", "(Venezuela, Trinidad and Tobago)"),

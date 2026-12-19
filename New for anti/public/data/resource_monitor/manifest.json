@@ -215,6 +215,21 @@
       "bytes": 399305,
       "sha256": "6711577ef663ee96e1b4eceb4d638eaee3ba5b54dcc72e4d20369e6654017798",
       "collected": "2026-12-19"
+    },
+    "africa_gis": {
+      "dataset": "USGS Africa Mineral Facilities",
+      "release": "2021-08",
+      "url": "https://doi.org/10.5066/P97EQWXP",
+      "license": "USGS public domain",
+      "license_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+      "citation": "Padilla, A.J., Otarod, D., Deloach-Overton, S.W., Kemna, R.F., Freeman, P.A., Wolfe, E.R., Bird, L.R., Gulley, A.L., Trippi, M.H., Dicken, C.L., Hammarstrom, J.M., and Brioche, A.S., 2021, Compilation of Geospatial Data (GIS) for the Mineral Industries and Related Infrastructure of Africa: U.S. Geological Survey data release, https://doi.org/10.5066/P97EQWXP.",
+      "download": "https://www.sciencebase.gov/catalog/file/get/607611a9d34e018b3201cbbf?f=__disk__30%2F8a%2Fb1%2F308ab140de2e0a1384172068209374d19ae4a65a",
+      "bytes": 138139197,
+      "sha256": "bd00e2a1d8d0a6cbb37bb9179c6828170ae7bd37c1e6af40219b24404455be67",
+      "collected": "2026-12-19",
+      "public_file": "Africa_GIS.gdb.zip",
+      "catalog_id": "607611a9d34e018b3201cbbf",
+      "rights_sha256": "9d53c921c8b02d916843c6426fbab4911a6221702505a097e450af05ff8b993f"
     }
   },
   "modules": {
@@ -328,7 +343,8 @@
     "regions": [
       "mena",
       "southeast_asia",
-      "latin_america"
+      "latin_america",
+      "africa"
     ],
     "products": [
       "aluminum",
@@ -437,6 +453,60 @@
       "VEN",
       "VGB",
       "VIR"
+    ],
+    "africa": [
+      "AGO",
+      "BDI",
+      "BEN",
+      "BFA",
+      "BWA",
+      "CAF",
+      "CIV",
+      "CMR",
+      "COD",
+      "COG",
+      "COM",
+      "CPV",
+      "DJI",
+      "ERI",
+      "ESH",
+      "ETH",
+      "GAB",
+      "GHA",
+      "GIN",
+      "GMB",
+      "GNB",
+      "GNQ",
+      "KEN",
+      "LBR",
+      "LSO",
+      "MDG",
+      "MLI",
+      "MOZ",
+      "MRT",
+      "MUS",
+      "MWI",
+      "NAM",
+      "NER",
+      "NGA",
+      "REU",
+      "RWA",
+      "SDN",
+      "SEN",
+      "SHN",
+      "SLE",
+      "SOM",
+      "SSD",
+      "STP",
+      "SWZ",
+      "SYC",
+      "TCD",
+      "TGO",
+      "TZA",
+      "UGA",
+      "ZAF",
+      "ZMB",
+      "ZWE"
     ]
   },
   "expansion_order": [
@@ -460,6 +530,12 @@
       "ore_mine"
     ],
     "latin_america": [
+      "oil_gas_field",
+      "coal_mine",
+      "ore_mine",
+      "steel_plant"
+    ],
+    "africa": [
       "oil_gas_field",
       "coal_mine",
       "ore_mine",
@@ -793,6 +869,12 @@
         "https://web.archive.org/web/20110525193928/http://www.xstrata.com/assets/pdf/xta-ar2007_en.pdf"
       ]
     },
+    "det_1206": {
+      "title": "Lundin Mining Corp. (2014) Annual MD&A and Financial Statements 2013",
+      "urls": [
+        "https://www.lundinmining.com/site/assets/files/4489/2013ye.pdf"
+      ]
+    },
     "det_1270": {
       "title": "Alcoa Corp. (2020) 10-K Annual Report 2019",
       "urls": [
@@ -889,6 +971,18 @@
         "http://www.gfni.com.ph/wp-content/uploads/pdf/other-disclosures/Part%201%20-%20Prospectus%20Proper%20and%20Annexes%20A%20to%20B.pdf"
       ]
     },
+    "det_1449": {
+      "title": "Jinchuan Group International Resources Co. Ltd (2020) Annual Report 2019",
+      "urls": [
+        "http://www.jinchuan-intl.com/uploaded_files/investor/771/ew02362ar19_eng.pdf"
+      ]
+    },
+    "det_1451": {
+      "title": "Metorex Ltd. (2010) Annual Report 2009",
+      "urls": [
+        "http://www.sharedata.co.za/Data/000886/pdfs/METOREX_ar_09.pdf"
+      ]
+    },
     "det_1466": {
       "title": "Troy Resources Ltd. (2010) Quarterly Report for the three Months ended 30 June 2010",
       "urls": [
@@ -929,6 +1023,12 @@
       "title": "Coeur D'Alene Mines Corporation (2003) Form 10-K Annual Report 2002",
       "urls": [
         "https://www.sec.gov/Archives/edgar/data/215466/000089706903000351/irm220.txt"
+      ]
+    },
+    "det_1483": {
+      "title": "Tiger Resources Ltd. (2020) Activities Report for the Quarter ended 31 December 2019",
+      "urls": [
+        "http://www.tigerresources.com.au/wp-content/uploads/2020/02/Activities-Report-for-the-Quarter-Ended-31-December-2019.pdf"
       ]
     },
     "det_1525": {
@@ -977,6 +1077,48 @@
       "title": "OceanaGold Corp. (2016) Annual Information Form For the Year Ended December 31, 2015",
       "urls": [
         "https://ogc.irmau.com/site/PDF/93cd14a0-3120-42c7-b25a-4289eb3f9a69/OceanaGoldAnnualInformationFormYearEndedDec312015"
+      ]
+    },
+    "det_1678": {
+      "title": "Acacia Mining PLC Annual Report 2015",
+      "urls": [
+        "http://www.annualreports.com/HostedData/AnnualReportArchive/A/LSE_ACA_2015.pdf"
+      ]
+    },
+    "det_1679": {
+      "title": "Acacia Mining PLC Annual Report 2017",
+      "urls": [
+        "http://www.annualreports.com/HostedData/AnnualReportArchive/A/LSE_ACA_2017.pdf"
+      ]
+    },
+    "det_1680": {
+      "title": "Acacia Mining PLC Annual Report 2018",
+      "urls": [
+        "http://www.annualreports.com/HostedData/AnnualReports/PDF/LSE_ACA_2018.pdf"
+      ]
+    },
+    "det_1681": {
+      "title": "African Barrick Gold Corp. Annual Report 2010",
+      "urls": [
+        "http://www.annualreports.com/HostedData/AnnualReportArchive/A/LSE_ACA_2010.pdf"
+      ]
+    },
+    "det_1682": {
+      "title": "African Barrick Gold Corp. Annual Report 2011",
+      "urls": [
+        "http://www.annualreports.com/HostedData/AnnualReportArchive/A/LSE_ACA_2011.pdf"
+      ]
+    },
+    "det_1683": {
+      "title": "African Barrick Gold Corp. Annual Report 2012",
+      "urls": [
+        "http://www.annualreports.com/HostedData/AnnualReportArchive/A/LSE_ACA_2012.pdf"
+      ]
+    },
+    "det_1684": {
+      "title": "African Barrick Gold Corp. Annual Report 2013",
+      "urls": [
+        "http://www.annualreports.com/HostedData/AnnualReportArchive/A/LSE_ACA_2013.pdf"
       ]
     },
     "det_1685": {
@@ -1039,6 +1181,72 @@
         "https://www.centamin.com/~/media/Files/C/Centamin/documents/reports/2019/01cSECURE_Smart_Centamin_AR18.pdf"
       ]
     },
+    "det_1708": {
+      "title": "First Quantum Minerals Ltd (2016) Annual Report 2016",
+      "urls": [
+        "https://s24.q4cdn.com/617706469/files/doc_financial/annual/2016-Annual-Report.pdf"
+      ]
+    },
+    "det_1709": {
+      "title": "First Quantum Minerals Ltd (2018) Annual Report 2018",
+      "urls": [
+        "https://s24.q4cdn.com/821689673/files/doc_financial/annual/FQM_2018_AR_aoda.pdf"
+      ]
+    },
+    "det_1710": {
+      "title": "First Quantum Minerals Ltd (2007) Annual Report 2007",
+      "urls": [
+        "http://www.annualreports.com/HostedData/AnnualReportArchive/f/TSX_FM_2007.pdf"
+      ]
+    },
+    "det_1711": {
+      "title": "First Quantum Minerals Ltd (2008) Annual Report 2008",
+      "urls": [
+        "http://www.annualreports.com/HostedData/AnnualReportArchive/f/TSX_FM_2008.pdf"
+      ]
+    },
+    "det_1712": {
+      "title": "First Quantum Minerals Ltd (2010) Annual Report 2010",
+      "urls": [
+        "http://www.annualreports.com/HostedData/AnnualReportArchive/f/TSX_FM_2010.pdf"
+      ]
+    },
+    "det_1713": {
+      "title": "First Quantum Minerals Ltd (2006) Annual Report 2006",
+      "urls": [
+        "http://www.annualreports.com/HostedData/AnnualReportArchive/f/TSX_FM_2006.pdf"
+      ]
+    },
+    "det_1715": {
+      "title": "First Quantum Minerals Ltd (2005) Annual Report 2005",
+      "urls": [
+        "http://www.annualreports.com/HostedData/AnnualReportArchive/f/TSX_FM_2005.pdf"
+      ]
+    },
+    "det_1719": {
+      "title": "First Quantum Minerals Ltd (2004) Annual Report 2004",
+      "urls": [
+        "http://www.annualreports.com/HostedData/AnnualReportArchive/f/TSX_FM_2004.pdf"
+      ]
+    },
+    "det_1721": {
+      "title": "First Quantum Minerals Ltd (2010) Annual Report 2010",
+      "urls": [
+        "http://www.annualreports.com/Company/first-quantum-minerals-ltd"
+      ]
+    },
+    "det_1722": {
+      "title": "First Quantum Minerals Ltd (2016) Annual Report 2016",
+      "urls": [
+        "http://www.annualreports.com/Company/first-quantum-minerals-ltd"
+      ]
+    },
+    "det_1723": {
+      "title": "First Quantum Minerals Ltd (2014) Annual Report 2014",
+      "urls": [
+        "http://www.annualreports.com/Company/first-quantum-minerals-ltd"
+      ]
+    },
     "det_1739": {
       "title": "Kinross Gold (2017) Annual Report 2016",
       "urls": [
@@ -1079,6 +1287,18 @@
       "title": "MMG Limited (2017) Annual Report 2016",
       "urls": [
         "https://www.mmg.com/wp-content/uploads/attachments/MMG_Annual-Report2016.pdf"
+      ]
+    },
+    "det_1747": {
+      "title": "MMG Limited (2016) Annual Report 2015",
+      "urls": [
+        "https://www.mmg.com/wp-content/uploads/attachments/MMG%20AR15_Web.pdf"
+      ]
+    },
+    "det_1748": {
+      "title": "MMG Limited (2014) Annual Report 2013",
+      "urls": [
+        "https://www.mmg.com/wp-content/uploads/2019/11/2013_MMG_Annual_Report.pdf"
       ]
     },
     "det_1749": {
@@ -1133,6 +1353,36 @@
       "title": "Rio Tinto (2014) Annual Report 2013",
       "urls": [
         "https://www.riotinto.com/invest/reports"
+      ]
+    },
+    "det_1795": {
+      "title": "Sibanye-Stillwater (2013) Annual Integrated Report 2013",
+      "urls": [
+        "http://reports.sibanyegold.co.za/2013/download/SGL-IR13.pdf"
+      ]
+    },
+    "det_1797": {
+      "title": "Sibanye-Stillwater (2015) Integrated Annual Report 201",
+      "urls": [
+        "http://reports.sibanyegold.co.za/2015"
+      ]
+    },
+    "det_1798": {
+      "title": "Sibanye-Stillwater (2016) Integrated Annual Report 2016",
+      "urls": [
+        "http://reports.sibanyegold.co.za/2016"
+      ]
+    },
+    "det_1799": {
+      "title": "Sibanye-Stillwater (2018) Integrated Annual Report 2018",
+      "urls": [
+        "http://reports.sibanyestillwater.com/2018/download/SGL-IR18.pdf"
+      ]
+    },
+    "det_1800": {
+      "title": "Sibanye-Stillwater (2015) Integrated Annual Report 2015",
+      "urls": [
+        "http://reports.sibanyegold.co.za/2015/download/SGL-IAR15.pdf"
       ]
     },
     "det_1801": {
@@ -1291,6 +1541,12 @@
         "https://www.sec.gov/Archives/edgar/data/78066/000095015304000475/p68822e10vk.htm#176"
       ]
     },
+    "det_1855": {
+      "title": "BHP Billiton (2015) Operational Review for the year ended 30 June 2015",
+      "urls": [
+        "https://www.bhp.com/-/media/bhp/documents/investors/reports/2015/150722_bhpbillitonoperationalreviewfortheyearended30june2015.pdf?la=en"
+      ]
+    },
     "det_1856": {
       "title": "BHP Billiton (2013) Production Report for the year ended 30 June 2013",
       "urls": [
@@ -1349,6 +1605,12 @@
       "title": "South32 Limited (2019) Quarterly Report June 2019",
       "urls": [
         "https://www.south32.net/docs/default-source/all-financial-results/fy2019-quarterly-results/quarterly-report-june-2019.pdf?sfvrsn=1e5d5298_4"
+      ]
+    },
+    "det_1866": {
+      "title": "South32 Limited (2017) Quarterly Report June 2017",
+      "urls": [
+        "https://www.south32.net/docs/default-source/all-financial-results/fy2017-quarterly-results/quarterly-report-june-2017_final-(asx).pdf?sfvrsn=9424756b_6"
       ]
     },
     "det_1887": {
@@ -1423,6 +1685,18 @@
         "https://www.antofagasta.co.uk/media/3035/ar-2001.pdf"
       ]
     },
+    "det_1906": {
+      "title": "Lundin Mining Corp. (2012) Annual MD&A and Financial Statements 2011",
+      "urls": [
+        "https://www.lundinmining.com/site/assets/files/4505/2011ye.pdf"
+      ]
+    },
+    "det_1907": {
+      "title": "Lundin Mining Corp. (2010) Annual MD&A and Financial Statements 2009",
+      "urls": [
+        "https://www.lundinmining.com/site/assets/files/3764/2009_af.pdf"
+      ]
+    },
     "det_1911": {
       "title": "Yamana Gold Inc. (2019) Annual Report 2018",
       "urls": [
@@ -1463,6 +1737,12 @@
       "title": "Yamana Gold Inc. (2020) Annual Report 2019",
       "urls": [
         "https://s22.q4cdn.com/899716706/files/doc_financials/annual/2019/Yamana-AR19_FINAL-for-website_24-03-20.pdf"
+      ]
+    },
+    "det_1987": {
+      "title": "African Rainbow Minerals Ltd. (2018) Integrated Annual Report 2017",
+      "urls": [
+        "https://arm.co.za/wp-content/uploads/2020/05/ARM_IAR2017.pdf"
       ]
     },
     "det_1991": {
@@ -1645,6 +1925,36 @@
         "https://s23.q4cdn.com/335191765/files/doc_financials/quarterly/2009/q4/2009MDAYE.pdf"
       ]
     },
+    "det_2210": {
+      "title": "Sherritt International Corp. (2019) Annual Information Form For the year ended December 31, 2018",
+      "urls": [
+        "https://s2.q4cdn.com/343762060/files/doc_financials/2018/Q4/SEDAR_AIF.PDF"
+      ]
+    },
+    "det_2211": {
+      "title": "Sherritt International Corp. (2018) Annual Information Form For the year ended December 31, 2017",
+      "urls": [
+        "https://s2.q4cdn.com/343762060/files/doc_financials/2017/Sherritt-AIF-Printer-Version-(revised).pdf"
+      ]
+    },
+    "det_2212": {
+      "title": "Sherritt International Corp. (2017) Annual Information Form For the year ended December 31, 2016",
+      "urls": [
+        "https://s2.q4cdn.com/343762060/files/doc_financials/Annual-Report/2016/PRINT_Sherritt-AIF_104-4-pg.pdf"
+      ]
+    },
+    "det_2213": {
+      "title": "Sherritt International Corp. (2016) Annual Information Form For the year ended December 31, 2015",
+      "urls": [
+        "https://s2.q4cdn.com/343762060/files/doc_financials/Annual-Report/2015/Sherrritt-AIF-FINAL.pdf"
+      ]
+    },
+    "det_2214": {
+      "title": "Sherritt International Corp. (2015) Annual Information Form For the year ended December 31, 2014",
+      "urls": [
+        "https://s2.q4cdn.com/343762060/files/doc_financials/Annual-Report/2015/AIF-2015-(Print-Version-for-Filing)(20150320).pdf"
+      ]
+    },
     "det_2234": {
       "title": "Nickel Asia Corp. (2017) 2016 Annual Report",
       "urls": [
@@ -1661,6 +1971,72 @@
       "title": "Nickel Asia Corp. (2012) 2011 Annual Report",
       "urls": [
         "https://nickelasia.com/assets/documents/Annual-Report-2011.pdf"
+      ]
+    },
+    "det_2237": {
+      "title": "Metorex Ltd. (2012) Annual Report 2011",
+      "urls": [
+        "http://www.pads.eezeepage.co.za/i/80823-annual-report-2011/111"
+      ]
+    },
+    "det_2238": {
+      "title": "Metorex Ltd. (2009) Annual Report 2008",
+      "urls": [
+        "http://www.sharedata.co.za/Data/000886/pdfs/METOREX_ar_08.pdf"
+      ]
+    },
+    "det_2248": {
+      "title": "Perseus Mining Ltd. (2020) June 2020 Quarterly Activities Report",
+      "urls": [
+        "https://perseusmining.com/wp-content/uploads/2020/10/02256800.pdf"
+      ]
+    },
+    "det_2249": {
+      "title": "Perseus Mining Ltd. (2019) June 2019 Quarterly Activities Report",
+      "urls": [
+        "https://perseusmining.com/wp-content/uploads/2019/07/20190718_June-2019-Quarterly-Report_Final1-1.pdf"
+      ]
+    },
+    "det_2250": {
+      "title": "Perseus Mining Ltd. (2018) June 2018 Quarterly Activities Report",
+      "urls": [
+        "https://perseusmining.com/wp-content/uploads/2019/06/019991781.pdf"
+      ]
+    },
+    "det_2251": {
+      "title": "Perseus Mining Ltd. (2017) June 2017 Quarterly Activities Report",
+      "urls": [
+        "https://perseusmining.com/wp-content/uploads/2019/06/PRU7.pdf"
+      ]
+    },
+    "det_2252": {
+      "title": "Perseus Mining Ltd. (2016) June 2016 Quarterly Activities Report",
+      "urls": [
+        "https://perseusmining.com/wp-content/uploads/2019/06/01760183.pdf"
+      ]
+    },
+    "det_2253": {
+      "title": "Perseus Mining Ltd. (2015) June 2015 Quarterly Activities Report",
+      "urls": [
+        "https://perseusmining.com/wp-content/uploads/2019/06/20150720_PRU-Quarterly-Report_-June-2015_Final.pdf"
+      ]
+    },
+    "det_2254": {
+      "title": "Perseus Mining Ltd. (2014) June 2014 Quarterly Activities Report",
+      "urls": [
+        "https://web.archive.org/web/20180918135747/http://www.perseusmining.com/aurora/assets/user_content/1347713.pdf"
+      ]
+    },
+    "det_2255": {
+      "title": "Perseus Mining Ltd. (2013) June 2013 Quarterly Activities Report",
+      "urls": [
+        "https://web.archive.org/web/20190216045215/http://perseusmining.com/aurora/assets/user_content/June%202013%20Quarterly%20Activity%20Report%20(Lodgement%20copy).pdf"
+      ]
+    },
+    "det_2256": {
+      "title": "Perseus Mining Ltd. (2012) Annual Report 2012",
+      "urls": [
+        "https://web.archive.org/web/20170316122055/http://perseusmining.com/aurora/assets/user_content/Annual%20Report%202012%20designed.pdf"
       ]
     },
     "det_2281": {
@@ -1733,6 +2109,42 @@
       "title": "Coeur D'Alene Mines Corporation (2010) Form 10-K Annual Report 2009",
       "urls": [
         "https://www.sec.gov/Archives/edgar/data/215466/000095012310017695/v55047e10vk.htm"
+      ]
+    },
+    "det_2317": {
+      "title": "Tiger Resources Ltd. (2018) Activities Report for the Quarter ended 31 December 2017",
+      "urls": [
+        "http://www.tigerresources.com.au/wp-content/uploads/2018/02/20180131-TGS-Quarterly-Final.pdf"
+      ]
+    },
+    "det_2319": {
+      "title": "Tiger Resources Ltd. (2017) Activities Report for the Quarter ended 31 December 2016",
+      "urls": [
+        "http://www.tigerresources.com.au/wp-content/uploads/pdfs/quarterly-reports/TGS%20Quarterly%20Report%2031%20December%202016%20-%20Final.pdf"
+      ]
+    },
+    "det_2320": {
+      "title": "Tiger Resources Ltd. (2016) Activities Report for the Quarter ended 31 December 2015",
+      "urls": [
+        "http://www.tigerresources.com.au/wp-content/uploads/pdfs/quarterly-reports/2015%20TGS%20Quarterly%20Report%2031%20December%202015.pdf"
+      ]
+    },
+    "det_2321": {
+      "title": "Tiger Resources Ltd. (2015) Activities Report for the Quarter ended 31 December 2014",
+      "urls": [
+        "http://www.tigerresources.com.au/wp-content/uploads/pdfs/quarterly-reports/TGS%20Quarterly%20Report%2031%20Dec%2014%20ASX%20Lodgement.pdf"
+      ]
+    },
+    "det_2322": {
+      "title": "Tiger Resources Ltd. (2014) Activities Report for the Quarter ended 31 December 2013",
+      "urls": [
+        "http://www.tigerresources.com.au/wp-content/uploads/pdfs/quarterly-reports/fr/131024%20TGS%20Quarterly%20Report%2031%20December%202013%20ASX%20FINAL%20COPY.pdf"
+      ]
+    },
+    "det_2323": {
+      "title": "Tiger Resources Ltd. (2012) Activities Report for the Quarter ended 31 December 2011",
+      "urls": [
+        "http://www.tigerresources.com.au/wp-content/uploads/pdfs/annual-reports/TGS%20Annual%20Report%202011.pdf"
       ]
     },
     "det_2355": {
@@ -1843,6 +2255,24 @@
       "title": "Aur Resources Inc. (2004) Annual Report 2003",
       "urls": [
         "https://www.sec.gov/Archives/edgar/vprr/0402/04024198.pdf"
+      ]
+    },
+    "det_2717": {
+      "title": "First Quantum Minerals Ltd (2008) Annual Report 2008",
+      "urls": [
+        "http://www.annualreports.com/Company/first-quantum-minerals-ltd"
+      ]
+    },
+    "det_2718": {
+      "title": "First Quantum Minerals Ltd (2007) Annual Report 2007",
+      "urls": [
+        "http://www.annualreports.com/Company/first-quantum-minerals-ltd"
+      ]
+    },
+    "det_2719": {
+      "title": "First Quantum Minerals Ltd (2012) Annual Report 2012",
+      "urls": [
+        "http://www.annualreports.com/Company/first-quantum-minerals-ltd"
       ]
     },
     "det_2723": {
@@ -1983,10 +2413,65 @@
         "https://www.glencore.com/dam/jcr:1f6928b1-f58e-49f0-a23f-6ab72a43fbad/GLEN-2013-Q4-ProductionReport.pdf"
       ]
     },
+    "det_2759": {
+      "title": "Glencore plc. (2012) Annual Report 2011",
+      "urls": [
+        "https://www.glencore.com/dam/jcr:169e84e1-d63a-4af5-a898-41c77069c262/201100000800-Annual-Report-2011.pdf"
+      ]
+    },
     "det_2761": {
       "title": "Yamana Gold Inc. (2007) Annual Report 2006",
       "urls": [
         "https://s22.q4cdn.com/899716706/files/doc_financials/annual/Yamana-Annual-Report-2006-FINAL.pdf"
+      ]
+    },
+    "det_2773": {
+      "title": "Sherritt International Corp. (2020) 2019 Fourth Quarter Report For the three months and year ended December 31, 2019",
+      "urls": [
+        "https://s2.q4cdn.com/343762060/files/doc_financials/2019/q4/Q4-2019-Report.pdf"
+      ]
+    },
+    "det_2778": {
+      "title": "Jinchuan Group International Resources Co. Ltd (2019) Annual Report 2018",
+      "urls": [
+        "http://www.jinchuan-intl.com/uploaded_files/investor/723/ew02362%20ar_eng.pdf"
+      ]
+    },
+    "det_2779": {
+      "title": "Jinchuan Group International Resources Co. Ltd (2017) Annual Report 2016",
+      "urls": [
+        "http://www.jinchuan-intl.com/uploaded_files/investor/625/e2362_170320_ar_eng.pdf"
+      ]
+    },
+    "det_2780": {
+      "title": "Jinchuan Group International Resources Co. Ltd (2016) Annual Report 2015",
+      "urls": [
+        "http://www.jinchuan-intl.com/uploaded_files/investor/556/ar%202015_eng_eng.pdf"
+      ]
+    },
+    "det_2781": {
+      "title": "Jinchuan Group International Resources Co. Ltd (2015) Annual Report 2014",
+      "urls": [
+        "http://www.jinchuan-intl.com/uploaded_files/investor/517/e2362_150327_ar_eng.pdf"
+      ]
+    },
+    "det_2782": {
+      "title": "Jinchuan Group International Resources Co. Ltd (2014) Annual Report 2013",
+      "urls": [
+        "http://www.jinchuan-intl.com/uploaded_files/investor/26/2013%20annual%20report_eng.pdf"
+      ]
+    },
+    "det_2783": {
+      "title": "Jinchuan Group International Resources Co. Ltd (2019) Annual Report 2018 ; Jinchuan Group International Resources Co. Ltd (2020) Annual Report 2019",
+      "urls": [
+        "http://www.jinchuan-intl.com/uploaded_files/investor/723/ew02362%20ar_eng.pdf",
+        "http://www.jinchuan-intl.com/uploaded_files/investor/771/ew02362ar19_eng.pdf"
+      ]
+    },
+    "det_2784": {
+      "title": "Jinchuan Group International Resources Co. Ltd (2018) Annual Report 2017",
+      "urls": [
+        "http://www.jinchuan-intl.com/uploaded_files/investor/677/e2362_ar_eng.pdf"
       ]
     },
     "det_2791": {
@@ -2065,11 +2550,16 @@
   "metal_regions": [
     "mena",
     "southeast_asia",
-    "latin_america"
+    "latin_america",
+    "africa"
   ],
   "usgs_sites": {
     "source_key": "myb_sites",
     "location_source_key": "indopac",
+    "location_source_keys": [
+      "indopac",
+      "africa_gis"
+    ],
     "facility_types": [
       "metal_mine",
       "processing_plant"

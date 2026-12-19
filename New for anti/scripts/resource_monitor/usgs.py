@@ -8,6 +8,7 @@ from fetch_gem import SOURCES, verify
 from metals import PRODUCTS
 from regional import REGIONS
 from latin_america import YEARBOOK_LINKS
+from africa import YEARBOOK_LINKS as AFRICAN_LINKS
 
 COUNTRY = "Country (Short Form) or Locality"
 PRODUCT = "Level 2 (Commodity)"
@@ -25,6 +26,7 @@ EXCLUDED = re.compile(r"S&P|spglobal|snl\.com|woodmac|wood mackenzie|rystad|enve
 # Distinct USGS IDs may be subunits of the same ICMM group. Never collapse these rows.
 LINKS = {
     **YEARBOOK_LINKS,
+    **AFRICAN_LINKS,
     "EGY0067": ("Sukari Gold Mine", "08850", "Sukari"),
     "MAR0055": ("Bou-Azzer Mine", "07457", "Bou Azzer"),
     "IDN0046": ("Sorowako Mine", "08824", "Sorowako"),

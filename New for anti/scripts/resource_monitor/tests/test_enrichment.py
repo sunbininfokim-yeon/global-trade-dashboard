@@ -23,7 +23,7 @@ class EnrichmentTests(unittest.TestCase):
     def test_energy_periods_and_sources(self):
         national = self.energy["countries"]
         self.assertEqual(SCOPE - national.keys(), {"AIA","BLM","CUW","MAF","SXM"})
-        self.assertEqual(len(national), 72)
+        self.assertEqual(len(national), 124)
         for name, country in national.items():
             self.assertEqual(set(country), {"oil","gas","coal"})
             for key,entry in country.items():
@@ -44,21 +44,21 @@ class EnrichmentTests(unittest.TestCase):
     def test_historical_participants(self):
         assets = [r for r in self.facilities if r["id"].startswith("icmm:")]
         owners = [r for r in assets if r["detail"].get("owner_history")]
-        self.assertEqual(len(owners),86)
+        self.assertEqual(len(owners),128)
         self.assertTrue(all(r["owners"] is None for r in owners))
-        self.assertEqual(sum(bool(r["operator"]) for r in assets),151)
+        self.assertEqual(sum(bool(r["operator"]) for r in assets),256)
         self.assertTrue(all(r["operator"].endswith(" (USGS 2024)") for r in assets if r["operator"]))
         self.assertEqual(sum(not r["owners"] and any(p["owners_raw"] for p in
                              r.get("detail",{}).get("projects",[])) for r in self.facilities),6)
 
     def test_refineries_and_national_steel(self):
         sites = [r for r in self.facilities if r["facility_type"]=="oil_refinery"]
-        self.assertEqual(Counter(r["geo_check"] for r in sites), {"ok":158,"near_border":14})
+        self.assertEqual(Counter(r["geo_check"] for r in sites), {"ok":186,"near_border":17})
         jazan, = [r for r in sites if r["id"]=="ct:3144215"]
         self.assertEqual((jazan["country_iso3"],jazan["metrics"][0]["value"]),("SAU",400000))
         self.assertEqual(self.files["index.json"]["SAU"]["oil"]["refinery_count"],10)
         rows = self.files["country_summary.json"]
-        for k,n in (("iron_ore",139),("steel",145)):
+        for k,n in (("iron_ore",172),("steel",164)):
             obs = [r for x in rows.values() for r in x[k]["production"]]
             self.assertEqual(len(obs),n)
             self.assertFalse(any(r["estimated"] or "Pig iron" in r["basis"] for r in obs))

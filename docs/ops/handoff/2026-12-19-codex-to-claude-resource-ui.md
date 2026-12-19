@@ -1,6 +1,6 @@
 # Claude 인계 · 자원 모니터 화면 연결 및 검증
 
-기준은 로컬 `codex/resource-three-region-enrichment`의 1e3d450ba다. d3dbf07f4와 중남미·국경 검토 변경을 포함한다. 아프리카 확장은 이 커밋을 기반으로 진행한다. API·Supabase 없이 `New for anti/public/data/` 아래 정적 JSON을 사용한다. Codex는 데이터와 생성기를 담당한다. 화면 구현과 브라우저 검증은 Claude에게 인계한다. 사용자 확정 전 병합·배포하지 않는다.
+기준은 로컬 `codex/resource-three-region-enrichment`의 1e3d450ba다. d3dbf07f4와 중남미·국경 검토 변경을 포함한다. 아프리카까지 검증할 때는 이 커밋을 포함하는 로컬 `codex/resource-africa`와 [아프리카 데이터 인계](2026-12-19-codex-resource-africa.md)를 함께 사용한다. API·Supabase 없이 `New for anti/public/data/` 아래 정적 JSON을 사용한다. Codex는 데이터와 생성기를 담당한다. 화면 구현과 브라우저 검증은 Claude에게 인계한다. 사용자 확정 전 병합·배포하지 않는다.
 
 | 우선순위 | 화면에서 할 일 | 검증 예시 |
 |---|---|---|
