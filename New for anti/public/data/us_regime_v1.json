@@ -1,113 +1,88 @@
 {
   "schema_version": "us-regime-v1",
-  "as_of": "2026-12-18",
+  "as_of": "2026-12-19",
   "names": [
     {
       "symbol": "MU",
       "regimes": [
-        "upside_call_bid"
+        "quiet"
       ],
       "channel_scores": {
         "downside": 0.0,
-        "upside": 1.108,
+        "upside": 0.0,
         "vol_up": 0.0,
         "vol_down": 0.0
       },
-      "primary_channel": "upside",
-      "stress_level": "watch",
+      "primary_channel": "quiet",
+      "stress_level": "quiet",
       "inputs": {
-        "day_return": 0.072363,
+        "day_return": -0.062153,
         "premarket_gap": null,
         "premarket_gap_quality": "missing",
-        "put_call_volume": 0.5915,
-        "put_call_oi": 0.9859,
-        "atm_call_iv": 0.001963,
+        "put_call_volume": 0.3878,
+        "put_call_oi": 0.6602,
+        "atm_call_iv": 0.494329,
         "atm_call_iv_change": null,
         "short_chg_pct": 2.015,
         "days_to_cover": 1.0,
-        "options_total_volume": 464500.0
+        "options_total_volume": 270424.0
       }
     },
     {
       "symbol": "NVDA",
       "regimes": [
-        "quiet"
+        "upside_call_bid",
+        "short_cover_squeeze"
       ],
       "channel_scores": {
         "downside": 0.0,
-        "upside": 0.0,
+        "upside": 2.161,
         "vol_up": 0.0,
         "vol_down": 0.0
       },
-      "primary_channel": "quiet",
-      "stress_level": "quiet",
+      "primary_channel": "upside",
+      "stress_level": "high",
       "inputs": {
-        "day_return": 0.117537,
+        "day_return": 0.025042,
         "premarket_gap": null,
         "premarket_gap_quality": "missing",
-        "put_call_volume": 0.8887,
-        "put_call_oi": 0.6243,
-        "atm_call_iv": 0.015635,
+        "put_call_volume": 0.4385,
+        "put_call_oi": 0.5609,
+        "atm_call_iv": 0.358161,
         "atm_call_iv_change": null,
         "short_chg_pct": 9.309,
         "days_to_cover": 1.0,
-        "options_total_volume": 2976554.0
+        "options_total_volume": 664137.0
       }
     },
     {
       "symbol": "AMD",
       "regimes": [
-        "upside_call_bid"
+        "quiet"
       ],
       "channel_scores": {
         "downside": 0.0,
-        "upside": 1.366,
+        "upside": 0.0,
         "vol_up": 0.0,
         "vol_down": 0.0
       },
-      "primary_channel": "upside",
-      "stress_level": "watch",
+      "primary_channel": "quiet",
+      "stress_level": "quiet",
       "inputs": {
-        "day_return": 0.11603,
+        "day_return": 0.01116,
         "premarket_gap": null,
         "premarket_gap_quality": "missing",
-        "put_call_volume": 0.6336,
-        "put_call_oi": 0.7588,
-        "atm_call_iv": 0.003916,
+        "put_call_volume": 0.6022,
+        "put_call_oi": 0.9295,
+        "atm_call_iv": 0.421393,
         "atm_call_iv_change": null,
         "short_chg_pct": -8.028,
         "days_to_cover": 1.01,
-        "options_total_volume": 244112.0
+        "options_total_volume": 46748.0
       }
     },
     {
       "symbol": "AMZN",
-      "regimes": [
-        "upside_call_bid"
-      ],
-      "channel_scores": {
-        "downside": 0.0,
-        "upside": 1.087,
-        "vol_up": 0.0,
-        "vol_down": 0.0
-      },
-      "primary_channel": "upside",
-      "stress_level": "watch",
-      "inputs": {
-        "day_return": 0.036518,
-        "premarket_gap": null,
-        "premarket_gap_quality": "missing",
-        "put_call_volume": 0.6131,
-        "put_call_oi": 0.728,
-        "atm_call_iv": 0.015635,
-        "atm_call_iv_change": null,
-        "short_chg_pct": 0.487,
-        "days_to_cover": 2.17,
-        "options_total_volume": 199059.0
-      }
-    },
-    {
-      "symbol": "MSFT",
       "regimes": [
         "quiet"
       ],
@@ -120,16 +95,43 @@
       "primary_channel": "quiet",
       "stress_level": "quiet",
       "inputs": {
-        "day_return": 0.040044,
+        "day_return": 0.01908,
         "premarket_gap": null,
         "premarket_gap_quality": "missing",
-        "put_call_volume": 1.3224,
-        "put_call_oi": 0.3165,
-        "atm_call_iv": 0.007822,
+        "put_call_volume": 0.5179,
+        "put_call_oi": 2.0459,
+        "atm_call_iv": 0.230476,
+        "atm_call_iv_change": null,
+        "short_chg_pct": 0.487,
+        "days_to_cover": 2.17,
+        "options_total_volume": 55713.0
+      }
+    },
+    {
+      "symbol": "MSFT",
+      "regimes": [
+        "upside_call_bid",
+        "short_cover_squeeze"
+      ],
+      "channel_scores": {
+        "downside": 0.0,
+        "upside": 2.052,
+        "vol_up": 0.0,
+        "vol_down": 0.0
+      },
+      "primary_channel": "upside",
+      "stress_level": "high",
+      "inputs": {
+        "day_return": 0.029485,
+        "premarket_gap": null,
+        "premarket_gap_quality": "missing",
+        "put_call_volume": 0.5477,
+        "put_call_oi": 0.7491,
+        "atm_call_iv": 0.209114,
         "atm_call_iv_change": null,
         "short_chg_pct": 19.856,
         "days_to_cover": 2.8,
-        "options_total_volume": 181183.0
+        "options_total_volume": 36128.0
       }
     },
     {
@@ -146,42 +148,42 @@
       "primary_channel": "quiet",
       "stress_level": "quiet",
       "inputs": {
-        "day_return": 0.052331,
+        "day_return": 0.009181,
         "premarket_gap": null,
         "premarket_gap_quality": "missing",
-        "put_call_volume": 0.8449,
-        "put_call_oi": 0.5193,
-        "atm_call_iv": 0.001963,
+        "put_call_volume": 0.3696,
+        "put_call_oi": 0.2135,
+        "atm_call_iv": 0.234383,
         "atm_call_iv_change": null,
         "short_chg_pct": 11.274,
         "days_to_cover": 2.14,
-        "options_total_volume": 192417.0
+        "options_total_volume": 36766.0
       }
     },
     {
       "symbol": "META",
       "regimes": [
-        "upside_call_bid"
+        "quiet"
       ],
       "channel_scores": {
         "downside": 0.0,
-        "upside": 1.238,
+        "upside": 0.0,
         "vol_up": 0.0,
         "vol_down": 0.0
       },
-      "primary_channel": "upside",
-      "stress_level": "watch",
+      "primary_channel": "quiet",
+      "stress_level": "quiet",
       "inputs": {
-        "day_return": 0.038191,
+        "day_return": 0.012305,
         "premarket_gap": null,
         "premarket_gap_quality": "missing",
-        "put_call_volume": 0.4616,
-        "put_call_oi": 0.4889,
-        "atm_call_iv": 0.007822,
+        "put_call_volume": 0.4446,
+        "put_call_oi": 0.693,
+        "atm_call_iv": 0.237495,
         "atm_call_iv_change": null,
         "short_chg_pct": -0.975,
         "days_to_cover": 3.85,
-        "options_total_volume": 207881.0
+        "options_total_volume": 25372.0
       }
     },
     {
@@ -198,16 +200,16 @@
       "primary_channel": "quiet",
       "stress_level": "quiet",
       "inputs": {
-        "day_return": 0.070996,
+        "day_return": -0.005629,
         "premarket_gap": null,
         "premarket_gap_quality": "missing",
-        "put_call_volume": 0.9899,
-        "put_call_oi": 1.0809,
-        "atm_call_iv": 0.007822,
+        "put_call_volume": 0.6666,
+        "put_call_oi": 1.1363,
+        "atm_call_iv": 0.389349,
         "atm_call_iv_change": null,
         "short_chg_pct": -2.911,
         "days_to_cover": 1.54,
-        "options_total_volume": 80833.0
+        "options_total_volume": 24722.0
       }
     },
     {
@@ -224,20 +226,72 @@
       "primary_channel": "quiet",
       "stress_level": "quiet",
       "inputs": {
-        "day_return": 0.254171,
+        "day_return": 0.003769,
         "premarket_gap": null,
         "premarket_gap_quality": "missing",
-        "put_call_volume": 0.8806,
-        "put_call_oi": 0.745,
-        "atm_call_iv": 1e-05,
+        "put_call_volume": 0.6848,
+        "put_call_oi": 0.7478,
+        "atm_call_iv": 1.204106,
         "atm_call_iv_change": null,
         "short_chg_pct": 1.362,
         "days_to_cover": 1.0,
-        "options_total_volume": 306053.0
+        "options_total_volume": 151732.0
       }
     },
     {
       "symbol": "SMH",
+      "regimes": [
+        "downside_put_bid"
+      ],
+      "channel_scores": {
+        "downside": 1.875,
+        "upside": 0.0,
+        "vol_up": 0.0,
+        "vol_down": 0.0
+      },
+      "primary_channel": "downside",
+      "stress_level": "watch",
+      "inputs": {
+        "day_return": 0.004976,
+        "premarket_gap": null,
+        "premarket_gap_quality": "missing",
+        "put_call_volume": 4.3793,
+        "put_call_oi": 28.5422,
+        "atm_call_iv": 0.257942,
+        "atm_call_iv_change": null,
+        "short_chg_pct": 12.195,
+        "days_to_cover": 1.19,
+        "options_total_volume": 83782.0
+      }
+    },
+    {
+      "symbol": "KORU",
+      "regimes": [
+        "quiet"
+      ],
+      "channel_scores": {
+        "downside": 0.625,
+        "upside": 0.0,
+        "vol_up": 0.0,
+        "vol_down": 0.0
+      },
+      "primary_channel": "downside",
+      "stress_level": "quiet",
+      "inputs": {
+        "day_return": -0.076814,
+        "premarket_gap": null,
+        "premarket_gap_quality": "missing",
+        "put_call_volume": 0.3842,
+        "put_call_oi": 0.8256,
+        "atm_call_iv": 1.218754,
+        "atm_call_iv_change": null,
+        "short_chg_pct": 73.836,
+        "days_to_cover": 1.0,
+        "options_total_volume": 3830.0
+      }
+    },
+    {
+      "symbol": "EWY",
       "regimes": [
         "quiet"
       ],
@@ -250,95 +304,42 @@
       "primary_channel": "quiet",
       "stress_level": "quiet",
       "inputs": {
-        "day_return": 0.083254,
+        "day_return": -0.026402,
         "premarket_gap": null,
         "premarket_gap_quality": "missing",
-        "put_call_volume": 2.0684,
-        "put_call_oi": 0.9283,
+        "put_call_volume": 0.1707,
+        "put_call_oi": 1.6326,
         "atm_call_iv": 1e-05,
-        "atm_call_iv_change": null,
-        "short_chg_pct": 12.195,
-        "days_to_cover": 1.19,
-        "options_total_volume": 75103.0
-      }
-    },
-    {
-      "symbol": "KORU",
-      "regimes": [
-        "upside_call_bid",
-        "short_cover_squeeze"
-      ],
-      "channel_scores": {
-        "downside": 0.0,
-        "upside": 2.073,
-        "vol_up": 0.0,
-        "vol_down": 0.0
-      },
-      "primary_channel": "upside",
-      "stress_level": "high",
-      "inputs": {
-        "day_return": 0.1248,
-        "premarket_gap": null,
-        "premarket_gap_quality": "missing",
-        "put_call_volume": 0.5266,
-        "put_call_oi": 0.461,
-        "atm_call_iv": 1e-05,
-        "atm_call_iv_change": null,
-        "short_chg_pct": 73.836,
-        "days_to_cover": 1.0,
-        "options_total_volume": 7824.0
-      }
-    },
-    {
-      "symbol": "EWY",
-      "regimes": [
-        "upside_call_bid"
-      ],
-      "channel_scores": {
-        "downside": 0.0,
-        "upside": 1.5,
-        "vol_up": 0.0,
-        "vol_down": 0.0
-      },
-      "primary_channel": "upside",
-      "stress_level": "watch",
-      "inputs": {
-        "day_return": 0.0425,
-        "premarket_gap": null,
-        "premarket_gap_quality": "missing",
-        "put_call_volume": 0.0151,
-        "put_call_oi": 0.4158,
-        "atm_call_iv": 0.015635,
         "atm_call_iv_change": null,
         "short_chg_pct": -0.744,
         "days_to_cover": 1.0,
-        "options_total_volume": 455513.0
+        "options_total_volume": 5027.0
       }
     },
     {
       "symbol": "SPY",
       "regimes": [
-        "upside_call_bid"
+        "quiet"
       ],
       "channel_scores": {
         "downside": 0.0,
-        "upside": 1.25,
+        "upside": 0.0,
         "vol_up": 0.0,
         "vol_down": 0.0
       },
-      "primary_channel": "upside",
-      "stress_level": "watch",
+      "primary_channel": "quiet",
+      "stress_level": "quiet",
       "inputs": {
-        "day_return": 0.033024,
+        "day_return": 0.01477,
         "premarket_gap": null,
         "premarket_gap_quality": "missing",
-        "put_call_volume": 0.4495,
-        "put_call_oi": 1.2977,
-        "atm_call_iv": 1e-05,
+        "put_call_volume": 0.755,
+        "put_call_oi": 0.5607,
+        "atm_call_iv": 0.093881,
         "atm_call_iv_change": null,
         "short_chg_pct": 6.252,
         "days_to_cover": 1.42,
-        "options_total_volume": 2923852.0
+        "options_total_volume": 1388282.0
       }
     },
     {
@@ -355,16 +356,16 @@
       "primary_channel": "quiet",
       "stress_level": "quiet",
       "inputs": {
-        "day_return": 0.044527,
+        "day_return": 0.015748,
         "premarket_gap": null,
         "premarket_gap_quality": "missing",
-        "put_call_volume": 1.3083,
-        "put_call_oi": 0.8228,
-        "atm_call_iv": 1e-05,
+        "put_call_volume": 0.6405,
+        "put_call_oi": 1.9307,
+        "atm_call_iv": 0.104379,
         "atm_call_iv_change": null,
         "short_chg_pct": 4.701,
         "days_to_cover": 1.22,
-        "options_total_volume": 1825082.0
+        "options_total_volume": 901131.0
       }
     }
   ]
