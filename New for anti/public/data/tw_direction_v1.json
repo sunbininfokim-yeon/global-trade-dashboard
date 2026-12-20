@@ -1,6 +1,6 @@
 {
  "schema_version": "tw-direction-display-v1",
- "generated_at": "2026-12-18T13:39:24+00:00",
+ "generated_at": "2026-12-20T22:29:01+00:00",
  "model_id": "2c087bb987faa4bebd85ec5881f2c8acac5924d10eaa9141cf486660fb9153fd",
  "trained_through": "2026-09-30",
  "engine": "us_to_tw_preopen.py v1",
@@ -25,55 +25,55 @@
  ],
  "latest": {
   "status": "research_preopen_forecast",
-  "target_date": "2026-12-18",
-  "tw_source_date": "2026-12-16",
-  "us_source_date": "2026-12-17",
-  "as_of": "2026-12-17T22:51:05.267133+00:00",
+  "target_date": "2026-12-21",
+  "tw_source_date": "2026-12-18",
+  "us_source_date": "2026-12-18",
+  "as_of": "2026-12-20T22:28:57.631222+00:00",
   "inputs": {
    "twii": {
-    "sox": 0.14112,
-    "spx": 0.043036,
-    "nvda": 0.144615,
-    "tsm": 0.117738,
-    "adr_premium_dev": 0.094803,
-    "own_prev": 0.020954
+    "sox": 0.001412,
+    "spx": 0.014448,
+    "nvda": 0.024733,
+    "tsm": -0.005645,
+    "adr_premium_dev": 0.037362,
+    "own_prev": 0.004436
    },
    "tsmc": {
-    "sox": 0.14112,
-    "spx": 0.043036,
-    "nvda": 0.144615,
-    "tsm": 0.117738,
-    "adr_premium_dev": 0.094803,
-    "own_prev": 0.00995
+    "sox": 0.001412,
+    "spx": 0.014448,
+    "nvda": 0.024733,
+    "tsm": -0.005645,
+    "adr_premium_dev": 0.037362,
+    "own_prev": 0.016608
    },
    "mediatek": {
-    "sox": 0.14112,
-    "spx": 0.043036,
-    "nvda": 0.144615,
-    "tsm": 0.117738,
-    "adr_premium_dev": 0.094803,
-    "own_prev": 0.045164
+    "sox": 0.001412,
+    "spx": 0.014448,
+    "nvda": 0.024733,
+    "tsm": -0.005645,
+    "adr_premium_dev": 0.037362,
+    "own_prev": 0.005525
    },
    "honhai": {
-    "sox": 0.14112,
-    "spx": 0.043036,
-    "nvda": 0.144615,
-    "tsm": 0.117738,
-    "adr_premium_dev": 0.094803,
-    "own_prev": 0.02871
+    "sox": 0.001412,
+    "spx": 0.014448,
+    "nvda": 0.024733,
+    "tsm": -0.005645,
+    "adr_premium_dev": 0.037362,
+    "own_prev": 0.029649
    }
   },
-  "adr_premium": 0.157325,
+  "adr_premium": 0.100822,
   "cards": [
    {
     "key": "twii",
     "ticker": "^TWII",
     "name_ko": "대만 가권지수",
     "main": true,
-    "opening_up": 0.999999,
-    "closing_up": 0.996393,
-    "actual_open_return": 0.019944,
-    "actual_close_return": 0.004446,
+    "opening_up": 0.909546,
+    "closing_up": 0.654916,
+    "actual_open_return": null,
+    "actual_close_return": null,
     "oos_hit": {
      "opening": 0.769,
      "closing": 0.6736
@@ -88,10 +88,10 @@
     "ticker": "2330.TW",
     "name_ko": "TSMC",
     "main": true,
-    "opening_up": 0.99999,
-    "closing_up": 0.999676,
-    "actual_open_return": 0.0311,
-    "actual_close_return": 0.016746,
+    "opening_up": 0.760277,
+    "closing_up": 0.49283,
+    "actual_open_return": null,
+    "actual_close_return": null,
     "oos_hit": {
      "opening": 0.7735,
      "closing": 0.7066
@@ -106,10 +106,10 @@
     "ticker": "2454.TW",
     "name_ko": "미디어텍",
     "main": false,
-    "opening_up": 0.998838,
-    "closing_up": 0.958724,
-    "actual_open_return": 0.034626,
-    "actual_close_return": 0.00554,
+    "opening_up": 0.833146,
+    "closing_up": 0.564525,
+    "actual_open_return": null,
+    "actual_close_return": null,
     "oos_hit": {
      "opening": 0.7092,
      "closing": 0.6226
@@ -124,10 +124,10 @@
     "ticker": "2317.TW",
     "name_ko": "훙하이(폭스콘)",
     "main": false,
-    "opening_up": 0.999791,
-    "closing_up": 0.96798,
-    "actual_open_return": 0.020833,
-    "actual_close_return": 0.030093,
+    "opening_up": 0.871315,
+    "closing_up": 0.546416,
+    "actual_open_return": null,
+    "actual_close_return": null,
     "oos_hit": {
      "opening": 0.7329,
      "closing": 0.6158
@@ -138,11 +138,5 @@
     }
    }
   ]
- },
- "next": {
-  "target_date": "2026-12-21",
-  "status": "pending",
-  "us_source_date": "2026-12-18",
-  "note_ko": "미국 2026-12-18 장 마감(06:00 KST 전후) 뒤 07:05 KST에 자동으로 나옵니다."
  }
 }
