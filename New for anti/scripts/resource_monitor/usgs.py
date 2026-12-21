@@ -9,6 +9,7 @@ from metals import EXTRA_PRODUCTS, PRODUCTS
 from regional import REGIONS, AFRICA
 from latin_america import YEARBOOK_LINKS
 from africa import YEARBOOK_LINKS as AFRICAN_LINKS
+from russia import YEARBOOK_LINKS as RUSSIAN_LINKS
 
 COUNTRY = "Country (Short Form) or Locality"
 PRODUCT = "Level 2 (Commodity)"
@@ -27,6 +28,7 @@ EXCLUDED = re.compile(r"S&P|spglobal|snl\.com|woodmac|wood mackenzie|rystad|enve
 LINKS = {
     **YEARBOOK_LINKS,
     **AFRICAN_LINKS,
+    **RUSSIAN_LINKS,
     "EGY0067": ("Sukari Gold Mine", "08850", "Sukari"),
     "MAR0055": ("Bou-Azzer Mine", "07457", "Bou Azzer"),
     "IDN0046": ("Sorowako Mine", "08824", "Sorowako"),
@@ -53,6 +55,8 @@ LINKS = {
 # Require an exact, unique statement in the reviewed release. No text proximity matching.
 # (USGS ID, commodity, facility name, operator/site scope, unit, basis, years in text, pattern)
 EVIDENCE = [
+    ("RUS0067", "copper", "Udokanskoye Mine", "project", "t", "Udokan GOK / Copper concentrate",
+     [2024], r"The GOK at the deposit was inaugurated in September 2023 and in 2024 produced ([0-9,]+) t of copper concentrate"),
     ("COD0010", "copper", "Mutanda Mine", "project", "t", "Mutanda mine and refinery / Copper",
      [2024, 2023], r"Copper production at Mutanda decreased to ([0-9,]+) t in 2024 from ([0-9,]+) t in 2023"),
     ("COD0010", "cobalt", "Mutanda Mine", "project", "t", "Mutanda mine and refinery / Cobalt",
@@ -134,7 +138,7 @@ def map_entry(uid, entry):
 def country_tables(cache, cross, data, counts):
     for r in table(cache, "myb_production"):
         product = NATIONAL_MYB.get(r[PRODUCT])
-        if r[PRODUCT] == "Uranium" and r[COUNTRY] in ("Namibia", "Niger"):
+        if r[PRODUCT] == "Uranium" and r[COUNTRY] in ("Namibia", "Niger", "Russia"):
             if (r["Level 3 (Type)"], r["Commodity Unit"]) != ("Mine", "U content"):
                 raise ValueError(r["ObjectID"])
             product = "uranium_ore"
@@ -214,15 +218,19 @@ def match_sites(cache, cross, data, shards, counts):
             if uid not in refs:
                 refs.append(uid)
             company = r["Major Operating Company"].strip()
-            if company and company.lower() not in {"unknown", "na", "n/a", "—", "not available"}:
+            if company and not (iso == "RUS" and company == "Private entity (generic)") and company.lower() not in {"unknown", "na", "n/a", "—", "not available"}:
                 f["detail"].setdefault("operator_history", []).append(dict(
                     year=2024, operator=company, source_key="myb_sites", facility_id=uid, row=r["Global Entry"]))
         # These are individual table entries, not new map points or additions to index counts.
         row = dict(id=uid, row=r["Global Entry"], name=name, source="myb_sites", linked_id=target,
                    operator=r["Major Operating Company"] or None, location_text=r["Location Description"] or None,
                    type=r["Feature Type"], status_raw=r["Facility Status"], product=r["Level 5 (Form)"] or None)
-        if iso in AFRICA:
+        if iso in AFRICA or iso == "RUS":
             owners = equity(r)
+            if uid == "RUS0067":
+                # USGS facility table and narrative identify different parent groups.
+                row["equity_review"] = "conflicting_sources"
+                owners = []
             if owners:
                 stake = dict(year=2024, source_key="myb_sites", facility_id=uid,
                              row=r["Global Entry"], owners=owners)

@@ -40,7 +40,7 @@ class AfricaSupplementTests(unittest.TestCase):
 
     def test_borehole_not_measurement_count(self):
         idx = self.index
-        self.assertEqual(len(idx["shards"]), 33)
+        self.assertEqual(len(idx["shards"]), 34)
         self.assertEqual(idx["shards"]["NGA.json"], 97)
         records, observations, coordinates = set(), set(), set()
         checks = Counter()
@@ -51,7 +51,7 @@ class AfricaSupplementTests(unittest.TestCase):
                 self.assertTrue(r["id"].startswith("ihfc:R24-P"))
                 self.assertNotIn(r["id"], records)
                 self.assertEqual(r["country_iso3"] + ".json", filename)
-                self.assertIn(r["country_iso3"], AFRICA)
+                self.assertIn(r["country_iso3"], AFRICA + ("RUS",))
                 self.assertIsNone(r["status_raw"])
                 self.assertIsNone(r["owners"])
                 self.assertEqual(r["type_raw"], "Hydrocarbon")
@@ -68,12 +68,13 @@ class AfricaSupplementTests(unittest.TestCase):
                     self.assertTrue(r["country_basis"].startswith("VLIZ:"))
                     self.assertEqual(r["geo_check"], "offshore_ok")
                 else:
-                    self.assertEqual(r["country_basis"], "NE10m")
+                    self.assertEqual(r["country_basis"], "NE10m+world" if r["country_iso3"] == "RUS" else "NE10m")
                     self.assertEqual(r["geo_check"], "ok")
         self.assertEqual(len(coordinates), len(records))
-        self.assertEqual(len(records), 802)
+        self.assertEqual(sum(idx["shards"].get(iso + ".json", 0) for iso in AFRICA), 802)
+        self.assertEqual(len(records), 947)
         self.assertGreater(len(observations), len(records))
-        self.assertEqual(checks, {"ok": 288, "offshore_ok": 514})
+        self.assertEqual(checks, {"ok": 433, "offshore_ok": 514})
         self.assertEqual(checks, idx["geo"])
 
     def test_no_silent_well_deletion(self):

@@ -78,7 +78,7 @@ class SnapshotTests(unittest.TestCase):
 
     def test_bundle(self):
         self.assertEqual(validate(self.files)["mismatch"], 95)
-        self.assertEqual(len(self.files["country_crosswalk.json"]), 252)
+        self.assertEqual(len(self.files["country_crosswalk.json"]), 253)
 
     def test_boundary_and_display_are_independent(self):
         audit = self.files["audit/geo_check_report.json"]
@@ -265,7 +265,7 @@ class MetalsTests(unittest.TestCase):
         self.assertEqual((counts["copper"], counts["nickel"], counts["cobalt"], counts["lithium"]),
                          (765, 242, 98, 44))
         self.assertEqual(Counter(f["geo_check"] for f in self.sites.values()),
-                         {"ok": 2482, "near_border": 17, "mismatch": 13})
+                         {"ok": 2496, "near_border": 17, "mismatch": 13})
         self.assertTrue(all(f["status"] == "unknown" for f in mines))
 
     def test_related_processing_not_dedicated(self):
@@ -345,7 +345,7 @@ class MetalsTests(unittest.TestCase):
         fujairah = self.sites["icmm:ICMM08231"]
         self.assertEqual({m["reporting_period"] for m in fujairah["metrics"]}, {"April-March"})
         self.assertEqual(len(self.files["audit/geo_check_report.json"]
-                             ["production_exclusions"]["source_or_comment"]), 1128)
+                             ["production_exclusions"]["source_or_comment"]), 1151)
 
     def test_metal_history_rejects_wrong_source_and_site(self):
         for k, v in [("source_key", "icmm"), ("facility_id", "COM01208.00"), ("commodity", "lithium")]:
@@ -369,7 +369,7 @@ class USGSTests(unittest.TestCase):
         self.assertEqual(parse_value("1,286"), 1286)
         with self.assertRaises(ValueError):
             parse_value("12,3")
-        self.assertEqual(len(self.data), 129)
+        self.assertEqual(len(self.data), 130)
         self.assertIn("SAU", self.data)
         cobalt = self.data["IDN"]["cobalt"]
         self.assertFalse(any(m["year"] == 2025 for m in cobalt["production"]))

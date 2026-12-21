@@ -155,7 +155,7 @@ def refinery_references(cache, cross):
     return refs
 
 
-EXTRA_PRODUCTS = {"NAM": ("uranium_ore",), "NER": ("uranium_ore",)}
+EXTRA_PRODUCTS = {"NAM": ("uranium_ore",), "NER": ("uranium_ore",), "RUS": ("uranium_ore",)}
 
 
 def metal_index(items, iso, facilities, covered):
@@ -166,4 +166,4 @@ def metal_index(items, iso, facilities, covered):
             items[product] = dict(count=len(matches), status="ok",
                                   types=dict(sorted(Counter(f["facility_type"] for f in matches).items())))
         else:
-            items[product] = dict(count=None, status="none_in_source" if iso in covered else "not_covered")
+            items[product] = dict(count=None, status="none_in_source" if iso in covered and product in PRODUCTS else "not_covered")

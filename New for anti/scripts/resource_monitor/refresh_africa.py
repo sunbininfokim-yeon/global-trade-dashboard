@@ -1,4 +1,4 @@
-"""Stage African supplementary well and monthly data, without publishing or altering prior feeds."""
+"""Stage African and Russian supplementary well and monthly data, without publishing or altering prior feeds."""
 import argparse
 from collections import Counter
 from datetime import date
@@ -11,11 +11,12 @@ from africa_wells import inventory, HEAT, SEA, CITATION, LICENCE
 from africa_monthly import STEO, OIL, outlook, liquids
 from extra_sources import marine_digest
 from fetch_gem import CACHE, DATA, public_file, verify
-from geo import boundaries
-from regional import AFRICA
+from geo import World, boundaries
+from regional import AFRICA, RUSSIA
 
 WELLS = Path("wells/IHFC")
 MONTHLY = Path("energy_production/africa_monthly_v1.json")
+RUS_MONTHLY = Path("energy_production/russia_monthly_v1.json")
 INPUTS = {
     "ihfc": ("heat.zip", HEAT, "IHFC Global Heat Flow Database, R2024 v2026.03"),
     "eez": ("sea.json", SEA, "Flanders Marine Institute (VLIZ), Marine Regions, EEZ WFS"),
@@ -55,24 +56,32 @@ def stage(folder, cache, root, online):
             if old["url"] == inputs[key]["url"] and old[digest] == inputs[key][digest]:
                 inputs[key] = old
 
-    sites, held = inventory(paths["ihfc"], paths["eez"], boundaries(cache))
+    raw_world = (cache / "world.json").read_bytes()
+    verify("world", raw_world)
+    sites, held = inventory(paths["ihfc"], paths["eez"], boundaries(cache), World(json.loads(raw_world)))
     files = {WELLS / (iso + ".json"): rows for iso, rows in sites.items()}
     files[WELLS / "index.json"] = dict(
-        schema="ihfc-africa-v1", inputs={k: inputs[k] for k in ("ihfc", "eez")},
+        schema="ihfc-regional-v1", inputs={k: inputs[k] for k in ("ihfc", "eez")},
         source=CITATION, url="https://doi.org/10.5880/fidgeo.2024.014", license="CC BY 4.0",
         license_url=LICENCE, boundary_license="https://www.marineregions.org/disclaimer.php",
         changes="Hydrocarbon drilling sites grouped by parent ID, WGS84 rounded to five decimals. "
-                "Geographic match by Natural Earth or VLIZ marine zone, not reported jurisdiction or activity.",
+                "African sites use Natural Earth or VLIZ. Russian onshore sites require both Natural Earth and the display map. Geographic match only.",
         records=sum(map(len, sites.values())), excluded=held,
         geo=dict(Counter(x["geo_check"] for v in sites.values() for x in v)),
         shards={iso + ".json": len(v) for iso, v in sites.items()})
+    ngpl = liquids(paths["eiao"], AFRICA + RUSSIA)
+    files[RUS_MONTHLY] = dict(schema="russia-monthly-v1", inputs={"eiao": inputs["eiao"]},
+                              license_url="https://www.eia.gov/about/copyrights_reuse.php",
+                              source="U.S. Energy Information Administration",
+                              ngpl=dict(basis="Natural gas plant liquids / production", unit="thousand barrels per day",
+                                        columns=["value", "raw", "CSV record"], countries={"RUS": ngpl.pop("RUS")}))
     files[MONTHLY] = dict(schema="africa-monthly-v1", inputs={k: inputs[k] for k in ("steo", "eiao")},
                           license_url="https://www.eia.gov/about/copyrights_reuse.php",
                           source="U.S. Energy Information Administration",
                           steo=dict(commodity="oil", columns=["value", "raw"],
                                     countries=outlook(paths["steo"], inputs["steo"]["collected"])),
                           ngpl=dict(basis="Natural gas plant liquids / production", unit="thousand barrels per day",
-                                    columns=["value", "raw", "CSV record"], countries=liquids(paths["eiao"])))
+                                    columns=["value", "raw", "CSV record"], countries=ngpl))
     return files
 
 
@@ -86,6 +95,10 @@ def guard(files, root):
         by_id = {r["id"]: r["location"] for r in files.get(WELLS / old.name, [])}
         if any(by_id.get(r["id"]) != r["location"] for r in read(old)):
             raise ValueError("Review removed or moved IHFC site: " + old.name)
+    russian = files[RUS_MONTHLY]["ngpl"]["countries"]["RUS"]
+    if not russian or ((root / RUS_MONTHLY).exists() and
+                        read(root / RUS_MONTHLY)["ngpl"]["countries"]["RUS"].keys() - russian.keys()):
+        raise ValueError("Review Russian NGPL coverage")
     m = files[MONTHLY]
     if set(m["ngpl"]["countries"]) != set(AFRICA):
         raise ValueError("Missing NGPL coverage")

@@ -9,6 +9,7 @@ from pathlib import Path
 
 from metals import TYPES, GA_IDS, PRODUCTS, EXTRA_PRODUCTS
 import africa_supply
+import russia_supply
 from usgs import map_entry, LINKS as USGS_LINKS, NATIONAL_PRODUCTS, SCOPE
 import africa_energy as ae
 from usgs_geo import POINTS, GIS_LINKS, WD_POINTS
@@ -55,7 +56,7 @@ def validate_record(f, iso):
         require(iso in SCOPE and re.fullmatch("ct:[0-9]+", fid) and kind == "oil_refinery"
                 and len(f["metrics"]) == 1 and f["status"] == "unknown"
                 and f["operator"] is None, fid)
-        if iso in REGIONS["africa"]:
+        if iso in REGIONS["africa"] + REGIONS["russia"]:
             detail = f["detail"]
             key_owner = detail["owner_source_key"]
             require(key_owner == "ct_owner_" + fid[3:] and SOURCES[key_owner]["license"] == "CC BY 4.0"
@@ -336,6 +337,10 @@ def validate(bundle):
     require(manifest["africa_supply_sha256"] == hashlib.sha256(
         encode(africa_supply.OUTPUT, bundle[africa_supply.OUTPUT])).hexdigest(), "Africa supply checksum")
     africa_supply.validate(bundle[africa_supply.OUTPUT], bundle["country_summary.json"], shards, owners)
+    ru = bundle[russia_supply.OUTPUT]
+    require(manifest["russia_supply"] == russia_supply.OUTPUT and manifest["russia_supply_sha256"]
+            == hashlib.sha256(encode(russia_supply.OUTPUT, ru)).hexdigest(), "Russia supply")
+    russia_supply.validate(ru, shards["RUS"], bundle["country_summary.json"]["RUS"], owners)
     metrics = [m for f in records.values() if f["facility_type"] in TYPES for m in f["metrics"]
                if m["source_key"] == "jasansky"]
     require(SOURCES["jasansky"]["license"] == "CC BY 4.0" and

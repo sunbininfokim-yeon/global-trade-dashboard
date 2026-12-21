@@ -28,7 +28,8 @@ for ident, pin in json.loads((HERE / "refinery_inputs.json").read_text()).items(
         citation="Climate TRACE, source " + ident + ", accessed " + pin["collected"],
         download=endpoint, public_file="ct-owner-" + ident + ".json", **pin)
 GLEIF = json.loads((HERE / "gleif_inputs.json").read_text())
-for lei, record in GLEIF.items():
+RUS_GLEIF = json.loads((HERE / "gleif_russia.json").read_text())
+for lei, record in {**GLEIF, **RUS_GLEIF}.items():
     if not re.fullmatch("[A-Z0-9]{20}", lei) or record["endpoint"] not in {
             "ultimate-parent-relationship", "ultimate-parent-reporting-exception"}:
         raise ValueError(lei)

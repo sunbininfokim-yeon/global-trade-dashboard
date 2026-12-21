@@ -19,7 +19,7 @@ CITATION = ("Global Heat Flow Data Assessment Group et al. (2024). The Global He
 LICENCE = "https://creativecommons.org/licenses/by/4.0/"
 
 
-def drill_records(path):
+def drill_records(path, *, include_north=False):
     with ZipFile(path) as archive:
         member, = [f for f in archive.infolist() if f.filename == "IHFC_2024_GHFDB_v.2026.03.txt"]
         if member.file_size > 100_000_000:
@@ -36,7 +36,7 @@ def drill_records(path):
                 if r["explo_method"] != "[Drilling]" or r["explo_purpose"] != "[Hydrocarbon]":
                     continue
                 lat, lon = float(r["lat_NS"]), float(r["long_EW"])
-                if not (-39 <= lat <= 26 and -22 <= lon <= 55):
+                if not (-39 <= lat <= 26 and -22 <= lon <= 55) and not (include_north and lat >= 40):
                     continue
                 if not re.fullmatch(r"R24-P\d{6}", r["ID_parent"]) or not re.fullmatch(r"R24-\d{6}", r["ID"]):
                     raise ValueError(r["ID"])
@@ -52,8 +52,16 @@ def ocean(path):
     return STRtree([shape(f["geometry"]) for f in rows]), [f["properties"] for f in rows]
 
 
-def jurisdiction(world, zones, point, offshore):
+def jurisdiction(world, zones, point, offshore, display=None):
     hits = world.tree.query(point, predicate="intersects")
+    if display is not None and point.y >= 40:
+        # Never use the African EEZ download for Russia. Use only onshore records
+        # agreed by both boundary editions, before and after coordinate rounding.
+        if not offshore and len(hits) == 1 and world.ids[hits[0]] == "RUS":
+            other = display.tree.query(point, predicate="intersects")
+            if len(other) == 1 and display.ids[other[0]] == "RUS":
+                return "RUS", "NE10m+world"
+        return None, "north_outside_or_ambiguous"
     if not offshore:
         if len(hits) == 1 and world.ids[hits[0]] in AFRICA:
             return world.ids[hits[0]], "NE10m"
@@ -69,10 +77,10 @@ def jurisdiction(world, zones, point, offshore):
     return None, "no_single_eez"
 
 
-def inventory(path, marine, world):
+def inventory(path, marine, world, display=None):
     zones = ocean(marine)
     groups = defaultdict(list)
-    for row in drill_records(path):
+    for row in drill_records(path, include_north=display is not None):
         groups[row["ID_parent"]].append(row)
     held = Counter()
     candidates = defaultdict(list)
@@ -88,7 +96,7 @@ def inventory(path, marine, world):
             held["unknown_setting"] += 1
             continue
         offshore = setting.startswith("[offshore")
-        iso, boundary = jurisdiction(world, zones, Point(lon, lat), offshore)
+        iso, boundary = jurisdiction(world, zones, Point(lon, lat), offshore, display)
         if not iso:
             held[boundary] += 1
             continue
@@ -99,7 +107,7 @@ def inventory(path, marine, world):
         loc = dict(lon=round(lon, 5), lat=round(lat, 5), setting="offshore" if offshore else "onshore",
                    accuracy="unknown")
         # Require agreement at source precision and display precision, including nearest coastline.
-        if jurisdiction(world, zones, Point(loc["lon"], loc["lat"]), offshore) != (iso, boundary):
+        if jurisdiction(world, zones, Point(loc["lon"], loc["lat"]), offshore, display) != (iso, boundary):
             held["rounding_boundary"] += 1
             continue
         check, _ = world.check(iso, loc, 15)

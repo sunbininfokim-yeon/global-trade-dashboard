@@ -59,12 +59,12 @@ def outlook(path, as_of):
     return result
 
 
-def liquids(path):
+def liquids(path, scope=AFRICA):
     result = {}
     with path.open(encoding="utf-8-sig", newline="") as stream:
         for line, row in enumerate(csv.DictReader(stream), 2):
             code = row["FIPSCODE"]
-            if code not in CODES or CODES[code][0] not in AFRICA or row["PRODUCT"] != "NGPL":
+            if code not in CODES or CODES[code][0] not in scope or row["PRODUCT"] != "NGPL":
                 continue
             iso, name = CODES[code]
             if (row["ACTIVITY"] != "production" or row["UNIT"] != "MBPD" or row["FREQUENCY"] != "M"

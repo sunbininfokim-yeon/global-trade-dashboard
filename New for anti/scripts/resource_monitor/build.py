@@ -13,6 +13,7 @@ from review_queue import QUEUE_PATH, review, swap_checks
 from usgs import summaries, NATIONAL_PRODUCTS, SCOPE
 import africa_energy
 import africa_supply
+import russia_supply
 from usgs_geo import geocoded_sites, WD_POINTS
 from metals import EXTRA_PRODUCTS, TYPES, metal_index, mine_sites, refineries, refinery_references
 from production import attach_history, regional_metals
@@ -203,7 +204,7 @@ def ore(book, audit, cross):
     for _, r in rows(book, "Main Data"):
         f = facility("giomt", r["GEM asset ID"], r["Asset name (English)"], r["Country/area"],
                      r, r["Operating status"], r["Owner (English)"], audit, cross)
-        if f["country_iso3"] == "GIN":
+        if f["country_iso3"] in ("GIN", "RUS"):
             f["detail"].update(parents_raw=r["Parent (English)"], parent_entity_ids_raw=r["Parent GEM entity ID"],
                                owner_entity_ids_raw=r["Owner GEM Entity ID"])
         for year in range(2022, 2026):
@@ -314,7 +315,7 @@ def generate(cache, cross):
     refinery_history = africa_energy.refinery_history(gis, cross)
     for f in africa_energy.supplement(all_records(cache, cross, audit), points):
         fid, iso = f["id"], f["country_iso3"]
-        if f["facility_type"] == "oil_refinery" and iso in REGIONS["africa"]:
+        if f["facility_type"] == "oil_refinery" and iso in REGIONS["africa"] + REGIONS["russia"]:
             africa_energy.refinery_owners(f, cache, refinery_history)
         if fid in seen:
             raise ValueError(fid)
@@ -380,6 +381,10 @@ def generate(cache, cross):
     output[africa_supply.OUTPUT] = africa_supply.generate(cache, cross, summary, shards, owners)
     manifest["africa_supply_sha256"] = hashlib.sha256(
         encode(africa_supply.OUTPUT, output[africa_supply.OUTPUT])).hexdigest()
+    manifest["russia_supply"] = russia_supply.OUTPUT
+    output[russia_supply.OUTPUT] = russia_supply.generate(cache, shards["RUS"], summary["RUS"], owners)
+    manifest["russia_supply_sha256"] = hashlib.sha256(
+        encode(russia_supply.OUTPUT, output[russia_supply.OUTPUT])).hexdigest()
     for iso, facilities in sorted(shards.items()):
         output[f"countries/{iso}.json"] = sorted(facilities, key=lambda r: r["id"])
     return output

@@ -14,10 +14,11 @@ LATAM = tuple(("ABW AIA ARG ATG BHS BLM BLZ BOL BRA BRB CHL COL CRI CUB CUW CYM 
 # Natural Earth African subregions outside MENA, plus separately reported Réunion.
 AFRICA = tuple(("AGO BDI BEN BFA BWA CAF CIV CMR COD COG COM CPV DJI ERI ESH ETH GAB GHA GIN GMB GNB GNQ KEN LBR LSO MDG MLI MOZ MRT "
                 "MUS MWI NAM NER NGA REU RWA SDN SEN SHN SLE SOM SSD STP SWZ SYC TCD TGO TZA UGA ZAF ZMB ZWE").split())
-REGIONS = {"mena": MENA, "southeast_asia": SEA, "latin_america": LATAM, "africa": AFRICA}
-STEEL_REGIONS = ("mena", "latin_america", "africa")
+RUSSIA = ("RUS",)
+REGIONS = {"mena": MENA, "southeast_asia": SEA, "latin_america": LATAM, "africa": AFRICA, "russia": RUSSIA}
+STEEL_REGIONS = ("mena", "latin_america", "africa", "russia")
 STEEL_SCOPE = {iso for name in STEEL_REGIONS for iso in REGIONS[name]}
-HISTORIES = {"southeast_asia": SEA, "latin_america": LATAM, "africa": AFRICA}
+HISTORIES = {"southeast_asia": SEA, "latin_america": LATAM, "africa": AFRICA, "russia": RUSSIA}
 HISTORY_REGION = {iso: name for name, scope in HISTORIES.items() for iso in scope}
 EXTRACTION = ("oil_gas_field", "coal_mine", "ore_mine")
 # Only reviewed project-to-unit links explicitly naming both countries in GOGET.
@@ -77,6 +78,11 @@ def add_detail(record, key, row, audit):
         if record["country_iso3"] in HISTORY_REGION and key == "gcmt":
             detail["district"] = clean(row["Prefecture, District"])
             detail["locality"] = clean(row["Location"])
+        if record["country_iso3"] == "RUS" and key in ("gcmt", "gist"):
+            detail["parents_raw"] = clean(row["Parent Company" if key == "gcmt" else "Parent (English)"])
+            if key == "gist":
+                detail["parent_entity_ids_raw"] = clean(row["Parent GEM entity ID"])
+                detail["owner_entity_ids_raw"] = clean(row["Owner GEM entity ID"])
         # This workbook formats a small year-like integer as a 1905 Excel date.
         # Keep the observation for review without guessing a replacement year.
         if record["id"] == "gem-giomt:P100000128558" and detail["start_date"] == "1905-07-09":
