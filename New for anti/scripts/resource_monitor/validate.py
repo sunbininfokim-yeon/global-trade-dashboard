@@ -1,20 +1,22 @@
 """Check the public bundle offline. Optionally compare with a fresh raw rebuild."""
 import argparse
+import hashlib
 import json
 import math
 import re
 from collections import Counter
 from pathlib import Path
 
-from metals import TYPES, GA_IDS, PRODUCTS
-from usgs import LINKS as USGS_LINKS, NATIONAL_PRODUCTS, SCOPE
+from metals import TYPES, GA_IDS, PRODUCTS, EXTRA_PRODUCTS
+import africa_supply
+from usgs import map_entry, LINKS as USGS_LINKS, NATIONAL_PRODUCTS, SCOPE
 import africa_energy as ae
-from usgs_geo import POINTS, GIS_LINKS
+from usgs_geo import POINTS, GIS_LINKS, WD_POINTS
 from review_queue import QUEUE_PATH, review
 from production import LINKS, UNVERIFIED, regional_metals
 from regional import (DETAILS, REGIONAL_TYPES, FURNACES, HISTORY_BASIS, JOINT_LINKS,
                       QUEUE, REGIONS, HISTORIES, HISTORY_REGION, coverage, in_scope)
-from build import BUILD_SOURCES, DATA, METALS, MODULES, SOURCES, country_index, encode, generate, source
+from build import owners, BUILD_SOURCES, DATA, METALS, MODULES, SOURCES, country_index, encode, generate, source
 
 CHECKS = {"ok", "near_border", "offshore_ok", "mismatch"}
 STATUSES = {"operating", "development", "discovered", "shut_in", "closed", "unknown"}
@@ -71,12 +73,15 @@ def validate_record(f, iso):
         uid = fid[5:]
         detail = f["detail"]
         location_key = "africa_gis" if uid in GIS_LINKS else "indopac"
-        require(uid in POINTS and uid.startswith(iso) and kind in ("metal_mine", "processing_plant")
+        if uid in WD_POINTS:
+            location_key = "wd_" + uid
+            require(f["location"]["accuracy"] == "approximate", fid)
+        require(uid in POINTS and uid.startswith(iso) and kind in ("metal_mine", "processing_plant", "smelter")
                 and f["name"] == POINTS[uid][3] and f["status"] == "unknown" and f["geo_check"] is not None
                 and detail["usgs_refs"] == [uid] and detail["location_source_key"] == location_key
                 and detail["location_source_id"] == POINTS[uid][0] and string(f["operator"])
-                and SOURCES[location_key]["license"] == "USGS public domain", fid)
-        key, products = "myb_sites", PRODUCTS
+                and SOURCES[location_key]["license"] == ("CC0-1.0" if uid in WD_POINTS else "USGS public domain"), fid)
+        key, products = "myb_sites", PRODUCTS + EXTRA_PRODUCTS.get(iso, ())
     elif kind in TYPES:
         expected, products = TYPES[kind]
         names = {r["operator"] for r in f["detail"].get("operator_history", [])}
@@ -217,7 +222,7 @@ def validate_summary(data, records, audit):
     rows, sites, links, seen_metrics = set(), set(), set(), set()
     counts = Counter()
     for iso, products in data.items():
-        require(products.keys() == set(NATIONAL_PRODUCTS), iso)
+        require(products.keys() == set(NATIONAL_PRODUCTS + EXTRA_PRODUCTS.get(iso, ())), iso)
         for product, entry in products.items():
             fields = ("production", "reserves", "source_estimates", "facility_refs")
             expected = "ok" if any(entry[k] for k in fields) else "none_in_source"
@@ -250,7 +255,7 @@ def validate_summary(data, records, audit):
                             uid in records[target]["detail"]["usgs_refs"], uid)
                     operators[(target, uid, ref["row"])] = (ref["operator"] or "").strip()
                     links.add(uid)
-                elif uid in POINTS:
+                elif uid in POINTS and map_entry(uid, ref["row"]):
                     require(target == "usgs:" + uid and records[target]["name"] == ref["name"]
                             and product in records[target]["commodities"], uid)
                 else:
@@ -327,6 +332,10 @@ def validate(bundle):
             audit["regional_metals"] == regional_metals(shards, refs), "regional metal coverage")
     reports = manifest["production_reports"]
     validate_summary(bundle["country_summary.json"], records, audit["usgs"])
+    require(manifest["africa_supply"] == africa_supply.OUTPUT, "Africa supply")
+    require(manifest["africa_supply_sha256"] == hashlib.sha256(
+        encode(africa_supply.OUTPUT, bundle[africa_supply.OUTPUT])).hexdigest(), "Africa supply checksum")
+    africa_supply.validate(bundle[africa_supply.OUTPUT], bundle["country_summary.json"], shards, owners)
     metrics = [m for f in records.values() if f["facility_type"] in TYPES for m in f["metrics"]
                if m["source_key"] == "jasansky"]
     require(SOURCES["jasansky"]["license"] == "CC BY 4.0" and

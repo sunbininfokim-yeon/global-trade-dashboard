@@ -109,7 +109,10 @@ class AfricaSupplementTests(unittest.TestCase):
         kamo = [r for r in refs if r["id"] == "COD0031" and r.get("production")]
         self.assertEqual(len(kamo), 1)
         self.assertEqual(kamo[0]["production"][0]["value"], 437061)
-        self.assertIsNone(kamo[0]["linked_id"])
+        self.assertEqual(kamo[0]["linked_id"], "usgs:COD0031")
+        smelter, = [r for r in refs if r["row"] == "FAC_COD0031_02"]
+        self.assertIsNone(smelter["linked_id"])
+        self.assertNotIn("production", smelter)
         for uid in ("MDG0031", "MDG0032"):
             self.assertEqual(self.sites["usgs:" + uid]["commodities"], ["graphite"])
 

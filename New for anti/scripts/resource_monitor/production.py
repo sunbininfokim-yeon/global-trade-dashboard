@@ -164,7 +164,7 @@ def regional_metals(shards, references):
     for region, scope in REGIONS.items():
         items = [f for iso in scope for f in shards.get(iso, []) if f["facility_type"] in TYPES]
         products = {}
-        for commodity in PRODUCTS:
+        for commodity in PRODUCTS + (("uranium_ore",) if region == "africa" else ()):
             selected = [f for f in items if commodity in f["commodities"]]
             values = [m for f in selected for m in f["metrics"] if m["commodity"] == commodity]
             products[commodity] = dict(

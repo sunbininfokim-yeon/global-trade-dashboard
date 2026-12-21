@@ -1,5 +1,6 @@
 """Build deterministic, country-keyed resource monitor data from pinned workbooks."""
 import argparse
+import hashlib
 import json
 import math
 import re
@@ -11,8 +12,9 @@ from geo import World, boundaries
 from review_queue import QUEUE_PATH, review, swap_checks
 from usgs import summaries, NATIONAL_PRODUCTS, SCOPE
 import africa_energy
-from usgs_geo import geocoded_sites
-from metals import TYPES, metal_index, mine_sites, refineries, refinery_references
+import africa_supply
+from usgs_geo import geocoded_sites, WD_POINTS
+from metals import EXTRA_PRODUCTS, TYPES, metal_index, mine_sites, refineries, refinery_references
 from production import attach_history, regional_metals
 from regional import (HISTORIES, HISTORY_REGION, HISTORY, HISTORY_BASIS, QUEUE, REGIONS,
                       REGIONAL_TYPES, add_detail, add_furnaces, coverage, link_projects, reported_history)
@@ -201,6 +203,9 @@ def ore(book, audit, cross):
     for _, r in rows(book, "Main Data"):
         f = facility("giomt", r["GEM asset ID"], r["Asset name (English)"], r["Country/area"],
                      r, r["Operating status"], r["Owner (English)"], audit, cross)
+        if f["country_iso3"] == "GIN":
+            f["detail"].update(parents_raw=r["Parent (English)"], parent_entity_ids_raw=r["Parent GEM entity ID"],
+                               owner_entity_ids_raw=r["Owner GEM Entity ID"])
         for year in range(2022, 2026):
             label = f"Production {year} (ttpa)"
             add_metric(f, "production", r[label], "ttpa", year, label, audit)
@@ -352,14 +357,17 @@ def generate(cache, cross):
     index = country_index(shards, display.countries, set(audit["icmm"]["mine_country_rows"]), references)
     manifest = dict(version=1, sources=BUILD_SOURCES, modules={
         key: dict(facility_type=kind, commodities=products) for key, (kind, products) in MODULES.items()},
-        deferred_metals=METALS, country_summary=dict(regions=list(REGIONS), products=list(NATIONAL_PRODUCTS), additional_countries=["SAU"]), review_required=bool(queue["pending"]),
+        deferred_metals=METALS, africa_supply=africa_supply.OUTPUT,
+        country_summary=dict(regions=list(REGIONS), products=list(NATIONAL_PRODUCTS),
+                             extra_products=EXTRA_PRODUCTS, additional_countries=["SAU"]),
+        review_required=bool(queue["pending"]),
         regional_detail={k: list(v) for k, v in REGIONS.items()}, expansion_order=QUEUE,
         regional_types=REGIONAL_TYPES,
         rare_earth_refinery_references=references, production_reports=reports,
         metal_regions=list(REGIONS),
         usgs_sites=dict(source_key="myb_sites", location_source_key="indopac",
-                        location_source_keys=["indopac", "africa_gis"],
-                        facility_types=["metal_mine", "processing_plant"]),
+                        location_source_keys=["indopac", "africa_gis", *("wd_" + k for k in WD_POINTS)],
+                        facility_types=["metal_mine", "processing_plant", "smelter"]),
         copyright="© Global Energy Monitor, ICMM, Commonwealth of Australia (Geoscience Australia), IEA, Jasansky et al.",
         license_url="https://creativecommons.org/licenses/by/4.0/",
         changes="Selected facility data, normalized status and ownership, assigned ISO3, rounded and checked coordinates. USGS CC0 national series and facility references are linked separately.")
@@ -369,6 +377,9 @@ def generate(cache, cross):
         manifest["modules"][kind] = dict(facility_type=kind, commodities=list(products), source_key=key)
     output = {QUEUE_PATH: queue, "manifest.json": manifest, "index.json": index, "country_summary.json": summary,
               "country_crosswalk.json": cross, "audit/geo_check_report.json": audit}
+    output[africa_supply.OUTPUT] = africa_supply.generate(cache, cross, summary, shards, owners)
+    manifest["africa_supply_sha256"] = hashlib.sha256(
+        encode(africa_supply.OUTPUT, output[africa_supply.OUTPUT])).hexdigest()
     for iso, facilities in sorted(shards.items()):
         output[f"countries/{iso}.json"] = sorted(facilities, key=lambda r: r["id"])
     return output

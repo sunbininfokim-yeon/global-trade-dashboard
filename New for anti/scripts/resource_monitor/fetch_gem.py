@@ -27,6 +27,22 @@ for ident, pin in json.loads((HERE / "refinery_inputs.json").read_text()).items(
         license="CC BY 4.0", license_url="https://climatetrace.org/terms",
         citation="Climate TRACE, source " + ident + ", accessed " + pin["collected"],
         download=endpoint, public_file="ct-owner-" + ident + ".json", **pin)
+GLEIF = json.loads((HERE / "gleif_inputs.json").read_text())
+for lei, record in GLEIF.items():
+    if not re.fullmatch("[A-Z0-9]{20}", lei) or record["endpoint"] not in {
+            "ultimate-parent-relationship", "ultimate-parent-reporting-exception"}:
+        raise ValueError(lei)
+    for part in ("entity", "ultimate"):
+        key = f"gleif_{lei}_{part}"
+        url = "https://api.gleif.org/api/v1/lei-records/" + lei
+        if part == "ultimate":
+            url += "/" + record["endpoint"]
+        BUILD_SOURCES[key] = dict(
+            dataset="GLEIF " + lei + " " + part, release=record["collected"][:7],
+            url=url, download=url, public_file=key + ".json", license="CC0-1.0",
+            license_url="https://www.gleif.org/en/about/open-data",
+            citation="GLEIF, " + lei + ", accessed " + record["collected"],
+            collected=record["collected"], **record[part])
 # The GitHub watch imports SOURCES. Keep external feeds out of the GEM build/cache.
 SOURCES = dict(BUILD_SOURCES)
 if (DATA.parent/"energy_production/national_v1.json").exists() and (DATA.parent/"wells/BRA/index.json").exists():
@@ -34,8 +50,20 @@ if (DATA.parent/"energy_production/national_v1.json").exists() and (DATA.parent/
 LICENSE = "Distributed under a Creative Commons Attribution 4.0 International License."
 
 
+def project_rows(content):
+    # The page footer contains a rotating email token. Pin all rows of both tables.
+    return [r for r in re.findall(r"<tr[^>]*>(.*?)</tr>", content.decode(), re.S)
+            if "fs20243029-t01_th_" in r or "fs20243029-t03_th_" in r]
+
+
 def verify(key, content):
     source = SOURCES[key]
+    if "data_sha256" in source:
+        data = project_rows(content) if key == "africa_projects" else json.loads(content)["data"]
+        canonical = json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
+        if hashlib.sha256(canonical).hexdigest() != source["data_sha256"]:
+            raise ValueError(f"{key}: published records changed")
+        return
     if "distribution_files" in source:
         if ihfc_files(content) != source["distribution_files"]:
             raise ValueError("IHFC distribution changed, review the new edition")

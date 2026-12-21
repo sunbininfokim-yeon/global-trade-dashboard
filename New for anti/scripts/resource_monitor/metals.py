@@ -155,9 +155,12 @@ def refinery_references(cache, cross):
     return refs
 
 
+EXTRA_PRODUCTS = {"NAM": ("uranium_ore",), "NER": ("uranium_ore",)}
+
+
 def metal_index(items, iso, facilities, covered):
     sites = [f for f in facilities if f["facility_type"] in TYPES]
-    for product in PRODUCTS:
+    for product in PRODUCTS + EXTRA_PRODUCTS.get(iso, ()):
         matches = [f for f in sites if product in f["commodities"]]
         if matches:
             items[product] = dict(count=len(matches), status="ok",

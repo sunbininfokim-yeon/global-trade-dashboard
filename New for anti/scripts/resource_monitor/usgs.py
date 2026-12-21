@@ -5,7 +5,7 @@ from collections import Counter
 from io import StringIO
 
 from fetch_gem import SOURCES, verify
-from metals import PRODUCTS
+from metals import EXTRA_PRODUCTS, PRODUCTS
 from regional import REGIONS, AFRICA
 from latin_america import YEARBOOK_LINKS
 from africa import YEARBOOK_LINKS as AFRICAN_LINKS
@@ -120,9 +120,24 @@ def record(item, key, row, raw, unit, year, basis, estimated, counts, kind="prod
     counts[dest] += 1
 
 
+def site_product(r):
+    if r[PRODUCT] == "Uranium" and r["USGS Facility ID"][:3] in EXTRA_PRODUCTS:
+        return "uranium_ore"
+    return MYB.get(r[PRODUCT])
+
+
+def map_entry(uid, entry):
+    # The second Kakula-Kamoa entry describes smelting, not the mine.
+    return uid != "COD0031" or entry == "FAC_COD0031_01"
+
+
 def country_tables(cache, cross, data, counts):
     for r in table(cache, "myb_production"):
         product = NATIONAL_MYB.get(r[PRODUCT])
+        if r[PRODUCT] == "Uranium" and r[COUNTRY] in ("Namibia", "Niger"):
+            if (r["Level 3 (Type)"], r["Commodity Unit"]) != ("Mine", "U content"):
+                raise ValueError(r["ObjectID"])
+            product = "uranium_ore"
         if not product:
             continue
         iso = cross[r[COUNTRY]]
@@ -174,7 +189,7 @@ def match_sites(cache, cross, data, shards, counts):
     if mapped.keys() & LINKS.keys():
         raise ValueError("duplicate facility across USGS and ICMM")
     for r in table(cache, "myb_sites"):
-        product = MYB.get(r[PRODUCT])
+        product = site_product(r)
         if not product:
             continue
         iso = cross[r[COUNTRY]]
@@ -187,7 +202,7 @@ def match_sites(cache, cross, data, shards, counts):
         name = r["Facility Name"]
         if not uid.startswith(iso) or not name:
             raise ValueError((iso, uid, name))
-        target = mapped.get(uid)
+        target = mapped.get(uid) if map_entry(uid, r["Global Entry"]) else None
         if uid in LINKS:
             label, code, icmm_name = LINKS[uid]
             target = "icmm:ICMM" + code
@@ -253,7 +268,7 @@ def match_sites(cache, cross, data, shards, counts):
 
 def summaries(cache, cross, shards, audit):
     data = {iso: {c: dict(production=[], reserves=[], source_estimates=[], facility_refs=[])
-                  for c in NATIONAL_PRODUCTS} for iso in sorted(SCOPE)}
+                  for c in NATIONAL_PRODUCTS + EXTRA_PRODUCTS.get(iso, ())} for iso in sorted(SCOPE)}
     counts = Counter()
     country_tables(cache, cross, data, counts)
     match_sites(cache, cross, data, shards, counts)

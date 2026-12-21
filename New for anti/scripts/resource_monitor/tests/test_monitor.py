@@ -258,14 +258,14 @@ class MetalsTests(unittest.TestCase):
 
     def test_global_scope(self):
         mines = [f for f in self.sites.values() if f["facility_type"] == "metal_mine"]
-        self.assertEqual(len(mines), 2406)
-        self.assertEqual(len({f["country_iso3"] for f in mines}), 109)
+        self.assertEqual(len(mines), 2414)
+        self.assertEqual(len({f["country_iso3"] for f in mines}), 110)
         counts = Counter(c for f in mines for c in f["commodities"])
-        self.assertEqual(set(counts), set(PRODUCTS))
+        self.assertEqual(set(counts), set(PRODUCTS) | {"uranium_ore"})
         self.assertEqual((counts["copper"], counts["nickel"], counts["cobalt"], counts["lithium"]),
-                         (764, 242, 98, 43))
+                         (765, 242, 98, 44))
         self.assertEqual(Counter(f["geo_check"] for f in self.sites.values()),
-                         {"ok": 2473, "near_border": 17, "mismatch": 13})
+                         {"ok": 2482, "near_border": 17, "mismatch": 13})
         self.assertTrue(all(f["status"] == "unknown" for f in mines))
 
     def test_related_processing_not_dedicated(self):
@@ -405,7 +405,7 @@ class USGSTests(unittest.TestCase):
         self.assertEqual(refs["VNM0149"]["linked_id"], "usgs:VNM0149")
         self.assertEqual(len(self.data["MMR"]["rare_earths"]["facility_refs"]), 278)
         self.assertTrue(all(r["linked_id"] is None for r in self.data["MMR"]["rare_earths"]["facility_refs"]))
-        self.assertEqual(self.files["audit/geo_check_report.json"]["usgs"]["new_points"], 34)
+        self.assertEqual(self.files["audit/geo_check_report.json"]["usgs"]["new_points"], 43)
 
     def test_catalog_addition_and_incomplete_results(self):
         from check_usgs import discover

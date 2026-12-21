@@ -63,6 +63,11 @@ HISTORY_LINKS = {
 
 # USGS facility -> original name, ICMM numeric suffix, ICMM name
 YEARBOOK_LINKS = {
+    "COD0015": ("Kolwezi Mine", "13599", "Kolwezi (Commus)"),
+    "COD0033": ("Deziwa Mine", "13392", "CNMC Deziwa"),
+    "GIN0005": ("Dian–Dian Mine", "08146", "Dian Dian"),
+    "GIN0007": ("Friguia Bauxite and Alumina Complex", "08229", "Friguia"),
+    "ZMB0037": ("Nchanga Copper Smelter", "18212", "Nchanga Smelter"),
     "BFA0009": ("Youga Mine", "14533", "Youga"),
     "BFA0011": ("Essakane Mine", "13444", "Essakane"),
     "BFA0012": ("Boungou Mine", "13346", "Boungou"),
@@ -179,6 +184,13 @@ YEARBOOK_LINKS = {
 
 # Reviewed 2024 facility ID -> Africa GIS ID, commodity and names in both editions.
 GIS_LINKS = {
+    "ZMB0050": ("ZMB003", "Copper", "Chambishi Copper Smelter", "Chambishi Copper Smelter"),
+    "NAM0037": ("NAM011", "Uranium", "Langer Heinrich Mine", "Langer Heinrich Mine"),
+    "NAM0038": ("NAM027", "Uranium", "Rössing Mine", "Rössing Mine"),
+    "NAM0039": ("NAM008", "Uranium", "Husab Mine", "Husab Mine"),
+    "NER0012": ("NER002", "Uranium", "Akouta Underground Mine", "Akouta underground mine"),
+    "NER0013": ("NER003", "Uranium", "Arlit Open Pit Mine", "Arlit open pit mine"),
+    "NER0014": ("NER004", "Uranium", "Azelik Mine", "Azelik Mine"),
     "MDG0031": ("MDG023", "Graphite", "Mine in Atsinanana Region", "Mine in Atsinanana Region"),
     "MDG0032": ("MDG008", "Graphite", "Graphmada Mine", "Graphmada Mine"),
     "BDI0024": ("BDI003", "Rare Earth elements (REE)", "Gakara Mine", "Gakara Mine"),

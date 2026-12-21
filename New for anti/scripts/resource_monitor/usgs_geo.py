@@ -1,4 +1,5 @@
 """Cross-edition coordinates from the USGS Indo-Pacific and Africa mineral facility layers."""
+import json
 import re
 from collections import defaultdict
 
@@ -6,7 +7,7 @@ from pyogrio.raw import read as read_gdb
 
 from africa import GIS_LINKS
 from fetch_gem import SOURCES, verify
-from usgs import COUNTRY, EXCLUDED, MYB, PRODUCT, table
+from usgs import COUNTRY, EXCLUDED, map_entry, site_product, table
 
 # Annual ID -> older GIS ID, GIS product, exact GIS name and annual name.
 # VNM028 cites a restricted source. VNM176 has differing coordinates across products.
@@ -22,7 +23,11 @@ ASIA_POINTS = {
     "VNM0237": ("VNM162", "Rare Earths", "Plant in Quan Ngang Industrial Park", "Plant in Quan Ngang Industrial Park"),
     "VNM0091": ("VNM163", "Cobalt", "Ban Phuc Nickel Mine (Ta Khoa Mine)", "Ban Phuc nickel mine"),
 }
-POINTS = {**ASIA_POINTS, **GIS_LINKS}
+WD_POINTS = {
+    "COD0031": ("Q138158169", "copper", "Kamoa-Kakula Copper Complex", "Kakula-Kamoa Copper Complex"),
+    "ZWE0110": ("Q123515707", "lithium", "Sandawana mines", "Sandawana Mine"),
+}
+POINTS = {**ASIA_POINTS, **GIS_LINKS, **WD_POINTS}
 DIVISION_PAIRS = {
     "MDG0031": ("Toamasina", "Atsinanana"),
     "MDG0032": ("Toamasina", "Atsinanana"),
@@ -31,6 +36,8 @@ DIVISION_PAIRS = {
     "MDG0040": ("Toliary", "Anosy"),
 }
 OPERATOR_PAIRS = {
+    "ZMB0050": ("Chambishi Copper Smelter Co. Ltd.", "Chambishi Copper Smelter Co., Ltd."),
+    "NAM0039": ("Swakop Uranium (Pty) Ltd.", "Swakop Uranium (Pty.) Ltd."),
     "MDG0032": ("Bass Metals Ltd.", "Greenwing Resources Ltd."),
     "BDI0024": ("Rainbow Rare Earths Ltd.", "Rainbow Mining Burundi SM"),
     "NAM0021": ("Imerys Gecko Holdings (Pty) Ltd.", "Northern Graphite Corp."),
@@ -45,10 +52,43 @@ OPERATOR_PAIRS = {
 def geocoded_sites(cache, cross):
     annual = defaultdict(list)
     for r in table(cache, "myb_sites"):
-        if r["USGS Facility ID"] in POINTS and r[PRODUCT] in MYB:
+        uid = r["USGS Facility ID"]
+        if uid in POINTS and site_product(r) and map_entry(uid, r["Global Entry"]):
             annual[r["USGS Facility ID"]].append(r)
+    yield from wikidata_sites(cache, cross, annual)
     yield from from_layer(cache, cross, annual, "indopac", ASIA_POINTS, "INDOPAC", "DsgAttr01", "LocConf")
     yield from from_layer(cache, cross, annual, "africa_gis", GIS_LINKS, "Africa", "DsgAttr02", "LocConfid")
+
+
+def wikidata_sites(cache, cross, annual):
+    for uid, (qid, commodity, label, name) in WD_POINTS.items():
+        key = "wd_" + uid
+        raw = (cache / SOURCES[key]["public_file"]).read_bytes()
+        verify(key, raw)
+        entity = json.loads(raw)["entities"][qid]
+
+        def claim(prop):
+            c, = [v for v in entity["claims"][prop] if v["rank"] != "deprecated"]
+            return c["mainsnak"]["datavalue"]["value"]
+
+        r, = annual[uid]
+        iso = cross[r[COUNTRY]]
+        point = claim("P625")
+        if (SOURCES[key]["license"] != "CC0-1.0" or entity["labels"]["en"]["value"] != label
+                or claim("P17")["id"] != {"COD": "Q974", "ZWE": "Q954"}[iso]
+                or point["globe"] != "http://www.wikidata.org/entity/Q2"
+                or r["Facility Name"] != name or r["Feature Type"] != "Mines and Quarries"
+                or site_product(r) != commodity or EXCLUDED.search(str(r))):
+            raise ValueError(uid)
+        yield dict(id="usgs:" + uid, name=name, facility_type="metal_mine", commodities=[commodity],
+                   country_iso3=iso, shared_with=[], status="unknown", status_raw=r["Facility Status"],
+                   operator=r["Major Operating Company"], owners=None, metrics=[],
+                   source={k: SOURCES["myb_sites"][k] for k in ("dataset", "release", "url", "license")},
+                   location=dict(lon=round(point["longitude"], 5), lat=round(point["latitude"], 5),
+                                 accuracy="approximate", setting="unknown"),
+                   detail=dict(usgs_refs=[uid], subnational=r["First-Level Administrative Division Name"],
+                               location_source_key=key, location_source_id=qid, location_name=label,
+                               location_revision=entity["lastrevid"], location_raw="P625"))
 
 
 def from_layer(cache, cross, annual, key, links, prefix, attr, confidence):
@@ -66,7 +106,7 @@ def from_layer(cache, cross, annual, key, links, prefix, attr, confidence):
         r = dict(zip(meta["fields"], row))
         gis[r["FeatureUID"], r[attr]].append(r)
     for uid, (gid, product, old_name, new_name) in links.items():
-        point, = gis[gid, product]
+        point, = [p for p in gis[gid, product] if p["FeatureNam"] == old_name]
         if key == "africa_gis" and (point["LocSource1"] not in {
                 "USGS Global GeoDB", "USGS Global GeoDB, revised", "Google Earth",
                 "Google Earth-105", "Google Earth-178/179", "Google Earth-104", "Google Earth-172",
@@ -87,15 +127,20 @@ def from_layer(cache, cross, annual, key, links, prefix, attr, confidence):
         kinds = {"Mines and Quarries": "metal_mine", "Mineral Processing Plant": "processing_plant"}
         kind, = {kinds[r["Feature Type"]] for r in rows}
         status, = {r["Facility Status"] for r in rows}
-        products = sorted({MYB[r[PRODUCT]] for r in rows})
-        if product.replace(" elements (REE)", "s").lower().replace(" ", "_") not in products:
+        if uid == "ZMB0050" and kind == "processing_plant":
+            kind = "smelter"
+        products = sorted({site_product(r) for r in rows})
+        expected = "uranium_ore" if product == "Uranium" else product.replace(" elements (REE)", "s").lower().replace(" ", "_")
+        if expected not in products:
             raise ValueError(uid)
+        # The GIS repeats one coordinate across multiple Chambishi installations.
+        accuracy = "approximate" if uid == "ZMB0050" else {"E": "exact", "A": "approximate"}[point[confidence]]
         source = {k: SOURCES["myb_sites"][k] for k in ("dataset", "release", "url", "license")}
         yield dict(id="usgs:" + uid, name=new_name, facility_type=kind, commodities=products,
                    country_iso3=iso, shared_with=[], status="unknown", status_raw=status,
                    operator=rows[0]["Major Operating Company"], owners=None, metrics=[], source=source,
                    location=dict(lon=round(float(point["Longitude"]), 5), lat=round(float(point["Latitude"]), 5),
-                                 accuracy={"E": "exact", "A": "approximate"}[point[confidence]], setting="unknown"),
+                                 accuracy=accuracy, setting="unknown"),
                    detail=dict(usgs_refs=[uid], subnational=rows[0]["First-Level Administrative Division Name"],
                                location_source_key=key,
                                location_source_id=gid, location_name=old_name, location_raw=point[confidence]))
