@@ -72,9 +72,9 @@ class AfricaSupplementTests(unittest.TestCase):
                     self.assertEqual(r["geo_check"], "ok")
         self.assertEqual(len(coordinates), len(records))
         self.assertEqual(sum(idx["shards"].get(iso + ".json", 0) for iso in AFRICA), 802)
-        self.assertEqual(len(records), 947)
+        self.assertEqual(len(records), 957)
         self.assertGreater(len(observations), len(records))
-        self.assertEqual(checks, {"ok": 433, "offshore_ok": 514})
+        self.assertEqual(checks, {"ok": 433, "offshore_ok": 524})
         self.assertEqual(checks, idx["geo"])
 
     def test_no_silent_well_deletion(self):

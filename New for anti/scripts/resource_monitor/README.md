@@ -176,7 +176,7 @@ python3 -B -m unittest discover -s tests
 
 | 파일 | 화면에서 지켜야 할 구분 |
 |---|---|
-| `wells/IHFC/index.json`, `wells/IHFC/<ISO3>.json` | 아프리카 33개 국가·지역 802곳과 러시아 육상 145곳에 과거 탄화수소 탐사 시추 지점이 있다. 기준은 관측소의 ID_parent다. 이 이름은 실제 유정의 공인 식별자와 다를 수 있다. 현재 생산 여부와 생산 유종, 운영사는 미확인이다. 국가별 파일이 없는 경우 점을 그리지 않는다. |
+| `wells/IHFC/index.json`, `wells/IHFC/<ISO3>.json` | 아프리카 33개 국가·지역 802곳과 러시아 육상 145곳·해상 10곳에 과거 탄화수소 탐사 시추 지점이 있다. 기준은 관측소의 ID_parent다. 이 이름은 실제 유정의 공인 식별자와 다를 수 있다. 현재 생산 여부와 생산 유종, 운영사는 미확인이다. 국가별 파일이 없는 경우 점을 그리지 않는다. |
 | `energy_production/monthly_v1.json` | EIA International의 리스 콘덴세이트 포함 원유. 천 배럴/일. |
 | `energy_production/africa_monthly_v1.json` | steo.countries[ISO3]에서 history와 outlook_only를 구분한다. 백만 배럴/일. 두 EIA 원유 시계열은 정의와 단위가 달라 이어 붙이지 않는다. ngpl은 가스 처리 과정에서 분리하는 액체의 생산량으로 단위는 천 배럴/일이다. 천연가스 생산량 그래프에는 사용하지 않는다. |
 | `resource_monitor/countries/<ISO3>.json` | 2018년판 USGS 유전은 africa_gis 접두사를 사용한다. detail.scope가 field_group이면 광구 내 여러 유전이 한 점으로 보고된 경우다. 나이지리아 5건은 기존 GEM ID에 detail.location_source_key와 location_source_id를 표시한다. |
@@ -186,7 +186,7 @@ python3 -B -m unittest discover -s tests
 ```sh
 python3 -B refresh_africa.py                     # 시추공, 해역 및 EIA 추가 자료 변경 검사
 python3 -B refresh_africa.py --write-draft       # 원본과 기존 관측을 검증한 뒤 초안 작성
-python3 -B refresh_africa.py --offline DIR       # 외부 폴더에 heat.zip, sea.json, STEO.zip, eiao 필요
+python3 -B refresh_africa.py --offline DIR       # 외부 폴더에 heat.zip, sea.json, arctic.json, STEO.zip, eiao 필요
 python3 -B refresh.py                            # 시설 및 정유소 소유주 원본 검증과 변경 검사
 python3 -B -m unittest discover -s tests
 ```
@@ -211,7 +211,7 @@ python3 -B -m unittest discover -s tests
 - `manifest.russia_supply`가 지정한 파일에서 facility_links[시설 ID]와 yearbook_links[USGS 원본 행 ID]를 조회한다. 이름별 법인번호로 companies[LEI]를 찾는다. 법인 등록정보의 갱신 상태와 GEM·Climate TRACE·USGS의 명칭과 역할을 함께 표시한다. relationship_review가 있는 공시는 관계가 만료된 상태다. 지배구조를 확정하지 않는다.
 - `processing_references`는 좌표가 없는 솔리캄스크 희토류 추출 근거다. `equity_review`의 우도칸 지분 자료는 출처 간 불일치 때문에 지도와 확정 지분 이력에서 제외한다. 확인 전까지 양쪽 근거를 함께 보관한다.
 - 에너지 파일은 `../energy_production`에 있다. national_v1의 원유·건성 천연가스·석탄은 연간, monthly_v1의 리스 콘덴세이트 포함 원유와 russia_monthly_v1의 NGPL은 월간이다. NGPL은 가스 처리 과정에서 분리한 액체다. 천연가스 생산량 그래프에 쓰지 않는다.
-- 시추 자료는 `../wells/IHFC/index.json`의 shards에서 RUS.json을 찾는다. 스키마 이름은 ihfc-regional-v1이다. 198개 관측이 145개 지점으로 묶인다. 시추 지점의 이름에 여러 번호가 있어도 개별 유정으로 쪼개지 않는다.
+- 시추 자료는 `../wells/IHFC/index.json`의 shards에서 RUS.json을 찾는다. 스키마 이름은 ihfc-regional-v1이다. 246개 관측이 155개 지점으로 묶인다. 시추 지점의 이름에 여러 번호가 있어도 개별 유정으로 쪼개지 않는다.
 - 일반 시설은 `refresh.py`, 국가별 연간·월별 원유는 `refresh_external.py`, IHFC와 월별 석유 보조 계열은 기존 `refresh_africa.py`가 함께 재생성한다. 월간 GitHub 점검은 고정 원본과 변경 여부를 대조한다. 공개본 변경은 검토 후 각 명령에 `--write-draft`를 붙여 수행한다. GLEIF는 gleif_russia.json, 정유소는 refinery_inputs.json의 대응표와 해시도 함께 확인한다.
 
 ### 러시아 생산 이력과 위치 검토
@@ -220,3 +220,15 @@ python3 -B -m unittest discover -s tests
 - `icmm:ICMM13814`에서 두 제련소의 생산량은 `facility_id`별로 구분하고 `reporting_unit`으로 표시한다. 과거 소유 기록도 동일한 보고 ID에만 연결한다. 철광석은 원광·정광·펠릿을 `basis`별로 구분한다.
 - `energy_production/russia_monthly_v1.json`의 `ngpl`, `crude_ngpl_other`, `total_petroleum_liquids`, `other_liquids`, `refinery_gain`은 EIA 원문별 계열이다. 각 `countries.RUS[YYYY-MM]`의 순서는 값, 원문, CSV 레코드 번호다. 단위는 천 배럴/일이다. 합계 계열과 구성 계열은 범위가 겹친다. 정제 공정의 부피 증가는 정유소 처리량으로 쓰지 않는다. 기존 월이 사라지면 갱신을 중단한다.
 - `russia_supply.json`의 `location_review[시설 ID]`에서 위치 검토 사유와 참고 문서를 찾는다. 근거 미확보 시 reference와 locator가 null이다. 이 목록은 `review/decisions.json`의 승인과 별개다.
+
+### 러시아 광상·석탄광 위치와 탐사 시추 지점 · 2026-12-21
+
+`resource_monitor/russia_supply.json`에는 시설과 별도로 조회하는 다음 항목이 있다.
+
+- `rare_earth_geology.points[USGS ID_No]`에 희토류 지질 기록 111건이 있다. 원본 분류 `category_raw`가 Deposit인 광상은 23건이다. 나머지는 산출지 또는 광화 징후이며 물음표가 있는 분류는 원문을 유지한다. `production_raw`는 과거 조사 기록이다. 가동 광산 수, 생산량, 광산 입구 위치로 전용하지 않는다. 개별 광상과 상위 복합체가 함께 수록될 수 있다. `held`에는 위치 주석 36건과 경계 충돌 1건이 있다.
+- `coal_locations[시설 ID]`는 기존 석탄광의 출처 행정구역과 좌표 대조 결과다. `source_region`은 GEM 원문을 명시적 표로 변환했고 `map_region`은 Natural Earth Admin 1과 대조한 값이다. `ok`는 두 표기가 일치한다. `review`는 불일치, `map_only`는 출처 표기 없음, `no_point`는 좌표 없음이다. 좌표와 국가 판정은 기존 시설에서만 읽는다.
+- `rig_count`는 Baker Hughes의 러시아 집계 제외 근거다. 값은 null이며 `not_covered`로 표시한다. `rig_count_v1.json`에 러시아가 추가되면 기존 점검에서 검토를 요청한다.
+
+`wells/IHFC/RUS.json`의 `label_scope`는 원본 이름의 번호 표기만 구별한다. 번호 하나(single_number) 126곳, 여러 번호 또는 범위(multiple_or_range) 28곳, 미분류(unclassified) 1곳이다. `publication_years`는 문헌 연도다. `depth`는 출처의 시추공 측정 깊이(m)다. 육상은 `map_region`, 해상은 `country_basis=VLIZ:5690`으로 근거를 구분한다. 생산 유정·시추 리그 수로 세지 않는다.
+
+재생성 전에 `refresh.py`의 공개 원본 캐시에서 `ne_10m_admin_1_states_provinces.zip`과 `Global_REE_occurrence_database.xlsx`를 확인한다. 오프라인 시추공 빌드는 `wells/IHFC/index.json`에 등록된 별도 북극해 응답 `arctic.json`도 필요하다. IHFC와 북극해 경계가 바뀌면 기존 판본을 검토한 후 교체한다.

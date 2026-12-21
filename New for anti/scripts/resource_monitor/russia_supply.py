@@ -1,5 +1,6 @@
 """Russian company identities and separate evidence for non-geocoded operations."""
 from company_records import company
+import russia_locations
 from fetch_gem import GLEIF, RUS_GLEIF
 from usgs import EXCLUDED, PRODUCT, equity, read, table
 
@@ -99,14 +100,16 @@ def location_review(shard):
     return dict(sorted(pending.items()))
 
 
-def generate(cache, shard, summary, parse_owners):
+def generate(cache, shard, summary, parse_owners, world, display, cross):
     return dict(version=1, country_iso3="RUS", companies={k: company(cache, k, DIRECTORY) for k in DIRECTORY},
+                **russia_locations.build(cache, shard, world, display, cross),
                 location_review=location_review(shard), **connections(shard, summary, parse_owners), **evidence(cache))
 
 
 def validate(data, shard, summary, parse_owners):
     if data["country_iso3"] != "RUS" or data["version"] != 1 or data["companies"].keys() != DIRECTORY.keys():
         raise ValueError("Russia companies")
+    russia_locations.validate(data, shard)
     if data["location_review"] != location_review(shard):
         raise ValueError("Russia location evidence")
     for lei, c in data["companies"].items():

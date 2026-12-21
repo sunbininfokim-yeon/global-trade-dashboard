@@ -72,12 +72,16 @@ class RussiaTests(unittest.TestCase):
 
     def test_drilling_sites_and_observations(self):
         points = read("wells/IHFC/RUS.json")
-        self.assertEqual(len(points), 145)
-        self.assertEqual(sum(len(x["reference_ids"]) for x in points), 198)
+        self.assertEqual(len(points), 155)
+        self.assertEqual(sum(len(x["reference_ids"]) for x in points), 246)
         self.assertEqual(len({x["id"] for x in points}), len(points))
         for x in points:
-            self.assertEqual((x["location"]["setting"], x["country_basis"], x["geo_check"]),
-                             ("onshore", "NE10m+world", "ok"))
+            if x["location"]["setting"] == "offshore":
+                self.assertEqual((x["country_basis"], x["geo_check"]), ("VLIZ:5690", "offshore_ok"))
+                self.assertNotIn("map_region", x)
+            else:
+                self.assertEqual((x["country_basis"], x["geo_check"]), ("NE10m+world", "ok"))
+                self.assertTrue(x["map_region"].startswith("RU-"))
             self.assertIsNone(x["field"])
             self.assertIsNone(x["uwi"])
             self.assertIsNone(x["operator"])
@@ -181,3 +185,73 @@ class RussiaTests(unittest.TestCase):
         invalid["location_review"]["gem-goget:L100000313934"]["approved"] = True
         with self.assertRaisesRegex(ValueError, "location evidence"):
             validate(invalid, self.sites, self.summary, owners)
+
+    def test_drilling_label_scope_and_depth(self):
+        from russia_drilling import label_scope
+        points = read("wells/IHFC/RUS.json")
+        self.assertEqual(Counter(x["label_scope"] for x in points),
+                         dict(single_number=126, multiple_or_range=28, unclassified=1))
+        for name in ["A-1/4", "B-1,3", "C-1-3"]:
+            self.assertEqual(label_scope(name), "multiple_or_range")
+        self.assertEqual([x["name"] for x in points if "depth_review" in x], ["GCS_RUSSIA_2011"])
+        self.assertEqual({x["name"]: x["depth"]["value"] for x in points if "depth" in x},
+                         {"Dolinovskaya-2": 2360, "Nizhnekvakchinskaya-3": 2750})
+        self.assertEqual(sum(x["geo_check"] == "offshore_ok" for x in points), 10)
+        self.assertFalse(any(x["name"] == "Peschanoozerskoye_19" for x in points))
+        self.assertIn("marine_sha256", SOURCES["russia_arctic"])
+
+    def test_arctic_excludes_land_and_overlapping_zones(self):
+        from types import SimpleNamespace
+        from shapely import Point, STRtree, box
+        from russia_drilling import marine_match
+        point = Point(55, 72)
+        area = box(50, 70, 60, 75)
+        sea = SimpleNamespace(tree=STRtree([]), check=lambda *_: ("offshore_ok", {}))
+        land = SimpleNamespace(tree=STRtree([area]))
+        zone = dict(mrgid=5690, pol_type="200NM", iso_ter1="RUS", iso_ter2=None)
+        arctic = (STRtree([area]), [zone])
+        self.assertTrue(marine_match(point, sea, sea, arctic))
+        self.assertFalse(marine_match(point, land, sea, arctic))
+        self.assertFalse(marine_match(point, sea, land, arctic))
+        self.assertFalse(marine_match(point, sea, sea, (STRtree([area, area]), [zone, zone])))
+        self.assertFalse(marine_match(point, sea, sea, (arctic[0], [dict(zone, iso_ter2="NOR")])))
+
+    def test_coal_province_review(self):
+        notes = self.supply["coal_locations"]
+        self.assertEqual(Counter(r["check"] for r in notes.values()),
+                         {"ok": 214, "review": 4, "map_only": 4, "no_point": 1})
+        self.assertEqual(notes["gem-gcmt:M5660"]["map_region"], None)
+        self.assertEqual(notes["gem-gcmt:M0783"]["map_region"], "RU-ZAB")
+        for uid in ("M5659", "M5664", "M5668"):
+            self.assertEqual(notes["gem-gcmt:" + uid],
+                             dict(check="review", source_region="RU-PRI", map_region="RU-SAK"))
+        bad = deepcopy(self.supply)
+        bad["coal_locations"]["gem-gcmt:M5664"]["check"] = "ok"
+        with self.assertRaisesRegex(ValueError, "coal region"):
+            validate(bad, self.sites, self.summary, owners)
+
+    def test_rare_earth_occurrences_are_separate(self):
+        geo = self.supply["rare_earth_geology"]
+        self.assertEqual(SOURCES[geo["source_key"]]["license"], "CC0-1.0")
+        self.assertEqual(len(geo["points"]), 111)
+        self.assertEqual(geo["held"]["9005"], "boundary")
+        self.assertEqual(geo["held"]["9021"], "location_note")
+        self.assertEqual(geo["points"]["9058"]["name"], "Karnasurt")
+        self.assertEqual(geo["points"]["9098"]["region"], "RU-MUR")
+        self.assertEqual(geo["points"]["9162"]["name"], "Tomtor")
+        self.assertEqual(sum(p["category_raw"] == "Deposit" for p in geo["points"].values()), 23)
+        bad = deepcopy(self.supply)
+        bad["rare_earth_geology"]["points"]["9058"]["status"] = "operating"
+        with self.assertRaisesRegex(ValueError, "rare earth point"):
+            validate(bad, self.sites, self.summary, owners)
+
+    def test_rig_absence_is_not_zero(self):
+        from extra_sources import rig_report
+        self.assertIsNone(self.supply["rig_count"]["value"])
+        self.assertEqual(self.supply["rig_count"]["status"], "not_covered")
+        data = read("rig_count_v1.json")
+        self.assertNotIn("Russia", data["by_country"])
+        data["by_country"]["Russia"] = []
+        with patch("pathlib.Path.read_bytes", return_value=json.dumps(data).encode()), \
+                self.assertRaisesRegex(ValueError, "Russian rig coverage"):
+            rig_report(DATA.parent / "rig_count_v1.json")

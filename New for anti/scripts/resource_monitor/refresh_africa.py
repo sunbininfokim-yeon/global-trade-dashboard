@@ -10,7 +10,9 @@ from tempfile import TemporaryDirectory
 from africa_wells import inventory, HEAT, SEA, CITATION, LICENCE
 from africa_monthly import STEO, OIL, RUSSIA_LIQUIDS, outlook, liquids
 from extra_sources import marine_digest
-from fetch_gem import CACHE, DATA, public_file, verify
+from russia_drilling import ARCTIC
+from russia_locations import Provinces
+from fetch_gem import CACHE, DATA, SOURCES, public_file, verify
 from geo import World, boundaries
 from regional import AFRICA, RUSSIA
 
@@ -20,6 +22,7 @@ RUS_MONTHLY = Path("energy_production/russia_monthly_v1.json")
 INPUTS = {
     "ihfc": ("heat.zip", HEAT, "IHFC Global Heat Flow Database, R2024 v2026.03"),
     "eez": ("sea.json", SEA, "Flanders Marine Institute (VLIZ), Marine Regions, EEZ WFS"),
+    "arctic": ("arctic.json", ARCTIC, "Flanders Marine Institute (VLIZ), Marine Regions, Arctic EEZ WFS"),
     "steo": ("STEO.zip", STEO, "US EIA Short-Term Energy Outlook"),
     "eiao": ("eiao", OIL, "US EIA International petroleum monthly"),
 }
@@ -42,7 +45,7 @@ def stage(folder, cache, root, online):
         raw = path.read_bytes()
         info = dict(file=name, dataset=dataset, url=url, bytes=len(raw),
                     sha256=sha256(raw).hexdigest(), collected=date.today().isoformat())
-        if key == "eez":
+        if key in ("eez", "arctic"):
             info["marine_sha256"] = marine_digest(raw)
         if key == "eiao":
             # A changed bulk CSV must be reviewed with its existing crude series first.
@@ -52,20 +55,24 @@ def stage(folder, cache, root, online):
         if not (root / rel).exists():
             continue
         for key, old in read(root / rel)["inputs"].items():
-            digest = "marine_sha256" if key == "eez" else "sha256"
+            digest = "marine_sha256" if key in ("eez", "arctic") else "sha256"
+            if key in ("arctic", "ihfc") and (old["url"] != inputs[key]["url"] or old[digest] != inputs[key][digest]):
+                raise ValueError("Review changed drilling source: " + key)
             if old["url"] == inputs[key]["url"] and old[digest] == inputs[key][digest]:
                 inputs[key] = old
 
     raw_world = (cache / "world.json").read_bytes()
     verify("world", raw_world)
-    sites, held = inventory(paths["ihfc"], paths["eez"], boundaries(cache), World(json.loads(raw_world)))
+    sites, held = inventory(paths["ihfc"], paths["eez"], boundaries(cache), World(json.loads(raw_world)),
+                            arctic_path=paths["arctic"], provinces=Provinces(cache))
     files = {WELLS / (iso + ".json"): rows for iso, rows in sites.items()}
     files[WELLS / "index.json"] = dict(
-        schema="ihfc-regional-v1", inputs={k: inputs[k] for k in ("ihfc", "eez")},
+        schema="ihfc-regional-v1", inputs={k: inputs[k] for k in ("ihfc", "eez", "arctic")},
+        region_source=SOURCES["ne10m_admin1"],
         source=CITATION, url="https://doi.org/10.5880/fidgeo.2024.014", license="CC BY 4.0",
         license_url=LICENCE, boundary_license="https://www.marineregions.org/disclaimer.php",
         changes="Hydrocarbon drilling sites grouped by parent ID, WGS84 rounded to five decimals. "
-                "African sites use Natural Earth or VLIZ. Russian onshore sites require both Natural Earth and the display map. Geographic match only.",
+                "African sites use Natural Earth or VLIZ. Russian land sites require both maps. Arctic offshore sites require both coastlines and a single VLIZ zone. Geographic match only.",
         records=sum(map(len, sites.values())), excluded=held,
         geo=dict(Counter(x["geo_check"] for v in sites.values() for x in v)),
         shards={iso + ".json": len(v) for iso, v in sites.items()})
@@ -96,6 +103,13 @@ def guard(files, root):
         by_id = {r["id"]: r["location"] for r in files.get(WELLS / old.name, [])}
         if any(by_id.get(r["id"]) != r["location"] for r in read(old)):
             raise ValueError("Review removed or moved IHFC site: " + old.name)
+    for r in files[WELLS / "RUS.json"]:
+        if r["uwi"] is not None or r["status_raw"] is not None or r["label_scope"] not in (
+                "single_number", "multiple_or_range", "unclassified"):
+            raise ValueError("Review Russian drilling metadata")
+        if r["location"]["setting"] == "offshore" and (
+                r["geo_check"] != "offshore_ok" or r["country_basis"] != "VLIZ:5690"):
+            raise ValueError("Review Russian offshore site")
     previous = read(root / RUS_MONTHLY) if (root / RUS_MONTHLY).exists() else {}
     for key in ("ngpl", *RUSSIA_LIQUIDS.values()):
         russian = files[RUS_MONTHLY][key]["countries"]["RUS"]

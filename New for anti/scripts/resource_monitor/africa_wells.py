@@ -10,6 +10,7 @@ from shapely import Point, STRtree
 from shapely.geometry import shape
 
 from regional import AFRICA
+from russia_drilling import describe, marine_match
 from usgs import EXCLUDED
 
 HEAT = "https://datapub.gfz-potsdam.de/download/10.5880.FIDGEO.2024.014-VEueRf/GHFBD-R2024_v.2026-03.zip"
@@ -43,20 +44,21 @@ def drill_records(path, *, include_north=False):
                 yield r
 
 
-def ocean(path):
+def ocean(path, minimum=60):
     doc = json.loads(path.read_bytes())
     rows = doc["features"]
     if (doc["crs"]["properties"]["name"] != "urn:ogc:def:crs:EPSG::4326" or
-            len(rows) != doc["numberMatched"] or len(rows) != doc["numberReturned"] or len(rows) < 60):
+            len(rows) != doc["numberMatched"] or len(rows) != doc["numberReturned"] or len(rows) < minimum):
         raise ValueError("Incomplete VLIZ marine boundaries")
     return STRtree([shape(f["geometry"]) for f in rows]), [f["properties"] for f in rows]
 
 
-def jurisdiction(world, zones, point, offshore, display=None):
+def jurisdiction(world, zones, point, offshore, display=None, arctic=None):
     hits = world.tree.query(point, predicate="intersects")
     if display is not None and point.y >= 40:
-        # Never use the African EEZ download for Russia. Use only onshore records
-        # agreed by both boundary editions, before and after coordinate rounding.
+        # The Russian marine check is restricted to the separate Arctic query.
+        if offshore and marine_match(point, world, display, arctic):
+            return "RUS", "VLIZ:5690"
         if not offshore and len(hits) == 1 and world.ids[hits[0]] == "RUS":
             other = display.tree.query(point, predicate="intersects")
             if len(other) == 1 and display.ids[other[0]] == "RUS":
@@ -77,7 +79,8 @@ def jurisdiction(world, zones, point, offshore, display=None):
     return None, "no_single_eez"
 
 
-def inventory(path, marine, world, display=None):
+def inventory(path, marine, world, display=None, *, arctic_path=None, provinces=None):
+    arctic = ocean(arctic_path, minimum=3) if arctic_path else None
     zones = ocean(marine)
     groups = defaultdict(list)
     for row in drill_records(path, include_north=display is not None):
@@ -96,7 +99,7 @@ def inventory(path, marine, world, display=None):
             held["unknown_setting"] += 1
             continue
         offshore = setting.startswith("[offshore")
-        iso, boundary = jurisdiction(world, zones, Point(lon, lat), offshore, display)
+        iso, boundary = jurisdiction(world, zones, Point(lon, lat), offshore, display, arctic)
         if not iso:
             held[boundary] += 1
             continue
@@ -107,7 +110,7 @@ def inventory(path, marine, world, display=None):
         loc = dict(lon=round(lon, 5), lat=round(lat, 5), setting="offshore" if offshore else "onshore",
                    accuracy="unknown")
         # Require agreement at source precision and display precision, including nearest coastline.
-        if jurisdiction(world, zones, Point(loc["lon"], loc["lat"]), offshore, display) != (iso, boundary):
+        if jurisdiction(world, zones, Point(loc["lon"], loc["lat"]), offshore, display, arctic) != (iso, boundary):
             held["rounding_boundary"] += 1
             continue
         check, _ = world.check(iso, loc, 15)
@@ -119,6 +122,8 @@ def inventory(path, marine, world, display=None):
                       uwi=None, operator=None, owners=None, status_raw=None, field=None,
                       type_raw="Hydrocarbon", source_key="ihfc", reference_ids=[x["ID"] for x in rows],
                       references=sorted({x["publication_reference"] for x in rows}))
+        if iso == "RUS" and provinces is not None:
+            describe(record, rows, provinces)
         candidates[loc["lon"], loc["lat"]].append(record)
     shards = defaultdict(list)
     for items in candidates.values():

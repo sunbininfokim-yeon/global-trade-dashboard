@@ -69,14 +69,14 @@ def watch_sources(data):
         for key, info in json.loads((data/path).read_bytes())["inputs"].items():
             if key == "eiao":
                 continue  # Already watched through coverage_v1.json.
-            ident = "africa_" + key
+            ident = "russia_arctic" if key == "arctic" else "africa_" + key
             add(ident, info["dataset"], info["file"], info)
             if key == "ihfc":
                 extra["africa_ihfc_directory"] = dict(
                     dataset="IHFC distribution files", release=info["collected"],
                     download=info["url"].rsplit("/", 1)[0] + "/", public_file="ihfc_directory.html",
                     distribution_files=[info["url"].rsplit("/", 1)[1]])
-            if key == "eez":
+            if key in ("eez", "arctic"):
                 extra[ident]["marine_sha256"] = info["marine_sha256"]
     return extra
 
@@ -84,6 +84,9 @@ def watch_sources(data):
 def rig_report(path, today=None):
     today = today or date.today()
     data = json.loads(path.read_bytes())
+    if any({"Russia", "Russian Federation", "RUS"} & data[k].keys()
+           for k in ("by_country", "by_country_drill_for")):
+        raise ValueError("Review new Russian rig coverage before changing russia_supply.json")
     latest = data["coverage"]["global_last"]
     if data["global"][-1]["period"] != latest:
         raise ValueError("rig_count_v1 global period mismatch")

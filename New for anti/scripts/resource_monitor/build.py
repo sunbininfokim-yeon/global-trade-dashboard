@@ -382,7 +382,8 @@ def generate(cache, cross):
     manifest["africa_supply_sha256"] = hashlib.sha256(
         encode(africa_supply.OUTPUT, output[africa_supply.OUTPUT])).hexdigest()
     manifest["russia_supply"] = russia_supply.OUTPUT
-    output[russia_supply.OUTPUT] = russia_supply.generate(cache, shards["RUS"], summary["RUS"], owners)
+    output[russia_supply.OUTPUT] = russia_supply.generate(
+        cache, shards["RUS"], summary["RUS"], owners, world, display, cross)
     manifest["russia_supply_sha256"] = hashlib.sha256(
         encode(russia_supply.OUTPUT, output[russia_supply.OUTPUT])).hexdigest()
     for iso, facilities in sorted(shards.items()):
