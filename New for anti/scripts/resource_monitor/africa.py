@@ -179,6 +179,8 @@ YEARBOOK_LINKS = {
 
 # Reviewed 2024 facility ID -> Africa GIS ID, commodity and names in both editions.
 GIS_LINKS = {
+    "MDG0031": ("MDG023", "Graphite", "Mine in Atsinanana Region", "Mine in Atsinanana Region"),
+    "MDG0032": ("MDG008", "Graphite", "Graphmada Mine", "Graphmada Mine"),
     "BDI0024": ("BDI003", "Rare Earth elements (REE)", "Gakara Mine", "Gakara Mine"),
     "BFA0008": ("BFA005", "Gold", "Inata Mine", "Inata Mine"),
     "COD0051": ("COD088", "Copper", "Usoke Plant", "Usoke plant"),

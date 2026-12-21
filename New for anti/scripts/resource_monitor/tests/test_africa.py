@@ -22,11 +22,11 @@ class AfricaTests(unittest.TestCase):
         self.assertFalse(set(AFRICA).intersection(MENA + SEA + LATAM + ("SAU",)))
         self.assertTrue(set(AFRICA) <= self.bundle["index.json"].keys())
         self.assertEqual(len(self.rows), len(self.sites))
-        self.assertEqual(len({r["country_iso3"] for r in self.rows}), 37)
+        self.assertEqual(len({r["country_iso3"] for r in self.rows}), 38)
         self.assertEqual(Counter(r["geo_check"] for r in self.rows),
-                         {"ok": 804, "near_border": 4, "offshore_ok": 201, "mismatch": 9, None: 129})
+                         {"ok": 838, "near_border": 6, "offshore_ok": 245, "mismatch": 9, None: 124})
         self.assertEqual(Counter(r["facility_type"] for r in self.rows),
-                         dict(oil_gas_field=443, oil_refinery=31, metal_mine=349, coal_mine=205,
+                         dict(oil_gas_field=516, oil_refinery=31, metal_mine=351, coal_mine=205,
                               ore_mine=74, steel_plant=26, smelter=14, processing_plant=5))
         self.assertNotIn("countries/REU.json", self.bundle)
         self.assertIsNone(self.bundle["index.json"]["REU"]["oil"]["count"])
@@ -60,7 +60,7 @@ class AfricaTests(unittest.TestCase):
         self.assertTrue(set(AFRICA) <= self.bundle["country_summary.json"].keys())
 
     def test_mineral_links_and_provenance(self):
-        self.assertEqual((len(HISTORY_LINKS), len(YEARBOOK_LINKS), len(GIS_LINKS)), (55, 112, 22))
+        self.assertEqual((len(HISTORY_LINKS), len(YEARBOOK_LINKS), len(GIS_LINKS)), (55, 112, 24))
         self.assertFalse(GIS_LINKS.keys() & YEARBOOK_LINKS.keys())
         self.assertFalse({"MOZ001", "MOZ002"} & {v[0] for v in GIS_LINKS.values()})
         for uid, (gid, _, _, name) in GIS_LINKS.items():

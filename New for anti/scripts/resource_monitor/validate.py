@@ -8,6 +8,7 @@ from pathlib import Path
 
 from metals import TYPES, GA_IDS, PRODUCTS
 from usgs import LINKS as USGS_LINKS, NATIONAL_PRODUCTS, SCOPE
+import africa_energy as ae
 from usgs_geo import POINTS, GIS_LINKS
 from review_queue import QUEUE_PATH, review
 from production import LINKS, UNVERIFIED, regional_metals
@@ -36,11 +37,33 @@ def validate_record(f, iso):
     fid = f["id"]
     key = fid.partition(":")[0].removeprefix("gem-")
     kind = f["facility_type"]
-    if key == "ct":
+    if fid in ae.FILL or key == "africa_gis":
+        gid = f["detail"]["location_source_id"]
+        require(gid in ae.FIELDS and gid.startswith(iso) and f["detail"]["location_source_key"] == "africa_gis"
+                and f["detail"]["location_name"] == ae.FIELDS[gid] and f["geo_check"] in CHECKS, fid)
+        if fid in ae.FILL:
+            require((gid, f["name"]) == ae.FILL[fid], fid)
+    if key == "africa_gis":
+        products = ["oil", "gas"]
+        require(gid in ae.NEW and fid == "africa_gis:" + gid and f["name"] == ae.FIELDS[gid]
+                and kind == "oil_gas_field" and not f["metrics"] and f["status"] == "unknown"
+                and f["operator"] is None and f["owners"] is None, fid)
+    elif key == "ct":
         products = ["oil"]
         require(iso in SCOPE and re.fullmatch("ct:[0-9]+", fid) and kind == "oil_refinery"
                 and len(f["metrics"]) == 1 and f["status"] == "unknown"
-                and f["owners"] is None and f["operator"] is None, fid)
+                and f["operator"] is None, fid)
+        if iso in REGIONS["africa"]:
+            detail = f["detail"]
+            key_owner = detail["owner_source_key"]
+            require(key_owner == "ct_owner_" + fid[3:] and SOURCES[key_owner]["license"] == "CC BY 4.0"
+                    and all(o["share_pct"] is None and string(o["source_id"]) for o in f["owners"] or []), fid)
+            if fid in ae.REFINERIES:
+                hist = detail["historical_refinery"]
+                require((hist["id"], f["name"], hist["name"]) == ae.REFINERIES[fid]
+                        and hist["source_key"] == "africa_gis" and hist["year"] in (2017, 2018), fid)
+        else:
+            require(f["owners"] is None, fid)
         m = f["metrics"][0]
         require((m["kind"], m["year"], m["unit"]) == ("capacity", 2025, "BBL per day")
                 and m["value"] >= 0, fid)
@@ -81,7 +104,8 @@ def validate_record(f, iso):
     require(iso == f["country_iso3"] and string(f["name"]) and f["facility_type"] == kind, fid)
     require(isinstance(f["commodities"], list) and f["commodities"] and
             set(f["commodities"]) <= set(products) and len(set(f["commodities"])) == len(f["commodities"]), fid)
-    require(f["source"] == source(key) and f["source"]["license"] == ("CC0-1.0" if key == "myb_sites" else "CC BY 4.0"), fid)
+    license_name = {"myb_sites": "CC0-1.0", "africa_gis": "USGS public domain"}.get(key, "CC BY 4.0")
+    require(f["source"] == source(key) and f["source"]["license"] == license_name, fid)
     require(isinstance(f["shared_with"], list) and iso not in f["shared_with"] and
             len(f["shared_with"]) == len(set(f["shared_with"])), fid)
     require(f["status"] in STATUSES, fid)
@@ -140,7 +164,7 @@ def validate_regional(shards, manifest, audit):
     for iso, items in shards.items():
         for f in items:
             fid = f["id"]
-            if f["facility_type"] in TYPES:
+            if f["facility_type"] in TYPES or fid.startswith(("africa_gis:", "ct:")):
                 continue
             expected = in_scope(iso, f["facility_type"])
             require(("detail" in f) == expected, fid)
@@ -189,6 +213,7 @@ def validate_summary(data, records, audit):
     for key in ("myb_sites", "myb_reports", "myb_production", "mcs"):
         require(SOURCES[key]["license"] == "CC0-1.0", key)
     operators = {}
+    equity = {}
     rows, sites, links, seen_metrics = set(), set(), set(), set()
     counts = Counter()
     for iso, products in data.items():
@@ -230,6 +255,15 @@ def validate_summary(data, records, audit):
                             and product in records[target]["commodities"], uid)
                 else:
                     require(target is None, uid)
+                if "equity" in ref:
+                    stake = ref["equity"]
+                    require(stake["year"] == 2024 and stake["source_key"] == "myb_sites" and
+                            stake["facility_id"] == uid and stake["row"] == ref["row"] and stake["owners"], uid)
+                    for owner in stake["owners"]:
+                        pct = owner["share_pct"]
+                        require(string(owner["name"]) and (pct is None or number(pct) and 0 <= pct <= 100), uid)
+                    if target:
+                        equity[target, ref["row"]] = stake
                 for m in ref.get("production", []):
                     require(number(m["value"]) and m["value"] >= 0 and string(m["basis"]) and
                             string(m["unit"]) and m["source"] == "myb_reports" and
@@ -247,11 +281,14 @@ def validate_summary(data, records, audit):
         for r in detail.get("operator_history", []):
             require(r["year"] == 2024 and r["source_key"] == "myb_sites" and string(r["operator"])
                     and operators.get((fid, r["facility_id"], r["row"])) == r["operator"], fid)
+        for stake in detail.get("equity_history", []):
+            require(equity.pop((fid, stake["row"]), None) == stake, fid)
         for r in detail.get("owner_history", []):
             require(r["source_key"] == "jasansky" and r["row"].startswith("ownership:")
                     and "icmm:" + LINKS[r["facility_id"]][0] == fid and 2000 <= r["year"] <= 2020
                     and string(r["owners_raw"]) and string(r["title"])
                     and r["urls"].startswith(("http://", "https://")), fid)
+    require(not equity, "unlinked equity rows")
     require(set(POINTS) <= sites and {k[5:] for k in records if k.startswith("usgs:")} == POINTS.keys(),
             "USGS coordinate coverage")
     counts.update(facility_ids=len(sites), linked_ids=len(links), new_points=len(POINTS))
@@ -280,6 +317,7 @@ def validate(bundle):
             require(set(f["shared_with"]) <= index.keys(), f["id"])
             require(f["id"] not in records, f["id"])
             records[f["id"]] = f
+    require(ae.FILL.keys() <= records.keys() and all("africa_gis:" + i in records for i in ae.NEW), "Africa fields")
     validate_regional(shards, manifest, audit)
     refs = manifest["rare_earth_refinery_references"]
     require(set(refs) == {"EST", "FRA", "MYS", "USA", "VNM"} and all(

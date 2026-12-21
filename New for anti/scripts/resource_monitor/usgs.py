@@ -6,7 +6,7 @@ from io import StringIO
 
 from fetch_gem import SOURCES, verify
 from metals import PRODUCTS
-from regional import REGIONS
+from regional import REGIONS, AFRICA
 from latin_america import YEARBOOK_LINKS
 from africa import YEARBOOK_LINKS as AFRICAN_LINKS
 
@@ -53,6 +53,16 @@ LINKS = {
 # Require an exact, unique statement in the reviewed release. No text proximity matching.
 # (USGS ID, commodity, facility name, operator/site scope, unit, basis, years in text, pattern)
 EVIDENCE = [
+    ("COD0010", "copper", "Mutanda Mine", "project", "t", "Mutanda mine and refinery / Copper",
+     [2024, 2023], r"Copper production at Mutanda decreased to ([0-9,]+) t in 2024 from ([0-9,]+) t in 2023"),
+    ("COD0010", "cobalt", "Mutanda Mine", "project", "t", "Mutanda mine and refinery / Cobalt",
+     [2024, 2023], r"Copper production at Mutanda decreased[^.]+?in 2023 and cobalt production decreased to ([0-9,]+) t from ([0-9,]+) t"),
+    ("ZMB0019", "copper", "Sentinel Mine", "mine", "t", "Sentinel Mine / Copper",
+     [2024], r"Copper production at the Sentinel Mine was ([0-9,]+) metric tons [(]t[)] in 2024"),
+    ("ZMB0033", "copper", "Kansanshi Mine", "mine", "t", "Kansanshi Mine / Copper cathode",
+     [2024], r"The Kansanshi Mine produced [0-9,]+ t of copper concentrates and ([0-9,]+) t of copper cathode"),
+    ("COD0031", "copper", "Kakula-Kamoa Copper Complex", "project", "t", "Kamoa-Kakula complex / Copper in concentrate",
+     [2024], r"produced ([0-9,]+) t of copper in concentrate at the Kamoa-Kakula Copper Complex in 2024"),
     ("ARG0049", "lithium", "Salar del Cauchari-Olaroz Mine (Salar del Cauchari-Olaroz Project)",
      "project", "t", "Salar del Cauchari-Olaroz project / Lithium carbonate", [2024],
      r"In 2024, Argentina’s lithium carbonate production[^\n]+?Salar del Cauchari-Olaroz project in Jujuy Province\. The project,[^\n]+?by producing ([\d,]+) t of lithium carbonate"),
@@ -143,6 +153,20 @@ def country_tables(cache, cross, data, counts):
                r["Notes"] + " " + r["Other notes"])
 
 
+def equity(r):
+    owners = []
+    for i in range(1, 9):
+        name = r[f"Equity Owner {i}"].strip()
+        if not name or name.lower() in {"na", "n/a", "unknown", "not available", "—"}:
+            continue
+        raw = r[f"Share of Equity Owner {i}"]
+        share = None if raw == "-999" else float(raw)
+        if share is not None and not 0 <= share <= 100:
+            raise ValueError(r["Global Entry"])
+        owners.append(dict(name=name, share_pct=share))
+    return owners
+
+
 def match_sites(cache, cross, data, shards, counts):
     sites = {}
     linked = set()
@@ -182,6 +206,15 @@ def match_sites(cache, cross, data, shards, counts):
         row = dict(id=uid, row=r["Global Entry"], name=name, source="myb_sites", linked_id=target,
                    operator=r["Major Operating Company"] or None, location_text=r["Location Description"] or None,
                    type=r["Feature Type"], status_raw=r["Facility Status"], product=r["Level 5 (Form)"] or None)
+        if iso in AFRICA:
+            owners = equity(r)
+            if owners:
+                stake = dict(year=2024, source_key="myb_sites", facility_id=uid,
+                             row=r["Global Entry"], owners=owners)
+                row["equity"] = stake
+                if target:
+                    matched, = [f for f in shards[iso] if f["id"] == target]
+                    matched["detail"].setdefault("equity_history", []).append(stake)
         data[iso][product]["facility_refs"].append(row)
         sites.setdefault((uid, product), []).append(row)
     for group in shards.values():
@@ -197,7 +230,9 @@ def match_sites(cache, cross, data, shards, counts):
     counts["facility_rows"] = sum(map(len, sites.values()))
     lines = read(cache, "myb_reports").splitlines()
     for uid, product, label, scope, unit, basis, years, pattern in EVIDENCE:
-        site, = sites[uid, product]
+        # Select the named mine or cathode row, never the smelter or a particular ore.
+        anchor = {"COD0031": "FAC_COD0031_01", "ZMB0033": "FAC_ZMB0033_07"}.get(uid)
+        site, = [v for v in sites[uid, product] if not anchor or v["row"] == anchor]
         matches = [(n, m) for n, line in enumerate(lines, 1) if (m := re.search(pattern, line))]
         if site["name"] != label or len(matches) != 1:
             raise ValueError((uid, "recheck report"))

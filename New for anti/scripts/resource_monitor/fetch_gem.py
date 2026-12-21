@@ -12,12 +12,21 @@ from urllib.request import urlopen
 
 from openpyxl import load_workbook
 from check_usgs import check_catalog
-from extra_sources import watch_sources, anp_digest
+from extra_sources import watch_sources, anp_digest, marine_digest, ihfc_files
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parents[1] / "public/data/resource_monitor"
 CACHE = Path.home() / ".cache/resource_monitor"
 BUILD_SOURCES = json.loads((HERE / "sources.json").read_text())
+for ident, pin in json.loads((HERE / "refinery_inputs.json").read_text()).items():
+    if not ident.isdigit():
+        raise ValueError("Invalid Climate TRACE ID")
+    endpoint = "https://api.climatetrace.org/v7/sources/" + ident
+    BUILD_SOURCES["ct_owner_" + ident] = dict(
+        dataset="Climate TRACE refinery ownership " + ident, release="2025", url=endpoint,
+        license="CC BY 4.0", license_url="https://climatetrace.org/terms",
+        citation="Climate TRACE, source " + ident + ", accessed " + pin["collected"],
+        download=endpoint, public_file="ct-owner-" + ident + ".json", **pin)
 # The GitHub watch imports SOURCES. Keep external feeds out of the GEM build/cache.
 SOURCES = dict(BUILD_SOURCES)
 if (DATA.parent/"energy_production/national_v1.json").exists() and (DATA.parent/"wells/BRA/index.json").exists():
@@ -27,6 +36,14 @@ LICENSE = "Distributed under a Creative Commons Attribution 4.0 International Li
 
 def verify(key, content):
     source = SOURCES[key]
+    if "distribution_files" in source:
+        if ihfc_files(content) != source["distribution_files"]:
+            raise ValueError("IHFC distribution changed, review the new edition")
+        return
+    if "marine_sha256" in source:
+        if marine_digest(content) != source["marine_sha256"]:
+            raise ValueError("VLIZ maritime boundary data changed")
+        return
     if "links" in source:
         sys.path.insert(0, str(HERE.parent/"wells"))
         try:

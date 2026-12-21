@@ -10,6 +10,7 @@ from fetch_gem import BUILD_SOURCES, CACHE, DATA, SOURCES, verify, workbook
 from geo import World, boundaries
 from review_queue import QUEUE_PATH, review, swap_checks
 from usgs import summaries, NATIONAL_PRODUCTS, SCOPE
+import africa_energy
 from usgs_geo import geocoded_sites
 from metals import TYPES, metal_index, mine_sites, refineries, refinery_references
 from production import attach_history, regional_metals
@@ -303,8 +304,13 @@ def generate(cache, cross):
     distances = []
     seen = set()
     audit["icmm"] = {"secondary_ree_excluded": []}
-    for f in all_records(cache, cross, audit):
+    gis = list(africa_energy.gis_rows(cache))
+    points = africa_energy.fields(gis, cross)
+    refinery_history = africa_energy.refinery_history(gis, cross)
+    for f in africa_energy.supplement(all_records(cache, cross, audit), points):
         fid, iso = f["id"], f["country_iso3"]
+        if f["facility_type"] == "oil_refinery" and iso in REGIONS["africa"]:
+            africa_energy.refinery_owners(f, cache, refinery_history)
         if fid in seen:
             raise ValueError(fid)
         seen.add(fid)
@@ -357,6 +363,7 @@ def generate(cache, cross):
         copyright="© Global Energy Monitor, ICMM, Commonwealth of Australia (Geoscience Australia), IEA, Jasansky et al.",
         license_url="https://creativecommons.org/licenses/by/4.0/",
         changes="Selected facility data, normalized status and ownership, assigned ISO3, rounded and checked coordinates. USGS CC0 national series and facility references are linked separately.")
+    manifest["modules"]["africa_gis"] = dict(facility_type="oil_gas_field", commodities=["oil", "gas"])
     manifest["modules"]["ct"] = dict(facility_type="oil_refinery", commodities=["oil"])
     for kind, (key, products) in TYPES.items():
         manifest["modules"][kind] = dict(facility_type=kind, commodities=list(products), source_key=key)

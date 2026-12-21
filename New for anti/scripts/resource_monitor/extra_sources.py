@@ -3,7 +3,23 @@ from datetime import date
 from hashlib import sha256
 from io import BytesIO
 import json
+import re
 from zipfile import ZipFile
+
+
+def ihfc_files(raw):
+    files = sorted(set(re.findall(r'href="([^"/]+[.]zip)"', raw.decode("utf-8"), re.I)))
+    if not files:
+        raise ValueError("Missing IHFC distribution links")
+    return files
+
+
+def marine_digest(raw):
+    # VLIZ inserts the time of the response. Keep all features, geometry and properties.
+    doc = json.loads(raw)
+    doc.pop("timeStamp", None)
+    doc["features"].sort(key=lambda f: f["id"])
+    return sha256(json.dumps(doc, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
 def anp_digest(raw):
@@ -47,6 +63,21 @@ def watch_sources(data):
             add("monthly_"+key, title+" / "+key, key, src)
             if "links" in src:
                 extra["monthly_"+key]["links"] = src["links"]
+    for path in ("wells/IHFC/index.json", "energy_production/africa_monthly_v1.json"):
+        if not (data / path).is_file():
+            continue
+        for key, info in json.loads((data/path).read_bytes())["inputs"].items():
+            if key == "eiao":
+                continue  # Already watched through coverage_v1.json.
+            ident = "africa_" + key
+            add(ident, info["dataset"], info["file"], info)
+            if key == "ihfc":
+                extra["africa_ihfc_directory"] = dict(
+                    dataset="IHFC distribution files", release=info["collected"],
+                    download=info["url"].rsplit("/", 1)[0] + "/", public_file="ihfc_directory.html",
+                    distribution_files=[info["url"].rsplit("/", 1)[1]])
+            if key == "eez":
+                extra[ident]["marine_sha256"] = info["marine_sha256"]
     return extra
 
 
@@ -57,7 +88,8 @@ def rig_report(path, today=None):
     if data["global"][-1]["period"] != latest:
         raise ValueError("rig_count_v1 global period mismatch")
     regions = {}
-    for key in ("Saudi Arabia", "Indonesia", "Brazil", "Mexico", "Argentina", "Peru"):
+    for key in ("Saudi Arabia", "Indonesia", "Brazil", "Mexico", "Argentina", "Peru",
+                "Nigeria", "Angola", "Gabon", "Republic of the Congo"):
         seq = data["by_country"][key]
         if any(len(seq) != len(data["by_country_drill_for"][key][target]) for target in ("oil","gas","misc")):
             raise ValueError("rig_count_v1 series alignment: " + key)

@@ -24,11 +24,14 @@ ASIA_POINTS = {
 }
 POINTS = {**ASIA_POINTS, **GIS_LINKS}
 DIVISION_PAIRS = {
+    "MDG0031": ("Toamasina", "Atsinanana"),
+    "MDG0032": ("Toamasina", "Atsinanana"),
     "MDG0027": ("Toamasina", "Atsinanana"),
     "MDG0028": ("Toamasina", "Atsinanana"),
     "MDG0040": ("Toliary", "Anosy"),
 }
 OPERATOR_PAIRS = {
+    "MDG0032": ("Bass Metals Ltd.", "Greenwing Resources Ltd."),
     "BDI0024": ("Rainbow Rare Earths Ltd.", "Rainbow Mining Burundi SM"),
     "NAM0021": ("Imerys Gecko Holdings (Pty) Ltd.", "Northern Graphite Corp."),
     "NAM0026": ("Desert Lion Energy, Inc.", "Lepidico-Huni/Urib Joint Venture"),
@@ -66,7 +69,7 @@ def from_layer(cache, cross, annual, key, links, prefix, attr, confidence):
         point, = gis[gid, product]
         if key == "africa_gis" and (point["LocSource1"] not in {
                 "USGS Global GeoDB", "USGS Global GeoDB, revised", "Google Earth",
-                "Google Earth-178/179", "Google Earth-104", "Google Earth-172",
+                "Google Earth-105", "Google Earth-178/179", "Google Earth-104", "Google Earth-172",
                 "Google Earth; Company website, Revised"} or re.search(r"\b(snl|osm)\b", str(point), re.I)):
             raise ValueError(f"Review location provenance for {gid}")
         rows = annual[uid]

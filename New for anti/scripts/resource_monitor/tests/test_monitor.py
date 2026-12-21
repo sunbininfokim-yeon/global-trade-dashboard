@@ -78,7 +78,7 @@ class SnapshotTests(unittest.TestCase):
 
     def test_bundle(self):
         self.assertEqual(validate(self.files)["mismatch"], 95)
-        self.assertEqual(len(self.files["country_crosswalk.json"]), 251)
+        self.assertEqual(len(self.files["country_crosswalk.json"]), 252)
 
     def test_boundary_and_display_are_independent(self):
         audit = self.files["audit/geo_check_report.json"]
@@ -254,18 +254,18 @@ class MetalsTests(unittest.TestCase):
     def setUpClass(cls):
         cls.files = load_bundle(DATA)
         cls.sites = {f["id"]: f for k, rows in cls.files.items() if k.startswith("countries/")
-                     for f in rows if not f["id"].startswith(("gem-", "ct:"))}
+                     for f in rows if not f["id"].startswith(("gem-", "ct:", "africa_gis:"))}
 
     def test_global_scope(self):
         mines = [f for f in self.sites.values() if f["facility_type"] == "metal_mine"]
-        self.assertEqual(len(mines), 2404)
+        self.assertEqual(len(mines), 2406)
         self.assertEqual(len({f["country_iso3"] for f in mines}), 109)
         counts = Counter(c for f in mines for c in f["commodities"])
         self.assertEqual(set(counts), set(PRODUCTS))
         self.assertEqual((counts["copper"], counts["nickel"], counts["cobalt"], counts["lithium"]),
                          (764, 242, 98, 43))
         self.assertEqual(Counter(f["geo_check"] for f in self.sites.values()),
-                         {"ok": 2471, "near_border": 17, "mismatch": 13})
+                         {"ok": 2473, "near_border": 17, "mismatch": 13})
         self.assertTrue(all(f["status"] == "unknown" for f in mines))
 
     def test_related_processing_not_dedicated(self):
@@ -405,7 +405,7 @@ class USGSTests(unittest.TestCase):
         self.assertEqual(refs["VNM0149"]["linked_id"], "usgs:VNM0149")
         self.assertEqual(len(self.data["MMR"]["rare_earths"]["facility_refs"]), 278)
         self.assertTrue(all(r["linked_id"] is None for r in self.data["MMR"]["rare_earths"]["facility_refs"]))
-        self.assertEqual(self.files["audit/geo_check_report.json"]["usgs"]["new_points"], 32)
+        self.assertEqual(self.files["audit/geo_check_report.json"]["usgs"]["new_points"], 34)
 
     def test_catalog_addition_and_incomplete_results(self):
         from check_usgs import discover

@@ -72,7 +72,7 @@ class ReviewSnapshotTests(unittest.TestCase):
         ids = {r["id"] for r in audit["mismatches"]} | set(audit["missing_points"])
         all_rows = queue["pending"] + queue["decided"]
         self.assertEqual(Counter(r["id"] for r in all_rows), Counter(ids))
-        self.assertEqual(len(ids), 719)
+        self.assertEqual(len(ids), 714)
         self.assertEqual(Counter(audit["swap_checks"].values()), {True: 1, None: 3})
         swapped, = [r for r in all_rows if r["reason"] == "coords_swapped_candidate"]
         self.assertEqual((swapped["id"], swapped["lon"], swapped["lat"]), ("gem-gcmt:M5576", None, None))
