@@ -1,6 +1,6 @@
 {
   "schema_version": "official-reports-v1",
-  "generated_at": "2026-12-21T05:48:17.760644+00:00",
+  "generated_at": "2026-12-21T17:57:36.139417+00:00",
   "model": {
     "name": "official_reports_learnable_v1",
     "description": "Official sources only (US/JP/CN/EU/UK public RSS·HTML). Domains: economy/finance/diplomacy/security/agriculture. Series catalog + label_history for collaborative learning. No Dropbox.",
@@ -17,8 +17,8 @@
   "stats": {
     "sources_ok": 10,
     "sources_failed": 0,
-    "raw_items": 168,
-    "scored": 168,
+    "raw_items": 169,
+    "scored": 169,
     "selected": 40,
     "indicators": 10
   },
@@ -47,7 +47,7 @@
     {
       "source_id": "us_eia",
       "ok": true,
-      "count": 20,
+      "count": 21,
       "error": null,
       "mode": "live"
     },
@@ -1632,6 +1632,17 @@
   ],
   "pending_review": [
     {
+      "title": "Philip R. Lane: The December 2026 monetary policy decision",
+      "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261221~52c73f342b.en.pdf",
+      "country": "EUR",
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "significance": 2.112,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
       "title": "Christine Lagarde, Boris Vujčić: Monetary policy statement (with Q&A)",
       "url": "https://www.ecb.europa.eu//press/press_conference/monetary-policy-statement/2026/html/ecb.is261217~6ec8abb070.en.html",
       "country": "EUR",
@@ -1687,35 +1698,14 @@
       "suggest": "label promote|keep|drop + series_id later"
     },
     {
-      "title": "Regulators unveil plans to simplify Senior Manager and Certification Regime",
-      "url": "https://www.bankofengland.co.uk/news/2026/october/regulators-unveil-plans-to-simplify-senior-manager-and-certification-regime",
-      "country": "GBR",
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "significance": 2.024,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Minutes of the Meeting of the Court of Directors held on 17 September 2026",
-      "url": "https://www.bankofengland.co.uk/minutes/2026/september/court-minutes-17-september-2026",
+      "title": "Minutes of the Money Market Committee meeting – December 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/money-markets-committee-minutes-december-2026",
       "country": "GBR",
       "domains": [
         "economy",
         "finance"
       ],
       "significance": 1.978,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Minutes of the Board's discount rate meetings on August 17, September 9, and September 16, 2026",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261013a.htm",
-      "country": "USA",
-      "domains": [
-        "finance"
-      ],
-      "significance": 1.904,
       "suggest": "label promote|keep|drop + series_id later"
     }
   ],
