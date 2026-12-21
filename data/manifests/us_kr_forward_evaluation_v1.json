@@ -1,20 +1,20 @@
 {
   "schema_version": "us-kr-forward-evaluation-v1",
   "status": "forward_records_scored",
-  "generated_at": "2026-12-18T16:03:56.782121+00:00",
+  "generated_at": "2026-12-21T19:40:22.184314+00:00",
   "start": "2026-11-06",
-  "end": "2026-12-19",
+  "end": "2026-12-22",
   "model_id": "115ddb42c8c8449b63c57c35fe7642d22f9af3f2fe84def467bebd30ed976d07",
   "comparison_id": "69b110020c932a1e21d82e0824415598a20917115c34994e9dff3589e07815ea",
-  "price_input_sha256": "9d4d41b8b40139db76e34d00ed9f3a2b50139696a08f62adf36f2855517de066",
+  "price_input_sha256": "fce51b69b96a56ae42ea6ad899003be71c928a290a775f89d1ca8d275de89340",
   "issuance": {
-    "expected_sessions_past_cutoff": 31,
+    "expected_sessions_past_cutoff": 32,
     "issued_sessions": 5,
-    "issuance_rate": 0.16129032258064516,
-    "matured_sessions": 31,
+    "issuance_rate": 0.15625,
+    "matured_sessions": 32,
     "unissued_reasons": {
       "no_recorded_attempt": 14,
-      "no_valid_first_forecast": 12
+      "no_valid_first_forecast": 13
     }
   },
   "all": {
@@ -6284,27 +6284,27 @@
     "basis": "immutable pre-open generation receipts; independent public availability not verified",
     "record_counts": {
       "not_recorded": 18,
-      "available": 13
+      "available": 14
     },
     "all": {
       "005930": {
         "opening_up": {
-          "n": 13,
+          "n": 14,
           "status": "small_sample",
-          "brier": 0.22182946361201314,
-          "always_yes_accuracy": 0.5384615384615384,
+          "brier": 0.222395386287507,
+          "always_yes_accuracy": 0.5714285714285714,
           "half_probability_brier": 0.25,
-          "n_decided": 13,
+          "n_decided": 14,
           "n_neutral": 0,
-          "accuracy": 0.6923076923076923,
-          "n_model_signal": 13,
+          "accuracy": 0.7142857142857143,
+          "n_model_signal": 14,
           "n_reference_only": 0,
-          "signal_accuracy": 0.6923076923076923,
+          "signal_accuracy": 0.7142857142857143,
           "signal_accuracy_wilson95": [
-            0.42369343180549035,
-            0.8731929634428948
+            0.4535091567010681,
+            0.8827862135542308
           ],
-          "mean_probability": 0.49267068485919413,
+          "mean_probability": 0.4946709986386767,
           "reliability": [
             {
               "lower": 0,
@@ -6330,9 +6330,9 @@
             {
               "lower": 0.5,
               "upper": 0.55,
-              "n": 0,
-              "mean_probability": null,
-              "event_rate": null
+              "n": 1,
+              "mean_probability": 0.5206750777719492,
+              "event_rate": 1.0
             },
             {
               "lower": 0.55,
@@ -6349,30 +6349,30 @@
               "event_rate": 0.8
             }
           ],
-          "up_days": 7,
+          "up_days": 8,
           "down_days": 6,
-          "up_recall": 0.5714285714285714,
+          "up_recall": 0.625,
           "down_recall": 0.8333333333333334,
           "missed_down_days": 1,
           "down_precision": 0.625
         },
         "closing_up": {
-          "n": 13,
+          "n": 14,
           "status": "small_sample",
-          "brier": 0.2180288578924718,
-          "always_yes_accuracy": 0.5384615384615384,
+          "brier": 0.22162001255502578,
+          "always_yes_accuracy": 0.5714285714285714,
           "half_probability_brier": 0.25,
-          "n_decided": 13,
+          "n_decided": 14,
           "n_neutral": 0,
-          "accuracy": 0.6153846153846154,
-          "n_model_signal": 13,
+          "accuracy": 0.5714285714285714,
+          "n_model_signal": 14,
           "n_reference_only": 0,
-          "signal_accuracy": 0.6153846153846154,
+          "signal_accuracy": 0.5714285714285714,
           "signal_accuracy_wilson95": [
-            0.355228915126657,
-            0.8229029220223743
+            0.3259064457965074,
+            0.7861920109552588
           ],
-          "mean_probability": 0.5354819675388224,
+          "mean_probability": 0.531663135409554,
           "reliability": [
             {
               "lower": 0,
@@ -6391,8 +6391,8 @@
             {
               "lower": 0.45,
               "upper": 0.5,
-              "n": 1,
-              "mean_probability": 0.49263042472871427,
+              "n": 2,
+              "mean_probability": 0.48732437122889016,
               "event_rate": 1.0
             },
             {
@@ -6417,32 +6417,32 @@
               "event_rate": 0.6
             }
           ],
-          "up_days": 7,
+          "up_days": 8,
           "down_days": 6,
-          "up_recall": 0.5714285714285714,
+          "up_recall": 0.5,
           "down_recall": 0.6666666666666666,
           "missed_down_days": 2,
-          "down_precision": 0.5714285714285714
+          "down_precision": 0.5
         }
       },
       "000660": {
         "opening_up": {
-          "n": 13,
+          "n": 14,
           "status": "small_sample",
-          "brier": 0.22419626462495257,
-          "always_yes_accuracy": 0.5384615384615384,
+          "brier": 0.22712299257725901,
+          "always_yes_accuracy": 0.5714285714285714,
           "half_probability_brier": 0.25,
-          "n_decided": 13,
+          "n_decided": 14,
           "n_neutral": 0,
-          "accuracy": 0.6923076923076923,
-          "n_model_signal": 13,
+          "accuracy": 0.6428571428571429,
+          "n_model_signal": 14,
           "n_reference_only": 0,
-          "signal_accuracy": 0.6923076923076923,
+          "signal_accuracy": 0.6428571428571429,
           "signal_accuracy_wilson95": [
-            0.42369343180549035,
-            0.8731929634428948
+            0.38764423103907397,
+            0.8365526824644587
           ],
-          "mean_probability": 0.5138789026779024,
+          "mean_probability": 0.5118199066369231,
           "reliability": [
             {
               "lower": 0,
@@ -6461,9 +6461,9 @@
             {
               "lower": 0.45,
               "upper": 0.5,
-              "n": 1,
-              "mean_probability": 0.45640544142176426,
-              "event_rate": 0.0
+              "n": 2,
+              "mean_probability": 0.47072919976297833,
+              "event_rate": 0.5
             },
             {
               "lower": 0.5,
@@ -6487,30 +6487,30 @@
               "event_rate": 0.8
             }
           ],
-          "up_days": 7,
+          "up_days": 8,
           "down_days": 6,
-          "up_recall": 0.5714285714285714,
+          "up_recall": 0.5,
           "down_recall": 0.8333333333333334,
           "missed_down_days": 1,
-          "down_precision": 0.625
+          "down_precision": 0.5555555555555556
         },
         "closing_up": {
-          "n": 13,
+          "n": 14,
           "status": "small_sample",
-          "brier": 0.22189002682124445,
-          "always_yes_accuracy": 0.5384615384615384,
+          "brier": 0.22795539306462473,
+          "always_yes_accuracy": 0.5714285714285714,
           "half_probability_brier": 0.25,
-          "n_decided": 13,
+          "n_decided": 14,
           "n_neutral": 0,
-          "accuracy": 0.6923076923076923,
-          "n_model_signal": 13,
+          "accuracy": 0.6428571428571429,
+          "n_model_signal": 14,
           "n_reference_only": 0,
-          "signal_accuracy": 0.6923076923076923,
+          "signal_accuracy": 0.6428571428571429,
           "signal_accuracy_wilson95": [
-            0.42369343180549035,
-            0.8731929634428948
+            0.38764423103907397,
+            0.8365526824644587
           ],
-          "mean_probability": 0.5696252471120304,
+          "mean_probability": 0.5608020187714795,
           "reliability": [
             {
               "lower": 0,
@@ -6522,9 +6522,9 @@
             {
               "lower": 0.4,
               "upper": 0.45,
-              "n": 2,
-              "mean_probability": 0.42988783212486337,
-              "event_rate": 0.0
+              "n": 3,
+              "mean_probability": 0.4352919048646813,
+              "event_rate": 0.3333333333333333
             },
             {
               "lower": 0.45,
@@ -6555,32 +6555,32 @@
               "event_rate": 0.6
             }
           ],
-          "up_days": 7,
+          "up_days": 8,
           "down_days": 6,
-          "up_recall": 0.7142857142857143,
+          "up_recall": 0.625,
           "down_recall": 0.6666666666666666,
           "missed_down_days": 2,
-          "down_precision": 0.6666666666666666
+          "down_precision": 0.5714285714285714
         }
       },
       "KOSPI": {
         "opening_up": {
-          "n": 13,
+          "n": 14,
           "status": "small_sample",
-          "brier": 0.24524924655613708,
-          "always_yes_accuracy": 0.6153846153846154,
+          "brier": 0.23386292419193858,
+          "always_yes_accuracy": 0.6428571428571429,
           "half_probability_brier": 0.25,
-          "n_decided": 13,
+          "n_decided": 14,
           "n_neutral": 0,
-          "accuracy": 0.6153846153846154,
-          "n_model_signal": 13,
+          "accuracy": 0.6428571428571429,
+          "n_model_signal": 14,
           "n_reference_only": 0,
-          "signal_accuracy": 0.6153846153846154,
+          "signal_accuracy": 0.6428571428571429,
           "signal_accuracy_wilson95": [
-            0.355228915126657,
-            0.8229029220223743
+            0.38764423103907397,
+            0.8365526824644587
           ],
-          "mean_probability": 0.5147388513774337,
+          "mean_probability": 0.5284727982124501,
           "reliability": [
             {
               "lower": 0,
@@ -6620,35 +6620,35 @@
             {
               "lower": 0.6,
               "upper": 1,
-              "n": 5,
-              "mean_probability": 0.8933859914070261,
-              "event_rate": 0.8
+              "n": 6,
+              "mean_probability": 0.8623240106837992,
+              "event_rate": 0.8333333333333334
             }
           ],
-          "up_days": 8,
+          "up_days": 9,
           "down_days": 5,
-          "up_recall": 0.5,
+          "up_recall": 0.5555555555555556,
           "down_recall": 0.8,
           "missed_down_days": 1,
           "down_precision": 0.5
         },
         "closing_up": {
-          "n": 13,
+          "n": 14,
           "status": "small_sample",
-          "brier": 0.1884292570618087,
-          "always_yes_accuracy": 0.6153846153846154,
+          "brier": 0.1867830474697205,
+          "always_yes_accuracy": 0.6428571428571429,
           "half_probability_brier": 0.25,
-          "n_decided": 13,
+          "n_decided": 14,
           "n_neutral": 0,
-          "accuracy": 0.6923076923076923,
-          "n_model_signal": 13,
+          "accuracy": 0.7142857142857143,
+          "n_model_signal": 14,
           "n_reference_only": 0,
-          "signal_accuracy": 0.6923076923076923,
+          "signal_accuracy": 0.7142857142857143,
           "signal_accuracy_wilson95": [
-            0.42369343180549035,
-            0.8731929634428948
+            0.4535091567010681,
+            0.8827862135542308
           ],
-          "mean_probability": 0.5491066696396565,
+          "mean_probability": 0.5522653178984933,
           "reliability": [
             {
               "lower": 0,
@@ -6681,9 +6681,9 @@
             {
               "lower": 0.55,
               "upper": 0.6,
-              "n": 0,
-              "mean_probability": null,
-              "event_rate": null
+              "n": 1,
+              "mean_probability": 0.5933277452633711,
+              "event_rate": 1.0
             },
             {
               "lower": 0.6,
@@ -6693,9 +6693,9 @@
               "event_rate": 0.8
             }
           ],
-          "up_days": 8,
+          "up_days": 9,
           "down_days": 5,
-          "up_recall": 0.625,
+          "up_recall": 0.6666666666666666,
           "down_recall": 0.8,
           "missed_down_days": 1,
           "down_precision": 0.5714285714285714
@@ -6705,7 +6705,7 @@
   },
   "publication_verified": {
     "verified_sessions": 3,
-    "verified_publication_rate": 0.0967741935483871,
+    "verified_publication_rate": 0.09375,
     "generated_without_verified_publication": 2,
     "all": {
       "005930": {
@@ -13602,6 +13602,19 @@
         "missing or invalid required source data"
       ],
       "reason": "no_valid_first_forecast"
+    },
+    {
+      "target_date": "2026-12-21",
+      "matured": true,
+      "issued": false,
+      "attempt_count": 15,
+      "tickers": {},
+      "US_price_first": "available",
+      "last_attempt_status": "unavailable",
+      "last_attempt_reasons": [
+        "missing or invalid required source data"
+      ],
+      "reason": "no_valid_first_forecast"
     }
   ],
   "limitations": [
@@ -13617,7 +13630,7 @@
     "No auto selection, retraining, threshold tuning, trading costs or PnL"
   ],
   "outcome_collection": {
-    "snapshot": "data/observations/us_kr_direction/50333386768-1/outcome_prices.json",
+    "snapshot": "data/observations/us_kr_direction/50882755844-1/outcome_prices.json",
     "errors": []
   }
 }
