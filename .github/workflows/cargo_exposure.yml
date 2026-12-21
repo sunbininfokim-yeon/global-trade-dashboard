@@ -1,0 +1,45 @@
+name: Cargo exposure engine
+
+# 해운 › 초크포인트 › 해협 노출도: cargo-exposure.js 는 브라우저에서 국가 쌍
+# 교역(벌크·컨테이너)을 해협별 비중으로 다시 묶는다. 엔진이나 입력 파일이
+# 바뀌면 단위 테스트와 실데이터 스모크(입력 파일로 모델을 만들어 본다)를 돌린다.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'New for anti/cargo-exposure.js'
+      - 'tests/cargo-exposure/**'
+      - '.github/workflows/cargo_exposure.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'New for anti/cargo-exposure.js'
+      - 'New for anti/public/data/bulk_trade_mix_v1.json'
+      - 'New for anti/public/data/bulk_lanes_v1.json'
+      - 'New for anti/public/data/global_trade_mix_v1.json'
+      - 'New for anti/public/data/global_lanes_v1.json'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/cargo-exposure/*.test.mjs
+      - name: Build the model from the committed data
+        run: |
+          node - <<'JS'
+          const fs = require('fs');
+          const E = require('./New for anti/cargo-exposure.js');
+          const read = f => { try { return JSON.parse(fs.readFileSync('New for anti/public/data/' + f)); } catch { return null; } };
+          const m = E.build({ bulk: read('bulk_trade_mix_v1.json'), bulkLanes: read('bulk_lanes_v1.json'),
+            container: read('global_trade_mix_v1.json'), containerLanes: read('global_lanes_v1.json') });
+          const kor = E.countryMatrix(m, 'KOR', 'import');
+          console.log('corridors', m.corridors.map(c => c.id).join(','), '| KOR rows', kor.length);
+          for (const r of kor) console.log(' ', r.segment.id.padEnd(9), Object.entries(r.cells).map(([c, v]) => `${c}:${(v.share * 100).toFixed(0)}%`).join(' '));
+          if (!m.corridors.length || !kor.length) { console.error('empty exposure model'); process.exit(1); }
+          JS

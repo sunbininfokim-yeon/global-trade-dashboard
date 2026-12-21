@@ -172,6 +172,16 @@ export default {
     // The two daily 21:25 / 22:05 UTC crons instead start the pre-open direction workflow on time
     // (see dispatchPreopenDirection below).
     async scheduled(event, env, ctx) {
+        // to_kr 반도체 예측도 같은 tick 에 얹는다 (SEMIS_CRONS 주석 참고).
+        // preopen cron 과 겹치므로 아래 early return 보다 먼저 본다.
+        const semisJob = SEMIS_CRONS[event.cron];
+        if (semisJob) {
+            // 주말은 여기서 거른다 -- cron 쪽 요일 자리는 `*` 다 (SEMIS_CRONS 주석).
+            const kstDow = new Date((event.scheduledTime || Date.now()) + 9 * 3600 * 1000).getUTCDay();
+            if (kstDow !== 0 && kstDow !== 6) {
+                ctx.waitUntil(dispatchSemis(env, semisJob, event.cron));
+            }
+        }
         if (PREOPEN_CRONS.includes(event.cron)) {
             ctx.waitUntil(dispatchPreopenDirection(env, event.cron));
             return;
@@ -258,13 +268,47 @@ const SEMIS_DISPATCH = {
     19: { wf: 'semis_xmarket_daily.yml', inputs: { engine: 'to_us' } },
 };
 
+// to_kr 만 전용 cron 을 따로 쓴다. 매시 tick(`0 * * * *`)에 얹어 둔
+// semisForecastTick 은 2026-12-10 에 들어온 뒤 6일 동안 dispatch 를 한 건도
+// 내지 못했다. 같은 tick 의 warmComtradeCache 는 캐시가 차 있으니 돌긴 도는데,
+// 전용 cron 을 쓰는 dispatchPreopenDirection 은 매일(21:31~22:03) 성공하는 것과
+// 대비된다 -- 필요한 시각(22·23시 UTC)의 tick 이 떨어져 나가는 것으로 본다.
+// 그래서 제때 뜨는 쪽에 얹는다.
+//
+// 전용 cron 을 새로 두려다 두 번 막혔다 (둘 다 2026-12-16 배포 실패):
+//   '40 21 * * 0-4' → invalid cron string [code: 10100]. Cloudflare 는 요일
+//                     자리의 숫자 범위를 받지 않는다. 그래서 여기 키의 요일
+//                     자리는 언제나 `*` 이고, 주말은 scheduled() 가 KST 요일로
+//                     거른다.
+//   '40 21 * * *'   → Workers Free limit of 5 cron triggers per account
+//                     [code: 10072]. 계정당 5개가 상한이라 슬롯이 없다.
+// 그래서 **이미 발행 창 안에서 뜨는 preopen 슬롯을 같이 쓴다**. to_kr 발행 창은
+// 미국 장 마감(겨울 21:00 UTC, 서머타임 20:00)~한국 개장(00:00 UTC)이고,
+// 22:05 · 23:05 UTC 는 둘 다 그 안이다. 관측된 Cloudflare 지연 0~38분을 더해도
+// 23:43 < 00:00 이라 늦은 쪽도 창을 넘지 않는다. 두 번 거는 건 재시도이고,
+// workflow 가 그날 처음 낸 예측을 그대로 두므로 무해하다.
+// 키는 wrangler.jsonc 의 crons 및 PREOPEN_CRONS 와 글자까지 같아야 한다.
+//
+// to_us 는 발행 창이 08:00~14:30 UTC 로 넓어 늦게 도는 GitHub cron 으로도
+// 들어가므로 따로 걸지 않는다.
+const SEMIS_CRONS = {
+    '5 22 * * *': { wf: 'semis_xmarket_daily.yml', inputs: { engine: 'to_kr' } },
+    '5 23 * * *': { wf: 'semis_xmarket_daily.yml', inputs: { engine: 'to_kr' } },
+};
+
+// 매시 tick 쪽은 그대로 남겨 둔다. 위와 겹쳐도 workflow 가 그날 처음 낸
+// 예측을 그대로 두므로 무해하고, 한쪽이 빠지는 날의 보험이 된다.
 async function semisForecastTick(env, scheduledTime) {
     const kst = new Date((scheduledTime || Date.now()) + 9 * 3600 * 1000);
     const job = SEMIS_DISPATCH[kst.getUTCHours()];
     const dow = kst.getUTCDay();
     if (!job || dow === 0 || dow === 6) return;
+    await dispatchSemis(env, job, `hourly ${kst.getUTCHours()}시 KST`);
+}
+
+async function dispatchSemis(env, job, why) {
     if (!env.GH_DISPATCH_TOKEN) {
-        console.log(`semis dispatch skipped (${job.wf}): GH_DISPATCH_TOKEN is not set`);
+        console.log(`semis dispatch skipped (${why} ${job.wf}): GH_DISPATCH_TOKEN is not set`);
         return;
     }
     const res = await fetch(`https://api.github.com/repos/sunbininfokim-yeon/global-trade-dashboard/actions/workflows/${job.wf}/dispatches`, {
@@ -277,7 +321,7 @@ async function semisForecastTick(env, scheduledTime) {
         },
         body: JSON.stringify({ ref: 'main', ...(job.inputs ? { inputs: job.inputs } : {}) }),
     });
-    console.log(`semis dispatch ${job.wf} ${JSON.stringify(job.inputs || {})}: HTTP ${res.status}${res.ok ? '' : ' ' + (await res.text()).slice(0, 200)}`);
+    console.log(`semis dispatch (${why}) ${job.wf} ${JSON.stringify(job.inputs || {})}: HTTP ${res.status}${res.ok ? '' : ' ' + (await res.text()).slice(0, 200)}`);
 }
 
 

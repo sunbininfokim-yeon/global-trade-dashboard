@@ -2504,7 +2504,7 @@ let electionsPointerDown = null;
 let currentElectionMapOnClick = null;
 // The export-control monitor reuses this click path; its host captures its
 // handler into currentElectionMapOnClick the same way.
-const MAP_PICK_FALLBACK_VIEWS = new Set(['elections', 'export_controls']);
+const MAP_PICK_FALLBACK_VIEWS = new Set(['elections', 'export_controls', 'resource_monitor']);
 // pointerup and click both fire for one gesture (see onPointerLikeClick
 // below), so this runs twice per real click. Without a debounce here,
 // onCountryOpen/onStateOpen fired twice back-to-back -- neither showCountry
@@ -6140,6 +6140,77 @@ const exportControlsHost = () => ({
     hideTooltip: () => tooltipEl.classList.add('hidden'),
 });
 
+// 자원 모니터 lives in resource-monitor.js. Same shape as exportControlsHost:
+// a flat MapView (country zoom is the point of this screen), the shared
+// pointer fallback for clicks, and fitBounds/panTo for the country drill-down.
+const resourceMonitorPanelEl = document.getElementById('resource-monitor-panel');
+const resourceMonitorViewStateChange = (params) => {
+    if (currentCommodity !== 'resource_monitor') return defaultDeckViewStateChange(params);
+    currentViewState = clampGlobeView(params.viewState);
+    deckgl.setProps({ viewState: currentViewState });
+};
+const resourceMonitorHost = () => ({
+    ...exportControlsHost(),
+    ScatterplotLayer,
+    isActive: () => currentCommodity === 'resource_monitor',
+    setMap(layers, onClick, onHover) {
+        if (mapContainer) {
+            mapContainer.style.display = 'block';
+            mapContainer.style.pointerEvents = 'auto';
+        }
+        currentViewState = clampGlobeView({ ...currentViewState, longitude: 30, latitude: 20, zoom: 1.1, pitch: 0, bearing: 0 });
+        currentElectionMapOnClick = onClick;
+        deckgl.setProps({
+            views: [new MapView({ id: 'map', controller: true, repeat: true })],
+            viewState: currentViewState,
+            controller: { dragRotate: false, touchRotate: false },
+            onViewStateChange: resourceMonitorViewStateChange,
+            onClick: null,
+            onHover,
+            onAfterRender: () => {},
+            getTooltip: null,
+            pickingRadius: 4,
+            getCursor: ({ isDragging, isHovering }) => (isDragging ? 'grabbing' : isHovering ? 'pointer' : 'grab'),
+            layers,
+        });
+    },
+    updateLayers(layers) {
+        if (currentCommodity === 'resource_monitor') deckgl.setProps({ layers });
+    },
+    setPanels() {
+        togglePanels({ left: true, right: false, map: true });
+        panelShow(resourceMonitorPanelEl);
+    },
+    setHeader(title, description) {
+        currentViewTitle.textContent = title;
+        currentViewDesc.textContent = description;
+        document.getElementById('commodity-info-panel')?.classList.add('rm-mode');
+        setMapSourceNote('');
+    },
+    fitBounds(bounds) {
+        if (currentCommodity !== 'resource_monitor' || !mapContainer) return;
+        const width = mapContainer.clientWidth || window.innerWidth;
+        const height = mapContainer.clientHeight || window.innerHeight;
+        const pad = Math.round(Math.min(width, height) * 0.08) + 12;
+        let fit;
+        try {
+            fit = new WebMercatorViewport({ width, height }).fitBounds(bounds, { padding: pad });
+        } catch (_) { return; }
+        currentViewState = clampGlobeView({ ...currentViewState, longitude: fit.longitude, latitude: fit.latitude, zoom: fit.zoom, transitionDuration: 450 });
+        deckgl.setProps({ viewState: currentViewState });
+    },
+    panTo(longitude, latitude) {
+        if (currentCommodity !== 'resource_monitor') return;
+        currentViewState = clampGlobeView({ ...currentViewState, longitude, latitude, transitionDuration: 350 });
+        deckgl.setProps({ viewState: currentViewState });
+    },
+    resetView() {
+        if (currentCommodity !== 'resource_monitor') return;
+        currentViewState = clampGlobeView({ ...currentViewState, longitude: 30, latitude: 20, zoom: 1.1, transitionDuration: 450 });
+        deckgl.setProps({ viewState: currentViewState });
+    },
+});
+
 // Election UI deliberately lives in js/elections/.  This adapter is the only
 // bridge to the legacy application: it exposes the existing map and pane
 // controls without making the election modules depend on app.js internals.
@@ -6421,6 +6492,7 @@ const routeMetaDescription = (target, label) => {
     if (target === 'tutorial') return '화면별 사용설명서 — 원자재·금융·정치&정책·해운 화면에서 무엇을 누르면 무엇이 열리는지 실제 화면과 함께 설명합니다.';
     if (target === 'climate') return '전세계 작황·기후 모니터 — 주요 원자재 생산지의 기상 상황을 ChokePoint Monitor 지구본 지도에서 실시간으로 확인하세요.';
     if (target === 'export_controls') return '수출통제 모니터 — 농산물·에너지·금속광물 수출 금지·제한 조치를 국가별로, 기간과 원문 링크까지 지구본 지도에서 확인하세요.';
+    if (target === 'resource_monitor') return '자원 모니터 — 국가를 누르면 유전·가스전·광산·제련소·제철소 위치와 운영사, 시설 실적과 국가 생산량을 지도에서 확인하세요.';
     if (target === 'politics') return '세계 선거 지도와 일정을 ChokePoint Monitor에서 한눈에 확인하세요.';
     if (target === 'macro_monitor') return '국가별 매크로 지표(금리·물가·환율 등)를 ChokePoint Monitor에서 실시간으로 확인하세요.';
     return `${label} 시세·공급망·무역 흐름을 하나의 지구본 지도에서 실시간으로 확인하세요. ChokePoint Monitor.`;
@@ -6496,6 +6568,11 @@ const setView = (target) => {
         window.ExportControls?.unmount();
         panelHide(exportControlsPanelEl);
         document.getElementById('commodity-info-panel')?.classList.remove('ec-mode');
+    }
+    if (target !== 'resource_monitor') {
+        window.ResourceMonitor?.unmount();
+        panelHide(resourceMonitorPanelEl);
+        document.getElementById('commodity-info-panel')?.classList.remove('rm-mode');
     }
     if (!(window.TradeData && window.TradeData[target])) {
         stopTradeAnim();
@@ -6670,6 +6747,19 @@ const setView = (target) => {
             chartView.style.pointerEvents = 'none';
         }
         window.ExportControls?.mount(exportControlsHost());
+
+    } else if (target === 'resource_monitor') {
+        currentCommodity = target;
+        stopTradeAnim();
+        stopRotation();
+        document.body.classList.remove('trade-map-mode', 'shipping-mode');
+        setClimateCommodityHeader(null);
+        hideCommodityFavStar();
+        if (chartView) {
+            chartView.classList.add('hidden');
+            chartView.style.pointerEvents = 'none';
+        }
+        window.ResourceMonitor?.mount(resourceMonitorHost());
 
     } else if (target === 'climate') {
         currentCommodity = 'climate';

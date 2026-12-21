@@ -7959,6 +7959,25 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .ms-xm-hit-v b { font-size: 20px; } .ms-xm-hit-v small { color: #94a3b8; margin-left: 4px; }
 .ms-xm-hit-s { color: #94a3b8; font-size: 13px; }
 @media (max-width: 640px) { .ms-xm-prob { grid-template-columns: 1fr; } .ms-xm-prob-v { grid-column: 1; } }
+/* 입력 그룹별(산업별) 성적 토글 */
+.ms-xg { margin: 10px 0 0; border-top: 1px solid rgba(148,163,184,.15); }
+.ms-xg > summary { cursor: pointer; font-size: 12.5px; color: #cbd5e1; padding: 8px 0; list-style: none; }
+.ms-xg > summary::before { content: '▸ '; color: #94a3b8; }
+.ms-xg[open] > summary::before { content: '▾ '; }
+.ms-xg > summary::-webkit-details-marker { display: none; }
+.ms-xg-wrap { margin: 8px 0 14px; overflow-x: auto; }
+.ms-xg-h { margin: 0 0 4px; font-size: 12px; font-weight: 620; color: #cbd5e1; }
+.ms-xg-h small { color: #8b95a7; font-weight: 400; margin-left: 4px; }
+.ms-xg-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.ms-xg-tbl th { text-align: right; color: #8b95a7; font-weight: 500; font-size: 11.5px; padding: 3px 8px; border-bottom: 1px solid rgba(148,163,184,.2); white-space: nowrap; }
+.ms-xg-tbl th:first-child, .ms-xg-tbl td.ms-xg-n { text-align: left; }
+.ms-xg-tbl td { text-align: right; padding: 4px 8px; border-bottom: 1px solid rgba(255,255,255,.04); color: #e2e8f0; white-space: nowrap; }
+.ms-xg-tbl td.ms-xg-n { white-space: normal; color: #cbd5e1; }
+.ms-xg-tbl tr.is-best td { background: rgba(122,162,247,.08); }
+.ms-xg-tag { display: inline-block; margin-left: 5px; padding: 0 6px; border-radius: 999px; background: rgba(122,162,247,.18); color: #9cc0ff; font-size: 10.5px; vertical-align: 1px; }
+.ms-xg-tbl td.is-sig { color: #7dcfb6; }
+.ms-xg-tbl td.is-weak { color: #8b95a7; }
+.ms-xg-tbl td small { color: #8b95a7; margin-left: 3px; }
 
 .sc-ext-box { margin: 10px 0; }
 .sc-ext-box p { margin: 6px 0; line-height: 1.9; }
@@ -8014,6 +8033,21 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .shipping-link-button:hover { text-decoration: underline; }
 .gflow-picks { flex-wrap: wrap; }
 .gflow-side .shipping-table { min-width: 0; }
+.gflow-port-count { font-size: 9.5px; fill: #e2e8f0; font-weight: 600; pointer-events: none; }
+.gflow-port-mark { cursor: pointer; }
+.cascade-map-wrap { position: relative; }
+.gflow-portbox { position: absolute; z-index: 3; min-width: 210px; max-width: min(320px, 92%); max-height: 92%; overflow-y: auto; padding: 10px 12px; background: #0f172a; border: 1px solid #334155; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.45); font-size: 12px; color: #cbd5e1; }
+.gflow-portbox-row { padding: 5px 0; border-top: 1px solid rgba(148,163,184,.13); }
+.gflow-portbox-row:first-of-type { border-top: 0; }
+.gflow-portbox-row strong { color: #f1f5f9; }
+.gflow-portbox-close { position: absolute; top: 4px; right: 6px; background: none; border: 0; color: #94a3b8; font-size: 16px; cursor: pointer; }
+.gflow-ports { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.gflow-ports-col h4 { margin: 0 0 6px; font-size: 13px; }
+.gflow-port { padding: 8px 0; border-top: 1px solid rgba(148, 163, 184, 0.13); display: grid; gap: 3px; font-size: 12px; }
+.gflow-port .gflow-bar { width: 48px; }
+@media (max-width: 600px) { .gflow-portbox { left: 2% !important; right: 2%; max-width: none; font-size: 11px; } }
+@media (max-width: 900px) { .gflow-ports { grid-template-columns: minmax(0, 1fr); } }
+.gflow-more summary { cursor: pointer; color: #38bdf8; font-size: 12px; margin: 8px 0; }
 .gflow-bar { display: inline-block; width: 64px; height: 6px; background: #1e293b; border-radius: 3px; vertical-align: middle; margin-right: 4px; overflow: hidden; }
 .gflow-bar i { display: block; height: 100%; border-radius: 3px; }
 .mix-map-svg { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid #1e293b; }
@@ -8054,3 +8088,100 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .cascade-bar span { display: block; height: 100%; }
 .cascade-details { margin: 12px 0; border: 1px solid #1e293b; border-radius: 10px; padding: 10px 14px; }
 .cascade-details summary { cursor: pointer; color: #cbd5e1; font-weight: 600; }
+
+/* 해운 › 글로벌 컨테이너 흐름: 보험상 분쟁 지역을 누르면 그 자리에 뜨는 말풍선 */
+.gflow-map-wrap { position: relative; overflow: visible; } /* the SVG clips the map itself; the bubble may spill past the edge */
+.gflow-riskpop { position: absolute; z-index: 5; width: 340px; max-width: calc(100% - 16px); transform: translate(-50%, calc(-100% - 12px)); --ax: 50%; }
+.gflow-riskpop.is-below { transform: translate(-50%, 12px); }
+.gflow-riskpop .gflow-riskcard { margin: 0; background: #0f172a; border: 1px solid #475569; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55); font-size: 12px; max-height: 260px; overflow-y: auto; }
+.gflow-riskpop::after { content: ''; position: absolute; left: var(--ax); bottom: -7px; transform: translateX(-50%); border: 7px solid transparent; border-top-color: #475569; border-bottom: 0; }
+.gflow-riskpop.is-below::after { bottom: auto; top: -7px; border-top: 0; border-bottom: 7px solid #475569; }
+/* Too narrow for a bubble over the map: sit under it, same card. */
+.gflow-riskpop.is-docked { position: static; transform: none; width: auto; max-width: none; margin: 8px; }
+.gflow-riskpop.is-docked::after { display: none; }
+/* 지도 오른쪽 위: 전쟁위험 보험 단계 범례 */
+.gflow-tierkey { position: absolute; top: 8px; right: 8px; z-index: 4; background: rgba(15, 23, 42, 0.92); border: 1px solid #334155; border-radius: 8px; padding: 7px 10px; font-size: 11px; color: #cbd5e1; line-height: 1.55; pointer-events: none; }
+.gflow-tierkey strong { display: block; color: #f1f5f9; font-size: 11px; margin-bottom: 2px; }
+.gflow-tierkey i { display: inline-block; width: 10px; height: 10px; border: 1px solid; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.gflow-tierkey b { color: #f1f5f9; margin-right: 2px; }
+@media (max-width: 640px) { .gflow-tierkey { position: static; margin: 8px; pointer-events: auto; } }
+
+/* 해운 › 해협 노출도 */
+.expo-matrix td.expo-cell { text-align: center; padding: 0; }
+.expo-matrix td.expo-cell button { all: unset; display: block; width: 100%; padding: 6px 4px; cursor: pointer; font-weight: 600; color: #f8fafc; }
+.expo-matrix td.expo-cell span { color: #475569; }
+.expo-matrix td.expo-cell.is-active { outline: 2px solid #f8fafc; outline-offset: -2px; }
+.expo-matrix th { white-space: nowrap; font-size: 12px; }
+.expo-detail { margin-top: 12px; }
+.expo-seg { cursor: pointer; border: 1px solid transparent; }
+.expo-seg.is-active { border-color: #f8fafc; }
+.expo-h { font-size: 15px; margin: 14px 0 6px; }
+.expo-bar { position: relative; min-width: 120px; height: 18px; background: rgba(148,163,184,.15); border-radius: 4px; overflow: hidden; }
+.expo-bar i { position: absolute; left: 0; top: 0; bottom: 0; opacity: .8; }
+.expo-bar span { position: relative; padding-left: 6px; font-size: 12px; line-height: 18px; font-weight: 600; }
+.impact-list { margin: 8px 0 0; padding-left: 18px; line-height: 1.7; }
+
+.impact-map-head { justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin: 14px 0 8px; }
+.impact-via { color: #fbbf24; font-size: 13px; }
+.impact-bars { display: grid; gap: 6px; margin: 6px 0 4px; }
+.impact-bar-row { display: grid; grid-template-columns: 96px 1fr 84px 150px; align-items: center; gap: 8px; font-size: 13px; }
+.impact-bar-row.is-mine .impact-bar-name { color: #f8fafc; font-weight: 700; }
+.impact-bar-name { color: #cbd5e1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.impact-bar-track { display: flex; height: 16px; background: rgba(148,163,184,.12); border-radius: 4px; overflow: hidden; }
+.impact-bar-track i { display: block; height: 100%; }
+.impact-bar-val { text-align: right; font-weight: 600; color: #f8fafc; }
+.impact-bar-share { color: #94a3b8; font-size: 12px; display: flex; flex-wrap: wrap; gap: 2px 8px; }
+.impact-bar-share em { font-style: normal; color: #fbbf24; }
+@media (max-width: 640px) {
+  .impact-bar-row { grid-template-columns: 72px 1fr 70px; }
+  .impact-bar-share { grid-column: 2 / -1; }
+}
+.impact-bar-share em.is-transit { color: #94a3b8; }
+
+.impact-presets button { display: inline-flex; gap: 6px; align-items: center; }
+.impact-kind { font-size: 11px; padding: 1px 6px; border-radius: 999px; background: rgba(148,163,184,.18); color: #cbd5e1; white-space: nowrap; }
+.impact-kind.is-closure { background: rgba(239,68,68,.2); color: #fca5a5; }
+.impact-kind.is-restriction { background: rgba(245,158,11,.2); color: #fcd34d; }
+.impact-kind.is-war { background: rgba(168,85,247,.22); color: #d8b4fe; }
+.impact-evidence { margin: 8px 0 4px; padding: 10px 12px; border: 1px solid #1e293b; border-radius: 10px; font-size: 13px; color: #cbd5e1; }
+.impact-also { flex-wrap: wrap; gap: 4px 12px; align-items: center; margin: 0 0 10px; font-size: 13px; color: #cbd5e1; }
+.impact-also input { vertical-align: -2px; }
+.impact-route-picks { flex-wrap: wrap; gap: 6px; }
+.impact-route-picks .shipping-chip { cursor: pointer; border: 1px solid transparent; }
+.impact-route-picks .shipping-chip[aria-pressed="true"] { border-color: #f8fafc; }
+.impact-route-cp { margin: 10px 0; padding: 10px 12px; border: 1px solid #1e293b; border-radius: 10px; font-size: 13px; }
+.gflow-picks button.is-empty { opacity: .38; }
+.gflow-picks button.is-empty[aria-pressed="true"] { opacity: .7; }
+.bflow-empty { margin: 6px 0 10px; border-color: rgba(245,158,11,.45); }
+.bflow-route-note { margin: 6px 0 8px; font-size: 13px; }
+.bflow-route-note a { color: #93c5fd; }
+.sf-chart { width: 100%; height: auto; display: block; margin: 6px 0; }
+.sf-bars { display: grid; gap: 6px; margin: 6px 0 12px; }
+.sf-spark { width: 96px; height: 24px; display: block; }
+/* 그림자 선대 — 해역별 보고서 카드 */
+.sf-hot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; margin: 10px 0; }
+.sf-hot { background: rgba(15, 23, 42, .6); border: 1px solid #1e293b; border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #cbd5e1; min-width: 0; }
+.sf-hot[hidden] { display: none; }
+.sf-hot header { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; color: #f8fafc; font-size: 14px; }
+.sf-hot-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+.sf-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid #334155; color: #cbd5e1; }
+.sf-tag i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.sf-hot dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 6px 0; }
+.sf-hot dt { color: #94a3b8; font-size: 12px; }
+.sf-hot dd { margin: 0; }
+.sf-hot dd b { color: #f8fafc; }
+.sf-hot p { margin: 6px 0; line-height: 1.5; }
+.sf-hot-gfw { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 8px; background: rgba(14, 165, 233, .07); border-radius: 6px; font-size: 12px; }
+.sf-hot-caveat { color: #fcd34d; font-size: 12px; }
+.sf-hot-src { color: #94a3b8; font-size: 12px; overflow-wrap: anywhere; }
+.sf-hot-src a { color: #7dd3fc; }
+[data-sf-hot-empty][hidden] { display: none; }
+.sf-map .sf-map-mark { cursor: pointer; }
+.sf-map .sf-map-mark:focus { outline: none; }
+.sf-map .sf-map-mark:focus-visible circle:last-of-type { stroke: #f8fafc; stroke-width: 1; }
+.sf-map-label { font-size: 10px; fill: #e2e8f0; paint-order: stroke; stroke: #0b1220; stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.sf-map-label.is-strong { font-size: 12px; font-weight: 600; fill: #f8fafc; }
+.sf-pick { margin: 10px 0 18px; }
+.sf-pick .sf-hot { border-color: #475569; }
+.sf-hot-auto { margin: 6px 0; padding: 6px 8px; border-left: 3px solid #10b981; background: rgba(16, 185, 129, .07); font-size: 12px; }
+.sf-more summary { cursor: pointer; color: #7dd3fc; font-size: 13px; margin: 6px 0; }

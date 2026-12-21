@@ -1,0 +1,70 @@
+name: Bulk trade mix
+
+# 해운 › 화물 흐름 (벌크): iron ore, coal, grain, bauxite, crude, clean
+# products and LNG between economies, in tonnes, on sea lanes (UN Comtrade
+# annual HS 4/6 + searoute + PortWatch). Annual data, so monthly is plenty:
+# the raw Comtrade cache is refetched only when it is over 30 days old or the
+# HS/reporter/year spec changed (~20 calls). New country pairs are routed
+# here (searoute) and the lanes file is kept between runs.
+
+on:
+  schedule:
+    # 9th of each month, 13:17 KST (04:17 UTC) — off the other Comtrade days.
+    - cron: '17 4 9 * *'
+  workflow_dispatch:
+  push:
+    branches: ['claude/shipping-bulk-review']
+    paths:
+      - 'New for anti/scripts/shipping_capacity/config/bulk_trade_mix.json'
+      - 'New for anti/scripts/shipping_capacity/shipping_capacity/bulk_trade_mix.py'
+      - '.github/workflows/bulk_trade_mix.yml'
+  pull_request:
+    paths:
+      - 'New for anti/scripts/shipping_capacity/config/bulk_trade_mix.json'
+      - 'New for anti/scripts/shipping_capacity/shipping_capacity/bulk_trade_mix.py'
+      - 'New for anti/scripts/shipping_capacity/tests/test_bulk_trade_mix.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bulk-trade-mix-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: New for anti/scripts/shipping_capacity
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Unit tests
+        run: python -m unittest tests.test_bulk_trade_mix -v
+      - name: Collect, route and build
+        if: github.event_name != 'pull_request'
+        env:
+          COMTRADE_API_KEY: ${{ secrets.COMTRADE_API_KEY }}
+        run: |
+          python -m pip install -q 'searoute==1.6.2'
+          python -m shipping_capacity.bulk_trade_mix --fetch-if-stale --port-sizes-if-stale --lanes
+      - name: Commit
+        if: github.event_name != 'pull_request'
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          for f in "New for anti/public/data/bulk_trade_mix_v1.json" "New for anti/public/data/bulk_lanes_v1.json" \
+                   "New for anti/scripts/shipping_capacity/generated/bulk_trade_raw.csv.gz" \
+                   "New for anti/scripts/shipping_capacity/generated/bulk_trade_raw_meta.json" \
+                   "New for anti/scripts/shipping_capacity/generated/bulk_port_sizes.json"; do
+            [ -e "$f" ] && git add "$f"
+          done
+          git diff --cached --quiet && exit 0
+          git commit -m "data: refresh bulk trade mix"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1

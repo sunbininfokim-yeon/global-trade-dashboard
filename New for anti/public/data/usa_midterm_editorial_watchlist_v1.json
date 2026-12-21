@@ -1,8 +1,36 @@
 {
   "schema": "usa_midterm_editorial_watchlist_v1",
   "cycle": 2026,
-  "reviewed_on": "2026-12-07",
+  "reviewed_on": "2026-12-12",
   "sources": {
+    "mpr_mn01_certification": {
+      "publisher": "MPR News",
+      "url": "https://www.mprnews.org/story/2026/12/08/jake-johnsons-upset-close-legislative-races-go-before-minnesota-canvassing-board",
+      "published_on": "2026-12-08",
+      "kind": "post",
+      "label_ko": "주 개표위원회 재검표 결과 인증"
+    },
+    "ucla_latino_midterms": {
+      "publisher": "UCLA Latino Policy and Politics Institute",
+      "url": "https://latino.ucla.edu/four-ways-latinos-shaped-the-2026-midterms/",
+      "published_on": null,
+      "kind": "post",
+      "label_ko": "중간선거와 의회 대표성 분석"
+    },
+    "axios_ojeda_freshmen": {
+      "publisher": "Axios",
+      "url": "https://www.axios.com/2026/11/11/house-democrats-jeffries-speaker-vote-freshmen",
+      "published_on": "2026-11-11",
+      "kind": "post",
+      "label_ko": "민주당 신입 당선인의 하원의장 지지 조건"
+    },
+    "newdem_incoming_120": {
+      "publisher": "New Democrat Coalition",
+      "url": "https://newdemocratcoalition.house.gov/incoming-members-for-the-120thcongress",
+      "published_on": null,
+      "kind": "official",
+      "label_ko": "120대 하원 합류 명부"
+    },
     "cook_final_house": {
       "publisher": "Cook Political Report",
       "url": "https://www.cookpolitical.com/ratings/house-race-ratings",
@@ -398,6 +426,16 @@
   },
   "districts": [
     {
+      "race_id": "USA:NE:house:02",
+      "reason_ko": "UCLA 연구소는 오마하 지역에서 공화당 의석을 가져온 데니스 파월의 당선을 조명했습니다. 파월은 120대 하원 뉴민주연대 합류 명부에 있습니다.",
+      "source_ids": ["ucla_latino_midterms", "newdem_incoming_120"]
+    },
+    {
+      "race_id": "USA:NC:house:09",
+      "reason_ko": "UCLA 연구소는 리처드 오헤다의 당선을 의회 대표성 변화 사례로 다뤘습니다. Axios는 오헤다가 기업 PAC 금지를 하원의장 지지 조건으로 제시했다고 보도했습니다.",
+      "source_ids": ["ucla_latino_midterms", "axios_ojeda_freshmen"]
+    },
+    {
       "race_id": "USA:LA:house:05",
       "reason_ko": "루이지애나에서 11월 투표로 승자가 정해지지 않아 12월 12일 결선을 치르는 하원 선거구입니다.",
       "source_ids": [
@@ -413,8 +451,9 @@
     },
     {
       "race_id": "USA:MN:house:01",
-      "reason_ko": "재검표 뒤 제이크 존슨이 현직 브래드 핀스태드를 앞서며 정당이 바뀌었습니다.",
+      "reason_ko": "12월 8일 주 개표위원회가 재검표 결과를 인증했습니다. 제이크 존슨이 현직 브래드 핀스태드를 317표 차로 이겼습니다.",
       "source_ids": [
+        "mpr_mn01_certification",
         "ap_minnesota_recount",
         "ap_turnover"
       ]

@@ -5,6 +5,7 @@ import { cnRegionColor, cnRegionForCode } from './special/chn-leaders.js';
 import { controlColor, controlCamp } from './special/divided-authority.js?v=2';
 import { loadPersonnel } from '../data/personnel-service.js';
 import { regionLeaderIndex } from './special/region-leaders.js?v=2';
+import { regionalExecutiveIndex, regionalExecutiveFill } from './special/regional-executives.js';
 
 const neutral = [51, 65, 85, 235];
 const selected = [14, 116, 144, 245];
@@ -157,7 +158,7 @@ const stateIndex = (country) => new Map(
 
 // fitView:false 는 카메라를 건드리지 않고 색만 바꾼다. 주를 누른 직후 "눌렀다"는 표시를 지도에
 // 먼저 주려고 같은 지도를 다시 칠할 때 쓴다 -- 사용자가 확대해 둔 시점이 되돌아가면 안 된다.
-export const renderCountryMap = async ({ host, country, selectedStateId = null, electionMode = false, isStale = null, fitView = true, onStateOpen, onRegionOpen = null, onCampOpen = null, onAreaOpen = null }) => {
+export const renderCountryMap = async ({ host, country, regionalExecutives = null, selectedStateId = null, electionMode = false, isStale = null, fitView = true, onStateOpen, onRegionOpen = null, onCampOpen = null, onAreaOpen = null }) => {
     // 중국 인사 자료는 경계 도형과 동시에 받는다 -- 차례로 받으면 지도가 그만큼 늦게 뜬다.
     const cnLeadersPromise = country.iso3 === 'CHN' ? loadCnLeaders() : null;
     // 나머지 나라: 지역을 누르면 그 지역 수장(인사 명단)이 뜬다. 명단도 경계와 동시에 받는다.
@@ -179,8 +180,17 @@ export const renderCountryMap = async ({ host, country, selectedStateId = null, 
         ? await Promise.race([cnLeadersPromise, new Promise((resolve) => { setTimeout(() => resolve(null), 3000); })])
         : null;
     const geo = withRelocatedExclaves(raw, country.iso3);
+    const mainland = country.iso3 === 'FRA' && fitView ? viewForGeometry({
+        features: (geo.features || []).filter((feature) => feature.properties?.type === 'Metropolitan department'),
+    }) : null;
+    const view = !fitView ? null : mainland
+        ? { ...mainland, zoom: mainland.zoom - 0.45 }
+        : viewForGeometry(geo);
     if (isStale?.()) return false;
+    const regionalData = await regionalExecutives;
     if (personnelPromise && country.personnel === undefined) country.personnel = await personnelPromise;
+    if (isStale?.()) return false;
+    const regionalIndex = regionalExecutiveIndex(regionalData);
     const leaders = areaMode ? regionLeaderIndex(country, geo.features || []) : null;
     const usaStates = country.iso3 === 'USA' ? stateIndex(country) : null;
     const layer = new host.layers.GeoJsonLayer({
@@ -195,13 +205,16 @@ export const renderCountryMap = async ({ host, country, selectedStateId = null, 
         getLineColor: [203, 213, 225, 190],
         getFillColor: (feature) => {
             const state = usaStates?.get(feature.properties?.code);
-            if (state?.id === selectedStateId) return selected;
+            if (state && state.id === selectedStateId) return selected;
             if (country.iso3 === 'USA' && electionMode) {
                 const stateId = feature.properties?.code?.replace(/^US-/, '');
                 return classColors[stateClass2024(stateId)];
             }
             if (country.control_map) return controlColor(country, feature.properties?.code) || neutral;
             if (cnLeaders) return cnRegionColor(cnLeaders, feature.properties?.code) || neutral;
+            const area = regionalIndex.get(feature.properties?.code);
+            const regionalColor = regionalExecutiveFill(regionalData, area);
+            if (regionalColor) return regionalColor;
             // 수장 명단이 있는 지역은 한 톤 밝게 -- 눌러 볼 수 있다는 표시.
             if (leaders?.has(feature.properties?.code)) return withLeader;
             return state ? partyColor(state.governor?.abbr) : neutral;
@@ -226,10 +239,13 @@ export const renderCountryMap = async ({ host, country, selectedStateId = null, 
         if (camp) onCampOpen(camp);
     } : areaMode ? (info) => {
         const feature = info?.object;
-        if (feature?.properties) onAreaOpen(feature, leaders.get(feature.properties.code) || []);
+        if (feature?.properties) {
+            const code = feature.properties.code;
+            onAreaOpen(feature, leaders.get(code) || [], regionalIndex.get(code));
+        }
     } : cnLeaders && onRegionOpen ? (info) => {
         const region = cnRegionForCode(info?.object?.properties?.code);
         if (region) onRegionOpen(region);
-    } : null, fitView ? viewForGeometry(geo) : null);
+    } : null, view);
     return true;
 };

@@ -60,6 +60,11 @@ export const extractionSchema = {
           method: { type: ['string', 'null'] }, quote: { type: 'string' },
           principal: { anyOf: [actorSchema, { type: 'null' }] },
           recipients: { type: 'array', items: actorSchema },
+          representatives: { type: 'array', items: {
+            type: 'object', additionalProperties: false,
+            properties: { name: { type: 'string' }, quote: { type: 'string' } },
+            required: ['name', 'quote'],
+          } },
         }, required: ['grain', 'date', 'summary_ko', 'issue', 'method', 'quote', 'principal', 'recipients'],
       },
     },
@@ -72,6 +77,7 @@ Return units only for reported actions performed by the registrant on behalf of 
 Do not turn news stories, forwarded articles, blank form questions, contact directories, or a general policy discussion into lobbying contacts.
 A contact requires an explicitly reported action and recipient. Otherwise use narrative with no invented recipients.
 Keep group contacts as a single unit. A name merely mentioned is not a recipient.
+Put a person in representatives only if the unit quote explicitly names that person performing the reported action on the registrant's behalf. Copy the specific words proving their role into their quote. Omit the field or return [] when an individual representative is unstated. A signature or filing contact alone is insufficient.
 Copy an exact quote for every unit and actor from this passage. Actor name must occur inside its actor quote.
 Use null/unknown for unstated principal, country, organization, department, role, date or ownership.
 Never infer a principal from the registration firm's other clients. Never infer government ownership from a company name.
@@ -114,7 +120,13 @@ export function validateExtraction(output, passage) {
     if (unit.grain === 'contact' && !unit.recipients.length) throw Error('Contact requires a reported recipient');
     if (unit.principal !== null) validateActor(unit.principal, passage.content);
     unit.recipients.forEach(actor => validateActor(actor, passage.content));
-    return { ...unit, review_status: 'machine_extracted', evidence: passage.locator };
+    const recipientNames = new Set(unit.recipients.map(actor => normalized(actor.name).toLowerCase()));
+    const representatives = Array.isArray(unit.representatives) ? unit.representatives.slice(0, 30).filter(actor =>
+      typeof actor?.name === 'string' && actor.name.trim() && actor.name.length <= 300
+      && !recipientNames.has(normalized(actor.name).toLowerCase())
+      && anchored(actor.quote, unit.quote)
+      && normalized(actor.quote).toLowerCase().includes(normalized(actor.name).toLowerCase())) : [];
+    return { ...unit, representatives, review_status: 'machine_extracted', evidence: passage.locator };
   });
 }
 
