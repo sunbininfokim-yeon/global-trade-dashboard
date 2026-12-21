@@ -1,7 +1,7 @@
 {
   "schema": "usa_congress_120_elect_v1",
   "as_of": "2026-12-02",
-  "generated_at": "2026-12-14T15:05:22+00:00",
+  "generated_at": "2026-12-21T06:41:55+00:00",
   "policy_ko": "120대 의회 당선자 집계. 119대 현직 명부와 별개 파일이며 현직 명부에 예측·판정을 쓰지 않는다. 'certified' 는 주 선거관리 기관의 인증 문서·공식 개표 URL 이 있는 의석만, 'ap_call' 은 AP 판정(공식 결과 아님)이다. 다수당 전망은 주 인증 의석만으로 과반이 되지 않는 한 '보도 기준'으로 표기한다.",
   "archival_note_ko": "2027-01-03 120대 의회 개원 후 현직 명부(usa_congress.json)는 congress.gov 120대 자료로 다시 만든다. 그 시점부터 이 파일은 선거 결과 기록(보관용)이다.",
   "sources": {
@@ -344,6 +344,10 @@
         "deadline": "2026-11-25"
       },
       {
+        "state": "AR",
+        "deadline": "2026-12-18"
+      },
+      {
         "state": "CA",
         "deadline": "2026-12-11"
       },
@@ -471,7 +475,7 @@
     ],
     "feed_collected_at": "2026-12-01T23:43:01+00:00",
     "feed_stale": true,
-    "checked_on": "2026-12-14"
+    "checked_on": "2026-12-21"
   },
   "seats": [
     {
@@ -23061,7 +23065,7 @@
     }
   ],
   "certification_checks": {
-    "checked_at": "2026-12-14T15:05:22+00:00",
+    "checked_at": "2026-12-21T06:41:55+00:00",
     "results": {
       "AK": {
         "url": "https://www.elections.alaska.gov/election-results/e/",
@@ -23071,9 +23075,9 @@
       },
       "AZ": {
         "url": "https://azsos.gov/elections/election-information/2026-election-info",
-        "http_status": 200,
-        "mentions_official": true,
-        "error": null
+        "http_status": null,
+        "mentions_official": null,
+        "error": "HTTPError: HTTP Error 403: Forbidden"
       },
       "GA": {
         "url": "https://results.sos.ga.gov/results/public/georgia/elections/11032026GeneralAndSpecialElection",
@@ -23151,6 +23155,7 @@
       "house:LA:6: stale (runoff, expected 2026-12-12)",
       "house:MN:1: stale (uncalled, expected 2026-12-08)",
       "AL: certification deadline 2026-11-25 passed, no certification URL in seed",
+      "AR: certification deadline 2026-12-18 passed, no certification URL in seed",
       "CA: certification deadline 2026-12-11 passed, no certification URL in seed",
       "CO: certification deadline 2026-11-30 passed, no certification URL in seed",
       "CT: certification deadline 2026-11-25 passed, no certification URL in seed",
