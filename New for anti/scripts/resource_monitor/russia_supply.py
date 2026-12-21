@@ -65,14 +65,50 @@ def evidence(cache):
     return dict(processing_references=[processing], equity_review=[review])
 
 
+# Editorial review links only. No automatic ownership, boundary or position edits.
+CASPIAN = "https://old.adilet.zan.kz/rus/docs/Z020000356_"
+REVIEW_REFERENCES = {
+    "gem-goget:L100000312326": ("Korchagin", "offshore", "operator_sector_statement",
+        "https://www.lukoil.com/PressCenter/Pressreleases/Pressrelease/lukoil-begins-exporting-oil-from-yu-korchagin",
+        "Yuri Korchagin"),
+    "gem-goget:L100000313933": ("Tsentralnoye", "offshore", "joint_development_protocol",
+        CASPIAN, "Protocol articles 2 and 4"),
+    "gem-goget:L100000313934": ("Imashevskoye", "onshore", "cross_border_exploration_agreement",
+        "https://old.adilet.zan.kz/eng/docs/P1000001346", "Imashevskoye agreement"),
+    "gem-goget:L100000318575": ("Khvalynskoye", "offshore", "joint_development_protocol",
+        CASPIAN, "Protocol articles 2 and 5"),
+    "gem-goget:L100000318923": ("Kruzenshternskoye (onshore)", "onshore", "shoreline_conflict",
+        None, None),
+    "gem-gcmt:M5660": ("Konyukhtinskaya-South", "unknown", "missing_coordinates", None, None),
+}
+
+
+def location_review(shard):
+    pending = {}
+    for site in shard:
+        if site["geo_check"] not in ("mismatch", None):
+            continue
+        fid = site["id"]
+        name, setting, reason, url, locator = REVIEW_REFERENCES[fid]
+        if (not site["name"].startswith(name + " ") or site["location"]["setting"] != setting
+                or (site["geo_check"] is None) != (reason == "missing_coordinates")):
+            raise ValueError(("Review changed location evidence", fid))
+        pending[fid] = dict(reason=reason, reference=url, locator=locator, checked="2026-12-21")
+    if pending.keys() != REVIEW_REFERENCES.keys():
+        raise ValueError("Refresh Russian location references")
+    return dict(sorted(pending.items()))
+
+
 def generate(cache, shard, summary, parse_owners):
     return dict(version=1, country_iso3="RUS", companies={k: company(cache, k, DIRECTORY) for k in DIRECTORY},
-                **connections(shard, summary, parse_owners), **evidence(cache))
+                location_review=location_review(shard), **connections(shard, summary, parse_owners), **evidence(cache))
 
 
 def validate(data, shard, summary, parse_owners):
     if data["country_iso3"] != "RUS" or data["version"] != 1 or data["companies"].keys() != DIRECTORY.keys():
         raise ValueError("Russia companies")
+    if data["location_review"] != location_review(shard):
+        raise ValueError("Russia location evidence")
     for lei, c in data["companies"].items():
         if (c["legal_name"] != DIRECTORY[lei]["legal_name"] or c["legal_address_country"] != "RU"
                 or (c.get("relationship_review") and c["ultimate_accounting_parent"])):

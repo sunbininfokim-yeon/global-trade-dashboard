@@ -345,7 +345,7 @@ class MetalsTests(unittest.TestCase):
         fujairah = self.sites["icmm:ICMM08231"]
         self.assertEqual({m["reporting_period"] for m in fujairah["metrics"]}, {"April-March"})
         self.assertEqual(len(self.files["audit/geo_check_report.json"]
-                             ["production_exclusions"]["source_or_comment"]), 1151)
+                             ["production_exclusions"]["source_or_comment"]), 1195)
 
     def test_metal_history_rejects_wrong_source_and_site(self):
         for k, v in [("source_key", "icmm"), ("facility_id", "COM01208.00"), ("commodity", "lithium")]:

@@ -3,6 +3,10 @@ from collections import Counter
 from copy import deepcopy
 import json
 import unittest
+from unittest.mock import patch
+
+from production import paired_coal
+from refresh_africa import guard, MONTHLY, RUS_MONTHLY, WELLS
 
 from build import owners
 from fetch_gem import DATA, RUS_GLEIF, SOURCES
@@ -40,7 +44,7 @@ class RussiaTests(unittest.TestCase):
         self.assertEqual(sum(bool(x["detail"].get("projects")) for x in fields), 52)
         self.assertEqual(sum(len(x["detail"].get("units", [])) for x in self.sites), 119)
         self.assertEqual(sum(m["basis"] == HISTORY_BASIS for x in self.sites for m in x["metrics"]), 692)
-        self.assertEqual(sum(m.get("source_key") == "jasansky" for x in self.sites for m in x["metrics"]), 58)
+        self.assertEqual(sum(m.get("source_key") == "jasansky" for x in self.sites for m in x["metrics"]), 564)
         for x in self.sites:
             if x["facility_type"] == "oil_refinery":
                 self.assertTrue(x["owners"])
@@ -107,3 +111,73 @@ class RussiaTests(unittest.TestCase):
         for lei in RUS_GLEIF:
             for part in ("entity", "ultimate"):
                 self.assertEqual(SOURCES[f"gleif_{lei}_{part}"]["license"], "CC0-1.0")
+
+    def test_coal_rows_must_match(self):
+        mined = dict(id="968", facility_id="COM00158.00", type="Coal mined",
+                     year="2007", material="Coking Coal", value_tonnes="1203000")
+        clean = dict(mined, id="967", type="Clean coal")
+        with patch("production.read_rows", return_value=[clean, mined]):
+            self.assertEqual(list(paired_coal(None)), [dict(mined, paired_row="coal:967")])
+        for rows in ([mined], [mined, clean, clean], [mined, dict(clean, value_tonnes="100")]):
+            with patch("production.read_rows", return_value=rows), self.assertRaises(ValueError):
+                list(paired_coal(None))
+
+    def test_gem_history_evidence(self):
+        expected = {"gem-gcmt:M0779": ("coal:968", 2007, 1203000),
+                    "gem-giomt:P100000128605": ("minerals:10418", 2005, 10800000),
+                    "gem-gist:P100000120812": ("processing:2632", 2010, 3270000)}
+        for fid, (row, year, value) in expected.items():
+            site = deepcopy(self.ids[fid])
+            m, = [r for r in site["metrics"] if r.get("row") == row]
+            self.assertEqual((m["year"], m["value"], m["unit"]), (year, value, "t"))
+            validate_record(site, "RUS")
+            if fid.startswith("gem-gcmt:"):
+                self.assertEqual(m.pop("paired_row"), "coal:967")
+                with self.assertRaises(ValueError):
+                    validate_record(site, "RUS")
+                m["paired_row"] = "coal:967"
+            m.pop("source_key")
+            with self.assertRaises(ValueError):
+                validate_record(site, "RUS")
+            m.update(source_key="jasansky", facility_id="COM01142.00")
+            with self.assertRaises(ValueError):
+                validate_record(site, "RUS")
+
+    def test_smelter_reporting_units(self):
+        site = deepcopy(self.ids["icmm:ICMM13814"])
+        units = [m for m in site["metrics"] if m.get("source_key") == "jasansky" and m["year"] == 2019]
+        self.assertCountEqual([(m["reporting_unit"], m["value"]) for m in units],
+                              [("Khakas Aluminium Smelter", 294000), ("Sayanogorsk Aluminium Smelter", 539000)])
+        units[0]["reporting_unit"] = units[1]["reporting_unit"]
+        with self.assertRaises(ValueError):
+            validate_record(site, "RUS")
+
+    def test_russian_supplement_coverage(self):
+        series = read(RUS_MONTHLY)
+        for key, start, count, raw in [
+                ("crude_ngpl_other", "2000-01", 320, "9906.5505033851"),
+                ("total_petroleum_liquids", "2000-01", 320, "9934.0509017351"),
+                ("other_liquids", "2004-01", 272, "0"),
+                ("refinery_gain", "2000-01", 320, "27.5003983500")]:
+            records = series[key]["countries"]["RUS"]
+            self.assertEqual(series[key]["unit"], "thousand barrels per day")
+            self.assertEqual(min(records), start)
+            self.assertGreaterEqual(len(records), count)
+            self.assertEqual(records["2026-08"][:2], [float(raw), raw])
+        files = {p.relative_to(DATA.parent): json.loads(p.read_bytes())
+                 for p in (DATA.parent / WELLS).glob("*.json")}
+        files.update({RUS_MONTHLY: series, MONTHLY: read(MONTHLY)})
+        guard(files, DATA.parent)
+        del series["refinery_gain"]["countries"]["RUS"]["2001-01"]
+        with self.assertRaisesRegex(ValueError, "refinery_gain"):
+            guard(files, DATA.parent)
+
+    def test_location_notes_do_not_approve_pending_sites(self):
+        review = self.supply["location_review"]
+        self.assertEqual(set(review), {x["id"] for x in self.sites if x["geo_check"] in (None, "mismatch")})
+        self.assertEqual(sum(bool(r["reference"]) for r in review.values()), 4)
+        self.assertEqual(review["gem-gcmt:M5660"]["reason"], "missing_coordinates")
+        invalid = deepcopy(self.supply)
+        invalid["location_review"]["gem-goget:L100000313934"]["approved"] = True
+        with self.assertRaisesRegex(ValueError, "location evidence"):
+            validate(invalid, self.sites, self.summary, owners)

@@ -14,7 +14,7 @@ from regional import REGIONS
 from latin_america import HISTORY_LINKS as LATIN_HISTORY
 from usgs import EXCLUDED
 from africa import HISTORY_LINKS as AFRICAN_HISTORY
-from russia import HISTORY_LINKS as RUSSIAN_HISTORY
+from russia import HISTORY_LINKS as RUSSIAN_HISTORY, GEM_HISTORY, SAYANOGORSK_UNITS
 
 HISTORY_LINKS = {**LATIN_HISTORY, **AFRICAN_HISTORY, **RUSSIAN_HISTORY}
 
@@ -64,6 +64,12 @@ def read_rows(archive, table):
         yield from csv.DictReader(TextIOWrapper(stream, encoding="utf-8-sig"))
 
 
+def history_target(uid):
+    if uid in GEM_HISTORY:
+        return GEM_HISTORY[uid][0]
+    return "icmm:" + LINKS[uid][0] if uid in LINKS else None
+
+
 def link_sites(archive, cross, shards):
     # Only query the pinned database's ID, name and country, never its geometry.
     with TemporaryDirectory() as tmp:
@@ -74,21 +80,64 @@ def link_sites(archive, cross, shards):
             sites = {}
             for uid, name, country in db.execute("SELECT facility_id, facility_name, country FROM facilities"):
                 iso = cross[country]
-                if uid not in LINKS:
+                target = history_target(uid)
+                if not target:
                     continue
-                target, expected, label = LINKS[uid]
-                if uid in sites or iso != expected or name != label:
-                    raise ValueError((uid, iso, name))
-                site, = [f for f in shards[iso] if f["id"] == "icmm:" + target]
-                if name not in [site["name"], *site["detail"].get("group_names", [])]:
-                    raise ValueError((uid, site["name"]))
+                site, = [f for f in shards[iso] if f["id"] == target]
+                if uid in GEM_HISTORY:
+                    _, label, current = GEM_HISTORY[uid]
+                    if iso != "RUS" or name != label or site["name"] != current:
+                        raise ValueError((uid, name, site["name"]))
+                else:
+                    _, expected, label = LINKS[uid]
+                    if (iso != expected or name != label
+                            or name not in [site["name"], *site["detail"].get("group_names", [])]):
+                        raise ValueError((uid, name, site["name"]))
+                if uid in sites:
+                    raise ValueError(uid)
                 sites[uid] = site
-    if sites.keys() != LINKS.keys() or len({s["id"] for s in sites.values()}) != len(sites):
+    grouped = defaultdict(set)
+    for uid, site in sites.items():
+        grouped[site["id"]].add(uid)
+    if (sites.keys() != LINKS.keys() | GEM_HISTORY.keys() or
+            any(len(ids) > 1 and ids != SAYANOGORSK_UNITS for ids in grouped.values())):
         raise ValueError("Incomplete or duplicate mine crosswalk")
     return sites
 
 
+def paired_coal(archive):
+    # The Russian release repeats each number in two rows. Keep the two source IDs,
+    # one value and no claim about independent clean-coal or raw-coal tonnage.
+    pairs = defaultdict(dict)
+    for row in read_rows(archive, "coal"):
+        if row["facility_id"] not in GEM_HISTORY:
+            continue
+        key = (row["facility_id"], row["year"], row["material"])
+        if row["type"] in pairs[key]:
+            raise ValueError(("Duplicate coal observation", key))
+        pairs[key][row["type"]] = row
+    for key, pair in pairs.items():
+        if set(pair) != {"Coal mined", "Clean coal"}:
+            raise ValueError(("Review coal coverage", key))
+        mined, clean = pair["Coal mined"], pair["Clean coal"]
+        if any(mined[k] != clean[k] for k in mined if k not in ("id", "type")):
+            raise ValueError(("Review distinct coal stages", key))
+        yield dict(mined, paired_row="coal:" + clean["id"])
+
+
 def series(table, row, materials):
+    if row["facility_id"] in GEM_HISTORY:
+        if table == "coal":
+            return "coal", "Coal mined / Clean coal (same reported value) / " + materials[row["material"]]
+        if table == "minerals":
+            if (row["type"], row["material"]) in {("Ore mined", "O.Fe"), ("Concentrate", "Con.Fe")}:
+                return "iron_ore", row["type"] + " / " + materials[row["material"]]
+        if table == "processing" and row["output"] in ("Crude steel", "Iron ore pellets"):
+            product = "steel" if row["output"] == "Crude steel" else "iron_ore"
+            return product, "Mass of output materials / " + row["output"]
+        return None, None
+    if table == "processing" and row["facility_id"] in RUSSIAN_HISTORY and row["output"] == "Primary aluminium":
+        return "aluminum", "Mass of output materials / Primary aluminium"
     if table == "minerals":
         code = row["material"]
         return ORES.get(code), "Ore mined / " + materials[code]
@@ -122,18 +171,20 @@ def attach_history(cache, cross, shards, audit):
                 year=int(row["year"]), owners_raw=row["owners"], operators_raw=row["operators"] or None,
                 source_key="jasansky", facility_id=uid, row="ownership:" + row["id"],
                 report_id=row["source_id"], title=ref["sources"], urls=ref["source_urls"]))
-        for table in ("minerals", "commodities", "processing"):
+        for table in ("minerals", "commodities", "processing", "coal"):
             column = "output_value_tonnes" if table == "processing" else "value_tonnes"
-            for row in read_rows(archive, table):
+            for row in (paired_coal(archive) if table == "coal" else read_rows(archive, table)):
                 uid = row["facility_id"]
-                if uid not in sites or not row[column] or row.get("type", "Ore mined") != "Ore mined":
+                if uid not in sites or not row[column]:
+                    continue
+                if uid not in GEM_HISTORY and row.get("type", "Ore mined") != "Ore mined":
                     continue
                 site = sites[uid]
                 report = reports[row["source_id"]]
                 ref = table + ":" + row["id"]
                 # Regional sources include calculated totals, third-party ore, gold
                 # equivalents and proxies from Canadian refining of Cuban material.
-                if uid in HISTORY_LINKS and row["comment"].strip() not in ("", "run-of-mine production"):
+                if (uid in HISTORY_LINKS or uid in GEM_HISTORY) and row["comment"].strip() not in ("", "run-of-mine production"):
                     excluded["unreviewed_or_derived_history"].append(ref)
                     continue
                 if EXCLUDED.search(str(report)) or UNVERIFIED.search(report["sources"] + " " + row["comment"]):
@@ -154,7 +205,11 @@ def attach_history(cache, cross, shards, audit):
                 site["metrics"].append(dict(kind="production", value=float(row[column]), unit="t",
                     year=year, basis=basis, commodity=product, reporting_period=period,
                     source_key="jasansky", facility_id=uid, row=ref, report_id=row["source_id"]))
-    if any(not site["metrics"] for site in sites.values()):
+                if table == "coal":
+                    site["metrics"][-1]["paired_row"] = row["paired_row"]
+                if uid in SAYANOGORSK_UNITS:
+                    site["metrics"][-1]["reporting_unit"] = LINKS[uid][2]
+    if {key[0] for key in seen} != sites.keys():
         raise ValueError("No usable observations for a reviewed link")
     audit["production_exclusions"] = dict(excluded)
     return dict(sorted(used.items()))

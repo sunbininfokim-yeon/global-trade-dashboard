@@ -59,17 +59,31 @@ def outlook(path, as_of):
     return result
 
 
-def liquids(path, scope=AFRICA):
+# Separate EIA series. None is calculated from the others or substituted for crude.
+RUSSIA_LIQUIDS = {
+    "crude oil, NGPL, and other liquids": "crude_ngpl_other",
+    "total petroleum and other liquids": "total_petroleum_liquids",
+    "other liquids": "other_liquids",
+    "refinery processing gain": "refinery_gain",
+}
+
+
+def liquids(path, scope=AFRICA, *, include_russia=False):
     result = {}
+    additional = {key: {} for key in RUSSIA_LIQUIDS.values()}
     with path.open(encoding="utf-8-sig", newline="") as stream:
         for line, row in enumerate(csv.DictReader(stream), 2):
             code = row["FIPSCODE"]
-            if code not in CODES or CODES[code][0] not in scope or row["PRODUCT"] != "NGPL":
+            if code not in CODES or CODES[code][0] not in scope:
                 continue
             iso, name = CODES[code]
+            product = row["PRODUCT"]
+            extra = RUSSIA_LIQUIDS.get(product) if include_russia and iso == "RUS" else None
+            if product != "NGPL" and not extra:
+                continue
             if (row["ACTIVITY"] != "production" or row["UNIT"] != "MBPD" or row["FREQUENCY"] != "M"
                     or row["GEOGRAPHY"].strip() != name or row["UNIT_DESCRIPTION"] != "thousand barrels per day"):
-                raise ValueError(("NGPL", line))
+                raise ValueError((product, line))
             if row["SOURCE_NAME"] != "Energy Information Administration, United States":
                 continue
             day, mon, year = row["DATE"].split("-")
@@ -77,9 +91,14 @@ def liquids(path, scope=AFRICA):
             if int(year) < 2000 or raw in ("", "--", "NA", "w"):
                 continue
             month = period(year + f"{MONTHS.index(mon)+1:02}")
-            series = result.setdefault(iso, {})
+            series = additional[extra] if extra else result.setdefault(iso, {})
             if (day != "01" or month > date.today().isoformat()[:7] or row["NOTE"].strip()
-                    or month in series or not math.isfinite(float(raw)) or float(raw) < 0):
-                raise ValueError(("NGPL", line))
+                    or month in series or not math.isfinite(float(raw))
+                    or (float(raw) < 0 and extra != "refinery_gain")):
+                raise ValueError((product, line))
             series[month] = [float(raw), raw, line]
+    if include_russia:
+        return result, {key: dict(basis=label + " / production", unit="thousand barrels per day",
+                                  columns=["value", "raw", "CSV record"], countries={"RUS": additional[key]})
+                        for label, key in RUSSIA_LIQUIDS.items()}
     return result

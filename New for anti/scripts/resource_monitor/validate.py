@@ -14,7 +14,8 @@ from usgs import map_entry, LINKS as USGS_LINKS, NATIONAL_PRODUCTS, SCOPE
 import africa_energy as ae
 from usgs_geo import POINTS, GIS_LINKS, WD_POINTS
 from review_queue import QUEUE_PATH, review
-from production import LINKS, UNVERIFIED, regional_metals
+from production import LINKS, UNVERIFIED, regional_metals, history_target
+from russia import GEM_HISTORY, SAYANOGORSK_UNITS
 from regional import (DETAILS, REGIONAL_TYPES, FURNACES, HISTORY_BASIS, JOINT_LINKS,
                       QUEUE, REGIONS, HISTORIES, HISTORY_REGION, coverage, in_scope)
 from build import owners, BUILD_SOURCES, DATA, METALS, MODULES, SOURCES, country_index, encode, generate, source
@@ -142,14 +143,27 @@ def validate_record(f, iso):
                          (uid in USGS_LINKS and fid == "icmm:ICMM" + USGS_LINKS[uid][1]))
                     and m["commodity"] in f["commodities"]
                     and m["scope"] in ("mine", "operator", "refinery", "project") and m["kind"] == "production", fid)
-        elif kind in TYPES:
-            target, expected_iso, _ = LINKS.get(m.get("facility_id"), (None, None, None))
-            require(key == "icmm" and (fid, iso) == ("icmm:" + str(target), expected_iso)
+        elif kind in TYPES or m.get("source_key") == "jasansky" or m.get("facility_id") in GEM_HISTORY:
+            uid = m.get("facility_id")
+            expected_iso = "RUS" if uid in GEM_HISTORY else LINKS.get(uid, (None, None, None))[1]
+            require((fid, iso) == (history_target(uid), expected_iso)
                     and m.get("source_key") == "jasansky" and m.get("commodity") in f["commodities"]
                     and m["kind"] == "production" and m["unit"] == "t" and 2000 <= m["year"] <= 2021
                     and m["reporting_period"] in (None, "July-June", "April-March")
-                    and re.fullmatch(r"(minerals|commodities|processing):[0-9]+", m["row"])
+                    and re.fullmatch(r"(minerals|commodities|processing|coal):[0-9]+", m["row"])
                     and re.fullmatch(r"det_[0-9]+", m["report_id"]), (fid, m))
+            if uid in GEM_HISTORY:
+                require(f["name"] == GEM_HISTORY[uid][2], fid)
+                if kind == "coal_mine":
+                    require(m["row"].startswith("coal:") and re.fullmatch(r"coal:[0-9]+", m.get("paired_row", ""))
+                            and m["row"] != m["paired_row"] and m["basis"].startswith("Coal mined / Clean coal"), fid)
+                elif kind == "steel_plant":
+                    require(m["basis"] == "Mass of output materials / Crude steel", fid)
+                else:
+                    require(kind == "ore_mine" and m["basis"] in {"Concentrate / Iron ore concentrate",
+                            "Ore mined / Ferrous ore", "Mass of output materials / Iron ore pellets"}, fid)
+            if uid in SAYANOGORSK_UNITS:
+                require(m.get("reporting_unit") == LINKS[uid][2], fid)
         require(m["kind"] in ("production", "reserves", "capacity") and number(m["value"])
                 and string(m["basis"]) and string(m["unit"]) and type(m["year"]) == int
                 and 1800 <= m["year"] <= int(f["source"]["release"][:4]), (fid, m))
@@ -291,7 +305,7 @@ def validate_summary(data, records, audit):
             require(equity.pop((fid, stake["row"]), None) == stake, fid)
         for r in detail.get("owner_history", []):
             require(r["source_key"] == "jasansky" and r["row"].startswith("ownership:")
-                    and "icmm:" + LINKS[r["facility_id"]][0] == fid and 2000 <= r["year"] <= 2020
+                    and history_target(r["facility_id"]) == fid and 2000 <= r["year"] <= 2020
                     and string(r["owners_raw"]) and string(r["title"])
                     and r["urls"].startswith(("http://", "https://")), fid)
     require(not equity, "unlinked equity rows")
@@ -341,19 +355,19 @@ def validate(bundle):
     require(manifest["russia_supply"] == russia_supply.OUTPUT and manifest["russia_supply_sha256"]
             == hashlib.sha256(encode(russia_supply.OUTPUT, ru)).hexdigest(), "Russia supply")
     russia_supply.validate(ru, shards["RUS"], bundle["country_summary.json"]["RUS"], owners)
-    metrics = [m for f in records.values() if f["facility_type"] in TYPES for m in f["metrics"]
-               if m["source_key"] == "jasansky"]
+    metrics = [m for f in records.values() for m in f["metrics"] if m.get("source_key") == "jasansky"]
     require(SOURCES["jasansky"]["license"] == "CC BY 4.0" and
             {m["report_id"] for m in metrics} == reports.keys() and
-            {m["facility_id"] for m in metrics} == LINKS.keys(), "production evidence")
+            {m["facility_id"] for m in metrics} == LINKS.keys() | GEM_HISTORY.keys(), "production evidence")
     for ref in reports.values():
         require(string(ref["title"]) and not UNVERIFIED.search(ref["title"]) and ref["urls"]
                 and all(u.startswith(("https://", "http://")) and " " not in u for u in ref["urls"]),
                 "invalid report")
-    rows = {m["row"] for m in metrics}
-    require(len(rows) == len(metrics) and
+    ids = [m[k] for m in metrics for k in ("row", "paired_row") if k in m]
+    rows = set(ids)
+    require(len(rows) == len(ids) and
             all(rows.isdisjoint(ids) for ids in audit["production_exclusions"].values()), "history rows")
-    print("Metal history", len(metrics), "observations,", len(LINKS), "facilities")
+    print("Mining and steel history", len(metrics), "observations,", len(LINKS) + len(GEM_HISTORY), "source IDs")
     for kind, (key, products) in TYPES.items():
         require(manifest["modules"][kind] == dict(facility_type=kind, source_key=key,
                                                  commodities=list(products)), kind)

@@ -1,6 +1,6 @@
 # 자원 모니터 정적 데이터
 
-[GEM 4종과 ICMM·호주 지질조사기관·IEA·Jasansky 외·USGS·Climate TRACE·Wikidata·GLEIF 자료](SOURCES.md)로 시설 19,700개와 시설 지표 34,360개를 제공한다.
+[GEM 4종과 ICMM·호주 지질조사기관·IEA·Jasansky 외·USGS·Climate TRACE·Wikidata·GLEIF 자료](SOURCES.md)로 시설 19,700개와 시설 지표 34,866개를 제공한다.
 현재 결과는 **검토용**이다. 좌표 불일치 95건과 좌표를 사용할 수 없는 619건을 검토 대기열에 기록했다.
 
 ## 실행
@@ -100,8 +100,8 @@ manifest의 regional_detail.southeast_asia는 11개 국가 코드, regional_type
 ## MENA·동남아 금속 연간 시계열
 
 - 사우디 제외 MENA와 동남아에서 ICMM 제련소 31개와 가공공장 1개를 보강했다. Mine이 포함된 복합 시설은 광산으로 한 번만 센다. Smelter와 Refinery가 함께 있으면 smelter로 두고 detail.asset_type의 원문도 보존한다. Sorowako와 COR Industri Indonesia는 원본의 ferronickel 표기를 유지하고 별도 채굴·가공 자료에 니켈이 명시된 두 ID만 nickel에 추가했다.
-- `production.py`의 LINKS는 검토한 184개 시설 ID 쌍이다. 그중 100개는 중남미·카리브해, 55개는 아프리카, 4개는 러시아에 있다. 국가, 이름과 ICMM 명칭 또는 그룹명이 모두 맞아야 연결한다. PT Smelting, Rio Tuba, Taganito는 그룹명으로 확인했다. 그룹 안 한 시설의 실적을 그룹 전체의 생산량으로 읽지 않는다. `facility_id`는 실적을 보고한 원본 시설이다.
-- Jasansky 시계열의 위치 출처는 ICMM, 생산량 출처는 `manifest.sources[metric.source_key]`다. `manifest.production_reports[metric.report_id]`가 원본이 인용한 보고서명과 URL 목록이다. `row`는 표 이름과 행 ID다. 동일한 facility_id, commodity, basis, unit, reporting_period별로 원본 연도를 정렬한다. 연간 광석 생산량, 금속 함유량, 제련·가공 산출량을 혼합하지 않는다. 결측 연도와 기간 미상(null)을 보간하지 않는다. April-March와 July-June은 종료 연도 기준이다.
+- `production.py`의 LINKS와 `russia.py`의 GEM_HISTORY에 검토한 보고 시설 ID가 228개 있다. 그중 100개는 중남미·카리브해, 55개는 아프리카, 48개는 러시아에 있다. 국가, 원본명, ICMM 시설·그룹명 또는 사전에 대조한 GEM 시설명을 확인한다. PT Smelting, Rio Tuba, Taganito는 그룹명으로 확인했다. 그룹 안 한 시설의 실적을 그룹 전체의 생산량으로 읽지 않는다. `facility_id`는 실적을 보고한 원본 시설이다.
+- Jasansky 시계열의 위치 출처는 각 시설의 ICMM 또는 GEM, 생산량 출처는 `manifest.sources[metric.source_key]`다. `manifest.production_reports[metric.report_id]`가 원본이 인용한 보고서명과 URL 목록이다. `row`는 표 이름과 행 ID다. 동일한 facility_id, commodity, basis, unit, reporting_period별로 원본 연도를 정렬한다. 연간 광석 생산량, 금속 함유량, 제련·가공 산출량을 혼합하지 않는다. 결측 연도와 기간 미상(null)을 보간하지 않는다. April-March와 July-June은 종료 연도 기준이다.
 - `audit/geo_check_report.json`의 regional_metals에 지역별 시설 유형, 위치 판정, 품목별 수록 연도와 생산 자료 유무가 있다. production_exclusions는 제외 사유별 원본 행 ID다. 자료가 없는 광종은 observations=null과 none_in_source로 둔다. 참고문헌만 있는 희토류 시설은 기존과 같이 처리한다.
 
 ## 미국 지질조사국(USGS) 최신 자료 연동
@@ -135,7 +135,7 @@ python3 -B -m unittest discover -s tests
 - EIA와 ANP는 원본을 임시 폴더에서 처리한다. ANP 좌표 검사는 기존 캐시의 Natural Earth 파일을 사용한다. 오프라인 실행은 `refresh_external.py --offline DIR`로 한다. DIR에는 EIA CSV 3개의 확장자를 .full로 바꾼 파일, wells.zip, prod23-01.zip부터 prod23-12.zip까지와 아래 월별 입력을 둔다. 변경 검토에는 해시와 이용 조건, 신규·누락 ID, 관측 감소, 추정 표시를 포함한다.
 - `public/data/energy_production/national_v1.json`은 EIA의 125개 국가·지역 연간 관측 9,344건을 보관한다. 2000년부터 2025년까지의 원유·가스·석탄을 각각 원단위로 쓴다. 출처별 결측 연도가 있다. AIA·BLM·CUW·MAF·SXM은 대응표에서 제외했다. 구 API 스크립트와 출력 경로가 같으므로 재현할 때는 CSV 빌더를 사용한다.
 - `index[iso].oil.count`에는 정유소가 포함된다. `oil.field_count`는 유전·가스전 고유 개수이고 `oil.refinery_count`는 정유소다. `oil_refinery`의 capacity는 모델 입력 용량이다. 가동 여부와 생산량으로 해석하지 않는다. 기준 연도에 이전 공시치가 쓰일 수 있다.
-- GOGET의 모회사 원문은 detail.parents_raw에 둔다. 프로젝트의 operator, owners_raw, parents_raw는 프로젝트에만 귀속한다. ICMM 시설의 detail.operator_history는 USGS 2024년 행을 가리킨다. 운영사 표기가 하나인 273곳만 출처 연도를 붙여 operator에 표시한다. detail.owner_history 135건은 131곳의 과거 소유 기록이다. 현재 지분으로 전용하지 않는다.
+- GOGET의 모회사 원문은 detail.parents_raw에 둔다. 프로젝트의 operator, owners_raw, parents_raw는 프로젝트에만 귀속한다. ICMM 시설의 detail.operator_history는 USGS 2024년 행을 가리킨다. 운영사 표기가 하나인 273곳만 출처 연도를 붙여 operator에 표시한다. detail.owner_history 146건은 141곳의 과거 소유 기록이다. 현재 지분으로 전용하지 않는다.
 - `public/data/wells/BRA/index.json`의 shards에 있는 16개 파일을 읽는다. id는 ANP의 고유 POCO에 anp:를 붙인다. 중복되는 CADASTRO는 참고값이다. 조회 시점에 PRODUZINDO로 표시되거나 2023년 이후 월별 기록에 연결된 유정 중 확정 좌표만 제공한다. 상태는 기준 시점으로 필터링해야 한다. monthly[YYYY-MM] 배열에는 원본 CSV 레코드 번호, Óleo (bbl/dia), Gás Natural Total (Mm³/dia)이 순서대로 들어간다. 추정·합산·결측 보충은 하지 않는다.
 - 공개 JSON이 바뀌는 작업은 별도 검토가 필요하다. 스케줄은 다운로드 검증과 보고까지만 한다. API 키, 원본, 로컬 자동화를 추가하지 않는다.
 
@@ -212,4 +212,11 @@ python3 -B -m unittest discover -s tests
 - `processing_references`는 좌표가 없는 솔리캄스크 희토류 추출 근거다. `equity_review`의 우도칸 지분 자료는 출처 간 불일치 때문에 지도와 확정 지분 이력에서 제외한다. 확인 전까지 양쪽 근거를 함께 보관한다.
 - 에너지 파일은 `../energy_production`에 있다. national_v1의 원유·건성 천연가스·석탄은 연간, monthly_v1의 리스 콘덴세이트 포함 원유와 russia_monthly_v1의 NGPL은 월간이다. NGPL은 가스 처리 과정에서 분리한 액체다. 천연가스 생산량 그래프에 쓰지 않는다.
 - 시추 자료는 `../wells/IHFC/index.json`의 shards에서 RUS.json을 찾는다. 스키마 이름은 ihfc-regional-v1이다. 198개 관측이 145개 지점으로 묶인다. 시추 지점의 이름에 여러 번호가 있어도 개별 유정으로 쪼개지 않는다.
-- 일반 시설은 `refresh.py`, 국가별 연간·월별 원유는 `refresh_external.py`, IHFC와 NGPL은 기존 `refresh_africa.py`가 함께 재생성한다. 월간 GitHub 점검은 고정 원본과 변경 여부를 대조한다. 공개본 변경은 검토 후 각 명령에 `--write-draft`를 붙여 수행한다. GLEIF는 gleif_russia.json, 정유소는 refinery_inputs.json의 대응표와 해시도 함께 확인한다.
+- 일반 시설은 `refresh.py`, 국가별 연간·월별 원유는 `refresh_external.py`, IHFC와 월별 석유 보조 계열은 기존 `refresh_africa.py`가 함께 재생성한다. 월간 GitHub 점검은 고정 원본과 변경 여부를 대조한다. 공개본 변경은 검토 후 각 명령에 `--write-draft`를 붙여 수행한다. GLEIF는 gleif_russia.json, 정유소는 refinery_inputs.json의 대응표와 해시도 함께 확인한다.
+
+### 러시아 생산 이력과 위치 검토
+
+- `source_key=jasansky`인 러시아 시설 생산 기록은 47곳의 보고 ID 48개, 564건이다. ICMM 이외의 GEM 시설에도 붙는다. 시설이 같아도 GEM 연산율·연간 보고량과 출처별로 따로 표시한다. 석탄은 원본 두 행의 값과 근거가 같을 때 `row`와 `paired_row`를 한 건에 보존한다. 원탄·정탄을 따로 더하지 않는다.
+- `icmm:ICMM13814`에서 두 제련소의 생산량은 `facility_id`별로 구분하고 `reporting_unit`으로 표시한다. 과거 소유 기록도 동일한 보고 ID에만 연결한다. 철광석은 원광·정광·펠릿을 `basis`별로 구분한다.
+- `energy_production/russia_monthly_v1.json`의 `ngpl`, `crude_ngpl_other`, `total_petroleum_liquids`, `other_liquids`, `refinery_gain`은 EIA 원문별 계열이다. 각 `countries.RUS[YYYY-MM]`의 순서는 값, 원문, CSV 레코드 번호다. 단위는 천 배럴/일이다. 합계 계열과 구성 계열은 범위가 겹친다. 정제 공정의 부피 증가는 정유소 처리량으로 쓰지 않는다. 기존 월이 사라지면 갱신을 중단한다.
+- `russia_supply.json`의 `location_review[시설 ID]`에서 위치 검토 사유와 참고 문서를 찾는다. 근거 미확보 시 reference와 locator가 null이다. 이 목록은 `review/decisions.json`의 승인과 별개다.

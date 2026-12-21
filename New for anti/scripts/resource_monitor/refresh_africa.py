@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from africa_wells import inventory, HEAT, SEA, CITATION, LICENCE
-from africa_monthly import STEO, OIL, outlook, liquids
+from africa_monthly import STEO, OIL, RUSSIA_LIQUIDS, outlook, liquids
 from extra_sources import marine_digest
 from fetch_gem import CACHE, DATA, public_file, verify
 from geo import World, boundaries
@@ -69,12 +69,13 @@ def stage(folder, cache, root, online):
         records=sum(map(len, sites.values())), excluded=held,
         geo=dict(Counter(x["geo_check"] for v in sites.values() for x in v)),
         shards={iso + ".json": len(v) for iso, v in sites.items()})
-    ngpl = liquids(paths["eiao"], AFRICA + RUSSIA)
+    ngpl, supplemental = liquids(paths["eiao"], AFRICA + RUSSIA, include_russia=True)
     files[RUS_MONTHLY] = dict(schema="russia-monthly-v1", inputs={"eiao": inputs["eiao"]},
                               license_url="https://www.eia.gov/about/copyrights_reuse.php",
                               source="U.S. Energy Information Administration",
                               ngpl=dict(basis="Natural gas plant liquids / production", unit="thousand barrels per day",
-                                        columns=["value", "raw", "CSV record"], countries={"RUS": ngpl.pop("RUS")}))
+                                        columns=["value", "raw", "CSV record"], countries={"RUS": ngpl.pop("RUS")}),
+                              **supplemental)
     files[MONTHLY] = dict(schema="africa-monthly-v1", inputs={k: inputs[k] for k in ("steo", "eiao")},
                           license_url="https://www.eia.gov/about/copyrights_reuse.php",
                           source="U.S. Energy Information Administration",
@@ -95,10 +96,11 @@ def guard(files, root):
         by_id = {r["id"]: r["location"] for r in files.get(WELLS / old.name, [])}
         if any(by_id.get(r["id"]) != r["location"] for r in read(old)):
             raise ValueError("Review removed or moved IHFC site: " + old.name)
-    russian = files[RUS_MONTHLY]["ngpl"]["countries"]["RUS"]
-    if not russian or ((root / RUS_MONTHLY).exists() and
-                        read(root / RUS_MONTHLY)["ngpl"]["countries"]["RUS"].keys() - russian.keys()):
-        raise ValueError("Review Russian NGPL coverage")
+    previous = read(root / RUS_MONTHLY) if (root / RUS_MONTHLY).exists() else {}
+    for key in ("ngpl", *RUSSIA_LIQUIDS.values()):
+        russian = files[RUS_MONTHLY][key]["countries"]["RUS"]
+        if not russian or (key in previous and previous[key]["countries"]["RUS"].keys() - russian.keys()):
+            raise ValueError("Review Russian monthly coverage: " + key)
     m = files[MONTHLY]
     if set(m["ngpl"]["countries"]) != set(AFRICA):
         raise ValueError("Missing NGPL coverage")

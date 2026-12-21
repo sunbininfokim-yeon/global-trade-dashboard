@@ -44,7 +44,7 @@ class EnrichmentTests(unittest.TestCase):
     def test_historical_participants(self):
         assets = [r for r in self.facilities if r["id"].startswith("icmm:")]
         owners = [r for r in assets if r["detail"].get("owner_history")]
-        self.assertEqual(len(owners),131)
+        self.assertEqual(len(owners),137)
         self.assertTrue(all(r["owners"] is None for r in owners))
         self.assertEqual(sum(bool(r["operator"]) for r in assets),273)
         self.assertTrue(all(r["operator"].endswith(" (USGS 2024)") for r in assets if r["operator"]))
