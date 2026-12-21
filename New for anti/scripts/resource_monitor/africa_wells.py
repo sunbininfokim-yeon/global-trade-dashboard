@@ -20,7 +20,8 @@ CITATION = ("Global Heat Flow Data Assessment Group et al. (2024). The Global He
 LICENCE = "https://creativecommons.org/licenses/by/4.0/"
 
 
-def drill_records(path, *, include_north=False):
+def drill_records(path, *, include_north=False, bbox=(-22, -39, 55, 26)):
+    x0, y0, x1, y1 = bbox
     with ZipFile(path) as archive:
         member, = [f for f in archive.infolist() if f.filename == "IHFC_2024_GHFDB_v.2026.03.txt"]
         if member.file_size > 100_000_000:
@@ -37,7 +38,7 @@ def drill_records(path, *, include_north=False):
                 if r["explo_method"] != "[Drilling]" or r["explo_purpose"] != "[Hydrocarbon]":
                     continue
                 lat, lon = float(r["lat_NS"]), float(r["long_EW"])
-                if not (-39 <= lat <= 26 and -22 <= lon <= 55) and not (include_north and lat >= 40):
+                if not (y0 <= lat <= y1 and x0 <= lon <= x1) and not (include_north and lat >= 40):
                     continue
                 if not re.fullmatch(r"R24-P\d{6}", r["ID_parent"]) or not re.fullmatch(r"R24-\d{6}", r["ID"]):
                     raise ValueError(r["ID"])

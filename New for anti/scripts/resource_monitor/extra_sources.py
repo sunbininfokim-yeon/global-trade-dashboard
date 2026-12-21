@@ -78,6 +78,14 @@ def watch_sources(data):
                     distribution_files=[info["url"].rsplit("/", 1)[1]])
             if key in ("eez", "arctic"):
                 extra[ident]["marine_sha256"] = info["marine_sha256"]
+    latam = data / "wells/latin_america/index.json"
+    if latam.exists():
+        from argentina_wells import LATEST, PIN
+        info = json.loads(latam.read_bytes())["marine"]
+        add("latin_eez", info["dataset"], "latin_sea.json", info)
+        extra["latin_eez"]["marine_sha256"] = info["marine_sha256"]
+        extra["ogim_release"] = dict(dataset="OGIM well source release", release=str(PIN["record"]),
+                                     public_file="ogim_release.json", download=LATEST)
     return extra
 
 
@@ -97,6 +105,9 @@ def rig_report(path, today=None):
         if any(len(seq) != len(data["by_country_drill_for"][key][target]) for target in ("oil","gas","misc")):
             raise ValueError("rig_count_v1 series alignment: " + key)
         regions[key] = seq[-1]["period"]
+    from latin_locations import check_rigs
+    from fetch_gem import DATA
+    check_rigs(data, json.loads((DATA / "country_crosswalk.json").read_bytes()))
     newest = max(series[-1]["period"] for series in data["by_country"].values() if series)
     y,m = map(int, latest.split("-"))
     gap = (today.year-y)*12 + today.month-m

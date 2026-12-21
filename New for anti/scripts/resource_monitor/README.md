@@ -232,3 +232,25 @@ python3 -B -m unittest discover -s tests
 `wells/IHFC/RUS.json`의 `label_scope`는 원본 이름의 번호 표기만 구별한다. 번호 하나(single_number) 126곳, 여러 번호 또는 범위(multiple_or_range) 28곳, 미분류(unclassified) 1곳이다. `publication_years`는 문헌 연도다. `depth`는 출처의 시추공 측정 깊이(m)다. 육상은 `map_region`, 해상은 `country_basis=VLIZ:5690`으로 근거를 구분한다. 생산 유정·시추 리그 수로 세지 않는다.
 
 재생성 전에 `refresh.py`의 공개 원본 캐시에서 `ne_10m_admin_1_states_provinces.zip`과 `Global_REE_occurrence_database.xlsx`를 확인한다. 오프라인 시추공 빌드는 `wells/IHFC/index.json`에 등록된 별도 북극해 응답 `arctic.json`도 필요하다. IHFC와 북극해 경계가 바뀌면 기존 판본을 검토한 후 교체한다.
+
+### 중남미·카리브해 위치 보강 · 2026-12-21
+
+`public/data/resource_monitor/manifest.json`의 `latin_america_supply`가 지정하는 파일에서 `countries[ISO3]`를 조회한다. 47개 국가·지역을 대상으로 한다.
+
+- `rig_key`가 있으면 `public/data/rig_count_v1.json`의 `by_country[rig_key]`와 `by_country_drill_for[rig_key]`를 읽는다. 월은 국가별 기간 배열을 따른다. 12개국 중 페루는 2026-04의 0이 마지막이며 5월 이후의 값은 없다. 키가 null이면 이 파일에 연결할 국가 계열이 없다.
+- `coal_locations`는 기존 GEM 시설 ID로 조회한다. 석탄광 52곳의 출처 행정구역과 지도 위치를 대조했다. 원본 좌표와 정확도는 기존 시설 파일에서 읽는다.
+- `rare_earth_geology.points`에서 원본 ID_No별 좌표를 조회한다. 지질 기록 168건 중 Deposit은 37건이다. 물음표가 붙은 범주도 구분한다. 광산 개수와 생산량으로 합산하지 않는다. 위치 주석이 있는 80건과 경계 불일치 24건은 held에 남겼다. null은 이 판본에 해당 지역 참조가 없는 경우다.
+
+시추 자료는 `public/data/wells/latin_america/index.json`의 shards에서 ISO3로 시작하는 경로를 읽는다. 아르헨티나의 `ARG/active-*.json`은 2025-02-04 기준 ACTIVE와 PRODUCING이 일치한 기록이다. `ARG/other-*.json`에는 폐공·관측·일시 중지 등의 다른 상태가 있다. 모든 지점의 위치는 WGS84이며 원본 기하와 속성 좌표가 일치해야 한다. 시추공명은 중복될 수 있으므로 id로 식별한다. source_id는 원본 FAC_ID, row는 해당 OGIM 판본의 fid다. 운영사 정보와 생산량을 구별한다.
+
+멕시코·볼리비아·페루·칠레의 `<ISO3>/ihfc.json`은 과거 탄화수소 탐사 시추 지점이다. 현재 생산 유정 수로 쓰지 않는다. 브라질은 기존 BRA 원본, 콜롬비아·베네수엘라는 SGC, 아르헨티나는 OGIM을 우선하므로 이 4개국에는 IHFC 지점을 중복으로 제공하지 않는다.
+
+```sh
+python3 -B refresh.py                            # 기존 시설 및 행정구역·희토류 검증
+python3 -B refresh_latin.py                      # 유정·시추 자료 검증과 차이 확인
+python3 -B refresh_latin.py --offline DIR        # heat.zip, latin_sea.json, parts/가 있는 외부 캐시
+python3 -B refresh_latin.py --write-draft        # 검토한 자료를 초안에 반영
+python3 -B -m unittest discover -s tests
+```
+
+온라인 빌드는 기본 캐시의 latin_wells 아래에 원본을 둔다. 경계 파일 world.json과 Natural Earth 국가 경계는 기존 시설 캐시에서 읽는다. OGIM은 고정 판본의 필요한 바이트 구간만 원래 오프셋에 배치해 SQLite 읽기 전용으로 조회한다. 다운받은 구간마다 SHA256을 대조하며 임시 파일은 다른 레이어 조회에 사용할 수 없다. 새 판본이 나오면 출처 카탈로그, 라이선스, 연속 FID 범위, 필요한 구간과 상태 분류를 다시 확인한다. 기존 위치의 삭제·이동이나 판본 교체는 검토 대상이다. 기존 월간 GitHub 점검은 새 배포판과 경계 원본 변경을 보고하며 자동 게시하지 않는다.

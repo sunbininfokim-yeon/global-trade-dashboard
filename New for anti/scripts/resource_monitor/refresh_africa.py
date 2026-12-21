@@ -11,7 +11,7 @@ from africa_wells import inventory, HEAT, SEA, CITATION, LICENCE
 from africa_monthly import STEO, OIL, RUSSIA_LIQUIDS, outlook, liquids
 from extra_sources import marine_digest
 from russia_drilling import ARCTIC
-from russia_locations import Provinces
+from location_layers import Provinces
 from fetch_gem import CACHE, DATA, SOURCES, public_file, verify
 from geo import World, boundaries
 from regional import AFRICA, RUSSIA

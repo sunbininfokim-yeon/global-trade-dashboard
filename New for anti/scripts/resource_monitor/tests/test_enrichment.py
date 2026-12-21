@@ -92,7 +92,7 @@ class EnrichmentTests(unittest.TestCase):
             number("NA")
 
     def test_watch_inputs(self):
-        self.assertEqual(len(SOURCES.keys()-BUILD_SOURCES.keys()),54)
+        self.assertEqual(len(SOURCES.keys()-BUILD_SOURCES.keys()),56)
         self.assertIn("ct",BUILD_SOURCES)
         with self.assertRaises(ValueError):
             verify("eia_coal", b"truncated")

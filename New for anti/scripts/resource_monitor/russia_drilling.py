@@ -33,8 +33,8 @@ def label_scope(name):
 def describe(record, rows, provinces):
     loc = record["location"]
     if loc["setting"] == "onshore":
-        region = provinces.lookup(loc["lon"], loc["lat"])
-        if not region or any(provinces.lookup(float(r["long_EW"]), float(r["lat_NS"])) != region for r in rows):
+        region = provinces.lookup(loc["lon"], loc["lat"], "RU")
+        if not region or any(provinces.lookup(float(r["long_EW"]), float(r["lat_NS"]), "RU") != region for r in rows):
             raise ValueError(("Review drilling site region", record["id"]))
         record["map_region"] = region
     record["label_scope"] = "unclassified" if record["aliases"] else label_scope(record["name"])

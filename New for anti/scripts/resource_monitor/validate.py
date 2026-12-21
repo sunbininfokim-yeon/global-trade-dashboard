@@ -10,6 +10,7 @@ from pathlib import Path
 from metals import TYPES, GA_IDS, PRODUCTS, EXTRA_PRODUCTS
 import africa_supply
 import russia_supply
+import latin_locations
 from usgs import map_entry, LINKS as USGS_LINKS, NATIONAL_PRODUCTS, SCOPE
 import africa_energy as ae
 from usgs_geo import POINTS, GIS_LINKS, WD_POINTS
@@ -351,6 +352,10 @@ def validate(bundle):
     require(manifest["africa_supply_sha256"] == hashlib.sha256(
         encode(africa_supply.OUTPUT, bundle[africa_supply.OUTPUT])).hexdigest(), "Africa supply checksum")
     africa_supply.validate(bundle[africa_supply.OUTPUT], bundle["country_summary.json"], shards, owners)
+    latin = bundle[latin_locations.OUTPUT]
+    require(manifest["latin_america_supply"] == latin_locations.OUTPUT and manifest["latin_america_supply_sha256"]
+            == hashlib.sha256(encode(latin_locations.OUTPUT, latin)).hexdigest(), "Latin America supply")
+    latin_locations.validate(latin, shards)
     ru = bundle[russia_supply.OUTPUT]
     require(manifest["russia_supply"] == russia_supply.OUTPUT and manifest["russia_supply_sha256"]
             == hashlib.sha256(encode(russia_supply.OUTPUT, ru)).hexdigest(), "Russia supply")
@@ -427,6 +432,8 @@ def main():
         print("Verified against pinned workbooks and map. Missing crosswalk entries: 0")
     if args.data.resolve() == DATA.resolve():
         from extra_sources import rig_report, watch_sources
+        from refresh_latin import validate_public
+        validate_public()
         watch_sources(DATA.parent)
         print(rig_report(DATA.parent / "rig_count_v1.json"))
     if bundle["manifest.json"]["review_required"] and not args.draft:

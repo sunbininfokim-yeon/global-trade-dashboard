@@ -58,6 +58,9 @@ def project_rows(content):
 
 
 def verify(key, content):
+    if key == "ogim_release":
+        from argentina_wells import verify_release
+        return verify_release(content)
     source = SOURCES[key]
     if "data_sha256" in source:
         data = project_rows(content) if key == "africa_projects" else json.loads(content)["data"]
