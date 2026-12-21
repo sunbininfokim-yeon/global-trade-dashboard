@@ -105,9 +105,11 @@ def rig_report(path, today=None):
         if any(len(seq) != len(data["by_country_drill_for"][key][target]) for target in ("oil","gas","misc")):
             raise ValueError("rig_count_v1 series alignment: " + key)
         regions[key] = seq[-1]["period"]
-    from latin_locations import check_rigs
+    from latin_locations import check_rigs, RIG_KEYS
     from fetch_gem import DATA
     check_rigs(data, json.loads((DATA / "country_crosswalk.json").read_bytes()))
+    for name in RIG_KEYS.values():
+        regions[name] = data["by_country"][name][-1]["period"]
     newest = max(series[-1]["period"] for series in data["by_country"].values() if series)
     y,m = map(int, latest.split("-"))
     gap = (today.year-y)*12 + today.month-m

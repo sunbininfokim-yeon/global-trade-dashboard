@@ -378,3 +378,20 @@ ISO_A3가 -99인 22건은 audit.boundary_exceptions에 남긴다. 프랑스와 �
 **월별 자료** — [EIA International petroleum monthly](https://www.eia.gov/international/data/csv/petroleum_monthly.csv), [재사용 조건](https://www.eia.gov/about/copyrights_reuse.php). 12월 21일 다시 받은 원본이 기존 monthly_eiao와 일치했다. EIA 자체 생산 계열에서 NGPL 10,896개 관측치, 42개 국가·지역을 추출했다. 원문 숫자와 CSV 레코드 번호를 같이 보존한다. [브라질 ANP](https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/fase-de-desenvolvimento-e-producao)의 해상 2026 CSV도 동일했고 육상은 3분기까지 목록에 있었다. [아르헨티나 Capítulo IV](https://www.datos.gob.ar/es/dataset/energia-produccion-petroleo-gas-por-pozo-capitulo-iv/archivo/energia_fb7a47a0-cba9-4667-a004-6f6c1c346c23)의 2026 CSV는 원본 서버 연결 시간 초과로 수록하지 않았다.
 
 **희토류와 위치 검토** — [USGS MYB III 2024](https://doi.org/10.5066/P1KEQASH) CC0 시설표에서 FAC_BRA0246_01과 FAC_BRA0288_01의 운영사, 지분, 용량 기준과 원문 상태를 구분했다. 용량 코드 E를 출처 추정치로 표시하고 실제 생산량에 넣지 않는다. 두 시설 모두 좌표는 비워 두었다. [VLIZ Marine Regions](https://www.marineregions.org/disclaimer.php)의 동일한 EEZ와 Natural Earth 행정구역은 검토 대기열을 설명하는 부가 자료다. 표시 국가나 좌표를 바꾸지 않았다.
+
+### 중남미 국내 원본 2차 검토 · 2026-12-22
+
+수집일은 한국 시간 기준이다. URL, 바이트 수, SHA256, 판본, 사용 조건 및 출처는 latin_inputs.json에 기록했다. 미국 EIA 월간 석유 통계에 포함된 NGPL과 브라질 천연가스 통계를 구분한다.
+
+| 원본 | 선택한 행과 사용 방법 |
+|---|---|
+| [브라질 ANP 월보](https://www.gov.br/anp/pt-br/centrais-de-conteudo/publicacoes/boletins-anp/boletim-mensal-da-producao-de-petroleo-e-gas-natural) | 2025년 1월~2026년 10월 22개 판본. Produção de petróleo e gás por estado의 Total 행에서 Petróleo와 Gás Natural을 가져왔다. 원문 bbl/d와 Mm³/d를 보존했다. 주나 유역 수치에서 계산하지 않았다. |
+| [에콰도르 Salinas](https://doi.org/10.17632/bw2bgtjw98.1) | Freire, D. 외 4인, Mendeley Data v1, 2026-04-13, CC BY 4.0. 정부 자료와 현장 확인을 바탕으로 작성한 조사다. CSV와 GeoPackage에서 Well ID, 경위도, EPSG 4326 지오메트리를 대조했다. 반올림 전후 두 지도에 포함되는 194건만 수록했다. 소재지 외 사회·환경 지표와 다른 레이어는 사용하지 않았다. ZIP 재생성 시 내부 두 파일의 배포자 SHA256과 크기를 대조한다. |
+| [ANP 브라질 유전 계약 자료](https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/fase-de-desenvolvimento-e-producao) | extracao-campo.csv와 extracao-campo-concessionarios.csv를 CODIGO_CAMPO로 연결하고 국가, 이름, 주, 분지, 육·해상을 확인했다. 코드와 GEM ID의 명시적 대응표만 허용한다. 기존 Government unit ID와 ANP 코드는 별도 체계다. 참여사 157건의 원문 지분율과 운영사 표기를 보존했다. |
+| [칠레 COCHILCO](https://www.cochilco.cl/web/historico-produccion-de-cobre-y-molibdeno/) | [정부 공개 목록](https://datos.gob.cl/dataset/historico-produccion-de-cobre-y-molibdeno)에 CC0로 표시된 월별 구리 XLSX. 2014년 1월~2026년 9월의 광산별 판매 가능 구리 생산량을 순동 함량 천 톤 단위로 수록했다. 원본 제공 업체의 정기 보고치다. 국가·회사 합계와 연간 행은 제외했다. 명칭이 중복되거나 기업과 광산을 구별할 수 없는 열은 보류했다. |
+| [ANP 2026 연감](https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/anuario/anuario-estatistico-2026-dados-abertos) | 표 2.35의 정유소와 시·주를 [경제주체 목록](https://www.gov.br/anp/pt-br/centrais-de-conteudo/publicacoes/anuario-estatistico/arquivos-anuario-estatistico-2026/outras-pecas-documentais/lista-de-agentes-economicos-2026.pdf) 6~7쪽과 대조했다. PERTENCENTE À를 당시 소속으로 기록했다. |
+| [브라질 에너지연구원 EPE](https://www.gov.br/mme/pt-br/assuntos/secretarias/petroleo-gas-natural-e-biocombustiveis/gt-rcnpe-10-2024/subgrupos/subgt02/ne-epe-dpg-sdb-2025-81_cnpe_10_subgt_02_aviacao.pdf) | 2025년 10월 24일자 기술자료 12쪽에서 세 정유소의 운영사 변경 사실과 연도만 기록했다. 항공유 생산 비중과 소유 지분율을 구분한다. |
+
+브라질 연방정부의 직접 공개 데이터는 [Decreto 8.777/2016 제4조](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm)에 따라 출처를 표시했다. PDF 원본·도표·제3자 조사표는 재배포하지 않는다.
+
+[아르헨티나 SESCO](https://datos.gob.ar/dataset/energia-produccion-petroleo-gas-sesco)는 두 정부 서버의 ZIP 및 원유·가스 CSV 연결 시간 초과로 보류했다. 베네수엘라 VE360의 Pozos 레이어는 재사용 허가가 확인되지 않았다. [Baker Hughes 국제 보고서](https://rigcount.bakerhughes.com/intl-rig-count)는 2026년 12월 4일 게시본의 다운로드가 HTTP 403을 반환했다. 기존 리그 자료를 유지한다. EIA가 인용한 Oil & Gas Journal 유료 조사표는 배제했다.

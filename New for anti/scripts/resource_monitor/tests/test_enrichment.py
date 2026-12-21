@@ -92,7 +92,8 @@ class EnrichmentTests(unittest.TestCase):
             number("NA")
 
     def test_watch_inputs(self):
-        self.assertEqual(len(SOURCES.keys()-BUILD_SOURCES.keys()),55)
+        self.assertEqual(len(SOURCES.keys()-BUILD_SOURCES.keys()),57)
+        self.assertTrue({"anp_months", "cl_copper_license"} <= SOURCES.keys())
         self.assertIn("latin_eez", BUILD_SOURCES)
         self.assertIn("ct",BUILD_SOURCES)
         with self.assertRaises(ValueError):

@@ -12,12 +12,14 @@ from urllib.request import urlopen
 
 from openpyxl import load_workbook
 from check_usgs import check_catalog
+import latin_primary
 from extra_sources import watch_sources, anp_digest, marine_digest, ihfc_files
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parents[1] / "public/data/resource_monitor"
 CACHE = Path.home() / ".cache/resource_monitor"
 BUILD_SOURCES = json.loads((HERE / "sources.json").read_text())
+BUILD_SOURCES.update(latin_primary.PINS)
 for ident, pin in json.loads((HERE / "refinery_inputs.json").read_text()).items():
     if not ident.isdigit():
         raise ValueError("Invalid Climate TRACE ID")
@@ -45,7 +47,7 @@ for lei, record in {**GLEIF, **RUS_GLEIF}.items():
             citation="GLEIF, " + lei + ", accessed " + record["collected"],
             collected=record["collected"], **record[part])
 # The GitHub watch imports SOURCES. Keep external feeds out of the GEM build/cache.
-SOURCES = dict(BUILD_SOURCES)
+SOURCES = dict(BUILD_SOURCES, **latin_primary.WATCH)
 if (DATA.parent/"energy_production/national_v1.json").exists() and (DATA.parent/"wells/BRA/index.json").exists():
     SOURCES.update(watch_sources(DATA.parent))
     if "latin_eez" in SOURCES:
@@ -62,6 +64,11 @@ def project_rows(content):
 
 
 def verify(key, content):
+    if key in latin_primary.WATCH:
+        return latin_primary.check_catalog(key, content)
+    if key == "salinas2026":
+        latin_primary.unzip(content)
+        return
     if key == "ogim_release":
         from argentina_wells import verify_release
         return verify_release(content)

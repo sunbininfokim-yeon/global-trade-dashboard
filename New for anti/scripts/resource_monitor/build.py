@@ -15,6 +15,7 @@ import africa_energy
 import africa_supply
 import russia_supply
 import latin_locations
+import latin_primary
 from usgs_geo import geocoded_sites, WD_POINTS
 from metals import EXTRA_PRODUCTS, TYPES, metal_index, mine_sites, refineries, refinery_references
 from production import attach_history, regional_metals
@@ -386,6 +387,10 @@ def generate(cache, cross):
     output[africa_supply.OUTPUT] = africa_supply.generate(cache, cross, summary, shards, owners)
     manifest["africa_supply_sha256"] = hashlib.sha256(
         encode(africa_supply.OUTPUT, output[africa_supply.OUTPUT])).hexdigest()
+    manifest["latin_primary"] = latin_primary.OUTPUT
+    output[latin_primary.OUTPUT] = latin_primary.build(cache, world, display, shards)
+    manifest["latin_primary_sha256"] = hashlib.sha256(
+        encode(latin_primary.OUTPUT, output[latin_primary.OUTPUT])).hexdigest()
     manifest["latin_america_supply"] = latin_locations.OUTPUT
     output[latin_locations.OUTPUT] = latin_locations.build(cache, shards, world, display, cross, queue)
     manifest["latin_america_supply_sha256"] = hashlib.sha256(

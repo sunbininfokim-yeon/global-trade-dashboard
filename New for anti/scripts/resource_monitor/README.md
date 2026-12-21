@@ -272,3 +272,23 @@ python3 -B validate.py --draft
 - ownership_review.json은 정유소별 기존 소유주와 새 소유주, 변경된 원본 메타데이터를 비교한다. 정유소의 이름·국가·좌표 변경, 소유주 전부 누락, 과거 월 삭제는 중단 사유다. 검토 후 refinery_inputs.json에 승인한 핀을 적용하고 refresh.py로 재생성한다. 자동 적용하지 않는다.
 - OGIM과 IHFC는 refresh_latin.py로 대조한다. OGIM 새 판본은 구간과 출처를 다시 확인해야 한다. ARG, MEX, PER, BOL의 지점은 OGIM 자료를 먼저 읽는다. MEX, PER, BOL에서 ihfc.json은 과거 탐사 기록 전용이다. 두 자료의 개수를 합쳐 현재 유정 수로 쓰지 않는다.
 - 시설 빌드에는 추가로 latin_sea.json이 필요하다. fetch_gem.py의 공개 자료 수집 또는 온라인 refresh.py가 받는다. 검토 대기열의 해상 판정 근거로만 사용한다.
+
+### 중남미 국내 원본 보강 · 2026-12-22
+
+`manifest.json`의 `latin_primary`가 가리키는 `latin_primary.json`에서 BRA, CHL, ECU를 읽는다. 기존 국가 시설·유정·국가 통계 파일은 유지한다. 새 시설 유형이나 원자재 키를 추가하지 않았다.
+
+- BRA.monthly는 ANP가 발표한 월별 전국 원유·천연가스 일평균이다. ANP 표의 원문 단위를 그대로 표시한다. EIA 원유·리스 콘덴세이트 및 NGPL과 별개다.
+- BRA.concessions.fields와 BRA.refinery_groups.sites는 기존 GEM·Climate TRACE 시설 ID로 조회한다. 계약 지분, 소속 그룹, 운영사 변경 이력은 각각 의미가 다르다.
+- ECU.wells는 살리나스 조사 표본이다. 전체 에콰도르 유정이나 현재 가동 수로 표시하지 않는다. status_raw는 숫자 코드 원문이다.
+- CHL.copper.series는 월별 출처 열로 나눈다. 각 항목의 id가 기존 광산 ID다. 같은 광산에도 제품별로 두 열이 있을 수 있다. 보고된 0을 보존하고 누락 월을 보간하지 않는다.
+
+`latin_inputs.json`은 고정 원본 목록, `latin_links.json`은 승인한 시설 ID·표기 대조표다. 월간 점검은 브라질 월보 목록, 칠레 이용 조건과 파일 변경을 검사한다. 신규 월보를 추가할 때 원문 기간, 표의 Total 행과 단위, 실제 페이지, 원본 메타데이터를 검토한다. 브라질 월보는 2025년 12월에 연간 부록이 앞에 붙어 21쪽이다. 다른 이번 판본은 11쪽이다. 새 원본을 승인한 뒤 기존 refresh.py와 validate.py를 사용한다.
+
+```sh
+python3 -B refresh.py --cache "$CACHE"
+python3 -B refresh.py --cache "$CACHE" --offline --write-draft
+python3 -B validate.py --cache "$CACHE" --draft
+python3 -B -m unittest discover -s tests
+```
+
+유료 원본을 인용한 표, 국가별 자료가 없는 월, 변경된 ID의 미확정 연결은 그대로 보류한다. 공개본 변경은 검토 후 별도 PR로 진행한다.
