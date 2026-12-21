@@ -20,7 +20,8 @@ ROOT = DATA.parent / "wells/latin_america"
 BBOX = (-120, -57, -32, 34)
 SEA = ("https://geo.vliz.be/geoserver/MarineRegions/wfs?service=WFS&version=1.0.0"
        "&request=GetFeature&typeName=eez&outputFormat=application/json&bbox=" + ",".join(map(str, BBOX)))
-# One inventory per country. Do not merge on coordinates or transliterated names.
+# Skip historical layers for existing national feeds. Keep the original MEX, PER and BOL
+# IHFC layers separate from new OGIM inventories. Never join on transliterated names.
 EXISTING = {"BRA": "BRA", "COL": "SGC", "VEN": "SGC", "ARG": "OGIM"}
 
 
@@ -111,29 +112,42 @@ def stage(folder, cache):
     maps = boundaries(cache), World(json.loads(raw_world))
     zones = ocean(sea)
     historical_sites, held = historical(heat, maps, zones)
-    wells, excluded = ogim.inventory(folder / "parts", *maps, lambda x, y: classify(x, y, True, maps, zones))
-    files = {**historical_sites, **wells}
+    files = historical_sites.copy()
+    coords = {(r["location"]["lon"], r["location"]["lat"]) for rows in files.values() for r in rows}
+    sources = dict(ihfc=dict(citation=CITATION, license="CC BY 4.0", input="../IHFC/index.json",
+                            sha256=SOURCES["africa_ihfc"]["sha256"], excluded=held))
+    for iso, (src, agency, _, date_raw, _, _) in ogim.SOURCES.items():
+        wells, excluded = ogim.inventory(folder / "parts", *maps, lambda x, y: classify(x, y, True, maps, zones),
+                                          iso, coords)
+        files.update(wells)
+        sources["ogim" + str(src)] = dict(citation=ogim.CITATION, source=agency, src_id=src,
+            source_date=date_raw, release="2026-11-24", input=ogim.PIN, excluded=excluded)
     counts = {rel: len(v) for rel, v in sorted(files.items())}
-    files["index.json"] = dict(schema="latin-wells-v1", marine=marine, shards=counts,
-        sources=dict(ihfc=dict(citation=CITATION, license="CC BY 4.0", input="../IHFC/index.json",
-                               sha256=SOURCES["africa_ihfc"]["sha256"], excluded=held),
-                     ogim105=dict(citation=ogim.CITATION, source="Argentina Secretary of Energy", src_id=105,
-                                  source_date="2025-02-04", release="2026-11-24", input=ogim.PIN, excluded=excluded)),
-        changes="Oil and gas wells from Argentine records and historical IHFC drilling sites elsewhere. "
-                "Checked WGS84 on two maps, marine sites checked against VLIZ. No field matching or inferred status.")
+    files["index.json"] = dict(schema="latin-wells-v1", marine=marine, shards=counts, sources=sources,
+        changes="Government well inventories via OGIM. Historical IHFC sites form a separate layer. "
+                "Do not combine layer counts. WGS84 on two maps, offshore checked against VLIZ. "
+                "No field matching or inferred status.")
     return files
 
 
 def validate(files):
     index = files["index.json"]
     info = index["sources"]
-    if (index["schema"] != "latin-wells-v1" or info["ogim105"]["input"] != ogim.PIN
-            or info["ihfc"]["sha256"] != SOURCES["africa_ihfc"]["sha256"] or index["marine"]["url"] != SEA):
+    if (index["schema"] != "latin-wells-v1" or info["ihfc"]["sha256"] != SOURCES["africa_ihfc"]["sha256"]
+            or index["marine"]["url"] != SEA or index["marine"]["marine_sha256"] != SOURCES["latin_eez"]["marine_sha256"]):
         raise ValueError("Review well sources")
     totals = Counter()
+    expected = {"ihfc": 314}
+    for iso, (src, agency, _, stamp, first, last) in ogim.SOURCES.items():
+        key = "ogim" + str(src)
+        expected[key] = last - first + 1
+        if (info[key]["input"] != ogim.PIN or info[key]["source_date"] != stamp or info[key]["src_id"] != src
+                or info[key]["source"] != agency):
+            raise ValueError(("Review OGIM source", iso))
     for path, count in index["shards"].items():
-        totals["ogim105" if path.startswith("ARG/") else "ihfc"] += count
-    for key, total in (("ogim105", ogim.LAST - ogim.FIRST + 1), ("ihfc", 314)):
+        iso, name = path.split("/")
+        totals["ihfc" if name == "ihfc.json" else "ogim" + str(ogim.SOURCES[iso][0])] += count
+    for key, total in expected.items():
         if totals[key] + sum(info[key]["excluded"].values()) != total:
             raise ValueError(("Review well coverage", key))
     if index["shards"] != {p: len(rows) for p, rows in files.items() if p != "index.json"}:
@@ -146,7 +160,7 @@ def validate(files):
         for r in files[rel]:
             loc = r["location"]
             xy = loc["lon"], loc["lat"]
-            if (r["id"] in ids or xy in coords or r["country_iso3"] != iso or not r["name"]
+            if (r["id"] in ids or xy in coords or r["country_iso3"] != iso or not ogim.known(r["name"])
                     or not (-120 <= xy[0] <= -32 and -57 <= xy[1] <= 34) or any(round(v, 5) != v for v in xy)
                     or (loc["setting"], r["geo_check"]) not in (("onshore", "ok"), ("offshore", "offshore_ok"))):
                 raise ValueError(("Invalid site", r["id"]))
@@ -161,6 +175,20 @@ def validate(files):
                         or rel.startswith("ARG/active-") != (r["status_raw"] == "ACTIVE")
                         or (r["status_raw"] == "ACTIVE") != (r["status_ogim"] == "PRODUCING")):
                     raise ValueError(("Argentine well", r["id"]))
+            elif not rel.endswith("/ihfc.json"):
+                src, _, _, _, first, last = ogim.SOURCES[iso]
+                identity = (iso, r["source_id"])
+                if (r["source_key"] != "ogim" + str(src) or not first <= r["row"] <= last
+                        or r["row"] in source_rows or not r["id"].startswith("ogim:")
+                        or rel != f"{iso}/inventory-{int(r['id'][5:]) % 16:x}.json"
+                        or (r["source_id"] and identity in source_ids)
+                        or (iso == "MEX" and (r["status_raw"] in ("ACTIVE", "PRODUCER WITH TEMPORARY FACILITIES"))
+                            != (r["status_ogim"] == "PRODUCING"))
+                        or (iso == "MEX" and (r["operator"] is not None or r["source_id"] is not None))
+                        or (iso in ("PER", "BOL") and (r["status_raw"] is not None or r["status_ogim"] is not None))):
+                    raise ValueError(("Invalid OGIM well", r["id"]))
+                source_rows.add(r["row"])
+                source_ids.add(identity)
             elif (r["source_key"] != "ihfc" or not r["reference_ids"] or not r["id"].startswith("ihfc:")
                   or r["status_raw"] is not None or r["operator"] is not None):
                 raise ValueError(("Historical drilling record", r["id"]))

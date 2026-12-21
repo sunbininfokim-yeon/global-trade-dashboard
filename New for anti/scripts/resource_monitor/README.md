@@ -254,3 +254,21 @@ python3 -B -m unittest discover -s tests
 ```
 
 온라인 빌드는 기본 캐시의 latin_wells 아래에 원본을 둔다. 경계 파일 world.json과 Natural Earth 국가 경계는 기존 시설 캐시에서 읽는다. OGIM은 고정 판본의 필요한 바이트 구간만 원래 오프셋에 배치해 SQLite 읽기 전용으로 조회한다. 다운받은 구간마다 SHA256을 대조하며 임시 파일은 다른 레이어 조회에 사용할 수 없다. 새 판본이 나오면 출처 카탈로그, 라이선스, 연속 FID 범위, 필요한 구간과 상태 분류를 다시 확인한다. 기존 위치의 삭제·이동이나 판본 교체는 검토 대상이다. 기존 월간 GitHub 점검은 새 배포판과 경계 원본 변경을 보고하며 자동 게시하지 않는다.
+
+### 중남미·카리브해 추가 자료와 갱신 후보 · 2026-12-21
+
+기존 GitHub 월간 점검은 공개 원본의 변경 여부와 정적 JSON 정합성을 검사한다. 매월 2일 10시 23분 한국 시간에 실행되며 재빌드와 배포는 하지 않는다. 이 브랜치를 반영하면 정유소 상세 61건은 기존 공개 파일 목록에서 검사하고, NGPL은 원유와 같은 EIA CSV를 사용한다.
+
+다음 명령은 이 디렉터리에서 실행한다. OUT은 저장소 밖의 아직 존재하지 않는 디렉터리다. 오프라인 캐시에는 eiao와 ct-owner-원본번호.json 61개가 필요하다.
+
+```sh
+python3 -B latin_draft.py --out "$OUT"
+# 같은 명령을 외부 캐시로 재현할 때는 별도 경로를 쓴다
+python3 -B latin_draft.py --offline "$CACHE" --out "$OFFLINE_OUT"
+python3 -B validate.py --draft
+```
+
+- latin_monthly_v1.json은 국가별 NGPL이다. crude_review.json은 원유와 리스 콘덴세이트 대조용이다. 두 계열의 단위는 천 배럴/일이다. 월별 천연가스나 개별 유정 생산량에 대입하지 않는다. 공유 CSV가 바뀌면 기존 원유 및 다른 지역의 EIA 계열도 함께 검토한다.
+- ownership_review.json은 정유소별 기존 소유주와 새 소유주, 변경된 원본 메타데이터를 비교한다. 정유소의 이름·국가·좌표 변경, 소유주 전부 누락, 과거 월 삭제는 중단 사유다. 검토 후 refinery_inputs.json에 승인한 핀을 적용하고 refresh.py로 재생성한다. 자동 적용하지 않는다.
+- OGIM과 IHFC는 refresh_latin.py로 대조한다. OGIM 새 판본은 구간과 출처를 다시 확인해야 한다. ARG, MEX, PER, BOL의 지점은 OGIM 자료를 먼저 읽는다. MEX, PER, BOL에서 ihfc.json은 과거 탐사 기록 전용이다. 두 자료의 개수를 합쳐 현재 유정 수로 쓰지 않는다.
+- 시설 빌드에는 추가로 latin_sea.json이 필요하다. fetch_gem.py의 공개 자료 수집 또는 온라인 refresh.py가 받는다. 검토 대기열의 해상 판정 근거로만 사용한다.

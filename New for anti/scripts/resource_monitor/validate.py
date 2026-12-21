@@ -58,11 +58,14 @@ def validate_record(f, iso):
         require(iso in SCOPE and re.fullmatch("ct:[0-9]+", fid) and kind == "oil_refinery"
                 and len(f["metrics"]) == 1 and f["status"] == "unknown"
                 and f["operator"] is None, fid)
-        if iso in REGIONS["africa"] + REGIONS["russia"]:
+        if iso in REGIONS["africa"] + REGIONS["russia"] + REGIONS["latin_america"]:
             detail = f["detail"]
             key_owner = detail["owner_source_key"]
             require(key_owner == "ct_owner_" + fid[3:] and SOURCES[key_owner]["license"] == "CC BY 4.0"
                     and all(o["share_pct"] is None and string(o["source_id"]) for o in f["owners"] or []), fid)
+            if iso in REGIONS["latin_america"]:
+                require(f["owners"] and detail["owner_as_of"] is None and
+                        len({o["source_id"] for o in f["owners"]}) == len(f["owners"]), fid)
             if fid in ae.REFINERIES:
                 hist = detail["historical_refinery"]
                 require((hist["id"], f["name"], hist["name"]) == ae.REFINERIES[fid]
@@ -355,7 +358,7 @@ def validate(bundle):
     latin = bundle[latin_locations.OUTPUT]
     require(manifest["latin_america_supply"] == latin_locations.OUTPUT and manifest["latin_america_supply_sha256"]
             == hashlib.sha256(encode(latin_locations.OUTPUT, latin)).hexdigest(), "Latin America supply")
-    latin_locations.validate(latin, shards)
+    latin_locations.validate(latin, shards, bundle[QUEUE_PATH], bundle["country_summary.json"])
     ru = bundle[russia_supply.OUTPUT]
     require(manifest["russia_supply"] == russia_supply.OUTPUT and manifest["russia_supply_sha256"]
             == hashlib.sha256(encode(russia_supply.OUTPUT, ru)).hexdigest(), "Russia supply")
@@ -433,7 +436,9 @@ def main():
     if args.data.resolve() == DATA.resolve():
         from extra_sources import rig_report, watch_sources
         from refresh_latin import validate_public
+        from latin_draft import MONTHLY, check_monthly, read
         validate_public()
+        check_monthly(read(MONTHLY))
         watch_sources(DATA.parent)
         print(rig_report(DATA.parent / "rig_count_v1.json"))
     if bundle["manifest.json"]["review_required"] and not args.draft:

@@ -55,10 +55,10 @@ class LatinLocationTests(unittest.TestCase):
                 if key.startswith("ARG/"):
                     stats[row["type_raw"]] += 1
                     stats[row["status_raw"]] += 1
-                else:
+                elif key.endswith("/ihfc.json"):
                     self.assertIsNone(row["status_raw"])
                     self.assertIsNone(row["operator"])
-        self.assertEqual(counts, {"ARG": 37668, "BOL": 8, "MEX": 100, "CHL": 1, "PER": 8})
+        self.assertEqual(counts, {"ARG": 37668, "BOL": 1465, "MEX": 32840, "CHL": 1, "PER": 12980})
         self.assertEqual((stats["OIL"], stats["GAS"], stats["ACTIVE"]), (32760, 4908, 21856))
         self.assertIn("latin_eez", SOURCES)
         self.assertIn("ogim_release", SOURCES)

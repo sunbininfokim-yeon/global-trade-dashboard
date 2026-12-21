@@ -358,3 +358,23 @@ ISO_A3가 -99인 22건은 audit.boundary_exceptions에 남긴다. 프랑스와 �
 - 원본은 3,794,464,768바이트다. `ogim_argentina.json`에 배포처의 전체 파일 체크섬과 검증한 24개 구간(41,914,368바이트)의 시작점·크기·SHA256을 구분했다. 전체 파일의 SHA256을 계산하지 않았다. [최신판 메타데이터](https://zenodo.org/api/records/24505991/versions/latest)의 배포 ID·파일 식별자·라이선스를 월간 점검한다. 원본 데이터는 저장소에 넣지 않는다.
 - [IHFC 2024, v2026.03](https://doi.org/10.5880/fidgeo.2024.014), CC BY 4.0에서 지정 범위의 Drilling·Hydrocarbon 기록만 추출했다. 314개 ID_parent 중 기존 원본 우선 187곳, 범위 밖·경계 판정 보류 8곳, 좌표 중복 2곳을 제외했다. [VLIZ Marine Regions EEZ](https://www.marineregions.org/webservices.php), [CC BY](https://www.marineregions.org/disclaimer.php)에서 서경 120~32도, 남위 57~북위 34도 구역의 단독 200NM 영역을 두 국가 지도와 대조했다. 멕시코 SENER 직접 다운로드는 HTTP 403으로 검증하지 못했다.
 - [USGS 희토류 데이터](https://www.usgs.gov/data/global-rare-earth-element-occurrence-database) CC0와 [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) public domain 원본은 러시아와 같은 판본이다. 희토류 272건을 국가·행정구역·위치 주석으로 검토했다. GEM 석탄광 52곳은 좌표와 행정구역을 대조했으며 기존 위치를 변경하지 않았다. 리그는 기존 Baker Hughes 파일의 국가명에 명시적으로 대응했다.
+
+### 중남미 추가 대조 · 2026-12-21
+
+**정유소** — [Climate TRACE 이용 조건](https://climatetrace.org/terms) CC BY 4.0. 기존 정유소 61곳을 API v7 sources 개별 ID와 대조했다. 라이선스, URL, 인용과 접근일, 바이트 수, SHA256은 manifest.json의 ct_owner_ 항목과 refinery_inputs.json에 있다. 국가·시설명·세부 업종·EPSG 4326 중심점이 일치한 61건에서 소유주 관계 85건을 읽었다. 소유 지분율, 운영사, 소유 기준일은 응답에 없다. 정제 용량 기준연도와 소유 기준일을 구분한다.
+
+**유전** — 기존 GEM GOGET 2026-03의 Field-level main data에 있는 Government unit ID 원문 482건을 연결했다. Owner(s)가 없는 648곳을 재검토 대상으로 분리했다. 정부 식별자가 있는 미확정 225곳도 소유주를 추정하지 않았다. 광구 참여사나 권역 배출량을 개별 유전에 옮기지 않는다. 좌표가 없고 Field outline (WKT)가 있는 5건은 존재 여부만 기록했다.
+
+**유정** — 위 [OGIM v3.1](https://doi.org/10.5281/zenodo.24505991) CC BY 4.0 인용과 변환 기준을 따른다. ogim_argentina.json은 이번 판본의 공통 구간 명세로 확장했다. 총 34구간 61,906,944바이트를 별도로 두 번 받아 각각 SHA256을 대조했다. 각국 Data_Catalog의 GOVERNMENT 분류, 지점 레이어, SRC_REF_ID, 날짜와 조회 구간 양끝 외부 행을 검사한다.
+
+| 원출처 | ID | 원출처 기준일 | FID 범위 | 검사 | 수록 | 해상 |
+|---|---|---|---|---:|---:|---:|
+| 멕시코 Comisión Nacional de Hidrocarburos | 223 | 2025-02-02 | 1996129–2030402 | 34,274 | 32,740 | 2,414 |
+| 페루 Perupetro | 133 | 2022-01-01 | 3157509–3174425 | 16,917 | 12,972 | 619 |
+| 볼리비아 GeoBolivia | 121 | 2024-07-11 | 169049–171042 | 1,994 | 1,457 | 0 |
+
+지점 키는 OGIM_ID다. 원출처 FAC_ID 미기재는 null이다. 새 세 국가에서는 중복 이름·식별자, 손상된 이름, 기존 탐사 자료와 같은 좌표, 중복 좌표 및 경계 보류를 제외했다. 운영사 표기가 손상된 경우 이름을 복원하지 않았다. 현장 유형은 원문을 유지하며 개발·탐사·주입·폐공 등을 포함한다. 멕시코 운영사는 미기재이고 페루와 볼리비아의 상태는 미기재다. 제외 건수는 wells/latin_america/index.json의 각 출처별 excluded에 있다.
+
+**월별 자료** — [EIA International petroleum monthly](https://www.eia.gov/international/data/csv/petroleum_monthly.csv), [재사용 조건](https://www.eia.gov/about/copyrights_reuse.php). 12월 21일 다시 받은 원본이 기존 monthly_eiao와 일치했다. EIA 자체 생산 계열에서 NGPL 10,896개 관측치, 42개 국가·지역을 추출했다. 원문 숫자와 CSV 레코드 번호를 같이 보존한다. [브라질 ANP](https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/fase-de-desenvolvimento-e-producao)의 해상 2026 CSV도 동일했고 육상은 3분기까지 목록에 있었다. [아르헨티나 Capítulo IV](https://www.datos.gob.ar/es/dataset/energia-produccion-petroleo-gas-por-pozo-capitulo-iv/archivo/energia_fb7a47a0-cba9-4667-a004-6f6c1c346c23)의 2026 CSV는 원본 서버 연결 시간 초과로 수록하지 않았다.
+
+**희토류와 위치 검토** — [USGS MYB III 2024](https://doi.org/10.5066/P1KEQASH) CC0 시설표에서 FAC_BRA0246_01과 FAC_BRA0288_01의 운영사, 지분, 용량 기준과 원문 상태를 구분했다. 용량 코드 E를 출처 추정치로 표시하고 실제 생산량에 넣지 않는다. 두 시설 모두 좌표는 비워 두었다. [VLIZ Marine Regions](https://www.marineregions.org/disclaimer.php)의 동일한 EEZ와 Natural Earth 행정구역은 검토 대기열을 설명하는 부가 자료다. 표시 국가나 좌표를 바꾸지 않았다.

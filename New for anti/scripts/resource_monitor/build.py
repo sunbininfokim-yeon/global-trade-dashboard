@@ -133,6 +133,10 @@ def facility(key, uid, name, country, row, raw, owner, audit, cross):
                 owners=owners(owner), metrics=[], source=source(key))
     add_detail(record, key, row, audit)
     if key == "goget" and "detail" in record:
+        if record["country_iso3"] in REGIONS["latin_america"]:
+            record["detail"]["government_unit_id_raw"] = row["Government unit ID"] or None
+            if record["location"]["lon"] is None:
+                record["detail"]["has_source_outline"] = bool(row["Field outline (WKT)"])
         parent = (row.get("Parent(s)") or "").strip()
         record["detail"]["parents_raw"] = parent if parent.lower() not in ("", "unknown", "n/a") else None
     return record
@@ -316,7 +320,7 @@ def generate(cache, cross):
     refinery_history = africa_energy.refinery_history(gis, cross)
     for f in africa_energy.supplement(all_records(cache, cross, audit), points):
         fid, iso = f["id"], f["country_iso3"]
-        if f["facility_type"] == "oil_refinery" and iso in REGIONS["africa"] + REGIONS["russia"]:
+        if f["facility_type"] == "oil_refinery" and iso in REGIONS["africa"] + REGIONS["russia"] + REGIONS["latin_america"]:
             africa_energy.refinery_owners(f, cache, refinery_history)
         if fid in seen:
             raise ValueError(fid)
@@ -383,7 +387,7 @@ def generate(cache, cross):
     manifest["africa_supply_sha256"] = hashlib.sha256(
         encode(africa_supply.OUTPUT, output[africa_supply.OUTPUT])).hexdigest()
     manifest["latin_america_supply"] = latin_locations.OUTPUT
-    output[latin_locations.OUTPUT] = latin_locations.build(cache, shards, world, display, cross)
+    output[latin_locations.OUTPUT] = latin_locations.build(cache, shards, world, display, cross, queue)
     manifest["latin_america_supply_sha256"] = hashlib.sha256(
         encode(latin_locations.OUTPUT, output[latin_locations.OUTPUT])).hexdigest()
     manifest["russia_supply"] = russia_supply.OUTPUT

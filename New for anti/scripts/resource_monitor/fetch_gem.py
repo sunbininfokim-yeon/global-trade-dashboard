@@ -48,6 +48,10 @@ for lei, record in {**GLEIF, **RUS_GLEIF}.items():
 SOURCES = dict(BUILD_SOURCES)
 if (DATA.parent/"energy_production/national_v1.json").exists() and (DATA.parent/"wells/BRA/index.json").exists():
     SOURCES.update(watch_sources(DATA.parent))
+    if "latin_eez" in SOURCES:
+        BUILD_SOURCES["latin_eez"] = dict(SOURCES["latin_eez"], url=SOURCES["latin_eez"]["download"],
+            license_url="https://www.marineregions.org/disclaimer.php",
+            citation="VLIZ Marine Regions, EEZ. Secondary review only.")
 LICENSE = "Distributed under a Creative Commons Attribution 4.0 International License."
 
 

@@ -228,10 +228,21 @@ def refinery_owners(site, cache, history):
     key = "ct_owner_" + fid[3:]
     raw = (cache / SOURCES[key]["public_file"]).read_bytes()
     verify(key, raw)
-    doc = json.loads(raw)
+    apply_ownership(site, json.loads(raw), history)
+
+
+def apply_ownership(site, doc, history):
+    from regional import LATAM
+    fid = site["id"]
+    key = "ct_owner_" + fid[3:]
     if (str(doc["id"]) != fid[3:] or doc["name"] != site["name"] or doc["country"] != site["country_iso3"]
             or doc["subsector"] != "oil-and-gas-refining" or not isinstance(doc["owners"], (list, type(None)))):
         raise ValueError(fid)
+    if site["country_iso3"] in LATAM:
+        point = doc["centroid"]
+        if (point["srid"] != 4326 or not doc["owners"]
+                or any(round(point[k], 5) != site["location"][k[:3]] for k in ("latitude", "longitude"))):
+            raise ValueError(("Review refinery identity", fid))
     site["owners"] = [dict(name=o["name"].strip(), source_id=o["id"], share_pct=None)
                       for o in (doc["owners"] or [])] or None
     site["detail"] = dict(owner_source_key=key, owner_as_of=None)
