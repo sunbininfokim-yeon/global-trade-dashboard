@@ -395,3 +395,22 @@ ISO_A3가 -99인 22건은 audit.boundary_exceptions에 남긴다. 프랑스와 �
 브라질 연방정부의 직접 공개 데이터는 [Decreto 8.777/2016 제4조](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm)에 따라 출처를 표시했다. PDF 원본·도표·제3자 조사표는 재배포하지 않는다.
 
 [아르헨티나 SESCO](https://datos.gob.ar/dataset/energia-produccion-petroleo-gas-sesco)는 두 정부 서버의 ZIP 및 원유·가스 CSV 연결 시간 초과로 보류했다. 베네수엘라 VE360의 Pozos 레이어는 재사용 허가가 확인되지 않았다. [Baker Hughes 국제 보고서](https://rigcount.bakerhughes.com/intl-rig-count)는 2026년 12월 4일 게시본의 다운로드가 HTTP 403을 반환했다. 기존 리그 자료를 유지한다. EIA가 인용한 Oil & Gas Journal 유료 조사표는 배제했다.
+
+## 중남미 리튬·희토류·정유소 지분 근거 (2026-12-22)
+
+[아르헨티나 정보공개법 제2조](https://www.argentina.gob.ar/normativa/nacional/ley-27275-265949/actualizacion)와 [브라질 연방 공개데이터령 제4조](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm)를 확인했다. 아래 연방기관 자료에서 공표된 사실과 수치만 사용했다. 출처별 문서 정보는 latin_inputs.json에 있다.
+
+| 원문 | 추출 범위 |
+|---|---|
+| [EITI Argentina 제4차 보고서](https://www.argentina.gob.ar/sites/default/files/eiti_reporte_argentina_2022-2023.pdf#page=78) | 78쪽 표 47의 리튬 프로젝트 3곳, 2022·2023년 Tn LCE. 아르헨티나 광업 당국이 기업 분기 보고서를 바탕으로 작성했다. 원문의 점은 천 단위 구분자다. 다음 표의 금 생산 자료는 제외했다. |
+| [광업부 2024-08-16](https://www.argentina.gob.ar/sites/default/files/informe_semanal_de_coyuntura_minera_-_foco_local_semana_del_16-8-24.pdf#page=2) 및 [2025-11-14](https://www.argentina.gob.ar/sites/default/files/informe_semanal_coyuntura_minera_foco_local_14.11.25.pptx.pdf#page=2) | 각 2쪽의 카우차리올라로스 탄산리튬 생산량. 2024년 2분기와 2025년 3분기 실적만 추출했다. 연간 전망과 설계 용량은 제외했다. |
+| [ANM Sumário Mineral Brasileiro 2026](https://www.gov.br/anm/pt-br/assuntos/economia-mineral/publicacoes/sumario-mineral/sumario-mineral-brasileiro-2026/terras-raras-.pdf#page=5) | 5쪽의 세라베르데 혼합 희토류 탄산염 농축물에 함유된 총희토류산화물(TREO) 중량과 11쪽의 Pela Ema 식별 정보를 확인했다. |
+| [CNDC IM8](https://www.argentina.gob.ar/sites/default/files/im_8_2.pdf#page=25) | 2023년 12월 7일자 자료 25·29쪽에 Refinor S.A.의 주주별 지분이 각각 명시됐다. |
+| [Cade 2026 연료시장 보고서](https://cdn.cade.gov.br/Portal/centrais-de-conteudo/publicacoes/estudos-economicos/cadernos-do-cade/Cadernos%20do%20Cade%20-%20Mercados%20de%20distribui%C3%A7%C3%A3o%20e%20varejo%20de%20combust%C3%ADveis%20l%C3%ADquidos%20atualiza%C3%A7a%C3%A3o_VDEE_limpo%202%20%281%29.pdf#page=53) | 53쪽 사건 08700.006512/2021-37. 2022년 심사한 마나우스 정유 법인 주식 전부 인수 건이다. 심사 연도만 기록했다. |
+
+[Climate TRACE 데이터](https://climatetrace.org/data)의 [CC BY 4.0 조건](https://climatetrace.org/terms)에 따라 Climate TRACE v5.13.0의 세계 정유 부문 소유 관계 CSV를 대조했다. 보관용 ZIP의 생성일은 2026-11-30이다. 전체 3,144행 중 201행이 중남미 61곳과 시설 ID, 국가, 명칭이 일치한다. 경로 182건은 최종 지분이 미상이고 19행은 경로가 없다. 전체 201행의 overall_share_percent가 비어 있다. 최초 ZIP과 내부 CSV 각각의 크기 및 SHA256을 보존한다. 재다운로드 때 바뀔 수 있는 ZIP 생성 시각과 임시 URL은 비교에서 제외한다. 전 세계 범위, 부문, 버전, 내부 경로를 검사하고 CSV 해시를 검증한다.
+
+[SEC의 EDGAR 공시 재사용 조건](https://www.sec.gov/about/webmaster-frequently-asked-questions)을 확인했다. “All Government-created content on sec.gov and EDGAR public filing content are free to access and reuse.” 다음 네 공시는 SEC 웹 원문에서 수기로 대조했다. 자동 내려받기에 HTTP 403이 발생해 내려받은 파일과 해시가 없으며 manual_edgar로 구분한다.
+
+- Lithium Argentina의 [2026년 1분기](https://www.sec.gov/Archives/edgar/data/1440972/000119312526218128/lar-ex99_2.htm), [2분기](https://www.sec.gov/Archives/edgar/data/1440972/000162828026055476/lar-20260630xexx992mda.htm), [3분기](https://www.sec.gov/Archives/edgar/data/1440972/000162828026072491/lar-20260930xexx992mda.htm) MD&A 부속서 99.2의 Exar 생산량 행에서 당기와 비교 분기 수치를 읽었다. 프로젝트 전체 기준이다. 같은 분기의 정부 발표와 기업 공시가 달라도 두 계열을 병기한다.
+- [YPF 2025 회계연도 20-F](https://www.sec.gov/Archives/edgar/data/904851/000119312526126363/d95578d20f.htm)의 정유 부문에서 실명으로 열거한 세 시설의 전액 소유를 확인했다. 별도의 Refinor 주식 매입 주석에서 2025-10-28 법인 지분 100%를 확인했다. 수송관 표에 나오는 비율은 제외했다.

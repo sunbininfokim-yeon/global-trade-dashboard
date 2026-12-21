@@ -292,3 +292,13 @@ python3 -B -m unittest discover -s tests
 ```
 
 유료 원본을 인용한 표, 국가별 자료가 없는 월, 변경된 ID의 미확정 연결은 그대로 보류한다. 공개본 변경은 검토 후 별도 PR로 진행한다.
+
+### 리튬·희토류와 정유소 지분
+
+`latin_materials.py`가 `latin_primary.json`에 다음 항목을 추가한다. 출처 키는 `manifest.sources`를 참조한다.
+
+- `lithium.annual.projects`는 연간 탄산리튬환산량(LCE), `quarterly`와 `issuer_quarterly`는 각각 아르헨티나 정부와 기업이 발표한 분기별 탄산리튬 생산량이다. 같은 기간의 값을 합치지 않는다.
+- `rare_earths.years`는 브라질 Pela Ema 광산의 연간 TREO 함유량이다. 확정된 시설 ID가 없으면 지도에 점을 추가하지 않는다.
+- `refinery_equity.sites`는 Climate TRACE 대조 결과다. 원본 행 번호는 헤더가 1인 CSV 레코드 순서다. `issuer_disclosures`에는 시설을 명시한 기업 공시만 담는다. `corporate_history`의 기업 지분과 거래는 정유소 자체 지분에 복사하지 않는다.
+
+기존 월간 공개 파일 점검이 PDF 6건의 변경과 Climate TRACE CSV의 개정을 감지한다. PDF는 고정 URL의 변경만 확인한다. 새 호 발간과 SEC 공시 4건은 수동 검토한다. 새 자료 반영 시 원문 기간·표·단위·식별자를 대조한 뒤 `latin_inputs.json`, `latin_materials.py`와 테스트를 함께 갱신하고 위 재빌드 절차를 실행한다. 원본 경로와 출처별 제한은 [SOURCES.md](SOURCES.md)를 참조한다.

@@ -123,6 +123,9 @@ def download(url):
 
 
 def public_file(src):
+    if src.get("format") == "ct_refinery_ownership":
+        from latin_materials import download_ownership
+        return download_ownership(src)
     # ICMM returns HTTP 403 to the default urllib client.
     return subprocess.check_output(["curl", "--fail", "--silent", "--show-error", "--location", "--compressed",
                                     "--retry", "2", "--max-time", "300", "--proto", "=https", src["download"]])
@@ -132,6 +135,9 @@ def check_updates(public_cache=None):
     check_catalog(SOURCES, public_file)
     changed = []
     for key, src in BUILD_SOURCES.items():
+        if src.get("review_mode") == "manual_edgar":
+            print(key, "manual SEC filing review")
+            continue
         if key in ("world", "gist_iron", "gist_steel"):
             continue
         if "public_file" in src:
@@ -173,6 +179,9 @@ def main():
     args.cache.mkdir(parents=True, exist_ok=True)
     urls = json.load(sys.stdin) if args.signed_urls_stdin else {}
     for key, src in BUILD_SOURCES.items():
+        if src.get("review_mode") == "manual_edgar":
+            print(key, "manual SEC filing review")
+            continue
         if "public_file" in src:
             content = public_file(src)
             verify(key, content)

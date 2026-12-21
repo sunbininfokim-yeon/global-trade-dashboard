@@ -6,6 +6,7 @@ import unittest
 from extra_sources import rig_report
 from fetch_gem import DATA, SOURCES, verify
 import latin_primary as lp
+from regional import LATAM
 
 
 class PrimaryTests(unittest.TestCase):
@@ -13,7 +14,7 @@ class PrimaryTests(unittest.TestCase):
     def setUpClass(cls):
         cls.doc = json.loads((DATA / lp.OUTPUT).read_bytes())
         cls.shards = {iso: json.loads((DATA / "countries" / (iso + ".json")).read_bytes())
-                      for iso in ("BRA", "CHL")}
+                      for iso in LATAM if (DATA / "countries" / (iso + ".json")).exists()}
 
     def test_brazil_months_and_raw_values(self):
         lp.validate(self.doc, self.shards)

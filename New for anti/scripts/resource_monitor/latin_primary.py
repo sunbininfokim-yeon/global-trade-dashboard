@@ -18,6 +18,8 @@ from openpyxl import load_workbook
 from pypdf import PdfReader
 from shapely import Point
 
+import latin_materials
+
 HERE = Path(__file__).resolve().parent
 OUTPUT = "latin_primary.json"
 PINS = json.loads((HERE / "latin_inputs.json").read_bytes())
@@ -262,6 +264,7 @@ def build(cache, world, display, shards):
     result = dict(schema="latin-primary-v1",
                   BRA=dict(monthly=monthly, concessions=fields(cache), refinery_groups=refineries(cache)),
                   CHL=dict(copper=copper(cache)), ECU=wells(cache, world, display))
+    result.update(latin_materials.build(cache, source_bytes, shards))
     validate(result, shards)
     return result
 
@@ -269,6 +272,7 @@ def build(cache, world, display, shards):
 def validate(doc, shards):
     if doc["schema"] != "latin-primary-v1":
         raise ValueError("Review Latin primary format")
+    latin_materials.validate(doc, shards)
     br = doc["BRA"]
     series = br["monthly"]
     if (series["basis"] != dict(oil=OIL, gas=GAS) or series["unit"] != dict(oil="bbl/d", gas="Mm³/d")
