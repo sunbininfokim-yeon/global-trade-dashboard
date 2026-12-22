@@ -264,6 +264,11 @@ def country_index(shards, countries, covered, references):
             item["oil"]["refinery_count"] = n or None
             item["oil"]["refinery_status"] = "ok" if n else "none_in_source"
             if n:
+                # The joint oil/gas view falls back to the oil count when
+                # field_count is absent. Count the field subset of the shard
+                # separately from whether GOGET covers this country.
+                if "field_count" not in item["oil"]:
+                    item["oil"].update(field_status=item["oil"]["status"], field_count=0)
                 item["oil"].update(count=(item["oil"]["count"] or 0) + n, status="ok")
         metal_index(item, iso, shards.get(iso, []), covered)
         if iso in references:
