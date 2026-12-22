@@ -11,12 +11,13 @@ from zipfile import ZipFile
 
 from metals import PRODUCTS, TYPES, pinned
 from regional import REGIONS
+from oceania_links import HISTORY_LINKS as PACIFIC_HISTORY
 from latin_america import HISTORY_LINKS as LATIN_HISTORY
 from usgs import EXCLUDED
 from africa import HISTORY_LINKS as AFRICAN_HISTORY
 from russia import HISTORY_LINKS as RUSSIAN_HISTORY, GEM_HISTORY, SAYANOGORSK_UNITS
 
-HISTORY_LINKS = {**LATIN_HISTORY, **AFRICAN_HISTORY, **RUSSIAN_HISTORY}
+HISTORY_LINKS = {**LATIN_HISTORY, **AFRICAN_HISTORY, **RUSSIAN_HISTORY, **PACIFIC_HISTORY}
 
 # Source facility ID -> ICMM ID, ISO3 and exact source name. Never match by distance.
 LINKS = {
@@ -136,7 +137,13 @@ def series(table, row, materials):
             product = "steel" if row["output"] == "Crude steel" else "iron_ore"
             return product, "Mass of output materials / " + row["output"]
         return None, None
-    if table == "processing" and row["facility_id"] in RUSSIAN_HISTORY and row["output"] == "Primary aluminium":
+    if row["facility_id"] in PACIFIC_HISTORY:
+        if table == "minerals" and row["material"] == "O.Li":
+            return "lithium", "Ore mined / " + materials["O.Li"]
+        if table == "commodities" and row["commodity"] == "Me.Li2O":
+            return "lithium", "Mass of lithium oxide contained / " + materials[row["material"]]
+    if (table == "processing" and row["output"] == "Primary aluminium"
+            and (row["facility_id"] in RUSSIAN_HISTORY or row["facility_id"] in PACIFIC_HISTORY)):
         return "aluminum", "Mass of output materials / Primary aluminium"
     if table == "minerals":
         code = row["material"]
@@ -220,7 +227,7 @@ def regional_metals(shards, references):
     for region, scope in REGIONS.items():
         items = [f for iso in scope for f in shards.get(iso, []) if f["facility_type"] in TYPES]
         products = {}
-        for commodity in PRODUCTS + (("uranium_ore",) if region in ("africa", "russia") else ()):
+        for commodity in PRODUCTS + (("uranium_ore",) if region in ("africa", "russia", "oceania") else ()):
             selected = [f for f in items if commodity in f["commodities"]]
             values = [m for f in selected for m in f["metrics"] if m["commodity"] == commodity]
             products[commodity] = dict(

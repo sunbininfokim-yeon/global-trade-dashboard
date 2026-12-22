@@ -16,6 +16,7 @@ import africa_supply
 import russia_supply
 import latin_locations
 import latin_primary
+import oceania
 from usgs_geo import geocoded_sites, WD_POINTS
 from metals import EXTRA_PRODUCTS, TYPES, metal_index, mine_sites, refineries, refinery_references
 from production import attach_history, regional_metals
@@ -134,7 +135,7 @@ def facility(key, uid, name, country, row, raw, owner, audit, cross):
                 owners=owners(owner), metrics=[], source=source(key))
     add_detail(record, key, row, audit)
     if key == "goget" and "detail" in record:
-        if record["country_iso3"] in REGIONS["latin_america"]:
+        if record["country_iso3"] in REGIONS["latin_america"] + REGIONS["oceania"]:
             record["detail"]["government_unit_id_raw"] = row["Government unit ID"] or None
             if record["location"]["lon"] is None:
                 record["detail"]["has_source_outline"] = bool(row["Field outline (WKT)"])
@@ -354,6 +355,7 @@ def generate(cache, cross):
     queue, related = review(records, audit)
     for fid, item in records.items():
         item["related_iso3"] = related[fid]
+    oceania.refinery_owners(cache, shards)
     add_furnaces(cache, shards, cross, rows)
     for region, scope in REGIONS.items():
         audit[region]["countries"] = coverage(shards, scope)
@@ -387,6 +389,10 @@ def generate(cache, cross):
     output[africa_supply.OUTPUT] = africa_supply.generate(cache, cross, summary, shards, owners)
     manifest["africa_supply_sha256"] = hashlib.sha256(
         encode(africa_supply.OUTPUT, output[africa_supply.OUTPUT])).hexdigest()
+    manifest["oceania_supply"] = oceania.OUTPUT
+    output[oceania.OUTPUT] = oceania.build(cache, shards)
+    manifest["oceania_supply_sha256"] = hashlib.sha256(
+        encode(oceania.OUTPUT, output[oceania.OUTPUT])).hexdigest()
     manifest["latin_primary"] = latin_primary.OUTPUT
     output[latin_primary.OUTPUT] = latin_primary.build(cache, world, display, shards)
     manifest["latin_primary_sha256"] = hashlib.sha256(

@@ -86,6 +86,11 @@ def watch_sources(data):
         extra["latin_eez"]["marine_sha256"] = info["marine_sha256"]
         extra["ogim_release"] = dict(dataset="OGIM well source release", release=str(PIN["record"]),
                                      public_file="ogim_release.json", download=LATEST)
+    pacific = data / "wells/oceania/index.json"
+    if pacific.exists():
+        info = json.loads(pacific.read_bytes())["marine"]
+        add("oceania_eez", info["dataset"], "oceania_sea.json", info)
+        extra["oceania_eez"]["marine_sha256"] = info["marine_sha256"]
     return extra
 
 
@@ -108,7 +113,9 @@ def rig_report(path, today=None):
     from latin_locations import check_rigs, RIG_KEYS
     from fetch_gem import DATA
     check_rigs(data, json.loads((DATA / "country_crosswalk.json").read_bytes()))
-    for name in RIG_KEYS.values():
+    import oceania
+    oceania.check_rigs(data, json.loads((DATA / "country_crosswalk.json").read_bytes()))
+    for name in (*RIG_KEYS.values(), *oceania.RIG_KEYS.values()):
         regions[name] = data["by_country"][name][-1]["period"]
     newest = max(series[-1]["period"] for series in data["by_country"].values() if series)
     y,m = map(int, latest.split("-"))

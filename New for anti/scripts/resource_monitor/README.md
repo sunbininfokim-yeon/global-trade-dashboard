@@ -302,3 +302,23 @@ python3 -B -m unittest discover -s tests
 - `refinery_equity.sites`는 Climate TRACE 대조 결과다. 원본 행 번호는 헤더가 1인 CSV 레코드 순서다. `issuer_disclosures`에는 시설을 명시한 기업 공시만 담는다. `corporate_history`의 기업 지분과 거래는 정유소 자체 지분에 복사하지 않는다.
 
 기존 월간 공개 파일 점검이 PDF 6건의 변경과 Climate TRACE CSV의 개정을 감지한다. PDF는 고정 URL의 변경만 확인한다. 새 호 발간과 SEC 공시 4건은 수동 검토한다. 새 자료 반영 시 원문 기간·표·단위·식별자를 대조한 뒤 `latin_inputs.json`, `latin_materials.py`와 테스트를 함께 갱신하고 위 재빌드 절차를 실행한다. 원본 경로와 출처별 제한은 [SOURCES.md](SOURCES.md)를 참조한다.
+
+### 오세아니아
+
+`regional.OCEANIA`는 유엔 M49의 29개 국가·지역 코드다. `manifest.oceania_supply`에서 지역별 시설 수, 검토 대기 시설 ID, 정유소 ID, 리그 조회 키와 보조 EEZ 판정 파일을 찾는다. 시설 상세는 기존 국가 파일에서 읽는다. 지도에 없는 도서 지역은 ISO3로만 조회할 수 있다. 위치가 없거나 불일치한 시설을 국가 중심점에 놓지 않는다.
+
+`energy_production/national_v1.json`과 `monthly_v1.json`에는 EIA 원본의 국명·코드가 일치한 16개 국가·지역을 추가했다. `energy_production/oceania_monthly_v1.json`은 천연가스에서 분리한 액체(NGPL)를 별도로 제공한다. 기간은 국가와 계열마다 다르다. 마지막 달을 연장하거나 원유와 합치지 않는다.
+
+`wells/oceania/index.json`의 shards에서 해당 ISO3로 시작하는 파일만 읽는다. 호주는 OGIM의 정부기관별 등록 자료, 뉴질랜드와 파푸아뉴기니는 IHFC 탐사 지점이다. 자료 기준일은 각각 index.ogim.agencies 또는 index.ihfc에서 읽는다. 시추공의 상태·운영사는 원본 시점의 정보다. 유전 대표점과 개별 시추공의 수를 분리한다.
+
+기존 공개원본 점검용 캐시를 사용한다. 온라인 실행은 검토된 판본을 다시 받는다. 오프라인 실행 시 외부 폴더에 `parts/`, `heat.zip`, `sea.json`, `eiao`, EIA 연간 원본 3개(`petroleum_annual.full`, `naturalgas_annual.full`, `coal-prod_annual.full`)를 준비한다. 기본 실행은 차이만 보고한다.
+
+```sh
+python3 -B refresh_oceania.py --cache "$CACHE"
+python3 -B refresh_oceania.py --cache "$CACHE" --offline "$CACHE/oceania" --write-draft
+python3 -B refresh.py --cache "$CACHE" --offline --write-draft
+python3 -B validate.py --cache "$CACHE" --draft
+python3 -B -m unittest discover -s tests
+```
+
+오프라인 시설 빌드에는 같은 해양경계 응답이 `$CACHE/oceania_sea.json`으로도 필요하다. 원본 변경 시 먼저 해시와 기관별 자료 범위를 검토한다. 연간·월간 공통 파일에 기존 국가의 관측이 빠지거나 시추 지점이 이동·삭제되면 자동 교체를 중단한다. 월간 GitHub 점검은 변경을 보고하며 원본 반영과 배포에는 별도 검토가 필요하다.

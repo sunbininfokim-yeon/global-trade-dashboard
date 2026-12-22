@@ -25,14 +25,14 @@ SEA = ("https://geo.vliz.be/geoserver/MarineRegions/wfs?service=WFS&version=1.0.
 EXISTING = {"BRA": "BRA", "COL": "SGC", "VEN": "SGC", "ARG": "OGIM"}
 
 
-def classify(lon, lat, offshore, maps, zones):
+def classify(lon, lat, offshore, maps, zones, scope=LATAM):
     point = Point(lon, lat)
     hits = [m.tree.query(point, predicate="intersects") for m in maps]
     if not offshore:
         if any(len(h) != 1 for h in hits):
             return None
         codes = {m.ids[h[0]] for m, h in zip(maps, hits)}
-        return next(iter(codes)) if len(codes) == 1 and codes <= set(LATAM) else None
+        return next(iter(codes)) if len(codes) == 1 and codes <= set(scope) else None
     if any(len(h) for h in hits):
         return None
     tree, props = zones
@@ -41,7 +41,7 @@ def classify(lon, lat, offshore, maps, zones):
         return None
     prop = props[matches[0]]
     iso = prop["iso_ter1"]
-    if iso not in LATAM or prop["pol_type"] != "200NM" or prop["iso_ter2"] or prop.get("iso_ter3"):
+    if iso not in scope or prop["pol_type"] != "200NM" or prop["iso_ter2"] or prop.get("iso_ter3"):
         return None
     loc = dict(lon=lon, lat=lat, setting="offshore")
     if all(m.check(iso, loc, 15)[0] == "offshore_ok" for m in maps):
@@ -49,9 +49,9 @@ def classify(lon, lat, offshore, maps, zones):
     return None
 
 
-def historical(path, maps, zones):
+def historical(path, maps, zones, *, bbox=BBOX, scope=LATAM, existing=EXISTING):
     groups = defaultdict(list)
-    for r in drill_records(path, bbox=BBOX):
+    for r in drill_records(path, bbox=bbox):
         groups[r["ID_parent"]].append(r)
     held = Counter()
     candidates = defaultdict(list)
@@ -67,11 +67,11 @@ def historical(path, maps, zones):
             continue
         offshore = setting.startswith("[offshore")
         xy = (round(lon, 5), round(lat, 5))
-        iso = classify(lon, lat, offshore, maps, zones)
-        if not iso or classify(*xy, offshore, maps, zones) != iso:
+        iso = classify(lon, lat, offshore, maps, zones, scope)
+        if not iso or classify(*xy, offshore, maps, zones, scope) != iso:
             held["outside_or_boundary"] += 1
             continue
-        if iso in EXISTING:
+        if iso in existing:
             held["prefer_" + iso] += 1
             continue
         candidates[xy].append(dict(id="ihfc:" + uid, name=names[0], aliases=names[1:], country_iso3=iso,

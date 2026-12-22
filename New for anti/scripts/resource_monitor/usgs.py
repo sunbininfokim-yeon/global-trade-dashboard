@@ -6,7 +6,8 @@ from io import StringIO
 
 from fetch_gem import SOURCES, verify
 from metals import EXTRA_PRODUCTS, PRODUCTS
-from regional import REGIONS, AFRICA
+from regional import REGIONS, AFRICA, OCEANIA
+from oceania_links import YEARBOOK_LINKS as PACIFIC_LINKS
 from latin_america import YEARBOOK_LINKS
 from africa import YEARBOOK_LINKS as AFRICAN_LINKS
 from russia import YEARBOOK_LINKS as RUSSIAN_LINKS
@@ -29,6 +30,7 @@ LINKS = {
     **YEARBOOK_LINKS,
     **AFRICAN_LINKS,
     **RUSSIAN_LINKS,
+    **PACIFIC_LINKS,
     "EGY0067": ("Sukari Gold Mine", "08850", "Sukari"),
     "MAR0055": ("Bou-Azzer Mine", "07457", "Bou Azzer"),
     "IDN0046": ("Sorowako Mine", "08824", "Sorowako"),
@@ -138,7 +140,7 @@ def map_entry(uid, entry):
 def country_tables(cache, cross, data, counts):
     for r in table(cache, "myb_production"):
         product = NATIONAL_MYB.get(r[PRODUCT])
-        if r[PRODUCT] == "Uranium" and r[COUNTRY] in ("Namibia", "Niger", "Russia"):
+        if r[PRODUCT] == "Uranium" and r[COUNTRY] in ("Namibia", "Niger", "Russia", "Australia"):
             if (r["Level 3 (Type)"], r["Commodity Unit"]) != ("Mine", "U content"):
                 raise ValueError(r["ObjectID"])
             product = "uranium_ore"
@@ -225,7 +227,7 @@ def match_sites(cache, cross, data, shards, counts):
         row = dict(id=uid, row=r["Global Entry"], name=name, source="myb_sites", linked_id=target,
                    operator=r["Major Operating Company"] or None, location_text=r["Location Description"] or None,
                    type=r["Feature Type"], status_raw=r["Facility Status"], product=r["Level 5 (Form)"] or None)
-        if iso in AFRICA or iso == "RUS":
+        if iso in AFRICA + OCEANIA or iso == "RUS":
             owners = equity(r)
             if uid == "RUS0067":
                 # USGS facility table and narrative identify different parent groups.

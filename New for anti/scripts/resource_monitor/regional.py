@@ -15,10 +15,15 @@ LATAM = tuple(("ABW AIA ARG ATG BHS BLM BLZ BOL BRA BRB CHL COL CRI CUB CUW CYM 
 AFRICA = tuple(("AGO BDI BEN BFA BWA CAF CIV CMR COD COG COM CPV DJI ERI ESH ETH GAB GHA GIN GMB GNB GNQ KEN LBR LSO MDG MLI MOZ MRT "
                 "MUS MWI NAM NER NGA REU RWA SDN SEN SHN SLE SOM SSD STP SWZ SYC TCD TGO TZA UGA ZAF ZMB ZWE").split())
 RUSSIA = ("RUS",)
-REGIONS = {"mena": MENA, "southeast_asia": SEA, "latin_america": LATAM, "africa": AFRICA, "russia": RUSSIA}
-STEEL_REGIONS = ("mena", "latin_america", "africa", "russia")
+# UN M49 region 009. Some territories have no feature in the display map.
+OCEANIA = tuple(("ASM AUS CCK COK CXR FJI FSM GUM HMD KIR MHL MNP NCL NFK NIU NRU NZL PCN "
+                 "PLW PNG PYF SLB TKL TON TUV UMI VUT WLF WSM").split())
+REGIONS = {"mena": MENA, "southeast_asia": SEA, "latin_america": LATAM, "africa": AFRICA, "russia": RUSSIA,
+            "oceania": OCEANIA}
+STEEL_REGIONS = ("mena", "latin_america", "africa", "russia", "oceania")
 STEEL_SCOPE = {iso for name in STEEL_REGIONS for iso in REGIONS[name]}
-HISTORIES = {"southeast_asia": SEA, "latin_america": LATAM, "africa": AFRICA, "russia": RUSSIA}
+HISTORIES = {"southeast_asia": SEA, "latin_america": LATAM, "africa": AFRICA, "russia": RUSSIA,
+            "oceania": OCEANIA}
 HISTORY_REGION = {iso: name for name, scope in HISTORIES.items() for iso in scope}
 EXTRACTION = ("oil_gas_field", "coal_mine", "ore_mine")
 # Only reviewed project-to-unit links explicitly naming both countries in GOGET.
@@ -32,7 +37,7 @@ JOINT_LINKS = {
 }
 HISTORY = "Historic Production (2018-2025)"
 HISTORY_BASIS = "Coal Output (Annual, Mt) / Reported"
-QUEUE = ["mena", "southeast_asia", "latin_america", "africa", "russia", "cis_central_asia"]
+QUEUE = ["mena", "southeast_asia", "latin_america", "africa", "russia", "oceania", "cis_central_asia"]
 
 DETAILS = {
     "goget": {"local_name": "Unit name local script", "subnational": "Subnational unit",
@@ -78,7 +83,7 @@ def add_detail(record, key, row, audit):
         if record["country_iso3"] in HISTORY_REGION and key == "gcmt":
             detail["district"] = clean(row["Prefecture, District"])
             detail["locality"] = clean(row["Location"])
-        if record["country_iso3"] == "RUS" and key in ("gcmt", "gist"):
+        if record["country_iso3"] in RUSSIA + OCEANIA and key in ("gcmt", "gist"):
             detail["parents_raw"] = clean(row["Parent Company" if key == "gcmt" else "Parent (English)"])
             if key == "gist":
                 detail["parent_entity_ids_raw"] = clean(row["Parent GEM entity ID"])

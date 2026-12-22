@@ -155,7 +155,7 @@ def refinery_references(cache, cross):
     return refs
 
 
-EXTRA_PRODUCTS = {"NAM": ("uranium_ore",), "NER": ("uranium_ore",), "RUS": ("uranium_ore",)}
+EXTRA_PRODUCTS = {"AUS": ("uranium_ore",), "NAM": ("uranium_ore",), "NER": ("uranium_ore",), "RUS": ("uranium_ore",)}
 
 
 def metal_index(items, iso, facilities, covered):

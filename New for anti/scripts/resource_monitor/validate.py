@@ -12,6 +12,7 @@ import africa_supply
 import russia_supply
 import latin_locations
 import latin_primary
+import oceania
 from usgs import map_entry, LINKS as USGS_LINKS, NATIONAL_PRODUCTS, SCOPE
 import africa_energy as ae
 from usgs_geo import POINTS, GIS_LINKS, WD_POINTS
@@ -71,6 +72,9 @@ def validate_record(f, iso):
                 hist = detail["historical_refinery"]
                 require((hist["id"], f["name"], hist["name"]) == ae.REFINERIES[fid]
                         and hist["source_key"] == "africa_gis" and hist["year"] in (2017, 2018), fid)
+        elif iso in REGIONS["oceania"]:
+            require(f["detail"]["owner_source_key"] == oceania.OWNER_KEY and
+                    SOURCES[oceania.OWNER_KEY]["license"] == "CC BY 4.0", fid)
         else:
             require(f["owners"] is None, fid)
         m = f["metrics"][0]
@@ -356,6 +360,10 @@ def validate(bundle):
     require(manifest["africa_supply_sha256"] == hashlib.sha256(
         encode(africa_supply.OUTPUT, bundle[africa_supply.OUTPUT])).hexdigest(), "Africa supply checksum")
     africa_supply.validate(bundle[africa_supply.OUTPUT], bundle["country_summary.json"], shards, owners)
+    pacific = bundle[oceania.OUTPUT]
+    require(manifest["oceania_supply"] == oceania.OUTPUT and manifest["oceania_supply_sha256"]
+            == hashlib.sha256(encode(oceania.OUTPUT, pacific)).hexdigest(), "Oceania supply")
+    oceania.validate(pacific, shards, cross)
     primary = bundle[latin_primary.OUTPUT]
     require(manifest["latin_primary"] == latin_primary.OUTPUT and manifest["latin_primary_sha256"]
             == hashlib.sha256(encode(latin_primary.OUTPUT, primary)).hexdigest(), "Latin primary data")
@@ -442,7 +450,9 @@ def main():
         from extra_sources import rig_report, watch_sources
         from refresh_latin import validate_public
         from latin_draft import MONTHLY, check_monthly, read
+        from refresh_oceania import validate_public as validate_oceania
         validate_public()
+        validate_oceania()
         check_monthly(read(MONTHLY))
         watch_sources(DATA.parent)
         print(rig_report(DATA.parent / "rig_count_v1.json"))

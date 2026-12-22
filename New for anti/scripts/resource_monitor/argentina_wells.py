@@ -1,6 +1,6 @@
-"""Reviewed Latin American well inventories from a pinned, public OGIM GeoPackage."""
+"""Reviewed well inventories from a pinned, public OGIM GeoPackage."""
 from collections import Counter, defaultdict
-from contextlib import closing
+from contextlib import closing, contextmanager
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -29,18 +29,20 @@ def verify_release(raw):
         raise ValueError("Review new OGIM release, terms, sources and byte ranges")
 
 
-def download(folder):
+def download(folder, pin=PIN):
     from fetch_gem import public_file
+    if any(pin[k] != PIN[k] for k in ("record", "doi", "url", "bytes", "catalog_checksum", "license")):
+        raise ValueError("OGIM releases differ")
     verify_release(public_file({"download": LATEST}))
     folder.mkdir(exist_ok=True, parents=True)
-    for part in PIN["ranges"]:
+    for part in pin["ranges"]:
         offset, size = part["start"], part["bytes"]
         target = folder / str(offset)
         if target.is_file() and sha256(target.read_bytes()).hexdigest() == part["sha256"]:
             continue
         buf = subprocess.check_output(["curl", "--fail", "--location", "--silent", "--show-error",
                                        "--proto", "=https", "--max-time", "300", "--retry", "2",
-                                       "--max-filesize", str(size), "--range", f"{offset}-{offset+size-1}", PIN["url"]])
+                                       "--max-filesize", str(size), "--range", f"{offset}-{offset+size-1}", pin["url"]])
         if len(buf) != size or sha256(buf).hexdigest() != part["sha256"]:
             raise ValueError(("Changed OGIM range", offset))
         target.write_bytes(buf)
@@ -55,15 +57,15 @@ SOURCES = {
 }
 
 
-def read_rows(folder, iso="ARG"):
-    src, agency, country, date, first, last = SOURCES[iso]
+@contextmanager
+def subset(folder, pin):
     # Keep byte offsets unchanged for SQLite. Only the schema, catalog and reviewed
     # feature range are available. Do not scan unrelated GeoPackage layers.
     with TemporaryDirectory() as tmp:
         path = Path(tmp) / "subset.gpkg"
         with path.open("wb") as stream:
-            stream.truncate(PIN["bytes"])
-            for part in PIN["ranges"]:
+            stream.truncate(pin["bytes"])
+            for part in pin["ranges"]:
                 buf = (folder / str(part["start"])).read_bytes()
                 if len(buf) != part["bytes"] or sha256(buf).hexdigest() != part["sha256"]:
                     raise ValueError(("OGIM range", part["start"]))
@@ -73,30 +75,44 @@ def read_rows(folder, iso="ARG"):
             db.execute("PRAGMA trusted_schema=OFF")
             crs = db.execute("SELECT geometry_type_name, srs_id FROM gpkg_geometry_columns WHERE table_name=?",
                              (TABLE,)).fetchall()
-            refs = db.execute("SELECT src_name, src_type, country, has_wells FROM Data_Catalog WHERE src_id=?", (src,))
-            if crs != [("POINT", 4326)] or refs.fetchall() != [
-                    (agency, "GOVERNMENT", country, 1)]:
-                raise ValueError("Review OGIM CRS and source")
+            if crs != [("POINT", 4326)]:
+                raise ValueError("Review OGIM CRS")
             db.row_factory = sqlite3.Row
-            rows = db.execute(f"SELECT * FROM {TABLE} WHERE fid BETWEEN ? AND ? ORDER BY fid",
-                              (first - 1, last + 1))
-            for fid in range(first - 1, last + 2):
-                row = next(rows, None)
-                if row is None or row["fid"] != fid:
-                    raise ValueError(("Incomplete OGIM range", fid))
-                if fid < first or fid > last:
-                    if row["COUNTRY"] == country or row["SRC_REF_ID"] == str(src):
-                        raise ValueError("Review OGIM range limits")
-                    continue
-                if (row["COUNTRY"] != country or row["SRC_REF_ID"] != str(src) or row["SRC_DATE"] != date
-                        or row["CATEGORY"] != "OIL AND NATURAL GAS WELLS" or (iso == "ARG" and
-                        (not row["FAC_ID"].isdigit() or not row["FAC_NAME"] or row["FAC_NAME"] == "N/A"))):
-                    raise ValueError(("Review OGIM row", fid))
-                yield row
+            yield db
+
+
+def check_source(db, src, agency, country):
+    refs = db.execute("SELECT src_name, src_type, country, has_wells FROM Data_Catalog WHERE src_id=?", (src,))
+    if [tuple(r) for r in refs] != [(agency, "GOVERNMENT", country, 1)]:
+        raise ValueError("Review OGIM source")
+
+
+def read_rows(folder, iso="ARG"):
+    src, agency, country, date, first, last = SOURCES[iso]
+    with subset(folder, PIN) as db:
+        check_source(db, src, agency, country)
+        rows = db.execute(f"SELECT * FROM {TABLE} WHERE fid BETWEEN ? AND ? ORDER BY fid",
+                          (first - 1, last + 1))
+        for fid in range(first - 1, last + 2):
+            row = next(rows, None)
+            if row is None or row["fid"] != fid:
+                raise ValueError(("Incomplete OGIM range", fid))
+            if fid < first or fid > last:
+                if row["COUNTRY"] == country or row["SRC_REF_ID"] == str(src):
+                    raise ValueError("Review OGIM range limits")
+                continue
+            if (row["COUNTRY"] != country or row["SRC_REF_ID"] != str(src) or row["SRC_DATE"] != date
+                    or row["CATEGORY"] != "OIL AND NATURAL GAS WELLS" or (iso == "ARG" and
+                    (not row["FAC_ID"].isdigit() or not row["FAC_NAME"] or row["FAC_NAME"] == "N/A"))):
+                raise ValueError(("Review OGIM row", fid))
+            yield row
 
 
 def inventory(folder, world, display, offshore_check, iso="ARG", historical=()):
-    rows = list(read_rows(folder, iso))
+    return checked_inventory(list(read_rows(folder, iso)), world, display, offshore_check, iso, historical)
+
+
+def checked_inventory(rows, world, display, offshore_check, iso, historical):
     if len({r["OGIM_ID"] for r in rows}) != len(rows):
         raise ValueError("Repeated OGIM ID")
     source_ids = Counter(r["FAC_ID"] for r in rows if r["FAC_ID"] != "N/A")
@@ -154,7 +170,7 @@ def inventory(folder, world, display, offshore_check, iso="ARG", historical=()):
             tier = "inventory"
         path = f"{iso}/{tier}-{r['OGIM_ID'] % 16:x}.json"
         shards[path].append(dict(id="ogim:" + str(r["OGIM_ID"]), source_id=known(r["FAC_ID"]), row=r["fid"],
-            source_key="ogim" + str(SOURCES[iso][0]), name=r["FAC_NAME"], country_iso3=iso, facility_type="well",
+            source_key="ogim" + r["SRC_REF_ID"], name=r["FAC_NAME"], country_iso3=iso, facility_type="well",
             type_raw=known(r["FAC_TYPE"]), operator=known(r["OPERATOR"]),
             status_raw=known(r["FAC_STATUS"]), status_ogim=known(r["OGIM_STATUS"]),
             location=dict(lon=lon, lat=lat, accuracy="unknown", setting=setting), geo_check=check))
