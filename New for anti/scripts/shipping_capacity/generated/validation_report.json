@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-19T21:39:52.858326+00:00",
+  "generated_at": "2026-12-22T23:32:44.156878+00:00",
   "snapshot_model_version": "1.10.0",
-  "snapshot_generated_at": "2026-12-19T21:38:50.471580+00:00",
+  "snapshot_generated_at": "2026-12-22T23:31:07.671332+00:00",
   "simulator_validation": {
     "status": "passed",
     "scope": "temporary validation values only; never published as observed data or scenario presets",
@@ -182,21 +182,21 @@
       {
         "chokepoint_id": "suez",
         "metric": "all",
-        "latest_date": "2026-12-13",
+        "latest_date": "2026-12-20",
         "selected_model": "linear",
         "forecast_use": "eligible_exploratory",
-        "published_next_7d_shortfall_fraction": 0.008558,
+        "published_next_7d_shortfall_fraction": -0.006225,
         "holdout_beats_best_simple_baseline_by_5pct": true,
         "walk_forward_beats_best_simple_baseline_by_5pct": true,
         "walk_forward_positive_r2": true,
         "walk_forward_selected_model_metrics": {
           "model": "linear",
           "cv_mae_symmetric_gap": null,
-          "test_mae_symmetric_gap": 0.070743,
-          "test_rmse_symmetric_gap": 0.089361,
-          "test_r2": 0.073573,
-          "stress_direction_accuracy": 0.901786,
-          "mean_fold_mae_symmetric_gap": 0.070743,
+          "test_mae_symmetric_gap": 0.070364,
+          "test_rmse_symmetric_gap": 0.089349,
+          "test_r2": 0.080752,
+          "stress_direction_accuracy": 0.897321,
+          "mean_fold_mae_symmetric_gap": 0.070364,
           "fold_wins_vs_best_simple_baseline": 2
         },
         "walk_forward_method": "four-fold expanding-window backtest with non-overlapping 56-sample test blocks"
@@ -204,7 +204,7 @@
       {
         "chokepoint_id": "panama",
         "metric": "all",
-        "latest_date": "2026-12-13",
+        "latest_date": "2026-12-20",
         "selected_model": "ridge",
         "forecast_use": "descriptive_only",
         "published_next_7d_shortfall_fraction": null,
@@ -214,11 +214,11 @@
         "walk_forward_selected_model_metrics": {
           "model": "ridge",
           "cv_mae_symmetric_gap": null,
-          "test_mae_symmetric_gap": 0.088623,
-          "test_rmse_symmetric_gap": 0.109192,
-          "test_r2": -0.011865,
-          "stress_direction_accuracy": 0.714286,
-          "mean_fold_mae_symmetric_gap": 0.088623,
+          "test_mae_symmetric_gap": 0.091078,
+          "test_rmse_symmetric_gap": 0.111604,
+          "test_r2": -0.042879,
+          "stress_direction_accuracy": 0.700893,
+          "mean_fold_mae_symmetric_gap": 0.091078,
           "fold_wins_vs_best_simple_baseline": 1
         },
         "walk_forward_method": "four-fold expanding-window backtest with non-overlapping 56-sample test blocks"
@@ -226,29 +226,29 @@
       {
         "chokepoint_id": "bosporus",
         "metric": "all",
-        "latest_date": "2026-12-13",
+        "latest_date": "2026-12-20",
         "selected_model": "gradient_boosting",
         "forecast_use": "descriptive_only",
         "published_next_7d_shortfall_fraction": null,
         "holdout_beats_best_simple_baseline_by_5pct": true,
-        "walk_forward_beats_best_simple_baseline_by_5pct": false,
+        "walk_forward_beats_best_simple_baseline_by_5pct": true,
         "walk_forward_positive_r2": false,
         "walk_forward_selected_model_metrics": {
           "model": "gradient_boosting",
           "cv_mae_symmetric_gap": null,
-          "test_mae_symmetric_gap": 0.126298,
-          "test_rmse_symmetric_gap": 0.168899,
-          "test_r2": -0.223425,
-          "stress_direction_accuracy": 0.616071,
-          "mean_fold_mae_symmetric_gap": 0.126298,
-          "fold_wins_vs_best_simple_baseline": 1
+          "test_mae_symmetric_gap": 0.126524,
+          "test_rmse_symmetric_gap": 0.17023,
+          "test_r2": -0.094853,
+          "stress_direction_accuracy": 0.633929,
+          "mean_fold_mae_symmetric_gap": 0.126524,
+          "fold_wins_vs_best_simple_baseline": 2
         },
         "walk_forward_method": "four-fold expanding-window backtest with non-overlapping 56-sample test blocks"
       },
       {
         "chokepoint_id": "bab_el_mandeb",
         "metric": "all",
-        "latest_date": "2026-12-13",
+        "latest_date": "2026-12-20",
         "selected_model": "gradient_boosting",
         "forecast_use": "descriptive_only",
         "published_next_7d_shortfall_fraction": null,
@@ -258,41 +258,19 @@
         "walk_forward_selected_model_metrics": {
           "model": "gradient_boosting",
           "cv_mae_symmetric_gap": null,
-          "test_mae_symmetric_gap": 0.119642,
-          "test_rmse_symmetric_gap": 0.176043,
-          "test_r2": -0.092744,
+          "test_mae_symmetric_gap": 0.119848,
+          "test_rmse_symmetric_gap": 0.176259,
+          "test_r2": -0.088983,
           "stress_direction_accuracy": 0.78125,
-          "mean_fold_mae_symmetric_gap": 0.119642,
-          "fold_wins_vs_best_simple_baseline": 0
+          "mean_fold_mae_symmetric_gap": 0.119848,
+          "fold_wins_vs_best_simple_baseline": 1
         },
         "walk_forward_method": "four-fold expanding-window backtest with non-overlapping 56-sample test blocks"
       },
       {
         "chokepoint_id": "hormuz",
         "metric": "tanker",
-        "latest_date": "2026-12-13",
-        "selected_model": "gradient_boosting",
-        "forecast_use": "descriptive_only",
-        "published_next_7d_shortfall_fraction": null,
-        "holdout_beats_best_simple_baseline_by_5pct": false,
-        "walk_forward_beats_best_simple_baseline_by_5pct": false,
-        "walk_forward_positive_r2": false,
-        "walk_forward_selected_model_metrics": {
-          "model": "gradient_boosting",
-          "cv_mae_symmetric_gap": null,
-          "test_mae_symmetric_gap": 0.893354,
-          "test_rmse_symmetric_gap": 1.081488,
-          "test_r2": -0.029765,
-          "stress_direction_accuracy": 0.566964,
-          "mean_fold_mae_symmetric_gap": 0.893354,
-          "fold_wins_vs_best_simple_baseline": 1
-        },
-        "walk_forward_method": "four-fold expanding-window backtest with non-overlapping 56-sample test blocks"
-      },
-      {
-        "chokepoint_id": "malacca",
-        "metric": "all",
-        "latest_date": "2026-12-13",
+        "latest_date": "2026-12-20",
         "selected_model": "gradient_boosting",
         "forecast_use": "descriptive_only",
         "published_next_7d_shortfall_fraction": null,
@@ -302,11 +280,33 @@
         "walk_forward_selected_model_metrics": {
           "model": "gradient_boosting",
           "cv_mae_symmetric_gap": null,
-          "test_mae_symmetric_gap": 0.065246,
-          "test_rmse_symmetric_gap": 0.080076,
-          "test_r2": 0.122076,
-          "stress_direction_accuracy": 0.892857,
-          "mean_fold_mae_symmetric_gap": 0.065246,
+          "test_mae_symmetric_gap": 0.857402,
+          "test_rmse_symmetric_gap": 1.062991,
+          "test_r2": 0.047861,
+          "stress_direction_accuracy": 0.59375,
+          "mean_fold_mae_symmetric_gap": 0.857402,
+          "fold_wins_vs_best_simple_baseline": 0
+        },
+        "walk_forward_method": "four-fold expanding-window backtest with non-overlapping 56-sample test blocks"
+      },
+      {
+        "chokepoint_id": "malacca",
+        "metric": "all",
+        "latest_date": "2026-12-20",
+        "selected_model": "gradient_boosting",
+        "forecast_use": "descriptive_only",
+        "published_next_7d_shortfall_fraction": null,
+        "holdout_beats_best_simple_baseline_by_5pct": false,
+        "walk_forward_beats_best_simple_baseline_by_5pct": false,
+        "walk_forward_positive_r2": true,
+        "walk_forward_selected_model_metrics": {
+          "model": "gradient_boosting",
+          "cv_mae_symmetric_gap": null,
+          "test_mae_symmetric_gap": 0.064172,
+          "test_rmse_symmetric_gap": 0.07928,
+          "test_r2": 0.122581,
+          "stress_direction_accuracy": 0.888393,
+          "mean_fold_mae_symmetric_gap": 0.064172,
           "fold_wins_vs_best_simple_baseline": 0
         },
         "walk_forward_method": "four-fold expanding-window backtest with non-overlapping 56-sample test blocks"
@@ -314,7 +314,7 @@
       {
         "chokepoint_id": "cape_good_hope",
         "metric": "all",
-        "latest_date": "2026-12-13",
+        "latest_date": "2026-12-20",
         "selected_model": "ridge",
         "forecast_use": "descriptive_only",
         "published_next_7d_shortfall_fraction": null,
@@ -324,11 +324,11 @@
         "walk_forward_selected_model_metrics": {
           "model": "ridge",
           "cv_mae_symmetric_gap": null,
-          "test_mae_symmetric_gap": 0.072493,
-          "test_rmse_symmetric_gap": 0.093358,
-          "test_r2": -0.024922,
+          "test_mae_symmetric_gap": 0.072401,
+          "test_rmse_symmetric_gap": 0.092725,
+          "test_r2": -0.021782,
           "stress_direction_accuracy": 0.75,
-          "mean_fold_mae_symmetric_gap": 0.072493,
+          "mean_fold_mae_symmetric_gap": 0.072401,
           "fold_wins_vs_best_simple_baseline": 2
         },
         "walk_forward_method": "four-fold expanding-window backtest with non-overlapping 56-sample test blocks"
@@ -336,7 +336,7 @@
       {
         "chokepoint_id": "gibraltar",
         "metric": "all",
-        "latest_date": "2026-12-13",
+        "latest_date": "2026-12-20",
         "selected_model": "ridge",
         "forecast_use": "descriptive_only",
         "published_next_7d_shortfall_fraction": null,
@@ -346,34 +346,34 @@
         "walk_forward_selected_model_metrics": {
           "model": "ridge",
           "cv_mae_symmetric_gap": null,
-          "test_mae_symmetric_gap": 0.054177,
-          "test_rmse_symmetric_gap": 0.066464,
-          "test_r2": 0.064177,
-          "stress_direction_accuracy": 0.964286,
-          "mean_fold_mae_symmetric_gap": 0.054177,
-          "fold_wins_vs_best_simple_baseline": 2
+          "test_mae_symmetric_gap": 0.053268,
+          "test_rmse_symmetric_gap": 0.065754,
+          "test_r2": 0.068071,
+          "stress_direction_accuracy": 0.959821,
+          "mean_fold_mae_symmetric_gap": 0.053268,
+          "fold_wins_vs_best_simple_baseline": 3
         },
         "walk_forward_method": "four-fold expanding-window backtest with non-overlapping 56-sample test blocks"
       },
       {
         "chokepoint_id": "oresund",
         "metric": "all",
-        "latest_date": "2026-12-13",
+        "latest_date": "2026-12-20",
         "selected_model": "ridge",
         "forecast_use": "eligible_exploratory",
-        "published_next_7d_shortfall_fraction": -0.007022,
+        "published_next_7d_shortfall_fraction": -0.038605,
         "holdout_beats_best_simple_baseline_by_5pct": true,
         "walk_forward_beats_best_simple_baseline_by_5pct": true,
         "walk_forward_positive_r2": true,
         "walk_forward_selected_model_metrics": {
           "model": "ridge",
           "cv_mae_symmetric_gap": null,
-          "test_mae_symmetric_gap": 0.13105,
-          "test_rmse_symmetric_gap": 0.167135,
-          "test_r2": 0.120492,
-          "stress_direction_accuracy": 0.638393,
-          "mean_fold_mae_symmetric_gap": 0.13105,
-          "fold_wins_vs_best_simple_baseline": 3
+          "test_mae_symmetric_gap": 0.13211,
+          "test_rmse_symmetric_gap": 0.168757,
+          "test_r2": 0.118358,
+          "stress_direction_accuracy": 0.660714,
+          "mean_fold_mae_symmetric_gap": 0.13211,
+          "fold_wins_vs_best_simple_baseline": 4
         },
         "walk_forward_method": "four-fold expanding-window backtest with non-overlapping 56-sample test blocks"
       }
