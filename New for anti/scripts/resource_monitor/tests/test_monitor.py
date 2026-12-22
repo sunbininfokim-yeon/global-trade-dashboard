@@ -94,6 +94,22 @@ class SnapshotTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify("ne10m", b"changed")
 
+    def test_refineries_do_not_inflate_the_combined_field_view(self):
+        index = self.files["index.json"]
+        for iso, row in index.items():
+            oil, gas = row["oil"], row["gas"]
+            records = self.files.get(f"countries/{iso}.json", [])
+            fields = [r for r in records if r["facility_type"] == "oil_gas_field"]
+            # Same fallback as the world ranking, including gas-only producers.
+            displayed = oil.get("field_count", max(oil["count"] or 0, gas["count"] or 0))
+            self.assertEqual(displayed, len(fields), iso)
+            if oil.get("refinery_count") and not fields:
+                self.assertEqual(oil["field_status"], "not_covered")
+                self.assertEqual(oil["count"], oil["refinery_count"])
+                self.assertIsNone(gas["count"])
+        self.assertEqual(index["SGP"]["oil"]["count"], 3)
+        self.assertEqual(index["SGP"]["oil"]["field_count"], 0)
+
     def test_saudi(self):
         facilities = self.files["countries/SAU.json"]
         fields = [f for f in facilities if f["facility_type"] == "oil_gas_field"]

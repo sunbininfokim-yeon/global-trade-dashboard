@@ -134,7 +134,7 @@ python3 -B -m unittest discover -s tests
 
 - EIA와 ANP는 원본을 임시 폴더에서 처리한다. ANP 좌표 검사는 기존 캐시의 Natural Earth 파일을 사용한다. 오프라인 실행은 `refresh_external.py --offline DIR`로 한다. DIR에는 EIA CSV 3개의 확장자를 .full로 바꾼 파일, wells.zip, prod23-01.zip부터 prod23-12.zip까지와 아래 월별 입력을 둔다. 변경 검토에는 해시와 이용 조건, 신규·누락 ID, 관측 감소, 추정 표시를 포함한다.
 - `public/data/energy_production/national_v1.json`은 EIA의 125개 국가·지역 연간 관측 9,344건을 보관한다. 2000년부터 2025년까지의 원유·가스·석탄을 각각 원단위로 쓴다. 출처별 결측 연도가 있다. AIA·BLM·CUW·MAF·SXM은 대응표에서 제외했다. 구 API 스크립트와 출력 경로가 같으므로 재현할 때는 CSV 빌더를 사용한다.
-- `index[iso].oil.count`에는 정유소가 포함된다. `oil.field_count`는 유전·가스전 고유 개수이고 `oil.refinery_count`는 정유소다. `oil_refinery`의 capacity는 모델 입력 용량이다. 가동 여부와 생산량으로 해석하지 않는다. 기준 연도에 이전 공시치가 쓰일 수 있다.
+- `index[iso].oil.count`에는 정유소가 포함된다. `oil.field_count`는 유전·가스전 고유 개수이고 `oil.refinery_count`는 정유소다. 정유소만 있는 국가에서는 oil.field_count가 그 국가 파일의 등록 행 중 유·가스전인 행의 수(0)다. oil.field_status가 not_covered이므로 실제 유·가스전 수는 미확보다. 세계 유·가스전 순위에는 이 나라를 넣지 않고 원유 시설 목록에 정유소를 유지한다. `oil_refinery`의 capacity는 모델 입력 용량이다. 가동 여부와 생산량으로 해석하지 않는다. 기준 연도에 이전 공시치가 쓰일 수 있다.
 - GOGET의 모회사 원문은 detail.parents_raw에 둔다. 프로젝트의 operator, owners_raw, parents_raw는 프로젝트에만 귀속한다. ICMM 시설의 detail.operator_history는 USGS 2024년 행을 가리킨다. 운영사 표기가 하나인 273곳만 출처 연도를 붙여 operator에 표시한다. detail.owner_history 146건은 141곳의 과거 소유 기록이다. 현재 지분으로 전용하지 않는다.
 - `public/data/wells/BRA/index.json`의 shards에 있는 16개 파일을 읽는다. id는 ANP의 고유 POCO에 anp:를 붙인다. 중복되는 CADASTRO는 참고값이다. 조회 시점에 PRODUZINDO로 표시되거나 2023년 이후 월별 기록에 연결된 유정 중 확정 좌표만 제공한다. 상태는 기준 시점으로 필터링해야 한다. monthly[YYYY-MM] 배열에는 원본 CSV 레코드 번호, Óleo (bbl/dia), Gás Natural Total (Mm³/dia)이 순서대로 들어간다. 추정·합산·결측 보충은 하지 않는다.
 - 공개 JSON이 바뀌는 작업은 별도 검토가 필요하다. 스케줄은 다운로드 검증과 보고까지만 한다. API 키, 원본, 로컬 자동화를 추가하지 않는다.
