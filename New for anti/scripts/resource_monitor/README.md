@@ -336,9 +336,10 @@ python3 -B -m unittest discover -s tests
 
 ## MENA와 동남아 보강 · 2026-12-22
 
-기존 MENA 18개 국가·지역에 사우디를 더하고 동남아 11개국을 포함한다. 화면 진입점은 `resource_monitor/manifest.json`의 `mena_sea_supply`다. 이 파일의 well_index, ngpl, thai_series 경로는 public/data 기준이다. 지도 예시와 보류 사유는 [인계 문서](../../../docs/ops/handoff/2026-12-22-codex-resource-mena-sea.md)를 참고한다.
+기존 MENA 18개 국가·지역에 사우디를 더하고 동남아 11개국을 포함한다. 화면 진입점은 `resource_monitor/manifest.json`의 `mena_sea_supply`다. 이 파일의 well_index, ngpl, steo_crude, thai_series 경로는 public/data 기준이다. 지도 예시와 보류 사유는 [인계 문서](../../../docs/ops/handoff/2026-12-22-codex-resource-mena-sea.md)를 참고한다.
 
 1. 외부 캐시에 기존 GEM·USGS 원본과 지도 파일을 준비한다. `python3 -B refresh.py --cache DIR --offline --write-draft`로 시설과 USGS 보충 좌표를 검증·작성한다.
 2. `python3 -B refresh_mena_sea.py --cache DIR`는 시추공, 해양 경계, 월별 자료를 임시 폴더에 수집해 검증하고 차이를 출력한다. 검토본 작성 시 `--write-draft`를 붙인다. EIA 판본 변경 시 공통 monthly_v1.json과 coverage_v1.json을 먼저 검토·갱신한다.
-3. 오프라인 실행은 `--offline INPUT_DIR`을 추가한다. 이 폴더에는 heat.zip, eez.json, eiao, thoil, thgas, thcond 및 각 태국 입력의 이름 뒤에 -catalog.json을 붙인 세 메타데이터 파일이 필요하다. IHFC와 EIA는 기존 공통 검증값을 사용한다. 태국과 VLIZ는 mena_sea_inputs.json에 주소와 검증값이 있다.
+3. 오프라인 실행은 `--offline INPUT_DIR`을 추가한다. 이 폴더에는 heat.zip, eez.json, eiao, STEO.zip, thoil, thgas, thcond 및 각 태국 입력의 이름 뒤에 -catalog.json을 붙인 세 메타데이터 파일이 필요하다. IHFC와 EIA는 기존 공통 검증값을 사용한다. 태국과 VLIZ는 mena_sea_inputs.json에 주소와 검증값이 있다.
 4. `python3 -B validate.py --draft --cache DIR`와 `python3 -B -m unittest discover -s tests`로 결과를 검사한다. 기존 월간 점검이 DMF 세 목록과 세 CSV, VLIZ 경계를 감시하고 원본 변경과 실패를 보고한다. 새 판본을 승인할 때 목록의 단위·이용 조건·파일명과 누락 행, 전체 건수, 국가 대응 및 위치 판정을 대조한다. 리그 원본 갱신은 기존 Baker Hughes 내보내기 절차를 사용한다.
+5. EIA STEO는 아프리카와 같은 입력과 월간 점검을 사용한다. 갱신 시 국가명, geography, 마지막 실적월, 단위, 이전 월의 누락 여부를 확인한다. 새 기준월이 승인되면 회귀 테스트의 기간과 건수도 함께 검토한다. 태국 block_refs는 csv_records 목록에 있는 행만 연결한다.

@@ -22,13 +22,14 @@ def period(raw):
     return raw[:4] + "-" + raw[4:]
 
 
-def outlook(path, as_of):
+def outlook(path, as_of, codes=SERIES):
     result = {}
+    expected = {"STEO.COPR_" + k + ".M" for k in codes}
     with ZipFile(path) as archive, archive.open("STEO.txt") as stream:
         for line in stream:
             row = json.loads(line, parse_float=str, parse_int=str)
             key = row.get("series_id", "")
-            if key not in {"STEO.COPR_" + k + ".M" for k in SERIES}:
+            if key not in expected:
                 continue
             iso, country = CODES[key.split("_")[1][:2]]
             if iso == "COG":
@@ -54,7 +55,7 @@ def outlook(path, as_of):
             result[iso] = dict(series=key, basis=row["name"], unit="million barrels per day",
                                unit_raw=row["units"], release=row["last_updated"], last_historical=cutoff,
                                history=dict(sorted(history.items())), outlook_only=dict(sorted(outlook_only.items())))
-    if len(result) != len(SERIES):
+    if len(result) != len(codes):
         raise ValueError("Missing STEO series")
     return result
 

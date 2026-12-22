@@ -16,6 +16,7 @@ from usgs import EXCLUDED
 
 SCOPE = MENA + ("SAU",) + SEA
 OUTPUT = "mena_sea_supply.json"
+STEO_PATH = "energy_production/mena_sea_steo_v1.json"
 OWNER_KEY = "ct_refinery_equity"
 REFS = json.loads((HERE / "mena_sea_refineries.json").read_bytes())
 ABSENT = {"ct:3144158", "ct:40040651", "ct:1753635", "ct:40040653"}
@@ -193,12 +194,15 @@ def supply(rows, world, display, outlines, cross):
             visible[fid] = geometry
     return dict(schema="mena-sea-supply-v1", rig_keys={i: by_iso.get(i) for i in sorted(SCOPE)},
                 well_index="wells/mena_sea/index.json", ngpl="energy_production/mena_sea_monthly_v1.json",
+                steo_crude=STEO_PATH,
                 thai_series=["energy_production/" + k + "_v1.json" for k in ("thoil", "thgas", "thcond")],
                 outline_source_key="goget", field_outlines=visible, held_outlines=held,
                 usgs_observations=sorted(sites, key=lambda x: x["id"]))
 
 
 def validate(doc, shards, cross):
+    if doc.get("steo_crude") != STEO_PATH:
+        raise ValueError("MENA/SEA STEO path")
     records = {f["id"]: f for iso in SCOPE for f in shards.get(iso, [])}
     for fid, (uid, name, label, block) in FIELDS.items():
         f = records[fid]

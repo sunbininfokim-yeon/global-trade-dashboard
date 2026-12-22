@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 from shapely import Point
 
-from africa_monthly import liquids
+from africa_monthly import CODES, liquids, outlook
 from africa_wells import CITATION, ocean
 from fetch_gem import CACHE, DATA, HERE, SOURCES, public_file, verify
 from geo import World, boundaries
@@ -25,12 +25,71 @@ ROOT = DATA.parent
 WELLS = Path("wells/mena_sea")
 ENERGY = Path("energy_production")
 NGPL = ENERGY / "mena_sea_monthly_v1.json"
+STEO = Path(mena_sea.STEO_PATH)
+# STEO.COPR_BA.M says Bahrain but carries BIH. It is deliberately absent.
+CRUDE = ("AG", "BX", "IR", "IZ", "KU", "LY", "MU", "MY", "SA")
 PINS = read(HERE / "mena_sea_inputs.json")
 THAI = {"thoil": ("OIL", "barrels"), "thgas": ("GAS", "million cubic feet"),
         "thcond": ("CONDENSATE", "barrels")}
 # Reference the source group by its exact local name. Combined groups stay unlinked.
 GROUPS = {"เอราวัณ": "L100000305078", "ฟูนาน": "L100000305079",
           "สตูล": "L100000305098", "บัวหลวง": "L100000305131"}
+
+# Reviewed Thai names. A match applies only to CSV rows with the stated block.
+BLOCKS = {
+    "ไพลิน": ("305087", "Pailin Oil and Gas", "B12/27"),
+    "ไพลินเหนือ": ("305088", "North Pailin Oil and Gas", "B12/27"),
+    "มโนราห์": ("305129", "Manora Oil", "G1/48"),
+    "นงเยาว์": ("305130", "Nong Yao Oil and Gas", "G11/48"),
+    "วาสนา": ("305133", "Wassana Oil", "G10/48"),
+    "รสสุคนธ์": ("305134", "Rossukon Oil", "G6/48"),
+    "วังไผ่สูง": ("305155", "Wang Pai Sung Oil", "L22/43"),
+}
+
+
+def block_refs(groups):
+    result = {}
+    for name, (suffix, _, block) in BLOCKS.items():
+        setting = "บนบก" if block.startswith("L") else "ในทะเล"
+        records = []
+        for row in groups[name]:
+            if row[2] is None:
+                continue
+            if row[2:4] != [block, setting]:
+                raise ValueError(("Review Thai block", name, row[-1]))
+            records.append(row[-1])
+        if not records:
+            raise ValueError(name)
+        result[name] = dict(id="gem-goget:L100000" + suffix, block=block, csv_records=sorted(records))
+    return result
+
+
+def steo_doc(countries):
+    meta = SOURCES["africa_steo"]
+    return dict(schema="mena-sea-steo-crude-v1", source="U.S. Energy Information Administration, STEO",
+                license_url="https://www.eia.gov/about/copyrights_reuse.php",
+                input=dict(url=meta["download"], sha256=meta["sha256"], bytes=meta["bytes"],
+                           collected=meta["release"]), commodity="oil", frequency="monthly",
+                columns=["value", "raw"], countries=countries)
+
+
+def validate_steo(doc):
+    countries = doc["countries"]
+    if doc != steo_doc(countries) or countries.keys() != {CODES[k][0] for k in CRUDE}:
+        raise ValueError("STEO crude coverage")
+    for code in CRUDE:
+        iso, country = CODES[code]
+        r = countries[iso]
+        h = r["history"]
+        if (set(r) != {"series", "basis", "unit", "unit_raw", "release", "last_historical", "history"}
+                or r["series"] != f"STEO.COPR_{code}.M" or r["basis"] != f"Crude Oil Production, {country}, Monthly"
+                or r["unit"] != r["unit_raw"] or r["unit"] != "million barrels per day"
+                or not h or max(h) != r["last_historical"] or max(h) >= doc["input"]["collected"][:7]):
+            raise ValueError(("STEO metadata", iso))
+        for month, (v, raw) in h.items():
+            if (not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", month)
+                    or not isinstance(raw, str) or v != float(raw) or not math.isfinite(v) or v < 0):
+                raise ValueError(("STEO observation", iso, month))
 
 
 def thai_series(path, key):
@@ -57,7 +116,7 @@ def thai_series(path, key):
                 unit=unit, frequency="monthly", rate_basis=None, omitted_blank_records=missing,
                 columns=["period", "raw", "block", "block_type", "days_of_production", "CSV record"],
                 groups={name: sorted(rows, key=lambda r: (r[0], r[-1])) for name, rows in sorted(groups.items())},
-                field_refs={k: "gem-goget:" + v for k, v in GROUPS.items()})
+                field_refs={k: "gem-goget:" + v for k, v in GROUPS.items()}, block_refs=block_refs(groups))
 
 
 def review(zones):
@@ -110,7 +169,7 @@ def stage(folder, cache, online):
         raw = public_file(SOURCES[ident]) if online else (folder / (key + "-catalog.json")).read_bytes()
         verify(ident, raw)
     for key, name in [("africa_ihfc", "heat.zip"), ("monthly_eiao", "eiao"),
-                      ("ms_eez", "eez.json"), *(("ms_" + k, k) for k in THAI)]:
+                      ("africa_steo", "STEO.zip"), ("ms_eez", "eez.json"), *(("ms_" + k, k) for k in THAI)]:
         path = folder / name
         if online:
             path.write_bytes(public_file(SOURCES[key]))
@@ -138,6 +197,10 @@ def stage(folder, cache, online):
         named_wells=dict(path="MYS/indopac.json", source_key="indopac", count=len(named), excluded=skipped,
                          sha256=SOURCES["indopac"]["sha256"]),
         excluded=held, shards={k: len(v) for k, v in sorted(sites.items())}, field_review=review(zones))
+    crude = outlook(folder / "STEO.zip", SOURCES["africa_steo"]["release"], CRUDE)
+    for item in crude.values():
+        del item["outlook_only"]
+    files[STEO] = steo_doc(crude)
     files[NGPL] = dict(schema="mena-sea-ngpl-v1", dataset="U.S. EIA International",
         source=read(ROOT / "wells/coverage_v1.json")["inputs"]["eiao"],
         basis="NGPL / production", unit="thousand barrels per day", frequency="monthly",
@@ -190,6 +253,7 @@ def validate(files):
     for uid, item in info["field_review"].items():
         if any(item[k] != fields[uid][k] for k in ("location", "country_iso3", "geo_check")):
             raise ValueError(uid)
+    validate_steo(files[STEO])
     monthly = files[NGPL]
     if (set(monthly["countries"]) != set(SCOPE) or monthly["source"]["sha256"] != SOURCES["monthly_eiao"]["sha256"]
             or monthly["basis"] != "NGPL / production"):
@@ -202,6 +266,16 @@ def validate(files):
         series = files[ENERGY / (key + "_v1.json")]
         if series["source"] != PINS[key] or series["unit"] != unit or series["basis"] != column + " / SOURCE_GROUP":
             raise ValueError(key)
+        if (series["field_refs"] != {k: "gem-goget:" + v for k, v in GROUPS.items()}
+                or series["block_refs"] != block_refs(series["groups"])):
+            raise ValueError("DMF references")
+        for name, link in series["block_refs"].items():
+            field = fields[link["id"]]
+            _, label, block = BLOCKS[name]
+            if (field["country_iso3"] != "THA" or field["name"] != label + " Field (Thailand)"
+                    or block not in field["detail"]["blocks"].split("; ")
+                    or field["location"]["setting"] != ("onshore" if block.startswith("L") else "offshore")):
+                raise ValueError(name)
         for name, uid in series["field_refs"].items():
             if fields[uid]["detail"]["local_name"] != name or name not in series["groups"]:
                 raise ValueError(name)
@@ -217,7 +291,7 @@ def validate(files):
 
 
 def validate_public():
-    paths = [NGPL, *(ENERGY / (k + "_v1.json") for k in THAI)]
+    paths = [NGPL, STEO, *(ENERGY / (k + "_v1.json") for k in THAI)]
     paths.extend(p.relative_to(ROOT) for p in (ROOT / WELLS).rglob("*.json"))
     validate({p: read(ROOT / p) for p in paths})
 

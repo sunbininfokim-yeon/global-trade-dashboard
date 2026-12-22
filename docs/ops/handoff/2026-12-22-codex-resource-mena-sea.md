@@ -1,6 +1,6 @@
 # MENA·동남아 보강 · Claude 화면 연결
 
-초안 PR #1426에 포함한 자료다. 기준 경로는 `New for anti/public/data/`다. `resource_monitor/manifest.json`의 `mena_sea_supply` 파일에서 조회를 시작한다. 이 보강 범위에는 사우디가 포함된다.
+PR #1426에 포함한 자료다. 기준 경로는 `New for anti/public/data/`다. `resource_monitor/manifest.json`의 `mena_sea_supply` 파일에서 조회를 시작한다. 이 보강 범위에는 사우디가 포함된다.
 
 | 조회 항목 | 사우디 포함 MENA | 동남아 |
 |---|---:|---:|
@@ -23,4 +23,10 @@
 7. **미개발 자원**. field_outlines의 GOGET 도형 54건 중 이란 Gardan은 대표점이 없다. 도형만 표시한다. held_outlines는 9건이다. usgs_observations는 북아프리카 108건, 동남아 224건의 과거 탐사·개발·광상 자료로 기존 시설과 중복될 수 있다. 원문 상태와 자료 시점을 표시하고 운영 시설 합계에서 제외한다.
 8. **리그**. rig_keys에서 rig_count_v1.json의 by_country와 by_country_drill_for를 조회한다. 21개국 중 19개국은 2026년 10월, 모로코는 2020년 3월, 예멘은 2023년 2월까지다. 나머지 9개국은 null이다.
 
-[재빌드](../../../New%20for%20anti/scripts/resource_monitor/README.md)와 [원본·이용 조건](../../../New%20for%20anti/scripts/resource_monitor/SOURCES.md)을 참조한다. GitHub 월간 점검은 브랜치 반영 후 변경 내역을 보고한다. 데이터 테스트 130건, 점검 도구 4건, 전체 원본 대조, 외부 자료 재생성 차이 0건, 오프라인 점검, 신규 태국 자료와 메타데이터 6건의 실시간 검증을 통과했다. 화면 및 원격 예약 실행은 확인 대기다.
+[재빌드](../../../New%20for%20anti/scripts/resource_monitor/README.md)와 [원본·이용 조건](../../../New%20for%20anti/scripts/resource_monitor/SOURCES.md)을 참조한다. GitHub 월간 점검은 브랜치 반영 후 변경 내역을 보고한다. 데이터 테스트 132건, 점검 도구 4건, 전체 원본 대조, 외부 자료 재생성 차이 0건, 오프라인 점검, 신규 태국 자료와 메타데이터 6건의 실시간 검증을 통과했다. 화면 및 원격 예약 실행은 확인 대기다.
+
+## 배포 시 추가 확인 · 2026-12-22
+
+- mena_sea_supply.steo_crude를 열면 DZA·BRN·IRN·IRQ·KWT·LBY·OMN·MYS·SAU의 월별 원유 기록이 있다. countries[ISO3].history의 값은 [수치, 원문]이다. 2000년 1월부터 2026년 8월까지 2,880건이며 단위는 백만 배럴/일이다. BHR은 원본 국가 코드 충돌로 보류한다. 기존 원유와 이 계열은 정의가 다르므로 각각 표시한다.
+- 태국 3개 파일 각각에서 기존 field_refs 4곳 외에 block_refs로 7곳을 추가 조회한다. 이름으로 groups를 연 뒤 각 행의 마지막 열인 CSV record가 csv_records에 포함된 경우에만 id와 연결한다. 파일별 607행이다. 원문 0과 누락을 구분하고 원자료의 생산지 그룹명·단위·월을 보존한다.
+- 기존 운영 UI는 연간 실적을 읽는다. 위 월별 계열과 개별 시추 지점은 Claude의 별도 연결이 필요하다. oil_refinery 한글 라벨, 유전 수와 정유소 수 분리, 검토 안내문과 실제 주황 테두리 표시 일치도 점검한다. review_required 상태를 유지하고 미결 710건을 승인한 것으로 보지 않는다.

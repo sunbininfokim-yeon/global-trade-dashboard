@@ -72,6 +72,38 @@ class RegionalSupply(unittest.TestCase):
         self.assertNotIn("ไพลิน / มรกต", gas["field_refs"])
         self.assertEqual(len(read(DATA.parent / external.NGPL)["countries"]), 30)
 
+    def test_reviewed_block_links_are_row_limited(self):
+        gas = read(DATA.parent / "energy_production/thgas_v1.json")
+        groups = gas["groups"]
+        refs = external.block_refs(groups)
+        self.assertEqual(len(refs), 7)
+        self.assertEqual(sum(len(r["csv_records"]) for r in refs.values()), 607)
+        self.assertNotEqual(refs["ไพลิน"]["id"], refs["ไพลินเหนือ"]["id"])
+        self.assertNotIn("กลุ่มไพลิน", refs)
+        self.assertTrue(all(r[-1] not in refs["นงเยาว์"]["csv_records"]
+                            for r in groups["นงเยาว์"] if r[2] is None))
+        groups["นงเยาว์"][0][2] = "G1/48"
+        with self.assertRaises(ValueError):
+            external.block_refs(groups)
+
+    def test_steo_country_and_forecast_guards(self):
+        doc = read(DATA.parent / external.STEO)
+        external.validate_steo(doc)
+        self.assertEqual(self.doc["steo_crude"], str(external.STEO))
+        self.assertNotIn("BHR", doc["countries"])
+        self.assertEqual(len(doc["countries"]), 9)
+        self.assertEqual(sum(len(s["history"]) for s in doc["countries"].values()), 2880)
+        sa = doc["countries"]["SAU"]
+        self.assertEqual(sa["last_historical"], "2026-08")
+        self.assertNotIn("outlook_only", sa)
+        sa["history"]["2026-09"] = [1.0, "1"]
+        with self.assertRaises(ValueError):
+            external.validate_steo(doc)
+        del sa["history"]["2026-09"]
+        sa["series"] = "STEO.COPR_BA.M"
+        with self.assertRaises(ValueError):
+            external.validate_steo(doc)
+
     def test_metadata_change(self):
         self.assertTrue({"ms_eez", "ms_thgas", "ms_catalog_thgas"} <= SOURCES.keys())
         pin = SOURCES["ms_catalog_thgas"]["dmf"]
