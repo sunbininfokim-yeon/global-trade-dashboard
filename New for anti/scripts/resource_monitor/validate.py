@@ -13,6 +13,7 @@ import russia_supply
 import latin_locations
 import latin_primary
 import oceania
+import prospects
 from usgs import map_entry, LINKS as USGS_LINKS, NATIONAL_PRODUCTS, SCOPE
 import africa_energy as ae
 from usgs_geo import POINTS, GIS_LINKS, WD_POINTS
@@ -360,6 +361,10 @@ def validate(bundle):
     require(manifest["africa_supply_sha256"] == hashlib.sha256(
         encode(africa_supply.OUTPUT, bundle[africa_supply.OUTPUT])).hexdigest(), "Africa supply checksum")
     africa_supply.validate(bundle[africa_supply.OUTPUT], bundle["country_summary.json"], shards, owners)
+    candidates = bundle[prospects.OUTPUT]
+    require(manifest["prospects"] == prospects.OUTPUT and manifest["prospects_sha256"]
+            == hashlib.sha256(encode(prospects.OUTPUT, candidates)).hexdigest(), "prospect digest")
+    prospects.validate(candidates, shards)
     pacific = bundle[oceania.OUTPUT]
     require(manifest["oceania_supply"] == oceania.OUTPUT and manifest["oceania_supply_sha256"]
             == hashlib.sha256(encode(oceania.OUTPUT, pacific)).hexdigest(), "Oceania supply")

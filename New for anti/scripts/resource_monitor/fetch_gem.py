@@ -20,6 +20,7 @@ DATA = HERE.parents[1] / "public/data/resource_monitor"
 CACHE = Path.home() / ".cache/resource_monitor"
 BUILD_SOURCES = json.loads((HERE / "sources.json").read_text())
 BUILD_SOURCES.update(latin_primary.PINS)
+BUILD_SOURCES.update(json.loads((HERE / "prospect_inputs.json").read_bytes()))
 for ident, pin in json.loads((HERE / "refinery_inputs.json").read_text()).items():
     if not ident.isdigit():
         raise ValueError("Invalid Climate TRACE ID")
@@ -130,8 +131,16 @@ def public_file(src):
         from latin_materials import download_ownership
         return download_ownership(src)
     # ICMM returns HTTP 403 to the default urllib client.
-    return subprocess.check_output(["curl", "--fail", "--silent", "--show-error", "--location", "--compressed",
-                                    "--retry", "2", "--max-time", "300", "--proto", "=https", src["download"]])
+    # EUR-Lex sometimes returns an empty response with compressed transfer.
+    is_notice = src.get("public_file") == "prospect-crete_oj.pdf"
+    is_ga_map = src.get("public_file", "").startswith("prospect-ga_")
+    flags = [] if is_notice or is_ga_map else ["--compressed"]
+    data = subprocess.check_output(["curl", "--fail", "--silent", "--show-error", "--location",
+                                    *flags, "--retry", "2", "--max-time", "300", "--proto",
+                                    "=https", src["download"]])
+    if is_notice and not data.startswith(b"%PDF-"):
+        raise ValueError("EUR-Lex did not return the notice PDF")
+    return data
 
 
 def check_updates(public_cache=None):

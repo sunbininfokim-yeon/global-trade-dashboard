@@ -1,6 +1,6 @@
 # 자원 모니터 정적 데이터
 
-[GEM 4종과 ICMM·호주 지질조사기관·IEA·Jasansky 외·USGS·Climate TRACE·Wikidata·GLEIF 자료](SOURCES.md)로 시설 19,700개와 시설 지표 34,866개를 제공한다.
+[GEM 4종과 ICMM·호주 지질조사기관·IEA·Jasansky 외·USGS·Climate TRACE·Wikidata·GLEIF 자료](SOURCES.md)로 시설 19,715개와 시설 지표 36,132개를 제공한다.
 현재 결과는 **검토용**이다. 좌표 불일치 95건과 좌표를 사용할 수 없는 619건을 검토 대기열에 기록했다.
 
 ## 실행
@@ -322,3 +322,14 @@ python3 -B -m unittest discover -s tests
 ```
 
 오프라인 시설 빌드에는 같은 해양경계 응답이 `$CACHE/oceania_sea.json`으로도 필요하다. 원본 변경 시 먼저 해시와 기관별 자료 범위를 검토한다. 연간·월간 공통 파일에 기존 국가의 관측이 빠지거나 시추 지점이 이동·삭제되면 자동 교체를 중단한다. 월간 GitHub 점검은 변경을 보고하며 원본 반영과 배포에는 별도 검토가 필요하다.
+
+## 미개발 자원과 탐사구역 · 2026-12-22
+
+`manifest.json`의 `prospects`가 가리키는 `prospects.json`은 선택 조회용이다. `additive=false`다. 국가별 시설 수나 생산량에 더하지 않는다.
+
+- `countries[ISO3].by_stage`는 GEM 시설 ID 목록이다. 이름·소유주·위치·출처는 같은 국가의 기존 JSON에서 읽는다. 발견(discovered), 개발 중(in-development), 제안(proposed), 휴지(mothballed), 보류(shelved)를 분리한다. 운영 중인 광산의 확장 계획, 취소, 폐쇄, 미상은 제외한다. `held`는 목록에만 표시한다. 배열이나 국가가 없으면 해당 판본에서 확인된 참조가 없다는 뜻이다.
+- `australia_minerals`는 호주 지질조사국의 2025년 12월 기준 자료다. 개발 단계 28건, 관리·휴지 42건, 광상 421건이다. `exact_matches`는 같은 이름과 소수 5자리 좌표의 기존 광산 ID다. 같은 이름만으로 합치지 않는다. 원문에서 +/- 뒤의 광물은 `possible_commodities`로만 표시한다. 지원하지 않는 광물도 `commodities_raw`에서 확인할 수 있다.
+- `eastern_mediterranean`은 해상 유·가스전 선별 목록이다. 좌표 표시에는 위의 동일한 held 규칙을 적용한다. `areas`는 별도 구역 자료다. geometry가 있는 경우에만 GeoJSON 도형을 표시하고 중심점을 생성하지 않는다. 자료별 기준일은 manifest의 sources[source_key]에 있다.
+- `prospect_inputs.json`은 기존 월간 점검과 빌드에 함께 쓰인다. 변경된 판본은 건수·상태·사용 조건·좌표계를 확인하고 테스트와 함께 갱신한다. 매월 자동으로 현행 개발 단계나 생산량을 추정하지 않는다. 고정된 관보의 확인만으로 후속 허가를 알 수 없다. 원본 응답이 비거나 오류가 나면 기존 공개 파일은 유지한다.
+
+검증은 위의 전체 refresh와 `python3 -B -m unittest discover -s tests -p test_prospects.py`로 실행한다. 자료 갱신 후에도 기존 시설 수와 누락·불일치 판정이 임의로 변하지 않았는지 확인한다.

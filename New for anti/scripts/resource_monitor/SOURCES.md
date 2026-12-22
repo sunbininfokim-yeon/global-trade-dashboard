@@ -422,3 +422,17 @@ ISO_A3가 -99인 22건은 audit.boundary_exceptions에 남긴다. 프랑스와 �
 - 기존 ICMM 2026-11 자료와 [Jasansky 등 공개 광산 데이터](https://doi.org/10.5281/zenodo.7368443)의 동일 국가·명칭 및 명시적 ID 대응 47건, [USGS MYB 2024](https://doi.org/10.5066/P1KEQASH) 시설 ID 대응 24건을 oceania_links.py에 기록했다. 리튬 광석과 산화리튬 함량을 구분한다. USGS 2024년 지분은 시점이 명시된 별도 이력이다. 호주 우라늄은 U 함유량 기준이다. 호주 희토류 국가 생산량의 추정치 표시는 유지한다.
 - [O’Brien 등 OGIM v3.1](https://doi.org/10.5281/zenodo.24505991), Environmental Defense Fund 및 MethaneSAT, LLC, CC BY 4.0. 호주 원본은 2025년 1월 연방 NOPTA(108), 2월 퀸즐랜드(240), 사우스오스트레일리아(104), 웨스턴오스트레일리아(107)다. ogim_oceania.json에 공개 원본 크기, 카탈로그 체크섬과 실제 수집한 바이트 구간별 SHA256을 기록했다. GeoPackage 좌표계, 원본 좌표 속성, 점 지오메트리, 정부기관 분류, 국가와 기준일을 대조한다. 탐사·평가·개발 시추를 포함하고 관측·용수·주입정과 불명확한 유형은 제외한다. 기관 범위 안의 PNG 표기 48행은 국가를 변경하지 않고 보류한다.
 - [IHFC 2024 v2026.03](https://doi.org/10.5880/fidgeo.2024.014), CC BY 4.0. 동경 110~180도, 남위 48~1도 범위에서 탄화수소 시추 관측을 원본 ID_parent로 구별한다. 두 지도에서 국가가 일치하고 해상의 경우 [VLIZ Marine Regions EEZ](https://www.marineregions.org/webservices.php) 단독 200해리 수역에 속하는 경우만 채택했다. [VLIZ 이용 조건](https://www.marineregions.org/disclaimer.php)은 CC BY 4.0이다. 호주는 정부기관 원본을 우선해 과거 관측점을 중복 수록하지 않는다. 해양경계는 공간 검토에만 쓰고 지점 좌표를 수정하지 않는다.
+
+## 개발 단계와 탐사구역 · 2026-12-22 확인
+
+[입력 목록](prospect_inputs.json)에 실제 다운로드 주소, 바이트 수, SHA256, 수집일과 표기를 기록했다. 사용 중인 GEM 원본의 status_raw와 ID를 그대로 참조한다. 발견 여부만으로 경제성·사업 성공 확률·가채량을 부여하지 않는다.
+
+| 자료 | 기준과 사용 범위 | 이용 조건과 출처 |
+|---|---|---|
+| [Australian Critical Minerals Map 2025](https://doi.org/10.26186/150802) | [MapServer](https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer) 5, 6, 7의 비가동 세 분류. 2025년 12월 기준. 개발에는 긍정적 타당성 조사, 개발 개시, 전면 승인 중 어느 하나가 포함된다. | © Commonwealth of Australia (Geoscience Australia) 2026. “This product is released under the Creative Commons Attribution 4.0 International Licence.” [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). GeoJSON 원점 좌표 반올림, 상태와 광종 분류. |
+| [Marine Regions MRGID 21796](https://www.marineregions.org/eezdetails.php?mrgid=21796) | 한일 공동개발구역의 지도용 경계. WFS EPSG:4326 MultiPolygon 한 건만 선택해 소수 5자리로 반올림. 수집 월을 표시한다. | Flanders Marine Institute (VLIZ), Marine Regions. [CC BY 4.0](https://www.marineregions.org/disclaimer.php). 응답 시각을 제외한 내용 해시를 별도 대조한다. 법적 경계 판정에는 사용하지 않는다. |
+| [그리스 정부 공고 C/2025/3335](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A52025XG03335) | 2025-06-12 관보 1쪽 South of Crete 1·2. WGS 1984 도분초를 십진도로 바꿔 원 순서로 폐합한다. | © European Union 2025. [EUR-Lex 이용 조건](https://eur-lex.europa.eu/content/legal-notice/legal-notice.html?locale=en). “Unless otherwise specified, you can re-use the legal documents published in EUR-Lex for commercial or non-commercial purposes.” |
+
+[한국석유공사 주1](https://www.knoc.co.kr/sub03/sub03_1_2.jsp)에 따르면 한일 공동탐사구역에는 제7광구 대부분과 제4·5광구 일부가 포함된다. [한일 협정 제2조 및 합의의사록 2항](https://treaties.un.org/doc/Publication/UNTS/Volume%201225/volume-1225-I-19778-English.pdf)의 기준은 일본 해상보안청 1955년 12월 해도 210호다. 협정의 좌표를 WGS84로 간주해 옮기지 않았다. 제7광구 자체의 별도 검증 좌표는 없다.
+
+[키프로스 허가 현황](https://hydrocarbons.gov.cy/en/licensing/granted-licences)과 [튀르키예 에너지부 발표](https://enerji.gov.tr/haber-detay?id=31895)는 추가 확인용 링크다. 기사 본문이나 미확인 시추 좌표를 전재하지 않는다. 튀르키예 흑해 시설은 동지중해 목록에서 제외했다.

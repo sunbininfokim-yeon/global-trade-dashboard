@@ -17,6 +17,7 @@ import russia_supply
 import latin_locations
 import latin_primary
 import oceania
+import prospects
 from usgs_geo import geocoded_sites, WD_POINTS
 from metals import EXTRA_PRODUCTS, TYPES, metal_index, mine_sites, refineries, refinery_references
 from production import attach_history, regional_metals
@@ -389,6 +390,10 @@ def generate(cache, cross):
     output[africa_supply.OUTPUT] = africa_supply.generate(cache, cross, summary, shards, owners)
     manifest["africa_supply_sha256"] = hashlib.sha256(
         encode(africa_supply.OUTPUT, output[africa_supply.OUTPUT])).hexdigest()
+    manifest["prospects"] = prospects.OUTPUT
+    output[prospects.OUTPUT] = prospects.build(cache, shards, world, BORDER_KM)
+    manifest["prospects_sha256"] = hashlib.sha256(
+        encode(prospects.OUTPUT, output[prospects.OUTPUT])).hexdigest()
     manifest["oceania_supply"] = oceania.OUTPUT
     output[oceania.OUTPUT] = oceania.build(cache, shards)
     manifest["oceania_supply_sha256"] = hashlib.sha256(
