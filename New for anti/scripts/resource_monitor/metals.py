@@ -8,7 +8,7 @@ from pypdf import PdfReader
 from pyproj import Transformer
 
 from fetch_gem import SOURCES, verify
-from regional import MENA, SEA
+from regional import REGIONS
 
 # Exact source labels only. Unsupported by-products remain in the raw fields.
 LABELS = {name: name for name in (
@@ -54,7 +54,7 @@ def icmm_site(row, iso):
     products = list(dict.fromkeys(LABELS[v] for v in labels if v in LABELS))
     details = dict(asset_type=asset, confidence=confidence, primary=primary,
                    secondary=secondary, other=other)
-    regional = iso in MENA or iso in SEA
+    regional = any(iso in codes for codes in REGIONS.values())
     if regional:
         details["group_names"] = [v.strip() for v in (group_names or "").split(";") if v.strip()]
         # These two IDs also have explicit nickel ore or refined nickel observations.
@@ -155,12 +155,15 @@ def refinery_references(cache, cross):
     return refs
 
 
+EXTRA_PRODUCTS = {"AUS": ("uranium_ore",), "NAM": ("uranium_ore",), "NER": ("uranium_ore",), "RUS": ("uranium_ore",)}
+
+
 def metal_index(items, iso, facilities, covered):
     sites = [f for f in facilities if f["facility_type"] in TYPES]
-    for product in PRODUCTS:
+    for product in PRODUCTS + EXTRA_PRODUCTS.get(iso, ()):
         matches = [f for f in sites if product in f["commodities"]]
         if matches:
             items[product] = dict(count=len(matches), status="ok",
                                   types=dict(sorted(Counter(f["facility_type"] for f in matches).items())))
         else:
-            items[product] = dict(count=None, status="none_in_source" if iso in covered else "not_covered")
+            items[product] = dict(count=None, status="none_in_source" if iso in covered and product in PRODUCTS else "not_covered")

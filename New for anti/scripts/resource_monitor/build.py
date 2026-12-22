@@ -1,19 +1,29 @@
 """Build deterministic, country-keyed resource monitor data from pinned workbooks."""
 import argparse
+import hashlib
 import json
 import math
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from fetch_gem import CACHE, DATA, SOURCES, verify, workbook
-from geo import World
-from usgs import summaries
-from usgs_geo import geocoded_sites
-from metals import TYPES, metal_index, mine_sites, refineries, refinery_references
+from fetch_gem import BUILD_SOURCES, CACHE, DATA, SOURCES, verify, workbook
+from geo import World, boundaries
+from review_queue import QUEUE_PATH, review, swap_checks
+from usgs import summaries, NATIONAL_PRODUCTS, SCOPE
+import africa_energy
+import africa_supply
+import russia_supply
+import latin_locations
+import latin_primary
+import oceania
+import prospects
+import mena_sea
+from usgs_geo import geocoded_sites, WD_POINTS
+from metals import EXTRA_PRODUCTS, TYPES, metal_index, mine_sites, refineries, refinery_references
 from production import attach_history, regional_metals
-from regional import (EXTRACTION, HISTORY, HISTORY_BASIS, QUEUE, REGIONS, add_detail, add_furnaces,
-                      coverage, link_projects, reported_history)
+from regional import (HISTORIES, HISTORY_REGION, HISTORY, HISTORY_BASIS, QUEUE, REGIONS,
+                      REGIONAL_TYPES, add_detail, add_furnaces, coverage, link_projects, reported_history)
 
 BORDER_KM = 15
 MODULES = {
@@ -126,6 +136,13 @@ def facility(key, uid, name, country, row, raw, owner, audit, cross):
                 status_raw=raw or None, operator=row.get("Operator") or None,
                 owners=owners(owner), metrics=[], source=source(key))
     add_detail(record, key, row, audit)
+    if key == "goget" and "detail" in record:
+        if record["country_iso3"] in REGIONS["latin_america"] + REGIONS["oceania"]:
+            record["detail"]["government_unit_id_raw"] = row["Government unit ID"] or None
+            if record["location"]["lon"] is None:
+                record["detail"]["has_source_outline"] = bool(row["Field outline (WKT)"])
+        parent = (row.get("Parent(s)") or "").strip()
+        record["detail"]["parents_raw"] = parent if parent.lower() not in ("", "unknown", "n/a") else None
     return record
 
 
@@ -137,6 +154,9 @@ def oil_gas(book, audit, cross):
             raise ValueError(uid)
         fields[uid] = facility("goget", uid, r["Unit Name"], r["Country/Area"], r,
                                r["Status"], r["Owner(s)"], audit, cross)
+        field = fields[uid]
+        if field["country_iso3"] in mena_sea.SCOPE and r["Field outline (WKT)"]:
+            audit.setdefault("field_outlines", {})[field["id"]] = mena_sea.outline(field, r["Field outline (WKT)"])
     for kind, q, unit in [("production", "Quantity (original)", "Units (original)"),
                           ("reserves", "Quantity", "Units")]:
         for _, r in rows(book, f"Field-level {kind} data"):
@@ -162,10 +182,10 @@ def coal(book, audit, cross):
             r["row"] = f"{tab}!{n}"
             r.setdefault("Status", "Closed")
             mines[r["GEM Mine ID"]].append(r)
-    sea = audit["southeast_asia"]
     history = defaultdict(list)
-    for uid, year, value in reported_history(book[HISTORY], cross, mines, sea):
-        history[uid].append((year, value))
+    for region, scope in HISTORIES.items():
+        for uid, year, value in reported_history(book[HISTORY], cross, mines, audit[region], scope):
+            history[uid].append((year, value))
     priority = ["Operating", "Mothballed", "Proposed", "Shelved", "Cancelled", "Closed"]
     for uid, phases in mines.items():
         if len({cross[r["Country / Area"]] for r in phases}) != 1:
@@ -187,7 +207,7 @@ def coal(book, audit, cross):
             # Annual output and the main sheet's rate have different definitions.
             if any(m["kind"] == "production" and m["unit"] == "Mtpa" and
                    m["year"] == year and m["value"] != value for m in f["metrics"]):
-                sea["different_output_and_rate"].append(dict(id=uid, year=year))
+                audit[HISTORY_REGION[f["country_iso3"]]]["different_output_and_rate"].append(dict(id=uid, year=year))
             add_metric(f, "production", value, "Mt", year, HISTORY_BASIS, audit)
         yield f
 
@@ -196,6 +216,9 @@ def ore(book, audit, cross):
     for _, r in rows(book, "Main Data"):
         f = facility("giomt", r["GEM asset ID"], r["Asset name (English)"], r["Country/area"],
                      r, r["Operating status"], r["Owner (English)"], audit, cross)
+        if f["country_iso3"] in ("GIN", "RUS"):
+            f["detail"].update(parents_raw=r["Parent (English)"], parent_entity_ids_raw=r["Parent GEM entity ID"],
+                               owner_entity_ids_raw=r["Owner GEM Entity ID"])
         for year in range(2022, 2026):
             label = f"Production {year} (ttpa)"
             add_metric(f, "production", r[label], "ttpa", year, label, audit)
@@ -224,7 +247,7 @@ def steel(book, audit, cross):
 
 
 def country_index(shards, countries, covered, references):
-    result = {iso: {} for iso in sorted(countries | shards.keys())}
+    result = {iso: {} for iso in sorted(countries | shards.keys() | SCOPE)}
     for key, (kind, products) in MODULES.items():
         for iso, item in result.items():
             facilities = [r for r in shards.get(iso, []) if r["facility_type"] == kind]
@@ -236,10 +259,37 @@ def country_index(shards, countries, covered, references):
                 item["oil"]["field_count"] = len(facilities)
                 item["oil"]["both_count"] = sum(len(r["commodities"]) == 2 for r in facilities)
     for iso, item in result.items():
+        if iso in SCOPE:
+            n = sum(f["facility_type"] == "oil_refinery" for f in shards.get(iso, []))
+            item["oil"]["refinery_count"] = n or None
+            item["oil"]["refinery_status"] = "ok" if n else "none_in_source"
+            if n:
+                item["oil"].update(count=(item["oil"]["count"] or 0) + n, status="ok")
         metal_index(item, iso, shards.get(iso, []), covered)
         if iso in references:
             item["rare_earths"]["refinery_reference"] = True
     return result
+
+
+def oil_refineries(cache, cross):
+    raw = (cache / SOURCES["ct"]["public_file"]).read_bytes()
+    verify("ct", raw)
+    for row in json.loads(raw):
+        iso = row["country"]
+        if iso not in SCOPE:
+            continue
+        loc = row["centroid"]
+        if (cross[iso] != iso or row["year"] != 2025 or row["sourceType"] != "point-source"
+                or row["subsector"] != "oil-and-gas-refining" or loc["srid"] != 4326
+                or row["capacityUnits"] != "BBL per day" or row["capacity"] < 0):
+            raise ValueError(row["id"])
+        yield dict(id="ct:" + str(row["id"]), name=row["name"], facility_type="oil_refinery",
+                   commodities=["oil"], country_iso3=iso, shared_with=[], status="unknown",
+                   status_raw=None, operator=None, owners=None, source=source("ct"),
+                   location=dict(lon=round(loc["longitude"], 5), lat=round(loc["latitude"], 5),
+                                 accuracy="unknown", setting="unknown"),
+                   metrics=[dict(kind="capacity", value=row["capacity"], unit=row["capacityUnits"],
+                                 year=row["year"], basis="Climate TRACE / refinery capacity input (may use earlier years)")])
 
 
 def all_records(cache, cross, audit):
@@ -249,6 +299,7 @@ def all_records(cache, cross, audit):
             yield from adapter(book, audit, cross)
         finally:
             book.close()
+    yield from oil_refineries(cache, cross)
     yield from mine_sites(cache, cross, audit["icmm"])
     yield from refineries(cache, cross)
     yield from geocoded_sites(cache, cross)
@@ -257,19 +308,30 @@ def all_records(cache, cross, audit):
 def generate(cache, cross):
     raw = (cache / "world.json").read_bytes()
     verify("world", raw)
-    world = World(json.loads(raw))
+    display = World(json.loads(raw))
+    world = boundaries(cache)
     shards = defaultdict(list)
     audit = dict(counts=Counter(), invalid_coordinates=[], missing_points=[], mismatches=[],
                  coal_phases={}, incomplete_metrics=Counter(), near_border=[], shared=[],
-                 map_exceptions=world.special, border_km=BORDER_KM)
+                 map_exceptions=display.special, boundary_exceptions=world.special,
+                 boundary_source='ne10m', border_km=BORDER_KM)
     audit["mena"] = {"date_review": [], "self_references": []}
-    audit["southeast_asia"] = dict(self_references=[], cross_border_links=[],
-                                   excluded_history=[], different_output_and_rate=[])
+    for region in HISTORIES:
+        audit[region] = dict(self_references=[], cross_border_links=[],
+                             excluded_history=[], different_output_and_rate=[])
     distances = []
     seen = set()
     audit["icmm"] = {"secondary_ree_excluded": []}
-    for f in all_records(cache, cross, audit):
+    gis = list(africa_energy.gis_rows(cache))
+    regional_rows = list(mena_sea.layers(cache, cross))
+    points = africa_energy.fields(gis, cross)
+    refinery_history = africa_energy.refinery_history(gis, cross)
+    for f in africa_energy.supplement(all_records(cache, cross, audit), points):
         fid, iso = f["id"], f["country_iso3"]
+        if fid in mena_sea.FIELDS:
+            mena_sea.supplement(f, regional_rows)
+        if f["facility_type"] == "oil_refinery" and iso in REGIONS["africa"] + REGIONS["russia"] + REGIONS["latin_america"]:
+            africa_energy.refinery_owners(f, cache, refinery_history)
         if fid in seen:
             raise ValueError(fid)
         seen.add(fid)
@@ -291,9 +353,18 @@ def generate(cache, cross):
         shards[iso].append(f)
     audit["within_km"] = {str(k): sum(d <= k for d in distances) for k in (5, 10, 15, 20, 25, 30)}
     audit["outside_nonoffshore"] = len(distances)
-    audit["no_map_feature"] = {iso: len(shards[iso]) for iso in sorted(shards.keys() - world.countries)}
+    audit["no_map_feature"] = {iso: len(shards[iso]) for iso in sorted(shards.keys() - display.countries)}
+    audit["no_boundary_feature"] = sorted(shards.keys() - world.countries)
     audit["special_areas"] = {iso: [f["id"] for f in shards.get(iso, [])]
                               for iso in ("ESH", "PSE", "TWN", "XKX")}
+    records = {r["id"]: r for items in shards.values() for r in items}
+    audit["boundary_regions"] = {i: world.regions[i] for i in sorted(world.countries)}
+    audit["swap_checks"] = swap_checks(audit["invalid_coordinates"], records, world)
+    queue, related = review(records, audit)
+    for fid, item in records.items():
+        item["related_iso3"] = related[fid]
+    oceania.refinery_owners(cache, shards)
+    mena_sea.refineries(cache, shards, mena_sea.history(gis, regional_rows))
     add_furnaces(cache, shards, cross, rows)
     for region, scope in REGIONS.items():
         audit[region]["countries"] = coverage(shards, scope)
@@ -301,24 +372,57 @@ def generate(cache, cross):
     reports = attach_history(cache, cross, shards, audit)
     summary = summaries(cache, cross, shards, audit)
     audit["regional_metals"] = regional_metals(shards, references)
-    index = country_index(shards, world.countries, set(audit["icmm"]["mine_country_rows"]), references)
-    manifest = dict(version=1, sources=SOURCES, modules={
+    index = country_index(shards, display.countries, set(audit["icmm"]["mine_country_rows"]), references)
+    manifest = dict(version=1, sources=BUILD_SOURCES, modules={
         key: dict(facility_type=kind, commodities=products) for key, (kind, products) in MODULES.items()},
-        deferred_metals=METALS, country_summary=dict(regions=list(REGIONS), products=list(TYPES["metal_mine"][1])), review_required=bool(audit["mismatches"]),
+        deferred_metals=METALS, africa_supply=africa_supply.OUTPUT,
+        country_summary=dict(regions=list(REGIONS), products=list(NATIONAL_PRODUCTS),
+                             extra_products=EXTRA_PRODUCTS, additional_countries=["SAU"]),
+        review_required=bool(queue["pending"]),
         regional_detail={k: list(v) for k, v in REGIONS.items()}, expansion_order=QUEUE,
-        regional_types={"southeast_asia": list(EXTRACTION),
-                        "mena": [kind for kind, _ in MODULES.values()]},
+        regional_types=REGIONAL_TYPES,
         rare_earth_refinery_references=references, production_reports=reports,
         metal_regions=list(REGIONS),
         usgs_sites=dict(source_key="myb_sites", location_source_key="indopac",
-                        facility_types=["metal_mine", "processing_plant"]),
+                        location_source_keys=["indopac", "africa_gis", *("wd_" + k for k in WD_POINTS)],
+                        facility_types=["metal_mine", "processing_plant", "smelter"]),
         copyright="© Global Energy Monitor, ICMM, Commonwealth of Australia (Geoscience Australia), IEA, Jasansky et al.",
         license_url="https://creativecommons.org/licenses/by/4.0/",
         changes="Selected facility data, normalized status and ownership, assigned ISO3, rounded and checked coordinates. USGS CC0 national series and facility references are linked separately.")
+    manifest["modules"]["africa_gis"] = dict(facility_type="oil_gas_field", commodities=["oil", "gas"])
+    manifest["modules"]["ct"] = dict(facility_type="oil_refinery", commodities=["oil"])
     for kind, (key, products) in TYPES.items():
         manifest["modules"][kind] = dict(facility_type=kind, commodities=list(products), source_key=key)
-    output = {"manifest.json": manifest, "index.json": index, "country_summary.json": summary,
+    output = {QUEUE_PATH: queue, "manifest.json": manifest, "index.json": index, "country_summary.json": summary,
               "country_crosswalk.json": cross, "audit/geo_check_report.json": audit}
+    output[africa_supply.OUTPUT] = africa_supply.generate(cache, cross, summary, shards, owners)
+    manifest["africa_supply_sha256"] = hashlib.sha256(
+        encode(africa_supply.OUTPUT, output[africa_supply.OUTPUT])).hexdigest()
+    manifest["mena_sea_supply"] = mena_sea.OUTPUT
+    output[mena_sea.OUTPUT] = mena_sea.supply(regional_rows, world, display, audit.pop("field_outlines"), cross)
+    manifest["mena_sea_supply_sha256"] = hashlib.sha256(
+        encode(mena_sea.OUTPUT, output[mena_sea.OUTPUT])).hexdigest()
+    manifest["prospects"] = prospects.OUTPUT
+    output[prospects.OUTPUT] = prospects.build(cache, shards, world, BORDER_KM)
+    manifest["prospects_sha256"] = hashlib.sha256(
+        encode(prospects.OUTPUT, output[prospects.OUTPUT])).hexdigest()
+    manifest["oceania_supply"] = oceania.OUTPUT
+    output[oceania.OUTPUT] = oceania.build(cache, shards)
+    manifest["oceania_supply_sha256"] = hashlib.sha256(
+        encode(oceania.OUTPUT, output[oceania.OUTPUT])).hexdigest()
+    manifest["latin_primary"] = latin_primary.OUTPUT
+    output[latin_primary.OUTPUT] = latin_primary.build(cache, world, display, shards)
+    manifest["latin_primary_sha256"] = hashlib.sha256(
+        encode(latin_primary.OUTPUT, output[latin_primary.OUTPUT])).hexdigest()
+    manifest["latin_america_supply"] = latin_locations.OUTPUT
+    output[latin_locations.OUTPUT] = latin_locations.build(cache, shards, world, display, cross, queue)
+    manifest["latin_america_supply_sha256"] = hashlib.sha256(
+        encode(latin_locations.OUTPUT, output[latin_locations.OUTPUT])).hexdigest()
+    manifest["russia_supply"] = russia_supply.OUTPUT
+    output[russia_supply.OUTPUT] = russia_supply.generate(
+        cache, shards["RUS"], summary["RUS"], owners, world, display, cross)
+    manifest["russia_supply_sha256"] = hashlib.sha256(
+        encode(russia_supply.OUTPUT, output[russia_supply.OUTPUT])).hexdigest()
     for iso, facilities in sorted(shards.items()):
         output[f"countries/{iso}.json"] = sorted(facilities, key=lambda r: r["id"])
     return output
@@ -334,14 +438,14 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--cache", type=Path, default=CACHE)
     p.add_argument("--output", type=Path, default=DATA)
-    p.add_argument("--draft", action="store_true", help="write review artifacts despite mismatches")
+    p.add_argument("--draft", action="store_true", help="write review artifacts with pending location reviews")
     args = p.parse_args()
     cross = json.loads((DATA / "country_crosswalk.json").read_text())
     files = generate(args.cache, cross)
     audit = files["audit/geo_check_report.json"]
     print(audit["counts"])
-    if audit["mismatches"] and not args.draft:
-        raise SystemExit("Unresolved mismatches. Use --draft for human review.")
+    if files["manifest.json"]["review_required"] and not args.draft:
+        raise SystemExit("Pending location reviews. Use --draft for human review.")
     for name, content in files.items():
         path = args.output / name
         path.parent.mkdir(parents=True, exist_ok=True)
