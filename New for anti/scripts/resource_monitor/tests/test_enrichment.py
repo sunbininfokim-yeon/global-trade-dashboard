@@ -48,7 +48,7 @@ class EnrichmentTests(unittest.TestCase):
         owners = [r for r in assets if r["detail"].get("owner_history")]
         self.assertEqual(len(owners),160)
         self.assertTrue(all(r["owners"] is None for r in owners))
-        self.assertEqual(sum(bool(r["operator"]) for r in assets),297)
+        self.assertEqual(sum(bool(r["operator"]) for r in assets),314)
         self.assertTrue(all(r["operator"].endswith(" (USGS 2024)") for r in assets if r["operator"]))
         self.assertEqual(sum(not r["owners"] and any(p["owners_raw"] for p in
                              r.get("detail",{}).get("projects",[])) for r in self.facilities),9)
@@ -94,7 +94,7 @@ class EnrichmentTests(unittest.TestCase):
             number("NA")
 
     def test_watch_inputs(self):
-        self.assertEqual(len(SOURCES.keys()-BUILD_SOURCES.keys()),57)
+        self.assertEqual(len(SOURCES.keys()-BUILD_SOURCES.keys()),64)
         self.assertTrue({"anp_months", "cl_copper_license"} <= SOURCES.keys())
         self.assertIn("latin_eez", BUILD_SOURCES)
         self.assertIn("ct",BUILD_SOURCES)

@@ -18,6 +18,7 @@ import latin_locations
 import latin_primary
 import oceania
 import prospects
+import mena_sea
 from usgs_geo import geocoded_sites, WD_POINTS
 from metals import EXTRA_PRODUCTS, TYPES, metal_index, mine_sites, refineries, refinery_references
 from production import attach_history, regional_metals
@@ -153,6 +154,9 @@ def oil_gas(book, audit, cross):
             raise ValueError(uid)
         fields[uid] = facility("goget", uid, r["Unit Name"], r["Country/Area"], r,
                                r["Status"], r["Owner(s)"], audit, cross)
+        field = fields[uid]
+        if field["country_iso3"] in mena_sea.SCOPE and r["Field outline (WKT)"]:
+            audit.setdefault("field_outlines", {})[field["id"]] = mena_sea.outline(field, r["Field outline (WKT)"])
     for kind, q, unit in [("production", "Quantity (original)", "Units (original)"),
                           ("reserves", "Quantity", "Units")]:
         for _, r in rows(book, f"Field-level {kind} data"):
@@ -319,10 +323,13 @@ def generate(cache, cross):
     seen = set()
     audit["icmm"] = {"secondary_ree_excluded": []}
     gis = list(africa_energy.gis_rows(cache))
+    regional_rows = list(mena_sea.layers(cache, cross))
     points = africa_energy.fields(gis, cross)
     refinery_history = africa_energy.refinery_history(gis, cross)
     for f in africa_energy.supplement(all_records(cache, cross, audit), points):
         fid, iso = f["id"], f["country_iso3"]
+        if fid in mena_sea.FIELDS:
+            mena_sea.supplement(f, regional_rows)
         if f["facility_type"] == "oil_refinery" and iso in REGIONS["africa"] + REGIONS["russia"] + REGIONS["latin_america"]:
             africa_energy.refinery_owners(f, cache, refinery_history)
         if fid in seen:
@@ -357,6 +364,7 @@ def generate(cache, cross):
     for fid, item in records.items():
         item["related_iso3"] = related[fid]
     oceania.refinery_owners(cache, shards)
+    mena_sea.refineries(cache, shards, mena_sea.history(gis, regional_rows))
     add_furnaces(cache, shards, cross, rows)
     for region, scope in REGIONS.items():
         audit[region]["countries"] = coverage(shards, scope)
@@ -390,6 +398,10 @@ def generate(cache, cross):
     output[africa_supply.OUTPUT] = africa_supply.generate(cache, cross, summary, shards, owners)
     manifest["africa_supply_sha256"] = hashlib.sha256(
         encode(africa_supply.OUTPUT, output[africa_supply.OUTPUT])).hexdigest()
+    manifest["mena_sea_supply"] = mena_sea.OUTPUT
+    output[mena_sea.OUTPUT] = mena_sea.supply(regional_rows, world, display, audit.pop("field_outlines"), cross)
+    manifest["mena_sea_supply_sha256"] = hashlib.sha256(
+        encode(mena_sea.OUTPUT, output[mena_sea.OUTPUT])).hexdigest()
     manifest["prospects"] = prospects.OUTPUT
     output[prospects.OUTPUT] = prospects.build(cache, shards, world, BORDER_KM)
     manifest["prospects_sha256"] = hashlib.sha256(

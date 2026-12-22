@@ -49,9 +49,9 @@ def classify(lon, lat, offshore, maps, zones, scope=LATAM):
     return None
 
 
-def historical(path, maps, zones, *, bbox=BBOX, scope=LATAM, existing=EXISTING):
+def historical(path, maps, zones, *, bbox=BBOX, scope=LATAM, existing=EXISTING, quoted=False):
     groups = defaultdict(list)
-    for r in drill_records(path, bbox=bbox):
+    for r in drill_records(path, bbox=bbox, quoted=quoted):
         groups[r["ID_parent"]].append(r)
     held = Counter()
     candidates = defaultdict(list)

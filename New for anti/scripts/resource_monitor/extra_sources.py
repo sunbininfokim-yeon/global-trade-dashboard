@@ -3,6 +3,7 @@ from datetime import date
 from hashlib import sha256
 from io import BytesIO
 import json
+from pathlib import Path
 import re
 from zipfile import ZipFile
 
@@ -91,6 +92,16 @@ def watch_sources(data):
         info = json.loads(pacific.read_bytes())["marine"]
         add("oceania_eez", info["dataset"], "oceania_sea.json", info)
         extra["oceania_eez"]["marine_sha256"] = info["marine_sha256"]
+    pins = json.loads(Path(__file__).with_name("mena_sea_inputs.json").read_bytes())
+    for key, info in pins.items():
+        add("ms_" + key, info["dataset"], "ms_" + key, info)
+        if "catalog" in info:
+            package = info["catalog"].rsplit("/", 1)[1]
+            extra["ms_catalog_" + key] = dict(
+                dataset=info["dataset"] + " / metadata", release=info["collected"],
+                public_file=key + "-catalog.json", dmf=info,
+                download="https://catalog.dmf.go.th/api/3/action/package_show?id=" + package)
+    extra["ms_eez"]["marine_sha256"] = pins["eez"]["marine_sha256"]
     return extra
 
 
@@ -115,7 +126,9 @@ def rig_report(path, today=None):
     check_rigs(data, json.loads((DATA / "country_crosswalk.json").read_bytes()))
     import oceania
     oceania.check_rigs(data, json.loads((DATA / "country_crosswalk.json").read_bytes()))
-    for name in (*RIG_KEYS.values(), *oceania.RIG_KEYS.values()):
+    from mena_sea import OUTPUT
+    regional = json.loads((DATA / OUTPUT).read_bytes())["rig_keys"]
+    for name in (*RIG_KEYS.values(), *oceania.RIG_KEYS.values(), *filter(None, regional.values())):
         regions[name] = data["by_country"][name][-1]["period"]
     newest = max(series[-1]["period"] for series in data["by_country"].values() if series)
     y,m = map(int, latest.split("-"))

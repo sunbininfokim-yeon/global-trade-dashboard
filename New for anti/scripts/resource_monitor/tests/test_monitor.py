@@ -189,8 +189,8 @@ class SoutheastAsiaTests(unittest.TestCase):
     def test_extraction_scope(self):
         self.assertEqual(len(self.countries), 11)
         self.assertEqual(self.countries["SGP"], {"status": "not_covered", "facilities": None})
-        self.assertEqual(self.countries["TLS"]["markers"], 0)
-        self.assertEqual(len(self.countries["TLS"]["missing_points"]), 2)
+        self.assertEqual(self.countries["TLS"]["markers"], 1)
+        self.assertEqual(len(self.countries["TLS"]["missing_points"]), 1)
         self.assertEqual(Counter(r["facility_type"] for r in self.records.values()),
                          {"coal_mine": 628, "oil_gas_field": 250, "ore_mine": 46})
         self.assertTrue(all("detail" not in f for iso in self.countries
@@ -198,8 +198,8 @@ class SoutheastAsiaTests(unittest.TestCase):
 
     def test_location_groups(self):
         self.assertEqual(Counter(r["geo_check"] for r in self.records.values()),
-                         {"ok": 702, "offshore_ok": 171, "near_border": 6, "mismatch": 12, None: 33})
-        self.assertEqual(sum(r.get("distinct_points", 0) for r in self.countries.values()), 843)
+                         {"ok": 702, "offshore_ok": 175, "near_border": 6, "mismatch": 12, None: 29})
+        self.assertEqual(sum(r.get("distinct_points", 0) for r in self.countries.values()), 847)
         for iso, data in self.countries.items():
             for group in data.get("coincident_markers", []):
                 self.assertGreater(len(set(group["ids"])), 1)
@@ -310,7 +310,7 @@ class MetalsTests(unittest.TestCase):
     def test_regional_coverage_and_unknowns(self):
         regions = self.files["audit/geo_check_report.json"]["regional_metals"]
         for key, mines, smelters, cobalt, nickel, values in [
-            ("mena", 28, 14, 1, 1, 35), ("southeast_asia", 154, 17, 7, 70, 259)
+            ("mena", 28, 14, 1, 1, 35), ("southeast_asia", 154, 17, 7, 70, 262)
         ]:
             data = regions[key]
             self.assertEqual(data["types"]["metal_mine"], mines)

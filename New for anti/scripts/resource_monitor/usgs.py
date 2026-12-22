@@ -6,7 +6,7 @@ from io import StringIO
 
 from fetch_gem import SOURCES, verify
 from metals import EXTRA_PRODUCTS, PRODUCTS
-from regional import REGIONS, AFRICA, OCEANIA
+from regional import REGIONS, AFRICA, OCEANIA, MENA, SEA
 from oceania_links import YEARBOOK_LINKS as PACIFIC_LINKS
 from latin_america import YEARBOOK_LINKS
 from africa import YEARBOOK_LINKS as AFRICAN_LINKS
@@ -31,6 +31,23 @@ LINKS = {
     **AFRICAN_LINKS,
     **RUSSIAN_LINKS,
     **PACIFIC_LINKS,
+    "SAU0013": ("Al Ba'itha Mine", "07911", "Al Ba’itha"),
+    "SAU0012": ("Az Zabirah Mine", "22692", "Zabirah Mine"),
+    "SAU0036": ("Jabal Sayid Mine", "08349", "Jabal Sayid"),
+    "SAU0051": ("Al Amar Mine", "14116", "Al Amar"),
+    "SAU0052": ("Ad Duwayhi Mine", "15280", "Ad Duwayhi"),
+    "SAU0055": ("Bulghah Mine", "14624", "Bulghah"),
+    "SAU0056": ("Mahd Adh-Dahab Mine", "06079", "Mahd Adh Dhahab"),
+    "SAU0129": ("Sukhaybarat Mine", "14177", "Sukhaybarat"),
+    "QAT0001": ("Smelter in Mesaieed Industrial City", "18190", "Qatalum Smelter"),
+    "IRN0014": ("Jajarm Mine", "22716", "Jajarm bauxite"),
+    "IRN0003": ("Arak Aluminium Smelter", "18870", "Arak Smelter"),
+    "IRN0131": ("Sungun copper complex", "13837", "Sungun"),
+    "IRN0133": ("Meiduk copper complex", "13654", "Miduk"),
+    "IRN0141": ("Refinery in Sarcheshmeh copper complex", "13812", "Sar Chesmeh refinery"),
+    "MAR0072": ("Hajar polymetallic mine", "13422", "Douar Hajar (Guemassa)"),
+    "MAR0105": ("Imiter Mine", "13540", "Imiter"),
+    "MAR0107": ("Zgounder Mine", "13932", "Zgounder"),
     "EGY0067": ("Sukari Gold Mine", "08850", "Sukari"),
     "MAR0055": ("Bou-Azzer Mine", "07457", "Bou Azzer"),
     "IDN0046": ("Sorowako Mine", "08824", "Sorowako"),
@@ -57,6 +74,21 @@ LINKS = {
 # Require an exact, unique statement in the reviewed release. No text proximity matching.
 # (USGS ID, commodity, facility name, operator/site scope, unit, basis, years in text, pattern)
 EVIDENCE = [
+    ("SAU0036", "copper", "Jabal Sayid Mine", "operator", "t",
+     "Ma'aden Barrick Copper Co. / copper concentrates (Cu content)",
+     [2024], r"Ma'aden Barrick Copper Co\., the leading copper producer in the country, produced ([\d,]+) t of copper concentrates \(Cu content\) in 2024"),
+    ("PHL0037", "gold", "Didipio copper-gold mine", "operator", "kg", "OceanaGold (Philippines) / mined gold",
+     [2024], r"top three mined gold producers[^\n]*?OceanaGold \(Philippines\) Inc\. with ([\d,]+) kg"),
+    ("PHL0044", "gold", "Masbate gold mine", "operator", "kg", "Filminera Resources / mined gold",
+     [2024], r"top three mined gold producers were the Filminera Resources Corp\. with ([\d,]+) kg"),
+    ("PHL0044", "silver", "Masbate gold mine", "operator", "kg", "Filminera Resources / mined silver",
+     [2024], r"Mined silver production increased[^\n]*?Filminera Resources Corp\., ([\d,]+) kg"),
+    ("PHL0042", "gold", "Maco gold mine", "operator", "kg", "Apex Mining / mined gold",
+     [2024], r"top three mined gold producers[^\n]*?Apex Mining Co\., Inc\. with ([\d,]+) kg"),
+    ("PHL0042", "silver", "Maco gold mine", "operator", "kg", "Apex Mining / mined silver",
+     [2024], r"Mined silver production increased[^\n]*?Apex Mining Co\., Inc\., ([\d,]+) kg"),
+    ("PHL0053", "silver", "Balabag gold-silver mine", "operator", "kg", "TVI Resource Development / mined silver",
+     [2024], r"Mined silver production increased[^\n]*?TVI Resource Development Philippine Inc\., which produced ([\d,]+) kg"),
     ("RUS0067", "copper", "Udokanskoye Mine", "project", "t", "Udokan GOK / Copper concentrate",
      [2024], r"The GOK at the deposit was inaugurated in September 2023 and in 2024 produced ([0-9,]+) t of copper concentrate"),
     ("COD0010", "copper", "Mutanda Mine", "project", "t", "Mutanda mine and refinery / Copper",
@@ -227,7 +259,7 @@ def match_sites(cache, cross, data, shards, counts):
         row = dict(id=uid, row=r["Global Entry"], name=name, source="myb_sites", linked_id=target,
                    operator=r["Major Operating Company"] or None, location_text=r["Location Description"] or None,
                    type=r["Feature Type"], status_raw=r["Facility Status"], product=r["Level 5 (Form)"] or None)
-        if iso in AFRICA + OCEANIA or iso == "RUS":
+        if iso in AFRICA + OCEANIA + MENA + SEA or iso in {"RUS", "SAU"}:
             owners = equity(r)
             if uid == "RUS0067":
                 # USGS facility table and narrative identify different parent groups.

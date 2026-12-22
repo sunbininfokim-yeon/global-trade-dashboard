@@ -77,6 +77,15 @@ def verify(key, content):
         from argentina_wells import verify_release
         return verify_release(content)
     source = SOURCES[key]
+    if "dmf" in source:
+        expected = source["dmf"]
+        package = json.loads(content)["result"]
+        resource, = package["resources"]
+        if (package["license_title"] != expected["license"] or resource["url"] != expected["url"]
+                or resource["last_modified"] != expected["modified"] or resource["format"] != "CSV"
+                or package["unit_of_multiplier"] + package["unit_of_measure"] != expected["unit"]):
+            raise ValueError("Review DMF release, units, source URL or reuse terms")
+        return
     if "data_sha256" in source:
         data = project_rows(content) if key == "africa_projects" else json.loads(content)["data"]
         canonical = json.dumps(data, sort_keys=True, separators=(",", ":")).encode()

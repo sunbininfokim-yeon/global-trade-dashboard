@@ -14,6 +14,7 @@ import latin_locations
 import latin_primary
 import oceania
 import prospects
+import mena_sea
 from usgs import map_entry, LINKS as USGS_LINKS, NATIONAL_PRODUCTS, SCOPE
 import africa_energy as ae
 from usgs_geo import POINTS, GIS_LINKS, WD_POINTS
@@ -60,7 +61,7 @@ def validate_record(f, iso):
         products = ["oil"]
         require(iso in SCOPE and re.fullmatch("ct:[0-9]+", fid) and kind == "oil_refinery"
                 and len(f["metrics"]) == 1 and f["status"] == "unknown"
-                and f["operator"] is None, fid)
+                and (iso in mena_sea.SCOPE or f["operator"] is None), fid)
         if iso in REGIONS["africa"] + REGIONS["russia"] + REGIONS["latin_america"]:
             detail = f["detail"]
             key_owner = detail["owner_source_key"]
@@ -76,6 +77,18 @@ def validate_record(f, iso):
         elif iso in REGIONS["oceania"]:
             require(f["detail"]["owner_source_key"] == oceania.OWNER_KEY and
                     SOURCES[oceania.OWNER_KEY]["license"] == "CC BY 4.0", fid)
+        elif iso in mena_sea.SCOPE:
+            detail = f["detail"]
+            reports = detail["operator_records"]
+            expected = reports[0]["name"] if len(reports) == 1 and fid not in mena_sea.OP_REVIEW else None
+            require(f["operator"] == expected and detail["operator_review"] == (fid in mena_sea.OP_REVIEW)
+                    and detail["owner_source_key"] == mena_sea.OWNER_KEY and detail["owner_as_of"] is None
+                    and bool(f["owners"]) == (fid not in mena_sea.ABSENT)
+                    and all(o["share_pct"] is None for o in f["owners"] or [])
+                    and all(r["source_id"] and r["rows"] for r in reports + (f["owners"] or [])), fid)
+            if fid in mena_sea.REFS:
+                hist = detail["historical_refinery"]
+                require([hist["id"], hist["name"], f["name"]] == mena_sea.REFS[fid], fid)
         else:
             require(f["owners"] is None, fid)
         m = f["metrics"][0]
@@ -361,6 +374,10 @@ def validate(bundle):
     require(manifest["africa_supply_sha256"] == hashlib.sha256(
         encode(africa_supply.OUTPUT, bundle[africa_supply.OUTPUT])).hexdigest(), "Africa supply checksum")
     africa_supply.validate(bundle[africa_supply.OUTPUT], bundle["country_summary.json"], shards, owners)
+    supply = bundle[mena_sea.OUTPUT]
+    require(manifest["mena_sea_supply"] == mena_sea.OUTPUT and manifest["mena_sea_supply_sha256"]
+            == hashlib.sha256(encode(mena_sea.OUTPUT, supply)).hexdigest(), "MENA and Southeast Asia")
+    mena_sea.validate(supply, shards, cross)
     candidates = bundle[prospects.OUTPUT]
     require(manifest["prospects"] == prospects.OUTPUT and manifest["prospects_sha256"]
             == hashlib.sha256(encode(prospects.OUTPUT, candidates)).hexdigest(), "prospect digest")
@@ -458,6 +475,8 @@ def main():
         from refresh_oceania import validate_public as validate_oceania
         validate_public()
         validate_oceania()
+        from refresh_mena_sea import validate_public as validate_mena_sea
+        validate_mena_sea()
         check_monthly(read(MONTHLY))
         watch_sources(DATA.parent)
         print(rig_report(DATA.parent / "rig_count_v1.json"))

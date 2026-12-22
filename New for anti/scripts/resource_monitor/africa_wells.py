@@ -20,7 +20,7 @@ CITATION = ("Global Heat Flow Data Assessment Group et al. (2024). The Global He
 LICENCE = "https://creativecommons.org/licenses/by/4.0/"
 
 
-def drill_records(path, *, include_north=False, bbox=(-22, -39, 55, 26)):
+def drill_records(path, *, include_north=False, bbox=(-22, -39, 55, 26), quoted=False):
     x0, y0, x1, y1 = bbox
     with ZipFile(path) as archive:
         member, = [f for f in archive.infolist() if f.filename == "IHFC_2024_GHFDB_v.2026.03.txt"]
@@ -31,7 +31,7 @@ def drill_records(path, *, include_north=False, bbox=(-22, -39, 55, 26)):
                 raise ValueError("Review IHFC edition or rights")
             for _ in range(10):
                 next(stream)
-            reader = csv.DictReader(stream, delimiter="\t", quoting=csv.QUOTE_NONE)
+            reader = csv.DictReader(stream, delimiter="\t", quoting=csv.QUOTE_MINIMAL if quoted else csv.QUOTE_NONE)
             if reader.fieldnames[2:5] != ["name", "lat_NS", "long_EW"] or reader.fieldnames[-2:] != ["ID_parent", "ID"]:
                 raise ValueError("Changed IHFC columns")
             for r in reader:
