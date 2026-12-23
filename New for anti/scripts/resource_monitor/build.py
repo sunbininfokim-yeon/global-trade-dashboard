@@ -22,10 +22,12 @@ import mena_sea
 from usgs_geo import geocoded_sites, WD_POINTS
 from metals import EXTRA_PRODUCTS, TYPES, metal_index, mine_sites, refineries, refinery_references
 from production import attach_history, regional_metals
-from regional import (HISTORIES, HISTORY_REGION, HISTORY, HISTORY_BASIS, QUEUE, REGIONS,
+from regional import (GEM_PENDING, HISTORIES, HISTORY_REGION, HISTORY, HISTORY_BASIS, QUEUE, REGIONS,
                       REGIONAL_TYPES, add_detail, add_furnaces, coverage, link_projects, reported_history)
 
 BORDER_KM = 15
+REFINERY_DETAIL = tuple(iso for name in ("africa", "russia", "latin_america", "cis_central_asia", "ukraine")
+                        for iso in REGIONS[name])
 MODULES = {
     "goget": ("oil_gas_field", ["oil", "gas"]),
     "gcmt": ("coal_mine", ["coal"]),
@@ -171,6 +173,8 @@ def oil_gas(book, audit, cross):
             add_metric(field, kind, r[q], r[unit], r["Data Year"], basis, audit)
     projects = list(rows(book, "Project-level main data"))
     for region, scope in REGIONS.items():
+        if region in GEM_PENDING:
+            continue
         link_projects(projects, fields, cross, audit[region], scope)
     return fields.values()
 
@@ -324,6 +328,8 @@ def generate(cache, cross):
     for region in HISTORIES:
         audit[region] = dict(self_references=[], cross_border_links=[],
                              excluded_history=[], different_output_and_rate=[])
+    for region in GEM_PENDING:
+        audit[region] = {}
     distances = []
     seen = set()
     audit["icmm"] = {"secondary_ree_excluded": []}
@@ -335,7 +341,7 @@ def generate(cache, cross):
         fid, iso = f["id"], f["country_iso3"]
         if fid in mena_sea.FIELDS:
             mena_sea.supplement(f, regional_rows)
-        if f["facility_type"] == "oil_refinery" and iso in REGIONS["africa"] + REGIONS["russia"] + REGIONS["latin_america"]:
+        if f["facility_type"] == "oil_refinery" and iso in REFINERY_DETAIL:
             africa_energy.refinery_owners(f, cache, refinery_history)
         if fid in seen:
             raise ValueError(fid)

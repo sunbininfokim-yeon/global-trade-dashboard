@@ -5,7 +5,7 @@ import unittest
 from collections import Counter
 
 from fetch_gem import DATA, HERE, SOURCES, verify
-from regional import MENA, SEA, LATAM, AFRICA, RUSSIA, OCEANIA
+from regional import MENA, SEA, LATAM, AFRICA, RUSSIA, OCEANIA, CIS, UKRAINE, MONGOLIA
 sys.path.insert(0,str(HERE.parent/"wells"))
 import volumes
 from expand import dms
@@ -23,16 +23,16 @@ class Monthly(unittest.TestCase):
         self.assertEqual(m["url"],SOURCES["monthly_eiao"]["download"])
         self.assertEqual(m["unit"], "thousand barrels per day")
         data = m["countries"]
-        self.assertEqual([len(set(a)&data.keys()) for a in (MENA+("SAU",),SEA,LATAM,AFRICA,RUSSIA,OCEANIA)], [19,11,42,52,1,16])
+        self.assertEqual([len(set(a)&data.keys()) for a in (MENA+("SAU",),SEA,LATAM,AFRICA,RUSSIA,OCEANIA,CIS,UKRAINE,MONGOLIA)], [19,11,42,52,1,16,10,1,1])
         seen = set()
         for iso, series in data.items():
-            self.assertEqual(max(series), "2019-12" if iso == "PNG" else "2026-08")
+            self.assertEqual(max(series), {"PNG": "2019-12", "UZB": "2016-12"}.get(iso, "2026-08"))
             for month,(value,raw,n) in series.items():
                 self.assertRegex(month,r"^20[0-9]{2}-(0[1-9]|1[0-2])$")
                 self.assertTrue(math.isfinite(value) and value>=0 and value==float(raw))
                 self.assertNotIn(n,seen)
                 seen.add(n)
-        self.assertEqual(len(seen),38475)
+        self.assertEqual(len(seen),38475 + 2690 + 640)
         self.assertEqual(data["SAU"]["2026-08"][1],"6510.0000000000")
 
     def test_anp_sources_and_distinct_units(self):

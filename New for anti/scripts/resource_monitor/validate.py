@@ -23,7 +23,7 @@ from production import LINKS, UNVERIFIED, regional_metals, history_target
 from russia import GEM_HISTORY, SAYANOGORSK_UNITS
 from regional import (DETAILS, REGIONAL_TYPES, FURNACES, HISTORY_BASIS, JOINT_LINKS,
                       QUEUE, REGIONS, HISTORIES, HISTORY_REGION, coverage, in_scope)
-from build import owners, BUILD_SOURCES, DATA, METALS, MODULES, SOURCES, country_index, encode, generate, source
+from build import owners, BUILD_SOURCES, DATA, METALS, MODULES, SOURCES, REFINERY_DETAIL, country_index, encode, generate, source
 
 CHECKS = {"ok", "near_border", "offshore_ok", "mismatch"}
 STATUSES = {"operating", "development", "discovered", "shut_in", "closed", "unknown"}
@@ -62,7 +62,7 @@ def validate_record(f, iso):
         require(iso in SCOPE and re.fullmatch("ct:[0-9]+", fid) and kind == "oil_refinery"
                 and len(f["metrics"]) == 1 and f["status"] == "unknown"
                 and (iso in mena_sea.SCOPE or f["operator"] is None), fid)
-        if iso in REGIONS["africa"] + REGIONS["russia"] + REGIONS["latin_america"]:
+        if iso in REFINERY_DETAIL:
             detail = f["detail"]
             key_owner = detail["owner_source_key"]
             require(key_owner == "ct_owner_" + fid[3:] and SOURCES[key_owner]["license"] == "CC BY 4.0"
@@ -477,6 +477,8 @@ def main():
         validate_oceania()
         from refresh_mena_sea import validate_public as validate_mena_sea
         validate_mena_sea()
+        from refresh_cis import validate_public as validate_cis
+        validate_cis()
         check_monthly(read(MONTHLY))
         watch_sources(DATA.parent)
         print(rig_report(DATA.parent / "rig_count_v1.json"))

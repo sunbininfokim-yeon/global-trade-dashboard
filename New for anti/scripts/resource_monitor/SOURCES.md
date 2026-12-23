@@ -449,3 +449,23 @@ ISO_A3가 -99인 22건은 audit.boundary_exceptions에 남긴다. 프랑스와 �
 
 - [미국 EIA STEO](https://api.eia.gov/bulk/STEO.zip) 12월 8일 판의 COPR 월별 계열을 사용했다. 출처는 U.S. Energy Information Administration, Short-Term Energy Outlook이다. 위의 [EIA 재사용 기준](https://www.eia.gov/about/copyrights_reuse.php)과 원본 copyright 필드를 확인했다. 기존 africa_steo 입력의 수집일·크기·SHA256을 함께 기록한다. 국가명과 계열 코드가 일치하고 geography가 비었거나 ISO3와 일치하는 9개국만 포함했다. BA의 Bahrain은 BIH와 충돌해 제외했다. 단위는 원문 million barrels per day이며 2026년 8월 이후 전망은 제외했다. 리스 콘덴세이트 포함 EIA International 자료와 별개다.
 - 태국 DMF의 SOURCE_GROUP 원문과 GEM GOGET 시설 이름을 수동 대조한 7곳은 refresh_mena_sea.py의 BLOCKS에 고정했다. 태국어 원문, 광구 번호, 육상·해상, GEM ID와 영문명을 모두 검증한다. 같은 B12/27에 속하는 Pailin과 North Pailin은 서로 다른 원문명으로 구분한다. 지점 연결은 국가 합계나 현재 생산 여부를 의미하지 않는다.
+
+## CIS·중앙아시아 1차 · 2026-12-23
+
+| 자료 | 사용 범위 | 이용 조건 |
+|---|---|---|
+| [EIA International](https://www.eia.gov/international/data/world) 연간·월간 CSV | 원유(리스 콘덴세이트 포함)·건성 천연가스·석탄 2000~2025, 월간 원유와 NGPL. 해시는 기존 고정판과 같다. 우즈베키스탄 월간 원유는 2017년부터 원출처가 IEA라서 2016-12까지만 쓴다. | 미국 정부 저작물 |
+| [EIA STEO](https://www.eia.gov/outlooks/steo/) | AZE, KAZ 월간 원유. `lastHistoricalPeriod`까지만 | 미국 정부 저작물 |
+| [USGS MYB III 2024](https://doi.org/10.5066/P1KEQASH), [MCS 2026](https://doi.org/10.5066/P1WKQ63T) | 국가 생산량, 매장량, 시설 참조와 지분. 카자흐스탄·우즈베키스탄 우라늄은 U 함유량 | CC0 1.0 |
+| [ICMM Global Mining Dataset v2](https://www.icmm.com/global-datasets/mining-metals-facilities) | 카자흐스탄 제련소 6곳 추가, 집단명 | CC BY 4.0 |
+| [Climate TRACE](https://climatetrace.org/terms) | 정유소 12곳의 처리용량과 소유주. 2026-12-19 고정 목록은 더는 제공되지 않아 2026-12-23 목록을 썼다. 기존 248곳의 이름·좌표·처리용량은 같다. 소유 기준일과 지분율은 없다. | CC BY 4.0 |
+| [Jasansky 외](https://zenodo.org/records/7368443) | 광석 채굴량, 구리 음극 생산량과 보고된 금 생산량 85건. 품위로 계산한 금속량은 제외 | CC BY 4.0 |
+| [IHFC 2024 v2026.03](https://doi.org/10.5880/fidgeo.2024.014) | 과거 탄화수소 탐사 시추 지점 7곳 | CC BY 4.0 |
+| [VLIZ Marine Regions](https://www.marineregions.org/disclaimer.php) | 카스피해·흑해 해상 지점의 위치 대조. 법적 경계 판단이 아니다. | CC BY 4.0 |
+
+발카쉬 제련소의 2007~2014년 실적은 자체 원료와 구매 원료가 다른 행이라 합산하지 않고 보류했다.
+투르크메니스탄 20곳과 아제르바이잔 3곳의 유전 좌표는 USGS ScienceBase에서 재배포 가능한 자료를 찾지 못했다. IHFC의 Neftianye kamni 지점은 시추 지점이고 오차가 0.083도라 유전 좌표로 옮기지 않았다.
+
+### 2차 · 우크라이나와 몽골
+
+1차와 같은 고정 원본과 이용 조건을 쓴다. Climate TRACE 정유소는 우크라이나 6곳이며 가동 상태와 소유 기준일은 출처에 없다. IHFC 시추 지점은 우크라이나 267곳, 몽골 0곳이다. 우크라이나 NGPL은 2017년부터 원출처가 EIA가 아니라서 2016-12까지만 쓴다. EIA STEO에는 두 나라의 월간 원유가 없다.

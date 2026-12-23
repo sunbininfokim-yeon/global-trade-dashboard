@@ -12,7 +12,7 @@ Sources: cboe_vol_indices, finra_short, yahoo_spot_options_fallback
 
 ## Hit-rate (overnight open, any driver ≤−2%)
 - alert days: 106 / 248
-- frac_neg alert=0.7358 vs baseline=0.4718 (lift=0.264)
+- frac_neg alert=0.7358 vs baseline=0.4758 (lift=0.26)
 - mean alert R=-0.02092 baseline=0.005541
 
 ## Recalibration suggestions
