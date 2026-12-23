@@ -661,11 +661,13 @@
             return `${head}<p class="rm-small rm-dim">${LANDLOCKED.has(f.country_iso3) ? '바다가 없는 나라입니다. 이웃 나라 항만 목록이 아직 불완전해 표시하지 않습니다.' : '이 나라의 항만 자료를 확보하지 못했습니다(항만이 없다는 뜻이 아님).'}</p>`;
         }
         const pool = own.length ? own : allPorts().filter((p) => portExport(p, kinds) > 0).map((p) => ({ ...p, _t: portExport(p, kinds) }));
-        const near = pool.map((p) => ({ p, km: kmBetween([L.lon, L.lat], p.coordinates) })).sort((a, b) => a.km - b.km).slice(0, 3);
+        // A few hundred tonnes a year is a passing call, not an export port.
+        const real = pool.filter((p) => p.rep || p._t >= 1e4);
+        const near = (real.length ? real : pool).map((p) => ({ p, km: kmBetween([L.lon, L.lat], p.coordinates) })).sort((a, b) => a.km - b.km).slice(0, 3);
         if (!near.length) return `${head}<p class="rm-small rm-dim">항만 자료를 확보하지 못했습니다.</p>`;
         return `${head}${own.length ? '' : `<p class="rm-small">바다가 없는 나라라 다른 나라 항만에서 찾았습니다.</p>`}
             <table class="rm-metrics"><thead><tr><th>항만</th><th>거리</th><th>항만 전체 수출(연)</th></tr></thead><tbody>${near.map(({ p, km }) => `<tr><td><button type="button" class="rm-link" data-rm-port="${esc(p.portid)}">${esc(p.name)}</button>${own.length ? '' : ` <span class="rm-dim">${esc(nameOf(p.iso3))}</span>`}</td><td class="rm-num">${fmt(Math.round(km))} km</td><td class="rm-num">${p.rep ? '<span class="rm-dim">물량 미확보</span>' : `${tons(p._t)} <em>${kinds.map((k) => SHIP_KO[k]).join('·')}</em>`}</td></tr>`).join('')}</tbody></table>
-            <p class="rm-small rm-dim">이 시설이 실제로 쓰는 항만은 출처에 없습니다. 거리순으로 보여줄 뿐입니다.${L.setting === 'offshore' ? ' 해상 시설은 항만을 거치지 않고 배에 바로 싣기도 합니다.' : ''}${own.some((p) => p.rep) ? ' 대표 선적항만 있는 나라라 더 가까운 항만이 빠졌을 수 있습니다.' : portsNote()}</p>`;
+            <p class="rm-small rm-dim">이 시설이 실제로 쓰는 항만은 출처에 없습니다. 거리순으로 보여줄 뿐이며, 연 수출 1만 톤 미만 항만은 뺐습니다.${L.setting === 'offshore' ? ' 해상 시설은 항만을 거치지 않고 배에 바로 싣기도 합니다.' : ''}${own.some((p) => p.rep) ? ' 대표 선적항만 있는 나라라 더 가까운 항만이 빠졌을 수 있습니다.' : portsNote()}</p>`;
     };
 
     const portHtml = (p, facilities, commodity) => {

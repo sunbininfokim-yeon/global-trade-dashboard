@@ -8,7 +8,7 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-from shipping_capacity.resource_ports import build_country, collect, covered_countries, link
+from shipping_capacity.resource_ports import COUNTRY_FIX, ResourcePortsClient, build_country, collect, covered_countries, link
 
 
 def row(pid, bulk=0, calls=20):
@@ -48,6 +48,42 @@ class Tests(unittest.TestCase):
         got = collect(["AUS", "BRA", "CHL"], old, client=Fake({"CHL": [row("port3", bulk=1e6)]}, fail=["AUS"]), today=date(2026, 12, 23), sleep=lambda s: None)
         self.assertEqual({c["iso3"]: c["status"] for c in got["countries"]}, {"AUS": "stale_fallback", "BRA": "stale_fallback", "CHL": "fresh"})
         self.assertIsNone(collect(["AUS"], old, client=Fake({}, fail=["AUS"]), today=date(2026, 12, 23), sleep=lambda s: None))
+
+    def test_spent_budget_saves_what_was_fetched_and_retries_the_rest_first(self):
+        ticks = iter([0, 0] + [99] * 50)
+        rows = {i: [row(f"port{n}", bulk=1e6)] for n, i in enumerate(["AUS", "BRA", "CHL"], 1)}
+        got = collect(["AUS", "BRA", "CHL"], None, client=Fake(rows), today=date(2026, 12, 23), sleep=lambda s: None, clock=lambda: next(ticks), budget=10)
+        self.assertEqual(len(got["countries"]), 1)
+        self.assertEqual(len(got["errors"]), 2)
+        self.assertEqual(got["status"], "partial_with_fallback")
+
+    def test_extra_ship_types_are_a_separate_optional_query(self):
+        class C(ResourcePortsClient):
+            broken = False
+
+            def _query(self, url, params):
+                if "roro" not in params["outStatistics"]:
+                    return [row("port1", bulk=5e6)]
+                if self.broken:
+                    raise RuntimeError("Invalid field")
+                return [{"portid": "port1", "s_portcalls_roro": 7, "s_export_roro": 9}]
+        c = C()
+        self.assertEqual((c.yearly_sums("AUS", date(2025, 12, 1))[0]["s_export_roro"], c.extra_error), (9, None))
+        c.broken = True
+        self.assertEqual(c.yearly_sums("AUS", date(2025, 12, 1))[0]["s_export_dry_bulk"], 5e6)
+        self.assertIn("Invalid field", c.extra_error)
+
+    def test_a_request_that_never_works_stops_early(self):
+        client = Fake({}, fail=[f"A{a}{b}" for a in "ABCDEFGHIJ" for b in "ABCDEF"])
+        self.assertIsNone(collect(sorted(client.fail), None, client=client, today=date(2026, 12, 23), sleep=lambda s: None))
+
+    def test_misfiled_port_moves_to_its_country_with_the_source_kept(self):
+        pid = next(k for k, v in COUNTRY_FIX.items() if v == ("SWE", "NOR"))
+        got = collect(["NOR", "SWE"], None, client=Fake({"SWE": [row(pid, bulk=1e6), row("port999999", bulk=1e6)], "NOR": [row("port888888", bulk=1e6)]}),
+                      today=date(2026, 12, 23), sleep=lambda s: None)
+        by = {c["iso3"]: {p["portid"]: p for p in c["ports"]} for c in got["countries"]}
+        self.assertNotIn(pid, by["SWE"])
+        self.assertEqual(by["NOR"][pid]["source_iso3"], "SWE")
 
     def test_covered_countries_and_pointer(self):
         self.assertEqual(covered_countries({"AUS": {"oil": {"status": "ok"}}, "LBN": {"oil": {"status": "not_covered"}}}), ["AUS"])
