@@ -1,6 +1,6 @@
 # 자원 모니터 정적 데이터
 
-[GEM 4종과 ICMM·호주 지질조사기관·IEA·Jasansky 외·USGS·Climate TRACE·Wikidata·GLEIF 자료](SOURCES.md)로 시설 20,278개와 시설 지표 37,645개를 제공한다.
+[GEM 4종과 ICMM·호주 지질조사기관·IEA·Jasansky 외·USGS·Climate TRACE·Wikidata·GLEIF 자료](SOURCES.md)로 시설 20,330개와 시설 지표 44,244개를 제공한다.
 현재 결과는 **검토용**이다. 좌표 불일치 95건과 좌표를 사용할 수 없는 615건을 검토 대기열에 기록했다.
 
 ## 실행
@@ -426,3 +426,30 @@ python3 -B refresh_northeast_asia.py --cache DIR            # 차이만 확인. 
 python3 -B cis_draft.py --cache DIR --live-refineries DIR   # 남아시아도 함께 갱신한다
 python3 -B refresh_south_asia.py --cache DIR [--offline DIR] # 차이만 확인. --write-draft로 저장
 ```
+
+## GEM 상세 보충 · 2026-12-24
+
+- `gem_draft.py`는 GEM 통합문서 6개만으로 CIS·우크라이나·몽골·북미·동북아·남아시아·사우디 상세와 동남아 제철소 상세를 채운다. 이미 공개된 이름·좌표·상태·소유주·값이 통합문서와 다르면 중단한다. `GEM_PENDING`은 비었고, 새 지역을 상세 없이 먼저 올릴 때 다시 쓴다.
+- 연도별 석탄 생산량은 Output Accuracy가 Reported인 값만 쓴다. Estimated는 `excluded_history`에 식별자와 연도만 남긴다. 중국은 추정 12,383건을 뺐다.
+- 미국 M4638(Osaka)은 원본에 두 번 나온다. 값이 같은 해는 한 번만 쓰고, 2021년은 두 값이 달라 쓰지 않는다(`conflicting_history`).
+- MENA와 사우디에는 연도별 석탄 생산 행이 없다.
+- 공개 원본까지 모두 있는 곳에서 `validate.py --draft --cache DIR` 전체 재빌드 대조가 남았다.
+
+## 동남아 보강 · 2026-12-24
+
+- 검토한 연결은 `southeast_asia.py` 한 곳에 있다. 연결하지 않은 시설과 이유도 같은 파일의 주석에 적었다.
+- `POINTS`는 2024년 USGS 연감 시설을 USGS 인도태평양 GIS의 좌표와 잇는다. 이름·운영사·행정구역이 맞는 52곳이다. 철자가 다른 짝은 `DIVISIONS`와 `OPERATORS`에 고정했다. `VNM0008`은 GIS의 품목별 좌표가 약 300m 달라 근사 위치로 표시한다.
+- `COAL`은 인도네시아 탄광 36곳의 과거 연간 실적을 GEM 탄광에 잇는다. 채굴량과 Clean coal을 다르게 보고한 회사는 두 계열로 나눈다. GEM의 연간 값과 합치거나 이어 붙이지 않는다.
+- 포말라아는 원본이 광산과 제련소를 한 ID로 보고한다. 광석은 광산에, 페로니켈의 니켈 함유량은 제련소에 넣는다(`PROCESSING_SITES`).
+- `cis_draft.py --add southeast_asia`는 이미 끝난 지역에 공개 자료를 더할 때 쓴다. 기존 시설의 값·이름·위치·상태가 하나라도 바뀌면 중단한다. 반영된 뒤에는 `--add` 없이도 차이가 0이어야 한다.
+
+```sh
+python3 -B cis_draft.py --cache DIR --live-refineries DIR --add southeast_asia   # 차이만 확인. --write-draft로 저장
+```
+
+## 항만의 석탄·LNG 터미널 · 2026-12-24
+
+- `port_terminals.py`가 GEM 석탄 터미널(GCTT 2024-12)과 LNG 터미널(GGIT 2026-10)을 같은 나라의 가장 가까운 항만(10km 안)에 연결해 `public/data/port_terminals_v1.json`을 만든다. 거리로 이은 것이며 항만 소속의 확인이 아니다.
+- 처리용량은 물량이나 생산량이 아니다. 단계별로 원문 단위 그대로 두고 더하지 않는다. `*`, 빈칸, 0은 미확보다.
+- 취소·보류·폐쇄 단계, 좌표나 국가가 없는 행은 넣지 않고 `summary.left_out`에 수만 남긴다. 위치가 근사인 터미널은 `accuracy`로 구분한다.
+- 원본은 `~/.cache/resource_monitor/gctt.xlsx`, `ggit_lng.xlsx`에 두고 커밋하지 않는다. `python3 -B port_terminals.py --write`

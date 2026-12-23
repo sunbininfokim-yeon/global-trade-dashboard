@@ -628,6 +628,119 @@
         "新疆.{0,20}棉.{0,20}(?:调减|压减|退出)",
         "\\bXinjiang\\b.{0,60}\\bcotton\\b.{0,60}\\b(?:cut|reduc|cap|limit)"
       ]
+    },
+    {
+      "id": "chn-small-refinery-phaseout",
+      "commodities": [
+        "light_oils"
+      ],
+      "kind": "government_measure",
+      "name_ko": "소형 정제설비 퇴출",
+      "name_local": "炼油行业节能降碳专项行动计划",
+      "issuers": [
+        "국가발전개혁위원회 등 5개 부처"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "energy"
+      ],
+      "lever": "closure",
+      "scope": "national",
+      "summary_ko": "연 200만 톤 이하 원유 증류설비를 없애고 전국 정제 능력을 2025년 말까지 연 10억 톤 안으로 묶기로 했다. 2026년에도 낡은 설비 퇴출 방침을 이어 간다. 휘발유·나프타 감소량은 집계되지 않았다.",
+      "supply_effect": "decrease",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2024-06",
+          "action": "issued",
+          "title_ko": "정유업 에너지 절감 계획 발표",
+          "url": "https://www.gov.cn/zhengce/zhengceku/202406/P020240608365280737889.pdf",
+          "basis": "official_unread"
+        },
+        {
+          "date": "2026-08",
+          "action": "issued",
+          "title_ko": "석유·가스 5개년 계획에 낡은 정제설비 퇴출 포함 (보도 월)",
+          "url": "https://www.spglobal.com/energy/en/news-research/latest-news/refined-products/081726-china-targets-stronger-energy-security-in-15th-five-year-oil-and-gas-plan",
+          "basis": "reported"
+        }
+      ],
+      "schedule": [],
+      "sources": [
+        {
+          "label": "중국정부망",
+          "url": "https://www.gov.cn/zhengce/zhengceku/202406/P020240608365280737889.pdf",
+          "basis": "official_unread"
+        },
+        {
+          "label": "S&P Global",
+          "url": "https://www.spglobal.com/energy/en/news-research/latest-news/refined-products/081726-china-targets-stronger-energy-security-in-15th-five-year-oil-and-gas-plan",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "\\brefin\\w+ capacity\\b.{0,40}\\b(?:phase|eliminat|cap)\\w*",
+        "淘汰.{0,20}常减压"
+      ]
+    },
+    {
+      "id": "chn-rapeseed-expansion",
+      "commodities": [
+        "canola"
+      ],
+      "kind": "government_measure",
+      "name_ko": "유채 확대 재배 지원",
+      "name_local": "扩种油菜",
+      "issuers": [
+        "농업농촌부",
+        "지방정부"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "supply_security"
+      ],
+      "lever": "support",
+      "scope": "national",
+      "summary_ko": "겨울에 노는 논에 유채를 심으면 보조금을 준다. 목표 면적을 지방정부에 나눠 맡긴다. 구이저우 왕모현은 무당 134위안을 준다. 2026년 전국 목표 면적은 확인하지 못했다.",
+      "supply_effect": "increase",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2026-02-02",
+          "action": "issued",
+          "title_ko": "구이저우 왕모현, 6,835무 확대 계획",
+          "url": "https://www.gzwm.gov.cn/xxgk/xxgkml/jcxxgk/zcwj/zfbf/202602/t20260202_89366175.html",
+          "basis": "official_unread"
+        },
+        {
+          "date": "2026-08-28",
+          "action": "issued",
+          "title_ko": "후베이 츠비시, 2만 6,600무 배정",
+          "url": "http://www.chibi.gov.cn/xxgk/xxgkml/gysyjs/fptp/202608/t20260828_5344444.shtml",
+          "basis": "official_unread"
+        }
+      ],
+      "schedule": [],
+      "sources": [
+        {
+          "label": "왕모현 정부",
+          "url": "https://www.gzwm.gov.cn/xxgk/xxgkml/jcxxgk/zcwj/zfbf/202602/t20260202_89366175.html",
+          "basis": "official_unread"
+        },
+        {
+          "label": "츠비시 정부",
+          "url": "http://www.chibi.gov.cn/xxgk/xxgkml/gysyjs/fptp/202608/t20260828_5344444.shtml",
+          "basis": "official_unread"
+        }
+      ],
+      "match": [
+        "扩种油菜",
+        "油菜.{0,10}扩种"
+      ]
     }
   ]
 }
