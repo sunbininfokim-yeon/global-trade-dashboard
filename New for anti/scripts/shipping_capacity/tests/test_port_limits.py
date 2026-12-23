@@ -93,9 +93,7 @@ class Tests(unittest.TestCase):
 
     def test_offshore_terminal_is_named_as_the_reason(self):
         e = {"depth_m": {"cargo_pier": 17.5, "oil_terminal": 32.0}, "max_vessel": {"draft_m": 17.3}, "max_vessel_offshore": {"draft_m": 25.0}}
-        reasons = [r["reason"] for r in L.contradictions("port1", e)]
-        self.assertEqual(len(reasons), 1)
-        self.assertIn("offshore", reasons[0])
+        self.assertEqual([r["code"] for r in L.contradictions("port1", e)], ["wpi_offshore_limit"])
 
     def test_ship_sizes_with_a_lost_digit_are_dropped(self):
         d = built([port("port1", "Alpha", 150, -20, "AU ALP")], [wpi("Alpha", 150, -20, "AU ALP", length_m=33.3, beam_m=48.4, draft_m=14.7)])

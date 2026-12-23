@@ -839,7 +839,16 @@
         if (draft) v.max_draft = draft;
         if (mv.length_m) v.max_loa = mv.length_m;
         if (mv.beam_m) v.max_beam = mv.beam_m;
-        return draft ? { v, from: mv.draft_m ? `최대 흘수 ${fmt(mv.draft_m)}m` : `${DEPTH_KO[key]} 수심 ${fmt(d[key])}m${L.coded?.includes(key) ? ' 이상' : ''}` } : null;
+        return draft ? { v, draft, from: mv.draft_m ? `최대 흘수 ${fmt(mv.draft_m)}m` : `${DEPTH_KO[key]} 수심 ${fmt(d[key])}m${L.coded?.includes(key) ? ' 이상' : ''}` } : null;
+    };
+    /** Tankers may load at an offshore terminal whose limit is not the harbour's. */
+    const offshoreLimit = (L) => {
+        const mv = L.max_vessel_offshore || {};
+        if (!mv.draft_m) return null;
+        const v = { max_draft: mv.draft_m };
+        if (mv.length_m) v.max_loa = mv.length_m;
+        if (mv.beam_m) v.max_beam = mv.beam_m;
+        return { v, draft: mv.draft_m, from: `해상 터미널 최대 흘수 ${fmt(mv.draft_m)}m` };
     };
     const FAMILY = { dry_bulk: 'dry', tanker: 'tanker' };
     /** { official, no:[{c,why}], ok:[c], basis } or null when no verdict is due. */
@@ -858,10 +867,11 @@
             return { official: true, no: rows.filter((r) => r.why.length), ok: rows.filter((r) => !r.why.length).map((r) => r.c), tidal: berths.some((b) => b.tidal), basis: berths.some((b) => b.v.max_draft) ? '항만 공식 문서' : '항만 공식 문서의 부두 수심(흘수 한도는 적혀 있지 않음)' };
         }
         if (L.official?.length || doubted(file, p.portid) || !L.match || !(L.match.locode === true || L.match.km <= 10)) return null;
-        const lim = wpiLimit(L, family);
-        if (!lim) return null;
-        const rows = classes.map((c) => ({ c, why: misfit(c, lim.v) }));
-        return { official: false, no: rows.filter((r) => r.why.length), ok: rows.filter((r) => !r.why.length).map((r) => r.c), basis: lim.from };
+        // A class gets in if either the harbour or the offshore terminal takes it.
+        const lims = [wpiLimit(L, family), family === 'tanker' ? offshoreLimit(L) : null].filter(Boolean).sort((a, b) => b.draft - a.draft);
+        if (!lims.length) return null;
+        const rows = classes.map((c) => ({ c, why: lims.map((l) => misfit(c, l.v)).sort((a, b) => a.length - b.length)[0] }));
+        return { official: false, no: rows.filter((r) => r.why.length), ok: rows.filter((r) => !r.why.length).map((r) => r.c), basis: lims.map((l) => l.from).join(' · ') };
     };
     const limitsHtml = (p) => {
         const head = '<h4>수심과 선박 제한</h4>';
@@ -889,16 +899,19 @@
             out.push(kv(SHIP_KO[type], `${r.no.length ? `만재로 들어가기 어려움: <b>${r.no.map((x) => `${ko(x.c)}(${x.why.join(', ')})`).join(', ')}</b><br>` : '비교한 선형은 모두 기준 안입니다.<br>'}${r.ok.length ? `기준 안에서 가장 큰 배: <b>${ko(r.ok[0])}</b>` : '비교한 선형 중 만재로 들어갈 수 있는 배가 없습니다.'}
                 ${bigger ? `<br>실제 평균은 회당 ${tons(avg)}으로 더 큽니다. 큰 배가 짐을 덜 싣고 들어오는 것으로 볼 수 있습니다.` : ''}<br><span class="rm-dim">${r.official ? `근거 ${r.basis}${r.tidal ? ' · 만조 이용 조건 포함' : ''}` : `참고 판정 · 세계 항만 목록 ${esc(r.basis)}`}</span>`));
         }
+        for (const r of file.review || []) if (r.portid === p.portid && r.code === 'official_condition' && r.reason_ko) out.push(`<p class="rm-small rm-warn">조건: ${esc(r.reason_ko)}</p>`);
         const berths = berthsOf(L);
         if (berths.length) {
             const ways = (L.official || []).filter((o) => o.waterway);
             const row = (b) => `<tr><td>${esc(b.name)}${b.cargo ? `<br><b>${esc(CARGO_KO[b.cargo] || b.cargo)}</b>` : ''}</td><td>${Object.entries(b.v).map(([k, v]) => itemText(k, v)).join('<br>')}${b.tidal ? '<br><span class="rm-dim">만조 이용</span>' : ''}</td><td class="rm-dim">${esc(b.as_of || '')}${b.url ? `<br><a href="${esc(b.url)}" target="_blank" rel="noopener">원문</a>` : ''}</td></tr>`;
-            out.push(`<table class="rm-metrics"><thead><tr><th>선석·취급 상품</th><th>한도</th><th>기준</th></tr></thead><tbody>${berths.map(row).join('')}${ways.map((o) => `<tr><td>${esc(o.terminal)}<br><span class="rm-dim">수로</span></td><td>수심 ${fmt(o.value)}m</td><td class="rm-dim">${esc(o.as_of || '')}</td></tr>`).join('')}</tbody></table>`);
+            out.push(`<table class="rm-metrics"><thead><tr><th>선석·취급 상품</th><th>한도</th><th>기준</th></tr></thead><tbody>${berths.map(row).join('')}${ways.map((o) => `<tr><td>${esc(o.terminal)}<br><span class="rm-dim">수로</span></td><td>${itemText(o.item, o.value)}</td><td class="rm-dim">${esc(o.as_of || '')}</td></tr>`).join('')}</tbody></table>`);
         }
         const d = Object.entries(DEPTH_KO).filter(([k]) => L.depth_m?.[k]);
         const mv = L.max_vessel || {};
         const m = [['length_m', '길이'], ['beam_m', '폭'], ['draft_m', '흘수']].filter(([k]) => mv[k]);
-        const wpi = [d.length ? kv('수심', d.map(([k, t]) => `${t} ${fmt(L.depth_m[k])}m${L.coded?.includes(k) ? ' 이상' : ''}`).join('<br>')) : '', m.length ? kv('최대 선박', m.map(([k, t]) => `${t} ${fmt(mv[k])}m`).join(' · ')) : ''].join('');
+        const off = L.max_vessel_offshore || {};
+        const mo = [['length_m', '길이'], ['beam_m', '폭'], ['draft_m', '흘수']].filter(([k]) => off[k]);
+        const wpi = [d.length ? kv('수심', d.map(([k, t]) => `${t} ${fmt(L.depth_m[k])}m${L.coded?.includes(k) ? ' 이상' : ''}`).join('<br>')) : '', m.length ? kv('최대 선박', m.map(([k, t]) => `${t} ${fmt(mv[k])}m`).join(' · ')) : '', mo.length ? kv('해상 터미널 최대 선박', mo.map(([k, t]) => `${t} ${fmt(off[k])}m`).join(' · ')) : ''].join('');
         if (wpi) {
             const warn = doubted(file, p.portid) ? '<p class="rm-small rm-warn">이 항만은 목록의 값이 서로 맞지 않거나 항만 문서와 달라 판정에 쓰지 않았습니다.</p>' : '';
             out.push(berths.length ? `<details class="rm-table"><summary>세계 항만 목록 값</summary>${wpi}${warn}</details>` : wpi + warn);
