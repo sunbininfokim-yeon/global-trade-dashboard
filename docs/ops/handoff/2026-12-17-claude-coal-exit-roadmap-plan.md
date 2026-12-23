@@ -1,7 +1,13 @@
-# 2026-12-17 · claude · 석탄발전 종료 로드맵 국가 카드 — 조사·기획 (v2)
+# 2026-12-17 · claude · 석탄 국가 카드 — 종료 로드맵·국가 전략·제재 기획 (v3)
 
 > 상태: **기획만 함. 코드·데이터 변경 없음.** 사용자 승인 전 구현 금지.
 > 브랜치: `claude/coal-exit-roadmap-plan` (이 문서 1개만)
+>
+> **v3 (2026-12-23) 사용자 결정:**
+> - 석탄 국가 카드는 **종료 로드맵 + 국가 전략 + 제재**를 다룬다. 종료 로드맵은 "국가 전략"의 한 항목으로 흡수한다 (§2-3).
+> - **제재는 수출통제 모니터에 둔다.** 데이터와 상세는 모니터에만 두고, 연료탄 국가 카드에는
+>   "이 나라 석탄 제재 N건 → 수출통제 모니터에서 보기" **링크 한 줄만** 둔다 (§2-4).
+>   2026-10-07 규칙("수출통제는 수출통제 모니터에서만")을 유지하는 방식이다. 숫자와 내용은 카드에 쓰지 않는다.
 >
 > **v2 (2026-12-18) 변경:** 자원 모니터(#1406 설계 → #1408 Codex 데이터 → #1415 UI, 둘 다 main 병합)가
 > 같은 출처(GEM)와 같은 국가 매칭 구조를 이미 갖췄다. 그래서 방향을 바꾼다.
@@ -57,10 +63,13 @@
                     │
                     │  ISO3 (country_crosswalk.json 공유)
                     ▼
-[정책 층]  석탄발전 종료 로드맵 (신규, 얇게)
-  New for anti/public/data/coal_exit/
-    manifest.json         schema_version coal_exit_v1, 국가 목록
-    roadmaps/<ISO3>.json  정부 문서 기반 수기 큐레이션
+[정책 층]  국가 석탄 정책 (신규, 얇게 — v3에서 이름 변경, §2-3)
+  New for anti/public/data/coal_policy/
+    manifest.json          schema_version coal_policy_v1, 국가 목록
+    countries/<ISO3>.json  exit_roadmap + 전략 블록, 정부 문서 기반 수기 큐레이션
+
+[제재]  수출통제 모니터 데이터 (기존, §2-4)
+  New for anti/public/data/export_controls/energy.json  석탄 행 확장 → 카드에는 링크 한 줄만
 ```
 
 - 시설 층은 **전 세계 자동** — GCPT가 들어가면 석탄발전소가 있는 모든 국가가 같은 틀로 잡힌다.
@@ -85,7 +94,7 @@
 ### 2-2. 정책 층: 로드맵 파일 (Claude 스키마, 내용은 조사 packet 기반)
 
 ```jsonc
-// coal_exit/roadmaps/KOR.json
+// coal_policy/countries/KOR.json 의 exit_roadmap 블록 (v2 시안 — 필드는 그대로 옮김)
 { "iso3": "KOR", "roadmap_status": "announced_roadmap", "target_year": 2040,
   "target_scope": "all_operating_units", "binding": "pending_legislation",
   "as_of": "2026-12-16", "last_reviewed": "<검증일>",
@@ -103,6 +112,56 @@
 
 - 모든 숫자에 `source` 필수, 없으면 `null` → 화면 "미확인". 테스트로 강제.
 - 값은 위 §1처럼 **보도 교차값으로 넣지 않는다.** P0 원문 확인 후 확정.
+
+### 2-3. 국가 전략 층 (v3 추가 — 로드맵 파일을 확장)
+
+종료 로드맵만 따로 두지 않고, 한 나라의 **석탄 정책 전체**를 담는 파일로 넓힌다.
+파일 이름은 `coal_exit/` 대신 **`coal_policy/countries/<ISO3>.json`**, 스키마 `coal_policy_v1`.
+위 §2-2의 로드맵 필드는 이 파일의 `exit_roadmap` 블록으로 들어간다.
+
+| 블록 | 무엇 | 예 (**조사 대상 — 아래 항목은 모두 원문 확인 전, 사실로 기입 금지**) |
+|---|---|---|
+| `exit_roadmap` | 석탄발전 종료 계획 (§2-2 그대로) | 한국 2026-12-16 로드맵 |
+| `supply_policy` | 증산·감산 목표, 국가 생산 계획 | 중국 석탄 생산·비축 정책, 인도 석탄 생산 목표 |
+| `domestic_obligation` | 국내 우선공급 의무, 국내 가격 상한 | 인도네시아 DMO, 인도네시아 HBA 기준가 (가격 자체는 기존 `CoalPrices`가 보여 줌 — 중복 금지) |
+| `export_policy` | 수출세·수출 쿼터·수출 통관 제도 (**제재가 아닌 자국 정책**) | 인도네시아 수출 통관 일원화 — 단, 이미 수출통제 데이터에 있으면 §2-4 링크로만 |
+| `import_policy` | 수입 쿼터·관세·수입 대체 정책 | 중국 석탄 수입관세, 인도 수입 대체 |
+| `transition` | 정의로운 전환·지역 지원·JETP 같은 재원 | 인도네시아·베트남 JETP, 한국 정의로운 전환 특구 |
+
+- 블록마다 `status`(`legislated`/`adopted_plan`/`announced`/`pledge`/`none_found`/`not_researched`),
+  `as_of`, `sources[]`, 원문 인용 필수. 수치는 원문에 있는 것만.
+- **제재·수출통제와 겹치는 것은 이 파일에 쓰지 않는다.** 수출통제 데이터에 있는 조치는 §2-4 링크로만 보이게 하고,
+  여기에는 그 조치의 존재도 복사하지 않는다 (데이터 한 곳).
+- 어떤 블록이 없는 나라는 그 블록 줄을 숨기지 않고 "미조사" 또는 "없음(확인일)"으로 둔다.
+
+### 2-4. 제재 → 수출통제 모니터 (v3 추가)
+
+**확인한 현재 상태 (main):**
+- `public/data/export_controls/energy.json`(스키마 `export-controls-v2`)에 석탄 행은 **1개**:
+  `idn-coal-single-gate` (인도네시아 수출 통관 일원화, `measure_type: state_trading`, 2026-06-01~, `needs_reconfirm: true`).
+- `trade_policy/us_sanctions_v1.json`에 석탄 언급 **0건**.
+- 기존 `measure_type`은 `ban` / `state_trading` / `quota` / `licensing` — 전부 **조치국이 자기 수출을 막는** 구조.
+  `country` 필드 하나가 조치국이다.
+- `export-controls.js`에 다른 화면에서 특정 품목·국가로 바로 여는 **딥링크가 없다** (URL 파라미터 처리 없음).
+
+**석탄 제재는 구조가 다르다.** 대부분 "A가 B산 석탄 **수입**을 막는다"이다. 그래서 행 형식을 넓혀야 한다.
+
+| 추가 필드 | 뜻 |
+|---|---|
+| `direction` | `export_restriction`(기존 행 기본값) / `import_ban` / `sanction` |
+| `target_iso` | 대상국 ISO3 (예: 러시아산 금지면 `RUS`). 자국 수출 통제면 `null` |
+| `measure_type` 값 추가 | `sanction` (기존 값 의미는 유지) |
+| `legal_basis` | 법령·결정 번호 원문 표기 |
+
+- 기존 행은 `direction` 없으면 `export_restriction`으로 읽어 하위 호환. 기존 화면 회귀 테스트 필수.
+- 카드 링크 집계: 연료탄 국가 카드에서 그 나라가 **조치국이거나 대상국인** 석탄 행 수(`thermal_coal`/`coal`)를 센다.
+  0건이면 링크 줄을 그리지 않는다. 링크 문구: "석탄 관련 통제·제재 N건 · 수출통제 모니터에서 보기 →".
+- 딥링크: 수출통제 모니터에 `?view=export_controls&ec_commodity=thermal_coal&ec_country=<ISO3>` 같은 진입 파라미터를
+  추가해야 한다 (Claude, `export-controls.js` + `app.js` 메뉴 분기). 형식은 구현 때 기존 라우팅을 보고 확정.
+- 조사 대상 (**모두 원문 확인 전 — 사실로 기입 금지**): EU 대러 석탄 수입 금지, 영국·일본·미국 등의 대러 석탄·에너지 조치,
+  중국의 호주산 석탄 수입 제한과 해제, 그 밖에 석탄을 명시한 제재. 해제된 조치도 `level: lifted`로 남길지는
+  기존 수출통제 운영 규칙(만료 12개월 뒤 삭제 — manifest note의 인도 쌀 선례)을 따른다.
+- 수출통제 데이터의 주간 점검 절차(`scripts/export_controls/README.md`)에 석탄 제재 행도 포함한다.
 
 ## 3. 상태값 — 두 축을 분리
 
@@ -157,6 +216,12 @@
 │   2033–37 ████████████████ 16                           │
 │   2038–40 █████████████████████ 21                      │
 │ 이력  2025-11 PPCA 가입 → 2026-09 토론회 안 → 12-16 로드맵│
+│ (d) 국가 석탄 전략 (v3)                                  │
+│   수급 정책     미조사                                   │
+│   수입 정책     미조사                                   │
+│   전환 지원     정의로운 전환 특구 지정 계획 (로드맵, 출처)│
+│ (e) 석탄 관련 통제·제재 N건 · 수출통제 모니터에서 보기 → │
+│     ↑ 0건이면 이 줄 없음. 내용·숫자는 모니터에만          │
 │ 출처 · 기후에너지환경부(2026-12-16) · GEM GCPT (CC BY 4.0)│
 └─────────────────────────────────────────────────────────┘
 ```
@@ -180,8 +245,13 @@
 | **P0** | Codex | ① GCPT 공식 파일 받아 라이선스 문구 원문·권장 표기·필드 목록·행 수·KOR 행 수를 `SOURCES.md`에 추가 ② 한국 보도자료 newsId=156794044 원문(첨부 PDF 포함)에서 §1 표 수치 대조, 3단계·전체 GW와 안보전원 "2035년까지"의 뜻 확인, 공공누리 유형 기록 | SOURCES.md 갱신, 한국 대조표(원문 인용 + 쪽수) |
 | **P1** | Codex | GCPT를 `resource_monitor` 빌드에 추가 (§2-1), validate·테스트, refresh.py 릴리스 확인 추가 | 기존 테스트 + 신규 테스트 통과, crosswalk 누락 0, mismatch 목록 PR 표 |
 | **P2** | Claude | 자원 모니터 UI에 `coal_plant` 유형 표시 (필터·범례·상세의 호기 목록) | 로컬 렌더 스크린샷 |
-| **P3** | Claude | `coal_exit_v1` 스키마·테스트, P0 대조표로 `roadmaps/KOR.json` 작성, `coal-exit.js` 카드 모듈 + 두 화면 연결 | 출처 없는 숫자 0, 비동기 가드, 스크린샷 |
-| **P4** | Codex 조사 → Claude 검증 | 국가별 로드맵 조사 packet (국가당 1 PR: 정부 원문 URL·인용문·`roadmap_status` 후보·기준일) | packet마다 Claude 검증 후 JSON |
+| **P3** | Claude | `coal_policy_v1` 스키마·테스트, P0 대조표로 `coal_policy/countries/KOR.json`의 `exit_roadmap` 작성, `coal-policy.js` 카드 모듈 + 두 화면 연결 | 출처 없는 숫자 0, 비동기 가드, 스크린샷 |
+| **P4** | Codex 조사 → Claude 검증 | 국가별 석탄 정책 조사 packet (국가당 1 PR: §2-3 블록별 정부 원문 URL·인용문·status 후보·기준일) | packet마다 Claude 검증 후 `coal_policy/countries/<ISO3>.json` |
+| **P5** | Codex 조사 → Claude 검증 | 석탄 제재·통제 조사 packet (조치 1건 = 1행: 조치국·대상국·방향·법적 근거·시행/해제일·원문 인용) | 수출통제 데이터 운영 규칙대로 검증 |
+| **P6** | Claude | 수출통제 스키마 확장(§2-4, 하위 호환·회귀 테스트), 모니터 딥링크, 연료탄 카드 링크 한 줄 | 기존 수출통제 화면 회귀 없음, 링크 0건이면 안 그림 |
+
+P4·P5 우선 국가 (석탄 생산·수출입 규모로 고르되 **규모 숫자는 조사 때 출처와 함께 확인**):
+한국, 중국, 인도, 인도네시아, 호주, 러시아, 미국, 남아공, 콜롬비아, 몽골, 베트남, 일본, EU(회원국 대신 EU 단위 조치).
 
 갱신: 시설 층은 기존 월 1회 점검(GEM 릴리스 주기에 맞춤), 정책 층은 이벤트 기반 + `last_reviewed` 180일 초과 시 카드에 "재검토 필요". 일일 수집 없음.
 
@@ -196,6 +266,10 @@
 | 로드맵 변경 (12차 전기본, 입법) | `history`에 누적, 덮어쓰지 않음 |
 | 안보전원으로 2040 이후 석탄 가동 가능 | ⚠ + "종료 시점 미정" 그대로 |
 | 자원 모니터 `coal` index 의미 변경 시 기존 화면 회귀 | `types` 추가로만 확장, 기존 필드 의미 유지 |
+| 제재를 카드에 넣고 싶어지는 압력 (10/07 규칙) | 카드에는 건수와 링크만. 내용 표시는 모니터. 바꾸려면 사용자 지시 + CLAUDE.md 개정 |
+| 수출통제 스키마 확장으로 기존 모니터 회귀 | `direction` 없으면 기존 의미, 기존 행·화면 회귀 테스트 |
+| 전략과 제재의 경계 모호 (예: 인니 수출 통관) | 수출통제 데이터에 이미 있으면 전략 파일에 복사 안 함 — 한 조치는 한 곳 |
+| 해제된 제재의 표시 기간 | 수출통제 기존 규칙(해제 후 12개월) 따름 |
 | UI 동시 편집 | `resource-monitor.js`·`trade.js`는 Claude 전용 워크트리, ui-safe-edit 체크리스트 |
 
 ## 8. Codex에게 넘길 지시 (복사용)
@@ -222,6 +296,33 @@ P1 (P0에서 CC BY 4.0 확인 시에만)
    원본에 없는 필드는 null, 추정·보간·합산 금지. 국가 합계를 낸다면 계산식을 README에 기록.
 4. refresh.py에 GCPT 릴리스 확인 추가. 테스트 추가. 파일 크기 표.
 5. 인수인계 docs/ops/handoff/<날짜>-codex-coal-plant-tracker.md, PR은 초안, 병합은 사용자 확정 후.
+```
+
+### 8-2. Codex 지시 — 석탄 국가 전략·제재 조사 (P4·P5, 복사용)
+
+```
+레포 CLAUDE.md·AGENTS.md를 먼저 읽고 따르세요. 국가마다 브랜치 하나: codex/coal-policy-<iso3>.
+제재 조사는 별도 브랜치: codex/coal-sanctions-survey. main 직접 push 금지.
+설계: docs/ops/handoff/2026-12-17-claude-coal-exit-roadmap-plan.md (§2-3 국가 전략, §2-4 제재, §6 P4·P5).
+
+산출물은 조사 packet(문서)만입니다. UI 파일과 export-controls.js, 그리고
+public/data/export_controls/*.json, public/data/coal_policy/** 같은 화면용 JSON은 만들지도 고치지도 마세요.
+JSON 반영은 Claude가 검증한 뒤에 합니다. Supabase는 쓰지 않습니다.
+
+국가 전략 packet (docs/research/coal_policy/<ISO3>.md):
+- §2-3의 블록(exit_roadmap, supply_policy, domestic_obligation, export_policy, import_policy, transition)마다
+  정부 원문 URL, 원문 인용(원어 + 한국어 요지), 문서 날짜, 성격(법률/확정 계획/발표/공약), 확인일.
+- 원문이 없으면 "없음(확인일, 찾아본 곳)", 조사 못 했으면 "미조사". 보도만 있으면 reported로 표시하고 정본으로 쓰지 않음.
+- 제재·수출통제에 해당하는 조치는 이 packet에 쓰지 말고 제재 packet으로 보낼 것.
+
+제재 packet (docs/research/coal_sanctions/survey-<날짜>.md):
+- 석탄(HS 2701 등)을 명시한 제재·수입금지·수출통제를 조치 1건 = 1행으로:
+  조치국, 대상국, 방향(import_ban/export_restriction/sanction), 법적 근거 번호, 시행일, 해제일, 원문 URL·인용, 확인일.
+- 조사 대상 예: EU 대러 석탄 수입 금지, 영국·일본·미국의 대러 석탄·에너지 조치, 중국의 호주산 석탄 수입 제한과 해제.
+  이 목록은 출발점일 뿐이며 사실로 가정하지 말고 원문으로 확인할 것.
+- 기존 export_controls/energy.json의 idn-coal-single-gate는 needs_reconfirm=true라서 재확인 결과도 적을 것.
+
+PR은 초안으로, 병합은 사용자 확정 후.
 ```
 
 ## 참고 출처 (검색으로 확인, 원문 미열람 — GEM은 #1408 SOURCES.md에 원문 기록)
