@@ -27,7 +27,7 @@ test('supply factors are kept apart from government steps', () => {
 test('world card groups by country; nothing to say means no card', () => {
     const html = cardHtml(doc, 'nickel', null);
     assert.match(html, /인도네시아/);
-    assert.equal(cardHtml(doc, 'wheat', null), '');
+    assert.equal(cardHtml(doc, 'no_such_item', null), '');
     assert.equal(cardHtml(doc, 'thermal_coal', 'KOR'), '');
 });
 
@@ -58,7 +58,7 @@ test('company pacts sit apart from government steps and name who left', () => {
     assert.match(soy, /기업 간 협약 · 탈퇴 기업/);
     assert.match(soy, /탈퇴 7곳/);
     assert.match(soy, /2026-01-05[\s\S]*카길/);
-    assert.ok(!soy.includes('생산 조절 조치 · 부처별'));
+    assert.ok(soy.indexOf('생산 조절 조치 · 부처별') < soy.indexOf('기업 간 협약'));
     const copper = cardHtml(doc, 'copper', null);
     assert.ok(copper.indexOf('생산 조절 조치 · 부처별') < copper.indexOf('기업 간 협약'));
     assert.ok(!cardHtml(doc, 'copper', 'CHN').match(/탈퇴 [1-9]/), 'raising output is not leaving');
@@ -81,6 +81,11 @@ test('the key facts read without opening anything', () => {
     assert.match(soy, /원문 확인 전/);
     assert.match(chn, /명분 안전/);
     assert.match(chn, /최근 20\d\d-/);
+});
+
+test('no commodity menu is left without a card', () => {
+    const items = ['light_oils', 'wheat', 'soybeans', 'soybean_meal', 'canola', 'cocoa', 'rubber', 'orange', 'orange_juice', 'biomass'];
+    for (const c of items) assert.match(cardHtml({ ...doc, signals: [], agreements: [] }, c, null), /cm-item/, c);
 });
 
 test('text and links from the data are escaped', () => {
