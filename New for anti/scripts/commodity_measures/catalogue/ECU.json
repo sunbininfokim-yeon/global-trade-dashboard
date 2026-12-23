@@ -1,0 +1,67 @@
+{
+  "schema_version": "commodity_measures_v1",
+  "iso3": "ECU",
+  "country_ko": "에콰도르",
+  "measures": [
+    {
+      "id": "ecu-yasuni-itt-closure",
+      "commodities": [
+        "oil"
+      ],
+      "kind": "government_measure",
+      "name_ko": "야수니 ITT 유전 단계 폐쇄",
+      "name_local": "Cierre del Bloque 43-ITT",
+      "issuers": [
+        "에콰도르 정부",
+        "헌법재판소"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "referendum",
+        "environment"
+      ],
+      "lever": "closure",
+      "scope": "site",
+      "summary_ko": "2023년 국민투표에서 아마존 야수니 국립공원 유전을 닫기로 했다. 유정 246개 중 2025년 말까지 58개를 폐쇄했다. 2026년 8월에도 하루 약 4만 배럴이 나와 이행이 늦다는 비판이 있다.",
+      "supply_effect": "decrease",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2023-08",
+          "action": "issued",
+          "title_ko": "국민투표로 채굴 중단 결정",
+          "url": "https://gk.city/2026/08/26/consulta-popular-yasuni-bloque-43-itt-petroleo-cierre-desmantelamiento-incumplimiento-consulta-popular/",
+          "basis": "reported"
+        }
+      ],
+      "schedule": [
+        {
+          "date": "2029-12",
+          "title_ko": "유정 폐쇄 완료 목표"
+        },
+        {
+          "date": "2034",
+          "title_ko": "시설 해체 완료 목표"
+        }
+      ],
+      "sources": [
+        {
+          "label": "GK",
+          "url": "https://gk.city/2026/08/26/consulta-popular-yasuni-bloque-43-itt-petroleo-cierre-desmantelamiento-incumplimiento-consulta-popular/",
+          "basis": "reported"
+        },
+        {
+          "label": "El Universo (폐쇄 일정)",
+          "url": "https://www.eluniverso.com/noticias/economia/cierre-itt-cronograma-ecuador-yasuni-bloque-petrolero-nota/",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "\\bYasun[ií]\\b",
+        "\\bITT\\b.{0,30}\\b(?:block|bloque|oil|petr)"
+      ]
+    }
+  ]
+}

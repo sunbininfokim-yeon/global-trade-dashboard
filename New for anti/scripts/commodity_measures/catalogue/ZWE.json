@@ -1,0 +1,106 @@
+{
+  "schema_version": "commodity_measures_v1",
+  "iso3": "ZWE",
+  "country_ko": "짐바브웨",
+  "measures": [
+    {
+      "id": "zwe-alluvial-chrome-inspection",
+      "commodities": [
+        "chromium"
+      ],
+      "kind": "government_measure",
+      "name_ko": "충적 크롬 채굴 전국 단속",
+      "name_local": "Alluvial chrome inspections",
+      "issuers": [
+        "광업광물개발부"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "compliance"
+      ],
+      "lever": "inspection",
+      "scope": "national",
+      "summary_ko": "충적 크롬 채굴지와 처리 시설을 전국에서 점검한다. 위반하면 조업 정지 등을 받을 수 있다. 정지 건수와 감산량은 공개되지 않았다.",
+      "supply_effect": "unclear",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2026-09-25",
+          "action": "issued",
+          "title_ko": "전국 단속 시작",
+          "url": "https://allafrica.com/stories/202610050348.html",
+          "basis": "reported"
+        }
+      ],
+      "schedule": [],
+      "sources": [
+        {
+          "label": "allAfrica",
+          "url": "https://allafrica.com/stories/202610050348.html",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "\\balluvial chrome\\b",
+        "\\bZimbabwe\\b.{0,60}\\bchrome\\b.{0,60}\\b(?:crackdown|inspection|blitz)"
+      ]
+    },
+    {
+      "id": "zwe-riverbed-mining-ban",
+      "commodities": [
+        "gold"
+      ],
+      "kind": "government_measure",
+      "name_ko": "하천 충적 채굴 금지",
+      "name_local": "Alluvial mining ban, SI 188 of 2024",
+      "issuers": [
+        "짐바브웨 정부"
+      ],
+      "legal_basis": "SI 188 of 2024, SI 91 of 2026",
+      "grounds": [
+        "environment"
+      ],
+      "lever": "suspension",
+      "scope": "national",
+      "summary_ko": "하천과 그 주변의 충적 채굴을 모두 금지하고 기존 허가도 무효로 했다. 2026년 5월에는 하천 복구를 맡은 승인 업체가 나온 광물을 가질 수 있게 예외를 뒀다.",
+      "supply_effect": "decrease",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2024-12",
+          "action": "issued",
+          "title_ko": "충적 채굴 전면 금지 (SI 188)",
+          "url": "https://factcheckzw.org/yes-alluvial-mining-along-rivers-in-zimbabwe-has-been-banned/",
+          "basis": "reported"
+        },
+        {
+          "date": "2026-05-28",
+          "action": "amended",
+          "title_ko": "하천 재난 선포, 복구업체 예외 (SI 91)",
+          "url": "https://miningzimbabwe.com/zimbabwe-declares-state-of-disaster-on-all-major-rivers-contractors-can-now-dig-for-gold-while-fixing-waterways/",
+          "basis": "reported"
+        }
+      ],
+      "schedule": [],
+      "sources": [
+        {
+          "label": "FactCheckZW",
+          "url": "https://factcheckzw.org/yes-alluvial-mining-along-rivers-in-zimbabwe-has-been-banned/",
+          "basis": "reported"
+        },
+        {
+          "label": "Mining Zimbabwe",
+          "url": "https://miningzimbabwe.com/zimbabwe-declares-state-of-disaster-on-all-major-rivers-contractors-can-now-dig-for-gold-while-fixing-waterways/",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "\\b(?:riverbed|alluvial) (?:gold )?mining\\b"
+      ]
+    }
+  ]
+}
