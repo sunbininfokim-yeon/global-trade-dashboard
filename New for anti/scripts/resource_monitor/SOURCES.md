@@ -469,3 +469,43 @@ ISO_A3가 -99인 22건은 audit.boundary_exceptions에 남긴다. 프랑스와 �
 ### 2차 · 우크라이나와 몽골
 
 1차와 같은 고정 원본과 이용 조건을 쓴다. Climate TRACE 정유소는 우크라이나 6곳이며 가동 상태와 소유 기준일은 출처에 없다. IHFC 시추 지점은 우크라이나 267곳, 몽골 0곳이다. 우크라이나 NGPL은 2017년부터 원출처가 EIA가 아니라서 2016-12까지만 쓴다. EIA STEO에는 두 나라의 월간 원유가 없다.
+
+## 북미 · 2026-12-23
+
+| 자료 | 사용 범위 | 이용 조건 |
+|---|---|---|
+| [EIA International](https://www.eia.gov/international/data/world), [STEO](https://www.eia.gov/outlooks/steo/) | 연간 원유·가스·석탄 2000~2025, 월간 원유와 NGPL, 멕시코 STEO 실적 구간. 해시는 기존 고정판과 같다. 캐나다 연간 석탄은 26개년 중 25개년의 원출처가 IEA이고, 월간 NGPL은 EIA가 원출처인 2008년부터만 쓴다. | 미국 정부 저작물 |
+| [EIA 묶음 자료](https://www.eia.gov/opendata/bulkfiles.php) PET·NG·COAL·TOTAL, [석탄광 목록](https://www.eia.gov/coal/data.php) | 미국 국내 통계. 가스는 2025년부터 주별 값이 줄어 일부 주가 비어 있다. | 미국 정부 저작물 |
+| [EIA Refinery Capacity Report](https://www.eia.gov/petroleum/refinerycapacity/) | 정유소 124곳의 상압증류 용량과 회사, 2026-01-01 기준 | 미국 정부 저작물 |
+| [Climate TRACE](https://climatetrace.org/terms) | 정유소 152곳의 위치와 처리용량, 소유주(v5.14.0). 지분율과 기준일은 없다. 운영사 열은 캐나다에서 경쟁사 정유소까지 한 회사로 적혀 있어 쓰지 않았다. | CC BY 4.0 |
+| [Statistics Canada](https://www150.statcan.gc.ca/) 25-10-0063, 25-10-0055, 25-10-0046 | 캐나다 월간 원유·가스·석탄 | [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/reference/licence) |
+| [INEGI EIMM](https://www.inegi.org.mx/programas/indminero/) | 멕시코 월간 광물 | [INEGI 자유 이용 조건](https://www.inegi.org.mx/inegi/terminos.html). Fuente: INEGI, Estadística de la Industria Minerometalúrgica |
+| [USACE Waterborne Commerce 2023](https://publibrary.sec.usace.army.mil/) | 미국 항만·품목별 물량 | 미국 정부 저작물 |
+| USGS MYB III 2024, MCS 2026, ICMM, Jasansky 외 | 기존 고정판 | 기존과 같음 |
+
+넣지 않은 자료:
+
+- **항만**: 밴쿠버(2022~2024 품목별 물량)는 이용 조건 페이지를 열 수 없었고 프린스루퍼트는 모든 권리 보유로 적혀 있다. 멕시코 datos.gob.mx는 자동 접속을 거부했다.
+- **시추공**: IHFC의 미국 육상 지점은 5곳, 캐나다와 그린란드는 0곳이다. USGS의 시추 집계와 EIA의 생산 유정 수는 원자료가 IHS Markit과 Enverus라 이 저장소의 제외 규칙에 걸린다.
+- **주석(멕시코)**: INEGI가 전 기간 0으로 적었으나 생산이 없다는 뜻인지 설명이 없어 뺐다.
+
+## 동북아 · 2026-12-23
+
+| 출처 | 쓰는 것 | 이용 조건 |
+|---|---|---|
+| EIA International | 연간 원유·가스·석탄, 월간 원유와 NGPL | 미국 정부 저작물 |
+| USGS MYB III 2024, MCS 2026 | 금속·희토류·흑연·우라늄·철광석·조강, 시설 목록 | CC0 |
+| [USGS 인도·태평양 GIS](https://www.sciencebase.gov/catalog/item/65caa1aed34ef4b119cb3427) | 한국 5곳, 대만 2곳의 좌표 | 미국 정부 저작물 |
+| [USGS 희토류 산출지](https://www.sciencebase.gov/catalog/item/5a0c5a0de4b09af898cd15d2) | 중국 69곳, 일본 4곳, 한국 8곳 | CC0 |
+| [Climate TRACE](https://climatetrace.org/terms) | 정유소 181곳의 위치·처리용량·소유주. 지분율과 기준일은 없다. | CC BY 4.0 |
+| IHFC R2024, VLIZ 해양 경계 | 과거 탐사 시추 지점 172곳 | CC BY 4.0 |
+| [대만 경제부 에너지서 월간 에너지 공급](https://data.gov.tw/dataset/11765) | 원유·천연가스 자체 생산, 2007-01~ | [정부자료개방 라이선스 1.0](https://data.gov.tw/license). CC BY 4.0과 호환된다고 명시 |
+
+넣지 않은 자료:
+
+- **EIA STEO**: 동북아 국가의 원유 생산 계열이 없다. 중국은 액체연료 전체 공급(`PAPR_CH`)만 있어 정의가 다르다.
+- **일본 경제산업성 월간 통계**: 사이트가 자동 접속을 모두 403으로 거부해 이용 조건 원문과 파일을 확인하지 못했다.
+- **중국 국가통계국**: 검색 결과로 본 이용 조건은 출처 표시 후 사용을 허용하지만 2013년 문답은 상업적 사용을 막는다. 두 문구가 달라 보류했다.
+- **한국 월간 생산**: 이용 조건이 확인되는 국내 원유·가스·석탄 월간 생산 자료를 찾지 못했다.
+- **텅스텐**: USGS 값은 있으나 화면 품목 키가 없다.
+- **유료 원자료를 인용한 USGS 시설 행**: 기존 제외 규칙에 따라 뺐다. 한국 납 제련 실적 문장도 같은 이유로 뺐다.

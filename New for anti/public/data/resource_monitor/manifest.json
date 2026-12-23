@@ -297,6 +297,36 @@
       "sha256": "efc59726337323058f9446210adc96673179cd344e053666ee3d28cb58ba2b05",
       "collected": "2026-12-21"
     },
+    "ct_refinery_owners_na": {
+      "dataset": "Climate TRACE, Source ownership, oil-and-gas-refining (United States, Canada)",
+      "release": "v5.14.0",
+      "url": "https://climatetrace.org/data",
+      "download": "https://climatetrace.org/api/custom-download/start",
+      "license": "CC BY 4.0",
+      "license_url": "https://climatetrace.org/terms",
+      "citation": "Climate TRACE, Source ownership, oil-and-gas-refining, v5.14.0",
+      "public_file": "na-ct_refinery_owners.csv",
+      "bytes": 1016391,
+      "sha256": "2201c6c3c5f1271022b91aa39f0c9c17f670542bbc59db06004dcb5f949d1645",
+      "collected": "2026-12-23",
+      "format": "ct_refinery_ownership",
+      "member": "DATA/ownership_v5_14_0.csv",
+      "archive_bytes": 429787,
+      "archive_sha256": "96d454ead24f5abe49c3895760e72635e054e4ceafc5022a503578b42709078e"
+    },
+    "eia_refinery_capacity": {
+      "dataset": "EIA Refinery Capacity Report, individual refineries",
+      "release": "2026-01",
+      "url": "https://www.eia.gov/petroleum/refinerycapacity/",
+      "download": "https://www.eia.gov/petroleum/refinerycapacity/refcap26.xlsx",
+      "license": "U.S. Government public domain",
+      "license_url": "https://www.eia.gov/about/copyrights_reuse.php",
+      "citation": "U.S. Energy Information Administration, Refinery Capacity Report, as of January 1, 2026",
+      "public_file": "us-refcap26.xlsx",
+      "bytes": 159911,
+      "sha256": "5b3c06f37b2924a6924e7643cc7ad529ebdb85fd6049e780f5883f88dfb17eb4",
+      "collected": "2026-12-23"
+    },
     "anp_bulletin_2025-01": {
       "dataset": "ANP Brasil, Boletim da Produção de Petróleo e Gás Natural",
       "release": "2025-01",
@@ -6546,6 +6576,7 @@
       "cis_central_asia",
       "ukraine",
       "mongolia",
+      "north_america",
       "northeast_asia"
     ],
     "products": [
@@ -6588,6 +6619,12 @@
         "uranium_ore"
       ],
       "UKR": [
+        "uranium_ore"
+      ],
+      "CAN": [
+        "uranium_ore"
+      ],
+      "USA": [
         "uranium_ore"
       ],
       "CHN": [
@@ -6788,6 +6825,11 @@
     "mongolia": [
       "MNG"
     ],
+    "north_america": [
+      "USA",
+      "CAN",
+      "GRL"
+    ],
     "northeast_asia": [
       "CHN",
       "JPN",
@@ -6844,6 +6886,7 @@
     "cis_central_asia": [],
     "ukraine": [],
     "mongolia": [],
+    "north_america": [],
     "northeast_asia": []
   },
   "rare_earth_refinery_references": {
@@ -6937,6 +6980,12 @@
       "title": "Barrick Gold Corporation (2017) Annual Report 2016",
       "urls": [
         "https://barrick.q4cdn.com/788666289/files/doc_financials/annual/2016/Barrick-Annual-Report-2016.pdf"
+      ]
+    },
+    "det_1053": {
+      "title": "Kinross Gold (2019) Annual Report 2018",
+      "urls": [
+        "https://s2.q4cdn.com/496390694/files/doc_financials/quarterly_reports/2018/q4/2018-Reserves-and-Resources.pdf"
       ]
     },
     "det_1057": {
@@ -7575,6 +7624,12 @@
         "https://www.sec.gov/Archives/edgar/data/1013131/000110465920045603/tm206798d1_20f.htm"
       ]
     },
+    "det_1632": {
+      "title": "Agnico Eagle Mines Limited (2020) Annual Report 2019",
+      "urls": [
+        "https://s21.q4cdn.com/374334112/files/doc_financials/annual/2019/AgnicoAR2019-FULL.pdf"
+      ]
+    },
     "det_1633": {
       "title": "OceanaGold Corp. (2016) Annual Information Form For the Year Ended December 31, 2015",
       "urls": [
@@ -7669,6 +7724,13 @@
       "title": "Newmont Interactive Analyst center (last updated on 2/21/2020)",
       "urls": [
         "http://apps.indigotools.com/IR/IAC/?Ticker=NEM&Exchange=NYSE#"
+      ]
+    },
+    "det_1692": {
+      "title": "Kinross Gold (2019) Annual Report 2018",
+      "urls": [
+        "https://s2.q4cdn.com/496390694/files/doc_financials/annual/2019/2018-Kinross-Annual-Report-Final.pdf",
+        "https://s2.q4cdn.com/496390694/files/doc_financials/quarterly_reports/2018/q4/2018-Reserves-and-Resources.pdf"
       ]
     },
     "det_1693": {
@@ -7959,10 +8021,58 @@
         "https://www.nsrltd.com/wp-content/uploads/2018/07/June-2018-Quarterly-Report-18-07-2018-Final.pdf"
       ]
     },
+    "det_1766": {
+      "title": "Barrick Gold Corp. (2007) Mine Statistics Q4 2006",
+      "urls": [
+        "https://barrick.q4cdn.com/788666289/files/doc_financials/quarterly/2006/q4/Barrick-2006-Mine-Statistics_v001_z19j9l.pdf"
+      ]
+    },
+    "det_1767": {
+      "title": "Barrick Gold Corp. (2009) Mine Statistics Q4 2008",
+      "urls": [
+        "https://barrick.q4cdn.com/788666289/files/doc_financials/quarterly/2008/q4/2008-Q4-Mine-Statistics_v001_n587j4.PDF"
+      ]
+    },
+    "det_1768": {
+      "title": "Barrick Gold Corp. (2010) Mine Statistics Q4 2009",
+      "urls": [
+        "https://barrick.q4cdn.com/788666289/files/doc_financials/quarterly/2009/q4/Q4-Mine-Statistics_v001_d03bl5.pdf"
+      ]
+    },
+    "det_1769": {
+      "title": "Barrick Gold Corp. (2011) Mine Statistics Q4 2010",
+      "urls": [
+        "https://barrick.q4cdn.com/788666289/files/doc_financials/quarterly/2010/q4/Q4-Mine-Stats_v001_r2ecj7.pdf"
+      ]
+    },
+    "det_1770": {
+      "title": "Barrick Gold Corp. (2013) Mine Statistics Q4 2012",
+      "urls": [
+        "https://barrick.q4cdn.com/788666289/files/doc_financials/quarterly/2012/q4/Barrick-Mine-Stats-2012-Q4.pdf"
+      ]
+    },
+    "det_1771": {
+      "title": "Barrick Gold Corp. (2015) Mine Statistics Q4 2014",
+      "urls": [
+        "https://barrick.q4cdn.com/788666289/files/doc_financials/quarterly/2014/q4/Barrick-Mine-Stats-2014-Q4.pdf"
+      ]
+    },
+    "det_1772": {
+      "title": "Barrick Gold Corp. (2017) Mine Statistics Q4 2016",
+      "urls": [
+        "https://barrick.q4cdn.com/788666289/files/doc_financials/quarterly/2016/q4/Barrick-Mine-Stats-2016-Q4.pdf"
+      ]
+    },
     "det_1773": {
       "title": "Oceana Gold Corporation Interactive Analyst Center (Last Updated On: 4/6/2020)",
       "urls": [
         "https://apps.indigotools.com/IR/iac/?ticker=OGC&exchange=TSX#"
+      ]
+    },
+    "det_1774": {
+      "title": "Barrick Gold Corp. (2019) Mine Statistics Q4 2018",
+      "urls": [
+        "https://barrick.q4cdn.com/788666289/files/quarterly-report/2018/Barrick-Mine-Stats-2018-Q4.pdf"
       ]
     },
     "det_1775": {
@@ -8049,6 +8159,12 @@
         "https://www.teck.com/media/Investors-2004_Annual_Report_T5.1.1.pdf"
       ]
     },
+    "det_1810": {
+      "title": "Teck Cominco Limited (2002) Annual Report 2001",
+      "urls": [
+        "https://www.teck.com/media/Investors-2001_Annual_Report_T5.1.1.pdf"
+      ]
+    },
     "det_1811": {
       "title": "Teck Resources Limited (2010) Annual Report 2009",
       "urls": [
@@ -8073,10 +8189,46 @@
         "https://www.sec.gov/Archives/edgar/data/919239/000095012311031581/o68669exv99w2.htm"
       ]
     },
+    "det_1815": {
+      "title": "Goldcorp Inc. (2019) Annual Report 2018",
+      "urls": [
+        "https://www.newmont.com/files/doc_financials/mda/annual/12.31.2018-MD-A-and-Financial-Statements.pdf"
+      ]
+    },
     "det_1816": {
       "title": "Goldcorp Inc. (2016) Annual Report 2015",
       "urls": [
         "https://s24.q4cdn.com/382246808/files/doc_financials/mda/annual/Annual-Report-SEDAR-1.pdf"
+      ]
+    },
+    "det_1817": {
+      "title": "Goldcorp Inc. (2005) Annual Report 2004",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/919239/000090956705000706/t16200exv99w3.htm"
+      ]
+    },
+    "det_1818": {
+      "title": "Goldcorp Inc. (2003) Annual Report 2002",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/919239/000090956703000686/t09902exv2.htm"
+      ]
+    },
+    "det_1819": {
+      "title": "SSR Mining Inc. (2020) Form 40-F Management’s Discussion and Analysis for the fiscal year ended December 31, 2019",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/921638/000119312520079310/d890815dex992.htm"
+      ]
+    },
+    "det_1820": {
+      "title": "Silver Standard Resources Inc. (2018) Form 40-F Management’s Discussion and Analysis for the fiscal year ended December 31, 2017",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/921638/000092163818000026/a2017q4mda.htm"
+      ]
+    },
+    "det_1821": {
+      "title": "Silver Standard Resources Inc. (2016) Form 40-F Management’s Discussion and Analysis for the fiscal year ended December 31, 2015",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/921638/000092163816000094/a2015q4mda.htm"
       ]
     },
     "det_1832": {
@@ -8305,6 +8457,12 @@
       "title": "Capstone Mining Corp (2009) Financial Statements and MD&A 2008",
       "urls": [
         "https://s2.q4cdn.com/231101920/files/doc_financials/q4%202008/2008Q4FS.pdf"
+      ]
+    },
+    "det_1892": {
+      "title": "Pembridge Resources Plc. (2019) Competent Person's Report Minto Mine",
+      "urls": [
+        "https://www.pembridgeresources.com/component/rsfiles/download?path=Presentations%252FPEM-20190623_Minto%2BCPR%2BFinal%2BSigned.pdf"
       ]
     },
     "det_1893": {
@@ -8745,6 +8903,24 @@
         "https://www.sec.gov/Archives/edgar/data/1013131/000114420413025112/v343000_20f.htm"
       ]
     },
+    "det_2031": {
+      "title": "Agnico Eagle Mines Limited (2017) Annual Report 2016",
+      "urls": [
+        "https://s21.q4cdn.com/374334112/files/doc_financials/annual/2016/AEM-2016AR.pdf"
+      ]
+    },
+    "det_2032": {
+      "title": "Agnico Eagle Mines Limited (2014) Annual Report 2013",
+      "urls": [
+        "https://s21.q4cdn.com/374334112/files/doc_financials/annual/2013/AEM-AR-2013.pdf"
+      ]
+    },
+    "det_2033": {
+      "title": "Agnico Eagle Mines Limited (2009) Form 20-F Annual Report 2008",
+      "urls": [
+        "http://d1lge852tjjqow.cloudfront.net/CIK-0000002809/2a60ef05-d2cc-4c84-b85a-17da4083b34a.pdf"
+      ]
+    },
     "det_2048": {
       "title": "OceanaGold Corp. (n.d.) Interactive Analyst Center Operational Results (Last Updated On: 8/4/2020)",
       "urls": [
@@ -8833,6 +9009,48 @@
       "title": "Dia Bras Exploration Inc. (2010) Management’s Discussion and Analysis For the year ended December 31, 2009",
       "urls": [
         "https://s23.q4cdn.com/335191765/files/doc_financials/quarterly/2009/q4/2009MDAYE.pdf"
+      ]
+    },
+    "det_2135": {
+      "title": "Claude Resources Inc. (2016) Form 40-F Management’s Discussion and Analysis for the year ended December 31, 2015",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1173924/000110262416002441/exh99_3.htm"
+      ]
+    },
+    "det_2136": {
+      "title": "Claude Resources Inc. (2015) Form 40-F Management’s Discussion and Analysis for the year ended December 31, 2014",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1173924/000127956915000576/v405571_ex99-3.htm"
+      ]
+    },
+    "det_2137": {
+      "title": "Claude Resources Inc. (2013) Form 40-F Management’s Discussion and Analysis for the year ended December 31, 2012",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1173924/000127956913000406/v339325_ex99-3.htm"
+      ]
+    },
+    "det_2138": {
+      "title": "Claude Resources Inc. (2011) Form 40-F Management’s Discussion and Analysis for the year ended December 31, 2010",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1173924/000127956911000405/ex993.htm"
+      ]
+    },
+    "det_2139": {
+      "title": "Claude Resources Inc. (2009) Form 40-F Management’s Discussion and Analysis for the year ended December 31, 2008",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1173924/000127956909000431/ex993.htm"
+      ]
+    },
+    "det_2140": {
+      "title": "Claude Resources Inc. (2007) Form 40-F Management’s Discussion and Analysis for the year ended December 31, 2006",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1173924/000090956707000517/o35366exv2.htm"
+      ]
+    },
+    "det_2141": {
+      "title": "Claude Resources Inc. (2005) Form 40-F Annual Information Form 2003",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1173924/000127956904000103/ex1.htm"
       ]
     },
     "det_2210": {
@@ -9116,6 +9334,12 @@
       "title": "Coeur D'Alene Mines Corporation (2009) Form 10-K Annual Report 2008",
       "urls": [
         "https://www.sec.gov/Archives/edgar/data/215466/000095014809000027/v51311e10vk.htm"
+      ]
+    },
+    "det_2315": {
+      "title": "Coeur D'Alene Mines Corporation (2006) Form 10-K Annual Report 2005",
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/215466/000089706906000799/cmw2099.htm"
       ]
     },
     "det_2317": {
@@ -9984,6 +10208,7 @@
     "cis_central_asia",
     "ukraine",
     "mongolia",
+    "north_america",
     "northeast_asia"
   ],
   "usgs_sites": {
@@ -10017,6 +10242,7 @@
   "latin_america_supply_sha256": "9067de41d2f0e1ef315efdcab6a3005bd5e85f30c3167df36f0e1735ca3c0b95",
   "russia_supply": "russia_supply.json",
   "russia_supply_sha256": "1b82a8ab110804d1dffd201e58474ccddb3cdd4c4b230a55eba9946aad9a3366",
+  "port_cargo": "port_cargo.json",
   "northeast_asia_supply": "northeast_asia_supply.json",
   "northeast_asia_supply_sha256": "a67e5ed5968a05e48d638963c80f7c019d66c11e314b2b897ee1686ca37f9d11"
 }

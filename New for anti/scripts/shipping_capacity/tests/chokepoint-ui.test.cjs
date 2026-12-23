@@ -382,3 +382,45 @@ test('a liner keeps its days: weather, delays and detours turn into speed and fu
   assert.equal(linerCase(lane, { extraNm: 3300 }).ok, false);
   assert.equal(linerCase({ ...lane, distance_nm: 300 }, { lateDays: 2 }).ok, false);
 });
+
+test('zooming a flow map keeps the point under the pointer and stays inside the world', () => {
+  const start = source.indexOf('  const GF_MAX_ZOOM = '), end = source.indexOf('  const gfWrap = ', start);
+  assert.ok(start > 0 && end > start);
+  const GMAP = { W: 960, H: 450 };
+  const zoom = new Function('GMAP', 'gY', `${source.slice(start, end)}; return gfZoomAt;`)(GMAP, y => y);
+  const under = (v, x, y) => [v.lon0 + x / GMAP.W * 360 / v.k, v.ty + y / v.k];
+  const near = (a, b) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 1e-9, `${a} vs ${b}`));
+  const full = { k: 1, ty: 0, lon0: -100 };
+  const once = zoom(full, 2, 600, 200);
+  assert.equal(once.k, 2);
+  near(under(once, 600, 200), under(full, 600, 200));
+  const twice = zoom(once, 1.5, 100, 300);
+  near(under(twice, 100, 300), under(once, 100, 300));
+  // Limits: never past the world's edge, never beyond the largest scale.
+  const out = zoom(twice, 0.01, 0, 450);
+  assert.deepEqual([out.k, out.ty], [1, 0]);
+  assert.equal(zoom(full, 1000, 0, 0).k, 8);
+});
+
+test('both flow maps share the zoom and the country toggle', () => {
+  assert.equal(source.match(/bindMapView\(mapEl, view, \{/g).length, 2);
+  assert.match(source, /countryToggle\(sorted, groups, c => c\.lane_group, origin, openGroup, 'gflow'\)/);
+  assert.match(source, /countryToggle\(sortedCountries, asArray\(mix\.groups\), c => c\.group, origin, openGroup, 'bflow'\)/);
+  assert.equal(source.match(/gfView = GF_FULL;/g).length, 4); // start + after each of the three maps draws (container, bulk, Korean coal)
+});
+
+test('container view opens on the liner trades, and no view is preset to Korea', () => {
+  // A plain top-N of port lanes is half intra-Asia; the opening map takes each trade's largest.
+  assert.match(source, /const LINER_TRADES = ROUTE_PICKS\.filter\(x => x\.lanes\)/);
+  for (const [a, b] of [['east_asia', 'north_america'], ['east_asia', 'europe'], ['europe', 'north_america'], ['europe', 'africa'], ['north_america', 'latin_america']]) {
+    assert.match(source, new RegExp(`a: '${a}', b: '${b}', lanes: \\d`));
+  }
+  assert.doesNotMatch(source, /laneFlows\.slice\(0, 40\)/);
+  assert.doesNotMatch(source, /iso: 'KOR'|\? 'KOR' :|id: 'kor_us'/);
+});
+
+test('Korean coal is shown port by port and says what the data cannot tell', () => {
+  assert.match(source, /lazyJson\('\/public\/data\/korea_coal_v1\.json'\)/);
+  assert.match(source, /어느 적재항에서 얼마가 한국으로 왔는지는 무료 공개 자료에 없어/);
+  assert.match(source, /sea: 'kr_coal'/);
+});

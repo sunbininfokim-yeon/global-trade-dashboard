@@ -1,7 +1,7 @@
 name: Sea state by month
 
 # 해운 › 글로벌 화물 흐름: wave height on every bulk and container lane by calendar
-# month (WAVEWATCH III via ERDDAP, no key), for sailing days that change with the
+# month (NOAA GFS-Wave on AWS Open Data, no key), for sailing days that change with the
 # season. A five-year climatology, so once a month is plenty; it also picks up lanes
 # the monthly bulk run (9th) added.
 
@@ -11,7 +11,7 @@ on:
     - cron: '41 3 11 * *'
   workflow_dispatch:
   push:
-    branches: ['claude/gflow-voyage-detail']
+    branches: ['claude/sea-state*', 'claude/flow-map-zoom*']
     paths:
       - 'New for anti/scripts/shipping_capacity/config/sea_state.json'
       - 'New for anti/scripts/shipping_capacity/shipping_capacity/sea_state.py'
@@ -41,7 +41,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -q numpy scipy
+      - run: python -m pip install -q numpy eccodes
       - name: Unit tests
         run: python -m unittest tests.test_sea_state -v
       - name: Collect and build

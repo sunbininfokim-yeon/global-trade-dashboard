@@ -50,7 +50,6 @@ class SeaStateTest(unittest.TestCase):
         months = s.month_windows(date(2026, 1, 15), 1)
         self.assertEqual(months[0], (2025, 1))
         self.assertEqual(months[-1], (2025, 12))
-        self.assertIn("2025-12-31T23", s.request_url(CONFIG["source"]["endpoints"][0], CONFIG, 2025, 12))
 
     def test_build_keeps_the_seasons_and_skips_lanes_without_waves(self):
         out = s.build(CONFIG, grids(lambda m: 3 if m in (12, 1, 2) else 1), LANES, datetime(2026, 1, 1, tzinfo=timezone.utc))
@@ -66,13 +65,14 @@ class SeaStateTest(unittest.TestCase):
         self.assertNotIn("L|M", out["lanes"]["bulk"])
         self.assertEqual(list(out["lanes"]["box"]), ["A|B"])
 
-    def test_a_failed_month_is_retried_and_the_rest_kept(self):
-        calls = []
-        def get(url):
-            calls.append(url)
-            raise OSError("down")
-        self.assertEqual(s.fetch_months(CONFIG, [(2025, 1)], get, lambda _: None), {})
-        self.assertEqual(len(calls), 2 * len(CONFIG["source"]["endpoints"]))
+    def test_a_month_with_too_few_files_is_left_out(self):
+        def get(url, span=None):
+            if "202501" in url and "20250101" not in url:  # one file of January, all of February
+                raise urllib.error.HTTPError(url, 404, "no", None, None)
+            return b"grib" if span else b"1:0:d:HTSGW:surface:anl:\n"
+        got = s.fetch_months(CONFIG, [(2025, 1), (2025, 2)], get, lambda _m, la, lo: np.ones((len(la), len(lo))), lambda _: None)
+        self.assertEqual(list(got), [(2025, 2)])
+        self.assertEqual(got[(2025, 2)][2].shape, (10, 55, 144))
 
     def test_weekly_meets_the_forecast_where_the_ship_is(self):
         # Rough water sits only near A (170E) and only for the first two forecast days.

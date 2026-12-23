@@ -666,7 +666,7 @@
         const parts = [summary?.[iso]?.[k], energy?.countries?.[iso]?.[k]].filter(Boolean);
         if (!parts.length) return null;
         const pick = (f) => parts.flatMap((p) => p[f] || []);
-        return { production: pick('production'), source_estimates: pick('source_estimates'), reserves: pick('reserves') };
+        return { production: pick('production'), source_estimates: pick('source_estimates'), reserves: pick('reserves'), not_published: pick('not_published') };
     };
     const NATIONAL_KEYS = { oil_gas: ['oil', 'gas'] };
     const NAT_SPAN = 25;
@@ -678,6 +678,18 @@
         'crude oil including lease condensate / production': '원유(리스 콘덴세이트 포함)', 'dry natural gas / production': '건성 천연가스', 'coal / production': '석탄',
     };
     const termKo = (s) => KO_TERMS[s] || s;
+    // W and — are marks in the source table. They are printed as such, never as 0.
+    const marksHtml = (marks) => {
+        const by = new Map();
+        for (const m of marks) { const k = `${m.basis}|${m.raw}`; by.set(k, [...(by.get(k) || []), m]); }
+        return [...by.values()].map((l) => {
+            const years = l.map((m) => m.year).sort();
+            const span = years.length > 1 ? `${years[0]}–${years[years.length - 1]}` : years[0];
+            return `<div class="rm-nat"><div class="rm-nat-head"><span>${esc(l[0].basis.replace(/ \/ \(Data in .*$/, '').split(' / ').slice(0, 3).join(' · '))}</span><span class="rm-nat-v"><small>${span}</small></span></div>
+                <p class="rm-small">${l[0].meaning === 'withheld' ? '출처가 <b>비공개(W)</b>로 표기했습니다. 기업 정보 보호를 위해 값을 숨긴 것이며 0이 아닙니다.' : '출처가 <b>—</b>(생산 없음)로 표기했습니다. 자료 미확보가 아닙니다.'}</p>
+                <div class="rm-small rm-dim">출처 ${esc(srcShort(l[0].source))}</div></div>`;
+        }).join('');
+    };
     // China's rare-earth rows are government quotas, one per stage.
     const QUOTA_KO = { mining: '희토류 광산 채굴 할당량', smelting_separation: '희토류 제련·분리 할당량' };
     const natTitle = (p) => QUOTA_KO[p.measure === 'quota' ? p.stage : ''] || termKo(p.basis).replace(/\s*\/\s*Estimated\.?\s*$/i, '').split(' / ').slice(0, 3).join(' · ');
@@ -690,7 +702,8 @@
             const prod = e.production || [];
             const est = e.source_estimates || [];
             const res = e.reserves || [];
-            if (!prod.length && !est.length && !res.length) continue;
+            const marks = e.not_published || [];
+            if (!prod.length && !est.length && !res.length && !marks.length) continue;
             // Long EIA series (1980-) show the most recent NAT_SPAN years.
             const series = yearSeries([...prod, ...est]).map((x) => x.slice(-NAT_SPAN));
             const tag = keys.length > 1 ? `<b class="rm-nat-k">${esc(COMMODITY_KO[k] || k)}</b> ` : '';
@@ -707,8 +720,9 @@
                 }).join('')}
                 ${res.length ? `<div class="rm-nat"><div class="rm-nat-head"><span>매장량</span></div>
                     ${res.map((r) => `<div class="rm-kv"><span>${r.year}</span><span>${fmt(r.value)} <em>${esc(r.unit)}</em>${r.estimated ? ' <span class="rm-est">추정</span>' : ''}</span></div>`).join('')}
-                    <div class="rm-small rm-dim">출처 ${[...new Set(res.map((r) => srcShort(r.source)))].map(esc).join(', ')} · 매장량 정의는 출처 부록을 따릅니다</div></div>` : ''}`);
+                    <div class="rm-small rm-dim">출처 ${[...new Set(res.map((r) => srcShort(r.source)))].map(esc).join(', ')} · 매장량 정의는 출처 부록을 따릅니다</div></div>` : ''}${marksHtml(marks)}`);
         }
+        if (!blocks.length && X.hasDomestic(iso, ui.commodity)) return ''; // the domestic section above has it
         const body = blocks.length ? blocks.join('')
             : '<p class="rm-small rm-dim">이 나라·품목의 국가 연간 생산량을 확보하지 못했습니다(미확보 · 0이 아님). 시설별 값을 더해 채우지 않습니다.</p>';
         return `<section class="rm-sec"><h4>연간 생산량 <span class="rm-tag">국가 합계</span></h4>${body}</section>`;
@@ -865,7 +879,7 @@
             .sort((a, b) => (STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status)) || a.name.localeCompare(b.name));
         const cap = capitals[iso];
         // Uranium has national output for countries whose mines have no usable point.
-        const pointsOnly = ui.commodity === 'uranium_ore' && cov.status !== 'ok' && summary?.[iso]?.uranium_ore?.status === 'ok';
+        const pointsOnly = ui.commodity === 'uranium_ore' && cov.status !== 'ok' && (summary?.[iso]?.uranium_ore?.status === 'ok' || X.hasDomestic(iso, 'uranium_ore'));
         const coverageLine = cov.status === 'ok' || ui.allInCountry
             ? ''
             : pointsOnly ? '<p class="rm-status"><b>우라늄</b>: 광산 좌표는 확보하지 못했습니다(0이 아님). 생산량은 국가 생산량 탭에 있습니다.</p>'
@@ -883,7 +897,7 @@
             ${nationalHtml(iso)}
             ${rigHtml(iso)}
             ${X.isEnergy(ui.commodity) ? X.compareHtml(manifest, iso, ui.commodity, rigCount, X.rigLabel(manifest, iso, ui.host?.isoLabel(iso)), ui.months) : ''}`
-            : ui.tab === 'exports' ? X.exportsHtml(iso, ui.commodity, segmentNow(), nameOf)
+            : ui.tab === 'exports' ? `${X.exportsHtml(iso, ui.commodity, segmentNow(), nameOf)}${X.portCargoListHtml(manifest, iso, ui.commodity)}`
             : `
             ${prospects ? `<p class="rm-small rm-dim">출처가 발견·개발·계획·휴지·보류로 적은 시설입니다. 한 시설이 두 단계에 들어갈 수 있어 단계별 수를 더하지 않습니다.</p>` : layerHtml(iso)}
             <section class="rm-sec">
@@ -1040,7 +1054,7 @@
         const well = ui.iso && ui.wellId ? findWell() : null;
         const port = ui.iso && ui.portId ? X.findPort(ui.portId) : null;
         if (port) {
-            html = `<div class="rm-head"><button type="button" class="ec-back" data-rm-close>← ${esc(nameOf(ui.iso))} 목록</button></div>${X.portHtml(port, (resolvedShards.get(ui.iso) || []).filter((f) => ui.allInCountry || matchesCommodity(f)), ui.commodity)}`;
+            html = `<div class="rm-head"><button type="button" class="ec-back" data-rm-close>← ${esc(nameOf(ui.iso))} 목록</button></div>${X.portHtml(port, (resolvedShards.get(ui.iso) || []).filter((f) => ui.allInCountry || matchesCommodity(f)), ui.commodity)}${X.portCargoHtml(manifest, port)}`;
         } else if (well) {
             html = `<div class="rm-head"><button type="button" class="ec-back" data-rm-close>← ${esc(nameOf(ui.iso))} 목록</button></div>${X.wellHtml(well[0], well[1], ui.months)}`;
         } else if (ui.iso && ui.facilityId) {

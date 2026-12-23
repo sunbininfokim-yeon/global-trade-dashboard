@@ -13,7 +13,7 @@ from fetch_gem import CACHE, HERE, SOURCES, verify
 from usgs import (COUNTRY, EXCLUDED, NATIONAL_PRODUCTS, country_tables, equity, read, site_product, table)
 
 OUT = HERE / "deferred/PRK.json"
-CROSS = {"North Korea": "PRK", "Korea, North": "PRK"}
+CROSS = {"North Korea": "PRK", "Korea, North": "PRK", "United States": "USA"}
 BANK_OF_KOREA = "https://www.bok.or.kr/"
 ESTIMATES_TITLE = "Gross domestic product estimates for North Korea in 2024"
 REGIONAL = "Cross-check the country label, both maps and every facility before publication."
@@ -25,7 +25,9 @@ class Cross(dict):
 
 
 def usgs(cache):
-    data = {"PRK": {c: dict(production=[], reserves=[], source_estimates=[], facility_refs=[]) for c in NATIONAL_PRODUCTS}}
+    # The shared reader also fills the United States summary table. That part is dropped here.
+    data = {iso: {c: dict(production=[], reserves=[], source_estimates=[], facility_refs=[]) for c in NATIONAL_PRODUCTS}
+            for iso in ("PRK", "USA")}
     country_tables(cache, Cross(CROSS), data, Counter())
     products = data["PRK"]
     if sum(ESTIMATES_TITLE in line for line in read(cache, "myb_reports").splitlines()) != 1:

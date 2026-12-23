@@ -1,0 +1,55 @@
+{
+  "schema_version": "commodity_measures_v1",
+  "iso3": "COD",
+  "country_ko": "콩고민주공화국",
+  "measures": [
+    {
+      "id": "cod-artisanal-processing-halt",
+      "commodities": [
+        "copper",
+        "cobalt"
+      ],
+      "kind": "government_measure",
+      "name_ko": "수작업 채굴 광물 처리 정지",
+      "name_local": "Suspension du traitement artisanal",
+      "issuers": [
+        "광업부"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "compliance"
+      ],
+      "lever": "suspension",
+      "scope": "national",
+      "summary_ko": "원산지 추적과 불법 유통 단속을 이유로 수작업 채굴 구리·코발트의 처리와 거래를 멈췄다. 이후 루알라바주에서 일부 풀렸다.",
+      "supply_effect": "decrease",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2025-12-19",
+          "action": "suspended",
+          "title_ko": "수작업 구리·코발트 처리업체 조업 정지령",
+          "url": "https://www.mining.com/web/congo-halts-artisanal-copper-and-cobalt-processing-amid-corruption-crackdown/",
+          "basis": "reported"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Reuters (MINING.COM)",
+          "url": "https://www.mining.com/web/congo-halts-artisanal-copper-and-cobalt-processing-amid-corruption-crackdown/",
+          "basis": "reported"
+        },
+        {
+          "label": "Ecofin (일부 해제)",
+          "url": "https://www.ecofinagency.com/news-industry/0601-51769-drc-partially-lifts-suspension-on-artisanal-copper-cobalt-processing-in-lualaba",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "\\bartisanal\\b.{0,40}\\b(?:copper|cobalt)\\b"
+      ]
+    }
+  ]
+}

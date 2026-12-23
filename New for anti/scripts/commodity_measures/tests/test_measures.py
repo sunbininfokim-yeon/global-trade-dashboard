@@ -1,0 +1,124 @@
+import copy
+import datetime as dt
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import measures as M  # noqa: E402
+
+CATALOGUE = M.load_catalogue()
+KNOWN = {c for d in CATALOGUE.values() for m in d["measures"] for c in m["commodities"]}
+TODAY = dt.date(2026, 12, 23)
+NAMES = {"USA": {"name": "United States", "name_ko": "미국"}, "CHL": {"name": "Chile", "name_ko": "칠레"},
+         "CHN": {"name": "China", "name_ko": "중국"}, "IDN": {"name": "Indonesia", "name_ko": "인도네시아"}}
+
+
+def report(title, countries=("CHL",), id_="x", date="2026-12-19", commodity="copper"):
+    return {"id": id_, "title": {"original": title, "ko": None}, "commodities": [commodity], "countries": list(countries),
+            "source_id": "s", "agency_ko": "a", "url": "https://example.org/a", "published_at": date + "T00:00:00+00:00", "publisher_type": "news"}
+
+
+def run(items, previous=(), board=()):
+    return M.signals({"items": items, "country_names": NAMES, "boards": {"export_controls": list(board)}}, CATALOGUE, previous, TODAY)
+
+
+class Catalogue(unittest.TestCase):
+    def errors(self, iso="CHN", **change):
+        doc = copy.deepcopy(CATALOGUE[iso])
+        doc["measures"][0].update(change)
+        return "\n".join(M.check(doc, iso, KNOWN))
+
+    def test_catalogue_is_valid(self):
+        for iso, doc in CATALOGUE.items():
+            self.assertEqual(M.check(doc, iso, KNOWN), [], iso)
+
+    def test_press_report_cannot_confirm_a_measure(self):
+        reported = [{"label": "a", "url": "https://example.org", "basis": "reported"}]
+        unread = [{"label": "a", "url": "https://example.org", "basis": "official_unread"}]
+        read = [{"label": "a", "url": "https://example.org", "basis": "official"}]
+        for sources in (reported, unread):
+            self.assertIn("confirmed status", self.errors(status="in_force", last_verified="2026-12-23", sources=sources))
+            self.assertIn("effect_basis", self.errors(effect_basis="document", sources=sources))
+        self.assertEqual(self.errors(status="in_force", last_verified="2026-12-23", sources=read), "")
+
+    def test_bad_rows_fail(self):
+        self.assertIn("grounds", self.errors(grounds=["unstated"]))
+        self.assertIn("issuer", self.errors(issuers=[]))
+        self.assertIn("unknown commodity", self.errors(commodities=["unobtainium"]))
+        self.assertIn("event date", self.errors(events=[{"date": "2026-02-30", "action": "issued", "title_ko": "t", "url": "https://example.org", "basis": "reported"}]))
+        self.assertIn("fields differ", self.errors(guess=1))
+
+
+class Classify(unittest.TestCase):
+    def test_grounds_lever_and_direction(self):
+        for title, lever, ground, effect in (
+            ("Chile orders suspension of copper mine over environmental damage", "suspension", "environment", "decrease"),
+            ("India coal mine disaster prompts safety audits", "inspection", "safety", "unclear"),
+            ("Government revokes 40 mining licences for illegal mining", "permit", "compliance", "decrease"),
+            ("Ministry lifts suspension on cobalt mines", "suspension", "unstated", "increase"),
+            ("山西煤矿安全事故后停产整顿 国家矿山安全监察局", "suspension", "safety", "decrease"),
+            ("Government seizes nickel mine in forest area", "seizure", "environment", "decrease"),
+        ):
+            with self.subTest(title):
+                got = M.classify(title, country="Chile")
+                self.assertEqual((got["lever"], got["grounds"][0], got["supply_effect"]), (lever, ground, effect))
+
+    def test_not_an_output_step(self):
+        for title in ("Government suspends coal export permits", "Brazil weighs rare earth export curbs", "Trading halt lifts copper shares",
+                      "Copper prices rise after strike", "Smelter halts output as costs climb", "Draft Environmental Impact Statement for uranium project",
+                      "Tunggu RKAB 2027, Penambang Batu Bara Minta Transparansi Kuota", "EU revises steel tariff quota"):
+            with self.subTest(title):
+                self.assertIsNone(M.classify(title, CATALOGUE["IDN"]["measures"], "Chile"))
+
+
+class Signals(unittest.TestCase):
+    def test_company_name_is_not_a_country(self):
+        rows = run([report("Chile orders suspension of Anglo American's Los Bronces copper mine", ("USA", "CHL"))])
+        self.assertEqual([(r["iso3"], r["measure_ids"]) for r in rows], [("CHL", ["chl-los-bronces-suspension"])])
+        self.assertEqual(run([report("Regulator orders suspension of copper mine", ("USA", "CHL"))]), [])
+
+    def test_export_board_items_are_left_out(self):
+        self.assertEqual(run([report("Chile orders suspension of copper mine")], board=["x"]), [])
+
+    def test_earlier_headlines_are_kept_until_they_age_out(self):
+        first = run([report("Chile orders suspension of copper mine")])
+        self.assertEqual(run([], previous=first), first)
+        self.assertEqual(run([], previous=[{**first[0], "date": "2026-06-01"}]), [])
+        self.assertEqual(run([], previous=[{**first[0], "title": "Copper prices rise"}]), [])
+        self.assertEqual(len(run([report("Chile orders suspension of copper mine")], previous=first)), 1)
+
+    def test_same_story_from_two_feeds_is_one_signal(self):
+        title = "Chile orders suspension of copper mine over wastewater discharge"
+        rows = run([report(title), report(title, id_="y")])
+        self.assertEqual([r["grounds"] for r in rows], [["environment"]])
+
+    def test_chinese_production_curbs_in_a_price_report(self):
+        title = "Aluminum Futures Stable, Central China Production Curbs Tighten"
+        self.assertEqual(len(run([report(title, ("CHN",), commodity="aluminum")])), 1)
+        self.assertEqual(run([report(title.replace("China", "Chile"), ("CHL",), commodity="aluminum")]), [])
+
+    def test_measure_links_only_for_its_commodity(self):
+        rows = run([report("Indonesia nickel quota cuts deepen", ("IDN",), commodity="nickel"), report("Indonesia gold quota cuts deepen", ("IDN",), "y", commodity="gold")])
+        self.assertEqual({r["id"]: r["measure_ids"] for r in rows if r["id"] == "x"}, {"x": ["idn-rkab-quota"]})
+        self.assertNotIn("idn-rkab-quota", [i for r in rows if r["id"] == "y" for i in r["measure_ids"]])
+
+
+class Build(unittest.TestCase):
+    def test_output_has_no_patterns_and_marks_unread_rows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "o.json"
+            self.assertEqual(M.main(["build", "--out", str(out)]), 0)
+            self.assertEqual(M.main(["build", "--out", str(out)]), 0)
+            doc = json.loads(out.read_text(encoding="utf-8"))
+        self.assertTrue(doc["measures"])
+        for m in doc["measures"]:
+            self.assertNotIn("match", m)
+            self.assertEqual(m["confirmed"], m["status"] != "needs_review")
+        self.assertEqual(len({s["id"] for s in doc["signals"]}), len(doc["signals"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

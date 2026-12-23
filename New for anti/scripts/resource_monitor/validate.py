@@ -14,6 +14,7 @@ import russia_supply
 import latin_locations
 import latin_primary
 import oceania
+import north_america
 import prospects
 import mena_sea
 from usgs import map_entry, LINKS as USGS_LINKS, NATIONAL_PRODUCTS, SCOPE
@@ -24,7 +25,7 @@ from production import LINKS, UNVERIFIED, regional_metals, history_target
 from russia import GEM_HISTORY, SAYANOGORSK_UNITS
 from regional import (DETAILS, REGIONAL_TYPES, FURNACES, HISTORY_BASIS, JOINT_LINKS,
                       QUEUE, REGIONS, HISTORIES, HISTORY_REGION, coverage, in_scope)
-from build import owners, BUILD_SOURCES, DATA, METALS, MODULES, SOURCES, REFINERY_DETAIL, country_index, encode, generate, source
+from build import PORT_CARGO, owners, BUILD_SOURCES, DATA, METALS, MODULES, SOURCES, REFINERY_DETAIL, country_index, encode, generate, source
 
 CHECKS = {"ok", "near_border", "offshore_ok", "mismatch"}
 STATUSES = {"operating", "development", "discovered", "shut_in", "closed", "unknown"}
@@ -78,6 +79,8 @@ def validate_record(f, iso):
         elif iso in REGIONS["oceania"]:
             require(f["detail"]["owner_source_key"] == oceania.OWNER_KEY and
                     SOURCES[oceania.OWNER_KEY]["license"] == "CC BY 4.0", fid)
+        elif iso in REGIONS["north_america"]:
+            require(north_america.validate_refinery(f), fid)
         elif iso in mena_sea.SCOPE:
             detail = f["detail"]
             reports = detail["operator_records"]
@@ -274,11 +277,18 @@ def validate_summary(data, records, audit):
                     require(ident not in rows and m["source"] in ("myb_production", "mcs") and
                             m["row"].isdigit() and number(m["value"]) and m["value"] >= 0
                             and string(m["basis"]) and string(m["unit"]) and
-                            m["year"] in (range(2020, 2025) if m["source"] == "myb_production" else (2024, 2025))
+                            m["year"] in (range(2020, 2025) if m["source"] == "myb_production" else range(2021, 2026) if iso == "USA" else (2024, 2025))
                             and m["estimated"] is (field == "source_estimates")
                             and (m["kind"] == field or field == "source_estimates"), ident)
                     rows.add(ident)
                     counts[field] += 1
+            marks = entry.get("not_published", [])
+            require(("not_published" in entry) == (iso in REGIONS["north_america"]), (iso, product, "not published"))
+            for m in marks:
+                ident = (m["source"], m["row"])
+                require(ident not in rows and (m["raw"], m["meaning"]) in (("W", "withheld"), ("—", "nil"))
+                        and "value" not in m and string(m["basis"]) and string(m["unit"]), ident)
+                rows.add(ident)
             for ref in entry["facility_refs"]:
                 uid, target = ref["id"], ref["linked_id"]
                 ident = (ref["source"], ref["row"])
@@ -347,6 +357,7 @@ def validate(bundle):
     cross = bundle["country_crosswalk.json"]
     audit = bundle["audit/geo_check_report.json"]
     manifest = bundle["manifest.json"]
+    require(manifest["port_cargo"] == PORT_CARGO, "port cargo")
     require(manifest["sources"] == BUILD_SOURCES and manifest["deferred_metals"] == METALS, "manifest")
     require(all(string(c) and re.fullmatch("[A-Z]{3}", i) and i in index for c, i in cross.items()),
             "invalid crosswalk")
@@ -469,7 +480,7 @@ def main():
     require(sizes[0][0] < 5_000_000, "oversize shard")
     if args.cache:
         expected = generate(args.cache, bundle["country_crosswalk.json"])
-        require(expected.keys() == bundle.keys(), "stale or missing files")
+        require(expected.keys() == bundle.keys() - {PORT_CARGO}, "stale or missing files")
         for name, obj in expected.items():
             require((args.data / name).read_bytes() == encode(name, obj), name)
         print("Verified against pinned workbooks and map. Missing crosswalk entries: 0")
@@ -484,6 +495,8 @@ def main():
         validate_mena_sea()
         from refresh_cis import validate_public as validate_cis
         validate_cis()
+        from refresh_north_america import validate_public as validate_north_america
+        validate_north_america()
         from refresh_northeast_asia import validate_public as validate_northeast_asia
         validate_northeast_asia()
         check_monthly(read(MONTHLY))

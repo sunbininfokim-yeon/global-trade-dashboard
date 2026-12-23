@@ -1,0 +1,215 @@
+{
+  "schema_version": "commodity_measures_v1",
+  "iso3": "IDN",
+  "country_ko": "인도네시아",
+  "measures": [
+    {
+      "id": "idn-rkab-quota",
+      "commodities": [
+        "thermal_coal",
+        "met_coal",
+        "nickel"
+      ],
+      "kind": "government_measure",
+      "name_ko": "광산 생산계획 승인",
+      "name_local": "RKAB",
+      "issuers": [
+        "에너지광물자원부(ESDM)"
+      ],
+      "legal_basis": "Permen ESDM 17/2025",
+      "grounds": [
+        "market_order",
+        "resource"
+      ],
+      "lever": "quota",
+      "scope": "national",
+      "summary_ko": "광산별 연간 생산량을 정부가 승인한다. 2026년에는 가격 방어와 공급 과잉을 이유로 석탄과 니켈 총량을 줄였고, 이후 일부 늘렸다. 2027년 물량은 아직 확정되지 않았다.",
+      "supply_effect": "mixed",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2026-03-30",
+          "action": "issued",
+          "title_ko": "2026년 석탄 약 5.8억 톤 승인 (보도일)",
+          "url": "https://www.thejakartapost.com/business/2026/03/30/indonesia-approves-580-million-tonne-coal-production-plan-signals-output-boost",
+          "basis": "reported"
+        }
+      ],
+      "sources": [
+        {
+          "label": "ESDM 생산 조정 발표",
+          "url": "https://www.esdm.go.id/id/media-center/arsip-berita/penyesuaian-rkab-perusahaan-tambang-menteri-bahlil-jaga-harga-amankan-cadangan-energi",
+          "basis": "official_unread"
+        },
+        {
+          "label": "Permen ESDM 17/2025",
+          "url": "https://peraturan.bpk.go.id/Details/350283/permen-esdm-no-17-tahun-2025",
+          "basis": "official_unread"
+        },
+        {
+          "label": "Argus (니켈 2026년 축소)",
+          "url": "https://www.argusmedia.com/en/news-and-insights/latest-market-news/2787275-indonesia-to-cut-nickel-mining-quota-in-2026",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "\\bRKAB\\b",
+        "\\b(?:kuota|pembatasan|pengajuan) produksi (?:batu ?bara|nikel)",
+        "\\b(?:coal|nickel|ore)\\b.{0,20}\\b(?:quota|curbs?)\\b"
+      ]
+    },
+    {
+      "id": "idn-reclamation-guarantee",
+      "commodities": [
+        "thermal_coal",
+        "met_coal",
+        "nickel",
+        "manganese"
+      ],
+      "kind": "government_measure",
+      "name_ko": "복구 보증금 미납 광산 정지",
+      "name_local": "Jaminan reklamasi",
+      "issuers": [
+        "에너지광물자원부(ESDM)"
+      ],
+      "legal_basis": "Permen ESDM 17/2025",
+      "grounds": [
+        "environment"
+      ],
+      "lever": "suspension",
+      "scope": "national",
+      "summary_ko": "광산 복구 보증금을 내지 않은 업체의 허가를 정지했다. 보증금 납부는 연간 생산계획 승인의 조건이기도 하다. 정지가 모두 풀렸는지는 확인하지 못했다.",
+      "supply_effect": "decrease",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2025-09",
+          "action": "suspended",
+          "title_ko": "광업 허가 190건 정지",
+          "url": "https://en.tempo.co/amp/2051999/indonesia-suspends-190-mining-permits-over-reclamation-fund-violations",
+          "basis": "reported"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Tempo",
+          "url": "https://en.tempo.co/amp/2051999/indonesia-suspends-190-mining-permits-over-reclamation-fund-violations",
+          "basis": "reported"
+        },
+        {
+          "label": "Argus (니켈 광산 25곳)",
+          "url": "https://www.argusmedia.com/en/news-and-insights/latest-market-news/2734196-indonesia-halts-25-nickel-mines-in-southeast-sulawesi",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "jaminan reklamasi",
+        "\\breclamation (?:guarantee|bond|fund)"
+      ]
+    },
+    {
+      "id": "idn-forest-task-force",
+      "commodities": [
+        "nickel",
+        "thermal_coal",
+        "palm_oil"
+      ],
+      "kind": "government_measure",
+      "name_ko": "산림지역 단속·환수",
+      "name_local": "Satgas PKH",
+      "issuers": [
+        "산림지역 단속 태스크포스(Satgas PKH)"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "environment",
+        "land_permit"
+      ],
+      "lever": "seizure",
+      "scope": "national",
+      "summary_ko": "산림 허가 없이 쓴 광산과 팜 농장을 환수하고 과징금을 매긴다. 환수한 팜 농장은 국영 아그리나스에 넘겼다. 생산이 얼마나 줄었는지 집계한 자료는 찾지 못했다.",
+      "supply_effect": "unclear",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2026-05-13",
+          "action": "issued",
+          "title_ko": "팜 농장 237만 ha를 국영 아그리나스에 인계",
+          "url": "https://theedgemalaysia.com/node/803394",
+          "basis": "reported"
+        },
+        {
+          "date": "2026-08-31",
+          "action": "issued",
+          "title_ko": "동칼리만탄 석탄 채굴지 111.71 ha 환수",
+          "url": "https://www.antarafoto.com/view/2853975/the-pkh-task-force-returns-a-forest-area-covering-11171-hectares",
+          "basis": "reported"
+        }
+      ],
+      "sources": [
+        {
+          "label": "The Edge",
+          "url": "https://theedgemalaysia.com/node/803394",
+          "basis": "reported"
+        },
+        {
+          "label": "Mongabay",
+          "url": "https://news.mongabay.com/2026/01/indonesia-says-4-million-hectares-of-plantation-mining-lands-reclaimed-in-crackdown/",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "\\bSatgas PKH\\b",
+        "\\bPKH task force\\b",
+        "\\bforest(?:ry)?(?:[- ]area)? task force\\b",
+        "kawasan hutan.{0,40}(?:tambang|sawit)"
+      ]
+    },
+    {
+      "id": "idn-coal-dmo",
+      "commodities": [
+        "thermal_coal"
+      ],
+      "kind": "government_measure",
+      "name_ko": "국내 공급 의무",
+      "name_local": "DMO",
+      "issuers": [
+        "에너지광물자원부(ESDM)"
+      ],
+      "legal_basis": "Kepmen ESDM 267.K/MB.01/2022, 개정 399.K/MB.01/MEM.B/2023",
+      "grounds": [
+        "supply_security"
+      ],
+      "lever": "domestic_obligation",
+      "scope": "national",
+      "summary_ko": "생산량의 일정 비율을 국내에 먼저 공급하게 해 수출 가능 물량이 준다. 2023년 결정은 25%이고, 2026년에 올리겠다는 발언이 있었지만 확정 결정문은 찾지 못했다.",
+      "supply_effect": "decrease",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [],
+      "sources": [
+        {
+          "label": "Kepmen ESDM 267.K/2022",
+          "url": "https://jdih.esdm.go.id/dokumen/download?id=Keputusan+Menteri+ESDM+Nomor+267+K+MB+01+2022+Salinan+Pemenuhan+Batubara.pdf",
+          "basis": "official_unread"
+        },
+        {
+          "label": "Katadata (2023년 개정)",
+          "url": "https://katadata.co.id/berita/energi/656987c0c5c2b/aturan-baru-dmo-batu-bara-sanksi-denda-diganti-dana-kompensasi",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "\\bDMO\\b",
+        "domestic market obligation"
+      ]
+    }
+  ]
+}

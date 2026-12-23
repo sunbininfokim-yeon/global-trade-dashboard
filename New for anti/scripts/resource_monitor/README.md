@@ -1,6 +1,6 @@
 # 자원 모니터 정적 데이터
 
-[GEM 4종과 ICMM·호주 지질조사기관·IEA·Jasansky 외·USGS·Climate TRACE·Wikidata·GLEIF 자료](SOURCES.md)로 시설 19,739개와 시설 지표 36,249개를 제공한다.
+[GEM 4종과 ICMM·호주 지질조사기관·IEA·Jasansky 외·USGS·Climate TRACE·Wikidata·GLEIF 자료](SOURCES.md)로 시설 20,231개와 시설 지표 37,491개를 제공한다.
 현재 결과는 **검토용**이다. 좌표 불일치 95건과 좌표를 사용할 수 없는 615건을 검토 대기열에 기록했다.
 
 ## 실행
@@ -366,3 +366,50 @@ GEM 통합문서를 받으면 `GEM_PENDING`에서 지역을 빼고 `STEEL_REGION
 - `ukr_mng.py`에 몽골의 USGS-ICMM 연결 4건과 오유톨고이 연도별 이력 연결이 있다. 우크라이나 ICMM 3곳은 이름이 맞는 USGS 시설이 없어 연결하지 않았다.
 - 시추공과 NGPL은 `wells/ukr_mng`와 `energy_production/ukr_mng_monthly_v1.json`에 있다. 두 지도의 국가가 다른 시추 지점은 제외한다.
 - MCS의 `s`는 반 단위 미만이라는 뜻이다. 숫자로도 0으로도 저장하지 않는다.
+
+## 북미 · 2026-12-23
+
+- `regional.NORTH_AMERICA`는 USA CAN GRL이다. 멕시코는 시설과 이력을 이미 읽은 `latin_america`에 그대로 두고 국내 월간 자료만 더했다. 세 나라의 GEM 상세는 CIS와 같은 이유로 `gem_detail_pending`이다.
+- `north_america.py`에 캐나다 USGS-ICMM 연결 44건, 미국·캐나다 연도별 이력 연결 53건, 정유소 연결이 있다. 이름이 정확히 같고 후보가 하나이며 주가 맞는 것만 연결했다. 보류한 이름은 파일 주석에 있다.
+- 미국은 광물연감 3권에 없어 상품요약의 미국 표(2021~2025)를 쓴다. `usgs.US_SALIENT`가 채택한 행이다. 재활용, 선철, 알루미나는 넣지 않는다.
+- `country_summary.json`의 세 나라에는 `not_published` 배열이 있다. `W`는 비공개, `—`는 출처가 생산 없음으로 적은 표시다. 어느 쪽도 숫자로 바꾸지 않는다.
+- 정유소의 `detail.eia_refinery`는 2026-01-01 기준 EIA 처리용량이다. `listed: false`는 그 목록에 없다는 뜻이고 폐쇄 시점을 뜻하지 않는다.
+- `refresh_north_america.py`가 만드는 파일은 아래와 같다. 정의와 단위가 국제 통계와 달라 합치지 않는다.
+
+| 파일 | 내용 |
+|---|---|
+| `energy_production/usa_domestic_v1.json` | 주별 월간 원유(천 배럴/일)와 시장 출하 가스(백만 입방피트), 전국 건성 가스와 석탄, 주별 연간 석탄, 우라늄 정광, 2025년 석탄광 목록 |
+| `energy_production/can_domestic_v1.json` | 주별 월간 원유(m³), 판매 가능 가스(천 m³), 석탄(천 톤). `withheld`는 통계청 비공개 달이다. |
+| `energy_production/mex_domestic_v1.json` | 월간 금속·석탄·철광석 펠릿 9품목. 공개 파일이 2025-03에서 끝난다. |
+| `energy_production/north_america_monthly_v1.json` | EIA NGPL(USA CAN GRL)과 STEO 멕시코 원유 실적 구간 |
+| `resource_monitor/port_cargo.json` | 미국 항만 93곳의 2023년 품목별 물량(쇼트톤) |
+
+- `areas[이름]`은 `start`와 값 배열이다. 출처에 없는 기간은 null이다.
+- `port_cargo.json`은 이 스크립트만 쓰고 `build.py`는 만들지 않는다. 항만 연결표는 `north_america_ports.json`이다. 공병단 자료에는 LOCODE와 좌표가 없어 항만 이름과 주로 검토했다.
+- 석탄광 목록은 좌표가 없어 GEM 시설과 연결하지 않았다.
+
+```sh
+python3 -B cis_draft.py --cache DIR --live-refineries DIR   # 북미도 함께 갱신한다
+python3 -B refresh_north_america.py [--offline DIR]         # 차이만 확인. --write-draft로 저장
+```
+
+EIA 묶음 파일은 거의 매일 바뀐다. 실행하면 새 해시와 수집일을 `north_america_inputs.json`에 적고, 이미 발표한 기간이 사라지면 중단한다.
+
+### 동북아 · 2026-12-23
+
+- `regional.NORTHEAST_ASIA`는 CHN JPN KOR TWN HKG다. 출처의 국가 표기를 ISO3로만 연결한다. 북한은 다음 단계이며 화면과 국가 집계에 없다.
+- `northeast_asia.py`에 USGS-ICMM 연결 32건과 연도별 이력 연결 10건을 둔다. USGS의 "Site in 지명" 행은 한 도시에 회사가 여럿이라 연결하지 않는다.
+- 한국 5곳과 대만 2곳은 USGS 인도·태평양 지도 자료의 좌표를 쓴다(`usgs_geo.ASIA_POINTS`).
+- 중국 희토류의 USGS 연감 값은 정부 할당량이다. 각 값에 `measure: quota`와 `stage`(`mining` 채굴, `smelting_separation` 제련·분리)를 붙인다. 두 단계를 더하지 않는다. 단계의 근거는 연감 국가보고서 본문이며, 본문이 바뀌면 `quota_stages`가 중단한다.
+- `resource_monitor/northeast_asia_supply.json`은 USGS 희토류 산출지다. 시설 수나 생산량에 넣지 않는다.
+- `energy_production/northeast_asia_monthly_v1.json`에는 EIA NGPL과 대만 정부의 월간 자체 생산(`official.TWN`, 천 석유환산톤)이 있다. 배럴 값과 비교하거나 더하지 않는다.
+- `wells/northeast_asia`는 IHFC 과거 탐사 시추 지점이다. 중첩 주장 해역과 공동 수역의 지점은 넣지 않는다.
+
+```sh
+python3 -B cis_draft.py --cache DIR --live-refineries DIR   # 동북아도 함께 갱신한다
+python3 -B refresh_northeast_asia.py --cache DIR            # 차이만 확인. --write-draft로 저장
+```
+
+두 명령 모두 다른 나라 값이 커밋된 JSON과 다르면 중단한다.
+
+북한 자료는 `deferred/PRK.json`에 보관만 한다. 앱과 빌드는 읽지 않는다. `north_korea_deferred.py --offline DIR --cache DIR`로 다시 만든다. USGS가 추정 표시를 하지 않은 철광석·조강 12건은 원출처가 한국은행 북한 추정치라 추정으로 적었다.

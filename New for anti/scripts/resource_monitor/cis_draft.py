@@ -1,4 +1,4 @@
-"""Rebuild the CIS, Ukraine, Mongolia and Northeast Asia additions without the GEM workbooks, and prove that no other country moves.
+"""Rebuild the CIS, Ukraine, Mongolia, North America and Northeast Asia additions without the GEM workbooks, and prove that no other country moves.
 
 The full build needs six GEM workbooks. This stage keeps every committed GEM record and re-derives all
 ICMM, USGS and Jasansky links worldwide from the pinned public files. It stops unless every country outside
@@ -14,6 +14,7 @@ from pathlib import Path
 import build
 from build import BORDER_KM, REFINERY_DETAIL, country_index, encode, oil_refineries
 import africa_energy
+import north_america
 import northeast_asia_supply
 from fetch_gem import BUILD_SOURCES, CACHE, DATA, SOURCES
 from geo import World, boundaries
@@ -125,6 +126,7 @@ def stage(root, cache, live=None):
     for site in fresh:
         check(world, site, audit)
         shards[site["country_iso3"]].append(site)
+    north_america.refineries(cache, shards)
     for name in ("missing_points", "near_border", "mismatches"):
         audit[name] = in_order(audit[name], old["audit/geo_check_report.json"][name], sequence)
     for iso in audit["special_areas"].keys() & set(STAGED):
@@ -160,6 +162,7 @@ def stage(root, cache, live=None):
 
     manifest.update(sources=BUILD_SOURCES, regional_detail={k: list(v) for k, v in REGIONS.items()},
                     regional_types=REGIONAL_TYPES, metal_regions=list(REGIONS), production_reports=reports)
+    manifest["port_cargo"] = build.PORT_CARGO
     manifest["country_summary"].update(regions=list(REGIONS), extra_products=EXTRA_PRODUCTS)
     east = northeast_asia_supply.build(cache, world, display, cross)
     manifest["northeast_asia_supply"] = northeast_asia_supply.OUTPUT

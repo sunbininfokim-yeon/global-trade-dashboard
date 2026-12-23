@@ -1,19 +1,26 @@
 {
  "source": {
-  "name": "WAVEWATCH III global wave model (PacIOOS, University of Hawaii)",
-  "url": "https://www.pacioos.hawaii.edu/metadata/ww3_global.html",
-  "endpoints": [
-   {"base": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global", "variable": "Thgt"},
-   {"base": "https://upwell.pfeg.noaa.gov/erddap/griddap/ww3_global", "variable": "Thgt"},
-   {"base": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/NWW3_Global_Best", "variable": "Thgt"}
-  ]
+  "name": "NOAA GFS-Wave (WAVEWATCH III), AWS Open Data",
+  "url": "https://registry.opendata.aws/noaa-gfs-bdp-pds/",
+  "pattern": "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.{day}/{hour}/wave/gridded/gfswave.t{hour}z.global.0p25.f{step:03d}.grib2"
  },
- "weekly": {"source": {"name": "NOAA GFS-Wave (WAVEWATCH III), AWS Open Data", "url": "https://registry.opendata.aws/noaa-gfs-bdp-pds/", "pattern": "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.{day}/{hour}/wave/gridded/gfswave.t{hour}z.global.0p25.f{step:03d}.grib2"},
-  "past_days": 7, "horizon_days": 7, "time_stride_h": 6, "min_forecast_days": 2, "speed_kn": {"bulk": 13, "box": 16}},
+ "weekly": {
+  "past_days": 7,
+  "horizon_days": 7,
+  "time_stride_h": 6,
+  "min_forecast_days": 2,
+  "speed_kn": {
+   "bulk": 13,
+   "box": 16,
+   "kr_coal": 12.5
+  }
+ },
  "years": 5,
- "time_stride_h": 73,
  "grid_stride": 5,
- "lat": [-60, 75],
+ "lat": [
+  -60,
+  75
+ ],
  "min_months": 40,
  "min_coverage": 0.3,
  "max_beaufort": 6,
@@ -23,13 +30,39 @@
   "direction": 0.53,
   "annual_mean_extra": 0.05,
   "calibration_ship": "panamax",
-  "full": {"a": 0.5, "k": 2.7, "cu": 1.2},
-  "container": {"a": 0.7, "k": 22, "cu": 1.3},
+  "full": {
+   "a": 0.5,
+   "k": 2.7,
+   "cu": 1.2
+  },
+  "container": {
+   "a": 0.7,
+   "k": 22,
+   "cu": 1.3
+  },
   "displacement_m3": {
-   "capesize": 200000, "panamax": 93000, "supramax": 68000, "handysize": 44000,
-   "vlcc": 340000, "suezmax": 180000, "aframax": 130000, "lr2": 130000, "lr1": 87000, "mr": 60000,
-   "lng_steam": 100000, "lng": 120000, "qflex": 145000, "qmax": 175000, "vlgc": 75000, "mgc": 38000,
-   "box_long": 140000, "box_short": 35000
+   "capesize": 200000,
+   "panamax": 93000,
+   "supramax": 68000,
+   "handysize": 44000,
+   "vlcc": 340000,
+   "suezmax": 180000,
+   "aframax": 130000,
+   "lr2": 130000,
+   "lr1": 87000,
+   "mr": 60000,
+   "lng_steam": 100000,
+   "lng": 120000,
+   "qflex": 145000,
+   "qmax": 175000,
+   "vlgc": 75000,
+   "mgc": 38000,
+   "box_long": 140000,
+   "box_short": 35000
   }
+ },
+ "monthly": {
+  "day_stride": 3,
+  "min_snapshots": 6
  }
 }
