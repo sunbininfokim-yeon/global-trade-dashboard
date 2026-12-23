@@ -145,6 +145,18 @@ def validate_document(doc, universe, today=None):
             err("needs_reconfirm must be a boolean")
         if not (c.get("measure_ko") and c.get("source")):
             err("measure_ko and source are required")
+        if "pending_update" in c:
+            pending = c["pending_update"] if isinstance(c["pending_update"], dict) else {}
+            if not pending.get("note_ko"):
+                err("pending_update needs note_ko")
+            for field in ("date", "checked_at"):
+                if not _parse_day(pending.get(field)):
+                    err(f"pending_update {field} must be YYYY-MM-DD")
+            links = pending.get("sources") or []
+            if not links or any(not s.get("label") or urlsplit(s.get("url") or "").scheme != "https" for s in links):
+                err("pending_update needs https sources with labels")
+            if c.get("needs_reconfirm") is not True:
+                err("pending_update requires needs_reconfirm")
     return errors
 
 
