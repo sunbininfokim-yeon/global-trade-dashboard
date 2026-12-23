@@ -359,13 +359,13 @@ def contradictions(portid: str, entry: dict[str, Any]) -> list[dict[str, Any]]:
     11.8 m draft beside a 17.1 m pier would shut out the ships that use it."""
     depth, draft = entry.get("depth_m", {}), entry.get("max_vessel", {}).get("draft_m")
     offshore = entry.get("max_vessel_offshore", {}).get("draft_m")
-    out = []
+    out, apart = [], []
     piers = max((depth[k] for k in ("cargo_pier", "lng_terminal") if k in depth), default=0)
     oil = depth.get("oil_terminal", 0)
     berth = max(piers, oil)
     if draft and offshore and offshore > draft:
-        # Not a mistake, but one draft cannot stand for both.
-        out.append(f"max draft {draft:g} m in the harbour and {offshore:g} m at an offshore terminal")
+        # Not a mistake: tankers have a second limit to go by.
+        apart.append(f"max draft {draft:g} m in the harbour and {offshore:g} m at an offshore terminal")
         berth = piers
     if draft and berth and berth - draft >= 4:
         out.append(f"max draft {draft:g} m but a berth {berth:g} m deep")
@@ -374,7 +374,8 @@ def contradictions(portid: str, entry: dict[str, Any]) -> list[dict[str, Any]]:
     channel = depth.get("channel")
     if draft and channel and draft - channel - (BAND_WIDTH if channel in BANDS else 0) >= 4:
         out.append(f"max draft {draft:g} m through a channel {channel:g} m deep")
-    return [{"portid": portid, "code": "wpi_contradiction", "reason": "World Port Index: " + r} for r in out]
+    return [{"portid": portid, "code": "wpi_contradiction", "reason": "World Port Index: " + r} for r in out] + [
+        {"portid": portid, "code": "wpi_offshore_limit", "reason": "World Port Index: " + r} for r in apart]
 
 
 def differences(portid: str, entry: dict[str, Any]) -> list[dict[str, Any]]:
