@@ -17,5 +17,5 @@
 
 ## 남은 것
 
-- GEM 통합문서와 일부 공개 원본(GA, IEA, Wikidata 등)이 없어 `build.py`·`cis_draft.py`·`gem_draft.py`의 원본 재처리는 돌리지 못했다. 저장 단계가 현재 파일과 같은 바이트를 만드는지만 시험했다. 원본이 있는 곳에서 `validate.py --draft --cache DIR`로 확인한다.
+- `gem_draft.py`는 GEM 통합문서 6개(sha256 일치)로 끝까지 돌려 차이 0건을 확인했다. `build.py`·`cis_draft.py`는 일부 공개 원본(GA, IEA, Wikidata 등)이 없어 원본 재처리를 돌리지 못했고, 저장 단계가 현재 파일과 같은 바이트를 만드는지만 시험했다. 원본이 있는 곳에서 `validate.py --draft --cache DIR`로 확인한다.
 - 미국·중국 시설 파일을 고치는 다른 브랜치가 있으면 main을 합친 뒤 `shards.load()`와 `shards.split()`으로 다시 써야 한다.
