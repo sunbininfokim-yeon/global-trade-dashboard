@@ -4696,6 +4696,14 @@
             ${kpi('그중 바다', formatMt(row.sea_t), row.sea_t < row.t ? '파이프라인·육로 몫 제외' : '')}
           </div><div>${chipsOf(row.cls, 'cls')}</div>${cards}${top ? fuelBlock(laneByKey.get(top.lane), top.class) : ''}`;
       };
+      // Russia loads from the Baltic, the Black Sea and the Pacific, and the model books each
+      // cargo to one of them: show how long the same trip takes from the others.
+      const otherLoadPorts = m => {
+        if (ports.get(m.from)?.iso3 !== 'RUS') return '';
+        const list = [...ports.values()].filter(p => p.iso3 === 'RUS' && p.id !== m.from && p.id !== 'RUS_YAM')
+          .map(p => ({ p, lane: laneByKey.get(`${p.id}|${m.to}`) || laneByKey.get(`${m.to}|${p.id}`) })).filter(x => x.lane);
+        return list.length ? `<p class="shipping-note"><strong>다른 선적항에서 떠나면:</strong> ${list.map(({ p, lane }) => `${escapeHtml(p.port_ko)} ${formatNumber(lane.distance_nm)}nm · ${usualText(sailDays(lane, m.cls))}`).join(' / ')} <small>(모델은 화물마다 러시아 항구 하나를 대표로 씁니다)</small></p>` : '';
+      };
       // Voyage box: one row per laden direction and ship size on the chosen lane(s).
       const voyageBox = (list, hint) => {
         const port = mix.port_days_per_round_trip || 5;
@@ -4729,7 +4737,7 @@
               <td style="text-align:right">${formatMt(r.t)}</td>
               <td style="text-align:right">${formatNumber(r.voyages, r.voyages < 10 ? 1 : 0)}</td>
               <td style="text-align:right">${departureText(r.voyages)}</td></tr>`).join('')) + (rows.length > 10 ? `<p class="shipping-note">물동량 상위 10개 · 전체 ${formatNumber(rows.length)}개</p>` : ''),
-          notes: `${VOYAGE_REFS.bulk.filter(x => rows.some(q => x.from === q.from && x.to.test(q.to) && x.cls.test(q.cls) && (!x.via || asArray(q.lane.corridors).includes(x.via)))).map(voyageRef).join('')}${detourDays(m.lane, kn(m), corridorName, id => (observed(id, c?.family)?.vs_baseline ?? 1) < 0.67)}
+          notes: `${otherLoadPorts(m)}${VOYAGE_REFS.bulk.filter(x => rows.some(q => x.from === q.from && x.to.test(q.to) && x.cls.test(q.cls) && (!x.via || asArray(q.lane.corridors).includes(x.via)))).map(voyageRef).join('')}${detourDays(m.lane, kn(m), corridorName, id => (observed(id, c?.family)?.vs_baseline ?? 1) < 0.67)}
             <p class="shipping-note">거리는 대표 항구 사이 최단 바닷길, 통상 기간은 거리 ÷ 선형별 대표 속도 + 날씨 여유 ${formatPct(seaMargin(m.lane).typical * 100, 0)}(거칠면 ${formatPct(seaMargin(m.lane).rough * 100, 0)}), 항차는 연간 물동량 ÷ 한 번 적재량으로 계산한 값입니다. 선적 대기·체선은 넣지 않아 실제 왕복은 더 걸리고, 계절·월별 바다 상황은 아직 반영하지 않았습니다.</p>`
         });
       };
@@ -4795,21 +4803,23 @@
           badge('공식 통계 + 대표 선형 배정', 'estimated', 'UN Comtrade 연간 순중량 · Baltic 지수 항로 정의'));
       };
 
+      // Tonnage-weighted usual days: sum this over flows, divide by their tonnes.
+      const avgDaysPart = p => { const lane = laneByKey.get(p.lane); return lane ? sailDays(lane, p.class) * (p.sea_t || 0) : 0; };
       const tcPanel = () => {
         const want = new Set(classesNow().map(c => c.id));
         const baskets = tcBaskets.filter(bk => want.has(bk.class) && (cls === 'all' || bk.class === cls));
         if (!baskets.length) return '';
         const stat = id => allPairs.filter(p => p.tc === id).reduce((acc, p) => {
-          acc.t += p.sea_t || 0; acc.v += p.voyages || 0; acc.s += p.ships || 0;
+          acc.t += p.sea_t || 0; acc.v += p.voyages || 0; acc.s += p.ships || 0; acc.d += avgDaysPart(p);
           acc.seg[p.segment] = (acc.seg[p.segment] || 0) + (p.sea_t || 0);
           acc.pairs[`${p.origin}→${p.destination}`] = (acc.pairs[`${p.origin}→${p.destination}`] || 0) + (p.sea_t || 0);
           return acc;
-        }, { t: 0, v: 0, s: 0, seg: {}, pairs: {} });
+        }, { t: 0, v: 0, s: 0, d: 0, seg: {}, pairs: {} });
         const body = baskets.map(bk => {
           const list = tcRoutes.filter(r => r.basket === bk.id).map(r => ({ r, x: stat(r.id) }));
           const max = Math.max(1, ...list.map(l => l.x.t));
           return `<h3 class="mix-pair-title" style="margin-top:14px"><i class="mix-dot" style="background:${clsOf(bk.class)?.color}"></i>${escapeHtml(bk.name_ko)}</h3>
-            ${list.length ? table(['코드', '항로 정의', { label: '가중치', align: 'right' }, '모델 물동량 (연)', { label: '항차', align: 'right' }, { label: '배', align: 'right' }, '주 화물 · 주요 국가 쌍'],
+            ${list.length ? table(['코드', '항로 정의', { label: '가중치', align: 'right' }, '모델 물동량 (연)', { label: '항차', align: 'right' }, { label: '배', align: 'right' }, { label: '평균 통상 편도', align: 'right' }, '주 화물 · 주요 국가 쌍'],
               list.map(({ r, x }) => `<tr data-bflow-tc="${escapeHtml(r.id)}" style="cursor:pointer"${tc === r.id ? ' class="is-selected"' : ''}>
                 <td style="font-weight:600;color:#f1f5f9">${escapeHtml(r.id)}</td>
                 <td><small>${escapeHtml(r.def_ko)}</small></td>
@@ -4817,6 +4827,7 @@
                 <td>${x.t ? `<span class="gflow-bar"><i style="width:${Math.max(2, x.t / max * 100).toFixed(1)}%;background:${clsOf(bk.class)?.color}"></i></span> ${formatMt(x.t)}` : '<small style="color:#64748b">모델 화물 없음 (비료·철강 등)</small>'}</td>
                 <td style="text-align:right">${x.t ? formatNumber(x.v, 0) : '—'}</td>
                 <td style="text-align:right">${x.t ? `약 ${formatNumber(x.s, 0)}척` : '—'}</td>
+                <td style="text-align:right;white-space:nowrap">${x.t ? usualText(x.d / x.t) : '—'}</td>
                 <td><small>${x.t ? `${escapeHtml(segOf(top1(x.seg))?.name_ko || '')} · ${Object.entries(x.pairs).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => k.split('→').map(name).join('→')).map(escapeHtml).join(', ')}` : ''}</small></td></tr>`).join(''))
               : ''}
             <p class="shipping-note">${escapeHtml(bk.note_ko || '')}</p>`;
@@ -4834,18 +4845,19 @@
           const ps = allPairs.filter(p => p.route === r.id && p.lane);
           const t = ps.reduce((s, p) => s + p.sea_t, 0);
           const dist = t ? ps.reduce((s, p) => s + p.distance_nm * p.sea_t, 0) / t : null;
-          return { r, t, voyages: ps.reduce((s, p) => s + p.voyages, 0), ships: ps.reduce((s, p) => s + p.ships, 0), dist };
+          return { r, t, voyages: ps.reduce((s, p) => s + p.voyages, 0), ships: ps.reduce((s, p) => s + p.ships, 0), dist, days: t ? ps.reduce((s, p) => s + avgDaysPart(p), 0) / t : null };
         }).sort((a, b) => b.t - a.t);
         return panel('BENCHMARK ROUTES', '대표 항로 — 운임지수 구간과 주요 흐름', `
-          ${table(['코드', '항로', '선형', { label: '해상 물동량 (연)', align: 'right' }, { label: '항차', align: 'right' }, { label: '필요 선박', align: 'right' }, { label: '평균 거리', align: 'right' }],
-            rows.map(({ r, t, voyages, ships, dist }) => `<tr data-bflow-baltic="${escapeHtml(r.id)}" style="cursor:pointer"${baltic === r.id ? ' class="is-selected"' : ''}>
+          ${table(['코드', '항로', '선형', { label: '해상 물동량 (연)', align: 'right' }, { label: '항차', align: 'right' }, { label: '필요 선박', align: 'right' }, { label: '평균 거리', align: 'right' }, { label: '평균 통상 편도', align: 'right' }],
+            rows.map(({ r, t, voyages, ships, dist, days }) => `<tr data-bflow-baltic="${escapeHtml(r.id)}" style="cursor:pointer"${baltic === r.id ? ' class="is-selected"' : ''}>
               <td style="font-weight:600;color:#f1f5f9">${escapeHtml(r.code || '—')}</td>
               <td>${escapeHtml(r.name_ko)}</td>
               <td><i class="mix-dot" style="background:${clsOf(r.class)?.color}"></i>${escapeHtml(clsOf(r.class)?.class_ko || r.class)}</td>
               <td style="text-align:right;font-weight:600">${t ? formatMt(t) : '<small style="color:#64748b">흐름 없음</small>'}</td>
               <td style="text-align:right">${t ? formatNumber(voyages, 0) : '—'}</td>
               <td style="text-align:right">${t ? `약 ${formatNumber(ships, 0)}척` : '—'}</td>
-              <td style="text-align:right">${dist ? `${formatNumber(dist)}nm` : '—'}</td></tr>`).join(''))}
+              <td style="text-align:right">${dist ? `${formatNumber(dist)}nm` : '—'}</td>
+              <td style="text-align:right;white-space:nowrap">${days ? usualText(days) : '—'}</td></tr>`).join(''))}
           <p class="shipping-note">코드는 Baltic Exchange 운임지수 구간(C=케이프사이즈 건화물, TD=더티 탱커, TC=클린 탱커)입니다. 그 구간을 정의하는 선형을 이 나라 쌍의 대표 선형으로 씁니다. '흐름 없음'은 그 구간의 교역이 통계에 없다는 뜻입니다(예: TD17 러시아 발트해 → 유럽은 EU 원유 금수 이후 끊김). 행을 누르면 그 항로만 지도에 남습니다.</p>`,
           badge('대표 선형 배정', 'neutral', 'Baltic Exchange 지수 구간 정의'));
       };

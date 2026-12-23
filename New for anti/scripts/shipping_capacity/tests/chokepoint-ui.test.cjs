@@ -343,6 +343,8 @@ test('flow pages: a clicked lane opens its voyage box, with sailing days on ever
     assert.match(page, /통상 기간/);
     assert.match(page, /querySelector\('\.flow-voyage'\)\?\.scrollIntoView/);
   }
+  // The benchmark-route and timecharter tables carry the days too.
+  assert.equal(bulk.match(/평균 통상 편도/g).length, 2);
   // Bulk voyages, ships and port days come from the engine output, not the browser.
   assert.match(bulk, /mix\.port_days_per_round_trip/);
   assert.match(bulk, /row\.voyages \+= p\.voyages/);
