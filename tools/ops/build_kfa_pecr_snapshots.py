@@ -1184,16 +1184,53 @@ def compact_parts(inputs: list) -> list:
     return parts
 
 
+def annual_body(dart: Dart, corp: str, today: dt.date) -> tuple[dict, str, str] | None:
+    """사업보고서는 내는데 OpenDART 재무 API 에 없는 회사 (한국수력원자력·발전 5사): 본문의 (연결)재무제표 장.
+    -> (보고서 정보, 원문 전체, 재무제표 장)"""
+    from build_kfa_affiliates import audit_doc
+    from dart_kfa.industry_kpi import sections
+    lst = dart.get('list.json', corp_code=corp, bgn_de=(today - dt.timedelta(days=500)).strftime('%Y%m%d'),
+                   end_de=today.strftime('%Y%m%d'), pblntf_detail_ty='A001', page_count=20)
+    rows = [(x, m) for x in lst.get('list') or [] for m in [re.search(r'사업보고서\s*\((\d{4}\.\d{2})\)', x.get('report_nm') or '')] if m]
+    if not rows:
+        return None
+    x, m = max(rows, key=lambda t: (t[1].group(1), t[0]['rcept_no']))
+    doc = audit_doc(dart, x['rcept_no'])
+    if not doc:
+        return None
+    for title, cons in ((r'^2\.연결재무제표$', True), (r'^4\.재무제표$', False)):
+        part = next((doc[a:b] for a, b, t in sections(doc) if re.search(title, re.sub(r'\s', '', t))), '')
+        if len(part) > 5000:  # '해당사항 없음' 한 줄짜리 장은 건너뛴다
+            return ({'receipt': x['rcept_no'], 'report': f'사업보고서 ({m.group(1)})', 'consolidated': cons, 'fiscal': m.group(1)}, doc, part)
+    return None
+
+
+def annual_holders(dart: Dart, corp: str, year: int) -> list[dict]:
+    """사업보고서 최대주주 현황 (hyslrSttus): 기말 지분율. '계' 줄은 뺀다."""
+    out = {}
+    for x in dart.get('hyslrSttus.json', corp_code=corp, bsns_year=str(year), reprt_code='11011').get('list') or []:
+        name, rate = (x.get('nm') or '').strip(), str(x.get('trmend_posesn_stock_qota_rt') or '').replace(',', '')
+        if name and not re.fullmatch(r'합?\s*계', name) and re.fullmatch(r'\d+(\.\d+)?', rate) and float(rate) > 0:
+            shares = re.sub(r'\D', '', str(x.get('trmend_posesn_stock_co') or ''))
+            out[name] = {'name': name, 'shares': float(shares) if shares else None, 'ratio': round(float(rate) / 100, 6), 'kind': 'holder'}
+    return list(out.values())
+
+
 def build_audit_only(dart: Dart, corp: str, today: dt.date) -> dict | None:
     """사업보고서·XBRL 이 없는 외감 비상장사 (하이호금속): 최신 감사보고서 본문의 재무제표.
     PE/CR 엔진 입력이 없으니 화면은 재무 요약만 그린다 (audit_only)."""
     from build_kfa_affiliates import audit_doc, compact, latest_audit  # 순환 import 를 피해 여기서
     from dart_kfa.audit_fs import audit_related, audit_shareholders, statements
     audit = latest_audit(dart, corp, today)
-    if not audit:
+    annual = None if audit else annual_body(dart, corp, today)
+    if annual:
+        audit, doc, part = annual
+        fs = statements(part)
+    elif audit:
+        doc = audit_doc(dart, audit['receipt'])
+        fs = statements(doc) if doc else None
+    else:
         return None
-    doc = audit_doc(dart, audit['receipt'])
-    fs = statements(doc) if doc else None
     if not fs or not fs['current'].get('assets'):
         return None
     info = dart.get('company.json', corp_code=corp)
@@ -1210,10 +1247,12 @@ def build_audit_only(dart: Dart, corp: str, today: dt.date) -> dict | None:
             'audit': {**audit, 'gaap': fs.get('gaap'), 'period_end': fs.get('period_end')},
             'current': compact(fs['current']), 'prior': compact(fs['prior']),
             # 지분 구조: 감사보고서 주석의 주요 주주현황과 특수관계자(지배·종속·관계회사)
-            'owners': {'receipt': audit['receipt'], 'shareholders': audit_shareholders(doc, info.get('corp_name') or ''),
+            'owners': {'receipt': audit['receipt'], 'shareholders': annual_holders(dart, corp, y) if annual
+                       else audit_shareholders(doc, info.get('corp_name') or ''),
                        **audit_related(doc)},
             'industry_kpi': audit_industry_kpi(doc, info.get('induty_code'), fs['current'].get('revenue'), audit),
-            'source': '최신 감사보고서 본문 재무제표 (OpenDART document.xml). 사업보고서를 내지 않는 회사라 XBRL·주석 기반 지표는 없습니다.'}
+            'source': '사업보고서 본문의 재무제표 (OpenDART document.xml). OpenDART 재무 API 에 없는 회사라 XBRL 기반 지표는 없습니다.' if annual else
+                      '최신 감사보고서 본문 재무제표 (OpenDART document.xml). 사업보고서를 내지 않는 회사라 XBRL·주석 기반 지표는 없습니다.'}
 
 
 def audit_industry_kpi(doc: str, induty: str | None, revenue: float | None, audit: dict) -> dict | None:
@@ -1226,7 +1265,23 @@ def audit_industry_kpi(doc: str, induty: str | None, revenue: float | None, audi
     if not [c for c in k.get('core', []) if c in k]:
         return None
     return {**k, 'schema': 'kfa_industry_kpi/1', 'receipt': audit.get('receipt'),
-            'report': f"{'연결' if audit.get('consolidated') else ''}감사보고서 ({audit.get('fiscal')})", 'induty': induty, 'revenue': revenue}
+            'report': '사업보고서' if audit['report'].startswith('사업보고서') else f"{'연결' if audit.get('consolidated') else ''}감사보고서 ({audit.get('fiscal')})", 'induty': induty, 'revenue': revenue}
+
+
+OPERATING_ASSETS = OUT_DIR / 'operating_assets_v1.json'
+AUDIT_RECHECK_DAYS = 30  # 감사보고서는 한 해에 한 번 나온다
+
+
+def power_targets() -> list[str]:
+    """비상장 발전사·한전 계열 (build_kfa_operating_assets.py 가 공식 통계와 한전 공시에서 뽑은 목록, 설비용량 큰 순)."""
+    try:
+        return [t['corp_code'] for t in json.loads(OPERATING_ASSETS.read_text(encoding='utf-8')).get('targets') or []]
+    except (OSError, ValueError):
+        return []
+
+
+def audit_fresh(old: dict, today: dt.date) -> bool:
+    return bool(old.get('audit_only')) and (today - dt.date.fromisoformat(old['generated_at'])).days < AUDIT_RECHECK_DAYS
 
 
 def slim(snap: dict) -> dict:
@@ -1409,6 +1464,8 @@ def main() -> int:
     targets = list(DEFAULT_TARGETS) if not args.corp_codes else [(c, None, c) for c in args.corp_codes]
     if not args.corp_codes and EXTRA_TARGETS.exists():
         targets += [(c, None, c) for c in json.loads(EXTRA_TARGETS.read_text()).get('corp_codes', [])]
+    if not args.corp_codes:
+        targets += [(c, None, c) for c in power_targets()]
     if args.universe:
         by_stock = corp_codes_by_stock(dart)
         for code in universe(args.universe):
@@ -1438,6 +1495,10 @@ def main() -> int:
         try:
             if args.skip_fresh and path.exists():
                 old = json.loads(path.read_text())
+                if audit_fresh(old, today):
+                    with lock:
+                        state['skipped'] += 1
+                    return
                 newest = latest_periodic_receipt(dart, corp, today)
                 if old.get('builder_version') == BUILDER_VERSION and newest and newest == old.get('latest_periodic_receipt'):
                     if governance_refresh(dart, corp, old, today):

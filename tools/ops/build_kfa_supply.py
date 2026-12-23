@@ -33,9 +33,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'New for anti' / 'scripts' / 'dart'))
 sys.path.insert(0, str(ROOT / 'tools' / 'ops'))
-from build_kfa_pecr_snapshots import API, Dart, BudgetExhausted  # noqa: E402
+from build_kfa_pecr_snapshots import API, Dart, BudgetExhausted, power_targets  # noqa: E402
 from dart_kfa.supply_chain import PARSER, name_index, relations  # noqa: E402
-from dart_kfa.industry_kpi import _norm_co, VERSION as KPI_VERSION, industry_kpis  # noqa: E402
+from dart_kfa.industry_kpi import _norm_co, industry_kpis, kpi_version  # noqa: E402
 
 OUT = ROOT / 'New for anti' / 'public' / 'data' / 'kfa_pecr' / 'supply_v1.json'
 IND_DIR = OUT.parent / 'industry'  # 회사별 산업 핵심 지표 (수주잔고·가동률·재고·연구개발비)
@@ -53,20 +53,20 @@ def corp_list(dart: Dart):
         r'<corp_code>(\d+)</corp_code>\s*<corp_name>([^<]*)</corp_name>.*?<stock_code>([^<]*)</stock_code>', s, re.S)]
 
 
-def annual_filings(dart: Dart, today: dt.date) -> dict[str, dict]:
-    """corp_code -> newest 사업보고서 {receipt, date, name, stock} (유가 Y · 코스닥 K)."""
+def annual_filings(dart: Dart, today: dt.date, unlisted: set[str] = frozenset()) -> dict[str, dict]:
+    """corp_code -> newest 사업보고서 {receipt, date, name, stock} (유가 Y · 코스닥 K; unlisted 는 기타법인 E 가운데 고른 회사)."""
     best: dict[str, dict] = {}
     end = today
     start_all = today - dt.timedelta(days=LOOKBACK_DAYS)
     while end > start_all:
         start = max(start_all, end - dt.timedelta(days=89))
-        for cls in ('Y', 'K'):
+        for cls in ('Y', 'K') + (('E',) if unlisted else ()):
             page = 1
             while True:
                 r = dart.get('list.json', bgn_de=start.strftime('%Y%m%d'), end_de=end.strftime('%Y%m%d'),
                              pblntf_detail_ty='A001', corp_cls=cls, page_no=page, page_count=100)
                 for x in r.get('list') or []:
-                    if '사업보고서' not in (x.get('report_nm') or ''):
+                    if '사업보고서' not in (x.get('report_nm') or '') or (cls == 'E' and x['corp_code'] not in unlisted):
                         continue
                     cur = best.get(x['corp_code'])
                     if cur is None or x['rcept_no'] > cur['receipt']:
@@ -245,7 +245,7 @@ def write_kpis(corp: str, filing: dict, doc: str, induty: str | None) -> None:
         pass
     k = industry_kpis(doc, induty, revenue)
     link_entities(k, revenue)
-    if not any(x in k for x in ('backlog', 'utilization', 'inventory', 'rd')):
+    if not any(x in k for x in ('backlog', 'utilization', 'inventory', 'rd', 'fleet', 'generation')):
         return
     IND_DIR.mkdir(exist_ok=True)
     (IND_DIR / f'{corp}_v1.json').write_text(json.dumps({
@@ -321,7 +321,7 @@ def main() -> int:
     dart = Dart(key, args.cache, args.max_calls)
     prev = json.loads(OUT.read_text()).get('companies', {}) if OUT.exists() else {}
     idx = name_index(corp_list(dart))
-    filings = annual_filings(dart, today)
+    filings = annual_filings(dart, today, set(power_targets()))
     only = {c.strip() for c in args.only.split(',') if c.strip()}
     # 큰 회사 먼저: 엔진 스냅샷이 있는 회사(시가총액 상위·기업집단 계열) → 나머지는 최근 공시 순
     big = {p.name.split('_')[0] for p in OUT.parent.glob('*_v1.json')}
@@ -329,7 +329,7 @@ def main() -> int:
     todo = [c for c, f in sorted(newest_first, key=lambda kv: kv[0] not in big)
             if (not only or c in only) and ((prev.get(c) or {}).get('receipt') != f['receipt']
                                                or (prev.get(c) or {}).get('parser') != PARSER
-                                               or (prev.get(c) or {}).get('kpi') != KPI_VERSION)]
+                                               or (prev.get(c) or {}).get('kpi') != kpi_version((prev.get(c) or {}).get('induty')))]
     print(f'{len(filings)} annual reports, {len(todo)} to read')
     companies = dict(prev)
     done = 0
@@ -362,7 +362,7 @@ def main() -> int:
                     raise doc
                 ind = induty_of(dart, corp, prev.get(corp) or {})
                 if doc:
-                    companies[corp] = {**f, **relations(doc, idx, corp), 'parser': PARSER, 'induty': ind, 'kpi': KPI_VERSION}
+                    companies[corp] = {**f, **relations(doc, idx, corp), 'parser': PARSER, 'induty': ind, 'kpi': kpi_version(ind)}
                     write_kpis(corp, f, doc, ind)
                 else:
                     alt = latest_periodic(dart, corp, today)
@@ -371,7 +371,7 @@ def main() -> int:
                         write_kpis(corp, {**f, **alt}, adoc, ind)
                     # 원문이 없다는 것도 확인한 결과다: 버전을 남겨 매일 다시 묻지 않는다
                     companies[corp] = {**f, 'customers': [], 'suppliers': [], 'status': 'no_document', 'parser': PARSER,
-                                       'induty': ind, 'kpi': KPI_VERSION}
+                                       'induty': ind, 'kpi': kpi_version(ind)}
             except BudgetExhausted:
                 stop = True
                 raise

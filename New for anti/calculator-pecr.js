@@ -1349,8 +1349,8 @@ const auditOnlyHtml = (snap, inst = {}) => {
         ['현금', 'cash'], ['영업활동현금흐름', 'cfo']].filter(([, k]) => c[k] != null || p[k] != null);
     const co = snap.company || {};
     return `<section class="fin-block fin-block-wide">
-        <h2>${finEsc(snap.entity || inst.name_ko)} <span class="fin-sub">비상장 · 감사보고서 ${finEsc(a.fiscal || '')}</span></h2>
-        <p class="fin-note">사업보고서를 내지 않는 외부감사 대상 회사입니다. 최신 ${finEsc(a.report || '감사보고서')}
+        <h2>${finEsc(snap.entity || inst.name_ko)} <span class="fin-sub">비상장 · ${/^사업/.test(a.report || '') ? '사업보고서' : '감사보고서'} ${finEsc(a.fiscal || '')}</span></h2>
+        <p class="fin-note">${/^사업/.test(a.report || '') ? '사업보고서는 내지만 OpenDART 재무 자료(API)에는 없는 회사입니다.' : '사업보고서를 내지 않는 외부감사 대상 회사입니다.'} 최신 ${finEsc(a.report || '감사보고서')}
             ${a.consolidated ? '(연결)' : '(별도)'} 본문의 재무제표를 읽었습니다${a.gaap ? ` — ${finEsc(a.gaap)}` : ''}.
             ${a.gaap === 'K-GAAP' ? '일반기업회계기준이라 계정 정의가 상장사(K-IFRS)와 다를 수 있습니다.' : ''}
             주가가 없어 PER·PBR 은 없습니다.</p>
@@ -1363,7 +1363,7 @@ const auditOnlyHtml = (snap, inst = {}) => {
         <div class="fin-table-wrap"><table class="fin-table"><thead><tr><th></th><th>당기 (${finEsc(a.period_end || '')})</th><th>전기</th></tr></thead>
             <tbody>${rows.map(([l, k]) => `<tr><td>${l}</td><td>${eok(c[k])} ${chg(k)}</td><td>${eok(p[k])}</td></tr>`).join('')}</tbody></table></div>
         <p class="fin-note">${[co.ceo_nm && `대표 ${finEsc(co.ceo_nm)}`, co.est_dt && `설립 ${finEsc(co.est_dt)}`, co.adres && finEsc(co.adres)].filter(Boolean).join(' · ')}
-            · 출처: OpenDART 감사보고서 접수번호 ${finEsc(a.receipt || '')}</p>
+            · 출처: OpenDART ${/^사업/.test(a.report || '') ? '사업보고서' : '감사보고서'} 접수번호 ${finEsc(a.receipt || '')}</p>
     </section>${auditOwnersHtml(snap)}`;
 };
 
@@ -1371,6 +1371,7 @@ const auditOnlyHtml = (snap, inst = {}) => {
 // 원그래프는 상장사와 같은 세 조각(5% 이상 주주 / 기관 / 소액) + 자기주식.
 const auditOwnersHtml = (snap) => {
     const o = snap.owners;
+    const annual = /^사업/.test(snap.audit?.report || '');
     if (!o || !((o.shareholders || []).length || (o.subsidiaries || []).length)) return '';
     const sh = o.shareholders || [];
     const named = sh.filter((x) => x.kind === 'holder');
@@ -1389,7 +1390,7 @@ const auditOwnersHtml = (snap) => {
     ].filter((x) => x.v > 0.0005);
     const blk = (x, cls) => `<button type="button" class="ao-blk ${cls}" data-ao-open="${finEsc(x.name)}">${finEsc(x.name)}${Number.isFinite(x.ratio) ? `<small>${pct(x.ratio)}</small>` : ''}</button>`;
     const holders = sh.filter((x) => x.kind === 'holder');
-    return `<section class="fin-block fin-block-wide"><h3>지분 구조 — 감사보고서 주석</h3>
+    return `<section class="fin-block fin-block-wide"><h3>지분 구조 — ${annual ? '사업보고서' : '감사보고서 주석'}</h3>
         ${sh.length ? `<div class="gov-pie-box">${govPieSvg(sl)}<ul class="gov-pie-legend">${sl.map((x) => `<li><i style="background:${x.ink}"></i><b>${x.label}</b> ${pct(x.v)}${x.who ? `<br><small>${x.who}</small>` : ''}</li>`).join('')}</ul></div>` : ''}
         <div class="ao-flow">
             <div class="ao-col"><h4>주주</h4>${o.parent ? blk({ name: o.parent }, 'ao-parent') : ''}${holders.map((x) => blk(x, 'ao-holder')).join('') || '<small>주주현황 없음</small>'}</div>
@@ -1399,8 +1400,8 @@ const auditOwnersHtml = (snap) => {
             <div class="ao-col"><h4>종속회사</h4>${(o.subsidiaries || []).map((x) => blk(x, 'ao-sub')).join('') || '<small>없음</small>'}
                 ${(o.associates || []).length ? `<h4>관계회사</h4>${o.associates.map((n) => blk({ name: n }, 'ao-assoc')).join('')}` : ''}</div>
         </div>
-        <p class="fin-note">감사보고서 일반사항의 '주요 주주현황' 표와 특수관계자 주석(지배·종속 관계, 거래 상대 관계회사)을 그대로 옮겼습니다.
-            블록을 누르면 그 회사를 엽니다(공시 회사일 때). 출처: ${govDart(o.receipt, '감사보고서 원문')}</p></section>`;
+        <p class="fin-note">${annual ? "사업보고서의 '최대주주 및 특수관계인 주식소유 현황'(기말)과 특수관계자 주석" : "감사보고서 일반사항의 '주요 주주현황' 표와 특수관계자 주석(지배·종속 관계, 거래 상대 관계회사)"}을 그대로 옮겼습니다.
+            블록을 누르면 그 회사를 엽니다(공시 회사일 때). 출처: ${govDart(o.receipt, annual ? '사업보고서 원문' : '감사보고서 원문')}</p></section>`;
 };
 document.addEventListener('click', (e) => {
     const b = e.target.closest?.('[data-ao-open]');
