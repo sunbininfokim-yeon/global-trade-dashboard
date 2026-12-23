@@ -339,6 +339,45 @@ class OutageTests(unittest.TestCase):
         self.assertEqual(pair(out, "KOR", "VNM")["basis"], "origin_exports_fob")
 
 
+class BehindReporterTests(unittest.TestCase):
+    """2026-12-23: Korea and France last reported December 2025; Morocco answered with nothing."""
+
+    SHORT = {**SMALL, "lookback_months": 12}
+
+    class Until(FakeComtrade):
+        """Korea's declarations stop at ``last``; Vietnam declares nothing."""
+
+        def __init__(self, last):
+            super().__init__()
+            self.last = last
+
+        def fetch(self, *, reporter, partners, flow, periods):
+            rows = super().fetch(reporter=reporter, partners=partners, flow=flow, periods=periods)
+            return [r for r in rows if reporter == "410" and str(r["period"]) <= self.last]
+
+    def test_a_lagging_reporter_is_read_a_year_further_back(self):
+        out = pair(run(client=self.Until("202512"), config=self.SHORT), "KOR", "VNM")
+        self.assertEqual((out["period_from"], out["period_to"], out["months_reported"]), ("202501", "202512", 12))
+
+    def test_a_reporter_wholly_behind_the_lookback_stays(self):
+        out = pair(run(client=self.Until("202511"), config=self.SHORT), "KOR", "VNM")
+        self.assertEqual((out["status"], out["period_to"]), ("fresh", "202511"))
+
+    def test_a_current_reporter_costs_no_extra_call(self):
+        client = FakeComtrade()
+        run(client=client, config=self.SHORT)
+        self.assertEqual([c for c in client.calls if c[0] == "410"], [("410", "X", 12), ("410", "M", 12)])
+
+    def test_an_empty_answer_keeps_last_figures_and_is_named(self):
+        silent = OutageTests.Flaky("704", 0, silent={("410", "X"), ("410", "M")})
+        good = run(config=self.SHORT)
+        out = run(client=silent, config=self.SHORT, previous=good)
+        self.assertEqual(pair(out, "KOR", "VNM")["container_core_usd"], pair(good, "KOR", "VNM")["container_core_usd"])
+        self.assertEqual(pair(out, "KOR", "VNM")["status"], "stale_fallback")
+        self.assertEqual([e["id"] for e in out["errors"]], ["KOR"])
+        self.assertEqual(out["status"], "partial_with_fallback")
+
+
 class ChapterClassTests(unittest.TestCase):
     def test_coffee_counts_as_container_cargo_on_both_screens(self):
         root = Path(__file__).resolve().parents[1] / "config"
