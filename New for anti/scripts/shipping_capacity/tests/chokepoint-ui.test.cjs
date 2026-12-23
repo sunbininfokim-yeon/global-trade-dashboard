@@ -340,12 +340,14 @@ test('flow pages: a clicked lane opens its voyage box, with sailing days on ever
   const bulk = source.slice(source.indexOf('const renderBulkFlowsInto'), source.indexOf('const renderGlobalFlows = '));
   for (const page of [box, bulk]) {
     assert.match(page, /\$\{voyageHtml\(\)\}/);
-    assert.match(page, /편도 기간/);
+    assert.match(page, /통상 기간/);
     assert.match(page, /querySelector\('\.flow-voyage'\)\?\.scrollIntoView/);
   }
   // Bulk voyages, ships and port days come from the engine output, not the browser.
   assert.match(bulk, /mix\.port_days_per_round_trip/);
   assert.match(bulk, /row\.voyages \+= p\.voyages/);
+  // Usual days carry a weather allowance, kept in one place for monthly data later.
+  assert.match(source, /const seaMargin = \(\) =>/);
   // The container numbers are sailing arithmetic and say so.
   assert.match(box, /선사 운항표가 아닙니다/);
 });
