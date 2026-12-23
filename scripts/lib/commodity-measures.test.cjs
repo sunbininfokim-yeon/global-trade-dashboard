@@ -53,6 +53,22 @@ test('every measure draws in its country card', () => {
     }
 });
 
+test('company pacts sit apart from government steps and name who left', () => {
+    const soy = cardHtml(doc, 'soybeans', null);
+    assert.match(soy, /기업 간 협약 · 탈퇴 기업/);
+    assert.match(soy, /탈퇴 7곳/);
+    assert.match(soy, /카길[\s\S]*2026-01-05/);
+    assert.ok(!soy.includes('생산 조절 조치 · 부처별'));
+    const copper = cardHtml(doc, 'copper', null);
+    assert.ok(copper.indexOf('생산 조절 조치 · 부처별') < copper.indexOf('기업 간 협약'));
+    assert.ok(!cardHtml(doc, 'copper', 'CHN').match(/탈퇴 [1-9]/), 'raising output is not leaving');
+    assert.equal(cardHtml(doc, 'soybeans', 'USA'), '');
+    const silver = cardHtml(doc, 'silver', 'MEX');
+    assert.match(silver, /광산 심사 철회/);
+    assert.ok(!silver.match(/탈퇴 [1-9]/), 'one mine leaving an audit is not a company leaving');
+    for (const a of doc.agreements) assert.ok(!/undefined|null/.test(cardHtml(doc, a.commodities[0], a.iso3s[0])), a.id);
+});
+
 test('text and links from the data are escaped', () => {
     const bad = { ...doc, measures: [], signals: [{ iso3: 'CHL', country_ko: '<i>x</i>', commodities: ['copper'], date: '2026-12-19', title: '<img src=x>', url: 'javascript:alert(1)', agency: 'a', lever: 'suspension', grounds: ['safety'], supply_effect: 'decrease' }] };
     const html = cardHtml(bad, 'copper', null);

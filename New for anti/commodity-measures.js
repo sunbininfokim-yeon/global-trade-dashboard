@@ -68,6 +68,25 @@
             ${rest.length ? `<details class="cm-more"><summary>${rest.length}건 더 보기</summary><ul class="cm-events">${rest.map(one).join('')}</ul></details>` : ''}`;
     }
 
+    /** Company pacts: what was promised, who left. Never listed with government steps. */
+    function pactHtml(a, labels, news) {
+        const changes = [...(a.changes || [])].sort((x, y) => String(y.date || '').localeCompare(String(x.date || '')));
+        const group = (type) => changes.filter((c) => c.type === type);
+        const exits = group('exit').length;
+        const rows = (type) => (group(type).length ? `<p class="cm-text"><b>${esc(labels.pact_change[type])}</b></p><ul class="cm-events">${group(type).map((c) => `<li>
+            <b>${esc(c.company)}</b> · ${esc(c.date || '날짜 미확인')} · ${link(c.url, c.note_ko)} <span class="cm-basis">${esc(BASIS[c.basis] || '')}</span></li>`).join('')}</ul>` : '');
+        return `<details class="cm-item">
+            <summary><b>${esc(a.name_ko)}</b> <span class="cm-local">${esc(a.name_local)}</span>
+                <span class="cm-who">${esc([labels.pact_kind[a.kind], labels.pact_status[a.status], exits ? `탈퇴 ${exits}곳` : '확인된 탈퇴 없음'].join(' · '))}</span></summary>
+            <p class="cm-text">약속: ${esc(a.promise_ko)}${a.since ? ` (${esc(a.since)}~)` : ''}</p>
+            <p class="cm-text">${esc(a.summary_ko)}</p>
+            ${['exit', 'site_exit', 'deviation', 'join'].map(rows).join('')}
+            ${a.members?.length || a.member_note_ko ? `<p class="cm-text"><b>참여</b> ${esc([a.members?.join(', '), a.member_note_ko].filter(Boolean).join(' · '))}</p>` : ''}
+            ${news.length ? `<p class="cm-text"><b>탈퇴 관련 기사</b> <span class="cm-aux">보조 · 자동 탐지</span></p><ul class="cm-events">${news.slice(0, HEADLINES).map((n) => `<li>${esc(n.date)} ${link(n.url, n.title_ko || n.title)} <span class="cm-basis">${esc(n.agency)}</span></li>`).join('')}</ul>` : ''}
+            <div class="cm-src"><span class="cm-aux">보조 · 원문 확인 전</span> 전체 명단이 아닐 수 있음<br>출처 ${a.sources.map((s) => `${link(s.url, s.label)} (${esc(BASIS[s.basis] || '')})`).join(' · ')}</div>
+        </details>`;
+    }
+
     /** Card for one commodity; iso narrows it to one country. Empty string when there is nothing. */
     function cardHtml(doc, commodity, iso) {
         const { labels } = doc;
@@ -77,7 +96,11 @@
         const measures = doc.measures.filter(mine)
             .sort((a, b) => String(b.events?.[0]?.date || '').localeCompare(String(a.events?.[0]?.date || '')));
         const signals = doc.signals.filter(mine);
-        if (!measures.length && !signals.length) return '';
+        const pacts = (doc.agreements || []).filter((a) => a.commodities.includes(own) && (!iso || a.iso3s.includes(iso)));
+        const pactsHtml = pacts.length ? `<p class="section-title cm-section">기업 간 협약 · 탈퇴 기업</p>
+            <div class="stock-note">정부 조치가 아니라 기업이 스스로 맺은 약속입니다.</div>
+            ${pacts.map((a) => pactHtml(a, labels, (doc.agreement_news || []).filter((n) => n.agreement_ids.includes(a.id)))).join('')}` : '';
+        if (!measures.length && !signals.length) return pactsHtml;
         const steps = measures.filter((m) => m.kind === 'government_measure');
         const factors = measures.filter((m) => m.kind === 'supply_factor');
         let body;
@@ -91,7 +114,7 @@
         }
         return `<p class="section-title">생산 조절 조치 · 부처별</p>
             <div class="stock-note">안전·환경 등 정부가 내세운 명분과 수단입니다. 실제 의도를 판단하지 않습니다. 수출 규제는 수출통제 모니터에 있습니다.</div>
-            ${body}${headlinesHtml(signals, labels, !iso)}`;
+            ${body}${headlinesHtml(signals, labels, !iso)}${pactsHtml}`;
     }
 
     async function render(countryName = null) {
