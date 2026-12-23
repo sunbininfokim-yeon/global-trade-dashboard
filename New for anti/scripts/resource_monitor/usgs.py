@@ -6,7 +6,7 @@ from io import StringIO
 
 from fetch_gem import SOURCES, verify
 from metals import EXTRA_PRODUCTS, PRODUCTS
-from regional import REGIONS, AFRICA, OCEANIA, MENA, SEA, CIS, UKRAINE, MONGOLIA, NORTH_AMERICA, NORTHEAST_ASIA, SOUTH_ASIA
+from regional import SUMMARY_REGIONS, AFRICA, OCEANIA, MENA, SEA, CIS, UKRAINE, MONGOLIA, NORTH_AMERICA, NORTHEAST_ASIA, SOUTH_ASIA
 from oceania_links import YEARBOOK_LINKS as PACIFIC_LINKS
 from latin_america import YEARBOOK_LINKS
 from africa import YEARBOOK_LINKS as AFRICAN_LINKS
@@ -25,7 +25,7 @@ MYB.update({"Rare earths": "rare_earths", "Platinum-group metals": "platinum"})
 MCS = {k.upper(): v for k, v in MYB.items()}
 MCS.update({"BAUXITE AND ALUMINA": "bauxite", "GRAPHITE (NATURAL)": "graphite"})
 NATIONAL_PRODUCTS = (*PRODUCTS, "iron_ore", "steel")
-SCOPE = set().union(*REGIONS.values()) | {"SAU"}
+SCOPE = set().union(*SUMMARY_REGIONS.values()) | {"SAU"}
 # The yearbook volume has no United States chapter. The commodity summaries give five years in their own table.
 # Scrap recovery, pig iron and alumina stay out, as for other countries. A row that the world table repeats is read once.
 US_SALIENT = {

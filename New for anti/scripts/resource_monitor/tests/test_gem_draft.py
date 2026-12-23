@@ -58,6 +58,22 @@ class GemDraftTests(unittest.TestCase):
     def test_conflicting_source_rows(self):
         self.assertEqual(self.files["audit/geo_check_report.json"]["north_america"]["conflicting_history"], [dict(id="M4638", year=2021)])
 
+    def test_europe_has_gem_detail_only(self):
+        self.assertEqual((len(REGIONS["europe"]), len(set(REGIONS["europe"]))), (45, 45))
+        self.assertNotIn("PRK", {iso for scope in REGIONS.values() for iso in scope})
+        rows = [f for iso in REGIONS["europe"] for f in self.files.get(f"countries/{iso}.json", [])]
+        annual = {(f["id"], m["year"]): m["value"] for f in rows for m in f["metrics"] if m["basis"] == HISTORY_BASIS}
+        self.assertEqual((len(annual), len({i for i, _ in annual})), (571, 108))
+        self.assertEqual(sum(len(f.get("detail", {}).get("units", [])) for f in rows), 408)
+        # The December 2024 history supplement of the same tracker gives the same figure.
+        self.assertEqual(annual["gem-gcmt:M0460", 2017], 22.1)
+        # Nothing national has been read for Europe, so no file may claim an empty national result.
+        manifest = self.files["manifest.json"]
+        self.assertIn("europe", manifest["regional_detail"])
+        for names in (manifest["metal_regions"], manifest["country_summary"]["regions"]):
+            self.assertNotIn("europe", names)
+        self.assertNotIn("POL", self.files["country_summary.json"])
+
     def test_saudi_detail_does_not_widen_the_icmm_scope(self):
         # Otherwise cis_draft.py meets an unpublished smelter and stops for every region.
         row = ["ICMM08715", "High", "Ras Al Khair Refinery", "Ras Al Khair Smelter", 27.5, 49.2, "Smelter; Refinery; Plant",
