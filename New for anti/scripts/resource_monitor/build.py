@@ -17,6 +17,7 @@ import russia_supply
 import latin_locations
 import latin_primary
 import oceania
+import north_america
 import prospects
 import mena_sea
 from usgs_geo import geocoded_sites, WD_POINTS
@@ -26,6 +27,8 @@ from regional import (GEM_PENDING, HISTORIES, HISTORY_REGION, HISTORY, HISTORY_B
                       REGIONAL_TYPES, add_detail, add_furnaces, coverage, link_projects, reported_history)
 
 BORDER_KM = 15
+# Written by refresh_north_america.py from port statistics, not by this build.
+PORT_CARGO = "port_cargo.json"
 REFINERY_DETAIL = tuple(iso for name in ("africa", "russia", "latin_america", "cis_central_asia", "ukraine")
                         for iso in REGIONS[name])
 MODULES = {
@@ -375,6 +378,7 @@ def generate(cache, cross):
     for fid, item in records.items():
         item["related_iso3"] = related[fid]
     oceania.refinery_owners(cache, shards)
+    north_america.refineries(cache, shards)
     mena_sea.refineries(cache, shards, mena_sea.history(gis, regional_rows))
     add_furnaces(cache, shards, cross, rows)
     for region, scope in REGIONS.items():
@@ -400,6 +404,7 @@ def generate(cache, cross):
         copyright="© Global Energy Monitor, ICMM, Commonwealth of Australia (Geoscience Australia), IEA, Jasansky et al.",
         license_url="https://creativecommons.org/licenses/by/4.0/",
         changes="Selected facility data, normalized status and ownership, assigned ISO3, rounded and checked coordinates. USGS CC0 national series and facility references are linked separately.")
+    manifest["port_cargo"] = PORT_CARGO
     manifest["modules"]["africa_gis"] = dict(facility_type="oil_gas_field", commodities=["oil", "gas"])
     manifest["modules"]["ct"] = dict(facility_type="oil_refinery", commodities=["oil"])
     for kind, (key, products) in TYPES.items():
