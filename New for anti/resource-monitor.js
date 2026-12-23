@@ -32,7 +32,7 @@
 
     const GROUPS = [
         { key: 'energy', label: '에너지', items: [['oil_gas', '원유·가스'], ['oil', '원유'], ['gas', '천연가스'], ['coal', '석탄']] },
-        { key: 'ore', label: '광석', items: [['iron_ore', '철광석'], ['bauxite', '보크사이트'], ['manganese', '망간'], ['chromium', '크롬']] },
+        { key: 'ore', label: '광석', items: [['iron_ore', '철광석'], ['bauxite', '보크사이트'], ['manganese', '망간'], ['chromium', '크롬'], ['uranium_ore', '우라늄']] },
         { key: 'metal', label: '금속', items: [['copper', '구리'], ['nickel', '니켈'], ['cobalt', '코발트'], ['lithium', '리튬'], ['rare_earths', '희토류'], ['aluminum', '알루미늄'], ['zinc', '아연'], ['lead', '납'], ['tin', '주석'], ['graphite', '흑연'], ['gold', '금'], ['silver', '은'], ['platinum', '백금']] },
         { key: 'steel', label: '철강', items: [['steel', '철강(제철소)']] },
     ];
@@ -861,8 +861,11 @@
             .filter((f) => passFilter(f))
             .sort((a, b) => (STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status)) || a.name.localeCompare(b.name));
         const cap = capitals[iso];
+        // Uranium has national output for countries whose mines have no usable point.
+        const pointsOnly = ui.commodity === 'uranium_ore' && cov.status !== 'ok' && summary?.[iso]?.uranium_ore?.status === 'ok';
         const coverageLine = cov.status === 'ok' || ui.allInCountry
             ? ''
+            : pointsOnly ? '<p class="rm-status"><b>우라늄</b>: 광산 좌표는 확보하지 못했습니다(0이 아님). 생산량은 국가 생산량 탭에 있습니다.</p>'
             : `<p class="rm-status rm-status-${cov.status}"><b>${esc(COMMODITY_KO[ui.commodity])}</b>: ${esc(COVERAGE_KO[cov.status] || cov.status)}</p>`;
         const refs = ui.commodity === 'oil_gas' ? [] : (summary?.[iso]?.[ui.commodity]?.facility_refs || []).filter((r) => !r.linked_id);
         return `
