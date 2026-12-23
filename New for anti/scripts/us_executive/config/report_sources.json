@@ -1,0 +1,468 @@
+{
+ "schema_version": "1",
+ "note": "부처별 보고서 출처. series 의 match 가 맞으면 '주요 보고서'로 묶인다. 자동 접근을 거부하는 사이트(commerce.gov, aspe.hhs.gov, huduser.gov, fas.usda.gov, state.gov)는 우회하지 않고 cmr·oversight 로 채운다.",
+ "sources": [
+  {
+   "id": "wh-cea",
+   "dept": "white-house",
+   "adapter": "list",
+   "url": "https://www.whitehouse.gov/cea/",
+   "href": "whitehouse\\.gov/(wp-content/uploads/.*\\.pdf|releases/|research/|articles/)",
+   "publisher": "Council of Economic Advisers",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah"
+  },
+  {
+   "id": "wh-research",
+   "dept": "white-house",
+   "adapter": "list",
+   "url": "https://www.whitehouse.gov/research/",
+   "href": "whitehouse\\.gov/(wp-content/uploads/.*\\.pdf|research/.+)",
+   "publisher": "The White House",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah"
+  },
+  {
+   "id": "wh-omb",
+   "dept": "white-house",
+   "adapter": "list",
+   "url": "https://www.whitehouse.gov/omb/information-resources/",
+   "href": "\\.pdf$|/omb/information-resources/.+",
+   "publisher": "OMB",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "type": "fiscal"
+  },
+  {
+   "id": "gpo-erp",
+   "dept": "white-house",
+   "adapter": "feed",
+   "url": "https://www.govinfo.gov/rss/erp.xml",
+   "publisher": "GovInfo",
+   "include": "\\(202[4-9]\\)|202[4-9]$",
+   "series": [
+    {
+     "match": "Economic Report of the President",
+     "name_ko": "대통령 경제보고서",
+     "type": "economy"
+    }
+   ]
+  },
+  {
+   "id": "odni",
+   "dept": "white-house",
+   "adapter": "feed",
+   "url": "https://www.odni.gov/feed/",
+   "publisher": "국가정보국 ODNI",
+   "include": "assessment|report|strategy|estimate",
+   "exclude": "semiannual|IC IG|job|statement",
+   "max": 25,
+   "series": [
+    {
+     "match": "Annual Threat Assessment",
+     "name_ko": "연례 위협평가",
+     "type": "strategy"
+    }
+   ]
+  },
+  {
+   "id": "ustr-2026",
+   "dept": "ustr",
+   "adapter": "list",
+   "url": "https://ustr.gov/about/policy-offices/press-office/reports-and-publications/2026",
+   "href": "\\.pdf$",
+   "publisher": "USTR",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "type": "trade",
+   "fixed_type": "trade",
+   "series": [
+    {
+     "match": "National Trade Estimate",
+     "name_ko": "국별 무역장벽보고서 NTE",
+     "type": "trade"
+    },
+    {
+     "match": "Trade Policy Agenda",
+     "name_ko": "무역정책 의제·연례보고서",
+     "type": "trade"
+    },
+    {
+     "match": "Special 301",
+     "name_ko": "스페셜 301 보고서",
+     "type": "trade"
+    },
+    {
+     "match": "WTO Compliance",
+     "name_ko": "WTO 이행 보고서",
+     "type": "trade"
+    },
+    {
+     "match": "Notorious Markets",
+     "name_ko": "악명 높은 시장 보고서",
+     "type": "trade"
+    }
+   ]
+  },
+  {
+   "id": "ustr-2025",
+   "dept": "ustr",
+   "adapter": "list",
+   "url": "https://ustr.gov/about/policy-offices/press-office/reports-and-publications/2025",
+   "href": "\\.pdf$",
+   "publisher": "USTR",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "fixed_type": "trade",
+   "series": [
+    {
+     "match": "National Trade Estimate",
+     "name_ko": "국별 무역장벽보고서 NTE",
+     "type": "trade"
+    },
+    {
+     "match": "Trade Policy Agenda",
+     "name_ko": "무역정책 의제·연례보고서",
+     "type": "trade"
+    },
+    {
+     "match": "Special 301",
+     "name_ko": "스페셜 301 보고서",
+     "type": "trade"
+    },
+    {
+     "match": "WTO Compliance",
+     "name_ko": "WTO 이행 보고서",
+     "type": "trade"
+    },
+    {
+     "match": "Notorious Markets",
+     "name_ko": "악명 높은 시장 보고서",
+     "type": "trade"
+    }
+   ]
+  },
+  {
+   "id": "ust-qra",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://home.treasury.gov/policy-issues/financing-the-government/quarterly-refunding/most-recent-quarterly-refunding-documents",
+   "href": "press-releases/|\\.pdf",
+   "publisher": "재무부 부채관리실",
+   "fixed_type": "fiscal",
+   "series": [
+    {
+     "match": "Refunding Statement",
+     "name_ko": "분기 리펀딩 성명 QRA",
+     "type": "fiscal"
+    },
+    {
+     "match": "Borrowing Estimates|Financing Estimates",
+     "name_ko": "분기 차입 추정 QRA",
+     "type": "fiscal"
+    },
+    {
+     "match": "TBAC|Borrowing Advisory Committee|Report to the Secretary|Committee Charge|Presentation|Discussion Charts",
+     "name_ko": "TBAC 보고서",
+     "type": "fiscal"
+    },
+    {
+     "match": "Primary Dealer|Auction Size Survey",
+     "name_ko": "프라이머리 딜러 설문",
+     "type": "fiscal"
+    },
+    {
+     "match": "Sources and Uses",
+     "name_ko": "자금 조달·사용표",
+     "type": "fiscal"
+    }
+   ]
+  },
+  {
+   "id": "ust-fx",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://home.treasury.gov/policy-issues/international/macroeconomic-and-foreign-exchange-policies-of-major-trading-partners-of-the-united-states",
+   "href": "\\.pdf",
+   "publisher": "재무부 국제국",
+   "fixed_type": "trade",
+   "max": 6,
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "환율보고서",
+     "type": "trade"
+    }
+   ]
+  },
+  {
+   "id": "ofr",
+   "dept": "treasury",
+   "adapter": "feed",
+   "url": "https://www.financialresearch.gov/reports/feed.rss",
+   "publisher": "금융조사국 OFR",
+   "series": [
+    {
+     "match": "Annual Report",
+     "name_ko": "OFR 금융안정 연례보고서",
+     "type": "fiscal"
+    }
+   ]
+  },
+  {
+   "id": "fiscal-service",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://fiscal.treasury.gov/resources/reports-statements",
+   "href": "reports-statements/.+|\\.pdf",
+   "publisher": "재정서비스국",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "type": "fiscal"
+  },
+  {
+   "id": "war-pubs",
+   "dept": "defense",
+   "adapter": "list",
+   "url": "https://www.war.gov/News/Publications/",
+   "href": "\\.pdf|/publications/.+|/spotlights?/",
+   "publisher": "Department of War",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah|\\{\\{",
+   "type": "strategy"
+  },
+  {
+   "id": "war-budget",
+   "dept": "defense",
+   "adapter": "list",
+   "url": "https://comptroller.war.gov/Budget-Materials/",
+   "href": "\\.pdf",
+   "publisher": "국방 회계감사관실",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "type": "fiscal",
+   "fixed_type": "fiscal",
+   "max": 30
+  },
+  {
+   "id": "state-oig",
+   "dept": "state",
+   "adapter": "list",
+   "url": "https://www.stateoig.gov/reports",
+   "href": "/report/",
+   "publisher": "국무부 감찰관실",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "fixed_type": "oversight"
+  },
+  {
+   "id": "bjs",
+   "dept": "justice",
+   "adapter": "list",
+   "url": "https://bjs.ojp.gov/library/publications/list",
+   "href": "bjs\\.ojp\\.gov/library/publications/(?!list|forthcoming).+",
+   "publisher": "사법통계국 BJS",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "fixed_type": "statistics"
+  },
+  {
+   "id": "ers",
+   "dept": "agriculture",
+   "adapter": "list",
+   "url": "https://www.ers.usda.gov/publications?series=research-reports",
+   "href": "/publications/pub-details|/publications/\\d+",
+   "publisher": "경제연구국 ERS",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "type": "economy"
+  },
+  {
+   "id": "ers-outlook",
+   "dept": "agriculture",
+   "adapter": "list",
+   "url": "https://www.ers.usda.gov/publications?series=outlook-reports",
+   "href": "/publications/pub-details|/publications/\\d+",
+   "publisher": "경제연구국 ERS",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "type": "economy"
+  },
+  {
+   "id": "wasde",
+   "dept": "agriculture",
+   "adapter": "list",
+   "url": "https://www.usda.gov/about-usda/general-information/staff-offices/office-chief-economist/commodity-markets/wasde-report",
+   "href": "wasde.*\\.pdf|latest\\.pdf",
+   "publisher": "USDA 수석경제관실",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "세계 농산물 수급전망 WASDE",
+     "type": "statistics"
+    }
+   ],
+   "max": 3
+  },
+  {
+   "id": "bea",
+   "dept": "commerce",
+   "adapter": "feed",
+   "url": "https://apps.bea.gov/rss/rss.xml",
+   "publisher": "경제분석국 BEA",
+   "type": "statistics",
+   "fixed_type": "statistics",
+   "series": [
+    {
+     "match": "^GDP",
+     "name_ko": "GDP 발표",
+     "type": "statistics"
+    },
+    {
+     "match": "Personal Income and Outlays",
+     "name_ko": "개인소득·지출 PCE",
+     "type": "statistics"
+    },
+    {
+     "match": "International Trade in Goods",
+     "name_ko": "상품·서비스 무역",
+     "type": "statistics"
+    }
+   ]
+  },
+  {
+   "id": "bis-annual",
+   "dept": "commerce",
+   "adapter": "list",
+   "url": "https://www.bis.gov/about-bis/annual-reports",
+   "href": "\\.pdf|/documents/",
+   "publisher": "산업안보국 BIS",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "fixed_type": "trade"
+  },
+  {
+   "id": "bls-reports",
+   "dept": "labor",
+   "adapter": "list",
+   "url": "https://www.bls.gov/opub/reports/home.htm",
+   "href": "/opub/reports/(?!home|archive|about).+/",
+   "publisher": "노동통계국 BLS",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "fixed_type": "statistics"
+  },
+  {
+   "id": "dol",
+   "dept": "labor",
+   "adapter": "feed",
+   "url": "https://www.dol.gov/rss/releases.xml",
+   "publisher": "노동부",
+   "include": "report|claims|strategy|proposal|rule"
+  },
+  {
+   "id": "hhs",
+   "dept": "health",
+   "adapter": "feed",
+   "url": "https://www.hhs.gov/rss/news.xml",
+   "publisher": "보건복지부",
+   "include": "report|strategy|assessment|plan\\b|review"
+  },
+  {
+   "id": "eia-press",
+   "dept": "energy",
+   "adapter": "feed",
+   "url": "https://www.eia.gov/rss/press_rss.xml",
+   "publisher": "에너지정보청 EIA",
+   "fixed_type": "economy",
+   "series": [
+    {
+     "match": "Annual Energy Outlook",
+     "name_ko": "연간 에너지 전망 AEO",
+     "type": "economy"
+    }
+   ]
+  },
+  {
+   "id": "eia-today",
+   "dept": "energy",
+   "adapter": "feed",
+   "url": "https://www.eia.gov/rss/todayinenergy.xml",
+   "publisher": "에너지정보청 EIA",
+   "fixed_type": "economy",
+   "max": 15
+  },
+  {
+   "id": "nces",
+   "dept": "education",
+   "adapter": "list",
+   "url": "https://nces.ed.gov/national-center-education-statistics-nces/products",
+   "href": "/products/.+|pubsinfo",
+   "publisher": "교육통계센터 NCES",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "fixed_type": "statistics"
+  },
+  {
+   "id": "dot-bts",
+   "dept": "transportation",
+   "adapter": "list",
+   "url": "https://www.bts.gov/newsroom",
+   "href": "/newsroom/.+",
+   "publisher": "교통통계국 BTS",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "fixed_type": "statistics"
+  },
+  {
+   "id": "vaoig",
+   "dept": "veterans",
+   "adapter": "list",
+   "url": "https://www.vaoig.gov/reports/all",
+   "href": "/reports/[a-z-]+/.+",
+   "publisher": "보훈부 감찰관실",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah|dashboard|highlights|fraud watch",
+   "fixed_type": "oversight"
+  },
+  {
+   "id": "dhs-oig",
+   "dept": "homeland",
+   "adapter": "list",
+   "url": "https://www.oig.dhs.gov/reports/audits-inspections-and-evaluations",
+   "href": "/reports/20\\d\\d/.+|assets/.*\\.pdf",
+   "publisher": "국토안보부 감찰관실",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "fixed_type": "oversight",
+   "max": 40
+  },
+  {
+   "id": "dhs-ohss",
+   "dept": "homeland",
+   "adapter": "list",
+   "url": "https://ohss.dhs.gov/about-our-data/recurring-publications",
+   "href": "ohss\\.dhs\\.gov/topics/.+",
+   "publisher": "국토안보통계실 OHSS",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "fixed_type": "statistics"
+  },
+  {
+   "id": "doj-oig",
+   "dept": "justice",
+   "adapter": "list",
+   "url": "https://oig.justice.gov/reports",
+   "href": "/reports/(?!type|component).+",
+   "publisher": "법무부 감찰관실",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "fixed_type": "oversight",
+   "max": 30
+  },
+  {
+   "id": "doi-oig",
+   "dept": "interior",
+   "adapter": "list",
+   "url": "https://www.doioig.gov/reports",
+   "href": "/reports/[a-z-]+/.+",
+   "publisher": "내무부 감찰관실",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah|dashboard",
+   "fixed_type": "oversight",
+   "max": 30
+  },
+  {
+   "id": "cmr",
+   "adapter": "cmr",
+   "publisher": null,
+   "days": 540
+  },
+  {
+   "id": "oversight",
+   "adapter": "oversight",
+   "url": "https://www.oversight.gov/reports/federal",
+   "publisher": "Oversight.gov",
+   "pages": 12
+  }
+ ]
+}

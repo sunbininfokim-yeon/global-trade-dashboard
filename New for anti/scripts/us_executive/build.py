@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""미국 행정부 보드: 부처별 보고서 · 대통령 지시 · 규제 · 의회 · 예산.
+
+  python3 build.py                 # every engine
+  python3 build.py --only reports  # one engine, the rest from state/
+  python3 build.py --inspect       # also print a sample per department (Actions log)
+
+Each engine keeps its last good result in state/; a failed engine is reported
+in index_v1.json and its previous rows stay on the page.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from collections import Counter
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from us_exec import budget, directives, korean, legislation, reports, rules, text  # noqa: E402
+
+DATA = HERE.parents[1] / "public" / "data"
+OUT, STATE = DATA / "us_executive", HERE / "state"
+SINCE = "2025-01-20"  # 현 행정부 출범
+CONGRESS = 119
+ENGINES = ("directives", "rules", "legislation", "reports")
+LIMITS = {"directives": 120, "rules": 120, "legislation": 80}
+
+
+def load(path: Path, default):
+    return json.loads(path.read_text("utf-8")) if path.exists() else default
+
+
+def dump(path: Path, value) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n", "utf-8")
+
+
+def run_engine(name: str, state: dict) -> dict:
+    previous = state[name].get("rows", [])
+    if name == "directives":
+        return directives.collect(SINCE, previous)
+    if name == "rules":
+        orders = {r["eo_number"] for r in state["directives"].get("rows", []) if r["eo_number"]}
+        return rules.collect(SINCE, orders)
+    if name == "legislation":
+        return legislation.collect(CONGRESS)
+    sources = json.loads((HERE / "config" / "report_sources.json").read_text("utf-8"))["sources"]
+    return reports.collect(sources, previous, api_key=os.environ.get("DATA_GOV_API_KEY", ""))
+
+
+def translate(state: dict) -> dict:
+    """Reports first, then orders, laws and rules; whatever does not fit waits for the next run."""
+    memory = load(STATE / "ko.json", {})
+    queue = []
+    for name, body in (("reports", "abstract"), ("directives", None), ("legislation", "summary"), ("rules", "abstract")):
+        rows = state[name].get("rows", [])
+        if name == "directives":
+            rows = [r for r in rows if r["depts"]]
+        if name == "reports":
+            rows = sorted(rows, key=lambda r: (r["flagship"], r["date"] or ""), reverse=True)
+        for row in rows:
+            if row["id"] not in memory:
+                queue.append({"key": row["id"], "title": row["title"], "body": (row.get(body) or "") if body else ""})
+    result = korean.translate(queue)
+    memory.update(result["done"])
+    live = {r["id"] for name in ENGINES for r in state[name].get("rows", [])}
+    memory = {k: v for k, v in sorted(memory.items()) if k in live}
+    dump(STATE / "ko.json", memory)
+    print(f"translate: {len(result['done'])}/{len(queue)} error={result['error']}")
+    return memory
+
+
+def publish(state: dict, ko: dict, status: dict, now: str) -> dict:
+    budgets = load(DATA / "us_budget" / "budget_live_v1.json", None)
+    rows = {name: state[name].get("rows", []) for name in ENGINES}
+
+    def with_ko(row: dict) -> dict:
+        found = ko.get(row["id"])
+        return {**row, "title_ko": found["title"], "body_ko": found["body"]} if found else row
+
+    def mine(row: dict, dept: str) -> dict:
+        own = next(d for d in row["depts"] if d["dept"] == dept)
+        rest = {k: v for k, v in row.items() if k not in ("depts", "parser", "budget")}
+        clauses = [{"text": c["text"], "amounts": c["amounts"]} for c in row.get("budget") or []
+                   if dept in c["depts"] or (not c["depts"] and own["role"] == "directed")]
+        return with_ko({**rest, "role": own["role"], "evidence": own["evidence"], "budget": clauses[:2],
+                        "others": [d["dept"] for d in row["depts"] if d["dept"] != dept]})
+
+    rules_by_order: dict = {}
+    for rule in rows["rules"]:
+        for number in rule["orders"]:
+            rules_by_order.setdefault(number, []).append(rule)
+
+    index = []
+    for dept in text.DEPARTMENTS:
+        key = dept["id"]
+        named = [r for r in rows["directives"] if any(d["dept"] == key for d in r["depts"])]
+        # Ceremonial proclamations name offices in passing.
+        named = [r for r in named if r["kind"] != "proclamation" or any(d["dept"] == key and d["role"] == "directed" for d in r["depts"])]
+        bills = [r for r in rows["legislation"] if any(d["dept"] == key for d in r["depts"])]
+        dept_rules = [with_ko(r) for r in rows["rules"] if key in r["depts"]]
+        dept_reports = [with_ko({k: v for k, v in r.items() if k not in ("tried", "fetch_error", "dept", "ko")})
+                        for r in rows["reports"] if r["dept"] == key]
+        orders = [dict(mine(r, key), rules=len(rules_by_order.get(r["eo_number"], []))) for r in named]
+        laws = [mine(r, key) for r in bills]
+        counts = {"reports": len(dept_reports), "directives": len(orders),
+                  "directed": sum(r["role"] == "directed" for r in orders), "rules": len(dept_rules),
+                  "order_rules": sum(bool(r["orders"]) for r in dept_rules), "legislation": len(laws),
+                  "laws": sum(r["stage"] == "enacted" for r in laws)}
+        dept_rules.sort(key=lambda r: (bool(r["orders"]), r["published"]), reverse=True)
+        dump(OUT / f"{key}_v1.json", {
+            "schema_version": "us-executive-dept-v1", "generated_at": now, "id": key, "name_ko": dept["name_ko"],
+            "name_en": dept["name_en"], "counts": counts, "reports": dept_reports, "directives": orders[:LIMITS["directives"]],
+            "rules": dept_rules[:LIMITS["rules"]], "legislation": laws[:LIMITS["legislation"]],
+            "budget": budget.for_department(dept, budgets) if budgets else None,
+        })
+        index.append({"id": key, "kind": dept["kind"], "name_ko": dept["name_ko"], "name_en": dept["name_en"],
+                      "agency_ids": [f"fr-{slug}" for slug in dept["fr_slugs"]], "counts": counts,
+                      "latest_report": dept_reports[0]["date"] if dept_reports else None})
+
+    def brief(row: dict, kind: str, when: str, **extra) -> dict:
+        found = ko.get(row["id"], {})
+        return {"id": row["id"], "kind": kind, "title": row["title"], "title_ko": found.get("title"), "date": when, "url": row["url"],
+                "depts": [{"dept": d["dept"], "role": d["role"]} for d in row["depts"]], "money": bool(row.get("budget")), **extra}
+
+    decisions = [brief(r, r["kind"], r["signed"], eo_number=r["eo_number"], rules=len(rules_by_order.get(r["eo_number"], [])))
+                 for r in rows["directives"] if r["depts"] and r["kind"] not in ("proclamation", "notice")][:60]
+    laws = [brief(r, r["stage"], r["date"], law=r["law"]) for r in rows["legislation"] if r["stage"] in ("enacted", "presented_to_president", "passed_both_chambers")][:60]
+    latest = [with_ko({k: r[k] for k in ("id", "dept", "title", "url", "date", "type", "series", "flagship", "publisher")})
+              for r in rows["reports"] if r["date"]][:60]
+    result = {"schema_version": "us-executive-v1", "generated_at": now, "since": SINCE, "congress": CONGRESS,
+              "report_types": text.TYPE_LABELS, "stages": {k: v[1] for k, v in legislation.STAGES.items()},
+              "departments": index, "decisions": decisions, "laws": laws, "latest_reports": latest, "status": status}
+    dump(OUT / "index_v1.json", result)
+    dump(OUT / "orders_v1.json", {"schema_version": "us-executive-orders-v1", "generated_at": now, "orders": {
+        str(r["eo_number"]): {"depts": r["depts"], "budget": r["budget"], "notes": r["notes"], "title_ko": (ko.get(r["id"]) or {}).get("title"),
+                              "rules": [{k: x[k] for k in ("id", "kind", "title", "published", "url", "depts")}
+                                        for x in rules_by_order.get(r["eo_number"], [])[:30]]}
+        for r in rows["directives"] if r["eo_number"]}})
+    return result
+
+
+def inspect(state: dict) -> None:
+    for s in state["reports"].get("status", []):
+        print(f"SRC {s['id']:16} n={s['count']:4} {s['error'] or ''}")
+    for dept in text.DEPARTMENTS:
+        rows = [r for r in state["reports"].get("rows", []) if r["dept"] == dept["id"]]
+        print(f"\n== {dept['id']} reports={len(rows)} abstract={sum(bool(r['abstract']) for r in rows)} "
+              f"dated={sum(bool(r['date']) for r in rows)} {dict(Counter(r['source_id'] for r in rows))}")
+        seen: Counter = Counter()
+        for r in rows:
+            seen[r["source_id"]] += 1
+            if seen[r["source_id"]] <= 5:
+                print(f"  [{r['source_id']}|{r['type']}|{r['series'] or '-'}] {r['date']} {r['title'][:90]} <{r['url'][-70:]}> "
+                      f"{r['abstract_source']}: {(r['abstract'] or r.get('fetch_error') or '')[:150]}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--only", choices=ENGINES, action="append")
+    parser.add_argument("--publish-only", action="store_true")
+    parser.add_argument("--inspect", action="store_true")
+    args = parser.parse_args()
+    now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+    state = {name: load(STATE / f"{name}.json", {}) for name in ENGINES}
+    failed = 0
+    for name in () if args.publish_only else (args.only or ENGINES):
+        try:
+            result = run_engine(name, state)
+            old = len(state[name].get("rows", []))
+            if len(result["rows"]) < old * 0.5:
+                raise RuntimeError(f"{old}건에서 {len(result['rows'])}건으로 줄어 반영하지 않음")
+            state[name] = {**result, "collected_at": now}
+            dump(STATE / f"{name}.json", state[name])
+            print(f"{name}: {len(result['rows'])} rows", {k: v for k, v in result.items() if k not in ("rows", "status")})
+        except Exception as exc:  # noqa: BLE001 -- keep the last good result, say so on the page
+            failed += 1
+            state[name]["error"] = f"{type(exc).__name__}: {str(exc)[:200]}"
+            print(f"::warning::us_executive {name}: {state[name]['error']}")
+    ko = load(STATE / "ko.json", {}) if args.publish_only else translate(state)
+    status = {name: {"collected_at": state[name].get("collected_at"), "error": state[name].get("error")} for name in ENGINES}
+    status["sources"] = [s for s in state["reports"].get("status", []) if not s["ok"]]
+    index = publish(state, ko, status, now)
+    for d in index["departments"]:
+        print(f"{d['id']:16} {d['counts']}")
+    if args.inspect:
+        inspect(state)
+    return 1 if failed == len(ENGINES) else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

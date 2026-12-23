@@ -1,0 +1,61 @@
+"""HTTP for the engines. One honest User-Agent; a site that refuses it is skipped, not worked around."""
+from __future__ import annotations
+
+import json
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from typing import Any, Dict, Optional
+from urllib.parse import urlparse
+
+HEADERS = {
+    "User-Agent": "GlobalTradeDashboard-USExecutive/1.0 (+research; official sources only)",
+    "Accept": "text/html,application/xhtml+xml,application/xml,application/json,application/pdf;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+}
+MAX_BYTES = 30_000_000
+HOST_GAP = 0.4  # seconds between requests to one host
+
+_locks: Dict[str, threading.Lock] = {}
+_last: Dict[str, float] = {}
+_guard = threading.Lock()
+
+
+def get(url: str, *, timeout: float = 40, retries: int = 2, data: Optional[bytes] = None,
+        headers: Optional[Dict[str, str]] = None) -> bytes:
+    host = urlparse(url).netloc
+    with _guard:
+        lock = _locks.setdefault(host, threading.Lock())
+    for attempt in range(retries + 1):
+        with lock:
+            wait = _last.get(host, 0) + HOST_GAP - time.monotonic()
+            if wait > 0:
+                time.sleep(wait)
+            _last[host] = time.monotonic()
+        try:
+            req = urllib.request.Request(url, data=data, headers={**HEADERS, **(headers or {})})
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                body = resp.read(MAX_BYTES + 1)
+                if len(body) > MAX_BYTES:
+                    raise ValueError("response over 30 MB")
+                if resp.status != 200:  # 202 is a bot-challenge page, not a document
+                    raise ValueError(f"HTTP {resp.status}")
+                return body
+        except urllib.error.HTTPError as exc:
+            if exc.code not in (429, 500, 502, 503, 504) or attempt == retries:
+                raise
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            if attempt == retries:
+                raise
+        time.sleep(3 * (attempt + 1))
+    raise RuntimeError("unreachable")
+
+
+def get_json(url: str, **kw: Any) -> Any:
+    return json.loads(get(url, **kw).decode("utf-8"))
+
+
+def query(base: str, params) -> str:
+    return base + "?" + urllib.parse.urlencode(params)
