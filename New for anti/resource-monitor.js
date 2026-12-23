@@ -207,6 +207,35 @@
         }
         return shards.get(iso);
     };
+    // Very large countries publish owners, sources, detail and older figures in
+    // facility_details/<ISO3>/<part>.json, read when a facility opens. Same hash
+    // as shards.part() in scripts/resource_monitor.
+    const facilityPart = (f) => {
+        const count = manifest?.facility_details?.[f.country_iso3];
+        if (!count) return null;
+        let h = 0x811c9dc5;
+        for (let i = 0; i < f.id.length; i++) h = Math.imul(h ^ f.id.charCodeAt(i), 0x01000193) >>> 0;
+        return `resource_monitor/facility_details/${f.country_iso3}/${String(h % count).padStart(2, '0')}.json`;
+    };
+    // Whole record, undefined while its part loads, null when that failed.
+    const wholeFacility = (f) => {
+        const path = facilityPart(f);
+        if (!path) return f;
+        const part = X.peek(path);
+        if (!part) return part;
+        return part[f.id] ? { ...f, ...part[f.id] } : null;
+    };
+    const loadFacility = (f) => {
+        const path = facilityPart(f);
+        if (!path || X.peek(path)) return;
+        const id = f.id;
+        X.load(path).then(() => {
+            if (!ui.host.isActive() || ui.facilityId !== id) return;
+            ui.keepScroll = true;
+            renderPanel();
+        });
+    };
+
     // Remember resolved shards synchronously so layers() can read them.
     const resolvedShards = new Map();
 
@@ -1002,7 +1031,16 @@
     // commodity, or its own first one when all commodities are listed.
     const exportKey = (f) => (matchesCommodity(f) ? ui.commodity : f.commodities?.[0] || ui.commodity);
 
-    const facilityHtml = (f) => {
+    const facilityHtml = (row) => {
+        const f = wholeFacility(row);
+        // Never show the short list record as if values were missing.
+        if (!f) {
+            if (f === undefined) loadFacility(row);
+            return `<div class="rm-head"><button type="button" class="ec-back" data-rm-close>← ${esc(nameOf(ui.iso))} 목록</button></div>
+                <div class="rm-detail"><h3>${esc(row.name)}</h3>${f === undefined
+                    ? '<p class="ec-empty">시설 정보를 불러오는 중…<span class="inline-spinner" aria-hidden="true"></span></p>'
+                    : `<p class="ec-empty">시설 정보를 불러오지 못했습니다. <button type="button" class="ec-filter" data-rm-fac="${esc(row.id)}">다시 시도</button></p>`}</div>`;
+        }
         const series = X.facilitySeriesHtml(manifest, f, ui.months);
         const geo = geoState(f);
         const src = Object.values(manifest?.sources || {}).find((s) => s.dataset === f.source?.dataset);
@@ -1283,11 +1321,12 @@
         ui.portId = null;
         ui.pipeKey = null;
         ui.wellId = null;
+        const f = id ? findFacility(id) : null;
+        if (f && wholeFacility(f) === null) loadFacility(f); // retry after a failure
         renderPanel();
         renderLegend();
         ui.host.updateLayers(layers());
         if (id) {
-            const f = findFacility(id);
             if (f && isDrawable(f)) ui.host.panTo(f.location.lon, f.location.lat);
         }
     };

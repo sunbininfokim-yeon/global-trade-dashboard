@@ -22,6 +22,7 @@ from metals import EXTRA_PRODUCTS, TYPES, mine_sites
 from production import attach_history, regional_metals
 from regional import GEM_PENDING, LATER_DETAIL, REGIONS, REGIONAL_TYPES, coverage
 from review_queue import QUEUE_PATH, review
+from shards import SPLIT, load, split
 from usgs import site_product, summaries, table
 from usgs_geo import ASIA_POINTS, from_layer
 
@@ -86,7 +87,7 @@ def in_order(rows, published, sequence):
 def stage(root, cache, live=None, added=()):
     """added: finished regions where this run may add public sites and links. Their published sites stay as they are."""
     extended = {iso for name in added for iso in REGIONS[name]}
-    old = {p.relative_to(root).as_posix(): read(p) for p in sorted(root.rglob("*.json"))}
+    old = load(root)
     cross, manifest = old["country_crosswalk.json"], deepcopy(old["manifest.json"])
     before = {Path(k).stem: v for k, v in old.items() if k.startswith("countries/")}
     shards = {iso: [strip(f) for f in rows] for iso, rows in before.items()}
@@ -162,6 +163,7 @@ def stage(root, cache, live=None, added=()):
     manifest.update(sources=BUILD_SOURCES, regional_detail={k: list(v) for k, v in REGIONS.items()},
                     regional_types=REGIONAL_TYPES, metal_regions=list(REGIONS), production_reports=reports)
     manifest["port_cargo"] = build.PORT_CARGO
+    manifest["facility_details"] = SPLIT
     manifest["country_summary"].update(regions=list(REGIONS), extra_products=EXTRA_PRODUCTS)
     east = northeast_asia_supply.build(cache, world, display, cross)
     manifest["northeast_asia_supply"] = northeast_asia_supply.OUTPUT
@@ -221,13 +223,14 @@ def main():
     args = parser.parse_args()
     files = stage(DATA, args.cache, args.live_refineries, args.add)
     changed = 0
-    for name, obj in files.items():
+    for name, obj in split(files).items():
         raw, dest = encode(name, obj), DATA / name
         if dest.exists() and dest.read_bytes() == raw:
             continue
         changed += 1
         print("changed", name)
         if args.write_draft:
+            dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(raw)
     print(changed, "draft files changed" if args.write_draft else "differences (dry run)")
 

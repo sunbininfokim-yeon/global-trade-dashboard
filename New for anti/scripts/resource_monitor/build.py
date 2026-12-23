@@ -10,6 +10,7 @@ from pathlib import Path
 from fetch_gem import BUILD_SOURCES, CACHE, DATA, SOURCES, verify, workbook
 from geo import World, boundaries
 from review_queue import QUEUE_PATH, review, swap_checks
+from shards import SPLIT, split
 from usgs import summaries, NATIONAL_PRODUCTS, SCOPE
 import africa_energy
 import africa_supply
@@ -407,6 +408,7 @@ def generate(cache, cross):
         license_url="https://creativecommons.org/licenses/by/4.0/",
         changes="Selected facility data, normalized status and ownership, assigned ISO3, rounded and checked coordinates. USGS CC0 national series and facility references are linked separately.")
     manifest["port_cargo"] = PORT_CARGO
+    manifest["facility_details"] = SPLIT
     manifest["modules"]["africa_gis"] = dict(facility_type="oil_gas_field", commodities=["oil", "gas"])
     manifest["modules"]["ct"] = dict(facility_type="oil_refinery", commodities=["oil"])
     for kind, (key, products) in TYPES.items():
@@ -468,7 +470,7 @@ def main():
     print(audit["counts"])
     if files["manifest.json"]["review_required"] and not args.draft:
         raise SystemExit("Pending location reviews. Use --draft for human review.")
-    for name, content in files.items():
+    for name, content in split(files).items():
         path = args.output / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(encode(name, content))
