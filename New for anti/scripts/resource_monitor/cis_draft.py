@@ -1,0 +1,203 @@
+"""Rebuild the CIS additions without the GEM workbooks, and prove that no other country moves.
+
+The full build needs six GEM workbooks. This stage keeps every committed GEM record and re-derives all
+ICMM, USGS and Jasansky links worldwide from the pinned public files. It stops unless every country outside
+the staged region reproduces the committed JSON. The full build must later confirm the same bytes.
+"""
+import argparse
+from collections import Counter, defaultdict
+from copy import deepcopy
+import json
+from pathlib import Path
+
+import build
+from build import BORDER_KM, REFINERY_DETAIL, country_index, encode, oil_refineries
+import africa_energy
+from fetch_gem import BUILD_SOURCES, CACHE, DATA, SOURCES
+from geo import World, boundaries
+from metals import EXTRA_PRODUCTS, TYPES, mine_sites
+from production import attach_history, regional_metals
+from regional import GEM_PENDING, REGIONS, REGIONAL_TYPES, coverage
+from review_queue import QUEUE_PATH, review
+from usgs import summaries
+
+STAGED = tuple(iso for name in GEM_PENDING for iso in REGIONS[name])
+ORDER = ("gem-goget", "gem-gcmt", "gem-giomt", "gem-gist", "ct", "icmm", "ga", "usgs", "africa_gis")
+LINKED = ("jasansky", "myb_reports")
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def prefix(fid):
+    return fid.partition(":")[0]
+
+
+def strip(site):
+    """Undo attach_history and summaries, the two steps that this stage repeats."""
+    f = deepcopy(site)
+    f["metrics"] = [m for m in f["metrics"] if m.get("source_key") not in LINKED]
+    detail = f.get("detail", {})
+    for key in ("owner_history", "operator_history", "equity_history"):
+        detail.pop(key, None)
+    if prefix(f["id"]) == "icmm":
+        detail.pop("usgs_refs", None)
+        f["operator"] = None
+    return f
+
+
+def pinned_refineries(cache, cross, live):
+    """The 2026-12-19 list is no longer served. Accept a newer list only if every published plant is unchanged."""
+    if live is None:
+        return list(oil_refineries(cache, cross))
+    pin = build.verify
+    build.verify = lambda key, raw: None if key == "ct" else pin(key, raw)
+    try:
+        return list(oil_refineries(live, cross))
+    finally:
+        build.verify = pin
+
+
+def check(world, site, audit):
+    fid, iso, loc = site["id"], site["country_iso3"], site["location"]
+    result, detail = world.check(iso, loc, BORDER_KM)
+    site["geo_check"] = result
+    if result is None:
+        audit["missing_points"].append(fid)
+    elif result == "mismatch":
+        audit["mismatches"].append(dict(id=fid, country=iso, name=site["name"], lon=loc["lon"], lat=loc["lat"], **detail))
+    elif result == "near_border":
+        audit["near_border"].append(dict(id=fid, **detail))
+
+
+def in_order(rows, sequence):
+    # Keep the workbook order of GEM rows, then the file order of the public lists.
+    ident = (lambda r: r["id"]) if rows and isinstance(rows[0], dict) else (lambda r: r)
+    return sorted(rows, key=lambda r: (ORDER.index(prefix(ident(r))), sequence.get(ident(r), 0)))
+
+
+def stage(root, cache, live=None):
+    old = {p.relative_to(root).as_posix(): read(p) for p in sorted(root.rglob("*.json"))}
+    cross, manifest = old["country_crosswalk.json"], deepcopy(old["manifest.json"])
+    before = {Path(k).stem: v for k, v in old.items() if k.startswith("countries/")}
+    shards = {iso: [strip(f) for f in rows] for iso, rows in before.items()}
+    previous = {f["id"]: f for rows in shards.values() for f in rows}
+    audit = deepcopy(old["audit/geo_check_report.json"])
+    world, display = boundaries(cache), World(read(cache / "world.json"))
+
+    fresh, sequence = [], {}
+    icmm_audit = {"secondary_ree_excluded": []}
+    plants = pinned_refineries(cache, cross, live)
+    listed = {f["id"] for f in plants}
+    if {f for f in previous if f.startswith("ct:")} - listed:
+        raise ValueError("Refinery missing from the Climate TRACE list")
+    for site in [*plants, *mine_sites(cache, cross, icmm_audit)]:
+        iso = site["country_iso3"]
+        sequence[site["id"]] = len(sequence)
+        if iso in STAGED:
+            if site["facility_type"] == "oil_refinery" and iso in REFINERY_DETAIL:
+                africa_energy.refinery_owners(site, cache, {})
+            fresh.append(site)
+            continue
+        known = previous.get(site["id"])
+        fields = ("name", "location", "metrics", "commodities", "country_iso3", "source")
+        if known is None or any(known[k] != site[k] for k in fields):
+            raise ValueError(("Published public record changed", site["id"]))
+
+    replaced = {f["id"] for f in fresh}
+    lost = {f["id"] for iso in STAGED for f in shards.get(iso, []) if prefix(f["id"]) in ("ct", "icmm")} - replaced
+    if lost:
+        raise ValueError(("Published CIS site removed", lost))
+    for name in ("missing_points", "near_border", "mismatches"):
+        audit[name] = [r for r in audit[name] if (r["id"] if isinstance(r, dict) else r) not in replaced]
+    for iso in STAGED:
+        shards[iso] = [f for f in shards.get(iso, []) if f["id"] not in replaced]
+    for site in fresh:
+        check(world, site, audit)
+        shards[site["country_iso3"]].append(site)
+    for name in ("missing_points", "near_border", "mismatches"):
+        audit[name] = in_order(audit[name], sequence)
+    records = {f["id"]: f for rows in shards.values() for f in rows}
+    audit["counts"] = {k: n for k, n in zip(audit["counts"], [0] * len(audit["counts"]))}
+    for k, n in Counter(f["geo_check"] or "no_point" for f in records.values()).items():
+        audit["counts"][k] = n
+    distances = [r["own_km"] for r in audit["near_border"]] + [
+        r["own_km"] for r in audit["mismatches"] if r["reason"] == "outside_tolerance"]
+    audit["within_km"] = {str(k): sum(d <= k for d in distances) for k in (5, 10, 15, 20, 25, 30)}
+    audit["outside_nonoffshore"] = len(distances)
+    audit["icmm"] = icmm_audit
+
+    queue, related = review(records, audit)
+    for fid, site in records.items():
+        site["related_iso3"] = related[fid]
+    # Key order of the full build: historical regions first, then the pending ones.
+    ordered = {}
+    for key, value in audit.items():
+        if key not in GEM_PENDING:
+            ordered[key] = value
+        if key == "oceania":
+            for name in GEM_PENDING:
+                ordered[name] = dict(countries=coverage(shards, REGIONS[name]))
+    audit = ordered
+    references = manifest["rare_earth_refinery_references"]
+    groups = defaultdict(list, shards)
+    reports = attach_history(cache, cross, groups, audit)
+    summary = summaries(cache, cross, groups, audit)
+    audit["regional_metals"] = regional_metals(groups, references)
+    index = country_index(groups, display.countries, set(icmm_audit["mine_country_rows"]), references)
+
+    manifest.update(sources=BUILD_SOURCES, regional_detail={k: list(v) for k, v in REGIONS.items()},
+                    regional_types=REGIONAL_TYPES, metal_regions=list(REGIONS), production_reports=reports)
+    manifest["country_summary"].update(regions=list(REGIONS), extra_products=EXTRA_PRODUCTS)
+    files = {"manifest.json": manifest, "index.json": index, "country_summary.json": summary, QUEUE_PATH: queue,
+             "audit/geo_check_report.json": audit}
+    for iso, rows in groups.items():
+        files[f"countries/{iso}.json"] = sorted(rows, key=lambda f: f["id"])
+    guard(old, files)
+    return files
+
+
+def guard(old, files):
+    canon = lambda v: json.dumps(v, ensure_ascii=False, sort_keys=True)
+    for name, obj in files.items():
+        if name.startswith("countries/"):
+            if Path(name).stem not in STAGED and canon(obj) != canon(old[name]):
+                raise ValueError(("Another country changed", name))
+        elif name in ("index.json", "country_summary.json"):
+            for iso, value in old[name].items():
+                if iso not in STAGED and canon(obj[iso]) != canon(value):
+                    raise ValueError(("Another country changed", name, iso))
+    for key, src in old["manifest.json"]["sources"].items():
+        if files["manifest.json"]["sources"][key] != src:
+            raise ValueError(("Pinned source changed", key))
+    for iso in STAGED:
+        was = {f["id"]: f for f in old.get(f"countries/{iso}.json", [])}
+        now = {f["id"]: f for f in files.get(f"countries/{iso}.json", [])}
+        for fid, site in was.items():
+            if fid not in now or any(now[fid][k] != site[k] for k in ("name", "location", "geo_check", "country_iso3")):
+                raise ValueError(("Published site moved", fid))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cache", type=Path, default=CACHE)
+    parser.add_argument("--live-refineries", type=Path,
+                        help="folder with a newer ct-refining.json when the pinned snapshot is unavailable")
+    parser.add_argument("--write-draft", action="store_true")
+    args = parser.parse_args()
+    files = stage(DATA, args.cache, args.live_refineries)
+    changed = 0
+    for name, obj in files.items():
+        raw, dest = encode(name, obj), DATA / name
+        if dest.exists() and dest.read_bytes() == raw:
+            continue
+        changed += 1
+        print("changed", name)
+        if args.write_draft:
+            dest.write_bytes(raw)
+    print(changed, "draft files changed" if args.write_draft else "differences (dry run)")
+
+
+if __name__ == "__main__":
+    main()

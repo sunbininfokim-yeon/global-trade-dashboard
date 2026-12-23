@@ -16,8 +16,10 @@ from latin_america import HISTORY_LINKS as LATIN_HISTORY
 from usgs import EXCLUDED
 from africa import HISTORY_LINKS as AFRICAN_HISTORY
 from russia import HISTORY_LINKS as RUSSIAN_HISTORY, GEM_HISTORY, SAYANOGORSK_UNITS
+from cis import HISTORY_LINKS as CIS_HISTORY
 
-HISTORY_LINKS = {**LATIN_HISTORY, **AFRICAN_HISTORY, **RUSSIAN_HISTORY, **PACIFIC_HISTORY}
+HISTORY_LINKS = {**LATIN_HISTORY, **AFRICAN_HISTORY, **RUSSIAN_HISTORY, **PACIFIC_HISTORY,
+                 **CIS_HISTORY}
 
 # Source facility ID -> ICMM ID, ISO3 and exact source name. Never match by distance.
 LINKS = {
@@ -227,7 +229,7 @@ def regional_metals(shards, references):
     for region, scope in REGIONS.items():
         items = [f for iso in scope for f in shards.get(iso, []) if f["facility_type"] in TYPES]
         products = {}
-        for commodity in PRODUCTS + (("uranium_ore",) if region in ("africa", "russia", "oceania") else ()):
+        for commodity in PRODUCTS + (("uranium_ore",) if region in ("africa", "russia", "oceania", "cis_central_asia") else ()):
             selected = [f for f in items if commodity in f["commodities"]]
             values = [m for f in selected for m in f["metrics"] if m["commodity"] == commodity]
             products[commodity] = dict(

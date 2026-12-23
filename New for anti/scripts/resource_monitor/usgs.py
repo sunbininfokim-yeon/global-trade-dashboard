@@ -6,11 +6,12 @@ from io import StringIO
 
 from fetch_gem import SOURCES, verify
 from metals import EXTRA_PRODUCTS, PRODUCTS
-from regional import REGIONS, AFRICA, OCEANIA, MENA, SEA
+from regional import REGIONS, AFRICA, OCEANIA, MENA, SEA, CIS
 from oceania_links import YEARBOOK_LINKS as PACIFIC_LINKS
 from latin_america import YEARBOOK_LINKS
 from africa import YEARBOOK_LINKS as AFRICAN_LINKS
 from russia import YEARBOOK_LINKS as RUSSIAN_LINKS
+from cis import YEARBOOK_LINKS as CIS_LINKS
 
 COUNTRY = "Country (Short Form) or Locality"
 PRODUCT = "Level 2 (Commodity)"
@@ -31,6 +32,7 @@ LINKS = {
     **AFRICAN_LINKS,
     **RUSSIAN_LINKS,
     **PACIFIC_LINKS,
+    **CIS_LINKS,
     "SAU0013": ("Al Ba'itha Mine", "07911", "Al Ba’itha"),
     "SAU0012": ("Az Zabirah Mine", "22692", "Zabirah Mine"),
     "SAU0036": ("Jabal Sayid Mine", "08349", "Jabal Sayid"),
@@ -172,7 +174,7 @@ def map_entry(uid, entry):
 def country_tables(cache, cross, data, counts):
     for r in table(cache, "myb_production"):
         product = NATIONAL_MYB.get(r[PRODUCT])
-        if r[PRODUCT] == "Uranium" and r[COUNTRY] in ("Namibia", "Niger", "Russia", "Australia"):
+        if r[PRODUCT] == "Uranium" and r[COUNTRY] in ("Namibia", "Niger", "Russia", "Australia", "Kazakhstan", "Uzbekistan"):
             if (r["Level 3 (Type)"], r["Commodity Unit"]) != ("Mine", "U content"):
                 raise ValueError(r["ObjectID"])
             product = "uranium_ore"
@@ -259,7 +261,7 @@ def match_sites(cache, cross, data, shards, counts):
         row = dict(id=uid, row=r["Global Entry"], name=name, source="myb_sites", linked_id=target,
                    operator=r["Major Operating Company"] or None, location_text=r["Location Description"] or None,
                    type=r["Feature Type"], status_raw=r["Facility Status"], product=r["Level 5 (Form)"] or None)
-        if iso in AFRICA + OCEANIA + MENA + SEA or iso in {"RUS", "SAU"}:
+        if iso in AFRICA + OCEANIA + MENA + SEA + CIS or iso in {"RUS", "SAU"}:
             owners = equity(r)
             if uid == "RUS0067":
                 # USGS facility table and narrative identify different parent groups.

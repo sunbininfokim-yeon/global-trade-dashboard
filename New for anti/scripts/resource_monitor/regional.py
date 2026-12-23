@@ -18,8 +18,12 @@ RUSSIA = ("RUS",)
 # UN M49 region 009. Some territories have no feature in the display map.
 OCEANIA = tuple(("ASM AUS CCK COK CXR FJI FSM GUM HMD KIR MHL MNP NCL NFK NIU NRU NZL PCN "
                  "PLW PNG PYF SLB TKL TON TUV UMI VUT WLF WSM").split())
+# First CIS stage. Ukraine and Mongolia are separate regions, not CIS members.
+CIS = tuple("KAZ UZB TKM AZE KGZ TJK ARM GEO MDA BLR".split())
 REGIONS = {"mena": MENA, "southeast_asia": SEA, "latin_america": LATAM, "africa": AFRICA, "russia": RUSSIA,
-            "oceania": OCEANIA}
+            "oceania": OCEANIA, "cis_central_asia": CIS}
+# Their GEM project, history and furnace sheets have not been read yet. Basic GEM points stay as published.
+GEM_PENDING = ("cis_central_asia",)
 STEEL_REGIONS = ("mena", "latin_america", "africa", "russia", "oceania")
 STEEL_SCOPE = {iso for name in STEEL_REGIONS for iso in REGIONS[name]}
 HISTORIES = {"southeast_asia": SEA, "latin_america": LATAM, "africa": AFRICA, "russia": RUSSIA,
@@ -69,7 +73,7 @@ def clean(value):
     return value
 
 
-REGIONAL_TYPES = {name: [*EXTRACTION, "steel_plant"] if name in STEEL_REGIONS else list(EXTRACTION)
+REGIONAL_TYPES = {name: [] if name in GEM_PENDING else [*EXTRACTION, "steel_plant"] if name in STEEL_REGIONS else list(EXTRACTION)
                   for name in REGIONS}
 
 
@@ -164,7 +168,15 @@ def add_furnaces(cache, shards, cross, rows):
             book.close()
 
 
+def pending_coverage(shards, scope):
+    # Report what is on the map without implying that GEM detail was checked.
+    return {iso: dict(status="gem_detail_pending", types=dict(sorted(Counter(
+        f["facility_type"] for f in shards.get(iso, [])).items()))) for iso in scope}
+
+
 def coverage(shards, scope=MENA):
+    if any(scope == REGIONS[name] for name in GEM_PENDING):
+        return pending_coverage(shards, scope)
     countries = {}
     for iso in scope:
         items = [f for f in shards.get(iso, []) if in_scope(iso, f["facility_type"])]
