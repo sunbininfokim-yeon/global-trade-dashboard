@@ -49,7 +49,7 @@ NEEDED = {"BS": {"assets", "liabilities"}, "IS": {"net_income"}, "CF": {"cfo"}}
 
 def _label(cell: str) -> str:
     s = (cell or "").replace(" ", "").replace("\xa0", "")
-    s = re.sub(r"^([ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫ]+|[IVX]+\.|\(?\d+\)|\d+\.|[가-하]\.|[①-⑳])\.?", "", s)
+    s = re.sub(r"^([ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫ]+|[IVXl]+\.|\(?\d+\)|\d+\.|[가-하]\.|[①-⑳])\.?", "", s)
     s = re.sub(r"\((주석?|註)[\d,~\s.주]*\)|\(\*\d*\)|\*\d*$", "", s)
     return s.strip(".:")
 
@@ -171,24 +171,53 @@ def _name(raw: str) -> str:
 _HOLDER_ROW = re.compile(r"([가-힣A-Za-z㈜()][가-힣A-Za-z㈜().,&' -]*?)\s+([\d,]{3,})\s+(\d{1,3}(?:\.\d+)?)(?:\s+[\d,]{3,}\s+\d{1,3}(?:\.\d+)?)?(?=\s|$)")
 
 
+def _holder_table(doc: str) -> list[tuple[str, float | None, float]]:
+    """'주주명(주주) | 주식수 | 지분율' 표. 형식이 회사마다 달라 지분율 합이 100% 안팎일 때만 받는다."""
+    from .industry_kpi import _num, _tables
+    for rows, _, _ in _tables(doc):
+        head = "|".join(re.sub(r"\s+", "", c) for r in rows[:2] for c in r)
+        if not re.search(r"(?:^|\|)(?:주요)?주주(?:명|의?성명)?(?:\||$)", head) or "지분율" not in head and "지분비율" not in head:
+            continue
+        out = []
+        for row in rows[1:]:
+            cells = [re.sub(r"\s+", " ", c).strip() for c in row]
+            name = next((c for c in cells if c and _num(re.sub(r"[주좌]$", "", c)) is None and not re.fullmatch(r"보통주|우선주|지분율.*|[-–—]|.*주식수.*", c)), "")
+            key = re.sub(r"\s+", "", name)
+            if not name or re.fullmatch(r"(?:합|총|소)?계", key):
+                continue
+            nums = [(v, c) for c in cells for v in [_num(re.sub(r"(?<=\d)\s*[주좌]$", "", c))] if v is not None]
+            i = next((i for i, (v, c) in enumerate(nums) if 0 < v <= 100 and (i or "%" in c)), None)
+            if i is not None:
+                out.append((re.sub(r"\s*\(\*\d*\)", "", name), nums[0][0] if i else None, nums[i][0] / 100))
+        if out and 0.97 <= sum(x[2] for x in out) <= 1.01:
+            return out
+    return []
+
+
 def audit_shareholders(doc: str, entity: str = "") -> list[dict]:
     """'주주명 … 합 계' 표의 당기 열. entity(회사 자신) 이름 행은 자기주식으로 표시한다."""
     t = _plain(doc)
+    self_key = re.sub(r"㈜|\(주\)|주식회사|\s", "", entity)
+
+    def kind_of(name):
+        key = re.sub(r"㈜|\(주\)|주식회사|\s", "", name)
+        return "treasury" if key == "자기주식" or self_key and key == self_key else "rest" if re.fullmatch(r"기타|기타주주|소액주주", key) else "holder"
+
+    table = _holder_table(doc)
+    if table:
+        return [{"name": n, "shares": s, "ratio": round(p, 6), "kind": kind_of(n)} for n, s, p in table]
     m = re.search(r"주주명\s.*?지분율\s*\(%\)(?:\s*보유주식수\s*\(주\)\s*지분율\s*\(%\))?", t)
     if not m:
         return []
     end = re.search(r"합\s*계", t[m.end(): m.end() + 3000])
     body = t[m.end(): m.end() + (end.start() if end else 1500)]
-    self_key = re.sub(r"㈜|\(주\)|주식회사|\s", "", entity)
     out = []
     for nm, sh, pct in _HOLDER_ROW.findall(body):
         name = _name(nm)
         ratio = float(pct) / 100
         if not (0 < ratio <= 1):
             continue
-        key = re.sub(r"㈜|\(주\)|주식회사|\s", "", name)
-        kind = "treasury" if self_key and key == self_key else "rest" if re.fullmatch(r"기타|기타주주|소액주주", key) else "holder"
-        out.append({"name": name, "shares": number(sh), "ratio": round(ratio, 6), "kind": kind})
+        out.append({"name": name, "shares": number(sh), "ratio": round(ratio, 6), "kind": kind_of(name)})
     return out
 
 
