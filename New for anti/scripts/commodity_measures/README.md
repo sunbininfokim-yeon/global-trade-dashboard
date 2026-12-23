@@ -12,6 +12,7 @@ python3 -m unittest discover -s "New for anti/scripts/commodity_measures/tests"
 - `catalogue/<품목>.json`이 원본이다. 품목마다 파일 하나. `scripts/`는 배포본에서 빠진다.
 - **지금은 전 항목이 `needs_review`라 `build` 결과가 비어 있다.** 정부 원문을 대조한 항목만 `status`를 바꾸고
   `sources`와 `last_verified`를 채운다. 비어 있으면 검증이 실패한다.
+- **보도는 보조 근거다.** 출처마다 `basis`를 `official`(읽어 본 정부 원문) 또는 `reported`로 적는다. 공식 출처가 하나도 없으면 공개할 수 없다.
 - `candidates`는 `commodity_reports_v1.json`의 제목에서 후보만 찾는다. 발동 기록은 사람이 원문을 읽고 `events`에 넣는다.
 - 수출 금지·쿼터·수출세·통관은 `route: export_controls`로 나온다. 이 카드에 넣지 않고 수출통제 모니터에서 다룬다.
 - 화면용 JSON과 자동 실행은 아직 없다.

@@ -96,9 +96,12 @@ def check(doc, commodity):
         for source in m["sources"]:
             if not is_url(source.get("url")) or not source.get("label"):
                 bad("source needs label and url")
+            if source.get("basis") not in EVENT_BASES:
+                bad(f"source basis {source.get('basis')!r} not allowed")
         if m["status"] != "needs_review":
-            if not m["sources"]:
-                bad("a reviewed measure needs a source")
+            # Press reports are auxiliary: they may accompany an official text, not replace it.
+            if not any(s.get("basis") == "official" for s in m["sources"]):
+                bad("a reviewed measure needs an official source")
             if not is_date(m["last_verified"]):
                 bad("a reviewed measure needs last_verified")
             if m["kind"] == "government_measure" and not m["issuer"]:

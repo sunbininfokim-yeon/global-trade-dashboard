@@ -21,7 +21,7 @@ class Catalogue(unittest.TestCase):
     def reviewed(self):
         doc = copy.deepcopy(self.doc)
         doc["measures"][0].update(status="in_force", last_verified="2026-12-23",
-                                  sources=[{"label": "a", "url": "https://example.org"}])
+                                  sources=[{"label": "a", "url": "https://example.org", "basis": "official"}])
         return doc, doc["measures"][0]
 
     def test_catalogue_is_valid(self):
@@ -32,8 +32,15 @@ class Catalogue(unittest.TestCase):
         self.assertEqual(M.check(doc, "thermal_coal"), [])
         m["sources"], m["last_verified"] = [], None
         text = "\n".join(M.check(doc, "thermal_coal"))
-        self.assertIn("needs a source", text)
+        self.assertIn("needs an official source", text)
         self.assertIn("needs last_verified", text)
+
+    def test_press_report_alone_cannot_publish(self):
+        doc, m = self.reviewed()
+        m["sources"][0]["basis"] = "reported"
+        self.assertIn("needs an official source", "\n".join(M.check(doc, "thermal_coal")))
+        m["sources"].append({"label": "b", "url": "https://example.org/b", "basis": "official"})
+        self.assertEqual(M.check(doc, "thermal_coal"), [])
 
     def test_event_without_url_or_real_date_fails(self):
         doc, m = self.reviewed()
