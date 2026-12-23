@@ -488,3 +488,65 @@ ISO_A3가 -99인 22건은 audit.boundary_exceptions에 남긴다. 프랑스와 �
 - **항만**: 밴쿠버(2022~2024 품목별 물량)는 이용 조건 페이지를 열 수 없었고 프린스루퍼트는 모든 권리 보유로 적혀 있다. 멕시코 datos.gob.mx는 자동 접속을 거부했다.
 - **시추공**: IHFC의 미국 육상 지점은 5곳, 캐나다와 그린란드는 0곳이다. USGS의 시추 집계와 EIA의 생산 유정 수는 원자료가 IHS Markit과 Enverus라 이 저장소의 제외 규칙에 걸린다.
 - **주석(멕시코)**: INEGI가 전 기간 0으로 적었으나 생산이 없다는 뜻인지 설명이 없어 뺐다.
+
+## 동북아 · 2026-12-23
+
+| 출처 | 쓰는 것 | 이용 조건 |
+|---|---|---|
+| EIA International | 연간 원유·가스·석탄, 월간 원유와 NGPL | 미국 정부 저작물 |
+| USGS MYB III 2024, MCS 2026 | 금속·희토류·흑연·우라늄·철광석·조강, 시설 목록 | CC0 |
+| [USGS 인도·태평양 GIS](https://www.sciencebase.gov/catalog/item/65caa1aed34ef4b119cb3427) | 한국 5곳, 대만 2곳의 좌표 | 미국 정부 저작물 |
+| [USGS 희토류 산출지](https://www.sciencebase.gov/catalog/item/5a0c5a0de4b09af898cd15d2) | 중국 69곳, 일본 4곳, 한국 8곳 | CC0 |
+| [Climate TRACE](https://climatetrace.org/terms) | 정유소 181곳의 위치·처리용량·소유주. 지분율과 기준일은 없다. | CC BY 4.0 |
+| IHFC R2024, VLIZ 해양 경계 | 과거 탐사 시추 지점 172곳 | CC BY 4.0 |
+| [대만 경제부 에너지서 월간 에너지 공급](https://data.gov.tw/dataset/11765) | 원유·천연가스 자체 생산, 2007-01~ | [정부자료개방 라이선스 1.0](https://data.gov.tw/license). CC BY 4.0과 호환된다고 명시 |
+
+넣지 않은 자료:
+
+- **EIA STEO**: 동북아 국가의 원유 생산 계열이 없다. 중국은 액체연료 전체 공급(`PAPR_CH`)만 있어 정의가 다르다.
+- **일본 경제산업성 월간 통계**: 사이트가 자동 접속을 모두 403으로 거부해 이용 조건 원문과 파일을 확인하지 못했다.
+- **중국 국가통계국**: 검색 결과로 본 이용 조건은 출처 표시 후 사용을 허용하지만 2013년 문답은 상업적 사용을 막는다. 두 문구가 달라 보류했다.
+- **한국 월간 생산**: 이용 조건이 확인되는 국내 원유·가스·석탄 월간 생산 자료를 찾지 못했다.
+- **텅스텐**: USGS 값은 있으나 화면 품목 키가 없다.
+- **유료 원자료를 인용한 USGS 시설 행**: 기존 제외 규칙에 따라 뺐다. 한국 납 제련 실적 문장도 같은 이유로 뺐다.
+
+## 남아시아 · 2026-12-23
+
+| 자료 | 사용 범위 | 이용 조건 |
+|---|---|---|
+| [EIA International](https://www.eia.gov/international/data/world) 연간·월간 CSV | 원유·건성 가스·석탄 2000~2025, 월간 원유와 NGPL. 해시는 기존 고정판과 같다. 인도 월간 원유는 2007년까지 원출처가 IEA라서 2008-01부터 쓴다. 파키스탄 가스 2014·2015·2018년은 Cedigaz 값이라 비워 두었다. 아프가니스탄 가스는 2020년에서 끝난다. | 미국 정부 저작물 |
+| [USGS MYB III 2024](https://doi.org/10.5066/P1KEQASH), [MCS 2026](https://doi.org/10.5066/P1WKQ63T) | 국가 생산량, 매장량, 시설 참조와 지분. 인도 우라늄은 U 함유량이다. | CC0 1.0 |
+| [ICMM Global Mining Dataset v2](https://www.icmm.com/global-datasets/mining-metals-facilities) | 인도 제련소 15곳과 가공 시설 2곳 추가, 집단명 | CC BY 4.0 |
+| [Climate TRACE](https://climatetrace.org/terms) | 정유소 30곳의 처리용량과 소유주. 지분율과 기준일은 없다. CPCL Cauvery Basin의 용량 0은 출처 값이다. | CC BY 4.0 |
+| [Jasansky 외](https://zenodo.org/records/7368443) | 인도 10곳의 회계연도 실적 124건 | CC BY 4.0 |
+| [IHFC 2024 v2026.03](https://doi.org/10.5880/fidgeo.2024.014) | 인도의 과거 탄화수소 탐사 시추 지점 6곳 | CC BY 4.0 |
+| [VLIZ Marine Regions](https://www.marineregions.org/disclaimer.php) | 해상 지점의 위치 대조. 법적 경계 판단이 아니다. | CC BY 4.0 |
+
+EIA STEO에는 일곱 나라의 월간 원유가 없다. 스리랑카·네팔·부탄·아프가니스탄의 원유 0은 EIA가 0으로 보고한 값이다.
+USGS는 인도 광물 가운데 티타늄·지르코늄에만 회계연도 주석을 달았다. 이 화면의 품목에는 그 주석이 없다.
+
+넣지 않은 자료(2026-12-23에 이용 조건 원문을 읽었다):
+
+- **석탄부** [Website Policy](https://coal.gov.in/website-policy): "Contents of this website may not be reproduced partially or fully, without due permission from the Ministry of Coal". 월간 석탄 통계를 싣지 않았다.
+- **PPAC**: [Website Policies](https://ppac.gov.in/website-policies)는 "may be reproduced free of charge after taking proper permission by sending a mail to us", [Terms & Conditions](https://ppac.gov.in/terms-conditions)는 "may be reproduced free of charge"다. 두 문서가 달라 엄격한 쪽을 따랐다.
+- **data.gov.in**: PPAC가 올린 [월간 원유 생산](https://www.data.gov.in/resource/monthly-indigenous-crude-oil-production)(회사별, 천 톤, 잠정치 포함)은 Government Open Data License - India다. 파일 직접 내려받기는 HTTP 403이고 robots.txt가 모든 자동 접속을 막는다. 내려받기 양식과 API 키가 필요하며 대신 제출하지 않았다.
+- **인도 광산국(IBM)**: 월간 광물 생산 통계(MSMP)는 내려받을 수 있다. [자료 공유 정책](https://ibm.gov.in/IBMPortal/pages/Data_Sharing_Policy_of_IBM)은 공개 원칙만 적고 재배포를 명시하지 않으며 사이트에 모든 권리 보유 표시가 있다. 값은 당월 잠정치이고 다음 달에 수정된다.
+
+## 동남아 보강 · 2026-12-24
+
+모두 기존 고정판이며 새로 받은 원본은 없다.
+
+| 자료 | 사용 범위 | 이용 조건 |
+|---|---|---|
+| [Jasansky 외](https://zenodo.org/records/7368443) | 인도네시아 탄광 36곳(2000~2020)과 금속 시설 5곳의 연간 실적 486건. Mt Muro는 2009년부터 7월~6월 회계연도다. | CC BY 4.0 |
+| [USGS MYB III 2024](https://doi.org/10.5066/P1KEQASH) | 시설 참조 93개 ID 추가 연결, 2024년 운영사와 지분 | CC0 1.0 |
+| [USGS Indo-Pacific GIS](https://doi.org/10.5066/P13YRCDU) | 52곳의 좌표. S&P 자료를 인용한 행은 제외했다. | 미국 정부 저작물 |
+
+넣지 않은 자료:
+
+- **태국 갈탄 월간**: 태국 에너지정책기획국(EPPO) 목록에 `Open Data Common`으로 올라 있다는 것까지 검색으로 확인했다. 접속이 허용되지 않아 원문을 읽지 못했다.
+- **말레이시아**: 통계청 공개 자료의 광물 생산은 연간이다. 월간 물량 자료는 찾지 못했다.
+- **인도네시아 석탄·니켈**: 이용 조건이 적힌 월간 자료를 찾지 못했다.
+- **베트남**: 통계청 사이트는 저작권 보유와 출처 표시만 적고 재배포를 허가하지 않는다. 검색 결과로만 확인했다.
+- **좌표 없는 유·가스전 29곳**: USGS 인도태평양 GIS 전체에서 이름을 찾았으나 맞는 유전이 없었다. GeoNames, Wikidata, 호주 정부 자료는 접속이 허용되지 않아 확인하지 못했다.
+- **시추공(BRN LAO MMR SGP)**: IHFC에 채택할 지점이 없다. USGS의 미얀마 기록 33건은 광구 대표점이라 시추공으로 쓰지 않았다.

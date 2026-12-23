@@ -7,6 +7,7 @@ from pyogrio.raw import read as read_gdb
 
 from africa import GIS_LINKS
 from fetch_gem import SOURCES, verify
+import southeast_asia
 from usgs import COUNTRY, EXCLUDED, map_entry, site_product, table
 
 # Annual ID -> older GIS ID, GIS product, exact GIS name and annual name.
@@ -22,6 +23,15 @@ ASIA_POINTS = {
     "VNM0232": ("VNM029", "Rare Earths", "Plant in Song Binh", "Plant in Song Bing"),
     "VNM0237": ("VNM162", "Rare Earths", "Plant in Quan Ngang Industrial Park", "Plant in Quan Ngang Industrial Park"),
     "VNM0091": ("VNM163", "Cobalt", "Ban Phuc Nickel Mine (Ta Khoa Mine)", "Ban Phuc nickel mine"),
+    # Onsan sites are held: several operators there and an ICMM group already covers part of them.
+    "KOR0038": ("KOR074", "Gold", "Eunsan Mine", "Eunsan Mine"),
+    "KOR0039": ("KOR076", "Gold", "Gasa-Do Mine", "Gasa-do Mine"),
+    "KOR0048": ("KOR067", "Zinc", "Gukjeon Mine", "Guk-jeon Mine"),
+    "KOR0055": ("KOR071", "Nickel", "Refinery in Hamam", "Plant in Haman"),
+    "KOR0091": ("KOR041", "Zinc", "Kumho Mine", "Kumho Mine"),
+    "TWN0016": ("TWN028", "Lead", "Smelter in Anle District", "Plant in Keelung City"),
+    "TWN0017": ("TWN026", "Lead", "Smelter in Daliao District", "Plant in Kaohsiung City"),
+    **southeast_asia.POINTS,
 }
 WD_POINTS = {
     "COD0031": ("Q138158169", "copper", "Kamoa-Kakula Copper Complex", "Kakula-Kamoa Copper Complex"),
@@ -34,8 +44,12 @@ DIVISION_PAIRS = {
     "MDG0027": ("Toamasina", "Atsinanana"),
     "MDG0028": ("Toamasina", "Atsinanana"),
     "MDG0040": ("Toliary", "Anosy"),
+    "TWN0016": ("Keelung City [Taiwan Province]", "Keelung"),
+    "TWN0017": ("Kaohsiung City", "Kaohsiung"),
+    **southeast_asia.DIVISIONS,
 }
 OPERATOR_PAIRS = {
+    "KOR0091": ("Seongan M&P Korea", "SungAn M&P Korea Corp."),
     "ZMB0050": ("Chambishi Copper Smelter Co. Ltd.", "Chambishi Copper Smelter Co., Ltd."),
     "NAM0039": ("Swakop Uranium (Pty) Ltd.", "Swakop Uranium (Pty.) Ltd."),
     "MDG0032": ("Bass Metals Ltd.", "Greenwing Resources Ltd."),
@@ -46,6 +60,7 @@ OPERATOR_PAIRS = {
     "ZWE0094": ("Zimbabwe German Graphite Mines (Private) Ltd.", "Zimbabwe German Graphite Mines (Pvt.) Ltd."),
     "VNM0148": ("Vietnam Rare Earth Co., Ltd. (VERX)", "Vietnam Rare Earth Co., Ltd. (VREX)"),
     "VNM0152": ("Ha Tinh Minerals and Trading Corp.", "Ha Tinh Minerals and Trading JSC"),
+    **southeast_asia.OPERATORS,
 }
 
 
@@ -106,7 +121,10 @@ def from_layer(cache, cross, annual, key, links, prefix, attr, confidence):
         r = dict(zip(meta["fields"], row))
         gis[r["FeatureUID"], r[attr]].append(r)
     for uid, (gid, product, old_name, new_name) in links.items():
-        point, = [p for p in gis[gid, product] if p["FeatureNam"] == old_name]
+        point, *repeats = [p for p in gis[gid, product] if p["FeatureNam"] == old_name]
+        same = ("Longitude", "Latitude", confidence, "ADM1", "OperateNam")
+        if any(p[k] != point[k] for p in repeats for k in same):
+            raise ValueError(f"Several locations for {gid}")
         if key == "africa_gis" and (point["LocSource1"] not in {
                 "USGS Global GeoDB", "USGS Global GeoDB, revised", "Google Earth",
                 "Google Earth-105", "Google Earth-178/179", "Google Earth-104", "Google Earth-172",
@@ -130,17 +148,17 @@ def from_layer(cache, cross, annual, key, links, prefix, attr, confidence):
         if uid == "ZMB0050" and kind == "processing_plant":
             kind = "smelter"
         products = sorted({site_product(r) for r in rows})
-        expected = "uranium_ore" if product == "Uranium" else product.replace(" elements (REE)", "s").lower().replace(" ", "_")
+        expected = "uranium_ore" if product == "Uranium" else product.strip().replace(" elements (REE)", "s").lower().replace(" ", "_")
         if expected not in products:
             raise ValueError(uid)
         # The GIS repeats one coordinate across multiple Chambishi installations.
-        accuracy = "approximate" if uid == "ZMB0050" else {"E": "exact", "A": "approximate"}[point[confidence]]
+        accuracy = "approximate" if uid == "ZMB0050" or uid in southeast_asia.APPROXIMATE else {"E": "exact", "A": "approximate"}[point[confidence]]
         source = {k: SOURCES["myb_sites"][k] for k in ("dataset", "release", "url", "license")}
         yield dict(id="usgs:" + uid, name=new_name, facility_type=kind, commodities=products,
                    country_iso3=iso, shared_with=[], status="unknown", status_raw=status,
                    operator=rows[0]["Major Operating Company"], owners=None, metrics=[], source=source,
                    location=dict(lon=round(float(point["Longitude"]), 5), lat=round(float(point["Latitude"]), 5),
                                  accuracy=accuracy, setting="unknown"),
-                   detail=dict(usgs_refs=[uid], subnational=rows[0]["First-Level Administrative Division Name"],
+                   detail=dict(usgs_refs=[uid], subnational=None if divisions[1] == "NA" else divisions[1],
                                location_source_key=key,
                                location_source_id=gid, location_name=old_name, location_raw=point[confidence]))

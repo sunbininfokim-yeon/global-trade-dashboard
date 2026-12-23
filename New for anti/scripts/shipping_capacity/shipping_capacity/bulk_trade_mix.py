@@ -56,6 +56,7 @@ PORTWATCH_PORTS_URL = "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest
 PORT_FIELDS = ("portcalls_dry_bulk", "portcalls_tanker", "import_dry_bulk", "export_dry_bulk", "import_tanker", "export_tanker")
 LANES_PATH = DATA / "bulk_lanes_v1.json"
 OUTPUT_PATH = DATA / "bulk_trade_mix_v1.json"
+CROP_STAGES_PATH = DATA / "crop_stages_v1.json"
 CAPACITY_PATH = DATA / "shipping_capacity_v1.json"
 ANNUAL_URL = "https://comtradeapi.un.org/data/v1/get/C/A/HS"
 RAW_FIELDS = ["year", "hs", "reporter", "partner", "flow", "net_wgt_kg", "value_usd", "wgt_estimated"]
@@ -307,6 +308,35 @@ def port_for(country: dict[str, Any] | None, seg: str, partner_group: str | None
     return (country.get("ports") or {}).get(seg, country.get("port"))
 
 
+def node(countries: dict[str, dict[str, Any]], iso3: str, seg: str) -> dict[str, Any] | None:
+    """The country as an economy on the map for this cargo; one with ``segments`` counts only for those."""
+
+    c = countries.get(iso3)
+    return c if c and ("segments" not in c or seg in c["segments"]) else None
+
+
+def min_lane_t(config: dict[str, Any], seg: str) -> float:
+    """Pairs below this a year are counted, not drawn; a segment can set its own floor."""
+
+    return next((s["min_lane_t"] for s in config["segments"] if s["id"] == seg and "min_lane_t" in s), MIN_LANE_T)
+
+
+def harvests(config: dict[str, Any], stages: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """Harvest windows of the exporters named in config, from the crop-stage calendar."""
+
+    out = []
+    for row in config.get("harvest_regions", []):
+        windows = []
+        for ref in row["regions"]:
+            region, crop = ref.split(":")
+            for entry in ((stages or {}).get("regions") or {}).get(region, []):
+                if entry["crop"] == crop:
+                    windows += [{"area_ko": entry["area_ko"], "start": s["start"], "end": s["end"]} for s in entry["stages"] if s["kind"] == "harvest"]
+        if windows:
+            out.append({"segment": row["segment"], "country": row["country"], "windows": windows})
+    return out
+
+
 def port_options(country: dict[str, Any] | None, seg: str, partner_group: str | None,
                  partner: str | None, role: str, sea_t: float) -> list[tuple[str, float]]:
     """Ports a pair's cargo goes through, with each one's share (sums to 1).
@@ -320,10 +350,12 @@ def port_options(country: dict[str, Any] | None, seg: str, partner_group: str | 
         return []
     fixed = any(seg in r["segments"] and partner in r["partners"] and r.get("role") in (None, role)
                 for r in country.get("port_overrides") or [])
-    split = next((s for s in country.get("port_splits") or [] if s["segment"] == seg and s["role"] == role), None)
+    # The first split that fits: one with ``partners`` (countries or groups) serves only them.
+    split = next((s for s in country.get("port_splits") or [] if s["segment"] == seg and s["role"] == role
+                  and ("partners" not in s or partner in s["partners"] or partner_group in s["partners"])), None)
     if fixed or not split:
         return [(single, 1.0)]
-    if sea_t < SPLIT_MIN_T:
+    if sea_t < split.get("min_t", SPLIT_MIN_T):
         return [(max(split["ports"], key=lambda p: p["share"])["port"], 1.0)]
     total = sum(p["share"] for p in split["ports"])
     return [(p["port"], p["share"] / total) for p in split["ports"]]
@@ -496,9 +528,9 @@ def needed_lanes(config: dict[str, Any], mat: dict[str, Any]) -> set[tuple[str, 
     countries = {c["iso3"]: c for c in config["countries"]}
     out = set()
     for (seg, origin, dest), cell in mat["pairs"].items():
-        o, d = countries.get(origin), countries.get(dest)
+        o, d = node(countries, origin, seg), node(countries, dest, seg)
         share, _ = sea_share(config, seg, origin, dest)
-        if not o or not d or share <= 0 or cell["t"] * share < MIN_LANE_T:
+        if not o or not d or share <= 0 or cell["t"] * share < min_lane_t(config, seg):
             continue
         out |= {(a, b, seg, origin, dest) for a, b, _ in port_pairs(o, d, seg, cell["t"] * share)}
     return out
@@ -654,8 +686,9 @@ def calibrate_sizes(config: dict[str, Any], items: list[dict[str, Any]], observe
         if row["reference"]:
             report.append({**row, "shift": 0, "share": 0.0, "model_t_per_call_after": round(model), "skipped": "reference"})
             continue
-        if port in fixed_mix and all(it["seg"] in fixed_mix[port] for it in group):
-            # The config names this port's ship sizes: other cargo (soy, salt) blurs the observation.
+        if port in fixed_mix:
+            # The config names this port's ship sizes: other cargo (soy, salt) blurs the observation,
+            # and that cargo keeps its own representative class.
             report.append({**row, "shift": 0, "share": 0.0, "model_t_per_call_after": round(model), "skipped": "port_mix"})
             continue
         if coverage is not None and coverage < MIN_PORT_COVERAGE:
@@ -726,7 +759,7 @@ def observed_check(config: dict[str, Any], corridor_rows: list[dict[str, Any]], 
 
 def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, Any] | None,
           chokepoints_live: dict[str, Any] | None, raw_meta: dict[str, Any] | None, now: datetime,
-          port_sizes: dict[str, Any] | None = None) -> dict[str, Any]:
+          port_sizes: dict[str, Any] | None = None, crop_stages: dict[str, Any] | None = None) -> dict[str, Any]:
     mat = matrix(config, rows)
     countries = {c["iso3"]: c for c in config["countries"]}
     cls_by_id = classes(config)
@@ -749,7 +782,7 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
         tot["t"] += cell["t"]
         tot["own_t"] += cell["own_t"]
         tot["mirror_t"] += cell["mirror_t"]
-        o, d = countries.get(origin), countries.get(dest)
+        o, d = node(countries, origin, seg), node(countries, dest, seg)
         if not o or not d:
             tot["other_t"] += cell["t"]
             continue
@@ -766,7 +799,7 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
             if cell["t"] >= MIN_LANE_T:
                 pairs_out.append(row)
             continue
-        if sea_t < MIN_LANE_T:
+        if sea_t < min_lane_t(config, seg):
             tot["small_t"] += sea_t  # counted, not drawn or routed
             continue
         combos = port_pairs(o, d, seg, sea_t)
@@ -866,7 +899,7 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
     seg_out = []
     for s in segments(config):
         tot = totals[s["id"]]
-        seg_out.append({**{k: s[k] for k in ("id", "name_ko", "group", "hs", "color") if k in s},
+        seg_out.append({**{k: s[k] for k in ("id", "name_ko", "group", "hs", "color", "parent") if k in s},
                         **({"note_ko": s["note_ko"]} if s.get("note_ko") else {}),
                         "totals": {k: round(v, 1) if k in ("voyages", "ship_years") else round(v) for k, v in tot.items()}})
 
@@ -893,6 +926,8 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
         "class_mix_note_ko": config.get("class_mix_note_ko"),
         "port_splits": [{"country": c["iso3"], **sp} for c in config["countries"] for sp in c.get("port_splits", [])],
         "port_splits_note_ko": config.get("port_splits_note_ko"),
+        "segment_parents": config.get("segment_parents", []),
+        "harvests": harvests(config, crop_stages),
         "sts_hubs": config.get("sts_hubs", []),
         "shadow_fleet": config.get("shadow_fleet"),
         "route_picks": config.get("route_picks", []),
@@ -965,7 +1000,7 @@ def main(argv: list[str] | None = None) -> int:
         LANES_PATH.write_text(json.dumps(lanes, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
         print(f"wrote {LANES_PATH.name}: {len(lanes['lanes'])} lanes", file=sys.stderr)
     capacity = _load(CAPACITY_PATH) or {}
-    payload = build(config, rows, lanes, capacity.get("chokepoints_live"), meta, now, _load(PORT_SIZES_PATH))
+    payload = build(config, rows, lanes, capacity.get("chokepoints_live"), meta, now, _load(PORT_SIZES_PATH), _load(CROP_STAGES_PATH))
     args.output.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     missing = sum(s["totals"]["unrouted_t"] for s in payload["segments"])
     print(f"wrote {args.output.name}: {len(payload['pairs'])} pairs; unrouted {missing / 1e6:.1f} Mt", file=sys.stderr)

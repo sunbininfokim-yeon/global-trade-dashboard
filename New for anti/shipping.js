@@ -3614,6 +3614,7 @@
       { from: 'SAU', to: /^KOR/, cls: /^vlcc$/, text: '라스타누라 → 부산 VLCC 통상 약 20일 (2024년)', name: 'S&P Global', url: 'https://spglobal.com/commodity-insights/en/news-research/latest-news/shipping/071124-waf-east-vs-pg-east-vlcc-premium-steepens-amid-bearish-market-conditions' },
       { from: 'USA_G', to: /^(KOR|JPN|CHN|TWN)/, cls: /^lng/, via: 'panama', text: '사빈패스 → 동북아 LNG선 파나마 경유 24일, 희망봉 경유 38일 (2023년)', name: 'S&P Global', url: 'https://www.spglobal.com/commodity-insights/en/news-research/latest-news/lng/112123-more-asia-bound-us-lng-cargoes-avoid-panama-canal-even-as-red-sea-concerns-rise' },
       { from: 'AUS_PHE', to: /^CHN/, cls: /^capesize$/, text: '호주 → 중국 철광석 왕복 30~35일', name: 'Drewry (Hellenic Shipping News)', url: 'https://www.hellenicshippingnews.com/commencement-of-operations-at-the-simandou-mine-unlocks-a-new-era-of-long-haul-iron-ore-flows/' },
+      { from: 'GIN', to: /^CHN/, cls: /^capesize$/, text: '기니 → 중국 보크사이트 1항차 약 100일로 가정 (2025년). 이 화면의 왕복 일수보다 긴 것은 선적 대기를 넣지 않았기 때문으로 보입니다.', name: 'Hellenic Shipping News', url: 'https://www.hellenicshippingnews.com/guinea-china-bauxite-trade-takes-a-big-bite-of-2025-capesize-tonnage/' },
       { from: 'BRA_TUB', to: /^CHN/, cls: /^(capesize|vloc)$/, text: '브라질 → 중국 철광석 왕복 약 90일', name: 'Hellenic Shipping News', url: 'https://www.hellenicshippingnews.com/capesize-owners-opt-for-shorter-pacific-over-longer-brazil-trips-despite-contango/' }
     ]
   };
@@ -4561,7 +4562,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
   };
 
   // ------------------------------------------------- global bulk flows
-  // bulk_trade_mix.yml: iron ore, coal, grain, bauxite, crude (dirty), clean
+  // bulk_trade_mix.yml: iron ore, coal, wheat, corn, soybeans, bauxite, crude (dirty), clean
   // products and LNG between economies in tonnes (Comtrade annual, max of
   // export and mirror per pair), on the sea route between each commodity's
   // representative ports. Read by ship type -> (tankers: dirty/clean) -> size
@@ -4600,7 +4601,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
       const sizeRows = p => asArray(p.mix).length
         ? p.mix.map(m => ({ ...p, ...m, t: p.t * m.share, parent: p })) : [{ ...p, parent: p }];
       const portPairs = asArray(mix.pairs).flatMap(sizeRows);
-      // Iron ore between big countries is split over several ports at each end (p.split). Those
+      // Cargo with port_splits (iron ore, coal) between big countries is split over several ports at each end (p.split). Those
       // port-to-port rows show once the cargo is chosen; until then a pair is one flow on its main lane.
       const wholePairs = asArray(mix.pairs).flatMap(p => {
         if (!p.split) return sizeRows(p);
@@ -4614,6 +4615,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
       });
       const splitSegs = new Set(asArray(mix.port_splits).map(x => x.segment));
       const byPort = () => splitSegs.has(cargo);
+      const splitNames = () => [...splitSegs].map(id => segOf(id)?.name_ko || id).join('·');
       let allPairs = wholePairs; // draw() swaps in portPairs for a cargo that has port splits
       const ALL = 'ALL';
       // Filters, outermost first.
@@ -4628,7 +4630,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
       let direction = 'out';
       let dest = null;
       let selLane = null;
-      let orePair = null;  // port-to-port table: country pair 'AUS|CHN'
+      let orePair = null;  // port-to-port table: 'coal|AUS|CHN'
       let oreCell = null;  // and the chosen 'loading|discharge' ports
       let lon0 = GMAP.lon0;
       const view = { k: 1, ty: 0 };
@@ -4773,7 +4775,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
 
       // ---- map: each sea lane drawn on its searoute path, arrow = laden direction,
       // labels on the biggest lanes = main cargo · ship size · tonnes.
-      const CARGO_SHORT = { iron_ore: '철광석', coal: '석탄', grain: '곡물', bauxite: '보크사이트', crude: '원유', products: '석유제품', lng: 'LNG', lpg: 'LPG' };
+      const CARGO_SHORT = { iron_ore: '철광석', coal: '석탄', wheat: '밀', corn: '옥수수', soybean: '대두', bauxite: '보크사이트', crude: '원유', products: '석유제품', lng: 'LNG', lpg: 'LPG' };
       const CLASS_SHORT = { vloc: '발레막스', capesize: '케이프', panamax: '파나막스', supramax: '수프라', handysize: '핸디', vlcc: 'VLCC', suezmax: '수에즈막스', aframax: '아프라', lr2: 'LR2', lr1: 'LR1', mr: 'MR', lng: 'LNG선', vlgc: 'VLGC', mgc: 'MGC' };
       const colorOf = sg => colorBy === 'class' ? clsOf(sg.cls)?.color : segOf(sg.seg)?.color;
       // Projected points of a lane copy, and the point/heading a fraction along it.
@@ -5051,7 +5053,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
               <td style="text-align:right">${formatMt(r.t)}</td>
               <td style="text-align:right">${formatNumber(r.voyages, r.voyages < 10 ? 1 : 0)}</td>
               <td style="text-align:right">${departureText(r.voyages)}</td></tr>`).join('')) + (rows.length > 10 ? `<p class="shipping-note">물동량 상위 10개 · 전체 ${formatNumber(rows.length)}개</p>` : ''),
-          notes: `${m.merged ? '<p class="shipping-note"><strong>철광석은 여러 항구로 나뉩니다.</strong> 여기 물동량은 두 나라 전체이고, 거리·기간은 가장 큰 항구 구간의 값입니다. 화물에서 철광석을 고르면 항구별로 나옵니다.</p>' : ''}${byPort() && list.some(p => p.split) ? '<p class="shipping-note"><strong>항구별 물동량은 추정치입니다.</strong> 나라 사이 물동량(공식 통계)을 항만별 처리 비율로 나눴습니다.</p>' : ''}${otherLoadPorts(m)}${VOYAGE_REFS.bulk.filter(x => rows.some(q => x.from === q.from && x.to.test(q.to) && x.cls.test(q.cls) && (!x.via || asArray(q.lane.corridors).includes(x.via)))).map(voyageRef).join('')}${detourDays(m.lane, kn(m), corridorName, id => (observed(id, c?.family)?.vs_baseline ?? 1) < 0.67)}
+          notes: `${m.merged ? `<p class="shipping-note"><strong>${escapeHtml(splitNames())}은 여러 항구로 나뉩니다.</strong> 여기 물동량은 두 나라 전체이고, 거리·기간은 가장 큰 항구 구간의 값입니다. 화물에서 그 화물을 고르면 항구별로 나옵니다.</p>` : ''}${byPort() && list.some(p => p.split) ? '<p class="shipping-note"><strong>항구별 물동량은 추정치입니다.</strong> 나라 사이 물동량(공식 통계)을 항만별 처리 비율로 나눴습니다.</p>' : ''}${otherLoadPorts(m)}${VOYAGE_REFS.bulk.filter(x => rows.some(q => x.from === q.from && x.to.test(q.to) && x.cls.test(q.cls) && (!x.via || asArray(q.lane.corridors).includes(x.via)))).map(voyageRef).join('')}${detourDays(m.lane, kn(m), corridorName, id => (observed(id, c?.family)?.vs_baseline ?? 1) < 0.67)}
             <p class="shipping-note">거리는 대표 항구 사이 최단 바닷길, 통상 기간은 거리 ÷ 선형별 대표 속도 + ${isWeek() ? '이번 주' : '그 달'}의 날씨 여유 ${formatPct(seaMargin(m.lane, m.cls, undefined, m.from).typical * 100, 1)}, 항차는 연간 물동량 ÷ 한 번 적재량으로 계산한 값입니다. 선적 대기·체선은 넣지 않아 실제 왕복은 더 걸립니다. ${seaNote()}</p>`
         });
       };
@@ -5343,16 +5345,18 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
           </svg></div>
           <div class="mix-legend">${krCoal.origins.map(o => `<span><i style="background:${o.color}"></i>${escapeHtml(o.name_ko)}</span>`).join('')}<span>숫자 = ${periodText()} 출항 통상 편도</span><span>점선 = 케이프선이 희망봉으로 도는 길</span></div>`;
       };
-      // ---- 철광석: 적재항 × 하역항 (나라 물동량을 항만 비율로 나눈 추정)
+      // ---- 철광석·석탄·곡물: 적재항 × 하역항 (나라 물동량을 항만 비율로 나눈 추정)
       const orePairs = () => {
-        const seg = splitSegs.has(cargo) ? cargo : 'iron_ore';
-        if (!splitSegs.has(seg) || !segsNow().includes(seg) || (origin === ALL && !byPort())) return [];
-        return asArray(mix.pairs).filter(p => p.split && p.segment === seg && (origin === ALL || (direction === 'in' ? p.destination : p.origin) === origin)).sort((a, b) => b.sea_t - a.sea_t);
+        if (origin === ALL && !byPort()) return [];
+        const ids = segsNow().filter(id => splitSegs.has(id));
+        // Korea's coal has its own port table below.
+        return asArray(mix.pairs).filter(p => p.split && ids.includes(p.segment) && !(krShown() && p.segment === 'coal') && (origin === ALL || (direction === 'in' ? p.destination : p.origin) === origin)).sort((a, b) => b.sea_t - a.sea_t);
       };
       const orePanel = () => {
         const list = orePairs();
         if (!list.length) return '';
-        const idOf = p => `${p.origin}|${p.destination}`;
+        const idOf = p => `${p.segment}|${p.origin}|${p.destination}`;
+        const many = new Set(list.map(p => p.segment)).size > 1;
         const pair = list.find(p => idOf(p) === orePair) || (origin !== ALL && list.find(p => (direction === 'in' ? p.origin : p.destination) === dest)) || list[0];
         const cells = new Map();
         pair.mix.forEach(m => {
@@ -5377,9 +5381,19 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
           const x = cells.get(`${a}|${b}`);
           return x ? `<td data-bflow-ore-cell="${escapeHtml(x.k)}" role="button" tabindex="0" aria-pressed="${x === cell}" style="text-align:right;white-space:nowrap;cursor:pointer${x === cell ? ';outline:1.5px solid #38bdf8;outline-offset:-2px' : ''}"><strong>${formatNumber(days(x), 1)}일</strong><br><small>${formatNumber(x.lane.distance_nm)}nm<br>왕복 ${formatNumber(voyageCycle(x.lane.distance_nm, kn(x.m.class), port, x.lane, x.m.class), 0)}일 · ${formatMt(x.t)}</small></td>` : '<td style="text-align:right">—</td>';
         }).join('')}</tr>`).join('');
-        const basis = asArray(mix.port_splits).filter(x => x.segment === pair.segment && ((x.role === 'export' && x.country === pair.origin) || (x.role === 'import' && x.country === pair.destination)));
+        const groupOf = iso3 => countries.find(c => c.iso3 === iso3)?.group;
+        // Harvest months of the exporter's crop: when its ports are busiest.
+        const harvest = asArray(asArray(mix.harvests).find(h => h.segment === pair.segment && h.country === pair.origin)?.windows);
+        const md = v => { const [m, d] = v.split('-').map(Number); return `${m}월 ${d}일`; };
+        const inHarvest = m => harvest.some(w => { const [a, b] = [Number(w.start.slice(0, 2)), Number(w.end.slice(0, 2))]; return a <= b ? m >= a && m <= b : m >= a || m <= b; });
+        const harvestLine = !harvest.length ? '' : `<p class="shipping-note" style="margin-bottom:4px"><strong>${escapeHtml(name(pair.origin))} ${escapeHtml(segOf(pair.segment)?.name_ko || '')} 수확철</strong></p>
+          <div class="bflow-harvest" role="img" aria-label="수확하는 달: ${Array.from({ length: 12 }, (_, i) => i + 1).filter(inHarvest).join(', ')}월" style="display:grid;grid-template-columns:repeat(12,1fr);gap:2px">${Array.from({ length: 12 }, (_, i) => `<span style="text-align:center;font-size:11px;padding:4px 0;border-radius:3px;${inHarvest(i + 1) ? `background:${segOf(pair.segment)?.color};color:#0b1220;font-weight:600` : 'background:#1e293b;color:#94a3b8'}">${i + 1}<span aria-hidden="true">월</span></span>`).join('')}</div>
+          <p class="shipping-note">${harvest.map(w => `${escapeHtml(w.area_ko)} ${md(w.start)}~${md(w.end)}`).join(' / ')}. 평년 일정이며, 수출은 보통 수확이 시작된 뒤 몇 달에 몰립니다. 아래 물동량과 항차는 연간 값이라 달마다 다릅니다.</p>`;
+        const basis = [['export', pair.origin, pair.destination], ['import', pair.destination, pair.origin]].map(([role, me, other]) =>
+          asArray(mix.port_splits).find(x => x.segment === pair.segment && x.role === role && x.country === me && (!x.partners || x.partners.includes(other) || x.partners.includes(groupOf(other))))).filter(Boolean);
         return panel('PORT TO PORT', `${segOf(pair.segment)?.name_ko || ''} — 어느 항구에서 어느 항구로, 며칠`, `
-          ${row('나라 쌍', list.slice(0, 12).map(p => btn('bflow-ore-pair', idOf(p), p === pair, `${name(p.origin)} → ${name(p.destination)} ${formatMt(p.sea_t)}`)).join(''))}
+          ${row('나라 쌍', list.slice(0, 12).map(p => btn('bflow-ore-pair', idOf(p), p === pair, `${many ? `${segOf(p.segment)?.name_ko} ` : ''}${name(p.origin)} → ${name(p.destination)} ${formatMt(p.sea_t)}`)).join(''))}
+          ${harvestLine}
           <div class="flow-voyage"><h3 class="mix-pair-title">${escapeHtml(short(cell.from))} → ${escapeHtml(short(cell.to))}</h3>
             <div class="shipping-kpi-grid mix-pair-kpis">
               ${kpi('거리 (편도)', `${formatNumber(cell.lane.distance_nm)}nm`, asArray(cell.lane.corridors).map(corridorName).join(' · ') || '열린 바다')}
@@ -5505,7 +5519,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
               <div class="mix-pair">${detailHtml}</div>
               <div class="gflow-side">${side}</div>
             </div>
-            <p class="shipping-note">${escapeHtml(mix.boundary_ko || '')} 화물마다 나라의 대표 항구(호주 석탄은 뉴캐슬 등)에서 바다 최단 경로로 이었고, 철광석만 주요 항구 여러 곳으로 나눴으며, 그 선형이 만재로 못 지나는 통로(VLCC의 수에즈, 케이프사이즈의 파나마)는 피했습니다. 실제 항차가 아니라 국가 쌍 물동량이 지나는 바닷길입니다.</p>`,
+            <p class="shipping-note">${escapeHtml(mix.boundary_ko || '')} 화물마다 나라의 대표 항구에서 바다 최단 경로로 이었고, ${escapeHtml(splitNames())}은 주요 항구 여러 곳으로 나눴으며, 그 선형이 만재로 못 지나는 통로(VLCC의 수에즈, 케이프사이즈의 파나마)는 피했습니다. 실제 항차가 아니라 국가 쌍 물동량이 지나는 바닷길입니다.</p>`,
             badge('공식 통계 + 계산', 'estimated', `UN Comtrade · ${formatDate(mix.generated_at)} 계산`))}
           ${orePanel()}
           ${krPanel()}

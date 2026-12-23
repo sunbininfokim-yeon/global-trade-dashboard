@@ -6,7 +6,7 @@ from io import StringIO
 
 from fetch_gem import SOURCES, verify
 from metals import EXTRA_PRODUCTS, PRODUCTS
-from regional import REGIONS, AFRICA, OCEANIA, MENA, SEA, CIS, UKRAINE, MONGOLIA, NORTH_AMERICA
+from regional import REGIONS, AFRICA, OCEANIA, MENA, SEA, CIS, UKRAINE, MONGOLIA, NORTH_AMERICA, NORTHEAST_ASIA, SOUTH_ASIA
 from oceania_links import YEARBOOK_LINKS as PACIFIC_LINKS
 from latin_america import YEARBOOK_LINKS
 from africa import YEARBOOK_LINKS as AFRICAN_LINKS
@@ -14,6 +14,9 @@ from russia import YEARBOOK_LINKS as RUSSIAN_LINKS
 from cis import YEARBOOK_LINKS as CIS_LINKS
 from ukr_mng import YEARBOOK_LINKS as UKR_MNG_LINKS
 from north_america import YEARBOOK_LINKS as NORTH_AMERICAN_LINKS
+from northeast_asia import YEARBOOK_LINKS as NORTHEAST_ASIA_LINKS, mcs_quota, quota_stages
+from south_asia import YEARBOOK_LINKS as SOUTH_ASIAN_LINKS
+from southeast_asia import YEARBOOK_LINKS as SOUTHEAST_ASIAN_LINKS
 
 COUNTRY = "Country (Short Form) or Locality"
 PRODUCT = "Level 2 (Commodity)"
@@ -39,6 +42,8 @@ US_SALIENT = {
 }
 # Withheld and nil are what the source prints. Neither becomes a number.
 NOT_PUBLISHED = {"W": "withheld", "—": "nil"}
+# South Asia also keeps NA, for production and for reserves.
+MARKS = {**NOT_PUBLISHED, "NA": "not_available"}
 NATIONAL_MYB = {**MYB, "Iron ore": "iron_ore", "Raw steel": "steel"}
 NATIONAL_MCS = {**MCS, "IRON ORE": "iron_ore", "IRON AND STEEL": "steel"}
 EXCLUDED = re.compile(r"S&P|spglobal|snl\.com|woodmac|wood mackenzie|rystad|enverus|openstreetmap|"
@@ -53,6 +58,9 @@ LINKS = {
     **CIS_LINKS,
     **UKR_MNG_LINKS,
     **NORTH_AMERICAN_LINKS,
+    **NORTHEAST_ASIA_LINKS,
+    **SOUTH_ASIAN_LINKS,
+    **SOUTHEAST_ASIAN_LINKS,
     "SAU0013": ("Al Ba'itha Mine", "07911", "Al Ba’itha"),
     "SAU0012": ("Az Zabirah Mine", "22692", "Zabirah Mine"),
     "SAU0036": ("Jabal Sayid Mine", "08349", "Jabal Sayid"),
@@ -133,6 +141,8 @@ EVIDENCE = [
     ("MYS0067", "rare_earths", "Lynas Advanced Materials Plant (LAMP)", "operator", "t",
      "Lynas Malaysia / rare-earth oxide (REO) production", [2024, 2023],
      r"Lynas Malaysia was the largest producer of separated rare earths outside of China\. In 2024, the company’s REO production decreased to ([\d,]+) t from ([\d,]+) t in 2023"),
+    ("KOR0079", "zinc", "Seokpo smelter", "operator", "t", "Young Poong / zinc smelter production", [2024, 2023],
+     r"production in 2024 decreased to about [\d,]+ t from [\d,]+ t in 2023[^\n]+?Young Poong, which produced ([\d,]+) t in 2024, down from ([\d,]+) t in 2023"),
     ("EGY0067", "gold", "Sukari Gold Mine", "mine", "kg", "Mined gold", [2024],
      r"Sukari gold mine, which produced ([\d,]+) kg in 2024"),
     ("IDN0049", "copper", "Grasberg minerals district", "operator", "t", "PT–FI / copper output",
@@ -167,20 +177,24 @@ def parse_value(raw):
     return float(value) if "." in value else int(value)
 
 
-def record(item, key, row, raw, unit, year, basis, estimated, counts, kind="production", note=""):
+def record(item, key, row, raw, unit, year, basis, estimated, counts, kind="production", note="", extra=None):
     if EXCLUDED.search(note):
         counts["excluded_source"] += 1
         return
     value = parse_value(raw)
     if value is None:
         counts["not_numeric"] += 1
-        if "not_published" in item and raw.strip() in NOT_PUBLISHED and kind == "production":
-            item["not_published"].append(dict(year=int(year), raw=raw.strip(), meaning=NOT_PUBLISHED[raw.strip()],
+        mark = raw.strip()
+        if "not_published" in item and mark in NOT_PUBLISHED and kind == "production":
+            item["not_published"].append(dict(year=int(year), raw=mark, meaning=NOT_PUBLISHED[mark],
                                               unit=unit, basis=basis, source=key, row=row))
+        elif "marks" in item and mark in MARKS:
+            item["marks"].append(dict(year=int(year), raw=mark, meaning=MARKS[mark], kind=kind,
+                                      unit=unit, basis=basis, source=key, row=row))
         return
     dest = "source_estimates" if estimated else kind
     item[dest].append(dict(value=value, unit=unit, year=int(year), basis=basis, source=key,
-                           row=row, kind=kind, estimated=estimated))
+                           row=row, kind=kind, estimated=estimated, **(extra or {})))
     counts[dest] += 1
 
 
@@ -196,10 +210,13 @@ def map_entry(uid, entry):
 
 
 def country_tables(cache, cross, data, counts):
+    quotas = quota_stages([r for r in table(cache, "myb_production")
+                           if (r[COUNTRY], r[PRODUCT]) == ("China", "Rare earths")],
+                          read(cache, "myb_reports").splitlines())
     for r in table(cache, "myb_production"):
         product = NATIONAL_MYB.get(r[PRODUCT])
         if r[PRODUCT] == "Uranium" and r[COUNTRY] in ("Namibia", "Niger", "Russia", "Australia", "Kazakhstan", "Uzbekistan",
-                                                        "Ukraine", "Canada"):
+                                                        "Ukraine", "Canada", "China", "India"):
             if (r["Level 3 (Type)"], r["Commodity Unit"]) != ("Mine", "U content"):
                 raise ValueError(r["ObjectID"])
             product = "uranium_ore"
@@ -214,7 +231,7 @@ def country_tables(cache, cross, data, counts):
                                            "Descriptor", "Commodity Unit", "Other Notes"] if r[c])
         note = " ".join(r[c] for c in ("Value Notes", "Other Notes", "Source 1", "Source 2"))
         record(data[iso][product], "myb_production", r["ObjectID"], r["Value"], r["Unit"], r["Time Period"],
-               basis, bool(re.search("estimat", note, re.I)), counts, note=note)
+               basis, bool(re.search("estimat", note, re.I)), counts, note=note, extra=quotas.get(r["ObjectID"]))
     for line, r in enumerate(table(cache, "mcs"), 2):
         product = NATIONAL_MCS.get(r["MCS chapter"])
         if r["Section"].startswith("Salient Statistics") and r["Statistics"] == "Production" and (
@@ -242,7 +259,7 @@ def country_tables(cache, cross, data, counts):
                                         r["Other notes"].split(" -- ")[0], r["Notes"]) if x)
         record(data[iso][product], "mcs", str(line), r["Value"], r["Unit"], r["Year"], basis,
                "estimated" in r["Notes"].lower(), counts, r["Statistics"].lower(),
-               r["Notes"] + " " + r["Other notes"])
+               r["Notes"] + " " + r["Other notes"], mcs_quota(r))
 
 
 def equity(r):
@@ -298,7 +315,7 @@ def match_sites(cache, cross, data, shards, counts):
         row = dict(id=uid, row=r["Global Entry"], name=name, source="myb_sites", linked_id=target,
                    operator=r["Major Operating Company"] or None, location_text=r["Location Description"] or None,
                    type=r["Feature Type"], status_raw=r["Facility Status"], product=r["Level 5 (Form)"] or None)
-        if iso in AFRICA + OCEANIA + MENA + SEA + CIS + UKRAINE + MONGOLIA + NORTH_AMERICA or iso in {"RUS", "SAU"}:
+        if iso in AFRICA + OCEANIA + MENA + SEA + CIS + UKRAINE + MONGOLIA + NORTH_AMERICA + NORTHEAST_ASIA + SOUTH_ASIA or iso in {"RUS", "SAU"}:
             owners = equity(r)
             if uid == "RUS0067":
                 # USGS facility table and narrative identify different parent groups.
@@ -341,7 +358,8 @@ def match_sites(cache, cross, data, shards, counts):
         counts["site_observations"] += len(years)
         if site["linked_id"]:
             f, = [f for f in shards[uid[:3]] if f["id"] == site["linked_id"]]
-            for v in site["production"]:
+            # ICMM does not list silver at Maco. That value stays in the national table only.
+            for v in site["production"] if product in f["commodities"] else ():
                 f["metrics"].append(dict(kind="production", commodity=product, facility_id=uid,
                     source_key="myb_reports", row="line:" + str(n),
                     **{k: v[k] for k in ("year", "value", "unit", "basis", "scope")}))
@@ -353,9 +371,15 @@ def summaries(cache, cross, shards, audit):
     for iso in NORTH_AMERICA:
         for item in data[iso].values():
             item["not_published"] = []
+    for iso in SOUTH_ASIA:
+        for item in data[iso].values():
+            item["marks"] = []
     counts = Counter()
     country_tables(cache, cross, data, counts)
     match_sites(cache, cross, data, shards, counts)
+    for iso in SOUTH_ASIA:
+        for item in data[iso].values():
+            item["not_published"] = item.pop("marks")
     for products in data.values():
         for item in products.values():
             for field in ("production", "reserves", "source_estimates", "not_published"):

@@ -34,7 +34,7 @@ class SupplyTests(unittest.TestCase):
         self.assertNotIn("529900ABI5CBFXD01Q05", self.supply["companies"])  # duplicate LEI
 
     def test_uranium_and_smelter(self):
-        self.assertEqual({iso for iso, d in self.index.items() if "uranium_ore" in d}, {"NAM", "NER", "RUS", "AUS", "KAZ", "UZB", "UKR", "CAN", "USA"})
+        self.assertEqual({iso for iso, d in self.index.items() if "uranium_ore" in d}, {"NAM", "NER", "RUS", "AUS", "KAZ", "UZB", "UKR", "CAN", "USA", "CHN", "IND"})
         for iso, value in (("NAM", 7333), ("NER", 962)):
             self.assertEqual(self.index[iso]["uranium_ore"]["count"], 3)
             last = self.summary[iso]["uranium_ore"]["production"][-1]

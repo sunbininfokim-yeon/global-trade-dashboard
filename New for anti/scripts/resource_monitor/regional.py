@@ -23,15 +23,24 @@ CIS = tuple("KAZ UZB TKM AZE KGZ TJK ARM GEO MDA BLR".split())
 UKRAINE, MONGOLIA = ("UKR",), ("MNG",)
 # Mexico stays in latin_america, where its facilities and histories were already read.
 NORTH_AMERICA = ("USA", "CAN", "GRL")
+# Keyed by the country label of each source. This is not a statement on sovereignty. North Korea is a later stage.
+NORTHEAST_ASIA = tuple("CHN JPN KOR TWN HKG".split())
+SOUTH_ASIA = tuple("IND PAK BGD LKA NPL BTN AFG".split())
+# Published first as a pilot, outside the MENA list.
+SAUDI_ARABIA = ("SAU",)
 REGIONS = {"mena": MENA, "southeast_asia": SEA, "latin_america": LATAM, "africa": AFRICA, "russia": RUSSIA,
             "oceania": OCEANIA, "cis_central_asia": CIS,
-            "ukraine": UKRAINE, "mongolia": MONGOLIA, "north_america": NORTH_AMERICA}
-# Their GEM project, history and furnace sheets have not been read yet. Basic GEM points stay as published.
-GEM_PENDING = ("cis_central_asia", "ukraine", "mongolia", "north_america")
-STEEL_REGIONS = ("mena", "latin_america", "africa", "russia", "oceania")
+            "ukraine": UKRAINE, "mongolia": MONGOLIA, "north_america": NORTH_AMERICA,
+            "northeast_asia": NORTHEAST_ASIA, "south_asia": SOUTH_ASIA, "saudi_arabia": SAUDI_ARABIA}
+# Regions whose GEM project, history and furnace sheets have not been read yet. Basic GEM points stay as published.
+GEM_PENDING = ()
+# Regions first published without GEM detail. gem_draft.py added it later from the six workbooks.
+LATER_DETAIL = tuple(name for name in REGIONS if name not in (
+    "mena", "southeast_asia", "latin_america", "africa", "russia", "oceania", *GEM_PENDING))
+STEEL_REGIONS = tuple(name for name in REGIONS if name not in GEM_PENDING)
 STEEL_SCOPE = {iso for name in STEEL_REGIONS for iso in REGIONS[name]}
-HISTORIES = {"southeast_asia": SEA, "latin_america": LATAM, "africa": AFRICA, "russia": RUSSIA,
-            "oceania": OCEANIA}
+# GCMT has no annual output rows for MENA.
+HISTORIES = {name: scope for name, scope in REGIONS.items() if name != "mena" and name not in GEM_PENDING}
 HISTORY_REGION = {iso: name for name, scope in HISTORIES.items() for iso in scope}
 EXTRACTION = ("oil_gas_field", "coal_mine", "ore_mine")
 # Only reviewed project-to-unit links explicitly naming both countries in GOGET.
@@ -228,7 +237,7 @@ def reported_history(sheet, cross, mines, audit, scope=SEA):
     if not columns or len({year for _, year in columns}) != len(columns):
         raise ValueError("Missing or duplicate GCMT history columns")
     id_col, country_col = headers.index("GEM Mine ID"), headers.index("Country")
-    seen = set()
+    seen, conflicts = {}, set()
     for row in rows:
         if not any(row):
             continue
@@ -245,7 +254,11 @@ def reported_history(sheet, cross, mines, audit, scope=SEA):
             if flag != "Reported":
                 audit["excluded_history"].append(dict(id=uid, year=year, accuracy=flag))
                 continue
-            if (uid, year) in seen:
-                raise ValueError(f"Duplicate GCMT history: {uid}, {year}")
-            seen.add((uid, year))
+            # M4638 is listed twice. Equal values count once, different values are both left out.
+            if seen.setdefault((uid, year), value) != value:
+                conflicts.add((uid, year))
+    for uid, year in sorted(conflicts):
+        audit.setdefault("conflicting_history", []).append(dict(id=uid, year=year))
+    for (uid, year), value in seen.items():
+        if (uid, year) not in conflicts:
             yield uid, year, value

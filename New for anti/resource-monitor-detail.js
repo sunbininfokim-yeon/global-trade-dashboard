@@ -52,17 +52,18 @@
     const REGION_FILES = {
         mena: ['mena_sea_supply'], southeast_asia: ['mena_sea_supply'], africa: ['africa_supply'],
         latin_america: ['latin_america_supply', 'latin_primary'], russia: ['russia_supply'], oceania: ['oceania_supply'], cis_central_asia: [],
-        ukraine: [], mongolia: [], north_america: ['port_cargo'],
+        ukraine: [], mongolia: [], north_america: ['port_cargo'], northeast_asia: ['northeast_asia_supply'], south_asia: [], saudi_arabia: [],
     };
     const REGION_MONTHLY = {
         mena: ['mena_sea_steo_v1', 'mena_sea_monthly_v1'], southeast_asia: ['mena_sea_steo_v1', 'mena_sea_monthly_v1'],
         africa: ['africa_monthly_v1'], latin_america: ['latin_monthly_v1'], russia: ['russia_monthly_v1'], oceania: ['oceania_monthly_v1'],
         cis_central_asia: ['cis_monthly_v1'], ukraine: ['ukr_mng_monthly_v1'], mongolia: ['ukr_mng_monthly_v1'],
-        north_america: ['north_america_monthly_v1'],
+        northeast_asia: ['northeast_asia_monthly_v1'],
+        north_america: ['north_america_monthly_v1'], south_asia: ['south_asia_monthly_v1'], saudi_arabia: [],
     };
     const REGION_WELLS = {
         mena: ['mena_sea'], southeast_asia: ['mena_sea'], africa: ['IHFC'], russia: ['IHFC'], latin_america: ['latin_america'], oceania: ['oceania'],
-        cis_central_asia: ['cis'], ukraine: ['ukr_mng'], mongolia: ['ukr_mng'], north_america: [],
+        cis_central_asia: ['cis'], ukraine: ['ukr_mng'], mongolia: ['ukr_mng'], north_america: [], northeast_asia: ['northeast_asia'], south_asia: ['south_asia'], saudi_arabia: [],
     };
     // National statistics offices' own monthly files (states / provinces inside).
     const DOMESTIC = { USA: 'usa_domestic_v1', CAN: 'can_domestic_v1', MEX: 'mex_domestic_v1' };
@@ -207,6 +208,10 @@
             if (iso === 'BRA') push({ key: 'anp-oil', kind: 'oil', title: '원유(ANP 월보)', unit: '배럴/일', source: '브라질 석유청(ANP) 월간 생산 보고', points: pointsOf(Object.fromEntries(Object.entries(latin?.BRA?.monthly?.months || {}).map(([k, v]) => [k, v.oil]))) });
         }
         if (wantGas && iso === 'BRA') push({ key: 'anp-gas', kind: 'gas', title: '천연가스(ANP 월보)', unit: '천 m³/일', source: '브라질 석유청(ANP) 월간 생산 보고', points: pointsOf(Object.fromEntries(Object.entries(latin?.BRA?.monthly?.months || {}).map(([k, v]) => [k, v.gas]))) });
+        const tw = iso === 'TWN' ? get('northeast_asia_monthly_v1')?.official?.TWN : null;
+        for (const [k, kind, on, title] of [['crude', 'oil', wantOil, '원유 자체 생산(정부 통계)'], ['natural_gas', 'gas', wantGas, '천연가스 자체 생산(정부 통계)']]) {
+            if (tw && on) push({ key: `tw-${k}`, kind, title, unit: '천 석유환산톤/월', source: '대만 경제부 에너지서 월간 에너지 공급', note: '에너지 환산 단위라 EIA의 배럴 값과 비교하거나 더하지 않습니다.', points: pointsOf(tw.series[k]) });
+        }
         const extra = [];
         for (const s of domesticSeries(iso, commodity)) if (s.frequency === 'M') (DOM[s.key]?.part ? extra : out).push(domesticCard(iso, s));
         const seen = new Set();
@@ -216,7 +221,7 @@
             seen.add(title);
             extra.push({ key: `x-${title}`, kind: 'oil', title, unit: '천 배럴/일', source: `${EIA} 국제 석유 월간`, note, points: pts });
         };
-        for (const n of [get('mena_sea_monthly_v1'), get('africa_monthly_v1')?.ngpl, get('latin_monthly_v1'), get('oceania_monthly_v1'), get('russia_monthly_v1')?.ngpl, get('cis_monthly_v1')?.ngpl, get('ukr_mng_monthly_v1')?.ngpl, get('north_america_monthly_v1')?.ngpl]) {
+        for (const n of [get('mena_sea_monthly_v1'), get('africa_monthly_v1')?.ngpl, get('latin_monthly_v1'), get('oceania_monthly_v1'), get('russia_monthly_v1')?.ngpl, get('cis_monthly_v1')?.ngpl, get('ukr_mng_monthly_v1')?.ngpl, get('north_america_monthly_v1')?.ngpl, get('northeast_asia_monthly_v1')?.ngpl, get('south_asia_monthly_v1')?.ngpl]) {
             addX('천연가스액(NGPL)', n, '가스 처리 과정에서 나온 액체입니다. 원유나 천연가스 생산량이 아닙니다.');
         }
         const ru = get('russia_monthly_v1');
@@ -546,7 +551,8 @@
         const usgs = supply(manifest, 'mena_sea_supply')?.usgs_observations || [];
         for (const u of usgs) if (u.country_iso3 === iso && hit(u.commodity)) out.push({ id: u.id, name: u.name, location: u.location, kind: { Exploration: '탐사 지점', Deposits: '광상', Development: '개발 지점' }[u.layer] || u.layer, raw: [u.status_raw, u.source_year].filter(Boolean).join(' · '), source: 'USGS' });
         if (commodity === 'rare_earths') {
-            const g = iso === 'RUS' ? supply(manifest, 'russia_supply')?.rare_earth_geology : supply(manifest, 'latin_america_supply')?.countries?.[iso]?.rare_earth_geology;
+            const g = iso === 'RUS' ? supply(manifest, 'russia_supply')?.rare_earth_geology
+                : (supply(manifest, 'latin_america_supply')?.countries?.[iso] || supply(manifest, 'northeast_asia_supply')?.countries?.[iso])?.rare_earth_geology;
             for (const [id, p] of Object.entries(g?.points || {})) out.push({ id: `ree:${id}`, name: p.name, location: p.location, kind: { Deposit: '광상', Showing: '징후', Occurrence: '산출지' }[p.category_raw] || p.category_raw, raw: p.production_raw, source: 'USGS 희토류 산출지 DB(2018)' });
         }
         return out;
@@ -700,7 +706,7 @@
         const top = await load(PORTS);
         if (top?.resource_ports) await load(top.resource_ports);
         // Depths are optional: asked for once, not on every country.
-        await Promise.all([loadAll([MIX, LANES]), peek(LIMITS) === undefined ? load(LIMITS) : null]);
+        await Promise.all([loadAll([MIX, LANES]), peek(LIMITS) === undefined ? load(LIMITS) : null, peek(TERMINALS) === undefined ? load(TERMINALS) : null]);
     };
     const portFile = () => (peek(PORTS)?.resource_ports && peek(peek(PORTS).resource_ports)) || peek(PORTS);
     const portsComplete = () => !!(peek(PORTS)?.resource_ports && peek(peek(PORTS).resource_ports));
@@ -764,6 +770,7 @@
     // Observed: PortWatch calls and tonnes per call, by ship type. The average
     // mixes ship sizes and part cargoes, so it names a size, not a fleet.
     const LIMITS = 'port_limits_v1.json';
+    const TERMINALS = 'port_terminals_v1.json';
     const ALL_SHIPS = { ...SHIP_KO, general_cargo: '일반 화물선', roro: '로로선' };
     const SIZE = {
         dry_bulk: [[113000, '케이프사이즈급', '15~20만 DWT'], [64000, '파나막스급', '7~8.5만 DWT'], [42500, '수프라막스급', '5~6.5만 DWT'], [20000, '핸디사이즈급', '2.5~4만 DWT'], [0, '소형선급', '2.5만 DWT 미만']],
@@ -873,6 +880,22 @@
         const rows = classes.map((c) => ({ c, why: lims.map((l) => misfit(c, l.v)).sort((a, b) => a.length - b.length)[0] }));
         return { official: false, no: rows.filter((r) => r.why.length), ok: rows.filter((r) => !r.why.length).map((r) => r.c), basis: lims.map((l) => l.from).join(' · ') };
     };
+    // GEM coal and LNG terminals within a few km. Capacity is per phase and is
+    // never added up; it is not the port's throughput or anyone's output.
+    const TERM_CARGO = { coal: '석탄', lng: 'LNG' };
+    const TERM_DIR = { export: '수출', import: '수입', domestic: '국내' };
+    const TERM_STATUS = { operating: '가동', construction: '건설 중', proposed: '계획', mothballed: '가동 중단', idled: '가동 중단' };
+    const TERM_UNIT = { 'Mt/y': '백만톤/년', mtpa: '백만톤/년', 'bcm/y': '십억㎥/년', 'bcf/d': '십억ft³/일', 'MMcf/d': '백만ft³/일', MMSCMD: '백만㎥/일', 't/h': '톤/시간' };
+    const terminalsHtml = (p) => {
+        const file = peek(TERMINALS);
+        const list = file?.ports?.[p.portid];
+        if (!list?.length) return '';
+        const used = [...new Set(list.map((t) => t.source))].map((k) => file.sources[k]);
+        return `<h4>석탄·LNG 터미널 <span class="rm-tag">${file.max_km}km 안</span></h4>
+            ${list.map((t) => `<div class="rm-term"><b>${esc(t.name)}</b> <span class="rm-dim">${TERM_CARGO[t.cargo]} · ${fmt(t.km)}km${t.accuracy === 'approximate' ? ' · <span class="rm-warn">위치 근사</span>' : ''}</span>
+                <table class="rm-metrics"><thead><tr><th>단계</th><th>상태</th><th>처리용량</th></tr></thead><tbody>${t.units.map((u) => `<tr><td>${esc(u.name === 'Expansion' ? '증설' : u.name || '본 시설')}${u.direction.length ? ` <span class="rm-dim">${u.direction.map((d) => TERM_DIR[d]).join('·')}</span>` : ''}${u.handles && u.handles !== 'Coal' ? '<br><span class="rm-dim">석탄 외 화물도 취급</span>' : ''}</td><td>${TERM_STATUS[u.status_raw] || esc(u.status_raw)}</td><td class="rm-num">${u.capacity ? `${fmt(u.capacity.value)} <em>${esc(TERM_UNIT[u.capacity.unit] || u.capacity.unit)}</em>` : '<span class="rm-dim">미확보</span>'}</td></tr>`).join('')}</tbody></table></div>`).join('')}
+            <p class="rm-small rm-dim">처리할 수 있는 용량이며 실제 물량이나 생산량이 아닙니다. 단계별 용량은 더하지 않습니다. 가까운 터미널을 거리로 이은 것이라 이 항만 소속이라는 확인은 아닙니다. 출처 ${used.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.dataset)}</a> ${esc(s.release)}`).join(', ')} · CC BY 4.0</p>`;
+    };
     const limitsHtml = (p) => {
         const head = '<h4>수심과 선박 제한</h4>';
         const file = peek(LIMITS);
@@ -951,6 +974,7 @@
             ${p.members.length ? `<div class="rm-kv"><span>묶인 항만</span><span>${p.members.map(esc).join(', ')}</span></div>` : ''}
             <p class="rm-small rm-dim">항로 계산에 쓰는 대표 지점입니다. 이 항만의 물량은 확보하지 못했습니다(0이 아님).</p>` : `<p class="rm-small rm-dim">최근 1년, 배의 흘수로 추정한 항만 전체 물량입니다. 선택한 품목의 수출량이 아닙니다. 출처 IMF PortWatch · ${esc(String(portFile()?.generated_at || '').slice(0, 10))}</p>`}
             ${p.rep ? '' : shipsHtml(p)}
+            ${p.rep ? '' : terminalsHtml(p)}
             ${p.rep ? '' : limitsHtml(p)}
             <h4>가까운 시설 <span class="rm-tag">직선거리</span></h4>
             ${near.length ? `<ul class="rm-facs">${near.map(({ f, km }) => `<li><button type="button" class="rm-fac" data-rm-fac="${esc(f.id)}"><span class="rm-fac-main"><span class="rm-fac-name">${esc(f.name)}</span><span class="rm-fac-sub">${fmt(Math.round(km))} km${f.operator ? ` · ${esc(f.operator)}` : ''}</span></span></button></li>`).join('')}</ul>` : '<p class="rm-small rm-dim">이 품목의 시설이 없습니다.</p>'}

@@ -69,9 +69,9 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(b.sea_share(CONFIG, "crude", "CAN", "USA")[0], 0)
         self.assertEqual(b.sea_share(CONFIG, "crude", "USA", "CAN")[0], 0)
         self.assertEqual(b.sea_share(CONFIG, "crude", "RUS", "CHN")[0], 0.6)
-        self.assertEqual(b.sea_share(CONFIG, "grain", "RUS", "CHN")[0], 1.0)
+        self.assertEqual(b.sea_share(CONFIG, "wheat", "RUS", "CHN")[0], 1.0)
         self.assertEqual(b.sea_share(CONFIG, "crude", "USA", "MEX")[0], 1.0)  # tankers
-        self.assertEqual(b.sea_share(CONFIG, "grain", "USA", "MEX")[0], 0)
+        self.assertEqual(b.sea_share(CONFIG, "wheat", "USA", "MEX")[0], 0)
 
     def test_ports_follow_segment_and_destination(self):
         countries = {c["iso3"]: c for c in CONFIG["countries"]}
@@ -79,7 +79,7 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(b.port_for(countries["AUS"], "coal", "east_asia"), "AUS_NEW")
         self.assertEqual(b.port_for(countries["RUS"], "coal", "east_asia"), "RUS_PAC")
         self.assertEqual(b.port_for(countries["RUS"], "coal", "south_asia"), "RUS_BAL")
-        self.assertEqual(b.port_for(countries["RUS"], "grain", "africa"), "RUS_BLK")
+        self.assertEqual(b.port_for(countries["RUS"], "wheat", "africa"), "RUS_BLK")
         # Partner and direction overrides: Turkey-bound Russian coal loads in the Black Sea, and
         # European products (TC2) land on the US East Coast while US exports leave the Gulf.
         self.assertEqual(b.port_for(countries["RUS"], "coal", "middle_east", "TUR", "export"), "RUS_BLK")
@@ -165,7 +165,37 @@ class PortSplitTests(unittest.TestCase):
         self.assertEqual(len(big), 4 * 9)
         self.assertAlmostEqual(sum(s for *_, s in big), 1.0)
         self.assertEqual(b.port_pairs(aus, chn, "iron_ore", 1_000_000), [("AUS_PHE", "CHN_TS", 1.0)])
-        self.assertEqual(b.port_pairs(aus, chn, "coal", 50_000_000), [("AUS_NEW", "CHN", 1.0)])
+        self.assertEqual(b.port_pairs(aus, chn, "crude", 50_000_000), [("AUS_NEW", "CHN", 1.0)])
+
+    def test_split_can_depend_on_the_partner(self):
+        def loading(origin, dest):
+            pairs = b.port_pairs(self.countries[origin], self.countries[dest], "coal", 50_000_000)
+            self.assertAlmostEqual(sum(s for *_, s in pairs), 1.0)
+            return {p: round(sum(s for a, _, s in pairs if a == p), 3) for p in {a for a, *_ in pairs}}
+        self.assertEqual(max(loading("AUS", "JPN").items(), key=lambda x: x[1])[0], "AUS_NEW")
+        self.assertEqual(max(loading("AUS", "IND").items(), key=lambda x: x[1])[0], "AUS_HAY")  # coking coal
+        self.assertNotIn("RUS_BAL", loading("RUS", "CHN"))
+        self.assertIn("RUS_BAL", loading("RUS", "IND"))
+        self.assertEqual(loading("RUS", "TUR"), {"RUS_BLK": 1.0})  # a partner-specific port beats a split
+
+    def test_grain_is_three_crops_with_one_parent(self):
+        crops = {s["id"]: s["hs"] for s in CONFIG["segments"] if s.get("parent") == "grain"}
+        self.assertEqual(crops, {"wheat": ["1001"], "corn": ["1005"], "soybean": ["1201"]})
+        usa = self.countries["USA"]
+        self.assertIn("USA_PNW", {a for a, *_ in b.port_pairs(usa, self.countries["JPN"], "corn", 5_000_000)})
+        self.assertNotIn("USA_PNW", {a for a, *_ in b.port_pairs(usa, self.countries["EGY"], "corn", 5_000_000)})
+
+    def test_a_dry_bulk_only_country_is_no_node_for_oil(self):
+        self.assertIsNone(b.node(self.countries, "GUY", "crude"))
+        self.assertEqual(b.node(self.countries, "GUY", "bauxite")["iso3"], "GUY")
+        self.assertEqual(b.node(self.countries, "KOR", "crude")["iso3"], "KOR")
+        self.assertIsNone(b.node(self.countries, "m:642", "wheat"))
+        self.assertEqual(b.port_for(self.countries["CAN"], "bauxite", "latin_america", "BRA", "import"), "CAN_QUE")  # Saguenay, not Vancouver
+
+    def test_every_harvest_region_is_in_the_calendar(self):
+        stages = json.loads(b.CROP_STAGES_PATH.read_text(encoding="utf-8"))
+        for row, ask in zip(b.harvests(CONFIG, stages), CONFIG["harvest_regions"], strict=True):
+            self.assertEqual((row["segment"], row["country"], len(row["windows"])), (ask["segment"], ask["country"], len(ask["regions"])))
 
     def test_valemax_only_sails_to_ports_that_take_it(self):
         to_qd = b.port_class_mix(CONFIG, "iron_ore", "capesize", "BRA_ITQ", "CHN_QD")
@@ -186,6 +216,9 @@ class PortSplitTests(unittest.TestCase):
         # Port Hedland - Qingdao is about 3,500 nm in published tables; Tubarao - Qingdao about 11,000.
         self.assertAlmostEqual(lanes["AUS_PHE|CHN_QD"]["distance_nm"], 3500, delta=120)
         self.assertAlmostEqual(lanes["BRA_TUB|CHN_QD"]["distance_nm"], 11000, delta=300)
+        # Newcastle - Tokyo Bay about 4,300; Richards Bay - Mundra about 3,900.
+        self.assertAlmostEqual(lanes["AUS_NEW|JPN"]["distance_nm"], 4300, delta=120)
+        self.assertAlmostEqual(lanes["IND_MUN|ZAF_RB"]["distance_nm"], 3900, delta=150)
 
 
 class TimecharterTests(unittest.TestCase):
