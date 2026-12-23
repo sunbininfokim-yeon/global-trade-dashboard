@@ -113,9 +113,9 @@ class CollectTests(unittest.TestCase):
         out = run(client=FakeComtrade(fail={"410"}), previous=previous)
         self.assertEqual(out["status"], "partial_with_fallback")
         self.assertEqual(pair(out, "KOR", "TWN")["status"], "stale_fallback")
-        # Korea -> Vietnam is still fresh: Vietnam's import declarations stand in.
+        # Vietnam's declarations reach no further than Korea's last ones: Korea's stay.
         kor_vnm = pair(out, "KOR", "VNM")
-        self.assertEqual((kor_vnm["status"], kor_vnm["basis"]), ("fresh", "mirror_destination_imports_cif"))
+        self.assertEqual((kor_vnm["status"], kor_vnm["basis"]), ("stale_fallback", "origin_exports_fob"))
         with self.assertRaises(RuntimeError):
             run(client=FakeComtrade(fail={"410", "704"}))
 
@@ -296,6 +296,47 @@ class ObservedCheckTests(unittest.TestCase):
         corridors = [{"id": "malacca", "container_core_teu_est": 1000}]
         self.assertIsNone(observed_check(corridors, None, 10, {"baseline_corridors": ["malacca"]}))
         self.assertIsNone(observed_check(corridors, {"malacca": self.live(1.0)}, 10, None))
+
+
+class OutageTests(unittest.TestCase):
+    """2026-12-23: Germany timed out and China->Germany vanished from the map."""
+
+    class Flaky(FakeComtrade):
+        """Fails a reporter's first ``times`` calls with a read timeout."""
+
+        def __init__(self, reporter, times, silent=()):
+            super().__init__()
+            self.reporter, self.times, self.silent = reporter, times, set(silent)
+
+        def fetch(self, *, reporter, partners, flow, periods):
+            if reporter == self.reporter and self.times > 0:
+                self.times -= 1
+                raise TimeoutError("The read operation timed out")
+            rows = super().fetch(reporter=reporter, partners=partners, flow=flow, periods=periods)
+            return [r for r in rows if (reporter, flow) not in self.silent]
+
+    def test_pair_survives_when_only_its_supplier_failed(self):
+        # Vietnam's imports supply KOR->VNM (Korea reports no exports), then Vietnam fails.
+        silent = {("410", "X")}
+        good = run(client=self.Flaky("704", 0, silent))
+        self.assertEqual(pair(good, "KOR", "VNM")["basis"], "mirror_destination_imports_cif")
+        out = run(client=self.Flaky("704", 99, silent), previous=good)
+        kept = pair(out, "KOR", "VNM")
+        self.assertEqual(kept["status"], "stale_fallback")
+        self.assertEqual(kept["container_core_usd"], pair(good, "KOR", "VNM")["container_core_usd"])
+        self.assertEqual([e["id"] for e in out["errors"]], ["VNM"])
+
+    def test_partner_data_that_reaches_further_still_wins(self):
+        good = run()
+        for p in good["pairs"]:
+            p["period_to"] = "202601"
+        out = run(client=self.Flaky("410", 99), previous=good)
+        self.assertEqual((pair(out, "KOR", "VNM")["status"], pair(out, "KOR", "VNM")["basis"]), ("fresh", "mirror_destination_imports_cif"))
+
+    def test_a_slow_spell_gets_a_second_go(self):
+        out = run(client=self.Flaky("410", 3))  # all three tries of the first call
+        self.assertEqual((out["status"], out["errors"]), ("fetched", []))
+        self.assertEqual(pair(out, "KOR", "VNM")["basis"], "origin_exports_fob")
 
 
 class ChapterClassTests(unittest.TestCase):

@@ -349,7 +349,9 @@ test('flow pages: a clicked lane opens its voyage box, with sailing days on ever
   assert.match(bulk, /mix\.port_days_per_round_trip/);
   assert.match(bulk, /row\.voyages \+= p\.voyages/);
   // Usual days carry a weather allowance, kept in one place for monthly data later.
-  assert.match(source, /const seaMargin = \(lane, ship, month = flowMonth\) =>/);
+  assert.match(source, /const seaMargin = \(lane, ship, month = isWeek\(\) \? 'week' : flowMonth, from = null\) =>/);
+  // This week's file is used only while it is current.
+  assert.match(source, /Date\.parse\(seaWeek\?\.valid_to \|\| ''\) > Date\.now\(\)/);
   assert.match(source, /lazyJson\('\/public\/data\/sea_state_monthly_v1\.json'\)/);
   assert.match(box, /linerMonthStrip\(/); // a liner's days are fixed: the months show fuel instead
   assert.match(bulk, /monthStrip\(/);
@@ -379,4 +381,40 @@ test('a liner keeps its days: weather, delays and detours turn into speed and fu
   // The Cape instead of Suez cannot be made up by speed.
   assert.equal(linerCase(lane, { extraNm: 3300 }).ok, false);
   assert.equal(linerCase({ ...lane, distance_nm: 300 }, { lateDays: 2 }).ok, false);
+});
+
+test('zooming a flow map keeps the point under the pointer and stays inside the world', () => {
+  const start = source.indexOf('  const GF_MAX_ZOOM = '), end = source.indexOf('  const gfWrap = ', start);
+  assert.ok(start > 0 && end > start);
+  const GMAP = { W: 960, H: 450 };
+  const zoom = new Function('GMAP', 'gY', `${source.slice(start, end)}; return gfZoomAt;`)(GMAP, y => y);
+  const under = (v, x, y) => [v.lon0 + x / GMAP.W * 360 / v.k, v.ty + y / v.k];
+  const near = (a, b) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 1e-9, `${a} vs ${b}`));
+  const full = { k: 1, ty: 0, lon0: -100 };
+  const once = zoom(full, 2, 600, 200);
+  assert.equal(once.k, 2);
+  near(under(once, 600, 200), under(full, 600, 200));
+  const twice = zoom(once, 1.5, 100, 300);
+  near(under(twice, 100, 300), under(once, 100, 300));
+  // Limits: never past the world's edge, never beyond the largest scale.
+  const out = zoom(twice, 0.01, 0, 450);
+  assert.deepEqual([out.k, out.ty], [1, 0]);
+  assert.equal(zoom(full, 1000, 0, 0).k, 8);
+});
+
+test('both flow maps share the zoom and the country toggle', () => {
+  assert.equal(source.match(/bindMapView\(mapEl, view, \{/g).length, 2);
+  assert.match(source, /countryToggle\(sorted, groups, c => c\.lane_group, origin, openGroup, 'gflow'\)/);
+  assert.match(source, /countryToggle\(sortedCountries, asArray\(mix\.groups\), c => c\.group, origin, openGroup, 'bflow'\)/);
+  assert.equal(source.match(/gfView = GF_FULL;/g).length, 3); // start + after each view draws
+});
+
+test('container view opens on the liner trades, and no view is preset to Korea', () => {
+  // A plain top-N of port lanes is half intra-Asia; the opening map takes each trade's largest.
+  assert.match(source, /const LINER_TRADES = ROUTE_PICKS\.filter\(x => x\.lanes\)/);
+  for (const [a, b] of [['east_asia', 'north_america'], ['east_asia', 'europe'], ['europe', 'north_america'], ['europe', 'africa'], ['north_america', 'latin_america']]) {
+    assert.match(source, new RegExp(`a: '${a}', b: '${b}', lanes: \\d`));
+  }
+  assert.doesNotMatch(source, /laneFlows\.slice\(0, 40\)/);
+  assert.doesNotMatch(source, /iso: 'KOR'|\? 'KOR' :|id: 'kor_us'/);
 });

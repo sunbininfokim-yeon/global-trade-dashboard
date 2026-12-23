@@ -1,5 +1,6 @@
 import json
 import unittest
+import urllib.error
 from datetime import date, datetime, timezone
 
 import numpy as np
@@ -72,6 +73,56 @@ class SeaStateTest(unittest.TestCase):
             raise OSError("down")
         self.assertEqual(s.fetch_months(CONFIG, [(2025, 1)], get, lambda _: None), {})
         self.assertEqual(len(calls), 2 * len(CONFIG["source"]["endpoints"]))
+
+    def test_weekly_meets_the_forecast_where_the_ship_is(self):
+        # Rough water sits only near A (170E) and only for the first two forecast days.
+        now = datetime(2026, 1, 5, tzinfo=timezone.utc)
+        times = [now.timestamp() + h * 3600 for h in range(-7 * 24, 5 * 24 + 1, 6)]
+        g = np.full((len(times), len(LATS), len(LONS)), 1.0)
+        west = [j for j, lon in enumerate(LONS) if 165 <= lon <= 180]
+        for k, t in enumerate(times):
+            if now.timestamp() <= t <= now.timestamp() + 2 * 86400:
+                g[k][:, west] = 4.0
+        out = s.build_weekly(CONFIG, (LATS, LONS, g, times), LANES, now)
+        lane = out["lanes"]["bulk"]["A|B"]
+        self.assertGreater(lane["a"][0], lane["b"][0])       # leaving A meets the storm, leaving B misses it
+        self.assertEqual(lane["h7"], 1.0)                     # last week was calm
+        self.assertTrue(0 < lane["a"][2] <= 1)
+        self.assertEqual(out["forecast_days"], 5.0)
+
+    def test_weekly_covers_only_the_part_the_forecast_reaches(self):
+        now = datetime(2026, 1, 5, tzinfo=timezone.utc)
+        times = [now.timestamp() + h * 3600 for h in range(-7 * 24, 5 * 24 + 1, 6)]
+        g = np.full((len(times), len(LATS), len(LONS)), 2.0)
+        far = {"bulk": {"lanes": [{"key": "A|Z", "path": [[170, 0], [230, 0]]}]}}  # 3,600 nm = 11.5 days at 13 kn
+        lane = s.build_weekly(CONFIG, (LATS, LONS, g, times), far, now)["lanes"]["bulk"]["A|Z"]
+        self.assertAlmostEqual(lane["a"][2], 5 / (3600 / 13 / 24), places=1)
+
+    def test_weekly_refuses_a_file_without_forecast(self):
+        now = datetime(2026, 1, 5, tzinfo=timezone.utc)
+        times = [now.timestamp() - h * 3600 for h in range(0, 48, 6)][::-1]
+        with self.assertRaises(ValueError):
+            s.build_weekly(CONFIG, (LATS, LONS, np.ones((len(times), len(LATS), len(LONS))), times), LANES, now)
+
+    def test_wave_range_reads_only_the_wave_height_message(self):
+        idx = "1:0:d=2026010500:WIND:surface:anl:\n2:900:d=2026010500:HTSGW:surface:anl:\n3:2500:d=2026010500:PERPW:surface:anl:\n"
+        self.assertEqual(s.wave_range(idx), (900, 2499))
+        with self.assertRaises(ValueError):
+            s.wave_range("1:0:d=2026010500:WIND:surface:anl:")
+
+    def test_week_falls_back_to_the_last_complete_cycle(self):
+        now = datetime(2026, 1, 5, 7, tzinfo=timezone.utc)
+        idx = b"1:0:d:HTSGW:surface:anl:\n"
+        def get(url, span=None):
+            if "20260105/06" in url:  # still being written
+                raise urllib.error.HTTPError(url, 404, "no", None, None)
+            return b"grib" if span else idx
+        lats, lons, data, times = s.fetch_week(CONFIG, now, get, lambda _m, la, lo: np.ones((len(la), len(lo))))
+        self.assertEqual((len(lats), len(lons)), (55, 144))
+        cycle = datetime(2026, 1, 5, 0, tzinfo=timezone.utc).timestamp()
+        self.assertEqual(times[0], cycle - 7 * 86400)
+        self.assertGreaterEqual(times[-1], now.timestamp() + 7 * 86400)
+        self.assertEqual(times, sorted(times))
 
     def test_too_little_data_is_refused(self):
         few = dict(list(grids(lambda m: 1).items())[:12])
