@@ -1,0 +1,64 @@
+{
+  "schema_version": "commodity_measures_v1",
+  "iso3": "LAO",
+  "country_ko": "라오스",
+  "measures": [
+    {
+      "id": "lao-potash-sinkhole-suspension",
+      "commodities": [
+        "potash"
+      ],
+      "kind": "government_measure",
+      "name_ko": "싱크홀 주변 칼륨 채굴 정지",
+      "name_local": "Potash suspension near sinkholes",
+      "issuers": [
+        "에너지광산부"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "safety",
+        "environment"
+      ],
+      "lever": "suspension",
+      "scope": "site",
+      "summary_ko": "캄무안주 중국계 광산 옆에 싱크홀이 생겨 주변 작업만 멈추고 메우게 했다. 광산 전체를 멈춘 것은 아니다. 2026년 1월 비엔티안에서도 싱크홀이 생겨 일부 작업을 멈췄다.",
+      "supply_effect": "decrease",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2025-01-02",
+          "action": "suspended",
+          "title_ko": "캄무안 싱크홀 주변 작업 정지 (보도일)",
+          "url": "https://www.rfa.org/english/laos/2025/01/02/laos-potash-sinkhole/",
+          "basis": "reported"
+        },
+        {
+          "date": "2026-01",
+          "action": "suspended",
+          "title_ko": "비엔티안 칼륨 채굴 일부 정지",
+          "url": "https://www.mekongeye.com/2026/04/13/laos-potash-sinkhole",
+          "basis": "reported"
+        }
+      ],
+      "schedule": [],
+      "sources": [
+        {
+          "label": "RFA",
+          "url": "https://www.rfa.org/english/laos/2025/01/02/laos-potash-sinkhole/",
+          "basis": "reported"
+        },
+        {
+          "label": "Mekong Eye",
+          "url": "https://www.mekongeye.com/2026/04/13/laos-potash-sinkhole",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "\\bLaos?\\b.{0,80}\\bpotash\\b.{0,80}\\b(?:suspen|sinkhole|halt)",
+        "\\bpotash\\b.{0,60}\\bsinkhole"
+      ]
+    }
+  ]
+}

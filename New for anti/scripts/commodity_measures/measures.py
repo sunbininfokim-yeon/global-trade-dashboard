@@ -31,7 +31,7 @@ LABELS = {
         "safety": "안전", "security": "보안·공격 위험", "environment": "환경", "energy": "에너지 절감", "land_permit": "토지·채굴 허가",
         "resource": "자원 보존", "market_order": "시장 질서·과잉 공급", "supply_security": "국내 공급",
         "compliance": "불법 단속", "revenue": "재정", "labour": "노동 쟁의", "water": "물 부족", "contract": "계약·투자 불이행",
-        "court": "법원 판결", "unstated": "명분 미확인",
+        "court": "법원 판결", "referendum": "국민투표", "unstated": "명분 미확인",
     },
     "lever": {
         "inspection": "점검·감찰", "suspension": "조업 정지", "permit": "허가 심사", "quota": "생산 쿼터",

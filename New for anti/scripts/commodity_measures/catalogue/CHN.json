@@ -522,6 +522,112 @@
         "尿素.{0,20}(?:淘汰|产能)",
         "\\burea\\b.{0,40}\\b(?:capacity|plants?)\\b.{0,30}\\b(?:phase|eliminat|clos)"
       ]
+    },
+    {
+      "id": "chn-iron-mine-safety-suspension",
+      "commodities": [
+        "iron_ore"
+      ],
+      "kind": "government_measure",
+      "name_ko": "철광석 광산 안전 정지",
+      "name_local": "铁矿 停产整改",
+      "issuers": [
+        "훠추현 응급관리국",
+        "국가광산안전감찰국 광둥국"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "safety"
+      ],
+      "lever": "suspension",
+      "scope": "site",
+      "summary_ko": "사고나 시설 위험이 드러난 광산을 개별로 멈춘 사례다. 안후이 훠추의 광산은 천장 붕괴로 2명이 숨진 뒤, 광둥밍주의 광산은 광미 저장시설 문제로 멈췄다. 전국 철광석 감산 명령은 찾지 못했다.",
+      "supply_effect": "decrease",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2026-07-15",
+          "action": "suspended",
+          "title_ko": "광둥밍주 광미 배출 중지, 철 정광 생산 멈춤",
+          "url": "https://news.qq.com/rain/a/20260906A0B0LG00",
+          "basis": "reported"
+        },
+        {
+          "date": "2026-09",
+          "action": "suspended",
+          "title_ko": "훠추 중신지 철광 조업 정지 명령",
+          "url": "https://www.163.com/dy/article/L8047OIV0550N21C.html",
+          "basis": "reported"
+        }
+      ],
+      "schedule": [],
+      "sources": [
+        {
+          "label": "텐센트뉴스",
+          "url": "https://news.qq.com/rain/a/20260906A0B0LG00",
+          "basis": "reported"
+        },
+        {
+          "label": "왕이",
+          "url": "https://www.163.com/dy/article/L8047OIV0550N21C.html",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "铁矿.{0,20}(?:停产|停业)"
+      ]
+    },
+    {
+      "id": "chn-xinjiang-cotton-area",
+      "commodities": [
+        "cotton"
+      ],
+      "kind": "government_measure",
+      "name_ko": "신장 면화 재배면적 축소",
+      "name_local": "新疆棉花种植面积调减",
+      "issuers": [
+        "신장위구르자치구"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "water",
+        "market_order"
+      ],
+      "lever": "farming_limit",
+      "scope": "regional",
+      "summary_ko": "지하수를 지나치게 쓰는 지역과 부적합지, 생산성이 낮은 밭의 면화를 줄이게 했다. 2026/27년 목표는 약 3,600만 무다. 실제 감소는 3~5%로 목표보다 작다고 조사됐다.",
+      "supply_effect": "decrease",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2026-01",
+          "action": "issued",
+          "title_ko": "2026/27년 재배면적 목표 약 3,600만 무 제시",
+          "url": "https://finance.sina.com.cn/wm/2026-06-02/doc-inhzzcpq3225321.shtml",
+          "basis": "reported"
+        }
+      ],
+      "schedule": [],
+      "sources": [
+        {
+          "label": "시나재경",
+          "url": "https://finance.sina.com.cn/wm/2026-06-02/doc-inhzzcpq3225321.shtml",
+          "basis": "reported"
+        },
+        {
+          "label": "USDA 베이징 주재관 보고",
+          "url": "https://www.fas.usda.gov/data/gain/2026/04/china-cotton-and-products-annual",
+          "basis": "official_unread"
+        }
+      ],
+      "match": [
+        "新疆.{0,20}棉.{0,20}(?:调减|压减|退出)",
+        "\\bXinjiang\\b.{0,60}\\bcotton\\b.{0,60}\\b(?:cut|reduc|cap|limit)"
+      ]
     }
   ]
 }
