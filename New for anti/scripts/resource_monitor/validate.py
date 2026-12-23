@@ -460,6 +460,7 @@ def validate(bundle):
     print("Location reviews:", len(queue["pending"]), "pending,", len(queue["decided"]), "decided")
     require(set(audit["missing_points"]) ==
             {k for k, f in records.items() if f["geo_check"] is None}, "missing coordinates")
+    require(all(n == len(shards[iso]) for iso, n in audit["no_map_feature"].items()), "countries without a map feature")
     print(len(index), "index countries,", len(shards), "shards,", len(records), "facilities")
     print(dict(counts))
     print(sum(len(f["metrics"]) for f in records.values()), "metrics, missing source: 0")

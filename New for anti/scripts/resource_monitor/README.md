@@ -433,7 +433,8 @@ python3 -B refresh_south_asia.py --cache DIR [--offline DIR] # 차이만 확인.
 - 연도별 석탄 생산량은 Output Accuracy가 Reported인 값만 쓴다. Estimated는 `excluded_history`에 식별자와 연도만 남긴다. 중국은 추정 12,383건을 뺐다.
 - 미국 M4638(Osaka)은 원본에 두 번 나온다. 값이 같은 해는 한 번만 쓰고, 2021년은 두 값이 달라 쓰지 않는다(`conflicting_history`).
 - MENA와 사우디에는 연도별 석탄 생산 행이 없다.
-- 공개 원본까지 모두 있는 곳에서 `validate.py --draft --cache DIR` 전체 재빌드 대조가 남았다.
+- 2026-12-24에 GEM 원본 6개로 `gem_draft.py`를 다시 돌려 차이 0을 확인했다. `build.py`의 전체 빌드 경로로도 국가 파일 162개, `index.json`, `country_summary.json`의 값이 같았다. 검사 보고서에서는 싱가포르 건수(`no_map_feature`) 하나가 낡아 고쳤다. 남은 차이는 키와 목록의 순서, 유전 윤곽 좌표의 부동소수점 오차뿐이다.
+- 그 대조에서 받을 수 없던 입력은 커밋된 값으로 고정했다: 호주 희토류 정제 시설 5곳, Wikidata 좌표 2곳, IEA 정제 참조, 중동·동남아·오세아니아 정유소 소유주(Climate TRACE v5.13.0은 더는 제공되지 않는다), 아프리카·중남미·러시아 보충 파일과 미개발 자원 파일. 키 순서가 달라 `validate.py --cache DIR`의 바이트 대조는 아직 통과하지 못한다.
 
 ## 동남아 보강 · 2026-12-24
 

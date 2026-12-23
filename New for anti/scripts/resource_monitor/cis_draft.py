@@ -137,6 +137,7 @@ def stage(root, cache, live=None, added=()):
         audit[name] = in_order(audit[name], old["audit/geo_check_report.json"][name], sequence)
     for iso in audit["special_areas"].keys() & (set(STAGED) | extended):
         audit["special_areas"][iso] = in_order([f["id"] for f in shards[iso]], audit["special_areas"][iso], sequence)
+    audit["no_map_feature"] = {iso: len(shards[iso]) for iso in sorted(k for k, rows in shards.items() if rows and k not in display.countries)}
     records = {f["id"]: f for rows in shards.values() for f in rows}
     audit["counts"] = {k: n for k, n in zip(audit["counts"], [0] * len(audit["counts"]))}
     for k, n in Counter(f["geo_check"] or "no_point" for f in records.values()).items():
