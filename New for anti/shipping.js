@@ -3614,6 +3614,7 @@
       { from: 'SAU', to: /^KOR/, cls: /^vlcc$/, text: '라스타누라 → 부산 VLCC 통상 약 20일 (2024년)', name: 'S&P Global', url: 'https://spglobal.com/commodity-insights/en/news-research/latest-news/shipping/071124-waf-east-vs-pg-east-vlcc-premium-steepens-amid-bearish-market-conditions' },
       { from: 'USA_G', to: /^(KOR|JPN|CHN|TWN)/, cls: /^lng/, via: 'panama', text: '사빈패스 → 동북아 LNG선 파나마 경유 24일, 희망봉 경유 38일 (2023년)', name: 'S&P Global', url: 'https://www.spglobal.com/commodity-insights/en/news-research/latest-news/lng/112123-more-asia-bound-us-lng-cargoes-avoid-panama-canal-even-as-red-sea-concerns-rise' },
       { from: 'AUS_PHE', to: /^CHN/, cls: /^capesize$/, text: '호주 → 중국 철광석 왕복 30~35일', name: 'Drewry (Hellenic Shipping News)', url: 'https://www.hellenicshippingnews.com/commencement-of-operations-at-the-simandou-mine-unlocks-a-new-era-of-long-haul-iron-ore-flows/' },
+      { from: 'GIN', to: /^CHN/, cls: /^capesize$/, text: '기니 → 중국 보크사이트 1항차 약 100일로 가정 (2025년). 이 화면의 왕복 일수보다 긴 것은 선적 대기를 넣지 않았기 때문으로 보입니다.', name: 'Hellenic Shipping News', url: 'https://www.hellenicshippingnews.com/guinea-china-bauxite-trade-takes-a-big-bite-of-2025-capesize-tonnage/' },
       { from: 'BRA_TUB', to: /^CHN/, cls: /^(capesize|vloc)$/, text: '브라질 → 중국 철광석 왕복 약 90일', name: 'Hellenic Shipping News', url: 'https://www.hellenicshippingnews.com/capesize-owners-opt-for-shorter-pacific-over-longer-brazil-trips-despite-contango/' }
     ]
   };

@@ -165,7 +165,7 @@ class PortSplitTests(unittest.TestCase):
         self.assertEqual(len(big), 4 * 9)
         self.assertAlmostEqual(sum(s for *_, s in big), 1.0)
         self.assertEqual(b.port_pairs(aus, chn, "iron_ore", 1_000_000), [("AUS_PHE", "CHN_TS", 1.0)])
-        self.assertEqual(b.port_pairs(aus, chn, "bauxite", 50_000_000), [("AUS_WEI", "CHN", 1.0)])
+        self.assertEqual(b.port_pairs(aus, chn, "crude", 50_000_000), [("AUS_NEW", "CHN", 1.0)])
 
     def test_split_can_depend_on_the_partner(self):
         def loading(origin, dest):
@@ -184,6 +184,13 @@ class PortSplitTests(unittest.TestCase):
         usa = self.countries["USA"]
         self.assertIn("USA_PNW", {a for a, *_ in b.port_pairs(usa, self.countries["JPN"], "corn", 5_000_000)})
         self.assertNotIn("USA_PNW", {a for a, *_ in b.port_pairs(usa, self.countries["EGY"], "corn", 5_000_000)})
+
+    def test_a_dry_bulk_only_country_is_no_node_for_oil(self):
+        self.assertIsNone(b.node(self.countries, "GUY", "crude"))
+        self.assertEqual(b.node(self.countries, "GUY", "bauxite")["iso3"], "GUY")
+        self.assertEqual(b.node(self.countries, "KOR", "crude")["iso3"], "KOR")
+        self.assertIsNone(b.node(self.countries, "m:642", "wheat"))
+        self.assertEqual(b.port_for(self.countries["CAN"], "bauxite", "latin_america", "BRA", "import"), "CAN_QUE")  # Saguenay, not Vancouver
 
     def test_every_harvest_region_is_in_the_calendar(self):
         stages = json.loads(b.CROP_STAGES_PATH.read_text(encoding="utf-8"))
