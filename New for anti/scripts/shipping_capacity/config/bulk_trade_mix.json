@@ -45,13 +45,11 @@
    ]
   },
   {
-   "id": "grain",
-   "name_ko": "곡물 (밀·옥수수·대두)",
+   "id": "wheat",
+   "name_ko": "밀",
    "group": "dry_bulk",
    "hs": [
-    "1001",
-    "1005",
-    "1201"
+    "1001"
    ],
    "color": "#facc15",
    "class_rules": [
@@ -67,7 +65,59 @@
      0,
      "handysize"
     ]
-   ]
+   ],
+   "parent": "grain",
+   "min_lane_t": 100000
+  },
+  {
+   "id": "corn",
+   "name_ko": "옥수수",
+   "group": "dry_bulk",
+   "hs": [
+    "1005"
+   ],
+   "color": "#84cc16",
+   "class_rules": [
+    [
+     4000,
+     "panamax"
+    ],
+    [
+     1000,
+     "supramax"
+    ],
+    [
+     0,
+     "handysize"
+    ]
+   ],
+   "parent": "grain",
+   "min_lane_t": 100000
+  },
+  {
+   "id": "soybean",
+   "name_ko": "대두",
+   "group": "dry_bulk",
+   "hs": [
+    "1201"
+   ],
+   "color": "#2dd4bf",
+   "class_rules": [
+    [
+     4000,
+     "panamax"
+    ],
+    [
+     1000,
+     "supramax"
+    ],
+    [
+     0,
+     "handysize"
+    ]
+   ],
+   "parent": "grain",
+   "min_lane_t": 100000
   },
   {
    "id": "bauxite",
@@ -179,7 +229,9 @@
    "dry_bulk": [
     "iron_ore",
     "coal",
-    "grain",
+    "wheat",
+    "corn",
+    "soybean",
     "bauxite"
    ],
    "tanker": [
@@ -234,7 +286,9 @@
    "segments": [
     "iron_ore",
     "coal",
-    "grain",
+    "wheat",
+    "corn",
+    "soybean",
     "bauxite"
    ],
    "share": 0,
@@ -534,6 +588,138 @@
       }
      ],
      "basis_ko": "항만별 공개 수치를 찾지 못한 가정. 인도네시아·호주 등 발전용 석탄은 남부·동부 연안 발전소로 많이 가고, 북부는 국내탄이 채운다고 봄"
+    },
+    {
+     "segment": "wheat",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "CHN_YZ",
+       "share": 0.28
+      },
+      {
+       "port": "CHN_RZ",
+       "share": 0.16
+      },
+      {
+       "port": "CHN_GZ",
+       "share": 0.15
+      },
+      {
+       "port": "CHN_TJ",
+       "share": 0.11
+      },
+      {
+       "port": "CHN_ZJ",
+       "share": 0.1
+      },
+      {
+       "port": "CHN_LN",
+       "share": 0.06
+      },
+      {
+       "port": "CHN_QD",
+       "share": 0.05
+      },
+      {
+       "port": "CHN_FJ",
+       "share": 0.05
+      },
+      {
+       "port": "CHN",
+       "share": 0.04
+      }
+     ],
+     "basis_ko": "2025년 대두 항만별 하역량(르자오 9.6, 마충 7.4, 톈진 7.2, 장자강 7.0, 가오강 5.4, 팡청·난퉁 각 4.2, 닝보 3.6백만t, 선박중개사 집계). 전체 1억 1,180만t 중 절반 남짓이라 나머지는 어림하고, 밀·옥수수에도 같은 비율을 씀"
+    },
+    {
+     "segment": "corn",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "CHN_YZ",
+       "share": 0.28
+      },
+      {
+       "port": "CHN_RZ",
+       "share": 0.16
+      },
+      {
+       "port": "CHN_GZ",
+       "share": 0.15
+      },
+      {
+       "port": "CHN_TJ",
+       "share": 0.11
+      },
+      {
+       "port": "CHN_ZJ",
+       "share": 0.1
+      },
+      {
+       "port": "CHN_LN",
+       "share": 0.06
+      },
+      {
+       "port": "CHN_QD",
+       "share": 0.05
+      },
+      {
+       "port": "CHN_FJ",
+       "share": 0.05
+      },
+      {
+       "port": "CHN",
+       "share": 0.04
+      }
+     ],
+     "basis_ko": "2025년 대두 항만별 하역량(르자오 9.6, 마충 7.4, 톈진 7.2, 장자강 7.0, 가오강 5.4, 팡청·난퉁 각 4.2, 닝보 3.6백만t, 선박중개사 집계). 전체 1억 1,180만t 중 절반 남짓이라 나머지는 어림하고, 밀·옥수수에도 같은 비율을 씀"
+    },
+    {
+     "segment": "soybean",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "CHN_YZ",
+       "share": 0.28
+      },
+      {
+       "port": "CHN_RZ",
+       "share": 0.16
+      },
+      {
+       "port": "CHN_GZ",
+       "share": 0.15
+      },
+      {
+       "port": "CHN_TJ",
+       "share": 0.11
+      },
+      {
+       "port": "CHN_ZJ",
+       "share": 0.1
+      },
+      {
+       "port": "CHN_LN",
+       "share": 0.06
+      },
+      {
+       "port": "CHN_QD",
+       "share": 0.05
+      },
+      {
+       "port": "CHN_FJ",
+       "share": 0.05
+      },
+      {
+       "port": "CHN",
+       "share": 0.04
+      }
+     ],
+     "basis_ko": "2025년 대두 항만별 하역량(르자오 9.6, 마충 7.4, 톈진 7.2, 장자강 7.0, 가오강 5.4, 팡청·난퉁 각 4.2, 닝보 3.6백만t, 선박중개사 집계). 전체 1억 1,180만t 중 절반 남짓이라 나머지는 어림하고, 밀·옥수수에도 같은 비율을 씀"
     }
    ]
   },
@@ -601,6 +787,102 @@
       }
      ],
      "basis_ko": "제철소·발전소 항만의 PortWatch 건화물 수입 관측에서 철광석 추정분을 뺀 비율"
+    },
+    {
+     "segment": "wheat",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "JPN_KSM",
+       "share": 0.25
+      },
+      {
+       "port": "JPN",
+       "share": 0.2
+      },
+      {
+       "port": "JPN_SET",
+       "share": 0.18
+      },
+      {
+       "port": "JPN_NGO",
+       "share": 0.15
+      },
+      {
+       "port": "JPN_KYU",
+       "share": 0.15
+      },
+      {
+       "port": "JPN_HOK",
+       "share": 0.07
+      }
+     ],
+     "basis_ko": "항만별 공개 수치를 찾지 못해 사료·제분 공장이 모인 항만으로 나눈 가정"
+    },
+    {
+     "segment": "corn",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "JPN_KSM",
+       "share": 0.25
+      },
+      {
+       "port": "JPN",
+       "share": 0.2
+      },
+      {
+       "port": "JPN_SET",
+       "share": 0.18
+      },
+      {
+       "port": "JPN_NGO",
+       "share": 0.15
+      },
+      {
+       "port": "JPN_KYU",
+       "share": 0.15
+      },
+      {
+       "port": "JPN_HOK",
+       "share": 0.07
+      }
+     ],
+     "basis_ko": "항만별 공개 수치를 찾지 못해 사료·제분 공장이 모인 항만으로 나눈 가정"
+    },
+    {
+     "segment": "soybean",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "JPN_KSM",
+       "share": 0.25
+      },
+      {
+       "port": "JPN",
+       "share": 0.2
+      },
+      {
+       "port": "JPN_SET",
+       "share": 0.18
+      },
+      {
+       "port": "JPN_NGO",
+       "share": 0.15
+      },
+      {
+       "port": "JPN_KYU",
+       "share": 0.15
+      },
+      {
+       "port": "JPN_HOK",
+       "share": 0.07
+      }
+     ],
+     "basis_ko": "항만별 공개 수치를 찾지 못해 사료·제분 공장이 모인 항만으로 나눈 가정"
     }
    ]
   },
@@ -660,6 +942,90 @@
       }
      ],
      "basis_ko": "석탄발전소 설비용량과 제철소 규모로 어림한 가정(당진은 태안·영흥, 광양은 하동·삼천포·고성 포함)"
+    },
+    {
+     "segment": "wheat",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "KOR_INC",
+       "share": 0.35
+      },
+      {
+       "port": "KOR_ULS",
+       "share": 0.2
+      },
+      {
+       "port": "KOR_KUN",
+       "share": 0.18
+      },
+      {
+       "port": "KOR_DJN",
+       "share": 0.15
+      },
+      {
+       "port": "KOR_BUS",
+       "share": 0.12
+      }
+     ],
+     "basis_ko": "항만별 공개 수치를 찾지 못해 양곡부두가 있는 항만의 PortWatch 관측(인천 15, 군산 6, 울산 6, 부산 3백만t, 다른 화물 포함)으로 어림함"
+    },
+    {
+     "segment": "corn",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "KOR_INC",
+       "share": 0.35
+      },
+      {
+       "port": "KOR_ULS",
+       "share": 0.2
+      },
+      {
+       "port": "KOR_KUN",
+       "share": 0.18
+      },
+      {
+       "port": "KOR_DJN",
+       "share": 0.15
+      },
+      {
+       "port": "KOR_BUS",
+       "share": 0.12
+      }
+     ],
+     "basis_ko": "항만별 공개 수치를 찾지 못해 양곡부두가 있는 항만의 PortWatch 관측(인천 15, 군산 6, 울산 6, 부산 3백만t, 다른 화물 포함)으로 어림함"
+    },
+    {
+     "segment": "soybean",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "KOR_INC",
+       "share": 0.35
+      },
+      {
+       "port": "KOR_ULS",
+       "share": 0.2
+      },
+      {
+       "port": "KOR_KUN",
+       "share": 0.18
+      },
+      {
+       "port": "KOR_DJN",
+       "share": 0.15
+      },
+      {
+       "port": "KOR_BUS",
+       "share": 0.12
+      }
+     ],
+     "basis_ko": "항만별 공개 수치를 찾지 못해 양곡부두가 있는 항만의 PortWatch 관측(인천 15, 군산 6, 울산 6, 부산 3백만t, 다른 화물 포함)으로 어림함"
     }
    ]
   },
@@ -730,6 +1096,54 @@
       }
      ],
      "basis_ko": "2024년 항만별 선적량 보도(타보네오 100.8, 탄중바라 41.7, 무아라베라우 40.1, 발릭파판 39.8, 무아라바뉴아신 39.2, 무아라판타이 37.1백만t). 부나티·사마린다는 PortWatch 관측"
+    },
+    {
+     "segment": "wheat",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "IDN_JKT",
+       "share": 0.55
+      },
+      {
+       "port": "IDN_SUB",
+       "share": 0.45
+      }
+     ],
+     "basis_ko": "자바섬 제분 공장 위치로 어림한 가정"
+    },
+    {
+     "segment": "corn",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "IDN_JKT",
+       "share": 0.55
+      },
+      {
+       "port": "IDN_SUB",
+       "share": 0.45
+      }
+     ],
+     "basis_ko": "자바섬 제분 공장 위치로 어림한 가정"
+    },
+    {
+     "segment": "soybean",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "IDN_JKT",
+       "share": 0.55
+      },
+      {
+       "port": "IDN_SUB",
+       "share": 0.45
+      }
+     ],
+     "basis_ko": "자바섬 제분 공장 위치로 어림한 가정"
     }
    ]
   },
@@ -790,6 +1204,54 @@
       }
      ],
      "basis_ko": "PortWatch 건화물 수입 관측(까이멥·사이공 24, 중꾸엇 24, 홍가이 3백만t)을 바탕으로 한 가정. 중꾸엇은 철광석이 섞임"
+    },
+    {
+     "segment": "wheat",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "VNM_S",
+       "share": 0.75
+      },
+      {
+       "port": "VNM",
+       "share": 0.25
+      }
+     ],
+     "basis_ko": "사료 공장이 많은 남부 위주로 본 가정"
+    },
+    {
+     "segment": "corn",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "VNM_S",
+       "share": 0.75
+      },
+      {
+       "port": "VNM",
+       "share": 0.25
+      }
+     ],
+     "basis_ko": "사료 공장이 많은 남부 위주로 본 가정"
+    },
+    {
+     "segment": "soybean",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "VNM_S",
+       "share": 0.75
+      },
+      {
+       "port": "VNM",
+       "share": 0.25
+      }
+     ],
+     "basis_ko": "사료 공장이 많은 남부 위주로 본 가정"
     }
    ]
   },
@@ -945,6 +1407,66 @@
       }
      ],
      "basis_ko": "PortWatch 건화물 수입 관측(야카즉 29, 알리아아·카라비가 18, 종굴다크·에레일리 15백만t). 고철·곡물이 섞임"
+    },
+    {
+     "segment": "wheat",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "TUR",
+       "share": 0.4
+      },
+      {
+       "port": "TUR_AEG",
+       "share": 0.35
+      },
+      {
+       "port": "TUR_ZON",
+       "share": 0.25
+      }
+     ],
+     "basis_ko": "제분·사료 공장 위치로 어림한 가정"
+    },
+    {
+     "segment": "corn",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "TUR",
+       "share": 0.4
+      },
+      {
+       "port": "TUR_AEG",
+       "share": 0.35
+      },
+      {
+       "port": "TUR_ZON",
+       "share": 0.25
+      }
+     ],
+     "basis_ko": "제분·사료 공장 위치로 어림한 가정"
+    },
+    {
+     "segment": "soybean",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "TUR",
+       "share": 0.4
+      },
+      {
+       "port": "TUR_AEG",
+       "share": 0.35
+      },
+      {
+       "port": "TUR_ZON",
+       "share": 0.25
+      }
+     ],
+     "basis_ko": "제분·사료 공장 위치로 어림한 가정"
     }
    ]
   },
@@ -953,7 +1475,69 @@
    "m49": "818",
    "name_ko": "이집트",
    "group": "africa",
-   "port": "EGY"
+   "port": "EGY",
+   "port_splits": [
+    {
+     "segment": "wheat",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "EGY",
+       "share": 0.64
+      },
+      {
+       "port": "EGY_DAM",
+       "share": 0.27
+      },
+      {
+       "port": "EGY_RED",
+       "share": 0.09
+      }
+     ],
+     "basis_ko": "PortWatch 건화물 수입 관측(데케일라 17, 다미에타 13, 알렉산드리아 13, 소크나 6백만t). 다른 화물이 섞임"
+    },
+    {
+     "segment": "corn",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "EGY",
+       "share": 0.64
+      },
+      {
+       "port": "EGY_DAM",
+       "share": 0.27
+      },
+      {
+       "port": "EGY_RED",
+       "share": 0.09
+      }
+     ],
+     "basis_ko": "PortWatch 건화물 수입 관측(데케일라 17, 다미에타 13, 알렉산드리아 13, 소크나 6백만t). 다른 화물이 섞임"
+    },
+    {
+     "segment": "soybean",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "EGY",
+       "share": 0.64
+      },
+      {
+       "port": "EGY_DAM",
+       "share": 0.27
+      },
+      {
+       "port": "EGY_RED",
+       "share": 0.09
+      }
+     ],
+     "basis_ko": "PortWatch 건화물 수입 관측(데케일라 17, 다미에타 13, 알렉산드리아 13, 소크나 6백만t). 다른 화물이 섞임"
+    }
+   ]
   },
   {
    "iso3": "NLD",
@@ -995,7 +1579,69 @@
    "m49": "724",
    "name_ko": "스페인",
    "group": "europe",
-   "port": "ESP"
+   "port": "ESP",
+   "port_splits": [
+    {
+     "segment": "wheat",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "ESP_TAR",
+       "share": 0.5
+      },
+      {
+       "port": "ESP",
+       "share": 0.27
+      },
+      {
+       "port": "ESP_COR",
+       "share": 0.23
+      }
+     ],
+     "basis_ko": "PortWatch 건화물 수입 관측(타라고나 6, 카르타헤나 5백만t)을 바탕으로 한 가정"
+    },
+    {
+     "segment": "corn",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "ESP_TAR",
+       "share": 0.5
+      },
+      {
+       "port": "ESP",
+       "share": 0.27
+      },
+      {
+       "port": "ESP_COR",
+       "share": 0.23
+      }
+     ],
+     "basis_ko": "PortWatch 건화물 수입 관측(타라고나 6, 카르타헤나 5백만t)을 바탕으로 한 가정"
+    },
+    {
+     "segment": "soybean",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "ESP_TAR",
+       "share": 0.5
+      },
+      {
+       "port": "ESP",
+       "share": 0.27
+      },
+      {
+       "port": "ESP_COR",
+       "share": 0.23
+      }
+     ],
+     "basis_ko": "PortWatch 건화물 수입 관측(타라고나 6, 카르타헤나 5백만t)을 바탕으로 한 가정"
+    }
+   ]
   },
   {
    "iso3": "ITA",
@@ -1187,7 +1833,9 @@
    ],
    "ports": {
     "coal": "USA_E",
-    "grain": "USA_NOLA"
+    "wheat": "USA_NOLA",
+    "corn": "USA_NOLA",
+    "soybean": "USA_NOLA"
    },
    "port_splits": [
     {
@@ -1212,6 +1860,122 @@
       }
      ],
      "basis_ko": "PortWatch 건화물 수출 관측(노퍽·뉴포트뉴스 30, 볼티모어 24, 모빌 16, 플라크민즈 9백만t). 모빌·미시시피강은 다른 화물이 섞임"
+    },
+    {
+     "segment": "wheat",
+     "role": "export",
+     "min_t": 1000000,
+     "partners": [
+      "east_asia",
+      "southeast_asia"
+     ],
+     "ports": [
+      {
+       "port": "USA_PNW",
+       "share": 0.85
+      },
+      {
+       "port": "USA_G",
+       "share": 0.1
+      },
+      {
+       "port": "USA_NOLA",
+       "share": 0.05
+      }
+     ],
+     "basis_ko": "USDA 수출검사 2025년 1~6월: 걸프 약 51%(미시시피강 47%), 태평양 북서부 약 30%, 내륙(철도) 약 18%. 아시아행 밀은 대부분 북서부에서 싣는다고 본 가정"
+    },
+    {
+     "segment": "corn",
+     "role": "export",
+     "min_t": 1000000,
+     "partners": [
+      "east_asia",
+      "southeast_asia"
+     ],
+     "ports": [
+      {
+       "port": "USA_NOLA",
+       "share": 0.5
+      },
+      {
+       "port": "USA_PNW",
+       "share": 0.5
+      }
+     ],
+     "basis_ko": "USDA 수출검사 2025년 1~6월: 걸프 약 51%(미시시피강 47%), 태평양 북서부 약 30%, 내륙(철도) 약 18%. 북서부 물량은 거의 아시아로 간다고 보고, 전체 비율에 맞춰 아시아행을 반씩 나눔"
+    },
+    {
+     "segment": "soybean",
+     "role": "export",
+     "min_t": 1000000,
+     "partners": [
+      "east_asia",
+      "southeast_asia"
+     ],
+     "ports": [
+      {
+       "port": "USA_NOLA",
+       "share": 0.5
+      },
+      {
+       "port": "USA_PNW",
+       "share": 0.5
+      }
+     ],
+     "basis_ko": "USDA 수출검사 2025년 1~6월: 걸프 약 51%(미시시피강 47%), 태평양 북서부 약 30%, 내륙(철도) 약 18%. 북서부 물량은 거의 아시아로 간다고 보고, 전체 비율에 맞춰 아시아행을 반씩 나눔"
+    },
+    {
+     "segment": "wheat",
+     "role": "export",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "USA_G",
+       "share": 0.55
+      },
+      {
+       "port": "USA_NOLA",
+       "share": 0.35
+      },
+      {
+       "port": "USA_PNW",
+       "share": 0.1
+      }
+     ],
+     "basis_ko": "USDA 수출검사 2025년 1~6월: 걸프 약 51%(미시시피강 47%), 태평양 북서부 약 30%, 내륙(철도) 약 18%. 아시아 밖으로 가는 밀은 텍사스 걸프 위주로 본 가정"
+    },
+    {
+     "segment": "corn",
+     "role": "export",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "USA_NOLA",
+       "share": 0.95
+      },
+      {
+       "port": "USA_G",
+       "share": 0.05
+      }
+     ],
+     "basis_ko": "USDA 수출검사 2025년 1~6월: 걸프 약 51%(미시시피강 47%), 태평양 북서부 약 30%, 내륙(철도) 약 18%. 아시아 밖으로 가는 옥수수·대두는 미시시피강 위주로 본 가정"
+    },
+    {
+     "segment": "soybean",
+     "role": "export",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "USA_NOLA",
+       "share": 0.95
+      },
+      {
+       "port": "USA_G",
+       "share": 0.05
+      }
+     ],
+     "basis_ko": "USDA 수출검사 2025년 1~6월: 걸프 약 51%(미시시피강 47%), 태평양 북서부 약 30%, 내륙(철도) 약 18%. 아시아 밖으로 가는 옥수수·대두는 미시시피강 위주로 본 가정"
     }
    ]
   },
@@ -1239,6 +2003,117 @@
       }
      ],
      "basis_ko": "PortWatch 건화물 수출 관측(밴쿠버 45, 프린스루퍼트 12백만t, 곡물이 섞임)"
+    },
+    {
+     "segment": "wheat",
+     "role": "export",
+     "min_t": 1000000,
+     "partners": [
+      "east_asia",
+      "southeast_asia",
+      "south_asia"
+     ],
+     "ports": [
+      {
+       "port": "CAN_W",
+       "share": 0.85
+      },
+      {
+       "port": "CAN_PRR",
+       "share": 0.15
+      }
+     ],
+     "basis_ko": "밴쿠버항 2025년 곡물 3,030만t(밀 1,590만t), 프린스루퍼트 연 350만~530만t 보도"
+    },
+    {
+     "segment": "corn",
+     "role": "export",
+     "min_t": 1000000,
+     "partners": [
+      "east_asia",
+      "southeast_asia",
+      "south_asia"
+     ],
+     "ports": [
+      {
+       "port": "CAN_W",
+       "share": 0.85
+      },
+      {
+       "port": "CAN_PRR",
+       "share": 0.15
+      }
+     ],
+     "basis_ko": "밴쿠버항 2025년 곡물 3,030만t(밀 1,590만t), 프린스루퍼트 연 350만~530만t 보도"
+    },
+    {
+     "segment": "soybean",
+     "role": "export",
+     "min_t": 1000000,
+     "partners": [
+      "east_asia",
+      "southeast_asia",
+      "south_asia"
+     ],
+     "ports": [
+      {
+       "port": "CAN_W",
+       "share": 0.85
+      },
+      {
+       "port": "CAN_PRR",
+       "share": 0.15
+      }
+     ],
+     "basis_ko": "밴쿠버항 2025년 곡물 3,030만t(밀 1,590만t), 프린스루퍼트 연 350만~530만t 보도"
+    },
+    {
+     "segment": "wheat",
+     "role": "export",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "CAN_QUE",
+       "share": 0.75
+      },
+      {
+       "port": "CAN_W",
+       "share": 0.25
+      }
+     ],
+     "basis_ko": "유럽·아프리카·중동·중남미행은 세인트로렌스강 위주로 본 가정"
+    },
+    {
+     "segment": "corn",
+     "role": "export",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "CAN_QUE",
+       "share": 0.75
+      },
+      {
+       "port": "CAN_W",
+       "share": 0.25
+      }
+     ],
+     "basis_ko": "유럽·아프리카·중동·중남미행은 세인트로렌스강 위주로 본 가정"
+    },
+    {
+     "segment": "soybean",
+     "role": "export",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "CAN_QUE",
+       "share": 0.75
+      },
+      {
+       "port": "CAN_W",
+       "share": 0.25
+      }
+     ],
+     "basis_ko": "유럽·아프리카·중동·중남미행은 세인트로렌스강 위주로 본 가정"
     }
    ]
   },
@@ -1281,6 +2156,86 @@
       }
      ],
      "basis_ko": "2025년 항만별 철광석 선적 보도(폰타다마데이라 약 42%, 투바랑 약 20%), 나머지는 PortWatch 관측 비율"
+    },
+    {
+     "segment": "soybean",
+     "role": "export",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "BRA_SAN",
+       "share": 0.32
+      },
+      {
+       "port": "BRA_BAR",
+       "share": 0.22
+      },
+      {
+       "port": "BRA_PNG",
+       "share": 0.2
+      },
+      {
+       "port": "BRA_ITQ",
+       "share": 0.16
+      },
+      {
+       "port": "BRA_RIG",
+       "share": 0.1
+      }
+     ],
+     "basis_ko": "항만별 연간 공개 수치를 찾지 못해 PortWatch 건화물 수출 관측(산투스 72, 파라나과 26, 빌라두콘지 23, 히우그란지 18, 상프란시스쿠·산타렝 각 8백만t)과 북부 항만 비중 보도로 어림함"
+    },
+    {
+     "segment": "wheat",
+     "role": "export",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "BRA_SAN",
+       "share": 0.32
+      },
+      {
+       "port": "BRA_BAR",
+       "share": 0.22
+      },
+      {
+       "port": "BRA_PNG",
+       "share": 0.2
+      },
+      {
+       "port": "BRA_ITQ",
+       "share": 0.16
+      },
+      {
+       "port": "BRA_RIG",
+       "share": 0.1
+      }
+     ],
+     "basis_ko": "항만별 연간 공개 수치를 찾지 못해 PortWatch 건화물 수출 관측(산투스 72, 파라나과 26, 빌라두콘지 23, 히우그란지 18, 상프란시스쿠·산타렝 각 8백만t)과 북부 항만 비중 보도로 어림함"
+    },
+    {
+     "segment": "corn",
+     "role": "export",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "BRA_SAN",
+       "share": 0.43
+      },
+      {
+       "port": "BRA_BAR",
+       "share": 0.32
+      },
+      {
+       "port": "BRA_ITQ",
+       "share": 0.2
+      },
+      {
+       "port": "BRA_PNG",
+       "share": 0.05
+      }
+     ],
+     "basis_ko": "2025년 옥수수는 북부 항만 약 52%, 산투스 약 48% 보도. 북부 안의 비율은 PortWatch로 어림함"
     }
    ]
   },
@@ -1289,7 +2244,57 @@
    "m49": "32",
    "name_ko": "아르헨티나",
    "group": "latin_america",
-   "port": "ARG"
+   "port": "ARG",
+   "port_splits": [
+    {
+     "segment": "wheat",
+     "role": "export",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "ARG",
+       "share": 0.78
+      },
+      {
+       "port": "ARG_BBL",
+       "share": 0.22
+      }
+     ],
+     "basis_ko": "PortWatch 건화물 수출 관측(산마르틴·로사리오 69, 바이아블랑카 13, 네코체아 6백만t)"
+    },
+    {
+     "segment": "corn",
+     "role": "export",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "ARG",
+       "share": 0.78
+      },
+      {
+       "port": "ARG_BBL",
+       "share": 0.22
+      }
+     ],
+     "basis_ko": "PortWatch 건화물 수출 관측(산마르틴·로사리오 69, 바이아블랑카 13, 네코체아 6백만t)"
+    },
+    {
+     "segment": "soybean",
+     "role": "export",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "ARG",
+       "share": 0.78
+      },
+      {
+       "port": "ARG_BBL",
+       "share": 0.22
+      }
+     ],
+     "basis_ko": "PortWatch 건화물 수출 관측(산마르틴·로사리오 69, 바이아블랑카 13, 네코체아 6백만t)"
+    }
+   ]
   },
   {
    "iso3": "COL",
@@ -1341,8 +2346,10 @@
    "ports": {
     "iron_ore": "AUS_PHE",
     "lng": "AUS_NWS",
-    "grain": "AUS_KWI",
-    "bauxite": "AUS_WEI"
+    "bauxite": "AUS_WEI",
+    "wheat": "AUS_KWI",
+    "corn": "AUS_KWI",
+    "soybean": "AUS_KWI"
    },
    "port_splits": [
     {
@@ -1418,6 +2425,66 @@
       }
      ],
      "basis_ko": "뉴캐슬 1.49억t, 퀸즐랜드 4개 항만 합계 1.95억t, 글래드스톤 약 6,400만~6,600만t(2025년 보도), 나머지는 월별 선적량으로 나눔"
+    },
+    {
+     "segment": "wheat",
+     "role": "export",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "AUS_KWI",
+       "share": 0.48
+      },
+      {
+       "port": "AUS_GEE",
+       "share": 0.32
+      },
+      {
+       "port": "AUS_LIN",
+       "share": 0.2
+      }
+     ],
+     "basis_ko": "항만별 공개 수치를 찾지 못해 주별 밀 생산 비중으로 어림함(서호주 약 절반)"
+    },
+    {
+     "segment": "corn",
+     "role": "export",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "AUS_KWI",
+       "share": 0.48
+      },
+      {
+       "port": "AUS_GEE",
+       "share": 0.32
+      },
+      {
+       "port": "AUS_LIN",
+       "share": 0.2
+      }
+     ],
+     "basis_ko": "항만별 공개 수치를 찾지 못해 주별 밀 생산 비중으로 어림함(서호주 약 절반)"
+    },
+    {
+     "segment": "soybean",
+     "role": "export",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "AUS_KWI",
+       "share": 0.48
+      },
+      {
+       "port": "AUS_GEE",
+       "share": 0.32
+      },
+      {
+       "port": "AUS_LIN",
+       "share": 0.2
+      }
+     ],
+     "basis_ko": "항만별 공개 수치를 찾지 못해 주별 밀 생산 비중으로 어림함(서호주 약 절반)"
     }
    ]
   },
@@ -1641,6 +2708,16 @@
    "basin": "pac"
   },
   {
+   "id": "JPN_KYU",
+   "iso3": "JPN",
+   "port_ko": "시부시·가고시마",
+   "coordinates": [
+    131.2,
+    31.3
+   ],
+   "basin": "pac"
+  },
+  {
    "id": "KOR",
    "iso3": "KOR",
    "port_ko": "광양",
@@ -1697,6 +2774,36 @@
    "coordinates": [
     129.2,
     37.5
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "KOR_INC",
+   "iso3": "KOR",
+   "port_ko": "인천",
+   "coordinates": [
+    126.4,
+    37.3
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "KOR_KUN",
+   "iso3": "KOR",
+   "port_ko": "군산",
+   "coordinates": [
+    126.4,
+    35.9
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "KOR_BUS",
+   "iso3": "KOR",
+   "port_ko": "부산",
+   "coordinates": [
+    129.1,
+    35.0
    ],
    "basin": "pac"
   },
@@ -1838,6 +2945,16 @@
    "class_caps": {
     "coal": "panamax"
    },
+   "basin": "pac"
+  },
+  {
+   "id": "IDN_SUB",
+   "iso3": "IDN",
+   "port_ko": "수라바야·그레식",
+   "coordinates": [
+    112.8,
+    -7.0
+   ],
    "basin": "pac"
   },
   {
@@ -2154,12 +3271,32 @@
   {
    "id": "EGY",
    "iso3": "EGY",
-   "port_ko": "알렉산드리아",
+   "port_ko": "알렉산드리아·데케일라",
    "coordinates": [
     29.85,
     31.25
    ],
    "basin": "atl"
+  },
+  {
+   "id": "EGY_DAM",
+   "iso3": "EGY",
+   "port_ko": "다미에타",
+   "coordinates": [
+    31.8,
+    31.6
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "EGY_RED",
+   "iso3": "EGY",
+   "port_ko": "소크나·사파가(홍해)",
+   "coordinates": [
+    32.5,
+    29.4
+   ],
+   "basin": "pac"
   },
   {
    "id": "NLD",
@@ -2222,6 +3359,26 @@
    "basin": "atl"
   },
   {
+   "id": "ESP_TAR",
+   "iso3": "ESP",
+   "port_ko": "타라고나",
+   "coordinates": [
+    1.2,
+    41.0
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "ESP_COR",
+   "iso3": "ESP",
+   "port_ko": "라코루냐(북서부)",
+   "coordinates": [
+    -8.5,
+    43.4
+   ],
+   "basin": "atl"
+  },
+  {
    "id": "ITA",
    "iso3": "ITA",
    "port_ko": "제노바·아우구스타",
@@ -2274,8 +3431,10 @@
    "class_caps": {
     "crude": "suezmax",
     "products": "mr",
-    "grain": "supramax",
-    "coal": "panamax"
+    "coal": "panamax",
+    "wheat": "supramax",
+    "corn": "supramax",
+    "soybean": "supramax"
    },
    "class_caps_ko": "보스포루스 통과 한계",
    "portwatch": {
@@ -2376,8 +3535,10 @@
     46.45
    ],
    "class_caps": {
-    "grain": "supramax",
-    "iron_ore": "panamax"
+    "iron_ore": "panamax",
+    "wheat": "supramax",
+    "corn": "supramax",
+    "soybean": "supramax"
    },
    "class_caps_ko": "보스포루스 통과 한계",
    "basin": "atl"
@@ -2561,6 +3722,16 @@
    "basin": "atl"
   },
   {
+   "id": "USA_PNW",
+   "iso3": "USA",
+   "port_ko": "태평양 북서부(컬럼비아강·퓨젓사운드)",
+   "coordinates": [
+    -124.1,
+    46.2
+   ],
+   "basin": "pac"
+  },
+  {
    "id": "CAN_W",
    "iso3": "CAN",
    "port_ko": "밴쿠버",
@@ -2599,6 +3770,16 @@
     54.2
    ],
    "basin": "pac"
+  },
+  {
+   "id": "CAN_QUE",
+   "iso3": "CAN",
+   "port_ko": "퀘벡·몬트리올(세인트로렌스강)",
+   "coordinates": [
+    -70.0,
+    47.5
+   ],
+   "basin": "atl"
   },
   {
    "id": "MEX",
@@ -2650,7 +3831,7 @@
   {
    "id": "BRA_ITQ",
    "iso3": "BRA",
-   "port_ko": "폰타다마데이라(이타키)",
+   "port_ko": "이타키·폰타다마데이라",
    "coordinates": [
     -44.3,
     -2.4
@@ -2711,6 +3892,36 @@
    "basin": "atl"
   },
   {
+   "id": "BRA_PNG",
+   "iso3": "BRA",
+   "port_ko": "파라나과·상프란시스쿠",
+   "coordinates": [
+    -48.3,
+    -25.6
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "BRA_RIG",
+   "iso3": "BRA",
+   "port_ko": "히우그란지",
+   "coordinates": [
+    -52.0,
+    -32.2
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "BRA_BAR",
+   "iso3": "BRA",
+   "port_ko": "바르카레나·산타렝(아마존)",
+   "coordinates": [
+    -48.0,
+    -0.4
+   ],
+   "basin": "atl"
+  },
+  {
    "id": "ARG",
    "iso3": "ARG",
    "port_ko": "라플라타강 하구(로사리오 출항)",
@@ -2719,10 +3930,22 @@
     -35.1
    ],
    "class_caps": {
-    "grain": "panamax",
-    "crude": "aframax"
+    "crude": "aframax",
+    "wheat": "panamax",
+    "corn": "panamax",
+    "soybean": "panamax"
    },
    "class_caps_ko": "파라나강 수심",
+   "basin": "atl"
+  },
+  {
+   "id": "ARG_BBL",
+   "iso3": "ARG",
+   "port_ko": "바이아블랑카·네코체아",
+   "coordinates": [
+    -61.8,
+    -39.1
+   ],
    "basin": "atl"
   },
   {
@@ -2881,7 +4104,7 @@
   {
    "id": "AUS_KWI",
    "iso3": "AUS",
-   "port_ko": "퀴나나",
+   "port_ko": "퀴나나·제럴턴(서호주)",
    "coordinates": [
     115.7,
     -32.2
@@ -2946,6 +4169,26 @@
      "Abbot Point"
     ]
    },
+   "basin": "pac"
+  },
+  {
+   "id": "AUS_LIN",
+   "iso3": "AUS",
+   "port_ko": "포트링컨·애들레이드",
+   "coordinates": [
+    136.0,
+    -35.0
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "AUS_GEE",
+   "iso3": "AUS",
+   "port_ko": "질롱·포트켐블라(동부)",
+   "coordinates": [
+    144.7,
+    -38.4
+   ],
    "basin": "pac"
   },
   {
@@ -3020,7 +4263,9 @@
    "segments": [
     "iron_ore",
     "coal",
-    "grain",
+    "wheat",
+    "corn",
+    "soybean",
     "bauxite"
    ]
   },
@@ -3471,7 +4716,9 @@
    "id": "ecsa_grain_asia",
    "name_ko": "남미 동안 → 아시아 곡물",
    "segments": [
-    "grain"
+    "wheat",
+    "corn",
+    "soybean"
    ],
    "from": [
     "BRA",
@@ -3486,9 +4733,11 @@
   },
   {
    "id": "usg_grain_asia",
-   "name_ko": "미국 걸프 → 아시아 곡물 (파나마 경유)",
+   "name_ko": "미국(걸프·태평양 북서부) → 아시아 곡물",
    "segments": [
-    "grain"
+    "wheat",
+    "corn",
+    "soybean"
    ],
    "from": [
     "USA"
@@ -3503,7 +4752,9 @@
    "id": "us_grain_latam",
    "name_ko": "미국 → 중남미 곡물",
    "segments": [
-    "grain"
+    "wheat",
+    "corn",
+    "soybean"
    ],
    "from": [
     "USA",
@@ -3517,9 +4768,11 @@
   },
   {
    "id": "blacksea_grain",
-   "name_ko": "흑해 → 지중해·중동·북아프리카 밀",
+   "name_ko": "흑해 → 지중해·중동·북아프리카 곡물",
    "segments": [
-    "grain"
+    "wheat",
+    "corn",
+    "soybean"
    ],
    "from": [
     "RUS",
@@ -4434,7 +5687,9 @@
    "id": "ecsa_eu_grain",
    "name_ko": "남미 동안 → 유럽·북아프리카 곡물",
    "segments": [
-    "grain"
+    "wheat",
+    "corn",
+    "soybean"
    ],
    "from": [
     "BRA",
@@ -4451,7 +5706,9 @@
    "id": "aus_sea_grain",
    "name_ko": "호주 → 동남아 곡물",
    "segments": [
-    "grain"
+    "wheat",
+    "corn",
+    "soybean"
    ],
    "from": [
     "AUS"
@@ -4465,7 +5722,9 @@
    "id": "na_eu_grain",
    "name_ko": "미국·캐나다 → 유럽 곡물",
    "segments": [
-    "grain"
+    "wheat",
+    "corn",
+    "soybean"
    ],
    "from": [
     "USA",
@@ -4995,5 +6254,152 @@
    }
   ]
  },
- "port_splits_note_ko": "적재항에서 어느 하역항으로 갔는지는 무료 공개 자료에 없습니다. 나라 사이 물동량(공식 통계)을 수출국의 적재항 비율 × 수입국의 하역항 비율로 나눈 추정치이고, 나라마다 같은 비율을 씁니다. 거리와 기간은 항구마다 따로 계산했습니다."
+ "port_splits_note_ko": "적재항에서 어느 하역항으로 갔는지는 무료 공개 자료에 없습니다. 나라 사이 물동량(공식 통계)을 수출국의 적재항 비율 × 수입국의 하역항 비율로 나눈 추정치이고, 나라마다 같은 비율을 씁니다. 거리와 기간은 항구마다 따로 계산했습니다.",
+ "segment_parents": [
+  {
+   "id": "grain",
+   "name_ko": "곡물 (밀·옥수수·대두)",
+   "group": "dry_bulk",
+   "color": "#facc15"
+  }
+ ],
+ "harvest_regions": [
+  {
+   "segment": "wheat",
+   "country": "USA",
+   "regions": [
+    "great_plains:winter_wheat",
+    "northern_plains:spring_wheat"
+   ]
+  },
+  {
+   "segment": "corn",
+   "country": "USA",
+   "regions": [
+    "corn_belt:corn"
+   ]
+  },
+  {
+   "segment": "soybean",
+   "country": "USA",
+   "regions": [
+    "corn_belt:soybeans"
+   ]
+  },
+  {
+   "segment": "soybean",
+   "country": "BRA",
+   "regions": [
+    "mato_grosso_soja:soy",
+    "parana_soja:soy"
+   ]
+  },
+  {
+   "segment": "corn",
+   "country": "BRA",
+   "regions": [
+    "mato_grosso_soja:corn_safrinha",
+    "parana_soja:corn"
+   ]
+  },
+  {
+   "segment": "wheat",
+   "country": "BRA",
+   "regions": [
+    "parana_soja:wheat"
+   ]
+  },
+  {
+   "segment": "soybean",
+   "country": "ARG",
+   "regions": [
+    "pampas_soja:soy"
+   ]
+  },
+  {
+   "segment": "corn",
+   "country": "ARG",
+   "regions": [
+    "pampas_maiz:corn"
+   ]
+  },
+  {
+   "segment": "wheat",
+   "country": "ARG",
+   "regions": [
+    "pampas_trigo:wheat"
+   ]
+  },
+  {
+   "segment": "wheat",
+   "country": "RUS",
+   "regions": [
+    "russia_winter_wheat:winter_wheat"
+   ]
+  },
+  {
+   "segment": "corn",
+   "country": "RUS",
+   "regions": [
+    "russia_corn_south:corn"
+   ]
+  },
+  {
+   "segment": "soybean",
+   "country": "RUS",
+   "regions": [
+    "russia_soy_amur:soy"
+   ]
+  },
+  {
+   "segment": "wheat",
+   "country": "UKR",
+   "regions": [
+    "ukraine_winter_wheat:winter_wheat"
+   ]
+  },
+  {
+   "segment": "corn",
+   "country": "UKR",
+   "regions": [
+    "ukraine_corn:corn"
+   ]
+  },
+  {
+   "segment": "wheat",
+   "country": "AUS",
+   "regions": [
+    "wa_wheat:wheat",
+    "vic_wheat:wheat"
+   ]
+  },
+  {
+   "segment": "wheat",
+   "country": "CAN",
+   "regions": [
+    "sad_sk_wheat_palliser:spring_wheat"
+   ]
+  },
+  {
+   "segment": "corn",
+   "country": "CAN",
+   "regions": [
+    "sad_on_corn_southern:corn"
+   ]
+  },
+  {
+   "segment": "soybean",
+   "country": "CAN",
+   "regions": [
+    "sad_mb_soy_redriver:soy"
+   ]
+  },
+  {
+   "segment": "wheat",
+   "country": "KAZ",
+   "regions": [
+    "kazakhstan_spring_wheat:spring_wheat"
+   ]
+  }
+ ]
 }
