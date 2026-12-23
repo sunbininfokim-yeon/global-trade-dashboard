@@ -2,6 +2,7 @@
 
 - 자료: `New for anti/scripts/commodity_measures/agreements.json` (협약 6건). 출력은 `commodity_measures_v1.json`의 `agreements`, `agreement_news`.
 - 화면: 생산 조절 카드 아래 "기업 간 협약 · 탈퇴 기업". 정부 조치와 섞지 않는다.
+- 카드 구성: 맨 위 요약 배지, 조치별 방향·핵심·최근 조치, 탈퇴 기업 이름은 펼치지 않아도 보인다. 이력·출처만 접는다. 세계 보기는 최근 5건 뒤 "더 보기".
 - 자동 탐지: 협약 이름과 탈퇴 표현이 함께 나온 기사만 보조로 붙인다. 뉴스 소스 `gn_commodity_pacts` 추가.
 - 수입 규제: 화면에 이미 있는 "품목별 규제"와 겹쳐서 링크를 따로 넣지 않았다. 품목 태그가 빠져 안 보이던
   `trade_scope.json` 행만 고쳤다 (철강 i15·i16·i29, 일반탄 i18·i21·i23, 바이오매스 i11).
