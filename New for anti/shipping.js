@@ -3547,7 +3547,7 @@
   const weekCell = (value, hs) => `<button type="button" class="flow-week" data-flow-month="week" aria-pressed="${isWeek()}"><small>이번 주</small><strong>${value}</strong><small>${formatNumber(hs, 1)}m</small></button>`;
   const weekNote = (m, diff) => {
     const day = iso => { const d = new Date(iso); return `${d.getMonth() + 1}월 ${d.getDate()}일`; };
-    return `<p class="shipping-note"><strong>이번 주 (${day(seaWeek.departure)} 출항 기준):</strong> ${diff} ${day(seaWeek.forecast_to)}까지의 파고 예보로 항해의 ${formatPct(m.reach * 100, 0)}를 계산하고, ${m.reach < 0.995 ? `나머지는 ${seaWeek.month}월 평년값을 썼습니다.` : '전 구간이 예보 기간 안에 있습니다.'} ${finite(m.lastWeek) ? `지난 7일 항로 평균 파고 ${formatNumber(m.lastWeek, 1)}m (${seaWeek.month}월 평년 ${formatNumber(m.usual.hs, 1)}m).` : ''}</p>`;
+    return `<p class="shipping-note"><strong>이번 주 (${day(seaWeek.departure)} 출항 기준):</strong> ${diff} ${day(seaWeek.forecast_to)}까지의 파고 예보로 항해의 ${formatPct(m.reach * 100, 0)}를 계산하고, ${m.reach < 0.995 ? `나머지는 ${seaWeek.month}월 평년값을 썼습니다.` : '전 구간이 예보 기간 안에 있습니다.'} ${finite(m.lastWeek) ? `지난 7일 항로 평균 파고 ${formatNumber(m.lastWeek, 1)}m (${seaWeek.month}월 평년 ${formatNumber(m.usual.hs, 1)}m).` : ''} <small>자료: <a href="${escapeHtml(seaWeek.source?.url || '')}" target="_blank" rel="noopener">NOAA GFS-Wave</a>, 매주 월요일 갱신</small></p>`;
   };
   const monthSelect = () => `<label>출항 시기 <select class="shipping-select" data-flow-month-select>${weekUsable() ? `<option value="week"${isWeek() ? ' selected' : ''}>이번 주 (예보)</option>` : ''}${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}"${!isWeek() && i + 1 === flowMonth ? ' selected' : ''}>${i + 1}월</option>`).join('')}</select></label>`;
   // The lane's twelve months side by side; pressing one switches every duration on the page to it.
