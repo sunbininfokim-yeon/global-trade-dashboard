@@ -5242,7 +5242,10 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
         draw();
         mount.querySelector('.flow-voyage')?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
       };
-      const chooseCountry = iso3 => { if (iso3 !== ALL && !selectable.has(iso3)) return; origin = iso3; if (iso3 !== ALL) openGroup = countries.find(c => c.iso3 === iso3)?.group || openGroup; pick = null; dest = null; draw(); };
+      const chooseCountry = iso3 => { if (iso3 !== ALL && !selectable.has(iso3)) return; origin = iso3; if (iso3 !== ALL) openGroup = countries.find(c => c.iso3 === iso3)?.group || openGroup; pick = null; dest = null;
+        // Open on the side where the country's cargo is: Korea imports coal, it does not export any.
+        if (iso3 !== ALL) direction = tonnesWith({ direction: 'in' }) > tonnesWith({ direction: 'out' }) ? 'in' : 'out';
+        draw(); };
       // Turn the map so the selected flows sit in the middle (tonnage-weighted
       // circular mean of their port longitudes); the default world view stays put.
       let centredFor = null;
@@ -5548,6 +5551,9 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
         const reset = () => {
           selLane = null; dest = null;
           if (type === 'all') cls = 'all';
+          // A cargo that only moves the other way would leave the map empty.
+          const other = direction === 'in' ? 'out' : 'in';
+          if (origin !== ALL && !(tonnesWith({}) > 0) && tonnesWith({ direction: other }) > 0) direction = other;
           if (cls !== 'all' && !classesShown().some(c => c.id === cls)) cls = 'all';
           if (baltic && type !== 'all' && !routesShown().some(r => r.id === baltic)) baltic = null;
           if (tc && type !== 'all' && (type !== 'dry_bulk' || !tcShown().some(r => r.id === tc))) tc = null;
