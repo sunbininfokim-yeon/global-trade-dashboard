@@ -71,10 +71,11 @@ def check(world, site, audit):
         audit["near_border"].append(dict(id=fid, **detail))
 
 
-def in_order(rows, sequence):
-    # Keep the workbook order of GEM rows, then the file order of the public lists.
-    ident = (lambda r: r["id"]) if rows and isinstance(rows[0], dict) else (lambda r: r)
-    return sorted(rows, key=lambda r: (ORDER.index(prefix(ident(r))), sequence.get(ident(r), 0)))
+def in_order(rows, published, sequence):
+    # Published rows keep their order. New rows follow the last row of the same source.
+    ident = lambda r: r["id"] if isinstance(r, dict) else r
+    known = {ident(r): n for n, r in enumerate(published)}
+    return sorted(rows, key=lambda r: (ORDER.index(prefix(ident(r))), known.get(ident(r), len(known) + sequence.get(ident(r), 0))))
 
 
 def stage(root, cache, live=None):
@@ -117,7 +118,7 @@ def stage(root, cache, live=None):
         check(world, site, audit)
         shards[site["country_iso3"]].append(site)
     for name in ("missing_points", "near_border", "mismatches"):
-        audit[name] = in_order(audit[name], sequence)
+        audit[name] = in_order(audit[name], old["audit/geo_check_report.json"][name], sequence)
     records = {f["id"]: f for rows in shards.values() for f in rows}
     audit["counts"] = {k: n for k, n in zip(audit["counts"], [0] * len(audit["counts"]))}
     for k, n in Counter(f["geo_check"] or "no_point" for f in records.values()).items():
