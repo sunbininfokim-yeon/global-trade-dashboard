@@ -52,18 +52,18 @@
     const REGION_FILES = {
         mena: ['mena_sea_supply'], southeast_asia: ['mena_sea_supply'], africa: ['africa_supply'],
         latin_america: ['latin_america_supply', 'latin_primary'], russia: ['russia_supply'], oceania: ['oceania_supply'], cis_central_asia: [],
-        ukraine: [], mongolia: [], north_america: ['port_cargo'], northeast_asia: ['northeast_asia_supply'], south_asia: [],
+        ukraine: [], mongolia: [], north_america: ['port_cargo'], northeast_asia: ['northeast_asia_supply'], south_asia: [], saudi_arabia: [],
     };
     const REGION_MONTHLY = {
         mena: ['mena_sea_steo_v1', 'mena_sea_monthly_v1'], southeast_asia: ['mena_sea_steo_v1', 'mena_sea_monthly_v1'],
         africa: ['africa_monthly_v1'], latin_america: ['latin_monthly_v1'], russia: ['russia_monthly_v1'], oceania: ['oceania_monthly_v1'],
         cis_central_asia: ['cis_monthly_v1'], ukraine: ['ukr_mng_monthly_v1'], mongolia: ['ukr_mng_monthly_v1'],
         northeast_asia: ['northeast_asia_monthly_v1'],
-        north_america: ['north_america_monthly_v1'], south_asia: ['south_asia_monthly_v1'],
+        north_america: ['north_america_monthly_v1'], south_asia: ['south_asia_monthly_v1'], saudi_arabia: [],
     };
     const REGION_WELLS = {
         mena: ['mena_sea'], southeast_asia: ['mena_sea'], africa: ['IHFC'], russia: ['IHFC'], latin_america: ['latin_america'], oceania: ['oceania'],
-        cis_central_asia: ['cis'], ukraine: ['ukr_mng'], mongolia: ['ukr_mng'], north_america: [], northeast_asia: ['northeast_asia'], south_asia: ['south_asia'],
+        cis_central_asia: ['cis'], ukraine: ['ukr_mng'], mongolia: ['ukr_mng'], north_america: [], northeast_asia: ['northeast_asia'], south_asia: ['south_asia'], saudi_arabia: [],
     };
     // National statistics offices' own monthly files (states / provinces inside).
     const DOMESTIC = { USA: 'usa_domestic_v1', CAN: 'can_domestic_v1', MEX: 'mex_domestic_v1' };

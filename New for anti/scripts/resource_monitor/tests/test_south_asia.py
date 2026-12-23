@@ -5,7 +5,7 @@ import unittest
 
 from fetch_gem import BUILD_SOURCES, DATA
 import refresh_south_asia
-from regional import GEM_PENDING, REGIONAL_TYPES, SOUTH_ASIA
+from regional import REGIONAL_TYPES, SOUTH_ASIA
 from south_asia import HISTORY_LINKS, YEARBOOK_LINKS
 
 ROOT = DATA.parent
@@ -21,15 +21,14 @@ class SouthAsiaTests(unittest.TestCase):
         cls.sites = {f["id"]: f for iso in SOUTH_ASIA for f in read(f"resource_monitor/countries/{iso}.json")}
         cls.summary = read("resource_monitor/country_summary.json")
 
-    def test_scope_and_pending_detail(self):
+    def test_scope_and_gem_detail(self):
         self.assertEqual(SOUTH_ASIA, ("IND", "PAK", "BGD", "LKA", "NPL", "BTN", "AFG"))
-        self.assertIn("south_asia", GEM_PENDING)
-        self.assertEqual(REGIONAL_TYPES["south_asia"], [])
+        self.assertEqual(REGIONAL_TYPES["south_asia"], ["oil_gas_field", "coal_mine", "ore_mine", "steel_plant"])
         for f in self.sites.values():
             if f["id"].startswith("gem-"):
-                self.assertNotIn("detail", f)
+                self.assertIn("detail", f)
         countries = read("resource_monitor/audit/geo_check_report.json")["south_asia"]["countries"]
-        self.assertEqual({v["status"] for v in countries.values()}, {"gem_detail_pending"})
+        self.assertEqual({v["status"] for v in countries.values()}, {"ok"})
 
     def test_facilities_and_open_locations(self):
         self.assertEqual(Counter(f["facility_type"] for f in self.sites.values()), {

@@ -54,7 +54,9 @@ def icmm_site(row, iso):
     products = list(dict.fromkeys(LABELS[v] for v in labels if v in LABELS))
     details = dict(asset_type=asset, confidence=confidence, primary=primary,
                    secondary=secondary, other=other)
-    regional = any(iso in codes for codes in REGIONS.values())
+    # Saudi Arabia joined REGIONS for GEM detail only. Its ICMM sites keep the scope of the first release, which
+    # has no dedicated smelter such as Ras Al Khair (ICMM08715). Adding one is a separate, reviewed change.
+    regional = any(iso in codes for name, codes in REGIONS.items() if name != "saudi_arabia")
     if regional:
         details["group_names"] = [v.strip() for v in (group_names or "").split(";") if v.strip()]
         # These two IDs also have explicit nickel ore or refined nickel observations.
