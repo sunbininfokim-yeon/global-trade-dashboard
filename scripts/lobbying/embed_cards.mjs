@@ -86,6 +86,26 @@ async function* pages(db, table, key, select, filters = {}) {
   }
 }
 
+// Changed records in (updated_at, record_id) order, the order of the
+// lobby_records(source, updated_at, record_id) index. Paging them by record_id
+// instead walked the primary key and filtered ~200k rows per page (42s, over
+// the 8s statement timeout: every scheduled run from 2026-12-19 failed).
+// The lower bound moves with each page so the index range shrinks; the or()
+// keeps rows that share the last page's timestamp (batch upserts do).
+async function* changedRecords(db, since) {
+  let last = null;
+  for (;;) {
+    const q = new URLSearchParams({ select: 'record_id,updated_at', source: 'eq.lda',
+      updated_at: 'gte.' + (last ? last.updated_at : since), order: 'updated_at.asc,record_id.asc', limit: String(PAGE) });
+    if (last) q.set('or', `(updated_at.gt."${last.updated_at}",and(updated_at.eq."${last.updated_at}",record_id.gt.${JSON.stringify(last.record_id)}))`);
+    const rows = await db('lobby_records?' + q);
+    if (!rows.length) return;
+    yield rows;
+    last = rows[rows.length - 1];
+    if (rows.length < PAGE) return;
+  }
+}
+
 const OVERLAP_MS = 6 * 3600 * 1000;
 const RECORD_CHUNK = 100;
 const LDA_SELECT = 'activity_id,record_id,description,issue_code,government_entities,' +
@@ -111,8 +131,7 @@ export async function loadCards(db, maxCards = 0, changedSince = null) {
   const cards = [];
   const full = () => maxCards && cards.length >= maxCards;
   if (changedSince) {
-    const filters = { source: 'eq.lda', updated_at: 'gte.' + changedSince };
-    outer: for await (const records of pages(db, 'lobby_records', 'record_id', 'record_id', filters)) {
+    outer: for await (const records of changedRecords(db, changedSince)) {
       for (let i = 0; i < records.length; i += RECORD_CHUNK) {
         const ids = records.slice(i, i + RECORD_CHUNK).map(r => r.record_id);
         for await (const rows of pages(db, 'lobby_activities', 'activity_id', LDA_SELECT, { record_id: inList(ids) }))

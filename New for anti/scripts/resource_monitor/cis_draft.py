@@ -133,7 +133,6 @@ def stage(root, cache, live=None, added=()):
     for site in fresh:
         check(world, site, audit)
         shards[site["country_iso3"]].append(site)
-    north_america.refineries(cache, shards)
     for name in ("missing_points", "near_border", "mismatches"):
         audit[name] = in_order(audit[name], old["audit/geo_check_report.json"][name], sequence)
     for iso in audit["special_areas"].keys() & (set(STAGED) | extended):
@@ -147,10 +146,13 @@ def stage(root, cache, live=None, added=()):
     audit["within_km"] = {str(k): sum(d <= k for d in distances) for k in (5, 10, 15, 20, 25, 30)}
     audit["outside_nonoffshore"] = len(distances)
     audit["icmm"] = icmm_audit
+    audit["no_map_feature"] = {iso: len(shards[iso]) for iso in sorted(shards.keys() - display.countries)}
 
     queue, related = review(records, audit)
     for fid, site in records.items():
         site["related_iso3"] = related[fid]
+    # Same order as the full build: owners follow the location review.
+    north_america.refineries(cache, shards)
     for name in STAGED_REGIONS:
         audit[name] = dict(audit.get(name, {}), countries=coverage(shards, REGIONS[name]))
     references = manifest["rare_earth_refinery_references"]
