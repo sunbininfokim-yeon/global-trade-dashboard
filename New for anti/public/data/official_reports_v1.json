@@ -1,6 +1,6 @@
 {
   "schema_version": "official-reports-v1",
-  "generated_at": "2026-12-22T19:24:12.349505+00:00",
+  "generated_at": "2026-12-23T00:31:38.839113+00:00",
   "model": {
     "name": "official_reports_learnable_v1",
     "description": "Official sources only (US/JP/CN/EU/UK public RSS·HTML). Domains: economy/finance/diplomacy/security/agriculture. Series catalog + label_history for collaborative learning. No Dropbox.",
@@ -20,7 +20,7 @@
     "raw_items": 169,
     "scored": 169,
     "selected": 40,
-    "indicators": 9
+    "indicators": 10
   },
   "feed_status": [
     {
@@ -96,6 +96,20 @@
   ],
   "dashboard_fields": {},
   "indicators": [
+    {
+      "series_id": "JP_BOJ_POLICY",
+      "label_ko": "일본은행 정책·공표",
+      "country": "JPN",
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "title": "Minutes of the Monetary Policy Meeting on October 29 and 30, 2026",
+      "url": "http://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/g261030.pdf",
+      "published_at": "2026-12-22T23:50:00+00:00",
+      "site_slot": "finance.policy",
+      "significance": 4.271
+    },
     {
       "series_id": "US_FED_FOMC",
       "label_ko": "FOMC 성명·의사록",
@@ -206,21 +220,57 @@
       "significance": 2.449
     },
     {
-      "series_id": "JP_BOJ_POLICY",
-      "label_ko": "일본은행 정책·공표",
+      "series_id": "US_EXPORT_CONTROL",
+      "label_ko": "수출통제·Entity List",
       "country": "JPN",
       "domains": [
         "economy",
         "finance"
       ],
-      "title": "Japanese Government Bonds Held by the Bank of Japan",
-      "url": "http://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261218.xlsx",
-      "published_at": "2026-12-22T08:00:00+00:00",
-      "site_slot": "finance.policy",
+      "title": "Results of BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan",
+      "url": "http://www.boj.or.jp/en/statistics/bis/ibs/index.htm",
+      "published_at": "2026-12-22T23:50:00+00:00",
+      "site_slot": "security.trade",
       "significance": 2.306
     }
   ],
   "ticker_items": [
+    {
+      "id": "e280cf2601a24eaf",
+      "published_at": "2026-12-22T23:50:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/g261030.pdf",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Minutes of the Monetary Policy Meeting on October 29 and 30, 2026",
+        "original_lang": "en",
+        "ko": "[JPN·금융] Minutes of the Monetary Policy Meeting on October 29 and 30, 2026"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 4.271,
+        "final": 4.271
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
     {
       "id": "891837acc9d5c4d5",
       "published_at": "2026-12-17T12:00:00+00:00",
@@ -776,6 +826,41 @@
       "site_slot": "ticker"
     },
     {
+      "id": "e6a1b3997de74fab",
+      "published_at": "2026-12-21T21:49:00+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-adjusts-imports-of-anthracite-coal-into-the-united-states/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Fact Sheet: President Donald J. Trump Adjusts Imports of Anthracite Coal into the United States",
+        "original_lang": "en",
+        "ko": "[USA·안보] Fact Sheet: President Donald J. Trump Adjusts Imports of Anthracite Coal into the United States"
+      },
+      "summary": "STRENGTHENING AMERICAN INDUSTRY: Today, President Donald J. Trump signed a Proclamation pursuant to Section 232 of the Trade Expansion Act of 1962 to address the impact of imports on the health of the U.S. anthracite coal sector and on U.S. national security. ADDRESSING THE THREA",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
       "id": "c3ae179a4c513691",
       "published_at": "2026-12-21T20:30:05+00:00",
       "source": {
@@ -1161,41 +1246,6 @@
       "site_slot": null
     },
     {
-      "id": "4cf47508ed30d7e9",
-      "published_at": "2026-12-14T18:57:13+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/12/president-trumps-strong-leadership-delivers-historic-red-tape-cuts-and-extraordinary-growth/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "diplomacy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "President Trump’s Strong Leadership Delivers Historic Red Tape Cuts and Extraordinary Growth",
-        "original_lang": "en",
-        "ko": "[USA·경제] President Trump’s Strong Leadership Delivers Historic Red Tape Cuts and Extraordinary Growth"
-      },
-      "summary": "President Donald J. Trump’s strong leadership has slashed burdensome red tape, unleashing record-setting American growth. As a result, America’s strong economy is growing faster than any other nation, American businesses have a level playing field to compete, and the ingenuity an",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "39f95b651284a267",
       "published_at": "2026-12-09T15:00:00+00:00",
       "source": {
@@ -1260,40 +1310,6 @@
       },
       "rank_reasons": [
         "domains:economy,finance,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "52514322ad1e359b",
-      "published_at": "2026-12-04T07:00:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/research/wps_rev/wps_2026/wp26e15.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "(Research Paper) Households' Inflation Expectations Formation: the Role of Perceived Inflation and Inflation Experience",
-        "original_lang": "en",
-        "ko": "[JPN·경제] (Research Paper) Households' Inflation Expectations Formation: the Role of Perceived Inflation and Inflation Experience"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.376,
-        "final": 2.376
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
@@ -1580,26 +1596,26 @@
       "site_slot": null
     },
     {
-      "id": "d73a1544d5606aaf",
-      "published_at": "2026-12-22T08:00:00+00:00",
+      "id": "8961e6ba84e94c6f",
+      "published_at": "2026-12-22T23:50:00+00:00",
       "source": {
         "id": "jp_boj_whatsnew",
         "name": "Bank of Japan",
         "region": "jpn",
         "slant": null
       },
-      "url": "http://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261218.xlsx",
+      "url": "http://www.boj.or.jp/en/statistics/bis/ibs/index.htm",
       "category": "official_report",
       "commodities": [],
       "domains": [
         "economy",
         "finance"
       ],
-      "series_id": "JP_BOJ_POLICY",
+      "series_id": "US_EXPORT_CONTROL",
       "title": {
-        "original": "Japanese Government Bonds Held by the Bank of Japan",
+        "original": "Results of BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan",
         "original_lang": "en",
-        "ko": "[JPN·경제] Japanese Government Bonds Held by the Bank of Japan"
+        "ko": "[JPN·경제] Results of BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan"
       },
       "summary": "",
       "scores": {
@@ -1608,11 +1624,11 @@
       },
       "rank_reasons": [
         "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
+        "series:US_EXPORT_CONTROL"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
-      "site_slot": "finance.policy"
+      "site_slot": "security.trade"
     }
   ],
   "pending_review": [
@@ -1681,20 +1697,45 @@
       ],
       "significance": 1.978,
       "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Minutes of the Meeting of the Court of Directors held on 17 September 2026",
-      "url": "https://www.bankofengland.co.uk/minutes/2026/september/court-minutes-17-september-2026",
-      "country": "GBR",
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "significance": 1.978,
-      "suggest": "label promote|keep|drop + series_id later"
     }
   ],
   "items": [
+    {
+      "id": "e280cf2601a24eaf",
+      "published_at": "2026-12-22T23:50:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/g261030.pdf",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Minutes of the Monetary Policy Meeting on October 29 and 30, 2026",
+        "original_lang": "en",
+        "ko": "[JPN·금융] Minutes of the Monetary Policy Meeting on October 29 and 30, 2026"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 4.271,
+        "final": 4.271
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
     {
       "id": "891837acc9d5c4d5",
       "published_at": "2026-12-17T12:00:00+00:00",
@@ -2250,6 +2291,41 @@
       "site_slot": "ticker"
     },
     {
+      "id": "e6a1b3997de74fab",
+      "published_at": "2026-12-21T21:49:00+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-adjusts-imports-of-anthracite-coal-into-the-united-states/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Fact Sheet: President Donald J. Trump Adjusts Imports of Anthracite Coal into the United States",
+        "original_lang": "en",
+        "ko": "[USA·안보] Fact Sheet: President Donald J. Trump Adjusts Imports of Anthracite Coal into the United States"
+      },
+      "summary": "STRENGTHENING AMERICAN INDUSTRY: Today, President Donald J. Trump signed a Proclamation pursuant to Section 232 of the Trade Expansion Act of 1962 to address the impact of imports on the health of the U.S. anthracite coal sector and on U.S. national security. ADDRESSING THE THREA",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
       "id": "c3ae179a4c513691",
       "published_at": "2026-12-21T20:30:05+00:00",
       "source": {
@@ -2635,41 +2711,6 @@
       "site_slot": null
     },
     {
-      "id": "4cf47508ed30d7e9",
-      "published_at": "2026-12-14T18:57:13+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/12/president-trumps-strong-leadership-delivers-historic-red-tape-cuts-and-extraordinary-growth/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "diplomacy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "President Trump’s Strong Leadership Delivers Historic Red Tape Cuts and Extraordinary Growth",
-        "original_lang": "en",
-        "ko": "[USA·경제] President Trump’s Strong Leadership Delivers Historic Red Tape Cuts and Extraordinary Growth"
-      },
-      "summary": "President Donald J. Trump’s strong leadership has slashed burdensome red tape, unleashing record-setting American growth. As a result, America’s strong economy is growing faster than any other nation, American businesses have a level playing field to compete, and the ingenuity an",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "39f95b651284a267",
       "published_at": "2026-12-09T15:00:00+00:00",
       "source": {
@@ -2734,40 +2775,6 @@
       },
       "rank_reasons": [
         "domains:economy,finance,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "52514322ad1e359b",
-      "published_at": "2026-12-04T07:00:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/research/wps_rev/wps_2026/wp26e15.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "(Research Paper) Households' Inflation Expectations Formation: the Role of Perceived Inflation and Inflation Experience",
-        "original_lang": "en",
-        "ko": "[JPN·경제] (Research Paper) Households' Inflation Expectations Formation: the Role of Perceived Inflation and Inflation Experience"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.376,
-        "final": 2.376
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
@@ -3054,26 +3061,26 @@
       "site_slot": null
     },
     {
-      "id": "d73a1544d5606aaf",
-      "published_at": "2026-12-22T08:00:00+00:00",
+      "id": "8961e6ba84e94c6f",
+      "published_at": "2026-12-22T23:50:00+00:00",
       "source": {
         "id": "jp_boj_whatsnew",
         "name": "Bank of Japan",
         "region": "jpn",
         "slant": null
       },
-      "url": "http://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261218.xlsx",
+      "url": "http://www.boj.or.jp/en/statistics/bis/ibs/index.htm",
       "category": "official_report",
       "commodities": [],
       "domains": [
         "economy",
         "finance"
       ],
-      "series_id": "JP_BOJ_POLICY",
+      "series_id": "US_EXPORT_CONTROL",
       "title": {
-        "original": "Japanese Government Bonds Held by the Bank of Japan",
+        "original": "Results of BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan",
         "original_lang": "en",
-        "ko": "[JPN·경제] Japanese Government Bonds Held by the Bank of Japan"
+        "ko": "[JPN·경제] Results of BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan"
       },
       "summary": "",
       "scores": {
@@ -3082,11 +3089,11 @@
       },
       "rank_reasons": [
         "domains:economy,finance",
-        "series:JP_BOJ_POLICY"
+        "series:US_EXPORT_CONTROL"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
-      "site_slot": "finance.policy"
+      "site_slot": "security.trade"
     }
   ]
 }
