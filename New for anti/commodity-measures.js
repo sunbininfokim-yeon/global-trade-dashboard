@@ -33,7 +33,7 @@
     };
 
     const BASIS = { official: '공식', official_unread: '정부 문서 · 원문 확인 전', reported: '보도' };
-    const ARROW = { increase: '↑', decrease: '↓', mixed: '↕', unclear: '·' };
+    const ARROW = { increase: '↑', decrease: '↓', mixed: '↕', unclear: '·', deferred: '→' };
     const names = (table, keys) => (keys || []).map((k) => table?.[k] || k).join(' · ');
 
     const badges = (row, labels) => `<span class="cm-badge">${esc(labels.lever[row.lever] || row.lever)}</span>
@@ -51,6 +51,7 @@
             <div class="cm-badges">${badges(m, labels)}</div>
             <p class="cm-text">${esc(m.summary_ko)}</p>
             ${events.length ? `<ul class="cm-events">${events.map((e) => `<li>${esc(e.date)} · ${link(e.url, e.title_ko)} <span class="cm-basis">${esc(BASIS[e.basis] || '')}</span></li>`).join('')}</ul>` : ''}
+            ${m.schedule?.length ? `<p class="cm-text">예정</p><ul class="cm-events">${m.schedule.map((s) => `<li>${esc(s.date)} · ${esc(s.title_ko)}</li>`).join('')}</ul>` : ''}
             <div class="cm-src">${m.confirmed ? `공식 확인 ${esc(m.last_verified)}` : '<span class="cm-aux">보조 · 원문 확인 전</span> 현재 효력 미확인'}
                 ${m.effect_basis === 'editorial' ? ' · 공급 영향은 해석' : ''}${m.legal_basis ? ` · 근거 ${esc(m.legal_basis)}` : ''}<br>
                 출처 ${(m.sources || []).map((s) => `${link(s.url, s.label)} (${esc(BASIS[s.basis] || '')})`).join(' · ')}</div>

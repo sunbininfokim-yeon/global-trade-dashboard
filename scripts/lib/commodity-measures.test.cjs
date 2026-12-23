@@ -31,6 +31,13 @@ test('world card groups by country; nothing to say means no card', () => {
     assert.equal(cardHtml(doc, 'thermal_coal', 'KOR'), '');
 });
 
+test('a postponed limit shows as deferred with the dates still ahead', () => {
+    const html = cardHtml(doc, 'thermal_coal', 'RUS');
+    assert.match(html, /→ 제한 연기/);
+    assert.ok(html.indexOf('2028-01-01 · 블라디보스토크') < html.indexOf('2030-01-01 · 나홋카'));
+    assert.match(html, /최근 2026-12-02/);
+});
+
 test('text and links from the data are escaped', () => {
     const bad = { ...doc, measures: [], signals: [{ iso3: 'CHL', country_ko: '<i>x</i>', commodities: ['copper'], date: '2026-12-19', title: '<img src=x>', url: 'javascript:alert(1)', agency: 'a', lever: 'suspension', grounds: ['safety'], supply_effect: 'decrease' }] };
     const html = cardHtml(bad, 'copper', null);

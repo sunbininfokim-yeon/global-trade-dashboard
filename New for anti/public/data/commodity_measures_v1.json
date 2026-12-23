@@ -4,6 +4,7 @@
  "labels": {
   "grounds": {
    "safety": "안전",
+   "security": "보안·공격 위험",
    "environment": "환경",
    "energy": "에너지 절감",
    "land_permit": "토지·채굴 허가",
@@ -25,13 +26,15 @@
    "domestic_obligation": "국내 공급 의무",
    "emission_limit": "배출 한도",
    "royalty": "로열티",
+   "port_handling": "항만 취급 제한",
    "strike": "파업"
   },
   "effect": {
    "increase": "공급 증가",
    "decrease": "공급 감소",
    "mixed": "양방향",
-   "unclear": "영향 불명"
+   "unclear": "영향 불명",
+   "deferred": "제한 연기"
   },
   "scope": {
    "national": "전국",
@@ -79,6 +82,7 @@
      "basis": "reported"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "ABC",
@@ -114,6 +118,7 @@
    "status": "needs_review",
    "last_verified": null,
    "events": [],
+   "schedule": [],
    "sources": [
     {
      "label": "호주 DCCEEW",
@@ -150,6 +155,7 @@
    "status": "needs_review",
    "last_verified": null,
    "events": [],
+   "schedule": [],
    "sources": [
     {
      "label": "퀸즐랜드 로열티 규정 2025",
@@ -195,6 +201,7 @@
      "basis": "reported"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "National Tribune",
@@ -237,6 +244,7 @@
      "basis": "reported"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "La Tercera",
@@ -285,6 +293,7 @@
      "basis": "reported"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "중국 央广网 (통지 진위 확인 보도)",
@@ -335,6 +344,7 @@
      "basis": "official_unread"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "중국 국가광산안전감찰국 통지",
@@ -394,6 +404,7 @@
      "basis": "official_unread"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "중국 국가에너지국",
@@ -441,6 +452,7 @@
      "basis": "official_unread"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "중국 공업정보화부 등 5개 부처 통지",
@@ -484,6 +496,7 @@
      "basis": "official_unread"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "중국 공업정보화부 판공청 통지",
@@ -533,6 +546,7 @@
      "basis": "official_unread"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "중국 공업정보화부 등 3개 부처령 71호",
@@ -582,6 +596,7 @@
      "basis": "reported"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "중국신문주간",
@@ -630,6 +645,7 @@
      "basis": "reported"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "Reuters (MINING.COM)",
@@ -680,6 +696,7 @@
      "basis": "reported"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "ESDM 생산 조정 발표",
@@ -735,6 +752,7 @@
      "basis": "reported"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "Tempo",
@@ -792,6 +810,7 @@
      "basis": "reported"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "The Edge",
@@ -831,6 +850,7 @@
    "status": "needs_review",
    "last_verified": null,
    "events": [],
+   "schedule": [],
    "sources": [
     {
      "label": "Kepmen ESDM 267.K/2022",
@@ -845,6 +865,82 @@
    ],
    "iso3": "IDN",
    "country_ko": "인도네시아",
+   "confirmed": false
+  },
+  {
+   "id": "rus-primorye-port-coal-handling",
+   "commodities": [
+    "thermal_coal",
+    "met_coal"
+   ],
+   "kind": "government_measure",
+   "name_ko": "시내 항만 석탄 취급 금지 (연기)",
+   "name_local": "Запрет перевалки угля в черте города",
+   "issuers": [
+    "연해주 지역 대책본부",
+    "연방정부 (노바크 부총리)"
+   ],
+   "legal_basis": null,
+   "grounds": [
+    "security",
+    "environment"
+   ],
+   "lever": "port_handling",
+   "scope": "regional",
+   "summary_ko": "블라디보스토크와 나홋카 시내 항만의 석탄 환적을 멈추는 조치다. 2027년 1월 1일 시행 예정이었다가 미뤄졌고, 철회된 것은 아니다. 그 사이 물량을 단계적으로 줄여야 한다. 8월 결정의 이유는 드론 공격 위험으로 보도됐고, 석탄 분진은 2018년부터 문제가 됐다. 블라디보스토크의 난방 등 공공용 석탄은 예외다.",
+   "supply_effect": "deferred",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2026-12-02",
+     "action": "postponed",
+     "title_ko": "블라디보스토크 1년, 나홋카 3년 연기",
+     "url": "https://www.kommersant.ru/doc/9184972",
+     "basis": "reported"
+    },
+    {
+     "date": "2026-08",
+     "action": "issued",
+     "title_ko": "연해주 대책본부, 2027년부터 금지 결정",
+     "url": "https://tass.ru/ekonomika/28425705",
+     "basis": "reported"
+    }
+   ],
+   "schedule": [
+    {
+     "date": "2027",
+     "title_ko": "취급 물량 단계적 축소 시작"
+    },
+    {
+     "date": "2028-01-01",
+     "title_ko": "블라디보스토크 취급 금지"
+    },
+    {
+     "date": "2030-01-01",
+     "title_ko": "나홋카 취급 금지"
+    }
+   ],
+   "sources": [
+    {
+     "label": "코메르산트",
+     "url": "https://www.kommersant.ru/doc/9184972",
+     "basis": "reported"
+    },
+    {
+     "label": "TASS",
+     "url": "https://tass.ru/ekonomika/28425705",
+     "basis": "reported"
+    },
+    {
+     "label": "The Coal Trader",
+     "url": "https://thecoaltrader.com/russia-delays-coal-transshipment-ban-to-2028-at-vladivostok-2030-at-nakhodka/",
+     "basis": "reported"
+    }
+   ],
+   "iso3": "RUS",
+   "country_ko": "러시아",
    "confirmed": false
   }
  ],
