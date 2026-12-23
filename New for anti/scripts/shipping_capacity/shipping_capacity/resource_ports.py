@@ -1,0 +1,152 @@
+"""Every trading port of the countries on the resource monitor, from IMF PortWatch.
+
+``country_ports_v1.json`` keeps three ports per ship type, which hides most
+coal, ore and oil terminals (Newcastle, Hay Point and Weipa lose to the Pilbara
+iron ore ports). The resource monitor needs all of them to say which port is
+near a mine or field, so this writes the full list: position, calls and
+estimated import/export tonnes by ship type, and the register's top trade
+sectors.
+
+Tonnes are PortWatch's draught-based estimates for the whole port, never one
+commodity's exports, and nothing here links a facility to a port.
+
+Runs after ``country_ports`` in ``country_ports.yml``. A country that cannot be
+fetched keeps its previous entry; if nothing was fetched, nothing is written.
+``country_ports_v1.json`` gets a ``resource_ports`` pointer once the file exists.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+import time
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Callable
+
+from .country_ports import DAILY, OUTPUT_PATH as COUNTRY_PORTS, SAFE_ISO3, SAFE_PORT_ID, WINDOW_DAYS, PortWatchPortsClient, _as_date, _num
+
+DATA = COUNTRY_PORTS.parent
+INDEX = DATA / "resource_monitor" / "index.json"
+OUTPUT = DATA / "resource_ports_v1.json"
+TYPES = ("dry_bulk", "tanker", "container", "general_cargo", "roro")
+MIN_CALLS = 12  # fewer than one call a month and no real tonnage: not listed
+MIN_TONNES = 10_000
+REGISTER_CHUNK = 50
+
+
+class ResourcePortsClient(PortWatchPortsClient):
+    def yearly_sums(self, iso3: str, since: date) -> list[dict[str, Any]]:
+        if not SAFE_ISO3.match(iso3):
+            raise ValueError(f"unsafe ISO3 {iso3!r}")
+        fields = [f"{kind}_{t}" for t in TYPES for kind in ("portcalls", "import", "export")]
+        stats = [{"statisticType": "sum", "onStatisticField": f, "outStatisticFieldName": f"s_{f}"} for f in fields]
+        stats.append({"statisticType": "max", "onStatisticField": "date", "outStatisticFieldName": "latest"})
+        return self._query(DAILY, {
+            "where": f"ISO3='{iso3}' AND date >= DATE '{since.isoformat()}'",
+            "groupByFieldsForStatistics": "portid,portname",
+            "outStatistics": json.dumps(stats),
+        })
+
+
+def covered_countries(index: dict[str, Any]) -> list[str]:
+    """Countries with at least one facility on the resource monitor."""
+    return sorted(iso for iso, row in index.items() if any(e.get("status") == "ok" for e in row.values()))
+
+
+def port_year(row: dict[str, Any]) -> dict[str, dict[str, int]]:
+    out = {}
+    for t in TYPES:
+        v = {"calls": round(_num(row.get(f"s_portcalls_{t}"))), "import_t": round(_num(row.get(f"s_import_{t}"))), "export_t": round(_num(row.get(f"s_export_{t}")))}
+        if any(v.values()):
+            out[t] = v
+    return out
+
+
+def build_country(iso3: str, client: Any, since: date) -> dict[str, Any]:
+    rows = [r for r in client.yearly_sums(iso3, since) if SAFE_PORT_ID.match(str(r.get("portid", "")))]
+    years = {r["portid"]: port_year(r) for r in rows}
+    keep = [r for r in rows if sum(v["calls"] for v in years[r["portid"]].values()) >= MIN_CALLS
+            or sum(v["import_t"] + v["export_t"] for v in years[r["portid"]].values()) >= MIN_TONNES]
+    ids = sorted(r["portid"] for r in keep)
+    register = {}
+    for i in range(0, len(ids), REGISTER_CHUNK):
+        register.update({r["portid"]: r for r in client.register(ids[i:i + REGISTER_CHUNK])})
+    ports = []
+    for row in sorted(keep, key=lambda r: r["portid"]):
+        reg = register.get(row["portid"], {})
+        lon, lat = reg.get("lon"), reg.get("lat")
+        ports.append({
+            "portid": row["portid"],
+            "name": reg.get("portname") or row.get("portname"),
+            "locode": reg.get("LOCODE"),
+            "coordinates": [round(lon, 5), round(lat, 5)] if isinstance(lon, (int, float)) and isinstance(lat, (int, float)) else None,
+            "year": years[row["portid"]],
+            "industries": [reg[k] for k in ("industry_top1", "industry_top2", "industry_top3") if reg.get(k)],
+        })
+    # No rows is a fact about PortWatch (landlocked, or not covered), not zero trade.
+    return {"iso3": iso3, "status": "fresh" if ports else "no_ports_in_source", "ports": ports,
+            "latest_date": _as_date(max((r["latest"] for r in rows if r.get("latest")), default=None))}
+
+
+def collect(isos: list[str], previous: dict[str, Any] | None, *, client: Any, today: date | None = None,
+            sleep: Callable[[float], None] = time.sleep) -> dict[str, Any] | None:
+    since = (today or datetime.now(timezone.utc).date()) - timedelta(days=WINDOW_DAYS + 7)
+    old = {c["iso3"]: c for c in (previous or {}).get("countries", [])}
+    out, errors, fresh = [], [], 0
+    for iso3 in isos:
+        for attempt in range(3):
+            try:
+                entry = build_country(iso3, client, since)
+                # A country that had ports and now has none is a source fault.
+                if not entry["ports"] and old.get(iso3, {}).get("ports"):
+                    raise RuntimeError("no port rows; previous entry had ports")
+                out.append(entry)
+                fresh += 1
+                break
+            except Exception as exc:  # one country's failure keeps its previous entry
+                if attempt < 2 and not isinstance(exc, ValueError):
+                    sleep(5 * (attempt + 1))
+                    continue
+                errors.append({"id": iso3, "error": str(exc)[:200]})
+                if iso3 in old:
+                    out.append({**old[iso3], "status": "stale_fallback"})
+        sleep(0.3)
+    if not fresh or not any(c["ports"] for c in out):
+        return None
+    return {"schema_version": "resource_ports_v1", "generated_at": datetime.now(timezone.utc).isoformat(),
+            "status": "fetched" if not errors else "partial_with_fallback",
+            "window": {"days": WINDOW_DAYS, "since": since.isoformat()},
+            "source": "IMF PortWatch: Daily_Ports_Data (yearly sums), PortWatch_ports_database",
+            "basis": "Draught-based estimates for the whole port by ship type. Not one commodity's exports.",
+            "countries": out, "errors": errors}
+
+
+def link(country_ports: Path = COUNTRY_PORTS, output: Path = OUTPUT) -> None:
+    """Point country_ports_v1.json at the full list, which the page follows."""
+    if not (output.exists() and country_ports.exists()):
+        return
+    data = json.loads(country_ports.read_text(encoding="utf-8"))
+    if data.get("resource_ports") != output.name:
+        data["resource_ports"] = output.name
+        country_ports.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+
+
+def main() -> int:
+    isos = covered_countries(json.loads(INDEX.read_text(encoding="utf-8")))
+    previous = json.loads(OUTPUT.read_text(encoding="utf-8")) if OUTPUT.exists() else None
+    payload = collect(isos, previous, client=ResourcePortsClient())
+    if payload:
+        OUTPUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        print(f"{payload['status']}: {sum(len(c['ports']) for c in payload['countries'])} ports in {sum(bool(c['ports']) for c in payload['countries'])} of {len(isos)} countries")
+        for e in payload["errors"]:
+            print(f"::warning::{e['id']}: {e['error']}")
+    link()
+    if not payload:
+        print("::error::no country fetched; previous file kept", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

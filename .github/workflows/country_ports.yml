@@ -6,6 +6,10 @@ name: Country ports
 # PortWatch's one-line port fact. About three calls per economy. Writes only
 # country_ports_v1.json; a failed country keeps its previous entry and a total
 # failure commits nothing.
+#
+# 자원 모니터: the same source without the top-three cut, for every country that
+# has a facility there -> resource_ports_v1.json. Its failure does not block the
+# container page's file.
 
 on:
   schedule:
@@ -15,6 +19,7 @@ on:
   pull_request:
     paths:
       - 'New for anti/scripts/shipping_capacity/shipping_capacity/country_ports.py'
+      - 'New for anti/scripts/shipping_capacity/shipping_capacity/resource_ports.py'
       - '.github/workflows/country_ports.yml'
 
 concurrency:
@@ -24,7 +29,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     permissions:
       contents: write
     defaults:
@@ -38,11 +43,17 @@ jobs:
           python-version: '3.12'
 
       - name: Unit tests
-        run: python -m unittest tests.test_country_ports -v
+        run: python -m unittest tests.test_country_ports tests.test_resource_ports -v
 
       - name: Collect from IMF PortWatch
         if: github.event_name != 'pull_request'
         run: python -m shipping_capacity.country_ports
+
+      - name: Collect every port for the resource monitor
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 25
+        run: python -m shipping_capacity.resource_ports
 
       - name: Summary
         if: github.event_name != 'pull_request'
@@ -67,6 +78,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "New for anti/public/data/country_ports_v1.json"
+          [ -f "New for anti/public/data/resource_ports_v1.json" ] && git add "New for anti/public/data/resource_ports_v1.json"
           git commit -m "chore: refresh country ports" || exit 0
           for i in 1 2 3; do
             git push && exit 0

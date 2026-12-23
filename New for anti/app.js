@@ -6182,6 +6182,7 @@ const resourceMonitorViewStateChange = (params) => {
 const resourceMonitorHost = () => ({
     ...exportControlsHost(),
     ScatterplotLayer,
+    PathLayer,
     isActive: () => currentCommodity === 'resource_monitor',
     zoom: () => currentViewState.zoom,
     setMap(layers, onClick, onHover) {
