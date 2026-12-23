@@ -639,7 +639,19 @@
    "ports_by_dest_group": {
     "east_asia": "RUS_PAC"
    },
-   "note_ko": "목적지가 동아시아면 태평양(보스토치니·코즈미노), 그 밖은 석탄·원유·제품은 발트해, 곡물은 흑해(노보로시스크), LNG는 야말 — 사베타에서 무르만스크 환적지로 옮겨 싣는 구간부터 그림."
+   "port_overrides": [
+    {
+     "segments": [
+      "coal"
+     ],
+     "partners": [
+      "TUR"
+     ],
+     "role": "export",
+     "port": "RUS_BLK"
+    }
+   ],
+   "note_ko": "목적지가 동아시아면 태평양(보스토치니·코즈미노), 그 밖은 석탄·원유·제품은 발트해(튀르키예행 석탄은 흑해), 곡물은 흑해(노보로시스크), LNG는 야말 — 사베타에서 무르만스크 환적지로 옮겨 싣는 구간부터 그림."
   },
   {
    "iso3": "UKR",
@@ -700,6 +712,24 @@
    "name_ko": "미국",
    "group": "north_america",
    "port": "USA_G",
+   "port_overrides": [
+    {
+     "segments": [
+      "products"
+     ],
+     "partners": [
+      "NLD",
+      "BEL",
+      "DEU",
+      "FRA",
+      "GBR",
+      "ESP",
+      "ITA"
+     ],
+     "role": "import",
+     "port": "USA_E"
+    }
+   ],
    "ports": {
     "coal": "USA_E",
     "grain": "USA_NOLA"
@@ -2808,7 +2838,7 @@
   },
   {
    "id": "rus_asia_coal",
-   "name_ko": "러시아 극동 → 동아시아·인도 석탄",
+   "name_ko": "러시아 → 동아시아(극동)·인도(발트해) 석탄",
    "segments": [
     "coal"
    ],

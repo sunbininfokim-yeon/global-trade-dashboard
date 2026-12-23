@@ -80,6 +80,11 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(b.port_for(countries["RUS"], "coal", "east_asia"), "RUS_PAC")
         self.assertEqual(b.port_for(countries["RUS"], "coal", "south_asia"), "RUS_BAL")
         self.assertEqual(b.port_for(countries["RUS"], "grain", "africa"), "RUS_BLK")
+        # Partner and direction overrides: Turkey-bound Russian coal loads in the Black Sea, and
+        # European products (TC2) land on the US East Coast while US exports leave the Gulf.
+        self.assertEqual(b.port_for(countries["RUS"], "coal", "middle_east", "TUR", "export"), "RUS_BLK")
+        self.assertEqual(b.port_for(countries["USA"], "products", "europe", "NLD", "import"), "USA_E")
+        self.assertEqual(b.port_for(countries["USA"], "products", "europe", "NLD", "export"), "USA_G")
 
     def test_named_routes_set_the_class(self):
         self.assertEqual(b.class_for(CONFIG, "iron_ore", "BRA", "CHN", "BRA_TUB", "CHN", 11000), ("capesize", "c3"))
