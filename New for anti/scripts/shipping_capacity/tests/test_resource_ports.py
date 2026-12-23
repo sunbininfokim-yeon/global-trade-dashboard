@@ -1,0 +1,65 @@
+"""Full port list for the resource monitor (resource_ports.py)."""
+
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from datetime import date
+from pathlib import Path
+
+from shipping_capacity.resource_ports import build_country, collect, covered_countries, link
+
+
+def row(pid, bulk=0, calls=20):
+    return {"portid": pid, "portname": pid, "latest": 1765497600000, "s_portcalls_dry_bulk": calls, "s_import_dry_bulk": 0, "s_export_dry_bulk": bulk}
+
+
+class Fake:
+    def __init__(self, rows, fail=()):
+        self.rows, self.fail, self.chunks = rows, set(fail), []
+
+    def yearly_sums(self, iso3, since):
+        if iso3 in self.fail:
+            raise RuntimeError("timeout")
+        return self.rows.get(iso3, [])
+
+    def register(self, ids):
+        self.chunks.append(len(ids))
+        return [{"portid": p, "portname": p.upper(), "lat": -32.9, "lon": 151.8, "industry_top1": "Mineral Products"} for p in ids]
+
+
+class Tests(unittest.TestCase):
+    def test_every_port_is_kept_not_a_top_three(self):
+        client = Fake({"AUS": [row(f"port{i}", bulk=i * 1e6) for i in range(1, 121)]})
+        c = build_country("AUS", client, date(2025, 12, 1))
+        self.assertEqual(len(c["ports"]), 120)
+        self.assertEqual(client.chunks, [50, 50, 20])
+        self.assertEqual(c["ports"][0]["coordinates"], [151.8, -32.9])
+        self.assertEqual(list(c["ports"][0]["year"]), ["dry_bulk"])
+
+    def test_idle_port_is_dropped_and_country_without_rows_is_not_zero(self):
+        c = build_country("AUS", Fake({"AUS": [row("port1", bulk=5, calls=2), row("port2", bulk=2e6, calls=3)]}), date(2025, 12, 1))
+        self.assertEqual([p["portid"] for p in c["ports"]], ["port2"])
+        self.assertEqual(build_country("ZMB", Fake({}), date(2025, 12, 1))["status"], "no_ports_in_source")
+
+    def test_failure_or_sudden_emptiness_keeps_previous_entry(self):
+        old = {"countries": [{"iso3": "AUS", "status": "fresh", "ports": [{"portid": "port1"}]}, {"iso3": "BRA", "status": "fresh", "ports": [{"portid": "port2"}]}]}
+        got = collect(["AUS", "BRA", "CHL"], old, client=Fake({"CHL": [row("port3", bulk=1e6)]}, fail=["AUS"]), today=date(2026, 12, 23), sleep=lambda s: None)
+        self.assertEqual({c["iso3"]: c["status"] for c in got["countries"]}, {"AUS": "stale_fallback", "BRA": "stale_fallback", "CHL": "fresh"})
+        self.assertIsNone(collect(["AUS"], old, client=Fake({}, fail=["AUS"]), today=date(2026, 12, 23), sleep=lambda s: None))
+
+    def test_covered_countries_and_pointer(self):
+        self.assertEqual(covered_countries({"AUS": {"oil": {"status": "ok"}}, "LBN": {"oil": {"status": "not_covered"}}}), ["AUS"])
+        with tempfile.TemporaryDirectory() as d:
+            a, b = Path(d, "country_ports_v1.json"), Path(d, "resource_ports_v1.json")
+            a.write_text('{"countries":[]}')
+            link(a, b)
+            self.assertNotIn("resource_ports", json.loads(a.read_text()))
+            b.write_text("{}")
+            link(a, b)
+            self.assertEqual(json.loads(a.read_text())["resource_ports"], "resource_ports_v1.json")
+
+
+if __name__ == "__main__":
+    unittest.main()
