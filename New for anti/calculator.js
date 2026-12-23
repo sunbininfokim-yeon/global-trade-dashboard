@@ -32,7 +32,7 @@ const krxLoadFilers = async () => {
     // The filer index is a large, rarely-changing build artefact, so this one
     // keeps the browser's default cache instead of the no-store the snapshot
     // views use.
-    const [doc, unlisted, groups] = await Promise.all([
+    const [doc, unlisted, groups, assets] = await Promise.all([
         loadFirstJson(finDataPaths('dart_corp_codes_v1.json'), { cache: 'default' }),
         // Unlisted companies that still file a 사업보고서 (bond issuers such
         // as 연합자산관리, large private companies, delisted ones). No stock
@@ -44,6 +44,7 @@ const krxLoadFilers = async () => {
         // the group finds its listed members -- 'SPC' reaches 삼립 because 삼립
         // says it belongs to SPC그룹, not because of a hand-made alias.
         loadFirstJson(finDataPaths('kfa_pecr/groups.json'), { cache: 'default' }).catch(() => null),
+        kfaAssets(),   // 비상장 발전사·한전 계열 목록 (전력거래소 이름 '한수원'을 별칭으로 쓴다)
     ]);
     KRX_FILERS = [
         ...Object.entries((doc && doc.index) || {})
@@ -60,6 +61,21 @@ const krxLoadFilers = async () => {
                 aliases: [],
             })),
     ];
+    const byCorp = new Map(KRX_FILERS.filter((it) => it.dart_corp).map((it) => [it.dart_corp, it]));
+    const plants = (assets?.targets || []).map((t) => {
+        let it = byCorp.get(t.corp_code);
+        if (!it) {
+            it = { id: `dart:${t.corp_code}`, name_ko: t.name.replace(/\s*주식회사\s*|\(주\)|㈜/g, ' ').trim(), yahoo: '', dart_corp: t.corp_code,
+                unlisted: true, asset_class: 'equity', aliases: [] };
+        }
+        const p = assets.power?.[t.corp_code];
+        it.aliases = [...(it.aliases || []), ...(p ? [p.name, '발전사'] : []), ...((t.why || []).some((w) => w.includes('한국전력')) ? ['한전 계열'] : [])];
+        return it;
+    });
+    if (plants.length) {   // '발전사' 로 찾으면 설비용량이 큰 회사부터 (목록이 그 순서다)
+        const set = new Set(plants);
+        KRX_FILERS = [...KRX_FILERS.filter((it) => !set.has(it)), ...plants];
+    }
     const byName = new Map(KRX_FILERS.map((it) => [it.name_ko.replace(/\s|㈜|\(주\)/g, ''), it]));
     const byCode = new Map(KRX_FILERS.map((it) => [it.yahoo, it]));
     Object.values((groups && groups.groups) || {}).forEach((g) => {
@@ -406,6 +422,7 @@ const loadCompany = async (out, inst) => {
                 .map(([v, l]) => `<button type="button" class="pf-mode-btn ${engineView === v ? 'on' : ''}" data-engine-view="${v}">${l}</button>`).join('')}
         </div>` : ''}
         ${engineView ? pecrViewHtml(engine, engineView) : `
+        ${level === 'health' && engine.pecr?.industry_kpi ? kfaIndustryHtml(engine.pecr.industry_kpi, engine.pecr) : ''}
         <p class="fin-note co-blurb">${finEsc(CO_LEVELS.find((L) => L.id === level).blurb)}</p>
         ${coRenderLevel(level, rows, data, qrows)}`}`;
 
@@ -961,6 +978,29 @@ const kfaPct = (v, d = 1) => (Number.isFinite(v) ? `${(v * 100).toFixed(d)}%` : 
 const kfaYearsLine = (obj, fmt) => Object.entries(obj || {}).sort(([a], [b]) => a.localeCompare(b))
     .map(([y, v]) => `${finEsc(y)} ${finEsc(fmt(v))}`).join(' → ');
 const kfaSigned = (v) => (Number.isFinite(v) ? (Math.abs(v) < 0.0005 ? '0.0%' : `${v > 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(1)}%`) : '—');
+// 구성 막대: 가장 큰 항목을 100%로 한 가로 막대와 이름·값
+const kfaMixBars = (items) => {
+    const top = Math.max(...items.map((x) => x.value), 0);
+    if (!items.length || !(top > 0)) return '';
+    return `<ul class="kfa-mix">${items.map((x) => `<li><span class="kfa-mix-name">${finEsc(x.name)}</span><span class="kfa-mix-note">${finEsc(x.note)}</span>
+        <i style="width:${Math.max(1, (x.value / top) * 100).toFixed(1)}%"></i></li>`).join('')}</ul>`;
+};
+// 공개 통계(전력거래소 발전설비·항공포털 항공기 대수): 회사 파일이 아니라 한 파일에서 회사 고유번호로 찾는다
+let KFA_ASSETS = null;
+const kfaAssets = () => (KFA_ASSETS ||= loadFirstJson(finDataPaths('kfa_pecr/operating_assets_v1.json'), { cache: 'default' }).catch(() => null));
+const kfaWithPublic = async (corp, industry) => {
+    if (!corp) return industry;
+    const a = await kfaAssets();
+    const power = a?.power?.[corp], aircraft = a?.aircraft?.[corp];
+    if (!power && !aircraft) return industry;
+    const d = industry ? { ...industry } : { core: [], profile: { name: power ? '전력 (발전)' : '항공', labels: {}, from: power?.scope === 'audit' ? '감사보고서 본문' : '공개 통계' }, public_only: true };
+    d.public = { power, aircraft, as_of: a.generated_at };
+    const core = [...(d.core || [])];
+    if (power) core.unshift('public_power');
+    if (aircraft) core.splice(core.indexOf('fleet') + 1, 0, 'public_aircraft');
+    d.core = core;
+    return d;
+};
 const kfaIndustryCard = (k, d, pecr) => {
     const lab = (d.profile?.labels || {})[k];
     if (k === 'book_to_bill' && Number.isFinite(d.book_to_bill)) {
@@ -993,10 +1033,98 @@ const kfaIndustryCard = (k, d, pecr) => {
     }
     if (k === 'fleet' && d.fleet) {
         const f = d.fleet;
-        return { title: lab || '선대 규모', value: `${Math.round(f.current).toLocaleString('ko-KR')} ${finEsc(f.unit)}`,
-            sub: f.prior ? `전기 ${Math.round(f.prior).toLocaleString('ko-KR')} ${finEsc(f.unit)} · ${kfaSigned(f.change)}` : '',
-            parts: `“${finEsc(f.quote)}”`,
-            plain: '감사보고서·사업보고서 본문의 선대(운항능력) 문장. 선복을 늘리는지 줄이는지가 해운사의 다음 몇 년 물량을 정한다.' };
+        const n = (v) => (Math.abs(v - Math.round(v)) < 0.05 ? Math.round(v) : v.toFixed(1)).toLocaleString('ko-KR');
+        const air = f.kind === 'aircraft';
+        const missing = !f.kind ? [] : [
+            !f.items?.length && (air ? '기종별 대수' : '선종별 척수'),
+            !air && !f.capacity && '톤수(DWT·TEU)',
+            !f.tenure?.length && !/용선 제외/.test(f.basis || '') && (air ? '소유·리스 구분' : '사선·용선 구분')].filter(Boolean);
+        return { title: lab || '선대 규모', value: `${n(f.current)}${f.kind ? '' : ' '}${f.unit}`,
+            sub: [f.what && f.kind ? f.what : '', f.asof || '', f.prior ? `전년 ${n(f.prior)}${f.unit} · ${kfaSigned(f.change)}` : ''].filter(Boolean).join(' · '),
+            html: kfaMixBars((f.items || []).map((x) => ({ name: x.name, value: x.count, note: [`${n(x.count)}${f.unit}`,
+                Number.isFinite(x.prior) && x.prior !== x.count ? `전년 ${n(x.prior)}` : '', x.seats || ''].filter(Boolean).join(' · ') }))),
+            parts: [f.models?.length ? `운용 기종: ${f.models.map((m) => `${finEsc(m.name)}${m.seats ? ` ${finEsc(m.seats)}` : ''}`).join(', ')}` : '',
+                f.tenure?.length ? `${air ? '보유 형태' : '용선 형태'}: ${f.tenure.map((t) => `${finEsc(t.name)} ${n(t.count)}${f.unit}`).join(', ')}` : '',
+                f.orders ? `${air ? '도입 예정' : '새로 짓는 배'} ${n(f.orders.count)}${f.unit}${f.orders.items?.length ? ` (${f.orders.items.map((t) => `${finEsc(t.name)} ${n(t.count)}`).join(', ')})` : ''}` : '',
+                f.capacity ? `운항능력 ${n(f.capacity.current)} ${finEsc(f.capacity.unit)}${f.capacity.prior ? ` (전기 ${n(f.capacity.prior)})` : ''}` : '',
+                f.basis ? `계산: ${finEsc(f.basis)}` : '',
+                missing.length ? `공시에서 못 찾은 것: ${missing.join(', ')}` : '',
+                !f.kind && f.quote ? `“${finEsc(f.quote)}”` : ''].filter(Boolean).join('<br>'),
+            plain: air ? '사업보고서에 적힌 보유 항공기. 대수를 늘리는지 줄이는지가 앞으로 태울 수 있는 승객 수를 정한다.'
+                : '사업보고서에 적힌 배. 선복을 늘리는지 줄이는지가 해운사의 다음 몇 년 물량을 정한다.' };
+    }
+    if (k === 'public_aircraft' && d.public?.aircraft) {
+        const ser = d.public.aircraft.series;
+        const ys = Object.keys(ser).sort();
+        const y = ys[ys.length - 1], p = ys[ys.length - 2];
+        return { title: '연말 보유 대수 추이', value: `${ser[y]}대`,
+            sub: `${y}년 말${p ? ` · 전년 ${ser[p]}대 (${kfaSigned(ser[y] / ser[p] - 1)})` : ''}`,
+            parts: kfaYearsLine(ser, (v) => `${v}대`),
+            plain: '국토교통부 항공포털의 항공기 보유현황. 회사 공시와 집계 시점·범위가 달라 몇 대 차이 날 수 있다.' };
+    }
+    if (k === 'public_power' && d.public?.power) {
+        const w = d.public.power;
+        const mw = (v) => `${(v < 100 ? Math.round(v * 10) / 10 : Math.round(v)).toLocaleString('ko-KR')}MW`;
+        if (w.scope === 'audit') {
+            return { title: '설비용량', value: mw(w.mw), sub: '감사보고서 본문에 적힌 값',
+                plain: '전력거래소 발전기 목록에 이 회사 이름이 없어 감사보고서 문장에서 읽었다. 발전원별 구분은 없다.' };
+        }
+        const small = w.scope === 'small';
+        const more = w.units - w.plants.length;
+        return { title: '설비용량 (전력거래소)', value: mw(w.mw), sub: `${small ? '비중앙급전' : '중앙급전'} 발전기 ${w.units}기`,
+            html: kfaMixBars(w.by_fuel.map((x) => ({ name: x.name, value: x.mw, note: `${mw(x.mw)} · ${kfaPct(x.mw / w.mw, 0)}` }))),
+            parts: `큰 발전기: ${w.plants.slice(0, 5).map((x) => `${finEsc(x.name)} ${mw(x.mw)}`).join(', ')}${more > 0 && w.plants.length > 5 ? ' 등' : ''}`,
+            plain: small ? '전력거래소에 등록된 소규모(비중앙급전) 발전기를 회사 이름으로 더한 값.' : '전력거래소가 직접 급전 지시하는 발전기만 더한 값. 소규모 태양광·풍력 등은 빠져 공시한 설비용량보다 작을 수 있다.' };
+    }
+    if (k === 'generation' && d.generation) {
+        const g = d.generation;
+        const gwh = (v) => `${Math.round(v).toLocaleString('ko-KR')}GWh`;
+        const last = (o) => Object.keys(o || {}).sort().pop();
+        const cards = [];
+        if (g.output) {
+            cards.push({ title: '발전량', value: gwh(g.output.gwh),
+                sub: `${d.fiscal_year}년${Number.isFinite(g.output.yoy) ? ` · 전년 대비 ${kfaSigned(g.output.yoy)}` : ''}`,
+                html: g.output.items?.length > 1 ? kfaMixBars(g.output.items.slice().sort((a, b) => b.value - a.value).slice(0, 6)
+                    .map((x) => ({ name: x.name, value: x.value, note: `${gwh(x.value)} · ${kfaPct(x.value / g.output.gwh, 0)}` }))) : '',
+                parts: kfaYearsLine(g.output.series, gwh), plain: '사업보고서 생산실적 표의 전기 생산량 (열은 뺌).' });
+        }
+        const ly = last(g.load_factor?.series);
+        if (ly) {
+            cards.push({ title: '이용률', value: kfaPct(g.load_factor.series[ly]),
+                sub: `${ly}년${Number.isFinite(g.capacity?.mw) ? ` · 공시 설비용량 ${Math.round(g.capacity.mw).toLocaleString('ko-KR')}MW` : ''}`,
+                parts: kfaYearsLine(g.load_factor.series, (v) => kfaPct(v)),
+                plain: `1년 내내 최대로 돌렸을 때 대비 실제 발전량. 계산: ${g.load_factor.basis}. '가동률'(멈추지 않고 대기한 시간 포함)보다 낮게 나온다.` });
+        }
+        if (Number.isFinite(g.price?.value)) {
+            const per = g.fuel?.per_kwh;
+            cards.push({ title: '전기 판매단가', value: `${g.price.value.toFixed(1)}원/kWh`,
+                sub: Number.isFinite(per) ? `발전량 1kWh당 연료 매입액 ${per.toFixed(1)}원` : '연료 매입액은 공시에서 못 찾음',
+                parts: [kfaYearsLine(g.price.series, (v) => `${v.toFixed(1)}원`),
+                    g.price.items ? `발전소별: ${g.price.items.map((x) => `${finEsc(x.name)} ${x.value}원`).join(', ')} (${finEsc(g.price.basis)})` : ''].filter(Boolean).join('<br>'),
+                plain: '사업보고서의 전기 판매단가. 연료 매입액은 그해 사들인 연료 값이라 실제 태운 연료비와 재고만큼 다르고, 열병합은 열을 만든 연료도 들어 있다.' });
+        }
+        if (g.fuel?.items?.length) {
+            cards.push({ title: '연료 매입액', value: coNum(g.fuel.value), sub: `${d.fiscal_year}년`,
+                html: g.fuel.items.length > 1 ? kfaMixBars(g.fuel.items.slice(0, 5).map((x) => ({ name: x.name, value: x.value, note: `${coNum(x.value)} · ${kfaPct(x.value / g.fuel.value, 0)}` }))) : '',
+                parts: g.fuel.items.length === 1 ? finEsc(g.fuel.items[0].name) : '', plain: '사업보고서 원재료 매입 표의 연료별 금액.' });
+        }
+        return cards;
+    }
+    const plainItem = {
+        customer_advances: ['선수금 (계약부채)', '고객에게 먼저 받은 돈. 앞으로 물건이나 서비스를 넘기면 매출이 된다. 늘면 다음 매출이 쌓이고 있다는 뜻.'],
+        purchase_commitments: ['구매 약정', '취소할 수 없는 구매 계약으로 앞으로 내야 할 돈. 공급을 미리 잡아 둔 만큼 수요가 꺾이면 부담이 된다. 회사가 표준 태그를 붙인 금액만 들어 있다.'],
+        warranty: ['제품 보증 충당부채', '이미 판 제품을 고쳐 주려고 잡아 둔 돈. 매출보다 빨리 늘면 품질 비용이 커지고 있다는 뜻.'],
+        retirement: ['복구 의무 (자산은퇴의무)', '광산·유전·발전소를 닫을 때 원상복구에 쓸 돈으로 잡아 둔 부채.'],
+        advertising: ['광고비', '한 해 광고비. 매출 대비 비율로 브랜드를 지키는 데 드는 비용을 본다.'],
+    }[k];
+    if (plainItem && d[k]) {
+        const x = d[k];
+        const ys = Object.keys(x.series || {}).sort();
+        const p = ys[ys.length - 2];
+        return { title: lab || plainItem[0], value: coNum(x.value, x.currency),
+            sub: [Number.isFinite(x.to_sales) ? `매출의 ${kfaPct(x.to_sales)}` : '', p && x.series[p] ? `전년 대비 ${kfaSigned(x.value / x.series[p] - 1)}` : '',
+                Number.isFinite(x.within_1y) ? `1년 안에 낼 몫 ${coNum(x.within_1y, x.currency)}` : ''].filter(Boolean).join(' · '),
+            parts: `${ys.length > 1 ? kfaYearsLine(x.series, (v) => coNum(v, x.currency)) : ''}${x.note ? ` ${finEsc(x.note)}` : ''}`, plain: plainItem[1] };
     }
     if (k === 'lease_commitments' && d.lease_commitments?.items?.length) {
         const it = d.lease_commitments.items;
@@ -1004,7 +1132,8 @@ const kfaIndustryCard = (k, d, pecr) => {
         return { title: lab || '운용리스 약정 (향후 리스료)', value: `${finEsc(top.asset)} ${coNum(top.value, top.currency)}`,
             sub: Number.isFinite(top.within_1y) ? `그중 1년 안에 낼 몫 ${coNum(top.within_1y, top.currency)}` : '',
             parts: it.slice(1).map((x) => `${finEsc(x.asset)} ${coNum(x.value, x.currency)}`).join(' · '),
-            plain: '앞으로 내야 할 최소리스료(해운은 용선료). 빌린 배·컨테이너에 묶인 고정비라 운임이 빠지면 이익을 먼저 깎는다.' };
+            plain: /^us_/.test(d.profile?.id || '') ? '빌린 건물·설비에 앞으로 내야 할 리스료 (할인하지 않은 금액). 매출이 줄어도 나가는 고정비다.'
+                : '앞으로 내야 할 최소리스료(해운은 용선료). 빌린 배·컨테이너에 묶인 고정비라 운임이 빠지면 이익을 먼저 깎는다.' };
     }
     if (k === 'entities' && d.entities?.length) {
         // 중간지주(한화에어로스페이스): 연결 수주잔고를 회사별로. 상장 자회사는 이름을 누르면 그 회사 화면으로
@@ -1082,8 +1211,8 @@ const kfaIndustryCard = (k, d, pecr) => {
     if (k === 'loss_provision' && d.loss_provision) {
         const l = d.loss_provision;
         const ch = Number.isFinite(l.begin) && l.begin ? l.end / l.begin - 1 : null;
-        return { title: lab || '공사손실충당부채', value: coNum(l.end),
-            sub: Number.isFinite(l.begin) ? `기초 ${coNum(l.begin)} → 기말 ${coNum(l.end)}${ch !== null ? ` (${kfaSigned(ch)})` : ''}` : '',
+        return { title: lab || '공사손실충당부채', value: coNum(l.end, l.currency),
+            sub: Number.isFinite(l.begin) ? `기초 ${coNum(l.begin, l.currency)} → 기말 ${coNum(l.end, l.currency)}${ch !== null ? ` (${kfaSigned(ch)})` : ''}` : '',
             plain: '이미 손해가 날 것으로 보이는 계약의 예상 손실을 미리 비용으로 잡아 둔 돈. 줄면 저가 수주 물량이 소진되고 있다는 뜻.' };
     }
     if (k === 'inventory_allowance' && d.inventory_allowance) {
@@ -1118,12 +1247,13 @@ const kfaIndustryCard = (k, d, pecr) => {
     if (k === 'backlog' && d.backlog) {
         const b = d.backlog;
         return { title: lab || '수주잔고', value: coNum(b.value, cur),
-            parts: (b.segments || []).slice(0, 5).map((x) => `${finEsc(x.name.replace(/\s+/g, ''))} ${finEsc(coNum(x.value, cur))}`).join(' · '),
+            parts: b.segments?.length ? b.segments.slice(0, 5).map((x) => `${finEsc(x.name.replace(/\s+/g, ''))} ${finEsc(coNum(x.value, cur))}`).join(' · ')
+                : kfaYearsLine(b.series, (v) => coNum(v, cur)),
             plain: `아직 매출로 잡히지 않은 계약 금액. ${b.basis}.${b.note ? ` ${b.note}.` : ''}` };
     }
     if (k === 'backlog_years' && Number.isFinite(d.backlog_years)) {
         return { title: lab || '수주잔고 ÷ 매출', value: `${d.backlog_years.toFixed(1)}년치`,
-            parts: d.revenue ? `수주잔고 ${finEsc(coNum(d.backlog.value))} ÷ 연결 매출 ${finEsc(coNum(d.revenue))}` : '',
+            parts: d.revenue ? `수주잔고 ${finEsc(coNum(d.backlog.value, cur))} ÷ 연결 매출 ${finEsc(coNum(d.revenue, cur))}` : '',
             plain: '지금 매출 속도로 남은 일감을 다 하는 데 걸리는 햇수. 길수록 앞으로 몇 년 매출이 이미 계약돼 있다는 뜻.' };
     }
     if (k === 'utilization' && d.utilization) {
@@ -1145,32 +1275,33 @@ const kfaIndustryCard = (k, d, pecr) => {
         return { title: lab || '재고자산', value: coNum(tot, iv.currency || 'KRW'),
             sub: `${y}년 말 · 총자산의 ${kfaPct((iv.share_of_assets || {})[y])}`,
             parts: `${Number.isFinite(days[y]) ? `회전일수 ${days[y].toFixed(0)}일` : ''}${prevY && Number.isFinite(days[prevY]) ? ` (전년 ${days[prevY].toFixed(0)}일)` : ''}${mix ? ` · ${mix}` : ''}`,
-            plain: `재고가 팔리기까지 평균 며칠 걸리는지(365 ÷ 재고자산회전율). 3년 합계: ${kfaYearsLine(iv.total, (v) => coNum(v))}` };
+            plain: `재고가 팔리기까지 평균 며칠 걸리는지(${iv.days_basis || '365 ÷ 재고자산회전율'}). 연도별: ${kfaYearsLine(iv.total, (v) => coNum(v, iv.currency))}` };
     }
     if (k === 'rd' && d.rd?.values) {
         const ys = Object.keys(d.rd.values).sort();
         const y = ys[ys.length - 1];
         const ratio = (d.rd.ratio || {})[y];
-        return { title: lab || '연구개발비', value: coNum(d.rd.values[y]),
+        return { title: lab || '연구개발비', value: coNum(d.rd.values[y], d.rd.currency),
             sub: `${y}년${Number.isFinite(ratio) ? ` · 매출 대비 ${kfaPct(ratio)}` : ''}`,
-            parts: kfaYearsLine(d.rd.values, (v) => coNum(v)),
-            plain: '사업보고서 연구개발비용 표 (정부보조금 차감 전, 자산화한 개발비 포함).' };
+            parts: kfaYearsLine(d.rd.values, (v) => coNum(v, d.rd.currency)),
+            plain: d.rd.currency ? '10-K 손익계산서·주석의 연구개발비.' : '사업보고서 연구개발비용 표 (정부보조금 차감 전, 자산화한 개발비 포함).' };
     }
     return null;
 };
 const kfaIndustryHtml = (d, pecr) => {
-    const cards = (d.core || []).map((k) => kfaIndustryCard(k, d, pecr)).filter(Boolean);
+    const cards = (d.core || []).flatMap((k) => kfaIndustryCard(k, d, pecr)).filter(Boolean);
     if (!cards.length) return '';
     return `
         <section class="fin-block fin-block-wide kfa-industry">
             <h2>산업 핵심 · ${finEsc(d.profile?.name || '')}</h2>
-            <p class="kfa-industry-meta">${d.report && /감사보고서/.test(d.report) ? `${finEsc(d.report)} 주석 기준 (비상장 · 사업보고서 없음)` : d.report && d.report !== '사업보고서' ? `${finEsc(d.report)} 표 기준 (사업보고서 원문을 DART가 주지 않아 최신 정기보고서로 대신함)` : `${finEsc(d.fiscal_year || '')} 사업보고서 표 기준`} · 구분: ${finEsc(d.profile?.from || '')}</p>
+            <p class="kfa-industry-meta">${d.public_only ? d.public?.power?.scope === 'audit' ? '감사보고서 본문 기준 (발전 실적은 없음)' : '공개 통계 기준 (감사보고서에는 발전 실적이 없음)' : /^us_/.test(d.profile?.id || '') ? `${finEsc(d.fiscal_year)} 회계연도 10-K 주석 기준 (SEC 표준 태그)` : d.report && /감사보고서/.test(d.report) ? `${finEsc(d.report)} 주석 기준 (비상장 · 사업보고서 없음)` : d.report && d.report !== '사업보고서' ? `${finEsc(d.report)} 표 기준 (사업보고서 원문을 DART가 주지 않아 최신 정기보고서로 대신함)` : `${finEsc(d.fiscal_year || '')} 사업보고서 표 기준`} · 구분: ${finEsc(d.profile?.from || '')}</p>
             <div class="fin-cards co-kfa-cards">
                 ${cards.map((c) => `
                 <div class="fin-card co-kfa-card">
                     <span class="fin-card-title">${finEsc(c.title)}</span>
                     <span class="fin-card-value">${finEsc(c.value)}</span>
                     ${c.sub ? `<p class="fin-card-parts">${finEsc(c.sub)}</p>` : ''}
+                    ${c.html || ''}
                     ${c.parts ? `<p class="fin-card-parts">${c.parts}</p>` : ''}
                     <p class="fin-card-plain">${finEsc(c.plain)}</p>
                 </div>`).join('')}
@@ -1332,7 +1463,10 @@ const loadKfaCompany = async (out, inst, code, corpCode = null) => {
         const snap = await pecrLoad(corpCode).catch(() => null);
         if (snap?.audit_only && typeof auditOnlyHtml === 'function') {
             // 비상장 외감사(고려해운)도 감사보고서 주석에서 읽히는 산업 지표가 있으면 붙인다
-            out.innerHTML = auditOnlyHtml(snap, inst) + (snap.industry_kpi ? kfaIndustryHtml(snap.industry_kpi, snap) : '');
+            const ind = await kfaWithPublic(corpCode, snap.industry_kpi);
+            const kepco = ((await kfaAssets())?.targets || []).find((t) => t.corp_code === corpCode)?.why?.filter((w) => w.includes('한국전력')) || [];
+            out.innerHTML = auditOnlyHtml(snap, inst)
+                + (kepco.length ? `<p class="fin-note">한국전력공사 사업보고서 기준: ${finEsc(kepco.join(', '))}. 자회사를 통해 가진 몫이 들어 있을 수 있습니다.</p>` : '') + (ind ? kfaIndustryHtml(ind, snap) : '');
             return;
         }
         if (!snap) pecrRequest({ corp: corpCode });
@@ -1363,6 +1497,7 @@ const loadKfaCompany = async (out, inst, code, corpCode = null) => {
         pecrLoad(corp).catch(() => null),
         corp ? loadFirstJson(finDataPaths(`kfa_pecr/industry/${corp}_v1.json`), { cache: 'default' }).catch(() => null) : null,
     ]);
+    data.industry = await kfaWithPublic(corp, data.industry);
     if (data.industry?.rd?.values && corp) KFA_RD[corp] = data.industry.rd.values;
     if (!data.pecr && corp) pecrRequest({ corp });     // no snapshot yet: queue an engine build
     const financial = !!data.entity_policy?.is_financial_entity || data.pecr?.pe_cr?.industry === 'financial';
