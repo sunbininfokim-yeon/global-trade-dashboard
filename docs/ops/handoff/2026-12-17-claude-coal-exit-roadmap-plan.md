@@ -1,7 +1,10 @@
-# 2026-12-17 · claude · 석탄 국가 카드 — 종료 로드맵·국가 전략·제재 기획 (v3)
+# 2026-12-17 · claude · 석탄 국가 카드 — 종료 로드맵·국가 전략·제재·정부 조치 기획 (v4)
 
 > 상태: **기획만 함. 코드·데이터 변경 없음.** 사용자 승인 전 구현 금지.
 > 브랜치: `claude/coal-exit-roadmap-plan` (이 문서 1개만)
+>
+> **v4 사용자 결정:** 국가 카드에 **정부 조치(행정명령·단속·쿼터)** 를 원자재 상품별로 붙인다.
+> **석탄 3개국(중국·인도네시아·호주)으로 시범**하고, 결과를 본 뒤 다른 나라·품목으로 넓힌다 (§2-5).
 >
 > **v3 (2026-12-23) 사용자 결정:**
 > - 석탄 국가 카드는 **종료 로드맵 + 국가 전략 + 제재**를 다룬다. 종료 로드맵은 "국가 전략"의 한 항목으로 흡수한다 (§2-3).
@@ -163,6 +166,77 @@
   기존 수출통제 운영 규칙(만료 12개월 뒤 삭제 — manifest note의 인도 쌀 선례)을 따른다.
 - 수출통제 데이터의 주간 점검 절차(`scripts/export_controls/README.md`)에 석탄 제재 행도 포함한다.
 
+### 2-5. 정부 조치 층 — 석탄 3개국 시범 (v4 추가)
+
+**두 층으로 나눈다.**
+
+| 층 | 내용 | 만드는 방법 |
+|---|---|---|
+| 조치 사전 | 제도가 무엇이고 공급에 어느 방향으로 작용하나 | 원문 기반 수기 정리 |
+| 최근 발동 | 실제 공고: 날짜·기관·제목·원문 링크 | 기존 `commodity_reports` 수집분에서 후보 추출 → **사람 검토 후** 조치에 연결 |
+
+이미 있는 것 (main 확인): `scripts/commodity_reports/`가 공고·뉴스를 상품×국가로 태깅해 4시간마다 갱신하고
+`trade.js`의 `renderCommodityReports()`가 국가 창에 붙인다. 지금은 제목 목록이라 조치 종류와 방향이 없다.
+인도네시아 ESDM(`id_esdm`)·무역부(`id_kemendag`)는 최근 수집 성공. **중국 국가에너지국·국가광산안전감찰국은 소스에 없고,
+자동 수집 가능 여부는 미확인.** 호주 연방·주정부의 석탄 규제 공고 소스 유무와 수집 가능 여부도 P7에서 확인한다.
+
+**파일** — 품목으로 넓힐 수 있게 석탄 전용 이름을 쓰지 않는다. 품목마다 파일 하나, 합치지 않는다.
+
+```
+New for anti/public/data/commodity_measures/
+  manifest.json        # commodity_measures_v1, 품목 목록
+  thermal_coal.json    # 시범: CHN, IDN, AUS
+```
+
+```jsonc
+{ "id": "chn-coal-overproduction-check", "iso3": "CHN", "commodities": ["thermal_coal"],
+  "kind": "government_measure",        // 또는 supply_factor (파업 등, 정부 조치 아님)
+  "name_ko": "초과생산 단속", "name_local": "查超产",
+  "issuer": null, "legal_basis": null, "summary_ko": null,   // 원문 확인 후 기입
+  "supply_effect": "decrease",         // increase | decrease | mixed | unclear
+  "effect_basis": "document",          // document(원문에 명시) | editorial(우리 해석, 화면에 표시)
+  "status": "needs_review",            // in_force | suspended | ended | needs_review
+  "last_verified": null,
+  "events": [ { "date": null, "issuer": null, "title_original": null, "title_ko": null,
+                "action": null,         // issued | amended | suspended | ended
+                "url": null, "basis": null } ],   // official | reported
+  "sources": [] }
+```
+
+**시범 항목 — 사용자 제공 목록에서 시작. 전부 원문 확인 전이며 사실로 기입 금지.**
+
+| 국가 | 정부 조치 | 공급 변수 (정부 조치 아님) | 확인할 점 |
+|---|---|---|---|
+| 중국 | 안전생산 감찰(安全督察), 초과생산 단속(查超产), 반내권(反内卷), 보공온가(保供稳价) | — | 보도로는 2025-07-10 국가에너지국 查超产 통지, 2026-09 3개 부처 보공 통지. **방향이 바뀌었으므로** 원문 날짜·현재 효력 확인. 반내권은 개별 명령이 아닌 정책 기조일 수 있음 |
+| 인도네시아 | RKAB, DMO, HBA | — | HBA는 매월이 아니라 **월 2회** (레포 `coal-prices.js` 기준). DMO 25%의 2026년 유효 여부 **미확인**. 2026 RKAB 약 5.8억 톤 승인은 보도 기준 |
+| 호주 | Safeguard Mechanism, 환경영향평가(EIS), 퀸즐랜드 석탄 로열티 | 노조 파업 | 연방/주 관할 구분(`issuer`에 주 정부 명시), 로열티 최고 구간 40%와 현재 요율표 |
+
+**겹침 규칙 — 한 조치는 한 곳:**
+- 수출금지·수출쿼터·수출세·수출 통관은 수출통제 모니터에만 두고 카드에는 §2-4 링크만 둔다.
+  `board_only` 공고도 카드 "최근 발동"에 올리지 않는다.
+- 생산·안전·국내 의무·로열티 등 국내 규제는 이 층에 둔다. DMO는 제도 설명을 여기 두되,
+  위반에 따른 **수출 정지 조치**가 나오면 그 건은 모니터로 보낸다.
+- §2-3의 `supply_policy`·`domestic_obligation`은 장기 목표만 담고, 이 층의 조치는 복사하지 않고 `id`로 참조한다.
+- HBA 가격은 기존 `CoalPrices` 카드가 보여 주므로 여기에는 제도 설명만 둔다.
+
+**표시 규칙:**
+- 순서는 최근 발동일. 발동 기록이 없으면 "발동 기록 미조사". 상충하는 조치(查超产 ↔ 保供)는 둘 다 날짜와 함께 보여 주고
+  "현재 증산/감산 국면"이라고 자동 판정하지 않는다.
+- 방향이 우리 해석이면 "해석" 표시. 보도만 있으면 "보도" 표시. `needs_review`는 화면에 올리지 않는다.
+- 자동 수집 제목이 키워드에 걸려도 바로 발동으로 올리지 않는다. 기존 "기관 보고서" 목록에는 지금처럼 나온다.
+- 공급 변수는 제목을 나눠 따로 묶는다. 시범 3개국 밖에서는 이 섹션을 그리지 않는다.
+
+```
+중국 · 연료탄 — 정부 조치                       (예시 배치, 값은 검증 후)
+ [공급 ↓] 초과생산 단속 查超产   최근 발동 <날짜> · <기관> · 원문 →
+ [공급 ↑] 보공온가 保供稳价      최근 발동 <날짜> · <기관> · 원문 →
+호주 · 연료탄 — 공급 변수 (정부 조치 아님)
+ 노조 파업                      최근 <날짜> · 보도 →
+```
+
+**시범 뒤 확대 판단:** 3개국 모두 조치별 원문이 있는지, 후보 추출 오탐이 감당할 만한지, 검토 부담이 얼마인지 보고
+사용자가 정한다. 후보 순서는 석탄 나머지 국가(몽골·남아공·러시아 등) → 니켈·팜유 → 철광석·구리.
+
 ## 3. 상태값 — 두 축을 분리
 
 자원 모니터 상태와 로드맵 상태는 **다른 질문**이라 섞지 않는다.
@@ -249,6 +323,11 @@
 | **P4** | Codex 조사 → Claude 검증 | 국가별 석탄 정책 조사 packet (국가당 1 PR: §2-3 블록별 정부 원문 URL·인용문·status 후보·기준일) | packet마다 Claude 검증 후 `coal_policy/countries/<ISO3>.json` |
 | **P5** | Codex 조사 → Claude 검증 | 석탄 제재·통제 조사 packet (조치 1건 = 1행: 조치국·대상국·방향·법적 근거·시행/해제일·원문 인용) | 수출통제 데이터 운영 규칙대로 검증 |
 | **P6** | Claude | 수출통제 스키마 확장(§2-4, 하위 호환·회귀 테스트), 모니터 딥링크, 연료탄 카드 링크 한 줄 | 기존 수출통제 화면 회귀 없음, 링크 0건이면 안 그림 |
+| **P7** | Codex 조사 → Claude 검증 | 정부 조치 packet: 중국·인도네시아·호주 석탄 (§2-5), 정부 공고 소스별 자동 수집 가능 여부 | 조치마다 원문 인용·발동일·현재 효력, 못 찾은 것은 "미확인" |
+| **P8** | Claude | `commodity_measures_v1` 스키마·테스트, `thermal_coal.json`, 국가 카드 섹션, 발동 후보 추출 | 출처 없는 발동 0, 수출통제 항목 중복 0, 3개국 스크린샷 |
+| **P9** | 사용자 결정 | 시범 결과를 보고 국가·품목 확대 여부 결정 | — |
+
+P7·P8은 P0~P6과 독립이라 먼저 시작할 수 있다.
 
 P4·P5 우선 국가 (석탄 생산·수출입 규모로 고르되 **규모 숫자는 조사 때 출처와 함께 확인**):
 한국, 중국, 인도, 인도네시아, 호주, 러시아, 미국, 남아공, 콜롬비아, 몽골, 베트남, 일본, EU(회원국 대신 EU 단위 조치).
@@ -270,6 +349,10 @@ P4·P5 우선 국가 (석탄 생산·수출입 규모로 고르되 **규모 숫�
 | 수출통제 스키마 확장으로 기존 모니터 회귀 | `direction` 없으면 기존 의미, 기존 행·화면 회귀 테스트 |
 | 전략과 제재의 경계 모호 (예: 인니 수출 통관) | 수출통제 데이터에 이미 있으면 전략 파일에 복사 안 함 — 한 조치는 한 곳 |
 | 해제된 제재의 표시 기간 | 수출통제 기존 규칙(해제 후 12개월) 따름 |
+| 오래된 조치를 현재 명령처럼 보임 (정책 방향 전환) | 발동일·`status`·`last_verified` 표시, 국면 자동 판정 안 함 |
+| 공급 ↑/↓ 표시가 우리 해석일 수 있음 | `effect_basis: editorial`이면 "해석" 표시 |
+| 키워드 자동 매칭 오탐 | 후보만 추출, 사람 검토 후 연결 |
+| 중국 정부 사이트 자동 수집 불가 가능성 | P7에서 확인, 안 되면 수기 갱신 + 확인일 표시 |
 | UI 동시 편집 | `resource-monitor.js`·`trade.js`는 Claude 전용 워크트리, ui-safe-edit 체크리스트 |
 
 ## 8. Codex에게 넘길 지시 (복사용)
@@ -325,6 +408,28 @@ JSON 반영은 Claude가 검증한 뒤에 합니다. Supabase는 쓰지 않습�
 PR은 초안으로, 병합은 사용자 확정 후.
 ```
 
+### 8-3. Codex 지시 — 정부 조치 시범 조사 (P7, 복사용)
+
+```
+레포 CLAUDE.md·AGENTS.md를 먼저 읽고 따르세요. 브랜치 codex/coal-measures-pilot, main 직접 push 금지.
+설계: docs/ops/handoff/2026-12-17-claude-coal-exit-roadmap-plan.md (§2-5, §6 P7).
+
+산출물은 docs/research/commodity_measures/thermal_coal/{CHN,IDN,AUS}.md 와 SOURCES.md 뿐입니다.
+UI 파일, 화면용 JSON, commodity_reports 설정은 고치지 마세요. Supabase는 쓰지 않습니다.
+
+1. §2-5 시범 항목마다: 현지어 정식 명칭, 발표 기관(호주는 연방/주 구분), 법적 근거 번호, 제도 요지,
+   원문 URL과 원문 인용(원어 + 한국어 요지), 현재 효력(시행/유예/종료)과 확인일.
+2. 최근 24개월 발동·개정·유예·종료 기록을 한 건씩: 날짜, 기관, 원문 제목, URL, official/reported 구분.
+3. 공급 방향(증가/감소/혼합/불명)과 근거: 원문에 명시됐는지, 해석인지 구분.
+4. 꼭 확인할 것: 查超产 통지 원문과 월간 한도, 2026-09 보공 통지와의 관계, 2026년 DMO 비율과 상한가,
+   HBA 고시 주기, 2026·2027 RKAB, 퀸즐랜드 로열티 현행 요율표, Safeguard Mechanism의 석탄광 적용.
+5. 수출금지·쿼터·수출세·수출 통관은 여기 쓰지 말고 §8-2 제재·통제 packet으로 보낼 것.
+6. SOURCES.md: 기관별 공고 목록 URL, RSS 유무, 자동 요청 응답(상태 코드·확인일), 이용 조건. 접근 제한은 우회하지 말 것.
+
+항목 목록은 출발점이며 사실로 가정하지 마세요. 원문을 못 찾으면 "미확인"과 찾아본 곳을 적습니다.
+PR은 초안으로, 병합은 사용자 확정 후.
+```
+
 ## 참고 출처 (검색으로 확인, 원문 미열람 — GEM은 #1408 SOURCES.md에 원문 기록)
 
 - 경향신문 2026-12-16 <https://www.khan.co.kr/article/202612161654011/>
@@ -336,3 +441,4 @@ PR은 초안으로, 병합은 사용자 확정 후.
 - PPCA <https://poweringpastcoal.org/who-we-are/> · GEM wiki 목표 정리 <https://www.gem.wiki/Planning_the_end_of_coal-fired_power:_Phaseout_targets_and_NDCs> (본문 CC BY-NC-SA — 긁어 오기 금지, 조사 출발점으로만)
 - OWID 종료 연도 <https://ourworldindata.org/grapher/coal-phase-out-timeline> (연도 없으면 2049식 채움 → 교차검증만)
 - Ember <https://ember-energy.org/data-catalogue/yearly-electricity-data/> (CC BY 4.0, 국가 GW 교차검증 후보)
+- §2-5 보도 (원문 미열람): RKAB <https://www.thejakartapost.com/business/2026/03/30/indonesia-approves-580-million-tonne-coal-production-plan-signals-output-boost> · DMO <https://www.thejakartapost.com/opinion/2026/02/27/analysis-stabilizing-coal-prices-through-production-cuts-dmo-expansion> · 查超产 <https://pdf.dfcfw.com/pdf/H3_AP202602071819822844_1.pdf> · 2026-09 보공 통지 <https://m.gmw.cn/2026-09/18/content_1304565137.htm>
