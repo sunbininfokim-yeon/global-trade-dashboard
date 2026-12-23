@@ -380,3 +380,29 @@ test('a liner keeps its days: weather, delays and detours turn into speed and fu
   assert.equal(linerCase(lane, { extraNm: 3300 }).ok, false);
   assert.equal(linerCase({ ...lane, distance_nm: 300 }, { lateDays: 2 }).ok, false);
 });
+
+test('zooming a flow map keeps the point under the pointer and stays inside the world', () => {
+  const start = source.indexOf('  const GF_MAX_ZOOM = '), end = source.indexOf('  const gfWrap = ', start);
+  assert.ok(start > 0 && end > start);
+  const GMAP = { W: 960, H: 450 };
+  const zoom = new Function('GMAP', 'gY', `${source.slice(start, end)}; return gfZoomAt;`)(GMAP, y => y);
+  const under = (v, x, y) => [v.lon0 + x / GMAP.W * 360 / v.k, v.ty + y / v.k];
+  const near = (a, b) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 1e-9, `${a} vs ${b}`));
+  const full = { k: 1, ty: 0, lon0: -100 };
+  const once = zoom(full, 2, 600, 200);
+  assert.equal(once.k, 2);
+  near(under(once, 600, 200), under(full, 600, 200));
+  const twice = zoom(once, 1.5, 100, 300);
+  near(under(twice, 100, 300), under(once, 100, 300));
+  // Limits: never past the world's edge, never beyond the largest scale.
+  const out = zoom(twice, 0.01, 0, 450);
+  assert.deepEqual([out.k, out.ty], [1, 0]);
+  assert.equal(zoom(full, 1000, 0, 0).k, 8);
+});
+
+test('both flow maps share the zoom and the country toggle', () => {
+  assert.equal(source.match(/bindMapView\(mapEl, view, \{/g).length, 2);
+  assert.match(source, /countryToggle\(sorted, groups, c => c\.lane_group, origin, openGroup, 'gflow'\)/);
+  assert.match(source, /countryToggle\(sortedCountries, asArray\(mix\.groups\), c => c\.group, origin, openGroup, 'bflow'\)/);
+  assert.equal(source.match(/gfView = GF_FULL;/g).length, 3); // start + after each view draws
+});
