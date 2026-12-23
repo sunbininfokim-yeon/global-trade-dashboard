@@ -1,4 +1,4 @@
-"""Rebuild the CIS additions without the GEM workbooks, and prove that no other country moves.
+"""Rebuild the CIS, Ukraine and Mongolia additions without the GEM workbooks, and prove that no other country moves.
 
 The full build needs six GEM workbooks. This stage keeps every committed GEM record and re-derives all
 ICMM, USGS and Jasansky links worldwide from the pinned public files. It stops unless every country outside
@@ -109,7 +109,7 @@ def stage(root, cache, live=None):
     replaced = {f["id"] for f in fresh}
     lost = {f["id"] for iso in STAGED for f in shards.get(iso, []) if prefix(f["id"]) in ("ct", "icmm")} - replaced
     if lost:
-        raise ValueError(("Published CIS site removed", lost))
+        raise ValueError(("Published site removed", lost))
     for name in ("missing_points", "near_border", "mismatches"):
         audit[name] = [r for r in audit[name] if (r["id"] if isinstance(r, dict) else r) not in replaced]
     for iso in STAGED:

@@ -1,6 +1,6 @@
 # 자원 모니터 정적 데이터
 
-[GEM 4종과 ICMM·호주 지질조사기관·IEA·Jasansky 외·USGS·Climate TRACE·Wikidata·GLEIF 자료](SOURCES.md)로 시설 19,733개와 시설 지표 36,233개를 제공한다.
+[GEM 4종과 ICMM·호주 지질조사기관·IEA·Jasansky 외·USGS·Climate TRACE·Wikidata·GLEIF 자료](SOURCES.md)로 시설 19,739개와 시설 지표 36,249개를 제공한다.
 현재 결과는 **검토용**이다. 좌표 불일치 95건과 좌표를 사용할 수 없는 615건을 검토 대기열에 기록했다.
 
 ## 실행
@@ -359,3 +359,10 @@ python3 -B refresh_cis.py --cache DIR                             # 차이만 �
 `--live-refineries`는 고정된 Climate TRACE 목록을 더는 내려받을 수 없을 때 쓴다. 기존 정유소 248곳의 이름·좌표·처리용량이 같아야 통과한다.
 
 GEM 통합문서를 받으면 `GEM_PENDING`에서 지역을 빼고 `STEEL_REGIONS`와 `HISTORIES`에 추가한 뒤 `build.py --draft`와 `validate.py --draft --cache DIR`로 전체를 다시 만든다. 이때 이번 결과와 다른 바이트를 검토한다.
+
+### 2차 · 우크라이나와 몽골
+
+- CIS 회원국이 아니므로 `regional_detail`에 `ukraine`, `mongolia`로 따로 둔다. GEM 상세 대기 상태와 갱신 명령은 1차와 같다.
+- `ukr_mng.py`에 몽골의 USGS-ICMM 연결 4건과 오유톨고이 연도별 이력 연결이 있다. 우크라이나 ICMM 3곳은 이름이 맞는 USGS 시설이 없어 연결하지 않았다.
+- 시추공과 NGPL은 `wells/ukr_mng`와 `energy_production/ukr_mng_monthly_v1.json`에 있다. 두 지도의 국가가 다른 시추 지점은 제외한다.
+- MCS의 `s`는 반 단위 미만이라는 뜻이다. 숫자로도 0으로도 저장하지 않는다.
