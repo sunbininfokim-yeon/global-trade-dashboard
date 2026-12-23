@@ -14,7 +14,9 @@ import argparse
 import json
 import os
 import sys
+import time
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -168,7 +170,9 @@ def main() -> int:
     now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
     state = {name: load(STATE / f"{name}.json", {}) for name in ENGINES}
     failed = 0
-    for name in () if args.publish_only else (args.only or ENGINES):
+
+    def step(name: str) -> bool:
+        started = time.monotonic()
         try:
             result = run_engine(name, state)
             old = len(state[name].get("rows", []))
@@ -176,12 +180,22 @@ def main() -> int:
                 raise RuntimeError(f"{old}건에서 {len(result['rows'])}건으로 줄어 반영하지 않음")
             state[name] = {**result, "collected_at": now}
             dump(STATE / f"{name}.json", state[name])
-            print(f"{name}: {len(result['rows'])} rows", {k: v for k, v in result.items() if k not in ("rows", "status")})
+            print(f"{name}: {len(result['rows'])} rows in {time.monotonic() - started:.0f}s",
+                  {k: v for k, v in result.items() if k not in ("rows", "status")}, flush=True)
+            return True
         except Exception as exc:  # noqa: BLE001 -- keep the last good result, say so on the page
-            failed += 1
             state[name]["error"] = f"{type(exc).__name__}: {str(exc)[:200]}"
-            print(f"::warning::us_executive {name}: {state[name]['error']}")
+            print(f"::warning::us_executive {name}: {state[name]['error']}", flush=True)
+            return False
+
+    wanted = () if args.publish_only else (args.only or ENGINES)
+    with ThreadPoolExecutor(3) as pool:  # different hosts, so they can overlap
+        failed += [*pool.map(step, [n for n in wanted if n != "rules"])].count(False)
+    if "rules" in wanted:  # needs the order numbers directives just listed
+        failed += not step("rules")
+    started = time.monotonic()
     ko = load(STATE / "ko.json", {}) if args.publish_only else translate(state)
+    print(f"translate took {time.monotonic() - started:.0f}s", flush=True)
     status = {name: {"collected_at": state[name].get("collected_at"), "error": state[name].get("error")} for name in ENGINES}
     status["sources"] = [s for s in state["reports"].get("status", []) if not s["ok"]]
     index = publish(state, ko, status, now)
@@ -189,7 +203,7 @@ def main() -> int:
         print(f"{d['id']:16} {d['counts']}")
     if args.inspect:
         inspect(state)
-    return 1 if failed == len(ENGINES) else 0
+    return 1 if wanted and failed == len(wanted) else 0
 
 
 if __name__ == "__main__":

@@ -1,0 +1,45 @@
+# 미국 행정부 보드
+
+정책 › 미국 › 행정부 화면의 데이터. 부처 17곳(대통령실, USTR, 내각 15개 부처)마다 보고서, 백악관 지시, 연방관보 규제, 의회 법안·법률, 예산을 묶는다.
+
+```bash
+cd "New for anti/scripts/us_executive"
+python3 -m unittest discover -s tests
+python3 build.py --inspect          # 전체 수집
+python3 build.py --only reports     # 한 엔진만
+python3 build.py --publish-only     # 수집 없이 state/ 로 화면 파일만 다시 만들기
+```
+
+자동 실행: `.github/workflows/us_executive_refresh.yml` (하루 두 번).
+
+## 엔진
+
+| 파일 | 하는 일 | 출처 |
+|---|---|---|
+| `reports.py` | 부처별 보고서, 분류, 초록 | 기관 발행 페이지·피드, GovInfo CMR, Oversight.gov |
+| `directives.py` | 행정명령·각서·포고 → 지시·협의·언급된 부처 | Federal Register 원문 |
+| `rules.py` | 행정명령을 인용한 규제, 중요 규제 | Federal Register API |
+| `legislation.py` | 위원회를 통과한 법안과 법률 → 부처 | Supabase `bills` (의회조사국 요약) |
+| `budget.py` | 지출 실적과 정부안 | `public/data/us_budget/budget_live_v1.json` |
+| `korean.py` | 제목·초록 번역 (선택) | Gemini. 키나 할당량이 없으면 영어 그대로 |
+
+## 규칙
+
+- **부처 연결에는 근거 문장이 있어야 한다.** `text.affected_departments` 가 공식 명칭을 찾은 문장을 `evidence` 로 남긴다. 부처 명칭은 `config/departments.json` 이 정본이고, VA·State 같은 약칭은 주 이름과 겹쳐 넣지 않는다.
+- 명령 끝의 상용구(게재 비용 부담 부처, OMB 권한 조항)는 영향으로 세지 않는다.
+- 행정명령과 규제는 **제목이나 초록이 명령 번호를 인용할 때만** 잇는다. 본문 인용은 상용구가 많아 쓰지 않는다.
+- 초록은 발행기관의 글이다. `abstract_source` 가 출처(feed·page·description·pdf)를 말한다. 없으면 비워 둔다.
+- 자동 접근을 거부하는 사이트는 우회하지 않는다. CMR과 Oversight.gov 로 채운다.
+- 엔진이 실패하거나 결과가 절반 아래로 줄면 `state/` 의 이전 결과를 유지하고 `index_v1.json` 의 `status` 에 남긴다.
+
+## 보고서 추가
+
+`config/report_sources.json` 에 출처를 넣는다. `series` 의 `match` 가 제목과 맞으면 '주요 보고서'가 되고 보관 기한(540일)을 적용받지 않는다.
+
+## 출력
+
+`public/data/us_executive/index_v1.json` (첫 화면), `<부처>_v1.json` (부처 화면), `orders_v1.json` (행정명령 상세의 부처별 영향).
+
+## 다음 단계: 장관·부장관 발언
+
+X 게시물과 인터뷰는 아직 수집하지 않는다. 붙일 때는 같은 구조를 따른다. `config/officials.json` (부처 id, 직위, 이름, 공식 계정 URL, 재임 기간) → `us_exec/statements.py` → 부처 화면의 새 탭. 직위자는 바뀌므로 발언에는 게시 당시 직위를 함께 저장한다. 발언은 계속 쌓이고 검색이 필요하므로 이 단계부터 Supabase 표를 쓰는 편이 맞다.

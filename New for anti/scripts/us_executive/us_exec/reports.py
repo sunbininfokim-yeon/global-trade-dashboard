@@ -15,6 +15,7 @@ import hashlib
 import io
 import json
 import re
+import time
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
@@ -25,6 +26,8 @@ from urllib.parse import unquote, urljoin
 from . import text, web
 
 ABSTRACT = 900
+ENRICH_SECONDS = 240  # what is not read in this time waits for the next run
+MAX_PDF = 12_000_000  # pure-Python PDF parsing takes minutes past this
 _MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 _LONG_DATE = re.compile(rf"\b({_MONTHS})\s+(\d{{1,2}}),\s+(20\d\d)\b")
 
@@ -135,7 +138,7 @@ def prose_from(raw: str) -> Optional[str]:
 def pdf_abstract(body: bytes) -> Dict[str, Optional[str]]:
     from pypdf import PdfReader
     reader = PdfReader(io.BytesIO(body))
-    raw = "\n".join((page.extract_text() or "") for page in reader.pages[:8])
+    raw = "\n".join((page.extract_text() or "") for page in reader.pages[:6])
     created = None
     try:
         created = reader.metadata and reader.metadata.creation_date
@@ -146,12 +149,16 @@ def pdf_abstract(body: bytes) -> Dict[str, Optional[str]]:
             "abstract": found, "abstract_source": "pdf" if found else None}
 
 
-def enrich(row: dict) -> dict:
+def enrich(row: dict, deadline: float = float("inf")) -> dict:
     """Fill abstract and date from the document itself. Marks the row tried either way."""
+    if time.monotonic() > deadline:
+        return row
     row = dict(row, tried=True)
     target = row.get("landing_url") or row["url"]
     try:
-        body = web.get(target, timeout=60, retries=1)
+        body = web.get(target, timeout=25, retries=0)
+        if body[:5] == b"%PDF-" and len(body) > MAX_PDF:
+            raise ValueError("PDF over 12 MB")
         found = pdf_abstract(body) if body[:5] == b"%PDF-" else page_abstract(body, row["title"])
     except Exception as exc:  # noqa: BLE001
         row["fetch_error"] = f"{type(exc).__name__}: {str(exc)[:80]}"
@@ -304,10 +311,11 @@ def collect(sources: List[dict], previous: List[dict], *, api_key: str = "", lim
     pending = [r for r in rows.values() if not r.get("tried") and not (r.get("abstract") and r.get("date"))]
     pending.sort(key=lambda r: (r["flagship"], r["origin"] in ("feed", "list"), r["date"] or ""), reverse=True)
     with ThreadPoolExecutor(12) as pool:
-        for row in pool.map(enrich, pending[:limit]):
+        deadline = time.monotonic() + ENRICH_SECONDS
+        for row in pool.map(lambda r: enrich(r, deadline), pending[:limit]):
             rows[row["id"]] = row
 
     cutoff = (date.today() - timedelta(days=keep_days)).isoformat()
     kept = [r for r in rows.values() if r["flagship"] or (r["date"] or "9") >= cutoff]
     kept.sort(key=lambda r: (r["date"] or "", r["id"]), reverse=True)
-    return {"rows": kept, "status": status, "pending": max(0, len(pending) - limit)}
+    return {"rows": kept, "status": status, "pending": sum(not rows[r["id"]].get("tried") for r in pending if r["id"] in rows)}
