@@ -16,7 +16,7 @@ python3 build.py --publish-only     # 수집 없이 state/ 로 화면 파일만 
 
 | 파일 | 하는 일 | 출처 |
 |---|---|---|
-| `reports.py` | 부처별 보고서, 분류, 초록 | 기관 발행 페이지·피드, GovInfo CMR, Oversight.gov |
+| `reports.py` | 부처별 보고서, 분류, 초록 | 기관 발행 페이지·피드, GovInfo CMR, 대표 보고서 공식 URL |
 | `directives.py` | 행정명령·각서·포고 → 지시·협의·언급된 부처 | Federal Register 원문 |
 | `rules.py` | 행정명령을 인용한 규제, 중요 규제 | Federal Register API |
 | `legislation.py` | 위원회를 통과한 법안과 법률 → 부처 | Supabase `bills` (의회조사국 요약) |
@@ -29,12 +29,14 @@ python3 build.py --publish-only     # 수집 없이 state/ 로 화면 파일만 
 - 명령 끝의 상용구(게재 비용 부담 부처, OMB 권한 조항)는 영향으로 세지 않는다.
 - 행정명령과 규제는 **제목이나 초록이 명령 번호를 인용할 때만** 잇는다. 본문 인용은 상용구가 많아 쓰지 않는다.
 - 초록은 발행기관의 글이다. `abstract_source` 가 출처(feed·page·description·pdf)를 말한다. 없으면 비워 둔다.
-- 자동 접근을 거부하는 사이트는 우회하지 않는다. CMR과 Oversight.gov 로 채운다.
+- 자동 접근을 거부하는 사이트는 우회하지 않는다. CMR과 `pinned` 링크로 채운다. 이런 문서는 초록이 비어 있을 수 있다.
 - 엔진이 실패하거나 결과가 절반 아래로 줄면 `state/` 의 이전 결과를 유지하고 `index_v1.json` 의 `status` 에 남긴다.
 
 ## 보고서 추가
 
-`config/report_sources.json` 에 출처를 넣는다. `series` 의 `match` 가 제목과 맞으면 '주요 보고서'가 되고 보관 기한(540일)을 적용받지 않는다.
+`config/report_sources.json` 에 출처를 넣는다. `series` 의 `match` 가 제목과 맞으면 '주요 보고서'가 되고 보관 기한(540일)을 적용받지 않는다. 목록 페이지를 기계가 읽을 수 없는 대표 보고서(국방전략, 국가안보전략 등)는 `pinned` 의 `items` 에 URL 을 한 줄씩 넣는다. **새 판이 나와도 자동으로 바뀌지 않으므로 직접 추가해야 한다.** 404 가 된 URL 은 화면에서 빠진다.
+
+제목이나 초록 처리 방식을 고쳤을 때는 `state/reports.json` 에서 해당 출처의 행을 지워야 다시 읽는다. 백악관 문서는 `directives.PARSER` 를 올리면 다시 읽는다.
 
 ## 출력
 

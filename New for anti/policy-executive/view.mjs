@@ -72,7 +72,7 @@ export function boardMarkup({type = '', side = 'house'} = {}, data = indexData) 
   const decisions = side === 'congress' ? data.laws : data.decisions;
   const tile = d => `<button type="button" class="ux-dept" data-ux-dept="${esc(d.id)}">
       <strong>${esc(d.name_ko)}</strong><small lang="en">${esc(d.name_en)}</small>
-      <dl><div><dt>보고서</dt><dd>${d.counts.reports}</dd></div><div><dt>백악관 지시</dt><dd>${d.counts.directed}</dd></div><div><dt>규제</dt><dd>${d.counts.rules}</dd></div><div><dt>법안·법률</dt><dd>${d.counts.legislation}</dd></div></dl></button>`;
+      <dl><div><dt>보고서</dt><dd>${d.counts.reports}</dd></div><div><dt>백악관 지시</dt><dd>${d.counts.directives}</dd></div><div><dt>규제</dt><dd>${d.counts.rules}</dd></div><div><dt>법안·법률</dt><dd>${d.counts.legislation}</dd></div></dl></button>`;
   const failed = ['directives','rules','legislation','reports'].filter(k => data.status[k]?.error);
   const labels = {directives:'대통령 지시', rules:'연방관보 규제', legislation:'의회', reports:'보고서'};
   return `<div class="ux">

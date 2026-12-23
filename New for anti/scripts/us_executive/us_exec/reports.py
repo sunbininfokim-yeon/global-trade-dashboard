@@ -129,8 +129,9 @@ def page_abstract(body: bytes, title: str) -> Dict[str, Optional[str]]:
         if size > ABSTRACT:
             break
     if paragraphs:
+        paragraphs[0] = paragraphs[0].removeprefix(title).lstrip(" .:-") or paragraphs[0]
         return {"date": published, "abstract": text.clip(" ".join(paragraphs), ABSTRACT), "abstract_source": "page"}
-    description = meta("description", "og:description")
+    description = (meta("description", "og:description") or "").replace(title, "").strip(" .:-")
     if description and len(description) > 70 and not _BOILER.search(description) and description.lower() not in title.lower():
         return {"date": published, "abstract": text.clip(description, ABSTRACT), "abstract_source": "description"}
     return {"date": published, "abstract": None, "abstract_source": None}
@@ -152,7 +153,8 @@ def prose_from(raw: str) -> Optional[str]:
             letters = sum(c.isalpha() or c == " " for c in sentence) / max(1, len(sentence))
             lower = sum(w[:1].islower() for w in words) / max(1, len(words))
             broken = sum(len(w) == 1 and w.isalpha() and w not in "aAI" for w in words) > 1 or re.search(r"[a-z][A-Z][a-z]*[A-Z]", sentence)
-            good = not broken and 8 <= len(words) <= 90 and letters > .86 and lower > .5 and "...." not in sentence and ". . ." not in sentence
+            good = not broken and 8 <= len(words) <= 90 and letters > .86 and lower > .5 and "...." not in sentence and ". . ." not in sentence \
+                and not re.match(r"\d+ [A-Z]", sentence) and (picked or not sentence[:1].islower())  # footnotes, half sentences
             if good:
                 picked.append(sentence)
                 if sum(map(len, picked)) > ABSTRACT:
@@ -166,17 +168,23 @@ def prose_from(raw: str) -> Optional[str]:
     return None
 
 
-def pdf_abstract(body: bytes) -> Dict[str, Optional[str]]:
+def month_of(raw: str) -> Optional[str]:
+    """A cover that only says "March 2026" gives a month, not an invented day."""
+    match = re.search(rf"\b({_MONTHS})\s+(20\d\d)\b", raw, re.I)
+    return datetime.strptime(f"{match.group(1)} {match.group(2)}", "%B %Y").strftime("%Y-%m") if match else None
+
+
+def pdf_abstract(body: bytes, pages: int = 6) -> Dict[str, Optional[str]]:
     from pypdf import PdfReader
     reader = PdfReader(io.BytesIO(body))
-    raw = "\n".join((page.extract_text() or "") for page in reader.pages[:6])
+    raw = "\n".join((page.extract_text() or "") for page in reader.pages[:pages])
     created = None
     try:
         created = reader.metadata and reader.metadata.creation_date
     except Exception:  # noqa: BLE001 -- malformed PDF dates are common
         pass
     found = prose_from(raw)
-    return {"date": parse_date(raw[:1500]) or (created.date().isoformat() if created else None),
+    return {"date": parse_date(raw[:1500]) or (created.date().isoformat() if created else None) or month_of(raw[:1500]),
             "abstract": found, "abstract_source": "pdf" if found else None}
 
 
@@ -190,13 +198,14 @@ def enrich(row: dict, deadline: float = float("inf")) -> dict:
         body = web.get(target, timeout=25, retries=0)
         if body[:5] == b"%PDF-" and len(body) > (MAX_FLAGSHIP_PDF if row["flagship"] else MAX_PDF):
             raise ValueError("PDF too large to read")
-        found = pdf_abstract(body) if body[:5] == b"%PDF-" else page_abstract(body, row["title"])
+        found = pdf_abstract(body, 24 if row["flagship"] else 6) if body[:5] == b"%PDF-" else page_abstract(body, row["title"])
     except Exception as exc:  # noqa: BLE001
+        row["date"] = row.get("date") or row.get("year")
         row["fetch_error"] = f"{type(exc).__name__}: {str(exc)[:80]}"
         row["gone"] = "404" in str(exc) or "410" in str(exc)
         return row
     row.pop("fetch_error", None)
-    row["date"] = row.get("date") or found["date"]
+    row["date"] = row.get("date") or found["date"] or row.get("year")
     if not row.get("abstract") and found["abstract"]:
         row["abstract"], row["abstract_source"] = found["abstract"], found["abstract_source"]
     return row
@@ -259,7 +268,7 @@ def from_list(source: dict) -> List[dict]:
         if not _allowed(source, title):
             continue
         seen.add(url)
-        out.append(item(source, title, url, date=parse_date(near[:400])))
+        out.append(item(source, title, url, date=parse_date(near[:400]), **({"year": source["year"]} if source.get("year") else {})))
     if not out:  # the page moved or changed shape: show what it links to now
         links = [unquote(a["href"]) for a in soup.find_all("a", href=True)]
         print(f"  {source['id']}: no match among {len(links)} links {links[:6]} … {links[len(links) // 2:][:8]}", flush=True)
@@ -358,9 +367,9 @@ def collect(sources: List[dict], previous: List[dict], *, api_key: str = "", lim
                     row = {**row, **{k: old[k] for k in ("date", "abstract", "abstract_source", "tried", "ko") if old.get(k)}}
                 rows.setdefault(row["id"], row)
     # A list page only shows the newest; what has scrolled off stays in the archive.
-    live = {s["id"] for s in sources}
+    live = {s["id"]: s for s in sources}
     for key, row in known.items():
-        if key not in rows and row["source_id"] in live:
+        if key not in rows and row["source_id"] in live and _allowed(live[row["source_id"]], row["title"]):
             rows[key] = row
 
     pending = [r for r in rows.values() if not r.get("tried") and not (r.get("abstract") and r.get("date"))]

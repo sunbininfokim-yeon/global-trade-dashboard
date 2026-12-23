@@ -108,7 +108,7 @@ def publish(state: dict, ko: dict, status: dict, now: str) -> dict:
         named = [r for r in named if r["kind"] != "proclamation" or any(d["dept"] == key and d["role"] == "directed" for d in r["depts"])]
         bills = [r for r in rows["legislation"] if any(d["dept"] == key for d in r["depts"])]
         dept_rules = [with_ko(r) for r in rows["rules"] if key in r["depts"]]
-        dept_reports = [with_ko({k: v for k, v in r.items() if k not in ("tried", "fetch_error", "gone", "landing_url", "dept", "ko")})
+        dept_reports = [with_ko({k: v for k, v in r.items() if k not in ("tried", "fetch_error", "gone", "landing_url", "year", "dept", "ko")})
                         for r in rows["reports"] if r["dept"] == key]
         orders = [dict(mine(r, key), rules=len(rules_by_order.get(r["eo_number"], []))) for r in named]
         laws = [mine(r, key) for r in bills]

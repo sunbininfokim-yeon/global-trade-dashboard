@@ -33,7 +33,10 @@ def fr_text(raw: str) -> str:
     raw = re.sub(r"(?m)^\[\[Page [^\]]*\]\]\s*$", " ", raw)
     raw = re.sub(r"(?m)^-{5,}.*$|^\[(?:FR Doc|Federal Register).*$", " ", raw)
     raw = re.sub(r"(\w)-\n\s*(?=[a-z])", r"\1-", raw)
-    return re.sub(r"\s+", " ", raw.replace("``", '"').replace("''", '"')).strip()
+    raw = re.sub(r"\s+", " ", raw.replace("``", '"').replace("''", '"')).strip()
+    # The heading runs into the first sentence: give the addressee line and the text their own.
+    raw = re.sub(r"\s+(?=Memorandum for the |By the authority vested in me)", ". ", raw)
+    return raw.replace("[,]", ",").replace("[, and]", ", and").replace("[and]", "and")
 
 
 def sentences(text: str) -> List[str]:
@@ -67,6 +70,7 @@ _US_STATE = re.compile(
 
 _ORDER = re.compile(r"\b(shall|must|is (?:hereby |further )?(?:directed|ordered|authorized|instructed)|are (?:hereby )?(?:directed|authorized))\b")
 _CONSULT = re.compile(r"\b(?:in )?(?:consultation|consulting|coordination|coordinating|coordinate|consult)(?: with|,)[^.;]*$")
+_ASIDE = re.compile(r",?\s+(?:in|after|and in) (?:consultation|coordination) with\b.*$")
 # Closing boilerplate names OMB, or the department billed for printing, in nearly every order.
 BOILERPLATE = re.compile(
     r"costs for publication|functions of the Director of the Office of Management and Budget|"
@@ -79,10 +83,14 @@ ROLE_RANK = {"directed": 0, "consulted": 1, "mentioned": 2}
 def _role(sentence: str, start: int, end: int) -> str:
     if _CONSULT.search(sentence[:start]):
         return "consulted"
-    verb = _ORDER.search(sentence, end)
-    # The verb must govern this office: no new clause in between, unless a list or aside.
-    if verb and verb.start() - end < 260 and not re.search(r"[;:]", sentence[end:verb.start()]):
+    if re.search(r"\bMemorandum for\b", sentence[:start]):  # the addressee
         return "directed"
+    verb = _ORDER.search(sentence, end)
+    # The verb must govern this office: no new clause in between, unless a list or a consultation aside.
+    if verb:
+        gap = _ASIDE.sub("", sentence[end:verb.start()])
+        if len(gap) < 260 and not re.search(r"[;:]", gap):
+            return "directed"
     if re.search(r"\b(?:requires?|directs?|authorizes?|prohibits?|allows?|orders?|instructs?)\s+(?:that\s+)?(?:the\s+)?$", sentence[:start]):
         return "directed"
     return "mentioned"
@@ -119,14 +127,19 @@ _BUDGET_NOISE = re.compile(r"subject to the availability of appropriations|relat
                            r"appropriate (?:committees|congressional)|Committees? on Appropriations", re.I)
 
 
+_FUNDS = re.compile(r"\b(pay|obligat\w*|make available|provides?|authorizes?|funds?|funding|funded|grants?|awards?|spend\w*|expenditures?|outlays?|loans?|contracts?|budget\w*|taxpayers?|"
+                    r"invest\w*|financ\w+|costs?|subsid\w+|payments?)\b", re.I)
+_TRADE_BALANCE = re.compile(r"trade (?:deficit|surplus|balance)|goods deficit", re.I)
+
+
 def budget_clauses(text: str, limit: int = 4) -> List[dict]:
-    """Sentences that move money: a dollar amount, or an appropriation / funding instruction."""
+    """Sentences that move public money: a dollar amount with a funding word, or an appropriation / funding instruction."""
     out = []
     for sentence in sentences(text):
         if BOILERPLATE.search(sentence) or _BUDGET_NOISE.search(sentence):
             continue
         amounts = [re.sub(r"[.,]$", "", a.strip()) for a in _MONEY.findall(sentence)]
-        if amounts or _BUDGET.search(sentence):
+        if _BUDGET.search(sentence) or (amounts and _FUNDS.search(sentence) and not _TRADE_BALANCE.search(sentence)):
             out.append({"text": clip(sentence, 420), "amounts": amounts[:4],
                         "depts": [d for d, p in _NAMES.items() if p.search(sentence)]})
     out.sort(key=lambda c: not c["amounts"])

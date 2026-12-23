@@ -16,6 +16,16 @@ class Departments(unittest.TestCase):
                     "The Secretary of Commerce and the Secretary of the Treasury shall amend the schedule.")
         self.assertEqual(got, {"defense": "directed", "justice": "consulted", "commerce": "directed", "treasury": "directed"})
 
+    def test_consultation_aside_does_not_hide_the_subject(self):
+        got = roles("The Secretary of Commerce and the United States Trade Representative, in consultation with the Secretary of State, the "
+                    "Secretary of the Treasury, the Secretary of Homeland Security, the Assistant to the President for Economic Policy, the Senior "
+                    "Counselor for Trade and Manufacturing, and the Assistant to the President for National Security Affairs, shall recommend action.")
+        self.assertEqual(got, {"commerce": "directed", "ustr": "directed", "state": "consulted", "treasury": "consulted", "homeland": "consulted"})
+
+    def test_memorandum_addressee(self):
+        raw = "Memorandum of May 1, 2026 Delegation Memorandum for the Secretary of State[,] the Secretary of Energy By the authority vested in me I act."
+        self.assertEqual(roles(text.fr_text(raw)), {"state": "directed", "energy": "directed"})
+
     def test_crs_summary(self):
         self.assertEqual(roles("This bill requires the Department of Veterans Affairs (VA) to report annually."), {"veterans": "directed"})
         self.assertEqual(roles("The Department of Energy must study U.S. reserves."), {"energy": "directed"})
@@ -54,6 +64,9 @@ class Titles(unittest.TestCase):
 
 
 class Money(unittest.TestCase):
+    def test_trade_deficit_is_not_a_budget(self):
+        self.assertEqual(text.budget_clauses("We face a projected $49 billion annual agricultural trade deficit."), [])
+
     def test_appropriate_action_is_not_a_budget(self):
         self.assertEqual(text.budget_clauses("The Secretary shall take all appropriate action. The order is rescinded."), [])
         self.assertEqual(len(text.budget_clauses("Agencies shall terminate federal funding to the program.")), 1)

@@ -224,7 +224,7 @@
    "url": "https://www.odni.gov/feed/",
    "publisher": "국가정보국 ODNI",
    "include": "assessment|report|strategy|estimate",
-   "exclude": "semiannual|IC IG|job|statement|fear|FOIA|UAP|PURSUE|privacy",
+   "exclude": "semiannual|IC IG|job|statement|fear|FOIA|UAP|PURSUE|privacy|CDA \\d",
    "max": 25,
    "series": [
     {
@@ -270,7 +270,8 @@
      "name_ko": "악명 높은 시장 보고서",
      "type": "trade"
     }
-   ]
+   ],
+   "year": "2026"
   },
   {
    "id": "ustr-2025",
@@ -307,7 +308,8 @@
      "name_ko": "악명 높은 시장 보고서",
      "type": "trade"
     }
-   ]
+   ],
+   "year": "2025"
   },
   {
    "id": "ust-qra",
@@ -384,7 +386,8 @@
      "type": "trade"
     }
    ],
-   "title_prefix": "Macroeconomic and Foreign Exchange Policies of Major Trading Partners: "
+   "title_prefix": "Macroeconomic and Foreign Exchange Policies of Major Trading Partners: ",
+   "exclude": "authorizing statute"
   },
   {
    "id": "ofr",
@@ -407,7 +410,7 @@
    "url": "https://fiscal.treasury.gov/resources/reports-statements",
    "href": "reports-statements/.+|\\.pdf",
    "publisher": "재정서비스국",
-   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah|current value of funds",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah|current value of funds|sureties",
    "type": "fiscal"
   },
   {
@@ -429,7 +432,7 @@
    "url": "https://bjs.ojp.gov/library/publications/list",
    "href": "bjs\\.ojp\\.gov/library/publications/(?!list|forthcoming).+",
    "publisher": "사법통계국 BJS",
-   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah|^errata",
    "fixed_type": "statistics"
   },
   {
@@ -500,7 +503,7 @@
    "adapter": "feed",
    "url": "https://www.dol.gov/rss/releases.xml",
    "publisher": "노동부",
-   "include": "report|claims|strategy|proposal|rule"
+   "include": "report|claims|strategy"
   },
   {
    "id": "hhs",
@@ -615,7 +618,8 @@
    "href": "/mmwr/volumes/.+\\.htm",
    "publisher": "질병통제예방센터 CDC",
    "fixed_type": "statistics",
-   "max": 15
+   "max": 15,
+   "exclude": "^(erratum|notice)"
   },
   {
    "id": "dot-oig",
@@ -625,7 +629,8 @@
    "href": "/library-item/\\d+",
    "publisher": "교통부 감찰관실",
    "fixed_type": "oversight",
-   "max": 30
+   "max": 30,
+   "exclude": "^audit (initiated|announcement)"
   },
   {
    "id": "doe-oig",
