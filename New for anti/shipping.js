@@ -5373,7 +5373,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
           </svg></div>
           <div class="mix-legend">${krCoal.origins.map(o => `<span><i style="background:${o.color}"></i>${escapeHtml(o.name_ko)}</span>`).join('')}<span>숫자 = ${periodText()} 출항 통상 편도</span><span>점선 = 케이프선이 희망봉으로 도는 길</span></div>`;
       };
-      // ---- 철광석·석탄·곡물·보크사이트·원유: 적재항 × 하역항 (나라 물동량을 항만 비율로 나눈 추정)
+      // ---- 철광석·석탄·곡물·보크사이트·원유·석유제품: 적재항 × 하역항 (나라 물동량을 항만 비율로 나눈 추정)
       const orePairs = () => {
         if (origin === ALL && !byPort()) return [];
         const ids = segsNow().filter(id => splitSegs.has(id));
