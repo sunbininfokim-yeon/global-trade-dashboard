@@ -298,6 +298,16 @@ class ObservedCheckTests(unittest.TestCase):
         self.assertIsNone(observed_check(corridors, {"malacca": self.live(1.0)}, 10, None))
 
 
+class ChapterClassTests(unittest.TestCase):
+    def test_coffee_counts_as_container_cargo_on_both_screens(self):
+        root = Path(__file__).resolve().parents[1] / "config"
+        for name in ("global_trade_mix.json", "intra_asia_trade_mix.json"):
+            classes = json.loads((root / name).read_text(encoding="utf-8"))["chapter_classes"]
+            self.assertIn("09", classes["container_core"], name)
+            chapters = [c for group in classes.values() for c in group]
+            self.assertEqual(len(chapters), len(set(chapters)), name)
+
+
 class TradeLaneTests(unittest.TestCase):
     GROUPS = [{"id": "east_asia", "name_ko": "동아시아", "members": ["CHN"]}, {"id": "europe", "name_ko": "유럽", "members": ["DEU"]},
               {"id": "north_america", "name_ko": "북미", "members": ["USA", "MEX"]}]
