@@ -90,6 +90,16 @@ class Signals(unittest.TestCase):
         self.assertEqual(run([], previous=[{**first[0], "title": "Copper prices rise"}]), [])
         self.assertEqual(len(run([report("Chile orders suspension of copper mine")], previous=first)), 1)
 
+    def test_same_story_from_two_feeds_is_one_signal(self):
+        title = "Chile orders suspension of copper mine over wastewater discharge"
+        rows = run([report(title), report(title, id_="y")])
+        self.assertEqual([r["grounds"] for r in rows], [["environment"]])
+
+    def test_chinese_production_curbs_in_a_price_report(self):
+        title = "Aluminum Futures Stable, Central China Production Curbs Tighten"
+        self.assertEqual(len(run([report(title, ("CHN",), commodity="aluminum")])), 1)
+        self.assertEqual(run([report(title.replace("China", "Chile"), ("CHL",), commodity="aluminum")]), [])
+
     def test_measure_links_only_for_its_commodity(self):
         rows = run([report("Indonesia nickel quota cuts deepen", ("IDN",), commodity="nickel"), report("Indonesia gold quota cuts deepen", ("IDN",), "y", commodity="gold")])
         self.assertEqual({r["id"]: r["measure_ids"] for r in rows if r["id"] == "x"}, {"x": ["idn-rkab-quota"]})

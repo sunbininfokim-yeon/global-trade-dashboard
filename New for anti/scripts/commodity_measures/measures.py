@@ -71,7 +71,7 @@ LEVERS = (
 LEVERS = tuple((key, re.compile(rx, re.I)) for key, rx in LEVERS)
 GROUNDS = (
     ("safety", r"\bsafety\b|\baccidents?\b|\bdisasters?\b|\bexplosion|\bcollapse|\bfatal|\bdeaths?\b|\bkecelakaan\b|\bkeselamatan\b|安全|事故|瓦斯"),
-    ("environment", r"\benvironment|\bpollut|\bemission|\bspill|\bwaste\b|\bforest|\bclimate\b|\bwater contamination|\breclamation|\blingkungan\b|\bhutan\b|\breklamasi\b|环保|污染|生态|排放"),
+    ("environment", r"\benvironment|\bpollut|\bemission|\bspill|\bwaste(?:water)?\b|\bforest|\bclimate\b|\bwater contamination|\breclamation|\blingkungan\b|\bhutan\b|\breklamasi\b|环保|污染|生态|排放"),
     ("energy", r"\benergy (?:use|consumption|efficiency|intensity)|\bpower (?:shortage|rationing)|能耗|节能"),
     ("land_permit", r"\bwithout (?:a )?permits?|\bpermit (?:lapse|violation|expir)|\bland (?:rights|dispute)|储量核实|采矿许可"),
     ("resource", r"\bdepletion|\bresource (?:conservation|protection)|\bconserv\w+ (?:reserves|resources)"),
@@ -182,7 +182,9 @@ def subject_countries(item, names):
 
 def classify(title, measures=(), country=""):
     """Read one headline. None when it is not a government step on output."""
-    if TRADE.search(title) or NOISE.search(title):
+    # In China "production curbs" are the local government's, even inside a price report.
+    curbs = country == "China" and re.search(r"\bproduction curbs?\b", title, re.I)
+    if TRADE.search(title) or (NOISE.search(title) and not curbs):
         return None
     known = [m for m in measures if any(re.search(p, title, re.I) for p in m["match"])]
     easing = bool(EASING.search(title))
@@ -193,7 +195,7 @@ def classify(title, measures=(), country=""):
     # that halts on its own is not.
     acts = r"(?:orders?|bans?|suspends?|halts?|revokes?|lifts?|seizes?|cuts?|curbs?)"
     named = bool(country) and re.search(rf"\b{re.escape(country)}\b(?:[’']s|:)?\s+(?:\w+\s+)?{acts}\b", title, re.I)
-    if not known and not named and not AUTHORITY.search(title) and not re.search(r"\bsafety audits?\b", title, re.I):
+    if not known and not named and not curbs and not AUTHORITY.search(title) and not re.search(r"\bsafety audits?\b", title, re.I):
         return None
     grounds = [key for key, rx in GROUNDS if rx.search(title)]
     # Naming a quota is not news of one: "waiting for RKAB 2027" says nothing about output.
@@ -232,7 +234,10 @@ def signals(reports, catalogue, previous=(), today=None):
         verdict = classify(row["title"], measures, names.get(row["iso3"], {}).get("name", ""))
         if verdict:
             out.append({**row, **verdict})
-    return sorted(out, key=lambda r: (r["date"], r["id"]), reverse=True)
+    out.sort(key=lambda r: (r["date"], r["id"]), reverse=True)
+    # The same story often arrives through two feeds.
+    seen = set()
+    return [r for r in out if (key := (r["iso3"], r["title"].casefold())) not in seen and not seen.add(key)]
 
 
 def public_measure(m, doc):
