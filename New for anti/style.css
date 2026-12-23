@@ -8210,3 +8210,10 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .flow-months.has-week { grid-template-columns: 1.4fr repeat(12, minmax(0, 1fr)); }
 .flow-months .flow-week { justify-content: center; border-color: rgba(52, 211, 153, .45); background: rgba(52, 211, 153, .08); }
 @media (max-width: 700px) { .flow-months.has-week { grid-template-columns: repeat(6, minmax(0, 1fr)); } .flow-months .flow-week { grid-column: 1 / -1; min-height: 0; flex-direction: row; gap: 10px; padding: 8px; } }
+.gflow-map-svg.is-zoomed { touch-action: none; }
+.gflow-map-svg .mix-port-label:not(.is-active) { fill: #cbd5e1; font-size: 9.5px; }
+.gflow-zoom { position: absolute; left: 10px; bottom: 10px; z-index: 3; display: flex; gap: 4px; }
+.gflow-zoom button { min-width: 32px; height: 32px; padding: 0 9px; border: 1px solid #475569; border-radius: 6px; background: rgba(15, 23, 42, .92); color: #f1f5f9; font-size: 15px; cursor: pointer; }
+.gflow-zoom button[data-gflow-zoom="reset"] { font-size: 12px; }
+.gflow-zoom button:disabled { opacity: .4; cursor: default; }
+.gflow-picks .shipping-select { margin-left: 4px; }

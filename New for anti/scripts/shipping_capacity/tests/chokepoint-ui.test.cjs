@@ -318,7 +318,7 @@ test('global container flow page reads the engine output and does not invent tra
   // (or a drag) wraps round; the default view is all routes, not one country.
   assert.match(source, /const GF_COPIES = \[-360, 0, 360\]/);
   assert.match(page, /let origin = ALL;/);
-  assert.match(page, /bindPan/);
+  assert.match(page, /bindFlowMap\(el, cam/);
   // Major route toggles, the arctic one opening the Northern Sea Route module in place.
   assert.match(source, /const ROUTE_PICKS = \[/);
   assert.match(page, /window\.ShippingArctic\.render\(slot\)/);
@@ -381,4 +381,13 @@ test('a liner keeps its days: weather, delays and detours turn into speed and fu
   // The Cape instead of Suez cannot be made up by speed.
   assert.equal(linerCase(lane, { extraNm: 3300 }).ok, false);
   assert.equal(linerCase({ ...lane, distance_nm: 300 }, { lateDays: 2 }).ok, false);
+});
+
+test('flow maps zoom through one camera and list the big trading countries as buttons', () => {
+  assert.equal((source.match(/bindFlowMap\(el, cam/g) || []).length, 2);
+  // Zoomed right out, a scroll down belongs to the page.
+  assert.match(source, /if \(out && cam\.k <= 1\) return;/);
+  assert.match(source, /withCam\(cam, \(\) => mapSvg/);
+  assert.match(source, /countryPicks\(\{ kind: 'gflow'/);
+  assert.match(source, /countryPicks\(\{ kind: 'bflow'/);
 });
