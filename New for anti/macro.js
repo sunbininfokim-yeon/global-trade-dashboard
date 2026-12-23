@@ -675,13 +675,40 @@ const mmPanelNum = (v, unit) => (Number.isFinite(v)
     ? `${v.toLocaleString(undefined, { maximumFractionDigits: Math.abs(v) >= 100 ? 0 : 2 })}${unit === '%' ? '%' : unit ? ` ${unit}` : ''}`
     : '—');
 
+// Observed dots of one quantity against another (reserves against the EFFR-IORB gap), coloured by year so the
+// path is readable; no fitted curve. p.xrefs: vertical guide lines.
+const mmPanelScatter = (p, note) => {
+    const pts = (p.points || []).filter((q) => Number.isFinite(q.x) && Number.isFinite(q.y));
+    if (!pts.length) return `<p class="fin-note">그릴 수 있는 관측치가 없습니다.</p>${note}`;
+    const span = (vs) => { const a = Math.min(...vs), b = Math.max(...vs), pad = (b - a || 1) * 0.08; return [a - pad, b + pad]; };
+    const [x0, x1] = span([...pts.map((q) => q.x), ...(p.xrefs || []).map((r) => r.value)]);
+    const [y0, y1] = span(pts.map((q) => q.y));
+    const sx = (v) => MM_L + (v - x0) / (x1 - x0) * (MM_W - MM_L - MM_R);
+    const sy = (v) => MM_T + (1 - (v - y0) / (y1 - y0)) * (MM_H - MM_T - MM_B);
+    const years = [...new Set(pts.map((q) => q.date.slice(0, 4)))];
+    const color = (d) => MM_PANEL_COLORS[years.indexOf(d.slice(0, 4)) % MM_PANEL_COLORS.length];
+    const last = pts[pts.length - 1];
+    const at = [0, 0.25, 0.5, 0.75, 1];
+    return `
+    <p class="mm-view-title">${finEsc(last.date)} 기준 · ${mmPanelNum(last.x, p.x_unit)}, ${mmPanelNum(last.y, p.unit)} (흰 테두리 점)</p>
+    <div class="mm-panel-legend">${years.map((y) => `<span class="mm-panel-key"><i style="background:${color(y)}"></i>${y}</span>`).join('')}</div>
+    <svg class="mm-chart" viewBox="0 0 ${MM_W} ${MM_H}" preserveAspectRatio="none" role="img" aria-label="${finEsc(p.label || '')}">
+        ${at.map((t) => { const v = y0 + (y1 - y0) * t; return `<line x1="${MM_L}" y1="${sy(v).toFixed(1)}" x2="${MM_W - MM_R}" y2="${sy(v).toFixed(1)}" class="mm-grid"/><text x="${MM_L - 7}" y="${(sy(v) + 3.5).toFixed(1)}" class="mm-tick" text-anchor="end">${(Math.round(v * 10) / 10 || 0).toFixed(1)}</text>`; }).join('')}
+        ${at.map((t) => { const v = x0 + (x1 - x0) * t; return `<text x="${sx(v).toFixed(1)}" y="${MM_H - 8}" class="mm-tick" text-anchor="middle">${v.toFixed(1)}</text>`; }).join('')}
+        ${(p.xrefs || []).map((r) => `<line x1="${sx(r.value).toFixed(1)}" y1="${MM_T}" x2="${sx(r.value).toFixed(1)}" y2="${MM_H - MM_B}" class="mm-panel-ref"/><text x="${(sx(r.value) + 4).toFixed(1)}" y="${MM_T + 11}" class="mm-tick">${finEsc(r.label)}</text>`).join('')}
+        ${pts.map((q) => `<circle cx="${sx(q.x).toFixed(1)}" cy="${sy(q.y).toFixed(1)}" r="${q === last ? 5 : 3}" fill="${color(q.date)}" fill-opacity="${q === last ? 1 : 0.65}"${q === last ? ' stroke="#fff" stroke-width="1.5"' : ''}><title>${finEsc(`${q.date} · ${mmPanelNum(q.x, p.x_unit)} · ${mmPanelNum(q.y, p.unit)}`)}</title></circle>`).join('')}
+    </svg>
+    <p class="fin-note">가로 ${finEsc(p.x_label || '')} · 세로 ${finEsc(p.y_label || '')}</p>${note}`;
+};
+
 const mmPanelView = (p) => {
     if (!p) return '<p class="fin-note">패널 데이터가 없습니다.</p>';
     const note = p.note_ko ? `<p class="fin-note">${finEsc(p.note_ko)}</p>` : '';
     // Several charts on one tab, stacked on the same date axis (SOMA with TGA underneath).
     if (p.type === 'charts') {
-        return `${(p.charts || []).map((c) => `<div class="mm-panel-stacked"><p class="mm-panel-sub">${finEsc((c.series || [])[0]?.label || c.label || '')}</p>${mmPanelView(c)}</div>`).join('')}${note}`;
+        return `${(p.charts || []).map((c) => `<div class="mm-panel-stacked"><p class="mm-panel-sub">${finEsc(c.title_ko || (c.series || [])[0]?.label || c.label || '')}</p>${mmPanelView(c)}</div>`).join('')}${note}`;
     }
+    if (p.type === 'scatter') return mmPanelScatter(p, note);
     if (p.type === 'hbar') {
         const rows = p.rows || [];
         const hi = Math.max(...rows.map((r) => Math.abs(r.value) || 0), 1e-9);
@@ -714,6 +741,8 @@ const mmPanelView = (p) => {
         series.forEach((s) => vals.push(...s.values.filter(Number.isFinite)));
     }
     if (line) vals.push(...line.values.filter(Number.isFinite));
+    const refs = (p.refs || []).filter((r) => Number.isFinite(r.value));      // labelled guide lines, kept in range
+    vals.push(...refs.map((r) => r.value));
     // p.log: a log axis for lines that grow at very different rates (an index where one line went x9), so
     // equal ratios look equal. Only when every value is positive.
     const logAx = p.log && p.type === 'lines' && vals.every((v) => v > 0);
@@ -790,6 +819,7 @@ const mmPanelView = (p) => {
         ${ticks.map((t) => `<line x1="${MM_L}" y1="${sy(t).toFixed(1)}" x2="${MM_W - MM_R}" y2="${sy(t).toFixed(1)}" class="mm-grid"/>
             <text x="${MM_L - 7}" y="${(sy(t) + 3.5).toFixed(1)}" class="mm-tick" text-anchor="end">${mmFmt(t)}</text>`).join('')}
         ${marks}
+        ${refs.map((r) => `<line x1="${MM_L}" y1="${sy(r.value).toFixed(1)}" x2="${MM_W - MM_R}" y2="${sy(r.value).toFixed(1)}" class="mm-panel-ref"/><text x="${MM_L + 6}" y="${(sy(r.value) - 5).toFixed(1)}" class="mm-tick">${finEsc(r.label || '')}</text>`).join('')}
         ${p.type !== 'lines' ? `<line x1="${MM_L}" y1="${zero.toFixed(1)}" x2="${MM_W - MM_R}" y2="${zero.toFixed(1)}" class="mm-zero"/>` : ''}
         ${dates.map((d, i) => (i % step === 0 || i === n - 1 ? `<text x="${cx(i).toFixed(1)}" y="${MM_H - 8}" class="mm-tick" text-anchor="middle">${finEsc(d)}</text>` : '')).join('')}
     </svg>${note}`;
@@ -3290,7 +3320,7 @@ const mmReservesRatioRail = (r, dates) => {
 let MM_NEWS_SEQ = 0;
 const mmNewsItems = (items) => items.map((it) => `
             <a class="mm-news-item" href="${finEsc(it.url)}" target="_blank" rel="noopener noreferrer">
-                <span class="mm-news-title">${finEsc(it.title)}</span>
+                <span class="mm-news-title">${it.key_ko ? `<b class="mm-news-key">핵심 · ${finEsc(it.key_ko)}</b>` : ''}${finEsc(it.title)}</span>
                 <span class="mm-news-meta">${finEsc(it.source || '')}${it.published_at ? ` · ${finEsc(String(it.published_at).slice(0, 10))}` : ''}</span>
             </a>`).join('');
 
