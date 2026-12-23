@@ -6,13 +6,14 @@ from io import StringIO
 
 from fetch_gem import SOURCES, verify
 from metals import EXTRA_PRODUCTS, PRODUCTS
-from regional import REGIONS, AFRICA, OCEANIA, MENA, SEA, CIS, UKRAINE, MONGOLIA
+from regional import REGIONS, AFRICA, OCEANIA, MENA, SEA, CIS, UKRAINE, MONGOLIA, NORTH_AMERICA
 from oceania_links import YEARBOOK_LINKS as PACIFIC_LINKS
 from latin_america import YEARBOOK_LINKS
 from africa import YEARBOOK_LINKS as AFRICAN_LINKS
 from russia import YEARBOOK_LINKS as RUSSIAN_LINKS
 from cis import YEARBOOK_LINKS as CIS_LINKS
 from ukr_mng import YEARBOOK_LINKS as UKR_MNG_LINKS
+from north_america import YEARBOOK_LINKS as NORTH_AMERICAN_LINKS
 
 COUNTRY = "Country (Short Form) or Locality"
 PRODUCT = "Level 2 (Commodity)"
@@ -22,6 +23,22 @@ MCS = {k.upper(): v for k, v in MYB.items()}
 MCS.update({"BAUXITE AND ALUMINA": "bauxite", "GRAPHITE (NATURAL)": "graphite"})
 NATIONAL_PRODUCTS = (*PRODUCTS, "iron_ore", "steel")
 SCOPE = set().union(*REGIONS.values()) | {"SAU"}
+# The yearbook volume has no United States chapter. The commodity summaries give five years in their own table.
+# Scrap recovery, pig iron and alumina stay out, as for other countries. A row that the world table repeats is read once.
+US_SALIENT = {
+    "ALUMINUM": ["Production: Primary"], "BAUXITE AND ALUMINA": ["Production, mine"], "CHROMIUM": ["Production: Mine"],
+    "COBALT": ["Production: Mine"], "COPPER": ["Production: Mine, recoverable", "Production, Refinery: Primary (from ore)"],
+    "GOLD": ["Production: Mine", "Refinery: Primary"], "GRAPHITE (NATURAL)": ["Production, mine"],
+    "IRON AND STEEL": ["Raw steel production"], "IRON ORE": ["Production: Iron ore"],
+    "LEAD": ["Production: Mine, lead in concentrates", "Production: Primary refinery"], "LITHIUM": ["Production"],
+    "MANGANESE": ["Production, mine"], "NICKEL": ["Production: Mine", "Production: Refinery, byproduct"],
+    "PLATINUM-GROUP METALS": ["Mine production: Palladium", "Mine production: Platinum"],
+    "RARE EARTHS": ["Production: Mineral concentrates", "Production: Compounds and metals"],
+    "SILVER": ["Production: Mine", "Production: Refinery: Primary"],
+    "ZINC": ["Production: Mine, zinc in concentrates", "Production: Refined zinc,"],
+}
+# Withheld and nil are what the source prints. Neither becomes a number.
+NOT_PUBLISHED = {"W": "withheld", "—": "nil"}
 NATIONAL_MYB = {**MYB, "Iron ore": "iron_ore", "Raw steel": "steel"}
 NATIONAL_MCS = {**MCS, "IRON ORE": "iron_ore", "IRON AND STEEL": "steel"}
 EXCLUDED = re.compile(r"S&P|spglobal|snl\.com|woodmac|wood mackenzie|rystad|enverus|openstreetmap|"
@@ -35,6 +52,7 @@ LINKS = {
     **PACIFIC_LINKS,
     **CIS_LINKS,
     **UKR_MNG_LINKS,
+    **NORTH_AMERICAN_LINKS,
     "SAU0013": ("Al Ba'itha Mine", "07911", "Al Ba’itha"),
     "SAU0012": ("Az Zabirah Mine", "22692", "Zabirah Mine"),
     "SAU0036": ("Jabal Sayid Mine", "08349", "Jabal Sayid"),
@@ -156,6 +174,9 @@ def record(item, key, row, raw, unit, year, basis, estimated, counts, kind="prod
     value = parse_value(raw)
     if value is None:
         counts["not_numeric"] += 1
+        if "not_published" in item and raw.strip() in NOT_PUBLISHED and kind == "production":
+            item["not_published"].append(dict(year=int(year), raw=raw.strip(), meaning=NOT_PUBLISHED[raw.strip()],
+                                              unit=unit, basis=basis, source=key, row=row))
         return
     dest = "source_estimates" if estimated else kind
     item[dest].append(dict(value=value, unit=unit, year=int(year), basis=basis, source=key,
@@ -178,7 +199,7 @@ def country_tables(cache, cross, data, counts):
     for r in table(cache, "myb_production"):
         product = NATIONAL_MYB.get(r[PRODUCT])
         if r[PRODUCT] == "Uranium" and r[COUNTRY] in ("Namibia", "Niger", "Russia", "Australia", "Kazakhstan", "Uzbekistan",
-                                                        "Ukraine"):
+                                                        "Ukraine", "Canada"):
             if (r["Level 3 (Type)"], r["Commodity Unit"]) != ("Mine", "U content"):
                 raise ValueError(r["ObjectID"])
             product = "uranium_ore"
@@ -196,6 +217,15 @@ def country_tables(cache, cross, data, counts):
                basis, bool(re.search("estimat", note, re.I)), counts, note=note)
     for line, r in enumerate(table(cache, "mcs"), 2):
         product = NATIONAL_MCS.get(r["MCS chapter"])
+        if r["Section"].startswith("Salient Statistics") and r["Statistics"] == "Production" and (
+                r["Statistics_detail"] in US_SALIENT.get(r["MCS chapter"], ())):
+            if cross[r["Country"]] != "USA" or not 2021 <= int(r["Year"]) <= 2025:
+                raise ValueError(("Review US summary table", line))
+            note = re.sub(r"^Estimated\.(?: -- )?", "", r["Notes"])
+            record(data["USA"][product], "mcs", str(line), r["Value"], r["Unit"], r["Year"],
+                   " / ".join(x for x in (r["Commodity"], r["Statistics_detail"].rstrip(","), note) if x),
+                   "estimated" in r["Notes"].lower(), counts, note=r["Notes"] + " " + r["Other notes"])
+            continue
         if product == "steel" and r["Statistics_detail"] not in ("Raw steel", "Raw steel: rounded"):
             continue
         if not product or not r["Section"].startswith("World ") or r["Statistics"] not in ("Production", "Reserves"):
@@ -204,6 +234,9 @@ def country_tables(cache, cross, data, counts):
             continue
         iso = cross[r["Country"]]
         if iso not in data or (product == "bauxite" and not r["Statistics_detail"].startswith("Bauxite")):
+            continue
+        if iso == "USA" and r["Statistics"] == "Production" and r["Statistics_detail"] != "Mine production: Iron content" and (
+                r["MCS chapter"] in US_SALIENT):
             continue
         basis = " / ".join(x for x in (r["Commodity"], r["Statistics_detail"],
                                         r["Other notes"].split(" -- ")[0], r["Notes"]) if x)
@@ -265,7 +298,7 @@ def match_sites(cache, cross, data, shards, counts):
         row = dict(id=uid, row=r["Global Entry"], name=name, source="myb_sites", linked_id=target,
                    operator=r["Major Operating Company"] or None, location_text=r["Location Description"] or None,
                    type=r["Feature Type"], status_raw=r["Facility Status"], product=r["Level 5 (Form)"] or None)
-        if iso in AFRICA + OCEANIA + MENA + SEA + CIS + UKRAINE + MONGOLIA or iso in {"RUS", "SAU"}:
+        if iso in AFRICA + OCEANIA + MENA + SEA + CIS + UKRAINE + MONGOLIA + NORTH_AMERICA or iso in {"RUS", "SAU"}:
             owners = equity(r)
             if uid == "RUS0067":
                 # USGS facility table and narrative identify different parent groups.
@@ -317,14 +350,17 @@ def match_sites(cache, cross, data, shards, counts):
 def summaries(cache, cross, shards, audit):
     data = {iso: {c: dict(production=[], reserves=[], source_estimates=[], facility_refs=[])
                   for c in NATIONAL_PRODUCTS + EXTRA_PRODUCTS.get(iso, ())} for iso in sorted(SCOPE)}
+    for iso in NORTH_AMERICA:
+        for item in data[iso].values():
+            item["not_published"] = []
     counts = Counter()
     country_tables(cache, cross, data, counts)
     match_sites(cache, cross, data, shards, counts)
     for products in data.values():
         for item in products.values():
-            for field in ("production", "reserves", "source_estimates"):
-                item[field].sort(key=lambda r: (r["year"], r["source"], r["basis"]))
-            item["status"] = "ok" if any(item.values()) else "none_in_source"
+            for field in ("production", "reserves", "source_estimates", "not_published"):
+                item.get(field, []).sort(key=lambda r: (r["year"], r["source"], r["basis"]))
+            item["status"] = "ok" if any(item[k] for k in ("production", "reserves", "source_estimates", "facility_refs")) else "none_in_source"
             item["production_status"] = "ok" if item["production"] else "none_in_source"
     audit["usgs"] = dict(counts)
     return data

@@ -469,3 +469,22 @@ ISO_A3가 -99인 22건은 audit.boundary_exceptions에 남긴다. 프랑스와 �
 ### 2차 · 우크라이나와 몽골
 
 1차와 같은 고정 원본과 이용 조건을 쓴다. Climate TRACE 정유소는 우크라이나 6곳이며 가동 상태와 소유 기준일은 출처에 없다. IHFC 시추 지점은 우크라이나 267곳, 몽골 0곳이다. 우크라이나 NGPL은 2017년부터 원출처가 EIA가 아니라서 2016-12까지만 쓴다. EIA STEO에는 두 나라의 월간 원유가 없다.
+
+## 북미 · 2026-12-23
+
+| 자료 | 사용 범위 | 이용 조건 |
+|---|---|---|
+| [EIA International](https://www.eia.gov/international/data/world), [STEO](https://www.eia.gov/outlooks/steo/) | 연간 원유·가스·석탄 2000~2025, 월간 원유와 NGPL, 멕시코 STEO 실적 구간. 해시는 기존 고정판과 같다. 캐나다 연간 석탄은 26개년 중 25개년의 원출처가 IEA이고, 월간 NGPL은 EIA가 원출처인 2008년부터만 쓴다. | 미국 정부 저작물 |
+| [EIA 묶음 자료](https://www.eia.gov/opendata/bulkfiles.php) PET·NG·COAL·TOTAL, [석탄광 목록](https://www.eia.gov/coal/data.php) | 미국 국내 통계. 가스는 2025년부터 주별 값이 줄어 일부 주가 비어 있다. | 미국 정부 저작물 |
+| [EIA Refinery Capacity Report](https://www.eia.gov/petroleum/refinerycapacity/) | 정유소 124곳의 상압증류 용량과 회사, 2026-01-01 기준 | 미국 정부 저작물 |
+| [Climate TRACE](https://climatetrace.org/terms) | 정유소 152곳의 위치와 처리용량, 소유주(v5.14.0). 지분율과 기준일은 없다. 운영사 열은 캐나다에서 경쟁사 정유소까지 한 회사로 적혀 있어 쓰지 않았다. | CC BY 4.0 |
+| [Statistics Canada](https://www150.statcan.gc.ca/) 25-10-0063, 25-10-0055, 25-10-0046 | 캐나다 월간 원유·가스·석탄 | [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/reference/licence) |
+| [INEGI EIMM](https://www.inegi.org.mx/programas/indminero/) | 멕시코 월간 광물 | [INEGI 자유 이용 조건](https://www.inegi.org.mx/inegi/terminos.html). Fuente: INEGI, Estadística de la Industria Minerometalúrgica |
+| [USACE Waterborne Commerce 2023](https://publibrary.sec.usace.army.mil/) | 미국 항만·품목별 물량 | 미국 정부 저작물 |
+| USGS MYB III 2024, MCS 2026, ICMM, Jasansky 외 | 기존 고정판 | 기존과 같음 |
+
+넣지 않은 자료:
+
+- **항만**: 밴쿠버(2022~2024 품목별 물량)는 이용 조건 페이지를 열 수 없었고 프린스루퍼트는 모든 권리 보유로 적혀 있다. 멕시코 datos.gob.mx는 자동 접속을 거부했다.
+- **시추공**: IHFC의 미국 육상 지점은 5곳, 캐나다와 그린란드는 0곳이다. USGS의 시추 집계와 EIA의 생산 유정 수는 원자료가 IHS Markit과 Enverus라 이 저장소의 제외 규칙에 걸린다.
+- **주석(멕시코)**: INEGI가 전 기간 0으로 적었으나 생산이 없다는 뜻인지 설명이 없어 뺐다.
