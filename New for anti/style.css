@@ -8185,3 +8185,10 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .sf-pick .sf-hot { border-color: #475569; }
 .sf-hot-auto { margin: 6px 0; padding: 6px 8px; border-left: 3px solid #10b981; background: rgba(16, 185, 129, .07); font-size: 12px; }
 .sf-more summary { cursor: pointer; color: #7dd3fc; font-size: 13px; margin: 6px 0; }
+
+/* 글로벌 화물 흐름: 고른 항로의 항차·거리·기간 (지도 바로 아래) */
+.flow-voyage { margin: 12px 0 16px; padding: 12px 14px; border: 1px solid #334155; border-radius: 8px; background: rgba(15, 23, 42, .55); }
+.flow-voyage .mix-pair-title { margin-top: 0; }
+.flow-voyage .shipping-kpi-grid.mix-pair-kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.flow-voyage .shipping-kpi-grid.mix-pair-kpis > * { padding: 12px 14px; min-height: 0; border-radius: 8px; }
+@media (max-width: 1000px) { .flow-voyage .shipping-kpi-grid.mix-pair-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
