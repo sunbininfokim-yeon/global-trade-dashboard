@@ -62,6 +62,7 @@ ANNUAL_URL = "https://comtradeapi.un.org/data/v1/get/C/A/HS"
 RAW_FIELDS = ["year", "hs", "reporter", "partner", "flow", "net_wgt_kg", "value_usd", "wgt_estimated"]
 RAW_MAX_AGE_DAYS = 30
 SPLIT_MIN_T = 3_000_000  # a pair below this a year stays on each country's main port
+UNIT_CHECK_MIN_KG = 200_000_000  # below this a year an odd price is not worth repairing
 MIN_LANE_T = 200_000  # a pair below this a year is counted, not drawn or routed
 OBSERVED_MIN_DAYS = 300
 
@@ -216,6 +217,32 @@ def fetch_port_sizes(config: dict[str, Any], today: date, sleep: Callable[[float
 
 # --------------------------------------------------------------------- matrix
 
+def repair_weights(config: dict[str, Any], rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Rows whose weight cannot be right, re-weighed from their value.
+
+    Oil and gas have one world price, so a big flow declared at a fifth of the year's median
+    USD/t is a unit error in the declaration (Thailand 2025: Indonesian crude at 33 USD/t). Its
+    tonnes become value / median. Bulk solids are left alone: border prices really differ."""
+
+    seg_of, check = hs_to_segment(config), set(config.get("unit_value_check", []))
+    price: dict[tuple[str, str], list[float]] = defaultdict(list)
+    usable = lambda r: seg_of.get(r["hs"]) in check and r["net_wgt_kg"] >= UNIT_CHECK_MIN_KG and r["value_usd"] > 0
+    for r in rows:
+        if usable(r):
+            price[(r["hs"], r["year"])].append(r["value_usd"] / r["net_wgt_kg"])
+    median = {k: sorted(v)[len(v) // 2] for k, v in price.items() if len(v) >= 10}
+    out, fixed = [], []
+    for r in rows:
+        mid = median.get((r["hs"], r["year"]))
+        if mid and usable(r) and r["value_usd"] / r["net_wgt_kg"] < mid / 5:
+            kg = r["value_usd"] / mid
+            fixed.append({"segment": seg_of[r["hs"]], "hs": r["hs"], "year": r["year"], "reporter": r["reporter"], "partner": r["partner"], "flow": r["flow"],
+                          "declared_t": round(r["net_wgt_kg"] / 1000), "used_t": round(kg / 1000)})
+            r = {**r, "net_wgt_kg": kg}
+        out.append(r)
+    return out, fixed
+
+
 def matrix(config: dict[str, Any], rows: list[dict[str, Any]]) -> dict[str, Any]:
     """Country-pair tonnes per segment: max(exporter report, importer mirror) per HS code.
 
@@ -223,8 +250,10 @@ def matrix(config: dict[str, Any], rows: list[dict[str, Any]]) -> dict[str, Any]
     Origins/destinations are ISO3 for configured economies, ``m:<code>`` otherwise.
     """
 
+    rows, repaired = repair_weights(config, rows)
     seg_of = hs_to_segment(config)
     iso = code_to_iso(config)
+    repaired = [{**r, "reporter": iso.get(r["reporter"], r["reporter"]), "partner": iso.get(r["partner"], r["partner"])} for r in repaired]
     hidden_codes = set(config.get("hidden_partner_codes", []))
     hidden_by = {r: set(v) for r, v in config.get("hidden_by_reporter", {}).items()}
     excluded = {(e["reporter"], e["segment"]) for e in config.get("excluded", [])}
@@ -280,7 +309,7 @@ def matrix(config: dict[str, Any], rows: list[dict[str, Any]]) -> dict[str, Any]
         cell["usd"] += use[1]
         cell["own_t" if use is own else "mirror_t"] += use[0]
         cell["years"].add(use[2])
-    return {"pairs": pairs, "hidden": dict(hidden)}
+    return {"pairs": pairs, "hidden": dict(hidden), "repaired": repaired}
 
 
 def sea_share(config: dict[str, Any], seg: str, origin: str, dest: str) -> tuple[float, str | None]:
@@ -686,7 +715,7 @@ def calibrate_sizes(config: dict[str, Any], items: list[dict[str, Any]], observe
         if row["reference"]:
             report.append({**row, "shift": 0, "share": 0.0, "model_t_per_call_after": round(model), "skipped": "reference"})
             continue
-        if port in fixed_mix:
+        if port in fixed_mix and kind == "dry_bulk":
             # The config names this port's ship sizes: other cargo (soy, salt) blurs the observation,
             # and that cargo keeps its own representative class.
             report.append({**row, "shift": 0, "share": 0.0, "model_t_per_call_after": round(model), "skipped": "port_mix"})
@@ -942,6 +971,7 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
         "corridors": corridor_rows,
         "observed_check": observed_check(config, corridor_rows, chokepoints_live),
         "hidden_exports": [{"segment": seg, "reporter": rep, "t": round(t)} for (seg, rep), t in sorted(mat["hidden"].items(), key=lambda kv: -kv[1]) if t >= 100_000],
+        "weight_repairs": mat["repaired"],
         "sea_rules": config.get("sea_share", []),
         "excluded": config.get("excluded", []),
     }

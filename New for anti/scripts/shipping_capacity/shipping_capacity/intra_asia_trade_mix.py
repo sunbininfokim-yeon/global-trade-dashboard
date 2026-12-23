@@ -56,9 +56,9 @@ RETRY_WAITS_SECONDS = (10, 30)  # transient errors: rate limit, 5xx, timeouts
 
 # A reporter with fewer months than this in the lookback is behind: read further back, a year
 # at a time, rather than annualize one month or lose it once that month leaves the lookback.
-# China's monthly declarations stop at December 2024.
+# China's monthly declarations stop at December 2024, Vietnam's and Kenya's at December 2023.
 MIN_REPORTED_MONTHS = 6
-MAX_LOOKBACK_MONTHS = 36
+MAX_LOOKBACK_MONTHS = 48
 
 
 class NoRows(Exception):

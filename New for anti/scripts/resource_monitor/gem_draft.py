@@ -74,6 +74,9 @@ def merge(site, old):
     result = deepcopy(old)
     result["metrics"] = site["metrics"] + [m for m in old["metrics"] if "source_key" in m]
     result["detail"] = {**old.get("detail", {}), **site["detail"]}
+    # The full build writes the detail before the location check. Keep its key order for byte comparison.
+    for key in ("geo_check", "related_iso3"):
+        result[key] = result.pop(key)
     return result
 
 

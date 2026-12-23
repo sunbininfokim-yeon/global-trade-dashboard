@@ -18,6 +18,15 @@ from .supply_chain import _text, fiscal_year_of, rd_costs
 
 VERSION = 7  # 7: 감사보고서 주석(선대·용선 약정·저가법). 6: 회사별(중간지주) 수주, 자동차 가격 매출 가중. 5: 주력 품목 매출·생산능력, 가격 대표값은 첫 사업부문. 4: 물량·수출 비중, 업종 프로필 확장. 3: 2: 가격 추이·신규수주, 3: 주석(추정총계약원가 변경·공사손실충당부채·재고 평가충당금)
 
+# 한 업종의 읽는 법만 바뀌면 그 업종만 다시 읽는다 (VERSION 을 올리면 전체 2,600곳). KSIC 앞자리 → 버전.
+SECTOR_VERSION = {"50": 8, "51": 8, "35": 8}  # 8: 선대·기단 구성, 발전(설비용량·발전량·판매단가)
+
+
+def kpi_version(induty: str | None) -> int:
+    code = str(induty or "")
+    return max([VERSION] + [v for p, v in SECTOR_VERSION.items() if code.startswith(p)])
+
+
 _UNITS = {"원": 1, "천원": 1e3, "백만원": 1e6, "십억원": 1e9, "억원": 1e8}
 _FX_UNITS = {"천달러": ("USD", 1e3), "백만달러": ("USD", 1e6), "천US$": ("USD", 1e3), "백만US$": ("USD", 1e6),
              "USD천": ("USD", 1e3), "USD백만": ("USD", 1e6), "백만불": ("USD", 1e6), "천불": ("USD", 1e3)}
@@ -298,14 +307,22 @@ def inventory(doc: str) -> dict | None:
 _QTY_UNIT = r"대|GWh|MWh|kWh|억kWh|인km|톤km|석km|TEU|톤|MT|CBM|㎥|배럴|개|장|병|EA|kg"
 
 
+def _period_years(cells: list[str], fy) -> list:
+    """머리글 기간 칸 → 연도. 연도가 없으면 '제N기'의 N 으로 센다: 칸 순서로 세면 과거부터 적은 표(한국동서발전)가 거꾸로 읽힌다."""
+    terms = [re.search(r"제\s*(\d+)", c) for c in cells]
+    top = max((int(t.group(1)) for t in terms if t), default=None)
+    out = []
+    for j, (c, t) in enumerate(zip(cells, terms)):
+        y = re.search(r"(\d{4})", c)
+        out.append(int(y.group(1)) if y else None if not fy else fy - (top - int(t.group(1)) if t else j))
+    return out
+
+
 def _year_cols(rows, fy):
     for i, r in enumerate(rows[:3]):
         cells = [c for c in r if _PERIOD.search(c)]
         if len(cells) >= 2:
-            ys = []
-            for j, c in enumerate(cells):
-                y = re.search(r"(\d{4})", c)
-                ys.append(int(y.group(1)) if y else (fy - j if fy else None))
+            ys = _period_years(cells, fy)
             if None not in ys:
                 return i, ys
     return None, None
@@ -569,10 +586,7 @@ def _price_tables(body: str, fy: int | None, limit: int = 12) -> list[dict]:
         if re.search(r"생산\s*능력|가동|매출액|비율", " ".join(rows[head_i])):
             continue
         periods = [c for c in rows[head_i] if _PERIOD.search(c)]
-        years = []
-        for i, c in enumerate(periods):
-            y = re.search(r"(\d{4})", c)
-            years.append(int(y.group(1)) if y else (fy - i if fy else None))
+        years = _period_years(periods, fy)
         if None in years or len(years) < 2:
             continue
         n = len(years)
@@ -807,14 +821,14 @@ PROFILES = [
     ("bio_cdmo", "바이오·제약", ("21",), ("sales_mix", "backlog", "backlog_years", "volume", "utilization", "overseas", "rd", "inventory", "inventory_allowance"), {"volume": "생산 물량"}),
     ("auto", "자동차·부품", ("30",), ("volume", "utilization", "export_share", "overseas", "sales_mix", "prices", "inventory", "rd"),
      {"volume": "생산·판매 대수", "prices": "차종별 평균 판매가격"}),
-    ("power_utility", "전력 (발전·판매)", ("35",), ("volume", "prices", "utilization", "inventory"),
-     {"volume": "전력 판매량", "prices": "전기 판매단가·연료비", "utilization": "발전설비 가동률"}),
+    ("power_utility", "전력 (발전·판매)", ("35",), ("generation", "volume", "prices", "utilization", "inventory"),
+     {"generation": "발전 실적", "volume": "전력 판매량", "prices": "판매단가·연료 가격 변화율", "utilization": "발전설비 가동률"}),
     ("refining", "정유", ("192",), ("prices", "utilization", "inventory"), {"prices": "제품·원유 가격"}),
     ("materials", "소재 (화학·철강·시멘트)", ("20", "22", "23", "24"), ("prices", "utilization", "inventory", "inventory_allowance", "rd"), {}),
     ("retail", "유통·도소매", ("45", "46", "47"), ("inventory",), {"inventory": "재고자산 (회전일수)"}),
-    ("airline", "항공", ("511", "512"), ("volume", "prices", "inventory"), {"volume": "수송 실적 (여객 인km)", "prices": "운임·유가"}),
+    ("airline", "항공", ("511", "512"), ("fleet", "volume", "prices", "inventory"), {"fleet": "보유 항공기 (기단)", "volume": "수송 실적 (여객 인km)", "prices": "운임·유가"}),
     ("shipping", "해운", ("501", "502"), ("fleet", "utilization", "prices", "volume", "lease_commitments", "inventory_allowance"),
-     {"utilization": "선복 가동률", "prices": "운임·연료유 가격", "lease_commitments": "용선 약정 (향후 리스료)", "inventory_allowance": "저장품(연료유) 평가손실"}),
+     {"fleet": "선대 (운항 선박)", "utilization": "선복 가동률", "prices": "운임·연료유 가격", "lease_commitments": "용선 약정 (향후 리스료)", "inventory_allowance": "저장품(연료유) 평가손실"}),
     ("transport", "운송", ("49", "52"), ("utilization", "volume", "backlog"), {}),
     ("software", "소프트웨어·인터넷", ("58", "62", "63"), ("rd", "backlog", "overseas"), {}),
 ]
@@ -858,6 +872,250 @@ def fleet(doc: str) -> dict | None:
             return {"what": re.sub(r"\s+", "", m.group(1)), "unit": m.group(3), "current": cur, "prior": prv,
                     "change": round(cur / prv - 1, 4) if prv else None, "quote": t[max(0, m.start() - 40):m.end()][-160:].strip()}
     return None
+
+
+# --------------------------------------------------------------------------- 선대·기단 구성 (해운 501/502, 항공 511/512)
+_FLEET_SECTIONS = r"회사의\s*개요|사업의\s*개요|원재료\s*및\s*생산설비"
+_AIRCRAFT = re.compile(r"((?:BOEING|AIRBUS|보잉|에어버스)?\s*[AB]?\s*\d{3}(?:\s*-?\s*(?:neo|max))?(?:-\d{1,4})?[A-Z]{0,3}(?:\s*(?:neo|max))?)"
+                       r"\s*(?:\([^)]{1,12}\))?\s*(?:항공기\s*)?(\d{1,3})\s*대", re.I)
+
+
+def _aircraft_name(raw: str) -> str:
+    """'BOEING 737-800' → 'B737-800', 'Airbus A321neo' → 'A321neo' (공시 표기만 맞춘다)."""
+    s = re.sub(r"\s+", "", raw)
+    s = re.sub(r"(?i)^(boeing|보잉)B?", "B", s)
+    s = re.sub(r"(?i)^(airbus|에어버스)A?", "A", s)
+    return re.sub(r"(?i)-?neo$", "neo", s[:1].upper() + s[1:])
+
+
+def _count(s: str) -> int:
+    return int(s.replace(",", ""))
+
+
+def _sentence(t: str, at: int, end: int) -> tuple[str, str]:
+    """at 을 포함한 문장(소수점은 문장 끝이 아니다)과 그 앞 문장."""
+    cuts = [m.end() for m in re.finditer(r"다\.|(?<!\d)\.\s", t[:at])]
+    a = cuts[-1] if cuts else 0
+    m = re.search(r"다\.", t[end:])
+    return t[a:end + (m.end() if m else 60)].strip(), t[(cuts[-2] if len(cuts) > 1 else 0):a]
+
+
+def aircraft_fleet(doc: str) -> dict | None:
+    """기단: '…리스계약을 통하여 B737-800 19대, … 총 31대를 보유' 문장과 기종별 공급좌석 표.
+
+    기종별 대수는 더해서 '총 N대'와 맞을 때만 쓴다. 기종별 대수를 적지 않는 회사는 총 대수와
+    여객기·화물기 구분까지만 남긴다. 자회사 문장이 섞인 '기타 참고사항'은 읽지 않는다.
+    """
+    best = None
+    parts: dict[str, int] = {}
+    seats: list[dict] = []
+    asof = None
+    for a, b, title in sections(doc):
+        if not re.search(_FLEET_SECTIONS, title):
+            continue
+        t = _text(doc[a:b])
+        for m in re.finditer(r"총\s*(\d{1,3})\s*대(?:의)?\s*(?:항공기|를|규모)?|(?<!\d)(\d{1,3})\s*대의\s*항공기|여객기\s*(?:총\s*)?(\d{1,3})\s*대", t):
+            sent, _ = _sentence(t, m.start(), m.end())
+            if not re.search(r"항공기|여객기|기단", sent) or not re.search(r"보유|운[용영항]", t[m.end():m.end() + 60]) \
+                    or re.search(r"도입할|도입\s*예정|계획", t[m.end():m.end() + 30]):
+                continue
+            total = _count(next(g for g in m.groups() if g))
+            before = t[max(0, m.start() - 420):m.start()]
+            before = before[max(before.rfind("다."), before.rfind("기준")) + 2:]
+            items: dict[str, int] = {}
+            for x in _AIRCRAFT.finditer(before):
+                items[_aircraft_name(x.group(1))] = _count(x.group(2))
+            whole = sum(items.values()) == total
+            only = re.search(r"총\s*\d+\s*대의\s*여객기", t[m.start():m.end() + 8]) is not None
+            if only:
+                parts.setdefault("여객기", total)
+                continue
+            leased = bool(re.search(r"리스\s*계약", before)) and whole
+            rank = (whole, total, leased)
+            if best is None or rank > best[0]:
+                y = re.search(r"(20\d{2})\s*년\s*(?:도\s*)?(\d{1,2}월)?\s*말", t[max(0, m.start() - 300):m.start()])
+                asof = (y.group(1) + "년 " + (y.group(2) or "") + "말").replace("년 말", "년말") if y else None
+                best = (rank, total, items if whole else {}, sent, leased)
+        for m in re.finditer(r"총\s*(\d{1,3})\s*대의\s*여객기|화물기\s*(\d{1,3})\s*대", t):
+            parts.setdefault("여객기" if m.group(1) else "화물기", _count(m.group(1) or m.group(2)))
+        if not seats:
+            for rows, _, _ in _tables(doc[a:b]):
+                if rows and re.search(r"기종", " ".join(rows[0])) and re.search(r"좌석", " ".join(rows[0])):
+                    for r in rows[1:]:
+                        n = next((c for c in r if re.match(r"[AB]\d{3}", c.strip())), None)
+                        st = next((c for c in r if re.search(r"\d+\s*석", c)), None)
+                        if n:
+                            seats.append({"name": _aircraft_name(n), "seats": st})
+                    break
+    if not best:
+        return None
+    _, total, items, quote, leased = best
+    out = {"kind": "aircraft", "what": "보유 항공기", "unit": "대", "current": total, "prior": None, "change": None,
+           "asof": asof, "quote": quote[-300:]}
+    if items:
+        by = {re.sub(r"\W", "", s["name"]).lower(): s["seats"] for s in seats}
+        out["items"] = [{"name": n, "count": c, **({"seats": by[k]} if by.get(k := re.sub(r"\W", "", n).lower()) else {})}
+                        for n, c in sorted(items.items(), key=lambda x: -x[1])]
+    else:
+        if parts and sum(parts.values()) == total:
+            out["items"] = [{"name": n, "count": c} for n, c in parts.items()]
+        if seats:
+            out["models"] = seats
+    if leased:
+        out["tenure"] = [{"name": "리스", "count": total}]
+    orders = _aircraft_orders(doc)
+    if orders:
+        out["orders"] = orders
+    return out
+
+
+def _aircraft_orders(doc: str) -> dict | None:
+    """도입 예정: '항공기 27대의 구매계약' 또는 '총 16대의 항공기를 신규 도입할 계획'."""
+    t = _text(doc)
+    m = re.search(r"항공기\s*(?:총\s*)?(\d{1,3})\s*대의?\s*구매\s*계약|총\s*(\d{1,3})\s*대의\s*항공기를\s*(?:신규\s*)?도입할", t)
+    if not m:
+        return None
+    sent, _ = _sentence(t, m.start(), m.end())
+    return {"count": _count(m.group(1) or m.group(2)), "quote": sent[-220:]}
+
+
+_SHIP_DAYS = re.compile(r"(?:운항|가동)\s*가능\s*일수")
+
+
+def _ships_by_days(body: str) -> dict | None:
+    """운항가능일수 ÷ 365 = 그해 평균 운항 척수 (사선 + 용선). 각주가 '(사선척수 x 365일) + 용선 운항일수'로 정의한다."""
+    best = None
+    for rows, _, _ in _tables(body):
+        head = rows[0]
+        cols = [i for i, c in enumerate(head) if _SHIP_DAYS.search(re.sub(r"\s+", "", c))]
+        if not cols:
+            continue
+        items, tot = [], None
+        for r in rows[1:]:
+            vals = _nums(r)[:len(cols)]
+            if not vals or vals[0] < 366:  # 365 하나뿐이면 척수가 아니라 1척당 일수다 (대한해운)
+                continue
+            name = re.sub(r"\s+", "", [c for c in r if c.strip() and _num(c) is None][-1]) if any(_num(c) is None for c in r) else ""
+            row = {"name": name, "count": round(vals[0] / 365, 1)}
+            if len(cols) > 1 and len(vals) > 1:
+                row["prior"] = round(vals[1] / 365, 1)
+            if re.search(r"합계|총계", name):
+                tot = row
+            else:
+                items.append(row)
+        if items and (best is None or len(cols) > best[0]):
+            best = (len(cols), items, tot)
+    if not best:
+        return None
+    _, items, tot = best
+    cur = tot["count"] if tot else round(sum(x["count"] for x in items), 1)
+    prv = tot.get("prior") if tot else (round(sum(x["prior"] for x in items), 1) if all("prior" in x for x in items) else None)
+    return {"what": "평균 운항 척수", "current": cur, "prior": prv, "items": items,
+            "basis": "운항가능일수 ÷ 365일" + (" (사선 + 용선)" if re.search(r"사선\s*척수?.{0,40}용선", _text(body)) else "")}
+
+
+def _ships_table(body: str) -> dict | None:
+    """'선대현황' 표: 둘째 줄이 선종 이름, 데이터 줄 끝이 선종별 척수와 계 (HMM)."""
+    for rows, before, _ in _tables(body):
+        head = " ".join(rows[0])
+        if not re.search(r"선대\s*현황|보유\s*선박|선박\s*보유", head) or len(rows) < 3:
+            continue
+        kinds = [re.sub(r"\s+", "", c) for c in rows[1]]
+        if not kinds or not all(re.search(r"선$|선\(", c) for c in kinds):
+            continue
+        agg = [0] * len(kinds)
+        ok = False
+        for r in rows[2:]:
+            v = _nums(r)
+            if len(v) < len(kinds) + 1 or re.search(r"합\s*계", r[0]) or sum(v[-len(kinds) - 1:-1]) != v[-1]:
+                continue
+            agg = [x + int(y) for x, y in zip(agg, v[-len(kinds) - 1:-1])]
+            ok = True
+        if ok:
+            return {"what": "보유 선박", "current": sum(agg), "prior": None,
+                    "items": [{"name": n, "count": c} for n, c in zip(kinds, agg)],
+                    "basis": "선대현황 표" + (" (용선 제외)" if re.search(r"용선\s*(?:선박)?\s*제외", before[-120:]) else "")}
+    return None
+
+
+def _charters(doc: str) -> list[dict] | None:
+    """'선박명 | 계약상대방 | 계약내용' 표: 용선 형태별 척수 (KSS해운: 국적취득조건부 나용선·나용선·정기용선)."""
+    for a, b, t in sections(doc):
+        for rows, _, _ in _tables(doc[a:b]):
+            h = [re.sub(r"\s+", "", c) for c in rows[0]] if rows else []
+            if len(h) < 3 or not re.search(r"선박명|선명", h[0]) or not re.search(r"계약(?:내용|형태|종류|구분)", h[-1]):
+                continue
+            cnt: dict[str, int] = {}
+            for r in rows[1:]:
+                k = re.sub(r"\s*계약$", "", re.sub(r"\s+", " ", r[-1]).strip())
+                if "용선" in k:
+                    cnt[k] = cnt.get(k, 0) + 1
+            if cnt:
+                return [{"name": k, "count": v} for k, v in sorted(cnt.items(), key=lambda x: -x[1])]
+    return None
+
+
+def _ship_orders(doc: str) -> dict | None:
+    """신조 발주: '계약체결일 | 선종 | 척수' 표, 없으면 '벌크선 6척 등 총 14척의 선박건조계약' 문장."""
+    for a, b, title in sections(doc):
+        if re.search(r"주석", title):
+            continue
+        for rows, _, _ in _tables(doc[a:b]):
+            h = [re.sub(r"\s+", "", c) for c in rows[0]] if rows else []
+            if "선종" not in h or "척수" not in h or not any(re.search(r"선가|조선소", c) for c in h):
+                continue
+            i, j = h.index("선종"), h.index("척수")
+            agg: dict[str, int] = {}
+            for r in rows[1:]:
+                n = _num(r[j]) if len(r) == len(h) else None
+                if n and "계" != r[i].strip()[-1:]:
+                    agg[re.sub(r"\s+", "", r[i])] = agg.get(re.sub(r"\s+", "", r[i]), 0) + int(n)
+            if agg:
+                return {"count": sum(agg.values()), "items": [{"name": k, "count": v} for k, v in sorted(agg.items(), key=lambda x: -x[1])]}
+    t = _text(doc)
+    m = re.search(r"((?:[가-힣A-Z]+선\s*\d+\s*척[,\s]*)+)등?\s*총\s*(\d+)\s*척의\s*선박\s*건조\s*계약", t)
+    if not m:
+        return None
+    items = [{"name": n, "count": _count(c)} for n, c in re.findall(r"([가-힣A-Z]+선)\s*(\d+)\s*척", m.group(1))]
+    out = {"count": _count(m.group(2)), "quote": _sentence(t, m.start(), m.end())[0][-220:]}
+    return {**out, "items": items} if sum(x["count"] for x in items) == out["count"] else out
+
+
+def ship_fleet(doc: str) -> dict | None:
+    """선대: 보유 선박 표 → 운항가능일수에서 계산한 평균 척수 → '관리중인 선박 총 55척' 문장 순."""
+    body = _section(doc, r"원재료\s*및\s*생산설비")
+    out = _ships_table(body) or _ships_by_days(body)
+    if not out:
+        t = _text(doc)
+        m = re.search(r"(관리|운항|운영|보유)\s*(?:중인|하고\s*있는)\s*(?:사선\s*)?선박(?:은|는|이)?\s*총\s*(\d{1,3})\s*척", t)
+        if m:
+            out = {"what": m.group(1) + " 선박", "current": _count(m.group(2)), "prior": None,
+                   "basis": "사업보고서 문장", "quote": _sentence(t, m.start(), m.end())[0][-300:]}
+    tenure, orders = _charters(doc), _ship_orders(doc)
+    if not out and not (tenure or orders):
+        return None
+    out = out or {"what": "용선 계약 선박" if tenure else "발주 선박", "current": sum(x["count"] for x in tenure) if tenure else orders["count"], "prior": None}
+    out = {"kind": "vessel", "unit": "척", **out}
+    out["change"] = round(out["current"] / out["prior"] - 1, 4) if out.get("prior") else None
+    if tenure:
+        out["tenure"] = tenure
+    if orders:
+        out["orders"] = orders
+    return out
+
+
+def fleet_for(doc: str, induty: str | None) -> dict | None:
+    """업종코드가 해운·항공이면 구성까지, 그 밖에는 운항능력 문장만 읽는다 (다른 업종의 '총 N대'를 기단으로 읽지 않게)."""
+    code = str(induty or "")
+    if code.startswith("51"):
+        return aircraft_fleet(doc)
+    old = fleet(doc)
+    if code.startswith("50"):
+        new = ship_fleet(doc)
+        if new and old:
+            return {**new, "capacity": {k: old[k] for k in ("what", "unit", "current", "prior", "change", "quote")}}
+        return new or old
+    return old
 
 
 def lease_commitments(doc: str) -> dict | None:
@@ -974,13 +1232,211 @@ def _weighted_price(p: dict, mix: dict) -> dict | None:
                          "share": round(w / tw, 4), "yoy": x["yoy"]} for x, w in pairs]}
 
 
+# --------------------------------------------------------------------------- 발전 (비상장 발전사 포함)
+_POWER_UNIT = re.compile(r"(MWh|GWh|kWh|MW)", re.I)
+_PERIOD_COL = re.compile(r"제\s*\d+\s*(?:\([^)]*\))?\s*기|20\d{2}\s*년")
+_FUEL = re.compile(r"유연탄|무연탄|석탄|LNG|천연가스|도시가스|목재|우드|펠릿|바이오|중유|경유|등유|연료유|BC유|원전연료|우라늄|SRF|수소|부생가스|PKS|wood\s*chip|LPG", re.I)
+_ELEC = re.compile(r"^(?:전기|전력|거래단가|판매단가|정산단가)(?:\(.*)?$")
+
+
+def _span(row: list[str]) -> str:
+    return "|".join(re.sub(r"\s+", "", c) for c in row)
+
+
+def _oldest_first(rows: list[list[str]]) -> bool:
+    """머리글 기간이 과거 → 최근 순서인가 (한국동서발전 가격 표: 제21기 … 제25기)."""
+    ns = [int(re.search(r"\d+", m).group()) for row in rows[:2] for c in row for m in _PERIOD_COL.findall(c)[:1]]
+    return len(ns) > 1 and ns[0] < ns[-1]
+
+
+def _power_table(body: str, title: str) -> dict | None:
+    """'(1) 생산능력' / '생산실적' 표: 단위(MW·MWh·GWh)는 표 앞이나 한 줄 표에, 숫자는 최근 기간부터 세 칸.
+    열(Gcal) 줄은 뺀다. '소계'는 건너뛰고, 전기 '합계'가 없으면 줄을 더한다."""
+    on, unit = False, None
+    for rows, before, _ in _tables(body):
+        b = re.sub(r"\s+", "", before)
+        if b:
+            tail = b[-60:]
+            at = max(tail.rfind(x) for x in ("생산능력", "생산실적", "가동률", "이용률", "설비의현황", "설비현황"))
+            if at >= 0 or len(b) > 60:
+                on, unit = at >= 0 and tail.startswith(title, at), None
+        if not on:
+            continue
+        head = _span(rows[0])
+        u = [x for m in re.findall(r"단위([^)]*)", b[-60:] + "|" + (head if len(rows) == 1 else "")) for x in _POWER_UNIT.findall(m)]
+        # 'MW, MWh' 를 같이 적으면 MW 는 설비용량 칸, 기간 칸은 MWh (GS파워)
+        unit = next((x for x in u if x.lower() != "mw"), u[0]) if u else unit
+        n = sum(1 for c in rows[0] if _PERIOD_COL.search(c))
+        if len(rows) < 2 or not n or not unit:
+            continue
+        k = {"mw": 1, "mwh": 1e-3, "gwh": 1, "kwh": 1e-6}[unit.lower()]
+        mw_col = title == "생산능력" and "설비용량" in head
+        items, total, heat, mw, mw_total = [], None, False, 0.0, None
+        for r in rows[1:]:
+            labels = [re.sub(r"\s+", " ", c).strip() for c in r if _num(c) is None and c.strip() not in _DASH]
+            if len(r) < n or not labels:
+                continue
+            vals = [None if c.strip() in _DASH else _num(c) for c in r[-n:]]
+            if _oldest_first(rows):
+                vals.reverse()
+            key = [re.sub(r"\s+|\(\*?\d+\)", "", x) for x in labels]
+            if any(re.fullmatch(r"(?:열|난방|열부문|지역난방|스팀|증기)(?:\(.*\)|\*+)?", x) for x in key):
+                heat = True
+            elif any(re.fullmatch(r"(?:발전|전기|전력|전력부문|발전부문)(?:\(.*\)|\*+)?", x) for x in key):
+                heat = False
+            if heat or any("소계" in x for x in key) or all(v is None for v in vals):
+                continue
+            vals = [None if v is None else round(v * k, 3) for v in vals]
+            own = _num(r[-n - 1]) if mw_col and len(r) > n else None
+            if any(_TOTAL.match(x) for x in key):
+                total, mw_total = total or vals, mw_total or own
+                continue
+            mw += own or 0
+            name = next((x for x in reversed(labels) if not re.fullmatch(r"발전|전기|전력|전력부문|발전부문", re.sub(r"\s+", "", x))), labels[-1])
+            items.append({"name": re.sub(r"\s*\((?:호기|발전소|개소)별\)", "", name)[:30], "values": vals})
+        if not items and not total:
+            continue
+        summed = [round(sum(i["values"][j] or 0 for i in items), 3) for j in range(n)]
+        return {"unit": "MW" if unit.lower() == "mw" else "GWh", "values": total or summed, "items": items[:14],
+                **({"mw": mw_total or round(mw, 1)} if mw_total or mw else {})}
+    return None
+
+
+def _power_single(body: str) -> tuple[dict, dict] | None:
+    """'구분 | 생산능력 | 생산실적 | 이용률' 한 표에 올해 값만 적는 회사 (삼척블루파워): '1,050MW X 2기 = 2,100MW/h'."""
+    for rows, _, _ in _tables(body):
+        h = [re.sub(r"\s+", "", c) for c in rows[0]]
+        if not {"생산능력", "생산실적", "이용률"} <= set(h):
+            continue
+        cap, gen = [], []
+        for r in rows[1:]:
+            if len(r) != len(h):
+                continue
+            mw = re.findall(r"([\d,.]+)\s*MW", r[h.index("생산능력")])
+            mwh = re.search(r"([\d,.]+)\s*MW", r[h.index("생산실적")])
+            if mw and mwh:
+                name = re.sub(r"\s+", " ", r[0]).strip()[:30]
+                cap.append({"name": name, "values": [float(mw[-1].replace(",", ""))]})
+                gen.append({"name": name, "values": [round(float(mwh.group(1).replace(",", "")) / 1e3, 3)]})
+        if cap:
+            tot = lambda xs: [round(sum(x["values"][0] for x in xs), 3)]  # noqa: E731
+            return {"unit": "MW", "values": tot(cap), "items": cap}, {"unit": "GWh", "values": tot(gen), "items": gen}
+    return None
+
+
+def _power_price(doc: str) -> list[dict] | None:
+    """전기 판매단가(원/kWh), 최근 기간부터: 발전소별로 적으면 발전소마다 한 줄."""
+    for a, b, t in sections(doc):
+        if not re.search(r"주요\s*제품|원재료\s*및\s*생산설비|매출\s*및\s*수주", t) or re.search("주석", t):
+            continue
+        ctx = ""
+        for rows, before, _ in _tables(doc[a:b]):
+            ctx = before[-160:] if before.strip() else ctx
+            if len(rows) < 2 or not re.search(r"원\s*/\s*kwh", ctx + " ".join(map(_span, rows[:3])), re.I):
+                continue
+            on, out = False, []
+            for r in rows[1:]:
+                key = [re.sub(r"\s+|\*+|\(\*?\d*\)|\(원/kWh\)", "", c) for c in r if _num(c) is None]
+                v = _nums(r)
+                v = (v[::-1] if _oldest_first(rows) else v)[:3]
+                if any(_ELEC.match(k) for k in key):
+                    on = True
+                elif on and re.search(r"열|난방|LNG|스팀|기타", "".join(key)):
+                    break
+                if on and v:
+                    if not all(20 <= x <= 600 for x in v):
+                        break
+                    out.append({"name": key[-1] if key else "", "values": v})
+            if out:
+                return out
+    return None
+
+
+def _fuel_cost(doc: str) -> dict | None:
+    """연료 매입액(원): 원재료 현황 표의 품목별 최근 기간 매입액. 매입처만 바뀐 줄(칸이 하나 적다)은 앞 품목에 더한다."""
+    body = _section(doc, r"원재료\s*및\s*생산설비")
+    for rows, before, unit in _tables(body):
+        if not unit or _oldest_first(rows) or not re.search(r"매입(?:/투입)?(?:금)?액", " ".join(map(_span, rows[:2]))):
+            continue
+        amount = lambda c: _num(re.sub(r"\(\s*[\d.]+\s*%\s*\)", "", c)) if "%" not in c or "(" in c else None  # noqa: E731
+        first = next((r for r in rows[1:] if any(_FUEL.search(c) for c in r) and any(amount(c) for c in r)), None)
+        if not first:
+            continue
+        at = len(first) - next(i for i, c in enumerate(first) if amount(c))
+        k, agg, name = _scale(unit)[1], {}, None
+        for r in rows[1:]:
+            got = next((c for c in r if _FUEL.search(c)), None)
+            if got:
+                name = re.sub(r"\s+", " ", got).strip()[:20]
+            elif len(r) != len(first) - 1 or any(re.search(r"합\s*계|기\s*타|^\s*계\s*$", c) for c in r):
+                continue
+            v = amount(r[-at]) if len(r) >= at else None
+            if name and v:
+                agg[name] = agg.get(name, 0) + v * k
+        if agg:
+            return {"value": sum(agg.values()), "items": [{"name": n, "value": v} for n, v in sorted(agg.items(), key=lambda x: -x[1])]}
+    return None
+
+
+def generation(doc: str) -> dict | None:
+    """발전사 핵심: 설비용량(MW)·발전량(GWh)·이용률·전기 판매단가·발전량 1kWh 당 연료 매입액."""
+    fy = fiscal_year_of(doc)
+    body = _section(doc, r"원재료\s*및\s*생산설비")
+    cap, gen = _power_table(body, "생산능력"), _power_table(body, "생산실적")
+    if not cap and not gen:
+        cap, gen = _power_single(body) or (None, None)
+    if gen and gen["unit"] != "GWh":
+        gen = None
+    price, fuel = _power_price(doc), _fuel_cost(doc)
+    if not (gen or (cap and price)):
+        return None
+    ser = lambda vals: {str(int(fy) - i): v for i, v in enumerate(vals) if v} if fy else {}  # noqa: E731
+    out: dict = {}
+    if cap:
+        hours = lambda i: 8784 if fy and (int(fy) - i) % 4 == 0 else 8760  # noqa: E731
+        most = [v and (v * hours(i) / 1e3 if cap["unit"] == "MW" else v) for i, v in enumerate(cap["values"])]
+        out["capacity"] = {**({"mw": cap["values"][0]} if cap["unit"] == "MW" else {"max_gwh": cap["values"][0], **({"mw": cap["mw"]} if cap.get("mw") else {})}),
+                           "series": ser(cap["values"]), "unit": cap["unit"],
+                           "items": [{"name": i["name"], "value": i["values"][0]} for i in cap["items"] if i["values"][0]]}
+        if gen:
+            rate = [g / m if g and m else None for g, m in zip(gen["values"], most)]
+            rate = [x if x and x <= 1.02 else None for x in rate]  # 시운전 발전량이 섞인 준공 연도는 100%를 넘는다 (울산GPS)
+            if rate and rate[0]:
+                out["load_factor"] = {"series": ser([x and round(x, 4) for x in rate]),
+                                      "basis": "발전량 ÷ (설비용량 × 연간 시간)" if cap["unit"] == "MW" else "생산실적 ÷ 생산능력 (공시 표)"}
+    if gen:
+        v = gen["values"]
+        out["output"] = {"gwh": v[0], "series": ser(v), "yoy": round(v[0] / v[1] - 1, 4) if len(v) > 1 and v[0] and v[1] else None,
+                         "items": [{"name": i["name"], "value": i["values"][0]} for i in gen["items"] if i["values"][0]]}
+    if price and len(price) == 1:
+        out["price"] = {"value": price[0]["values"][0], "series": ser(price[0]["values"]), "unit": "원/kWh"}
+    elif price:
+        # 발전소별 단가: 발전량을 아는 해만 발전량으로 가중한다 (이름이 맞지 않으면 대표값을 만들지 않는다)
+        w = {re.sub(r"\s+", "", i["name"]): i["values"] for i in (gen or {}).get("items", [])}
+        plants = [(p["values"], w.get(re.sub(r"\s+", "", p["name"]))) for p in price]
+        avg = []
+        for i in range(max(len(p["values"]) for p in price)):
+            pairs = [(v[i], g[i]) for v, g in plants if g and i < len(v) and i < len(g) and g[i]]
+            avg.append(round(sum(v * g for v, g in pairs) / sum(g for _, g in pairs), 1) if len(pairs) == len(plants) else None)
+        out["price"] = {"value": avg[0], "series": ser(avg), "unit": "원/kWh", "basis": "발전량 가중 평균",
+                        "items": [{"name": p["name"], "value": p["values"][0]} for p in price]}
+    if fuel:
+        out["fuel"] = fuel
+        if gen and gen["values"][0]:
+            per = fuel["value"] / (gen["values"][0] * 1e6)
+            if 0 < per < 500:
+                out["fuel"]["per_kwh"] = round(per, 1)
+    return out
+
+
 def industry_kpis(doc: str, induty: str | None = None, revenue: float | None = None) -> dict:
     """사업보고서 원문 하나에서 산업 핵심 지표를 모은다. revenue: 연결 매출(원), 수주잔고 ÷ 매출에 쓴다."""
-    out: dict = {"version": VERSION, "fiscal_year": fiscal_year_of(doc)}
+    out: dict = {"version": kpi_version(induty), "fiscal_year": fiscal_year_of(doc)}
     for key, fn in (("backlog", order_backlog), ("utilization", utilization), ("inventory", inventory), ("rd", rd_costs),
                     ("prices", price_trends), ("estimates", contract_estimates), ("loss_provision", loss_provision),
                     ("inventory_allowance", inventory_allowance), ("volume", volume), ("export_share", export_share), ("sales_mix", sales_mix),
-                    ("fleet", fleet), ("lease_commitments", lease_commitments)):
+                    ("fleet", lambda d: fleet_for(d, induty)), ("lease_commitments", lease_commitments),
+                    *((("generation", generation),) if str(induty or "").startswith("35") else ())):
         try:
             v = fn(doc)
         except Exception:  # noqa: BLE001 -- 표 하나가 이상해도 나머지 지표는 남긴다
@@ -1028,6 +1484,8 @@ def industry_kpis(doc: str, induty: str | None = None, revenue: float | None = N
     # contract_assets 는 엔진 스냅샷(계약자산 ÷ 매출) 값이라 화면이 채운다: 자리만 둔다
     # contract_assets·overseas 는 엔진 스냅샷(계약자산, 지역별 매출) 값이라 화면이 채운다: 자리만 둔다
     out["core"] = [k for k in p["order"] if k in out or k in ("contract_assets", "overseas", "sales_mix")]
+    if (out.get("generation") or {}).get("output") and "volume" in out["core"]:
+        out["core"].remove("volume")  # 발전사의 생산실적 표는 발전량 카드가 이미 보여 준다
     if ents and any(not e["is_self"] for e in ents) and any(e["is_self"] for e in ents):
         out["core"].insert(0, "entities")  # 중간지주: 회사별로 먼저 본다
     return out
