@@ -214,6 +214,13 @@
  ],
  "sea_share": [
   {
+   "a": "ZAF",
+   "b": "MOZ",
+   "both_ways": true,
+   "share": 0,
+   "note_ko": "마푸투항까지 철도·트럭으로 가는 화물이 대부분이라 해상에서 뺌"
+  },
+  {
    "a": "CAN",
    "b": "USA",
    "both_ways": true,
@@ -681,6 +688,17 @@
    "name_ko": "기니",
    "group": "africa",
    "port": "GIN"
+  },
+  {
+   "iso3": "MOZ",
+   "m49": "508",
+   "name_ko": "모잠비크",
+   "group": "africa",
+   "port": "MOZ_MAP",
+   "ports": {
+    "coal": "MOZ_NAC",
+    "lng": "MOZ_NAC"
+   }
   },
   {
    "iso3": "ZAF",
@@ -1339,6 +1357,31 @@
    "basin": "atl"
   },
   {
+   "id": "MOZ_MAP",
+   "iso3": "MOZ",
+   "port_ko": "마푸투",
+   "coordinates": [
+    32.75,
+    -25.9
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "MOZ_NAC",
+   "iso3": "MOZ",
+   "port_ko": "나칼라",
+   "coordinates": [
+    40.7,
+    -14.45
+   ],
+   "portwatch": {
+    "dry_bulk": [
+     "Nacala"
+    ]
+   },
+   "basin": "pac"
+  },
+  {
    "id": "ZAF_RB",
    "iso3": "ZAF",
    "port_ko": "리처즈베이",
@@ -1660,7 +1703,8 @@
    "northwest",
    "northeast"
   ],
-  "simplify_deg": 0.6,
+  "simplify_deg": 0.3,
+  "toll_avoid": {"passages": ["suez", "panama"], "max_extra": 0.1},
   "coordinate_digits": 1,
   "extra_corridors": [
    {

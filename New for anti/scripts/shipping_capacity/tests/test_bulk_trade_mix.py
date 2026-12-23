@@ -111,6 +111,15 @@ class RuleTests(unittest.TestCase):
         self.assertIs(b.lane_for(lanes, "A", "B", cls["aframax"]), base)
         self.assertIs(b.lane_for(lanes, "A", "B", cls["suezmax"]), base)  # Suezmax fits Suez
 
+    def test_a_canal_that_saves_little_is_not_worth_its_toll(self):
+        config = {"lanes": {"toll_avoid": {"passages": ["suez", "panama"], "max_extra": 0.1}, "extra_corridors": []}}
+        lane = lambda extra: {"corridors": ["suez"], "distance_nm": 10000, "toll_free_extra_nm": extra}
+        round_ = {"corridors": ["cape_good_hope"], "distance_nm": 10200}
+        for extra, want in ((200, "round"), (3000, "canal")):
+            canal = lane(extra)
+            lanes = {"A|B": canal, "A|B#panama+suez": round_}
+            self.assertIs(b.lane_for(lanes, "A", "B", {"restrictions": []}, config), round_ if want == "round" else canal)
+
     def test_every_route_and_rule_names_a_real_class(self):
         cls = b.classes(CONFIG)
         segs = {s["id"] for s in CONFIG["segments"]}

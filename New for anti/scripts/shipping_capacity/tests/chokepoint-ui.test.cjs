@@ -406,7 +406,7 @@ test('both flow maps share the zoom and the country toggle', () => {
   assert.equal(source.match(/bindMapView\(mapEl, view, \{/g).length, 2);
   assert.match(source, /countryToggle\(sorted, groups, c => c\.lane_group, origin, openGroup, 'gflow'\)/);
   assert.match(source, /countryToggle\(sortedCountries, asArray\(mix\.groups\), c => c\.group, origin, openGroup, 'bflow'\)/);
-  assert.equal(source.match(/gfView = GF_FULL;/g).length, 3); // start + after each view draws
+  assert.equal(source.match(/gfView = GF_FULL;/g).length, 4); // start + after each of the three maps draws (container, bulk, Korean coal)
 });
 
 test('container view opens on the liner trades, and no view is preset to Korea', () => {
@@ -417,4 +417,10 @@ test('container view opens on the liner trades, and no view is preset to Korea',
   }
   assert.doesNotMatch(source, /laneFlows\.slice\(0, 40\)/);
   assert.doesNotMatch(source, /iso: 'KOR'|\? 'KOR' :|id: 'kor_us'/);
+});
+
+test('Korean coal is shown port by port and says what the data cannot tell', () => {
+  assert.match(source, /lazyJson\('\/public\/data\/korea_coal_v1\.json'\)/);
+  assert.match(source, /어느 적재항에서 얼마가 한국으로 왔는지는 무료 공개 자료에 없어/);
+  assert.match(source, /sea: 'kr_coal'/);
 });
