@@ -25,7 +25,7 @@ import time
 import urllib.error
 import urllib.request
 from collections import defaultdict
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT.parents[1] / "public" / "data"
 CONFIG_PATH = ROOT / "config" / "sea_state.json"
 OUTPUT_PATH = PUBLIC / "sea_state_monthly_v1.json"
+WEEKLY_PATH = PUBLIC / "sea_state_weekly_v1.json"
 LANE_FILES = {"bulk": PUBLIC / "bulk_lanes_v1.json", "box": PUBLIC / "global_lanes_v1.json"}
 # Probable wave height (m) at Beaufort 0..11 in the open sea (WMO table).
 BEAUFORT_M = [0, 0.1, 0.2, 0.6, 1.0, 2.0, 3.0, 4.0, 5.5, 7.0, 9.0, 11.5]
@@ -221,16 +222,129 @@ def build(config: dict[str, Any], grids: dict[tuple[int, int], Any], lane_files:
     }
 
 
+def weekly_url(endpoint: dict[str, str], config: dict[str, Any], now: datetime) -> str:
+    w, s = config["weekly"], config["grid_stride"]
+    start = (now - timedelta(days=w["past_days"])).strftime("%Y-%m-%dT%H:00:00Z")
+    query = (f"{endpoint['variable']}[({start}):{w['time_stride_h']}:(last)][(0.0)]"
+             f"[({config['lat'][0]}):{s}:({config['lat'][1]})][(0.0):{s}:(359.5)]")
+    return f"{endpoint['base']}.nc?" + urllib.request.quote(query, safe="():,")
+
+
+def fetch_week(config: dict[str, Any], now: datetime, get: Callable[[str], bytes] = download,
+               sleep: Callable[[float], None] = time.sleep) -> tuple[list[float], list[float], Any, list[float]]:
+    """(lats, lons, snapshots, unix times) from a week ago to the end of the forecast."""
+
+    from scipy.io import netcdf_file
+
+    need = now.timestamp() + config["weekly"]["min_forecast_days"] * 86400
+    for attempt in range(3):
+        for endpoint in config["source"]["endpoints"]:
+            try:
+                blob = get(weekly_url(endpoint, config, now))
+                times = [float(t) for t in netcdf_file(io.BytesIO(blob), mmap=False).variables["time"][:]]
+                if times[-1] < need:
+                    raise ValueError(f"forecast ends {datetime.fromtimestamp(times[-1], timezone.utc):%Y-%m-%d %H}Z")
+                return (*read_grid(blob, endpoint["variable"]), times)
+            except Exception as exc:  # noqa: BLE001 — next mirror
+                print(f"weekly {endpoint['base'].split('/')[2]}: {exc}", file=sys.stderr)
+        sleep(30)
+    raise RuntimeError("no server gave a current forecast")
+
+
+def build_weekly(config: dict[str, Any], week: tuple[Any, Any, Any, list[float]], lane_files: dict[str, dict[str, Any]], now: datetime) -> dict[str, Any]:
+    """Per lane and end: the sea a ship leaving now from that end meets while the forecast lasts.
+
+    ``a``/``b`` = [mean BN, mean BN^6.5 / 1000, share of the lane the forecast reaches, share of
+    that part with wave data, mean wave height]; ``h7`` = last week's wave height on the whole
+    lane. The page uses the month's climatology for the rest of the voyage."""
+
+    import numpy as np
+
+    lats, lons, data, times = week
+    w = config["weekly"]
+    t = np.array(times)
+    t0 = now.timestamp()
+    end = min(t[-1], t0 + w["horizon_days"] * 86400)
+    days = (end - t0) / 86400
+    if days < w["min_forecast_days"]:
+        raise ValueError(f"forecast reaches only {days:.1f} days ahead")
+    valid = np.mean(np.isfinite(data), axis=0) > 0.5
+    past = data[(t < t0)]
+    past_mean = np.nan_to_num(past).sum(axis=0) / np.maximum(1, np.isfinite(past).sum(axis=0)) if len(past) else None
+    bn = np.minimum(config["max_beaufort"], np.interp(np.nan_to_num(data), BEAUFORT_M, np.arange(len(BEAUFORT_M))))
+    out: dict[str, dict[str, Any]] = {}
+    for kind, lane_file in lane_files.items():
+        speed = w["speed_kn"][kind]
+        rows = {}
+        for lane in lane_file["lanes"]:
+            if lane.get("overland") or len(lane.get("path") or []) < 2:
+                continue
+            points = []
+            for lon, lat, length in lane_samples(lane["path"]):
+                cell, _ = cell_weights([[lon, lat], [lon + 0.001, lat]], lats, lons, valid)
+                points.append((next(iter(cell), None), length * 60))  # degrees -> nm
+            total = sum(p[1] for p in points)
+            sea = [(c, nm) for c, nm in points if c]
+            if not total or sum(nm for _, nm in sea) / total < config["min_coverage"]:
+                continue
+            row: dict[str, Any] = {}
+            for side, track in (("a", points), ("b", points[::-1])):
+                gone = reached = seen = m1 = m2 = hs = 0.0
+                for cell, nm in track:
+                    at = t0 + (gone + nm / 2) / speed * 3600
+                    gone += nm
+                    if at > end:
+                        break
+                    reached += nm
+                    if cell:
+                        k = int(np.argmin(np.abs(t - at)))
+                        b = float(bn[k][cell])
+                        seen += nm
+                        m1 += b * nm
+                        m2 += b ** 6.5 / M2_SCALE * nm
+                        hs += float(np.nan_to_num(data[k][cell])) * nm
+                row[side] = ([round(m1 / seen, 2), round(m2 / seen, 1), round(reached / total, 3), round(seen / reached, 2), round(hs / seen, 1)]
+                             if seen else [0, 0, round(reached / total, 3), 0, None])
+            if past_mean is not None:
+                row["h7"] = round(sum(float(past_mean[c]) * nm for c, nm in sea) / sum(nm for _, nm in sea), 1)
+            rows[lane.get("key") or f"{lane['a']}|{lane['b']}"] = row
+        out[kind] = rows
+    stamp = lambda x: datetime.fromtimestamp(x, timezone.utc).isoformat(timespec="minutes")
+    return {
+        "schema_version": "sea_state_week_v1",
+        "generated_at": now.isoformat(timespec="seconds"),
+        "resolution": "week",
+        "departure": stamp(t0),
+        "valid_to": stamp(t0 + 8 * 86400),
+        "forecast_to": stamp(end),
+        "forecast_days": round(days, 1),
+        "observed_from": stamp(t[0]),
+        "month": now.month,
+        "source": {k: config["source"][k] for k in ("name", "url")},
+        "lanes": out,
+    }
+
+
 def loss(ship: list[float], cell: list[float]) -> float:
     return min(0.4, ship[0] * cell[0] + ship[1] * cell[1])
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--output", type=Path, default=OUTPUT_PATH)
+    parser.add_argument("--weekly", action="store_true", help="this week's sea: last 7 days and the forecast")
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
     config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     now = datetime.now(timezone.utc)
+    args.output = args.output or (WEEKLY_PATH if args.weekly else OUTPUT_PATH)
+    if args.weekly:
+        lanes = {k: json.loads(p.read_text(encoding="utf-8")) for k, p in LANE_FILES.items()}
+        payload = build_weekly(config, fetch_week(config, now), lanes, now)
+        args.output.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        print({k: payload[k] for k in ("departure", "forecast_to", "forecast_days", "observed_from")}, {k: len(v) for k, v in payload["lanes"].items()}, file=sys.stderr)
+        for kind, key in (("bulk", "IDN_KAL|KOR"), ("bulk", "NLD|USA_G"), ("box", "KOR|USA_W"), ("bulk", "AUS_PHE|CHN")):
+            print(key, payload["lanes"][kind].get(key), file=sys.stderr)
+        return 0
     grids = fetch_months(config, month_windows(now.date(), config["years"]))
     print(f"{len(grids)} months fetched", file=sys.stderr)
     payload = build(config, grids, {k: json.loads(p.read_text(encoding="utf-8")) for k, p in LANE_FILES.items()}, now)

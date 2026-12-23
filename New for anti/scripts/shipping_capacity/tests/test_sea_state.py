@@ -73,6 +73,36 @@ class SeaStateTest(unittest.TestCase):
         self.assertEqual(s.fetch_months(CONFIG, [(2025, 1)], get, lambda _: None), {})
         self.assertEqual(len(calls), 2 * len(CONFIG["source"]["endpoints"]))
 
+    def test_weekly_meets_the_forecast_where_the_ship_is(self):
+        # Rough water sits only near A (170E) and only for the first two forecast days.
+        now = datetime(2026, 1, 5, tzinfo=timezone.utc)
+        times = [now.timestamp() + h * 3600 for h in range(-7 * 24, 5 * 24 + 1, 6)]
+        g = np.full((len(times), len(LATS), len(LONS)), 1.0)
+        west = [j for j, lon in enumerate(LONS) if 165 <= lon <= 180]
+        for k, t in enumerate(times):
+            if now.timestamp() <= t <= now.timestamp() + 2 * 86400:
+                g[k][:, west] = 4.0
+        out = s.build_weekly(CONFIG, (LATS, LONS, g, times), LANES, now)
+        lane = out["lanes"]["bulk"]["A|B"]
+        self.assertGreater(lane["a"][0], lane["b"][0])       # leaving A meets the storm, leaving B misses it
+        self.assertEqual(lane["h7"], 1.0)                     # last week was calm
+        self.assertTrue(0 < lane["a"][2] <= 1)
+        self.assertEqual(out["forecast_days"], 5.0)
+
+    def test_weekly_covers_only_the_part_the_forecast_reaches(self):
+        now = datetime(2026, 1, 5, tzinfo=timezone.utc)
+        times = [now.timestamp() + h * 3600 for h in range(-7 * 24, 5 * 24 + 1, 6)]
+        g = np.full((len(times), len(LATS), len(LONS)), 2.0)
+        far = {"bulk": {"lanes": [{"key": "A|Z", "path": [[170, 0], [230, 0]]}]}}  # 3,600 nm = 11.5 days at 13 kn
+        lane = s.build_weekly(CONFIG, (LATS, LONS, g, times), far, now)["lanes"]["bulk"]["A|Z"]
+        self.assertAlmostEqual(lane["a"][2], 5 / (3600 / 13 / 24), places=1)
+
+    def test_weekly_refuses_a_file_without_forecast(self):
+        now = datetime(2026, 1, 5, tzinfo=timezone.utc)
+        times = [now.timestamp() - h * 3600 for h in range(0, 48, 6)][::-1]
+        with self.assertRaises(ValueError):
+            s.build_weekly(CONFIG, (LATS, LONS, np.ones((len(times), len(LATS), len(LONS))), times), LANES, now)
+
     def test_too_little_data_is_refused(self):
         few = dict(list(grids(lambda m: 1).items())[:12])
         with self.assertRaises(ValueError):
