@@ -446,3 +446,10 @@ python3 -B refresh_south_asia.py --cache DIR [--offline DIR] # 차이만 확인.
 ```sh
 python3 -B cis_draft.py --cache DIR --live-refineries DIR --add southeast_asia   # 차이만 확인. --write-draft로 저장
 ```
+
+## 항만의 석탄·LNG 터미널 · 2026-12-24
+
+- `port_terminals.py`가 GEM 석탄 터미널(GCTT 2024-12)과 LNG 터미널(GGIT 2026-10)을 같은 나라의 가장 가까운 항만(10km 안)에 연결해 `public/data/port_terminals_v1.json`을 만든다. 거리로 이은 것이며 항만 소속의 확인이 아니다.
+- 처리용량은 물량이나 생산량이 아니다. 단계별로 원문 단위 그대로 두고 더하지 않는다. `*`, 빈칸, 0은 미확보다.
+- 취소·보류·폐쇄 단계, 좌표나 국가가 없는 행은 넣지 않고 `summary.left_out`에 수만 남긴다. 위치가 근사인 터미널은 `accuracy`로 구분한다.
+- 원본은 `~/.cache/resource_monitor/gctt.xlsx`, `ggit_lng.xlsx`에 두고 커밋하지 않는다. `python3 -B port_terminals.py --write`
