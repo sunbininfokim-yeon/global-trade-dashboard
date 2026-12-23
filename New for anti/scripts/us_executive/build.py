@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import faulthandler
 import json
+import logging
 import os
 import sys
 import time
@@ -23,6 +24,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+logging.getLogger("pypdf").setLevel(logging.CRITICAL)  # thousands of lines about malformed PDFs
 from us_exec import budget, directives, korean, legislation, reports, rules, text  # noqa: E402
 
 DATA = HERE.parents[1] / "public" / "data"

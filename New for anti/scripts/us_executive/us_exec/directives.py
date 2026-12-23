@@ -3,9 +3,14 @@
 Reads the Federal Register's own list and each document's official text, and
 records which department the text directs, consults or names, with the sentence.
 A document already analysed is carried over; its text does not change.
+
+The text comes from GovInfo's copy of the same issue: federalregister.gov
+throttles bulk text requests. What does not fit in one run waits for the next.
 """
 from __future__ import annotations
 
+import re
+import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import Dict, List
 
@@ -16,7 +21,12 @@ FIELDS = ["document_number", "title", "subtype", "executive_order_number", "sign
           "abstract", "html_url", "pdf_url", "raw_text_url", "disposition_notes"]
 KINDS = {"Executive Order": "eo", "Memorandum": "memo", "Determination": "determination",
          "Proclamation": "proclamation", "Notice": "notice", "Presidential Order": "order"}
+SECONDS = 300
 PARSER = 1  # bump to re-read every document after changing text.py
+
+
+def text_url(doc: dict) -> str:
+    return f"https://www.govinfo.gov/content/pkg/FR-{doc['publication_date']}/html/{doc['document_number']}.htm"
 
 
 def listing(since: str) -> List[dict]:
@@ -45,20 +55,28 @@ def analyse(doc: dict, body: str) -> dict:
 
 def collect(since: str, previous: List[dict]) -> Dict[str, object]:
     done = {r["id"]: r for r in previous if r.get("parser") == PARSER}
-    docs = [d for d in listing(since) if d.get("raw_text_url")]
+    docs = [d for d in listing(since) if d.get("publication_date")]
     failures: List[str] = []
+    waiting: List[str] = []
+    deadline = time.monotonic() + SECONDS
 
     def one(doc: dict):
         if doc["document_number"] in done:
             row = dict(done[doc["document_number"]])
             row["notes"] = text.clip(doc.get("disposition_notes"), 300)  # later amendments show up here
             return row
+        if time.monotonic() > deadline:
+            waiting.append(doc["document_number"])
+            return None
         try:
-            return analyse(doc, text.fr_text(web.get(doc["raw_text_url"]).decode("utf-8", "replace")))
+            body = text.fr_text(web.get(text_url(doc), timeout=20, retries=1).decode("utf-8", "replace"))
+            if len(body) < 400 or not re.search(r"presiden|proclaim", body, re.I):
+                raise ValueError("not a presidential document text")
+            return analyse(doc, body)
         except Exception as exc:  # noqa: BLE001 -- one unreadable text must not drop the rest
-            failures.append(f"{doc['document_number']}: {type(exc).__name__}")
+            failures.append(f"{doc['document_number']}: {type(exc).__name__} {str(exc)[:60]}")
             return None
 
     with ThreadPoolExecutor(4) as pool:
         rows = [r for r in pool.map(one, docs) if r]
-    return {"rows": rows, "failures": failures, "listed": len(docs)}
+    return {"rows": rows, "failures": failures[:20], "failed": len(failures), "waiting": len(waiting), "listed": len(docs)}
