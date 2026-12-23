@@ -6177,11 +6177,13 @@ const resourceMonitorViewStateChange = (params) => {
     if (currentCommodity !== 'resource_monitor') return defaultDeckViewStateChange(params);
     currentViewState = clampGlobeView(params.viewState);
     deckgl.setProps({ viewState: currentViewState });
+    window.ResourceMonitor?.onZoom?.();
 };
 const resourceMonitorHost = () => ({
     ...exportControlsHost(),
     ScatterplotLayer,
     isActive: () => currentCommodity === 'resource_monitor',
+    zoom: () => currentViewState.zoom,
     setMap(layers, onClick, onHover) {
         if (mapContainer) {
             mapContainer.style.display = 'block';
@@ -6228,9 +6230,9 @@ const resourceMonitorHost = () => ({
         currentViewState = clampGlobeView({ ...currentViewState, longitude: fit.longitude, latitude: fit.latitude, zoom: fit.zoom, transitionDuration: 450 });
         deckgl.setProps({ viewState: currentViewState });
     },
-    panTo(longitude, latitude) {
+    panTo(longitude, latitude, zoom = currentViewState.zoom) {
         if (currentCommodity !== 'resource_monitor') return;
-        currentViewState = clampGlobeView({ ...currentViewState, longitude, latitude, transitionDuration: 350 });
+        currentViewState = clampGlobeView({ ...currentViewState, longitude, latitude, zoom, transitionDuration: 350 });
         deckgl.setProps({ viewState: currentViewState });
     },
     resetView() {
