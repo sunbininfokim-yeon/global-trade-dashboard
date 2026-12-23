@@ -3636,6 +3636,25 @@
       return d.no_alternative ? `${label} 우회로 없음${now}` : `${label} +${formatNumber(d.extra_nm)}nm · +${dayText(seaDaysAt(d.extra_nm, kn))}일${now}`;
     }).join(' / ')}</p>`;
   };
+  // A country's exports and imports are drawn together, told apart by colour. `view` is 'both',
+  // 'out' or 'in'; a flow is picked by `out:CHN` / `in:CHN`.
+  const FLOW_DIRS = [{ id: 'out', name: '나가는 화물 (수출)', short: '수출', color: '#38bdf8' }, { id: 'in', name: '들어오는 화물 (수입)', short: '수입', color: '#fb923c' }];
+  const flowDir = id => FLOW_DIRS.find(d => d.id === id);
+  const dirOf = (p, iso3) => p.destination === iso3 ? 'in' : 'out';
+  const inDirection = (p, iso3, view) => (view !== 'in' && p.origin === iso3) || (view !== 'out' && p.destination === iso3);
+  const flowKey = (p, iso3) => dirOf(p, iso3) === 'in' ? `in:${p.origin}` : `out:${p.destination}`;
+  const dirChip = id => `<i class="mix-dot" style="background:${flowDir(id).color}"></i><small style="color:#94a3b8">${flowDir(id).short}</small> `;
+  const dirToggle = (attr, view, amount) => `<div class="shipping-observed-type-controls shipping-sim-row" role="group" aria-label="선 색: 수출과 수입">
+      ${FLOW_DIRS.map(d => `<button type="button" data-${attr}="${d.id}" aria-pressed="${view === 'both' || view === d.id}" title="${view === d.id ? '누르면 수출·수입을 함께 봅니다' : `누르면 ${d.short}만 봅니다`}"><i class="mix-dot" style="background:${d.color}"></i>${d.name} ${escapeHtml(amount(d.id))}</button>`).join('')}
+      <small style="color:#94a3b8">${view === 'both' ? '누르면 그쪽만 봅니다' : '한 번 더 누르면 함께 봅니다'}</small></div>`;
+  const nextDirection = (view, id) => view === id ? 'both' : id;
+  // Exports and imports on one sea lane would hide each other: set them side by side.
+  const sideShift = (segments, sg, width) => {
+    if (!sg.dir || !segments.some(x => x.lane === sg.lane && x.dir && x.dir !== sg.dir)) return '';
+    const path = sg.lane.path, a = path[0], b = path[path.length - 1];
+    const [dx, dy] = [b[0] - a[0], a[1] - b[1]], len = Math.hypot(dx, dy) || 1, off = (sg.dir === 'out' ? 1 : -1) * Math.min(3.5, width / 2 + 0.6);
+    return ` transform="translate(${(-dy / len * off).toFixed(1)},${(dx / len * off).toFixed(1)})"`;
+  };
   const flowVoyageBox = ({ title, hint, tiles, months = '', rows = '', notes = '' }) => `<section class="flow-voyage" aria-label="항차 정보">
       <h3 class="mix-pair-title">${escapeHtml(title)} — 항차·거리·기간</h3>
       ${hint ? `<p class="shipping-note" style="margin-top:0">${escapeHtml(hint)}</p>` : ''}
@@ -3789,9 +3808,10 @@
       let lon0 = GMAP.lon0;
       const view = { k: 1, ty: 0 };
       let openGroup = null; // region opened in the country toggle
-      let direction = 'out';
+      let direction = 'both';
       let dest = null;
-      const partnerOf = p => direction === 'in' ? p.origin : p.destination;
+      const partnerOf = p => dirOf(p, origin) === 'in' ? p.origin : p.destination;
+      const keyOf = p => flowKey(p, origin);
       const totals = mix.totals || {};
 
       const groupOf = iso3 => countries.find(c => c.iso3 === iso3)?.lane_group;
@@ -3815,7 +3835,8 @@
         const flows = segments.map(sg => {
           const path = sg.lane.a === sg.from ? sg.lane.path : [...sg.lane.path].reverse();
           const width = 0.8 + 6 * Math.sqrt(sg.weight / max);
-          return GF_COPIES.map(dx => `<path d="${gflowPath(path, dx, lon0)}" fill="none" stroke="${sg.color || mixColor(sg.hs2)}" stroke-width="${width.toFixed(1)}"${sg.lane.overland ? ' stroke-dasharray="2 4"' : ''}
+          const shift = sideShift(segments, sg, width);
+          return GF_COPIES.map(dx => `<path${shift} d="${gflowPath(path, dx, lon0)}" fill="none" stroke="${sg.color || mixColor(sg.hs2)}" stroke-width="${width.toFixed(1)}"${sg.lane.overland ? ' stroke-dasharray="2 4"' : ''}
             stroke-linecap="round" stroke-linejoin="round" opacity="${sg.active ? 0.95 : 0.4}" data-gflow-pick="${escapeHtml(sg.key)}"><title>${escapeHtml(sg.title)}</title></path>`).join('');
         }).join('');
         const boxes = asArray(lanes.corridors).map(c => asArray(c.bboxes).map(([w, s, e, n]) => GF_COPIES.map(dx => {
@@ -3836,7 +3857,7 @@
         const involved = new Set(segments.flatMap(s => [s.lane.a, s.lane.b]));
         const ports = asArray(lanes.ports).map(p => {
           const cy = gfY(p.coordinates[1]);
-          const role = p.iso3 === origin ? 'origin' : p.iso3 === dest ? 'dest' : highlighted.has(p.node) && origin === ALL ? 'dest' : '';
+          const role = p.iso3 === origin ? 'origin' : p.iso3 === dest?.split(':')[1] ? 'dest' : highlighted.has(p.node) && origin === ALL ? 'dest' : '';
           const hub = GFLOW_HUBS[p.node];
           return GF_COPIES.map(dxl => {
             const cx = gfX(gfWrap(p.coordinates[0], lon0) + dxl, lon0);
@@ -3857,12 +3878,12 @@
           if (x > 100 || y < 0 || y > 100) return ''; // zoomed or moved away from it
           return `<div class="gflow-riskpop${y < 45 ? ' is-below' : ''}" data-gflow-riskpop style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%">${riskAreaCard(ins, riskPick.area, riskPick.iso3, riskPick.iso3 ? (riskCountries.get(riskPick.iso3)?.label || riskPick.iso3) : '', transitLine(riskPick.area))}</div>`;
         })() : '';
-        return `<div class="cascade-map-wrap gflow-map-wrap"><svg viewBox="0 0 ${GMAP.W} ${GMAP.H}" class="cascade-map-svg gflow-map-svg" role="img" aria-label="${escapeHtml(origin === ALL ? `${econ} 주요 컨테이너 항로` : `${name(origin)}${direction === 'in' ? '으로 들어오는' : '에서 나가는'} 컨테이너 화물 흐름`)}">
+        return `<div class="cascade-map-wrap gflow-map-wrap"><svg viewBox="0 0 ${GMAP.W} ${GMAP.H}" class="cascade-map-svg gflow-map-svg" role="img" aria-label="${escapeHtml(origin === ALL ? `${econ} 주요 컨테이너 항로` : `${name(origin)}의 컨테이너 화물 흐름`)}">
             <rect width="${GMAP.W}" height="${GMAP.H}" fill="#0b1220" />
             <defs><pattern id="gf-risk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f87171" fill-opacity="0.10" /><line x1="0" y1="0" x2="0" y2="6" stroke="#f87171" stroke-width="1.4" stroke-opacity="0.55" /></pattern></defs>
             <g data-gflow-pan>${showRisk ? riskSeas.map(a => GF_COPIES.map(dx => `<path d="${gflowPath(a.sea_polygon, dx, lon0)}Z" fill="url(#gf-risk-hatch)" stroke="${coverTier(a.cover_tier).color}" stroke-width="${a.cover_tier >= 3 ? 1.3 : 0.8}" stroke-dasharray="3 2" stroke-opacity="0.85" data-gflow-riskarea="${escapeHtml(a.id)}" style="cursor:pointer"><title>${escapeHtml(`전쟁위험 지정 해역 (JWC): ${a.name_ko}${a.polygon_basis === 'circular' ? ' — 회람 좌표 기준' : ' — 개략 경계'} · 눌러서 이유 보기`)}</title></path>`).join('')).join('') : ''}${gflowLand(geo, selectable, origin, lon0, showRisk ? riskCountries : null)}${boxes}${flows}${jwcRings}${ports}${portMarks()}</g>
           </svg>${portBoxHtml()}${showRisk && hasRisk ? `<div class="gflow-tierkey" aria-label="전쟁위험 보험 단계"><strong>전쟁위험 보험 단계</strong>${COVER_TIERS.map(t => `<div><i style="background:${t.tier === 1 ? '#1e293b' : t.tier === 2 ? '#4c1d2a' : t.tier === 3 ? '#7a1b38' : '#7f1d1d'};border-color:${t.color}"></i><b>${t.tier}</b> ${escapeHtml(t.short)}</div>`).join('')}</div>` : ''}${pop}</div>
-          <div class="mix-legend">${origin === ALL && !route ? `<span>선 색 = 정기항로:</span>${LINER_TRADES.map(t => `<span><i style="background:${t.color}"></i>${escapeHtml(t.label)}</span>`).join('')}` : `<span>선 색 = 1위 품목:</span>${legend}`}</div>
+          <div class="mix-legend">${origin === ALL && !route ? `<span>선 색 = 정기항로:</span>${LINER_TRADES.map(t => `<span><i style="background:${t.color}"></i>${escapeHtml(t.label)}</span>`).join('')}` : !route && direction === 'both' ? `<span>선 색 = 방향:</span>${FLOW_DIRS.map(d => `<span><i style="background:${d.color}"></i>${d.name}</span>`).join('')}<span>수출이나 수입만 보면 1위 품목별 색으로 바뀝니다</span>` : `<span>선 색 = 1위 품목:</span>${legend}`}</div>
           <div class="mix-legend"><span>굵기 = ${origin === ALL ? '연간 적재 컨테이너(TEU, 추정)' : '연간 컨테이너 화물액'}</span><span>점선 상자 = 해협·회랑${jwcListed.size ? ' </span><span><i style="background:rgba(248,113,113,.15);border:1px dashed #f87171;border-radius:50%"></i>전쟁위험 지정 해역(JWC)에 걸친 해협' : ''}</span><span><i style="background:transparent;border:1px dashed #a78bfa;border-radius:50%"></i>환적 허브</span><span>지도: 스크롤로 확대·축소, 끌어서 이동</span></div>
           ${hasRisk ? `<div class="mix-legend"><button type="button" class="shipping-link-button" data-gflow-risk aria-pressed="${showRisk}">${showRisk ? '보험상 분쟁 지역 끄기' : '보험상 분쟁 지역 보기'}</button>${showRisk ? `<span><i style="background:#4c1d2a;border:1px solid #9f1239"></i>지정 국가 ${formatNumber([...riskCountries.values()].filter(c => !c.partial).length)}곳 (진할수록 높은 단계)</span><span><i style="background:#2a1c27;border:1px dashed #9f1239"></i>일부 지역만 ${formatNumber([...riskCountries.values()].filter(c => c.partial).length)}곳</span><span><i style="background:repeating-linear-gradient(45deg,rgba(248,113,113,.6) 0 2px,transparent 2px 5px);border:1px dashed #f87171"></i>지정 해역 (회람 좌표)</span><span>JWC ${escapeHtml(ins.jwc.circular || '')} · 지역을 누르면 지정 이유</span>` : ''}</div>` : ''}`;
       };
@@ -4276,7 +4297,7 @@
           <p class="shipping-note">IMF PortWatch 최근 1년(~${escapeHtml(c.latest_date || '')}) 선박 흘수로 추정한 수입·수출 톤과 입항 척수입니다. 품목 칩은 그 항만 해상 교역의 상위 품목군(PortWatch 항만 등록부, 화물 종류 구분 없음)입니다. 환적 화물은 내렸다 다시 실어 수입과 수출에 모두 잡히므로 '환적 허브' 항만의 톤은 그 나라 교역보다 큽니다. 환적 비중은 공개 자료로 나눌 수 없어 추정하지 않고, 잘 알려진 환적 허브만 표시합니다.${c.status === 'stale_fallback' ? ' 이번 주 수집에 실패해 이전 자료입니다.' : ''}</p>`;
       };
 
-      const countryRows = () => pairs.filter(p => (direction === 'in' ? p.destination : p.origin) === origin).sort((a, b) => annual(b) - annual(a));
+      const countryRows = (view = direction) => pairs.filter(p => inDirection(p, origin, view)).sort((a, b) => annual(b) - annual(a));
       const laneDaysText = lane => lane.overland ? ' · 육로·하천' : ` · 해로 ${formatNumber(lane.distance_nm)}nm · 통상 편도 ${usualText(linerDays(lane))}`;
       // Usual days of a country pair, weighted over its port legs; null when it goes by land.
       const pairDays = p => {
@@ -4378,7 +4399,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
           const row = shownLane();
           return row ? voyageBox([{ from: row.lane.a, to: row.lane.b, lane: row.lane, teuGo: row.teuAb, teuBack: row.teuBa }], selLane ? '' : '정기항로 가운데 컨테이너가 가장 많은 바닷길입니다. 지도에서 다른 선을 누르면 그 항로로 바뀝니다.') : '';
         }
-        const p = countryRows().find(x => partnerOf(x) === dest);
+        const p = countryRows().find(x => keyOf(x) === dest);
         return p ? voyageBox(asArray(p.legs).map(l => ({ from: l.a, to: l.b, lane: laneOf(l.a, l.b), share: l.share, teuGo: (p.container_core_teu_est_annualized || 0) * l.share })).sort((x, y) => y.share - x.share)) : '';
       };
 
@@ -4400,7 +4421,8 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
           const lane = laneOf(leg.a, leg.b);
           if (!lane || !asArray(lane.path).length) return null;
           return {
-            key: partnerOf(p), lane, from: leg.a, weight: annual(p) * leg.share, hs2: top(p)[0]?.hs2, active: partnerOf(p) === dest,
+            key: keyOf(p), lane, from: leg.a, weight: annual(p) * leg.share, hs2: top(p)[0]?.hs2, active: keyOf(p) === dest,
+            ...(direction === 'both' ? { dir: dirOf(p, origin), color: flowDir(dirOf(p, origin)).color } : {}),
             title: `${name(p.origin)} → ${name(p.destination)} · 연 ${formatUsdShort(annual(p))}${leg.share < 1 ? ` · 이 경로 ${formatPct(leg.share * 100, 0)}` : ''} · ${lane.overland ? '육로·하천' : laneDaysText(lane).slice(3)}`
           };
         })).filter(Boolean);
@@ -4411,7 +4433,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
         draw();
         mount.querySelector('.flow-voyage')?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
       };
-      const chooseCountry = iso3 => { if (iso3 !== ALL && !selectable.has(iso3)) return; origin = iso3; if (iso3 !== ALL) openGroup = groupOf(iso3); dest = null; route = null; portBox = null; draw(); };
+      const chooseCountry = iso3 => { if (iso3 !== ALL && !selectable.has(iso3)) return; origin = iso3; if (iso3 !== ALL) openGroup = groupOf(iso3); dest = null; direction = 'both'; route = null; portBox = null; draw(); };
       const bindMap = el => {
         el.querySelectorAll('[data-gflow-country]').forEach(x => x.addEventListener('click', () => chooseCountry(x.dataset.gflowCountry)));
         el.querySelectorAll('[data-gflow-pick]').forEach(x => x.addEventListener('click', () => pick(x.dataset.gflowPick)));
@@ -4485,17 +4507,18 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
             + `<p class="shipping-note">행을 누르면 그 항로만 봅니다. 지도에는 항로마다 컨테이너가 많은 바닷길 2~6개를 그렸습니다. 같은 지역 안에서만 도는 화물(연 ${formatTeuShort(intraTeu)})은 이 지도에서 뺐습니다. 아시아 안의 화물은 ‘동북아 ↔ 동남아’ 버튼이나 ‘역내 아시아’ 화면에 있습니다.</p>`;
         } else {
           const rows = countryRows();
-          if (!rows.some(p => partnerOf(p) === dest)) dest = rows[0] ? partnerOf(rows[0]) : null;
-          const total = rows.reduce((s, p) => s + annual(p), 0);
-          detailHtml = detail(rows.find(p => partnerOf(p) === dest));
-          const partnerTable = list => table([direction === 'in' ? '출발국' : '도착국', { label: '컨테이너 화물 (연)', align: 'right' }, { label: '비중', align: 'right' }, '1위 품목', { label: '통상 기간', align: 'right' }],
-            list.map(p => `<tr data-gflow-pick="${escapeHtml(partnerOf(p))}" style="cursor:pointer"${partnerOf(p) === dest ? ' class="is-selected"' : ''}>
-              <td style="font-weight:500;color:#f1f5f9">${escapeHtml(name(partnerOf(p)))}</td>
+          if (!rows.some(p => keyOf(p) === dest)) dest = rows[0] ? keyOf(rows[0]) : null;
+          const totalOf = { out: 0, in: 0 };
+          rows.forEach(p => { totalOf[dirOf(p, origin)] += annual(p); });
+          detailHtml = detail(rows.find(p => keyOf(p) === dest));
+          const partnerTable = list => table(['상대국', { label: '컨테이너 화물 (연)', align: 'right' }, { label: '비중', align: 'right' }, '1위 품목', { label: '통상 기간', align: 'right' }],
+            list.map(p => `<tr data-gflow-pick="${escapeHtml(keyOf(p))}" style="cursor:pointer"${keyOf(p) === dest ? ' class="is-selected"' : ''}>
+              <td style="font-weight:500;color:#f1f5f9">${dirChip(dirOf(p, origin))}${escapeHtml(name(partnerOf(p)))}</td>
               <td style="text-align:right;font-weight:600">${formatUsdShort(annual(p))}</td>
-              <td style="text-align:right">${total ? formatPct(annual(p) / total * 100, 0) : '—'}</td>
+              <td style="text-align:right">${totalOf[dirOf(p, origin)] ? formatPct(annual(p) / totalOf[dirOf(p, origin)] * 100, 0) : '—'}</td>
               <td><small>${escapeHtml(top(p)[0]?.name_ko || '—')}</small></td>${daysCell(pairDays(p))}</tr>`).join(''));
           side = partnerTable(rows.slice(0, 15))
-            + (rows.length > 15 ? `<details class="gflow-more"${rows.findIndex(p => partnerOf(p) === dest) >= 15 ? ' open' : ''}><summary>나머지 ${formatNumber(rows.length - 15)}곳 보기</summary>${partnerTable(rows.slice(15))}</details>` : '');
+            + (rows.length > 15 ? `<details class="gflow-more"${rows.findIndex(p => keyOf(p) === dest) >= 15 ? ' open' : ''}><summary>나머지 ${formatNumber(rows.length - 15)}곳 보기</summary>${partnerTable(rows.slice(15))}</details>` : '');
         }
         mount.innerHTML = `
           <div class="shipping-kpi-grid">
@@ -4512,10 +4535,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
             <div class="shipping-sim-row">
               ${monthSelect()}
             </div>
-            ${origin === ALL || r ? '' : `<div class="shipping-observed-type-controls shipping-sim-row" role="group" aria-label="흐름 방향">
-              <button type="button" data-gflow-direction="out" aria-pressed="${direction === 'out'}">나가는 화물 (수출)</button>
-              <button type="button" data-gflow-direction="in" aria-pressed="${direction === 'in'}">들어오는 화물 (수입)</button>
-            </div>`}
+            ${origin === ALL || r ? '' : dirToggle('gflow-direction', direction, id => formatUsdShort(countryRows(id).reduce((n, p) => n + annual(p), 0)))}
             ${r?.arctic ? `<p class="shipping-note">부산→로테르담을 북극항로·수에즈·희망봉으로 비교하고, 해빙 관측으로 언제 열리는지 봅니다. 컨테이너 교역 통계가 아니라 대체 항로의 조건입니다. 같은 화면이 선대·항로 › 북극항로에도 있습니다.</p>
             <div data-gflow-arctic class="gflow-arctic"></div>` : `<div data-gflow-map></div>
             ${voyageHtml()}
@@ -4543,9 +4563,9 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
         mount.querySelectorAll('[data-gflow-route]').forEach(el => el.addEventListener('click', () => { route = el.dataset.gflowRoute || null; routeLane = null; selLane = null; origin = ALL; resetView(); draw(); }));
         mount.querySelectorAll('[data-gflow-pair]').forEach(el => el.addEventListener('click', () => {
           const [a, b] = el.dataset.gflowPair.split('|');
-          route = null; origin = a; direction = 'out'; dest = b; draw();
+          route = null; origin = a; direction = 'both'; dest = `out:${b}`; draw();
         }));
-        mount.querySelectorAll('[data-gflow-direction]').forEach(el => el.addEventListener('click', () => { direction = el.dataset.gflowDirection; dest = null; draw(); }));
+        mount.querySelectorAll('[data-gflow-direction]').forEach(el => el.addEventListener('click', () => { direction = nextDirection(direction, el.dataset.gflowDirection); dest = null; draw(); }));
         mount.querySelectorAll('.gflow-side [data-gflow-pick]').forEach(el => el.addEventListener('click', () => pick(el.dataset.gflowPick)));
       };
       // Once per mount (draw() replaces only the contents): jump to another shipping view.
@@ -4627,7 +4647,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
       let tc = null;       // a Baltic timecharter route (C14, P6_82, S8...)
       let baltic = null;   // a named (Baltic-index) route
       let origin = ALL;
-      let direction = 'out';
+      let direction = 'both';
       let dest = null;
       let selLane = null;
       let orePair = null;  // port-to-port table: 'coal|AUS|CHN'
@@ -4635,7 +4655,8 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
       let lon0 = GMAP.lon0;
       const view = { k: 1, ty: 0 };
       let openGroup = null; // region opened in the country toggle
-      let colorBy = 'cargo'; // map line colour: cargo | class
+      let colorBy = null; // map line colour the user picked: dir | cargo | class
+      const colorMode = () => origin === ALL ? (colorBy === 'class' ? 'class' : 'cargo') : colorBy || (direction === 'both' ? 'dir' : 'cargo');
       // Korea's coal, port by port (korea_coal_v1.json): the chosen discharge port and loading port.
       let krTo = asArray(krCoal?.discharge)[0]?.id || null;
       let krFrom = null;
@@ -4679,7 +4700,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
         let total = 0;
         allPairs.forEach(p => {
           if (!segIds.has(p.segment) || (st.cls !== 'all' && p.class !== st.cls) || (st.baltic && p.route !== st.baltic) || (st.tc && p.tc !== st.tc)) return;
-          if (st.origin !== ALL) { if ((st.direction === 'in' ? p.destination : p.origin) !== st.origin) return; }
+          if (st.origin !== ALL) { if (!inDirection(p, st.origin, st.direction)) return; }
           else if (!(p.lane && laneByKey.get(p.lane)) || (ps && !inPick(p, ps))) return;
           total += st.origin !== ALL ? p.t : (p.sea_t || 0);
         });
@@ -4695,11 +4716,11 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
           type !== 'all' && [{ type: 'all', sub: 'all', cargo: 'all', cls: 'all' }, '선종 전체로'],
           pick && [{ pick: null }, '주요 항로 해제'],
           (baltic || tc) && [{ baltic: null, tc: null }, '운임지수 항로 해제'],
-          origin !== ALL && [{ direction: direction === 'in' ? 'out' : 'in' }, direction === 'in' ? '나가는 화물(수출)로' : '들어오는 화물(수입)로'],
+          origin !== ALL && direction !== 'both' && [{ direction: 'both' }, '수출·수입 함께'],
           origin !== ALL && [{ origin: ALL }, '나라 해제']
         ].filter(Boolean).map(([over, label]) => ({ over, label, t: tonnesWith(over) })).filter(x => x.t > 0);
         const why = origin !== ALL
-          ? `${escapeHtml(name(origin))}의 ${direction === 'in' ? '수입' : '수출'} 중 '${escapeHtml(filterLabel())}'에 해당하는 흐름이 없습니다.`
+          ? `${escapeHtml(name(origin))}의 ${direction === 'both' ? '수출·수입' : flowDir(direction).short} 중 '${escapeHtml(filterLabel())}'에 해당하는 흐름이 없습니다.`
           : `'${escapeHtml([pick && picks.find(x => x.id === pick)?.label, filterLabel()].filter(Boolean).join(' · '))}'에 해당하는 바닷길 흐름이 없습니다.`;
         return `<div class="shipping-callout bflow-empty"><strong>${why}</strong>
           ${cls !== 'all' && tonnesWith({ cls: 'all' }) > 0 ? ` 이 화물·항로는 ${escapeHtml(clsOf(cls)?.class_ko || '')}로 실어 나르지 않습니다.` : ''}
@@ -4722,7 +4743,6 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
       const tcRoutes = asArray(mix.tc_routes);
       const selectable = new Set(allPairs.flatMap(p => [p.origin, p.destination]));
       const sortedCountries = countries.filter(c => selectable.has(c.iso3)).sort((a, b) => a.name_ko.localeCompare(b.name_ko, 'ko'));
-      const partnerOf = p => direction === 'in' ? p.origin : p.destination;
       const top1 = obj => Object.entries(obj).sort((a, b) => b[1] - a[1])[0]?.[0];
       const sumBy = (rows, key, f) => rows.reduce((acc, p) => { const k = key(p); acc[k] = (acc[k] || 0) + f(p); return acc; }, {});
       const filterLabel = () => {
@@ -4758,12 +4778,12 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
         });
         return [...out.values()].sort((a, b) => b.t - a.t);
       };
-      const countryRows = () => allPairs.filter(p => keep(p) && (direction === 'in' ? p.destination : p.origin) === origin);
+      const countryRows = (view = direction) => allPairs.filter(p => keep(p) && inDirection(p, origin, view));
       const byPartner = () => {
         const out = new Map();
         countryRows().forEach(p => {
-          const k = partnerOf(p);
-          const row = out.get(k) || { key: k, t: 0, sea_t: 0, cls: {}, pairs: [] };
+          const k = flowKey(p, origin);
+          const row = out.get(k) || { key: k, dir: dirOf(p, origin), iso3: k.split(':')[1], t: 0, sea_t: 0, cls: {}, pairs: [] };
           row.t += p.t;
           row.sea_t += p.sea_t || 0;
           if (p.class) row.cls[p.class] = (row.cls[p.class] || 0) + (p.sea_t || 0);
@@ -4777,7 +4797,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
       // labels on the biggest lanes = main cargo · ship size · tonnes.
       const CARGO_SHORT = { iron_ore: '철광석', coal: '석탄', wheat: '밀', corn: '옥수수', soybean: '대두', bauxite: '보크사이트', crude: '원유', products: '석유제품', lng: 'LNG', lpg: 'LPG' };
       const CLASS_SHORT = { vloc: '발레막스', capesize: '케이프', panamax: '파나막스', supramax: '수프라', handysize: '핸디', vlcc: 'VLCC', suezmax: '수에즈막스', aframax: '아프라', lr2: 'LR2', lr1: 'LR1', mr: 'MR', lng: 'LNG선', vlgc: 'VLGC', mgc: 'MGC' };
-      const colorOf = sg => colorBy === 'class' ? clsOf(sg.cls)?.color : segOf(sg.seg)?.color;
+      const colorOf = sg => colorMode() === 'dir' ? flowDir(sg.dir)?.color : colorMode() === 'class' ? clsOf(sg.cls)?.color : segOf(sg.seg)?.color;
       // Projected points of a lane copy, and the point/heading a fraction along it.
       const projected = (path, dx) => {
         const shift = gfWrap(path[0][0], lon0) - path[0][0] + dx;
@@ -4803,6 +4823,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
           const path = sg.lane.a === sg.from ? sg.lane.path : [...sg.lane.path].reverse();
           const width = 0.8 + 6 * Math.sqrt(sg.t / max);
           const color = colorOf(sg) || '#94a3b8';
+          const shift = sideShift(segments, sg, width);
           return GF_COPIES.map(dx => {
             const pts = projected(path, dx);
             if (pts.every(([x]) => x < 0) || pts.every(([x]) => x > GMAP.W)) return '';
@@ -4810,8 +4831,8 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
             const s = 3 + width * 0.7;
             const arrow = pts.length > 1 && sg.t / max > 0.04
               ? `<path d="M${(head.x + Math.cos(head.ang) * s).toFixed(1)},${(head.y + Math.sin(head.ang) * s).toFixed(1)} L${(head.x + Math.cos(head.ang + 2.5) * s).toFixed(1)},${(head.y + Math.sin(head.ang + 2.5) * s).toFixed(1)} L${(head.x + Math.cos(head.ang - 2.5) * s).toFixed(1)},${(head.y + Math.sin(head.ang - 2.5) * s).toFixed(1)}Z" fill="${color}" stroke="#0b1220" stroke-width="0.6" pointer-events="none" />` : '';
-            return `<path d="${gflowPath(path, dx, lon0)}" fill="none" stroke="${color}" stroke-width="${width.toFixed(1)}"
-              stroke-linecap="round" stroke-linejoin="round" opacity="${sg.active ? 0.95 : 0.55}" data-bflow-pick="${escapeHtml(sg.key)}"><title>${escapeHtml(sg.title)}</title></path>${arrow}`;
+            return `<g${shift}><path d="${gflowPath(path, dx, lon0)}" fill="none" stroke="${color}" stroke-width="${width.toFixed(1)}"
+              stroke-linecap="round" stroke-linejoin="round" opacity="${sg.active ? 0.95 : 0.55}" data-bflow-pick="${escapeHtml(sg.key)}"><title>${escapeHtml(sg.title)}</title></path>${arrow}</g>`;
           }).join('');
         }).join('');
         // Labels: biggest lanes first, skip any that would overlap one already placed.
@@ -4822,7 +4843,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
           .filter(sg => { if (!byPort()) return true; const k = [sg.lane.a, sg.lane.b].map(id => ports.get(id)?.iso3).join('|'); return !seenPair.has(k) && !!seenPair.add(k); })
           .slice(0, labelCount).map(sg => {
           const path = sg.lane.a === sg.from ? sg.lane.path : [...sg.lane.path].reverse();
-          const text = `${CARGO_SHORT[sg.seg] || ''}${sg.seg2 ? `+${CARGO_SHORT[sg.seg2] || ''}` : ''} · ${CLASS_SHORT[sg.cls] || ''} ${formatMt(sg.t)} · ${usualText(sailDays(sg.lane, sg.cls, sg.from)).slice(2)}`;
+          const text = `${sg.dir && direction === 'both' ? `${flowDir(sg.dir).short} ` : ''}${CARGO_SHORT[sg.seg] || ''}${sg.seg2 ? `+${CARGO_SHORT[sg.seg2] || ''}` : ''} · ${CLASS_SHORT[sg.cls] || ''} ${formatMt(sg.t)} · ${usualText(sailDays(sg.lane, sg.cls, sg.from)).slice(2)}`;
           const w = text.length * 6.2 + 12;
           const h = 15;
           for (const frac of [0.45, 0.35, 0.55, 0.25, 0.7]) {
@@ -4859,7 +4880,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
         const lit = new Set(segments.filter(s => s.active).flatMap(s => [s.lane.a, s.lane.b]));
         const marks = [...used].map(id => ports.get(id)).filter(Boolean).map(p => {
           const cy = gfY(p.coordinates[1]);
-          const role = p.iso3 === origin ? 'origin' : p.iso3 === dest || lit.has(p.id) ? 'dest' : '';
+          const role = p.iso3 === origin ? 'origin' : p.iso3 === dest?.split(':')[1] || lit.has(p.id) ? 'dest' : '';
           return GF_COPIES.map(dxl => {
             const cx = gfX(gfWrap(p.coordinates[0], lon0) + dxl, lon0);
             if (cx < -10 || cx > GMAP.W + 10) return ''; // an off-frame copy: its label would poke in
@@ -4870,36 +4891,40 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
               <title>${escapeHtml(`${portName(p.id)} — 클릭하면 이 나라의 흐름`)}</title></g>`;
           }).join('');
         }).join('');
-        const legend = colorBy === 'class'
+        const legend = colorMode() === 'dir' ? FLOW_DIRS.map(d => `<span><i style="background:${d.color}"></i>${d.name}</span>`).join('')
+          : colorMode() === 'class'
           ? classesNow().filter(c => segments.some(s => s.cls === c.id)).map(c => `<span><i style="background:${c.color}"></i>${escapeHtml(c.class_ko)}</span>`).join('')
           : segs.filter(x => segments.some(s => s.seg === x.id)).map(x => `<span><i style="background:${x.color}"></i>${escapeHtml(x.name_ko)}</span>`).join('');
         return `<div class="shipping-observed-type-controls shipping-sim-row" role="group" aria-label="선 색 기준" style="margin-bottom:6px">
             <small style="color:#94a3b8;min-width:52px">선 색</small>
-            <button type="button" data-bflow-color="cargo" aria-pressed="${colorBy === 'cargo'}">화물별</button>
-            <button type="button" data-bflow-color="class" aria-pressed="${colorBy === 'class'}">선형(크기)별</button>
+            ${origin === ALL ? '' : `<button type="button" data-bflow-color="dir" aria-pressed="${colorMode() === 'dir'}">수출·수입별</button>`}
+            <button type="button" data-bflow-color="cargo" aria-pressed="${colorMode() === 'cargo'}">화물별</button>
+            <button type="button" data-bflow-color="class" aria-pressed="${colorMode() === 'class'}">선형(크기)별</button>
           </div>
           <div class="cascade-map-wrap"><svg viewBox="0 0 ${GMAP.W} ${GMAP.H}" class="cascade-map-svg gflow-map-svg" role="img" aria-label="${escapeHtml(`${origin === ALL ? '주요 벌크 항로' : `${name(origin)}의 벌크 흐름`} — ${filterLabel()}`)}">
             <rect width="${GMAP.W}" height="${GMAP.H}" fill="#0b1220" />
             <g data-gflow-pan>${gflowLand(geo, selectable, origin, lon0)}${boxes}${flows}${marks}${sts}${labels}</g>
           </svg></div>
-          <div class="mix-legend"><span>선 색 = ${colorBy === 'class' ? '선형(크기)' : '주 화물'}:</span>${legend || '—'}</div>
+          <div class="mix-legend"><span>선 색 = ${{ dir: '방향', class: '선형(크기)', cargo: '주 화물' }[colorMode()]}:</span>${legend || '—'}</div>
           <div class="mix-legend"><span>선 = 항구 사이 실제 바닷길(searoute)</span><span>화살표 = 짐을 싣고 가는 방향</span><span>라벨 = 주 화물 · 주 선형 · 연간 물동량 · 통상 편도 기간(${periodText()} 출항)</span><span>굵기 = 물동량</span><span>점선 상자 = 해협</span><span>스크롤로 확대·축소, 끌어서 이동</span></div>`;
       };
       // One segment per sea lane in view: summed both ways, drawn and labelled
       // in its heavier (laden) direction.
       const segmentsFor = () => {
         const rows = origin === ALL ? viewRows() : countryRows().filter(p => p.lane && laneByKey.get(p.lane));
-        return laneRows(rows).slice(0, byPort() ? 200 : origin === ALL ? 45 : 60).map(r => {
+        // Exports and imports can share a lane: one line for each.
+        const list = origin === ALL ? laneRows(rows) : FLOW_DIRS.flatMap(d => laneRows(rows.filter(p => dirOf(p, origin) === d.id)).map(r => ({ ...r, dir: d.id }))).sort((a, b) => b.t - a.t);
+        return list.slice(0, byPort() ? 200 : origin === ALL ? 45 : 90).map(r => {
           const from = r.ab >= r.ba ? r.lane.a : r.lane.b;
           const seg = top1(r.seg);
           // The ship that carries that cargo, not the lane's busiest ship: LNG never goes on a VLCC.
           const cls = top1(sumBy(r.pairs.map(x => x.p).filter(p => p.segment === seg), p => p.class, p => p.sea_t || 0)) || top1(r.cls);
           // A second cargo worth naming on the label (a quarter of the lane or more).
           const seg2 = Object.entries(r.seg).filter(([id, t]) => id !== seg && t >= r.t * 0.25).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
-          const key = origin === ALL ? r.key : partnerOf(r.pairs[0].p);
+          const key = origin === ALL ? r.key : flowKey(r.pairs[0].p, origin);
           const pairs = [...r.pairs].sort((x, y) => y.p.sea_t - x.p.sea_t).slice(0, 3).map(x => `${name(x.p.origin)}→${name(x.p.destination)} ${segOf(x.p.segment)?.name_ko} ${clsOf(x.p.class)?.class_ko} ${formatMt(x.p.sea_t)}`).join(' / ');
           return {
-            key, lane: r.lane, from, t: r.t, seg, seg2, cls, active: origin === ALL ? r.key === selLane : key === dest,
+            key, dir: r.dir, lane: r.lane, from, t: r.t, seg, seg2, cls, active: origin === ALL ? r.key === selLane : key === dest,
             title: `${portName(from)} → ${portName(from === r.lane.a ? r.lane.b : r.lane.a)} · 연 ${formatMt(r.t)} · 주 화물 ${segOf(seg)?.name_ko} · 주 선형 ${clsOf(cls)?.class_ko} · 해로 ${formatNumber(r.lane.distance_nm)}nm · 통상 편도 ${usualText(sailDays(r.lane, cls, from))}\n${pairs}`
           };
         });
@@ -4989,7 +5014,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
       };
       const pairDetail = row => {
         if (!row) return '<p class="shipping-empty">흐름이나 표의 행을 고르면 그 국가 쌍이 나옵니다.</p>';
-        const [o, d] = direction === 'in' ? [row.key, origin] : [origin, row.key];
+        const [o, d] = row.dir === 'in' ? [row.iso3, origin] : [origin, row.iso3];
         const parents = [...new Set(row.pairs.map(p => p.parent))];
         const sizesOf = p => Object.values(asArray(p.mix).reduce((acc, m) => { const x = acc[m.class] || (acc[m.class] = { ...m, share: 0 }); x.share += m.share; return acc; }, {}));
         const mixLine = p => sizesOf(p).length > 1
@@ -5243,8 +5268,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
         mount.querySelector('.flow-voyage')?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
       };
       const chooseCountry = iso3 => { if (iso3 !== ALL && !selectable.has(iso3)) return; origin = iso3; if (iso3 !== ALL) openGroup = countries.find(c => c.iso3 === iso3)?.group || openGroup; pick = null; dest = null;
-        // Open on the side where the country's cargo is: Korea imports coal, it does not export any.
-        if (iso3 !== ALL) direction = tonnesWith({ direction: 'in' }) > tonnesWith({ direction: 'out' }) ? 'in' : 'out';
+        direction = 'both';
         draw(); };
       // Turn the map so the selected flows sit in the middle (tonnage-weighted
       // circular mean of their port longitudes); the default world view stays put.
@@ -5279,7 +5303,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
         bindPan(el);
       };
       // ---- 한국 석탄: 적재항 × 하역항
-      const krShown = () => !!krCoal && origin === 'KOR' && direction === 'in' && cls === 'all' && segsNow().includes('coal');
+      const krShown = () => !!krCoal && origin === 'KOR' && direction !== 'out' && cls === 'all' && segsNow().includes('coal');
       const krRows = () => {
         const byKey = new Map(asArray(krCoal.lanes).map(l => [l.key, { ...l, sea: 'kr_coal' }]));
         return krCoal.origins.flatMap(o => o.ports.flatMap(p => {
@@ -5354,14 +5378,14 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
         if (origin === ALL && !byPort()) return [];
         const ids = segsNow().filter(id => splitSegs.has(id));
         // Korea's coal has its own port table below.
-        return asArray(mix.pairs).filter(p => p.split && ids.includes(p.segment) && !(krShown() && p.segment === 'coal') && (origin === ALL || (direction === 'in' ? p.destination : p.origin) === origin)).sort((a, b) => b.sea_t - a.sea_t);
+        return asArray(mix.pairs).filter(p => p.split && ids.includes(p.segment) && !(krShown() && p.segment === 'coal') && (origin === ALL || inDirection(p, origin, direction))).sort((a, b) => b.sea_t - a.sea_t);
       };
       const orePanel = () => {
         const list = orePairs();
         if (!list.length) return '';
         const idOf = p => `${p.segment}|${p.origin}|${p.destination}`;
         const many = new Set(list.map(p => p.segment)).size > 1;
-        const pair = list.find(p => idOf(p) === orePair) || (origin !== ALL && list.find(p => (direction === 'in' ? p.origin : p.destination) === dest)) || list[0];
+        const pair = list.find(p => idOf(p) === orePair) || (origin !== ALL && list.find(p => flowKey(p, origin) === dest)) || list[0];
         const cells = new Map();
         pair.mix.forEach(m => {
           const k = `${m.from_port}|${m.to_port}`;
@@ -5464,13 +5488,14 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
         } else {
           const pr = byPartner();
           if (!pr.some(r => r.key === dest)) dest = pr[0]?.key || null;
-          const total = pr.reduce((s, r) => s + r.t, 0);
+          const totalOf = { out: 0, in: 0 };
+          pr.forEach(r => { totalOf[r.dir] += r.t; });
           detailHtml = pairDetail(pr.find(r => r.key === dest));
-          const partnerTable = list => table([direction === 'in' ? '출발국' : '도착국', { label: '물동량 (연)', align: 'right' }, { label: '비중', align: 'right' }, '주 선형', { label: '통상 기간', align: 'right' }],
+          const partnerTable = list => table(['상대국', { label: '물동량 (연)', align: 'right' }, { label: '비중', align: 'right' }, '주 선형', { label: '통상 기간', align: 'right' }],
             list.map(r => `<tr data-bflow-pick="${escapeHtml(r.key)}" style="cursor:pointer"${r.key === dest ? ' class="is-selected"' : ''}>
-              <td style="font-weight:500;color:#f1f5f9">${escapeHtml(name(r.key))}</td>
+              <td style="font-weight:500;color:#f1f5f9">${dirChip(r.dir)}${escapeHtml(name(r.iso3))}</td>
               <td style="text-align:right;font-weight:600">${formatMt(r.t)}</td>
-              <td style="text-align:right">${total ? formatPct(r.t / total * 100, 0) : '—'}</td>
+              <td style="text-align:right">${totalOf[r.dir] ? formatPct(r.t / totalOf[r.dir] * 100, 0) : '—'}</td>
               <td><small><i class="mix-dot" style="background:${clsOf(top1(r.cls))?.color}"></i>${escapeHtml(clsOf(top1(r.cls))?.class_ko || '육로·파이프라인')}</small></td>${(m => daysCell(laneByKey.get(m?.lane), m?.class, m?.from_port))(r.pairs.filter(p => p.lane).sort((x, y) => y.sea_t - x.sea_t)[0])}</tr>`).join(''));
           side = partnerTable(pr.slice(0, 15))
             + (pr.length > 15 ? `<details class="gflow-more"${pr.findIndex(r => r.key === dest) >= 15 ? ' open' : ''}><summary>나머지 ${formatNumber(pr.length - 15)}곳 보기</summary>${partnerTable(pr.slice(15))}</details>` : '')
@@ -5482,7 +5507,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
         const dry = shipTypes.find(t => t.id === 'dry_bulk');
         mount.innerHTML = `
           <div class="shipping-kpi-grid">
-            ${kpi(`${origin !== ALL ? `${name(origin)} ${direction === 'in' ? '수입' : '수출'} · ` : ''}${featuredOn() ? '대표 항로' : filterLabel()} — 해상 물동량 (연)`, formatMt(sum('sea_t')), `UN Comtrade ${escapeHtml(asArray(mix.years).join('·'))}년 중 최신 · 지도에 그린 국가 쌍`)}
+            ${(origin === ALL ? [{ head: '', t: sum('sea_t') }] : FLOW_DIRS.filter(d => direction === 'both' || direction === d.id).map(d => ({ head: `${name(origin)} ${d.short} · `, t: countryRows(d.id).reduce((n, p) => n + (p.sea_t || 0), 0) }))).map(x => kpi(`${x.head}${featuredOn() ? '대표 항로' : filterLabel()} — 해상 물동량 (연)`, x.t > 0 ? formatMt(x.t) : '없음', `UN Comtrade ${escapeHtml(asArray(mix.years).join('·'))}년 중 최신 · 지도에 그린 국가 쌍`)).join('')}
             ${kpi('항차 (연)', formatNumber(sum('voyages'), 0), '대표 선형 1척당 적재량 기준')}
             ${kpi('필요 선박', `약 ${formatNumber(sum('ships'), 0)}척`, '만재 편도 + 빈 배 귀항 + 하역')}
           </div>
@@ -5511,10 +5536,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
             <div class="shipping-sim-row">
               ${monthSelect()}
             </div>
-            ${origin === ALL ? '' : `<div class="shipping-observed-type-controls shipping-sim-row" role="group" aria-label="흐름 방향">
-              <button type="button" data-bflow-direction="out" aria-pressed="${direction === 'out'}">나가는 화물 (수출)</button>
-              <button type="button" data-bflow-direction="in" aria-pressed="${direction === 'in'}">들어오는 화물 (수입)</button>
-            </div>`}
+            ${origin === ALL ? '' : dirToggle('bflow-direction', direction, id => (t => t > 0 ? formatMt(t) : '없음')(countryRows(id).reduce((n, p) => n + (p.sea_t || 0), 0)))}
             ${featuredOn() ? `<p class="shipping-note" style="margin:4px 0">운임지수 구간과 주요 흐름(${formatNumber(routes.length)}개 정의)에 해당하는 노선만 그렸습니다 — 해상 물동량의 ${formatPct(rows.reduce((s, p) => s + p.sea_t, 0) / Math.max(1, drawn().reduce((s, p) => s + p.sea_t, 0)) * 100, 0)}. 선종·크기·화물·주요 항로·나라를 고르면 그 조건의 노선이 모두 나옵니다.</p>` : ''}
             ${emptyHelp()}
             <div data-bflow-map></div>
@@ -5537,7 +5559,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
         drawKrMap();
         mount.querySelectorAll('[data-bflow-krcoal]').forEach(el => el.addEventListener('click', () => {
           type = 'dry_bulk'; sub = 'all'; cargo = 'coal'; cls = 'all'; baltic = null; tc = null;
-          chooseCountry('KOR'); direction = 'in'; draw();
+          chooseCountry('KOR');
           mount.querySelector('[data-bflow-kr-map]')?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
         }));
         mount.querySelectorAll('[data-bflow-ore-pair]').forEach(el => el.addEventListener('click', () => { orePair = el.dataset.bflowOrePair; oreCell = null; draw(); }));
@@ -5552,8 +5574,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
           selLane = null; dest = null;
           if (type === 'all') cls = 'all';
           // A cargo that only moves the other way would leave the map empty.
-          const other = direction === 'in' ? 'out' : 'in';
-          if (origin !== ALL && !(tonnesWith({}) > 0) && tonnesWith({ direction: other }) > 0) direction = other;
+          if (origin !== ALL && direction !== 'both' && !(tonnesWith({}) > 0)) direction = 'both';
           if (cls !== 'all' && !classesShown().some(c => c.id === cls)) cls = 'all';
           if (baltic && type !== 'all' && !routesShown().some(r => r.id === baltic)) baltic = null;
           if (tc && type !== 'all' && (type !== 'dry_bulk' || !tcShown().some(r => r.id === tc))) tc = null;
@@ -5583,7 +5604,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
         mount.querySelector('[data-bflow-baltic-clear]')?.addEventListener('click', () => { baltic = null; reset(); draw(); });
         mount.querySelectorAll('[data-bflow-group]').forEach(el => el.addEventListener('click', () => { openGroup = openGroup === el.dataset.bflowGroup ? null : el.dataset.bflowGroup; draw(); }));
         mount.querySelectorAll('[data-bflow-country-pick]').forEach(el => el.addEventListener('click', () => chooseCountry(el.dataset.bflowCountryPick === origin ? ALL : el.dataset.bflowCountryPick)));
-        mount.querySelectorAll('[data-bflow-direction]').forEach(el => el.addEventListener('click', () => { direction = el.dataset.bflowDirection; dest = null; draw(); }));
+        mount.querySelectorAll('[data-bflow-direction]').forEach(el => el.addEventListener('click', () => { direction = nextDirection(direction, el.dataset.bflowDirection); dest = null; draw(); }));
         const relax = JSON.parse(mount.querySelector('[data-bflow-relax-data]')?.textContent || '[]');
         mount.querySelectorAll('[data-bflow-relax]').forEach(el => el.addEventListener('click', () => {
           const over = relax[Number(el.dataset.bflowRelax)] || {};
@@ -5601,7 +5622,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
         mount.querySelectorAll('.gflow-side [data-bflow-pick]').forEach(el => el.addEventListener('click', () => pickLane(el.dataset.bflowPick)));
         mount.querySelectorAll('[data-bflow-pair]').forEach(el => el.addEventListener('click', () => {
           const [a, b] = el.dataset.bflowPair.split('|');
-          pick = null; origin = a; direction = 'out'; dest = b; draw();
+          pick = null; origin = a; direction = 'both'; dest = `out:${b}`; draw();
         }));
       };
       mount.addEventListener('click', e => {
