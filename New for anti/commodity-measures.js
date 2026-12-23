@@ -1,0 +1,117 @@
+/**
+ * Government steps that move output, per commodity and country (trade map panel).
+ *
+ * Two layers, never mixed: hand-kept measures (who ordered it, on what stated
+ * ground, with what lever) and headlines the engine picked by rule. A measure
+ * whose original text nobody has read is marked auxiliary; so is every
+ * headline. Export bans, quotas and duties are not here -- they live in the
+ * export controls monitor only.
+ *
+ * Data: public/data/commodity_measures_v1.json
+ * Engine: scripts/commodity_measures/measures.py
+ */
+(function () {
+    'use strict';
+
+    const URL_DATA = '/public/data/commodity_measures_v1.json';
+    const HEADLINES = 5;
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const safeUrl = (v) => (/^https?:\/\//i.test(String(v || '')) ? String(v) : '');
+    const link = (url, text) => (safeUrl(url) ? `<a href="${esc(safeUrl(url))}" target="_blank" rel="noopener noreferrer">${esc(text)} ↗</a>` : esc(text));
+
+    let pending = null;
+    let generation = 0;
+    const load = () => {
+        pending ||= fetch(URL_DATA, { cache: 'no-cache' }).then((r) => {
+            if (!r.ok) throw Error('unavailable');
+            return r.json();
+        }).then((doc) => {
+            if (doc.schema_version !== 'commodity_measures_v1') throw Error('schema');
+            return doc;
+        }).catch((error) => { pending = null; throw error; });
+        return pending;
+    };
+
+    const BASIS = { official: '공식', official_unread: '정부 문서 · 원문 확인 전', reported: '보도' };
+    const ARROW = { increase: '↑', decrease: '↓', mixed: '↕', unclear: '·' };
+    const names = (table, keys) => (keys || []).map((k) => table?.[k] || k).join(' · ');
+
+    const badges = (row, labels) => `<span class="cm-badge">${esc(labels.lever[row.lever] || row.lever)}</span>
+        <span class="cm-badge">${esc(labels.scope[row.scope] || row.scope)}</span>
+        <span class="cm-badge cm-${esc(row.supply_effect)}">${esc(ARROW[row.supply_effect] || '')} ${esc(labels.effect[row.supply_effect] || row.supply_effect)}</span>`;
+
+    function measureHtml(m, labels, open) {
+        const events = m.events || [];
+        const last = events[0];
+        const who = (m.issuers || []).join(' · ');
+        return `<details class="cm-item"${open ? ' open' : ''}>
+            <summary><b>${esc(m.name_ko)}</b> <span class="cm-local">${esc(m.name_local)}</span>
+                <span class="cm-when">${last ? `최근 ${esc(last.date)}` : '발동 기록 미조사'}</span>
+                <span class="cm-who">${esc([who, `명분 ${names(labels.grounds, m.grounds)}`, `${ARROW[m.supply_effect]} ${labels.effect[m.supply_effect]}`].filter(Boolean).join(' · '))}</span></summary>
+            <div class="cm-badges">${badges(m, labels)}</div>
+            <p class="cm-text">${esc(m.summary_ko)}</p>
+            ${events.length ? `<ul class="cm-events">${events.map((e) => `<li>${esc(e.date)} · ${link(e.url, e.title_ko)} <span class="cm-basis">${esc(BASIS[e.basis] || '')}</span></li>`).join('')}</ul>` : ''}
+            <div class="cm-src">${m.confirmed ? `공식 확인 ${esc(m.last_verified)}` : '<span class="cm-aux">보조 · 원문 확인 전</span> 현재 효력 미확인'}
+                ${m.effect_basis === 'editorial' ? ' · 공급 영향은 해석' : ''}${m.legal_basis ? ` · 근거 ${esc(m.legal_basis)}` : ''}<br>
+                출처 ${(m.sources || []).map((s) => `${link(s.url, s.label)} (${esc(BASIS[s.basis] || '')})`).join(' · ')}</div>
+        </details>`;
+    }
+
+    function headlinesHtml(rows, labels, withCountry) {
+        if (!rows.length) return '';
+        const one = (s) => `<li>${esc(s.date)} ${withCountry ? `<b>${esc(s.country_ko)}</b> · ` : ''}${link(s.url, s.title_ko || s.title)}
+            <span class="cm-basis">${esc([s.agency, names(labels.grounds, s.grounds), labels.lever[s.lever], labels.effect[s.supply_effect]].filter(Boolean).join(' · '))}</span></li>`;
+        const rest = rows.slice(HEADLINES);
+        return `<p class="cm-head">자동 탐지 기사 <span class="cm-aux">보조 · 제목만 보고 분류</span></p>
+            <ul class="cm-events">${rows.slice(0, HEADLINES).map(one).join('')}</ul>
+            ${rest.length ? `<details class="cm-more"><summary>${rest.length}건 더 보기</summary><ul class="cm-events">${rest.map(one).join('')}</ul></details>` : ''}`;
+    }
+
+    /** Card for one commodity; iso narrows it to one country. Empty string when there is nothing. */
+    function cardHtml(doc, commodity, iso) {
+        const { labels } = doc;
+        const mine = (row) => row.commodities.includes(commodity) && (!iso || row.iso3 === iso);
+        const measures = doc.measures.filter(mine)
+            .sort((a, b) => String(b.events?.[0]?.date || '').localeCompare(String(a.events?.[0]?.date || '')));
+        const signals = doc.signals.filter(mine);
+        if (!measures.length && !signals.length) return '';
+        const steps = measures.filter((m) => m.kind === 'government_measure');
+        const factors = measures.filter((m) => m.kind === 'supply_factor');
+        let body;
+        if (iso) {
+            body = steps.map((m, i) => measureHtml(m, labels, i === 0)).join('')
+                + (factors.length ? `<p class="cm-head">공급 변수 · 정부 조치 아님</p>${factors.map((m) => measureHtml(m, labels, false)).join('')}` : '');
+        } else {
+            const byCountry = new Map();
+            steps.forEach((m) => byCountry.set(m.country_ko, [...(byCountry.get(m.country_ko) || []), m]));
+            body = [...byCountry].map(([country, rows]) => `<p class="cm-head">${esc(country)}</p>${rows.map((m) => measureHtml(m, labels, false)).join('')}`).join('');
+        }
+        return `<p class="section-title">생산 조절 조치 · 부처별</p>
+            <div class="stock-note">안전·환경 등 정부가 내세운 명분과 수단입니다. 실제 의도를 판단하지 않습니다. 수출 규제는 수출통제 모니터에 있습니다.</div>
+            ${body}${headlinesHtml(signals, labels, !iso)}`;
+    }
+
+    async function render(countryName = null) {
+        const token = ++generation;
+        const host = document.getElementById('news-content');
+        if (!host || typeof currentCommodity === 'undefined' || !currentCommodity) return;
+        host.querySelector('[data-commodity-measures]')?.remove();
+        const commodity = currentCommodity;
+        const iso = countryName ? countryCode(countryName) : null;
+        let html;
+        try {
+            html = cardHtml(await load(), commodity, iso);
+        } catch (_) {
+            html = '<p class="section-title">생산 조절 조치</p><div class="stock-note">자료를 불러오지 못했습니다.</div>';
+        }
+        // The reader may have moved on while the file was loading.
+        if (!html || token !== generation || currentCommodity !== commodity || (tradeFocusCountry || null) !== countryName) return;
+        const slot = document.createElement('div');
+        slot.dataset.commodityMeasures = '1';
+        slot.className = 'stock-card cm-card';
+        slot.innerHTML = html;
+        host.appendChild(slot);
+    }
+
+    window.CommodityMeasures = { render, cardHtml };
+}());

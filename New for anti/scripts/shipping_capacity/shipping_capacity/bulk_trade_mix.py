@@ -392,16 +392,33 @@ def tc_for(config: dict[str, Any], cls: str, origin: str, dest: str, a_port: str
     return None
 
 
-def lane_for(lanes_by_key: dict[str, dict[str, Any]], a: str, b: str, vessel: dict[str, Any]) -> dict[str, Any] | None:
-    """The lane this class actually takes: the shortest, or the variant that
-    avoids a passage it cannot use laden (VLCC at Suez, Capesize at Panama)."""
+def class_lane(get: Callable[[list[str]], dict[str, Any] | None], vessel: dict[str, Any], config: dict[str, Any] | None) -> dict[str, Any] | None:
+    """The lane a class takes, asking ``get(restrictions)`` for each variant needed.
 
-    base = lanes_by_key.get(lane_key(a, b))
-    if not base:
-        return None
-    if not any(r in base["corridors"] for r in vessel.get("restrictions", [])):
-        return base
-    return lanes_by_key.get(lane_key(a, b, vessel["restrictions"]))
+    Start from the shortest; close passages the ship cannot use laden and canals not worth
+    their toll, and look again: closing Panama may send the lane through Suez."""
+
+    from shipping_capacity.intra_asia_lanes import toll_restrictions
+
+    rule = (config or {}).get("lanes", {}).get("toll_avoid")
+    shut: set[str] = set()
+    lane = get([])
+    while lane:
+        more = toll_restrictions(lane, rule)
+        if any(r in lane["corridors"] for r in vessel.get("restrictions", [])):
+            more |= set(vessel["restrictions"])
+        if more <= shut:
+            return lane
+        shut |= more
+        lane = get(sorted(shut))
+    return None
+
+
+def lane_for(lanes_by_key: dict[str, dict[str, Any]], a: str, b: str, vessel: dict[str, Any], config: dict[str, Any] | None = None) -> dict[str, Any] | None:
+    """The lane this class actually takes: the shortest, or the variant that avoids a passage
+    it cannot use laden (VLCC at Suez, Capesize at Panama) or a canal not worth its toll."""
+
+    return class_lane(lambda shut: lanes_by_key.get(lane_key(a, b, shut)), vessel, config)
 
 
 def round_trip_days(distance_nm: float, speed_kn: float, port_days: float) -> float:
@@ -439,7 +456,7 @@ def build_lanes(config: dict[str, Any], needed: set[tuple[str, str, str, str, st
     Geography only: a kept lane is reused while its ends still match the
     configured port coordinates."""
 
-    from shipping_capacity.intra_asia_lanes import closure_detours, corridors_crossed, simplify, unwrap
+    from shipping_capacity.intra_asia_lanes import closure_detours, corridors_crossed, simplify, toll_free_extra, unwrap
 
     ports = {p["id"]: p for p in config["ports"]}
     corridors = corridors_config(config)
@@ -472,6 +489,9 @@ def build_lanes(config: dict[str, Any], needed: set[tuple[str, str, str, str, st
         distance = round(float(feature["properties"]["length"]))
         lane = {"key": key, "a": a["id"], "b": b["id"], "distance_nm": distance, "corridors": crossed,
                 "closure_detours": closure_detours(a, b, distance, crossed, corridors, route, extra), "path": path}
+        spare = toll_free_extra(a, b, lane, route, extra, lane_cfg.get("toll_avoid"))
+        if spare is not None:
+            lane["toll_free_extra_nm"] = spare
         if extra_r:
             lane["avoids"] = sorted(set(extra_r))
         out[key] = lane
@@ -483,12 +503,10 @@ def build_lanes(config: dict[str, Any], needed: set[tuple[str, str, str, str, st
         cls = class_for(config, seg, origin, dest, a_id, b_id, base["distance_nm"])[0]
         # The size mix can move part of a pair one size up or down: route those too.
         for c in {cls, neighbour_class(config, cls, 1, seg, (a_id, b_id)), neighbour_class(config, cls, -1, seg, (a_id, b_id))} - {None}:
-            vessel = cls_by_id[c]
-            if any(r in base["corridors"] for r in vessel.get("restrictions", [])):
-                get(a_id, b_id, vessel["restrictions"])
+            class_lane(lambda shut: get(a_id, b_id, shut), cls_by_id[c], config)
     return {"schema_version": "bulk_lanes_v1",
             "method": "searoute shortest sea path between commodity ports; Douglas-Peucker simplified; "
-                      "'#...' variants avoid passages a ship class cannot use laden",
+                      "'#...' variants avoid passages a ship class cannot use laden, or canals not worth their toll",
             "ports": config["ports"], "corridors": corridors,
             "lanes": [out[k] for k in sorted(out)]}
 
@@ -707,7 +725,7 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
         mix = []
         for cls, part in it["parts"]:
             vessel = cls_by_id[cls]
-            lane = lane_for(lane_by_key, it["a"], it["b"], vessel)
+            lane = lane_for(lane_by_key, it["a"], it["b"], vessel, config)
             if not lane:  # variant not routed yet: fall back to the shortest lane
                 lane = lane_by_key[lane_key(it["a"], it["b"])]
             t = sea_t * part

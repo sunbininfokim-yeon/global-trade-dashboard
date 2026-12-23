@@ -1,0 +1,34 @@
+# Commodity measures — 생산 조절 조치 엔진
+
+정부가 안전·환경 등을 명분으로 생산을 조절하는 조치를 품목·국가·부처별로 보여 준다.
+카드: `New for anti/commodity-measures.js` (무역 지도 품목 화면과 국가 화면). 데이터: `public/data/commodity_measures_v1.json`.
+
+```bash
+cd "New for anti/scripts/commodity_measures"
+python3 -m unittest discover -s tests
+python3 measures.py validate
+python3 measures.py build
+```
+
+## 두 층
+
+| 층 | 만드는 방법 | 화면 |
+|---|---|---|
+| `measures` | `catalogue/<ISO3>.json`을 사람이 관리 | 부처, 명분, 수단, 공급 방향, 발동 기록 |
+| `signals` | `commodity_reports_v1.json`의 제목을 규칙으로 분류 | 「자동 탐지 기사 · 보조」 |
+
+`build`는 `commodity_reports.yml`에서 4시간마다 돈다. 신호는 180일 보관하고, 돌 때마다 현재 규칙으로 다시 판정한다.
+
+## 원칙
+
+- **명분(`grounds`)은 당국이 밝힌 이유다.** 숨은 의도를 추정해 적지 않는다. 제목에 이유가 없으면 「명분 미확인」이다.
+- **보도는 보조, 읽은 원문만 공식이다.** `basis`는 `official`(원문을 읽음), `official_unread`(정부 문서를 찾았으나 원문은 못 읽음), `reported`(보도).
+  `official`이 없으면 `status`를 확정할 수 없고 화면에 「보조 · 원문 확인 전」으로 나온다.
+- 공급 방향이 우리 해석이면 `effect_basis: editorial`이고 화면에 「해석」으로 나온다.
+- 수출 금지·쿼터·관세는 넣지 않는다. 수출통제 모니터에만 둔다.
+- 기업이 스스로 줄인 생산, 시황 기사, RKAB를 언급만 한 논평은 신호로 잡지 않는다.
+
+## 한계
+
+- 신호는 제목만 본다. 놓치거나 잘못 분류할 수 있다.
+- 2026-12-23 현재 조치 17건은 모두 원문 확인 전이다. 전 세계 전수 조사가 아니라 중국·인도네시아·호주·칠레·콩고민주공화국만 담았다.

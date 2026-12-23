@@ -52,13 +52,14 @@ jobs:
         run: |
           python -m pip install -q 'searoute==1.6.2'
           python -m shipping_capacity.bulk_trade_mix --fetch-if-stale --port-sizes-if-stale --lanes
+          python -m shipping_capacity.korea_coal
       - name: Commit
         if: github.event_name != 'pull_request'
         working-directory: .
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
-          for f in "New for anti/public/data/bulk_trade_mix_v1.json" "New for anti/public/data/bulk_lanes_v1.json" \
+          for f in "New for anti/public/data/bulk_trade_mix_v1.json" "New for anti/public/data/bulk_lanes_v1.json" "New for anti/public/data/korea_coal_v1.json" \
                    "New for anti/scripts/shipping_capacity/generated/bulk_trade_raw.csv.gz" \
                    "New for anti/scripts/shipping_capacity/generated/bulk_trade_raw_meta.json" \
                    "New for anti/scripts/shipping_capacity/generated/bulk_port_sizes.json"; do
