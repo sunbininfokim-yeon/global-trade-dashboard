@@ -1,0 +1,1133 @@
+{
+ "schema_version": "commodity_measures_v1",
+ "generated_at": "2026-12-23T00:42:46.594022+00:00",
+ "labels": {
+  "grounds": {
+   "safety": "안전",
+   "environment": "환경",
+   "energy": "에너지 절감",
+   "land_permit": "토지·채굴 허가",
+   "resource": "자원 보존",
+   "market_order": "시장 질서·과잉 공급",
+   "supply_security": "국내 공급",
+   "compliance": "불법 단속",
+   "revenue": "재정",
+   "labour": "노동 쟁의",
+   "unstated": "명분 미확인"
+  },
+  "lever": {
+   "inspection": "점검·감찰",
+   "suspension": "조업 정지",
+   "permit": "허가 심사",
+   "quota": "생산 쿼터",
+   "output_target": "생산 목표",
+   "seizure": "환수·압류",
+   "domestic_obligation": "국내 공급 의무",
+   "emission_limit": "배출 한도",
+   "royalty": "로열티",
+   "strike": "파업"
+  },
+  "effect": {
+   "increase": "공급 증가",
+   "decrease": "공급 감소",
+   "mixed": "양방향",
+   "unclear": "영향 불명"
+  },
+  "scope": {
+   "national": "전국",
+   "regional": "지역",
+   "site": "개별 현장"
+  }
+ },
+ "measures": [
+  {
+   "id": "aus-coal-mine-approval",
+   "commodities": [
+    "thermal_coal"
+   ],
+   "kind": "government_measure",
+   "name_ko": "탄광 개발·환경 승인",
+   "name_local": "EPBC / state planning approval",
+   "issuers": [
+    "연방 환경 당국",
+    "주 계획 당국"
+   ],
+   "legal_basis": null,
+   "grounds": [
+    "environment"
+   ],
+   "lever": "permit",
+   "scope": "site",
+   "summary_ko": "탄광 신설과 연장에 주와 연방 승인이 각각 필요하다. 건별 심사이며 전국 생산량을 줄이려는 정책이라는 근거는 찾지 못했다.",
+   "supply_effect": "mixed",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2026-12-02",
+     "action": "issued",
+     "title_ko": "연방, 헌터밸리 오퍼레이션스 연장 승인",
+     "url": "https://www.newcastleherald.com.au/story/9402607/hunter-valley-coal-mine-extension-wins-final-federal-approval/",
+     "basis": "reported"
+    },
+    {
+     "date": "2026-10-07",
+     "action": "suspended",
+     "title_ko": "대법원, 마운트플레전트 확장 승인 무효 유지",
+     "url": "https://www.abc.net.au/news/2026-10-07/mount-pleasant-coal-mine-high-court-ruling/107233650",
+     "basis": "reported"
+    }
+   ],
+   "sources": [
+    {
+     "label": "ABC",
+     "url": "https://www.abc.net.au/news/2026-10-07/mount-pleasant-coal-mine-high-court-ruling/107233650",
+     "basis": "reported"
+    }
+   ],
+   "iso3": "AUS",
+   "country_ko": "호주",
+   "confirmed": false
+  },
+  {
+   "id": "aus-safeguard-mechanism",
+   "commodities": [
+    "thermal_coal",
+    "met_coal"
+   ],
+   "kind": "government_measure",
+   "name_ko": "배출 기준선 제도",
+   "name_local": "Safeguard Mechanism",
+   "issuers": [
+    "연방 기후변화에너지환경수자원부(DCCEEW)"
+   ],
+   "legal_basis": null,
+   "grounds": [
+    "environment"
+   ],
+   "lever": "emission_limit",
+   "scope": "national",
+   "summary_ko": "대규모 배출 시설의 기준선을 2030년까지 해마다 4.9% 낮춘다. 비용 부담이며 생산량을 직접 제한하지 않는다.",
+   "supply_effect": "unclear",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [],
+   "sources": [
+    {
+     "label": "호주 DCCEEW",
+     "url": "https://www.dcceew.gov.au/climate-change/emissions-reporting/national-greenhouse-energy-reporting-scheme/safeguard-mechanism/overview",
+     "basis": "official_unread"
+    }
+   ],
+   "iso3": "AUS",
+   "country_ko": "호주",
+   "confirmed": false
+  },
+  {
+   "id": "aus-coal-royalty",
+   "commodities": [
+    "thermal_coal",
+    "met_coal"
+   ],
+   "kind": "government_measure",
+   "name_ko": "주별 석탄 로열티",
+   "name_local": "Coal royalty (QLD, NSW)",
+   "issuers": [
+    "퀸즐랜드주",
+    "뉴사우스웨일스주"
+   ],
+   "legal_basis": "Mineral Resources (Royalty) Regulation 2025 (QLD)",
+   "grounds": [
+    "revenue"
+   ],
+   "lever": "royalty",
+   "scope": "regional",
+   "summary_ko": "퀸즐랜드는 가격 구간별 누진(톤당 A$300 초과분에 40%), 뉴사우스웨일스는 채굴 방식별 고정 요율이다. 생산량을 직접 제한하지 않는다.",
+   "supply_effect": "unclear",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [],
+   "sources": [
+    {
+     "label": "퀸즐랜드 로열티 규정 2025",
+     "url": "https://www.legislation.qld.gov.au/view/whole/pdf/2026-01-29/sl-2025-0108",
+     "basis": "official_unread"
+    },
+    {
+     "label": "Revenue NSW",
+     "url": "https://www.revenue.nsw.gov.au/help-centre/resources-library/cpn/cpn-032-what-are-mineral-royalties",
+     "basis": "official_unread"
+    }
+   ],
+   "iso3": "AUS",
+   "country_ko": "호주",
+   "confirmed": false
+  },
+  {
+   "id": "aus-coal-industrial-action",
+   "commodities": [
+    "thermal_coal"
+   ],
+   "kind": "supply_factor",
+   "name_ko": "철도·광산 파업",
+   "name_local": "Industrial action",
+   "issuers": [],
+   "legal_basis": null,
+   "grounds": [
+    "labour"
+   ],
+   "lever": "strike",
+   "scope": "regional",
+   "summary_ko": "정부 조치가 아닌 공급 변수다. 헌터밸리 석탄 철도 파업은 공정노동위원회 명령으로 3개월 멈췄다.",
+   "supply_effect": "decrease",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2026-11-26",
+     "action": "suspended",
+     "title_ko": "선로 운영사 ARTC 파업 3개월 정지 명령",
+     "url": "https://www.nationaltribune.com.au/statement-on-decision-by-fair-work-commission-to-suspend-industrial-action-on-artc-s-nsw-network",
+     "basis": "reported"
+    }
+   ],
+   "sources": [
+    {
+     "label": "National Tribune",
+     "url": "https://www.nationaltribune.com.au/statement-on-decision-by-fair-work-commission-to-suspend-industrial-action-on-artc-s-nsw-network",
+     "basis": "reported"
+    }
+   ],
+   "iso3": "AUS",
+   "country_ko": "호주",
+   "confirmed": false
+  },
+  {
+   "id": "chl-los-bronces-suspension",
+   "commodities": [
+    "copper"
+   ],
+   "kind": "government_measure",
+   "name_ko": "로스브론세스 광산 정지",
+   "name_local": "Paralización Los Bronces",
+   "issuers": [
+    "환경감독청(SMA)"
+   ],
+   "legal_basis": null,
+   "grounds": [
+    "environment"
+   ],
+   "lever": "suspension",
+   "scope": "site",
+   "summary_ko": "하천 유출을 이유로 광산과 처리 시설을 10일간 멈추게 했다. 환경법원이 승인했다. 개별 사고 대응이며 전국 감산 정책은 아니다.",
+   "supply_effect": "decrease",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2026-12-19",
+     "action": "suspended",
+     "title_ko": "10일간 조업 정지 명령",
+     "url": "https://www.latercera.com/nacional/noticia/sma-ordena-paralizar-por-10-dias-la-faena-los-bronces-de-anglo-american-tras-nuevo-derrame/",
+     "basis": "reported"
+    }
+   ],
+   "sources": [
+    {
+     "label": "La Tercera",
+     "url": "https://www.latercera.com/nacional/noticia/sma-ordena-paralizar-por-10-dias-la-faena-los-bronces-de-anglo-american-tras-nuevo-derrame/",
+     "basis": "reported"
+    },
+    {
+     "label": "Anglo American 발표",
+     "url": "https://www.angloamerican.com/media/press-releases/2026/19-12-2026",
+     "basis": "reported"
+    }
+   ],
+   "iso3": "CHL",
+   "country_ko": "칠레",
+   "confirmed": false
+  },
+  {
+   "id": "chn-coal-overproduction-check",
+   "commodities": [
+    "thermal_coal",
+    "met_coal"
+   ],
+   "kind": "government_measure",
+   "name_ko": "초과생산 단속",
+   "name_local": "查超产",
+   "issuers": [
+    "국가에너지국"
+   ],
+   "legal_basis": null,
+   "grounds": [
+    "market_order"
+   ],
+   "lever": "inspection",
+   "scope": "national",
+   "summary_ko": "공고된 생산능력을 넘겨 생산한 탄광을 8개 성·자치구에서 점검했다. 시장 질서를 이유로 들었다. 현재도 시행 중인지는 확인하지 못했다.",
+   "supply_effect": "decrease",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2025-07-10",
+     "action": "issued",
+     "title_ko": "탄광 생산 상황 점검 통지",
+     "url": "https://finance.cnr.cn/ycbd/20250723/t20250723_527278135.shtml",
+     "basis": "reported"
+    }
+   ],
+   "sources": [
+    {
+     "label": "중국 央广网 (통지 진위 확인 보도)",
+     "url": "https://finance.cnr.cn/ycbd/20250723/t20250723_527278135.shtml",
+     "basis": "reported"
+    }
+   ],
+   "iso3": "CHN",
+   "country_ko": "중국",
+   "confirmed": false
+  },
+  {
+   "id": "chn-coal-safety-inspection",
+   "commodities": [
+    "thermal_coal",
+    "met_coal"
+   ],
+   "kind": "government_measure",
+   "name_ko": "탄광 안전 점검",
+   "name_local": "煤矿安全监察",
+   "issuers": [
+    "국가광산안전감찰국"
+   ],
+   "legal_basis": "煤矿安全生产条例",
+   "grounds": [
+    "safety"
+   ],
+   "lever": "suspension",
+   "scope": "national",
+   "summary_ko": "산시성 류선위 탄광 폭발(2026-05-22) 뒤 가스 위험을 전면 점검하게 했다. 중대 위험이 나온 탄광은 생산을 멈추고 정비해야 한다.",
+   "supply_effect": "decrease",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2026-09-30",
+     "action": "issued",
+     "title_ko": "탄광 집행 사례 3차 공개",
+     "url": "https://www.chinamine-safety.gov.cn/zfxxgk/fdzdgknr/tzgg/202609/t20260930_718035.shtml",
+     "basis": "official_unread"
+    },
+    {
+     "date": "2026-05-24",
+     "action": "issued",
+     "title_ko": "탄광 가스 방지 강화 긴급 통지",
+     "url": "https://www.chinamine-safety.gov.cn/zfxxgk/fdzdgknr/tzgg/202605/t20260524_604733.shtml",
+     "basis": "official_unread"
+    }
+   ],
+   "sources": [
+    {
+     "label": "중국 국가광산안전감찰국 통지",
+     "url": "https://www.chinamine-safety.gov.cn/zfxxgk/fdzdgknr/tzgg/202605/t20260524_604733.shtml",
+     "basis": "official_unread"
+    }
+   ],
+   "iso3": "CHN",
+   "country_ko": "중국",
+   "confirmed": false
+  },
+  {
+   "id": "chn-coal-supply-assurance",
+   "commodities": [
+    "thermal_coal",
+    "met_coal"
+   ],
+   "kind": "government_measure",
+   "name_ko": "증산·재가동 독려",
+   "name_local": "稳产保供",
+   "issuers": [
+    "국가발전개혁위",
+    "국가에너지국",
+    "국가광산안전감찰국"
+   ],
+   "legal_basis": null,
+   "grounds": [
+    "supply_security"
+   ],
+   "lever": "output_target",
+   "scope": "national",
+   "summary_ko": "안전을 전제로 멈춘 탄광의 재가동과 증산을 독려했다. 앞선 단속과 방향이 반대다.",
+   "supply_effect": "increase",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2026-10-30",
+     "action": "issued",
+     "title_ko": "동절기 석탄 공급 6개 대책, 비축 생산능력 가동",
+     "url": "https://www.nea.gov.cn/20261030/828a2bbc6839446a963ce58718a716ac/c.html",
+     "basis": "official_unread"
+    },
+    {
+     "date": "2026-10-16",
+     "action": "issued",
+     "title_ko": "산시성 탄광 재가동·증산 추진 회의",
+     "url": "https://www.nea.gov.cn/20261016/ebb1791485284508bdef0255346785ff/c.html",
+     "basis": "official_unread"
+    },
+    {
+     "date": "2026-09-18",
+     "action": "issued",
+     "title_ko": "석탄 안정 생산·공급 공동 통지 (게시일)",
+     "url": "https://www.nea.gov.cn/20260918/4b76982ceaba46e7bb364f64b90ee48e/c.html",
+     "basis": "official_unread"
+    }
+   ],
+   "sources": [
+    {
+     "label": "중국 국가에너지국",
+     "url": "https://www.nea.gov.cn/20260918/4b76982ceaba46e7bb364f64b90ee48e/c.html",
+     "basis": "official_unread"
+    }
+   ],
+   "iso3": "CHN",
+   "country_ko": "중국",
+   "confirmed": false
+  },
+  {
+   "id": "chn-steel-output-control",
+   "commodities": [
+    "steel"
+   ],
+   "kind": "government_measure",
+   "name_ko": "조강 생산 감축",
+   "name_local": "粗钢产量压减",
+   "issuers": [
+    "공업정보화부",
+    "자연자원부",
+    "생태환경부",
+    "상무부",
+    "시장감독관리총국"
+   ],
+   "legal_basis": "工信部联原〔2025〕171号",
+   "grounds": [
+    "market_order",
+    "environment"
+   ],
+   "lever": "output_target",
+   "scope": "national",
+   "summary_ko": "2025~2026년 철강 성장 안정 계획에서 신규 증설을 금지하고 연간 생산 감축을 이어 가기로 했다. 초저배출 개조도 함께 요구한다. 기업별 감축량은 확인하지 못했다.",
+   "supply_effect": "decrease",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2025-08-06",
+     "action": "issued",
+     "title_ko": "철강업 성장 안정 업무방안 (2025~2026년)",
+     "url": "https://www.miit.gov.cn/zwgk/zcwj/wjfb/tz/art/2025/art_e0b143ab438a4de4973ba9031c75b673.html",
+     "basis": "official_unread"
+    }
+   ],
+   "sources": [
+    {
+     "label": "중국 공업정보화부 등 5개 부처 통지",
+     "url": "https://www.miit.gov.cn/zwgk/zcwj/wjfb/tz/art/2025/art_e0b143ab438a4de4973ba9031c75b673.html",
+     "basis": "official_unread"
+    }
+   ],
+   "iso3": "CHN",
+   "country_ko": "중국",
+   "confirmed": false
+  },
+  {
+   "id": "chn-industrial-energy-inspection",
+   "commodities": [
+    "steel",
+    "aluminum"
+   ],
+   "kind": "government_measure",
+   "name_ko": "공업 에너지 사용 감찰",
+   "name_local": "工业节能监察",
+   "issuers": [
+    "공업정보화부"
+   ],
+   "legal_basis": "工信厅节函〔2026〕221号",
+   "grounds": [
+    "energy"
+   ],
+   "lever": "inspection",
+   "scope": "national",
+   "summary_ko": "철강·전해알루미늄 등의 에너지 사용 기준 준수를 2026~2027년에 걸쳐 전수 점검한다. 시장에서는 감산 우려가 나왔지만 공식 감산량은 없다.",
+   "supply_effect": "unclear",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2026-05-11",
+     "action": "issued",
+     "title_ko": "2026년도 공업 에너지 절약 감찰 통지",
+     "url": "https://www.miit.gov.cn/jgsj/jns/nyjy/art/2026/art_aa1c17a15ba14f3bb4178d6b2482c4bf.html",
+     "basis": "official_unread"
+    }
+   ],
+   "sources": [
+    {
+     "label": "중국 공업정보화부 판공청 통지",
+     "url": "https://www.miit.gov.cn/jgsj/jns/nyjy/art/2026/art_aa1c17a15ba14f3bb4178d6b2482c4bf.html",
+     "basis": "official_unread"
+    },
+    {
+     "label": "The Edge (감산 우려 보도)",
+     "url": "https://theedgemalaysia.com/node/804971",
+     "basis": "reported"
+    }
+   ],
+   "iso3": "CHN",
+   "country_ko": "중국",
+   "confirmed": false
+  },
+  {
+   "id": "chn-rare-earth-total-control",
+   "commodities": [
+    "rare_earths"
+   ],
+   "kind": "government_measure",
+   "name_ko": "희토류 총량 통제",
+   "name_local": "稀土总量调控",
+   "issuers": [
+    "공업정보화부",
+    "국가발전개혁위",
+    "자연자원부"
+   ],
+   "legal_basis": "工业和信息化部令 第71号",
+   "grounds": [
+    "resource"
+   ],
+   "lever": "quota",
+   "scope": "national",
+   "summary_ko": "채굴과 제련·분리의 연간 총량을 정해 지정 기업에만 배정한다. 위반하면 다음 해 물량이 깎인다. 간접 단속이 아니라 직접 쿼터다.",
+   "supply_effect": "mixed",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2025-07-28",
+     "action": "issued",
+     "title_ko": "희토류 채굴·제련분리 총량 통제 임시 관리방법",
+     "url": "https://www.miit.gov.cn/zcfg/qtl/art/2025/art_ff508817506f4d928dd38ec4ea483b71.html",
+     "basis": "official_unread"
+    }
+   ],
+   "sources": [
+    {
+     "label": "중국 공업정보화부 등 3개 부처령 71호",
+     "url": "https://www.miit.gov.cn/zcfg/qtl/art/2025/art_ff508817506f4d928dd38ec4ea483b71.html",
+     "basis": "official_unread"
+    }
+   ],
+   "iso3": "CHN",
+   "country_ko": "중국",
+   "confirmed": false
+  },
+  {
+   "id": "chn-yichun-lithium-permit",
+   "commodities": [
+    "lithium"
+   ],
+   "kind": "government_measure",
+   "name_ko": "이춘 리튬광산 허가 재심사",
+   "name_local": "宜春锂矿 储量核实",
+   "issuers": [
+    "이춘시 자연자원국"
+   ],
+   "legal_basis": null,
+   "grounds": [
+    "land_permit"
+   ],
+   "lever": "permit",
+   "scope": "regional",
+   "summary_ko": "광산 업체에 매장량 확인 보고서를 다시 내게 했다. CATL 젠샤워 광산은 채굴 허가가 끝나 2025년 8월 멈췄다. 이후 재가동 여부는 보도가 엇갈린다.",
+   "supply_effect": "decrease",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2026-10-22",
+     "action": "issued",
+     "title_ko": "이춘시 생태환경국, 젠샤워 환경평가 승인 예정 공시",
+     "url": "https://finance.sina.com.cn/wm/2026-11-01/doc-inixeuac3242552.shtml",
+     "basis": "reported"
+    },
+    {
+     "date": "2025-08-09",
+     "action": "suspended",
+     "title_ko": "젠샤워 광산 채굴 허가 만료로 조업 중단",
+     "url": "http://www.inewsweek.cn/finance/2025-08-19/26351.shtml",
+     "basis": "reported"
+    }
+   ],
+   "sources": [
+    {
+     "label": "중국신문주간",
+     "url": "http://www.inewsweek.cn/finance/2025-08-19/26351.shtml",
+     "basis": "reported"
+    },
+    {
+     "label": "차이신 (2026-08 정지 상태)",
+     "url": "https://m.caixin.com/m/2026-08-07/102472408.html",
+     "basis": "reported"
+    }
+   ],
+   "iso3": "CHN",
+   "country_ko": "중국",
+   "confirmed": false
+  },
+  {
+   "id": "cod-artisanal-processing-halt",
+   "commodities": [
+    "copper",
+    "cobalt"
+   ],
+   "kind": "government_measure",
+   "name_ko": "수작업 채굴 광물 처리 정지",
+   "name_local": "Suspension du traitement artisanal",
+   "issuers": [
+    "광업부"
+   ],
+   "legal_basis": null,
+   "grounds": [
+    "compliance"
+   ],
+   "lever": "suspension",
+   "scope": "national",
+   "summary_ko": "원산지 추적과 불법 유통 단속을 이유로 수작업 채굴 구리·코발트의 처리와 거래를 멈췄다. 이후 루알라바주에서 일부 풀렸다.",
+   "supply_effect": "decrease",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2025-12-19",
+     "action": "suspended",
+     "title_ko": "수작업 구리·코발트 처리업체 조업 정지령",
+     "url": "https://www.mining.com/web/congo-halts-artisanal-copper-and-cobalt-processing-amid-corruption-crackdown/",
+     "basis": "reported"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Reuters (MINING.COM)",
+     "url": "https://www.mining.com/web/congo-halts-artisanal-copper-and-cobalt-processing-amid-corruption-crackdown/",
+     "basis": "reported"
+    },
+    {
+     "label": "Ecofin (일부 해제)",
+     "url": "https://www.ecofinagency.com/news-industry/0601-51769-drc-partially-lifts-suspension-on-artisanal-copper-cobalt-processing-in-lualaba",
+     "basis": "reported"
+    }
+   ],
+   "iso3": "COD",
+   "country_ko": "콩고민주공화국",
+   "confirmed": false
+  },
+  {
+   "id": "idn-rkab-quota",
+   "commodities": [
+    "thermal_coal",
+    "met_coal",
+    "nickel"
+   ],
+   "kind": "government_measure",
+   "name_ko": "광산 생산계획 승인",
+   "name_local": "RKAB",
+   "issuers": [
+    "에너지광물자원부(ESDM)"
+   ],
+   "legal_basis": "Permen ESDM 17/2025",
+   "grounds": [
+    "market_order",
+    "resource"
+   ],
+   "lever": "quota",
+   "scope": "national",
+   "summary_ko": "광산별 연간 생산량을 정부가 승인한다. 2026년에는 가격 방어와 공급 과잉을 이유로 석탄과 니켈 총량을 줄였고, 이후 일부 늘렸다. 2027년 물량은 아직 확정되지 않았다.",
+   "supply_effect": "mixed",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2026-03-30",
+     "action": "issued",
+     "title_ko": "2026년 석탄 약 5.8억 톤 승인 (보도일)",
+     "url": "https://www.thejakartapost.com/business/2026/03/30/indonesia-approves-580-million-tonne-coal-production-plan-signals-output-boost",
+     "basis": "reported"
+    }
+   ],
+   "sources": [
+    {
+     "label": "ESDM 생산 조정 발표",
+     "url": "https://www.esdm.go.id/id/media-center/arsip-berita/penyesuaian-rkab-perusahaan-tambang-menteri-bahlil-jaga-harga-amankan-cadangan-energi",
+     "basis": "official_unread"
+    },
+    {
+     "label": "Permen ESDM 17/2025",
+     "url": "https://peraturan.bpk.go.id/Details/350283/permen-esdm-no-17-tahun-2025",
+     "basis": "official_unread"
+    },
+    {
+     "label": "Argus (니켈 2026년 축소)",
+     "url": "https://www.argusmedia.com/en/news-and-insights/latest-market-news/2787275-indonesia-to-cut-nickel-mining-quota-in-2026",
+     "basis": "reported"
+    }
+   ],
+   "iso3": "IDN",
+   "country_ko": "인도네시아",
+   "confirmed": false
+  },
+  {
+   "id": "idn-reclamation-guarantee",
+   "commodities": [
+    "thermal_coal",
+    "met_coal",
+    "nickel",
+    "manganese"
+   ],
+   "kind": "government_measure",
+   "name_ko": "복구 보증금 미납 광산 정지",
+   "name_local": "Jaminan reklamasi",
+   "issuers": [
+    "에너지광물자원부(ESDM)"
+   ],
+   "legal_basis": "Permen ESDM 17/2025",
+   "grounds": [
+    "environment"
+   ],
+   "lever": "suspension",
+   "scope": "national",
+   "summary_ko": "광산 복구 보증금을 내지 않은 업체의 허가를 정지했다. 보증금 납부는 연간 생산계획 승인의 조건이기도 하다. 정지가 모두 풀렸는지는 확인하지 못했다.",
+   "supply_effect": "decrease",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2025-09",
+     "action": "suspended",
+     "title_ko": "광업 허가 190건 정지",
+     "url": "https://en.tempo.co/amp/2051999/indonesia-suspends-190-mining-permits-over-reclamation-fund-violations",
+     "basis": "reported"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Tempo",
+     "url": "https://en.tempo.co/amp/2051999/indonesia-suspends-190-mining-permits-over-reclamation-fund-violations",
+     "basis": "reported"
+    },
+    {
+     "label": "Argus (니켈 광산 25곳)",
+     "url": "https://www.argusmedia.com/en/news-and-insights/latest-market-news/2734196-indonesia-halts-25-nickel-mines-in-southeast-sulawesi",
+     "basis": "reported"
+    }
+   ],
+   "iso3": "IDN",
+   "country_ko": "인도네시아",
+   "confirmed": false
+  },
+  {
+   "id": "idn-forest-task-force",
+   "commodities": [
+    "nickel",
+    "thermal_coal",
+    "palm_oil"
+   ],
+   "kind": "government_measure",
+   "name_ko": "산림지역 단속·환수",
+   "name_local": "Satgas PKH",
+   "issuers": [
+    "산림지역 단속 태스크포스(Satgas PKH)"
+   ],
+   "legal_basis": null,
+   "grounds": [
+    "environment",
+    "land_permit"
+   ],
+   "lever": "seizure",
+   "scope": "national",
+   "summary_ko": "산림 허가 없이 쓴 광산과 팜 농장을 환수하고 과징금을 매긴다. 환수한 팜 농장은 국영 아그리나스에 넘겼다. 생산이 얼마나 줄었는지 집계한 자료는 찾지 못했다.",
+   "supply_effect": "unclear",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2026-08-31",
+     "action": "issued",
+     "title_ko": "동칼리만탄 석탄 채굴지 111.71 ha 환수",
+     "url": "https://www.antarafoto.com/view/2853975/the-pkh-task-force-returns-a-forest-area-covering-11171-hectares",
+     "basis": "reported"
+    },
+    {
+     "date": "2026-05-13",
+     "action": "issued",
+     "title_ko": "팜 농장 237만 ha를 국영 아그리나스에 인계",
+     "url": "https://theedgemalaysia.com/node/803394",
+     "basis": "reported"
+    }
+   ],
+   "sources": [
+    {
+     "label": "The Edge",
+     "url": "https://theedgemalaysia.com/node/803394",
+     "basis": "reported"
+    },
+    {
+     "label": "Mongabay",
+     "url": "https://news.mongabay.com/2026/01/indonesia-says-4-million-hectares-of-plantation-mining-lands-reclaimed-in-crackdown/",
+     "basis": "reported"
+    }
+   ],
+   "iso3": "IDN",
+   "country_ko": "인도네시아",
+   "confirmed": false
+  },
+  {
+   "id": "idn-coal-dmo",
+   "commodities": [
+    "thermal_coal"
+   ],
+   "kind": "government_measure",
+   "name_ko": "국내 공급 의무",
+   "name_local": "DMO",
+   "issuers": [
+    "에너지광물자원부(ESDM)"
+   ],
+   "legal_basis": "Kepmen ESDM 267.K/MB.01/2022, 개정 399.K/MB.01/MEM.B/2023",
+   "grounds": [
+    "supply_security"
+   ],
+   "lever": "domestic_obligation",
+   "scope": "national",
+   "summary_ko": "생산량의 일정 비율을 국내에 먼저 공급하게 해 수출 가능 물량이 준다. 2023년 결정은 25%이고, 2026년에 올리겠다는 발언이 있었지만 확정 결정문은 찾지 못했다.",
+   "supply_effect": "decrease",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [],
+   "sources": [
+    {
+     "label": "Kepmen ESDM 267.K/2022",
+     "url": "https://jdih.esdm.go.id/dokumen/download?id=Keputusan+Menteri+ESDM+Nomor+267+K+MB+01+2022+Salinan+Pemenuhan+Batubara.pdf",
+     "basis": "official_unread"
+    },
+    {
+     "label": "Katadata (2023년 개정)",
+     "url": "https://katadata.co.id/berita/energi/656987c0c5c2b/aturan-baru-dmo-batu-bara-sanksi-denda-diganti-dana-kompensasi",
+     "basis": "reported"
+    }
+   ],
+   "iso3": "IDN",
+   "country_ko": "인도네시아",
+   "confirmed": false
+  }
+ ],
+ "signals": [
+  {
+   "id": "2fbf44686023ac8a",
+   "date": "2026-12-20",
+   "iso3": "IND",
+   "country_ko": "인도",
+   "commodities": [
+    "thermal_coal"
+   ],
+   "title": "India coal mine disaster prompts review of private mining contract, safety audits",
+   "title_ko": null,
+   "url": "https://www.mining.com/web/india-coal-mine-disaster-prompts-review-of-private-mining-contract-safety-audits/",
+   "agency": "마이닝닷컴 석탄",
+   "news": true,
+   "lever": "inspection",
+   "grounds": [
+    "safety"
+   ],
+   "supply_effect": "unclear",
+   "measure_ids": []
+  },
+  {
+   "id": "0eca0cd0ea7d1b70",
+   "date": "2026-12-20",
+   "iso3": "IDN",
+   "country_ko": "인도네시아",
+   "commodities": [
+    "nickel"
+   ],
+   "title": "RKAB Nikel Dipangkas, Prospek NCKL, MBMA dan HRUM Dibayangi Kenaikan Biaya Bahan Baku",
+   "title_ko": "니켈 RKAB 삭감, 원자재 비용 증가로 NCKL, MBMA, HRUM 전망에 그림자",
+   "url": "https://insight.kontan.co.id/news/rkab-nikel-dipangkas-prospek-nckl-mbma-dan-hrum-dibayangi-kenaikan-biaya-bahan-baku",
+   "agency": "KONTAN",
+   "news": true,
+   "lever": "quota",
+   "grounds": [
+    "unstated"
+   ],
+   "supply_effect": "decrease",
+   "measure_ids": [
+    "idn-rkab-quota"
+   ]
+  },
+  {
+   "id": "c9986e00848d7fb3",
+   "date": "2026-12-19",
+   "iso3": "CHL",
+   "country_ko": "칠레",
+   "commodities": [
+    "copper"
+   ],
+   "title": "Chile orders suspension of Anglo American's Los Bronces copper mine over environmental damage",
+   "title_ko": null,
+   "url": "https://www.reuters.com/business/environment/chile-orders-suspension-anglo-americans-los-bronces-copper-mine-over-2026-12-19/",
+   "agency": "Reuters",
+   "news": true,
+   "lever": "suspension",
+   "grounds": [
+    "environment"
+   ],
+   "supply_effect": "decrease",
+   "measure_ids": [
+    "chl-los-bronces-suspension"
+   ]
+  },
+  {
+   "id": "c51fc57944db195f",
+   "date": "2026-12-15",
+   "iso3": "IDN",
+   "country_ko": "인도네시아",
+   "commodities": [
+    "nickel"
+   ],
+   "title": "APNI Dukung Pembatasan Produksi Nikel 2027, Ense: Kuota Harus Terukur",
+   "title_ko": "APNI, 2027년 니켈 생산 제한 지지... 엥세(Ense): 쿼터는 측정이 가능해야 한다",
+   "url": "https://nikel.co.id/2026/12/15/apni-dukung-pembatasan-produksi-nikel-2027-ense-kuota-harus-terukur/",
+   "agency": "Media Nikel Indonesia",
+   "news": true,
+   "lever": "quota",
+   "grounds": [
+    "unstated"
+   ],
+   "supply_effect": "decrease",
+   "measure_ids": [
+    "idn-rkab-quota"
+   ]
+  },
+  {
+   "id": "ad7659941df81a25",
+   "date": "2026-12-15",
+   "iso3": "BRA",
+   "country_ko": "브라질",
+   "commodities": [
+    "rare_earths"
+   ],
+   "title": "Brazil court orders halt to almost $1 billion in rare earths projects",
+   "title_ko": null,
+   "url": "https://www.mining.com/brazil-court-orders-halt-to-almost-1-billion-in-rare-earths-projects/",
+   "agency": "마이닝닷컴(광업 전문 매체)",
+   "news": true,
+   "lever": "suspension",
+   "grounds": [
+    "unstated"
+   ],
+   "supply_effect": "decrease",
+   "measure_ids": []
+  },
+  {
+   "id": "8281dc35dca3efcb",
+   "date": "2026-12-15",
+   "iso3": "IDN",
+   "country_ko": "인도네시아",
+   "commodities": [
+    "nickel"
+   ],
+   "title": "Potensi RKAB Batu Bara dan Nikel 2027 Dipangkas, Bagaimana Nasib Ekspansi ANDA?",
+   "title_ko": "2027년 석탄 및 니켈 RKAB 삭감 가능성 속, ANDA의 확장 계획 운명은?",
+   "url": "https://money.kompas.com/read/2026/12/15/125832126/potensi-rkab-batu-bara-dan-nikel-2027-dipangkas-bagaimana-nasib-ekspansi-anda",
+   "agency": "Kompas.com",
+   "news": true,
+   "lever": "quota",
+   "grounds": [
+    "unstated"
+   ],
+   "supply_effect": "decrease",
+   "measure_ids": [
+    "idn-rkab-quota"
+   ]
+  },
+  {
+   "id": "a29e4ccde94d9cc3",
+   "date": "2026-12-14",
+   "iso3": "IDN",
+   "country_ko": "인도네시아",
+   "commodities": [
+    "nickel"
+   ],
+   "title": "Suplai Bijih Nikel ke Smelter Bisa Defisit Efek RKAB 2027 Ditebas",
+   "title_ko": "2027년 RKAB 삭감 여파로 제련소용 니켈 광석 공급 부족 발생 가능",
+   "url": "https://perhapi.or.id/suplai-bijih-nikel-ke-smelter-bisa-defisit-efek-rkab-2027-ditebas/",
+   "agency": "PERHAPI – Perhimpunan Ahli Pertambangan Indonesia",
+   "news": true,
+   "lever": "quota",
+   "grounds": [
+    "unstated"
+   ],
+   "supply_effect": "decrease",
+   "measure_ids": [
+    "idn-rkab-quota"
+   ]
+  },
+  {
+   "id": "9e65e353635acfa6",
+   "date": "2026-12-11",
+   "iso3": "UGA",
+   "country_ko": "우간다",
+   "commodities": [
+    "gold"
+   ],
+   "title": "Uganda: UPDF Orders Suspension of Gold Mining in Ibanda Over Compliance Concerns",
+   "title_ko": null,
+   "url": "https://allafrica.com/stories/202612110138.html",
+   "agency": "올아프리카 광업 뉴스",
+   "news": true,
+   "lever": "suspension",
+   "grounds": [
+    "compliance"
+   ],
+   "supply_effect": "decrease",
+   "measure_ids": []
+  },
+  {
+   "id": "407742e6f4e584b7",
+   "date": "2026-12-11",
+   "iso3": "IDN",
+   "country_ko": "인도네시아",
+   "commodities": [
+    "nickel"
+   ],
+   "title": "Biar Gak Banjir! Produksi Nikel dalam RKAB 2027 Dibatasi 250 Juta Ton",
+   "title_ko": "공급 과잉 방지! 2027년 RKAB 내 니켈 생산량 2억 5천만 톤으로 제한",
+   "url": "https://www.cnbcindonesia.com/news/20261211135531-4-793321/biar-gak-banjir-produksi-nikel-dalam-rkab-2027-dibatasi-250-juta-ton",
+   "agency": "CNBC Indonesia",
+   "news": true,
+   "lever": "quota",
+   "grounds": [
+    "unstated"
+   ],
+   "supply_effect": "decrease",
+   "measure_ids": [
+    "idn-rkab-quota"
+   ]
+  },
+  {
+   "id": "6433ac646ea0d373",
+   "date": "2026-12-10",
+   "iso3": "IDN",
+   "country_ko": "인도네시아",
+   "commodities": [
+    "nickel"
+   ],
+   "title": "Indonesia’s nickel quota cuts push smelters to seek ore from Pacific suppliers",
+   "title_ko": null,
+   "url": "https://indonesiabusinesspost.com/8035/energy-and-resources/indonesia-s-nickel-quota-cuts-push-smelters-to-seek-ore-from-pacific-suppliers",
+   "agency": "Indonesia Business Post",
+   "news": true,
+   "lever": "quota",
+   "grounds": [
+    "unstated"
+   ],
+   "supply_effect": "decrease",
+   "measure_ids": [
+    "idn-rkab-quota"
+   ]
+  },
+  {
+   "id": "723f281651c8a96c",
+   "date": "2026-12-09",
+   "iso3": "IDN",
+   "country_ko": "인도네시아",
+   "commodities": [
+    "nickel"
+   ],
+   "title": "RKAB Nikel 2027 Dipangkas, FINI Sebut Smelter Akan Tekan Produksi",
+   "title_ko": "2027년 니켈 RKAB 삭감으로 제련소가 생산량을 감축할 것이라고 FINI가 밝힘",
+   "url": "https://www.bloombergtechnoz.com/detail-news/130140/rkab-nikel-2027-dipangkas-fini-sebut-smelter-akan-tekan-produksi",
+   "agency": "Bloomberg Technoz",
+   "news": true,
+   "lever": "quota",
+   "grounds": [
+    "unstated"
+   ],
+   "supply_effect": "decrease",
+   "measure_ids": [
+    "idn-rkab-quota"
+   ]
+  },
+  {
+   "id": "30ff510e6258f99e",
+   "date": "2026-12-09",
+   "iso3": "IDN",
+   "country_ko": "인도네시아",
+   "commodities": [
+    "thermal_coal"
+   ],
+   "title": "Catat! Produksi Batu Bara dalam RKAB 2027 Bakal Dibatasi 700 Juta Ton",
+   "title_ko": "참고사항! 2027년 RKAB의 석탄 생산량은 7억 톤으로 제한될 예정임",
+   "url": "https://www.cnbcindonesia.com/news/20261209163417-4-792489/catat-produksi-batu-bara-dalam-rkab-2027-bakal-dibatasi-700-juta-ton",
+   "agency": "CNBC Indonesia",
+   "news": true,
+   "lever": "quota",
+   "grounds": [
+    "unstated"
+   ],
+   "supply_effect": "decrease",
+   "measure_ids": [
+    "idn-rkab-quota"
+   ]
+  },
+  {
+   "id": "3030bd2172e81b42",
+   "date": "2026-12-09",
+   "iso3": "IDN",
+   "country_ko": "인도네시아",
+   "commodities": [
+    "nickel"
+   ],
+   "title": "Indonesia’s ore curbs offer nickel limited support",
+   "title_ko": null,
+   "url": "https://think.ing.com/articles/hold-commodities-outlook-2027-indonesias-ore-curbs-offer-nickel-limited-support/",
+   "agency": "ING THINK Economic and financial analysis | ING THINK",
+   "news": true,
+   "lever": "quota",
+   "grounds": [
+    "unstated"
+   ],
+   "supply_effect": "decrease",
+   "measure_ids": [
+    "idn-rkab-quota"
+   ]
+  }
+ ]
+}

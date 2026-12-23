@@ -1,24 +1,34 @@
-# Commodity measures — 상품별 정부 조치
+# Commodity measures — 생산 조절 조치 엔진
 
-국가 카드에 붙일 정부 조치(단속·쿼터·의무·승인)의 원본과 검증 도구. 시범 범위는 연료탄 × 중국·인도네시아·호주.
-설계는 PR #1416 §2-5, 조사 근거는 PR #1433.
+정부가 안전·환경 등을 명분으로 생산을 조절하는 조치를 품목·국가·부처별로 보여 준다.
+카드: `New for anti/commodity-measures.js` (무역 지도 품목 화면과 국가 화면). 데이터: `public/data/commodity_measures_v1.json`.
 
 ```bash
-python3 "New for anti/scripts/commodity_measures/measures.py" validate
-python3 "New for anti/scripts/commodity_measures/measures.py" candidates thermal_coal
-python3 -m unittest discover -s "New for anti/scripts/commodity_measures/tests"
+cd "New for anti/scripts/commodity_measures"
+python3 -m unittest discover -s tests
+python3 measures.py validate
+python3 measures.py build
 ```
 
-- `catalogue/<품목>.json`이 원본이다. 품목마다 파일 하나. `scripts/`는 배포본에서 빠진다.
-- **지금은 전 항목이 `needs_review`라 `build` 결과가 비어 있다.** 정부 원문을 대조한 항목만 `status`를 바꾸고
-  `sources`와 `last_verified`를 채운다. 비어 있으면 검증이 실패한다.
-- **보도는 보조 근거다.** 출처마다 `basis`를 `official`(읽어 본 정부 원문) 또는 `reported`로 적는다. 공식 출처가 하나도 없으면 공개할 수 없다.
-- `candidates`는 `commodity_reports_v1.json`의 제목에서 후보만 찾는다. 발동 기록은 사람이 원문을 읽고 `events`에 넣는다.
-- 수출 금지·쿼터·수출세·통관은 `route: export_controls`로 나온다. 이 카드에 넣지 않고 수출통제 모니터에서 다룬다.
-- 화면용 JSON과 자동 실행은 아직 없다.
+## 두 층
 
-## 2026-12-23 시험 결과
+| 층 | 만드는 방법 | 화면 |
+|---|---|---|
+| `measures` | `catalogue/<ISO3>.json`을 사람이 관리 | 부처, 명분, 수단, 공급 방향, 발동 기록 |
+| `signals` | `commodity_reports_v1.json`의 제목을 규칙으로 분류 | 「자동 탐지 기사 · 보조」 |
 
-연료탄으로 분류된 43건 중 13건이 걸렸다: 조치 후보 7건, 수출통제 쪽 6건.
-중국은 0건이다. 중국 정부 공고가 수집 소스에 없고, 있는 2건은 시장 기사다.
-조치 후보 7건은 모두 뉴스 검색 경유이며 정부 원문은 아니다. 규칙은 제목만 보므로 놓치는 건이 있을 수 있다.
+`build`는 `commodity_reports.yml`에서 4시간마다 돈다. 신호는 180일 보관하고, 돌 때마다 현재 규칙으로 다시 판정한다.
+
+## 원칙
+
+- **명분(`grounds`)은 당국이 밝힌 이유다.** 숨은 의도를 추정해 적지 않는다. 제목에 이유가 없으면 「명분 미확인」이다.
+- **보도는 보조, 읽은 원문만 공식이다.** `basis`는 `official`(원문을 읽음), `official_unread`(정부 문서를 찾았으나 원문은 못 읽음), `reported`(보도).
+  `official`이 없으면 `status`를 확정할 수 없고 화면에 「보조 · 원문 확인 전」으로 나온다.
+- 공급 방향이 우리 해석이면 `effect_basis: editorial`이고 화면에 「해석」으로 나온다.
+- 수출 금지·쿼터·관세는 넣지 않는다. 수출통제 모니터에만 둔다.
+- 기업이 스스로 줄인 생산, 시황 기사, RKAB를 언급만 한 논평은 신호로 잡지 않는다.
+
+## 한계
+
+- 신호는 제목만 본다. 놓치거나 잘못 분류할 수 있다.
+- 2026-12-23 현재 조치 17건은 모두 원문 확인 전이다. 전 세계 전수 조사가 아니라 중국·인도네시아·호주·칠레·콩고민주공화국만 담았다.

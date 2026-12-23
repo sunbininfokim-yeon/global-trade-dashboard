@@ -40,6 +40,14 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.AI_STUDIO_API_KEY }}
         run: python build_reports.py build --print-stats
+      # Reads the snapshot just built. A failure here must not hold back the
+      # reports; the dashboard keeps showing the previous measures file.
+      - name: Commodity measures
+        continue-on-error: true
+        working-directory: New for anti/scripts/commodity_measures
+        run: |
+          python -m unittest discover -s tests
+          python measures.py build
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -67,7 +75,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "New for anti/public/data/commodity_reports_v1.json"
+          git add "New for anti/public/data/commodity_reports_v1.json" "New for anti/public/data/commodity_measures_v1.json"
           git commit -m "chore: refresh commodity report intel" || exit 0
           # Non-fast-forward race: a bare push drops this refresh when another
           # scheduled job lands a commit on main first. Rebase and retry.

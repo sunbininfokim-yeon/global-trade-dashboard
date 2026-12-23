@@ -1,0 +1,369 @@
+{
+  "schema_version": "commodity_measures_v1",
+  "iso3": "CHN",
+  "country_ko": "중국",
+  "measures": [
+    {
+      "id": "chn-coal-overproduction-check",
+      "commodities": [
+        "thermal_coal",
+        "met_coal"
+      ],
+      "kind": "government_measure",
+      "name_ko": "초과생산 단속",
+      "name_local": "查超产",
+      "issuers": [
+        "국가에너지국"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "market_order"
+      ],
+      "lever": "inspection",
+      "scope": "national",
+      "summary_ko": "공고된 생산능력을 넘겨 생산한 탄광을 8개 성·자치구에서 점검했다. 시장 질서를 이유로 들었다. 현재도 시행 중인지는 확인하지 못했다.",
+      "supply_effect": "decrease",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2025-07-10",
+          "action": "issued",
+          "title_ko": "탄광 생산 상황 점검 통지",
+          "url": "https://finance.cnr.cn/ycbd/20250723/t20250723_527278135.shtml",
+          "basis": "reported"
+        }
+      ],
+      "sources": [
+        {
+          "label": "중국 央广网 (통지 진위 확인 보도)",
+          "url": "https://finance.cnr.cn/ycbd/20250723/t20250723_527278135.shtml",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "查超产",
+        "超能力生产",
+        "煤矿生产情况核查",
+        "\\boverproduction (?:check|crackdown|curb|inspection)"
+      ]
+    },
+    {
+      "id": "chn-coal-safety-inspection",
+      "commodities": [
+        "thermal_coal",
+        "met_coal"
+      ],
+      "kind": "government_measure",
+      "name_ko": "탄광 안전 점검",
+      "name_local": "煤矿安全监察",
+      "issuers": [
+        "국가광산안전감찰국"
+      ],
+      "legal_basis": "煤矿安全生产条例",
+      "grounds": [
+        "safety"
+      ],
+      "lever": "suspension",
+      "scope": "national",
+      "summary_ko": "산시성 류선위 탄광 폭발(2026-05-22) 뒤 가스 위험을 전면 점검하게 했다. 중대 위험이 나온 탄광은 생산을 멈추고 정비해야 한다.",
+      "supply_effect": "decrease",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2026-05-24",
+          "action": "issued",
+          "title_ko": "탄광 가스 방지 강화 긴급 통지",
+          "url": "https://www.chinamine-safety.gov.cn/zfxxgk/fdzdgknr/tzgg/202605/t20260524_604733.shtml",
+          "basis": "official_unread"
+        },
+        {
+          "date": "2026-09-30",
+          "action": "issued",
+          "title_ko": "탄광 집행 사례 3차 공개",
+          "url": "https://www.chinamine-safety.gov.cn/zfxxgk/fdzdgknr/tzgg/202609/t20260930_718035.shtml",
+          "basis": "official_unread"
+        }
+      ],
+      "sources": [
+        {
+          "label": "중국 국가광산안전감찰국 통지",
+          "url": "https://www.chinamine-safety.gov.cn/zfxxgk/fdzdgknr/tzgg/202605/t20260524_604733.shtml",
+          "basis": "official_unread"
+        }
+      ],
+      "match": [
+        "安全监察",
+        "安全督察",
+        "停产整顿",
+        "瓦斯.{0,8}(?:整治|排查)",
+        "\\b(?:mine|coal) safety (?:inspection|check|crackdown|campaign)"
+      ]
+    },
+    {
+      "id": "chn-coal-supply-assurance",
+      "commodities": [
+        "thermal_coal",
+        "met_coal"
+      ],
+      "kind": "government_measure",
+      "name_ko": "증산·재가동 독려",
+      "name_local": "稳产保供",
+      "issuers": [
+        "국가발전개혁위",
+        "국가에너지국",
+        "국가광산안전감찰국"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "supply_security"
+      ],
+      "lever": "output_target",
+      "scope": "national",
+      "summary_ko": "안전을 전제로 멈춘 탄광의 재가동과 증산을 독려했다. 앞선 단속과 방향이 반대다.",
+      "supply_effect": "increase",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2026-09-18",
+          "action": "issued",
+          "title_ko": "석탄 안정 생산·공급 공동 통지 (게시일)",
+          "url": "https://www.nea.gov.cn/20260918/4b76982ceaba46e7bb364f64b90ee48e/c.html",
+          "basis": "official_unread"
+        },
+        {
+          "date": "2026-10-16",
+          "action": "issued",
+          "title_ko": "산시성 탄광 재가동·증산 추진 회의",
+          "url": "https://www.nea.gov.cn/20261016/ebb1791485284508bdef0255346785ff/c.html",
+          "basis": "official_unread"
+        },
+        {
+          "date": "2026-10-30",
+          "action": "issued",
+          "title_ko": "동절기 석탄 공급 6개 대책, 비축 생산능력 가동",
+          "url": "https://www.nea.gov.cn/20261030/828a2bbc6839446a963ce58718a716ac/c.html",
+          "basis": "official_unread"
+        }
+      ],
+      "sources": [
+        {
+          "label": "중국 국가에너지국",
+          "url": "https://www.nea.gov.cn/20260918/4b76982ceaba46e7bb364f64b90ee48e/c.html",
+          "basis": "official_unread"
+        }
+      ],
+      "match": [
+        "保供",
+        "复产",
+        "产能储备",
+        "\\bcoal supply (?:guarantee|assurance|security)",
+        "\\b(?:mines?|coal) (?:to )?(?:restart|resum)"
+      ]
+    },
+    {
+      "id": "chn-steel-output-control",
+      "commodities": [
+        "steel"
+      ],
+      "kind": "government_measure",
+      "name_ko": "조강 생산 감축",
+      "name_local": "粗钢产量压减",
+      "issuers": [
+        "공업정보화부",
+        "자연자원부",
+        "생태환경부",
+        "상무부",
+        "시장감독관리총국"
+      ],
+      "legal_basis": "工信部联原〔2025〕171号",
+      "grounds": [
+        "market_order",
+        "environment"
+      ],
+      "lever": "output_target",
+      "scope": "national",
+      "summary_ko": "2025~2026년 철강 성장 안정 계획에서 신규 증설을 금지하고 연간 생산 감축을 이어 가기로 했다. 초저배출 개조도 함께 요구한다. 기업별 감축량은 확인하지 못했다.",
+      "supply_effect": "decrease",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2025-08-06",
+          "action": "issued",
+          "title_ko": "철강업 성장 안정 업무방안 (2025~2026년)",
+          "url": "https://www.miit.gov.cn/zwgk/zcwj/wjfb/tz/art/2025/art_e0b143ab438a4de4973ba9031c75b673.html",
+          "basis": "official_unread"
+        }
+      ],
+      "sources": [
+        {
+          "label": "중국 공업정보화부 등 5개 부처 통지",
+          "url": "https://www.miit.gov.cn/zwgk/zcwj/wjfb/tz/art/2025/art_e0b143ab438a4de4973ba9031c75b673.html",
+          "basis": "official_unread"
+        }
+      ],
+      "match": [
+        "粗钢.{0,10}(?:压减|调控)",
+        "钢铁.{0,10}限产",
+        "\\b(?:crude )?steel (?:output|production) (?:cut|curb|cap|control)"
+      ]
+    },
+    {
+      "id": "chn-industrial-energy-inspection",
+      "commodities": [
+        "steel",
+        "aluminum"
+      ],
+      "kind": "government_measure",
+      "name_ko": "공업 에너지 사용 감찰",
+      "name_local": "工业节能监察",
+      "issuers": [
+        "공업정보화부"
+      ],
+      "legal_basis": "工信厅节函〔2026〕221号",
+      "grounds": [
+        "energy"
+      ],
+      "lever": "inspection",
+      "scope": "national",
+      "summary_ko": "철강·전해알루미늄 등의 에너지 사용 기준 준수를 2026~2027년에 걸쳐 전수 점검한다. 시장에서는 감산 우려가 나왔지만 공식 감산량은 없다.",
+      "supply_effect": "unclear",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2026-05-11",
+          "action": "issued",
+          "title_ko": "2026년도 공업 에너지 절약 감찰 통지",
+          "url": "https://www.miit.gov.cn/jgsj/jns/nyjy/art/2026/art_aa1c17a15ba14f3bb4178d6b2482c4bf.html",
+          "basis": "official_unread"
+        }
+      ],
+      "sources": [
+        {
+          "label": "중국 공업정보화부 판공청 통지",
+          "url": "https://www.miit.gov.cn/jgsj/jns/nyjy/art/2026/art_aa1c17a15ba14f3bb4178d6b2482c4bf.html",
+          "basis": "official_unread"
+        },
+        {
+          "label": "The Edge (감산 우려 보도)",
+          "url": "https://theedgemalaysia.com/node/804971",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "节能监察",
+        "\\benergy (?:use|consumption|efficiency) (?:inspection|audit)"
+      ]
+    },
+    {
+      "id": "chn-rare-earth-total-control",
+      "commodities": [
+        "rare_earths"
+      ],
+      "kind": "government_measure",
+      "name_ko": "희토류 총량 통제",
+      "name_local": "稀土总量调控",
+      "issuers": [
+        "공업정보화부",
+        "국가발전개혁위",
+        "자연자원부"
+      ],
+      "legal_basis": "工业和信息化部令 第71号",
+      "grounds": [
+        "resource"
+      ],
+      "lever": "quota",
+      "scope": "national",
+      "summary_ko": "채굴과 제련·분리의 연간 총량을 정해 지정 기업에만 배정한다. 위반하면 다음 해 물량이 깎인다. 간접 단속이 아니라 직접 쿼터다.",
+      "supply_effect": "mixed",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2025-07-28",
+          "action": "issued",
+          "title_ko": "희토류 채굴·제련분리 총량 통제 임시 관리방법",
+          "url": "https://www.miit.gov.cn/zcfg/qtl/art/2025/art_ff508817506f4d928dd38ec4ea483b71.html",
+          "basis": "official_unread"
+        }
+      ],
+      "sources": [
+        {
+          "label": "중국 공업정보화부 등 3개 부처령 71호",
+          "url": "https://www.miit.gov.cn/zcfg/qtl/art/2025/art_ff508817506f4d928dd38ec4ea483b71.html",
+          "basis": "official_unread"
+        }
+      ],
+      "match": [
+        "稀土.{0,12}(?:总量|指标)",
+        "\\brare earths? (?:mining |output |production )?quota"
+      ]
+    },
+    {
+      "id": "chn-yichun-lithium-permit",
+      "commodities": [
+        "lithium"
+      ],
+      "kind": "government_measure",
+      "name_ko": "이춘 리튬광산 허가 재심사",
+      "name_local": "宜春锂矿 储量核实",
+      "issuers": [
+        "이춘시 자연자원국"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "land_permit"
+      ],
+      "lever": "permit",
+      "scope": "regional",
+      "summary_ko": "광산 업체에 매장량 확인 보고서를 다시 내게 했다. CATL 젠샤워 광산은 채굴 허가가 끝나 2025년 8월 멈췄다. 이후 재가동 여부는 보도가 엇갈린다.",
+      "supply_effect": "decrease",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2025-08-09",
+          "action": "suspended",
+          "title_ko": "젠샤워 광산 채굴 허가 만료로 조업 중단",
+          "url": "http://www.inewsweek.cn/finance/2025-08-19/26351.shtml",
+          "basis": "reported"
+        },
+        {
+          "date": "2026-10-22",
+          "action": "issued",
+          "title_ko": "이춘시 생태환경국, 젠샤워 환경평가 승인 예정 공시",
+          "url": "https://finance.sina.com.cn/wm/2026-11-01/doc-inixeuac3242552.shtml",
+          "basis": "reported"
+        }
+      ],
+      "sources": [
+        {
+          "label": "중국신문주간",
+          "url": "http://www.inewsweek.cn/finance/2025-08-19/26351.shtml",
+          "basis": "reported"
+        },
+        {
+          "label": "차이신 (2026-08 정지 상태)",
+          "url": "https://m.caixin.com/m/2026-08-07/102472408.html",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "枧下窝",
+        "宜春.{0,12}锂",
+        "\\b(?:Yichun|Jianxiawo)\\b"
+      ]
+    }
+  ]
+}

@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Government measures per commodity: validate, find candidates, build.
+"""Government steps that move commodity output: who ordered them, on what stated ground.
 
-  measures.py validate                 check every catalogue file
-  measures.py candidates thermal_coal  list collected headlines worth a human look
-  measures.py build --out DIR          write only reviewed measures
+  measures.py validate           check catalogue/*.json
+  measures.py build [--out F]    write the dashboard file
 
-A headline that matches a pattern is a candidate, never an event. A person reads
-the source and adds the event to the catalogue.
+Two layers go out and never mix:
+  measures  curated by hand, one file per country in catalogue/
+  signals   found by rule in the headlines commodity_reports already collects
+
+A ground is what the authority said, not a motive we infer. Signals come from
+headlines alone and are always auxiliary.
 """
 import argparse
 import datetime as dt
@@ -17,44 +20,99 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 CATALOGUE = HERE / "catalogue"
-REPORTS = HERE.parents[1] / "public" / "data" / "commodity_reports_v1.json"
+DATA = HERE.parents[1] / "public" / "data"
+REPORTS = DATA / "commodity_reports_v1.json"
+OUT = DATA / "commodity_measures_v1.json"
 SCHEMA = "commodity_measures_v1"
+KEEP_DAYS = 180
 
+LABELS = {
+    "grounds": {
+        "safety": "안전", "environment": "환경", "energy": "에너지 절감", "land_permit": "토지·채굴 허가",
+        "resource": "자원 보존", "market_order": "시장 질서·과잉 공급", "supply_security": "국내 공급",
+        "compliance": "불법 단속", "revenue": "재정", "labour": "노동 쟁의", "unstated": "명분 미확인",
+    },
+    "lever": {
+        "inspection": "점검·감찰", "suspension": "조업 정지", "permit": "허가 심사", "quota": "생산 쿼터",
+        "output_target": "생산 목표", "seizure": "환수·압류", "domestic_obligation": "국내 공급 의무",
+        "emission_limit": "배출 한도", "royalty": "로열티", "strike": "파업",
+    },
+    "effect": {"increase": "공급 증가", "decrease": "공급 감소", "mixed": "양방향", "unclear": "영향 불명"},
+    "scope": {"national": "전국", "regional": "지역", "site": "개별 현장"},
+}
 KINDS = {"government_measure", "supply_factor"}
-EFFECTS = {"increase", "decrease", "mixed", "unclear"}
-EFFECT_BASES = {"document", "editorial"}
 STATUSES = {"in_force", "suspended", "ended", "needs_review"}
 ACTIONS = {"issued", "amended", "suspended", "ended"}
-EVENT_BASES = {"official", "reported"}
-FIELDS = {"id", "iso3", "commodities", "kind", "name_ko", "name_local", "issuer", "legal_basis", "summary_ko",
-          "supply_effect", "effect_basis", "status", "last_verified", "events", "sources", "match"}
+BASES = {"official", "official_unread", "reported"}
+FIELDS = {"id", "commodities", "kind", "name_ko", "name_local", "issuers", "legal_basis", "grounds", "lever", "scope",
+          "summary_ko", "supply_effect", "effect_basis", "status", "last_verified", "events", "sources", "match"}
 
-# Export bans, quotas, duties and clearance belong to the export controls monitor.
-EXPORT_RULE = re.compile(
-    r"export (?:ban|curb|quota|dut|tax|levy|fee|rule|control|restriction|licen)|rules? for .{0,40}exports?\b"
-    r"|(?:ban|curb|vet|fee|levy|dut(?:y|ies)|tax)\w*\b.{0,50}\bexports?\b"
-    r"|(?:larangan|pembatasan|kuota|pengaturan|kebijakan|izin|fee|bea)\b.{0,40}\bekspor|bea keluar|dilarang ekspor"
-    r"|出口(?:禁令|管制|配额|关税)", re.I)
+# --- Headline rules -----------------------------------------------------------
+
+# Trade measures belong to the export controls monitor, not here.
+TRADE = re.compile(
+    r"\bexports?\b|\bimports?\b|tariff|anti-?dumping|countervailing|safeguard dut|\bsanction"
+    r"|\bekspor|\bimpor\b|bea keluar|出口|进口|关税", re.I)
+# Rows about markets, plans and studies that happen to use the same verbs.
+NOISE = re.compile(
+    r"\bshares?\b|\bstocks?\b|\bfutures\b|\bconference\b|\bwebinar\b|\bblog\b|\btrading (?:halt|suspend)"
+    r"|impact statement|notice of (?:intent|availability)|\blawsuit seeks\b", re.I)
+AUTHORITY = re.compile(
+    r"\b(?:governments?|ministry|minister|regulators?|authorit(?:y|ies)|president|court|state|agency|task force|police|army|province)\b"
+    r"|\b(?:ESDM|SMA|MIIT|NDRC|NEA|DGMS|EPA|MSHA|Satgas|Kementerian|Menteri|Pemerintah|Dirjen|Bahlil|Beijing|Jakarta|Kinshasa)\b"
+    r"|国家|工信部|能源局|监察局|发改委|自然资源|生态环境|应急管理|省", re.I)
+LEVERS = (
+    ("seizure", r"\bseiz\w+|\bconfiscat\w+|\bnationali[sz]\w+|\bdisita\b|\bsita\b|\breclaim\w*\b.{0,30}\b(?:mine|land|plantation|hectare)|没收"),
+    ("suspension", r"\b(?:suspend|suspension|halt|shut ?down|shutter|stoppage)\w*|\b(?:orders?|forc\w+)\b.{0,40}\b(?:close|closure|stop)\w*|\bdihentikan\b|\bdibekukan\b|\bpenghentian\b|停产|关停|停工"),
+    ("permit", r"\b(?:revok|cancel|withdr[ae]w)\w*\b.{0,40}\b(?:licen[cs]e|permit|concession)|\b(?:licen[cs]e|permit|concession)s?\b.{0,40}\b(?:revok|cancel|denied|reject)|\bizin\b.{0,30}\bdicabut|\bcabut\b.{0,30}\bizin|吊销"),
+    ("quota", r"\b(?:quotas?|output cap|production cap|output curbs?|production curbs?|ore curbs?)\b|\bRKAB\b|\bkuota produksi\b|\bpembatasan produksi\b|限产|压减|总量控制"),
+    ("inspection", r"\b(?:inspections?|safety audits?|crackdown|safety review)\b|\bpenertiban\b|\brazia\b|督察|监察|核查|排查|整治"),
+)
+LEVERS = tuple((key, re.compile(rx, re.I)) for key, rx in LEVERS)
+GROUNDS = (
+    ("safety", r"\bsafety\b|\baccidents?\b|\bdisasters?\b|\bexplosion|\bcollapse|\bfatal|\bdeaths?\b|\bkecelakaan\b|\bkeselamatan\b|安全|事故|瓦斯"),
+    ("environment", r"\benvironment|\bpollut|\bemission|\bspill|\bwaste\b|\bforest|\bclimate\b|\bwater contamination|\breclamation|\blingkungan\b|\bhutan\b|\breklamasi\b|环保|污染|生态|排放"),
+    ("energy", r"\benergy (?:use|consumption|efficiency|intensity)|\bpower (?:shortage|rationing)|能耗|节能"),
+    ("land_permit", r"\bwithout (?:a )?permits?|\bpermit (?:lapse|violation|expir)|\bland (?:rights|dispute)|储量核实|采矿许可"),
+    ("resource", r"\bdepletion|\bresource (?:conservation|protection)|\bconserv\w+ (?:reserves|resources)"),
+    ("market_order", r"\boversupply|\bovercapacity|\bglut\b|\bprop up prices?|\bsupport prices?|内卷|过剩"),
+    ("compliance", r"\billegal|\bcorruption|\bsmuggl|\btraceab|\bcompliance\b|\bfraud|\bilegal\b|违法|非法"),
+)
+GROUNDS = tuple((key, re.compile(rx, re.I)) for key, rx in GROUNDS)
+# The state undoing an earlier curb. Checked first: "lifts suspension" is not a curb.
+EASING = re.compile(
+    r"\b(?:lift|eas|end|revers|scrap)\w*\b.{0,40}\b(?:suspension|ban|curbs?|halt|restrictions?|moratorium)"
+    r"|\b(?:resum|restart|reopen)\w*|\b(?:rais|increas|expand)\w*\b.{0,30}\bquota|复产|保供|增产", re.I)
 
 
-def is_date(value):
+QUOTA_CUT = re.compile(r"\bcut\w*|\bcurb|\breduc|\blower|\blimits?\b|\bcap\b|pembatasan|dibatasi|pangkas|tebas|压减|限产", re.I)
+
+
+def is_day(value):
     try:
         return isinstance(value, str) and dt.date.fromisoformat(value).isoformat() == value
     except ValueError:
         return False
 
 
+def is_event_date(value):
+    """A day, or a month when the source gives no day."""
+    return is_day(value) or (isinstance(value, str) and re.fullmatch(r"\d{4}-\d{2}", value) is not None and is_day(value + "-01"))
+
+
 def is_url(value):
     return isinstance(value, str) and re.match(r"https?://[^\s/]+", value) is not None
 
 
-def check(doc, commodity):
+def check(doc, iso3, commodities):
     """Return a list of problems; empty means valid."""
     errors, seen = [], set()
     if doc.get("schema_version") != SCHEMA:
         errors.append(f"schema_version must be {SCHEMA}")
-    if doc.get("commodity") != commodity:
-        errors.append(f"commodity must be {commodity}")
+    if doc.get("iso3") != iso3 or not re.fullmatch(r"[A-Z]{3}", iso3):
+        errors.append(f"iso3 must be {iso3}")
+    if not doc.get("country_ko"):
+        errors.append("country_ko is empty")
     for m in doc.get("measures", []):
         mid = m.get("id") or "(no id)"
 
@@ -67,106 +125,153 @@ def check(doc, commodity):
         if mid in seen:
             bad("duplicate id")
         seen.add(mid)
-        if not re.fullmatch(r"[A-Z]{3}", m["iso3"] or ""):
-            bad("iso3 must be three capitals")
-        if commodity not in m["commodities"]:
-            bad(f"commodities must include {commodity}")
-        for key, allowed in (("kind", KINDS), ("supply_effect", EFFECTS), ("effect_basis", EFFECT_BASES), ("status", STATUSES)):
+        if not mid.startswith(iso3.lower() + "-"):
+            bad("id must start with the country code")
+        if not m["commodities"] or set(m["commodities"]) - commodities:
+            bad(f"unknown commodity {sorted(set(m['commodities']) - commodities)}")
+        if not m["grounds"] or set(m["grounds"]) - (set(LABELS["grounds"]) - {"unstated"}):
+            bad(f"grounds {m['grounds']} not allowed")
+        for key, allowed in (("kind", KINDS), ("lever", LABELS["lever"]), ("scope", LABELS["scope"]),
+                             ("supply_effect", LABELS["effect"]), ("effect_basis", {"document", "editorial"}), ("status", STATUSES)):
             if m[key] not in allowed:
                 bad(f"{key} {m[key]!r} not allowed")
         for key in ("name_ko", "name_local", "summary_ko"):
             if not m[key]:
                 bad(f"{key} is empty")
+        if m["kind"] == "government_measure" and not m["issuers"]:
+            bad("a government measure needs an issuer")
         for pattern in m["match"]:
             try:
                 re.compile(pattern)
             except re.error as exc:
                 bad(f"bad pattern {pattern!r}: {exc}")
         for event in m["events"]:
-            if not is_date(event.get("date")):
-                bad("event date must be YYYY-MM-DD")
+            if not is_event_date(event.get("date")):
+                bad("event date must be YYYY-MM-DD or YYYY-MM")
             if event.get("action") not in ACTIONS:
                 bad(f"event action {event.get('action')!r} not allowed")
-            if event.get("basis") not in EVENT_BASES:
+            if event.get("basis") not in BASES:
                 bad(f"event basis {event.get('basis')!r} not allowed")
-            if not is_url(event.get("url")):
-                bad("event has no url")
-            if not event.get("issuer") or not event.get("title_original"):
-                bad("event needs issuer and title_original")
+            if not is_url(event.get("url")) or not event.get("title_ko"):
+                bad("event needs url and title_ko")
+        if not m["sources"]:
+            bad("needs a source")
         for source in m["sources"]:
             if not is_url(source.get("url")) or not source.get("label"):
                 bad("source needs label and url")
-            if source.get("basis") not in EVENT_BASES:
+            if source.get("basis") not in BASES:
                 bad(f"source basis {source.get('basis')!r} not allowed")
-        if m["status"] != "needs_review":
-            # Press reports are auxiliary: they may accompany an official text, not replace it.
-            if not any(s.get("basis") == "official" for s in m["sources"]):
-                bad("a reviewed measure needs an official source")
-            if not is_date(m["last_verified"]):
-                bad("a reviewed measure needs last_verified")
-            if m["kind"] == "government_measure" and not m["issuer"]:
-                bad("a reviewed government measure needs an issuer")
+        # Press reports accompany an official text, they do not replace it.
+        read = any(s.get("basis") == "official" for s in m["sources"])
+        if m["status"] != "needs_review" and not (read and is_day(m["last_verified"])):
+            bad("a confirmed status needs an official source that was read, and last_verified")
+        if m["effect_basis"] == "document" and not read:
+            bad("effect_basis document needs an official source that was read")
     return errors
 
 
-def candidates(doc, reports):
-    """Match collected headlines to measures. Titles only: summaries match too loosely."""
+def subject_countries(item, names):
+    """Countries the headline is about. 'Anglo American' is not the United States."""
+    tagged = item.get("countries", [])
+    if len(tagged) < 2:
+        return tagged
+    title = item["title"]["original"].lower()
+    placed = sorted((title.find(names[iso]["name"].lower()), iso) for iso in tagged if iso in names and names[iso]["name"].lower() in title)
+    return [placed[0][1]] if placed else []
+
+
+def classify(title, measures=(), country=""):
+    """Read one headline. None when it is not a government step on output."""
+    if TRADE.search(title) or NOISE.search(title):
+        return None
+    known = [m for m in measures if any(re.search(p, title, re.I) for p in m["match"])]
+    easing = bool(EASING.search(title))
+    lever = next((key for key, rx in LEVERS if rx.search(title)), None)
+    if not lever and not (easing and known):
+        return None
+    # "Chile orders suspension": the country itself is the authority. A smelter
+    # that halts on its own is not.
+    acts = r"(?:orders?|bans?|suspends?|halts?|revokes?|lifts?|seizes?|cuts?|curbs?)"
+    named = bool(country) and re.search(rf"\b{re.escape(country)}\b(?:[’']s|:)?\s+(?:\w+\s+)?{acts}\b", title, re.I)
+    if not known and not named and not AUTHORITY.search(title) and not re.search(r"\bsafety audits?\b", title, re.I):
+        return None
+    grounds = [key for key, rx in GROUNDS if rx.search(title)]
+    # Naming a quota is not news of one: "waiting for RKAB 2027" says nothing about output.
+    if lever == "quota" and not easing and not QUOTA_CUT.search(title):
+        return None
+    effect = "increase" if easing else "unclear" if lever == "inspection" else "decrease"
+    return {"lever": lever or known[0]["lever"], "grounds": grounds or ["unstated"], "supply_effect": effect,
+            "measure_ids": [m["id"] for m in known]}
+
+
+def signals(reports, catalogue, previous=(), today=None):
+    """Classify current headlines and keep earlier ones that still pass the rules."""
+    today = today or dt.datetime.now(dt.timezone.utc).date()
+    floor = (today - dt.timedelta(days=KEEP_DAYS)).isoformat()
+    names = reports.get("country_names", {})
     board = set(reports.get("boards", {}).get("export_controls", []))
-    rows = []
+    rows = {}
+    for old in previous:
+        rows[old["id"]] = {k: old[k] for k in ("id", "date", "iso3", "country_ko", "commodities", "title", "title_ko", "url", "agency", "news")}
     for item in reports.get("items", []):
-        if doc["commodity"] not in item.get("commodities", []):
+        found = subject_countries(item, names)
+        rows.pop(item["id"], None)
+        if item["id"] in board or len(found) != 1 or not item.get("commodities") or not item.get("published_at"):
             continue
-        title = item["title"]["original"]
-        hits = [m["id"] for m in doc["measures"]
-                if m["iso3"] in item.get("countries", []) and any(re.search(p, title, re.I) for p in m["match"])]
-        to_monitor = item["id"] in board or bool(EXPORT_RULE.search(title))
-        if not hits and not to_monitor:
+        rows[item["id"]] = {
+            "id": item["id"], "date": item["published_at"][:10], "iso3": found[0],
+            "country_ko": names.get(found[0], {}).get("name_ko") or found[0], "commodities": item["commodities"],
+            "title": item["title"]["original"], "title_ko": item["title"].get("ko"), "url": item["url"],
+            "agency": item.get("agency_ko") or item.get("agency") or item["source_id"], "news": item.get("publisher_type") == "news",
+        }
+    out = []
+    for row in rows.values():
+        if row["date"] < floor or not is_url(row["url"]):
             continue
-        rows.append({"date": (item.get("published_at") or "")[:10], "countries": item.get("countries", []),
-                     "source_id": item["source_id"], "title": title, "url": item["url"], "measures": hits,
-                     "route": "export_controls" if to_monitor else "measure"})
-    return sorted(rows, key=lambda r: r["date"], reverse=True)
+        measures = [m for m in catalogue.get(row["iso3"], {}).get("measures", []) if set(m["commodities"]) & set(row["commodities"])]
+        verdict = classify(row["title"], measures, names.get(row["iso3"], {}).get("name", ""))
+        if verdict:
+            out.append({**row, **verdict})
+    return sorted(out, key=lambda r: (r["date"], r["id"]), reverse=True)
 
 
-def public(doc):
-    """Drop unreviewed measures and the internal match patterns."""
-    kept = [{k: v for k, v in m.items() if k != "match"} for m in doc["measures"] if m["status"] != "needs_review"]
-    for m in kept:
-        m["events"] = sorted(m["events"], key=lambda e: e["date"], reverse=True)
-    return {"schema_version": SCHEMA, "commodity": doc["commodity"], "measures": kept}
+def public_measure(m, doc):
+    row = {k: v for k, v in m.items() if k != "match"}
+    row.update(iso3=doc["iso3"], country_ko=doc["country_ko"],
+               confirmed=m["status"] != "needs_review",
+               events=sorted(m["events"], key=lambda e: e["date"], reverse=True))
+    return row
 
 
-def load(commodity):
-    return json.loads((CATALOGUE / f"{commodity}.json").read_text(encoding="utf-8"))
+def load_catalogue():
+    return {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted(CATALOGUE.glob("*.json"))}
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("validate")
-    find = sub.add_parser("candidates")
-    find.add_argument("commodity")
-    find.add_argument("--reports", type=Path, default=REPORTS)
-    make = sub.add_parser("build")
-    make.add_argument("--out", type=Path, required=True)
+    parser.add_argument("command", choices=("validate", "build"))
+    parser.add_argument("--reports", type=Path, default=REPORTS)
+    parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args(argv)
 
-    if args.command == "candidates":
-        reports = json.loads(args.reports.read_text(encoding="utf-8"))
-        print(json.dumps(candidates(load(args.commodity), reports), ensure_ascii=False, indent=1))
-        return 0
-
-    names = sorted(p.stem for p in CATALOGUE.glob("*.json"))
-    problems = [f"{name}: {e}" for name in names for e in check(load(name), name)]
+    reports = json.loads(args.reports.read_text(encoding="utf-8"))
+    catalogue = load_catalogue()
+    known = set(reports["commodity_labels"])
+    problems = [f"{iso}: {e}" for iso, doc in catalogue.items() for e in check(doc, iso, known)]
     if problems:
         print("\n".join(problems), file=sys.stderr)
         return 1
     if args.command == "build":
-        args.out.mkdir(parents=True, exist_ok=True)
-        for name in names:
-            text = json.dumps(public(load(name)), ensure_ascii=False, indent=1)
-            (args.out / f"{name}.json").write_text(text + "\n", encoding="utf-8")
-    print(f"ok: {', '.join(names)}")
+        previous = json.loads(args.out.read_text(encoding="utf-8")).get("signals", []) if args.out.exists() else []
+        doc = {
+            "schema_version": SCHEMA, "generated_at": reports["generated_at"], "labels": LABELS,
+            "measures": [public_measure(m, d) for d in catalogue.values() for m in d["measures"]],
+            "signals": signals(reports, catalogue, previous),
+        }
+        args.out.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(f"{len(doc['measures'])} measures, {len(doc['signals'])} signals")
+    else:
+        print(f"ok: {', '.join(catalogue)}")
     return 0
 
 

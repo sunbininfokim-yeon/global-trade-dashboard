@@ -1,0 +1,38 @@
+'use strict';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const app = path.resolve(__dirname, '../../New for anti');
+const doc = JSON.parse(fs.readFileSync(path.join(app, 'public/data/commodity_measures_v1.json'), 'utf8'));
+const window = {};
+vm.runInNewContext(fs.readFileSync(path.join(app, 'commodity-measures.js'), 'utf8'), { window });
+const { cardHtml } = window.CommodityMeasures;
+
+test('country card shows ministry, stated ground and the auxiliary mark', () => {
+    const html = cardHtml(doc, 'thermal_coal', 'CHN');
+    assert.match(html, /국가광산안전감찰국/);
+    assert.match(html, /명분 안전/);
+    assert.match(html, /보조 · 원문 확인 전/);
+    assert.ok(!html.includes('RKAB'));
+});
+
+test('supply factors are kept apart from government steps', () => {
+    const html = cardHtml(doc, 'thermal_coal', 'AUS');
+    assert.ok(html.indexOf('공급 변수 · 정부 조치 아님') < html.indexOf('철도·광산 파업'));
+    assert.ok(!cardHtml(doc, 'thermal_coal', null).includes('철도·광산 파업'));
+});
+
+test('world card groups by country; nothing to say means no card', () => {
+    const html = cardHtml(doc, 'nickel', null);
+    assert.match(html, /인도네시아/);
+    assert.equal(cardHtml(doc, 'wheat', null), '');
+    assert.equal(cardHtml(doc, 'thermal_coal', 'KOR'), '');
+});
+
+test('text and links from the data are escaped', () => {
+    const bad = { ...doc, measures: [], signals: [{ iso3: 'CHL', country_ko: '<i>x</i>', commodities: ['copper'], date: '2026-12-19', title: '<img src=x>', url: 'javascript:alert(1)', agency: 'a', lever: 'suspension', grounds: ['safety'], supply_effect: 'decrease' }] };
+    const html = cardHtml(bad, 'copper', null);
+    assert.ok(!html.includes('<img') && !html.includes('<i>') && !html.includes('javascript:'));
+});
