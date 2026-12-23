@@ -413,3 +413,10 @@ python3 -B refresh_northeast_asia.py --cache DIR            # 차이만 확인. 
 두 명령 모두 다른 나라 값이 커밋된 JSON과 다르면 중단한다.
 
 북한 자료는 `deferred/PRK.json`에 보관만 한다. 앱과 빌드는 읽지 않는다. `north_korea_deferred.py --offline DIR --cache DIR`로 다시 만든다. USGS가 추정 표시를 하지 않은 철광석·조강 12건은 원출처가 한국은행 북한 추정치라 추정으로 적었다.
+
+## 항만의 석탄·LNG 터미널 · 2026-12-24
+
+- `port_terminals.py`가 GEM 석탄 터미널(GCTT 2024-12)과 LNG 터미널(GGIT 2026-10)을 같은 나라의 가장 가까운 항만(10km 안)에 연결해 `public/data/port_terminals_v1.json`을 만든다. 거리로 이은 것이며 항만 소속의 확인이 아니다.
+- 처리용량은 물량이나 생산량이 아니다. 단계별로 원문 단위 그대로 두고 더하지 않는다. `*`, 빈칸, 0은 미확보다.
+- 취소·보류·폐쇄 단계, 좌표나 국가가 없는 행은 넣지 않고 `summary.left_out`에 수만 남긴다. 위치가 근사인 터미널은 `accuracy`로 구분한다.
+- 원본은 `~/.cache/resource_monitor/gctt.xlsx`, `ggit_lng.xlsx`에 두고 커밋하지 않는다. `python3 -B port_terminals.py --write`
