@@ -1,12 +1,12 @@
 """Monthly sea state on the bulk and container lanes -> extra sailing days by departure month.
 
-Significant wave height from the WAVEWATCH III global model (ERDDAP, no key), sampled
-every ~3 days over the last five years on a 2.5 degree grid. Wave height becomes a Beaufort
+Significant wave height from NOAA GFS-Wave (WAVEWATCH III, AWS Open Data, no key), one
+analysis every three days over the last five years, sampled on a 2.5 degree grid. Wave height becomes a Beaufort
 number, and each lane keeps, per calendar month, the lane average of BN and BN^6.5. Those
 two numbers are all the speed-loss formula needs, so the browser can price any ship size.
 The formula sets the shape (month, lane, ship size); one factor sets the level, so that the
-yearly mean matches the allowance voyage estimates use. ``c`` is the share of the lane the
-wave model covers (it has no Mediterranean, Red Sea or Persian Gulf):
+yearly mean matches the allowance voyage estimates use. ``c`` is the share of the lane with
+wave data:
 
     loss = c1 * mean(BN) + c2 * mean(BN^6.5)      days = distance / speed / (1 - loss)
 
@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
-import io
 import json
 import math
 import sys
@@ -34,7 +33,7 @@ PUBLIC = ROOT.parents[1] / "public" / "data"
 CONFIG_PATH = ROOT / "config" / "sea_state.json"
 OUTPUT_PATH = PUBLIC / "sea_state_monthly_v1.json"
 WEEKLY_PATH = PUBLIC / "sea_state_weekly_v1.json"
-LANE_FILES = {"bulk": PUBLIC / "bulk_lanes_v1.json", "box": PUBLIC / "global_lanes_v1.json"}
+LANE_FILES = {"bulk": PUBLIC / "bulk_lanes_v1.json", "box": PUBLIC / "global_lanes_v1.json", "kr_coal": PUBLIC / "korea_coal_v1.json"}
 # Probable wave height (m) at Beaufort 0..11 in the open sea (WMO table).
 BEAUFORT_M = [0, 0.1, 0.2, 0.6, 1.0, 2.0, 3.0, 4.0, 5.5, 7.0, 9.0, 11.5]
 M2_SCALE = 1000
@@ -69,57 +68,95 @@ def month_windows(today: date, years: int) -> list[tuple[int, int]]:
     return [divmod(i, 12)[0:1] + (i % 12 + 1,) for i in range(index - years * 12, index)]
 
 
-def request_url(endpoint: dict[str, str], config: dict[str, Any], year: int, month: int) -> str:
-    end = date(year + month // 12, month % 12 + 1, 1).toordinal() - 1
-    t = f"[({year}-{month:02d}-01T00:00:00Z):{config['time_stride_h']}:({date.fromordinal(end).isoformat()}T23:00:00Z)]"
-    s = config["grid_stride"]
-    lat = f"[({config['lat'][0]}):{s}:({config['lat'][1]})]"
-    query = f"{endpoint['variable']}{t}[(0.0)]{lat}[(0.0):{s}:(359.5)]"
-    return f"{endpoint['base']}.nc?" + urllib.request.quote(query, safe="():,")
+def gfs_url(config: dict[str, Any], cycle: datetime, step: int) -> str:
+    return config["source"]["pattern"].format(day=f"{cycle:%Y%m%d}", hour=f"{cycle:%H}", step=step)
 
 
-def read_grid(blob: bytes, variable: str) -> tuple[list[float], list[float], Any]:
+def wave_range(index: str, field: str = "HTSGW:surface") -> tuple[int, int | None]:
+    """Byte range of the significant-wave-height message in a GRIB2 file, from its .idx."""
+
+    rows = [line.split(":") for line in index.splitlines() if line.strip()]
+    for i, row in enumerate(rows):
+        if ":".join(row[3:5]) == field:
+            return int(row[1]), int(rows[i + 1][1]) - 1 if i + 1 < len(rows) else None
+    raise ValueError(f"{field} not in index")
+
+
+def decode_wave(message: bytes, lats: list[float], lons: list[float]) -> Any:
+    """One GRIB2 wave-height field, sampled at the collector's grid points; land is NaN."""
+
+    import eccodes
     import numpy as np
-    from scipy.io import netcdf_file
 
-    nc = netcdf_file(io.BytesIO(blob), mmap=False)
-    data = np.array(nc.variables[variable][:], dtype="float64")
-    lats = [float(x) for x in nc.variables["latitude"][:]]
-    lons = [float(x) for x in nc.variables["longitude"][:]]
-    data = data.reshape((-1, len(lats), len(lons)))
-    data[(data < 0) | (data > 40)] = np.nan
-    return lats, lons, data
+    h = eccodes.codes_new_from_message(message)
+    try:
+        eccodes.codes_set(h, "missingValue", 9999)
+        ni, nj = eccodes.codes_get(h, "Ni"), eccodes.codes_get(h, "Nj")
+        first_lat, first_lon = (eccodes.codes_get(h, k) for k in ("latitudeOfFirstGridPointInDegrees", "longitudeOfFirstGridPointInDegrees"))
+        step = eccodes.codes_get(h, "iDirectionIncrementInDegrees")
+        sign = 1 if eccodes.codes_get(h, "jScansPositively") else -1
+        field = eccodes.codes_get_values(h).reshape(nj, ni)
+    finally:
+        eccodes.codes_release(h)
+    rows = [round((lat - first_lat) * sign / step) for lat in lats]
+    cols = [round(((lon - first_lon) % 360) / step) % ni for lon in lons]
+    out = field[np.ix_(rows, cols)].astype("float64")
+    out[(out < 0) | (out > 40)] = np.nan
+    return out
 
 
-def download(url: str, timeout: int = 90) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "sea-state-collector"})
-    with urllib.request.urlopen(req, timeout=timeout) as res:  # noqa: S310 — fixed https hosts
+def download_range(url: str, span: tuple[int, int | None] | None = None, timeout: int = 60) -> bytes:
+    headers = {"User-Agent": "sea-state-collector"}
+    if span:
+        headers["Range"] = f"bytes={span[0]}-{'' if span[1] is None else span[1]}"
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=timeout) as res:  # noqa: S310
         return res.read()
 
 
-def fetch_months(config: dict[str, Any], months: Iterable[tuple[int, int]],
-                 get: Callable[[str], bytes] = download, sleep: Callable[[float], None] = time.sleep) -> dict[tuple[int, int], Any]:
-    """(year, month) -> (lats, lons, snapshots). A month no server can give is left out."""
+def sample_grid(config: dict[str, Any]) -> tuple[list[float], list[float]]:
+    import numpy as np
 
-    def one(key: tuple[int, int]) -> tuple[tuple[int, int], Any]:
-        for endpoint in config["source"]["endpoints"]:
-            try:
-                return key, read_grid(get(request_url(endpoint, config, *key)), endpoint["variable"])
-            except Exception as exc:  # noqa: BLE001 — next mirror
-                print(f"{key[0]}-{key[1]:02d} {endpoint['base'].split('/')[2]}: {exc}", file=sys.stderr)
-                sleep(2)
-        return key, None
+    grid = config["grid_stride"] * 0.5
+    return ([float(x) for x in np.arange(config["lat"][0], config["lat"][1] + 0.01, grid)], [float(x) for x in np.arange(0, 360, grid)])
 
-    out: dict[tuple[int, int], Any] = {}
-    todo = list(months)
-    for attempt in range(2):  # a second pass for months lost to a server hiccup
-        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
-            out.update({k: grid for k, grid in pool.map(one, todo) if grid is not None})
-        todo = [k for k in todo if k not in out]
-        if not todo:
-            break
-        sleep(20)
-    return out
+
+def read_field(config: dict[str, Any], cycle: datetime, step: int, get: Callable[..., bytes], decode: Callable[..., Any],
+               sleep: Callable[[float], None] = time.sleep) -> Any:
+    """Wave height at the sample points from one GFS-Wave file, or None when there is no such file."""
+
+    lats, lons = sample_grid(config)
+    url = gfs_url(config, cycle, step)
+    for _ in range(3):
+        try:
+            return decode(get(url, wave_range(get(url + ".idx").decode())), lats, lons)
+        except urllib.error.HTTPError as exc:
+            if exc.code in (403, 404):  # the bucket's answer for a file that is not there
+                return None
+            sleep(3)
+        except OSError:
+            sleep(3)
+    return None
+
+
+def fetch_months(config: dict[str, Any], months: Iterable[tuple[int, int]], get: Callable[..., bytes] = download_range,
+                 decode: Callable[..., Any] = decode_wave, sleep: Callable[[float], None] = time.sleep) -> dict[tuple[int, int], Any]:
+    """(year, month) -> (lats, lons, snapshots): an analysis every few days, at rotating hours."""
+
+    import numpy as np
+
+    lats, lons = sample_grid(config)
+    jobs = []
+    for year, month in months:
+        last = (date(year + month // 12, month % 12 + 1, 1) - timedelta(days=1)).day
+        for n, day in enumerate(range(1, last + 1, config["monthly"]["day_stride"])):
+            jobs.append(((year, month), datetime(year, month, day, n % 4 * 6, tzinfo=timezone.utc)))
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        fields = list(pool.map(lambda j: read_field(config, j[1], 0, get, decode, sleep), jobs))
+    found: dict[tuple[int, int], list[Any]] = defaultdict(list)
+    for (key, _), field in zip(jobs, fields):
+        if field is not None:
+            found[key].append(field)
+    return {k: (lats, lons, np.array(v)) for k, v in found.items() if len(v) >= config["monthly"]["min_snapshots"]}
 
 
 def lane_samples(path: list[list[float]], step_deg: float = 1.5) -> list[tuple[float, float, float]]:
@@ -222,51 +259,6 @@ def build(config: dict[str, Any], grids: dict[tuple[int, int], Any], lane_files:
     }
 
 
-def gfs_url(config: dict[str, Any], cycle: datetime, step: int) -> str:
-    return config["weekly"]["source"]["pattern"].format(day=f"{cycle:%Y%m%d}", hour=f"{cycle:%H}", step=step)
-
-
-def wave_range(index: str, field: str = "HTSGW:surface") -> tuple[int, int | None]:
-    """Byte range of the significant-wave-height message in a GRIB2 file, from its .idx."""
-
-    rows = [line.split(":") for line in index.splitlines() if line.strip()]
-    for i, row in enumerate(rows):
-        if ":".join(row[3:5]) == field:
-            return int(row[1]), int(rows[i + 1][1]) - 1 if i + 1 < len(rows) else None
-    raise ValueError(f"{field} not in index")
-
-
-def decode_wave(message: bytes, lats: list[float], lons: list[float]) -> Any:
-    """One GRIB2 wave-height field, sampled at the collector's grid points; land is NaN."""
-
-    import eccodes
-    import numpy as np
-
-    h = eccodes.codes_new_from_message(message)
-    try:
-        eccodes.codes_set(h, "missingValue", 9999)
-        ni, nj = eccodes.codes_get(h, "Ni"), eccodes.codes_get(h, "Nj")
-        first_lat, first_lon = (eccodes.codes_get(h, k) for k in ("latitudeOfFirstGridPointInDegrees", "longitudeOfFirstGridPointInDegrees"))
-        step = eccodes.codes_get(h, "iDirectionIncrementInDegrees")
-        sign = 1 if eccodes.codes_get(h, "jScansPositively") else -1
-        field = eccodes.codes_get_values(h).reshape(nj, ni)
-    finally:
-        eccodes.codes_release(h)
-    rows = [round((lat - first_lat) * sign / step) for lat in lats]
-    cols = [round(((lon - first_lon) % 360) / step) % ni for lon in lons]
-    out = field[np.ix_(rows, cols)].astype("float64")
-    out[(out < 0) | (out > 40)] = np.nan
-    return out
-
-
-def download_range(url: str, span: tuple[int, int | None] | None = None, timeout: int = 60) -> bytes:
-    headers = {"User-Agent": "sea-state-collector"}
-    if span:
-        headers["Range"] = f"bytes={span[0]}-{'' if span[1] is None else span[1]}"
-    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=timeout) as res:  # noqa: S310
-        return res.read()
-
-
 def fetch_week(config: dict[str, Any], now: datetime, get: Callable[..., bytes] = download_range,
                decode: Callable[..., Any] = decode_wave) -> tuple[list[float], list[float], Any, list[float]]:
     """(lats, lons, snapshots, unix times): last week's analyses, then the newest forecast.
@@ -277,22 +269,9 @@ def fetch_week(config: dict[str, Any], now: datetime, get: Callable[..., bytes] 
     import numpy as np
 
     w = config["weekly"]
-    every, grid = w["time_stride_h"], config["grid_stride"] * 0.5
-    lats = [float(x) for x in np.arange(config["lat"][0], config["lat"][1] + 0.01, grid)]
-    lons = [float(x) for x in np.arange(0, 360, grid)]
-
-    def field(cycle: datetime, step: int) -> Any:
-        url = gfs_url(config, cycle, step)
-        for attempt in range(3):
-            try:
-                return decode(get(url, wave_range(get(url + ".idx").decode())), lats, lons)
-            except urllib.error.HTTPError as exc:
-                if exc.code in (403, 404):  # the bucket's answer for a file that is not there
-                    return None
-                time.sleep(3)
-            except OSError:
-                time.sleep(3)
-        return None
+    every = w["time_stride_h"]
+    lats, lons = sample_grid(config)
+    field = lambda cycle, step: read_field(config, cycle, step, get, decode)
 
     latest = now.replace(hour=now.hour // 6 * 6, minute=0, second=0, microsecond=0)
     horizon = w["horizon_days"] * 24
@@ -382,7 +361,7 @@ def build_weekly(config: dict[str, Any], week: tuple[Any, Any, Any, list[float]]
         "forecast_days": round(days, 1),
         "observed_from": stamp(t[0]),
         "month": now.month,
-        "source": {k: config["weekly"]["source"][k] for k in ("name", "url")},
+        "source": {k: config["source"][k] for k in ("name", "url")},
         "lanes": out,
     }
 

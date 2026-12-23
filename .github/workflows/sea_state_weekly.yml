@@ -9,7 +9,7 @@ on:
     - cron: '23 0 * * 1'
   workflow_dispatch:
   push:
-    branches: ['claude/weekly-sea-state*']
+    branches: ['claude/sea-state*', 'claude/flow-map-zoom*']
     paths:
       - 'New for anti/scripts/shipping_capacity/config/sea_state.json'
       - 'New for anti/scripts/shipping_capacity/shipping_capacity/sea_state.py'
@@ -34,7 +34,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -q numpy scipy eccodes
+      - run: python -m pip install -q numpy eccodes
       - name: Unit tests
         run: python -m unittest tests.test_sea_state -v
       - name: Collect and build
