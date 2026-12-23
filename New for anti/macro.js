@@ -3656,7 +3656,7 @@ const mmFomcMinutesHtml = (policy) => {
 // they publish, and the panel says so instead of filling the gap: the BOJ and the
 // BoE name who voted for and against, the BOK names only the dissenters, and the
 // ECB publishes no votes at all -- only how far members agreed.
-const MM_CB_ISO = ['KOR', 'JPN', 'GBR', 'EMU'];
+const MM_CB_ISO = ['KOR', 'JPN', 'GBR', 'EMU', 'AUS'];
 const MM_CB_QUANT_KO = { all: '전원', 'almost all': '거의 전원', most: '대부분', many: '다수', some: '일부', 'a large majority of': '압도적 다수', 'a majority of': '과반' };
 const MM_CB_ACTION_KO = { raise: '인상', lower: '인하', maintain: '동결' };
 const MM_CB_DIR_KO = { higher: '인상 선호', lower: '인하 선호', hold: '동결 선호' };
@@ -3713,6 +3713,7 @@ const mmCbVotesHtml = (cb) => {
     const forNames = Array.isArray(v.for) ? v.for.map((x) => x.name) : null;
     const forCount = forNames ? forNames.length : v.for_count;
     const against = v.against || [];
+    const againstN = against.length || v.against_count || 0;      // the RBA gives counts, no names
     const dissentLine = against.map((a) => {
         const alt = Number.isFinite(a.alt_rate_pct) ? ` · ${mmCbPct(a.alt_rate_pct)} 제안` : '';
         const dir = a.direction ? ` (${MM_CB_DIR_KO[a.direction] || a.direction})` : '';
@@ -3728,7 +3729,7 @@ const mmCbVotesHtml = (cb) => {
     return `
     <div class="mm-quality-card">
         <span class="mm-quality-label">공개 표결 · ${finEsc(v.meeting_date)}</span>
-        <strong>${against.length ? `반대 ${against.length}명` : '반대 없음'}${forCount != null ? ` · 찬성 ${forCount}명` : ''}</strong>
+        <strong>${againstN ? `반대 ${againstN}명` : '반대 없음'}${forCount != null ? ` · 찬성 ${forCount}명` : ''}</strong>
         ${against.length ? `<div class="mm-quality-names">${dissentLine}</div>` : ''}
         ${reasons.length ? `<details class="mm-quality-details"><summary>반대 사유 (원문)</summary>
             ${reasons.map((a) => `<p>${finEsc(a.reason)}</p>`).join('')}</details>` : ''}
@@ -3756,7 +3757,7 @@ const mmCbScheduleHtml = (cb) => {
         : (r.basis === 'bok_board' ? '한국은행 게시일'
             : (r.basis === 'boe_page' ? '영란은행 페이지 게시일'
                 : (r.basis === 'ecb_account' ? 'ECB 회의 요약 페이지 기준' + (r.status === 'released' ? '' : ' (직전 요약 페이지가 예고한 날짜)')
-                    : (String(r.basis).startsWith('recent_lag') ? '최근 공개 간격 기준 예상일이며 실제 게시 후 확정됩니다' : '성명서 기재')))));
+                    : r.basis === 'rba_two_weeks' ? '결정 2주 뒤 공개 원칙 기준' : (String(r.basis).startsWith('recent_lag') ? '최근 공개 간격 기준 예상일이며 실제 게시 후 확정됩니다' : '성명서 기재')))));
     const rows = (cb.releases || []).map((r) => `
         <li><b>${finEsc(String(r.meeting_date).slice(2))}</b> 회의 ${finEsc(r.kind_ko)} · ${finEsc(r.date)}
             <span class="mm-cb-badge mm-cb-${finEsc(r.status)}">${finEsc(statusKo[r.status] || r.status)}</span>
@@ -4118,10 +4119,10 @@ const mmCbPolicyPanel = (cb) => {
     const consensus = v && v.kind === 'consensus_only';
     const summary = [
         consensus ? (v.agreement ? `표결 비공개 · 합의 표현 "${MM_CB_QUANT_KO[v.agreement.quantifier] || v.agreement.quantifier}"` : '표결 비공개')
-            : (v ? (against.length ? `반대 ${against.length}명 (${against.map((a) => a.name).join(', ')})` : '반대 없음') : null),
+            : (v ? (against.length ? `반대 ${against.length}명 (${against.map((a) => a.name).join(', ')})` : (v.against_count ? `반대 ${v.against_count}명 (실명 비공개)` : '반대 없음')) : null),
         d.majority ? `표결 ${d.majority}` : null,
         ...releaseNote,
-        cb.schedule && cb.schedule.next_meeting_date ? `다음 회의 ${cb.schedule.next_meeting_date}` : null,
+        cb.schedule && cb.schedule.next_meeting_date ? (cb.iso3 === 'AUS' && cb.schedule.next_meeting_date < new Date().toISOString().slice(0, 10) ? `${cb.schedule.next_meeting_date} 회의 결과는 아직 반영 전` : `다음 회의 ${cb.schedule.next_meeting_date}`) : null,
     ].filter(Boolean).join(' · ');
     const also = d.also
         ? ` · 재대출(MRO) ${mmCbPct(d.also.mro_pct)} · 한계대출(MLF) ${mmCbPct(d.also.mlf_pct)}${d.also.effective_date ? ` · ${d.also.effective_date} 적용` : ''}` : '';
@@ -4150,6 +4151,7 @@ const mmCbPolicyPanel = (cb) => {
                 ${summary ? `<p class="mm-quality-muted mm-fomc-summary">${finEsc(summary)}</p>` : ''}
                 <div class="mm-fomc-detail" id="mm-cb-detail"${open ? '' : ' hidden'}>
                     <div class="mm-fomc-detail-grid">
+                        ${(cb.reasons_ko || []).length ? `<div class="mm-quality-card"><span class="mm-quality-label">결정 배경 요약</span><ul class="mm-cb-list">${cb.reasons_ko.map((t) => `<li>${finEsc(t)}</li>`).join('')}</ul></div>` : ''}
                         ${mmCbVotesHtml(cb)}
                         ${mmCbScheduleHtml(cb)}
                         ${mmCbMemberViewsHtml(cb)}
@@ -4166,6 +4168,7 @@ const mmCbPolicyPanel = (cb) => {
             KOR: '한국은행 결정문은 반대 위원만 실명으로 밝힙니다. 찬성 명단은 의사록 출석자에서 반대 위원을 뺀 것입니다.',
             JPN: '일본은행 성명서는 찬성·반대 위원 실명과 반대 사유를 그대로 싣습니다. 원문은 영어입니다.',
             GBR: '영란은행 의사록은 표결 문단에 찬성·반대 위원 실명과 반대 위원이 원한 금리를 싣고, 2025-11 회의부터 위원별 사유도 싣습니다. 원문은 영어입니다.',
+            AUS: 'RBA는 표결 인원수만 공개합니다. RBA 사이트가 자동 접속을 막아 회의마다 사람이 원문을 확인해 넣습니다.',
             EMU: 'ECB는 위원별 표결을 공개하지 않습니다. 결정과 성명은 당일, 회의 요약(account)은 약 4주 뒤 공개되며 아래는 그 원문입니다. 원문은 영어입니다.',
         }[cb.iso3] || '')} 문구 비교와 전망 수치는 공식 문서를 옮긴 것이며 다음 결정을 예측하지 않습니다.</p>
     </section>`;
