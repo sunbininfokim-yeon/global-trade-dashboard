@@ -15,16 +15,19 @@ from oceania_links import HISTORY_LINKS as PACIFIC_HISTORY
 from latin_america import HISTORY_LINKS as LATIN_HISTORY
 from usgs import EXCLUDED
 from africa import HISTORY_LINKS as AFRICAN_HISTORY
-from russia import HISTORY_LINKS as RUSSIAN_HISTORY, GEM_HISTORY, SAYANOGORSK_UNITS
+from russia import HISTORY_LINKS as RUSSIAN_HISTORY, GEM_HISTORY as RUSSIAN_GEM, SAYANOGORSK_UNITS
 from cis import HISTORY_LINKS as CIS_HISTORY
 from ukr_mng import HISTORY_LINKS as UKR_MNG_HISTORY
 from north_america import HISTORY_LINKS as NORTH_AMERICAN_HISTORY
 from northeast_asia import HISTORY_LINKS as NORTHEAST_ASIA_HISTORY
 from south_asia import HISTORY_LINKS as SOUTH_ASIAN_HISTORY, OUTPUT as SOUTH_ASIAN_OUTPUT
+from southeast_asia import (COAL as INDONESIAN_COAL, HISTORY_LINKS as SOUTHEAST_ASIAN_HISTORY,
+                            OUTPUT as SOUTHEAST_ASIAN_OUTPUT, PROCESSING_SITES)
 
 HISTORY_LINKS = {**LATIN_HISTORY, **AFRICAN_HISTORY, **RUSSIAN_HISTORY, **PACIFIC_HISTORY,
                  **CIS_HISTORY, **UKR_MNG_HISTORY, **NORTH_AMERICAN_HISTORY,
-                 **NORTHEAST_ASIA_HISTORY, **SOUTH_ASIAN_HISTORY}
+                 **NORTHEAST_ASIA_HISTORY, **SOUTH_ASIAN_HISTORY, **SOUTHEAST_ASIAN_HISTORY}
+GEM_HISTORY = {**RUSSIAN_GEM, **INDONESIAN_COAL}
 
 # Source facility ID -> ICMM ID, ISO3 and exact source name. Never match by distance.
 LINKS = {
@@ -72,7 +75,13 @@ def read_rows(archive, table):
         yield from csv.DictReader(TextIOWrapper(stream, encoding="utf-8-sig"))
 
 
-def history_target(uid):
+def gem_country(uid):
+    return "IDN" if uid in INDONESIAN_COAL else "RUS"
+
+
+def history_target(uid, table=None):
+    if table == "processing" and uid in PROCESSING_SITES:
+        return "icmm:" + PROCESSING_SITES[uid][0]
     if uid in GEM_HISTORY:
         return GEM_HISTORY[uid][0]
     return "icmm:" + LINKS[uid][0] if uid in LINKS else None
@@ -94,7 +103,7 @@ def link_sites(archive, cross, shards):
                 site, = [f for f in shards[iso] if f["id"] == target]
                 if uid in GEM_HISTORY:
                     _, label, current = GEM_HISTORY[uid]
-                    if iso != "RUS" or name != label or site["name"] != current:
+                    if iso != gem_country(uid) or name != label or site["name"] != current:
                         raise ValueError((uid, name, site["name"]))
                 else:
                     _, expected, label = LINKS[uid]
@@ -124,11 +133,19 @@ def paired_coal(archive):
         if row["type"] in pairs[key]:
             raise ValueError(("Duplicate coal observation", key))
         pairs[key][row["type"]] = row
+    # Some Indonesian companies report both stages. Their mines keep two full series.
+    separate = {key[0] for key, pair in pairs.items() if key[0] in INDONESIAN_COAL
+                and len({row["value_tonnes"] for row in pair.values()}) > 1}
     for key, pair in pairs.items():
         if set(pair) != {"Coal mined", "Clean coal"}:
             raise ValueError(("Review coal coverage", key))
         mined, clean = pair["Coal mined"], pair["Clean coal"]
-        if any(mined[k] != clean[k] for k in mined if k not in ("id", "type")):
+        if key[0] in separate:
+            yield mined
+            yield clean
+            continue
+        sold = ("amount_sold_tonnes",) if key[0] in INDONESIAN_COAL else ()
+        if any(mined[k] != clean[k] for k in mined if k not in ("id", "type", *sold)):
             raise ValueError(("Review distinct coal stages", key))
         yield dict(mined, paired_row="coal:" + clean["id"])
 
@@ -136,7 +153,8 @@ def paired_coal(archive):
 def series(table, row, materials):
     if row["facility_id"] in GEM_HISTORY:
         if table == "coal":
-            return "coal", "Coal mined / Clean coal (same reported value) / " + materials[row["material"]]
+            stage = "Coal mined / Clean coal (same reported value)" if "paired_row" in row else row["type"]
+            return "coal", stage + " / " + materials[row["material"]]
         if table == "minerals":
             if (row["type"], row["material"]) in {("Ore mined", "O.Fe"), ("Concentrate", "Con.Fe")}:
                 return "iron_ore", row["type"] + " / " + materials[row["material"]]
@@ -149,6 +167,8 @@ def series(table, row, materials):
             return "lithium", "Ore mined / " + materials["O.Li"]
         if table == "commodities" and row["commodity"] == "Me.Li2O":
             return "lithium", "Mass of lithium oxide contained / " + materials[row["material"]]
+    if table == "processing" and row["facility_id"] in SOUTHEAST_ASIAN_HISTORY and row["output"] in SOUTHEAST_ASIAN_OUTPUT:
+        return SOUTHEAST_ASIAN_OUTPUT[row["output"]], "Mass of output materials / " + row["output"]
     if table == "processing" and row["facility_id"] in SOUTH_ASIAN_HISTORY and row["output"] in SOUTH_ASIAN_OUTPUT:
         return SOUTH_ASIAN_OUTPUT[row["output"]], "Mass of output materials / " + row["output"]
     if (table == "processing" and row["output"] == "Primary aluminium"
@@ -171,6 +191,9 @@ def attach_history(cache, cross, shards, audit):
     seen = set()
     with ZipFile(BytesIO(pinned(cache, "jasansky"))) as archive:
         sites = link_sites(archive, cross, shards)
+        smelters = {}
+        for uid, (code, name) in PROCESSING_SITES.items():
+            smelters[uid], = [f for f in shards[LINKS[uid][1]] if f["id"] == "icmm:" + code and f["name"] == name]
         materials = {r["material_id"]: r["material_name"] for r in read_rows(archive, "material_ids")}
         reports = {r["source_id"]: r for r in read_rows(archive, "source_ids")}
         # Keep dated company statements verbatim. They do not prove current ownership.
@@ -196,7 +219,7 @@ def attach_history(cache, cross, shards, audit):
                     continue
                 if uid not in GEM_HISTORY and row.get("type", "Ore mined") != "Ore mined":
                     continue
-                site = sites[uid]
+                site = smelters.get(uid, sites[uid]) if table == "processing" else sites[uid]
                 report = reports[row["source_id"]]
                 ref = table + ":" + row["id"]
                 # Regional sources include calculated totals, third-party ore, gold
@@ -222,7 +245,7 @@ def attach_history(cache, cross, shards, audit):
                 site["metrics"].append(dict(kind="production", value=float(row[column]), unit="t",
                     year=year, basis=basis, commodity=product, reporting_period=period,
                     source_key="jasansky", facility_id=uid, row=ref, report_id=row["source_id"]))
-                if table == "coal":
+                if "paired_row" in row:
                     site["metrics"][-1]["paired_row"] = row["paired_row"]
                 if uid in SAYANOGORSK_UNITS:
                     site["metrics"][-1]["reporting_unit"] = LINKS[uid][2]

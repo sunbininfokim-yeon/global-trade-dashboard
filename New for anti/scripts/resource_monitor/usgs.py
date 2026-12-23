@@ -16,6 +16,7 @@ from ukr_mng import YEARBOOK_LINKS as UKR_MNG_LINKS
 from north_america import YEARBOOK_LINKS as NORTH_AMERICAN_LINKS
 from northeast_asia import YEARBOOK_LINKS as NORTHEAST_ASIA_LINKS, mcs_quota, quota_stages
 from south_asia import YEARBOOK_LINKS as SOUTH_ASIAN_LINKS
+from southeast_asia import YEARBOOK_LINKS as SOUTHEAST_ASIAN_LINKS
 
 COUNTRY = "Country (Short Form) or Locality"
 PRODUCT = "Level 2 (Commodity)"
@@ -59,6 +60,7 @@ LINKS = {
     **NORTH_AMERICAN_LINKS,
     **NORTHEAST_ASIA_LINKS,
     **SOUTH_ASIAN_LINKS,
+    **SOUTHEAST_ASIAN_LINKS,
     "SAU0013": ("Al Ba'itha Mine", "07911", "Al Ba’itha"),
     "SAU0012": ("Az Zabirah Mine", "22692", "Zabirah Mine"),
     "SAU0036": ("Jabal Sayid Mine", "08349", "Jabal Sayid"),
@@ -356,7 +358,8 @@ def match_sites(cache, cross, data, shards, counts):
         counts["site_observations"] += len(years)
         if site["linked_id"]:
             f, = [f for f in shards[uid[:3]] if f["id"] == site["linked_id"]]
-            for v in site["production"]:
+            # ICMM does not list silver at Maco. That value stays in the national table only.
+            for v in site["production"] if product in f["commodities"] else ():
                 f["metrics"].append(dict(kind="production", commodity=product, facility_id=uid,
                     source_key="myb_reports", row="line:" + str(n),
                     **{k: v[k] for k in ("year", "value", "unit", "basis", "scope")}))

@@ -274,14 +274,14 @@ class MetalsTests(unittest.TestCase):
 
     def test_global_scope(self):
         mines = [f for f in self.sites.values() if f["facility_type"] == "metal_mine"]
-        self.assertEqual(len(mines), 2414 + 4)
+        self.assertEqual(len(mines), 2414 + 4 + 35)
         self.assertEqual(len({f["country_iso3"] for f in mines}), 110)
         counts = Counter(c for f in mines for c in f["commodities"])
         self.assertEqual(set(counts), set(PRODUCTS) | {"uranium_ore"})
         self.assertEqual((counts["copper"], counts["nickel"], counts["cobalt"], counts["lithium"]),
-                         (765, 242, 98, 44))
+                         (768, 246, 99, 44))
         self.assertEqual(Counter(f["geo_check"] for f in self.sites.values()),
-                         {"ok": 2504 + 6 + 25 + 124 + 17, "near_border": 17 + 10, "mismatch": 13})
+                         {"ok": 2504 + 6 + 25 + 124 + 17 + 49, "near_border": 17 + 10 + 3, "mismatch": 13})
         self.assertTrue(all(f["status"] == "unknown" for f in mines))
 
     def test_related_processing_not_dedicated(self):
@@ -326,7 +326,7 @@ class MetalsTests(unittest.TestCase):
     def test_regional_coverage_and_unknowns(self):
         regions = self.files["audit/geo_check_report.json"]["regional_metals"]
         for key, mines, smelters, cobalt, nickel, values in [
-            ("mena", 28, 14, 1, 1, 35), ("southeast_asia", 154, 17, 7, 70, 262)
+            ("mena", 28, 14, 1, 1, 35), ("southeast_asia", 189, 17, 8, 74, 334)
         ]:
             data = regions[key]
             self.assertEqual(data["types"]["metal_mine"], mines)
@@ -361,7 +361,7 @@ class MetalsTests(unittest.TestCase):
         fujairah = self.sites["icmm:ICMM08231"]
         self.assertEqual({m["reporting_period"] for m in fujairah["metrics"]}, {"April-March"})
         self.assertEqual(len(self.files["audit/geo_check_report.json"]
-                             ["production_exclusions"]["source_or_comment"]), 1415 + 212 + 228 + 54)
+                             ["production_exclusions"]["source_or_comment"]), 1415 + 212 + 228 + 54 + 4)
 
     def test_metal_history_rejects_wrong_source_and_site(self):
         for k, v in [("source_key", "icmm"), ("facility_id", "COM01208.00"), ("commodity", "lithium")]:
@@ -422,7 +422,7 @@ class USGSTests(unittest.TestCase):
         self.assertEqual(refs["VNM0149"]["linked_id"], "usgs:VNM0149")
         self.assertEqual(len(self.data["MMR"]["rare_earths"]["facility_refs"]), 278)
         self.assertTrue(all(r["linked_id"] is None for r in self.data["MMR"]["rare_earths"]["facility_refs"]))
-        self.assertEqual(self.files["audit/geo_check_report.json"]["usgs"]["new_points"], 43 + 7)
+        self.assertEqual(self.files["audit/geo_check_report.json"]["usgs"]["new_points"], 43 + 7 + 52)
 
     def test_catalog_addition_and_incomplete_results(self):
         from check_usgs import discover

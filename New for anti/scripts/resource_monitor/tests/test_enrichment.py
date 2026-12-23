@@ -48,7 +48,7 @@ class EnrichmentTests(unittest.TestCase):
         owners = [r for r in assets if r["detail"].get("owner_history")]
         self.assertEqual(len(owners),160 + 3 + 33 + 10 + 6)
         self.assertTrue(all(r["owners"] is None for r in owners))
-        self.assertEqual(sum(bool(r["operator"]) for r in assets),314 + 37 + 41 + 29 + 22)
+        self.assertEqual(sum(bool(r["operator"]) for r in assets),314 + 37 + 41 + 29 + 22 + 34)
         self.assertTrue(all(r["operator"].endswith(" (USGS 2024)") for r in assets if r["operator"]))
         self.assertEqual(sum(not r["owners"] and any(p["owners_raw"] for p in
                              r.get("detail",{}).get("projects",[])) for r in self.facilities),9)
