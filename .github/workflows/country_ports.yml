@@ -50,6 +50,7 @@ jobs:
         run: python -m shipping_capacity.country_ports
 
       - name: Collect every port for the resource monitor
+        id: resource_ports
         if: github.event_name != 'pull_request'
         continue-on-error: true
         timeout-minutes: 25
@@ -86,3 +87,11 @@ jobs:
             git pull --rebase --autostash
           done
           git push
+
+      # The step above may fail without holding back the container page's file,
+      # but the run must not look green when it does (2026-12-23 it did).
+      - name: Fail if the resource monitor ports were not collected
+        if: github.event_name != 'pull_request' && steps.resource_ports.outcome != 'success'
+        run: |
+          echo "::error::resource_ports_v1.json was not refreshed"
+          exit 1

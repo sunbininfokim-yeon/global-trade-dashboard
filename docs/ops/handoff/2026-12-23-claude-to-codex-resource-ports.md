@@ -7,7 +7,7 @@
 | 파일 | 내용 |
 |---|---|
 | `public/data/country_ports_v1.json` | 42개국, 선종별 상위 3곳 (IMF PortWatch) |
-| `public/data/resource_ports_v1.json` | 자원 모니터 162개국의 전체 항만. `scripts/shipping_capacity/shipping_capacity/resource_ports.py`가 매주 월요일 `country_ports.yml`에서 만든다. **병합 후 첫 실행 전에는 파일이 없다.** |
+| `public/data/resource_ports_v1.json` | 자원 모니터 162개국의 전체 항만. `scripts/shipping_capacity/shipping_capacity/resource_ports.py`가 매주 월요일 `country_ports.yml`에서 만든다. 122개국 1,661곳(2026-12-23). |
 | `public/data/bulk_lanes_v1.json` | 항로 모형의 대표 선적항. 전체 목록이 없는 나라의 임시 보강 |
 
 PortWatch가 주는 것: 위치, 선종별 입항·수출입 추정 톤, 주요 품목군 3개(HS 부 단위).
