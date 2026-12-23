@@ -960,6 +960,25 @@
         return String(v);
     };
 
+    // GEM furnace list of a steel plant: counts by type and status, then each unit.
+    const FURNACE_KO = { BF: '고로', DRI: '직접환원로', EAF: '전기로', BOF: '전로', IF: '유도로', OHF: '평로' };
+    const UNIT_KO = {
+        operating: '가동', 'operating pre-retirement': '가동(폐쇄 예정)', construction: '건설 중', announced: '발표', retired: '폐쇄',
+        mothballed: '가동 중단', 'mothballed pre-retirement': '가동 중단(폐쇄 예정)', cancelled: '취소',
+    };
+    const unitsHtml = (f) => {
+        const units = f.detail?.units || [];
+        if (!units.length) return '';
+        const by = new Map();
+        for (const u of units) {
+            const k = `${FURNACE_KO[u.type] || u.type} · ${UNIT_KO[u.status_raw] || u.status_raw || '상태 미상'}`;
+            by.set(k, (by.get(k) || 0) + 1);
+        }
+        return `<h4>제철 설비 <span class="rm-tag rm-tag-fac">이 시설만</span></h4>
+            ${[...by].map(([k, n]) => `<div class="rm-kv"><span>${esc(k)}</span><span>${n}기</span></div>`).join('')}
+            <details class="rm-table"><summary>설비별 보기</summary><div class="rm-table-box"><table class="rm-metrics"><thead><tr><th>설비</th><th>상태(원문)</th><th>가동 시작</th></tr></thead><tbody>${units.map((u) => `<tr><td>${esc(FURNACE_KO[u.type] || u.type)}${u.name ? ` <span class="rm-dim">${esc(u.name)}</span>` : ''}</td><td>${esc(u.status_raw || '미상')}</td><td>${esc(u.start_date || '미상')}${u.retired_date ? ` <span class="rm-dim">(폐쇄 ${esc(u.retired_date)})</span>` : ''}</td></tr>`).join('')}</tbody></table></div></details>`;
+    };
+
     // The refinery table repeats an owner per company path; without a share the
     // repeats say nothing more.
     const ownerRows = (owners) => {
@@ -1029,11 +1048,13 @@
                 ${geo === 'mismatch' ? `<div class="rm-kv"><span>검토 필요</span><span class="rm-review-t">${esc(REASON_KO[auditById.get(f.id)?.reason] || '')}${auditById.get(f.id)?.map_id ? ` · 관련국 ${esc(nameOf(auditById.get(f.id).map_id))}` : ''}<br><span class="rm-dim">좌표는 출처 원값입니다. 사람 검토 전까지 주황 테두리로 표시합니다.</span></span></div>` : ''}
                 ${geo === 'near_border' || geo === 'offshore_ok' ? `<div class="rm-kv"><span>좌표 검사</span><span>${esc(GEO_KO[geo])}</span></div>` : ''}
                 ${f.shared_with?.length ? `<div class="rm-kv"><span>공동 지역</span><span>${f.shared_with.map((x) => esc(nameOf(x))).join(', ')}</span></div>` : ''}
+                ${f.detail?.projects?.length ? `<div class="rm-kv"><span>소속 프로젝트</span><span>${f.detail.projects.map((p) => esc(p.name)).join('<br>')}</span></div>` : ''}
                 ${details.map(([k, v]) => `<div class="rm-kv"><span>${DETAIL_KO[k]}</span><span>${esc(v)}</span></div>`).join('')}
                 ${refinery || metrics.some((m) => m.kind === 'capacity') ? section('capacity', refinery ? '원유 처리용량' : '생산 용량', '처리용량을 확보하지 못했습니다(0이 아님).', `<p class="rm-small rm-dim">설비 용량이며 실제 생산량이나 처리량이 아닙니다.${refinery ? ' 표시 연도의 값에 이전 연도 자료가 쓰였을 수 있습니다.' : ''}${metrics.some((m) => m.kind === 'capacity' && Number(m.value) === 0) ? ' 0은 출처가 적은 값이며 자료 미확보가 아닙니다.' : ''}</p>`) : ''}
                 ${refinery ? '' : section('production', '생산량', series ? '연간 값은 없고, 아래에 기간별 생산량이 있습니다.' : '이 시설의 생산량을 확보하지 못했습니다(0이 아님).')}
                 ${refinery ? '' : section('reserves', '매장량·자원량', '이 시설의 매장량을 확보하지 못했습니다(0이 아님).')}
                 ${metrics.length ? '<p class="rm-small rm-dim">값과 단위는 출처 원문 그대로입니다. 정의가 다른 값은 더하지 않습니다.</p>' : ''}
+                ${unitsHtml(f)}
                 ${series}
                 ${X.registryHtml(manifest, f)}
                 ${X.nearestPortsHtml(f, exportKey(f), nameOf)}

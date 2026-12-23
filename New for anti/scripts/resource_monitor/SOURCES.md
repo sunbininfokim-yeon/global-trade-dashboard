@@ -531,3 +531,22 @@ USGS는 인도 광물 가운데 티타늄·지르코늄에만 회계연도 주�
 - **PPAC**: [Website Policies](https://ppac.gov.in/website-policies)는 "may be reproduced free of charge after taking proper permission by sending a mail to us", [Terms & Conditions](https://ppac.gov.in/terms-conditions)는 "may be reproduced free of charge"다. 두 문서가 달라 엄격한 쪽을 따랐다.
 - **data.gov.in**: PPAC가 올린 [월간 원유 생산](https://www.data.gov.in/resource/monthly-indigenous-crude-oil-production)(회사별, 천 톤, 잠정치 포함)은 Government Open Data License - India다. 파일 직접 내려받기는 HTTP 403이고 robots.txt가 모든 자동 접속을 막는다. 내려받기 양식과 API 키가 필요하며 대신 제출하지 않았다.
 - **인도 광산국(IBM)**: 월간 광물 생산 통계(MSMP)는 내려받을 수 있다. [자료 공유 정책](https://ibm.gov.in/IBMPortal/pages/Data_Sharing_Policy_of_IBM)은 공개 원칙만 적고 재배포를 명시하지 않으며 사이트에 모든 권리 보유 표시가 있다. 값은 당월 잠정치이고 다음 달에 수정된다.
+
+## 동남아 보강 · 2026-12-24
+
+모두 기존 고정판이며 새로 받은 원본은 없다.
+
+| 자료 | 사용 범위 | 이용 조건 |
+|---|---|---|
+| [Jasansky 외](https://zenodo.org/records/7368443) | 인도네시아 탄광 36곳(2000~2020)과 금속 시설 5곳의 연간 실적 486건. Mt Muro는 2009년부터 7월~6월 회계연도다. | CC BY 4.0 |
+| [USGS MYB III 2024](https://doi.org/10.5066/P1KEQASH) | 시설 참조 93개 ID 추가 연결, 2024년 운영사와 지분 | CC0 1.0 |
+| [USGS Indo-Pacific GIS](https://doi.org/10.5066/P13YRCDU) | 52곳의 좌표. S&P 자료를 인용한 행은 제외했다. | 미국 정부 저작물 |
+
+넣지 않은 자료:
+
+- **태국 갈탄 월간**: 태국 에너지정책기획국(EPPO) 목록에 `Open Data Common`으로 올라 있다는 것까지 검색으로 확인했다. 접속이 허용되지 않아 원문을 읽지 못했다.
+- **말레이시아**: 통계청 공개 자료의 광물 생산은 연간이다. 월간 물량 자료는 찾지 못했다.
+- **인도네시아 석탄·니켈**: 이용 조건이 적힌 월간 자료를 찾지 못했다.
+- **베트남**: 통계청 사이트는 저작권 보유와 출처 표시만 적고 재배포를 허가하지 않는다. 검색 결과로만 확인했다.
+- **좌표 없는 유·가스전 29곳**: USGS 인도태평양 GIS 전체에서 이름을 찾았으나 맞는 유전이 없었다. GeoNames, Wikidata, 호주 정부 자료는 접속이 허용되지 않아 확인하지 못했다.
+- **시추공(BRN LAO MMR SGP)**: IHFC에 채택할 지점이 없다. USGS의 미얀마 기록 33건은 광구 대표점이라 시추공으로 쓰지 않았다.
