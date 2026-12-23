@@ -993,7 +993,7 @@ const kfaWithPublic = async (corp, industry) => {
     const a = await kfaAssets();
     const power = a?.power?.[corp], aircraft = a?.aircraft?.[corp];
     if (!power && !aircraft) return industry;
-    const d = industry ? { ...industry } : { core: [], profile: { name: power ? '전력 (발전)' : '항공', labels: {}, from: '공개 통계' }, public_only: true };
+    const d = industry ? { ...industry } : { core: [], profile: { name: power ? '전력 (발전)' : '항공', labels: {}, from: power?.scope === 'audit' ? '감사보고서 본문' : '공개 통계' }, public_only: true };
     d.public = { power, aircraft, as_of: a.generated_at };
     const core = [...(d.core || [])];
     if (power) core.unshift('public_power');
@@ -1064,12 +1064,17 @@ const kfaIndustryCard = (k, d, pecr) => {
     }
     if (k === 'public_power' && d.public?.power) {
         const w = d.public.power;
-        const mw = (v) => `${Math.round(v).toLocaleString('ko-KR')}MW`;
+        const mw = (v) => `${(v < 100 ? Math.round(v * 10) / 10 : Math.round(v)).toLocaleString('ko-KR')}MW`;
+        if (w.scope === 'audit') {
+            return { title: '설비용량', value: mw(w.mw), sub: '감사보고서 본문에 적힌 값',
+                plain: '전력거래소 발전기 목록에 이 회사 이름이 없어 감사보고서 문장에서 읽었다. 발전원별 구분은 없다.' };
+        }
+        const small = w.scope === 'small';
         const more = w.units - w.plants.length;
-        return { title: '설비용량 (전력거래소)', value: mw(w.mw), sub: `중앙급전 발전기 ${w.units}기`,
+        return { title: '설비용량 (전력거래소)', value: mw(w.mw), sub: `${small ? '비중앙급전' : '중앙급전'} 발전기 ${w.units}기`,
             html: kfaMixBars(w.by_fuel.map((x) => ({ name: x.name, value: x.mw, note: `${mw(x.mw)} · ${kfaPct(x.mw / w.mw, 0)}` }))),
             parts: `큰 발전기: ${w.plants.slice(0, 5).map((x) => `${finEsc(x.name)} ${mw(x.mw)}`).join(', ')}${more > 0 && w.plants.length > 5 ? ' 등' : ''}`,
-            plain: '전력거래소가 직접 급전 지시하는 발전기만 더한 값. 소규모 태양광·풍력 등은 빠져 공시한 설비용량보다 작을 수 있다.' };
+            plain: small ? '전력거래소에 등록된 소규모(비중앙급전) 발전기를 회사 이름으로 더한 값.' : '전력거래소가 직접 급전 지시하는 발전기만 더한 값. 소규모 태양광·풍력 등은 빠져 공시한 설비용량보다 작을 수 있다.' };
     }
     if (k === 'generation' && d.generation) {
         const g = d.generation;
@@ -1289,7 +1294,7 @@ const kfaIndustryHtml = (d, pecr) => {
     return `
         <section class="fin-block fin-block-wide kfa-industry">
             <h2>산업 핵심 · ${finEsc(d.profile?.name || '')}</h2>
-            <p class="kfa-industry-meta">${d.public_only ? '공개 통계 기준 (감사보고서에는 발전 실적이 없음)' : /^us_/.test(d.profile?.id || '') ? `${finEsc(d.fiscal_year)} 회계연도 10-K 주석 기준 (SEC 표준 태그)` : d.report && /감사보고서/.test(d.report) ? `${finEsc(d.report)} 주석 기준 (비상장 · 사업보고서 없음)` : d.report && d.report !== '사업보고서' ? `${finEsc(d.report)} 표 기준 (사업보고서 원문을 DART가 주지 않아 최신 정기보고서로 대신함)` : `${finEsc(d.fiscal_year || '')} 사업보고서 표 기준`} · 구분: ${finEsc(d.profile?.from || '')}</p>
+            <p class="kfa-industry-meta">${d.public_only ? d.public?.power?.scope === 'audit' ? '감사보고서 본문 기준 (발전 실적은 없음)' : '공개 통계 기준 (감사보고서에는 발전 실적이 없음)' : /^us_/.test(d.profile?.id || '') ? `${finEsc(d.fiscal_year)} 회계연도 10-K 주석 기준 (SEC 표준 태그)` : d.report && /감사보고서/.test(d.report) ? `${finEsc(d.report)} 주석 기준 (비상장 · 사업보고서 없음)` : d.report && d.report !== '사업보고서' ? `${finEsc(d.report)} 표 기준 (사업보고서 원문을 DART가 주지 않아 최신 정기보고서로 대신함)` : `${finEsc(d.fiscal_year || '')} 사업보고서 표 기준`} · 구분: ${finEsc(d.profile?.from || '')}</p>
             <div class="fin-cards co-kfa-cards">
                 ${cards.map((c) => `
                 <div class="fin-card co-kfa-card">

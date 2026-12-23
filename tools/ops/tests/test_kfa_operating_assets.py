@@ -29,3 +29,10 @@ def test_audit_only_rechecked_monthly():
     t = dt.date(2026, 12, 24)
     assert audit_fresh({'audit_only': True, 'generated_at': '2026-12-01'}, t)
     assert not audit_fresh({'audit_only': True, 'generated_at': '2026-11-01'}, t) and not audit_fresh({'generated_at': '2026-12-23'}, t)
+
+
+def test_small_units_and_audit_sentence():
+    row = 'c1 = "라열병합(주)"; c2 = "라"; c11 = "x"; gridData.push({"c1":c1,"c2":c2,"c4":"48.4","c6":"비중앙","c7":"석탄","c9":"b"});'
+    assert oa.parse_units(row) == [] and oa.parse_units(row, '비중앙')[0]['mw'] == 48.4
+    assert oa.report_capacity('당사가 소유한 설비용량 800MW(100MW급 8기) ... 설비용량 80 0MW급 ... 설비용량 800MW급') == 800
+    assert oa.report_capacity('설비용량 800MW, 설비용량 100MW') is None and oa.report_capacity('설비용량 5MWh') is None

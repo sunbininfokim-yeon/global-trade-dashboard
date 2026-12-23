@@ -5,6 +5,8 @@
 
   power     전력거래소 EPSIS '발전기별' (selectEkpoBcr) 의 중앙급전 발전기: 회사명·발전기·MW·발전원.
             이 목록이 곧 '주요 발전사' 목록이다 — 발전사 이름을 코드에 적지 않는다.
+            중앙급전 목록에 없는 비상장 발전사(업종 35)는 같은 표의 비중앙 발전기(scope=small)로,
+            거기에도 없으면 감사보고서 본문의 '설비용량 N MW' 문장(scope=audit)으로 채운다.
   aircraft  국토교통부 항공포털 '항공기 보유현황': 항공사별 연말 보유 대수.
   targets   엔진 스냅샷을 만들 비상장사: 위 발전사 + 한국전력공사 사업보고서의 종속·관계기업
             (지분 50% 이상은 자산 2천억원, 20% 이상은 3천억원부터). build_kfa_pecr_snapshots.py 와
@@ -42,17 +44,42 @@ SUB_MIN, ASSOC_MIN = 2e11, 3e11
 NOT_COMPANY = re.compile(r'펀드|투자신탁|사모|전력거래소|[A-Za-z]{4}')
 
 
-def epsis_units(opener=None) -> list[dict]:
-    """중앙급전 발전기 전부. 응답은 화면용 스크립트라 필요한 칸만 뽑는다 (전체 발전기는 160MB, 중앙급전만 0.3MB)."""
-    opener = opener or urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
-    opener.open(urllib.request.Request(f'{EPSIS}/selectEkpoBcrGrid.do?menuId=020901', headers=UA), timeout=60).read()
-    q = urllib.parse.urlencode({'srchDate': '', 'selMemgubun': '', 'selTelgramform': '1', 'selGensource': '', 'selGentype': '',
+def epsis_session():
+    """(opener, 조회 화면 HTML): 화면을 먼저 열어 세션을 받는다."""
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    req = urllib.request.Request(f'{EPSIS}/selectEkpoBcrGrid.do?menuId=020901', headers=UA)
+    return opener, opener.open(req, timeout=60).read().decode('utf-8', 'ignore')
+
+
+def epsis_query(opener, form: str, dispatch: str, source: str = '', member: str = '') -> list[dict]:
+    q = urllib.parse.urlencode({'srchDate': '', 'selMemgubun': member, 'selTelgramform': form, 'selGensource': source, 'selGentype': '',
                                 'selBusiType': '', 'selRegion': '', 'menuId': '020901'}).encode()
     req = urllib.request.Request(f'{EPSIS}/selectEkpoBcr.ajax', data=q, headers={**UA, 'X-Requested-With': 'XMLHttpRequest'})
-    return parse_units(opener.open(req, timeout=90).read().decode('utf-8', 'ignore'))
+    return parse_units(opener.open(req, timeout=120).read().decode('utf-8', 'ignore'), dispatch)
 
 
-def parse_units(text: str) -> list[dict]:
+def epsis_units() -> list[dict]:
+    """중앙급전 발전기 전부. 응답은 화면용 스크립트라 필요한 칸만 뽑는다 (전체 발전기는 160MB, 중앙급전만 0.3MB)."""
+    return epsis_query(epsis_session()[0], '1', '중앙')
+
+
+def epsis_small_units() -> list[dict]:
+    """비중앙급전 발전기. 태양광은 전력거래소 정회원 것만 받는다 (나머지는 회사당 1MW 안팎인 160MB)."""
+    opener, page = epsis_session()
+    box = re.search(r'<select id="selGensource".*?</select>', page, re.S)
+    sources = re.findall(r'value="(\d+)"[^>]*>([^<]*)', box.group(0)) if box else []
+    if not sources:
+        raise RuntimeError('EPSIS 발전원 목록을 찾지 못했다')
+    return [u for code, name in sources for u in epsis_query(opener, '2', '비중앙', code, '1' if '태양' in name else '')]
+
+
+def report_capacity(text: str) -> float | None:
+    """감사보고서 본문의 '설비용량 800MW'. 서로 다른 값이 나오면 어느 것이 회사 전체인지 모르므로 쓰지 않는다."""
+    found = {float(v.replace(',', '')) for v in re.findall(r'설비용량\s*([\d,]*\d(?:\.\d+)?)\s*(?:MW|㎿)(?!h)', text)}
+    return found.pop() if len(found) == 1 else None
+
+
+def parse_units(text: str, dispatch: str = '중앙') -> list[dict]:
     out = []
     for m in re.finditer(r'c1 = "([^"]*)";\s*c2 = "([^"]*)";(.*?)gridData\.push\(\{(.*?)\}\)', text, re.S):
         f = dict(re.findall(r'"(c\d+)":\s*"([^"]*)"', m.group(4)))
@@ -60,7 +87,7 @@ def parse_units(text: str) -> list[dict]:
             mw = float((f.get('c4') or '').replace(',', ''))
         except ValueError:
             continue
-        if f.get('c6') == '중앙':
+        if f.get('c6') == dispatch:
             out.append({'company': m.group(1).strip(), 'plant': m.group(2).strip(), 'mw': mw,
                         'fuel': f.get('c7') or f.get('c8') or '기타', 'business': f.get('c9')})
     return out
@@ -110,6 +137,36 @@ def resolve(name: str, listed: dict[str, str], idx: dict[str, list[str]], family
     names |= {k[2:] for k in names if k.startswith('한국') and k[2:] in listed}
     hit = [listed[k] for k in names if k in listed] or [c for k in names for c in idx.get(k, [])]
     return sorted(dict.fromkeys(hit), key=lambda c: (c not in verified, c))
+
+
+def fill_small(dart: Dart, power: dict, targets: dict, before: dict) -> None:
+    """중앙급전 목록에 없는 비상장 발전사의 설비용량. 대상은 감사보고서 스냅샷이 있는 업종 35 회사와 수집 대상."""
+    from build_kfa_affiliates import audit_doc
+    want: dict[str, tuple[str, str | None]] = {c: (t['name'], None) for c, t in targets.items() if str(t.get('induty') or '').startswith('35')}
+    index = json.loads((OUT_DIR / 'index_v1.json').read_text())['index']
+    for corp, e in index.items():
+        if e.get('audit_only') and (OUT_DIR / f'{corp}_v1.json').exists():
+            snap = json.loads((OUT_DIR / f'{corp}_v1.json').read_text())
+            if str((snap.get('company') or {}).get('induty_code') or '').startswith('35'):
+                want[corp] = (e['entity'], (snap.get('audit') or {}).get('receipt'))
+    want = {c: w for c, w in want.items() if c not in power}
+    try:
+        small = {k: c for name, c in by_company(epsis_small_units()).items() for k in keys(name)}
+    except Exception as exc:  # noqa: BLE001 -- 보조 자료: 못 받으면 지난번 값을 둔다
+        print(f'  비중앙 발전기 조회 실패, 이전 값 유지: {exc}', file=sys.stderr)
+        power.update({c: before[c] for c in want if c in before})
+        return
+    for corp, (name, receipt) in want.items():
+        hit = next((small[k] for k in keys(name) if k in small), None)
+        if hit:
+            power[corp] = {**hit, 'scope': 'small'}
+        elif (before.get(corp) or {}).get('receipt') == receipt and receipt:
+            power[corp] = before[corp]
+        elif receipt:
+            doc = audit_doc(dart, receipt)
+            mw = report_capacity(re.sub(r'<[^>]+>', ' ', doc)) if doc else None
+            if mw:
+                power[corp] = {'name': name, 'mw': mw, 'units': 0, 'by_fuel': [], 'plants': [], 'scope': 'audit', 'receipt': receipt}
 
 
 def main() -> int:
@@ -187,6 +244,8 @@ def run(dart: Dart, today: dt.date) -> int:
         t = targets.setdefault(cands[0], {**info(cands[0]), 'why': []})
         t['why'] = [w for w in t['why'] if '한국전력공사' not in w] + [why]
 
+    fill_small(dart, power, targets, old.get('power') or {})
+
     counts = airline_counts(today.year)
     aircraft = {}
     for name, series in counts.items():
@@ -195,7 +254,7 @@ def run(dart: Dart, today: dt.date) -> int:
             aircraft[corp] = {'name': name, 'series': series}
     OUT.write_text(json.dumps({
         'schema': 'kfa_operating_assets/1', 'generated_at': today.isoformat(),
-        'source': {'power': '전력거래소 전력통계정보시스템(EPSIS) 발전기별 — 중앙급전 발전기',
+        'source': {'power': '전력거래소 전력통계정보시스템(EPSIS) 발전기별 — 중앙급전 발전기 (scope=small 은 비중앙, audit 은 감사보고서 본문)',
                    'power_url': f'{EPSIS}/selectEkpoBcrGrid.do?menuId=020901',
                    'aircraft': '국토교통부 항공포털 항공기 보유현황 (연말)', 'aircraft_url': f'{AIRPORTAL}/industryAirplane.do'},
         'power': power, 'power_unmatched': unmatched, 'aircraft': aircraft,
