@@ -165,7 +165,7 @@ class PortSplitTests(unittest.TestCase):
         self.assertEqual(len(big), 4 * 9)
         self.assertAlmostEqual(sum(s for *_, s in big), 1.0)
         self.assertEqual(b.port_pairs(aus, chn, "iron_ore", 1_000_000), [("AUS_PHE", "CHN_TS", 1.0)])
-        self.assertEqual(b.port_pairs(aus, chn, "crude", 50_000_000), [("AUS_NEW", "CHN", 1.0)])
+        self.assertEqual(b.port_pairs(aus, chn, "products", 50_000_000), [("AUS_NEW", "CHN", 1.0)])
 
     def test_split_can_depend_on_the_partner(self):
         def loading(origin, dest):
@@ -186,11 +186,29 @@ class PortSplitTests(unittest.TestCase):
         self.assertNotIn("USA_PNW", {a for a, *_ in b.port_pairs(usa, self.countries["EGY"], "corn", 5_000_000)})
 
     def test_a_dry_bulk_only_country_is_no_node_for_oil(self):
-        self.assertIsNone(b.node(self.countries, "GUY", "crude"))
+        self.assertIsNone(b.node(self.countries, "GUY", "products"))
         self.assertEqual(b.node(self.countries, "GUY", "bauxite")["iso3"], "GUY")
         self.assertEqual(b.node(self.countries, "KOR", "crude")["iso3"], "KOR")
         self.assertIsNone(b.node(self.countries, "m:642", "wheat"))
         self.assertEqual(b.port_for(self.countries["CAN"], "bauxite", "latin_america", "BRA", "import"), "CAN_QUE")  # Saguenay, not Vancouver
+
+    def test_crude_loads_outside_hormuz_too(self):
+        ports = lambda o, d: {a for a, *_ in b.port_pairs(self.countries[o], self.countries[d], "crude", 30_000_000)}
+        self.assertEqual(ports("ARE", "JPN"), {"ARE", "ARE_FUJ"})
+        self.assertIn("RUS_BLK", ports("RUS", "IND"))
+        lanes = {l["key"]: l for l in json.loads(b.LANES_PATH.read_text(encoding="utf-8"))["lanes"]}
+        self.assertIn("hormuz", lanes["ARE|KOR_ULS"]["corridors"])
+        self.assertNotIn("hormuz", lanes["ARE_FUJ|KOR_ULS"]["corridors"])
+        self.assertNotIn("hormuz", lanes["NLD|SAU_YAN"]["corridors"])
+
+    def test_oil_declared_at_a_silly_price_is_reweighed(self):
+        rows = [row("2025", "2709", str(i), "156", "X", 1_000_000, usd=500_000_000) for i in range(1, 11)]
+        bad = row("2025", "2709", "764", "360", "M", 43_000_000, usd=1_400_000_000)      # 33 USD/t
+        iron = row("2025", "2601", "764", "360", "M", 43_000_000, usd=1_000_000)          # solids are left alone
+        out, fixed = b.repair_weights(CONFIG, rows + [bad, iron])
+        self.assertEqual([(r["reporter"], r["used_t"]) for r in fixed], [("764", 2_800_000)])
+        self.assertEqual(out[-1], iron)
+        self.assertEqual(out[:10], rows)
 
     def test_every_harvest_region_is_in_the_calendar(self):
         stages = json.loads(b.CROP_STAGES_PATH.read_text(encoding="utf-8"))

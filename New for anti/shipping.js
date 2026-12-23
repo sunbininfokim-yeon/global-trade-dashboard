@@ -4614,9 +4614,9 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
         return [...byClass.values()];
       });
       const splitSegs = new Set(asArray(mix.port_splits).map(x => x.segment));
-      const byPort = () => splitSegs.has(cargo);
+      const byPort = () => { const ids = segsNow(); return ids.length === 1 && splitSegs.has(ids[0]); };
       const splitNames = () => [...splitSegs].map(id => segOf(id)?.name_ko || id).join('·');
-      let allPairs = wholePairs; // draw() swaps in portPairs for a cargo that has port splits
+      let allPairs = wholePairs; // draw() swaps in portPairs when one cargo with port splits is chosen
       const ALL = 'ALL';
       // Filters, outermost first.
       let type = 'all';    // all | dry_bulk | tanker | gas
@@ -5230,6 +5230,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
         <p class="shipping-note"><strong>항구 크기 한계:</strong> ${asArray(lanes.ports).filter(p => p.class_caps).map(p => `${escapeHtml(portName(p.id))} — ${Object.entries(p.class_caps).map(([s, c]) => `${escapeHtml(segOf(s)?.name_ko || s)} ${escapeHtml(clsOf(c)?.class_ko || c)}까지`).join(', ')} (${escapeHtml(p.class_caps_ko || '')})`).join(' · ')}</p>
         ${asArray(mix.excluded).map(e => `<p class="shipping-note"><strong>제외:</strong> ${escapeHtml(e.note_ko)}</p>`).join('')}
         ${countries.filter(c => c.note_ko).map(c => `<p class="shipping-note"><strong>${escapeHtml(c.name_ko)} 항구:</strong> ${escapeHtml(c.note_ko)}</p>`).join('')}
+        ${asArray(mix.weight_repairs).length ? `<p class="shipping-note"><strong>무게를 고쳐 쓴 신고:</strong> ${[...asArray(mix.weight_repairs)].filter(r => r.year === asArray(mix.years).slice().sort().pop()).sort((x, y) => y.declared_t - x.declared_t).slice(0, 5).map(r => { const who = iso3 => escapeHtml(name(iso3)); return `${who(r.reporter)}의 ${who(r.partner)} ${r.flow === 'M' ? '수입' : '수출'} ${escapeHtml(segOf(r.segment)?.name_ko || '')} ${formatMt(r.declared_t)} → ${formatMt(r.used_t)}`; }).join(' · ')}. 톤당 값이 그해 중간값의 5분의 1도 안 되는 원유·제품·가스 신고는 단위 오류로 보고 금액으로 무게를 다시 계산했습니다.</p>` : ''}
         ${asArray(mix.hidden_exports).length ? `<p class="shipping-note"><strong>상대국을 숨긴 수출 (따로 세고 미러로 채움):</strong> ${asArray(mix.hidden_exports).slice(0, 6).map(h => `${escapeHtml(name(h.reporter))} ${escapeHtml(segOf(h.segment)?.name_ko || '')} ${formatMt(h.t)}`).join(' · ')}</p>` : ''}`,
         badge('가정', 'neutral', '운송수단 신고가 없어 규칙으로 처리'));
 
@@ -5345,7 +5346,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
           </svg></div>
           <div class="mix-legend">${krCoal.origins.map(o => `<span><i style="background:${o.color}"></i>${escapeHtml(o.name_ko)}</span>`).join('')}<span>숫자 = ${periodText()} 출항 통상 편도</span><span>점선 = 케이프선이 희망봉으로 도는 길</span></div>`;
       };
-      // ---- 철광석·석탄·곡물: 적재항 × 하역항 (나라 물동량을 항만 비율로 나눈 추정)
+      // ---- 철광석·석탄·곡물·보크사이트·원유: 적재항 × 하역항 (나라 물동량을 항만 비율로 나눈 추정)
       const orePairs = () => {
         if (origin === ALL && !byPort()) return [];
         const ids = segsNow().filter(id => splitSegs.has(id));
