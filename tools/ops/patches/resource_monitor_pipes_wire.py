@@ -9,9 +9,9 @@ JS = [
     ("        showPorts: true,\n        portId: null,\n", "        showPorts: true,\n        portId: null,\n        showPipes: true,\n        pipeKey: null,\n"),
     # layers: under the points, above the countries
     ("        if (ui.iso) {\n            const list = facilitiesFor(ui.iso);\n            const pts = list.filter(isDrawable)",
-     "        if (pipesOn()) out.push(...P.layers(h, { commodity: ui.commodity, iso: ui.iso, key: ui.pipeKey }));\n        if (ui.iso) {\n            const list = facilitiesFor(ui.iso);\n            const pts = list.filter(isDrawable)"),
+     "        if (pipesOn()) out.push(...P.layers(h, { commodity: ui.commodity, iso: ui.iso, key: ui.pipeKey, onReady: pipesReady }));\n        if (ui.iso) {\n            const list = facilitiesFor(ui.iso);\n            const pts = list.filter(isDrawable)"),
     ("    // ---- map layers -----------------------------------------------------\n",
-     "    // ---- map layers -----------------------------------------------------\n    // The export tab draws sea lanes; two sets of lines at once read as one.\n    const pipesOn = () => ui.showPipes && P.applies(ui.commodity) && !(ui.iso && ui.tab === 'exports');\n"),
+     "    // ---- map layers -----------------------------------------------------\n    // The export tab draws sea lanes; two sets of lines at once read as one.\n    const pipesOn = () => ui.showPipes && P.applies(ui.commodity) && !(ui.iso && ui.tab === 'exports');\n    const pipesReady = () => { if (!ui.host.isActive()) return; ui.keepScroll = true; redraw(); };\n"),
     # panel
     ("            <ol class=\"rm-rank\">\n", "            ${P.worldHtml(ui.commodity, ui.showPipes)}\n            <ol class=\"rm-rank\">\n"),
     ("['exports', '수출'], ['prospects', '개발 단계']].map(", "['exports', '수출'], ...(P.applies(ui.commodity) ? [['pipes', '파이프라인']] : []), ['prospects', '개발 단계']].map("),
