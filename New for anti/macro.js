@@ -703,7 +703,7 @@ const mmPanelScatter = (p, note) => {
 
 const mmPanelView = (p) => {
     if (!p) return '<p class="fin-note">패널 데이터가 없습니다.</p>';
-    const note = p.note_ko ? `<p class="fin-note">${finEsc(p.note_ko)}</p>` : '';
+    const note = p.note_ko ? `<p class="fin-note">${finEsc(p.note_ko)}${p.source_url ? ` <a class="mm-quality-link" href="${finEsc(p.source_url)}" target="_blank" rel="noopener noreferrer">${finEsc(p.source_label || '원문')} ↗</a>` : ''}</p>` : '';
     // Several charts on one tab, stacked on the same date axis (SOMA with TGA underneath).
     if (p.type === 'charts') {
         return `${(p.charts || []).map((c) => `<div class="mm-panel-stacked"><p class="mm-panel-sub">${finEsc(c.title_ko || (c.series || [])[0]?.label || c.label || '')}</p>${mmPanelView(c)}</div>`).join('')}${note}`;
