@@ -608,3 +608,44 @@ def assemble_ecb(doc: dict[str, Any], *, today: date) -> dict[str, Any] | None:
         "releases": releases,
         "roster": roster,
     }
+
+
+def assemble_rba(doc: dict[str, Any], *, today: date) -> dict[str, Any] | None:
+    """config/rba_mpb_v1.json, kept by hand: the RBA site refuses scripts. Votes are counts; the RBA names nobody."""
+    meetings = sorted(doc.get("meetings", []), key=lambda m: m["meeting_date"])
+    if not meetings:
+        return None
+
+    def row(m: dict[str, Any]) -> dict[str, Any]:
+        bp = round((m["rate_pct"] - m["prior_rate_pct"]) * 100)
+        return {"meeting_date": m["meeting_date"], "action": "raise" if bp > 0 else "lower" if bp < 0 else "maintain",
+                "change_bp": bp, "prior_rate_pct": m["prior_rate_pct"], "rate_pct": m["rate_pct"]}
+
+    last, lm = meetings[-1], doc.get("latest_minutes") or {}
+    unanimous = last["vote"] == "unanimous"
+    named = lm.get("present") if unanimous and lm.get("meeting_date") == last["meeting_date"] else None
+    counts = {} if unanimous else last["vote"]
+    due = next((c for c in doc.get("calendar") or [] if c[1] > last["meeting_date"]), None)
+    released = (date.fromisoformat(last["meeting_date"]) + timedelta(days=doc["minutes_lag_days"])).isoformat()
+    out = named is not None or released <= today.isoformat()
+    return {
+        "iso3": "AUS", "bank_ko": "호주중앙은행 통화정책위원회(RBA)", "rate_label_ko": "현금금리(Cash Rate) 목표",
+        "decision": {**row(last), "majority": "만장일치" if unanimous else f"{counts['for']}-{counts['against']}",
+                     "unanimous": unanimous, "source_url": last["source_url"]},
+        "decision_history": [row(m) for m in meetings][-HISTORY_LEN:],
+        "reasons_ko": doc.get("reasons_ko") or [],
+        "votes": {"meeting_date": last["meeting_date"], "for": [{"name": n} for n in named] if named else None,
+                  "for_source": "unanimous_all_present", "for_count": len(named) if named else counts.get("for"),
+                  "against": [], "against_count": counts.get("against", 0), "absent": lm.get("absent", []) if named else [],
+                  "text": None, "earlier_steps": [], "notes": []},
+        "vote_history": [{"meeting_date": m["meeting_date"], "unanimous": m["vote"] == "unanimous", "dissenters": [],
+                          "for_count": None if m["vote"] == "unanimous" else m["vote"]["for"],
+                          "against_count": 0 if m["vote"] == "unanimous" else m["vote"]["against"],
+                          "source": "statement"} for m in meetings][-HISTORY_LEN:],
+        "vote_history_note_ko": "RBA는 표결 인원수만 공개하고 누가 반대했는지는 밝히지 않습니다. 2026년 반대표는 모두 '인상 대신 동결' 의견이었습니다.",
+        "statement_diffs": [], "outlook": None, "minutes": None, "member_views": None, "opinions": None,
+        "schedule": {"next_meeting_date": due[1] if due else None, "next_meeting_days": due or [], "next_outlook_release": None,
+                     "overdue": bool(due and due[1] < today.isoformat())},      # a decision came out that nobody has entered yet
+        "releases": [{"meeting_date": last["meeting_date"], "kind": "minutes", "kind_ko": "의사록", "date": released,
+                      "status": "released" if out else "expected", "basis": "rba_two_weeks", "source_url": last["minutes_url"] if out else None}],
+    }
