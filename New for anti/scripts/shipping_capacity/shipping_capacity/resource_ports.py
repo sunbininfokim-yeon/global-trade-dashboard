@@ -37,6 +37,9 @@ MIN_TONNES = 10_000
 REGISTER_CHUNK = 50
 WORKERS = 4  # keeps the run well inside the job limit
 BUDGET_SECONDS = 20 * 60
+# PortWatch files these under the neighbouring country; the position is right and
+# lies inside the country given here (checked against Natural Earth 10m).
+COUNTRY_FIX = {"port931": ("CAN", "USA"), "port1245": ("USA", "CAN"), "port770": ("SWE", "NOR")}  # Port Angeles, Sydney NS, Moss
 GIVE_UP = 8  # this many failures and no success: the request itself is wrong
 
 
@@ -155,12 +158,26 @@ def collect(isos: list[str], previous: dict[str, Any] | None, *, client: Any, to
     errors.sort(key=lambda e: e["id"])
     if not fresh or not any(c["ports"] for c in out):
         return None
+    fix_countries(out)
     return {"schema_version": "resource_ports_v1", "generated_at": datetime.now(timezone.utc).isoformat(),
             "status": "fetched" if not errors else "partial_with_fallback",
             "window": {"days": WINDOW_DAYS, "since": since.isoformat()},
             "source": "IMF PortWatch: Daily_Ports_Data (yearly sums), PortWatch_ports_database",
             "basis": "Draught-based estimates for the whole port by ship type. Not one commodity's exports.",
             "countries": out, "errors": errors}
+
+
+def fix_countries(countries: list[dict[str, Any]]) -> None:
+    """Move the misfiled ports to their country; ``source_iso3`` keeps the original."""
+    by = {c["iso3"]: c for c in countries}
+    for pid, (wrong, right) in COUNTRY_FIX.items():
+        src = by.get(wrong)
+        hit = next((p for p in src["ports"] if p["portid"] == pid), None) if src else None
+        if hit is None:
+            continue
+        src["ports"].remove(hit)
+        if right in by:
+            by[right]["ports"] = sorted([*(p for p in by[right]["ports"] if p["portid"] != pid), {**hit, "source_iso3": wrong}], key=lambda p: p["portid"])
 
 
 def link(country_ports: Path = COUNTRY_PORTS, output: Path = OUTPUT) -> None:

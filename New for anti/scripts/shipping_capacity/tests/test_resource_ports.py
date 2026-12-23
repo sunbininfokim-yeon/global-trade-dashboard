@@ -8,7 +8,7 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-from shipping_capacity.resource_ports import ResourcePortsClient, build_country, collect, covered_countries, link
+from shipping_capacity.resource_ports import COUNTRY_FIX, ResourcePortsClient, build_country, collect, covered_countries, link
 
 
 def row(pid, bulk=0, calls=20):
@@ -76,6 +76,14 @@ class Tests(unittest.TestCase):
     def test_a_request_that_never_works_stops_early(self):
         client = Fake({}, fail=[f"A{a}{b}" for a in "ABCDEFGHIJ" for b in "ABCDEF"])
         self.assertIsNone(collect(sorted(client.fail), None, client=client, today=date(2026, 12, 23), sleep=lambda s: None))
+
+    def test_misfiled_port_moves_to_its_country_with_the_source_kept(self):
+        pid = next(k for k, v in COUNTRY_FIX.items() if v == ("SWE", "NOR"))
+        got = collect(["NOR", "SWE"], None, client=Fake({"SWE": [row(pid, bulk=1e6), row("port999999", bulk=1e6)], "NOR": [row("port888888", bulk=1e6)]}),
+                      today=date(2026, 12, 23), sleep=lambda s: None)
+        by = {c["iso3"]: {p["portid"]: p for p in c["ports"]} for c in got["countries"]}
+        self.assertNotIn(pid, by["SWE"])
+        self.assertEqual(by["NOR"][pid]["source_iso3"], "SWE")
 
     def test_covered_countries_and_pointer(self):
         self.assertEqual(covered_countries({"AUS": {"oil": {"status": "ok"}}, "LBN": {"oil": {"status": "not_covered"}}}), ["AUS"])
