@@ -1,8 +1,7 @@
 name: Sea state this week
 
 # 해운 › 글로벌 화물 흐름 '이번 주': the last seven days and the wave forecast on every
-# lane (WAVEWATCH III via ERDDAP, no key). One request; the monthly climatology is
-# sea_state.yml.
+# lane (NOAA GFS-Wave on AWS Open Data, no key). The monthly climatology is sea_state.yml.
 
 on:
   schedule:
@@ -35,7 +34,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -q numpy scipy
+      - run: python -m pip install -q numpy scipy eccodes
       - name: Unit tests
         run: python -m unittest tests.test_sea_state -v
       - name: Collect and build

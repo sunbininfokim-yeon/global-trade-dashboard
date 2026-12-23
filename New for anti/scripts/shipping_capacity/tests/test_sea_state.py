@@ -1,5 +1,6 @@
 import json
 import unittest
+import urllib.error
 from datetime import date, datetime, timezone
 
 import numpy as np
@@ -102,6 +103,26 @@ class SeaStateTest(unittest.TestCase):
         times = [now.timestamp() - h * 3600 for h in range(0, 48, 6)][::-1]
         with self.assertRaises(ValueError):
             s.build_weekly(CONFIG, (LATS, LONS, np.ones((len(times), len(LATS), len(LONS))), times), LANES, now)
+
+    def test_wave_range_reads_only_the_wave_height_message(self):
+        idx = "1:0:d=2026010500:WIND:surface:anl:\n2:900:d=2026010500:HTSGW:surface:anl:\n3:2500:d=2026010500:PERPW:surface:anl:\n"
+        self.assertEqual(s.wave_range(idx), (900, 2499))
+        with self.assertRaises(ValueError):
+            s.wave_range("1:0:d=2026010500:WIND:surface:anl:")
+
+    def test_week_falls_back_to_the_last_complete_cycle(self):
+        now = datetime(2026, 1, 5, 7, tzinfo=timezone.utc)
+        idx = b"1:0:d:HTSGW:surface:anl:\n"
+        def get(url, span=None):
+            if "20260105/06" in url:  # still being written
+                raise urllib.error.HTTPError(url, 404, "no", None, None)
+            return b"grib" if span else idx
+        lats, lons, data, times = s.fetch_week(CONFIG, now, get, lambda _m, la, lo: np.ones((len(la), len(lo))))
+        self.assertEqual((len(lats), len(lons)), (55, 144))
+        cycle = datetime(2026, 1, 5, 0, tzinfo=timezone.utc).timestamp()
+        self.assertEqual(times[0], cycle - 7 * 86400)
+        self.assertGreaterEqual(times[-1], now.timestamp() + 7 * 86400)
+        self.assertEqual(times, sorted(times))
 
     def test_too_little_data_is_refused(self):
         few = dict(list(grids(lambda m: 1).items())[:12])

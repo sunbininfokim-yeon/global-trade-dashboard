@@ -222,33 +222,95 @@ def build(config: dict[str, Any], grids: dict[tuple[int, int], Any], lane_files:
     }
 
 
-def weekly_url(endpoint: dict[str, str], config: dict[str, Any], now: datetime) -> str:
-    w, s = config["weekly"], config["grid_stride"]
-    start = (now - timedelta(days=w["past_days"])).strftime("%Y-%m-%dT%H:00:00Z")
-    query = (f"{endpoint['variable']}[({start}):{w['time_stride_h']}:(last)][(0.0)]"
-             f"[({config['lat'][0]}):{s}:({config['lat'][1]})][(0.0):{s}:(359.5)]")
-    return f"{endpoint['base']}.nc?" + urllib.request.quote(query, safe="():,")
+def gfs_url(config: dict[str, Any], cycle: datetime, step: int) -> str:
+    return config["weekly"]["source"]["pattern"].format(day=f"{cycle:%Y%m%d}", hour=f"{cycle:%H}", step=step)
 
 
-def fetch_week(config: dict[str, Any], now: datetime, get: Callable[[str], bytes] = download,
-               sleep: Callable[[float], None] = time.sleep) -> tuple[list[float], list[float], Any, list[float]]:
-    """(lats, lons, snapshots, unix times) from a week ago to the end of the forecast."""
+def wave_range(index: str, field: str = "HTSGW:surface") -> tuple[int, int | None]:
+    """Byte range of the significant-wave-height message in a GRIB2 file, from its .idx."""
 
-    from scipy.io import netcdf_file
+    rows = [line.split(":") for line in index.splitlines() if line.strip()]
+    for i, row in enumerate(rows):
+        if ":".join(row[3:5]) == field:
+            return int(row[1]), int(rows[i + 1][1]) - 1 if i + 1 < len(rows) else None
+    raise ValueError(f"{field} not in index")
 
-    need = now.timestamp() + config["weekly"]["min_forecast_days"] * 86400
-    for attempt in range(3):
-        for endpoint in config["source"]["endpoints"]:
+
+def decode_wave(message: bytes, lats: list[float], lons: list[float]) -> Any:
+    """One GRIB2 wave-height field, sampled at the collector's grid points; land is NaN."""
+
+    import eccodes
+    import numpy as np
+
+    h = eccodes.codes_new_from_message(message)
+    try:
+        eccodes.codes_set(h, "missingValue", 9999)
+        ni, nj = eccodes.codes_get(h, "Ni"), eccodes.codes_get(h, "Nj")
+        first_lat, first_lon = (eccodes.codes_get(h, k) for k in ("latitudeOfFirstGridPointInDegrees", "longitudeOfFirstGridPointInDegrees"))
+        step = eccodes.codes_get(h, "iDirectionIncrementInDegrees")
+        sign = 1 if eccodes.codes_get(h, "jScansPositively") else -1
+        field = eccodes.codes_get_values(h).reshape(nj, ni)
+    finally:
+        eccodes.codes_release(h)
+    rows = [round((lat - first_lat) * sign / step) for lat in lats]
+    cols = [round(((lon - first_lon) % 360) / step) % ni for lon in lons]
+    out = field[np.ix_(rows, cols)].astype("float64")
+    out[(out < 0) | (out > 40)] = np.nan
+    return out
+
+
+def download_range(url: str, span: tuple[int, int | None] | None = None, timeout: int = 60) -> bytes:
+    headers = {"User-Agent": "sea-state-collector"}
+    if span:
+        headers["Range"] = f"bytes={span[0]}-{'' if span[1] is None else span[1]}"
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=timeout) as res:  # noqa: S310
+        return res.read()
+
+
+def fetch_week(config: dict[str, Any], now: datetime, get: Callable[..., bytes] = download_range,
+               decode: Callable[..., Any] = decode_wave) -> tuple[list[float], list[float], Any, list[float]]:
+    """(lats, lons, snapshots, unix times): last week's analyses, then the newest forecast.
+
+    NOAA GFS-Wave (WAVEWATCH III) on AWS Open Data: a cycle every six hours; only the wave
+    height message of each file is read."""
+
+    import numpy as np
+
+    w = config["weekly"]
+    every, grid = w["time_stride_h"], config["grid_stride"] * 0.5
+    lats = [float(x) for x in np.arange(config["lat"][0], config["lat"][1] + 0.01, grid)]
+    lons = [float(x) for x in np.arange(0, 360, grid)]
+
+    def field(cycle: datetime, step: int) -> Any:
+        url = gfs_url(config, cycle, step)
+        for attempt in range(3):
             try:
-                blob = get(weekly_url(endpoint, config, now))
-                times = [float(t) for t in netcdf_file(io.BytesIO(blob), mmap=False).variables["time"][:]]
-                if times[-1] < need:
-                    raise ValueError(f"forecast ends {datetime.fromtimestamp(times[-1], timezone.utc):%Y-%m-%d %H}Z")
-                return (*read_grid(blob, endpoint["variable"]), times)
-            except Exception as exc:  # noqa: BLE001 — next mirror
-                print(f"weekly {endpoint['base'].split('/')[2]}: {exc}", file=sys.stderr)
-        sleep(30)
-    raise RuntimeError("no server gave a current forecast")
+                return decode(get(url, wave_range(get(url + ".idx").decode())), lats, lons)
+            except urllib.error.HTTPError as exc:
+                if exc.code in (403, 404):  # the bucket's answer for a file that is not there
+                    return None
+                time.sleep(3)
+            except OSError:
+                time.sleep(3)
+        return None
+
+    latest = now.replace(hour=now.hour // 6 * 6, minute=0, second=0, microsecond=0)
+    horizon = w["horizon_days"] * 24
+    for back in range(6):  # the newest cycle whose forecast is complete
+        cycle = latest - timedelta(hours=6 * back)
+        if field(cycle, horizon + every * 2) is not None:
+            break
+    else:
+        raise RuntimeError("no complete GFS-Wave cycle in the last 36 hours")
+    past = [(cycle - timedelta(hours=h), 0) for h in range(w["past_days"] * 24, 0, -every)]
+    ahead = [(cycle, h) for h in range(0, horizon + every * 2 + 1, every)]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        fields = list(pool.map(lambda x: field(*x), past + ahead))
+    kept = [((c + timedelta(hours=h)).timestamp(), f) for (c, h), f in zip(past + ahead, fields) if f is not None]
+    if sum(f is None for f in fields[len(past):]) > 2:
+        raise RuntimeError("forecast files missing")
+    print(f"GFS-Wave cycle {cycle:%Y-%m-%d %H}Z, {len(kept)}/{len(fields)} fields", file=sys.stderr)
+    return lats, lons, np.array([f for _, f in kept]), [t for t, _ in kept]
 
 
 def build_weekly(config: dict[str, Any], week: tuple[Any, Any, Any, list[float]], lane_files: dict[str, dict[str, Any]], now: datetime) -> dict[str, Any]:
@@ -320,7 +382,7 @@ def build_weekly(config: dict[str, Any], week: tuple[Any, Any, Any, list[float]]
         "forecast_days": round(days, 1),
         "observed_from": stamp(t[0]),
         "month": now.month,
-        "source": {k: config["source"][k] for k in ("name", "url")},
+        "source": {k: config["weekly"]["source"][k] for k in ("name", "url")},
         "lanes": out,
     }
 
