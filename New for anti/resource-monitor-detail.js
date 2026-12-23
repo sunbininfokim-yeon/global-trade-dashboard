@@ -52,18 +52,18 @@
     const REGION_FILES = {
         mena: ['mena_sea_supply'], southeast_asia: ['mena_sea_supply'], africa: ['africa_supply'],
         latin_america: ['latin_america_supply', 'latin_primary'], russia: ['russia_supply'], oceania: ['oceania_supply'], cis_central_asia: [],
-        ukraine: [], mongolia: [], north_america: ['port_cargo'], northeast_asia: ['northeast_asia_supply'], south_asia: [],
+        ukraine: [], mongolia: [], north_america: ['port_cargo'], northeast_asia: ['northeast_asia_supply'], south_asia: [], saudi_arabia: [],
     };
     const REGION_MONTHLY = {
         mena: ['mena_sea_steo_v1', 'mena_sea_monthly_v1'], southeast_asia: ['mena_sea_steo_v1', 'mena_sea_monthly_v1'],
         africa: ['africa_monthly_v1'], latin_america: ['latin_monthly_v1'], russia: ['russia_monthly_v1'], oceania: ['oceania_monthly_v1'],
         cis_central_asia: ['cis_monthly_v1'], ukraine: ['ukr_mng_monthly_v1'], mongolia: ['ukr_mng_monthly_v1'],
         northeast_asia: ['northeast_asia_monthly_v1'],
-        north_america: ['north_america_monthly_v1'], south_asia: ['south_asia_monthly_v1'],
+        north_america: ['north_america_monthly_v1'], south_asia: ['south_asia_monthly_v1'], saudi_arabia: [],
     };
     const REGION_WELLS = {
         mena: ['mena_sea'], southeast_asia: ['mena_sea'], africa: ['IHFC'], russia: ['IHFC'], latin_america: ['latin_america'], oceania: ['oceania'],
-        cis_central_asia: ['cis'], ukraine: ['ukr_mng'], mongolia: ['ukr_mng'], north_america: [], northeast_asia: ['northeast_asia'], south_asia: ['south_asia'],
+        cis_central_asia: ['cis'], ukraine: ['ukr_mng'], mongolia: ['ukr_mng'], north_america: [], northeast_asia: ['northeast_asia'], south_asia: ['south_asia'], saudi_arabia: [],
     };
     // National statistics offices' own monthly files (states / provinces inside).
     const DOMESTIC = { USA: 'usa_domestic_v1', CAN: 'can_domestic_v1', MEX: 'mex_domestic_v1' };
@@ -706,7 +706,7 @@
         const top = await load(PORTS);
         if (top?.resource_ports) await load(top.resource_ports);
         // Depths are optional: asked for once, not on every country.
-        await Promise.all([loadAll([MIX, LANES]), peek(LIMITS) === undefined ? load(LIMITS) : null]);
+        await Promise.all([loadAll([MIX, LANES]), peek(LIMITS) === undefined ? load(LIMITS) : null, peek(TERMINALS) === undefined ? load(TERMINALS) : null]);
     };
     const portFile = () => (peek(PORTS)?.resource_ports && peek(peek(PORTS).resource_ports)) || peek(PORTS);
     const portsComplete = () => !!(peek(PORTS)?.resource_ports && peek(peek(PORTS).resource_ports));
@@ -770,6 +770,7 @@
     // Observed: PortWatch calls and tonnes per call, by ship type. The average
     // mixes ship sizes and part cargoes, so it names a size, not a fleet.
     const LIMITS = 'port_limits_v1.json';
+    const TERMINALS = 'port_terminals_v1.json';
     const ALL_SHIPS = { ...SHIP_KO, general_cargo: '일반 화물선', roro: '로로선' };
     const SIZE = {
         dry_bulk: [[113000, '케이프사이즈급', '15~20만 DWT'], [64000, '파나막스급', '7~8.5만 DWT'], [42500, '수프라막스급', '5~6.5만 DWT'], [20000, '핸디사이즈급', '2.5~4만 DWT'], [0, '소형선급', '2.5만 DWT 미만']],
@@ -869,6 +870,22 @@
         const rows = classes.map((c) => ({ c, why: misfit(c, lim.v) }));
         return { official: false, no: rows.filter((r) => r.why.length), ok: rows.filter((r) => !r.why.length).map((r) => r.c), basis: lim.from };
     };
+    // GEM coal and LNG terminals within a few km. Capacity is per phase and is
+    // never added up; it is not the port's throughput or anyone's output.
+    const TERM_CARGO = { coal: '석탄', lng: 'LNG' };
+    const TERM_DIR = { export: '수출', import: '수입', domestic: '국내' };
+    const TERM_STATUS = { operating: '가동', construction: '건설 중', proposed: '계획', mothballed: '가동 중단', idled: '가동 중단' };
+    const TERM_UNIT = { 'Mt/y': '백만톤/년', mtpa: '백만톤/년', 'bcm/y': '십억㎥/년', 'bcf/d': '십억ft³/일', 'MMcf/d': '백만ft³/일', MMSCMD: '백만㎥/일', 't/h': '톤/시간' };
+    const terminalsHtml = (p) => {
+        const file = peek(TERMINALS);
+        const list = file?.ports?.[p.portid];
+        if (!list?.length) return '';
+        const used = [...new Set(list.map((t) => t.source))].map((k) => file.sources[k]);
+        return `<h4>석탄·LNG 터미널 <span class="rm-tag">${file.max_km}km 안</span></h4>
+            ${list.map((t) => `<div class="rm-term"><b>${esc(t.name)}</b> <span class="rm-dim">${TERM_CARGO[t.cargo]} · ${fmt(t.km)}km${t.accuracy === 'approximate' ? ' · <span class="rm-warn">위치 근사</span>' : ''}</span>
+                <table class="rm-metrics"><thead><tr><th>단계</th><th>상태</th><th>처리용량</th></tr></thead><tbody>${t.units.map((u) => `<tr><td>${esc(u.name === 'Expansion' ? '증설' : u.name || '본 시설')}${u.direction.length ? ` <span class="rm-dim">${u.direction.map((d) => TERM_DIR[d]).join('·')}</span>` : ''}${u.handles && u.handles !== 'Coal' ? '<br><span class="rm-dim">석탄 외 화물도 취급</span>' : ''}</td><td>${TERM_STATUS[u.status_raw] || esc(u.status_raw)}</td><td class="rm-num">${u.capacity ? `${fmt(u.capacity.value)} <em>${esc(TERM_UNIT[u.capacity.unit] || u.capacity.unit)}</em>` : '<span class="rm-dim">미확보</span>'}</td></tr>`).join('')}</tbody></table></div>`).join('')}
+            <p class="rm-small rm-dim">처리할 수 있는 용량이며 실제 물량이나 생산량이 아닙니다. 단계별 용량은 더하지 않습니다. 가까운 터미널을 거리로 이은 것이라 이 항만 소속이라는 확인은 아닙니다. 출처 ${used.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.dataset)}</a> ${esc(s.release)}`).join(', ')} · CC BY 4.0</p>`;
+    };
     const limitsHtml = (p) => {
         const head = '<h4>수심과 선박 제한</h4>';
         const file = peek(LIMITS);
@@ -944,6 +961,7 @@
             ${p.members.length ? `<div class="rm-kv"><span>묶인 항만</span><span>${p.members.map(esc).join(', ')}</span></div>` : ''}
             <p class="rm-small rm-dim">항로 계산에 쓰는 대표 지점입니다. 이 항만의 물량은 확보하지 못했습니다(0이 아님).</p>` : `<p class="rm-small rm-dim">최근 1년, 배의 흘수로 추정한 항만 전체 물량입니다. 선택한 품목의 수출량이 아닙니다. 출처 IMF PortWatch · ${esc(String(portFile()?.generated_at || '').slice(0, 10))}</p>`}
             ${p.rep ? '' : shipsHtml(p)}
+            ${p.rep ? '' : terminalsHtml(p)}
             ${p.rep ? '' : limitsHtml(p)}
             <h4>가까운 시설 <span class="rm-tag">직선거리</span></h4>
             ${near.length ? `<ul class="rm-facs">${near.map(({ f, km }) => `<li><button type="button" class="rm-fac" data-rm-fac="${esc(f.id)}"><span class="rm-fac-main"><span class="rm-fac-name">${esc(f.name)}</span><span class="rm-fac-sub">${fmt(Math.round(km))} km${f.operator ? ` · ${esc(f.operator)}` : ''}</span></span></button></li>`).join('')}</ul>` : '<p class="rm-small rm-dim">이 품목의 시설이 없습니다.</p>'}

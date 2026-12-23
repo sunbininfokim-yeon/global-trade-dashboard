@@ -151,7 +151,8 @@ class RegionalTests(unittest.TestCase):
         countries = self.region["countries"]
         self.assertEqual(len(countries), 18)
         self.assertNotIn("SAU", countries)
-        self.assertTrue(all("detail" not in x for x in self.files["countries/SAU.json"]
+        # Saudi Arabia is its own region. Its detail was added after the pilot.
+        self.assertTrue(all("detail" in x for x in self.files["countries/SAU.json"]
                             if x["id"].startswith("gem-")))
         self.assertEqual(countries["LBN"], {"status": "not_covered", "facilities": None})
         self.assertEqual(countries["BHR"]["markers"], 3)
@@ -204,23 +205,23 @@ class SoutheastAsiaTests(unittest.TestCase):
 
     def test_extraction_scope(self):
         self.assertEqual(len(self.countries), 11)
-        self.assertEqual(self.countries["SGP"], {"status": "not_covered", "facilities": None})
+        self.assertEqual(self.countries["SGP"]["types"], {"steel_plant": 1})
         self.assertEqual(self.countries["TLS"]["markers"], 1)
         self.assertEqual(len(self.countries["TLS"]["missing_points"]), 1)
         self.assertEqual(Counter(r["facility_type"] for r in self.records.values()),
                          {"coal_mine": 628, "oil_gas_field": 250, "ore_mine": 46})
-        self.assertTrue(all("detail" not in f for iso in self.countries
+        self.assertTrue(all("detail" in f for iso in self.countries
                             for f in self.files[f"countries/{iso}.json"] if f["facility_type"] == "steel_plant"))
 
     def test_location_groups(self):
         self.assertEqual(Counter(r["geo_check"] for r in self.records.values()),
                          {"ok": 702, "offshore_ok": 175, "near_border": 6, "mismatch": 12, None: 29})
-        self.assertEqual(sum(r.get("distinct_points", 0) for r in self.countries.values()), 847)
+        self.assertEqual(sum(r.get("distinct_points", 0) for r in self.countries.values()), 847 + 87)
         for iso, data in self.countries.items():
             for group in data.get("coincident_markers", []):
                 self.assertGreater(len(set(group["ids"])), 1)
                 for fid in group["ids"]:
-                    f = self.records[fid]
+                    f = self.records.get(fid) or next(x for x in self.files[f"countries/{iso}.json"] if x["id"] == fid)
                     self.assertEqual(f["country_iso3"], iso)
                     self.assertIn(f["geo_check"], ("ok", "near_border", "offshore_ok"))
                     self.assertEqual((f["location"]["lon"], f["location"]["lat"]),
@@ -261,8 +262,11 @@ class SoutheastAsiaTests(unittest.TestCase):
                          [("M1", 2025, 0)])
         with self.assertRaises(ValueError):
             list(reported_history(SimpleNamespace(values=[headers[:-1], row]), *args))
-        with self.assertRaises(ValueError):
-            list(reported_history(SimpleNamespace(values=[headers, row, row]), *args))
+        # A repeated row counts once. A year with two different values is left out and recorded.
+        self.assertEqual(list(reported_history(SimpleNamespace(values=[headers, row, row]), *args)), [("M1", 2025, 0)])
+        other = row[:2] + (3,) + row[3:]
+        self.assertEqual(list(reported_history(SimpleNamespace(values=[headers, row, other]), *args)), [])
+        self.assertEqual(args[2]["conflicting_history"], [{"id": "M1", "year": 2025}])
 
 
 class MetalsTests(unittest.TestCase):
@@ -274,14 +278,14 @@ class MetalsTests(unittest.TestCase):
 
     def test_global_scope(self):
         mines = [f for f in self.sites.values() if f["facility_type"] == "metal_mine"]
-        self.assertEqual(len(mines), 2414 + 4)
+        self.assertEqual(len(mines), 2414 + 4 + 35)
         self.assertEqual(len({f["country_iso3"] for f in mines}), 110)
         counts = Counter(c for f in mines for c in f["commodities"])
         self.assertEqual(set(counts), set(PRODUCTS) | {"uranium_ore"})
         self.assertEqual((counts["copper"], counts["nickel"], counts["cobalt"], counts["lithium"]),
-                         (765, 242, 98, 44))
+                         (768, 246, 99, 44))
         self.assertEqual(Counter(f["geo_check"] for f in self.sites.values()),
-                         {"ok": 2504 + 6 + 25 + 124 + 17, "near_border": 17 + 10, "mismatch": 13})
+                         {"ok": 2504 + 6 + 25 + 124 + 17 + 49, "near_border": 17 + 10 + 3, "mismatch": 13})
         self.assertTrue(all(f["status"] == "unknown" for f in mines))
 
     def test_related_processing_not_dedicated(self):
@@ -326,7 +330,7 @@ class MetalsTests(unittest.TestCase):
     def test_regional_coverage_and_unknowns(self):
         regions = self.files["audit/geo_check_report.json"]["regional_metals"]
         for key, mines, smelters, cobalt, nickel, values in [
-            ("mena", 28, 14, 1, 1, 35), ("southeast_asia", 154, 17, 7, 70, 262)
+            ("mena", 28, 14, 1, 1, 35), ("southeast_asia", 189, 17, 8, 74, 334)
         ]:
             data = regions[key]
             self.assertEqual(data["types"]["metal_mine"], mines)
@@ -361,7 +365,7 @@ class MetalsTests(unittest.TestCase):
         fujairah = self.sites["icmm:ICMM08231"]
         self.assertEqual({m["reporting_period"] for m in fujairah["metrics"]}, {"April-March"})
         self.assertEqual(len(self.files["audit/geo_check_report.json"]
-                             ["production_exclusions"]["source_or_comment"]), 1415 + 212 + 228 + 54)
+                             ["production_exclusions"]["source_or_comment"]), 1415 + 212 + 228 + 54 + 4)
 
     def test_metal_history_rejects_wrong_source_and_site(self):
         for k, v in [("source_key", "icmm"), ("facility_id", "COM01208.00"), ("commodity", "lithium")]:
@@ -422,7 +426,7 @@ class USGSTests(unittest.TestCase):
         self.assertEqual(refs["VNM0149"]["linked_id"], "usgs:VNM0149")
         self.assertEqual(len(self.data["MMR"]["rare_earths"]["facility_refs"]), 278)
         self.assertTrue(all(r["linked_id"] is None for r in self.data["MMR"]["rare_earths"]["facility_refs"]))
-        self.assertEqual(self.files["audit/geo_check_report.json"]["usgs"]["new_points"], 43 + 7)
+        self.assertEqual(self.files["audit/geo_check_report.json"]["usgs"]["new_points"], 43 + 7 + 52)
 
     def test_catalog_addition_and_incomplete_results(self):
         from check_usgs import discover

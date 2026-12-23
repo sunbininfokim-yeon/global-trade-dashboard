@@ -21,8 +21,8 @@ from usgs import map_entry, LINKS as USGS_LINKS, MARKS, NATIONAL_PRODUCTS, NOT_P
 import africa_energy as ae
 from usgs_geo import POINTS, GIS_LINKS, WD_POINTS
 from review_queue import QUEUE_PATH, review
-from production import LINKS, UNVERIFIED, regional_metals, history_target
-from russia import GEM_HISTORY, SAYANOGORSK_UNITS
+from production import GEM_HISTORY, INDONESIAN_COAL, LINKS, UNVERIFIED, gem_country, regional_metals, history_target
+from russia import SAYANOGORSK_UNITS
 from regional import (DETAILS, REGIONAL_TYPES, FURNACES, HISTORY_BASIS, JOINT_LINKS,
                       QUEUE, REGIONS, HISTORIES, HISTORY_REGION, coverage, in_scope)
 from build import PORT_CARGO, owners, BUILD_SOURCES, DATA, METALS, MODULES, SOURCES, REFINERY_DETAIL, country_index, encode, generate, source
@@ -172,8 +172,8 @@ def validate_record(f, iso):
                     and m["scope"] in ("mine", "operator", "refinery", "project") and m["kind"] == "production", fid)
         elif kind in TYPES or m.get("source_key") == "jasansky" or m.get("facility_id") in GEM_HISTORY:
             uid = m.get("facility_id")
-            expected_iso = "RUS" if uid in GEM_HISTORY else LINKS.get(uid, (None, None, None))[1]
-            require((fid, iso) == (history_target(uid), expected_iso)
+            expected_iso = gem_country(uid) if uid in GEM_HISTORY else LINKS.get(uid, (None, None, None))[1]
+            require((fid, iso) == (history_target(uid, m.get("row", "").partition(":")[0]), expected_iso)
                     and m.get("source_key") == "jasansky" and m.get("commodity") in f["commodities"]
                     and m["kind"] == "production" and m["unit"] == "t" and 2000 <= m["year"] <= 2021
                     and m["reporting_period"] in (None, "July-June", "April-March")
@@ -182,7 +182,9 @@ def validate_record(f, iso):
             if uid in GEM_HISTORY:
                 require(f["name"] == GEM_HISTORY[uid][2], fid)
                 if kind == "coal_mine":
-                    require(m["row"].startswith("coal:") and re.fullmatch(r"coal:[0-9]+", m.get("paired_row", ""))
+                    separate = uid in INDONESIAN_COAL and "paired_row" not in m and re.match(
+                        r"(Coal mined|Clean coal) / (?!Clean coal)", m["basis"])
+                    require(separate or m["row"].startswith("coal:") and re.fullmatch(r"coal:[0-9]+", m.get("paired_row", ""))
                             and m["row"] != m["paired_row"] and m["basis"].startswith("Coal mined / Clean coal"), fid)
                 elif kind == "steel_plant":
                     require(m["basis"] == "Mass of output materials / Crude steel", fid)
@@ -326,7 +328,7 @@ def validate_summary(data, records, audit):
                             m["year"] in (2023, 2024) and m["scope"] in ("operator", "mine", "refinery", "project")
                             and type(m["line"]) is int, uid)
                     counts["site_observations"] += 1
-                    if target:
+                    if target and product in records[target]["commodities"]:
                         expected_metric = dict(kind="production", commodity=product, facility_id=uid,
                                                source_key="myb_reports", row="line:" + str(m["line"]),
                                                **{k: m[k] for k in ("scope", "year", "value", "basis", "unit")})

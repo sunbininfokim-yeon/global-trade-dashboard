@@ -48,8 +48,8 @@ JS = [
     ("wellId: ui.wellId, tab: ui.tab })", "wellId: ui.wellId, pipeKey: ui.pipeKey, tab: ui.tab })"),
 ]
 HTML = [
-    ('    <link rel="stylesheet" href="resource-monitor.css?v=6">\n', '    <link rel="stylesheet" href="resource-monitor.css?v=6">\n    <link rel="stylesheet" href="resource-monitor-pipelines.css?v=1">\n'),
-    ('    <script src="resource-monitor.js?v=9"></script>', '    <script src="resource-monitor-pipelines.js?v=1"></script>\n    <script src="resource-monitor.js?v=10"></script>'),
+    ('    <link rel="stylesheet" href="resource-monitor.css?v=7">\n', '    <link rel="stylesheet" href="resource-monitor.css?v=7">\n    <link rel="stylesheet" href="resource-monitor-pipelines.css?v=1">\n'),
+    ('    <script src="resource-monitor.js?v=10"></script>', '    <script src="resource-monitor-pipelines.js?v=1"></script>\n    <script src="resource-monitor.js?v=11"></script>'),
 ]
 
 

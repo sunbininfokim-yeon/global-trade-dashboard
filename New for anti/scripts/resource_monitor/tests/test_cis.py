@@ -8,7 +8,7 @@ from cis import HISTORY_LINKS, YEARBOOK_LINKS
 import cis_draft
 from fetch_gem import BUILD_SOURCES, DATA, SOURCES
 import refresh_cis
-from regional import CIS, GEM_PENDING, REGIONS, in_scope
+from regional import CIS, REGIONS, in_scope
 from validate import load_bundle, validate_record
 
 ROOT = DATA.parent
@@ -38,14 +38,14 @@ class CISTests(unittest.TestCase):
         self.assertEqual(Counter(f["country_iso3"] for f in self.sites.values() if f["facility_type"] == "oil_refinery"),
                          {"KAZ": 4, "UZB": 3, "TKM": 2, "BLR": 2, "AZE": 1})
 
-    def test_gem_detail_is_reported_as_pending(self):
-        self.assertEqual(GEM_PENDING[:3], ("cis_central_asia", "ukraine", "mongolia"))
+    def test_gem_detail(self):
         countries = self.files["audit/geo_check_report.json"]["cis_central_asia"]["countries"]
-        self.assertEqual({v["status"] for v in countries.values()}, {"gem_detail_pending"})
+        self.assertEqual({v["status"] for v in countries.values()}, {"ok", "not_covered"})
         for f in self.sites.values():
             if f["id"].startswith("gem-"):
-                self.assertNotIn("detail", f)
-                self.assertFalse(in_scope(f["country_iso3"], f["facility_type"]))
+                self.assertIn("detail", f)
+                self.assertTrue(in_scope(f["country_iso3"], f["facility_type"]))
+        self.assertEqual(sum(len(f["detail"].get("units", [])) for f in self.sites.values() if f["facility_type"] == "steel_plant"), 46)
 
     def test_refinery_capacity_is_not_output(self):
         for f in self.sites.values():

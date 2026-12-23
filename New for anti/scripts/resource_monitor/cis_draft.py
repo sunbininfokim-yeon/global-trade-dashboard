@@ -20,12 +20,13 @@ from fetch_gem import BUILD_SOURCES, CACHE, DATA, SOURCES
 from geo import World, boundaries
 from metals import EXTRA_PRODUCTS, TYPES, mine_sites
 from production import attach_history, regional_metals
-from regional import GEM_PENDING, REGIONS, REGIONAL_TYPES, coverage
+from regional import GEM_PENDING, LATER_DETAIL, REGIONS, REGIONAL_TYPES, coverage
 from review_queue import QUEUE_PATH, review
 from usgs import site_product, summaries, table
 from usgs_geo import ASIA_POINTS, from_layer
 
-STAGED = tuple(iso for name in GEM_PENDING for iso in REGIONS[name])
+STAGED_REGIONS = tuple(name for name in (*LATER_DETAIL, *GEM_PENDING) if name != "saudi_arabia")
+STAGED = tuple(iso for name in STAGED_REGIONS for iso in REGIONS[name])
 ORDER = ("gem-goget", "gem-gcmt", "gem-giomt", "gem-gist", "ct", "icmm", "ga", "usgs", "africa_gis")
 LINKED = ("jasansky", "myb_reports")
 
@@ -82,7 +83,9 @@ def in_order(rows, published, sequence):
     return sorted(rows, key=lambda r: (ORDER.index(prefix(ident(r))), known.get(ident(r), len(known) + sequence.get(ident(r), 0))))
 
 
-def stage(root, cache, live=None):
+def stage(root, cache, live=None, added=()):
+    """added: finished regions where this run may add public sites and links. Their published sites stay as they are."""
+    extended = {iso for name in added for iso in REGIONS[name]}
     old = {p.relative_to(root).as_posix(): read(p) for p in sorted(root.rglob("*.json"))}
     cross, manifest = old["country_crosswalk.json"], deepcopy(old["manifest.json"])
     before = {Path(k).stem: v for k, v in old.items() if k.startswith("countries/")}
@@ -111,6 +114,9 @@ def stage(root, cache, live=None):
             fresh.append(site)
             continue
         known = previous.get(site["id"])
+        if known is None and iso in extended:
+            fresh.append(site)
+            continue
         fields = ("name", "location", "metrics", "commodities", "country_iso3", "source")
         if known is None or any(known[k] != site[k] for k in fields):
             raise ValueError(("Published public record changed", site["id"]))
@@ -129,7 +135,7 @@ def stage(root, cache, live=None):
     north_america.refineries(cache, shards)
     for name in ("missing_points", "near_border", "mismatches"):
         audit[name] = in_order(audit[name], old["audit/geo_check_report.json"][name], sequence)
-    for iso in audit["special_areas"].keys() & set(STAGED):
+    for iso in audit["special_areas"].keys() & (set(STAGED) | extended):
         audit["special_areas"][iso] = in_order([f["id"] for f in shards[iso]], audit["special_areas"][iso], sequence)
     records = {f["id"]: f for rows in shards.values() for f in rows}
     audit["counts"] = {k: n for k, n in zip(audit["counts"], [0] * len(audit["counts"]))}
@@ -144,15 +150,8 @@ def stage(root, cache, live=None):
     queue, related = review(records, audit)
     for fid, site in records.items():
         site["related_iso3"] = related[fid]
-    # Key order of the full build: historical regions first, then the pending ones.
-    ordered = {}
-    for key, value in audit.items():
-        if key not in GEM_PENDING:
-            ordered[key] = value
-        if key == "oceania":
-            for name in GEM_PENDING:
-                ordered[name] = dict(countries=coverage(shards, REGIONS[name]))
-    audit = ordered
+    for name in STAGED_REGIONS:
+        audit[name] = dict(audit.get(name, {}), countries=coverage(shards, REGIONS[name]))
     references = manifest["rare_earth_refinery_references"]
     groups = defaultdict(list, shards)
     reports = attach_history(cache, cross, groups, audit)
@@ -171,29 +170,44 @@ def stage(root, cache, live=None):
              "audit/geo_check_report.json": audit}
     for iso, rows in groups.items():
         files[f"countries/{iso}.json"] = sorted(rows, key=lambda f: f["id"])
-    guard(old, files)
+    guard(old, files, extended)
     return files
 
 
-def guard(old, files):
+def only_added(was, now):
+    """A finished region may gain values, links and an operator that was empty. Nothing published may change."""
+    fixed = was.keys() - {"metrics", "detail", "operator"}
+    kept = all(now[k] == was[k] for k in fixed) and all(m in now["metrics"] for m in was["metrics"])
+    kept = kept and was["operator"] in (None, now["operator"])
+    for key, value in was.get("detail", {}).items():
+        new = now["detail"].get(key)
+        kept = kept and (new == value or isinstance(value, list) and all(v in (new or []) for v in value))
+    if not kept:
+        raise ValueError(("Published value changed", was["id"]))
+
+
+def guard(old, files, extended=frozenset()):
+    movable = set(STAGED) | extended
     canon = lambda v: json.dumps(v, ensure_ascii=False, sort_keys=True)
     for name, obj in files.items():
         if name.startswith("countries/"):
-            if Path(name).stem not in STAGED and canon(obj) != canon(old[name]):
+            if Path(name).stem not in movable and canon(obj) != canon(old[name]):
                 raise ValueError(("Another country changed", name))
         elif name in ("index.json", "country_summary.json"):
             for iso, value in old[name].items():
-                if iso not in STAGED and canon(obj[iso]) != canon(value):
+                if iso not in movable and canon(obj[iso]) != canon(value):
                     raise ValueError(("Another country changed", name, iso))
     for key, src in old["manifest.json"]["sources"].items():
         if files["manifest.json"]["sources"][key] != src:
             raise ValueError(("Pinned source changed", key))
-    for iso in STAGED:
+    for iso in movable:
         was = {f["id"]: f for f in old.get(f"countries/{iso}.json", [])}
         now = {f["id"]: f for f in files.get(f"countries/{iso}.json", [])}
         for fid, site in was.items():
             if fid not in now or any(now[fid][k] != site[k] for k in ("name", "location", "geo_check", "country_iso3")):
                 raise ValueError(("Published site moved", fid))
+            if iso in extended:
+                only_added(site, now[fid])
 
 
 def main():
@@ -201,9 +215,11 @@ def main():
     parser.add_argument("--cache", type=Path, default=CACHE)
     parser.add_argument("--live-refineries", type=Path,
                         help="folder with a newer ct-refining.json when the pinned snapshot is unavailable")
+    parser.add_argument("--add", action="append", default=[], choices=["southeast_asia"],
+                        help="finished region that may gain public sites, links and histories in this run")
     parser.add_argument("--write-draft", action="store_true")
     args = parser.parse_args()
-    files = stage(DATA, args.cache, args.live_refineries)
+    files = stage(DATA, args.cache, args.live_refineries, args.add)
     changed = 0
     for name, obj in files.items():
         raw, dest = encode(name, obj), DATA / name

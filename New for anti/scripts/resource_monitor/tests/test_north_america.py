@@ -10,7 +10,7 @@ sys.path.insert(0, str(HERE))
 
 from north_america import HISTORY_LINKS, OWNER_KEY, REFINERIES, YEARBOOK_LINKS, validate_refinery
 from refresh_north_america import CARGO, CARGOES, DOMESTIC, INTL, PORTS, dense, no_loss, number, validate_public
-from regional import GEM_PENDING, LATAM, NORTH_AMERICA, REGIONAL_TYPES
+from regional import LATAM, NORTH_AMERICA, REGIONAL_TYPES
 import usgs
 
 DATA = HERE.parents[1] / "public/data"
@@ -33,13 +33,12 @@ class NorthAmericaTests(unittest.TestCase):
         item, = [s for s in self.domestic[iso]["series"] if s["key"] == key]
         return item
 
-    def test_scope_and_pending_detail(self):
-        self.assertIn("north_america", GEM_PENDING)
-        self.assertEqual(REGIONAL_TYPES["north_america"], [])
+    def test_scope_and_gem_detail(self):
+        self.assertEqual(REGIONAL_TYPES["north_america"], ["oil_gas_field", "coal_mine", "ore_mine", "steel_plant"])
         self.assertIn("MEX", LATAM)
         self.assertNotIn("MEX", NORTH_AMERICA)
         for site in (f for rows in self.sites.values() for f in rows if f["id"].startswith("gem-")):
-            self.assertNotIn("detail", site)
+            self.assertIn("detail", site)
 
     def test_facilities(self):
         count = {iso: Counter(f["facility_type"] for f in rows) for iso, rows in self.sites.items()}
