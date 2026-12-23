@@ -32,7 +32,7 @@ class Monthly(unittest.TestCase):
                 self.assertTrue(math.isfinite(value) and value>=0 and value==float(raw))
                 self.assertNotIn(n,seen)
                 seen.add(n)
-        self.assertEqual(len(seen),38475 + 2690 + 640)
+        self.assertEqual(len(seen),38475 + 2690 + 640 + 912)
         self.assertEqual(data["SAU"]["2026-08"][1],"6510.0000000000")
 
     def test_anp_sources_and_distinct_units(self):

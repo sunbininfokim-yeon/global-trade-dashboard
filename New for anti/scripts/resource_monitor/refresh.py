@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from build import PORT_CARGO
 from fetch_gem import CACHE, DATA, HERE, check_updates
 
 
@@ -27,7 +28,7 @@ def main():
             subprocess.run([sys.executable, "-B", str(HERE / script), "--cache", str(cache),
                             "--draft", flag, temp], check=True)
         generated = {p.relative_to(temp) for p in Path(temp).rglob("*.json")}
-        obsolete = {p.relative_to(DATA) for p in DATA.rglob("*.json")} - generated
+        obsolete = {p.relative_to(DATA) for p in DATA.rglob("*.json")} - generated - {Path(PORT_CARGO)}
         if obsolete:
             raise SystemExit(f"Review obsolete JSON before replacing the draft: {sorted(obsolete)}")
         changed = 0
