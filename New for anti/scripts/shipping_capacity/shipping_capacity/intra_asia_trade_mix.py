@@ -54,6 +54,15 @@ CALL_SPACING_SECONDS = 1.5
 RETRY_WAITS_SECONDS = (10, 30)  # transient errors: rate limit, 5xx, timeouts
 
 
+# A reporter with fewer months than this in the lookback is behind: read a year further back
+# rather than annualize one month, or lose it once that month leaves the lookback.
+MIN_REPORTED_MONTHS = 6
+
+
+class NoRows(Exception):
+    """Comtrade answered but had nothing for a reporter that supplied figures last run."""
+
+
 def _transient(exc: Exception) -> bool:
     if isinstance(exc, urllib.error.HTTPError):
         return exc.code == 429 or exc.code >= 500
@@ -768,6 +777,8 @@ def collect(
     # at most 12 periods per call, so the lookback goes in 12-month chunks.
     periods = month_list(date(today.year, today.month, 1) - timedelta(days=1), lookback)
     chunks = [periods[i:i + 12] for i in range(0, len(periods), 12)]
+    first_year, first_month = int(periods[0][:4]), int(periods[0][4:])
+    earlier = month_list(date(first_year, first_month, 1) - timedelta(days=1), 12)
 
     exports: dict[tuple[str, str], dict[str, dict]] = {}   # (origin, dest) -> {period: chapters}
     imports: dict[tuple[str, str], dict[str, dict]] = {}   # (origin, dest) as seen by dest
@@ -792,14 +803,22 @@ def collect(
             median = pooled.get(chapter)
             if median and not (median / DENSITY_OUTLIER_FACTOR <= value <= median * DENSITY_OUTLIER_FACTOR):
                 density_outliers.append({"reporter": iso3, "hs2": chapter, "usd_per_kg": value, "median_usd_per_kg": median})
+    old_pairs = {(p.get("origin"), p.get("destination")): expand_chapters(p, names)
+                 for p in (previous or {}).get("pairs", []) if isinstance(p, dict)}
+    # Reporters whose declarations stand behind last run's figures.
+    suppliers = {o if p.get("basis") == "origin_exports_fob" else d for (o, d), p in old_pairs.items()}
     fetched_reporters: set[str] = set()
     first = True
 
     def fetch_reporter(reporter: dict[str, Any]) -> None:
         nonlocal first
         partners = [c["m49"] for c in countries if c["m49"] != reporter["m49"]]
+        any_months = False
         for flow in ("X", "M"):
-            for chunk in chunks:
+            seen: set[str] = set()
+
+            def read(chunk: list[str]) -> None:
+                nonlocal first
                 if not first:
                     sleep(CALL_SPACING_SECONDS)
                 first = False
@@ -807,8 +826,17 @@ def collect(
                 for (partner, period), chapters in tidy(rows, reporter=reporter["m49"], flow=flow).items():
                     if partner not in by_m49:
                         continue
+                    seen.add(period)
                     key = (reporter["m49"], partner) if flow == "X" else (partner, reporter["m49"])
                     (exports if flow == "X" else imports).setdefault(key, {})[period] = chapters
+
+            for chunk in chunks:
+                read(chunk)
+            if lookback < 2 * window and len(seen) < MIN_REPORTED_MONTHS:
+                read(earlier)
+            any_months = any_months or bool(seen)
+        if not any_months and reporter["iso3"] in suppliers:
+            raise NoRows("Comtrade returned no rows")
         fetched_reporters.add(reporter["m49"])
 
     # One reporter's outage must not erase the rest. Comtrade's slow spells pass,
@@ -823,7 +851,7 @@ def collect(
                 failed.pop(reporter["iso3"], None)
             except Exception as exc:
                 failed[reporter["iso3"]] = {"id": reporter["iso3"], "error": str(exc)[:300]}
-                if _transient(exc):
+                if _transient(exc) or isinstance(exc, NoRows):
                     again.append(reporter)
         queue = again
         # Everyone failing is an outage, not a slow spell: don't go round again.
@@ -831,8 +859,6 @@ def collect(
             break
     errors.extend(failed.values())
 
-    old_pairs = {(p.get("origin"), p.get("destination")): expand_chapters(p, names)
-                 for p in (previous or {}).get("pairs", []) if isinstance(p, dict)}
     pairs = []
     for origin in countries:
         for dest in countries:
