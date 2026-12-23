@@ -320,7 +320,9 @@ def port_options(country: dict[str, Any] | None, seg: str, partner_group: str | 
         return []
     fixed = any(seg in r["segments"] and partner in r["partners"] and r.get("role") in (None, role)
                 for r in country.get("port_overrides") or [])
-    split = next((s for s in country.get("port_splits") or [] if s["segment"] == seg and s["role"] == role), None)
+    # The first split that fits: one with ``partners`` (countries or groups) serves only them.
+    split = next((s for s in country.get("port_splits") or [] if s["segment"] == seg and s["role"] == role
+                  and ("partners" not in s or partner in s["partners"] or partner_group in s["partners"])), None)
     if fixed or not split:
         return [(single, 1.0)]
     if sea_t < SPLIT_MIN_T:

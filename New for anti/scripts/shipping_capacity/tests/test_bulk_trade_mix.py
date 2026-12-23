@@ -165,7 +165,18 @@ class PortSplitTests(unittest.TestCase):
         self.assertEqual(len(big), 4 * 9)
         self.assertAlmostEqual(sum(s for *_, s in big), 1.0)
         self.assertEqual(b.port_pairs(aus, chn, "iron_ore", 1_000_000), [("AUS_PHE", "CHN_TS", 1.0)])
-        self.assertEqual(b.port_pairs(aus, chn, "coal", 50_000_000), [("AUS_NEW", "CHN", 1.0)])
+        self.assertEqual(b.port_pairs(aus, chn, "grain", 50_000_000), [("AUS_KWI", "CHN", 1.0)])
+
+    def test_split_can_depend_on_the_partner(self):
+        def loading(origin, dest):
+            pairs = b.port_pairs(self.countries[origin], self.countries[dest], "coal", 50_000_000)
+            self.assertAlmostEqual(sum(s for *_, s in pairs), 1.0)
+            return {p: round(sum(s for a, _, s in pairs if a == p), 3) for p in {a for a, *_ in pairs}}
+        self.assertEqual(max(loading("AUS", "JPN").items(), key=lambda x: x[1])[0], "AUS_NEW")
+        self.assertEqual(max(loading("AUS", "IND").items(), key=lambda x: x[1])[0], "AUS_HAY")  # coking coal
+        self.assertNotIn("RUS_BAL", loading("RUS", "CHN"))
+        self.assertIn("RUS_BAL", loading("RUS", "IND"))
+        self.assertEqual(loading("RUS", "TUR"), {"RUS_BLK": 1.0})  # a partner-specific port beats a split
 
     def test_valemax_only_sails_to_ports_that_take_it(self):
         to_qd = b.port_class_mix(CONFIG, "iron_ore", "capesize", "BRA_ITQ", "CHN_QD")
@@ -186,6 +197,9 @@ class PortSplitTests(unittest.TestCase):
         # Port Hedland - Qingdao is about 3,500 nm in published tables; Tubarao - Qingdao about 11,000.
         self.assertAlmostEqual(lanes["AUS_PHE|CHN_QD"]["distance_nm"], 3500, delta=120)
         self.assertAlmostEqual(lanes["BRA_TUB|CHN_QD"]["distance_nm"], 11000, delta=300)
+        # Newcastle - Tokyo Bay about 4,300; Richards Bay - Mundra about 3,900.
+        self.assertAlmostEqual(lanes["AUS_NEW|JPN"]["distance_nm"], 4300, delta=120)
+        self.assertAlmostEqual(lanes["IND_MUN|ZAF_RB"]["distance_nm"], 3900, delta=150)
 
 
 class TimecharterTests(unittest.TestCase):
