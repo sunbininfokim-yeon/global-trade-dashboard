@@ -21,11 +21,14 @@ OCEANIA = tuple(("ASM AUS CCK COK CXR FJI FSM GUM HMD KIR MHL MNP NCL NFK NIU NR
 # First CIS stage. Ukraine and Mongolia are separate regions, not CIS members.
 CIS = tuple("KAZ UZB TKM AZE KGZ TJK ARM GEO MDA BLR".split())
 UKRAINE, MONGOLIA = ("UKR",), ("MNG",)
+# Keyed by the country label of each source. This is not a statement on sovereignty. North Korea is a later stage.
+NORTHEAST_ASIA = tuple("CHN JPN KOR TWN HKG".split())
 REGIONS = {"mena": MENA, "southeast_asia": SEA, "latin_america": LATAM, "africa": AFRICA, "russia": RUSSIA,
             "oceania": OCEANIA, "cis_central_asia": CIS,
-            "ukraine": UKRAINE, "mongolia": MONGOLIA}
+            "ukraine": UKRAINE, "mongolia": MONGOLIA,
+            "northeast_asia": NORTHEAST_ASIA}
 # Their GEM project, history and furnace sheets have not been read yet. Basic GEM points stay as published.
-GEM_PENDING = ("cis_central_asia", "ukraine", "mongolia")
+GEM_PENDING = ("cis_central_asia", "ukraine", "mongolia", "northeast_asia")
 STEEL_REGIONS = ("mena", "latin_america", "africa", "russia", "oceania")
 STEEL_SCOPE = {iso for name in STEEL_REGIONS for iso in REGIONS[name]}
 HISTORIES = {"southeast_asia": SEA, "latin_america": LATAM, "africa": AFRICA, "russia": RUSSIA,

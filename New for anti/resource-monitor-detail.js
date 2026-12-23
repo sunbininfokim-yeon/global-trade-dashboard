@@ -52,16 +52,17 @@
     const REGION_FILES = {
         mena: ['mena_sea_supply'], southeast_asia: ['mena_sea_supply'], africa: ['africa_supply'],
         latin_america: ['latin_america_supply', 'latin_primary'], russia: ['russia_supply'], oceania: ['oceania_supply'], cis_central_asia: [],
-        ukraine: [], mongolia: [],
+        ukraine: [], mongolia: [], northeast_asia: ['northeast_asia_supply'],
     };
     const REGION_MONTHLY = {
         mena: ['mena_sea_steo_v1', 'mena_sea_monthly_v1'], southeast_asia: ['mena_sea_steo_v1', 'mena_sea_monthly_v1'],
         africa: ['africa_monthly_v1'], latin_america: ['latin_monthly_v1'], russia: ['russia_monthly_v1'], oceania: ['oceania_monthly_v1'],
         cis_central_asia: ['cis_monthly_v1'], ukraine: ['ukr_mng_monthly_v1'], mongolia: ['ukr_mng_monthly_v1'],
+        northeast_asia: ['northeast_asia_monthly_v1'],
     };
     const REGION_WELLS = {
         mena: ['mena_sea'], southeast_asia: ['mena_sea'], africa: ['IHFC'], russia: ['IHFC'], latin_america: ['latin_america'], oceania: ['oceania'],
-        cis_central_asia: ['cis'], ukraine: ['ukr_mng'], mongolia: ['ukr_mng'],
+        cis_central_asia: ['cis'], ukraine: ['ukr_mng'], mongolia: ['ukr_mng'], northeast_asia: ['northeast_asia'],
     };
     const TH = { oil: 'thoil_v1', gas: 'thgas_v1', cond: 'thcond_v1' };
     const supplyPath = (manifest, key) => (manifest?.[key] ? RM + manifest[key] : null);
@@ -114,6 +115,10 @@
             if (iso === 'BRA') push({ key: 'anp-oil', kind: 'oil', title: '원유(ANP 월보)', unit: '배럴/일', source: '브라질 석유청(ANP) 월간 생산 보고', points: pointsOf(Object.fromEntries(Object.entries(latin?.BRA?.monthly?.months || {}).map(([k, v]) => [k, v.oil]))) });
         }
         if (wantGas && iso === 'BRA') push({ key: 'anp-gas', kind: 'gas', title: '천연가스(ANP 월보)', unit: '천 m³/일', source: '브라질 석유청(ANP) 월간 생산 보고', points: pointsOf(Object.fromEntries(Object.entries(latin?.BRA?.monthly?.months || {}).map(([k, v]) => [k, v.gas]))) });
+        const tw = iso === 'TWN' ? get('northeast_asia_monthly_v1')?.official?.TWN : null;
+        for (const [k, kind, on, title] of [['crude', 'oil', wantOil, '원유 자체 생산(정부 통계)'], ['natural_gas', 'gas', wantGas, '천연가스 자체 생산(정부 통계)']]) {
+            if (tw && on) push({ key: `tw-${k}`, kind, title, unit: '천 석유환산톤/월', source: '대만 경제부 에너지서 월간 에너지 공급', note: '에너지 환산 단위라 EIA의 배럴 값과 비교하거나 더하지 않습니다.', points: pointsOf(tw.series[k]) });
+        }
         const extra = [];
         const seen = new Set();
         const addX = (title, node, note) => {
@@ -122,7 +127,7 @@
             seen.add(title);
             extra.push({ key: `x-${title}`, kind: 'oil', title, unit: '천 배럴/일', source: `${EIA} 국제 석유 월간`, note, points: pts });
         };
-        for (const n of [get('mena_sea_monthly_v1'), get('africa_monthly_v1')?.ngpl, get('latin_monthly_v1'), get('oceania_monthly_v1'), get('russia_monthly_v1')?.ngpl, get('cis_monthly_v1')?.ngpl, get('ukr_mng_monthly_v1')?.ngpl]) {
+        for (const n of [get('mena_sea_monthly_v1'), get('africa_monthly_v1')?.ngpl, get('latin_monthly_v1'), get('oceania_monthly_v1'), get('russia_monthly_v1')?.ngpl, get('cis_monthly_v1')?.ngpl, get('ukr_mng_monthly_v1')?.ngpl, get('northeast_asia_monthly_v1')?.ngpl]) {
             addX('천연가스액(NGPL)', n, '가스 처리 과정에서 나온 액체입니다. 원유나 천연가스 생산량이 아닙니다.');
         }
         const ru = get('russia_monthly_v1');
@@ -448,7 +453,8 @@
         const usgs = supply(manifest, 'mena_sea_supply')?.usgs_observations || [];
         for (const u of usgs) if (u.country_iso3 === iso && hit(u.commodity)) out.push({ id: u.id, name: u.name, location: u.location, kind: { Exploration: '탐사 지점', Deposits: '광상', Development: '개발 지점' }[u.layer] || u.layer, raw: [u.status_raw, u.source_year].filter(Boolean).join(' · '), source: 'USGS' });
         if (commodity === 'rare_earths') {
-            const g = iso === 'RUS' ? supply(manifest, 'russia_supply')?.rare_earth_geology : supply(manifest, 'latin_america_supply')?.countries?.[iso]?.rare_earth_geology;
+            const g = iso === 'RUS' ? supply(manifest, 'russia_supply')?.rare_earth_geology
+                : (supply(manifest, 'latin_america_supply')?.countries?.[iso] || supply(manifest, 'northeast_asia_supply')?.countries?.[iso])?.rare_earth_geology;
             for (const [id, p] of Object.entries(g?.points || {})) out.push({ id: `ree:${id}`, name: p.name, location: p.location, kind: { Deposit: '광상', Showing: '징후', Occurrence: '산출지' }[p.category_raw] || p.category_raw, raw: p.production_raw, source: 'USGS 희토류 산출지 DB(2018)' });
         }
         return out;

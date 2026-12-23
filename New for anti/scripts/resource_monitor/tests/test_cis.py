@@ -39,7 +39,7 @@ class CISTests(unittest.TestCase):
                          {"KAZ": 4, "UZB": 3, "TKM": 2, "BLR": 2, "AZE": 1})
 
     def test_gem_detail_is_reported_as_pending(self):
-        self.assertEqual(GEM_PENDING, ("cis_central_asia", "ukraine", "mongolia"))
+        self.assertEqual(GEM_PENDING, ("cis_central_asia", "ukraine", "mongolia", "northeast_asia"))
         countries = self.files["audit/geo_check_report.json"]["cis_central_asia"]["countries"]
         self.assertEqual({v["status"] for v in countries.values()}, {"gem_detail_pending"})
         for f in self.sites.values():
