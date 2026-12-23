@@ -589,7 +589,8 @@
     const loadPorts = async () => {
         const top = await load(PORTS);
         if (top?.resource_ports) await load(top.resource_ports);
-        await loadAll([MIX, LANES]);
+        // Depths are optional: asked for once, not on every country.
+        await Promise.all([loadAll([MIX, LANES]), peek(LIMITS) === undefined ? load(LIMITS) : null]);
     };
     const portFile = () => (peek(PORTS)?.resource_ports && peek(peek(PORTS).resource_ports)) || peek(PORTS);
     const portsComplete = () => !!(peek(PORTS)?.resource_ports && peek(peek(PORTS).resource_ports));
@@ -648,6 +649,94 @@
         const l = p.rep ? p.cargo.map((s) => SEG_KO[s]) : (p.industries || []).map((x) => INDUSTRY_KO[x] || x);
         return l.length ? `<span class="rm-dim">${p.rep ? '취급 화물' : '주요 품목군'} ${l.map(esc).join(', ')}</span>` : '';
     };
+    // ---- ships: what calls, and what cannot get in ----------------------
+    // Observed: PortWatch calls and tonnes per call, by ship type. The average
+    // mixes ship sizes and part cargoes, so it names a size, not a fleet.
+    const LIMITS = 'port_limits_v1.json';
+    const ALL_SHIPS = { ...SHIP_KO, general_cargo: '일반 화물선', roro: '로로선' };
+    const SIZE = {
+        dry_bulk: [[113000, '케이프사이즈급', '15~20만 DWT'], [64000, '파나막스급', '7~8.5만 DWT'], [42500, '수프라막스급', '5~6.5만 DWT'], [20000, '핸디사이즈급', '2.5~4만 DWT'], [0, '소형선급', '2.5만 DWT 미만']],
+        // Under Aframax the tanker group also holds product, chemical and gas carriers.
+        tanker: [[190000, 'VLCC급', '30만 DWT'], [104000, '수에즈막스급', '15만 DWT'], [60000, '아프라막스급', '8~12만 DWT']],
+    };
+    const perCall = (v) => (v?.calls ? (v.export_t + v.import_t) / v.calls : 0);
+    const sizeOf = (type, avg) => (avg > 0 && SIZE[type]?.find(([min]) => avg >= min)) || null;
+    const mainShip = (p, kinds = Object.keys(ALL_SHIPS)) => kinds.map((k) => [k, p.year?.[k]]).filter(([, v]) => v?.calls).sort((a, b) => (b[1].export_t + b[1].import_t) - (a[1].export_t + a[1].import_t))[0] || null;
+    const shipLine = (p, kinds) => {
+        const m = p.rep ? null : mainShip(p, kinds);
+        if (!m) return '';
+        const avg = perCall(m[1]);
+        return `<span class="rm-dim">${ALL_SHIPS[m[0]]} ${fmt(m[1].calls)}회 · 회당 평균 ${tons(avg)}${sizeOf(m[0], avg) ? ` (${sizeOf(m[0], avg)[1]})` : ''}</span>`;
+    };
+    const shipsHtml = (p) => {
+        const rows = Object.keys(ALL_SHIPS).map((k) => [k, p.year?.[k]]).filter(([, v]) => v?.calls).sort((a, b) => b[1].calls - a[1].calls);
+        if (!rows.length) return '';
+        const all = rows.reduce((s, [, v]) => s + v.calls, 0);
+        return `<h4>들어오는 배 <span class="rm-tag">최근 1년 실적</span></h4><ul class="rm-dest">${rows.map(([k, v]) => {
+            const avg = perCall(v);
+            const z = sizeOf(k, avg);
+            return `<li><span class="rm-dest-h"><b>${ALL_SHIPS[k]}</b><span>${fmt(v.calls)}회 · ${(v.calls / all * 100).toFixed(v.calls / all < 0.1 ? 1 : 0)}%</span></span><span class="rm-dest-bar"><i style="width:${Math.max(1, v.calls / rows[0][1].calls * 100).toFixed(1)}%"></i></span>
+                <span class="rm-dim">${avg ? `회당 평균 ${tons(avg)}` : '화물 추정 없음'}${z ? ` · ${z[1]}(${z[2]})` : ''} · 수출 ${tons(v.export_t)} · 수입 ${tons(v.import_t)}</span></li>`;
+        }).join('')}</ul><p class="rm-small rm-dim">크기는 입항 1회당 평균 화물로 본 등급입니다. 큰 배와 작은 배, 일부만 실은 배가 섞인 평균이라 개별 선박 크기가 아닙니다. 탱커에는 가스선이 섞여 있어 6만 톤 미만은 등급을 붙이지 않았습니다.</p>`;
+    };
+
+    // Limits: a class is called too big only against a published draft, depth,
+    // length or beam. Where the ships that really call are bigger than the
+    // published figure allows, the figure is doubted, not the ships.
+    const FAMILY = { dry_bulk: 'dry', tanker: 'tanker' };
+    const DEPTH_KO = { channel: '진입 수로', anchorage: '정박지', cargo_pier: '화물 부두', oil_terminal: '유조선 터미널', lng_terminal: 'LNG 터미널' };
+    const limitFor = (L, family) => {
+        const off = (L.official || []).filter((o) => o.item === 'max_draft' && o.unit === 'm' && o.value > 0 && o.ships?.includes(family)).sort((a, b) => b.value - a.value)[0];
+        const d = L.depth_m || {};
+        const berth = family === 'tanker' ? d.oil_terminal || d.cargo_pier : family === 'lng' ? d.lng_terminal : d.cargo_pier;
+        const draft = off ? { v: off.value, from: `공식 문서 최대 흘수${off.terminal ? `(${off.terminal})` : ''}`, tidal: off.tidal } : L.max_vessel?.draft_m ? { v: L.max_vessel.draft_m, from: '항만 최대 흘수' } : berth ? { v: berth, from: '부두 수심' } : null;
+        return { draft, loa: L.max_vessel?.length_m || null, beam: L.max_vessel?.beam_m || null };
+    };
+    const fitClasses = (L, family, classes) => {
+        const lim = limitFor(L, family);
+        if (!lim.draft && !lim.loa && !lim.beam) return null;
+        const over = (c) => [lim.draft && c.draft_m > lim.draft.v && `흘수 ${fmt(c.draft_m)}m`, lim.loa && c.loa_m > lim.loa && `길이 ${fmt(c.loa_m)}m`, lim.beam && c.beam_m > lim.beam && `폭 ${fmt(c.beam_m)}m`].filter(Boolean);
+        const list = classes.filter((c) => c.family === family && c.draft_m).sort((a, b) => b.draft_m - a.draft_m).map((c) => ({ c, why: over(c) }));
+        return list.length ? { lim, no: list.filter((x) => x.why.length), ok: list.filter((x) => !x.why.length) } : { lim, no: [], ok: [] };
+    };
+    const limitsHtml = (p) => {
+        const head = '<h4>수심과 선박 제한</h4>';
+        const file = peek(LIMITS);
+        const L = file?.ports?.[p.portid];
+        if (!L) return `${head}<p class="rm-small rm-dim">이 항만의 수심과 선박 제한을 확보하지 못했습니다(제한이 없다는 뜻이 아님).</p>`;
+        const cls = file.vessel_classes || [];
+        const mix = new Map((peek(MIX)?.classes || []).map((c) => [c.id, c]));
+        const ko = (c) => mix.get(c.id)?.class_ko || c.id;
+        const kv = (k, v) => `<div class="rm-kv"><span>${k}</span><span>${v}</span></div>`;
+        const out = [];
+        const d = Object.entries(DEPTH_KO).filter(([k]) => L.depth_m?.[k]);
+        if (d.length) out.push(kv('수심', d.map(([k, t]) => `${t} <b>${fmt(L.depth_m[k])}m</b>`).join('<br>')));
+        const mv = L.max_vessel || {};
+        const m = [['length_m', '길이'], ['beam_m', '폭'], ['draft_m', '흘수']].filter(([k]) => mv[k]);
+        if (m.length) out.push(kv('최대 선박', m.map(([k, t]) => `${t} <b>${fmt(mv[k])}m</b>`).join(' · ')));
+        const ITEM = { max_draft: '최대 흘수', depth: '수심', max_dwt: '최대 재화중량', max_loa: '최대 길이', max_beam: '최대 폭' };
+        if (L.official?.length) out.push(kv('공식 문서', L.official.map((o) => `${o.terminal ? `${esc(o.terminal)} ` : ''}${ITEM[o.item] || esc(o.item)} <b>${fmt(o.value)}${o.unit === 'm' ? 'm' : ` ${esc(o.unit)}`}</b>${o.tidal ? ' (조수 이용)' : ''} <span class="rm-dim">${esc(o.as_of || '기준일 미상')}</span>${o.url ? ` <a href="${esc(o.url)}" target="_blank" rel="noopener">원문</a>` : ''}`).join('<br>')));
+        for (const [type, family] of Object.entries(FAMILY)) {
+            const v = p.year?.[type];
+            if (!v || v.calls < 12) continue;
+            const r = fitClasses(L, family, cls);
+            if (!r || !(r.no.length || r.ok.length)) continue;
+            const avg = perCall(v);
+            const cargo = (list) => list.map((x) => mix.get(x.c.id)?.cargo_t).filter(Boolean);
+            // Largest cargo the limit allows; with no class inside it, well under the smallest class outside it.
+            const room = cargo(r.ok).length ? Math.max(...cargo(r.ok)) : cargo(r.no).length ? Math.min(...cargo(r.no)) * 0.7 : Infinity;
+            const label = SHIP_KO[type];
+            const basis = r.lim.draft ? `${esc(r.lim.draft.from)} ${fmt(r.lim.draft.v)}m${r.lim.draft.tidal ? ', 조수 이용' : ''}` : '길이·폭 제한';
+            if (r.no.length && avg > room * 1.15) {
+                out.push(kv(label, `<span class="rm-warn">판단 보류</span> — 제한 자료(${basis})보다 큰 배가 실제로 들어옵니다(회당 평균 ${tons(avg)}). 자료가 오래됐을 수 있습니다.`));
+                continue;
+            }
+            out.push(kv(label, `${r.no.length ? `만재로 들어가기 어려움: <b>${r.no.map((x) => `${ko(x.c)}(${x.why.join(', ')})`).join(', ')}</b><br>` : '비교한 선형은 모두 기준 안입니다.<br>'}${r.ok.length ? `기준 안에서 가장 큰 배: <b>${ko(r.ok[0].c)}</b>` : '비교한 선형 중 만재로 들어갈 수 있는 배가 없습니다.'}<br><span class="rm-dim">기준 ${basis}</span>`));
+        }
+        const s = file.sources?.wpi;
+        return `${head}${out.join('') || '<p class="rm-small rm-dim">출처에 수심이나 선박 제한 값이 없습니다.</p>'}
+            <p class="rm-small rm-dim">선형별 대표 만재 흘수와 비교한 참고 판정입니다. 짐을 덜 싣거나 만조를 이용하면 더 큰 배도 들어갈 수 있습니다. 항해용으로 쓸 수 없습니다.${s ? ` 출처 ${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.dataset)}</a>` : esc(s.dataset)} ${esc(s.release || '')}` : ''}</p>`;
+    };
     const portsNote = () => (portsComplete() ? '' : ' 항만 자료가 나라마다 선종별 상위 3곳 정도라, 더 가까운 항만이 빠졌을 수 있습니다.');
 
     const nearestPortsHtml = (f, commodity, nameOf) => {
@@ -666,7 +755,7 @@
         const near = (real.length ? real : pool).map((p) => ({ p, km: kmBetween([L.lon, L.lat], p.coordinates) })).sort((a, b) => a.km - b.km).slice(0, 3);
         if (!near.length) return `${head}<p class="rm-small rm-dim">항만 자료를 확보하지 못했습니다.</p>`;
         return `${head}${own.length ? '' : `<p class="rm-small">바다가 없는 나라라 다른 나라 항만에서 찾았습니다.</p>`}
-            <table class="rm-metrics"><thead><tr><th>항만</th><th>거리</th><th>항만 전체 수출(연)</th></tr></thead><tbody>${near.map(({ p, km }) => `<tr><td><button type="button" class="rm-link" data-rm-port="${esc(p.portid)}">${esc(p.name)}</button>${own.length ? '' : ` <span class="rm-dim">${esc(nameOf(p.iso3))}</span>`}</td><td class="rm-num">${fmt(Math.round(km))} km</td><td class="rm-num">${p.rep ? '<span class="rm-dim">물량 미확보</span>' : `${tons(p._t)} <em>${kinds.map((k) => SHIP_KO[k]).join('·')}</em>`}</td></tr>`).join('')}</tbody></table>
+            <table class="rm-metrics"><thead><tr><th>항만</th><th>거리</th><th>항만 전체 수출(연)</th></tr></thead><tbody>${near.map(({ p, km }) => `<tr><td><button type="button" class="rm-link" data-rm-port="${esc(p.portid)}">${esc(p.name)}</button>${own.length ? '' : ` <span class="rm-dim">${esc(nameOf(p.iso3))}</span>`}${shipLine(p, kinds) ? `<br>${shipLine(p, kinds)}` : ''}</td><td class="rm-num">${fmt(Math.round(km))} km</td><td class="rm-num">${p.rep ? '<span class="rm-dim">물량 미확보</span>' : `${tons(p._t)} <em>${kinds.map((k) => SHIP_KO[k]).join('·')}</em>`}</td></tr>`).join('')}</tbody></table>
             <p class="rm-small rm-dim">이 시설이 실제로 쓰는 항만은 출처에 없습니다. 거리순으로 보여줄 뿐이며, 연 수출 1만 톤 미만 항만은 뺐습니다.${L.setting === 'offshore' ? ' 해상 시설은 항만을 거치지 않고 배에 바로 싣기도 합니다.' : ''}${own.some((p) => p.rep) ? ' 대표 선적항만 있는 나라라 더 가까운 항만이 빠졌을 수 있습니다.' : portsNote()}</p>`;
     };
 
@@ -674,11 +763,12 @@
         const near = facilities.filter((f) => Number.isFinite(f.location?.lon) && f.geo_check)
             .map((f) => ({ f, km: kmBetween([f.location.lon, f.location.lat], p.coordinates) })).sort((a, b) => a.km - b.km).slice(0, 10);
         return `<div class="rm-detail"><p class="rm-type"><i class="rm-dot rm-dot-port"></i>항만</p><h3>${esc(p.name)}</h3>
-            ${Object.entries(SHIP_KO).filter(([k]) => p.year?.[k]?.calls).map(([k, ko]) => `<div class="rm-kv"><span>${ko}</span><span>수출 <b>${tons(p.year[k].export_t)}</b> · 수입 ${tons(p.year[k].import_t)} · 입항 ${fmt(p.year[k].calls)}회</span></div>`).join('')}
             ${p.industries?.length ? `<div class="rm-kv"><span>주요 취급 품목군</span><span>${p.industries.map((x) => esc(INDUSTRY_KO[x] || x)).join(', ')}<br><span class="rm-dim">교역 비중 상위 순, 수출입 합산</span></span></div>` : ''}
             ${p.rep ? `<div class="rm-kv"><span>취급 화물</span><span>${p.cargo.map((s) => SEG_KO[s]).join(', ')}<br><span class="rm-dim">항로 모형이 이 항만에서 싣는 것으로 둔 화물</span></span></div>
             ${p.members.length ? `<div class="rm-kv"><span>묶인 항만</span><span>${p.members.map(esc).join(', ')}</span></div>` : ''}
             <p class="rm-small rm-dim">항로 계산에 쓰는 대표 지점입니다. 이 항만의 물량은 확보하지 못했습니다(0이 아님).</p>` : `<p class="rm-small rm-dim">최근 1년, 배의 흘수로 추정한 항만 전체 물량입니다. 선택한 품목의 수출량이 아닙니다. 출처 IMF PortWatch · ${esc(String(portFile()?.generated_at || '').slice(0, 10))}</p>`}
+            ${p.rep ? '' : shipsHtml(p)}
+            ${p.rep ? '' : limitsHtml(p)}
             <h4>가까운 시설 <span class="rm-tag">직선거리</span></h4>
             ${near.length ? `<ul class="rm-facs">${near.map(({ f, km }) => `<li><button type="button" class="rm-fac" data-rm-fac="${esc(f.id)}"><span class="rm-fac-main"><span class="rm-fac-name">${esc(f.name)}</span><span class="rm-fac-sub">${fmt(Math.round(km))} km${f.operator ? ` · ${esc(f.operator)}` : ''}</span></span></button></li>`).join('')}</ul>` : '<p class="rm-small rm-dim">이 품목의 시설이 없습니다.</p>'}
             <p class="rm-small rm-dim">가깝다는 뜻이며, 이 항만으로 수출한다는 확인은 아닙니다.</p></div>`;
@@ -775,7 +865,7 @@
         const ports = portsFor(iso, commodity);
         const kinds = shipKinds(commodity);
         out.push(`<section class="rm-sec"><h4>어디서 · 수출 항만 <span class="rm-tag">${kinds.map((k) => SHIP_KO[k]).join('·')} 기준</span></h4>
-            ${ports.length ? `<ul class="rm-dest">${ports.slice(0, 15).map((p) => `<li><span class="rm-dest-h"><button type="button" class="rm-link" data-rm-port="${esc(p.portid)}">${esc(p.name)}</button><span>${p.rep ? '<span class="rm-dim">대표 선적항 · 물량 미확보</span>' : tons(p._t)}</span></span>${p.rep ? '' : `<span class="rm-dest-bar"><i style="width:${Math.max(1, p._t / ports[0]._t * 100).toFixed(1)}%"></i></span>`}${cargoLine(p)}</li>`).join('')}</ul>
+            ${ports.length ? `<ul class="rm-dest">${ports.slice(0, 15).map((p) => `<li><span class="rm-dest-h"><button type="button" class="rm-link" data-rm-port="${esc(p.portid)}">${esc(p.name)}</button><span>${p.rep ? '<span class="rm-dim">대표 선적항 · 물량 미확보</span>' : tons(p._t)}</span></span>${p.rep ? '' : `<span class="rm-dest-bar"><i style="width:${Math.max(1, p._t / ports[0]._t * 100).toFixed(1)}%"></i></span>`}${shipLine(p, kinds)}${cargoLine(p)}</li>`).join('')}</ul>
             <p class="rm-small rm-dim">최근 1년 항만 전체 수출 추정량입니다. 다른 화물도 들어 있어 이 품목의 수출량이 아닙니다.${portsNote()} 출처 IMF PortWatch</p>`
             : '<p class="rm-small rm-dim">이 나라의 항만 자료를 확보하지 못했습니다(항만이 없다는 뜻이 아님).</p>'}</section>`);
         return out.join('');
