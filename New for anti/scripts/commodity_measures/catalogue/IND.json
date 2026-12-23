@@ -50,6 +50,114 @@
       "match": [
         "\\bLohardongri\\b"
       ]
+    },
+    {
+      "id": "ind-refinery-lpg-targets",
+      "commodities": [
+        "light_oils"
+      ],
+      "kind": "government_measure",
+      "name_ko": "정제소별 LPG 생산 목표",
+      "name_local": "LPG production targets",
+      "issuers": [
+        "석유천연가스부"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "supply_security"
+      ],
+      "lever": "output_target",
+      "scope": "national",
+      "summary_ko": "LPG가 모자랄 때 정제소·생산업체 21곳이 채울 목표를 정했다. 합계 하루 63,810톤이다. 나프타를 LPG로 돌리는 방안도 검토하게 해 경질유가 줄 수 있으나 물량은 나오지 않았다.",
+      "supply_effect": "unclear",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2026-03-05",
+          "action": "issued",
+          "title_ko": "정제소에 LPG 최대 생산 지시",
+          "url": "https://www.business-standard.com/economy/news/govt-directs-refiners-maximise-lpg-production-domestic-consumption-126030901278_1.html",
+          "basis": "reported"
+        },
+        {
+          "date": "2026-08-13",
+          "action": "issued",
+          "title_ko": "21개사 생산 목표 고시",
+          "url": "https://www.outlookbusiness.com/news/refiners-get-first-domestic-lpg-production-targets-to-cut-imports",
+          "basis": "reported"
+        }
+      ],
+      "schedule": [
+        {
+          "date": "2027-01-01",
+          "title_ko": "목표 정기 갱신"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Outlook Business",
+          "url": "https://www.outlookbusiness.com/news/refiners-get-first-domestic-lpg-production-targets-to-cut-imports",
+          "basis": "reported"
+        },
+        {
+          "label": "Gulf Today",
+          "url": "https://www.gulftoday.ae/news/2026/08/16/india-sets-lpg-output-targets-for-refiners-producers-to-tackle-supply-disruptions",
+          "basis": "reported"
+        },
+        {
+          "label": "Business Standard",
+          "url": "https://www.business-standard.com/economy/news/govt-directs-refiners-maximise-lpg-production-domestic-consumption-126030901278_1.html",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "\\bLPG (?:production|output) (?:targets?|quotas?)\\b"
+      ]
+    },
+    {
+      "id": "ind-mp-wheat-sowing",
+      "commodities": [
+        "wheat"
+      ],
+      "kind": "government_measure",
+      "name_ko": "마디아프라데시 밀 파종 자제",
+      "name_local": "Rabi 2026-27",
+      "issuers": [
+        "마디아프라데시 주총리"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "water"
+      ],
+      "lever": "farming_limit",
+      "scope": "regional",
+      "summary_ko": "비가 적게 온 12개 지구에서 농가가 밀 대신 물을 덜 쓰는 작물을 심도록 유도하라고 지시했다. 권고이며 금지는 아니다. 실제로 줄어든 면적은 확인하지 못했다.",
+      "supply_effect": "decrease",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2026-10-15",
+          "action": "issued",
+          "title_ko": "주총리, 12개 지구 밀 파종 자제 유도 지시",
+          "url": "https://www.freepressjournal.in/bhopal/farmers-in-12-districts-to-be-discouraged-from-sowing-wheat-across-madhya-pradesh",
+          "basis": "reported"
+        }
+      ],
+      "schedule": [],
+      "sources": [
+        {
+          "label": "Free Press Journal",
+          "url": "https://www.freepressjournal.in/bhopal/farmers-in-12-districts-to-be-discouraged-from-sowing-wheat-across-madhya-pradesh",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "\\bdiscourag\\w+.{0,40}\\bwheat\\b"
+      ]
     }
   ]
 }

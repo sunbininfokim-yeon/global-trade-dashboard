@@ -1,0 +1,69 @@
+{
+  "schema_version": "commodity_measures_v1",
+  "iso3": "IRQ",
+  "country_ko": "이라크",
+  "measures": [
+    {
+      "id": "irq-wheat-winter-plan",
+      "commodities": [
+        "wheat"
+      ],
+      "kind": "government_measure",
+      "name_ko": "겨울 밀 재배면적 제한",
+      "name_local": "Winter Agricultural Plan",
+      "issuers": [
+        "국무회의",
+        "농업부",
+        "수자원부"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "water"
+      ],
+      "lever": "area_cap",
+      "scope": "national",
+      "summary_ko": "2025/26년 강물로 키우는 밀 재배를 100만 두남으로 묶었다. 전년의 절반이다. 계획 밖에서 키운 밀은 정부가 사지 않는다. 2026/27년 계획도 승인됐으나 면적 한도는 확인하지 못했다.",
+      "supply_effect": "decrease",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2025-11",
+          "action": "issued",
+          "title_ko": "2025/26년 계획 승인, 키르쿠크는 100만여 두남에서 41만 두남으로 축소",
+          "url": "https://shafaq.com/en/society/Kirkuk-slashes-wheat-cultivation-plan-amid-severe-water-shortages",
+          "basis": "reported"
+        },
+        {
+          "date": "2026-10",
+          "action": "issued",
+          "title_ko": "2026/27년 계획 승인, 국내 밀 최대 400만 톤 수매",
+          "url": "https://www.iraq-businessnews.com/2026/10/09/cabinet-approves-winter-agricultural-plan-for-2026-27/",
+          "basis": "reported"
+        }
+      ],
+      "schedule": [],
+      "sources": [
+        {
+          "label": "Shafaq News",
+          "url": "https://shafaq.com/en/society/Kirkuk-slashes-wheat-cultivation-plan-amid-severe-water-shortages",
+          "basis": "reported"
+        },
+        {
+          "label": "로이터 (The Star)",
+          "url": "https://www.thestar.com.my/news/focus/2025/12/24/iraqs-wheat-dream-fades",
+          "basis": "reported"
+        },
+        {
+          "label": "Iraq Business News",
+          "url": "https://www.iraq-businessnews.com/2026/10/09/cabinet-approves-winter-agricultural-plan-for-2026-27/",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "\\bwinter (?:agricultur\\w+|farming|crop) plan\\b"
+      ]
+    }
+  ]
+}
