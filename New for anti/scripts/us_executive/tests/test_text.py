@@ -22,6 +22,10 @@ class Departments(unittest.TestCase):
                     "Counselor for Trade and Manufacturing, and the Assistant to the President for National Security Affairs, shall recommend action.")
         self.assertEqual(got, {"commerce": "directed", "ustr": "directed", "state": "consulted", "treasury": "consulted", "homeland": "consulted"})
 
+    def test_register_masthead_is_dropped(self):
+        raw = "Federal Register, Volume 90 [Presidential Documents] From the Federal Register Online via the Government Publishing Office [<a href='x'>www.gpo.gov</a>] The Secretary of Labor shall act."
+        self.assertEqual(text.fr_text(raw), "The Secretary of Labor shall act.")
+
     def test_memorandum_addressee(self):
         raw = "Memorandum of May 1, 2026 Delegation Memorandum for the Secretary of State[,] the Secretary of Energy By the authority vested in me I act."
         self.assertEqual(roles(text.fr_text(raw)), {"state": "directed", "energy": "directed"})

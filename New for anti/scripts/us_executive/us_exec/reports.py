@@ -129,9 +129,12 @@ def page_abstract(body: bytes, title: str) -> Dict[str, Optional[str]]:
         if size > ABSTRACT:
             break
     if paragraphs:
-        paragraphs[0] = paragraphs[0].removeprefix(title).lstrip(" .:-") or paragraphs[0]
+        rest = paragraphs[0].removeprefix(title).lstrip(" .:-")
+        paragraphs[0] = rest if rest and not rest[0].islower() else paragraphs[0]
         return {"date": published, "abstract": text.clip(" ".join(paragraphs), ABSTRACT), "abstract_source": "page"}
-    description = (meta("description", "og:description") or "").replace(title, "").strip(" .:-")
+    description = meta("description", "og:description") or ""
+    if len(description.replace(title, "")) < 70:  # only repeats the title
+        description = ""
     if description and len(description) > 70 and not _BOILER.search(description) and description.lower() not in title.lower():
         return {"date": published, "abstract": text.clip(description, ABSTRACT), "abstract_source": "description"}
     return {"date": published, "abstract": None, "abstract_source": None}
@@ -153,7 +156,7 @@ def prose_from(raw: str) -> Optional[str]:
             letters = sum(c.isalpha() or c == " " for c in sentence) / max(1, len(sentence))
             lower = sum(w[:1].islower() for w in words) / max(1, len(words))
             broken = sum(len(w) == 1 and w.isalpha() and w not in "aAI" for w in words) > 1 or re.search(r"[a-z][A-Z][a-z]*[A-Z]", sentence)
-            good = not broken and 8 <= len(words) <= 90 and letters > .86 and lower > .5 and "...." not in sentence and ". . ." not in sentence \
+            good = not broken and 8 <= len(words) <= 90 and letters > .86 and lower > .5 and "...." not in sentence and ". . ." not in sentence and " | " not in sentence \
                 and not re.match(r"\d+ [A-Z]", sentence) and (picked or not sentence[:1].islower())  # footnotes, half sentences
             if good:
                 picked.append(sentence)

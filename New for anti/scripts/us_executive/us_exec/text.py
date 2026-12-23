@@ -34,6 +34,7 @@ def fr_text(raw: str) -> str:
     raw = re.sub(r"(?m)^-{5,}.*$|^\[(?:FR Doc|Federal Register).*$", " ", raw)
     raw = re.sub(r"(\w)-\n\s*(?=[a-z])", r"\1-", raw)
     raw = re.sub(r"\s+", " ", raw.replace("``", '"').replace("''", '"')).strip()
+    raw = re.sub(r"^.{0,600}?\[ ?www\.gpo\.gov ?\]\s*", "", raw)  # issue, page and publisher line
     # The heading runs into the first sentence: give the addressee line and the text their own.
     raw = re.sub(r"\s+(?=Memorandum for the |By the authority vested in me)", ". ", raw)
     return raw.replace("[,]", ",").replace("[, and]", ", and").replace("[and]", "and")

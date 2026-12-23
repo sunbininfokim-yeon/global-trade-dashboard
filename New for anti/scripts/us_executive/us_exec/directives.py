@@ -22,7 +22,7 @@ FIELDS = ["document_number", "title", "subtype", "executive_order_number", "sign
 KINDS = {"Executive Order": "eo", "Memorandum": "memo", "Determination": "determination",
          "Proclamation": "proclamation", "Notice": "notice", "Presidential Order": "order"}
 SECONDS = 300
-PARSER = 3  # bump to re-read every document after changing text.py
+PARSER = 4  # bump to re-read every document after changing text.py
 
 
 def text_url(doc: dict) -> str:
