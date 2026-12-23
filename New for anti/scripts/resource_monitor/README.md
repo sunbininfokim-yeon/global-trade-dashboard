@@ -1,6 +1,6 @@
 # 자원 모니터 정적 데이터
 
-[GEM 4종과 ICMM·호주 지질조사기관·IEA·Jasansky 외·USGS·Climate TRACE·Wikidata·GLEIF 자료](SOURCES.md)로 시설 19,916개와 시설 지표 37,195개를 제공한다.
+[GEM 4종과 ICMM·호주 지질조사기관·IEA·Jasansky 외·USGS·Climate TRACE·Wikidata·GLEIF 자료](SOURCES.md)로 시설 19,963개와 시설 지표 37,349개를 제공한다.
 현재 결과는 **검토용**이다. 좌표 불일치 95건과 좌표를 사용할 수 없는 615건을 검토 대기열에 기록했다.
 
 ## 실행
@@ -394,3 +394,16 @@ python3 -B refresh_north_america.py [--offline DIR]         # 차이만 확인. 
 ```
 
 EIA 묶음 파일은 거의 매일 바뀐다. 실행하면 새 해시와 수집일을 `north_america_inputs.json`에 적고, 이미 발표한 기간이 사라지면 중단한다.
+
+## 남아시아 · 2026-12-23
+
+- `regional.SOUTH_ASIA`는 IND PAK BGD LKA NPL BTN AFG다. GEM 상세는 CIS·북미와 같은 이유로 `gem_detail_pending`이다.
+- `south_asia.py`에 USGS-ICMM 연결 33건과 연도별 이력 연결 10건이 있다. 후보가 둘이거나 한 묶음에 운영사가 여럿인 시설, 철자가 다른 이름은 연결하지 않고 주석에 이유를 적었다.
+- 인도 회사 보고서의 연도별 실적 124건은 모두 `reporting_period: April-March`다. 달력연도로 바꾸지 않는다. 화면은 연도 아래에 회계연도로 표시한다. 품위로 계산한 금속량은 기존 규칙(`production.UNVERIFIED`)이 제외한다.
+- `country_summary.json`의 일곱 나라에도 `not_published`가 있다. 북미와 달리 `NA`(자료 없음)와 `kind`(production 또는 reserves)를 함께 남긴다. 어느 표시도 숫자로 바꾸지 않는다.
+- `refresh_south_asia.py`는 `wells/south_asia`(IHFC 과거 탐사 시추 지점)와 `energy_production/south_asia_monthly_v1.json`(NGPL)을 만든다. 두 육지 지도의 국가가 다르면 채택하지 않으므로 분쟁 지역의 지점은 어느 나라에도 넣지 않는다.
+
+```sh
+python3 -B cis_draft.py --cache DIR --live-refineries DIR   # 남아시아도 함께 갱신한다
+python3 -B refresh_south_asia.py --cache DIR [--offline DIR] # 차이만 확인. --write-draft로 저장
+```

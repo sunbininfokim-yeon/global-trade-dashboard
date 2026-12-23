@@ -488,3 +488,18 @@ ISO_A3가 -99인 22건은 audit.boundary_exceptions에 남긴다. 프랑스와 �
 - **항만**: 밴쿠버(2022~2024 품목별 물량)는 이용 조건 페이지를 열 수 없었고 프린스루퍼트는 모든 권리 보유로 적혀 있다. 멕시코 datos.gob.mx는 자동 접속을 거부했다.
 - **시추공**: IHFC의 미국 육상 지점은 5곳, 캐나다와 그린란드는 0곳이다. USGS의 시추 집계와 EIA의 생산 유정 수는 원자료가 IHS Markit과 Enverus라 이 저장소의 제외 규칙에 걸린다.
 - **주석(멕시코)**: INEGI가 전 기간 0으로 적었으나 생산이 없다는 뜻인지 설명이 없어 뺐다.
+
+## 남아시아 · 2026-12-23
+
+| 자료 | 사용 범위 | 이용 조건 |
+|---|---|---|
+| [EIA International](https://www.eia.gov/international/data/world) 연간·월간 CSV | 원유·건성 가스·석탄 2000~2025, 월간 원유와 NGPL. 해시는 기존 고정판과 같다. 인도 월간 원유는 2007년까지 원출처가 IEA라서 2008-01부터 쓴다. 파키스탄 가스 2014·2015·2018년은 Cedigaz 값이라 비워 두었다. 아프가니스탄 가스는 2020년에서 끝난다. | 미국 정부 저작물 |
+| [USGS MYB III 2024](https://doi.org/10.5066/P1KEQASH), [MCS 2026](https://doi.org/10.5066/P1WKQ63T) | 국가 생산량, 매장량, 시설 참조와 지분. 인도 우라늄은 U 함유량이다. | CC0 1.0 |
+| [ICMM Global Mining Dataset v2](https://www.icmm.com/global-datasets/mining-metals-facilities) | 인도 제련소 15곳과 가공 시설 2곳 추가, 집단명 | CC BY 4.0 |
+| [Climate TRACE](https://climatetrace.org/terms) | 정유소 30곳의 처리용량과 소유주. 지분율과 기준일은 없다. CPCL Cauvery Basin의 용량 0은 출처 값이다. | CC BY 4.0 |
+| [Jasansky 외](https://zenodo.org/records/7368443) | 인도 10곳의 회계연도 실적 124건 | CC BY 4.0 |
+| [IHFC 2024 v2026.03](https://doi.org/10.5880/fidgeo.2024.014) | 인도의 과거 탄화수소 탐사 시추 지점 6곳 | CC BY 4.0 |
+| [VLIZ Marine Regions](https://www.marineregions.org/disclaimer.php) | 해상 지점의 위치 대조. 법적 경계 판단이 아니다. | CC BY 4.0 |
+
+EIA STEO에는 일곱 나라의 월간 원유가 없다. 스리랑카·네팔·부탄·아프가니스탄의 원유 0은 EIA가 0으로 보고한 값이다.
+USGS는 인도 광물 가운데 티타늄·지르코늄에만 회계연도 주석을 달았다. 이 화면의 품목에는 그 주석이 없다.
