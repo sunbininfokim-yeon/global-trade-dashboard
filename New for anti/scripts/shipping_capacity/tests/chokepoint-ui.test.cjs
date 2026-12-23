@@ -408,3 +408,13 @@ test('both flow maps share the zoom and the country toggle', () => {
   assert.match(source, /countryToggle\(sortedCountries, asArray\(mix\.groups\), c => c\.group, origin, openGroup, 'bflow'\)/);
   assert.equal(source.match(/gfView = GF_FULL;/g).length, 3); // start + after each view draws
 });
+
+test('container view opens on the liner trades, and no view is preset to Korea', () => {
+  // A plain top-N of port lanes is half intra-Asia; the opening map takes each trade's largest.
+  assert.match(source, /const LINER_TRADES = ROUTE_PICKS\.filter\(x => x\.lanes\)/);
+  for (const [a, b] of [['east_asia', 'north_america'], ['east_asia', 'europe'], ['europe', 'north_america'], ['europe', 'africa'], ['north_america', 'latin_america']]) {
+    assert.match(source, new RegExp(`a: '${a}', b: '${b}', lanes: \\d`));
+  }
+  assert.doesNotMatch(source, /laneFlows\.slice\(0, 40\)/);
+  assert.doesNotMatch(source, /iso: 'KOR'|\? 'KOR' :|id: 'kor_us'/);
+});
