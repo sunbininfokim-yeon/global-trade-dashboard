@@ -147,6 +147,47 @@ class RuleTests(unittest.TestCase):
         self.assertTrue(b.raw_stale(None, CONFIG, today))
 
 
+class PortSplitTests(unittest.TestCase):
+    countries = {c["iso3"]: c for c in CONFIG["countries"]}
+
+    def test_splits_name_real_ports_of_the_country_and_sum_to_one(self):
+        ports = {p["id"]: p for p in CONFIG["ports"]}
+        for c in CONFIG["countries"]:
+            for sp in c.get("port_splits", []):
+                self.assertAlmostEqual(sum(p["share"] for p in sp["ports"]), 1.0, 6, c["iso3"])
+                self.assertTrue(sp["basis_ko"])
+                for p in sp["ports"]:
+                    self.assertEqual(ports[p["port"]]["iso3"], c["iso3"])
+
+    def test_big_pair_is_split_and_small_pair_uses_main_ports(self):
+        aus, chn = self.countries["AUS"], self.countries["CHN"]
+        big = b.port_pairs(aus, chn, "iron_ore", 50_000_000)
+        self.assertEqual(len(big), 4 * 9)
+        self.assertAlmostEqual(sum(s for *_, s in big), 1.0)
+        self.assertEqual(b.port_pairs(aus, chn, "iron_ore", 1_000_000), [("AUS_PHE", "CHN_TS", 1.0)])
+        self.assertEqual(b.port_pairs(aus, chn, "coal", 50_000_000), [("AUS_NEW", "CHN", 1.0)])
+
+    def test_valemax_only_sails_to_ports_that_take_it(self):
+        to_qd = b.port_class_mix(CONFIG, "iron_ore", "capesize", "BRA_ITQ", "CHN_QD")
+        self.assertAlmostEqual(to_qd["vloc"], 0.8)
+        self.assertEqual(b.port_class_mix(CONFIG, "iron_ore", "capesize", "BRA_ITQ", "KOR"), {"capesize": 1.0})
+        self.assertIsNone(b.neighbour_class(CONFIG, "capesize", 1, "iron_ore", ("AUS_PHE", "CHN_QD")))
+
+    def test_published_file_keeps_tonnes_and_names_ports(self):
+        data = json.loads(b.OUTPUT_PATH.read_text(encoding="utf-8"))
+        lanes = {l["key"]: l for l in json.loads(b.LANES_PATH.read_text(encoding="utf-8"))["lanes"]}
+        split = [p for p in data["pairs"] if p.get("split")]
+        self.assertTrue(split)
+        for p in split:
+            self.assertAlmostEqual(sum(m["sea_t"] for m in p["mix"]) / p["sea_t"], 1.0, 4)
+            self.assertAlmostEqual(sum(m["share"] for m in p["mix"]), 1.0, 2)
+            for m in p["mix"]:
+                self.assertEqual({m["from_port"], m["to_port"]}, {lanes[m["lane"]]["a"], lanes[m["lane"]]["b"]})
+        # Port Hedland - Qingdao is about 3,500 nm in published tables; Tubarao - Qingdao about 11,000.
+        self.assertAlmostEqual(lanes["AUS_PHE|CHN_QD"]["distance_nm"], 3500, delta=120)
+        self.assertAlmostEqual(lanes["BRA_TUB|CHN_QD"]["distance_nm"], 11000, delta=300)
+
+
 class TimecharterTests(unittest.TestCase):
     def test_named_routes_then_basin_direction(self):
         self.assertEqual(b.tc_for(CONFIG, "capesize", "BRA", "CHN", "BRA_TUB", "CHN"), "C14")
@@ -214,7 +255,7 @@ class SizeMixTests(unittest.TestCase):
 class BuildTests(unittest.TestCase):
     def test_build_routes_counts_and_exposes_corridors(self):
         lanes = {"corridors": [{"id": "malacca", "name_ko": "말라카", "closure_detour": {"via_ko": "순다"}}],
-                 "lanes": [{"key": "AUS_PHE|CHN", "a": "AUS_PHE", "b": "CHN", "distance_nm": 3100, "corridors": ["malacca"],
+                 "lanes": [{"key": "AUS_PHE|CHN_TS", "a": "AUS_PHE", "b": "CHN_TS", "distance_nm": 3100, "corridors": ["malacca"],
                             "closure_detours": {"malacca": {"no_alternative": False, "extra_nm": 400}}, "path": [[0, 0], [1, 1]]}]}
         rows = [row("2025", "2601", "36", "156", "X", 1_700_000), row("2025", "2601", "36", "999", "X", 300_000),
                 row("2025", "2601", "36", "410", "X", 1_000)]
