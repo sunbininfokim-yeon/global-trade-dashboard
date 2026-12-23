@@ -182,7 +182,8 @@ class CollectTests(unittest.TestCase):
         client = FakeComtrade()
         run(client=client)
         self.assertTrue(all(n <= 12 for _, _, n in client.calls))
-        self.assertEqual(len(client.calls), 2 * 2 * 2)  # 2 reporters x 2 flows x 2 chunks
+        # 2 reporters x 2 flows x 2 chunks, plus one further year for Vietnam's missing exports.
+        self.assertEqual(len(client.calls), 2 * 2 * 2 + 1)
 
 
 def hub(hub_id, calls, import_t=1.0):
@@ -362,6 +363,12 @@ class BehindReporterTests(unittest.TestCase):
     def test_a_reporter_wholly_behind_the_lookback_stays(self):
         out = pair(run(client=self.Until("202511"), config=self.SHORT), "KOR", "VNM")
         self.assertEqual((out["status"], out["period_to"]), ("fresh", "202511"))
+
+    def test_a_reporter_two_years_behind_gets_a_full_year_on_both_screens(self):
+        # China: one month (202412) was left in the 24-month lookback and was multiplied by 12.
+        for config in (self.SHORT, {**SMALL, "lookback_months": 24}):
+            out = pair(run(client=self.Until("202412"), config=config), "KOR", "VNM")
+            self.assertEqual((out["period_from"], out["period_to"], out["months_reported"]), ("202401", "202412", 12))
 
     def test_a_current_reporter_costs_no_extra_call(self):
         client = FakeComtrade()

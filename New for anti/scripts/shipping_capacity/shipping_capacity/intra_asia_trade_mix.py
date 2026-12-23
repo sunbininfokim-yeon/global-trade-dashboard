@@ -54,9 +54,11 @@ CALL_SPACING_SECONDS = 1.5
 RETRY_WAITS_SECONDS = (10, 30)  # transient errors: rate limit, 5xx, timeouts
 
 
-# A reporter with fewer months than this in the lookback is behind: read a year further back
-# rather than annualize one month, or lose it once that month leaves the lookback.
+# A reporter with fewer months than this in the lookback is behind: read further back, a year
+# at a time, rather than annualize one month or lose it once that month leaves the lookback.
+# China's monthly declarations stop at December 2024.
 MIN_REPORTED_MONTHS = 6
+MAX_LOOKBACK_MONTHS = 36
 
 
 class NoRows(Exception):
@@ -777,8 +779,8 @@ def collect(
     # at most 12 periods per call, so the lookback goes in 12-month chunks.
     periods = month_list(date(today.year, today.month, 1) - timedelta(days=1), lookback)
     chunks = [periods[i:i + 12] for i in range(0, len(periods), 12)]
-    first_year, first_month = int(periods[0][:4]), int(periods[0][4:])
-    earlier = month_list(date(first_year, first_month, 1) - timedelta(days=1), 12)
+    further = month_list(date(today.year, today.month, 1) - timedelta(days=1), max(lookback, MAX_LOOKBACK_MONTHS))[:-lookback]
+    earlier = [further[max(0, i - 12):i] for i in range(len(further), 0, -12)]  # latest year first
 
     exports: dict[tuple[str, str], dict[str, dict]] = {}   # (origin, dest) -> {period: chapters}
     imports: dict[tuple[str, str], dict[str, dict]] = {}   # (origin, dest) as seen by dest
@@ -832,8 +834,10 @@ def collect(
 
             for chunk in chunks:
                 read(chunk)
-            if lookback < 2 * window and len(seen) < MIN_REPORTED_MONTHS:
-                read(earlier)
+            for chunk in earlier:
+                if len(seen) >= MIN_REPORTED_MONTHS:
+                    break
+                read(chunk)
             any_months = any_months or bool(seen)
         if not any_months and reporter["iso3"] in suppliers:
             raise NoRows("Comtrade returned no rows")
