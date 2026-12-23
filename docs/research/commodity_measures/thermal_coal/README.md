@@ -26,6 +26,16 @@
 4. **퀸즐랜드 로열티 40%는 톤당 A$300을 넘는 부분에만 붙는다.** 전체 가격의 40%가 아니다.
 5. **호주 파업 중 BMA 광산 건은 원료탄 광산**이다. 연료탄 카드에 그대로 넣으면 안 된다.
 
+6. **NSW와 퀸즐랜드의 로열티는 방식이 다르다.** NSW는 채굴 방식별 고정 요율, 퀸즐랜드는 가격 누진이다. "호주 로열티"로 묶지 않는다.
+
+## 원문 대조에 필요한 접속
+
+이 세션의 네트워크 정책이 아래 사이트를 막고 있다 (2026-12-23 재확인: nea.gov.cn, jdih.esdm.go.id, legislation.qld.gov.au 모두 프록시 403).
+`global-trade-dashboard` 환경의 허용 도메인에 추가하면 그 환경의 세션에서 대조할 수 있다.
+
+`www.nea.gov.cn` · `www.chinamine-safety.gov.cn` · `www.ndrc.gov.cn` · `www.esdm.go.id` · `jdih.esdm.go.id` · `peraturan.bpk.go.id` ·
+`www.legislation.qld.gov.au` · `qro.qld.gov.au` · `www.revenue.nsw.gov.au` · `www.dcceew.gov.au` · `www.hcourt.gov.au` · `www.fwc.gov.au`
+
 ## 파일
 
 - [CHN.md](CHN.md) · [IDN.md](IDN.md) · [AUS.md](AUS.md) · [SOURCES.md](SOURCES.md)

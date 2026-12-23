@@ -9,6 +9,7 @@
 | Safeguard Mechanism | 연방 (DCCEEW·Clean Energy Regulator) | 연 10만 tCO2-e 초과 시설의 배출 기준선을 2030년까지 해마다 4.9% 낮춤. 탄소세가 아니라 기준선 제도. 기존 탄광은 시설별 값 비중이 더 높은 별도 전환 일정 | 비용 ↑, 물량 영향 `unclear` | 시행 중, 2030년 이후 설정 검토 중 | O |
 | 환경·개발 승인 | 연방 EPBC + 주 (NSW 독립계획위원회, QLD 토지법원·장관) | 광산 신설·연장에 주와 연방 승인이 각각 필요 | 건별로 다름 | 상시 | R |
 | 석탄 로열티 | 퀸즐랜드주 | 가격 구간별 누진 (아래 표) | 투자·비용, 물량 영향 `unclear` | 시행 중 | O |
+| 석탄 로열티 | 뉴사우스웨일스주 | 가격과 무관하게 채굴 방식별 고정 요율: 노천 10.8%, 지하 9.8%, 심부 지하(400m 초과) 8.8%. 2024-07-01에 각각 2.6%p 인상 | 투자·비용, 물량 영향 `unclear` | 시행 중 | O ([Revenue NSW](https://www.revenue.nsw.gov.au/help-centre/resources-library/cpn/cpn-032-what-are-mineral-royalties)) |
 
 ### 퀸즐랜드 로열티 구간
 
@@ -33,8 +34,8 @@
 | 2022-07-01 | 로열티 | 20·30·40% 구간 추가 (24개월 밖, 현행 근거라 수록) | O | [QLD 정부](https://statements.qld.gov.au/statements/95467) |
 | 2026-08-07 ~ 09-18 | Safeguard | 제도 검토 의견 수렴. 결과와 규칙 변경안은 2027년 초 예상 | R | [SACOME 의견서](https://www.sacome.org.au/uploads/1/1/3/2/113283509/20260918_sacome_submission_safeguard_mechanism_review.pdf) |
 | 2026-09-30 | 승인 | NSW 독립계획위원회, Hunter Valley Operations(HVO) 연장 조건부 승인 | R | [Discovery Alert](https://discoveryalert.com/news/hunter-valley-operations-approval-december-2026/) |
-| 2026-10-07 | 승인 | 연방대법원, Mount Pleasant 확장의 2022년 승인 무효 확인 (3:2) | S | [3D Corporate Law](https://www.3dcorporatelaw.com.au/weekly-resources-energy-law-report-5-november-2026) |
-| 2026-10-30 | 승인 | QLD 토지법원, Winchester South 승인 **권고**. 주 장관 결정과 연방 승인이 남음 | R | [ABC](https://www.abc.net.au/news/2026-10-30/whitehaven-coalmine-expansion-approval-qld-land-court/107328464) |
+| 2026-10-07 | 승인 | 연방대법원 [2026] HCA 35, Mount Pleasant 확장 승인 무효 유지 (3:2). 소비 단계 배출(Scope 3)을 검토하지 않은 절차 문제. **기존 광산은 2032년 말까지 가동 가능**, 재신청도 가능 | R | [ABC](https://www.abc.net.au/news/2026-10-07/mount-pleasant-coal-mine-high-court-ruling/107233650) · [Clayton Utz](https://www.claytonutz.com/insights/2026/october/high-court-of-australia-delivers-its-first-decision-on-regulating-scope-3-emissions) |
+| 2026-10-30 | 승인 | QLD 토지법원, Winchester South 승인 **권고**. 주 장관 결정과 연방 승인이 남았고, 환경단체가 권고에 대해 주 대법원에 소송 제기 | R | [ABC](https://www.abc.net.au/news/2026-10-30/whitehaven-coalmine-expansion-approval-qld-land-court/107328464) |
 | 2026-12-02 (보도 기준) | 승인 | 연방, HVO 연장 EPBC 승인. 북부 2045년, 남부 2042년까지 | R | [Newcastle Herald](https://www.newcastleherald.com.au/story/9402607/hunter-valley-coal-mine-extension-wins-final-federal-approval/) |
 
 ## 공급 변수 (정부 조치 아님)
@@ -50,7 +51,6 @@
 - Winchester South 등 QLD 광산은 원료탄 비중을 확인한 뒤 연료탄에 연결할지 정한다.
 - 노조 행동에 대한 공정노동위원회 결정은 정부 정책이 아니라 분쟁 판정이므로 공급 변수에 둔다.
 - 2030년 이후 감축률 3.285%는 정부 전망의 가정값으로 보인다. 확정값으로 쓰지 말 것.
-- NSW 로열티는 이번에 조사하지 않았다. 연료탄 수출은 NSW 비중이 크므로 P8 전에 추가할 것을 제안한다 (비중 수치 미확인).
 
 ## 원문 대조 목록
 
