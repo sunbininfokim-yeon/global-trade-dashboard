@@ -111,10 +111,12 @@ def affected_departments(text: str, *, excerpt: int = 420) -> List[dict]:
 
 
 _MONEY = re.compile(r"\$\s?\d[\d,.]*(?:\s?(?:thousand|million|billion|trillion))?", re.I)
-_BUDGET = re.compile(r"\b(appropriat\w+|budget (?:request|authority|proposal|resolution)|federal fund(?:s|ing)|"
-                     r"(?:obligat|rescind|rescission|reprogram|impound)\w*|grant fund(?:s|ing)|discretionary (?:grants|awards|funding))\b", re.I)
+# "appropriate action" and "rescind the order" are not money.
+_BUDGET = re.compile(r"\b(appropriations?|appropriated|budget (?:request|authority|proposal|resolution)|federal fund(?:s|ing)|"
+                     r"(?:un)?obligated (?:funds|balances?|amounts)|obligat\w+ (?:of )?(?:any )?(?:federal )?funds|reprogram\w*|impound\w*|"
+                     r"resci\w+ (?:of )?(?:unobligated|funds|funding|appropriat\w+)|grant fund(?:s|ing)|discretionary (?:grants|awards|funding))\b", re.I)
 _BUDGET_NOISE = re.compile(r"subject to the availability of appropriations|relating to budgetary|"
-                           r"appropriate (?:committees|congressional)", re.I)
+                           r"appropriate (?:committees|congressional)|Committees? on Appropriations", re.I)
 
 
 def budget_clauses(text: str, limit: int = 4) -> List[dict]:
@@ -132,11 +134,11 @@ def budget_clauses(text: str, limit: int = 4) -> List[dict]:
 
 
 REPORT_TYPES = [
-    ("strategy", "전략·안보", r"\bstrateg(?:y|ic)\b|posture|national security|threat|nuclear|military|defense|warfighting|missile|cyber|counterterror|intelligence|china military"),
-    ("fiscal", "재정·국채", r"refunding|borrowing|treasury bulletin|debt|budget|financial (?:report|statement)|\bTBAC\b|deficit|sources and uses|fiscal|appropriation|cost estimate|improper payment"),
+    ("strategy", "전략·안보", r"\bstrategy\b|posture|national security|threat assessment|military|warfight|missile|cyber|counterterror|intelligence community|force structure"),
+    ("fiscal", "재정·국채", r"refunding|borrowing|treasury bulletin|debt|budget|financial (?:report|statement|status)|\bTBAC\b|deficit|sources and uses|fiscal (?!years?\b)|appropriation|cost estimate|improper payment"),
     ("trade", "통상·대외", r"trade|tariff|foreign exchange|foreign investment|\bCFIUS\b|sanction|export control|exports?\b|imports?\b|customs|international|human rights|foreign"),
     ("statistics", "통계·지표", r"statistic|employment situation|consumer price|GDP|gross domestic|personal income|crop production|WASDE|supply and demand|survey|census|indicators?|quarterly|monthly|weekly|data book|yearbook"),
-    ("economy", "경제·산업", r"economic|economy|market|industry|energy|outlook|supply chain|productivity|labor|housing|agricultur|farm"),
+    ("economy", "경제·산업", r"economic|economy|market|industry|energy|outlook|supply chain|productivity|labor market|housing|agricultur|farm"),
 ]
 _TYPES = [(k, re.compile(p, re.I)) for k, _, p in REPORT_TYPES]
 TYPE_LABELS = {**{k: ko for k, ko, _ in REPORT_TYPES}, "oversight": "감찰·감사", "statutory": "의회 제출", "other": "기타 정책"}
@@ -152,6 +154,10 @@ def report_type(title: str, default: str = "other") -> str:
 def department_of(agency: str) -> Optional[str]:
     """Which department an issuing agency's name belongs to; None when it is not a cabinet body."""
     value = (agency or "").lower().replace("&", "and").replace("u.s. ", "")
+    reversed_name = re.match(r"\W*(.+?) department\b", value)  # GovInfo writes "Veterans Affairs Department"
+    if reversed_name:
+        name = reversed_name.group(1)
+        value += f" | department of {name} | department of the {name}"
     best = None
     for dept in DEPARTMENTS:
         aliases = [dept["name_en"], *dept["names"], *dept["sub_agencies"], *dept.get("author_aliases", [])]

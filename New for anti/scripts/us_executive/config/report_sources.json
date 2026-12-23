@@ -1,13 +1,190 @@
 {
  "schema_version": "1",
- "note": "부처별 보고서 출처. series 의 match 가 맞으면 '주요 보고서'로 묶인다. 자동 접근을 거부하는 사이트(commerce.gov, aspe.hhs.gov, huduser.gov, fas.usda.gov, stateoig.gov, oversight.gov)는 우회하지 않고 cmr 과 각 부처 감찰관실 목록으로 채운다.",
+ "note": "부처별 보고서 출처. series 의 match 가 맞으면 '주요 보고서'로 묶인다. pinned 는 목록 페이지를 기계가 읽을 수 없는 대표 보고서의 공식 URL -- 새 판이 나오면 여기 한 줄을 더한다. 자동 접근을 거부하는 사이트(commerce.gov, state.gov, huduser.gov, hudoig.gov, oig.ed.gov, stateoig.gov, oversight.gov)는 우회하지 않고 cmr 과 pinned 링크로 채운다.",
  "sources": [
+  {
+   "id": "pinned",
+   "adapter": "pinned",
+   "items": [
+    {
+     "dept": "white-house",
+     "series": "국가안보전략 NSS",
+     "type": "strategy",
+     "title": "National Security Strategy of the United States of America (November 2025)",
+     "url": "https://www.whitehouse.gov/wp-content/uploads/2025/12/2025-National-Security-Strategy.pdf",
+     "publisher": "The White House"
+    },
+    {
+     "dept": "white-house",
+     "series": "국가 사이버전략",
+     "type": "strategy",
+     "title": "President Trump's Cyber Strategy for America",
+     "url": "https://www.whitehouse.gov/wp-content/uploads/2026/03/President-Trumps-Cyber-Strategy-for-America.pdf",
+     "date": "2026-03-06",
+     "publisher": "The White House"
+    },
+    {
+     "dept": "white-house",
+     "series": "대통령 예산안",
+     "type": "fiscal",
+     "title": "Budget of the U.S. Government, Fiscal Year 2027",
+     "url": "https://www.whitehouse.gov/wp-content/uploads/2026/04/budget_fy2027.pdf",
+     "date": "2026-04-03",
+     "publisher": "OMB"
+    },
+    {
+     "dept": "white-house",
+     "series": "예산 중간수정 MSR",
+     "type": "fiscal",
+     "title": "Mid-Session Review, Fiscal Year 2027",
+     "url": "https://www.whitehouse.gov/wp-content/uploads/2026/09/MSR_2027.pdf",
+     "publisher": "OMB"
+    },
+    {
+     "dept": "white-house",
+     "series": "연례 위협평가",
+     "type": "strategy",
+     "title": "2026 Annual Threat Assessment of the U.S. Intelligence Community",
+     "url": "https://www.odni.gov/12654/2026-annual-threat-assessment-of-the-u-s-intelligence-community/",
+     "date": "2026-03-18",
+     "publisher": "국가정보국 ODNI"
+    },
+    {
+     "dept": "defense",
+     "series": "국방전략 NDS",
+     "type": "strategy",
+     "title": "2026 National Defense Strategy",
+     "url": "https://media.defense.gov/2026/Jan/23/2003864773/-1/-1/0/2026-NATIONAL-DEFENSE-STRATEGY.PDF",
+     "date": "2026-01-23",
+     "publisher": "Department of War"
+    },
+    {
+     "dept": "defense",
+     "series": "중국 군사력 보고서",
+     "type": "strategy",
+     "title": "Military and Security Developments Involving the People's Republic of China 2025",
+     "url": "https://media.defense.gov/2025/Dec/23/2003849070/-1/-1/1/annual-report-to-congress-military-and-security-developments-involving-the-peoples-republic-of-china-2025.pdf",
+     "date": "2025-12-23",
+     "publisher": "Department of War"
+    },
+    {
+     "dept": "treasury",
+     "series": "CFIUS 연례보고서",
+     "type": "trade",
+     "title": "CFIUS Annual Report to Congress, Calendar Year 2025",
+     "url": "https://www.cfius.gov/files/2025-cfius-annual-report.pdf",
+     "publisher": "외국인투자심의위 CFIUS"
+    },
+    {
+     "dept": "treasury",
+     "series": "국제금융기구 NAC 보고서",
+     "type": "trade",
+     "title": "National Advisory Council on International Monetary and Financial Policies Report, 2026",
+     "url": "https://home.treasury.gov/system/files/136/2026-NAC-Report.pdf",
+     "publisher": "재무부 국제국"
+    },
+    {
+     "dept": "treasury",
+     "series": "부처 전략계획",
+     "type": "other",
+     "title": "Treasury Strategic Plan 2026-2030",
+     "url": "https://home.treasury.gov/system/files/266/Treasury_Strategic_Plan_2026-2030.pdf",
+     "publisher": "재무부"
+    },
+    {
+     "dept": "state",
+     "series": "인신매매 보고서 TIP",
+     "type": "trade",
+     "title": "2026 Trafficking in Persons Report",
+     "url": "https://www.state.gov/reports/2026-trafficking-in-persons-report",
+     "date": "2026-10-08",
+     "publisher": "국무부"
+    },
+    {
+     "dept": "justice",
+     "series": "국가 마약위협평가 NDTA",
+     "type": "strategy",
+     "title": "2025 National Drug Threat Assessment",
+     "url": "https://www.dea.gov/documents/2025/2025-05/2025-05-13/national-drug-threat-assessment",
+     "date": "2025-05-15",
+     "publisher": "마약단속국 DEA"
+    },
+    {
+     "dept": "interior",
+     "series": "광물자원 요약 MCS",
+     "type": "statistics",
+     "title": "Mineral Commodity Summaries 2026",
+     "url": "https://pubs.usgs.gov/publication/mcs2026",
+     "publisher": "지질조사국 USGS"
+    },
+    {
+     "dept": "energy",
+     "series": "전력망 신뢰도 보고서",
+     "type": "economy",
+     "title": "Resource Adequacy Report: Evaluating the Reliability and Security of the United States Electric Grid",
+     "url": "https://www.energy.gov/sites/default/files/2025-07/DOE%20Final%20EO%20Report%20(FINAL%20JULY%207).pdf",
+     "date": "2025-07-07",
+     "publisher": "에너지부"
+    },
+    {
+     "dept": "housing",
+     "series": "FHA 기금 연례보고서",
+     "type": "fiscal",
+     "title": "Annual Report to Congress: Financial Status of the FHA Mutual Mortgage Insurance Fund, FY 2026",
+     "url": "https://www.hud.gov/sites/default/files/Housing/documents/2026FHAAnnualReportMMIFund.pdf",
+     "date": "2026-11-16",
+     "publisher": "연방주택청 FHA"
+    },
+    {
+     "dept": "housing",
+     "series": "FHA 기금 분기보고서",
+     "type": "fiscal",
+     "title": "FHA Mutual Mortgage Insurance Fund Quarterly Report, Q2 FY 2026",
+     "url": "https://www.hud.gov/sites/default/files/Housing/documents/MMI-Qtrly-Q2-FY2026.pdf",
+     "publisher": "연방주택청 FHA"
+    },
+    {
+     "dept": "housing",
+     "series": "노숙인 평가보고서 AHAR",
+     "type": "statistics",
+     "title": "2025 Annual Homelessness Assessment Report to Congress, Part 1",
+     "url": "https://www.huduser.gov/portal/sites/default/files/pdf/2025-AHAR-Part-1.pdf",
+     "date": "2026-05-29",
+     "publisher": "주택도시개발부 HUD"
+    },
+    {
+     "dept": "transportation",
+     "series": "부처 전략계획",
+     "type": "other",
+     "title": "DOT Strategic Plan FY 2026-2030",
+     "url": "https://www.transportation.gov/mission/dot-strategic-plan-fy2026-2030",
+     "publisher": "교통부"
+    },
+    {
+     "dept": "education",
+     "series": "교육현황 보고서",
+     "type": "statistics",
+     "title": "The Condition of Education 2026",
+     "url": "https://nces.ed.gov/use-work/resource-library/report/compendium/condition-education-2026",
+     "publisher": "교육통계센터 NCES"
+    },
+    {
+     "dept": "education",
+     "series": "학업성취도 NAEP",
+     "type": "statistics",
+     "title": "2025 NAEP Long-Term Trend Assessment Results: Reading and Mathematics for Ages 9 and 13",
+     "url": "https://nces.ed.gov/use-work/resource-library/report/statistical-analysis-report/2025-naep-long-term-trend-assessment-results-reading-and-mathematics-ages-9-and-13",
+     "date": "2026-06-10",
+     "publisher": "교육통계센터 NCES"
+    }
+   ]
+  },
   {
    "id": "wh-cea",
    "dept": "white-house",
    "adapter": "list",
    "url": "https://www.whitehouse.gov/cea/",
-   "href": "whitehouse\\.gov/(wp-content/uploads/.*\\.pdf|releases/|research/|articles/)",
+   "href": "whitehouse\\.gov/(wp-content/uploads/.*\\.pdf|(releases|research|articles)/.+/.+)",
    "publisher": "Council of Economic Advisers",
    "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah"
   },
@@ -16,19 +193,9 @@
    "dept": "white-house",
    "adapter": "list",
    "url": "https://www.whitehouse.gov/research/",
-   "href": "whitehouse\\.gov/(wp-content/uploads/.*\\.pdf|research/.+)",
+   "href": "whitehouse\\.gov/(wp-content/uploads/.*\\.pdf|research/.+/.+)",
    "publisher": "The White House",
    "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah"
-  },
-  {
-   "id": "wh-omb",
-   "dept": "white-house",
-   "adapter": "list",
-   "url": "https://www.whitehouse.gov/omb/information-resources/",
-   "href": "\\.pdf$|/omb/information-resources/.+",
-   "publisher": "OMB",
-   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
-   "type": "fiscal"
   },
   {
    "id": "gpo-erp",
@@ -43,7 +210,12 @@
      "name_ko": "대통령 경제보고서",
      "type": "economy"
     }
-   ]
+   ],
+   "feed_date": false,
+   "landing": {
+    "match": "app/details/(ERP-\\d+)$",
+    "to": "content/pkg/\\1/pdf/\\1.pdf"
+   }
   },
   {
    "id": "odni",
@@ -52,7 +224,7 @@
    "url": "https://www.odni.gov/feed/",
    "publisher": "국가정보국 ODNI",
    "include": "assessment|report|strategy|estimate",
-   "exclude": "semiannual|IC IG|job|statement",
+   "exclude": "semiannual|IC IG|job|statement|fear|FOIA|UAP|PURSUE|privacy",
    "max": 25,
    "series": [
     {
@@ -69,7 +241,7 @@
    "url": "https://ustr.gov/about/policy-offices/press-office/reports-and-publications/2026",
    "href": "\\.pdf$",
    "publisher": "USTR",
-   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah|contingency|shutdown",
    "type": "trade",
    "fixed_type": "trade",
    "series": [
@@ -107,7 +279,7 @@
    "url": "https://ustr.gov/about/policy-offices/press-office/reports-and-publications/2025",
    "href": "\\.pdf$",
    "publisher": "USTR",
-   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah|contingency|shutdown",
    "fixed_type": "trade",
    "series": [
     {
@@ -147,7 +319,7 @@
    "fixed_type": "fiscal",
    "series": [
     {
-     "match": "Refunding Statement",
+     "match": "Refunding Statement|^Policy Statement",
      "name_ko": "분기 리펀딩 성명 QRA",
      "type": "fiscal"
     },
@@ -170,6 +342,29 @@
      "match": "Sources and Uses",
      "name_ko": "자금 조달·사용표",
      "type": "fiscal"
+    },
+    {
+     "match": "Auction Schedule|Buyback Schedule",
+     "name_ko": "입찰·바이백 일정",
+     "type": "fiscal"
+    }
+   ],
+   "retitle": [
+    {
+     "url": ".*TBACCharge(\\d)(Q\\d)(20\\d\\d).*",
+     "title": "TBAC Presentation to Treasury: Charge \\1, \\3 \\2"
+    },
+    {
+     "url": ".*CombinedCharges\\w*?(Q\\d)(20\\d\\d).*",
+     "title": "TBAC Combined Charges, \\2 \\1"
+    },
+    {
+     "url": ".*Tentative-?AuctionSchedule(Q\\d)(20\\d\\d).*",
+     "title": "Tentative Auction Schedule, \\2 \\1"
+    },
+    {
+     "url": ".*Tentative-?Buyback-?Schedule(Q\\d)(20\\d\\d).*",
+     "title": "Tentative Buyback Schedule, \\2 \\1"
     }
    ]
   },
@@ -188,7 +383,8 @@
      "name_ko": "환율보고서",
      "type": "trade"
     }
-   ]
+   ],
+   "title_prefix": "Macroeconomic and Foreign Exchange Policies of Major Trading Partners: "
   },
   {
    "id": "ofr",
@@ -211,18 +407,8 @@
    "url": "https://fiscal.treasury.gov/resources/reports-statements",
    "href": "reports-statements/.+|\\.pdf",
    "publisher": "재정서비스국",
-   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah|current value of funds",
    "type": "fiscal"
-  },
-  {
-   "id": "war-pubs",
-   "dept": "defense",
-   "adapter": "list",
-   "url": "https://www.war.gov/News/Publications/",
-   "href": "\\.pdf|/publications/.+|/spotlights?/",
-   "publisher": "Department of War",
-   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah|\\{\\{",
-   "type": "strategy"
   },
   {
    "id": "war-budget",
@@ -245,26 +431,6 @@
    "publisher": "사법통계국 BJS",
    "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
    "fixed_type": "statistics"
-  },
-  {
-   "id": "ers",
-   "dept": "agriculture",
-   "adapter": "list",
-   "url": "https://www.ers.usda.gov/publications?series=research-reports",
-   "href": "/publications/pub-details|/publications/\\d+",
-   "publisher": "경제연구국 ERS",
-   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
-   "type": "economy"
-  },
-  {
-   "id": "ers-outlook",
-   "dept": "agriculture",
-   "adapter": "list",
-   "url": "https://www.ers.usda.gov/publications?series=outlook-reports",
-   "href": "/publications/pub-details|/publications/\\d+",
-   "publisher": "경제연구국 ERS",
-   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
-   "type": "economy"
   },
   {
    "id": "wasde",
@@ -369,16 +535,6 @@
    "max": 15
   },
   {
-   "id": "nces",
-   "dept": "education",
-   "adapter": "list",
-   "url": "https://nces.ed.gov/national-center-education-statistics-nces/products",
-   "href": "/products/.+|pubsinfo",
-   "publisher": "교육통계센터 NCES",
-   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
-   "fixed_type": "statistics"
-  },
-  {
    "id": "dot-bts",
    "dept": "transportation",
    "adapter": "list",
@@ -452,15 +608,6 @@
    "max": 30
   },
   {
-   "id": "nchs",
-   "dept": "health",
-   "adapter": "list",
-   "url": "https://www.cdc.gov/nchs/products/index.html",
-   "href": "nchs/.*(?:databriefs|nhsr|hus|\\.pdf)",
-   "publisher": "국립보건통계센터 NCHS",
-   "fixed_type": "statistics"
-  },
-  {
    "id": "mmwr",
    "dept": "health",
    "adapter": "list",
@@ -471,30 +618,10 @@
    "max": 15
   },
   {
-   "id": "hudoig",
-   "dept": "housing",
-   "adapter": "list",
-   "url": "https://www.hudoig.gov/library/audit-reports",
-   "href": "/reports-publications/.+|/library/.+/.+",
-   "publisher": "주택도시개발부 감찰관실",
-   "fixed_type": "oversight",
-   "max": 30
-  },
-  {
-   "id": "fhfa-hud",
-   "dept": "housing",
-   "adapter": "list",
-   "url": "https://www.hud.gov/hud-partners/fha-info",
-   "href": "\\.pdf",
-   "publisher": "연방주택청 FHA",
-   "type": "fiscal",
-   "max": 15
-  },
-  {
    "id": "dot-oig",
    "dept": "transportation",
    "adapter": "list",
-   "url": "https://www.oig.dot.gov/library",
+   "url": "https://www.oig.dot.gov/type/audit-reports",
    "href": "/library-item/\\d+",
    "publisher": "교통부 감찰관실",
    "fixed_type": "oversight",
@@ -504,31 +631,12 @@
    "id": "doe-oig",
    "dept": "energy",
    "adapter": "list",
-   "url": "https://www.energy.gov/ig/listings/calendar-year-reports",
+   "url": "https://www.energy.gov/ig/listings/latest-reports-and-news",
    "href": "/ig/articles/.+",
    "publisher": "에너지부 감찰관실",
    "fixed_type": "oversight",
-   "max": 20
-  },
-  {
-   "id": "ed-oig",
-   "dept": "education",
-   "adapter": "list",
-   "url": "https://oig.ed.gov/reports",
-   "href": "/reports/.+/.+",
-   "publisher": "교육부 감찰관실",
-   "fixed_type": "oversight",
-   "max": 20
-  },
-  {
-   "id": "state-treaties",
-   "dept": "state",
-   "adapter": "list",
-   "url": "https://www.state.gov/department-reports/",
-   "href": "state\\.gov/.*report.*",
-   "publisher": "국무부",
-   "type": "trade",
-   "max": 30
+   "max": 20,
+   "exclude": "semiannual|organizational assessment"
   },
   {
    "id": "cmr",

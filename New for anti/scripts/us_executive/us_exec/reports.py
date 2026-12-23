@@ -1,8 +1,9 @@
-"""Engine 5 -- 부처별 보고서. Four adapters, one item shape.
+"""Engine 5 -- 부처별 보고서. Five adapters, one item shape.
 
   feed      an agency's RSS/Atom
   list      an agency's own publication page (config: which links count)
   cmr       GovInfo's Congressionally Mandated Reports -- every department, one place
+  pinned    flagship reports whose agency page cannot be read as a list (config: exact URLs)
   oversight Oversight.gov inspector-general reports -- every department, one place
 
 The abstract is the publisher's own words: the feed summary, the landing page's
@@ -28,7 +29,7 @@ from . import text, web
 
 ABSTRACT = 900
 ENRICH_SECONDS = 240  # what is not read in this time waits for the next run
-MAX_PDF = 12_000_000  # pure-Python PDF parsing takes minutes past this
+MAX_PDF, MAX_FLAGSHIP_PDF = 12_000_000, 45_000_000  # pure-Python PDF parsing is slow past this
 _MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 _LONG_DATE = re.compile(rf"\b({_MONTHS})\s+(\d{{1,2}}),\s+(20\d\d)\b")
 
@@ -58,8 +59,31 @@ def parse_date(value: Any) -> Optional[str]:
         return None
 
 
+_TRACKING = re.compile(r"[?&](?:tmstv|s_cid|utm_\w+)=[^&#]*")
+_TITLE_NOISE = [
+    re.compile(r"^(?:Featured Reports & Statements Image|DOCUMENTS RELEASED at .*?20\d\d)\s+", re.I),
+    re.compile(rf"^(?:{_MONTHS}) \d{{1,2}}, 20\d\d\s+(?=\S)"),
+    re.compile(r"\s*(?:Date Published|Share: Facebook)\b.*$"),
+    re.compile(r"\s*(?:Read (?:now|more)|Learn more|PDF document|:\s*PDF Format|[\[(]?\bPDF\b[\])]?)\s*$", re.I),
+]
+
+
+def tidy(title: str) -> str:
+    title = text.clean(title).replace("\u200b", "")
+    if " " not in title:  # a file name
+        title = title.replace("_", " ")
+    for pattern in _TITLE_NOISE:
+        title = pattern.sub("", title)
+    return title.strip(" .:")
+
+
 def item(source: dict, title: str, url: str, **extra: Any) -> dict:
-    title = re.sub(r"\s*[\[(]?\bPDF\b[\])]?\s*$", "", text.clean(title)).strip(" .")
+    url = _TRACKING.sub("", url)
+    title = tidy(title)
+    for rule in source.get("retitle", []):  # the page's link text does not name the document
+        if re.search(rule["url"], url, re.I):
+            title = re.sub(rule["url"], rule["title"], re.search(rule["url"], url, re.I).group(0), flags=re.I)
+    title = source.get("title_prefix", "") + title
     series = next((s for s in source.get("series", []) if re.search(s["match"], title, re.I)), {})
     default = {"cmr": "statutory", "oversight": "oversight"}.get(source["adapter"], source.get("type", "other"))
     kind = series.get("type") or source.get("fixed_type") or text.report_type(title, default)
@@ -71,7 +95,10 @@ def item(source: dict, title: str, url: str, **extra: Any) -> dict:
 # ---------------------------------------------------------------- abstracts
 
 _BOILER = re.compile(r"official website|secure \.gov|https:// means|subscribe|javascript|cookie|sign up for|skip to|"
-                     r"share this|media contact|for immediate release|an official form", re.I)
+                     r"share this|media contact|for immediate release|an official form|^\[\d+\]|published on a fixed schedule|"
+                     r"provides the military forces needed|^Content Files|updated after its initial release", re.I)
+_BYLINE = re.compile(r"\b(?:MD|PhD|MPH|DrPH|DVM|MSPH?|ScD)\b")
+
 
 
 def page_abstract(body: bytes, title: str) -> Dict[str, Optional[str]]:
@@ -95,7 +122,7 @@ def page_abstract(body: bytes, title: str) -> Dict[str, Optional[str]]:
     paragraphs, size = [], 0
     for tag in main.find_all("p"):
         value = text.clean(tag.get_text(" "))
-        if len(value) < 70 or _BOILER.search(value) or value in paragraphs:
+        if len(value) < 70 or _BOILER.search(value) or value in paragraphs or len(_BYLINE.findall(value)) > 2:
             continue
         paragraphs.append(value)
         size += len(value)
@@ -104,7 +131,7 @@ def page_abstract(body: bytes, title: str) -> Dict[str, Optional[str]]:
     if paragraphs:
         return {"date": published, "abstract": text.clip(" ".join(paragraphs), ABSTRACT), "abstract_source": "page"}
     description = meta("description", "og:description")
-    if description and len(description) > 70 and description.lower() not in title.lower():
+    if description and len(description) > 70 and not _BOILER.search(description) and description.lower() not in title.lower():
         return {"date": published, "abstract": text.clip(description, ABSTRACT), "abstract_source": "description"}
     return {"date": published, "abstract": None, "abstract_source": None}
 
@@ -124,7 +151,8 @@ def prose_from(raw: str) -> Optional[str]:
             words = sentence.split()
             letters = sum(c.isalpha() or c == " " for c in sentence) / max(1, len(sentence))
             lower = sum(w[:1].islower() for w in words) / max(1, len(words))
-            good = 8 <= len(words) <= 90 and letters > .86 and lower > .5 and "...." not in sentence and ". . ." not in sentence
+            broken = sum(len(w) == 1 and w.isalpha() and w not in "aAI" for w in words) > 1 or re.search(r"[a-z][A-Z][a-z]*[A-Z]", sentence)
+            good = not broken and 8 <= len(words) <= 90 and letters > .86 and lower > .5 and "...." not in sentence and ". . ." not in sentence
             if good:
                 picked.append(sentence)
                 if sum(map(len, picked)) > ABSTRACT:
@@ -160,11 +188,12 @@ def enrich(row: dict, deadline: float = float("inf")) -> dict:
     target = row.get("landing_url") or row["url"]
     try:
         body = web.get(target, timeout=25, retries=0)
-        if body[:5] == b"%PDF-" and len(body) > MAX_PDF:
-            raise ValueError("PDF over 12 MB")
+        if body[:5] == b"%PDF-" and len(body) > (MAX_FLAGSHIP_PDF if row["flagship"] else MAX_PDF):
+            raise ValueError("PDF too large to read")
         found = pdf_abstract(body) if body[:5] == b"%PDF-" else page_abstract(body, row["title"])
     except Exception as exc:  # noqa: BLE001
         row["fetch_error"] = f"{type(exc).__name__}: {str(exc)[:80]}"
+        row["gone"] = "404" in str(exc) or "410" in str(exc)
         return row
     row.pop("fetch_error", None)
     row["date"] = row.get("date") or found["date"]
@@ -196,17 +225,27 @@ def from_feed(source: dict) -> List[dict]:
             continue
         summary = text.clean(values.get("description") or values.get("summary") or values.get("encoded") or "")
         row = item(source, title, urljoin(source["url"], url),
-                   date=parse_date(values.get("pubDate") or values.get("published") or values.get("date") or values.get("updated")))
-        if len(summary) > 90 and summary != title:
+                   date=None if source.get("feed_date") is False else parse_date(values.get("pubDate") or values.get("published") or values.get("date") or values.get("updated")))
+        if source.get("landing"):  # the feed links to a wrapper page; read the document itself
+            row["landing_url"] = re.sub(source["landing"]["match"], source["landing"]["to"], row["url"])
+        if len(summary) > 90 and summary != title and not _BOILER.search(summary):
             row.update(abstract=text.clip(summary, ABSTRACT), abstract_source="feed")
         out.append(row)
     return out
 
 
+def from_pinned(source: dict) -> List[dict]:
+    """Exact official URLs. A page that is gone is dropped after enrich; one that refuses robots keeps its link."""
+    return [item({**source, "publisher": e.get("publisher"), "series": [{"match": ".", "name_ko": e["series"], "type": e["type"]}]},
+                 e["title"], e["url"], dept=e["dept"], date=e.get("date"), **({"landing_url": e["landing"]} if e.get("landing") else {}))
+            for e in source["items"]]
+
+
 def from_list(source: dict) -> List[dict]:
     soup = soup_of(web.get(source["url"]))
     for tag in soup(["nav", "header", "footer", "script", "style"]):
-        tag.decompose()
+        if not tag.decomposed and not tag.find_parent(["article", "li"]):  # a card may have its own <header>
+            tag.decompose()
     out, seen = [], set()
     for anchor in soup.find_all("a", href=True):
         url = urljoin(source["url"], anchor["href"]).split("#")[0]
@@ -294,6 +333,8 @@ def collect(sources: List[dict], previous: List[dict], *, api_key: str = "", lim
                 found = from_feed(source)
             elif source["adapter"] == "list":
                 found = from_list(source)
+            elif source["adapter"] == "pinned":
+                found = from_pinned(source)
             elif source["adapter"] == "cmr":
                 if not api_key:
                     raise RuntimeError("DATA_GOV_API_KEY 없음")
@@ -330,6 +371,6 @@ def collect(sources: List[dict], previous: List[dict], *, api_key: str = "", lim
             rows[row["id"]] = row
 
     cutoff = (date.today() - timedelta(days=keep_days)).isoformat()
-    kept = [r for r in rows.values() if r["flagship"] or (r["date"] or "9") >= cutoff]
+    kept = [r for r in rows.values() if not r.get("gone") and (r["flagship"] or (r["date"] or "9") >= cutoff)]
     kept.sort(key=lambda r: (r["date"] or "", r["id"]), reverse=True)
     return {"rows": kept, "status": status, "pending": sum(not rows[r["id"]].get("tried") for r in pending if r["id"] in rows)}

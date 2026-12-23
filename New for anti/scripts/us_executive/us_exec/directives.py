@@ -22,7 +22,7 @@ FIELDS = ["document_number", "title", "subtype", "executive_order_number", "sign
 KINDS = {"Executive Order": "eo", "Memorandum": "memo", "Determination": "determination",
          "Proclamation": "proclamation", "Notice": "notice", "Presidential Order": "order"}
 SECONDS = 300
-PARSER = 1  # bump to re-read every document after changing text.py
+PARSER = 2  # bump to re-read every document after changing text.py
 
 
 def text_url(doc: dict) -> str:
@@ -55,6 +55,7 @@ def analyse(doc: dict, body: str) -> dict:
 
 def collect(since: str, previous: List[dict]) -> Dict[str, object]:
     done = {r["id"]: r for r in previous if r.get("parser") == PARSER}
+    older = {r["id"]: r for r in previous}  # shown until the text can be re-read
     docs = [d for d in listing(since) if d.get("publication_date")]
     failures: List[str] = []
     waiting: List[str] = []
@@ -67,7 +68,7 @@ def collect(since: str, previous: List[dict]) -> Dict[str, object]:
             return row
         if time.monotonic() > deadline:
             waiting.append(doc["document_number"])
-            return None
+            return older.get(doc["document_number"])
         try:
             body = text.fr_text(web.get(text_url(doc), timeout=20, retries=1).decode("utf-8", "replace"))
             if len(body) < 400 or not re.search(r"presiden|proclaim", body, re.I):
@@ -75,7 +76,7 @@ def collect(since: str, previous: List[dict]) -> Dict[str, object]:
             return analyse(doc, body)
         except Exception as exc:  # noqa: BLE001 -- one unreadable text must not drop the rest
             failures.append(f"{doc['document_number']}: {type(exc).__name__} {str(exc)[:60]}")
-            return None
+            return older.get(doc["document_number"])
 
     with ThreadPoolExecutor(4) as pool:
         rows = [r for r in pool.map(one, docs) if r]

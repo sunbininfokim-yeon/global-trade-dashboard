@@ -36,7 +36,28 @@ class Departments(unittest.TestCase):
         self.assertIsNone(text.department_of("Tennessee Valley Authority"))
 
 
+class Titles(unittest.TestCase):
+    def test_reversed_agency_names(self):
+        self.assertEqual(text.department_of("Veterans Affairs Department"), "veterans")
+        self.assertEqual(text.department_of("Housing and Urban Development Department"), "housing")
+        self.assertEqual(text.department_of("Treasury Department"), "treasury")
+
+    def test_tidy(self):
+        self.assertEqual(reports.tidy("Auction Schedule: PDF Format"), "Auction Schedule")
+        self.assertEqual(reports.tidy("2024_Data_Mining_Report"), "2024 Data Mining Report")
+        self.assertEqual(reports.tidy("March 12, 2026 Measles Outbreak Read More"), "Measles Outbreak")
+        self.assertEqual(reports.tidy("Financial Agent Report for FY 2026 PDF document"), "Financial Agent Report for FY 2026")
+
+    def test_retitle(self):
+        source = {"id": "x", "adapter": "list", "retitle": [{"url": r".*TBACCharge(\d)(Q\d)(20\d\d).*", "title": r"Charge \1, \3 \2"}]}
+        self.assertEqual(reports.item(source, "whatever", "https://a.gov/TBACCharge2Q42026.pdf")["title"], "Charge 2, 2026 Q4")
+
+
 class Money(unittest.TestCase):
+    def test_appropriate_action_is_not_a_budget(self):
+        self.assertEqual(text.budget_clauses("The Secretary shall take all appropriate action. The order is rescinded."), [])
+        self.assertEqual(len(text.budget_clauses("Agencies shall terminate federal funding to the program.")), 1)
+
     def test_amounts_and_noise(self):
         got = text.budget_clauses("This order shall be implemented subject to the availability of appropriations. "
                                   "The Secretary of Energy shall obligate $1.2 billion for reactors. Unrelated sentence here.")
