@@ -23,8 +23,8 @@ Codex가 2026-12-22에 끝낸 지역에 빠진 것만 더했다. 기존 시설�
 
 ## 다음 사람이 알아야 할 것
 
-- **PR #1461과 함께 병합할 때**: 코드는 충돌하지 않고 생성 JSON만 충돌한다. #1461의 `resource_monitor` 폴더를 통째로 쓰고 `cis_draft.py --add southeast_asia --write-draft`를 다시 돌린다. 임시로 합쳐 확인했고 테스트 파일 23개가 통과했다.
-- **PR #1461의 결함**: 사우디를 `REGIONS`에 넣으면서 `metals.icmm_site`가 사우디 Ras Al Khair 제련소(ICMM08715)를 새 시설로 읽는다. 그래서 #1461만으로도 `cis_draft.py`가 멈춘다. 위 확인은 사우디를 예외로 둔 임시 수정으로 했고 그 수정은 이 PR에 없다. 제련소를 정식으로 넣을지, 예외로 둘지 #1461에서 정해야 한다.
+- **PR #1461과 함께 병합할 때**: #1461을 먼저 병합한다. 생성 JSON과 README 문단만 충돌한다. README는 양쪽을 남기고, JSON은 #1461의 `resource_monitor` 폴더를 통째로 쓰고 `cis_draft.py --add southeast_asia --write-draft`를 다시 돌린다. 이렇게 합쳐 확인했고 테스트 파일 23개와 validate가 통과했다.
+- 사우디 Ras Al Khair 제련소(ICMM08715)에서 `cis_draft.py`가 멈추던 결함은 #1461의 46d0b99dd에서 고쳤다. 이 제련소는 아직 지도에 없다. 넣으려면 별도 변경으로 한다.
 - **기존 위치가 의심스러운 ICMM 점 3곳(필리핀)**: Runruno(14.77, 121.16. USGS는 16.41, 121.33), Urbiztondo(15.84, 120.34. USGS는 9.55, 125.78), Legazpi(알바이주. USGS는 디나가트섬). 값을 바꾸지 않았고 연결도 하지 않았다.
 - 보류한 다른 시설과 이유는 `southeast_asia.py` 주석에 있다.
 - 태국 갈탄 월간과 좌표 없는 29곳은 접속이 허용되지 않아 남겼다. 근거는 `SOURCES.md`.
