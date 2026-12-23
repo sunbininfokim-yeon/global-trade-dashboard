@@ -29,7 +29,7 @@ from regional import (GEM_PENDING, HISTORIES, HISTORY_REGION, HISTORY, HISTORY_B
 BORDER_KM = 15
 # Written by refresh_north_america.py from port statistics, not by this build.
 PORT_CARGO = "port_cargo.json"
-REFINERY_DETAIL = tuple(iso for name in ("africa", "russia", "latin_america", "cis_central_asia", "ukraine")
+REFINERY_DETAIL = tuple(iso for name in ("africa", "russia", "latin_america", "cis_central_asia", "ukraine", "south_asia")
                         for iso in REGIONS[name])
 MODULES = {
     "goget": ("oil_gas_field", ["oil", "gas"]),
