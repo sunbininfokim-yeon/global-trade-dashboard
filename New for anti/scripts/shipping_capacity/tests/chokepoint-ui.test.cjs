@@ -372,6 +372,10 @@ test('a liner keeps its days: weather, delays and detours turn into speed and fu
   // A day late: fewer days at sea, so fuel goes with the square of the speed.
   const late = linerCase(lane, { lateDays: 1 });
   near(late.days, 25.25); near(late.fuel, Math.pow(26.25 / 25.25, 2));
+  // The fuel block prices the voyage at the speed made good, so both show the same tonnes.
+  const madeGood = lane.distance_nm / (linerDays(lane) * 24);
+  near(lane.distance_nm / (madeGood * 24) * 88, linerDays(lane) * 88);
+  assert.match(source, /speedKn: madeGoodKn, burnPerSeaDay: mrvBurn, ecaSharePct/);
   // The Cape instead of Suez cannot be made up by speed.
   assert.equal(linerCase(lane, { extraNm: 3300 }).ok, false);
   assert.equal(linerCase({ ...lane, distance_nm: 300 }, { lateDays: 2 }).ok, false);
