@@ -16,6 +16,9 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 # Words that make a bare metal or crop noun a market statement rather than a
 # figure of speech ("lead the talks", "golden opportunity", "corn maze").
 CONTEXT_TERMS = [
+    # Coal mines and coal ports: compounds, so no other commodity is affected.
+    "coal mine", "coal mines", "coal handling", "coal transshipment", "coal transhipment",
+    "перевалка угля", "перевалку угля", "перевалки угля",
     "production", "producer", "output", "harvest", "crop", "yield", "acreage",
     "planting", "planted", "sown", "supply", "demand", "stocks", "inventory",
     "inventories", "export", "exports", "import", "imports", "shipment",
