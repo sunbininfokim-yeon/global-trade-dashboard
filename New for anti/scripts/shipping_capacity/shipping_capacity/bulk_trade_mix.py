@@ -56,10 +56,12 @@ PORTWATCH_PORTS_URL = "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest
 PORT_FIELDS = ("portcalls_dry_bulk", "portcalls_tanker", "import_dry_bulk", "export_dry_bulk", "import_tanker", "export_tanker")
 LANES_PATH = DATA / "bulk_lanes_v1.json"
 OUTPUT_PATH = DATA / "bulk_trade_mix_v1.json"
+CROP_STAGES_PATH = DATA / "crop_stages_v1.json"
 CAPACITY_PATH = DATA / "shipping_capacity_v1.json"
 ANNUAL_URL = "https://comtradeapi.un.org/data/v1/get/C/A/HS"
 RAW_FIELDS = ["year", "hs", "reporter", "partner", "flow", "net_wgt_kg", "value_usd", "wgt_estimated"]
 RAW_MAX_AGE_DAYS = 30
+SPLIT_MIN_T = 3_000_000  # a pair below this a year stays on each country's main port
 MIN_LANE_T = 200_000  # a pair below this a year is counted, not drawn or routed
 OBSERVED_MIN_DAYS = 300
 
@@ -306,6 +308,60 @@ def port_for(country: dict[str, Any] | None, seg: str, partner_group: str | None
     return (country.get("ports") or {}).get(seg, country.get("port"))
 
 
+def min_lane_t(config: dict[str, Any], seg: str) -> float:
+    """Pairs below this a year are counted, not drawn; a segment can set its own floor."""
+
+    return next((s["min_lane_t"] for s in config["segments"] if s["id"] == seg and "min_lane_t" in s), MIN_LANE_T)
+
+
+def harvests(config: dict[str, Any], stages: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """Harvest windows of the exporters named in config, from the crop-stage calendar."""
+
+    out = []
+    for row in config.get("harvest_regions", []):
+        windows = []
+        for ref in row["regions"]:
+            region, crop = ref.split(":")
+            for entry in ((stages or {}).get("regions") or {}).get(region, []):
+                if entry["crop"] == crop:
+                    windows += [{"area_ko": entry["area_ko"], "start": s["start"], "end": s["end"]} for s in entry["stages"] if s["kind"] == "harvest"]
+        if windows:
+            out.append({"segment": row["segment"], "country": row["country"], "windows": windows})
+    return out
+
+
+def port_options(country: dict[str, Any] | None, seg: str, partner_group: str | None,
+                 partner: str | None, role: str, sea_t: float) -> list[tuple[str, float]]:
+    """Ports a pair's cargo goes through, with each one's share (sums to 1).
+
+    ``port_splits`` divides a country's cargo over several ports; the shares are national
+    estimates (no public source gives port-to-port tonnes). A small pair, or one with a
+    partner-specific port, stays on one port."""
+
+    single = port_for(country, seg, partner_group, partner, role)
+    if not country or not single:
+        return []
+    fixed = any(seg in r["segments"] and partner in r["partners"] and r.get("role") in (None, role)
+                for r in country.get("port_overrides") or [])
+    # The first split that fits: one with ``partners`` (countries or groups) serves only them.
+    split = next((s for s in country.get("port_splits") or [] if s["segment"] == seg and s["role"] == role
+                  and ("partners" not in s or partner in s["partners"] or partner_group in s["partners"])), None)
+    if fixed or not split:
+        return [(single, 1.0)]
+    if sea_t < split.get("min_t", SPLIT_MIN_T):
+        return [(max(split["ports"], key=lambda p: p["share"])["port"], 1.0)]
+    total = sum(p["share"] for p in split["ports"])
+    return [(p["port"], p["share"] / total) for p in split["ports"]]
+
+
+def port_pairs(o: dict[str, Any], d: dict[str, Any], seg: str, sea_t: float) -> list[tuple[str, str, float]]:
+    """(loading port, discharge port, share) for a country pair: the two splits multiplied."""
+
+    return [(a, b, sa * sb)
+            for a, sa in port_options(o, seg, d["group"], d["iso3"], "export", sea_t)
+            for b, sb in port_options(d, seg, o["group"], o["iso3"], "import", sea_t) if a != b]
+
+
 def lane_key(a: str, b: str, restrictions: Iterable[str] = ()) -> str:
     """``A|B`` (sorted ports), plus ``#panama+suez`` for a variant that avoids passages."""
 
@@ -371,6 +427,31 @@ def apply_class_mix(config: dict[str, Any], items: list[dict[str, Any]]) -> None
             continue
         total = sum(mix.values())
         it["parts"] = [(cls, share / total) for cls, share in mix.items() if share > 0]
+
+
+def port_class_mix(config: dict[str, Any], seg: str, cls: str, a: str, b: str) -> dict[str, float] | None:
+    """Ship sizes a loading port is known to use for a cargo (ore ports loading Valemaxes).
+
+    A size flagged ``explicit_only`` sails only to ports that list it in ``accepts``; elsewhere
+    its share goes to the pair's ordinary class."""
+
+    ports, cls_by_id = {p["id"]: p for p in config["ports"]}, classes(config)
+    mix = (ports.get(a, {}).get("class_mix") or {}).get(seg)
+    if not mix:
+        return None
+    out: dict[str, float] = defaultdict(float)
+    for c, share in mix.items():
+        ok = not cls_by_id[c].get("explicit_only") or c in ports.get(b, {}).get("accepts", [])
+        out[c if ok else cls] += share
+    total = sum(out.values())
+    return {c: share / total for c, share in out.items()}
+
+
+def apply_port_mix(config: dict[str, Any], items: list[dict[str, Any]]) -> None:
+    for it in items:
+        mix = port_class_mix(config, it["seg"], it["cls"], it["a"], it["b"])
+        if mix:
+            it["parts"] = list(mix.items())
 
 
 def tc_for(config: dict[str, Any], cls: str, origin: str, dest: str, a_port: str, b_port: str) -> str | None:
@@ -442,11 +523,9 @@ def needed_lanes(config: dict[str, Any], mat: dict[str, Any]) -> set[tuple[str, 
     for (seg, origin, dest), cell in mat["pairs"].items():
         o, d = countries.get(origin), countries.get(dest)
         share, _ = sea_share(config, seg, origin, dest)
-        if not o or not d or share <= 0 or cell["t"] * share < MIN_LANE_T:
+        if not o or not d or share <= 0 or cell["t"] * share < min_lane_t(config, seg):
             continue
-        a, b = port_for(o, seg, d["group"], dest, "export"), port_for(d, seg, o["group"], origin, "import")
-        if a and b and a != b:
-            out.add((a, b, seg, origin, dest))
+        out |= {(a, b, seg, origin, dest) for a, b, _ in port_pairs(o, d, seg, cell["t"] * share)}
     return out
 
 
@@ -502,7 +581,8 @@ def build_lanes(config: dict[str, Any], needed: set[tuple[str, str, str, str, st
         base = get(a_id, b_id, [])
         cls = class_for(config, seg, origin, dest, a_id, b_id, base["distance_nm"])[0]
         # The size mix can move part of a pair one size up or down: route those too.
-        for c in {cls, neighbour_class(config, cls, 1, seg, (a_id, b_id)), neighbour_class(config, cls, -1, seg, (a_id, b_id))} - {None}:
+        for c in {cls, neighbour_class(config, cls, 1, seg, (a_id, b_id)), neighbour_class(config, cls, -1, seg, (a_id, b_id)),
+                  *(port_class_mix(config, seg, cls, a_id, b_id) or {})} - {None}:
             class_lane(lambda shut: get(a_id, b_id, shut), cls_by_id[c], config)
     return {"schema_version": "bulk_lanes_v1",
             "method": "searoute shortest sea path between commodity ports; Douglas-Peucker simplified; "
@@ -525,6 +605,8 @@ def neighbour_class(config: dict[str, Any], cls: str, step: int, seg: str, ports
     me = cls_by_id[cls]
     cand = next((c for c in config["classes"] if c["family"] == me["family"] and c["rank"] == me["rank"] + step), None)
     if not cand:
+        return None
+    if cand.get("explicit_only"):  # used only where a port's class_mix names it
         return None
     port_cfg = {p["id"]: p for p in config["ports"]}
     for port in ports:
@@ -579,6 +661,7 @@ def calibrate_sizes(config: dict[str, Any], items: list[dict[str, Any]], observe
         if groups.get((ref, kind)) and observed.get((ref, kind)):
             bias[kind] = model_avg(groups[(ref, kind)]) / observed[(ref, kind)]["t_per_call"]
     report = []
+    fixed_mix = {p["id"]: p["class_mix"] for p in config["ports"] if p.get("class_mix")}
     for (port, kind), group in sorted(groups.items()):
         obs = observed.get((port, kind))
         if not obs:
@@ -595,6 +678,11 @@ def calibrate_sizes(config: dict[str, Any], items: list[dict[str, Any]], observe
                "coverage": round(coverage, 2) if coverage is not None else None}
         if row["reference"]:
             report.append({**row, "shift": 0, "share": 0.0, "model_t_per_call_after": round(model), "skipped": "reference"})
+            continue
+        if port in fixed_mix:
+            # The config names this port's ship sizes: other cargo (soy, salt) blurs the observation,
+            # and that cargo keeps its own representative class.
+            report.append({**row, "shift": 0, "share": 0.0, "model_t_per_call_after": round(model), "skipped": "port_mix"})
             continue
         if coverage is not None and coverage < MIN_PORT_COVERAGE:
             # The port's average is set mostly by other cargo (imports, products, lakers): not our ships.
@@ -664,7 +752,7 @@ def observed_check(config: dict[str, Any], corridor_rows: list[dict[str, Any]], 
 
 def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, Any] | None,
           chokepoints_live: dict[str, Any] | None, raw_meta: dict[str, Any] | None, now: datetime,
-          port_sizes: dict[str, Any] | None = None) -> dict[str, Any]:
+          port_sizes: dict[str, Any] | None = None, crop_stages: dict[str, Any] | None = None) -> dict[str, Any]:
     mat = matrix(config, rows)
     countries = {c["iso3"]: c for c in config["countries"]}
     cls_by_id = classes(config)
@@ -704,25 +792,32 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
             if cell["t"] >= MIN_LANE_T:
                 pairs_out.append(row)
             continue
-        if sea_t < MIN_LANE_T:
+        if sea_t < min_lane_t(config, seg):
             tot["small_t"] += sea_t  # counted, not drawn or routed
             continue
-        a, b = port_for(o, seg, d["group"], dest, "export"), port_for(d, seg, o["group"], origin, "import")
-        base = lane_by_key.get(lane_key(a, b)) if a and b and a != b else None
-        if not base:
+        combos = port_pairs(o, d, seg, sea_t)
+        routed = [(a, b, part) for a, b, part in combos if lane_key(a, b) in lane_by_key]
+        if not routed:
             tot["unrouted_t"] += sea_t
             row["unrouted"] = True
             pairs_out.append(row)
             continue
-        cls, route = class_for(config, seg, origin, dest, a, b, base["distance_nm"])
-        items.append({"row": row, "seg": seg, "a": a, "b": b, "sea_t": sea_t, "cls": cls, "route": route})
+        whole = sum(part for *_, part in routed)  # a combo without a lane yet: spread over the others
+        if len(combos) > 1:
+            row["split"] = True
+        for a, b, part in routed:
+            cls, route = class_for(config, seg, origin, dest, a, b, lane_by_key[lane_key(a, b)]["distance_nm"])
+            items.append({"row": row, "seg": seg, "a": a, "b": b, "sea_t": sea_t * part / whole, "cls": cls, "route": route})
         pairs_out.append(row)
 
     size_report = calibrate_sizes(config, items, observed_cargo_per_call(config, port_sizes))
     apply_class_mix(config, items)
+    apply_port_mix(config, items)
+    mixes: dict[int, list[dict[str, Any]]] = defaultdict(list)  # id(row) -> its port and size parts
+    ends: dict[int, tuple[str, str]] = {}  # id(part) -> its loading and discharge port
     for it in items:
         row, seg, sea_t, tot = it["row"], it["seg"], it["sea_t"], totals[it["seg"]]
-        mix = []
+        mix = mixes[id(row)]
         for cls, part in it["parts"]:
             vessel = cls_by_id[cls]
             lane = lane_for(lane_by_key, it["a"], it["b"], vessel, config)
@@ -731,12 +826,16 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
             t = sea_t * part
             voyages = t / vessel["cargo_t"]
             ship_years = voyages * round_trip_days(lane["distance_nm"], vessel["speed_kn"], port_days) / 365
-            part_row = {"class": cls, "share": round(part, 3), "sea_t": round(t), "lane": lane["key"], "distance_nm": lane["distance_nm"],
+            pair_t = row["t"] * row.get("sea_share", 1)
+            part_row = {"class": cls, "share": round(t / pair_t, 5 if row.get("split") else 3), "sea_t": round(t), "lane": lane["key"], "distance_nm": lane["distance_nm"],
                         "voyages": round(voyages, 1), "ships": round(ship_years, 2)}
+            if row.get("split"):
+                part_row.update({"from_port": it["a"], "to_port": it["b"]})
             tc = tc_for(config, cls, row["origin"], row["destination"], it["a"], it["b"])
             if tc:
                 part_row["tc"] = tc
             mix.append(part_row)
+            ends[id(part_row)] = (it["a"], it["b"])
             tot["voyages"] += voyages
             tot["ship_years"] += ship_years
             ct = class_tot[cls]
@@ -756,13 +855,19 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
                     acc["detour_nm_t"] += det["extra_nm"] * t
                     # Both legs of the round trip go round.
                     acc["extra_ship_years"] += voyages * (2 * det["extra_nm"] / (vessel["speed_kn"] * 24)) / 365
-        main = max(mix, key=lambda m: m["sea_t"])
-        row.update({"sea_t": round(sea_t), "from_port": it["a"], "to_port": it["b"], "lane": main["lane"], "distance_nm": main["distance_nm"],
-                    "class": main["class"], "voyages": round(sum(m["voyages"] for m in mix), 1),
-                    "ships": round(sum(m["ships"] for m in mix), 2), "mix": mix})
+        tot["drawn_t"] += sea_t
+        row.update({"sea_t": row.get("sea_t", 0) + sea_t})
         if it["route"]:
             row["route"] = it["route"]
-        tot["drawn_t"] += sea_t
+    for row in pairs_out:
+        mix = mixes.get(id(row))
+        if not mix:
+            continue
+        main = max(mix, key=lambda m: m["sea_t"])
+        a, b = ends[id(main)]
+        row.update({"sea_t": round(row["sea_t"]), "from_port": a, "to_port": b, "lane": main["lane"], "distance_nm": main["distance_nm"],
+                    "class": main["class"], "voyages": round(sum(m["voyages"] for m in mix), 1),
+                    "ships": round(sum(m["ships"] for m in mix), 2), "mix": mix})
 
     corridor_rows = []
     for cid, by_cell in corridor_acc.items():
@@ -787,7 +892,7 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
     seg_out = []
     for s in segments(config):
         tot = totals[s["id"]]
-        seg_out.append({**{k: s[k] for k in ("id", "name_ko", "group", "hs", "color") if k in s},
+        seg_out.append({**{k: s[k] for k in ("id", "name_ko", "group", "hs", "color", "parent") if k in s},
                         **({"note_ko": s["note_ko"]} if s.get("note_ko") else {}),
                         "totals": {k: round(v, 1) if k in ("voyages", "ship_years") else round(v) for k, v in tot.items()}})
 
@@ -812,6 +917,10 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
         "routes": config.get("routes", []),
         "routes_note_ko": config.get("routes_note_ko"),
         "class_mix_note_ko": config.get("class_mix_note_ko"),
+        "port_splits": [{"country": c["iso3"], **sp} for c in config["countries"] for sp in c.get("port_splits", [])],
+        "port_splits_note_ko": config.get("port_splits_note_ko"),
+        "segment_parents": config.get("segment_parents", []),
+        "harvests": harvests(config, crop_stages),
         "sts_hubs": config.get("sts_hubs", []),
         "shadow_fleet": config.get("shadow_fleet"),
         "route_picks": config.get("route_picks", []),
@@ -884,7 +993,7 @@ def main(argv: list[str] | None = None) -> int:
         LANES_PATH.write_text(json.dumps(lanes, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
         print(f"wrote {LANES_PATH.name}: {len(lanes['lanes'])} lanes", file=sys.stderr)
     capacity = _load(CAPACITY_PATH) or {}
-    payload = build(config, rows, lanes, capacity.get("chokepoints_live"), meta, now, _load(PORT_SIZES_PATH))
+    payload = build(config, rows, lanes, capacity.get("chokepoints_live"), meta, now, _load(PORT_SIZES_PATH), _load(CROP_STAGES_PATH))
     args.output.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     missing = sum(s["totals"]["unrouted_t"] for s in payload["segments"])
     print(f"wrote {args.output.name}: {len(payload['pairs'])} pairs; unrouted {missing / 1e6:.1f} Mt", file=sys.stderr)

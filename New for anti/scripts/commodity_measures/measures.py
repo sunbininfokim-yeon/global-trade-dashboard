@@ -4,8 +4,9 @@
   measures.py validate           check catalogue/*.json
   measures.py build [--out F]    write the dashboard file
 
-Two layers go out and never mix:
+Three layers go out and never mix:
   measures  curated by hand, one file per country in catalogue/
+  agreements  pacts between companies, with who left (agreements.json)
   signals   found by rule in the headlines commodity_reports already collects
 
 A ground is what the authority said, not a motive we infer. Signals come from
@@ -20,6 +21,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 CATALOGUE = HERE / "catalogue"
+AGREEMENTS = HERE / "agreements.json"
 DATA = HERE.parents[1] / "public" / "data"
 REPORTS = DATA / "commodity_reports_v1.json"
 OUT = DATA / "commodity_measures_v1.json"
@@ -28,31 +30,36 @@ KEEP_DAYS = 180
 
 LABELS = {
     "grounds": {
-        "safety": "안전", "environment": "환경", "energy": "에너지 절감", "land_permit": "토지·채굴 허가",
+        "safety": "안전", "security": "보안·공격 위험", "environment": "환경", "energy": "에너지 절감", "land_permit": "토지·채굴 허가",
         "resource": "자원 보존", "market_order": "시장 질서·과잉 공급", "supply_security": "국내 공급",
-        "compliance": "불법 단속", "revenue": "재정", "labour": "노동 쟁의", "unstated": "명분 미확인",
+        "compliance": "불법 단속", "revenue": "재정", "labour": "노동 쟁의", "water": "물 부족", "contract": "계약·투자 불이행",
+        "court": "법원 판결", "referendum": "국민투표", "unstated": "명분 미확인",
     },
     "lever": {
         "inspection": "점검·감찰", "suspension": "조업 정지", "permit": "허가 심사", "quota": "생산 쿼터",
         "output_target": "생산 목표", "seizure": "환수·압류", "domestic_obligation": "국내 공급 의무",
-        "emission_limit": "배출 한도", "royalty": "로열티", "strike": "파업",
+        "emission_limit": "배출 한도", "royalty": "로열티", "port_handling": "항만 취급 제한", "closure": "영구 폐쇄",
+        "farming_limit": "영농 제한", "area_cap": "재배면적 상한", "strike": "파업",
     },
-    "effect": {"increase": "공급 증가", "decrease": "공급 감소", "mixed": "양방향", "unclear": "영향 불명"},
+    "effect": {"increase": "공급 증가", "decrease": "공급 감소", "mixed": "양방향", "unclear": "영향 불명", "deferred": "제한 연기"},
+    "pact_kind": {"private": "민간 협약", "public_private": "민관 협약"},
+    "pact_status": {"active": "유지", "weakened": "이행 불확실", "collapsed": "사실상 무너짐"},
+    "pact_change": {"exit": "탈퇴", "site_exit": "광산 심사 철회", "deviation": "합의와 다른 행보", "join": "가입"},
     "scope": {"national": "전국", "regional": "지역", "site": "개별 현장"},
 }
 KINDS = {"government_measure", "supply_factor"}
 STATUSES = {"in_force", "suspended", "ended", "needs_review"}
-ACTIONS = {"issued", "amended", "suspended", "ended"}
+ACTIONS = {"postponed", "issued", "amended", "suspended", "ended"}
 BASES = {"official", "official_unread", "reported"}
 FIELDS = {"id", "commodities", "kind", "name_ko", "name_local", "issuers", "legal_basis", "grounds", "lever", "scope",
-          "summary_ko", "supply_effect", "effect_basis", "status", "last_verified", "events", "sources", "match"}
+          "summary_ko", "supply_effect", "effect_basis", "status", "last_verified", "events", "schedule", "sources", "match"}
 
 # --- Headline rules -----------------------------------------------------------
 
 # Trade measures belong to the export controls monitor, not here.
 TRADE = re.compile(
     r"\bexports?\b|\bimports?\b|tariff|anti-?dumping|countervailing|safeguard dut|\bsanction"
-    r"|\bekspor|\bimpor\b|bea keluar|出口|进口|关税", re.I)
+    r"|\bekspor|\bimpor\b|bea keluar|出口|进口|关税|экспорт|импорт|пошлин", re.I)
 # Rows about markets, plans and studies that happen to use the same verbs.
 NOISE = re.compile(
     r"\bshares?\b|\bstocks?\b|\bfutures\b|\bconference\b|\bwebinar\b|\bblog\b|\btrading (?:halt|suspend)"
@@ -60,8 +67,15 @@ NOISE = re.compile(
 AUTHORITY = re.compile(
     r"\b(?:governments?|ministry|minister|regulators?|authorit(?:y|ies)|president|court|state|agency|task force|police|army|province)\b"
     r"|\b(?:ESDM|SMA|MIIT|NDRC|NEA|DGMS|EPA|MSHA|Satgas|Kementerian|Menteri|Pemerintah|Dirjen|Bahlil|Beijing|Jakarta|Kinshasa)\b"
+    r"|правительств|власт[иь]|губернатор|минтранс|ростехнадзор|росприроднадзор|приморь"
     r"|国家|工信部|能源局|监察局|发改委|自然资源|生态环境|应急管理|省", re.I)
 LEVERS = (
+    ("farming_limit", r"\b(?:ban|bar|prohibit|restrict|limit)\w*\b.{0,40}\b(?:cultivation|planting|sowing|crop burning|stubble burning|second crop)\b"
+                      r"|\b(?:cultivation|planting|sowing|burning)\b.{0,20}\b(?:ban|restrictions?|limits?)\b"),
+    ("closure", r"\bpermanent(?:ly)? (?:clos|shut)\w*"),
+    ("port_handling", r"\b(?:ban|bar|prohibit|restrict|limit|phas\w+ out)\w*\b.{0,50}\b(?:handling|trans?-?shipment|loading|port terminals?)\b"
+                      r"|\b(?:handling|trans?-?shipment|loading)\b.{0,30}\b(?:ban|restrictions?|limits?|halt)\b"
+                      r"|запре\w+.{0,40}перевалк|перевалк\w+.{0,60}(?:запре|останов|сократ)"),
     ("seizure", r"\bseiz\w+|\bconfiscat\w+|\bnationali[sz]\w+|\bdisita\b|\bsita\b|\breclaim\w*\b.{0,30}\b(?:mine|land|plantation|hectare)|没收"),
     ("suspension", r"\b(?:suspend|suspension|halt|shut ?down|shutter|stoppage)\w*|\b(?:orders?|forc\w+)\b.{0,40}\b(?:close|closure|stop)\w*|\bdihentikan\b|\bdibekukan\b|\bpenghentian\b|停产|关停|停工"),
     ("permit", r"\b(?:revok|cancel|withdr[ae]w)\w*\b.{0,40}\b(?:licen[cs]e|permit|concession)|\b(?:licen[cs]e|permit|concession)s?\b.{0,40}\b(?:revok|cancel|denied|reject)|\bizin\b.{0,30}\bdicabut|\bcabut\b.{0,30}\bizin|吊销"),
@@ -70,8 +84,12 @@ LEVERS = (
 )
 LEVERS = tuple((key, re.compile(rx, re.I)) for key, rx in LEVERS)
 GROUNDS = (
+    ("water", r"\bwater (?:shortage|scarcity|crisis)|\bdrought\b|\bgroundwater\b"),
+    ("contract", r"\b(?:unmet|breach\w*|failure to (?:build|invest|meet))\b.{0,40}\b(?:commitments?|contracts?|refinery|obligations?)\b"),
+    ("court", r"\bcourt\b"),
+    ("security", r"\bdrones?\b|\battacks?\b|\bsecurity (?:risk|threat|concern)|беспилотник"),
     ("safety", r"\bsafety\b|\baccidents?\b|\bdisasters?\b|\bexplosion|\bcollapse|\bfatal|\bdeaths?\b|\bkecelakaan\b|\bkeselamatan\b|安全|事故|瓦斯"),
-    ("environment", r"\benvironment|\bpollut|\bemission|\bspill|\bwaste(?:water)?\b|\bforest|\bclimate\b|\bwater contamination|\breclamation|\blingkungan\b|\bhutan\b|\breklamasi\b|环保|污染|生态|排放"),
+    ("environment", r"\benvironment|\bpollut|\bdust\b|эколог|пыл[ьи]|\bemission|\bspill|\bwaste(?:water)?\b|\bforest|\bclimate\b|\bwater contamination|\breclamation|\blingkungan\b|\bhutan\b|\breklamasi\b|环保|污染|生态|排放"),
     ("energy", r"\benergy (?:use|consumption|efficiency|intensity)|\bpower (?:shortage|rationing)|能耗|节能"),
     ("land_permit", r"\bwithout (?:a )?permits?|\bpermit (?:lapse|violation|expir)|\bland (?:rights|dispute)|储量核实|采矿许可"),
     ("resource", r"\bdepletion|\bresource (?:conservation|protection)|\bconserv\w+ (?:reserves|resources)"),
@@ -85,6 +103,13 @@ EASING = re.compile(
     r"|\b(?:resum|restart|reopen)\w*|\b(?:rais|increas|expand)\w*\b.{0,30}\bquota|复产|保供|增产", re.I)
 
 
+# A curb pushed back is still coming: neither more output nor less yet.
+DEFERRAL = re.compile(r"\b(?:postpon|delay|defer|push(?:es|ed)? back|put off)\w*\b.{0,60}\b(?:ban|curbs?|restrictions?|closure|suspension|limits?|phase-?out)\b"
+                      r"|\b(?:ban|curbs?|restrictions?|phase-?out)\b.{0,60}\b(?:postponed|delayed|deferred|pushed back)\b"
+                      r"|(?:отлож|перенес|растянул|отсроч)\w*.{0,40}запре|запре\w+.{0,80}(?:отлож|перенес|растянул|отсроч)", re.I)
+PACT_EXIT = re.compile(r"\b(?:quit|leav|withdr[ae]w|exit|abandon|pull(?:s|ed|ing)? out|drops? out|resign|ditch)\w*|\b(?:left|collaps\w+)\b|\b(?:keluar|mundur) dari\b|\bdeixa\w*|退出", re.I)
+PACT_FIELDS = {"id", "commodities", "iso3s", "kind", "status", "name_ko", "name_local", "since", "promise_ko", "summary_ko",
+               "member_note_ko", "members", "changes", "sources", "match"}
 QUOTA_CUT = re.compile(r"\bcut\w*|\bcurb|\breduc|\blower|\blimits?\b|\bcap\b|pembatasan|dibatasi|pangkas|tebas|压减|限产", re.I)
 
 
@@ -154,6 +179,9 @@ def check(doc, iso3, commodities):
                 bad(f"event basis {event.get('basis')!r} not allowed")
             if not is_url(event.get("url")) or not event.get("title_ko"):
                 bad("event needs url and title_ko")
+        for step in m["schedule"]:
+            if not (is_event_date(step.get("date")) or re.fullmatch(r"\d{4}", str(step.get("date")))) or not step.get("title_ko"):
+                bad("schedule needs a date and title_ko")
         if not m["sources"]:
             bad("needs a source")
         for source in m["sources"]:
@@ -168,6 +196,70 @@ def check(doc, iso3, commodities):
         if m["effect_basis"] == "document" and not read:
             bad("effect_basis document needs an official source that was read")
     return errors
+
+
+def check_agreements(doc, commodities):
+    """Same contract for company pacts: every change names a company and a source."""
+    errors, seen = [], set()
+    if doc.get("schema_version") != SCHEMA:
+        errors.append(f"schema_version must be {SCHEMA}")
+    for a in doc.get("agreements", []):
+        aid = a.get("id") or "(no id)"
+
+        def bad(text):
+            errors.append(f"{aid}: {text}")
+
+        if set(a) != PACT_FIELDS:
+            bad(f"fields differ: {sorted(set(a) ^ PACT_FIELDS)}")
+            continue
+        if aid in seen:
+            bad("duplicate id")
+        seen.add(aid)
+        if not a["commodities"] or set(a["commodities"]) - commodities:
+            bad(f"unknown commodity {sorted(set(a['commodities']) - commodities)}")
+        if any(not re.fullmatch(r"[A-Z]{3}", iso) for iso in a["iso3s"]):
+            bad("iso3s must be three capitals")
+        if a["kind"] not in LABELS["pact_kind"] or a["status"] not in LABELS["pact_status"]:
+            bad("kind or status not allowed")
+        if not (a["name_ko"] and a["promise_ko"] and a["summary_ko"]):
+            bad("name_ko, promise_ko and summary_ko are required")
+        for change in a["changes"]:
+            if not change.get("company") or change.get("type") not in LABELS["pact_change"]:
+                bad("change needs a company and a known type")
+            date = change.get("date")
+            if date is not None and not is_event_date(date) and not re.fullmatch(r"\d{4}", str(date)):
+                bad("change date must be a date or null")
+            if not is_url(change.get("url")) or change.get("basis") not in BASES:
+                bad("change needs url and basis")
+        if not a["sources"] or any(not is_url(s.get("url")) or not s.get("label") or s.get("basis") not in BASES for s in a["sources"]):
+            bad("needs sources with label, url and basis")
+        for pattern in a["match"]:
+            try:
+                re.compile(pattern)
+            except re.error as exc:
+                bad(f"bad pattern {pattern!r}: {exc}")
+    return errors
+
+
+def pact_news(reports, agreements, previous=(), today=None):
+    """Headlines that say somebody is leaving a pact we track. Auxiliary, like every headline."""
+    today = today or dt.datetime.now(dt.timezone.utc).date()
+    floor = (today - dt.timedelta(days=KEEP_DAYS)).isoformat()
+    rows = {r["id"]: {k: r[k] for k in ("id", "date", "title", "title_ko", "url", "agency")} for r in previous}
+    for item in reports.get("items", []):
+        if item.get("published_at"):
+            rows[item["id"]] = {"id": item["id"], "date": item["published_at"][:10], "title": item["title"]["original"],
+                                "title_ko": item["title"].get("ko"), "url": item["url"],
+                                "agency": item.get("agency_ko") or item.get("agency") or item["source_id"]}
+    out, seen = [], set()
+    for row in sorted(rows.values(), key=lambda r: (r["date"], r["id"]), reverse=True):
+        if row["date"] < floor or not is_url(row["url"]) or not PACT_EXIT.search(row["title"]):
+            continue
+        ids = [a["id"] for a in agreements if any(re.search(p, row["title"], re.I) for p in a["match"])]
+        if ids and row["title"].casefold() not in seen:
+            seen.add(row["title"].casefold())
+            out.append({**row, "agreement_ids": ids})
+    return out
 
 
 def subject_countries(item, names):
@@ -193,7 +285,7 @@ def classify(title, measures=(), country=""):
         return None
     # "Chile orders suspension": the country itself is the authority. A smelter
     # that halts on its own is not.
-    acts = r"(?:orders?|bans?|suspends?|halts?|revokes?|lifts?|seizes?|cuts?|curbs?)"
+    acts = r"(?:orders?|bans?|suspends?|halts?|revokes?|lifts?|seizes?|cuts?|curbs?|postpones?|delays?|defers?|restricts?)"
     named = bool(country) and re.search(rf"\b{re.escape(country)}\b(?:[’']s|:)?\s+(?:\w+\s+)?{acts}\b", title, re.I)
     if not known and not named and not curbs and not AUTHORITY.search(title) and not re.search(r"\bsafety audits?\b", title, re.I):
         return None
@@ -201,7 +293,7 @@ def classify(title, measures=(), country=""):
     # Naming a quota is not news of one: "waiting for RKAB 2027" says nothing about output.
     if lever == "quota" and not easing and not QUOTA_CUT.search(title):
         return None
-    effect = "increase" if easing else "unclear" if lever == "inspection" else "decrease"
+    effect = "deferred" if DEFERRAL.search(title) else "increase" if easing else "unclear" if lever == "inspection" else "decrease"
     return {"lever": lever or known[0]["lever"], "grounds": grounds or ["unstated"], "supply_effect": effect,
             "measure_ids": [m["id"] for m in known]}
 
@@ -262,16 +354,20 @@ def main(argv=None):
     reports = json.loads(args.reports.read_text(encoding="utf-8"))
     catalogue = load_catalogue()
     known = set(reports["commodity_labels"])
+    pacts = json.loads(AGREEMENTS.read_text(encoding="utf-8"))
     problems = [f"{iso}: {e}" for iso, doc in catalogue.items() for e in check(doc, iso, known)]
+    problems += [f"agreements: {e}" for e in check_agreements(pacts, known)]
     if problems:
         print("\n".join(problems), file=sys.stderr)
         return 1
     if args.command == "build":
-        previous = json.loads(args.out.read_text(encoding="utf-8")).get("signals", []) if args.out.exists() else []
+        previous = json.loads(args.out.read_text(encoding="utf-8")) if args.out.exists() else {}
         doc = {
             "schema_version": SCHEMA, "generated_at": reports["generated_at"], "labels": LABELS,
             "measures": [public_measure(m, d) for d in catalogue.values() for m in d["measures"]],
-            "signals": signals(reports, catalogue, previous),
+            "signals": signals(reports, catalogue, previous.get("signals", [])),
+            "agreements": [{k: v for k, v in a.items() if k != "match"} for a in pacts["agreements"]],
+            "agreement_news": pact_news(reports, pacts["agreements"], previous.get("agreement_news", [])),
         }
         args.out.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(f"{len(doc['measures'])} measures, {len(doc['signals'])} signals")

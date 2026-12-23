@@ -1,0 +1,94 @@
+{
+  "schema_version": "commodity_measures_v1",
+  "iso3": "UGA",
+  "country_ko": "우간다",
+  "measures": [
+    {
+      "id": "uga-gold-suspension",
+      "commodities": [
+        "gold"
+      ],
+      "kind": "government_measure",
+      "name_ko": "카눙구 금 채굴 정지",
+      "name_local": "Kanungu gold mining suspension",
+      "issuers": [
+        "에너지광물개발부"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "environment",
+        "compliance"
+      ],
+      "lever": "suspension",
+      "scope": "regional",
+      "summary_ko": "무허가 조업, 환경 훼손, 보건 위험을 이유로 카눙구 지역의 금 채굴을 멈추게 했다.",
+      "supply_effect": "decrease",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2026-07-02",
+          "action": "suspended",
+          "title_ko": "채굴 정지 (보도일)",
+          "url": "https://risenewsug.com/2026/07/02/govt-suspends-gold-mining-in-kanungu-amid-illegal-operationsenvironmental-public-health-concerns/",
+          "basis": "reported"
+        }
+      ],
+      "schedule": [],
+      "sources": [
+        {
+          "label": "Rise News Uganda",
+          "url": "https://risenewsug.com/2026/07/02/govt-suspends-gold-mining-in-kanungu-amid-illegal-operationsenvironmental-public-health-concerns/",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "\\b(?:Kanungu|Kayungwe)\\b"
+      ]
+    },
+    {
+      "id": "uga-mount-elgon-evictions",
+      "commodities": [
+        "coffee"
+      ],
+      "kind": "government_measure",
+      "name_ko": "엘곤산 국립공원 경작지 철거",
+      "name_local": "Mount Elgon park evictions",
+      "issuers": [
+        "우간다 야생생물청"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "environment"
+      ],
+      "lever": "seizure",
+      "scope": "regional",
+      "summary_ko": "국립공원 경계 안이라며 주민의 밭을 철거해 커피 등 작물 피해가 신고됐다. 의회는 철거를 멈추라고 했지만 계속됐다는 보도가 있다. 커피 생산량 영향은 집계되지 않았다.",
+      "supply_effect": "unclear",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2026-10-15",
+          "action": "amended",
+          "title_ko": "의회 의장, 철거 중단 지시",
+          "url": "https://kamwokyatimes.com/bududa-residents-demand-clarity-on-mount-elgon-park-boundary/",
+          "basis": "reported"
+        }
+      ],
+      "schedule": [],
+      "sources": [
+        {
+          "label": "Kamwokya Times",
+          "url": "https://kamwokyatimes.com/bududa-residents-demand-clarity-on-mount-elgon-park-boundary/",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "\\bM(?:oun)?t\\.? Elgon\\b"
+      ]
+    }
+  ]
+}

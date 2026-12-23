@@ -35,6 +35,7 @@
           "basis": "reported"
         }
       ],
+      "schedule": [],
       "sources": [
         {
           "label": "중국 央广网 (통지 진위 확인 보도)",
@@ -88,6 +89,7 @@
           "basis": "official_unread"
         }
       ],
+      "schedule": [],
       "sources": [
         {
           "label": "중국 국가광산안전감찰국 통지",
@@ -151,6 +153,7 @@
           "basis": "official_unread"
         }
       ],
+      "schedule": [],
       "sources": [
         {
           "label": "중국 국가에너지국",
@@ -202,6 +205,7 @@
           "basis": "official_unread"
         }
       ],
+      "schedule": [],
       "sources": [
         {
           "label": "중국 공업정보화부 등 5개 부처 통지",
@@ -247,6 +251,7 @@
           "basis": "official_unread"
         }
       ],
+      "schedule": [],
       "sources": [
         {
           "label": "중국 공업정보화부 판공청 통지",
@@ -297,6 +302,7 @@
           "basis": "official_unread"
         }
       ],
+      "schedule": [],
       "sources": [
         {
           "label": "중국 공업정보화부 등 3개 부처령 71호",
@@ -347,6 +353,7 @@
           "basis": "reported"
         }
       ],
+      "schedule": [],
       "sources": [
         {
           "label": "중국신문주간",
@@ -363,6 +370,263 @@
         "枧下窝",
         "宜春.{0,12}锂",
         "\\b(?:Yichun|Jianxiawo)\\b"
+      ]
+    },
+    {
+      "id": "chn-fankou-mine-suspension",
+      "commodities": [
+        "zinc",
+        "lead"
+      ],
+      "kind": "government_measure",
+      "name_ko": "판커우 납·아연 광산 정지",
+      "name_local": "凡口铅锌矿 停产",
+      "issuers": [
+        "사오관시 응급관리국"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "safety"
+      ],
+      "lever": "suspension",
+      "scope": "site",
+      "summary_ko": "갱도 천장 붕괴로 1명이 숨진 뒤 조업 정지와 전면 점검을 명령했다. 정비와 검수를 마치고 9월 17일 재가동했다. 생산 손실은 공개되지 않았다.",
+      "supply_effect": "decrease",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2026-08-01",
+          "action": "suspended",
+          "title_ko": "사고 뒤 조업 정지 명령 (사고일)",
+          "url": "http://stock.10jqka.com.cn/20260804/c678665312.shtml",
+          "basis": "reported"
+        },
+        {
+          "date": "2026-09-17",
+          "action": "ended",
+          "title_ko": "정비·검수 뒤 재가동",
+          "url": "https://news.qq.com/rain/a/20260916A0DGC200",
+          "basis": "reported"
+        }
+      ],
+      "schedule": [],
+      "sources": [
+        {
+          "label": "텐센트뉴스 (회사 공시 전재)",
+          "url": "https://news.qq.com/rain/a/20260916A0DGC200",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "凡口",
+        "\\bFankou\\b"
+      ]
+    },
+    {
+      "id": "chn-hunan-environment-inspection",
+      "commodities": [
+        "zinc",
+        "lead"
+      ],
+      "kind": "government_measure",
+      "name_ko": "후난성 생태환경 재점검",
+      "name_local": "湖南省生态环境保护督察",
+      "issuers": [
+        "후난성"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "environment"
+      ],
+      "lever": "inspection",
+      "scope": "regional",
+      "summary_ko": "성 차원의 2차 환경 감찰 재점검이다. 일부 납·아연 광산이 생산을 멈췄다고 시장에서 전해졌다. 정지한 광산과 물량은 공개되지 않았다.",
+      "supply_effect": "decrease",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2026-06-13",
+          "action": "issued",
+          "title_ko": "1차 감찰팀 7개 배치",
+          "url": "https://news.metal.com/newscontent/103979716-hunan-launches-second-round-of-environmental-inspections-affecting-lead-zinc-mines",
+          "basis": "reported"
+        }
+      ],
+      "schedule": [],
+      "sources": [
+        {
+          "label": "SMM",
+          "url": "https://news.metal.com/newscontent/103979716-hunan-launches-second-round-of-environmental-inspections-affecting-lead-zinc-mines",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "\\bHunan\\b.{0,60}\\binspection",
+        "湖南.{0,20}督察"
+      ]
+    },
+    {
+      "id": "chn-urea-efficiency-phaseout",
+      "commodities": [
+        "urea"
+      ],
+      "kind": "government_measure",
+      "name_ko": "저효율 요소 설비 정비·퇴출",
+      "name_local": "尿素 能效基准水平",
+      "issuers": [
+        "국가발전개혁위 등"
+      ],
+      "legal_basis": "发改产业〔2023〕723号",
+      "grounds": [
+        "energy"
+      ],
+      "lever": "permit",
+      "scope": "national",
+      "summary_ko": "에너지 효율 기준에 못 미치는 요소 설비를 원칙적으로 2026년 말까지 고치거나 없애게 했다. 2026년 6월의 새 통지는 개조 시한을 2028년 말로 적어, 둘의 관계는 원문 확인이 필요하다.",
+      "supply_effect": "decrease",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2023-07-04",
+          "action": "issued",
+          "title_ko": "공업 중점분야 에너지 효율 기준 2023년판 (게시일)",
+          "url": "https://www.ndrc.gov.cn/xwdt/tzgg/202307/t20230704_1358115.html",
+          "basis": "official_unread"
+        }
+      ],
+      "schedule": [
+        {
+          "date": "2026-12",
+          "title_ko": "요소 설비 개조·퇴출 시한 (2023년판)"
+        }
+      ],
+      "sources": [
+        {
+          "label": "중국 국가발전개혁위 통지",
+          "url": "https://www.ndrc.gov.cn/xwdt/tzgg/202307/t20230704_1358115.html",
+          "basis": "official_unread"
+        },
+        {
+          "label": "발전개혁위 2026년 문답",
+          "url": "https://www.ndrc.gov.cn/xxgk/jd/jd/202606/t20260615_1405857.html",
+          "basis": "official_unread"
+        }
+      ],
+      "match": [
+        "尿素.{0,20}(?:淘汰|产能)",
+        "\\burea\\b.{0,40}\\b(?:capacity|plants?)\\b.{0,30}\\b(?:phase|eliminat|clos)"
+      ]
+    },
+    {
+      "id": "chn-iron-mine-safety-suspension",
+      "commodities": [
+        "iron_ore"
+      ],
+      "kind": "government_measure",
+      "name_ko": "철광석 광산 안전 정지",
+      "name_local": "铁矿 停产整改",
+      "issuers": [
+        "훠추현 응급관리국",
+        "국가광산안전감찰국 광둥국"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "safety"
+      ],
+      "lever": "suspension",
+      "scope": "site",
+      "summary_ko": "사고나 시설 위험이 드러난 광산을 개별로 멈춘 사례다. 안후이 훠추의 광산은 천장 붕괴로 2명이 숨진 뒤, 광둥밍주의 광산은 광미 저장시설 문제로 멈췄다. 전국 철광석 감산 명령은 찾지 못했다.",
+      "supply_effect": "decrease",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2026-07-15",
+          "action": "suspended",
+          "title_ko": "광둥밍주 광미 배출 중지, 철 정광 생산 멈춤",
+          "url": "https://news.qq.com/rain/a/20260906A0B0LG00",
+          "basis": "reported"
+        },
+        {
+          "date": "2026-09",
+          "action": "suspended",
+          "title_ko": "훠추 중신지 철광 조업 정지 명령",
+          "url": "https://www.163.com/dy/article/L8047OIV0550N21C.html",
+          "basis": "reported"
+        }
+      ],
+      "schedule": [],
+      "sources": [
+        {
+          "label": "텐센트뉴스",
+          "url": "https://news.qq.com/rain/a/20260906A0B0LG00",
+          "basis": "reported"
+        },
+        {
+          "label": "왕이",
+          "url": "https://www.163.com/dy/article/L8047OIV0550N21C.html",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "铁矿.{0,20}(?:停产|停业)"
+      ]
+    },
+    {
+      "id": "chn-xinjiang-cotton-area",
+      "commodities": [
+        "cotton"
+      ],
+      "kind": "government_measure",
+      "name_ko": "신장 면화 재배면적 축소",
+      "name_local": "新疆棉花种植面积调减",
+      "issuers": [
+        "신장위구르자치구"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "water",
+        "market_order"
+      ],
+      "lever": "farming_limit",
+      "scope": "regional",
+      "summary_ko": "지하수를 지나치게 쓰는 지역과 부적합지, 생산성이 낮은 밭의 면화를 줄이게 했다. 2026/27년 목표는 약 3,600만 무다. 실제 감소는 3~5%로 목표보다 작다고 조사됐다.",
+      "supply_effect": "decrease",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2026-01",
+          "action": "issued",
+          "title_ko": "2026/27년 재배면적 목표 약 3,600만 무 제시",
+          "url": "https://finance.sina.com.cn/wm/2026-06-02/doc-inhzzcpq3225321.shtml",
+          "basis": "reported"
+        }
+      ],
+      "schedule": [],
+      "sources": [
+        {
+          "label": "시나재경",
+          "url": "https://finance.sina.com.cn/wm/2026-06-02/doc-inhzzcpq3225321.shtml",
+          "basis": "reported"
+        },
+        {
+          "label": "USDA 베이징 주재관 보고",
+          "url": "https://www.fas.usda.gov/data/gain/2026/04/china-cotton-and-products-annual",
+          "basis": "official_unread"
+        }
+      ],
+      "match": [
+        "新疆.{0,20}棉.{0,20}(?:调减|压减|退出)",
+        "\\bXinjiang\\b.{0,60}\\bcotton\\b.{0,60}\\b(?:cut|reduc|cap|limit)"
       ]
     }
   ]

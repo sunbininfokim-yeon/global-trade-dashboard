@@ -9,6 +9,7 @@ from pathlib import Path
 
 from metals import TYPES, GA_IDS, PRODUCTS, EXTRA_PRODUCTS
 import africa_supply
+import northeast_asia_supply
 import russia_supply
 import latin_locations
 import latin_primary
@@ -411,6 +412,10 @@ def validate(bundle):
     require(manifest["russia_supply"] == russia_supply.OUTPUT and manifest["russia_supply_sha256"]
             == hashlib.sha256(encode(russia_supply.OUTPUT, ru)).hexdigest(), "Russia supply")
     russia_supply.validate(ru, shards["RUS"], bundle["country_summary.json"]["RUS"], owners)
+    east = bundle[northeast_asia_supply.OUTPUT]
+    require(manifest["northeast_asia_supply"] == northeast_asia_supply.OUTPUT and manifest["northeast_asia_supply_sha256"]
+            == hashlib.sha256(encode(northeast_asia_supply.OUTPUT, east)).hexdigest(), "Northeast Asia supply")
+    northeast_asia_supply.validate(east)
     metrics = [m for f in records.values() for m in f["metrics"] if m.get("source_key") == "jasansky"]
     require(SOURCES["jasansky"]["license"] == "CC BY 4.0" and
             {m["report_id"] for m in metrics} == reports.keys() and
@@ -494,6 +499,8 @@ def main():
         validate_cis()
         from refresh_north_america import validate_public as validate_north_america
         validate_north_america()
+        from refresh_northeast_asia import validate_public as validate_northeast_asia
+        validate_northeast_asia()
         from refresh_south_asia import validate_public as validate_south_asia
         validate_south_asia()
         check_monthly(read(MONTHLY))

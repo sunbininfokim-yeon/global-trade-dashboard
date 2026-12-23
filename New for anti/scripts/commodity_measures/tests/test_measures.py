@@ -66,6 +66,39 @@ class Classify(unittest.TestCase):
                 got = M.classify(title, country="Chile")
                 self.assertEqual((got["lever"], got["grounds"][0], got["supply_effect"]), (lever, ground, effect))
 
+    def test_port_handling_bans_and_their_postponement(self):
+        for title, effect in (
+            ("Russia bans coal handling in Vladivostok port over dust pollution", "decrease"),
+            ("Russia delays coal transshipment ban to 2028 at Vladivostok, 2030 at Nakhodka", "deferred"),
+            ("Russia postpones ban on coal handling at Vladivostok, Nakhodka ports", "deferred"),
+            ("Запрет на перевалку угля в городах Приморья отложен до 2028–2030 годов", "deferred"),
+            ("Власти Приморья запретили перевалку угля из-за угольной пыли", "decrease"),
+        ):
+            with self.subTest(title):
+                got = M.classify(title, (), "Russia")
+                self.assertEqual((got["lever"], got["supply_effect"]), ("port_handling", effect))
+                linked = M.classify(title, CATALOGUE["RUS"]["measures"], "Russia")
+                self.assertEqual(linked["measure_ids"], ["rus-primorye-port-coal-handling"])
+
+    def test_port_news_that_is_not_a_limit(self):
+        for title in ("Vladivostok port coal handling rises 5%", "Storm delays coal loading at Newcastle port", "Russia coal exports via Nakhodka fall",
+                      "Miner delays mine expansion to 2028"):
+            with self.subTest(title):
+                self.assertIsNone(M.classify(title, CATALOGUE["RUS"]["measures"], "Russia"))
+
+    def test_dam_breach_is_not_a_contract_breach(self):
+        self.assertEqual(M.classify("Government orders suspension of mine after dam breach pollution")["grounds"], ["environment"])
+        self.assertEqual(M.classify("Government revokes bauxite licence over breach of refinery commitments")["grounds"], ["contract"])
+
+    def test_farming_limits(self):
+        for title, country, ground in (("Sindh government announces ban on rice cultivation amid water shortage", "Pakistan", "water"),
+                                       ("Government tightens crop burning restrictions to cut pollution", "Thailand", "environment")):
+            with self.subTest(title):
+                got = M.classify(title, (), country)
+                self.assertEqual((got["lever"], got["grounds"][0], got["supply_effect"]), ("farming_limit", ground, "decrease"))
+        self.assertIsNone(M.classify("Rain delays rice planting in Punjab", (), "India"))
+        self.assertIsNone(M.classify("Farmers limit corn planting as prices fall", (), "United States"))
+
     def test_not_an_output_step(self):
         for title in ("Government suspends coal export permits", "Brazil weighs rare earth export curbs", "Trading halt lifts copper shares",
                       "Copper prices rise after strike", "Smelter halts output as costs climb", "Draft Environmental Impact Statement for uranium project",
@@ -104,6 +137,29 @@ class Signals(unittest.TestCase):
         rows = run([report("Indonesia nickel quota cuts deepen", ("IDN",), commodity="nickel"), report("Indonesia gold quota cuts deepen", ("IDN",), "y", commodity="gold")])
         self.assertEqual({r["id"]: r["measure_ids"] for r in rows if r["id"] == "x"}, {"x": ["idn-rkab-quota"]})
         self.assertNotIn("idn-rkab-quota", [i for r in rows if r["id"] == "y" for i in r["measure_ids"]])
+
+
+class Agreements(unittest.TestCase):
+    PACTS = json.loads(M.AGREEMENTS.read_text(encoding="utf-8"))
+
+    def news(self, *titles, previous=()):
+        items = [report(t, id_=str(i)) for i, t in enumerate(titles)]
+        return M.pact_news({"items": items}, self.PACTS["agreements"], previous, TODAY)
+
+    def test_agreements_are_valid_and_checked(self):
+        known = {c for a in self.PACTS["agreements"] for c in a["commodities"]}
+        self.assertEqual(M.check_agreements(self.PACTS, known), [])
+        bad = copy.deepcopy(self.PACTS)
+        bad["agreements"][0]["changes"][0].update(url="", type="maybe")
+        text = "\n".join(M.check_agreements(bad, known))
+        self.assertIn("url and basis", text)
+        self.assertIn("known type", text)
+
+    def test_exit_headlines_only(self):
+        rows = self.news("Cargill quits Amazon soy moratorium", "RSPO publishes annual report", "Company leaves Paris office",
+                         "Palm oil giant withdraws from RSPO")
+        self.assertEqual({r["agreement_ids"][0] for r in rows}, {"amazon-soy-moratorium", "rspo"})
+        self.assertEqual(self.news(previous=rows), rows)
 
 
 class Build(unittest.TestCase):

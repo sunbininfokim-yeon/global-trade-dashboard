@@ -31,6 +31,58 @@ test('world card groups by country; nothing to say means no card', () => {
     assert.equal(cardHtml(doc, 'thermal_coal', 'KOR'), '');
 });
 
+test('a postponed limit shows as deferred with the dates still ahead', () => {
+    const html = cardHtml(doc, 'thermal_coal', 'RUS');
+    assert.match(html, /→ 제한 연기/);
+    assert.ok(html.indexOf('2028-01-01 · 블라디보스토크') < html.indexOf('2030-01-01 · 나홋카'));
+    assert.match(html, /최근 2026-12-02/);
+});
+
+test('steel products show the steel measures, scrap does not', () => {
+    assert.match(cardHtml(doc, 'steel_hrc', 'CHN'), /조강 생산 감축/);
+    assert.equal(cardHtml({ ...doc, signals: [] }, 'steel_scrap', 'CHN'), '');
+});
+
+test('every measure draws in its country card', () => {
+    for (const m of doc.measures) {
+        for (const c of m.commodities) {
+            const html = cardHtml(doc, c, m.iso3);
+            assert.ok(html.includes(m.name_ko.replace('&', '&amp;')), `${m.id} ${c}`);
+            assert.ok(!/undefined|\[object|null/.test(html), m.id);
+        }
+    }
+});
+
+test('company pacts sit apart from government steps and name who left', () => {
+    const soy = cardHtml(doc, 'soybeans', null);
+    assert.match(soy, /기업 간 협약 · 탈퇴 기업/);
+    assert.match(soy, /탈퇴 7곳/);
+    assert.match(soy, /2026-01-05[\s\S]*카길/);
+    assert.ok(!soy.includes('생산 조절 조치 · 부처별'));
+    const copper = cardHtml(doc, 'copper', null);
+    assert.ok(copper.indexOf('생산 조절 조치 · 부처별') < copper.indexOf('기업 간 협약'));
+    assert.ok(!cardHtml(doc, 'copper', 'CHN').match(/탈퇴 [1-9]/), 'raising output is not leaving');
+    assert.equal(cardHtml(doc, 'soybeans', 'USA'), '');
+    const silver = cardHtml(doc, 'silver', 'MEX');
+    assert.match(silver, /광산 심사 철회/);
+    assert.ok(!silver.match(/탈퇴 [1-9]/), 'one mine leaving an audit is not a company leaving');
+    for (const a of doc.agreements) assert.ok(!/undefined|null/.test(cardHtml(doc, a.commodities[0], a.iso3s[0])), a.id);
+});
+
+test('the key facts read without opening anything', () => {
+    const visible = (html) => html.replace(/<details[\s\S]*?<\/details>/g, '');
+    const soy = visible(cardHtml(doc, 'soybeans', null));
+    for (const name of ['카길', '아마지', '2026-01-05', '날짜 미확인']) assert.ok(soy.includes(name), name);
+    const coal = cardHtml(doc, 'thermal_coal', null);
+    assert.match(coal, /cm-glance[\s\S]*공급 감소 \d+건/);
+    assert.match(coal, /\d+건 더 보기/);
+    const chn = visible(cardHtml(doc, 'thermal_coal', 'CHN'));
+    assert.match(chn, /원문 확인 전/);
+    assert.match(soy, /원문 확인 전/);
+    assert.match(chn, /명분 안전/);
+    assert.match(chn, /최근 20\d\d-/);
+});
+
 test('text and links from the data are escaped', () => {
     const bad = { ...doc, measures: [], signals: [{ iso3: 'CHL', country_ko: '<i>x</i>', commodities: ['copper'], date: '2026-12-19', title: '<img src=x>', url: 'javascript:alert(1)', agency: 'a', lever: 'suspension', grounds: ['safety'], supply_effect: 'decrease' }] };
     const html = cardHtml(bad, 'copper', null);

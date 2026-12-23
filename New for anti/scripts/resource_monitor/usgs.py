@@ -6,7 +6,7 @@ from io import StringIO
 
 from fetch_gem import SOURCES, verify
 from metals import EXTRA_PRODUCTS, PRODUCTS
-from regional import REGIONS, AFRICA, OCEANIA, MENA, SEA, CIS, UKRAINE, MONGOLIA, NORTH_AMERICA, SOUTH_ASIA
+from regional import REGIONS, AFRICA, OCEANIA, MENA, SEA, CIS, UKRAINE, MONGOLIA, NORTH_AMERICA, NORTHEAST_ASIA, SOUTH_ASIA
 from oceania_links import YEARBOOK_LINKS as PACIFIC_LINKS
 from latin_america import YEARBOOK_LINKS
 from africa import YEARBOOK_LINKS as AFRICAN_LINKS
@@ -14,6 +14,7 @@ from russia import YEARBOOK_LINKS as RUSSIAN_LINKS
 from cis import YEARBOOK_LINKS as CIS_LINKS
 from ukr_mng import YEARBOOK_LINKS as UKR_MNG_LINKS
 from north_america import YEARBOOK_LINKS as NORTH_AMERICAN_LINKS
+from northeast_asia import YEARBOOK_LINKS as NORTHEAST_ASIA_LINKS, mcs_quota, quota_stages
 from south_asia import YEARBOOK_LINKS as SOUTH_ASIAN_LINKS
 
 COUNTRY = "Country (Short Form) or Locality"
@@ -56,6 +57,7 @@ LINKS = {
     **CIS_LINKS,
     **UKR_MNG_LINKS,
     **NORTH_AMERICAN_LINKS,
+    **NORTHEAST_ASIA_LINKS,
     **SOUTH_ASIAN_LINKS,
     "SAU0013": ("Al Ba'itha Mine", "07911", "Al Ba’itha"),
     "SAU0012": ("Az Zabirah Mine", "22692", "Zabirah Mine"),
@@ -137,6 +139,8 @@ EVIDENCE = [
     ("MYS0067", "rare_earths", "Lynas Advanced Materials Plant (LAMP)", "operator", "t",
      "Lynas Malaysia / rare-earth oxide (REO) production", [2024, 2023],
      r"Lynas Malaysia was the largest producer of separated rare earths outside of China\. In 2024, the company’s REO production decreased to ([\d,]+) t from ([\d,]+) t in 2023"),
+    ("KOR0079", "zinc", "Seokpo smelter", "operator", "t", "Young Poong / zinc smelter production", [2024, 2023],
+     r"production in 2024 decreased to about [\d,]+ t from [\d,]+ t in 2023[^\n]+?Young Poong, which produced ([\d,]+) t in 2024, down from ([\d,]+) t in 2023"),
     ("EGY0067", "gold", "Sukari Gold Mine", "mine", "kg", "Mined gold", [2024],
      r"Sukari gold mine, which produced ([\d,]+) kg in 2024"),
     ("IDN0049", "copper", "Grasberg minerals district", "operator", "t", "PT–FI / copper output",
@@ -171,7 +175,7 @@ def parse_value(raw):
     return float(value) if "." in value else int(value)
 
 
-def record(item, key, row, raw, unit, year, basis, estimated, counts, kind="production", note=""):
+def record(item, key, row, raw, unit, year, basis, estimated, counts, kind="production", note="", extra=None):
     if EXCLUDED.search(note):
         counts["excluded_source"] += 1
         return
@@ -188,7 +192,7 @@ def record(item, key, row, raw, unit, year, basis, estimated, counts, kind="prod
         return
     dest = "source_estimates" if estimated else kind
     item[dest].append(dict(value=value, unit=unit, year=int(year), basis=basis, source=key,
-                           row=row, kind=kind, estimated=estimated))
+                           row=row, kind=kind, estimated=estimated, **(extra or {})))
     counts[dest] += 1
 
 
@@ -204,10 +208,13 @@ def map_entry(uid, entry):
 
 
 def country_tables(cache, cross, data, counts):
+    quotas = quota_stages([r for r in table(cache, "myb_production")
+                           if (r[COUNTRY], r[PRODUCT]) == ("China", "Rare earths")],
+                          read(cache, "myb_reports").splitlines())
     for r in table(cache, "myb_production"):
         product = NATIONAL_MYB.get(r[PRODUCT])
         if r[PRODUCT] == "Uranium" and r[COUNTRY] in ("Namibia", "Niger", "Russia", "Australia", "Kazakhstan", "Uzbekistan",
-                                                        "Ukraine", "Canada", "India"):
+                                                        "Ukraine", "Canada", "China", "India"):
             if (r["Level 3 (Type)"], r["Commodity Unit"]) != ("Mine", "U content"):
                 raise ValueError(r["ObjectID"])
             product = "uranium_ore"
@@ -222,7 +229,7 @@ def country_tables(cache, cross, data, counts):
                                            "Descriptor", "Commodity Unit", "Other Notes"] if r[c])
         note = " ".join(r[c] for c in ("Value Notes", "Other Notes", "Source 1", "Source 2"))
         record(data[iso][product], "myb_production", r["ObjectID"], r["Value"], r["Unit"], r["Time Period"],
-               basis, bool(re.search("estimat", note, re.I)), counts, note=note)
+               basis, bool(re.search("estimat", note, re.I)), counts, note=note, extra=quotas.get(r["ObjectID"]))
     for line, r in enumerate(table(cache, "mcs"), 2):
         product = NATIONAL_MCS.get(r["MCS chapter"])
         if r["Section"].startswith("Salient Statistics") and r["Statistics"] == "Production" and (
@@ -250,7 +257,7 @@ def country_tables(cache, cross, data, counts):
                                         r["Other notes"].split(" -- ")[0], r["Notes"]) if x)
         record(data[iso][product], "mcs", str(line), r["Value"], r["Unit"], r["Year"], basis,
                "estimated" in r["Notes"].lower(), counts, r["Statistics"].lower(),
-               r["Notes"] + " " + r["Other notes"])
+               r["Notes"] + " " + r["Other notes"], mcs_quota(r))
 
 
 def equity(r):
@@ -306,7 +313,7 @@ def match_sites(cache, cross, data, shards, counts):
         row = dict(id=uid, row=r["Global Entry"], name=name, source="myb_sites", linked_id=target,
                    operator=r["Major Operating Company"] or None, location_text=r["Location Description"] or None,
                    type=r["Feature Type"], status_raw=r["Facility Status"], product=r["Level 5 (Form)"] or None)
-        if iso in AFRICA + OCEANIA + MENA + SEA + CIS + UKRAINE + MONGOLIA + NORTH_AMERICA + SOUTH_ASIA or iso in {"RUS", "SAU"}:
+        if iso in AFRICA + OCEANIA + MENA + SEA + CIS + UKRAINE + MONGOLIA + NORTH_AMERICA + NORTHEAST_ASIA + SOUTH_ASIA or iso in {"RUS", "SAU"}:
             owners = equity(r)
             if uid == "RUS0067":
                 # USGS facility table and narrative identify different parent groups.

@@ -78,7 +78,7 @@ class SnapshotTests(unittest.TestCase):
 
     def test_bundle(self):
         self.assertEqual(validate(self.files)["mismatch"], 95)
-        self.assertEqual(len(self.files["country_crosswalk.json"]), 256 + 6 + 2 + 7)
+        self.assertEqual(len(self.files["country_crosswalk.json"]), 256 + 6 + 2 + 5 + 7)
 
     def test_boundary_and_display_are_independent(self):
         audit = self.files["audit/geo_check_report.json"]
@@ -274,14 +274,14 @@ class MetalsTests(unittest.TestCase):
 
     def test_global_scope(self):
         mines = [f for f in self.sites.values() if f["facility_type"] == "metal_mine"]
-        self.assertEqual(len(mines), 2414)
+        self.assertEqual(len(mines), 2414 + 4)
         self.assertEqual(len({f["country_iso3"] for f in mines}), 110)
         counts = Counter(c for f in mines for c in f["commodities"])
         self.assertEqual(set(counts), set(PRODUCTS) | {"uranium_ore"})
         self.assertEqual((counts["copper"], counts["nickel"], counts["cobalt"], counts["lithium"]),
                          (765, 242, 98, 44))
         self.assertEqual(Counter(f["geo_check"] for f in self.sites.values()),
-                         {"ok": 2504 + 6 + 25 + 17, "near_border": 17, "mismatch": 13})
+                         {"ok": 2504 + 6 + 25 + 124 + 17, "near_border": 17 + 10, "mismatch": 13})
         self.assertTrue(all(f["status"] == "unknown" for f in mines))
 
     def test_related_processing_not_dedicated(self):
@@ -386,7 +386,7 @@ class USGSTests(unittest.TestCase):
         self.assertEqual(parse_value("1,286"), 1286)
         with self.assertRaises(ValueError):
             parse_value("12,3")
-        self.assertEqual(len(self.data), 159 + 12 + 3 + 7)
+        self.assertEqual(len(self.data), 159 + 12 + 3 + 5 + 7)
         self.assertIn("SAU", self.data)
         cobalt = self.data["IDN"]["cobalt"]
         self.assertFalse(any(m["year"] == 2025 for m in cobalt["production"]))
@@ -422,7 +422,7 @@ class USGSTests(unittest.TestCase):
         self.assertEqual(refs["VNM0149"]["linked_id"], "usgs:VNM0149")
         self.assertEqual(len(self.data["MMR"]["rare_earths"]["facility_refs"]), 278)
         self.assertTrue(all(r["linked_id"] is None for r in self.data["MMR"]["rare_earths"]["facility_refs"]))
-        self.assertEqual(self.files["audit/geo_check_report.json"]["usgs"]["new_points"], 43)
+        self.assertEqual(self.files["audit/geo_check_report.json"]["usgs"]["new_points"], 43 + 7)
 
     def test_catalog_addition_and_incomplete_results(self):
         from check_usgs import discover

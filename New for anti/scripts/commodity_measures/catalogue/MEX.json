@@ -1,0 +1,51 @@
+{
+  "schema_version": "commodity_measures_v1",
+  "iso3": "MEX",
+  "country_ko": "멕시코",
+  "measures": [
+    {
+      "id": "mex-sabinas-tailings-closure",
+      "commodities": [
+        "silver"
+      ],
+      "kind": "government_measure",
+      "name_ko": "사비나스 광산 광미장 일부 폐쇄",
+      "name_local": "Clausura parcial, Minera Sabinas",
+      "issuers": [
+        "연방환경보호청(PROFEPA)"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "environment"
+      ],
+      "lever": "suspension",
+      "scope": "site",
+      "summary_ko": "광산 폐기물이 하천을 따라 13.58 km 흘러간 뒤 광미 저장구역 일부를 임시로 닫았다. 광산 전체를 멈춘 것은 아니다.",
+      "supply_effect": "unclear",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2026-10-20",
+          "action": "suspended",
+          "title_ko": "광미 저장구역 일부 임시 폐쇄",
+          "url": "https://discoveryalert.com/news/sabinas-tailings-spill-penoles-profepa-closure-october-2026/",
+          "basis": "reported"
+        }
+      ],
+      "schedule": [],
+      "sources": [
+        {
+          "label": "Discovery Alert",
+          "url": "https://discoveryalert.com/news/sabinas-tailings-spill-penoles-profepa-closure-october-2026/",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "\\bPROFEPA\\b",
+        "\\bSabinas\\b.{0,40}\\b(?:mine|mina|tailings)"
+      ]
+    }
+  ]
+}
