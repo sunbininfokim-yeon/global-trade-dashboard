@@ -391,3 +391,9 @@ test('flow maps zoom through one camera and list the big trading countries as bu
   assert.match(source, /countryPicks\(\{ kind: 'gflow'/);
   assert.match(source, /countryPicks\(\{ kind: 'bflow'/);
 });
+
+test('Korean coal is shown port by port and says what the data cannot tell', () => {
+  assert.match(source, /lazyJson\('\/public\/data\/korea_coal_v1\.json'\)/);
+  assert.match(source, /어느 적재항에서 얼마가 한국으로 왔는지는 무료 공개 자료에 없어/);
+  assert.match(source, /sea: 'kr_coal'/);
+});
