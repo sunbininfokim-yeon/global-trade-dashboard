@@ -20,6 +20,7 @@ import oceania
 import north_america
 import prospects
 import mena_sea
+import northeast_asia_supply
 from usgs_geo import geocoded_sites, WD_POINTS
 from metals import EXTRA_PRODUCTS, TYPES, metal_index, mine_sites, refineries, refinery_references
 from production import attach_history, regional_metals
@@ -29,7 +30,7 @@ from regional import (GEM_PENDING, HISTORIES, HISTORY_REGION, HISTORY, HISTORY_B
 BORDER_KM = 15
 # Written by refresh_north_america.py from port statistics, not by this build.
 PORT_CARGO = "port_cargo.json"
-REFINERY_DETAIL = tuple(iso for name in ("africa", "russia", "latin_america", "cis_central_asia", "ukraine")
+REFINERY_DETAIL = tuple(iso for name in ("africa", "russia", "latin_america", "cis_central_asia", "ukraine", "northeast_asia")
                         for iso in REGIONS[name])
 MODULES = {
     "goget": ("oil_gas_field", ["oil", "gas"]),
@@ -439,6 +440,10 @@ def generate(cache, cross):
         cache, shards["RUS"], summary["RUS"], owners, world, display, cross)
     manifest["russia_supply_sha256"] = hashlib.sha256(
         encode(russia_supply.OUTPUT, output[russia_supply.OUTPUT])).hexdigest()
+    manifest["northeast_asia_supply"] = northeast_asia_supply.OUTPUT
+    output[northeast_asia_supply.OUTPUT] = northeast_asia_supply.build(cache, world, display, cross)
+    manifest["northeast_asia_supply_sha256"] = hashlib.sha256(
+        encode(northeast_asia_supply.OUTPUT, output[northeast_asia_supply.OUTPUT])).hexdigest()
     for iso, facilities in sorted(shards.items()):
         output[f"countries/{iso}.json"] = sorted(facilities, key=lambda r: r["id"])
     return output

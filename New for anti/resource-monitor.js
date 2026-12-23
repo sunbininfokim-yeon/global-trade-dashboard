@@ -690,6 +690,9 @@
                 <div class="rm-small rm-dim">출처 ${esc(srcShort(l[0].source))}</div></div>`;
         }).join('');
     };
+    // China's rare-earth rows are government quotas, one per stage.
+    const QUOTA_KO = { mining: '희토류 광산 채굴 할당량', smelting_separation: '희토류 제련·분리 할당량' };
+    const natTitle = (p) => QUOTA_KO[p.measure === 'quota' ? p.stage : ''] || termKo(p.basis).replace(/\s*\/\s*Estimated\.?\s*$/i, '').split(' / ').slice(0, 3).join(' · ');
     const nationalHtml = (iso) => {
         const keys = NATIONAL_KEYS[ui.commodity] || [ui.commodity];
         const blocks = [];
@@ -709,10 +712,10 @@
                     const last = s[s.length - 1];
                     const zero = s.every((p) => Number(p.value) === 0);
                     return `<div class="rm-nat">
-                        <div class="rm-nat-head"><span>${tag}${esc(termKo(s[0].basis).replace(/\s*\/\s*Estimated\.?\s*$/i, '').split(' / ').slice(0, 3).join(' · '))}</span>
+                        <div class="rm-nat-head"><span>${tag}${esc(natTitle(s[0]))}</span>
                             <span class="rm-nat-v">${fmt(last.value)} <em>${esc(termKo(last.unit))}</em> <small>${last.year}</small>${last.estimated ? ' <span class="rm-est">추정</span>' : ''}</span></div>
                         ${zero ? '<p class="rm-small">출처가 전 기간 <b>0으로 보고</b>했습니다(자료 미확보가 아님).</p>' : barsHtml(s) + X.tableHtml(['연도', termKo(last.unit)], s.slice().reverse().map((p) => [p.year, `${fmt(p.value)}${p.estimated ? ' (추정)' : ''}`]))}
-                        <div class="rm-small rm-dim">출처 ${[...new Set(s.map((p) => srcShort(p.source)))].map(esc).join(', ')} · ${s[0].year}–${last.year}${s.some((p) => p.estimated) ? ' · <span class="rm-est">빗금 막대 = 출처가 추정치로 표기한 값</span>' : ''}</div>
+                        <div class="rm-small rm-dim">출처 ${[...new Set(s.map((p) => srcShort(p.source)))].map(esc).join(', ')} · ${s[0].year}–${last.year}${s.some((p) => p.estimated) ? ' · <span class="rm-est">빗금 막대 = 출처가 추정치로 표기한 값</span>' : ''}${s[0].measure === 'quota' ? ' · 정부가 정한 할당량이며 실측 생산량이 아닙니다. 채굴과 제련·분리는 단계가 달라 더하지 않습니다' : ''}</div>
                     </div>`;
                 }).join('')}
                 ${res.length ? `<div class="rm-nat"><div class="rm-nat-head"><span>매장량</span></div>

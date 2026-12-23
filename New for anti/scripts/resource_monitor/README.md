@@ -1,6 +1,6 @@
 # 자원 모니터 정적 데이터
 
-[GEM 4종과 ICMM·호주 지질조사기관·IEA·Jasansky 외·USGS·Climate TRACE·Wikidata·GLEIF 자료](SOURCES.md)로 시설 19,916개와 시설 지표 37,195개를 제공한다.
+[GEM 4종과 ICMM·호주 지질조사기관·IEA·Jasansky 외·USGS·Climate TRACE·Wikidata·GLEIF 자료](SOURCES.md)로 시설 20,231개와 시설 지표 37,491개를 제공한다.
 현재 결과는 **검토용**이다. 좌표 불일치 95건과 좌표를 사용할 수 없는 615건을 검토 대기열에 기록했다.
 
 ## 실행
@@ -394,3 +394,22 @@ python3 -B refresh_north_america.py [--offline DIR]         # 차이만 확인. 
 ```
 
 EIA 묶음 파일은 거의 매일 바뀐다. 실행하면 새 해시와 수집일을 `north_america_inputs.json`에 적고, 이미 발표한 기간이 사라지면 중단한다.
+
+### 동북아 · 2026-12-23
+
+- `regional.NORTHEAST_ASIA`는 CHN JPN KOR TWN HKG다. 출처의 국가 표기를 ISO3로만 연결한다. 북한은 다음 단계이며 화면과 국가 집계에 없다.
+- `northeast_asia.py`에 USGS-ICMM 연결 32건과 연도별 이력 연결 10건을 둔다. USGS의 "Site in 지명" 행은 한 도시에 회사가 여럿이라 연결하지 않는다.
+- 한국 5곳과 대만 2곳은 USGS 인도·태평양 지도 자료의 좌표를 쓴다(`usgs_geo.ASIA_POINTS`).
+- 중국 희토류의 USGS 연감 값은 정부 할당량이다. 각 값에 `measure: quota`와 `stage`(`mining` 채굴, `smelting_separation` 제련·분리)를 붙인다. 두 단계를 더하지 않는다. 단계의 근거는 연감 국가보고서 본문이며, 본문이 바뀌면 `quota_stages`가 중단한다.
+- `resource_monitor/northeast_asia_supply.json`은 USGS 희토류 산출지다. 시설 수나 생산량에 넣지 않는다.
+- `energy_production/northeast_asia_monthly_v1.json`에는 EIA NGPL과 대만 정부의 월간 자체 생산(`official.TWN`, 천 석유환산톤)이 있다. 배럴 값과 비교하거나 더하지 않는다.
+- `wells/northeast_asia`는 IHFC 과거 탐사 시추 지점이다. 중첩 주장 해역과 공동 수역의 지점은 넣지 않는다.
+
+```sh
+python3 -B cis_draft.py --cache DIR --live-refineries DIR   # 동북아도 함께 갱신한다
+python3 -B refresh_northeast_asia.py --cache DIR            # 차이만 확인. --write-draft로 저장
+```
+
+두 명령 모두 다른 나라 값이 커밋된 JSON과 다르면 중단한다.
+
+북한 자료는 `deferred/PRK.json`에 보관만 한다. 앱과 빌드는 읽지 않는다. `north_korea_deferred.py --offline DIR --cache DIR`로 다시 만든다. USGS가 추정 표시를 하지 않은 철광석·조강 12건은 원출처가 한국은행 북한 추정치라 추정으로 적었다.

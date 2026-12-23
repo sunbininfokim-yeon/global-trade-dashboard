@@ -22,6 +22,14 @@ ASIA_POINTS = {
     "VNM0232": ("VNM029", "Rare Earths", "Plant in Song Binh", "Plant in Song Bing"),
     "VNM0237": ("VNM162", "Rare Earths", "Plant in Quan Ngang Industrial Park", "Plant in Quan Ngang Industrial Park"),
     "VNM0091": ("VNM163", "Cobalt", "Ban Phuc Nickel Mine (Ta Khoa Mine)", "Ban Phuc nickel mine"),
+    # Onsan sites are held: several operators there and an ICMM group already covers part of them.
+    "KOR0038": ("KOR074", "Gold", "Eunsan Mine", "Eunsan Mine"),
+    "KOR0039": ("KOR076", "Gold", "Gasa-Do Mine", "Gasa-do Mine"),
+    "KOR0048": ("KOR067", "Zinc", "Gukjeon Mine", "Guk-jeon Mine"),
+    "KOR0055": ("KOR071", "Nickel", "Refinery in Hamam", "Plant in Haman"),
+    "KOR0091": ("KOR041", "Zinc", "Kumho Mine", "Kumho Mine"),
+    "TWN0016": ("TWN028", "Lead", "Smelter in Anle District", "Plant in Keelung City"),
+    "TWN0017": ("TWN026", "Lead", "Smelter in Daliao District", "Plant in Kaohsiung City"),
 }
 WD_POINTS = {
     "COD0031": ("Q138158169", "copper", "Kamoa-Kakula Copper Complex", "Kakula-Kamoa Copper Complex"),
@@ -34,8 +42,11 @@ DIVISION_PAIRS = {
     "MDG0027": ("Toamasina", "Atsinanana"),
     "MDG0028": ("Toamasina", "Atsinanana"),
     "MDG0040": ("Toliary", "Anosy"),
+    "TWN0016": ("Keelung City [Taiwan Province]", "Keelung"),
+    "TWN0017": ("Kaohsiung City", "Kaohsiung"),
 }
 OPERATOR_PAIRS = {
+    "KOR0091": ("Seongan M&P Korea", "SungAn M&P Korea Corp."),
     "ZMB0050": ("Chambishi Copper Smelter Co. Ltd.", "Chambishi Copper Smelter Co., Ltd."),
     "NAM0039": ("Swakop Uranium (Pty) Ltd.", "Swakop Uranium (Pty.) Ltd."),
     "MDG0032": ("Bass Metals Ltd.", "Greenwing Resources Ltd."),
