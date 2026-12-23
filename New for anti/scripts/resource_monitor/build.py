@@ -26,7 +26,8 @@ from regional import (GEM_PENDING, HISTORIES, HISTORY_REGION, HISTORY, HISTORY_B
                       REGIONAL_TYPES, add_detail, add_furnaces, coverage, link_projects, reported_history)
 
 BORDER_KM = 15
-REFINERY_DETAIL = tuple(iso for name in ("africa", "russia", "latin_america", "cis_central_asia") for iso in REGIONS[name])
+REFINERY_DETAIL = tuple(iso for name in ("africa", "russia", "latin_america", "cis_central_asia", "ukraine")
+                        for iso in REGIONS[name])
 MODULES = {
     "goget": ("oil_gas_field", ["oil", "gas"]),
     "gcmt": ("coal_mine", ["coal"]),

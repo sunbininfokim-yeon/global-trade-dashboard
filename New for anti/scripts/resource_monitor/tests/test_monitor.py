@@ -78,7 +78,7 @@ class SnapshotTests(unittest.TestCase):
 
     def test_bundle(self):
         self.assertEqual(validate(self.files)["mismatch"], 95)
-        self.assertEqual(len(self.files["country_crosswalk.json"]), 256 + 5)
+        self.assertEqual(len(self.files["country_crosswalk.json"]), 256 + 6)
 
     def test_boundary_and_display_are_independent(self):
         audit = self.files["audit/geo_check_report.json"]
@@ -381,11 +381,12 @@ class USGSTests(unittest.TestCase):
         from usgs import parse_value
         self.assertIsNone(parse_value("-999"))
         self.assertIsNone(parse_value("—"))
+        self.assertIsNone(parse_value("s"))
         self.assertEqual(parse_value("0"), 0)
         self.assertEqual(parse_value("1,286"), 1286)
         with self.assertRaises(ValueError):
             parse_value("12,3")
-        self.assertEqual(len(self.data), 159 + 10)
+        self.assertEqual(len(self.data), 159 + 12)
         self.assertIn("SAU", self.data)
         cobalt = self.data["IDN"]["cobalt"]
         self.assertFalse(any(m["year"] == 2025 for m in cobalt["production"]))
