@@ -71,7 +71,9 @@
     /** Card for one commodity; iso narrows it to one country. Empty string when there is nothing. */
     function cardHtml(doc, commodity, iso) {
         const { labels } = doc;
-        const mine = (row) => row.commodities.includes(commodity) && (!iso || row.iso3 === iso);
+        // Steel product menus (열연, 후판...) share the mills' measures; scrap is its own market.
+        const own = commodity.startsWith('steel_') && commodity !== 'steel_scrap' ? 'steel' : commodity;
+        const mine = (row) => (row.commodities.includes(own) || row.commodities.includes(commodity)) && (!iso || row.iso3 === iso);
         const measures = doc.measures.filter(mine)
             .sort((a, b) => String(b.events?.[0]?.date || '').localeCompare(String(a.events?.[0]?.date || '')));
         const signals = doc.signals.filter(mine);

@@ -86,6 +86,19 @@ class Classify(unittest.TestCase):
             with self.subTest(title):
                 self.assertIsNone(M.classify(title, CATALOGUE["RUS"]["measures"], "Russia"))
 
+    def test_dam_breach_is_not_a_contract_breach(self):
+        self.assertEqual(M.classify("Government orders suspension of mine after dam breach pollution")["grounds"], ["environment"])
+        self.assertEqual(M.classify("Government revokes bauxite licence over breach of refinery commitments")["grounds"], ["contract"])
+
+    def test_farming_limits(self):
+        for title, country, ground in (("Sindh government announces ban on rice cultivation amid water shortage", "Pakistan", "water"),
+                                       ("Government tightens crop burning restrictions to cut pollution", "Thailand", "environment")):
+            with self.subTest(title):
+                got = M.classify(title, (), country)
+                self.assertEqual((got["lever"], got["grounds"][0], got["supply_effect"]), ("farming_limit", ground, "decrease"))
+        self.assertIsNone(M.classify("Rain delays rice planting in Punjab", (), "India"))
+        self.assertIsNone(M.classify("Farmers limit corn planting as prices fall", (), "United States"))
+
     def test_not_an_output_step(self):
         for title in ("Government suspends coal export permits", "Brazil weighs rare earth export curbs", "Trading halt lifts copper shares",
                       "Copper prices rise after strike", "Smelter halts output as costs climb", "Draft Environmental Impact Statement for uranium project",

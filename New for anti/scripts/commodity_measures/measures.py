@@ -30,12 +30,14 @@ LABELS = {
     "grounds": {
         "safety": "안전", "security": "보안·공격 위험", "environment": "환경", "energy": "에너지 절감", "land_permit": "토지·채굴 허가",
         "resource": "자원 보존", "market_order": "시장 질서·과잉 공급", "supply_security": "국내 공급",
-        "compliance": "불법 단속", "revenue": "재정", "labour": "노동 쟁의", "unstated": "명분 미확인",
+        "compliance": "불법 단속", "revenue": "재정", "labour": "노동 쟁의", "water": "물 부족", "contract": "계약·투자 불이행",
+        "court": "법원 판결", "unstated": "명분 미확인",
     },
     "lever": {
         "inspection": "점검·감찰", "suspension": "조업 정지", "permit": "허가 심사", "quota": "생산 쿼터",
         "output_target": "생산 목표", "seizure": "환수·압류", "domestic_obligation": "국내 공급 의무",
-        "emission_limit": "배출 한도", "royalty": "로열티", "port_handling": "항만 취급 제한", "strike": "파업",
+        "emission_limit": "배출 한도", "royalty": "로열티", "port_handling": "항만 취급 제한", "closure": "영구 폐쇄",
+        "farming_limit": "영농 제한", "area_cap": "재배면적 상한", "strike": "파업",
     },
     "effect": {"increase": "공급 증가", "decrease": "공급 감소", "mixed": "양방향", "unclear": "영향 불명", "deferred": "제한 연기"},
     "scope": {"national": "전국", "regional": "지역", "site": "개별 현장"},
@@ -63,6 +65,9 @@ AUTHORITY = re.compile(
     r"|правительств|власт[иь]|губернатор|минтранс|ростехнадзор|росприроднадзор|приморь"
     r"|国家|工信部|能源局|监察局|发改委|自然资源|生态环境|应急管理|省", re.I)
 LEVERS = (
+    ("farming_limit", r"\b(?:ban|bar|prohibit|restrict|limit)\w*\b.{0,40}\b(?:cultivation|planting|sowing|crop burning|stubble burning|second crop)\b"
+                      r"|\b(?:cultivation|planting|sowing|burning)\b.{0,20}\b(?:ban|restrictions?|limits?)\b"),
+    ("closure", r"\bpermanent(?:ly)? (?:clos|shut)\w*"),
     ("port_handling", r"\b(?:ban|bar|prohibit|restrict|limit|phas\w+ out)\w*\b.{0,50}\b(?:handling|trans?-?shipment|loading|port terminals?)\b"
                       r"|\b(?:handling|trans?-?shipment|loading)\b.{0,30}\b(?:ban|restrictions?|limits?|halt)\b"
                       r"|запре\w+.{0,40}перевалк|перевалк\w+.{0,60}(?:запре|останов|сократ)"),
@@ -74,6 +79,9 @@ LEVERS = (
 )
 LEVERS = tuple((key, re.compile(rx, re.I)) for key, rx in LEVERS)
 GROUNDS = (
+    ("water", r"\bwater (?:shortage|scarcity|crisis)|\bdrought\b|\bgroundwater\b"),
+    ("contract", r"\b(?:unmet|breach\w*|failure to (?:build|invest|meet))\b.{0,40}\b(?:commitments?|contracts?|refinery|obligations?)\b"),
+    ("court", r"\bcourt\b"),
     ("security", r"\bdrones?\b|\battacks?\b|\bsecurity (?:risk|threat|concern)|беспилотник"),
     ("safety", r"\bsafety\b|\baccidents?\b|\bdisasters?\b|\bexplosion|\bcollapse|\bfatal|\bdeaths?\b|\bkecelakaan\b|\bkeselamatan\b|安全|事故|瓦斯"),
     ("environment", r"\benvironment|\bpollut|\bdust\b|эколог|пыл[ьи]|\bemission|\bspill|\bwaste(?:water)?\b|\bforest|\bclimate\b|\bwater contamination|\breclamation|\blingkungan\b|\bhutan\b|\breklamasi\b|环保|污染|生态|排放"),
