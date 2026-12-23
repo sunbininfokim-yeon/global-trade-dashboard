@@ -4561,7 +4561,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
   };
 
   // ------------------------------------------------- global bulk flows
-  // bulk_trade_mix.yml: iron ore, coal, grain, bauxite, crude (dirty), clean
+  // bulk_trade_mix.yml: iron ore, coal, wheat, corn, soybeans, bauxite, crude (dirty), clean
   // products and LNG between economies in tonnes (Comtrade annual, max of
   // export and mirror per pair), on the sea route between each commodity's
   // representative ports. Read by ship type -> (tankers: dirty/clean) -> size
@@ -4774,7 +4774,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
 
       // ---- map: each sea lane drawn on its searoute path, arrow = laden direction,
       // labels on the biggest lanes = main cargo · ship size · tonnes.
-      const CARGO_SHORT = { iron_ore: '철광석', coal: '석탄', grain: '곡물', bauxite: '보크사이트', crude: '원유', products: '석유제품', lng: 'LNG', lpg: 'LPG' };
+      const CARGO_SHORT = { iron_ore: '철광석', coal: '석탄', wheat: '밀', corn: '옥수수', soybean: '대두', bauxite: '보크사이트', crude: '원유', products: '석유제품', lng: 'LNG', lpg: 'LPG' };
       const CLASS_SHORT = { vloc: '발레막스', capesize: '케이프', panamax: '파나막스', supramax: '수프라', handysize: '핸디', vlcc: 'VLCC', suezmax: '수에즈막스', aframax: '아프라', lr2: 'LR2', lr1: 'LR1', mr: 'MR', lng: 'LNG선', vlgc: 'VLGC', mgc: 'MGC' };
       const colorOf = sg => colorBy === 'class' ? clsOf(sg.cls)?.color : segOf(sg.seg)?.color;
       // Projected points of a lane copy, and the point/heading a fraction along it.
@@ -5344,7 +5344,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
           </svg></div>
           <div class="mix-legend">${krCoal.origins.map(o => `<span><i style="background:${o.color}"></i>${escapeHtml(o.name_ko)}</span>`).join('')}<span>숫자 = ${periodText()} 출항 통상 편도</span><span>점선 = 케이프선이 희망봉으로 도는 길</span></div>`;
       };
-      // ---- 철광석·석탄: 적재항 × 하역항 (나라 물동량을 항만 비율로 나눈 추정)
+      // ---- 철광석·석탄·곡물: 적재항 × 하역항 (나라 물동량을 항만 비율로 나눈 추정)
       const orePairs = () => {
         if (origin === ALL && !byPort()) return [];
         const ids = segsNow().filter(id => splitSegs.has(id));
@@ -5381,10 +5381,18 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
           return x ? `<td data-bflow-ore-cell="${escapeHtml(x.k)}" role="button" tabindex="0" aria-pressed="${x === cell}" style="text-align:right;white-space:nowrap;cursor:pointer${x === cell ? ';outline:1.5px solid #38bdf8;outline-offset:-2px' : ''}"><strong>${formatNumber(days(x), 1)}일</strong><br><small>${formatNumber(x.lane.distance_nm)}nm<br>왕복 ${formatNumber(voyageCycle(x.lane.distance_nm, kn(x.m.class), port, x.lane, x.m.class), 0)}일 · ${formatMt(x.t)}</small></td>` : '<td style="text-align:right">—</td>';
         }).join('')}</tr>`).join('');
         const groupOf = iso3 => countries.find(c => c.iso3 === iso3)?.group;
+        // Harvest months of the exporter's crop: when its ports are busiest.
+        const harvest = asArray(asArray(mix.harvests).find(h => h.segment === pair.segment && h.country === pair.origin)?.windows);
+        const md = v => { const [m, d] = v.split('-').map(Number); return `${m}월 ${d}일`; };
+        const inHarvest = m => harvest.some(w => { const [a, b] = [Number(w.start.slice(0, 2)), Number(w.end.slice(0, 2))]; return a <= b ? m >= a && m <= b : m >= a || m <= b; });
+        const harvestLine = !harvest.length ? '' : `<p class="shipping-note" style="margin-bottom:4px"><strong>${escapeHtml(name(pair.origin))} ${escapeHtml(segOf(pair.segment)?.name_ko || '')} 수확철</strong></p>
+          <div class="bflow-harvest" role="img" aria-label="수확하는 달: ${Array.from({ length: 12 }, (_, i) => i + 1).filter(inHarvest).join(', ')}월" style="display:grid;grid-template-columns:repeat(12,1fr);gap:2px">${Array.from({ length: 12 }, (_, i) => `<span style="text-align:center;font-size:11px;padding:4px 0;border-radius:3px;${inHarvest(i + 1) ? `background:${segOf(pair.segment)?.color};color:#0b1220;font-weight:600` : 'background:#1e293b;color:#94a3b8'}">${i + 1}<span aria-hidden="true">월</span></span>`).join('')}</div>
+          <p class="shipping-note">${harvest.map(w => `${escapeHtml(w.area_ko)} ${md(w.start)}~${md(w.end)}`).join(' / ')}. 평년 일정이며, 수출은 보통 수확이 시작된 뒤 몇 달에 몰립니다. 아래 물동량과 항차는 연간 값이라 달마다 다릅니다.</p>`;
         const basis = [['export', pair.origin, pair.destination], ['import', pair.destination, pair.origin]].map(([role, me, other]) =>
           asArray(mix.port_splits).find(x => x.segment === pair.segment && x.role === role && x.country === me && (!x.partners || x.partners.includes(other) || x.partners.includes(groupOf(other))))).filter(Boolean);
         return panel('PORT TO PORT', `${segOf(pair.segment)?.name_ko || ''} — 어느 항구에서 어느 항구로, 며칠`, `
           ${row('나라 쌍', list.slice(0, 12).map(p => btn('bflow-ore-pair', idOf(p), p === pair, `${many ? `${segOf(p.segment)?.name_ko} ` : ''}${name(p.origin)} → ${name(p.destination)} ${formatMt(p.sea_t)}`)).join(''))}
+          ${harvestLine}
           <div class="flow-voyage"><h3 class="mix-pair-title">${escapeHtml(short(cell.from))} → ${escapeHtml(short(cell.to))}</h3>
             <div class="shipping-kpi-grid mix-pair-kpis">
               ${kpi('거리 (편도)', `${formatNumber(cell.lane.distance_nm)}nm`, asArray(cell.lane.corridors).map(corridorName).join(' · ') || '열린 바다')}
@@ -5510,7 +5518,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
               <div class="mix-pair">${detailHtml}</div>
               <div class="gflow-side">${side}</div>
             </div>
-            <p class="shipping-note">${escapeHtml(mix.boundary_ko || '')} 화물마다 나라의 대표 항구(호주 곡물은 퀴나나 등)에서 바다 최단 경로로 이었고, ${escapeHtml(splitNames())}은 주요 항구 여러 곳으로 나눴으며, 그 선형이 만재로 못 지나는 통로(VLCC의 수에즈, 케이프사이즈의 파나마)는 피했습니다. 실제 항차가 아니라 국가 쌍 물동량이 지나는 바닷길입니다.</p>`,
+            <p class="shipping-note">${escapeHtml(mix.boundary_ko || '')} 화물마다 나라의 대표 항구에서 바다 최단 경로로 이었고, ${escapeHtml(splitNames())}은 주요 항구 여러 곳으로 나눴으며, 그 선형이 만재로 못 지나는 통로(VLCC의 수에즈, 케이프사이즈의 파나마)는 피했습니다. 실제 항차가 아니라 국가 쌍 물동량이 지나는 바닷길입니다.</p>`,
             badge('공식 통계 + 계산', 'estimated', `UN Comtrade · ${formatDate(mix.generated_at)} 계산`))}
           ${orePanel()}
           ${krPanel()}
