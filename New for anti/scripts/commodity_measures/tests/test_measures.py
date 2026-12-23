@@ -139,6 +139,29 @@ class Signals(unittest.TestCase):
         self.assertNotIn("idn-rkab-quota", [i for r in rows if r["id"] == "y" for i in r["measure_ids"]])
 
 
+class Agreements(unittest.TestCase):
+    PACTS = json.loads(M.AGREEMENTS.read_text(encoding="utf-8"))
+
+    def news(self, *titles, previous=()):
+        items = [report(t, id_=str(i)) for i, t in enumerate(titles)]
+        return M.pact_news({"items": items}, self.PACTS["agreements"], previous, TODAY)
+
+    def test_agreements_are_valid_and_checked(self):
+        known = {c for a in self.PACTS["agreements"] for c in a["commodities"]}
+        self.assertEqual(M.check_agreements(self.PACTS, known), [])
+        bad = copy.deepcopy(self.PACTS)
+        bad["agreements"][0]["changes"][0].update(url="", type="maybe")
+        text = "\n".join(M.check_agreements(bad, known))
+        self.assertIn("url and basis", text)
+        self.assertIn("known type", text)
+
+    def test_exit_headlines_only(self):
+        rows = self.news("Cargill quits Amazon soy moratorium", "RSPO publishes annual report", "Company leaves Paris office",
+                         "Palm oil giant withdraws from RSPO")
+        self.assertEqual({r["agreement_ids"][0] for r in rows}, {"amazon-soy-moratorium", "rspo"})
+        self.assertEqual(self.news(previous=rows), rows)
+
+
 class Build(unittest.TestCase):
     def test_output_has_no_patterns_and_marks_unread_rows(self):
         with tempfile.TemporaryDirectory() as tmp:

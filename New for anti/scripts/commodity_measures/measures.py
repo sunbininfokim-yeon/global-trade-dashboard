@@ -4,8 +4,9 @@
   measures.py validate           check catalogue/*.json
   measures.py build [--out F]    write the dashboard file
 
-Two layers go out and never mix:
+Three layers go out and never mix:
   measures  curated by hand, one file per country in catalogue/
+  agreements  pacts between companies, with who left (agreements.json)
   signals   found by rule in the headlines commodity_reports already collects
 
 A ground is what the authority said, not a motive we infer. Signals come from
@@ -20,6 +21,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 CATALOGUE = HERE / "catalogue"
+AGREEMENTS = HERE / "agreements.json"
 DATA = HERE.parents[1] / "public" / "data"
 REPORTS = DATA / "commodity_reports_v1.json"
 OUT = DATA / "commodity_measures_v1.json"
@@ -40,6 +42,9 @@ LABELS = {
         "farming_limit": "영농 제한", "area_cap": "재배면적 상한", "strike": "파업",
     },
     "effect": {"increase": "공급 증가", "decrease": "공급 감소", "mixed": "양방향", "unclear": "영향 불명", "deferred": "제한 연기"},
+    "pact_kind": {"private": "민간 협약", "public_private": "민관 협약"},
+    "pact_status": {"active": "유지", "weakened": "이행 불확실", "collapsed": "사실상 무너짐"},
+    "pact_change": {"exit": "탈퇴", "site_exit": "광산 심사 철회", "deviation": "합의와 다른 행보", "join": "가입"},
     "scope": {"national": "전국", "regional": "지역", "site": "개별 현장"},
 }
 KINDS = {"government_measure", "supply_factor"}
@@ -102,6 +107,9 @@ EASING = re.compile(
 DEFERRAL = re.compile(r"\b(?:postpon|delay|defer|push(?:es|ed)? back|put off)\w*\b.{0,60}\b(?:ban|curbs?|restrictions?|closure|suspension|limits?|phase-?out)\b"
                       r"|\b(?:ban|curbs?|restrictions?|phase-?out)\b.{0,60}\b(?:postponed|delayed|deferred|pushed back)\b"
                       r"|(?:отлож|перенес|растянул|отсроч)\w*.{0,40}запре|запре\w+.{0,80}(?:отлож|перенес|растянул|отсроч)", re.I)
+PACT_EXIT = re.compile(r"\b(?:quit|leav|withdr[ae]w|exit|abandon|pull(?:s|ed|ing)? out|drops? out|resign|ditch)\w*|\b(?:left|collaps\w+)\b|\b(?:keluar|mundur) dari\b|\bdeixa\w*|退出", re.I)
+PACT_FIELDS = {"id", "commodities", "iso3s", "kind", "status", "name_ko", "name_local", "since", "promise_ko", "summary_ko",
+               "member_note_ko", "members", "changes", "sources", "match"}
 QUOTA_CUT = re.compile(r"\bcut\w*|\bcurb|\breduc|\blower|\blimits?\b|\bcap\b|pembatasan|dibatasi|pangkas|tebas|压减|限产", re.I)
 
 
@@ -188,6 +196,70 @@ def check(doc, iso3, commodities):
         if m["effect_basis"] == "document" and not read:
             bad("effect_basis document needs an official source that was read")
     return errors
+
+
+def check_agreements(doc, commodities):
+    """Same contract for company pacts: every change names a company and a source."""
+    errors, seen = [], set()
+    if doc.get("schema_version") != SCHEMA:
+        errors.append(f"schema_version must be {SCHEMA}")
+    for a in doc.get("agreements", []):
+        aid = a.get("id") or "(no id)"
+
+        def bad(text):
+            errors.append(f"{aid}: {text}")
+
+        if set(a) != PACT_FIELDS:
+            bad(f"fields differ: {sorted(set(a) ^ PACT_FIELDS)}")
+            continue
+        if aid in seen:
+            bad("duplicate id")
+        seen.add(aid)
+        if not a["commodities"] or set(a["commodities"]) - commodities:
+            bad(f"unknown commodity {sorted(set(a['commodities']) - commodities)}")
+        if any(not re.fullmatch(r"[A-Z]{3}", iso) for iso in a["iso3s"]):
+            bad("iso3s must be three capitals")
+        if a["kind"] not in LABELS["pact_kind"] or a["status"] not in LABELS["pact_status"]:
+            bad("kind or status not allowed")
+        if not (a["name_ko"] and a["promise_ko"] and a["summary_ko"]):
+            bad("name_ko, promise_ko and summary_ko are required")
+        for change in a["changes"]:
+            if not change.get("company") or change.get("type") not in LABELS["pact_change"]:
+                bad("change needs a company and a known type")
+            date = change.get("date")
+            if date is not None and not is_event_date(date) and not re.fullmatch(r"\d{4}", str(date)):
+                bad("change date must be a date or null")
+            if not is_url(change.get("url")) or change.get("basis") not in BASES:
+                bad("change needs url and basis")
+        if not a["sources"] or any(not is_url(s.get("url")) or not s.get("label") or s.get("basis") not in BASES for s in a["sources"]):
+            bad("needs sources with label, url and basis")
+        for pattern in a["match"]:
+            try:
+                re.compile(pattern)
+            except re.error as exc:
+                bad(f"bad pattern {pattern!r}: {exc}")
+    return errors
+
+
+def pact_news(reports, agreements, previous=(), today=None):
+    """Headlines that say somebody is leaving a pact we track. Auxiliary, like every headline."""
+    today = today or dt.datetime.now(dt.timezone.utc).date()
+    floor = (today - dt.timedelta(days=KEEP_DAYS)).isoformat()
+    rows = {r["id"]: {k: r[k] for k in ("id", "date", "title", "title_ko", "url", "agency")} for r in previous}
+    for item in reports.get("items", []):
+        if item.get("published_at"):
+            rows[item["id"]] = {"id": item["id"], "date": item["published_at"][:10], "title": item["title"]["original"],
+                                "title_ko": item["title"].get("ko"), "url": item["url"],
+                                "agency": item.get("agency_ko") or item.get("agency") or item["source_id"]}
+    out, seen = [], set()
+    for row in sorted(rows.values(), key=lambda r: (r["date"], r["id"]), reverse=True):
+        if row["date"] < floor or not is_url(row["url"]) or not PACT_EXIT.search(row["title"]):
+            continue
+        ids = [a["id"] for a in agreements if any(re.search(p, row["title"], re.I) for p in a["match"])]
+        if ids and row["title"].casefold() not in seen:
+            seen.add(row["title"].casefold())
+            out.append({**row, "agreement_ids": ids})
+    return out
 
 
 def subject_countries(item, names):
@@ -282,16 +354,20 @@ def main(argv=None):
     reports = json.loads(args.reports.read_text(encoding="utf-8"))
     catalogue = load_catalogue()
     known = set(reports["commodity_labels"])
+    pacts = json.loads(AGREEMENTS.read_text(encoding="utf-8"))
     problems = [f"{iso}: {e}" for iso, doc in catalogue.items() for e in check(doc, iso, known)]
+    problems += [f"agreements: {e}" for e in check_agreements(pacts, known)]
     if problems:
         print("\n".join(problems), file=sys.stderr)
         return 1
     if args.command == "build":
-        previous = json.loads(args.out.read_text(encoding="utf-8")).get("signals", []) if args.out.exists() else []
+        previous = json.loads(args.out.read_text(encoding="utf-8")) if args.out.exists() else {}
         doc = {
             "schema_version": SCHEMA, "generated_at": reports["generated_at"], "labels": LABELS,
             "measures": [public_measure(m, d) for d in catalogue.values() for m in d["measures"]],
-            "signals": signals(reports, catalogue, previous),
+            "signals": signals(reports, catalogue, previous.get("signals", [])),
+            "agreements": [{k: v for k, v in a.items() if k != "match"} for a in pacts["agreements"]],
+            "agreement_news": pact_news(reports, pacts["agreements"], previous.get("agreement_news", [])),
         }
         args.out.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(f"{len(doc['measures'])} measures, {len(doc['signals'])} signals")
