@@ -11,7 +11,7 @@ on:
     - cron: '41 3 11 * *'
   workflow_dispatch:
   push:
-    branches: ['claude/sea-state*', 'claude/flow-map-zoom*']
+    branches: ['claude/sea-state*', 'claude/flow-map-zoom*', 'claude/dry-bulk*']
     paths:
       - 'New for anti/scripts/shipping_capacity/config/sea_state.json'
       - 'New for anti/scripts/shipping_capacity/shipping_capacity/sea_state.py'
