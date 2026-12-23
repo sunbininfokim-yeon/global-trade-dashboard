@@ -20,12 +20,13 @@ from fetch_gem import BUILD_SOURCES, CACHE, DATA, SOURCES
 from geo import World, boundaries
 from metals import EXTRA_PRODUCTS, TYPES, mine_sites
 from production import attach_history, regional_metals
-from regional import GEM_PENDING, REGIONS, REGIONAL_TYPES, coverage
+from regional import GEM_PENDING, LATER_DETAIL, REGIONS, REGIONAL_TYPES, coverage
 from review_queue import QUEUE_PATH, review
 from usgs import site_product, summaries, table
 from usgs_geo import ASIA_POINTS, from_layer
 
-STAGED = tuple(iso for name in GEM_PENDING for iso in REGIONS[name])
+STAGED_REGIONS = tuple(name for name in (*LATER_DETAIL, *GEM_PENDING) if name != "saudi_arabia")
+STAGED = tuple(iso for name in STAGED_REGIONS for iso in REGIONS[name])
 ORDER = ("gem-goget", "gem-gcmt", "gem-giomt", "gem-gist", "ct", "icmm", "ga", "usgs", "africa_gis")
 LINKED = ("jasansky", "myb_reports")
 
@@ -149,15 +150,8 @@ def stage(root, cache, live=None, added=()):
     queue, related = review(records, audit)
     for fid, site in records.items():
         site["related_iso3"] = related[fid]
-    # Key order of the full build: historical regions first, then the pending ones.
-    ordered = {}
-    for key, value in audit.items():
-        if key not in GEM_PENDING:
-            ordered[key] = value
-        if key == "oceania":
-            for name in GEM_PENDING:
-                ordered[name] = dict(countries=coverage(shards, REGIONS[name]))
-    audit = ordered
+    for name in STAGED_REGIONS:
+        audit[name] = dict(audit.get(name, {}), countries=coverage(shards, REGIONS[name]))
     references = manifest["rare_earth_refinery_references"]
     groups = defaultdict(list, shards)
     reports = attach_history(cache, cross, groups, audit)

@@ -1,6 +1,6 @@
 # 자원 모니터 정적 데이터
 
-[GEM 4종과 ICMM·호주 지질조사기관·IEA·Jasansky 외·USGS·Climate TRACE·Wikidata·GLEIF 자료](SOURCES.md)로 시설 20,330개와 시설 지표 38,133개를 제공한다.
+[GEM 4종과 ICMM·호주 지질조사기관·IEA·Jasansky 외·USGS·Climate TRACE·Wikidata·GLEIF 자료](SOURCES.md)로 시설 20,330개와 시설 지표 44,244개를 제공한다.
 현재 결과는 **검토용**이다. 좌표 불일치 95건과 좌표를 사용할 수 없는 615건을 검토 대기열에 기록했다.
 
 ## 실행
@@ -426,6 +426,14 @@ python3 -B refresh_northeast_asia.py --cache DIR            # 차이만 확인. 
 python3 -B cis_draft.py --cache DIR --live-refineries DIR   # 남아시아도 함께 갱신한다
 python3 -B refresh_south_asia.py --cache DIR [--offline DIR] # 차이만 확인. --write-draft로 저장
 ```
+
+## GEM 상세 보충 · 2026-12-24
+
+- `gem_draft.py`는 GEM 통합문서 6개만으로 CIS·우크라이나·몽골·북미·동북아·남아시아·사우디 상세와 동남아 제철소 상세를 채운다. 이미 공개된 이름·좌표·상태·소유주·값이 통합문서와 다르면 중단한다. `GEM_PENDING`은 비었고, 새 지역을 상세 없이 먼저 올릴 때 다시 쓴다.
+- 연도별 석탄 생산량은 Output Accuracy가 Reported인 값만 쓴다. Estimated는 `excluded_history`에 식별자와 연도만 남긴다. 중국은 추정 12,383건을 뺐다.
+- 미국 M4638(Osaka)은 원본에 두 번 나온다. 값이 같은 해는 한 번만 쓰고, 2021년은 두 값이 달라 쓰지 않는다(`conflicting_history`).
+- MENA와 사우디에는 연도별 석탄 생산 행이 없다.
+- 공개 원본까지 모두 있는 곳에서 `validate.py --draft --cache DIR` 전체 재빌드 대조가 남았다.
 
 ## 동남아 보강 · 2026-12-24
 
