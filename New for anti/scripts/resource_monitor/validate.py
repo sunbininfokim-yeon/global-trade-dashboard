@@ -17,7 +17,7 @@ import oceania
 import north_america
 import prospects
 import mena_sea
-from usgs import map_entry, LINKS as USGS_LINKS, NATIONAL_PRODUCTS, SCOPE
+from usgs import map_entry, LINKS as USGS_LINKS, MARKS, NATIONAL_PRODUCTS, NOT_PUBLISHED, SCOPE
 import africa_energy as ae
 from usgs_geo import POINTS, GIS_LINKS, WD_POINTS
 from review_queue import QUEUE_PATH, review
@@ -283,10 +283,12 @@ def validate_summary(data, records, audit):
                     rows.add(ident)
                     counts[field] += 1
             marks = entry.get("not_published", [])
-            require(("not_published" in entry) == (iso in REGIONS["north_america"]), (iso, product, "not published"))
+            require(("not_published" in entry) == (iso in REGIONS["north_america"] + REGIONS["south_asia"]), (iso, product, "not published"))
             for m in marks:
                 ident = (m["source"], m["row"])
-                require(ident not in rows and (m["raw"], m["meaning"]) in (("W", "withheld"), ("—", "nil"))
+                allowed = MARKS if iso in REGIONS["south_asia"] else NOT_PUBLISHED
+                require(ident not in rows and allowed.get(m["raw"]) == m["meaning"]
+                        and m.get("kind", "production") in ("production", "reserves")
                         and "value" not in m and string(m["basis"]) and string(m["unit"]), ident)
                 rows.add(ident)
             for ref in entry["facility_refs"]:
@@ -499,6 +501,8 @@ def main():
         validate_north_america()
         from refresh_northeast_asia import validate_public as validate_northeast_asia
         validate_northeast_asia()
+        from refresh_south_asia import validate_public as validate_south_asia
+        validate_south_asia()
         check_monthly(read(MONTHLY))
         watch_sources(DATA.parent)
         print(rig_report(DATA.parent / "rig_count_v1.json"))

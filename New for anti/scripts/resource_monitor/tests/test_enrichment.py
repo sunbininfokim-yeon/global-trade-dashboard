@@ -25,7 +25,7 @@ class EnrichmentTests(unittest.TestCase):
         self.assertEqual(SCOPE - national.keys(), {
             "AIA", "BLM", "CUW", "MAF", "SXM", "CCK", "CXR", "FSM", "HMD", "MHL", "MNP",
             "NFK", "PCN", "PLW", "TKL", "TUV", "UMI", "WLF"})
-        self.assertEqual(len(national), 141 + 12 + 3 + 5)
+        self.assertEqual(len(national), 141 + 12 + 3 + 5 + 7)
         for name, country in national.items():
             self.assertEqual(set(country), {"oil","gas","coal"})
             for key,entry in country.items():
@@ -46,21 +46,21 @@ class EnrichmentTests(unittest.TestCase):
     def test_historical_participants(self):
         assets = [r for r in self.facilities if r["id"].startswith("icmm:")]
         owners = [r for r in assets if r["detail"].get("owner_history")]
-        self.assertEqual(len(owners),160 + 3 + 33 + 10)
+        self.assertEqual(len(owners),160 + 3 + 33 + 10 + 6)
         self.assertTrue(all(r["owners"] is None for r in owners))
-        self.assertEqual(sum(bool(r["operator"]) for r in assets),314 + 37 + 41 + 29)
+        self.assertEqual(sum(bool(r["operator"]) for r in assets),314 + 37 + 41 + 29 + 22)
         self.assertTrue(all(r["operator"].endswith(" (USGS 2024)") for r in assets if r["operator"]))
         self.assertEqual(sum(not r["owners"] and any(p["owners_raw"] for p in
-                             r.get("detail",{}).get("projects",[])) for r in self.facilities),9)
+                             r.get("detail",{}).get("projects",[])) for r in self.facilities),9 + 2)
 
     def test_refineries_and_national_steel(self):
         sites = [r for r in self.facilities if r["facility_type"]=="oil_refinery"]
-        self.assertEqual(Counter(r["geo_check"] for r in sites), {"ok":230 + 18 + 149 + 162,"near_border":18 + 3 + 19})
+        self.assertEqual(Counter(r["geo_check"] for r in sites), {"ok":230 + 18 + 149 + 162 + 29,"near_border":18 + 3 + 19 + 1})
         jazan, = [r for r in sites if r["id"]=="ct:3144215"]
         self.assertEqual((jazan["country_iso3"],jazan["metrics"][0]["value"]),("SAU",400000))
         self.assertEqual(self.files["index.json"]["SAU"]["oil"]["refinery_count"],10)
         rows = self.files["country_summary.json"]
-        for k,n in (("iron_ore",203 + 32 + 12 + 27),("steel",180 + 36 + 9 + 22)):
+        for k,n in (("iron_ore",203 + 32 + 12 + 27 + 20),("steel",180 + 36 + 9 + 22 + 12)):
             obs = [r for x in rows.values() for r in x[k]["production"]]
             self.assertEqual(len(obs),n)
             self.assertFalse(any(r["estimated"] or "Pig iron" in r["basis"] for r in obs))

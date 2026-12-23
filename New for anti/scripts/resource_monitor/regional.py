@@ -25,12 +25,13 @@ UKRAINE, MONGOLIA = ("UKR",), ("MNG",)
 NORTH_AMERICA = ("USA", "CAN", "GRL")
 # Keyed by the country label of each source. This is not a statement on sovereignty. North Korea is a later stage.
 NORTHEAST_ASIA = tuple("CHN JPN KOR TWN HKG".split())
+SOUTH_ASIA = tuple("IND PAK BGD LKA NPL BTN AFG".split())
 # Published first as a pilot, outside the MENA list.
 SAUDI_ARABIA = ("SAU",)
 REGIONS = {"mena": MENA, "southeast_asia": SEA, "latin_america": LATAM, "africa": AFRICA, "russia": RUSSIA,
             "oceania": OCEANIA, "cis_central_asia": CIS,
             "ukraine": UKRAINE, "mongolia": MONGOLIA, "north_america": NORTH_AMERICA,
-            "northeast_asia": NORTHEAST_ASIA, "saudi_arabia": SAUDI_ARABIA}
+            "northeast_asia": NORTHEAST_ASIA, "south_asia": SOUTH_ASIA, "saudi_arabia": SAUDI_ARABIA}
 # Regions whose GEM project, history and furnace sheets have not been read yet. Basic GEM points stay as published.
 GEM_PENDING = ()
 # Regions first published without GEM detail. gem_draft.py added it later from the six workbooks.
