@@ -52,18 +52,18 @@
     const REGION_FILES = {
         mena: ['mena_sea_supply'], southeast_asia: ['mena_sea_supply'], africa: ['africa_supply'],
         latin_america: ['latin_america_supply', 'latin_primary'], russia: ['russia_supply'], oceania: ['oceania_supply'], cis_central_asia: [],
-        ukraine: [], mongolia: [], north_america: ['port_cargo'], northeast_asia: ['northeast_asia_supply'],
+        ukraine: [], mongolia: [], north_america: ['port_cargo'], northeast_asia: ['northeast_asia_supply'], south_asia: [],
     };
     const REGION_MONTHLY = {
         mena: ['mena_sea_steo_v1', 'mena_sea_monthly_v1'], southeast_asia: ['mena_sea_steo_v1', 'mena_sea_monthly_v1'],
         africa: ['africa_monthly_v1'], latin_america: ['latin_monthly_v1'], russia: ['russia_monthly_v1'], oceania: ['oceania_monthly_v1'],
         cis_central_asia: ['cis_monthly_v1'], ukraine: ['ukr_mng_monthly_v1'], mongolia: ['ukr_mng_monthly_v1'],
         northeast_asia: ['northeast_asia_monthly_v1'],
-        north_america: ['north_america_monthly_v1'],
+        north_america: ['north_america_monthly_v1'], south_asia: ['south_asia_monthly_v1'],
     };
     const REGION_WELLS = {
         mena: ['mena_sea'], southeast_asia: ['mena_sea'], africa: ['IHFC'], russia: ['IHFC'], latin_america: ['latin_america'], oceania: ['oceania'],
-        cis_central_asia: ['cis'], ukraine: ['ukr_mng'], mongolia: ['ukr_mng'], north_america: [], northeast_asia: ['northeast_asia'],
+        cis_central_asia: ['cis'], ukraine: ['ukr_mng'], mongolia: ['ukr_mng'], north_america: [], northeast_asia: ['northeast_asia'], south_asia: ['south_asia'],
     };
     // National statistics offices' own monthly files (states / provinces inside).
     const DOMESTIC = { USA: 'usa_domestic_v1', CAN: 'can_domestic_v1', MEX: 'mex_domestic_v1' };
@@ -221,7 +221,7 @@
             seen.add(title);
             extra.push({ key: `x-${title}`, kind: 'oil', title, unit: '천 배럴/일', source: `${EIA} 국제 석유 월간`, note, points: pts });
         };
-        for (const n of [get('mena_sea_monthly_v1'), get('africa_monthly_v1')?.ngpl, get('latin_monthly_v1'), get('oceania_monthly_v1'), get('russia_monthly_v1')?.ngpl, get('cis_monthly_v1')?.ngpl, get('ukr_mng_monthly_v1')?.ngpl, get('north_america_monthly_v1')?.ngpl, get('northeast_asia_monthly_v1')?.ngpl]) {
+        for (const n of [get('mena_sea_monthly_v1'), get('africa_monthly_v1')?.ngpl, get('latin_monthly_v1'), get('oceania_monthly_v1'), get('russia_monthly_v1')?.ngpl, get('cis_monthly_v1')?.ngpl, get('ukr_mng_monthly_v1')?.ngpl, get('north_america_monthly_v1')?.ngpl, get('northeast_asia_monthly_v1')?.ngpl, get('south_asia_monthly_v1')?.ngpl]) {
             addX('천연가스액(NGPL)', n, '가스 처리 과정에서 나온 액체입니다. 원유나 천연가스 생산량이 아닙니다.');
         }
         const ru = get('russia_monthly_v1');

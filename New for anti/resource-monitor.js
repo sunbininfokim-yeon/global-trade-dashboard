@@ -678,6 +678,13 @@
         'crude oil including lease condensate / production': '원유(리스 콘덴세이트 포함)', 'dry natural gas / production': '건성 천연가스', 'coal / production': '석탄',
     };
     const termKo = (s) => KO_TERMS[s] || s;
+    // Gross weight and contained metal of one ore are different values, so the measure always stays in the title.
+    const basisTitle = (basis) => {
+        const parts = termKo(basis).replace(/\s*\/\s*Estimated\.?\s*$/i, '').split(' / ');
+        const measure = parts.slice(3).find((x) => /^(gross weight|[\w ]+ content)$/i.test(x));
+        return [...parts.slice(0, 3), ...(measure ? [measure] : [])].join(' · ');
+    };
+    const reserveKind = (r) => r.basis.split(' / ')[1]?.replace(/^Reserves\s*(\([^)]*\))?:?\s*/i, '') || '';
     // W and — are marks in the source table. They are printed as such, never as 0.
     const marksHtml = (marks) => {
         const by = new Map();
@@ -686,13 +693,13 @@
             const years = l.map((m) => m.year).sort();
             const span = years.length > 1 ? `${years[0]}–${years[years.length - 1]}` : years[0];
             return `<div class="rm-nat"><div class="rm-nat-head"><span>${esc(l[0].basis.replace(/ \/ \(Data in .*$/, '').split(' / ').slice(0, 3).join(' · '))}</span><span class="rm-nat-v"><small>${span}</small></span></div>
-                <p class="rm-small">${l[0].meaning === 'withheld' ? '출처가 <b>비공개(W)</b>로 표기했습니다. 기업 정보 보호를 위해 값을 숨긴 것이며 0이 아닙니다.' : '출처가 <b>—</b>(생산 없음)로 표기했습니다. 자료 미확보가 아닙니다.'}</p>
+                <p class="rm-small">${l[0].meaning === 'withheld' ? '출처가 <b>비공개(W)</b>로 표기했습니다. 기업 정보 보호를 위해 값을 숨긴 것이며 0이 아닙니다.' : l[0].meaning === 'not_available' ? `출처가 ${l[0].kind === 'reserves' ? '매장량' : '생산량'}을 <b>NA</b>(자료 없음)로 표기했습니다. 0이 아닙니다.` : '출처가 <b>—</b>(생산 없음)로 표기했습니다. 자료 미확보가 아닙니다.'}</p>
                 <div class="rm-small rm-dim">출처 ${esc(srcShort(l[0].source))}</div></div>`;
         }).join('');
     };
     // China's rare-earth rows are government quotas, one per stage.
     const QUOTA_KO = { mining: '희토류 광산 채굴 할당량', smelting_separation: '희토류 제련·분리 할당량' };
-    const natTitle = (p) => QUOTA_KO[p.measure === 'quota' ? p.stage : ''] || termKo(p.basis).replace(/\s*\/\s*Estimated\.?\s*$/i, '').split(' / ').slice(0, 3).join(' · ');
+    const natTitle = (p) => QUOTA_KO[p.measure === 'quota' ? p.stage : ''] || basisTitle(p.basis);
     const nationalHtml = (iso) => {
         const keys = NATIONAL_KEYS[ui.commodity] || [ui.commodity];
         const blocks = [];
@@ -719,7 +726,7 @@
                     </div>`;
                 }).join('')}
                 ${res.length ? `<div class="rm-nat"><div class="rm-nat-head"><span>매장량</span></div>
-                    ${res.map((r) => `<div class="rm-kv"><span>${r.year}</span><span>${fmt(r.value)} <em>${esc(r.unit)}</em>${r.estimated ? ' <span class="rm-est">추정</span>' : ''}</span></div>`).join('')}
+                    ${res.map((r) => `<div class="rm-kv"><span>${r.year}</span><span>${reserveKind(r) ? `<span class="rm-dim">${esc(reserveKind(r))}</span> ` : ''}${fmt(r.value)} <em>${esc(r.unit)}</em>${r.estimated ? ' <span class="rm-est">추정</span>' : ''}</span></div>`).join('')}
                     <div class="rm-small rm-dim">출처 ${[...new Set(res.map((r) => srcShort(r.source)))].map(esc).join(', ')} · 매장량 정의는 출처 부록을 따릅니다</div></div>` : ''}${marksHtml(marks)}`);
         }
         if (!blocks.length && X.hasDomestic(iso, ui.commodity)) return ''; // the domestic section above has it
@@ -956,6 +963,14 @@
         });
     };
 
+    // Company reports often use a fiscal year. The year alone would read as a calendar year.
+    const MONTH_NO = { January: 1, February: 2, March: 3, April: 4, May: 5, June: 6, July: 7, August: 8, September: 9, October: 10, November: 11, December: 12 };
+    const periodHtml = (raw) => {
+        const [a, b] = String(raw || '').split('-').map((x) => MONTH_NO[x.trim()]);
+        if (!raw || (a === 1 && b === 12)) return '';
+        return `<br><span class="rm-dim">${a && b ? `회계연도(${a}월~${b}월)` : esc(raw)}</span>`;
+    };
+
     // Which cargo a facility's nearest-port list is about: the selected
     // commodity, or its own first one when all commodities are listed.
     const exportKey = (f) => (matchesCommodity(f) ? ui.commodity : f.commodities?.[0] || ui.commodity);
@@ -975,7 +990,7 @@
             const est = /estimat/i.test(m.basis || '');
             const rep = m.report_id && reports[m.report_id];
             const c = metricCommodity(m, f);
-            return `<tr${est ? ' class="is-est"' : ''}><td>${esc(m.year ?? m.reporting_period ?? '미상')}</td>
+            return `<tr${est ? ' class="is-est"' : ''}><td>${m.year == null ? esc(m.reporting_period ?? '미상') : `${esc(m.year)}${periodHtml(m.reporting_period)}`}</td>
                 <td class="rm-num">${fmt(m.value)} <em>${esc(m.unit)}</em>${est ? ' <span class="rm-est">추정</span>' : ''}${c ? `<br><span class="rm-dim">${esc(COMMODITY_KO[c] || c)}</span>` : ''}</td>
                 <td>${esc(m.basis)}${m.scope ? ` <span class="rm-dim">(${{ operator: '운영사 범위', project: '프로젝트 전체', mine: '광산 단위' }[m.scope] || esc(m.scope)})</span>` : ''}${rep ? ` · <a href="${esc(rep.urls?.[0] || '#')}" target="_blank" rel="noopener">${esc(rep.title)}</a>` : ''}${m.source_key ? ` <span class="rm-dim">[${esc(srcShort(m.source_key))}]</span>` : ''}</td></tr>`;
         }).join('')}</tbody></table>`;
@@ -1007,7 +1022,7 @@
                 ${geo === 'near_border' || geo === 'offshore_ok' ? `<div class="rm-kv"><span>좌표 검사</span><span>${esc(GEO_KO[geo])}</span></div>` : ''}
                 ${f.shared_with?.length ? `<div class="rm-kv"><span>공동 지역</span><span>${f.shared_with.map((x) => esc(nameOf(x))).join(', ')}</span></div>` : ''}
                 ${details.map(([k, v]) => `<div class="rm-kv"><span>${DETAIL_KO[k]}</span><span>${esc(v)}</span></div>`).join('')}
-                ${refinery || metrics.some((m) => m.kind === 'capacity') ? section('capacity', refinery ? '원유 처리용량' : '생산 용량', '처리용량을 확보하지 못했습니다(0이 아님).', `<p class="rm-small rm-dim">설비 용량이며 실제 생산량이나 처리량이 아닙니다.${refinery ? ' 표시 연도의 값에 이전 연도 자료가 쓰였을 수 있습니다.' : ''}</p>`) : ''}
+                ${refinery || metrics.some((m) => m.kind === 'capacity') ? section('capacity', refinery ? '원유 처리용량' : '생산 용량', '처리용량을 확보하지 못했습니다(0이 아님).', `<p class="rm-small rm-dim">설비 용량이며 실제 생산량이나 처리량이 아닙니다.${refinery ? ' 표시 연도의 값에 이전 연도 자료가 쓰였을 수 있습니다.' : ''}${metrics.some((m) => m.kind === 'capacity' && Number(m.value) === 0) ? ' 0은 출처가 적은 값이며 자료 미확보가 아닙니다.' : ''}</p>`) : ''}
                 ${refinery ? '' : section('production', '생산량', series ? '연간 값은 없고, 아래에 기간별 생산량이 있습니다.' : '이 시설의 생산량을 확보하지 못했습니다(0이 아님).')}
                 ${refinery ? '' : section('reserves', '매장량·자원량', '이 시설의 매장량을 확보하지 못했습니다(0이 아님).')}
                 ${metrics.length ? '<p class="rm-small rm-dim">값과 단위는 출처 원문 그대로입니다. 정의가 다른 값은 더하지 않습니다.</p>' : ''}

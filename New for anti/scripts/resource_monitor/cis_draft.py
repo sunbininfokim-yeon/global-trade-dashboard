@@ -1,4 +1,4 @@
-"""Rebuild the CIS, Ukraine, Mongolia, North America and Northeast Asia additions without the GEM workbooks, and prove that no other country moves.
+"""Rebuild the CIS, Ukraine, Mongolia, North America, Northeast Asia and South Asia additions without the GEM workbooks, and prove that no other country moves.
 
 The full build needs six GEM workbooks. This stage keeps every committed GEM record and re-derives all
 ICMM, USGS and Jasansky links worldwide from the pinned public files. It stops unless every country outside
