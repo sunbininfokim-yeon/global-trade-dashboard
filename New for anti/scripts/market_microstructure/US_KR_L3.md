@@ -1,25 +1,25 @@
-# US→KR L3 pipeline — 2026-12-22
+# US→KR L3 pipeline — 2026-12-23
 
-Headline: `high:upside`
+Headline: `watch:downside`
 Tier B edges fired: 2
 Sources: cboe_vol_indices, finra_short, yahoo_spot_options_fallback
 
 ## Channels
-- downside: watch heat=2.01 kr=['000660', '005930']
-- upside: high heat=3.3356 kr=['000660', '005930']
+- downside: watch heat=1.7775 kr=['000660', '005930']
+- upside: quiet heat=0.0 kr=[]
 - vol_up: quiet heat=0.0 kr=[]
 - vol_down: quiet heat=0.0 kr=[]
 
 ## Hit-rate (overnight open, any driver ≤−2%)
-- alert days: 106 / 249
-- frac_neg alert=0.7453 vs baseline=0.4819 (lift=0.2634)
-- mean alert R=-0.02092 baseline=0.00554
+- alert days: 106 / 248
+- frac_neg alert=0.7358 vs baseline=0.4718 (lift=0.264)
+- mean alert R=-0.02092 baseline=0.005541
 
 ## Recalibration suggestions
 - downside_hit_rate_mean=0.8145
 - keep_downside_emphasis=True
 
 ## Regime-proxy backtest (downside overnight)
-- n=298 mean=-0.029441 frac_neg=0.8255
+- n=298 mean=-0.029441 frac_neg=0.8188
 
 Tier A 고정 링크 (+ Tier B corr 발견, 하향 가중). 주체 특정 없음. 하방=실제 발화한 풋 우위/갭 스트레스×KR 링크 heat. IV 변화가 없으면 거래량만으로 vol-long/vol-short를 판정하지 않음. open30m_prior는 수익률 버킷 프록시(옵션 히스토리 아님).
