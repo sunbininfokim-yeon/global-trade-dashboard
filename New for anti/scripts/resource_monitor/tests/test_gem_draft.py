@@ -4,6 +4,7 @@ from copy import deepcopy
 from build import HISTORY_BASIS
 from fetch_gem import DATA
 from gem_draft import check_published, is_target, merge
+from metals import icmm_site
 from regional import HISTORY_REGION, LATER_DETAIL, REGIONS
 from validate import load_bundle
 
@@ -56,6 +57,16 @@ class GemDraftTests(unittest.TestCase):
 
     def test_conflicting_source_rows(self):
         self.assertEqual(self.files["audit/geo_check_report.json"]["north_america"]["conflicting_history"], [dict(id="M4638", year=2021)])
+
+    def test_saudi_detail_does_not_widen_the_icmm_scope(self):
+        # Otherwise cis_draft.py meets an unpublished smelter and stops for every region.
+        row = ["ICMM08715", "High", "Ras Al Khair Refinery", "Ras Al Khair Smelter", 27.5, 49.2, "Smelter; Refinery; Plant",
+               "Saudi Arabia", "Africa and the Middle East", "alumina", "aluminium", ""]
+        self.assertIsNone(icmm_site(row, "SAU"))
+        self.assertEqual(icmm_site(row, "ARE")["facility_type"], "smelter")
+        saudi = [f for f in self.files["countries/SAU.json"] if f["id"].startswith("icmm:")]
+        self.assertTrue(saudi)
+        self.assertTrue(all("group_names" not in f["detail"] for f in saudi))
 
 
 if __name__ == "__main__":
