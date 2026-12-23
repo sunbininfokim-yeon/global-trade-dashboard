@@ -4633,9 +4633,23 @@ const renderClimateWorldRight = async () => {
     if (climateRightContentEl) climateRightContentEl.innerHTML = '';
 };
 
+// A climate render awaits many files, and used to carry on after the user had
+// picked another view: it re-opened the forecast panel and replaced the map
+// layers there (2026-12-22: 원자재 -> 자원 모니터 on a phone left the crop map
+// on top, so no country or facility could be tapped). Each render takes a
+// number; a newer render or any setView() makes the older one stale, and it
+// stops at its next await instead of touching the screen.
+let climateRenderSeq = 0;
+const climateRenderGuard = () => {
+    const seq = ++climateRenderSeq;
+    return () => seq !== climateRenderSeq || currentCommodity !== 'climate';
+};
+
 const showClimateWorld = async () => {
+    const stale = climateRenderGuard();
     try {
     await loadClimateRegistry();
+    if (stale()) return;
     climateLevel = 'world';
     climateCountry = null;
     climateHover = null;
@@ -4653,7 +4667,9 @@ const showClimateWorld = async () => {
     climateSelectedRegion = null;
     setClimateMapLegend('world');
     await renderClimateWorldLeft();
+    if (stale()) return;
     await renderClimateWorldRight();
+    if (stale()) return;
     // World: left only — no right dashboard
     togglePanels({
         forecast: true,
@@ -4664,6 +4680,7 @@ const showClimateWorld = async () => {
     });
     if (selectedOceanRegion === SEA_ICE_ID) {
         await loadSeaIce();
+        if (stale()) return;
         renderSeaIcePanel();
     } else if (selectedOceanRegion) {
         const r = (sstRegionsDoc?.regions || []).find((x) => x.id === selectedOceanRegion);
@@ -4677,6 +4694,7 @@ const showClimateWorld = async () => {
     await loadSst();
     await loadSstRegions();
     await loadSeaIce();
+    if (stale()) return;
 
     const labels = Object.entries(CLIMATE_COUNTRIES).map(([name, cfg]) => {
         const coords = cfg.regions[0]?.coordinates;
@@ -4772,7 +4790,7 @@ const showClimateWorld = async () => {
     });
 
     refreshClimateCityTemps().then(() => {
-        if (climateLevel === 'world') renderClimateWorldLeft();
+        if (!stale() && climateLevel === 'world') renderClimateWorldLeft();
     });
     } catch (err) {
         console.error('[Climate] showClimateWorld failed', err);
@@ -4782,8 +4800,9 @@ window.showClimateWorld = showClimateWorld;
 
 const showClimateTooltip = async (info, name, cfg) => {
     const s = await climateCountrySummary(cfg);
-    if (climateLevel !== 'world') return;
     const g = await loadClimateGlobal();
+    // climateLevel is reset to 'world' on leaving, so it cannot tell alone.
+    if (climateLevel !== 'world' || currentCommodity !== 'climate') return;
     const tAnom = g?.map_temp_anomaly_seed?.[name];
     const color = s?.meanPct != null && s.meanPct < 0 ? '#fca5a5' : '#4ade80';
     positionTooltipAt(info);
@@ -4847,8 +4866,10 @@ const buildRegionPoints = async (cfg) => {
 };
 
 const showClimateCountry = async (countryName) => {
+    const stale = climateRenderGuard();
     try {
     await loadClimateRegistry();
+    if (stale()) return;
     const cfg = CLIMATE_COUNTRIES[countryName];
     if (!cfg) return;
 
@@ -4860,6 +4881,7 @@ const showClimateCountry = async (countryName) => {
     setClimateCommodityHeader('climate');
 
     const points = await buildRegionPoints(cfg);
+    if (stale()) return;
 
     currentViewTitle.textContent = `${cfg.label} ${cfg.iso || ''}`.trim();
     setModelStatusBadge(cfg);
@@ -4884,6 +4906,7 @@ const showClimateCountry = async (countryName) => {
     await loadSstRegions();
     await loadEnsoAnalogs();
     const admin1 = await loadAdmin1(cfg.iso);
+    if (stale()) return;
     // Req 4: the country drill is a workspace, not just a zoom. The map keeps
     // the same globe but frames the target with a HUD, dims every other
     // country, and labels each producing region on the sphere.
@@ -4989,6 +5012,7 @@ const showClimateCountry = async (countryName) => {
     setClimateRegionLabels(points);
 
     await renderCountryPanel(cfg, points);
+    if (stale()) return;
     // Stage 2: map full width, no right dashboard. renderCountryPanel opens it
     // when a region is selected (stage 3).
     togglePanels({
@@ -5010,8 +5034,12 @@ const fmtYield = (v, unit) => {
 };
 
 const renderCountryPanel = async (cfg, points = null) => {
+    // Runs inside showClimateCountry or from a region click; either way a
+    // newer render or a view change since the start makes this one stale.
+    const seq = climateRenderSeq;
     const fc = await loadClimateForecast(cfg);
     points = points || await buildRegionPoints(cfg);
+    if (seq !== climateRenderSeq) return;
     const regionFocus = climateSelectedRegion;
     const regionCfg = regionFocus
         ? cfg.regions.find((r) => r.name === regionFocus)
@@ -5203,6 +5231,7 @@ const renderCountryPanel = async (cfg, points = null) => {
                 <p style="font-size:10px;color:#64748b;">갱신: ${fc?.generated_at ? new Date(fc.generated_at).toLocaleString() : '—'}</p>`;
         }
     }
+    if (seq !== climateRenderSeq) return; // the gain/model/region cards awaited above
     // Stage 3 only: the dashboard appears when a producing region is chosen.
     // At country level the map keeps the full width.
     const showRight = !!regionCfg;
@@ -6148,11 +6177,14 @@ const resourceMonitorViewStateChange = (params) => {
     if (currentCommodity !== 'resource_monitor') return defaultDeckViewStateChange(params);
     currentViewState = clampGlobeView(params.viewState);
     deckgl.setProps({ viewState: currentViewState });
+    window.ResourceMonitor?.onZoom?.();
 };
 const resourceMonitorHost = () => ({
     ...exportControlsHost(),
     ScatterplotLayer,
+    PathLayer,
     isActive: () => currentCommodity === 'resource_monitor',
+    zoom: () => currentViewState.zoom,
     setMap(layers, onClick, onHover) {
         if (mapContainer) {
             mapContainer.style.display = 'block';
@@ -6199,9 +6231,9 @@ const resourceMonitorHost = () => ({
         currentViewState = clampGlobeView({ ...currentViewState, longitude: fit.longitude, latitude: fit.latitude, zoom: fit.zoom, transitionDuration: 450 });
         deckgl.setProps({ viewState: currentViewState });
     },
-    panTo(longitude, latitude) {
+    panTo(longitude, latitude, zoom = currentViewState.zoom) {
         if (currentCommodity !== 'resource_monitor') return;
-        currentViewState = clampGlobeView({ ...currentViewState, longitude, latitude, transitionDuration: 350 });
+        currentViewState = clampGlobeView({ ...currentViewState, longitude, latitude, zoom, transitionDuration: 350 });
         deckgl.setProps({ viewState: currentViewState });
     },
     resetView() {
@@ -6530,6 +6562,7 @@ const updatePageMeta = (target) => {
 };
 
 const setView = (target) => {
+    climateRenderSeq += 1; // any navigation invalidates a climate render in flight
     updatePageMeta(target);
     // No view has a historical lookup yet; every one shows its source periods
     // (#602 A10). Was disabled only for observed-only commodities.
