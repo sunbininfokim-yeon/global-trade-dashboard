@@ -4,8 +4,8 @@
 
 ## 결과
 
-- PortWatch 1,661곳 중 1,324곳을 NGA World Port Index(2026-11-06판)와 연결(79.7%, 입출항 추정 톤 기준 78%).
-- 값이 있는 항만 1,325곳: 부두 수심 1,303곳, 최대 흘수 520곳. 값이 없는 나라: AZE, KAZ, MDA, TKM. 국가별 수는 `summary.by_country`.
+- PortWatch 1,661곳 중 1,327곳을 NGA World Port Index(2026-11-06판)와 연결(79.9%, 입출항 추정 톤 기준 78%).
+- 값이 있는 항만과 부두 수심·최대 흘수별 수는 `summary`. 값이 없는 나라: AZE, KAZ, MDA, TKM. 국가별 수는 `summary.by_country`.
 - 항만 당국·운영사 문서 값이 있는 항만 13곳: Dampier, Port Walcott, Hay Point, Abbot Point, Gladstone, Weipa, Tubarao, Itaqui(Ponta da Madeira), Richards Bay, Ras Tanura, Juaymah, Yanbu(King Fahd), Novorossiysk.
 - 선형 제원 8개: capesize, panamax, supramax, handysize, vlcc, suezmax, aframax, mr.
 
@@ -29,3 +29,15 @@
 - 연결하지 않은 큰 항만: Singapore, Ningbo, Yangshan, New York, Dalian, Jubail, Tanjung Priok 등.
 - 사용자 지시(2026-12-23): 주요 항로 중심으로 한다. 더 필요한 항만은 요청이 오면 `config/port_limits_official.json`에 추가한다.
 - 자동 실행은 없다. 필요하면 `python -m shipping_capacity.port_limits`를 돌린다. 받지 못하면 이전 파일을 그대로 둔다.
+
+## 병합 후 수정 (PR #1440 리뷰, 2026-12-23)
+
+- 흘수가 모든 부두보다 4m 이상 깊은 항만도 `wpi_contradiction`으로 표시. 전에는 반대 방향만 봐서 Prince Rupert, Mongstad 같은 항만이 빠졌다.
+- 항만 안과 해상 터미널의 흘수 한도가 다른 항만(Mundra 등)은 그 이유를 적어 같은 코드로 표시. 화면은 항만 안 값만 읽으므로 유조선 판정에 쓰면 안 된다.
+- 길이·폭·흘수 비율이 배로서 불가능한 값은 뺌(Salvador 길이 33.3m, Pohang 70.7m, Busan 139.7m 등).
+- 연결 규칙: 이름이 맞는 더 가까운 항만이 있으면 먼 쪽에 붙이지 않는다(Fukui, Progreso, Nhava Sheva 수정). 괄호의 구역명이 맞지 않으면 5km 안에서만 연결(Guangzhou (Nansha) 해제). 이름·코드는 같지만 먼 항만은 `too_far`.
+- Port Walcott 출항 수로 15.6m 추가. Juaymah 원유 계류시설에 진입 수로 21.30m 조건 추가. 둘 다 `official_condition`.
+- 모르는 국가 이름이 나오면 수집을 멈춘다. `--wpi-file`에는 `--wpi-url`이 필요하고, 날짜가 없는 CSV는 `--wpi-release`도 필요하다.
+- 주간 항만 갱신으로 작은 항만이 빠져도 일일 해운 테스트가 멈추지 않게 함.
+
+화면에 남은 일: 유조선 판정에 `max_vessel_offshore`를 쓰면 해상 터미널이 있는 항만도 판정할 수 있다. `official_condition`은 아직 화면에 나오지 않는다. Juaymah는 VLCC가 조건 없이 들어가는 것으로 보인다.

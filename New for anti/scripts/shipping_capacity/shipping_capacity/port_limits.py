@@ -15,7 +15,7 @@ dropped. Most depths are the lower edge of the 5-foot bands the older editions
 printed as letters (1.8, 3.4 ... 23.2 m); those keys are listed in ``coded``. A
 coded 9.4 means somewhere in that band, and a coded 23.2 means 23.2 or deeper.
 
-Run: ``python -m shipping_capacity.port_limits [--wpi-file UpdatedPub150.csv]``.
+Run: ``python -m shipping_capacity.port_limits [--wpi-file F --wpi-url U]``.
 If the index cannot be fetched nothing is written and the old file stays.
 """
 
@@ -67,10 +67,17 @@ BAND_WIDTH = 1.6
 # Offshore oil terminals really do sit in hundreds of metres of water.
 IMPLAUSIBLE = {"cargo_pier": 30, "lng_terminal": 30, "length_m": 460, "beam_m": 80, "draft_m": 30}
 
+# Ships are 3 to 13 times as long as wide, at least 7 times as long as deep and
+# wider than deep. "33.3 m long, 48.4 m wide" is a lost digit, not a limit.
+LENGTH_TO_BEAM = (3, 13)
+LENGTH_TO_DRAFT = 7
+
 ITEMS = {"max_draft", "depth", "max_dwt", "max_loa", "max_beam"}
 NEAR_KM = 60
 LOCODE_KM, LOCODE_ONLY_KM = 30, 10
 NAME_KM, NAME_CONFLICT_KM = 15, 10
+QUALIFIER_KM = 5  # "Guangzhou (Nansha)" against a plain "Guangzhou"
+CLEARLY_NEARER_KM = 3
 
 ISO3 = {
     "Albania": "ALB", "Algeria": "DZA", "Angola": "AGO", "Argentina": "ARG", "Australia": "AUS", "Bahrain": "BHR",
@@ -81,7 +88,7 @@ ISO3 = {
     "Dominican Republic": "DOM", "Ecuador": "ECU", "Egypt": "EGY", "El Salvador": "SLV", "Equatorial Guinea": "GNQ",
     "Eritrea": "ERI", "Estonia": "EST", "Fiji": "FJI", "Finland": "FIN", "France": "FRA", "French Guiana": "GUF",
     "Gabon": "GAB", "Georgia": "GEO", "Germany": "DEU", "Ghana": "GHA", "Greece": "GRC", "Greenland": "GRL",
-    "Grenada": "GRD", "Guatemala": "GTM", "Guinea": "GIN", "Guyana": "GUY", "Honduras": "HND", "Hong Kong": "HKG",
+    "Grenada": "GRD", "Guatemala": "GTM", "Guinea": "GIN", "Guyana": "GUY", "Honduras": "HND", "Hong Kong": "HKG", "Isle of Man": "GBR",
     "India": "IND", "Indonesia": "IDN", "Iran": "IRN", "Iraq": "IRQ", "Ireland": "IRL", "Israel": "ISR", "Italy": "ITA",
     "Jamaica": "JAM", "Japan": "JPN", "Jordan": "JOR", "Kenya": "KEN", "Kuwait": "KWT", "Latvia": "LVA",
     "Liberia": "LBR", "Libya": "LBY", "Lithuania": "LTU", "Madagascar": "MDG", "Malaysia": "MYS", "Mauritania": "MRT",
@@ -94,6 +101,23 @@ ISO3 = {
     "Sweden": "SWE", "Syria": "SYR", "Taiwan": "TWN", "Tanzania": "TZA", "Thailand": "THA", "Timor-Leste": "TLS",
     "Trinidad and Tobago": "TTO", "Tunisia": "TUN", "Turkey": "TUR", "Ukraine": "UKR", "United Arab Emirates": "ARE",
     "United Kingdom": "GBR", "United States": "USA", "Uruguay": "URY", "Venezuela": "VEN", "Vietnam": "VNM", "Yemen": "YEM",
+}
+
+
+# In the index, but not in any country PortWatch gives us. A name in neither list
+# is a renamed country, and its ports would vanish without a word.
+NOT_COVERED = {
+    "American Samoa", "Antarctica", "Antigua and Barbuda", "Aruba", "Belize", "Bermuda", "Bosnia and Herzegovina",
+    "British Indian Ocean Territory", "British Virgin Islands", "Cabo Verde", "Caribbean Netherlands", "Cayman Islands",
+    "Christmas Island", "Comoros", "Cook Islands", "Djibouti", "Dominica", "Falkland Islands (Islas Malvinas)", "Faroe Islands",
+    "Federated States of Micronesia", "French Polynesia", "Gibraltar", "Guadeloupe", "Guam", "Guernsey", "Guinea-Bissau", "Haiti",
+    "Iceland", "Jersey", "Johnson Atoll", "Kiribati", "Lebanon", "Macau", "Maldives", "Malta", "Marshall Islands", "Martinique",
+    "Mauritius", "Midway Islands", "Monaco", "Nauru", "Niue", "Norfolk Island", "North Korea", "Northern Mariana Islands", "Palau",
+    "Paraguay", "Reunion", "Saint Helena, Ascension, and Tristan da Cunha", "Saint Kitts and Nevis", "Saint Lucia",
+    "Saint Pierre and Miquelon", "Saint Vincent and the Grenadines (Windward Islands)", "Samoa", "Sao Tome and Principe",
+    "Seychelles", "Sint Maarten", "Somalia", "South Georgia and South Sandwich Islands", "Svalbard", "The Bahamas", "The Gambia",
+    "Togo", "Tonga", "Turks and Caicos Islands", "Tuvalu", "U.S. Virgin Islands", "Vanuatu", "Wake Island", "Wallis and Futuna",
+    "Western Sahara",
 }
 
 
@@ -118,7 +142,9 @@ def km(a: Iterable[float], b: Iterable[float]) -> float:
 
 
 GENERIC = {"port", "porto", "puerto", "pelabuhan", "of", "the", "de", "do", "da", "del", "el", "al", "terminal", "harbour",
-           "harbor", "city", "oil", "marine", "lng", "ko", "new", "north", "south", "east", "west"}
+           "harbor", "city", "oil", "marine", "lng", "ko", "hang", "gang", "kang", "new", "north", "south", "east", "west"}
+# Only words that mean "port": "Fukui Ko" is Fukui, but "North Fukui" is not.
+PORT_WORDS = {"port", "porto", "puerto", "pelabuhan", "harbour", "harbor", "ko", "hang", "gang", "kang", "of", "the", "de", "do", "da", "del"}
 
 
 def aliases(*names: Any) -> list[tuple[str, ...]]:
@@ -140,7 +166,7 @@ def same_name(a: list[tuple[str, ...]], b: list[tuple[str, ...]]) -> int:
             kx, ky = [w for w in x if w not in GENERIC], [w for w in y if w not in GENERIC]
             if not kx or not ky:
                 continue
-            if x == y:
+            if [w for w in x if w not in PORT_WORDS] == [w for w in y if w not in PORT_WORDS]:
                 return 2
             short, long = sorted((set(kx), set(ky)), key=len)
             jx, jy = "".join(kx), "".join(ky)
@@ -178,6 +204,9 @@ def wpi_csv(body: bytes) -> tuple[list[dict[str, str]], str | None]:
 
 def prepare(rows: list[dict[str, str]]) -> dict[str, list[dict[str, Any]]]:
     by: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    unknown = {r["Country Code"].strip() for r in rows} - set(ISO3) - NOT_COVERED
+    if unknown:
+        raise ValueError(f"country names not known here, their ports would be lost: {sorted(unknown)}")
     for i, r in enumerate(rows):
         iso3 = ISO3.get(r["Country Code"].strip())
         if iso3:
@@ -190,8 +219,13 @@ def evidence(port: dict[str, Any], w: dict[str, Any]) -> dict[str, Any]:
     d = km(port["coordinates"], w["xy"])
     code, name = locode(port.get("locode")), same_name(aliases(port["name"]), w["names"])
     same_code = code == w["locode"] if code and w["locode"] else None
+    # A named part of a port ("Nansha") must not take figures from the main harbour.
+    part = re.search(r"\((?!US-)([^)]+)\)", port["name"])  # "(US-TX)" is only a state
+    other_part = part and d > QUALIFIER_KM and not same_name(aliases(part[1]), w["names"])
     rank = 0
-    if same_code and name and d <= LOCODE_KM:
+    if other_part:
+        pass
+    elif same_code and name and d <= LOCODE_KM:
         rank = 3
     elif same_code and d <= LOCODE_ONLY_KM:
         rank = 2
@@ -203,14 +237,20 @@ def evidence(port: dict[str, Any], w: dict[str, Any]) -> dict[str, Any]:
 def pick(cands: list[dict[str, Any]]) -> tuple[dict[str, Any] | None, str]:
     good = [c for c in cands if c["rank"]]
     if not good:
-        return None, "no_shared_code_or_name"
+        return None, "too_far" if any(c["locode"] or c["name"] for c in cands) else "no_shared_code_or_name"
     top = max(c["rank"] for c in good)
     best = [c for c in good if c["rank"] == top]
     if len(best) > 1:
         exact = [c for c in best if c["name"] == 2]
-        best = exact if len(exact) == 1 else best
-    # The code points at one WPI port and the name at another.
-    if len(best) > 1 or (top == 2 and len(good) > 1):
+        best = exact or best
+    if len(best) > 1:
+        a, b = sorted(best, key=lambda c: c["km"])[:2]
+        if b["km"] - a["km"] < CLEARLY_NEARER_KM:
+            return None, "several_wpi_ports"
+        best = [a]
+    # The code points at one WPI port and the name at another, or a port that
+    # also fits by name lies clearly nearer.
+    if (top == 2 and len(good) > 1) or any(best[0]["km"] - c["km"] >= CLEARLY_NEARER_KM for c in good):
         return None, "several_wpi_ports"
     return best[0], ""
 
@@ -234,6 +274,9 @@ def match(ports: list[tuple[str, dict[str, Any]]], wpi: dict[str, list[dict[str,
             found[p["portid"]] = hit
         elif why == "several_wpi_ports":
             review.append({"portid": p["portid"], "code": why, "reason": "Fits several: " + "; ".join(label(c) for c in near if c["rank"])})
+        elif why == "too_far":
+            alike = next(c for c in near if c["locode"] or c["name"])
+            review.append({"portid": p["portid"], "code": why, "reason": "Same code or name, but too far or another part of the port: " + label(alike)})
         else:
             review.append({"portid": p["portid"], "code": why, "reason": "Nearest shares no code or name: " + label(near[0])})
     # One WPI port may serve only one PortWatch port.
@@ -270,6 +313,21 @@ def wpi_values(portid: str, c: dict[str, Any]) -> tuple[dict[str, Any], list[dic
             out[key] = v
         return out
 
+    def ship(fields: dict[str, str]) -> dict[str, float]:
+        out = read(fields)
+        length, beam, draft = (out.get(k) for k in ("length_m", "beam_m", "draft_m"))
+        bad = set()
+        if length and beam and not LENGTH_TO_BEAM[0] <= length / beam <= LENGTH_TO_BEAM[1]:
+            bad |= {"length_m", "beam_m"}
+        if length and draft and length / draft < LENGTH_TO_DRAFT:
+            bad.add("length_m")
+        if beam and draft and beam < draft:
+            bad.add("beam_m")
+        if bad:
+            review.append({"portid": portid, "code": "implausible_wpi_value",
+                           "reason": "No ship has these proportions, left out: " + ", ".join(f"{fields[k]} = {out[k]:g}" for k in fields if k in bad)})
+        return {k: v for k, v in out.items() if k not in bad}
+
     depth = read(DEPTHS)
     entry = {
         "wpi_number": int(float(row[WPI_NUMBER])),
@@ -277,8 +335,8 @@ def wpi_values(portid: str, c: dict[str, Any]) -> tuple[dict[str, Any], list[dic
         "match": {"km": round(c["km"], 1), "locode": c["locode"], "name": bool(c["name"])},
         "depth_m": depth,
         "coded": [k for k, v in depth.items() if v in BANDS],
-        "max_vessel": read(VESSEL),
-        "max_vessel_offshore": read(OFFSHORE),
+        "max_vessel": ship(VESSEL),
+        "max_vessel_offshore": ship(OFFSHORE),
         "harbor_size": row.get("Harbor Size", "").strip(),
         "facilities": [h.split(" - ", 1)[1].lower().replace("-", "_").replace(" ", "_") for h in row
                        if h.startswith("Facilities - ") and row[h].strip() == "Yes"],
@@ -300,10 +358,19 @@ def contradictions(portid: str, entry: dict[str, Any]) -> list[dict[str, Any]]:
     """Index figures that cannot both describe the port today. Port Hedland's
     11.8 m draft beside a 17.1 m pier would shut out the ships that use it."""
     depth, draft = entry.get("depth_m", {}), entry.get("max_vessel", {}).get("draft_m")
+    offshore = entry.get("max_vessel_offshore", {}).get("draft_m")
     out = []
-    berth = max((depth[k] for k in ("cargo_pier", "oil_terminal", "lng_terminal") if k in depth), default=None)
+    piers = max((depth[k] for k in ("cargo_pier", "lng_terminal") if k in depth), default=0)
+    oil = depth.get("oil_terminal", 0)
+    berth = max(piers, oil)
+    if draft and offshore and offshore > draft:
+        # Not a mistake, but one draft cannot stand for both.
+        out.append(f"max draft {draft:g} m in the harbour and {offshore:g} m at an offshore terminal")
+        berth = piers
     if draft and berth and berth - draft >= 4:
         out.append(f"max draft {draft:g} m but a berth {berth:g} m deep")
+    if draft and berth and berth != max(BANDS) and draft - berth - (BAND_WIDTH if berth in BANDS else 0) >= 4:
+        out.append(f"max draft {draft:g} m but no berth deeper than {berth:g} m")
     channel = depth.get("channel")
     if draft and channel and draft - channel - (BAND_WIDTH if channel in BANDS else 0) >= 4:
         out.append(f"max draft {draft:g} m through a channel {channel:g} m deep")
@@ -391,12 +458,18 @@ def summarize(ports: list[tuple[str, dict[str, Any]]], out: dict[str, Any], foun
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--wpi-file", type=Path, help="CSV or zip already downloaded from msi.nga.mil")
+    ap.add_argument("--wpi-url", help="where --wpi-file was downloaded from")
+    ap.add_argument("--wpi-release", help="edition date of --wpi-file, needed for a bare CSV")
     ap.add_argument("--output", type=Path, default=OUTPUT)
     args = ap.parse_args(argv)
+    if args.wpi_file and not args.wpi_url:
+        ap.error("--wpi-file needs --wpi-url, so the edition can be traced")
     cfg = json.loads(OFFICIAL.read_text(encoding="utf-8"))
     try:
-        body, url, modified = (args.wpi_file.read_bytes(), WPI_URLS[-1], None) if args.wpi_file else fetch_wpi()
+        body, url, modified = (args.wpi_file.read_bytes(), args.wpi_url, args.wpi_release) if args.wpi_file else fetch_wpi()
         rows, released = wpi_csv(body)
+        if not (released or modified):
+            raise ValueError("no edition date; pass --wpi-release")
     except Exception as exc:
         print(f"::error::World Port Index not read, previous file kept: {exc}", file=sys.stderr)
         return 1

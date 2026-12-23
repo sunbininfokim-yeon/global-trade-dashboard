@@ -51,7 +51,7 @@ class Tests(unittest.TestCase):
 
     def test_a_far_port_with_the_same_code_is_not_joined(self):
         found, review = joined([port("port1", "Alpha", 150, -20, "AU ALP")], [wpi("Alpha", 150.4, -20, "AU ALP")])
-        self.assertEqual((found, review[0]["code"]), ({}, "no_shared_code_or_name"))
+        self.assertEqual((found, review[0]["code"]), ({}, "too_far"))
 
     def test_distance_alone_never_joins(self):
         found, review = joined([port("port1", "Alpha", 150, -20)], [wpi("Omega", 150, -20)])
@@ -84,6 +84,46 @@ class Tests(unittest.TestCase):
         self.assertEqual((e["max_vessel"]["draft_m"], e["official"][0]["value"]), (11.8, 19.0))
         self.assertEqual(e["official"][0]["url"], "https://example.org/a.pdf")
         self.assertEqual({r["code"] for r in d["review"]}, {"wpi_contradiction", "wpi_vs_official"})
+
+    def test_a_draft_deeper_than_every_berth_is_a_contradiction(self):
+        flag = lambda **e: [r["reason"] for r in L.contradictions("port1", {"depth_m": {"cargo_pier": e["pier"]}, "max_vessel": {"draft_m": e["draft"]}})]  # noqa: E731
+        self.assertTrue(flag(pier=11.0, draft=20.0))
+        self.assertEqual(flag(pier=11.0, draft=14.0), [])
+        self.assertEqual(flag(pier=23.2, draft=29.0), [])  # 23.2 or deeper
+
+    def test_offshore_terminal_is_named_as_the_reason(self):
+        e = {"depth_m": {"cargo_pier": 17.5, "oil_terminal": 32.0}, "max_vessel": {"draft_m": 17.3}, "max_vessel_offshore": {"draft_m": 25.0}}
+        reasons = [r["reason"] for r in L.contradictions("port1", e)]
+        self.assertEqual(len(reasons), 1)
+        self.assertIn("offshore", reasons[0])
+
+    def test_ship_sizes_with_a_lost_digit_are_dropped(self):
+        d = built([port("port1", "Alpha", 150, -20, "AU ALP")], [wpi("Alpha", 150, -20, "AU ALP", length_m=33.3, beam_m=48.4, draft_m=14.7)])
+        self.assertEqual(d["ports"]["port1"]["max_vessel"], {"draft_m": 14.7})
+        self.assertEqual(d["review"][0]["code"], "implausible_wpi_value")
+
+    def test_nearest_of_two_spellings(self):
+        found, _ = joined([port("port1", "Fukui", 150, -20, "AU FKJ")], [wpi("Fukui", 150.15, -20, "AU FKJ"), wpi("Fukui Ko", 150.01, -20, "AU FKJ")])
+        self.assertEqual(found["port1"]["wpi"]["row"]["Main Port Name"], "Fukui Ko")
+
+    def test_a_nearer_port_that_fits_by_name_blocks_the_join(self):
+        found, review = joined([port("port1", "Mumbai-Jawaharlal Nehru", 150, -20, "AU BOM")],
+                               [wpi("Mumbai", 150.09, -20, "AU BOM"), wpi("Jawaharlal Nehru Port", 150.03, -20, "AU NSA")])
+        self.assertEqual((found, review[0]["code"]), ({}, "several_wpi_ports"))
+
+    def test_a_named_part_does_not_take_the_main_harbour(self):
+        found, review = joined([port("port1", "Guangzhou (Nansha)", 150, -20, "AU CAN")], [wpi("Guangzhou", 150.2, -20, "AU CAN")])
+        self.assertEqual((found, review[0]["code"]), ({}, "too_far"))
+        found, _ = joined([port("port1", "Houston (US-TX)", 150, -20, "AU HOU")], [wpi("Houston", 150.12, -20, "AU HOU")])
+        self.assertIn("port1", found)
+
+    def test_an_unknown_country_name_stops_the_run(self):
+        with self.assertRaises(ValueError):
+            L.prepare([wpi("Alpha", 150, -20, country="Atlantis")])
+
+    def test_local_file_needs_its_origin(self):
+        with self.assertRaises(SystemExit), mock.patch("sys.stderr"):
+            L.main(["--wpi-file", "x.csv"])
 
     def test_deepest_band_means_or_deeper(self):
         entry = {"depth_m": {"oil_terminal": 23.2}, "official": [{"item": "depth", "value": 27.0}]}
@@ -119,7 +159,8 @@ class Tests(unittest.TestCase):
         ids = {p["portid"] for c in json.loads(L.PORTS.read_text(encoding="utf-8"))["countries"] for p in c["ports"]}
         classes = {c["id"] for c in json.loads(L.CLASSES.read_text(encoding="utf-8"))["classes"]}
         self.assertLessEqual({c["id"] for c in data["vessel_classes"]}, classes)
-        self.assertLessEqual(set(data["ports"]), ids)
+        # The port list is refreshed weekly on its own, so a small port may have left it.
+        self.assertGreater(len(set(data["ports"]) & ids), 0.9 * len(data["ports"]))
         for e in data["ports"].values():
             for v in (*e.get("depth_m", {}).values(), *e.get("max_vessel", {}).values(), *(r["value"] for r in e.get("official", []))):
                 self.assertGreater(v, 0)
