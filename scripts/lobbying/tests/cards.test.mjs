@@ -179,6 +179,7 @@ test('incremental: loads only activities of changed records', async () => {
   const cards = await loadCards(db, 0, '2026-12-10T06:00:00.000Z');
   assert.equal(cards.filter(c => c.source === 'lda').length, 1);
   assert.ok(paths[0].startsWith('lobby_records?select=record_id') && paths[0].includes('updated_at=gte.2026-12-10T06:00:00.000Z'));
+  assert.ok(paths[0].includes('order=updated_at.asc,record_id.asc'), 'pages follow the (source, updated_at, record_id) index');
   assert.ok(paths[1].includes('record_id=in.("lda:x")'));
   assert.ok(paths.some(p => p.startsWith('lobby_current_units?')), 'FARA is always read whole');
 });
@@ -212,6 +213,22 @@ test('write: saves the cursor after each batch and stops at the deadline', async
   assert.equal(stopped.complete, false);
   assert.equal(stopped.cards_left, 1200);
   assert.equal(calls.length, 0, 'nothing written past the deadline');
+});
+
+test('incremental: next page starts after the last (updated_at, record_id)', async () => {
+  const { loadCards } = await import('../embed_cards.mjs');
+  const paths = [];
+  const full = Array.from({ length: 1000 }, (_, i) => ({ record_id: 'lda:' + String(i).padStart(4, '0'), updated_at: '2026-12-20T00:00:00+00:00' }));
+  const db = async path => {
+    paths.push(decodeURIComponent(path));
+    if (!path.startsWith('lobby_records')) return [];
+    return paths.filter(p => p.startsWith('lobby_records')).length === 1 ? full : [];
+  };
+  await loadCards(db, 0, '2026-12-10T06:00:00.000Z');
+  const second = paths.filter(p => p.startsWith('lobby_records'))[1];
+  assert.ok(second, 'a full page asks for the next one');
+  assert.ok(second.includes('updated_at=gte.2026-12-20T00:00:00+00:00'));
+  assert.ok(second.includes('or=(updated_at.gt."2026-12-20T00:00:00+00:00",and(updated_at.eq."2026-12-20T00:00:00+00:00",record_id.gt."lda:0999"))'));
 });
 
 test('parent companies: US subsidiaries get the parent country', async () => {

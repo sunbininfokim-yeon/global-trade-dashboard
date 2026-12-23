@@ -16,12 +16,16 @@ from __future__ import annotations
 import html as _html
 import re
 import subprocess
+from datetime import date
 from email.utils import parsedate_to_datetime
 from typing import Any, Callable
 from urllib.parse import urljoin
 
 GOVDELIVERY = "https://public.govdelivery.com/topics/USTREAS_49/feed.rss"
 PRESS_LIST = "https://home.treasury.gov/news/press-releases"
+REFUNDING_DOCS = ("https://home.treasury.gov/policy-issues/financing-the-government/quarterly-refunding/"
+                  "most-recent-quarterly-refunding-documents")
+SAME_RELEASE_DAYS = 30      # one release reaches us from two sources a day or so apart; the next quarter's is ~90 away
 
 KINDS = [  # (kind, label, title pattern) -- first match wins
     ("buyback", "바이백", re.compile(r"buyback", re.I)),
@@ -87,7 +91,17 @@ def update(store: list[dict[str, Any]], fresh: list[dict[str, Any]], page_text: 
            today: str) -> list[dict[str, Any]]:
     """Add the new items of `fresh` to `store` (newest first). The text of a release is read only when its
     title alone does not settle it (speeches and unclassified releases), and only once."""
-    seen = {_key(x["title"]) for x in store} | {x["url"] for x in store}
+    urls = {x["url"] for x in store}
+    titles: dict[str, list[str]] = {}
+    for x in store:
+        titles.setdefault(_key(x["title"]), []).append(x["date"])
+
+    def stored(key: str, f: dict[str, Any]) -> bool:
+        # The TBAC report and the borrowing estimates carry the same title every quarter: a matching title is
+        # the same release only when the dates are close.
+        near = any(abs((date.fromisoformat(f["date"]) - date.fromisoformat(d)).days) <= SAME_RELEASE_DAYS for d in titles.get(key, []))
+        return near or f["url"] in urls
+
     added = []
     by_title: dict[str, dict] = {}
     for f in fresh:                              # one entry per release; the Treasury URL beats the GovDelivery one
@@ -98,7 +112,7 @@ def update(store: list[dict[str, Any]], fresh: list[dict[str, Any]], page_text: 
         elif "home.treasury.gov" in f["url"] and "home.treasury.gov" not in cur["url"]:
             cur.update(url=f["url"], source=f["source"])
     for k, f in by_title.items():
-        if k in seen or f["url"] in seen:
+        if stored(k, f):
             continue
         kind, terms = classify(f["title"], None)
         if kind in (None, "speech"):
@@ -114,6 +128,31 @@ def update(store: list[dict[str, Any]], fresh: list[dict[str, Any]], page_text: 
         added.append({"date": f["date"], "title": f["title"], "url": f["url"], "kind": kind, "kind_ko": KIND_KO[kind],
                       "terms": terms[:8], "source": f.get("source"), "seen_on": today})
     return sorted(added + store, key=lambda x: (x["date"], x["title"]), reverse=True)
+
+
+def parse_refunding_links(page: str) -> list[str]:
+    """Press releases the quarterly refunding documents page points to: statement, TBAC report, TBAC minutes."""
+    return sorted({urljoin(PRESS_LIST, h) for h in re.findall(r"href=[\"']?(/news/press-releases/[a-z]{2}\d+)", page)})
+
+
+def parse_release(page: str, url: str) -> dict[str, Any] | None:
+    day = re.search(r'<time[^>]*datetime="?(\d{4}-\d{2}-\d{2})', page)
+    title = re.search(r"<title>(.*?)(?:\s*\|\s*U\.S\. Department of the Treasury)?\s*</title>", page, re.S)   # the h1 is the site logo
+    if not day or not title:
+        return None
+    return {"date": day.group(1), "title": _clean(title.group(1)), "url": url, "source": "treasury"}
+
+
+def fetch_refunding(known: set[str]) -> list[dict[str, Any]]:
+    """The refunding page keeps the whole quarter's documents, so a release that slipped past the two short lists is
+    still found. Only releases not stored yet are opened."""
+    out = []
+    for url in parse_refunding_links(_curl(REFUNDING_DOCS)):
+        if url not in known:
+            item = parse_release(_curl(url), url)
+            if item:
+                out.append(item)
+    return out
 
 
 def fetch_fresh() -> tuple[list[dict[str, Any]], list[str]]:
