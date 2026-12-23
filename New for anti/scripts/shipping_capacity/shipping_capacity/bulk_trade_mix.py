@@ -290,9 +290,17 @@ def sea_share(config: dict[str, Any], seg: str, origin: str, dest: str) -> tuple
     return 1.0, None
 
 
-def port_for(country: dict[str, Any] | None, seg: str, partner_group: str | None) -> str | None:
+def port_for(country: dict[str, Any] | None, seg: str, partner_group: str | None,
+             partner: str | None = None, role: str | None = None) -> str | None:
+    """Port a country uses for a cargo. ``port_overrides`` come first: they can depend on the
+    partner country and on the direction (role "export" or "import")."""
+
     if not country:
         return None
+    for rule in country.get("port_overrides") or []:
+        if (seg in rule["segments"] and partner in rule["partners"]
+                and rule.get("role") in (None, role)):
+            return rule["port"]
     if partner_group and partner_group in (country.get("ports_by_dest_group") or {}):
         return country["ports_by_dest_group"][partner_group]
     return (country.get("ports") or {}).get(seg, country.get("port"))
@@ -419,7 +427,7 @@ def needed_lanes(config: dict[str, Any], mat: dict[str, Any]) -> set[tuple[str, 
         share, _ = sea_share(config, seg, origin, dest)
         if not o or not d or share <= 0 or cell["t"] * share < MIN_LANE_T:
             continue
-        a, b = port_for(o, seg, d["group"]), port_for(d, seg, o["group"])
+        a, b = port_for(o, seg, d["group"], dest, "export"), port_for(d, seg, o["group"], origin, "import")
         if a and b and a != b:
             out.add((a, b, seg, origin, dest))
     return out
@@ -681,7 +689,7 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
         if sea_t < MIN_LANE_T:
             tot["small_t"] += sea_t  # counted, not drawn or routed
             continue
-        a, b = port_for(o, seg, d["group"]), port_for(d, seg, o["group"])
+        a, b = port_for(o, seg, d["group"], dest, "export"), port_for(d, seg, o["group"], origin, "import")
         base = lane_by_key.get(lane_key(a, b)) if a and b and a != b else None
         if not base:
             tot["unrouted_t"] += sea_t

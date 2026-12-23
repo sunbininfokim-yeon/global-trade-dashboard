@@ -3452,9 +3452,95 @@
     return `<path d="${d}" fill="${fill}" stroke="${r ? '#9f1239' : '#334155'}" stroke-width="${r ? 0.7 : 0.4}"${r?.partial ? ' stroke-dasharray="2 1.5"' : ''}${r ? ` data-gflow-riskcountry="${escapeHtml(iso3)}"` : ''}${pickable ? ` data-gflow-country="${escapeHtml(iso3)}" class="mix-country"` : ''}>${tip}</path>`;
   }).join('');
 
+  // ---- voyage box under the flow maps: distance, sailing days, round trip and
+  // how often a ship leaves. Usual days = distance / speed + weather allowance, not a carrier schedule.
+  // Container: page speed 16 kn; fast speed and port days from the capacity model's
+  // deep-sea container routes (up to 18.5 kn, 8–10 port days a loop). Under 3,000 nm the
+  // 4 port days and the 2,000 TEU ship are plain assumptions, stated on screen.
+  const BOX_VOYAGE = { speedKn: 16, fastKn: 18.5, longNm: 3000, portDaysLong: 9, portDaysShort: 4, shipTeuLong: 10000, shipTeuShort: 2000, load: 0.8 };
+  const seaDaysAt = (nm, kn) => nm / (kn * 24);
+  // Weather allowance on sailing days, by lane, ship size and departure month: wave climatology
+  // on the lane (sea_state_monthly_v1.json) -> speed loss. Lanes without wave data fall back to the
+  // flat 5–10% voyage estimates usually add. A weekly file only needs its own periods here.
+  const loadSeaState = lazyJson('/public/data/sea_state_monthly_v1.json');
+  let seaState = null;
+  let flowMonth = new Date().getMonth() + 1;
+  const SEA_FLAT = { typical: 0.05, rough: 0.10, hs: null };
+  const seaMargin = (lane, ship, month = flowMonth) => {
+    const row = lane && ship && seaState?.lanes?.[ship.startsWith('box') ? 'box' : 'bulk']?.[lane.key || `${lane.a}|${lane.b}`];
+    const c = seaState?.ships?.[ship];
+    const k = asArray(seaState?.periods).indexOf(month);
+    if (!row || !c || k < 0) return SEA_FLAT;
+    const extra = ([m1, m2]) => { const loss = Math.min(0.4, c[0] * m1 + c[1] * m2); return loss / (1 - loss); };
+    // The wave model has no Mediterranean, Red Sea or Gulf: that part of a lane keeps the flat allowance.
+    const share = row.c ?? 1;
+    const mixed = (v, flat) => share * v + (1 - share) * flat;
+    return { typical: mixed(extra(row.t[k]), SEA_FLAT.typical), rough: mixed(extra(row.r[k]), SEA_FLAT.rough), hs: row.hs[k], share };
+  };
+  const usualDays = (nm, kn, lane, ship, month) => seaDaysAt(nm, kn) * (1 + seaMargin(lane, ship, month).typical);
+  const roughDays = (nm, kn, lane, ship) => seaDaysAt(nm, kn) * (1 + seaMargin(lane, ship).rough);
+  const boxShip = nm => nm >= BOX_VOYAGE.longNm ? 'box_long' : 'box_short';
+  const boxDays = (lane, kn = BOX_VOYAGE.speedKn, month) => usualDays(lane.distance_nm, kn, lane, boxShip(lane.distance_nm), month);
+  const preciseDays = d => formatNumber(d, d < 15 ? 1 : 0);
+  const monthSelect = () => `<label>출항월 <select class="shipping-select" data-flow-month-select>${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}"${i + 1 === flowMonth ? ' selected' : ''}>${i + 1}월</option>`).join('')}</select></label>`;
+  // The lane's twelve months side by side; pressing one switches every duration on the page to it.
+  const monthStrip = (nm, kn, lane, ship) => {
+    if (seaMargin(lane, ship).hs === null) return '<p class="shipping-note">이 항로는 파고 자료가 없어 모든 달에 날씨 여유 5%(거칠면 10%)를 똑같이 넣었습니다.</p>';
+    const list = Array.from({ length: 12 }, (_, i) => ({ month: i + 1, days: usualDays(nm, kn, lane, ship, i + 1), hs: seaMargin(lane, ship, i + 1).hs }));
+    const [lo, hi] = [Math.min(...list.map(x => x.days)), Math.max(...list.map(x => x.days))];
+    const digits = hi < 5 ? 2 : 1;
+    const span = Math.max(hi - lo, lo * 0.08); // full bar = 8% longer, so a flat year looks flat
+    return `<div class="flow-months" role="group" aria-label="출항월별 통상 기간">${list.map(x => `<button type="button" data-flow-month="${x.month}" aria-pressed="${x.month === flowMonth}" title="${x.month}월 평균 파고 ${formatNumber(x.hs, 1)}m">
+        <small>${x.month}월</small><i style="height:${(6 + 26 * (x.days - lo) / span).toFixed(0)}px"></i><strong>${formatNumber(x.days, digits)}일</strong><small>${formatNumber(x.hs, 1)}m</small></button>`).join('')}</div>
+      <p class="shipping-note">막대 = 출항월별 통상 편도 기간(막대 높이는 가장 짧은 달보다 늘어난 정도, 꽉 차면 8% 이상), 아래 숫자 = 항로 평균 파고. 가장 짧은 달 ${list.find(x => x.days === lo).month}월, 가장 긴 달 ${list.find(x => x.days === hi).month}월 (${formatNumber(hi - lo, digits)}일 차이). 달을 누르면 화면 전체가 그 달로 바뀝니다.${(c => c < 0.9 ? ` 이 항로는 ${formatPct(c * 100, 0)} 구간만 파고 자료가 있어, 나머지(지중해·홍해·걸프 등)는 5%로 계산했습니다.` : '')(seaMargin(lane, ship).share ?? 1)}</p>`;
+  };
+  const seaNote = () => seaState ? `월별 바다 상황은 WAVEWATCH III 파고 모델의 ${escapeHtml(seaState.window?.from || '')}~${escapeHtml(seaState.window?.to || '')} 평균(<a href="${escapeHtml(seaState.source?.url || '')}" target="_blank" rel="noopener">PacIOOS</a>)을 배 크기별 속도 손실로 바꾸고, 연평균이 항차 견적 관행(5%)과 맞도록 조정한 값입니다. 올해 예보가 아니라 평년값이며, 해류, 항로 변경, 바람·파도의 방향은 넣지 않았습니다.` : '';
+  const bindMonths = (mount, redraw) => {
+    const set = v => { if (v >= 1 && v <= 12 && v !== flowMonth) { flowMonth = v; redraw(); } };
+    mount.addEventListener('click', e => { const el = e.target.closest?.('[data-flow-month]'); if (el) set(Number(el.dataset.flowMonth)); });
+    mount.addEventListener('change', e => { if (e.target.matches?.('[data-flow-month-select]')) set(Number(e.target.value)); });
+  };
+  const usualText = v => `약 ${formatNumber(v, v < 5 ? 1 : 0)}일`;
+  const voyageCycle = (nm, kn, portDays, lane, ship) => 2 * usualDays(nm, kn, lane, ship) + portDays;
+  // Published durations to hold the calculation against. Read as search excerpts, not full pages.
+  const VOYAGE_REFS = {
+    box: [
+      { ends: ['IDN', 'KOR'], text: 'HMM 직항 부산 → 자카르타 약 7일 (2023년 발표, 한국–인도네시아 최단 서비스). 여러 항만을 들르는 노선은 더 걸립니다.', name: 'KED Global', url: 'https://www.kedglobal.com/logistics/newsView/ked202309260014' }
+    ],
+    bulk: [
+      { from: 'SAU', to: /^KOR/, cls: /^vlcc$/, text: '라스타누라 → 부산 VLCC 통상 약 20일 (2024년)', name: 'S&P Global', url: 'https://spglobal.com/commodity-insights/en/news-research/latest-news/shipping/071124-waf-east-vs-pg-east-vlcc-premium-steepens-amid-bearish-market-conditions' },
+      { from: 'USA_G', to: /^(KOR|JPN|CHN|TWN)/, cls: /^lng/, via: 'panama', text: '사빈패스 → 동북아 LNG선 파나마 경유 24일, 희망봉 경유 38일 (2023년)', name: 'S&P Global', url: 'https://www.spglobal.com/commodity-insights/en/news-research/latest-news/lng/112123-more-asia-bound-us-lng-cargoes-avoid-panama-canal-even-as-red-sea-concerns-rise' },
+      { from: 'AUS_PHE', to: /^CHN/, cls: /^capesize$/, text: '호주 → 중국 철광석 왕복 30~35일', name: 'Drewry (Hellenic Shipping News)', url: 'https://www.hellenicshippingnews.com/commencement-of-operations-at-the-simandou-mine-unlocks-a-new-era-of-long-haul-iron-ore-flows/' },
+      { from: 'BRA_TUB', to: /^CHN/, cls: /^capesize$/, text: '브라질 → 중국 철광석 왕복 약 90일', name: 'Hellenic Shipping News', url: 'https://www.hellenicshippingnews.com/capesize-owners-opt-for-shorter-pacific-over-longer-brazil-trips-despite-contango/' }
+    ]
+  };
+  const voyageRef = ref => ref ? `<p class="shipping-note flow-voyage-ref"><strong>공개 자료와 비교:</strong> ${escapeHtml(ref.text)} — <a href="${escapeHtml(ref.url)}" target="_blank" rel="noopener">${escapeHtml(ref.name)}</a></p>` : '';
+  const dayText = v => formatNumber(v, v < 10 ? 1 : 0);
+  const departureText = perYear => !(perYear > 0) ? '—' : perYear >= 365 ? `하루 약 ${formatNumber(perYear / 365, 1)}척` : `약 ${dayText(365 / perYear)}일에 1척`;
+  // Detour lines for the corridors a lane crosses; corridors sharing one detour are merged.
+  const detourDays = (lane, kn, corridorName, isDiverted) => {
+    const rows = [];
+    Object.entries(lane?.closure_detours || {}).forEach(([id, d]) => {
+      if (!d.no_alternative && !(d.extra_nm > 0)) return;
+      const same = rows.find(x => d.no_alternative ? x.d.no_alternative : x.d.extra_nm === d.extra_nm);
+      if (same) same.ids.push(id); else rows.push({ d, ids: [id] });
+    });
+    if (!rows.length) return '';
+    return `<p class="shipping-note"><strong>막히면 늘어나는 기간 (편도):</strong> ${rows.sort((a, b) => (b.d.extra_nm || 0) - (a.d.extra_nm || 0)).map(({ d, ids }) => {
+      const label = escapeHtml(ids.map(corridorName).join('·'));
+      const now = ids.some(isDiverted) ? ' <small style="color:#fbbf24">(지금 통항 감소)</small>' : '';
+      return d.no_alternative ? `${label} 우회로 없음${now}` : `${label} +${formatNumber(d.extra_nm)}nm · +${dayText(seaDaysAt(d.extra_nm, kn))}일${now}`;
+    }).join(' / ')}</p>`;
+  };
+  const flowVoyageBox = ({ title, hint, tiles, months = '', rows = '', notes = '' }) => `<section class="flow-voyage" aria-label="항차 정보">
+      <h3 class="mix-pair-title">${escapeHtml(title)} — 항차·거리·기간</h3>
+      ${hint ? `<p class="shipping-note" style="margin-top:0">${escapeHtml(hint)}</p>` : ''}
+      <div class="shipping-kpi-grid mix-pair-kpis">${tiles}</div>${months}${rows}${notes}</section>`;
+
   const renderGlobalFlowsInto = mount => {
     mount.innerHTML = '<p class="shipping-empty">경제권 간 교역 자료를 불러오는 중…</p>';
-    Promise.all([loadGlobalMix(), loadGlobalLanes(), loadWorldGeo().catch(() => null), loadIntraAsia().catch(() => null), loadFuelMarket().catch(() => null), loadInsurance().catch(() => null), loadCountryPorts().catch(() => null), window.ShippingBunker?.pricesReady]).then(([mix, lanes, geo, monitor, fuelMarket, ins, cports]) => {
+    Promise.all([loadGlobalMix(), loadGlobalLanes(), loadWorldGeo().catch(() => null), loadIntraAsia().catch(() => null), loadFuelMarket().catch(() => null), loadInsurance().catch(() => null), loadCountryPorts().catch(() => null), window.ShippingBunker?.pricesReady, loadSeaState().catch(() => null)]).then(([mix, lanes, geo, monitor, fuelMarket, ins, cports, , sea]) => {
+      seaState = sea;
       if (!mount.isConnected) return;
       const countries = asArray(mix.countries);
       const econ = `${countries.length}개 경제권`;
@@ -3501,6 +3587,7 @@
       let origin = ALL;
       let selLane = null;
       let route = null;
+      let routeLane = null; // lane clicked inside a major-route view
       let portBox = null;  // open port cluster box (index), country view only
       let lon0 = GMAP.lon0;
       let direction = 'out';
@@ -3618,7 +3705,7 @@
             ${kpi(`${a} → ${b}`, formatUsdShort(row.ab), row.teuAb ? `적재 약 ${formatTeuShort(row.teuAb)}` : '')}
             ${kpi(`${b} → ${a}`, formatUsdShort(row.ba), row.teuBa ? `적재 약 ${formatTeuShort(row.teuBa)}` : '')}
             ${kpi('방향 차이 (TEU)', r === null ? '—' : Math.abs(r) < 1.15 ? '비슷' : `${formatNumber(Math.abs(r), 1)}배`, r === null || Math.abs(r) < 1.15 ? '' : `${r > 0 ? a : b} 쪽에서 나가는 화물이 많음`)}
-            ${kpi('바닷길', `${formatNumber(lane.distance_nm)}nm`, `편도 약 ${formatNumber(lane.distance_nm / (16 * 24), 1)}일 (16노트)`)}
+            ${kpi('바닷길', `${formatNumber(lane.distance_nm)}nm`, `통상 편도 ${usualText(boxDays(lane))} (16노트)`)}
           </div>
           <div class="mix-map-grid" style="margin:8px 0"><p class="shipping-note" style="margin:0"><strong>${escapeHtml(a)} → ${escapeHtml(b)}</strong><br>${list(true)}</p><p class="shipping-note" style="margin:0"><strong>${escapeHtml(b)} → ${escapeHtml(a)}</strong><br>${list(false)}</p></div>
           <p class="shipping-note"><strong>지나는 해협·회랑:</strong> ${crossed.length ? crossed.map(id => escapeHtml(corridorName(id))).join(' · ') : '없음 (열린 바다)'}</p>
@@ -3679,7 +3766,7 @@
           <div class="shipping-kpi-grid mix-pair-kpis">
             ${kpi('컨테이너 화물 (연)', formatUsdShort(annual(p)), `${formatPeriod(p.period_from)}–${formatPeriod(p.period_to)}${p.months_reported < (mix.window_months || 12) ? ` · ${formatNumber(p.months_reported)}개월치 연환산` : ''}`)}
             ${kpi('적재 컨테이너 (연, 추정)', finite(p.container_core_teu_est_annualized) ? formatTeuShort(p.container_core_teu_est_annualized) : '—', p.basis === 'mirror_destination_imports_cif' ? '도착국 수입 신고(미러)' : '출발국 수출 신고')}
-            ${kpi('바닷길', distance ? `${formatNumber(distance)}nm` : '육로 위주', distance ? `편도 약 ${formatNumber(distance / (16 * 24), 1)}일 (16노트)` : '인접국·국내 구간')}
+            ${kpi('바닷길', distance ? `${formatNumber(distance)}nm` : '육로 위주', distance ? `통상 편도 ${usualText(pairDays(p))} (16노트)` : '인접국·국내 구간')}
             ${kpi(`반대 방향 (${name(p.destination)}→${name(p.origin)})`, back ? formatUsdShort(annual(back)) : '—',
               ratio === null ? `${econ} 자료에 없음` : `${Math.abs(ratio) < 1.15 ? '양방향이 비슷' : `${ratio > 0 ? '이 방향' : '반대 방향'}이 금액 ${formatNumber(Math.abs(ratio), 1)}배`}${teuRatio !== null && Math.abs(teuRatio) >= 1.15 ? ` · TEU ${formatNumber(Math.abs(teuRatio), 1)}배` : ''}`)}
           </div>
@@ -3853,7 +3940,7 @@
             return acc;
           }, []).slice(0, 2);
         return `<div class="shipping-callout gflow-fuel"><strong>배 한 척 편도 연료</strong> <small style="color:#94a3b8">(대형 컨테이너선 MRV 상위 25% ${formatNumber(mrvBurn, 0)}t/일 · ${FUEL_SPEED_KN}노트 · VLSFO $${formatNumber(prices.vlsfo)}/t${prices.basis === 'brent' ? ` · 브렌트 $${formatNumber(prices.brent.value, 2)} 연동 추정` : ' 가정'})</small><br>
-          ${formatNumber(lane.distance_nm)}nm · 약 ${formatNumber(v.seaDays, 1)}일 · 연료 ${formatNumber(v.fuelT, 0)}t · <strong>$${formatNumber(v.costUsd / 1e6, 2)}M</strong>
+          ${formatNumber(lane.distance_nm)}nm · 순항해 약 ${formatNumber(v.seaDays, 1)}일 · 연료 ${formatNumber(v.fuelT, 0)}t · <strong>$${formatNumber(v.costUsd / 1e6, 2)}M</strong>
           ${detours.map(({ ids, d, diverted, x }) => `<br>${escapeHtml(ids.map(corridorName).join('·'))} 우회 시${diverted ? ' (지금 실제로 우회 중)' : ''}: +${formatNumber(d.extra_nm)}nm · +${formatNumber(x.days, 1)}일 · 연료 +${formatNumber(x.fuelT, 0)}t · <strong>+$${formatNumber(x.costUsd / 1e6, 2)}M</strong>`).join('')}
           <br><button type="button" class="shipping-link-button" data-gflow-goto="shipping_bunker">벙커 계산기에서 배 크기·속도·가격 바꿔 보기 →</button></div>`;
       };
@@ -3877,8 +3964,9 @@
         [...go, ...back].forEach(p => asArray(p.legs).forEach(leg => {
           const lane = laneOf(leg.a, leg.b);
           if (!lane || !asArray(lane.path).length) return;
-          const row = lanesUsed.get(`${lane.a}|${lane.b}`) || { key: `${lane.a}|${lane.b}`, lane, usd: 0, hs: {} };
+          const row = lanesUsed.get(`${lane.a}|${lane.b}`) || { key: `${lane.a}|${lane.b}`, lane, usd: 0, teuAb: 0, teuBa: 0, hs: {} };
           row.usd += annual(p) * leg.share;
+          row[leg.a === lane.a ? 'teuAb' : 'teuBa'] += (p.container_core_teu_est_annualized || 0) * leg.share;
           const first = top(p)[0];
           if (first) row.hs[first.hs2] = (row.hs[first.hs2] || 0) + annual(p) * leg.share;
           lanesUsed.set(row.key, row);
@@ -3920,9 +4008,9 @@
         d.go.forEach(p => { const k = `${p.origin}|${p.destination}`; rows.set(k, { a: p.origin, b: p.destination, go: annual(p), back: 0 }); });
         d.back.forEach(p => { const k = `${p.destination}|${p.origin}`; const row = rows.get(k) || { a: p.destination, b: p.origin, go: 0, back: 0 }; row.back = annual(p); rows.set(k, row); });
         const list = [...rows.values()].sort((x, y) => (y.go + y.back) - (x.go + x.back)).slice(0, 12);
-        return table(['국가 쌍', { label: `→ (${r.aName}에서)`, align: 'right' }, { label: `← (${r.bName}에서)`, align: 'right' }],
+        return table(['국가 쌍', { label: `→ (${r.aName}에서)`, align: 'right' }, { label: `← (${r.bName}에서)`, align: 'right' }, { label: '통상 기간', align: 'right' }],
           list.map(x => `<tr data-gflow-pair="${escapeHtml(x.a)}|${escapeHtml(x.b)}" style="cursor:pointer"><td style="font-weight:500;color:#f1f5f9">${escapeHtml(name(x.a))} ↔ ${escapeHtml(name(x.b))}</td>
-            <td style="text-align:right;font-weight:600">${formatUsdShort(x.go)}</td><td style="text-align:right">${formatUsdShort(x.back)}</td></tr>`).join(''))
+            <td style="text-align:right;font-weight:600">${formatUsdShort(x.go)}</td><td style="text-align:right">${formatUsdShort(x.back)}</td>${daysCell(pairDays(pairOf(x.a, x.b) || pairOf(x.b, x.a)))}</tr>`).join(''))
           + '<p class="shipping-note">행을 누르면 그 나라 화면에서 해당 국가 쌍이 열립니다.</p>';
       };
 
@@ -4012,18 +4100,71 @@
       };
 
       const countryRows = () => pairs.filter(p => (direction === 'in' ? p.destination : p.origin) === origin).sort((a, b) => annual(b) - annual(a));
+      const laneDaysText = lane => lane.overland ? ' · 육로·하천' : ` · 해로 ${formatNumber(lane.distance_nm)}nm · 통상 편도 ${usualText(boxDays(lane))}`;
+      // Usual days of a country pair, weighted over its port legs; null when it goes by land.
+      const pairDays = p => {
+        const legs = asArray(p?.legs).map(l => ({ share: l.share, lane: laneOf(l.a, l.b) })).filter(l => l.lane && !l.lane.overland);
+        const w = legs.reduce((s, l) => s + l.share, 0);
+        return w ? legs.reduce((s, l) => s + boxDays(l.lane) * l.share, 0) / w : null;
+      };
+      const daysCell = days => `<td style="text-align:right;white-space:nowrap">${days ? usualText(days) : '<small style="color:#64748b">육로</small>'}</td>`;
+      const isDiverted = id => (observed(id)?.vs_baseline ?? 1) < 0.67;
+      // rows: [{ from, to, lane, teuGo, teuBack }], the lane to feature first.
+      const voyageBox = (rows, hint) => {
+        const sea = rows.filter(r => r.lane && !r.lane.overland && r.lane.distance_nm > 0);
+        if (!sea.length) return rows.length ? '<p class="shipping-note flow-voyage">육로·하천 위주 구간이라 바다 항차를 계산하지 않았습니다.</p>' : '';
+        const B = BOX_VOYAGE;
+        const calc = r => {
+          const nm = r.lane.distance_nm;
+          const port = nm >= B.longNm ? B.portDaysLong : B.portDaysShort;
+          const shipTeu = nm >= B.longNm ? B.shipTeuLong : B.shipTeuShort;
+          const cycle = voyageCycle(nm, B.speedKn, port, r.lane, boxShip(nm));
+          const teu = Math.max(r.teuGo || 0, r.teuBack || 0);
+          return { nm, port, shipTeu, cycle, teu, days: boxDays(r.lane), calm: seaDaysAt(nm, B.speedKn), rough: roughDays(nm, B.speedKn, r.lane, boxShip(nm)), fast: boxDays(r.lane, B.fastKn), ships: Math.ceil(cycle / 7), voyages: teu / (shipTeu * B.load) };
+        };
+        const m = calc(sea[0]);
+        return flowVoyageBox({
+          title: `${nodeName(sea[0].from)} ↔ ${nodeName(sea[0].to)}`, hint,
+          tiles: `${kpi('거리 (편도)', `${formatNumber(m.nm)}nm`, `약 ${formatNumber(m.nm * 1.852, 0)}km`)}
+            ${kpi(`통상 기간 (편도 · ${flowMonth}월 출항)`, usualText(m.days), `${B.speedKn}노트 · 바다가 잔잔하면 ${preciseDays(m.calm)}일, 거친 날엔 ${preciseDays(m.rough)}일 · ${B.fastKn}노트로 달리면 ${dayText(m.fast)}일`)}
+            ${kpi('왕복 1항차', `약 ${dayText(m.cycle)}일`, `항해 ${dayText(m.days * 2)}일 + 항만 ${m.port}일 · 한 척이 1년에 약 ${formatNumber(365 / m.cycle, 1)}번`)}
+            ${kpi('매주 한 번 띄우려면', `${formatNumber(m.ships)}척`, '왕복 기간 ÷ 7일, 올림')}
+            ${kpi('물량의 항차 환산 (연)', m.voyages ? `약 ${formatNumber(m.voyages, m.voyages < 10 ? 1 : 0)}항차` : '—', m.voyages ? `많은 쪽 ${formatTeuShort(m.teu)} ÷ ${formatNumber(m.shipTeu)}TEU 선박(적재 ${formatPct(B.load * 100, 0)}) · ${departureText(m.voyages)}` : 'TEU 추정 없음')}`,
+          months: monthStrip(m.nm, B.speedKn, sea[0].lane, boxShip(m.nm)),
+          rows: sea.length > 1 ? table(['구간', { label: '거리', align: 'right' }, { label: '통상 편도', align: 'right' }, { label: '왕복 1항차', align: 'right' }, { label: '주 1회 운항', align: 'right' }],
+            sea.map(r => { const c = calc(r); return `<tr><td style="font-weight:500;color:#f1f5f9">${escapeHtml(nodeName(r.from))} ↔ ${escapeHtml(nodeName(r.to))}</td><td style="text-align:right">${formatNumber(c.nm)}nm</td><td style="text-align:right">${usualText(c.days)}</td><td style="text-align:right">약 ${dayText(c.cycle)}일</td><td style="text-align:right">${formatNumber(c.ships)}척</td></tr>`; }).join('')) : '',
+          notes: `${voyageRef(VOYAGE_REFS.box.find(x => x.ends.includes(sea[0].from) && x.ends.includes(sea[0].to)))}${detourDays(sea[0].lane, B.speedKn, corridorName, isDiverted)}
+            <p class="shipping-note">통상 기간 = 거리 ÷ 속도 + 그 달의 날씨 여유 ${formatPct(seaMargin(sea[0].lane, boxShip(m.nm)).typical * 100, 1)}. 두 항만을 바로 오가는 경우의 계산값이며 선사 운항표가 아닙니다. ${seaNote()} 실제 정기선은 여러 항만에 들르고 환적도 있어 문에서 문까지는 더 걸립니다. ${formatNumber(B.longNm)}nm 이상은 항만 ${B.portDaysLong}일·${formatNumber(B.shipTeuLong)}TEU 선박, 그보다 짧으면 항만 ${B.portDaysShort}일·${formatNumber(B.shipTeuShort)}TEU 선박으로 가정했습니다.</p>`
+        });
+      };
+      const voyageHtml = () => {
+        const r = route && routeOf(route);
+        if (r?.arctic) return '';
+        if (r) {
+          const list = routeData(r).lanes;
+          const row = list.find(l => l.key === routeLane) || list.find(l => !l.lane.overland);
+          return row ? voyageBox([{ from: row.lane.a, to: row.lane.b, lane: row.lane, teuGo: row.teuAb, teuBack: row.teuBa }], row.key === routeLane ? '' : `${r.label}에서 가장 큰 바닷길입니다. 지도에서 다른 선을 누르면 그 항로로 바뀝니다.`) : '';
+        }
+        if (origin === ALL) {
+          const row = laneFlows.find(l => l.key === selLane);
+          return row ? voyageBox([{ from: row.lane.a, to: row.lane.b, lane: row.lane, teuGo: row.teuAb, teuBack: row.teuBa }]) : '';
+        }
+        const p = countryRows().find(x => partnerOf(x) === dest);
+        return p ? voyageBox(asArray(p.legs).map(l => ({ from: l.a, to: l.b, lane: laneOf(l.a, l.b), share: l.share, teuGo: (p.container_core_teu_est_annualized || 0) * l.share })).sort((x, y) => y.share - x.share)) : '';
+      };
+
       const segmentsFor = () => {
         const r = route && routeOf(route);
         if (r && !r.arctic) {
           return routeData(r).lanes.slice(0, 30).map((row, i) => ({
-            key: row.key, lane: row.lane, from: row.lane.a, usd: row.usd, hs2: dominant(row.hs), active: true, label: i < 4,
-            title: `${nodeName(row.lane.a)} ↔ ${nodeName(row.lane.b)} · ${r.label} 화물 연 ${formatUsdShort(row.usd)} (양방향)`
+            key: row.key, lane: row.lane, from: row.lane.a, usd: row.usd, hs2: dominant(row.hs), active: !routeLane || row.key === routeLane, label: i < 4,
+            title: `${nodeName(row.lane.a)} ↔ ${nodeName(row.lane.b)} · ${r.label} 화물 연 ${formatUsdShort(row.usd)} (양방향)${laneDaysText(row.lane)}`
           }));
         }
         if (origin === ALL) {
           return laneFlows.slice(0, 40).map(row => ({
             key: row.key, lane: row.lane, from: row.lane.a, usd: row.usd, hs2: dominant(row.hs), active: row.key === selLane,
-            title: `${nodeName(row.lane.a)} ↔ ${nodeName(row.lane.b)} · 연 ${formatUsdShort(row.usd)} (→ ${formatUsdShort(row.ab)} · ← ${formatUsdShort(row.ba)}) · 해로 ${formatNumber(row.lane.distance_nm)}nm`
+            title: `${nodeName(row.lane.a)} ↔ ${nodeName(row.lane.b)} · 연 ${formatUsdShort(row.usd)} (→ ${formatUsdShort(row.ab)} · ← ${formatUsdShort(row.ba)})${laneDaysText(row.lane)}`
           }));
         }
         return countryRows().flatMap(p => asArray(p.legs).map(leg => {
@@ -4031,11 +4172,16 @@
           if (!lane || !asArray(lane.path).length) return null;
           return {
             key: partnerOf(p), lane, from: leg.a, usd: annual(p) * leg.share, hs2: top(p)[0]?.hs2, active: partnerOf(p) === dest,
-            title: `${name(p.origin)} → ${name(p.destination)} · 연 ${formatUsdShort(annual(p))}${leg.share < 1 ? ` · 이 경로 ${formatPct(leg.share * 100, 0)}` : ''} · ${lane.overland ? '육로·하천' : `해로 ${formatNumber(lane.distance_nm)}nm`}`
+            title: `${name(p.origin)} → ${name(p.destination)} · 연 ${formatUsdShort(annual(p))}${leg.share < 1 ? ` · 이 경로 ${formatPct(leg.share * 100, 0)}` : ''} · ${lane.overland ? '육로·하천' : laneDaysText(lane).slice(3)}`
           };
         })).filter(Boolean);
       };
-      const pick = key => { if (route) return; if (origin === ALL) selLane = key; else dest = key; draw(); };
+      // A click on the map opens the lane's voyage box right under it.
+      const pick = key => {
+        if (route) routeLane = key; else if (origin === ALL) selLane = key; else dest = key;
+        draw();
+        mount.querySelector('.flow-voyage')?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+      };
       const chooseCountry = iso3 => { if (!selectable.has(iso3)) return; origin = iso3; dest = null; route = null; portBox = null; draw(); };
       const bindMap = el => {
         el.querySelectorAll('[data-gflow-country]').forEach(x => x.addEventListener('click', () => chooseCountry(x.dataset.gflowCountry)));
@@ -4096,24 +4242,25 @@
         } else if (origin === ALL) {
           if (!laneFlows.some(r => r.key === selLane)) selLane = laneFlows[0]?.key || null;
           detailHtml = laneDetail(laneFlows.find(r => r.key === selLane));
-          side = table(['항로 (대표 항만 사이)', { label: '양방향 (연)', align: 'right' }, { label: '→ / ←', align: 'right' }],
+          side = table(['항로 (대표 항만 사이)', { label: '양방향 (연)', align: 'right' }, { label: '→ / ←', align: 'right' }, { label: '통상 기간', align: 'right' }],
             laneFlows.slice(0, 15).map(r => `<tr data-gflow-pick="${escapeHtml(r.key)}" style="cursor:pointer"${r.key === selLane ? ' class="is-selected"' : ''}>
               <td style="font-weight:500;color:#f1f5f9">${escapeHtml(nodeName(r.lane.a))} ↔ ${escapeHtml(nodeName(r.lane.b))}</td>
               <td style="text-align:right;font-weight:600">${formatUsdShort(r.usd)}</td>
-              <td style="text-align:right"><small>${formatUsdShort(r.ab)} / ${formatUsdShort(r.ba)}</small></td></tr>`).join(''))
+              <td style="text-align:right"><small>${formatUsdShort(r.ab)} / ${formatUsdShort(r.ba)}</small></td>${daysCell(boxDays(r.lane))}</tr>`).join(''))
             + `<p class="shipping-note">상위 15개 · 지도에는 상위 40개 항로. 국가 쌍 교역을 대표 항만 사이 바닷길에 얹어 합친 값입니다.</p>`;
         } else {
           const rows = countryRows();
           if (!rows.some(p => partnerOf(p) === dest)) dest = rows[0] ? partnerOf(rows[0]) : null;
           const total = rows.reduce((s, p) => s + annual(p), 0);
           detailHtml = detail(rows.find(p => partnerOf(p) === dest));
-          side = table([direction === 'in' ? '출발국' : '도착국', { label: '컨테이너 화물 (연)', align: 'right' }, { label: '비중', align: 'right' }, '1위 품목'],
-            rows.slice(0, 15).map(p => `<tr data-gflow-pick="${escapeHtml(partnerOf(p))}" style="cursor:pointer"${partnerOf(p) === dest ? ' class="is-selected"' : ''}>
+          const partnerTable = list => table([direction === 'in' ? '출발국' : '도착국', { label: '컨테이너 화물 (연)', align: 'right' }, { label: '비중', align: 'right' }, '1위 품목', { label: '통상 기간', align: 'right' }],
+            list.map(p => `<tr data-gflow-pick="${escapeHtml(partnerOf(p))}" style="cursor:pointer"${partnerOf(p) === dest ? ' class="is-selected"' : ''}>
               <td style="font-weight:500;color:#f1f5f9">${escapeHtml(name(partnerOf(p)))}</td>
               <td style="text-align:right;font-weight:600">${formatUsdShort(annual(p))}</td>
               <td style="text-align:right">${total ? formatPct(annual(p) / total * 100, 0) : '—'}</td>
-              <td><small>${escapeHtml(top(p)[0]?.name_ko || '—')}</small></td></tr>`).join(''))
-            + (rows.length > 15 ? `<p class="shipping-note">상위 15곳 · ${econ} 중 ${formatNumber(rows.length)}곳과 교역</p>` : '');
+              <td><small>${escapeHtml(top(p)[0]?.name_ko || '—')}</small></td>${daysCell(pairDays(p))}</tr>`).join(''));
+          side = partnerTable(rows.slice(0, 15))
+            + (rows.length > 15 ? `<details class="gflow-more"${rows.findIndex(p => partnerOf(p) === dest) >= 15 ? ' open' : ''}><summary>나머지 ${formatNumber(rows.length - 15)}곳 보기</summary>${partnerTable(rows.slice(15))}</details>` : '');
         }
         mount.innerHTML = `
           <div class="shipping-kpi-grid">
@@ -4131,6 +4278,7 @@
                 <option value="${ALL}"${origin === ALL ? ' selected' : ''}>전체 — 주요 항로</option>
                 ${sorted.map(c => `<option value="${escapeHtml(c.iso3)}"${c.iso3 === origin ? ' selected' : ''}>${escapeHtml(c.name_ko)}</option>`).join('')}
               </select></label>
+              ${monthSelect()}
             </div>
             ${origin === ALL || r ? '' : `<div class="shipping-observed-type-controls shipping-sim-row" role="group" aria-label="흐름 방향">
               <button type="button" data-gflow-direction="out" aria-pressed="${direction === 'out'}">나가는 화물 (수출)</button>
@@ -4138,6 +4286,7 @@
             </div>`}
             ${r?.arctic ? `<p class="shipping-note">부산→로테르담을 북극항로·수에즈·희망봉으로 비교하고, 해빙 관측으로 언제 열리는지 봅니다. 컨테이너 교역 통계가 아니라 대체 항로의 조건입니다. 같은 화면이 선대·항로 › 북극항로에도 있습니다.</p>
             <div data-gflow-arctic class="gflow-arctic"></div>` : `<div data-gflow-map></div>
+            ${voyageHtml()}
             <div class="mix-map-grid">
               <div class="mix-pair">${detailHtml}</div>
               <div class="gflow-side">${side}</div>
@@ -4158,7 +4307,7 @@
           drawMap();
         }
         mount.querySelector('[data-gflow-origin]')?.addEventListener('change', e => { origin = e.target.value; dest = null; route = null; draw(); });
-        mount.querySelectorAll('[data-gflow-route]').forEach(el => el.addEventListener('click', () => { route = el.dataset.gflowRoute || null; origin = ALL; draw(); }));
+        mount.querySelectorAll('[data-gflow-route]').forEach(el => el.addEventListener('click', () => { route = el.dataset.gflowRoute || null; routeLane = null; origin = ALL; draw(); }));
         mount.querySelectorAll('[data-gflow-pair]').forEach(el => el.addEventListener('click', () => {
           const [a, b] = el.dataset.gflowPair.split('|');
           route = null; origin = a; direction = 'out'; dest = b; draw();
@@ -4171,6 +4320,7 @@
         const go = e.target.closest?.('[data-gflow-goto]');
         if (go) document.querySelector(`.dropdown a[data-target="${go.dataset.gflowGoto}"]`)?.click();
       });
+      bindMonths(mount, () => draw());
       draw();
     }).catch(() => {
       if (!mount.isConnected) return;
@@ -4195,7 +4345,8 @@
 
   const renderBulkFlowsInto = mount => {
     mount.innerHTML = '<p class="shipping-empty">벌크 화물 자료를 불러오는 중…</p>';
-    Promise.all([loadBulkMix(), loadBulkLanes(), loadWorldGeo().catch(() => null), loadFuelMarket().catch(() => null), loadGasPrices().catch(() => null), window.ShippingBunker?.pricesReady, loadShadow().catch(() => null)]).then(([mix, lanes, geo, fuelMarket, gasPrices, , shadow]) => {
+    Promise.all([loadBulkMix(), loadBulkLanes(), loadWorldGeo().catch(() => null), loadFuelMarket().catch(() => null), loadGasPrices().catch(() => null), window.ShippingBunker?.pricesReady, loadShadow().catch(() => null), loadSeaState().catch(() => null)]).then(([mix, lanes, geo, fuelMarket, gasPrices, , shadow, sea]) => {
+      seaState = sea;
       if (!mount.isConnected) return;
       const segs = asArray(mix.segments);
       const segOf = id => segs.find(s => s.id === id);
@@ -4409,7 +4560,7 @@
         const labelCount = featuredOn() ? 16 : origin === ALL && !pick && !baltic ? 9 : 12;
         const labels = [...segments].sort((a, b) => (b.active - a.active) || (b.t - a.t)).slice(0, labelCount).map(sg => {
           const path = sg.lane.a === sg.from ? sg.lane.path : [...sg.lane.path].reverse();
-          const text = `${CARGO_SHORT[sg.seg] || ''}${sg.seg2 ? `+${CARGO_SHORT[sg.seg2] || ''}` : ''} · ${CLASS_SHORT[sg.cls] || ''} ${formatMt(sg.t)}`;
+          const text = `${CARGO_SHORT[sg.seg] || ''}${sg.seg2 ? `+${CARGO_SHORT[sg.seg2] || ''}` : ''} · ${CLASS_SHORT[sg.cls] || ''} ${formatMt(sg.t)} · ${usualText(sailDays(sg.lane, sg.cls)).slice(2)}`;
           const w = text.length * 6.2 + 12;
           const h = 15;
           for (const frac of [0.45, 0.35, 0.55, 0.25, 0.7]) {
@@ -4470,7 +4621,7 @@
             <g data-gflow-pan>${gflowLand(geo, selectable, origin, lon0)}${boxes}${flows}${marks}${sts}${labels}</g>
           </svg></div>
           <div class="mix-legend"><span>선 색 = ${colorBy === 'class' ? '선형(크기)' : '주 화물'}:</span>${legend || '—'}</div>
-          <div class="mix-legend"><span>선 = 항구 사이 실제 바닷길(searoute)</span><span>화살표 = 짐을 싣고 가는 방향</span><span>라벨 = 주 화물 · 주 선형 · 연간 물동량</span><span>굵기 = 물동량</span><span>점선 상자 = 해협</span><span>좌우로 끌면 돌아갑니다</span></div>`;
+          <div class="mix-legend"><span>선 = 항구 사이 실제 바닷길(searoute)</span><span>화살표 = 짐을 싣고 가는 방향</span><span>라벨 = 주 화물 · 주 선형 · 연간 물동량 · 통상 편도 기간(${flowMonth}월 출항)</span><span>굵기 = 물동량</span><span>점선 상자 = 해협</span><span>좌우로 끌면 돌아갑니다</span></div>`;
       };
       // One segment per sea lane in view: summed both ways, drawn and labelled
       // in its heavier (laden) direction.
@@ -4486,7 +4637,7 @@
           const pairs = [...r.pairs].sort((x, y) => y.p.sea_t - x.p.sea_t).slice(0, 3).map(x => `${name(x.p.origin)}→${name(x.p.destination)} ${segOf(x.p.segment)?.name_ko} ${clsOf(x.p.class)?.class_ko} ${formatMt(x.p.sea_t)}`).join(' / ');
           return {
             key, lane: r.lane, from, t: r.t, seg, seg2, cls, active: origin === ALL ? r.key === selLane : key === dest,
-            title: `${portName(from)} → ${portName(from === r.lane.a ? r.lane.b : r.lane.a)} · 연 ${formatMt(r.t)} · 주 화물 ${segOf(seg)?.name_ko} · 주 선형 ${clsOf(cls)?.class_ko} · 해로 ${formatNumber(r.lane.distance_nm)}nm\n${pairs}`
+            title: `${portName(from)} → ${portName(from === r.lane.a ? r.lane.b : r.lane.a)} · 연 ${formatMt(r.t)} · 주 화물 ${segOf(seg)?.name_ko} · 주 선형 ${clsOf(cls)?.class_ko} · 해로 ${formatNumber(r.lane.distance_nm)}nm · 통상 편도 ${usualText(sailDays(r.lane, cls))}\n${pairs}`
           };
         });
       };
@@ -4506,7 +4657,7 @@
           .map(([id, d]) => ({ id, d, x: eng.detourExtra({ extraNm: d.extra_nm, speedKn: c.speed_kn, burnPerSeaDay: burn, priceUsd: prices.vlsfo }) }))
           .sort((a, b) => b.d.extra_nm - a.d.extra_nm).slice(0, 2);
         return `<div class="shipping-callout gflow-fuel"><strong>${escapeHtml(c.class_ko)} 한 척 만재 편도 연료</strong> <small style="color:#94a3b8">(${escapeHtml(c.dwt_ko || '')} · MRV ${escapeHtml(c.mrv_type)} ${escapeHtml(c.mrv_pct)} ${formatNumber(burn, 0)}t/일 · ${formatNumber(c.speed_kn, 1)}노트 · VLSFO $${formatNumber(prices.vlsfo)}/t${prices.basis === 'brent' ? ` · 브렌트 $${formatNumber(prices.brent.value, 2)} 연동 추정` : ' 가정'})</small><br>
-          ${c.mrv_note_ko ? `<small style="color:#94a3b8">${escapeHtml(c.mrv_note_ko)}</small><br>` : ''}${formatNumber(lane.distance_nm)}nm · 약 ${formatNumber(v.seaDays, 1)}일 · 연료 ${formatNumber(v.fuelT, 0)}t · <strong>$${formatNumber(v.costUsd / 1e6, 2)}M</strong> <small style="color:#94a3b8">(한 번에 약 ${formatMt(c.cargo_t)} · 돌아올 땐 빈 배)</small>
+          ${c.mrv_note_ko ? `<small style="color:#94a3b8">${escapeHtml(c.mrv_note_ko)}</small><br>` : ''}${formatNumber(lane.distance_nm)}nm · 순항해 약 ${formatNumber(v.seaDays, 1)}일 · 연료 ${formatNumber(v.fuelT, 0)}t · <strong>$${formatNumber(v.costUsd / 1e6, 2)}M</strong> <small style="color:#94a3b8">(한 번에 약 ${formatMt(c.cargo_t)} · 돌아올 땐 빈 배)</small>
           ${detours.map(({ id, d, x }) => `<br>${escapeHtml(corridorName(id))} 막히면: +${formatNumber(d.extra_nm)}nm · +${formatNumber(x.days, 1)}일 · 연료 +${formatNumber(x.fuelT, 0)}t · <strong>+$${formatNumber(x.costUsd / 1e6, 2)}M</strong>`).join('')}
           ${lngFuelLines(c, v, burn)}
           <br><button type="button" class="shipping-link-button" data-gflow-goto="shipping_bunker">벙커 계산기에서 배 크기·속도·가격 바꿔 보기 →</button></div>`;
@@ -4541,7 +4692,7 @@
         }).join('');
       };
       const routeChip = p => p.route ? `<span class="shipping-chip" title="${escapeHtml(routeOf(p.route)?.name_ko || '')}">${escapeHtml(routeOf(p.route)?.code || '대표 항로')}</span>` : '';
-      const sailDays = (lane, clsId) => lane.distance_nm / ((clsOf(clsId)?.speed_kn || 12.5) * 24);
+      const sailDays = (lane, clsId) => usualDays(lane.distance_nm, clsOf(clsId)?.speed_kn || 12.5, lane, clsId); // usual days in the chosen month
 
       const laneDetail = row => {
         if (!row) return '<p class="shipping-empty">지도의 선이나 표의 행을 고르면 그 항로가 나옵니다.</p>';
@@ -4556,7 +4707,7 @@
             ${kpi(`${a} → ${b}`, row.ab ? formatMt(row.ab) : '없음', row.ab ? '' : '이 방향은 빈 배(밸러스트)로만')}
             ${kpi(`${b} → ${a}`, row.ba ? formatMt(row.ba) : '없음', row.ba ? '' : '이 방향은 빈 배(밸러스트)로만')}
             ${kpi('항차 (연)', formatNumber(row.voyages, 0), `필요 선박 약 ${formatNumber(row.ships, 0)}척 (왕복·하역 포함)`)}
-            ${kpi('바닷길', `${formatNumber(lane.distance_nm)}nm`, `${clsOf(main)?.class_ko || ''} 만재 편도 약 ${formatNumber(sailDays(lane, main), 1)}일`)}
+            ${kpi('바닷길', `${formatNumber(lane.distance_nm)}nm`, `${clsOf(main)?.class_ko || ''} 통상 편도 ${usualText(sailDays(lane, main))}`)}
           </div>
           <div>${chipsOf(row.cls, 'cls')}</div><div>${chipsOf(row.seg, 'seg')}</div>
           <div class="mix-map-grid" style="margin:8px 0"><p class="shipping-note" style="margin:0"><strong>${escapeHtml(a)} → ${escapeHtml(b)}</strong><br>${list(true)}</p><p class="shipping-note" style="margin:0"><strong>${escapeHtml(b)} → ${escapeHtml(a)}</strong><br>${list(false)}</p></div>
@@ -4586,6 +4737,60 @@
             ${kpi('그중 바다', formatMt(row.sea_t), row.sea_t < row.t ? '파이프라인·육로 몫 제외' : '')}
           </div><div>${chipsOf(row.cls, 'cls')}</div>${cards}${top ? fuelBlock(laneByKey.get(top.lane), top.class) : ''}`;
       };
+      // Russia loads from the Baltic, the Black Sea and the Pacific, and the model books each
+      // cargo to one of them: show how long the same trip takes from the others.
+      const otherLoadPorts = m => {
+        if (ports.get(m.from)?.iso3 !== 'RUS') return '';
+        const list = [...ports.values()].filter(p => p.iso3 === 'RUS' && p.id !== m.from && p.id !== 'RUS_YAM')
+          .map(p => ({ p, lane: laneByKey.get(`${p.id}|${m.to}`) || laneByKey.get(`${m.to}|${p.id}`) })).filter(x => x.lane);
+        return list.length ? `<p class="shipping-note"><strong>다른 선적항에서 떠나면:</strong> ${list.map(({ p, lane }) => `${escapeHtml(p.port_ko)} ${formatNumber(lane.distance_nm)}nm · ${usualText(sailDays(lane, m.cls))}`).join(' / ')} <small>(모델은 화물마다 러시아 항구 하나를 대표로 씁니다)</small></p>` : '';
+      };
+      // Voyage box: one row per laden direction and ship size on the chosen lane(s).
+      const voyageBox = (list, hint) => {
+        const port = mix.port_days_per_round_trip || 5;
+        const acc = new Map();
+        list.filter(p => p.lane && laneByKey.get(p.lane)).forEach(p => {
+          const key = `${p.from_port}|${p.to_port}|${p.class}|${p.lane}`;
+          const row = acc.get(key) || { from: p.from_port, to: p.to_port, cls: p.class, lane: laneByKey.get(p.lane), t: 0, voyages: 0, ships: 0, seg: {} };
+          row.t += p.sea_t || 0; row.voyages += p.voyages || 0; row.ships += p.ships || 0;
+          row.seg[p.segment] = (row.seg[p.segment] || 0) + (p.sea_t || 0);
+          acc.set(key, row);
+        });
+        const rows = [...acc.values()].sort((a, b) => b.t - a.t);
+        const m = rows[0];
+        if (!m) return '';
+        const kn = r => clsOf(r.cls)?.speed_kn || 12.5;
+        const cycle = r => voyageCycle(r.lane.distance_nm, kn(r), port, r.lane, r.cls);
+        const c = clsOf(m.cls);
+        return flowVoyageBox({
+          title: `${portName(m.from)} → ${portName(m.to)}`, hint,
+          tiles: `${kpi('거리 (편도)', `${formatNumber(m.lane.distance_nm)}nm`, `약 ${formatNumber(m.lane.distance_nm * 1.852, 0)}km`)}
+            ${kpi(`통상 기간 (만재 편도 · ${flowMonth}월 출항)`, usualText(sailDays(m.lane, m.cls)), `${c?.class_ko || ''} ${formatNumber(kn(m), 1)}노트 · 바다가 잔잔하면 ${preciseDays(seaDaysAt(m.lane.distance_nm, kn(m)))}일, 거친 날엔 ${preciseDays(roughDays(m.lane.distance_nm, kn(m), m.lane, m.cls))}일`)}
+            ${kpi('왕복 1항차', `약 ${dayText(cycle(m))}일`, `만재 편도 + 빈 배 귀항 + 하역 ${formatNumber(port, 0)}일 · 한 척이 1년에 약 ${formatNumber(365 / cycle(m), 1)}번`)}
+            ${kpi('연 항차', `약 ${formatNumber(m.voyages, m.voyages < 10 ? 1 : 0)}항차`, `한 번에 약 ${formatMt(c?.cargo_t)} · ${departureText(m.voyages)} 출항`)}
+            ${kpi('필요 선박', `약 ${formatNumber(m.ships, m.ships < 10 ? 1 : 0)}척`, '이 방향·이 선형을 1년 내내 나를 때 (날씨 여유 제외)')}`,
+          months: monthStrip(m.lane.distance_nm, kn(m), m.lane, m.cls),
+          rows: table(['방향·선형', '화물', { label: '거리', align: 'right' }, { label: '통상 편도', align: 'right' }, { label: '왕복 1항차', align: 'right' }, { label: '물동량 (연)', align: 'right' }, { label: '연 항차', align: 'right' }, { label: '출항 간격', align: 'right' }],
+            rows.slice(0, 10).map(r => `<tr><td style="font-weight:500;color:#f1f5f9">${escapeHtml(portName(r.from))} → ${escapeHtml(portName(r.to))}<br><small><i class="mix-dot" style="background:${clsOf(r.cls)?.color}"></i>${escapeHtml(clsOf(r.cls)?.class_ko || '')} · ${formatNumber(kn(r), 1)}노트</small></td>
+              <td><small>${Object.entries(r.seg).sort((a, b) => b[1] - a[1]).map(([id]) => escapeHtml(segOf(id)?.name_ko || id)).join(', ')}</small></td>
+              <td style="text-align:right">${formatNumber(r.lane.distance_nm)}nm</td>
+              <td style="text-align:right">${usualText(sailDays(r.lane, r.cls))}</td>
+              <td style="text-align:right">약 ${dayText(cycle(r))}일</td>
+              <td style="text-align:right">${formatMt(r.t)}</td>
+              <td style="text-align:right">${formatNumber(r.voyages, r.voyages < 10 ? 1 : 0)}</td>
+              <td style="text-align:right">${departureText(r.voyages)}</td></tr>`).join('')) + (rows.length > 10 ? `<p class="shipping-note">물동량 상위 10개 · 전체 ${formatNumber(rows.length)}개</p>` : ''),
+          notes: `${otherLoadPorts(m)}${VOYAGE_REFS.bulk.filter(x => rows.some(q => x.from === q.from && x.to.test(q.to) && x.cls.test(q.cls) && (!x.via || asArray(q.lane.corridors).includes(x.via)))).map(voyageRef).join('')}${detourDays(m.lane, kn(m), corridorName, id => (observed(id, c?.family)?.vs_baseline ?? 1) < 0.67)}
+            <p class="shipping-note">거리는 대표 항구 사이 최단 바닷길, 통상 기간은 거리 ÷ 선형별 대표 속도 + 그 달의 날씨 여유 ${formatPct(seaMargin(m.lane, m.cls).typical * 100, 1)}, 항차는 연간 물동량 ÷ 한 번 적재량으로 계산한 값입니다. 선적 대기·체선은 넣지 않아 실제 왕복은 더 걸립니다. ${seaNote()}</p>`
+        });
+      };
+      const voyageHtml = () => {
+        if (origin !== ALL) return voyageBox(byPartner().find(r => r.key === dest)?.pairs || []);
+        const lr = laneRows(viewRows());
+        const row = lr.find(r => r.key === selLane) || lr[0];
+        return row ? voyageBox(row.pairs.map(x => x.p), pick && row.key !== selLane ? '이 묶음에서 가장 큰 바닷길입니다. 지도에서 다른 선을 누르면 그 항로로 바뀝니다.' : '') : '';
+      };
+      const daysCell = (lane, clsId) => `<td style="text-align:right;white-space:nowrap">${lane ? usualText(sailDays(lane, clsId)) : '—'}</td>`;
+
       // A regional pick (브라질 → 중국 ...): both directions, by size and cargo.
       const pickDetail = () => {
         const ps = pickSets(pick);
@@ -4640,21 +4845,23 @@
           badge('공식 통계 + 대표 선형 배정', 'estimated', 'UN Comtrade 연간 순중량 · Baltic 지수 항로 정의'));
       };
 
+      // Tonnage-weighted usual days: sum this over flows, divide by their tonnes.
+      const avgDaysPart = p => { const lane = laneByKey.get(p.lane); return lane ? sailDays(lane, p.class) * (p.sea_t || 0) : 0; };
       const tcPanel = () => {
         const want = new Set(classesNow().map(c => c.id));
         const baskets = tcBaskets.filter(bk => want.has(bk.class) && (cls === 'all' || bk.class === cls));
         if (!baskets.length) return '';
         const stat = id => allPairs.filter(p => p.tc === id).reduce((acc, p) => {
-          acc.t += p.sea_t || 0; acc.v += p.voyages || 0; acc.s += p.ships || 0;
+          acc.t += p.sea_t || 0; acc.v += p.voyages || 0; acc.s += p.ships || 0; acc.d += avgDaysPart(p);
           acc.seg[p.segment] = (acc.seg[p.segment] || 0) + (p.sea_t || 0);
           acc.pairs[`${p.origin}→${p.destination}`] = (acc.pairs[`${p.origin}→${p.destination}`] || 0) + (p.sea_t || 0);
           return acc;
-        }, { t: 0, v: 0, s: 0, seg: {}, pairs: {} });
+        }, { t: 0, v: 0, s: 0, d: 0, seg: {}, pairs: {} });
         const body = baskets.map(bk => {
           const list = tcRoutes.filter(r => r.basket === bk.id).map(r => ({ r, x: stat(r.id) }));
           const max = Math.max(1, ...list.map(l => l.x.t));
           return `<h3 class="mix-pair-title" style="margin-top:14px"><i class="mix-dot" style="background:${clsOf(bk.class)?.color}"></i>${escapeHtml(bk.name_ko)}</h3>
-            ${list.length ? table(['코드', '항로 정의', { label: '가중치', align: 'right' }, '모델 물동량 (연)', { label: '항차', align: 'right' }, { label: '배', align: 'right' }, '주 화물 · 주요 국가 쌍'],
+            ${list.length ? table(['코드', '항로 정의', { label: '가중치', align: 'right' }, '모델 물동량 (연)', { label: '항차', align: 'right' }, { label: '배', align: 'right' }, { label: '평균 통상 편도', align: 'right' }, '주 화물 · 주요 국가 쌍'],
               list.map(({ r, x }) => `<tr data-bflow-tc="${escapeHtml(r.id)}" style="cursor:pointer"${tc === r.id ? ' class="is-selected"' : ''}>
                 <td style="font-weight:600;color:#f1f5f9">${escapeHtml(r.id)}</td>
                 <td><small>${escapeHtml(r.def_ko)}</small></td>
@@ -4662,6 +4869,7 @@
                 <td>${x.t ? `<span class="gflow-bar"><i style="width:${Math.max(2, x.t / max * 100).toFixed(1)}%;background:${clsOf(bk.class)?.color}"></i></span> ${formatMt(x.t)}` : '<small style="color:#64748b">모델 화물 없음 (비료·철강 등)</small>'}</td>
                 <td style="text-align:right">${x.t ? formatNumber(x.v, 0) : '—'}</td>
                 <td style="text-align:right">${x.t ? `약 ${formatNumber(x.s, 0)}척` : '—'}</td>
+                <td style="text-align:right;white-space:nowrap">${x.t ? usualText(x.d / x.t) : '—'}</td>
                 <td><small>${x.t ? `${escapeHtml(segOf(top1(x.seg))?.name_ko || '')} · ${Object.entries(x.pairs).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => k.split('→').map(name).join('→')).map(escapeHtml).join(', ')}` : ''}</small></td></tr>`).join(''))
               : ''}
             <p class="shipping-note">${escapeHtml(bk.note_ko || '')}</p>`;
@@ -4679,18 +4887,19 @@
           const ps = allPairs.filter(p => p.route === r.id && p.lane);
           const t = ps.reduce((s, p) => s + p.sea_t, 0);
           const dist = t ? ps.reduce((s, p) => s + p.distance_nm * p.sea_t, 0) / t : null;
-          return { r, t, voyages: ps.reduce((s, p) => s + p.voyages, 0), ships: ps.reduce((s, p) => s + p.ships, 0), dist };
+          return { r, t, voyages: ps.reduce((s, p) => s + p.voyages, 0), ships: ps.reduce((s, p) => s + p.ships, 0), dist, days: t ? ps.reduce((s, p) => s + avgDaysPart(p), 0) / t : null };
         }).sort((a, b) => b.t - a.t);
         return panel('BENCHMARK ROUTES', '대표 항로 — 운임지수 구간과 주요 흐름', `
-          ${table(['코드', '항로', '선형', { label: '해상 물동량 (연)', align: 'right' }, { label: '항차', align: 'right' }, { label: '필요 선박', align: 'right' }, { label: '평균 거리', align: 'right' }],
-            rows.map(({ r, t, voyages, ships, dist }) => `<tr data-bflow-baltic="${escapeHtml(r.id)}" style="cursor:pointer"${baltic === r.id ? ' class="is-selected"' : ''}>
+          ${table(['코드', '항로', '선형', { label: '해상 물동량 (연)', align: 'right' }, { label: '항차', align: 'right' }, { label: '필요 선박', align: 'right' }, { label: '평균 거리', align: 'right' }, { label: '평균 통상 편도', align: 'right' }],
+            rows.map(({ r, t, voyages, ships, dist, days }) => `<tr data-bflow-baltic="${escapeHtml(r.id)}" style="cursor:pointer"${baltic === r.id ? ' class="is-selected"' : ''}>
               <td style="font-weight:600;color:#f1f5f9">${escapeHtml(r.code || '—')}</td>
               <td>${escapeHtml(r.name_ko)}</td>
               <td><i class="mix-dot" style="background:${clsOf(r.class)?.color}"></i>${escapeHtml(clsOf(r.class)?.class_ko || r.class)}</td>
               <td style="text-align:right;font-weight:600">${t ? formatMt(t) : '<small style="color:#64748b">흐름 없음</small>'}</td>
               <td style="text-align:right">${t ? formatNumber(voyages, 0) : '—'}</td>
               <td style="text-align:right">${t ? `약 ${formatNumber(ships, 0)}척` : '—'}</td>
-              <td style="text-align:right">${dist ? `${formatNumber(dist)}nm` : '—'}</td></tr>`).join(''))}
+              <td style="text-align:right">${dist ? `${formatNumber(dist)}nm` : '—'}</td>
+              <td style="text-align:right;white-space:nowrap">${days ? usualText(days) : '—'}</td></tr>`).join(''))}
           <p class="shipping-note">코드는 Baltic Exchange 운임지수 구간(C=케이프사이즈 건화물, TD=더티 탱커, TC=클린 탱커)입니다. 그 구간을 정의하는 선형을 이 나라 쌍의 대표 선형으로 씁니다. '흐름 없음'은 그 구간의 교역이 통계에 없다는 뜻입니다(예: TD17 러시아 발트해 → 유럽은 EU 원유 금수 이후 끊김). 행을 누르면 그 항로만 지도에 남습니다.</p>`,
           badge('대표 선형 배정', 'neutral', 'Baltic Exchange 지수 구간 정의'));
       };
@@ -4780,7 +4989,11 @@
         });
         svg.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
       };
-      const pickLane = key => { if (origin === ALL) selLane = key; else dest = key; draw(); };
+      const pickLane = key => {
+        if (origin === ALL) selLane = key; else dest = key;
+        draw();
+        mount.querySelector('.flow-voyage')?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+      };
       const chooseCountry = iso3 => { if (!selectable.has(iso3)) return; origin = iso3; pick = null; dest = null; draw(); };
       // Turn the map so the selected flows sit in the middle (tonnage-weighted
       // circular mean of their port longitudes); the default world view stays put.
@@ -4833,33 +5046,35 @@
           detailHtml = pickDetail();
           const lr = laneRows(rows);
           if (!lr.some(r => r.key === selLane)) selLane = null;
-          side = table(['국가 쌍', '화물·선형', { label: '해상 (연)', align: 'right' }],
+          side = table(['국가 쌍', '화물·선형', { label: '해상 (연)', align: 'right' }, { label: '통상 기간', align: 'right' }],
             [...rows].sort((a, b) => b.sea_t - a.sea_t).slice(0, 15).map(p => `<tr data-bflow-pair="${escapeHtml(p.origin)}|${escapeHtml(p.destination)}" style="cursor:pointer">
               <td style="font-weight:500;color:#f1f5f9">${escapeHtml(name(p.origin))} → ${escapeHtml(name(p.destination))}</td>
               <td><small>${escapeHtml(segOf(p.segment)?.name_ko || '')} · <i class="mix-dot" style="background:${clsOf(p.class)?.color}"></i>${escapeHtml(clsOf(p.class)?.class_ko || '')}</small> ${routeChip(p)}</td>
-              <td style="text-align:right;font-weight:600">${formatMt(p.sea_t)}</td></tr>`).join(''))
+              <td style="text-align:right;font-weight:600">${formatMt(p.sea_t)}</td>${daysCell(laneByKey.get(p.lane), p.class)}</tr>`).join(''))
             + '<p class="shipping-note">행을 누르면 그 나라 화면에서 해당 국가 쌍이 열립니다.</p>';
         } else if (origin === ALL) {
           const lr = laneRows(rows);
           if (!lr.some(r => r.key === selLane)) selLane = lr[0]?.key || null;
           detailHtml = laneDetail(lr.find(r => r.key === selLane));
-          side = table(['항로 (화물별 대표 항구 사이)', { label: '양방향 (연)', align: 'right' }, '주 선형'],
+          side = table(['항로 (화물별 대표 항구 사이)', { label: '양방향 (연)', align: 'right' }, '주 선형', { label: '통상 기간', align: 'right' }],
             lr.slice(0, 15).map(r => `<tr data-bflow-pick="${escapeHtml(r.key)}" style="cursor:pointer"${r.key === selLane ? ' class="is-selected"' : ''}>
               <td style="font-weight:500;color:#f1f5f9">${escapeHtml(portName(r.lane.a))} ↔ ${escapeHtml(portName(r.lane.b))}</td>
               <td style="text-align:right;font-weight:600">${formatMt(r.t)}</td>
-              <td><small><i class="mix-dot" style="background:${clsOf(top1(r.cls))?.color}"></i>${escapeHtml(clsOf(top1(r.cls))?.class_ko || '')}</small></td></tr>`).join(''))
+              <td><small><i class="mix-dot" style="background:${clsOf(top1(r.cls))?.color}"></i>${escapeHtml(clsOf(top1(r.cls))?.class_ko || '')}</small></td>${daysCell(r.lane, top1(r.cls))}</tr>`).join(''))
             + (lr.length ? '<p class="shipping-note">상위 15개 · 지도에는 상위 45개 항로.</p>' : '<p class="shipping-empty">이 조건의 흐름이 없습니다.</p>');
         } else {
           const pr = byPartner();
           if (!pr.some(r => r.key === dest)) dest = pr[0]?.key || null;
           const total = pr.reduce((s, r) => s + r.t, 0);
           detailHtml = pairDetail(pr.find(r => r.key === dest));
-          side = table([direction === 'in' ? '출발국' : '도착국', { label: '물동량 (연)', align: 'right' }, { label: '비중', align: 'right' }, '주 선형'],
-            pr.slice(0, 15).map(r => `<tr data-bflow-pick="${escapeHtml(r.key)}" style="cursor:pointer"${r.key === dest ? ' class="is-selected"' : ''}>
+          const partnerTable = list => table([direction === 'in' ? '출발국' : '도착국', { label: '물동량 (연)', align: 'right' }, { label: '비중', align: 'right' }, '주 선형', { label: '통상 기간', align: 'right' }],
+            list.map(r => `<tr data-bflow-pick="${escapeHtml(r.key)}" style="cursor:pointer"${r.key === dest ? ' class="is-selected"' : ''}>
               <td style="font-weight:500;color:#f1f5f9">${escapeHtml(name(r.key))}</td>
               <td style="text-align:right;font-weight:600">${formatMt(r.t)}</td>
               <td style="text-align:right">${total ? formatPct(r.t / total * 100, 0) : '—'}</td>
-              <td><small><i class="mix-dot" style="background:${clsOf(top1(r.cls))?.color}"></i>${escapeHtml(clsOf(top1(r.cls))?.class_ko || '육로·파이프라인')}</small></td></tr>`).join(''))
+              <td><small><i class="mix-dot" style="background:${clsOf(top1(r.cls))?.color}"></i>${escapeHtml(clsOf(top1(r.cls))?.class_ko || '육로·파이프라인')}</small></td>${(m => daysCell(laneByKey.get(m?.lane), m?.class))(r.pairs.filter(p => p.lane).sort((x, y) => y.sea_t - x.sea_t)[0])}</tr>`).join(''));
+          side = partnerTable(pr.slice(0, 15))
+            + (pr.length > 15 ? `<details class="gflow-more"${pr.findIndex(r => r.key === dest) >= 15 ? ' open' : ''}><summary>나머지 ${formatNumber(pr.length - 15)}곳 보기</summary>${partnerTable(pr.slice(15))}</details>` : '')
             + (pr.length ? '' : '<p class="shipping-empty">이 조건의 흐름이 없습니다.</p>');
         }
         // 나라를 고르면 카드도 그 나라의 수출·수입만 (지도 행이 아니라).
@@ -4897,6 +5112,7 @@
                 <option value="${ALL}"${origin === ALL ? ' selected' : ''}>전체 — 주요 항로</option>
                 ${sortedCountries.map(c => `<option value="${escapeHtml(c.iso3)}"${c.iso3 === origin ? ' selected' : ''}>${escapeHtml(c.name_ko)}</option>`).join('')}
               </select></label>
+              ${monthSelect()}
             </div>
             ${origin === ALL ? '' : `<div class="shipping-observed-type-controls shipping-sim-row" role="group" aria-label="흐름 방향">
               <button type="button" data-bflow-direction="out" aria-pressed="${direction === 'out'}">나가는 화물 (수출)</button>
@@ -4905,6 +5121,7 @@
             ${featuredOn() ? `<p class="shipping-note" style="margin:4px 0">운임지수 구간과 주요 흐름(${formatNumber(routes.length)}개 정의)에 해당하는 노선만 그렸습니다 — 해상 물동량의 ${formatPct(rows.reduce((s, p) => s + p.sea_t, 0) / Math.max(1, drawn().reduce((s, p) => s + p.sea_t, 0)) * 100, 0)}. 선종·크기·화물·주요 항로·나라를 고르면 그 조건의 노선이 모두 나옵니다.</p>` : ''}
             ${emptyHelp()}
             <div data-bflow-map></div>
+            ${voyageHtml()}
             <div class="mix-map-grid">
               <div class="mix-pair">${detailHtml}</div>
               <div class="gflow-side">${side}</div>
@@ -4974,6 +5191,7 @@
         const go = e.target.closest?.('[data-gflow-goto]');
         if (go) document.querySelector(`.dropdown a[data-target="${go.dataset.gflowGoto}"]`)?.click();
       });
+      bindMonths(mount, () => draw());
       draw();
     }).catch(() => {
       if (!mount.isConnected) return;

@@ -334,3 +334,25 @@ test('global container flow page reads the engine output and does not invent tra
   assert.match(page, /mix\.trade_lanes\?\.flows/);
   assert.match(page, /반대 방향/);
 });
+
+test('flow pages: a clicked lane opens its voyage box, with sailing days on every lane list', () => {
+  const box = source.slice(source.indexOf('const renderGlobalFlowsInto'), source.indexOf('const renderBulkFlowsInto'));
+  const bulk = source.slice(source.indexOf('const renderBulkFlowsInto'), source.indexOf('const renderGlobalFlows = '));
+  for (const page of [box, bulk]) {
+    assert.match(page, /\$\{voyageHtml\(\)\}/);
+    assert.match(page, /통상 기간/);
+    assert.match(page, /querySelector\('\.flow-voyage'\)\?\.scrollIntoView/);
+  }
+  // The benchmark-route and timecharter tables carry the days too.
+  assert.equal(bulk.match(/평균 통상 편도/g).length, 2);
+  // Bulk voyages, ships and port days come from the engine output, not the browser.
+  assert.match(bulk, /mix\.port_days_per_round_trip/);
+  assert.match(bulk, /row\.voyages \+= p\.voyages/);
+  // Usual days carry a weather allowance, kept in one place for monthly data later.
+  assert.match(source, /const seaMargin = \(lane, ship, month = flowMonth\) =>/);
+  assert.match(source, /lazyJson\('\/public\/data\/sea_state_monthly_v1\.json'\)/);
+  assert.match(box, /monthStrip\(/);
+  assert.match(bulk, /monthStrip\(/);
+  // The container numbers are sailing arithmetic and say so.
+  assert.match(box, /선사 운항표가 아닙니다/);
+});
