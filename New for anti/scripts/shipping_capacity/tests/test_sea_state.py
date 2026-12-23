@@ -31,7 +31,7 @@ class SeaStateTest(unittest.TestCase):
         self.assertEqual(s.beaufort(0), 0)
         self.assertEqual(s.beaufort(2), 5)
         self.assertEqual(s.beaufort(2.5), 5.5)
-        self.assertEqual(s.beaufort(12), 8)
+        self.assertEqual(s.beaufort(12), 6)
 
     def test_bigger_ships_lose_less_speed_and_rougher_seas_cost_more(self):
         ships = s.ship_coefficients(CONFIG["ship_model"])
@@ -57,8 +57,21 @@ class SeaStateTest(unittest.TestCase):
         self.assertEqual(lane["hs"][0], 3.0)
         self.assertEqual(lane["hs"][6], 1.0)
         self.assertGreater(lane["t"][0][0], lane["t"][6][0])
+        self.assertEqual(lane["c"], 1.0)
+        # One factor puts the reference ship's yearly mean at the configured allowance.
+        cells = [c for l in out["lanes"]["bulk"].values() for c in l["t"]]
+        mean = sum(s.loss(out["ships"]["panamax"], c) for c in cells) / len(cells)
+        self.assertAlmostEqual(mean / (1 - mean), 0.05, places=2)
         self.assertNotIn("L|M", out["lanes"]["bulk"])
         self.assertEqual(list(out["lanes"]["box"]), ["A|B"])
+
+    def test_a_failed_month_is_retried_and_the_rest_kept(self):
+        calls = []
+        def get(url):
+            calls.append(url)
+            raise OSError("down")
+        self.assertEqual(s.fetch_months(CONFIG, [(2025, 1)], get, lambda _: None), {})
+        self.assertEqual(len(calls), 2 * len(CONFIG["source"]["endpoints"]))
 
     def test_too_little_data_is_refused(self):
         few = dict(list(grids(lambda m: 1).items())[:12])

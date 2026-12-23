@@ -3,7 +3,10 @@
 Significant wave height from the WAVEWATCH III global model (ERDDAP, no key), sampled
 every ~3 days over the last five years on a 2.5 degree grid. Wave height becomes a Beaufort
 number, and each lane keeps, per calendar month, the lane average of BN and BN^6.5. Those
-two numbers are all the speed-loss formula needs, so the browser can price any ship size:
+two numbers are all the speed-loss formula needs, so the browser can price any ship size.
+The formula sets the shape (month, lane, ship size); one factor sets the level, so that the
+yearly mean matches the allowance voyage estimates use. ``c`` is the share of the lane the
+wave model covers (it has no Mediterranean, Red Sea or Persian Gulf):
 
     loss = c1 * mean(BN) + c2 * mean(BN^6.5)      days = distance / speed / (1 - loss)
 
@@ -13,6 +16,7 @@ The payload is a list of ``periods`` (12 months today); a weekly build can add i
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import io
 import json
 import math
@@ -35,7 +39,7 @@ BEAUFORT_M = [0, 0.1, 0.2, 0.6, 1.0, 2.0, 3.0, 4.0, 5.5, 7.0, 9.0, 11.5]
 M2_SCALE = 1000
 
 
-def beaufort(height_m: float, cap: float = 8) -> float:
+def beaufort(height_m: float, cap: float = 6) -> float:
     """Continuous Beaufort number for a wave height; ships route round worse than ``cap``."""
 
     if height_m <= 0:
@@ -86,7 +90,7 @@ def read_grid(blob: bytes, variable: str) -> tuple[list[float], list[float], Any
     return lats, lons, data
 
 
-def download(url: str, timeout: int = 180) -> bytes:
+def download(url: str, timeout: int = 90) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": "sea-state-collector"})
     with urllib.request.urlopen(req, timeout=timeout) as res:  # noqa: S310 — fixed https hosts
         return res.read()
@@ -96,21 +100,24 @@ def fetch_months(config: dict[str, Any], months: Iterable[tuple[int, int]],
                  get: Callable[[str], bytes] = download, sleep: Callable[[float], None] = time.sleep) -> dict[tuple[int, int], Any]:
     """(year, month) -> (lats, lons, snapshots). A month no server can give is left out."""
 
-    out = {}
-    endpoints = list(config["source"]["endpoints"])
-    for year, month in months:
-        for endpoint in list(endpoints):
+    def one(key: tuple[int, int]) -> tuple[tuple[int, int], Any]:
+        for endpoint in config["source"]["endpoints"]:
             try:
-                out[(year, month)] = read_grid(get(request_url(endpoint, config, year, month)), endpoint["variable"])
-                if endpoint is not endpoints[0]:  # stay with the server that answers
-                    endpoints.remove(endpoint)
-                    endpoints.insert(0, endpoint)
-                break
+                return key, read_grid(get(request_url(endpoint, config, *key)), endpoint["variable"])
             except Exception as exc:  # noqa: BLE001 — next mirror
-                detail = exc.read()[:200] if isinstance(exc, urllib.error.HTTPError) else ""
-                print(f"{year}-{month:02d} {endpoint['base'].split('/')[2]}: {exc} {detail}", file=sys.stderr)
+                print(f"{key[0]}-{key[1]:02d} {endpoint['base'].split('/')[2]}: {exc}", file=sys.stderr)
                 sleep(2)
-        sleep(0.5)
+        return key, None
+
+    out: dict[tuple[int, int], Any] = {}
+    todo = list(months)
+    for attempt in range(2):  # a second pass for months lost to a server hiccup
+        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+            out.update({k: grid for k, grid in pool.map(one, todo) if grid is not None})
+        todo = [k for k in todo if k not in out]
+        if not todo:
+            break
+        sleep(20)
     return out
 
 
@@ -188,8 +195,15 @@ def build(config: dict[str, Any], grids: dict[tuple[int, int], Any], lane_files:
                 order = np.argsort(ref[0] * m1 + ref[1] * m2)
                 k = order[min(len(order) - 1, int(len(order) * config["rough_percentile"] / 100))]
                 rough.append([round(float(m1[k]), 2), round(float(m2[k]), 1)])
-            rows[lane.get("key") or f"{lane['a']}|{lane['b']}"] = {"hs": hs, "t": typical, "r": rough}
+            rows[lane.get("key") or f"{lane['a']}|{lane['b']}"] = {"hs": hs, "t": typical, "r": rough, "c": round(coverage, 2)}
         out_lanes[kind] = rows
+    # Level: scale every ship by one factor so the reference ship's mean over the bulk lanes and
+    # months gives the configured extra days.
+    model = config["ship_model"]
+    cells = [c for lane in out_lanes.get("bulk", {}).values() for c in lane["t"]]
+    raw = sum(loss(ships[model["calibration_ship"]], c) for c in cells) / len(cells)
+    factor = model["annual_mean_extra"] / (1 + model["annual_mean_extra"]) / raw
+    ships = {k: [round(x * factor, 6) for x in v] for k, v in ships.items()}
     keys = sorted(grids)
     return {
         "schema_version": "sea_state_v1",
@@ -200,6 +214,7 @@ def build(config: dict[str, Any], grids: dict[tuple[int, int], Any], lane_files:
         "window": {"from": f"{keys[0][0]}-{keys[0][1]:02d}", "to": f"{keys[-1][0]}-{keys[-1][1]:02d}", "months": len(keys),
                    "snapshots": int(sum(len(h) for h in heights.values()))},
         "ships": ships,
+        "calibration": {"raw_mean_loss": round(raw, 4), "factor": round(factor, 3)},
         "model_note_ko": config["ship_model"]["note_ko"],
         "lanes_without_data": missing,
         "lanes": out_lanes,

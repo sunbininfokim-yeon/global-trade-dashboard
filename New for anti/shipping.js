@@ -3472,7 +3472,10 @@
     const k = asArray(seaState?.periods).indexOf(month);
     if (!row || !c || k < 0) return SEA_FLAT;
     const extra = ([m1, m2]) => { const loss = Math.min(0.4, c[0] * m1 + c[1] * m2); return loss / (1 - loss); };
-    return { typical: extra(row.t[k]), rough: extra(row.r[k]), hs: row.hs[k] };
+    // The wave model has no Mediterranean, Red Sea or Gulf: that part of a lane keeps the flat allowance.
+    const share = row.c ?? 1;
+    const mixed = (v, flat) => share * v + (1 - share) * flat;
+    return { typical: mixed(extra(row.t[k]), SEA_FLAT.typical), rough: mixed(extra(row.r[k]), SEA_FLAT.rough), hs: row.hs[k], share };
   };
   const usualDays = (nm, kn, lane, ship, month) => seaDaysAt(nm, kn) * (1 + seaMargin(lane, ship, month).typical);
   const roughDays = (nm, kn, lane, ship) => seaDaysAt(nm, kn) * (1 + seaMargin(lane, ship).rough);
@@ -3488,9 +3491,9 @@
     const digits = hi < 5 ? 2 : 1;
     return `<div class="flow-months" role="group" aria-label="출항월별 통상 기간">${list.map(x => `<button type="button" data-flow-month="${x.month}" aria-pressed="${x.month === flowMonth}" title="${x.month}월 평균 파고 ${formatNumber(x.hs, 1)}m">
         <small>${x.month}월</small><i style="height:${(6 + 26 * (hi > lo ? (x.days - lo) / (hi - lo) : 0)).toFixed(0)}px"></i><strong>${formatNumber(x.days, digits)}일</strong><small>${formatNumber(x.hs, 1)}m</small></button>`).join('')}</div>
-      <p class="shipping-note">막대 = 출항월별 통상 편도 기간(가장 짧은 달과의 차이를 키워 그림), 아래 숫자 = 항로 평균 파고. 가장 짧은 달 ${list.find(x => x.days === lo).month}월, 가장 긴 달 ${list.find(x => x.days === hi).month}월 (${formatNumber(hi - lo, digits)}일 차이). 달을 누르면 화면 전체가 그 달로 바뀝니다.</p>`;
+      <p class="shipping-note">막대 = 출항월별 통상 편도 기간(가장 짧은 달과의 차이를 키워 그림), 아래 숫자 = 항로 평균 파고. 가장 짧은 달 ${list.find(x => x.days === lo).month}월, 가장 긴 달 ${list.find(x => x.days === hi).month}월 (${formatNumber(hi - lo, digits)}일 차이). 달을 누르면 화면 전체가 그 달로 바뀝니다.${(c => c < 0.9 ? ` 이 항로는 ${formatPct(c * 100, 0)} 구간만 파고 자료가 있어, 나머지(지중해·홍해·걸프 등)는 5%로 계산했습니다.` : '')(seaMargin(lane, ship).share ?? 1)}</p>`;
   };
-  const seaNote = () => seaState ? `월별 바다 상황은 WAVEWATCH III 파고 모델의 ${escapeHtml(seaState.window?.from || '')}~${escapeHtml(seaState.window?.to || '')} 평균(<a href="${escapeHtml(seaState.source?.url || '')}" target="_blank" rel="noopener">PacIOOS</a>)을 배 크기별 속도 손실로 바꾼 값이며, 해당 연도의 예보가 아닙니다. 해류와 항로 변경, 바람·파도의 방향은 넣지 않았습니다.` : '';
+  const seaNote = () => seaState ? `월별 바다 상황은 WAVEWATCH III 파고 모델의 ${escapeHtml(seaState.window?.from || '')}~${escapeHtml(seaState.window?.to || '')} 평균(<a href="${escapeHtml(seaState.source?.url || '')}" target="_blank" rel="noopener">PacIOOS</a>)을 배 크기별 속도 손실로 바꾸고, 연평균이 항차 견적 관행(5%)과 맞도록 조정한 값입니다. 올해 예보가 아니라 평년값이며, 해류, 항로 변경, 바람·파도의 방향은 넣지 않았습니다.` : '';
   const bindMonths = (mount, redraw) => {
     const set = v => { if (v >= 1 && v <= 12 && v !== flowMonth) { flowMonth = v; redraw(); } };
     mount.addEventListener('click', e => { const el = e.target.closest?.('[data-flow-month]'); if (el) set(Number(el.dataset.flowMonth)); });
