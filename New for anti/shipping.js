@@ -5260,8 +5260,8 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
               <td style="font-weight:500;color:#f1f5f9">${escapeHtml(x.p.name_ko)}${x.alt ? '<br><small style="color:#94a3b8">희망봉 경유</small>' : x.lane.corridors.includes('panama') ? '<br><small style="color:#94a3b8">파나마 경유</small>' : ''}</td>
               <td><small><i class="mix-dot" style="background:${clsOf(x.cls)?.color}"></i>${escapeHtml(clsOf(x.cls)?.class_ko || x.cls)}${x.p.observed && !x.alt ? `<br>관측 기항당 ${formatMt(x.p.observed.t_per_call)}` : ''}</small></td>
               <td style="text-align:right">${formatNumber(x.lane.distance_nm)}nm</td>
-              <td style="text-align:right;font-weight:600">약 ${preciseDays(krDays(x))}일</td>
-              <td style="text-align:right"><small>${hi - lo < 0.05 ? '거의 같음' : `${preciseDays(lo)}~${preciseDays(hi)}일`}</small></td>
+              <td style="text-align:right;font-weight:600">약 ${formatNumber(krDays(x), 1)}일</td>
+              <td style="text-align:right"><small>${hi - lo < 0.1 ? '거의 같음' : `${formatNumber(lo, 1)}~${formatNumber(hi, 1)}일`}</small></td>
               <td style="text-align:right">약 ${dayText(voyageCycle(x.lane.distance_nm, krKn(x.cls), port, x.lane, x.cls))}일</td></tr>`;
           }).join('');
         }).join('');
@@ -5269,7 +5269,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
           <div class="shipping-observed-type-controls shipping-sim-row gflow-picks" role="group" aria-label="하역항"><small style="color:#94a3b8;min-width:52px">하역항</small>
             ${krCoal.discharge.map(d => `<button type="button" data-bflow-kr-to="${escapeHtml(d.id)}" aria-pressed="${d.id === krTo}" title="${escapeHtml(d.note_ko)}">${escapeHtml(d.name_ko)}</button>`).join('')}</div>
           <div data-bflow-kr-map></div>
-          <div class="flow-voyage"><h3 class="mix-pair-title">${escapeHtml(pick.p.name_ko)} → ${escapeHtml(to.name_ko)} — ${formatNumber(pick.lane.distance_nm)}nm · ${periodText()} 출항 약 ${preciseDays(krDays(pick))}일</h3>
+          <div class="flow-voyage"><h3 class="mix-pair-title">${escapeHtml(pick.p.name_ko)} → ${escapeHtml(to.name_ko)} — ${formatNumber(pick.lane.distance_nm)}nm · ${periodText()} 출항 약 ${formatNumber(krDays(pick), 1)}일</h3>
             ${monthStrip(pick.lane.distance_nm, krKn(pick.cls), pick.lane, pick.cls, pick.lane.a)}</div>
           ${table([`나라 (${y0}년 수입)`, '적재항', '주 선형', { label: '거리', align: 'right' }, { label: `통상 편도 (${periodText()})`, align: 'right' }, { label: '열두 달 범위', align: 'right' }, { label: '왕복 1항차', align: 'right' }], body)}
           <p class="shipping-note">수입량은 한국이 신고한 HS 2701(무연탄·유연탄) 순중량입니다: ${y0}년 ${formatMt(total)}, 표의 9개국이 ${formatPct((1 - krCoal.other_t[y0] / total) * 100, 1)}. <strong>어느 적재항에서 얼마가 한국으로 왔는지는 무료 공개 자료에 없어</strong> 나라 합계만 적고, 항구는 그 나라의 주요 석탄 수출항을 모두 보여 줍니다. 관측 기항당 적재량(PortWatch 최근 1년)은 석탄이 아닌 건화물과 다른 나라로 가는 배도 섞인 평균입니다. 콜롬비아·미국 동안은 파나막스면 파나마 운하, 케이프면 희망봉으로 돕니다. 선적 대기는 넣지 않았습니다.</p>`,
