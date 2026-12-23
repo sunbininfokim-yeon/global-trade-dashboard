@@ -129,10 +129,19 @@
    "color": "#b45309",
    "class_rules": [
     [
-     0,
+     8000,
      "capesize"
+    ],
+    [
+     2500,
+     "panamax"
+    ],
+    [
+     0,
+     "supramax"
     ]
-   ]
+   ],
+   "min_lane_t": 100000
   },
   {
    "id": "crude",
@@ -720,6 +729,42 @@
       }
      ],
      "basis_ko": "2025년 대두 항만별 하역량(르자오 9.6, 마충 7.4, 톈진 7.2, 장자강 7.0, 가오강 5.4, 팡청·난퉁 각 4.2, 닝보 3.6백만t, 선박중개사 집계). 전체 1억 1,180만t 중 절반 남짓이라 나머지는 어림하고, 밀·옥수수에도 같은 비율을 씀"
+    },
+    {
+     "segment": "bauxite",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "CHN_YAN",
+       "share": 0.35
+      },
+      {
+       "port": "CHN_ZJ",
+       "share": 0.14
+      },
+      {
+       "port": "CHN_RZ",
+       "share": 0.12
+      },
+      {
+       "port": "CHN_QD",
+       "share": 0.12
+      },
+      {
+       "port": "CHN_TS",
+       "share": 0.12
+      },
+      {
+       "port": "CHN_TJ",
+       "share": 0.1
+      },
+      {
+       "port": "CHN_LYG",
+       "share": 0.05
+      }
+     ],
+     "basis_ko": "옌타이항은 2024년 수입 보크사이트 5,000만t 이상 보도(전국의 약 3분의 1). 나머지 항만은 공개 수치를 찾지 못해 알루미나 공장 위치(산둥·광시·허베이·산시)로 어림한 가정"
     }
    ]
   },
@@ -1155,7 +1200,8 @@
    "port": "MYS",
    "ports": {
     "lng": "MYS_BIN",
-    "iron_ore": "MYS_TRB"
+    "iron_ore": "MYS_TRB",
+    "bauxite": "MYS_KUA"
    },
    "port_splits": [
     {
@@ -1286,7 +1332,8 @@
     "crude": "IND_W",
     "products": "IND_W",
     "lng": "IND_W",
-    "lpg": "IND_W"
+    "lpg": "IND_W",
+    "bauxite": "IND_VIZ"
    },
    "port_splits": [
     {
@@ -1468,7 +1515,10 @@
      ],
      "basis_ko": "제분·사료 공장 위치로 어림한 가정"
     }
-   ]
+   ],
+   "ports": {
+    "bauxite": "TUR_AEG"
+   }
   },
   {
    "iso3": "EGY",
@@ -1641,7 +1691,10 @@
      ],
      "basis_ko": "PortWatch 건화물 수입 관측(타라고나 6, 카르타헤나 5백만t)을 바탕으로 한 가정"
     }
-   ]
+   ],
+   "ports": {
+    "bauxite": "ESP_COR"
+   }
   },
   {
    "iso3": "ITA",
@@ -1770,7 +1823,25 @@
    "port": "GIN",
    "ports": {
     "iron_ore": "GIN_MOR"
-   }
+   },
+   "port_splits": [
+    {
+     "segment": "bauxite",
+     "role": "export",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "GIN",
+       "share": 0.85
+      },
+      {
+       "port": "GIN_BOF",
+       "share": 0.15
+      }
+     ],
+     "basis_ko": "2025년 수출 1억 8,280만t 중 보파에서 싣는 중국알루미늄이 2,210만t(약 12%) 보도. 나머지는 대부분 보케 일대 항만으로 보고 어림함. 두 곳은 가까워 거리 차이가 작음"
+    }
+   ]
   },
   {
    "iso3": "MOZ",
@@ -1986,7 +2057,8 @@
    "group": "north_america",
    "port": "CAN_W",
    "ports": {
-    "iron_ore": "CAN_E"
+    "iron_ore": "CAN_E",
+    "bauxite": "CAN_QUE"
    },
    "port_splits": [
     {
@@ -2131,7 +2203,8 @@
    "group": "latin_america",
    "port": "BRA_SAN",
    "ports": {
-    "iron_ore": "BRA_TUB"
+    "iron_ore": "BRA_TUB",
+    "bauxite": "BRA_BAR"
    },
    "port_splits": [
     {
@@ -2485,6 +2558,22 @@
       }
      ],
      "basis_ko": "항만별 공개 수치를 찾지 못해 주별 밀 생산 비중으로 어림함(서호주 약 절반)"
+    },
+    {
+     "segment": "bauxite",
+     "role": "export",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "AUS_WEI",
+       "share": 0.82
+      },
+      {
+       "port": "AUS_GOV",
+       "share": 0.18
+      }
+     ],
+     "basis_ko": "2025년 수출 4,420만t 가운데 고브 PortWatch 건화물 수출 관측 8백만t, 나머지는 웨이파 일대로 봄"
     }
    ]
   },
@@ -2510,6 +2599,202 @@
    },
    "note_ko": "이란 원유 수출은 무역 통계에 거의 안 잡힘(중국 신고 0에 가까움). 상당량이 말레이시아 → 중국 원유로 나타남(환적).",
    "reports": false
+  },
+  {
+   "iso3": "DZA",
+   "m49": "12",
+   "name_ko": "알제리",
+   "group": "africa",
+   "port": "DZA",
+   "reports": false,
+   "segments": [
+    "iron_ore",
+    "coal",
+    "wheat",
+    "corn",
+    "soybean",
+    "bauxite"
+   ]
+  },
+  {
+   "iso3": "MAR",
+   "m49": "504",
+   "name_ko": "모로코",
+   "group": "africa",
+   "port": "MAR",
+   "reports": false,
+   "segments": [
+    "iron_ore",
+    "coal",
+    "wheat",
+    "corn",
+    "soybean",
+    "bauxite"
+   ]
+  },
+  {
+   "iso3": "MRT",
+   "m49": "478",
+   "name_ko": "모리타니",
+   "group": "africa",
+   "port": "MRT",
+   "reports": false,
+   "segments": [
+    "iron_ore",
+    "coal",
+    "wheat",
+    "corn",
+    "soybean",
+    "bauxite"
+   ]
+  },
+  {
+   "iso3": "SLE",
+   "m49": "694",
+   "name_ko": "시에라리온",
+   "group": "africa",
+   "port": "SLE",
+   "reports": false,
+   "segments": [
+    "iron_ore",
+    "coal",
+    "wheat",
+    "corn",
+    "soybean",
+    "bauxite"
+   ]
+  },
+  {
+   "iso3": "LBR",
+   "m49": "430",
+   "name_ko": "라이베리아",
+   "group": "africa",
+   "port": "LBR",
+   "reports": false,
+   "segments": [
+    "iron_ore",
+    "coal",
+    "wheat",
+    "corn",
+    "soybean",
+    "bauxite"
+   ]
+  },
+  {
+   "iso3": "GHA",
+   "m49": "288",
+   "name_ko": "가나",
+   "group": "africa",
+   "port": "GHA",
+   "reports": false,
+   "segments": [
+    "iron_ore",
+    "coal",
+    "wheat",
+    "corn",
+    "soybean",
+    "bauxite"
+   ]
+  },
+  {
+   "iso3": "CIV",
+   "m49": "384",
+   "name_ko": "코트디부아르",
+   "group": "africa",
+   "port": "CIV",
+   "reports": false,
+   "segments": [
+    "iron_ore",
+    "coal",
+    "wheat",
+    "corn",
+    "soybean",
+    "bauxite"
+   ]
+  },
+  {
+   "iso3": "GUY",
+   "m49": "328",
+   "name_ko": "가이아나",
+   "group": "latin_america",
+   "port": "GUY",
+   "reports": false,
+   "segments": [
+    "iron_ore",
+    "coal",
+    "wheat",
+    "corn",
+    "soybean",
+    "bauxite"
+   ]
+  },
+  {
+   "iso3": "JAM",
+   "m49": "388",
+   "name_ko": "자메이카",
+   "group": "latin_america",
+   "port": "JAM",
+   "reports": false,
+   "segments": [
+    "iron_ore",
+    "coal",
+    "wheat",
+    "corn",
+    "soybean",
+    "bauxite"
+   ]
+  },
+  {
+   "iso3": "SWE",
+   "m49": "752",
+   "name_ko": "스웨덴",
+   "group": "europe",
+   "port": "SWE_BAL",
+   "reports": false,
+   "segments": [
+    "iron_ore",
+    "coal",
+    "wheat",
+    "corn",
+    "soybean",
+    "bauxite"
+   ],
+   "note_ko": "키루나 철광석은 철도로 노르웨이 나르비크에 가서 배에 실립니다.",
+   "ports": {
+    "iron_ore": "SWE"
+   }
+  },
+  {
+   "iso3": "IRL",
+   "m49": "372",
+   "name_ko": "아일랜드",
+   "group": "europe",
+   "port": "IRL",
+   "reports": false,
+   "segments": [
+    "iron_ore",
+    "coal",
+    "wheat",
+    "corn",
+    "soybean",
+    "bauxite"
+   ]
+  },
+  {
+   "iso3": "BHR",
+   "m49": "48",
+   "name_ko": "바레인",
+   "group": "middle_east",
+   "port": "BHR",
+   "reports": false,
+   "segments": [
+    "iron_ore",
+    "coal",
+    "wheat",
+    "corn",
+    "soybean",
+    "bauxite"
+   ]
   }
  ],
  "extra_reporters": {
@@ -2644,6 +2929,16 @@
    "coordinates": [
     119.4,
     25.0
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "CHN_YAN",
+   "iso3": "CHN",
+   "port_ko": "옌타이·룽커우",
+   "coordinates": [
+    121.2,
+    37.8
    ],
    "basin": "pac"
   },
@@ -3001,6 +3296,19 @@
    "basin": "pac"
   },
   {
+   "id": "MYS_KUA",
+   "iso3": "MYS",
+   "port_ko": "쿠안탄",
+   "coordinates": [
+    103.6,
+    4.0
+   ],
+   "class_caps": {
+    "bauxite": "supramax"
+   },
+   "basin": "pac"
+  },
+  {
    "id": "VNM",
    "iso3": "VNM",
    "port_ko": "꽝닌",
@@ -3266,7 +3574,10 @@
     26.8,
     38.8
    ],
-   "basin": "atl"
+   "basin": "atl",
+   "class_caps": {
+    "bauxite": "supramax"
+   }
   },
   {
    "id": "EGY",
@@ -3560,7 +3871,7 @@
   {
    "id": "GIN",
    "iso3": "GIN",
-   "port_ko": "캄사르",
+   "port_ko": "보케(캄사르·카투구마·다필롱)",
    "coordinates": [
     -14.7,
     10.6
@@ -3574,6 +3885,16 @@
    "coordinates": [
     -13.8,
     9.3
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "GIN_BOF",
+   "iso3": "GIN",
+   "port_ko": "보파",
+   "coordinates": [
+    -14.4,
+    9.9
    ],
    "basin": "atl"
   },
@@ -3919,7 +4240,10 @@
     -48.0,
     -0.4
    ],
-   "basin": "atl"
+   "basin": "atl",
+   "class_caps": {
+    "bauxite": "panamax"
+   }
   },
   {
    "id": "ARG",
@@ -4114,7 +4438,7 @@
   {
    "id": "AUS_WEI",
    "iso3": "AUS",
-   "port_ko": "웨이파",
+   "port_ko": "웨이파·암룬",
    "coordinates": [
     141.8,
     -12.65
@@ -4192,6 +4516,21 @@
    "basin": "pac"
   },
   {
+   "id": "AUS_GOV",
+   "iso3": "AUS",
+   "port_ko": "고브(노던준주)",
+   "coordinates": [
+    136.6,
+    -12.1
+   ],
+   "portwatch": {
+    "dry_bulk": [
+     "Gove"
+    ]
+   },
+   "basin": "pac"
+  },
+  {
    "id": "VEN",
    "iso3": "VEN",
    "port_ko": "호세 터미널",
@@ -4218,6 +4557,136 @@
    "coordinates": [
     50.3,
     29.25
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "DZA",
+   "iso3": "DZA",
+   "port_ko": "오랑·알제",
+   "coordinates": [
+    0.5,
+    36.3
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "MAR",
+   "iso3": "MAR",
+   "port_ko": "카사블랑카·조르프라스파르",
+   "coordinates": [
+    -7.9,
+    33.6
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "MRT",
+   "iso3": "MRT",
+   "port_ko": "누아디부",
+   "coordinates": [
+    -17.1,
+    20.8
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "SLE",
+   "iso3": "SLE",
+   "port_ko": "프리타운·페펠",
+   "coordinates": [
+    -13.4,
+    8.5
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "LBR",
+   "iso3": "LBR",
+   "port_ko": "부캐넌",
+   "coordinates": [
+    -10.1,
+    5.8
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "GHA",
+   "iso3": "GHA",
+   "port_ko": "타코라디",
+   "coordinates": [
+    -1.7,
+    4.8
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "CIV",
+   "iso3": "CIV",
+   "port_ko": "아비장",
+   "coordinates": [
+    -4.0,
+    5.2
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "GUY",
+   "iso3": "GUY",
+   "port_ko": "버비스·조지타운",
+   "coordinates": [
+    -57.4,
+    6.8
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "JAM",
+   "iso3": "JAM",
+   "port_ko": "디스커버리베이·포트카이저",
+   "coordinates": [
+    -77.4,
+    18.6
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "SWE",
+   "iso3": "SWE",
+   "port_ko": "나르비크(노르웨이 항구)",
+   "coordinates": [
+    16.0,
+    68.3
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "SWE_BAL",
+   "iso3": "SWE",
+   "port_ko": "옥셀뢰순드(발트해)",
+   "coordinates": [
+    17.3,
+    58.6
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "IRL",
+   "iso3": "IRL",
+   "port_ko": "오기니시(섀넌강)",
+   "coordinates": [
+    -9.6,
+    52.6
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "BHR",
+   "iso3": "BHR",
+   "port_ko": "히드",
+   "coordinates": [
+    50.8,
+    26.2
    ],
    "basin": "pac"
   }

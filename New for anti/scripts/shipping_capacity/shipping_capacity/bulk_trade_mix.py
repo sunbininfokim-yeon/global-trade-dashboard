@@ -308,6 +308,13 @@ def port_for(country: dict[str, Any] | None, seg: str, partner_group: str | None
     return (country.get("ports") or {}).get(seg, country.get("port"))
 
 
+def node(countries: dict[str, dict[str, Any]], iso3: str, seg: str) -> dict[str, Any] | None:
+    """The country as an economy on the map for this cargo; one with ``segments`` counts only for those."""
+
+    c = countries.get(iso3)
+    return c if c and ("segments" not in c or seg in c["segments"]) else None
+
+
 def min_lane_t(config: dict[str, Any], seg: str) -> float:
     """Pairs below this a year are counted, not drawn; a segment can set its own floor."""
 
@@ -521,7 +528,7 @@ def needed_lanes(config: dict[str, Any], mat: dict[str, Any]) -> set[tuple[str, 
     countries = {c["iso3"]: c for c in config["countries"]}
     out = set()
     for (seg, origin, dest), cell in mat["pairs"].items():
-        o, d = countries.get(origin), countries.get(dest)
+        o, d = node(countries, origin, seg), node(countries, dest, seg)
         share, _ = sea_share(config, seg, origin, dest)
         if not o or not d or share <= 0 or cell["t"] * share < min_lane_t(config, seg):
             continue
@@ -775,7 +782,7 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
         tot["t"] += cell["t"]
         tot["own_t"] += cell["own_t"]
         tot["mirror_t"] += cell["mirror_t"]
-        o, d = countries.get(origin), countries.get(dest)
+        o, d = node(countries, origin, seg), node(countries, dest, seg)
         if not o or not d:
             tot["other_t"] += cell["t"]
             continue
