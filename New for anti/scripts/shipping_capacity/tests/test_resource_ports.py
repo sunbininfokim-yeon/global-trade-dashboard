@@ -8,7 +8,7 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-from shipping_capacity.resource_ports import build_country, collect, covered_countries, link
+from shipping_capacity.resource_ports import ResourcePortsClient, build_country, collect, covered_countries, link
 
 
 def row(pid, bulk=0, calls=20):
@@ -56,6 +56,26 @@ class Tests(unittest.TestCase):
         self.assertEqual(len(got["countries"]), 1)
         self.assertEqual(len(got["errors"]), 2)
         self.assertEqual(got["status"], "partial_with_fallback")
+
+    def test_extra_ship_types_are_a_separate_optional_query(self):
+        class C(ResourcePortsClient):
+            broken = False
+
+            def _query(self, url, params):
+                if "roro" not in params["outStatistics"]:
+                    return [row("port1", bulk=5e6)]
+                if self.broken:
+                    raise RuntimeError("Invalid field")
+                return [{"portid": "port1", "s_portcalls_roro": 7, "s_export_roro": 9}]
+        c = C()
+        self.assertEqual((c.yearly_sums("AUS", date(2025, 12, 1))[0]["s_export_roro"], c.extra_error), (9, None))
+        c.broken = True
+        self.assertEqual(c.yearly_sums("AUS", date(2025, 12, 1))[0]["s_export_dry_bulk"], 5e6)
+        self.assertIn("Invalid field", c.extra_error)
+
+    def test_a_request_that_never_works_stops_early(self):
+        client = Fake({}, fail=[f"A{a}{b}" for a in "ABCDEFGHIJ" for b in "ABCDEF"])
+        self.assertIsNone(collect(sorted(client.fail), None, client=client, today=date(2026, 12, 23), sleep=lambda s: None))
 
     def test_covered_countries_and_pointer(self):
         self.assertEqual(covered_countries({"AUS": {"oil": {"status": "ok"}}, "LBN": {"oil": {"status": "not_covered"}}}), ["AUS"])
