@@ -451,6 +451,89 @@
       }
      ],
      "basis_ko": "탕산·칭다오·르자오·닝보·톈진·잔장은 2025년 1~11월 항만별 하역량(반체로 코스타), 황화·랴오닝·롄윈강·양쯔강·팡청은 PortWatch 건화물 관측으로 나눈 값(석탄 등이 섞여 더 거칠음)"
+    },
+    {
+     "segment": "coal",
+     "role": "import",
+     "partners": [
+      "RUS",
+      "CAN",
+      "USA"
+     ],
+     "ports": [
+      {
+       "port": "CHN_TS",
+       "share": 0.25
+      },
+      {
+       "port": "CHN_RZ",
+       "share": 0.2
+      },
+      {
+       "port": "CHN_YZ",
+       "share": 0.12
+      },
+      {
+       "port": "CHN_GZ",
+       "share": 0.1
+      },
+      {
+       "port": "CHN_QD",
+       "share": 0.08
+      },
+      {
+       "port": "CHN_ZJ",
+       "share": 0.08
+      },
+      {
+       "port": "CHN_LYG",
+       "share": 0.07
+      },
+      {
+       "port": "CHN",
+       "share": 0.05
+      },
+      {
+       "port": "CHN_FJ",
+       "share": 0.05
+      }
+     ],
+     "basis_ko": "항만별 공개 수치를 찾지 못한 가정. 러시아·캐나다·미국산은 제철용 원료탄 비중이 커 북부 제철소 항만을 높게 둠"
+    },
+    {
+     "segment": "coal",
+     "role": "import",
+     "ports": [
+      {
+       "port": "CHN_GZ",
+       "share": 0.28
+      },
+      {
+       "port": "CHN_ZJ",
+       "share": 0.18
+      },
+      {
+       "port": "CHN_FJ",
+       "share": 0.16
+      },
+      {
+       "port": "CHN_YZ",
+       "share": 0.16
+      },
+      {
+       "port": "CHN",
+       "share": 0.08
+      },
+      {
+       "port": "CHN_RZ",
+       "share": 0.07
+      },
+      {
+       "port": "CHN_TS",
+       "share": 0.07
+      }
+     ],
+     "basis_ko": "항만별 공개 수치를 찾지 못한 가정. 인도네시아·호주 등 발전용 석탄은 남부·동부 연안 발전소로 많이 가고, 북부는 국내탄이 채운다고 봄"
     }
    ]
   },
@@ -487,6 +570,37 @@
       }
      ],
      "basis_ko": "제철소 항만의 PortWatch 건화물 수입 관측 비율(석탄 포함)"
+    },
+    {
+     "segment": "coal",
+     "role": "import",
+     "ports": [
+      {
+       "port": "JPN_SET",
+       "share": 0.36
+      },
+      {
+       "port": "JPN",
+       "share": 0.15
+      },
+      {
+       "port": "JPN_KSM",
+       "share": 0.15
+      },
+      {
+       "port": "JPN_NGO",
+       "share": 0.13
+      },
+      {
+       "port": "JPN_HOK",
+       "share": 0.13
+      },
+      {
+       "port": "JPN_OIT",
+       "share": 0.08
+      }
+     ],
+     "basis_ko": "제철소·발전소 항만의 PortWatch 건화물 수입 관측에서 철광석 추정분을 뺀 비율"
     }
    ]
   },
@@ -519,6 +633,33 @@
       }
      ],
      "basis_ko": "고로 쇳물 생산능력 비율(광양 약 2,300만t, 당진 약 1,200만t, 포항 약 1,300만t 가정). PortWatch 건화물 관측 비율은 55·22·23%"
+    },
+    {
+     "segment": "coal",
+     "role": "import",
+     "ports": [
+      {
+       "port": "KOR_DJN",
+       "share": 0.39
+      },
+      {
+       "port": "KOR",
+       "share": 0.3
+      },
+      {
+       "port": "KOR_BRY",
+       "share": 0.12
+      },
+      {
+       "port": "KOR_DHE",
+       "share": 0.1
+      },
+      {
+       "port": "KOR_POH",
+       "share": 0.09
+      }
+     ],
+     "basis_ko": "석탄발전소 설비용량과 제철소 규모로 어림한 가정(당진은 태안·영흥, 광양은 하동·삼천포·고성 포함)"
     }
    ]
   },
@@ -528,7 +669,24 @@
    "name_ko": "대만",
    "group": "east_asia",
    "port": "TWN",
-   "reports": false
+   "reports": false,
+   "port_splits": [
+    {
+     "segment": "coal",
+     "role": "import",
+     "ports": [
+      {
+       "port": "TWN_TXG",
+       "share": 0.55
+      },
+      {
+       "port": "TWN",
+       "share": 0.45
+      }
+     ],
+     "basis_ko": "PortWatch 건화물 수입 관측(가오슝 31, 타이중 24, 마이랴오 8백만t, 가오슝은 철광석이 섞임)"
+    }
+   ]
   },
   {
    "iso3": "IDN",
@@ -540,7 +698,40 @@
     "coal": "IDN_KAL",
     "lng": "IDN_BON",
     "crude": "IDN_BON"
-   }
+   },
+   "port_splits": [
+    {
+     "segment": "coal",
+     "role": "export",
+     "ports": [
+      {
+       "port": "IDN_KAL",
+       "share": 0.38
+      },
+      {
+       "port": "IDN_SAM",
+       "share": 0.18
+      },
+      {
+       "port": "IDN_SUM",
+       "share": 0.13
+      },
+      {
+       "port": "IDN_TJB",
+       "share": 0.11
+      },
+      {
+       "port": "IDN_BPN",
+       "share": 0.1
+      },
+      {
+       "port": "IDN_BER",
+       "share": 0.1
+      }
+     ],
+     "basis_ko": "2024년 항만별 선적량 보도(타보네오 100.8, 탄중바라 41.7, 무아라베라우 40.1, 발릭파판 39.8, 무아라바뉴아신 39.2, 무아라판타이 37.1백만t). 부나티·사마린다는 PortWatch 관측"
+    }
+   ]
   },
   {
    "iso3": "MYS",
@@ -551,14 +742,56 @@
    "ports": {
     "lng": "MYS_BIN",
     "iron_ore": "MYS_TRB"
-   }
+   },
+   "port_splits": [
+    {
+     "segment": "coal",
+     "role": "import",
+     "ports": [
+      {
+       "port": "MYS",
+       "share": 0.38
+      },
+      {
+       "port": "MYS_TRB",
+       "share": 0.33
+      },
+      {
+       "port": "MYS_JHR",
+       "share": 0.29
+      }
+     ],
+     "basis_ko": "석탄발전소 설비용량으로 어림한 가정(만중·카파르·지마·탄중빈)"
+    }
+   ]
   },
   {
    "iso3": "VNM",
    "m49": "704",
    "name_ko": "베트남",
    "group": "southeast_asia",
-   "port": "VNM"
+   "port": "VNM",
+   "port_splits": [
+    {
+     "segment": "coal",
+     "role": "import",
+     "ports": [
+      {
+       "port": "VNM_S",
+       "share": 0.45
+      },
+      {
+       "port": "VNM_C",
+       "share": 0.35
+      },
+      {
+       "port": "VNM",
+       "share": 0.2
+      }
+     ],
+     "basis_ko": "PortWatch 건화물 수입 관측(까이멥·사이공 24, 중꾸엇 24, 홍가이 3백만t)을 바탕으로 한 가정. 중꾸엇은 철광석이 섞임"
+    }
+   ]
   },
   {
    "iso3": "THA",
@@ -592,7 +825,44 @@
     "products": "IND_W",
     "lng": "IND_W",
     "lpg": "IND_W"
-   }
+   },
+   "port_splits": [
+    {
+     "segment": "coal",
+     "role": "import",
+     "ports": [
+      {
+       "port": "IND_E",
+       "share": 0.23
+      },
+      {
+       "port": "IND_MUN",
+       "share": 0.2
+      },
+      {
+       "port": "IND_VIZ",
+       "share": 0.16
+      },
+      {
+       "port": "IND_KRI",
+       "share": 0.15
+      },
+      {
+       "port": "IND_HAZ",
+       "share": 0.1
+      },
+      {
+       "port": "IND_GOA",
+       "share": 0.1
+      },
+      {
+       "port": "IND_TUT",
+       "share": 0.06
+      }
+     ],
+     "basis_ko": "2025년 1~9월 항만별 석탄 하역량(문드라 22.5, 파라딥 17.9, 담라 16.5, 크리슈나파트남 16.4, 강가바람 11.3, 하지라 10.9백만t)과 동해안 60%·구자라트 30% 보도(반체로 코스타). 나머지 항만은 이 비율에 맞춰 채움"
+    }
+   ]
   },
   {
    "iso3": "BGD",
@@ -655,7 +925,28 @@
    "m49": "792",
    "name_ko": "튀르키예",
    "group": "europe",
-   "port": "TUR"
+   "port": "TUR",
+   "port_splits": [
+    {
+     "segment": "coal",
+     "role": "import",
+     "ports": [
+      {
+       "port": "TUR",
+       "share": 0.47
+      },
+      {
+       "port": "TUR_AEG",
+       "share": 0.28
+      },
+      {
+       "port": "TUR_ZON",
+       "share": 0.25
+      }
+     ],
+     "basis_ko": "PortWatch 건화물 수입 관측(야카즉 29, 알리아아·카라비가 18, 종굴다크·에레일리 15백만t). 고철·곡물이 섞임"
+    }
+   ]
   },
   {
    "iso3": "EGY",
@@ -754,7 +1045,54 @@
      "port": "RUS_BLK"
     }
    ],
-   "note_ko": "목적지가 동아시아면 태평양(보스토치니·코즈미노), 그 밖은 석탄·원유·제품은 발트해(튀르키예행 석탄은 흑해), 곡물은 흑해(노보로시스크), LNG는 야말 — 사베타에서 무르만스크 환적지로 옮겨 싣는 구간부터 그림."
+   "note_ko": "목적지가 동아시아면 태평양(보스토치니·코즈미노), 그 밖은 석탄·원유·제품은 발트해(튀르키예행 석탄은 흑해), 곡물은 흑해(노보로시스크), LNG는 야말 — 사베타에서 무르만스크 환적지로 옮겨 싣는 구간부터 그림.",
+   "port_splits": [
+    {
+     "segment": "coal",
+     "role": "export",
+     "partners": [
+      "east_asia",
+      "southeast_asia"
+     ],
+     "ports": [
+      {
+       "port": "RUS_PAC",
+       "share": 0.57
+      },
+      {
+       "port": "RUS_VAN",
+       "share": 0.29
+      },
+      {
+       "port": "RUS_SHK",
+       "share": 0.14
+      }
+     ],
+     "basis_ko": "2025년 극동 항만 석탄 처리량(바니노 36.3, 보스토치니 30.2, 블라디보스토크 21.0, 샤흐툐르스크 17.4백만t, 극동 합계 126.8백만t). 보스토치니에 나홋카·블라디보스토크를 합침"
+    },
+    {
+     "segment": "coal",
+     "role": "export",
+     "partners": [
+      "IND"
+     ],
+     "ports": [
+      {
+       "port": "RUS_BAL",
+       "share": 0.5
+      },
+      {
+       "port": "RUS_PAC",
+       "share": 0.3
+      },
+      {
+       "port": "RUS_BLK",
+       "share": 0.2
+      }
+     ],
+     "basis_ko": "인도행이 어느 바다에서 떠나는지 공개 비율을 찾지 못해 둔 가정(발트해 50·극동 30·흑해 20%)"
+    }
+   ]
   },
   {
    "iso3": "UKR",
@@ -850,7 +1188,32 @@
    "ports": {
     "coal": "USA_E",
     "grain": "USA_NOLA"
-   }
+   },
+   "port_splits": [
+    {
+     "segment": "coal",
+     "role": "export",
+     "ports": [
+      {
+       "port": "USA_E",
+       "share": 0.38
+      },
+      {
+       "port": "USA_BAL",
+       "share": 0.3
+      },
+      {
+       "port": "USA_MOB",
+       "share": 0.2
+      },
+      {
+       "port": "USA_NOLA",
+       "share": 0.12
+      }
+     ],
+     "basis_ko": "PortWatch 건화물 수출 관측(노퍽·뉴포트뉴스 30, 볼티모어 24, 모빌 16, 플라크민즈 9백만t). 모빌·미시시피강은 다른 화물이 섞임"
+    }
+   ]
   },
   {
    "iso3": "CAN",
@@ -860,7 +1223,24 @@
    "port": "CAN_W",
    "ports": {
     "iron_ore": "CAN_E"
-   }
+   },
+   "port_splits": [
+    {
+     "segment": "coal",
+     "role": "export",
+     "ports": [
+      {
+       "port": "CAN_W",
+       "share": 0.8
+      },
+      {
+       "port": "CAN_PRR",
+       "share": 0.2
+      }
+     ],
+     "basis_ko": "PortWatch 건화물 수출 관측(밴쿠버 45, 프린스루퍼트 12백만t, 곡물이 섞임)"
+    }
+   ]
   },
   {
    "iso3": "MEX",
@@ -916,7 +1296,24 @@
    "m49": "170",
    "name_ko": "콜롬비아",
    "group": "latin_america",
-   "port": "COL"
+   "port": "COL",
+   "port_splits": [
+    {
+     "segment": "coal",
+     "role": "export",
+     "ports": [
+      {
+       "port": "COL_NUE",
+       "share": 0.62
+      },
+      {
+       "port": "COL",
+       "share": 0.38
+      }
+     ],
+     "basis_ko": "PortWatch 건화물 수출 관측(푸에르토누에보 21, 푸에르토볼리바르 13백만t)"
+    }
+   ]
   },
   {
    "iso3": "PER",
@@ -970,6 +1367,57 @@
       }
      ],
      "basis_ko": "포트헤들랜드·댐피어·애슈버턴은 필바라 항만공사 FY2025-26 처리량, 월컷은 PortWatch 관측. 제럴턴·에스페란스(합쳐 약 2%)는 넣지 않음"
+    },
+    {
+     "segment": "coal",
+     "role": "export",
+     "partners": [
+      "IND",
+      "europe",
+      "BRA"
+     ],
+     "ports": [
+      {
+       "port": "AUS_HAY",
+       "share": 0.45
+      },
+      {
+       "port": "AUS_GLA",
+       "share": 0.25
+      },
+      {
+       "port": "AUS_ABB",
+       "share": 0.2
+      },
+      {
+       "port": "AUS_NEW",
+       "share": 0.1
+      }
+     ],
+     "basis_ko": "인도·유럽·브라질은 주로 제철용 원료탄이라 퀸즐랜드 항만에 몰아 둔 가정. 호주 전체 비율은 뉴캐슬 1.49억t, 퀸즐랜드 4개 항만 합계 1.95억t, 글래드스톤 약 6,400만~6,600만t(2025년 보도), 나머지는 월별 선적량으로 나눔"
+    },
+    {
+     "segment": "coal",
+     "role": "export",
+     "ports": [
+      {
+       "port": "AUS_NEW",
+       "share": 0.51
+      },
+      {
+       "port": "AUS_HAY",
+       "share": 0.23
+      },
+      {
+       "port": "AUS_GLA",
+       "share": 0.18
+      },
+      {
+       "port": "AUS_ABB",
+       "share": 0.08
+      }
+     ],
+     "basis_ko": "뉴캐슬 1.49억t, 퀸즐랜드 4개 항만 합계 1.95억t, 글래드스톤 약 6,400만~6,600만t(2025년 보도), 나머지는 월별 선적량으로 나눔"
     }
    ]
   },
@@ -1113,6 +1561,26 @@
    "basin": "pac"
   },
   {
+   "id": "CHN_GZ",
+   "iso3": "CHN",
+   "port_ko": "주장강 하구(광저우·주하이)",
+   "coordinates": [
+    113.7,
+    21.9
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "CHN_FJ",
+   "iso3": "CHN",
+   "port_ko": "푸젠(푸저우·샤먼)",
+   "coordinates": [
+    119.4,
+    25.0
+   ],
+   "basin": "pac"
+  },
+  {
    "id": "JPN",
    "iso3": "JPN",
    "port_ko": "도쿄만(기미쓰)",
@@ -1125,7 +1593,7 @@
   {
    "id": "JPN_KSM",
    "iso3": "JPN",
-   "port_ko": "가시마",
+   "port_ko": "가시마·오나하마",
    "coordinates": [
     140.8,
     35.9
@@ -1159,6 +1627,16 @@
    "coordinates": [
     131.8,
     33.3
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "JPN_HOK",
+   "iso3": "JPN",
+   "port_ko": "도마코마이·무로란",
+   "coordinates": [
+    141.6,
+    42.5
    ],
    "basin": "pac"
   },
@@ -1203,12 +1681,42 @@
    "basin": "pac"
   },
   {
+   "id": "KOR_BRY",
+   "iso3": "KOR",
+   "port_ko": "보령",
+   "coordinates": [
+    126.4,
+    36.4
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "KOR_DHE",
+   "iso3": "KOR",
+   "port_ko": "동해·삼척",
+   "coordinates": [
+    129.2,
+    37.5
+   ],
+   "basin": "pac"
+  },
+  {
    "id": "TWN",
    "iso3": "TWN",
    "port_ko": "가오슝",
    "coordinates": [
     120.25,
     22.55
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "TWN_TXG",
+   "iso3": "TWN",
+   "port_ko": "타이중·마이랴오",
+   "coordinates": [
+    120.4,
+    24.2
    ],
    "basin": "pac"
   },
@@ -1225,7 +1733,7 @@
   {
    "id": "IDN_KAL",
    "iso3": "IDN",
-   "port_ko": "칼리만탄(타보네오)",
+   "port_ko": "타보네오·부나티(남칼리만탄)",
    "coordinates": [
     114.6,
     -4.0
@@ -1237,9 +1745,7 @@
    "portwatch": {
     "dry_bulk": [
      "Banjarmasin",
-     "Bunati",
-     "Samarinda",
-     "Balikpapan"
+     "Bunati"
     ]
    },
    "basin": "pac"
@@ -1255,9 +1761,89 @@
    "basin": "pac"
   },
   {
+   "id": "IDN_SAM",
+   "iso3": "IDN",
+   "port_ko": "사마린다·무아라베라우",
+   "coordinates": [
+    117.6,
+    -0.4
+   ],
+   "portwatch": {
+    "dry_bulk": [
+     "Samarinda"
+    ]
+   },
+   "class_caps": {
+    "coal": "panamax"
+   },
+   "basin": "pac"
+  },
+  {
+   "id": "IDN_TJB",
+   "iso3": "IDN",
+   "port_ko": "탄중바라(상가타)",
+   "coordinates": [
+    117.7,
+    0.5
+   ],
+   "portwatch": {
+    "dry_bulk": [
+     "Tanjung Sangata"
+    ]
+   },
+   "class_caps": {
+    "coal": "panamax"
+   },
+   "basin": "pac"
+  },
+  {
+   "id": "IDN_BPN",
+   "iso3": "IDN",
+   "port_ko": "발릭파판",
+   "coordinates": [
+    117.0,
+    -1.4
+   ],
+   "portwatch": {
+    "dry_bulk": [
+     "Balikpapan"
+    ]
+   },
+   "class_caps": {
+    "coal": "panamax"
+   },
+   "basin": "pac"
+  },
+  {
+   "id": "IDN_BER",
+   "iso3": "IDN",
+   "port_ko": "무아라판타이(베라우)",
+   "coordinates": [
+    118.2,
+    2.2
+   ],
+   "class_caps": {
+    "coal": "panamax"
+   },
+   "basin": "pac"
+  },
+  {
+   "id": "IDN_SUM",
+   "iso3": "IDN",
+   "port_ko": "무아라바뉴아신(남수마트라)",
+   "coordinates": [
+    105.1,
+    -2.1
+   ],
+   "class_caps": {
+    "coal": "panamax"
+   },
+   "basin": "pac"
+  },
+  {
    "id": "MYS",
    "iso3": "MYS",
-   "port_ko": "포트클랑",
+   "port_ko": "포트클랑·포트딕슨",
    "coordinates": [
     101.3,
     2.95
@@ -1288,12 +1874,42 @@
    "basin": "pac"
   },
   {
+   "id": "MYS_JHR",
+   "iso3": "MYS",
+   "port_ko": "탄중빈(조호르)",
+   "coordinates": [
+    103.5,
+    1.3
+   ],
+   "basin": "pac"
+  },
+  {
    "id": "VNM",
    "iso3": "VNM",
    "port_ko": "꽝닌",
    "coordinates": [
     107.2,
     20.75
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "VNM_C",
+   "iso3": "VNM",
+   "port_ko": "중부(중꾸엇·붕앙)",
+   "coordinates": [
+    109.0,
+    15.5
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "VNM_S",
+   "iso3": "VNM",
+   "port_ko": "남부(까이멥·빈떤)",
+   "coordinates": [
+    107.1,
+    10.3
    ],
    "basin": "pac"
   },
@@ -1330,7 +1946,7 @@
   {
    "id": "IND_E",
    "iso3": "IND",
-   "port_ko": "파라딥",
+   "port_ko": "파라딥·담라",
    "coordinates": [
     86.75,
     20.25
@@ -1344,6 +1960,66 @@
    "coordinates": [
     69.75,
     22.6
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "IND_VIZ",
+   "iso3": "IND",
+   "port_ko": "비자카파트남·강가바람",
+   "coordinates": [
+    83.4,
+    17.6
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "IND_KRI",
+   "iso3": "IND",
+   "port_ko": "크리슈나파트남·엔노르",
+   "coordinates": [
+    80.3,
+    14.2
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "IND_TUT",
+   "iso3": "IND",
+   "port_ko": "투티코린",
+   "coordinates": [
+    78.3,
+    8.7
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "IND_GOA",
+   "iso3": "IND",
+   "port_ko": "서해안(자이가드·고아·망갈로르)",
+   "coordinates": [
+    73.7,
+    15.4
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "IND_HAZ",
+   "iso3": "IND",
+   "port_ko": "하지라·다헤즈",
+   "coordinates": [
+    72.5,
+    21.0
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "IND_MUN",
+   "iso3": "IND",
+   "port_ko": "문드라·칸들라",
+   "coordinates": [
+    69.7,
+    22.7
    ],
    "basin": "pac"
   },
@@ -1452,6 +2128,26 @@
    "coordinates": [
     36.1,
     36.65
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "TUR_ZON",
+   "iso3": "TUR",
+   "port_ko": "흑해(종굴다크·에레일리)",
+   "coordinates": [
+    31.5,
+    41.5
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "TUR_AEG",
+   "iso3": "TUR",
+   "port_ko": "서부(알리아아·카라비가)",
+   "coordinates": [
+    26.8,
+    38.8
    ],
    "basin": "atl"
   },
@@ -1619,7 +2315,7 @@
   {
    "id": "RUS_PAC",
    "iso3": "RUS",
-   "port_ko": "보스토치니·코즈미노",
+   "port_ko": "보스토치니·나홋카·코즈미노",
    "coordinates": [
     133.0,
     42.7
@@ -1627,8 +2323,8 @@
    "portwatch": {
     "dry_bulk": [
      "Vostochnyy",
-     "Vanino",
-     "Nakhodka"
+     "Nakhodka",
+     "Vladivostok"
     ]
    },
    "basin": "pac"
@@ -1642,6 +2338,34 @@
     69.4
    ],
    "basin": "atl"
+  },
+  {
+   "id": "RUS_VAN",
+   "iso3": "RUS",
+   "port_ko": "바니노",
+   "coordinates": [
+    140.4,
+    49.0
+   ],
+   "portwatch": {
+    "dry_bulk": [
+     "Vanino"
+    ]
+   },
+   "basin": "pac"
+  },
+  {
+   "id": "RUS_SHK",
+   "iso3": "RUS",
+   "port_ko": "샤흐툐르스크(사할린)",
+   "coordinates": [
+    142.0,
+    49.1
+   ],
+   "class_caps": {
+    "coal": "supramax"
+   },
+   "basin": "pac"
   },
   {
    "id": "UKR",
@@ -1785,21 +2509,53 @@
     -89.35,
     28.95
    ],
-   "basin": "atl"
+   "basin": "atl",
+   "class_caps": {
+    "coal": "panamax"
+   }
   },
   {
    "id": "USA_E",
    "iso3": "USA",
-   "port_ko": "햄프턴로즈·볼티모어",
+   "port_ko": "햄프턴로즈(노퍽)",
    "coordinates": [
     -76.0,
     36.95
    ],
    "portwatch": {
     "dry_bulk": [
-     "Baltimore",
      "Newport News",
      "Norfolk"
+    ]
+   },
+   "basin": "atl"
+  },
+  {
+   "id": "USA_BAL",
+   "iso3": "USA",
+   "port_ko": "볼티모어",
+   "coordinates": [
+    -76.4,
+    39.1
+   ],
+   "portwatch": {
+    "dry_bulk": [
+     "Baltimore"
+    ]
+   },
+   "basin": "atl"
+  },
+  {
+   "id": "USA_MOB",
+   "iso3": "USA",
+   "port_ko": "모빌",
+   "coordinates": [
+    -88.0,
+    30.1
+   ],
+   "portwatch": {
+    "dry_bulk": [
+     "Mobile"
     ]
    },
    "basin": "atl"
@@ -1833,6 +2589,16 @@
     ]
    },
    "basin": "atl"
+  },
+  {
+   "id": "CAN_PRR",
+   "iso3": "CAN",
+   "port_ko": "프린스루퍼트",
+   "coordinates": [
+    -130.4,
+    54.2
+   ],
+   "basin": "pac"
   },
   {
    "id": "MEX",
@@ -1969,11 +2735,25 @@
    ],
    "portwatch": {
     "dry_bulk": [
-     "Puerto Bolivar",
-     "Puerto Nuevo"
+     "Puerto Bolivar"
     ],
     "tanker": [
      "Covenas Offshore Term."
+    ]
+   },
+   "basin": "atl"
+  },
+  {
+   "id": "COL_NUE",
+   "iso3": "COL",
+   "port_ko": "푸에르토누에보·드러먼드",
+   "coordinates": [
+    -74.3,
+    11.1
+   ],
+   "portwatch": {
+    "dry_bulk": [
+     "Puerto Nuevo"
     ]
    },
    "basin": "atl"
@@ -2076,17 +2856,14 @@
   {
    "id": "AUS_NEW",
    "iso3": "AUS",
-   "port_ko": "뉴캐슬·헤이포인트",
+   "port_ko": "뉴캐슬",
    "coordinates": [
     151.85,
     -32.95
    ],
    "portwatch": {
     "dry_bulk": [
-     "Newcastle",
-     "Hay Point",
-     "Gladstone",
-     "Abbot Point"
+     "Newcastle"
     ]
    },
    "basin": "pac"
@@ -2122,6 +2899,51 @@
    "portwatch": {
     "dry_bulk": [
      "Weipa"
+    ]
+   },
+   "basin": "pac"
+  },
+  {
+   "id": "AUS_HAY",
+   "iso3": "AUS",
+   "port_ko": "헤이포인트·달림플베이",
+   "coordinates": [
+    149.4,
+    -21.2
+   ],
+   "portwatch": {
+    "dry_bulk": [
+     "Hay Point"
+    ]
+   },
+   "basin": "pac"
+  },
+  {
+   "id": "AUS_GLA",
+   "iso3": "AUS",
+   "port_ko": "글래드스톤",
+   "coordinates": [
+    151.4,
+    -23.8
+   ],
+   "portwatch": {
+    "dry_bulk": [
+     "Gladstone"
+    ]
+   },
+   "basin": "pac"
+  },
+  {
+   "id": "AUS_ABB",
+   "iso3": "AUS",
+   "port_ko": "애벗포인트",
+   "coordinates": [
+    148.1,
+    -19.8
+   ],
+   "portwatch": {
+    "dry_bulk": [
+     "Abbot Point"
     ]
    },
    "basin": "pac"
@@ -3366,7 +4188,7 @@
   },
   {
    "id": "rus_asia_coal",
-   "name_ko": "러시아 → 동아시아(극동)·인도(발트해) 석탄",
+   "name_ko": "러시아 → 동아시아(극동)·인도 석탄",
    "segments": [
     "coal"
    ],
