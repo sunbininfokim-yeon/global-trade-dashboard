@@ -1,0 +1,100 @@
+{
+  "schema_version": "commodity_measures_v1",
+  "iso3": "MYS",
+  "country_ko": "말레이시아",
+  "measures": [
+    {
+      "id": "mys-perak-river-suspension",
+      "commodities": [
+        "tin",
+        "rare_earths"
+      ],
+      "kind": "government_measure",
+      "name_ko": "페락강 오염 광산 정지",
+      "name_local": "Sungai Perak stop-work order",
+      "issuers": [
+        "천연자원환경부",
+        "광물지구과학국"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "environment"
+      ],
+      "lever": "suspension",
+      "scope": "site",
+      "summary_ko": "강물이 파랗게 변한 뒤 상류의 희토류 시설 1곳과 주석 광산 2곳을 멈추게 했다. 폐수 배출 조건 위반이 이유다. 주석 광산은 12월 4일 재가동을 예상했으나 실제 재가동은 확인하지 못했다.",
+      "supply_effect": "decrease",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2025-11-19",
+          "action": "suspended",
+          "title_ko": "광산업체 3곳 조업 정지",
+          "url": "https://www.malaymail.com/news/malaysia/2025/11/19/ministry-suspends-three-perak-mining-firms-for-non-compliance-after-river-pollution-complaints/199004",
+          "basis": "reported"
+        }
+      ],
+      "schedule": [],
+      "sources": [
+        {
+          "label": "MINING.COM (Reuters)",
+          "url": "https://www.mining.com/web/malaysia-suspends-rare-earth-tin-mining-operations-after-river-water-turns-blue/",
+          "basis": "reported"
+        },
+        {
+          "label": "The Edge (재가동 예상)",
+          "url": "https://theedgemalaysia.com/node/781432",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "\\b(?:Sungai Perak|Sg Perak|Rahman Hydraulic|MCRE)\\b"
+      ]
+    },
+    {
+      "id": "mys-oil-palm-area-cap",
+      "commodities": [
+        "palm_oil"
+      ],
+      "kind": "government_measure",
+      "name_ko": "팜 재배면적 650만 ha 상한",
+      "name_local": "Oil palm planted area cap",
+      "issuers": [
+        "플랜테이션원자재부"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "environment"
+      ],
+      "lever": "area_cap",
+      "scope": "national",
+      "summary_ko": "팜 재배면적을 650만 ha 아래로 묶고 산림보호구역 전환과 이탄지 신규 식재를 막는 정책이다. 2022년 기준 약 574만 ha로 상한까지 여유가 있었다. 2026년 개정 여부는 확인하지 못했다.",
+      "supply_effect": "unclear",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2021-01-05",
+          "action": "issued",
+          "title_ko": "650만 ha 상한 유지 재확인 (보도일)",
+          "url": "https://www.thestar.com.my/business/business-news/2021/01/05/malaysia-committed-to-cap-total-oil-palm-planted-area-at-65m-hectares",
+          "basis": "reported"
+        }
+      ],
+      "schedule": [],
+      "sources": [
+        {
+          "label": "The Star",
+          "url": "https://www.thestar.com.my/business/business-news/2021/01/05/malaysia-committed-to-cap-total-oil-palm-planted-area-at-65m-hectares",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "\\b(?:oil palm|palm oil)\\b.{0,60}\\b(?:area cap|6\\.5 ?(?:m|million) ?h)"
+      ]
+    }
+  ]
+}

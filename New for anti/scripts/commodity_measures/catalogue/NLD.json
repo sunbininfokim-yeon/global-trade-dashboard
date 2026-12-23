@@ -1,0 +1,56 @@
+{
+  "schema_version": "commodity_measures_v1",
+  "iso3": "NLD",
+  "country_ko": "네덜란드",
+  "measures": [
+    {
+      "id": "nld-groningen-closure",
+      "commodities": [
+        "gas"
+      ],
+      "kind": "government_measure",
+      "name_ko": "흐로닝언 가스전 폐쇄",
+      "name_local": "Sluiting Groningenveld",
+      "issuers": [
+        "네덜란드 정부",
+        "의회"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "safety"
+      ],
+      "lever": "closure",
+      "scope": "site",
+      "summary_ko": "채굴로 생긴 지진 위험 때문에 유럽 최대급 가스전을 법으로 닫았다. 광산감독청은 재가동이 안전하지 않다는 입장이다.",
+      "supply_effect": "decrease",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2024-04",
+          "action": "issued",
+          "title_ko": "상원, 폐쇄법 가결",
+          "url": "https://jpt.spe.org/groningen-gas-field-to-shut-down-for-good",
+          "basis": "reported"
+        }
+      ],
+      "schedule": [],
+      "sources": [
+        {
+          "label": "JPT",
+          "url": "https://jpt.spe.org/groningen-gas-field-to-shut-down-for-good",
+          "basis": "reported"
+        },
+        {
+          "label": "EECC (2026년 현황)",
+          "url": "https://eecc.energy/insights/blog-and-updates/groningen-gas-field",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "\\bGroningen\\b.{0,60}\\b(?:gas|field|clos|reopen)"
+      ]
+    }
+  ]
+}
