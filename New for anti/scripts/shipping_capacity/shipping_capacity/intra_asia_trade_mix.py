@@ -794,23 +794,42 @@ def collect(
                 density_outliers.append({"reporter": iso3, "hs2": chapter, "usd_per_kg": value, "median_usd_per_kg": median})
     fetched_reporters: set[str] = set()
     first = True
-    for reporter in (c for c in countries if c.get("reports")):
+
+    def fetch_reporter(reporter: dict[str, Any]) -> None:
+        nonlocal first
         partners = [c["m49"] for c in countries if c["m49"] != reporter["m49"]]
-        try:
-            for flow in ("X", "M"):
-                for chunk in chunks:
-                    if not first:
-                        sleep(CALL_SPACING_SECONDS)
-                    first = False
-                    rows = fetch_with_retry(client, sleep, reporter=reporter["m49"], partners=partners, flow=flow, periods=chunk)
-                    for (partner, period), chapters in tidy(rows, reporter=reporter["m49"], flow=flow).items():
-                        if partner not in by_m49:
-                            continue
-                        key = (reporter["m49"], partner) if flow == "X" else (partner, reporter["m49"])
-                        (exports if flow == "X" else imports).setdefault(key, {})[period] = chapters
-            fetched_reporters.add(reporter["m49"])
-        except Exception as exc:  # one reporter's outage must not erase the rest
-            errors.append({"id": reporter["iso3"], "error": str(exc)[:300]})
+        for flow in ("X", "M"):
+            for chunk in chunks:
+                if not first:
+                    sleep(CALL_SPACING_SECONDS)
+                first = False
+                rows = fetch_with_retry(client, sleep, reporter=reporter["m49"], partners=partners, flow=flow, periods=chunk)
+                for (partner, period), chapters in tidy(rows, reporter=reporter["m49"], flow=flow).items():
+                    if partner not in by_m49:
+                        continue
+                    key = (reporter["m49"], partner) if flow == "X" else (partner, reporter["m49"])
+                    (exports if flow == "X" else imports).setdefault(key, {})[period] = chapters
+        fetched_reporters.add(reporter["m49"])
+
+    # One reporter's outage must not erase the rest. Comtrade's slow spells pass,
+    # so whoever failed gets one more go after everyone else.
+    queue = [c for c in countries if c.get("reports")]
+    failed: dict[str, dict[str, str]] = {}
+    for attempt in range(2):
+        again = []
+        for reporter in queue:
+            try:
+                fetch_reporter(reporter)
+                failed.pop(reporter["iso3"], None)
+            except Exception as exc:
+                failed[reporter["iso3"]] = {"id": reporter["iso3"], "error": str(exc)[:300]}
+                if _transient(exc):
+                    again.append(reporter)
+        queue = again
+        # Everyone failing is an outage, not a slow spell: don't go round again.
+        if not queue or not fetched_reporters:
+            break
+    errors.extend(failed.values())
 
     old_pairs = {(p.get("origin"), p.get("destination")): expand_chapters(p, names)
                  for p in (previous or {}).get("pairs", []) if isinstance(p, dict)}
@@ -837,15 +856,19 @@ def collect(
                 default=(None, None),
             )
             base = {"origin": origin["iso3"], "destination": dest["iso3"]}
+            # The reporter behind last run's figure failed this time: keep that
+            # figure unless what is left reaches further. Germany timing out
+            # must not drop China->Germany, nor swap ten reported months for
+            # one month of the partner's data annualized.
+            prior = old_pairs.get((origin["iso3"], dest["iso3"]))
+            if prior:
+                supplier = origin if prior.get("basis") == "origin_exports_fob" else dest
+                reach = lambda m: (m.get("period_to") or "", m.get("months_reported") or 0)
+                if supplier["iso3"] in failed and (mix is None or reach(mix) <= reach(prior)):
+                    pairs.append({**prior, "status": "stale_fallback"})
+                    continue
             if mix is not None:
                 pairs.append({**base, "status": "fresh", "basis": basis, **mix})
-                continue
-            # Nothing new for this pair: keep last good only if the reporter that
-            # would have supplied it failed this run (not when it simply has no trade).
-            source_failed = origin["m49"] not in fetched_reporters and dest["m49"] not in fetched_reporters
-            prior = old_pairs.get((origin["iso3"], dest["iso3"]))
-            if prior and source_failed:
-                pairs.append({**prior, "status": "stale_fallback"})
 
     if not fetched_reporters:
         raise RuntimeError(f"no Comtrade reporter could be fetched; previous file kept: {errors}")
