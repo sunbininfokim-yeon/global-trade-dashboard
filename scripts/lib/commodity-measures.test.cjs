@@ -31,6 +31,28 @@ test('world card groups by country; nothing to say means no card', () => {
     assert.equal(cardHtml(doc, 'thermal_coal', 'KOR'), '');
 });
 
+test('a postponed limit shows as deferred with the dates still ahead', () => {
+    const html = cardHtml(doc, 'thermal_coal', 'RUS');
+    assert.match(html, /→ 제한 연기/);
+    assert.ok(html.indexOf('2028-01-01 · 블라디보스토크') < html.indexOf('2030-01-01 · 나홋카'));
+    assert.match(html, /최근 2026-12-02/);
+});
+
+test('steel products show the steel measures, scrap does not', () => {
+    assert.match(cardHtml(doc, 'steel_hrc', 'CHN'), /조강 생산 감축/);
+    assert.equal(cardHtml({ ...doc, signals: [] }, 'steel_scrap', 'CHN'), '');
+});
+
+test('every measure draws in its country card', () => {
+    for (const m of doc.measures) {
+        for (const c of m.commodities) {
+            const html = cardHtml(doc, c, m.iso3);
+            assert.ok(html.includes(m.name_ko.replace('&', '&amp;')), `${m.id} ${c}`);
+            assert.ok(!/undefined|\[object|null/.test(html), m.id);
+        }
+    }
+});
+
 test('text and links from the data are escaped', () => {
     const bad = { ...doc, measures: [], signals: [{ iso3: 'CHL', country_ko: '<i>x</i>', commodities: ['copper'], date: '2026-12-19', title: '<img src=x>', url: 'javascript:alert(1)', agency: 'a', lever: 'suspension', grounds: ['safety'], supply_effect: 'decrease' }] };
     const html = cardHtml(bad, 'copper', null);

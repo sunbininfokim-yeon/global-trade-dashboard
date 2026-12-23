@@ -28,31 +28,33 @@ KEEP_DAYS = 180
 
 LABELS = {
     "grounds": {
-        "safety": "안전", "environment": "환경", "energy": "에너지 절감", "land_permit": "토지·채굴 허가",
+        "safety": "안전", "security": "보안·공격 위험", "environment": "환경", "energy": "에너지 절감", "land_permit": "토지·채굴 허가",
         "resource": "자원 보존", "market_order": "시장 질서·과잉 공급", "supply_security": "국내 공급",
-        "compliance": "불법 단속", "revenue": "재정", "labour": "노동 쟁의", "unstated": "명분 미확인",
+        "compliance": "불법 단속", "revenue": "재정", "labour": "노동 쟁의", "water": "물 부족", "contract": "계약·투자 불이행",
+        "court": "법원 판결", "unstated": "명분 미확인",
     },
     "lever": {
         "inspection": "점검·감찰", "suspension": "조업 정지", "permit": "허가 심사", "quota": "생산 쿼터",
         "output_target": "생산 목표", "seizure": "환수·압류", "domestic_obligation": "국내 공급 의무",
-        "emission_limit": "배출 한도", "royalty": "로열티", "strike": "파업",
+        "emission_limit": "배출 한도", "royalty": "로열티", "port_handling": "항만 취급 제한", "closure": "영구 폐쇄",
+        "farming_limit": "영농 제한", "area_cap": "재배면적 상한", "strike": "파업",
     },
-    "effect": {"increase": "공급 증가", "decrease": "공급 감소", "mixed": "양방향", "unclear": "영향 불명"},
+    "effect": {"increase": "공급 증가", "decrease": "공급 감소", "mixed": "양방향", "unclear": "영향 불명", "deferred": "제한 연기"},
     "scope": {"national": "전국", "regional": "지역", "site": "개별 현장"},
 }
 KINDS = {"government_measure", "supply_factor"}
 STATUSES = {"in_force", "suspended", "ended", "needs_review"}
-ACTIONS = {"issued", "amended", "suspended", "ended"}
+ACTIONS = {"postponed", "issued", "amended", "suspended", "ended"}
 BASES = {"official", "official_unread", "reported"}
 FIELDS = {"id", "commodities", "kind", "name_ko", "name_local", "issuers", "legal_basis", "grounds", "lever", "scope",
-          "summary_ko", "supply_effect", "effect_basis", "status", "last_verified", "events", "sources", "match"}
+          "summary_ko", "supply_effect", "effect_basis", "status", "last_verified", "events", "schedule", "sources", "match"}
 
 # --- Headline rules -----------------------------------------------------------
 
 # Trade measures belong to the export controls monitor, not here.
 TRADE = re.compile(
     r"\bexports?\b|\bimports?\b|tariff|anti-?dumping|countervailing|safeguard dut|\bsanction"
-    r"|\bekspor|\bimpor\b|bea keluar|出口|进口|关税", re.I)
+    r"|\bekspor|\bimpor\b|bea keluar|出口|进口|关税|экспорт|импорт|пошлин", re.I)
 # Rows about markets, plans and studies that happen to use the same verbs.
 NOISE = re.compile(
     r"\bshares?\b|\bstocks?\b|\bfutures\b|\bconference\b|\bwebinar\b|\bblog\b|\btrading (?:halt|suspend)"
@@ -60,8 +62,15 @@ NOISE = re.compile(
 AUTHORITY = re.compile(
     r"\b(?:governments?|ministry|minister|regulators?|authorit(?:y|ies)|president|court|state|agency|task force|police|army|province)\b"
     r"|\b(?:ESDM|SMA|MIIT|NDRC|NEA|DGMS|EPA|MSHA|Satgas|Kementerian|Menteri|Pemerintah|Dirjen|Bahlil|Beijing|Jakarta|Kinshasa)\b"
+    r"|правительств|власт[иь]|губернатор|минтранс|ростехнадзор|росприроднадзор|приморь"
     r"|国家|工信部|能源局|监察局|发改委|自然资源|生态环境|应急管理|省", re.I)
 LEVERS = (
+    ("farming_limit", r"\b(?:ban|bar|prohibit|restrict|limit)\w*\b.{0,40}\b(?:cultivation|planting|sowing|crop burning|stubble burning|second crop)\b"
+                      r"|\b(?:cultivation|planting|sowing|burning)\b.{0,20}\b(?:ban|restrictions?|limits?)\b"),
+    ("closure", r"\bpermanent(?:ly)? (?:clos|shut)\w*"),
+    ("port_handling", r"\b(?:ban|bar|prohibit|restrict|limit|phas\w+ out)\w*\b.{0,50}\b(?:handling|trans?-?shipment|loading|port terminals?)\b"
+                      r"|\b(?:handling|trans?-?shipment|loading)\b.{0,30}\b(?:ban|restrictions?|limits?|halt)\b"
+                      r"|запре\w+.{0,40}перевалк|перевалк\w+.{0,60}(?:запре|останов|сократ)"),
     ("seizure", r"\bseiz\w+|\bconfiscat\w+|\bnationali[sz]\w+|\bdisita\b|\bsita\b|\breclaim\w*\b.{0,30}\b(?:mine|land|plantation|hectare)|没收"),
     ("suspension", r"\b(?:suspend|suspension|halt|shut ?down|shutter|stoppage)\w*|\b(?:orders?|forc\w+)\b.{0,40}\b(?:close|closure|stop)\w*|\bdihentikan\b|\bdibekukan\b|\bpenghentian\b|停产|关停|停工"),
     ("permit", r"\b(?:revok|cancel|withdr[ae]w)\w*\b.{0,40}\b(?:licen[cs]e|permit|concession)|\b(?:licen[cs]e|permit|concession)s?\b.{0,40}\b(?:revok|cancel|denied|reject)|\bizin\b.{0,30}\bdicabut|\bcabut\b.{0,30}\bizin|吊销"),
@@ -70,8 +79,12 @@ LEVERS = (
 )
 LEVERS = tuple((key, re.compile(rx, re.I)) for key, rx in LEVERS)
 GROUNDS = (
+    ("water", r"\bwater (?:shortage|scarcity|crisis)|\bdrought\b|\bgroundwater\b"),
+    ("contract", r"\b(?:unmet|breach\w*|failure to (?:build|invest|meet))\b.{0,40}\b(?:commitments?|contracts?|refinery|obligations?)\b"),
+    ("court", r"\bcourt\b"),
+    ("security", r"\bdrones?\b|\battacks?\b|\bsecurity (?:risk|threat|concern)|беспилотник"),
     ("safety", r"\bsafety\b|\baccidents?\b|\bdisasters?\b|\bexplosion|\bcollapse|\bfatal|\bdeaths?\b|\bkecelakaan\b|\bkeselamatan\b|安全|事故|瓦斯"),
-    ("environment", r"\benvironment|\bpollut|\bemission|\bspill|\bwaste(?:water)?\b|\bforest|\bclimate\b|\bwater contamination|\breclamation|\blingkungan\b|\bhutan\b|\breklamasi\b|环保|污染|生态|排放"),
+    ("environment", r"\benvironment|\bpollut|\bdust\b|эколог|пыл[ьи]|\bemission|\bspill|\bwaste(?:water)?\b|\bforest|\bclimate\b|\bwater contamination|\breclamation|\blingkungan\b|\bhutan\b|\breklamasi\b|环保|污染|生态|排放"),
     ("energy", r"\benergy (?:use|consumption|efficiency|intensity)|\bpower (?:shortage|rationing)|能耗|节能"),
     ("land_permit", r"\bwithout (?:a )?permits?|\bpermit (?:lapse|violation|expir)|\bland (?:rights|dispute)|储量核实|采矿许可"),
     ("resource", r"\bdepletion|\bresource (?:conservation|protection)|\bconserv\w+ (?:reserves|resources)"),
@@ -85,6 +98,10 @@ EASING = re.compile(
     r"|\b(?:resum|restart|reopen)\w*|\b(?:rais|increas|expand)\w*\b.{0,30}\bquota|复产|保供|增产", re.I)
 
 
+# A curb pushed back is still coming: neither more output nor less yet.
+DEFERRAL = re.compile(r"\b(?:postpon|delay|defer|push(?:es|ed)? back|put off)\w*\b.{0,60}\b(?:ban|curbs?|restrictions?|closure|suspension|limits?|phase-?out)\b"
+                      r"|\b(?:ban|curbs?|restrictions?|phase-?out)\b.{0,60}\b(?:postponed|delayed|deferred|pushed back)\b"
+                      r"|(?:отлож|перенес|растянул|отсроч)\w*.{0,40}запре|запре\w+.{0,80}(?:отлож|перенес|растянул|отсроч)", re.I)
 QUOTA_CUT = re.compile(r"\bcut\w*|\bcurb|\breduc|\blower|\blimits?\b|\bcap\b|pembatasan|dibatasi|pangkas|tebas|压减|限产", re.I)
 
 
@@ -154,6 +171,9 @@ def check(doc, iso3, commodities):
                 bad(f"event basis {event.get('basis')!r} not allowed")
             if not is_url(event.get("url")) or not event.get("title_ko"):
                 bad("event needs url and title_ko")
+        for step in m["schedule"]:
+            if not (is_event_date(step.get("date")) or re.fullmatch(r"\d{4}", str(step.get("date")))) or not step.get("title_ko"):
+                bad("schedule needs a date and title_ko")
         if not m["sources"]:
             bad("needs a source")
         for source in m["sources"]:
@@ -193,7 +213,7 @@ def classify(title, measures=(), country=""):
         return None
     # "Chile orders suspension": the country itself is the authority. A smelter
     # that halts on its own is not.
-    acts = r"(?:orders?|bans?|suspends?|halts?|revokes?|lifts?|seizes?|cuts?|curbs?)"
+    acts = r"(?:orders?|bans?|suspends?|halts?|revokes?|lifts?|seizes?|cuts?|curbs?|postpones?|delays?|defers?|restricts?)"
     named = bool(country) and re.search(rf"\b{re.escape(country)}\b(?:[’']s|:)?\s+(?:\w+\s+)?{acts}\b", title, re.I)
     if not known and not named and not curbs and not AUTHORITY.search(title) and not re.search(r"\bsafety audits?\b", title, re.I):
         return None
@@ -201,7 +221,7 @@ def classify(title, measures=(), country=""):
     # Naming a quota is not news of one: "waiting for RKAB 2027" says nothing about output.
     if lever == "quota" and not easing and not QUOTA_CUT.search(title):
         return None
-    effect = "increase" if easing else "unclear" if lever == "inspection" else "decrease"
+    effect = "deferred" if DEFERRAL.search(title) else "increase" if easing else "unclear" if lever == "inspection" else "decrease"
     return {"lever": lever or known[0]["lever"], "grounds": grounds or ["unstated"], "supply_effect": effect,
             "measure_ids": [m["id"] for m in known]}
 

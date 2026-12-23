@@ -66,6 +66,39 @@ class Classify(unittest.TestCase):
                 got = M.classify(title, country="Chile")
                 self.assertEqual((got["lever"], got["grounds"][0], got["supply_effect"]), (lever, ground, effect))
 
+    def test_port_handling_bans_and_their_postponement(self):
+        for title, effect in (
+            ("Russia bans coal handling in Vladivostok port over dust pollution", "decrease"),
+            ("Russia delays coal transshipment ban to 2028 at Vladivostok, 2030 at Nakhodka", "deferred"),
+            ("Russia postpones ban on coal handling at Vladivostok, Nakhodka ports", "deferred"),
+            ("Запрет на перевалку угля в городах Приморья отложен до 2028–2030 годов", "deferred"),
+            ("Власти Приморья запретили перевалку угля из-за угольной пыли", "decrease"),
+        ):
+            with self.subTest(title):
+                got = M.classify(title, (), "Russia")
+                self.assertEqual((got["lever"], got["supply_effect"]), ("port_handling", effect))
+                linked = M.classify(title, CATALOGUE["RUS"]["measures"], "Russia")
+                self.assertEqual(linked["measure_ids"], ["rus-primorye-port-coal-handling"])
+
+    def test_port_news_that_is_not_a_limit(self):
+        for title in ("Vladivostok port coal handling rises 5%", "Storm delays coal loading at Newcastle port", "Russia coal exports via Nakhodka fall",
+                      "Miner delays mine expansion to 2028"):
+            with self.subTest(title):
+                self.assertIsNone(M.classify(title, CATALOGUE["RUS"]["measures"], "Russia"))
+
+    def test_dam_breach_is_not_a_contract_breach(self):
+        self.assertEqual(M.classify("Government orders suspension of mine after dam breach pollution")["grounds"], ["environment"])
+        self.assertEqual(M.classify("Government revokes bauxite licence over breach of refinery commitments")["grounds"], ["contract"])
+
+    def test_farming_limits(self):
+        for title, country, ground in (("Sindh government announces ban on rice cultivation amid water shortage", "Pakistan", "water"),
+                                       ("Government tightens crop burning restrictions to cut pollution", "Thailand", "environment")):
+            with self.subTest(title):
+                got = M.classify(title, (), country)
+                self.assertEqual((got["lever"], got["grounds"][0], got["supply_effect"]), ("farming_limit", ground, "decrease"))
+        self.assertIsNone(M.classify("Rain delays rice planting in Punjab", (), "India"))
+        self.assertIsNone(M.classify("Farmers limit corn planting as prices fall", (), "United States"))
+
     def test_not_an_output_step(self):
         for title in ("Government suspends coal export permits", "Brazil weighs rare earth export curbs", "Trading halt lifts copper shares",
                       "Copper prices rise after strike", "Smelter halts output as costs climb", "Draft Environmental Impact Statement for uranium project",

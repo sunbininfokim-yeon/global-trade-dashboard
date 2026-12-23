@@ -44,6 +44,12 @@ class CommodityTagTests(unittest.TestCase):
         self.assertIn("soybeans", self.tagger.tag("U.S. soybean production forecast raised"))
         self.assertIn("soybeans", self.tagger.tag("producao de soja estimada em 172 milhoes"))
 
+    def test_coal_mines_and_coal_ports_are_coal(self):
+        for title in ("Russia bans coal handling in Vladivostok port", "Safety inspection shuts coal mines in Shanxi",
+                      "Запрет на перевалку угля во Владивостоке отложен"):
+            self.assertIn("thermal_coal", self.tagger.tag(title), title)
+        self.assertNotIn("thermal_coal", self.tagger.tag("Coal-black paint wins design prize"))
+
     def test_bare_oil_is_not_crude(self):
         # Palm oil has its own window; it must not land on the crude board.
         hits = self.tagger.tag("Malaysia palm oil exports rise in July")

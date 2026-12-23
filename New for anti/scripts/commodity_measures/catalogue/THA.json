@@ -1,0 +1,58 @@
+{
+  "schema_version": "commodity_measures_v1",
+  "iso3": "THA",
+  "country_ko": "태국",
+  "measures": [
+    {
+      "id": "tha-burning-controls",
+      "commodities": [
+        "rice",
+        "corn",
+        "sugar"
+      ],
+      "kind": "government_measure",
+      "name_ko": "농작물 소각 제한",
+      "name_local": "มาตรการห้ามเผา",
+      "issuers": [
+        "태국 정부",
+        "산업부"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "environment"
+      ],
+      "lever": "farming_limit",
+      "scope": "national",
+      "summary_ko": "초미세먼지를 줄이려고 2026년 2~3월 전국 소각을 금지했다. 어기면 정부 지원을 끊는다. 태운 사탕수수의 제당공장 반입도 제한한다. 이모작 벼 재배가 제약받는다는 보고가 있지만 감산량은 집계되지 않았다.",
+      "supply_effect": "unclear",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2026-02-01",
+          "action": "issued",
+          "title_ko": "전국 소각 금지 기간 시작 (~3-31)",
+          "url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2026/01/09/thailand-tightens-controls-on-agricultural-burning-to--curb-pm25-pollution",
+          "basis": "reported"
+        }
+      ],
+      "schedule": [],
+      "sources": [
+        {
+          "label": "The Star",
+          "url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2026/01/09/thailand-tightens-controls-on-agricultural-burning-to--curb-pm25-pollution",
+          "basis": "reported"
+        },
+        {
+          "label": "USDA 방콕 주재관 보고",
+          "url": "https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=Grain+and+Feed+Annual_Bangkok_Thailand_TH2026-0006",
+          "basis": "official_unread"
+        }
+      ],
+      "match": [
+        "\\bThai\\w*\\b.{0,80}\\b(?:burning|burnt|burned)\\b"
+      ]
+    }
+  ]
+}

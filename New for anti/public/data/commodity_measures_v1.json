@@ -4,6 +4,7 @@
  "labels": {
   "grounds": {
    "safety": "안전",
+   "security": "보안·공격 위험",
    "environment": "환경",
    "energy": "에너지 절감",
    "land_permit": "토지·채굴 허가",
@@ -13,6 +14,9 @@
    "compliance": "불법 단속",
    "revenue": "재정",
    "labour": "노동 쟁의",
+   "water": "물 부족",
+   "contract": "계약·투자 불이행",
+   "court": "법원 판결",
    "unstated": "명분 미확인"
   },
   "lever": {
@@ -25,13 +29,18 @@
    "domestic_obligation": "국내 공급 의무",
    "emission_limit": "배출 한도",
    "royalty": "로열티",
+   "port_handling": "항만 취급 제한",
+   "closure": "영구 폐쇄",
+   "farming_limit": "영농 제한",
+   "area_cap": "재배면적 상한",
    "strike": "파업"
   },
   "effect": {
    "increase": "공급 증가",
    "decrease": "공급 감소",
    "mixed": "양방향",
-   "unclear": "영향 불명"
+   "unclear": "영향 불명",
+   "deferred": "제한 연기"
   },
   "scope": {
    "national": "전국",
@@ -79,6 +88,7 @@
      "basis": "reported"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "ABC",
@@ -114,6 +124,7 @@
    "status": "needs_review",
    "last_verified": null,
    "events": [],
+   "schedule": [],
    "sources": [
     {
      "label": "호주 DCCEEW",
@@ -150,6 +161,7 @@
    "status": "needs_review",
    "last_verified": null,
    "events": [],
+   "schedule": [],
    "sources": [
     {
      "label": "퀸즐랜드 로열티 규정 2025",
@@ -195,6 +207,7 @@
      "basis": "reported"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "National Tribune",
@@ -237,6 +250,7 @@
      "basis": "reported"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "La Tercera",
@@ -285,6 +299,7 @@
      "basis": "reported"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "중국 央广网 (통지 진위 확인 보도)",
@@ -335,6 +350,7 @@
      "basis": "official_unread"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "중국 국가광산안전감찰국 통지",
@@ -394,6 +410,7 @@
      "basis": "official_unread"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "중국 국가에너지국",
@@ -441,6 +458,7 @@
      "basis": "official_unread"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "중국 공업정보화부 등 5개 부처 통지",
@@ -484,6 +502,7 @@
      "basis": "official_unread"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "중국 공업정보화부 판공청 통지",
@@ -533,6 +552,7 @@
      "basis": "official_unread"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "중국 공업정보화부 등 3개 부처령 71호",
@@ -582,6 +602,7 @@
      "basis": "reported"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "중국신문주간",
@@ -592,6 +613,154 @@
      "label": "차이신 (2026-08 정지 상태)",
      "url": "https://m.caixin.com/m/2026-08-07/102472408.html",
      "basis": "reported"
+    }
+   ],
+   "iso3": "CHN",
+   "country_ko": "중국",
+   "confirmed": false
+  },
+  {
+   "id": "chn-fankou-mine-suspension",
+   "commodities": [
+    "zinc",
+    "lead"
+   ],
+   "kind": "government_measure",
+   "name_ko": "판커우 납·아연 광산 정지",
+   "name_local": "凡口铅锌矿 停产",
+   "issuers": [
+    "사오관시 응급관리국"
+   ],
+   "legal_basis": null,
+   "grounds": [
+    "safety"
+   ],
+   "lever": "suspension",
+   "scope": "site",
+   "summary_ko": "갱도 천장 붕괴로 1명이 숨진 뒤 조업 정지와 전면 점검을 명령했다. 정비와 검수를 마치고 9월 17일 재가동했다. 생산 손실은 공개되지 않았다.",
+   "supply_effect": "decrease",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2026-09-17",
+     "action": "ended",
+     "title_ko": "정비·검수 뒤 재가동",
+     "url": "https://news.qq.com/rain/a/20260916A0DGC200",
+     "basis": "reported"
+    },
+    {
+     "date": "2026-08-01",
+     "action": "suspended",
+     "title_ko": "사고 뒤 조업 정지 명령 (사고일)",
+     "url": "http://stock.10jqka.com.cn/20260804/c678665312.shtml",
+     "basis": "reported"
+    }
+   ],
+   "schedule": [],
+   "sources": [
+    {
+     "label": "텐센트뉴스 (회사 공시 전재)",
+     "url": "https://news.qq.com/rain/a/20260916A0DGC200",
+     "basis": "reported"
+    }
+   ],
+   "iso3": "CHN",
+   "country_ko": "중국",
+   "confirmed": false
+  },
+  {
+   "id": "chn-hunan-environment-inspection",
+   "commodities": [
+    "zinc",
+    "lead"
+   ],
+   "kind": "government_measure",
+   "name_ko": "후난성 생태환경 재점검",
+   "name_local": "湖南省生态环境保护督察",
+   "issuers": [
+    "후난성"
+   ],
+   "legal_basis": null,
+   "grounds": [
+    "environment"
+   ],
+   "lever": "inspection",
+   "scope": "regional",
+   "summary_ko": "성 차원의 2차 환경 감찰 재점검이다. 일부 납·아연 광산이 생산을 멈췄다고 시장에서 전해졌다. 정지한 광산과 물량은 공개되지 않았다.",
+   "supply_effect": "decrease",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2026-06-13",
+     "action": "issued",
+     "title_ko": "1차 감찰팀 7개 배치",
+     "url": "https://news.metal.com/newscontent/103979716-hunan-launches-second-round-of-environmental-inspections-affecting-lead-zinc-mines",
+     "basis": "reported"
+    }
+   ],
+   "schedule": [],
+   "sources": [
+    {
+     "label": "SMM",
+     "url": "https://news.metal.com/newscontent/103979716-hunan-launches-second-round-of-environmental-inspections-affecting-lead-zinc-mines",
+     "basis": "reported"
+    }
+   ],
+   "iso3": "CHN",
+   "country_ko": "중국",
+   "confirmed": false
+  },
+  {
+   "id": "chn-urea-efficiency-phaseout",
+   "commodities": [
+    "urea"
+   ],
+   "kind": "government_measure",
+   "name_ko": "저효율 요소 설비 정비·퇴출",
+   "name_local": "尿素 能效基准水平",
+   "issuers": [
+    "국가발전개혁위 등"
+   ],
+   "legal_basis": "发改产业〔2023〕723号",
+   "grounds": [
+    "energy"
+   ],
+   "lever": "permit",
+   "scope": "national",
+   "summary_ko": "에너지 효율 기준에 못 미치는 요소 설비를 원칙적으로 2026년 말까지 고치거나 없애게 했다. 2026년 6월의 새 통지는 개조 시한을 2028년 말로 적어, 둘의 관계는 원문 확인이 필요하다.",
+   "supply_effect": "decrease",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2023-07-04",
+     "action": "issued",
+     "title_ko": "공업 중점분야 에너지 효율 기준 2023년판 (게시일)",
+     "url": "https://www.ndrc.gov.cn/xwdt/tzgg/202307/t20230704_1358115.html",
+     "basis": "official_unread"
+    }
+   ],
+   "schedule": [
+    {
+     "date": "2026-12",
+     "title_ko": "요소 설비 개조·퇴출 시한 (2023년판)"
+    }
+   ],
+   "sources": [
+    {
+     "label": "중국 국가발전개혁위 통지",
+     "url": "https://www.ndrc.gov.cn/xwdt/tzgg/202307/t20230704_1358115.html",
+     "basis": "official_unread"
+    },
+    {
+     "label": "발전개혁위 2026년 문답",
+     "url": "https://www.ndrc.gov.cn/xxgk/jd/jd/202606/t20260615_1405857.html",
+     "basis": "official_unread"
     }
    ],
    "iso3": "CHN",
@@ -630,6 +799,7 @@
      "basis": "reported"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "Reuters (MINING.COM)",
@@ -644,6 +814,118 @@
    ],
    "iso3": "COD",
    "country_ko": "콩고민주공화국",
+   "confirmed": false
+  },
+  {
+   "id": "gha-forest-reserve-mining-ban",
+   "commodities": [
+    "gold"
+   ],
+   "kind": "government_measure",
+   "name_ko": "산림보호구역 채굴 허용법 폐지",
+   "name_local": "Revocation of L.I. 2462",
+   "issuers": [
+    "토지천연자원부",
+    "광물위원회"
+   ],
+   "legal_basis": "L.I. 2462 (폐지)",
+   "grounds": [
+    "environment",
+    "compliance"
+   ],
+   "lever": "permit",
+   "scope": "national",
+   "summary_ko": "산림보호구역 안 채굴을 허용하던 법을 폐지했다. 부정하게 받은 소규모 광업 허가 300여 건도 취소 중이다. 금 생산 영향은 집계되지 않았다.",
+   "supply_effect": "decrease",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2026-02",
+     "action": "issued",
+     "title_ko": "소규모 광업 허가 300여 건 취소 추진",
+     "url": "https://www.mincom.gov.gh/minerals-commission-chief-unveils-reforms-to-boost-ghanaian-ownership/",
+     "basis": "official_unread"
+    },
+    {
+     "date": "2025-12",
+     "action": "issued",
+     "title_ko": "L.I. 2462 폐지",
+     "url": "https://gna.org.gh/2025/12/ghana-revokes-controversial-mining-law-paving-way-for-forest-conservation/",
+     "basis": "reported"
+    }
+   ],
+   "schedule": [],
+   "sources": [
+    {
+     "label": "가나통신(GNA)",
+     "url": "https://gna.org.gh/2025/12/ghana-revokes-controversial-mining-law-paving-way-for-forest-conservation/",
+     "basis": "reported"
+    },
+    {
+     "label": "가나 광물위원회",
+     "url": "https://www.mincom.gov.gh/minerals-commission-chief-unveils-reforms-to-boost-ghanaian-ownership/",
+     "basis": "official_unread"
+    }
+   ],
+   "iso3": "GHA",
+   "country_ko": "가나",
+   "confirmed": false
+  },
+  {
+   "id": "gin-bauxite-permit-revocation",
+   "commodities": [
+    "bauxite"
+   ],
+   "kind": "government_measure",
+   "name_ko": "보크사이트 광업권 회수",
+   "name_local": "Retrait des titres miniers",
+   "issuers": [
+    "기니 정부"
+   ],
+   "legal_basis": null,
+   "grounds": [
+    "contract"
+   ],
+   "lever": "permit",
+   "scope": "national",
+   "summary_ko": "제련소 건설 등 투자 약속을 지키지 않았다는 이유로 광업권을 거둬들였다. EGA 자회사의 광산은 국영 님바마이닝으로 넘어갔고, 2026년 5월 합의가 발표됐다. Axis는 중재를 냈다. 전국 생산 한도를 정했다는 근거는 없다.",
+   "supply_effect": "unclear",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2026-05-06",
+     "action": "amended",
+     "title_ko": "정부와 EGA·GAC 합의 발표",
+     "url": "https://dsptfinder.com/articles/mining-licence-revocations-treaty-claims",
+     "basis": "reported"
+    },
+    {
+     "date": "2025-05",
+     "action": "issued",
+     "title_ko": "광업권 회수 시작",
+     "url": "https://dsptfinder.com/articles/mining-licence-revocations-treaty-claims",
+     "basis": "reported"
+    }
+   ],
+   "schedule": [],
+   "sources": [
+    {
+     "label": "MINING.COM",
+     "url": "https://www.mining.com/axis-sues-guinea-for-29b-over-bauxite-permit-revocation/",
+     "basis": "reported"
+    },
+    {
+     "label": "DSPT Finder (중재 정리)",
+     "url": "https://dsptfinder.com/articles/mining-licence-revocations-treaty-claims",
+     "basis": "reported"
+    }
+   ],
+   "iso3": "GIN",
+   "country_ko": "기니",
    "confirmed": false
   },
   {
@@ -680,6 +962,7 @@
      "basis": "reported"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "ESDM 생산 조정 발표",
@@ -735,6 +1018,7 @@
      "basis": "reported"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "Tempo",
@@ -792,6 +1076,7 @@
      "basis": "reported"
     }
    ],
+   "schedule": [],
    "sources": [
     {
      "label": "The Edge",
@@ -831,6 +1116,7 @@
    "status": "needs_review",
    "last_verified": null,
    "events": [],
+   "schedule": [],
    "sources": [
     {
      "label": "Kepmen ESDM 267.K/2022",
@@ -845,6 +1131,626 @@
    ],
    "iso3": "IDN",
    "country_ko": "인도네시아",
+   "confirmed": false
+  },
+  {
+   "id": "idn-tin-illegal-crackdown",
+   "commodities": [
+    "tin"
+   ],
+   "kind": "government_measure",
+   "name_ko": "방카블리퉁 불법 주석광산 폐쇄",
+   "name_local": "Penertiban tambang timah ilegal",
+   "issuers": [
+    "대통령",
+    "단속 태스크포스"
+   ],
+   "legal_basis": null,
+   "grounds": [
+    "compliance"
+   ],
+   "lever": "suspension",
+   "scope": "regional",
+   "summary_ko": "불법 주석광산 약 1,000곳을 닫겠다고 발표했고 2026년에도 밀수 단속을 이어 갔다. 몰수한 제련소 5곳은 국영 PT티마가 운영하기로 했다. 줄어든 생산량의 공식 집계는 찾지 못했다.",
+   "supply_effect": "decrease",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2025-09-29",
+     "action": "issued",
+     "title_ko": "불법 광산 약 1,000곳 폐쇄 발표",
+     "url": "https://rri.co.id/en/national/1867145/president-prabowo-orders-closure-of-1-000-illegal-tin-mines",
+     "basis": "reported"
+    }
+   ],
+   "schedule": [],
+   "sources": [
+    {
+     "label": "RRI",
+     "url": "https://rri.co.id/en/national/1867145/president-prabowo-orders-closure-of-1-000-illegal-tin-mines",
+     "basis": "reported"
+    },
+    {
+     "label": "The Diplomat",
+     "url": "https://thediplomat.com/2026/01/indonesias-tin-mining-crackdown-brings-order-consolidates-power",
+     "basis": "reported"
+    }
+   ],
+   "iso3": "IDN",
+   "country_ko": "인도네시아",
+   "confirmed": false
+  },
+  {
+   "id": "kaz-kazatomprom-output",
+   "commodities": [
+    "uranium",
+    "uranium_ore"
+   ],
+   "kind": "supply_factor",
+   "name_ko": "카자톰프롬 생산 하향",
+   "name_local": "Kazatomprom 2026 guidance",
+   "issuers": [],
+   "legal_basis": null,
+   "grounds": [
+    "market_order"
+   ],
+   "lever": "output_target",
+   "scope": "national",
+   "summary_ko": "정부 명령이 아니라 국영 상장사의 결정이다. 시장 여건이 완전 생산을 정당화하지 않는다며 2026년 생산 계획을 약 10% 낮췄다. 황산 확보도 변수다.",
+   "supply_effect": "decrease",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2025-08-22",
+     "action": "issued",
+     "title_ko": "2026년 생산 계획 3만2,777 → 2만9,697 tU",
+     "url": "https://www.world-nuclear-news.org/articles/kazatomprom-to-lower-uranium-production-in-2026",
+     "basis": "reported"
+    }
+   ],
+   "schedule": [],
+   "sources": [
+    {
+     "label": "World Nuclear News",
+     "url": "https://www.world-nuclear-news.org/articles/kazatomprom-to-lower-uranium-production-in-2026",
+     "basis": "reported"
+    },
+    {
+     "label": "카자톰프롬 투자자 자료",
+     "url": "https://www.kazatomprom.kz/storage/41/kap_investor_handout_31052026.pdf",
+     "basis": "reported"
+    }
+   ],
+   "iso3": "KAZ",
+   "country_ko": "카자흐스탄",
+   "confirmed": false
+  },
+  {
+   "id": "mmr-wa-tin-suspension",
+   "commodities": [
+    "tin"
+   ],
+   "kind": "government_measure",
+   "name_ko": "와주 주석 채굴 정지 (재가동)",
+   "name_local": "佤邦 停止矿产资源开采",
+   "issuers": [
+    "와주 자치당국"
+   ],
+   "legal_basis": null,
+   "grounds": [
+    "resource"
+   ],
+   "lever": "suspension",
+   "scope": "regional",
+   "summary_ko": "남은 광물 자원을 보호한다며 2023년 8월 모든 채굴을 멈췄다. 2026년 9월 만마우 광산이 재가동했다고 전해졌지만 생산은 정지 전보다 크게 적다. 와주는 미얀마 중앙정부가 아닌 자치 세력이 통치한다.",
+   "supply_effect": "increase",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2026-09-10",
+     "action": "ended",
+     "title_ko": "만마우 광산 재가동 (보도일)",
+     "url": "https://www.france24.com/en/live-news/20260910-myanmar-tin-mega-mine-restarts-operations-think-tank",
+     "basis": "reported"
+    },
+    {
+     "date": "2023-08-01",
+     "action": "suspended",
+     "title_ko": "전면 채굴 정지 시행",
+     "url": "https://www.internationaltin.org/myanmars-wa-state-announces-tin-mining-suspension-from-august/",
+     "basis": "reported"
+    }
+   ],
+   "schedule": [],
+   "sources": [
+    {
+     "label": "국제주석협회",
+     "url": "https://www.internationaltin.org/myanmars-wa-state-announces-tin-mining-suspension-from-august/",
+     "basis": "reported"
+    },
+    {
+     "label": "France 24 (AFP)",
+     "url": "https://www.france24.com/en/live-news/20260910-myanmar-tin-mega-mine-restarts-operations-think-tank",
+     "basis": "reported"
+    }
+   ],
+   "iso3": "MMR",
+   "country_ko": "미얀마",
+   "confirmed": false
+  },
+  {
+   "id": "mys-perak-river-suspension",
+   "commodities": [
+    "tin",
+    "rare_earths"
+   ],
+   "kind": "government_measure",
+   "name_ko": "페락강 오염 광산 정지",
+   "name_local": "Sungai Perak stop-work order",
+   "issuers": [
+    "천연자원환경부",
+    "광물지구과학국"
+   ],
+   "legal_basis": null,
+   "grounds": [
+    "environment"
+   ],
+   "lever": "suspension",
+   "scope": "site",
+   "summary_ko": "강물이 파랗게 변한 뒤 상류의 희토류 시설 1곳과 주석 광산 2곳을 멈추게 했다. 폐수 배출 조건 위반이 이유다. 주석 광산은 12월 4일 재가동을 예상했으나 실제 재가동은 확인하지 못했다.",
+   "supply_effect": "decrease",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2025-11-19",
+     "action": "suspended",
+     "title_ko": "광산업체 3곳 조업 정지",
+     "url": "https://www.malaymail.com/news/malaysia/2025/11/19/ministry-suspends-three-perak-mining-firms-for-non-compliance-after-river-pollution-complaints/199004",
+     "basis": "reported"
+    }
+   ],
+   "schedule": [],
+   "sources": [
+    {
+     "label": "MINING.COM (Reuters)",
+     "url": "https://www.mining.com/web/malaysia-suspends-rare-earth-tin-mining-operations-after-river-water-turns-blue/",
+     "basis": "reported"
+    },
+    {
+     "label": "The Edge (재가동 예상)",
+     "url": "https://theedgemalaysia.com/node/781432",
+     "basis": "reported"
+    }
+   ],
+   "iso3": "MYS",
+   "country_ko": "말레이시아",
+   "confirmed": false
+  },
+  {
+   "id": "mys-oil-palm-area-cap",
+   "commodities": [
+    "palm_oil"
+   ],
+   "kind": "government_measure",
+   "name_ko": "팜 재배면적 650만 ha 상한",
+   "name_local": "Oil palm planted area cap",
+   "issuers": [
+    "플랜테이션원자재부"
+   ],
+   "legal_basis": null,
+   "grounds": [
+    "environment"
+   ],
+   "lever": "area_cap",
+   "scope": "national",
+   "summary_ko": "팜 재배면적을 650만 ha 아래로 묶고 산림보호구역 전환과 이탄지 신규 식재를 막는 정책이다. 2022년 기준 약 574만 ha로 상한까지 여유가 있었다. 2026년 개정 여부는 확인하지 못했다.",
+   "supply_effect": "unclear",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2021-01-05",
+     "action": "issued",
+     "title_ko": "650만 ha 상한 유지 재확인 (보도일)",
+     "url": "https://www.thestar.com.my/business/business-news/2021/01/05/malaysia-committed-to-cap-total-oil-palm-planted-area-at-65m-hectares",
+     "basis": "reported"
+    }
+   ],
+   "schedule": [],
+   "sources": [
+    {
+     "label": "The Star",
+     "url": "https://www.thestar.com.my/business/business-news/2021/01/05/malaysia-committed-to-cap-total-oil-palm-planted-area-at-65m-hectares",
+     "basis": "reported"
+    }
+   ],
+   "iso3": "MYS",
+   "country_ko": "말레이시아",
+   "confirmed": false
+  },
+  {
+   "id": "ner-somair-nationalisation",
+   "commodities": [
+    "uranium",
+    "uranium_ore"
+   ],
+   "kind": "government_measure",
+   "name_ko": "소마이르 우라늄 광산 국유화",
+   "name_local": "Nationalisation de la Somaïr",
+   "issuers": [
+    "니제르 군사정부"
+   ],
+   "legal_basis": null,
+   "grounds": [
+    "contract"
+   ],
+   "lever": "seizure",
+   "scope": "site",
+   "summary_ko": "오라노가 지분보다 많은 우라늄을 가져갔다는 이유를 들어 국유화했다. 2026년 8월 새 국영회사에 채굴권을 줬다. 현재 생산 여부는 확인하지 못했다.",
+   "supply_effect": "unclear",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2026-08-22",
+     "action": "issued",
+     "title_ko": "국영회사에 광산 배정 (보도일)",
+     "url": "https://www.bloomberg.com/news/articles/2026-08-22/niger-awards-former-orano-operated-uranium-mine-to-state-company",
+     "basis": "reported"
+    },
+    {
+     "date": "2025-06",
+     "action": "issued",
+     "title_ko": "소마이르 국유화",
+     "url": "https://www.fpri.org/article/2026/04/why-niger-can-seize-uranium-but-cannot-sell-it/",
+     "basis": "reported"
+    }
+   ],
+   "schedule": [],
+   "sources": [
+    {
+     "label": "Bloomberg",
+     "url": "https://www.bloomberg.com/news/articles/2026-08-22/niger-awards-former-orano-operated-uranium-mine-to-state-company",
+     "basis": "reported"
+    },
+    {
+     "label": "FPRI",
+     "url": "https://www.fpri.org/article/2026/04/why-niger-can-seize-uranium-but-cannot-sell-it/",
+     "basis": "reported"
+    }
+   ],
+   "iso3": "NER",
+   "country_ko": "니제르",
+   "confirmed": false
+  },
+  {
+   "id": "nld-groningen-closure",
+   "commodities": [
+    "gas"
+   ],
+   "kind": "government_measure",
+   "name_ko": "흐로닝언 가스전 폐쇄",
+   "name_local": "Sluiting Groningenveld",
+   "issuers": [
+    "네덜란드 정부",
+    "의회"
+   ],
+   "legal_basis": null,
+   "grounds": [
+    "safety"
+   ],
+   "lever": "closure",
+   "scope": "site",
+   "summary_ko": "채굴로 생긴 지진 위험 때문에 유럽 최대급 가스전을 법으로 닫았다. 광산감독청은 재가동이 안전하지 않다는 입장이다.",
+   "supply_effect": "decrease",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2024-04",
+     "action": "issued",
+     "title_ko": "상원, 폐쇄법 가결",
+     "url": "https://jpt.spe.org/groningen-gas-field-to-shut-down-for-good",
+     "basis": "reported"
+    }
+   ],
+   "schedule": [],
+   "sources": [
+    {
+     "label": "JPT",
+     "url": "https://jpt.spe.org/groningen-gas-field-to-shut-down-for-good",
+     "basis": "reported"
+    },
+    {
+     "label": "EECC (2026년 현황)",
+     "url": "https://eecc.energy/insights/blog-and-updates/groningen-gas-field",
+     "basis": "reported"
+    }
+   ],
+   "iso3": "NLD",
+   "country_ko": "네덜란드",
+   "confirmed": false
+  },
+  {
+   "id": "pak-sindh-rice-ban",
+   "commodities": [
+    "rice"
+   ],
+   "kind": "government_measure",
+   "name_ko": "신드주 인더스강 좌안 벼 재배 금지",
+   "name_local": "Ban on rice cultivation, Sindh",
+   "issuers": [
+    "신드주 농업확대국"
+   ],
+   "legal_basis": null,
+   "grounds": [
+    "water"
+   ],
+   "lever": "farming_limit",
+   "scope": "regional",
+   "summary_ko": "인더스강 왼쪽 상시 수로 지역의 벼 재배를 전면 금지하고 물을 적게 쓰는 작물로 바꾸게 했다.",
+   "supply_effect": "decrease",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2026-04-28",
+     "action": "issued",
+     "title_ko": "벼 재배 전면 금지 발표",
+     "url": "https://www.nation.com.pk/28-Apr-2026/dg-extension-announces-complete-ban-rice-cultivation-canals-left-side-indus-river",
+     "basis": "reported"
+    }
+   ],
+   "schedule": [],
+   "sources": [
+    {
+     "label": "The Nation",
+     "url": "https://www.nation.com.pk/28-Apr-2026/dg-extension-announces-complete-ban-rice-cultivation-canals-left-side-indus-river",
+     "basis": "reported"
+    }
+   ],
+   "iso3": "PAK",
+   "country_ko": "파키스탄",
+   "confirmed": false
+  },
+  {
+   "id": "pan-cobre-panama-closure",
+   "commodities": [
+    "copper"
+   ],
+   "kind": "government_measure",
+   "name_ko": "코브레파나마 광산 정지",
+   "name_local": "Mina Cobre Panamá",
+   "issuers": [
+    "대법원",
+    "파나마 정부"
+   ],
+   "legal_basis": null,
+   "grounds": [
+    "court",
+    "environment"
+   ],
+   "lever": "suspension",
+   "scope": "site",
+   "summary_ko": "대법원이 광업 계약법을 무효로 한 뒤 2023년 11월부터 멈춰 있다. 정부는 공론화가 끝나기 전에는 재가동을 결정하지 않겠다고 했다. 쌓아 둔 광석의 처리만 허용했다.",
+   "supply_effect": "decrease",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2026-04-07",
+     "action": "amended",
+     "title_ko": "비축 광석 처리·반출 허용",
+     "url": "https://www.riotimesonline.com/panama-navarro-no-rush-cobre-panama-mine-consultation-2026/",
+     "basis": "reported"
+    },
+    {
+     "date": "2023-11",
+     "action": "suspended",
+     "title_ko": "생산 중단",
+     "url": "https://www.riotimesonline.com/panama-legal-routes-restart-cobre-panama-mine-2026",
+     "basis": "reported"
+    }
+   ],
+   "schedule": [],
+   "sources": [
+    {
+     "label": "Rio Times",
+     "url": "https://www.riotimesonline.com/panama-navarro-no-rush-cobre-panama-mine-consultation-2026/",
+     "basis": "reported"
+    },
+    {
+     "label": "Rio Times (법적 경로)",
+     "url": "https://www.riotimesonline.com/panama-legal-routes-restart-cobre-panama-mine-2026",
+     "basis": "reported"
+    }
+   ],
+   "iso3": "PAN",
+   "country_ko": "파나마",
+   "confirmed": false
+  },
+  {
+   "id": "rus-primorye-port-coal-handling",
+   "commodities": [
+    "thermal_coal",
+    "met_coal"
+   ],
+   "kind": "government_measure",
+   "name_ko": "시내 항만 석탄 취급 금지 (연기)",
+   "name_local": "Запрет перевалки угля в черте города",
+   "issuers": [
+    "연해주 지역 대책본부",
+    "연방정부 (노바크 부총리)"
+   ],
+   "legal_basis": null,
+   "grounds": [
+    "security",
+    "environment"
+   ],
+   "lever": "port_handling",
+   "scope": "regional",
+   "summary_ko": "블라디보스토크와 나홋카 시내 항만의 석탄 환적을 멈추는 조치다. 2027년 1월 1일 시행 예정이었다가 미뤄졌고, 철회된 것은 아니다. 그 사이 물량을 단계적으로 줄여야 한다. 8월 결정의 이유는 드론 공격 위험으로 보도됐고, 석탄 분진은 2018년부터 문제가 됐다. 블라디보스토크의 난방 등 공공용 석탄은 예외다.",
+   "supply_effect": "deferred",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2026-12-02",
+     "action": "postponed",
+     "title_ko": "블라디보스토크 1년, 나홋카 3년 연기",
+     "url": "https://www.kommersant.ru/doc/9184972",
+     "basis": "reported"
+    },
+    {
+     "date": "2026-08",
+     "action": "issued",
+     "title_ko": "연해주 대책본부, 2027년부터 금지 결정",
+     "url": "https://tass.ru/ekonomika/28425705",
+     "basis": "reported"
+    }
+   ],
+   "schedule": [
+    {
+     "date": "2027",
+     "title_ko": "취급 물량 단계적 축소 시작"
+    },
+    {
+     "date": "2028-01-01",
+     "title_ko": "블라디보스토크 취급 금지"
+    },
+    {
+     "date": "2030-01-01",
+     "title_ko": "나홋카 취급 금지"
+    }
+   ],
+   "sources": [
+    {
+     "label": "코메르산트",
+     "url": "https://www.kommersant.ru/doc/9184972",
+     "basis": "reported"
+    },
+    {
+     "label": "TASS",
+     "url": "https://tass.ru/ekonomika/28425705",
+     "basis": "reported"
+    },
+    {
+     "label": "The Coal Trader",
+     "url": "https://thecoaltrader.com/russia-delays-coal-transshipment-ban-to-2028-at-vladivostok-2030-at-nakhodka/",
+     "basis": "reported"
+    }
+   ],
+   "iso3": "RUS",
+   "country_ko": "러시아",
+   "confirmed": false
+  },
+  {
+   "id": "tha-burning-controls",
+   "commodities": [
+    "rice",
+    "corn",
+    "sugar"
+   ],
+   "kind": "government_measure",
+   "name_ko": "농작물 소각 제한",
+   "name_local": "มาตรการห้ามเผา",
+   "issuers": [
+    "태국 정부",
+    "산업부"
+   ],
+   "legal_basis": null,
+   "grounds": [
+    "environment"
+   ],
+   "lever": "farming_limit",
+   "scope": "national",
+   "summary_ko": "초미세먼지를 줄이려고 2026년 2~3월 전국 소각을 금지했다. 어기면 정부 지원을 끊는다. 태운 사탕수수의 제당공장 반입도 제한한다. 이모작 벼 재배가 제약받는다는 보고가 있지만 감산량은 집계되지 않았다.",
+   "supply_effect": "unclear",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2026-02-01",
+     "action": "issued",
+     "title_ko": "전국 소각 금지 기간 시작 (~3-31)",
+     "url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2026/01/09/thailand-tightens-controls-on-agricultural-burning-to--curb-pm25-pollution",
+     "basis": "reported"
+    }
+   ],
+   "schedule": [],
+   "sources": [
+    {
+     "label": "The Star",
+     "url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2026/01/09/thailand-tightens-controls-on-agricultural-burning-to--curb-pm25-pollution",
+     "basis": "reported"
+    },
+    {
+     "label": "USDA 방콕 주재관 보고",
+     "url": "https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=Grain+and+Feed+Annual_Bangkok_Thailand_TH2026-0006",
+     "basis": "official_unread"
+    }
+   ],
+   "iso3": "THA",
+   "country_ko": "태국",
+   "confirmed": false
+  },
+  {
+   "id": "uga-gold-suspension",
+   "commodities": [
+    "gold"
+   ],
+   "kind": "government_measure",
+   "name_ko": "카눙구 금 채굴 정지",
+   "name_local": "Kanungu gold mining suspension",
+   "issuers": [
+    "에너지광물개발부"
+   ],
+   "legal_basis": null,
+   "grounds": [
+    "environment",
+    "compliance"
+   ],
+   "lever": "suspension",
+   "scope": "regional",
+   "summary_ko": "무허가 조업, 환경 훼손, 보건 위험을 이유로 카눙구 지역의 금 채굴을 멈추게 했다.",
+   "supply_effect": "decrease",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2026-07-02",
+     "action": "suspended",
+     "title_ko": "채굴 정지 (보도일)",
+     "url": "https://risenewsug.com/2026/07/02/govt-suspends-gold-mining-in-kanungu-amid-illegal-operationsenvironmental-public-health-concerns/",
+     "basis": "reported"
+    }
+   ],
+   "schedule": [],
+   "sources": [
+    {
+     "label": "Rise News Uganda",
+     "url": "https://risenewsug.com/2026/07/02/govt-suspends-gold-mining-in-kanungu-amid-illegal-operationsenvironmental-public-health-concerns/",
+     "basis": "reported"
+    }
+   ],
+   "iso3": "UGA",
+   "country_ko": "우간다",
    "confirmed": false
   }
  ],
@@ -992,7 +1898,7 @@
    "news": true,
    "lever": "suspension",
    "grounds": [
-    "unstated"
+    "court"
    ],
    "supply_effect": "decrease",
    "measure_ids": []
