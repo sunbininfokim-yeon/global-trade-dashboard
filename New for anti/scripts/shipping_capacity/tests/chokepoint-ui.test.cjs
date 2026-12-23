@@ -349,7 +349,10 @@ test('flow pages: a clicked lane opens its voyage box, with sailing days on ever
   assert.match(bulk, /mix\.port_days_per_round_trip/);
   assert.match(bulk, /row\.voyages \+= p\.voyages/);
   // Usual days carry a weather allowance, kept in one place for monthly data later.
-  assert.match(source, /const seaMargin = \(\) =>/);
+  assert.match(source, /const seaMargin = \(lane, ship, month = flowMonth\) =>/);
+  assert.match(source, /lazyJson\('\/public\/data\/sea_state_monthly_v1\.json'\)/);
+  assert.match(box, /monthStrip\(/);
+  assert.match(bulk, /monthStrip\(/);
   // The container numbers are sailing arithmetic and say so.
   assert.match(box, /선사 운항표가 아닙니다/);
 });

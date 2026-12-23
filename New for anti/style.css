@@ -8193,3 +8193,11 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .flow-voyage .shipping-kpi-grid.mix-pair-kpis > * { padding: 12px 14px; min-height: 0; border-radius: 8px; }
 @media (max-width: 1000px) { .flow-voyage .shipping-kpi-grid.mix-pair-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .flow-voyage a { color: #93c5fd; }
+.flow-months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; margin: 10px 0 4px; }
+.flow-months button { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; min-height: 92px; padding: 6px 2px; background: rgba(30, 41, 59, .45); border: 1px solid transparent; border-radius: 6px; color: #cbd5e1; cursor: pointer; }
+.flow-months button:hover { border-color: #475569; }
+.flow-months button[aria-pressed="true"] { border-color: #38bdf8; background: rgba(56, 189, 248, .12); }
+.flow-months i { display: block; width: 14px; background: #38bdf8; border-radius: 2px 2px 0 0; }
+.flow-months strong { font-size: 12px; color: #f1f5f9; }
+.flow-months small { font-size: 10.5px; color: #94a3b8; }
+@media (max-width: 700px) { .flow-months { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
