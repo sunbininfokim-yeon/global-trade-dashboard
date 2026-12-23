@@ -503,3 +503,10 @@ ISO_A3가 -99인 22건은 audit.boundary_exceptions에 남긴다. 프랑스와 �
 
 EIA STEO에는 일곱 나라의 월간 원유가 없다. 스리랑카·네팔·부탄·아프가니스탄의 원유 0은 EIA가 0으로 보고한 값이다.
 USGS는 인도 광물 가운데 티타늄·지르코늄에만 회계연도 주석을 달았다. 이 화면의 품목에는 그 주석이 없다.
+
+넣지 않은 자료(2026-12-23에 이용 조건 원문을 읽었다):
+
+- **석탄부** [Website Policy](https://coal.gov.in/website-policy): "Contents of this website may not be reproduced partially or fully, without due permission from the Ministry of Coal". 월간 석탄 통계를 싣지 않았다.
+- **PPAC**: [Website Policies](https://ppac.gov.in/website-policies)는 "may be reproduced free of charge after taking proper permission by sending a mail to us", [Terms & Conditions](https://ppac.gov.in/terms-conditions)는 "may be reproduced free of charge"다. 두 문서가 달라 엄격한 쪽을 따랐다.
+- **data.gov.in**: PPAC가 올린 [월간 원유 생산](https://www.data.gov.in/resource/monthly-indigenous-crude-oil-production)(회사별, 천 톤, 잠정치 포함)은 Government Open Data License - India다. 파일 직접 내려받기는 HTTP 403이고 robots.txt가 모든 자동 접속을 막는다. 내려받기 양식과 API 키가 필요하며 대신 제출하지 않았다.
+- **인도 광산국(IBM)**: 월간 광물 생산 통계(MSMP)는 내려받을 수 있다. [자료 공유 정책](https://ibm.gov.in/IBMPortal/pages/Data_Sharing_Policy_of_IBM)은 공개 원칙만 적고 재배포를 명시하지 않으며 사이트에 모든 권리 보유 표시가 있다. 값은 당월 잠정치이고 다음 달에 수정된다.
