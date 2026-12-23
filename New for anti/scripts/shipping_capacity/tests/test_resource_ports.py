@@ -49,6 +49,14 @@ class Tests(unittest.TestCase):
         self.assertEqual({c["iso3"]: c["status"] for c in got["countries"]}, {"AUS": "stale_fallback", "BRA": "stale_fallback", "CHL": "fresh"})
         self.assertIsNone(collect(["AUS"], old, client=Fake({}, fail=["AUS"]), today=date(2026, 12, 23), sleep=lambda s: None))
 
+    def test_spent_budget_saves_what_was_fetched_and_retries_the_rest_first(self):
+        ticks = iter([0, 0] + [99] * 50)
+        rows = {i: [row(f"port{n}", bulk=1e6)] for n, i in enumerate(["AUS", "BRA", "CHL"], 1)}
+        got = collect(["AUS", "BRA", "CHL"], None, client=Fake(rows), today=date(2026, 12, 23), sleep=lambda s: None, clock=lambda: next(ticks), budget=10)
+        self.assertEqual(len(got["countries"]), 1)
+        self.assertEqual(len(got["errors"]), 2)
+        self.assertEqual(got["status"], "partial_with_fallback")
+
     def test_covered_countries_and_pointer(self):
         self.assertEqual(covered_countries({"AUS": {"oil": {"status": "ok"}}, "LBN": {"oil": {"status": "not_covered"}}}), ["AUS"])
         with tempfile.TemporaryDirectory() as d:
