@@ -1,0 +1,51 @@
+name: Sea state this week
+
+# 해운 › 글로벌 화물 흐름 '이번 주': the last seven days and the wave forecast on every
+# lane (NOAA GFS-Wave on AWS Open Data, no key). The monthly climatology is sea_state.yml.
+
+on:
+  schedule:
+    # Mondays 09:23 KST (00:23 UTC)
+    - cron: '23 0 * * 1'
+  workflow_dispatch:
+  push:
+    branches: ['claude/weekly-sea-state*']
+    paths:
+      - 'New for anti/scripts/shipping_capacity/config/sea_state.json'
+      - 'New for anti/scripts/shipping_capacity/shipping_capacity/sea_state.py'
+      - '.github/workflows/sea_state_weekly.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sea-state-weekly-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: New for anti/scripts/shipping_capacity
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q numpy scipy eccodes
+      - name: Unit tests
+        run: python -m unittest tests.test_sea_state -v
+      - name: Collect and build
+        run: python -m shipping_capacity.sea_state --weekly
+      - name: Commit
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add "New for anti/public/data/sea_state_weekly_v1.json"
+          git diff --cached --quiet && exit 0
+          git commit -m "data: refresh this week's sea state on shipping lanes"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1

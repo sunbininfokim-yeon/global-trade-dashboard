@@ -349,7 +349,9 @@ test('flow pages: a clicked lane opens its voyage box, with sailing days on ever
   assert.match(bulk, /mix\.port_days_per_round_trip/);
   assert.match(bulk, /row\.voyages \+= p\.voyages/);
   // Usual days carry a weather allowance, kept in one place for monthly data later.
-  assert.match(source, /const seaMargin = \(lane, ship, month = flowMonth\) =>/);
+  assert.match(source, /const seaMargin = \(lane, ship, month = isWeek\(\) \? 'week' : flowMonth, from = null\) =>/);
+  // This week's file is used only while it is current.
+  assert.match(source, /Date\.parse\(seaWeek\?\.valid_to \|\| ''\) > Date\.now\(\)/);
   assert.match(source, /lazyJson\('\/public\/data\/sea_state_monthly_v1\.json'\)/);
   assert.match(box, /linerMonthStrip\(/); // a liner's days are fixed: the months show fuel instead
   assert.match(bulk, /monthStrip\(/);
