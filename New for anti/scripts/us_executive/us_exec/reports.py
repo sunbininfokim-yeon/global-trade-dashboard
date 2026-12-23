@@ -231,8 +231,8 @@ def _agencies(source: dict, raw: Any) -> Optional[str]:
 
 
 def from_cmr(source: dict, api_key: str, since: str) -> List[dict]:
-    out, mark = [], "*"
-    while mark:
+    out, mark, seen = [], "*", set()
+    for _ in range(60):  # 6,000 packages; the API has no documented end marker
         body = json.dumps({"query": f"collection:CMR and publishdate:range({since},{date.today().isoformat()})", "pageSize": 100,
                            "offsetMark": mark, "sorts": [{"field": "publishdate", "sortOrder": "DESC"}],
                            "historical": True, "resultLevel": "default"}).encode()
@@ -248,8 +248,12 @@ def from_cmr(source: dict, api_key: str, since: str) -> List[dict]:
             out.append(item(source, row["title"], f"https://www.govinfo.gov/app/details/{package}", dept=dept,
                             date=parse_date(row.get("dateIssued")), landing_url=pdf, pdf_url=pdf,
                             publisher=(row.get("governmentAuthor") or [None])[-1]))
+        fresh = {r.get("packageId") for r in results} - seen
         nxt = data.get("offsetMark")
-        mark = nxt if results and nxt != mark else None
+        if not fresh or not nxt or nxt == mark:
+            break
+        seen |= fresh
+        mark = nxt
     return out
 
 
@@ -295,6 +299,7 @@ def collect(sources: List[dict], previous: List[dict], *, api_key: str = "", lim
 
     with ThreadPoolExecutor(8) as pool:
         for source, found, error in pool.map(run, sources):
+            print(f"  source {source['id']}: {len(found)} {error or ''}", flush=True)
             status.append({"id": source["id"], "dept": source.get("dept"), "ok": error is None and bool(found),
                            "count": len(found), "error": error or (None if found else "항목 0건")})
             for row in found:

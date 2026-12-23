@@ -37,9 +37,17 @@ def get(url: str, *, timeout: float = 40, retries: int = 2, data: Optional[bytes
         try:
             req = urllib.request.Request(url, data=data, headers={**HEADERS, **(headers or {})})
             with urllib.request.urlopen(req, timeout=timeout) as resp:
-                body = resp.read(MAX_BYTES + 1)
-                if len(body) > MAX_BYTES:
-                    raise ValueError("response over 30 MB")
+                # The socket timeout only bounds one read; a server that drips
+                # bytes needs a limit on the whole transfer.
+                deadline, chunks, size = time.monotonic() + timeout * 2, [], 0
+                while chunk := resp.read1(1 << 18):
+                    chunks.append(chunk)
+                    size += len(chunk)
+                    if size > MAX_BYTES:
+                        raise ValueError("response over 30 MB")
+                    if time.monotonic() > deadline:
+                        raise ValueError("transfer too slow")
+                body = b"".join(chunks)
                 if resp.status != 200:  # 202 is a bot-challenge page, not a document
                     raise ValueError(f"HTTP {resp.status}")
                 return body
