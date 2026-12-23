@@ -229,7 +229,7 @@ test('shipping views are grouped into question tabs with sub-tabs', () => {
   const groups = source.match(/const VIEW_GROUPS = \[([\s\S]*?)\n  \];/)[1];
   assert.deepEqual(
     [...groups.matchAll(/label: '([^']+)'/g)].map(match => match[1]),
-    ['컨테이너 흐름', '초크포인트', '선대·항로', '탈탄소 규제 비용', '벙커(선박유)', '트레이딩 (데모)'],
+    ['화물 흐름', '초크포인트', '선대·항로', '탈탄소 규제 비용', '벙커(선박유)', '트레이딩 (데모)'],
   );
   for (const target of ['shipping_global', 'shipping_fleet', 'shipping_routes', 'shipping_arctic', 'shipping_chokepoints', 'shipping_intra_asia',
     'shipping_simulator', 'shipping_regcost', 'shipping_carbon', 'shipping_fueleu', 'shipping_netzero']) {
@@ -351,8 +351,32 @@ test('flow pages: a clicked lane opens its voyage box, with sailing days on ever
   // Usual days carry a weather allowance, kept in one place for monthly data later.
   assert.match(source, /const seaMargin = \(lane, ship, month = flowMonth\) =>/);
   assert.match(source, /lazyJson\('\/public\/data\/sea_state_monthly_v1\.json'\)/);
-  assert.match(box, /monthStrip\(/);
+  assert.match(box, /linerMonthStrip\(/); // a liner's days are fixed: the months show fuel instead
   assert.match(bulk, /monthStrip\(/);
   // The container numbers are sailing arithmetic and say so.
   assert.match(box, /선사 운항표가 아닙니다/);
+});
+
+test('a liner keeps its days: weather, delays and detours turn into speed and fuel', () => {
+  const start = source.indexOf('  const BOX_VOYAGE = '), end = source.indexOf('  const pctChange = ');
+  assert.ok(start > 0 && end > start);
+  const { linerCase, linerDays } = new Function('lazyJson', 'asArray', 'formatNumber',
+    `${source.slice(start, end)}; return { linerCase, linerDays };`)(() => () => null, x => Array.isArray(x) ? x : [], String);
+  const lane = { a: 'X', b: 'Y', distance_nm: 9600 }; // no wave data: flat 5%
+  const near = (x, y) => assert.ok(Math.abs(x - y) < 1e-6, `${x} vs ${y}`);
+  near(linerDays(lane), 25 * 1.05);
+  const plan = linerCase(lane);
+  near(plan.fuel, 1); near(plan.speedKn, 16);
+  // Rougher sea, same days: fuel rises with the cube of the speed needed.
+  near(linerCase(lane, { margin: 0.10 }).fuel, Math.pow(1.10 / 1.05, 3));
+  // A day late: fewer days at sea, so fuel goes with the square of the speed.
+  const late = linerCase(lane, { lateDays: 1 });
+  near(late.days, 25.25); near(late.fuel, Math.pow(26.25 / 25.25, 2));
+  // The fuel block prices the voyage at the speed made good, so both show the same tonnes.
+  const madeGood = lane.distance_nm / (linerDays(lane) * 24);
+  near(lane.distance_nm / (madeGood * 24) * 88, linerDays(lane) * 88);
+  assert.match(source, /speedKn: madeGoodKn, burnPerSeaDay: mrvBurn, ecaSharePct/);
+  // The Cape instead of Suez cannot be made up by speed.
+  assert.equal(linerCase(lane, { extraNm: 3300 }).ok, false);
+  assert.equal(linerCase({ ...lane, distance_nm: 300 }, { lateDays: 2 }).ok, false);
 });
