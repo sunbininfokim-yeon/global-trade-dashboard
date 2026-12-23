@@ -51,14 +51,16 @@
 
     const REGION_FILES = {
         mena: ['mena_sea_supply'], southeast_asia: ['mena_sea_supply'], africa: ['africa_supply'],
-        latin_america: ['latin_america_supply', 'latin_primary'], russia: ['russia_supply'], oceania: ['oceania_supply'],
+        latin_america: ['latin_america_supply', 'latin_primary'], russia: ['russia_supply'], oceania: ['oceania_supply'], cis_central_asia: [],
     };
     const REGION_MONTHLY = {
         mena: ['mena_sea_steo_v1', 'mena_sea_monthly_v1'], southeast_asia: ['mena_sea_steo_v1', 'mena_sea_monthly_v1'],
         africa: ['africa_monthly_v1'], latin_america: ['latin_monthly_v1'], russia: ['russia_monthly_v1'], oceania: ['oceania_monthly_v1'],
+        cis_central_asia: ['cis_monthly_v1'],
     };
     const REGION_WELLS = {
         mena: ['mena_sea'], southeast_asia: ['mena_sea'], africa: ['IHFC'], russia: ['IHFC'], latin_america: ['latin_america'], oceania: ['oceania'],
+        cis_central_asia: ['cis'],
     };
     const TH = { oil: 'thoil_v1', gas: 'thgas_v1', cond: 'thcond_v1' };
     const supplyPath = (manifest, key) => (manifest?.[key] ? RM + manifest[key] : null);
@@ -104,7 +106,7 @@
         if (wantOil) {
             const m = get('monthly_v1');
             push({ key: 'eia', kind: 'oil', title: '원유(리스 콘덴세이트 포함)', unit: '천 배럴/일', source: `${EIA} 국제 석유 월간`, points: pointsOf(m?.countries?.[iso]) });
-            for (const [f, node] of [['mena_sea_steo_v1', get('mena_sea_steo_v1')], ['africa_monthly_v1', get('africa_monthly_v1')?.steo]]) {
+            for (const [f, node] of [['mena_sea_steo_v1', get('mena_sea_steo_v1')], ['africa_monthly_v1', get('africa_monthly_v1')?.steo], ['cis_monthly_v1', get('cis_monthly_v1')?.steo]]) {
                 const c = node?.countries?.[iso];
                 if (c) push({ key: `steo-${f}`, kind: 'oil', title: '원유(STEO)', unit: c.unit === 'million barrels per day' ? '백만 배럴/일' : c.unit, source: `${EIA} 단기 에너지 전망 · 실적 구간만`, note: `${c.last_historical}까지 실적입니다. 그 뒤 전망 구간은 그리지 않습니다. 위 시계열과 정의·단위가 달라 잇거나 더하지 않습니다.`, points: pointsOf(c.history).filter(([p]) => p <= c.last_historical) });
             }
@@ -119,7 +121,7 @@
             seen.add(title);
             extra.push({ key: `x-${title}`, kind: 'oil', title, unit: '천 배럴/일', source: `${EIA} 국제 석유 월간`, note, points: pts });
         };
-        for (const n of [get('mena_sea_monthly_v1'), get('africa_monthly_v1')?.ngpl, get('latin_monthly_v1'), get('oceania_monthly_v1'), get('russia_monthly_v1')?.ngpl]) {
+        for (const n of [get('mena_sea_monthly_v1'), get('africa_monthly_v1')?.ngpl, get('latin_monthly_v1'), get('oceania_monthly_v1'), get('russia_monthly_v1')?.ngpl, get('cis_monthly_v1')?.ngpl]) {
             addX('천연가스액(NGPL)', n, '가스 처리 과정에서 나온 액체입니다. 원유나 천연가스 생산량이 아닙니다.');
         }
         const ru = get('russia_monthly_v1');
