@@ -424,3 +424,12 @@ test('Korean coal is shown port by port and says what the data cannot tell', () 
   assert.match(source, /어느 적재항에서 얼마가 한국으로 왔는지는 무료 공개 자료에 없어/);
   assert.match(source, /sea: 'kr_coal'/);
 });
+
+test('a country opens with exports and imports together, told apart by colour', () => {
+  // Korea imports coal and exports none: a one-way default left its coal map empty.
+  assert.equal((source.match(/let direction = 'both';/g) || []).length, 2);
+  assert.match(source, /dirToggle\('bflow-direction', direction/);
+  assert.match(source, /dirToggle\('gflow-direction', direction/);
+  const [out, inn] = [...source.matchAll(/id: '(?:out|in)', name: '[^']+', short: '[^']+', color: '(#[0-9a-f]{6})'/g)].map(m => m[1]);
+  assert.ok(out && inn && out !== inn);
+});
