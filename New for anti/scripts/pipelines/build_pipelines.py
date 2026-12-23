@@ -28,6 +28,10 @@ APP = HERE.parents[1]
 OUT = APP / "public/data/pipelines"
 CROSSWALK = APP / "public/data/resource_monitor/country_crosswalk.json"
 
+# Rows GEM corrected between the June 2026 workbook and the 2026-07-21 oil GIS.
+# For these the GeoPackage's names, countries and places win.
+CORRECTED = {"P6402", "P2224", "P1406"}
+TEXT = ("PipelineName", "CountriesOrAreas", "StartLocation", "EndLocation", "Owner", "LastUpdated")
 STATUS = {"operating": "operating", "construction": "construction", "proposed": "proposed", "idle": "idle", "idled": "idle",
           "mothballed": "mothballed", "retired": "retired", "mixed status": "mixed"}
 DROPPED = {"cancelled", "shelved"}
@@ -122,11 +126,12 @@ def read_gis(path: Path) -> dict:
     """ProjectID -> (geometry, accuracy). Rows GEM has no route for are absent."""
     import shapely
     from pyogrio.raw import read
-    meta, _, wkb, cols = read(str(path), columns=["ProjectID", "RouteAccuracy"])
+    meta, _, wkb, cols = read(str(path), columns=["ProjectID", "RouteAccuracy", *TEXT])
     if meta["crs"] != "EPSG:4326":
         raise SystemExit(f"{path.name}: CRS {meta['crs']}")
     d = dict(zip(meta["fields"], cols))
-    return {i: (g, ACCURACY[a]) for i, a, g in zip(d["ProjectID"], d["RouteAccuracy"], shapely.from_wkb(wkb)) if g is not None and not g.is_empty}
+    fixes = {i: {c: d[c][n] for c in TEXT} for n, i in enumerate(d["ProjectID"]) if i in CORRECTED}
+    return fixes, {i: (g, ACCURACY[a]) for i, a, g in zip(d["ProjectID"], d["RouteAccuracy"], shapely.from_wkb(wkb)) if g is not None and not g.is_empty}
 
 
 def published(legs, tol, digits):
@@ -189,13 +194,14 @@ def build(gas: Path, oil: Path, gas_gis: Path, oil_gis: Path, land_path: Path) -
             ("oil", oil, "Global Oil Infrastructure Tracker - Oil/NGL Pipelines", "June 2026", "https://globalenergymonitor.org/projects/global-oil-infrastructure-tracker/")):
         rows, legal = read_sheet(path)
         gis_path = gas_gis if kind == "gas" else oil_gis
-        gis = read_gis(gis_path)
+        fixes, gis = read_gis(gis_path)
         if set(gis) - {r["ProjectID"] for r in rows}:
             raise SystemExit(f"{gis_path.name}: ProjectIDs the workbook does not have")
         if f"{release} release" not in legal:
             raise SystemExit(f"{path.name}: release is not {release}; update the citation here")
         kept = 0
         for row in rows:
+            row.update(fixes.get(row["ProjectID"], {}))
             if row["Status"] in DROPPED:
                 dropped[f"{kind}:{row['Status']}"] += 1
                 continue
