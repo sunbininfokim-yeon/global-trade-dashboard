@@ -1,6 +1,6 @@
 {
  "schema_version": "1",
- "note": "부처별 보고서 출처. series 의 match 가 맞으면 '주요 보고서'로 묶인다. 자동 접근을 거부하는 사이트(commerce.gov, aspe.hhs.gov, huduser.gov, fas.usda.gov, state.gov)는 우회하지 않고 cmr·oversight 로 채운다.",
+ "note": "부처별 보고서 출처. series 의 match 가 맞으면 '주요 보고서'로 묶인다. 자동 접근을 거부하는 사이트(commerce.gov, aspe.hhs.gov, huduser.gov, fas.usda.gov, stateoig.gov, oversight.gov)는 우회하지 않고 cmr 과 각 부처 감찰관실 목록으로 채운다.",
  "sources": [
   {
    "id": "wh-cea",
@@ -237,16 +237,6 @@
    "max": 30
   },
   {
-   "id": "state-oig",
-   "dept": "state",
-   "adapter": "list",
-   "url": "https://www.stateoig.gov/reports",
-   "href": "/report/",
-   "publisher": "국무부 감찰관실",
-   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
-   "fixed_type": "oversight"
-  },
-  {
    "id": "bjs",
    "dept": "justice",
    "adapter": "list",
@@ -395,7 +385,7 @@
    "url": "https://www.bts.gov/newsroom",
    "href": "/newsroom/.+",
    "publisher": "교통통계국 BTS",
-   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah|^newsroom",
    "fixed_type": "statistics"
   },
   {
@@ -452,17 +442,99 @@
    "max": 30
   },
   {
+   "id": "hhs-oig",
+   "dept": "health",
+   "adapter": "list",
+   "url": "https://oig.hhs.gov/reports/all/",
+   "href": "/reports/all/20\\d\\d/.+",
+   "publisher": "보건복지부 감찰관실",
+   "fixed_type": "oversight",
+   "max": 30
+  },
+  {
+   "id": "nchs",
+   "dept": "health",
+   "adapter": "list",
+   "url": "https://www.cdc.gov/nchs/products/index.html",
+   "href": "nchs/.*(?:databriefs|nhsr|hus|\\.pdf)",
+   "publisher": "국립보건통계센터 NCHS",
+   "fixed_type": "statistics"
+  },
+  {
+   "id": "mmwr",
+   "dept": "health",
+   "adapter": "list",
+   "url": "https://www.cdc.gov/mmwr/index.html",
+   "href": "/mmwr/volumes/.+\\.htm",
+   "publisher": "질병통제예방센터 CDC",
+   "fixed_type": "statistics",
+   "max": 15
+  },
+  {
+   "id": "hudoig",
+   "dept": "housing",
+   "adapter": "list",
+   "url": "https://www.hudoig.gov/library/audit-reports",
+   "href": "/reports-publications/.+|/library/.+/.+",
+   "publisher": "주택도시개발부 감찰관실",
+   "fixed_type": "oversight",
+   "max": 30
+  },
+  {
+   "id": "fhfa-hud",
+   "dept": "housing",
+   "adapter": "list",
+   "url": "https://www.hud.gov/hud-partners/fha-info",
+   "href": "\\.pdf",
+   "publisher": "연방주택청 FHA",
+   "type": "fiscal",
+   "max": 15
+  },
+  {
+   "id": "dot-oig",
+   "dept": "transportation",
+   "adapter": "list",
+   "url": "https://www.oig.dot.gov/library",
+   "href": "/library-item/\\d+",
+   "publisher": "교통부 감찰관실",
+   "fixed_type": "oversight",
+   "max": 30
+  },
+  {
+   "id": "doe-oig",
+   "dept": "energy",
+   "adapter": "list",
+   "url": "https://www.energy.gov/ig/listings/calendar-year-reports",
+   "href": "/ig/articles/.+",
+   "publisher": "에너지부 감찰관실",
+   "fixed_type": "oversight",
+   "max": 20
+  },
+  {
+   "id": "ed-oig",
+   "dept": "education",
+   "adapter": "list",
+   "url": "https://oig.ed.gov/reports",
+   "href": "/reports/.+/.+",
+   "publisher": "교육부 감찰관실",
+   "fixed_type": "oversight",
+   "max": 20
+  },
+  {
+   "id": "state-treaties",
+   "dept": "state",
+   "adapter": "list",
+   "url": "https://www.state.gov/department-reports/",
+   "href": "state\\.gov/.*report.*",
+   "publisher": "국무부",
+   "type": "trade",
+   "max": 30
+  },
+  {
    "id": "cmr",
    "adapter": "cmr",
    "publisher": null,
    "days": 540
-  },
-  {
-   "id": "oversight",
-   "adapter": "oversight",
-   "url": "https://www.oversight.gov/reports/federal",
-   "publisher": "Oversight.gov",
-   "pages": 12
   }
  ]
 }

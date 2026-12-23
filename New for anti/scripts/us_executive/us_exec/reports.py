@@ -17,6 +17,7 @@ import json
 import re
 import time
 import xml.etree.ElementTree as ET
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 from email.utils import parsedate_to_datetime
@@ -220,6 +221,9 @@ def from_list(source: dict) -> List[dict]:
             continue
         seen.add(url)
         out.append(item(source, title, url, date=parse_date(near[:400])))
+    if not out:  # the page moved or changed shape: show what it links to now
+        links = [unquote(a["href"]) for a in soup.find_all("a", href=True)]
+        print(f"  {source['id']}: no match among {len(links)} links {links[:6]} … {links[len(links) // 2:][:8]}", flush=True)
     return out
 
 
@@ -233,7 +237,7 @@ def _agencies(source: dict, raw: Any) -> Optional[str]:
 
 
 def from_cmr(source: dict, api_key: str, since: str) -> List[dict]:
-    out, mark, seen = [], "*", set()
+    out, mark, seen, unmatched = [], "*", set(), Counter()
     for _ in range(60):  # 6,000 packages; the API has no documented end marker
         body = json.dumps({"query": f"collection:CMR and publishdate:range({since},{date.today().isoformat()})", "pageSize": 100,
                            "offsetMark": mark, "sorts": [{"field": "publishdate", "sortOrder": "DESC"}],
@@ -244,6 +248,8 @@ def from_cmr(source: dict, api_key: str, since: str) -> List[dict]:
         for row in results:
             package = row.get("packageId")
             dept = _agencies(source, row.get("governmentAuthor"))
+            if not dept:
+                unmatched[str(row.get("governmentAuthor"))[:90]] += 1
             if not package or not dept or not _allowed(source, row.get("title") or ""):
                 continue
             pdf = f"https://www.govinfo.gov/content/pkg/{package}/pdf/{package}.pdf"
@@ -256,6 +262,7 @@ def from_cmr(source: dict, api_key: str, since: str) -> List[dict]:
             break
         seen |= fresh
         mark = nxt
+    print(f"  cmr: {len(out)} matched, {sum(unmatched.values())} from other bodies {unmatched.most_common(12)}", flush=True)
     return out
 
 

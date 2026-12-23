@@ -170,7 +170,7 @@ def main() -> int:
     parser.add_argument("--publish-only", action="store_true")
     parser.add_argument("--inspect", action="store_true")
     args = parser.parse_args()
-    faulthandler.dump_traceback_later(400, exit=True)  # a hang names itself in the log
+    faulthandler.dump_traceback_later(900, exit=True)  # a hang names itself in the log
     now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
     state = {name: load(STATE / f"{name}.json", {}) for name in ENGINES}
     failed = 0
