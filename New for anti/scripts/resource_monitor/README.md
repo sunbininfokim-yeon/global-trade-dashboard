@@ -477,3 +477,8 @@ python3 -B cis_draft.py --cache DIR --live-refineries DIR # 유럽 금속·정�
 ```
 
 Eurostat, Sodir, NLOG는 매일 바뀌므로 해시가 고정판과 다를 수 있다. 이미 실린 달이 사라지면 중단한다.
+
+## 지역별 확인 자료 · 2026-12-24
+
+- `updates/<지역>.json`은 회사 보고서와 공식 통계를 직접 확인한 입력이다. `build.py`가 만들지 않는다. 고친 뒤 `python3 -B updates.py --write`로 검사하고 `updates/index.json`을 다시 쓴다.
+- 화면은 `resource-monitor-updates.js`가 상태·실적·매장량·발전 연료를 기존 기록 위에 얹는다. `countries/*.json`의 값은 그대로다.
