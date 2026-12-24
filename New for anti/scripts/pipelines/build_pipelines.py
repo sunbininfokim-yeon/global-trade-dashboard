@@ -37,6 +37,7 @@ STATUS = {"operating": "operating", "construction": "construction", "proposed": 
 DROPPED = {"cancelled", "shelved"}
 ACCURACY = {"very high (within meters)": "very_high", "high": "high", "medium": "medium", "low": "low", "very low (straight line/schematic)": "very_low"}
 ACC_ORDER = ["very_low", "low", "medium", "high", "very_high"]
+ZERO_CAPACITY = "원본에 용량이 0으로 적혀 있습니다. 관 교체처럼 늘어난 용량이 없다는 뜻이거나 반올림된 값일 수 있어 실제 용량으로 보지 않습니다."
 WORLD_BOED = 400_000   # domestic lines this large also show on the world map
 # Overland routes whose line clips a coast that is not there: CPC runs along the
 # receding north Caspian shore.
@@ -119,6 +120,8 @@ def compact(row, kind, isos):
         d["owner"] = None
     if d["id"] in CAPACITY_REVIEW:
         d["capacity_review"] = CAPACITY_REVIEW[d["id"]]
+    elif d["capacity"] == 0:
+        d["capacity_review"] = ZERO_CAPACITY
     return {k: v for k, v in d.items() if v is not None}
 
 

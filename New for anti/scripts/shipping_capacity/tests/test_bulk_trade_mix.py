@@ -83,7 +83,7 @@ class RuleTests(unittest.TestCase):
         # Partner and direction overrides: Turkey-bound Russian coal loads in the Black Sea, and
         # European products (TC2) land on the US East Coast while US exports leave the Gulf.
         self.assertEqual(b.port_for(countries["RUS"], "coal", "middle_east", "TUR", "export"), "RUS_BLK")
-        self.assertEqual(b.port_for(countries["USA"], "products", "europe", "NLD", "import"), "USA_E")
+        self.assertEqual(b.port_for(countries["USA"], "products", "europe", "NLD", "import"), "USA_PHI")
         self.assertEqual(b.port_for(countries["USA"], "products", "europe", "NLD", "export"), "USA_G")
 
     def test_named_routes_set_the_class(self):
@@ -165,7 +165,7 @@ class PortSplitTests(unittest.TestCase):
         self.assertEqual(len(big), 4 * 9)
         self.assertAlmostEqual(sum(s for *_, s in big), 1.0)
         self.assertEqual(b.port_pairs(aus, chn, "iron_ore", 1_000_000), [("AUS_PHE", "CHN_TS", 1.0)])
-        self.assertEqual(b.port_pairs(aus, chn, "products", 50_000_000), [("AUS_NEW", "CHN", 1.0)])
+        self.assertEqual(b.port_pairs(aus, chn, "lng", 50_000_000), [("AUS_NWS", "CHN", 1.0)])
 
     def test_split_can_depend_on_the_partner(self):
         def loading(origin, dest):
@@ -200,6 +200,21 @@ class PortSplitTests(unittest.TestCase):
         self.assertIn("hormuz", lanes["ARE|KOR_ULS"]["corridors"])
         self.assertNotIn("hormuz", lanes["ARE_FUJ|KOR_ULS"]["corridors"])
         self.assertNotIn("hormuz", lanes["NLD|SAU_YAN"]["corridors"])
+
+    def test_products_load_near_where_they_are_made(self):
+        def share(o, d, port):
+            return sum(s for a, _, s in b.port_pairs(self.countries[o], self.countries[d], "products", 5_000_000) if a == port)
+        self.assertAlmostEqual(share("SAU", "FRA", "SAU_YAN"), 0.9)   # Red Sea, not through Hormuz
+        self.assertAlmostEqual(share("RUS", "TUR", "RUS_BLK"), 0.7)   # Black Sea, not round Europe
+        self.assertEqual(share("RUS", "CHN", "RUS_PAC"), 1.0)
+        self.assertEqual({p for _, p, _ in b.port_pairs(self.countries["SGP"], self.countries["ZAF"], "products", 5_000_000)}, {"ZAF_DUR", "ZAF_CPT"})
+
+    def test_tanker_reference_counts_crude_ships_only(self):
+        items = [{"seg": "crude", "a": "SAU", "b": "CHN", "sea_t": 2_700_000, "cls": "vlcc"},
+                 {"seg": "products", "a": "SAU", "b": "IND_W", "sea_t": 2_700_000, "cls": "mr"}]
+        cargo = b.classes(CONFIG)["vlcc"]["cargo_t"]
+        row = b.calibrate_sizes(CONFIG, items, {("SAU", "tanker"): {"t_per_call": cargo / 2, "calls": 500, "tonnes": 5_000_000, "portwatch": ["x"]}})[0]
+        self.assertEqual((row["skipped"], row["bias"]), ("reference", 2.0))
 
     def test_oil_declared_at_a_silly_price_is_reweighed(self):
         rows = [row("2025", "2709", str(i), "156", "X", 1_000_000, usd=500_000_000) for i in range(1, 11)]

@@ -86,6 +86,12 @@ class Published(unittest.TestCase):
 
 
 class Builder(unittest.TestCase):
+    def test_zero_in_the_source_is_not_shown_as_a_capacity(self):
+        for path in (b.OUT / "countries").glob("*.json"):
+            for r in json.loads(path.read_text(encoding="utf-8")):
+                if r.get("capacity") == 0:
+                    self.assertEqual(r["capacity_review"], b.ZERO_CAPACITY)
+
     def test_blank_capacity_is_missing_not_zero(self):
         row = {"ProjectID": "X", "PipelineName": "n", "Status": "idled", "Capacity": None, "CapacityUnits": "bpd", "CapacityBcm/y": "--", "CapacityBOEd": "--", "Owner": "unknown [unknown %]"}
         d = b.compact(row, "gas", ["RUS"])

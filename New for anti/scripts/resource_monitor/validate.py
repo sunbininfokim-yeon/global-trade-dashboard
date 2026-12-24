@@ -25,7 +25,7 @@ from production import GEM_HISTORY, INDONESIAN_COAL, LINKS, UNVERIFIED, gem_coun
 from russia import SAYANOGORSK_UNITS
 from shards import FOLDER, LIST_LIMIT, PART_LIMIT, SPLIT, load, split
 from regional import (DETAILS, REGIONAL_TYPES, FURNACES, HISTORY_BASIS, JOINT_LINKS,
-                      QUEUE, REGIONS, HISTORIES, HISTORY_REGION, coverage, in_scope)
+                      QUEUE, REGIONS, SUMMARY_REGIONS, HISTORIES, HISTORY_REGION, coverage, in_scope)
 from build import PORT_CARGO, owners, BUILD_SOURCES, DATA, METALS, MODULES, SOURCES, REFINERY_DETAIL, country_index, encode, generate, source
 
 CHECKS = {"ok", "near_border", "offshore_ok", "mismatch"}
@@ -383,7 +383,7 @@ def validate(bundle):
     require(set(refs) == {"EST", "FRA", "MYS", "USA", "VNM"} and all(
         ref["source_key"] == "iea" and ref["page"] == 30 and string(ref["owner"])
         and ref.keys() == {"source_key", "page", "owner", "name"} for ref in refs.values()), "IEA references")
-    require(manifest["metal_regions"] == list(REGIONS) and
+    require(manifest["metal_regions"] == list(SUMMARY_REGIONS) and
             audit["regional_metals"] == regional_metals(shards, refs), "regional metal coverage")
     reports = manifest["production_reports"]
     validate_summary(bundle["country_summary.json"], records, audit["usgs"])

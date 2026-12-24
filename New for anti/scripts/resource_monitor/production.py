@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 from metals import PRODUCTS, TYPES, pinned
-from regional import REGIONS
+from regional import SUMMARY_REGIONS
 from oceania_links import HISTORY_LINKS as PACIFIC_HISTORY
 from latin_america import HISTORY_LINKS as LATIN_HISTORY
 from usgs import EXCLUDED
@@ -257,7 +257,7 @@ def attach_history(cache, cross, shards, audit):
 
 def regional_metals(shards, references):
     result = {}
-    for region, scope in REGIONS.items():
+    for region, scope in SUMMARY_REGIONS.items():
         items = [f for iso in scope for f in shards.get(iso, []) if f["facility_type"] in TYPES]
         products = {}
         for commodity in PRODUCTS + (("uranium_ore",) if region in ("africa", "russia", "oceania", "cis_central_asia", "ukraine",
