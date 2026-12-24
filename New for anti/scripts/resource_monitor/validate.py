@@ -488,7 +488,7 @@ def main():
     require(max(parts) < PART_LIMIT, "oversize facility detail part")
     if args.cache:
         expected = generate(args.cache, bundle["country_crosswalk.json"])
-        require(expected.keys() == bundle.keys() - {PORT_CARGO}, "stale or missing files")
+        require(expected.keys() == {k for k in bundle if not k.startswith("updates/")} - {PORT_CARGO}, "stale or missing files")
         for name, obj in split(expected).items():
             require((args.data / name).read_bytes() == encode(name, obj), name)
         print("Verified against pinned workbooks and map. Missing crosswalk entries: 0")

@@ -433,3 +433,9 @@ test('a country opens with exports and imports together, told apart by colour', 
   const [out, inn] = [...source.matchAll(/id: '(?:out|in)', name: '[^']+', short: '[^']+', color: '(#[0-9a-f]{6})'/g)].map(m => m[1]);
   assert.ok(out && inn && out !== inn);
 });
+
+test('widening the bulk map to every lane never drops a benchmark lane', () => {
+  // Both views were cut at 45 lines, so "all lanes" lost the smaller benchmark ones.
+  assert.match(source, /withFeatured = list => featuredOn\(\) \? list : \[\.\.\.list\.slice\(0, mapMax\(\)\), \.\.\.list\.slice\(mapMax\(\)\)\.filter\(r => featuredLanes\(\)\.has\(r\.key\)\)\]/);
+  assert.match(source, /origin === ALL \? list : list\.slice\(0, mapMax\(\)\)/);
+});

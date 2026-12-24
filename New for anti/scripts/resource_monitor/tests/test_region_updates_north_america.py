@@ -1,0 +1,69 @@
+"""Reviewed status and fuel updates for the United States, Canada and Greenland."""
+from collections import Counter
+import json
+import re
+import unittest
+
+from fetch_gem import DATA
+from shards import load_shards
+
+SCOPE = {"USA", "CAN", "GRL"}
+POWER = DATA.parent / "power_plants/countries"
+
+
+class NorthAmericaUpdates(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.doc = json.loads((DATA / "updates/north_america.json").read_bytes())
+        shards = load_shards(DATA)
+        cls.sites = {f["id"]: f for iso in SCOPE for f in shards[iso]}
+        cls.plants = {p["id"]: iso for iso in SCOPE if (POWER / f"{iso}.json").exists()
+                      for p in json.loads((POWER / f"{iso}.json").read_bytes())}
+
+    def test_records_point_at_existing_sites_in_scope(self):
+        self.assertEqual((self.doc["schema_version"], self.doc["region"]), ("region_updates_v1", "north_america"))
+        for r in self.doc["facilities"]:
+            self.assertEqual(self.sites[r["id"]]["country_iso3"], r["iso3"])
+        for r in self.doc["power_plants"]:
+            self.assertEqual(self.plants[r["id"]], r["iso3"])
+        for r in self.doc["not_confirmed"]:
+            self.assertTrue(r["reason"] and (r["id"] in self.sites or r["id"] in self.plants), r)
+
+    def test_every_status_has_a_date_and_an_open_source(self):
+        rows = self.doc["facilities"] + self.doc["power_plants"]
+        self.assertEqual(max(Counter(r["id"] for r in rows).values()), 1)
+        self.assertLessEqual(len(self.doc["facilities"]), 30)
+        for r in rows + self.doc["power_fuel"]:
+            source = r["source"]
+            self.assertTrue(all(source[k] for k in ("title", "publisher", "url", "date", "license_note")))
+            self.assertTrue(source["url"].startswith("https://"))
+        for r in rows:
+            self.assertIn(r["status"], {"operating", "development", "shut_in", "closed"})
+            self.assertRegex(r["status_as_of"], r"^20\d\d-(0[1-9]|1[0-2])$")
+        self.assertEqual({r["id"] for r in rows if r["status"] == "closed"}, {
+            "gogpt:L100000409200", "gogpt:L100000401655", "gogpt:L100000402466", "gogpt:L100000401797"})
+
+    def test_missing_output_is_said_and_never_zero(self):
+        silent = {r["id"] for r in self.doc["not_confirmed"] if "생산량 미확인" in r["reason"]}
+        for r in self.doc["facilities"]:
+            self.assertTrue(r["production"] or r["id"] in silent, r["id"])
+            self.assertTrue(all(m["value"] > 0 and m["year"] >= 2023 for m in r["production"]))
+        self.assertFalse(any(r["production"] for r in self.doc["power_plants"]))
+        self.assertEqual(sum(bool(r["production"]) for r in self.doc["facilities"]), 12)
+        # Company shares must say so. They are not the output of the whole mine.
+        for uid, word in (("ICMM02375", "72%"), ("ICMM04202", "61.5%"), ("ICMM04469", "61.5%")):
+            rows = next(r["production"] for r in self.doc["facilities"] if r["id"] == "icmm:" + uid)
+            self.assertTrue(rows and all(word in m["basis"] and "100%" in m["basis"] for m in rows))
+
+    def test_power_fuel_is_reported_consumption(self):
+        fuel = {(r["iso3"], r["fuel"], r["period"]): (r["value"], r["unit"]) for r in self.doc["power_fuel"]}
+        self.assertEqual(len(fuel), len(self.doc["power_fuel"]))
+        self.assertEqual(fuel["CAN", "coal", "2025"], (8015007, "tonne"))
+        self.assertEqual(fuel["CAN", "gas", "2025"], (29384350, "thousand_m3"))
+        self.assertEqual(fuel["USA", "oil", "2025"], (35303.326, "thousand_barrels"))
+        self.assertNotIn("MW", {r["unit"] for r in self.doc["power_fuel"]})
+        self.assertTrue(all(re.fullmatch(r"20\d\d", r["period"]) and r["coverage"] for r in self.doc["power_fuel"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
