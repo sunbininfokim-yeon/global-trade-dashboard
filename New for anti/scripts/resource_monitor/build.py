@@ -25,7 +25,7 @@ import northeast_asia_supply
 from usgs_geo import geocoded_sites, WD_POINTS
 from metals import EXTRA_PRODUCTS, TYPES, metal_index, mine_sites, refineries, refinery_references
 from production import attach_history, regional_metals
-from regional import (GEM_PENDING, HISTORIES, HISTORY_REGION, HISTORY, HISTORY_BASIS, QUEUE, REGIONS,
+from regional import (GEM_PENDING, HISTORIES, HISTORY_REGION, HISTORY, HISTORY_BASIS, QUEUE, REGIONS, SUMMARY_REGIONS,
                       REGIONAL_TYPES, add_detail, add_furnaces, coverage, link_projects, reported_history)
 
 BORDER_KM = 15
@@ -394,13 +394,13 @@ def generate(cache, cross):
     manifest = dict(version=1, sources=BUILD_SOURCES, modules={
         key: dict(facility_type=kind, commodities=products) for key, (kind, products) in MODULES.items()},
         deferred_metals=METALS, africa_supply=africa_supply.OUTPUT,
-        country_summary=dict(regions=list(REGIONS), products=list(NATIONAL_PRODUCTS),
+        country_summary=dict(regions=list(SUMMARY_REGIONS), products=list(NATIONAL_PRODUCTS),
                              extra_products=EXTRA_PRODUCTS, additional_countries=["SAU"]),
         review_required=bool(queue["pending"]),
         regional_detail={k: list(v) for k, v in REGIONS.items()}, expansion_order=QUEUE,
         regional_types=REGIONAL_TYPES,
         rare_earth_refinery_references=references, production_reports=reports,
-        metal_regions=list(REGIONS),
+        metal_regions=list(SUMMARY_REGIONS),
         usgs_sites=dict(source_key="myb_sites", location_source_key="indopac",
                         location_source_keys=["indopac", "africa_gis", *("wd_" + k for k in WD_POINTS)],
                         facility_types=["metal_mine", "processing_plant", "smelter"]),

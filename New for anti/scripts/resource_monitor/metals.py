@@ -8,7 +8,7 @@ from pypdf import PdfReader
 from pyproj import Transformer
 
 from fetch_gem import SOURCES, verify
-from regional import REGIONS
+from regional import SUMMARY_REGIONS
 
 # Exact source labels only. Unsupported by-products remain in the raw fields.
 LABELS = {name: name for name in (
@@ -56,7 +56,7 @@ def icmm_site(row, iso):
                    secondary=secondary, other=other)
     # Saudi Arabia joined REGIONS for GEM detail only. Its ICMM sites keep the scope of the first release, which
     # has no dedicated smelter such as Ras Al Khair (ICMM08715). Adding one is a separate, reviewed change.
-    regional = any(iso in codes for name, codes in REGIONS.items() if name != "saudi_arabia")
+    regional = any(iso in codes for name, codes in SUMMARY_REGIONS.items() if name != "saudi_arabia")
     if regional:
         details["group_names"] = [v.strip() for v in (group_names or "").split(";") if v.strip()]
         # These two IDs also have explicit nickel ore or refined nickel observations.

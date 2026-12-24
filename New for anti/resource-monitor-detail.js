@@ -52,18 +52,18 @@
     const REGION_FILES = {
         mena: ['mena_sea_supply'], southeast_asia: ['mena_sea_supply'], africa: ['africa_supply'],
         latin_america: ['latin_america_supply', 'latin_primary'], russia: ['russia_supply'], oceania: ['oceania_supply'], cis_central_asia: [],
-        ukraine: [], mongolia: [], north_america: ['port_cargo'], northeast_asia: ['northeast_asia_supply'], south_asia: [], saudi_arabia: [],
+        ukraine: [], mongolia: [], north_america: ['port_cargo'], northeast_asia: ['northeast_asia_supply'], south_asia: [], saudi_arabia: [], europe: [],
     };
     const REGION_MONTHLY = {
         mena: ['mena_sea_steo_v1', 'mena_sea_monthly_v1'], southeast_asia: ['mena_sea_steo_v1', 'mena_sea_monthly_v1'],
         africa: ['africa_monthly_v1'], latin_america: ['latin_monthly_v1'], russia: ['russia_monthly_v1'], oceania: ['oceania_monthly_v1'],
         cis_central_asia: ['cis_monthly_v1'], ukraine: ['ukr_mng_monthly_v1'], mongolia: ['ukr_mng_monthly_v1'],
         northeast_asia: ['northeast_asia_monthly_v1'],
-        north_america: ['north_america_monthly_v1'], south_asia: ['south_asia_monthly_v1'], saudi_arabia: [],
+        north_america: ['north_america_monthly_v1'], south_asia: ['south_asia_monthly_v1'], saudi_arabia: [], europe: [],
     };
     const REGION_WELLS = {
         mena: ['mena_sea'], southeast_asia: ['mena_sea'], africa: ['IHFC'], russia: ['IHFC'], latin_america: ['latin_america'], oceania: ['oceania'],
-        cis_central_asia: ['cis'], ukraine: ['ukr_mng'], mongolia: ['ukr_mng'], north_america: [], northeast_asia: ['northeast_asia'], south_asia: ['south_asia'], saudi_arabia: [],
+        cis_central_asia: ['cis'], ukraine: ['ukr_mng'], mongolia: ['ukr_mng'], north_america: [], northeast_asia: ['northeast_asia'], south_asia: ['south_asia'], saudi_arabia: [], europe: [],
     };
     // National statistics offices' own monthly files (states / provinces inside).
     const DOMESTIC = { USA: 'usa_domestic_v1', CAN: 'can_domestic_v1', MEX: 'mex_domestic_v1' };
@@ -71,7 +71,7 @@
     const TH = { oil: 'thoil_v1', gas: 'thgas_v1', cond: 'thcond_v1' };
     const supplyPath = (manifest, key) => (manifest?.[key] ? RM + manifest[key] : null);
     const wellIndexes = (manifest, iso) => {
-        const dirs = regionsOf(manifest, iso).flatMap((r) => REGION_WELLS[r]);
+        const dirs = regionsOf(manifest, iso).flatMap((r) => REGION_WELLS[r] || []);
         if (iso === 'BRA') dirs.push('BRA');
         if (iso === 'COL' || iso === 'VEN') dirs.push('SGC');
         if (iso === 'THA') dirs.push('THA');
@@ -80,10 +80,10 @@
 
     const pathsFor = (manifest, iso, commodity) => {
         const regs = regionsOf(manifest, iso);
-        const p = [supplyPath(manifest, 'prospects'), ...regs.flatMap((r) => REGION_FILES[r]).map((k) => supplyPath(manifest, k))];
+        const p = [supplyPath(manifest, 'prospects'), ...regs.flatMap((r) => REGION_FILES[r] || []).map((k) => supplyPath(manifest, k))];
         if (isEnergy(commodity)) {
             p.push('energy_production/monthly_v1.json');
-            for (const r of regs) for (const f of REGION_MONTHLY[r]) p.push(`energy_production/${f}.json`);
+            for (const r of regs) for (const f of REGION_MONTHLY[r] || []) p.push(`energy_production/${f}.json`);
             if (iso === 'BRA') p.push('energy_production/BRA_states_v1.json');
             if (iso === 'MEX') p.push('energy_production/north_america_monthly_v1.json');
             if (iso === 'THA') for (const f of Object.values(TH)) p.push(`energy_production/${f}.json`);
