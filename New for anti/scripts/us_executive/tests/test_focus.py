@@ -130,7 +130,7 @@ class Sources(unittest.TestCase):
         pages = {base + "i": b'<a href="/centers/nmic/copper-statistics-and-information">c</a>',
                  base + "copper-statistics-and-information": b'<a href="https://x/mis-202506-coppe.pdf">a</a><a href="https://x/mis-2025-10-12-coppe.pdf">b</a><a href="https://x/mis-20250709-coppe.pdf">c</a>'}
         with mock.patch.object(reports.web, "get", side_effect=lambda url, **_: pages[url]):
-            rows = reports.from_nmic({"id": "nmic", "url": base + "i", "fixed_type": "statistics"})
+            rows = reports.from_nmic({"id": "nmic", "adapter": "nmic", "url": base + "i", "fixed_type": "statistics"})
         self.assertEqual([r["title"] for r in rows], ["Copper: Mineral Industry Survey, October\u2013December 2025"])
 
     def test_figures_count_as_prose_only_where_asked(self):

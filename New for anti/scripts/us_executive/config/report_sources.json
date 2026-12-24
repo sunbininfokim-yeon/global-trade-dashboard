@@ -350,7 +350,8 @@
      "type": "trade"
     }
    ],
-   "year": "2026"
+   "year": "2026",
+   "label": "USTR · 2026년 보고서"
   },
   {
    "id": "ustr-2025",
@@ -388,7 +389,8 @@
      "type": "trade"
     }
    ],
-   "year": "2025"
+   "year": "2025",
+   "label": "USTR · 2025년 보고서"
   },
   {
    "id": "ust-qra",
@@ -447,7 +449,8 @@
      "url": ".*Tentative-?Buyback-?Schedule(Q\\d)(20\\d\\d).*",
      "title": "Tentative Buyback Schedule, \\2 \\1"
     }
-   ]
+   ],
+   "label": "재무부 · 최근 분기 국채발행계획 문서"
   },
   {
    "id": "ust-fx",
@@ -466,7 +469,8 @@
     }
    ],
    "title_prefix": "Macroeconomic and Foreign Exchange Policies of Major Trading Partners: ",
-   "exclude": "authorizing statute"
+   "exclude": "authorizing statute",
+   "label": "재무부 · 환율보고서"
   },
   {
    "id": "ofr",
@@ -763,7 +767,8 @@
      "name_ko": "분기 리펀딩 성명 QRA",
      "type": "fiscal"
     }
-   ]
+   ],
+   "label": "재무부 · 분기 국채발행계획 성명"
   },
   {
    "id": "ust-qra-estimates",
@@ -780,7 +785,8 @@
      "name_ko": "분기 차입 추정 QRA",
      "type": "fiscal"
     }
-   ]
+   ],
+   "label": "재무부 · 차입 전망"
   },
   {
    "id": "ust-qra-tbac-report",
@@ -797,7 +803,8 @@
      "name_ko": "TBAC 보고서",
      "type": "fiscal"
     }
-   ]
+   ],
+   "label": "TBAC · 장관 앞 보고서"
   },
   {
    "id": "ust-qra-tbac-minutes",
@@ -814,7 +821,8 @@
      "name_ko": "TBAC 보고서",
      "type": "fiscal"
     }
-   ]
+   ],
+   "label": "TBAC · 회의록"
   },
   {
    "id": "ust-qra-tbac-charts",
@@ -831,7 +839,8 @@
      "name_ko": "TBAC 보고서",
      "type": "fiscal"
     }
-   ]
+   ],
+   "label": "TBAC · 토의 차트"
   },
   {
    "id": "ust-qra-tbac-tables",
@@ -848,7 +857,8 @@
      "name_ko": "TBAC 보고서",
      "type": "fiscal"
     }
-   ]
+   ],
+   "label": "TBAC · 권고 조달표"
   },
   {
    "id": "ust-qra-economy",
@@ -865,7 +875,8 @@
      "name_ko": "TBAC 보고서",
      "type": "fiscal"
     }
-   ]
+   ],
+   "label": "재무부 · TBAC 경제 성명"
   },
   {
    "id": "esmis-wasde",
@@ -1228,7 +1239,8 @@
    ],
    "feed_date": false,
    "retitle": [],
-   "exclude": "Mexico"
+   "exclude": "Mexico",
+   "label": "USTR · 301조 조사"
   },
   {
    "id": "eric",
@@ -1249,7 +1261,8 @@
    "url": "https://pubs.usgs.gov/pubs-services/publication",
    "series_in": "^(Circular|Fact Sheet)$",
    "publisher": "지질조사국 USGS",
-   "type": "statistics"
+   "type": "statistics",
+   "label": "지질조사국 USGS · 발간 보고서"
   },
   {
    "id": "fr-state",
@@ -1306,7 +1319,8 @@
     "defense": "\\bDOD\\b|\\bDOW\\b|Defense|Navy|Army|Air Force|Marine Corps|Military|Missile|F-35|Submarine|Space Force|Shipbuilding|Weapon"
    },
    "publisher": "회계감사원 GAO",
-   "fixed_type": "oversight"
+   "fixed_type": "oversight",
+   "label": "회계감사원 GAO · 최신 보고서"
   },
   {
    "id": "gao-state",
@@ -1361,7 +1375,8 @@
    "title_until": "\\s+GAO-\\d\\d-",
    "publisher": "회계감사원 GAO",
    "fixed_type": "oversight",
-   "exclude": "^GAO-"
+   "exclude": "^GAO-",
+   "label": "회계감사원 GAO · 농무부 목록"
   },
   {
    "id": "gao-interior",
@@ -1383,7 +1398,8 @@
    "title_until": "\\s+GAO-\\d\\d-",
    "publisher": "회계감사원 GAO",
    "fixed_type": "oversight",
-   "exclude": "^GAO-"
+   "exclude": "^GAO-",
+   "label": "회계감사원 GAO · 에너지부 목록"
   },
   {
    "id": "gao-commerce",
@@ -1405,7 +1421,8 @@
    "title_until": "\\s+GAO-\\d\\d-",
    "publisher": "회계감사원 GAO",
    "fixed_type": "oversight",
-   "exclude": "^GAO-"
+   "exclude": "^GAO-",
+   "label": "회계감사원 GAO · 재무부 목록"
   },
   {
    "id": "gao-defense",
@@ -1422,7 +1439,8 @@
    "id": "cmr",
    "adapter": "cmr",
    "publisher": null,
-   "days": 540
+   "days": 540,
+   "label": "의회 제출 법정보고서 (GovInfo)"
   },
   {
    "id": "nmic",
@@ -1455,7 +1473,8 @@
    "include": "mineral(?:s|ization)?\\b(?! springs)|\\bmin(?:e|es|ing)\\b|\\bcoal\\b|\\bores?\\b|copper|lithium|cobalt|nickel|uranium|rare earth|graphite|gallium|germanium|tungsten|antimony",
    "exclude": "groundwater|water[- ]quality|streamflow|aquifer",
    "publisher": "지질조사국 USGS",
-   "type": "statistics"
+   "type": "statistics",
+   "label": "지질조사국 USGS · 광물 평가·전망"
   },
   {
    "id": "msha-fatality",
@@ -1487,7 +1506,8 @@
    "include": "\\bmin(?:e|es|ing|eral|erals)\\b|\\bcoal\\b|copper|lithium|cobalt|nickel|uranium|helium|rare earth|critical material|polysilicon|potash|phosphate|gold\\b|Section 232.*Investigation",
    "exclude": "information collection|recreation and public purposes|direct sale|export|affordable housing|petitions? for modification|council|submission for OMB|coal capability|electric association|mill tailings|trespass|remedial action",
    "publisher": "연방관보 공고",
-   "type": "economy"
+   "type": "economy",
+   "label": "연방관보 · 광물·광산 공고"
   },
   {
    "id": "eia-coal-quarterly",
@@ -1507,7 +1527,8 @@
    ],
    "feed_date": false,
    "period_dated": true,
-   "numeric": true
+   "numeric": true,
+   "label": "에너지정보청 EIA · 분기 석탄 보고서"
   },
   {
    "id": "eia-uranium-quarterly",
@@ -1528,7 +1549,8 @@
    ],
    "feed_date": false,
    "period_dated": true,
-   "numeric": true
+   "numeric": true,
+   "label": "에너지정보청 EIA · 우라늄 생산 보고서"
   },
   {
    "id": "eia-mining-current",
@@ -1557,7 +1579,8 @@
      "title": "Uranium Marketing Annual Report",
      "series": "우라늄 거래 보고서"
     }
-   ]
+   ],
+   "label": "에너지정보청 EIA · 석탄·우라늄 연간·유통"
   },
   {
    "id": "ust-tic",
@@ -1659,7 +1682,8 @@
    "feed_date": false,
    "title_prefix": "Treasury ",
    "publisher": "재무부",
-   "fixed_type": "fiscal"
+   "fixed_type": "fiscal",
+   "label": "재무부 · 재무보고서 AFR"
   },
   {
    "id": "fincen-fta",
@@ -1926,7 +1950,8 @@
      "title": "Citrus: World Markets and Trade",
      "series": "세계 감귤 시장"
     }
-   ]
+   ],
+   "label": "해외농업국 FAS · 세계 시장 월보"
   },
   {
    "id": "fas-outlook",
@@ -1977,7 +2002,8 @@
      "title": "Food Price Outlook",
      "series": "식품가격 전망"
     }
-   ]
+   ],
+   "label": "경제조사국 ERS · 시장·소득 전망"
   },
   {
    "id": "ams-gtr",
@@ -2062,7 +2088,8 @@
      "name_ko": "USMCA 이행 보고서",
      "type": "trade"
     }
-   ]
+   ],
+   "label": "USTR · USMCA 의회 보고"
   },
   {
    "id": "ustr-press",

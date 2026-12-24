@@ -30,5 +30,5 @@ def topic_of(area: dict, row: dict) -> Optional[str]:
 def sources_of(area: dict, rows: List[dict], status: List[dict]) -> List[dict]:
     """The sources that feed an area, with what each returned in the last run."""
     feeding = {r["source_id"] for r in rows}
-    return [s for s in status if s["id"] in feeding or (area.get("dept") and s.get("dept") == area["dept"])
-            or (area.get("sources") and re.search(area["sources"], s["id"]))]
+    return [s for s in status if s["id"] != "pinned" and (s["id"] in feeding or (area.get("dept") and s.get("dept") == area["dept"])
+            or (area.get("sources") and re.search(area["sources"], s["id"])))]  # pinned: typed in by hand

@@ -769,7 +769,7 @@ def collect(sources: List[dict], previous: List[dict], *, api_key: str = "", lim
         for source, found, error in pool.map(run, sources):
             print(f"  source {source['id']}: {len(found)} {error or ''}", flush=True)
             status.append({"id": source["id"], "dept": source.get("dept"), "url": source["url"].split("?")[0] if source.get("url") else None,
-                           "name": " · ".join(filter(None, [source.get("publisher"), source.get("name")])) or source["id"], "ok": error is None and bool(found),
+                           "name": source.get("label") or " · ".join(filter(None, [source.get("publisher"), source.get("name")])) or source["id"], "ok": error is None and bool(found),
                            "count": len(found), "error": error or (None if found else "항목 0건")})
             for row in found:
                 old = known.get(row["id"])
