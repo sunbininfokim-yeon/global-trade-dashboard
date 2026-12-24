@@ -30,7 +30,7 @@ export const QUERIES = {
 };
 
 export function parseArgs(argv) {
-  const args = { mode: 'measure', since: null, sample: 300, maxCards: 0, changed: null, out: 'lobbying-vectors-report' };
+  const args = { mode: 'measure', since: null, sample: 300, maxCards: 0, changed: null, budgetMinutes: 50, out: 'lobbying-vectors-report' };
   for (let i = 0; i < argv.length; i += 2) {
     const [key, value] = [argv[i], argv[i + 1]];
     if (key === '--mode') args.mode = value;
@@ -39,11 +39,13 @@ export function parseArgs(argv) {
     else if (key === '--max-cards') args.maxCards = Number(value);
     else if (key === '--out') args.out = value;
     else if (key === '--changed') args.changed = value;
+    else if (key === '--budget-minutes') args.budgetMinutes = Number(value);
     else throw Error('Unknown argument ' + key);
   }
   if (!['measure', 'sample', 'write'].includes(args.mode)) throw Error('Invalid mode');
   if (!Number.isInteger(args.sample) || args.sample < 10 || args.sample > 2000) throw Error('Invalid sample size');
   if (!Number.isInteger(args.maxCards) || args.maxCards < 0) throw Error('Invalid max cards');
+  if (!(args.budgetMinutes > 0)) throw Error('Invalid budget');
   if (!args.changed) args.changed = args.mode === 'write' ? 'auto' : 'full';
   if (args.changed !== 'auto' && args.changed !== 'full' && Number.isNaN(Date.parse(args.changed))) throw Error('Invalid --changed');
   if (args.mode === 'sample' && args.changed !== 'full') throw Error('sample mode reads every card');
@@ -112,11 +114,17 @@ const LDA_SELECT = 'activity_id,record_id,description,issue_code,government_enti
   'lobby_records(client_name,registrant_name,source_date,source_url,country_codes,' +
   'filing_year:raw_payload->>filing_year,foreign_entities:raw_payload->foreign_entities)';
 
-// Cursor for incremental runs: cards are written after their records, so a
-// record updated after the newest LDA card has not been carded yet.
+// Cursor for incremental runs: the saved progress point (source-record time
+// of the last card batch written; see lobby_card_cursor), less an overlap for
+// records committed late. Before the first save, fall back to the newest card.
 export async function changedCursor(db, changed, now = Date.now()) {
   if (changed === 'full') return null;
   if (changed !== 'auto') return new Date(changed).toISOString();
+  const saved = await db('rpc/lobby_card_cursor_get', { p_source: 'lda' }).catch(error => {
+    if (error.status === 404) return null; // function not deployed yet
+    throw error;
+  });
+  if (typeof saved === 'string') return new Date(Math.min(Date.parse(saved), now) - OVERLAP_MS).toISOString();
   const rows = await db('lobby_cards?' + new URLSearchParams({ select: 'updated_at', source: 'eq.lda', order: 'updated_at.desc', limit: '1' }));
   if (!rows.length) return null;
   return new Date(Math.min(Date.parse(rows[0].updated_at), now) - OVERLAP_MS).toISOString();
@@ -133,9 +141,14 @@ export async function loadCards(db, maxCards = 0, changedSince = null) {
   if (changedSince) {
     outer: for await (const records of changedRecords(db, changedSince)) {
       for (let i = 0; i < records.length; i += RECORD_CHUNK) {
-        const ids = records.slice(i, i + RECORD_CHUNK).map(r => r.record_id);
-        for await (const rows of pages(db, 'lobby_activities', 'activity_id', LDA_SELECT, { record_id: inList(ids) }))
-          for (const row of rows) if (row.lobby_records) cards.push(ldaCard(row, row.lobby_records));
+        const chunk = records.slice(i, i + RECORD_CHUNK);
+        const found = new Map();
+        for await (const rows of pages(db, 'lobby_activities', 'activity_id', LDA_SELECT, { record_id: inList(chunk.map(r => r.record_id)) }))
+          for (const row of rows) if (row.lobby_records) (found.get(row.record_id) || found.set(row.record_id, []).get(row.record_id)).push(row);
+        // Keep record order (activities come back in activity_id order) so the
+        // cards are written, and the cursor saved, in record time.
+        for (const r of chunk) for (const row of found.get(r.record_id) || [])
+          cards.push(Object.assign(ldaCard(row, row.lobby_records), { record_at: r.updated_at }));
         if (full()) break outer;
       }
     }
@@ -251,27 +264,48 @@ export async function upsertVectors(rpc, rows, wait = ms => new Promise(r => set
   }
 }
 
-async function write(db, cards, since, key) {
+async function saveCursor(rpc, batch, cursor) {
+  const last = batch.findLast(c => c.record_at);
+  if (!last || last.record_at === cursor) return cursor;
+  await rpc('lobby_card_cursor_set', { p_source: 'lda', p_at: last.record_at });
+  return last.record_at;
+}
+
+// record_at is the source record's updated_at (changed mode only). After each
+// batch the cursor moves to the record time of the batch's last card; a run
+// that runs out of time stops between batches and the next run resumes there.
+export async function write(db, cards, since, key, { deadline = Infinity, startedAt = null } = {}) {
   const rpc = (name, args) => db('rpc/' + name, args).catch(error => {
     if (error.status === 404) throw Error(`Supabase function ${name} is not deployed; see docs/ops/lobbying-vectors.md`);
     throw error;
   });
   let cardsWritten = 0, vectorsWritten = 0;
+  let cursor = null;
   for (let i = 0; i < cards.length; i += 500) {
+    if (Date.now() > deadline) return { cards_written: cardsWritten, vectors_written: vectorsWritten, complete: false, cursor, cards_left: cards.length - i };
     const batch = cards.slice(i, i + 500);
-    await rpc('lobby_upsert_cards', { p_rows: batch.map(({ embed_text, ...card }) => card) });
+    await rpc('lobby_upsert_cards', { p_rows: batch.map(({ embed_text, record_at, ...card }) => card) });
     cardsWritten += batch.length;
-    const wanted = [...new Map(batch.filter(c => wantsVector(c, since))
-      .map(c => [c.text_hash, c.embed_text])).entries()];
-    if (!wanted.length) continue;
-    const missing = new Set(await rpc('lobby_card_vectors_missing', { p_hashes: wanted.map(w => w[0]), p_model: MODEL, p_dims: DIMENSIONS }));
-    const todo = wanted.filter(w => missing.has(w[0]));
-    if (!todo.length) continue;
-    const vectors = (await embed(todo.map(w => w[1]), 'RETRIEVAL_DOCUMENT', DIMENSIONS, key)).map(v => truncate(v, DIMENSIONS));
-    const rows = todo.map(([hash], j) => ({ text_hash: hash, model: MODEL, dims: DIMENSIONS, embedding: vectors[j] }));
-    for (let k = 0; k < rows.length; k += VECTOR_BATCH) vectorsWritten += await upsertVectors(rpc, rows.slice(k, k + VECTOR_BATCH));
+    vectorsWritten += await writeVectors(rpc, batch, since, key);
+    cursor = await saveCursor(rpc, batch, cursor);
   }
-  return { cards_written: cardsWritten, vectors_written: vectorsWritten };
+  // A whole read (full mode) covers every record changed before it started.
+  if (startedAt) cursor = await rpc('lobby_card_cursor_set', { p_source: 'lda', p_at: startedAt });
+  return { cards_written: cardsWritten, vectors_written: vectorsWritten, complete: true, cursor };
+}
+
+async function writeVectors(rpc, batch, since, key) {
+  let vectorsWritten = 0;
+  const wanted = [...new Map(batch.filter(c => wantsVector(c, since))
+    .map(c => [c.text_hash, c.embed_text])).entries()];
+  if (!wanted.length) return 0;
+  const missing = new Set(await rpc('lobby_card_vectors_missing', { p_hashes: wanted.map(w => w[0]), p_model: MODEL, p_dims: DIMENSIONS }));
+  const todo = wanted.filter(w => missing.has(w[0]));
+  if (!todo.length) return 0;
+  const vectors = (await embed(todo.map(w => w[1]), 'RETRIEVAL_DOCUMENT', DIMENSIONS, key)).map(v => truncate(v, DIMENSIONS));
+  const rows = todo.map(([hash], j) => ({ text_hash: hash, model: MODEL, dims: DIMENSIONS, embedding: vectors[j] }));
+  for (let k = 0; k < rows.length; k += VECTOR_BATCH) vectorsWritten += await upsertVectors(rpc, rows.slice(k, k + VECTOR_BATCH));
+  return vectorsWritten;
 }
 
 function markdown(report) {
@@ -296,6 +330,8 @@ export async function main(argv = process.argv.slice(2)) {
   const key = process.env.GEMINI_API_KEY;
   if (args.mode !== 'measure' && !key) throw Error('Missing Gemini credentials');
   const db = database();
+  const startedAt = new Date().toISOString();
+  const deadline = Date.now() + args.budgetMinutes * 60000;
   const changedSince = await changedCursor(db, args.changed);
   const cards = await loadCards(db, args.maxCards, changedSince);
   const report = { generated_at: new Date().toISOString(), mode: args.mode, changed_since: changedSince, measure: measure(cards, args.since) };
@@ -307,7 +343,8 @@ export async function main(argv = process.argv.slice(2)) {
     report.sample_size = sample.length;
     report.dimensions = compareDims(sample, docs, Object.fromEntries(themes.map((t, i) => [t, truncate(queries[i], queries[i].length)])));
   }
-  if (args.mode === 'write') report.write = await write(db, cards, args.since, key);
+  if (args.mode === 'write') report.write = await write(db, cards, args.since, key,
+    { deadline, startedAt: changedSince === null && !args.maxCards ? startedAt : null });
   mkdirSync(args.out, { recursive: true });
   writeFileSync(join(args.out, 'report.json'), JSON.stringify(report, null, 2));
   writeFileSync(join(args.out, 'report.md'), markdown(report));

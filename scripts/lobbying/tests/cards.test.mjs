@@ -153,9 +153,13 @@ test('incremental: write defaults to auto cursor, sample must read everything', 
 test('incremental: cursor is the newest LDA card minus six hours', async () => {
   const { changedCursor } = await import('../embed_cards.mjs');
   const seen = [];
-  const db = async path => { seen.push(path); return [{ updated_at: '2026-12-10T12:00:00Z' }]; };
+  const db = async path => { seen.push(path); return path.startsWith('rpc/') ? null : [{ updated_at: '2026-12-10T12:00:00Z' }]; };
   assert.equal(await changedCursor(db, 'auto', Date.parse('2026-12-11T00:00:00Z')), '2026-12-10T06:00:00.000Z');
-  assert.match(seen[0], /^lobby_cards\?select=updated_at&source=eq\.lda&order=updated_at\.desc&limit=1$/);
+  assert.equal(seen[0], 'rpc/lobby_card_cursor_get');
+  assert.match(seen[1], /^lobby_cards\?select=updated_at&source=eq\.lda&order=updated_at\.desc&limit=1$/);
+  // A saved progress point wins over the newest card.
+  const saved = async path => path.startsWith('rpc/') ? '2026-12-20T03:00:00+00:00' : [{ updated_at: '2026-12-23T00:00:00Z' }];
+  assert.equal(await changedCursor(saved, 'auto', Date.parse('2026-12-23T01:00:00Z')), '2026-12-19T21:00:00.000Z');
   assert.equal(await changedCursor(async () => [], 'auto'), null); // no cards yet: full read
   assert.equal(await changedCursor(db, 'full'), null);
   assert.equal(await changedCursor(db, '2026-12-01T00:00:00Z'), '2026-12-01T00:00:00.000Z');
@@ -178,6 +182,37 @@ test('incremental: loads only activities of changed records', async () => {
   assert.ok(paths[0].includes('order=updated_at.asc,record_id.asc'), 'pages follow the (source, updated_at, record_id) index');
   assert.ok(paths[1].includes('record_id=in.("lda:x")'));
   assert.ok(paths.some(p => p.startsWith('lobby_current_units?')), 'FARA is always read whole');
+});
+
+test('incremental: cards keep record time order and carry record_at', async () => {
+  const { loadCards } = await import('../embed_cards.mjs');
+  const records = [{ record_id: 'lda:b', updated_at: '2026-12-20T01:00:00Z' }, { record_id: 'lda:a', updated_at: '2026-12-20T02:00:00Z' }];
+  const db = async path => {
+    const table = path.split('?')[0];
+    if (table === 'lobby_records') return records;
+    if (table === 'lobby_activities') return ['lda:a', 'lda:b'].map(id => ({ ...activity('Chips'), activity_id: id + ':0', record_id: id, lobby_records: record }));
+    return [];
+  };
+  const cards = (await loadCards(db, 0, '2026-12-19T00:00:00Z')).filter(c => c.source === 'lda');
+  assert.deepEqual(cards.map(c => c.record_at), ['2026-12-20T01:00:00Z', '2026-12-20T02:00:00Z']);
+});
+
+test('write: saves the cursor after each batch and stops at the deadline', async () => {
+  const { write } = await import('../embed_cards.mjs');
+  const calls = [];
+  const db = async (path, body) => { calls.push([path, body]); return path === 'rpc/lobby_upsert_cards' ? 500 : path.endsWith('cursor_set') ? body.p_at : []; };
+  const cards = Array.from({ length: 1200 }, (_, i) => ({ card_id: 'c' + i, text_hash: null, themes: [], foreign_entities: [], countries: [],
+    record_at: '2026-12-20T00:00:' + String(Math.floor(i / 100)).padStart(2, '0') + 'Z' }));
+  const done = await write(db, cards, '2024-12-01', 'k');
+  assert.equal(done.complete, true);
+  const sets = calls.filter(c => c[0] === 'rpc/lobby_card_cursor_set').map(c => c[1].p_at);
+  assert.deepEqual(sets, ['2026-12-20T00:00:04Z', '2026-12-20T00:00:09Z', '2026-12-20T00:00:11Z']);
+  assert.ok(calls.filter(c => c[0] === 'rpc/lobby_upsert_cards').every(c => c[1].p_rows.every(r => !('record_at' in r))));
+  calls.length = 0;
+  const stopped = await write(db, cards, '2024-12-01', 'k', { deadline: Date.now() - 1 });
+  assert.equal(stopped.complete, false);
+  assert.equal(stopped.cards_left, 1200);
+  assert.equal(calls.length, 0, 'nothing written past the deadline');
 });
 
 test('incremental: next page starts after the last (updated_at, record_id)', async () => {
