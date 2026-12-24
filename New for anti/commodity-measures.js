@@ -66,7 +66,7 @@
     function headlinesHtml(rows, labels, withCountry) {
         if (!rows.length) return '';
         const one = (s) => `<li>${esc(s.date)} ${withCountry ? `<b>${esc(s.country_ko)}</b> · ` : ''}${link(s.url, s.title_ko || s.title)}
-            <span class="cm-basis">${esc([s.agency, names(labels.grounds, s.grounds), labels.lever[s.lever], labels.effect[s.supply_effect]].filter(Boolean).join(' · '))}</span></li>`;
+            <span class="cm-basis">${esc([s.mine_wide ? '광산 전반 (이 품목 특정 아님)' : '', s.agency, names(labels.grounds, s.grounds), labels.lever[s.lever], labels.effect[s.supply_effect]].filter(Boolean).join(' · '))}</span></li>`;
         const rest = rows.slice(HEADLINES);
         return `<p class="cm-head">자동 탐지 기사 <span class="cm-aux">보조 · 제목만 보고 분류</span></p>
             <ul class="cm-events">${rows.slice(0, HEADLINES).map(one).join('')}</ul>

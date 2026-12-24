@@ -241,6 +241,7 @@ const focusTradeCountry = (countryName) => {
     window.CoalPrices?.render(countryName);
     window.BiomassPks?.render(countryName);
     window.SteelDesk?.render(countryName);
+    window.CoalPolicy?.render(countryName);
     window.CommodityMeasures?.render(countryName);
     renderCommodityReports(currentCommodity, countryName);
 
@@ -1408,6 +1409,7 @@ const renderTradeWorldPanel = (arcs) => {
     window.OilBalance?.render();
     window.FertilizerPrices?.render();
     window.SteelDesk?.render();
+    window.CoalPolicy?.render();
     window.CommodityMeasures?.render();
 };
 

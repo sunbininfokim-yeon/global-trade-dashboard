@@ -22,6 +22,7 @@
    "farm_income": "농가 소득",
    "productivity": "노후목 교체",
    "domestic_industry": "국내 산업 육성",
+   "industry_aid": "업계 경영난",
    "unstated": "명분 미확인"
   },
   "lever": {
@@ -39,6 +40,7 @@
    "farming_limit": "영농 제한",
    "area_cap": "재배면적 상한",
    "strike": "파업",
+   "transport": "운송 요금",
    "eradication": "병든 나무 제거",
    "harvest_limit": "벌채 상한",
    "blend_mandate": "의무 혼합",
@@ -2778,6 +2780,85 @@
    "confirmed": false
   },
   {
+   "id": "rus-coal-rail-tariff",
+   "commodities": [
+    "thermal_coal",
+    "met_coal"
+   ],
+   "kind": "government_measure",
+   "name_ko": "석탄 철도 요금 할인·인상",
+   "name_local": "Тарифы и скидки РЖД на уголь",
+   "issuers": [
+    "러시아철도(RZD, 국영)",
+    "연방독점금지청(FAS)"
+   ],
+   "legal_basis": "FAS 명령 612/26 (요금 인상)",
+   "grounds": [
+    "industry_aid"
+   ],
+   "lever": "transport",
+   "scope": "national",
+   "summary_ko": "쿠즈바스에서 중국 훈춘 국경(카미쇼바야)으로 가는 컨테이너 석탄만 13.2% 깎아 준다. 중국행 석탄 전체 할인이 아니다. 전체 화물 요금은 2026년 10월 8.5% 올랐다. 2027년 석탄 요금을 동결할지는 부처끼리 의견이 갈린다.",
+   "supply_effect": "mixed",
+   "effect_basis": "editorial",
+   "status": "needs_review",
+   "last_verified": null,
+   "events": [
+    {
+     "date": "2026-12-18",
+     "action": "amended",
+     "title_ko": "에너지부, 2027년 추가 인상 보류 제안",
+     "url": "https://www.rbc.ru/business/18/12/2026/6b23f7aabdacabb841209602",
+     "basis": "reported"
+    },
+    {
+     "date": "2026-10-01",
+     "action": "issued",
+     "title_ko": "화물 철도 요금 8.5% 인상",
+     "url": "https://ppt.ru/obzory/vstupaet-v-silu/prikaz-fas-rossii-03-08-2026-612-26",
+     "basis": "reported"
+    },
+    {
+     "date": "2026-08-01",
+     "action": "issued",
+     "title_ko": "쿠즈바스→훈춘 컨테이너 석탄 13.2% 할인 시작",
+     "url": "https://www.alta.ru/logistics_news/130004/",
+     "basis": "reported"
+    }
+   ],
+   "schedule": [
+    {
+     "date": "2027-07-31",
+     "title_ko": "컨테이너 석탄 할인 종료"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Alta.ru",
+     "url": "https://www.alta.ru/logistics_news/130004/",
+     "basis": "reported"
+    },
+    {
+     "label": "Prime",
+     "url": "https://1prime.ru/20260804/rzhd-871993104.html",
+     "basis": "reported"
+    },
+    {
+     "label": "ppt.ru (FAS 명령)",
+     "url": "https://ppt.ru/obzory/vstupaet-v-silu/prikaz-fas-rossii-03-08-2026-612-26",
+     "basis": "reported"
+    },
+    {
+     "label": "RBC",
+     "url": "https://www.rbc.ru/business/18/12/2026/6b23f7aabdacabb841209602",
+     "basis": "reported"
+    }
+   ],
+   "iso3": "RUS",
+   "country_ko": "러시아",
+   "confirmed": false
+  },
+  {
    "id": "tha-burning-controls",
    "commodities": [
     "rice",
@@ -3167,6 +3248,7 @@
    "url": "https://news.metal.com/newscontent/XS4YNYPSHFGIUJTGVGLK5ZZQEWNWSHSYA5BAICQ-aluminum-futures-stable-central-china-production-curbs-tighten-premiums-drop-amid-weak-demand",
    "agency": "Shanghai Metals Market",
    "news": true,
+   "mine_wide": false,
    "lever": "quota",
    "grounds": [
     "unstated"
@@ -3187,6 +3269,7 @@
    "url": "https://news.metal.com/newscontent/DLNBXDNCAJH5UGZMIVNQLWS2I3JXGWZTV3J4TYI-chile-orders-suspension-of-los-bronces-copper-mine-over-wastewater-discharge-issues",
    "agency": "Shanghai Metals Market",
    "news": true,
+   "mine_wide": false,
    "lever": "suspension",
    "grounds": [
     "environment"
@@ -3209,6 +3292,7 @@
    "url": "https://www.mining.com/web/india-coal-mine-disaster-prompts-review-of-private-mining-contract-safety-audits/",
    "agency": "마이닝닷컴 석탄",
    "news": true,
+   "mine_wide": false,
    "lever": "inspection",
    "grounds": [
     "safety"
@@ -3229,6 +3313,7 @@
    "url": "https://insight.kontan.co.id/news/rkab-nikel-dipangkas-prospek-nckl-mbma-dan-hrum-dibayangi-kenaikan-biaya-bahan-baku",
    "agency": "KONTAN",
    "news": true,
+   "mine_wide": false,
    "lever": "quota",
    "grounds": [
     "unstated"
@@ -3251,6 +3336,7 @@
    "url": "https://www.reuters.com/business/environment/chile-orders-suspension-anglo-americans-los-bronces-copper-mine-over-2026-12-19/",
    "agency": "Reuters",
    "news": true,
+   "mine_wide": false,
    "lever": "suspension",
    "grounds": [
     "environment"
@@ -3273,6 +3359,7 @@
    "url": "https://nikel.co.id/2026/12/15/apni-dukung-pembatasan-produksi-nikel-2027-ense-kuota-harus-terukur/",
    "agency": "Media Nikel Indonesia",
    "news": true,
+   "mine_wide": false,
    "lever": "quota",
    "grounds": [
     "unstated"
@@ -3295,6 +3382,7 @@
    "url": "https://www.mining.com/brazil-court-orders-halt-to-almost-1-billion-in-rare-earths-projects/",
    "agency": "마이닝닷컴(광업 전문 매체)",
    "news": true,
+   "mine_wide": false,
    "lever": "suspension",
    "grounds": [
     "court"
@@ -3315,6 +3403,7 @@
    "url": "https://money.kompas.com/read/2026/12/15/125832126/potensi-rkab-batu-bara-dan-nikel-2027-dipangkas-bagaimana-nasib-ekspansi-anda",
    "agency": "Kompas.com",
    "news": true,
+   "mine_wide": false,
    "lever": "quota",
    "grounds": [
     "unstated"
@@ -3337,6 +3426,7 @@
    "url": "https://perhapi.or.id/suplai-bijih-nikel-ke-smelter-bisa-defisit-efek-rkab-2027-ditebas/",
    "agency": "PERHAPI – Perhimpunan Ahli Pertambangan Indonesia",
    "news": true,
+   "mine_wide": false,
    "lever": "quota",
    "grounds": [
     "unstated"
@@ -3359,6 +3449,7 @@
    "url": "https://www.vedomosti.ru/business/articles/2026/12/15/1420781-vlasti-primorya-perenesli-zapret",
    "agency": "Ведомости",
    "news": true,
+   "mine_wide": false,
    "lever": "port_handling",
    "grounds": [
     "unstated"
@@ -3381,6 +3472,7 @@
    "url": "https://allafrica.com/stories/202612110138.html",
    "agency": "올아프리카 광업 뉴스",
    "news": true,
+   "mine_wide": false,
    "lever": "suspension",
    "grounds": [
     "compliance"
@@ -3401,6 +3493,7 @@
    "url": "https://www.cnbcindonesia.com/news/20261211135531-4-793321/biar-gak-banjir-produksi-nikel-dalam-rkab-2027-dibatasi-250-juta-ton",
    "agency": "CNBC Indonesia",
    "news": true,
+   "mine_wide": false,
    "lever": "quota",
    "grounds": [
     "unstated"
@@ -3423,6 +3516,7 @@
    "url": "https://indonesiabusinesspost.com/8035/energy-and-resources/indonesia-s-nickel-quota-cuts-push-smelters-to-seek-ore-from-pacific-suppliers",
    "agency": "Indonesia Business Post",
    "news": true,
+   "mine_wide": false,
    "lever": "quota",
    "grounds": [
     "unstated"
@@ -3445,6 +3539,7 @@
    "url": "https://www.bloombergtechnoz.com/detail-news/130140/rkab-nikel-2027-dipangkas-fini-sebut-smelter-akan-tekan-produksi",
    "agency": "Bloomberg Technoz",
    "news": true,
+   "mine_wide": false,
    "lever": "quota",
    "grounds": [
     "unstated"
@@ -3467,6 +3562,7 @@
    "url": "https://www.cnbcindonesia.com/news/20261209163417-4-792489/catat-produksi-batu-bara-dalam-rkab-2027-bakal-dibatasi-700-juta-ton",
    "agency": "CNBC Indonesia",
    "news": true,
+   "mine_wide": false,
    "lever": "quota",
    "grounds": [
     "unstated"
@@ -3489,6 +3585,7 @@
    "url": "https://think.ing.com/articles/hold-commodities-outlook-2027-indonesias-ore-curbs-offer-nickel-limited-support/",
    "agency": "ING THINK Economic and financial analysis | ING THINK",
    "news": true,
+   "mine_wide": false,
    "lever": "quota",
    "grounds": [
     "unstated"

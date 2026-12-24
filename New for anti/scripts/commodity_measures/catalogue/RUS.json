@@ -80,6 +80,88 @@
         "\\bcoal\\b.{0,80}\\b(?:Vladivostok|Nakhodka|Primor\\w+)\\b",
         "перевалк\\w+ угля"
       ]
+    },
+    {
+      "id": "rus-coal-rail-tariff",
+      "commodities": [
+        "thermal_coal",
+        "met_coal"
+      ],
+      "kind": "government_measure",
+      "name_ko": "석탄 철도 요금 할인·인상",
+      "name_local": "Тарифы и скидки РЖД на уголь",
+      "issuers": [
+        "러시아철도(RZD, 국영)",
+        "연방독점금지청(FAS)"
+      ],
+      "legal_basis": "FAS 명령 612/26 (요금 인상)",
+      "grounds": [
+        "industry_aid"
+      ],
+      "lever": "transport",
+      "scope": "national",
+      "summary_ko": "쿠즈바스에서 중국 훈춘 국경(카미쇼바야)으로 가는 컨테이너 석탄만 13.2% 깎아 준다. 중국행 석탄 전체 할인이 아니다. 전체 화물 요금은 2026년 10월 8.5% 올랐다. 2027년 석탄 요금을 동결할지는 부처끼리 의견이 갈린다.",
+      "supply_effect": "mixed",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2026-08-01",
+          "action": "issued",
+          "title_ko": "쿠즈바스→훈춘 컨테이너 석탄 13.2% 할인 시작",
+          "url": "https://www.alta.ru/logistics_news/130004/",
+          "basis": "reported"
+        },
+        {
+          "date": "2026-10-01",
+          "action": "issued",
+          "title_ko": "화물 철도 요금 8.5% 인상",
+          "url": "https://ppt.ru/obzory/vstupaet-v-silu/prikaz-fas-rossii-03-08-2026-612-26",
+          "basis": "reported"
+        },
+        {
+          "date": "2026-12-18",
+          "action": "amended",
+          "title_ko": "에너지부, 2027년 추가 인상 보류 제안",
+          "url": "https://www.rbc.ru/business/18/12/2026/6b23f7aabdacabb841209602",
+          "basis": "reported"
+        }
+      ],
+      "schedule": [
+        {
+          "date": "2027-07-31",
+          "title_ko": "컨테이너 석탄 할인 종료"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Alta.ru",
+          "url": "https://www.alta.ru/logistics_news/130004/",
+          "basis": "reported"
+        },
+        {
+          "label": "Prime",
+          "url": "https://1prime.ru/20260804/rzhd-871993104.html",
+          "basis": "reported"
+        },
+        {
+          "label": "ppt.ru (FAS 명령)",
+          "url": "https://ppt.ru/obzory/vstupaet-v-silu/prikaz-fas-rossii-03-08-2026-612-26",
+          "basis": "reported"
+        },
+        {
+          "label": "RBC",
+          "url": "https://www.rbc.ru/business/18/12/2026/6b23f7aabdacabb841209602",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "РЖД.{0,80}угл",
+        "угл.{0,80}РЖД",
+        "\\bRussian Railways\\b.{0,60}\\bcoal\\b",
+        "\\bcoal\\b.{0,60}\\bRussian Railways\\b"
+      ]
     }
   ]
 }
