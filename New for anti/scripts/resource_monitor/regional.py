@@ -28,7 +28,7 @@ NORTHEAST_ASIA = tuple("CHN JPN KOR TWN HKG".split())
 SOUTH_ASIA = tuple("IND PAK BGD LKA NPL BTN AFG".split())
 # Published first as a pilot, outside the MENA list.
 SAUDI_ARABIA = ("SAU",)
-# Europe outside the regions above, with Türkiye and Cyprus. Only the GEM sheets have been read so far.
+# Europe outside the regions above, with Türkiye and Cyprus. Kosovo, Cyprus and similar cases follow the country label of each source.
 EUROPE = tuple(("ALB AND AUT BEL BGR BIH CHE CYP CZE DEU DNK ESP EST FIN FRA FRO GBR GIB GRC HRV HUN IRL ISL ITA LIE LTU "
                 "LUX LVA MCO MKD MLT MNE NLD NOR POL PRT ROU SMR SRB SVK SVN SWE TUR VAT XKX").split())
 REGIONS = {"mena": MENA, "southeast_asia": SEA, "latin_america": LATAM, "africa": AFRICA, "russia": RUSSIA,
@@ -38,7 +38,7 @@ REGIONS = {"mena": MENA, "southeast_asia": SEA, "latin_america": LATAM, "africa"
             "europe": EUROPE}
 # Regions with GEM detail only. National summaries, metal links, refineries and monthly series do not cover them yet,
 # so the page must not read an empty entry there as "none".
-GEM_ONLY = ("europe",)
+GEM_ONLY = ()
 SUMMARY_REGIONS = {name: scope for name, scope in REGIONS.items() if name not in GEM_ONLY}
 # Regions whose GEM project, history and furnace sheets have not been read yet. Basic GEM points stay as published.
 GEM_PENDING = ()

@@ -1,0 +1,90 @@
+"""Europe and Türkiye: reviewed links, capacity apart from output, and honest gaps."""
+from collections import Counter
+import json
+import unittest
+
+from europe import HISTORY_LINKS, YEARBOOK_LINKS
+from fetch_gem import BUILD_SOURCES, DATA
+import refresh_europe
+from regional import EUROPE, GEM_ONLY
+
+ROOT = DATA.parent
+
+
+def read(path):
+    return json.loads((ROOT / path).read_bytes())
+
+
+class EuropeTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        paths = [f"resource_monitor/countries/{iso}.json" for iso in EUROPE]
+        cls.sites = {f["id"]: f for p in paths if (ROOT / p).exists() for f in read(p)}
+        cls.summary = read("resource_monitor/country_summary.json")
+
+    def test_facilities(self):
+        self.assertEqual(GEM_ONLY, ())
+        self.assertEqual(Counter(f["facility_type"] for f in self.sites.values()), {
+            "oil_gas_field": 958, "coal_mine": 266, "steel_plant": 169, "metal_mine": 159, "oil_refinery": 98,
+            "smelter": 47, "ore_mine": 31, "processing_plant": 2})
+        # A country without a facility has a national entry and no empty file.
+        for iso in ("AND", "EST", "FRO", "GIB", "LIE", "MCO", "MLT", "SMR", "VAT"):
+            self.assertFalse((DATA / f"countries/{iso}.json").exists())
+            self.assertIn(iso, self.summary)
+
+    def test_refinery_capacity_is_not_output(self):
+        plants = [f for f in self.sites.values() if f["facility_type"] == "oil_refinery"]
+        for f in plants:
+            self.assertEqual([m["kind"] for m in f["metrics"]], ["capacity"])
+            self.assertIsNone(f["detail"]["owner_as_of"])
+            self.assertIsNone(f["operator"])
+            self.assertTrue(all(o["share_pct"] is None for o in f["owners"] or []))
+            self.assertIn("ct_owner_" + f["id"][3:], BUILD_SOURCES)
+        self.assertEqual(sum(f["metrics"][0]["value"] == 0 for f in plants), 10)
+        self.assertEqual([f["country_iso3"] for f in plants if not f["owners"]], ["ALB"])
+
+    def test_links(self):
+        self.assertEqual((len(YEARBOOK_LINKS), len(HISTORY_LINKS)), (94, 23))
+        refs = {r["id"]: r for iso in EUROPE for p in self.summary[iso].values() for r in p["facility_refs"]}
+        for uid, (label, code, name) in YEARBOOK_LINKS.items():
+            self.assertEqual((refs[uid]["name"], refs[uid]["linked_id"]), (label, "icmm:ICMM" + code))
+            self.assertEqual(self.sites["icmm:ICMM" + code]["name"], name)
+        # Two candidates, two operators or a different place.
+        for uid in ("POL0043", "BGR0027", "SRB0022", "FIN0010", "FIN0007", "SWE0007", "GRC0027", "TUR0119"):
+            self.assertIsNone(refs[uid]["linked_id"])
+
+    def test_company_history(self):
+        rows = [m for f in self.sites.values() for m in f["metrics"] if m.get("source_key") == "jasansky"]
+        self.assertEqual((len(rows), {m["unit"] for m in rows}), (318, {"t"}))
+        self.assertFalse([f for f in self.sites.values() if f["name"] == "Garpenberg" and f["metrics"]])
+
+    def test_gross_weight_and_content_stay_apart(self):
+        reserves = {r["year"]: r for r in self.summary["FIN"]["chromium"]["reserves"]}
+        self.assertIn("Reserves: Ore", reserves[2024]["basis"])
+        self.assertIn("Cr2O3 content", reserves[2025]["basis"])
+        uranium = [r["basis"] for r in self.summary["CZE"]["uranium_ore"]["production"] if r["year"] == 2020]
+        self.assertEqual(sorted(uranium), ["Uranium / Mine / Concentrates / U content", "Uranium / Mine / Ore / U content"])
+
+    def test_source_marks_are_not_values(self):
+        marks = [m for iso in EUROPE for p in self.summary[iso].values() for m in p["not_published"]]
+        self.assertEqual(Counter(m["raw"] for m in marks), {"—": 13, "NA": 1})
+        self.assertFalse(any("value" in m for m in marks))
+
+    def test_energy_gaps(self):
+        annual, monthly = (read(f"energy_production/{n}_v1.json")["countries"] for n in ("national", "monthly"))
+        # A missing series is absent. A zero that EIA prints stays a zero.
+        self.assertNotIn("oil", annual["XKX"])
+        self.assertNotIn("XKX", monthly)
+        self.assertEqual(annual["EST"]["oil"]["production"][-1]["raw"], "0")
+        # Earlier months are IEA figures, which are not republished.
+        self.assertEqual({iso: min(monthly[iso]) for iso in ("NOR", "GBR", "TUR")},
+                         {"NOR": "2008-01", "GBR": "2008-01", "TUR": "2003-01"})
+
+    def test_drilling_and_ngpl(self):
+        refresh_europe.validate_public()
+        shards = read("wells/europe/index.json")["shards"]
+        self.assertEqual((sum(shards.values()), shards["ESP/ihfc.json"], shards["TUR/ihfc.json"]), (751, 334, 241))
+
+
+if __name__ == "__main__":
+    unittest.main()
