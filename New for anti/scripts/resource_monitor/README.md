@@ -482,3 +482,6 @@ Eurostat, Sodir, NLOG는 매일 바뀌므로 해시가 고정판과 다를 수 �
 
 - `updates/<지역>.json`은 회사 보고서와 공식 통계를 직접 확인한 입력이다. `build.py`가 만들지 않는다. 고친 뒤 `python3 -B updates.py --write`로 검사하고 `updates/index.json`을 다시 쓴다.
 - 화면은 `resource-monitor-updates.js`가 상태·실적·매장량·발전 연료를 기존 기록 위에 얹는다. `countries/*.json`의 값은 그대로다.
+
+`updates/*.json` 의 `power_fuel` 에서 `coverage` 가 "국가 전체 소비"로 시작하는 행은 발전 외 용도까지 포함한 값이다.
+화면은 이 행을 발전용 표가 아니라 "국가 전체 연료 소비"에 따로 보인다.
