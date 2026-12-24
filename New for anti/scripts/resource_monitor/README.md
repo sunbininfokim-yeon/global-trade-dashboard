@@ -1,6 +1,6 @@
 # 자원 모니터 정적 데이터
 
-[GEM 4종과 ICMM·호주 지질조사기관·IEA·Jasansky 외·USGS·Climate TRACE·Wikidata·GLEIF 자료](SOURCES.md)로 시설 20,330개와 시설 지표 44,815개를 제공한다.
+[GEM 4종과 ICMM·호주 지질조사기관·IEA·Jasansky 외·USGS·Climate TRACE·Wikidata·GLEIF 자료](SOURCES.md)로 시설 20,477개와 시설 지표 45,392개를 제공한다.
 현재 결과는 **검토용**이다. 좌표 불일치 95건과 좌표를 사용할 수 없는 615건을 검토 대기열에 기록했다.
 
 ## 실행
@@ -461,3 +461,24 @@ python3 -B cis_draft.py --cache DIR --live-refineries DIR --add southeast_asia  
 - 처리용량은 물량이나 생산량이 아니다. 단계별로 원문 단위 그대로 두고 더하지 않는다. `*`, 빈칸, 0은 미확보다.
 - 취소·보류·폐쇄 단계, 좌표나 국가가 없는 행은 넣지 않고 `summary.left_out`에 수만 남긴다. 위치가 근사인 터미널은 `accuracy`로 구분한다.
 - 원본은 `~/.cache/resource_monitor/gctt.xlsx`, `ggit_lng.xlsx`에 두고 커밋하지 않는다. `python3 -B port_terminals.py --write`
+
+## 유럽·튀르키예 · 2026-12-24
+
+- 범위는 `regional.EUROPE` 45개국이다. `GEM_ONLY`는 비었다. 코소보(XKX)와 키프로스(CYP)는 각 출처의 국가 표기를 따른다. 북키프로스 표기를 따로 만들지 않는다. EIA에는 코소보 원유 행이 없어 `oil` 키 자체가 없다. 0이 아니다.
+- `europe.py`에 USGS-ICMM 연결 95건, 금속 이력 연결 23건, GEM 제철소 이력 연결 14건(`STEEL`)이 있다. 후보가 둘이거나, 한 묶음에 운영사가 여럿이거나, 두 출처의 위치가 다르면 연결하지 않고 주석에 이유를 적었다. 이름이 같은 다른 후보는 좌표가 USGS의 1단계 행정구역 밖일 때만 제외한다(고정판 ne10m_admin1로 대조).
+- 국가별 `not_published`는 남아시아처럼 `—`와 NA를 원문 표시로 보존한다. 값이 아니다.
+- 우라늄은 체코와 독일만 있다. 체코는 정광과 광석의 U 함유량이 따로 있으며 더하지 않는다.
+- `europe_official.py`는 `energy_production/europe_domestic/<ISO3>.json`(Eurostat 월간 국내 생산 35개국, 노르웨이 Sodir 월간)과 `wells/europe/index.json`의 `summaries`(노르웨이·네덜란드 시추공 개수)를 만든다. 빈 달은 null, 출처 비공개는 `withheld`, 잠정·추정·단절 표시는 `flags`에 둔다.
+- 시설이 없는 국가(AND EST FRO GIB LIE MCO MLT SMR VAT)는 시설 파일이 없다.
+
+```sh
+python3 -B refresh_europe.py --cache DIR [--offline DIR] # 차이만 확인. --write-draft로 저장
+python3 -B cis_draft.py --cache DIR --live-refineries DIR # 유럽 금속·정유소도 함께 재생성
+```
+
+Eurostat, Sodir, NLOG는 매일 바뀌므로 해시가 고정판과 다를 수 있다. 이미 실린 달이 사라지면 중단한다.
+
+## 지역별 확인 자료 · 2026-12-24
+
+- `updates/<지역>.json`은 회사 보고서와 공식 통계를 직접 확인한 입력이다. `build.py`가 만들지 않는다. 고친 뒤 `python3 -B updates.py --write`로 검사하고 `updates/index.json`을 다시 쓴다.
+- 화면은 `resource-monitor-updates.js`가 상태·실적·매장량·발전 연료를 기존 기록 위에 얹는다. `countries/*.json`의 값은 그대로다.

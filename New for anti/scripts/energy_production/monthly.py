@@ -3,14 +3,14 @@ import csv
 from datetime import date
 import math
 from pathlib import Path
-from build_csv import CODES, INPUTS, BASE
+from build_csv import ABSENT, CODES, INPUTS, BASE
 
 URL = BASE + "petroleum_monthly.csv"
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 
 
 def production(path: Path):
-    result = {iso: {} for iso, _ in CODES.values()}
+    result = {iso: {} for iso, _ in CODES.values() if iso not in ABSENT["oil"]}
     _, product, unit, label = INPUTS["oil"]
     periods = set()
     with path.open(encoding="utf-8-sig", newline="") as stream:

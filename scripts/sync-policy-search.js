@@ -141,10 +141,11 @@ async function run() {
         break;
       }
       if (i%25===0) {
-        const status=await supabaseRpc('policy_search_status', {});
+        // Size only: policy_search_status() counts every passage (~100MB of disk reads a call).
+        const bytes=Number(await supabaseRpc('policy_search_db_bytes', {}));
         const budget=Number(process.env.POLICY_SEARCH_DB_BUDGET_BYTES)||6*1024**3;
-        if (!Number.isFinite(Number(status.database_bytes)) || Number(status.database_bytes)<=0) throw new Error('Database size check unavailable');
-        if (Number(status.database_bytes) >= budget) {
+        if (!Number.isFinite(bytes) || bytes<=0) throw new Error('Database size check unavailable');
+        if (bytes >= budget) {
           summary.stop_reason = 'storage_budget';
           console.warn('Search indexing paused: database storage budget reached.');
           process.exitCode = 73;

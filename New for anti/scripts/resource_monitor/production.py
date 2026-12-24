@@ -23,11 +23,12 @@ from northeast_asia import HISTORY_LINKS as NORTHEAST_ASIA_HISTORY
 from south_asia import HISTORY_LINKS as SOUTH_ASIAN_HISTORY, OUTPUT as SOUTH_ASIAN_OUTPUT
 from southeast_asia import (COAL as INDONESIAN_COAL, HISTORY_LINKS as SOUTHEAST_ASIAN_HISTORY,
                             OUTPUT as SOUTHEAST_ASIAN_OUTPUT, PROCESSING_SITES)
+from europe import HISTORY_LINKS as EUROPEAN_HISTORY, OUTPUT as EUROPEAN_OUTPUT, STEEL as EUROPEAN_STEEL, STEEL_COUNTRY
 
 HISTORY_LINKS = {**LATIN_HISTORY, **AFRICAN_HISTORY, **RUSSIAN_HISTORY, **PACIFIC_HISTORY,
                  **CIS_HISTORY, **UKR_MNG_HISTORY, **NORTH_AMERICAN_HISTORY,
-                 **NORTHEAST_ASIA_HISTORY, **SOUTH_ASIAN_HISTORY, **SOUTHEAST_ASIAN_HISTORY}
-GEM_HISTORY = {**RUSSIAN_GEM, **INDONESIAN_COAL}
+                 **NORTHEAST_ASIA_HISTORY, **SOUTH_ASIAN_HISTORY, **SOUTHEAST_ASIAN_HISTORY, **EUROPEAN_HISTORY}
+GEM_HISTORY = {**RUSSIAN_GEM, **INDONESIAN_COAL, **EUROPEAN_STEEL}
 
 # Source facility ID -> ICMM ID, ISO3 and exact source name. Never match by distance.
 LINKS = {
@@ -76,7 +77,7 @@ def read_rows(archive, table):
 
 
 def gem_country(uid):
-    return "IDN" if uid in INDONESIAN_COAL else "RUS"
+    return STEEL_COUNTRY.get(uid) or ("IDN" if uid in INDONESIAN_COAL else "RUS")
 
 
 def history_target(uid, table=None):
@@ -158,8 +159,8 @@ def series(table, row, materials):
         if table == "minerals":
             if (row["type"], row["material"]) in {("Ore mined", "O.Fe"), ("Concentrate", "Con.Fe")}:
                 return "iron_ore", row["type"] + " / " + materials[row["material"]]
-        if table == "processing" and row["output"] in ("Crude steel", "Iron ore pellets"):
-            product = "steel" if row["output"] == "Crude steel" else "iron_ore"
+        if table == "processing" and row["output"] in ("Crude steel", "Raw steel", "Iron ore pellets"):
+            product = "iron_ore" if row["output"] == "Iron ore pellets" else "steel"
             return product, "Mass of output materials / " + row["output"]
         return None, None
     if row["facility_id"] in PACIFIC_HISTORY:
@@ -171,6 +172,8 @@ def series(table, row, materials):
         return SOUTHEAST_ASIAN_OUTPUT[row["output"]], "Mass of output materials / " + row["output"]
     if table == "processing" and row["facility_id"] in SOUTH_ASIAN_HISTORY and row["output"] in SOUTH_ASIAN_OUTPUT:
         return SOUTH_ASIAN_OUTPUT[row["output"]], "Mass of output materials / " + row["output"]
+    if table == "processing" and row["facility_id"] in EUROPEAN_HISTORY and row["output"] in EUROPEAN_OUTPUT:
+        return EUROPEAN_OUTPUT[row["output"]], "Mass of output materials / " + row["output"]
     if (table == "processing" and row["output"] == "Primary aluminium"
             and any(row["facility_id"] in links for links in (
                 RUSSIAN_HISTORY, PACIFIC_HISTORY, NORTH_AMERICAN_HISTORY, NORTHEAST_ASIA_HISTORY))):
@@ -261,7 +264,7 @@ def regional_metals(shards, references):
         items = [f for iso in scope for f in shards.get(iso, []) if f["facility_type"] in TYPES]
         products = {}
         for commodity in PRODUCTS + (("uranium_ore",) if region in ("africa", "russia", "oceania", "cis_central_asia", "ukraine",
-                                                           "north_america", "northeast_asia", "south_asia") else ()):
+                                                           "north_america", "northeast_asia", "south_asia", "europe") else ()):
             selected = [f for f in items if commodity in f["commodities"]]
             values = [m for f in selected for m in f["metrics"] if m["commodity"] == commodity]
             products[commodity] = dict(

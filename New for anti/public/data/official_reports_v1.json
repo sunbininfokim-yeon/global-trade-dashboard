@@ -1,6 +1,6 @@
 {
   "schema_version": "official-reports-v1",
-  "generated_at": "2026-12-24T00:27:07.740385+00:00",
+  "generated_at": "2026-12-24T11:36:29.834632+00:00",
   "model": {
     "name": "official_reports_learnable_v1",
     "description": "Official sources only (US/JP/CN/EU/UK public RSS·HTML). Domains: economy/finance/diplomacy/security/agriculture. Series catalog + label_history for collaborative learning. No Dropbox.",
@@ -432,6 +432,42 @@
       "site_slot": "finance.policy"
     },
     {
+      "id": "97caff706736ac69",
+      "published_at": "2026-12-23T23:25:06+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/presidential-actions/2026/12/continuing-to-promote-pro-science-pro-farmer-agricultural-practices-and-research/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "agriculture",
+        "economy",
+        "diplomacy",
+        "security"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Continuing to Promote Pro-Science, Pro-Farmer Agricultural Practices and Research",
+        "original_lang": "en",
+        "ko": "[USA·농업] Continuing to Promote Pro-Science, Pro-Farmer Agricultural Practices and Research"
+      },
+      "summary": "MEMORANDUM FOR THE SECRETARY OF THE INTERIOR THE SECRETARY OF AGRICULTURE THE SECRETARY OF COMMERCE THE SECRETARY OF HEALTH AND HUMAN SERVICES THE ADMINISTRATOR OF THE ENVIRONMENTAL PROTECTION AGENCY THE DIRECTOR OF THE OFFICE OF MANAGEMENT AND BUDGET SUBJECT: Continuing to Promo",
+      "scores": {
+        "significance": 2.852,
+        "final": 2.852
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
       "id": "5dd5395e9531571d",
       "published_at": "2026-10-28T18:00:00+00:00",
       "source": {
@@ -1581,44 +1617,31 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": null
-    },
+    }
+  ],
+  "pending_review": [
     {
-      "id": "13c1c7e9c3bc418f",
-      "published_at": "2026-11-12T17:45:00+00:00",
-      "source": {
-        "id": "us_fed_all",
-        "name": "Federal Reserve",
-        "region": "usa",
-        "slant": null
-      },
+      "title": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
       "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
-      "category": "official_report",
-      "commodities": [],
+      "country": "USA",
       "domains": [
         "economy",
         "finance"
       ],
-      "series_id": null,
-      "title": {
-        "original": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
-        "original_lang": "en",
-        "ko": "[USA·경제] Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027"
-      },
-      "summary": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
-      "scores": {
-        "significance": 2.322,
-        "final": 2.322
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "boost:1"
+      "significance": 2.322,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the Twenty-fifth Round of the \"Bond Market Group\" Meetings (December 7-8, 2026)",
+      "url": "http://www.boj.or.jp/en/paym/bond/mbond_list/mbond261224.pdf",
+      "country": "JPN",
+      "domains": [
+        "economy",
+        "finance"
       ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    }
-  ],
-  "pending_review": [
+      "significance": 2.322,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
     {
       "title": "Philip R. Lane: The December 2026 monetary policy decision",
       "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261221~52c73f342b.en.pdf",
@@ -1898,6 +1921,42 @@
       "site_slot": "finance.policy"
     },
     {
+      "id": "97caff706736ac69",
+      "published_at": "2026-12-23T23:25:06+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/presidential-actions/2026/12/continuing-to-promote-pro-science-pro-farmer-agricultural-practices-and-research/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "agriculture",
+        "economy",
+        "diplomacy",
+        "security"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Continuing to Promote Pro-Science, Pro-Farmer Agricultural Practices and Research",
+        "original_lang": "en",
+        "ko": "[USA·농업] Continuing to Promote Pro-Science, Pro-Farmer Agricultural Practices and Research"
+      },
+      "summary": "MEMORANDUM FOR THE SECRETARY OF THE INTERIOR THE SECRETARY OF AGRICULTURE THE SECRETARY OF COMMERCE THE SECRETARY OF HEALTH AND HUMAN SERVICES THE ADMINISTRATOR OF THE ENVIRONMENTAL PROTECTION AGENCY THE DIRECTOR OF THE OFFICE OF MANAGEMENT AND BUDGET SUBJECT: Continuing to Promo",
+      "scores": {
+        "significance": 2.852,
+        "final": 2.852
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
       "id": "5dd5395e9531571d",
       "published_at": "2026-10-28T18:00:00+00:00",
       "source": {
@@ -3036,41 +3095,6 @@
         "ko": "[USA·경제] Federal Reserve Board announces pricing, effective January 1, 2027, for payment services the Federal Reserve Banks provide to banks and credit unions, and changes to streamline and adjust their check services"
       },
       "summary": "Federal Reserve Board announces pricing, effective January 1, 2027, for payment services the Federal Reserve Banks provide to banks and credit unions, and changes to streamline and adjust their check services",
-      "scores": {
-        "significance": 2.322,
-        "final": 2.322
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "boost:1"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "13c1c7e9c3bc418f",
-      "published_at": "2026-11-12T17:45:00+00:00",
-      "source": {
-        "id": "us_fed_all",
-        "name": "Federal Reserve",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
-        "original_lang": "en",
-        "ko": "[USA·경제] Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027"
-      },
-      "summary": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
       "scores": {
         "significance": 2.322,
         "final": 2.322
