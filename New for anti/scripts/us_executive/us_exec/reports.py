@@ -6,6 +6,7 @@
   pinned    flagship reports whose agency page cannot be read as a list (config: exact URLs)
   oversight Oversight.gov inspector-general reports -- every department, one place
   record    letters transmitting reports, as entered in the Congressional Record
+  gao       GAO's monthly lists, filed under the department the title names
   eric      Department of Education publications in the ERIC catalogue
   usgs      USGS Publications Warehouse
   fr        notices a department publishes in the Federal Register that are themselves reports
@@ -35,7 +36,7 @@ from . import text, web
 
 ABSTRACT = 900
 BACKFILL_FROM = "2026-01-01"
-ENRICH_SECONDS = 240  # what is not read in this time waits for the next run
+ENRICH_SECONDS = 300  # what is not read in this time waits for the next run
 MAX_PDF, MAX_FLAGSHIP_PDF = 12_000_000, 45_000_000  # pure-Python PDF parsing is slow past this
 _MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 _LONG_DATE = re.compile(rf"\b({_MONTHS})\s+(\d{{1,2}}),\s+(20\d\d)\b")
@@ -99,7 +100,7 @@ def item(source: dict, title: str, url: str, **extra: Any) -> dict:
             title = re.sub(rule["url"], rule["title"], re.search(rule["url"], url, re.I).group(0), flags=re.I)
     title = source.get("title_prefix", "") + title
     series = next((s for s in source.get("series", []) if re.search(s["match"], title, re.I)), {})
-    default = {"cmr": "statutory", "record": "statutory", "oversight": "oversight"}.get(source["adapter"], source.get("type", "other"))
+    default = {"cmr": "statutory", "record": "statutory", "oversight": "oversight", "gao": "oversight"}.get(source["adapter"], source.get("type", "other"))
     kind = series.get("type") or source.get("fixed_type") or text.report_type(title, default)
     return {"id": hashlib.sha1(url.encode()).hexdigest()[:14], "title": title, "url": url, "date": None,
             "type": kind, "origin": source["adapter"], "source_id": source["id"], "publisher": source.get("publisher"),
@@ -287,9 +288,13 @@ def list_page(source: dict, url: str) -> List[dict]:
         box = anchor.find_parent(["tr", "li", "article"]) or anchor.parent
         if source.get("title_from"):  # the name sits in an element before the link
             box = anchor.find_previous(source["title_from"])
-            title = re.split(source.get("title_until", r"$^"), text.clean(box.get_text(" ")) if box else "")[0]
+            title = text.clean(box.get_text(" ")) if box else ""
         near = text.clean(box.get_text(" ")) if box else ""
         when = url_date(target) or parse_date(near[:400])
+        if source.get("title_near"):
+            title = near
+        if source.get("title_until"):
+            title = re.split(source["title_until"], title)[0]
         if source.get("quarter"):  # "4th Quarter" under a year heading
             year = anchor.find_previous(string=re.compile(r"^\W*20\d\d\W*$"))
             number = re.search(r"\b([1-4])", title)
@@ -439,6 +444,33 @@ def from_record(source: dict, api_key: str, known: Dict[str, dict]) -> List[dict
     return out
 
 
+def from_gao(source: dict, known: Dict[str, dict]) -> List[dict]:
+    """GAO's monthly lists. Kept only when the title itself names the department or its programme."""
+    walked = any(r.get("deep") and r["source_id"] == source["id"] for r in known.values())
+    today, out = date.today(), []
+    first = date.fromisoformat(BACKFILL_FROM)
+    months = [(y, m) for y in range(first.year, today.year + 1) for m in range(1, 13) if (y, m) <= (today.year, today.month)]
+    for year, month in months[-3:] if walked else months:
+        base = f"{source['url']}/{year}/{date(year, month, 1):%B}"
+        seen = set()
+        for page in range(12):
+            try:
+                rows = list_page({**source, "href": r"/products/gao-", "title_near": True, "title_until": r"\s+(?:GAO-\d\d-|Published:)"}, f"{base}?page={page}")
+            except web.urllib.error.HTTPError as exc:
+                if exc.code == 404:  # the current month has no page yet
+                    break
+                raise
+            fresh = [r for r in rows if r["id"] not in seen]
+            if not fresh:
+                break
+            seen |= {r["id"] for r in fresh}
+            for row in fresh:
+                dept = next((d for d, pattern in source["match"].items() if re.search(pattern, row["title"])), None)
+                if dept:
+                    out.append(dict(row, dept=dept, deep=True))
+    return out
+
+
 def from_eric(source: dict) -> List[dict]:
     out = []
     for year in range(int(BACKFILL_FROM[:4]), date.today().year + 1):
@@ -484,7 +516,7 @@ def from_fr(source: dict) -> List[dict]:
             for r in data.get("results") or [] if _allowed(source, r["title"])]
 
 
-def collect(sources: List[dict], previous: List[dict], *, api_key: str = "", limit: int = 220,
+def collect(sources: List[dict], previous: List[dict], *, api_key: str = "", limit: int = 420,
             keep_days: int = 540) -> Dict[str, Any]:
     known = {r["id"]: r for r in previous}
     rows: Dict[str, dict] = {}
@@ -504,6 +536,8 @@ def collect(sources: List[dict], previous: List[dict], *, api_key: str = "", lim
                 found = from_cmr(source, api_key, (date.today() - timedelta(days=source.get("days", 365))).isoformat())
             elif source["adapter"] == "record":
                 found = from_record(source, api_key, known)
+            elif source["adapter"] == "gao":
+                found = from_gao(source, known)
             elif source["adapter"] == "eric":
                 found = from_eric(source)
             elif source["adapter"] == "usgs":
