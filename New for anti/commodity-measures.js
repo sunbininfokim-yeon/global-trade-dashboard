@@ -35,6 +35,8 @@
 
     const BASIS = { official: '공식', official_unread: '정부 문서 · 원문 확인 전', reported: '보도' };
     const UNREAD = '<span class="cm-aux">보조 자료 · 원문 확인 전</span><br>';
+    // An original can be read while its present force is still unknown.
+    const wasRead = (m) => (m.sources || []).some((s) => s.basis === 'official');
     const ARROW = { increase: '↑', decrease: '↓', mixed: '↕', unclear: '·', deferred: '→' };
     const names = (table, keys) => (keys || []).map((k) => table?.[k] || k).join(' · ');
 
@@ -54,7 +56,7 @@
             <p class="cm-meta">${esc([(m.issuers || []).join(' · '), `명분 ${names(labels.grounds, m.grounds)}`, labels.lever[m.lever], labels.scope[m.scope]].filter(Boolean).join(' · '))}</p>
             <details class="cm-more"><summary>${events.length > 1 ? `이력 ${events.length}건 · 출처` : '출처'}</summary>
                 ${events.length > 1 ? `<ul class="cm-events">${events.map((e) => `<li>${esc(e.date)} · ${link(e.url, e.title_ko)} <span class="cm-basis">${esc(BASIS[e.basis] || '')}</span></li>`).join('')}</ul>` : ''}
-                <div class="cm-src">${m.confirmed ? `공식 확인 ${esc(m.last_verified)}` : '<span class="cm-aux">보조 · 원문 확인 전</span> 현재 효력 미확인'}${m.effect_basis === 'editorial' ? ' · 공급 영향은 해석' : ''}${m.legal_basis ? ` · 근거 ${esc(m.legal_basis)}` : ''}<br>
+                <div class="cm-src">${m.confirmed ? `공식 확인 ${esc(m.last_verified)}` : `<span class="cm-aux">${wasRead(m) ? `공식 문서 확인 ${esc(m.last_verified)}` : '보조 · 원문 확인 전'}</span> · 현재 효력 미확인`}${m.effect_basis === 'editorial' ? ' · 공급 영향은 해석' : ''}${m.legal_basis ? ` · 근거 ${esc(m.legal_basis)}` : ''}<br>
                     현지 명칭 ${esc(m.name_local)}<br>출처 ${sourcesHtml(m.sources)}</div>
             </details>
         </article>`;
@@ -129,7 +131,7 @@
             + (iso && factors.length ? `<p class="cm-head">공급 변수 · 정부 조치 아님</p>${factors.map((m) => measureHtml(m, labels, false)).join('')}` : '');
         return `<p class="section-title">생산 조절 조치 · 부처별</p>
             ${glanceHtml(steps, pacts, labels)}
-            <div class="stock-note">${steps.some((m) => !m.confirmed) ? UNREAD : ''}정부가 내세운 명분과 수단입니다. 공급 방향은 해석입니다. 수출 규제는 수출통제 모니터에 있습니다.</div>
+            <div class="stock-note">${steps.some((m) => !wasRead(m)) ? UNREAD : ''}정부가 내세운 명분과 수단입니다. 공급 방향은 해석입니다. 수출 규제는 수출통제 모니터에 있습니다.</div>
             ${body}${headlinesHtml(signals, labels, !iso)}${pactsHtml}`;
     }
 
