@@ -49,8 +49,10 @@ class RegionSouthTests(unittest.TestCase):
                         self.assertIn(m["scope"], ("mine", "operator", "project"))
 
     def test_reserves(self):
-        reserves = {"proven", "probable", "proven_probable"}
-        resources = {"measured", "indicated", "inferred", "measured_indicated", "measured_indicated_inferred"}
+        # Codelco publishes totals only, without a class.
+        reserves = {"proven", "probable", "proven_probable", "unspecified"}
+        resources = {"measured", "indicated", "inferred", "measured_indicated",
+                     "measured_indicated_inferred", "unspecified"}
         for name, data in self.rows.items():
             for f in data["facilities"]:
                 keys = Counter()
