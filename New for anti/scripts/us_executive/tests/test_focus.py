@@ -1,3 +1,4 @@
+import io
 import json
 import sys
 import unittest
@@ -6,7 +7,8 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from us_exec import focus, reports  # noqa: E402
+from pypdf import PdfWriter  # noqa: E402
+from us_exec import focus, pdftext, reports  # noqa: E402
 
 AREA = {a["id"]: a for a in focus.AREAS}
 
@@ -95,6 +97,17 @@ class Sources(unittest.TestCase):
         with mock.patch.object(reports.web, "get", return_value=page):
             rows = reports.from_embedded(source)
         self.assertEqual([(r["title"], r["date"], r["url"]) for r in rows], [("IRS & Audits of Returns", "2026-05-01", "https://www.tigta.gov/reports/audit/a/")])
+
+    def test_a_pdf_that_does_not_finish_is_given_up(self):
+        blank = io.BytesIO()
+        writer = PdfWriter()
+        writer.add_blank_page(72, 72)
+        writer.write(blank)
+        self.assertEqual(pdftext.read(blank.getvalue(), 6)["text"], "")
+        with self.assertRaisesRegex(ValueError, "too slow"):
+            pdftext.read(blank.getvalue(), 6, seconds=0.001)
+        with self.assertRaisesRegex(ValueError, "unreadable"):
+            pdftext.read(b"%PDF-nonsense", 6)
 
     def test_figures_count_as_prose_only_where_asked(self):
         raw = ("Cattle and calves on feed for the slaughter market totaled 11.7 million head on December 1, 2026, down 2 percent from 11,982,000 on 12/1/2025. "

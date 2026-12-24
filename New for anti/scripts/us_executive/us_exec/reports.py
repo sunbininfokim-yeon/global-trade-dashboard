@@ -26,7 +26,6 @@ says which. Nothing is written when none of them yields text.
 from __future__ import annotations
 
 import hashlib
-import io
 import json
 import re
 import time
@@ -38,7 +37,7 @@ from email.utils import parsedate_to_datetime
 from typing import Any, Dict, List, Optional
 from urllib.parse import unquote, urljoin
 
-from . import text, web
+from . import pdftext, text, web
 
 ABSTRACT = 900
 BACKFILL_FROM = "2026-01-01"
@@ -212,17 +211,11 @@ def month_of(raw: str) -> Optional[str]:
 
 
 def pdf_abstract(body: bytes, pages: int = 6, numeric: bool = False) -> Dict[str, Optional[str]]:
-    from pypdf import PdfReader
-    reader = PdfReader(io.BytesIO(body))
-    raw = "\n".join((page.extract_text() or "") for page in reader.pages[:pages])
-    created = None  # when the file was made
-    try:
-        created = reader.metadata and reader.metadata.creation_date
-    except Exception:  # noqa: BLE001 -- malformed PDF dates are common
-        pass
+    read = pdftext.read(body, pages)
+    raw, made = read["text"], read["made"]  # made: when the file was created
     found = prose_from(raw, numeric)
-    return {"date": parse_date(raw[:1500]) or (created.date().isoformat() if created else None) or month_of(raw[:1500]),
-            "made": created.date().isoformat() if created else None, "abstract": found, "abstract_source": "pdf" if found else None}
+    return {"date": parse_date(raw[:1500]) or made or month_of(raw[:1500]),
+            "made": made, "abstract": found, "abstract_source": "pdf" if found else None}
 
 
 def attached_pdf(body: bytes, base: str) -> Optional[str]:
