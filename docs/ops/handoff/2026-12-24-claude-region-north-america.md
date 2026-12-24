@@ -15,7 +15,13 @@
 
 ## 확인하지 못한 것
 
-- 2023년 이후 생산량은 12곳만 넣었다(후속 PR). 회사가 직접 올린 보고서의 표에서 옮겼다. Morenci는 Freeport 지분 72%분, Cortez와 Turquoise Ridge는 Barrick 지분 61.5%분이며 100%로 환산하지 않았다. 나머지 18곳은 회사 자료 사이트에 접속하지 못했다. SEC는 자동 접속에 연락처를 요구해 쓰지 않았다.
+- 생산량은 30곳 중 27곳을 회사 보고서의 표에서 옮겼다(후속 PR 두 건). 아래 값은 연간 광산 전체 값과 다르므로 그대로 비교하지 않는다.
+  - Morenci는 Freeport 지분 72%분, Cortez와 Turquoise Ridge는 Barrick 지분 61.5%분이다.
+  - Canadian Malartic 2023년은 3월 30일까지 Agnico Eagle 지분 50%분만 들어 있다.
+  - Cripple Creek & Victor 2025년은 SSR Mining이 인수한 2월 28일 이후분이다.
+  - Pogo는 7월~다음 해 6월 회계연도의 회수량이다. LaRonde는 LaRonde Zone 5를 합친 값이다.
+- 생산량이 없는 3곳: Ray(광산별 수치 없음), Twin Creeks(Turquoise Ridge 단지에 합쳐짐), Stillwater(회사 원문이 있는 JSE 사이트가 자동 접속을 막음. 검색에서는 East Boulder와 합친 값만 보임).
+- SEC는 자동 접속에 연락처를 요구해 쓰지 않았다. 같은 보고서를 회사 자료 사이트와 호주거래소(ASX)에서 받았다.
 - 석탄 발전소 5곳(James E. Rogers, Big Bend, Belews Creek, Brunner Island, Cope)은 EIA가 주 연료를 천연가스로 적고 있다. 석탄 병용 여부는 확인이 필요하다.
 - 온타리오 전력 운영기관(IESO)의 2026-12-24 보고에는 건설 중으로 적힌 Hydrogen Ready Power Plant와 East Windsor 증설분이 올라 있다. 이용 조건과 상업 가동일을 확인하지 못해 파일에 넣지 않았다.
 - 그린란드의 기존 시설은 Isua 하나이며 상태를 확인하지 못했다.
