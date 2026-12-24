@@ -8,8 +8,8 @@ const KIND = {eo:'행정명령', memo:'각서', determination:'결정', proclama
   rule:'최종규칙', proposed:'규칙안'};
 const ruleKind = k => k === 'notice' ? '공고' : (KIND[k] || k);
 const ROLE = {directed:'지시 대상', consulted:'협의 기관', mentioned:'언급'};
-const ORIGIN = {cmr:'의회 제출 의무 보고서', oversight:'감찰관 보고서'};
-const ABSTRACT = {feed:'발행기관 요약', page:'발표문 첫머리', description:'페이지 설명', pdf:'보고서 본문 발췌'};
+const ORIGIN = {cmr:'의회 제출 의무 보고서', oversight:'감찰관 보고서', record:'의회 제출 보고서'};
+const ABSTRACT = {feed:'발행기관 요약', page:'발표문 첫머리', description:'페이지 설명', pdf:'보고서 본문 발췌', record:'의회기록 접수 문구', catalogue:'발행기관 초록', 'federal register':'연방관보 초록'};
 const PAGE = 12;
 
 let indexData = null, ordersPromise = null, stylePromise = null;
@@ -105,7 +105,7 @@ function typeFilters(rows, active) {
 /* --------------------------------------------------------- department */
 
 const reportCard = r => `<article class="ux-card"><p class="ux-meta"><time>${esc(r.date || '날짜 미확인')}</time><span class="ux-badge">${esc(r.series || indexData.report_types[r.type])}</span><span>${esc([ORIGIN[r.origin], r.publisher].filter(Boolean).join(' · '))}</span></p>
-  ${heading(r)}${bodyText(r, r.abstract, ABSTRACT[r.abstract_source] || '')}<p class="ux-links">${ext(r.url, '원문')}${r.pdf_url ? ext(r.pdf_url, 'PDF') : ''}</p></article>`;
+  ${heading(r)}${bodyText(r, r.abstract, ABSTRACT[r.abstract_source] || '')}<p class="ux-links">${r.origin === 'record' ? `${ext(r.url, '의회기록')}<span class="ux-muted">의회기록에는 제출 사실만 실리고 보고서 원문은 없습니다.</span>` : ext(r.url, '원문')}${r.pdf_url ? ext(r.pdf_url, 'PDF') : ''}</p></article>`;
 
 const money = clauses => clauses?.length ? `<div class="ux-clauses"><b>예산 관련 문구</b>${clauses.map(c => `<p lang="en">${esc(c.text)}</p>`).join('')}</div>` : '';
 const evidence = r => `<blockquote class="ux-quote" lang="en">${esc(r.evidence)}</blockquote>`;

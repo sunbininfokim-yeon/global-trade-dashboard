@@ -23,6 +23,11 @@ test('report card escapes text and refuses non-https links', () => {
 test('missing abstract is said, not invented', () => {
   assert.match(view.departmentMarkup({...data, reports:[{...report, abstract:null}]}), /초록을 확보하지 못했습니다/);
 });
+test('a letter in the Congressional Record is not presented as the report itself', () => {
+  const html = view.departmentMarkup({...data, reports:[{...report, origin:'record', abstract_source:'record', url:'https://www.govinfo.gov/x'}]});
+  assert.match(html, /의회기록에는 제출 사실만 실리고 보고서 원문은 없습니다/);
+  assert.ok(!html.includes('>원문'));
+});
 test('every tab renders its evidence', () => {
   assert.match(view.departmentMarkup(data, {tab:'directives'}), /shall act[\s\S]*data-ux-id="14257"/);
   assert.match(view.departmentMarkup(data, {tab:'rules'}), /근거 EO 14257/);

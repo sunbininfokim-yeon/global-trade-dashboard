@@ -21,8 +21,9 @@ Supabase 는 `bills` 표를 읽기만 한다. 스키마 변경 없음.
 ## 알아 둘 것
 
 - 부처 연결에는 원문 근거 문장이 있어야 하고, 규제는 제목·초록이 명령 번호를 인용할 때만 잇는다.
-- commerce.gov, state.gov, huduser.gov, hudoig.gov, oig.ed.gov, oversight.gov 는 자동 접근을 거부한다.
-  우회하지 않았다. 국무부·주택도시개발부·교육부 보고서는 그래서 적다.
+- commerce.gov, state.gov, ed.gov, huduser.gov, hudoig.gov, oig.ed.gov, oversight.gov 는 자동 접근을 거부한다.
+  우회하지 않았다. 국무부·교육부·주택도시개발부는 GAO, 하원 의회기록, ERIC, HUD 자료실, `pinned` 로 채운다.
+- 2026년 1월분까지 소급했다. 단, 매일 여러 건 나오는 CDC MMWR 과 EIA Today in Energy 는 최신분만 쌓는다.
 - 국방전략·국가안보전략·예산안 같은 대표 보고서 일부는 `config/report_sources.json` 의 `pinned` 에
   URL 을 직접 넣었다. 새 판이 나오면 한 줄 추가해야 한다.
 - 한국어 번역은 회당 최대 360건씩 채운다. 안 된 항목은 영어로 보인다.
