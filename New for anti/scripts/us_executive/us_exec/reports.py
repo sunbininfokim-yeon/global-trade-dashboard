@@ -1,10 +1,16 @@
-"""Engine 5 -- 부처별 보고서. Five adapters, one item shape.
+"""Engine 5 -- 부처별 보고서. One item shape, one adapter per kind of source.
 
   feed      an agency's RSS/Atom
   list      an agency's own publication page (config: which links count)
   cmr       GovInfo's Congressionally Mandated Reports -- every department, one place
   pinned    flagship reports whose agency page cannot be read as a list (config: exact URLs)
   oversight Oversight.gov inspector-general reports -- every department, one place
+  record    letters transmitting reports, as entered in the Congressional Record
+  eric      Department of Education publications in the ERIC catalogue
+  usgs      USGS Publications Warehouse
+  fr        notices a department publishes in the Federal Register that are themselves reports
+
+`pages` walks a source's archive back to BACKFILL_FROM once; after that only new pages are read.
 
 The abstract is the publisher's own words: the feed summary, the landing page's
 description or opening paragraphs, or the opening of the PDF. abstract_source
@@ -28,10 +34,12 @@ from urllib.parse import unquote, urljoin
 from . import text, web
 
 ABSTRACT = 900
+BACKFILL_FROM = "2026-01-01"
 ENRICH_SECONDS = 240  # what is not read in this time waits for the next run
 MAX_PDF, MAX_FLAGSHIP_PDF = 12_000_000, 45_000_000  # pure-Python PDF parsing is slow past this
 _MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 _LONG_DATE = re.compile(rf"\b({_MONTHS})\s+(\d{{1,2}}),\s+(20\d\d)\b")
+_SHORT_DATE = re.compile(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2}),?\s+(20\d\d)\b")
 
 
 def soup_of(body: bytes):
@@ -49,6 +57,12 @@ def parse_date(value: Any) -> Optional[str]:
     match = _LONG_DATE.search(value)
     if match:
         return datetime.strptime(" ".join(match.groups()), "%B %d %Y").date().isoformat()
+    match = _SHORT_DATE.search(value)
+    if match:
+        try:
+            return datetime.strptime(" ".join(match.groups()), "%b %d %Y").date().isoformat()
+        except ValueError:
+            return None
     match = re.search(r"\b(\d{1,2})/(\d{1,2})/(20\d\d)\b", value)
     if match:
         month, day, year = map(int, match.groups())
@@ -85,7 +99,7 @@ def item(source: dict, title: str, url: str, **extra: Any) -> dict:
             title = re.sub(rule["url"], rule["title"], re.search(rule["url"], url, re.I).group(0), flags=re.I)
     title = source.get("title_prefix", "") + title
     series = next((s for s in source.get("series", []) if re.search(s["match"], title, re.I)), {})
-    default = {"cmr": "statutory", "oversight": "oversight"}.get(source["adapter"], source.get("type", "other"))
+    default = {"cmr": "statutory", "record": "statutory", "oversight": "oversight"}.get(source["adapter"], source.get("type", "other"))
     kind = series.get("type") or source.get("fixed_type") or text.report_type(title, default)
     return {"id": hashlib.sha1(url.encode()).hexdigest()[:14], "title": title, "url": url, "date": None,
             "type": kind, "origin": source["adapter"], "source_id": source["id"], "publisher": source.get("publisher"),
@@ -253,28 +267,69 @@ def from_pinned(source: dict) -> List[dict]:
             for e in source["items"]]
 
 
-def from_list(source: dict) -> List[dict]:
-    soup = soup_of(web.get(source["url"]))
+def url_date(url: str) -> Optional[str]:
+    """BLS and Treasury stamp MMDDYYYY into archive file names."""
+    match = re.search(r"[_-](\d\d)(\d\d)(20\d\d)\.\w+$", url)
+    return f"{match.group(3)}-{match.group(1)}-{match.group(2)}" if match and int(match.group(1)) < 13 else None
+
+
+def list_page(source: dict, url: str) -> List[dict]:
+    soup = soup_of(web.get(url))
     for tag in soup(["nav", "header", "footer", "script", "style"]):
         if not tag.decomposed and not tag.find_parent(["article", "li"]):  # a card may have its own <header>
             tag.decompose()
     out, seen = [], set()
     for anchor in soup.find_all("a", href=True):
-        url = urljoin(source["url"], anchor["href"]).split("#")[0]
-        if not re.search(source["href"], unquote(url), re.I) or url in seen or url.rstrip("/") == source["url"].rstrip("/"):
+        target = urljoin(url, anchor["href"].strip()).split("#")[0].replace(" ", "%20")
+        if not re.search(source["href"], unquote(target), re.I) or target in seen or target.rstrip("/") == url.rstrip("/"):
             continue
         title = text.clean(anchor.get("title") if source.get("title_attr") and anchor.get("title") else anchor.get_text(" "))
         box = anchor.find_parent(["tr", "li", "article"]) or anchor.parent
+        if source.get("title_from"):  # the name sits in an element before the link
+            box = anchor.find_previous(source["title_from"])
+            title = re.split(source.get("title_until", r"$^"), text.clean(box.get_text(" ")) if box else "")[0]
         near = text.clean(box.get_text(" ")) if box else ""
-        if len(title) < 12 and box is not None:  # "PDF", "Read more": the row carries the name
+        when = url_date(target) or parse_date(near[:400])
+        if source.get("quarter"):  # "4th Quarter" under a year heading
+            year = anchor.find_previous(string=re.compile(r"^\W*20\d\d\W*$"))
+            number = re.search(r"\b([1-4])", title)
+            if not year or not number:
+                continue
+            title, when = f"{source['quarter']}, {re.sub(r'[^0-9]', '', year)} Q{number.group(1)}", url_date(target)
+            if title[-7:-3] < BACKFILL_FROM[:4]:
+                continue
+        elif source.get("name") and when:  # links that only say "pdf"
+            title = f"{source['name']}, {datetime.strptime(when, '%Y-%m-%d'):%B %Y}"
+        elif len(title) < 12 and box is not None:  # "PDF", "Read more": the row carries the name
             title = text.clip(near, 160) or title
         if not _allowed(source, title):
             continue
-        seen.add(url)
-        out.append(item(source, title, url, date=parse_date(near[:400]), **({"year": source["year"]} if source.get("year") else {})))
+        seen.add(target)
+        row = item(source, title, target, date=when, **({"year": source["year"]} if source.get("year") else {}))
+        if source.get("landing"):
+            row["landing_url"] = re.sub(source["landing"]["match"], source["landing"]["to"], target)
+        out.append(row)
     if not out:  # the page moved or changed shape: show what it links to now
         links = [unquote(a["href"]) for a in soup.find_all("a", href=True)]
         print(f"  {source['id']}: no match among {len(links)} links {links[:6]} … {links[len(links) // 2:][:8]}", flush=True)
+    return out
+
+
+def from_list(source: dict, known: Dict[str, dict]) -> List[dict]:
+    """The page, then its archive pages until they predate BACKFILL_FROM or, once walked, hold nothing new."""
+    pages = source.get("pages")
+    if not pages:
+        return list_page(source, source["url"])
+    walked = any(r.get("deep") and r["source_id"] == source["id"] for r in known.values())
+    out: List[dict] = []
+    for number in range(pages["from"], pages["from"] + pages["count"]):
+        rows = list_page(source, pages["url"].replace("{n}", str(number)))
+        have = {r["id"] for r in out}
+        fresh = [r for r in rows if r["id"] not in have]
+        out += [dict(r, deep=True) for r in fresh if (r["date"] or "9") >= BACKFILL_FROM]
+        dates = [r["date"] for r in fresh]
+        if not fresh or (all(dates) and max(dates) < BACKFILL_FROM) or (walked and all(r["id"] in known for r in fresh)):
+            break
     return out
 
 
@@ -333,6 +388,102 @@ def from_oversight(source: dict, pages: int) -> List[dict]:
     return out
 
 
+_LETTER = re.compile(r"(?=\bEC-\d+\. )")
+_NOT_A_REPORT = re.compile(r"DDTC|RSAT|final rule|temporary rule|interim|Final Regulation|airworthiness|invitation|proposed legislation|"
+                           r"legislative proposal|Transmittal No|Notification Number", re.I)
+
+
+def record_reports(page: str, depts: List[str]) -> List[dict]:
+    """Letters in "Executive Communications" that hand Congress a report: who sent it, its name, the statute behind it."""
+    page = re.sub(r"\s+", " ", re.sub(r"\[\[Page \w+\]\]", " ", page))
+    out = []
+    for letter in _LETTER.split(page)[1:]:
+        letter = re.split(r" _{5,}", letter)[0].strip()
+        match = re.match(r"(EC-\d+)\. A letter from (.+?),? transmitting (.+?)(?:,? pursuant to\b|; to the Committee|$)", letter)
+        if not match or _NOT_A_REPORT.search(letter) or not re.search(r"\breports?\b|\bstrategy\b|\bassessment\b", match.group(3), re.I):
+            continue
+        dept = text.department_of(match.group(2))
+        if dept not in depts:
+            continue
+        name = re.search(r"``(.+?)''", match.group(3))
+        title = name.group(1) if name else re.sub(r"^(?:the |an? )?(?:Department(?:'s| of \w+(?:'s)?) )?", "", match.group(3))
+        title = title.strip(" ,;")
+        out.append({"number": match.group(1), "dept": dept, "title": title[:1].upper() + title[1:],
+                    "letter": letter.replace("``", '"').replace("''", '"')})
+    return out
+
+
+def from_record(source: dict, api_key: str, known: Dict[str, dict]) -> List[dict]:
+    dates = [r["date"] for r in known.values() if r["source_id"] == source["id"] and r.get("date")]
+    since = (date.fromisoformat(max(dates)) - timedelta(days=21)).isoformat() if dates else BACKFILL_FROM
+    issues, mark = {}, "*"
+    for _ in range(20):
+        body = json.dumps({"query": f'collection:CREC and title:"EXECUTIVE COMMUNICATIONS" and publishdate:range({since},{date.today().isoformat()})',
+                           "pageSize": 100, "offsetMark": mark, "sorts": [{"field": "publishdate", "sortOrder": "DESC"}],
+                           "historical": True, "resultLevel": "default"}).encode()
+        data = json.loads(web.get("https://api.govinfo.gov/search", data=body, headers={"X-Api-Key": api_key, "Content-Type": "application/json"}))
+        fresh = {r["granuleId"]: r for r in data.get("results") or [] if "-PgH" in (r.get("granuleId") or "")}
+        if not data.get("results") or data.get("offsetMark") in (None, mark):
+            issues.update(fresh)
+            break
+        issues.update(fresh)
+        mark = data["offsetMark"]
+    out = []
+    for granule, row in issues.items():
+        url = f"https://www.govinfo.gov/content/pkg/{row['packageId']}/html/{granule}.htm"
+        page = re.sub(r"<[^>]+>", "", web.get(url).decode("utf-8", "replace"))
+        for found in record_reports(page, source["depts"]):
+            out.append(item(source, found["title"], f"{url}#{found['number']}", dept=found["dept"], date=parse_date(row["dateIssued"]),
+                            tried=True) | {"abstract": text.clip(found["letter"], ABSTRACT), "abstract_source": "record"})
+    print(f"  record: {len(issues)} issues since {since}, {len(out)} reports", flush=True)
+    return out
+
+
+def from_eric(source: dict) -> List[dict]:
+    out = []
+    for year in range(int(BACKFILL_FROM[:4]), date.today().year + 1):
+        for publisher in source["publishers"]:
+            data = web.get_json(web.query("https://api.ies.ed.gov/eric/", {
+                "search": f'publisher:"{publisher}" AND publicationdateyear:{year}', "format": "json", "rows": 200,
+                "fields": "id,title,description,publicationdate,source"}))
+            for doc in data["response"]["docs"]:
+                if not _allowed(source, doc["title"]):
+                    continue
+                when = str(doc.get("publicationdate") or year)[:10].removesuffix("-00").removesuffix("-00")
+                summary = text.clean(doc.get("description") or "")
+                out.append(item(source, doc["title"], f"https://eric.ed.gov/?id={doc['id']}", date=when, publisher=doc.get("source") or publisher,
+                                tried=True) | ({"abstract": text.clip(summary, ABSTRACT), "abstract_source": "catalogue"} if summary else {}))
+    return out
+
+
+def from_usgs(source: dict) -> List[dict]:
+    out = []
+    for year in range(int(BACKFILL_FROM[:4]), date.today().year + 1):
+        for page in range(1, 12):
+            data = web.get_json(web.query(source["url"], {"year": year, "typeName": "Report", "page_size": 100, "page_number": page}))
+            for doc in data.get("records") or []:
+                series = ((doc.get("seriesTitle") or {}).get("text") or "")
+                if not re.search(source["series_in"], series, re.I) or not _allowed(source, doc.get("title") or ""):
+                    continue
+                summary = text.clean(re.sub(r"<[^>]+>", " ", doc.get("docAbstract") or ""))
+                out.append(item(source, re.sub(r"<[^>]+>", "", doc["title"]), f"https://pubs.usgs.gov/publication/{doc['indexId']}",
+                                date=parse_date(doc.get("displayToPublicDate")) or str(year), publisher=f"지질조사국 USGS · {series}", tried=True)
+                           | ({"abstract": text.clip(summary, ABSTRACT), "abstract_source": "catalogue"} if summary else {}))
+            if len(data.get("records") or []) < 100:
+                break
+    return out
+
+
+def from_fr(source: dict) -> List[dict]:
+    data = web.get_json(web.query("https://www.federalregister.gov/api/v1/documents.json", [
+        ("per_page", 200), ("order", "newest"), ("conditions[agencies][]", source["agency"]), ("conditions[type][]", "NOTICE"),
+        ("conditions[term]", "report"), ("conditions[publication_date][gte]", BACKFILL_FROM),
+        *[("fields[]", f) for f in ("title", "html_url", "publication_date", "abstract")]]))
+    return [item(source, r["title"], r["html_url"], date=r["publication_date"]) |
+            ({"abstract": text.clip(r["abstract"], ABSTRACT), "abstract_source": "federal register"} if r.get("abstract") else {})
+            for r in data.get("results") or [] if _allowed(source, r["title"])]
+
+
 def collect(sources: List[dict], previous: List[dict], *, api_key: str = "", limit: int = 220,
             keep_days: int = 540) -> Dict[str, Any]:
     known = {r["id"]: r for r in previous}
@@ -344,13 +495,21 @@ def collect(sources: List[dict], previous: List[dict], *, api_key: str = "", lim
             if source["adapter"] == "feed":
                 found = from_feed(source)
             elif source["adapter"] == "list":
-                found = from_list(source)
+                found = from_list(source, known)
             elif source["adapter"] == "pinned":
                 found = from_pinned(source)
             elif source["adapter"] == "cmr":
                 if not api_key:
                     raise RuntimeError("DATA_GOV_API_KEY 없음")
                 found = from_cmr(source, api_key, (date.today() - timedelta(days=source.get("days", 365))).isoformat())
+            elif source["adapter"] == "record":
+                found = from_record(source, api_key, known)
+            elif source["adapter"] == "eric":
+                found = from_eric(source)
+            elif source["adapter"] == "usgs":
+                found = from_usgs(source)
+            elif source["adapter"] == "fr":
+                found = from_fr(source)
             else:
                 found = from_oversight(source, source.get("pages", 6))
             for row in found:
@@ -367,7 +526,7 @@ def collect(sources: List[dict], previous: List[dict], *, api_key: str = "", lim
             for row in found:
                 old = known.get(row["id"])
                 if old:  # keep what an earlier run read from the document
-                    row = {**row, **{k: old[k] for k in ("date", "abstract", "abstract_source", "tried", "ko") if old.get(k)}}
+                    row = {**row, **{k: old[k] for k in ("date", "abstract", "abstract_source", "tried", "ko", "deep") if old.get(k)}}
                 rows.setdefault(row["id"], row)
     # A list page only shows the newest; what has scrolled off stays in the archive.
     live = {s["id"]: s for s in sources}
