@@ -63,7 +63,7 @@
     const UNIT = {
         'thousand tonnes': '천 톤', 'million m3': '백만 m³', tonne: '톤', t: '톤', kt: '천 톤', Mt: '백만 톤', thousand_m3: '천 m³', kilolitre: 'kL', thousand_barrels: '천 배럴',
         MMSCF: '백만 ft³', koz: '천 온스', oz: '온스', 'thousand oz': '천 온스', 'million oz': '백만 온스', 'million lb': '백만 파운드', 'thousand lb': '천 파운드',
-        'billion lb': '십억 파운드', dmt: '건조 톤', Moz: '백만 온스', 'million kWh': '백만 kWh', 't (wet)': '톤(습윤)', 't (dry)': '톤(건조)', 't (dry, SC6)': '톤(건조, SC6 환산)', 'thousand barrels per day': '천 배럴/일',
+        'billion lb': '십억 파운드', 'thousand short tons': '천 쇼트톤', 'million short tons': '백만 쇼트톤', 'short tons': '쇼트톤', 'kt Li2O': '천 톤(Li₂O)', 'Mt Li2O': '백만 톤(Li₂O)', dmt: '건조 톤', Moz: '백만 온스', 'million kWh': '백만 kWh', 't (wet)': '톤(습윤)', 't (dry)': '톤(건조)', 't (dry, SC6)': '톤(건조, SC6 환산)', 'thousand barrels per day': '천 배럴/일',
         'billion cubic metres': '십억 m³', '1000 metric tons': '천 톤',
     };
     const good = (c) => esc(GOODS[c] || c);

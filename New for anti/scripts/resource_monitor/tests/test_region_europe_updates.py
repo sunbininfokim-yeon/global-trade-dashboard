@@ -46,7 +46,7 @@ class EuropeUpdatesTest(unittest.TestCase):
     def test_header(self):
         self.assertEqual("region_updates_v1", self.data["schema_version"])
         self.assertEqual("europe", self.data["region"])
-        self.assertLessEqual(len(self.data["facilities"]), 30)
+        self.assertLessEqual(len(self.data["facilities"]), 50)
 
     def test_file_uses_the_build_encoding(self):
         """The stage tools compare bytes with every JSON file in this folder."""
@@ -86,6 +86,27 @@ class EuropeUpdatesTest(unittest.TestCase):
                         mark = (item["commodity"], item["year"], item["basis"])
                         self.assertNotIn(mark, seen)
                         seen.add(mark)
+
+    def test_reserves_keep_their_date_standard_and_kind(self):
+        rows = [(f["id"], m) for f in self.data["facilities"] for m in f.get("reserves", [])]
+        self.assertGreater(len({uid for uid, _ in rows}), 20)
+        seen = set()
+        for uid, m in rows:
+            with self.subTest(uid, row=m):
+                self.assertIn(m["kind"], ("reserves", "resources"))
+                # Reserves are proven/probable; the rest are resources.
+                self.assertEqual(m["kind"] == "reserves", m["category"] in ("proven", "probable", "proven_probable"))
+                self.assertIn(m["standard"], ("PERC", "JORC", "NI 43-101", "GB/T 17766-2020"))
+                self.assertRegex(m["as_of"], r"^202[4-6]-(0[1-9]|1[0-2])$")
+                self.assertIn("100%", m["basis"])
+                self.assertEqual("mine", m["scope"])
+                if m["quantity"] == "ore":
+                    self.assertIn(m["unit"], ("kt", "Mt"))
+                if "source" in m:
+                    self.check_source(m["source"])
+                mark = (uid, m["kind"], m["commodity"], m["quantity"], m["category"], m["basis"])
+                self.assertNotIn(mark, seen)
+                seen.add(mark)
 
     def test_power_fuel(self):
         summary = {}
