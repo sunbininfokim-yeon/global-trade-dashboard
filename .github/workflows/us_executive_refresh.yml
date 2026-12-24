@@ -9,9 +9,6 @@ on:
   schedule:
     - cron: '41 11,21 * * *'
   workflow_dispatch:
-  push:
-    branches: [claude/optimistic-rubin-2u95wi]
-    paths: ['New for anti/scripts/us_executive/run.txt']
 
 permissions:
   contents: write
@@ -23,7 +20,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -39,7 +36,6 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           DATA_GOV_API_KEY: ${{ secrets.DATA_GOV_API_KEY }}
-          TRANSLATE_CALLS: '90'
           GEMINI_API_KEY: ${{ secrets.AI_STUDIO_API_KEY }}
         run: python build.py --inspect
       - name: Commit
