@@ -1,4 +1,4 @@
-"""Official monthly output from Eurostat and the Norwegian Offshore Directorate, and Norwegian wellbore counts.
+"""Official monthly output from Eurostat and the Norwegian Offshore Directorate, and Norwegian and Dutch wellbore counts.
 
 Every series keeps its own definition and unit. Nothing is converted, summed or joined to the EIA series.
 """
@@ -48,10 +48,13 @@ NCS = {
     "prfPrdCondensateNetMillSm3": ("no_condensate", "oil", "Norwegian continental shelf / net saleable condensate", "million Sm3"),
 }
 NOT_DRILLED = "WILL NEVER BE DRILLED"
+BOREHOLES = ("https://www.gdngeoservices.nl/geoserver/nlog/ows?service=WFS&version=2.0.0&request=GetFeature"
+             "&typeName=nlog:gdw_ng_wll_all_utm&outputFormat=csv")
 
 DOWNLOADS = {**{f"eurostat_{k}.json": f"{API}{code}?format=JSON&lang=EN&nrg_bal=IPRD&{query}&sinceTimePeriod=2000-01"
                 for k, (code, query) in TABLES.items()},
-             **{f"sodir_{k}.csv": REPORT + name + QUERY for k, name in SODIR.items()}}
+             **{f"sodir_{k}.csv": REPORT + name + QUERY for k, name in SODIR.items()},
+             "nlog_boreholes.csv": BOREHOLES}
 
 
 def receipt(folder, name, **extra):
@@ -185,6 +188,27 @@ def keep_receipts(new, old):
             raise ValueError(("Published months disappeared", new["iso3"], s["key"]))
 
 
+def boreholes(folder):
+    """Dutch register. Salt, geothermal, coal and other holes share the list, so only hydrocarbon holes are counted."""
+    rows = list(csv.DictReader((folder / "nlog_boreholes.csv").read_text(encoding="utf-8-sig").splitlines()))
+    # Old coal shafts in the list have no UWI. Every row has its own borehole code.
+    codes = {r["BOREHOLE_CODE"] for r in rows}
+    if len(codes) != len(rows) or "" in codes or not all(r["BOREHOLE_TYPE_DESCRIPTION"] for r in rows):
+        raise ValueError("NLOG borehole identity")
+    oil_gas = [r for r in rows if "hydrocarbon" in r["BOREHOLE_TYPE_DESCRIPTION"]]
+    tally = lambda items, column: dict(sorted(Counter(r[column] or "not stated" for r in items).items()))
+    status, place = tally(oil_gas, "STATUS"), tally(oil_gas, "ON_OFFSHORE_DESCRIPTION")
+    return dict(
+        source="NLOG, TNO Geological Survey of the Netherlands", license="NLOG disclaimer, source acknowledged",
+        license_url="https://www.nlog.nl/en/disclaimer", inputs=dict(boreholes=receipt(folder, "nlog_boreholes.csv")),
+        counts=dict(rows=len(rows), type_raw=tally(rows, "BOREHOLE_TYPE_DESCRIPTION"), status_raw=status, setting_raw=place,
+                    form_raw=tally(oil_gas, "BOREHOLE_OR_SIDETRACK_DESCRIPTION")),
+        count=len(oil_gas), label_ko="네덜란드 석유·가스 시추공 등록부(NLOG) 요약",
+        note_ko=f"육상 {place['On-shore']:,}개, 해상 {place['Off-shore']:,}개입니다. 출처 표기 상태가 생산·주입인 것은 "
+                f"{status['Producing/Injecting']:,}개입니다. 곁가지 시추공도 따로 세며 암염·지열·석탄 등 다른 목적의 시추공은 뺐습니다. "
+                "개수만 싣고 지도에는 표시하지 않습니다")
+
+
 def wellbores(folder):
     """Counts only. A wellbore is not a well: each sidetrack has its own row."""
     counts, inputs = {}, {}
@@ -203,7 +227,7 @@ def wellbores(folder):
         inputs[kind] = receipt(folder, name)
     dev = counts["development"]["status_raw"]
     listed = {k: v["listed"] for k, v in counts.items()}
-    return dict(NOR=dict(
+    return dict(NLD=boreholes(folder), NOR=dict(
         source="Norwegian Offshore Directorate FactPages", license="NLOD", license_url="https://data.norge.no/nlod/en",
         inputs=inputs, counts=counts, count=listed["exploration"] + listed["development"],
         label_ko="노르웨이 대륙붕 시추공 등록부(Sodir) 요약",

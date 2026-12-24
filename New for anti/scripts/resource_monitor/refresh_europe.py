@@ -96,9 +96,15 @@ def validate(files):
             or info["source"]["sha256"] != SOURCES["africa_ihfc"]["sha256"]
             or info["shards"] != {k.relative_to(WELLS).as_posix(): len(v) for k, v in shards.items()}):
         raise ValueError("European drilling inputs")
+    dutch = info["summaries"]["NLD"]
+    oil_gas = sum(n for kind, n in dutch["counts"]["type_raw"].items() if "hydrocarbon" in kind)
+    if info["summaries"].keys() != {"NLD", "NOR"} or any(
+            sum(dutch["counts"][k].values()) != dutch["count"] or dutch["count"] != oil_gas
+            for k in ("status_raw", "setting_raw", "form_raw")):
+        raise ValueError("Dutch borehole summary")
     for iso, item in info["summaries"].items():
         counts = item["counts"]
-        if (iso != "NOR" or item["count"] != counts["exploration"]["listed"] + counts["development"]["listed"]
+        if iso != "NLD" and (item["count"] != counts["exploration"]["listed"] + counts["development"]["listed"]
                 or any(sum(c["status_raw"].values()) != c["listed"] for c in counts.values() if "status_raw" in c)):
             raise ValueError(("Wellbore summary", iso))
     seen, coords = set(), set()

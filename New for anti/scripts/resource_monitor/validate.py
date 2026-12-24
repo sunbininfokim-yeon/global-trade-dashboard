@@ -188,7 +188,7 @@ def validate_record(f, iso):
                     require(separate or m["row"].startswith("coal:") and re.fullmatch(r"coal:[0-9]+", m.get("paired_row", ""))
                             and m["row"] != m["paired_row"] and m["basis"].startswith("Coal mined / Clean coal"), fid)
                 elif kind == "steel_plant":
-                    require(m["basis"] == "Mass of output materials / Crude steel", fid)
+                    require(m["basis"] in ("Mass of output materials / Crude steel", "Mass of output materials / Raw steel"), fid)
                 else:
                     require(kind == "ore_mine" and m["basis"] in {"Concentrate / Iron ore concentrate",
                             "Ore mined / Ferrous ore", "Mass of output materials / Iron ore pellets"}, fid)

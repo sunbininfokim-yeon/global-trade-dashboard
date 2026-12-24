@@ -2,11 +2,13 @@
 
 # USGS facility ID -> exact annual name, ICMM ID, exact ICMM name.
 # Unlinked on purpose:
-# - two ICMM candidates: Chelopech, Pirdop, Auby, Olympias, Agios Ioannis, Rudna, Polkowice-Sieroszowice, Bor, Kure,
-#   Murgul, Gumuskoy, Neuss
+# - two ICMM candidates in the same province: Pirdop, Olympias, Agios Ioannis, Rudna, Polkowice-Sieroszowice, Bor,
+#   Kure, Gumuskoy, Neuss
 # - one ICMM group with several operators: Harjavalta, the cobalt refineries in Kokkola
-# - the two sources give different places: Garpenberg, Bergsoe, Kastoria, Panasqueira
+# - the two sources give different places: Garpenberg, Bergsoe, Kastoria, Panasqueira, Boleslaw
+# - the USGS row rests on a source that usgs.EXCLUDED leaves out: Auby
 # - different names or products: Milici, Sokndal (Tellnes), Cukaru Peki (Timok), Stanterg (Stari Trg), Kavadarci
+# A second candidate is ruled out only when its point lies in another first-level division than USGS prints.
 # Casthouses, rolling mills and other downstream plants next to a smelter are not linked to it.
 YEARBOOK_LINKS = {
     "ALB0005": ("Bulqiza Mine", "05872", "Bulquize Combine"),
@@ -15,6 +17,8 @@ YEARBOOK_LINKS = {
     "BGR0005": ("Metallurgical plant in Plovdiv", "13747", "Plovdiv"),
     "BGR0006": ("Smelter in Plovdiv", "13747", "Plovdiv"),
     "BGR0022": ("Asarel Mine", "14481", "Medet"),
+    # ICMM14481 (Medet) also lists Chelopech, but lies in Pazardzhik, not Sofia Province.
+    "BGR0024": ("Chelopech Mine", "13380", "Chelopech"),
     # USGS names this mine after the nearest town. The operator, Ellatzite-Med, carries the ICMM name.
     "BGR0025": ("Mine south of Etropole", "13436", "Elatsite"),
     "BGR0029": ("Ada Tepe Mine", "13268", "Ada Tepe"),
@@ -72,7 +76,6 @@ YEARBOOK_LINKS = {
     "POL0044": ("Glogow smelter and refinery", "08272", "Glogow metallurgical complex"),
     "POL0045": ("Legnica smelter and refinery", "08457", "Legnica metallurgical complex"),
     "POL0108": ("Imperial smelter", "13653", "Miasteczko Slaskie"),
-    "POL0109": ("Refinery in Boleslaw", "05706", "Boleslaw"),
     # ICMM05928, also called Aljustrel, lies 190 km north of Beja District.
     "PRT0007": ("Mine in Aljustrel", "05997", "Aljustrel Mines"),
     "PRT0008": ("Neves-Corvo Mine", "08582", "Neves Corvo"),
@@ -99,6 +102,8 @@ YEARBOOK_LINKS = {
     "TUR0002": ("Smelter in Seydisehir", "13818", "Seydisehir refinery"),
     "TUR0115": ("Mines in Gordes", "21872", "Gördes HPAL Plant"),
     "TUR0117": ("Processing plant in Gordes", "21872", "Gördes HPAL Plant"),
+    # ICMM13607 (Kure and Murgul) lies in Kastamonu, not Artvin Province.
+    "TUR0120": ("Murgul facility", "05882", "Murgul"),
     "TUR0126": ("Çayeli Mine", "08073", "Cayeli"),
     "TUR0134": ("Samsun Smelter and Electrolysis Plant", "13794", "Samsun smelter"),
     "TUR0145": ("Çöpler Mine", "13399", "Copler"),
@@ -112,7 +117,7 @@ YEARBOOK_LINKS = {
 # Jasansky reporting ID -> ICMM ID, ISO3, exact source name.
 # Held: Rudna (two ICMM groups), the Boliden Area (several mines in one row), Eurallumina (alumina, not metal),
 # Kittila, Aljustrel, Garpenberg, Lisheen and Tara (every row is derived or excluded by production.py),
-# sites without an ICMM record, and all steel plants, which still need a one-by-one check against GEM.
+# and sites without an ICMM record.
 HISTORY_LINKS = {
     "COM00008.00": ("ICMM07902", "ESP", "Aguablanca"),
     "COM00013.00": ("ICMM07907", "SWE", "Aitik"),
@@ -141,3 +146,34 @@ HISTORY_LINKS = {
 # Smelter output is listed under the plain metal name in these company reports.
 OUTPUT = {"Zinc": "zinc", "Lead": "lead", "Silver": "silver", "Gold": "gold", "Cathode copper": "copper",
           "Primary aluminium": "aluminum"}
+
+# Jasansky reporting ID -> GEM steel plant, exact source name, exact GEM name. Place and owner agree and no other GEM
+# plant in the town has the same owner. Owners changed after the reports in Zenica, Hunedoara and Taranto. There the
+# 2019 output in both sources is the same.
+# Held: Galati, Ostrava, Zaragoza and Smederevo (new owner and no common year), Aviles-Gijon, Belval-Differdange and
+# Gipuzkoa 2015-2016 (one value for two plants), Zumarraga (not in GEM), LKAB Kiruna and Southern Division and
+# Prijedor (a division or several pits, not one mine).
+STEEL = {
+    "COM00058.00": ("gem-gist:P100000120426", "ArcelorMittal Bremen", "ArcelorMittal Bremen steel plant"),
+    "COM00060.00": ("gem-gist:P100000120428", "ArcelorMittal Duisburg steel plant", "ArcelorMittal Duisburg steel plant"),
+    # The source lists Olaberria as a named sub-site with its own rows.
+    "COM00061.01": ("gem-gist:P100000120458", "ArcelorMittal Gipuzkoa",
+                    "ArcelorMittal Olaberria-Bergara (Olaberria) steel plant"),
+    "COM00062.00": ("gem-gist:P100000120427", "ArcelorMittal Hamburg steel plant", "ArcelorMittal Hamburg steel plant"),
+    "COM00064.00": ("gem-gist:P100000120790", "ArcelorMittal Warszawa steel plant", "ArcelorMittal Warszawa steel plant"),
+    "COM00356.00": ("gem-gist:P100000120472", "Dunkirk steel plant", "ArcelorMittal Dunkerque steel plant"),
+    "COM00370.00": ("gem-gist:P100000120425", "Eisenhüttenstadt steel plant", "ArcelorMittal Eisenhüttenstadt steel plant"),
+    "COM00423.00": ("gem-gist:P100000120473", "Fos-sur-Mer steel plant", "ArcelorMittal Méditerranée Fos sur Mer steel plant"),
+    "COM00449.00": ("gem-gist:P100000120027", "Gent steel plant", "ArcelorMittal Gent steel plant"),
+    "COM00550.00": ("gem-gist:P100000120797", "Hunedoara steel plant", "UMB Hunedoara steel plant"),
+    "COM01159.00": ("gem-gist:P100000120453", "Sestao steel plant", "ArcelorMittal Sestao steel plant"),
+    "COM01262.00": ("gem-gist:P100000120620", "Taranto steel plant", "Acciaierie d'Italia Taranto steel plant"),
+    # Reported as raw steel, the United States term. The label stays as printed.
+    "COM01312.00": ("gem-gist:P100000120854", "U. S. Steel Kosice", "U. S. Steel Košice steel plant"),
+    "COM01417.00": ("gem-gist:P100000120017", "Zenica steel plant", "Pavgord Zenica steel plant"),
+}
+STEEL_COUNTRY = {
+    "COM00058.00": "DEU", "COM00060.00": "DEU", "COM00061.01": "ESP", "COM00062.00": "DEU", "COM00064.00": "POL",
+    "COM00356.00": "FRA", "COM00370.00": "DEU", "COM00423.00": "FRA", "COM00449.00": "BEL", "COM00550.00": "ROU",
+    "COM01159.00": "ESP", "COM01262.00": "ITA", "COM01312.00": "SVK", "COM01417.00": "BIH",
+}

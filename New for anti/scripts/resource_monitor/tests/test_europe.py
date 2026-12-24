@@ -3,7 +3,7 @@ from collections import Counter
 import json
 import unittest
 
-from europe import HISTORY_LINKS, YEARBOOK_LINKS
+from europe import HISTORY_LINKS, STEEL, STEEL_COUNTRY, YEARBOOK_LINKS
 from fetch_gem import BUILD_SOURCES, DATA
 import europe_official
 import refresh_europe
@@ -45,19 +45,34 @@ class EuropeTests(unittest.TestCase):
         self.assertEqual([f["country_iso3"] for f in plants if not f["owners"]], ["ALB"])
 
     def test_links(self):
-        self.assertEqual((len(YEARBOOK_LINKS), len(HISTORY_LINKS)), (94, 23))
+        self.assertEqual((len(YEARBOOK_LINKS), len(HISTORY_LINKS)), (95, 23))
         refs = {r["id"]: r for iso in EUROPE for p in self.summary[iso].values() for r in p["facility_refs"]}
         for uid, (label, code, name) in YEARBOOK_LINKS.items():
             self.assertEqual((refs[uid]["name"], refs[uid]["linked_id"]), (label, "icmm:ICMM" + code))
             self.assertEqual(self.sites["icmm:ICMM" + code]["name"], name)
         # Two candidates, two operators or a different place.
-        for uid in ("POL0043", "BGR0027", "SRB0022", "FIN0010", "FIN0007", "SWE0007", "GRC0027", "TUR0119"):
+        for uid in ("POL0043", "BGR0027", "SRB0022", "FIN0010", "FIN0007", "SWE0007", "GRC0027", "TUR0119", "POL0109"):
             self.assertIsNone(refs[uid]["linked_id"])
 
     def test_company_history(self):
         rows = [m for f in self.sites.values() for m in f["metrics"] if m.get("source_key") == "jasansky"]
-        self.assertEqual((len(rows), {m["unit"] for m in rows}), (318, {"t"}))
+        self.assertEqual((len(rows), {m["unit"] for m in rows}), (318 + 161, {"t"}))
         self.assertFalse([f for f in self.sites.values() if f["name"] == "Garpenberg" and f["metrics"]])
+
+    def test_steel_history(self):
+        self.assertEqual((len(STEEL), STEEL.keys()), (14, STEEL_COUNTRY.keys()))
+        for uid, (target, _, name) in STEEL.items():
+            site = self.sites[target]
+            rows = [m for m in site["metrics"] if m.get("source_key") == "jasansky"]
+            self.assertEqual((site["name"], site["country_iso3"]), (name, STEEL_COUNTRY[uid]))
+            self.assertEqual({(m["facility_id"], m["commodity"], m["unit"]) for m in rows}, {(uid, "steel", "t")})
+            # Two readings of one year stay two rows. They agree within the rounding of the annual report.
+            gem = {m["year"]: m["value"] * 1000 for m in site["metrics"] if m["basis"].startswith("Crude steel production")}
+            for m in rows:
+                self.assertAlmostEqual(m["value"], gem.get(m["year"], m["value"]), delta=50_000)
+        # A former owner in an old report is not the owner of today.
+        zenica = self.sites[STEEL["COM01417.00"][0]]
+        self.assertEqual([o["name"] for o in zenica["owners"]], ["Pavgord doo"])
 
     def test_gross_weight_and_content_stay_apart(self):
         reserves = {r["year"]: r for r in self.summary["FIN"]["chromium"]["reserves"]}
@@ -108,6 +123,9 @@ class EuropeTests(unittest.TestCase):
         # Counts only. Planned holes that were never drilled are not counted.
         nor = read("wells/europe/index.json")["summaries"]["NOR"]
         self.assertEqual((nor["count"], nor["counts"]["exploration"]["never_drilled"]), (8380, 44))
+        nld = read("wells/europe/index.json")["summaries"]["NLD"]
+        self.assertEqual((nld["count"], nld["counts"]["rows"]), (5613, 6740))
+        self.assertNotIn("value", nld)
 
 
 if __name__ == "__main__":
