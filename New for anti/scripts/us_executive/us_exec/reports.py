@@ -11,6 +11,7 @@
   usgs      USGS Publications Warehouse
   fr        notices departments publish in the Federal Register that are themselves reports
   nmic      USGS mineral surveys and commodity chapters, one page per mineral
+  monthly   files whose address carries the month
   current   a report whose address always serves the newest edition; only that edition is kept
 
 A source with `pubs` stands for one source per publication (ESMIS).
@@ -169,7 +170,13 @@ _SUMMARY_HEAD = re.compile(r"\b(?:EXECUTIVE SUMMARY|Executive Summary|ABSTRACT|A
                            r"What We Found|Why We Did This|OVERVIEW|Overview|PURPOSE|Purpose|BACKGROUND|Background)\b")
 
 
-def prose_from(raw: str) -> Optional[str]:
+_PDF_BOILER = re.compile(r"independent of approval by any other|data collection is currently underway|previous issues of this report|"
+                         r"^definitions for|in the glossary|haver analytics|views in this report|should not be construed|"
+                         r"statistics board|will survey|copies of this|this report was approved|contact .{0,40}@|reports are available|"
+                         r"available (?:on|at) the .{0,30}website|equal opportunity|sum of components|due to (?:independent )?rounding", re.I)
+
+
+def prose_from(raw: str, numeric: bool = False) -> Optional[str]:
     """First run of real sentences after a summary heading (or from the top)."""
     raw = re.sub(r"-\n(?=[a-z])", "", raw)
     raw = re.sub(r"\s+", " ", raw)
@@ -178,10 +185,10 @@ def prose_from(raw: str) -> Optional[str]:
         picked: List[str] = []
         for sentence in text.sentences(raw[start:start + 6000]):
             words = sentence.split()
-            letters = sum(c.isalpha() or c == " " for c in sentence) / max(1, len(sentence))
+            letters = sum(c.isalpha() or c == " " or (numeric and (c.isdigit() or c in ",.%-")) for c in sentence) / max(1, len(sentence))
             lower = sum(w[:1].islower() for w in words) / max(1, len(words))
             broken = sum(len(w) == 1 and w.isalpha() and w not in "aAI" for w in words) > 1 or re.search(r"[a-z][A-Z][a-z]*[A-Z]", sentence)
-            good = not broken and 8 <= len(words) <= 90 and letters > .86 and lower > .5 and "...." not in sentence and ". . ." not in sentence and " | " not in sentence \
+            good = not broken and not _PDF_BOILER.search(sentence) and 8 <= len(words) <= 90 and letters > .86 and lower > .5 and "...." not in sentence and ". . ." not in sentence and " | " not in sentence \
                 and not re.match(r"\d+ [A-Z]", sentence) and (picked or not sentence[:1].islower())  # footnotes, half sentences
             if good:
                 picked.append(sentence)
@@ -202,7 +209,7 @@ def month_of(raw: str) -> Optional[str]:
     return datetime.strptime(f"{match.group(1)} {match.group(2)}", "%B %Y").strftime("%Y-%m") if match else None
 
 
-def pdf_abstract(body: bytes, pages: int = 6) -> Dict[str, Optional[str]]:
+def pdf_abstract(body: bytes, pages: int = 6, numeric: bool = False) -> Dict[str, Optional[str]]:
     from pypdf import PdfReader
     reader = PdfReader(io.BytesIO(body))
     raw = "\n".join((page.extract_text() or "") for page in reader.pages[:pages])
@@ -211,7 +218,7 @@ def pdf_abstract(body: bytes, pages: int = 6) -> Dict[str, Optional[str]]:
         created = reader.metadata and reader.metadata.creation_date
     except Exception:  # noqa: BLE001 -- malformed PDF dates are common
         pass
-    found = prose_from(raw)
+    found = prose_from(raw, numeric)
     return {"date": parse_date(raw[:1500]) or (created.date().isoformat() if created else None) or month_of(raw[:1500]),
             "made": created.date().isoformat() if created else None, "abstract": found, "abstract_source": "pdf" if found else None}
 
@@ -235,7 +242,7 @@ def enrich(row: dict, deadline: float = float("inf")) -> dict:
         body = web.get(target, timeout=25, retries=0)
         if body[:5] == b"%PDF-" and len(body) > (MAX_FLAGSHIP_PDF if row["flagship"] else MAX_PDF):
             raise ValueError("PDF too large to read")
-        found = pdf_abstract(body, 24 if row["flagship"] else 6) if body[:5] == b"%PDF-" else page_abstract(body, row["title"])
+        found = pdf_abstract(body, 24 if row["flagship"] else 6, bool(row.get("numeric"))) if body[:5] == b"%PDF-" else page_abstract(body, row["title"])
         if not found["abstract"] and row["type"] == "oversight" and body[:5] != b"%PDF-":  # an audit's page may only link its PDF
             link = attached_pdf(body, target)
             if link:
@@ -245,7 +252,8 @@ def enrich(row: dict, deadline: float = float("inf")) -> dict:
     except Exception as exc:  # noqa: BLE001
         row["date"] = row.get("date") or row.get("year")
         row["fetch_error"] = f"{type(exc).__name__}: {str(exc)[:80]}"
-        row["gone"] = "404" in str(exc) or "410" in str(exc)
+        row["gone"] = "404" in str(exc) or "410" in str(exc) or bool(row.get("guessed"))
+        row["tried"] = "HTTP 202" not in str(exc)  # "accepted", no page: ask again next run
         return row
     row.pop("fetch_error", None)
     row["date"] = row.get("date") or (row.get("period_dated") and found.get("made")) or found["date"] or row.get("year")
@@ -342,11 +350,11 @@ def list_page(source: dict, url: str) -> List[dict]:
             title = f"{source['name']}, {datetime.strptime(when, '%Y-%m-%d').strftime(source.get('name_date', '%B %Y'))}"
         elif len(title) < 12 and not source.get("short_title") and box is not None:  # "PDF", "Read more": the row carries the name
             title = text.clip(near, 160) or title
-        if not _allowed(source, title) or (source.get("recent") and when and when < BACKFILL_FROM):
+        if not _allowed(source, title) or (source.get("recent") and (when < BACKFILL_FROM if when else source.get("date_text"))):
             continue
         seen.add(target)
         row = item(source, title, target, date=when, **({"year": source["year"]} if source.get("year") else {}),
-                   **({"period_dated": True} if source.get("period_dated") else {}))  # the cover shows the period covered, not the release
+                   **{k: True for k in ("period_dated", "numeric") if source.get(k)})  # the cover shows the period covered, not the release
         if source.get("landing"):
             row["landing_url"] = re.sub(source["landing"]["match"], source["landing"]["to"], target)
         out.append(row)
@@ -617,7 +625,7 @@ def from_nmic(source: dict) -> List[dict]:
             title = survey_title(target, mineral)
             match = _SURVEY.search(target) or _CHAPTER.search(target)
             if title and match.group(1) >= BACKFILL_FROM[:4]:
-                rows.append(item(source, title, target, period_dated=True, year=match.group(1)))
+                rows.append(item(source, title, target, period_dated=True, numeric=True, year=match.group(1)))
         return rows
 
     out: Dict[str, dict] = {}
@@ -629,7 +637,9 @@ def from_nmic(source: dict) -> List[dict]:
 
 
 def edition_of(body: bytes, title: str) -> Dict[str, Optional[str]]:
-    found = pdf_abstract(body, 8) if body[:5] == b"%PDF-" else page_abstract(body, title)
+    found = pdf_abstract(body, 8, True) if body[:5] == b"%PDF-" else page_abstract(body, title)
+    if body[:5] != b"%PDF-" and not found["date"]:
+        found["date"] = month_of(soup_of(body).get_text(" "))
     return {**found, "date": found.get("made") or found["date"]}
 
 
@@ -650,7 +660,7 @@ def from_current(source: dict) -> List[dict]:
         row = item({**source, "series": [{"match": ".", "name_ko": entry["series"], "type": entry.get("type") or source["fixed_type"]}]},
                    entry["title"] + label, entry["url"], date=when, tried=True, current=True,
                    abstract=found["abstract"], abstract_source=found["abstract_source"])
-        row["id"] = hashlib.sha1(f"{entry['url']}#{when}".encode()).hexdigest()[:14]
+        row["id"] = hashlib.sha1(f"{entry['url']}#{when if when and len(when) > 7 else found['abstract']}".encode()).hexdigest()[:14]
         out.append(row)
     if failed:
         print(f"  {source['id']}: {failed}", flush=True)
@@ -659,9 +669,17 @@ def from_current(source: dict) -> List[dict]:
     return out
 
 
+def from_monthly(source: dict) -> List[dict]:
+    """Files named by month. A month whose file is not there (yet) is dropped when the document is read."""
+    return [item(source, f"{source['name']}, {date(year, month, 1):%B %Y}", source["url"].format(yyyymm=f"{year}{month:02d}"),
+                 period_dated=True, guessed=True, numeric=True) for year, month in months_since(source["first"])[:-1]]
+
+
 def expand(sources: List[dict]) -> List[dict]:
     out = []
     for source in sources:
+        if "{year}" in source.get("url", ""):  # this year's page; earlier years stay in the archive
+            source = {**source, "url": source["url"].replace("{year}", str(date.today().year))}
         for pub in source.get("pubs") or [None]:
             if not pub:
                 out.append(source)
@@ -670,6 +688,7 @@ def expand(sources: List[dict]) -> List[dict]:
             url = source["url"].replace("{slug}", pub["slug"])
             out.append({**base, "id": f"{source['id']}-{pub['slug']}", "url": url, "name": pub["name"],
                         "series": [{"match": ".", "name_ko": pub["name_ko"], "type": source["fixed_type"]}],
+                        **({"name_date": "%B %-d, %Y"} if pub.get("weekly") else {}),
                         "pages": {"url": url + "?page={n}", "from": 0, "count": pub.get("pages", 2)}})
     return out
 
@@ -705,6 +724,8 @@ def collect(sources: List[dict], previous: List[dict], *, api_key: str = "", lim
                 found = from_fr(source)
             elif source["adapter"] == "nmic":
                 found = from_nmic(source)
+            elif source["adapter"] == "monthly":
+                found = from_monthly(source)
             elif source["adapter"] == "current":
                 found = from_current(source)
             else:
@@ -718,7 +739,8 @@ def collect(sources: List[dict], previous: List[dict], *, api_key: str = "", lim
     with ThreadPoolExecutor(8) as pool:
         for source, found, error in pool.map(run, sources):
             print(f"  source {source['id']}: {len(found)} {error or ''}", flush=True)
-            status.append({"id": source["id"], "dept": source.get("dept"), "ok": error is None and bool(found),
+            status.append({"id": source["id"], "dept": source.get("dept"), "url": source["url"].split("?")[0] if source.get("url") else None,
+                           "name": " · ".join(filter(None, [source.get("publisher"), source.get("name")])) or source["id"], "ok": error is None and bool(found),
                            "count": len(found), "error": error or (None if found else "항목 0건")})
             for row in found:
                 old = known.get(row["id"])

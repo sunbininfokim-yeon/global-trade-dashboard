@@ -9,6 +9,11 @@
    "exclude": "data mining|mineral springs|oil and gas|gas company|gold (?:star|card)|manganese in drinking",
    "topics": [
     {
+     "id": "supply",
+     "name_ko": "핵심광물 공급망·정책",
+     "match": "minerals outlook|critical minerals? (?:in|supply|consistency|:)|^critical minerals|mineral commodity summaries"
+    },
+    {
      "id": "safety",
      "name_ko": "광산 안전",
      "source": "^msha",
@@ -18,6 +23,13 @@
      "id": "trade232",
      "name_ko": "232조 수입 조사",
      "match": "section 232"
+    },
+    {
+     "id": "coal",
+     "name_ko": "석탄",
+     "match": "\\bcoal\\b|surface mining|OSMRE|abandoned mine",
+     "source": "^eia-coal",
+     "series": "석탄"
     },
     {
      "id": "battery",
@@ -42,7 +54,7 @@
     {
      "id": "ferrous",
      "name_ko": "철광석·철강 원료",
-     "match": "\\biron\\b|\\bsteel\\b|ferroalloy|chromium|vanadium|molybdenum|niobium|metallurgical coal"
+     "match": "\\biron\\b|\\bsteel\\b|ferroalloy|chromium|vanadium|molybdenum|niobium"
     },
     {
      "id": "precious",
@@ -53,13 +65,6 @@
      "id": "strategic",
      "name_ko": "전략·희소금속",
      "match": "tungsten|antimony|gallium|germanium|titanium|tantalum|beryllium|bismuth|indium|rhenium|tellurium|selenium|zirconium|hafnium|cesium|rubidium|thallium|arsenic|cadmium|mercury|strontium|thorium|silicon|helium"
-    },
-    {
-     "id": "coal",
-     "name_ko": "석탄",
-     "match": "\\bcoal\\b|surface mining|OSMRE|abandoned mine",
-     "source": "^eia-coal",
-     "series": "석탄"
     },
     {
      "id": "uranium",
@@ -228,7 +233,7 @@
      "name_ko": "301조 조사·조치",
      "source": "^ustr-301",
      "series": "^301조",
-     "match": "(?<!special )section 301|structural excess capacity"
+     "match": "(?<!special )section 301|structural excess capacity|acts, policies,? and practices"
     },
     {
      "id": "ip",
@@ -240,7 +245,7 @@
      "id": "agreements",
      "name_ko": "상호무역협정·협상",
      "source": "^ustr-art",
-     "match": "reciprocal trade|framework (?:for|agreement)|trade deal|bilateral trade|agreement between"
+     "match": "reciprocal trade|framework (?:for|agreement)|trade deal|bilateral trade|agreement between|reciprocal managed trade|trade and security agreement"
     },
     {
      "id": "usmca",
@@ -255,15 +260,15 @@
      "match": "national trade estimate|enforcement priorities|trade barriers"
     },
     {
+     "id": "tariff",
+     "name_ko": "관세·특혜·쿼터",
+     "match": "tariff|generalized system of preferences|\\bGSP\\b|AGOA|african growth|(?:rate )?quota|sugar|harmonized|section 232|duty|caribbean"
+    },
+    {
      "id": "wto",
      "name_ko": "중국·러시아·WTO",
      "series": "WTO",
      "match": "\\bWTO\\b|world trade organization|government procurement"
-    },
-    {
-     "id": "tariff",
-     "name_ko": "관세·특혜·쿼터",
-     "match": "tariff|generalized system of preferences|\\bGSP\\b|AGOA|african growth|quota|sugar|harmonized|section 232|duty|caribbean"
     },
     {
      "id": "agenda",

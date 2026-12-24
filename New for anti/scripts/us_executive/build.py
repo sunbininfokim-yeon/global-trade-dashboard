@@ -25,7 +25,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 logging.getLogger("pypdf").setLevel(logging.CRITICAL)  # thousands of lines about malformed PDFs
-from us_exec import budget, directives, korean, legislation, reports, rules, text  # noqa: E402
+from us_exec import budget, directives, focus, korean, legislation, reports, rules, text  # noqa: E402
 
 DATA = HERE.parents[1] / "public" / "data"
 OUT, STATE = DATA / "us_executive", HERE / "state"
@@ -102,28 +102,68 @@ def publish(state: dict, ko: dict, status: dict, now: str) -> dict:
         for number in rule["orders"]:
             rules_by_order.setdefault(number, []).append(rule)
 
+    hidden = ("tried", "fetch_error", "gone", "landing_url", "year", "ko", "deep", "current", "period_dated", "numeric", "guessed")
+
+    def shown(row: dict, area: dict = None) -> dict:
+        topic = focus.topic_of(area, row) if area else None
+        return with_ko({**{k: v for k, v in row.items() if k not in hidden}, **({"topic": topic} if topic else {})})
+
+    def area_index(area: dict, found: list, counts: dict) -> dict:
+        per = Counter(r["topic"] for r in found)
+        return {"id": area["id"], "dept": area.get("dept"), "name_ko": area["name_ko"], "name_en": area["name_en"], "counts": counts,
+                "latest_report": next((r["date"] for r in found if r["date"]), None),
+                "topics": [{"id": k, "name_ko": v, "count": per[k]} for k, v in {t["id"]: t["name_ko"] for t in area["topics"]}.items() if per[k]],
+                "sources": [{k: s.get(k) for k in ("id", "name", "url", "count", "ok", "error")}
+                            for s in focus.sources_of(area, found, state["reports"].get("status", []))]}
+
+    areas: dict = {}
+    for area in focus.AREAS:
+        if area.get("dept"):
+            continue
+        # A subject spread over departments gets a page of its own, orders, rules and bills included when their title names it.
+        about = lambda row: focus.topic_of(area, row)  # noqa: E731
+        found = [shown(r, area) for r in rows["reports"] if about(r)]
+
+        def across(row: dict) -> dict:
+            first = next((d for d in row["depts"] if d["role"] == "directed"), row["depts"][0])
+            return {**mine(row, first["dept"]), "role": "", "others": [d["dept"] for d in row["depts"]]}
+
+        orders = [dict(across(r), rules=len(rules_by_order.get(r["eo_number"], []))) for r in rows["directives"] if r["depts"] and about(r)]
+        laws = [across(r) for r in rows["legislation"] if r["depts"] and about(r)]
+        area_rules = [with_ko(r) for r in rows["rules"] if about(r)]
+        counts = {"reports": len(found), "directives": len(orders), "rules": len(area_rules), "legislation": len(laws)}
+        areas[area["id"]] = area_index(area, found, counts)
+        dump(OUT / f"{area['id']}_v1.json", {
+            "schema_version": "us-executive-dept-v1", "generated_at": now, "id": area["id"], "kind": "focus", "name_ko": area["name_ko"],
+            "name_en": area["name_en"], "counts": counts, "topics": areas[area["id"]]["topics"], "sources": areas[area["id"]]["sources"],
+            "reports": found, "directives": orders[:LIMITS["directives"]], "rules": area_rules[:LIMITS["rules"]],
+            "legislation": laws[:LIMITS["legislation"]]})
+
     index = []
     for dept in text.DEPARTMENTS:
+        area = next((a for a in focus.AREAS if a.get("dept") == dept["id"]), None)
         key = dept["id"]
         named = [r for r in rows["directives"] if any(d["dept"] == key for d in r["depts"])]
         # Ceremonial proclamations name offices in passing.
         named = [r for r in named if r["kind"] != "proclamation" or any(d["dept"] == key and d["role"] == "directed" for d in r["depts"])]
         bills = [r for r in rows["legislation"] if any(d["dept"] == key for d in r["depts"])]
         dept_rules = [with_ko(r) for r in rows["rules"] if key in r["depts"]]
-        dept_reports = [with_ko({k: v for k, v in r.items() if k not in ("tried", "fetch_error", "gone", "landing_url", "year", "dept", "ko")})
-                        for r in rows["reports"] if r["dept"] == key]
+        dept_reports = [shown(r, area) for r in rows["reports"] if r["dept"] == key]
         orders = [dict(mine(r, key), rules=len(rules_by_order.get(r["eo_number"], []))) for r in named]
         laws = [mine(r, key) for r in bills]
         counts = {"reports": len(dept_reports), "directives": len(orders),
                   "directed": sum(r["role"] == "directed" for r in orders), "rules": len(dept_rules),
                   "order_rules": sum(bool(r["orders"]) for r in dept_rules), "legislation": len(laws),
                   "laws": sum(r["stage"] == "enacted" for r in laws)}
+        if area:
+            areas[area["id"]] = area_index(area, dept_reports, counts)
         dept_rules.sort(key=lambda r: (bool(r["orders"]), r["published"]), reverse=True)
         dump(OUT / f"{key}_v1.json", {
             "schema_version": "us-executive-dept-v1", "generated_at": now, "id": key, "name_ko": dept["name_ko"],
             "name_en": dept["name_en"], "counts": counts, "reports": dept_reports, "directives": orders[:LIMITS["directives"]],
             "rules": dept_rules[:LIMITS["rules"]], "legislation": laws[:LIMITS["legislation"]],
             "budget": budget.for_department(dept, budgets) if budgets else None,
+            **({"topics": areas[area["id"]]["topics"], "sources": areas[area["id"]]["sources"]} if area else {}),
         })
         index.append({"id": key, "kind": dept["kind"], "name_ko": dept["name_ko"], "name_en": dept["name_en"],
                       "agency_ids": [f"fr-{slug}" for slug in dept["fr_slugs"]], "counts": counts,
@@ -141,7 +181,8 @@ def publish(state: dict, ko: dict, status: dict, now: str) -> dict:
               for r in rows["reports"] if r["date"]][:60]
     result = {"schema_version": "us-executive-v1", "generated_at": now, "since": SINCE, "congress": CONGRESS,
               "report_types": text.TYPE_LABELS, "stages": {k: v[1] for k, v in legislation.STAGES.items()},
-              "departments": index, "decisions": decisions, "laws": laws, "latest_reports": latest, "status": status}
+              "focus": [{**areas[a["id"]], "sources": {"total": len(areas[a["id"]]["sources"]), "failed": sum(not s["ok"] for s in areas[a["id"]]["sources"])}}
+                        for a in focus.AREAS], "departments": index, "decisions": decisions, "laws": laws, "latest_reports": latest, "status": status}
     dump(OUT / "index_v1.json", result)
     dump(OUT / "orders_v1.json", {"schema_version": "us-executive-orders-v1", "generated_at": now, "orders": {
         str(r["eo_number"]): {"depts": r["depts"], "budget": r["budget"], "notes": r["notes"], "title_ko": (ko.get(r["id"]) or {}).get("title"),

@@ -317,7 +317,7 @@
    "id": "ustr-2026",
    "dept": "ustr",
    "adapter": "list",
-   "url": "https://ustr.gov/about/policy-offices/press-office/reports-and-publications/2026",
+   "url": "https://ustr.gov/about/policy-offices/press-office/reports-and-publications/{year}",
    "href": "\\.pdf$",
    "publisher": "USTR",
    "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah|contingency|shutdown",
@@ -1051,7 +1051,7 @@
    "id": "dol-oig",
    "dept": "labor",
    "adapter": "list",
-   "url": "https://www.oig.dol.gov/audit-reports-results.htm?s=&y=2026&a=all",
+   "url": "https://www.oig.dol.gov/audit-reports-results.htm?s=&y={year}&a=all",
    "href": "/public/reports/oa/20\\d\\d/\\d.*\\.pdf",
    "publisher": "노동부 감찰관실",
    "fixed_type": "oversight",
@@ -1485,7 +1485,7 @@
    },
    "term": "mine | mineral | coal | uranium | copper",
    "include": "\\bmin(?:e|es|ing|eral|erals)\\b|\\bcoal\\b|copper|lithium|cobalt|nickel|uranium|helium|rare earth|critical material|polysilicon|potash|phosphate|gold\\b|Section 232.*Investigation",
-   "exclude": "information collection|recreation and public purposes|direct sale|export|affordable housing|petitions? for modification|council|submission for OMB",
+   "exclude": "information collection|recreation and public purposes|direct sale|export|affordable housing|petitions? for modification|council|submission for OMB|coal capability|electric association|mill tailings|trespass|remedial action",
    "publisher": "연방관보 공고",
    "type": "economy"
   },
@@ -1506,7 +1506,8 @@
     }
    ],
    "feed_date": false,
-   "period_dated": true
+   "period_dated": true,
+   "numeric": true
   },
   {
    "id": "eia-uranium-quarterly",
@@ -1526,7 +1527,8 @@
     }
    ],
    "feed_date": false,
-   "period_dated": true
+   "period_dated": true,
+   "numeric": true
   },
   {
    "id": "eia-mining-current",
@@ -1537,7 +1539,7 @@
    "items": [
     {
      "url": "https://www.eia.gov/coal/production/quarterly/pdf/qcr.pdf",
-     "title": "Quarterly Coal Report, latest edition",
+     "title": "Quarterly Coal Report",
      "series": "분기 석탄 보고서"
     },
     {
@@ -1574,7 +1576,8 @@
      "name_ko": "국제자본흐름 TIC",
      "type": "economy"
     }
-   ]
+   ],
+   "numeric": true
   },
   {
    "id": "ust-fsoc",
@@ -1685,75 +1688,6 @@
    "fixed_type": "oversight"
   },
   {
-   "id": "mts",
-   "dept": "treasury",
-   "adapter": "list",
-   "url": "https://fiscal.treasury.gov/accounting/monthly-treasury-statement/previous",
-   "href": "mts\\w*\\d.*\\.pdf$",
-   "name": "Monthly Treasury Statement",
-   "publisher": "재정서비스국",
-   "fixed_type": "fiscal",
-   "series": [
-    {
-     "match": ".",
-     "name_ko": "월간 재정수지 MTS",
-     "type": "fiscal"
-    }
-   ],
-   "recent": true
-  },
-  {
-   "id": "mts-now",
-   "dept": "treasury",
-   "adapter": "list",
-   "url": "https://fiscal.treasury.gov/accounting/monthly-treasury-statement/current",
-   "href": "\\.pdf$",
-   "publisher": "재정서비스국",
-   "fixed_type": "fiscal",
-   "series": [
-    {
-     "match": ".",
-     "name_ko": "월간 재정수지 MTS",
-     "type": "fiscal"
-    }
-   ],
-   "recent": true
-  },
-  {
-   "id": "ust-bulletin",
-   "dept": "treasury",
-   "adapter": "list",
-   "url": "https://fiscal.treasury.gov/accounting/treasury-bulletin/previous",
-   "href": "\\.pdf$",
-   "publisher": "재정서비스국",
-   "fixed_type": "fiscal",
-   "series": [
-    {
-     "match": ".",
-     "name_ko": "재무부 회보 Treasury Bulletin",
-     "type": "fiscal"
-    }
-   ],
-   "recent": true
-  },
-  {
-   "id": "ust-bulletin-now",
-   "dept": "treasury",
-   "adapter": "list",
-   "url": "https://fiscal.treasury.gov/accounting/treasury-bulletin/current",
-   "href": "\\.pdf$",
-   "publisher": "재정서비스국",
-   "fixed_type": "fiscal",
-   "series": [
-    {
-     "match": ".",
-     "name_ko": "재무부 회보 Treasury Bulletin",
-     "type": "fiscal"
-    }
-   ],
-   "recent": true
-  },
-  {
    "id": "nass",
    "dept": "agriculture",
    "adapter": "list",
@@ -1780,7 +1714,8 @@
      "slug": "crop-progress",
      "name": "Crop Progress",
      "name_ko": "주간 작황",
-     "pages": 6
+     "pages": 6,
+     "weekly": true
     },
     {
      "slug": "small-grains-annual-summary",
@@ -1816,7 +1751,8 @@
      "slug": "cotton-ginnings",
      "name": "Cotton Ginnings",
      "name_ko": "면화 조면",
-     "pages": 3
+     "pages": 3,
+     "weekly": true
     },
     {
      "slug": "citrus-fruits",
@@ -1913,14 +1849,9 @@
      "name": "Farm Production Expenditures",
      "name_ko": "농가 생산비",
      "pages": 1
-    },
-    {
-     "slug": "farm-labor",
-     "name": "Farm Labor",
-     "name_ko": "농업 노동",
-     "pages": 1
     }
-   ]
+   ],
+   "numeric": true
   },
   {
    "id": "waob",
@@ -1937,9 +1868,11 @@
      "slug": "weekly-weather-and-crop-bulletin",
      "name": "Weekly Weather and Crop Bulletin",
      "name_ko": "주간 기상·작황",
-     "pages": 7
+     "pages": 7,
+     "weekly": true
     }
-   ]
+   ],
+   "numeric": true
   },
   {
    "id": "fas-circulars",
@@ -2063,13 +1996,14 @@
      "name_ko": "곡물 수송 보고서",
      "type": "economy"
     }
-   ]
+   ],
+   "numeric": true
   },
   {
    "id": "ams-gtr-archive",
    "dept": "agriculture",
    "adapter": "list",
-   "url": "https://www.ams.usda.gov/services/transportation-analysis/gtr/archive-2026",
+   "url": "https://www.ams.usda.gov/services/transportation-analysis/gtr/archive-{year}",
    "href": "GTR\\d{4}20(2[6-9]|[3-9]\\d)\\.pdf$",
    "name": "Grain Transportation Report",
    "name_date": "%B %-d, %Y",
@@ -2082,14 +2016,15 @@
      "name_ko": "곡물 수송 보고서",
      "type": "economy"
     }
-   ]
+   ],
+   "numeric": true
   },
   {
    "id": "fr-ustr",
    "dept": "ustr",
    "adapter": "fr",
    "agency": "trade-representative-office-of-united-states",
-   "exclude": "information collection|privacy act|senior executive",
+   "exclude": "information collection|privacy act|senior executive|performance review board|(?:request|invitation) for (?:applications|nominations)|applications for inclusion",
    "publisher": "USTR · 연방관보",
    "type": "trade",
    "fixed_type": "trade"
@@ -2137,10 +2072,27 @@
    "monthly": "https://ustr.gov/about/policy-offices/press-office/press-releases/{year}/{month}",
    "href": "/press-releases/20\\d\\d/[a-z]+/.+",
    "include": "Section 301|Special 301|Reciprocal Trade|Determination|\\bReport\\b|Fact Sheet|Trade Agreement|Trade Deal|National Trade Estimate|Notorious Markets|USMCA|Section 232|Tariff",
-   "exclude": "^Readout|Pens Letter|Interview|Remarks|Alleged Denial|Praise",
+   "exclude": "^Readout|Pens Letter|Interview|Remarks|Alleged Denial|Praise|Applaud|Op-Ed|must catch up|On the Road|to Travel|to Convene",
    "feed_date": false,
    "publisher": "USTR 발표",
    "fixed_type": "trade"
+  },
+  {
+   "id": "mts",
+   "dept": "treasury",
+   "adapter": "monthly",
+   "url": "https://fiscaldata.treasury.gov/static-data/published-reports/mts/MonthlyTreasuryStatement_{yyyymm}.pdf",
+   "first": "2025-12-01",
+   "name": "Monthly Treasury Statement",
+   "publisher": "재정서비스국",
+   "fixed_type": "fiscal",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "월간 재정수지 MTS",
+     "type": "fiscal"
+    }
+   ]
   }
  ]
 }
