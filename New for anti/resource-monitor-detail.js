@@ -924,8 +924,8 @@
         }
         for (const r of file.review || []) if (r.portid === p.portid && r.code === 'official_condition' && r.reason_ko) out.push(`<p class="rm-small rm-warn">조건: ${esc(r.reason_ko)}</p>`);
         const berths = berthsOf(L);
-        if (berths.length) {
-            const ways = (L.official || []).filter((o) => o.waterway);
+        const ways = (L.official || []).filter((o) => o.waterway);
+        if (berths.length || ways.length) {
             const row = (b) => `<tr><td>${esc(b.name)}${b.cargo ? `<br><b>${esc(CARGO_KO[b.cargo] || b.cargo)}</b>` : ''}</td><td>${Object.entries(b.v).map(([k, v]) => itemText(k, v)).join('<br>')}${b.tidal ? '<br><span class="rm-dim">만조 이용</span>' : ''}</td><td class="rm-dim">${esc(b.as_of || '')}${b.url ? `<br><a href="${esc(b.url)}" target="_blank" rel="noopener">원문</a>` : ''}</td></tr>`;
             out.push(`<table class="rm-metrics"><thead><tr><th>선석·취급 상품</th><th>한도</th><th>기준</th></tr></thead><tbody>${berths.map(row).join('')}${ways.map((o) => `<tr><td>${esc(o.terminal)}<br><span class="rm-dim">수로</span></td><td>${itemText(o.item, o.value)}</td><td class="rm-dim">${esc(o.as_of || '')}</td></tr>`).join('')}</tbody></table>`);
         }
