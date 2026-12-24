@@ -694,8 +694,11 @@ def calibrate_sizes(config: dict[str, Any], items: list[dict[str, Any]], observe
     # PortWatch's tonnes-per-call bias, measured at a reference port whose ships the model knows.
     bias = {}
     for kind, ref in (config.get("size_reference") or {}).items():
-        if groups.get((ref, kind)) and observed.get((ref, kind)):
-            bias[kind] = model_avg(groups[(ref, kind)]) / observed[(ref, kind)]["t_per_call"]
+        # Only the cargo the reference terminal loads: Juaymah is crude, not Saudi products.
+        family = (config.get("size_reference_family") or {}).get(kind)
+        group = [it for it in groups.get((ref, kind), []) if not family or cls_by_id[it["cls"]]["family"] == family]
+        if group and observed.get((ref, kind)):
+            bias[kind] = model_avg(group) / observed[(ref, kind)]["t_per_call"]
     report = []
     fixed_mix = {p["id"]: p["class_mix"] for p in config["ports"] if p.get("class_mix")}
     for (port, kind), group in sorted(groups.items()):

@@ -1,6 +1,6 @@
 {
   "schema_version": "official-reports-v1",
-  "generated_at": "2026-12-23T19:03:41.034037+00:00",
+  "generated_at": "2026-12-24T00:27:07.740385+00:00",
   "model": {
     "name": "official_reports_learnable_v1",
     "description": "Official sources only (US/JP/CN/EU/UK public RSS·HTML). Domains: economy/finance/diplomacy/security/agriculture. Series catalog + label_history for collaborative learning. No Dropbox.",
@@ -15,12 +15,12 @@
     }
   },
   "stats": {
-    "sources_ok": 9,
-    "sources_failed": 1,
-    "raw_items": 163,
-    "scored": 163,
+    "sources_ok": 10,
+    "sources_failed": 0,
+    "raw_items": 169,
+    "scored": 169,
     "selected": 40,
-    "indicators": 10
+    "indicators": 9
   },
   "feed_status": [
     {
@@ -88,9 +88,9 @@
     },
     {
       "source_id": "us_usda_fas_newsroom",
-      "ok": false,
-      "count": 0,
-      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "ok": true,
+      "count": 6,
+      "error": null,
       "mode": "live"
     }
   ],
@@ -218,20 +218,6 @@
       "published_at": "2026-11-30T14:00:00+00:00",
       "site_slot": "ticker",
       "significance": 2.449
-    },
-    {
-      "series_id": "US_EXPORT_CONTROL",
-      "label_ko": "수출통제·Entity List",
-      "country": "JPN",
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "title": "Results of BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan",
-      "url": "http://www.boj.or.jp/en/statistics/bis/ibs/index.htm",
-      "published_at": "2026-12-22T23:50:00+00:00",
-      "site_slot": "security.trade",
-      "significance": 2.306
     }
   ],
   "ticker_items": [
@@ -334,6 +320,42 @@
       },
       "rank_reasons": [
         "domains:economy,finance"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "a41a60eed3e57e63",
+      "published_at": "2026-12-23T22:37:59+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-11270-signed-into-law/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "agriculture",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Congressional Bill H.R. 11270 Signed into Law",
+        "original_lang": "en",
+        "ko": "[USA·안보] Congressional Bill H.R. 11270 Signed into Law"
+      },
+      "summary": "On Wednesday, December 23, 2026, the President signed into law: H.R. 11270, the “Farm, Food, and National Security Act of 2026,” which further modifies the Department of Agriculture programs and extends the smaller agriculture programs that were not included in Working Families T",
+      "scores": {
+        "significance": 3.473,
+        "final": 3.473
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
@@ -826,6 +848,41 @@
       "site_slot": "ticker"
     },
     {
+      "id": "9666288df6a50f25",
+      "published_at": "2026-12-23T22:04:31+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-signs-the-farm-bill-into-law/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Fact Sheet: President Donald J. Trump Signs the Farm Bill into Law",
+        "original_lang": "en",
+        "ko": "[USA·안보] Fact Sheet: President Donald J. Trump Signs the Farm Bill into Law"
+      },
+      "summary": "SUPPORTING AMERICA’S FARMERS: Today, President Donald J. Trump signed into law the Farm, Food, and National Security Act of 2026 – the first comprehensive, five-year Farm Bill since President Trump’s first term, providing the long-term certainty rural America needs to make decisi",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
       "id": "e6a1b3997de74fab",
       "published_at": "2026-12-21T21:49:00+00:00",
       "source": {
@@ -1211,41 +1268,6 @@
       "site_slot": null
     },
     {
-      "id": "0a0c51830316c1c4",
-      "published_at": "2026-12-14T20:57:45+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/12/memorandum-of-understanding-between-the-government-of-the-united-states-of-america-and-the-government-of-the-argentine-republic-regarding-the-technology-prosperity-deal/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Memorandum of Understanding Between The Government of the United States of America and the Government of the Argentine Republic Regarding the Technology Prosperity Deal",
-        "original_lang": "en",
-        "ko": "[USA·외교] Memorandum of Understanding Between The Government of the United States of America and the Government of the Argentine Republic Regarding the Technology Prosperity Deal"
-      },
-      "summary": "The Government of the United States of America and the Government of the Argentine Republic (hereinafter referred to as the “Participants”), Expressing mutual interest in science and technology capabilities and standards to usher in the next Golden Age of Innovation to fortify fr",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "39f95b651284a267",
       "published_at": "2026-12-09T15:00:00+00:00",
       "source": {
@@ -1594,41 +1616,6 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": null
-    },
-    {
-      "id": "8961e6ba84e94c6f",
-      "published_at": "2026-12-22T23:50:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/statistics/bis/ibs/index.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": "US_EXPORT_CONTROL",
-      "title": {
-        "original": "Results of BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan",
-        "original_lang": "en",
-        "ko": "[JPN·경제] Results of BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.306,
-        "final": 2.306
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:US_EXPORT_CONTROL"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "security.trade"
     }
   ],
   "pending_review": [
@@ -1805,6 +1792,42 @@
       "site_slot": null
     },
     {
+      "id": "a41a60eed3e57e63",
+      "published_at": "2026-12-23T22:37:59+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-11270-signed-into-law/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "agriculture",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Congressional Bill H.R. 11270 Signed into Law",
+        "original_lang": "en",
+        "ko": "[USA·안보] Congressional Bill H.R. 11270 Signed into Law"
+      },
+      "summary": "On Wednesday, December 23, 2026, the President signed into law: H.R. 11270, the “Farm, Food, and National Security Act of 2026,” which further modifies the Department of Agriculture programs and extends the smaller agriculture programs that were not included in Working Families T",
+      "scores": {
+        "significance": 3.473,
+        "final": 3.473
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
       "id": "0306111af7c2ef3c",
       "published_at": "2026-12-09T19:00:00+00:00",
       "source": {
@@ -2291,6 +2314,41 @@
       "site_slot": "ticker"
     },
     {
+      "id": "9666288df6a50f25",
+      "published_at": "2026-12-23T22:04:31+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-signs-the-farm-bill-into-law/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Fact Sheet: President Donald J. Trump Signs the Farm Bill into Law",
+        "original_lang": "en",
+        "ko": "[USA·안보] Fact Sheet: President Donald J. Trump Signs the Farm Bill into Law"
+      },
+      "summary": "SUPPORTING AMERICA’S FARMERS: Today, President Donald J. Trump signed into law the Farm, Food, and National Security Act of 2026 – the first comprehensive, five-year Farm Bill since President Trump’s first term, providing the long-term certainty rural America needs to make decisi",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
       "id": "e6a1b3997de74fab",
       "published_at": "2026-12-21T21:49:00+00:00",
       "source": {
@@ -2676,41 +2734,6 @@
       "site_slot": null
     },
     {
-      "id": "0a0c51830316c1c4",
-      "published_at": "2026-12-14T20:57:45+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/12/memorandum-of-understanding-between-the-government-of-the-united-states-of-america-and-the-government-of-the-argentine-republic-regarding-the-technology-prosperity-deal/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Memorandum of Understanding Between The Government of the United States of America and the Government of the Argentine Republic Regarding the Technology Prosperity Deal",
-        "original_lang": "en",
-        "ko": "[USA·외교] Memorandum of Understanding Between The Government of the United States of America and the Government of the Argentine Republic Regarding the Technology Prosperity Deal"
-      },
-      "summary": "The Government of the United States of America and the Government of the Argentine Republic (hereinafter referred to as the “Participants”), Expressing mutual interest in science and technology capabilities and standards to usher in the next Golden Age of Innovation to fortify fr",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "39f95b651284a267",
       "published_at": "2026-12-09T15:00:00+00:00",
       "source": {
@@ -3059,41 +3082,6 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": null
-    },
-    {
-      "id": "8961e6ba84e94c6f",
-      "published_at": "2026-12-22T23:50:00+00:00",
-      "source": {
-        "id": "jp_boj_whatsnew",
-        "name": "Bank of Japan",
-        "region": "jpn",
-        "slant": null
-      },
-      "url": "http://www.boj.or.jp/en/statistics/bis/ibs/index.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": "US_EXPORT_CONTROL",
-      "title": {
-        "original": "Results of BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan",
-        "original_lang": "en",
-        "ko": "[JPN·경제] Results of BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.306,
-        "final": 2.306
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "series:US_EXPORT_CONTROL"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": "security.trade"
     }
   ]
 }

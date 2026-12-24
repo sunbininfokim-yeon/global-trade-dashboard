@@ -15,8 +15,10 @@ import build
 from build import encode
 from fetch_gem import CACHE, DATA, workbook
 from production import regional_metals
-from regional import (HISTORIES, HISTORY_BASIS, HISTORY_REGION, LATER_DETAIL, REGIONS, REGIONAL_TYPES, SEA,
+from regional import (HISTORIES, HISTORY_BASIS, HISTORY_REGION, LATER_DETAIL, REGIONS, REGIONAL_TYPES, SEA, SUMMARY_REGIONS,
                       add_furnaces, coverage)
+from review_queue import QUEUE_PATH, review
+from shards import SPLIT, load_shards, split
 
 READERS = (("goget", build.oil_gas), ("gcmt", build.coal), ("giomt", build.ore), ("gist", build.steel))
 TARGETS = {iso for name in LATER_DETAIL for iso in REGIONS[name]}
@@ -83,7 +85,7 @@ def merge(site, old):
 def stage(root, cache):
     cross, manifest = read(root / "country_crosswalk.json"), read(root / "manifest.json")
     audit = read(root / "audit/geo_check_report.json")
-    shards = {p.stem: read(p) for p in sorted((root / "countries").glob("*.json"))}
+    shards = load_shards(root)
     fresh, found = gem_records(cache, cross)
     files, counts = {}, defaultdict(Counter)
     gem = {f["id"]: f for rows in fresh.values() for f in rows}
@@ -122,9 +124,14 @@ def stage(root, cache):
         ordered[name]["countries"] = coverage(shards, scope)
     ordered["regional_metals"] = regional_metals(defaultdict(list, shards), manifest["rare_earth_refinery_references"])
     manifest.update(regional_detail={k: list(v) for k, v in REGIONS.items()}, regional_types=REGIONAL_TYPES,
-                    metal_regions=list(REGIONS))
-    manifest["country_summary"]["regions"] = list(REGIONS)
-    files.update({"manifest.json": manifest, "audit/geo_check_report.json": ordered})
+                    metal_regions=list(SUMMARY_REGIONS), facility_details=SPLIT)
+    manifest["country_summary"]["regions"] = list(SUMMARY_REGIONS)
+    # A new region renames its review items. Nothing else in the review state may move.
+    queue, _ = review({f["id"]: f for rows in shards.values() for f in rows}, ordered)
+    bare = lambda q: {k: [{**r, "region": None} for r in q[k]] for k in ("pending", "decided")}
+    if bare(queue) != bare(read(root / QUEUE_PATH)):
+        raise ValueError("Review items changed")
+    files.update({"manifest.json": manifest, "audit/geo_check_report.json": ordered, QUEUE_PATH: queue})
     return files, counts
 
 
@@ -135,12 +142,13 @@ def main():
     args = parser.parse_args()
     files, counts = stage(DATA, args.cache)
     changed = 0
-    for name, obj in files.items():
+    for name, obj in split(files).items():
         raw, dest = encode(name, obj), DATA / name
-        if dest.read_bytes() == raw:
+        if dest.exists() and dest.read_bytes() == raw:
             continue
         changed += 1
         if args.write_draft:
+            dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(raw)
     for name, tally in counts.items():
         print(name, dict(tally))
