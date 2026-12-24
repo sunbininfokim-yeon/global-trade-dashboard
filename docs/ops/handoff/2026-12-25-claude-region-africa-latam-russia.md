@@ -6,10 +6,10 @@
 
 | 지역 | 시설 | 매장량·자원량 있음 | 그중 매장량 있음 | 새로 넣은 광산 | 값 개수 |
 |---|---|---|---|---|---|
-| 아프리카 | 29 → 45 | 16 → 41 | 37 | 16 | 402 |
-| 중남미 | 29 → 49 | 13 → 42 | 40 | 20 | 397 |
+| 아프리카 | 29 → 50 | 16 → 46 | 42 | 21 | 470 |
+| 중남미 | 29 → 50 | 13 → 43 | 41 | 21 | 404 |
 | 러시아(금속) | 16 → 19 | 2 → 10 | 8 | 3 | 104 |
-| 중동·북아프리카 | 3 → 4 | 1 → 2 | 2 | 1 | 8 |
+| 중동·북아프리카 | 3 → 5 | 1 → 3 | 3 | 2 | 22 |
 
 러시아 석탄은 넣은 값이 없다. 아래 표와 `not_confirmed`에 정리했다.
 
@@ -19,10 +19,27 @@
 
 기존 시설 ID와 이름·운영사·국가가 맞고, 상장 대형·중견 생산자의 광산이거나 그 금속의 국가 생산에서 비중이 큰 곳만 골랐다. 새 광산은 모두 2023년 이후 연간 생산 실적이 있다.
 
-- 아프리카: Ahafo South, Akyem, Edikan, Yaouré, Sanbrado, Syama, Fekola, Otjikoto, Tasiast, Motheo, Kolwezi(COMMUS), Bisha, Hotazel, Ngezi(Zimplats), Langer Heinrich, Barberton
-- 중남미: Toquepala, Cuajone, Salobo, Sossego, Onça Puma, Serra Norte, Serra Sul, Itabira, Vargem Grande, Peñasquito, Cerro Negro, Merian, Paracatu, Chapada, Mantos Blancos, Mantoverde, Salares Norte, Buriticá, Rosebel, Fruta del Norte
+- 아프리카: Ahafo South, Akyem, Edikan, Yaouré, Sanbrado, Syama, Fekola, Otjikoto, Tasiast, Motheo, Kolwezi(COMMUS), Bisha, Hotazel, Ngezi(Zimplats), Langer Heinrich, Barberton, Geita, Obuasi, Siguiri, Mponeng, Essakane
+- 중남미: Toquepala, Cuajone, Salobo, Sossego, Onça Puma, Serra Norte, Serra Sul, Itabira, Vargem Grande, Peñasquito, Cerro Negro, Merian, Paracatu, Chapada, Mantos Blancos, Mantoverde, Salares Norte, Buriticá, Rosebel, Fruta del Norte, SQM 아타카마 염호
 - 러시아: Bystrinsky, 타이미르(Norilsk 사업장), 콜라 사업장
-- 중동·북아프리카: Zgounder(모로코)
+- 중동·북아프리카: Zgounder(모로코), Sukari(이집트)
+
+## SEC 공시로 채운 곳
+
+총괄 세션이 받아 둔 표(`claude/sec-mine-filings-data`)에서 옮겼다. SEC에는 직접 접속하지 않았고, 출처는 표에 적힌 SEC 원문 주소다. 원문 화면과는 대조하지 않았다.
+
+| 광산 | 공시 | 읽을 때 주의 |
+|---|---|---|
+| Sukari | AngloGold Ashanti 20-F 2025 | 매장량은 **지분 50% 몫**, 생산량 50만 온스는 광산 100% |
+| Siguiri | 같은 공시 | 매장량은 **지분 85% 몫**, 생산량은 광산 100% |
+| Geita, Obuasi | 같은 공시 | 원문이 귀속분 기준이라고 적음. 지분율 표기는 없음 |
+| Mponeng | Harmony 20-F, 2026-06 결산 | 원문이 귀속분 기준이라고 적음. 금속량 단위는 t |
+| Essakane | IAMGOLD 40-F 2025 | 광산 100%(지분 85%). 자원량에 매장량이 포함됨. Gossey 광상은 뺐음 |
+| SQM 아타카마 염호 | SQM 20-F 2025 | 광석 톤수가 아니라 **염수 부피**(백만 m3)와 리튬 무게 비율. 생산량은 탄산리튬 |
+
+- 앞 세션은 아타카마 염호를 이름이 겹친다는 이유로 비워 두었다. `icmm:ICMM13792`는 이름, 나라, 운영사(SQM Salar)가 모두 맞아 SQM 값만 넣었다. Albemarle 값은 넣지 않았다.
+- ArcelorMittal 라이베리아(`gem-giomt:P100000128592`)는 매장량 7억 5,600만 t이 표에 있으나 추출본에 기준일과 지분 조정 여부가 없어 뺐다.
+- Southern Copper의 La Caridad는 광산과 제련소를 가리지 못해 이번에도 넣지 않았다.
 
 ## 값을 읽을 때
 
@@ -42,6 +59,7 @@
 - **Zgounder**: 2025년 은 483만 온스. 매장량 7,300만 온스(기준일 2025-09), 자원량 1억 온스(2025-06). 연 문서에 광석량이 없어 금속량만 넣었다.
 - **사우디**: Ma'aden 광산 9곳(Mansourah, Ad Duwayhi, Mahd Adh Dhahab, Al Amar, Sukhaybarat, Bulghah, As Suk, Al Ba'itha, Zabirah)은 보고서 저장소가 막혀 있다. Mansourah는 회사 보도자료에 자원량 1억 1,600만 t, 2.8 g/t, 1,040만 온스가 있으나 기준·기준일·구분이 없어 넣지 않았다. 검색에는 SRK의 추정 매장량 7,096만 t, 2.36 g/t, 540만 온스(2025-12-31)가 나온다(원문 미확인).
 - **이란**: Sarcheshmeh, Sungun, Miduk, Gol Gohar, Chadormalu를 찾아봤다. 보고 기준과 기준일이 없는 보도뿐이라 넣지 않았다. 나머지 광산은 찾아보지 않았다.
+- **Sukari**: SEC 공시로 채웠다. 2024년 값은 인수 뒤 4만 온스뿐이라 넣지 않았다.
 - **오만**: 우리 목록의 금속 시설은 Sohar 하나이고 제련소다.
 - **OCP 인광석 광산**은 우리 시설 목록에 없다. 새 시설은 만들지 않았다.
 - 알제리·튀니지·리비아의 철광산은 찾아보지 않았다.
@@ -110,13 +128,8 @@
 | `www.antofagasta.co.uk` | Los Pelambres, Centinela, Antucoya, Zaldívar |
 | `www.fresnilloplc.com` | Fresnillo, Herradura, Saucito, Juanicipio |
 | `reports.valterraplatinum.com` | Mogalakwena, Unki |
-| `www.anglogoldashanti.com`, `reports.anglogoldashanti.com` | Geita, Obuasi, Iduapriem, Siguiri, Cerro Vanguardia, Sukari |
 | `implats.co.za` | Impala(Rustenburg), Marula, Two Rivers, Mimosa |
-| `www.harmony.co.za`, `www.har.co.za` | Mponeng, Moab Khotsong |
-| `s202.q4cdn.com` | IAMGOLD Essakane |
 | `s203.q4cdn.com` | Allied Gold Sadiola, Bonikro, Agbaou |
-| `s23.q4cdn.com` | Hudbay Constancia |
-| `ir.sqm.com` | SQM Salar de Atacama |
 | `www.hochschildmining.com` | Inmaculada, San Jose, Mara Rosa |
 | `axvpvthrjz64.compat.objectstorage.me-jeddah-1.oraclecloud.com` | Ma'aden 광산 9곳의 생산량과 매장량 |
 | `www.managemgroup.com`, `www.ammc.ma` | Bou Azzer, Imiter, Guemassa |
@@ -125,11 +138,25 @@
 | `www.kommersant.ru`, `www.interfax.ru`, `ngs42.ru`, `vg-news.ru`, `dela.ru`, `nedradv.ru` | 위 석탄 표의 보도 원문 |
 | `senspdf.jse.co.za` | 허용돼 있으나 사이트가 403으로 거부. Kumba, Northam, Tharisa |
 
-SEC는 `SEC_CONTACT`가 없어 쓰지 않았다. 있으면 AngloGold, Allied, Hudbay, IAMGOLD, SQM, CSN을 채울 수 있다.
+SEC에는 `SEC_CONTACT`가 없어 직접 접속하지 않았다. 필요한 표는 총괄 세션이 받아 두었다.
 
 ## 넣지 않고 남긴 중요한 광산
 
-중남미는 49곳이라 50곳을 넘기지 않으려고 아래는 뺐다. 자료는 이미 허용된 문서에 있다.
+아프리카와 중남미가 모두 50곳이라 아래는 이름만 남긴다. 자료는 이미 받은 문서나 SEC 표에 있다.
+
+| 광산 | 회사 | 남긴 까닭 |
+|---|---|---|
+| Yanacocha | Newmont | 2025년 금 51만 5천 온스. 중남미에서 가장 먼저 넣을 곳 |
+| Constancia | Hudbay | 매장량 4억 8,710만 t, 구리 0.240% |
+| Cuiabá, Cerro Vanguardia | AngloGold Ashanti | 매장량 131만 온스, 70만 온스(92.5% 몫) |
+| Cerro Lindo | Nexa | 아연 광산. 매장량은 지분 83.55% |
+| Uchucchacua, El Brocal | Buenaventura | 은과 구리 |
+| Peña Colorada, Las Truchas | ArcelorMittal | 철광석. 라이베리아와 같은 이유로 기준 확인 필요 |
+| Iduapriem | AngloGold Ashanti | 가나. 매장량 215만 온스 |
+| Moab Khotsong, Doornkop, Tshepong | Harmony | 남아공 금광. Moab Khotsong 매장량 100 t |
+| Marikana, Rustenburg | Sibanye-Stillwater | 받은 표에 광산별 매장량이 없고 시설 이름도 맞지 않음 |
+
+앞서 뺀 중남미 광산:
 
 | 광산 | 회사 | 이유 |
 |---|---|---|
@@ -140,7 +167,7 @@ SEC는 `SEC_CONTACT`가 없어 쓰지 않았다. 있으면 AngloGold, Allied, Hu
 | Cerro Corona | Gold Fields | 채굴이 끝나 저장 광석만 처리 |
 | Aurora(가이아나) | Zijin | 2025년 금 4.5톤 |
 
-아프리카에서는 접속만 되면 Geita, Sishen, Impala, Mponeng, Essakane, Sadiola, Husab을 먼저 넣을 만하다. Simandou는 매장량이 공개됐지만 첫 출하가 2025-12라 연간 실적이 없어 뺐다.
+아프리카에서는 접속이 되면 Sishen, Impala, Sadiola, Husab을 먼저 볼 만하다. 다만 50곳이 찼으니 상한이나 다른 광산을 조정해야 한다. Simandou는 매장량이 공개됐지만 첫 출하가 2025-12라 연간 실적이 없어 뺐다.
 
 ## 총괄 세션이 할 일
 
@@ -150,7 +177,8 @@ SEC는 `SEC_CONTACT`가 없어 쓰지 않았다. 있으면 AngloGold, Allied, Hu
 
 ## 검증
 
-- 새로 넣은 값을 원문 텍스트와 대조했다. 473묶음 중 461묶음은 톤수·품위·금속량이 원문 한 줄에 함께 있었다. 나머지 12묶음은 표가 여러 줄로 나뉜 Kipushi·Zimplats·South Deep과 단위를 바꾼 Hotazel로, 직접 읽어 확인했다. 어느 광산의 값인지는 표를 보고 옮겼고 자동 대조로는 판정하지 않는다.
+- 새로 넣은 값을 원문 텍스트와 대조했다. 앞 단계의 473묶음 중 461묶음은 톤수·품위·금속량이 원문 한 줄에 함께 있었다. 나머지 12묶음은 표가 여러 줄로 나뉜 Kipushi·Zimplats·South Deep과 단위를 바꾼 Hotazel로, 직접 읽어 확인했다. 어느 광산의 값인지는 표를 보고 옮겼고 자동 대조로는 판정하지 않는다.
 - 광석량 × 품위와 공시 금속량이 5% 넘게 다른 값은 모두 원문의 반올림으로 설명된다.
+- SEC에서 옮긴 7곳은 받은 표의 한 줄과 값이 모두 일치하는지 자동으로 대조했다.
 - Zgounder는 원문을 직접 읽어 확인했다. 위 473묶음에는 들어 있지 않다.
 - 원본 보고서와 값을 옮긴 스크립트는 커밋하지 않았다.
