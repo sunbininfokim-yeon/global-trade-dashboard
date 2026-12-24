@@ -49,6 +49,11 @@ class NorthAmericaUpdates(unittest.TestCase):
             self.assertTrue(r["production"] or r["id"] in silent, r["id"])
             self.assertTrue(all(m["value"] > 0 and m["year"] >= 2023 for m in r["production"]))
         self.assertFalse(any(r["production"] for r in self.doc["power_plants"]))
+        self.assertEqual(sum(bool(r["production"]) for r in self.doc["facilities"]), 12)
+        # Company shares must say so. They are not the output of the whole mine.
+        for uid, word in (("ICMM02375", "72%"), ("ICMM04202", "61.5%"), ("ICMM04469", "61.5%")):
+            rows = next(r["production"] for r in self.doc["facilities"] if r["id"] == "icmm:" + uid)
+            self.assertTrue(rows and all(word in m["basis"] and "100%" in m["basis"] for m in rows))
 
     def test_power_fuel_is_reported_consumption(self):
         fuel = {(r["iso3"], r["fuel"], r["period"]): (r["value"], r["unit"]) for r in self.doc["power_fuel"]}
