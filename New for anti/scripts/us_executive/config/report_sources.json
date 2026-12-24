@@ -128,23 +128,6 @@
     },
     {
      "dept": "housing",
-     "series": "FHA 기금 연례보고서",
-     "type": "fiscal",
-     "title": "Annual Report to Congress: Financial Status of the FHA Mutual Mortgage Insurance Fund, FY 2026",
-     "url": "https://www.hud.gov/sites/default/files/Housing/documents/2026FHAAnnualReportMMIFund.pdf",
-     "date": "2026-11-16",
-     "publisher": "연방주택청 FHA"
-    },
-    {
-     "dept": "housing",
-     "series": "FHA 기금 분기보고서",
-     "type": "fiscal",
-     "title": "FHA Mutual Mortgage Insurance Fund Quarterly Report, Q2 FY 2026",
-     "url": "https://www.hud.gov/sites/default/files/Housing/documents/MMI-Qtrly-Q2-FY2026.pdf",
-     "publisher": "연방주택청 FHA"
-    },
-    {
-     "dept": "housing",
      "series": "노숙인 평가보고서 AHAR",
      "type": "statistics",
      "title": "2025 Annual Homelessness Assessment Report to Congress, Part 1",
@@ -524,7 +507,7 @@
    "pages": {
     "url": "https://bjs.ojp.gov/library/publications/list?page={n}",
     "from": 0,
-    "count": 12
+    "count": 3
    },
    "max": 400
   },
@@ -737,7 +720,7 @@
    "pages": {
     "url": "https://www.oig.dot.gov/type/audit-reports?page={n}",
     "from": 0,
-    "count": 4
+    "count": 2
    }
   },
   {
@@ -1019,7 +1002,8 @@
    "landing": {
     "match": "\\.htm$",
     "to": ".pdf"
-   }
+   },
+   "title_prefix": "Job Openings and Labor Turnover, "
   },
   {
    "id": "bls-eci",
@@ -1033,26 +1017,6 @@
     {
      "match": ".",
      "name_ko": "고용비용지수 ECI",
-     "type": "statistics"
-    }
-   ],
-   "landing": {
-    "match": "\\.htm$",
-    "to": ".pdf"
-   }
-  },
-  {
-   "id": "bls-prod2",
-   "dept": "labor",
-   "adapter": "list",
-   "url": "https://www.bls.gov/bls/news-release/prod2.htm",
-   "href": "archives/prod2_\\d{4}20(2[6-9]|[3-9]\\d)\\.htm",
-   "publisher": "노동통계국 BLS",
-   "fixed_type": "statistics",
-   "series": [
-    {
-     "match": ".",
-     "name_ko": "생산성·비용",
      "type": "statistics"
     }
    ],
@@ -1083,7 +1047,9 @@
    "publisher": "노동부 감찰관실",
    "fixed_type": "oversight",
    "title_from": "li",
-   "title_until": "\\s*Report No"
+   "title_until": "\\s*Report No",
+   "date_match": "Report No\\..*?\\(([^)]+)\\)",
+   "exclude": "^quality control review"
   },
   {
    "id": "dod-ig",
@@ -1104,7 +1070,7 @@
    "id": "bea-archive",
    "dept": "commerce",
    "adapter": "list",
-   "url": "https://www.bea.gov/news/archive",
+   "url": "https://www.bea.gov/news/archive?created_1=1",
    "href": "/news/20\\d\\d/.+",
    "publisher": "경제분석국 BEA",
    "fixed_type": "statistics",
@@ -1126,7 +1092,7 @@
     }
    ],
    "pages": {
-    "url": "https://www.bea.gov/news/archive?page={n}",
+    "url": "https://www.bea.gov/news/archive?created_1=1&page={n}",
     "from": 0,
     "count": 5
    }
@@ -1136,7 +1102,7 @@
    "dept": "energy",
    "adapter": "list",
    "url": "https://www.eia.gov/outlooks/steo/outlook.php",
-   "href": "archives/[a-z]{3}(2[6-9]|[3-9]\\d)\\.pdf$",
+   "href": "archives/[a-z]{3}(2[6-9]|3\\d)\\.pdf$",
    "publisher": "에너지정보청 EIA",
    "name": "Short-Term Energy Outlook",
    "fixed_type": "economy",
@@ -1183,7 +1149,8 @@
      "name_ko": "신규 주택 판매·착공",
      "type": "statistics"
     }
-   ]
+   ],
+   "date_before": true
   },
   {
    "id": "hud-mmi",
@@ -1193,7 +1160,29 @@
    "href": "20(2[5-9]|[3-9]\\d).*\\.pdf",
    "publisher": "연방주택청 FHA",
    "fixed_type": "fiscal",
-   "max": 12
+   "max": 12,
+   "retitle": [
+    {
+     "url": ".*?(20\\d\\d)FHAAnnualReport.*",
+     "title": "Annual Report to Congress: Financial Status of the FHA Mutual Mortgage Insurance Fund, FY \\1"
+    },
+    {
+     "url": ".*MMI-Qtrly-(Q\\d)-FY(20\\d\\d).*",
+     "title": "FHA Mutual Mortgage Insurance Fund Quarterly Report to Congress, FY \\2 \\1"
+    }
+   ],
+   "series": [
+    {
+     "match": "^Annual Report",
+     "name_ko": "FHA 상호주택담보보험기금 연례보고서",
+     "type": "fiscal"
+    },
+    {
+     "match": "Quarterly Report",
+     "name_ko": "FHA 기금 분기보고서",
+     "type": "fiscal"
+    }
+   ]
   },
   {
    "id": "hud-mandated",
@@ -1202,7 +1191,13 @@
    "url": "https://www.hud.gov/budget",
    "href": "(afr|report|plan|cj-fy|app-fy).*(20)?(2[6-9])",
    "publisher": "주택도시개발부 HUD",
-   "exclude": "policy requirements|allocations|eligib|^20\\d\\d reports"
+   "exclude": "policy requirements|allocations|eligib|^20\\d\\d reports",
+   "retitle": [
+    {
+     "url": ".*afr(20\\d\\d).*",
+     "title": "HUD Agency Financial Report, FY \\1"
+    }
+   ]
   },
   {
    "id": "ustr-301",
@@ -1213,14 +1208,15 @@
    "publisher": "USTR",
    "fixed_type": "trade",
    "year": "2026",
-   "title_prefix": "Section 301 Report: Structural Excess Capacity — ",
    "series": [
     {
      "match": ".",
      "name_ko": "301조 조사 보고서",
      "type": "trade"
     }
-   ]
+   ],
+   "feed_date": false,
+   "retitle": []
   },
   {
    "id": "eric",
@@ -1231,7 +1227,7 @@
     "US Department of Education",
     "National Center for Education Statistics"
    ],
-   "exclude": "study snapshot|appendi(x|ces)|technical (notes|documentation)|infographic",
+   "exclude": "study snapshot|appendi(x|ces)|technical (notes|documentation)|infographic|practice brief|ask an expert|fact sheet",
    "publisher": null
   },
   {
@@ -1239,7 +1235,7 @@
    "dept": "interior",
    "adapter": "usgs",
    "url": "https://pubs.usgs.gov/pubs-services/publication",
-   "series_in": "^(Circular|Fact Sheet|Professional Paper)$",
+   "series_in": "^(Circular|Fact Sheet)$",
    "publisher": "지질조사국 USGS",
    "type": "statistics"
   },
@@ -1248,7 +1244,7 @@
    "dept": "state",
    "adapter": "fr",
    "agency": "state-department",
-   "include": "^Report to Congress|Act Annual Report|Gifts to Federal Employees|^Determination|^Certification|Imposition of|Rescission of",
+   "include": "^Report to Congress|Accountability Act Annual Report|Gifts to Federal Employees",
    "exclude": "information collection",
    "publisher": "국무부 · 연방관보",
    "type": "trade"

@@ -79,6 +79,8 @@ _TITLE_NOISE = [
     re.compile(r"^(?:Featured Reports & Statements Image|DOCUMENTS RELEASED at .*?20\d\d)\s+", re.I),
     re.compile(rf"^(?:{_MONTHS}) \d{{1,2}}, 20\d\d\s+(?=\S)"),
     re.compile(r"\s*(?:Date Published|Share: Facebook)\b.*$"),
+    re.compile(r"^More\s*:\s*"),
+    re.compile(r"\s*\(\s*PDF\s*\)\s*$", re.I),
     re.compile(r"\s*(?:Read (?:now|more)|Learn more|PDF document|:\s*PDF Format|[\[(]?\bPDF\b[\])]?)\s*$", re.I),
 ]
 
@@ -291,8 +293,16 @@ def list_page(source: dict, url: str) -> List[dict]:
             title = text.clean(box.get_text(" ")) if box else ""
         near = text.clean(box.get_text(" ")) if box else ""
         when = url_date(target) or parse_date(near[:400])
-        if source.get("title_near"):
-            title = near
+        if source.get("date_match"):  # the row holds several dates; this one is the release
+            stamp = re.search(source["date_match"], near)
+            when = parse_date(stamp.group(1)) if stamp else None
+        elif source.get("date_before"):  # "Monday, November 30, 2026" on the line above the link
+            when = parse_date(anchor.find_previous(string=_LONG_DATE))
+        elif source.get("feed_date") is False:
+            when = None
+        if source.get("title_near"):  # GAO: topic and headline are separate links in one row
+            rest = near.removeprefix(title).strip()
+            title = f"{title}: {rest}" if near.startswith(title) and rest and not rest.startswith("GAO-") else near
         if source.get("title_until"):
             title = re.split(source["title_until"], title)[0]
         if source.get("quarter"):  # "4th Quarter" under a year heading
@@ -395,7 +405,7 @@ def from_oversight(source: dict, pages: int) -> List[dict]:
 
 _LETTER = re.compile(r"(?=\bEC-\d+\. )")
 _NOT_A_REPORT = re.compile(r"DDTC|RSAT|final rule|temporary rule|interim|Final Regulation|airworthiness|invitation|proposed legislation|"
-                           r"legislative proposal|Transmittal No|Notification Number", re.I)
+                           r"legislative proposal|IRB only|No FEAR|Transmittal No|Notification Number", re.I)
 
 
 def record_reports(page: str, depts: List[str]) -> List[dict]:
@@ -412,7 +422,10 @@ def record_reports(page: str, depts: List[str]) -> List[dict]:
             continue
         name = re.search(r"``(.+?)''", match.group(3))
         title = name.group(1) if name else re.sub(r"^(?:the |an? )?(?:Department(?:'s| of \w+(?:'s)?) )?", "", match.group(3))
-        title = title.strip(" ,;")
+        title = re.sub(r"^(?:Department )?Report (?:Number:? ?\d+[,;]?|titled:?|Title:)\s*", "", title).strip(" ,;")
+        title = re.sub(r"^Report Title:\s*", "", title)
+        if len(title) < 12:
+            continue
         out.append({"number": match.group(1), "dept": dept, "title": title[:1].upper() + title[1:],
                     "letter": letter.replace("``", '"').replace("''", '"')})
     return out
@@ -477,9 +490,9 @@ def from_eric(source: dict) -> List[dict]:
         for publisher in source["publishers"]:
             data = web.get_json(web.query("https://api.ies.ed.gov/eric/", {
                 "search": f'publisher:"{publisher}" AND publicationdateyear:{year}', "format": "json", "rows": 200,
-                "fields": "id,title,description,publicationdate,source"}))
+                "fields": "id,title,description,publicationdate,publicationtype,source"}))
             for doc in data["response"]["docs"]:
-                if not _allowed(source, doc["title"]):
+                if not _allowed(source, doc["title"]) or not any(re.match("Reports|Numerical", t) for t in doc.get("publicationtype") or []):
                     continue
                 when = str(doc.get("publicationdate") or year)[:10].removesuffix("-00").removesuffix("-00")
                 summary = text.clean(doc.get("description") or "")

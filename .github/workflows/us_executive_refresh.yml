@@ -9,6 +9,9 @@ on:
   schedule:
     - cron: '41 11,21 * * *'
   workflow_dispatch:
+  push:  # TEMPORARY backfill
+    branches: [claude/optimistic-rubin-2u95wi]
+    paths: ['New for anti/scripts/us_executive/us_exec/**', 'New for anti/scripts/us_executive/config/**', 'New for anti/scripts/us_executive/run.txt']
 
 permissions:
   contents: write
