@@ -1,0 +1,2125 @@
+{
+ "schema_version": "1",
+ "note": "부처별 보고서 출처. series 의 match 가 맞으면 '주요 보고서'로 묶인다. pinned 는 목록 페이지를 기계가 읽을 수 없는 대표 보고서의 공식 URL -- 새 판이 나오면 여기 한 줄을 더한다. 자동 접근을 거부하는 사이트(commerce.gov, state.gov, huduser.gov, hudoig.gov, oig.ed.gov, stateoig.gov, oversight.gov)는 우회하지 않고 cmr 과 pinned 링크로 채운다.",
+ "sources": [
+  {
+   "id": "pinned",
+   "adapter": "pinned",
+   "items": [
+    {
+     "dept": "white-house",
+     "series": "국가안보전략 NSS",
+     "type": "strategy",
+     "title": "National Security Strategy of the United States of America (November 2025)",
+     "url": "https://www.whitehouse.gov/wp-content/uploads/2025/12/2025-National-Security-Strategy.pdf",
+     "publisher": "The White House"
+    },
+    {
+     "dept": "white-house",
+     "series": "국가 사이버전략",
+     "type": "strategy",
+     "title": "President Trump's Cyber Strategy for America",
+     "url": "https://www.whitehouse.gov/wp-content/uploads/2026/03/President-Trumps-Cyber-Strategy-for-America.pdf",
+     "date": "2026-03-06",
+     "publisher": "The White House"
+    },
+    {
+     "dept": "white-house",
+     "series": "대통령 예산안",
+     "type": "fiscal",
+     "title": "Budget of the U.S. Government, Fiscal Year 2027",
+     "url": "https://www.whitehouse.gov/wp-content/uploads/2026/04/budget_fy2027.pdf",
+     "date": "2026-04-03",
+     "publisher": "OMB"
+    },
+    {
+     "dept": "white-house",
+     "series": "예산 중간수정 MSR",
+     "type": "fiscal",
+     "title": "Mid-Session Review, Fiscal Year 2027",
+     "url": "https://www.whitehouse.gov/wp-content/uploads/2026/09/MSR_2027.pdf",
+     "publisher": "OMB"
+    },
+    {
+     "dept": "white-house",
+     "series": "연례 위협평가",
+     "type": "strategy",
+     "title": "2026 Annual Threat Assessment of the U.S. Intelligence Community",
+     "url": "https://www.odni.gov/12654/2026-annual-threat-assessment-of-the-u-s-intelligence-community/",
+     "date": "2026-03-18",
+     "publisher": "국가정보국 ODNI"
+    },
+    {
+     "dept": "defense",
+     "series": "국방전략 NDS",
+     "type": "strategy",
+     "title": "2026 National Defense Strategy",
+     "url": "https://media.defense.gov/2026/Jan/23/2003864773/-1/-1/0/2026-NATIONAL-DEFENSE-STRATEGY.PDF",
+     "date": "2026-01-23",
+     "publisher": "Department of War"
+    },
+    {
+     "dept": "defense",
+     "series": "중국 군사력 보고서",
+     "type": "strategy",
+     "title": "Military and Security Developments Involving the People's Republic of China 2025",
+     "url": "https://media.defense.gov/2025/Dec/23/2003849070/-1/-1/1/annual-report-to-congress-military-and-security-developments-involving-the-peoples-republic-of-china-2025.pdf",
+     "date": "2025-12-23",
+     "publisher": "Department of War"
+    },
+    {
+     "dept": "treasury",
+     "series": "CFIUS 연례보고서",
+     "type": "trade",
+     "title": "CFIUS Annual Report to Congress, Calendar Year 2025",
+     "url": "https://www.cfius.gov/files/2025-cfius-annual-report.pdf",
+     "publisher": "외국인투자심의위 CFIUS"
+    },
+    {
+     "dept": "treasury",
+     "series": "국제금융기구 NAC 보고서",
+     "type": "trade",
+     "title": "National Advisory Council on International Monetary and Financial Policies Report, 2026",
+     "url": "https://home.treasury.gov/system/files/136/2026-NAC-Report.pdf",
+     "publisher": "재무부 국제국"
+    },
+    {
+     "dept": "treasury",
+     "series": "부처 전략계획",
+     "type": "other",
+     "title": "Treasury Strategic Plan 2026-2030",
+     "url": "https://home.treasury.gov/system/files/266/Treasury_Strategic_Plan_2026-2030.pdf",
+     "publisher": "재무부"
+    },
+    {
+     "dept": "state",
+     "series": "인신매매 보고서 TIP",
+     "type": "trade",
+     "title": "2026 Trafficking in Persons Report",
+     "url": "https://www.state.gov/reports/2026-trafficking-in-persons-report",
+     "date": "2026-10-08",
+     "publisher": "국무부"
+    },
+    {
+     "dept": "justice",
+     "series": "국가 마약위협평가 NDTA",
+     "type": "strategy",
+     "title": "2025 National Drug Threat Assessment",
+     "url": "https://www.dea.gov/documents/2025/2025-05/2025-05-13/national-drug-threat-assessment",
+     "date": "2025-05-15",
+     "publisher": "마약단속국 DEA"
+    },
+    {
+     "dept": "interior",
+     "series": "광물자원 요약 MCS",
+     "type": "statistics",
+     "title": "Mineral Commodity Summaries 2026",
+     "url": "https://pubs.usgs.gov/publication/mcs2026",
+     "publisher": "지질조사국 USGS"
+    },
+    {
+     "dept": "energy",
+     "series": "전력망 신뢰도 보고서",
+     "type": "economy",
+     "title": "Resource Adequacy Report: Evaluating the Reliability and Security of the United States Electric Grid",
+     "url": "https://www.energy.gov/sites/default/files/2025-07/DOE%20Final%20EO%20Report%20(FINAL%20JULY%207).pdf",
+     "date": "2025-07-07",
+     "publisher": "에너지부"
+    },
+    {
+     "dept": "housing",
+     "series": "노숙인 평가보고서 AHAR",
+     "type": "statistics",
+     "title": "2025 Annual Homelessness Assessment Report to Congress, Part 1",
+     "url": "https://www.huduser.gov/portal/sites/default/files/pdf/2025-AHAR-Part-1.pdf",
+     "date": "2026-05-29",
+     "publisher": "주택도시개발부 HUD"
+    },
+    {
+     "dept": "transportation",
+     "series": "부처 전략계획",
+     "type": "other",
+     "title": "DOT Strategic Plan FY 2026-2030",
+     "url": "https://www.transportation.gov/mission/dot-strategic-plan-fy2026-2030",
+     "publisher": "교통부"
+    },
+    {
+     "dept": "education",
+     "series": "교육현황 보고서",
+     "type": "statistics",
+     "title": "The Condition of Education 2026",
+     "url": "https://nces.ed.gov/use-work/resource-library/report/compendium/condition-education-2026",
+     "publisher": "교육통계센터 NCES"
+    },
+    {
+     "dept": "education",
+     "series": "학업성취도 NAEP",
+     "type": "statistics",
+     "title": "2025 NAEP Long-Term Trend Assessment Results: Reading and Mathematics for Ages 9 and 13",
+     "url": "https://nces.ed.gov/use-work/resource-library/report/statistical-analysis-report/2025-naep-long-term-trend-assessment-results-reading-and-mathematics-ages-9-and-13",
+     "date": "2026-06-10",
+     "publisher": "교육통계센터 NCES"
+    },
+    {
+     "dept": "state",
+     "series": "투자환경 보고서",
+     "type": "economy",
+     "title": "2026 Investment Climate Statements",
+     "url": "https://www.state.gov/reports/2026-investment-climate-statements",
+     "date": "2026-09-29",
+     "publisher": "국무부 경제국"
+    },
+    {
+     "dept": "state",
+     "series": "재정투명성 보고서",
+     "type": "fiscal",
+     "title": "2026 Fiscal Transparency Report",
+     "url": "https://www.state.gov/reports/2026-fiscal-transparency-report",
+     "date": "2026-08-11",
+     "publisher": "국무부 경제국"
+    },
+    {
+     "dept": "state",
+     "series": "국별 테러 보고서",
+     "type": "strategy",
+     "title": "Country Reports on Terrorism 2024",
+     "url": "https://www.state.gov/country-reports-on-terrorism-2",
+     "date": "2026-05-01",
+     "publisher": "국무부 대테러국"
+    },
+    {
+     "dept": "state",
+     "series": "야생동물 밀매 보고서",
+     "type": "trade",
+     "title": "2026 END Wildlife Trafficking Report",
+     "url": "https://www.state.gov/2026-end-wildlife-trafficking-report",
+     "date": "2026-06-01",
+     "publisher": "국무부"
+    },
+    {
+     "dept": "state",
+     "series": "연례 재무보고서 AFR",
+     "type": "fiscal",
+     "title": "U.S. Department of State Agency Financial Report, Fiscal Year 2026",
+     "url": "https://www.state.gov/wp-content/uploads/2026/12/DOS-AFR-2026-508.pdf",
+     "date": "2026-11",
+     "publisher": "국무부"
+    },
+    {
+     "dept": "education",
+     "series": "연례 재무보고서 AFR",
+     "type": "fiscal",
+     "title": "U.S. Department of Education FY 2026 Agency Financial Report",
+     "url": "https://www.ed.gov/media/document/2026-agency-financial-report-114876.pdf",
+     "date": "2026-11-16",
+     "publisher": "교육부"
+    },
+    {
+     "dept": "education",
+     "series": "장애학생교육법 IDEA 연례보고서",
+     "type": "statutory",
+     "title": "47th Annual Report to Congress on the Implementation of the Individuals with Disabilities Education Act",
+     "url": "https://www.ed.gov/media/document/2025-47th-annual-report-congress-implementation-of-idea-june-2026-114247.pdf",
+     "date": "2026-06",
+     "publisher": "교육부 특수교육국"
+    },
+    {
+     "dept": "ustr",
+     "series": "스페셜 301 보고서",
+     "type": "trade",
+     "title": "2026 Special 301 Report",
+     "url": "https://ustr.gov/sites/default/files/files/Press/Releases/2026/2026%20Special%20301%20Report.pdf",
+     "date": "2026-04-30",
+     "publisher": "USTR"
+    },
+    {
+     "dept": "ustr",
+     "series": "301조 조사 보고서",
+     "type": "trade",
+     "title": "Section 301 Report: Failure to Impose and Enforce a Forced Labor Import Prohibition (60 economies)",
+     "url": "https://ustr.gov/sites/default/files/files/Press/Releases/2026/USTR%20Report%20Sec%20301%20FL%20301%206-2-26%20FINAL%20for%20upload.pdf",
+     "date": "2026-06-02",
+     "publisher": "USTR"
+    },
+    {
+     "dept": "ustr",
+     "series": "301조 조사 보고서",
+     "type": "trade",
+     "title": "Section 301 Determinations: Mexico, Structural Excess Capacity and Production in Manufacturing Sectors",
+     "url": "https://ustr.gov/about/policy-offices/press-office/press-releases/2026/december/ustr-makes-determinations-section-301-investigation-mexico-relating-structural-excess-capacity-and",
+     "date": "2026-12",
+     "publisher": "USTR"
+    }
+   ]
+  },
+  {
+   "id": "wh-cea",
+   "dept": "white-house",
+   "adapter": "list",
+   "url": "https://www.whitehouse.gov/cea/",
+   "href": "whitehouse\\.gov/(wp-content/uploads/.*\\.pdf|(releases|research|articles)/.+/.+)",
+   "publisher": "Council of Economic Advisers",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah"
+  },
+  {
+   "id": "wh-research",
+   "dept": "white-house",
+   "adapter": "list",
+   "url": "https://www.whitehouse.gov/research/",
+   "href": "whitehouse\\.gov/(wp-content/uploads/.*\\.pdf|research/.+/.+)",
+   "publisher": "The White House",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "pages": {
+    "url": "https://www.whitehouse.gov/research/page/{n}/",
+    "from": 1,
+    "count": 3
+   },
+   "max": 400
+  },
+  {
+   "id": "gpo-erp",
+   "dept": "white-house",
+   "adapter": "feed",
+   "url": "https://www.govinfo.gov/rss/erp.xml",
+   "publisher": "GovInfo",
+   "include": "\\(202[4-9]\\)|202[4-9]$",
+   "series": [
+    {
+     "match": "Economic Report of the President",
+     "name_ko": "대통령 경제보고서",
+     "type": "economy"
+    }
+   ],
+   "feed_date": false,
+   "landing": {
+    "match": "app/details/(ERP-\\d+)$",
+    "to": "content/pkg/\\1/pdf/\\1.pdf"
+   }
+  },
+  {
+   "id": "odni",
+   "dept": "white-house",
+   "adapter": "feed",
+   "url": "https://www.odni.gov/feed/",
+   "publisher": "국가정보국 ODNI",
+   "include": "assessment|report|strategy|estimate",
+   "exclude": "semiannual|IC IG|job|statement|fear|FOIA|UAP|PURSUE|privacy|CDA \\d",
+   "max": 25,
+   "series": [
+    {
+     "match": "Annual Threat Assessment",
+     "name_ko": "연례 위협평가",
+     "type": "strategy"
+    }
+   ]
+  },
+  {
+   "id": "ustr-2026",
+   "dept": "ustr",
+   "adapter": "list",
+   "url": "https://ustr.gov/about/policy-offices/press-office/reports-and-publications/{year}",
+   "href": "\\.pdf$",
+   "publisher": "USTR",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah|contingency|shutdown",
+   "type": "trade",
+   "fixed_type": "trade",
+   "series": [
+    {
+     "match": "National Trade Estimate",
+     "name_ko": "국별 무역장벽보고서 NTE",
+     "type": "trade"
+    },
+    {
+     "match": "Trade Policy Agenda",
+     "name_ko": "무역정책 의제·연례보고서",
+     "type": "trade"
+    },
+    {
+     "match": "Special 301",
+     "name_ko": "스페셜 301 보고서",
+     "type": "trade"
+    },
+    {
+     "match": "WTO Compliance",
+     "name_ko": "WTO 이행 보고서",
+     "type": "trade"
+    },
+    {
+     "match": "Notorious Markets",
+     "name_ko": "악명 높은 시장 보고서",
+     "type": "trade"
+    }
+   ],
+   "year": "2026",
+   "label": "USTR · 2026년 보고서"
+  },
+  {
+   "id": "ustr-2025",
+   "dept": "ustr",
+   "adapter": "list",
+   "url": "https://ustr.gov/about/policy-offices/press-office/reports-and-publications/2025",
+   "href": "\\.pdf$",
+   "publisher": "USTR",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah|contingency|shutdown",
+   "fixed_type": "trade",
+   "series": [
+    {
+     "match": "National Trade Estimate",
+     "name_ko": "국별 무역장벽보고서 NTE",
+     "type": "trade"
+    },
+    {
+     "match": "Trade Policy Agenda",
+     "name_ko": "무역정책 의제·연례보고서",
+     "type": "trade"
+    },
+    {
+     "match": "Special 301",
+     "name_ko": "스페셜 301 보고서",
+     "type": "trade"
+    },
+    {
+     "match": "WTO Compliance",
+     "name_ko": "WTO 이행 보고서",
+     "type": "trade"
+    },
+    {
+     "match": "Notorious Markets",
+     "name_ko": "악명 높은 시장 보고서",
+     "type": "trade"
+    }
+   ],
+   "year": "2025",
+   "label": "USTR · 2025년 보고서"
+  },
+  {
+   "id": "ust-qra",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://home.treasury.gov/policy-issues/financing-the-government/quarterly-refunding/most-recent-quarterly-refunding-documents",
+   "href": "press-releases/|\\.pdf",
+   "publisher": "재무부 부채관리실",
+   "fixed_type": "fiscal",
+   "series": [
+    {
+     "match": "Refunding Statement|^Policy Statement",
+     "name_ko": "분기 리펀딩 성명 QRA",
+     "type": "fiscal"
+    },
+    {
+     "match": "Borrowing Estimates|Financing Estimates",
+     "name_ko": "분기 차입 추정 QRA",
+     "type": "fiscal"
+    },
+    {
+     "match": "TBAC|Borrowing Advisory Committee|Report to the Secretary|Committee Charge|Presentation|Discussion Charts",
+     "name_ko": "TBAC 보고서",
+     "type": "fiscal"
+    },
+    {
+     "match": "Primary Dealer|Auction Size Survey",
+     "name_ko": "프라이머리 딜러 설문",
+     "type": "fiscal"
+    },
+    {
+     "match": "Sources and Uses",
+     "name_ko": "자금 조달·사용표",
+     "type": "fiscal"
+    },
+    {
+     "match": "Auction Schedule|Buyback Schedule",
+     "name_ko": "입찰·바이백 일정",
+     "type": "fiscal"
+    }
+   ],
+   "retitle": [
+    {
+     "url": ".*TBACCharge(\\d)(Q\\d)(20\\d\\d).*",
+     "title": "TBAC Presentation to Treasury: Charge \\1, \\3 \\2"
+    },
+    {
+     "url": ".*CombinedCharges\\w*?(Q\\d)(20\\d\\d).*",
+     "title": "TBAC Combined Charges, \\2 \\1"
+    },
+    {
+     "url": ".*Tentative-?AuctionSchedule(Q\\d)(20\\d\\d).*",
+     "title": "Tentative Auction Schedule, \\2 \\1"
+    },
+    {
+     "url": ".*Tentative-?Buyback-?Schedule(Q\\d)(20\\d\\d).*",
+     "title": "Tentative Buyback Schedule, \\2 \\1"
+    }
+   ],
+   "label": "재무부 · 최근 분기 국채발행계획 문서"
+  },
+  {
+   "id": "ust-fx",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://home.treasury.gov/policy-issues/international/macroeconomic-and-foreign-exchange-policies-of-major-trading-partners-of-the-united-states",
+   "href": "\\.pdf",
+   "publisher": "재무부 국제국",
+   "fixed_type": "trade",
+   "max": 6,
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "환율보고서",
+     "type": "trade"
+    }
+   ],
+   "title_prefix": "Macroeconomic and Foreign Exchange Policies of Major Trading Partners: ",
+   "exclude": "authorizing statute",
+   "label": "재무부 · 환율보고서"
+  },
+  {
+   "id": "ofr",
+   "dept": "treasury",
+   "adapter": "feed",
+   "url": "https://www.financialresearch.gov/reports/feed.rss",
+   "publisher": "금융조사국 OFR",
+   "series": [
+    {
+     "match": "Annual Report",
+     "name_ko": "OFR 금융안정 연례보고서",
+     "type": "fiscal"
+    }
+   ]
+  },
+  {
+   "id": "fiscal-service",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://fiscal.treasury.gov/resources/reports-statements",
+   "href": "reports-statements/.+|\\.pdf",
+   "publisher": "재정서비스국",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah|current value of funds|sureties",
+   "type": "fiscal"
+  },
+  {
+   "id": "war-budget",
+   "dept": "defense",
+   "adapter": "list",
+   "url": "https://comptroller.war.gov/Budget-Materials/",
+   "href": "\\.pdf",
+   "publisher": "국방 회계감사관실",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "type": "fiscal",
+   "fixed_type": "fiscal",
+   "max": 30
+  },
+  {
+   "id": "bjs",
+   "dept": "justice",
+   "adapter": "list",
+   "url": "https://bjs.ojp.gov/library/publications/list",
+   "href": "bjs\\.ojp\\.gov/library/publications/(?!list|forthcoming).+",
+   "publisher": "사법통계국 BJS",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah|^errata",
+   "fixed_type": "statistics",
+   "pages": {
+    "url": "https://bjs.ojp.gov/library/publications/list?page={n}",
+    "from": 0,
+    "count": 3
+   },
+   "max": 400
+  },
+  {
+   "id": "bea",
+   "dept": "commerce",
+   "adapter": "feed",
+   "url": "https://apps.bea.gov/rss/rss.xml",
+   "publisher": "경제분석국 BEA",
+   "type": "statistics",
+   "fixed_type": "statistics",
+   "series": [
+    {
+     "match": "^GDP",
+     "name_ko": "GDP 발표",
+     "type": "statistics"
+    },
+    {
+     "match": "Personal Income and Outlays",
+     "name_ko": "개인소득·지출 PCE",
+     "type": "statistics"
+    },
+    {
+     "match": "International Trade in Goods",
+     "name_ko": "상품·서비스 무역",
+     "type": "statistics"
+    }
+   ]
+  },
+  {
+   "id": "bis-annual",
+   "dept": "commerce",
+   "adapter": "list",
+   "url": "https://www.bis.gov/about-bis/annual-reports",
+   "href": "\\.pdf|/documents/",
+   "publisher": "산업안보국 BIS",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "fixed_type": "trade"
+  },
+  {
+   "id": "bls-reports",
+   "dept": "labor",
+   "adapter": "list",
+   "url": "https://www.bls.gov/opub/reports/home.htm",
+   "href": "/opub/reports/(?!home|archive|about).+/",
+   "publisher": "노동통계국 BLS",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "fixed_type": "statistics"
+  },
+  {
+   "id": "dol",
+   "dept": "labor",
+   "adapter": "feed",
+   "url": "https://www.dol.gov/rss/releases.xml",
+   "publisher": "노동부",
+   "include": "report|claims|strategy"
+  },
+  {
+   "id": "hhs",
+   "dept": "health",
+   "adapter": "feed",
+   "url": "https://www.hhs.gov/rss/news.xml",
+   "publisher": "보건복지부",
+   "include": "report|strategy|assessment|plan\\b|review"
+  },
+  {
+   "id": "eia-press",
+   "dept": "energy",
+   "adapter": "feed",
+   "url": "https://www.eia.gov/rss/press_rss.xml",
+   "publisher": "에너지정보청 EIA",
+   "fixed_type": "economy",
+   "series": [
+    {
+     "match": "Annual Energy Outlook",
+     "name_ko": "연간 에너지 전망 AEO",
+     "type": "economy"
+    }
+   ]
+  },
+  {
+   "id": "eia-today",
+   "dept": "energy",
+   "adapter": "feed",
+   "url": "https://www.eia.gov/rss/todayinenergy.xml",
+   "publisher": "에너지정보청 EIA",
+   "fixed_type": "economy",
+   "max": 15
+  },
+  {
+   "id": "dot-bts",
+   "dept": "transportation",
+   "adapter": "list",
+   "url": "https://www.bts.gov/newsroom",
+   "href": "/newsroom/.+",
+   "publisher": "교통통계국 BTS",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah|^newsroom",
+   "fixed_type": "statistics"
+  },
+  {
+   "id": "vaoig",
+   "dept": "veterans",
+   "adapter": "list",
+   "url": "https://www.vaoig.gov/reports/all",
+   "href": "/reports/[a-z-]+/.+",
+   "publisher": "보훈부 감찰관실",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah|dashboard|highlights|fraud watch",
+   "fixed_type": "oversight",
+   "pages": {
+    "url": "https://www.vaoig.gov/reports/all?page={n}",
+    "from": 0,
+    "count": 20
+   },
+   "max": 400
+  },
+  {
+   "id": "dhs-oig",
+   "dept": "homeland",
+   "adapter": "list",
+   "url": "https://www.oig.dhs.gov/reports/audits-inspections-and-evaluations",
+   "href": "/reports/20\\d\\d/.+|assets/.*\\.pdf",
+   "publisher": "국토안보부 감찰관실",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "fixed_type": "oversight",
+   "max": 400,
+   "pages": {
+    "url": "https://www.oig.dhs.gov/reports/audits-inspections-and-evaluations?page={n}",
+    "from": 0,
+    "count": 6
+   }
+  },
+  {
+   "id": "dhs-ohss",
+   "dept": "homeland",
+   "adapter": "list",
+   "url": "https://ohss.dhs.gov/about-our-data/recurring-publications",
+   "href": "ohss\\.dhs\\.gov/topics/.+",
+   "publisher": "국토안보통계실 OHSS",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "fixed_type": "statistics"
+  },
+  {
+   "id": "doj-oig",
+   "dept": "justice",
+   "adapter": "list",
+   "url": "https://oig.justice.gov/reports",
+   "href": "/reports/(?!type|component).+",
+   "publisher": "법무부 감찰관실",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah",
+   "fixed_type": "oversight",
+   "max": 400,
+   "pages": {
+    "url": "https://oig.justice.gov/reports?page={n}",
+    "from": 0,
+    "count": 15
+   }
+  },
+  {
+   "id": "doi-oig",
+   "dept": "interior",
+   "adapter": "list",
+   "url": "https://www.doioig.gov/reports",
+   "href": "/reports/[a-z-]+/.+",
+   "publisher": "내무부 감찰관실",
+   "exclude": "^(all )?(reports?|publications?|strategic plan|annual reports?|browse.*|no fear.*|foia.*|archive|see more|search.*|here|\\d{4})$|no fear|foia|privacy|accessib|elijah|dashboard",
+   "fixed_type": "oversight",
+   "max": 400,
+   "pages": {
+    "url": "https://www.doioig.gov/reports?page={n}",
+    "from": 0,
+    "count": 12
+   }
+  },
+  {
+   "id": "hhs-oig",
+   "dept": "health",
+   "adapter": "list",
+   "url": "https://oig.hhs.gov/reports/all/",
+   "href": "/reports/all/20\\d\\d/.+",
+   "publisher": "보건복지부 감찰관실",
+   "fixed_type": "oversight",
+   "max": 400,
+   "pages": {
+    "url": "https://oig.hhs.gov/reports/all/?page={n}",
+    "from": 1,
+    "count": 15
+   }
+  },
+  {
+   "id": "mmwr",
+   "dept": "health",
+   "adapter": "list",
+   "url": "https://www.cdc.gov/mmwr/index.html",
+   "href": "/mmwr/volumes/.+\\.htm",
+   "publisher": "질병통제예방센터 CDC",
+   "fixed_type": "statistics",
+   "max": 15,
+   "exclude": "^(erratum|notice)"
+  },
+  {
+   "id": "dot-oig",
+   "dept": "transportation",
+   "adapter": "list",
+   "url": "https://www.oig.dot.gov/type/audit-reports",
+   "href": "/library-item/\\d+",
+   "publisher": "교통부 감찰관실",
+   "fixed_type": "oversight",
+   "max": 400,
+   "exclude": "^audit (initiated|announcement)",
+   "pages": {
+    "url": "https://www.oig.dot.gov/type/audit-reports?page={n}",
+    "from": 0,
+    "count": 2
+   }
+  },
+  {
+   "id": "doe-oig",
+   "dept": "energy",
+   "adapter": "list",
+   "url": "https://www.energy.gov/ig/listings/latest-reports-and-news",
+   "href": "/ig/articles/.+",
+   "publisher": "에너지부 감찰관실",
+   "fixed_type": "oversight",
+   "max": 400,
+   "exclude": "semiannual|organizational assessment",
+   "pages": {
+    "url": "https://www.energy.gov/ig/listings/latest-reports-and-news?page={n}",
+    "from": 0,
+    "count": 10
+   }
+  },
+  {
+   "id": "ust-qra-statement",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://home.treasury.gov/policy-issues/financing-the-government/quarterly-refunding/quarterly-refunding-archives/official-remarks-on-quarterly-refunding-by-calendar-year",
+   "href": "press-releases/[a-z]+\\d+",
+   "publisher": "재무부 부채관리실",
+   "fixed_type": "fiscal",
+   "quarter": "Quarterly Refunding Statement",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "분기 리펀딩 성명 QRA",
+     "type": "fiscal"
+    }
+   ],
+   "label": "재무부 · 분기 국채발행계획 성명"
+  },
+  {
+   "id": "ust-qra-estimates",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://home.treasury.gov/policy-issues/financing-the-government/quarterly-refunding/quarterly-refunding-archives/quarterly-refunding-financing-estimates-by-calendar-year",
+   "href": "press-releases/[a-z]+\\d+",
+   "publisher": "재무부 부채관리실",
+   "fixed_type": "fiscal",
+   "quarter": "Marketable Borrowing Estimates",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "분기 차입 추정 QRA",
+     "type": "fiscal"
+    }
+   ],
+   "label": "재무부 · 차입 전망"
+  },
+  {
+   "id": "ust-qra-tbac-report",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://home.treasury.gov/policy-issues/financing-the-government/quarterly-refunding/quarterly-refunding-archives/treasury-borrowing-advisory-committee-report-to-the-secretary-by-calendar-year",
+   "href": "press-releases/[a-z]+\\d+",
+   "publisher": "재무부 부채관리실",
+   "fixed_type": "fiscal",
+   "quarter": "TBAC Report to the Secretary",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "TBAC 보고서",
+     "type": "fiscal"
+    }
+   ],
+   "label": "TBAC · 장관 앞 보고서"
+  },
+  {
+   "id": "ust-qra-tbac-minutes",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://home.treasury.gov/policy-issues/financing-the-government/quarterly-refunding/quarterly-refunding-archives/treasury-borrowing-advisory-committee-meeting-minutes-by-calendar-year",
+   "href": "press-releases/[a-z]+\\d+",
+   "publisher": "재무부 부채관리실",
+   "fixed_type": "fiscal",
+   "quarter": "TBAC Meeting Minutes",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "TBAC 보고서",
+     "type": "fiscal"
+    }
+   ],
+   "label": "TBAC · 회의록"
+  },
+  {
+   "id": "ust-qra-tbac-charts",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://home.treasury.gov/policy-issues/financing-the-government/quarterly-refunding/quarterly-refunding-archives/treasury-borrowing-advisory-committee-discussion-charts-by-calendar-year",
+   "href": "files/221/.*\\.pdf",
+   "publisher": "재무부 부채관리실",
+   "fixed_type": "fiscal",
+   "quarter": "TBAC Discussion Charts",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "TBAC 보고서",
+     "type": "fiscal"
+    }
+   ],
+   "label": "TBAC · 토의 차트"
+  },
+  {
+   "id": "ust-qra-tbac-tables",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://home.treasury.gov/policy-issues/financing-the-government/quarterly-refunding/quarterly-refunding-archives/tbac-recommended-financing-tables-by-calendar-year",
+   "href": "files/221/.*\\.pdf",
+   "publisher": "재무부 부채관리실",
+   "fixed_type": "fiscal",
+   "quarter": "TBAC Recommended Financing Table",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "TBAC 보고서",
+     "type": "fiscal"
+    }
+   ],
+   "label": "TBAC · 권고 조달표"
+  },
+  {
+   "id": "ust-qra-economy",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://home.treasury.gov/policy-issues/financing-the-government/quarterly-refunding/quarterly-refunding-archives/office-of-economic-policy-statements-to-tbac",
+   "href": "press-releases/[a-z]+\\d+",
+   "publisher": "재무부 부채관리실",
+   "fixed_type": "fiscal",
+   "quarter": "Economy Statement for TBAC",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "TBAC 보고서",
+     "type": "fiscal"
+    }
+   ],
+   "label": "재무부 · TBAC 경제 성명"
+  },
+  {
+   "id": "esmis-wasde",
+   "dept": "agriculture",
+   "adapter": "list",
+   "url": "https://esmis.nal.usda.gov/publication/world-agricultural-supply-and-demand-estimates",
+   "href": "release-files/.*\\.pdf",
+   "publisher": "농무부 USDA",
+   "fixed_type": "statistics",
+   "name": "World Agricultural Supply and Demand Estimates",
+   "pages": {
+    "url": "https://esmis.nal.usda.gov/publication/world-agricultural-supply-and-demand-estimates?page={n}",
+    "from": 0,
+    "count": 4
+   },
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "세계 농산물 수급전망 WASDE",
+     "type": "statistics"
+    }
+   ]
+  },
+  {
+   "id": "esmis-crop",
+   "dept": "agriculture",
+   "adapter": "list",
+   "url": "https://esmis.nal.usda.gov/publication/crop-production",
+   "href": "release-files/.*\\.pdf",
+   "publisher": "농무부 USDA",
+   "fixed_type": "statistics",
+   "name": "Crop Production",
+   "pages": {
+    "url": "https://esmis.nal.usda.gov/publication/crop-production?page={n}",
+    "from": 0,
+    "count": 4
+   },
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "작황 보고서 Crop Production",
+     "type": "statistics"
+    }
+   ]
+  },
+  {
+   "id": "esmis-stocks",
+   "dept": "agriculture",
+   "adapter": "list",
+   "url": "https://esmis.nal.usda.gov/publication/grain-stocks",
+   "href": "release-files/.*\\.pdf",
+   "publisher": "농무부 USDA",
+   "fixed_type": "statistics",
+   "name": "Grain Stocks",
+   "pages": {
+    "url": "https://esmis.nal.usda.gov/publication/grain-stocks?page={n}",
+    "from": 0,
+    "count": 4
+   },
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "곡물 재고 Grain Stocks",
+     "type": "statistics"
+    }
+   ]
+  },
+  {
+   "id": "bls-empsit",
+   "dept": "labor",
+   "adapter": "list",
+   "url": "https://www.bls.gov/bls/news-release/empsit.htm",
+   "href": "archives/empsit_\\d{4}20(2[6-9]|[3-9]\\d)\\.htm",
+   "publisher": "노동통계국 BLS",
+   "fixed_type": "statistics",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "고용보고서",
+     "type": "statistics"
+    }
+   ],
+   "landing": {
+    "match": "\\.htm$",
+    "to": ".pdf"
+   }
+  },
+  {
+   "id": "bls-cpi",
+   "dept": "labor",
+   "adapter": "list",
+   "url": "https://www.bls.gov/bls/news-release/cpi.htm",
+   "href": "archives/cpi_\\d{4}20(2[6-9]|[3-9]\\d)\\.htm",
+   "publisher": "노동통계국 BLS",
+   "fixed_type": "statistics",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "소비자물가 CPI",
+     "type": "statistics"
+    }
+   ],
+   "landing": {
+    "match": "\\.htm$",
+    "to": ".pdf"
+   }
+  },
+  {
+   "id": "bls-ppi",
+   "dept": "labor",
+   "adapter": "list",
+   "url": "https://www.bls.gov/bls/news-release/ppi.htm",
+   "href": "archives/ppi_\\d{4}20(2[6-9]|[3-9]\\d)\\.htm",
+   "publisher": "노동통계국 BLS",
+   "fixed_type": "statistics",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "생산자물가 PPI",
+     "type": "statistics"
+    }
+   ],
+   "landing": {
+    "match": "\\.htm$",
+    "to": ".pdf"
+   }
+  },
+  {
+   "id": "bls-jolts",
+   "dept": "labor",
+   "adapter": "list",
+   "url": "https://www.bls.gov/bls/news-release/jolts.htm",
+   "href": "archives/jolts_\\d{4}20(2[6-9]|[3-9]\\d)\\.htm",
+   "publisher": "노동통계국 BLS",
+   "fixed_type": "statistics",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "구인·이직 JOLTS",
+     "type": "statistics"
+    }
+   ],
+   "landing": {
+    "match": "\\.htm$",
+    "to": ".pdf"
+   },
+   "title_prefix": "Job Openings and Labor Turnover, "
+  },
+  {
+   "id": "bls-eci",
+   "dept": "labor",
+   "adapter": "list",
+   "url": "https://www.bls.gov/bls/news-release/eci.htm",
+   "href": "archives/eci_\\d{4}20(2[6-9]|[3-9]\\d)\\.htm",
+   "publisher": "노동통계국 BLS",
+   "fixed_type": "statistics",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "고용비용지수 ECI",
+     "type": "statistics"
+    }
+   ],
+   "landing": {
+    "match": "\\.htm$",
+    "to": ".pdf"
+   }
+  },
+  {
+   "id": "bls-annual",
+   "dept": "labor",
+   "adapter": "list",
+   "url": "https://www.bls.gov/bls/news-release/home.htm",
+   "href": "archives/\\w+_\\d{4}20(2[6-9]|[3-9]\\d)\\.htm",
+   "publisher": "노동통계국 BLS",
+   "fixed_type": "statistics",
+   "landing": {
+    "match": "\\.htm$",
+    "to": ".pdf"
+   }
+  },
+  {
+   "id": "dol-oig",
+   "dept": "labor",
+   "adapter": "list",
+   "url": "https://www.oig.dol.gov/audit-reports-results.htm?s=&y={year}&a=all",
+   "href": "/public/reports/oa/20\\d\\d/\\d[^/]*\\d\\.pdf",
+   "publisher": "노동부 감찰관실",
+   "fixed_type": "oversight",
+   "title_from": "li",
+   "title_until": "\\s*Report No",
+   "date_match": "Report No\\..*?\\(([^)]+)\\)",
+   "exclude": "^quality control review"
+  },
+  {
+   "id": "dod-ig",
+   "dept": "defense",
+   "adapter": "list",
+   "url": "https://www.dodig.mil/Reports/Audits-and-Evaluations/",
+   "href": "Audits-and-Evaluations/Article/\\d+",
+   "publisher": "국방부 감찰관실",
+   "fixed_type": "oversight",
+   "exclude": "^project announcement|^announcement|^\\W*$",
+   "pages": {
+    "url": "https://www.dodig.mil/Reports/Audits-and-Evaluations/?Page={n}",
+    "from": 1,
+    "count": 30
+   },
+   "date_before": true
+  },
+  {
+   "id": "bea-archive",
+   "dept": "commerce",
+   "adapter": "list",
+   "url": "https://www.bea.gov/news/archive?created_1=1",
+   "href": "/news/20\\d\\d/.+",
+   "publisher": "경제분석국 BEA",
+   "fixed_type": "statistics",
+   "series": [
+    {
+     "match": "^GDP",
+     "name_ko": "GDP 발표",
+     "type": "statistics"
+    },
+    {
+     "match": "Personal Income and Outlays",
+     "name_ko": "개인소득·지출 PCE",
+     "type": "statistics"
+    },
+    {
+     "match": "International Trade in Goods",
+     "name_ko": "상품·서비스 무역",
+     "type": "statistics"
+    }
+   ],
+   "pages": {
+    "url": "https://www.bea.gov/news/archive?created_1=1&page={n}",
+    "from": 0,
+    "count": 5
+   }
+  },
+  {
+   "id": "steo",
+   "dept": "energy",
+   "adapter": "list",
+   "url": "https://www.eia.gov/outlooks/steo/outlook.php",
+   "href": "archives/[a-z]{3}(2[6-9]|3\\d)\\.pdf$",
+   "publisher": "에너지정보청 EIA",
+   "name": "Short-Term Energy Outlook",
+   "fixed_type": "economy",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "단기 에너지 전망 STEO",
+     "type": "economy"
+    }
+   ]
+  },
+  {
+   "id": "eia-releases",
+   "dept": "energy",
+   "adapter": "list",
+   "url": "https://www.eia.gov/pressroom/releases.php",
+   "href": "releases/press\\d+\\.php",
+   "publisher": "에너지정보청 EIA",
+   "fixed_type": "economy"
+  },
+  {
+   "id": "odni-reports",
+   "dept": "white-house",
+   "adapter": "list",
+   "url": "https://www.odni.gov/newsroom/reports/",
+   "href": "odni\\.gov/\\d+/.+",
+   "publisher": "국가정보국 ODNI",
+   "title_until": "$^",
+   "exclude": "UAP|FOIA|privacy",
+   "retitle": []
+  },
+  {
+   "id": "hud-news",
+   "dept": "housing",
+   "adapter": "list",
+   "url": "https://www.hud.gov/news",
+   "href": "/news/hud-no-\\d+",
+   "publisher": "주택도시개발부 HUD",
+   "include": "\\breport\\b(?!ing)|residential|homelessness$|in homelessness|assessment|fiscal year|loan limits|dashboard",
+   "exclude": "^ICYMI|^WHAT",
+   "series": [
+    {
+     "match": "New Residential",
+     "name_ko": "신규 주택 판매·착공",
+     "type": "statistics"
+    }
+   ],
+   "date_before": true
+  },
+  {
+   "id": "hud-mmi",
+   "dept": "housing",
+   "adapter": "list",
+   "url": "https://www.hud.gov/stat/sfh/mortgage-insurance-fund",
+   "href": "20(2[5-9]|[3-9]\\d).*\\.pdf",
+   "publisher": "연방주택청 FHA",
+   "fixed_type": "fiscal",
+   "max": 12,
+   "retitle": [
+    {
+     "url": ".*?(20\\d\\d)FHAAnnualReport.*",
+     "title": "Annual Report to Congress: Financial Status of the FHA Mutual Mortgage Insurance Fund, FY \\1"
+    },
+    {
+     "url": ".*MMI-Qtrly-(Q\\d)-FY(20\\d\\d).*",
+     "title": "FHA Mutual Mortgage Insurance Fund Quarterly Report to Congress, FY \\2 \\1"
+    }
+   ],
+   "series": [
+    {
+     "match": "^Annual Report",
+     "name_ko": "FHA 상호주택담보보험기금 연례보고서",
+     "type": "fiscal"
+    },
+    {
+     "match": "Quarterly Report",
+     "name_ko": "FHA 기금 분기보고서",
+     "type": "fiscal"
+    }
+   ],
+   "period_dated": true
+  },
+  {
+   "id": "hud-mandated",
+   "dept": "housing",
+   "adapter": "list",
+   "url": "https://www.hud.gov/budget",
+   "href": "(afr|report|plan|cj-fy|app-fy).*(20)?(2[6-9])",
+   "publisher": "주택도시개발부 HUD",
+   "exclude": "policy requirements|allocations|eligib|^20\\d\\d reports",
+   "retitle": [
+    {
+     "url": ".*afr(20\\d\\d).*",
+     "title": "HUD Agency Financial Report, FY \\1"
+    }
+   ]
+  },
+  {
+   "id": "ustr-301",
+   "dept": "ustr",
+   "adapter": "list",
+   "url": "https://ustr.gov/trade-topics/enforcement/section-301-investigations/section-301-structural-excess-capacity-and-production-manufacturing-sectors",
+   "href": "Report.*\\.pdf",
+   "publisher": "USTR",
+   "fixed_type": "trade",
+   "year": "2026-11-25",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "301조 조사 보고서",
+     "type": "trade"
+    }
+   ],
+   "feed_date": false,
+   "retitle": [],
+   "exclude": "Mexico",
+   "label": "USTR · 301조 조사"
+  },
+  {
+   "id": "eric",
+   "dept": "education",
+   "adapter": "eric",
+   "publishers": [
+    "Institute of Education Sciences",
+    "US Department of Education",
+    "National Center for Education Statistics"
+   ],
+   "exclude": "study snapshot|appendi(x|ces)|technical (notes|documentation)|infographic|practice brief|ask an expert|fact sheet",
+   "publisher": null
+  },
+  {
+   "id": "usgs",
+   "dept": "interior",
+   "adapter": "usgs",
+   "url": "https://pubs.usgs.gov/pubs-services/publication",
+   "series_in": "^(Circular|Fact Sheet)$",
+   "publisher": "지질조사국 USGS",
+   "type": "statistics",
+   "label": "지질조사국 USGS · 발간 보고서"
+  },
+  {
+   "id": "fr-state",
+   "dept": "state",
+   "adapter": "fr",
+   "agency": "state-department",
+   "include": "^Report to Congress|Accountability Act Annual Report|Gifts to Federal Employees",
+   "exclude": "information collection",
+   "publisher": "국무부 · 연방관보",
+   "type": "trade",
+   "term": "report"
+  },
+  {
+   "id": "congress-record",
+   "adapter": "record",
+   "depts": [
+    "state",
+    "housing",
+    "education",
+    "ustr",
+    "labor",
+    "agriculture",
+    "interior",
+    "energy",
+    "commerce",
+    "transportation",
+    "justice",
+    "treasury",
+    "health",
+    "homeland",
+    "veterans"
+   ],
+   "publisher": "의회기록 · 하원 접수"
+  },
+  {
+   "id": "gao",
+   "adapter": "gao",
+   "url": "https://www.gao.gov/reports-testimonies/month-in-review",
+   "match": {
+    "state": "State Department|Department of State|Foreign Assistance|Democracy Assistance|\\bUSAID\\b|: State (?:Should|Has|Can|Needs|and)|Visas?\\b|Embass|Diplomatic|Overseas",
+    "education": "K-12|Higher Education|Student (?:Aid|Loans?)|FAFSA|Department of Education|Special Education|School|\\bEducation(?:'s|’s| Should| Needs)|Charter",
+    "housing": "\\bHUD\\b|(?<!Military )(?<!Federal )(?<!Barracks )\\bHousing\\b(?! Finance)|Homeless|Mortgage|Rental",
+    "labor": "\\bDOL\\b|\\bOSHA\\b|Unemployment|Workforce Innovation|Child Labor|Retirement Plan|401\\(k\\)|Apprentice|Mine Safety",
+    "agriculture": "\\bUSDA\\b|\\bFarm|Crop|\\bSNAP\\b|Food Assistance|Forest Service|Livestock|Agricultur",
+    "interior": "\\bBLM\\b|Interior|Indian Affairs|National Park|Tribal|Offshore|Federal Lands?|\\bUSGS\\b",
+    "energy": "\\bDOE\\b|\\bNNSA\\b|Department of Energy|Nuclear (?:Waste|Weapons|Security)|Hanford|Energy",
+    "veterans": "\\bVA\\b|Veteran|\\bVHA\\b",
+    "transportation": "\\bFAA\\b|\\bDOT\\b|\\bFRA\\b|\\bNHTSA\\b|Aviation|Highway|Air Traffic|\\bRail|Transit|Traffic Safety",
+    "homeland": "\\bDHS\\b|\\bFEMA\\b|\\bICE\\b|\\bCBP\\b|\\bTSA\\b|\\bCISA\\b|Coast Guard|Immigration|Border|Secret Service|Disaster|Flood Insurance",
+    "health": "\\bFDA\\b|\\bHHS\\b|\\bCDC\\b|\\bCMS\\b|\\bNIH\\b|Medicaid|Medicare|Public Health|Drug (?:Safety|Shortages)|Nursing Home",
+    "justice": "\\bDOJ\\b|\\bFBI\\b|\\bATF\\b|\\bDEA\\b|\\bBOP\\b|Bureau of Prisons|Justice",
+    "commerce": "\\bNOAA\\b|Census|Export Controls|\\bBIS\\b|Economic Development Administration|\\bNIST\\b|\\bCHIPS\\b|Commerce|Weather Satellite|Broadband|Spectrum|Patent",
+    "treasury": "\\bIRS\\b|Treasury|Tax\\b|Taxpayer|Debt Limit|Federal Debt|Sanctions",
+    "defense": "\\bDOD\\b|\\bDOW\\b|Defense|Navy|Army|Air Force|Marine Corps|Military|Missile|F-35|Submarine|Space Force|Shipbuilding|Weapon"
+   },
+   "publisher": "회계감사원 GAO",
+   "fixed_type": "oversight",
+   "label": "회계감사원 GAO · 최신 보고서"
+  },
+  {
+   "id": "gao-state",
+   "dept": "state",
+   "adapter": "list",
+   "url": "https://www.gao.gov/agency/department-state",
+   "href": "/products/gao-",
+   "title_until": "\\s+GAO-\\d\\d-",
+   "publisher": "회계감사원 GAO",
+   "fixed_type": "oversight",
+   "exclude": "^GAO-"
+  },
+  {
+   "id": "gao-education",
+   "dept": "education",
+   "adapter": "list",
+   "url": "https://www.gao.gov/agency/department-education",
+   "href": "/products/gao-",
+   "title_until": "\\s+GAO-\\d\\d-",
+   "publisher": "회계감사원 GAO",
+   "fixed_type": "oversight",
+   "exclude": "^GAO-"
+  },
+  {
+   "id": "gao-housing",
+   "dept": "housing",
+   "adapter": "list",
+   "url": "https://www.gao.gov/agency/department-housing-and-urban-development",
+   "href": "/products/gao-",
+   "title_until": "\\s+GAO-\\d\\d-",
+   "publisher": "회계감사원 GAO",
+   "fixed_type": "oversight",
+   "exclude": "^GAO-"
+  },
+  {
+   "id": "gao-labor",
+   "dept": "labor",
+   "adapter": "list",
+   "url": "https://www.gao.gov/agency/department-labor",
+   "href": "/products/gao-",
+   "title_until": "\\s+GAO-\\d\\d-",
+   "publisher": "회계감사원 GAO",
+   "fixed_type": "oversight",
+   "exclude": "^GAO-"
+  },
+  {
+   "id": "gao-agriculture",
+   "dept": "agriculture",
+   "adapter": "list",
+   "url": "https://www.gao.gov/agency/department-agriculture",
+   "href": "/products/gao-",
+   "title_until": "\\s+GAO-\\d\\d-",
+   "publisher": "회계감사원 GAO",
+   "fixed_type": "oversight",
+   "exclude": "^GAO-",
+   "label": "회계감사원 GAO · 농무부 목록"
+  },
+  {
+   "id": "gao-interior",
+   "dept": "interior",
+   "adapter": "list",
+   "url": "https://www.gao.gov/agency/department-interior",
+   "href": "/products/gao-",
+   "title_until": "\\s+GAO-\\d\\d-",
+   "publisher": "회계감사원 GAO",
+   "fixed_type": "oversight",
+   "exclude": "^GAO-"
+  },
+  {
+   "id": "gao-energy",
+   "dept": "energy",
+   "adapter": "list",
+   "url": "https://www.gao.gov/agency/department-energy",
+   "href": "/products/gao-",
+   "title_until": "\\s+GAO-\\d\\d-",
+   "publisher": "회계감사원 GAO",
+   "fixed_type": "oversight",
+   "exclude": "^GAO-",
+   "label": "회계감사원 GAO · 에너지부 목록"
+  },
+  {
+   "id": "gao-commerce",
+   "dept": "commerce",
+   "adapter": "list",
+   "url": "https://www.gao.gov/agency/department-commerce",
+   "href": "/products/gao-",
+   "title_until": "\\s+GAO-\\d\\d-",
+   "publisher": "회계감사원 GAO",
+   "fixed_type": "oversight",
+   "exclude": "^GAO-"
+  },
+  {
+   "id": "gao-treasury",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://www.gao.gov/agency/department-treasury",
+   "href": "/products/gao-",
+   "title_until": "\\s+GAO-\\d\\d-",
+   "publisher": "회계감사원 GAO",
+   "fixed_type": "oversight",
+   "exclude": "^GAO-",
+   "label": "회계감사원 GAO · 재무부 목록"
+  },
+  {
+   "id": "gao-defense",
+   "dept": "defense",
+   "adapter": "list",
+   "url": "https://www.gao.gov/agency/department-defense",
+   "href": "/products/gao-",
+   "title_until": "\\s+GAO-\\d\\d-",
+   "publisher": "회계감사원 GAO",
+   "fixed_type": "oversight",
+   "exclude": "^GAO-"
+  },
+  {
+   "id": "cmr",
+   "adapter": "cmr",
+   "publisher": null,
+   "days": 540,
+   "label": "의회 제출 법정보고서 (GovInfo)"
+  },
+  {
+   "id": "nmic",
+   "dept": "interior",
+   "adapter": "nmic",
+   "url": "https://www.usgs.gov/centers/national-minerals-information-center/commodity-statistics-and-information",
+   "publisher": "지질조사국 USGS · 국가광물정보센터",
+   "fixed_type": "statistics",
+   "flagship": false,
+   "max": 900,
+   "series": [
+    {
+     "match": "Industry Survey",
+     "name_ko": "광물 산업조사 MIS",
+     "type": "statistics"
+    },
+    {
+     "match": "Commodity Summary",
+     "name_ko": "광물별 연간 요약 MCS",
+     "type": "statistics"
+    }
+   ]
+  },
+  {
+   "id": "usgs-minerals",
+   "dept": "interior",
+   "adapter": "usgs",
+   "url": "https://pubs.usgs.gov/pubs-services/publication",
+   "series_in": "Scientific Investigations Report|Open-File Report|Professional Paper|Data Report",
+   "include": "mineral(?:s|ization)?\\b(?! springs)|\\bmin(?:e|es|ing)\\b|\\bcoal\\b|\\bores?\\b|copper|lithium|cobalt|nickel|uranium|rare earth|graphite|gallium|germanium|tungsten|antimony",
+   "exclude": "groundwater|water[- ]quality|streamflow|aquifer",
+   "publisher": "지질조사국 USGS",
+   "type": "statistics",
+   "label": "지질조사국 USGS · 광물 평가·전망"
+  },
+  {
+   "id": "msha-fatality",
+   "dept": "labor",
+   "adapter": "list",
+   "url": "https://www.msha.gov/data-and-reports/fatality-reports/search",
+   "href": "/fatality-reports/20(2[6-9]|[3-9]\\d)/[^/]+-fatality$",
+   "date_text": true,
+   "name": "Mine Fatality Report",
+   "name_date": "%B %-d, %Y",
+   "recent": true,
+   "publisher": "광산안전보건청 MSHA",
+   "fixed_type": "oversight"
+  },
+  {
+   "id": "fr-minerals",
+   "adapter": "fr",
+   "agencies": {
+    "land-management-bureau": "interior",
+    "ocean-energy-management-bureau": "interior",
+    "geological-survey": "interior",
+    "surface-mining-reclamation-and-enforcement-office": "interior",
+    "mine-safety-and-health-administration": "labor",
+    "energy-department": "energy",
+    "industry-and-security-bureau": "commerce",
+    "national-oceanic-and-atmospheric-administration": "commerce"
+   },
+   "term": "mine | mineral | coal | uranium | copper",
+   "include": "\\bmin(?:e|es|ing|eral|erals)\\b|\\bcoal\\b|copper|lithium|cobalt|nickel|uranium|helium|rare earth|critical material|polysilicon|potash|phosphate|gold\\b|Section 232.*Investigation",
+   "exclude": "information collection|recreation and public purposes|direct sale|export|affordable housing|petitions? for modification|council|submission for OMB|coal capability|electric association|mill tailings|trespass|remedial action",
+   "publisher": "연방관보 공고",
+   "type": "economy",
+   "label": "연방관보 · 광물·광산 공고"
+  },
+  {
+   "id": "eia-coal-quarterly",
+   "dept": "energy",
+   "adapter": "list",
+   "url": "https://www.eia.gov/coal/production/quarterly/",
+   "href": "archive/0121(2[6-9]|[3-9]\\d)q\\d\\.pdf$",
+   "title_prefix": "Quarterly Coal Report, ",
+   "publisher": "에너지정보청 EIA",
+   "fixed_type": "statistics",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "분기 석탄 보고서",
+     "type": "statistics"
+    }
+   ],
+   "feed_date": false,
+   "period_dated": true,
+   "numeric": true,
+   "label": "에너지정보청 EIA · 분기 석탄 보고서"
+  },
+  {
+   "id": "eia-uranium-quarterly",
+   "dept": "energy",
+   "adapter": "list",
+   "url": "https://www.eia.gov/uranium/production/quarterly/",
+   "href": "qtr_dupr_20(2[6-9]|[3-9]\\d)\\.pdf$",
+   "title_prefix": "Domestic Uranium Production Report, ",
+   "short_title": true,
+   "publisher": "에너지정보청 EIA",
+   "fixed_type": "statistics",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "우라늄 생산 보고서",
+     "type": "statistics"
+    }
+   ],
+   "feed_date": false,
+   "period_dated": true,
+   "numeric": true,
+   "label": "에너지정보청 EIA · 우라늄 생산 보고서"
+  },
+  {
+   "id": "eia-mining-current",
+   "dept": "energy",
+   "adapter": "current",
+   "publisher": "에너지정보청 EIA",
+   "fixed_type": "statistics",
+   "items": [
+    {
+     "url": "https://www.eia.gov/coal/production/quarterly/pdf/qcr.pdf",
+     "title": "Quarterly Coal Report",
+     "series": "분기 석탄 보고서"
+    },
+    {
+     "url": "https://www.eia.gov/coal/annual/pdf/acr.pdf",
+     "title": "Annual Coal Report",
+     "series": "연간 석탄 보고서"
+    },
+    {
+     "url": "https://www.eia.gov/coal/distribution/quarterly/pdf/coal_distribution.pdf",
+     "title": "Quarterly Coal Distribution Report",
+     "series": "석탄 유통 보고서"
+    },
+    {
+     "url": "https://www.eia.gov/uranium/marketing/pdf/umar.pdf",
+     "title": "Uranium Marketing Annual Report",
+     "series": "우라늄 거래 보고서"
+    }
+   ],
+   "label": "에너지정보청 EIA · 석탄·우라늄 연간·유통"
+  },
+  {
+   "id": "ust-tic",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://home.treasury.gov/data/treasury-international-capital-tic-system/tic-press-releases-by-topic",
+   "href": "/news/press-releases/[a-z]+\\d+$",
+   "date_text": true,
+   "name": "Treasury International Capital Data",
+   "recent": true,
+   "publisher": "재무부 국제국",
+   "fixed_type": "economy",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "국제자본흐름 TIC",
+     "type": "economy"
+    }
+   ],
+   "numeric": true
+  },
+  {
+   "id": "ust-fsoc",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://home.treasury.gov/policy-issues/financial-markets-financial-institutions-and-fiscal-service/fsoc/studies-and-reports/annual-reports",
+   "href": "FSOC20(2[6-9]|[3-9]\\d).*\\.pdf$",
+   "exclude": "Charts",
+   "feed_date": false,
+   "publisher": "금융안정감독위원회 FSOC",
+   "fixed_type": "fiscal",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "FSOC 금융안정 연례보고서",
+     "type": "fiscal"
+    }
+   ]
+  },
+  {
+   "id": "ust-fio",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://home.treasury.gov/policy-issues/financial-markets-financial-institutions-and-fiscal-service/federal-insurance-office/reports-notices",
+   "href": "\\.pdf$",
+   "include": "^20(2[6-9]|[3-9]\\d) .*(Report|Study)",
+   "feed_date": false,
+   "publisher": "연방보험국 FIO",
+   "fixed_type": "fiscal",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "연방보험국 보고서",
+     "type": "fiscal"
+    }
+   ]
+  },
+  {
+   "id": "ust-tax",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://home.treasury.gov/policy-issues/tax-policy/office-of-tax-policy-reports",
+   "href": "/Report-.*20(2[5-9]|[3-9]\\d).*\\.pdf$",
+   "feed_date": false,
+   "publisher": "재무부 조세정책실",
+   "fixed_type": "fiscal"
+  },
+  {
+   "id": "ust-trustees",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://home.treasury.gov/policy-issues/economic-policy/social-security-and-medicare-trustees-reports",
+   "href": "20(2[6-9]|[3-9]\\d)-Message-to-the-Public\\.pdf$",
+   "feed_date": false,
+   "retitle": [
+    {
+     "url": "^.*/(20\\d\\d)-Message-to-the-Public\\.pdf$",
+     "title": "Status of the Social Security and Medicare Programs: \\1 Trustees Summary"
+    }
+   ],
+   "title_prefix": "",
+   "short_title": true,
+   "publisher": "사회보장·메디케어 신탁이사회",
+   "fixed_type": "fiscal",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "사회보장·메디케어 재정전망",
+     "type": "fiscal"
+    }
+   ]
+  },
+  {
+   "id": "ust-afr",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://home.treasury.gov/about/budget-financial-reporting-planning-and-performance/agency-financial-report",
+   "href": "Treasury-FY-20(2[5-9]|[3-9]\\d)-AFR\\.pdf$",
+   "feed_date": false,
+   "title_prefix": "Treasury ",
+   "publisher": "재무부",
+   "fixed_type": "fiscal",
+   "label": "재무부 · 재무보고서 AFR"
+  },
+  {
+   "id": "fincen-fta",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://www.fincen.gov/resources/financial-trend-analyses",
+   "href": "/files/20(2[6-9]|[3-9]\\d)-\\d\\d/.*\\.pdf$",
+   "exclude": "Redes|Informaci",
+   "publisher": "금융범죄단속국 FinCEN",
+   "fixed_type": "security",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "금융범죄 동향 분석 FinCEN",
+     "type": "security"
+    }
+   ]
+  },
+  {
+   "id": "tigta",
+   "dept": "treasury",
+   "adapter": "embedded",
+   "url": "https://www.tigta.gov/reports/list",
+   "href": "^/reports/(audit|inspection|semiannual|top-management)[^/]*/.+",
+   "publisher": "조세행정감찰관 TIGTA",
+   "fixed_type": "oversight"
+  },
+  {
+   "id": "nass",
+   "dept": "agriculture",
+   "adapter": "list",
+   "url": "https://esmis.nal.usda.gov/publication/{slug}",
+   "href": "release-files/.*\\.pdf",
+   "recent": true,
+   "publisher": "농업통계국 NASS",
+   "fixed_type": "statistics",
+   "flagship": false,
+   "pubs": [
+    {
+     "slug": "prospective-plantings",
+     "name": "Prospective Plantings",
+     "name_ko": "파종의향",
+     "pages": 1
+    },
+    {
+     "slug": "acreage",
+     "name": "Acreage",
+     "name_ko": "파종면적",
+     "pages": 1
+    },
+    {
+     "slug": "crop-progress",
+     "name": "Crop Progress",
+     "name_ko": "주간 작황",
+     "pages": 6,
+     "weekly": true
+    },
+    {
+     "slug": "small-grains-annual-summary",
+     "name": "Small Grains Annual Summary",
+     "name_ko": "소맥류 연간 요약",
+     "pages": 1
+    },
+    {
+     "slug": "winter-wheat-and-canola-seedings",
+     "name": "Winter Wheat and Canola Seedings",
+     "name_ko": "겨울밀 파종",
+     "pages": 1
+    },
+    {
+     "slug": "crop-production-annual-summary",
+     "name": "Crop Production Annual Summary",
+     "name_ko": "작황 연간 요약",
+     "pages": 1
+    },
+    {
+     "slug": "crop-values-annual-summary",
+     "name": "Crop Values Annual Summary",
+     "name_ko": "작물 생산액",
+     "pages": 1
+    },
+    {
+     "slug": "rice-stocks",
+     "name": "Rice Stocks",
+     "name_ko": "쌀 재고",
+     "pages": 1
+    },
+    {
+     "slug": "cotton-ginnings",
+     "name": "Cotton Ginnings",
+     "name_ko": "면화 조면",
+     "pages": 3,
+     "weekly": true
+    },
+    {
+     "slug": "citrus-fruits",
+     "name": "Citrus Fruits",
+     "name_ko": "감귤류",
+     "pages": 1
+    },
+    {
+     "slug": "fats-and-oils-oilseed-crushings-production-consumption-and-stocks",
+     "name": "Fats and Oils: Oilseed Crushings",
+     "name_ko": "유지작물 압착",
+     "pages": 2
+    },
+    {
+     "slug": "grain-crushings-and-co-products-production",
+     "name": "Grain Crushings and Co-Products",
+     "name_ko": "곡물 가공",
+     "pages": 2
+    },
+    {
+     "slug": "cattle",
+     "name": "Cattle",
+     "name_ko": "소 사육두수",
+     "pages": 1
+    },
+    {
+     "slug": "cattle-feed",
+     "name": "Cattle on Feed",
+     "name_ko": "비육우",
+     "pages": 2
+    },
+    {
+     "slug": "hogs-and-pigs",
+     "name": "Hogs and Pigs",
+     "name_ko": "돼지 사육두수",
+     "pages": 1
+    },
+    {
+     "slug": "milk-production",
+     "name": "Milk Production",
+     "name_ko": "우유 생산",
+     "pages": 2
+    },
+    {
+     "slug": "dairy-products",
+     "name": "Dairy Products",
+     "name_ko": "유제품",
+     "pages": 2
+    },
+    {
+     "slug": "cold-storage",
+     "name": "Cold Storage",
+     "name_ko": "냉동 재고",
+     "pages": 2
+    },
+    {
+     "slug": "livestock-slaughter",
+     "name": "Livestock Slaughter",
+     "name_ko": "도축",
+     "pages": 2
+    },
+    {
+     "slug": "poultry-slaughter",
+     "name": "Poultry Slaughter",
+     "name_ko": "가금 도축",
+     "pages": 2
+    },
+    {
+     "slug": "chickens-and-eggs",
+     "name": "Chickens and Eggs",
+     "name_ko": "닭·계란",
+     "pages": 2
+    },
+    {
+     "slug": "agricultural-prices",
+     "name": "Agricultural Prices",
+     "name_ko": "농산물 가격",
+     "pages": 2
+    },
+    {
+     "slug": "agricultural-land-values",
+     "name": "Agricultural Land Values",
+     "name_ko": "농지 가격",
+     "pages": 1
+    },
+    {
+     "slug": "farms-and-land-farms",
+     "name": "Farms and Land in Farms",
+     "name_ko": "농장·농지 규모",
+     "pages": 1
+    },
+    {
+     "slug": "farm-production-expenditures-annual-summary",
+     "name": "Farm Production Expenditures",
+     "name_ko": "농가 생산비",
+     "pages": 1
+    }
+   ],
+   "numeric": true
+  },
+  {
+   "id": "waob",
+   "dept": "agriculture",
+   "adapter": "list",
+   "url": "https://esmis.nal.usda.gov/publication/{slug}",
+   "href": "release-files/.*\\.pdf",
+   "recent": true,
+   "publisher": "세계농업전망위원회 WAOB",
+   "fixed_type": "statistics",
+   "flagship": false,
+   "pubs": [
+    {
+     "slug": "weekly-weather-and-crop-bulletin",
+     "name": "Weekly Weather and Crop Bulletin",
+     "name_ko": "주간 기상·작황",
+     "pages": 7,
+     "weekly": true
+    }
+   ],
+   "numeric": true
+  },
+  {
+   "id": "fas-circulars",
+   "dept": "agriculture",
+   "adapter": "current",
+   "publisher": "해외농업국 FAS",
+   "fixed_type": "trade",
+   "items": [
+    {
+     "url": "https://apps.fas.usda.gov/psdonline/circulars/grain.pdf",
+     "title": "Grain: World Markets and Trade",
+     "series": "세계 곡물 시장"
+    },
+    {
+     "url": "https://apps.fas.usda.gov/psdonline/circulars/oilseeds.pdf",
+     "title": "Oilseeds: World Markets and Trade",
+     "series": "세계 유지작물 시장"
+    },
+    {
+     "url": "https://apps.fas.usda.gov/psdonline/circulars/production.pdf",
+     "title": "World Agricultural Production",
+     "series": "세계 농업생산"
+    },
+    {
+     "url": "https://apps.fas.usda.gov/psdonline/circulars/cotton.pdf",
+     "title": "Cotton: World Markets and Trade",
+     "series": "세계 면화 시장"
+    },
+    {
+     "url": "https://apps.fas.usda.gov/psdonline/circulars/livestock_poultry.pdf",
+     "title": "Livestock and Poultry: World Markets and Trade",
+     "series": "세계 축산 시장"
+    },
+    {
+     "url": "https://apps.fas.usda.gov/psdonline/circulars/dairy.pdf",
+     "title": "Dairy: World Markets and Trade",
+     "series": "세계 낙농 시장"
+    },
+    {
+     "url": "https://apps.fas.usda.gov/psdonline/circulars/sugar.pdf",
+     "title": "Sugar: World Markets and Trade",
+     "series": "세계 설탕 시장"
+    },
+    {
+     "url": "https://apps.fas.usda.gov/psdonline/circulars/coffee.pdf",
+     "title": "Coffee: World Markets and Trade",
+     "series": "세계 커피 시장"
+    },
+    {
+     "url": "https://apps.fas.usda.gov/psdonline/circulars/citrus.pdf",
+     "title": "Citrus: World Markets and Trade",
+     "series": "세계 감귤 시장"
+    }
+   ],
+   "label": "해외농업국 FAS · 세계 시장 월보"
+  },
+  {
+   "id": "fas-outlook",
+   "dept": "agriculture",
+   "adapter": "list",
+   "url": "https://www.fas.usda.gov/data/outlook-us-agricultural-trade",
+   "href": "/outlook-us-agricultural-trade-\\d{4}20(2[6-9]|[3-9]\\d)$|/20(2[6-9]|[3-9]\\d)-\\d\\d/AES-\\d+\\.pdf$",
+   "name": "Outlook for U.S. Agricultural Trade",
+   "publisher": "경제조사국 ERS · 해외농업국 FAS",
+   "fixed_type": "trade",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "농산물 교역 전망",
+     "type": "trade"
+    }
+   ]
+  },
+  {
+   "id": "ers-outlook",
+   "dept": "agriculture",
+   "adapter": "current",
+   "publisher": "경제조사국 ERS",
+   "fixed_type": "economy",
+   "items": [
+    {
+     "url": "https://www.ers.usda.gov/topics/crops/corn-and-other-feed-grains/market-outlook",
+     "title": "Feed Grains Market Outlook",
+     "series": "사료곡물 전망"
+    },
+    {
+     "url": "https://www.ers.usda.gov/topics/crops/soybeans-and-oil-crops/market-outlook",
+     "title": "Oil Crops Market Outlook",
+     "series": "유지작물 전망"
+    },
+    {
+     "url": "https://www.ers.usda.gov/topics/crops/wheat/market-outlook",
+     "title": "Wheat Market Outlook",
+     "series": "밀 전망"
+    },
+    {
+     "url": "https://www.ers.usda.gov/topics/farm-economy/farm-sector-income-finances/farm-sector-income-forecast",
+     "title": "Farm Sector Income Forecast",
+     "series": "농가소득 전망"
+    },
+    {
+     "url": "https://www.ers.usda.gov/data-products/food-price-outlook/summary-findings",
+     "title": "Food Price Outlook",
+     "series": "식품가격 전망"
+    }
+   ],
+   "label": "경제조사국 ERS · 시장·소득 전망"
+  },
+  {
+   "id": "ams-gtr",
+   "dept": "agriculture",
+   "adapter": "list",
+   "url": "https://www.ams.usda.gov/services/transportation-analysis/gtr",
+   "href": "GTR\\d{4}20(2[6-9]|[3-9]\\d)\\.pdf$",
+   "name": "Grain Transportation Report",
+   "name_date": "%B %-d, %Y",
+   "publisher": "농산물마케팅국 AMS",
+   "fixed_type": "economy",
+   "flagship": false,
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "곡물 수송 보고서",
+     "type": "economy"
+    }
+   ],
+   "numeric": true
+  },
+  {
+   "id": "ams-gtr-archive",
+   "dept": "agriculture",
+   "adapter": "list",
+   "url": "https://www.ams.usda.gov/services/transportation-analysis/gtr/archive-{year}",
+   "href": "GTR\\d{4}20(2[6-9]|[3-9]\\d)\\.pdf$",
+   "name": "Grain Transportation Report",
+   "name_date": "%B %-d, %Y",
+   "publisher": "농산물마케팅국 AMS",
+   "fixed_type": "economy",
+   "flagship": false,
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "곡물 수송 보고서",
+     "type": "economy"
+    }
+   ],
+   "numeric": true
+  },
+  {
+   "id": "fr-ustr",
+   "dept": "ustr",
+   "adapter": "fr",
+   "agency": "trade-representative-office-of-united-states",
+   "exclude": "information collection|privacy act|senior executive|performance review board|(?:request|invitation) for (?:applications|nominations)|applications for inclusion",
+   "publisher": "USTR · 연방관보",
+   "type": "trade",
+   "fixed_type": "trade"
+  },
+  {
+   "id": "ustr-art",
+   "dept": "ustr",
+   "adapter": "list",
+   "url": "https://ustr.gov/trade-agreements/agreements-reciprocal-trade",
+   "href": "ustr\\.gov/.*\\.pdf$|whitehouse\\.gov/(briefings-statements|fact-sheets|releases)/|/fact-sheets/20|/press-releases/20",
+   "include": "Agreement|Framework|Joint Statement|Fact Sheet",
+   "publisher": "USTR · 상호무역협정",
+   "fixed_type": "trade",
+   "feed_date": false,
+   "series": [
+    {
+     "match": "^Agreement",
+     "name_ko": "상호무역협정문",
+     "type": "trade"
+    }
+   ]
+  },
+  {
+   "id": "ustr-usmca",
+   "dept": "ustr",
+   "adapter": "list",
+   "url": "https://ustr.gov/trade-agreements/free-trade-agreements/united-states-mexico-canada-agreement/biennial-reports-congress-operation-united-states-mexico-canada-agreement-usmca-respect-trade",
+   "href": "/20(2[6-9]|[3-9]\\d) USMCA.*Report.*\\.pdf$",
+   "feed_date": false,
+   "publisher": "USTR",
+   "fixed_type": "trade",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "USMCA 이행 보고서",
+     "type": "trade"
+    }
+   ],
+   "label": "USTR · USMCA 의회 보고"
+  },
+  {
+   "id": "ustr-press",
+   "dept": "ustr",
+   "adapter": "list",
+   "url": "https://ustr.gov/about/policy-offices/press-office/press-releases/2026/december",
+   "monthly": "https://ustr.gov/about/policy-offices/press-office/press-releases/{year}/{month}",
+   "href": "/press-releases/20\\d\\d/[a-z]+/.+",
+   "include": "Section 301|Special 301|Reciprocal Trade|Determination|\\bReport\\b|Fact Sheet|Trade Agreement|Trade Deal|National Trade Estimate|Notorious Markets|USMCA|Section 232|Tariff",
+   "exclude": "^Readout|Pens Letter|Interview|Remarks|Alleged Denial|Praise|Applaud|Op-Ed|must catch up|On the Road|to Travel|to Convene",
+   "feed_date": false,
+   "publisher": "USTR 발표",
+   "fixed_type": "trade"
+  },
+  {
+   "id": "mts",
+   "dept": "treasury",
+   "adapter": "monthly",
+   "url": "https://fiscaldata.treasury.gov/static-data/published-reports/mts/MonthlyTreasuryStatement_{yyyymm}.pdf",
+   "first": "2025-12-01",
+   "name": "Monthly Treasury Statement",
+   "publisher": "재정서비스국",
+   "fixed_type": "fiscal",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "월간 재정수지 MTS",
+     "type": "fiscal"
+    }
+   ]
+  }
+ ]
+}

@@ -142,6 +142,12 @@
     .then(async (module) => { await module.prepare(); return module; })
     .catch((err) => { budgetPromise = null; throw err; }));
 
+  // 부처별 보고서·지시·규제·의회·예산: static snapshots, no policy API needed.
+  let departmentsPromise = null;
+  const loadDepartments = () => (departmentsPromise ||= import('/policy-executive/view.mjs?v=2')
+    .then(async (module) => { await module.prepare(); return module; })
+    .catch((err) => { departmentsPromise = null; throw err; }));
+
   let lobbyingPromise = null;
   const loadLobbying = () => (lobbyingPromise ||= import('/policy-lobbying/view.mjs?v=3')
     .then(async module => { await module.prepare(); return module; })
@@ -1064,17 +1070,25 @@
   // Level 2 -- the agencies, each a way into its own orders.
   // Branch level -- departments and independent agencies kept apart, plus the
   // Federal Register's CFR titles as the other way in.
-  function viewExecutive(_id, overview) {
+  // The board above the tiles covers the cabinet, so its own tiles only show
+  // when the board could not load.
+  function viewExecutive(_id, overview, extra = {}) {
     const agencies = overview?.executive_overview?.agencies || [];
+    const board = !!extra.departments;
     const hasKind = (kind) => agencies.some((a) => a.agency_type === kind);
 
     return shell(`
+      ${board ? '<div data-us-executive></div>' : ''}
+      ${!overview ? empty('행정명령·기관 목록을 불러오지 못했습니다') : ''}
       ${hasKind('eop') ? card('대통령실', agencyTiles(overview, 'eop')) : ''}
-      ${hasKind('department') ? card('부처 (내청)', agencyTiles(overview, 'department')) : ''}
+      ${hasKind('department') && !board ? card('부처 (내청)', agencyTiles(overview, 'department')) : ''}
       ${hasKind('independent') ? card('독립기관 (외청)', agencyTiles(overview, 'independent')) : ''}
-      ${collapsibleCard('cfr', '연방관보 분류 · CFR Title', cfrTiles(overview), (overview?.cfr_titles || []).length)}
+      ${overview ? collapsibleCard('cfr', '연방관보 분류 · CFR Title', cfrTiles(overview), (overview.cfr_titles || []).length) : ''}
     `);
   }
+
+  const viewDepartment = (_id, _overview, extra) => shell(extra.department
+    ? '<div data-us-department></div>' : empty('부처 자료를 불러오지 못했습니다'));
 
   // Level 3 -- one agency: its leadership slot and its orders, the box the
   // wireframe draws with 재무부 over EO1/EO2. Bottom-right stays blank -- no
@@ -1094,6 +1108,7 @@
     // Orders lead, the same way bills do on a committee: they are what the
     // screen is for, and the leadership block is reference beside them.
     return shell(`
+      ${extra.department ? '<div data-us-department></div>' : ''}
       <div class="policy-grid-2">
         <div class="policy-col">
           ${card('행정명령', orders.length
@@ -1232,9 +1247,10 @@
     committee: 'congress',
     area: 'congress',
     agency: 'executive',
+    department: 'executive',
     cfr: 'executive',
     bill: () => (trailHas('committee') ? 'committee' : trailHas('area') ? 'area' : 'congress'),
-    eo: () => (trailHas('agency') ? 'agency' : trailHas('cfr') ? 'cfr' : 'executive'),
+    eo: () => (trailHas('department') ? 'department' : trailHas('agency') ? 'agency' : trailHas('cfr') ? 'cfr' : 'executive'),
   };
 
   const parentOf = (view) => {
@@ -1261,6 +1277,8 @@
       }
       case 'agency':
         return overview?.executive_overview?.agencies?.find((a) => a.agency_id === id)?.name || '기관';
+      case 'department':
+        return extra?.departments?.titleFor(id) || '부처';
       case 'area':
         return (overview?.policy_areas || []).find((a) => a.policy_area_id === id)?.name || '정책분야';
       case 'cfr': {
@@ -1287,6 +1305,22 @@
     if (view === 'simulator') return { simulator: await loadSimulator() };
     if (view === 'budget') return { budget: await loadBudget() };
     if (view === 'lobbying') return { lobbying: await loadLobbying() };
+    if (view === 'department') {
+      const departments = await loadDepartments();
+      return { departments, department: await departments.loadDepartment(id) };
+    }
+    if (view === 'executive') {
+      // Two independent halves: the board survives a policy-API outage, and
+      // the agency tiles survive a missing snapshot.
+      const [departments] = await Promise.all([
+        loadDepartments().catch((err) => { console.error('Department board unavailable:', err); return null; }),
+        overview ? null : Promise.all([loadOverview(), loadFavorites()])
+          .then(([data]) => { overview = data; rebuildPolicySlugs(); })
+          .catch((err) => { console.error('Policy overview unavailable:', err); overviewPromise = null; }),
+      ]);
+      if (!departments && !overview) throw new Error('executive view has no data');
+      return { departments };
+    }
     if (!overview) {
       [overview] = await Promise.all([loadOverview(), loadFavorites()]);
       rebuildPolicySlugs();
@@ -1308,8 +1342,10 @@
         return { cfrTitle: await loadCfrTitle(id) };
       case 'bill':
         return { bill: await loadBill(id) };
-      case 'agency':
-        return { eoPage: await loadEoList(id) };
+      case 'agency': {
+        const [eoPage, departments] = await Promise.all([loadEoList(id), loadDepartments().catch(() => null)]);
+        return { eoPage, departments, department: await departments?.loadDepartment(id).catch(() => null) };
+      }
       case 'eo':
         return { eo: await loadEo(id) };
       case 'search':
@@ -1337,6 +1373,7 @@
       : empty('예산 화면을 불러오지 못했습니다. 다시 선택해 주세요.')),
     committee: viewCommittee,
     agency: viewAgency,
+    department: viewDepartment,
     area: viewPolicyArea,
     cfr: viewCfrTitle,
     bill: viewBill,
@@ -1358,6 +1395,8 @@
     viewCleanup = null;
     const { view, id } = current();
     host.innerHTML = (VIEWS[view] || viewCongress)(id, overview, viewData);
+    if (view === 'executive' && viewData.departments) viewCleanup = viewData.departments.mountBoard(host.querySelector('[data-us-executive]'), go);
+    if ((view === 'department' || view === 'agency') && viewData.department) viewCleanup = viewData.departments.mountDepartment(host.querySelector('[data-us-department]'), viewData.department, go);
     if (view === 'investigations' && viewData.investigations) viewCleanup = viewData.investigations.mount(host.querySelector('[data-ustr-investigations]'), {id, navigate: go});
     if (view === 'agriculture' && viewData.agriculture) viewCleanup = viewData.agriculture.mount(host.querySelector('[data-agriculture-policy]'), id);
     if (view === 'simulator' && viewData.simulator) viewCleanup = viewData.simulator.mount(host.querySelector('[data-tariff-simulator]'));
@@ -1370,6 +1409,13 @@
       import('/policy-budget/finance.mjs?v=1').then(module => {
         if (active && root) cleanup = module.mountBillFinance(root, billId);
       }).catch(() => { if (active && root) root.querySelector('[data-budget-finance-result]').textContent = '예산 연결 자료를 불러오지 못했습니다.'; });
+      viewCleanup = () => { active = false; cleanup?.(); };
+    }
+    if (view === 'eo') {
+      let active = true, cleanup = null;
+      const root = document.createElement('div');
+      host.querySelector('.policy-surface-inner')?.append(root);
+      loadDepartments().then((module) => { if (active) cleanup = module.mountOrder(root, id, go); }).catch(() => root.remove());
       viewCleanup = () => { active = false; cleanup?.(); };
     }
     if (view === 'bill' || view === 'eo') {
@@ -1679,7 +1725,7 @@
       // Favorites ride along rather than gating the screen: signed out it is a
       // no-op, and a failure only leaves the stars unset.
       // The simulator and 예산 need no policy API; skip the overview round trip.
-      if (!['simulator', 'budget', 'lobbying', 'investigations', 'agriculture'].includes(parseLeafFromPath(window.location.pathname)?.view)) {
+      if (!['simulator', 'budget', 'lobbying', 'investigations', 'agriculture', 'executive', 'department'].includes(parseLeafFromPath(window.location.pathname)?.view)) {
         [overview] = await Promise.all([loadOverview(), loadFavorites()]);
       }
     } catch (err) {
