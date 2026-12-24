@@ -119,6 +119,17 @@ class Sources(unittest.TestCase):
         with mock.patch.object(reports.web, "get", return_value=b"<p>x</p>"):
             self.assertNotIn("again", reports.enrich(once))
 
+    def test_a_host_that_keeps_failing_is_left_alone(self):
+        web = reports.web
+        with mock.patch.object(web.urllib.request, "urlopen", side_effect=TimeoutError("timed out")) as opened, \
+                mock.patch.object(web.time, "sleep"), mock.patch.dict(web._strikes, clear=True):
+            for _ in range(4):
+                with self.assertRaises(OSError):
+                    web.get("https://slow.example/a")
+            self.assertEqual(opened.call_count, web.HOST_STRIKES)
+            row = reports.enrich({"id": "x", "url": "https://slow.example/b.pdf", "title": "T", "type": "statistics", "flagship": False, "date": None, "again": 3})
+        self.assertEqual(row["again"], 3)  # not asked, so not counted
+
     def test_a_deadline_in_the_text_is_not_the_release_date(self):
         row = {"id": "x", "url": "https://x/a", "title": "T", "type": "trade", "flagship": False, "date": None, "abstract": None, "year": "2026-10"}
         with mock.patch.object(reports.web, "get", return_value=b""), \

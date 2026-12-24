@@ -253,7 +253,8 @@ def enrich(row: dict, deadline: float = float("inf")) -> dict:
         row["fetch_error"] = f"{type(exc).__name__}: {str(exc)[:80]}"
         row["gone"] = "404" in str(exc) or "410" in str(exc) or bool(row.get("guessed"))
         row["tried"] = "HTTP 202" not in str(exc)  # "accepted", no page: ask again next run
-        row["again"] = row.get("again", 0) + 1 if _BUSY.search(row["fetch_error"]) else 0
+        row["again"] = max(1, row.get("again", 0)) if isinstance(exc, web.HostBusy) else \
+            row.get("again", 0) + 1 if _BUSY.search(row["fetch_error"]) else 0
         return row
     row.pop("fetch_error", None)
     row.pop("again", None)

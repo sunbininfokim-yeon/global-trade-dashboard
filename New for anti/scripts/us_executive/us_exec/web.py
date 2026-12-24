@@ -20,9 +20,16 @@ HOST_GAP = 0.4  # seconds between requests to one host
 HOST_OPEN = 3  # transfers one host serves at a time; ESMIS answers 502 when a dozen files are asked for at once
 
 _locks: Dict[str, threading.Lock] = {}
+HOST_STRIKES = 6  # failures in a row after which a host is left alone until the next run
+
+_strikes: Dict[str, int] = {}
 _open: Dict[str, threading.Semaphore] = {}
 _last: Dict[str, float] = {}
 _guard = threading.Lock()
+
+
+class HostBusy(OSError):
+    """The host failed several times in a row; nothing was sent."""
 
 
 def get(url: str, *, timeout: float = 40, retries: int = 2, data: Optional[bytes] = None,
@@ -32,6 +39,8 @@ def get(url: str, *, timeout: float = 40, retries: int = 2, data: Optional[bytes
         lock = _locks.setdefault(host, threading.Lock())
         slots = _open.setdefault(host, threading.Semaphore(HOST_OPEN))
     for attempt in range(retries + 1):
+        if _strikes.get(host, 0) >= HOST_STRIKES:
+            raise HostBusy(f"skipped, {host} is not answering")
         with lock:
             wait = _last.get(host, 0) + HOST_GAP - time.monotonic()
             if wait > 0:
@@ -53,11 +62,17 @@ def get(url: str, *, timeout: float = 40, retries: int = 2, data: Optional[bytes
                 body = b"".join(chunks)
                 if resp.status != 200:  # 202 is a bot-challenge page, not a document
                     raise ValueError(f"HTTP {resp.status}")
+                _strikes[host] = 0
                 return body
         except urllib.error.HTTPError as exc:
-            if exc.code not in (429, 500, 502, 503, 504) or attempt == retries:
+            if exc.code not in (429, 500, 502, 503, 504):
+                _strikes[host] = 0  # it answers, just not with this
+                raise
+            _strikes[host] = _strikes.get(host, 0) + 1
+            if attempt == retries:
                 raise
         except (urllib.error.URLError, TimeoutError, ConnectionError):
+            _strikes[host] = _strikes.get(host, 0) + 1
             if attempt == retries:
                 raise
         time.sleep(3 * (attempt + 1))
