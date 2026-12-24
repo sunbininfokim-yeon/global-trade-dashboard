@@ -32,7 +32,7 @@ class NorthAmericaUpdates(unittest.TestCase):
     def test_every_status_has_a_date_and_an_open_source(self):
         rows = self.doc["facilities"] + self.doc["power_plants"]
         self.assertEqual(max(Counter(r["id"] for r in rows).values()), 1)
-        self.assertLessEqual(len(self.doc["facilities"]), 50)
+        self.assertLessEqual(len(self.doc["facilities"]), 67)
         for r in rows + self.doc["power_fuel"]:
             source = r["source"]
             self.assertTrue(all(source[k] for k in ("title", "publisher", "url", "date", "license_note")))
@@ -49,7 +49,7 @@ class NorthAmericaUpdates(unittest.TestCase):
             self.assertTrue(r["production"] or r["id"] in silent, r["id"])
             self.assertTrue(all(m["value"] > 0 and m["year"] >= 2023 for m in r["production"]))
         self.assertFalse(any(r["production"] for r in self.doc["power_plants"]))
-        self.assertEqual(sum(bool(r["production"]) for r in self.doc["facilities"]), 44)
+        self.assertEqual(sum(bool(r["production"]) for r in self.doc["facilities"]), 61)
         # Company shares must say so. They are not the output of the whole mine.
         for uid, word in (("ICMM02375", "72%"), ("ICMM04202", "61.5%"), ("ICMM04469", "61.5%")):
             rows = next(r["production"] for r in self.doc["facilities"] if r["id"] == "icmm:" + uid)
@@ -65,7 +65,7 @@ class NorthAmericaUpdates(unittest.TestCase):
 
     def test_reserves_keep_ore_metal_and_ownership_apart(self):
         rows = {r["id"][5:]: r.get("reserves") or [] for r in self.doc["facilities"]}
-        self.assertGreaterEqual(sum(bool(v) for v in rows.values()), 38)
+        self.assertGreaterEqual(sum(bool(v) for v in rows.values()), 52)
         for uid, items in rows.items():
             for m in items:
                 self.assertEqual(m["quantity"] == "ore", bool(m["grade"]), (uid, m))
@@ -77,6 +77,13 @@ class NorthAmericaUpdates(unittest.TestCase):
         for uid in ("ICMM02375", "ICMM04202", "ICMM08662", "ICMM08060", "ICMM13708", "ICMM05408"):
             found = [m for m in rows[uid] if m["kind"] == "resources"]
             self.assertTrue(found and all(re.search("매장량(을 뺀|이 포함된)", m["basis"]) for m in found), uid)
+        for uid, word in (("ICMM13775", "70%"), ("ICMM08628", "90%"), ("ICMM08010", "90%"), ("iomt:P100000128691", "85.3%")):
+            self.assertTrue(rows[uid] and all(word in m["basis"] for m in rows[uid]), uid)
+        # Cleveland-Cliffs reports long tons, U.S. Steel and Taseko short tons. They are not metric tonnes.
+        for uid, unit in (("iomt:P100000128699", "million long tons"), ("ICMM13474", "million short tons")):
+            self.assertEqual({m["unit"] for m in rows[uid]}, {unit})
+        # Sudbury reserves are one total for several mines, so no single mine carries them.
+        self.assertFalse(any(rows[uid] for uid in ("ICMM05211", "ICMM05189", "ICMM05240", "ICMM22517")))
         # Recoverable metal is smaller than contained metal, so it has to say what it is.
         for uid in ("ICMM02375", "ICMM04268", "ICMM08721", "ICMM08310"):
             self.assertTrue(all("회수 가능" in m["basis"] for m in rows[uid]
