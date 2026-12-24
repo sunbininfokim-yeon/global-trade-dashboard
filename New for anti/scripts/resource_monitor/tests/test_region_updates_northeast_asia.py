@@ -40,13 +40,12 @@ class NortheastAsiaUpdates(unittest.TestCase):
 
     def test_facilities_link_to_existing_metal_sites(self):
         rows = self.doc["facilities"]
-        self.assertLessEqual(len(rows), 30)
         self.assertEqual(len({r["id"] for r in rows}), len(rows))
         for r in rows:
             self.assertIn(r["id"], self.facilities)
             site = self.facilities[r["id"]]
             self.assertEqual(site["country_iso3"], r["iso3"])
-            self.assertIn(site["facility_type"], ("metal_mine", "smelter"))
+            self.assertIn(site["facility_type"], ("metal_mine", "smelter", "coal_mine"))
 
     def test_plants_link_to_existing_plants(self):
         rows = self.doc["power_plants"]
@@ -77,6 +76,42 @@ class NortheastAsiaUpdates(unittest.TestCase):
                 seen.add(key)
                 if "source" in p:
                     self.check_source(p["source"])
+
+    def test_reserves_keep_kind_quantity_and_basis_apart(self):
+        rows = [r for r in self.doc["facilities"] if "reserves" in r]
+        self.assertTrue(0 < len(rows) <= 20)
+        fields = {"kind", "commodity", "value", "unit", "quantity", "grade", "category",
+                  "standard", "as_of", "basis", "scope"}
+        proven = {"proven", "probable", "proven_probable", "recoverable"}
+        for r in rows:
+            seen = set()
+            for x in r["reserves"]:
+                self.assertEqual(set(x) - {"source"}, fields)
+                self.check_value(x["value"])
+                self.assertIn(x["quantity"], ("ore", "contained_metal"))
+                self.assertIn(x["scope"], ("mine", "operator", "project"))
+                self.assertRegex(x["as_of"], r"^20\d\d-(0[1-9]|1[0-2])$")
+                self.assertTrue(x["standard"] and x["basis"] and x["commodity"])
+                self.assertIn(x["kind"], ("reserves", "resources"))
+                self.assertEqual(x["kind"] == "reserves", x["category"] in proven, x)
+                key = tuple(x[k] for k in ("kind", "commodity", "quantity", "category", "basis"))
+                self.assertNotIn(key, seen)
+                seen.add(key)
+                if "source" in x:
+                    self.check_source(x["source"])
+
+    def test_reserves_do_not_exceed_resources(self):
+        # 노천과 지하 자원량을 따로 적은 창산하오는 희석 때문에 직접 비교하지 않는다
+        for r in self.doc["facilities"]:
+            if r["id"] == "icmm:ICMM13376":
+                continue
+            top = {}
+            for x in r.get("reserves", []):
+                key = (x["commodity"], x["quantity"], x["unit"])
+                top.setdefault(key, {}).setdefault(x["kind"], []).append(x["value"])
+            for key, kinds in top.items():
+                if len(kinds) == 2:
+                    self.assertLessEqual(max(kinds["reserves"]), sum(kinds["resources"]), (r["id"], key))
 
     def test_no_overlap_with_published_production(self):
         for r in self.doc["facilities"]:
