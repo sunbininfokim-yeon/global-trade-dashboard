@@ -8,7 +8,7 @@ const app = path.resolve(__dirname, '../../New for anti');
 const doc = JSON.parse(fs.readFileSync(path.join(app, 'public/data/commodity_measures_v1.json'), 'utf8'));
 const window = {};
 vm.runInNewContext(fs.readFileSync(path.join(app, 'commodity-measures.js'), 'utf8'), { window });
-const { cardHtml } = window.CommodityMeasures;
+const { cardHtml, newsHtml } = window.CommodityMeasures;
 
 test('country card shows ministry, stated ground and the auxiliary mark', () => {
     const html = cardHtml(doc, 'thermal_coal', 'CHN');
@@ -86,6 +86,17 @@ test('the key facts read without opening anything', () => {
 test('no commodity menu is left without a card', () => {
     const items = ['light_oils', 'wheat', 'soybeans', 'soybean_meal', 'canola', 'cocoa', 'rubber', 'orange', 'orange_juice', 'biomass'];
     for (const c of items) assert.match(cardHtml({ ...doc, signals: [], agreements: [] }, c, null), /cm-item/, c);
+});
+
+test('the right pane keeps the articles behind a measure, coloured by direction', () => {
+    const rus = newsHtml(doc, 'thermal_coal', 'RUS');
+    assert.match(rus, /cm-edge-deferred[\s\S]*2026-12-02[\s\S]*블라디보스토크 1년, 나홋카 3년 연기/);
+    assert.match(rus, /cm-edge-increase[\s\S]{0,260}2026-08-01/, 'a discount pushes supply up');
+    assert.match(rus, /cm-edge-decrease[\s\S]{0,260}2026-10-01/, 'the rate rise of the same measure pushes it down');
+    assert.equal(newsHtml(doc, 'thermal_coal', 'KOR'), '');
+    assert.ok(!/undefined|null/.test(newsHtml(doc, 'thermal_coal', null)));
+    const urls = [...rus.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+    assert.equal(new Set(urls).size, urls.length);
 });
 
 test('text and links from the data are escaped', () => {

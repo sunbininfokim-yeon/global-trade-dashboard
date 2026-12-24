@@ -139,6 +139,30 @@ class Signals(unittest.TestCase):
         self.assertNotIn("idn-rkab-quota", [i for r in rows if r["id"] == "y" for i in r["measure_ids"]])
 
 
+class RailAndMineWide(unittest.TestCase):
+    def test_rail_tariffs_are_read_as_transport_not_customs(self):
+        for title, effect in (("Russian Railways cuts coal rail tariff to China by 12.8%", "increase"),
+                              ("РЖД введут скидку на экспорт угля в Китай", "increase"),
+                              ("РЖД отменит скидку на перевозку угля", "decrease"),
+                              ("Russian Railways raises freight rates by 8.5%", "decrease")):
+            with self.subTest(title):
+                got = M.classify(title, [], "Russia")
+                self.assertEqual((got["lever"], got["supply_effect"]), ("transport", effect))
+        self.assertIsNone(M.classify("US raises tariffs on steel rail imports", [], "United States"))
+
+    def test_named_body_places_the_headline(self):
+        for title, iso in (("РЖД снизили тариф на перевозку угля в Китай", "RUS"), ("ESDM perketat pengawasan keselamatan tambang usai kecelakaan di China", "IDN")):
+            self.assertEqual(M.subject_countries({"title": {"original": title}, "countries": ["CHN"]}, {}), [iso])
+
+    def test_mine_wide_signal_reaches_every_mined_commodity(self):
+        item = report("Indonesia tightens mine safety checks after China coal mine disaster", id_="w")
+        item.update(countries=["IDN"], commodities=["thermal_coal", "nickel"], mine_wide=True)
+        names = {"IDN": {"name": "Indonesia", "name_ko": "인도네시아"}}
+        rows = M.signals({"items": [item], "country_names": names}, {}, (), TODAY)
+        self.assertEqual([(r["mine_wide"], r["commodities"], r["lever"]) for r in rows], [(True, ["thermal_coal", "nickel"], "inspection")])
+        self.assertEqual(M.signals({"items": [], "country_names": names}, {}, rows, TODAY), rows)
+
+
 class Agreements(unittest.TestCase):
     PACTS = json.loads(M.AGREEMENTS.read_text(encoding="utf-8"))
 
