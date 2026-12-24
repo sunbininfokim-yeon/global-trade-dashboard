@@ -88,6 +88,14 @@ class Sources(unittest.TestCase):
         with mock.patch.object(reports.web, "get", side_effect=ValueError("HTTP 403")):
             self.assertEqual(reports.collect([source], [])["rows"], [])
 
+    def test_embedded_list_reads_past_the_first_page(self):
+        page = (b'<script>var r=[{"detailURL":"/reports/audit/a/","issuedDate":"May 1, 2026","sortKey":"2026-05-01","title":"IRS \\u0026 Audits of Returns"},'
+                b'{"detailURL":"/reports/audit/b/","sortKey":"2019-05-01","title":"An Old Audit of Returns"},{"detailURL":"/reports/other/c/","sortKey":"2026-05-01","title":"Program Plan"}]</script>')
+        source = {"id": "tigta", "adapter": "embedded", "url": "https://www.tigta.gov/reports/list", "href": "^/reports/audit/", "fixed_type": "oversight"}
+        with mock.patch.object(reports.web, "get", return_value=page):
+            rows = reports.from_embedded(source)
+        self.assertEqual([(r["title"], r["date"], r["url"]) for r in rows], [("IRS & Audits of Returns", "2026-05-01", "https://www.tigta.gov/reports/audit/a/")])
+
     def test_figures_count_as_prose_only_where_asked(self):
         raw = ("Cattle and calves on feed for the slaughter market totaled 11.7 million head on December 1, 2026, down 2 percent from 11,982,000 on 12/1/2025. "
                "Placements in feedlots during November totaled 1.59 million head, 11 percent below 1.79 million in 2025, 1.81 in 2024 and 1.93 in 2023. ")

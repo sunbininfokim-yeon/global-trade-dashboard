@@ -11,6 +11,7 @@
   usgs      USGS Publications Warehouse
   fr        notices departments publish in the Federal Register that are themselves reports
   nmic      USGS mineral surveys and commodity chapters, one page per mineral
+  embedded  a list page that carries its rows as JSON
   monthly   files whose address carries the month
   current   a report whose address always serves the newest edition; only that edition is kept
 
@@ -637,6 +638,21 @@ def from_nmic(source: dict) -> List[dict]:
     return list(out.values())
 
 
+def from_embedded(source: dict) -> List[dict]:
+    """TIGTA's list page shows ten reports and carries the whole list as JSON for its pager."""
+    out: Dict[str, dict] = {}
+    for raw in re.findall(r'\{"detailURL":[^{}]*\}', web.get(source["url"]).decode("utf-8", "replace")):
+        try:
+            row = json.loads(raw)
+        except ValueError:
+            continue
+        when = row.get("sortKey") or ""
+        if re.search(source["href"], row.get("detailURL") or "") and when >= BACKFILL_FROM and _allowed(source, row.get("title") or ""):
+            found = item(source, row["title"], urljoin(source["url"], row["detailURL"]), date=when)
+            out[found["id"]] = found
+    return list(out.values())
+
+
 def edition_of(body: bytes, title: str) -> Dict[str, Optional[str]]:
     found = pdf_abstract(body, 8, True) if body[:5] == b"%PDF-" else page_abstract(body, title)
     if body[:5] != b"%PDF-" and not found["date"]:
@@ -725,6 +741,8 @@ def collect(sources: List[dict], previous: List[dict], *, api_key: str = "", lim
                 found = from_fr(source)
             elif source["adapter"] == "nmic":
                 found = from_nmic(source)
+            elif source["adapter"] == "embedded":
+                found = from_embedded(source)
             elif source["adapter"] == "monthly":
                 found = from_monthly(source)
             elif source["adapter"] == "current":
