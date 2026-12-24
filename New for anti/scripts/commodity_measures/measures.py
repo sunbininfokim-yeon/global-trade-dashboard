@@ -110,7 +110,7 @@ DEFERRAL = re.compile(r"\b(?:postpon|delay|defer|push(?:es|ed)? back|put off)\w*
                       r"|\b(?:ban|curbs?|restrictions?|phase-?out)\b.{0,60}\b(?:postponed|delayed|deferred|pushed back)\b"
                       r"|(?:отлож|перенес|растянул|отсроч)\w*.{0,40}запре|запре\w+.{0,80}(?:отлож|перенес|растянул|отсроч)", re.I)
 # A rail tariff is a cost of getting the goods out, not a customs tariff, so it is read before TRADE.
-RAIL = re.compile(r"\b(?:railways?|railroads?|rail (?:freight|tariffs?|rates?|transport|shipments?|discounts?)|RZD)\b|РЖД|железнодорож|ж/д|铁路", re.I)
+RAIL = re.compile(r"\b(?:railways?|railroads?|rail (?:freight|tariffs?|rates?|transport|shipments?|discounts?)|RZD)\b|РЖД|железнодорож|перевозк\w* угля|угольн\w+ перевоз|ж/д|铁路", re.I)
 RAIL_PRICE = re.compile(r"\b(?:tariffs?|freight rates?|discounts?|rail rates?)\b|скидк|тариф|运价|运费", re.I)
 RAIL_END = re.compile(r"\b(?:end|scrap|cancel|remov|lose|withdraw)\w*\b.{0,40}\b(?:discount|support)|отмен\w+.{0,40}скид|без скид", re.I)
 RAIL_DOWN = re.compile(r"\b(?:cut|lower|reduc|slash|discount)\w*|скидк|сни[жз]|下调|优惠", re.I)
