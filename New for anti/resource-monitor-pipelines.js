@@ -9,6 +9,9 @@
 // Sea stretches are computed against a coastline, not a GEM field. Capacity is
 // nameplate, never presented as flow.
 //
+// South Korea is not in GEM: korea_v1.json (build_korea.py) is a schematic
+// followed on KOGAS's network map. Its routes carry `national` and cite KOGAS.
+//
 // World view: the named routes (Korean names, grouped segments) + other
 // cross-border and large lines. Country view: every line in that country's file.
 (() => {
@@ -22,6 +25,7 @@
     const RISK = [248, 113, 113];
 
     let data = null;
+    let korea = null; // optional: the layer works without it
     let pending = null;
     const lists = new Map(); // iso -> rows
     const loading = new Map(); // iso -> promise
@@ -44,10 +48,13 @@
     const countryLegs = new Map();
 
     const load = () => {
-        pending = pending || get('routes_v1.json').then((d) => {
+        pending = pending || Promise.all([get('routes_v1.json'), get('korea_v1.json').catch((e) => { console.error('[Pipelines]', e); return null; })]).then(([d, kr]) => {
             data = d;
+            korea = kr;
+            const own = (kr?.routes || []).map((r) => ({ name: '', gem_ids: [], capacity: [], ...r }));
+            for (const r of own) rowsById.set(r.key, r);
             for (const r of d.others) rowsById.set(r.id, asRoute(r));
-            legs = [...d.routes, ...d.others.map((r) => rowsById.get(r.id))].flatMap(linesOf);
+            legs = [...d.routes, ...own, ...d.others.map((r) => rowsById.get(r.id))].flatMap(linesOf);
             risks = d.routes.flatMap((route) => (route.risks || []).map((risk) => ({ route, risk })));
             return d;
         }).catch((e) => { console.error('[Pipelines]', e); pending = null; return null; });
@@ -75,10 +82,11 @@
     const applies = (commodity) => commodity === 'oil_gas' || commodity === 'oil' || commodity === 'gas';
     const fits = (fuel, commodity) => commodity === 'oil_gas' || (commodity === 'gas' ? fuel === 'gas' : fuel !== 'gas');
     const routesFor = (commodity, iso) => (data?.routes || []).filter((r) => fits(r.fuel, commodity) && (!iso || r.countries.includes(iso)));
+    const nationalFor = (commodity, iso) => [...rowsById.values()].filter((r) => r.national && r.countries.includes(iso) && fits(r.fuel, commodity));
     const find = (key) => data?.routes.find((r) => r.key === key) || rowsById.get(key) || null;
 
     // Unnamed lines are thinner on the world map, where hundreds overlap.
-    const width = (r) => (r.boed ? 1 + 5 * Math.sqrt(Math.min(r.boed, 5e6) / 5e6) : 1);
+    const width = (r) => (r.boed ? 1 + 5 * Math.sqrt(Math.min(r.boed, 5e6) / 5e6) : r.national ? 2.2 : 1);
     const bounds = (r) => {
         const pts = r.legs.flatMap((l) => l.path);
         const xs = pts.map((p) => p[0]);
@@ -141,13 +149,24 @@
     };
     const row = (r, on) => `<li><button type="button" class="rm-fac${on ? ' is-on' : ''}" data-rm-pipe="${esc(r.key)}">
         <i class="rm-pipe-sw${SOLID.has(r.status) ? '' : ' is-dash'}" style="--c:rgb(${FUEL[r.fuel].color.join(',')})"></i>
-        <span class="rm-fac-main"><span class="rm-fac-name">${esc(r.name_ko)}</span><span class="rm-fac-sub">${STATUS[r.status]} · ${capText(r)}${r.has_sea ? ' · 해저' : ''}</span></span>
+        <span class="rm-fac-main"><span class="rm-fac-name">${esc(r.name_ko)}</span><span class="rm-fac-sub">${STATUS[r.status]}${r.due ? ` · ${r.due}년 예정` : ''} · ${r.national ? (r.km ? `${fmt(r.km)} km` : '길이 미확보') : capText(r)}${r.has_sea ? ' · 해저' : ''}</span></span>
         ${r.risks ? '<span class="rm-badge">사건 기록</span>' : ''}</button></li>`;
     const byCapacity = (a, b) => (b.boed || 0) - (a.boed || 0);
     const NOTE = '<p class="rm-small rm-dim">노선은 GEM 자료이며 정확도가 노선마다 다릅니다. <b>흐린 선은 대략적인 위치</b>입니다. 용량은 설비 용량이며 실제 수송량이 아닙니다.</p>';
+    const KR_NOTE = '<p class="rm-small rm-dim">한국가스공사 <b>배관망도를 따라 그린 개략 경로</b>입니다. 실제 매설 위치가 아니며 몇 km씩 어긋날 수 있습니다. 구간별 용량은 공개 자료에서 찾지 못했습니다.</p>';
+    const koreaHtml = (commodity) => {
+        if (!korea) return '<p class="rm-small rm-dim">한국 배관 자료를 불러오지 못했습니다.</p>';
+        const rows = nationalFor(commodity, 'KOR');
+        const t = korea.totals;
+        return `${rows.length ? `<p class="rm-small">가스 주배관 <b>${fmt(t.trunk_km, 0)} km</b> · 공급관리소 <b>${t.stations}곳</b> <a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.source)}</a></p>
+            <ul class="rm-facs">${rows.map((r) => row(r)).join('')}</ul>${KR_NOTE}
+            <p class="rm-small rm-dim">건설 구간은 ${esc(korea.source.release)}이라 지금은 완공됐을 수 있습니다.</p>` : ''}
+            ${commodity === 'gas' ? '' : '<p class="rm-small rm-dim">송유관은 쓸 수 있는 노선 자료를 찾지 못해 그리지 않았습니다. 없다는 뜻이 아닙니다.</p>'}`;
+    };
     const toggle = (show) => `<label class="rm-toggle"><input type="checkbox" data-rm-pipes ${show ? 'checked' : ''}> 지도에 파이프라인 표시</label>`;
     const cites = () => `<details class="rm-sources"><summary>파이프라인 출처·라이선스</summary><ul class="rm-cites">
         ${Object.values(data.sources).map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.dataset)}</a> · ${esc(s.release)} · <a href="${esc(s.license_url)}" target="_blank" rel="noopener">${esc(s.license)}</a><span class="rm-cite-text">${esc(s.citation)}</span></li>`).join('')}
+        ${korea ? `<li>한국: <a href="${esc(korea.source.url)}" target="_blank" rel="noopener">${esc(korea.source.dataset)}</a> · ${esc(korea.source.publisher)} · ${esc(korea.source.release)} · ${esc(korea.source.license)}</li>` : ''}
         <li>해안선: <a href="${esc(data.land_source.url)}" target="_blank" rel="noopener">${esc(data.land_source.dataset)}</a> · 퍼블릭 도메인. 해저 구간은 이 해안선으로 계산했습니다.</li></ul>
         <p class="rm-small rm-dim">가공: ${esc(data.changes_ko)}</p></details>`;
 
@@ -172,9 +191,9 @@
         const live = rows.filter((r) => r.status === 'operating').length;
         return `${toggle(show)}
             <section class="rm-sec"><h4>주요 노선</h4>
-                ${drawn.length ? `<ul class="rm-facs">${drawn.map((r) => row(r)).join('')}</ul>${NOTE}` : '<p class="rm-small rm-dim">따로 묶은 주요 노선이 없습니다. 아래 목록에서 고르세요.</p>'}</section>
+                ${iso === 'KOR' ? koreaHtml(commodity) : drawn.length ? `<ul class="rm-facs">${drawn.map((r) => row(r)).join('')}</ul>${NOTE}` : '<p class="rm-small rm-dim">따로 묶은 주요 노선이 없습니다. 아래 목록에서 고르세요.</p>'}</section>
             <section class="rm-sec"><h4>전체 목록 <span class="rm-tag rm-tag-fac">GEM</span></h4>
-                ${!has ? '<p class="rm-small rm-dim">출처에 이 나라 파이프라인이 없습니다. 실제로 없다는 뜻은 아닙니다.</p>'
+                ${!has ? '<p class="rm-small rm-dim">GEM 자료에 이 나라 파이프라인이 없습니다. 실제로 없다는 뜻은 아닙니다.</p>'
                     : !all ? '<p class="rm-small rm-dim">불러오는 중…</p>'
                         : `<p class="rm-small">${rows.length.toLocaleString('ko-KR')}건 · 가동 ${live.toLocaleString('ko-KR')}건 · 지도 표시 ${rows.filter((r) => r.legs).length.toLocaleString('ko-KR')}건 <span class="rm-dim">(관·구간·증설마다 1건, 취소·보류 제외)</span></p>
                     ${rows.slice(0, limit).map(listRow).join('')}
@@ -184,22 +203,23 @@
     const detailHtml = (r, nameOf) => `<div class="rm-detail">
         <p class="rm-type"><i class="rm-pipe-sw${SOLID.has(r.status) ? '' : ' is-dash'}" style="--c:rgb(${FUEL[r.fuel].color.join(',')})"></i> ${FUEL[r.fuel].ko} 파이프라인 · ${STATUS[r.status]}</p>
         <h3>${esc(r.name_ko)} <span class="rm-dim rm-small">${esc(r.name)}</span></h3>
-        <div class="rm-kv"><span>용량</span><span><b>${capText(r)}</b> <span class="rm-dim">설비 용량 · 실제 수송량 아님</span>
+        <div class="rm-kv"><span>용량</span><span><b>${capText(r)}</b>${r.national ? '' : ' <span class="rm-dim">설비 용량 · 실제 수송량 아님</span>'}
             ${r.capacity.length > 1 || r.capacity_review || (r.capacity[0]?.capacity != null && r.capacity[0].unit !== 'bcm/y') ? `<br>${r.capacity.map((c) => `${c.segment ? `${esc(c.segment)} ` : ''}${c.capacity != null ? `${fmt(c.capacity)} ${esc(c.unit)}` : '미확보'}`).join(' + ')}` : ''}
             ${r.capacity_review ? `<br><span class="rm-warn">${esc(r.capacity_review)}</span>` : ''}</span></div>
         <div class="rm-kv"><span>지나는 나라</span><span>${r.countries.map((c) => esc(nameOf(c))).join(', ')}</span></div>
-        <div class="rm-kv"><span>구간</span><span>${r.has_sea ? (r.legs.some((l) => !l.sea) ? '육상 + 해저' : '해저') : r.accuracy === 'very_low' ? '해저 여부 판정 안 함' : '육상'}${r.has_sea ? ' <span class="rm-dim">해안선으로 계산</span>' : ''}</span></div>
+        <div class="rm-kv"><span>구간</span><span>${r.has_sea ? (r.legs.some((l) => !l.sea) ? '육상 + 해저' : '해저') : r.accuracy === 'very_low' ? '해저 여부 판정 안 함' : '육상'}${r.has_sea ? ` <span class="rm-dim">${r.national ? '배관망도에 해저배관으로 적힌 구간' : '해안선으로 계산'}</span>` : ''}</span></div>
+        ${r.due ? `<div class="rm-kv"><span>완공 예정</span><span>${r.due}년 <span class="rm-dim">${esc(korea.source.release)}, 이미 완공됐을 수 있음</span></span></div>` : ''}
         ${r.start ? `<div class="rm-kv"><span>가동 시작</span><span>${r.start}</span></div>` : ''}
         ${r.stop ? `<div class="rm-kv"><span>중단 기록</span><span>${r.stop} <span class="rm-dim">출처에 적힌 연도</span></span></div>` : ''}
         ${r.from || r.to ? `<div class="rm-kv"><span>경로</span><span>${esc(r.from || '?')} → ${esc(r.to || '?')}</span></div>` : ''}
-        ${r.km ? `<div class="rm-kv"><span>길이</span><span>${fmt(r.km, 0)} km</span></div>` : ''}
+        ${r.km ? `<div class="rm-kv"><span>길이</span><span>${fmt(r.km, r.national ? 1 : 0)} km${r.national ? ` <span class="rm-dim">${r.due ? '배관망도에 적힌 길이' : '공식 총연장. 그린 선은 병행관을 한 줄로 합쳐 이보다 짧습니다'}</span>` : ''}</span></div>` : ''}
         ${r.owner ? `<div class="rm-kv"><span>소유주</span><span>${esc(r.owner)}</span></div>` : ''}
-        <div class="rm-kv"><span>위치 정확도</span><span class="${weak(r) ? 'rm-review-t' : ''}">${ACC[r.accuracy]?.[0] || '미상'}${r.gem_ids.length > 1 ? ' <span class="rm-dim">묶은 구간 중 가장 낮은 등급</span>' : ''}${weak(r) ? '<br><span class="rm-dim">실제 매설 위치와 크게 다를 수 있습니다</span>' : ''}${r.shape_km ? `<br><span class="rm-warn">그려진 선은 약 ${fmt(r.shape_km, 0)} km로 출처의 길이와 크게 다릅니다</span>` : ''}</span></div>
+        <div class="rm-kv"><span>위치 정확도</span><span class="${weak(r) ? 'rm-review-t' : ''}">${r.national ? '낮음(배관망도를 따라 그린 개략 경로)' : ACC[r.accuracy]?.[0] || '미상'}${r.gem_ids.length > 1 ? ' <span class="rm-dim">묶은 구간 중 가장 낮은 등급</span>' : ''}${weak(r) ? '<br><span class="rm-dim">실제 매설 위치와 크게 다를 수 있습니다</span>' : ''}${r.shape_km ? `<br><span class="rm-warn">그려진 선은 약 ${fmt(r.shape_km, 0)} km로 출처의 길이와 크게 다릅니다</span>` : ''}</span></div>
         <h4>안보·중단 사건</h4>
         ${r.risks ? r.risks.map((k) => `<div class="rm-pipe-risk"><b>${esc(k.date)}</b> ${esc(k.ko)}<br><a href="${esc(k.url)}" target="_blank" rel="noopener">${esc(k.source)}</a></div>`).join('')
             + `<p class="rm-small rm-dim">편집 요약 · ${esc(data.risk_as_of)} 기준. 과거 사건 기록이며 현재 가동 여부가 아닙니다.</p>`
         : '<p class="rm-small rm-dim">등록한 사건이 없습니다. 안전하다는 뜻은 아닙니다.</p>'}
-        <p class="rm-small rm-src">출처: Global Energy Monitor · ${esc(data.sources[r.fuel === 'gas' ? 'gas' : 'oil'].release)} · CC BY 4.0${r.updated ? ` · 항목 갱신 ${esc(r.updated)}` : ''}<br><span class="rm-dim">ID ${r.gem_ids.map(esc).join(', ')}</span></p></div>`;
+        ${r.national ? `<p class="rm-small rm-src">출처: ${esc(korea.source.publisher)} <a href="${esc(korea.source.url)}" target="_blank" rel="noopener">${esc(korea.source.dataset)}</a> · ${esc(korea.source.release)} · ${esc(korea.source.license)}</p></div>` : `<p class="rm-small rm-src">출처: Global Energy Monitor · ${esc(data.sources[r.fuel === 'gas' ? 'gas' : 'oil'].release)} · CC BY 4.0${r.updated ? ` · 항목 갱신 ${esc(r.updated)}` : ''}<br><span class="rm-dim">ID ${r.gem_ids.map(esc).join(', ')}</span></p></div>`}`;
 
     const legendHtml = (commodity) => {
         if (!data || !applies(commodity)) return '';
