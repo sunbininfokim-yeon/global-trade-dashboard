@@ -240,6 +240,15 @@
      "url": "https://ustr.gov/sites/default/files/files/Press/Releases/2026/USTR%20Report%20Sec%20301%20FL%20301%206-2-26%20FINAL%20for%20upload.pdf",
      "date": "2026-06-02",
      "publisher": "USTR"
+    },
+    {
+     "dept": "ustr",
+     "series": "301조 조사 보고서",
+     "type": "trade",
+     "title": "Section 301 Determinations: Mexico, Structural Excess Capacity and Production in Manufacturing Sectors",
+     "url": "https://ustr.gov/about/policy-offices/press-office/press-releases/2026/december/ustr-makes-determinations-section-301-investigation-mexico-relating-structural-excess-capacity-and",
+     "date": "2026-12",
+     "publisher": "USTR"
     }
    ]
   },
@@ -1182,7 +1191,8 @@
      "name_ko": "FHA 기금 분기보고서",
      "type": "fiscal"
     }
-   ]
+   ],
+   "period_dated": true
   },
   {
    "id": "hud-mandated",
@@ -1207,7 +1217,7 @@
    "href": "Report.*\\.pdf",
    "publisher": "USTR",
    "fixed_type": "trade",
-   "year": "2026",
+   "year": "2026-11-25",
    "series": [
     {
      "match": ".",
@@ -1216,7 +1226,8 @@
     }
    ],
    "feed_date": false,
-   "retitle": []
+   "retitle": [],
+   "exclude": "Mexico"
   },
   {
    "id": "eric",
@@ -1278,7 +1289,7 @@
    "match": {
     "state": "State Department|Department of State|Foreign Assistance|Democracy Assistance|\\bUSAID\\b|: State (?:Should|Has|Can|Needs|and)|Visas?\\b|Embass|Diplomatic|Overseas",
     "education": "K-12|Higher Education|Student (?:Aid|Loans?)|FAFSA|Department of Education|Special Education|School|\\bEducation(?:'s|’s| Should| Needs)|Charter",
-    "housing": "\\bHUD\\b|Housing|Homeless|Mortgage|Rental",
+    "housing": "\\bHUD\\b|(?<!Military )(?<!Federal )(?<!Barracks )\\bHousing\\b(?! Finance)|Homeless|Mortgage|Rental",
     "labor": "\\bDOL\\b|\\bOSHA\\b|Unemployment|Workforce Innovation|Child Labor|Retirement Plan|401\\(k\\)|Apprentice|Mine Safety",
     "agriculture": "\\bUSDA\\b|\\bFarm|Crop|\\bSNAP\\b|Food Assistance|Forest Service|Livestock|Agricultur",
     "interior": "\\bBLM\\b|Interior|Indian Affairs|National Park|Tribal|Offshore|Federal Lands?|\\bUSGS\\b",

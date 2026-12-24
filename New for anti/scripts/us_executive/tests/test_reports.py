@@ -15,6 +15,8 @@ Act; to the Committee on Foreign Affairs.
 Protective Services, pursuant to Public Law 117-[[Page H6867]]103, Sec. 7071(k); to the Committee on Foreign Affairs.
   EC-5074. A letter from the Assistant Secretary, Bureau of Legislative Affairs, Department of State, transmitting a report titled
 ``Expropriation of United States Property'', Department Number: 007551, pursuant to 22 U.S.C. 2370a(f); to the Committee.
+  EC-3300. A letter from the Assistant Secretary, Bureau of Legislative Affairs, Department of State, transmitting Department Report
+Number: 007195, 007432, Report Title: Resolution of the Cyprus Dispute, Legislation: 22 USC 2373(c); to the Committee on Foreign Affairs.
   EC-5000. A letter from the Secretary, Department of Education, transmitting the Department's final rule; to the Committee.
 """
 
@@ -22,7 +24,7 @@ Protective Services, pursuant to Public Law 117-[[Page H6867]]103, Sec. 7071(k);
 class Reports(unittest.TestCase):
     def test_congressional_record_letters(self):
         found = reports.record_reports(RECORD, ["state", "education"])
-        self.assertEqual([r["title"] for r in found], ["Report on Protective Services", "Expropriation of United States Property"])
+        self.assertEqual([r["title"] for r in found], ["Report on Protective Services", "Expropriation of United States Property", "Resolution of the Cyprus Dispute"])
         self.assertEqual({r["dept"] for r in found}, {"state"})
         self.assertIn('"Expropriation', found[1]["letter"])
         self.assertEqual(reports.record_reports(RECORD, ["housing"]), [])

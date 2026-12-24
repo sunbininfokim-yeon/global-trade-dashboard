@@ -15,7 +15,7 @@ from . import web
 ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 MODELS = ["gemini-flash-lite-latest", "gemini-flash-latest"]
 BATCH = 15
-SECONDS = 240
+SECONDS = 420
 PROMPT = """Translate U.S. government document titles and abstracts into Korean for a policy analyst.
 For each item return its "key", "title" (faithful Korean title) and "body" (faithful Korean rendering of the text in at most three sentences; "" when the input text is empty).
 Keep every number, date, agency and law name accurate. Add nothing that is not in the text. Write plain Korean ending in -다. "Department of War" is 전쟁부, "Department of Defense" is 국방부.

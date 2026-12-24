@@ -36,7 +36,7 @@ from . import text, web
 
 ABSTRACT = 900
 BACKFILL_FROM = "2026-01-01"
-ENRICH_SECONDS = 300  # what is not read in this time waits for the next run
+ENRICH_SECONDS = 420  # what is not read in this time waits for the next run
 MAX_PDF, MAX_FLAGSHIP_PDF = 12_000_000, 45_000_000  # pure-Python PDF parsing is slow past this
 _MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 _LONG_DATE = re.compile(rf"\b({_MONTHS})\s+(\d{{1,2}}),\s+(20\d\d)\b")
@@ -113,7 +113,7 @@ def item(source: dict, title: str, url: str, **extra: Any) -> dict:
 
 _BOILER = re.compile(r"official website|secure \.gov|https:// means|subscribe|javascript|cookie|sign up for|skip to|"
                      r"share this|media contact|for immediate release|an official form|^\[\d+\]|published on a fixed schedule|"
-                     r"provides the military forces needed|^Content Files|updated after its initial release", re.I)
+                     r"provides the military forces needed|^Content Files|updated after its initial release|data have been superseded", re.I)
 _BYLINE = re.compile(r"\b(?:MD|PhD|MPH|DrPH|DVM|MSPH?|ScD)\b")
 
 
@@ -198,14 +198,14 @@ def pdf_abstract(body: bytes, pages: int = 6) -> Dict[str, Optional[str]]:
     from pypdf import PdfReader
     reader = PdfReader(io.BytesIO(body))
     raw = "\n".join((page.extract_text() or "") for page in reader.pages[:pages])
-    created = None
+    created = None  # when the file was made
     try:
         created = reader.metadata and reader.metadata.creation_date
     except Exception:  # noqa: BLE001 -- malformed PDF dates are common
         pass
     found = prose_from(raw)
     return {"date": parse_date(raw[:1500]) or (created.date().isoformat() if created else None) or month_of(raw[:1500]),
-            "abstract": found, "abstract_source": "pdf" if found else None}
+            "made": created.date().isoformat() if created else None, "abstract": found, "abstract_source": "pdf" if found else None}
 
 
 def enrich(row: dict, deadline: float = float("inf")) -> dict:
@@ -225,7 +225,7 @@ def enrich(row: dict, deadline: float = float("inf")) -> dict:
         row["gone"] = "404" in str(exc) or "410" in str(exc)
         return row
     row.pop("fetch_error", None)
-    row["date"] = row.get("date") or found["date"] or row.get("year")
+    row["date"] = row.get("date") or (row.get("period_dated") and found.get("made")) or found["date"] or row.get("year")
     if not row.get("abstract") and found["abstract"]:
         row["abstract"], row["abstract_source"] = found["abstract"], found["abstract_source"]
     return row
@@ -320,7 +320,8 @@ def list_page(source: dict, url: str) -> List[dict]:
         if not _allowed(source, title):
             continue
         seen.add(target)
-        row = item(source, title, target, date=when, **({"year": source["year"]} if source.get("year") else {}))
+        row = item(source, title, target, date=when, **({"year": source["year"]} if source.get("year") else {}),
+                   **({"period_dated": True} if source.get("period_dated") else {}))  # the cover shows the period covered, not the release
         if source.get("landing"):
             row["landing_url"] = re.sub(source["landing"]["match"], source["landing"]["to"], target)
         out.append(row)
@@ -423,7 +424,8 @@ def record_reports(page: str, depts: List[str]) -> List[dict]:
         name = re.search(r"``(.+?)''", match.group(3))
         title = name.group(1) if name else re.sub(r"^(?:the |an? )?(?:Department(?:'s| of \w+(?:'s)?) )?", "", match.group(3))
         title = re.sub(r"^(?:Department )?Report (?:Number:? ?\d+[,;]?|titled:?|Title:)\s*", "", title).strip(" ,;")
-        title = re.sub(r"^Report Title:\s*", "", title)
+        title = re.sub(r"^(?:[\d, ]+)?Report [Tt]itle[d:]*[\s`]*", "", title)
+        title = re.split(r",? (?:Department Report Number|Legislation):", title)[0].strip(" ,;`")
         if len(title) < 12:
             continue
         out.append({"number": match.group(1), "dept": dept, "title": title[:1].upper() + title[1:],
@@ -529,7 +531,7 @@ def from_fr(source: dict) -> List[dict]:
             for r in data.get("results") or [] if _allowed(source, r["title"])]
 
 
-def collect(sources: List[dict], previous: List[dict], *, api_key: str = "", limit: int = 420,
+def collect(sources: List[dict], previous: List[dict], *, api_key: str = "", limit: int = 700,
             keep_days: int = 540) -> Dict[str, Any]:
     known = {r["id"]: r for r in previous}
     rows: Dict[str, dict] = {}

@@ -66,11 +66,13 @@ def translate(state: dict) -> dict:
         if name == "directives":
             rows = [r for r in rows if r["depts"]]
         if name == "reports":
+            rows = [r for r in rows if r.get("tried") or r.get("abstract")]  # the rest still waits for its abstract
             rows = sorted(rows, key=lambda r: (r["flagship"], r["date"] or ""), reverse=True)
         for row in rows:
-            if row["id"] not in memory:
+            known = memory.get(row["id"])
+            if not known or (name == "reports" and row.get(body) and not known["body"]):
                 queue.append({"key": row["id"], "title": row["title"], "body": (row.get(body) or "") if body else ""})
-    result = korean.translate(queue)
+    result = korean.translate(queue, calls=int(os.environ.get("TRANSLATE_CALLS", "24")))
     memory.update(result["done"])
     live = {r["id"] for name in ENGINES for r in state[name].get("rows", [])}
     memory = {k: v for k, v in sorted(memory.items()) if k in live}
@@ -170,7 +172,7 @@ def main() -> int:
     parser.add_argument("--publish-only", action="store_true")
     parser.add_argument("--inspect", action="store_true")
     args = parser.parse_args()
-    faulthandler.dump_traceback_later(900, exit=True)  # a hang names itself in the log
+    faulthandler.dump_traceback_later(1200, exit=True)  # a hang names itself in the log
     now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
     state = {name: load(STATE / f"{name}.json", {}) for name in ENGINES}
     failed = 0
