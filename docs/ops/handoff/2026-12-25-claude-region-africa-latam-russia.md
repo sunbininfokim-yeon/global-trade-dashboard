@@ -1,4 +1,4 @@
-# 자원 모니터 아프리카·중남미·러시아: 광산 매장량·자원량
+# 자원 모니터 아프리카·중남미·러시아·중동: 광산 매장량·자원량
 
 브랜치 `claude/region-africa-latam-russia-reserves`, 초안 PR #1514. 병합·배포하지 않았다.
 
@@ -8,7 +8,10 @@
 |---|---|---|---|---|---|
 | 아프리카 | 29 → 45 | 16 → 41 | 37 | 16 | 402 |
 | 중남미 | 29 → 49 | 13 → 42 | 40 | 20 | 397 |
-| 러시아 | 16 → 19 | 2 → 10 | 8 | 3 | 104 |
+| 러시아(금속) | 16 → 19 | 2 → 10 | 8 | 3 | 104 |
+| 중동·북아프리카 | 3 → 4 | 1 → 2 | 2 | 1 | 14 |
+
+러시아 석탄은 넣은 값이 없다. 아래 표와 `not_confirmed`에 정리했다.
 
 앞 세션이 못 연 회사 중 Codelco, Teck, First Quantum, Ivanhoe, Gold Fields, Vale, Rio Tinto(Sangaredi, MRN), Polyus, Nornickel은 채웠다. Anglo American, Antofagasta, Fresnillo, Valterra, CMOC는 못 채웠다.
 
@@ -19,6 +22,7 @@
 - 아프리카: Ahafo South, Akyem, Edikan, Yaouré, Sanbrado, Syama, Fekola, Otjikoto, Tasiast, Motheo, Kolwezi(COMMUS), Bisha, Hotazel, Ngezi(Zimplats), Langer Heinrich, Barberton
 - 중남미: Toquepala, Cuajone, Salobo, Sossego, Onça Puma, Serra Norte, Serra Sul, Itabira, Vargem Grande, Peñasquito, Cerro Negro, Merian, Paracatu, Chapada, Mantos Blancos, Mantoverde, Salares Norte, Buriticá, Rosebel, Fruta del Norte
 - 러시아: Bystrinsky, 타이미르(Norilsk 사업장), 콜라 사업장
+- 중동·북아프리카: Zgounder(모로코)
 
 ## 값을 읽을 때
 
@@ -32,6 +36,50 @@
 - Kinross의 생산량은 은을 환산해 더한 `gold_equivalent`다. Perseus의 생산량은 광산별 값이 있는 2023-07~2024-06 회계연도다.
 - Bystrinsky 구리 생산량은 원문 표에 단위가 t로 적혀 있으나 다른 수치(정광 함유 7만 톤 수준)와 맞지 않아 천 톤으로 읽었다.
 - IRC 연차보고서는 K&S 추정 매장량의 철 함유량을 요약표 86.8, 세부표 84.2로 다르게 적었다. K&S는 두 광산 합계라 넣지도 않았다.
+
+## 중동·북아프리카
+
+- **Zgounder**: 2025년 은 483만 온스. 매장량 7,300만 온스(기준일 2025-09), 자원량 1억 온스(2025-06). 연 문서에 광석량이 없어 금속량만 넣었다.
+- **사우디**: Ma'aden 광산 9곳(Mansourah, Ad Duwayhi, Mahd Adh Dhahab, Al Amar, Sukhaybarat, Bulghah, As Suk, Al Ba'itha, Zabirah)은 보고서 저장소가 막혀 있다. Mansourah는 회사 보도자료에 자원량 1억 1,600만 t, 2.8 g/t, 1,040만 온스가 있으나 기준·기준일·구분이 없어 넣지 않았다. 검색에는 SRK의 추정 매장량 7,096만 t, 2.36 g/t, 540만 온스(2025-12-31)가 나온다(원문 미확인).
+- **이란**: Sarcheshmeh, Sungun, Miduk, Gol Gohar, Chadormalu를 찾아봤다. 보고 기준과 기준일이 없는 보도뿐이라 넣지 않았다. 나머지 광산은 찾아보지 않았다.
+- **오만**: 우리 목록의 금속 시설은 Sohar 하나이고 제련소다.
+- **OCP 인광석 광산**은 우리 시설 목록에 없다. 새 시설은 만들지 않았다.
+- 알제리·튀니지·리비아의 철광산은 찾아보지 않았다.
+
+## 러시아 석탄
+
+탄광별 매장량이나 생산량을 원문으로 확인한 곳은 없다. 아래 수치는 모두 검색 결과에 나온 보도로, **원문 미확인**이며 화면 자료에 넣지 않았다. 기존 시설 자료(`countries/RUS.json`)에는 탄광별 생산량이 이미 일부 있다.
+
+회사 합계(탄광 값으로 쓰면 안 됨):
+
+| 회사 | 값 | 연도 | 원탄·세척탄, 용도 | 출처 |
+|---|---|---|---|---|
+| SUEK-Krasnoyarsk | 3,760만 t | 2025 | 구분 없음 | kommersant.ru/doc/8313960 |
+| SUEK-Khakassia | 1,500만 t 초과 | 2025 | 구분 없음 | vg-news.ru/news/economy/117392 |
+| SUEK 전체 | 매장량 59억 t | 2011 | 기준 미상, 너무 오래됨 | 검색 결과 |
+| Kuzbassrazrezugol | 3,770만 → 3,720만 t | 2024 → 2025 | 구분 없음 | ngs42.ru (2026-07-08) |
+| Kuzbasskaya Toplivnaya | 530만 → 490만 t | 2024 → 2025 | 구분 없음 | ngs42.ru (2026-07-08) |
+| Raspadskaya | 1,850만 t | 2025 | 원탄 | 검색 결과 |
+| Raspadskaya | 매장량 18.6억 t | 연도 미상 | "JORC 상당"이라는 표현 | 검색 결과 |
+| Mechel | 1,090만 → 730만 t | 2024 → 2025 | 구분 없음 | interfax.ru/business/1080204 |
+| Kolmar | 1,040만 t 또는 1,080만 t | 2025 | 보도끼리 다름 | 검색 결과 |
+| Elga | 3,510만 t | 2025 | 구분 없음 | nedradv.ru |
+| SDS-Ugol | 2025년 값을 찾지 못함 | | | |
+
+탄광 한 곳의 값으로 보도된 것:
+
+| 탄광 | 시설 ID | 값 | 출처 |
+|---|---|---|---|
+| Chernogorsky | `gem-gcmt:M0790` | 925만 t (2025) | vg-news.ru/news/economy/117392 |
+| Izykhsky | `gem-gcmt:M1347` | 180만 t (2025) | 같은 기사 |
+| Borodinsky | `gem-gcmt:M0780` | 2,480만 t 넘게 출하. 2024년인지 2025년인지 불분명 | dela.ru 298766 |
+| Tugnuisky | `gem-gcmt:M0783` | 710만 t (2023) | 검색 결과 |
+| Chernigovets | `gem-gcmt:M0787` | 530만 → 440만 t (2024 → 2025) | ngs42.ru (2026-07-08) |
+| Berezovsky(크라스노야르스크) | 목록에 없음 | 889만 t (2025) | dela.ru 298766 |
+
+- `not_confirmed`에 SUEK, Kuzbassrazrezugol, Kuzbasskaya Toplivnaya, Mechel, Raspadskaya, SDS-Ugol, Kolmar, Elga의 탄광을 넣었다. Severny Kuzbass(M0833, M4243)와 다른 회사는 찾아보지 않았다.
+- 기존 자료에서 소유주 이름에 SUEK가 든 시설은 20곳이고 운영 15곳, 폐광 5곳이다. 전달받은 16곳·4곳과 다르다. Tugnuisky, Kharanorsky, Pravoberezhny 등은 이름은 다르지만 모회사 칸이 SUEK 탄광들과 같다.
+- Mechel의 Lenin(M2344)과 Olzherasskaya-Novaya(M0823)는 가동을 멈췄다는 보도가 있다(interfax.ru/business/1065116, 원문 미확인). Lenin은 우리 자료에 아직 운영으로 돼 있다.
 
 ## 못 찾은 곳
 
@@ -62,7 +110,7 @@
 | `www.antofagasta.co.uk` | Los Pelambres, Centinela, Antucoya, Zaldívar |
 | `www.fresnilloplc.com` | Fresnillo, Herradura, Saucito, Juanicipio |
 | `reports.valterraplatinum.com` | Mogalakwena, Unki |
-| `www.anglogoldashanti.com`, `reports.anglogoldashanti.com` | Geita, Obuasi, Iduapriem, Siguiri, Cerro Vanguardia |
+| `www.anglogoldashanti.com`, `reports.anglogoldashanti.com` | Geita, Obuasi, Iduapriem, Siguiri, Cerro Vanguardia, Sukari |
 | `implats.co.za` | Impala(Rustenburg), Marula, Two Rivers, Mimosa |
 | `www.harmony.co.za`, `www.har.co.za` | Mponeng, Moab Khotsong |
 | `s202.q4cdn.com` | IAMGOLD Essakane |
@@ -70,6 +118,11 @@
 | `s23.q4cdn.com` | Hudbay Constancia |
 | `ir.sqm.com` | SQM Salar de Atacama |
 | `www.hochschildmining.com` | Inmaculada, San Jose, Mara Rosa |
+| `axvpvthrjz64.compat.objectstorage.me-jeddah-1.oraclecloud.com` | Ma'aden 광산 9곳의 생산량과 매장량 |
+| `www.managemgroup.com`, `www.ammc.ma` | Bou Azzer, Imiter, Guemassa |
+| `www.saudiexchange.sa` | Al Masane |
+| `www.suek.ru`, `www.kru.ru`, `www.mechel.ru`, `www.raspadskaya.ru`, `www.sds-ugol.ru` | 러시아 탄광별 생산량과 매장량(주소는 확인 필요) |
+| `www.kommersant.ru`, `www.interfax.ru`, `ngs42.ru`, `vg-news.ru`, `dela.ru`, `nedradv.ru` | 위 석탄 표의 보도 원문 |
 | `senspdf.jse.co.za` | 허용돼 있으나 사이트가 403으로 거부. Kumba, Northam, Tharisa |
 
 SEC는 `SEC_CONTACT`가 없어 쓰지 않았다. 있으면 AngloGold, Allied, Hudbay, IAMGOLD, SQM, CSN을 채울 수 있다.
@@ -99,4 +152,5 @@ SEC는 `SEC_CONTACT`가 없어 쓰지 않았다. 있으면 AngloGold, Allied, Hu
 
 - 새로 넣은 값을 원문 텍스트와 대조했다. 473묶음 중 461묶음은 톤수·품위·금속량이 원문 한 줄에 함께 있었다. 나머지 12묶음은 표가 여러 줄로 나뉜 Kipushi·Zimplats·South Deep과 단위를 바꾼 Hotazel로, 직접 읽어 확인했다. 어느 광산의 값인지는 표를 보고 옮겼고 자동 대조로는 판정하지 않는다.
 - 광석량 × 품위와 공시 금속량이 5% 넘게 다른 값은 모두 원문의 반올림으로 설명된다.
+- Zgounder는 원문을 직접 읽어 확인했다. 위 473묶음에는 들어 있지 않다.
 - 원본 보고서와 값을 옮긴 스크립트는 커밋하지 않았다.
