@@ -35,6 +35,7 @@ import gzip
 import json
 import math
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -56,12 +57,15 @@ PORTWATCH_PORTS_URL = "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest
 PORT_FIELDS = ("portcalls_dry_bulk", "portcalls_tanker", "import_dry_bulk", "export_dry_bulk", "import_tanker", "export_tanker")
 LANES_PATH = DATA / "bulk_lanes_v1.json"
 OUTPUT_PATH = DATA / "bulk_trade_mix_v1.json"
+TERMINALS_PATH = DATA / "port_terminals_v1.json"
 CROP_STAGES_PATH = DATA / "crop_stages_v1.json"
 CAPACITY_PATH = DATA / "shipping_capacity_v1.json"
 ANNUAL_URL = "https://comtradeapi.un.org/data/v1/get/C/A/HS"
 RAW_FIELDS = ["year", "hs", "reporter", "partner", "flow", "net_wgt_kg", "value_usd", "wgt_estimated"]
 RAW_MAX_AGE_DAYS = 30
 SPLIT_MIN_T = 3_000_000  # a pair below this a year stays on each country's main port
+TERMINAL_MAX_KM = 160  # a terminal further than this from the port we route to is another port's
+TERMINAL_MAX_MT = {"coal": 200, "lng": 60}
 UNIT_CHECK_MIN_KG = 200_000_000  # below this a year an odd price is not worth repairing
 MIN_LANE_T = 200_000  # a pair below this a year is counted, not drawn or routed
 OBSERVED_MIN_DAYS = 300
@@ -364,6 +368,42 @@ def harvests(config: dict[str, Any], stages: dict[str, Any] | None) -> list[dict
         if windows:
             out.append({"segment": row["segment"], "country": row["country"], "windows": windows})
     return out
+
+
+def terminals_by_port(config: dict[str, Any], data: dict[str, Any] | None, used: dict[str, dict[str, set[str]]]) -> dict[str, dict[str, list[dict[str, Any]]]]:
+    """segment -> port id -> the operating terminals behind it, with design capacity (Mt a year).
+
+    From GEM's coal and LNG terminal trackers (port_terminals_v1.json). A terminal belongs to the
+    nearest port of its country that the cargo uses, within ``TERMINAL_MAX_KM``. Capacities no
+    single terminal can have (unit slips in the source) are shown without a number."""
+
+    ports = {p["id"]: p for p in config["ports"]}
+    seen = {t["id"]: t for rows in ((data or {}).get("ports") or {}).values() for t in rows}
+    out: dict[str, dict[str, list[dict[str, Any]]]] = {s: defaultdict(list) for s in config.get("terminal_segments", [])}
+
+    def km(a: list[float], b: list[float]) -> float:
+        dy, dx = a[1] - b[1], (a[0] - b[0]) * math.cos(math.radians((a[1] + b[1]) / 2))
+        return math.hypot(dx, dy) * 111.2
+
+    for t in seen.values():
+        seg = t["cargo"]
+        running = [u for u in t.get("units", []) if u.get("status") == "operating"]
+        forced = next((p for word, p in (config.get("terminals_assign") or {}).items() if word in t["name"] and p in used.get(seg, ())), None)
+        near = sorted((0 if p == forced else km(t["coordinates"], ports[p]["coordinates"]), p) for p in used.get(seg, ()) if ports[p]["iso3"] == t["iso3"])
+        if seg not in out or not near or near[0][0] > TERMINAL_MAX_KM:
+            continue
+        # Only the side the port works for this cargo: Sabine Pass exports, its old import tanks do not count.
+        units = [u for u in running if set(u.get("direction") or []) & used[seg][near[0][1]]]
+        if not units:
+            continue
+        cap = {u["id"]: u["capacity"]["value"] for u in units if (u.get("capacity") or {}).get("value")}
+        total = round(sum(cap.values()), 1)
+        name = re.sub(r"\s*(LNG|Coal)?\s*(Terminal|Port)?\s*(\([^)]*\))?$", r"", t["name"]).strip() or t["name"]
+        out[seg][near[0][1]].append({"name": name, **({"mt": total} if 0 < total <= TERMINAL_MAX_MT[seg] else {})})
+    for x in config.get("terminals_extra", []):
+        if x["port"] in used.get(x["segment"], ()):
+            out[x["segment"]][x["port"]] += [n if isinstance(n, dict) else {"name": n} for n in x["names"]]
+    return {seg: {p: sorted(rows, key=lambda r: -r.get("mt", 0)) for p, rows in sorted(by.items())} for seg, by in out.items()}
 
 
 def port_options(country: dict[str, Any] | None, seg: str, partner_group: str | None,
@@ -791,7 +831,7 @@ def observed_check(config: dict[str, Any], corridor_rows: list[dict[str, Any]], 
 
 def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, Any] | None,
           chokepoints_live: dict[str, Any] | None, raw_meta: dict[str, Any] | None, now: datetime,
-          port_sizes: dict[str, Any] | None = None, crop_stages: dict[str, Any] | None = None) -> dict[str, Any]:
+          port_sizes: dict[str, Any] | None = None, crop_stages: dict[str, Any] | None = None, terminals: dict[str, Any] | None = None) -> dict[str, Any]:
     mat = matrix(config, rows)
     countries = {c["iso3"]: c for c in config["countries"]}
     cls_by_id = classes(config)
@@ -908,6 +948,11 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
                     "class": main["class"], "voyages": round(sum(m["voyages"] for m in mix), 1),
                     "ships": round(sum(m["ships"] for m in mix), 2), "mix": mix})
 
+    used: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))  # segment -> port -> export / import
+    for it in items:
+        used[it["seg"]][it["a"]].add("export")
+        used[it["seg"]][it["b"]].add("import")
+
     corridor_rows = []
     for cid, by_cell in corridor_acc.items():
         meta = corridor_meta.get(cid, {})
@@ -960,6 +1005,7 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
         "port_splits_note_ko": config.get("port_splits_note_ko"),
         "segment_parents": config.get("segment_parents", []),
         "harvests": harvests(config, crop_stages),
+        "terminals": terminals_by_port(config, terminals, used),
         "sts_hubs": config.get("sts_hubs", []),
         "shadow_fleet": config.get("shadow_fleet"),
         "route_picks": config.get("route_picks", []),
@@ -1033,7 +1079,7 @@ def main(argv: list[str] | None = None) -> int:
         LANES_PATH.write_text(json.dumps(lanes, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
         print(f"wrote {LANES_PATH.name}: {len(lanes['lanes'])} lanes", file=sys.stderr)
     capacity = _load(CAPACITY_PATH) or {}
-    payload = build(config, rows, lanes, capacity.get("chokepoints_live"), meta, now, _load(PORT_SIZES_PATH), _load(CROP_STAGES_PATH))
+    payload = build(config, rows, lanes, capacity.get("chokepoints_live"), meta, now, _load(PORT_SIZES_PATH), _load(CROP_STAGES_PATH), _load(TERMINALS_PATH))
     args.output.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     missing = sum(s["totals"]["unrouted_t"] for s in payload["segments"])
     print(f"wrote {args.output.name}: {len(payload['pairs'])} pairs; unrouted {missing / 1e6:.1f} Mt", file=sys.stderr)
