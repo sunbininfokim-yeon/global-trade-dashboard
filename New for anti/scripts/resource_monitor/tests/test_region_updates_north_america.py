@@ -49,7 +49,7 @@ class NorthAmericaUpdates(unittest.TestCase):
             self.assertTrue(r["production"] or r["id"] in silent, r["id"])
             self.assertTrue(all(m["value"] > 0 and m["year"] >= 2023 for m in r["production"]))
         self.assertFalse(any(r["production"] for r in self.doc["power_plants"]))
-        self.assertEqual(sum(bool(r["production"]) for r in self.doc["facilities"]), 36)
+        self.assertEqual(sum(bool(r["production"]) for r in self.doc["facilities"]), 44)
         # Company shares must say so. They are not the output of the whole mine.
         for uid, word in (("ICMM02375", "72%"), ("ICMM04202", "61.5%"), ("ICMM04469", "61.5%")):
             rows = next(r["production"] for r in self.doc["facilities"] if r["id"] == "icmm:" + uid)
@@ -60,11 +60,12 @@ class NorthAmericaUpdates(unittest.TestCase):
         self.assertEqual([m["reporting_period"] for m in rows["ICMM03684"]], ["2025-02-28~2025-12-31"])
         self.assertTrue(all(m["reporting_period"] and "회계연도" in m["basis"] for m in rows["ICMM08662"]))
         self.assertEqual([m["year"] for m in rows["ICMM08060"] if "50%" in m["basis"]], [2023])
+        self.assertTrue(rows["ICMM13775"] and all("70%" in m["basis"] for m in rows["ICMM13775"]))
         self.assertTrue(all("Zone 5" in m["basis"] for m in rows["ICMM05452"]))
 
     def test_reserves_keep_ore_metal_and_ownership_apart(self):
         rows = {r["id"][5:]: r.get("reserves") or [] for r in self.doc["facilities"]}
-        self.assertGreaterEqual(sum(bool(v) for v in rows.values()), 37)
+        self.assertGreaterEqual(sum(bool(v) for v in rows.values()), 38)
         for uid, items in rows.items():
             for m in items:
                 self.assertEqual(m["quantity"] == "ore", bool(m["grade"]), (uid, m))
