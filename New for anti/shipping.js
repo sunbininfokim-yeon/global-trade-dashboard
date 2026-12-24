@@ -5408,8 +5408,11 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
         const days = x => sailDays(x.lane, x.m.class, x.from);
         const port = mix.port_days_per_round_trip || 5;
         const ptc = t => formatPct(t / pair.sea_t * 100, 0);
-        const heads = ['하역항 \\ 적재항'].concat(froms.map(id => ({ label: `${short(id)} · ${ptc(fromT[id])}`, align: 'right' })));
-        const body = tos.map(b => `<tr><td style="font-weight:500;color:#f1f5f9;position:sticky;left:0;z-index:1;background:#0f172a;min-width:92px">${escapeHtml(short(b))}<br><small style="color:#94a3b8">${formatMt(toT[b])} · ${ptc(toT[b])}</small></td>${froms.map(a => {
+        // What PortWatch saw the whole port handle: the ceiling our estimate has to fit under.
+        const shipKind = clsOf(pair.class)?.family === 'dry' ? 'dry_bulk' : 'tanker';
+        const seen = (id, flow) => { const v = mix.port_observed?.ports?.[id]?.[`${shipKind}_${flow}`]; return v >= 1 ? `관측 ${formatMt(v * 1e6)}` : ''; };
+        const heads = ['하역항 \\ 적재항'].concat(froms.map(id => ({ label: `${short(id)} · ${ptc(fromT[id])}${seen(id, 'export') ? ` · ${seen(id, 'export')}` : ''}`, align: 'right' })));
+        const body = tos.map(b => `<tr><td style="font-weight:500;color:#f1f5f9;position:sticky;left:0;z-index:1;background:#0f172a;min-width:92px">${escapeHtml(short(b))}<br><small style="color:#94a3b8">${formatMt(toT[b])} · ${ptc(toT[b])}${seen(b, 'import') ? `<br>${seen(b, 'import')}` : ''}</small></td>${froms.map(a => {
           const x = cells.get(`${a}|${b}`);
           return x ? `<td data-bflow-ore-cell="${escapeHtml(x.k)}" role="button" tabindex="0" aria-pressed="${x === cell}" style="text-align:right;white-space:nowrap;cursor:pointer${x === cell ? ';outline:1.5px solid #38bdf8;outline-offset:-2px' : ''}"><strong>${formatNumber(days(x), 1)}일</strong><br><small>${formatNumber(x.lane.distance_nm)}nm<br>왕복 ${formatNumber(voyageCycle(x.lane.distance_nm, kn(x.m.class), port, x.lane, x.m.class), 0)}일 · ${formatMt(x.t)}</small></td>` : '<td style="text-align:right">—</td>';
         }).join('')}</tr>`).join('');
@@ -5443,7 +5446,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
             </div>${monthStrip(cell.lane.distance_nm, kn(cell.m.class), cell.lane, cell.m.class, cell.from)}</div>
           ${table(heads, body)}
           ${terminalBlock}
-          <p class="shipping-note">칸을 누르면 그 구간이 위에 나옵니다. 굵은 숫자는 ${periodText()} 출항 통상 편도 기간입니다. <strong>물동량은 추정치입니다.</strong> ${escapeHtml(mix.port_splits_note_ko || '')}</p>
+          <p class="shipping-note">칸을 누르면 그 구간이 위에 나옵니다. 굵은 숫자는 ${periodText()} 출항 통상 편도 기간입니다. <strong>물동량은 추정치입니다.</strong> ${escapeHtml(mix.port_splits_note_ko || '')} '관측'은 그 항만 일대가 최근 1년 동안 다룬 ${shipKind === 'dry_bulk' ? '건화물' : '탱커·가스선 화물'} 전체(모든 나라·모든 화물, 자국 연안 운송 포함)로, IMF PortWatch가 선박 흘수로 추정한 값입니다. 대형 유조선과 해상 부두는 실제보다 적게 잡힙니다.</p>
           ${basis.map(x => `<p class="shipping-note"><strong>${escapeHtml(name(x.country))} ${x.role === 'export' ? '적재항' : '하역항'} 비율:</strong> ${escapeHtml(x.basis_ko)}</p>`).join('')}`,
           badge('공식 통계 + 추정 배분', 'estimated', 'UN Comtrade · PortWatch · searoute · NOAA 파고'));
       };
