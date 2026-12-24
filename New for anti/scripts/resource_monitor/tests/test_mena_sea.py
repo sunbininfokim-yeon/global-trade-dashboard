@@ -6,6 +6,7 @@ import unittest
 import mena_sea
 import refresh_mena_sea as external
 from fetch_gem import DATA, SOURCES, verify
+from shards import load_shards
 from validate import validate_record
 
 
@@ -16,8 +17,7 @@ def read(path):
 class RegionalSupply(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.shards = {p.stem: read(p) for p in (DATA / "countries").glob("*.json")
-                      if p.stem in mena_sea.SCOPE}
+        cls.shards = {iso: rows for iso, rows in load_shards(DATA).items() if iso in mena_sea.SCOPE}
         cls.sites = {f["id"]: f for rows in cls.shards.values() for f in rows}
         cls.doc = read(DATA / mena_sea.OUTPUT)
         cls.cross = read(DATA / "country_crosswalk.json")

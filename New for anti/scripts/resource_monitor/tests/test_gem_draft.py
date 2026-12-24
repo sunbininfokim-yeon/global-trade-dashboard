@@ -35,8 +35,7 @@ class GemDraftTests(unittest.TestCase):
         old = dict(deepcopy(BASE), source={}, geo_check="ok", related_iso3=[])
         self.assertEqual(list(merge(self.site(), old))[-3:], ["detail", "geo_check", "related_iso3"])
         for name, rows in self.files.items():
-            # The USA and China records are still in the earlier order.
-            if name.startswith("countries/") and name[10:13] not in ("USA", "CHN"):
+            if name.startswith("countries/"):
                 for f in rows:
                     if f["id"].startswith("gem-") and "detail" in f:
                         self.assertLess(list(f).index("detail"), list(f).index("geo_check"), f["id"])

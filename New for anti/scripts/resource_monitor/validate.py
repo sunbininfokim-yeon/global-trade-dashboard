@@ -23,6 +23,7 @@ from usgs_geo import POINTS, GIS_LINKS, WD_POINTS
 from review_queue import QUEUE_PATH, review
 from production import GEM_HISTORY, INDONESIAN_COAL, LINKS, UNVERIFIED, gem_country, regional_metals, history_target
 from russia import SAYANOGORSK_UNITS
+from shards import FOLDER, LIST_LIMIT, PART_LIMIT, SPLIT, load, split
 from regional import (DETAILS, REGIONAL_TYPES, FURNACES, HISTORY_BASIS, JOINT_LINKS,
                       QUEUE, REGIONS, HISTORIES, HISTORY_REGION, coverage, in_scope)
 from build import PORT_CARGO, owners, BUILD_SOURCES, DATA, METALS, MODULES, SOURCES, REFINERY_DETAIL, country_index, encode, generate, source
@@ -199,8 +200,7 @@ def validate_record(f, iso):
 
 
 def load_bundle(folder):
-    return {p.relative_to(folder).as_posix(): json.loads(p.read_bytes())
-            for p in sorted(folder.rglob("*.json"))}
+    return load(folder)
 
 
 def validate_regional(shards, manifest, audit):
@@ -362,6 +362,7 @@ def validate(bundle):
     audit = bundle["audit/geo_check_report.json"]
     manifest = bundle["manifest.json"]
     require(manifest["port_cargo"] == PORT_CARGO, "port cargo")
+    require(manifest["facility_details"] == SPLIT, "facility detail parts")
     require(manifest["sources"] == BUILD_SOURCES and manifest["deferred_metals"] == METALS, "manifest")
     require(all(string(c) and re.fullmatch("[A-Z]{3}", i) and i in index for c, i in cross.items()),
             "invalid crosswalk")
@@ -481,11 +482,14 @@ def main():
     print("index.json", (args.data / "index.json").stat().st_size, "bytes")
     for size, name in sizes[:5]:
         print(name, size, "bytes")
-    require(sizes[0][0] < 5_000_000, "oversize shard")
+    require(sizes[0][0] < LIST_LIMIT, "oversize shard, add the country to shards.SPLIT")
+    parts = [p.stat().st_size for p in (args.data / FOLDER).rglob("*.json")]
+    print(FOLDER, len(parts), "files, largest", max(parts), "bytes")
+    require(max(parts) < PART_LIMIT, "oversize facility detail part")
     if args.cache:
         expected = generate(args.cache, bundle["country_crosswalk.json"])
         require(expected.keys() == bundle.keys() - {PORT_CARGO}, "stale or missing files")
-        for name, obj in expected.items():
+        for name, obj in split(expected).items():
             require((args.data / name).read_bytes() == encode(name, obj), name)
         print("Verified against pinned workbooks and map. Missing crosswalk entries: 0")
     if args.data.resolve() == DATA.resolve():
