@@ -48,6 +48,37 @@ class RegionSouthTests(unittest.TestCase):
                         self.assertTrue(m["unit"] and m["basis"] and m["commodity"])
                         self.assertIn(m["scope"], ("mine", "operator", "project"))
 
+    def test_reserves(self):
+        reserves = {"proven", "probable", "proven_probable"}
+        resources = {"measured", "indicated", "inferred", "measured_indicated_inferred"}
+        for name, data in self.rows.items():
+            for f in data["facilities"]:
+                keys = Counter()
+                for m in f.get("reserves", ()):
+                    self.assertIn(m["category"], {"reserves": reserves, "resources": resources}[m["kind"]], f["id"])
+                    self.assertIn(m["quantity"], ("ore", "contained_metal"))
+                    self.assertIn(m["standard"], ("JORC", "NI 43-101", "S-K 1300"))
+                    self.assertRegex(m["as_of"], r"^20\d\d-(0[1-9]|1[0-2])$")
+                    self.assertTrue(m["basis"] and m["commodity"] and m["unit"])
+                    self.assertGreater(m["value"], 0)
+                    self.assertEqual(m["scope"], "mine")
+                    if m["quantity"] == "contained_metal":
+                        self.assertIsNone(m["grade"])
+                    self.check_source(m["source"])
+                    keys[m["kind"], m["category"], m["quantity"], m["commodity"], m["basis"]] += 1
+                self.assertTrue(all(n == 1 for n in keys.values()), (f["id"], keys))
+
+    def test_reserve_totals(self):
+        """Published totals match proven plus probable within the source's rounding."""
+        for name, data in self.rows.items():
+            for f in data["facilities"]:
+                rows = {(m["basis"], m["commodity"], m["category"]): m["value"]
+                        for m in f.get("reserves", ()) if m["quantity"] == "ore" and m["kind"] == "reserves"}
+                for (basis, commodity, category), total in rows.items():
+                    parts = [rows.get((basis, commodity, c)) for c in ("proven", "probable")]
+                    if category == "proven_probable" and None not in parts:
+                        self.assertLess(abs(sum(parts) - total) / total, 0.07, (f["id"], commodity))
+
     def test_same_value_is_not_given_to_two_facilities(self):
         for name, data in self.rows.items():
             seen = {}
