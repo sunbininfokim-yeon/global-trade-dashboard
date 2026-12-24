@@ -1,6 +1,6 @@
 {
   "schema_version": "liquidity-intel-v1",
-  "generated_at": "2026-12-23T22:53:21.764390+00:00",
+  "generated_at": "2026-12-24T05:58:53.943245+00:00",
   "model": {
     "name": "macro_liquidity_official_v1",
     "description": "QRA / Fed official liquidity + priority-reporter ARTICLES mined for liquidity indicators (FIMA, TGA, RRP, FX intervention…) — not reporter news fluff.",
@@ -142,17 +142,8 @@
       {
         "author": "양영빈",
         "articles_scanned": 8,
-        "articles_with_hits": 4,
+        "articles_with_hits": 3,
         "top_indicators": [
-          {
-            "id": "tga",
-            "score": 7.8,
-            "label_ko": "TGA 재무부 일반계정",
-            "evidence": [
-              "다. 실상을 들여다보면 연말 대규모 세금 유입에 대비해 재무부 일반계정(TGA) 잔고 변동성을 부드럽게 하려는 지극히 교과서적인",
-              "미 재무부 일반계정(TGA)은 정말 시장을 움직이는가? [이코노미21 양영빈] 최근 글로벌 금융시장에서는 미국 재무부가 연준에 예치한"
-            ]
-          },
           {
             "id": "fomc_liquidity",
             "score": 3.4,
@@ -161,20 +152,28 @@
               "긴축 선호) 본색을 드러냈다. 연준은 2026년 12월 9일(현지시간) FOMC에서 위원 12명 만장일치로 기준금리를 0.25%포인트 인상해 연 4.00~4.25%로 조정했다. 지난 9월",
               ", 지급준비금 관리 매입)다. 본격적인 양적완화(QE)와 달리 장기국채 금리 인하나 경기 부양을 목표로 하지 않고, 지급준비금이 너무 줄어들어 단기자금시장이 불안정해지는 것을 막는 기술적"
             ]
+          },
+          {
+            "id": "tga",
+            "score": 2.6,
+            "label_ko": "TGA 재무부 일반계정",
+            "evidence": [
+              "다. 실상을 들여다보면 연말 대규모 세금 유입에 대비해 재무부 일반계정(TGA) 잔고 변동성을 부드럽게 하려는 지극히 교과서적인"
+            ]
           }
         ],
         "themes_ko": [
-          "TGA 재무부 일반계정 (점수 7.8)",
-          "FOMC·금리 유동성 (점수 3.4)"
+          "FOMC·금리 유동성 (점수 3.4)",
+          "TGA 재무부 일반계정 (점수 2.6)"
         ],
         "hint_weights": {
-          "tga": 7.8,
-          "policy": 3.4
+          "policy": 3.4,
+          "tga": 2.6
         },
         "reporter_signals": [
           "reporter_tga_focus"
         ],
-        "headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: TGA 재무부 일반계정 · 외 1개 테마",
+        "headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: FOMC·금리 유동성 · 외 1개 테마",
         "per_article": [
           {
             "title": "미 재무부 125억 달러 국채 바이백, '유동성 살포' 아닌 '세수 급증 대비 현금 관리'",
@@ -229,38 +228,19 @@
                 ]
               }
             ]
-          },
-          {
-            "title": "미 재무부 일반계정(TGA)은 정말 시장을 움직이는가?",
-            "url": "http://www.economy21.co.kr/news/articleView.html?idxno=1017483",
-            "published": "2026-12-03 17:06",
-            "author": "양영빈",
-            "indicators": [
-              {
-                "id": "tga",
-                "label_ko": "TGA 재무부 일반계정",
-                "mentions": 4,
-                "hint": "tga",
-                "evidence": [
-                  "미 재무부 일반계정(TGA)은 정말 시장을 움직이는가? [이코노미21 양영빈] 최근 글로벌 금융시장에서는 미국 재무부가 연준에 예치한",
-                  "] 최근 글로벌 금융시장에서는 미국 재무부가 연준에 예치한 현금 잔고인 TGA(Treasury General Account)의 일별 증감이 주식, 금, 비트코인 등 위험자산의 향방을 결",
-                  "글로벌 금융시장에서는 미국 재무부가 연준에 예치한 현금 잔고인 TGA(Treasury General Account)의 일별 증감이 주식, 금, 비트코인 등 위험자산의 향방을 결정짓는 핵심 변수처럼 다뤄지고 있다. 이른바"
-                ]
-              }
-            ]
           }
         ],
         "finance_panel_fields": {
-          "reporter_liquidity_primary": "tga",
-          "reporter_liquidity_primary_ko": "TGA 재무부 일반계정",
+          "reporter_liquidity_primary": "fomc_liquidity",
+          "reporter_liquidity_primary_ko": "FOMC·금리 유동성",
           "reporter_liquidity_themes": [
-            "TGA 재무부 일반계정 (점수 7.8)",
-            "FOMC·금리 유동성 (점수 3.4)"
+            "FOMC·금리 유동성 (점수 3.4)",
+            "TGA 재무부 일반계정 (점수 2.6)"
           ],
           "reporter_liquidity_signals": [
             "reporter_tga_focus"
           ],
-          "reporter_liquidity_headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: TGA 재무부 일반계정 · 외 1개 테마"
+          "reporter_liquidity_headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: FOMC·금리 유동성 · 외 1개 테마"
         }
       }
     ],
@@ -271,21 +251,21 @@
       "liquidity_bias": "tightening",
       "liquidity_headline_ko": "유동성: 재무부 순발행·현금 잔고 신호가 타이트 쪽으로 기울음 · 지정기자 분석 테마 반영",
       "beige_tone": null,
-      "reporter_liquidity_primary": "tga",
-      "reporter_liquidity_primary_ko": "TGA 재무부 일반계정",
+      "reporter_liquidity_primary": "fomc_liquidity",
+      "reporter_liquidity_primary_ko": "FOMC·금리 유동성",
       "reporter_liquidity_themes": [
-        "TGA 재무부 일반계정 (점수 7.8)",
-        "FOMC·금리 유동성 (점수 3.4)"
+        "FOMC·금리 유동성 (점수 3.4)",
+        "TGA 재무부 일반계정 (점수 2.6)"
       ],
       "reporter_liquidity_signals": [
         "reporter_tga_focus"
       ],
-      "reporter_liquidity_headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: TGA 재무부 일반계정 · 외 1개 테마"
+      "reporter_liquidity_headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: FOMC·금리 유동성 · 외 1개 테마"
     }
   },
   "ticker_items": [
     {
-      "id": "qra-199314654354",
+      "id": "qra-682911294813",
       "published_at": null,
       "source": {
         "id": "us_treasury",
@@ -318,7 +298,7 @@
       "event_type": "qra"
     },
     {
-      "id": "fed-199268486962",
+      "id": "fed-243829077553",
       "published_at": "Wed, 9 Dec 2026 19:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -349,7 +329,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-365215819410",
+      "id": "fed-139816251038",
       "published_at": "Wed, 9 Dec 2026 19:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -380,7 +360,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-158102897727",
+      "id": "fed-125524676190",
       "published_at": "Wed, 28 Oct 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -411,7 +391,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-899092506081",
+      "id": "fed-724439566258",
       "published_at": "Wed, 16 Sep 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -442,7 +422,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-530443005702",
+      "id": "fed-915454234561",
       "published_at": "Wed, 16 Sep 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -473,7 +453,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-349997853450",
+      "id": "fed-311285466791",
       "published_at": "Wed, 29 Jul 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -504,7 +484,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-966783142509",
+      "id": "fed-533611982678",
       "published_at": "Tue, 24 Nov 2026 19:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -535,7 +515,7 @@
       "event_type": "press"
     },
     {
-      "id": "fed-119342328525",
+      "id": "fed-220719080733",
       "published_at": "Tue, 13 Oct 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -566,7 +546,7 @@
       "event_type": "press"
     },
     {
-      "id": "fed-378844195874",
+      "id": "fed-949908477665",
       "published_at": "Tue, 25 Aug 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -597,7 +577,7 @@
       "event_type": "press"
     },
     {
-      "id": "fed-211359251028",
+      "id": "fed-634382781572",
       "published_at": "Tue, 14 Jul 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -628,7 +608,7 @@
       "event_type": "press"
     },
     {
-      "id": "liq-ind-274608350196",
+      "id": "liq-ind-227763828105",
       "published_at": null,
       "source": {
         "id": "reporter_liquidity",
@@ -640,11 +620,11 @@
       "category": "liquidity_indicator",
       "commodities": [],
       "title": {
-        "original": "TGA 재무부 일반계정 · FOMC·금리 유동성",
+        "original": "FOMC·금리 유동성 · TGA 재무부 일반계정",
         "original_lang": "ko",
-        "ko": "[유동성지표·양영빈] TGA 재무부 일반계정 · FOMC·금리 유동성"
+        "ko": "[유동성지표·양영빈] FOMC·금리 유동성 · TGA 재무부 일반계정"
       },
-      "summary": "[유동성 분석·양영빈] 최근 기사 핵심 지표: TGA 재무부 일반계정 · 외 1개 테마",
+      "summary": "[유동성 분석·양영빈] 최근 기사 핵심 지표: FOMC·금리 유동성 · 외 1개 테마",
       "scores": {
         "commodity": 0,
         "diplomacy": 0,
@@ -653,21 +633,12 @@
         "final": 7.5
       },
       "rank_reasons": [
-        "indicator:tga",
+        "indicator:fomc_liquidity",
         "reporter_tga_focus"
       ],
       "translation_status": "ok",
       "event_type": "liquidity_indicator",
       "indicators": [
-        {
-          "id": "tga",
-          "score": 7.8,
-          "label_ko": "TGA 재무부 일반계정",
-          "evidence": [
-            "다. 실상을 들여다보면 연말 대규모 세금 유입에 대비해 재무부 일반계정(TGA) 잔고 변동성을 부드럽게 하려는 지극히 교과서적인",
-            "미 재무부 일반계정(TGA)은 정말 시장을 움직이는가? [이코노미21 양영빈] 최근 글로벌 금융시장에서는 미국 재무부가 연준에 예치한"
-          ]
-        },
         {
           "id": "fomc_liquidity",
           "score": 3.4,
@@ -675,6 +646,14 @@
           "evidence": [
             "긴축 선호) 본색을 드러냈다. 연준은 2026년 12월 9일(현지시간) FOMC에서 위원 12명 만장일치로 기준금리를 0.25%포인트 인상해 연 4.00~4.25%로 조정했다. 지난 9월",
             ", 지급준비금 관리 매입)다. 본격적인 양적완화(QE)와 달리 장기국채 금리 인하나 경기 부양을 목표로 하지 않고, 지급준비금이 너무 줄어들어 단기자금시장이 불안정해지는 것을 막는 기술적"
+          ]
+        },
+        {
+          "id": "tga",
+          "score": 2.6,
+          "label_ko": "TGA 재무부 일반계정",
+          "evidence": [
+            "다. 실상을 들여다보면 연말 대규모 세금 유입에 대비해 재무부 일반계정(TGA) 잔고 변동성을 부드럽게 하려는 지극히 교과서적인"
           ]
         }
       ]
